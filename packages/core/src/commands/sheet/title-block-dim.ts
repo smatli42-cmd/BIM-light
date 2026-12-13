@@ -116,6 +116,9 @@ function moveDraftCoord(d: DraftItem, axis: 'x' | 'y', from: number, by: number)
   return { ...d, shape };
 }
 
+/** Posune kóta tento konec? Okraj razítka a zamčená kresba (i obrys) stojí (Revit: připnutý prvek). */
+const movable = (m: Model, r: BlockDimRef): boolean => r.kind === 'draft' && !m.drafts[r.draftId]?.locked;
+
 function moveRef(m: Model, b: TitleBlock, r: BlockDimRef, axis: 'x' | 'y', by: number): Model {
   if (r.kind === 'edge') return m;
   const d = m.drafts[r.draftId];
@@ -128,7 +131,7 @@ export const titleBlockSetDimValue = defineCommand<{ titleBlockId: string; dimId
   name: 'titleBlock.setDimValue',
   label: 'Změnit kótu v razítku',
   description:
-    'Nastaví rozměr kóty razítka (mm): posune druhý bod kóty (u okraje razítka první) – čára se posune nebo ' +
+    'Nastaví rozměr kóty razítka (mm): posune druhý bod kóty (je-li zamčený – okraj, obrys razítka, draft.update › locked – první; oba zamčené = odmítne) – čára se posune nebo ' +
     'protáhne, obdélník se roztáhne celou hranou. Kóta mezi dvěma okraji = změň rozměr razítka (titleBlock.update).',
   group: 'Výkresy',
   params: S.object(
@@ -144,9 +147,14 @@ export const titleBlockSetDimValue = defineCommand<{ titleBlockId: string; dimId
     const by = (now < 0 ? -p.value : p.value) - now;
     if (Math.abs(by) < 1e-6) fail('invalid', 'Kóta už má tento rozměr');
     if (Math.abs(now) < 0.1) fail('invalid', 'Kóta má nulový rozměr – smaž ji a okótuj jiné body');
-    if (d.b.kind === 'draft') return { model: moveRef(model, b, d.b, axis, by) };
-    if (d.a.kind === 'draft') return { model: moveRef(model, b, d.a, axis, -by) };
-    return fail('invalid', 'Kóta mezi okraji razítka – změň rozměr razítka (titleBlock.update)');
+    if (movable(model, d.b)) return { model: moveRef(model, b, d.b, axis, by) };
+    if (movable(model, d.a)) return { model: moveRef(model, b, d.a, axis, -by) };
+    if (d.a.kind === 'edge' && d.b.kind === 'edge')
+      return fail('invalid', 'Kóta mezi okraji razítka – změň rozměr razítka (titleBlock.update)');
+    return fail(
+      'lock-violation',
+      'Oba konce kóty jsou zamčené (okraj nebo obrys razítka, zamčená kresba) – odemkni kresbu, kterou má kóta posunout',
+    );
   },
 });
 

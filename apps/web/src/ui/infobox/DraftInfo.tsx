@@ -12,6 +12,7 @@ import { Section } from './Section.tsx';
 import type { ToolId } from '../../interaction/types.ts';
 import { DraftToWall } from './DraftToWall.tsx';
 import { TextFields } from './TextFields.tsx';
+import { DraftNudge } from './DraftNudge.tsx';
 
 /** Volba metody: nástroj, který zapne, a hodnota metody ve výchozím nastavení (pole, hodnota). */
 interface Choice {
@@ -121,6 +122,7 @@ export function DraftSelection({ s }: { s: Session }) {
         on={upd}
         {...(first.owner.kind === 'titleBlock' ? { show: (t: string) => keysToLabels(s.model, t) } : {})}
       />
+      <DraftNudge s={s} items={items} />
       <LineFields s={s} v={first} prefix="draft" on={upd} />
       {h && items.every((x) => x.shape.kind === 'hatch') && <HatchFields v={h} prefix="draft" on={upd} />}
       {items.length === 1 && !isTextKind(first) && (
@@ -137,7 +139,9 @@ export function DraftSelection({ s }: { s: Session }) {
           checked={first.locked}
           onChange={(e) => upd({ locked: e.currentTarget.checked })}
         />
-        Zamčeno
+        <span title="Zamčenou kresbu kóta ani tah neposune (Shift+Z v editoru razítka a na výkrese)">
+          {first.locked ? '🔒' : '🔓'} Zamčeno
+        </span>
       </label>
       {items.length === 1 && <DraftToWall s={s} d={first} />}
     </Section>

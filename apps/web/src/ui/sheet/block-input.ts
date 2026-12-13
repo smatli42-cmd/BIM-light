@@ -2,24 +2,28 @@
 // nástroj Pole klikem otevře nabídku *Vložit pole*, nástroj Logo tahem nakreslí obdélník loga. Kolečko
 // a prostřední tlačítko posouvají a zoomují, Delete smaže vybranou kresbu, Ctrl+Z / Ctrl+Y Zpět a Znovu.
 // Nástroj Kóta a výběr kót: block-dims-input.ts; tracker u kurzoru ukazuje souřadnice a délku kreslené čáry.
+import { arrowDir, lockKey, nudgeDrafts, nudgeStep, NUDGE_SMALL } from './nudge.ts';
 import {
+  blockOnSheet,
   fillFields,
   keysToLabels,
+  sheetFrame,
+  titleBlockOffset,
   titleBlockSize,
   type DraftItem,
   type Sheet,
+  type SheetFormat,
   type Vec2,
 } from '@bim-light/core';
 import type { TrackerField } from '../../interaction/types.ts';
 import { BlockDims } from './block-dims-input.ts';
 import type { Session } from '../../session/session.ts';
-import { PaperDraft, rectEdges } from './paper-draft.ts';
+import { PaperDraft } from './paper-draft.ts';
+import type { WholeMove } from './paper-press.ts';
 import { PaperViewport } from './sheet-render.ts';
 
 /** Režim editoru navíc k nástrojům 2D kresby: nástroj Pole a nástroj Logo. */
 export type BlockMode = 'draft' | 'field' | 'logo' | 'dim';
-
-const mm = (n: number) => n.toFixed(1).replace('.', ',');
 
 export class BlockInput {
   readonly v = new PaperViewport();
@@ -29,6 +33,9 @@ export class BlockInput {
   cursor: { screen: Vec2; at: Vec2 } | null = null;
   /** Dvojklik na kótu: pole pro nové číslo. */
   onDimEdit: (screen: Vec2, dimId: string, value: number) => void = () => undefined;
+  /** Náhled razítka na listu (V3b, jen zobrazení); refit = přiblížit znovu na list / razítko. */
+  preview: SheetFormat | null = null;
+  refit = false;
   /** Po každém překreslení (tracker u kurzoru). */
   onPaint: () => void = () => undefined;
   mode: BlockMode = 'draft';
@@ -46,26 +53,55 @@ export class BlockInput {
     /** Nástroj Pole: klik (obrazovka, mm razítka) otevře nabídku. */
     private readonly onField: (screen: Vec2, at: Vec2) => void,
   ) {
-    this.draft = new PaperDraft(s, { kind: 'titleBlock', id: blockId }, this.v, () => {
+    const outline = () => {
       const z = this.size();
-      return rectEdges({ x: 0, y: 0, w: z.w, h: z.h }, 'razítko');
-    });
-    this.dims = new BlockDims(s, blockId, this.v);
+      return { x: 0, y: 0, w: z.w, h: z.h, label: 'roh razítka' };
+    };
+    const whole: WholeMove = {
+      is: (ids) => ids.length === 1 && isBlockOutline(s.model.drafts[ids[0] as string], this.size()),
+      frame: () => {
+        const f = this.place()?.frame;
+        return f ? { ...f, label: 'roh rámečku' } : null;
+      },
+      commit: (v) => this.moveWhole(v),
+    };
+    const owner = { kind: 'titleBlock' as const, id: blockId };
+    this.draft = new PaperDraft(s, owner, this.v, outline, () => true, whole);
+    this.dims = new BlockDims(s, blockId, this.v, outline);
   }
 
-  /** Tracker u kurzoru: délka / úhel kreslené čáry (číslo z klávesnice), vždy souřadnice x, y v mm. */
+  /**
+   * Tracker u kurzoru: délka / úhel kreslené čáry (číslo z klávesnice), jako v půdorysu. Souřadnice x, y ne
+   * (připomínka uživatele 2026-12-13: nechce je).
+   */
   tracker(): TrackerField[] | null {
     if (!this.cursor) return null;
-    const p = this.draft.tool?.cur ?? this.cursor.at;
-    const xy = [
-      { label: 'x', value: mm(p.x), active: false },
-      { label: 'y', value: mm(p.y), active: false },
-    ];
-    return [...(this.draft.tool?.tracker() ?? []), ...xy];
+    return this.draft.tool?.tracker() ?? null;
   }
 
   size() {
     return titleBlockSize(this.s.model, this.blockId);
+  }
+
+  /** Papír a rámeček listu v souřadnicích razítka (náhled na listu); null = bez náhledu. */
+  place() {
+    if (!this.preview) return null;
+    const offset = titleBlockOffset(this.s.model, this.blockId);
+    return blockOnSheet(this.preview, this.size(), sheetFrame(this.sheet()), offset);
+  }
+
+  /**
+   * Celé razítko posunuté o `v` od rohu rámečku (tah za obrys, připomínka uživatele 2026-12-13). Souřadnice
+   * editoru jsou razítka, takže se pohled posune s ním – list na obrazovce stojí, razítko se pohne.
+   */
+  private moveWhole(v: Vec2) {
+    const o = titleBlockOffset(this.s.model, this.blockId);
+    const r = this.s.run('titleBlock.update', {
+      titleBlockId: this.blockId,
+      offset: { x: o.x + v.x, y: o.y + v.y },
+    });
+    const k = 1 / this.v.px(1);
+    if (r.ok) this.v.pan(v.x * k, -v.y * k);
   }
 
   /** Text položky na plátně: názvy polí, nebo vyplněné hodnoty. */
@@ -85,14 +121,14 @@ export class BlockInput {
     );
   }
 
-  down(screen: Vec2, button: number, shift: boolean, alt: boolean) {
+  down(screen: Vec2, button: number, shift: boolean, alt: boolean, ctrl = false) {
     if (button === 1) return void (this.pan = screen);
     const p = this.v.toWorld(screen);
     if (this.mode === 'logo' && button === 0) return void (this.logo = { from: p, to: p });
     if (this.mode === 'field' && button === 0) return this.onField(screen, p);
     if (this.mode === 'dim') return void (button === 0 ? this.dims.down(p) : this.dims.escape());
     if (this.selectDim(p, button, shift)) return;
-    this.draft.down(p, button, shift, alt);
+    this.draft.down(p, button, shift, alt, ctrl);
   }
 
   move(screen: Vec2, shift: boolean, alt: boolean) {
@@ -138,12 +174,21 @@ export class BlockInput {
     return !!d;
   }
 
-  dbl() {
+  /** Otevře pole čísla vybrané kóty; false = žádná kóta vybraná. */
+  editDim(): boolean {
     const id = this.dims.selected;
     const value = id ? this.dims.value(id) : null;
     const at = id ? this.dims.mid(id) : null;
-    if (id && value !== null && at) return this.onDimEdit(this.v.toScreen(at), id, value);
-    this.draft.dbl();
+    if (!id || value === null || !at) return false;
+    this.dims.picks = [];
+    this.onDimEdit(this.v.toScreen(at), id, value);
+    return true;
+  }
+
+  dbl() {
+    const at = this.cursor?.at;
+    if (this.mode === 'dim' && at) this.dims.selectAt(at);
+    if (!this.editDim()) this.draft.dbl();
   }
 
   /** Klávesy editoru; true = zpracováno. */
@@ -157,8 +202,13 @@ export class BlockInput {
     if (this.draft.key(k)) return true;
     if (e.key === 'Escape' && this.mode === 'dim') return (this.dims.escape() || (this.mode = 'draft'), true);
     if ((e.key === 'Delete' || e.key === 'Backspace') && this.dims.remove()) return true;
+    if (e.key === 'Enter' && this.editDim()) return true;
     if (e.key === 'Escape' && this.s.tool.id !== 'select') return (this.s.setTool('select'), true);
     const ids = this.s.selection.drafts.filter((id) => this.s.model.drafts[id]?.owner.kind === 'titleBlock');
+    if (lockKey(this.s, ids, e.key, e.shiftKey, e.ctrlKey || e.metaKey)) return true;
+    const dir = arrowDir(e.key);
+    if (dir && ids.length)
+      return (nudgeDrafts(this.s, ids, dir, e.shiftKey ? nudgeStep() : NUDGE_SMALL), true);
     if ((e.key === 'Delete' || e.key === 'Backspace') && ids.length) {
       this.s.run('selection.delete', { draftIds: ids });
       this.s.selection.only('draftIds', []);
@@ -166,4 +216,14 @@ export class BlockInput {
     }
     return false;
   }
+}
+
+/** Obrys razítka = zamčená uzavřená čára přes celé razítko (titleBlock.create); tah za něj posune celé razítko. */
+function isBlockOutline(d: DraftItem | undefined, z: { w: number; h: number }): boolean {
+  const sh = d?.shape;
+  if (!d?.locked || sh?.kind !== 'polyline' || !sh.path.closed || sh.path.points.length !== 4) return false;
+  const xs = sh.path.points.map((p) => p.x).sort((a, b) => a - b);
+  const ys = sh.path.points.map((p) => p.y).sort((a, b) => a - b);
+  const near = (a: number | undefined, b: number) => a !== undefined && Math.abs(a - b) < 1e-6;
+  return near(xs[0], 0) && near(xs[3], z.w) && near(ys[0], 0) && near(ys[3], z.h);
 }

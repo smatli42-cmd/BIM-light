@@ -59,15 +59,30 @@ export function drawWallOutlines(
 }
 
 function drawSnap(ctx: Ctx, s: Session, o: Overlay) {
-  if (!o.snap) return;
-  const p = s.viewport.toScreen(o.snap.point);
+  if (o.snap) drawSnapMarker(ctx, s.viewport.toScreen(o.snap.point), o.snap.label);
+}
+
+/** Značka přichycení s popiskem (čtvereček) – půdorys, papír razítka a výkresu (základ 20). */
+export function drawSnapMarker(ctx: Ctx, p: Vec2, label: string | null) {
   ctx.strokeStyle = AUX;
   ctx.lineWidth = 1.5;
   ctx.strokeRect(p.x - 5, p.y - 5, 10, 10);
-  if (!o.snap.label) return;
+  if (!label) return;
   ctx.font = `${uiPx(12)}px system-ui, sans-serif`;
   ctx.fillStyle = AUX;
-  ctx.fillText(o.snap.label, p.x + 10, p.y - 10);
+  ctx.fillText(label, p.x + 10, p.y - 10);
+}
+
+/** Pomocné čáry (tečkovaně, světle modré) – půdorys i papír. */
+export function drawGuideLines(
+  ctx: Ctx,
+  toScreen: (p: Vec2) => Vec2,
+  guides: readonly (readonly [Vec2, Vec2])[],
+) {
+  ctx.setLineDash([2, 3]);
+  ctx.strokeStyle = AUX_LIGHT;
+  for (const [a, b] of guides) seg(ctx, toScreen(a), toScreen(b));
+  ctx.setLineDash([]);
 }
 
 /** Šedá rozpracovaného zbytku (barva rozhraní, ne kresby modelu). */
@@ -93,10 +108,7 @@ export function drawOverlay(ctx: Ctx, s: Session, o: Overlay) {
     ctx.fill();
     ctx.stroke();
   }
-  ctx.setLineDash([2, 3]);
-  ctx.strokeStyle = AUX_LIGHT;
-  for (const [a, b] of o.guides ?? []) seg(ctx, v.toScreen(a), v.toScreen(b));
-  ctx.setLineDash([]);
+  drawGuideLines(ctx, (p) => v.toScreen(p), o.guides ?? []);
   ctx.strokeStyle = AUX;
   for (const [a, b] of o.lines ?? []) seg(ctx, v.toScreen(a), v.toScreen(b));
   for (const m of o.markers ?? []) {
@@ -115,15 +127,18 @@ export function drawOverlay(ctx: Ctx, s: Session, o: Overlay) {
     ctx.stroke();
   }
   drawSnap(ctx, s, o);
-  if (o.box) {
-    const { a, b, crossing } = o.box;
-    ctx.lineWidth = 1;
-    ctx.setLineDash(crossing ? [5, 3] : []);
-    ctx.fillStyle = crossing ? 'rgba(76,175,80,0.08)' : 'rgba(43,140,255,0.08)';
-    ctx.fillRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y));
-    ctx.strokeRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y));
-    ctx.setLineDash([]);
-  }
+  if (o.box) drawSelectBox(ctx, o.box);
+}
+
+/** Rámeček výběru (obrazovka): zleva doprava plná čára, zprava doleva (crossing) čárkovaná – půdorys i papír. */
+export function drawSelectBox(ctx: Ctx, box: { a: Vec2; b: Vec2; crossing: boolean }) {
+  const { a, b, crossing } = box;
+  ctx.lineWidth = 1;
+  ctx.setLineDash(crossing ? [5, 3] : []);
+  ctx.fillStyle = crossing ? 'rgba(76,175,80,0.08)' : 'rgba(43,140,255,0.08)';
+  ctx.fillRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y));
+  ctx.strokeRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y));
+  ctx.setLineDash([]);
 }
 
 /** Dvojitá šipka překlopení: krátká úsečka kolmo na stěnu s hroty na obou koncích. */

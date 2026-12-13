@@ -39,6 +39,8 @@ export interface DraftHost {
   labelText?(tip: Vec2): string | null;
   /** Místo draft.create (stěna z obrysu, STAV-steny-tvar): hotový tvar převezme hostitel. */
   commit?(shape: DraftShape): void;
+  /** Délka v trackeru na desetiny mm (papír razítka a výkresu); chybí = celé mm. */
+  readonly fine?: boolean;
 }
 
 export class DraftEngine {
@@ -260,6 +262,6 @@ export class DraftEngine {
   tracker(): TrackerField[] | null {
     const a = this.points[this.points.length - 1];
     if (!a || !this.cur || !this.lineStep) return null;
-    return draftTracker(a, this.cur, this.s.typed, !this.chain && this.kind !== 'line');
+    return draftTracker(a, this.cur, this.s.typed, !this.chain && this.kind !== 'line', this.host.fine);
   }
 }

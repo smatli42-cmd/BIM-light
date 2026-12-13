@@ -53,6 +53,13 @@ export class SheetInput {
     return withTitlePreview(this.s.model, composeSheet(this.s.model, this.sheetId), this.title);
   }
 
+  /** Leží bod papíru na kresbě pohledu nebo jejím titulku (tah ji posune, rámeček výběru tam nezačíná)? */
+  onDrawing(p: Vec2): boolean {
+    const id = this.selected;
+    const crop = !!id && !!edgesAt(this.s.model, this.sheetId, id, p, this.v);
+    return crop || this.hit(p) !== null || titleAt(this.composed(), p) !== null;
+  }
+
   /** Kresba pod bodem papíru (poslední nahoře). */
   hit(p: Vec2): string | null {
     const c = this.composed();

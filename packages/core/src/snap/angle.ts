@@ -1,7 +1,7 @@
 // Úhlové kroky a pomocné čáry (katalog kreslení 2: kroky 0° / 90° vůči předchozí stěně + 45°,
 // Shift drží jen 0° / 90°; délka myší se zaokrouhluje na 10 mm).
 import { add, dist, dot, len, mul, sub, type Vec2 } from '../geometry/index.ts';
-import { ANGLE_SNAP_DEG, ROUND_STEP, type SnapResult } from './types.ts';
+import { ANGLE_SNAP_DEG, ROUND_STEP, type SnapResult, type SnapRow } from './types.ts';
 
 const RAD = Math.PI / 180;
 
@@ -31,6 +31,8 @@ function stepLabel(k: number, step: number, hasPrev: boolean): string {
 export interface AngleSteps {
   readonly step?: number;
   readonly edgeDirs?: readonly number[];
+  /** Krok zaokrouhlení délky (mm); výchozí ROUND_STEP. */
+  readonly round?: number;
 }
 
 /** Nejbližší úhlový krok k danému směru; s `edgeDirs` i rovnoběžka a kolmice k hraně (polární sledování). */
@@ -89,30 +91,52 @@ export function snapAngle(
   const l = Math.max(0, dot(v, u));
   const g = guideOnRay(from, u, add(from, mul(u, l)), corners, tol);
   if (g) return { point: g.q, snap: info('guide', 'pomocná čára'), guides: [[g.p, g.q]] };
-  return { point: add(from, mul(u, roundTo(l))), snap: info('angle', st.label), guides: [] };
+  return { point: add(from, mul(u, roundTo(l, steps.round))), snap: info('angle', st.label), guides: [] };
 }
 
 const info = (kind: 'angle' | 'guide', label: string) => ({ kind, label, index: 0, count: 1 });
 
-/** Volný bod: pomocné čáry vodorovně / svisle od rohů, jinak zaokrouhlení na 10 mm. */
-export function freePoint(raw: Vec2, from: Vec2 | null, corners: readonly Vec2[], tol: number): SnapResult {
+/** Nejbližší řádek zarovnání textu do tolerance (null = žádný). */
+function nearestRow(y: number, rows: readonly SnapRow[], tol: number, than: number): SnapRow | null {
+  let best: SnapRow | null = null;
+  for (const r of rows)
+    if (Math.abs(y - r.y) <= Math.min(tol, than) && (!best || Math.abs(y - r.y) < Math.abs(y - best.y)))
+      best = r;
+  return best;
+}
+
+/**
+ * Volný bod: pomocné čáry vodorovně / svisle od rohů a řádky zarovnání textů, jinak zaokrouhlení
+ * (výchozí 10 mm, na papíře `round` 0,5 mm).
+ */
+export function freePoint(
+  raw: Vec2,
+  from: Vec2 | null,
+  corners: readonly Vec2[],
+  tol: number,
+  round: number = ROUND_STEP,
+  rows: readonly SnapRow[] = [],
+): SnapResult {
   let gx: Vec2 | null = null;
   let gy: Vec2 | null = null;
   for (const p of corners) {
     if (Math.abs(raw.x - p.x) <= tol && (!gx || Math.abs(raw.x - p.x) < Math.abs(raw.x - gx.x))) gx = p;
     if (Math.abs(raw.y - p.y) <= tol && (!gy || Math.abs(raw.y - p.y) < Math.abs(raw.y - gy.y))) gy = p;
   }
-  if (gx || gy) {
-    const point = { x: gx ? gx.x : roundTo(raw.x), y: gy ? gy.y : roundTo(raw.y) };
+  const row = nearestRow(raw.y, rows, tol, gy ? Math.abs(raw.y - gy.y) - 1e-9 : Infinity);
+  if (gx || gy || row) {
+    const y = row ? row.y : gy ? gy.y : roundTo(raw.y, round);
+    const point = { x: gx ? gx.x : roundTo(raw.x, round), y };
     const guides: [Vec2, Vec2][] = [];
     if (gx) guides.push([gx, point]);
-    if (gy) guides.push([gy, point]);
-    return { point, snap: info('guide', 'pomocná čára'), guides };
+    if (row) guides.push([row.from, { x: point.x, y: row.line }]);
+    else if (gy) guides.push([gy, point]);
+    return { point, snap: info('guide', row ? row.label : 'pomocná čára'), guides };
   }
   if (from) {
     const v = sub(raw, from);
     const l = len(v);
-    if (l > 1e-6) return { point: add(from, mul(v, roundTo(l) / l)), snap: null, guides: [] };
+    if (l > 1e-6) return { point: add(from, mul(v, roundTo(l, round) / l)), snap: null, guides: [] };
   }
-  return { point: { x: roundTo(raw.x), y: roundTo(raw.y) }, snap: null, guides: [] };
+  return { point: { x: roundTo(raw.x, round), y: roundTo(raw.y, round) }, snap: null, guides: [] };
 }

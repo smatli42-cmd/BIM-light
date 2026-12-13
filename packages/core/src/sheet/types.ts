@@ -91,6 +91,8 @@ export interface Sheet {
   readonly titleBlockId: string;
   /** Vzor titulků kreseb tohoto výkresu (text s poli); chybí = výchozí vzor z grafiky listu (šablona). */
   readonly titleTemplate?: string;
+  /** Rámeček výkresu (okraje, pero, ořez); chybí = výchozí (formats.ts DEFAULT_FRAME). */
+  readonly frame?: SheetFrame;
   readonly data: SheetData;
   readonly drawings: readonly SheetDrawing[];
 }
@@ -130,6 +132,8 @@ export interface TitleBlock {
   readonly height: number;
   /** Obdélník loga (logo kanceláře z informací o projektu se do něj vejde); chybí = bez loga. */
   readonly logo?: MmRect;
+  /** Posun celého razítka od pravého dolního rohu rámečku (mm; x záporné = doleva); chybí = v rohu. */
+  readonly offset?: Vec2;
   /** Pomocné kóty editoru razítka (block-dims.ts); na výkrese ani v tisku nejsou. Chybí = žádné. */
   readonly dims?: Readonly<Record<Id, BlockDim>>;
 }
@@ -150,4 +154,17 @@ export interface BlockDim {
   readonly a: BlockDimRef;
   readonly b: BlockDimRef;
   readonly offset: number;
+}
+
+/**
+ * Rámeček výkresu (připomínka uživatele 2026-12-13): okraje od kraje listu (mm), pero čáry rámečku (chybí = pero
+ * rámečku z grafiky listu) a ořez listu (tenká čára na okraji papíru).
+ */
+export interface SheetFrame {
+  readonly top: number;
+  readonly bottom: number;
+  readonly left: number;
+  readonly right: number;
+  readonly pen?: number;
+  readonly trimMarks: boolean;
 }

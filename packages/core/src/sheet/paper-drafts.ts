@@ -3,6 +3,8 @@
 // a barva jsou položky (patro 1), barva bez vlastní = barva listu z grafiky výkresového listu (look.ts).
 import type { Primitive } from '../drawing/primitives.ts';
 import { drawDraft } from '../drafting/draw.ts';
+import { draftInRect } from '../drafting/pick.ts';
+import type { Rect } from '../selection/rect.ts';
 import { translateShape } from '../drafting/transform.ts';
 import { draftOwnerId, type DraftItem } from '../drafting/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -18,6 +20,19 @@ export function paperDrafts(m: Model, kind: 'sheet' | 'titleBlock', id: Id): Dra
   return Object.values(m.drafts ?? {})
     .filter((d) => d.owner.kind === kind && draftOwnerId(d.owner) === id)
     .sort((a, b) => order(a) - order(b));
+}
+
+/** Výběr rámečkem na papíře (mm, text měřítko 1): zleva doprava celé položky, zprava doleva i protnuté. */
+export function paperDraftsInRect(
+  m: Model,
+  kind: 'sheet' | 'titleBlock',
+  id: Id,
+  r: Rect,
+  crossing: boolean,
+): Id[] {
+  return paperDrafts(m, kind, id)
+    .filter((d) => draftInRect(d, r, crossing, 1))
+    .map((d) => d.id);
 }
 
 /** Grafika položky na papíře: výchozí grafika projektu, nad ní pero, typ a barva položky. */

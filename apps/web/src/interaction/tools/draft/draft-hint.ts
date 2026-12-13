@@ -50,13 +50,14 @@ export function draftHint(
 }
 
 /** Tracker úsečkového kroku: délka (u kružnice a oblouku středem poloměr) a úhel, napsaná čísla s kurzorem. */
-export function draftTracker(a: Vec2, q: Vec2, t: TypedInput, round: boolean): TrackerField[] {
-  const len = Math.round(Math.hypot(q.x - a.x, q.y - a.y));
+export function draftTracker(a: Vec2, q: Vec2, t: TypedInput, round: boolean, fine = false): TrackerField[] {
+  const k = fine ? 10 : 1;
+  const len = String(Math.round(Math.hypot(q.x - a.x, q.y - a.y) * k) / k).replace('.', ',');
   const deg = Math.round(((Math.atan2(q.y - a.y, q.x - a.x) * 180) / Math.PI) * 10) / 10;
   return [
     {
       label: round ? 'Poloměr' : 'Délka',
-      value: t.len !== '' ? `${t.len}▏` : String(len),
+      value: t.len !== '' ? `${t.len}▏` : len,
       active: t.field === 'len',
     },
     {

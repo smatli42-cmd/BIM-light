@@ -159,7 +159,7 @@ describe(`${P}: šrafy v Nastavení zobrazení (položky hatch.cut, hatch.surfac
   });
 });
 
-describe(`${P}: krok 100 → 101 doplní uzly Šraf`, () => {
+describe(`${P}: krok 101 → 102 doplní uzly Šraf`, () => {
   it(`${P}: projekt bez uzlů Šraf je po kroku má, ostatní vrstvy beze změny`, () => {
     const { ed } = editor();
     const d = ed.model.display;
@@ -167,10 +167,10 @@ describe(`${P}: krok 100 → 101 doplní uzly Šraf`, () => {
       Object.entries(d.layers).filter(([, l]) => !l.key?.startsWith('hatches')),
     );
     const old = { display: { ...d, layers } } as unknown as Record<string, unknown>;
-    const step = PROJECT_MIGRATIONS[100];
-    if (!step) throw new Error('krok 100');
+    const step = PROJECT_MIGRATIONS[101];
+    if (!step) throw new Error('krok 101');
     const next = (step(old) as unknown as Model).display;
-    expect(Object.keys(next.layers).filter((id) => id.startsWith('lt-hatches'))).toHaveLength(3);
+    expect(Object.keys(next.layers).filter((id) => id.startsWith('lt-hatches'))).toHaveLength(4);
     for (const [id, l] of Object.entries(layers)) expect(next.layers[id]).toEqual(l);
   });
 });

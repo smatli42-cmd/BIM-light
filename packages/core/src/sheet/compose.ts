@@ -7,7 +7,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { sheetsOf } from './folders.ts';
-import { frameRect, paperSize, type Rect, type Size } from './formats.ts';
+import { frameRect, paperSize, sheetFrame, type Rect, type Size } from './formats.ts';
 import { drawingRect } from './layout.ts';
 import { sheetLook, type SheetLook } from './look.ts';
 import { drawPaperDraft, paperDrafts } from './paper-drafts.ts';
@@ -114,7 +114,8 @@ export function composeSheet(m: Model, sheetId: Id): ComposedSheet | null {
   if (!sheet) return null;
   const look = sheetLook(m.display);
   const size = paperSize(sheet.format);
-  const frame = frameRect(sheet.format);
+  const fr = sheetFrame(sheet);
+  const frame = frameRect(sheet.format, fr);
   const drawings: PlacedDrawing[] = sheet.drawings.map((d, i) => {
     const rect = drawingRect(m, d);
     const label = titleText(m, d, i + 1, titleTemplate(m, sheet, d));
@@ -130,8 +131,8 @@ export function composeSheet(m: Model, sheetId: Id): ComposedSheet | null {
     };
   });
   const prims: Primitive[] = [
-    rectLine({ x: 0, y: 0, w: size.width, h: size.height }, look.trim, 'trim'),
-    rectLine(frame, look.frame, 'frame'),
+    ...(fr.trimMarks ? [rectLine({ x: 0, y: 0, w: size.width, h: size.height }, look.trim, 'trim')] : []),
+    rectLine(frame, fr.pen ? { ...look.frame, pen: fr.pen } : look.frame, 'frame'),
     ...drawTitleBlock(m, sheet, frame, look),
     ...paperDrafts(m, 'sheet', sheetId).flatMap((d) => drawPaperDraft(m, d, look, { x: 0, y: 0 })),
   ];

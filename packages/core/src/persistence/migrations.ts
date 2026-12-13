@@ -261,9 +261,12 @@ const STEPS: Migrations = {
     const display = data['display'] as DisplaySettings | undefined;
     return display ? { ...data, display: { ...display, schemaVersion: 15 } } : data;
   },
-  // 100 → 101 (vývojová fáze, H1c): doplní uzly stromu Šrafy › Šrafy řezu / Povrchové šrafy (doplnění
+  // 100 → 101 (vývojová fáze, bez převodu): rámeček výkresu `Sheet.frame` a posun razítka `TitleBlock.offset`
+  // jsou volitelné – chybí = výchozí rámeček a razítko v rohu.
+  100: (data) => data,
+  // 101 → 102 (vývojová fáze, H1c): doplní uzly stromu Šrafy › Šrafy řezu / Povrchové šrafy / Úpravy povrchů (doplnění
   // výchozích uzlů jako 97 → 98, ne převod); nic jiného se nemění.
-  100: (data) => {
+  101: (data) => {
     const display = data['display'] as DisplaySettings | undefined;
     return display ? { ...data, display: withLayerTree(display, HATCH_TREE_PRESETS) } : data;
   },

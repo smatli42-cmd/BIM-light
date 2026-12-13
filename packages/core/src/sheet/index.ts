@@ -2,12 +2,14 @@ export * from './types.ts';
 export {
   CUSTOM_FORMAT,
   DEFAULT_FORMAT,
+  DEFAULT_FRAME,
   FRAME_MARGIN,
   SHEET_FORMATS,
   formatDef,
   formatLabel,
   frameRect,
   paperSize,
+  sheetFrame,
   type FormatDef,
   type Rect as SheetRect,
   type Size as SheetSize,
@@ -28,4 +30,6 @@ export * from './paper-drafts.ts';
 export { CELL_BLOCKS, cellBlock, type CellBlock } from './title-block-cells.ts';
 export * from './fit-format.ts';
 export * from './block-dims.ts';
+export * from './block-dim-pick.ts';
+export * from './paper-align.ts';
 export * from './schedule-drawing.ts';

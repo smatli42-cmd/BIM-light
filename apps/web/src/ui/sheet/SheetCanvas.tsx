@@ -123,7 +123,8 @@ function handlers({ canvas, s, index, v, input, drafts, schedule }: Parts) {
   const at = (e: MouseEvent) => pointIn(canvas, e);
   const onDown = (e: MouseEvent) => {
     canvas.focus();
-    if (!drafts?.down(at(e), e.button, e.shiftKey, e.altKey)) input.down(at(e), e.button);
+    if (!drafts?.down(at(e), e.button, e.shiftKey, e.altKey, e.ctrlKey || e.metaKey))
+      input.down(at(e), e.button);
     schedule();
   };
   const onMove = (e: MouseEvent) => {
@@ -155,7 +156,7 @@ function attach(
   const { sheetId, index } = ids;
   const v = new PaperViewport();
   const input = inputFor(s, sheetId, v, cb);
-  const drafts = new SheetDrafts(s, sheetId, v);
+  const drafts = new SheetDrafts(s, sheetId, v, (p) => input.onDrawing(p));
   const paint = painter(canvas, s, v, input, drafts);
   let frame = 0;
   const schedule = () => {

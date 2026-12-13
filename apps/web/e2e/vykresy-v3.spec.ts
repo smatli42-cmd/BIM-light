@@ -168,13 +168,15 @@ test(`pokyn uživatele 2026-12-13 / kóty v razítku: délka číslem, tracker, 
       .map((d) => d.shape as unknown as Line);
   const before = (await lines()).length;
 
-  // Čára: první bod, směr myší, délka 12 z klávesnice; tracker ukazuje délku i souřadnice.
+  // Čára: první bod, směr myší, délka 12 z klávesnice; tracker ukazuje délku a úhel, souřadnice x, y ne
+  // (připomínka uživatele 2026-12-13).
   await page.getByTestId('title-block-tool-line').click();
   const a = await blockPoint(page, 150, 3);
   await page.mouse.click(a.x, a.y);
   const dir = await blockPoint(page, 158, 3);
   await page.mouse.move(dir.x, dir.y, { steps: 3 });
-  await expect(page.getByTestId('title-block-tracker-x')).toBeVisible();
+  await expect(page.getByTestId('title-block-tracker-Délka')).toHaveText(/Délka \d/);
+  await expect(page.getByTestId('title-block-tracker-x')).toHaveCount(0);
   await page.keyboard.type('12');
   await page.keyboard.press('Enter');
   await expect.poll(async () => (await lines()).length).toBe(before + 1);
@@ -207,4 +209,42 @@ test(`pokyn uživatele 2026-12-13 / kóty v razítku: délka číslem, tracker, 
   // Kóta na výkrese ani v tisku není: po Hotovo se výkres kreslí bez ní (jen v editoru).
   await page.getByTestId('title-block-done').click();
   await expect(page.getByTestId('sheet-canvas')).toBeVisible();
+});
+
+test(`připomínka uživatele 2026-12-13 / V3b kóty: čára kdekoli po délce vedle textu, dvojklik v nástroji Kóta`, async ({
+  page,
+}) => {
+  await openSheet(page, 'S.01');
+  await page.getByTestId('sheet-title-block-edit').click();
+  await expect(page.getByTestId('title-block-editor')).toBeVisible();
+  const m0 = await model(page);
+  const blockId = Object.values(m0.sheets).find((s) => s.name === 'Studie – půdorys')!.titleBlockId;
+  const xs = async () =>
+    Object.values((await model(page)).drafts)
+      .filter((d) => d.owner.titleBlockId === blockId && d.shape.kind === 'line')
+      .map((d) => (d.shape as unknown as Line).a.x);
+  expect(await xs()).toContain(80);
+
+  // Svislá čára x = 80 (vedle textu {Stavba}): klik doprostřed čáry, ne na konec.
+  await page.getByTestId('title-block-tool-dim').click();
+  for (const [x, y] of [
+    [0, 5],
+    [80, 15],
+  ] as const) {
+    const p = await blockPoint(page, x, y);
+    await page.mouse.move(p.x, p.y, { steps: 2 });
+    await page.mouse.click(p.x, p.y);
+  }
+  const o = await blockPoint(page, 40, -6);
+  await page.mouse.move(o.x, o.y, { steps: 3 });
+  await page.mouse.click(o.x, o.y);
+
+  // Dvojklik na kótu přímo v nástroji Kóta otevře číslo 80; 90 posune čáru.
+  await page.mouse.dblclick(o.x, o.y);
+  const input = page.getByTestId('title-block-dim-value');
+  await expect(input).toHaveValue('80');
+  await input.fill('90');
+  await input.press('Enter');
+  await expect.poll(xs).toContain(90);
+  expect(await xs()).not.toContain(80);
 });

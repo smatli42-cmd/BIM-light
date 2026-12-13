@@ -2,11 +2,18 @@
 // stejný motor jako editor razítka (PaperDraft). Má přednost před ovládáním kreseb: aktivní nástroj kreslí,
 // klik na text ho vybere, tah úchytu ho posune, Delete smaže, přepis v info boxu vlevo; jinak jde událost dál
 // do SheetInput (výběr a tah kreseb pohledů).
-import { frameRect, type Vec2 } from '@bim-light/core';
+import { frameRect, sheetFrame, type Model, type Vec2 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import type { RenderContext } from '../../render/primitives.ts';
 import type { Session } from '../../session/session.ts';
-import { PaperDraft, rectEdges } from './paper-draft.ts';
+import { lockKey } from './nudge.ts';
+import { PaperDraft } from './paper-draft.ts';
+
+/** Obrys pro přichycení na výkrese: rámeček výkresu (i s vlastními okraji sheet.setFrame). */
+export function sheetOutline(m: Model, sheetId: string) {
+  const sh = m.sheets[sheetId];
+  return sh ? { ...frameRect(sh.format, sheetFrame(sh)), label: 'roh rámečku' } : null;
+}
 
 export class SheetDrafts {
   readonly draft: PaperDraft;
@@ -15,17 +22,19 @@ export class SheetDrafts {
     private readonly s: Session,
     private readonly sheetId: string,
     private readonly v: Viewport,
+    /** Leží bod papíru na kresbě pohledu nebo jejím titulku? Tam rámeček výběru nezačíná (táhne se pohled). */
+    onDrawing: (p: Vec2) => boolean = () => false,
   ) {
-    this.draft = new PaperDraft(s, { kind: 'sheet', id: sheetId }, v, () => {
-      const sh = this.s.model.sheets[this.sheetId];
-      return sh ? rectEdges(frameRect(sh.format), 'rámeček') : [];
-    });
+    const outline = () => sheetOutline(this.s.model, this.sheetId);
+    this.draft = new PaperDraft(s, { kind: 'sheet', id: sheetId }, v, outline, (p) => !onDrawing(p));
   }
 
   /** Stisk; true = zpracovala 2D kresba (dál nepouštět). */
-  down(screen: Vec2, button: number, shift: boolean, alt: boolean): boolean {
+  down(screen: Vec2, button: number, shift: boolean, alt: boolean, ctrl = false): boolean {
     if (button === 1) return false;
-    return this.draft.down(this.v.toWorld(screen), button, shift, alt);
+    const done = this.draft.down(this.v.toWorld(screen), button, shift, alt, ctrl);
+    // Okno výběru do prázdna: událost jde dál i do ovládání kreseb pohledů (klik do prázdna je odznačí).
+    return done && !this.draft.boxing;
   }
 
   move(screen: Vec2, shift: boolean, alt: boolean): boolean {
@@ -47,6 +56,7 @@ export class SheetDrafts {
     if (e.key === 'Escape' && this.s.tool.id !== 'select') return (this.s.setTool('select'), true);
     const mine = new Set(this.draft.items().map((d) => d.id));
     const ids = this.s.selection.drafts.filter((id) => mine.has(id));
+    if (lockKey(this.s, ids, e.key, e.shiftKey, e.ctrlKey || e.metaKey)) return true;
     if ((e.key === 'Delete' || e.key === 'Backspace') && ids.length) {
       this.s.run('selection.delete', { draftIds: ids });
       return true;

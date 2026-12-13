@@ -1,57 +1,59 @@
 // 2D kresba na papíře (výkresy V3): editor razítka a text na výkrese kreslí stejným motorem jako půdorys
-// a řez (DraftEngine, jako section-draft.ts). Vlastník = razítko nebo výkres, souřadnice mm papíru; přichytí
-// se k hranám kresby vlastníka a k obrysu (razítko, rámeček). Výběr klikem (Shift přidá), tah úchytu posune bod.
+// a řez (DraftEngine) a stejnou službou přichycení jako půdorys (paper-snap.ts → resolveSnap, základ 20).
+// Vlastník = razítko nebo výkres, souřadnice mm papíru. Výběr klikem (Shift přidá), tah úchytu posune bod –
+// čára při tom drží směr od druhého konce. Značka přichycení a pomocné čáry jsou stejné jako v půdorysu.
 import {
-  draftEdges,
   draftGrips,
   draftHits,
-  drawPaperDraft,
   paperDrafts,
-  resolveSectionSnap,
   sheetLook,
+  translateShape,
   type DraftItem,
   type Id,
   type Model,
-  type SectionSnapEdge,
-  type SectionSnapResult,
+  type SnapResult,
   type Vec2,
 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { DRAFT_TOOL_KIND, isDraftTool } from '../../interaction/tools/draft/draft-kinds.ts';
 import { DraftEngine, type DraftHost } from '../../interaction/tools/draft/draft-engine.ts';
+import { snapLabel } from '../../interaction/tools/wall-chain.ts';
 import type { KeyInfo } from '../../interaction/types.ts';
-import { AUX, drawGrips, SELECT } from '../../render/overlay.ts';
-import { drawPrimitive, type RenderContext } from '../../render/primitives.ts';
+import { boxOpOf } from '../../interaction/tools/select/box-op.ts';
+import { AUX, drawGuideLines, drawSelectBox, drawSnapMarker } from '../../render/overlay.ts';
+import type { RenderContext } from '../../render/primitives.ts';
 import type { Session } from '../../session/session.ts';
-import { drawSnapMark, SNAP_PX } from '../section/snap-mark.ts';
+import { drawSelection, drawToolPreview } from './paper-overlay.ts';
+import {
+  gripFrom,
+  pressMoved,
+  pressUp,
+  type WholeMove,
+  startBody,
+  startBox,
+  type PaperPress,
+} from './paper-press.ts';
+import { NEW_TEXT_HEIGHT, paperSnap, type PaperRect, type PaperSnapRequest } from './paper-snap.ts';
 
 export type PaperOwner = { readonly kind: 'sheet' | 'titleBlock'; readonly id: Id };
 
-/** Obrys pro přichycení (obdélník razítka, rámeček listu) jako hrany. */
-export function rectEdges(
-  r: { x: number; y: number; w: number; h: number },
-  label: string,
-): SectionSnapEdge[] {
-  const p = [
-    { x: r.x, y: r.y },
-    { x: r.x + r.w, y: r.y },
-    { x: r.x + r.w, y: r.y + r.h },
-    { x: r.x, y: r.y + r.h },
-  ];
-  return p.map((a, i) => ({ a, b: p[(i + 1) % 4] as Vec2, label, ownerId: '' }));
-}
-
 export class PaperDraft {
   private engine: DraftEngine | null = null;
-  private snapRes: SectionSnapResult | null = null;
-  private grip: { id: Id; index: number; at: Vec2 } | null = null;
+  private snapRes: SnapResult | null = null;
+  private grip: { id: Id; index: number; at: Vec2; from: Vec2 | null } | null = null;
+  /** Tah za tělo výběru nebo rámeček výběru (paper-press.ts). */
+  private press: PaperPress | null = null;
 
   constructor(
     private readonly s: Session,
     private readonly owner: PaperOwner,
     private readonly v: Viewport,
-    /** Obrysy navíc pro přichycení (mm papíru). */
-    private readonly outline: () => SectionSnapEdge[],
+    /** Obrys pro přichycení (razítko, rámeček listu; mm papíru). */
+    private readonly outline: () => PaperRect | null,
+    /** Smí stisk do prázdna táhnout rámeček výběru? (Na výkrese ne nad kresbou pohledu.) */
+    private readonly boxAt: (p: Vec2) => boolean = () => true,
+    /** Tah celku za zamčenou položku (editor razítka: obrys = celé razítko). */
+    private readonly whole: WholeMove | null = null,
   ) {}
 
   private get coreOwner() {
@@ -60,11 +62,20 @@ export class PaperDraft {
       : { kind: 'titleBlock' as const, titleBlockId: this.owner.id };
   }
 
-  private snap(raw: Vec2, from: Vec2 | null, shift: boolean, alt: boolean, exclude?: Id): SectionSnapResult {
-    if (alt) return { point: raw, label: '', snapped: false };
-    const edges = [...draftEdges(this.s.model, this.coreOwner), ...this.outline()];
-    const o = { from, ortho: shift, ...(exclude ? { exclude } : {}) };
-    return (this.snapRes = resolveSectionSnap(edges, raw, this.v.px(SNAP_PX), o));
+  private snap(raw: Vec2, q: PaperSnapRequest, outline = this.outline()): SnapResult {
+    const px = (n: number) => this.v.px(n);
+    return (this.snapRes = paperSnap(this.s.model, this.coreOwner, outline, px, raw, q));
+  }
+
+  /** Pomocné čáry posledního přichycení (jen při kreslení nebo tahu úchytu). */
+  visibleGuides(): readonly (readonly [Vec2, Vec2])[] {
+    const body = this.press?.kind === 'body' && this.press.moved;
+    return (this.grip || this.tool || body) && this.snapRes ? this.snapRes.guides : [];
+  }
+
+  /** Táhne se právě okno výběru? */
+  get boxing(): boolean {
+    return this.press?.kind === 'box';
   }
 
   /** Motor kreslení aktivního nástroje 2D kresby (nový při změně nástroje). */
@@ -77,13 +88,23 @@ export class PaperDraft {
         owner: () =>
           this.owner.kind === 'sheet' ? { sheetId: this.owner.id } : { titleBlockId: this.owner.id },
         px: (n) => this.v.px(n),
+        fine: true,
         toScreen: (p) => this.v.toScreen(p),
-        snap: (raw, from, _dir, shift, alt) => {
-          const r = this.snap(raw, from, shift, alt);
-          return { point: r.point, label: r.snapped ? r.label : null, guides: [] };
+        snap: (raw, from, prevDir, shift, alt, guidePoints) => {
+          const textHeight = kind === 'text' ? NEW_TEXT_HEIGHT : undefined;
+          const r = this.snap(raw, {
+            from,
+            prevDir,
+            shift,
+            alt,
+            guidePoints,
+            ...(textHeight && { textHeight }),
+          });
+          return { point: r.point, label: r.snap ? snapLabel(r) : null, guides: r.guides };
         },
       };
       this.engine = new DraftEngine(host, kind);
+      this.snapRes = null;
     }
     return this.engine;
   }
@@ -98,22 +119,46 @@ export class PaperDraft {
     return draftHits(this.items(), p, this.v.px(5), 1)[0]?.id ?? null;
   }
 
-  /** Stisk: kreslení, úchyt vybrané položky, výběr; true = zpracováno. */
-  down(p: Vec2, button: number, shift: boolean, alt: boolean): boolean {
+  /**
+   * Stisk: kreslení, úchyt vybrané položky, výběr a tah za tělo, rámeček výběru do prázdna; Shift / Ctrl
+   * klik přidá / ubere jednu položku. True = zpracováno.
+   */
+  down(p: Vec2, button: number, shift: boolean, alt: boolean, ctrl = false): boolean {
     const t = this.tool;
     if (t) return (t.down(p, button, shift, alt), this.s.changed(), true);
     if (button !== 0 || this.s.tool.id !== 'select') return false;
     const g = this.gripAt(p);
-    if (g && !shift) return ((this.grip = { ...g, at: p }), true);
+    if (g && !shift && !ctrl) return ((this.grip = { ...g, at: p, from: gripFrom(this.s.model, g) }), true);
     const id = this.hit(p);
-    if (!id) {
-      if (!shift && this.s.selection.drafts.length) this.s.selection.only('draftIds', []);
-      return false;
-    }
-    if (shift) this.s.selection.toggle('draftIds', id);
-    else if (!this.s.selection.drafts.includes(id)) this.s.selection.only('draftIds', [id]);
+    if (!id) return this.downEmpty(p, shift, ctrl);
+    if (shift || ctrl) return (this.s.selection.toggle('draftIds', id), this.s.changed(), true);
+    if (!this.s.selection.drafts.includes(id)) this.s.selection.only('draftIds', [id]);
+    const mine = new Set(this.items().map((d) => d.id));
+    const ids = this.s.selection.drafts.filter((x) => mine.has(x));
+    const d = this.s.model.drafts[id];
+    const free = ids.every((x) => !this.s.model.drafts[x]?.locked);
+    const whole = !free && !!this.whole?.is(ids);
+    if (d && (free || whole)) this.press = startBody(d, p, this.v.toScreen(p), ids, whole);
     this.s.changed();
     return true;
+  }
+
+  private downEmpty(p: Vec2, shift: boolean, ctrl: boolean): boolean {
+    if (this.boxAt(p)) return ((this.press = startBox(this.v.toScreen(p), boxOpOf(shift, ctrl))), true);
+    if (!shift && !ctrl && this.s.selection.drafts.length) this.s.selection.only('draftIds', []);
+    return false;
+  }
+
+  /** Tah za tělo: vložný bod přichycený službou (od výchozí polohy drží směr, Shift 0 / 90°). */
+  private moveBody(p: Vec2, shift: boolean, alt: boolean) {
+    const pr = this.press;
+    if (pr?.kind !== 'body' || !pressMoved(pr, this.v.toScreen(p))) return;
+    const raw = { x: p.x + pr.offset.x, y: p.y + pr.offset.y };
+    // Celek se nepřichytává sám k sobě: jen k rámečku listu (WholeMove.frame).
+    const exclude = pr.whole ? this.items().map((d) => d.id) : pr.ids;
+    const q = { from: pr.ref, shift, alt, exclude, ...(pr.textHeight && { textHeight: pr.textHeight }) };
+    const at = (pr.whole ? this.snap(raw, q, this.whole?.frame() ?? null) : this.snap(raw, q)).point;
+    pr.vector = { x: at.x - pr.ref.x, y: at.y - pr.ref.y };
   }
 
   private gripAt(p: Vec2) {
@@ -129,8 +174,20 @@ export class PaperDraft {
   }
 
   move(p: Vec2, shift: boolean, alt: boolean): boolean {
+    const pr = this.press;
+    if (pr?.kind === 'box') return (pressMoved(pr, this.v.toScreen(p)), true);
+    if (pr) return (this.moveBody(p, shift, alt), true);
     if (this.grip) {
-      this.grip.at = this.snap(p, null, shift, alt, this.grip.id).point;
+      const d = this.s.model.drafts[this.grip.id];
+      const textHeight = d?.shape.kind === 'text' ? d.shape.height : undefined;
+      const q = {
+        from: this.grip.from,
+        shift,
+        alt,
+        exclude: this.grip.id,
+        ...(textHeight && { textHeight }),
+      };
+      this.grip.at = this.snap(p, q).point;
       return true;
     }
     const t = this.tool;
@@ -141,7 +198,11 @@ export class PaperDraft {
 
   up() {
     const g = this.grip;
+    const pr = this.press;
     this.grip = null;
+    this.press = null;
+    this.snapRes = null;
+    if (pr) return pressUp(this.s, pr, (q) => this.v.toWorld(q), this.owner, this.whole);
     if (g) this.s.run('draft.setVertex', { draftId: g.id, index: g.index, point: g.at });
   }
 
@@ -164,39 +225,37 @@ export class PaperDraft {
     const look = sheetLook(m.display);
     const mine = new Set(this.items().map((d) => d.id));
     const sel = this.s.selection.drafts.flatMap((id) => (mine.has(id) && m.drafts[id] ? [m.drafts[id]] : []));
-    const at = (d: DraftItem) => {
+    const pr = this.press;
+    const body = pr?.kind === 'body' && pr.moved ? pr : null;
+    const at = (d: DraftItem): DraftItem => {
       const g = this.grip;
-      return g && g.id === d.id
-        ? this.s.editor.preview('draft.setVertex', { draftId: d.id, index: g.index, point: g.at })
-        : null;
+      if (g && g.id === d.id)
+        return (
+          this.s.editor.preview('draft.setVertex', { draftId: d.id, index: g.index, point: g.at })?.drafts[
+            d.id
+          ] ?? d
+        );
+      return body?.ids.includes(d.id) ? { ...d, shape: translateShape(d.shape, body.vector) } : d;
     };
-    for (const d of sel) {
-      const shown = at(d)?.drafts[d.id] ?? d;
-      for (const p of drawPaperDraft(m, shown, look, { x: 0, y: 0 }, text(shown)))
-        drawPrimitive(r, p, SELECT);
-    }
-    if (this.s.tool.id === 'select')
-      drawGrips(
-        r.ctx,
-        sel.flatMap((d) => draftGrips(d).map((q) => ({ end: 'vertex', at: this.v.toScreen(q) }))),
-      );
+    drawSelection(r, m, look, sel, {
+      shown: at,
+      text,
+      grips: this.s.tool.id === 'select',
+      toScreen: (p) => this.v.toScreen(p),
+    });
     const t = this.tool;
-    const shape = t?.previewShape();
-    if (t && shape) {
-      const item: DraftItem = {
-        id: 'náhled',
-        owner: this.coreOwner,
-        shape,
-        pen: t.d.pen,
-        lineType: t.d.lineType,
-        color: null,
-        annotationLayerId: '',
-        locked: false,
-      };
-      for (const p of drawPaperDraft(m, item, look, { x: 0, y: 0 })) drawPrimitive(r, p, AUX);
+    if (t) drawToolPreview(r, m, look, t, this.coreOwner);
+    drawGuideLines(r.ctx, (p) => this.v.toScreen(p), this.visibleGuides());
+    const bodyAt =
+      pr?.kind === 'body' && pr.moved ? { x: pr.ref.x + pr.vector.x, y: pr.ref.y + pr.vector.y } : null;
+    const mark = this.grip?.at ?? bodyAt ?? t?.cur;
+    const sn = this.snapRes;
+    if (mark && (t || this.grip || bodyAt) && sn?.snap)
+      drawSnapMarker(r.ctx, this.v.toScreen(mark), snapLabel(sn));
+    if (pr?.kind === 'box' && pr.moved) {
+      r.ctx.strokeStyle = AUX;
+      drawSelectBox(r.ctx, { a: pr.a, b: pr.b, crossing: pr.b.x < pr.a.x });
     }
-    const mark = this.grip?.at ?? t?.cur;
-    if (mark && (t || this.grip)) drawSnapMark(r, this.v, mark, this.snapRes);
   }
 
   get hint(): string | null {
