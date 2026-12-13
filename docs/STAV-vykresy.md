@@ -109,7 +109,7 @@ V3:
 
 1. **Data:** `model.titleBlocks` (vlastní razítka `{ name, width, height, logo? }`); kresba razítka i textu
    na výkrese je běžná 2D kresba s vlastníkem `titleBlock` / `sheet` (mm papíru, měřítko 1) – stejné nástroje,
-   výběr, úchopy a Zpět jako u kresby v podlaží. `SCHEMA_VERSION` +1 (na náhledu 98; při sloučení +1 nad main).
+   výběr, úchopy a Zpět jako u kresby v podlaží. `SCHEMA_VERSION` 98 → 99 (nad H1; při sloučení znovu +1 nad main).
 2. **Pole v textu** se píší česky `{Číslo výkresu}`, ukládají se klíčem `{sheetNumber}` (přejmenování popisku
    text nerozbije); jeden text smí mít víc polí; pole bez hodnoty je na obrazovce žluté, v tisku prázdné.
 3. **Vestavěná razítka** (CZ, CZ – studie) zůstávají tabulkou buněk v jádře; *Upravit* vestavěné nejdřív
@@ -118,7 +118,8 @@ V3:
    Název výkresu, Měřítko, Číslo výkresu (vzor: běžné studijní pruhy kanceláří).
 5. **Logo** = pole `officeLogo` v ⌂ Informace o projektu › Zpracovatel (obrázek PNG / JPEG / SVG jako data URL,
    do ~300 kB); razítko drží jen obdélník loga. Pole se ukazuje jen s `?flags=v3`. Logo CZ razítka 26 × 11 mm.
-6. **Vrstva** kresby na papíře je zatím „Kresba 2D“; až bude v main strom Anotace z H1, zařadí se tam.
+6. **Vrstva:** kresba na papíře patří do stromu Anotace z H1 podle tvaru (Anotace › Texty / Čáry a šrafy);
+   skupina anotací „Kresba 2D“. Papír nemá pohled ani styl, takže ji skrytí vrstvy v pohledu neschová.
 7. **Riziko:** vlastní razítka zatím nejdou převzít ze šablony / standardu (`standards/parts.ts` je vynechává);
    přibude spolu se šablonami výkresů.
 8. **Riziko (TX):** text na výkrese je text 2D kresby s výškou a perem přímo v prvku; typy textu (TX) ho později
