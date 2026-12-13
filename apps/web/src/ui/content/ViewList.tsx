@@ -4,7 +4,7 @@
 // Otevřít / Duplikovat / Přejmenovat / Smazat, F2 přejmenuje, Delete smaže.
 import { isRenameKey, RenameInput } from './RenameInput.tsx';
 import { viewDiff, type Id, type View } from '@bim-light/core';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { deleteView, openSavedView, takeRename } from '../../session/view-actions.ts';
 import { Icon } from '../icons/Icon.tsx';
@@ -57,12 +57,13 @@ function RowButton(p: {
 }) {
   const { s } = p.p;
   const { v } = p;
+  const meta = `1:${v.scale} · ${s.model.display.styles[v.styleId]?.name ?? ''}`;
   return (
     <button
       data-testid="saved-view"
       data-name={v.name}
-      class={v.id === p.p.selected ? 'active' : ''}
-      title="Klik otevře pohled, pravé tlačítko nabídne Duplikovat / Přejmenovat / Smazat, F2 přejmenuje"
+      class={v.id === p.p.selected ? 'active view-row-btn' : 'view-row-btn'}
+      title={`${v.name} (${meta})\nKlik otevře pohled, pravé tlačítko nabídne Duplikovat / Přejmenovat / Smazat, F2 přejmenuje`}
       onClick={() => p.p.onSelect(v.id)}
       onKeyDown={p.onKey}
       onContextMenu={(e) => {
@@ -71,13 +72,25 @@ function RowButton(p: {
       }}
     >
       <Icon name="plan" size={16} />
-      <span class="content-name">{v.name}</span>
-      {p.open && <OpenTag />}
-      <span class="muted">1:{v.scale}</span>
-      <span class="muted view-style">{s.model.display.styles[v.styleId]?.name}</span>
-      <ViewMark s={s} v={v} />
+      <span class="view-text">
+        <span class="content-name">{v.name}</span>
+        <span class="view-line">
+          {p.open && <OpenTag />}
+          <ViewMark s={s} v={v} />
+          <span class="muted view-meta">{meta}</span>
+        </span>
+      </span>
     </button>
   );
+}
+
+/** Otevřený (i právě přidaný) řádek se posune do viditelné části seznamu (připomínka uživatele 2026-12-13). */
+export function useScrollWhenOpen(open: boolean) {
+  const li = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (open) li.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [open]);
+  return li;
 }
 
 /** Klávesy na řádku: F2 přejmenuje, Delete smaže pohled, ne vybrané prvky výkresu. */
@@ -114,9 +127,14 @@ function Row({ p, v }: { p: ListProps; v: View }) {
       </li>
     );
   const open = openSavedView(s) === v.id;
+  const li = useScrollWhenOpen(open);
   const onKey = rowKeys(s, v, () => setEditing(true));
   return (
-    <li class={open ? 'view-row view-open' : 'view-row'} data-testid={open ? 'view-row-open' : undefined}>
+    <li
+      ref={li}
+      class={open ? 'view-row view-open' : 'view-row'}
+      data-testid={open ? 'view-row-open' : undefined}
+    >
       <input
         type="checkbox"
         data-testid="view-check"

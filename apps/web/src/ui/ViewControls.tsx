@@ -28,28 +28,41 @@ export function NewView({ s, onDone }: { s: Session; onDone: () => void }) {
   };
   return (
     <span class="new-view" data-testid="new-view">
-      <select value={storeyId} onChange={(e) => setStorey(e.currentTarget.value)}>
-        {storeys.map((st) => (
-          <option key={st.id} value={st.id}>
-            {st.name}
-          </option>
-        ))}
-      </select>
-      <select
-        data-testid="new-view-style"
-        value={styleId}
-        onChange={(e) => {
-          setStyle(e.currentTarget.value);
-          setScale(s.model.display.styles[e.currentTarget.value]?.defaultScale ?? scale);
-        }}
-      >
-        {styles.map((st) => (
-          <option key={st.id} value={st.id}>
-            {st.name}
-          </option>
-        ))}
-      </select>
-      <ScaleSelect value={scale} onPick={setScale} testid="new-view-scale" />
+      <label>
+        Podlaží
+        <select
+          data-testid="new-view-storey"
+          value={storeyId}
+          onChange={(e) => setStorey(e.currentTarget.value)}
+        >
+          {storeys.map((st) => (
+            <option key={st.id} value={st.id}>
+              {st.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Styl
+        <select
+          data-testid="new-view-style"
+          value={styleId}
+          onChange={(e) => {
+            setStyle(e.currentTarget.value);
+            setScale(s.model.display.styles[e.currentTarget.value]?.defaultScale ?? scale);
+          }}
+        >
+          {styles.map((st) => (
+            <option key={st.id} value={st.id}>
+              {st.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Měřítko
+        <ScaleSelect value={scale} onPick={setScale} testid="new-view-scale" />
+      </label>
       <button data-testid="new-view-create" onClick={create}>
         Vytvořit
       </button>
