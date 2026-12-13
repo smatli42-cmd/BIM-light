@@ -130,4 +130,41 @@ describe('kóty v razítku', () => {
     const [copyId] = s.run('titleBlock.duplicate', { sourceId: s.blockId }) as [string];
     expect(Object.keys(s.m().titleBlocks[copyId]?.dims ?? {})).toHaveLength(1);
   });
+
+  it(`${T} / kontrola: zamčenou čáru kóta neposune; nulová kóta se nevloží; oblouk se posune celý`, () => {
+    const s = setup();
+    const add = (a: unknown, b: unknown, orientation = 'horizontal') =>
+      s.editor.execute('titleBlock.addDim', { titleBlockId: s.blockId, orientation, a, b, offset: -5 });
+    const left = { kind: 'edge', side: 'left' };
+    const [id] = s.run('titleBlock.addDim', {
+      titleBlockId: s.blockId,
+      orientation: 'horizontal',
+      a: left,
+      b: { kind: 'draft', draftId: s.lineId, vertex: 0 },
+      offset: -5,
+    }) as [string];
+    s.run('draft.update', { draftIds: [s.lineId], locked: true });
+    const r = s.editor.execute('titleBlock.setDimValue', { titleBlockId: s.blockId, dimId: id, value: 60 });
+    expect(r.ok).toBe(false);
+    expect(s.m().drafts[s.lineId]?.shape).toMatchObject({ a: { x: 40 } });
+    // Body 0 a 3 obdélníku mají stejné x – kóta 0 mm nemá smysl.
+    const zero = add(
+      { kind: 'draft', draftId: s.rectId, vertex: 0 },
+      { kind: 'draft', draftId: s.rectId, vertex: 3 },
+    );
+    expect(zero.ok).toBe(false);
+    const [arcId] = s.run('draft.create', {
+      titleBlockId: s.blockId,
+      shape: { kind: 'arc', center: { x: 80, y: 10 }, radius: 5, start: 0, end: Math.PI },
+    }) as [string];
+    const [arcDim] = s.run('titleBlock.addDim', {
+      titleBlockId: s.blockId,
+      orientation: 'horizontal',
+      a: left,
+      b: { kind: 'draft', draftId: arcId, vertex: 2 },
+      offset: -5,
+    }) as [string];
+    s.run('titleBlock.setDimValue', { titleBlockId: s.blockId, dimId: arcDim, value: 90 });
+    expect(s.m().drafts[arcId]?.shape).toMatchObject({ center: { x: 90, y: 10 }, radius: 5, start: 0 });
+  });
 });

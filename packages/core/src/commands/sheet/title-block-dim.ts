@@ -1,10 +1,16 @@
 // Příkazy pomocných kót razítka (pokyn uživatele 2026-12-13, jako kóty v rodině razítka v Revitu): vložit kótu
 // mezi body kresby nebo okraje razítka, změnit číslo (posune navázané body – čára se posune nebo protáhne,
 // obdélník roztáhne), smazat. Kóty jsou jen pomůcka editoru, na výkrese se nekreslí (sheet/block-dims.ts).
-import { shapeVertices, withVertex } from '../../drafting/transform.ts';
+import { shapeVertices, translateShape, withVertex } from '../../drafting/transform.ts';
 import type { DraftItem } from '../../drafting/types.ts';
 import type { Model } from '../../model/types.ts';
-import { blockDimPoints, blockRefCoord, dimAxis, edgeFitsAxis } from '../../sheet/block-dims.ts';
+import {
+  blockDimPoints,
+  blockDimValue,
+  blockRefCoord,
+  dimAxis,
+  edgeFitsAxis,
+} from '../../sheet/block-dims.ts';
 import type { BlockDim, BlockDimRef, TitleBlock } from '../../sheet/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -90,12 +96,19 @@ export const titleBlockAddDim = defineCommand<{
       b: checkRef(model, b, p.b, axis),
       offset: p.offset,
     };
+    if ((blockDimValue(model, b, d) ?? 0) < 0.1) fail('invalid', 'Oba body kóty leží na stejné souřadnici');
     return { model: putDims(model, b, { ...b.dims, [d.id]: d }), created: [d.id] };
   },
 });
 
+/** Tvary z bodů: posouvají se úchyty na souřadnici; ostatní (oblouk, kružnice, text, popiska) se posunou celé. */
+const POINT_SHAPES = new Set(['line', 'polyline', 'hatch']);
+
 /** Posune po ose všechny úchyty položky, které leží na souřadnici `from` (obdélník se roztáhne celou hranou). */
 function moveDraftCoord(d: DraftItem, axis: 'x' | 'y', from: number, by: number): DraftItem {
+  if (d.locked) fail('lock-violation', '2D kresba je zamčená – kóta ji neposune');
+  if (!POINT_SHAPES.has(d.shape.kind))
+    return { ...d, shape: translateShape(d.shape, axis === 'x' ? { x: by, y: 0 } : { x: 0, y: by }) };
   let shape = d.shape;
   shapeVertices(d.shape).forEach((v, i) => {
     if (Math.abs(v[axis] - from) < 0.01) shape = withVertex(shape, i, { ...v, [axis]: v[axis] + by });
@@ -130,6 +143,7 @@ export const titleBlockSetDimValue = defineCommand<{ titleBlockId: string; dimId
     const now = pts[1][axis] - pts[0][axis];
     const by = (now < 0 ? -p.value : p.value) - now;
     if (Math.abs(by) < 1e-6) fail('invalid', 'Kóta už má tento rozměr');
+    if (Math.abs(now) < 0.1) fail('invalid', 'Kóta má nulový rozměr – smaž ji a okótuj jiné body');
     if (d.b.kind === 'draft') return { model: moveRef(model, b, d.b, axis, by) };
     if (d.a.kind === 'draft') return { model: moveRef(model, b, d.a, axis, -by) };
     return fail('invalid', 'Kóta mezi okraji razítka – změň rozměr razítka (titleBlock.update)');

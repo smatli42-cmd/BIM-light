@@ -136,8 +136,8 @@ V3:
     v razítku (`titleBlock.dims`, vodorovná / svislá mezi úchyty jeho 2D kresby nebo okraji razítka), ne kóty
     podlaží. Kreslí se jen v editoru (modře), na výkrese ani v tisku ne. Změna čísla posune druhý bod a s ním
     všechny úchyty položky na stejné souřadnici (čára se posune nebo protáhne, obdélník roztáhne hranou); kóta
-    mezi dvěma okraji se odmítne (mění se rozměr razítka). Smazaná čára smaže i své kóty; duplikát razítka je
-    zkopíruje. Zámek kóty jako v Revitu zatím není. → `sheet/block-dims.test.ts`, e2e.
+    mezi dvěma okraji a kóta 0 mm se odmítnou. Oblouk, kružnice a text se posunou celé; zamčenou kresbu kóta
+    neposune. Smazaná čára smaže i své kóty; duplikát razítka je zkopíruje. Zámek kóty jako v Revitu zatím není. → `sheet/block-dims.test.ts`, e2e.
 
 V2:
 
