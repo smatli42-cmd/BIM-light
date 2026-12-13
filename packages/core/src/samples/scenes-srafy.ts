@@ -9,7 +9,10 @@ import type { Sample, SampleContext } from './types.ts';
 const layerByKey = (c: SampleContext, key: string) =>
   Object.values(c.model.display.layers).find((l) => l.key === key)?.id;
 
-/** Úpravy povrchů: dlažba 600 × 600 a obklad 300 × 600 do 1,5 m, výkres obkladu místnosti. */
+/**
+ * Úpravy povrchů: dlažba 600 × 600, obklad 300 × 600 do 1,5 m a nad ním béžová malba (barva v řezu, připomínka
+ * 13. 12.), výkres obkladu místnosti; v půdorysu je zapnutá barva podlahy (Nastavení zobrazení › Úpravy povrchů).
+ */
 function finishes(c: SampleContext): void {
   const room = Object.values(c.model.rooms).find((r) => r.name === 'Obytný prostor');
   if (!room) return;
@@ -18,7 +21,7 @@ function finishes(c: SampleContext): void {
     roomId: room.id,
     zones: [
       { typeId: 'cov-tiling-300x600', top: 1500 },
-      { typeId: 'cov-paint-white', top: null },
+      { typeId: 'cov-paint-beige', top: null },
     ],
   });
   c.run('roomElevation.create', { roomId: room.id });
@@ -36,6 +39,8 @@ function finishes(c: SampleContext): void {
 function hatchesSetup(c: SampleContext): void {
   const project = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt');
   if (project) c.run('view.setStyle', { viewId: c.viewId, styleId: project.id });
+  // Barva podlahy jen v tomto pohledu (výchozí styly ji nekreslí, připomínka 13. 12.).
+  c.run('display.setItems', { viewId: c.viewId, items: { 'covering.floorFill': { visible: true } } });
   const surface = layerByKey(c, 'hatches.surface');
   const all = layerByKey(c, 'hatches');
   if (surface) c.run('view.setLayerState', { viewId: c.viewId, layerId: surface, mode: 'halftone' });
@@ -54,7 +59,8 @@ export const SRAFY_VRSTVY_SCENE: Sample = {
     'obklad do 1,5 m (Obsah › Výkresy obkladu a Řez interiérem); půdorys ve stylu Projekt. Ve Vrstvách je kořen Šrafy › ' +
     'Šrafy řezu, Povrchové šrafy a Spárořez: povrchové jsou v tomto pohledu šedé (modrá tečka), klik ' +
     'na oko nabídne Normální / Šedá / Skrytá. Kořen Úpravy povrchů řídí barvu a plochu obkladu, dlažby ' +
-    'a malby (Skrytá = holá konstrukce). Panel řídí okno, které je otevřené (půdorys, pohled, řez, ' +
+    'a malby (Skrytá = holá konstrukce); v řezu interiérem je béžová malba a obklad v barvě, v půdorysu barva ' +
+    'dlažby (Nastavení zobrazení › Úpravy povrchů › Barva podlahy, jen v tomto pohledu). Panel řídí okno, které je otevřené (půdorys, pohled, řez, ' +
     'výkres obkladu, 3D – i s kombinacemi). Šrafy řezu Skrytá = stěny jen s obrysem a výplní. Kombinace ' +
     '„Bez šraf“ skryje vše. ' +
     'Nastavení zobrazení › skupina Šrafy: vypni šrafy ve stylu (všechny ' +

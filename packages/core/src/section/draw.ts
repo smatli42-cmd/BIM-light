@@ -23,6 +23,7 @@ import { drawableModel } from '../draw-guard/drawable.ts';
 import { group, SkipLog } from '../draw-guard/skip-log.ts';
 import { drawLevels } from './levels.ts';
 import { drawSurfacePatterns } from './surface-patterns.ts';
+import { drawSectionCoveringFills } from './covering-fills.ts';
 import { drawSectionCoveringJoints } from './covering-joints.ts';
 import { drawSectionAnnotations } from './annotations.ts';
 import { occluder, visibleParts, type Occluder } from './occlude.ts';
@@ -206,6 +207,7 @@ const underlay = (
   log: SkipLog,
 ) => [
   ...drawProjectionFills(proj, cut),
+  ...drawSectionCoveringFills(m, s, f, proj, cut, log),
   ...drawSurfacePatterns(m, f, proj, cut, s.scale),
   ...drawSectionCoveringJoints(m, s, f, proj, cut, log),
 ];

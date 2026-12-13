@@ -68,7 +68,10 @@ i povrchové šrafy viditelně v Nastavení zobrazení. Vzor Revit V/G › *Cut 
   3D lišty jsou zkratka; (13) nový kořen **Úpravy povrchů** (`lt-finishes`, kategorie covering) řídí plochu
   a barvu úprav (malby, obklady, dlažby) v půdorysu, řezu, výkresu obkladu i ve 3D – Skrytá = holá
   konstrukce, Šedá = zešedlé barvy; uzel Šrafy › Úpravy povrchů je teď **Spárořez**. Testy
-  `style/finish-layer.test.ts`, scénář `ai/scenario-hatches.test.ts`.
+  `style/finish-layer.test.ts`, scénář `ai/scenario-hatches.test.ts`. (14) „V řezu chci vidět malby
+  a barvy“: řez a pohled kreslí barvu úprav na lících stěn k divákovi (`section/covering-fills.ts`, položka
+  `covering.wallFill`), půdorys barvu podlahy (`covering/draw-floor-fill.ts`, položka `covering.floorFill`,
+  výchozí vypnutá); skupina **Úpravy povrchů** v Nastavení zobrazení. Testy `style/finish-fill.test.ts`.
 
 ## Rozhodl Code (k potvrzení)
 
@@ -198,9 +201,13 @@ i povrchové šrafy viditelně v Nastavení zobrazení. Vzor Revit V/G › *Cut 
     bez barevných ploch ve 3D, bez spárořezu všude. **Šedá** = barvy ploch i spáry prolnuté s bílou podle
     vzhledu šedé stylu. Sady Elektro a Nábytek ji mají šedou jako dřív Desky. Šedý kořen i šedý Spárořez
     zároveň = spáry zesvětlí dvakrát (každá vrstva přidá svou šeď, kontrola rozdílu – drobnost, záměr).
-40. **Barva úprav v půdorysu, řezu a pohledu fasády zatím ne** – tam se úprava kreslí jen spárořezem
-    (Revit barvu nátěru v půdorysu taky nekreslí, Archicad *Cover fill* podlahy ano); výplň podlahy barvou
-    v půdorysu a barva obkladu v řezu by změnily výchozí kresbu všech ukázek – samostatná funkce.
+40. **Barva úprav v řezu a pohledu** (pokyn uživatele 13. 12., mění původní „zatím ne“): líce stěn
+    natočené k divákovi mají barvu úpravy (malba, obklad, zóny) nad výplní pohledu a pod šrafami
+    a spárořezem, otvory a bližší prvky ji přeruší; ve všech stylech (položka *Barva úprav stěn v řezu*,
+    výchozí zapnutá) – mění řezy ukázek s malbou a obkladem (náhled). Strop a podlaha z boku a oblouková
+    stěna zatím bez barvy. **Barva podlahy v půdorysu** (Archicad *Cover fill*) je položka stylu
+    *Barva podlahy v půdorysu*, ve výchozích stylech vypnutá (výkresy ukázek beze změny), v ukázce `srafy`
+    zapnutá jen v pohledu; kreslí se pod vším ostatním (pod místností i spárořezem).
 
 ## Rizika (kontrola rozdílu 2026-12-13, k řešení v H2 / H3)
 

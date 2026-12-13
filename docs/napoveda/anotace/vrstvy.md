@@ -56,8 +56,11 @@ výkresu obkladu mění jeho vrstvy, ne půdorys. Vyzkoušej na [ukázce šraf](
 Kořen **Úpravy povrchů** řídí malby, barvy, obklady a dlažby místností jako **plochu s barvou** – jako
 *Paint* v Revitu nebo *Cover fills* v Archicadu – ve všech pohledech: v půdorysu, řezu, výkresu obkladu
 i ve 3D. **Skrytá** = kreslí se jen holá konstrukce (bez barev, zón a spárořezu), **Šedá** = barvy ploch
-i spáry zešednou. Samotné spáry bez barvy vypneš v *Šrafy › Spárořez*. Barvu úprav kreslí výkres obkladu
-a 3D; v půdorysu a řezu je úprava vidět jen spárořezem.
+i spáry zešednou. Samotné spáry bez barvy vypneš v *Šrafy › Spárořez*. Barvu úprav kreslí výkres obkladu,
+3D a **řez a pohled** – líce stěn natočené k tobě mají barvu malby a obkladu, spárořez a šrafy leží nad ní
+a okna a dveře ji přeruší. V **půdorysu** může mít místnost plnou výplň barvou podlahy (jako *Cover fill*
+v Archicadu): zapneš ji v *Nastavení zobrazení › Úpravy povrchů › Barva podlahy v půdorysu* pro styl nebo
+jen pro pohled; výchozí styly ji nekreslí.
 
 ## Kombinace vrstev
 

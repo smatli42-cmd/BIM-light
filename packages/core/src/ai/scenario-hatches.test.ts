@@ -102,4 +102,16 @@ describe(`AI scénář: ${P} / šrafy řezu a povrchové šrafy`, () => {
     expect(must(list.combinations.find((x) => x.name === 'Interiér šedě')).active).toBe(true);
     expect(list.modified).toBe(false);
   });
+
+  it(`${P} / připomínka 13. 12.: „v půdorysu ukaž barvu podlahy“ = display.setItems covering.floorFill v pohledu`, () => {
+    const c = start();
+    type Items = { groups: string[]; items: { key: string; group: string; visible: boolean }[] };
+    const items = () => c.ai.call<Items>('display.items', { viewId: c.viewId });
+    const row = (key: string) => must(items().items.find((i) => i.key === key));
+    expect(items().groups).toContain('Úpravy povrchů');
+    // Výchozí styly barvu podlahy nekreslí (výkresy se nemění), barva stěn v řezu je zapnutá.
+    expect(row('covering.floorFill')).toMatchObject({ group: 'Úpravy povrchů', visible: false });
+    c.ai.call('display.setItems', { viewId: c.viewId, items: { 'covering.floorFill': { visible: true } } });
+    expect(row('covering.floorFill').visible).toBe(true);
+  });
 });

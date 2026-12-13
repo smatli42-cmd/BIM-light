@@ -19,3 +19,4 @@ export * from './usage.ts';
 export * from './zone-edit.ts';
 export * from './room-finish.ts';
 export * from './finish-check.ts';
+export * from './draw-items.ts';

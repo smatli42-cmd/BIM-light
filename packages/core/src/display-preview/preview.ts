@@ -24,6 +24,7 @@ const PREVIEW_SAMPLES: Readonly<Record<string, Partial<Record<PreviewKind, strin
   Desky: { plan: 'cara-nad-rezem' },
   Střechy: { plan: 'strechy', section: 'povrchove-srafy' },
   Šrafy: { plan: 'povrchove-srafy', section: 'povrchove-srafy' },
+  'Úpravy povrchů': { plan: 'srafy', section: 'srafy' },
   'Okna a dveře': { plan: 'okna-dvere', section: 'rez-okno-dvere' },
   'Kóty oken a dveří': { plan: 'koty-oken', section: 'rez-okno-dvere' },
   'Schodiště a zábradlí': { plan: 'schodiste-pudorys' },

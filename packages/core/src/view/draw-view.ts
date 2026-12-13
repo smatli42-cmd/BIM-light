@@ -39,6 +39,7 @@ import { drawRailings } from '../railing/draw-view.ts';
 import { drawCabinets } from '../cabinet/draw-view.ts';
 import { drawItems } from '../item/draw-view.ts';
 import { drawWorktops } from '../worktop/draw-view.ts';
+import { drawFloorFills } from '../covering/draw-floor-fill.ts';
 import { drawTileJoints } from '../covering/draw-joints.ts';
 import { drawSectionMarks } from '../section/mark.ts';
 import { drawPlanLevels } from '../level-dim/plan.ts';
@@ -193,6 +194,7 @@ export function drawView(input: Model, viewId: Id, options: DrawOptions = {}): D
   const out = [
     ...part('slab', () => drawSlabs(model, view, log, structure)),
     ...part('slabOpening', () => drawSlabOpenings(model, view, log)),
+    ...part('room', () => drawFloorFills(model, view, log)),
     ...part('room', () => drawRooms(model, view, log)),
     ...part('stair', () => drawStairs(model, view, log, drawLookup(model, view))),
     ...part('railing', () => drawRailings(model, view, log)),

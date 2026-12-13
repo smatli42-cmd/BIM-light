@@ -4,6 +4,7 @@
 // detailItemRows / meaningRows) – okno nezná žádnou položku jménem.
 import {
   DRAW_ITEM_GROUPS,
+  FINISH_GROUP,
   HATCH_GROUP,
   detailItemRows,
   meaningRows,
@@ -169,10 +170,13 @@ export function displayTable(
   view: TableView,
   mode: ColumnMode,
   group: string,
-  /** Skupina Šrafy (H1c, přepínač ?flags=srafy). */
+  /** Skupiny Šrafy a Úpravy povrchů (H1c, přepínač ?flags=srafy). */
   hatches = true,
 ): Table {
-  const groups = [MEANINGS_GROUP, ...DRAW_ITEM_GROUPS.filter((g) => hatches || g !== HATCH_GROUP)];
+  const groups = [
+    MEANINGS_GROUP,
+    ...DRAW_ITEM_GROUPS.filter((g) => hatches || (g !== HATCH_GROUP && g !== FINISH_GROUP)),
+  ];
   const body = group === MEANINGS_GROUP ? meaningTable(model) : itemTable(model, view, mode, group);
   return { groups, ...body };
 }
