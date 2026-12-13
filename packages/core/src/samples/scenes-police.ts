@@ -49,7 +49,7 @@ export const SHELVES_SCENE: Sample = {
     'hloubky a skleněnou polici. Vitrína V1: vlevo rámová dvířka (svislé vlysy 50, vodorovné 90, sklo ' +
     'satinato), vpravo celoskleněná dvířka 6 mm. Zkus: otevři editor P1 a táhni háčky nebo zrcadlo (střed ' +
     'desky, hrany, Alt = volně); u vitríny změň šířku vlysů; Pohled Předsíň ukáže sklo a zrcadlo značkou, ' +
-    '&3d sklo průhledně. Funkce za přepínačem ?flags=e4abc.',
+    '&3d sklo průhledně.',
   build(c) {
     c.run('wall.chain', {
       storeyId: c.storeyId,

@@ -1,4 +1,4 @@
-// Prosklená dvířka přihrádky v editoru skříně (E4c, za přepínačem e4abc): plná / rámová / celoskleněná,
+// Prosklená dvířka přihrádky v editoru skříně (E4c): plná / rámová / celoskleněná,
 // šířka svislých a vodorovných vlysů zvlášť (pokyn uživatele), druh a tloušťka skla – cabinet.setGlazing.
 import {
   GLASS_KINDS,

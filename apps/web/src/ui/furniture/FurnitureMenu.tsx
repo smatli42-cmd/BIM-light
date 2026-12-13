@@ -5,7 +5,6 @@ import { cabinetTemplate, furnitureCatalog, type FurnitureItem, type Id } from '
 import { useState } from 'preact/hooks';
 import { CABINET_START, createCabinet, startNewCabinet } from '../../session/cabinet-intro.ts';
 import { openCabinetEditor } from '../../session/section-windows.ts';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { Thumb } from '../cabinet-editor/TemplatePick.tsx';
 import { IconButton } from '../icons/Icon.tsx';
@@ -57,12 +56,6 @@ function Item({ s, i, done }: { s: Session; i: FurnitureItem; done: (id: Id | nu
   );
 }
 
-/** Šablony za přepínačem (E4b police a deska na stěnu) jen se zapnutým přepínačem. */
-function shown(i: FurnitureItem): boolean {
-  const f = i.source === 'template' ? cabinetTemplate(i.key)?.flag : undefined;
-  return !f || flag(f);
-}
-
 function Catalog({ s, q, done }: { s: Session; q: string; done: (id: Id | null) => void }) {
   return (
     <>
@@ -79,7 +72,7 @@ function Catalog({ s, q, done }: { s: Session; q: string; done: (id: Id | null) 
                   <p class="muted">Prázdná – skříň sem uložíš v editoru (Uložit do knihovny).</p>
                 )}
                 <ul>
-                  {c.items.filter(shown).map((i) => (
+                  {c.items.map((i) => (
                     <Item key={i.key} s={s} i={i} done={done} />
                   ))}
                 </ul>

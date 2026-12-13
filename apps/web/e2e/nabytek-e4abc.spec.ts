@@ -1,12 +1,12 @@
-// Prohlížečový test E4a–c (navrh-editor-skrine 7.2 body 2–3, docs/STAV-nabytek-e4abc.md) se zapnutým
-// přepínačem e4abc: tah řady háčků na šatní desce přes službu tahu (přichycení na střed, Esc zruší, jeden krok
+// Prohlížečový test E4a–c (navrh-editor-skrine 7.2 body 2–3, docs/STAV-nabytek-e4abc.md):
+// tah řady háčků na šatní desce přes službu tahu (přichycení na střed, Esc zruší, jeden krok
 // Zpět), přidání kování z nabídky na levý klik a prosklení dvířek v panelu přihrádky.
 import { expect, test } from './base.ts';
 import { clickAt, run } from './helpers.ts';
 import { frontPoint, openFlag } from './nabytek-helpers.ts';
 
 async function wallPanel(page: Parameters<typeof openFlag>[0]) {
-  await openFlag(page, '&flags=e4abc');
+  await openFlag(page);
   await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
   const storeyId = await page.evaluate(() => window.__bim!.storeyId());
   const [id] = (await run(page, 'cabinet.create', {

@@ -11,7 +11,6 @@ import {
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
-import { flag } from '../../flags.ts';
 
 const H = 64;
 
@@ -77,7 +76,7 @@ export function TemplatePick({ s, c }: { s: Session; c: Cabinet }) {
       />
       {open && (
         <div class="cab-template-menu" role="menu" data-testid="cab-template-menu">
-          {CABINET_TEMPLATES.filter((t) => !t.flag || flag(t.flag)).map((t) => (
+          {CABINET_TEMPLATES.map((t) => (
             <button
               key={t.key}
               type="button"

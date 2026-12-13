@@ -284,8 +284,6 @@ Vyzkoušej ve scéně [Kuchyň do L](ukazka:kuchyn) – dřez nad skříňkou K2
 
 ## Police, šatní deska a prosklená dvířka
 
-*(za přepínačem `?flags=e4abc`)*
-
 - **Korpus bez zad:** vyber v editoru záda a smaž je (Delete) – dno, strop a police se protáhnou do plné
   hloubky, bez mezery po zádech. Šablona **Korpus bez zad (regál)** je tak hned od začátku.
 - **Police:** šablony **Police nástěnná (konzole)** a **Police plovoucí** (35 mm na skrytých trnech) v nabídce

@@ -1,9 +1,8 @@
-// Tah háčků, věšákové lišty a zrcadla na líci obkladové desky (E4b, za přepínačem e4abc) přes společnou
+// Tah háčků, věšákové lišty a zrcadla na líci obkladové desky (E4b) přes společnou
 // službu tahu (standard-rucni-kresleni RK2): přichycení se značkou a vodítky, číslo odstupů u kurzoru,
 // Alt = volně, Esc zruší, celý tah = jeden krok Zpět. Výpočet v jádře (cabinet/face-drag.ts).
 import { faceDrag, faceTargetAt, viewMap, type Vec2 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
-import { flag } from '../../flags.ts';
 import type { PlaneDragHost } from '../../interaction/plane-drag.ts';
 import type { Session } from '../../session/session.ts';
 
@@ -17,7 +16,7 @@ export function faceDragHost(
   click: () => void,
 ): PlaneDragHost | null {
   const c = s.model.cabinets?.[id];
-  if (!c || !flag('e4abc')) return null;
+  if (!c) return null;
   const map = viewMap(s.model, c, 'front');
   const w0 = v.toWorld(q);
   const t = faceTargetAt(c, map.from(w0), 3 / v.s);

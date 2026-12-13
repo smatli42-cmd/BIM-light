@@ -31,8 +31,6 @@ export interface CabinetTemplate {
    */
   readonly parts?: readonly TemplatePart[];
   readonly fittings?: readonly (Omit<CabinetFitting, 'id' | 'host'> & { readonly host: number })[];
-  /** Šablona za přepínačem webu (UI ji bez přepínače neukáže; příkaz ji zná vždy). */
-  readonly flag?: string;
   readonly spaces: SpaceNode;
 }
 

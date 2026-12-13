@@ -1,4 +1,4 @@
-// Kování na dílci v editoru skříně (E4b, za přepínačem e4abc): seznam kování vybraného dílce (počet, rozteč,
+// Kování na dílci v editoru skříně (E4b): seznam kování vybraného dílce (počet, rozteč,
 // poloha, délka), nabídka Přidat na levý klik (konzole, trny, háčky, lišta, zrcadlo, polička, úchyty) a
 // hláška průhybu police. Vše příkazy cabinet.addFitting / updateFitting / removeFitting / addBoard.
 import {

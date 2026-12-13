@@ -1,9 +1,7 @@
 // Šablony polic a desky na stěnu (navrh-editor-skrine 7.2 body 1–2, E4b): skříň bez korpusu, jen z dílců
 // (Rozhodl Code 7.5 / 1 – jeden mechanismus dílců), a korpus bez zad (E4a). Uchycení je kování `fittings`.
-// Za přepínačem webu `e4abc` (příkaz cabinet.fromTemplate je zná vždy).
 import type { CabinetTemplate } from './templates.ts';
 
-const FLAG = 'e4abc';
 const none = { kind: 'panel', shelves: 0, front: 'none' } as const;
 
 export const SHELF_TEMPLATES: readonly CabinetTemplate[] = [
@@ -21,7 +19,6 @@ export const SHELF_TEMPLATES: readonly CabinetTemplate[] = [
       },
     ],
     fittings: [{ kind: 'bracket', host: 0 }],
-    flag: FLAG,
     spaces: none,
   },
   {
@@ -38,7 +35,6 @@ export const SHELF_TEMPLATES: readonly CabinetTemplate[] = [
       },
     ],
     fittings: [{ kind: 'pin', host: 0 }],
-    flag: FLAG,
     spaces: none,
   },
   {
@@ -47,7 +43,6 @@ export const SHELF_TEMPLATES: readonly CabinetTemplate[] = [
     name: 'Korpus bez zad (regál)',
     ...{ width: 800, height: 1200, depth: 300, plinth: 0 },
     noBack: true,
-    flag: FLAG,
     spaces: { kind: 'panel', shelves: 3, front: 'none' },
   },
   {
@@ -80,7 +75,6 @@ export const SHELF_TEMPLATES: readonly CabinetTemplate[] = [
       { kind: 'mirrorClip', host: 1, count: 4 },
       { kind: 'bracket', host: 2 },
     ],
-    flag: FLAG,
     spaces: none,
   },
 ];

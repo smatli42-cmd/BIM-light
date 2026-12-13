@@ -13,7 +13,6 @@ import {
   type BoardRole,
   type Cabinet,
 } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import { pickBoard, pickedBoardOf } from '../../session/cabinet-board.ts';
 import { BoardCutouts } from '../cutout/CutoutList.tsx';
 import type { Session } from '../../session/session.ts';
@@ -33,10 +32,7 @@ const HINGES = [
   ['right', 'Závěs vpravo'],
 ] as const;
 
-// Obkladová deska, zrcadlo a sklo (E4b) jen za přepínačem e4abc.
-const E4_ROLES: readonly BoardRole[] = ['panel', 'mirror', 'glass'];
-const roleItems = () =>
-  BOARD_ROLES.filter((r) => flag('e4abc') || !E4_ROLES.includes(r)).map((r) => [r, ROLE_NAMES[r]] as const);
+const roleItems = BOARD_ROLES.map((r) => [r, ROLE_NAMES[r]] as const);
 const materials = (s: Session) =>
   Object.values(s.model.materials)
     .map((m) => [m.id, m.name] as const)
@@ -165,7 +161,7 @@ export function BoardFields({ s, c, b }: { s: Session; c: Cabinet; b: Board }) {
         label="Role"
         testid="cabinet-board-role"
         value={b.role}
-        items={roleItems()}
+        items={roleItems}
         on={(v) => set('role', v)}
       />
       {b.role === 'plinth' && <PlinthStyle s={s} c={c} testid="cabinet-board-plinth-style" />}
