@@ -38,6 +38,8 @@ export function hatchLayerMode(
   view: GraphicView,
   part: HatchPart,
 ): HatchLayerMode | null {
+  // Ve 3D strom Šrafy není (Rozhodl Code H1c-32): povrchové šrafy tam řídí volba 3D pohledu, ne vrstva.
+  if ('renderMode' in view) return null;
   const node = nodeOf(display, HATCH_LAYER_KEYS[part]);
   if (!node) return null;
   const st = treeLayerState(display, view, node.id);

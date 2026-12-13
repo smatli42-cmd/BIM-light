@@ -152,7 +152,9 @@ i povrchové šrafy viditelně v Nastavení zobrazení. Vzor Revit V/G › *Cut 
     (H1b) šrafy nešedí** – Elektro a Nábytek mají v šedé šrafy vypnuté a jinak by se změnily jejich výkresy
     (zlaté snímky); kdyby měl šedý prvek šednout i šrafy (Revit to dělá), je to jeden řádek.
 32. **U šraf není zámek** (šrafy se nevybírají) a **ve 3D strom Šrafy není** – povrchové šrafy ve 3D řídí
-    volba 3D pohledu (`view3d.setSurfacePatterns`). 2D kresba (Anotace › Čáry a šrafy) se řídí dál
+    volba 3D pohledu (`view3d.setSurfacePatterns`); stav uzlu Šrafy se ve 3D neuplatní ani z kombinace (bez
+    ovládání by nešel najít). Položka *Povrchové šrafy* vypnutá ve stylu platí i pro 3D pohledy stylu,
+    dokud je 3D pohled výslovně nezapne. 2D kresba (Anotace › Čáry a šrafy) se řídí dál
     svou vrstvou anotací, ne uzlem Šrafy.
 33. **Žádný nový příkaz**: stav uzlu jde stávajícím `view.setLayerState(s)` / `layerCombination.setStates`,
     volba ve stylu / pohledu stávajícím `display.setItems` (položky `hatch.cut`, `hatch.surface`) – co jde myší,

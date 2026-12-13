@@ -21,11 +21,14 @@ export const blendColor = (color: string, blend: number): string =>
 export function applyCutHatch(
   values: Record<string, unknown>,
   reasons: Record<string, Reason>,
-  item: ItemState,
-  layer: HatchLayerMode | null,
+  cutItem: () => ItemState,
+  cutLayer: () => HatchLayerMode | null,
   look: HalftoneLook,
 ): void {
+  // Prvek bez šrafy řezu (anotace, Studie) nic nepočítá – funkce grafiky běží pro každý prvek.
   if (values.hatch === 'none' || values.visible === false) return;
+  const item = cutItem();
+  const layer = cutLayer();
   const hide: Reason | null = !item.visible ? item.why.visible : layer?.mode === 'hidden' ? layer.why : null;
   if (hide) {
     const own = typeof values.hatch === 'object' && values.hatch ? values.hatch : null;

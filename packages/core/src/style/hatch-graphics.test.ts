@@ -18,6 +18,8 @@ import { treeLayerId } from './presets/layer-tree.ts';
 // volby v Nastavení zobrazení; Revit V/G › Cut Patterns / Surface Patterns.
 const P = 'navrh-hladiny-kategorie H1c / pokyn uživatele 13. 12.';
 type Hatch = Extract<Primitive, { kind: 'hatch' }>;
+const layerByKey = (m: Model, key: string) =>
+  Object.values(m.display.layers).find((l) => l.key === key)?.id ?? '';
 
 function editor() {
   const newId = sequentialIds();
@@ -80,6 +82,31 @@ describe(`${P}: šrafy ve stromu vrstev`, () => {
     expect(after.map((h) => h.fillColor)).toEqual(before.map((h) => h.fillColor));
     expect(e.surface()).toHaveLength(surface);
     expect(e.why().why.hatch.source).toBe('vrstva Šrafy řezu – skrytá (úprava pohledu)');
+  });
+
+  it(`${P} (kontrola rozdílu): skrytá šrafa řezu nechá i vlastní výplň materiálu`, () => {
+    const e = editor();
+    for (const m of Object.values(e.ed.model.materials))
+      e.run('material.update', { materialId: m.id, fillColor: '#ffe0a0' });
+    const before = e.cut().map((h) => h.fillColor);
+    expect(before).toContain('#ffe0a0');
+    e.setLayer('hatches.cut', 'hidden');
+    expect(e.cut().map((h) => h.fillColor)).toEqual(before);
+  });
+
+  it(`${P} / Rozhodl Code H1c-32: ve 3D vrstva Šrafy neplatí (povrchové šrafy řídí volba 3D pohledu)`, () => {
+    const e = editor();
+    const id = layerByKey(e.ed.model, 'hatches.surface');
+    // Skrytá ve všech kombinacích (i v té, kterou má styl 3D pohledu) – kombinace „Bez šraf“ nebo AI.
+    for (const combinationId of Object.keys(e.ed.model.display.layerCombinations))
+      e.run('layerCombination.setStates', { combinationId, states: { [id]: { mode: 'hidden' } } });
+    const v3 = Object.values(e.ed.model.views3d)[0];
+    const slab = Object.values(e.ed.model.elements).find((x) => x.category === 'slab');
+    if (!v3 || !slab) throw new Error('3D pohled a deska');
+    const facts = elementFacts(e.ed.model, slab);
+    expect(resolveGraphics(e.ed.model.display, v3, facts).itemState('slab.surfacePattern').visible).toBe(
+      true,
+    );
   });
 
   it(`${P}: Šedá → čáry šraf prolnuté s bílou (pero beze změny), rodič Šrafy zešedne obě`, () => {
