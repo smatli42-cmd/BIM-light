@@ -9,7 +9,7 @@ import type { SectionFrame } from '../section/frame.ts';
 import type { Projected } from '../section/projection.ts';
 import type { Section } from '../section/types.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
-import { categoryState } from '../view/effective.ts';
+import { subjectState } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
 import { worktopFacts } from './draw-view.ts';
 import { allWorktops } from './geometry.ts';
@@ -18,7 +18,7 @@ import type { Worktop } from './types.ts';
 
 /** Desky, které řez / pohled ukáže, s grafikou. */
 export function sectionWorktops(m: Model, s: Section): { w: Worktop; g: ElementGraphics }[] {
-  if (!categoryState(m.display, s, 'furniture').visible) return [];
+  if (!subjectState(m.display, s, { kind: 'worktop', category: 'furniture' }).visible) return [];
   return allWorktops(m).flatMap((w) => {
     if (w.variant.kind !== 'main' || !viewShows(m, s, w.id)) return [];
     const g = resolveGraphics(m.display, s, worktopFacts(w));

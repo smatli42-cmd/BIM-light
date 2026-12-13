@@ -24,6 +24,7 @@ export function cabinetFacts(c: Cabinet): ElementFacts {
     variant: variantKey(c.variant),
     typeId: '',
     materialIds: cabinetMaterialIds(c),
+    layer: { kind: 'cabinet', category: c.category },
   };
 }
 

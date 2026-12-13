@@ -6,7 +6,7 @@ import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import { variantKey, type ElementFacts } from '../style/conditions.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
-import { categoryState } from '../view/effective.ts';
+import { subjectState } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
 import type { View } from '../view/types.ts';
 import { allWorktops, worktopGeometry } from './geometry.ts';
@@ -21,6 +21,7 @@ export function worktopFacts(w: Worktop): ElementFacts {
     variant: variantKey(w.variant),
     typeId: '',
     materialIds: w.materialId ? [w.materialId] : [],
+    layer: { kind: 'worktop', category: w.category },
   };
 }
 
@@ -63,7 +64,7 @@ export function drawWorktopPlan(m: Model, w: Worktop, gx: ElementGraphics): Prim
 }
 
 export function drawWorktops(m: Model, view: View, log?: SkipLog): Primitive[] {
-  if (!categoryState(m.display, view, 'furniture').visible) return [];
+  if (!subjectState(m.display, view, { kind: 'worktop', category: 'furniture' }).visible) return [];
   return allWorktops(m)
     .filter((w) => w.storeyId === view.storeyId && w.variant.kind === 'main' && viewShows(m, view, w.id))
     .flatMap(

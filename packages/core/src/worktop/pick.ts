@@ -6,7 +6,7 @@ import { dist, dot, sub, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
-import { categoryState } from '../view/effective.ts';
+import { subjectState } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
 import type { View } from '../view/types.ts';
 import { allWorktops, worktopCabinets, worktopGeometry } from './geometry.ts';
@@ -38,7 +38,7 @@ function hits(m: Model, w: Worktop, p: Vec2, tol: number, inside: boolean): bool
 }
 
 export function worktopsAt(model: Model, view: View, p: Vec2, tol: number, inside = false): Id[] {
-  const st = categoryState(model.display, view, 'furniture');
+  const st = subjectState(model.display, view, { kind: 'worktop', category: 'furniture' });
   if (!st.visible || st.locked) return [];
   return allWorktops(model)
     .filter(
