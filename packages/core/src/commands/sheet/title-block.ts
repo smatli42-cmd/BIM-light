@@ -1,6 +1,7 @@
 // Příkazy razítek (návrh výkresových listů 3.6 a 3.9, V3): vlastní razítko projektu – nové, úprava (název,
 // rozměr, obdélník loga), duplikát vestavěného i vlastního razítka, smazání (výkresy dostanou Razítko CZ)
 // a vložení pole jako textu `{klíč}`. Čáry a texty razítka kreslí příkazy 2D kresby (`titleBlockId`).
+import { uniqueName } from '../../model/unique-name.ts';
 import type { DraftItem, DraftShape } from '../../drafting/types.ts';
 import { DRAFT_DEFAULTS } from '../../drafting/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
@@ -44,11 +45,11 @@ function checkLogo(b: { width: number; height: number }, l: MmRect | null | unde
 }
 
 /** Jméno, které v projektu ještě není („Razítko kanceláře (2)“). */
-function freeName(m: Model, name: string): string {
-  const taken = new Set(Object.values(m.titleBlocks ?? {}).map((b) => b.name));
-  if (!taken.has(name)) return name;
-  for (let i = 2; ; i++) if (!taken.has(`${name} (${i})`)) return `${name} (${i})`;
-}
+const freeName = (m: Model, name: string): string =>
+  uniqueName(
+    Object.values(m.titleBlocks ?? {}).map((b) => b.name),
+    name,
+  );
 
 /** Položka kresby razítka (texty bez pera dostanou pero 1). */
 function blockDraft(
