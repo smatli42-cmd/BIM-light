@@ -21,6 +21,7 @@ import { DrawingParts } from './DrawingParts.tsx';
 import { openDimensionSettings } from './dimension-settings/DimensionSettingsDialog.tsx';
 import { openDisplaySettings } from './display-settings/state.ts';
 import { layerEdit, stopLayerEdit } from './layers-edit.ts';
+import { LayerCombos } from './LayerCombos.tsx';
 import { LayerTree, type TreeTarget } from './LayerTree.tsx';
 
 /** Pohled, který panel řídí, a příkazy pro něj. */
@@ -100,7 +101,8 @@ function SaveStyle({ s, name0 }: { s: Session; name0: string }) {
   );
 }
 
-/** Pod seznamem vrstev půdorysu: co je vidět, Nastavení zobrazení a kót, Uložit jako styl. */
+/** Pod seznamem vrstev půdorysu: co je vidět, Nastavení zobrazení a kót, Uložit jako styl
+ *  (s ?flags=h1b místo něj kombinace vrstev nezávislé na stylu). */
 function PlanTools({ s, styleName }: { s: Session; styleName: string }) {
   return (
     <>
@@ -115,7 +117,7 @@ function PlanTools({ s, styleName }: { s: Session; styleName: string }) {
       <button data-testid="layers-dim-settings" onClick={() => openDimensionSettings(s)}>
         Nastavení kót…
       </button>
-      <SaveStyle s={s} name0={styleName} />
+      {flag('h1b') ? <LayerCombos s={s} /> : <SaveStyle s={s} name0={styleName} />}
     </>
   );
 }

@@ -91,10 +91,12 @@ export const HLADINY_SEDE_SCENE: Sample = {
   date: '2026-12-13',
   description:
     'Kuchyň se dvěma skříněmi a řezy; v pohledu jsou Desky šedě a Sloupy skryté (úprava pohledu). Zkus ' +
-    '(s ?flags=h1b): Vrstvy – u řádku tři tlačítka 👁 normální / ◑ šedá / – skrytá; Stěny a sloupy na ◑ ' +
+    '(s ?flags=h1b): Vrstvy – Stěny a sloupy na Šedá ' +
     'zešednou i podkategorie (pero zůstane, barva se prolne s bílou); vyber stěnu a v info boxu › Zobrazení ' +
     'uvidíš „vrstva … – šedá“; přepni styl na Elektro nebo Nábytek – stavba je šedá stavem vrstev ' +
-    '(Vrstvy ukazují ◑), ne pravidlem; ◐ u rodiče = některé podkategorie šedé nebo skryté, klik vše vrátí.',
+    '(Vrstvy ukazují šedé oko), ne pravidlem. Klik na oko otevře nabídku Normální / Šedá / Skrytá; tečka u ' +
+    'oka = podkategorie jinak. Pod stromem Kombinace vrstev: „Nábytek – stavba šedě“ a „Jen konstrukce“ ' +
+    'přepnou vrstvy pohledu, styl v horní liště zůstane; „Uložit jako…“ uloží vlastní.',
   build(c) {
     kitchen(c);
     cabinetAt(c, vec(1200, 3300), { width: 1800, height: 900, depth: 600, shelves: 1, doors: 2, mark: 'S1' });
@@ -106,5 +108,18 @@ export const HLADINY_SEDE_SCENE: Sample = {
         viewId: c.viewId,
         states: { [slabs]: { mode: 'halftone' }, [columns]: { mode: 'hidden' } },
       });
+    savedCombos(c);
   },
 };
+
+/** Dvě uložené kombinace vrstev nezávislé na stylu (H1b, pokyn uživatele 13. 12.); pohled zůstává na výchozí. */
+function savedCombos(c: SampleContext): void {
+  const combo = (name: string, states: Record<string, { mode: string }>) => {
+    const [id] = c.run('layerCombination.create', { name });
+    if (id) c.run('layerCombination.setStates', { combinationId: id, states });
+  };
+  const keys = (mode: string, ...ks: string[]) =>
+    Object.fromEntries(ks.flatMap((k) => (layerByKey(c, k) ? [[layerByKey(c, k)!, { mode }]] : [])));
+  combo('Nábytek – stavba šedě', keys('halftone', 'walls', 'slabs', 'windows', 'doors'));
+  combo('Jen konstrukce', keys('hidden', 'furniture', 'ann'));
+}

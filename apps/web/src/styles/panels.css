@@ -225,19 +225,97 @@
   margin-top: 0.3rem;
 }
 
-/* Stav vrstvy Normální / Šedá / Skrytá (H1b): tři malá tlačítka místo oka. */
-.layer-modes {
-  display: inline-flex;
-  gap: 1px;
+/* Stav vrstvy Normální / Šedá / Skrytá (H1b, návrh panelu podle Arditu): tenké ikony bez rámečků, oko
+   otevírá nabídku tří stavů, tečka u oka = podkategorie jinak. */
+.layer-thin .layer-item {
+  position: relative;
+  min-height: 2.6rem;
+  border-radius: var(--r-sm);
 }
-.panel .layer-item .layer-modes button {
-  width: 1.6rem;
+.layer-thin .layer-item:hover {
+  background: var(--accent-soft);
+}
+.panel .layer-thin .layer-item button {
+  width: 2.2rem;
+  height: 2.2rem;
   padding: 0;
-}
-.layer-modes button.on {
+  border: 0;
+  background: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   opacity: 1;
-  outline: 1px solid currentColor;
 }
-.layer-modes[data-mode='halftone'] ~ .layer-name {
-  opacity: 0.55;
+.layer-thin .layer-item[data-mode='halftone'] .layer-name {
+  color: var(--muted, #888);
+}
+.layer-thin .layer-item[data-mode='hidden'] .layer-name,
+.layer-thin .layer-item[data-mode='hidden'] .layer-eye {
+  color: #a3abb8;
+}
+.layer-eye-box {
+  position: relative;
+  display: inline-flex;
+}
+.layer-eye {
+  position: relative;
+}
+.layer-mixed {
+  position: absolute;
+  right: 0.1rem;
+  bottom: 0.3rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.layer-mode-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 20;
+  min-width: 11rem;
+  padding: 0.3rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+}
+.panel .layer-thin .layer-mode-menu button {
+  width: auto;
+  justify-content: flex-start;
+  gap: 0.6rem;
+  padding: 0 0.8rem;
+  border-radius: var(--r-sm);
+}
+.layer-mode-menu button:hover,
+.layer-mode-menu button.on {
+  background: var(--accent-soft);
+}
+.layer-ic {
+  width: 1.6rem;
+  height: 1.6rem;
+  flex: none;
+}
+
+/* Kombinace vrstev pod stromem (H1b): rozbalovací seznam a akce. */
+.layer-combos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.6rem;
+}
+.layer-combos-row {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.layer-combos select {
+  flex: 1;
+  min-width: 0;
 }
