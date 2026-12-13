@@ -129,7 +129,11 @@ export function generateBoards(p: CorpusParams, spaces: SpaceNode, roles: Roles)
 /** Název a vlastní materiál dílce se přestavbou nemění (nezamykají ho), dokud má dílec tutéž roli. */
 function kept(was: Board | undefined, g: Gen): Partial<Board> {
   if (!was || was.role !== g.role) return {};
-  return { name: was.name, ...(was.materialId !== undefined && { materialId: was.materialId }) };
+  return {
+    name: was.name,
+    ...(was.materialId !== undefined && { materialId: was.materialId }),
+    ...(was.cutouts?.length && { cutouts: was.cutouts }),
+  };
 }
 
 /** Úpravy dílce, které ho zamknou (tvar a poloha, role); název a materiál ne. */
@@ -161,10 +165,10 @@ export function spacesProblem(p: CorpusParams, spaces: SpaceNode, roles: Roles):
   );
   const ctx: Ctx = { p, t, y0: hasFront(spaces) ? t('door') : 0, D: p.depth };
   const noBox = layoutSpaces(p, spaces, t).panels.find(
-    (x) => x.panel.front === 'drawers' && drawerBoxProblem(ctx, x.rect),
+    (x) => x.panel.front === 'drawers' && drawerBoxProblem(ctx, x.rect, x.panel),
   );
   if (noBox && !small)
-    return `Přihrádka ${noBox.path.map((i) => i + 1).join('.') || '1'}: ${drawerBoxProblem(ctx, noBox.rect)}`;
+    return `Přihrádka ${noBox.path.map((i) => i + 1).join('.') || '1'}: ${drawerBoxProblem(ctx, noBox.rect, noBox.panel)}`;
   if (drawers && !small)
     return `Přihrádka ${drawers.path.map((i) => i + 1).join('.') || '1'}: ${drawerCount(drawers.panel)} zásuvek se do výšky nevejde (zásuvka aspoň ${MIN_DRAWER} mm)`;
   return small

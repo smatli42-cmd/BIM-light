@@ -14,6 +14,7 @@ import {
   type Cabinet,
 } from '@bim-light/core';
 import { pickBoard, pickedBoardOf } from '../../session/cabinet-board.ts';
+import { BoardCutouts } from '../cutout/CutoutList.tsx';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num, Pick, Seg } from '../stair/StairFields.tsx';
@@ -133,6 +134,20 @@ function BoardFront({ s, c, b, set }: { s: Session; c: Cabinet; b: Board; set: S
   );
 }
 
+/** Zámek ruční úpravy: dílec se vrátí podle přihrádek (navrh-editor-skrine 2.5). */
+function Unlock({ s, c, b }: { s: Session; c: Cabinet; b: Board }) {
+  if (!b.locked) return null;
+  return (
+    <button
+      data-testid="cabinet-board-unlock"
+      title="Dílec se vrátí podle přihrádek (navrh-editor-skrine 2.5)"
+      onClick={() => s.run('cabinet.setBoard', { cabinetId: c.id, boardId: b.id, locked: false })}
+    >
+      🔒 Zrušit ruční úpravu
+    </button>
+  );
+}
+
 export function BoardFields({ s, c, b }: { s: Session; c: Cabinet; b: Board }) {
   const set: SetBoard = (key, v) => s.run('cabinet.setBoard', { cabinetId: c.id, boardId: b.id, [key]: v });
   const own = b.materialId !== undefined;
@@ -140,15 +155,7 @@ export function BoardFields({ s, c, b }: { s: Session; c: Cabinet; b: Board }) {
   const mat = own ? (b.materialId ?? '') : '@role';
   return (
     <div data-testid="cabinet-board" class="ib-sub">
-      {b.locked && (
-        <button
-          data-testid="cabinet-board-unlock"
-          title="Dílec se vrátí podle přihrádek (navrh-editor-skrine 2.5)"
-          onClick={() => s.run('cabinet.setBoard', { cabinetId: c.id, boardId: b.id, locked: false })}
-        >
-          🔒 Zrušit ruční úpravu
-        </button>
-      )}
+      <Unlock s={s} c={c} b={b} />
       <Txt label="Název" testid="cabinet-board-name" value={b.name} on={(v) => set('name', v)} />
       <Pick
         label="Role"
@@ -180,6 +187,7 @@ export function BoardFields({ s, c, b }: { s: Session; c: Cabinet; b: Board }) {
         }
       />
       <BoardFront s={s} c={c} b={b} set={set} />
+      <BoardCutouts s={s} c={c} b={b} />
     </div>
   );
 }

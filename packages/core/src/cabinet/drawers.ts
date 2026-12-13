@@ -10,8 +10,9 @@ import type { CabinetSpace } from './types.ts';
 /** Vůle výsuvu na každé straně korpusu zásuvky (mm, běžné kuličkové / skryté výsuvy). */
 export const RUNNER = 13;
 /** Délky výsuvů jdou po 50 mm; nejkratší výsuv. */
-const RUNNER_STEP = 50;
-const MIN_RUNNER = 250;
+export const RUNNER_STEP = 50;
+export const MIN_RUNNER = 250;
+export const MAX_RUNNER = 650;
 /** Odstup korpusu zásuvky od dna a od vrchu její části přihrádky. */
 const BOX_BELOW = 10;
 const BOX_ABOVE = 30;
@@ -40,17 +41,23 @@ export function drawerFronts(ctx: Ctx, gen: (i: number) => string, sp: CabinetSp
   }));
 }
 
-/** Proč se korpus zásuvky do přihrádky nevejde (šířka r, hloubka); null = vejde. */
-export function drawerBoxProblem(ctx: Ctx, r: GridRect): string | null {
+/** Proč se korpus zásuvky do přihrádky nevejde (šířka r, hloubka, zadaná délka výsuvu); null = vejde. */
+export function drawerBoxProblem(ctx: Ctx, r: GridRect, sp?: CabinetSpace): string | null {
   const tb = ctx.t('drawerBox');
   if (r.x1 - r.x0 - 2 * RUNNER < 2 * tb + 50) return 'korpus zásuvky se do šířky nevejde';
-  if (runnerLength(ctx) < MIN_RUNNER)
-    return `korpus zásuvky se do hloubky nevejde (výsuv aspoň ${MIN_RUNNER} mm)`;
+  const most = maxRunner(ctx);
+  if (most < MIN_RUNNER) return `korpus zásuvky se do hloubky nevejde (výsuv aspoň ${MIN_RUNNER} mm)`;
+  if (sp?.drawerDepth !== undefined && sp.drawerDepth > most)
+    return `zásuvka hloubky ${sp.drawerDepth} mm se nevejde (nejvíc ${most} mm)`;
   return null;
 }
 
-const runnerLength = ({ t, y0, D }: Ctx) =>
+/** Nejdelší výsuv, který se do hloubky korpusu vejde (po 50 mm). */
+const maxRunner = ({ t, y0, D }: Ctx) =>
   Math.floor((D - t('back') - y0 - t('drawerFront') - 10) / RUNNER_STEP) * RUNNER_STEP;
+
+/** Délka výsuvu přihrádky: zadaná (`drawerDepth`, kratší zásuvka kolem sifonu), jinak nejdelší. */
+const runnerLength = (ctx: Ctx, sp: CabinetSpace) => Math.min(sp.drawerDepth ?? Infinity, maxRunner(ctx));
 
 /**
  * Korpusy zásuvek ve světlosti přihrádky r (bočnice, dno, záda): každý ve výšce svého čela (fr = obrys
@@ -63,7 +70,7 @@ export function drawerBoxes(ctx: Ctx, key: string, sp: CabinetSpace, r: GridRect
   const tb = t('drawerBox');
   const h = (fr.z1 - fr.z0 - (n - 1) * DOOR_GAP) / n;
   const wb = r.x1 - r.x0 - 2 * RUNNER;
-  const L = runnerLength(ctx);
+  const L = runnerLength(ctx, sp);
   if (drawerBoxProblem(ctx, r)) return [];
   const x = r.x0 + RUNNER;
   return Array.from({ length: n }, (_, i) => {

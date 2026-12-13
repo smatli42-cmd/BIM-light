@@ -3,6 +3,7 @@
 // (revize 41-2): fakta pro funkci grafiky dodává každý druh do tabulky `FACTS`.
 import { cabinetFacts } from '../cabinet/draw-view.ts';
 import { itemFacts } from '../item/draw-view.ts';
+import { worktopFacts } from '../worktop/draw-view.ts';
 import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
 import { draftFacts } from '../drafting/draw.ts';
@@ -42,6 +43,7 @@ const FACTS: { readonly [K in ElementKind]: FactsOf<K> } = {
   railing: railingFacts,
   cabinet: (_m, c) => cabinetFacts(c),
   item: (m, it) => itemFacts(m, it),
+  worktop: (_m, w) => worktopFacts(w),
   roofFrame: null,
   dormer: null,
   opening: (_m, o) => openingFacts(o),

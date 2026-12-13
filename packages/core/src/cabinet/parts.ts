@@ -1,5 +1,6 @@
 // Seznam dílců skříně (nábytek N1b, návrh kap. 4: pozice, název, materiál, rozměry, počet): stejné dílce
 // (role, materiál, rozměry, dekor, hrana, ořez) se sečtou do jednoho řádku. Podklad pro výrobu a pro AI.
+import { cutoutLabel } from '../cutout/outline.ts';
 import type { Model } from '../model/types.ts';
 import { boardMaterialId } from './materials.ts';
 import { boardDecor } from './palette.ts';
@@ -24,9 +25,14 @@ export interface PartRow {
   /** Dílec je seříznutý šikminou – přířez se upraví podle skutečnosti; zaklopení je šikmé vždy. */
   readonly clipped: boolean;
   readonly boardIds: readonly string[];
+  /** Výřezy dílce do legendy („výřez 560 × 490, R10“); prázdné = bez výřezu. */
+  readonly note: string;
 }
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
+
+/** Poznámka dílce: výřezy (navrh-editor-skrine 7.2 bod 4 – poznámka k dílci v legendě). */
+const noteOf = (b: Board) => (b.cutouts ?? []).map(cutoutLabel).join('; ');
 
 /** Dílce seříznuté střechou (těleso není celý kvádr nebo je celé nad střechou). */
 export function clippedBoards(model: Model, c: Cabinet, cut?: CabinetCut): Set<string> {
@@ -48,6 +54,7 @@ function keyOf(model: Model, c: Cabinet, b: Board, clipped: boolean): string {
     boardDecor(model, c, b),
     spec?.edge,
     clipped,
+    noteOf(b),
   ].join('|');
 }
 
@@ -79,6 +86,7 @@ export function cabinetParts(model: Model, c: Cabinet): PartRow[] {
       count: ids.length,
       clipped: cut.has(b.id),
       boardIds: ids,
+      note: noteOf(b),
     };
   });
   return [...boards, ...coverRows(model, c, cc, boards.length)];
@@ -109,5 +117,6 @@ function coverRows(model: Model, c: Cabinet, cc: CabinetCut, from: number): Part
     count: r.n,
     clipped: true,
     boardIds: [],
+    note: '',
   }));
 }

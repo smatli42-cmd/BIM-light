@@ -7,6 +7,7 @@ import {
   boxOutline,
   cabinetFootprint,
   itemOutline,
+  worktopOutlines,
   cabinetFrame,
   ELEMENT_KINDS,
   itemOf,
@@ -60,6 +61,8 @@ export const OUTLINES: { readonly [K in ElementKind]?: Outliner<K> } = {
   },
   // Předmět = obrys kusu (volný nábytek P1).
   item: (m, it) => [[itemOutline(m, it), true]],
+  // Pracovní deska (E4e) = obrys desky s přesahy.
+  worktop: (m, w) => worktopOutlines(m, w).map((r) => [r, true]),
   opening: (m, o) => [[openingOutline(m, o), true]],
   slabOpening: (_m, o) => [[o.outline, true]],
   room: (m, room) => {

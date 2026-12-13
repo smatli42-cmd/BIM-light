@@ -3,6 +3,7 @@
 // konvexních kusů). Zaklopená šikmina přidá šikmý dílec zaklopení (cover.ts), ostatní dílce končí pod ním,
 // dvířka před korpusem až na šikmině. Klíč tělesa = id dílce, další kusy `:2`, `:3`; zaklopení `cover:1`…
 // (3D okno, později export glTF s označením dílců, kap. 3c).
+import { boardCutoutFaces } from './board-cutouts.ts';
 import { isFront } from './roles.ts';
 import type { Model } from '../model/types.ts';
 import type { StairSolid } from '../stair/solids.ts';
@@ -15,6 +16,7 @@ import { boardBox, boxOutline, cabinetFrame } from './frame.ts';
 import { boardMaterialId } from './materials.ts';
 import { lowered, slopeFaces, slopeOf } from './slope.ts';
 import type { Board, Cabinet } from './types.ts';
+import { solidEdges } from '../stair/solid-edges.ts';
 
 export interface CabinetSolid extends StairSolid {
   readonly materialId: string | null;
@@ -36,6 +38,14 @@ export function boardSolids(
   const z0 = f.z0 + k.z;
   const r = clipBoxByRoof(boxOutline(f, k), z0, z0 + k.dz, roof);
   const materialId = boardMaterialId(c, b);
+  if (b.cutouts?.length)
+    return boardCutoutFaces(f, b).map((faces, i) => ({
+      faces,
+      key: i ? `board:${b.id}:${i + 1}` : `board:${b.id}`,
+      boardId: b.id,
+      materialId,
+      clipped: false,
+    }));
   return r.pieces.map((faces, i) => ({
     faces,
     key: i ? `board:${b.id}:${i + 1}` : `board:${b.id}`,
@@ -126,4 +136,12 @@ function handleSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[]
       clipped: r.cut,
     }));
   });
+}
+
+/** Hrany 3D po dílcích: kusy jednoho dílce (výřez, šikmina) spolu, takže švy mezi nimi nejsou vidět,
+ * spáry mezi dílci ano. */
+export function cabinetEdges(list: readonly CabinetSolid[]): number[] {
+  const byBoard = new Map<string, CabinetSolid[]>();
+  for (const x of list) byBoard.set(x.boardId, [...(byBoard.get(x.boardId) ?? []), x]);
+  return [...byBoard.values()].flatMap((g) => solidEdges(g));
 }

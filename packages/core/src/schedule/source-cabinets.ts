@@ -7,6 +7,7 @@ import type { BoardRole, Cabinet } from '../cabinet/types.ts';
 import type { Model } from '../model/types.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { STATUS_LABELS, variantLabel } from './source-walls.ts';
+import { worktopRows } from './source-worktops.ts';
 import type { ScheduleDef, ScheduleRow } from './types.ts';
 
 /** Skupina dílců legendy (vzor výkresu atypu: korpusy a záda / dveře / sokly, dolištování / police). */
@@ -51,7 +52,7 @@ function rows(m: Model, c: Cabinet): ScheduleRow[] {
     group: CABINET_PART_GROUPS[p.role],
     name: p.name,
     material: p.material,
-    legend: p.material,
+    legend: p.note ? `${p.material}, ${p.note}` : p.material,
     thickness: p.thickness,
     decor: p.decor,
     edge: p.edge,
@@ -91,7 +92,7 @@ export const CABINET_PARTS_SOURCE: ScheduleSourceDef = {
     text('status', 'Stav'),
     text('variant', 'Varianta'),
   ],
-  rows: (m, def) => filtered(m, def).flatMap((c) => rows(m, c)),
+  rows: (m, def) => [...filtered(m, def).flatMap((c) => rows(m, c)), ...worktopRows(m, def)],
 };
 
 /**

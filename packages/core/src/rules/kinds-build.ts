@@ -112,6 +112,18 @@ export const BUILD_KINDS = {
     groupMember: 'item',
     viewHide: 'self',
   },
+  /**
+   * Pracovní deska (E4e): obrys ze skříněk pod ní, posun = posun jejích skříněk (movers-worktop.ts);
+   * se skříňkami zaniká (worktop/follow.ts), proto žádné kaskády při mazání.
+   */
+  worktop: {
+    ...PLAIN_RULES,
+    part: 'worktops',
+    category: 'furniture',
+    home: 'storey',
+    selectionKey: 'worktopIds',
+    viewHide: 'self',
+  },
   /** Krov (S4b): nastavení generátoru na střeše; kreslí, vybírají a posouvají se jeho trámy, ne on. */
   roofFrame: {
     ...PLAIN_RULES,

@@ -4,6 +4,7 @@
 import type { Item as FurnitureItem } from '../item/types.ts';
 import type { Beam } from '../beam/types.ts';
 import type { Cabinet } from '../cabinet/types.ts';
+import type { Worktop } from '../worktop/types.ts';
 import type { CompositionTag } from '../composition-tag/types.ts';
 import type { Dimension } from '../dimension/types.ts';
 import type { Dormer } from '../dormer/types.ts';
@@ -41,6 +42,7 @@ export interface KindRecords {
   railing: Railing;
   cabinet: Cabinet;
   item: FurnitureItem;
+  worktop: Worktop;
   roofFrame: RoofFrame;
   dormer: Dormer;
   opening: Opening;

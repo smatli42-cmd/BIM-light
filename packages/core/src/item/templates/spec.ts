@@ -1,7 +1,9 @@
 // Popis šablony předmětu (návrh volného nábytku 4.1): parametry s rozsahem a výchozí hodnotou (pro UI i AI,
 // základ 15), role materiálů, IFC a funkce „parametry → tvar“. Pomocné tvary značek v mm skutečné velikosti.
+import type { CutoutSpec } from '../../cutout/types.ts';
 import type {
   ItemBox,
+  ItemKind,
   SymbolLine,
   SymbolLineRole,
   ItemParams,
@@ -32,6 +34,10 @@ export interface ItemTemplate {
   /** Role materiálu; `material` = klíč knihovny materiálů pro nový typ (bez = bez materiálu, barva role). */
   readonly roles: readonly { readonly key: string; readonly label: string; readonly material?: string }[];
   /** Česká chyba vzájemně nesouhlasících parametrů; null = v pořádku. */
+  /** Druh předmětu nového typu; chybí = nábytek. */
+  readonly kind?: ItemKind;
+  /** Výřez nového typu v desce, na které předmět leží (dřez, umyvadlo); chybí = žádný. */
+  cutout?(p: ItemParams): CutoutSpec;
   check(p: ItemParams): string | null;
   build(p: ItemParams): ItemShape;
 }

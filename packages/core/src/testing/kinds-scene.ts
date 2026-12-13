@@ -45,7 +45,7 @@ export function kindsScene() {
   f.run('planLevelDim.create', { storeyId, point: vec(2000, 4500) });
   f.run('draft.create', { storeyId, shape: { kind: 'line', a: vec(500, 5000), b: vec(2500, 5000) } });
   const [section] = f.run('section.create', { start: vec(-1000, 2000), end: vec(10000, 2000) });
-  f.run('cabinet.create', {
+  const [cabinet] = f.run('cabinet.create', {
     storeyId,
     point: vec(6000, 4000),
     width: 800,
@@ -53,6 +53,7 @@ export function kindsScene() {
     depth: 600,
     doors: 2,
   });
+  f.run('worktop.create', { cabinetIds: [cabinet] });
   f.run('item.place', { template: 'chair', storeyId, point: vec(9000, 4000) });
   return Object.assign(f, { section: section as Id });
 }

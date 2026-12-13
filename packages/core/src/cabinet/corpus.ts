@@ -9,6 +9,8 @@ import type { Board, BoardRole, CorpusParams, RoleSpec } from './types.ts';
 export const DOOR_GAP = 3;
 /** Odsazení polic od čela korpusu (mm). */
 export const SHELF_SETBACK = 20;
+/** Šířka nosné lišty místo stropu (skříňka pod dřez). */
+export const TOP_RAIL = 100;
 
 export type Thick = (role: BoardRole) => number;
 
@@ -36,6 +38,16 @@ export function plinthFace(ctx: Ctx, fronts: readonly Omit<Board, 'id'>[]): numb
     .filter((b) => (b.role === 'door' || b.role === 'drawerFront') && b.z <= low && b.overlay !== 'inset')
     .map((b) => b.y);
   return ys.length ? Math.min(...ys) : ctx.y0;
+}
+
+/** Strop, nebo dvě nosné lišty místo něj (skříňka pod dřez; lišta vzadu u zad). */
+function topBoards(p: CorpusParams, top: Omit<Board, 'id'>): Omit<Board, 'id'>[] {
+  if (p.top !== 'rails') return [top];
+  const back = { ...top, name: 'nosná lišta zadní', gen: 'top-rail-b', width: TOP_RAIL };
+  return [
+    { ...top, name: 'nosná lišta přední', gen: 'top-rail-f', width: TOP_RAIL },
+    { ...back, y: top.y + top.width - TOP_RAIL },
+  ];
 }
 
 /** Boky, dno, strop a záda (klíče gen pevné). */
@@ -74,7 +86,7 @@ export function carcass(ctx: Ctx): Omit<Board, 'id'>[] {
     side('bok levý', 0),
     side('bok pravý', p.width - s),
     flat('dno', p.plinth),
-    flat('strop', p.height - s),
+    ...topBoards(p, flat('strop', p.height - s)),
     {
       role: 'back',
       name: 'záda',

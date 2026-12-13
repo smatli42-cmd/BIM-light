@@ -39,6 +39,7 @@ const FOUND: Record<DeleteKey, (m: Model, id: Id) => unknown> = {
   railingIds: (m, id) => m.railings[id] ?? fail('not-found', `Zábradlí ${id} neexistuje`),
   cabinetIds: (m, id) => m.cabinets[id] ?? fail('not-found', `Skříň ${id} neexistuje`),
   itemIds: (m, id) => m.items[id] ?? fail('not-found', `Předmět ${id} neexistuje`),
+  worktopIds: (m, id) => m.worktops[id] ?? fail('not-found', `Pracovní deska ${id} neexistuje`),
   roomIds: roomOf,
   electroIds: electroOf,
   sectionIds: sectionOf,
@@ -48,12 +49,13 @@ const FOUND: Record<DeleteKey, (m: Model, id: Id) => unknown> = {
 };
 
 /** Druhy bez vlastních vazeb při mazání: záznam se jen vypustí ze své části modelu. */
-type PlainPart = 'stairs' | 'railings' | 'cabinets' | 'items' | 'electroElements' | 'sections';
+type PlainPart = 'stairs' | 'railings' | 'cabinets' | 'items' | 'worktops' | 'electroElements' | 'sections';
 const PLAIN: readonly (readonly [PlainPart, DeleteKey])[] = [
   ['stairs', 'stairIds'],
   ['railings', 'railingIds'],
   ['cabinets', 'cabinetIds'],
   ['items', 'itemIds'],
+  ['worktops', 'worktopIds'],
   ['electroElements', 'electroIds'],
   ['sections', 'sectionIds'],
 ];
@@ -62,7 +64,7 @@ export const selectionDelete = defineCommand<Params>({
   name: 'selection.delete',
   label: 'Smazat vybrané',
   description:
-    'Smaže vybrané stěny (i s jejich otvory, kótami a napojeními), desky (i s otvory jen v nich), střechy (roofIds), trámy krovu (beamIds), schodiště (stairIds), zábradlí (railingIds), skříně (cabinetIds), předměty (itemIds), ' +
+    'Smaže vybrané stěny (i s jejich otvory, kótami a napojeními), desky (i s otvory jen v nich), střechy (roofIds), trámy krovu (beamIds), schodiště (stairIds), zábradlí (railingIds), skříně (cabinetIds), předměty (itemIds), pracovní desky (worktopIds), ' +
     'vybrané otvory ve stěnách (openingIds) a v deskách (slabOpeningIds), místnosti (roomIds), elektro prvky (electroIds), řezy ' +
     '(sectionIds), výškové kóty půdorysu (planLevelDimIds), výškové kóty, kóty a popisy skladby v řezu (levelDimIds), 2D kresbu (draftIds) a kóty jedním krokem. ' +
     'Klíče jsou stejné jako u selection.move a selection.copy.',

@@ -1,4 +1,5 @@
 // Seznam migrací projektu (vyčleněno z project-file.ts kvůli velikosti, základ 33). Nová migrace = řádek zde.
+import { withWorktops } from '../worktop/project.ts';
 import { withItems } from '../item/project.ts';
 import { withCabinets } from '../cabinet/project.ts';
 import type { DisplaySettings } from '../style/types.ts';
@@ -255,6 +256,9 @@ const STEPS: Migrations = {
   // 98 → 99 (vývojová fáze): výkresy V3 – prázdná vlastní razítka `titleBlocks`; 2D kresba smí patřit výkresu
   // nebo razítku, text má volitelné `fit` – nic se nepřevádí.
   98: (data) => ({ ...data, titleBlocks: {} }),
+  // 99 → 100 (vývojová fáze): nábytek E4e – prázdný seznam `worktops` (pracovní desky); výřezy `cutouts`
+  // (i tvar polygon s `points`), poloha úchytky (`handle.orient`, `place`, `side`, `edge`) – nic se nepřevádí.
+  99: (data) => withWorktops(data),
 };
 
 /**

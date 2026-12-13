@@ -37,6 +37,7 @@ describe('revize 59-3: rozcestník info boxu podle klíčů výběru', () => {
       'RailingsPanel',
       'CabinetsPanel',
       'ItemsPanel',
+      'WorktopsPanel',
       'DraftSelection',
       'SlabsPanel',
       'DimsPanel',

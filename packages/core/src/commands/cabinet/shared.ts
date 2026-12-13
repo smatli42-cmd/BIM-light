@@ -40,6 +40,7 @@ export const CORPUS_FIELDS: Record<string, JsonSchema> = {
     },
     [],
   ),
+  top: S.enumOf(['board', 'rails'], 'nahoře: board = strop (výchozí), rails = dvě nosné lišty (pod dřez)'),
   plinthStyle: S.enumOf(
     PLINTH_STYLES,
     'sokl: recessed = zapuštěný mezi boky za čely (výchozí), flush = předsazený – líc s lícem čel, přes celou šířku',
@@ -56,6 +57,7 @@ export interface CorpusInput {
   hinge?: 'left' | 'right';
   plinthStyle?: PlinthStyle;
   fillers?: CabinetFillers;
+  top?: 'board' | 'rails';
 }
 
 /** Jen kladné šířky dolištování; žádná = bez dolištování. */
@@ -81,6 +83,7 @@ export function corpusFrom(p: CorpusInput): CorpusParams {
     ...(p.hinge ? { hinge: p.hinge } : {}),
     ...(p.plinthStyle === 'flush' ? { plinthStyle: 'flush' as const } : {}),
     ...withFillers(fillersOf(p.fillers)),
+    ...(p.top === 'rails' ? { top: 'rails' as const } : {}),
   };
 }
 

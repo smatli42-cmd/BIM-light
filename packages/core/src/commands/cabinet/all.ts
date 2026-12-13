@@ -5,6 +5,7 @@ import { cabinetAddBoard, cabinetDeleteBoards, cabinetRestoreBoards, cabinetSetB
 import { cabinetCreateDrawingViews, cabinetSetViewChains } from './drawing.ts';
 import { cabinetFitFillers } from './fillers.ts';
 import { cabinetDoubleBar } from './spaces-double.ts';
+import { cabinetSetHandle } from './handle.ts';
 import {
   cabinetAddDim,
   cabinetSetDim,
@@ -45,6 +46,7 @@ export const CABINET_COMMANDS = [
   cabinetDeleteDims,
   cabinetHideAutoDims,
   cabinetDoubleBar,
+  cabinetSetHandle,
   cabinetResetAutoDims,
   cabinetPaint,
   cabinetFromTemplate,

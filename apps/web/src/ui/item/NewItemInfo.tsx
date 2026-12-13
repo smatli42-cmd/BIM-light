@@ -1,19 +1,22 @@
 // Nástroj Předmět v info boxu (volný nábytek P1, P2): šablona ze seznamu (židle, křeslo, pohovky, stoly, postel,
 // noční stolek, komoda, TV stolek), typ šablony v projektu (nebo nový) a natočení čela. Rozměry kusu se mění po vložení u kusu (item.update).
 import { ITEM_TEMPLATES, templateOf } from '@bim-light/core';
+import { flag } from '../../flags.ts';
 import { itemDefaults } from '../../session/item-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num } from '../stair/StairFields.tsx';
 
-const TEMPLATE_ITEMS = ITEM_TEMPLATES.map((t) => [t, templateOf(t).name] as const);
+// Dřez do desky (E4e) jen za přepínačem e4e.
+const templateItems = () =>
+  ITEM_TEMPLATES.filter((t) => t !== 'sink' || flag('e4e')).map((t) => [t, templateOf(t).name] as const);
 
 function TemplatePick({ value, on }: { value: string; on: (v: string) => void }) {
   return (
     <label>
       Šablona
       <select data-testid="item-new-template" value={value} onChange={(e) => on(e.currentTarget.value)}>
-        {TEMPLATE_ITEMS.map(([id, name]) => (
+        {templateItems().map(([id, name]) => (
           <option key={id} value={id}>
             {name}
           </option>

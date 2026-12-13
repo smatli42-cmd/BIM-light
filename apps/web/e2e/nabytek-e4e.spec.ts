@@ -1,0 +1,107 @@
+// Prohlížečový test pracovní desky E4e (docs/STAV-nabytek.md, E4e akceptační list 6) se zapnutým
+// přepínačem e4e: tlačítko u vybraných skříní založí desku, klik do přesahu ji vybere, pole v info boxu.
+import { expect, test } from './base.ts';
+import { clickAt, run } from './helpers.ts';
+import { frontPoint, openFlag } from './nabytek-helpers.ts';
+
+test('STAV-nabytek E4e 6: Pracovní deska z vybraných skříní, výběr v přesahu, tloušťka v info boxu', async ({
+  page,
+}) => {
+  await openFlag(page, '&flags=e4e');
+  await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  const base = { storeyId, width: 600, height: 870, depth: 560, plinth: 100 };
+  await run(page, 'cabinet.create', { ...base, point: { x: 0, y: 0 } });
+  await run(page, 'cabinet.create', { ...base, point: { x: 600, y: 0 } });
+  await clickAt(page, 300, 300);
+  await clickAt(page, 900, 300, 'Shift');
+  await page.getByTestId('worktop-create').click();
+  const worktops = () => page.evaluate(() => Object.values(window.__bim!.model().worktops));
+  await expect.poll(async () => (await worktops()).length).toBe(1);
+  await clickAt(page, 0, 0);
+  await clickAt(page, 600, -10);
+  await expect(page.getByTestId('worktop-thickness')).toBeVisible();
+  await page.getByTestId('worktop-thickness').fill('40');
+  await page.getByTestId('worktop-thickness').press('Enter');
+  await expect.poll(async () => (await worktops())[0]?.thickness).toBe(40);
+});
+
+test('STAV-nabytek E4e 8–9: výřez v desce z info boxu, dřez udělá výřez sám, ✕ odebere ruční výřez', async ({
+  page,
+}) => {
+  await openFlag(page, '&flags=e4e');
+  await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  const base = { storeyId, width: 600, height: 870, depth: 560, plinth: 100 };
+  const [a] = await run(page, 'cabinet.create', { ...base, point: { x: 0, y: 0 } });
+  const [b] = await run(page, 'cabinet.create', { ...base, point: { x: 600, y: 0 } });
+  await run(page, 'worktop.create', { cabinetIds: [a, b] });
+  const cutouts = () => page.evaluate(() => Object.values(window.__bim!.model().worktops)[0]?.cutouts ?? []);
+  await run(page, 'item.place', { template: 'sink', storeyId, point: { x: 600, y: 540 } });
+  await expect.poll(async () => (await cutouts()).map((c) => Boolean(c.source))).toEqual([true]);
+  await clickAt(page, 0, 0);
+  await clickAt(page, 1200, -10);
+  await page.getByTestId('worktop-cutout-add').click();
+  await expect.poll(async () => (await cutouts()).length).toBe(2);
+  const manual = (await cutouts()).find((c) => !c.source)!;
+  await page.getByTestId(`cutout-remove-${manual.id}`).click();
+  await expect.poll(async () => (await cutouts()).length).toBe(1);
+});
+
+test('STAV-nabytek E4e náhled 3: úprava výřezu v info boxu, výřez podle tvaru z 2D kresby', async ({
+  page,
+}) => {
+  await openFlag(page, '&flags=e4e');
+  await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  const base = { storeyId, width: 600, height: 870, depth: 560, plinth: 100 };
+  const [a] = await run(page, 'cabinet.create', { ...base, point: { x: 0, y: 0 } });
+  const [b] = await run(page, 'cabinet.create', { ...base, point: { x: 600, y: 0 } });
+  await run(page, 'worktop.create', { cabinetIds: [a, b] });
+  const pts = [
+    { x: 100, y: 150 },
+    { x: 400, y: 150 },
+    { x: 250, y: 400 },
+  ];
+  const shape = { kind: 'polyline', path: { points: pts, bulges: [0, 0, 0], closed: true } };
+  await run(page, 'draft.create', { storeyId, shape });
+  const cutouts = () => page.evaluate(() => Object.values(window.__bim!.model().worktops)[0]?.cutouts ?? []);
+  await clickAt(page, 0, 0);
+  await clickAt(page, 1200, -10);
+  await page.getByTestId('worktop-cutout-add').click();
+  await expect.poll(async () => (await cutouts()).length).toBe(1);
+  const [v] = await cutouts();
+  await page.getByTestId(`cutout-width-${v!.id}`).fill('450');
+  await page.getByTestId(`cutout-width-${v!.id}`).press('Enter');
+  await expect.poll(async () => (await cutouts())[0]?.width).toBe(450);
+  await page.getByTestId(`cutout-shape-${v!.id}`).selectOption('circle');
+  await expect.poll(async () => (await cutouts())[0]?.shape).toBe('circle');
+  const pick = page.getByTestId('cutout-shape-pick');
+  await pick.selectOption({ index: 1 });
+  await expect.poll(async () => (await cutouts()).map((c) => c.shape)).toEqual(['circle', 'polygon']);
+});
+
+test('STAV-nabytek E4e náhled 3: poloha madla v editoru skříně – vodorovně nahoře', async ({ page }) => {
+  await openFlag(page, '&flags=e4e');
+  await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  const base = { storeyId, width: 600, height: 870, depth: 560, plinth: 100 };
+  const [id] = await run(page, 'cabinet.create', { ...base, point: { x: 0, y: 0 } });
+  await run(page, 'cabinet.fromTemplate', { cabinetId: id, template: 'kitchen-base' });
+  await clickAt(page, 300, 300);
+  await page.getByTestId('cabinet-open-editor').click();
+  const win = page.getByTestId('window');
+  const main = page.getByTestId('cab-editor-main');
+  await expect.poll(async () => Number(await main.getAttribute('data-primitives'))).toBeGreaterThan(10);
+  const door = await frontPoint(page, 500, 400);
+  await page.mouse.click(door.x, door.y);
+  await expect(win.getByTestId('handle-place')).toBeVisible();
+  await win.getByTestId('handle-orient').selectOption('horizontal');
+  await win.getByTestId('handle-place-at').selectOption('top');
+  const handle = () =>
+    page.evaluate((cid) => {
+      const sp = window.__bim!.model().cabinets[cid]!.spaces;
+      return sp?.kind === 'split' ? (sp.children[1] as { handle?: unknown }).handle : null;
+    }, id as string);
+  await expect.poll(handle).toMatchObject({ orient: 'horizontal', place: 'top' });
+});

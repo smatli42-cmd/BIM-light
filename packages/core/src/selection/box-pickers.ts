@@ -3,6 +3,7 @@
 // vrstva viditelná a nezamčená, neskryté v pohledu), říká `isSelectable` nad registrem druhů.
 import { itemOutline } from '../item/frame.ts';
 import { cabinetFootprint } from '../cabinet/pick.ts';
+import { worktopOutlines } from '../worktop/pick.ts';
 import { beamOutline, selectableBeams } from '../beam/pick.ts';
 import { layoutDimension } from '../dimension/layout.ts';
 import { draftsInRect } from '../drafting/pick.ts';
@@ -99,6 +100,7 @@ export const BOX_PICKERS: Readonly<Record<SelectionKey, BoxPicker>> = {
   // Skříň: obrys (obálka dílců).
   cabinetIds: (c) => pickKind(c, 'cabinet', (k) => [cabinetFootprint(c.model, k)]),
   itemIds: (c) => pickKind(c, 'item', (it) => [itemOutline(c.model, it)]),
+  worktopIds: (c) => pickKind(c, 'worktop', (w) => worktopOutlines(c.model, w)),
   slabOpeningIds: (c) =>
     selectableSlabOpenings(c.model, c.view)
       .filter((o) => c.take(o.outline))

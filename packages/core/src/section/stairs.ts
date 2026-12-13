@@ -3,6 +3,7 @@
 // stejnou cestou skříně (nábytek N2, cabinet/section.ts) a předměty (item/section.ts).
 import { cabinetSectionCut, cabinetSectionProjection, sectionCabinets } from '../cabinet/section.ts';
 import { itemSectionCut, itemSectionProjection, sectionItems } from '../item/section.ts';
+import { sectionWorktops, worktopSectionCut, worktopSectionProjection } from '../worktop/section.ts';
 import type { Model } from '../model/types.ts';
 import { railingFacts } from '../railing/draw-view.ts';
 import { allRailings } from '../railing/geometry.ts';
@@ -46,6 +47,12 @@ function cabinets(model: Model, s: Section, f: SectionFrame, cut: Cut[], proj: P
     if (s.kind === 'section')
       cut.push({ elementId: it.id, g: g.effect, pieces: itemSectionCut(model, it, f, s) });
     for (const p of itemSectionProjection(model, it, f, s)) proj.push({ ...p, g });
+  }
+  for (const { w, g } of sectionWorktops(model, s)) {
+    const eff = g.item('cabinet.cutBold') ? g.effect : { ...g.effect, cutPen: g.effect.projectionPen };
+    if (s.kind === 'section')
+      cut.push({ elementId: w.id, g: eff, pieces: worktopSectionCut(model, w, f, s) });
+    for (const p of worktopSectionProjection(model, w, f, s)) proj.push({ ...p, g });
   }
 }
 

@@ -27,6 +27,7 @@ export * as scenes_krov_pohled from './scenes-krov-pohled.ts';
 export * as scenes_krov_stolice2 from './scenes-krov-stolice2.ts';
 export * as scenes_krov_vazby from './scenes-krov-vazby.ts';
 export * as scenes_krov from './scenes-krov.ts';
+export * as scenes_kuchyn from './scenes-kuchyn.ts';
 export * as scenes_materialy from './scenes-materialy.ts';
 export * as scenes_mistnost_odkaz from './scenes-mistnost-odkaz.ts';
 export * as scenes_mistnosti from './scenes-mistnosti.ts';

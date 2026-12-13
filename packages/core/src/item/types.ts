@@ -3,6 +3,7 @@
 // Archicad); typ předmětu dává výchozí parametry nových kusů a materiály podle role. Tvar bere ze šablony
 // (parametry → 3D tělesa + 2D značky); `kind` a `source` nechávají místo pro doplňky (I2) a zařizovací
 // předměty (I3) se symbolem.
+import type { CutoutSpec } from '../cutout/types.ts';
 import type { GraphicEffect } from '../style/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -24,6 +25,7 @@ export const ITEM_TEMPLATES = [
   'nightstand',
   'dresser',
   'tvStand',
+  'sink',
 ] as const;
 export type ItemTemplateId = (typeof ITEM_TEMPLATES)[number];
 
@@ -48,6 +50,8 @@ export interface ItemType {
   /** Role materiálu šablony → materiál projektu (null = bez materiálu). */
   readonly materials: Readonly<Record<string, Id | null>>;
   /** Vlastní půdorysná značka podle podrobnosti (STAV-predmety P2 2, Rozhodl Code 8); chybí = generovaná. */
+  /** Výřez, který předmět udělá v desce, na které leží (dřez, umyvadlo, varná deska); chybí = žádný. */
+  readonly cutout?: CutoutSpec;
   readonly planSymbols?: Partial<Readonly<Record<SymbolDetail, CustomSymbol>>>;
 }
 

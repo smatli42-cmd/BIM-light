@@ -9,6 +9,7 @@ import {
   type GridRect,
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
+import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 
@@ -76,7 +77,7 @@ export function TemplatePick({ s, c }: { s: Session; c: Cabinet }) {
       />
       {open && (
         <div class="cab-template-menu" role="menu" data-testid="cab-template-menu">
-          {CABINET_TEMPLATES.map((t) => (
+          {CABINET_TEMPLATES.filter((t) => t.key !== 'kitchen-sink' || flag('e4e')).map((t) => (
             <button
               key={t.key}
               type="button"

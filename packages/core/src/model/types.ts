@@ -41,9 +41,10 @@ import type { Railing, RailingRules, RailingType } from '../railing/types.ts';
 import type { ProjectInfo } from '../project-info/types.ts';
 import type { Sheet, SheetFolder, TitleBlock } from '../sheet/types.ts';
 import type { Cabinet, CabinetType } from '../cabinet/types.ts';
+import type { Worktop } from '../worktop/types.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 99;
+export const SCHEMA_VERSION = 100;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -207,6 +208,8 @@ export interface Model {
   readonly items: Readonly<Record<Id, Item>>;
   /** Typy předmětů: šablona, výchozí parametry nových kusů, materiály podle role. */
   readonly itemTypes: Readonly<Record<Id, ItemType>>;
+  /** Pracovní desky (navrh-editor-skrine 7.2 bod 4, E4e): deska přes víc skříněk, obrys ze skříněk. */
+  readonly worktops: Readonly<Record<Id, Worktop>>;
   /** Skladby společné pro stěny, desky a střechy (koncepce rozhraní 11a); pásy typů na ně odkazují. */
   readonly compositions: Readonly<Record<Id, Composition>>;
   readonly elements: Readonly<Record<Id, Element>>;

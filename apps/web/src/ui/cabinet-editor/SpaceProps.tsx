@@ -13,7 +13,9 @@ import {
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
-import { Num } from '../stair/StairFields.tsx';
+import { Num, Pick } from '../stair/StairFields.tsx';
+import { flag } from '../../flags.ts';
+import { HandlePlace } from './HandlePlace.tsx';
 
 const FRONTS = [
   ['none', 'otevřená'],
@@ -37,6 +39,24 @@ function Summary({ c, path }: { c: Cabinet; path: GridPath }) {
       {more}
       {pant}
     </p>
+  );
+}
+
+const DEPTHS = [250, 300, 350, 400, 450, 500, 550, 600, 650];
+
+/** Délka výsuvu zásuvek (E4e, za přepínačem): kratší zásuvka kolem sifonu; prázdné = podle hloubky. */
+function DrawerDepth({ s, c, path }: { s: Session; c: Cabinet; path: GridPath }) {
+  const sp = laidSpaces(c).spaces.find((x) => x.path.join() === path.join())?.panel;
+  if (!flag('e4e') || sp?.front !== 'drawers') return null;
+  const items = [['', 'podle hloubky'] as const, ...DEPTHS.map((d) => [String(d), `${d} mm`] as const)];
+  return (
+    <Pick
+      label="Délka výsuvu"
+      testid="space-drawer-depth"
+      value={sp.drawerDepth ? String(sp.drawerDepth) : ''}
+      items={items}
+      on={(v) => s.run('cabinet.setSpace', { cabinetId: c.id, path, drawerDepth: v ? Number(v) : null })}
+    />
   );
 }
 
@@ -86,6 +106,8 @@ export function SpaceProps({ s, c, paths }: { s: Session; c: Cabinet; paths: rea
     <div data-testid="space-props">
       <h3>{paths.length > 1 ? `Přihrádek: ${paths.length}` : name(first)}</h3>
       {leaf && <Summary c={c} path={first} />}
+      {leaf && <DrawerDepth s={s} c={c} path={first} />}
+      {leaf && <HandlePlace s={s} c={c} path={first} />}
       <Size s={s} c={c} path={first} />
     </div>
   );
