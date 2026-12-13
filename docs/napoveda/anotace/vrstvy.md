@@ -39,16 +39,18 @@ si sada nese ve stylu. Vyber prvek a v info boxu › *Zobrazení* uvidíš, kter
 
 **Kombinace vrstev** = uložený stav všech vrstev (normální / šedá / skrytá, zámek) pod vlastním názvem – jako
 v Archicadu. Je **nezávislá na stylu** a může jich být kolik chceš (zatím s `?flags=h1b`). Pod stromem je
-rozbalovací seznam: výběr přepne vrstvy aktivního půdorysu a pohled si kombinaci zapamatuje (**pohled = styl
+rozbalovací seznam (je **hned pod stromem**, strom má vlastní posuvník, takže seznam je vždy vidět): výběr přepne vrstvy aktivního půdorysu a pohled si kombinaci zapamatuje (**pohled = styl
 \+ kombinace**); styl v horní liště zůstane. *Výchozí stylu* = kombinace, kterou má styl (Elektro a Nábytek
 v ní mají šedou stavbu); přepnutí stylu vrátí pohled na ni.
 
-- **Uložit jako…** – uloží stav vrstev pohledu (i s modrými tečkami) jako novou kombinaci; název z pole.
-- **Přejmenovat** – vybraná kombinace dostane název z pole (názvy se nesmí opakovat).
+- **Uložit jako…** – uloží stav vrstev pohledu (i s modrými tečkami) jako novou kombinaci; název napíšeš
+  do pole, Enter potvrdí, Esc zruší.
+- **Přejmenovat** – nový název vybrané kombinace (názvy se nesmí opakovat).
 - **Přepsat** – zapíše úpravy pohledu (modré tečky) do vybrané kombinace; platí ve všech pohledech s ní.
 - **Smazat** – výchozí kombinaci stylu smazat nejde; půdorysy s mazanou kombinací se vrátí na výchozí stylu.
 
-Kombinace i styly se ukládají do šablony a přebírají se s ní (*Převzít nastavení*).
+Pod kombinacemi zůstala jen tlačítka **Nastavení zobrazení…** a **Nastavení kót…**; volby „co je vidět“
+(okna a dveře, kóty oken…) jsou v Nastavení zobrazení. Kombinace i styly se ukládají do šablony a přebírají se s ní (*Převzít nastavení*).
 
 Vyzkoušej na ukázce [kuchyně se stavebními řezy a řezy nábytku](ukazka:hladiny).
 

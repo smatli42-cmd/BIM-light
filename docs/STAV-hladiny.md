@@ -96,8 +96,8 @@ Návrh: `docs/navrh-hladiny-kategorie.md` (schválen 2026-12-12). Náhled: `nahl
     nastaví všechny vrstvy; úpravy jdou předtím uložit „Uložit jako…“ nebo „Přepsat“. Zpět je vrátí.
 20. **Přepnutí stylu vrátí pohled na výchozí kombinaci stylu** (`view.setStyle` nastaví `layerCombinationId`
     na prázdné) – jinak by Elektro po přepnutí nešedilo stavbu.
-21. **Výchozí kombinaci stylu nejde smazat**, ani kombinaci, kterou používá řez nebo 3D pohled (hláška řekne
-    proč); půdorysy s mazanou kombinací se vrátí na výchozí stylu. Názvy kombinací jsou jedinečné.
+21. **Výchozí kombinaci stylu nejde smazat** (hláška řekne proč); pohledy s mazanou kombinací se vrátí na
+    výchozí stylu. Názvy kombinací jsou jedinečné.
 22. **Výběr kombinace jen v půdorysu** (řez a 3D zatím drží kombinaci stylu; v datech `layerCombinationId`
     mají, UI přijde s H2). Bez `?flags=h1b` zůstává staré „Uložit jako styl“.
 23. **„Přizpůsobit stylu z pohledu“ (`style.applyViewOverrides`) dál píše do výchozí kombinace stylu** – styl
@@ -105,6 +105,18 @@ Návrh: `docs/navrh-hladiny-kategorie.md` (schválen 2026-12-12). Náhled: `nahl
 24. **Šířku pravého panelu 272 px z návrhu nevnucuji** – panel sdílí všechny záložky a uživatel ho může
     roztáhnout; řádky stromu jsou navržené tak, aby se do 272 px vešly.
 25. **Pravý klik na oko = skrýt / zobrazit** (zkratka navíc), hlavní cesta je nabídka na levý klik.
+26. **Volby pod stromem (připomínka uživatele 13. 12., s `?flags=h1b`):** „Co je vidět“ (zaškrtávátka
+    podprvků kresby – Okna a dveře, Kóty oken…, `view.setParts`) **přesunuto do Nastavení zobrazení**
+    (skupina položek, sloupec *Tento pohled* = totéž úložiště, nebo styl); „Uložit jako styl“ nahradily
+    kombinace. **Zůstalo:** kombinace hned pod stromem a dvě tlačítka *Nastavení zobrazení…* a *Nastavení
+    kót…* jako ploché textové volby bez rámečků; strom má výšku nejvýš polovinu okna s vlastním posuvníkem,
+    aby ovládání pod ním bylo vždy vidět. Příkazy beze změny, mění se jen místo v rozhraní.
+27. **Název kombinace se píše až po volbě** (Uložit jako… / Přejmenovat ukáže pole s OK a Zrušit; Enter /
+    Esc), ne stálým polem – méně ovládání pod stromem.
+28. **Odkaz pohledu na kombinaci** (kontrola rozdílu): přepnutí stylu všemi cestami (`view.setStyle`,
+    `view.setMany`, `style.saveFromView`, smazání stylu) vrátí pohled na výchozí kombinaci nového stylu;
+    zaniklá kombinace vrátí na výchozí pohledy všech druhů (i řezy, 3D, pohledy místnosti) místo chyby;
+    *Načíst nastavení okna* přenese i kombinaci.
 
 ## Rizika (kontrola rozdílu 2026-12-13, k řešení v H2 / H3)
 

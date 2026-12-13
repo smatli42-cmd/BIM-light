@@ -236,6 +236,7 @@
   background: var(--accent-soft);
 }
 .panel .layer-thin .layer-item button {
+  box-shadow: none;
   width: 2.2rem;
   height: 2.2rem;
   padding: 0;
@@ -300,14 +301,26 @@
   flex: none;
 }
 
-/* Kombinace vrstev pod stromem (H1b): rozbalovací seznam a akce. */
+/* Kombinace vrstev hned pod stromem (H1b): strom má vlastní posuvník, ovládání pod ním je vždy vidět;
+   ploché textové volby bez rámečků, jedno písmo a odsazení s řádky stromu. */
+.layer-scroll {
+  max-height: 50vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  border-bottom: 1px solid var(--line);
+}
 .layer-combos {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  margin-top: 0.6rem;
-  border-top: 1px solid var(--line);
-  padding-top: 0.6rem;
+  padding: 0.6rem 0;
+}
+.layer-combos-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--muted, #888);
+  font-size: 0.9em;
 }
 .layer-combos-row {
   display: flex;
@@ -315,7 +328,31 @@
   align-items: center;
   flex-wrap: wrap;
 }
-.layer-combos select {
+.layer-combos select,
+.layer-combos input {
   flex: 1;
   min-width: 0;
+  width: 100%;
+}
+.layer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.8rem;
+}
+.panel .layer-links button,
+.panel .layers-h1b .layer-tree-tools button,
+.panel .layers-h1b [data-testid='layers-reset'] {
+  box-shadow: none;
+  font-weight: 500;
+  min-height: 2.4rem;
+  padding: 0 0.2rem;
+  border: 0;
+  background: none;
+  color: var(--accent, #1f6fd1);
+}
+.panel .layers-h1b .layer-tree-tools button {
+  color: var(--muted, #888);
+}
+.panel .layer-links button:disabled {
+  color: var(--muted, #888);
 }

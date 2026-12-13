@@ -50,14 +50,17 @@ test(`${P}: výběr kombinace přepne vrstvy pohledu, styl zůstane`, async ({ p
 test(`${P}: Uložit jako… založí kombinaci, ne styl; přejmenovat, přepsat a smazat`, async ({ page }) => {
   await open(page);
   const before = await state(page);
-  await page.getByTestId('layer-combo-name').fill('Moje kombinace');
   await page.getByTestId('layer-combo-save-as').click();
+  await page.getByTestId('layer-combo-name').fill('Moje kombinace');
+  await page.getByTestId('layer-combo-ok').click();
+  await expect(page.getByTestId('layer-combo-name')).toHaveCount(0);
   let st = await state(page);
   expect(st.styles).toBe(before.styles);
   expect(st.combo).toBe('Moje kombinace');
   expect(st.local).toBe(0);
-  await page.getByTestId('layer-combo-name').fill('Přejmenovaná');
   await page.getByTestId('layer-combo-rename').click();
+  await page.getByTestId('layer-combo-name').fill('Přejmenovaná');
+  await page.getByTestId('layer-combo-name').press('Enter');
   expect((await state(page)).combo).toBe('Přejmenovaná');
   // Místní úprava (modrá tečka) nad kombinací → Přepsat ji zapíše do kombinace.
   await page.getByTestId('layer-Desky').getByTestId('layer-eye').click();
@@ -70,4 +73,22 @@ test(`${P}: Uložit jako… založí kombinaci, ne styl; přejmenovat, přepsat 
   st = await state(page);
   expect(st.names).not.toContain('Přejmenovaná');
   expect(st.combo).toBeNull();
+});
+
+test(`${P}: kombinace hned pod stromem, strom má vlastní posuvník; Co je vidět je v Nastavení zobrazení`, async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByTestId('layers-expand-all').click();
+  const box = (id: string) => page.getByTestId(id).boundingBox();
+  const [tree, combos] = [await box('layer-tree'), await box('layer-combos')];
+  expect(combos!.y).toBeGreaterThan(tree!.y);
+  // Ovládání je vidět i při rozbaleném stromu (strom roluje uvnitř).
+  await expect(page.getByTestId('layer-combo-select')).toBeInViewport();
+  await expect(page.getByTestId('drawing-parts')).toHaveCount(0);
+  await page.getByTestId('layer-combo-save-as').click();
+  await page.getByTestId('layer-combo-name').press('Escape');
+  await expect(page.getByTestId('layer-combo-name')).toHaveCount(0);
+  await page.getByTestId('layers-display-settings').click();
+  await expect(page.getByTestId('display-settings-dialog')).toBeVisible();
 });

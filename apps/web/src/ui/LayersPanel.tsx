@@ -101,8 +101,7 @@ function SaveStyle({ s, name0 }: { s: Session; name0: string }) {
   );
 }
 
-/** Pod seznamem vrstev půdorysu: co je vidět, Nastavení zobrazení a kót, Uložit jako styl
- *  (s ?flags=h1b místo něj kombinace vrstev nezávislé na stylu). */
+/** Pod seznamem vrstev půdorysu: co je vidět, Nastavení zobrazení a kót, Uložit jako styl. */
 function PlanTools({ s, styleName }: { s: Session; styleName: string }) {
   return (
     <>
@@ -117,7 +116,29 @@ function PlanTools({ s, styleName }: { s: Session; styleName: string }) {
       <button data-testid="layers-dim-settings" onClick={() => openDimensionSettings(s)}>
         Nastavení kót…
       </button>
-      {flag('h1b') ? <LayerCombos s={s} /> : <SaveStyle s={s} name0={styleName} />}
+      <SaveStyle s={s} name0={styleName} />
+    </>
+  );
+}
+
+/** H1b (?flags=h1b, připomínka uživatele 13. 12.): kombinace hned pod stromem, pod nimi jen dvě tlačítka
+ *  oken nastavení; „Co je vidět“ (podprvky kresby) je v Nastavení zobrazení › sloupec Tento pohled. */
+function PlanToolsH1b({ s }: { s: Session }) {
+  return (
+    <>
+      <LayerCombos s={s} />
+      <div class="layer-links">
+        <button
+          data-testid="layers-display-settings"
+          title="Všechny položky kresby (i co je vidět u oken a dveří) a významy čar, styly vedle sebe"
+          onClick={() => openDisplaySettings(s)}
+        >
+          Nastavení zobrazení…
+        </button>
+        <button data-testid="layers-dim-settings" onClick={() => openDimensionSettings(s)}>
+          Nastavení kót…
+        </button>
+      </div>
     </>
   );
 }
@@ -154,8 +175,13 @@ export function LayersPanel({ s }: { s: Session }) {
   const modified = !edit && isViewModified(t.view);
   const plan = !edit && !t.is3d;
   const locked = !edit && 'locked' in t.view && t.view.locked === true;
+  const h1b = !t.is3d && flag('h1b');
   return (
-    <section data-testid="layers-panel" data-target={edit ? 'combination' : t.is3d ? '3d' : 'plan'}>
+    <section
+      data-testid="layers-panel"
+      class={h1b ? 'layers-h1b' : undefined}
+      data-target={edit ? 'combination' : t.is3d ? '3d' : 'plan'}
+    >
       {edit ? (
         <ComboHead s={s} name={combo?.name ?? ''} styleName={edit.styleName} />
       ) : (
@@ -180,10 +206,10 @@ export function LayersPanel({ s }: { s: Session }) {
         value={query}
         onInput={(e) => setQuery(e.currentTarget.value)}
       />
-      <fieldset class="layer-fieldset" disabled={locked}>
-        <LayerTree d={d} t={t} query={query} withAnnotations={!t.is3d} modes={!t.is3d && flag('h1b')} />
+      <fieldset class={`layer-fieldset${h1b ? ' layer-scroll' : ''}`} disabled={locked}>
+        <LayerTree d={d} t={t} query={query} withAnnotations={!t.is3d} modes={h1b} />
       </fieldset>
-      {plan && <PlanTools s={s} styleName={style.name} />}
+      {plan && (h1b ? <PlanToolsH1b s={s} /> : <PlanTools s={s} styleName={style.name} />)}
     </section>
   );
 }
