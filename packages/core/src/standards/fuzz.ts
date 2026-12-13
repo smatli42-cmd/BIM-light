@@ -27,6 +27,7 @@ const STYLES = ['Pro statika', 'Prezentace', 'Projekt', 'Studie', 'Elektro', 'Bo
 const MATERIALS = ['Beton pohledový', 'Zdivo keramické', 'Železobeton', 'Cihla lícová', 'Omítka'];
 const TYPES = ['Zdivo 300', 'Zdivo 300 nové', 'Příčka 125', 'Obvodová 450'];
 const VIEWS = ['Stropy', 'Betony', 'Prezentace', 'Elektro – zásuvky'];
+const COMBOS = ['Stavba šedě', 'Jen konstrukce', 'Bez nábytku'];
 const RULES = ['Beton modře', 'Nové červeně', 'Stávající šedě'];
 const STOREYS = ['2.NP', '3.NP', '1.PP'];
 const COLORS = ['#1565c0', '#c62828', '#757575'];
@@ -94,6 +95,18 @@ const OPS: readonly Op[] = [
     const saved = views(p, true);
     const styleId = pick(r, ids(p.model.display.styles));
     return saved.length ? ['view.setStyle', { viewId: pick(r, saved), styleId }] : null;
+  },
+  // Kombinace vrstev nezávislé na stylu (H1b): pohled odkazuje na kombinaci, převzetí musí odkaz přemapovat.
+  (p, r) => {
+    const saved = views(p, true);
+    return saved.length
+      ? ['layerCombination.create', { name: pick(r, COMBOS), viewId: pick(r, saved) }]
+      : null;
+  },
+  (p, r) => {
+    const saved = views(p, true);
+    const combinationId = pick(r, ids(p.model.display.layerCombinations));
+    return saved.length ? ['view.setLayerCombination', { viewId: pick(r, saved), combinationId }] : null;
   },
   (p, r) => {
     const all = ids(p.model.views);

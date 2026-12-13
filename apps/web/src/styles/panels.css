@@ -224,3 +224,135 @@
   color: var(--muted, #888);
   margin-top: 0.3rem;
 }
+
+/* Stav vrstvy Normální / Šedá / Skrytá (H1b, návrh panelu podle Arditu): tenké ikony bez rámečků, oko
+   otevírá nabídku tří stavů, tečka u oka = podkategorie jinak. */
+.layer-thin .layer-item {
+  position: relative;
+  min-height: 2.6rem;
+  border-radius: var(--r-sm);
+}
+.layer-thin .layer-item:hover {
+  background: var(--accent-soft);
+}
+.panel .layer-thin .layer-item button {
+  box-shadow: none;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+}
+.layer-thin .layer-item[data-mode='halftone'] .layer-name {
+  color: var(--muted, #888);
+}
+.layer-thin .layer-item[data-mode='hidden'] .layer-name,
+.layer-thin .layer-item[data-mode='hidden'] .layer-eye {
+  color: #a3abb8;
+}
+.layer-eye-box {
+  position: relative;
+  display: inline-flex;
+}
+.layer-eye {
+  position: relative;
+}
+.layer-mixed {
+  position: absolute;
+  right: 0.1rem;
+  bottom: 0.3rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.layer-mode-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 20;
+  min-width: 11rem;
+  padding: 0.3rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+}
+.panel .layer-thin .layer-mode-menu button {
+  width: auto;
+  justify-content: flex-start;
+  gap: 0.6rem;
+  padding: 0 0.8rem;
+  border-radius: var(--r-sm);
+}
+.layer-mode-menu button:hover,
+.layer-mode-menu button.on {
+  background: var(--accent-soft);
+}
+.layer-ic {
+  width: 1.6rem;
+  height: 1.6rem;
+  flex: none;
+}
+
+/* Kombinace vrstev hned pod stromem (H1b): strom má vlastní posuvník, ovládání pod ním je vždy vidět;
+   ploché textové volby bez rámečků, jedno písmo a odsazení s řádky stromu. */
+.layer-scroll {
+  max-height: 50vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  border-bottom: 1px solid var(--line);
+}
+.layer-combos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.6rem 0;
+}
+.layer-combos-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--muted, #888);
+  font-size: 0.9em;
+}
+.layer-combos-row {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.layer-combos select,
+.layer-combos input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+}
+.layer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.8rem;
+}
+.panel .layer-links button,
+.panel .layers-h1b .layer-tree-tools button,
+.panel .layers-h1b [data-testid='layers-reset'] {
+  box-shadow: none;
+  font-weight: 500;
+  min-height: 2.4rem;
+  padding: 0 0.2rem;
+  border: 0;
+  background: none;
+  color: var(--accent, #1f6fd1);
+}
+.panel .layers-h1b .layer-tree-tools button {
+  color: var(--muted, #888);
+}
+.panel .layer-links button:disabled {
+  color: var(--muted, #888);
+}

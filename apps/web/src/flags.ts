@@ -39,6 +39,13 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
+    name: 'h1b',
+    description:
+      'vrstvy H1b: stav Normální / Šedá / Skrytá (nabídka oka) a kombinace vrstev nezávislé na stylu',
+    owner: 'hladiny',
+    until: '2026-12-31',
+  },
+  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',

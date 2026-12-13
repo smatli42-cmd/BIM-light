@@ -20,3 +20,23 @@ it('navrh-hladiny-kategorie H1 / pokyn uživatele 2026-12-13: ukázka kuchyně �
   ]);
   expect([n('ann.sectionMarks.building'), n('ann.sectionMarks.furniture')]).toEqual([2, 2]);
 });
+
+it('navrh-hladiny-kategorie H1b: ukázka šedé – Desky šedě a Sloupy skryté jen v pohledu', () => {
+  const m = buildSample(findSample('hladiny-sede')!, sequentialIds());
+  const v = Object.values(m.views)[0]!;
+  expect(v.local.layerStates?.[treeLayerId('walls.columns')]?.visible).toBe(false);
+  const slabs = Object.values(m.display.layers).find((l) => l.key === 'slabs')!;
+  expect(v.local.layerStates?.[slabs.id]?.halftone).toBe(true);
+});
+
+it('navrh-hladiny-kategorie H1b / pokyn uživatele 13. 12.: ukázka šedé – dvě uložené kombinace vrstev, pohled na výchozí stylu', () => {
+  const m = buildSample(findSample('hladiny-sede')!, sequentialIds());
+  const combos = Object.values(m.display.layerCombinations);
+  const byName = (n: string) => combos.find((c) => c.name === n)!;
+  const key = (k: string) => Object.values(m.display.layers).find((l) => l.key === k)!.id;
+  expect(byName('Nábytek – stavba šedě').states[key('walls')]?.halftone).toBe(true);
+  expect(byName('Nábytek – stavba šedě').states[key('doors')]?.halftone).toBe(true);
+  expect(byName('Jen konstrukce').states[key('furniture')]?.visible).toBe(false);
+  expect(byName('Jen konstrukce').states[key('ann')]?.visible).toBe(false);
+  expect(Object.values(m.views)[0]!.layerCombinationId ?? null).toBeNull();
+});

@@ -8,7 +8,7 @@ import { drawItem } from '../style/items/catalog.ts';
 import { DETAIL_NAMES } from '../style/items/resolve.ts';
 import type { ItemValue } from '../style/items/types.ts';
 import type { DisplaySettings, LayerState } from '../style/types.ts';
-import { layerForCategory, PHASE_ALL } from './effective.ts';
+import { comboLayerState, layerForCategory, PHASE_ALL } from './effective.ts';
 import type { GraphicView } from './types.ts';
 
 export type ViewDiffPart =
@@ -53,15 +53,13 @@ const entry = (
 });
 
 const stateText = (s: LayerState): string =>
-  `${s.visible ? 'vidět' : 'skryto'}${s.locked ? ', zamčeno' : ''}`;
+  `${s.visible ? (s.halftone ? 'šedě' : 'vidět') : 'skryto'}${s.locked ? ', zamčeno' : ''}`;
 
 function layerEntries(display: DisplaySettings, view: GraphicView): ViewDiffEntry[] {
-  const style = display.styles[view.styleId];
-  const combo = display.layerCombinations[style?.layerCombinationId ?? ''];
   const out: ViewDiffEntry[] = [];
   for (const [id, st] of Object.entries(view.local.layerStates ?? {})) {
-    const base = combo?.states[id] ?? { visible: true, locked: false };
-    if (base.visible === st.visible && base.locked === st.locked) continue;
+    const base = comboLayerState(display, view, id);
+    if (base.visible === st.visible && base.locked === st.locked && !base.halftone === !st.halftone) continue;
     const name = display.layers[id]?.name ?? id;
     out.push(entry('layer', id, 'Vrstvy', `${name} ${stateText(st)}`, `Vrstvy › ${name}`));
   }

@@ -7,6 +7,7 @@ import { omitIds, setDisplay } from '../../model/update.ts';
 import { renumberStyles } from '../../style/sets.ts';
 import type { DisplaySettings, Style } from '../../style/types.ts';
 import { styleOf } from '../lookup.ts';
+import { dropComboRefs } from './combo-refs.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { copyName, styleName } from './style-name.ts';
@@ -103,11 +104,17 @@ export const styleDuplicate = defineCommand<{ styleId: Id; name?: string; shareC
   },
 });
 
-/** Pohledy všeho druhu se stylem `from` přejdou na styl `to` i se svými místními úpravami. */
+/** Pohledy všeho druhu se stylem `from` přejdou na styl `to` i se svými místními úpravami a na výchozí
+ *  kombinaci vrstev nového stylu (jako view.setStyle). */
 function reassign(model: Model, from: Id, to: Id): Model {
-  const swap = <T extends { styleId: Id }>(rec: Readonly<Record<Id, T>>): Record<Id, T> =>
+  const swap = <T extends { styleId: Id; layerCombinationId?: Id | null }>(
+    rec: Readonly<Record<Id, T>>,
+  ): Record<Id, T> =>
     Object.fromEntries(
-      Object.entries(rec).map(([id, v]) => [id, v.styleId === from ? { ...v, styleId: to } : v]),
+      Object.entries(rec).map(([id, v]) => [
+        id,
+        v.styleId === from ? { ...v, styleId: to, layerCombinationId: null } : v,
+      ]),
     );
   return {
     ...model,
@@ -143,12 +150,13 @@ export const styleDelete = defineCommand<{ styleId: Id; replaceWith: Id; purgeCo
     if (p.replaceWith === style.id) fail('invalid', 'Náhradní styl musí být jiný než mazaný');
     const d = model.display;
     const own = p.purgeCombinations === false ? { layer: false, override: false } : ownCombos(d, style);
-    const moved = reassign(model, style.id, p.replaceWith);
+    const gone = new Set(own.layer ? [style.layerCombinationId] : []);
+    const moved = dropComboRefs(reassign(model, style.id, p.replaceWith), gone);
     const purgeOverride = own.override && !overrideUsedByViews(moved, style.overrideCombinationId);
     const next = {
       ...d,
       styles: omitIds(d.styles, [style.id]),
-      layerCombinations: omitIds(d.layerCombinations, own.layer ? [style.layerCombinationId] : []),
+      layerCombinations: omitIds(d.layerCombinations, [...gone]),
       overrideCombinations: omitIds(
         d.overrideCombinations,
         purgeOverride ? [style.overrideCombinationId] : [],

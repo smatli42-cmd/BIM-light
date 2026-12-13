@@ -21,7 +21,8 @@ sloupce. Nabídka stylu má:
 - **Kombinace vrstev** – které vrstvy a skupiny kót styl ukazuje. Tlačítko **✎** otevře panel **Vrstvy**
   v režimu *upravit kombinaci*: oko a zámek pak mění kombinaci pro všechny pohledy stylu (ne jen tento
   pohled). **Hotovo** tě vrátí do okna.
-- **Kombinace přepisů** – grafická pravidla stylu (např. Elektro: stavba šedě).
+- **Kombinace přepisů** – grafická pravidla stylu (např. fáze, barva podle profese). Šedou stavbu v Elektru
+  a Nábytku dělá stav vrstev **Šedá** v kombinaci vrstev ([Vrstvy](napoveda:vrstvy)).
 - **Filtr rekonstrukce** – výchozí fáze pohledů stylu (např. *bourací práce*). Pohled ji smí přepsat
   v liště **Fáze**; volba *Vše* platí i proti stylu.
 - **Výchozí měřítko**, **Šrafy ×** (měřítko šraf) a **Kóty do** (skupina pro nové kóty).

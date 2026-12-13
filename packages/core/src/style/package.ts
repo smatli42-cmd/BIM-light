@@ -38,7 +38,8 @@ export const DISPLAY_PACKAGE_FORMAT = 'bim-light-display';
  * 6 → 7: sytá žlutá povrchu bouraných; 7 → 8: průhlednost povrchu ve 3D; 8 → 9: velikosti razítka místnosti;
  * 9 → 10: číslo kóty 1 mm nad kótovací čarou; 10 → 11: nastavení kót ve stylech;
  * 11 → 12: písmo výkresu stylu; 12 → 13: významy čar a položky kresby místo podprvků (`parts`);
- * 13 → 14: významy čar schodiště a zábradlí (tenké).
+ * 13 → 14: významy čar schodiště a zábradlí (tenké); 14 → 15: stav vrstvy Šedá a vzhled šedé stylu (H1b,
+ * vývojová fáze bez převodu – starý balíček zůstane s pravidly „stavba šedě“).
  */
 export const DISPLAY_MIGRATIONS: Migrations = {
   1: displayV1toV2,
@@ -54,6 +55,7 @@ export const DISPLAY_MIGRATIONS: Migrations = {
   11: displayV11toV12,
   12: displayV12toV13,
   13: displayV13toV14,
+  14: (body) => body,
 };
 
 export function exportDisplayPackage(display: DisplaySettings): string {

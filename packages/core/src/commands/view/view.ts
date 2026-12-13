@@ -4,7 +4,8 @@ import type { Id } from '../../ids/index.ts';
 import { DEFAULT_CUT_HEIGHT } from '../../wall/layers.ts';
 import type { Model } from '../../model/types.ts';
 import { putView } from '../../model/update.ts';
-import type { Detail } from '../../style/types.ts';
+import { LAYER_PATCH_DESCRIPTION, patchLayerState, type LayerStatePatch } from '../../style/layer-mode.ts';
+import { LAYER_MODES, type Detail, type LayerMode } from '../../style/types.ts';
 import { layerState } from '../../view/effective.ts';
 import type { View } from '../../view/types.ts';
 import { editableViewOf, storeyOf, styleOf, viewOf } from '../lookup.ts';
@@ -62,7 +63,8 @@ export const viewSetStyle = defineCommand<{ viewId: Id; styleId: Id }>({
   name: 'view.setStyle',
   label: 'Přepnout styl',
   description:
-    'Přepne styl pohledu jedním klikem. Místní úpravy se zruší, aktivní skupina anotací bude podle stylu.',
+    'Přepne styl pohledu jedním klikem. Místní úpravy se zruší, aktivní skupina anotací i kombinace ' +
+    'vrstev budou podle stylu (výchozí kombinace stylu).',
   group: 'Zobrazení',
   params: S.object({ viewId: S.id, styleId: S.id }, ['viewId', 'styleId']),
   run(model, p) {
@@ -72,6 +74,7 @@ export const viewSetStyle = defineCommand<{ viewId: Id; styleId: Id }>({
       styleId: p.styleId,
       local: {},
       activeAnnotationLayerId: null,
+      layerCombinationId: null,
     }));
   },
 });
@@ -86,29 +89,44 @@ export const viewSetScale = defineCommand<{ viewId: Id; scale: number }>({
   run: (model, p) => change(model, p.viewId, (v) => ({ ...v, scale: p.scale })),
 });
 
+/** Změna stavu vrstvy s kontrolou `mode` (objekt `states` se tvarem nekontroluje). */
+export function checkedLayerPatch(st: LayerStatePatch): LayerStatePatch {
+  if (st.mode !== undefined && !LAYER_MODES.includes(st.mode))
+    fail('invalid-params', `Neznámý stav vrstvy ${String(st.mode)} (normal / halftone / hidden)`);
+  return st;
+}
+
+const LAYER_MODE_SCHEMA = S.enumOf(LAYER_MODES, 'stav vrstvy: normal / halftone (šedá) / hidden');
+
 export const viewSetLayerState = defineCommand<{
   viewId: Id;
   layerId: Id;
   visible?: boolean;
   locked?: boolean;
+  mode?: LayerMode;
 }>({
   name: 'view.setLayerState',
   label: 'Vrstva v pohledu',
   description:
-    'Zapne / vypne viditelnost nebo zámek vrstvy v pohledu (místní úprava stylu, označí „upraveno“).',
+    'Zapne / vypne viditelnost nebo zámek vrstvy v pohledu (místní úprava stylu, označí „upraveno“). ' +
+    'mode = normal | halftone | hidden nastaví stav Normální / Šedá / Skrytá (Šedá = barva prolnutá ' +
+    's bílou podle vzhledu šedé stylu, platí i pro podkategorie).',
   group: 'Zobrazení',
   params: S.object(
-    { viewId: S.id, layerId: S.id, visible: { type: 'boolean' }, locked: { type: 'boolean' } },
+    {
+      viewId: S.id,
+      layerId: S.id,
+      visible: { type: 'boolean' },
+      locked: { type: 'boolean' },
+      mode: LAYER_MODE_SCHEMA,
+    },
     ['viewId', 'layerId'],
   ),
   run(model, p) {
     if (!model.display.layers[p.layerId]) fail('not-found', 'Vrstva neexistuje');
     return changeLocal(model, p.viewId, (v) => {
-      const combo =
-        model.display.layerCombinations[model.display.styles[v.styleId]?.layerCombinationId ?? ''];
-      const cur = v.local.layerStates?.[p.layerId] ??
-        combo?.states[p.layerId] ?? { visible: true, locked: false };
-      const next = { visible: p.visible ?? cur.visible, locked: p.locked ?? cur.locked };
+      const cur = layerState(model.display, v, p.layerId);
+      const next = patchLayerState(cur, p);
       return { ...v, local: { ...v.local, layerStates: { ...v.local.layerStates, [p.layerId]: next } } };
     });
   },
@@ -171,30 +189,9 @@ export const viewSetOverrideCombination = defineCommand<{ viewId: Id; combinatio
   },
 });
 
-export const viewSetLayerCombination = defineCommand<{ viewId: Id; combinationId: Id | null }>({
-  name: 'view.setLayerCombination',
-  label: 'Kombinace vrstev',
-  description:
-    'Nastaví pohledu kombinaci vrstev (které vrstvy jsou vidět a zamčené) jako místní úpravu stylu; ' +
-    'null = podle stylu pohledu.',
-  group: 'Zobrazení',
-  params: S.object({ viewId: S.id, combinationId: { oneOf: [S.id, { type: 'null' }] } }, [
-    'viewId',
-    'combinationId',
-  ]),
-  run(model, p) {
-    const combo = p.combinationId ? model.display.layerCombinations[p.combinationId] : null;
-    if (p.combinationId && !combo) fail('not-found', 'Kombinace vrstev neexistuje');
-    return changeLocal(model, p.viewId, (v) => {
-      const { layerStates: _drop, ...rest } = v.local;
-      return { ...v, local: combo ? { ...rest, layerStates: { ...combo.states } } : rest };
-    });
-  },
-});
-
 export const viewSetLayerStates = defineCommand<{
   viewId: Id;
-  states: Record<Id, { visible?: boolean; locked?: boolean }>;
+  states: Record<Id, LayerStatePatch>;
 }>({
   name: 'view.setLayerStates',
   label: 'Vrstvy v pohledu',
@@ -205,7 +202,7 @@ export const viewSetLayerStates = defineCommand<{
   params: S.object(
     {
       viewId: S.id,
-      states: { type: 'object', description: 'id vrstvy → { visible?, locked? }' },
+      states: { type: 'object', description: LAYER_PATCH_DESCRIPTION },
     },
     ['viewId', 'states'],
   ),
@@ -215,7 +212,7 @@ export const viewSetLayerStates = defineCommand<{
       for (const [id, st] of Object.entries(p.states)) {
         if (!model.display.layers[id]) fail('not-found', `Vrstva ${id} neexistuje`);
         const cur = layerState(model.display, v, id);
-        next[id] = { visible: st.visible ?? cur.visible, locked: st.locked ?? cur.locked };
+        next[id] = patchLayerState(cur, checkedLayerPatch(st));
       }
       return { ...v, local: { ...v.local, layerStates: next } };
     });

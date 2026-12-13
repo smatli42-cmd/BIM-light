@@ -4,6 +4,7 @@ import type { Category } from '../model/categories.ts';
 import type { Element, VariantRef } from '../model/types.ts';
 import type { Model } from '../model/types.ts';
 import { elementLayers } from '../model/layers.ts';
+import type { LayerSubject } from './layer-tree.ts';
 import type { GraphicEffect, Predicate } from './types.ts';
 
 /** Vlastnosti prvku, na které se pravidlo smí ptát (rozšíří se s popisem parametrů, základ 15b). */
@@ -42,6 +43,10 @@ export interface ElementFacts {
   readonly ownDefaultSource?: string;
   /** Grafika oblasti pohledu (vzdálená oblast řezu), patro 4 před úpravou pohledu podle kategorie. */
   readonly zoneEffect?: GraphicEffect;
+  /** Předmět stromu vrstev (druh, účel řezu…) pro šedou z vrstvy; chybí = podle kategorie (H1b). */
+  readonly layer?: LayerSubject;
+  /** Skupina anotací (jen anotace) – i její stav Šedá zešedne anotaci. */
+  readonly annotationLayerId?: Id;
 }
 
 export const variantKey = (v: VariantRef): string =>
@@ -58,6 +63,8 @@ export function elementFacts(model: Model, el: Element): ElementFacts {
     variant: variantKey(el.variant),
     typeId: el.typeId,
     materialIds,
+    // Modelový prvek patří do stromu podle kategorie (ne do Anotací, ani když kategorie je Značky).
+    layer: { category: el.category },
   };
   return el.graphicOverride ? { ...facts, graphicOverride: el.graphicOverride } : facts;
 }

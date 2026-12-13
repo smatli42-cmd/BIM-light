@@ -17,6 +17,23 @@ Návrh: `docs/navrh-hladiny-kategorie.md` (schválen 2026-12-12). Náhled: `nahl
   info box Účel, Obsah › Řezy seskupené podle účelu.
 - Sada Nábytek skrývá kategorii Výškové kóty (ne skupinu Řezy a pohledy).
 
+## Hotovo – H1b stav vrstvy Normální / Šedá / Skrytá (2026-12-13, SCHEMA 100, náhled `nahledy/h1b`)
+
+- `LayerState.halftone` (Revit V/G › Halftone); `style/layer-mode.ts` (tři stavy, `patchLayerState`,
+  prolnutí s bílou), `view/halftone.ts` (která vrstva zešedla prvek), patro v `style/graphics.ts`.
+- Příkazy `view.setLayerState` / `view.setLayerStates` / `layerCombination.setStates` mají `mode`
+  (`normal` / `halftone` / `hidden`); `layers.tree` vrací `mode` a `effectiveMode`; scénář
+  `ai/scenario-halftone.test.ts`. Panel Vrstvy za `?flags=h1b` (jen 2D): klik na oko otevře nabídku
+  Normální / Šedá / Skrytá (pokyn uživatele 13. 12.), tenké ikony bez rámečků (`ui/LayerModeMenu.tsx`).
+- **Kombinace vrstev nezávislé na stylu** (pokyn uživatele 13. 12., `navrh-hladiny-kategorie` kap. 8):
+  `View.layerCombinationId` (prázdné = výchozí kombinace stylu), `layerCombinationOf` v `view/effective.ts`;
+  příkazy `layerCombination.create / rename / save / delete`, `view.setLayerCombination`, dotaz
+  `layerCombination.list`; pod stromem výběr a akce (`ui/LayerCombos.tsx`) místo „Uložit jako styl“.
+  Ukázka `hladiny-sede` má dvě uložené kombinace; převzetí nastavení odkaz pohledu přemapuje (fuzz SP4).
+- Sady Elektro a Nábytek: pravidla „Elektro – stavba šedě“ a „Nábytek – stavba tence“ zrušená, šedá je
+  stav vrstev v kombinacích sad (`style/presets/set-halftone.ts`) a vzhled šedé ve stylu (`Style.halftone`).
+  Zlaté snímky beze změny (všechny ukázky × všechny styly). Ukázka `?ukazka=hladiny-sede`.
+
 ## Rozhodl Code (k potvrzení)
 
 1. **Podkategorie modelu jen tam, kde je určí kategorie nebo druh prvku**: Stěny a sloupy › Stěny / Sloupy /
@@ -51,6 +68,55 @@ Návrh: `docs/navrh-hladiny-kategorie.md` (schválen 2026-12-12). Náhled: `nahl
     v Nábytku zůstávají jemně). Nastavení zobrazení › styl › „Stěny“ (podle předlohy / hrubá / střední /
     jemná). Výplň dává pravidlo stylu: Elektro šedá, Nábytek bez. Hranice mezi hrubou stěnou a deskou
     v řezu zůstává (kreslí se podle jemnější z obou).
+
+**H1b (2026-12-13):**
+
+12. **Vzhled šedé je vlastnost stylu** (`Style.halftone`: `blend` % prolnutí s bílou + pevné hodnoty `effect`),
+    jako Revit *Halftone/Underlay* v nastavení projektu, ale po stylech: Elektro a Nábytek si nesou svou
+    dnešní šedou (Elektro #9a9a9a, výplň #ececec, bez šraf, řez perem 3; Nábytek #7a7a7a bez výplně a šraf,
+    řez perem 2), aby výkres vypadal stejně. Ostatní styly: 50 % s bílou, pera beze změny. Úprava vzhledu
+    šedé v Nastavení zobrazení zatím chybí (jde přes data / balíček zobrazení) – H2.
+13. **Šedá na patře stylu** (patro 2, nad grafikou kategorie stylu, pod pravidly a fází), z místní úpravy
+    pohledu na patře pohledu (4). „Proč“: „vrstva Stěny a sloupy – šedá (kombinace vrstev stylu)“.
+14. **Šedý rodič zešedne celou větev**, skrytí přebije šedou; šedá skupina anotací zešedne své anotace.
+    Oko (`visible`) šedou nezapomene: skrytá a znovu ukázaná vrstva je zase šedá.
+15. **Elektro: šedé všechny kořeny kromě Elektra a Místností** (i Anotace, Krov, Značky); **Nábytek:
+    model kromě Nábytku a Místností a z anotací jen Značky řezů** – přesně to, co dělala pravidla.
+    Pravidlo Elektra se ptalo na profesi, nová šeď na kategorii: prvek jiné kategorie s profesí elektro
+    (dnes žádný) by teď byl šedý.
+16. **Ve 3D jen oko** (tři stavy jen v půdorysu, řezu a pohledu) – šedá ve 3D (Revit ji umí) přijde, až
+    bude potřeba; 3D kreslí barvou materiálu, ne čarou.
+17. **Starý projekt a balíček se nepřevádí** (vývojová fáze): krok 99 → 100 jen zvedne verzi nastavení zobrazení, balíček 14 → 15 je prázdný,
+    starý projekt si nechá pravidla. Kroky 36 → 37 a 96 → 97 mají tehdejší sady zamrazené
+    (`electro/display-v37.ts`, `persistence/furniture-v97.ts`, revize 03-3).
+18. **Skříně a předměty šednou s celou kategorií Nábytek**; šedá jen podkategorie *Skříně na míru* nebo
+    *Předměty* zatím nezabere – fakta grafiky skříní a předmětů (`cabinet/`, `item/`, běží E4e) neuvádějí
+    druh. Doplní se jedním řádkem po sloučení E4e (`layer: { kind: 'cabinet' }`).
+19. **Výběr kombinace zruší místní úpravy vrstev pohledu** (modré tečky) – jako Archicad, kde kombinace
+    nastaví všechny vrstvy; úpravy jdou předtím uložit „Uložit jako…“ nebo „Přepsat“. Zpět je vrátí.
+20. **Přepnutí stylu vrátí pohled na výchozí kombinaci stylu** (`view.setStyle` nastaví `layerCombinationId`
+    na prázdné) – jinak by Elektro po přepnutí nešedilo stavbu.
+21. **Výchozí kombinaci stylu nejde smazat** (hláška řekne proč); pohledy s mazanou kombinací se vrátí na
+    výchozí stylu. Názvy kombinací jsou jedinečné.
+22. **Výběr kombinace jen v půdorysu** (řez a 3D zatím drží kombinaci stylu; v datech `layerCombinationId`
+    mají, UI přijde s H2). Bez `?flags=h1b` zůstává staré „Uložit jako styl“.
+23. **„Přizpůsobit stylu z pohledu“ (`style.applyViewOverrides`) dál píše do výchozí kombinace stylu** – styl
+    se upravuje v Nastavení zobrazení; kombinace pohledu se tím nemění.
+24. **Šířku pravého panelu 272 px z návrhu nevnucuji** – panel sdílí všechny záložky a uživatel ho může
+    roztáhnout; řádky stromu jsou navržené tak, aby se do 272 px vešly.
+25. **Pravý klik na oko = skrýt / zobrazit** (zkratka navíc), hlavní cesta je nabídka na levý klik.
+26. **Volby pod stromem (připomínka uživatele 13. 12., s `?flags=h1b`):** „Co je vidět“ (zaškrtávátka
+    podprvků kresby – Okna a dveře, Kóty oken…, `view.setParts`) **přesunuto do Nastavení zobrazení**
+    (skupina položek, sloupec *Tento pohled* = totéž úložiště, nebo styl); „Uložit jako styl“ nahradily
+    kombinace. **Zůstalo:** kombinace hned pod stromem a dvě tlačítka *Nastavení zobrazení…* a *Nastavení
+    kót…* jako ploché textové volby bez rámečků; strom má výšku nejvýš polovinu okna s vlastním posuvníkem,
+    aby ovládání pod ním bylo vždy vidět. Příkazy beze změny, mění se jen místo v rozhraní.
+27. **Název kombinace se píše až po volbě** (Uložit jako… / Přejmenovat ukáže pole s OK a Zrušit; Enter /
+    Esc), ne stálým polem – méně ovládání pod stromem.
+28. **Odkaz pohledu na kombinaci** (kontrola rozdílu): přepnutí stylu všemi cestami (`view.setStyle`,
+    `view.setMany`, `style.saveFromView`, smazání stylu) vrátí pohled na výchozí kombinaci nového stylu;
+    zaniklá kombinace vrátí na výchozí pohledy všech druhů (i řezy, 3D, pohledy místnosti) místo chyby;
+    *Načíst nastavení okna* přenese i kombinaci.
 
 ## Rizika (kontrola rozdílu 2026-12-13, k řešení v H2 / H3)
 

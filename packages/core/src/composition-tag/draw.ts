@@ -135,7 +135,11 @@ export function drawCompositionTags(model: Model, s: Section, log?: SkipLog): Pr
       )
         return [];
       const l = tagLayout(model, s, tag);
-      const g = resolveGraphics(model.display, s, annotationFacts(tag.id, 'label')).effect;
+      const g = resolveGraphics(
+        model.display,
+        s,
+        annotationFacts(tag.id, 'label', { kind: 'compositionTag' }, tag.annotationLayerId),
+      ).effect;
       return l && g.visible ? drawCompositionTag(tag, l, model.display.paperSizes, s.scale, g) : [];
     }),
   );

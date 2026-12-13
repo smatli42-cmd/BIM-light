@@ -22,6 +22,7 @@ import { resolveGraphics } from '../style/graphics.ts';
 import { DRAW_ITEMS, isItemKey, type ItemKey } from '../style/items/catalog.ts';
 import { tagFacts } from '../tag/draw.ts';
 import { dimensionFacts } from '../view/draw-view.ts';
+import { itemSubject } from '../view/item-layer.ts';
 import type { GraphicView } from '../view/types.ts';
 import { defineQuery } from './types.ts';
 
@@ -67,6 +68,18 @@ const FACTS: { readonly [K in ElementKind]: FactsOf<K> } = {
 };
 
 function factsOf(m: Model, it: ModelItem): ElementFacts {
+  const f = ownFacts(m, it);
+  if (!rulesFor(it.kind).annotation) return f;
+  // Šedá z vrstvy (H1b): anotace podle stromu (Anotace › …) a své skupiny anotací, jako při kreslení.
+  const group = (it.record as { annotationLayerId?: string }).annotationLayerId;
+  return {
+    ...f,
+    layer: f.layer ?? itemSubject(it),
+    ...(group && !f.annotationLayerId ? { annotationLayerId: group } : {}),
+  };
+}
+
+function ownFacts(m: Model, it: ModelItem): ElementFacts {
   const make = FACTS[it.kind] as FactsOf<ElementKind>;
   if (!make)
     return fail(

@@ -1,15 +1,25 @@
 // Strom vrstev v panelu Vrstvy (navrh-hladiny-kategorie 4.5, etapa H1): kategorie → podkategorie, oko a zámek
 // u každého řádku, ◐ = některé děti skryté (klik = vše vidět), rozbalení, hledání (shody i s rodiči),
 // počet prvků (prázdné šedě), modrá tečka = místní úprava pohledu. Pod stromem oddíl Skupiny anotací.
-// Rozbalení si pamatuje rozhraní, ne model.
-import { layerChildren, type DisplaySettings, type Id, type Layer, type LayerState } from '@bim-light/core';
+// Rozbalení si pamatuje rozhraní, ne model. S `modes` (H1b, ?flags=h1b) oko s nabídkou Normální / Šedá /
+// Skrytá (Revit V/G › Halftone, LayerModeMenu.tsx) a tenké ikony bez rámečků.
+import {
+  layerChildren,
+  modeOf,
+  type DisplaySettings,
+  type Id,
+  type Layer,
+  type LayerMode,
+  type LayerState,
+} from '@bim-light/core';
 import { useState } from 'preact/hooks';
+import { LockIcon, ModeEye } from './LayerModeMenu.tsx';
 
 /** Pohled (nebo kombinace), který strom řídí. */
 export interface TreeTarget {
   state(layerId: Id): LayerState;
-  set(layerId: Id, patch: { visible?: boolean; locked?: boolean }): void;
-  setMany(states: Record<Id, { visible?: boolean }>): void;
+  set(layerId: Id, patch: { visible?: boolean; locked?: boolean; mode?: LayerMode }): void;
+  setMany(states: Record<Id, { visible?: boolean; mode?: LayerMode }>): void;
   /** Vrstvy s místní úpravou pohledu (modrá tečka); prázdné v režimu úpravy kombinace. */
   local: ReadonlySet<Id>;
   counts: ReadonlyMap<Id, number> | null;
@@ -44,6 +54,7 @@ interface RowProps {
   depth: number;
   shown: Set<Id> | null;
   rerender: () => void;
+  modes: boolean;
 }
 
 function Eye({ d, t, layer }: Pick<RowProps, 'd' | 't' | 'layer'>) {
@@ -86,6 +97,7 @@ function Row(p: RowProps) {
     <>
       <li
         class={`layer-item${count === 0 ? ' layer-empty' : ''}`}
+        data-mode={p.modes ? modeOf(st) : undefined}
         data-testid={`layer-${layer.name}`}
         style={{ paddingLeft: `${p.depth * 1.1}rem` }}
       >
@@ -96,14 +108,18 @@ function Row(p: RowProps) {
         ) : (
           <span class="layer-expand" />
         )}
-        <Eye d={d} t={t} layer={layer} />
+        {p.modes ? (
+          <ModeEye layer={layer} below={descendants(d, layer.id)} {...t} />
+        ) : (
+          <Eye d={d} t={t} layer={layer} />
+        )}
         <button
           data-testid="layer-lock"
           class={st.locked ? 'on' : 'off'}
           title={st.locked ? 'Zamčená – odemknout' : 'Odemčená – zamknout'}
           onClick={() => t.set(layer.id, { locked: !st.locked })}
         >
-          {st.locked ? '🔒' : '🔓'}
+          {p.modes ? <LockIcon locked={st.locked} /> : st.locked ? '🔒' : '🔓'}
         </button>
         <span class="layer-name">{layer.name}</span>
         {t.local.has(layer.id) && (
@@ -117,7 +133,14 @@ function Row(p: RowProps) {
 }
 
 /** Strom vrstev; `withAnnotations` = oddíl Anotace a Skupiny anotací (ne ve 3D). */
-export function LayerTree(p: { d: DisplaySettings; t: TreeTarget; query: string; withAnnotations: boolean }) {
+export function LayerTree(p: {
+  d: DisplaySettings;
+  t: TreeTarget;
+  query: string;
+  withAnnotations: boolean;
+  /** Přepínač Normální / Šedá / Skrytá místo oka (H1b, jen 2D pohledy). */
+  modes?: boolean;
+}) {
   const [, setTick] = useState(0);
   const rerender = () => setTick((x) => x + 1);
   const { d, t } = p;
@@ -127,7 +150,7 @@ export function LayerTree(p: { d: DisplaySettings; t: TreeTarget; query: string;
   );
   const groups = p.withAnnotations ? layerChildren(d, null).filter((l) => l.kind === 'annotation') : [];
   const row = (l: Layer) => (
-    <Row key={l.id} d={d} t={t} layer={l} depth={0} shown={shown} rerender={rerender} />
+    <Row key={l.id} d={d} t={t} layer={l} depth={0} shown={shown} rerender={rerender} modes={!!p.modes} />
   );
   const setAll = (on: boolean) => {
     for (const l of Object.values(d.layers))
@@ -146,13 +169,13 @@ export function LayerTree(p: { d: DisplaySettings; t: TreeTarget; query: string;
           Sbalit
         </button>
       </div>
-      <ul class="layer-list" data-testid="layer-tree">
+      <ul class={`layer-list${p.modes ? ' layer-thin' : ''}`} data-testid="layer-tree">
         {roots.map(row)}
       </ul>
       {groups.length > 0 && (!shown || groups.some((g) => shown.has(g.id))) && (
         <>
           <h3 class="layer-groups-head">Skupiny anotací</h3>
-          <ul class="layer-list" data-testid="layer-groups">
+          <ul class={`layer-list${p.modes ? ' layer-thin' : ''}`} data-testid="layer-groups">
             {groups.map(row)}
           </ul>
         </>
