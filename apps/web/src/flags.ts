@@ -33,13 +33,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
-    name: 'interier',
-    description:
-      'výkres interiéru I1: sada Nábytek, kóty, texty a popisky v pohledu a řezu, barva a typ čáry kót',
-    owner: 'interier',
-    until: '2026-12-31',
-  },
-  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',

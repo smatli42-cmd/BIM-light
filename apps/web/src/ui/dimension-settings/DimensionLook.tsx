@@ -1,8 +1,7 @@
 // Barva a typ čáry kót (STAV-interier 4, pokyn uživatele 2026-12-12 „vlastni kotovaci styl vcetne barvy
-// kot“) – za přepínačem interier. Barva null = z grafiky stylu (kategorie kót, u kót skříně položka Kóty
+// kot“). Barva null = z grafiky stylu (kategorie kót, u kót skříně položka Kóty
 // skříně); typ čáry null = plná. Zakončení zůstává plné.
 import { LINE_TYPE_LIBRARY, LINE_TYPES, type DimensionSettings, type LineType } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 
 type Dim = DimensionSettings;
 type P = {
@@ -12,7 +11,6 @@ type P = {
 };
 
 export function DimensionLook({ dim, labels, onSet }: P) {
-  if (!flag('interier')) return null;
   return (
     <>
       <label class="dim-row">

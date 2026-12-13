@@ -8,7 +8,6 @@ skupiny: []
 ---
 **Výkres interiéru** kreslíš přímo v pohledu nebo řezu, který si položíš před skříň (nástroj Řez, druh pohled). Kóty,
 texty, popisky a výškové kóty patří tomu pohledu a skupině anotací stylu – v půdorysu se neukážou.
-Zatím za přepínačem `?flags=interier`.
 
 **Sada Nábytek:** v přepínači stylů je styl *Nábytek* (1 : 25, jemná podrobnost, nábytek černě, stavba
 šedě, kóty modře, kóty skříní po dílcích, skryté hrany čárkovaně, řez nábytkem tenkou čarou). Má vlastní skupinu anotací

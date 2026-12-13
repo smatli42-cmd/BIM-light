@@ -28,14 +28,14 @@ test.describe('navrh-sablony-pohledy / část 2: styly jako sady (SP1)', () => {
     page,
   }) => {
     await open(page);
-    // Vlastní styl ze scény je v přepínači sad za Projektem. Sada Nábytek (STAV-interier 6) je v datech
-    // vždy poslední; v přepínači v liště je jen s ?flags=interier.
+    // Vlastní styl ze scény je v přepínači sad za Projektem. Sada Nábytek (STAV-interier 6) je vždy poslední.
     expect(await styleNames(page)).toEqual(['Studie', 'Projekt', 'Bourací práce', 'Elektro', 'Nábytek']);
     await expect(page.locator('.style-switch .seg button')).toHaveText([
       'Studie',
       'Projekt',
       'Bourací práce',
       'Elektro',
+      'Nábytek',
     ]);
 
     // Nový styl z předlohy Projekt.

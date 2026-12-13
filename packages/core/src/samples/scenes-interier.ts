@@ -84,7 +84,7 @@ export const INTERIER_SCENE: Sample = {
     'Šatna se šatní skříní S1 (1800 × 2200 × 600, čtyři police), v půdorysu běžné kóty k osám a lícům boků, ' +
     'a pohled „Šatna – pohled S1“ ve stylu Nábytek s řetězem po osách polic ' +
     '(1 : 25, kóty skříní po dílcích, skryté hrany čárkovaně). V pohledu výškové kóty k horní hraně skříně ' +
-    'a soklu, kóta tloušťky boku, text a popiska dílce. Zkus (?flags=interier): otevři pohled, kótuj – kóta se ' +
+    'a soklu, kóta tloušťky boku, text a popiska dílce. Zkus: otevři pohled, kótuj – kóta se ' +
     'chytí hran dílců; nástroje Text a Popiska (popiska u dílce předvyplní jeho název); Nastavení zobrazení › ' +
     'Kóty › barva a typ čáry kót; Skryté hrany nábytku a Řez nábytkem tlustou čarou v položkách stylu; změň ' +
     'výšku skříně – kóty se posunou.',

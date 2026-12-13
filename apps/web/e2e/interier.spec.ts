@@ -36,7 +36,7 @@ const drafts = (page: Page, sid: string) =>
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1700, height: 1000 });
-  await page.goto('./?ukazka=interier&flags=interier');
+  await page.goto('./?ukazka=interier');
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('ct-project').click();
   await page.getByTestId(`open-section-${SECTION}`).click();
