@@ -1,19 +1,14 @@
 // Výřezy v info boxu (E4e, za přepínačem e4e): seznam výřezů pracovní desky nebo dílce skříně. Ruční výřez
-// jde upravit (tvar obdélník / kruh, odstup od hran a posun šipkami – CutoutPlace, rozměr, zaoblení, natočení – cutout.update) a odebrat; výřez
-// podle tvaru jen posunout a natočit; výřez předmětu (dřez) jen ke čtení – zmizí s předmětem. Přidání:
-// obdélník uprostřed (desky: prvního kusu), tvar z 2D kresby (deska, vodorovný dílec), u dílce výřez pro sifon.
-import {
-  cutoutLabel,
-  worktopGeometry,
-  type Board,
-  type Cabinet,
-  type Cutout,
-  type Worktop,
-} from '@bim-light/core';
+// jde upravit (tvar obdélník / kruh, odstup od hran a posun šipkami – CutoutPlace; rozměr, zaoblení, natočení
+// – cutout.update) a odebrat; výřez podle tvaru jen posunout a natočit; výřez předmětu (dřez) jen ke čtení.
+// Přidání: u desky kliknutím do desky (nástroj cutoutPlace), tvar z 2D kresby (deska, vodorovný dílec), u dílce
+// obdélník uprostřed a výřez pro sifon.
+import { cutoutLabel, type Board, type Cabinet, type Cutout, type Worktop } from '@bim-light/core';
 import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { Num } from '../stair/StairFields.tsx';
 import { CutoutPlace } from './CutoutPlace.tsx';
+import { startCutoutPlacing } from '../../session/cutout-pick.ts';
 
 type Host = { worktopId: string } | { cabinetId: string; boardId: string };
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -93,30 +88,20 @@ function ShapePick({ s, host, storeyId }: { s: Session; host: Host; storeyId: st
   );
 }
 
-/** Střed prvního kusu desky (těžiště vrcholů obrysu) – místo pro nový ruční výřez. */
-function pieceCenter(s: Session, w: Worktop) {
-  const ring = worktopGeometry(s.model, w)?.pieces[0]?.outline[0]?.outer ?? [];
-  if (!ring.length) return null;
-  const sum = ring.reduce((a, p) => ({ x: a.x + p.x, y: a.y + p.y }), { x: 0, y: 0 });
-  return { x: Math.round(sum.x / ring.length), y: Math.round(sum.y / ring.length) };
-}
-
 export function WorktopCutouts({ s, w }: { s: Session; w: Worktop }) {
   if (!flag('e4e')) return null;
   const host = { worktopId: w.id };
-  const at = pieceCenter(s, w);
   return (
     <fieldset class="ib-sub" data-testid="worktop-cutouts">
       <legend>Výřezy</legend>
       <Rows s={s} host={host} cutouts={w.cutouts ?? []} />
-      {at && (
-        <button
-          data-testid="worktop-cutout-add"
-          onClick={() => s.run('cutout.add', { ...host, ...at, width: 500, depth: 400, radius: 10 })}
-        >
-          Přidat výřez
-        </button>
-      )}
+      <button
+        data-testid="worktop-cutout-add"
+        title="Klikni pak do desky, kam má výřez přijít (Esc zruší)"
+        onClick={() => startCutoutPlacing(s, { worktopId: w.id, width: 500, depth: 400, radius: 10 })}
+      >
+        Přidat výřez
+      </button>
       <ShapePick s={s} host={host} storeyId={w.storeyId} />
     </fieldset>
   );

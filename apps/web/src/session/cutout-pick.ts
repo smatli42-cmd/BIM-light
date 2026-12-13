@@ -30,3 +30,20 @@ export function cutoutAt(s: Session, p: Vec2): { worktopId: string; c: Cutout } 
   const c = cs.find((x) => !x.source && pointInPolygon(p, cutoutPolygon(x)));
   return id && c ? { worktopId: id, c } : null;
 }
+
+/** Výřez čekající na umístění kliknutím (Přidat výřez): deska a výchozí rozměr. */
+export interface CutoutPlacing {
+  readonly worktopId: string;
+  readonly width: number;
+  readonly depth: number;
+  readonly radius: number;
+}
+let placing: CutoutPlacing | null = null;
+
+export const cutoutPlacing = (): CutoutPlacing | null => placing;
+
+/** Přidat výřez: zapne nástroj umisťování; klik do desky výřez položí (cutout.add). */
+export function startCutoutPlacing(s: Session, p: CutoutPlacing) {
+  placing = p;
+  s.setTool('cutoutPlace');
+}

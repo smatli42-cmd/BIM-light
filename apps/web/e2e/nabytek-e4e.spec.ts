@@ -139,3 +139,53 @@ test('STAV-nabytek E4e připomínka 2026-12-13 / 2: výřez táhnout s přichyce
   await page.getByTestId(`cutout-nudge-→-${v}`).click();
   await expect.poll(async () => ((await gaps()) as { left: number }).left).toBe(10);
 });
+
+test('STAV-nabytek E4e připomínka 2026-12-13 / 2 (2. kolo): Přidat výřez na desce do L – klik do desky ho položí, klik mimo ne', async ({
+  page,
+}) => {
+  await openFlag(page, '&flags=e4e&ukazka=kuchyn');
+  await page.evaluate(() => window.__bim!.setView(0.2, 100, 900));
+  const cutouts = () => page.evaluate(() => Object.values(window.__bim!.model().worktops)[0]?.cutouts ?? []);
+  const before = (await cutouts()).length;
+  // Deska do L: přední hrana dlouhé řady y = 2320, přesah 20 mm; klik do přesahu ji vybere.
+  await clickAt(page, 1500, 2328);
+  await page.getByTestId('worktop-cutout-add').click();
+  await expect.poll(() => page.evaluate(() => window.__bim!.tool())).toBe('cutoutPlace');
+  await clickAt(page, 1500, 2000); // mimo desku – nic
+  expect((await cutouts()).length).toBe(before);
+  await clickAt(page, 900, 2610);
+  await expect.poll(async () => (await cutouts()).length).toBe(before + 1);
+  expect(await page.evaluate(() => window.__bim!.tool())).toBe('select');
+  // Nový výřez je zvolený – dočasné kóty k hranám desky.
+  await expect.poll(async () => (await temps(page)).length).toBeGreaterThan(1);
+});
+
+test('STAV-nabytek E4e připomínka 2026-12-13 / 2 (2. kolo): ve scéně kuchyň jde u každého ručního výřezu změnit odstup od hran', async ({
+  page,
+}) => {
+  await openFlag(page, '&flags=e4e&ukazka=kuchyn');
+  await page.evaluate(() => window.__bim!.setView(0.2, 100, 900));
+  const wt = () => page.evaluate(() => Object.values(window.__bim!.model().worktops)[0]!);
+  await clickAt(page, 1500, 2328);
+  const w = await wt();
+  for (const c of w.cutouts!.filter((x) => !x.source)) {
+    const gaps = () =>
+      page.evaluate(
+        ([a, b]) => window.__bim!.query('cutout.gaps', { worktopId: a, cutoutId: b }),
+        [w.id, c.id],
+      ) as Promise<{
+        front: number;
+        left: number;
+      }>;
+    const was = await gaps();
+    for (const [k, v] of [
+      ['front', was.front + 15],
+      ['left', was.left + 25],
+    ] as const) {
+      const f = page.getByTestId(`cutout-${k}-${c.id}`);
+      await f.fill(String(v));
+      await f.press('Enter');
+      await expect.poll(async () => (await gaps())[k]).toBeCloseTo(v, 0);
+    }
+  }
+});
