@@ -2,7 +2,7 @@
 // řezaných a bližších prvků – jako povrchové šrafy) a převod roviny plochy (u, v) do výkresu. Společné pro
 // spárořez (covering-joints.ts) a barvu úprav (covering-fills.ts).
 import type { SurfaceFrame, Vec3 } from '../covering/frame.ts';
-import type { PlanePolygon } from '../covering/polygon.ts';
+import { difference, intersectPolys, type PlanePolygon } from '../covering/polygon.ts';
 import { dot, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
@@ -33,7 +33,27 @@ export interface WallFaces {
   has(wallId: string | undefined): wallId is string;
   /** Viditelná část stěny ve výkresu (mezipaměť na výkres). */
   seen(wallId: string): PlanePolygon[];
+  /** Viditelná část malé plochy na stěně: průnik s obrysem stěny bez řezaných a bližších prvků, které plochu
+   * obdélníkem zasáhnou – výsledek jako průnik se `seen`, ale bez ořezu celé stěny (barva úprav). */
+  clip(wallId: string, polys: readonly PlanePolygon[]): PlanePolygon[];
 }
+
+interface Box {
+  readonly x0: number;
+  readonly y0: number;
+  readonly x1: number;
+  readonly y1: number;
+}
+function boxOf(pts: readonly Vec2[]): Box {
+  const xs = pts.map((q) => q.x);
+  const ys = pts.map((q) => q.y);
+  return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+}
+/** Přichycení na 0,01 mm: téměř shodné souřadnice (plocha úpravy přesně na hraně bližšího prvku) jinak
+ * knihovnu polygon-clipping zdrží o sekundy (ukázka dum: 4 ořezy po 2–7 s). */
+const snap = (r: readonly Vec2[]): Vec2[] =>
+  r.map((q) => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 }));
+const overlaps = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
 /** Stěny v pohledu řezu a jejich viditelné části; null = řez žádnou stěnu neukazuje. */
 export function sectionWallFaces(
@@ -60,5 +80,19 @@ export function sectionWallFaces(
   const rooms = Object.values(model.rooms).filter(
     (r) => r.variant.kind === 'main' && storeys.has(r.storeyId),
   );
-  return { rooms, has: (id): id is string => !!id && walls.has(id), seen };
+  const clip = (wallId: string, polys: readonly PlanePolygon[]) => {
+    const box = boxOf(polys.flatMap((g) => g.outer));
+    const hits = (r: readonly Vec2[]) => overlaps(box, boxOf(r));
+    return (walls.get(wallId) ?? []).flatMap((p) => {
+      const onWall = intersectPolys(polys, p.shapes);
+      if (onWall.length === 0) return [];
+      const nearer = items.filter((q) => q !== p && q.depth < p.depth).flatMap((q) => ringsOf(q.shapes));
+      const cuts = [...cutRings, ...nearer].filter(hits).map(snap);
+      return difference(
+        onWall.map((q) => ({ outer: snap(q.outer), holes: q.holes.map(snap) })),
+        cuts,
+      );
+    });
+  };
+  return { rooms, has: (id): id is string => !!id && walls.has(id), seen, clip };
 }

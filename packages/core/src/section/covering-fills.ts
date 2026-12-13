@@ -5,7 +5,7 @@
 // schová, Šedá zešedí), vypíná ji i položka covering.wallFill.
 import { coveringFacts, surfaceLook } from '../covering/color.ts';
 import type { CoveringSurface } from '../covering/surface-types.ts';
-import { intersectPolys, type PlanePolygon } from '../covering/polygon.ts';
+import type { PlanePolygon } from '../covering/polygon.ts';
 import { roomSurfaces } from '../covering/surfaces.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
@@ -27,11 +27,11 @@ function surfaceFill(
   f: SectionFrame,
   room: Room,
   x: CoveringSurface,
-  seen: PlanePolygon[],
+  clip: (polys: readonly PlanePolygon[]) => PlanePolygon[],
 ): Primitive[] {
   const type = x.typeId ? model.coveringTypes[x.typeId] : undefined;
   const face = viewFace(x.frame, f);
-  if (!type || !face || seen.length === 0) return [];
+  if (!type || !face) return [];
   const g = resolveGraphics(model.display, s, coveringFacts(room, type));
   if (!g.itemState('covering.wallFill').visible) return [];
   const look = surfaceLook(model, room, type.id, s);
@@ -39,7 +39,7 @@ function surfaceFill(
   const color = look.color;
   const at = (q: (typeof x.polygons)[number]['outer']) => q.map((p) => toView(face, p));
   const polys = x.polygons.map((p) => ({ outer: at(p.outer), holes: p.holes.map(at) }));
-  return intersectPolys(polys, seen)
+  return clip(polys)
     .flatMap(simplePieces)
     .map((ring) => ({
       kind: 'fill',
@@ -66,7 +66,7 @@ export function drawSectionCoveringFills(
     each(log, 'room', (room) =>
       roomSurfaces(model, room)
         .filter((x) => x.place === 'wall' && x.typeId && w.has(x.wallId))
-        .flatMap((x) => surfaceFill(model, s, f, room, x, w.seen(x.wallId ?? ''))),
+        .flatMap((x) => surfaceFill(model, s, f, room, x, (polys) => w.clip(x.wallId ?? '', polys))),
     ),
   );
 }

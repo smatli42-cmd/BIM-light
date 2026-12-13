@@ -5,6 +5,7 @@
 import type { Primitive } from '../drawing/primitives.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 import type { Model } from '../model/types.ts';
+import type { Room } from '../room/types.ts';
 import { simplePieces } from '../section/pieces.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import { categoryState } from '../view/effective.ts';
@@ -12,10 +13,19 @@ import type { View } from '../view/types.ts';
 import { coveringFacts, surfaceLook } from './color.ts';
 import { roomSurfaces } from './surfaces.ts';
 
+/** Levné předběžné ověření: kreslí položka covering.floorFill pro tuto místnost aspoň u jednoho typu úpravy?
+ * Plochy místnosti (`roomSurfaces`) se pak počítají jen tam, kde je volba zapnutá – ve výchozích stylech nikde. */
+function anyFloorFill(model: Model, view: View, room: Room): boolean {
+  return Object.values(model.coveringTypes).some(
+    (t) =>
+      resolveGraphics(model.display, view, coveringFacts(room, t)).itemState('covering.floorFill').visible,
+  );
+}
+
 export function drawFloorFills(model: Model, view: View, log?: SkipLog): Primitive[] {
   if (!categoryState(model.display, view, 'covering').visible) return [];
   return Object.values(model.rooms)
-    .filter((r) => r.storeyId === view.storeyId && r.variant.kind === 'main')
+    .filter((r) => r.storeyId === view.storeyId && r.variant.kind === 'main' && anyFloorFill(model, view, r))
     .flatMap(
       each(log, 'room', (r) =>
         roomSurfaces(model, r)
