@@ -16,8 +16,8 @@ test.describe('připomínka uživatele 2026-11-30 / Tab', () => {
     await page.evaluate(() => window.__bim!.setView(0.1, 250, 700));
     const card = page.getByTestId('hover-card');
     const order = page.getByTestId('hover-card-order');
-    // Uprostřed místnosti: nahoře místnost, pod ní podlahová deska.
-    await moveTo(page, 3000, 1500);
+    // Na popisku místnosti: nahoře místnost, pod ní podlahová deska.
+    await moveTo(page, 3000, 2000);
     await expect(card).toBeVisible({ timeout: 3000 });
     await expect(card).toContainText('Místnost');
     await expect(order).toHaveCount(0);
@@ -37,15 +37,12 @@ test.describe('připomínka uživatele 2026-11-30 / Tab', () => {
     expect(s.slabs).toHaveLength(1);
     expect(s.rooms).toHaveLength(0);
     await expect(card).toContainText('Podlaha', { timeout: 300 });
-    // Nad trámem v desce: trám → místnost → deska.
+    // Nad trámem v desce (mimo popisek – plocha místnost nevybírá): trám → deska.
     await moveTo(page, 3000, 3000);
     await expect(order).toHaveCount(0);
     await page.keyboard.press('Tab');
-    await expect(order).toHaveText(/2 \/ 3/, { timeout: 300 });
-    await expect(card).toContainText('Místnost');
-    await page.keyboard.press('Tab');
-    await expect(card).toContainText('Podlaha', { timeout: 300 });
-    await expect(order).toHaveText(/3 \/ 3/);
+    await expect(order).toHaveText(/2 \/ 2/, { timeout: 300 });
+    await expect(card).toContainText('Podlaha');
     // Pohyb mimo prvky Tab zruší a karta zmizí.
     await moveTo(page, -3000, -3000);
     await expect(card).toHaveCount(0);

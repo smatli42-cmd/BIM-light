@@ -1,6 +1,6 @@
-// Výběr místnosti nástrojem Výběr (prvky stavby 9; jako Revit Room): razítko i plocha uvnitř obrysu
-// místnost vyberou; tažení posune jen razítko (obrys se počítá ze stěn, ty stojí – základ 25).
-// Plocha místnosti ustoupí desce, když je klik u hrany desky (hrana zůstane dosažitelná).
+// Výběr místnosti nástrojem Výběr (prvky stavby 9; jako tag v Revitu): místnost se vybere jen za popisku
+// (razítko), plocha uvnitř obrysu ji nevybírá (pokyn uživatele 2026-12-13); tažení posune jen razítko
+// (obrys se počítá ze stěn, ty stojí – základ 25).
 import {
   add,
   faceAt,
@@ -8,7 +8,6 @@ import {
   roomsAt,
   roomStampsAt,
   roundTo,
-  slabsAt,
   stampCenter,
   sub,
   type Id,
@@ -16,7 +15,6 @@ import {
 } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
-import { segDist } from '../../screen.ts';
 import type { Overlay, PointerInfo } from '../../types.ts';
 import { outlineUnder } from './slab-modes.ts';
 
@@ -26,25 +24,18 @@ export function stampUnder(s: Session, p: PointerInfo): Id | null {
   return roomStampsAt(s.model, s.view, p.world, s.viewport.px(3))[0] ?? null;
 }
 
-/** Je kurzor u hrany některé desky pod ním? (Pak má přednost deska.) */
-function nearSlabEdge(s: Session, p: PointerInfo): boolean {
-  if (!s.filter.slabs) return false;
-  return slabsAt(s.model, s.view, p.world, s.viewport.px(6)).some((id) => {
-    const el = s.model.elements[id];
-    const o = el?.category === 'slab' ? el.outline.map((q) => s.viewport.toScreen(q)) : [];
-    return o.some((a, i) => segDist(p.screen, a, o[(i + 1) % o.length] as Vec2) <= 6);
-  });
+/** Vybraná místnost, je-li klik v ní u líce stěny (přepis zón povrchů jedné stěny, prvky stavby 9). */
+export function roomFaceUnder(s: Session, p: PointerInfo): Id | null {
+  const id = s.selection.singleRoom;
+  const room = id ? s.model.rooms[id] : undefined;
+  if (!id || !room || s.screen.isolate || !s.filter.rooms) return null;
+  const inside = roomsAt(s.model, s.view, p.world).includes(id);
+  return inside && faceAt(s.model, room, p.world, s.viewport.px(12)) ? id : null;
 }
 
-/** Místnost pod kurzorem (plocha uvnitř obrysu), pokud není kurzor u hrany desky. */
-export function roomUnder(s: Session, p: PointerInfo): Id | null {
-  if (s.screen.isolate || !s.filter.rooms || nearSlabEdge(s, p)) return null;
-  return roomsAt(s.model, s.view, p.world)[0] ?? null;
-}
-
-/** Plošný prvek pod kurzorem pro kartu prvku: razítko, místnost, otvor v desce nebo deska. */
+/** Plošný prvek pod kurzorem pro kartu prvku: razítko místnosti, otvor v desce, nábytek nebo deska. */
 export const flatUnder = (s: Session, p: PointerInfo): Id | null =>
-  stampUnder(s, p) ?? roomUnder(s, p) ?? outlineUnder(s, p)?.id ?? null;
+  stampUnder(s, p) ?? outlineUnder(s, p)?.id ?? null;
 
 /** Stisk na místnosti: klik vybere (Shift přidá / ubere), tažení posune razítko. */
 export class PressRoomMode implements Mode {
