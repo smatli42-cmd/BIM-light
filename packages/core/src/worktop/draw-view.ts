@@ -21,7 +21,8 @@ export function worktopFacts(w: Worktop): ElementFacts {
     variant: variantKey(w.variant),
     typeId: '',
     materialIds: w.materialId ? [w.materialId] : [],
-    layer: { kind: 'worktop', category: w.category },
+    // Ve stromu vrstev patří pod Skříně na míru (deska je součást kuchyňské sestavy skříní).
+    layer: { kind: 'cabinet', category: w.category },
   };
 }
 
@@ -64,7 +65,7 @@ export function drawWorktopPlan(m: Model, w: Worktop, gx: ElementGraphics): Prim
 }
 
 export function drawWorktops(m: Model, view: View, log?: SkipLog): Primitive[] {
-  if (!subjectState(m.display, view, { kind: 'worktop', category: 'furniture' }).visible) return [];
+  if (!subjectState(m.display, view, { kind: 'cabinet', category: 'furniture' }).visible) return [];
   return allWorktops(m)
     .filter((w) => w.storeyId === view.storeyId && w.variant.kind === 'main' && viewShows(m, view, w.id))
     .flatMap(

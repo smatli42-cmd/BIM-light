@@ -32,12 +32,7 @@ export const TREE_PRESETS: readonly TreeNodePreset[] = [
   sub('slabs', 'coverings', 'Podlahy a podhledy', ['covering']),
   sub('stairs', 'stairs', 'Schodiště', ['stair']),
   sub('stairs', 'railings', 'Zábradlí', ['railing']),
-  {
-    key: 'furniture.cabinets',
-    name: 'Skříně na míru',
-    parent: 'furniture',
-    match: { kinds: ['cabinet', 'worktop'] },
-  },
+  { key: 'furniture.cabinets', name: 'Skříně na míru', parent: 'furniture', match: { kinds: ['cabinet'] } },
   { key: 'furniture.items', name: 'Předměty', parent: 'furniture', match: { kinds: ['item'] } },
   sub('site', 'terrain', 'Terén', ['terrain']),
   sub('site', 'earthwork', 'Zemní práce', ['earthwork']),

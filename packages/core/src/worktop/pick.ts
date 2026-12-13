@@ -38,7 +38,7 @@ function hits(m: Model, w: Worktop, p: Vec2, tol: number, inside: boolean): bool
 }
 
 export function worktopsAt(model: Model, view: View, p: Vec2, tol: number, inside = false): Id[] {
-  const st = subjectState(model.display, view, { kind: 'worktop', category: 'furniture' });
+  const st = subjectState(model.display, view, { kind: 'cabinet', category: 'furniture' });
   if (!st.visible || st.locked) return [];
   return allWorktops(model)
     .filter(

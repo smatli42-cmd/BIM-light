@@ -18,7 +18,7 @@ import type { Worktop } from './types.ts';
 
 /** Desky, které řez / pohled ukáže, s grafikou. */
 export function sectionWorktops(m: Model, s: Section): { w: Worktop; g: ElementGraphics }[] {
-  if (!subjectState(m.display, s, { kind: 'worktop', category: 'furniture' }).visible) return [];
+  if (!subjectState(m.display, s, { kind: 'cabinet', category: 'furniture' }).visible) return [];
   return allWorktops(m).flatMap((w) => {
     if (w.variant.kind !== 'main' || !viewShows(m, s, w.id)) return [];
     const g = resolveGraphics(m.display, s, worktopFacts(w));
