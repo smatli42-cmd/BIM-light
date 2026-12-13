@@ -63,6 +63,28 @@ describe(`${N}: obrys a výška ze skříněk`, () => {
     expect(polygonsArea(g.outline)).toBeCloseTo(a + bArea - 20 * 580, 0);
   });
 
+  it(`${N} 3 (připomínka 2026-12-13): kuchyň do L s přesahem vzadu – zadní hrana jde rohem bez zubu`, () => {
+    const { f, cabs } = kitchen();
+    const [b] = f.run('cabinet.create', {
+      storeyId: f.storeyId,
+      point: { x: 1800, y: 560 },
+      angle: -90,
+      ...BASE,
+    });
+    const id = create(f, [...cabs, b!]);
+    const flat = polygonsArea(geo(f, id).outline);
+    f.run('worktop.update', { worktopId: id, overhang: { back: 30 } });
+    const g = geo(f, id);
+    expect(g.outline).toHaveLength(1);
+    expect(g.outline[0]!.outer.length).toBe(6);
+    // Přesah 30 přidá pás podél obou zadních hran i v rohu (dřív v rohu chyběl čtverec – zub).
+    const grow = polygonsArea(g.outline) - flat;
+    const xs = g.outline[0]!.outer.map((p) => p.x);
+    const ys = g.outline[0]!.outer.map((p) => p.y);
+    const len = Math.max(...xs) - Math.min(...xs) - 30 + (Math.max(...ys) - Math.min(...ys) - 30);
+    expect(grow).toBeCloseTo(30 * len + 30 * 30, 0);
+  });
+
   it(`${N} 3: přesahy, tloušťka a spoje jdou nastavit; spoj dělí desku na kusy (přířezy)`, () => {
     const { f, cabs } = kitchen();
     const id = create(f, cabs);

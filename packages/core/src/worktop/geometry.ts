@@ -103,11 +103,31 @@ function freeEnd(r: Run, others: readonly Run[], at: number): boolean {
   );
 }
 
+/**
+ * O kolik prodloužit konec řady v rohu (konec v pásu jiné řady), aby zadní přesah obešel roh bez zubu: až
+ * k zadní hraně druhé řady včetně jejího přesahu vzadu (připomínka uživatele 2026-12-13). Bez přesahu vzadu 0.
+ */
+function cornerReach(r: Run, others: readonly Run[], at: number, dir: 1 | -1, back: number): number {
+  if (back <= 0) return 0;
+  const p = toPlan(r.frame, at, r.y1);
+  let reach = 0;
+  for (const o of others) {
+    const y0 = toLocal(o.frame, p).y;
+    const d = toLocal(o.frame, toPlan(r.frame, at + dir, r.y1)).y - y0;
+    if (Math.abs(d) < 0.5 || y0 < o.y0 - 1 || y0 > o.y1 + 1) continue;
+    const t = (o.y1 + back - y0) / d;
+    if (t > 0) reach = Math.max(reach, t);
+  }
+  return reach;
+}
+
 function withOverhang(r: Run, all: readonly Run[], w: Worktop): Vec2[] {
   const o = w.overhang;
   const others = all.filter((x) => x !== r);
-  const left = o.left > 0 && freeEnd(r, others, r.x0) ? o.left : 0;
-  const right = o.right > 0 && freeEnd(r, others, r.x1) ? o.right : 0;
+  const freeL = freeEnd(r, others, r.x0);
+  const freeR = freeEnd(r, others, r.x1);
+  const left = freeL ? o.left : cornerReach(r, others, r.x0, -1, o.back);
+  const right = freeR ? o.right : cornerReach(r, others, r.x1, 1, o.back);
   return runRing(r, r.x0 - left, r.y0 - o.front, r.x1 + right, r.y1 + o.back);
 }
 
