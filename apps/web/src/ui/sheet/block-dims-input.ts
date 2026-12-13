@@ -58,7 +58,9 @@ export class BlockDims {
     const owner = { kind: 'titleBlock' as const, titleBlockId: this.blockId };
     const px = (n: number) => this.v.px(n);
     this.snapRes = paperSnap(this.s.model, owner, this.outline(), px, raw);
-    const p = this.snapRes.snap ? this.snapRes.point : raw;
+    // Jen skutečný úchyt (konec, střed, na čáře…); pomocná čára by bod odsunula od čáry či textu pod kurzorem.
+    const k = this.snapRes.snap?.kind;
+    const p = k && k !== 'guide' && k !== 'angle' && k !== 'grid' ? this.snapRes.point : raw;
     return blockDimPick(this.s.model, this.blockId, p, this.v.px(SNAP_PX));
   }
 

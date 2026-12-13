@@ -92,4 +92,36 @@ describe('editor razítka V3b – opravy z kontroly rozdílu', () => {
     expect(ref && b && blockRefPoint(s.model, b, ref)).toEqual({ x: 40, y: 0 });
     expect(mark?.point).toEqual({ x: 40, y: 0 });
   });
+
+  it(`${T}: kóta chytí text pod kurzorem, i když je poblíž pomocná čára od jiného bodu`, () => {
+    const { run, blockId, input } = setup();
+    run('draft.create', {
+      titleBlockId: blockId,
+      shape: { kind: 'text', at: { x: 100, y: 10 }, text: 'Zakázka', height: 2.5, align: 'left' },
+    });
+    run('draft.create', {
+      titleBlockId: blockId,
+      shape: { kind: 'line', a: { x: 60, y: 12.5 }, b: { x: 70, y: 12.5 } },
+    });
+    input.mode = 'dim';
+    input.dims.down({ x: 105, y: 11 });
+    const ref = input.dims.picks[0]?.refs[0];
+    expect(ref?.kind).toBe('draft');
+    expect(ref && ref.kind === 'draft' && input.s.model.drafts[ref.draftId]?.shape.kind).toBe('text');
+  });
+
+  it(`${T}: přichycení na papíře – roh razítka s popiskem, tah konce čáry drží směr od druhého konce`, () => {
+    const { s, line, input, scr } = setup();
+    s.setTool('draftLine');
+    input.move(scr({ x: 149.6, y: 29.7 }), false, false);
+    expect(input.draft.tool?.cur).toEqual({ x: 150, y: 30 });
+    s.setTool('select');
+    expect(input.draft.visibleGuides()).toEqual([]);
+    s.selection.only('draftIds', [line]);
+    input.down(scr({ x: 40, y: 30 }), 0, false, false);
+    input.move(scr({ x: 41, y: 24.3 }), false, false);
+    input.up();
+    const sh = s.model.drafts[line]?.shape;
+    expect(sh?.kind === 'line' && sh.b.x).toBeCloseTo(40, 9);
+  });
 });

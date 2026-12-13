@@ -81,6 +81,7 @@ export class PaperDraft {
         },
       };
       this.engine = new DraftEngine(host, kind);
+      this.snapRes = null;
     }
     return this.engine;
   }
