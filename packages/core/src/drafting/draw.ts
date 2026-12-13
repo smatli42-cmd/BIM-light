@@ -43,7 +43,11 @@ export function draftFacts(d: DraftItem): ElementFacts {
     lineType: d.lineType,
     ...(d.color ? { lineColor: d.color } : {}),
   };
-  return { ...annotationFacts(d.id, DRAFT_CATEGORY), ownDefault: own, ownDefaultSource: 'vlastnost čáry' };
+  return {
+    ...annotationFacts(d.id, DRAFT_CATEGORY, draftSubject(d), d.annotationLayerId),
+    ownDefault: own,
+    ownDefaultSource: 'vlastnost čáry',
+  };
 }
 
 /** Grafika položky: kategorie Kresba 2D, nad ní vlastní pero / typ / barva položky. */

@@ -63,6 +63,7 @@ export const styleSaveFromView = defineCommand<{ viewId: Id; name: string }>({
     const m = putView(setDisplay(model, display), {
       ...view,
       styleId: next.id,
+      layerCombinationId: null,
       local: {},
       phaseFilterId: null,
     });

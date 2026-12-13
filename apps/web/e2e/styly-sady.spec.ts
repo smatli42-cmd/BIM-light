@@ -56,6 +56,7 @@ test.describe('navrh-sablony-pohledy / část 2: styly jako sady (SP1)', () => {
     await page.getByTestId('ds-style-layers-edit').click();
     await expect(page.getByTestId('layers-combo-edit')).toContainText('Pro statika');
     await page.getByTestId('layer-Nábytek').getByTestId('layer-eye').click();
+    await page.getByTestId('layer-Nábytek').getByTestId('layer-mode-hidden').click();
     const hidden = await page.evaluate(() => {
       const b = window.__bim!;
       const s = (

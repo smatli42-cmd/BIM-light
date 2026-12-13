@@ -158,7 +158,11 @@ export function drawSectionDims(model: Model, s: Section, log?: SkipLog): Primit
       )
         return [];
       const pts = sectionDimPoints(model, s, d);
-      const g = resolveGraphics(model.display, s, annotationFacts(d.id, 'dimension')).effect;
+      const g = resolveGraphics(
+        model.display,
+        s,
+        annotationFacts(d.id, 'dimension', { kind: 'sectionDim' }, d.annotationLayerId),
+      ).effect;
       return pts && g.visible
         ? drawSectionDim(d, pts, viewDimensionSettings(model.display, s), s.scale, g, [
             sectionRefReach(model, s, d.a),

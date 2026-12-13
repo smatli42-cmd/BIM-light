@@ -96,6 +96,24 @@ export interface LayerMatch {
 export interface LayerState {
   readonly visible: boolean;
   readonly locked: boolean;
+  /**
+   * Šedá (Revit V/G › Halftone, etapa H1b): prvky vrstvy kreslí vzhledem šedé stylu (`Style.halftone`).
+   * Chybí = normální. Stav vrstvy, ne vlastnost prvku.
+   */
+  readonly halftone?: boolean;
+}
+
+/** Tři stavy řádku stromu vrstev: Normální / Šedá / Skrytá. */
+export type LayerMode = 'normal' | 'halftone' | 'hidden';
+export const LAYER_MODES: readonly LayerMode[] = ['normal', 'halftone', 'hidden'];
+
+/**
+ * Vzhled šedé ve stylu (Revit Halftone/Underlay): barva čar a výplně prolnutá s bílou o `blend` %, pero
+ * beze změny; `effect` doplní pevné hodnoty sady (Elektro: šedá výplň bez šraf).
+ */
+export interface HalftoneLook {
+  readonly blend: number;
+  readonly effect?: GraphicEffect;
 }
 
 /** Kombinace vrstev = uložený stav všech vrstev. */
@@ -202,6 +220,8 @@ export interface Style {
   readonly sectionAnnotationLayerId?: Id;
   /** Účel nových řezů nakreslených v pohledu tohoto stylu (sada Nábytek → nábytek); chybí = stavební. */
   readonly sectionPurpose?: SectionPurpose;
+  /** Vzhled vrstev ve stavu Šedá; chybí = prolnutí 50 % s bílou (`DEFAULT_HALFTONE`). */
+  readonly halftone?: HalftoneLook;
   /**
    * Výchozí filtr rekonstrukce (fáze) pohledů stylu – předvolba fáze z `overrideCombinations`; chybí / null =
    * vše. Pohled ho smí přepsat (návrh šablon a pohledů 2.1, od verze 81).

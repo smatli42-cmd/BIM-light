@@ -4,23 +4,17 @@ import {
   layerChildren,
   layerIdOf,
   layerPath,
+  layerCombinationOf,
   layerState,
-  styleOfView,
   treeLayerIdOf,
   type Id,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 
-/** Název aktuální kombinace vrstev okna (nebo „upraveno“). */
+/** Název kombinace vrstev okna (H1b: pohled si ji pamatuje), s místní úpravou „(upraveno)“. */
 export function comboLabel(s: Session): string {
-  const d = s.model.display;
-  const local = s.view.local.layerStates;
-  const styleCombo = d.layerCombinations[styleOfView(d, s.view).layerCombinationId];
-  if (!local) return styleCombo?.name ?? 'Vše';
-  const same = Object.values(d.layerCombinations).find(
-    (c) => JSON.stringify(c.states) === JSON.stringify(local),
-  );
-  return same?.name ?? 'upraveno';
+  const name = layerCombinationOf(s.model.display, s.view)?.name ?? 'Vše';
+  return Object.keys(s.view.local.layerStates ?? {}).length ? `${name} (upraveno)` : name;
 }
 
 /**

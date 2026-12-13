@@ -82,23 +82,29 @@ export function layerForSubject(display: DisplaySettings, subject: LayerSubject)
   return index(display.layers).ordered.find((l) => matches(l, subject));
 }
 
-/** Stav po cestě stromu: vidět jen, když je vidět celá cesta; zamčený kterýkoli rodič zamkne. */
+const withHalftone = (visible: boolean, locked: boolean, halftone: boolean): LayerState =>
+  halftone ? { visible, locked, halftone } : { visible, locked };
+
+/**
+ * Stav po cestě stromu: vidět jen, když je vidět celá cesta; zamčený kterýkoli rodič zamkne; šedý kterýkoli
+ * rodič zešedne celou větev (Revit: Halftone kategorie platí i pro podkategorie).
+ */
 export function pathState(display: DisplaySettings, layerId: Id, own: (id: Id) => LayerState): LayerState {
   let visible = true;
   let locked = false;
+  let halftone = false;
   for (const l of layerPath(display, layerId)) {
     const st = own(l.id);
     visible &&= st.visible;
     locked ||= st.locked;
+    halftone ||= !!st.halftone;
   }
-  return { visible, locked };
+  return withHalftone(visible, locked, halftone);
 }
 
-/** Spojí dva stavy (kategorie ∧ skupina anotací). */
-export const bothStates = (a: LayerState, b: LayerState): LayerState => ({
-  visible: a.visible && b.visible,
-  locked: a.locked || b.locked,
-});
+/** Spojí dva stavy (kategorie ∧ skupina anotací); šedá z kterékoli osy. */
+export const bothStates = (a: LayerState, b: LayerState): LayerState =>
+  withHalftone(a.visible && b.visible, a.locked || b.locked, !!(a.halftone || b.halftone));
 
 export { VISIBLE as VISIBLE_LAYER_STATE };
 

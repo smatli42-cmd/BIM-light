@@ -8,11 +8,13 @@ import type { Model } from '../../model/types.ts';
 import { setDisplay } from '../../model/update.ts';
 import { CATEGORIES, type Category } from '../../model/categories.ts';
 import { renumberStyles, switcherStyles } from '../../style/sets.ts';
+import { LAYER_PATCH_DESCRIPTION, patchLayerState, type LayerStatePatch } from '../../style/layer-mode.ts';
 import type { Detail, Style } from '../../style/types.ts';
 import { styleOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { checkPhaseFilter } from './phase.ts';
+import { checkedLayerPatch } from './view.ts';
 
 interface StyleOptions {
   styleId: Id;
@@ -101,17 +103,17 @@ export const styleSetOptions = defineCommand<StyleOptions>({
 
 export const layerCombinationSetStates = defineCommand<{
   combinationId: Id;
-  states: Record<Id, { visible?: boolean; locked?: boolean }>;
+  states: Record<Id, LayerStatePatch>;
 }>({
   name: 'layerCombination.setStates',
   label: 'Upravit kombinaci vrstev',
   description:
-    'Změní v pojmenované kombinaci vrstev viditelnost nebo zámek vrstev (i skupin anotací). Platí pro všechny ' +
+    'Změní v pojmenované kombinaci vrstev viditelnost, zámek nebo stav (mode: normal / halftone = šedá / hidden) vrstev (i skupin anotací). Platí pro všechny ' +
     'styly s touto kombinací (style.summary › layerCombination) a jejich pohledy; místní úpravy pohledů ' +
     'zůstanou. Pro jeden pohled: view.setLayerStates.',
   group: 'Zobrazení',
   params: S.object(
-    { combinationId: S.id, states: { type: 'object', description: 'id vrstvy → { visible?, locked? }' } },
+    { combinationId: S.id, states: { type: 'object', description: LAYER_PATCH_DESCRIPTION } },
     ['combinationId', 'states'],
   ),
   run(model, p) {
@@ -121,7 +123,7 @@ export const layerCombinationSetStates = defineCommand<{
     for (const [id, st] of Object.entries(p.states)) {
       if (!d.layers[id]) fail('not-found', `Vrstva ${id} neexistuje`);
       const cur = states[id] ?? { visible: true, locked: false };
-      states[id] = { visible: st.visible ?? cur.visible, locked: st.locked ?? cur.locked };
+      states[id] = patchLayerState(cur, checkedLayerPatch(st));
     }
     return {
       model: setDisplay(model, {

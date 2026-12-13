@@ -22,39 +22,44 @@ značka řezu…).
 - **Hledání** prohledá celý strom i skupiny anotací (najde i „řez“, „kót“, „hladina“, „popiska“).
 - Ve **3D** okně je strom bez Anotací a skupin anotací.
 
-## Dvě osy anotací
+## Normální, šedá, skrytá
 
-Kóta nebo značka řezu je vidět, když je vidět **její kategorie** (Anotace › Kóty…) **i její skupina
-anotací** (dole v oddílu *Skupiny anotací*: Kóty a popisky – studie / DSP a PPS / PPS / nábytek, Řezy
-a pohledy). Kategorie říká *co to je*, skupina *k čemu to patří*. Sada **Nábytek** tak skryje celou
-kategorii **Výškové kóty**, značky řezů nechá.
+Každý řádek stromu má **tři stavy**: **Normální**, **Šedá** a **Skrytá** – jako
+*Halftone* ve *Visibility/Graphics* Revitu. **Klik na oko** otevře malou nabídku a druhým klikem stav vybereš;
+Esc nebo klik mimo ji zavře, pravý klik na oko je zkratka skrýt / zobrazit. Šedé oko = šedá, přeškrtnuté =
+skrytá; **tečka u oka** = podkategorie mají jiný stav (Normální v nabídce sjednotí celou větev). Šedá vrstva se
+kreslí **polotónem**: barva čar a výplně se prolne s bílou, **tloušťka pera zůstane**. Hodí se jako podklad –
+stavba pod elektrem nebo nábytkem, nebo na kontrolu, co do které vrstvy patří. Šedý rodič zešedne
+i podkategorie; stav patří kombinaci vrstev, nebo jen pohledu (modrá tečka), ne prvku. Sady **Elektro**
+a **Nábytek** mají stavbu šedou právě takhle (ve své výchozí kombinaci, v Nábytku i *Značky řezů*); vzhled šedé
+si sada nese ve stylu. Vyber prvek a v info boxu › *Zobrazení* uvidíš, která vrstva ho zešedla. Vyzkoušej na
+[ukázce šedé](ukazka:hladiny-sede).
 
-## Řezy podle účelu
+## Kombinace vrstev
 
-Každý řez má **Účel**: *Stavební*, *Nábytek* (výkresy pro truhláře) nebo *Zařizovací předměty* – jako
-*Discipline* v Revitu. Značky řezů jsou podle něj ve třech podkategoriích *Anotace › Značky řezů ›
-Stavební řezy / Řezy nábytku / Řezy zařizovacích předmětů*:
+**Kombinace vrstev** = uložený stav všech vrstev (normální / šedá / skrytá, zámek) pod vlastním názvem – jako
+v Archicadu. Je **nezávislá na stylu** a může jich být kolik chceš. Pod stromem je
+rozbalovací seznam (je **hned pod stromem**, strom má vlastní posuvník, takže seznam je vždy vidět): výběr přepne vrstvy aktivního půdorysu a pohled si kombinaci zapamatuje (**pohled = styl
+\+ kombinace**); styl v horní liště zůstane. *Výchozí stylu* = kombinace, kterou má styl (Elektro a Nábytek
+v ní mají šedou stavbu); přepnutí stylu vrátí pohled na ni.
 
-- Studie, Projekt a Elektro ukazují jen **stavební řezy**; Nábytek stavební i **řezy nábytku**. Řezy
-  zařizovacích předmětů jsou zatím ve výchozích sadách skryté – zapneš je ve stylu nebo v pohledu.
-- Řez nakreslený, když je zapnutá sada **Nábytek**, dostane účel Nábytek sám. Jinak volíš v info boxu
-  nástroje Řez (*Účel: podle sady*), u hotového řezu v jeho info boxu (`section.setPurpose`).
-- V **Obsahu › Řezy** jsou řezy seskupené podle účelu, jakmile projekt má i jiné než stavební.
-- Každý účel má **vlastní řadu označení**: stavební řezy A, B, C… (řez nábytku je nepřeskočí), řezy
-  nábytku N1, N2…, zařizovací předměty Z1, Z2…. Označení přepíšeš v info boxu řezu (*Označení*,
-  `section.setMark`); výchozí název „Řez A“ se změní s ním. Stejné označení dvakrát v jedné řadě program
-  dovolí, ale upozorní. Změna účelu dá řezu další volné označení nové řady.
+- **Uložit jako…** – uloží stav vrstev pohledu (i s modrými tečkami) jako novou kombinaci; název napíšeš
+  do pole, Enter potvrdí, Esc zruší.
+- **Přejmenovat** – nový název vybrané kombinace (názvy se nesmí opakovat).
+- **Přepsat** – zapíše úpravy pohledu (modré tečky) do vybrané kombinace; platí ve všech pohledech s ní.
+- **Smazat** – výchozí kombinaci stylu smazat nejde; půdorysy s mazanou kombinací se vrátí na výchozí stylu.
 
-V sadách **Nábytek** a **Elektro** se stěny kreslí **hrubě** – jen obrys bez hranic vrstev, aby výkres
-truhláře nebo elektra nerušily skladby stěn. Mění se v *Nastavení zobrazení › styl › Stěny* (podle
-předlohy / hrubá / střední / jemná).
+Pod kombinacemi zůstala jen tlačítka **Nastavení zobrazení…** a **Nastavení kót…**; volby „co je vidět“
+(okna a dveře, kóty oken…) jsou v Nastavení zobrazení. Kombinace i styly se ukládají do šablony a přebírají se s ní (*Převzít nastavení*).
 
 Vyzkoušej na ukázce [kuchyně se stavebními řezy a řezy nábytku](ukazka:hladiny).
 
 ## Ovládání přes AI
 
 AI přečte strom dotazem `layers.tree` (stav v pohledu, odkud je – pohled / styl, počty) a skrývá uzly
-příkazem `view.setLayerStates`; kombinaci stylu mění `layerCombination.setStates`. Označení řezu mění
+příkazem `view.setLayerStates` (`mode`: `normal` / `halftone` = šedá / `hidden`); kombinace čte dotaz
+`layerCombination.list`, zakládá, přejmenuje, přepíše a maže `layerCombination.create / rename / save / delete`,
+pohledu ji přiřadí `view.setLayerCombination`, stavy kombinace mění `layerCombination.setStates`. Označení řezu mění
 `section.setMark`, podrobnost stěn ve stylu `style.setOptions` › `categoryDetail`.
 
 Související: [Styly a sady](napoveda:styly-sady), [Uložené pohledy](napoveda:ulozene-pohledy),

@@ -1,5 +1,5 @@
-// Panel Vrstvy (katalog pohledů: úroveň 2, podle arditu): kombinace vrstev stylu, oko (viditelná)
-// a zámek (nejde vybrat ani upravit) u každé vrstvy, co je vidět (podprvky kresby: okna a dveře…), „Uložit jako styl…“ a × (zruší místní úpravy).
+// Panel Vrstvy (katalog pohledů: úroveň 2, podle arditu): oko se stavem Normální / Šedá / Skrytá a zámek u každé
+// vrstvy, pod stromem kombinace vrstev nezávislé na stylu (H1b) a × (zruší místní úpravy).
 // Modelové prvky spadají do vrstvy podle kategorie; anotace (kóty) do skupiny anotací. Vrstvy jsou strom
 // (navrh-hladiny-kategorie 4.5, LayerTree.tsx) s oddílem Skupiny anotací.
 // Řídí okno, ve kterém se pracuje (jako Archicad / Revit): je-li aktivní 3D okno, mění vrstvy 3D pohledu
@@ -16,10 +16,10 @@ import {
 import { useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
 import { active3d, is3DFocused } from '../view3d/state.ts';
-import { DrawingParts } from './DrawingParts.tsx';
 import { openDimensionSettings } from './dimension-settings/DimensionSettingsDialog.tsx';
 import { openDisplaySettings } from './display-settings/state.ts';
 import { layerEdit, stopLayerEdit } from './layers-edit.ts';
+import { LayerCombos } from './LayerCombos.tsx';
 import { LayerTree, type TreeTarget } from './LayerTree.tsx';
 
 /** Pohled, který panel řídí, a příkazy pro něj. */
@@ -73,48 +73,24 @@ function comboTarget(s: Session, base: Target, comboId: Id): Target {
   };
 }
 
-/** Uložit vrstvy půdorysu jako nový styl (jen půdorys; 3D pohled má styl v liště 3D okna). */
-function SaveStyle({ s, name0 }: { s: Session; name0: string }) {
-  const [name, setName] = useState('');
-  const save = () => {
-    // Příkaz styl uloží a pohled ho rovnou začne používat (jeden krok Undo).
-    s.run('style.saveFromView', { viewId: s.view.id, name: name.trim() || `${name0} – kopie` });
-    setName('');
-  };
+/** Pod stromem půdorysu (H1b, připomínka uživatele 13. 12.): kombinace vrstev, pod nimi jen dvě tlačítka
+ *  oken nastavení; „Co je vidět“ (podprvky kresby) je v Nastavení zobrazení › sloupec Tento pohled. */
+function PlanTools({ s }: { s: Session }) {
   return (
     <>
-      <label>
-        Uložit jako styl
-        <input
-          data-testid="save-style-name"
-          placeholder="název stylu"
-          value={name}
-          onInput={(e) => setName(e.currentTarget.value)}
-        />
-      </label>
-      <button data-testid="save-style" onClick={save}>
-        Uložit jako…
-      </button>
-    </>
-  );
-}
-
-/** Pod seznamem vrstev půdorysu: co je vidět, Nastavení zobrazení a kót, Uložit jako styl. */
-function PlanTools({ s, styleName }: { s: Session; styleName: string }) {
-  return (
-    <>
-      <DrawingParts s={s} view={s.view} />
-      <button
-        data-testid="layers-display-settings"
-        title="Všechny položky kresby a významy čar, styly vedle sebe"
-        onClick={() => openDisplaySettings(s)}
-      >
-        Nastavení zobrazení…
-      </button>
-      <button data-testid="layers-dim-settings" onClick={() => openDimensionSettings(s)}>
-        Nastavení kót…
-      </button>
-      <SaveStyle s={s} name0={styleName} />
+      <LayerCombos s={s} />
+      <div class="layer-links">
+        <button
+          data-testid="layers-display-settings"
+          title="Všechny položky kresby (i co je vidět u oken a dveří) a významy čar, styly vedle sebe"
+          onClick={() => openDisplaySettings(s)}
+        >
+          Nastavení zobrazení…
+        </button>
+        <button data-testid="layers-dim-settings" onClick={() => openDimensionSettings(s)}>
+          Nastavení kót…
+        </button>
+      </div>
     </>
   );
 }
@@ -151,8 +127,13 @@ export function LayersPanel({ s }: { s: Session }) {
   const modified = !edit && isViewModified(t.view);
   const plan = !edit && !t.is3d;
   const locked = !edit && 'locked' in t.view && t.view.locked === true;
+  const h1b = !t.is3d;
   return (
-    <section data-testid="layers-panel" data-target={edit ? 'combination' : t.is3d ? '3d' : 'plan'}>
+    <section
+      data-testid="layers-panel"
+      class={h1b ? 'layers-h1b' : undefined}
+      data-target={edit ? 'combination' : t.is3d ? '3d' : 'plan'}
+    >
       {edit ? (
         <ComboHead s={s} name={combo?.name ?? ''} styleName={edit.styleName} />
       ) : (
@@ -177,10 +158,10 @@ export function LayersPanel({ s }: { s: Session }) {
         value={query}
         onInput={(e) => setQuery(e.currentTarget.value)}
       />
-      <fieldset class="layer-fieldset" disabled={locked}>
-        <LayerTree d={d} t={t} query={query} withAnnotations={!t.is3d} />
+      <fieldset class={`layer-fieldset${h1b ? ' layer-scroll' : ''}`} disabled={locked}>
+        <LayerTree d={d} t={t} query={query} withAnnotations={!t.is3d} modes={h1b} />
       </fieldset>
-      {plan && <PlanTools s={s} styleName={style.name} />}
+      {plan && <PlanTools s={s} />}
     </section>
   );
 }

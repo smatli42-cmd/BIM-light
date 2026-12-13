@@ -49,7 +49,11 @@ export function drawLevelDims(model: Model, s: Section, log?: SkipLog): Primitiv
       if (d.ref.kind === 'opening' && !openings) return [];
       const sym = levelDimSymbol(model, s, d);
       if (!sym) return [];
-      const eff = resolveGraphics(model.display, s, annotationFacts(d.id, 'dimension')).effect;
+      const eff = resolveGraphics(
+        model.display,
+        s,
+        annotationFacts(d.id, 'dimension', { kind: 'levelDim' }, d.annotationLayerId),
+      ).effect;
       if (!eff.visible) return [];
       // Barva kót stylu (STAV-interier 4) platí i pro výškové kóty; značka zůstává plnou čarou jako zakončení.
       const color = styleOfView(model.display, s).dimension?.color;

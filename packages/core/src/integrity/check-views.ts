@@ -17,6 +17,7 @@ function checkGraphicView(r: Report, o: Owner, v: GraphicView, anyId: ReadonlySe
     v.phaseFilterId === PHASE_ALL ? null : v.phaseFilterId,
   );
   r.display(o, 'local.overrideCombinationId', 'overrideCombinations', v.local?.overrideCombinationId);
+  r.display(o, 'layerCombinationId', 'layerCombinations', v.layerCombinationId);
   for (const id of Object.keys(v.local?.layerStates ?? {})) r.display(o, 'local.layerStates', 'layers', id);
   v.local?.ruleIds?.forEach((id, i) => r.display(o, `local.ruleIds[${i}]`, 'rules', id));
   for (const id of Object.keys(v.elementOverrides ?? {})) r.stale(o, 'elementOverrides', id, anyId);

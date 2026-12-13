@@ -60,6 +60,8 @@ export function dimensionFacts(d: Dimension): ElementFacts {
     variant: 'main',
     typeId: '',
     materialIds: [],
+    layer: { kind: 'dimension' },
+    annotationLayerId: d.annotationLayerId,
   };
 }
 

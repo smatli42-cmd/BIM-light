@@ -29,7 +29,9 @@ test.describe('koncepce-rozhrani / 2 G: spodní lišta a okna', () => {
     await page.getByTestId('combo-menu').click();
     const items = page.getByTestId('combo-menu-menu').getByRole('menuitem');
     await items.nth(1).click();
-    expect((await view(page)).local.layerStates).toBeDefined();
+    // H1b (pokyn uživatele 13. 12.): pohled si pamatuje vybranou kombinaci, místní úpravy se nepíšou.
+    expect((await view(page)).layerCombinationId).toBeTruthy();
+    expect((await view(page)).local.layerStates).toBeUndefined();
     await viewMore(page);
     await page.getByTestId('overrides-menu').click();
     await page.getByTestId('overrides-menu-menu').getByRole('menuitem').last().click();

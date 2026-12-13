@@ -98,7 +98,11 @@ export function drawSectionMarks(model: Model, view: View, log?: SkipLog): Primi
     each(log, 'section', (s) => {
       if (s.kind !== 'section' || !sectionOnStorey(model, s, view.storeyId)) return [];
       if (!annotationState(model.display, view, sectionSubject(s), s.annotationLayerId).visible) return [];
-      const g = resolveGraphics(model.display, view, annotationFacts(s.id, 'symbol'));
+      const g = resolveGraphics(
+        model.display,
+        view,
+        annotationFacts(s.id, 'symbol', sectionSubject(s), s.annotationLayerId),
+      );
       return drawSectionMark(s, g, view.scale, model.display.paperSizes.labelText);
     }),
   );

@@ -116,6 +116,12 @@ export const STYLE_SCHEMA: JsonSchema = {
     hatchScale: { type: 'number', minimum: 0.5, maximum: 3, description: 'měřítko šraf' },
     defaultAnnotationLayerId: str,
     sectionAnnotationLayerId: { type: 'string', description: 'skupina anotací nových kót v řezu' },
+    halftone: {
+      type: 'object',
+      description: 'vzhled vrstev ve stavu Šedá: blend = % prolnutí s bílou, effect = pevné hodnoty',
+      properties: { blend: { type: 'number', minimum: 0, maximum: 100 }, effect: { type: 'object' } },
+      required: ['blend'],
+    },
     text: {
       type: 'object',
       description: 'výchozí výška (mm na papíře) a písmo textů a popisek 2D kresby',

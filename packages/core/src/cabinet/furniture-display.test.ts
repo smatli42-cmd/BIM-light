@@ -60,9 +60,12 @@ describe(P, () => {
     expect(cut.length).toBeGreaterThan(0);
     // „cerne cary nabytku“: žádné pravidlo nábytku nepřebarvuje (černá z grafiky), stavba šedá.
     for (const p of cut) if (p.kind === 'line') expect(p.stroke.color).toBe(thickColor(thick));
+    // Stavba šedě = stav Šedá vrstev v kombinaci Nábytek (H1b), ne pravidlo grafiky.
     expect(
       Object.values(f.model.display.rules).filter((r) => r.id.startsWith('rule-furniture')),
-    ).toHaveLength(1);
+    ).toHaveLength(0);
+    const states = f.model.display.layerCombinations[F.layerCombination]?.states ?? {};
+    expect(Object.values(states).some((st) => st.halftone)).toBe(true);
     // „chci si to okotovat sam“: automatické kóty skříně v Nábytku výchozí nejsou.
     const auto = (xs: typeof ps) =>
       xs.filter((p) => String(p.source.dimensionId ?? '').startsWith(`cabinet:${cid}/`));
