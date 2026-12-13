@@ -1,80 +1,42 @@
 // 2D kresba na papíře (výkresy V3): editor razítka a text na výkrese kreslí stejným motorem jako půdorys
-// a řez (DraftEngine, jako section-draft.ts). Vlastník = razítko nebo výkres, souřadnice mm papíru; přichytí
-// se k hranám kresby vlastníka a k obrysu (razítko, rámeček). Výběr klikem (Shift přidá), tah úchytu posune bod.
+// a řez (DraftEngine) a stejnou službou přichycení jako půdorys (paper-snap.ts → resolveSnap, základ 20).
+// Vlastník = razítko nebo výkres, souřadnice mm papíru. Výběr klikem (Shift přidá), tah úchytu posune bod –
+// čára při tom drží směr od druhého konce. Značka přichycení a pomocné čáry jsou stejné jako v půdorysu.
 import {
-  alignPoint,
-  alignTargets,
-  draftEdges,
   draftGrips,
   draftHits,
   drawPaperDraft,
   paperDrafts,
-  resolveSectionSnap,
   sheetLook,
   type DraftItem,
   type Id,
   type Model,
-  type SectionSnapEdge,
-  type SectionSnapResult,
+  type SnapResult,
   type Vec2,
 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { DRAFT_TOOL_KIND, isDraftTool } from '../../interaction/tools/draft/draft-kinds.ts';
 import { DraftEngine, type DraftHost } from '../../interaction/tools/draft/draft-engine.ts';
+import { snapLabel } from '../../interaction/tools/wall-chain.ts';
 import type { KeyInfo } from '../../interaction/types.ts';
-import { AUX, AUX_LIGHT, drawGrips, SELECT } from '../../render/overlay.ts';
-import { flag } from '../../flags.ts';
+import { AUX, drawGrips, drawGuideLines, drawSnapMarker, SELECT } from '../../render/overlay.ts';
 import { drawPrimitive, type RenderContext } from '../../render/primitives.ts';
 import type { Session } from '../../session/session.ts';
-import { drawSnapMark, SNAP_PX } from '../section/snap-mark.ts';
+import { NEW_TEXT_HEIGHT, paperSnap, type PaperRect, type PaperSnapRequest } from './paper-snap.ts';
 
 export type PaperOwner = { readonly kind: 'sheet' | 'titleBlock'; readonly id: Id };
 
-/** Obrys pro přichycení (obdélník razítka, rámeček listu) jako hrany. */
-export function rectEdges(
-  r: { x: number; y: number; w: number; h: number },
-  label: string,
-): SectionSnapEdge[] {
-  const p = [
-    { x: r.x, y: r.y },
-    { x: r.x + r.w, y: r.y },
-    { x: r.x + r.w, y: r.y + r.h },
-    { x: r.x, y: r.y + r.h },
-  ];
-  return p.map((a, i) => ({ a, b: p[(i + 1) % 4] as Vec2, label, ownerId: '' }));
-}
-
-/** Vodítka zarovnání – stejný vzhled jako vodítka v půdorysu (render/overlay.ts: čárkovaně, AUX_LIGHT). */
-function drawGuides(r: RenderContext, v: Viewport, guides: readonly (readonly [Vec2, Vec2])[]) {
-  const ctx = r.ctx;
-  ctx.save();
-  ctx.setLineDash([2, 3]);
-  ctx.strokeStyle = AUX_LIGHT;
-  ctx.lineWidth = 1;
-  for (const [a, b] of guides) {
-    const p = v.toScreen(a);
-    const q = v.toScreen(b);
-    ctx.beginPath();
-    ctx.moveTo(p.x, p.y);
-    ctx.lineTo(q.x, q.y);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
 export class PaperDraft {
   private engine: DraftEngine | null = null;
-  private snapRes: SectionSnapResult | null = null;
-  private grip: { id: Id; index: number; at: Vec2 } | null = null;
-  /** Vodítka zarovnání (mm papíru) pro překreslení. */
-  private guides: (readonly [Vec2, Vec2])[] = [];
+  private snapRes: SnapResult | null = null;
+  private grip: { id: Id; index: number; at: Vec2; from: Vec2 | null } | null = null;
 
   constructor(
     private readonly s: Session,
     private readonly owner: PaperOwner,
     private readonly v: Viewport,
-    /** Obrysy navíc pro přichycení (mm papíru). */
-    private readonly outline: () => SectionSnapEdge[],
+    /** Obrys pro přichycení (razítko, rámeček listu; mm papíru). */
+    private readonly outline: () => PaperRect | null,
   ) {}
 
   private get coreOwner() {
@@ -83,32 +45,14 @@ export class PaperDraft {
       : { kind: 'titleBlock' as const, titleBlockId: this.owner.id };
   }
 
-  private snap(raw: Vec2, from: Vec2 | null, shift: boolean, alt: boolean, exclude?: Id): SectionSnapResult {
-    this.guides = [];
-    if (alt) return { point: raw, label: '', snapped: false };
-    const edges = [...draftEdges(this.s.model, this.coreOwner), ...this.outline()];
-    const o = { from, ortho: shift, ...(exclude ? { exclude } : {}) };
-    const res = resolveSectionSnap(edges, raw, this.v.px(SNAP_PX), o);
-    return (this.snapRes = res.snapped || !this.aligning() ? res : this.align(raw, exclude));
+  private snap(raw: Vec2, q: PaperSnapRequest): SnapResult {
+    const px = (n: number) => this.v.px(n);
+    return (this.snapRes = paperSnap(this.s.model, this.coreOwner, this.outline(), px, raw, q));
   }
 
-  /** Vodítka zarovnání textu (V3b): vkládání textu nebo tah vložného bodu textu. */
-  private aligning(): boolean {
-    if (!flag('v3b')) return false;
-    if (this.grip) return this.s.model.drafts[this.grip.id]?.shape.kind === 'text' && this.grip.index === 0;
-    return DRAFT_TOOL_KIND[this.s.tool.id] === 'text';
-  }
-
-  private align(raw: Vec2, exclude?: Id): SectionSnapResult {
-    const outline = this.outline().map((e) => e.a);
-    const r = alignPoint(raw, alignTargets(this.items(), outline, exclude), this.v.px(SNAP_PX));
-    this.guides = [...r.guides];
-    return { point: r.point, label: r.guides.length ? 'zarovnání' : '', snapped: r.guides.length > 0 };
-  }
-
-  /** Vodítka k vykreslení: jen při vkládání nebo tahu textu (po přepnutí nástroje ne). */
+  /** Pomocné čáry posledního přichycení (jen při kreslení nebo tahu úchytu). */
   visibleGuides(): readonly (readonly [Vec2, Vec2])[] {
-    return this.aligning() ? this.guides : [];
+    return (this.grip || this.tool) && this.snapRes ? this.snapRes.guides : [];
   }
 
   /** Motor kreslení aktivního nástroje 2D kresby (nový při změně nástroje). */
@@ -121,10 +65,19 @@ export class PaperDraft {
         owner: () =>
           this.owner.kind === 'sheet' ? { sheetId: this.owner.id } : { titleBlockId: this.owner.id },
         px: (n) => this.v.px(n),
+        fine: true,
         toScreen: (p) => this.v.toScreen(p),
-        snap: (raw, from, _dir, shift, alt) => {
-          const r = this.snap(raw, from, shift, alt);
-          return { point: r.point, label: r.snapped ? r.label : null, guides: [] };
+        snap: (raw, from, prevDir, shift, alt, guidePoints) => {
+          const textHeight = kind === 'text' ? NEW_TEXT_HEIGHT : undefined;
+          const r = this.snap(raw, {
+            from,
+            prevDir,
+            shift,
+            alt,
+            guidePoints,
+            ...(textHeight && { textHeight }),
+          });
+          return { point: r.point, label: r.snap ? snapLabel(r) : null, guides: r.guides };
         },
       };
       this.engine = new DraftEngine(host, kind);
@@ -148,7 +101,7 @@ export class PaperDraft {
     if (t) return (t.down(p, button, shift, alt), this.s.changed(), true);
     if (button !== 0 || this.s.tool.id !== 'select') return false;
     const g = this.gripAt(p);
-    if (g && !shift) return ((this.grip = { ...g, at: p }), true);
+    if (g && !shift) return ((this.grip = { ...g, at: p, from: gripFrom(this.s.model, g) }), true);
     const id = this.hit(p);
     if (!id) {
       if (!shift && this.s.selection.drafts.length) this.s.selection.only('draftIds', []);
@@ -174,7 +127,16 @@ export class PaperDraft {
 
   move(p: Vec2, shift: boolean, alt: boolean): boolean {
     if (this.grip) {
-      this.grip.at = this.snap(p, null, shift, alt, this.grip.id).point;
+      const d = this.s.model.drafts[this.grip.id];
+      const textHeight = d?.shape.kind === 'text' ? d.shape.height : undefined;
+      const q = {
+        from: this.grip.from,
+        shift,
+        alt,
+        exclude: this.grip.id,
+        ...(textHeight && { textHeight }),
+      };
+      this.grip.at = this.snap(p, q).point;
       return true;
     }
     const t = this.tool;
@@ -186,7 +148,7 @@ export class PaperDraft {
   up() {
     const g = this.grip;
     this.grip = null;
-    this.guides = [];
+    this.snapRes = null;
     if (g) this.s.run('draft.setVertex', { draftId: g.id, index: g.index, point: g.at });
   }
 
@@ -240,12 +202,21 @@ export class PaperDraft {
       };
       for (const p of drawPaperDraft(m, item, look, { x: 0, y: 0 })) drawPrimitive(r, p, AUX);
     }
-    drawGuides(r, this.v, this.visibleGuides());
+    drawGuideLines(r.ctx, (p) => this.v.toScreen(p), this.visibleGuides());
     const mark = this.grip?.at ?? t?.cur;
-    if (mark && (t || this.grip)) drawSnapMark(r, this.v, mark, this.snapRes);
+    const sn = this.snapRes;
+    if (mark && (t || this.grip) && sn?.snap) drawSnapMarker(r.ctx, this.v.toScreen(mark), snapLabel(sn));
   }
 
   get hint(): string | null {
     return this.tool?.hint() ?? null;
   }
+}
+
+/** Tah úchytu čáry drží směr od sousedního bodu (konec čáry od druhého konce); text a body tvaru volně. */
+function gripFrom(m: Model, g: { id: Id; index: number }): Vec2 | null {
+  const d = m.drafts[g.id];
+  if (!d || (d.shape.kind !== 'line' && d.shape.kind !== 'polyline')) return null;
+  const pts = draftGrips(d);
+  return pts[g.index - 1] ?? pts[g.index + 1] ?? null;
 }

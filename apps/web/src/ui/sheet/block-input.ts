@@ -16,13 +16,11 @@ import {
 import type { TrackerField } from '../../interaction/types.ts';
 import { BlockDims } from './block-dims-input.ts';
 import type { Session } from '../../session/session.ts';
-import { PaperDraft, rectEdges } from './paper-draft.ts';
+import { PaperDraft } from './paper-draft.ts';
 import { PaperViewport } from './sheet-render.ts';
 
 /** Režim editoru navíc k nástrojům 2D kresby: nástroj Pole a nástroj Logo. */
 export type BlockMode = 'draft' | 'field' | 'logo' | 'dim';
-
-const mm = (n: number) => n.toFixed(1).replace('.', ',');
 
 export class BlockInput {
   readonly v = new PaperViewport();
@@ -54,21 +52,19 @@ export class BlockInput {
   ) {
     const outline = () => {
       const z = this.size();
-      return rectEdges({ x: 0, y: 0, w: z.w, h: z.h }, 'razítko');
+      return { x: 0, y: 0, w: z.w, h: z.h, label: 'roh razítka' };
     };
     this.draft = new PaperDraft(s, { kind: 'titleBlock', id: blockId }, this.v, outline);
     this.dims = new BlockDims(s, blockId, this.v, outline);
   }
 
-  /** Tracker u kurzoru: délka / úhel kreslené čáry (číslo z klávesnice), vždy souřadnice x, y v mm. */
+  /**
+   * Tracker u kurzoru: délka / úhel kreslené čáry (číslo z klávesnice), jako v půdorysu. Souřadnice x, y ne
+   * (připomínka uživatele 2026-12-13: nechce je).
+   */
   tracker(): TrackerField[] | null {
     if (!this.cursor) return null;
-    const p = this.draft.tool?.cur ?? this.cursor.at;
-    const xy = [
-      { label: 'x', value: mm(p.x), active: false },
-      { label: 'y', value: mm(p.y), active: false },
-    ];
-    return [...(this.draft.tool?.tracker() ?? []), ...xy];
+    return this.draft.tool?.tracker() ?? null;
   }
 
   size() {

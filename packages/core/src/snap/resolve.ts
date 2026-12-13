@@ -72,11 +72,15 @@ export function resolveSnap(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOp
     ...(o.trace ? traceCorners(o.trace) : []),
   ];
   if (from) {
-    const steps = { ...(o.angleStep && { step: o.angleStep }), ...(o.edgeDirs && { edgeDirs: o.edgeDirs }) };
+    const steps = {
+      ...(o.angleStep && { step: o.angleStep }),
+      ...(o.edgeDirs && { edgeDirs: o.edgeDirs }),
+      ...(o.roundStep && { round: o.roundStep }),
+    };
     const a = snapAngle(raw, from, o.prevDir ?? null, o.orthoOnly ?? false, corners, o.tolerance, steps);
     if (a) return a;
   }
-  return freePoint(raw, from, corners, o.tolerance);
+  return freePoint(raw, from, corners, o.tolerance, o.roundStep, o.rows);
 }
 
 /** Zkratka: přichytí bod k modelu podlaží (stěny, desky a otvory v deskách). */

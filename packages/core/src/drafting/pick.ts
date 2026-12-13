@@ -23,11 +23,15 @@ export function insideHatch(d: DraftItem, p: Vec2): boolean {
   return s.kind === 'hatch' && pointInPolygon(p, keyholePolygon(s.boundary, s.holes));
 }
 
-/** Vzdálenost ke kresbě; text a popiska se trefí i do rámečku textu (STAV-interier 2, 3). */
+/** Vzdálenost ke kresbě; text a popiska se trefí do rámečku textu i kolem něj (STAV-interier 2, 3). */
 function hitDistance(d: DraftItem, p: Vec2, scale: number): number {
   const s = d.shape;
-  if (isTextShape(s) && pointInPolygon(p, textBox(s, scale))) return 0;
-  return draftDistance(d, p);
+  if (!isTextShape(s)) return draftDistance(d, p);
+  // Text se trefí do rámečku i kolem něj v toleranci (malé písmo na celém listu má pár pixelů).
+  const box = textBox(s, scale);
+  if (pointInPolygon(p, box)) return 0;
+  const edges = box.map((a, i): Path => ({ kind: 'line', start: a, end: box[(i + 1) % box.length] as Vec2 }));
+  return Math.min(draftDistance(d, p), ...edges.map((e) => nearestOnPath(e, p).distance));
 }
 
 export interface DraftHit {

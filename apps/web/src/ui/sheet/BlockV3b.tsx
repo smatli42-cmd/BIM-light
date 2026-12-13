@@ -42,7 +42,7 @@ export function NewBlockButton(p: { s: Session; sh: Sheet; onEdit: (id: string) 
   );
 }
 
-/** Náhled razítka na listu: bez listu, A4 nebo A3; na šířku. */
+/** Náhled razítka na celém listu: A4 nebo A3, na výšku / na šířku. */
 export function SheetPreviewRow(p: { value: SheetFormat | null; on: (f: SheetFormat | null) => void }) {
   const f = p.value;
   return (
@@ -54,10 +54,9 @@ export function SheetPreviewRow(p: { value: SheetFormat | null; on: (f: SheetFor
           value={f?.key ?? ''}
           onChange={(e) => {
             const key = e.currentTarget.value;
-            p.on(key ? { key, landscape: f?.landscape ?? key === 'A3' } : null);
+            p.on({ key, landscape: f?.landscape ?? key === 'A3' });
           }}
         >
-          <option value="">bez listu</option>
           <option value="A4">A4</option>
           <option value="A3">A3</option>
         </select>

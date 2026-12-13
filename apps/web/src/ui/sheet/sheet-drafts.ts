@@ -6,7 +6,7 @@ import { frameRect, type Vec2 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import type { RenderContext } from '../../render/primitives.ts';
 import type { Session } from '../../session/session.ts';
-import { PaperDraft, rectEdges } from './paper-draft.ts';
+import { PaperDraft } from './paper-draft.ts';
 
 export class SheetDrafts {
   readonly draft: PaperDraft;
@@ -18,7 +18,7 @@ export class SheetDrafts {
   ) {
     this.draft = new PaperDraft(s, { kind: 'sheet', id: sheetId }, v, () => {
       const sh = this.s.model.sheets[this.sheetId];
-      return sh ? rectEdges(frameRect(sh.format), 'rámeček') : [];
+      return sh ? { ...frameRect(sh.format), label: 'roh rámečku' } : null;
     });
   }
 

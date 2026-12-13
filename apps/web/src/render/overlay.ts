@@ -59,15 +59,30 @@ export function drawWallOutlines(
 }
 
 function drawSnap(ctx: Ctx, s: Session, o: Overlay) {
-  if (!o.snap) return;
-  const p = s.viewport.toScreen(o.snap.point);
+  if (o.snap) drawSnapMarker(ctx, s.viewport.toScreen(o.snap.point), o.snap.label);
+}
+
+/** Značka přichycení s popiskem (čtvereček) – půdorys, papír razítka a výkresu (základ 20). */
+export function drawSnapMarker(ctx: Ctx, p: Vec2, label: string | null) {
   ctx.strokeStyle = AUX;
   ctx.lineWidth = 1.5;
   ctx.strokeRect(p.x - 5, p.y - 5, 10, 10);
-  if (!o.snap.label) return;
+  if (!label) return;
   ctx.font = `${uiPx(12)}px system-ui, sans-serif`;
   ctx.fillStyle = AUX;
-  ctx.fillText(o.snap.label, p.x + 10, p.y - 10);
+  ctx.fillText(label, p.x + 10, p.y - 10);
+}
+
+/** Pomocné čáry (tečkovaně, světle modré) – půdorys i papír. */
+export function drawGuideLines(
+  ctx: Ctx,
+  toScreen: (p: Vec2) => Vec2,
+  guides: readonly (readonly [Vec2, Vec2])[],
+) {
+  ctx.setLineDash([2, 3]);
+  ctx.strokeStyle = AUX_LIGHT;
+  for (const [a, b] of guides) seg(ctx, toScreen(a), toScreen(b));
+  ctx.setLineDash([]);
 }
 
 /** Šedá rozpracovaného zbytku (barva rozhraní, ne kresby modelu). */
@@ -93,10 +108,7 @@ export function drawOverlay(ctx: Ctx, s: Session, o: Overlay) {
     ctx.fill();
     ctx.stroke();
   }
-  ctx.setLineDash([2, 3]);
-  ctx.strokeStyle = AUX_LIGHT;
-  for (const [a, b] of o.guides ?? []) seg(ctx, v.toScreen(a), v.toScreen(b));
-  ctx.setLineDash([]);
+  drawGuideLines(ctx, (p) => v.toScreen(p), o.guides ?? []);
   ctx.strokeStyle = AUX;
   for (const [a, b] of o.lines ?? []) seg(ctx, v.toScreen(a), v.toScreen(b));
   for (const m of o.markers ?? []) {

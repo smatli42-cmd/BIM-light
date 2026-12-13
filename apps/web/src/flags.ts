@@ -34,7 +34,8 @@ export const FLAGS: readonly FeatureFlag[] = [
   },
   {
     name: 'v3b',
-    description: 'výkresy V3b: nové prázdné razítko, náhled razítka na listu, vodítka a poloha X / Y textů',
+    description:
+      'výkresy V3b: nové prázdné razítko, celý list v editoru razítka, posun kresby o zadaný rozměr',
     owner: 'vykresy',
     until: '2026-12-31',
   },

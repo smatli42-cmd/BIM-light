@@ -56,12 +56,15 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
   kótovací čáru: kurzor vedle bodů = svislá kóta, nad nebo pod nimi = vodorovná. Kóta ukazuje skutečný rozměr
   v mm papíru. **Dvojklik** na kótu (i za číslo, v nástroji Kóta i Výběr) nebo Enter na vybrané kótě otevře pole
   s číslem: nové číslo posune čáru nebo roztáhne obdélník. Kóty jsou modré
-  a jen pomůcka editoru – na výkrese ani v tisku nejsou. Při kreslení čáry ukazuje tracker u kurzoru délku
-  a souřadnice x, y; přesnou délku napiš číslem a potvrď Enter.
+  a jen pomůcka editoru – na výkrese ani v tisku nejsou.
+- **Kreslení v razítku a na výkrese** funguje jako v půdorysu: čtvereček s popiskem ukáže konec, střed,
+  průsečík, kolmo, bod na čáře nebo roh razítka; čára drží směr po 15° (Shift jen vodorovně / svisle), tečkované
+  pomocné čáry vedou vodorovně a svisle od bodů kresby. Tracker u kurzoru ukazuje délku a úhel – přesnou délku
+  napiš číslem a potvrď Enter. Volná délka se zaokrouhluje po 0,5 mm; Alt přichycení vypne. Text se srovná
+  i účařím, středem nebo horní hranou s jiným textem, takže písma různých velikostí sedí na jedné lince.
 - **Razítko – zkušebně `?flags=v3b`:** v panelu výkresu **Nové razítko** (šířka a výška, *Vytvořit*) založí prázdné
-  razítko rovnou na výkres a otevře editor. V editoru *Náhled na listu* A4 / A3 (a *Na šířku*) ukáže razítko
-  vpravo dole na obrysu listu – jen náhled. Při vkládání a posouvání textu se objeví čárkované **vodítko**, když
-  se vložný bod srovná s jiným textem, s koncem čáry nebo s rohem razítka; text se na něj přichytí. Vybraný text,
+  razítko rovnou na výkres a otevře editor. Editor ukazuje celý list (formát výkresu); *Náhled na listu* A4 / A3
+  a *Na šířku* ho přepnou – razítko je vpravo dole, jen náhled. Vybraný text,
   čára nebo obdélník (i víc najednou) má v info boxu **Posun o** (mm papíru, pamatuje se) a tlačítka ↑ ↓ ← →
   – opakovaný posun dá vždy stejný výsledek. Šipky na klávesnici posunou o 0,5 mm, se Shiftem o hodnotu z pole.
 - **Text na výkrese**: vlevo v okně výkresu nástroje Výběr, **Text**, Čára a Obdélník.

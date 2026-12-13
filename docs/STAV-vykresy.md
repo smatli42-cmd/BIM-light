@@ -140,17 +140,28 @@ V3:
     neposune. Smazaná čára smaže i své kóty; duplikát razítka je zkopíruje. Zámek kóty jako v Revitu zatím není. → `sheet/block-dims.test.ts`, e2e.
 14. **V3b – kóty se chytí všude** (připomínka 2026-12-13): konec a roh, čára kdekoli po délce (odkaz = bližší
     konec úseku), text klikem do textu (vložný bod; jeho bod už nepřebije čáru vedle), okraj razítka; osa kóty
-    podle polohy kurzoru jako v Revitu. Značka přichycení = služba 2D kresby na papíře (`resolveSectionSnap`,
-    `drawSnapMark`). → `sheet/block-dim-pick.test.ts`, e2e.
+    podle polohy kurzoru jako v Revitu. Přichycení a značka = společná služba (bod 18). → `sheet/block-dim-pick.test.ts`, e2e.
 15. **V3b – Nové razítko** = `titleBlock.create › sheetId` (jeden krok Zpět); výchozí 180 × 40 mm. **Náhled na
-    listu** jen v editoru (A4 / A3, na šířku), formát dat se nemění; razítko vpravo dole v rámečku.
-16. **V3b – vodítka textu**: vložný bod textu se srovná zvlášť v x a y s úchyty kresby razítka a rohy razítka
-    (tolerance jako přichycení, 10 px); přichycení k čáře má přednost. Jen texty (čára a obdélník ne).
+    listu** jen v editoru (A4 / A3, na šířku), formát dat se nemění; razítko vpravo dole v rámečku. Editor se
+    otevře rovnou na celém listu ve formátu výkresu, ze kterého se otevřel (bez výkresu A3 na šířku).
+16. **V3b – zarovnání textů** (připomínka 2026-12-13): řádky účaří, středu výšky a horní hrany každého textu;
+    vkládaný / tažený text se srovná svým účařím (středem, horní hranou) – písma různých výšek na jednu linku.
+    Je to část společné služby (`snap/text-rows.ts`), platí i pro body čar. → `snap/paper-snap.test.ts`.
 17. **V3b – posun o zadaný rozměr** (pokyn 2026-12-13: absolutní X / Y ne, uživatel souřadnice nezná): v info
     boxu kresby razítka / listu pole *Posun o* (výchozí 5 mm, pamatuje se v otevřeném programu) a ↑ ↓ ← →;
     šipky na klávesnici 0,5 mm, Shift = hodnota z pole. Příkaz je stávající `selection.move › draftIds` (zámek
     hlídá); nástroj Posun s napsanou vzdáleností editor razítka zatím nemá. Dotaz `titleBlock.list` vrací `at`
     (první úchyt) pro AI.
+18. **Kreslení na papíře = služba z půdorysu** (pokyn 2026-12-13, základ 20: „standardy běžné při kreslení 2D“):
+    razítko i výkres přichytávají přes `resolveSnap` (`ui/sheet/paper-snap.ts`), ne přes přichycení řezu.
+    Konec, střed, průsečík, kolmo, na čáře, roh razítka / rámečku; čára drží směr (kroky 15°, Shift 0 / 90°,
+    rovnoběžně a kolmo k čarám kresby), pomocné čáry vodorovně a svisle od bodů kresby; značka a pomocné čáry
+    vykresluje stejná funkce jako půdorys (`drawSnapMarker`, `drawGuideLines`). Rozšíření služby pro papír:
+    `roundStep` (volná délka a bod po 0,5 mm místo 10 mm), řádky textů, popisek „vložný bod textu“ / „roh
+    razítka“, délka v trackeru na desetiny (`DraftHost.fine`). Tracker ukazuje jen délku a úhel (x, y ne).
+    Tah úchytu konce čáry drží směr od druhého konce. Text se vybere i klikem kolem rámečku v toleranci
+    (i v půdorysu). Vodítka od bodu „podrženého kurzorem“ (AutoCAD) a dočasné kóty u 2D kresby služba zatím
+    nemá ani v půdorysu – patří do obecného standardu kreslení (souběžná session), ne do editoru razítka.
 
 V2:
 

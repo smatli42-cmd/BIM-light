@@ -13,11 +13,10 @@ import {
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { PAPER_BG } from '../../render/paper.ts';
-import { AUX, SELECT } from '../../render/overlay.ts';
+import { AUX, drawSnapMarker, SELECT } from '../../render/overlay.ts';
 import { drawDrawing, drawPrimitive, type RenderContext } from '../../render/primitives.ts';
 import type { BlockInput } from './block-input.ts';
 import { paintImages } from './paper-images.ts';
-import { drawSnapMark } from '../section/snap-mark.ts';
 
 /** Barvy obrazovky (ne výkresu): stůl, prázdné pole, obdélník loga. */
 const SCREEN = {
@@ -104,7 +103,7 @@ function paintDims(r: RenderContext, s: Session, input: BlockInput) {
     r.ctx.fill();
   }
   const mark = input.mode === 'dim' ? input.dims.hoverMark() : null;
-  if (mark) drawSnapMark(r, input.v, mark.point, mark);
+  if (mark) drawSnapMarker(r.ctx, input.v.toScreen(mark.point), mark.label);
 }
 
 /** Celý editor razítka na plátno. */

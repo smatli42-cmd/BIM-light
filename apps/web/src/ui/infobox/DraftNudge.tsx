@@ -33,17 +33,19 @@ export function DraftNudge({ s, items }: { s: Session; items: readonly DraftItem
       </label>
       <div class="pi-row">
         <span class="pi-label">Posunout</span>
-        {BUTTONS.map(([dir, icon, title]) => (
-          <button
-            key={dir}
-            type="button"
-            title={`${title} o ${by} mm (šipky na klávesnici: 0,5 mm, se Shiftem o ${by} mm)`}
-            data-testid={`draft-nudge-${dir}`}
-            onClick={() => nudgeDrafts(s, ids, dir, by)}
-          >
-            {icon}
-          </button>
-        ))}
+        <span style={{ display: 'flex', gap: '4px' }}>
+          {BUTTONS.map(([dir, icon, title]) => (
+            <button
+              key={dir}
+              type="button"
+              title={`${title} o ${by} mm (šipky na klávesnici: 0,5 mm, se Shiftem o ${by} mm)`}
+              data-testid={`draft-nudge-${dir}`}
+              onClick={() => nudgeDrafts(s, ids, dir, by)}
+            >
+              {icon}
+            </button>
+          ))}
+        </span>
       </div>
     </div>
   );

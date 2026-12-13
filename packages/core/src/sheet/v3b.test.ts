@@ -1,8 +1,8 @@
 // V3b – razítko (připomínky uživatele 2026-12-13): nové prázdné razítko rovnou na výkres, posun o zadaný rozměr
-// (selection.move), vodítka zarovnání a náhled razítka na listu A4 / A3. Ukázková data jsou vymyšlená.
+// (selection.move) a náhled razítka na listu A4 / A3. Ukázková data jsou vymyšlená.
 import { describe, expect, it } from 'vitest';
 import { houseEditor } from '../draw-cache/house.ts';
-import { alignPoint, blockOnSheet } from './paper-align.ts';
+import { blockOnSheet } from './paper-align.ts';
 
 const T = 'připomínka uživatele 2026-12-13 / V3b';
 
@@ -53,21 +53,6 @@ describe('V3b – razítko', () => {
     expect(s.editor.model.drafts[line]?.shape).toMatchObject({ a: { x: 8.5, y: 0 }, b: { x: 8.5, y: 25 } });
     s.run('draft.update', { draftIds: [line], locked: true });
     expect(s.editor.execute('selection.move', { draftIds: [line], vector: { x: 1, y: 0 } }).ok).toBe(false);
-  });
-
-  it(`${T}: vodítka – bod se srovná zvlášť v x a v y s nejbližším bodem do tolerance`, () => {
-    const r = alignPoint(
-      { x: 30.4, y: 9.2 },
-      [
-        { x: 30, y: 2 },
-        { x: 70, y: 9 },
-        { x: 100, y: 50 },
-      ],
-      1,
-    );
-    expect(r.point).toEqual({ x: 30, y: 9 });
-    expect(r.guides).toHaveLength(2);
-    expect(alignPoint({ x: 50, y: 30 }, [{ x: 30, y: 2 }], 1).guides).toHaveLength(0);
   });
 
   it(`${T}: náhled razítka 180 × 20 na A4 na výšku – papír a rámeček v souřadnicích razítka`, () => {

@@ -32,6 +32,8 @@ export interface SnapDraft {
   readonly segments: readonly Path[];
   readonly points: readonly Vec2[];
   readonly centers: readonly Vec2[];
+  /** Popisek bodů místo „konec čáry“ (vložný bod textu, roh razítka). */
+  readonly label?: string;
 }
 
 const LABELS: Partial<Record<SnapCandidateKind, string>> = {
@@ -64,6 +66,7 @@ export function snapDrafts(model: Model, owner: DraftOwner, exclude?: ReadonlySe
         segments: shapeSegments(s),
         points: s.kind === 'circle' ? [] : round ? pts.slice(0, 2) : pts,
         centers: round ? [s.center] : [],
+        ...((s.kind === 'text' || s.kind === 'label') && { label: 'vložný bod textu' }),
       };
     });
 }
@@ -78,7 +81,8 @@ function foot(e: Path, from: Vec2): Vec2 | null {
 function oneDraft(d: SnapDraft, raw: Vec2, tol: number, from: Vec2 | null): SnapCandidate[] {
   const out: SnapCandidate[] = [];
   const near = (p: Vec2) => dist(p, raw) <= tol;
-  for (const p of d.points) if (near(p)) out.push(make(p, 'endpoint', d.ownerId));
+  for (const p of d.points)
+    if (near(p)) out.push({ ...make(p, 'endpoint', d.ownerId), ...(d.label && { label: d.label }) });
   for (const c of d.centers) if (near(c)) out.push(make(c, 'center', d.ownerId));
   for (const e of d.segments) {
     const m = pointAt(e, 0.5);

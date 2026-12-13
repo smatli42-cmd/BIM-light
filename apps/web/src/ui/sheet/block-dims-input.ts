@@ -1,7 +1,7 @@
 // Kóty v editoru razítka (pokyn uživatele 2026-12-13, Revit – kóty v rodině razítka; V3b): nástroj Kóta = klik
 // na bod, čáru (kdekoli po délce), text nebo okraj razítka, klik na druhý, třetí klik umístí kótovací čáru (osa
 // podle polohy kurzoru, blockDimFromPicks). Přichycení a značka jsou stejná služba jako u 2D kresby na papíře
-// (resolveSectionSnap + drawSnapMark, základ 20). Klik na kótu ji vybere, Delete smaže, dvojklik nebo Enter
+// (paper-snap.ts → resolveSnap, značka jako v půdorysu – základ 20). Klik na kótu ji vybere, Delete smaže, dvojklik nebo Enter
 // otevře pole čísla (titleBlock.setDimValue posune navázanou kresbu) – v nástroji Výběr i Kóta.
 import {
   blockDimFromPicks,
@@ -9,16 +9,15 @@ import {
   blockDimPoints,
   blockDimValue,
   blockRefPoint,
-  draftEdges,
-  resolveSectionSnap,
   type BlockDim,
   type BlockDimPick,
-  type SectionSnapEdge,
-  type SectionSnapResult,
+  type SnapResult,
   type Vec2,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { SNAP_PX } from '../section/snap-mark.ts';
+import { snapLabel } from '../../interaction/tools/wall-chain.ts';
+import { paperSnap, type PaperRect } from './paper-snap.ts';
 import type { PaperViewport } from './sheet-render.ts';
 
 const distToSeg = (p: Vec2, a: Vec2, b: Vec2) => {
@@ -38,7 +37,7 @@ export class BlockDims {
   cur: Vec2 | null = null;
   /** Bod pod kurzorem, kam by se kóta chytila, a výsledek přichycení (značka). */
   hover: BlockDimPick | null = null;
-  snapRes: SectionSnapResult | null = null;
+  snapRes: SnapResult | null = null;
   /** Vybraná kóta (výběr). */
   selected: string | null = null;
 
@@ -47,7 +46,7 @@ export class BlockDims {
     private readonly blockId: string,
     private readonly v: PaperViewport,
     /** Obrys razítka pro přichycení. */
-    private readonly outline: () => SectionSnapEdge[],
+    private readonly outline: () => PaperRect | null,
   ) {}
 
   private get block() {
@@ -57,9 +56,9 @@ export class BlockDims {
   /** Přichycení (služba 2D kresby na papíře) a co kóta v tom bodě chytí. */
   private pickAt(raw: Vec2): BlockDimPick | null {
     const owner = { kind: 'titleBlock' as const, titleBlockId: this.blockId };
-    const edges = [...draftEdges(this.s.model, owner), ...this.outline()];
-    this.snapRes = resolveSectionSnap(edges, raw, this.v.px(SNAP_PX), { from: null, ortho: false });
-    const p = this.snapRes.snapped ? this.snapRes.point : raw;
+    const px = (n: number) => this.v.px(n);
+    this.snapRes = paperSnap(this.s.model, owner, this.outline(), px, raw);
+    const p = this.snapRes.snap ? this.snapRes.point : raw;
     return blockDimPick(this.s.model, this.blockId, p, this.v.px(SNAP_PX));
   }
 
@@ -85,17 +84,18 @@ export class BlockDims {
   }
 
   /** Značka přichycení: na bodě, na který se kóta doopravdy naváže (u čáry její bližší konec). */
-  hoverMark(): SectionSnapResult | null {
+  hoverMark(): { point: Vec2; label: string } | null {
     const h = this.hover;
     const b = this.block;
     if (!h || !b) return null;
     const ref = h.refs[0];
     const at = (ref && blockRefPoint(this.s.model, b, ref)) ?? h.at;
     const snap = this.snapRes;
-    if (snap?.snapped && Math.hypot(snap.point.x - at.x, snap.point.y - at.y) < 1e-6) return snap;
+    if (snap?.snap && Math.hypot(snap.point.x - at.x, snap.point.y - at.y) < 1e-6)
+      return { point: at, label: snapLabel(snap) };
     const text = ref?.kind === 'draft' && this.s.model.drafts[ref.draftId]?.shape.kind === 'text';
     const label = ref?.kind === 'edge' ? 'okraj razítka' : text ? 'vložný bod textu' : 'konec čáry';
-    return { point: at, label, snapped: true };
+    return { point: at, label };
   }
 
   move(p: Vec2) {

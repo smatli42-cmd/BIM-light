@@ -26,7 +26,9 @@ async function blockPoint(page: Page, x: number, y: number) {
   return { x: box.x + v.ox + x * v.s, y: box.y + v.oy - y * v.s };
 }
 
-test(`${T}: Nové razítko 150 × 30, náhled na A3, vodítko textu a posun o rozměr`, async ({ page }) => {
+test(`${T}: Nové razítko 150 × 30, celý list, čára drží směr, vodítko textu a posun o rozměr`, async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1700, height: 1000 });
   await page.goto('./?flags=v3b&ukazka=vykresy');
   await page.waitForFunction(() => !!window.__bim);
@@ -46,23 +48,45 @@ test(`${T}: Nové razítko 150 × 30, náhled na A3, vodítko textu a posun o ro
   const blockId = sheet.titleBlockId;
   expect(m.titleBlocks[blockId]).toMatchObject({ width: 150, height: 30 });
 
-  // Náhled na listu A3: přiblíží se na celý list (menší měřítko zobrazení).
-  const scale = async () =>
-    (JSON.parse((await page.getByTestId('title-block-canvas').getAttribute('data-view'))!) as { s: number })
-      .s;
-  const s0 = await scale();
-  await page.getByTestId('title-block-preview').selectOption('A3');
-  await expect.poll(scale).toBeLessThan(s0 / 2);
-  await page.getByTestId('title-block-preview').selectOption('');
+  // Celý list (připomínka 2026-12-13): editor se otevře na celém listu výkresu, A4 se přiblíží víc.
+  const view = async () =>
+    JSON.parse((await page.getByTestId('title-block-canvas').getAttribute('data-view'))!) as { s: number };
+  const box = (await page.getByTestId('title-block-canvas').boundingBox())!;
+  const f = (await model(page)).sheets[sheet.id] as unknown as {
+    format: { key: string; landscape: boolean };
+  };
+  const wide = f.format.key === 'A3' ? 420 : 297;
+  const paper = f.format.landscape ? { w: wide, h: wide === 420 ? 297 : 210 } : { w: 297, h: 420 };
+  const s0 = (await view()).s;
+  expect(s0 * Math.min(paper.w, paper.h)).toBeLessThanOrEqual(Math.max(box.width, box.height));
+  expect(s0 * 150).toBeLessThan(box.width * 0.75);
+  await page.getByTestId('title-block-preview').selectOption('A4');
+  await expect.poll(async () => (await view()).s).toBeGreaterThan(s0);
 
-  // Dva texty: druhý (kurzor o ~0,5 mm vedle) se srovná na vodítko s vložným bodem prvního – stejné x.
+  // Čára drží směr: kurzor o 1 mm výš na 60 mm délky → vodorovná čára (polární krok, standard 2D kreslení).
+  const lines = async () =>
+    Object.values((await model(page)).drafts).filter(
+      (d) => d.owner.titleBlockId === blockId && d.shape.kind === 'line',
+    ) as unknown as { shape: { a: { y: number }; b: { y: number } } }[];
+  await page.getByTestId('title-block-tool-line').click();
+  const la = await blockPoint(page, 40, 20);
+  await page.mouse.click(la.x, la.y);
+  const lb = await blockPoint(page, 100, 21);
+  await page.mouse.move(lb.x, lb.y, { steps: 4 });
+  await page.mouse.click(lb.x, lb.y);
+  await page.keyboard.press('Escape');
+  await expect.poll(async () => (await lines()).length).toBe(1);
+  const ln = (await lines())[0]!.shape;
+  expect(ln.b.y).toBeCloseTo(ln.a.y, 6);
+
+  // Dva texty: druhý (kurzor o 1 mm vedle) se srovná na vodítko s vložným bodem prvního – stejné x.
   const texts = async () =>
     Object.values((await model(page)).drafts).filter(
       (d) => d.owner.titleBlockId === blockId && d.shape.kind === 'text',
     );
   for (const [x, y, label] of [
-    [20, 10, 'První'],
-    [20.4, 20, 'Druhý'],
+    [20, 8, 'První'],
+    [21, 14, 'Druhý'],
   ] as const) {
     await page.getByTestId('title-block-tool-text').click();
     const p = await blockPoint(page, x, y);

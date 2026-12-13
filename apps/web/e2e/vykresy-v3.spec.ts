@@ -168,13 +168,15 @@ test(`pokyn uživatele 2026-12-13 / kóty v razítku: délka číslem, tracker, 
       .map((d) => d.shape as unknown as Line);
   const before = (await lines()).length;
 
-  // Čára: první bod, směr myší, délka 12 z klávesnice; tracker ukazuje délku i souřadnice.
+  // Čára: první bod, směr myší, délka 12 z klávesnice; tracker ukazuje délku a úhel, souřadnice x, y ne
+  // (připomínka uživatele 2026-12-13).
   await page.getByTestId('title-block-tool-line').click();
   const a = await blockPoint(page, 150, 3);
   await page.mouse.click(a.x, a.y);
   const dir = await blockPoint(page, 158, 3);
   await page.mouse.move(dir.x, dir.y, { steps: 3 });
-  await expect(page.getByTestId('title-block-tracker-x')).toBeVisible();
+  await expect(page.getByTestId('title-block-tracker-Délka')).toHaveText(/Délka \d/);
+  await expect(page.getByTestId('title-block-tracker-x')).toHaveCount(0);
   await page.keyboard.type('12');
   await page.keyboard.press('Enter');
   await expect.poll(async () => (await lines()).length).toBe(before + 1);
