@@ -101,8 +101,12 @@ function doubled(n: SpaceNode, path: readonly number[]): boolean {
   return x?.kind === 'split' && x.double !== undefined;
 }
 
-export function generateBoards(p: CorpusParams, spaces: SpaceNode, roles: Roles): Gen[] {
-  const t: Thick = (r) => roleThickness(roles, r);
+/**
+ * Vygenerované dílce. `noBack` = záda smazaná (korpus bez zad, E4a): dno, strop, police a zásuvky jdou
+ * do plné hloubky, bez mezery po zádech.
+ */
+export function generateBoards(p: CorpusParams, spaces: SpaceNode, roles: Roles, noBack = false): Gen[] {
+  const t: Thick = (r) => (noBack && r === 'back' ? 0 : roleThickness(roles, r));
   const base: Ctx = { p, t, y0: hasFront(spaces) ? t('door') : 0, D: p.depth };
   const lay = layoutSpaces(p, spaces, t);
   // Čela končí na své desce (u zdvojené na té své – připomínka uživatele 2026-12-11 / 8).
@@ -188,9 +192,10 @@ export function rebuildCabinet(
 ): Cabinet {
   const was = c.spaces ? c.boards : c.boards.filter((b) => b.gen);
   // Zamčené dílce se při změně rozměrů nebo tloušťky korpusu posunou a natáhnou s ním (follow.ts).
+  const noBack = (c.removed ?? []).includes('back');
   const gen = {
-    from: (p: CorpusParams, s: SpaceNode) => generateBoards(p, s, fromRoles),
-    to: (p: CorpusParams, s: SpaceNode) => generateBoards(p, s, c.roles),
+    from: (p: CorpusParams, s: SpaceNode) => generateBoards(p, s, fromRoles, noBack),
+    to: (p: CorpusParams, s: SpaceNode) => generateBoards(p, s, c.roles, noBack),
     rolesChanged: fromRoles !== c.roles,
   };
   const old = c.spaces ? followCorpus(was, c.corpus, corpus, spaces, gen) : was;
@@ -218,7 +223,9 @@ export function buildBoards(
 ): Board[] {
   const byGen = new Map(old.filter((b) => b.gen).map((b) => [b.gen as string, b]));
   const out: Board[] = [];
-  const fresh = generateBoards(p, spaces, roles).filter((g) => !removed.has(g.gen as string));
+  const fresh = generateBoards(p, spaces, roles, removed.has('back')).filter(
+    (g) => !removed.has(g.gen as string),
+  );
   const taken = [...old];
   for (const g of fresh) {
     const was = byGen.get(g.gen as string);

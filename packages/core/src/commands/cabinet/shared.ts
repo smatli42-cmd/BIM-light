@@ -116,11 +116,28 @@ export function defaultRoles(
   let m = model;
   const roles = {} as Record<BoardRole, RoleSpec>;
   for (const r of BOARD_ROLES) {
-    const got = ensureMaterial(m, ROLE_MATERIAL_KEYS[r], newId);
+    // Sklo a zrcadlo se načtou až s prvním skleněným dílcem (roleMaterial), ať běžná skříň projekt nezaplní.
+    const got = LAZY_ROLES.has(r) ? { model: m, id: null } : ensureMaterial(m, ROLE_MATERIAL_KEYS[r], newId);
     m = got.model;
     roles[r] = { ...ROLE_DEFAULTS[r], materialId: got.id };
   }
   return { model: m, roles };
+}
+
+const LAZY_ROLES: ReadonlySet<BoardRole> = new Set(['mirror', 'glass']);
+
+/** Skříň s nastavením role a jejím materiálem z knihovny (role chybí nebo nemá materiál – E4b, E4c). */
+export function withRoleMaterial(
+  model: Model,
+  c: Cabinet,
+  role: BoardRole,
+  newId: IdGenerator,
+): { model: Model; cabinet: Cabinet } {
+  const spec = c.roles[role] as RoleSpec | undefined;
+  if (spec?.materialId) return { model, cabinet: c };
+  const got = ensureMaterial(model, ROLE_MATERIAL_KEYS[role], newId);
+  const roles = { ...c.roles, [role]: { ...ROLE_DEFAULTS[role], ...spec, materialId: got.id } };
+  return { model: got.model, cabinet: { ...c, roles } };
 }
 
 export function checkCorpus(p: CorpusParams, roles: Readonly<Record<BoardRole, RoleSpec>>): void {

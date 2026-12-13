@@ -29,7 +29,10 @@ describe('E3 – šablony', () => {
       f.run('cabinet.fromTemplate', { cabinetId: id, template: t.key });
       const k = cabinetBox(c());
       expect([k.dx, k.dz, c().position]).toEqual([t.width, t.height, { x: 500, y: 300 }]);
-      expect(cabinetTemplatePreview(t).spaces.length).toBeGreaterThan(0);
+      // Skříň z dílců (police, deska na stěnu – E4b) má v náhledu dílce místo přihrádek.
+      const pv = cabinetTemplatePreview(t);
+      if (t.parts) expect(pv.bars).toHaveLength(t.parts.length);
+      else expect(pv.spaces.length).toBeGreaterThan(0);
     });
 
   it(`${P}: šatní skříň má tyč a madla; horní kuchyňská 1450 mm nad podlahou; Zpět vrátí původní skříň`, () => {

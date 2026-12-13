@@ -268,6 +268,9 @@ const STEPS: Migrations = {
   // 101 → 102 (vývojová fáze): nábytek E4e – prázdný seznam `worktops` (pracovní desky); výřezy `cutouts`
   // (i tvar polygon s `points`), poloha úchytky (`handle.orient`, `place`, `side`, `edge`) – nic se nepřevádí.
   101: (data) => withWorktops(data),
+  // 102 → 103 (vývojová fáze, bez převodu): nábytek E4a–c – role obkladová deska, zrcadlo a sklo, kování
+  // `Cabinet.fittings`, prosklená dvířka `CabinetSpace.glazing`, tabulka rozpětí `shelfSpans` – vše volitelné.
+  102: (data) => data,
 };
 
 /**

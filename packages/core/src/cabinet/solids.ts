@@ -12,7 +12,9 @@ import { clipBoxByRoof } from './clip.ts';
 import { coverPieces, type CoverPiece } from './cover.ts';
 import { cabinetHandles } from './handles.ts';
 import { cabinetRails } from './rails.ts';
-import { boardBox, boxOutline, cabinetFrame } from './frame.ts';
+import { boardBox, boxOutline, cabinetFrame, type CabinetFrame } from './frame.ts';
+import { FITTING_PREFIX, fittingItems } from './fittings.ts';
+import { glazedPieces, glazingOf, type CabinetGlazing } from './glazing.ts';
 import { boardMaterialId } from './materials.ts';
 import { lowered, slopeFaces, slopeOf } from './slope.ts';
 import type { Board, Cabinet } from './types.ts';
@@ -38,6 +40,8 @@ export function boardSolids(
   const z0 = f.z0 + k.z;
   const r = clipBoxByRoof(boxOutline(f, k), z0, z0 + k.dz, roof);
   const materialId = boardMaterialId(c, b);
+  const glazing = glazingOf(c, b);
+  if (glazing) return glazedSolids(f, c, b, glazing, roof);
   if (b.cutouts?.length)
     return boardCutoutFaces(f, b).map((faces, i) => ({
       faces,
@@ -53,6 +57,30 @@ export function boardSolids(
     materialId,
     clipped: r.cut,
   }));
+}
+
+/** Prosklená dvířka (E4c): vlysy v materiálu dvířek a sklo v ose materiálem skla; klíče `board:<id>`, `:2`… */
+function glazedSolids(
+  f: CabinetFrame,
+  c: Cabinet,
+  b: Board,
+  g: CabinetGlazing,
+  roof: readonly RoofFace[],
+): CabinetSolid[] {
+  const own = boardMaterialId(c, b);
+  const glass = g.materialId ?? c.roles.glass?.materialId ?? null;
+  let n = 0;
+  return glazedPieces(b, g).flatMap(({ part, box }) => {
+    const z0 = f.z0 + box.z;
+    const r = clipBoxByRoof(boxOutline(f, box), z0, z0 + box.dz, roof);
+    return r.pieces.map((faces) => ({
+      faces,
+      key: n++ ? `board:${b.id}:${n}` : `board:${b.id}`,
+      boardId: b.id,
+      materialId: part === 'glass' ? glass : own,
+      clipped: r.cut,
+    }));
+  });
 }
 
 /** Dílec s kladnými rozměry (jen ten má těleso). */
@@ -122,6 +150,13 @@ function handleSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[]
   const items = [
     ...cabinetHandles(c).map((h) => ({ id: `handle:${h.frontId}`, box: h.box })),
     ...cabinetRails(c).map((r) => ({ id: `rail:${r.key}`, box: r.box })),
+    // Kování na dílcích (E4b): každý kvádr položky zvlášť, klíč `fit:<id>:<položka>` (výběr v editoru).
+    ...fittingItems(c).flatMap((it) =>
+      it.boxes.map((box, j) => ({
+        id: `${FITTING_PREFIX}${it.fittingId}:${it.index}${j ? `.${j}` : ''}`,
+        box,
+      })),
+    ),
   ];
   return items.flatMap((h) => {
     if (!h.box) return [];

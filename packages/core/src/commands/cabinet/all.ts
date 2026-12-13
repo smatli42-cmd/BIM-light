@@ -6,6 +6,13 @@ import { cabinetCreateDrawingViews, cabinetSetViewChains } from './drawing.ts';
 import { cabinetFitFillers } from './fillers.ts';
 import { cabinetDoubleBar } from './spaces-double.ts';
 import { cabinetSetHandle } from './handle.ts';
+import { cabinetSetGlazing } from './glazing.ts';
+import {
+  cabinetAddFitting,
+  cabinetRemoveFitting,
+  cabinetSetShelfSpans,
+  cabinetUpdateFitting,
+} from './fittings.ts';
 import {
   cabinetAddDim,
   cabinetSetDim,
@@ -50,4 +57,9 @@ export const CABINET_COMMANDS = [
   cabinetResetAutoDims,
   cabinetPaint,
   cabinetFromTemplate,
+  cabinetSetGlazing,
+  cabinetAddFitting,
+  cabinetUpdateFitting,
+  cabinetRemoveFitting,
+  cabinetSetShelfSpans,
 ] as const;

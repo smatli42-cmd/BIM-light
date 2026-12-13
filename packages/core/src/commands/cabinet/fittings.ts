@@ -1,0 +1,155 @@
+// Kování na dílcích skříně (navrh-editor-skrine 7.2 body 1–2, E4b): přidat, upravit a odebrat konzole, trny,
+// háčky, věšákovou lištu a úchyt zrcadla; tabulka rozpětí polic projektu (hláška průhybu). Jeden krok Zpět.
+import {
+  FITTING_KINDS,
+  nextFittingId,
+  type CabinetFitting,
+  type FittingKind,
+} from '../../cabinet/fittings.ts';
+import { SHELF_MATERIALS, type ShelfSpanRule } from '../../cabinet/spans.ts';
+import type { Id } from '../../ids/index.ts';
+import { S, type JsonSchema } from '../schema.ts';
+import { defineCommand, fail } from '../types.ts';
+import { cabinetOf, GROUP, putCabinet } from './shared.ts';
+
+type Fields = Partial<Omit<CabinetFitting, 'id' | 'kind'>>;
+
+const orNull = (x: JsonSchema): JsonSchema => ({ oneOf: [x, { type: 'null' }] });
+const FIELDS: Record<string, JsonSchema> = {
+  host: { type: 'string', description: 'id dílce, na kterém kování je (police, obkladová deska, zrcadlo)' },
+  count: orNull(
+    S.number(
+      'počet: konzole / trny (null = podle rozpětí, 2 + další od 800 mm), háčky v řadě, úchyty zrcadla',
+      {
+        minimum: 1,
+        maximum: 50,
+      },
+    ),
+  ),
+  x: orNull(
+    S.number('háček, lišta: x levého okraje první položky v soustavě skříně (null = na střed dílce)'),
+  ),
+  z: orNull(S.number('háček, lišta: výška osy od spodku skříně (null = ve ¾ výšky dílce)')),
+  spacing: orNull(S.number('háčky: rozteč os (mm, výchozí 150)', { minimum: 20, maximum: 2000 })),
+  length: orNull(S.number('věšáková lišta: délka (mm, výchozí 600)', { minimum: 50, maximum: 5000 })),
+};
+const KEYS = ['count', 'x', 'z', 'spacing', 'length'] as const;
+
+/** Kování s novými hodnotami: null pole odebere (výchozí), čísla zaokrouhlí na mm. */
+function merged(f: CabinetFitting, p: Fields & Record<string, unknown>): CabinetFitting {
+  const out: Record<string, unknown> = { id: f.id, kind: f.kind, host: p.host ?? f.host };
+  for (const k of KEYS) {
+    const v = p[k] === undefined ? f[k] : p[k];
+    if (typeof v === 'number') out[k] = Math.round(v);
+  }
+  return out as unknown as CabinetFitting;
+}
+
+function checkHost(c: ReturnType<typeof cabinetOf>, host: string | undefined): void {
+  if (host !== undefined && !c.boards.some((b) => b.id === host))
+    fail('not-found', `Dílec ${host} ve skříni není`);
+}
+
+export const cabinetAddFitting = defineCommand<Fields & { cabinetId: Id; kind: FittingKind; host: string }>({
+  name: 'cabinet.addFitting',
+  label: 'Přidat kování',
+  description:
+    'Přidá kování na dílec host skříně cabinetId: kind bracket = konzole police (2 ks, další od rozpětí ' +
+    '800 mm, 100 mm od konců), pin = skryté kování plovoucí police (trny), hook = háčky v řadě (count, ' +
+    'spacing, x, z), hangerRail = věšáková lišta (length, x, z), mirrorClip = úchyty zrcadla (host = ' +
+    'zrcadlo, count 2 / 4 / 6). Kování se kreslí jako malá tělesa a v legendě je řádek kování; vrací id ' +
+    'kování v cabinet.parts › fittings.',
+  group: GROUP,
+  examples: [
+    { cabinetId: '<id skříně>', kind: 'hook', host: 'd1', count: 4, spacing: 150, z: 1300 },
+    { cabinetId: '<id skříně>', kind: 'bracket', host: 'd3' },
+  ],
+  params: S.object({ cabinetId: S.id, kind: S.enumOf(FITTING_KINDS, 'druh kování'), ...FIELDS }, [
+    'cabinetId',
+    'kind',
+    'host',
+  ]),
+  run(model, { cabinetId, kind, ...p }) {
+    const c = cabinetOf(model, cabinetId);
+    checkHost(c, p.host);
+    const f = merged({ id: nextFittingId(c.fittings), kind, host: p.host }, p);
+    return { model: putCabinet(model, { ...c, fittings: [...(c.fittings ?? []), f] }) };
+  },
+});
+
+export const cabinetUpdateFitting = defineCommand<Fields & { cabinetId: Id; fittingId: string }>({
+  name: 'cabinet.updateFitting',
+  label: 'Upravit kování',
+  description:
+    'Změní kování fittingId skříně cabinetId: hostitelský dílec, počet, polohu x / z, rozteč háčků nebo ' +
+    'délku lišty; null = výchozí hodnota (konzole podle rozpětí, háček na střed dílce).',
+  group: GROUP,
+  params: S.object(
+    { cabinetId: S.id, fittingId: { type: 'string', description: 'id kování (k1…)' }, ...FIELDS },
+    ['cabinetId', 'fittingId'],
+  ),
+  run(model, { cabinetId, fittingId, ...p }) {
+    const c = cabinetOf(model, cabinetId);
+    const f =
+      c.fittings?.find((x) => x.id === fittingId) ?? fail('not-found', `Kování ${fittingId} ve skříni není`);
+    checkHost(c, p.host);
+    const fittings = (c.fittings ?? []).map((x) => (x.id === fittingId ? merged(f, p) : x));
+    return { model: putCabinet(model, { ...c, fittings }) };
+  },
+});
+
+export const cabinetRemoveFitting = defineCommand<{ cabinetId: Id; fittingIds: string[] }>({
+  name: 'cabinet.removeFitting',
+  label: 'Odebrat kování',
+  description: 'Odebere kování fittingIds ze skříně cabinetId.',
+  group: GROUP,
+  params: S.object(
+    { cabinetId: S.id, fittingIds: { type: 'array', items: { type: 'string' }, minItems: 1 } },
+    ['cabinetId', 'fittingIds'],
+  ),
+  run(model, { cabinetId, fittingIds }) {
+    const c = cabinetOf(model, cabinetId);
+    const gone = new Set(fittingIds);
+    for (const id of gone)
+      if (!c.fittings?.some((f) => f.id === id)) fail('not-found', `Kování ${id} ve skříni není`);
+    return {
+      model: putCabinet(model, { ...c, fittings: (c.fittings ?? []).filter((f) => !gone.has(f.id)) }),
+    };
+  },
+});
+
+export const cabinetSetShelfSpans = defineCommand<{ rules: ShelfSpanRule[] | null }>({
+  name: 'cabinet.setShelfSpans',
+  label: 'Tabulka rozpětí polic',
+  description:
+    'Nastaví tabulku rozpětí polic projektu (hláška průhybu, dotaz cabinet.shelfSpans): řádky material ' +
+    '(dtd, mdf, solid = masiv, glass = sklo), thickness (mm) a maxSpan = největší rozpětí mezi podporami ' +
+    '(mm). Police vezme řádek svého materiálu s největší tloušťkou do své tloušťky. null = výchozí tabulka ' +
+    '(DTD 18: 800, DTD 25: 1000, MDF 19: 750, masiv 20: 900, sklo 8: 600).',
+  group: GROUP,
+  params: S.object(
+    {
+      rules: {
+        oneOf: [
+          {
+            type: 'array',
+            items: S.object(
+              {
+                material: S.enumOf(SHELF_MATERIALS, 'materiál police'),
+                thickness: S.number('tloušťka (mm)', { minimum: 1 }),
+                maxSpan: S.number('největší rozpětí (mm)', { minimum: 50 }),
+              },
+              ['material', 'thickness', 'maxSpan'],
+            ),
+          },
+          { type: 'null' },
+        ],
+      },
+    },
+    ['rules'],
+  ),
+  run(model, { rules }) {
+    const { shelfSpans: _s, ...project } = model.project;
+    return { model: { ...model, project: rules ? { ...project, shelfSpans: rules } : project } };
+  },
+});

@@ -23,6 +23,10 @@ export const CABINET_PART_GROUPS: Readonly<Record<BoardRole, string>> = {
   shelfFixed: '4a police pevné',
   shelfAdjustable: '4b police nastavitelné (na kolících)',
   drawerBox: '5 korpusy zásuvek',
+  // E4b, E4c: deska na stěnu a sklo (sklo dvířek, skleněné police, zrcadlo).
+  panel: '1 korpus a záda',
+  glass: '2b sklo a zrcadla',
+  mirror: '2b sklo a zrcadla',
 };
 const FITTINGS = '6 kování';
 

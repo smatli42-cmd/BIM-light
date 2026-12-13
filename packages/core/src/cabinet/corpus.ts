@@ -87,19 +87,26 @@ export function carcass(ctx: Ctx): Omit<Board, 'id'>[] {
     side('bok pravý', p.width - s),
     flat('dno', p.plinth),
     ...topBoards(p, flat('strop', p.height - s)),
-    {
-      role: 'back',
-      name: 'záda',
-      gen: 'back',
-      orientation: 'front',
-      x: s,
-      y: D - backT,
-      z: p.plinth,
-      length: inner,
-      width: p.height - p.plinth,
-      thickness: backT,
-    },
+    // Korpus bez zad (E4a): tloušťka zad 0 = dno a strop do plné hloubky, záda nevzniknou.
+    ...(backT > 0 ? [back(ctx)] : []),
   ];
+}
+
+function back({ p, t, D }: Ctx): Omit<Board, 'id'> {
+  const s = t('carcass');
+  const backT = t('back');
+  return {
+    role: 'back',
+    name: 'záda',
+    gen: 'back',
+    orientation: 'front',
+    x: s,
+    y: D - backT,
+    z: p.plinth,
+    length: p.width - 2 * s,
+    width: p.height - p.plinth,
+    thickness: backT,
+  };
 }
 
 /**

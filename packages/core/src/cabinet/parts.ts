@@ -4,6 +4,7 @@ import { cutoutLabel } from '../cutout/outline.ts';
 import type { Model } from '../model/types.ts';
 import { boardMaterialId } from './materials.ts';
 import { boardDecor } from './palette.ts';
+import { glazedParts, glazingOf } from './glazing.ts';
 import { ROLE_NAMES } from './roles.ts';
 import { cabinetCut, cabinetSolids, hasVolume, type CabinetCut } from './solids.ts';
 import type { Board, BoardRole, Cabinet } from './types.ts';
@@ -63,7 +64,16 @@ export function cabinetParts(model: Model, c: Cabinet): PartRow[] {
   const cc = cabinetCut(model, c);
   const cut = clippedBoards(model, c, cc);
   const rows = new Map<string, { b: Board; ids: string[] }>();
-  for (const b of c.boards) {
+  // Prosklená dvířka (E4c): v legendě vlysy a sklo zvlášť (truhlářský kusovník).
+  const named = new WeakSet<Board>();
+  const pieces = c.boards.flatMap((b) => {
+    const g = glazingOf(c, b);
+    if (!g) return [b];
+    const parts = glazedParts(b, g);
+    for (const x of parts) named.add(x);
+    return parts;
+  });
+  for (const b of pieces) {
     const k = keyOf(model, c, b, cut.has(b.id));
     const row = rows.get(k);
     if (row) row.ids.push(b.id);
@@ -74,7 +84,8 @@ export function cabinetParts(model: Model, c: Cabinet): PartRow[] {
     const spec = c.roles[b.role];
     return {
       position: i + 1,
-      name: ids.length > 1 ? ROLE_NAMES[b.role] : b.name,
+      // Vlysy a sklo dvířek si název nechají (vlys svislý ×2), ostatní stejné dílce se jmenují rolí.
+      name: ids.length > 1 && !named.has(b) ? ROLE_NAMES[b.role] : b.name,
       role: b.role,
       materialId,
       material: (materialId && model.materials[materialId]?.name) || '',

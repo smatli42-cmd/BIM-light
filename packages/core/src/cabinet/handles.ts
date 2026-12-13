@@ -7,6 +7,8 @@ import { nodeAt } from '../panel-grid/edit.ts';
 import { frontSpacePath } from './fronts.ts';
 import { cabinetRails } from './rails.ts';
 import { boardBox, type LocalBox } from './frame.ts';
+import { fittingRows, type FittingKind } from './fittings.ts';
+import { glazingOf, hingeCount } from './glazing.ts';
 import { hingeEdges, isFront } from './roles.ts';
 import { spacesOf } from './spaces.ts';
 import type { Board, Cabinet, CabinetSpace } from './types.ts';
@@ -137,7 +139,7 @@ export function cabinetHandles(c: Cabinet): CabinetHandle[] {
 
 export interface FittingRow {
   readonly name: string;
-  readonly kind: CabinetHandleKind | 'rail' | 'pin';
+  readonly kind: CabinetHandleKind | FittingKind | 'rail' | 'glassHinge';
   readonly length: number;
   readonly count: number;
 }
@@ -167,5 +169,13 @@ export function cabinetFittings(c: Cabinet): FittingRow[] {
   const pins = 4 * c.boards.filter((b) => b.role === 'shelfAdjustable').length;
   if (pins)
     rows.set('pin', { name: 'Kolík police Ø 5 mm (řada děr po 32 mm)', kind: 'pin', length: 5, count: pins });
+  // Kování na dílcích a závěsy celoskleněných dvířek (E4b, E4c).
+  for (const f of fittingRows(c)) rows.set(`fit|${f.kind}|${f.length}`, f);
+  const glassHinges = c.boards.reduce(
+    (n, b) => n + (glazingOf(c, b)?.kind === 'frameless' ? hingeCount(boardBox(b).dz) : 0),
+    0,
+  );
+  if (glassHinges)
+    rows.set('glassHinge', { name: 'Závěs na sklo', kind: 'glassHinge', length: 0, count: glassHinges });
   return [...rows.values()];
 }

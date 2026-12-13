@@ -6,7 +6,7 @@ import { BOARD_ORIENTATIONS, DOOR_HINGES, type Board, type BoardRole } from '../
 import type { Id } from '../../ids/index.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { cabinetOf, checkMaterial, GROUP, putCabinet, ROLE_ENUM } from './shared.ts';
+import { cabinetOf, checkMaterial, GROUP, putCabinet, ROLE_ENUM, withRoleMaterial } from './shared.ts';
 import { LOCKING_FIELDS, nextBoardId, rebuildCabinet, spacesOf } from '../../cabinet/spaces.ts';
 import { withSpaces } from './spaces.ts';
 
@@ -100,9 +100,11 @@ export const cabinetAddBoard = defineCommand<NewBoard>({
       width: 1384,
     },
   ],
-  run(model, { cabinetId, ...p }) {
-    const c = cabinetOf(model, cabinetId);
-    checkMaterial(model, p.materialId);
+  run(model, { cabinetId, ...p }, ctx) {
+    // Obkladová deska, zrcadlo a sklo načtou materiál role z knihovny při prvním dílci (E4b).
+    const got = withRoleMaterial(model, cabinetOf(model, cabinetId), p.role, ctx.newId);
+    const c = got.cabinet;
+    checkMaterial(got.model, p.materialId);
     const id = nextBoardId(c.boards);
     const board: Board = {
       id,
@@ -118,7 +120,7 @@ export const cabinetAddBoard = defineCommand<NewBoard>({
       ...(p.materialId !== undefined ? { materialId: p.materialId } : {}),
       ...(p.hinge ? { hinge: p.hinge } : {}),
     };
-    return { model: putCabinet(model, { ...c, boards: [...c.boards, board] }) };
+    return { model: putCabinet(got.model, { ...c, boards: [...c.boards, board] }) };
   },
 });
 
@@ -126,7 +128,8 @@ export const cabinetDeleteBoards = defineCommand<{ cabinetId: Id; boardIds: stri
   name: 'cabinet.deleteBoards',
   label: 'Smazat dílce',
   description:
-    'Smaže dílce boardIds ze skříně cabinetId (poslední dílec smazat nejde – smaž celou skříň). Smazaný ' +
+    'Smaže dílce boardIds ze skříně cabinetId (poslední dílec smazat nejde – smaž celou skříň). Smazaná ' +
+    'záda = korpus bez zad: dno, strop a police jdou do plné hloubky. Smazaný ' +
     'dílec z přihrádek se při přestavbě nevrátí; vrátí ho nový obsah přihrádky (cabinet.setSpace).',
   group: GROUP,
   params: S.object({ cabinetId: S.id, boardIds: { type: 'array', items: { type: 'string' }, minItems: 1 } }, [
@@ -143,7 +146,12 @@ export const cabinetDeleteBoards = defineCommand<{ cabinetId: Id; boardIds: stri
     // Smazaný dílec z přihrádek si skříň pamatuje, ať ho přestavba nevrátí (základ 16).
     const keys = c.boards.filter((b) => gone.has(b.id) && b.gen).map((b) => b.gen as string);
     const removed = keys.length ? { removed: [...(c.removed ?? []), ...keys] } : {};
-    return { model: putCabinet(model, { ...c, boards, ...removed }) };
+    // Kování na smazaném dílci zmizí s ním (E4b).
+    const fittings = c.fittings?.filter((f) => !gone.has(f.host));
+    const next = { ...c, boards, ...removed, ...(fittings && { fittings }) };
+    // Smazaná záda (E4a): dno, strop a police se přestaví do plné hloubky.
+    const out = c.corpus && keys.includes('back') ? rebuildCabinet(next, c.corpus, spacesOf(c)) : next;
+    return { model: putCabinet(model, out) };
   },
 });
 
