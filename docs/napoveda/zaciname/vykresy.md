@@ -43,6 +43,14 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
 - **Razítko CZ** se vyplní samo: kancelář, hlavní projektant, stavba, investor, stupeň, část (složka), název
   a číslo výkresu, měřítko (víc měřítek = „dle výkresu“), formát, datum, „výkres X z Y“. Formát vybereš
   v záhlaví okna (A4 až A0, skládané A4×3 až A4×6, naležato).
+- **Vlastní razítko** (zkušebně `?flags=v3`): v panelu výkresu *Razítko* vyber *Razítko CZ*, *Razítko CZ –
+  studie* (úzký pruh dole) nebo vlastní razítko projektu. *Upravit* otevře editor razítka (vestavěné se nejdřív
+  zkopíruje do vlastního). Vlevo nástroje Čára, Obdélník, Šrafa, Text, **Pole** (klik → *Vložit pole* po
+  skupinách: Projekt, Stavba, …, Výkres) a **Logo** (tah = obdélník, obrázek se bere z ⌂ Informace o projektu ›
+  Zpracovatel › Logo). V textu jde pole napsat i rukou: `Měřítko: {Měřítko}`. Na plátně jsou vyplněné hodnoty,
+  *Ukázat názvy polí* ukáže názvy; žlutě = pole bez hodnoty (jen na obrazovce, na výkrese ne). Vybraný text
+  upravíš v info boxu vlevo, Delete ho smaže, Ctrl+Z vrátí. Razítko je ukotvené vpravo dole a platí pro všechny
+  formáty.
 
 ## Pro AI
 
@@ -50,9 +58,12 @@ Příkazy `sheetFolder.create / update / delete`, `sheet.create / update / move 
 `organizer.addView / removeView` (sloupec Pohledy; seznam v `sheet.list` › *views*), `sheet.cropDrawing`, `sheet.setDrawingTitle` (celý řádek s poli), `sheet.setTitlePos`, `sheet.setTitleTemplate`
 (ořez kresby; celý rozsah pohledu ukáže `sheet.drawings` › *box*)
 (i podlaží rovnou a do nového výkresu), `sheet.moveDrawing`, `sheet.removeDrawing`, `sheet.setDrawingTitle`;
-dotazy `sheet.list` a `sheet.drawings`.
+dotazy `sheet.list` a `sheet.drawings`. Razítko: `titleBlock.duplicate` (i rovnou na výkres › *sheetId*),
+`titleBlock.create / update / delete`, `titleBlock.addField`, kresba `draft.create › titleBlockId`, výběr
+`sheet.update › titleBlockId`; dotazy `titleBlock.list` a `titleBlock.fields`. Logo: `project.setInfo ›
+officeLogo` (data URL).
 
 ## Zatím ne
 
-Vlastní razítko kreslené v programu, text, legenda a výkaz na výkrese, *Nejmenší formát* a výkres atypu skříně
-(etapa V3); 3D pohled na výkrese; export do PDF a tisk až později.
+Text, legenda a výkaz na výkrese, seznam výkresů a *Nejmenší formát* (druhá část V3); výkres atypu skříně
+tlačítkem (N2b); 3D pohled na výkrese; razítko v šabloně a kancelářském standardu; export do PDF a tisk.
