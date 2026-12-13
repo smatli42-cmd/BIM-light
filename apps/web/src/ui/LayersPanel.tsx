@@ -4,8 +4,9 @@
 // (navrh-hladiny-kategorie 4.5, LayerTree.tsx) s oddílem Skupiny anotací.
 // Řídí okno, ve kterém se pracuje (jako Archicad / Revit): je-li aktivní 3D okno, mění vrstvy 3D pohledu
 // (view3d.setLayerState); s přepínačem srafy řez / pohled (section.setLayerState) a výkres obkladu
-// (roomElevation.setLayerState) v pracovním okně (H1c, připomínka 13. 12.); jinak aktivní půdorys (view.setLayerState). Režim „upravit kombinaci“ (✎ u stylu
-// v okně Nastavení zobrazení, SP1) píše do kombinace vrstev stylu (layerCombination.setStates).
+// (roomElevation.setLayerState) v pracovním okně (H1c, připomínka 13. 12.); jinak aktivní půdorys
+// (view.setLayerState). Režim „upravit kombinaci“ (✎ u stylu v okně Nastavení zobrazení, SP1) píše do
+// kombinace vrstev stylu (layerCombination.setStates).
 import {
   isViewModified,
   layerCounts,

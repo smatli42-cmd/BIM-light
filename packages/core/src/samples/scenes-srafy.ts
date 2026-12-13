@@ -44,7 +44,8 @@ export const SRAFY_VRSTVY_SCENE: Sample = {
     'obklad do 1,5 m (Obsah › Výkresy obkladu); půdorys ve stylu Projekt. Ve Vrstvách je kořen Šrafy › ' +
     'Šrafy řezu, Povrchové šrafy a Úpravy povrchů: povrchové jsou v tomto pohledu šedé (modrá tečka), klik ' +
     'na oko nabídne Normální / Šedá / Skrytá. Panel řídí okno, které je otevřené (půdorys, pohled, řez, ' +
-    'výkres obkladu). Šrafy řezu Skrytá = stěny jen s obrysem a výplní. Kombinace „Bez šraf“ skryje vše. Nastavení zobrazení › skupina Šrafy: vypni šrafy ve stylu (všechny ' +
+    'výkres obkladu). Šrafy řezu Skrytá = stěny jen s obrysem a výplní. Kombinace „Bez šraf“ skryje vše. ' +
+    'Nastavení zobrazení › skupina Šrafy: vypni šrafy ve stylu (všechny ' +
     'pohledy stylu) nebo v „Tento pohled“; vyber stěnu › info box › Zobrazení › Šrafa ukáže proč.',
   build(c) {
     POVRCHOVE_SRAFY_SCENE.build(c);
