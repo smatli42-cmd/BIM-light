@@ -98,8 +98,11 @@ export function checkAnnotations(r: Report): void {
   checkDimensions(r);
   checkSectionAnnotations(r);
   each(r, 'drafts', (d, o) => {
-    if (d.owner.kind === 'storey') r.ref(o, 'owner.storeyId', 'storeys', req(d.owner.storeyId));
-    else r.ref(o, 'owner.sectionId', 'sections', req(d.owner.sectionId));
+    const w = d.owner;
+    if (w.kind === 'storey') r.ref(o, 'owner.storeyId', 'storeys', req(w.storeyId));
+    else if (w.kind === 'section') r.ref(o, 'owner.sectionId', 'sections', req(w.sectionId));
+    else if (w.kind === 'sheet') r.ref(o, 'owner.sheetId', 'sheets', req(w.sheetId));
+    else r.ref(o, 'owner.titleBlockId', 'titleBlocks', req(w.titleBlockId));
     r.display(o, 'annotationLayerId', 'layers', req(d.annotationLayerId));
   });
 }

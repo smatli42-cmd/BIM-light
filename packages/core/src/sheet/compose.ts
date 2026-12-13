@@ -10,7 +10,13 @@ import { frameRect, paperSize, type Rect, type Size } from './formats.ts';
 import { drawingRect } from './layout.ts';
 import { sheetLook, type SheetLook } from './look.ts';
 import { sourceDrawing, sourceInfo } from './source.ts';
-import { drawTitleBlock } from './title-block.ts';
+import {
+  drawTitleBlock,
+  sheetBlockId,
+  sheetBlockRect,
+  titleBlockImages,
+  type PaperImage,
+} from './title-block.ts';
 import { defaultTitlePos, titleLayout, titleTemplate, titleText, type TitleLayout } from './title.ts';
 import type { Sheet, SheetDrawing } from './types.ts';
 
@@ -33,6 +39,8 @@ export interface ComposedSheet {
   /** Rámeček, razítko, titulky a značky chybějících pohledů v mm papíru (měřítko 1). */
   readonly paper: Drawing;
   readonly drawings: readonly PlacedDrawing[];
+  /** Obrázky na papíře (logo kanceláře v razítku, V3). */
+  readonly images: readonly PaperImage[];
 }
 
 const src = (role: string, id?: Id) => (id ? { role, elementId: id } : { role });
@@ -128,5 +136,7 @@ export function composeSheet(m: Model, sheetId: Id): ComposedSheet | null {
     prims.push(...drawingTitle(p, look));
     if (!p.content) prims.push(...missing(p, look));
   }
-  return { size, frame, paper: { scale: 1, primitives: prims }, drawings };
+  const block = sheetBlockRect(m, sheet, frame);
+  const images = titleBlockImages(m, sheetBlockId(m, sheet), { x: block.x, y: block.y });
+  return { size, frame, paper: { scale: 1, primitives: prims }, drawings, images };
 }

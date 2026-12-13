@@ -4,7 +4,6 @@
 import { styleTextSettings, TEXT_DEFAULTS, type TextSettings } from '../style/text-settings.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { libraryHatch, NO_HATCH } from '../hatch/registry.ts';
-import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { annotationFacts } from '../section/facts.ts';
 import type { ElementFacts } from '../style/conditions.ts';
@@ -16,7 +15,7 @@ import { viewShows } from '../view/hidden.ts';
 import type { GraphicView } from '../view/types.ts';
 import { HATCH_ORIGIN } from '../wall/draw-hatch.ts';
 import { keyholePolygon, pathPoints, segmentsPoints, shapeSegments } from './path.ts';
-import type { DraftItem, DraftOwner } from './types.ts';
+import { draftOwnerId, type DraftItem, type DraftOwner } from './types.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 import { drawDraftText } from './draw-text.ts';
 import { viewScale } from './text.ts';
@@ -25,10 +24,7 @@ export const DRAFT_CATEGORY = 'drawing-2d' as const;
 
 /** Patří položka tomuto vlastníkovi (podlaží půdorysu / řez)? */
 export const ownedBy = (d: DraftItem, owner: DraftOwner): boolean =>
-  d.owner.kind === owner.kind &&
-  (d.owner.kind === 'storey'
-    ? d.owner.storeyId === (owner as { storeyId: Id }).storeyId
-    : d.owner.sectionId === (owner as { sectionId: Id }).sectionId);
+  d.owner.kind === owner.kind && draftOwnerId(d.owner) === draftOwnerId(owner);
 
 /** Položky vlastníka viditelné v pohledu (skupina anotací zapnutá, položka v pohledu neskrytá – revize 34-2). */
 export function visibleDrafts(model: Model, view: GraphicView, owner: DraftOwner): DraftItem[] {

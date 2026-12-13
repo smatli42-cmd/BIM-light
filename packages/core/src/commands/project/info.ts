@@ -1,6 +1,12 @@
 // Příkazy: informace o projektu (návrh výkresových listů 3.2 a 3.9, etapa V1) – hodnoty polí (jedno i víc
 // najednou), vlastní pole (přidat, upravit, přesunout, smazat) a načtení kancelářského standardu. Každý = krok Zpět.
-import { INFO_GROUP_KEYS, infoFieldDef, PROJECT_NAME_KEY } from '../../project-info/fields.ts';
+import {
+  INFO_GROUP_KEYS,
+  infoFieldDef,
+  LOGO_MAX_CHARS,
+  LOGO_PATTERN,
+  PROJECT_NAME_KEY,
+} from '../../project-info/fields.ts';
 import {
   customField,
   infoOf,
@@ -32,6 +38,11 @@ function checkValue(key: string, value: unknown): string {
   if (infoFieldDef(key)?.kind === 'date' && value.trim() && !isDate(value.trim()))
     fail('invalid', `Datum „${key}“ zadej jako RRRR-MM-DD`);
   if (key === PROJECT_NAME_KEY && !value.trim()) fail('invalid', 'Název projektu nesmí být prázdný');
+  if (infoFieldDef(key)?.kind === 'image' && value) {
+    if (value.length > LOGO_MAX_CHARS) fail('invalid', 'Logo je větší než 300 kB – zmenši obrázek');
+    if (!LOGO_PATTERN.test(value))
+      fail('invalid', 'Logo musí být obrázek PNG, JPEG nebo SVG (data URL base64)');
+  }
   return value;
 }
 
@@ -42,7 +53,8 @@ export const projectSetInfo = defineCommand<{ values: Record<string, string> }>(
     'Vyplní pole informací o projektu (jedno i víc najednou): values = { klíč pole: text }. Klíče pevných ' +
     'polí a vlastních polí vrací dotaz project.info › info (např. projectName, jobNumber, stage, date ' +
     'RRRR-MM-DD, buildingName, clientName, officeName, chiefDesigner, drawnBy). Prázdný text pole vymaže; ' +
-    'víceřádková pole oddělují řádky „\\n“. stage: studie, DUR, DSP, DPZ, DPS, DSPS nebo vlastní text.',
+    'víceřádková pole oddělují řádky „\\n“. stage: studie, DUR, DSP, DPZ, DPS, DSPS nebo vlastní text. ' +
+    'officeLogo = logo kanceláře jako data URL (data:image/png;base64,…; PNG, JPEG, SVG do 300 kB).',
   group: 'Projekt',
   params: S.object({ values: { type: 'object', description: '{ klíč pole: text }' } }, ['values']),
   run(model, p) {

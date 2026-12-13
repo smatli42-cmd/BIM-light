@@ -79,7 +79,7 @@ export interface Sheet {
   /** Vyřazený z číslování (titulní list); chybí = číslovaný. */
   readonly unnumbered?: boolean;
   readonly format: SheetFormat;
-  /** Razítko; V2 jen vestavěné „Razítko CZ“ (`TITLE_BLOCK_CZ`). */
+  /** Razítko: vestavěné (`cz`, `cz-studie`) nebo id vlastního razítka projektu (`model.titleBlocks`, V3). */
   readonly titleBlockId: string;
   /** Vzor titulků kreseb tohoto výkresu (text s poli); chybí = výchozí vzor z grafiky listu (šablona). */
   readonly titleTemplate?: string;
@@ -100,4 +100,26 @@ export interface SheetFolder {
   readonly order: number;
   /** Stupeň dokumentace složky (může se lišit od projektu, Rozhodl Code 7); chybí = z projektu. */
   readonly stage?: string;
+}
+
+/** Obdélník v mm (levý dolní roh, šířka, výška). */
+export interface MmRect {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+
+/**
+ * Vlastní razítko projektu (návrh 3.6, V3): rozměr a obdélník loga kanceláře; čáry, výplně a texty s poli jsou
+ * 2D kresba s vlastníkem `titleBlock` (mm od levého dolního rohu razítka). Ukotvené do pravého dolního rohu
+ * rámečku – jedno razítko pro všechny formáty (Rozhodl Code návrhu 5).
+ */
+export interface TitleBlock {
+  readonly id: Id;
+  readonly name: string;
+  readonly width: number;
+  readonly height: number;
+  /** Obdélník loga (logo kanceláře z informací o projektu se do něj vejde); chybí = bez loga. */
+  readonly logo?: MmRect;
 }

@@ -5,8 +5,11 @@
 export type InfoGroupKey =
   'project' | 'building' | 'client' | 'office' | 'designers' | 'owner' | 'presentation';
 
-/** Druh pole: řádek textu, víc řádků, datum (RRRR-MM-DD), stupeň dokumentace (výběr nebo vlastní text). */
-export type InfoFieldKind = 'text' | 'multiline' | 'date' | 'stage';
+/**
+ * Druh pole: řádek textu, víc řádků, datum (RRRR-MM-DD), stupeň dokumentace (výběr nebo vlastní text),
+ * obrázek (logo kanceláře jako data URL PNG / JPEG / SVG, výkresy V3).
+ */
+export type InfoFieldKind = 'text' | 'multiline' | 'date' | 'stage' | 'image';
 
 /** Pevné pole: klíč, popisek, skupina, druh a krátká nápověda (i). */
 export interface InfoFieldDef {

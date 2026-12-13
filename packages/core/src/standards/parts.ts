@@ -97,6 +97,8 @@ export const NOT_STANDARDS: readonly RecordPart[] = [
   // Výkresy patří projektu; složky výkresů přinese šablona při vzniku projektu (převzetí až podle potřeby).
   'sheets',
   'sheetFolders',
+  // Vlastní razítka mají kresbu ve 2D kresbě projektu – přenos do šablony / standardu až s V3+ (STAV-vykresy).
+  'titleBlocks',
 ];
 
 export const STANDARDS_SLOTS: readonly string[] = STANDARDS_PARTS.flatMap((p) => (p.slot ? [p.slot] : []));

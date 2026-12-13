@@ -252,6 +252,9 @@ const STEPS: Migrations = {
     const display = data['display'] as DisplaySettings | undefined;
     return display ? { ...data, display: withLayerTree(display) } : data;
   },
+  // 98 → 99 (vývojová fáze): výkresy V3 – prázdná vlastní razítka `titleBlocks`; 2D kresba smí patřit výkresu
+  // nebo razítku, text má volitelné `fit` – nic se nepřevádí.
+  98: (data) => ({ ...data, titleBlocks: {} }),
 };
 
 /**

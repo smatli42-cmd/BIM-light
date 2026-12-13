@@ -17,9 +17,9 @@ const putDrafts = (m: Model, ds: readonly DraftItem[]): Model => ({
   drafts: { ...m.drafts, ...Object.fromEntries(ds.map((d) => [d.id, d])) },
 });
 
-/** Posun položky ve vlastních souřadnicích (půdorys x, y; řez u, z). */
+/** Posun položky ve vlastních souřadnicích (půdorys x, y; řez u, z; výkres a razítko x, y papíru). */
 function planarShift(m: Model, d: DraftItem, v: Vec3): Vec2 {
-  if (d.owner.kind === 'storey') return { x: v.x, y: v.y };
+  if (d.owner.kind !== 'section') return { x: v.x, y: v.y };
   const s = m.sections[d.owner.sectionId];
   if (!s) return { x: 0, y: v.z };
   const f = effectiveFrame(m.sectionPresets, s);

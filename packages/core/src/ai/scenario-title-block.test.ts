@@ -1,0 +1,55 @@
+// AI scénář Razítko (návrh výkresových listů 3.6 a 3.9, etapa V3): „Udělej mi razítko kanceláře z Razítka CZ,
+// přidej pod název výkresu text Měřítko: {Měřítko} a dej ho na výkres.“ AI duplikuje vestavěné razítko, vloží
+// pole, kreslí čáru 2D kresbou, přiřadí razítko výkresu a z dotazů ověří pole a seznam razítek.
+import { describe, expect, it } from 'vitest';
+import { room, start } from './scenario-helpers.ts';
+
+interface Blocks {
+  blocks: { id: string; name: string; builtin: boolean; sheets: number; size: { w: number; h: number } }[];
+  items?: { id: string; kind: string; text?: string }[];
+}
+interface Fields {
+  groups: { key: string; label: string; fields: { key: string; label: string; value: string }[] }[];
+}
+
+describe('AI scénář: razítko (V3)', () => {
+  it('navrh-vykresove-listy / 3.6: razítko kanceláře z Razítka CZ s polem měřítka na výkrese', () => {
+    const c = start();
+    room(c);
+    c.ai.call('project.setInfo', { values: { officeName: 'Ateliér Vzor' } });
+    const [sheetId] = c.ai.call<string[]>('sheet.place', { source: { kind: 'storey', id: c.storeyId } });
+
+    const fields = c.ai.call<Fields>('titleBlock.fields');
+    const office = fields.groups.flatMap((g) => g.fields).find((f) => f.key === 'officeName');
+    expect(office?.value).toBe('Ateliér Vzor');
+    expect(fields.groups.at(-1)?.label).toBe('Výkres');
+
+    const [blockId] = c.ai.call<string[]>('titleBlock.duplicate', {
+      sourceId: 'cz',
+      name: 'Razítko kanceláře',
+    });
+    c.ai.call('titleBlock.addField', {
+      titleBlockId: blockId,
+      field: 'Měřítko',
+      prefix: 'Měřítko: ',
+      at: { x: 2, y: 64 },
+    });
+    c.ai.call('titleBlock.update', { titleBlockId: blockId, height: 70 });
+    c.ai.call('draft.create', {
+      titleBlockId: blockId,
+      shape: { kind: 'line', a: { x: 0, y: 61 }, b: { x: 180, y: 61 } },
+    });
+    c.ai.call('sheet.update', { sheetId, titleBlockId: blockId });
+
+    const list = c.ai.call<Blocks>('titleBlock.list', { titleBlockId: blockId });
+    const mine = list.blocks.find((b) => b.id === blockId);
+    expect(mine).toMatchObject({
+      name: 'Razítko kanceláře',
+      builtin: false,
+      sheets: 1,
+      size: { w: 180, h: 70 },
+    });
+    expect(list.blocks.filter((b) => b.builtin).map((b) => b.id)).toEqual(['cz', 'cz-studie']);
+    expect(list.items?.map((i) => i.text)).toContain('Měřítko: {Měřítko}');
+  });
+});

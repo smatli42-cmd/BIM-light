@@ -39,11 +39,11 @@ import type { DraftItem } from '../drafting/types.ts';
 import type { Stair, StairRules, StairType } from '../stair/types.ts';
 import type { Railing, RailingRules, RailingType } from '../railing/types.ts';
 import type { ProjectInfo } from '../project-info/types.ts';
-import type { Sheet, SheetFolder } from '../sheet/types.ts';
+import type { Sheet, SheetFolder, TitleBlock } from '../sheet/types.ts';
 import type { Cabinet, CabinetType } from '../cabinet/types.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 98;
+export const SCHEMA_VERSION = 99;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -269,4 +269,6 @@ export interface Model {
   readonly sheets: Readonly<Record<Id, Sheet>>;
   /** Složky výkresů = části dokumentace s předponou čísla (V2). */
   readonly sheetFolders: Readonly<Record<Id, SheetFolder>>;
+  /** Vlastní razítka projektu (výkresy V3): rozměr a logo; kresba razítka = 2D kresba s vlastníkem razítko. */
+  readonly titleBlocks: Readonly<Record<Id, TitleBlock>>;
 }

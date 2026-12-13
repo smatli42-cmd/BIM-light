@@ -1,6 +1,8 @@
 // Společné části příkazů 2D kresby: hledání položky, kontrola před uložením (vlastník, skupina anotací,
 // pero, šrafa z knihovny se zkopíruje do projektu – základ 21), schémata parametrů pro AI (základ 15).
+import { labelsToKeys } from '../../sheet/field-text.ts';
 import {
+  isPaperOwner,
   LABEL_MARKERS,
   TEXT_ALIGNS,
   type DraftItem,
@@ -50,6 +52,9 @@ function checkShape(s: DraftShape) {
 export function putDraft(m: Model, d: DraftItem): Model {
   if (d.owner.kind === 'storey' && !m.storeys[d.owner.storeyId]) fail('not-found', 'Podlaží neexistuje');
   if (d.owner.kind === 'section' && !m.sections[d.owner.sectionId]) fail('not-found', 'Řez neexistuje');
+  if (d.owner.kind === 'sheet' && !m.sheets[d.owner.sheetId]) fail('not-found', 'Výkres neexistuje');
+  if (d.owner.kind === 'titleBlock' && !m.titleBlocks?.[d.owner.titleBlockId])
+    fail('not-found', 'Vlastní razítko neexistuje (vestavěné razítko nejdřív duplikuj)');
   if (m.display.layers[d.annotationLayerId]?.kind !== 'annotation')
     fail('not-found', 'Vrstva 2D kresby musí být skupina anotací');
   if (!m.display.penTable.pens.some((p) => p.pen === d.pen)) fail('invalid', `Pero ${d.pen} neexistuje`);
@@ -66,12 +71,13 @@ export function putDraft(m: Model, d: DraftItem): Model {
   return { ...m, display, drafts: { ...m.drafts, [d.id]: d } };
 }
 
-/** Styl pohledu, ve kterém kresba vlastníka leží: řez, nebo první pohled podlaží. */
+/** Styl pohledu, ve kterém kresba vlastníka leží: řez, nebo první pohled podlaží; papír styl nemá. */
 function ownerStyle(m: Model, owner: DraftOwner) {
+  if (isPaperOwner(owner)) return undefined;
   const view =
     owner.kind === 'section'
       ? m.sections[owner.sectionId]
-      : Object.values(m.views).find((v) => v.storeyId === owner.storeyId);
+      : Object.values(m.views).find((v) => owner.kind === 'storey' && v.storeyId === owner.storeyId);
   return view ? m.display.styles[view.styleId] : undefined;
 }
 
@@ -83,7 +89,9 @@ export function withTextDefaults(m: Model, owner: DraftOwner, s: DraftShape): Dr
   if (s.kind !== 'text' && s.kind !== 'label') return s;
   const height = (s as { height?: number }).height ?? styleTextSettings(ownerStyle(m, owner)).height;
   const font = s.font === undefined ? {} : { font: s.font && cleanFontName(s.font) };
-  return { ...s, height, ...font };
+  // Razítko: pole česky {Číslo výkresu} se uloží klíčem (návrh výkresových listů, Rozhodl Code 6).
+  const text = owner.kind === 'titleBlock' ? labelsToKeys(m, s.text) : s.text;
+  return { ...s, text, height, ...font };
 }
 
 /** Skupina anotací nové kresby: zadaná, jinak „Kresba 2D“, jinak aktivní skupina pohledu (Rozhodl Code 3). */
@@ -93,6 +101,8 @@ export function draftLayer(m: Model, owner: DraftOwner, given?: Id): Id {
     (l) => l.kind === 'annotation' && l.name === 'Kresba 2D',
   );
   if (named) return named.id;
+  if (isPaperOwner(owner))
+    return Object.values(m.display.layers).find((l) => l.kind === 'annotation')?.id ?? '';
   const view =
     owner.kind === 'storey' ? Object.values(m.views).find((v) => v.storeyId === owner.storeyId) : undefined;
   return view ? activeAnnotationLayer(m, view) : '';
@@ -196,6 +206,12 @@ export const OWNER_FIELDS: Record<string, JsonSchema> = {
     ...S.id,
     description: 'řez / pohled (kresba jen v něm, souřadnice u = po výkrese, y = z výška)',
   },
+  sheetId: { ...S.id, description: 'výkres (text a kresba na listu, mm papíru od levého dolního rohu)' },
+  titleBlockId: {
+    ...S.id,
+    description:
+      'vlastní razítko (mm od jeho levého dolního rohu; text s poli {Číslo výkresu}, dotaz titleBlock.fields)',
+  },
 };
 
 export const PROP_FIELDS: Record<string, JsonSchema> = {
@@ -205,10 +221,23 @@ export const PROP_FIELDS: Record<string, JsonSchema> = {
   annotationLayerId: { ...S.id, description: 'skupina anotací' },
 };
 
-/** Vlastník z parametrů (právě jedno ze storeyId / sectionId). */
-export function ownerOf(p: { storeyId?: Id; sectionId?: Id }): DraftOwner {
-  if (p.storeyId && p.sectionId) fail('invalid-params', 'Zadej jen storeyId, nebo jen sectionId');
+export interface OwnerParams {
+  storeyId?: Id;
+  sectionId?: Id;
+  sheetId?: Id;
+  titleBlockId?: Id;
+}
+
+/** Vlastník z parametrů (právě jedno ze storeyId / sectionId / sheetId / titleBlockId). */
+export function ownerOf(p: OwnerParams): DraftOwner {
+  const given = [p.storeyId, p.sectionId, p.sheetId, p.titleBlockId].filter(Boolean).length;
+  if (given > 1) fail('invalid-params', 'Zadej jen jedno z storeyId, sectionId, sheetId, titleBlockId');
   if (p.sectionId) return { kind: 'section', sectionId: p.sectionId };
   if (p.storeyId) return { kind: 'storey', storeyId: p.storeyId };
-  return fail('invalid-params', 'Zadej storeyId (půdorys), nebo sectionId (řez)');
+  if (p.sheetId) return { kind: 'sheet', sheetId: p.sheetId };
+  if (p.titleBlockId) return { kind: 'titleBlock', titleBlockId: p.titleBlockId };
+  return fail(
+    'invalid-params',
+    'Zadej storeyId (půdorys), sectionId (řez), sheetId (výkres) nebo titleBlockId',
+  );
 }
