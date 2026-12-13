@@ -4,6 +4,7 @@ import { viewSheets, workingViewOf, type Id } from '@bim-light/core';
 import type { Session } from './session.ts';
 import { currentTab, showPlanTab } from './tabs.ts';
 import { openInActive } from './windows.ts';
+import { openRoomElevation, openSection } from './section-windows.ts';
 
 /** Pohled, jehož název se po založení hned přepisuje v Obsah › Pohledy (dokud je otevřený). */
 let renaming: Id | null = null;
@@ -30,8 +31,31 @@ export function duplicateView(s: Session, viewId: Id): Id | null {
   return id;
 }
 
-/** + Nový pohled z okna: kopie toho, co aktivní okno ukazuje (pracovní okno i uložený pohled). */
-export const newViewFromWindow = (s: Session): Id | null => duplicateView(s, s.view.id);
+/**
+ * + Nový pohled z okna: kopie toho, co aktivní okno ukazuje (Revit Duplicate View) – půdorys (pracovní okno
+ * i uložený pohled) jako uložený pohled, řez / pohled jako řez „Řez A (2)“, výkres místnosti jako výkres
+ * místnosti (připomínka uživatele 2026-12-13: z okna řezu vznikal půdorys). Kopie se hned otevře.
+ */
+export function newViewFromWindow(s: Session): Id | null {
+  const w = s.windows[s.active];
+  const t = w ? currentTab(s, w) : null;
+  if (t?.kind === 'section') return copyOpen(s, 'section.duplicate', { sectionId: t.id }, openSection);
+  if (t?.kind === 'roomElevation')
+    return copyOpen(s, 'roomElevation.duplicate', { roomElevationId: t.id }, openRoomElevation);
+  if (t && t.kind !== 'plan') {
+    s.toast('Nový pohled z okna jde z půdorysu, řezu nebo výkresu místnosti.', 'bad');
+    return null;
+  }
+  return duplicateView(s, t?.id ?? s.view.id);
+}
+
+/** Kopie řezu / výkresu místnosti příkazem z registru (jako AI) a otevření v aktivním okně. */
+function copyOpen(s: Session, cmd: string, params: object, open: (s: Session, id: Id) => void): Id | null {
+  const r = s.run(cmd, params);
+  const id = r.ok ? r.created[0] : undefined;
+  if (id) open(s, id);
+  return id ?? null;
+}
 
 /**
  * Smazat uložený pohled. Ptá se jen u pohledu na výkresu (zůstane tam „chybí pohled“, jako Revit); okna, která
