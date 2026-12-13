@@ -98,6 +98,10 @@ export const STYLE_SCHEMA: JsonSchema = {
     name: str,
     layerCombinationId: str,
     detail: S.enumOf(['coarse', 'medium', 'fine'], 'podrobnost'),
+    categoryDetail: {
+      type: 'object',
+      description: 'podrobnost podle kategorie (wall: coarse = stěny obrysem)',
+    },
     overrideCombinationId: str,
     categoryGraphics: { type: 'object' },
     labels: { type: 'object' },

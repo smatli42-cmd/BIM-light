@@ -14,6 +14,8 @@ export interface CutLineItem {
   readonly elementId: Id;
   readonly g: ResolvedEffect;
   readonly hiddenCaps: readonly [Vec2, Vec2][];
+  /** Vlastní podrobnost kategorie prvku (Style.categoryDetail); chybí = podrobnost pohledu. */
+  readonly detail?: Detail;
 }
 
 /** Jeden mnohoúhelník vrstvy: ke kterému prvku a vrstvě patří. */
@@ -59,19 +61,22 @@ export function drawCutLines(
     ((items[(pieces[e.owner] as CutLinePiece).item] as CutLineItem).hiddenCaps ?? []).some((c) =>
       onCap(set.points[e.ia] as Vec2, set.points[e.ib] as Vec2, c),
     );
+  // Hrana uvnitř prvku: jeho podrobnost; mezi prvky: jemnější z obou (hrubá stěna u desky hranici nezruší).
+  const itemDetail = (i: number) => (items[i] as CutLineItem).detail ?? detail;
+  const edgeDetail = (p: CutLinePiece, q: CutLinePiece | null): Detail => {
+    const a = itemDetail(p.item);
+    if (!q || q.item === p.item) return a;
+    const b = itemDetail(q.item);
+    return a === 'coarse' ? b : b === 'coarse' ? a : a === 'fine' || b === 'fine' ? 'fine' : 'medium';
+  };
   // Čáry se stejným perem, barvou a typem se skládají přes prvky: roh je jedna souvislá čára.
   const groups = new Map<string, { stroke: Stroke; role: Role; edges: SubEdge[] }>();
   set.edges.forEach((e, i) => {
     const j = nb[i] ?? -1;
     const other = j >= 0 ? (set.edges[j] as SubEdge).owner : -1;
     const p = pieces[e.owner] as CutLinePiece;
-    const role = roleOf(
-      p,
-      other >= 0 ? (pieces[other] as CutLinePiece) : null,
-      detail,
-      e.owner < other,
-      merge,
-    );
+    const q = other >= 0 ? (pieces[other] as CutLinePiece) : null;
+    const role = roleOf(p, q, edgeDetail(p, q), e.owner < other, merge);
     if (!role || (role === 'obrys' && isHiddenCap(e))) return;
     const { g } = items[p.item] as CutLineItem;
     const stroke: Stroke = {

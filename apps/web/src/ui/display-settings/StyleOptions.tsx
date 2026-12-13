@@ -113,6 +113,14 @@ function fieldSpecs(s: Session, style: Style): FieldSpec[] {
       patch: (detail) => ({ detail }),
     },
     {
+      // Revit V/G › Úroveň detailu u kategorie: stěny hrubě = jen obrys bez hranic vrstev (sady Nábytek, Elektro).
+      label: 'Stěny',
+      testid: 'wall-detail',
+      value: style.categoryDetail?.wall ?? '',
+      options: [['', 'podle předlohy'], ...c.details],
+      patch: (v) => ({ categoryDetail: v ? { ...style.categoryDetail, wall: v } : null }),
+    },
+    {
       label: 'Kombinace vrstev',
       testid: 'layers',
       value: style.layerCombinationId,

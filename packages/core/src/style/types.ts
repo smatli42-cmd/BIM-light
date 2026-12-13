@@ -151,6 +151,11 @@ export interface Style {
   readonly name: string;
   readonly layerCombinationId: Id;
   readonly detail: Detail;
+  /**
+   * Podrobnost jednotlivých kategorií, jinak než celý pohled (Revit V/G › Úroveň detailu): sady Nábytek a
+   * Elektro kreslí stěny hrubě – jen obrys bez hranic vrstev (pokyn uživatele 2026-12-13).
+   */
+  readonly categoryDetail?: Partial<Record<Category, Detail>>;
   readonly overrideCombinationId: Id;
   /** Grafika podle kategorie v tomto stylu (patro 2). */
   readonly categoryGraphics: CategoryGraphics;

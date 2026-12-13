@@ -39,6 +39,18 @@ Návrh: `docs/navrh-hladiny-kategorie.md` (schválen 2026-12-12). Náhled: `nahl
    projekt.
 8. **Bez přepínače `?flags=`**: strom mění formát dat (SCHEMA 98) a výchozí sadu Nábytek, přepínač by to
    neschoval – proto náhled `nahledy/hladiny` (postup /funkce krok 4).
+9. **Řady označení podle účelu** (připomínka 2026-12-13): stavební řezy A, B, C… (písmena, ČSN), řezy
+   nábytku N1, N2…, zařizovací Z1, Z2…, pohledy 1, 2…. Předpona místo písmen, aby se N1 v Nábytku
+   nepletlo se stavebním A ani při společném výkresu. Každá řada vybírá první volné označení (mezera po
+   smazaném řezu se zaplní – jako Revit). Změna účelu dá další volné označení nové řady.
+10. **Ruční označení** (`section.setMark`, info box › Označení): výchozí název „Řez X“ jde s označením,
+    vlastní název zůstane. Stejné označení v téže řadě je dovolené (Revit / Archicad ho také dovolí),
+    info box a `section.list › duplicateMark` ho hlásí.
+11. **Stěny hrubě v sadách Nábytek a Elektro** přes novou vlastnost stylu `categoryDetail` (Revit V/G ›
+    Úroveň detailu u kategorie): jen stěny, ostatní kategorie dál podle předlohy podrobnosti stylu (skříně
+    v Nábytku zůstávají jemně). Nastavení zobrazení › styl › „Stěny“ (podle předlohy / hrubá / střední /
+    jemná). Výplň dává pravidlo stylu: Elektro šedá, Nábytek bez. Hranice mezi hrubou stěnou a deskou
+    v řezu zůstává (kreslí se podle jemnější z obou).
 
 ## Rizika (kontrola rozdílu 2026-12-13, k řešení v H2 / H3)
 

@@ -32,6 +32,16 @@ export function phaseFilterOf(display: DisplaySettings, view: GraphicView): Id |
 export const detailOf = (display: DisplaySettings, view: GraphicView): Detail =>
   view.local.detail ?? styleOfView(display, view).detail;
 
+/**
+ * Vlastní podrobnost kategorie ve stylu (Revit Viditelnost/grafika › Úroveň detailu u kategorie): přebije
+ * podrobnost pohledu jen u té kategorie; chybí = undefined (kreslí se podrobností pohledu).
+ */
+export const categoryDetailOf = (
+  display: DisplaySettings,
+  view: GraphicView,
+  category: Category,
+): Detail | undefined => styleOfView(display, view).categoryDetail?.[category];
+
 /** Nejužší modelová vrstva, do které kategorie spadá (vrstvy se prvkům nepřiřazují ručně). */
 export function layerForCategory(display: DisplaySettings, category: Category): Layer | undefined {
   return layerForSubject(display, { category });

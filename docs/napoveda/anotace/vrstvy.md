@@ -40,13 +40,22 @@ Stavební řezy / Řezy nábytku / Řezy zařizovacích předmětů*:
 - Řez nakreslený, když je zapnutá sada **Nábytek**, dostane účel Nábytek sám. Jinak volíš v info boxu
   nástroje Řez (*Účel: podle sady*), u hotového řezu v jeho info boxu (`section.setPurpose`).
 - V **Obsahu › Řezy** jsou řezy seskupené podle účelu, jakmile projekt má i jiné než stavební.
+- Každý účel má **vlastní řadu označení**: stavební řezy A, B, C… (řez nábytku je nepřeskočí), řezy
+  nábytku N1, N2…, zařizovací předměty Z1, Z2…. Označení přepíšeš v info boxu řezu (*Označení*,
+  `section.setMark`); výchozí název „Řez A“ se změní s ním. Stejné označení dvakrát v jedné řadě program
+  dovolí, ale upozorní. Změna účelu dá řezu další volné označení nové řady.
+
+V sadách **Nábytek** a **Elektro** se stěny kreslí **hrubě** – jen obrys bez hranic vrstev, aby výkres
+truhláře nebo elektra nerušily skladby stěn. Mění se v *Nastavení zobrazení › styl › Stěny* (podle
+předlohy / hrubá / střední / jemná).
 
 Vyzkoušej na ukázce [kuchyně se stavebními řezy a řezy nábytku](ukazka:hladiny).
 
 ## Ovládání přes AI
 
 AI přečte strom dotazem `layers.tree` (stav v pohledu, odkud je – pohled / styl, počty) a skrývá uzly
-příkazem `view.setLayerStates`; kombinaci stylu mění `layerCombination.setStates`.
+příkazem `view.setLayerStates`; kombinaci stylu mění `layerCombination.setStates`. Označení řezu mění
+`section.setMark`, podrobnost stěn ve stylu `style.setOptions` › `categoryDetail`.
 
 Související: [Styly a sady](napoveda:styly-sady), [Uložené pohledy](napoveda:ulozene-pohledy),
 [Výkres interiéru](napoveda:vykres-interieru).

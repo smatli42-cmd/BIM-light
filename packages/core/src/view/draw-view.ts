@@ -17,7 +17,7 @@ import { drawWalls as drawWallItems, type WallDrawItem } from '../wall/draw.ts';
 import { drawProjected, drawRefLine, filterLayers, type Structure } from '../wall/draw-extras.ts';
 import type { DrawLookup } from '../wall/draw-hatch.ts';
 import { allWallGeometry } from '../wall/geometry.ts';
-import { annotationState, categoryState, detailOf, styleOfView } from './effective.ts';
+import { annotationState, categoryDetailOf, categoryState, detailOf, styleOfView } from './effective.ts';
 import { scaleHatch } from '../hatch/scale.ts';
 import type { Hatch } from '../hatch/types.ts';
 import type { View } from './types.ts';
@@ -89,7 +89,7 @@ function drawLookup(model: Model, view: View): DrawLookup {
 }
 
 function drawWalls(model: Model, view: View, merge: boolean, structure: Structure): Primitive[] {
-  const detail = detailOf(model.display, view);
+  const detail = categoryDetailOf(model.display, view, 'wall') ?? detailOf(model.display, view);
   const vis = visibleWalls(model, view);
   const geoms = allWallGeometry(vis.model, view.storeyId, view.cutPlane);
   const items: WallDrawItem[] = [];

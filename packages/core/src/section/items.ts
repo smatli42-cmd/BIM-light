@@ -7,7 +7,8 @@ import type { Element, Model } from '../model/types.ts';
 import { roofCut, roofProjection } from '../roof/section.ts';
 import { elementFacts } from '../style/conditions.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
-import type { ResolvedEffect } from '../style/types.ts';
+import type { Detail, ResolvedEffect } from '../style/types.ts';
+import { categoryDetailOf } from '../view/effective.ts';
 import { slabCut, wallCut, type CutPiece } from './cut.ts';
 import { fillItems, type ProjItem } from './draw-fills.ts';
 import { fillCutItems, fillFarItems, type FillCutItem } from './fill-cut.ts';
@@ -24,6 +25,8 @@ export interface CutItem {
   readonly pieces: readonly CutPiece[];
   /** Trám: vlastní obrys i proti sousední konstrukci, číslo = pořadí přednosti (beam-joins.ts). */
   readonly outline?: number;
+  /** Vlastní podrobnost kategorie (Style.categoryDetail, např. stěny hrubě v sadě Nábytek). */
+  readonly detail?: Detail;
 }
 
 /**
@@ -43,15 +46,19 @@ function farGraphics(model: Model, s: Section) {
 /** Konstrukce proříznuté rovinou řezu. */
 function cutItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame, log: SkipLog): CutItem[] {
   // Řezané kusy zatím berou jen efekt prvku; položky řezu (obrys, vrstvy, šrafa) doplní etapa NZ4.
+  const wallDetail = categoryDetailOf(m.display, s, 'wall');
   const item = (elementId: Id, g: ElementGraphics, pieces: readonly CutPiece[]): CutItem[] => [
     { elementId, g: g.effect, pieces },
+  ];
+  const wallItem = (elementId: Id, g: ElementGraphics, pieces: readonly CutPiece[]): CutItem[] => [
+    { elementId, g: g.effect, pieces, ...(wallDetail ? { detail: wallDetail } : {}) },
   ];
   return [
     ...els.walls.flatMap(
       each(
         log,
         'wall',
-        ({ wall, g }) => item(wall.id, g, wallCut(m, wall, f, s.range)),
+        ({ wall, g }) => wallItem(wall.id, g, wallCut(m, wall, f, s.range)),
         (x) => x.wall.id,
       ),
     ),

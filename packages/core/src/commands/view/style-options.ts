@@ -6,6 +6,7 @@ import { HATCH_SCALE_MAX, HATCH_SCALE_MIN } from '../../hatch/scale.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { setDisplay } from '../../model/update.ts';
+import { CATEGORIES, type Category } from '../../model/categories.ts';
 import { renumberStyles, switcherStyles } from '../../style/sets.ts';
 import type { Detail, Style } from '../../style/types.ts';
 import { styleOf } from '../lookup.ts';
@@ -16,6 +17,7 @@ import { checkPhaseFilter } from './phase.ts';
 interface StyleOptions {
   styleId: Id;
   detail?: Detail;
+  categoryDetail?: Partial<Record<Category, Detail>> | null;
   layerCombinationId?: Id;
   overrideCombinationId?: Id;
   phaseFilterId?: Id | null;
@@ -35,6 +37,9 @@ function checkOptions(model: Model, style: Style, p: StyleOptions): void {
     fail('not-found', `Kombinace přepisů ${oc} neexistuje`);
   if (oc !== undefined && d.overrideCombinations[oc]?.phase)
     fail('invalid', 'Předvolba fáze patří do phaseFilterId, ne do kombinace přepisů');
+  for (const [cat, v] of Object.entries(p.categoryDetail ?? {}))
+    if (!(CATEGORIES as readonly string[]).includes(cat) || !['coarse', 'medium', 'fine'].includes(v))
+      fail('invalid-params', `Podrobnost kategorie ${cat}: ${String(v)} neplatná`);
   if (p.phaseFilterId === 'all') fail('invalid', 'Výchozí „vše“ stylu je null');
   checkPhaseFilter(model, p.phaseFilterId);
   const ann = p.defaultAnnotationLayerId;
@@ -51,7 +56,7 @@ export const styleSetOptions = defineCommand<StyleOptions>({
   label: 'Vlastnosti stylu',
   description:
     'Nastaví vlastnosti stylu jako sady (chybějící zůstane): předloha podrobnosti (detail), kombinace vrstev ' +
-    'a přepisů (id z style.summary / project.info), výchozí filtr rekonstrukce (phaseFilterId: předvolba fáze ' +
+    'a přepisů, podrobnost kategorií (categoryDetail, např. stěny hrubě) (id z style.summary / project.info), výchozí filtr rekonstrukce (phaseFilterId: předvolba fáze ' +
     'z view.info › phaseFilters, null = vše; pohled ho smí přepsat), výchozí měřítko, měřítko šraf, skupina ' +
     'anotací pro nové kóty, pořadí v přepínači sad (order od 0) a skrytí z přepínače (hidden: styl jen pro ' +
     'výkresy). Platí pro všechny pohledy se stylem.',
@@ -60,6 +65,12 @@ export const styleSetOptions = defineCommand<StyleOptions>({
     {
       styleId: S.id,
       detail: S.enumOf(['coarse', 'medium', 'fine'], 'předloha podrobnosti'),
+      categoryDetail: {
+        oneOf: [{ type: 'object' }, { type: 'null' }],
+        description:
+          'podrobnost podle kategorie mimo předlohu, např. {"wall": "coarse"} = stěny jen obrysem bez hranic ' +
+          'vrstev (sady Nábytek, Elektro); null = vše podle předlohy',
+      },
       layerCombinationId: S.id,
       overrideCombinationId: S.id,
       phaseFilterId: { oneOf: [S.id, { type: 'null' }] },
@@ -74,9 +85,16 @@ export const styleSetOptions = defineCommand<StyleOptions>({
   run(model, p) {
     const style = styleOf(model, p.styleId);
     checkOptions(model, style, p);
-    const { styleId: _id, order, ...patch } = p;
+    const { styleId: _id, order, categoryDetail, ...patch } = p;
     const d = model.display;
-    const next = { ...d, styles: { ...d.styles, [style.id]: { ...style, ...patch } } };
+    const { categoryDetail: _old, ...rest } = style;
+    const cd = categoryDetail === undefined ? style.categoryDetail : categoryDetail;
+    const merged: Style = {
+      ...rest,
+      ...patch,
+      ...(cd && Object.keys(cd).length ? { categoryDetail: cd } : {}),
+    };
+    const next = { ...d, styles: { ...d.styles, [style.id]: merged } };
     return { model: setDisplay(model, { ...next, styles: renumberStyles(next, style.id, order) }) };
   },
 });

@@ -64,7 +64,13 @@ function drawCut(items: readonly CutItem[], detail: Detail, look: DrawLookup): P
   const lineItems: CutLineItem[] = [];
   const linePieces: CutLinePiece[] = [];
   items.forEach((it, item) => {
-    lineItems.push({ elementId: it.elementId, g: it.g, hiddenCaps: [] });
+    lineItems.push({
+      elementId: it.elementId,
+      g: it.g,
+      hiddenCaps: [],
+      ...(it.detail ? { detail: it.detail } : {}),
+    });
+    const d = it.detail ?? detail;
     it.pieces.forEach((p, layer) => {
       for (const polygon of p.shapes.flatMap(simplePieces)) {
         linePieces.push({
@@ -83,7 +89,7 @@ function drawCut(items: readonly CutItem[], detail: Detail, look: DrawLookup): P
             transparency: it.g.transparency,
             source: { elementId: it.elementId, role: 'výplň řezu' },
           });
-        if (detail !== 'coarse' && !(p.crossCut && detail === 'medium'))
+        if (d !== 'coarse' && !(p.crossCut && d === 'medium'))
           out.push(...materialHatch(p.materialId, polygon, it.g, look, it.elementId, p.band));
       }
     });

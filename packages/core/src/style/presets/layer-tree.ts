@@ -4,7 +4,7 @@
 import { ANNOTATION_KINDS } from '../../rules/kinds-annot.ts';
 import type { Category } from '../../model/categories.ts';
 import type { Id } from '../../ids/index.ts';
-import type { DisplaySettings, Layer, LayerMatch, LayerState } from '../types.ts';
+import type { Detail, DisplaySettings, Layer, LayerMatch, LayerState, Style } from '../types.ts';
 import { LAYER_PRESETS } from './layers.ts';
 
 export interface TreeNodePreset {
@@ -76,11 +76,33 @@ export const treeLayerId = (key: string): Id => `lt-${key}`;
 const FURNITURE_COMBO = 'lc-furniture';
 const FURNITURE_STYLE = 'style-furniture';
 
-/** Řez nakreslený v sadě Nábytek je řez nábytku (pokyn uživatele 2026-12-13); doplní se se stromem. */
+const ELECTRO_STYLE = 'style-electro';
+
+/**
+ * Sady Nábytek a Elektro kreslí stěny hrubě – celý obrys bez hranic vrstev (Revit Coarse, pokyn uživatele
+ * 2026-12-13); výplň zůstává z pravidel stylu (Elektro šedá, Nábytek bez).
+ */
+export const COARSE_WALLS: Partial<Record<Category, Detail>> = { wall: 'coarse' };
+
+/** Doplní styl, když v něm položka chybí. */
+function patchStyle(d: DisplaySettings, id: Id, patch: (st: Style) => Partial<Style>): DisplaySettings {
+  const st = d.styles[id];
+  if (!st) return d;
+  const p = patch(st);
+  return Object.keys(p).length ? { ...d, styles: { ...d.styles, [id]: { ...st, ...p } } } : d;
+}
+
+/**
+ * Řez nakreslený v sadě Nábytek je řez nábytku a stěny sad Nábytek a Elektro jsou hrubě (pokyny uživatele
+ * 2026-12-13); doplní se se stromem.
+ */
 function withFurniturePurpose(d: DisplaySettings): DisplaySettings {
-  const st = d.styles[FURNITURE_STYLE];
-  if (!st || st.sectionPurpose) return d;
-  return { ...d, styles: { ...d.styles, [FURNITURE_STYLE]: { ...st, sectionPurpose: 'furniture' } } };
+  const coarse = (st: Style): Partial<Style> => (st.categoryDetail ? {} : { categoryDetail: COARSE_WALLS });
+  const f = patchStyle(d, FURNITURE_STYLE, (st) => ({
+    ...coarse(st),
+    ...(st.sectionPurpose ? {} : { sectionPurpose: 'furniture' as const }),
+  }));
+  return patchStyle(f, ELECTRO_STYLE, coarse);
 }
 
 /**

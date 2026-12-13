@@ -15,7 +15,7 @@ import type {
   StylePresetKey,
 } from '../types.ts';
 import { LAYER_PRESETS } from './layers.ts';
-import { treeDefaultHidden } from './layer-tree.ts';
+import { COARSE_WALLS, treeDefaultHidden } from './layer-tree.ts';
 import { COMBO_PRESETS } from './rules.ts';
 import { STYLE_PRESETS, type StylePreset } from './styles.ts';
 
@@ -66,7 +66,7 @@ function presetParts(d: DisplaySettings, preset: NewStylePreset) {
       ? ELECTRO_DISPLAY.combo
       : overrideCombo(d, 'none');
     return {
-      style: { ...common, ...rest, overrideCombinationId: combo },
+      style: { ...common, ...rest, categoryDetail: COARSE_WALLS, overrideCombinationId: combo },
       states: electroLayerStates(d.layers),
     };
   }
