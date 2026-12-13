@@ -6,6 +6,16 @@ import type { Id } from '../../ids/index.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { cabinetOf, checkCorpus, GROUP, putCabinet } from './shared.ts';
+import { siphonCutout } from '../cutout/cutout.ts';
+import type { Cabinet } from '../../cabinet/types.ts';
+
+/** Šablona pod dřez: výřez pro sifon v zádech (ruční výřez, přestavba ho drží podle klíče dílce). */
+function withSiphon(c: Cabinet): Cabinet {
+  const boards = c.boards.map((b) =>
+    b.role === 'back' && !b.cutouts?.length ? { ...b, cutouts: [siphonCutout(b, 'v1')] } : b,
+  );
+  return { ...c, boards };
+}
 
 export const cabinetFromTemplate = defineCommand<{ cabinetId: Id; template: string }>({
   name: 'cabinet.fromTemplate',
@@ -13,7 +23,7 @@ export const cabinetFromTemplate = defineCommand<{ cabinetId: Id; template: stri
   description:
     'Nastaví skříni rozměry, sokl a rozdělení přihrádek ze šablony (template: ' +
     CABINET_TEMPLATES.map((t) => `${t.key} = ${t.name}`).join(', ') +
-    '). Poloha a natočení zůstanou, horní kuchyňská dostane spodek 1450 mm nad podlahou, ostatní stojí na podlaze. ' +
+    '; kitchen-sink má nosné lišty místo stropu, falešné čelo nahoře, dole zásuvku zkrácenou před sifon a výřez pro sifon v zádech). Poloha a natočení zůstanou, horní kuchyňská dostane spodek 1450 mm nad podlahou, ostatní stojí na podlaze. ' +
     'Vše jde pak změnit.',
   group: GROUP,
   params: S.object(
@@ -33,7 +43,10 @@ export const cabinetFromTemplate = defineCommand<{ cabinetId: Id; template: stri
     checkCorpus(corpus, c.roles);
     const why = spacesProblem(corpus, t.spaces, c.roles);
     if (why) fail('invalid', why);
-    const base = { ...c, removed: [], elevation: t.elevation ?? 0 };
-    return { model: putCabinet(model, rebuildCabinet(base, corpus, t.spaces)) };
+    // Nová šablona = nové dílce: výřezy vygenerovaných dílců (sifon staré šablony) nezůstanou, ruční dílce ano.
+    const boards = c.boards.map((b) => (b.gen ? (({ cutouts: _, ...x }) => x)(b) : b));
+    const base = { ...c, boards, removed: [], elevation: t.elevation ?? 0 };
+    const built = rebuildCabinet(base, corpus, t.spaces);
+    return { model: putCabinet(model, t.siphon ? withSiphon(built) : built) };
   },
 });

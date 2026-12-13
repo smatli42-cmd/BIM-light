@@ -1,7 +1,7 @@
 // Seznam dílců skříně (nábytek N1b): pozice, název, materiál, dekor, hrana, rozměry přířezu, počet a ořez
 // šikminou – stejné řádky jako tabulka v info boxu (základ 15: AI vidí totéž co UI).
 import { allCabinets } from '../cabinet/draw-view.ts';
-import { cabinetFittings } from '../cabinet/handles.ts';
+import { cabinetFittings, cabinetHandles } from '../cabinet/handles.ts';
 import { cabinetParts } from '../cabinet/parts.ts';
 import { S } from '../commands/schema.ts';
 import type { Model } from '../model/types.ts';
@@ -13,7 +13,8 @@ export const cabinetPartsQuery = defineQuery<{ cabinetId?: string; storeyId?: st
   description:
     'Seznam dílců skříní pro výrobu: pro každou skříň (id, mark, name) řádky position, name, role, ' +
     'material, decor, edge, length × width × thickness (přířez, mm), count (stejné dílce sečtené), clipped ' +
-    '(dílec seříznutý šikminou střechy) a boardIds; fittings = kování (úchytky: name, kind, length, count).',
+    '(dílec seříznutý šikminou střechy) a boardIds; fittings = kování (úchytky: name, kind, length, count); ' +
+    'handles = úchytky po čelech (frontId, kind, box = kvádr v lokální soustavě skříně: x, y, z, dx, dy, dz).',
   group: 'Nábytek',
   params: S.object({ cabinetId: S.id, storeyId: S.id }, []),
   run: (m: Model, p) =>
@@ -25,5 +26,6 @@ export const cabinetPartsQuery = defineQuery<{ cabinetId?: string; storeyId?: st
         name: c.name,
         parts: cabinetParts(m, c),
         fittings: cabinetFittings(c),
+        handles: cabinetHandles(c).map((h) => ({ frontId: h.frontId, kind: h.kind, box: h.box })),
       })),
 });

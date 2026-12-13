@@ -1,6 +1,7 @@
 // Tah v pohledu editoru na čelo (navrh-editor-skrine 2.4, E3): příčka nebo pevná police mění světlost
 // přihrádky před ní (přichycení k polovině páru přihrádek a po 10 mm), nastavitelná police se posune po
-// 32 mm od dna přihrádky (systém 32, Rozhodl Code 4) a dostane zámek. Shift = bez přichycení (po 1 mm).
+// 32 mm od dna přihrádky (systém 32, Rozhodl Code 4) a dostane zámek. Alt = bez přichycení (po 1 mm;
+// standard-rucni-kresleni 2.12).
 // Jádro jen počítá – změnu dělají příkazy cabinet.setSpaceSize a cabinet.setBoard (UI je sloučí do kroku).
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';

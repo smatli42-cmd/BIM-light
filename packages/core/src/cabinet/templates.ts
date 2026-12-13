@@ -17,6 +17,10 @@ export interface CabinetTemplate {
   readonly plinth: number;
   /** Spodek nad podlahou (horní kuchyňská skříňka); chybí = beze změny. */
   readonly elevation?: number;
+  /** Nosné lišty místo stropu (pod dřez). */
+  readonly top?: 'rails';
+  /** Výřez pro sifon v zádech (pod dřez, umyvadlo). */
+  readonly siphon?: boolean;
   readonly spaces: SpaceNode;
 }
 
@@ -87,6 +91,14 @@ export const CABINET_TEMPLATES: readonly CabinetTemplate[] = [
     ),
   },
   {
+    key: 'kitchen-sink',
+    category: 'kitchen-base',
+    name: 'Kuchyňská pod dřez',
+    ...{ width: 600, height: 850, depth: 560, plinth: 100, top: 'rails', siphon: true },
+    // Nahoře falešné čelo před vanou dřezu, dole zásuvka zkrácená před sifon (Blum).
+    spaces: split('rows', [sp('filler'), sp('drawers', { drawers: 1, drawerDepth: 300 })], [140, null]),
+  },
+  {
     key: 'kitchen-upper',
     category: 'kitchen-upper',
     name: 'Kuchyňská horní',
@@ -112,6 +124,7 @@ export const templateCorpus = (t: CabinetTemplate): CorpusParams => ({
   plinth: t.plinth,
   shelves: 0,
   doors: 0,
+  ...(t.top && { top: t.top }),
 });
 
 export interface CabinetTemplatePreview {

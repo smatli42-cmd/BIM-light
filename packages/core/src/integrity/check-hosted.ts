@@ -133,7 +133,16 @@ export function checkHosted(r: Report): void {
     Object.entries(c.roles).forEach(([role, spec]) =>
       r.ref(o, `roles.${role}.materialId`, 'materials', spec.materialId ?? undefined),
     );
-    c.boards.forEach((b, i) => r.ref(o, `boards[${i}].materialId`, 'materials', b.materialId ?? undefined));
+    c.boards.forEach((b, i) => {
+      r.ref(o, `boards[${i}].materialId`, 'materials', b.materialId ?? undefined);
+      b.cutouts?.forEach((x, j) => r.ref(o, `boards[${i}].cutouts[${j}].source`, 'items', x.source));
+    });
+  });
+  each(r, 'worktops', (w, o) => {
+    checkPlaced(r, o, w);
+    r.ref(o, 'materialId', 'materials', w.materialId ?? undefined);
+    w.cabinetIds.forEach((id, i) => r.ref(o, `cabinetIds[${i}]`, 'cabinets', id));
+    w.cutouts?.forEach((c, i) => r.ref(o, `cutouts[${i}].source`, 'items', c.source));
   });
   each(r, 'items', (it, o) => {
     checkPlaced(r, o, it);

@@ -8,6 +8,7 @@ import { CORNER_SOFA } from './corner-sofa.ts';
 import { COFFEE_TABLE, DESK } from './low-tables.ts';
 import { SOFA } from './sofa.ts';
 import type { ItemTemplate } from './spec.ts';
+import { SINK } from './sink.ts';
 import { TABLE } from './table.ts';
 
 export const TEMPLATES: Readonly<Record<ItemTemplateId, ItemTemplate>> = {
@@ -22,6 +23,7 @@ export const TEMPLATES: Readonly<Record<ItemTemplateId, ItemTemplate>> = {
   nightstand: NIGHTSTAND,
   dresser: DRESSER,
   tvStand: TV_STAND,
+  sink: SINK,
 };
 
 export const templateOf = (id: ItemTemplateId): ItemTemplate => TEMPLATES[id];

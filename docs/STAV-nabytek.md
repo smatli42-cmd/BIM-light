@@ -389,3 +389,79 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
     *Zakryté dílce* (půdorys) a *Dílce za dvířky* (pohled, řez) je jemná čárkovaná `dashed-fine`, stejně jako
     otevírání dvířek; ve všech stylech a podrobnostech (výchozí hodnoty položek kresby), ve stylu jde
     přepsat. Test `cabinet/draw-items.test.ts`.
+
+## E4e – pracovní deska, výřezy, skříňka pod umyvadlo (náhled `nahledy/e4e`, přepínač `?flags=e4e`)
+
+Zadání: `docs/navrh-editor-skrine.md` 7.2 bod 4, 7.3, 7.4; rozhodnutí uživatele 2026-12-13 „Samostatný
+prvek“ (7.6), spuštění odsouhlaseno 2026-12-13. Dva náhledy: 1. pracovní deska, 2. výřezy a skříňka pod
+umyvadlo. Scéna `?ukazka=kuchyn`. SCHEMA 99 (main s hladinami H1 má 98; krok migrace desky 98 → 99).
+
+Akceptační list – náhled 1 (pracovní deska):
+
+1. `worktop.create {cabinetIds}` nad třemi skříňkami v řadě → jedna deska: obrys = obálka skříněk + přesah
+   20 vpředu; tloušťka 38; spodní líc = horní líc nejvyšší skříňky. Mezera mezi skříňkami (myčka) → deska
+   přes ni jedním kusem. Řady různého natočení → jeden obrys do L.
+2. Posun skříňky posune obrys desky; posun desky posune její skříňky. Smazaná skříňka z desky vypadne,
+   deska bez skříněk zanikne s upozorněním.
+3. `worktop.update`: tloušťka 10–100, přesahy (vpředu, vzadu, vlevo, vpravo 0–400), spoje (od levého konce →
+   kusy), materiál, název, označení. Skříňka s jinou deskou, skříňky z jiných podlaží, tloušťka mimo rozsah →
+   česká chyba.
+4. Kresba: půdorys obrys + spoje (položky *Pracovní deska – obrys / spoje*, vrstva Nábytek); řez a pohled
+   z 3D těles (řez šrafou materiálu, pohled jedna plocha); 3D konvexní hranoly kusů s materiálem desky.
+5. Výpis: výkaz *Dílce nábytku* má řádek na kus desky (skupina „7 pracovní desky“, délka × šířka ×
+   tloušťka); legenda skříně (filtr skříní) vezme desku, která leží na skříni.
+6. Rozhraní: tlačítko *Pracovní deska* u vybraných skříní (za přepínačem `e4e`), klik na hranu desky nebo do
+   přesahu ji vybere (Tab i uvnitř), info box desky s poli, obrys výběru, posun tažením.
+7. AI: `worktop.create / update / delete`, `selection.delete {worktopIds}`, dotaz `worktop.list`; scénář
+   `ai/scenario-worktop.test.ts`.
+
+Náhled 2 (výřezy, skříňka pod dřez): 8. `cutout.add / remove` v desce a dílci (obdélník se zaoblením, kruh;
+kresba v půdorysu, otvor ve 3D, poznámka „výřez 560 × 460, R10“ v legendě). 9. Dřez z šablony `sink` na desce
+udělá výřez z typu (`itemType.setCutout`), sedne do desky, výřez jde s ním a zmizí s ním. 10. Šablona
+`kitchen-sink`, `cabinet.siphonCutout`, `drawerDepth` 250–650 (hlubší → chyba). AI scénář a scéna kuchyn.
+
+Náhled 3 (připomínky 2026-12-13): 12. `cutout.update` (info box: tvar, střed, rozměr, zaoblení, natočení),
+Přidat výřez i u dílce. 13. `cutout.addShape` – tvar z 2D kresby (deska, vodorovný dílec) nebo body (AI).
+14. `cabinet.setHandle` – madlo svisle / vodorovně, nahoře / uprostřed / dole, odsazení. 15. Tah pevné police
+na čele editoru (je od E3) – test u skříňky pod dřez. 3D hrany po dílcích (švy kusů s výřezem skryté).
+Připomínky 2026-12-13: deska jde vybrat ve 3D; deska do L s přesahem vzadu bez zubu v rohu; výřez od hran
+(`cutout.gaps`, `cutout.place`, `cutout.move`, info box + šipky, tažení s přichycením a kóty v půdorysu).
+2. kolo: Přidat výřez = klik do desky / dílce; editor skříně přes společnou službu tahu (RK2, `plane-drag.ts`).
+
+Rozhodl Code E4e (k potvrzení):
+
+1. Deska přes skříňky stejného natočení s překrývající se hloubkou = jedna řada, přes mezery bez přerušení;
+   řady různého natočení se sjednotí (kuchyň do L). Ostrůvek je samostatná deska.
+2. Boční přesah vlevo / vpravo jen na volném konci řady; konec ležící v pásu hloubky jiné řady (roh L) ho
+   nedostane. „Spáry“ ze zadání = **spoje** desky (dělení na kusy pro výrobu, přířez ve výpisu); spára ke stěně
+   zatím není (přesah vzadu ≥ 0).
+3. Spoje se měří od levého konce desky po ose **první** skříňky seznamu a řežou celou desku kolmo na tu osu.
+4. Výchozí materiál desky LTD dub dekor (z knihovny), kategorie Nábytek (IfcFurniture), žádná nová kategorie
+   ani vrstva. Deska se kreslí pohledem shora jako skříň; skříňky pod ní se v půdorysu kreslí dál (zakrytí
+   skříněk deskou až podle připomínky).
+5. Deska zatím není členem skupiny (skupiny ji nezkopírují); kopie výběru ji zkopíruje jen se všemi jejími
+   skříňkami (jinak hláška) a dá jí nové označení.
+6. Výběr klikem: uvnitř obrysu má přednost skříňka (deska na ní leží), deska jen na hraně, v přesahu nebo Tab.
+7. Spodní líc desky = nejvyšší horní líc jejích skříněk (vyšší skříňka desku zvedne); výšky se nekontrolují.
+8. Výřez od předmětu se počítá po každém příkazu (`cutout/follow.ts`): hostitel = deska pod středem výřezu,
+   jinak nejvyšší vodorovný dílec skříně; předmět se přichytí (spodek = horní líc − `below` z typu). Výřez
+   předmětu ručně odebrat nejde; ruční výška předmětu s výřezem se vrátí na desku. Bez desky jen horní dílec
+   skříně (mezi lištami nic). Výchozí výřez typu se počítá z rozměru kusu; zbouraný předmět výřez nedělá.
+   Ovál = obdélník se zaoblením půl kratší strany. Zatím se nehlídá výřez mimo zmenšený dílec.
+9. Dílec s výřezem se šikminou neořezává; dílec v pohledu skříně výřez zatím nekreslí (jen 3D a legenda).
+10. Skříňka pod dřez: nosné lišty 100 mm místo stropu (`corpus.top: 'rails'`), nahoře falešné čelo před
+    vanou, dole zásuvka zkrácená na 300 před sifon, záda s výřezem 300 × 350 R20 (osa odpadu 500 nad spodkem).
+    `drawerDepth` udělán už v E4e (v E4a zbude korpus bez zad); nástroj tažení výřezu zůstává E4d.
+11. Dřez je zatím předmět druhu `fixture` s IFC jako nábytek; plné zařizovací předměty přijdou po nábytku.
+12. Výřez podle tvaru: body vůči středu obalového obdélníku; rozměr se mění jen v kresbě (převzít znovu),
+    tvar z půdorysu jen do vodorovného dílce. Odsazení madla: od boku k ose svislé úchytky, od horní / dolní
+    hrany k jejímu konci; vodorovné madlo je na střed šířky. Jiná rozteč polohu nechá.
+13. Odstupy výřezu v soustavě skříňky pod jeho středem (vpředu = čelo); tažení a kóty v půdorysu jen u desky,
+    u dílce info box; přejde-li výřez nad skříňku jiného natočení, odstup se počítá v její soustavě. Roh L
+    s přesahem vzadu: konec řady dojde k zadní hraně druhé řady (+ přesah); šikmé rohy a T-spoj zatím ne.
+14. RK2: tah police a příčky = poloha dílu + posun (ne kurzor); číslo při tahu = délka ve směru tahu. Výřez
+    dílce v editoru se kreslí jen pomocnou modrou čarou (kresba pohledu ho zatím nemá).
+
+Rizika: H1 je v main – deska (druh `worktop`) spadne ve stromu vrstev přímo pod kořen Nábytek, ne pod
+„Skříně na míru“; zařadit = jeden řádek `kinds` v `style/presets/layer-tree.ts` (presety jsem neměnil, čeká na
+pokyn). Formát: po V3 v main jeden krok E4e 99 → 100 (deska, výřezy, úchytky; `SCHEMA_VERSION` 100).

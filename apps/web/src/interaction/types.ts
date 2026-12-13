@@ -72,7 +72,8 @@ export type ToolId =
   | 'draftHatch'
   | 'draftText'
   | 'draftLabel'
-  | 'tileOrigin';
+  | 'tileOrigin'
+  | 'cutoutPlace';
 
 /** Co nástroj kreslí přes výkres (světle modré pomocné značky, katalog kreslení 2). */
 export interface Overlay {

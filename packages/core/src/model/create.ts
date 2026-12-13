@@ -2,6 +2,7 @@
 // nastavení zobrazení (Studie, Projekt) s kopiemi použitých šraf a pohled. Ukázková data jsou vymyšlená.
 import { withCabinets } from '../cabinet/project.ts';
 import { withItems } from '../item/project.ts';
+import { withWorktops } from '../worktop/project.ts';
 import { defaultRoomCategories } from '../room/category.ts';
 import { coveringLibraryFor } from '../covering/library.ts';
 import { newView3d } from '../view-3d/types.ts';
@@ -76,6 +77,7 @@ type BaseModel = Omit<
   | 'cabinetTypes'
   | 'items'
   | 'itemTypes'
+  | 'worktops'
   | 'drainTypes'
   | 'groups'
   | 'groupTypes'
@@ -89,21 +91,23 @@ type BaseModel = Omit<
 
 export function createEmptyProject(newId: IdGenerator, name = 'Nový projekt'): Model {
   const m = emptyProject(newId, name);
-  const full = withItems(
-    withCabinets(
-      withRailings(
-        withStairs(
-          withDormers(
-            withGroups(
-              withRoofFrames(
-                withSteelLibrary(
-                  withBeamLibrary(
-                    withCeilingType(
-                      // Bez výchozího podbití: kreslí se jen vrstvy skladby (fronta-pripominek PR1209-2).
-                      withRoofLibrary({
-                        ...m,
-                        display: withFurnitureDisplay(withStyleSets(withElectroDisplay(m.display))),
-                      }),
+  const full = withWorktops(
+    withItems(
+      withCabinets(
+        withRailings(
+          withStairs(
+            withDormers(
+              withGroups(
+                withRoofFrames(
+                  withSteelLibrary(
+                    withBeamLibrary(
+                      withCeilingType(
+                        // Bez výchozího podbití: kreslí se jen vrstvy skladby (fronta-pripominek PR1209-2).
+                        withRoofLibrary({
+                          ...m,
+                          display: withFurnitureDisplay(withStyleSets(withElectroDisplay(m.display))),
+                        }),
+                      ),
                     ),
                   ),
                 ),
@@ -140,6 +144,7 @@ type CoreProject = Omit<
   | 'cabinetTypes'
   | 'items'
   | 'itemTypes'
+  | 'worktops'
 >;
 
 function emptyProject(newId: IdGenerator, name: string): CoreProject {

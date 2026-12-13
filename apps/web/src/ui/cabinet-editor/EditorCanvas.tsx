@@ -16,8 +16,10 @@ import { resetAutoDimPick } from '../../session/cabinet-auto-dims.ts';
 import type { Cabinet } from '@bim-light/core';
 import { DimInput } from './DimInput.tsx';
 import { paintCut } from './cut-drag.ts';
-import { down, hover, keyDown, screenAt, type Ui } from './editor-input.ts';
+import type { Ui } from './editor-input.ts';
+import { attachEditorInput } from './editor-host.ts';
 import { paintUserDims } from './user-dim-overlay.ts';
+import { paintEditorAids } from './editor-aids.ts';
 import { resetDimTool } from '../../session/cabinet-dim-tool.ts';
 import { attachEditorKeys } from './editor-keys.ts';
 import type { Session } from '../../session/session.ts';
@@ -58,6 +60,7 @@ function paint(
   canvas.dataset['auto'] = JSON.stringify(labels.filter(key).map((l) => [...xy(l), key(l)]));
   // Převod pro testy: lokální (0, 0) a (1000, 1000) skříně na plátně čela (kóty po dílcích už nejsou).
   if (kind === 'front') canvas.dataset['local'] = JSON.stringify(localMarks(v, s.model, c));
+  paintEditorAids(ctx, v, s, c, kind, ui);
   ctx.strokeStyle = SELECT;
   ctx.lineWidth = 2;
   for (const b of pickedBoardsOf(id)) {
@@ -100,48 +103,6 @@ function fitCanvas(canvas: HTMLCanvasElement, v: Viewport) {
   v.resize(width, height);
 }
 
-/** Přidá posluchače událostí plátna; vrací úklid. */
-function listen(canvas: HTMLCanvasElement, on: Record<string, (e: never) => unknown>) {
-  const all = Object.entries(on) as [string, EventListener][];
-  for (const [k, f] of all) canvas.addEventListener(k, f);
-  return () => all.forEach(([k, f]) => canvas.removeEventListener(k, f));
-}
-
-/** Kolečko myši přibližuje k místu kurzoru (jen velký pohled). */
-function wheelZoom(canvas: HTMLCanvasElement, v: Viewport, redraw: () => void) {
-  const onWheel = (e: WheelEvent) => {
-    e.preventDefault();
-    v.zoomAt(screenAt(canvas, e), e.deltaY < 0 ? 1.15 : 1 / 1.15);
-    redraw();
-  };
-  canvas.addEventListener('wheel', onWheel, { passive: false });
-  return () => canvas.removeEventListener('wheel', onWheel);
-}
-
-/** Prostřední tlačítko posouvá pohled (jako v půdorysu programu; připomínka uživatele 7) – všechna okna. */
-function middlePan(canvas: HTMLCanvasElement, v: Viewport, redraw: () => void) {
-  const onDown = (e: MouseEvent) => {
-    if (e.button !== 1) return;
-    e.preventDefault();
-    let last = screenAt(canvas, e);
-    const move = (ev: MouseEvent) => {
-      const p = screenAt(canvas, ev);
-      v.pan(p.x - last.x, p.y - last.y);
-      last = p;
-      redraw();
-    };
-    const up = () => {
-      window.removeEventListener('mousemove', move);
-      window.removeEventListener('mouseup', up);
-    };
-    window.addEventListener('mousemove', move);
-    window.addEventListener('mouseup', up);
-  };
-  // Prohlížeč by na prostřední tlačítko zapnul automatické posouvání stránky.
-  const noAuto = (e: MouseEvent) => e.button === 1 && e.preventDefault();
-  return listen(canvas, { mousedown: onDown, auxclick: noAuto });
-}
-
 function attach(
   canvas: HTMLCanvasElement,
   s: Session,
@@ -163,24 +124,16 @@ function attach(
     });
   };
   const resize = () => (fitCanvas(canvas, v), (fitted = false), schedule());
-  const at = (e: MouseEvent) => screenAt(canvas, e);
-  const onDown = (e: MouseEvent) => main && down(canvas, s, id, kind, v, e, ui, schedule);
-  const onMove = (e: MouseEvent) => main && hover(s, id, kind, v, at(e), ui) && schedule();
-  const onKey = (e: KeyboardEvent) => keyDown(s, id, e, ui);
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   resize();
   const off = s.subscribe(() => schedule());
   const offFont = onDrawingFontLoaded(schedule);
   const offKeys = main ? attachEditorKeys(canvas, s, id) : () => undefined;
-  const offMouse = [
-    listen(canvas, { mousedown: onDown, mousemove: onMove, keydown: onKey }),
-    middlePan(canvas, v, schedule),
-    ...(main ? [wheelZoom(canvas, v, schedule)] : []),
-  ];
+  const offMouse = attachEditorInput(canvas, s, id, kind, main, v, ui, schedule);
   return () => {
     cancelAnimationFrame(frame);
-    offMouse.forEach((f) => f());
+    offMouse();
     observer.disconnect();
     off();
     offFont();

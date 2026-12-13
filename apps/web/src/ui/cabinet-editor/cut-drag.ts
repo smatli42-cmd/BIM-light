@@ -63,10 +63,10 @@ export function cutHit(v: Viewport, m: Model, c: Cabinet, q: Vec2): boolean {
   return Math.hypot(a.x + t * dx - q.x, a.y + t * dy - q.y) <= HIT;
 }
 
-/** Poloha řezu pro bod na plátně q (od levého boku), přichycená, uvnitř šířky. */
-export function cutAt(v: Viewport, m: Model, c: Cabinet, q: Vec2): number {
+/** Poloha řezu pro bod na plátně q (od levého boku), přichycená (free = bez přichycení), uvnitř šířky. */
+export function cutAt(v: Viewport, m: Model, c: Cabinet, q: Vec2, free = false): number {
   const k = cabinetBox(c);
   const x = toLocal(cabinetFrame(m, c), v.toWorld(q)).x - k.x;
-  const at = snapEditorCut(c, x, HIT / v.s);
+  const at = free ? Math.round(x) : snapEditorCut(c, x, HIT / v.s);
   return Math.min(Math.max(at, 1), k.dx - 1);
 }

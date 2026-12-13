@@ -1,6 +1,7 @@
 // Tah vlastní kóty v editoru skříně (připomínka uživatele 2026-12-11 – 4): kótovací čáru kterékoli vlastní
 // kóty jde přetáhnout (odsazení, libovolně daleko mimo skříň), body vybrané kóty za úchopy (s přichycením
-// k dílcům). Model se mění živě příkazem cabinet.setDim, celý tah = jeden krok Zpět; bez posunu = klik.
+// k dílcům). Model se mění živě příkazem cabinet.setDim přes společnou službu tahu (Alt bez přichycení,
+// číslo, Esc), celý tah = jeden krok Zpět; bez posunu = klik.
 import {
   editorSnap,
   userDimGeometry,
@@ -12,8 +13,8 @@ import {
 import type { Viewport } from '../../canvas/viewport.ts';
 import { pickedDimOf } from '../../session/cabinet-dim-tool.ts';
 import type { Session } from '../../session/session.ts';
+import type { PlaneDragHost, PlaneDragStep } from '../../interaction/plane-drag.ts';
 
-const START_PX = 3;
 const GRIP_PX = 7;
 const LINE_PX = 5;
 
@@ -49,52 +50,46 @@ export function userDimHit(s: Session, id: string, view: CabinetDimView, v: View
   return null;
 }
 
-function apply(s: Session, id: string, hit: Hit, w: Vec2, tol: number) {
+function apply(s: Session, id: string, hit: Hit, w: Vec2, free: boolean, tol: number): PlaneDragStep | null {
   const c = s.model.cabinets?.[id];
-  if (!c) return;
+  if (!c) return null;
   const map = viewMap(s.model, c, hit.dim.view);
   if (hit.point === null) {
     const { pts, h } = userDimGeometry(s.model, c, hit.dim);
     const a = pts[0] as Vec2;
-    return void s.run('cabinet.setDim', {
-      cabinetId: id,
-      dimId: hit.dim.id,
-      offset: h ? w.y - a.y : w.x - a.x,
-    });
+    s.run('cabinet.setDim', { cabinetId: id, dimId: hit.dim.id, offset: h ? w.y - a.y : w.x - a.x });
+    return { at: w, label: null };
   }
-  const p = map.from(editorSnap(s.model, c, hit.dim.view, w, tol));
+  const snapped = free ? w : editorSnap(s.model, c, hit.dim.view, w, tol);
+  const p = map.from(snapped);
   const points = hit.dim.points.map((x, i) => (i === hit.point ? p : x));
   s.run('cabinet.setDim', { cabinetId: id, dimId: hit.dim.id, points });
+  const moved = Math.hypot(snapped.x - w.x, snapped.y - w.y) > 1e-6;
+  return { at: snapped, label: moved ? 'dílec' : null };
 }
 
-/** Začne tah kóty, když je pod kurzorem; `click` = puštění bez posunu. Vrací, jestli převzal stisk. */
-export function startUserDimDrag(
+/** Hostitel tahu kóty pod kurzorem (společná služba tahu, standard RK2); null = žádná kóta. */
+export function userDimDragHost(
   s: Session,
   id: string,
   view: CabinetDimView,
   v: Viewport,
   q: Vec2,
-  at: (e: MouseEvent) => Vec2,
   click: () => void,
-): boolean {
+): PlaneDragHost | null {
   const hit = userDimHit(s, id, view, v, q);
-  if (!hit) return false;
+  if (!hit) return null;
+  const w0 = v.toWorld(q);
   let mark: ReturnType<Session['editor']['mark']> | null = null;
-  const move = (e: MouseEvent) => {
-    const p = at(e);
-    if (!mark && Math.hypot(p.x - q.x, p.y - q.y) < START_PX) return;
-    if (mark) s.editor.rollback(mark);
-    else mark = s.editor.mark();
-    apply(s, id, hit, v.toWorld(p), 8 / v.s);
+  return {
+    begin: () => void (mark = s.editor.mark()),
+    rollback: () => void (mark && s.editor.rollback(mark)),
+    cancel: () => s.changed(),
+    apply: (d, free) => apply(s, id, hit, { x: w0.x + d.x, y: w0.y + d.y }, free, 8 / v.s),
+    commit: () => {
+      if (mark) s.editor.squash(mark, hit.point === null ? 'Odsadit kótu' : 'Posunout bod kóty');
+      s.changed();
+    },
+    click,
   };
-  const up = () => {
-    window.removeEventListener('mousemove', move);
-    window.removeEventListener('mouseup', up);
-    if (!mark) return click();
-    s.editor.squash(mark, hit.point === null ? 'Odsadit kótu' : 'Posunout bod kóty');
-    s.changed();
-  };
-  window.addEventListener('mousemove', move);
-  window.addEventListener('mouseup', up);
-  return true;
 }

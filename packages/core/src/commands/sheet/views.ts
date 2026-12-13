@@ -1,13 +1,20 @@
 // Příkazy sloupce Pohledy Organizátoru (připomínka k V2): zařadit podlaží (uloží se jako pohled), řez / pohled
-// nebo výkres místnosti (spárořez) mezi Pohledy a odebrat je odtud. Model ani kresba se nemění.
+// nebo výkres místnosti (spárořez) mezi Pohledy a odebrat je odtud. Model ani kresba se nemění. Jeden příkaz
+// pro všechny druhy i pro + Nový pohled z okna (copy = kopie téhož druhu; připomínka uživatele 2026-12-13:
+// z Jižního pohledu se v Pohledech objevil půdorys střechy).
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { roomElevationDuplicate } from '../room-elevation/duplicate.ts';
+import { sectionDuplicate } from '../section/duplicate.ts';
+import { viewSave } from '../view/saved.ts';
+import type { CommandContext } from '../types.ts';
 import { saveStorey } from './place.ts';
 
-type Kind = 'storey' | 'section' | 'roomElevation';
-const KINDS: readonly Kind[] = ['storey', 'section', 'roomElevation'];
+type Kind = 'storey' | 'view' | 'section' | 'roomElevation';
+const KINDS: readonly Kind[] = ['storey', 'view', 'section', 'roomElevation'];
+type Out = { model: Model; created?: Id[] };
 
 function mark(m: Model, kind: 'section' | 'roomElevation', id: Id, on: boolean): Model {
   if (kind === 'section') {
@@ -18,29 +25,50 @@ function mark(m: Model, kind: 'section' | 'roomElevation', id: Id, on: boolean):
   return { ...m, roomElevations: { ...m.roomElevations, [id]: { ...e, inViews: on } } };
 }
 
-export const organizerAddView = defineCommand<{ source: { kind: Kind; id: Id } }>({
+/** Kopie téhož druhu (Revit Duplicate View); řez a výkres místnosti se rovnou zařadí mezi Pohledy. */
+function copyInto(m: Model, kind: Exclude<Kind, 'storey'>, id: Id, ctx: CommandContext): Out {
+  if (kind === 'view') return viewSave.run(m, { viewId: id }, ctx) as Out;
+  const r = (
+    kind === 'section'
+      ? sectionDuplicate.run(m, { sectionId: id }, ctx)
+      : roomElevationDuplicate.run(m, { roomElevationId: id }, ctx)
+  ) as Out;
+  const copy = r.created?.[0] ?? fail('invalid', 'Kopie nevznikla');
+  return { model: mark(r.model, kind, copy, true), created: [copy] };
+}
+
+export const organizerAddView = defineCommand<{ source: { kind: Kind; id: Id }; copy?: boolean }>({
   name: 'organizer.addView',
   label: 'Zařadit mezi Pohledy',
   description:
     'Zařadí místo mezi Pohledy Organizátoru (odtud jde na výkres): storey = podlaží se uloží jako pohled ' +
-    'z pracovního okna, section = řez / pohled, roomElevation = výkres místnosti (spárořez). Seznam: sheet.list › views.',
+    'z pracovního okna, view = pracovní okno se uloží (uložený pohled už v Pohledech je), section = řez / pohled, ' +
+    'roomElevation = výkres místnosti (spárořez). copy = kopie téhož druhu „<název> (2)“ zařazená mezi Pohledy ' +
+    '(+ Nový pohled z okna); vrátí id kopie. Seznam: sheet.list › views.',
   group: 'Výkresy',
   params: S.object(
     {
-      source: S.object({ kind: S.enumOf(KINDS, 'storey, section nebo roomElevation'), id: S.id }, [
+      source: S.object({ kind: S.enumOf(KINDS, 'storey, view, section nebo roomElevation'), id: S.id }, [
         'kind',
         'id',
       ]),
+      copy: { type: 'boolean', description: 'kopie téhož druhu místo zařazení' },
     },
     ['source'],
   ),
   examples: [{ source: { kind: 'roomElevation', id: 'ROOM_ELEVATION_ID' } }],
-  run(model, p, ctx) {
-    if (p.source.kind === 'storey') {
-      const saved = saveStorey(model, p.source.id, ctx);
+  run(model, p, ctx): Out {
+    const { kind, id } = p.source;
+    if (kind === 'storey') {
+      const saved = saveStorey(model, id, ctx);
       return { model: saved.model, created: [saved.source.id] };
     }
-    return { model: mark(model, p.source.kind, p.source.id, true) };
+    if (p.copy) return copyInto(model, kind, id, ctx);
+    if (kind === 'view') {
+      if (model.views[id]?.saved) fail('invalid', `Pohled ${model.views[id]?.name} už je v Pohledech`);
+      return viewSave.run(model, { viewId: id }, ctx) as Out;
+    }
+    return { model: mark(model, kind, id, true) };
   },
 });
 

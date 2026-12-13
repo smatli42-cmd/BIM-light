@@ -39,6 +39,7 @@ test('koncepce-rozhrani / G 10: Zobrazit vše ve 3D otevře 3D okno s celým uk�
             m.stairs[id] ??
             m.railings[id] ??
             m.cabinets[id] ??
+            m.worktops[id] ??
             m.items[id]) as {
             storeyId: string;
           }
@@ -57,6 +58,7 @@ test('koncepce-rozhrani / G 10: Zobrazit vše ve 3D otevře 3D okno s celým uk�
             m.stairs[id] ??
             m.railings[id] ??
             m.cabinets[id] ??
+            m.worktops[id] ??
             m.items[id]
           )?.category,
       ),

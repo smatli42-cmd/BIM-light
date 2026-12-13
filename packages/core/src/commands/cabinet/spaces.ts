@@ -1,6 +1,7 @@
 // Příkazy přihrádek skříně (navrh-editor-skrine 2.3, E2): rozdělit přihrádku (příčka, pevná police, jen
 // čelo), sloučit, obsah (police, čelo), velikost (světlost; null = rovnoměrná, equal = srovnat na stejné).
 // Dílce se přestaví z přihrádek; zamčené a ruční dílce zůstanou. Každý příkaz = jeden krok Zpět.
+import { MAX_RUNNER, MIN_RUNNER, RUNNER_STEP } from '../../cabinet/drawers.ts';
 import { CABINET_HANDLE_KINDS, type CabinetHandleSpec } from '../../cabinet/handles.ts';
 import { rebuildCabinet, spaceKey, spacesOf, spacesProblem } from '../../cabinet/spaces.ts';
 import {
@@ -153,6 +154,13 @@ export const cabinetMergeSpace = defineCommand<{ cabinetId: Id; path: GridPath }
   },
 });
 
+/** Nová úchytka přihrádky; poloha (cabinet.setHandle) zůstane u madla a knoflíku. */
+function keepPlace(old: CabinetHandleSpec | undefined, h: CabinetHandleSpec): CabinetHandleSpec {
+  const { kind: _k, length: _l, ...place } = old ?? { kind: h.kind };
+  const keep = h.kind === 'bar' || h.kind === 'knob';
+  return { kind: h.kind, ...(h.length && { length: Math.round(h.length) }), ...(keep && place) };
+}
+
 export const cabinetSetSpace = defineCommand<{
   cabinetId: Id;
   path: GridPath;
@@ -160,6 +168,7 @@ export const cabinetSetSpace = defineCommand<{
   front?: SpaceFront;
   hinge?: DoorHinge;
   drawers?: number;
+  drawerDepth?: number | null;
   overlay?: DoorOverlay;
   handle?: CabinetHandleSpec | null;
   rail?: boolean;
@@ -169,7 +178,7 @@ export const cabinetSetSpace = defineCommand<{
   description:
     'Obsah přihrádky path: počet nastavitelných polic shelves, čelo front (none = otevřená, door = dvířka, ' +
     'doors = pár dvířek, filler = výplň bez otevírání, drawers = zásuvky), u jedněch dvířek závěs hinge, ' +
-    'u zásuvek jejich počet drawers (výchozí 3) a druh pantu čela overlay (full = naložený přes bok, half = ' +
+    'u zásuvek jejich počet drawers (výchozí 3), délka výsuvu drawerDepth (250–650 po 50, null = podle hloubky) a druh pantu čela overlay (full = naložený přes bok, half = ' +
     'polonaložený – sousední čela sdílí příčku napůl, inset = vložený mezi boky). handle = úchytka čel ' +
     '(kind bar = madlo s roztečí length, knob = knoflík, edge = úchytková lišta po horní hraně, length chybí = ' +
     'celá; push = tlačný otvírač), null = bez úchytky. rail = šatní tyč pod horní deskou. Dílce se vytvoří ' +
@@ -182,6 +191,12 @@ export const cabinetSetSpace = defineCommand<{
       shelves: S.number('počet nastavitelných polic', { minimum: 0, maximum: 30 }),
       front: S.enumOf(SPACE_FRONTS, 'čelo: none / door / doors / filler / drawers'),
       drawers: S.number('počet zásuvek nad sebou', { minimum: 1, maximum: MAX_DRAWERS }),
+      drawerDepth: {
+        oneOf: [
+          S.number('délka výsuvu zásuvek (mm, po 50)', { minimum: MIN_RUNNER, maximum: MAX_RUNNER }),
+          { type: 'null' },
+        ],
+      },
       overlay: S.enumOf(DOOR_OVERLAYS, 'druh pantu čela: full naložený / half polonaložený / inset vložený'),
       hinge: S.enumOf(DOOR_HINGES, 'jedna dvířka: závěs left / right'),
       rail: { type: 'boolean', description: 'šatní tyč pod horní deskou přihrádky' },
@@ -216,16 +231,18 @@ export const cabinetSetSpace = defineCommand<{
       replaceAt(root, path, (n) => {
         if (n.kind !== 'panel') throw new GridPathError('Obsah má jen přihrádka, ne dělení');
         const sp = n as CabinetSpace;
-        const { handle, ...rest } = patch;
-        const base = handle === null ? (({ handle: _h, ...x }) => x)(sp) : sp;
+        const { handle, drawerDepth, ...rest } = patch;
+        const h0 = handle === null ? (({ handle: _h, ...x }) => x)(sp) : sp;
+        const base = drawerDepth === null ? (({ drawerDepth: _d, ...x }) => x)(h0) : h0;
         const next = {
           ...base,
           ...rest,
-          ...(handle && {
-            handle: { kind: handle.kind, ...(handle.length && { length: Math.round(handle.length) }) },
-          }),
+          ...(handle && { handle: keepPlace(sp.handle, handle) }),
           ...(patch.shelves !== undefined && { shelves: Math.round(patch.shelves) }),
           ...(patch.drawers !== undefined && { drawers: Math.round(patch.drawers) }),
+          ...(typeof drawerDepth === 'number' && {
+            drawerDepth: Math.round(drawerDepth / RUNNER_STEP) * RUNNER_STEP,
+          }),
         };
         return next.front === 'door' && !next.hinge ? { ...next, hinge: 'left' } : next;
       }),

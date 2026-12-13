@@ -1,4 +1,5 @@
 // Seznam migrací projektu (vyčleněno z project-file.ts kvůli velikosti, základ 33). Nová migrace = řádek zde.
+import { withWorktops } from '../worktop/project.ts';
 import { withItems } from '../item/project.ts';
 import { withCabinets } from '../cabinet/project.ts';
 import type { DisplaySettings } from '../style/types.ts';
@@ -264,9 +265,12 @@ const STEPS: Migrations = {
   // 100 → 101 (vývojová fáze, bez převodu): rámeček výkresu `Sheet.frame` a posun razítka `TitleBlock.offset`
   // jsou volitelné – chybí = výchozí rámeček a razítko v rohu.
   100: (data) => data,
-  // 101 → 102 (vývojová fáze, H1c): doplní uzly stromu Šrafy › Šrafy řezu / Povrchové šrafy / Úpravy povrchů (doplnění
+  // 101 → 102 (vývojová fáze): nábytek E4e – prázdný seznam `worktops` (pracovní desky); výřezy `cutouts`
+  // (i tvar polygon s `points`), poloha úchytky (`handle.orient`, `place`, `side`, `edge`) – nic se nepřevádí.
+  101: (data) => withWorktops(data),
+  // 102 → 103 (vývojová fáze, H1c): doplní uzly stromu Šrafy › Šrafy řezu / Povrchové šrafy / Úpravy povrchů (doplnění
   // výchozích uzlů jako 97 → 98, ne převod); nic jiného se nemění.
-  101: (data) => {
+  102: (data) => {
     const display = data['display'] as DisplaySettings | undefined;
     return display ? { ...data, display: withLayerTree(display, HATCH_TREE_PRESETS) } : data;
   },

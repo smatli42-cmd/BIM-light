@@ -33,14 +33,16 @@ export function newItemType(
     m = got.model;
     materials[r.key] = got.id;
   }
+  const params = checkedParams(template, o.params ?? {});
   const type: ItemType = {
     id: ctx.newId(),
     name: o.name?.trim() || t.name,
     mark: o.mark !== undefined ? checkedMark(m, o.mark) : nextMark(m, template),
-    kind: 'furniture',
+    kind: t.kind ?? 'furniture',
     source: { template },
-    params: checkedParams(template, o.params ?? {}),
+    params,
     materials,
+    ...(t.cutout && { cutout: t.cutout(params) }),
   };
   return { model: putItemType(m, type), type };
 }

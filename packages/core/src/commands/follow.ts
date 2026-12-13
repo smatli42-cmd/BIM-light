@@ -3,6 +3,8 @@
 // Vyčleněno z editor.ts (základ 33).
 import { followBeamCuts, followBeamPlaces } from '../beam/follow.ts';
 import { followCabinetAnnotations } from '../cabinet/follow-annotations.ts';
+import { followCutouts } from '../cutout/follow.ts';
+import { followWorktops } from '../worktop/follow.ts';
 import { followDormers } from '../dormer/follow.ts';
 import { followElectro } from '../electro/follow.ts';
 import { followGroups } from '../group/follow.ts';
@@ -45,8 +47,9 @@ export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: s
     id,
   );
   // Zakončení trámů ke zmizelým prvkům se ruší až po krovu (ten maže své trámy).
-  const cut = followBeamCuts(b, followCabinetAnnotations(b, m));
+  const cut = followBeamCuts(b, followWorktops(b, followCabinetAnnotations(b, m), notes));
   const grouped = followGroups(b, followElevations(b, followTerrainLevels(b, cut), id), ctx, notes);
   // Přenos mezi instancemi skupin maže a kopíruje prvky – zakončení se zkontrolují ještě jednou.
-  return grouped === cut ? grouped : followBeamCuts(b, grouped);
+  // Výřezy od předmětů (dřez na desce) až nakonec – deska a skříňky už stojí na místě.
+  return followCutouts(grouped === cut ? grouped : followBeamCuts(b, grouped));
 }

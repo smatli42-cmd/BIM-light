@@ -16,6 +16,7 @@ export type ElementKind =
   | 'railing'
   | 'cabinet'
   | 'item'
+  | 'worktop'
   | 'roofFrame'
   | 'dormer'
   | 'opening'

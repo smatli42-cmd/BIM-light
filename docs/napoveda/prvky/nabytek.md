@@ -160,7 +160,11 @@ skříně zruší vlastní dekor jejích dílců. Materiál se do projektu načt
 
 **Tah na čele:** chyť příčku nebo pevnou polici a táhni – světlost přihrádky se mění a kóty se hned
 přepočítají; přichytí se k polovině páru přihrádek, jinak po 10 mm. Nastavitelná police se táhne po 32 mm
-od dna přihrádky (systém 32) a dostane zámek. Shift = bez přichycení (po 1 mm), Ctrl+Z vrátí celý tah.
+od dna přihrádky (systém 32) a dostane zámek. Stejně se táhne deska korpusu, úchytka (nahoru / dolů – u středu
+čela se přichytí „uprostřed“), výřez dílce (k hranám a osám dílce) a čára řezu v půdorysu. Při tahu je u bodu
+přichycení modrý čtvereček s popiskem a tečkované vodítko. **Číslo** napsané během tahu posune o přesnou délku
+ve směru tahu (Backspace maže znak, Enter potvrdí), **Alt** = bez přichycení (po 1 mm), **Esc** tah zruší,
+Ctrl+Z vrátí celý tah.
 
 **Šablona** (ikona na konci lišty) nabídne obrázky: skříň s dvířky, šatní skříň (tyč + police),
 podkrovní, kuchyňská spodní a horní (spodek 1450 mm nad podlahou), komoda se zásuvkami. Šablona nastaví
@@ -203,7 +207,7 @@ naložená na polovině zdvojení, polonaložená v půlce své desky, vložená
 
 **Police pevná a nastavitelná.** *Nastavitelná police* (ikona Police) leží na kolících v řadě děr po 32 mm:
 klik přidá jednu, **Shift + klik** jednu ubere; v pohledu má pod konci kroužky kolíků a na čele ji jde táhnout myší
-nahoru a dolů – skáče po 32 mm (Shift = volně), kóty se během tahu schovají. *Pevná police* (ikona s plnou
+nahoru a dolů – skáče po 32 mm (Alt = volně), kóty se během tahu schovají. *Pevná police* (ikona s plnou
 deskou) je konstrukční, drží korpus a dělí přihrádku na dvě (jedna nastavitelná se stane pevnou); Shift +
 klik ji ubere. V legendě dílců jsou pevné a nastavitelné police zvlášť, kolíky (4 na polici) mezi kováním.
 
@@ -230,6 +234,53 @@ dílců sloupec 🔒) a změny přihrádek ho nepřepíšou; při změně rozmě
 (ruční odchylka zůstane). Ikona zámku dílec zamkne úplně – stojí i při změně rozměrů. *Zrušit ruční
 úpravu* ho vrátí přihrádce. Ukázka:
 [Editor skříně](ukazka:editor-skrine).
+
+## Pracovní deska
+
+**Pracovní deska** je samostatný prvek přes víc skříněk (kuchyňská linka, deska do L). Obrys a výšku bere ze
+skříněk pod sebou: jde přes celou řadu i přes mezeru na myčku a posune se se skříňkami. Výchozí tloušťka je
+38 mm a přesah vpředu 20 mm (přes čela).
+
+1. Vyber skříňky (Shift + klik) a v info boxu klikni na **Pracovní deska**.
+2. Desku vybereš klikem na její hranu nebo do přesahu, případně klávesou Tab nad skříňkou.
+3. V info boxu nastavíš tloušťku, přesahy (vpředu, vzadu a na volném levém a pravém konci, v rohu L se boční
+   přesah nedává), materiál a **spoje** (vzdálenosti od levého konce v mm). Spoje dělí desku na kusy a každý
+   kus je řádkem legendy dílců (skupina *7 pracovní desky*).
+4. Smazaná skříňka z desky vypadne; deska bez skříněk zanikne.
+
+Vyzkoušej ve scéně [Kuchyň do L](ukazka:kuchyn).
+
+## Výřezy a skříňka pod dřez
+
+**Výřez** je průchozí otvor v pracovní desce nebo v dílci skříně (obdélník se zaoblenými rohy nebo kruh).
+Kreslí se v půdorysu, ve 3D je v desce otvor a v legendě dílců je u dílce poznámka („výřez 560 × 460, R10“).
+
+1. **Od předmětu:** dřez nebo umyvadlo (předmět *Dřez / umyvadlo do desky*) položený na pracovní desku udělá
+   výřez sám podle svého typu a sedne vanou do desky. Posuneš-li ho, výřez jde s ním; smažeš-li ho, výřez
+   zmizí. Rozměr výřezu je údaj typu (menší než obrys – lem leží na desce).
+2. **Ručně:** v info boxu desky nebo u dílce skříně **Přidat výřez** (obdélník uprostřed), u dílce také
+   **Výřez pro sifon** (záda, police nebo dno). *Přidat výřez* u desky: klikni pak do desky (náhled u kurzoru
+   se přichytí, klik mimo desku nic nepoloží, Esc zruší). U dílce se otevře editor skříně v pohledu, kde dílec
+   leží v rovině výkresu (záda na čele, bok v řezu, dno a police v půdorysu), a klikneš do dílce. U ručního výřezu upravíš tvar (obdélník / kruh), odstup
+   **Od přední hrany** a **Od levé hrany**, délku, šířku, zaoblení a natočení (Enter zapíše); šipky ← ↑ ↓ →
+   ho posunou o rozměr z pole „o (mm)“ (↑ = dozadu od čela); ✕ ho odebere.
+   **V půdorysu:** vyber desku a klikni do výřezu – ukážou se kóty od jeho hran k hranám desky; klik na
+   číslo zadá odstup. Tažením výřez posuneš; přichytí se k hranám desky, bokům a osám skříněk a hranám
+   jiných výřezů (Alt přichycení vypne).
+3. **Libovolný tvar:** nakresli 2D kresbou v půdorysu uzavřený tvar nad deskou (řetězová čára, kružnice,
+   šrafa) a v info boxu desky vyber **Výřez podle tvaru**. Totéž u vodorovného dílce skříně (dno, police).
+   Výřez podle tvaru jde posunout a natočit; jiný rozměr = uprav tvar v kresbě a převezmi ho znovu.
+4. Šablona skříně **Kuchyňská pod dřez** má nahoře nosné lišty místo stropu a falešné čelo, dole zásuvku
+   zkrácenou před sifon a výřez pro sifon v zádech. Délku výsuvu zásuvek nastavíš u přihrádky (250–650 mm).
+   Mezi falešným čelem a zásuvkou je **pevná police** – v editoru skříně ji na čele chytíš a táhneš nahoru
+   nebo dolů (Shift bez přichycení); přihrádky nad ní a pod ní se přizpůsobí. Novou pevnou polici dá
+   **Rozdělit vodorovně**, desku na libovolné místo **Přidat dílec**.
+
+**Poloha úchytky:** v editoru skříně u přihrádky s madlem nebo knoflíkem nastavíš *Madlo* svisle / vodorovně,
+*Výšku* nahoře / uprostřed / dole a odsazení od boční hrany (osa svislé úchytky, výchozí 40 mm) a od horní /
+dolní hrany (výchozí 60 mm). Prázdné = výchozí pravidlo (dvířka svisle u hrany, výška podle polohy skříňky).
+
+Vyzkoušej ve scéně [Kuchyň do L](ukazka:kuchyn) – dřez nad skříňkou K2, výřez podle tvaru nad pravou řadou, madlo K1.
 
 ## Příkazy
 

@@ -23,6 +23,7 @@ export function itemFacts(m: Model, it: Item): ElementFacts {
     variant: variantKey(it.variant),
     typeId: it.typeId,
     materialIds: Object.values(t?.materials ?? {}).filter((x): x is string => !!x),
+    layer: { kind: 'item', category: it.category },
   };
 }
 

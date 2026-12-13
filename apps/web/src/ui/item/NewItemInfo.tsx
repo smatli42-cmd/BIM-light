@@ -6,14 +6,15 @@ import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num } from '../stair/StairFields.tsx';
 
-const TEMPLATE_ITEMS = ITEM_TEMPLATES.map((t) => [t, templateOf(t).name] as const);
+// Dřez do desky (E4e) jen za přepínačem e4e.
+const templateItems = () => ITEM_TEMPLATES.map((t) => [t, templateOf(t).name] as const);
 
 function TemplatePick({ value, on }: { value: string; on: (v: string) => void }) {
   return (
     <label>
       Šablona
       <select data-testid="item-new-template" value={value} onChange={(e) => on(e.currentTarget.value)}>
-        {TEMPLATE_ITEMS.map(([id, name]) => (
+        {templateItems().map(([id, name]) => (
           <option key={id} value={id}>
             {name}
           </option>

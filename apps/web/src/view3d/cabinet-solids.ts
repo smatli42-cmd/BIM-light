@@ -3,12 +3,12 @@
 // po materiálech; hrany = obrysy dílců. Jen skříně hlavní varianty ve viditelné vrstvě Nábytek, po pravidlech
 // grafiky a skrytí v pohledu.
 import {
+  cabinetEdges,
   cabinetFacts,
   cabinetSolids,
   openCabinetSolids,
   subjectState,
   resolveGraphics,
-  solidEdges,
   stairTriangles,
   viewShows,
   type Cabinet,
@@ -35,8 +35,8 @@ export function cabinetSolids3d(model: Model, c: Cabinet, open = false): Solid[]
       opacity: materialOpacity(mat),
       slabs: [],
       mesh: list.flatMap((x) => stairTriangles(x).flatMap(flat)),
-      // Hrany každého dílce zvlášť (spáry mezi deskami mají být vidět).
-      edges: list.flatMap((x) => solidEdges([x])),
+      // Hrany každého dílce zvlášť (spáry mezi deskami vidět, švy kusů dílce s výřezem ne).
+      edges: cabinetEdges(list),
     };
   });
 }

@@ -15,6 +15,7 @@ import { joinSectionCuts } from './joins.ts';
 import { roofCut, roofProjection } from '../roof/section.ts';
 import { beamCut, beamProjection } from '../beam/section.ts';
 import { cabinetSectionCut, cabinetSectionProjection, sectionCabinets } from '../cabinet/section.ts';
+import { sectionWorktops, worktopSectionCut, worktopSectionProjection } from '../worktop/section.ts';
 import { itemSectionCut, itemSectionProjection, sectionItems } from '../item/section.ts';
 
 export interface CutRow {
@@ -139,6 +140,11 @@ const furnitureCuts = (
 ) => [
   ...cabs.map(({ c }) => ({ elementId: c.id, cat: 'furniture', pieces: cabinetSectionCut(m, c, f, s) })),
   ...items.map(({ it }) => ({ elementId: it.id, cat: 'furniture', pieces: itemSectionCut(m, it, f, s) })),
+  ...sectionWorktops(m, s).map(({ w }) => ({
+    elementId: w.id,
+    cat: 'furniture',
+    pieces: worktopSectionCut(m, w, f, s),
+  })),
 ];
 
 export function sectionContent(
@@ -184,6 +190,9 @@ export function sectionContent(
     ...els.beams.flatMap(({ beam }) => merged('beam', beam.id, beamProjection(m, beam, f, s.range))),
     ...cabs.flatMap(({ c }) => merged('furniture', c.id, cabinetSectionProjection(m, c, f, s))),
     ...items.flatMap(({ it }) => merged('furniture', it.id, itemSectionProjection(m, it, f, s))),
+    ...sectionWorktops(m, s).flatMap(({ w }) =>
+      merged('furniture', w.id, worktopSectionProjection(m, w, f, s)),
+    ),
   ].sort((a, b) => a.depth - b.depth);
   const fills = s.kind === 'section' ? fillRows(m, new Set(els.walls.map((w) => w.wall.id)), f) : [];
   return { cut, seen, fills };

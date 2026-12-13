@@ -23,10 +23,25 @@ export const CABINET_HANDLE_NAMES: Record<CabinetHandleKind, string> = {
 /** Řada roztečí madel (mm) – opakovaný klik vybere další. */
 export const BAR_LENGTHS = [96, 128, 160, 192, 256, 320] as const;
 
+/** Natočení madla: svisle / vodorovně. */
+export type HandleOrient = 'vertical' | 'horizontal';
+export const HANDLE_ORIENTS: readonly HandleOrient[] = ['vertical', 'horizontal'];
+/** Výška úchytky na čele: nahoře / uprostřed / dole. */
+export type HandlePlace = 'top' | 'middle' | 'bottom';
+export const HANDLE_PLACES: readonly HandlePlace[] = ['top', 'middle', 'bottom'];
+
 export interface CabinetHandleSpec {
   readonly kind: CabinetHandleKind;
   /** Madlo: rozteč šroubů (mm, výchozí 160); lišta: délka (chybí = celá hrana čela). */
   readonly length?: number;
+  /** Madlo: svisle / vodorovně; chybí = dvířka svisle, zásuvka vodorovně. */
+  readonly orient?: HandleOrient;
+  /** Výška na čele; chybí = podle polohy skříňky (dvířka) / uprostřed (zásuvka). */
+  readonly place?: HandlePlace;
+  /** Odsazení osy svislé úchytky od hrany dvířek na straně úchytky (mm); chybí = 40. */
+  readonly side?: number;
+  /** Odsazení úchytky od horní / dolní hrany čela u polohy nahoře / dole (mm); chybí = 60. */
+  readonly edge?: number;
 }
 
 export interface CabinetHandle {
@@ -39,6 +54,7 @@ export interface CabinetHandle {
 }
 
 const EDGE_OFFSET = 40;
+const END_OFFSET = 60;
 const DEPTH = 28;
 const BAR = 12;
 const KNOB = 30;
@@ -81,16 +97,29 @@ function handleBox(c: Cabinet, b: Board, spec: CabinetHandleSpec): LocalBox | nu
       dz: LIP,
     };
   }
+  const drawer = b.role === 'drawerFront';
   const size = spec.kind === 'knob' ? KNOB : BAR;
   const len = spec.kind === 'knob' ? KNOB : (spec.length ?? 160) + 2 * BAR;
-  if (b.role === 'drawerFront') {
-    const [w, h] = spec.kind === 'knob' ? [KNOB, KNOB] : [Math.min(len, k.dx - 20), size];
-    return { x: k.x + (k.dx - w) / 2, y, z: k.z + (k.dz - h) / 2, dx: w, dy: DEPTH, dz: h };
+  const flat = spec.kind === 'bar' && (spec.orient ?? (drawer ? 'horizontal' : 'vertical')) === 'horizontal';
+  const [w, h] = flat ? [Math.min(len, k.dx - 20), size] : [size, Math.min(len, k.dz - 20)];
+  // Vodorovné madlo a zásuvka na střed šířky, svislé u hrany dvířek na straně úchytky.
+  let xc = k.x + k.dx / 2;
+  if (!drawer && !flat) {
+    const xh = hingeEdges(b).handle;
+    const off = Math.min(spec.side ?? EDGE_OFFSET, k.dx / 2);
+    xc = xh > k.x + k.dx / 2 ? xh - off : xh + off;
   }
-  const h = Math.min(len, k.dz - 20);
-  const xh = hingeEdges(b).handle;
-  const xc = xh > k.x + k.dx / 2 ? xh - EDGE_OFFSET : xh + EDGE_OFFSET;
-  return { x: xc - size / 2, y, z: doorZ(c, k, h) - h / 2, dx: size, dy: DEPTH, dz: h };
+  return { x: xc - w / 2, y, z: handleZ(c, k, h, spec, drawer) - h / 2, dx: w, dy: DEPTH, dz: h };
+}
+
+/** Střed úchytky na výšku (lokální z): nahoře / dole s odsazením od hrany, uprostřed, nebo podle pravidla. */
+function handleZ(c: Cabinet, k: LocalBox, h: number, spec: CabinetHandleSpec, drawer: boolean): number {
+  const place = spec.place ?? (drawer ? 'middle' : null);
+  if (!place) return doorZ(c, k, h);
+  const off = Math.min(spec.edge ?? END_OFFSET, Math.max(0, (k.dz - h) / 2));
+  if (place === 'top') return k.z + k.dz - off - h / 2;
+  if (place === 'bottom') return k.z + off + h / 2;
+  return k.z + k.dz / 2;
 }
 
 /** Úchytky všech čel skříně (čela bez úchytky v přihrádce nemají). */

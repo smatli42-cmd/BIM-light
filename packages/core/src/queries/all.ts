@@ -103,6 +103,8 @@ import {
 } from './cabinets.ts';
 import { cabinetSpaces } from './cabinet-spaces.ts';
 import { itemList, itemSymbol, itemTemplates } from './items.ts';
+import { worktopList } from './worktops.ts';
+import { cutoutGapsQuery } from './cutout-gaps.ts';
 
 import { sectionMoveVectorQuery, selectionGripsQuery } from './move-copy.ts';
 import { clipboardInspect, clipboardPack } from './clipboard.ts';
@@ -193,6 +195,8 @@ export const CORE_QUERIES = [
   itemTemplates,
   itemList,
   itemSymbol,
+  worktopList,
+  cutoutGapsQuery,
   roofFramePreview,
   roofFrameTrusses,
   beamTypeList,

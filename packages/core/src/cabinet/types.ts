@@ -3,6 +3,7 @@
 // vygeneruje, pak se volně upravují. IFC: IfcFurniture (dílce později IfcSystemFurnitureElement, N4).
 // Lokální soustava (Rozhodl Code 1): počátek = levý přední dolní roh při pohledu zepředu, x doprava po čele,
 // y dozadu (hloubka, ke stěně), z nahoru od spodku skříně. Vše v mm, čistá JSON data.
+import type { Cutout } from '../cutout/types.ts';
 import type { CabinetHandleSpec } from './handles.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -91,6 +92,8 @@ export interface Board {
    * (bez `hold`) se s korpusem posune a natáhne o změnu (připomínka uživatele 2026-12-11 / 7).
    */
   readonly hold?: boolean;
+  /** Průchozí výřezy v rovině dílce (u po délce, v po šířce od rohu dílce); chybí = žádné. */
+  readonly cutouts?: readonly Cutout[];
 }
 
 /** Čelo přihrádky: žádné (otevřená), dvířka, pár dvířek, výplň (čelo bez otevírání), zásuvky × n. */
@@ -115,6 +118,8 @@ export interface CabinetSpace {
   readonly overlay?: DoorOverlay;
   /** Zásuvky: počet nad sebou (chybí = 3). */
   readonly drawers?: number;
+  /** Délka výsuvu zásuvek (250–650 po 50 mm, kratší zásuvka kolem sifonu); chybí = podle hloubky. */
+  readonly drawerDepth?: number;
   /** Šatní tyč pod horní deskou přihrádky (kování, rails.ts). */
   readonly rail?: boolean;
   /** Úchytka čel přihrádky (kování, handles.ts); chybí = bez úchytky. */
@@ -196,6 +201,8 @@ export interface CorpusParams {
   readonly hinge?: DoorHinge;
   /** Dolištování (připomínka uživatele 2026-12-11 / 6): šířky lišt vlevo, vpravo a nahoře (mm). */
   readonly fillers?: CabinetFillers;
+  /** Nahoře dvě nosné lišty místo stropu (skříňka pod dřez, pod pracovní deskou); chybí = strop. */
+  readonly top?: 'rails';
 }
 
 /** Šířky lišt dolištování (mm); chybí / 0 = bez lišty. */

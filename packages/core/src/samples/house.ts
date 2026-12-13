@@ -1,6 +1,7 @@
 // Ukázkový projekt „Rodinný dům – ukázka“ (vymyšlený): co program umí, na jednom místě. 1.NP je
 // rekonstrukce stávajícího domu (stávající, bouraná a nová konstrukce, probourání, zazdívka, nika),
 // 2.NP nová nástavba; oblouková příčka, otvory, kóty celé stěny a značky typů. Jen příkazy z registru.
+import { wallNear } from '../cabinet/place.ts';
 import { houseDormer } from './house-dormer.ts';
 import { houseStair, houseStairDrawing } from './house-stair.ts';
 import { vec } from '../geometry/index.ts';
@@ -228,6 +229,7 @@ export const HOUSE: Sample = {
     // Volný nábytek (předměty P1): postel čelem ke stěně ložnice, jídelní stůl se 4 židlemi v kuchyni.
     c.run('item.place', { template: 'bed', storeyId: c.storeyId, point: vec(9000, 3925) });
     c.run('item.place', { template: 'table', storeyId: c.storeyId, point: vec(5250, 7450) });
+    houseKitchen(c);
     // Řez šatní skříní pro truhláře (účel Nábytek, pokyn uživatele 2026-12-13): značka jen v sadě Nábytek.
     c.run('section.create', {
       start: vec(9800, 3200),
@@ -238,6 +240,22 @@ export const HOUSE: Sample = {
     });
   },
 };
+
+/** Kuchyňská linka (E4e): tři spodní skříňky u horní obvodové zdi kuchyně a pracovní deska přes ně. */
+function houseKitchen(c: SampleContext) {
+  const wall = wallNear(c.model, c.storeyId, vec(4700, 8600), 2000);
+  if (!wall) return;
+  const cabinetIds = [4100, 4700, 5300].flatMap((x, i) =>
+    c.run('cabinet.create', {
+      wallId: wall.id,
+      point: vec(x, 8600),
+      ...{ width: 600, height: 870, depth: 560, plinth: 100, doors: 1 },
+      mark: `K${i + 1}`,
+      name: 'Kuchyňská spodní',
+    }),
+  );
+  c.run('worktop.create', { cabinetIds });
+}
 
 /** Nastavení zobrazení (NZ1): ve Studii jsou čáry nad rovinou řezu tenčí – význam čáry upravený ve stylu. */
 function houseDisplayItems(c: SampleContext) {

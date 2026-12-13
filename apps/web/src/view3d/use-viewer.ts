@@ -1,6 +1,5 @@
 // Napojení 3D prohlížeče na sezení: vytvoření (WebGL), velikost podle okna, výběr kliknutím (výběr je
 // společný s půdorysem, Shift / Ctrl+klik přidá / odebere, klik na prvek skupiny vybere celou skupinu), tažení úchytů kvádru a roviny řezu jako příkazy.
-import { subjectState, type Category } from '@bim-light/core';
 import { joinClick } from '../interaction/join.ts';
 import { useEffect, useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
@@ -13,32 +12,12 @@ import { click3DTabbed, tool3DTabbed, track3D } from './tab-3d.ts';
 import { beam3DClick } from './beam-3d.ts';
 import { roofWindow3DClick } from './roof-window-3d.ts';
 import { pickHits } from './pick-hits.ts';
+import { pickedElement } from './pick-element.ts';
 import { registerSurface } from '../ai/live/live-surfaces.ts';
 import { Box3 } from 'three';
 
 export const cssVar = (name: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-
-/** Prvek pod kurzorem ve 3D, který jde vybrat (zamčená vrstva = jako do prázdna). */
-function pickedElement(s: Session, id: string | null): { readonly id: string } | undefined {
-  if (!id) return undefined;
-  const m = s.model;
-  // Zamčená vrstva 3D pohledu (panel Vrstvy ve 3D) = prvek nejde vybrat, klik jde jako do prázdna.
-  // Strom vrstev: skříň a předmět mají vlastní podkategorii (druh), proto i `kind` (kontrola rozdílu H1).
-  const free = (category: Category, kind?: string) =>
-    !subjectState(m.display, active3d(s), kind ? { category, kind } : { category }).locked;
-  const hit = m.elements[id];
-  if (hit) return free(hit.category) ? hit : undefined;
-  if (m.openings[id]?.fill) return m.openings[id]; // okno / dveře ve 3D = otvor s výplní
-  if (m.slabOpenings[id]?.fill) return m.slabOpenings[id]; // střešní okno
-  const other = [
-    [m.stairs[id], 'stair', 'stair'], // schodiště (S2)
-    [m.railings[id], 'railing', 'railing'], // zábradlí (S3)
-    [m.cabinets[id], 'furniture', 'cabinet'], // skříň (nábytek N1)
-    [m.items?.[id], 'furniture', 'item'], // volný předmět (předměty P1; připomínka uživatele 2026-12-13)
-  ] as const;
-  return other.find(([el, category, kind]) => el && free(category, kind))?.[0];
-}
 
 /** Klik bez tažení (posun do 4 px) = výběr; tažení otáčí nebo posouvá. */
 function clickPick(s: Session, v: Viewer) {
@@ -58,7 +37,7 @@ function clickPick(s: Session, v: Viewer) {
     if (view3d(s).reveal) return void (id && unhideInView(s, active3d(s).id, [id]));
     // Výběr ve 3D nepřepíná podlaží půdorysu (pokyn uživatele 2026-11-27): prvek jiného podlaží se vybere,
     // info box ho ukáže a mění, půdorys zůstane.
-    const el = pickedElement(s, id);
+    const el = pickedElement(s.model, active3d(s), id);
     if (s.tool.id === 'join') return void (joinClick(s, el?.id ?? null), s.changed());
     const before = selectedIds(s);
     if (!el) s.selection.clear();
