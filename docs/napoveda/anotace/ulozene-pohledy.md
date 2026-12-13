@@ -15,7 +15,8 @@ nahoře (Studie / Projekt / Elektro…). Uložené pohledy se sadou nemění.
 1. **Nový pohled:** nastav okno, jak chceš (sada, měřítko), a v **Obsah ▸ Pohledy** klikni na **+ Nový pohled
    z okna** (nebo ikonu nového pohledu v hlavičce okna). Pohled vznikne jako kopie toho, co vidíš, hned se
    **otevře** a jeho název je připravený k přepsání – napiš ho a dej Enter. Je-li v okně otevřený řez, pohled
-   (fasáda) nebo výkres místnosti, vznikne jeho kopie („Řez A (2)“) se stejným nastavením, ne půdorys.
+   (fasáda) nebo výkres místnosti, vznikne jeho kopie („Jižní (2)“) se stejným nastavením, ne půdorys. Kopie
+   řezu, pohledu a výkresu místnosti se ukáže v **Obsah ▸ Pohledy** pod půdorysy (× ji z Pohledů odebere).
 2. **Uprav zobrazení:** pod hlavičkou okna je pruh *„Uložený pohled … · úpravy zobrazení se ukládají do tohoto
    pohledu“*. Skryj vrstvu v panelu Vrstvy, změň měřítko, podrobnost nebo sloupec *Tento pohled* v Nastavení
    zobrazení – vše se ukládá **rovnou do pohledu**, nic dalšího se neukládá. V seznamu je otevřený pohled tučně
@@ -63,8 +64,8 @@ a zámek](ukazka:pohledy-upravy). Související: [Styly a sady](napoveda:styly-s
 
 ## AI
 
-AI dělá totéž příkazy: nový pohled z okna i Duplikovat `view.save` (řez `section.duplicate`, výkres místnosti
-`roomElevation.duplicate`), `view.rename`, `view.delete`, otevřít
+AI dělá totéž příkazy: nový pohled z okna `organizer.addView` s `copy: true` (půdorys, řez / pohled i výkres
+místnosti, stejný druh jako zdroj), Duplikovat `view.save`, `view.rename`, `view.delete`, otevřít
 pohled nástrojem `app_view`; úpravy `view.setRules`, `rule.create`, `view.resetOverrides`, `view.copyOverrides`,
 `style.applyViewOverrides`, `view.setLock` (s `onConflict`), `view.setFolder`, `view.setMany`. Seznam pohledů
 (i výkresy, na kterých jsou) vrátí dotaz `view.list`, výčet úprav jednoho pohledu `view.diff`.

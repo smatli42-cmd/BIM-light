@@ -106,6 +106,35 @@ describe('AI scénář: výkresy (V2)', () => {
     expect(sheet.drawings.map((d) => [d.source.kind, d.source.name])).toEqual([['section', 'Řez A (2)']]);
   });
 
+  it('připomínka uživatele 2026-12-13 / Projekt → Pohledy: AI dá kopii řezu, výkresu místnosti i půdorysu do Pohledů – stejný druh jako myš', () => {
+    const c = start();
+    room(c);
+    const [sectionId] = c.ai.call<string[]>('section.create', {
+      start: { x: -1000, y: 2000 },
+      end: { x: 7000, y: 2000 },
+    });
+    const [roomId] = c.ai.call<string[]>('room.create', {
+      storeyId: c.storeyId,
+      point: { x: 3000, y: 2000 },
+    });
+    const [elevationId] = c.ai.call<string[]>('roomElevation.create', { roomId });
+    const [viewId] = c.ai.call<string[]>('organizer.addView', { source: { kind: 'storey', id: c.storeyId } });
+    const add = (kind: string, id: string) =>
+      c.ai.call<string[]>('organizer.addView', { source: { kind, id }, copy: true })[0];
+    const ids = [
+      add('section', sectionId ?? ''),
+      add('roomElevation', elevationId ?? ''),
+      add('view', viewId ?? ''),
+    ];
+    const views = c.ai.call<List>('sheet.list').views;
+    expect(ids.map((id) => views.find((v) => v.id === id)?.kind)).toEqual([
+      'section',
+      'roomElevation',
+      'view',
+    ]);
+    expect(views.find((v) => v.id === ids[0])?.name).toBe('Řez A (2)');
+  });
+
   it('navrh-vykresove-listy / výkres pro truhláře: AI ořízne kresbu na polovinu a skryje její titulek', () => {
     const c = start();
     room(c);

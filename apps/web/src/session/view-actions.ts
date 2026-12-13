@@ -32,29 +32,39 @@ export function duplicateView(s: Session, viewId: Id): Id | null {
 }
 
 /**
- * + Nový pohled z okna: kopie toho, co aktivní okno ukazuje (Revit Duplicate View) – půdorys (pracovní okno
- * i uložený pohled) jako uložený pohled, řez / pohled jako řez „Řez A (2)“, výkres místnosti jako výkres
- * místnosti (připomínka uživatele 2026-12-13: z okna řezu vznikal půdorys). Kopie se hned otevře.
+ * + Nový pohled z okna: kopie toho, co aktivní okno ukazuje (Revit Duplicate View), jedním příkazem jádra
+ * organizer.addView › copy (jako AI): půdorys jako uložený pohled, řez / pohled jako „Jižní (2)“, výkres
+ * místnosti jako výkres místnosti; řez a výkres místnosti se zařadí mezi Pohledy (připomínky uživatele
+ * 2026-12-13: z okna řezu vznikal půdorys; z Jižního se v Pohledech ukázal půdorys střechy). Kopie se otevře.
  */
 export function newViewFromWindow(s: Session): Id | null {
   const w = s.windows[s.active];
-  const t = w ? currentTab(s, w) : null;
-  if (t?.kind === 'section') return copyOpen(s, 'section.duplicate', { sectionId: t.id }, openSection);
-  if (t?.kind === 'roomElevation')
-    return copyOpen(s, 'roomElevation.duplicate', { roomElevationId: t.id }, openRoomElevation);
-  if (t && t.kind !== 'plan') {
+  const t = w ? currentTab(s, w) : { kind: 'plan' as const, id: s.view.id };
+  const open = OPEN[t.kind];
+  if (!open) {
     s.toast('Nový pohled z okna jde z půdorysu, řezu nebo výkresu místnosti.', 'bad');
     return null;
   }
-  return duplicateView(s, t?.id ?? s.view.id);
+  const kind = t.kind === 'plan' ? 'view' : t.kind;
+  const r = s.run('organizer.addView', { source: { kind, id: t.id }, copy: true });
+  const id = r.ok ? r.created[0] : undefined;
+  if (!id) return null;
+  open(s, id);
+  if (t.kind === 'plan') renaming = id;
+  return id;
 }
 
-/** Kopie řezu / výkresu místnosti příkazem z registru (jako AI) a otevření v aktivním okně. */
-function copyOpen(s: Session, cmd: string, params: object, open: (s: Session, id: Id) => void): Id | null {
-  const r = s.run(cmd, params);
-  const id = r.ok ? r.created[0] : undefined;
-  if (id) open(s, id);
-  return id ?? null;
+const OPEN: Partial<Record<string, (s: Session, id: Id) => void>> = {
+  plan: openInActive,
+  section: openSection,
+  roomElevation: openRoomElevation,
+};
+
+/** Uložený pohled, který aktivní okno právě ukazuje (ne když je v okně řez, výkres místnosti…). */
+export function openSavedView(s: Session): Id | null {
+  const w = s.windows[s.active];
+  const t = w ? currentTab(s, w) : { kind: 'plan', id: s.view.id };
+  return t.kind === 'plan' && s.model.views[t.id]?.saved ? t.id : null;
 }
 
 /**

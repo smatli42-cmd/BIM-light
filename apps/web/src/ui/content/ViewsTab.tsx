@@ -6,13 +6,14 @@ import { sortedSavedViews, type Id } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { currentSet } from '../../session/sets.ts';
-import { newViewFromWindow } from '../../session/view-actions.ts';
+import { newViewFromWindow, openSavedView } from '../../session/view-actions.ts';
 import { openInActive } from '../../session/windows.ts';
 import { NewView } from '../ViewControls.tsx';
 import { ViewBulk } from './ViewBulk.tsx';
 import { ViewChanges } from './ViewChanges.tsx';
 import { ViewList } from './ViewList.tsx';
 import { ViewSettings } from './ViewSettings.tsx';
+import { ViewSources } from './ViewSources.tsx';
 
 /** Filtr podle sady (přepínač nahoře) nebo všechny sady a hledání podle názvu a složky. */
 function ViewFilter(p: {
@@ -87,7 +88,7 @@ export function ViewsTab({ s }: { s: Session }) {
   const views = sortedSavedViews(s.model, all ? undefined : set).filter(
     (v) => !q || `${v.name} ${v.folder ?? ''}`.toLowerCase().includes(q),
   );
-  const opened = s.view.saved ? s.view.id : null;
+  const opened = openSavedView(s);
   const sel = opened ?? (picked && s.model.views[picked] ? picked : null);
   const pick = (id: Id) => {
     setPicked(id);
@@ -106,6 +107,7 @@ export function ViewsTab({ s }: { s: Session }) {
       <ViewFilter s={s} set={set} all={all} setAll={setAll} query={query} setQuery={setQuery} />
       <NewButtons s={s} />
       <ViewList s={s} views={views} selected={sel} checked={checked} onSelect={pick} onCheck={check} />
+      <ViewSources s={s} q={q} />
       {!views.length && <Empty s={s} set={set} q={q} />}
       {live.length > 0 && <ViewBulk s={s} ids={live} from={sel} />}
       {v && (
