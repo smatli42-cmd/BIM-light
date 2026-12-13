@@ -26,10 +26,10 @@ Náhled 1 – razítko:
    → e2e.
 4. Pole se píší česky `{Číslo výkresu}`, ukládají se klíčem (Rozhodl Code návrhu 6); jeden text smí mít víc polí
    i pevný text („Měřítko: {Měřítko}“); vlastní pole z informací o projektu jsou v nabídce také; neznámé pole
-   zůstane vidět. → `sheet/field-text.test.ts`.
+   zůstane vidět. → `sheet/title-blocks.test.ts`.
 5. Logo kanceláře: pole *Logo* ve skupině Zpracovatel (obrázek PNG / JPEG / SVG do 300 kB), jde do
    kancelářského standardu; v razítku se vejde do obdélníku loga se zachováním poměru stran.
-   → `project-info/logo.test.ts`, e2e.
+   → `project-info/logo.test.ts` (i načtení standardu), `title-blocks.test.ts`, e2e.
 6. AI: `titleBlock.create / update / duplicate / delete`, `titleBlock.addField`, `sheet.update › titleBlockId`,
    2D kresba do razítka `draft.create › titleBlockId`; dotazy `titleBlock.list`, `titleBlock.fields`; krok
    scénáře `ai/scenario-title-block.test.ts`.

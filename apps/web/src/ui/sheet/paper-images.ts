@@ -3,6 +3,8 @@
 import type { Viewport } from '../../canvas/viewport.ts';
 
 const cache = new Map<string, HTMLImageElement>();
+/** Nejvýš tolik obrázků v paměti (starší logo po výměně zahodí). */
+const CACHE_MAX = 4;
 const waiting = new Set<() => void>();
 
 /** Obrázek z data URL (null, dokud se nenačte – pak zavolá posluchače překreslení). */
@@ -13,6 +15,7 @@ function image(src: string): HTMLImageElement | null {
     img.onload = () => waiting.forEach((f) => f());
     img.src = src;
     cache.set(src, img);
+    for (const old of cache.keys()) if (cache.size > CACHE_MAX) cache.delete(old);
   }
   return img.complete && img.naturalWidth > 0 ? img : null;
 }

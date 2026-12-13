@@ -1,5 +1,6 @@
 // Složení výkresu (návrh výkresových listů 3.5–3.7): papír, ořez, rámeček a razítko jako kresba v mm papíru
-// (měřítko 1) + kresby pohledů, každá ve svém měřítku s převodem na papír a ořezem na rozsah pohledu.
+// (měřítko 1), 2D kresba výkresu (texty, čáry; V3) + kresby pohledů, každá ve svém měřítku s převodem na
+// papír a ořezem na rozsah pohledu.
 // Vykreslení (canvas, později PDF) jen kreslí: list zná jádro celý (základy 4, 22).
 import type { Drawing, Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -9,6 +10,7 @@ import { sheetsOf } from './folders.ts';
 import { frameRect, paperSize, type Rect, type Size } from './formats.ts';
 import { drawingRect } from './layout.ts';
 import { sheetLook, type SheetLook } from './look.ts';
+import { drawPaperDraft, paperDrafts } from './paper-drafts.ts';
 import { sourceDrawing, sourceInfo } from './source.ts';
 import {
   drawTitleBlock,
@@ -131,6 +133,7 @@ export function composeSheet(m: Model, sheetId: Id): ComposedSheet | null {
     rectLine({ x: 0, y: 0, w: size.width, h: size.height }, look.trim, 'trim'),
     rectLine(frame, look.frame, 'frame'),
     ...drawTitleBlock(m, sheet, frame, look),
+    ...paperDrafts(m, 'sheet', sheetId).flatMap((d) => drawPaperDraft(m, d, look, { x: 0, y: 0 })),
   ];
   for (const p of drawings) {
     prims.push(...drawingTitle(p, look));

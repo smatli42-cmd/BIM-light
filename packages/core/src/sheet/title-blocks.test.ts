@@ -119,4 +119,13 @@ describe('výkresy V3 – razítko', () => {
     expect(s.editor.execute('sheet.update', { sheetId: s.sheetId, titleBlockId: 'nic' }).ok).toBe(false);
     expect(checkIntegrity(s.m())).toEqual([]);
   });
+
+  it(`${T} / kontrola V3: výkres s odkazem na neexistující razítko hlásí kontrola celistvosti`, () => {
+    const s = setup();
+    const m = s.m();
+    const sheet = m.sheets[s.sheetId];
+    if (!sheet) throw new Error('výkres chybí');
+    const broken = { ...m, sheets: { ...m.sheets, [s.sheetId]: { ...sheet, titleBlockId: 'ztracene' } } };
+    expect(checkIntegrity(broken).map((x) => x.field)).toContain('titleBlockId');
+  });
 });

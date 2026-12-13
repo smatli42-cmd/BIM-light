@@ -1,12 +1,6 @@
 // Příkazy: informace o projektu (návrh výkresových listů 3.2 a 3.9, etapa V1) – hodnoty polí (jedno i víc
 // najednou), vlastní pole (přidat, upravit, přesunout, smazat) a načtení kancelářského standardu. Každý = krok Zpět.
-import {
-  INFO_GROUP_KEYS,
-  infoFieldDef,
-  LOGO_MAX_CHARS,
-  LOGO_PATTERN,
-  PROJECT_NAME_KEY,
-} from '../../project-info/fields.ts';
+import { INFO_GROUP_KEYS, infoFieldDef, logoError, PROJECT_NAME_KEY } from '../../project-info/fields.ts';
 import {
   customField,
   infoOf,
@@ -38,11 +32,8 @@ function checkValue(key: string, value: unknown): string {
   if (infoFieldDef(key)?.kind === 'date' && value.trim() && !isDate(value.trim()))
     fail('invalid', `Datum „${key}“ zadej jako RRRR-MM-DD`);
   if (key === PROJECT_NAME_KEY && !value.trim()) fail('invalid', 'Název projektu nesmí být prázdný');
-  if (infoFieldDef(key)?.kind === 'image' && value) {
-    if (value.length > LOGO_MAX_CHARS) fail('invalid', 'Logo je větší než 300 kB – zmenši obrázek');
-    if (!LOGO_PATTERN.test(value))
-      fail('invalid', 'Logo musí být obrázek PNG, JPEG nebo SVG (data URL base64)');
-  }
+  const logo = infoFieldDef(key)?.kind === 'image' && value ? logoError(value) : null;
+  if (logo) fail('invalid', logo);
   return value;
 }
 

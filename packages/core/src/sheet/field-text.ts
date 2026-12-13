@@ -82,9 +82,17 @@ export interface FilledText {
   readonly empty: boolean;
 }
 
+const knownMemo = new WeakMap<Model, ReadonlySet<string>>();
+/** Klíče všech polí (jednou na model – razítko vyplňuje pole u každého textu a snímku). */
+function knownKeys(m: Model): ReadonlySet<string> {
+  let k = knownMemo.get(m);
+  if (!k) knownMemo.set(m, (k = new Set(allFields(m).map((f) => f.key))));
+  return k;
+}
+
 /** Text s vyplněnými poli z výkresu (null = editor razítka bez výkresu). */
 export function fillFields(m: Model, sheet: Sheet | null, text: string): FilledText {
-  const known = new Set(allFields(m).map((f) => f.key));
+  const known = knownKeys(m);
   let empty = false;
   const out = text.replace(FIELD, (all, key: string) => {
     if (!known.has(key)) return all;

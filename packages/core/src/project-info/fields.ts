@@ -23,6 +23,13 @@ export const LOGO_MAX_CHARS = 410_000;
 /** Data URL loga: PNG, JPEG nebo SVG v base64. */
 export const LOGO_PATTERN = /^data:image\/(png|jpeg|svg\+xml);base64,[A-Za-z0-9+/=]+$/;
 
+/** Chyba loga (příliš velké / není obrázek PNG, JPEG, SVG jako data URL); v pořádku = null. */
+export function logoError(value: string): string | null {
+  if (value.length > LOGO_MAX_CHARS) return 'Logo je větší než 300 kB – zmenši obrázek';
+  if (!LOGO_PATTERN.test(value)) return 'Logo musí být obrázek PNG, JPEG nebo SVG (data URL base64)';
+  return null;
+}
+
 /** Klíč pole „název projektu“: hodnota je `project.name`. */
 export const PROJECT_NAME_KEY = 'projectName';
 

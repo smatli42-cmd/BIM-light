@@ -180,6 +180,7 @@ export const SHAPE_SCHEMA: JsonSchema = {
         text: { type: 'string' },
         height: TEXT_HEIGHT,
         align: S.enumOf(TEXT_ALIGNS, 'zarovnání k vložnému bodu'),
+        fit: { type: 'number', description: 'nejvýš tak široký (mm); delší text se zmenší (pole razítka)' },
         ...TEXT_LOOK,
       },
       ['kind', 'at', 'text'],

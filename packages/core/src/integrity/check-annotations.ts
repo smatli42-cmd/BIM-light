@@ -1,8 +1,9 @@
 // Celistvost – anotace: kóty, značky, výškové kóty, popisy skladby a 2D kresba míří na existující prvky,
-// podlaží, řezy a vrstvy anotací.
+// podlaží, řezy a vrstvy anotací; výkres na své razítko (V3).
 import { isOutlineRef, type DimRef } from '../dimension/types.ts';
 import type { LevelRef } from '../level-dim/types.ts';
 import type { SectionDimRef } from '../section-dim/types.ts';
+import { isBuiltinBlock } from '../sheet/title-block.ts';
 import { req } from './check-elements.ts';
 import { each, who, type Owner, type Report } from './report.ts';
 
@@ -104,5 +105,8 @@ export function checkAnnotations(r: Report): void {
     else if (w.kind === 'sheet') r.ref(o, 'owner.sheetId', 'sheets', req(w.sheetId));
     else r.ref(o, 'owner.titleBlockId', 'titleBlocks', req(w.titleBlockId));
     r.display(o, 'annotationLayerId', 'layers', req(d.annotationLayerId));
+  });
+  each(r, 'sheets', (s, o) => {
+    if (!isBuiltinBlock(s.titleBlockId)) r.ref(o, 'titleBlockId', 'titleBlocks', s.titleBlockId);
   });
 }
