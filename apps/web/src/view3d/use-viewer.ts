@@ -1,6 +1,6 @@
 // Napojení 3D prohlížeče na sezení: vytvoření (WebGL), velikost podle okna, výběr kliknutím (výběr je
 // společný s půdorysem, Shift / Ctrl+klik přidá / odebere, klik na prvek skupiny vybere celou skupinu), tažení úchytů kvádru a roviny řezu jako příkazy.
-import { categoryState } from '@bim-light/core';
+import { categoryState, type Category } from '@bim-light/core';
 import { joinClick } from '../interaction/join.ts';
 import { useEffect, useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
@@ -20,22 +20,22 @@ export const cssVar = (name: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 /** Prvek pod kurzorem ve 3D, který jde vybrat (zamčená vrstva = jako do prázdna). */
-function pickedElement(s: Session, id: string | null) {
-  const hit = id ? s.model.elements[id] : undefined;
+function pickedElement(s: Session, id: string | null): { readonly id: string } | undefined {
+  if (!id) return undefined;
+  const m = s.model;
   // Zamčená vrstva 3D pohledu (panel Vrstvy ve 3D) = prvek nejde vybrat, klik jde jako do prázdna.
-  return hit && !categoryState(s.model.display, active3d(s), hit.category).locked
-    ? hit
-    : id && s.model.openings[id]?.fill // okno / dveře ve 3D = otvor s výplní
-      ? s.model.openings[id]
-      : id && s.model.slabOpenings[id]?.fill // střešní okno
-        ? s.model.slabOpenings[id]
-        : id && s.model.stairs[id] && !categoryState(s.model.display, active3d(s), 'stair').locked
-          ? s.model.stairs[id] // schodiště (S2)
-          : id && s.model.railings[id] && !categoryState(s.model.display, active3d(s), 'railing').locked
-            ? s.model.railings[id] // zábradlí (S3)
-            : id && s.model.cabinets[id] && !categoryState(s.model.display, active3d(s), 'furniture').locked
-              ? s.model.cabinets[id] // skříň (nábytek N1)
-              : undefined;
+  const free = (category: Category) => !categoryState(m.display, active3d(s), category).locked;
+  const hit = m.elements[id];
+  if (hit) return free(hit.category) ? hit : undefined;
+  if (m.openings[id]?.fill) return m.openings[id]; // okno / dveře ve 3D = otvor s výplní
+  if (m.slabOpenings[id]?.fill) return m.slabOpenings[id]; // střešní okno
+  const other = [
+    [m.stairs[id], 'stair'], // schodiště (S2)
+    [m.railings[id], 'railing'], // zábradlí (S3)
+    [m.cabinets[id], 'furniture'], // skříň (nábytek N1)
+    [m.items?.[id], 'furniture'], // volný předmět (předměty P1; připomínka uživatele 2026-12-13)
+  ] as const;
+  return other.find(([el, category]) => el && free(category))?.[0];
 }
 
 /** Klik bez tažení (posun do 4 px) = výběr; tažení otáčí nebo posouvá. */
