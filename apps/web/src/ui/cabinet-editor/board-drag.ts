@@ -1,20 +1,36 @@
-// Tah příčky, pevné nebo nastavitelné police na čele editoru skříně (navrh-editor-skrine 2.4, E3): po
+// Tah příčky, police nebo desky korpusu na čele editoru skříně (navrh-editor-skrine 2.4, E3): po
 // posunu o 3 px se mění model živě příkazy (kóty se hned přepočítají), celý tah = jeden krok Zpět; bez
 // posunu je to obyčejný klik (výběr). Shift = bez přichycení. Výpočty v jádře (editor-drag.ts).
-import { barSize, editorDragAt, shelfZ, viewMap, type EditorDragTarget, type Vec2 } from '@bim-light/core';
+import {
+  barSize,
+  boardDragPos,
+  editorDragAt,
+  shelfZ,
+  viewMap,
+  type EditorDragTarget,
+  type Vec2,
+} from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import type { Session } from '../../session/session.ts';
 
 const START_PX = 3;
+const LABEL = { shelf: 'Posunout polici', bar: 'Posunout příčku', board: 'Posunout desku' } as const;
 
 /** Běží tah (připomínka uživatele – police 3: během tahu se kóty neukazují, nepřekáží). */
 let active = false;
 export const boardDragOn = () => active;
 
-function apply(s: Session, id: string, t: EditorDragTarget, w: Vec2, free: boolean, tol: number) {
+function apply(s: Session, id: string, t: EditorDragTarget, w: Vec2, w0: Vec2, free: boolean, tol: number) {
   const c = s.model.cabinets?.[id];
   if (!c) return;
-  const q = viewMap(s.model, c, 'front').from(w);
+  const map = viewMap(s.model, c, 'front');
+  const q = map.from(w);
+  if (t.kind === 'board') {
+    const q0 = map.from(w0);
+    const pos = boardDragPos(c, t, t.axis === 'x' ? q.x - q0.x : q.y - q0.y, free, tol);
+    if (pos !== null) s.run('cabinet.setBoard', { cabinetId: id, boardId: t.boardId, [t.axis]: pos });
+    return;
+  }
   if (t.kind === 'shelf') {
     const z = shelfZ(c, t.boardId, q.y, free);
     if (z !== null) s.run('cabinet.setBoard', { cabinetId: id, boardId: t.boardId, z });
@@ -45,14 +61,14 @@ export function startBoardDrag(
       mark = s.editor.mark();
       active = true;
     }
-    apply(s, id, t, v.toWorld(p), e.shiftKey, 8 / v.s);
+    apply(s, id, t, v.toWorld(p), v.toWorld(q), e.shiftKey, 8 / v.s);
   };
   const up = () => {
     window.removeEventListener('mousemove', move);
     window.removeEventListener('mouseup', up);
     active = false;
     if (!mark) return click();
-    s.editor.squash(mark, t.kind === 'shelf' ? 'Posunout polici' : 'Posunout příčku');
+    s.editor.squash(mark, LABEL[t.kind]);
     s.changed();
   };
   window.addEventListener('mousemove', move);

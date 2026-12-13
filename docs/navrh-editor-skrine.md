@@ -154,3 +154,139 @@ Každá etapa: příkazy + dotaz + krok AI, scéna `?ukazka=editor-skrine`, náp
 
 Hlavní pracovní plocha: uživatel zvolil **velký pohled na čelo a vedle malé řez / půdorys / 3D (prohoditelné
 klikem)** („Velké čelo + malé“). Tím je návrh schválený; etapy E1–E3 patří do N2 nábytku.
+
+## 7. E4 – police, deska na stěnu, prosklená dvířka, výřezy, hloubka zásuvky, spotřebiče (návrh 2026-12-13, ke schválení)
+
+Připomínky uživatele 2026-12-13. Chyba „zeslabená deska korpusu nejde zarovnat“ je opravená zvlášť (drobnost).
+
+### 7.1 Praxe (průzkum)
+
+- **Čela** (Imos, Corpus, Cabinet Vision, Mozaik): čelo má model – plné, rámové (svislé a vodorovné vlysy, výplň
+  sklo v drážce) nebo celoskleněné. Hliníkové rámy 19–45 mm. Sklo = světlost rámu + drážka. Celoskleněná
+  dvířka z kaleného skla 4–6 mm na závěsech na sklo (Blum, Salice, Häfele).
+- **Výřezy**: v Chief Architectu, Winneru (Compusoft) i Mozaiku dřez nebo umyvadlo vložené na skříňku desku
+  vyřízne sám. V Revitu rodina řeže hostitele dutinou (void), v Archicadu objekt ořízne desku. Častá chyba:
+  výřez podle obrysu včetně lemu, proto **rozměr výřezu = údaj typu**, menší než obrys.
+- **Skříňka pod umyvadlo** (Blum): kratší zásuvka nebo zásuvka do U kolem sifonu, bez zad nebo záda
+  s výřezem, nahoře místo stropu dvě nosné lišty. Délka výsuvu po 50 mm.
+- **Police**: nástěnná na konzolích, plovoucí na skrytém kování (trny do zdi, deska 25–40 mm), korpus bez zad.
+  Průhyb hlídá pravidlo rozpětí (např. DTD 18 mm do ~800 mm pod knihami).
+- **Věšáková stěna**: deska na skryté liště na stěně, na ní lepené zrcadlo, háčky, věšáková lišta, polička.
+- **Vestavné spotřebiče**: v Revitu jsou to samostatné rodiny (kategorie Specializované vybavení), vložené
+  do mezery mezi skříňkami. Výrobci dodávají rodiny s rozměrem niky v parametrech. V Archicadu je trouba
+  nebo myčka volbou kuchyňské skříňky a varná deska objekt, který vyřízne desku. Truhlářské programy (Winner,
+  KD Max, Imos) mají katalogy spotřebičů s rozměrem niky. Spotřebič se vkládá do skříňky pro spotřebič
+  a program niku kontroluje. Integrovaná myčka a lednice dostanou čelo v dekoru nábytku.
+  - Typické niky: trouba 560–568 × 585–595 × 550, kompakt výška 450, myčka integrovaná 600 × 815–875,
+    lednice vestavná 560 × 1772–1788, výřez varné desky 60 cm asi 560 × 490.
+  - Půdorys ve výkresech interiéru v ČR značka určená normou nemá. Běžný je obdélník se zkratkou nebo
+    názvem, varná deska s kruhy a digestoř čárkovaně (je nad rovinou řezu).
+
+### 7.2 Návrh
+
+1. **Police** jsou nové šablony skříně (2.6): *police nástěnná*, *police plovoucí* (35 mm) a *korpus bez zad*.
+   Je to skříň bez korpusu, jen z dílců, takže editor, kóty, legenda a 3D platí beze změny.
+   - Uchycení je **kování** v novém seznamu skříně `fittings`: konzole (2 ks na polici, další od rozpětí 800 mm,
+     100 mm od konců) a skryté kování (trny). V pohledu se kreslí jako značka, v legendě jako řádek kování.
+   - Bez zad: dno a strop jdou do plné hloubky (dnes zůstane mezera po zádech).
+   - Průhyb je jen hláška. Rozpětí mezi podporami nad limit tabulky (DTD 18: 800, DTD 25: 1000, MDF 19: 750,
+     masiv 20: 900, sklo 8: 600 mm) → „Police d3: rozpětí 1 100 mm, pro DTD 18 doporučeno do 800 mm“.
+     Tabulka jsou data, jde upravit.
+2. **Deska na stěnu**: šablona s jedním svislým dílcem (nová role *obkladová deska*, 18 mm), skryté zavěšení na
+   liště.
+   - Doplňky jako kování `fittings`: háček (počet, rozteč, výška), věšáková lišta (délka, výška), úchyt zrcadla.
+   - Polička je obyčejný dílec. Zrcadlo je dílec s novou rolí *zrcadlo* (4 mm, materiál zrcadlo) nalepený
+     na desku, nová role *sklo* je pro skleněné police.
+   - Háčky a lišta jsou ve 3D malá tělesa jako úchytky.
+3. **Prosklená dvířka** jsou vlastnost čela přihrádky `glazing` (jako pant a úchytka, platí pro všechna čela
+   přihrádky).
+   - `frame`: šířka svislých a vodorovných vlysů zvlášť (výchozí 60 / 60), druh skla (čiré, satinato, kouřové,
+     reflexní), tloušťka skla 4. V legendě se dvířka rozpadnou na 2 + 2 vlysy (materiál dvířek) a sklo
+     (světlost + 2 × 8 mm drážka).
+   - `frameless`: dvířka jsou jeden dílec role sklo, tloušťka 6, v legendě kování *závěs na sklo* (počet
+     jako u pantů).
+   - Kresba: v pohledu obrys a vnitřní hrana rámu, sklo položkou grafiky *sklo* (jako u oken). V řezu rám
+     v tloušťce dvířek a sklo v ose. Ve 3D průhledné sklo materiálem.
+4. **Výřezy** jsou jeden mechanismus (základ 19): dílec dostane `cutouts` – obdélník se zaoblením, kruh
+   nebo ovál v rovině desky, průchozí.
+   - **Ruční**: nástroj *Výřez* v editoru (tah na dílci, čísla v panelu) a pomůcka *výřez pro sifon*
+     (v zádech nebo polici, podle osy odpadu).
+   - **Od předmětu**: typ předmětu může nést výřez (tvar, rozměr, zaoblení, odsazení od osy). Předmět
+     vložený na desku se přichytí na horní líc a výřez je s ním svázaný (`source` = id předmětu). Posun
+     předmětu posune výřez, smazání předmětu výřez smaže (kontrola celistvosti). Mechanismus je obecný pro
+     každý předmět: první ho využije varná deska (bod 6), dřez, umyvadlo a WC ho dostanou se zařizovacími
+     předměty až po nábytku (`kind: 'fixture'`, navrh-volny-nabytek 4.6).
+   - **Pracovní deska** je nová role (38 mm), zatím dílec jedné skříně.
+   - Šablona *skříňka pod umyvadlo*: nosné lišty místo stropu, bez zad, horní zásuvka zkrácená.
+   - Kresba: obrys výřezu v pohledu a půdorysu, ve 3D otvor v hranolu desky. V legendě poznámka k dílci
+     („výřez 560 × 490, R10“).
+5. **Hloubka zásuvky** je vlastnost přihrádky `drawerDepth` (délka výsuvu 250–650 po 50 mm, chybí = podle
+   hloubky jako dnes). Hlubší, než se vejde, příkaz odmítne česky. Kótuje se v řezu.
+6. **Vestavné spotřebiče** jsou předmět z volného nábytku (`kind: 'appliance'`), ne dílec skříně.
+   Kategorie Spotřebiče, IFC `IfcElectricAppliance`.
+   - **Druhy**: trouba, mikrovlnka, kompakt, myčka, vestavná lednice, varná deska, digestoř, kávovar,
+     zásuvka na ohřev.
+   - **Typ nese**: vnější rozměry, vestavnou niku (š × v × h, min a max), výřez v desce (varná deska),
+     druh čela (vlastní, nebo integrované čelo nábytku – myčka, lednice), výrobce a kód. Přípojky
+     (230 / 400 V, voda, odpad) jsou jen údaj pro pozdější Elektro a ZTI. Knihovna dostane obecné typy
+     60 cm a výrobce si uživatel doplní.
+   - **Vložení**: v editoru do přihrádky. Spotřebič je s přihrádkou svázaný (`host: { cabinetId, path }`)
+     a jde s ní při změně skříně. Přihrádka pak nemá police, má čelo *žádné*, nebo nové čelo *integrované*
+     (dvířka nábytku na spotřebiči, bez pantů skříně). Nika se kontroluje proti typu, např. „Přihrádka 2:
+     trouba potřebuje niku 560–568 mm, má 582 mm“. Smazaná skříň: spotřebič zůstane volně na místě
+     a ukáže se hláška. Varná deska jde na pracovní desku a výřez udělá sama (bod 4).
+   - **3D**: zjednodušený model ze šablony podle druhu, bez GLB. Tělo je kvádr, čelo se sklem nebo
+     dvířky, ovládací pás a madlo. Varná deska je černá skleněná deska s kruhy, digestoř kvádr nebo
+     komín. Později ho může nahradit import GLB (P5).
+   - **Půdorys**: obdélník obrysu se zkratkou (T, MV, KT, MY, LED, KV, ZO). Varná deska má kruhy podle
+     počtu zón, digestoř se kreslí čárkovaně jako čára nad řezem. Značku jde upravit editorem značky
+     volného nábytku.
+   - **Pohled a řez**: kreslí se čelo spotřebiče (obrys, sklo, ovládací pás). Za dvířky nábytku je
+     spotřebič čárkovaně jako zakryté dílce. Spotřebič se neřeže, kreslí se pohledem jako nábytek.
+   - **Výpis spotřebičů**: nový zdroj výkazu *Spotřebiče* (druh, výrobce, kód, rozměr, nika, přípojky,
+     místnost, skříň) stejným mechanismem jako výkazy, bez nového formátu.
+
+Každá část dostane příkaz (`cabinet.setFitting`, `cabinet.setGlazing`, `cabinet.addCutout` / `removeCutout`,
+`cabinet.setSpace drawerDepth`, `item.place` s `host`), dotaz pro AI a krok ve scénáři AI.
+
+### 7.3 Formát dat a přepínač
+
+Nové role (sklo, zrcadlo, obkladová deska, pracovní deska), `Cabinet.fittings`, `Board.cutouts`,
+`CabinetSpace.glazing` a `drawerDepth`, výřez v typu předmětu, druh předmětu `appliance` s vazbou `host`
+a čelo přihrádky *integrované*. Spotřebiče jsou za vlastním přepínačem `?flags=spotrebice`. Je to změna formátu, takže každá
+etapa jde do náhledu `nahledy/nabytek-e4` a při sloučení `SCHEMA_VERSION` +1 nad main. Nástroje a panely jsou
+za přepínačem `?flags=nabytek-e4`, ukázka `?ukazka=nabytek-e4` (koupelna a kuchyňská linka).
+
+### 7.4 Etapy
+
+| Etapa | Obsah | Odhad |
+|---|---|---|
+| E4a | hloubka zásuvky, korpus bez zad do plné hloubky | ½ dne |
+| E4b | police a deska na stěnu: šablony, kování `fittings`, role sklo a zrcadlo, hláška průhybu | 1–1½ dne |
+| E4c | prosklená dvířka (rám, bez rámu), kresba, 3D, legenda | 1 den |
+| E4d | ruční výřezy (data, nástroj, kresba, 3D, legenda), výřez pro sifon | 1 den |
+| E4e | pracovní deska, výřez svázaný s předmětem (`source`), šablona pod umyvadlo | 1 den |
+| S1 | spotřebič jako předmět: druh, typ (nika, čelo, výrobce, přípojky), 9 šablon s 3D a značkou, knihovna obecných typů, výpis spotřebičů | 2 dny |
+| S2 | spotřebič v přihrádce: vazba `host`, kontrola niky, integrované čelo, kresba v pohledu a řezu | 1–1½ dne |
+| S3 | varná deska s výřezem v pracovní desce, digestoř nad ní | ½ dne |
+
+Pořadí: E4a → E4b → E4c → E4d → E4e → S1 → S2 → S3. S3 potřebuje výřezy (E4d, E4e), S1 jde začít i dřív.
+Zařizovací předměty (umyvadlo, dřez, WC) přijdou po nábytku a použijí výřez z E4e beze změny.
+
+### 7.5 Rozhodl Code (k potvrzení)
+
+1. Police a deska na stěnu jsou skříň bez korpusu (šablona), ne nový prvek – jeden mechanismus dílců.
+2. Háčky, konzole a lišty jsou kování (jako úchytky a tyč), ne dílce; zrcadlo a sklo jsou dílce.
+3. Rámová dvířka: vlysy v legendě zvlášť (truhlářský kusovník). Hliníkový rám je jen jiný materiál vlysů.
+4. Výřez od předmětu má rozměr z typu předmětu, ne z jeho obrysu (lem leží na desce).
+5. Hloubka zásuvky platí pro celou přihrádku (všechny zásuvky v ní stejně).
+6. Spotřebič je předmět svázaný s přihrádkou, ne dílec – má svůj typ, IFC a výpis. Skříň jen dává niku
+   a čelo.
+7. Zkratky v půdorysu (T, MV, KT, MY, LED, KV, ZO) jsou výchozí text značky a jdou přepsat v typu.
+
+### 7.6 Otázka pro uživatele
+
+**Má být kuchyňská pracovní deska samostatný prvek přes víc skříněk** (jako v Archicadu a Revitu: jedna
+deska se natáhne podle skříněk pod ní, přesah a spáry se nastaví) **, nebo stačí deska jako dílec jedné
+skříně s ručním rozměrem?** Návrh počítá s dílcem, protože je rychlejší (E4e). Samostatný prvek by přidal
+asi 1–2 dny.

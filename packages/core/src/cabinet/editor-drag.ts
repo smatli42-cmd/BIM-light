@@ -12,7 +12,8 @@ import { viewMap } from './user-dims.ts';
 
 export type EditorDragTarget =
   | { readonly kind: 'bar'; readonly path: GridPath; readonly index: number; readonly dir: 'cols' | 'rows' }
-  | { readonly kind: 'shelf'; readonly boardId: string };
+  | { readonly kind: 'shelf'; readonly boardId: string }
+  | { readonly kind: 'board'; readonly boardId: string; readonly axis: 'x' | 'z' };
 
 /** Krok systému 32 (rozteč děr pro kolíčky polic). */
 export const SYSTEM_32 = 32;
@@ -31,7 +32,44 @@ export function editorDragAt(m: Model, c: Cabinet, p: Vec2, tol: number): Editor
   });
   if (shelf) return { kind: 'shelf', boardId: shelf.id };
   const bar = laidSpaces(c).bars.find((b) => inside(b.rect, q, tol));
-  return bar ? { kind: 'bar', path: bar.path, index: bar.index, dir: bar.dir } : null;
+  if (bar) return { kind: 'bar', path: bar.path, index: bar.index, dir: bar.dir };
+  // Deska korpusu nebo ruční deska (připomínka uživatele 2026-12-13): vodorovná jde nahoru / dolů, bok do stran.
+  const board = c.boards.find((b) => {
+    if (b.orientation === 'front' || b.role === 'drawerBox') return false;
+    const k = boardBox(b);
+    return inside({ x0: k.x, x1: k.x + k.dx, z0: k.z, z1: k.z + k.dz }, q, tol);
+  });
+  return board ? { kind: 'board', boardId: board.id, axis: board.orientation === 'side' ? 'x' : 'z' } : null;
+}
+
+/**
+ * Nová poloha desky (lokální x u boku, z u vodorovné) po tahu o `delta`: líc desky se přichytí k lícům
+ * ostatních desek do `tol` (zarovnání s boky, se stropem), jinak po 1 mm; free = bez přichycení.
+ */
+export function boardDragPos(
+  c: Cabinet,
+  t: Extract<EditorDragTarget, { kind: 'board' }>,
+  delta: number,
+  free: boolean,
+  tol: number,
+): number | null {
+  const b = c.boards.find((x) => x.id === t.boardId);
+  if (!b) return null;
+  const d = t.axis === 'x' ? 'dx' : 'dz';
+  const k = boardBox(b);
+  const raw = k[t.axis] + delta;
+  if (free) return Math.round(raw);
+  const faces = c.boards
+    .filter((x) => x.id !== b.id)
+    .flatMap((x) => {
+      const o = boardBox(x);
+      return [o[t.axis], o[t.axis] + o[d]];
+    });
+  let best = Infinity;
+  for (const f of faces)
+    for (const v of [f, f - k[d]])
+      if (Math.abs(v - raw) <= tol && Math.abs(v - raw) < Math.abs(best - raw)) best = v;
+  return Math.round(Number.isFinite(best) ? best : raw);
 }
 
 /** Obdélník uzlu přihrádek (přihrádka nebo dělení) podle cesty. */
