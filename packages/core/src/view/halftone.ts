@@ -41,7 +41,9 @@ export function halftoneOrigin(
   const group = groupId ? display.layers[groupId] : undefined;
   for (const layer of group ? [...path, group] : path) {
     if (!layerState(display, view, layer.id).halftone) continue;
-    return { layer, local: !!view.local.layerStates?.[layer.id] };
+    // Z pohledu jen tehdy, když šedou zapnul pohled (ne když v něm má vrstva jen jiný zámek).
+    const combo = display.layerCombinations[display.styles[view.styleId]?.layerCombinationId ?? ''];
+    return { layer, local: !combo?.states[layer.id]?.halftone };
   }
   return null;
 }

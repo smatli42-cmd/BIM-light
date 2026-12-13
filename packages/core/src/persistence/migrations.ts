@@ -252,9 +252,12 @@ const STEPS: Migrations = {
     const display = data['display'] as DisplaySettings | undefined;
     return display ? { ...data, display: withLayerTree(display) } : data;
   },
-  // 98 → 99 (vývojová fáze, bez převodu): stav vrstvy Šedá (H1b). Starý projekt si nechá pravidla
-  // „stavba šedě“ sad Elektro a Nábytek; nový projekt má šedou ve stavu vrstev.
-  98: (data) => data,
+  // 98 → 99 (vývojová fáze, bez převodu – jen verze nastavení zobrazení 15): stav vrstvy Šedá (H1b).
+  // Starý projekt si nechá pravidla „stavba šedě“ sad Elektro a Nábytek; nový má šedou ve stavu vrstev.
+  98: (data) => {
+    const display = data['display'] as DisplaySettings | undefined;
+    return display ? { ...data, display: { ...display, schemaVersion: 15 } } : data;
+  },
 };
 
 /**

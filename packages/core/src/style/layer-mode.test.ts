@@ -86,6 +86,17 @@ describe(`${P}: stav vrstvy Normální / Šedá / Skrytá`, () => {
     expect(furniture.halftone?.effect).toMatchObject({ lineColor: '#7a7a7a', cutPen: 2 });
   });
 
+  it(`${P} / kontrola rozdílu: zámek šedé vrstvy v pohledu nechá šedou na patře stylu`, () => {
+    const { f, graphics, byKey } = wallScene();
+    const electro = Object.values(f.model.display.styles).find((s) => s.name === 'Elektro')!;
+    f.run('view.setStyle', { viewId: f.viewId, styleId: electro.id });
+    f.run('view.setLayerState', { viewId: f.viewId, layerId: byKey('walls'), locked: true });
+    expect(graphics().why.lineColor).toMatchObject({
+      level: 2,
+      source: 'vrstva Stěny a sloupy – šedá (kombinace vrstev stylu)',
+    });
+  });
+
   it(`${P}: kombinace vrstev (layerCombination.setStates) přijme mode, neznámý stav odmítne`, () => {
     const { f, byKey } = wallScene();
     const combo = Object.values(f.model.display.layerCombinations)[0]!;
