@@ -1,7 +1,7 @@
 // Obsah → Pohledy (koncepce rozhraní, část 4; návrh šablon a pohledů 3.2): uložené pohledy po složkách, filtr
 // podle sady („všechny sady“), hledání, hromadné změny zaškrtnutých, nastavení otevřeného pohledu a výčet jeho
 // úprav oproti stylu. Uložený pohled jde na výkresy (etapa 7). Návrh ovládání pohledů, body 1–2: nahoře „+ Nový
-// pohled z okna“ (kopie toho, co okno ukazuje, hned otevřená) a „Nový prázdný pohled…“, klik pohled otevře.
+// pohled z okna“ (kopie toho, co okno ukazuje, hned otevřená) a „Nový prázdný půdorys…“, klik pohled otevře.
 import { sortedSavedViews, type Id } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
@@ -45,7 +45,7 @@ function ViewFilter(p: {
   );
 }
 
-/** + Nový pohled z okna a Nový prázdný pohled… (podlaží, styl, měřítko). */
+/** + Nový pohled z okna a Nový prázdný půdorys… (podlaží, styl, měřítko). */
 function NewButtons({ s }: { s: Session }) {
   const [blank, setBlank] = useState(false);
   return (
@@ -60,8 +60,12 @@ function NewButtons({ s }: { s: Session }) {
       {blank ? (
         <NewView s={s} onDone={() => setBlank(false)} />
       ) : (
-        <button data-testid="view-new-blank" onClick={() => setBlank(true)}>
-          Nový prázdný pohled…
+        <button
+          data-testid="view-new-blank"
+          title="Nový uložený půdorys: vybereš podlaží, styl a měřítko"
+          onClick={() => setBlank(true)}
+        >
+          Nový prázdný půdorys…
         </button>
       )}
     </div>

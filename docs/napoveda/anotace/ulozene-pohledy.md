@@ -34,7 +34,7 @@ nahoře (Studie / Projekt / Elektro…). Uložené pohledy se sadou nemění.
 
 Pohledy jsou po **složkách** (např. *Půdorysy DSP*, *Pro statika*; složku nastavíš v *Nastavení pohledu ▸
 Složka*), u každého měřítko, styl a značka **● N** nebo **🔒** (zamčený). Nahoře filtr *Všechny sady* / *Sada:*
-(jen pohledy jednoho stylu) a hledání. **Nový prázdný pohled…** založí pohled z vybraného podlaží, stylu a měřítka.
+(jen pohledy jednoho stylu) a hledání. **Nový prázdný půdorys…** založí uložený půdorys z vybraného podlaží, stylu a měřítka (pole Podlaží, Styl, Měřítko).
 
 **Hromadně:** zaškrtni pohledy a v liště *Vybráno N* změň styl, měřítko nebo složku, **Vrátit k stylu**,
 **Zamknout / Odemknout**. **Přenést úpravy z „…“** zkopíruje úpravy otevřeného pohledu na zaškrtnuté. Každá

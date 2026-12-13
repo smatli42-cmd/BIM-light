@@ -27,8 +27,27 @@
   gap: 0.5rem;
   min-width: 0;
 }
-.view-style {
-  max-width: 6rem;
+/* Název má přednost (připomínka uživatele 2026-12-13: v úzkém panelu „P…“): měřítko a styl na druhém řádku. */
+.view-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+.panel .content-list .view-text span.content-name {
+  /* Dlouhý název se zalomí, nikdy trojtečka. */
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.view-line {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.view-meta {
+  font-size: 0.8em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -177,4 +196,11 @@
   white-space: nowrap;
   font-size: 0.85em;
   opacity: 0.7;
+}
+/* Nový prázdný půdorys v Obsahu: pole s popisky pod sebou (úzký panel). */
+.view-new .new-view {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
 }
