@@ -24,7 +24,8 @@ test.describe('místnosti v aplikaci', () => {
     await page.keyboard.press('n');
     await clickAt(page, 2000, 1500);
     await page.keyboard.press('Escape');
-    await clickAt(page, 1000, 800);
+    // Místnost se vybírá jen za popisku (ta je v bodě vložení).
+    await clickAt(page, 2000, 1500);
     await expect.poll(async () => (await selection(page)).rooms.length).toBe(1);
     await expect(page.getByTestId('room-area')).toHaveText('12,00 m²');
     await page.getByTestId('room-name').fill('Kuchyně');
@@ -56,7 +57,8 @@ test.describe('místnosti v aplikaci', () => {
     await page.keyboard.press('n');
     await clickAt(page, 2000, 1500);
     await page.keyboard.press('Escape');
-    await clickAt(page, 1000, 800);
+    // Místnost se vybírá jen za popisku (ta je v bodě vložení).
+    await clickAt(page, 2000, 1500);
     const cats = Object.values((await model(page)).roomCategories);
     const obytne = cats.find((c) => c.name === 'Obytné')!;
     await page.getByTestId('room-category').selectOption(obytne.id);

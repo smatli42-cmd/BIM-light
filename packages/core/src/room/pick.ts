@@ -1,5 +1,5 @@
-// Výběr místnosti (jako Revit: klik dovnitř obrysu nebo na razítko). Zkouší se až po stěnách a deskách,
-// protože místnost leží pod nimi; razítko má přednost před vším (je nahoře).
+// Výběr místnosti (jako tag v Revitu: jen za popisku – razítko). Plocha uvnitř obrysu místnost nevybírá
+// (pokyn uživatele 2026-12-13); `roomsAt` slouží nástrojům, které místnost hledají klikem dovnitř.
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { viewMemo } from '../memo/model-memo.ts';
@@ -43,9 +43,19 @@ const roomPicks = viewMemo((model, view): readonly RoomPick[] => {
     });
 });
 
-/** Obrysy místností, které jde vybrat (výběr rámečkem). */
-export function selectableRoomOutlines(model: Model, view: View) {
-  return roomPicks(model, view).map((r) => ({ id: r.id, outline: r.outline }));
+/** Rámečky popisek místností, které jde vybrat (výběr rámečkem). */
+export function selectableRoomStamps(model: Model, view: View) {
+  return roomPicks(model, view).flatMap(({ id, stamp: b }) => {
+    if (!b) return [];
+    const [x0, x1, y0, y1] = [b.at.x - b.halfW, b.at.x + b.halfW, b.at.y - b.halfH, b.at.y + b.halfH];
+    const outline: Vec2[] = [
+      { x: x0, y: y0 },
+      { x: x1, y: y0 },
+      { x: x1, y: y1 },
+      { x: x0, y: y1 },
+    ];
+    return [{ id, outline }];
+  });
 }
 
 /** Místnosti, jejichž razítko leží pod bodem. */

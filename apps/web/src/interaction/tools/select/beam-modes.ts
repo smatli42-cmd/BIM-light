@@ -28,7 +28,7 @@ export function pressBeam(s: Session, p: PointerInfo): Mode | null | undefined {
   return new BeamMoveMode(s, p);
 }
 
-class BeamMoveMode implements Mode {
+export class BeamMoveMode implements Mode {
   active = true;
   private dragging = false;
   private vector: Vec2 = { x: 0, y: 0 };

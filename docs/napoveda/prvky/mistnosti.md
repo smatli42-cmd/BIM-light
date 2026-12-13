@@ -19,7 +19,8 @@ a přepočítají se při každé změně stěn. **Razítko** (popiska) místnos
 
 ## Úpravy
 
-- Klik do místnosti nebo na razítko ji vybere; **tažení razítka** ho posune (obrys stojí).
+- Místnost vybere jen klik na její **razítko** (popisku); klik do plochy vybere prvek pod ním (nábytek, podlahu).
+  **Tažení razítka** ho posune (obrys stojí).
 - **Razítko zpět do místnosti** v info boxu vrátí razítko do bodu uvnitř.
 
 ## Odkazová čára popisky
