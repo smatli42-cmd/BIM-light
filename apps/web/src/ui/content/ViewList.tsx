@@ -6,7 +6,7 @@ import { isRenameKey, RenameInput } from './RenameInput.tsx';
 import { viewDiff, type Id, type View } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
-import { deleteView, takeRename } from '../../session/view-actions.ts';
+import { deleteView, openSavedView, takeRename } from '../../session/view-actions.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { ViewRowMenu } from './ViewRowMenu.tsx';
 
@@ -113,7 +113,7 @@ function Row({ p, v }: { p: ListProps; v: View }) {
         />
       </li>
     );
-  const open = s.view.id === v.id;
+  const open = openSavedView(s) === v.id;
   const onKey = rowKeys(s, v, () => setEditing(true));
   return (
     <li class={open ? 'view-row view-open' : 'view-row'} data-testid={open ? 'view-row-open' : undefined}>

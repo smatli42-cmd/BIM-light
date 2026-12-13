@@ -2,7 +2,7 @@
 // založeného otevřeného pohledu, smazání vrátí okna do pracovního okna, ptá se jen u pohledu na výkresu.
 import { describe, expect, it } from 'vitest';
 import { Session } from './session.ts';
-import { deleteView, duplicateView, newViewFromWindow, takeRename } from './view-actions.ts';
+import { deleteView, duplicateView, newViewFromWindow, openSavedView, takeRename } from './view-actions.ts';
 import { setLayout } from './windows.ts';
 import { showPlanTab, windowTabs } from './tabs.ts';
 import { openSection } from './section-windows.ts';
@@ -28,6 +28,20 @@ describe('navrh-pohledy-ovladani: akce uloženého pohledu', () => {
     expect(s.model.sections[id]?.name).toBe('Řez A (2)');
     expect(Object.keys(s.model.views)).toHaveLength(views);
     expect(windowTabs(s, s.active)).toContainEqual({ kind: 'section', id });
+  });
+
+  it('připomínka uživatele 2026-12-13 / Projekt → Pohledy: pohled z okna řezu nad uloženým půdorysem je řez v Pohledech, půdorys není „otevřený“', () => {
+    const s = new Session();
+    const saved = duplicateView(s, s.viewId) as string;
+    expect(openSavedView(s)).toBe(saved);
+    const r = s.run('section.create', { start: { x: 0, y: 0 }, end: { x: 5000, y: 0 } });
+    openSection(s, (r.ok ? r.created[0] : '') as string);
+    expect(openSavedView(s)).toBeNull();
+    const views = Object.keys(s.model.views).length;
+    const id = newViewFromWindow(s) as string;
+    expect(s.model.sections[id]?.inViews).toBe(true);
+    expect(Object.keys(s.model.views)).toHaveLength(views);
+    expect(openSavedView(s)).toBeNull();
   });
 
   it('kontrola rozdílu 1: přepis názvu se zapomene, když se otevře jiný pohled (řádek nebyl vidět)', () => {
