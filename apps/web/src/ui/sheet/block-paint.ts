@@ -16,6 +16,7 @@ import { AUX, SELECT } from '../../render/overlay.ts';
 import { drawDrawing, drawPrimitive, type RenderContext } from '../../render/primitives.ts';
 import type { BlockInput } from './block-input.ts';
 import { paintImages } from './paper-images.ts';
+import { drawSnapMark } from '../section/snap-mark.ts';
 
 /** Barvy obrazovky (ne výkresu): stůl, prázdné pole, obdélník loga. */
 const SCREEN = { desk: '#8d949c', empty: 'rgba(255, 196, 0, 0.35)', logo: '#1a73e8' } as const;
@@ -83,6 +84,11 @@ function paintDims(r: RenderContext, s: Session, input: BlockInput) {
     r.ctx.arc(q.x, q.y, 4, 0, Math.PI * 2);
     r.ctx.fill();
   }
+  const h = input.mode === 'dim' ? input.dims.hover : null;
+  if (!h) return;
+  const snap = input.dims.snapRes;
+  const label = h.refs[0]?.kind === 'edge' ? 'okraj razítka' : 'vložný bod textu';
+  drawSnapMark(r, input.v, h.at, snap?.snapped ? snap : { point: h.at, label, snapped: true });
 }
 
 /** Celý editor razítka na plátno. */

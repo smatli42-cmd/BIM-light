@@ -46,11 +46,12 @@ export class BlockInput {
     /** Nástroj Pole: klik (obrazovka, mm razítka) otevře nabídku. */
     private readonly onField: (screen: Vec2, at: Vec2) => void,
   ) {
-    this.draft = new PaperDraft(s, { kind: 'titleBlock', id: blockId }, this.v, () => {
+    const outline = () => {
       const z = this.size();
       return rectEdges({ x: 0, y: 0, w: z.w, h: z.h }, 'razítko');
-    });
-    this.dims = new BlockDims(s, blockId, this.v);
+    };
+    this.draft = new PaperDraft(s, { kind: 'titleBlock', id: blockId }, this.v, outline);
+    this.dims = new BlockDims(s, blockId, this.v, outline);
   }
 
   /** Tracker u kurzoru: délka / úhel kreslené čáry (číslo z klávesnice), vždy souřadnice x, y v mm. */
@@ -138,12 +139,19 @@ export class BlockInput {
     return !!d;
   }
 
-  dbl() {
+  /** Otevře pole čísla vybrané kóty; false = žádná kóta vybraná. */
+  editDim(): boolean {
     const id = this.dims.selected;
     const value = id ? this.dims.value(id) : null;
     const at = id ? this.dims.mid(id) : null;
-    if (id && value !== null && at) return this.onDimEdit(this.v.toScreen(at), id, value);
-    this.draft.dbl();
+    if (!id || value === null || !at) return false;
+    this.dims.picks = [];
+    this.onDimEdit(this.v.toScreen(at), id, value);
+    return true;
+  }
+
+  dbl() {
+    if (!this.editDim()) this.draft.dbl();
   }
 
   /** Klávesy editoru; true = zpracováno. */
@@ -157,6 +165,7 @@ export class BlockInput {
     if (this.draft.key(k)) return true;
     if (e.key === 'Escape' && this.mode === 'dim') return (this.dims.escape() || (this.mode = 'draft'), true);
     if ((e.key === 'Delete' || e.key === 'Backspace') && this.dims.remove()) return true;
+    if (e.key === 'Enter' && this.editDim()) return true;
     if (e.key === 'Escape' && this.s.tool.id !== 'select') return (this.s.setTool('select'), true);
     const ids = this.s.selection.drafts.filter((id) => this.s.model.drafts[id]?.owner.kind === 'titleBlock');
     if ((e.key === 'Delete' || e.key === 'Backspace') && ids.length) {
