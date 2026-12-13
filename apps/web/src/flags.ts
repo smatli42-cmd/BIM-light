@@ -34,7 +34,8 @@ export const FLAGS: readonly FeatureFlag[] = [
   },
   {
     name: 'h1b',
-    description: 'vrstvy H1b: stav Normální / Šedá / Skrytá (nabídka oka) a kombinace vrstev nezávislé na stylu',
+    description:
+      'vrstvy H1b: stav Normální / Šedá / Skrytá (nabídka oka) a kombinace vrstev nezávislé na stylu',
     owner: 'hladiny',
     until: '2026-12-31',
   },
