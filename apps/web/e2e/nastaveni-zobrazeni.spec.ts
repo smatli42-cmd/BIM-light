@@ -104,10 +104,10 @@ test.describe('návrh nastavení zobrazení 4: okno Nastavení zobrazení', () =
     await expect(page.getByTestId('style-state')).toHaveText('styl: Studie (upraveno)');
     const local = await page.evaluate(() => Object.values(window.__bim!.model().views)[0]!.local.items);
     expect(local).toEqual({ 'window.planHardware': { visible: true } });
-    // Stejné úložiště jako rychlá volba v panelu Vrstvy.
+    // Z panelu Vrstvy se do okna dostaneš tlačítkem Nastavení zobrazení… (H1b: volby co je vidět jsou jen tady).
     await page.getByTestId('display-settings-close').click();
     await page.getByTestId('tab-layers').click();
-    await expect(page.getByTestId('part-window.planHardware')).toBeChecked();
+    await expect(page.getByTestId('drawing-parts')).toHaveCount(0);
     await page.getByTestId('layers-display-settings').click();
     await expect(page.getByTestId('display-settings-dialog')).toBeVisible();
   });

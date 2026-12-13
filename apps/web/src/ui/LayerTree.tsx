@@ -1,7 +1,7 @@
 // Strom vrstev v panelu Vrstvy (navrh-hladiny-kategorie 4.5, etapa H1): kategorie → podkategorie, oko a zámek
 // u každého řádku, ◐ = některé děti skryté (klik = vše vidět), rozbalení, hledání (shody i s rodiči),
 // počet prvků (prázdné šedě), modrá tečka = místní úprava pohledu. Pod stromem oddíl Skupiny anotací.
-// Rozbalení si pamatuje rozhraní, ne model. S `modes` (H1b, ?flags=h1b) oko s nabídkou Normální / Šedá /
+// Rozbalení si pamatuje rozhraní, ne model. S `modes` (H1b, 2D pohledy) oko s nabídkou Normální / Šedá /
 // Skrytá (Revit V/G › Halftone, LayerModeMenu.tsx) a tenké ikony bez rámečků.
 import {
   layerChildren,

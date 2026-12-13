@@ -1,4 +1,4 @@
-// Oko vrstvy se stavem Normální / Šedá / Skrytá (H1b, ?flags=h1b; pokyn uživatele 13. 12.): levý klik otevře
+// Oko vrstvy se stavem Normální / Šedá / Skrytá (H1b; pokyn uživatele 13. 12.): levý klik otevře
 // malou nabídku tří stavů, druhý klik stav vybere; Esc nebo klik mimo ji zavře. Pravý klik je jen zkratka
 // navíc (skrýt / zobrazit). Tečka u oka = podkategorie mají jiný stav (Normální v nabídce je sjednotí).
 import { modeOf, type Id, type Layer, type LayerMode, type LayerState } from '@bim-light/core';

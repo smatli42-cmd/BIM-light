@@ -91,7 +91,7 @@ export const HLADINY_SEDE_SCENE: Sample = {
   date: '2026-12-13',
   description:
     'Kuchyň se dvěma skříněmi a řezy; v pohledu jsou Desky šedě a Sloupy skryté (úprava pohledu). Zkus ' +
-    '(s ?flags=h1b): Vrstvy – Stěny a sloupy na Šedá ' +
+    'Vrstvy – Stěny a sloupy na Šedá ' +
     'zešednou i podkategorie (pero zůstane, barva se prolne s bílou); vyber stěnu a v info boxu › Zobrazení ' +
     'uvidíš „vrstva … – šedá“; přepni styl na Elektro nebo Nábytek – stavba je šedá stavem vrstev ' +
     '(Vrstvy ukazují šedé oko), ne pravidlem. Klik na oko otevře nabídku Normální / Šedá / Skrytá; tečka u ' +

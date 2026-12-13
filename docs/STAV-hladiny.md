@@ -17,13 +17,13 @@ Návrh: `docs/navrh-hladiny-kategorie.md` (schválen 2026-12-12). Náhled: `nahl
   info box Účel, Obsah › Řezy seskupené podle účelu.
 - Sada Nábytek skrývá kategorii Výškové kóty (ne skupinu Řezy a pohledy).
 
-## Hotovo – H1b stav vrstvy Normální / Šedá / Skrytá (2026-12-13, SCHEMA 100, náhled `nahledy/h1b`)
+## Hotovo – H1b stav vrstvy Normální / Šedá / Skrytá (2026-12-13, SCHEMA 100, schváleno a zapnuto)
 
 - `LayerState.halftone` (Revit V/G › Halftone); `style/layer-mode.ts` (tři stavy, `patchLayerState`,
   prolnutí s bílou), `view/halftone.ts` (která vrstva zešedla prvek), patro v `style/graphics.ts`.
 - Příkazy `view.setLayerState` / `view.setLayerStates` / `layerCombination.setStates` mají `mode`
   (`normal` / `halftone` / `hidden`); `layers.tree` vrací `mode` a `effectiveMode`; scénář
-  `ai/scenario-halftone.test.ts`. Panel Vrstvy za `?flags=h1b` (jen 2D): klik na oko otevře nabídku
+  `ai/scenario-halftone.test.ts`. Panel Vrstvy (jen 2D): klik na oko otevře nabídku
   Normální / Šedá / Skrytá (pokyn uživatele 13. 12.), tenké ikony bez rámečků (`ui/LayerModeMenu.tsx`).
 - **Kombinace vrstev nezávislé na stylu** (pokyn uživatele 13. 12., `navrh-hladiny-kategorie` kap. 8):
   `View.layerCombinationId` (prázdné = výchozí kombinace stylu), `layerCombinationOf` v `view/effective.ts`;
@@ -99,13 +99,13 @@ Návrh: `docs/navrh-hladiny-kategorie.md` (schválen 2026-12-12). Náhled: `nahl
 21. **Výchozí kombinaci stylu nejde smazat** (hláška řekne proč); pohledy s mazanou kombinací se vrátí na
     výchozí stylu. Názvy kombinací jsou jedinečné.
 22. **Výběr kombinace jen v půdorysu** (řez a 3D zatím drží kombinaci stylu; v datech `layerCombinationId`
-    mají, UI přijde s H2). Bez `?flags=h1b` zůstává staré „Uložit jako styl“.
+    mají, UI přijde s H2). „Uložit jako nový styl…“ je v Nastavení zobrazení › Tento pohled.
 23. **„Přizpůsobit stylu z pohledu“ (`style.applyViewOverrides`) dál píše do výchozí kombinace stylu** – styl
     se upravuje v Nastavení zobrazení; kombinace pohledu se tím nemění.
 24. **Šířku pravého panelu 272 px z návrhu nevnucuji** – panel sdílí všechny záložky a uživatel ho může
     roztáhnout; řádky stromu jsou navržené tak, aby se do 272 px vešly.
 25. **Pravý klik na oko = skrýt / zobrazit** (zkratka navíc), hlavní cesta je nabídka na levý klik.
-26. **Volby pod stromem (připomínka uživatele 13. 12., s `?flags=h1b`):** „Co je vidět“ (zaškrtávátka
+26. **Volby pod stromem (připomínka uživatele 13. 12.):** „Co je vidět“ (zaškrtávátka
     podprvků kresby – Okna a dveře, Kóty oken…, `view.setParts`) **přesunuto do Nastavení zobrazení**
     (skupina položek, sloupec *Tento pohled* = totéž úložiště, nebo styl); „Uložit jako styl“ nahradily
     kombinace. **Zůstalo:** kombinace hned pod stromem a dvě tlačítka *Nastavení zobrazení…* a *Nastavení

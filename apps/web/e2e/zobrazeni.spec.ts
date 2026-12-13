@@ -45,6 +45,7 @@ test.describe('katalog-pohledy / krok 4: zobrazení v aplikaci', () => {
     await wall(page, { x: 0, y: 0 }, { x: 4000, y: 0 });
     await page.getByTestId('tab-layers').click();
     await page.getByTestId('layer-Stěny a sloupy').getByTestId('layer-eye').click();
+    await page.getByTestId('layer-Stěny a sloupy').getByTestId('layer-mode-hidden').click();
     await expect(page.getByTestId('style-state')).toHaveText('styl: Studie (upraveno)');
     await clickAt(page, 2000, 150);
     expect((await selection(page)).walls).toEqual([]);
@@ -52,19 +53,22 @@ test.describe('katalog-pohledy / krok 4: zobrazení v aplikaci', () => {
     await expect(page.getByTestId('style-state')).toHaveText('styl: Studie');
   });
 
-  test('pokyn uživatele 2026-11-30: panel Vrstvy – co je vidět u oken a dveří, změna = upraveno, × zruší', async ({
+  test('pokyn uživatele 2026-11-30 / H1b: co je vidět u oken a dveří (Vrstvy › Nastavení zobrazení), změna = upraveno, × zruší', async ({
     page,
   }) => {
     await wall(page, { x: 0, y: 0 }, { x: 4000, y: 0 });
     await page.getByTestId('tab-layers').click();
-    const hw = page.getByTestId('part-window.planHardware');
-    await expect(hw).not.toBeChecked();
-    await hw.check();
+    await page.getByTestId('layers-display-settings').click();
+    await page.getByTestId('ds-group-Okna a dveře').click();
+    await page.getByTestId('ds-mode-view').check();
+    await page.getByTestId('ds-cell-window.planHardware-Tento pohled').click();
+    await page.getByTestId('ds-visible').check();
     await expect(page.getByTestId('style-state')).toHaveText('styl: Studie (upraveno)');
     const view = Object.values((await model(page)).views)[0]!;
     expect(view.local.items).toEqual({ 'window.planHardware': { visible: true } });
+    await page.getByTestId('display-settings-close').click();
     await page.getByTestId('style-reset').click();
-    await expect(hw).not.toBeChecked();
+    expect(Object.values((await model(page)).views)[0]!.local.items).toBeUndefined();
   });
 
   test('zamčená vrstva nejde vybrat', async ({ page }) => {
@@ -78,8 +82,14 @@ test.describe('katalog-pohledy / krok 4: zobrazení v aplikaci', () => {
   test('Uložit jako styl: nový styl v přepínači, pohled ho používá a není „upraveno“', async ({ page }) => {
     await page.getByTestId('tab-layers').click();
     await page.getByTestId('layer-Stěny a sloupy').getByTestId('layer-lock').click();
-    await page.getByTestId('save-style-name').fill('Studie zamčená');
-    await page.getByTestId('save-style').click();
+    // H1b: z panelu Vrstvy se ukládá kombinace; nový styl z pohledu v Nastavení zobrazení › Tento pohled.
+    await page.getByTestId('layers-display-settings').click();
+    await page.getByTestId('ds-group-Okna a dveře').click();
+    await page.getByTestId('ds-mode-view').check();
+    page.once('dialog', (d) => d.accept('Studie zamčená'));
+    await page.getByTestId('ds-col-more-Tento pohled').click();
+    await page.getByTestId('ds-col-action-save-as').click();
+    await page.getByTestId('display-settings-close').click();
     await expect(page.getByTestId('style-Studie zamčená')).toBeVisible();
     await expect(page.getByTestId('style-state')).toHaveText('styl: Studie zamčená');
   });
