@@ -2,7 +2,6 @@
 // s výchozí hodnotou z informací o projektu) a vybraná kresba (pohled, měřítko, titulek, odebrat).
 // Každá změna = jeden příkaz (sheet.update, sheet.setDrawingTitle…) = jeden krok Zpět.
 import { SheetFrameSection } from './SheetFrameSection.tsx';
-import { flag } from '../../flags.ts';
 import {
   autoNumber,
   sheetDataValue,
@@ -198,7 +197,7 @@ export function SheetProps(p: {
       <div class="elev-props-head">{d ? 'Kresba na výkrese' : 'Výkres'}</div>
       {d && <DrawingSection s={s} sh={sh} d={d} />}
       <SheetSection s={s} sh={sh} onEditBlock={p.onEditBlock} />
-      {flag('v3b') && <SheetFrameSection s={s} sh={sh} />}
+      <SheetFrameSection s={s} sh={sh} />
     </aside>
   );
 }

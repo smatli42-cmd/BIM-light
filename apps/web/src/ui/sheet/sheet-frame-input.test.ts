@@ -2,16 +2,11 @@
 // kresba výkresu se přichytí k rámečku, který je vidět; okno výběru do prázdna nezruší ovládání kreseb pohledů
 // (klik do prázdna odznačí kresbu, úchyt ořezu jde chytit i z vnější strany). Ukázková data jsou vymyšlená.
 import { buildSample, findSample, sequentialIds, type Sample } from '@bim-light/core';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { Session } from '../../session/session.ts';
 import { SheetDrafts, sheetOutline } from './sheet-drafts.ts';
 import { SheetInput } from './sheet-input.ts';
 import { PaperViewport } from './sheet-render.ts';
-
-vi.mock('../../flags.ts', async (orig) => ({
-  ...(await orig<typeof import('../../flags.ts')>()),
-  flag: (name: string) => name === 'v3b' || name === 'v3',
-}));
 
 const T = 'připomínka uživatele 2026-12-13 / rámeček výkresu, kontrola rozdílu';
 

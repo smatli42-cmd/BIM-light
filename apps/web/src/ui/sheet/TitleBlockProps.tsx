@@ -11,7 +11,6 @@ import {
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
-import { flag } from '../../flags.ts';
 import { NewBlockButton, SheetPreviewRow } from './BlockV3b.tsx';
 
 /** Řádek Razítko v panelu výkresu: výběr a tlačítko Upravit. */
@@ -48,7 +47,7 @@ export function SheetBlockRow(p: { s: Session; sh: Sheet; onEdit: (id: string) =
           Upravit
         </button>
       </div>
-      {flag('v3b') && <NewBlockButton s={s} sh={sh} onEdit={p.onEdit} />}
+      <NewBlockButton s={s} sh={sh} onEdit={p.onEdit} />
     </>
   );
 }
@@ -144,8 +143,8 @@ export function TitleBlockPanel(p: {
       <div class="elev-props-head">Razítko</div>
       <section class="elev-props-section">
         <BlockSize b={b} upd={upd} />
-        {flag('v3b') && <BlockOffset b={b} upd={upd} />}
-        {flag('v3b') && <SheetPreviewRow value={p.preview} on={p.onPreview} />}
+        <BlockOffset b={b} upd={upd} />
+        <SheetPreviewRow value={p.preview} on={p.onPreview} />
         <label class="pi-row">
           <span class="pi-label">Ukázat názvy polí</span>
           <input

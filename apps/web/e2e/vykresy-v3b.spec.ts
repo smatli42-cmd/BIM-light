@@ -30,7 +30,7 @@ test(`${T}: Nové razítko 150 × 30, celý list, čára drží směr, vodítko 
   page,
 }) => {
   await page.setViewportSize({ width: 1700, height: 1000 });
-  await page.goto('./?flags=v3b&ukazka=vykresy');
+  await page.goto('./?ukazka=vykresy');
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('ct-sheets').click();
   await page.getByTestId('sheet-row-S.01').dblclick();
@@ -120,7 +120,7 @@ test(`${T}: tah za tělo textu, výběr oknem, Shift+Z zámek, tah za obrys posu
   page,
 }) => {
   await page.setViewportSize({ width: 1700, height: 1000 });
-  await page.goto('./?flags=v3b&ukazka=vykresy');
+  await page.goto('./?ukazka=vykresy');
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('ct-sheets').click();
   await page.getByTestId('sheet-row-S.01').dblclick();

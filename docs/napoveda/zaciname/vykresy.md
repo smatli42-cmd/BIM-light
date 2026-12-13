@@ -62,7 +62,7 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
   pomocné čáry vedou vodorovně a svisle od bodů kresby. Tracker u kurzoru ukazuje délku a úhel – přesnou délku
   napiš číslem a potvrď Enter. Volná délka se zaokrouhluje po 0,5 mm; Alt přichycení vypne. Text se srovná
   i účařím, středem nebo horní hranou s jiným textem, takže písma různých velikostí sedí na jedné lince.
-- **Razítko – zkušebně `?flags=v3b`:** v panelu výkresu **Nové razítko** (šířka a výška, *Vytvořit*) založí prázdné
+- **Razítko:** v panelu výkresu **Nové razítko** (šířka a výška, *Vytvořit*) založí prázdné
   razítko rovnou na výkres a otevře editor. Editor ukazuje celý list (formát výkresu); *Náhled na listu* A4 / A3
   a *Na šířku* ho přepnou – razítko je vpravo dole, jen náhled. Vybraný text,
   čára nebo obdélník (i víc najednou) má v info boxu **Posun o** (mm papíru, pamatuje se) a tlačítka ↑ ↓ ← →

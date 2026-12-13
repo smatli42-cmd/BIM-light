@@ -13,7 +13,6 @@ import { attachBlockCanvas } from './block-canvas.ts';
 import { BlockInput, type BlockMode } from './block-input.ts';
 import { BlockDimEdit, BlockTracker, type DimEdit } from './BlockOverlays.tsx';
 import { TitleBlockPanel } from './TitleBlockProps.tsx';
-import { flag } from '../../flags.ts';
 
 interface ToolDef {
   readonly key: string;
@@ -146,8 +145,8 @@ function useNames(s: Session, input: BlockInput | null) {
 /** Náhled razítka na listu (V3b): stav panelu a vstupu, po změně přiblížit na list. */
 function useSheetPreview(s: Session, input: BlockInput | null, sheet: Sheet | null) {
   // Celý list (připomínka uživatele 2026-12-13): rovnou formát výkresu, ze kterého se editor otevřel.
-  const [preview, setPreview] = useState<SheetFormat | null>(() =>
-    flag('v3b') ? (sheet?.format ?? { key: 'A3', landscape: true }) : null,
+  const [preview, setPreview] = useState<SheetFormat | null>(
+    () => sheet?.format ?? { key: 'A3', landscape: true },
   );
   useEffect(() => {
     if (!input || input.preview === preview) return;

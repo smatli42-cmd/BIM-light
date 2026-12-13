@@ -9,14 +9,9 @@ import {
   type Sample,
   type Vec2,
 } from '@bim-light/core';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { Session } from '../../session/session.ts';
 import { BlockInput } from './block-input.ts';
-
-vi.mock('../../flags.ts', async (orig) => ({
-  ...(await orig<typeof import('../../flags.ts')>()),
-  flag: (name: string) => name === 'v3b',
-}));
 
 const T = 'připomínka uživatele 2026-12-13 / V3b, kontrola rozdílu';
 
