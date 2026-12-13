@@ -88,6 +88,7 @@ export function createDefaultDisplay(newId: IdGenerator): DisplaySettings {
     name: l.name,
     kind: l.kind,
     categories: l.categories,
+    key: l.key,
   }));
   const rules: Rule[] = RULE_PRESETS.map((r) => ({ id: ruleId(r.key), ...withoutKey(r) }));
   const combos: OverrideCombination[] = COMBO_PRESETS.map((c) => ({

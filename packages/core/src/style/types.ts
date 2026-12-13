@@ -71,6 +71,26 @@ export interface Layer {
   readonly kind: 'category' | 'annotation';
   /** Kategorie prvků, které do vrstvy spadají (jen modelové vrstvy). */
   readonly categories: readonly Category[];
+  /** Rodič ve stromu vrstev (navrh-hladiny-kategorie 4.1); chybí = kořenová kategorie. */
+  readonly parentId?: Id;
+  /** Stálý klíč výchozího uzlu ('ann.sectionMarks') – párování mezi projekty a předlohami. */
+  readonly key?: string;
+  /** Co do podkategorie patří kromě kategorií (druh z registru, účel řezu, tvar 2D kresby). */
+  readonly match?: LayerMatch;
+}
+
+/** Účel řezu a pohledu podle oboru (Revit Discipline / View type): stavební, nábytek, zařizovací předměty. */
+export type SectionPurpose = 'building' | 'furniture' | 'fixtures';
+export const SECTION_PURPOSES: readonly SectionPurpose[] = ['building', 'furniture', 'fixtures'];
+
+/** Pravidlo shody podkategorie: všechna zadaná pole musí sedět na prvek. */
+export interface LayerMatch {
+  /** Druhy z registru (section, dimension, cabinet, item…). */
+  readonly kinds?: readonly string[];
+  readonly sectionKind?: 'section' | 'elevation';
+  readonly purposes?: readonly SectionPurpose[];
+  /** Tvar položky 2D kresby (text, label…). */
+  readonly shapes?: readonly string[];
 }
 
 export interface LayerState {
@@ -175,6 +195,8 @@ export interface Style {
    * 2026-11-28). Sada Nábytek: vlastní skupina, aby šly značky řezů skrýt bez kót interiéru (2026-12-12).
    */
   readonly sectionAnnotationLayerId?: Id;
+  /** Účel nových řezů nakreslených v pohledu tohoto stylu (sada Nábytek → nábytek); chybí = stavební. */
+  readonly sectionPurpose?: SectionPurpose;
   /**
    * Výchozí filtr rekonstrukce (fáze) pohledů stylu – předvolba fáze z `overrideCombinations`; chybí / null =
    * vše. Pohled ho smí přepsat (návrh šablon a pohledů 2.1, od verze 81).

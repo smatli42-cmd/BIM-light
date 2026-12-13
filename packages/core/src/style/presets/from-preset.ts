@@ -15,6 +15,7 @@ import type {
   StylePresetKey,
 } from '../types.ts';
 import { LAYER_PRESETS } from './layers.ts';
+import { treeDefaultHidden } from './layer-tree.ts';
 import { COMBO_PRESETS } from './rules.ts';
 import { STYLE_PRESETS, type StylePreset } from './styles.ts';
 
@@ -93,7 +94,10 @@ export function styleFromPreset(
   name: string,
 ): { style: Style; combo: LayerCombination } {
   const { style, states } = presetParts(d, preset);
-  const combo: LayerCombination = { id: ids.combo, name, states };
+  // Strom vrstev: předlohy ukazují jen stavební řezy (navrh-hladiny-kategorie, H1); prázdná vše.
+  const hidden = preset === 'empty' ? [] : treeDefaultHidden(ids.combo).filter((id) => d.layers[id]);
+  const off = Object.fromEntries(hidden.map((id) => [id, { visible: false, locked: false }]));
+  const combo: LayerCombination = { id: ids.combo, name, states: { ...states, ...off } };
   const presetOf = preset === 'empty' ? null : preset;
   return {
     style: { ...style, id: ids.style, name, layerCombinationId: combo.id, phaseFilterId: null, presetOf },

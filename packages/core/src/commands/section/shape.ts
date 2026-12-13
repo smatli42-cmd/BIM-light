@@ -4,6 +4,7 @@ import { cross, dist, dot, norm, sub, type Vec2 } from '../../geometry/index.ts'
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { SECTION_LAYER } from '../../style/presets/defaults.ts';
+import { SECTION_PURPOSES, type SectionPurpose } from '../../style/types.ts';
 import {
   DEFAULT_SECTION_SCALE,
   nextElevationMark,
@@ -51,6 +52,10 @@ export const SECTION_PROPS: Record<string, JsonSchema> = {
   scale: S.number('měřítko (jmenovatel, 100 = 1:100)', { exclusiveMinimum: 0 }),
   styleId: S.id,
   mark: { type: 'string', description: 'označení ve značce (A, B…)' },
+  purpose: S.enumOf(
+    SECTION_PURPOSES,
+    'účel podle oboru: building = stavební (výchozí), furniture = nábytek, fixtures = zařizovací předměty',
+  ),
 };
 
 export interface SectionShape {
@@ -66,6 +71,7 @@ export interface SectionShape {
   scale?: number;
   styleId?: Id;
   mark?: string;
+  purpose?: SectionPurpose;
 }
 
 /** Kontrola čáry: úseky rovnoběžné s prvním nebo kolmé, krajní řežou, řezaná délka aspoň 100 mm. */
@@ -161,5 +167,6 @@ export function newSection(
     elementOverrides: {},
     phaseFilterId: null,
     annotationLayerId: p.annotationLayerId ?? defaultLayer(m, style.defaultAnnotationLayerId),
+    ...(p.purpose && p.purpose !== 'building' ? { purpose: p.purpose } : {}),
   });
 }

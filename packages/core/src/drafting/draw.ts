@@ -10,7 +10,8 @@ import { annotationFacts } from '../section/facts.ts';
 import type { ElementFacts } from '../style/conditions.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import type { GraphicEffect, ResolvedEffect } from '../style/types.ts';
-import { layerState } from '../view/effective.ts';
+import { annotationState } from '../view/effective.ts';
+import { draftSubject } from '../view/item-layer.ts';
 import { viewShows } from '../view/hidden.ts';
 import type { GraphicView } from '../view/types.ts';
 import { HATCH_ORIGIN } from '../wall/draw-hatch.ts';
@@ -34,7 +35,7 @@ export function visibleDrafts(model: Model, view: GraphicView, owner: DraftOwner
   return Object.values(model.drafts ?? {}).filter(
     (d) =>
       ownedBy(d, owner) &&
-      layerState(model.display, view, d.annotationLayerId).visible &&
+      annotationState(model.display, view, draftSubject(d), d.annotationLayerId).visible &&
       viewShows(model, view, d.id),
   );
 }

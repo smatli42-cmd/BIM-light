@@ -50,6 +50,23 @@ describe('3D náhled / základ 26: 3D pohled jako data v projektu', () => {
     expect(categoryState(f.model.display, f.model.views3d[id]!, 'slab').visible).toBe(false);
   });
 
+  it('navrh-hladiny-kategorie 4.5: view3d.setLayerStates – rodič i podkategorie jedním krokem Zpět', () => {
+    const f = fixture();
+    const id = Object.keys(f.model.views3d)[0]!;
+    const walls = f.layer('Stěny a sloupy');
+    const sub = f.layer('Stěny');
+    const before = f.editor.history.length;
+    f.run('view3d.setLayerStates', {
+      viewId: id,
+      states: { [walls]: { visible: false }, [sub]: { locked: true } },
+    });
+    expect(f.editor.history.length).toBe(before + 1);
+    expect(categoryState(f.model.display, f.model.views3d[id]!, 'wall')).toEqual({
+      visible: false,
+      locked: true,
+    });
+  });
+
   it('základ 9: migrace 20 → 21 – výchozí 3D pohled a průhlednost v grafice', () => {
     const f = fixture();
     const raw = JSON.parse(serializeProject(f.model)) as Record<string, unknown>;

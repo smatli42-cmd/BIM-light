@@ -9,7 +9,8 @@ import { itemOf, itemStorey, type ModelItem } from '../rules/items.ts';
 import { sectionOnStorey } from '../section/mark.ts';
 import { stairCutIn } from '../stair/draw-view.ts';
 import { stairGeometry } from '../stair/geometry.ts';
-import { categoryState, layerState } from './effective.ts';
+import { annotationState, subjectState } from './effective.ts';
+import { itemSubject } from './item-layer.ts';
 import { viewShows } from './hidden.ts';
 import type { View } from './types.ts';
 
@@ -34,8 +35,14 @@ export function isSelectable(model: Model, view: View, id: Id): boolean {
   if (!it) return false;
   const r = rulesFor(it.kind);
   if (!r.selectable || !r.category || !inPlanView(model, view, it)) return false;
+  const subject = itemSubject(it);
   const s = r.annotation
-    ? layerState(model.display, view, (it.record as { annotationLayerId: Id }).annotationLayerId)
-    : categoryState(model.display, view, r.category);
+    ? annotationState(
+        model.display,
+        view,
+        subject,
+        (it.record as { annotationLayerId: Id }).annotationLayerId,
+      )
+    : subjectState(model.display, view, subject);
   return s.visible && !s.locked;
 }

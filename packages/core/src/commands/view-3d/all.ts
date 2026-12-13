@@ -1,5 +1,10 @@
 // Všechny příkazy 3D pohledu pohromadě (registr jádra je přidá najednou).
-import { view3dSetLayerState, view3dSetPhaseFilter, view3dSetStyle } from './display.ts';
+import {
+  view3dSetLayerState,
+  view3dSetLayerStates,
+  view3dSetPhaseFilter,
+  view3dSetStyle,
+} from './display.ts';
 import {
   view3dSetCutPlane,
   view3dSetGrid,
@@ -27,6 +32,7 @@ export const VIEW3D_COMMANDS = [
   view3dSetStyle,
   view3dSetPhaseFilter,
   view3dSetLayerState,
+  view3dSetLayerStates,
   view3dSetProjection,
   view3dSetRenderMode,
   view3dSetSun,

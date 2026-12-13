@@ -3,6 +3,7 @@ import { withItems } from '../item/project.ts';
 import { withCabinets } from '../cabinet/project.ts';
 import type { DisplaySettings } from '../style/types.ts';
 import { withFurnitureDisplay } from '../cabinet/furniture-display.ts';
+import { withLayerTree } from '../style/presets/layer-tree.ts';
 import { projectV24toV25 } from '../style/migrate-v8.ts';
 import { projectV15toV16 } from '../composition/migrate-v15.ts';
 import { projectV1toV2 } from '../hatch/migrate-v1.ts';
@@ -244,6 +245,12 @@ const STEPS: Migrations = {
   96: (data) => {
     const display = data['display'] as DisplaySettings | undefined;
     return display ? { ...data, display: withFurnitureDisplay(display) } : data;
+  },
+  // 97 → 98 (vývojová fáze): strom vrstev H1 – doplní výchozí podkategorie a Anotace (navrh-hladiny-kategorie
+  // 4.9: doplnění chybějících výchozích uzlů, ne převod); řez má volitelné `purpose` (chybí = stavební).
+  97: (data) => {
+    const display = data['display'] as DisplaySettings | undefined;
+    return display ? { ...data, display: withLayerTree(display) } : data;
   },
 };
 

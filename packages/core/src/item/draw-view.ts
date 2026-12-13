@@ -6,7 +6,7 @@ import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import { variantKey, type ElementFacts } from '../style/conditions.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
-import { categoryState, detailOf } from '../view/effective.ts';
+import { subjectState, detailOf } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
 import type { View } from '../view/types.ts';
 import { itemFrame, itemShape, itemToPlan } from './frame.ts';
@@ -56,7 +56,7 @@ export function drawItemPlan(m: Model, it: Item, gx: ElementGraphics, view: View
 }
 
 export function drawItems(m: Model, view: View, log?: SkipLog): Primitive[] {
-  if (!categoryState(m.display, view, 'furniture').visible) return [];
+  if (!subjectState(m.display, view, { kind: 'item', category: 'furniture' }).visible) return [];
   return allItems(m)
     .filter((it) => it.storeyId === view.storeyId && it.variant.kind === 'main' && viewShows(m, view, it.id))
     .flatMap(

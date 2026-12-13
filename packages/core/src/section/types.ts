@@ -4,6 +4,7 @@
 // rovinou nad čárou, pohled (fasáda) nic neprořízne a kreslí jen pohledové hrany. Nic se neukládá jako kresba.
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import type { SectionPurpose } from '../style/types.ts';
 import type { GraphicView } from '../view/types.ts';
 
 /** Řez (prořízne konstrukce), nebo pohled / fasáda (jen pohledové hrany). */
@@ -45,6 +46,11 @@ export interface Section extends GraphicView {
   readonly inViews?: boolean;
   /** Skupina anotací značky řezu v půdorysu (základ 28). */
   readonly annotationLayerId: Id;
+  /**
+   * Účel podle oboru (pokyn uživatele 2026-12-13, Revit Discipline): značka spadá do podkategorie Anotace ›
+   * Značky řezů › Stavební / Nábytek / Zařizovací předměty; chybí = stavební.
+   */
+  readonly purpose?: SectionPurpose;
   /**
    * Automatický pohled kolem budovy (základ 16): čáru po každém příkazu přepočítá obálka budovy;
    * `locked` = uživatel čáru posunul, přepočet ji nechá být. Chybí = ruční řez / pohled.

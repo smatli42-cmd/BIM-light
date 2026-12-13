@@ -5,7 +5,7 @@ import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import { variantKey, type ElementFacts } from '../style/conditions.ts';
 import { resolveGraphics } from '../style/graphics.ts';
-import { categoryState } from '../view/effective.ts';
+import { subjectState } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
 import type { View } from '../view/types.ts';
 import { drawCabinetPlan } from './draw.ts';
@@ -30,7 +30,7 @@ export function cabinetFacts(c: Cabinet): ElementFacts {
 export const allCabinets = (model: Model): Cabinet[] => Object.values(model.cabinets ?? {});
 
 export function drawCabinets(model: Model, view: View, log?: SkipLog): Primitive[] {
-  if (!categoryState(model.display, view, 'furniture').visible) return [];
+  if (!subjectState(model.display, view, { kind: 'cabinet', category: 'furniture' }).visible) return [];
   return allCabinets(model)
     .filter((c) => c.storeyId === view.storeyId && c.variant.kind === 'main' && viewShows(model, view, c.id))
     .flatMap(

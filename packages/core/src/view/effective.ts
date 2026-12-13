@@ -3,6 +3,7 @@ import type { Id } from '../ids/index.ts';
 import type { Category } from '../model/categories.ts';
 import type { Model } from '../model/types.ts';
 import type { Detail, DisplaySettings, Layer, LayerState, Style } from '../style/types.ts';
+import { bothStates, layerForSubject, pathState, type LayerSubject } from '../style/layer-tree.ts';
 import type { GraphicView, View } from './types.ts';
 
 export function styleOfView(display: DisplaySettings, view: GraphicView): Style {
@@ -31,15 +32,35 @@ export function phaseFilterOf(display: DisplaySettings, view: GraphicView): Id |
 export const detailOf = (display: DisplaySettings, view: GraphicView): Detail =>
   view.local.detail ?? styleOfView(display, view).detail;
 
-/** Modelová vrstva, do které kategorie spadá (vrstvy se prvkům nepřiřazují ručně). */
+/** Nejužší modelová vrstva, do které kategorie spadá (vrstvy se prvkům nepřiřazují ručně). */
 export function layerForCategory(display: DisplaySettings, category: Category): Layer | undefined {
-  return Object.values(display.layers).find((l) => l.kind === 'category' && l.categories.includes(category));
+  return layerForSubject(display, { category });
 }
 
-/** Stav vrstvy kategorie; kategorie bez vrstvy je viditelná a odemčená. */
+/** Stav vrstvy po cestě stromu (vrstva i všichni rodiči, navrh-hladiny-kategorie 4.1). */
+export function treeLayerState(display: DisplaySettings, view: GraphicView, layerId: Id): LayerState {
+  return pathState(display, layerId, (id) => layerState(display, view, id));
+}
+
+/** Stav prvku podle stromu vrstev; prvek bez vrstvy je viditelný a odemčený. */
+export function subjectState(display: DisplaySettings, view: GraphicView, subject: LayerSubject): LayerState {
+  const layer = layerForSubject(display, subject);
+  return layer ? treeLayerState(display, view, layer.id) : { visible: true, locked: false };
+}
+
+/** Stav vrstvy kategorie (nejužší podkategorie po cestě stromu). */
 export function categoryState(display: DisplaySettings, view: GraphicView, category: Category): LayerState {
-  const layer = layerForCategory(display, category);
-  return layer ? layerState(display, view, layer.id) : { visible: true, locked: false };
+  return subjectState(display, view, { category });
+}
+
+/** Anotace: vidět, když je vidět její kategorie (Anotace › …) i její skupina anotací (4.4). */
+export function annotationState(
+  display: DisplaySettings,
+  view: GraphicView,
+  subject: LayerSubject,
+  groupId: Id,
+): LayerState {
+  return bothStates(subjectState(display, view, subject), layerState(display, view, groupId));
 }
 
 /** Má pohled místní úpravy oproti stylu? („styl (upraveno)“) */

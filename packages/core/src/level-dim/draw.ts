@@ -6,7 +6,7 @@ import type { Model } from '../model/types.ts';
 import { annotationFacts } from '../section/facts.ts';
 import type { Section } from '../section/types.ts';
 import { resolveGraphics } from '../style/graphics.ts';
-import { layerState, styleOfView } from '../view/effective.ts';
+import { annotationState, styleOfView } from '../view/effective.ts';
 import { drawLevelSymbol } from './symbol.ts';
 import { levelDimX } from './opening.ts';
 import { openingDimOptions } from '../dimension/opening-text.ts';
@@ -41,7 +41,11 @@ export function drawLevelDims(model: Model, s: Section, log?: SkipLog): Primitiv
   const openings = openingDimOptions(model.display, s).levels;
   return Object.values(model.levelDims ?? {}).flatMap(
     each(log, 'levelDim', (d) => {
-      if (d.sectionId !== s.id || !layerState(model.display, s, d.annotationLayerId).visible) return [];
+      if (
+        d.sectionId !== s.id ||
+        !annotationState(model.display, s, { kind: 'levelDim' }, d.annotationLayerId).visible
+      )
+        return [];
       if (d.ref.kind === 'opening' && !openings) return [];
       const sym = levelDimSymbol(model, s, d);
       if (!sym) return [];

@@ -8,7 +8,8 @@ import { add, dist, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import type { ResolvedEffect } from '../style/types.ts';
-import { layerState } from '../view/effective.ts';
+import { annotationState } from '../view/effective.ts';
+import { sectionSubject } from '../view/item-layer.ts';
 import type { View } from '../view/types.ts';
 import { annotationFacts } from './facts.ts';
 import { sectionFrame } from './frame.ts';
@@ -96,7 +97,7 @@ export function drawSectionMarks(model: Model, view: View, log?: SkipLog): Primi
   return Object.values(model.sections ?? {}).flatMap(
     each(log, 'section', (s) => {
       if (s.kind !== 'section' || !sectionOnStorey(model, s, view.storeyId)) return [];
-      if (!layerState(model.display, view, s.annotationLayerId).visible) return [];
+      if (!annotationState(model.display, view, sectionSubject(s), s.annotationLayerId).visible) return [];
       const g = resolveGraphics(model.display, view, annotationFacts(s.id, 'symbol'));
       return drawSectionMark(s, g, view.scale, model.display.paperSizes.labelText);
     }),

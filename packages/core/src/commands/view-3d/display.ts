@@ -57,3 +57,29 @@ export const view3dSetLayerState = defineCommand<{
     return { model: putView3d(model, { ...v, local: { ...v.local, layerStates: states } }) };
   },
 });
+
+export const view3dSetLayerStates = defineCommand<{
+  viewId: Id;
+  states: Record<Id, { visible?: boolean; locked?: boolean }>;
+}>({
+  name: 'view3d.setLayerStates',
+  label: 'Vrstvy ve 3D',
+  description:
+    'Nastaví viditelnost nebo zámek více vrstev 3D pohledu najednou (jeden krok Zpět), např. rodič ' +
+    've stromu vrstev i všechny jeho podkategorie.',
+  group: 'Zobrazení',
+  params: S.object(
+    { viewId: S.id, states: { type: 'object', description: 'id vrstvy → { visible?, locked? }' } },
+    ['viewId', 'states'],
+  ),
+  run(model, p) {
+    const v = view3dOf(model, p.viewId);
+    const next = { ...v.local.layerStates };
+    for (const [id, st] of Object.entries(p.states)) {
+      if (!model.display.layers[id]) fail('not-found', `Vrstva ${id} neexistuje`);
+      const cur = layerState(model.display, v, id);
+      next[id] = { visible: st.visible ?? cur.visible, locked: st.locked ?? cur.locked };
+    }
+    return { model: putView3d(model, { ...v, local: { ...v.local, layerStates: next } }) };
+  },
+});

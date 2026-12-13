@@ -13,7 +13,7 @@ import type { PaperSizes, ResolvedEffect, Style } from '../style/types.ts';
 import { levelMarkSize, levelTextSize } from './symbol.ts';
 import { annotationFacts } from '../section/facts.ts';
 import { resolveGraphics } from '../style/graphics.ts';
-import { layerState, styleOfView } from '../view/effective.ts';
+import { annotationState, styleOfView } from '../view/effective.ts';
 import type { LevelRef } from './types.ts';
 import { absoluteText, elevationText, levelZ } from './value.ts';
 import {
@@ -120,7 +120,10 @@ export function drawPlanLevels(
 ): Primitive[] {
   return Object.values(model.planLevelDims ?? {}).flatMap(
     each(log, 'planLevelDim', (d) => {
-      if (d.storeyId !== view.storeyId || !layerState(model.display, view, d.annotationLayerId).visible)
+      if (
+        d.storeyId !== view.storeyId ||
+        !annotationState(model.display, view, { kind: 'planLevelDim' }, d.annotationLayerId).visible
+      )
         return [];
       const lines = planLevelTexts(model, d, styleOfView(model.display, view));
       const g = resolveGraphics(model.display, view, annotationFacts(d.id, 'dimension')).effect;

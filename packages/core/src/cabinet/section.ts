@@ -13,7 +13,7 @@ import { toFrame, type SectionFrame } from '../section/frame.ts';
 import type { Projected } from '../section/projection.ts';
 import type { Section } from '../section/types.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
-import { categoryState } from '../view/effective.ts';
+import { subjectState } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
 import { allCabinets, cabinetFacts } from './draw-view.ts';
 import { boardBox, cabinetFrame, toPlan } from './frame.ts';
@@ -24,7 +24,7 @@ import type { Cabinet } from './types.ts';
 
 /** Skříně, které řez / pohled ukáže, s grafikou. */
 export function sectionCabinets(model: Model, s: Section): { c: Cabinet; g: ElementGraphics }[] {
-  if (!categoryState(model.display, s, 'furniture').visible) return [];
+  if (!subjectState(model.display, s, { kind: 'cabinet', category: 'furniture' }).visible) return [];
   return allCabinets(model).flatMap((c) => {
     if (c.variant.kind !== 'main' || !viewShows(model, s, c.id)) return [];
     const g = resolveGraphics(model.display, s, cabinetFacts(c));

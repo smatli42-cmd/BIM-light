@@ -9,7 +9,7 @@ import type { SectionFrame } from '../section/frame.ts';
 import type { Projected } from '../section/projection.ts';
 import type { Section } from '../section/types.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
-import { categoryState } from '../view/effective.ts';
+import { subjectState } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
 import { allItems, itemFacts } from './draw-view.ts';
 import { itemSolids } from './solids.ts';
@@ -17,7 +17,7 @@ import type { Item } from './types.ts';
 
 /** Předměty, které řez / pohled ukáže, s grafikou. */
 export function sectionItems(m: Model, s: Section): { it: Item; g: ElementGraphics }[] {
-  if (!categoryState(m.display, s, 'furniture').visible) return [];
+  if (!subjectState(m.display, s, { kind: 'item', category: 'furniture' }).visible) return [];
   return allItems(m).flatMap((it) => {
     if (it.variant.kind !== 'main' || !viewShows(m, s, it.id)) return [];
     const g = resolveGraphics(m.display, s, itemFacts(m, it));

@@ -13,3 +13,4 @@ export * from './drawing-font.ts';
 export * from './sets.ts';
 export { NEW_STYLE_PRESETS, type NewStylePreset } from './presets/from-preset.ts';
 export * from './text-settings.ts';
+export * from './layer-tree.ts';

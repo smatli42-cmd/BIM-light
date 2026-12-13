@@ -49,6 +49,9 @@ export const LAYER_SCHEMA = S.object(
     name: str,
     kind: S.enumOf(['category', 'annotation'], 'druh'),
     categories: { type: 'array', items: str },
+    parentId: { type: 'string', description: 'rodič ve stromu vrstev' },
+    key: { type: 'string', description: 'stálý klíč výchozího uzlu stromu' },
+    match: { type: 'object', description: 'co do podkategorie patří (kinds, sectionKind, purposes, shapes)' },
   },
   ['id', 'name', 'kind', 'categories'],
 );

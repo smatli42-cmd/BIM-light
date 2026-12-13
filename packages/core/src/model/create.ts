@@ -15,6 +15,7 @@ import { withHatchesFor } from '../hatch/project.ts';
 import { createDefaultDisplay } from '../style/presets/create.ts';
 import { withElectroDisplay } from '../electro/display.ts';
 import { withFurnitureDisplay } from '../cabinet/furniture-display.ts';
+import { withLayerTree } from '../style/presets/layer-tree.ts';
 import { withStyleSets } from '../style/sets.ts';
 import type { View } from '../view/types.ts';
 import type { WallType } from '../wall/types.ts';
@@ -111,7 +112,9 @@ export function createEmptyProject(newId: IdGenerator, name = 'Nový projekt'): 
       ),
     ),
   );
-  return ensureCompositions(full as unknown as Model);
+  // Strom vrstev až nakonec: podkategorie potřebují všechny kořeny (i Krov z knihovny trámů).
+  const m2 = full as unknown as Model;
+  return ensureCompositions({ ...m2, display: withLayerTree(m2.display) });
 }
 
 /** Projekt bez knihoven střech a trámů (doplní se na konci, id ostatních položek se neposunou). */

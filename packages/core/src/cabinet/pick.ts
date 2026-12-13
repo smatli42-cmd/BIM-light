@@ -4,7 +4,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
-import { categoryState } from '../view/effective.ts';
+import { subjectState } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
 import type { View } from '../view/types.ts';
 import { allCabinets } from './draw-view.ts';
@@ -16,7 +16,7 @@ export const cabinetFootprint = (model: Model, c: Cabinet): Vec2[] =>
   boxOutline(cabinetFrame(model, c), cabinetBox(c));
 
 export function cabinetsAt(model: Model, view: View, p: Vec2): Id[] {
-  const st = categoryState(model.display, view, 'furniture');
+  const st = subjectState(model.display, view, { kind: 'cabinet', category: 'furniture' });
   if (!st.visible || st.locked) return [];
   return allCabinets(model)
     .filter(

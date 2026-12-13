@@ -17,7 +17,7 @@ import { drawWalls as drawWallItems, type WallDrawItem } from '../wall/draw.ts';
 import { drawProjected, drawRefLine, filterLayers, type Structure } from '../wall/draw-extras.ts';
 import type { DrawLookup } from '../wall/draw-hatch.ts';
 import { allWallGeometry } from '../wall/geometry.ts';
-import { categoryState, detailOf, layerState, styleOfView } from './effective.ts';
+import { annotationState, categoryState, detailOf, styleOfView } from './effective.ts';
 import { scaleHatch } from '../hatch/scale.ts';
 import type { Hatch } from '../hatch/types.ts';
 import type { View } from './types.ts';
@@ -69,7 +69,7 @@ export function dimensionFacts(d: Dimension): ElementFacts {
  */
 export const isDimensionVisible = (model: Model, view: View, d: Dimension): boolean =>
   d.storeyId === view.storeyId &&
-  layerState(model.display, view, d.annotationLayerId).visible &&
+  annotationState(model.display, view, { kind: 'dimension' }, d.annotationLayerId).visible &&
   viewShows(model, view, d.id);
 
 /** Materiály a šrafy projektu pro kresbu (šrafy v měřítku šraf stylu). */
@@ -143,7 +143,7 @@ function drawTags(model: Model, view: View, log: SkipLog): Primitive[] {
   return Object.values(model.wallTags).flatMap(
     each(log, 'tag', (t) => {
       if (t.storeyId !== view.storeyId || hidden.has(t.wallId)) return [];
-      if (!layerState(model.display, view, t.annotationLayerId).visible) return [];
+      if (!annotationState(model.display, view, { kind: 'tag' }, t.annotationLayerId).visible) return [];
       const g = resolveGraphics(model.display, view, tagFacts(t)).effect;
       return drawWallTag(model, t, view.scale, model.display.paperSizes, g);
     }),

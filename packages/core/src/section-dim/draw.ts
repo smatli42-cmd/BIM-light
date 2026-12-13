@@ -11,7 +11,7 @@ import type { Section } from '../section/types.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import { viewDimensionSettings, type DimensionSettings } from '../style/dimension-settings.ts';
 import type { ResolvedEffect } from '../style/types.ts';
-import { layerState } from '../view/effective.ts';
+import { annotationState } from '../view/effective.ts';
 import type { SectionDimension } from './types.ts';
 import { sectionRefCoord } from './value.ts';
 import { sectionRefReach } from './reach.ts';
@@ -152,7 +152,11 @@ export function drawSectionDim(
 export function drawSectionDims(model: Model, s: Section, log?: SkipLog): Primitive[] {
   return Object.values(model.sectionDims ?? {}).flatMap(
     each(log, 'sectionDim', (d) => {
-      if (d.sectionId !== s.id || !layerState(model.display, s, d.annotationLayerId).visible) return [];
+      if (
+        d.sectionId !== s.id ||
+        !annotationState(model.display, s, { kind: 'sectionDim' }, d.annotationLayerId).visible
+      )
+        return [];
       const pts = sectionDimPoints(model, s, d);
       const g = resolveGraphics(model.display, s, annotationFacts(d.id, 'dimension')).effect;
       return pts && g.visible

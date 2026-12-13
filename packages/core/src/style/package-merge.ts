@@ -4,7 +4,7 @@
 import { renumberStyles } from './sets.ts';
 import type { Id, IdGenerator } from '../ids/index.ts';
 import type { DisplayPackage } from './package.ts';
-import type { DisplaySettings, LayerCombination, OverrideCombination, Style } from './types.ts';
+import type { DisplaySettings, Layer, LayerCombination, OverrideCombination, Style } from './types.ts';
 import { uniqueName } from '../model/unique-name.ts';
 
 export type ImportMode = 'replace' | 'keep-both';
@@ -107,6 +107,8 @@ export function mergeDisplay(
     name: names.get(item.id) ?? item.name,
   });
   const remap = {
+    // Rodič ve stromu vrstev jde s balíčkem (id podle párování názvů).
+    layers: (l: Layer): Layer => ({ ...base(l), ...(l.parentId ? { parentId: id(l.parentId) } : {}) }),
     layerCombinations: (c: LayerCombination): LayerCombination => ({
       ...base(c),
       states: Object.fromEntries(Object.entries(c.states).map(([k, v]) => [id(k), v])),
@@ -121,7 +123,7 @@ export function mergeDisplay(
     mergeInto(current, incoming, key, fn);
   return {
     ...current,
-    layers: merge('layers', base),
+    layers: merge('layers', remap.layers),
     rules: merge('rules', base),
     layerCombinations: merge('layerCombinations', remap.layerCombinations),
     overrideCombinations: merge('overrideCombinations', remap.overrideCombinations),

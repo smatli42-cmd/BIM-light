@@ -12,7 +12,7 @@ import { selectableBeams } from '../beam/pick.ts';
 import type { View } from '../view/types.ts';
 import { stairDimEdges } from '../stair/dim-edges.ts';
 import { allStairs } from '../stair/geometry.ts';
-import { categoryState } from '../view/effective.ts';
+import { categoryState, subjectState } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
 import type { OutlineRef } from './types.ts';
 import { allCabinets } from '../cabinet/draw-view.ts';
@@ -67,7 +67,7 @@ const PLAN_ORDER = { side: 0, front: 1, flat: 2 } as const;
 
 /** Dílce skříní podlaží pohledu (vrstva Nábytek viditelná a nezamčená): obrys, rohy a dvě osy dílce. */
 function cabinetOwners(model: Model, view: View, p: Vec2, tol: number): Owner[] {
-  const st = categoryState(model.display, view, 'furniture');
+  const st = subjectState(model.display, view, { kind: 'cabinet', category: 'furniture' });
   if (!st.visible || st.locked) return [];
   return (
     allCabinets(model)
