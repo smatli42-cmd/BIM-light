@@ -1,0 +1,23 @@
+{
+  "_popis": "Plochy, kde se myší kreslí nebo umisťuje (docs/standard-rucni-kresleni.md, část 5). Hlídač: tools/kresleni-plochy.test.mjs. Soubor nebo složka (končí /) s posluchačem pohybu myši mimo apps/web/src/interaction/ musí být v jedné ze skupin. prevod = výjimka, která ještě obchází společnou službu; nová výjimka jen se souhlasem uživatele a se záznamem v plánu převodu ve standardu.",
+  "sluzba": {
+    "apps/web/src/canvas/DrawingCanvas.tsx": "půdorys – události jdou do Controlleru (interaction/controller.ts)"
+  },
+  "neni-kresleni": {
+    "apps/web/src/ui/layout/Splitter.tsx": "tažení dělítka panelů, ne kresba",
+    "apps/web/src/ui/layout/WindowSplitter.tsx": "tažení dělítka oken, ne kresba",
+    "apps/web/src/ui/window-editor/preview-scene.ts": "otáčení kamery 3D náhledu okna",
+    "apps/web/src/view3d/use-hover-3d.ts": "karta prvku pod kurzorem ve 3D",
+    "apps/web/src/view3d/use-viewer.ts": "navigace kamery ve 3D",
+    "apps/web/src/view3d/walk.ts": "procházka ve 3D",
+    "apps/web/src/view3d/handles.ts": "úchyty ořezového kvádru a roviny řezu ve 3D (posun po jedné ose, ne kresba v rovině)"
+  },
+  "prevod": {
+    "apps/web/src/ui/sheet/": "etapa RK1 – výkres a editor razítka (převádí session V3)",
+    "apps/web/src/ui/cabinet-editor/": "etapa RK2 – editor skříně (rozpracovaná E4e)",
+    "apps/web/src/ui/section/SectionCanvas.tsx": "etapa RK3 – okno řezu a pohledu",
+    "apps/web/src/ui/room-elevation/RoomElevationCanvas.tsx": "etapa RK4 – výkres obkladu",
+    "apps/web/src/ui/item/SymbolCanvas.tsx": "etapa RK5 – editor značky předmětu",
+    "apps/web/src/ui/window-editor/Dividers.tsx": "etapa RK6 – editor okna (tažení příček)"
+  }
+}

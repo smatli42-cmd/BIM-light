@@ -29,6 +29,7 @@ odborný pojem vysvětli jednou větou. Jak spolu pracujeme (role, tři stupně 
   `packages/core/src/ai/scenario*.test.ts`. Hlídají `ai/tools.test.ts` a `tools/ui-commands.test.mjs`.
 - Žádné pevné milimetry čar, barvy ani šrafy v generátorech – vždy přes funkci grafiky (základy 11, 32).
 - Jádro bez DOM, souborů a prohlížeče (základy 9, 13) – hlídá ESLint.
+- Plocha s kreslením myší = sada z `docs/standard-rucni-kresleni.md` přes službu `interaction` (hlídá `tools/kresleni-plochy.test.mjs`).
 - **Vývojová fáze (pokyn uživatele 2026-12-09):** změna formátu dat bez migrací a vzorů, jen zvýšit
   `SCHEMA_VERSION` o +1 v jednom commitu; platí, dokud uživatel neohlásí ostrou práci.
 - Velikost (základ 33): zdrojový soubor cíl 250 řádků (varování), tvrdý limit 400 (CI); funkce do 50 řádků.

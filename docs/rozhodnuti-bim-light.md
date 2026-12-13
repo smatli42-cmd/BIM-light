@@ -52,6 +52,7 @@ Tyto body musí být v kódu od začátku, i když se jejich funkce ukáže až 
 | `rozhodnuti-koncepce-model-zobrazeni.md` | 0 Základní koncepce · 1 Datový model · 2 Okna a dveře · 3 Elektro · 4 Zobrazení – sady · 5 Konstrukce (stěny, stropy, podlahy) · 6 Fáze a varianty |
 | `rozhodnuti-prvky-stavby.md` | 7 Schodiště a zábradlí · 9 Místnosti a povrchy · 11 Střechy a krovy · 12 Terén a zemní práce · 13 Složené stěny a skleněný plášť · 15 Otvory v deskách a střechách, vikýře |
 | `rozhodnuti-platforma-ui-vystupy.md` | 8 Platforma · 10 Ovládání (UI) · 14 3D, kamery, render, export do 3ds Max · 16 Kreslení a kótování · 17 Ukládání a zálohy (+ odolnost a bezpečný start, základ 35) · 18 Katalog a výběr typů · 19 Dokumentace pro povolení stavby · 20 2D výkresy |
+| `standard-rucni-kresleni.md` | Standard ručního kreslení (k základu 20, zadání uživatele 2026-12-13): povinná sada pomůcek každé kreslicí plochy, matice ploch, plán převodu RK1–RK7 |
 
 Podrobné rozhraní (rozložení, motivy, ikony, kroky UI1–UI5) je v `koncepce-rozhrani.md` (k sekci 10).
 
