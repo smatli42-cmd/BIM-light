@@ -82,4 +82,37 @@ describe('AI scénář: razítko (V3)', () => {
     });
     expect(after.dims[0]?.value).toBeCloseTo(40);
   });
+
+  it('připomínka uživatele 2026-12-13 / V3b: AI založí prázdné razítko na výkres a dá dva texty přesně pod sebe', () => {
+    const c = start();
+    room(c);
+    const [sheetId] = c.ai.call<string[]>('sheet.place', { source: { kind: 'storey', id: c.storeyId } });
+    const [blockId] = c.ai.call<string[]>('titleBlock.create', {
+      name: 'Razítko AI',
+      width: 150,
+      height: 25,
+      sheetId,
+    });
+    const [a] = c.ai.call<string[]>('titleBlock.addField', {
+      titleBlockId: blockId,
+      field: 'Název výkresu',
+      at: { x: 7, y: 3 },
+    });
+    const [b] = c.ai.call<string[]>('titleBlock.addField', {
+      titleBlockId: blockId,
+      field: 'Číslo výkresu',
+      at: { x: 9, y: 14 },
+    });
+    c.ai.call('draft.setPosition', { draftId: a, x: 5, y: 15 });
+    c.ai.call('draft.setPosition', { draftId: b, x: 5, y: 8 });
+    const list = c.ai.call<Omit<Blocks, 'items'> & { items: { id: string; at: { x: number; y: number } }[] }>(
+      'titleBlock.list',
+      {
+        titleBlockId: blockId,
+      },
+    );
+    expect(list.blocks.find((x) => x.id === blockId)?.sheets).toBe(1);
+    const xs = list.items.filter((i) => i.id === a || i.id === b).map((i) => i.at.x);
+    expect(xs).toEqual([5, 5]);
+  });
 });

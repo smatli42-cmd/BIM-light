@@ -6,10 +6,13 @@ import {
   titleBlockChoices,
   titleBlockName,
   type Sheet,
+  type SheetFormat,
   type TitleBlock,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
+import { flag } from '../../flags.ts';
+import { NewBlockButton, SheetPreviewRow } from './BlockV3b.tsx';
 
 /** Řádek Razítko v panelu výkresu: výběr a tlačítko Upravit. */
 export function SheetBlockRow(p: { s: Session; sh: Sheet; onEdit: (id: string) => void }) {
@@ -22,28 +25,31 @@ export function SheetBlockRow(p: { s: Session; sh: Sheet; onEdit: (id: string) =
     if (id) p.onEdit(id);
   };
   return (
-    <div class="pi-row">
-      <span class="pi-label">Razítko</span>
-      <select
-        data-testid="sheet-title-block"
-        value={sh.titleBlockId}
-        onChange={(e) => s.run('sheet.update', { sheetId: sh.id, titleBlockId: e.currentTarget.value })}
-      >
-        {titleBlockChoices(s.model).map((b) => (
-          <option key={b.id} value={b.id}>
-            {b.name}
-          </option>
-        ))}
-      </select>
-      <button
-        type="button"
-        data-testid="sheet-title-block-edit"
-        title="Vestavěné razítko se nejdřív zkopíruje do vlastního razítka projektu"
-        onClick={edit}
-      >
-        Upravit
-      </button>
-    </div>
+    <>
+      <div class="pi-row">
+        <span class="pi-label">Razítko</span>
+        <select
+          data-testid="sheet-title-block"
+          value={sh.titleBlockId}
+          onChange={(e) => s.run('sheet.update', { sheetId: sh.id, titleBlockId: e.currentTarget.value })}
+        >
+          {titleBlockChoices(s.model).map((b) => (
+            <option key={b.id} value={b.id}>
+              {b.name}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          data-testid="sheet-title-block-edit"
+          title="Vestavěné razítko se nejdřív zkopíruje do vlastního razítka projektu"
+          onClick={edit}
+        >
+          Upravit
+        </button>
+      </div>
+      {flag('v3b') && <NewBlockButton s={s} sh={sh} onEdit={p.onEdit} />}
+    </>
   );
 }
 
@@ -105,6 +111,8 @@ export function TitleBlockPanel(p: {
   blockId: string;
   names: boolean;
   onNames: (v: boolean) => void;
+  preview: SheetFormat | null;
+  onPreview: (f: SheetFormat | null) => void;
   done: () => void;
 }) {
   const { s, blockId } = p;
@@ -116,6 +124,7 @@ export function TitleBlockPanel(p: {
       <div class="elev-props-head">Razítko</div>
       <section class="elev-props-section">
         <BlockSize b={b} upd={upd} />
+        {flag('v3b') && <SheetPreviewRow value={p.preview} on={p.onPreview} />}
         <label class="pi-row">
           <span class="pi-label">Ukázat názvy polí</span>
           <input

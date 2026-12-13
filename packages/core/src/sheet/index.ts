@@ -29,4 +29,5 @@ export { CELL_BLOCKS, cellBlock, type CellBlock } from './title-block-cells.ts';
 export * from './fit-format.ts';
 export * from './block-dims.ts';
 export * from './block-dim-pick.ts';
+export * from './paper-align.ts';
 export * from './schedule-drawing.ts';

@@ -3,7 +3,7 @@
 // panel. Kóty jsou jen pomůcka editoru (tracker a pole čísla kóty: BlockOverlays.tsx).
 // Nástroj Pole otevře nabídku *Vložit pole* po skupinách (titleBlock.addField); vlastnosti vybrané kresby
 // (text, výška, pero) ukazuje info box vlevo jako u každé 2D kresby.
-import { fieldCatalog, type Sheet, type Vec2 } from '@bim-light/core';
+import { fieldCatalog, type Sheet, type SheetFormat, type Vec2 } from '@bim-light/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import type { ToolId } from '../../interaction/types.ts';
@@ -131,13 +131,39 @@ function useBlockInput(
   return { ref, input };
 }
 
+/** *Ukázat názvy polí*: stav panelu a vstupu. */
+function useNames(s: Session, input: BlockInput | null) {
+  const [names, setNames] = useState(false);
+  const on = (v: boolean) => {
+    setNames(v);
+    if (input) input.names = v;
+    s.changed();
+  };
+  return [names, on] as const;
+}
+
+/** Náhled razítka na listu (V3b): stav panelu a vstupu, po změně přiblížit na list. */
+function useSheetPreview(s: Session, input: BlockInput | null) {
+  const [preview, setPreview] = useState<SheetFormat | null>(null);
+  const on = (f: SheetFormat | null) => {
+    setPreview(f);
+    if (input) {
+      input.preview = f;
+      input.refit = true;
+    }
+    s.changed();
+  };
+  return [preview, on] as const;
+}
+
 /** Editor razítka v okně výkresu; `sheet` dává hodnoty polí výkresu. */
 export function TitleBlockEditor(p: { s: Session; blockId: string; sheet: Sheet | null; done: () => void }) {
   const { s, blockId } = p;
-  const [names, setNames] = useState(false);
   const [menu, setMenu] = useState<Menu>(null);
   const [dim, setDim] = useState<DimEdit>(null);
   const { ref, input } = useBlockInput(s, blockId, p.sheet, setMenu, setDim);
+  const [preview, onPreview] = useSheetPreview(s, input);
+  const [names, toggleNames] = useNames(s, input);
   const pick = (t: ToolDef) => {
     if (!input) return;
     input.mode = t.mode;
@@ -148,11 +174,6 @@ export function TitleBlockEditor(p: { s: Session; blockId: string; sheet: Sheet 
   const addField = (key: string) => {
     if (menu) s.run('titleBlock.addField', { titleBlockId: blockId, field: key, at: menu.at });
     setMenu(null);
-  };
-  const toggleNames = (v: boolean) => {
-    setNames(v);
-    if (input) input.names = v;
-    s.changed();
   };
   return (
     <div class="elev-body" data-testid="title-block-editor">
@@ -172,7 +193,15 @@ export function TitleBlockEditor(p: { s: Session; blockId: string; sheet: Sheet 
         <BlockTracker input={input} />
         <BlockDimEdit s={s} blockId={blockId} edit={dim} close={() => setDim(null)} />
       </main>
-      <TitleBlockPanel s={s} blockId={blockId} names={names} onNames={toggleNames} done={p.done} />
+      <TitleBlockPanel
+        s={s}
+        blockId={blockId}
+        names={names}
+        onNames={toggleNames}
+        preview={preview}
+        onPreview={onPreview}
+        done={p.done}
+      />
     </div>
   );
 }

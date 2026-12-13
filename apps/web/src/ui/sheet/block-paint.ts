@@ -2,6 +2,7 @@
 // polí), logo, prázdná pole zvýrazněná (jen obrazovka), obdélník loga, pomocné kóty (modře – na výkres nejdou)
 // a náhled kreslení. Kresba je z jádra.
 import {
+  blockOnSheet,
   drawBlockDim,
   drawPaperDraft,
   infoValue,
@@ -19,7 +20,12 @@ import { paintImages } from './paper-images.ts';
 import { drawSnapMark } from '../section/snap-mark.ts';
 
 /** Barvy obrazovky (ne výkresu): stůl, prázdné pole, obdélník loga. */
-const SCREEN = { desk: '#8d949c', empty: 'rgba(255, 196, 0, 0.35)', logo: '#1a73e8' } as const;
+const SCREEN = {
+  desk: '#8d949c',
+  empty: 'rgba(255, 196, 0, 0.35)',
+  logo: '#1a73e8',
+  frame: '#9aa0a6',
+} as const;
 
 function screenRect(input: BlockInput, r: { x: number; y: number; w: number; h: number }) {
   const a = input.v.toScreen({ x: r.x, y: r.y + r.h });
@@ -66,6 +72,19 @@ function paintLogo(ctx: CanvasRenderingContext2D, s: Session, input: BlockInput)
   }
 }
 
+/** Náhled razítka na listu (V3b): papír a obrys rámečku, razítko vpravo dole – jen obrazovka. */
+function paintSheetPreview(ctx: CanvasRenderingContext2D, s: Session, input: BlockInput) {
+  if (!input.preview) return;
+  const r = blockOnSheet(input.preview, input.size());
+  const paper = screenRect(input, r.paper);
+  ctx.fillStyle = PAPER_BG[s.paper];
+  ctx.fillRect(paper.x, paper.y, paper.w, paper.h);
+  const f = screenRect(input, r.frame);
+  ctx.strokeStyle = SCREEN.frame;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(f.x, f.y, f.w, f.h);
+}
+
 /** Pomocné kóty razítka, vybraná kóta, náhled nové kóty a vybrané body nástroje Kóta. */
 function paintDims(r: RenderContext, s: Session, input: BlockInput) {
   const b = s.model.titleBlocks[input.blockId];
@@ -97,6 +116,7 @@ export function paintBlock(ctx: CanvasRenderingContext2D, s: Session, input: Blo
   ctx.fillStyle = SCREEN.desk;
   ctx.fillRect(0, 0, v.width, v.height);
   const z = input.size();
+  if (input.preview) paintSheetPreview(ctx, s, input);
   const page = screenRect(input, { x: 0, y: 0, w: z.w, h: z.h });
   ctx.fillStyle = PAPER_BG[s.paper];
   ctx.fillRect(page.x, page.y, page.w, page.h);

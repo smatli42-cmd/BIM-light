@@ -51,11 +51,19 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
   *Ukázat názvy polí* ukáže názvy; žlutě = pole bez hodnoty (jen na obrazovce, na výkrese ne). Vybraný text
   upravíš v info boxu vlevo, Delete ho smaže, Ctrl+Z vrátí. Razítko je ukotvené vpravo dole a platí pro všechny
   formáty.
-- **Kóty v razítku:** nástroj **Kóta** v editoru razítka – klik na bod čáry nebo obdélníku (nebo na okraj
-  razítka), klik na druhý bod, třetí klik umístí kótovací čáru. Kóta ukazuje skutečný rozměr v mm papíru. Výběrem
-  ji vybereš, **dvojklik** otevře pole s číslem: nové číslo posune čáru nebo roztáhne obdélník. Kóty jsou modré
+- **Kóty v razítku:** nástroj **Kóta** v editoru razítka – klik na konec nebo roh, na čáru kdekoli po délce, do
+  textu nebo na okraj razítka (čtvereček s popisem ukáže, kam se kóta chytí), klik na druhý bod, třetí klik umístí
+  kótovací čáru: kurzor vedle bodů = svislá kóta, nad nebo pod nimi = vodorovná. Kóta ukazuje skutečný rozměr
+  v mm papíru. **Dvojklik** na kótu (i za číslo, v nástroji Kóta i Výběr) nebo Enter na vybrané kótě otevře pole
+  s číslem: nové číslo posune čáru nebo roztáhne obdélník. Kóty jsou modré
   a jen pomůcka editoru – na výkrese ani v tisku nejsou. Při kreslení čáry ukazuje tracker u kurzoru délku
   a souřadnice x, y; přesnou délku napiš číslem a potvrď Enter.
+- **Razítko – zkušebně `?flags=v3b`:** v panelu výkresu **Nové razítko** (šířka a výška, *Vytvořit*) založí prázdné
+  razítko rovnou na výkres a otevře editor. V editoru *Náhled na listu* A4 / A3 (a *Na šířku*) ukáže razítko
+  vpravo dole na obrysu listu – jen náhled. Při vkládání a posouvání textu se objeví čárkované **vodítko**, když
+  se vložný bod srovná s jiným textem, s koncem čáry nebo s rohem razítka; text se na něj přichytí. Vybraný text,
+  čára nebo obdélník má v info boxu **X** a **Y** (mm od levého dolního rohu razítka, u výkresu papíru) – stejná
+  čísla dají text opakovaně přesně na stejné místo.
 - **Text na výkrese**: vlevo v okně výkresu nástroje Výběr, **Text**, Čára a Obdélník.
   Text kliknutím umístíš a napíšeš, Výběrem ho vybereš (upravíš v info boxu vlevo), tahem úchytu posuneš,
   Delete smaže, Ctrl+Z vrátí. Je to stejný text jako v půdorysu, jen patří výkresu.
@@ -75,7 +83,7 @@ Příkazy `sheetFolder.create / update / delete`, `sheet.create / update / move 
 (i podlaží rovnou a do nového výkresu), `sheet.moveDrawing`, `sheet.removeDrawing`, `sheet.setDrawingTitle`;
 dotazy `sheet.list` a `sheet.drawings`. Razítko: `titleBlock.duplicate` (i rovnou na výkres › *sheetId*),
 `titleBlock.create / update / delete`, `titleBlock.addField`, kóty `titleBlock.addDim / setDimValue /
-deleteDim`, kresba `draft.create › titleBlockId`, výběr
+deleteDim`, poloha `draft.setPosition`, nové razítko na výkres `titleBlock.create › sheetId`, kresba `draft.create › titleBlockId`, výběr
 `sheet.update › titleBlockId`; dotazy `titleBlock.list` a `titleBlock.fields`. Logo: `project.setInfo ›
 officeLogo` (data URL). Obsah výkresu: text `draft.create › sheetId`, výkaz `sheet.place › source { kind:
 schedule }`, seznam výkresů `schedule.create { source: sheets }`, `sheet.fitFormat`; `sheet.drawings` vrátí

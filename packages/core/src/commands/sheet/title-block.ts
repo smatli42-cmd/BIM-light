@@ -34,6 +34,12 @@ export const blockOf = (m: Model, id: string): TitleBlock =>
     titleBlockExists(m, id) ? 'Vestavěné razítko nejde měnit – duplikuj ho' : `Razítko ${id} neexistuje`,
   );
 
+/** Razítko výkresu (titleBlock.create / duplicate › sheetId). */
+function assignBlock(m: Model, sheetId: string, blockId: string): Model {
+  const sheet = m.sheets[sheetId] ?? fail('not-found', `Výkres ${sheetId} neexistuje`);
+  return { ...m, sheets: { ...m.sheets, [sheet.id]: { ...sheet, titleBlockId: blockId } } };
+}
+
 const putBlock = (m: Model, b: TitleBlock): Model => ({ ...m, titleBlocks: { ...m.titleBlocks, [b.id]: b } });
 
 function checkLogo(b: { width: number; height: number }, l: MmRect | null | undefined): MmRect | undefined {
@@ -72,14 +78,23 @@ export function blockDraft(
   };
 }
 
-export const titleBlockCreate = defineCommand<{ name?: string; width?: number; height?: number }>({
+export const titleBlockCreate = defineCommand<{
+  name?: string;
+  width?: number;
+  height?: number;
+  sheetId?: string;
+}>({
   name: 'titleBlock.create',
   label: 'Nové razítko',
   description:
     'Vytvoří prázdné vlastní razítko projektu s obrysem (výchozí 180 × 40 mm, ukotvené do pravého dolního rohu ' +
-    'rámečku). Kresbu přidá draft.create › titleBlockId, pole titleBlock.addField; přiřadí sheet.update › titleBlockId.',
+    'rámečku). sheetId = rovnou přiřadit výkresu (jeden krok Zpět). Kresbu přidá draft.create › titleBlockId, ' +
+    'pole titleBlock.addField; přiřadí i sheet.update › titleBlockId.',
   group: 'Výkresy',
-  params: S.object({ name: { type: 'string' }, width: SIZE('šířka'), height: SIZE('výška') }, []),
+  params: S.object(
+    { name: { type: 'string' }, width: SIZE('šířka'), height: SIZE('výška'), sheetId: S.id },
+    [],
+  ),
   examples: [{ name: 'Razítko kanceláře', width: 180, height: 40 }],
   run(model, p, ctx) {
     const b: TitleBlock = {
@@ -102,6 +117,7 @@ export const titleBlockCreate = defineCommand<{ name?: string; width?: number; h
     let m = putBlock(model, b);
     const d = blockDraft(m, ctx, b.id, outline, g.blockPen);
     m = putDraft(m, d);
+    if (p.sheetId) m = assignBlock(m, p.sheetId, b.id);
     return { model: m, created: [b.id, d.id] };
   },
 });
@@ -176,10 +192,7 @@ export const titleBlockDuplicate = defineCommand<{ sourceId: string; name?: stri
         });
     for (const d of items) m = putDraft(m, d);
     if (src?.dims) m = putBlock(m, { ...b, dims: copyBlockDims(src.dims, ids, ctx.newId) });
-    if (p.sheetId) {
-      const sheet = m.sheets[p.sheetId] ?? fail('not-found', `Výkres ${p.sheetId} neexistuje`);
-      m = { ...m, sheets: { ...m.sheets, [sheet.id]: { ...sheet, titleBlockId: b.id } } };
-    }
+    if (p.sheetId) m = assignBlock(m, p.sheetId, b.id);
     const created = [b.id, ...items.map((d) => d.id)];
     return { model: m, created };
   },

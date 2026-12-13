@@ -1,6 +1,7 @@
 // Dotazy razítek (návrh výkresových listů 3.9, V3): seznam razítek (vestavěná + vlastní, rozměr, kolik výkresů
 // je používá) a pole do textů razítka po skupinách s hodnotou z projektu.
 import { S } from '../commands/schema.ts';
+import { shapeVertices } from '../drafting/transform.ts';
 import type { Model } from '../model/types.ts';
 import { fieldCatalog, fieldValue, keysToLabels } from '../sheet/field-text.ts';
 import { blockDimValue, validBlockDims } from '../sheet/block-dims.ts';
@@ -15,7 +16,7 @@ export const titleBlockList = defineQuery<{ titleBlockId?: string }, unknown>({
   label: 'Razítka',
   description:
     'Vrátí razítka: vestavěná (cz, cz-studie – jen duplikovat) a vlastní (id, název, rozměr w × h mm, logo, ' +
-    'kolik výkresů ho používá). S titleBlockId navíc kresbu vlastního razítka (id položek, druh, text s poli ' +
+    'kolik výkresů ho používá). S titleBlockId navíc kresbu vlastního razítka (id položek, druh, at = první úchyt v mm, text s poli ' +
     'česky) a pomocné kóty (dims: id, orientace, odkazy, value = rozměr v mm). Zápis: titleBlock.duplicate / ' +
     'create / update, draft.create › titleBlockId, titleBlock.addField, titleBlock.addDim / setDimValue.',
   group: 'Výkresy',
@@ -31,6 +32,7 @@ export const titleBlockList = defineQuery<{ titleBlockId?: string }, unknown>({
     const items = paperDrafts(m, 'titleBlock', p.titleBlockId).map((d) => ({
       id: d.id,
       kind: d.shape.kind,
+      at: shapeVertices(d.shape)[0] ?? null,
       ...(d.shape.kind === 'text' || d.shape.kind === 'label' ? { text: keysToLabels(m, d.shape.text) } : {}),
     }));
     const b = m.titleBlocks?.[p.titleBlockId];

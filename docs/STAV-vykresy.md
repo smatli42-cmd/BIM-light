@@ -138,6 +138,16 @@ V3:
     všechny úchyty položky na stejné souřadnici (čára se posune nebo protáhne, obdélník roztáhne hranou); kóta
     mezi dvěma okraji a kóta 0 mm se odmítnou. Oblouk, kružnice a text se posunou celé; zamčenou kresbu kóta
     neposune. Smazaná čára smaže i své kóty; duplikát razítka je zkopíruje. Zámek kóty jako v Revitu zatím není. → `sheet/block-dims.test.ts`, e2e.
+14. **V3b – kóty se chytí všude** (připomínka 2026-12-13): konec a roh, čára kdekoli po délce (odkaz = bližší
+    konec úseku), text klikem do textu (vložný bod; jeho bod už nepřebije čáru vedle), okraj razítka; osa kóty
+    podle polohy kurzoru jako v Revitu. Značka přichycení = služba 2D kresby na papíře (`resolveSectionSnap`,
+    `drawSnapMark`). → `sheet/block-dim-pick.test.ts`, e2e.
+15. **V3b – Nové razítko** = `titleBlock.create › sheetId` (jeden krok Zpět); výchozí 180 × 40 mm. **Náhled na
+    listu** jen v editoru (A4 / A3, na šířku), formát dat se nemění; razítko vpravo dole v rámečku.
+16. **V3b – vodítka textu**: vložný bod textu se srovná zvlášť v x a y s úchyty kresby razítka a rohy razítka
+    (tolerance jako přichycení, 10 px); přichycení k čáře má přednost. Jen texty (čára a obdélník ne).
+17. **V3b – X / Y v info boxu** = první úchyt položky (vložný bod textu, začátek čáry, první roh obdélníku)
+    v mm od levého dolního rohu razítka / papíru; příkaz `draft.setPosition` posune položku celou.
 
 V2:
 

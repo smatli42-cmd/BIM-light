@@ -8,6 +8,7 @@ import {
   titleBlockSize,
   type DraftItem,
   type Sheet,
+  type SheetFormat,
   type Vec2,
 } from '@bim-light/core';
 import type { TrackerField } from '../../interaction/types.ts';
@@ -29,6 +30,9 @@ export class BlockInput {
   cursor: { screen: Vec2; at: Vec2 } | null = null;
   /** Dvojklik na kótu: pole pro nové číslo. */
   onDimEdit: (screen: Vec2, dimId: string, value: number) => void = () => undefined;
+  /** Náhled razítka na listu (V3b, jen zobrazení); refit = přiblížit znovu na list / razítko. */
+  preview: SheetFormat | null = null;
+  refit = false;
   /** Po každém překreslení (tracker u kurzoru). */
   onPaint: () => void = () => undefined;
   mode: BlockMode = 'draft';
