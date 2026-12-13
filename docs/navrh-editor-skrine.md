@@ -216,7 +216,8 @@ Připomínky uživatele 2026-12-13. Chyba „zeslabená deska korpusu nejde zaro
      předmětu posune výřez, smazání předmětu výřez smaže (kontrola celistvosti). Mechanismus je obecný pro
      každý předmět: první ho využije varná deska (bod 6), dřez, umyvadlo a WC ho dostanou se zařizovacími
      předměty až po nábytku (`kind: 'fixture'`, navrh-volny-nabytek 4.6).
-   - **Pracovní deska** je nová role (38 mm), zatím dílec jedné skříně.
+   - **Pracovní deska** je samostatný prvek přes víc skříněk (rozhodnutí uživatele 2026-12-13, viz 7.6):
+     obrys podle skříněk pod ní, přesah, spáry a tloušťka (38 mm) se nastaví. Výřezy má stejně jako dílec.
    - Šablona *skříňka pod umyvadlo*: nosné lišty místo stropu, bez zad, horní zásuvka zkrácená.
    - Kresba: obrys výřezu v pohledu a půdorysu, ve 3D otvor v hranolu desky. V legendě poznámka k dílci
      („výřez 560 × 490, R10“).
@@ -251,7 +252,7 @@ Každá část dostane příkaz (`cabinet.setFitting`, `cabinet.setGlazing`, `ca
 
 ### 7.3 Formát dat a přepínač
 
-Nové role (sklo, zrcadlo, obkladová deska, pracovní deska), `Cabinet.fittings`, `Board.cutouts`,
+Nové role (sklo, zrcadlo, obkladová deska), nový prvek Pracovní deska, `Cabinet.fittings`, `Board.cutouts`,
 `CabinetSpace.glazing` a `drawerDepth`, výřez v typu předmětu, druh předmětu `appliance` s vazbou `host`
 a čelo přihrádky *integrované*. Spotřebiče jsou za vlastním přepínačem `?flags=spotrebice`. Je to změna formátu, takže každá
 etapa jde do náhledu `nahledy/nabytek-e4` a při sloučení `SCHEMA_VERSION` +1 nad main. Nástroje a panely jsou
@@ -265,7 +266,7 @@ za přepínačem `?flags=nabytek-e4`, ukázka `?ukazka=nabytek-e4` (koupelna a k
 | E4b | police a deska na stěnu: šablony, kování `fittings`, role sklo a zrcadlo, hláška průhybu | 1–1½ dne |
 | E4c | prosklená dvířka (rám, bez rámu), kresba, 3D, legenda | 1 den |
 | E4d | ruční výřezy (data, nástroj, kresba, 3D, legenda), výřez pro sifon | 1 den |
-| E4e | pracovní deska, výřez svázaný s předmětem (`source`), šablona pod umyvadlo | 1 den |
+| E4e | pracovní deska jako samostatný prvek přes víc skříněk, výřez svázaný s předmětem (`source`), šablona pod umyvadlo | 2–3 dny |
 | S1 | spotřebič jako předmět: druh, typ (nika, čelo, výrobce, přípojky), 9 šablon s 3D a značkou, knihovna obecných typů, výpis spotřebičů | 2 dny |
 | S2 | spotřebič v přihrádce: vazba `host`, kontrola niky, integrované čelo, kresba v pohledu a řezu | 1–1½ dne |
 | S3 | varná deska s výřezem v pracovní desce, digestoř nad ní | ½ dne |
@@ -284,7 +285,10 @@ Zařizovací předměty (umyvadlo, dřez, WC) přijdou po nábytku a použijí v
    a čelo.
 7. Zkratky v půdorysu (T, MV, KT, MY, LED, KV, ZO) jsou výchozí text značky a jdou přepsat v typu.
 
-### 7.6 Otázka pro uživatele
+### 7.6 Otázka pro uživatele – zodpovězeno 2026-12-13
+
+**Rozhodnutí uživatele 2026-12-13: „Samostatný prvek“.** Kuchyňská pracovní deska je samostatný prvek přes
+víc skříněk, ne dílec jedné skříně. Etapa E4e se tím prodlužuje o 1–2 dny.
 
 **Má být kuchyňská pracovní deska samostatný prvek přes víc skříněk** (jako v Archicadu a Revitu: jedna
 deska se natáhne podle skříněk pod ní, přesah a spáry se nastaví) **, nebo stačí deska jako dílec jedné
