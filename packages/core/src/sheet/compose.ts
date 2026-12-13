@@ -19,7 +19,7 @@ import {
   titleBlockImages,
   type PaperImage,
 } from './title-block.ts';
-import { defaultTitlePos, titleLayout, titleTemplate, titleText, type TitleLayout } from './title.ts';
+import { drawingTitlePos, titleLayout, titleTemplate, titleText, type TitleLayout } from './title.ts';
 import type { Sheet, SheetDrawing } from './types.ts';
 
 /** Kresba pohledu na listu: primitiva v souřadnicích pohledu + převod na papír a ořez (mm papíru). */
@@ -119,7 +119,7 @@ export function composeSheet(m: Model, sheetId: Id): ComposedSheet | null {
     const rect = drawingRect(m, d);
     const label = titleText(m, d, i + 1, titleTemplate(m, sheet, d));
     const title =
-      d.showTitle === false ? null : titleLayout(look, rect, d.titlePos ?? defaultTitlePos(look), label);
+      d.showTitle === false ? null : titleLayout(look, rect, drawingTitlePos(look, d, rect), label);
     return {
       drawing: d,
       content: sourceDrawing(m, d.source),

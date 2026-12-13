@@ -78,10 +78,10 @@ export const scheduleCreate = defineCommand<Editable & { source: ScheduleSource;
       id: ctx.newId(),
       name: p.name.trim(),
       source: p.source,
-      fields: p.fields ?? SCHEDULE_SOURCE_DEFS[p.source].fields.map((f) => f.key),
+      fields: p.fields ?? defaultFields(p.source),
       groupBy: p.groupBy ?? [],
       itemize: p.itemize ?? true,
-      sortBy: p.sortBy ?? null,
+      sortBy: p.sortBy ?? SCHEDULE_SOURCE_DEFS[p.source].defaultSortBy ?? null,
       filter: { ...DEFAULT_FILTER, ...p.filter },
       minOpeningArea: p.minOpeningArea ?? 0,
       ...(p.jambRule && { jambRule: p.jambRule }),
@@ -90,6 +90,11 @@ export const scheduleCreate = defineCommand<Editable & { source: ScheduleSource;
     return { model: checked(model, def), created: [def.id] };
   },
 });
+
+function defaultFields(source: ScheduleSource): string[] {
+  const s = SCHEDULE_SOURCE_DEFS[source];
+  return [...(s.defaultFields ?? s.fields.map((f) => f.key))];
+}
 
 export const scheduleUpdate = defineCommand<Editable & { scheduleId: Id }>({
   name: 'schedule.update',

@@ -17,7 +17,19 @@ export const TITLE_FIELD_NAMES = ['Číslo kresby', 'Název pohledu', 'Měřítk
 
 /** Vzor titulku kresby: přepis kresby, vzor výkresu, výchozí vzor grafiky listu. */
 export function titleTemplate(m: Model, sheet: Sheet, d: SheetDrawing): string {
+  if (d.title === undefined && d.source.kind === 'schedule') return SCHEDULE_TITLE;
   return d.title ?? sheet.titleTemplate ?? sheetLook(m.display).g.titleTemplate;
+}
+
+/** Výkaz / legenda: titulek = název výkazu (jak ho uživatel napsal), nad tabulkou, bez čísla a měřítka. */
+const SCHEDULE_TITLE = '{Název pohledu}';
+const SCHEDULE_TITLE_GAP = 1;
+
+/** Výchozí poloha titulku kresby `r`: výkaz nad tabulkou, ostatní pod kresbou. */
+export function drawingTitlePos(look: SheetLook, d: SheetDrawing, r: Rect): TitlePos {
+  if (d.titlePos) return d.titlePos;
+  if (d.source.kind === 'schedule') return { x: 0, y: r.h + SCHEDULE_TITLE_GAP, align: 'left' };
+  return defaultTitlePos(look);
 }
 
 /** Text titulku: pole nahradí hodnotami, neznámé pole zůstane, jak je; přebytečné mezery pryč. */
@@ -25,8 +37,8 @@ export function titleText(m: Model, d: SheetDrawing, index: number, template: st
   const info = sourceInfo(m, d.source);
   const values: Record<string, string> = {
     'Číslo kresby': String(index),
-    'Název pohledu': (info?.name ?? '').toUpperCase(),
-    Měřítko: info ? `1:${info.scale}` : '',
+    'Název pohledu': d.source.kind === 'schedule' ? (info?.name ?? '') : (info?.name ?? '').toUpperCase(),
+    Měřítko: info && d.source.kind !== 'schedule' ? `1:${info.scale}` : '',
   };
   return template.replace(/\{([^{}]+)\}/g, (all, k: string) => values[k.trim()] ?? all).trim();
 }

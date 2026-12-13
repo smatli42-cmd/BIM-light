@@ -5,7 +5,8 @@ import type { Status } from '../model/types.ts';
 
 /**
  * Zdroj řádků: stěny, vrstvy stěn, typy stěn (legenda skladeb), desky, místnosti, povrchy, dlaždice, trámy,
- * okna a dveře, schodiště a jejich díly (K5b), dílce nábytku (legenda skříní, N2), vpusti (plochá střecha P3).
+ * okna a dveře, schodiště a jejich díly (K5b), dílce nábytku (legenda skříní, N2), vpusti (plochá střecha P3),
+ * výkresy (seznam výkresů, V3).
  */
 export type ScheduleSource =
   | 'walls'
@@ -22,7 +23,8 @@ export type ScheduleSource =
   | 'stairs'
   | 'stair-parts'
   | 'cabinet-parts'
-  | 'drains';
+  | 'drains'
+  | 'sheets';
 export const SCHEDULE_SOURCES: readonly ScheduleSource[] = [
   'walls',
   'wall-layers',
@@ -39,6 +41,7 @@ export const SCHEDULE_SOURCES: readonly ScheduleSource[] = [
   'stair-parts',
   'cabinet-parts',
   'drains',
+  'sheets',
 ];
 
 /** Ostění ve výkazu povrchů: přičíst jen u odečtených otvorů (rozpočtová praxe), u všech, u žádných. */

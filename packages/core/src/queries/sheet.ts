@@ -10,6 +10,9 @@ import { drawingRect } from '../sheet/layout.ts';
 import { SOURCE_KIND_LABEL, sourceBox, sourceInfo } from '../sheet/source.ts';
 import type { Sheet } from '../sheet/types.ts';
 import { titleTemplate } from '../sheet/title.ts';
+import { smallestFormat } from '../sheet/fit-format.ts';
+import { paperDrafts } from '../sheet/paper-drafts.ts';
+import type { DraftItem } from '../drafting/types.ts';
 import { organizerViews } from '../sheet/views.ts';
 import { defineQuery } from './types.ts';
 
@@ -52,7 +55,8 @@ export const sheetDrawings = defineQuery<{ sheetId: string }, unknown>({
     'Vrátí výkres (číslo, název, formát a rozměr papíru v mm, údaje výkresu) a jeho kresby: id, pohled (druh, ' +
     'id, název, měřítko; missing = pohled zmizel), střed at a obdélník na papíře (mm od levého dolního rohu), titulek ' +
     '(title = přepis kresby, titleTemplate = platný vzor, titleText = vypsaný řádek, titleRect, titlePos, ' +
-    'showTitle; vzor výkresu titleTemplate), ořez crop a celý rozsah pohledu box (mm pohledu; sheet.cropDrawing).',
+    'showTitle; vzor výkresu titleTemplate), ořez crop a celý rozsah pohledu box (mm pohledu; sheet.cropDrawing). ' +
+    'texts = 2D kresba výkresu (draft.create › sheetId), smallestFormat = formát pro sheet.fitFormat.',
   group: 'Výkresy',
   params: S.object({ sheetId: S.id }, ['sheetId']),
   run(m, p) {
@@ -89,6 +93,11 @@ export const sheetDrawings = defineQuery<{ sheetId: string }, unknown>({
           box: sourceBox(m, d.source),
         };
       }),
+      texts: paperDrafts(m, 'sheet', s.id).map((d) => ({ id: d.id, kind: d.shape.kind, ...draftText(d) })),
+      smallestFormat: smallestFormat(m, s.id),
     };
   },
 });
+
+const draftText = (d: DraftItem) =>
+  d.shape.kind === 'text' || d.shape.kind === 'label' ? { text: d.shape.text } : {};

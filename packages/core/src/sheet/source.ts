@@ -1,6 +1,7 @@
 // Co kresba výkresu ukazuje (návrh výkresových listů 3.5): živý odkaz na pohled – název, měřítko a kresba se
 // berou vždy z pohledu (Rozhodl Code 1, 3). Uložený pohled podlaží, řez / pohled (fasáda) a výkres místnosti
-// (rozvinutý pohled, návrh výkresu interiéru 4.7). Kresba se počítá jednou na model (mezipaměť podle modelu).
+// (rozvinutý pohled, návrh výkresu interiéru 4.7), výkaz / legenda (tabulka, V3). Kresba se počítá jednou na
+// model (mezipaměť podle modelu).
 import type { Drawing, Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
@@ -8,6 +9,7 @@ import type { Model } from '../model/types.ts';
 import { drawRoomElevation } from '../room-elevation/draw.ts';
 import { drawSection } from '../section/draw.ts';
 import { drawView } from '../view/draw-view.ts';
+import { drawScheduleTable } from './schedule-drawing.ts';
 import type { SheetSource, SheetSourceKind } from './types.ts';
 
 /** Druh pohledu česky (Organizátor, chybějící pohled). */
@@ -15,6 +17,7 @@ export const SOURCE_KIND_LABEL: Readonly<Record<SheetSourceKind, string>> = {
   view: 'Pohled',
   section: 'Řez / pohled',
   roomElevation: 'Výkres místnosti',
+  schedule: 'Výkaz / legenda',
 };
 
 interface SourceInfo {
@@ -28,6 +31,10 @@ export function sourceInfo(m: Model, s: SheetSource): SourceInfo | null {
     const v = m.views[s.id];
     return v?.saved ? { name: v.name, scale: v.scale } : null;
   }
+  if (s.kind === 'schedule') {
+    const def = m.schedules[s.id];
+    return def ? { name: def.name, scale: 1 } : null;
+  }
   const x = s.kind === 'section' ? m.sections[s.id] : m.roomElevations[s.id];
   return x ? { name: x.name, scale: x.scale } : null;
 }
@@ -37,6 +44,7 @@ export const sourceExists = (m: Model, s: SheetSource): boolean => !!sourceInfo(
 const build = (m: Model, kind: SheetSourceKind, id: string): Drawing => {
   if (kind === 'view') return drawView(m, id);
   if (kind === 'section') return drawSection(m, id);
+  if (kind === 'schedule') return drawScheduleTable(m, id) ?? { scale: 1, primitives: [] };
   return drawRoomElevation(m, id);
 };
 const memo = modelMemo((kind: SheetSourceKind, id: string) => `${kind}:${id}`, build, 24);

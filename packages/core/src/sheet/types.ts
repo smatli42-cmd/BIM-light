@@ -4,9 +4,17 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 
-/** Druh pohledu, který kresba ukazuje: uložený pohled podlaží, řez / pohled, výkres místnosti (obkladu). */
-export type SheetSourceKind = 'view' | 'section' | 'roomElevation';
-export const SHEET_SOURCE_KINDS: readonly SheetSourceKind[] = ['view', 'section', 'roomElevation'];
+/**
+ * Druh pohledu, který kresba ukazuje: uložený pohled podlaží, řez / pohled, výkres místnosti (obkladu), výkaz
+ * nebo legenda (tabulka v mm papíru, V3).
+ */
+export type SheetSourceKind = 'view' | 'section' | 'roomElevation' | 'schedule';
+export const SHEET_SOURCE_KINDS: readonly SheetSourceKind[] = [
+  'view',
+  'section',
+  'roomElevation',
+  'schedule',
+];
 
 export interface SheetSource {
   readonly kind: SheetSourceKind;
