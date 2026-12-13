@@ -8,6 +8,7 @@ import type { DisplaySettings, LayerCombination, LayerState } from '../../style/
 import { layerState } from '../../view/effective.ts';
 import type { View } from '../../view/types.ts';
 import { editableViewOf } from '../lookup.ts';
+import { dropComboRefs } from './combo-refs.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
@@ -90,14 +91,11 @@ export const layerCombinationSave = defineCommand<{ combinationId: Id; viewId: I
 });
 
 /** Všechny pohledy se svým druhem (kombinaci si může pamatovat každý grafický pohled). */
-const allViews = (m: Model) =>
-  [m.views, m.views3d, m.sections, m.roomElevations].flatMap((r) => Object.values(r));
-
 export const layerCombinationDelete = defineCommand<{ combinationId: Id }>({
   name: 'layerCombination.delete',
   label: 'Smazat kombinaci vrstev',
   description:
-    'Smaže kombinaci vrstev; pohledy s ní se vrátí k výchozí kombinaci svého stylu. Výchozí kombinaci stylu ' +
+    'Smaže kombinaci vrstev; pohledy všech druhů (půdorysy, 3D, řezy, pohledy místnosti) s ní se vrátí k výchozí kombinaci svého stylu. Výchozí kombinaci stylu ' +
     'smazat nejde (layerCombination.list › defaultOf).',
   group: 'Zobrazení',
   params: S.object({ combinationId: S.id }, ['combinationId']),
@@ -107,11 +105,7 @@ export const layerCombinationDelete = defineCommand<{ combinationId: Id }>({
     const owner = Object.values(d.styles).find((s) => s.layerCombinationId === c.id);
     if (owner) fail('invalid', `Kombinace „${c.name}“ je výchozí ve stylu ${owner.name} – smazat nejde`);
     const { [c.id]: _gone, ...rest } = d.layerCombinations;
-    let m = putDisplay(model, { ...d, layerCombinations: rest });
-    for (const v of Object.values(model.views))
-      if (v.layerCombinationId === c.id) m = putView(m, { ...v, layerCombinationId: null });
-    if (allViews(m).some((v) => v.layerCombinationId === c.id))
-      fail('invalid', `Kombinaci „${c.name}“ používá řez nebo 3D pohled – nejdřív v něm zvolte jinou`);
+    const m = dropComboRefs(putDisplay(model, { ...d, layerCombinations: rest }), new Set([c.id]));
     return { model: m };
   },
 });

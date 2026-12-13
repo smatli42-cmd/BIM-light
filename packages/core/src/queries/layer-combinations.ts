@@ -27,6 +27,7 @@ export const layerCombinationList = defineQuery<{ viewId?: Id }, unknown>({
       ? (m.views[p.viewId] ??
         m.sections[p.viewId] ??
         m.views3d[p.viewId] ??
+        m.roomElevations[p.viewId] ??
         fail('not-found', 'Pohled neexistuje'))
       : null;
     const active = view ? layerCombinationOf(d, view)?.id : undefined;

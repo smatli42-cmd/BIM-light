@@ -11,6 +11,7 @@ import { defineCommand, fail } from '../types.ts';
 /** Nastavení zobrazení, která se kopírují mezi okny (bez místa a jména). */
 const settingsOf = (v: View) => ({
   styleId: v.styleId,
+  layerCombinationId: v.layerCombinationId ?? null,
   scale: v.scale,
   local: v.local,
   activeAnnotationLayerId: v.activeAnnotationLayerId,

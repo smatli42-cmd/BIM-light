@@ -63,7 +63,14 @@ export const viewSetMany = defineCommand<{
     for (const id of p.viewIds) {
       let v = viewOf(m, id);
       if (p.styleId && p.styleId !== v.styleId)
-        v = { ...v, styleId: p.styleId, local: {}, phaseFilterId: null, activeAnnotationLayerId: null };
+        v = {
+          ...v,
+          styleId: p.styleId,
+          layerCombinationId: null,
+          local: {},
+          phaseFilterId: null,
+          activeAnnotationLayerId: null,
+        };
       if (p.reset) v = { ...v, local: {}, phaseFilterId: null };
       if (p.scale !== undefined) v = { ...v, scale: p.scale };
       if (p.folder !== undefined) {
