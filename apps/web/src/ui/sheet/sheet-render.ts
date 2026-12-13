@@ -6,6 +6,7 @@ import { Viewport } from '../../canvas/viewport.ts';
 import { PAPER_BG, type Paper } from '../../render/paper.ts';
 import { drawDrawing, type RenderContext } from '../../render/primitives.ts';
 import type { PenTable } from '@bim-light/core';
+import { paintImages } from './paper-images.ts';
 
 /** Barvy obrazovky (ne výkresu): stůl pod papírem, výběr, vodítka přichycení, chybějící pohled. */
 const SCREEN = { desk: '#8d949c', select: '#1a73e8', guide: '#e8710a', projection: '#d6336c' } as const;
@@ -115,6 +116,7 @@ export function paintSheet(p: SheetPaint, sheet: ComposedSheet) {
     ? sheet.paper.primitives.map((q) => (q.source.elementId === moved.id ? shift(q, moved.delta) : q))
     : sheet.paper.primitives;
   drawDrawing({ ...base, v, scale: 1 }, { scale: 1, primitives: prims });
+  paintImages(ctx, v, sheet.images);
   paintSelection(p, sheet);
 }
 

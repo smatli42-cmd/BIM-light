@@ -3,6 +3,7 @@
 // jinak písmo výkresu stylu (withDrawingFont); tučně, kurzíva, zarovnání, barva textu a zakončení popisky
 // (připomínka uživatele 2026-12-12).
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
+import { textWidth } from '../drawing/text-width.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { TextSettings } from '../style/text-settings.ts';
 import { TEXT_DEFAULTS } from '../style/text-settings.ts';
@@ -34,6 +35,16 @@ function arrow(tip: Vec2, toward: Vec2, scale: number): Vec2[] {
 
 type TextShape = Extract<DraftShape, { kind: 'text' | 'label' }>;
 
+/** Rezerva šířky pro širší písmo (jiný systém) proti odhadu jádra – jako texty razítka. */
+const WIDE_FONT = 1.25;
+
+/** Výška textu zmenšená, aby se vešel do šířky pole `fit` (razítko, výkresy V3); bez pole beze změny. */
+export function fittedHeight(text: string, h: number, fit: number | undefined): number {
+  if (!fit || fit <= 0) return h;
+  const w = textWidth(text, h) * WIDE_FONT;
+  return w > fit ? (h * fit) / w : h;
+}
+
 /** Zakončení popisky na hrotu (výplň v barvě čáry). */
 function marker(s: Extract<DraftShape, { kind: 'label' }>, color: string, scale: number, d: DraftItem) {
   const m = s.marker ?? 'dot';
@@ -58,7 +69,7 @@ export function drawDraftText(
     kind: 'text',
     at,
     text: s.text,
-    heightMm: s.height,
+    heightMm: s.kind === 'text' ? fittedHeight(s.text, s.height, s.fit) : s.height,
     angle: 0,
     align,
     color,

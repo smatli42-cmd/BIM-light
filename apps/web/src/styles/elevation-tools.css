@@ -270,3 +270,14 @@
   padding: 0 4px;
   box-sizing: border-box;
 }
+
+/* Nabídka Vložit pole v editoru razítka (výkresy V3): jeden sloupec, posuvná. */
+.field-menu {
+  max-height: calc(100% - 1rem);
+  overflow-y: auto;
+}
+.field-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+}

@@ -46,8 +46,35 @@ function StageInput({ s, f }: { s: Session; f: InfoFieldValue }) {
   );
 }
 
+/** Logo kanceláře (výkresy V3): obrázek PNG / JPEG / SVG jako data URL, náhled a odebrání. */
+function LogoInput({ s, f }: { s: Session; f: InfoFieldValue }) {
+  const load = (file: File | undefined) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => typeof reader.result === 'string' && setValue(s, f.key, reader.result);
+    reader.readAsDataURL(file);
+  };
+  return (
+    <span class="pi-logo">
+      {f.value && <img src={f.value} alt="logo" style={{ maxHeight: '32px', maxWidth: '96px' }} />}
+      <input
+        data-testid={`pi-${f.key}`}
+        type="file"
+        accept="image/png,image/jpeg,image/svg+xml"
+        onChange={(e) => load(e.currentTarget.files?.[0])}
+      />
+      {f.value && (
+        <button type="button" data-testid={`pi-${f.key}-remove`} onClick={() => setValue(s, f.key, '')}>
+          Odebrat
+        </button>
+      )}
+    </span>
+  );
+}
+
 function ValueInput({ s, f }: { s: Session; f: InfoFieldValue }) {
   const testid = `pi-${f.key}`;
+  if (f.kind === 'image') return <LogoInput s={s} f={f} />;
   const change = (e: { currentTarget: { value: string } }) => setValue(s, f.key, e.currentTarget.value);
   if (f.kind === 'stage') return <StageInput s={s} f={f} />;
   if (f.kind === 'multiline')

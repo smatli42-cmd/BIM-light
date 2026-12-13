@@ -35,7 +35,7 @@ test(`${T}: výkres z ukázky – otevřít, posunout kresbu tahem, Zpět, vypra
   await expect(page.getByTestId('sheet-label')).toContainText('D.1.1.01');
   await expect(page.getByTestId('sheet-data-drawnBy')).toHaveAttribute('placeholder', 'J. Vzorný');
 
-  const before = Object.values((await model(page)).sheets).find((s) => s.drawings.length === 2)!;
+  const before = (await model(page)).sheets[await sheetIdOf(page, 'D.1.1.01')]!;
   const first = before.drawings[0]!;
   // Střed první kresby na obrazovce z výřezu plátna (data-view: s, ox, oy; osa y papíru nahoru).
   const canvas = page.getByTestId('sheet-canvas');
@@ -197,7 +197,8 @@ test(`${T}: výkres pro truhláře – úchop rámečku ořízne každou kresbu 
       kinds.add(d.source.kind);
     }
   }
-  expect([...kinds].sort()).toEqual(['roomElevation', 'section', 'view']);
+  // Legenda skladeb na D.1.1.01 (V3) se ořízne stejně jako ostatní kresby.
+  expect([...kinds].sort()).toEqual(['roomElevation', 'schedule', 'section', 'view']);
   // Zrušit ořez v panelu kresby, titulek skrýt zaškrtávátkem.
   await page.getByTestId('sheet-drawing-uncrop').click();
   await expect(page.getByTestId('sheet-drawing-uncrop')).toHaveCount(0);

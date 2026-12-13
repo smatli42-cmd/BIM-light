@@ -6,7 +6,7 @@ import type { Model } from '../model/types.ts';
 import type { Rect } from './formats.ts';
 import { frameRect } from './formats.ts';
 import { sourceBox, sourceInfo, type Box } from './source.ts';
-import { titleBlockRect } from './title-block.ts';
+import { sheetBlockRect } from './title-block.ts';
 import type { Sheet, SheetDrawing, SheetSource } from './types.ts';
 
 /** Náhradní velikost kresby chybějícího pohledu (mm na papíře). */
@@ -60,7 +60,7 @@ export function sourceSize(m: Model, s: SheetSource): { w: number; h: number } {
  */
 export function freeSpot(m: Model, sheet: Sheet, size: { w: number; h: number }): Vec2 {
   const frame = frameRect(sheet.format);
-  const block = titleBlockRect(frame);
+  const block = sheetBlockRect(m, sheet, frame);
   const taken = [block, ...sheet.drawings.map((d) => drawingRect(m, d))];
   const w = size.w + TITLE_GAP * 2;
   const h = size.h + TITLE_GAP * 3;

@@ -5,7 +5,10 @@ import type { Vec2 } from '@bim-light/core';
 import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
 import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
+import { flag } from '../../flags.ts';
+import { SheetDrafts } from './sheet-drafts.ts';
 import { SheetInput } from './sheet-input.ts';
+import { onImageLoaded } from './paper-images.ts';
 import { titleRect } from './sheet-title.ts';
 
 /** Přepis titulku: kresba a obálka jejího titulku na plátně (px). */
@@ -26,7 +29,13 @@ function fitCanvas(canvas: HTMLCanvasElement, v: PaperViewport): void {
   v.resize(width, height);
 }
 
-function painter(canvas: HTMLCanvasElement, s: Session, v: PaperViewport, input: SheetInput) {
+function painter(
+  canvas: HTMLCanvasElement,
+  s: Session,
+  v: PaperViewport,
+  input: SheetInput,
+  drafts: SheetDrafts | null,
+) {
   const ctx = canvas.getContext('2d');
   let fitted = false;
   return () => {
@@ -55,6 +64,8 @@ function painter(canvas: HTMLCanvasElement, s: Session, v: PaperViewport, input:
       },
       c,
     );
+    const pens = s.model.display.penTable;
+    drafts?.overlay({ ctx, v, pens, paper: s.paper, hairline: !s.screen.trueWeight, scale: 1 });
   };
 }
 
@@ -97,6 +108,45 @@ function inputFor(s: Session, sheetId: string, v: PaperViewport, cb: Callbacks):
   return input;
 }
 
+interface Parts {
+  readonly canvas: HTMLCanvasElement;
+  readonly s: Session;
+  readonly index: number;
+  readonly v: PaperViewport;
+  readonly input: SheetInput;
+  /** 2D kresba výkresu (přepínač v3); má přednost před ovládáním kreseb. */
+  readonly drafts: SheetDrafts | null;
+  readonly schedule: () => void;
+}
+
+/** Myš a klávesy okna výkresu: nejdřív 2D kresba výkresu, pak kresby pohledů (SheetInput). */
+function handlers({ canvas, s, index, v, input, drafts, schedule }: Parts) {
+  const at = (e: MouseEvent) => pointIn(canvas, e);
+  const onDown = (e: MouseEvent) => {
+    canvas.focus();
+    if (!drafts?.down(at(e), e.button, e.shiftKey, e.altKey)) input.down(at(e), e.button);
+    schedule();
+  };
+  const onMove = (e: MouseEvent) => {
+    if (!drafts?.move(at(e), e.shiftKey, e.altKey)) input.move(at(e), e.altKey, e.shiftKey);
+    if (e.target === canvas || input.crop) canvas.style.cursor = input.cursor(at(e));
+    schedule();
+  };
+  const onUp = () => (drafts?.up(), input.up(), schedule());
+  const onDbl = (e: MouseEvent) => (drafts?.dbl() ? schedule() : input.open(at(e)));
+  const onKey = (e: KeyboardEvent) => {
+    if (s.active !== index || typing(e.target) || !(drafts?.key(e) || input.key(e))) return;
+    e.preventDefault();
+    e.stopPropagation();
+    schedule();
+  };
+  return listen(
+    canvas,
+    { wheel: wheelZoom(v, at, schedule), mousedown: onDown, dblclick: onDbl },
+    { mousemove: onMove, mouseup: onUp, keydown: onKey },
+  );
+}
+
 function attach(
   canvas: HTMLCanvasElement,
   s: Session,
@@ -106,44 +156,26 @@ function attach(
   const { sheetId, index } = ids;
   const v = new PaperViewport();
   const input = inputFor(s, sheetId, v, cb);
-  const paint = painter(canvas, s, v, input);
+  const drafts = flag('v3') ? new SheetDrafts(s, sheetId, v) : null;
+  const paint = painter(canvas, s, v, input, drafts);
   let frame = 0;
   const schedule = () => {
     if (!frame) frame = requestAnimationFrame(() => ((frame = 0), paint()));
   };
-  const at = (e: MouseEvent) => pointIn(canvas, e);
   const resize = () => (fitCanvas(canvas, v), schedule());
-  const onWheel = wheelZoom(v, at, schedule);
-  const onDown = (e: MouseEvent) => (canvas.focus(), input.down(at(e), e.button), schedule());
-  const onMove = (e: MouseEvent) => {
-    input.move(at(e), e.altKey, e.shiftKey);
-    if (e.target === canvas || input.crop) canvas.style.cursor = input.cursor(at(e));
-    schedule();
-  };
-  const onUp = () => (input.up(), schedule());
-  const onDbl = (e: MouseEvent) => input.open(at(e));
-  const onKey = (e: KeyboardEvent) => {
-    if (s.active !== index || typing(e.target) || !input.key(e)) return;
-    e.preventDefault();
-    e.stopPropagation();
-    schedule();
-  };
   resize();
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
-  const off = s.subscribe(() => schedule());
-  const offFont = onDrawingFontLoaded(schedule);
-  const offEvents = listen(
-    canvas,
-    { wheel: onWheel, mousedown: onDown, dblclick: onDbl },
-    { mousemove: onMove, mouseup: onUp, keydown: onKey },
-  );
+  const offs = [
+    s.subscribe(() => schedule()),
+    onDrawingFontLoaded(schedule),
+    onImageLoaded(schedule),
+    handlers({ canvas, s, index, v, input, drafts, schedule }),
+  ];
   return () => {
     cancelAnimationFrame(frame);
     observer.disconnect();
-    off();
-    offFont();
-    offEvents();
+    offs.forEach((f) => f());
   };
 }
 

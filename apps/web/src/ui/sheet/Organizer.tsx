@@ -1,10 +1,12 @@
 // Organizátor (návrh výkresových listů 3.3, vzor Arditu a Archicadu): sloupce Projekt → Pohledy → Výkresy
-// → Export (připravujeme). Tažení: místo → Pohledy uloží pohled; místo nebo pohled → výkres / složku / prázdno
-// umístí kresbu (do prázdna nový výkres). Totéž tlačítky Nový výkres a Umístit na výkres.
+// → Export (připravujeme); výkazy a legendy s přepínačem v3. Tažení: místo → Pohledy uloží pohled; místo
+// nebo pohled → výkres / složku / prázdno umístí kresbu (do prázdna nový výkres). Totéž tlačítky Nový výkres
+// a Umístit na výkres.
 import { organizerViews, SHEET_FOLDER_PRESETS, type Id } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
+import { flag } from '../../flags.ts';
 import { useSession } from '../use-session.ts';
 import {
   closeOrganizer,
@@ -112,7 +114,27 @@ function ProjectColumn({ s }: { s: Session }) {
           testid={`org-room-${x.name}`}
         />
       ))}
+      {flag('v3') && <ScheduleItems s={s} />}
     </ul>
+  );
+}
+
+/** Výkazy a legendy (V3): táhnou se na výkres jako kresba (tabulka v mm papíru, bez měřítka). */
+function ScheduleItems({ s }: { s: Session }) {
+  const list = Object.values(s.model.schedules).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+  return (
+    <>
+      <li class="muted">Výkazy a legendy</li>
+      {list.map((x) => (
+        <Item
+          key={x.id}
+          s={s}
+          src={{ kind: 'schedule', id: x.id }}
+          label={x.name}
+          testid={`org-schedule-${x.name}`}
+        />
+      ))}
+    </>
   );
 }
 

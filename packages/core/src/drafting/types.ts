@@ -7,9 +7,27 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { LineType } from '../style/types.ts';
 
-/** Komu kresba patří: podlaží (půdorys), nebo řez / pohled (kreslí se jen v něm). */
+/**
+ * Komu kresba patří: podlaží (půdorys), řez / pohled (kreslí se jen v něm), výkres (text a kresba na listu,
+ * mm papíru od levého dolního rohu; výkresy V3) nebo razítko (kresba vlastního razítka, mm od jeho levého
+ * dolního rohu; výkresy V3).
+ */
 export type DraftOwner =
-  { readonly kind: 'storey'; readonly storeyId: Id } | { readonly kind: 'section'; readonly sectionId: Id };
+  | { readonly kind: 'storey'; readonly storeyId: Id }
+  | { readonly kind: 'section'; readonly sectionId: Id }
+  | { readonly kind: 'sheet'; readonly sheetId: Id }
+  | { readonly kind: 'titleBlock'; readonly titleBlockId: Id };
+
+/** Id vlastníka kresby (podlaží, řez, výkres nebo razítko). */
+export function draftOwnerId(o: DraftOwner): Id {
+  if (o.kind === 'storey') return o.storeyId;
+  if (o.kind === 'section') return o.sectionId;
+  if (o.kind === 'sheet') return o.sheetId;
+  return o.titleBlockId;
+}
+
+/** Kresba na papíře (výkres, razítko): bez pohledu, měřítko 1, kreslí se perem a barvou položky. */
+export const isPaperOwner = (o: DraftOwner): boolean => o.kind === 'sheet' || o.kind === 'titleBlock';
 
 /**
  * Lomená čára s obloukovými úseky (AutoCAD / IFC IfcIndexedPolyCurve): úsek i jde z bodu i do bodu i + 1
@@ -60,6 +78,8 @@ export type DraftShape =
       readonly height: number;
       /** Zarovnání k vložnému bodu; chybí = vlevo. */
       readonly align?: TextAlign;
+      /** Šířka pole v mm na papíře (razítko, výkresy V3): delší text se zmenší; chybí = bez omezení. */
+      readonly fit?: number;
     } & TextLook)
   /**
    * Popiska (STAV-interier 3; Archicad Label, Revit Text Note s odkazovou čarou): zakončení na hrotu (tečka,

@@ -71,6 +71,8 @@ export const SHEETS_SCENE: Sample = {
     'D.1.1.01 s půdorysem a řezem pod ním v projekční vazbě a výkres AT.01 s výkresem místnosti. Zkus: Obsah › ' +
     'Výkresy › dvojklik na výkres; táhni kresbu – přichytí se k rámečku, k osám a k projekční vazbě (Alt bez, ' +
     'Shift jen svisle / vodorovně); vpravo vypracoval, datum vydání, titulek. Organizátor: táhni podlaží do ' +
-    'Pohledů, pohled do Výkresů (do prázdna = nový výkres). Ctrl+Z vrátí každý krok.',
+    'Pohledů, pohled do Výkresů (do prázdna = nový výkres). Ctrl+Z vrátí každý krok. S ?flags=v3: výkres ' +
+    'S.01 má Razítko CZ – studie, AT.02 vlastní Razítko kanceláře s logem – panel výkresu › Razítko › ' +
+    'Upravit otevře editor (Pole, Logo, Text, Čára).',
   build: sheetsScene,
 };

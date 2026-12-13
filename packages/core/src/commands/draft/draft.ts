@@ -22,6 +22,7 @@ import {
   draftOf,
   OWNER_FIELDS,
   ownerOf,
+  type OwnerParams,
   PROP_FIELDS,
   putDraft,
   SHAPE_SCHEMA,
@@ -36,12 +37,13 @@ interface Props {
   annotationLayerId?: Id;
 }
 
-export const draftCreate = defineCommand<Props & { storeyId?: Id; sectionId?: Id; shape: DraftShape }>({
+export const draftCreate = defineCommand<Props & OwnerParams & { shape: DraftShape }>({
   name: 'draft.create',
   label: '2D kresba',
   description:
     'Nakreslí položku 2D kresby (čáry nejsou BIM prvky): storeyId = do půdorysu podlaží (x, y v mm), nebo ' +
-    'sectionId = do řezu (x = po výkrese, y = výška nad ±0,000). shape = čára, řetězová čára (i uzavřená, ' +
+    'sectionId = do řezu (x = po výkrese, y = výška nad ±0,000), sheetId = na výkres (mm papíru), titleBlockId = ' +
+    'do vlastního razítka (mm razítka; text s poli {Číslo výkresu}). shape = čára, řetězová čára (i uzavřená, ' +
     's oblouky – obdélník je uzavřená řetězová čára se 4 body), oblouk, kružnice, šrafa (obrys + ostrůvky, ' +
     'šrafa z knihovny, výplň). pen = číslo pera (výchozí 1), lineType, color, annotationLayerId (výchozí ' +
     'skupina „Kresba 2D“).',

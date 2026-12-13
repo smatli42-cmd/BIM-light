@@ -40,4 +40,5 @@ export const DEFINITION_PARTS = [
   // výkresy a jejich složky (návrh výkresových listů V2)
   'sheets',
   'sheetFolders',
+  'titleBlocks',
 ] as const satisfies readonly RecordPart[];

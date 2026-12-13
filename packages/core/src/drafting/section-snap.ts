@@ -6,9 +6,14 @@ import type { Model } from '../model/types.ts';
 import type { SectionSnapEdge } from '../section/snap.ts';
 import { ownedBy } from './draw.ts';
 import { shapeSegments } from './path.ts';
+import type { DraftOwner } from './types.ts';
 
 export function sectionDraftEdges(model: Model, sectionId: Id, exclude?: ReadonlySet<Id>): SectionSnapEdge[] {
-  const owner = { kind: 'section' as const, sectionId };
+  return draftEdges(model, { kind: 'section', sectionId }, exclude);
+}
+
+/** Hrany 2D kresby vlastníka (řez, výkres, razítko) pro přichytávání. */
+export function draftEdges(model: Model, owner: DraftOwner, exclude?: ReadonlySet<Id>): SectionSnapEdge[] {
   return Object.values(model.drafts ?? {})
     .filter((d) => ownedBy(d, owner) && !exclude?.has(d.id))
     .flatMap((d) =>

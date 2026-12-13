@@ -9,7 +9,45 @@ mění formát dat → náhled `nahledy/vykresy` (…/BIM-light/nahled/vykresy/)
 |---|---|
 | V1 – informace o projektu | schváleno, v main a zapnuto natrvalo (panel ⌂ bez přepínače) |
 | V2 – Organizátor a výkresy (+ výkres interiéru 4.7) | schváleno 2026-12-12 („vykresy jsou OK“), v main a zapnuto natrvalo |
-| V3 – vlastní razítko, výkres atypu skříně | nezačato |
+| V3 – vlastní razítko a obsah výkresu | rozpracováno 2026-12-13 (spuštění odsouhlasil uživatel), přepínač `?flags=v3`, náhled `nahledy/v3`; výkres atypu skříně až v N2b |
+
+## V3 – akceptační list (návrh 3.5–3.7, 3.9; zadání koordinátora 2026-12-13)
+
+Náhled 1 – razítko:
+
+1. Výkres si volí razítko v záhlaví okna: *Razítko CZ*, *Razítko CZ – studie* (úzký pruh 180 × 20 mm:
+   kancelář s logem, stavba a název výkresu, stupeň a datum, měřítko a číslo) a vlastní razítka projektu.
+   → `sheet/title-blocks.test.ts`, e2e `vykresy-v3.spec.ts`.
+2. *Duplikovat* vestavěné razítko vytvoří vlastní razítko projektu se stejnou kresbou (čáry + texty s poli);
+   na výkrese vypadá stejně jako předloha. → `title-blocks.test.ts`.
+3. Editor razítka (okno výkresu › *Upravit razítko*): 2D nástroje Čára, Obdélník, Šrafa, Text (jádro 2D kresby),
+   nástroj **Pole** (klik → *Vložit pole* po skupinách → text `{Název pole}`), **Logo** (obdélník, do něj logo
+   kanceláře), rozměr razítka, přepínač *ukázat názvy polí*, prázdné pole zvýrazněné jen na obrazovce.
+   → e2e.
+4. Pole se píší česky `{Číslo výkresu}`, ukládají se klíčem (Rozhodl Code návrhu 6); jeden text smí mít víc polí
+   i pevný text („Měřítko: {Měřítko}“); vlastní pole z informací o projektu jsou v nabídce také; neznámé pole
+   zůstane vidět. → `sheet/title-blocks.test.ts`.
+5. Logo kanceláře: pole *Logo* ve skupině Zpracovatel (obrázek PNG / JPEG / SVG do 300 kB), jde do
+   kancelářského standardu; v razítku se vejde do obdélníku loga se zachováním poměru stran.
+   → `project-info/logo.test.ts` (i načtení standardu), `title-blocks.test.ts`, e2e.
+6. AI: `titleBlock.create / update / duplicate / delete`, `titleBlock.addField`, `sheet.update › titleBlockId`,
+   2D kresba do razítka `draft.create › titleBlockId`; dotazy `titleBlock.list`, `titleBlock.fields`; krok
+   scénáře `ai/scenario-title-block.test.ts`.
+7. Ukázka `?flags=v3&ukazka=vykresy` (výkres se studijním razítkem a vlastním razítkem kanceláře), nápověda
+   `zaciname/vykresy` (odstavec Razítko).
+
+Náhled 2 – obsah výkresu:
+
+8. **Text na výkrese** = stávající Text a Popiska 2D kresby (STAV-interier 2, 3) s vlastníkem výkres; nástroj
+   T v okně výkresu, posun, přepis, Delete, Zpět. → `sheet/sheet-drafts.test.ts`, e2e.
+9. **Výkaz a legenda na výkrese** = kresba druhu `schedule` (stejná tabulka jako okno výkazu, základ 8), tah
+   s přichycením jako kresba pohledu, titulek = název výkazu. → `sheet/schedule-drawing.test.ts`.
+10. **Seznam výkresů** = nový zdroj výkazu `sheets` (číslo, název, formát, měřítko, složka); na výkrese jako
+    výkaz. → `schedule/sheets.test.ts`.
+11. ***Nejmenší formát*** zvolí nejmenší formát z tabulky (A4 → A0, pak A4×n), do kterého se vejdou kresby, texty
+    a razítko; poloha kreseb vůči pravému dolnímu rohu rámečku zůstane. → `sheet/smallest-format.test.ts`.
+12. AI: `sheet.place › source schedule`, `sheet.fitFormat`, `draft.create › sheetId`; krok scénáře.
+13. Ukázka a nápověda doplněné (text, legenda skladeb, seznam výkresů na titulním listu).
 
 ## V1 – akceptační list (návrh 3.2, 3.9, 5)
 
@@ -66,6 +104,40 @@ mění formát dat → náhled `nahledy/vykresy` (…/BIM-light/nahled/vykresy/)
   (`inViews` jako u řezu).
 
 ## Rozhodl Code (k potvrzení)
+
+V3:
+
+1. **Data:** `model.titleBlocks` (vlastní razítka `{ name, width, height, logo? }`); kresba razítka i textu
+   na výkrese je běžná 2D kresba s vlastníkem `titleBlock` / `sheet` (mm papíru, měřítko 1) – stejné nástroje,
+   výběr, úchopy a Zpět jako u kresby v podlaží. `SCHEMA_VERSION` 98 → 99 (nad H1; při sloučení znovu +1 nad main).
+2. **Pole v textu** se píší česky `{Číslo výkresu}`, ukládají se klíčem `{sheetNumber}` (přejmenování popisku
+   text nerozbije); jeden text smí mít víc polí; pole bez hodnoty je na obrazovce žluté, v tisku prázdné.
+3. **Vestavěná razítka** (CZ, CZ – studie) zůstávají tabulkou buněk v jádře; *Upravit* vestavěné nejdřív
+   duplikuje na vlastní (jeden krok Zpět) a přiřadí ho výkresu. Smazané vlastní razítko → výkresy se vrátí na CZ.
+4. **Razítko CZ – studie** = pruh 180 × 20 mm, dva řádky po 10 mm: logo | Zpracovatel, Stavba, Stupeň, Datum |
+   Název výkresu, Měřítko, Číslo výkresu (vzor: běžné studijní pruhy kanceláří).
+5. **Logo** = pole `officeLogo` v ⌂ Informace o projektu › Zpracovatel (obrázek PNG / JPEG / SVG jako data URL,
+   do ~300 kB); razítko drží jen obdélník loga. Pole se ukazuje jen s `?flags=v3`. Logo CZ razítka 26 × 11 mm.
+6. **Vrstva:** kresba na papíře patří do stromu Anotace z H1 podle tvaru (Anotace › Texty / Čáry a šrafy);
+   skupina anotací „Kresba 2D“. Papír nemá pohled ani styl, takže ji skrytí vrstvy v pohledu neschová.
+7. **Riziko:** vlastní razítka zatím nejdou převzít ze šablony / standardu (`standards/parts.ts` je vynechává);
+   přibude spolu se šablonami výkresů.
+8. **Riziko (TX):** text na výkrese je text 2D kresby s výškou a perem přímo v prvku; typy textu (TX) ho později
+   převedou na typ – žádná vlastnost textu se nezakládá jen pro výkres.
+9. **Výkaz na výkrese** = kresba druhu `schedule` (bez nového formátu dat) v měřítku 1: tabulka v mm papíru,
+   písmo a pera z grafiky listu, šířka sloupce podle nejdelšího textu. Titulek je název výkazu nad tabulkou bez
+   čísla a měřítka (Revit: název v hlavičce výkazu); dá se přepsat a přesunout jako titulek kresby.
+10. **Seznam výkresů** = zdroj `sheets`; nový výkaz má sloupce Číslo, Název, Formát, Měřítko a řadí se pořadím
+    Organizátoru (skryté pole Pořadí); sloupec Část = složka. Zdroj může mít výchozí sloupce a řazení.
+11. **Nejmenší formát** zkouší formáty v pořadí tabulky, u každého nejdřív dnešní orientaci. Ruční změna
+    formátu kresbami nehýbe (jako ve V2); polohu u razítka drží jen *Nejmenší*.
+12. Kresba výkresu (text, čáry) se na papíře nefiltruje vrstvami ani stylem – papír nemá pohled.
+13. **Kóty v razítku** (pokyn uživatele 2026-12-13, Revit – kóty v rodině razítka) = pomocné kóty uložené
+    v razítku (`titleBlock.dims`, vodorovná / svislá mezi úchyty jeho 2D kresby nebo okraji razítka), ne kóty
+    podlaží. Kreslí se jen v editoru (modře), na výkrese ani v tisku ne. Změna čísla posune druhý bod a s ním
+    všechny úchyty položky na stejné souřadnici (čára se posune nebo protáhne, obdélník roztáhne hranou); kóta
+    mezi dvěma okraji a kóta 0 mm se odmítnou. Oblouk, kružnice a text se posunou celé; zamčenou kresbu kóta
+    neposune. Smazaná čára smaže i své kóty; duplikát razítka je zkopíruje. Zámek kóty jako v Revitu zatím není. → `sheet/block-dims.test.ts`, e2e.
 
 V2:
 

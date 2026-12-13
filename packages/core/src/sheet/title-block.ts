@@ -1,76 +1,96 @@
-// Výchozí „Razítko CZ“ (návrh výkresových listů 3.6): obvyklá česká rozpiska ukotvená do pravého dolního rohu
-// rámečku, stejná pro všechny formáty (Rozhodl Code 5). Rozvržení je tabulka buněk (data); hodnoty se doplní
-// samy z informací o projektu, ze složky a z výkresu (fields.ts). Vlastní razítko kreslené v programu je V3.
+// Razítko výkresu (návrh výkresových listů 3.6): vestavěné „Razítko CZ“ a „Razítko CZ – studie“ (tabulka buněk,
+// title-block-cells.ts) nebo vlastní razítko projektu kreslené 2D kresbou s poli (V3). Razítko je ukotvené do
+// pravého dolního rohu rámečku, stejné pro všechny formáty (Rozhodl Code 5). Hodnoty se doplní samy
+// z informací o projektu, ze složky a z výkresu (fields.ts, field-text.ts).
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
+import { OFFICE_LOGO_KEY } from '../project-info/fields.ts';
+import { infoValue } from '../project-info/info.ts';
+import { fillFields } from './field-text.ts';
 import { sheetFieldValue } from './fields.ts';
 import type { Rect } from './formats.ts';
 import type { SheetLook } from './look.ts';
+import { drawPaperDraft, paperDrafts } from './paper-drafts.ts';
 import { anchorAboveLine, anchorBelowLine, fitHeight, TEXT_PAD } from './text-place.ts';
-import type { Sheet } from './types.ts';
+import {
+  blockHeight,
+  cellBlock,
+  cellHeight,
+  cellValueWidth,
+  CELL_BLOCKS,
+  czDate,
+  rowTop,
+  TITLE_BLOCK_CZ,
+  type CellBlock,
+} from './title-block-cells.ts';
+import type { MmRect, Sheet } from './types.ts';
 
-export const TITLE_BLOCK_CZ = 'cz';
+export { czDate, TITLE_BLOCK_CZ, TITLE_BLOCK_STUDY } from './title-block-cells.ts';
 
-/** Buňka razítka: řádek shora, x a šířka v mm, popis a klíč pole (prázdný = jen místo, např. podpis). */
-interface Cell {
-  readonly row: number;
-  readonly x: number;
-  readonly w: number;
-  readonly label: string;
-  readonly field: string;
-  /** Hlavní hodnota (název a číslo výkresu) větším písmem. */
-  readonly big?: boolean;
-}
-
-/** Výšky řádků shora (mm); šířka razítka 180 mm (A4 na výšku bez okrajů). */
-const ROWS = [14, 9, 9, 9, 13, 7];
-export const TITLE_BLOCK_SIZE = { w: 180, h: ROWS.reduce((a, b) => a + b, 0) } as const;
-
-const CELLS: readonly Cell[] = [
-  { row: 0, x: 0, w: 90, label: 'Zpracovatel', field: 'officeName' },
-  { row: 0, x: 90, w: 45, label: 'Hlavní projektant', field: 'chiefDesigner' },
-  { row: 0, x: 135, w: 45, label: 'Podpis, autorizační razítko', field: '' },
-  { row: 1, x: 0, w: 45, label: 'Vypracoval', field: 'drawnBy' },
-  { row: 1, x: 45, w: 45, label: 'Kontroloval', field: 'checkedBy' },
-  { row: 1, x: 90, w: 45, label: 'Číslo autorizace ČKA', field: 'authorizationNumber' },
-  { row: 1, x: 135, w: 45, label: 'Číslo zakázky', field: 'jobNumber' },
-  { row: 2, x: 0, w: 90, label: 'Investor', field: 'clientName' },
-  { row: 2, x: 90, w: 90, label: 'Místo stavby', field: 'site' },
-  { row: 3, x: 0, w: 90, label: 'Stavba', field: 'projectName' },
-  { row: 3, x: 90, w: 30, label: 'Stupeň', field: 'stage' },
-  { row: 3, x: 120, w: 30, label: 'Datum', field: 'issueDate' },
-  { row: 3, x: 150, w: 30, label: 'Změna', field: 'revision' },
-  { row: 4, x: 0, w: 90, label: 'Název výkresu', field: 'sheetName', big: true },
-  { row: 4, x: 90, w: 45, label: 'Číslo výkresu', field: 'sheetNumber', big: true },
-  { row: 4, x: 135, w: 22.5, label: 'Měřítko', field: 'sheetScale' },
-  { row: 4, x: 157.5, w: 22.5, label: 'Formát', field: 'sheetFormat' },
-  { row: 5, x: 0, w: 90, label: 'Část', field: 'part' },
-  { row: 5, x: 90, w: 45, label: 'Výkres', field: 'sheetOf' },
-  { row: 5, x: 135, w: 45, label: 'Status', field: 'status' },
-];
+const CZ = cellBlock(TITLE_BLOCK_CZ) as CellBlock;
+/** Rozměr výchozího Razítka CZ (180 × 61 mm). */
+export const TITLE_BLOCK_SIZE = { w: CZ.width, h: blockHeight(CZ) } as const;
 
 /** Klíče polí výchozího razítka (test: každé pole má hodnotu z projektu nebo výkresu). */
-export const TITLE_BLOCK_CZ_FIELDS: readonly string[] = CELLS.map((c) => c.field).filter(Boolean);
+export const TITLE_BLOCK_CZ_FIELDS: readonly string[] = CZ.cells.map((c) => c.field).filter(Boolean);
 
-/** Datum ISO (2026-12-11) do razítka česky (11. 12. 2026); jiný text beze změny. */
-export function czDate(v: string): string {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
-  return m ? `${Number(m[3])}. ${Number(m[2])}. ${m[1]}` : v;
+/** Je razítko vestavěné, nebo vlastní razítko projektu? */
+export const isBuiltinBlock = (id: string): boolean => !!cellBlock(id);
+
+/** Existuje razítko (vestavěné nebo v projektu)? */
+export const titleBlockExists = (m: Model, id: string): boolean =>
+  isBuiltinBlock(id) || !!m.titleBlocks?.[id];
+
+/** Název razítka. */
+export function titleBlockName(m: Model, id: string): string {
+  return cellBlock(id)?.name ?? m.titleBlocks?.[id]?.name ?? CZ.name;
 }
 
-/** Obdélník razítka v rámečku (pravý dolní roh). */
-export function titleBlockRect(frame: Rect): Rect {
-  const { w, h } = TITLE_BLOCK_SIZE;
-  return { x: frame.x + frame.w - w, y: frame.y, w, h };
+/** Rozměr razítka (mm); neznámé razítko = Razítko CZ. */
+export function titleBlockSize(m: Model, id: string): { w: number; h: number } {
+  const b = cellBlock(id);
+  if (b) return { w: b.width, h: blockHeight(b) };
+  const t = m.titleBlocks?.[id];
+  return t ? { w: t.width, h: t.height } : TITLE_BLOCK_SIZE;
 }
 
-const rowTop = (row: number) => ROWS.slice(0, row).reduce((a, b) => a + b, 0);
+/** Obdélník loga razítka (mm od jeho levého dolního rohu). */
+export function titleBlockLogo(m: Model, id: string): MmRect | undefined {
+  return cellBlock(id)?.logo ?? m.titleBlocks?.[id]?.logo;
+}
+
+/** Obdélník razítka v rámečku (pravý dolní roh); bez modelu = Razítko CZ. */
+export function titleBlockRect(frame: Rect, size: { w: number; h: number } = TITLE_BLOCK_SIZE): Rect {
+  return { x: frame.x + frame.w - size.w, y: frame.y, w: size.w, h: size.h };
+}
+
+/** Platné razítko výkresu (neznámé = Razítko CZ). */
+export const sheetBlockId = (m: Model, sheet: Sheet): string =>
+  titleBlockExists(m, sheet.titleBlockId) ? sheet.titleBlockId : TITLE_BLOCK_CZ;
+
+/** Obdélník razítka výkresu na papíře (mm). */
+export function sheetBlockRect(m: Model, sheet: Sheet, frame: Rect): Rect {
+  return titleBlockRect(frame, titleBlockSize(m, sheetBlockId(m, sheet)));
+}
+
+/** Obrázek na papíře (logo kanceláře): obdélník (mm papíru) a data URL; poměr stran drží vykreslení. */
+export interface PaperImage {
+  readonly rect: Rect;
+  readonly src: string;
+}
+
+/** Logo kanceláře v razítku výkresu; bez loga v projektu nebo bez obdélníku loga nic. */
+export function titleBlockImages(m: Model, blockId: string, origin: Vec2): PaperImage[] {
+  const src = infoValue(m, OFFICE_LOGO_KEY);
+  const l = titleBlockLogo(m, blockId);
+  return src && l ? [{ rect: { x: origin.x + l.x, y: origin.y + l.y, w: l.w, h: l.h }, src }] : [];
+}
+
 const src = (role: string) => ({ role });
 
-/** Kresba razítka v mm papíru: obrys, dělicí čáry, popisy a vyplněné hodnoty (víc řádků = první řádek). */
-export function drawTitleBlock(m: Model, sheet: Sheet, frame: Rect, look: SheetLook): Primitive[] {
-  const r = titleBlockRect(frame);
+/** Vestavěné razítko z tabulky buněk: obrys, dělicí čáry, popisy a vyplněné hodnoty (víc řádků = první). */
+function drawCells(m: Model, sheet: Sheet, b: CellBlock, r: Rect, look: SheetLook): Primitive[] {
   const top = r.y + r.h;
   const at = (x: number, y: number): Vec2 => ({ x: r.x + x, y: top - y });
   const line = (pts: Vec2[], stroke = look.grid, closed = false): Primitive => ({
@@ -91,20 +111,56 @@ export function drawTitleBlock(m: Model, sheet: Sheet, frame: Rect, look: SheetL
     color: look.color,
     source: src('titleBlock'),
   });
+  const withLogo = !!infoValue(m, OFFICE_LOGO_KEY);
   const out: Primitive[] = [line([at(0, 0), at(r.w, 0), at(r.w, r.h), at(0, r.h)], look.block, true)];
-  for (let row = 1; row < ROWS.length; row++) out.push(line([at(0, rowTop(row)), at(r.w, rowTop(row))]));
-  for (const c of CELLS) {
-    const y0 = rowTop(c.row);
-    const h = ROWS[c.row] ?? 0;
+  for (let row = 1; row < b.rows.length; row++) {
+    // Dělicí čára řádku jen tam, kde ji nepřekrývá buňka přes víc řádků.
+    const y = rowTop(b, row);
+    const span = b.cells.find((c) => (c.rows ?? 1) > 1 && c.row < row && c.row + (c.rows ?? 1) > row);
+    const x0 = span ? span.x + span.w : 0;
+    out.push(line([at(x0, y), at(r.w, y)]));
+  }
+  for (const c of b.cells) {
+    const y0 = rowTop(b, c.row);
+    const h = cellHeight(b, c);
     if (c.x > 0) out.push(line([at(c.x, y0), at(c.x, y0 + h)]));
     // Popis pod horní čarou, hodnota nad spodní čarou pole – obojí s odsazením (text-place.ts).
     const lh = look.g.labelHeight;
-    out.push(text(at(c.x + 1, y0 - anchorBelowLine(0, lh)), c.label, lh));
+    if (c.label) out.push(text(at(c.x + 1, y0 - anchorBelowLine(0, lh)), c.label, lh));
     const raw = c.field ? sheetFieldValue(m, sheet, c.field) : '';
     const value = czDate(raw.split('\n')[0] ?? '');
     if (!value) continue;
-    const size = fitHeight(value, c.big ? look.g.bigHeight : look.g.valueHeight, c.w - 1.5 - TEXT_PAD);
+    const width = cellValueWidth(b, c, TEXT_PAD, withLogo);
+    const size = fitHeight(value, c.big ? look.g.bigHeight : look.g.valueHeight, width);
     out.push(text(at(c.x + 1.5, y0 + h - anchorAboveLine(0, size)), value, size, c.big));
   }
   return out;
+}
+
+/** Vlastní razítko: jeho 2D kresba posunutá do rámečku, texty s vyplněnými poli. */
+function drawCustom(m: Model, sheet: Sheet, id: string, r: Rect, look: SheetLook): Primitive[] {
+  return paperDrafts(m, 'titleBlock', id).flatMap((d) => {
+    const s = d.shape;
+    const text = s.kind === 'text' || s.kind === 'label' ? fillFields(m, sheet, s.text).text : undefined;
+    return drawPaperDraft(m, d, look, { x: r.x, y: r.y }, text).map((p) => ({
+      ...p,
+      source: src('titleBlock'),
+    }));
+  });
+}
+
+/** Kresba razítka výkresu v mm papíru. */
+export function drawTitleBlock(m: Model, sheet: Sheet, frame: Rect, look: SheetLook): Primitive[] {
+  const id = sheetBlockId(m, sheet);
+  const r = sheetBlockRect(m, sheet, frame);
+  const b = cellBlock(id);
+  return b ? drawCells(m, sheet, b, r, look) : drawCustom(m, sheet, id, r, look);
+}
+
+/** Razítka do výběru: vestavěná, pak vlastní razítka projektu podle názvu. */
+export function titleBlockChoices(m: Model): { id: string; name: string; builtin: boolean }[] {
+  const custom = Object.values(m.titleBlocks ?? {})
+    .map((t) => ({ id: t.id, name: t.name, builtin: false }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+  return [...CELL_BLOCKS.map((b) => ({ id: b.key, name: b.name, builtin: true })), ...custom];
 }

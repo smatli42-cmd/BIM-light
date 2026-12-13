@@ -1,5 +1,6 @@
 // Složení výkresu (návrh výkresových listů 3.5–3.7): papír, ořez, rámeček a razítko jako kresba v mm papíru
-// (měřítko 1) + kresby pohledů, každá ve svém měřítku s převodem na papír a ořezem na rozsah pohledu.
+// (měřítko 1), 2D kresba výkresu (texty, čáry; V3) + kresby pohledů, každá ve svém měřítku s převodem na
+// papír a ořezem na rozsah pohledu.
 // Vykreslení (canvas, později PDF) jen kreslí: list zná jádro celý (základy 4, 22).
 import type { Drawing, Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -9,9 +10,16 @@ import { sheetsOf } from './folders.ts';
 import { frameRect, paperSize, type Rect, type Size } from './formats.ts';
 import { drawingRect } from './layout.ts';
 import { sheetLook, type SheetLook } from './look.ts';
+import { drawPaperDraft, paperDrafts } from './paper-drafts.ts';
 import { sourceDrawing, sourceInfo } from './source.ts';
-import { drawTitleBlock } from './title-block.ts';
-import { defaultTitlePos, titleLayout, titleTemplate, titleText, type TitleLayout } from './title.ts';
+import {
+  drawTitleBlock,
+  sheetBlockId,
+  sheetBlockRect,
+  titleBlockImages,
+  type PaperImage,
+} from './title-block.ts';
+import { drawingTitlePos, titleLayout, titleTemplate, titleText, type TitleLayout } from './title.ts';
 import type { Sheet, SheetDrawing } from './types.ts';
 
 /** Kresba pohledu na listu: primitiva v souřadnicích pohledu + převod na papír a ořez (mm papíru). */
@@ -33,6 +41,8 @@ export interface ComposedSheet {
   /** Rámeček, razítko, titulky a značky chybějících pohledů v mm papíru (měřítko 1). */
   readonly paper: Drawing;
   readonly drawings: readonly PlacedDrawing[];
+  /** Obrázky na papíře (logo kanceláře v razítku, V3). */
+  readonly images: readonly PaperImage[];
 }
 
 const src = (role: string, id?: Id) => (id ? { role, elementId: id } : { role });
@@ -109,7 +119,7 @@ export function composeSheet(m: Model, sheetId: Id): ComposedSheet | null {
     const rect = drawingRect(m, d);
     const label = titleText(m, d, i + 1, titleTemplate(m, sheet, d));
     const title =
-      d.showTitle === false ? null : titleLayout(look, rect, d.titlePos ?? defaultTitlePos(look), label);
+      d.showTitle === false ? null : titleLayout(look, rect, drawingTitlePos(look, d, rect), label);
     return {
       drawing: d,
       content: sourceDrawing(m, d.source),
@@ -123,10 +133,13 @@ export function composeSheet(m: Model, sheetId: Id): ComposedSheet | null {
     rectLine({ x: 0, y: 0, w: size.width, h: size.height }, look.trim, 'trim'),
     rectLine(frame, look.frame, 'frame'),
     ...drawTitleBlock(m, sheet, frame, look),
+    ...paperDrafts(m, 'sheet', sheetId).flatMap((d) => drawPaperDraft(m, d, look, { x: 0, y: 0 })),
   ];
   for (const p of drawings) {
     prims.push(...drawingTitle(p, look));
     if (!p.content) prims.push(...missing(p, look));
   }
-  return { size, frame, paper: { scale: 1, primitives: prims }, drawings };
+  const block = sheetBlockRect(m, sheet, frame);
+  const images = titleBlockImages(m, sheetBlockId(m, sheet), { x: block.x, y: block.y });
+  return { size, frame, paper: { scale: 1, primitives: prims }, drawings, images };
 }

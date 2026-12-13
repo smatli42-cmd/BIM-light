@@ -2,7 +2,7 @@
 // z číslování, formát, údaje výkresu), přesun mezi složkami / v pořadí a smazání (pohledy zůstanou).
 import { DEFAULT_FORMAT } from '../../sheet/formats.ts';
 import { nextOrder, sheetNumber, sheetsInFolder } from '../../sheet/folders.ts';
-import { TITLE_BLOCK_CZ } from '../../sheet/title-block.ts';
+import { TITLE_BLOCK_CZ, titleBlockExists } from '../../sheet/title-block.ts';
 import { SHEET_DATA_KEYS, type Sheet, type SheetData, type SheetFormat } from '../../sheet/types.ts';
 import type { Model } from '../../model/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
@@ -55,6 +55,7 @@ type UpdateParams = {
   unnumbered?: boolean;
   format?: SheetFormat;
   data?: Partial<Record<keyof SheetData, string | null>>;
+  titleBlockId?: string;
 };
 
 /** Ruční číslo nesmí mít jiný výkres (ani jako automatické); velikost písmen se nerozlišuje. */
@@ -80,7 +81,7 @@ export const sheetUpdate = defineCommand<UpdateParams>({
   label: 'Upravit výkres',
   description:
     'Změní název (prázdný = automatický podle první kresby), číslo (null = automatické), vyřazení z číslování ' +
-    `(titulní list), formát a údaje výkresu data: ${SHEET_DATA_KEYS.join(', ')} (null = z informací o projektu).`,
+    `(titulní list), formát, razítko titleBlockId a údaje výkresu data: ${SHEET_DATA_KEYS.join(', ')} (null = z informací o projektu).`,
   group: 'Výkresy',
   params: S.object(
     {
@@ -89,6 +90,10 @@ export const sheetUpdate = defineCommand<UpdateParams>({
       number: { ...TEXT_OR_NULL, description: 'ruční číslo; null = automatické' },
       unnumbered: { type: 'boolean', description: 'vyřadit z číslování' },
       format: FORMAT_SCHEMA,
+      titleBlockId: {
+        type: 'string',
+        description: 'razítko: cz, cz-studie nebo id vlastního (titleBlock.list)',
+      },
       data: {
         type: 'object',
         additionalProperties: false,
@@ -108,12 +113,15 @@ export const sheetUpdate = defineCommand<UpdateParams>({
     const number = p.number === undefined ? s.number : p.number?.trim() || undefined;
     if (p.number !== undefined) checkNumberFree(model, s.id, number);
     const unnumbered = p.unnumbered ?? s.unnumbered;
+    if (p.titleBlockId !== undefined && !titleBlockExists(model, p.titleBlockId))
+      fail('not-found', `Razítko ${p.titleBlockId} neexistuje (titleBlock.list)`);
     const next: Sheet = {
       ...rest,
       ...(name ? { name } : {}),
       ...(number ? { number } : {}),
       ...(unnumbered ? { unnumbered } : {}),
       format: p.format ? checkFormat(p.format) : s.format,
+      titleBlockId: p.titleBlockId ?? s.titleBlockId,
       data: mergeData(s.data, p.data),
     };
     return { model: putSheet(model, next) };
@@ -148,13 +156,16 @@ export const sheetMove = defineCommand<{ sheetId: string; folderId?: string | nu
 export const sheetDelete = defineCommand<{ sheetId: string }>({
   name: 'sheet.delete',
   label: 'Smazat výkres',
-  description: 'Smaže výkres; pohledy na něm zůstanou v projektu.',
+  description: 'Smaže výkres i jeho texty a 2D kresbu; pohledy na něm zůstanou v projektu.',
   group: 'Výkresy',
   params: S.object({ sheetId: S.id }, ['sheetId']),
   run(model, p) {
     const s = sheetOf(model, p.sheetId);
     const { [s.id]: _gone, ...sheets } = model.sheets;
-    return { model: { ...model, sheets } };
+    const drafts = Object.fromEntries(
+      Object.entries(model.drafts).filter(([, d]) => !(d.owner.kind === 'sheet' && d.owner.sheetId === s.id)),
+    );
+    return { model: { ...model, sheets, drafts } };
   },
 });
 

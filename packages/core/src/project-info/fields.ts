@@ -16,6 +16,20 @@ export const INFO_GROUPS: readonly {
   { key: 'presentation', label: 'Prezentace', help: 'Údaje do studie: partner a QR odkazy.' },
 ];
 
+/** Klíč pole „logo kanceláře“ (obrázek jako data URL, výkresy V3). */
+export const OFFICE_LOGO_KEY = 'officeLogo';
+/** Největší logo (znaky data URL ≈ 300 kB obrázku v base64). */
+export const LOGO_MAX_CHARS = 410_000;
+/** Data URL loga: PNG, JPEG nebo SVG v base64. */
+export const LOGO_PATTERN = /^data:image\/(png|jpeg|svg\+xml);base64,[A-Za-z0-9+/=]+$/;
+
+/** Chyba loga (příliš velké / není obrázek PNG, JPEG, SVG jako data URL); v pořádku = null. */
+export function logoError(value: string): string | null {
+  if (value.length > LOGO_MAX_CHARS) return 'Logo je větší než 300 kB – zmenši obrázek';
+  if (!LOGO_PATTERN.test(value)) return 'Logo musí být obrázek PNG, JPEG nebo SVG (data URL base64)';
+  return null;
+}
+
 /** Klíč pole „název projektu“: hodnota je `project.name`. */
 export const PROJECT_NAME_KEY = 'projectName';
 
@@ -68,6 +82,13 @@ export const INFO_FIELDS: readonly InfoFieldDef[] = [
   f('office', 'text', 'officeEmail', 'E-mail', 'E-mail kanceláře.'),
   f('office', 'text', 'officePhone', 'Telefon', 'Telefon kanceláře.'),
   f('office', 'text', 'officeWeb', 'Web', 'Webová adresa kanceláře.'),
+  f(
+    'office',
+    'image',
+    OFFICE_LOGO_KEY,
+    'Logo',
+    'Obrázek PNG, JPEG nebo SVG do 300 kB; razítko ho vloží do obdélníku loga.',
+  ),
   f('designers', 'text', 'chiefDesigner', 'Hlavní projektant', 'Hlavní inženýr / architekt projektu.'),
   f('designers', 'text', 'authorizationNumber', 'Číslo ČKA / ČKAIT', 'Číslo autorizace.'),
   f('designers', 'text', 'authorizationField', 'Obor autorizace', 'Např. A.1 – architektura.'),

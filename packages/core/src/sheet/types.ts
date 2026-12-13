@@ -4,9 +4,17 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 
-/** Druh pohledu, který kresba ukazuje: uložený pohled podlaží, řez / pohled, výkres místnosti (obkladu). */
-export type SheetSourceKind = 'view' | 'section' | 'roomElevation';
-export const SHEET_SOURCE_KINDS: readonly SheetSourceKind[] = ['view', 'section', 'roomElevation'];
+/**
+ * Druh pohledu, který kresba ukazuje: uložený pohled podlaží, řez / pohled, výkres místnosti (obkladu), výkaz
+ * nebo legenda (tabulka v mm papíru, V3).
+ */
+export type SheetSourceKind = 'view' | 'section' | 'roomElevation' | 'schedule';
+export const SHEET_SOURCE_KINDS: readonly SheetSourceKind[] = [
+  'view',
+  'section',
+  'roomElevation',
+  'schedule',
+];
 
 export interface SheetSource {
   readonly kind: SheetSourceKind;
@@ -79,7 +87,7 @@ export interface Sheet {
   /** Vyřazený z číslování (titulní list); chybí = číslovaný. */
   readonly unnumbered?: boolean;
   readonly format: SheetFormat;
-  /** Razítko; V2 jen vestavěné „Razítko CZ“ (`TITLE_BLOCK_CZ`). */
+  /** Razítko: vestavěné (`cz`, `cz-studie`) nebo id vlastního razítka projektu (`model.titleBlocks`, V3). */
   readonly titleBlockId: string;
   /** Vzor titulků kreseb tohoto výkresu (text s poli); chybí = výchozí vzor z grafiky listu (šablona). */
   readonly titleTemplate?: string;
@@ -100,4 +108,46 @@ export interface SheetFolder {
   readonly order: number;
   /** Stupeň dokumentace složky (může se lišit od projektu, Rozhodl Code 7); chybí = z projektu. */
   readonly stage?: string;
+}
+
+/** Obdélník v mm (levý dolní roh, šířka, výška). */
+export interface MmRect {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+
+/**
+ * Vlastní razítko projektu (návrh 3.6, V3): rozměr a obdélník loga kanceláře; čáry, výplně a texty s poli jsou
+ * 2D kresba s vlastníkem `titleBlock` (mm od levého dolního rohu razítka). Ukotvené do pravého dolního rohu
+ * rámečku – jedno razítko pro všechny formáty (Rozhodl Code návrhu 5).
+ */
+export interface TitleBlock {
+  readonly id: Id;
+  readonly name: string;
+  readonly width: number;
+  readonly height: number;
+  /** Obdélník loga (logo kanceláře z informací o projektu se do něj vejde); chybí = bez loga. */
+  readonly logo?: MmRect;
+  /** Pomocné kóty editoru razítka (block-dims.ts); na výkrese ani v tisku nejsou. Chybí = žádné. */
+  readonly dims?: Readonly<Record<Id, BlockDim>>;
+}
+
+/** Odkaz kóty razítka: bod (úchyt) 2D kresby razítka, nebo okraj razítka. */
+export type BlockDimRef =
+  | { readonly kind: 'draft'; readonly draftId: Id; readonly vertex: number }
+  | { readonly kind: 'edge'; readonly side: 'left' | 'right' | 'bottom' | 'top' };
+
+/**
+ * Pomocná kóta v editoru razítka (pokyn uživatele 2026-12-13, jako kóty v rodině razítka v Revitu): vodorovná
+ * měří vzdálenost ve směru x, svislá ve směru y mezi dvěma odkazy; offset = poloha kótovací čáry (y u
+ * vodorovné, x u svislé; mm od levého dolního rohu razítka).
+ */
+export interface BlockDim {
+  readonly id: Id;
+  readonly orientation: 'horizontal' | 'vertical';
+  readonly a: BlockDimRef;
+  readonly b: BlockDimRef;
+  readonly offset: number;
 }

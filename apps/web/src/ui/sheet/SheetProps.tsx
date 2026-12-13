@@ -16,6 +16,8 @@ import {
 import type { Session } from '../../session/session.ts';
 import { ScaleSelect } from '../ViewControls.tsx';
 import { TitleTemplateRow, TitleRows } from './SheetTitleProps.tsx';
+import { SheetBlockRow } from './TitleBlockProps.tsx';
+import { flag } from '../../flags.ts';
 
 const DATA_LABELS: readonly [keyof SheetData, string, 'text' | 'date'][] = [
   ['drawnBy', 'Vypracoval', 'text'],
@@ -52,15 +54,23 @@ function Field(p: {
   );
 }
 
-function SheetSection({ s, sh }: { s: Session; sh: Sheet }) {
+/** Razítko výkresu: s přepínačem v3 výběr a Upravit, jinak jen popis. */
+function BlockRow(p: { s: Session; sh: Sheet; onEdit: (id: string) => void }) {
+  if (flag('v3')) return <SheetBlockRow {...p} />;
+  return (
+    <p class="muted" title="Vlastní razítko kreslené v programu přijde ve V3">
+      Razítko: Razítko CZ (vyplní se z informací o projektu)
+    </p>
+  );
+}
+
+function SheetSection({ s, sh, onEditBlock }: { s: Session; sh: Sheet; onEditBlock: (id: string) => void }) {
   const m = s.model;
   const upd = (patch: Record<string, unknown>) => s.run('sheet.update', { sheetId: sh.id, ...patch });
   return (
     <section class="elev-props-section" data-testid="sheet-props-sheet">
       <h4>Výkres</h4>
-      <p class="muted" title="Vlastní razítko kreslené v programu přijde ve V3">
-        Razítko: Razítko CZ (vyplní se z informací o projektu)
-      </p>
+      <BlockRow s={s} sh={sh} onEdit={onEditBlock} />
       <Field
         label="Číslo"
         testid="sheet-number"
@@ -115,7 +125,7 @@ function setScale(s: Session, d: SheetDrawing, scale: number) {
   const { kind, id } = d.source;
   if (kind === 'view') s.run('view.setScale', { viewId: id, scale });
   else if (kind === 'section') s.run('section.update', { sectionId: id, scale });
-  else s.run('roomElevation.update', { roomElevationId: id, scale });
+  else if (kind === 'roomElevation') s.run('roomElevation.update', { roomElevationId: id, scale });
 }
 
 function ScaleRow({ s, d, scale }: { s: Session; d: SheetDrawing; scale: number }) {
@@ -156,7 +166,7 @@ function DrawingSection({ s, sh, d }: { s: Session; sh: Sheet; d: SheetDrawing }
       <p class="muted" data-testid="sheet-drawing-source">
         {SOURCE_KIND_LABEL[d.source.kind]}: {info?.name ?? 'chybí pohled'}
       </p>
-      {info && <ScaleRow s={s} d={d} scale={info.scale} />}
+      {info && d.source.kind !== 'schedule' && <ScaleRow s={s} d={d} scale={info.scale} />}
       {others.length > 0 && (
         <p class="muted" data-testid="sheet-drawing-also">
           Měřítko patří pohledu – pohled je také na {others.join(', ')}.
@@ -184,13 +194,19 @@ function DrawingSection({ s, sh, d }: { s: Session; sh: Sheet; d: SheetDrawing }
   );
 }
 
-export function SheetProps({ s, sh, selected }: { s: Session; sh: Sheet; selected: string | null }) {
+export function SheetProps(p: {
+  s: Session;
+  sh: Sheet;
+  selected: string | null;
+  onEditBlock: (id: string) => void;
+}) {
+  const { s, sh, selected } = p;
   const d = sh.drawings.find((x) => x.id === selected);
   return (
     <aside class="elev-props infobox" data-testid="sheet-props">
       <div class="elev-props-head">{d ? 'Kresba na výkrese' : 'Výkres'}</div>
       {d && <DrawingSection s={s} sh={sh} d={d} />}
-      <SheetSection s={s} sh={sh} />
+      <SheetSection s={s} sh={sh} onEditBlock={p.onEditBlock} />
     </aside>
   );
 }

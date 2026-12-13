@@ -17,7 +17,7 @@ Návrh: `docs/navrh-hladiny-kategorie.md` (schválen 2026-12-12). Náhled: `nahl
   info box Účel, Obsah › Řezy seskupené podle účelu.
 - Sada Nábytek skrývá kategorii Výškové kóty (ne skupinu Řezy a pohledy).
 
-## Hotovo – H1b stav vrstvy Normální / Šedá / Skrytá (2026-12-13, SCHEMA 99, náhled `nahledy/h1b`)
+## Hotovo – H1b stav vrstvy Normální / Šedá / Skrytá (2026-12-13, SCHEMA 100, náhled `nahledy/h1b`)
 
 - `LayerState.halftone` (Revit V/G › Halftone); `style/layer-mode.ts` (tři stavy, `patchLayerState`,
   prolnutí s bílou), `view/halftone.ts` (která vrstva zešedla prvek), patro v `style/graphics.ts`.
@@ -80,7 +80,7 @@ Návrh: `docs/navrh-hladiny-kategorie.md` (schválen 2026-12-12). Náhled: `nahl
     (dnes žádný) by teď byl šedý.
 16. **Ve 3D jen oko** (tři stavy jen v půdorysu, řezu a pohledu) – šedá ve 3D (Revit ji umí) přijde, až
     bude potřeba; 3D kreslí barvou materiálu, ne čarou.
-17. **Starý projekt a balíček se nepřevádí** (vývojová fáze): krok 98 → 99 jen zvedne verzi nastavení zobrazení, balíček 14 → 15 je prázdný,
+17. **Starý projekt a balíček se nepřevádí** (vývojová fáze): krok 99 → 100 jen zvedne verzi nastavení zobrazení, balíček 14 → 15 je prázdný,
     starý projekt si nechá pravidla. Kroky 36 → 37 a 96 → 97 mají tehdejší sady zamrazené
     (`electro/display-v37.ts`, `persistence/furniture-v97.ts`, revize 03-3).
 18. **Skříně a předměty šednou s celou kategorií Nábytek**; šedá jen podkategorie *Skříně na míru* nebo

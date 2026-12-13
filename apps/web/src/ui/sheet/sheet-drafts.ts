@@ -1,0 +1,60 @@
+// 2D kresba na výkrese (V3 bod 8, za přepínačem v3): text (nástroj T), čáry a obdélníky s vlastníkem výkres,
+// stejný motor jako editor razítka (PaperDraft). Má přednost před ovládáním kreseb: aktivní nástroj kreslí,
+// klik na text ho vybere, tah úchytu ho posune, Delete smaže, přepis v info boxu vlevo; jinak jde událost dál
+// do SheetInput (výběr a tah kreseb pohledů).
+import { frameRect, type Vec2 } from '@bim-light/core';
+import type { Viewport } from '../../canvas/viewport.ts';
+import type { RenderContext } from '../../render/primitives.ts';
+import type { Session } from '../../session/session.ts';
+import { PaperDraft, rectEdges } from './paper-draft.ts';
+
+export class SheetDrafts {
+  readonly draft: PaperDraft;
+
+  constructor(
+    private readonly s: Session,
+    private readonly sheetId: string,
+    private readonly v: Viewport,
+  ) {
+    this.draft = new PaperDraft(s, { kind: 'sheet', id: sheetId }, v, () => {
+      const sh = this.s.model.sheets[this.sheetId];
+      return sh ? rectEdges(frameRect(sh.format), 'rámeček') : [];
+    });
+  }
+
+  /** Stisk; true = zpracovala 2D kresba (dál nepouštět). */
+  down(screen: Vec2, button: number, shift: boolean, alt: boolean): boolean {
+    if (button === 1) return false;
+    return this.draft.down(this.v.toWorld(screen), button, shift, alt);
+  }
+
+  move(screen: Vec2, shift: boolean, alt: boolean): boolean {
+    return this.draft.move(this.v.toWorld(screen), shift, alt);
+  }
+
+  up() {
+    this.draft.up();
+  }
+
+  dbl(): boolean {
+    return this.draft.dbl();
+  }
+
+  /** Klávesy kreslení, Escape a Delete vybrané kresby výkresu; true = zpracováno. */
+  key(e: KeyboardEvent): boolean {
+    const k = { key: e.key, shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey, alt: e.altKey };
+    if (this.draft.key(k)) return true;
+    if (e.key === 'Escape' && this.s.tool.id !== 'select') return (this.s.setTool('select'), true);
+    const mine = new Set(this.draft.items().map((d) => d.id));
+    const ids = this.s.selection.drafts.filter((id) => mine.has(id));
+    if ((e.key === 'Delete' || e.key === 'Backspace') && ids.length) {
+      this.s.run('selection.delete', { draftIds: ids });
+      return true;
+    }
+    return false;
+  }
+
+  overlay(r: RenderContext) {
+    this.draft.overlay(r, () => undefined);
+  }
+}

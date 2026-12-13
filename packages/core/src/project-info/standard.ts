@@ -3,7 +3,7 @@
 // ze šablony (část „obecná nastavení“ převzetí). Údaje stavby, investora a projektu se nepřenášejí.
 import { fail } from '../commands/types.ts';
 import type { Model } from '../model/types.ts';
-import { infoFieldDef, STANDARD_GROUPS } from './fields.ts';
+import { infoFieldDef, logoError, STANDARD_GROUPS } from './fields.ts';
 import { infoOf, normalizeValue } from './info.ts';
 import type { InfoCustomField, InfoGroupKey } from './types.ts';
 
@@ -115,6 +115,8 @@ export function readInfoStandard(input: unknown): InfoStandardData {
     const def = infoFieldDef(k);
     if (!c && !inStandard(def?.group)) continue; // jiné skupiny standard nenese – přeskočit
     if (typeof v !== 'string') return fail('invalid', `Standard: hodnota „${k}“ musí být text`);
+    const logo = def?.kind === 'image' && v ? logoError(v) : null;
+    if (logo) return fail('invalid', `Standard: ${logo}`);
     const text = normalizeValue(v, def?.kind === 'multiline' || c?.multiline === true);
     if (text) values[k] = text;
   }

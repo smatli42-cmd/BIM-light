@@ -45,9 +45,13 @@ export function draftsAt(
   p: Vec2,
   tol: number,
 ): DraftHit[] {
-  const items = visibleDrafts(model, view, owner);
+  return draftHits(visibleDrafts(model, view, owner), p, tol, viewScale(view));
+}
+
+/** Zásahy mezi položkami `items` (měřítko pro text a popisku; papír = 1). */
+export function draftHits(items: readonly DraftItem[], p: Vec2, tol: number, scale: number): DraftHit[] {
   const lines = items
-    .map((d) => ({ id: d.id, distance: hitDistance(d, p, viewScale(view)), inside: false }))
+    .map((d) => ({ id: d.id, distance: hitDistance(d, p, scale), inside: false }))
     .filter((h) => h.distance <= tol)
     .sort((a, b) => a.distance - b.distance);
   const fills = items

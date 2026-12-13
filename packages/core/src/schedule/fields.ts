@@ -17,6 +17,9 @@ export interface ScheduleField {
 export interface ScheduleSourceDef {
   readonly label: string;
   readonly fields: readonly ScheduleField[];
+  /** Sloupce a řazení nového výkazu; chybí = všechna pole, řazení podle prvního sloupce. */
+  readonly defaultFields?: readonly string[];
+  readonly defaultSortBy?: string;
   /** Řádky zdroje po použití filtru definice (hodnoty v jednotkách polí, nezaokrouhlené). */
   rows(model: Model, def: ScheduleDef): ScheduleRow[];
 }

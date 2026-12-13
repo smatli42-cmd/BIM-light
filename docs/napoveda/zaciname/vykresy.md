@@ -43,6 +43,29 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
 - **Razítko CZ** se vyplní samo: kancelář, hlavní projektant, stavba, investor, stupeň, část (složka), název
   a číslo výkresu, měřítko (víc měřítek = „dle výkresu“), formát, datum, „výkres X z Y“. Formát vybereš
   v záhlaví okna (A4 až A0, skládané A4×3 až A4×6, naležato).
+- **Vlastní razítko** (zkušebně `?flags=v3`): v panelu výkresu *Razítko* vyber *Razítko CZ*, *Razítko CZ –
+  studie* (úzký pruh dole) nebo vlastní razítko projektu. *Upravit* otevře editor razítka (vestavěné se nejdřív
+  zkopíruje do vlastního). Vlevo nástroje Čára, Obdélník, Šrafa, Text, **Pole** (klik → *Vložit pole* po
+  skupinách: Projekt, Stavba, …, Výkres) a **Logo** (tah = obdélník, obrázek se bere z ⌂ Informace o projektu ›
+  Zpracovatel › Logo). V textu jde pole napsat i rukou: `Měřítko: {Měřítko}`. Na plátně jsou vyplněné hodnoty,
+  *Ukázat názvy polí* ukáže názvy; žlutě = pole bez hodnoty (jen na obrazovce, na výkrese ne). Vybraný text
+  upravíš v info boxu vlevo, Delete ho smaže, Ctrl+Z vrátí. Razítko je ukotvené vpravo dole a platí pro všechny
+  formáty.
+- **Kóty v razítku:** nástroj **Kóta** v editoru razítka – klik na bod čáry nebo obdélníku (nebo na okraj
+  razítka), klik na druhý bod, třetí klik umístí kótovací čáru. Kóta ukazuje skutečný rozměr v mm papíru. Výběrem
+  ji vybereš, **dvojklik** otevře pole s číslem: nové číslo posune čáru nebo roztáhne obdélník. Kóty jsou modré
+  a jen pomůcka editoru – na výkrese ani v tisku nejsou. Při kreslení čáry ukazuje tracker u kurzoru délku
+  a souřadnice x, y; přesnou délku napiš číslem a potvrď Enter.
+- **Text na výkrese** (zkušebně `?flags=v3`): vlevo v okně výkresu nástroje Výběr, **Text**, Čára a Obdélník.
+  Text kliknutím umístíš a napíšeš, Výběrem ho vybereš (upravíš v info boxu vlevo), tahem úchytu posuneš,
+  Delete smaže, Ctrl+Z vrátí. Je to stejný text jako v půdorysu, jen patří výkresu.
+- **Výkaz a legenda na výkrese** (`?flags=v3`): v Organizátoru ve sloupci Projekt › *Výkazy a legendy* táhni
+  výkaz na výkres. Je to stejná tabulka jako v okně výkazu – po změně modelu se sama přepočítá. Titulek je
+  název výkazu nad tabulkou.
+- **Seznam výkresů:** nový výkaz se zdrojem *Výkresy (seznam výkresů)* – číslo, název, formát a měřítko v pořadí
+  Organizátoru. Dej ho na titulní list jako každý výkaz.
+- **Nejmenší** (vedle formátu v záhlaví, `?flags=v3`): zvolí nejmenší formát (A4 → A0, pak A4×n), do kterého se
+  vejdou kresby, texty a razítko. Obsah zůstane na místě vůči razítku vpravo dole.
 
 ## Pro AI
 
@@ -50,9 +73,14 @@ Příkazy `sheetFolder.create / update / delete`, `sheet.create / update / move 
 `organizer.addView / removeView` (sloupec Pohledy; seznam v `sheet.list` › *views*), `sheet.cropDrawing`, `sheet.setDrawingTitle` (celý řádek s poli), `sheet.setTitlePos`, `sheet.setTitleTemplate`
 (ořez kresby; celý rozsah pohledu ukáže `sheet.drawings` › *box*)
 (i podlaží rovnou a do nového výkresu), `sheet.moveDrawing`, `sheet.removeDrawing`, `sheet.setDrawingTitle`;
-dotazy `sheet.list` a `sheet.drawings`.
+dotazy `sheet.list` a `sheet.drawings`. Razítko: `titleBlock.duplicate` (i rovnou na výkres › *sheetId*),
+`titleBlock.create / update / delete`, `titleBlock.addField`, kóty `titleBlock.addDim / setDimValue /
+deleteDim`, kresba `draft.create › titleBlockId`, výběr
+`sheet.update › titleBlockId`; dotazy `titleBlock.list` a `titleBlock.fields`. Logo: `project.setInfo ›
+officeLogo` (data URL). Obsah výkresu: text `draft.create › sheetId`, výkaz `sheet.place › source { kind:
+schedule }`, seznam výkresů `schedule.create { source: sheets }`, `sheet.fitFormat`; `sheet.drawings` vrátí
+i *texts* a *smallestFormat*.
 
 ## Zatím ne
 
-Vlastní razítko kreslené v programu, text, legenda a výkaz na výkrese, *Nejmenší formát* a výkres atypu skříně
-(etapa V3); 3D pohled na výkrese; export do PDF a tisk až později.
+Výkres atypu skříně tlačítkem (N2b); typy textu (TX); 3D pohled na výkrese; razítko v šabloně a kancelářském standardu; export do PDF a tisk.
