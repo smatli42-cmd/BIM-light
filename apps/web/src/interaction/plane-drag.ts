@@ -22,6 +22,8 @@ export interface PlaneDragHost {
   commit(): void;
   /** Puštění bez tahu = klik. */
   click(): void;
+  /** Esc: tah zrušený (po rollback) – ať se překreslí i ostatní okna. */
+  cancel?(): void;
   /** Tah jen po jedné ose plochy (police nahoru / dolů, bok do stran). */
   readonly axis?: 'x' | 'y' | null;
 }
@@ -41,6 +43,8 @@ export class PlaneDrag {
   private step: PlaneDragStep | null = null;
   private dir: Vec2 = { x: 1, y: 0 };
   private typed = '';
+  /** Myš puštěná během psaní čísla: tah čeká na Enter / Esc a myš už nesleduje. */
+  private released = false;
 
   constructor(
     private readonly host: PlaneDragHost,
@@ -67,7 +71,7 @@ export class PlaneDrag {
 
   /** Pohyb myši: bod plochy (mm) a v px; `alt` = bez přichycení. */
   move(at: Vec2, px: Vec2, alt: boolean) {
-    if (this.done || this.typed) return;
+    if (this.done || this.typed || this.released) return;
     if (!this.dragging && Math.hypot(px.x - this.startPx.x, px.y - this.startPx.y) < DRAG_PX) return;
     const d = this.axisOnly({ x: at.x - this.start.x, y: at.y - this.start.y });
     const len = Math.hypot(d.x, d.y);
@@ -76,7 +80,8 @@ export class PlaneDrag {
   }
 
   up() {
-    if (this.done || this.typed) return;
+    if (this.done) return;
+    if (this.typed) return void (this.released = true);
     this.done = true;
     if (this.dragging) this.host.commit();
     else this.host.click();
@@ -90,6 +95,7 @@ export class PlaneDrag {
     else if (k === 'Escape') {
       this.done = true;
       this.host.rollback();
+      this.host.cancel?.();
     } else if (k === 'Enter') return this.enter();
     else return false;
     return true;
@@ -97,6 +103,11 @@ export class PlaneDrag {
 
   private enter(): boolean {
     const v = Number(this.typed);
+    if (!this.typed && this.released) {
+      this.done = true;
+      this.host.commit();
+      return true;
+    }
     if (!this.typed || !Number.isFinite(v)) return true;
     this.run({ x: this.dir.x * v, y: this.dir.y * v }, true);
     this.done = true;

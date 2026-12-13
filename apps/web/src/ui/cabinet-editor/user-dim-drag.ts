@@ -84,6 +84,7 @@ export function userDimDragHost(
   return {
     begin: () => void (mark = s.editor.mark()),
     rollback: () => void (mark && s.editor.rollback(mark)),
+    cancel: () => s.changed(),
     apply: (d, free) => apply(s, id, hit, { x: w0.x + d.x, y: w0.y + d.y }, free, 8 / v.s),
     commit: () => {
       if (mark) s.editor.squash(mark, hit.point === null ? 'Odsadit kótu' : 'Posunout bod kóty');

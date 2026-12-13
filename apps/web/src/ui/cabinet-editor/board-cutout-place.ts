@@ -58,10 +58,11 @@ export function placeBoardCutout(
   kind: EditorViewKind,
   v: Viewport,
   q: Vec2,
+  alt = false,
 ): boolean {
   const p = boardCutoutPlacing(id);
   if (!p) return false;
-  const g = placeGhost(s, id, kind, v, q);
+  const g = placeGhost(s, id, kind, v, q, alt);
   if (!g) {
     s.toast('Výřez dílce se vkládá v pohledu, kde dílec leží v rovině výkresu.', 'bad');
     return true;

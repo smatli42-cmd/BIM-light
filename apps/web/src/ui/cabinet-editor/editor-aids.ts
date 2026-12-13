@@ -53,7 +53,7 @@ export function paintEditorAids(
 ) {
   ctx.save();
   paintCutouts(ctx, v, s.model, c, kind);
-  const g = ui.place ? placeGhost(s, c.id, kind, v, ui.place) : null;
+  const g = ui.place ? placeGhost(s, c.id, kind, v, ui.place, ui.placeAlt) : null;
   if (g) {
     ctx.setLineDash([6, 3]);
     ctx.strokeStyle = g.inside ? AUX : '#c62828';

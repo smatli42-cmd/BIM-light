@@ -98,7 +98,7 @@ export function down(
   ui: Ui,
 ): PlaneDragHost | null {
   if (e.button !== 0) return null;
-  if (placeBoardCutout(s, id, kind, v, q)) return (e.preventDefault(), null);
+  if (placeBoardCutout(s, id, kind, v, q, e.altKey)) return (e.preventDefault(), null);
   const tap = () => click(s, id, kind, v, q, e, ui);
   const host = dimToolOn(id) ? null : dragHost(s, id, kind, v, q, ui, tap);
   if (!host) return (tap(), null);
@@ -115,8 +115,16 @@ export function keyDown(s: Session, id: string, e: KeyboardEvent, ui?: Ui) {
 }
 
 /** Pohyb myši: s nástrojem Kóta náhled přichyceného bodu. */
-export function hover(s: Session, id: string, kind: EditorViewKind, v: Viewport, q: Vec2, ui: Ui): boolean {
-  if (boardCutoutPlacing(id)) return ((ui.place = q), true);
+export function hover(
+  s: Session,
+  id: string,
+  kind: EditorViewKind,
+  v: Viewport,
+  q: Vec2,
+  ui: Ui,
+  alt = false,
+): boolean {
+  if (boardCutoutPlacing(id)) return ((ui.place = q), (ui.placeAlt = alt), true);
   const next = dimToolOn(id) ? dimToolSnap(s, id, kind, v.toWorld(q), 8 / v.s) : null;
   if (!next && !ui.hover) return false;
   ui.hover = next;
@@ -135,6 +143,8 @@ export interface Ui {
   dragPx?: Vec2 | null;
   /** Kurzor při umisťování výřezu dílce (px). */
   place?: Vec2 | null;
+  /** Alt při umisťování = bez přichycení. */
+  placeAlt?: boolean;
 }
 
 export function screenAt(canvas: HTMLCanvasElement, e: MouseEvent): Vec2 {

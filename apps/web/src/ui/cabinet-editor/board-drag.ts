@@ -43,6 +43,7 @@ export function boardDragHost(
       if (st.command) s.run(st.command.name, st.command.params);
       return { at: st.at, label: st.label, guides: st.guides };
     },
+    cancel: () => s.changed(),
     commit: () => {
       active = false;
       if (mark) s.editor.squash(mark, LABEL[t.kind]);

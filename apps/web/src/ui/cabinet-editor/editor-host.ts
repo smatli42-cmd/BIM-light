@@ -102,11 +102,13 @@ export function attachEditorInput(
   const at = (e: MouseEvent) => screenAt(canvas, e);
   const onDown = (e: MouseEvent) => {
     if (!main) return;
+    // Tah čekající na číslo (myš puštěná při psaní) nový stisk zruší.
+    if (ui.drag?.active) ui.drag.key('Escape');
     const q = at(e);
     const host = down(s, id, kind, v, q, e, ui);
     if (host) runPlaneDrag(canvas, v, host, q, ui, schedule);
   };
-  const onMove = (e: MouseEvent) => main && hover(s, id, kind, v, at(e), ui) && schedule();
+  const onMove = (e: MouseEvent) => main && hover(s, id, kind, v, at(e), ui, e.altKey) && schedule();
   const onLeave = () => ((ui.place = null), schedule());
   const onKey = (e: KeyboardEvent) => keyDown(s, id, e, ui);
   const offs = [

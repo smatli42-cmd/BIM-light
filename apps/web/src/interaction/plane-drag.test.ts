@@ -21,6 +21,7 @@ function host(axis: 'x' | 'y' | null = null) {
     },
     begin: () => log.push('begin'),
     rollback: () => log.push('rollback'),
+    cancel: () => log.push('cancel'),
     commit: () => log.push('commit'),
     click: () => log.push('click'),
   };
@@ -70,6 +71,20 @@ describe(`${N}: tah v rovině plochy (společná služba)`, () => {
     t.move({ x: 50, y: 0 }, px(10), false);
     t.key('Escape');
     t.up();
-    expect(h.log).toEqual(['begin', 'apply 50,0', 'rollback']);
+    expect(h.log).toEqual(['begin', 'apply 50,0', 'rollback', 'cancel']);
+  });
+
+  it(`${N} (kontrola rozdílu): po puštění myši při psaní tah myš nesleduje; Enter s prázdným číslem potvrdí`, () => {
+    const h = host();
+    const t = new PlaneDrag(h, { x: 0, y: 0 }, px(0));
+    t.move({ x: 50, y: 0 }, px(10), false);
+    t.key('7');
+    t.up();
+    t.key('Backspace');
+    t.move({ x: 300, y: 0 }, px(60), false);
+    expect(h.value()).toEqual({ x: 50, y: 0 });
+    t.key('Enter');
+    expect(t.active).toBe(false);
+    expect(h.log.at(-1)).toBe('commit');
   });
 });

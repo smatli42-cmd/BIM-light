@@ -54,9 +54,16 @@ export class CutoutPlaceTool implements Tool {
     this.label = snap.label;
   }
 
+  /** Náhled po umístění – počítá se jen pro nové místo nebo nový model (ne při každém překreslení). */
+  private cache: { key: string; model: Model; out: Model | null } | null = null;
+
   private preview(): Model | null {
     const q = this.at && this.params(this.at);
-    return q ? this.s.editor.preview('cutout.add', q) : null;
+    if (!q) return null;
+    const key = `${q.x},${q.y}`;
+    if (this.cache?.key !== key || this.cache.model !== this.s.model)
+      this.cache = { key, model: this.s.model, out: this.s.editor.preview('cutout.add', q) };
+    return this.cache.out;
   }
 
   down(p: PointerInfo) {

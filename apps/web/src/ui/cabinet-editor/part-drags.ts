@@ -31,6 +31,7 @@ function live(s: Session, label: string, click: () => void) {
   return {
     begin: () => void (mark = s.editor.mark()),
     rollback: () => void (mark && s.editor.rollback(mark)),
+    cancel: () => s.changed(),
     commit: () => {
       if (mark) s.editor.squash(mark, label);
       s.changed();
@@ -53,6 +54,7 @@ export function cutDragHost(
   return {
     begin: () => undefined,
     rollback: () => preview((at = null)),
+    cancel: () => s.changed(),
     apply(d, free) {
       const w = add(v.toWorld(q), d);
       at = cutAt(v, s.model, c, v.toScreen(w), free);
