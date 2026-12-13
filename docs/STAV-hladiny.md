@@ -21,8 +21,8 @@ Návrh: `docs/navrh-hladiny-kategorie.md` (schválen 2026-12-12). Náhled: `nahl
 
 1. **Podkategorie modelu jen tam, kde je určí kategorie nebo druh prvku**: Stěny a sloupy › Stěny / Sloupy /
    Lehké obvodové pláště; Desky › Stropní a základové desky / Podlahy a podhledy; Schodiště a zábradlí ›
-   Schodiště / Zábradlí; Nábytek › Skříně na míru / Předměty; Situace › Terén / Zemní práce; Krov přešel pod
-   Střechy. Odloženo: Okna › Střešní okna a Niky (kategorie `opening` dnes nese i otvory v deskách – skrytí
+   Schodiště / Zábradlí; Nábytek › Skříně na míru / Předměty; Situace › Terén / Zemní práce. Krov zůstává samostatná kategorie (ne
+   pod Střechami): skrytá střecha ve 3D musí nechat krov vidět (e2e skryti-3d). Odloženo: Okna › Střešní okna a Niky (kategorie `opening` dnes nese i otvory v deskách – skrytí
    „Nik“ by skrylo i otvory), Desky › Spárořez a Popisky z položek kresby (razítko, popis okna – ovládá je
    „Co je vidět“, řádek stromu pro tutéž položku přijde s H3), Střechy › Vikýře (vikýř nemá kategorii),
    Elektro po skupinách značek (H2 spolu s Předměty).
@@ -37,3 +37,12 @@ Návrh: `docs/navrh-hladiny-kategorie.md` (schválen 2026-12-12). Náhled: `nahl
 6. **◐ klik = ukázat vše** (rodiče i všechny potomky) jedním krokem Zpět; ve 3D po jednom příkazu na vrstvu.
 7. **Počty prvků v půdorysu = prvky podlaží pohledu a značky řezů, které podlaží protínají**; ve 3D celý
    projekt.
+8. **Bez přepínače `?flags=`**: strom mění formát dat (SCHEMA 98) a výchozí sadu Nábytek, přepínač by to
+   neschoval – proto náhled `nahledy/hladiny` (postup /funkce krok 4).
+
+## Rizika (kontrola rozdílu 2026-12-13, k řešení v H2 / H3)
+
+- Převzít nastavení v režimu „ponechat obojí“ založí druhý uzel stromu se stejným `key` a `match`; shoda
+  vybere první, kopie je bez účinku. Řešit párováním podle `key` (4.9) v H2.
+- `layerCounts` se počítá znovu po každém příkazu (mezipaměť podle modelu); u velkého modelu zvážit klíč
+  podle kolekcí prvků.
