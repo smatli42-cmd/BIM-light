@@ -24,7 +24,9 @@ function ComboSelect({ s }: { s: Session }) {
       value={v.layerCombinationId ?? ''}
       onChange={(e) => pick(e.currentTarget.value)}
     >
-      <option value="">Výchozí stylu – {d.layerCombinations[style.layerCombinationId]?.name ?? style.name}</option>
+      <option value="">
+        Výchozí stylu – {d.layerCombinations[style.layerCombinationId]?.name ?? style.name}
+      </option>
       {combos.map((c) => (
         <option key={c.id} value={c.id}>
           {c.name}
@@ -57,7 +59,13 @@ function NameField(p: { naming: NonNullable<Naming>; set: (n: Naming) => void; c
 }
 
 /** Uložit jako… / Přejmenovat / Přepsat / Smazat. */
-function ComboActions(p: { s: Session; id: Id | null; name: string; modified: boolean; ask: (n: Naming) => void }) {
+function ComboActions(p: {
+  s: Session;
+  id: Id | null;
+  name: string;
+  modified: boolean;
+  ask: (n: Naming) => void;
+}) {
   const { s, id } = p;
   return (
     <div class="layer-combos-row layer-links">
@@ -113,14 +121,24 @@ export function LayerCombos({ s }: { s: Session }) {
       <div class="layer-combos-head">
         <span>Kombinace vrstev</span>
         {modified && (
-          <span class="layer-local" data-testid="layer-combo-modified" title="Pohled má vlastní úpravy vrstev" />
+          <span
+            class="layer-local"
+            data-testid="layer-combo-modified"
+            title="Pohled má vlastní úpravy vrstev"
+          />
         )}
       </div>
       <ComboSelect s={s} />
       {naming ? (
         <NameField naming={naming} set={setNaming} confirm={confirm} />
       ) : (
-        <ComboActions s={s} id={active?.id ?? null} name={active?.name ?? ''} modified={modified} ask={setNaming} />
+        <ComboActions
+          s={s}
+          id={active?.id ?? null}
+          name={active?.name ?? ''}
+          modified={modified}
+          ask={setNaming}
+        />
       )}
     </div>
   );
