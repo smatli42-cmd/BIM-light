@@ -38,10 +38,10 @@ export function boardSolids(
   const f = cabinetFrame(model, c);
   const k = boardBox(b);
   const z0 = f.z0 + k.z;
-  const r = clipBoxByRoof(boxOutline(f, k), z0, z0 + k.dz, roof);
-  const materialId = boardMaterialId(c, b);
   const glazing = glazingOf(c, b);
   if (glazing) return glazedSolids(f, c, b, glazing, roof);
+  const r = clipBoxByRoof(boxOutline(f, k), z0, z0 + k.dz, roof);
+  const materialId = boardMaterialId(c, b);
   if (b.cutouts?.length)
     return boardCutoutFaces(f, b).map((faces, i) => ({
       faces,

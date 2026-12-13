@@ -2,11 +2,13 @@
 // háčky, věšákovou lištu a úchyt zrcadla; tabulka rozpětí polic projektu (hláška průhybu). Jeden krok Zpět.
 import {
   FITTING_KINDS,
+  FITTING_NAMES,
   nextFittingId,
   type CabinetFitting,
   type FittingKind,
 } from '../../cabinet/fittings.ts';
 import { SHELF_MATERIALS, type ShelfSpanRule } from '../../cabinet/spans.ts';
+import type { Board } from '../../cabinet/types.ts';
 import type { Id } from '../../ids/index.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -45,9 +47,20 @@ function merged(f: CabinetFitting, p: Fields & Record<string, unknown>): Cabinet
   return out as unknown as CabinetFitting;
 }
 
-function checkHost(c: ReturnType<typeof cabinetOf>, host: string | undefined): void {
-  if (host !== undefined && !c.boards.some((b) => b.id === host))
-    fail('not-found', `Dílec ${host} ve skříni není`);
+const HOSTS: Record<FittingKind, [(b: Board) => boolean, string]> = {
+  bracket: [(b) => b.orientation === 'flat', 'vodorovnou polici'],
+  pin: [(b) => b.orientation === 'flat', 'vodorovnou polici'],
+  hook: [(b) => b.orientation === 'front', 'svislou desku po čele (obkladová deska, záda)'],
+  hangerRail: [(b) => b.orientation === 'front', 'svislou desku po čele (obkladová deska, záda)'],
+  mirrorClip: [(b) => b.role === 'mirror', 'zrcadlo'],
+};
+
+/** Hostitel musí existovat a sedět k druhu kování (konzole na polici, háček na desku, úchyt na zrcadlo). */
+function checkHost(c: ReturnType<typeof cabinetOf>, kind: FittingKind, host: string | undefined): void {
+  if (host === undefined) return;
+  const b = c.boards.find((x) => x.id === host) ?? fail('not-found', `Dílec ${host} ve skříni není`);
+  const [ok, what] = HOSTS[kind];
+  if (!ok(b)) fail('invalid', `${FITTING_NAMES[kind]} patří na ${what}, dílec ${b.name} to není`);
 }
 
 export const cabinetAddFitting = defineCommand<Fields & { cabinetId: Id; kind: FittingKind; host: string }>({
@@ -71,7 +84,7 @@ export const cabinetAddFitting = defineCommand<Fields & { cabinetId: Id; kind: F
   ]),
   run(model, { cabinetId, kind, ...p }) {
     const c = cabinetOf(model, cabinetId);
-    checkHost(c, p.host);
+    checkHost(c, kind, p.host);
     const f = merged({ id: nextFittingId(c.fittings), kind, host: p.host }, p);
     return { model: putCabinet(model, { ...c, fittings: [...(c.fittings ?? []), f] }) };
   },
@@ -92,7 +105,7 @@ export const cabinetUpdateFitting = defineCommand<Fields & { cabinetId: Id; fitt
     const c = cabinetOf(model, cabinetId);
     const f =
       c.fittings?.find((x) => x.id === fittingId) ?? fail('not-found', `Kování ${fittingId} ve skříni není`);
-    checkHost(c, p.host);
+    checkHost(c, f.kind, p.host);
     const fittings = (c.fittings ?? []).map((x) => (x.id === fittingId ? merged(f, p) : x));
     return { model: putCabinet(model, { ...c, fittings }) };
   },

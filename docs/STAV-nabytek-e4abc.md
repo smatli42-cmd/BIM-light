@@ -36,8 +36,15 @@ Formát (SCHEMA 103, krok 102 → 103 bez převodu): role `panel`, `mirror`, `gl
 7. Sklo a zrcadlo se načtou do projektu až s prvním skleněným dílcem (běžná skříň projekt nezaplní).
 8. Značka skla v pohledu: obrys a 3 šikmé čárky v pravém horním rohu (zrcadlo 2 čárky), pero 1.
 9. Ukázkový dům beze změny – nové kusy jen ve scéně `police` (dům by změnil zlaté snímky bez přepínače).
+10. Přestavba bez zad platí i mimo přepínač: dříve uložená skříň se smazanými zády dostane dno a strop do plné
+    hloubky při nejbližší přestavbě (návrh 7.2/1; formát se mění tak jako tak, proto náhled).
+11. Kování jen na vhodný dílec: konzole a trny na vodorovnou polici, háček a lišta na svislou desku po čele,
+    úchyt na zrcadlo; jinak příkaz odmítne.
 
 ## Známá omezení
 
 - Tah háčků a zrcadla jen v pohledu na čelo; v řezu a půdorysu se nevybírají.
+- Háčky a lišta se zadaným x / z drží polohu ve skříni; když se hostitelská deska posune nebo zmenší, kování
+  se nepřesune s ní (bez x / z se poloha počítá z desky).
+- U čtvercových dvířek se stejnými vlysy se v legendě svislé a vodorovné vlysy sečtou do jednoho řádku.
 - Okno pro úpravu tabulky rozpětí není (jen příkaz `cabinet.setShelfSpans`).

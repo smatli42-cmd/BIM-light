@@ -111,6 +111,14 @@ describe(`${P} bod 1–2 (E4b)`, () => {
     expect(rows.find((r) => r.kind === 'hook')?.count).toBe(3);
     expect(rows.find((r) => r.kind === 'hangerRail')?.name).toBe('Věšáková lišta 400 mm');
     expect(rows.find((r) => r.kind === 'mirrorClip')?.count).toBe(4);
+    // Kování jen na vhodný dílec: konzole na polici, háček na desku po čele, úchyt na zrcadlo.
+    const [, mirrorId, shelf] = c().boards.map((b) => b.id);
+    const add = (kind: string, host: string) => () =>
+      f.run('cabinet.addFitting', { cabinetId: id, kind, host });
+    expect(add('bracket', panel)).toThrow(/patří na vodorovnou polici/);
+    expect(add('hook', shelf!)).toThrow(/patří na svislou desku/);
+    expect(add('mirrorClip', panel)).toThrow(/patří na zrcadlo/);
+    expect(add('mirrorClip', mirrorId!)).not.toThrow();
     // Háčky leží před lícem desky (y < líc), v řadě po 140 mm.
     const hooks = cabinetSolids(f.model, c()).filter((s) => s.boardId.startsWith('fit:k1:'));
     expect(hooks).toHaveLength(3);

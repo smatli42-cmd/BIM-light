@@ -51,7 +51,7 @@ function Props({ s, c }: { s: Session; c: Cabinet }) {
   const e4 = flag('e4abc');
   const boards = pickedBoardsOf(c.id);
   if (boards[0] && isRailId(boards[0])) return <RailProps c={c} id={boards[0]} />;
-  if (boards[0] && isFittingId(boards[0])) return <FittingProps s={s} c={c} id={boards[0]} />;
+  if (e4 && boards[0] && isFittingId(boards[0])) return <FittingProps s={s} c={c} id={boards[0]} />;
   const spaces = pickedSpacesOf(c.id);
   const b = c.boards.find((x) => x.id === boards[0]);
   if (b)
