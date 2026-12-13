@@ -255,8 +255,12 @@ Kreslí se v půdorysu, ve 3D je v desce otvor a v legendě dílců je u dílce 
    výřez sám podle svého typu a sedne vanou do desky. Posuneš-li ho, výřez jde s ním; smažeš-li ho, výřez
    zmizí. Rozměr výřezu je údaj typu (menší než obrys – lem leží na desce).
 2. **Ručně:** v info boxu desky nebo u dílce skříně **Přidat výřez** (obdélník uprostřed), u dílce také
-   **Výřez pro sifon** (záda, police nebo dno). U ručního výřezu upravíš tvar (obdélník / kruh), střed X / Y,
-   délku, šířku, zaoblení a natočení (Enter zapíše); ✕ ho odebere.
+   **Výřez pro sifon** (záda, police nebo dno). U ručního výřezu upravíš tvar (obdélník / kruh), odstup
+   **Od přední hrany** a **Od levé hrany**, délku, šířku, zaoblení a natočení (Enter zapíše); šipky ← ↑ ↓ →
+   ho posunou o rozměr z pole „o (mm)“ (↑ = dozadu od čela); ✕ ho odebere.
+   **V půdorysu:** vyber desku a klikni do výřezu – ukážou se kóty od jeho hran k hranám desky; klik na
+   číslo zadá odstup. Tažením výřez posuneš; přichytí se k hranám desky, bokům a osám skříněk a hranám
+   jiných výřezů (Alt přichycení vypne).
 3. **Libovolný tvar:** nakresli 2D kresbou v půdorysu uzavřený tvar nad deskou (řetězová čára, kružnice,
    šrafa) a v info boxu desky vyber **Výřez podle tvaru**. Totéž u vodorovného dílce skříně (dno, police).
    Výřez podle tvaru jde posunout a natočit; jiný rozměr = uprav tvar v kresbě a převezmi ho znovu.

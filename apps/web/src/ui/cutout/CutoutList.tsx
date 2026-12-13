@@ -1,5 +1,5 @@
 // Výřezy v info boxu (E4e, za přepínačem e4e): seznam výřezů pracovní desky nebo dílce skříně. Ruční výřez
-// jde upravit (tvar obdélník / kruh, střed, rozměr, zaoblení, natočení – cutout.update) a odebrat; výřez
+// jde upravit (tvar obdélník / kruh, odstup od hran a posun šipkami – CutoutPlace, rozměr, zaoblení, natočení – cutout.update) a odebrat; výřez
 // podle tvaru jen posunout a natočit; výřez předmětu (dřez) jen ke čtení – zmizí s předmětem. Přidání:
 // obdélník uprostřed (desky: prvního kusu), tvar z 2D kresby (deska, vodorovný dílec), u dílce výřez pro sifon.
 import {
@@ -13,6 +13,7 @@ import {
 import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { Num } from '../stair/StairFields.tsx';
+import { CutoutPlace } from './CutoutPlace.tsx';
 
 type Host = { worktopId: string } | { cabinetId: string; boardId: string };
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -37,8 +38,7 @@ function Fields({ s, host, c }: { s: Session; host: Host; c: Cutout }) {
           </select>
         </label>
       )}
-      {num('x', 'Střed X (mm)')}
-      {num('y', 'Střed Y (mm)')}
+      <CutoutPlace s={s} host={host} c={c} />
       {c.shape !== 'polygon' && num('width', c.shape === 'circle' ? 'Průměr (mm)' : 'Délka (mm)')}
       {c.shape === 'rect' && num('depth', 'Šířka (mm)')}
       {c.shape === 'rect' && num('radius', 'Zaoblení (mm)')}

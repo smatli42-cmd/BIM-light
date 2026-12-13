@@ -36,6 +36,7 @@ export function editOutline(s: Session, t: TempDimView, apply: (value: number) =
 /** Pole pro číslo dočasné kóty: příčná posune vybranou stěnu, délková uchopený konec. */
 export function editTemp(s: Session, t: TempDimView) {
   const temp = t.temp;
+  if (t.edit) return editOutline(s, t, t.edit);
   if (temp.kind === 'outline') {
     const elementId = temp.own?.ownerId;
     if (!elementId) return;

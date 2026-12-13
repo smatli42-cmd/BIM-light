@@ -424,6 +424,8 @@ Náhled 3 (připomínky 2026-12-13): 12. `cutout.update` (info box: tvar, střed
 Přidat výřez i u dílce. 13. `cutout.addShape` – tvar z 2D kresby (deska, vodorovný dílec) nebo body (AI).
 14. `cabinet.setHandle` – madlo svisle / vodorovně, nahoře / uprostřed / dole, odsazení. 15. Tah pevné police
 na čele editoru (je od E3) – test u skříňky pod dřez. 3D hrany po dílcích (švy kusů s výřezem skryté).
+Připomínky 2026-12-13: deska jde vybrat ve 3D; deska do L s přesahem vzadu bez zubu v rohu; výřez od hran
+(`cutout.gaps`, `cutout.place`, `cutout.move`, info box + šipky, tažení s přichycením a kóty v půdorysu).
 
 Rozhodl Code E4e (k potvrzení):
 
@@ -453,6 +455,8 @@ Rozhodl Code E4e (k potvrzení):
 12. Výřez podle tvaru: body vůči středu obalového obdélníku; rozměr se mění jen v kresbě (převzít znovu),
     tvar z půdorysu jen do vodorovného dílce. Odsazení madla: od boku k ose svislé úchytky, od horní / dolní
     hrany k jejímu konci; vodorovné madlo je na střed šířky. Jiná rozteč polohu nechá.
+13. Odstupy výřezu v soustavě skříňky pod jeho středem (vpředu = čelo); tažení a kóty v půdorysu jen u desky,
+    u dílce info box. Roh L s přesahem vzadu: konec řady dojde k zadní hraně druhé řady (+ přesah).
 
 Rizika: H1 je v main – deska (druh `worktop`) spadne ve stromu vrstev přímo pod kořen Nábytek, ne pod
 „Skříně na míru“; zařadit = jeden řádek `kinds` v `style/presets/layer-tree.ts` (presety jsem neměnil, čeká na

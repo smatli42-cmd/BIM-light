@@ -7,6 +7,7 @@ import { ITEM_COMMANDS } from './item/all.ts';
 import { WORKTOP_COMMANDS } from './worktop/all.ts';
 import { CUTOUT_COMMANDS } from './cutout/cutout.ts';
 import { cutoutAddShape, cutoutUpdate } from './cutout/shape.ts';
+import { cutoutMove, cutoutPlace } from './cutout/place.ts';
 import { VIEW_COMMANDS } from './view/all.ts';
 import {
   dimensionDelete,
@@ -168,6 +169,8 @@ export const CORE_COMMANDS = [
   ...CUTOUT_COMMANDS,
   cutoutAddShape,
   cutoutUpdate,
+  cutoutPlace,
+  cutoutMove,
   ...GROUP_COMMANDS,
   ...ROOM_COMMANDS,
   ...COVERING_COMMANDS,

@@ -34,6 +34,7 @@ import { PickCycle } from '../../../session/pick-cycle.ts';
 import { draftUnder, pressDraft } from './draft-modes.ts';
 import { pressAnnotation } from './annotation-press.ts';
 import { slabEdgePress } from './slab-edge-ops.ts';
+import { pressCutout } from './cutout-mode.ts';
 
 export class SelectTool implements Tool {
   readonly id = 'select';
@@ -74,7 +75,7 @@ export class SelectTool implements Tool {
     const hit = hitAt(this.s, p.screen);
     const onLine = hit?.kind === 'temp-line' || hit?.kind === 'dim-line';
     if (hit && !onLine) return this.onHit(hit, p);
-    if ((this.mode = pressAnnotation(this.s, p))) return;
+    if ((this.mode = pressAnnotation(this.s, p) ?? pressCutout(this.s, p) ?? null)) return;
     // Líc vybrané stěny má přednost před čárou kóty, která na něm začíná.
     const onFace = (face: 'ref' | 'opp', id: Id) => {
       this.mode = new OffsetMode(this.s, id, face, p, true);

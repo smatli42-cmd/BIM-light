@@ -2,6 +2,7 @@
 // Světle modré, číslo nad čarou podle ČSN; kolečko udělá trvalou kótu, trojúhelník volí konec.
 import {
   cabinetFootprint,
+  cutoutGaps,
   edgePath,
   add,
   allWallGeometry,
@@ -27,6 +28,7 @@ import {
 import { uiPx } from '../session/ui-scale.ts';
 import type { Session } from '../session/session.ts';
 import { screenText, type ScreenRect } from './screen.ts';
+import { pickedCutout } from '../session/cutout-pick.ts';
 
 export interface TempDimView {
   readonly key: string;
@@ -44,6 +46,8 @@ export interface TempDimView {
   readonly pin: Vec2 | null;
   /** Trojúhelník u konce, který se hýbe při zadání délky. */
   readonly lenEnd: Vec2 | null;
+  /** Změna čísla jinak než podle druhu kóty (odstup výřezu – cutout.place). */
+  readonly edit?: (value: number) => void;
   /** Výchozí bod a směr posunu čáry (mm) pro tažení. */
   readonly base: Vec2;
   readonly shiftDir: Vec2;
@@ -143,6 +147,8 @@ function openingTempViews(s: Session, model: Model, id: Id): TempDimView[] {
  */
 export function tempDimViews(s: Session, model: Model = s.model): TempDimView[] {
   if (s.tool.id !== 'select') return [];
+  const cut = cutoutTempViews(s, model);
+  if (cut.length) return cut;
   const op = s.selection.singleOpening;
   if (op && model.openings[op]) return openingTempViews(s, model, op);
   const ol = s.selection.singleSlab ?? s.selection.singleSlabOpening;
@@ -164,4 +170,35 @@ export function tempDimViews(s: Session, model: Model = s.model): TempDimView[] 
     }
   }
   return out;
+}
+
+const GAP_SIDE = { front: 'y-', back: 'y+', left: 'x-', right: 'x+' } as const;
+
+/**
+ * Dočasné kóty zvoleného výřezu pracovní desky (připomínka uživatele 2026-12-13 / 2): od hran výřezu k nejbližším
+ * hranám desky; klik na číslo zadá odstup (cutout.place). Jen ke čtení obrysu – kóta nejde připnout.
+ */
+function cutoutTempViews(s: Session, model: Model): TempDimView[] {
+  const pc = pickedCutout(s, model);
+  if (!pc) return [];
+  const host = { worktopId: pc.worktopId };
+  const other = { outline: 'slab' as const, ownerId: pc.worktopId };
+  return cutoutGaps(model, host, pc.c).flatMap((g) => {
+    if (g.side === 'axis' || g.value < 0.5) return [];
+    const side = g.side;
+    const dir = norm(sub(g.to, g.from));
+    const t: OutlineTempDimension = {
+      kind: 'outline',
+      side: GAP_SIDE[side],
+      own: null,
+      other,
+      from: g.from,
+      to: g.to,
+      value: g.value,
+      dir,
+      parallel: true,
+    };
+    const edit = (value: number) => s.run('cutout.place', { ...host, cutoutId: pc.c.id, [side]: value });
+    return [{ ...crossView(s, t, { x: -dir.y, y: dir.x }), edit }];
+  });
 }

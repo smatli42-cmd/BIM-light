@@ -60,6 +60,12 @@ describe(`AI scénář: ${P} / pracovní deska`, () => {
     // jeho id (cutout.addShape › shapeId – tvar nepřekresluje); madla vodorovně nahoře (cabinet.setHandle).
     const [hole] = must(w?.cutouts);
     c.ai.call('cutout.update', { worktopId: id, cutoutId: must(hole).id, width: 50 });
+    // Připomínka 2026-12-13 / 2: poloha od hran, ne středem – odstupy přečte cutout.gaps, zadá cutout.place,
+    // doladí o rozměr cutout.move (šipky v info boxu).
+    const ref = { worktopId: id, cutoutId: must(hole).id };
+    c.ai.call('cutout.place', { ...ref, front: 100, left: 200 });
+    c.ai.call('cutout.move', { ...ref, right: 10 });
+    expect(c.ai.call('cutout.gaps', ref)).toMatchObject({ front: 100, left: 210 });
     const corner = { x: mid.x - 100, y: mid.y - 700 };
     const tri = [corner, { x: corner.x + 200, y: corner.y }, { x: corner.x + 100, y: corner.y + 200 }];
     const shape = { kind: 'polyline', path: { points: tri, bulges: [0, 0, 0], closed: true } };

@@ -1,7 +1,7 @@
 // Prohlížečový test pracovní desky E4e (docs/STAV-nabytek.md, E4e akceptační list 6) se zapnutým
 // přepínačem e4e: tlačítko u vybraných skříní založí desku, klik do přesahu ji vybere, pole v info boxu.
 import { expect, test } from './base.ts';
-import { clickAt, run } from './helpers.ts';
+import { clickAt, clickPx, dragPx, px, run, temps } from './helpers.ts';
 import { frontPoint, openFlag } from './nabytek-helpers.ts';
 
 test('STAV-nabytek E4e 6: Pracovní deska z vybraných skříní, výběr v přesahu, tloušťka v info boxu', async ({
@@ -104,4 +104,38 @@ test('STAV-nabytek E4e náhled 3: poloha madla v editoru skříně – vodorovn�
       return sp?.kind === 'split' ? (sp.children[1] as { handle?: unknown }).handle : null;
     }, id as string);
   await expect.poll(handle).toMatchObject({ orient: 'horizontal', place: 'top' });
+});
+
+test('STAV-nabytek E4e připomínka 2026-12-13 / 2: výřez táhnout s přichycením, kóta od hrany, šipky o rozměr', async ({
+  page,
+}) => {
+  await openFlag(page, '&flags=e4e');
+  await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  const base = { storeyId, width: 600, height: 870, depth: 560, plinth: 100 };
+  const [a] = await run(page, 'cabinet.create', { ...base, point: { x: 0, y: 0 } });
+  const [b] = await run(page, 'cabinet.create', { ...base, point: { x: 600, y: 0 } });
+  const [wt] = await run(page, 'worktop.create', { cabinetIds: [a, b] });
+  const [v] = await run(page, 'cutout.add', { worktopId: wt, x: 300, y: 300, width: 400, depth: 300 });
+  const gaps = () =>
+    page.evaluate(([w, c]) => window.__bim!.query('cutout.gaps', { worktopId: w, cutoutId: c }), [
+      wt,
+      v,
+    ] as const);
+  await clickAt(page, 0, 0);
+  await clickAt(page, 600, -10);
+  // Tažení o 90 mm doleva: levá hrana 10 mm od hrany desky se přichytí na hranu (odstup 0).
+  await dragPx(page, await px(page, 300, 300), await px(page, 210, 300));
+  await expect.poll(async () => ((await gaps()) as { left: number }).left).toBe(0);
+  // Dočasná kóta od přední hrany: klik na číslo, zadat 80.
+  const front = (await temps(page)).find((t) => t.key === 'ol-y-');
+  expect(front?.value).toBe(170);
+  await clickPx(page, front!.text);
+  await page.getByTestId('value-edit').fill('80');
+  await page.getByTestId('value-edit').press('Enter');
+  await expect.poll(async () => ((await gaps()) as { front: number }).front).toBe(80);
+  // Info box: odstup od levé hrany a posun šipkou o 10 mm.
+  await expect(page.getByTestId(`cutout-front-${v}`)).toHaveValue('80');
+  await page.getByTestId(`cutout-nudge-→-${v}`).click();
+  await expect.poll(async () => ((await gaps()) as { left: number }).left).toBe(10);
 });
