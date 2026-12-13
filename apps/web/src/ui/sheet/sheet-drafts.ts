@@ -2,13 +2,19 @@
 // stejný motor jako editor razítka (PaperDraft). Má přednost před ovládáním kreseb: aktivní nástroj kreslí,
 // klik na text ho vybere, tah úchytu ho posune, Delete smaže, přepis v info boxu vlevo; jinak jde událost dál
 // do SheetInput (výběr a tah kreseb pohledů).
-import { frameRect, type Vec2 } from '@bim-light/core';
+import { frameRect, sheetFrame, type Model, type Vec2 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import type { RenderContext } from '../../render/primitives.ts';
 import type { Session } from '../../session/session.ts';
 import { flag } from '../../flags.ts';
 import { lockKey } from './nudge.ts';
 import { PaperDraft } from './paper-draft.ts';
+
+/** Obrys pro přichycení na výkrese: rámeček výkresu (i s vlastními okraji sheet.setFrame). */
+export function sheetOutline(m: Model, sheetId: string) {
+  const sh = m.sheets[sheetId];
+  return sh ? { ...frameRect(sh.format, sheetFrame(sh)), label: 'roh rámečku' } : null;
+}
 
 export class SheetDrafts {
   readonly draft: PaperDraft;
@@ -20,17 +26,16 @@ export class SheetDrafts {
     /** Leží bod papíru na kresbě pohledu nebo jejím titulku? Tam rámeček výběru nezačíná (táhne se pohled). */
     onDrawing: (p: Vec2) => boolean = () => false,
   ) {
-    const outline = () => {
-      const sh = this.s.model.sheets[this.sheetId];
-      return sh ? { ...frameRect(sh.format), label: 'roh rámečku' } : null;
-    };
+    const outline = () => sheetOutline(this.s.model, this.sheetId);
     this.draft = new PaperDraft(s, { kind: 'sheet', id: sheetId }, v, outline, (p) => !onDrawing(p));
   }
 
   /** Stisk; true = zpracovala 2D kresba (dál nepouštět). */
   down(screen: Vec2, button: number, shift: boolean, alt: boolean, ctrl = false): boolean {
     if (button === 1) return false;
-    return this.draft.down(this.v.toWorld(screen), button, shift, alt, ctrl);
+    const done = this.draft.down(this.v.toWorld(screen), button, shift, alt, ctrl);
+    // Okno výběru do prázdna: událost jde dál i do ovládání kreseb pohledů (klik do prázdna je odznačí).
+    return done && !this.draft.boxing;
   }
 
   move(screen: Vec2, shift: boolean, alt: boolean): boolean {

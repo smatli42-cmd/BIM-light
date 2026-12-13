@@ -123,8 +123,8 @@ export function snapCandidates(
   return ordered(all, raw);
 }
 
-/** Kandidáti, kteří kloužou po čáře (ne pevné body). */
-const SLIDING: ReadonlySet<string> = new Set(['face', 'axis', 'perpendicular']);
+/** Kandidáti, kteří kloužou po čáře (ne pevné body); kolmice je pevný bod (pata kolmice) a zůstává. */
+const SLIDING: ReadonlySet<string> = new Set(['face', 'axis']);
 
 function ordered(all: SnapCandidate[], raw: Vec2): SnapCandidate[] {
   all.sort((a, b) => a.priority - b.priority || dist(a.point, raw) - dist(b.point, raw));

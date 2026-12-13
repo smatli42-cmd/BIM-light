@@ -67,4 +67,11 @@ describe('rámeček výkresu a poloha razítka', () => {
     expect(ed.frame.x + ed.frame.w).toBe(150 + 12);
     expect(ed.frame.y).toBe(-8);
   });
+
+  it(`${T}: posun razítka mimo největší list příkaz odmítne (kontrola rozdílu)`, () => {
+    const s = setup();
+    const [blockId] = s.run('titleBlock.create', { width: 150, height: 25 }) as [string];
+    const r = s.editor.execute('titleBlock.update', { titleBlockId: blockId, offset: { x: -5000, y: 0 } });
+    expect(r.ok).toBe(false);
+  });
 });

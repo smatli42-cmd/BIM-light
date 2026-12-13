@@ -68,4 +68,31 @@ describe('zámek směru před bodem na čáře', () => {
     );
     expect(r.point).toEqual({ x: 20, y: 0 });
   });
+
+  it(`${T}: kolmice je pevný bod – nabídne se i 3° vedle zamčeného kroku (kontrola rozdílu)`, () => {
+    // Čára pod úhlem 93° přes (100, 0): pata kolmice z (0, 0) leží ve směru 3° (do 4° od kroku 0°).
+    const u = { x: Math.cos((93 * Math.PI) / 180), y: Math.sin((93 * Math.PI) / 180) };
+    const a = { x: 100 - u.x * 50, y: -u.y * 50 };
+    const b = { x: 100 + u.x * 50, y: u.y * 50 };
+    const slanted: SnapDraft = {
+      ownerId: 'S',
+      segments: [{ kind: 'line', start: a, end: b }],
+      points: [a, b],
+      centers: [],
+    };
+    const t = 100 * Math.cos((3 * Math.PI) / 180);
+    const foot = { x: t * Math.cos((3 * Math.PI) / 180), y: t * Math.sin((3 * Math.PI) / 180) };
+    const r = resolveSnap(
+      [],
+      { x: foot.x - 0.3, y: foot.y + 0.2 },
+      {
+        tolerance: 1.5,
+        roundStep: 0.5,
+        from: { x: 0, y: 0 },
+        drafts: [slanted],
+      },
+    );
+    expect(r.point.x).toBeCloseTo(foot.x, 6);
+    expect(r.point.y).toBeCloseTo(foot.y, 6);
+  });
 });

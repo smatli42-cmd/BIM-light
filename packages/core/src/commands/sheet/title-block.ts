@@ -124,6 +124,9 @@ export const titleBlockCreate = defineCommand<{
   },
 });
 
+/** Nejdelší strana listu (A4×6) – dál razítko od rohu rámečku nikdy neleží. */
+const MAX_OFFSET = 1260;
+
 export const titleBlockUpdate = defineCommand<{
   titleBlockId: string;
   name?: string;
@@ -158,6 +161,8 @@ export const titleBlockUpdate = defineCommand<{
     const logo = checkLogo(size, p.logo === undefined ? b.logo : p.logo);
     const { logo: _old, offset: oldOffset, ...rest } = b;
     const o = p.offset ?? oldOffset;
+    if (o && Math.max(Math.abs(o.x), Math.abs(o.y)) > MAX_OFFSET)
+      fail('invalid', `Posun razítka je větší než největší list (nejvýš ${MAX_OFFSET} mm od rohu rámečku)`);
     const offset = o && (Math.abs(o.x) > 1e-9 || Math.abs(o.y) > 1e-9) ? { x: o.x, y: o.y } : null;
     return {
       model: putBlock(model, {

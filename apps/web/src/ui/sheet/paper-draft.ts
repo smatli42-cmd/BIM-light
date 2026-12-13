@@ -73,6 +73,11 @@ export class PaperDraft {
     return (this.grip || this.tool || body) && this.snapRes ? this.snapRes.guides : [];
   }
 
+  /** Táhne se právě okno výběru? */
+  get boxing(): boolean {
+    return this.press?.kind === 'box';
+  }
+
   /** Motor kreslení aktivního nástroje 2D kresby (nový při změně nástroje). */
   get tool(): DraftEngine | null {
     const kind = DRAFT_TOOL_KIND[this.s.tool.id];

@@ -55,7 +55,9 @@ export class SheetInput {
 
   /** Leží bod papíru na kresbě pohledu nebo jejím titulku (tah ji posune, rámeček výběru tam nezačíná)? */
   onDrawing(p: Vec2): boolean {
-    return this.hit(p) !== null || titleAt(this.composed(), p) !== null;
+    const id = this.selected;
+    const crop = !!id && !!edgesAt(this.s.model, this.sheetId, id, p, this.v);
+    return crop || this.hit(p) !== null || titleAt(this.composed(), p) !== null;
   }
 
   /** Kresba pod bodem papíru (poslední nahoře). */
