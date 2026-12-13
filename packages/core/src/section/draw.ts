@@ -203,10 +203,11 @@ const underlay = (
   f: SectionFrame,
   proj: readonly ProjItem[],
   cut: readonly CutItem[],
+  log: SkipLog,
 ) => [
   ...drawProjectionFills(proj, cut),
   ...drawSurfacePatterns(m, f, proj, cut, s.scale),
-  ...drawSectionCoveringJoints(m, s, f, proj, cut),
+  ...drawSectionCoveringJoints(m, s, f, proj, cut, log),
 ];
 
 /**
@@ -230,7 +231,7 @@ export function drawSection(input: Model, sectionId: Id): Drawing {
     scale: s.scale,
     primitives: withDrawingFont(
       [
-        ...underlay(m, s, f, proj, cutItems),
+        ...underlay(m, s, f, proj, cutItems, log),
         // Spojený stejný materiál (schodiště × deska): pohledová hrana na společné spáře se nekreslí.
         ...withoutSeams(
           drawProjection(

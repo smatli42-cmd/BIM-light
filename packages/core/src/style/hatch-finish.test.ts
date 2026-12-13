@@ -96,4 +96,33 @@ describe(`${P}: Šrafy › Úpravy povrchů`, () => {
     e.run('section.setLayerState', { sectionId: id, layerId: treeLayerId('hatches.finish'), mode: 'hidden' });
     expect(inSection()).toEqual([]);
   });
+
+  it(`${P}: řez s pohledem na jižní stěnu (direction right) – spáry v obkladu; styl Studie spárořez nekreslí`, () => {
+    const e = editor();
+    e.run('section.create', { start: { x: -1000, y: 3000 }, end: { x: 10000, y: 3000 }, direction: 'right' });
+    const id = Object.keys(e.ed.model.sections).at(-1) ?? '';
+    const project = Object.values(e.ed.model.display.styles).find((st) => st.name === 'Projekt');
+    e.run('section.update', { sectionId: id, styleId: project?.id });
+    const inSection = () => joints(drawSection(e.ed.model, id).primitives);
+    const ys = inSection().flatMap((l) => l.points.map((q) => q.y));
+    expect(ys.length).toBeGreaterThan(0);
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(-1);
+    expect(Math.max(...ys)).toBeLessThanOrEqual(1501);
+    const studie = Object.values(e.ed.model.display.styles).find((st) => st.name === 'Studie');
+    e.run('section.update', { sectionId: id, styleId: studie?.id });
+    expect(inSection()).toEqual([]);
+  });
+
+  it(`${P}: vadná místnost spárořez řezu přeskočí, řez se nakreslí (revize 34-1)`, () => {
+    const e = editor();
+    e.run('section.create', { start: { x: -1000, y: 3000 }, end: { x: 10000, y: 3000 }, direction: 'left' });
+    const id = Object.keys(e.ed.model.sections).at(-1) ?? '';
+    const room = Object.values(e.ed.model.rooms)[0];
+    if (!room) throw new Error('místnost');
+    const coverings = { ...room.coverings, wallZones: 42 };
+    const bad = { ...e.ed.model, rooms: { ...e.ed.model.rooms, [room.id]: { ...room, coverings } } };
+    const d = drawSection(bad as never, id);
+    expect(d.primitives.length).toBeGreaterThan(0);
+    expect(d.skipped).toContainEqual(expect.objectContaining({ kind: 'room', id: room.id }));
+  });
 });

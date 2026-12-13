@@ -10,6 +10,7 @@ import type { SurfaceFrame, Vec3 } from '../covering/frame.ts';
 import type { PlanePolygon } from '../covering/polygon.ts';
 import { roomTiling, type SurfaceTiling } from '../covering/tiles.ts';
 import type { Primitive } from '../drawing/primitives.ts';
+import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 import { dot, type Vec2 } from '../geometry/index.ts';
 import { FINISH_ITEM_KEY } from '../hatch/draw-items.ts';
 import type { Model } from '../model/types.ts';
@@ -74,6 +75,7 @@ export function drawSectionCoveringJoints(
   f: SectionFrame,
   items: readonly ProjItem[],
   cut: readonly CutItem[],
+  log?: SkipLog,
 ): Primitive[] {
   if (!showsTileJoints(model, s) || !categoryState(model.display, s, 'covering').visible) return [];
   const walls = new Map<string, ProjItem[]>();
@@ -92,11 +94,15 @@ export function drawSectionCoveringJoints(
       )
       .get(wallId) ??
     [];
+  // Obklady se počítají jen pro místnosti podlaží zobrazených stěn (roomTiling je drahý, mezipaměť na model).
+  const storeys = new Set([...walls.keys()].map((id) => model.elements[id]?.storeyId));
   return Object.values(model.rooms)
-    .filter((r) => r.variant.kind === 'main')
-    .flatMap((room) =>
-      roomTiling(model, room)
-        .filter((t) => t.surface.place === 'wall' && t.surface.wallId && walls.has(t.surface.wallId))
-        .flatMap((t) => tilingJoints(model, s, f, room, t, seenOf(t.surface.wallId ?? ''))),
+    .filter((r) => r.variant.kind === 'main' && storeys.has(r.storeyId))
+    .flatMap(
+      each(log, 'room', (room) =>
+        roomTiling(model, room)
+          .filter((t) => t.surface.place === 'wall' && t.surface.wallId && walls.has(t.surface.wallId))
+          .flatMap((t) => tilingJoints(model, s, f, room, t, seenOf(t.surface.wallId ?? ''))),
+      ),
     );
 }
