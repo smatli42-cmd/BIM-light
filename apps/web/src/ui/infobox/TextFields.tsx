@@ -15,7 +15,7 @@ const isText = (d: DraftItem): d is DraftItem & { shape: TextShape } =>
 type On = (patch: Record<string, unknown>) => void;
 
 /** Pole písma pro vybrané texty a popisky; null, když výběr žádný text nemá. */
-export function TextFields(p: { items: readonly DraftItem[]; on: On }) {
+export function TextFields(p: { items: readonly DraftItem[]; on: On; show?: (text: string) => string }) {
   const texts = p.items.filter(isText);
   const first = texts[0]?.shape;
   if (!first || texts.length !== p.items.length) return null;
@@ -23,7 +23,7 @@ export function TextFields(p: { items: readonly DraftItem[]; on: On }) {
   const allLabel = texts.every((d) => d.shape.kind === 'label');
   return (
     <>
-      {texts.length === 1 && <TextInput v={first} on={p.on} />}
+      {texts.length === 1 && <TextInput v={first} on={p.on} show={p.show} />}
       <FontRows v={first} on={p.on} />
       {allText && first.kind === 'text' && (
         <Choice
@@ -39,13 +39,14 @@ export function TextFields(p: { items: readonly DraftItem[]; on: On }) {
   );
 }
 
-function TextInput({ v, on }: { v: TextShape; on: On }) {
+/** Text; `show` = jak text ukázat (razítko: pole česky {Číslo výkresu} místo klíče, výkresy V3). */
+function TextInput({ v, on, show }: { v: TextShape; on: On; show?: ((text: string) => string) | undefined }) {
   return (
     <label>
       Text
       <input
         data-testid="draft-text"
-        value={v.text}
+        value={show ? show(v.text) : v.text}
         onChange={(e) => e.currentTarget.value.trim() && on({ text: e.currentTarget.value })}
       />
     </label>

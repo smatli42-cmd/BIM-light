@@ -1,6 +1,7 @@
 // Sekce pravého panelu ⌂ Informace o projektu (návrh výkresových listů 3.2, etapa V1; vzor panel Arditu
 // „Informace o projektu“ a Archicad Project Info): sbalitelné skupiny, popisek vlevo, pole vpravo, + Přidat pole
 // a kancelářský standard (uložit / načíst JSON). Data a pravidla jsou v jádře (project-info), UI volá příkazy.
+import { flag } from '../../flags.ts';
 import { INFO_GROUPS, infoGroups, type InfoGroupKey } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
@@ -54,15 +55,17 @@ export function ProjectInfoPanel({ s }: { s: Session }) {
             info={INFO_GROUPS.find((x) => x.key === g.key)?.help ?? ''}
             testid={`pi-group-${g.key}`}
           >
-            {g.fields.map((f) => (
-              <InfoField
-                key={f.key}
-                s={s}
-                f={f}
-                first={custom[0]?.key === f.key}
-                last={custom.at(-1)?.key === f.key}
-              />
-            ))}
+            {g.fields
+              .filter((f) => f.kind !== 'image' || flag('v3'))
+              .map((f) => (
+                <InfoField
+                  key={f.key}
+                  s={s}
+                  f={f}
+                  first={custom[0]?.key === f.key}
+                  last={custom.at(-1)?.key === f.key}
+                />
+              ))}
             <button class="pi-add" data-testid={`pi-add-${g.key}`} onClick={() => addField(s, g.key)}>
               + Přidat pole
             </button>

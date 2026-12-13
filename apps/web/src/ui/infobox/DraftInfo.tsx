@@ -1,7 +1,7 @@
 // Info box 2D kresby (základ 22; Archicad info box Čára / Šrafa): nástroj = metoda a výchozí pero, typ čáry,
 // šrafa; vybraná kresba = totéž přes příkaz draft.update, míry (délka, plocha), zámek. Rozhraní Arditu zatím
 // nemáme (screenshot), proto drží uspořádání Archicadu (Rozhodl Code 9).
-import { DRAFT_KIND_NAMES, hatchArea, shapeLength, type DraftItem } from '@bim-light/core';
+import { DRAFT_KIND_NAMES, hatchArea, keysToLabels, shapeLength, type DraftItem } from '@bim-light/core';
 import { draftDefaults, type DraftDefaults } from '../../session/draft-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
@@ -116,7 +116,11 @@ export function DraftSelection({ s }: { s: Session }) {
       title={title}
       info="Pero určuje tloušťku podle tabulky per a měřítka; styl a pravidla ji mohou přepsat."
     >
-      <TextFields items={items} on={upd} />
+      <TextFields
+        items={items}
+        on={upd}
+        {...(first.owner.kind === 'titleBlock' ? { show: (t: string) => keysToLabels(s.model, t) } : {})}
+      />
       <LineFields s={s} v={first} prefix="draft" on={upd} />
       {h && items.every((x) => x.shape.kind === 'hatch') && <HatchFields v={h} prefix="draft" on={upd} />}
       {items.length === 1 && !isTextKind(first) && (

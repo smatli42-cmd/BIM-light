@@ -11,6 +11,7 @@ import { PlanWindowTabs } from '../layout/WindowTabs.tsx';
 import { SheetCanvas, type TitleEdit } from './SheetCanvas.tsx';
 import { TitleEditor } from './SheetTitleProps.tsx';
 import { SheetProps } from './SheetProps.tsx';
+import { TitleBlockEditor } from './TitleBlockEditor.tsx';
 import '../../styles/elevation-tools.css';
 
 const label = (s: Session, x: Sheet) => {
@@ -57,6 +58,8 @@ export function SheetWindowView(p: { s: Session; index: number; sh: Sheet; cls: 
   const suffix = index === s.active ? '' : '-passive';
   const [selected, setSelected] = useState<string | null>(null);
   const [edit, setEdit] = useState<TitleEdit | null>(null);
+  const [block, setBlock] = useState<string | null>(null);
+  const editing = block && s.model.titleBlocks[block] ? block : null;
   return (
     <section class={p.cls} data-testid={`window${suffix}`}>
       <div class="window-head" onMouseDown={() => activate(s, index)}>
@@ -78,17 +81,24 @@ export function SheetWindowView(p: { s: Session; index: number; sh: Sheet; cls: 
         <span class="spacer" />
         <FormatSelect s={s} sh={sh} suffix={suffix} />
       </div>
-      <div class="elev-body">
-        <main class="workspace">
-          <span class="view-label" data-testid={`sheet-label${suffix}`}>
-            Výkres · {label(s, sh)}
-          </span>
-          <SheetCanvas s={s} sheetId={sh.id} index={index} onSelect={setSelected} onEditTitle={setEdit} />
-          {edit && <TitleEditor s={s} sh={sh} edit={edit} done={() => setEdit(null)} />}
+      {editing ? (
+        <>
+          <TitleBlockEditor s={s} blockId={editing} sheet={sh} done={() => setBlock(null)} />
           {index === s.active && <CanvasOverlays session={s} />}
-        </main>
-        {!suffix && <SheetProps s={s} sh={sh} selected={selected} />}
-      </div>
+        </>
+      ) : (
+        <div class="elev-body">
+          <main class="workspace">
+            <span class="view-label" data-testid={`sheet-label${suffix}`}>
+              Výkres · {label(s, sh)}
+            </span>
+            <SheetCanvas s={s} sheetId={sh.id} index={index} onSelect={setSelected} onEditTitle={setEdit} />
+            {edit && <TitleEditor s={s} sh={sh} edit={edit} done={() => setEdit(null)} />}
+            {index === s.active && <CanvasOverlays session={s} />}
+          </main>
+          {!suffix && <SheetProps s={s} sh={sh} selected={selected} onEditBlock={setBlock} />}
+        </div>
+      )}
     </section>
   );
 }

@@ -6,6 +6,7 @@ import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
 import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
 import { SheetInput } from './sheet-input.ts';
+import { onImageLoaded } from './paper-images.ts';
 import { titleRect } from './sheet-title.ts';
 
 /** Přepis titulku: kresba a obálka jejího titulku na plátně (px). */
@@ -132,7 +133,7 @@ function attach(
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   const off = s.subscribe(() => schedule());
-  const offFont = onDrawingFontLoaded(schedule);
+  const offs = [onDrawingFontLoaded(schedule), onImageLoaded(schedule)];
   const offEvents = listen(
     canvas,
     { wheel: onWheel, mousedown: onDown, dblclick: onDbl },
@@ -142,7 +143,7 @@ function attach(
     cancelAnimationFrame(frame);
     observer.disconnect();
     off();
-    offFont();
+    offs.forEach((f) => f());
     offEvents();
   };
 }

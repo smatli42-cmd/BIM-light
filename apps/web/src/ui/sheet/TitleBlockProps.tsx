@@ -1,0 +1,144 @@
+// Razítko výkresu v panelu výkresu a panel editoru razítka (návrh výkresových listů 3.6, V3): výběr razítka
+// (vestavěná + vlastní), *Upravit razítko* (vestavěné se nejdřív duplikuje – jeden krok Zpět), v editoru
+// název, rozměr, *ukázat názvy polí*, logo, Duplikovat, Smazat, Hotovo. Každá změna = jeden příkaz.
+import {
+  isBuiltinBlock,
+  titleBlockChoices,
+  titleBlockName,
+  type Sheet,
+  type TitleBlock,
+} from '@bim-light/core';
+import type { Session } from '../../session/session.ts';
+import { NumberInput } from '../NumberInput.tsx';
+
+/** Řádek Razítko v panelu výkresu: výběr a tlačítko Upravit. */
+export function SheetBlockRow(p: { s: Session; sh: Sheet; onEdit: (id: string) => void }) {
+  const { s, sh } = p;
+  const edit = () => {
+    if (!isBuiltinBlock(sh.titleBlockId)) return p.onEdit(sh.titleBlockId);
+    const name = `${titleBlockName(s.model, sh.titleBlockId)} – vlastní`;
+    const r = s.run('titleBlock.duplicate', { sourceId: sh.titleBlockId, name, sheetId: sh.id });
+    const id = r.ok ? r.created?.[0] : undefined;
+    if (id) p.onEdit(id);
+  };
+  return (
+    <div class="pi-row">
+      <span class="pi-label">Razítko</span>
+      <select
+        data-testid="sheet-title-block"
+        value={sh.titleBlockId}
+        onChange={(e) => s.run('sheet.update', { sheetId: sh.id, titleBlockId: e.currentTarget.value })}
+      >
+        {titleBlockChoices(s.model).map((b) => (
+          <option key={b.id} value={b.id}>
+            {b.name}
+          </option>
+        ))}
+      </select>
+      <button
+        type="button"
+        data-testid="sheet-title-block-edit"
+        title="Vestavěné razítko se nejdřív zkopíruje do vlastního razítka projektu"
+        onClick={edit}
+      >
+        Upravit
+      </button>
+    </div>
+  );
+}
+
+type Upd = (patch: Record<string, unknown>) => void;
+
+/** Název a rozměry razítka. */
+function BlockSize({ b, upd }: { b: TitleBlock; upd: Upd }) {
+  return (
+    <>
+      <label class="pi-row">
+        <span class="pi-label">Název</span>
+        <input
+          type="text"
+          data-testid="title-block-name"
+          value={b.name}
+          onChange={(e) => upd({ name: e.currentTarget.value })}
+        />
+      </label>
+      <label class="pi-row">
+        <span class="pi-label">Šířka (mm)</span>
+        <NumberInput value={b.width} testid="title-block-width" onSet={(v) => upd({ width: v })} />
+      </label>
+      <label class="pi-row">
+        <span class="pi-label">Výška (mm)</span>
+        <NumberInput value={b.height} testid="title-block-height" onSet={(v) => upd({ height: v })} />
+      </label>
+    </>
+  );
+}
+
+/** Duplikovat, Smazat, Hotovo. */
+function BlockActions({ s, blockId, done }: { s: Session; blockId: string; done: () => void }) {
+  const dup = () => {
+    const r = s.run('titleBlock.duplicate', { sourceId: blockId });
+    if (r.ok) s.toast('Kopie razítka je v seznamu razítek.');
+  };
+  const del = () => {
+    done();
+    s.run('titleBlock.delete', { titleBlockId: blockId });
+  };
+  return (
+    <section class="elev-props-section">
+      <button type="button" data-testid="title-block-duplicate" onClick={dup}>
+        Duplikovat
+      </button>
+      <button type="button" data-testid="title-block-delete" onClick={del}>
+        Smazat razítko
+      </button>
+      <button type="button" class="primary" data-testid="title-block-done" onClick={done}>
+        Hotovo
+      </button>
+    </section>
+  );
+}
+
+/** Panel editoru razítka. */
+export function TitleBlockPanel(p: {
+  s: Session;
+  blockId: string;
+  names: boolean;
+  onNames: (v: boolean) => void;
+  done: () => void;
+}) {
+  const { s, blockId } = p;
+  const b = s.model.titleBlocks[blockId];
+  if (!b) return null;
+  const upd: Upd = (patch) => s.run('titleBlock.update', { titleBlockId: blockId, ...patch });
+  return (
+    <aside class="elev-props infobox" data-testid="title-block-props">
+      <div class="elev-props-head">Razítko</div>
+      <section class="elev-props-section">
+        <BlockSize b={b} upd={upd} />
+        <label class="pi-row">
+          <span class="pi-label">Ukázat názvy polí</span>
+          <input
+            type="checkbox"
+            data-testid="title-block-names"
+            checked={p.names}
+            onChange={(e) => p.onNames(e.currentTarget.checked)}
+          />
+        </label>
+        <p class="muted">
+          Logo: nástroj Logo nakreslí obdélník, obrázek se bere z ⌂ Informace o projektu › Zpracovatel › Logo.
+        </p>
+        {b.logo && (
+          <button type="button" data-testid="title-block-logo-remove" onClick={() => upd({ logo: null })}>
+            Bez loga
+          </button>
+        )}
+        <p class="muted">
+          Pole: nástroj Pole, nebo v textu napiš {'{Název pole}'}. Žlutě = pole bez hodnoty (jen na
+          obrazovce).
+        </p>
+      </section>
+      <BlockActions s={s} blockId={blockId} done={p.done} />
+    </aside>
+  );
+}
