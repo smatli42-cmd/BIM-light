@@ -33,7 +33,8 @@ function cellTexts(t: ScheduleTable): string[][] {
 function columnWidths(t: ScheduleTable, rows: string[][], look: SheetLook): number[] {
   const h = look.g.valueHeight;
   return t.columns.map((c, i) => {
-    const texts = [head(c), ...rows.filter((r) => r.length > 1).map((r) => r[i] ?? '')];
+    const items = rows.filter((_, k) => t.rows[k]?.kind !== 'group');
+    const texts = [head(c), ...items.map((r) => r[i] ?? '')];
     const w = Math.max(...texts.map((s) => textWidth(s, h) * WIDE_FONT));
     return Math.ceil(w + 2 * PAD * h);
   });
@@ -96,7 +97,7 @@ export function drawScheduleTable(m: Model, scheduleId: Id): Drawing | null {
   text(t.columns.map(head), -rowH / 2, true, () => false);
   rows.forEach((r, k) => {
     const kind = t.rows[k]?.kind;
-    const numeric = (i: number) => r.length > 1 && !!t.columns[i]?.unit;
+    const numeric = (i: number) => kind !== 'group' && !!t.columns[i]?.unit;
     text(r, -rowH * (k + 1.5), kind !== 'item', numeric);
   });
   for (let k = 0; k <= rows.length + 1; k++)

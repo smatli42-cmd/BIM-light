@@ -6,7 +6,7 @@ import { customField, infoValue } from '../project-info/info.ts';
 import type { Model } from '../model/types.ts';
 import { autoNumber, foldersOf, sheetNumber, sheetOfCount } from './folders.ts';
 import { formatLabel } from './formats.ts';
-import { sourceInfo } from './source.ts';
+import { sourceInfo } from './source-info.ts';
 import type { Sheet, SheetData } from './types.ts';
 
 /** Pole výkresu (skupina Výkres) – nejsou v informacích o projektu. */
@@ -33,9 +33,13 @@ const DATA_DEFAULT: Readonly<Record<keyof SheetData, string>> = {
   status: 'status',
 };
 
-/** Měřítko do razítka: jedno = „1:50“, víc = „dle výkresu“, žádná kresba = prázdné (3.4). */
+/**
+ * Měřítko do razítka: jedno = „1:50“, víc = „dle výkresu“, žádná kresba = prázdné (3.4). Výkaz a legenda
+ * měřítko nemají (V3) a nepočítají se.
+ */
 export function sheetScale(m: Model, sheet: Sheet): string {
-  const scales = new Set(sheet.drawings.map((d) => sourceInfo(m, d.source)?.scale).filter((s) => !!s));
+  const scaled = sheet.drawings.filter((d) => d.source.kind !== 'schedule');
+  const scales = new Set(scaled.map((d) => sourceInfo(m, d.source)?.scale).filter((s) => !!s));
   if (scales.size === 0) return '';
   return scales.size === 1 ? `1:${[...scales][0]}` : 'dle výkresu';
 }

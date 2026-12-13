@@ -5,6 +5,7 @@ import { houseEditor } from '../draw-cache/house.ts';
 import { formatCell } from '../schedule/fields.ts';
 import { scheduleTable } from '../schedule/table.ts';
 import { composeSheet } from './compose.ts';
+import { sheetScale } from './fields.ts';
 
 const T = 'navrh-vykresove-listy';
 
@@ -37,6 +38,9 @@ describe('výkresy V3 – výkaz na výkrese', () => {
     for (const c of cells.filter(Boolean)) expect(texts).toContain(c);
     expect(placed?.scale).toBe(1);
     expect(placed?.title?.text).toContain('Legenda skladeb stěn');
+    // Výkaz měřítko nemá: razítko dál ukazuje měřítko půdorysu, ne „dle výkresu“.
+    const sheet = m.sheets[h.sheetId];
+    expect(sheet && sheetScale(m, sheet)).toMatch(/^1:\d+$/);
   });
 
   it(`${T} / V3 bod 9: změna modelu změní tabulku na výkrese; smazaný výkaz = „chybí pohled“`, () => {
@@ -49,5 +53,19 @@ describe('výkresy V3 – výkaz na výkrese', () => {
     h.run('schedule.delete', { scheduleId: h.scheduleId });
     const paper = composeSheet(h.editor.model, h.sheetId)?.paper.primitives ?? [];
     expect(paper.some((p) => p.kind === 'text' && p.text === 'chybí pohled')).toBe(true);
+  });
+
+  it(`${T} / kontrola V3: výkaz s jedním sloupcem má sloupec široký podle nejdelšího řádku`, () => {
+    const h = setup();
+    h.run('schedule.update', { scheduleId: h.scheduleId, fields: ['composition'] });
+    h.run('sheet.place', { sheetId: h.sheetId, source: { kind: 'schedule', id: h.scheduleId } });
+    const m = h.editor.model;
+    const placed = composeSheet(m, h.sheetId)?.drawings.at(-1);
+    const longest = Math.max(
+      ...(scheduleTable(m, h.scheduleId)?.rows ?? []).map((r) => String(r.cells['composition'] ?? '').length),
+    );
+    expect(longest).toBeGreaterThan(10);
+    // 0,62 × výška písma 2,5 mm na znak (text-width.ts) – sloupec nesmí být užší než nejdelší text.
+    expect(placed?.rect.w ?? 0).toBeGreaterThanOrEqual(longest * 0.62 * 2.5);
   });
 });

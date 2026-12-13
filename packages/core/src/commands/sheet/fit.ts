@@ -30,6 +30,8 @@ export const sheetFitFormat = defineCommand<{ sheetId: Id }>({
   run(model, { sheetId }) {
     const sheet = sheetOf(model, sheetId);
     const f = smallestFormat(model, sheetId) ?? fail('invalid', 'Obsah se nevejde ani do největšího formátu');
+    if (f.key === sheet.format.key && f.landscape === sheet.format.landscape)
+      fail('invalid', 'Výkres už má nejmenší formát');
     const a = frameRect(sheet.format);
     const b = frameRect(f);
     const dx = b.x + b.w - (a.x + a.w);

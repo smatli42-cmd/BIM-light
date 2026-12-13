@@ -2,6 +2,7 @@
 // do kterého se vejdou kresby s titulky, 2D kresba výkresu a razítko. Obsah drží polohu vůči pravému
 // dolnímu rohu rámečku (tam je razítko), takže se při změně formátu posune jen vodorovně o rozdíl šířek.
 import type { Primitive } from '../drawing/primitives.ts';
+import { textWidth } from '../drawing/text-width.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { composeSheet } from './compose.ts';
@@ -18,7 +19,23 @@ const corners = (r: Rect) => [
   { x: r.x, y: r.y },
   { x: r.x + r.w, y: r.y + r.h },
 ];
-const points = (p: Primitive) => (p.kind === 'text' ? [p.at] : p.kind === 'line' ? p.points : p.polygon);
+/** Rezerva na širší písmo a výška nad / pod kotvou (kotva = střed velkých písmen, text-place.ts). */
+const WIDE_FONT = 1.25;
+const HALF = 0.6;
+
+/** Obálka textu: šířka podle zarovnání, výška kolem kotvy. */
+function textCorners(p: Extract<Primitive, { kind: 'text' }>) {
+  const w = textWidth(p.text, p.heightMm) * WIDE_FONT;
+  const x0 = p.align === 'right' ? p.at.x - w : p.align === 'center' ? p.at.x - w / 2 : p.at.x;
+  const dy = p.heightMm * HALF;
+  return [
+    { x: x0, y: p.at.y - dy },
+    { x: x0 + w, y: p.at.y + dy },
+  ];
+}
+
+const points = (p: Primitive) =>
+  p.kind === 'text' ? textCorners(p) : p.kind === 'line' ? p.points : p.polygon;
 
 /** Kolik místa obsah výkresu potřebuje od pravého dolního rohu rámečku; neexistující výkres = null. */
 export function contentReach(m: Model, sheetId: Id): ContentReach | null {

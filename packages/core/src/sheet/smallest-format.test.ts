@@ -59,4 +59,21 @@ describe('nejmenší formát', () => {
     expect(reach?.up).toBeLessThanOrEqual(fr.h);
     expect(reach?.left).toBeLessThanOrEqual(fr.w);
   });
+
+  it(`${T} / kontrola V3: výška textu se počítá – text, který by přečníval horní okraj A3 naležato, vede na A3 nastojato`, () => {
+    const h = setup();
+    // Rámeček A3 naležato je vysoký 277 mm (y 10–287): text 10 mm s kotvou na y 284 by nahoře přečníval.
+    h.run('draft.create', {
+      sheetId: h.sheetId,
+      shape: { kind: 'text', at: { x: 1100, y: 284 }, text: 'X', height: 10 },
+    });
+    h.run('sheet.fitFormat', { sheetId: h.sheetId });
+    expect(h.editor.model.sheets[h.sheetId]?.format).toEqual({ key: 'A3', landscape: false });
+  });
+
+  it(`${T} / kontrola V3: výkres, který už má nejmenší formát, se nezmění (žádný prázdný krok Zpět)`, () => {
+    const h = setup();
+    h.run('sheet.fitFormat', { sheetId: h.sheetId });
+    expect(h.editor.execute('sheet.fitFormat', { sheetId: h.sheetId }).ok).toBe(false);
+  });
 });

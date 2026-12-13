@@ -1,6 +1,7 @@
 // Seznam výkresů jako výkaz (návrh výkresových listů 3.4, V3 bod 10; základ 8): řádek = výkres s číslem,
 // názvem, formátem, měřítkem a složkou. Pořadí jako v Organizátoru (složky, pak výkresy bez složky).
-// Na titulní list se umístí jako každý výkaz (kresba druhu schedule).
+// Na titulní list se umístí jako každý výkaz (kresba druhu schedule). Filtr podlaží, stavů a variant se
+// na výkresy nevztahuje (výkres je za celý projekt) – zdroj ho nečte.
 import type { Model } from '../model/types.ts';
 import { sheetName, sheetScale } from '../sheet/fields.ts';
 import { orderedFolders, sheetNumber, sheetsInFolder } from '../sheet/folders.ts';

@@ -5,7 +5,7 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putView } from '../../model/update.ts';
 import { boxCenter, freeSpot, sourceSize } from '../../sheet/layout.ts';
-import { sourceBox, sourceExists } from '../../sheet/source.ts';
+import { SOURCE_KIND_LABEL, sourceBox, sourceExists } from '../../sheet/source.ts';
 import { SHEET_SOURCE_KINDS, type Sheet, type SheetDrawing, type SheetSource } from '../../sheet/types.ts';
 import type { View } from '../../view/types.ts';
 import { freeViewName, workingViewOf } from '../../view/working.ts';
@@ -20,7 +20,8 @@ const SOURCE: JsonSchema = S.object(
   {
     kind: S.enumOf(
       [...SHEET_SOURCE_KINDS, 'storey'],
-      'view = uložený pohled, section = řez / pohled, roomElevation = výkres místnosti, storey = podlaží ' +
+      'view = uložený pohled, section = řez / pohled, roomElevation = výkres místnosti, schedule = výkaz ' +
+        'nebo legenda (tabulka, id z schedule.list; seznam výkresů = zdroj sheets), storey = podlaží ' +
         '(uloží se jako pohled z pracovního okna)',
     ),
     id: S.id,
@@ -84,9 +85,12 @@ export const sheetPlace = defineCommand<{
       created.push(source.id);
     } else source = { kind: p.source.kind, id: p.source.id };
     if (!sourceExists(m, source))
-      fail('not-found', `Pohled ${source.id} (${source.kind}) neexistuje nebo není uložený`);
+      fail(
+        'not-found',
+        `${SOURCE_KIND_LABEL[source.kind]} ${source.id} neexistuje (pohled musí být uložený)`,
+      );
     if (sheet.drawings.some((d) => d.source.kind === source.kind && d.source.id === source.id))
-      fail('invalid', 'Pohled už na tomto výkrese je');
+      fail('invalid', `${SOURCE_KIND_LABEL[source.kind]} už na tomto výkrese je`);
     const drawing: SheetDrawing = {
       id: ctx.newId(),
       source,
