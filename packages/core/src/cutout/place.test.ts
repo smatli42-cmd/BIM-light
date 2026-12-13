@@ -20,10 +20,11 @@ function kitchen(angle = 0): { f: Fixture; wt: string; v: string } {
 }
 const gaps = (f: Fixture, wt: string, v: string) =>
   Object.fromEntries(
-    cutoutGaps(f.model, { worktopId: wt }, f.model.worktops[wt]!.cutouts!.find((c) => c.id === v)!).map((g) => [
-      g.side,
-      g.value,
-    ]),
+    cutoutGaps(
+      f.model,
+      { worktopId: wt },
+      f.model.worktops[wt]!.cutouts!.find((c) => c.id === v)!,
+    ).map((g) => [g.side, g.value]),
   );
 
 describe(`${N}: odstupy výřezu`, () => {
