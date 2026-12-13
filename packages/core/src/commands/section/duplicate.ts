@@ -4,7 +4,7 @@
 // Duplicate bez Detailing. Model (prvky) se nemění.
 import type { Id } from '../../ids/index.ts';
 import { uniqueName } from '../../model/unique-name.ts';
-import { nextElevationMark, nextSectionMark } from '../../section/types.ts';
+import { nextMarkFor } from '../../section/marks.ts';
 import { S } from '../schema.ts';
 import { defineCommand } from '../types.ts';
 import { putSection, sectionOf } from './section.ts';
@@ -18,14 +18,13 @@ export const sectionDuplicate = defineCommand<{ sectionId: Id; name?: string }>(
   label: 'Duplikovat řez',
   description:
     'Kopie řezu nebo pohledu (fasády) se stejnou čárou a nastavením: název „<název> (2)“ (nebo name), další ' +
-    'volné označení. Kóty a popisky řezu se nekopírují. Vrátí id kopie.',
+    'volné označení v řadě účelu. Kóty a popisky řezu se nekopírují. Vrátí id kopie.',
   group: 'Řezy a pohledy',
   params: S.object({ sectionId: S.id, name: { type: 'string' } }, ['sectionId']),
   run(model, p, ctx) {
     const src = sectionOf(model, p.sectionId);
     const all = Object.values(model.sections);
-    const marks = all.filter((s) => s.kind === src.kind).map((s) => s.mark);
-    const mark = (src.kind === 'section' ? nextSectionMark : nextElevationMark)(marks);
+    const mark = nextMarkFor(model, src.kind, src.purpose);
     const name =
       p.name?.trim() ||
       copyName(

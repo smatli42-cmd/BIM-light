@@ -52,5 +52,12 @@ describe(`AI scénář: ${P} / strom vrstev a účel řezů`, () => {
     c.ai.call('section.setPurpose', { sectionIds: [furn], purpose: 'building' });
     expect(node('ann.sectionMarks.building').count).toBe(2);
     expect(node('ann.sectionMarks.furniture').count).toBe(0);
+
+    // Řez nábytku vzniklý před ním nepokazil řadu: po změně účelu má další písmeno, AI ho může přepsat.
+    type Row = { id: string; mark: string; duplicateMark: boolean };
+    const row = () => must(c.ai.call<Row[]>('section.list', {}).find((r) => r.id === furn));
+    expect(row().mark).toBe('B');
+    c.ai.call('section.setMark', { sectionId: furn, mark: 'A' });
+    expect(row()).toMatchObject({ mark: 'A', duplicateMark: true });
   });
 });

@@ -357,3 +357,9 @@ fieldset.plain {
   text-align: left;
   border-bottom: 1px solid var(--line);
 }
+/* Hláška u pole (duplicitní označení řezu): upozornění, ne zákaz. */
+.ib-warn {
+  margin: 2px 0 6px;
+  font-size: 0.9em;
+  color: var(--warn, #c25e00);
+}

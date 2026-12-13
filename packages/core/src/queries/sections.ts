@@ -1,6 +1,7 @@
 // Dotaz na řezy a pohledy pro AI, Obsah a 3D okno („Řez A / Řez B“ ve 3D: rovina `cutPlane3d`).
 import { sectionOf } from '../commands/section/section.ts';
 import { S } from '../commands/schema.ts';
+import { duplicateMarks } from '../section/marks.ts';
 import { sectionContent } from '../section/content.ts';
 import { sectionPickAt, sectionPickBox } from '../section/pick.ts';
 import { effectiveFrame, sectionCutPlane3d } from '../section/frame.ts';
@@ -12,6 +13,7 @@ export const sectionList = defineQuery<Record<string, never>, unknown>({
   label: 'Řezy a pohledy',
   description:
     'Řezy a pohledy (fasády) projektu: id, druh (section = řez, elevation = pohled), název, označení, ' +
+    'účel (building / furniture / fixtures), duplicateMark = stejné označení má jiný řez téže řady, ' +
     'čára (points v mm, jogged = zalomený), směr pohledu (left / right od směru čáry) a vektor look, ' +
     'šířka výkresu, styl řezu (presetId, presetName), účinná hloubka depth a vzdálená oblast farClip ' +
     '(mm, null = neomezená / vypnuto), vrstva značky, rozsah výšky (null = celá budova), měřítko, styl ' +
@@ -29,6 +31,8 @@ export const sectionList = defineQuery<Record<string, never>, unknown>({
         kind: s.kind,
         name: s.name,
         mark: s.mark,
+        purpose: s.purpose ?? 'building',
+        duplicateMark: duplicateMarks(m, s).length > 0,
         points: s.points,
         jogged: s.points.length > 2,
         presetId: s.presetId,

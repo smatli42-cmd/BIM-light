@@ -1,7 +1,7 @@
 // Info box řezu (podle Arditu): nástroj Řez = „Výchozí nastavení nových prvků“ (Instance / Styl, styl řezu,
 // vrstva, geometrická metoda, hloubka, vzdálená oblast); vybraný řez = totéž nad řezem + název, směr,
 // měřítko, otevření okna řezu a smazání. Vše se mění příkazy (section.update, sectionPreset.*).
-import { purposeForStyle, type Section as SectionData } from '@bim-light/core';
+import { duplicateMarks, purposeForStyle, type Section as SectionData } from '@bim-light/core';
 import { sectionDefaults, setSectionDefaults } from '../../session/section-defaults.ts';
 import { flag } from '../../flags.ts';
 import { openSection } from '../../session/section-windows.ts';
@@ -91,10 +91,36 @@ function CabinetChains({ s, sec }: { s: Session; sec: SectionData }) {
   );
 }
 
-/** Vrstva značky a účel řezu (Anotace › Značky řezů › účel). */
+/** Označení ve značce; stejné v téže řadě (účelu) jen hlásí, nezakáže (pokyn uživatele 2026-12-13). */
+function MarkInput({ s, sec }: { s: Session; sec: SectionData }) {
+  const dup = duplicateMarks(s.model, sec)[0];
+  return (
+    <>
+      <label>
+        Označení
+        <input
+          data-testid="section-mark"
+          value={sec.mark}
+          onChange={(e) => {
+            const mark = e.currentTarget.value.trim();
+            if (mark) s.run('section.setMark', { sectionId: sec.id, mark });
+          }}
+        />
+      </label>
+      {dup && (
+        <p class="ib-warn" data-testid="section-mark-duplicate">
+          Označení {sec.mark} už má {dup.name} – řezy mají jít za sebou bez opakování.
+        </p>
+      )}
+    </>
+  );
+}
+
+/** Označení, vrstva značky a účel řezu (Anotace › Značky řezů › účel). */
 function MarkFields({ s, sec }: { s: Session; sec: SectionData }) {
   return (
     <>
+      <MarkInput s={s} sec={sec} />
       <LayerSelect
         s={s}
         value={sec.annotationLayerId}

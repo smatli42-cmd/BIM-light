@@ -7,8 +7,6 @@ import { SECTION_LAYER } from '../../style/presets/defaults.ts';
 import { SECTION_PURPOSES, type SectionPurpose } from '../../style/types.ts';
 import {
   DEFAULT_SECTION_SCALE,
-  nextElevationMark,
-  nextSectionMark,
   SECTION_DIRECTIONS,
   type Section,
   type SectionDirection,
@@ -16,6 +14,7 @@ import {
   type SectionRange,
 } from '../../section/types.ts';
 import { elevationName } from '../../section/elevations.ts';
+import { nextMarkFor, sectionNameOf } from '../../section/marks.ts';
 import { styleOf } from '../lookup.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { fail } from '../types.ts';
@@ -51,7 +50,11 @@ export const SECTION_PROPS: Record<string, JsonSchema> = {
   ),
   scale: S.number('měřítko (jmenovatel, 100 = 1:100)', { exclusiveMinimum: 0 }),
   styleId: S.id,
-  mark: { type: 'string', description: 'označení ve značce (A, B…)' },
+  mark: {
+    type: 'string',
+    description:
+      'označení ve značce; výchozí další volné v řadě účelu (stavební A, B…, nábytek N1…, zařizovací Z1…)',
+  },
   purpose: S.enumOf(
     SECTION_PURPOSES,
     'účel podle oboru: building = stavební (výchozí), furniture = nábytek, fixtures = zařizovací předměty',
@@ -115,11 +118,6 @@ export function pointsFrom(p: SectionShape, old?: readonly Vec2[]): Vec2[] {
   return pts;
 }
 
-const usedMarks = (m: Model, kind: SectionKind) =>
-  Object.values(m.sections)
-    .filter((s) => s.kind === kind)
-    .map((s) => s.mark);
-
 /** Výchozí skupina anotací značky: „Řezy a pohledy“, jinak výchozí skupina stylu. */
 const defaultLayer = (m: Model, fallback: Id): Id =>
   m.display.layers[SECTION_LAYER.id] ? SECTION_LAYER.id : fallback;
@@ -132,7 +130,7 @@ function lookOf(points: readonly Vec2[], direction: SectionDirection): Vec2 {
 
 /** Výchozí název: řez podle písmene („Řez A“), pohled podle světové strany fasády („Pohled jižní“). */
 function defaultName(m: Model, kind: SectionKind, mark: string, pts: Vec2[], dir: SectionDirection) {
-  if (kind === 'section') return `Řez ${mark}`;
+  if (kind === 'section') return sectionNameOf(mark);
   return pts.length >= 2 ? elevationName(m, lookOf(pts, dir)) : `Pohled ${mark}`;
 }
 
@@ -145,8 +143,7 @@ export function newSection(
 ): Section {
   const styleId = p.styleId ?? Object.values(m.views)[0]?.styleId ?? '';
   const style = styleOf(m, styleId);
-  const next = kind === 'section' ? nextSectionMark : nextElevationMark;
-  const mark = p.mark ?? next(usedMarks(m, kind));
+  const mark = p.mark ?? nextMarkFor(m, kind, p.purpose);
   const points = pointsFrom(p);
   const direction = p.direction ?? 'left';
   if (kind === 'elevation' && points.length !== 2) fail('invalid', 'Pohled má rovnou čáru (2 body)');

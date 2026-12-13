@@ -6,6 +6,7 @@ import type { Model } from '../../model/types.ts';
 import { omitIds } from '../../model/update.ts';
 import { SECTION_KINDS, type Section, type SectionKind } from '../../section/types.ts';
 import { S } from '../schema.ts';
+import { withMark } from '../../section/marks.ts';
 import { checkPhaseFilter } from '../view/phase.ts';
 import { defineCommand, fail } from '../types.ts';
 import { checkSection, newSection, pointsFrom, SECTION_PROPS, type SectionShape } from './shape.ts';
@@ -65,10 +66,11 @@ export const sectionUpdate = defineCommand<UpdateParams>({
     const next: Section = {
       ...s,
       ...patch,
+      mark: s.mark,
       points: pointsFrom(p, s.points),
       ...(restyled ? { local: {} } : {}),
     };
-    return { model: putSection(model, checkSection(model, next)) };
+    return { model: putSection(model, checkSection(model, p.mark ? withMark(next, p.mark.trim()) : next)) };
   },
 });
 

@@ -87,3 +87,19 @@ test('výběr řezu: klik na čáru, úchyt konce prodlouží, dvojklik otevře 
   await page.keyboard.press('Delete');
   await expect.poll(async () => (await sections(page)).length).toBe(0);
 });
+
+test('pokyn uživatele 2026-12-13: označení řezu přepsat v info boxu, duplicita v řadě je jen hláška', async ({
+  page,
+}) => {
+  await run(page, 'section.create', { start: { x: 0, y: 0 }, end: { x: 5000, y: 0 }, purpose: 'furniture' });
+  await run(page, 'section.create', { start: { x: 0, y: 2000 }, end: { x: 5000, y: 2000 } });
+  await clickAt(page, 2500, 2000);
+  // Stavební řez po řezu nábytku je A (nábytek má vlastní řadu N1).
+  await expect(page.getByTestId('section-mark')).toHaveValue('A');
+  await page.getByTestId('section-mark').fill('C');
+  await page.getByTestId('section-mark').press('Enter');
+  await expect(page.getByTestId('section-name')).toHaveValue('Řez C');
+  await expect(page.getByTestId('section-mark-duplicate')).toHaveCount(0);
+  await run(page, 'section.create', { start: { x: 0, y: 4000 }, end: { x: 5000, y: 4000 }, mark: 'C' });
+  await expect(page.getByTestId('section-mark-duplicate')).toContainText('Řez C');
+});
