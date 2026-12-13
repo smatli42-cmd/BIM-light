@@ -3,7 +3,7 @@
 // a prostřední tlačítko posouvají a zoomují, Delete smaže vybranou kresbu, Ctrl+Z / Ctrl+Y Zpět a Znovu.
 // Nástroj Kóta a výběr kót: block-dims-input.ts; tracker u kurzoru ukazuje souřadnice a délku kreslené čáry.
 import { flag } from '../../flags.ts';
-import { arrowDir, nudgeDrafts, nudgeStep, NUDGE_SMALL } from './nudge.ts';
+import { arrowDir, lockKey, nudgeDrafts, nudgeStep, NUDGE_SMALL } from './nudge.ts';
 import {
   fillFields,
   keysToLabels,
@@ -172,6 +172,7 @@ export class BlockInput {
     if (e.key === 'Enter' && this.editDim()) return true;
     if (e.key === 'Escape' && this.s.tool.id !== 'select') return (this.s.setTool('select'), true);
     const ids = this.s.selection.drafts.filter((id) => this.s.model.drafts[id]?.owner.kind === 'titleBlock');
+    if (flag('v3b') && lockKey(this.s, ids, e.key, e.shiftKey, e.ctrlKey || e.metaKey)) return true;
     const dir = flag('v3b') ? arrowDir(e.key) : null;
     if (dir && ids.length)
       return (nudgeDrafts(this.s, ids, dir, e.shiftKey ? nudgeStep() : NUDGE_SMALL), true);

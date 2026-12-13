@@ -61,6 +61,8 @@ describe('V3b – kóty v razítku se chytí všude', () => {
         d.shape.kind === 'polyline' &&
         d.id !== s.rectId,
     );
+    // Obrys je zamčený (zámek kresby razítka) – nejdřív odemknout, pak smazat.
+    if (outline) s.run('draft.update', { draftIds: [outline.id], locked: false });
     if (outline) s.run('draft.delete', { draftIds: [outline.id] });
     expect(s.pick(119.6, 12).refs).toEqual([{ kind: 'edge', side: 'right' }]);
     expect(s.pick(0.2, 29.8).refs).toEqual([

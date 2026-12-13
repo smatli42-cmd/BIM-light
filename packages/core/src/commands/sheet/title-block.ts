@@ -64,6 +64,7 @@ export function blockDraft(
   blockId: string,
   shape: DraftShape,
   pen: number,
+  locked = false,
 ): DraftItem {
   const owner = { kind: 'titleBlock' as const, titleBlockId: blockId };
   return {
@@ -74,7 +75,7 @@ export function blockDraft(
     lineType: DRAFT_DEFAULTS.lineType,
     color: null,
     annotationLayerId: draftLayer(m, owner),
-    locked: false,
+    locked,
   };
 }
 
@@ -115,7 +116,8 @@ export const titleBlockCreate = defineCommand<{
       path: { points: pts, bulges: [0, 0, 0, 0], closed: true },
     };
     let m = putBlock(model, b);
-    const d = blockDraft(m, ctx, b.id, outline, g.blockPen);
+    // Obrys je zamčený (připomínka uživatele 2026-12-13): kóta ani tah ho neposune, posune se kresba uvnitř.
+    const d = blockDraft(m, ctx, b.id, outline, g.blockPen, true);
     m = putDraft(m, d);
     if (p.sheetId) m = assignBlock(m, p.sheetId, b.id);
     return { model: m, created: [b.id, d.id] };

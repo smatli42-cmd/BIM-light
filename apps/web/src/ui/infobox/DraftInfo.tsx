@@ -140,7 +140,9 @@ export function DraftSelection({ s }: { s: Session }) {
           checked={first.locked}
           onChange={(e) => upd({ locked: e.currentTarget.checked })}
         />
-        Zamčeno
+        <span title="Zamčenou kresbu kóta ani tah neposune (Shift+Z v editoru razítka a na výkrese)">
+          {first.locked ? '🔒' : '🔓'} Zamčeno
+        </span>
       </label>
       {items.length === 1 && <DraftToWall s={s} d={first} />}
     </Section>

@@ -6,6 +6,8 @@ import { frameRect, type Vec2 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import type { RenderContext } from '../../render/primitives.ts';
 import type { Session } from '../../session/session.ts';
+import { flag } from '../../flags.ts';
+import { lockKey } from './nudge.ts';
 import { PaperDraft } from './paper-draft.ts';
 
 export class SheetDrafts {
@@ -47,6 +49,7 @@ export class SheetDrafts {
     if (e.key === 'Escape' && this.s.tool.id !== 'select') return (this.s.setTool('select'), true);
     const mine = new Set(this.draft.items().map((d) => d.id));
     const ids = this.s.selection.drafts.filter((id) => mine.has(id));
+    if (flag('v3b') && lockKey(this.s, ids, e.key, e.shiftKey, e.ctrlKey || e.metaKey)) return true;
     if ((e.key === 'Delete' || e.key === 'Backspace') && ids.length) {
       this.s.run('selection.delete', { draftIds: ids });
       return true;

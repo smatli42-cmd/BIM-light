@@ -30,6 +30,17 @@ const ARROWS: Readonly<Record<string, NudgeDir>> = {
 /** Směr šipky na klávesnici (null = jiná klávesa). */
 export const arrowDir = (key: string): NudgeDir | null => ARROWS[key] ?? null;
 
+/**
+ * Shift+Z zamkne / odemkne vybranou kresbu (připomínka uživatele 2026-12-13, Revit Pin): zamčenou kótu ani tah
+ * neposune. Všechny zamčené → odemkne, jinak zamkne. True = klávesa zpracovaná.
+ */
+export function lockKey(s: Session, draftIds: readonly string[], key: string, shift: boolean, ctrl: boolean) {
+  if (!draftIds.length || !shift || ctrl || key.toLowerCase() !== 'z') return false;
+  const locked = !draftIds.every((id) => s.model.drafts[id]?.locked);
+  s.run('draft.update', { draftIds: [...draftIds], locked });
+  return true;
+}
+
 /** Posune položky 2D kresby o `by` mm ve směru `dir` (jeden krok Zpět). */
 export function nudgeDrafts(s: Session, draftIds: readonly string[], dir: NudgeDir, by: number) {
   if (!draftIds.length) return;
