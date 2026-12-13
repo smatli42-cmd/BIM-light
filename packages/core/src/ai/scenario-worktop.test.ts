@@ -85,6 +85,22 @@ describe(`AI scénář: ${P} / pracovní deska`, () => {
       orient: 'horizontal',
       place: 'top',
     });
+    // RK2 (připomínka 2026-12-13, 2. kolo): úchytku AI najde v cabinet.parts › handles (kvádr čela); výřez
+    // v zádech dá od hran dílce jako v desce (cutout.add na dílec, cutout.place od levé a spodní hrany).
+    type Parts = { handles: { frontId: string; box: unknown }[] }[];
+    expect(
+      must(c.ai.call<Parts>('cabinet.parts', { cabinetId: must(cabs[0]) })[0]).handles.length,
+    ).toBeGreaterThan(0);
+    const k1 = must(
+      c.ai.call<{ boards: { id: string; role: string }[] }[]>('cabinet.list', {
+        cabinetId: must(cabs[0]),
+      })[0],
+    );
+    const back = must(k1.boards.find((x) => x.role === 'back'));
+    const bh = { cabinetId: must(cabs[0]), boardId: back.id };
+    const [bc] = c.ai.call<string[]>('cutout.add', { ...bh, x: 200, y: 200, width: 100, depth: 80 });
+    c.ai.call('cutout.place', { ...bh, cutoutId: must(bc), left: 60, front: 120 });
+    expect(c.ai.call('cutout.gaps', { ...bh, cutoutId: must(bc) })).toMatchObject({ left: 60, front: 120 });
 
     c.ai.call('selection.delete', { cabinetIds: [must(cabs[2])] });
     [w] = c.ai.call<WorktopRow[]>('worktop.list', { worktopId: id });

@@ -1,7 +1,7 @@
 // Přichycení výřezu při tažení v půdorysu (připomínka uživatele 2026-12-13 / 2): hrana nebo osa výřezu se
 // přichytí k hraně desky, k bokům a ose skříňky a k hranám a osám jiných výřezů – v soustavě výřezu (skříňka
-// pod ním), každá osa zvlášť. Jen počítá; posun dělá cutout.update / cutout.move.
-import { cabinetBox, cabinetFrame, toLocal, toPlan } from '../cabinet/frame.ts';
+// pod ním; v dílci skříně hrany a osy dílce), každá osa zvlášť. Jen počítá; posun dělá cutout.update / cutout.move.
+import { cabinetBox, cabinetFrame, toLocal, toPlan, type CabinetFrame } from '../cabinet/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { worktopCabinets, worktopGeometry } from '../worktop/geometry.ts';
@@ -19,7 +19,7 @@ function targets(m: Model, h: CutoutHostRef, c: Cutout) {
   const xs: Line[] = [];
   const ys: Line[] = [];
   const w = h.worktopId ? m.worktops?.[h.worktopId] : undefined;
-  if (!w) return { f, xs, ys };
+  if (!w) return boardTargets(m, h, c, f, xs, ys);
   for (const o of worktopGeometry(m, w)?.outline ?? [])
     o.outer.forEach((p) => {
       const l = toLocal(f, p);
@@ -36,7 +36,25 @@ function targets(m: Model, h: CutoutHostRef, c: Cutout) {
     xs.push({ at: a, label: 'bok skříňky' }, { at: b, label: 'bok skříňky' });
     xs.push({ at: (a + b) / 2, label: 'osa skříňky' });
   }
-  for (const o of w.cutouts ?? []) {
+  otherCutouts(f, w.cutouts ?? [], c, xs, ys);
+  return { f, xs, ys };
+}
+
+/** Dílec skříně (standard-rucni-kresleni RK2): hrany a osy dílce, hrany a osy jeho jiných výřezů. */
+function boardTargets(m: Model, h: CutoutHostRef, c: Cutout, f: CabinetFrame, xs: Line[], ys: Line[]) {
+  const b = m.cabinets?.[h.cabinetId ?? '']?.boards.find((x) => x.id === h.boardId);
+  if (b) {
+    xs.push({ at: 0, label: 'hrana dílce' }, { at: b.length, label: 'hrana dílce' });
+    xs.push({ at: b.length / 2, label: 'osa dílce' });
+    ys.push({ at: 0, label: 'hrana dílce' }, { at: b.width, label: 'hrana dílce' });
+    ys.push({ at: b.width / 2, label: 'osa dílce' });
+    otherCutouts(f, b.cutouts ?? [], c, xs, ys);
+  }
+  return { f, xs, ys };
+}
+
+function otherCutouts(f: CabinetFrame, cs: readonly Cutout[], c: Cutout, xs: Line[], ys: Line[]) {
+  for (const o of cs) {
     if (o.id === c.id) continue;
     const k = cutoutBounds(f, o);
     xs.push({ at: k.x0, label: 'hrana výřezu' }, { at: k.x1, label: 'hrana výřezu' });
@@ -44,7 +62,6 @@ function targets(m: Model, h: CutoutHostRef, c: Cutout) {
     ys.push({ at: k.y0, label: 'hrana výřezu' }, { at: k.y1, label: 'hrana výřezu' });
     ys.push({ at: (k.y0 + k.y1) / 2, label: 'osa výřezu' });
   }
-  return { f, xs, ys };
 }
 
 /** Nejbližší přichycení jedné osy: hrany a osa výřezu (posunuté o `d`) k přímkám do `tol`. */

@@ -58,16 +58,32 @@ export function drawWallOutlines(
     }
 }
 
-function drawSnap(ctx: Ctx, s: Session, o: Overlay) {
-  if (!o.snap) return;
-  const p = s.viewport.toScreen(o.snap.point);
+/**
+ * Značka přichycení (světle modrý čtvereček) s popiskem v px – jedna funkce pro všechny plochy
+ * (standard-rucni-kresleni 2.11: půdorys, editor skříně…).
+ */
+export function drawSnapMark(ctx: Ctx, p: Vec2, label: string | null) {
   ctx.strokeStyle = AUX;
   ctx.lineWidth = 1.5;
   ctx.strokeRect(p.x - 5, p.y - 5, 10, 10);
-  if (!o.snap.label) return;
+  if (!label) return;
   ctx.font = `${uiPx(12)}px system-ui, sans-serif`;
   ctx.fillStyle = AUX;
-  ctx.fillText(o.snap.label, p.x + 10, p.y - 10);
+  ctx.fillText(label, p.x + 10, p.y - 10);
+}
+
+/** Tečkovaná světle modrá vodítka v px (standard 2.5) – jedna funkce pro všechny plochy. */
+export function drawGuideLines(ctx: Ctx, lines: readonly (readonly [Vec2, Vec2])[]) {
+  ctx.save();
+  ctx.setLineDash([2, 3]);
+  ctx.strokeStyle = AUX_LIGHT;
+  ctx.lineWidth = 1;
+  for (const [a, b] of lines) seg(ctx, a, b);
+  ctx.restore();
+}
+
+function drawSnap(ctx: Ctx, s: Session, o: Overlay) {
+  if (o.snap) drawSnapMark(ctx, s.viewport.toScreen(o.snap.point), o.snap.label);
 }
 
 /** Šedá rozpracovaného zbytku (barva rozhraní, ne kresby modelu). */
