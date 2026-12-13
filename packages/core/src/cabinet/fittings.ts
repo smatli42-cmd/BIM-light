@@ -189,3 +189,13 @@ export const nextFittingId = (fs: readonly Pick<CabinetFitting, 'id'>[] = []) =>
 /** Id kování ve výběru editoru (`fit:<id>`). */
 export const FITTING_PREFIX = 'fit:';
 export const isFittingId = (id: string) => id.startsWith(FITTING_PREFIX);
+
+/** Id výběru kování z klíče tělesa (`fit:k1:0.1` → `fit:k1`). */
+export const fittingPickId = (solidId: string) => solidId.split(':').slice(0, 2).join(':');
+
+/** Obálka celého kování podle id výběru `fit:<id>` (null = kování už není). */
+export function fittingBox(c: Cabinet, pickId: string): LocalBox | null {
+  const f = c.fittings?.find((x) => FITTING_PREFIX + x.id === pickId);
+  const boxes = f ? fittingBoxes(c, f).flat() : [];
+  return boxes.length ? itemBox(boxes) : null;
+}

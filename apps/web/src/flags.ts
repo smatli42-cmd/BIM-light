@@ -33,6 +33,13 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
+    name: 'e4abc',
+    description:
+      'nábytek E4a–c: police nástěnná a plovoucí, korpus bez zad, šatní deska s háčky a zrcadlem, prosklená dvířka',
+    owner: 'nabytek',
+    until: '2026-12-31',
+  },
+  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',

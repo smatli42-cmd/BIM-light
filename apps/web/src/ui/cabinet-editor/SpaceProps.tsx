@@ -15,6 +15,8 @@ import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num, Pick } from '../stair/StairFields.tsx';
 import { HandlePlace } from './HandlePlace.tsx';
+import { GlazingProps } from './GlazingProps.tsx';
+import { flag } from '../../flags.ts';
 
 const FRONTS = [
   ['none', 'otevřená'],
@@ -107,6 +109,7 @@ export function SpaceProps({ s, c, paths }: { s: Session; c: Cabinet; paths: rea
       {leaf && <Summary c={c} path={first} />}
       {leaf && <DrawerDepth s={s} c={c} path={first} />}
       {leaf && <HandlePlace s={s} c={c} path={first} />}
+      {leaf && flag('e4abc') && <GlazingProps s={s} c={c} path={first} />}
       <Size s={s} c={c} path={first} />
     </div>
   );

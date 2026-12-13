@@ -48,8 +48,12 @@ export const cabinetSetBoard = defineCommand<
     },
     ['cabinetId', 'boardId'],
   ),
-  run(model, { cabinetId, boardId, useRole, locked, ...p }) {
-    const c = cabinetOf(model, cabinetId);
+  run(model0, { cabinetId, boardId, useRole, locked, ...p }, ctx) {
+    // Nová role sklo / zrcadlo / obkladová deska načte materiál role z knihovny (E4b – skleněná police).
+    const got = p.role
+      ? withRoleMaterial(model0, cabinetOf(model0, cabinetId), p.role, ctx.newId)
+      : { model: model0, cabinet: cabinetOf(model0, cabinetId) };
+    const [model, c] = [got.model, got.cabinet];
     const b = c.boards.find((x) => x.id === boardId) ?? fail('not-found', `Dílec ${boardId} ve skříni není`);
     checkMaterial(model, p.materialId);
     const edited = LOCKING_FIELDS.some((k) => p[k] !== undefined);

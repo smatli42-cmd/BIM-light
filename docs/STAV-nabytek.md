@@ -4,6 +4,8 @@ Zadání: `docs/navrh-nabytek-na-miru.md` (varianta A, etapy N1–N4). Pokyn už
 s nabytkem protoze dokud to neuvidim tak nebudu vedet jestli je to dobre“ – otevírání jako u oken (kap. 5).
 Funkce za přepínačem `?flags=nabytek`, náhled `nahledy/nabytek` (…/nahled/nabytek/), scéna `?ukazka=nabytek`.
 
+E4a–c (police, šatní deska, prosklená dvířka): `docs/STAV-nabytek-e4abc.md`.
+
 ## N1a – skříň z dílců (hotovo, ke schválení)
 
 Akceptační list:

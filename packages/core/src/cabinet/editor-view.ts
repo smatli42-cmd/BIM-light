@@ -14,6 +14,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import { editorCutOf } from './editor-cut.ts';
 import { editorBoardsAt } from './editor-pick.ts';
 import { cabinetSolids } from './solids.ts';
+import { fittingPickId, isFittingId } from './fittings.ts';
 import type { Section } from '../section/types.ts';
 import { cabinetBox, cabinetFrame, toPlan } from './frame.ts';
 import type { Cabinet } from './types.ts';
@@ -125,15 +126,17 @@ export function editorBoardRects(
   const by = new Map<string, { u: number[]; z: number[]; d: number[] }>();
   for (const x of cabinetSolids(m, c)) {
     // Kování ne; šatní tyč ano – jde vybrat jako dílec (připomínka uživatele 2026-12-11 / 10).
-    if (x.boardId === 'cover' || (x.boardId.includes(':') && !isRailId(x.boardId))) continue;
-    const acc = by.get(x.boardId) ?? { u: [], z: [], d: [] };
+    // Kování na dílcích (E4b) se vybírá celé (`fit:<id>`), ne po položkách.
+    const id = isFittingId(x.boardId) ? fittingPickId(x.boardId) : x.boardId;
+    if (id === 'cover' || (id.includes(':') && !isRailId(id) && !isFittingId(id))) continue;
+    const acc = by.get(id) ?? { u: [], z: [], d: [] };
     for (const p of x.faces.flat()) {
       const q = toFrame(f, p);
       acc.u.push(q.u);
       acc.d.push(q.d);
       acc.z.push(p.z);
     }
-    by.set(x.boardId, acc);
+    by.set(id, acc);
   }
   return [...by]
     .map(([boardId, a]) => {

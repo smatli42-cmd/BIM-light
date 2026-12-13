@@ -221,3 +221,31 @@ describe(`${P} bod 3 (E4c)`, () => {
     );
   });
 });
+
+describe(`${P} bod 2 – tah na líci desky (standard-rucni-kresleni 2.3–2.12)`, () => {
+  it(`${P} bod 2: řada háčků se přichytí na střed desky a ukáže odstupy; Alt = po 1 mm`, async () => {
+    const { faceDrag, faceTargetAt } = await import('./face-drag.ts');
+    const { f, id, c } = cab();
+    f.run('cabinet.fromTemplate', { cabinetId: id, template: 'wall-panel' });
+    const t = faceTargetAt(c(), { x: 87, y: 1300 }, 2)!;
+    expect(t).toEqual({ kind: 'fitting', id: 'k1' });
+    // Řada 3 háčků po 140 mm je široká 294 mm; střed desky 1000 → začátek 353.
+    const snap = faceDrag(c(), t, { x: 270, y: 3 }, false, 10)!;
+    expect(snap.command.params).toMatchObject({ x: 353, z: 1300 });
+    expect(snap.label).toMatch(/na střed desky.*od kraje 353 mm · výška 1300 mm/);
+    expect(snap.guides).toHaveLength(1);
+    const free = faceDrag(c(), t, { x: 270, y: 3 }, true, 10)!;
+    expect(free.command.params).toMatchObject({ x: 350, z: 1303 });
+  });
+
+  it(`${P} bod 2: zrcadlo se přichytí k pravé hraně obkladové desky`, async () => {
+    const { faceDrag, faceTargetAt } = await import('./face-drag.ts');
+    const { f, id, c } = cab();
+    f.run('cabinet.fromTemplate', { cabinetId: id, template: 'wall-panel' });
+    const t = faceTargetAt(c(), { x: 700, y: 600 }, 0)!;
+    expect(t).toEqual({ kind: 'board', id: 'd2' });
+    const r = faceDrag(c(), t, { x: 55, y: 0 }, false, 10)!;
+    expect(r.command).toMatchObject({ name: 'cabinet.setBoard', params: { x: 620 } });
+    expect(r.label).toMatch(/k pravé hraně/);
+  });
+});

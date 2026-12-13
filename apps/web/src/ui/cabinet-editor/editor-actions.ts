@@ -5,6 +5,8 @@ import {
   BAR_LENGTHS,
   drawerCount,
   isRailId,
+  isFittingId,
+  FITTING_PREFIX,
   laidSpaces,
   nodeAt,
   railPath,
@@ -76,7 +78,7 @@ export type PaintMode = 'auto' | 'fronts' | 'role' | 'cabinet';
 
 /** Dekor z palety podle režimu; role = role prvního vybraného dílce (bez dílce jen hláška). */
 export function paint(s: Session, c: Cabinet, decor: string, mode: PaintMode) {
-  const boards = pickedBoardsOf(c.id).filter((id) => !isRailId(id));
+  const boards = pickedBoardsOf(c.id).filter((id) => !isRailId(id) && !isFittingId(id));
   const first = c.boards.find((b) => b.id === boards[0]);
   const p =
     mode === 'fronts'
@@ -128,13 +130,16 @@ export function remove(s: Session, c: Cabinet) {
   if (picked.length) {
     // Šatní tyč (rail:…) je kování přihrádky: Delete ji odebere (připomínka uživatele 2026-12-11 / 10).
     const rails = picked.filter(isRailId);
-    const boards = picked.filter((id) => !isRailId(id));
+    // Kování na dílci (fit:…, E4b): Delete ho odebere.
+    const fits = picked.filter(isFittingId).map((id) => id.slice(FITTING_PREFIX.length));
+    const boards = picked.filter((id) => !isRailId(id) && !isFittingId(id));
     const mark = s.editor.mark();
     for (const id of rails) s.run('cabinet.setSpace', { cabinetId: c.id, path: railPath(id), rail: false });
+    if (fits.length) s.run('cabinet.removeFitting', { cabinetId: c.id, fittingIds: fits });
     const r = boards.length
       ? s.run('cabinet.deleteBoards', { cabinetId: c.id, boardIds: boards })
       : { ok: true };
-    if (rails.length + (boards.length ? 1 : 0) > 1) s.editor.squash(mark, 'Smazat');
+    if (rails.length + (boards.length ? 1 : 0) + (fits.length ? 1 : 0) > 1) s.editor.squash(mark, 'Smazat');
     if (r.ok) pickBoard(s, c.id, null);
     return;
   }
