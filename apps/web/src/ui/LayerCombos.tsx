@@ -1,4 +1,4 @@
-// Kombinace vrstev hned pod stromem Vrstev (H1b, ?flags=h1b; pokyn uživatele 13. 12., jako Archicad): uložené
+// Kombinace vrstev hned pod stromem Vrstev (H1b; pokyn uživatele 13. 12., jako Archicad): uložené
 // kombinace nezávislé na stylu. Výběr přepne stavy vrstev aktivního půdorysu (pohled si ji pamatuje),
 // „Uložit jako…“ založí novou ze stavů pohledu, Přejmenovat / Přepsat / Smazat mění vybranou. Název se píše
 // do pole, které se ukáže až po volbě (Enter potvrdí, Esc zruší). Hlavní styl v horní liště se tu nikdy

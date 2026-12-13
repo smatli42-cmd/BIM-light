@@ -1,5 +1,5 @@
-// Stav vrstvy Normální / Šedá / Skrytá (etapa H1b, navrh-hladiny-kategorie, ?flags=h1b): levý klik na oko
-// otevře nabídku tří stavů, výběr píše stejný příkaz jako AI (view.setLayerState › mode); bez přepínače staré oko.
+// Stav vrstvy Normální / Šedá / Skrytá (etapa H1b, navrh-hladiny-kategorie): levý klik na oko
+// otevře nabídku tří stavů, výběr píše stejný příkaz jako AI (view.setLayerState › mode).
 import { expect, test, type Page } from './base.ts';
 
 const P = 'navrh-hladiny-kategorie H1b';
@@ -31,7 +31,7 @@ async function pick(page: Page, name: string, mode: string) {
 test(`${P}: oko otevře nabídku Normální / Šedá / Skrytá; tečka u rodiče se skrytou podkategorií`, async ({
   page,
 }) => {
-  await open(page, 'flags=h1b&ukazka=hladiny-sede');
+  await open(page, 'ukazka=hladiny-sede');
   await expect(row(page, 'Desky').getByTestId('layer-eye')).toHaveAttribute('data-mode', 'halftone');
   const walls = row(page, 'Stěny a sloupy');
   // Sloupy skryté v ukázce → u oka rodiče tečka.
@@ -46,7 +46,7 @@ test(`${P}: oko otevře nabídku Normální / Šedá / Skrytá; tečka u rodiče
 });
 
 test(`${P}: nabídka oka se zavře na Esc i klikem mimo, nic nezmění`, async ({ page }) => {
-  await open(page, 'flags=h1b&ukazka=hladiny-sede');
+  await open(page, 'ukazka=hladiny-sede');
   const eye = row(page, 'Desky').getByTestId('layer-eye');
   await eye.click();
   await expect(page.getByTestId('layer-mode-menu')).toBeVisible();
@@ -56,12 +56,4 @@ test(`${P}: nabídka oka se zavře na Esc i klikem mimo, nic nezmění`, async (
   await page.getByTestId('layers-search').click();
   await expect(page.getByTestId('layer-mode-menu')).toHaveCount(0);
   await expect(eye).toHaveAttribute('data-mode', 'halftone');
-});
-
-test(`${P}: bez ?flags=h1b zůstává v panelu staré oko a Uložit jako styl`, async ({ page }) => {
-  await open(page, 'ukazka=hladiny-sede');
-  await expect(row(page, 'Desky').getByTestId('layer-eye')).toBeVisible();
-  await expect(page.getByTestId('layer-mode-menu')).toHaveCount(0);
-  await expect(page.getByTestId('layer-combos')).toHaveCount(0);
-  await expect(page.getByTestId('save-style')).toBeVisible();
 });

@@ -15,7 +15,7 @@ import type { Model } from '../model/types.ts';
 import { openingOutline } from '../opening/draw.ts';
 import { railingGeometry } from '../railing/geometry.ts';
 import { roofGeometry } from '../roof/planes.ts';
-import { selectableRoomOutlines } from '../room/pick.ts';
+import { selectableRoomStamps } from '../room/pick.ts';
 import type { ElementKind } from '../rules/cross-rules.ts';
 import { itemsOfKind, type KindRecords } from '../rules/items.ts';
 import { selectableSlabOpenings } from '../slab-opening/pick.ts';
@@ -106,7 +106,7 @@ export const BOX_PICKERS: Readonly<Record<SelectionKey, BoxPicker>> = {
       .filter((o) => c.take(o.outline))
       .map((o) => o.id),
   roomIds: (c) =>
-    selectableRoomOutlines(c.model, c.view)
+    selectableRoomStamps(c.model, c.view)
       .filter((r) => c.take(r.outline))
       .map((r) => r.id),
   // Elektro prvek: střed značky v půdorysu.

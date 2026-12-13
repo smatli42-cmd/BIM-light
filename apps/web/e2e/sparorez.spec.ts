@@ -13,7 +13,8 @@ async function tiledRoom(page: import('@playwright/test').Page) {
   await page.keyboard.press('n');
   await clickAt(page, 2000, 1500);
   await page.keyboard.press('Escape');
-  await clickAt(page, 1000, 1000);
+  // Místnost se vybírá jen za popisku.
+  await clickAt(page, 2000, 1500);
   await expect.poll(async () => (await selection(page)).rooms.length).toBe(1);
   await page.getByTestId('covering-floor').selectOption({ label: 'Dlažba 600×600 šedá' });
 }

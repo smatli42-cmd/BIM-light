@@ -10,10 +10,10 @@ export const TAB_CARD_SCENE: Sample = {
   kind: 'scena',
   date: '2026-11-30',
   description:
-    'Místnost na podlahové desce, v desce trám, kolem stěny. Zkus: 1) Podrž myš uprostřed místnosti – po ½ s ' +
+    'Místnost na podlahové desce, v desce trám, kolem stěny. Zkus: 1) Podrž myš na popisku místnosti – po ½ s ' +
     'karta „Místnost“. 2) Stiskni Tab – karta se hned přepne na desku pod místností, dole „2 / 2 – Tab další“; ' +
     'Shift+Tab zpět. 3) Klikni – vybere se deska, karta zůstane na ní. 4) Nad trámem Tab projde trám → ' +
-    'místnost → desku (1 / 3, 2 / 3, 3 / 3). 5) Pohyb myší mimo prvek Tab zruší. Stejně v řezu a ve 3D.',
+    'desku (1 / 2, 2 / 2). 5) Pohyb myší mimo prvek Tab zruší. Stejně v řezu a ve 3D.',
   build(c) {
     const storeyId = c.storeyId;
     rect(c, 'Zdivo 300', 6000, 4000);

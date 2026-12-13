@@ -6,7 +6,7 @@ import { pointAt } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { workCounts, workSince } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
-import { roomsAt, roomStampsAt, selectableRoomOutlines } from '../room/pick.ts';
+import { roomsAt, roomStampsAt, selectableRoomStamps } from '../room/pick.ts';
 import type { View } from '../view/types.ts';
 import { allWallGeometry } from '../wall/geometry.ts';
 import { findWall } from '../wall/queries.ts';
@@ -76,7 +76,7 @@ describe('revize 52-3: zásah myší po změně modelu', { timeout: 60_000 }, ()
     expect(roomsAt(m0, view, room.seed)).toContain(room.id);
     const stamp = room.stampAt ?? room.seed;
     expect(roomStampsAt(m0, view, stamp, 5)).toContain(room.id);
-    expect(selectableRoomOutlines(m0, view).some((r) => r.id === room.id)).toBe(true);
+    expect(selectableRoomStamps(m0, view).some((r) => r.id === room.id)).toBe(true);
     // Posun razítka: staré místo už razítko nemá, nové ano; plocha místnosti zůstává.
     const to = { x: stamp.x + 900, y: stamp.y + 700 };
     const m1 = h.run('room.update', { roomId: room.id, stampAt: to });

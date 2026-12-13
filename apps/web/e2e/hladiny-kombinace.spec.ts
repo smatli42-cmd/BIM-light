@@ -1,4 +1,4 @@
-// Kombinace vrstev nezávislé na stylu (etapa H1b, pokyn uživatele 13. 12., ?flags=h1b): pod stromem Vrstev
+// Kombinace vrstev nezávislé na stylu (etapa H1b, pokyn uživatele 13. 12.): pod stromem Vrstev
 // výběr uložených kombinací, Uložit jako… / Přejmenovat / Přepsat / Smazat; styl v horní liště se nemění.
 import { expect, test, type Page } from './base.ts';
 
@@ -6,7 +6,7 @@ const P = 'navrh-hladiny-kategorie H1b / pokyn uživatele 13. 12.';
 
 async function open(page: Page) {
   await page.setViewportSize({ width: 1700, height: 1000 });
-  await page.goto('./?flags=h1b&ukazka=hladiny-sede');
+  await page.goto('./?ukazka=hladiny-sede');
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('tab-layers').click();
 }

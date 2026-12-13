@@ -24,7 +24,7 @@ značka řezu…).
 
 ## Normální, šedá, skrytá
 
-Každý řádek stromu má **tři stavy** (zatím s `?flags=h1b`): **Normální**, **Šedá** a **Skrytá** – jako
+Každý řádek stromu má **tři stavy**: **Normální**, **Šedá** a **Skrytá** – jako
 *Halftone* ve *Visibility/Graphics* Revitu. **Klik na oko** otevře malou nabídku a druhým klikem stav vybereš;
 Esc nebo klik mimo ji zavře, pravý klik na oko je zkratka skrýt / zobrazit. Šedé oko = šedá, přeškrtnuté =
 skrytá; **tečka u oka** = podkategorie mají jiný stav (Normální v nabídce sjednotí celou větev). Šedá vrstva se
@@ -38,7 +38,7 @@ si sada nese ve stylu. Vyber prvek a v info boxu › *Zobrazení* uvidíš, kter
 ## Kombinace vrstev
 
 **Kombinace vrstev** = uložený stav všech vrstev (normální / šedá / skrytá, zámek) pod vlastním názvem – jako
-v Archicadu. Je **nezávislá na stylu** a může jich být kolik chceš (zatím s `?flags=h1b`). Pod stromem je
+v Archicadu. Je **nezávislá na stylu** a může jich být kolik chceš. Pod stromem je
 rozbalovací seznam (je **hned pod stromem**, strom má vlastní posuvník, takže seznam je vždy vidět): výběr přepne vrstvy aktivního půdorysu a pohled si kombinaci zapamatuje (**pohled = styl
 \+ kombinace**); styl v horní liště zůstane. *Výchozí stylu* = kombinace, kterou má styl (Elektro a Nábytek
 v ní mají šedou stavbu); přepnutí stylu vrátí pohled na ni.

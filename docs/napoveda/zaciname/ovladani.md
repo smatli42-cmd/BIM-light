@@ -12,8 +12,9 @@ poradi: 2
 - **Prvky nad sebou** (místnost na desce, trám v desce, prvek ve skupině): **Tab** předvybere další prvek pod
   kurzorem, **Shift+Tab** předchozí. Karta se hned přepne na tento prvek a dole ukáže pořadí, např.
   „2 / 3 – Tab další“; **klik** vybere právě ten prvek. Pohyb myší mimo prvek Tab zruší. Platí v půdorysu,
-  v řezu i ve 3D a v nástrojích, které čekají klik na prvek (Trám). Typicky: najeď na místnost, Tab → deska
-  pod ní, klik → vlastnosti desky.
+  v řezu i ve 3D a v nástrojích, které čekají klik na prvek (Trám). Typicky: najeď na popisku místnosti, Tab →
+  deska pod ní, klik → vlastnosti desky.
+- **Tažení posune vybraný prvek**, i když je nad ním nebo pod ním jiný (klik bez tažení vybírá jako obvykle).
 - Kreslení: klik = bod, další klik = další bod; **Enter** nebo dvojklik dokončí.
 
 ## Výběr rámečkem a Ctrl+A

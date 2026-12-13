@@ -90,9 +90,9 @@ i zvenku **drobně čárkovaně** (obě položky – k pozorovateli i od něj �
 Ve Studii i v Projektu se kreslí všechny značky; volba stylu **Jen hlavní směr** (u položky Směr otevírání
 v pohledu) nechá u otvíravě-sklopného okna jen značku z boku.
 
-- **Ručně:** panel **Vrstvy** → dole „Okna a dveře“ – zaškrtni, co chceš vidět. Změna platí jen v pohledu
-  (styl je „upraveno“); **Uložit jako styl** z ní udělá nový styl. S novým panelem Vrstev (`?flags=h1b`) jsou
-  tyto volby v **Nastavení zobrazení** › skupina Okna a dveře (sloupec *Tento pohled* nebo styl).
+- **Ručně:** panel **Vrstvy** → **Nastavení zobrazení…** › skupina Okna a dveře – zaškrtni, co chceš vidět.
+  Sloupec *Tento pohled* platí jen v pohledu (styl je „upraveno“), sloupec stylu ve všech jeho pohledech;
+  **Uložit jako nový styl…** (⋯ u sloupce *Tento pohled*) z úpravy udělá nový styl.
 - **Slovně přes AI:** popiš, co má být vidět (např. „styl pro stavební povolení: okna s otevíráním, bez
   kování“). AI najde položky dotazem `style.parts`, založí styl `style.create` a nastaví je `style.setParts`.
   Vznikne běžný styl, který dál upravíš ručně.

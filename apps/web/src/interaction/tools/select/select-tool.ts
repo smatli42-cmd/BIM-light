@@ -23,7 +23,8 @@ import { OffsetMode } from './wall-modes.ts';
 import { outlineUnder, pickOutline, PressOutlineMode, pressRoofLine, roofUnder } from './slab-modes.ts';
 import { outlineGripMode, roomLeaderMenu } from './roof-modes.ts';
 import { beamUnder, pressBeam } from './beam-modes.ts';
-import { faceOverlay, flatUnder, pressRoom, roomUnder, stampUnder } from './room-modes.ts';
+import { holdSelected } from './hold-selected.ts';
+import { faceOverlay, flatUnder, pressRoom, roomFaceUnder, stampUnder } from './room-modes.ts';
 import { withTileOrigin } from './tile-origin-mode.ts';
 import { selectHint } from './select-hint.ts';
 import { openSectionAt, withSectionMarks } from './section-modes.ts';
@@ -59,12 +60,16 @@ export class SelectTool implements Tool {
     const before = selectedIds(this.s);
     const q = p.ctrl && p.button === 0 ? { ...p, shift: true } : p;
     // Po Tabu klik vybere zvýrazněného kandidáta (skupinu nebo jeden prvek), Shift / Ctrl ho přidá.
-    if (q.button === 0 && !this.mode?.active && this.cycle.click(q.shift)) return this.s.changed();
+    if (q.button === 0 && !this.mode?.active && this.cycle.click(q.shift)) {
+      // Tah po Tabu táhne právě zvýrazněný (teď vybraný) prvek.
+      this.mode = holdSelected(this.s, q, () => undefined);
+      return this.s.changed();
+    }
     this.press(q);
     afterPick(this.s, before, q.shift);
   }
 
-  private press(p: PointerInfo) {
+  private press(p: PointerInfo, hold = true) {
     if (this.mode?.active && this.mode.down(p)) return this.cleanup();
     this.mode = null;
     this.petOnClick = null;
@@ -83,6 +88,7 @@ export class SelectTool implements Tool {
     };
     if (this.faceOfSelected(p, onFace)) return;
     if (hit) return this.onHit(hit, p);
+    if (hold && (this.mode = holdSelected(this.s, p, (up) => this.clickAt(p, up)))) return;
     const op = openingUnder(this.s, p);
     const roof = pressRoofLine(this.s, p);
     if (roof !== undefined) return void (this.mode = roof);
@@ -105,10 +111,17 @@ export class SelectTool implements Tool {
     this.mode = pressDraft(this.s, p, true) ?? new BoxMode(this.s, p.screen, p.shift);
   }
 
-  /** Razítko, otvor v desce, místnost, deska (až po stěnách): Shift přidá, klik vybere, tažení posune. */
+  /** Puštění bez tahu nad vybraným prvkem: obyčejný klik v místě stisku. */
+  private clickAt(start: PointerInfo, up: PointerInfo) {
+    this.press(start, false);
+    if (this.mode?.active) this.mode.up(up);
+  }
+
+  /** Popisek místnosti, deska, otvor, nábytek (až po stěnách): Shift přidá, klik vybere, tažení posune. */
   private pressSlab(p: PointerInfo): boolean {
     const hit = outlineUnder(this.s, p);
-    const room = stampUnder(this.s, p) ?? (hit?.kind.match(/hole|railing/) ? null : roomUnder(this.s, p));
+    // Místnost jen za popisku; líc stěny ve vybrané místnosti, když pod kurzorem není jiný prvek.
+    const room = stampUnder(this.s, p) ?? (hit ? null : roomFaceUnder(this.s, p));
     if (room) return ((this.mode = pressRoom(this.s, room, p)), true);
     if (!hit) return false;
     pickOutline(this.s, hit.kind, hit.id, p.shift);

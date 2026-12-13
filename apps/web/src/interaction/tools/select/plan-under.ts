@@ -1,11 +1,11 @@
 // Všechny prvky pod kurzorem v půdorysu v pořadí přednosti kliku (pro Tab a předvýběr; pravidla-interakce:
-// Výběr – Tab): otvor, hrana střechy, trámy, stěny, zábradlí, schodiště, razítko a místnost, otvor v desce,
-// deska, plocha střechy.
+// Výběr – Tab): otvor, hrana střechy, trámy, stěny, zábradlí, schodiště, nábytek, popisek místnosti,
+// otvor v desce, deska, plocha střechy.
 import {
   beamsAt,
   cabinetsAt,
+  itemsAt,
   roofsAt,
-  roomsAt,
   roomStampsAt,
   slabOpeningsAt,
   slabsAt,
@@ -35,8 +35,8 @@ export function allUnder(s: Session, p: PointerInfo): Id[] {
     ...cabinetsAt(m, v, p.world),
     // Pracovní deska (E4e) leží na skříňkách – Tab ji vybere i uvnitř.
     ...worktopsAt(m, v, p.world, px(3), true),
+    ...itemsAt(m, v, p.world),
     ...(rooms ? roomStampsAt(m, v, p.world, px(3)) : []),
-    ...(rooms ? roomsAt(m, v, p.world) : []),
     ...(slabs ? slabOpeningsAt(m, v, p.world, px(2)) : []),
     ...(slabs ? slabsAt(m, v, p.world, px(2)) : []),
     ...(slabs ? roofsAt(m, v, p.world, px(3), true) : []),
