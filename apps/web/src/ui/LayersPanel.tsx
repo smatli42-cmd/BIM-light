@@ -3,7 +3,8 @@
 // Modelové prvky spadají do vrstvy podle kategorie; anotace (kóty) do skupiny anotací. Vrstvy jsou strom
 // (navrh-hladiny-kategorie 4.5, LayerTree.tsx) s oddílem Skupiny anotací.
 // Řídí okno, ve kterém se pracuje (jako Archicad / Revit): je-li aktivní 3D okno, mění vrstvy 3D pohledu
-// (view3d.setLayerState), jinak aktivní půdorys (view.setLayerState). Režim „upravit kombinaci“ (✎ u stylu
+// (view3d.setLayerState); s přepínačem srafy řez / pohled (section.setLayerState) a výkres obkladu
+// (roomElevation.setLayerState) v pracovním okně (H1c, připomínka 13. 12.); jinak aktivní půdorys (view.setLayerState). Režim „upravit kombinaci“ (✎ u stylu
 // v okně Nastavení zobrazení, SP1) píše do kombinace vrstev stylu (layerCombination.setStates).
 import {
   isViewModified,
@@ -16,6 +17,7 @@ import {
 import { useState } from 'preact/hooks';
 import { flag } from '../flags.ts';
 import type { Session } from '../session/session.ts';
+import { activeTabOf, windowSection } from '../session/section-windows.ts';
 import { active3d, is3DFocused } from '../view3d/state.ts';
 import { openDimensionSettings } from './dimension-settings/DimensionSettingsDialog.tsx';
 import { openDisplaySettings } from './display-settings/state.ts';
@@ -27,13 +29,52 @@ import { LayerTree, type TreeTarget } from './LayerTree.tsx';
 interface Target extends TreeTarget {
   readonly view: GraphicView;
   readonly is3d: boolean;
+  /** Řez / pohled nebo výkres obkladu v okně (bez kombinací vrstev a nástrojů půdorysu). */
+  readonly drawing?: 'section' | 'room-elevation';
   reset(): void;
 }
 
 const localIds = (v: GraphicView): ReadonlySet<Id> => new Set(Object.keys(v.local.layerStates ?? {}));
 
+/** Řez / pohled (fasáda) nebo výkres obkladu, který je v pracovním okně (H1c, připomínka 13. 12.). */
+function drawingTarget(s: Session): Target | null {
+  if (!flag('srafy')) return null;
+  const d = s.model.display;
+  const counts = layerCounts(s.model, null);
+  const sec = windowSection(s, s.active);
+  if (sec) {
+    return {
+      view: sec,
+      is3d: false,
+      drawing: 'section',
+      state: (layerId) => layerState(d, sec, layerId),
+      set: (layerId, patch) => s.run('section.setLayerState', { sectionId: sec.id, layerId, ...patch }),
+      setMany: (states) => s.run('section.setLayerStates', { sectionId: sec.id, states }),
+      local: localIds(sec),
+      counts,
+      reset: () => s.run('section.resetLayers', { sectionId: sec.id }),
+    };
+  }
+  const re = s.model.roomElevations[activeTabOf(s, 'roomElevation') ?? ''];
+  if (!re) return null;
+  return {
+    view: re,
+    is3d: false,
+    drawing: 'room-elevation',
+    state: (layerId) => layerState(d, re, layerId),
+    set: (layerId, patch) =>
+      s.run('roomElevation.setLayerState', { roomElevationId: re.id, layerId, ...patch }),
+    setMany: (states) => s.run('roomElevation.setLayerStates', { roomElevationId: re.id, states }),
+    local: localIds(re),
+    counts,
+    reset: () => s.run('roomElevation.resetLayers', { roomElevationId: re.id }),
+  };
+}
+
 function target(s: Session): Target {
   const d = s.model.display;
+  const drawing = !is3DFocused(s) && drawingTarget(s);
+  if (drawing) return drawing;
   if (is3DFocused(s)) {
     const v = active3d(s);
     return {
@@ -126,7 +167,7 @@ export function LayersPanel({ s }: { s: Session }) {
   const style = styleOfView(d, t.view);
   const combo = d.layerCombinations[edit?.comboId ?? style.layerCombinationId];
   const modified = !edit && isViewModified(t.view);
-  const plan = !edit && !t.is3d;
+  const plan = !edit && !t.is3d && !t.drawing;
   const locked = !edit && 'locked' in t.view && t.view.locked === true;
   const h1b = !t.is3d;
   const hatches = h1b && flag('srafy');
@@ -134,14 +175,14 @@ export function LayersPanel({ s }: { s: Session }) {
     <section
       data-testid="layers-panel"
       class={h1b ? 'layers-h1b' : undefined}
-      data-target={edit ? 'combination' : t.is3d ? '3d' : 'plan'}
+      data-target={edit ? 'combination' : t.is3d ? '3d' : (t.drawing ?? 'plan')}
     >
       {edit ? (
         <ComboHead s={s} name={combo?.name ?? ''} styleName={edit.styleName} />
       ) : (
         <h2>
-          Vrstvy{t.is3d ? ' · 3D' : ''} · {combo?.name ?? style.name}
-          {modified ? ' (upraveno)' : ''}
+          {`Vrstvy${t.is3d ? ' · 3D' : ''}${t.drawing ? ` · ${t.view.name}` : ''} · ` +
+            `${combo?.name ?? style.name}${modified ? ' (upraveno)' : ''}`}
         </h2>
       )}
       {modified && (

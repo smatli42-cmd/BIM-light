@@ -61,3 +61,27 @@ test(`${P}: Nastavení zobrazení › Šrafy – vypnutí šraf řezu ve stylu j
   });
   expect(visible).toBe(false);
 });
+
+test(`${P} / připomínka 13. 12.: na otevřené fasádě panel Vrstvy mění stav fasády, ne půdorysu`, async ({
+  page,
+}) => {
+  await open(page, 'flags=srafy&ukazka=srafy');
+  const name = await page.evaluate(
+    () => Object.values(window.__bim!.model().sections).find((s) => s.kind === 'elevation')!.name,
+  );
+  await page.getByTestId('tab-contents').click();
+  await page.getByTestId('ct-project').click();
+  await page.getByTestId(`open-section-${name}`).click();
+  await page.getByTestId('tab-layers').click();
+  await expect(page.getByTestId('layers-panel')).toHaveAttribute('data-target', 'section');
+  await row(page, 'Šrafy').getByTestId('layer-expand').click();
+  await row(page, 'Povrchové šrafy').getByTestId('layer-eye').click();
+  await row(page, 'Povrchové šrafy').getByTestId('layer-mode-hidden').click();
+  const mode = await page.evaluate((n) => {
+    const m = window.__bim!.model();
+    const layer = Object.values(m.display.layers).find((l) => l.key === 'hatches.surface')!;
+    const st = Object.values(m.sections).find((s) => s.name === n)!.local.layerStates?.[layer.id];
+    return st?.visible;
+  }, name);
+  expect(mode).toBe(false);
+});
