@@ -154,3 +154,61 @@ test(`${T}: text na výkrese nástrojem Text, Delete a Zpět; legenda na půdory
   await page.getByTestId('sheet-fit-format').click();
   await expect(page.getByTestId('sheet-format')).toHaveValue('A4');
 });
+
+type Line = { kind: 'line'; a: { x: number; y: number }; b: { x: number; y: number } };
+
+test(`pokyn uživatele 2026-12-13 / kóty v razítku: délka číslem, tracker, kóta od okraje a změna čísla`, async ({
+  page,
+}) => {
+  await openSheet(page, 'S.01');
+  await page.getByTestId('sheet-title-block-edit').click();
+  await expect(page.getByTestId('title-block-editor')).toBeVisible();
+  const blockId = (await model(page)).sheets[
+    Object.values((await model(page)).sheets).find((s) => s.name === 'Studie – půdorys')!.id
+  ]!.titleBlockId;
+  const lines = async () =>
+    Object.values((await model(page)).drafts)
+      .filter((d) => d.owner.titleBlockId === blockId && d.shape.kind === 'line')
+      .map((d) => d.shape as unknown as Line);
+  const before = (await lines()).length;
+
+  // Čára: první bod, směr myší, délka 12 z klávesnice; tracker ukazuje délku i souřadnice.
+  await page.getByTestId('title-block-tool-line').click();
+  const a = await blockPoint(page, 150, 3);
+  await page.mouse.click(a.x, a.y);
+  const dir = await blockPoint(page, 158, 3);
+  await page.mouse.move(dir.x, dir.y, { steps: 3 });
+  await expect(page.getByTestId('title-block-tracker-x')).toBeVisible();
+  await page.keyboard.type('12');
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await lines()).length).toBe(before + 1);
+  const line = (await lines()).at(-1)!;
+  expect(Math.hypot(line.b.x - line.a.x, line.b.y - line.a.y)).toBeCloseTo(12, 1);
+  await page.keyboard.press('Escape');
+
+  // Kóta: levý okraj razítka, začátek čáry, třetí klik umístí kótovací čáru pod razítko.
+  await page.getByTestId('title-block-tool-dim').click();
+  const e = await blockPoint(page, 0, 10);
+  const s = await blockPoint(page, line.a.x, line.a.y);
+  const o = await blockPoint(page, 80, -6);
+  await page.mouse.click(e.x, e.y);
+  await page.mouse.click(s.x, s.y);
+  await page.mouse.move(o.x, o.y, { steps: 3 });
+  await page.mouse.click(o.x, o.y);
+  const dims = () =>
+    model(page).then((x) => Object.keys((x.titleBlocks[blockId] as { dims?: object })?.dims ?? {}).length);
+  await expect.poll(dims).toBe(1);
+
+  // Výběr: dvojklik na kótu → pole s číslem; 100 posune čáru na x = 100 mm od levého okraje.
+  await page.getByTestId('title-block-tool-select').click();
+  await page.mouse.dblclick(o.x, o.y);
+  const input = page.getByTestId('title-block-dim-value');
+  await expect(input).toHaveValue(String(Math.round(line.a.x * 10) / 10).replace('.', ','));
+  await input.fill('100');
+  await input.press('Enter');
+  await expect.poll(async () => (await lines()).at(-1)!.a.x).toBeCloseTo(100, 1);
+
+  // Kóta na výkrese ani v tisku není: po Hotovo se výkres kreslí bez ní (jen v editoru).
+  await page.getByTestId('title-block-done').click();
+  await expect(page.getByTestId('sheet-canvas')).toBeVisible();
+});

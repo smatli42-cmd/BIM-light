@@ -1,5 +1,6 @@
 // Editor razítka (návrh výkresových listů 3.6, V3) = okno jako výkres, jen bez papíru: vlevo nástroje (Výběr,
-// Čára, Obdélník, Šrafa, Text z jádra 2D kresby, Pole, Logo), uprostřed razítko s vyplněnými poli, vpravo panel.
+// Čára, Obdélník, Šrafa, Text z jádra 2D kresby, Kóta, Pole, Logo), uprostřed razítko s vyplněnými poli, vpravo
+// panel. Kóty jsou jen pomůcka editoru (tracker a pole čísla kóty: BlockOverlays.tsx).
 // Nástroj Pole otevře nabídku *Vložit pole* po skupinách (titleBlock.addField); vlastnosti vybrané kresby
 // (text, výška, pero) ukazuje info box vlevo jako u každé 2D kresby.
 import { fieldCatalog, type Sheet, type Vec2 } from '@bim-light/core';
@@ -10,6 +11,7 @@ import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
 import { attachBlockCanvas } from './block-canvas.ts';
 import { BlockInput, type BlockMode } from './block-input.ts';
+import { BlockDimEdit, BlockTracker, type DimEdit } from './BlockOverlays.tsx';
 import { TitleBlockPanel } from './TitleBlockProps.tsx';
 
 interface ToolDef {
@@ -37,6 +39,12 @@ const TOOLS: readonly ToolDef[] = [
     label: 'Text (pole piš {Název pole})',
     tool: 'draftText',
     mode: 'draft',
+  },
+  {
+    key: 'dim',
+    icon: 'dimension',
+    label: 'Kóta: klik na bod nebo okraj, na druhý, třetí klik umístí (jen pomůcka, netiskne se)',
+    mode: 'dim',
   },
   { key: 'field', icon: 'card', label: 'Pole: klik = Vložit pole', mode: 'field' },
   { key: 'logo', icon: 'paper', label: 'Logo: tah = obdélník loga', mode: 'logo' },
@@ -95,7 +103,13 @@ function FieldMenu(p: { s: Session; at: Vec2; pick: (key: string) => void; close
 type Menu = { screen: Vec2; at: Vec2 } | null;
 
 /** Vstup editoru navázaný na plátno; `sheet` čte vždy aktuální výkres. */
-function useBlockInput(s: Session, blockId: string, sheet: Sheet | null, setMenu: (m: Menu) => void) {
+function useBlockInput(
+  s: Session,
+  blockId: string,
+  sheet: Sheet | null,
+  setMenu: (m: Menu) => void,
+  setDim: (d: DimEdit) => void,
+) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [input, setInput] = useState<BlockInput | null>(null);
   const sheetRef = useRef(sheet);
@@ -109,6 +123,7 @@ function useBlockInput(s: Session, blockId: string, sheet: Sheet | null, setMenu
       () => sheetRef.current,
       (screen, at) => setMenu({ screen, at }),
     );
+    i.onDimEdit = (screen, dimId, value) => setDim({ screen, dimId, value });
     setInput(i);
     const off = attachBlockCanvas(canvas, s, i);
     return () => (off(), s.setTool('select'));
@@ -121,10 +136,12 @@ export function TitleBlockEditor(p: { s: Session; blockId: string; sheet: Sheet 
   const { s, blockId } = p;
   const [names, setNames] = useState(false);
   const [menu, setMenu] = useState<Menu>(null);
-  const { ref, input } = useBlockInput(s, blockId, p.sheet, setMenu);
+  const [dim, setDim] = useState<DimEdit>(null);
+  const { ref, input } = useBlockInput(s, blockId, p.sheet, setMenu, setDim);
   const pick = (t: ToolDef) => {
     if (!input) return;
     input.mode = t.mode;
+    input.dims.picks = [];
     s.setTool(t.tool ?? 'select');
     setMenu(null);
   };
@@ -152,6 +169,8 @@ export function TitleBlockEditor(p: { s: Session; blockId: string; sheet: Sheet 
           onContextMenu={(e) => e.preventDefault()}
         />
         {menu && <FieldMenu s={s} at={menu.screen} pick={addField} close={() => setMenu(null)} />}
+        <BlockTracker input={input} />
+        <BlockDimEdit s={s} blockId={blockId} edit={dim} close={() => setDim(null)} />
       </main>
       <TitleBlockPanel s={s} blockId={blockId} names={names} onNames={toggleNames} done={p.done} />
     </div>

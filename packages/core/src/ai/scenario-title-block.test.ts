@@ -52,4 +52,34 @@ describe('AI scénář: razítko (V3)', () => {
     expect(list.blocks.filter((b) => b.builtin).map((b) => b.id)).toEqual(['cz', 'cz-studie']);
     expect(list.items?.map((i) => i.text)).toContain('Měřítko: {Měřítko}');
   });
+
+  it('pokyn uživatele 2026-12-13 / kóty v razítku: AI okótuje čáru od okraje a nastaví přesný rozměr', () => {
+    const c = start();
+    room(c);
+    const [blockId] = c.ai.call<string[]>('titleBlock.create', {
+      name: 'Razítko s kótou',
+      width: 120,
+      height: 30,
+    });
+    const [lineId] = c.ai.call<string[]>('draft.create', {
+      titleBlockId: blockId,
+      shape: { kind: 'line', a: { x: 38, y: 0 }, b: { x: 38, y: 30 } },
+    });
+    const [dimId] = c.ai.call<string[]>('titleBlock.addDim', {
+      titleBlockId: blockId,
+      orientation: 'horizontal',
+      a: { kind: 'edge', side: 'left' },
+      b: { kind: 'draft', draftId: lineId, vertex: 0 },
+      offset: -5,
+    });
+    const before = c.ai.call<Blocks & { dims: { id: string; value: number }[] }>('titleBlock.list', {
+      titleBlockId: blockId,
+    });
+    expect(before.dims.find((d) => d.id === dimId)?.value).toBeCloseTo(38);
+    c.ai.call('titleBlock.setDimValue', { titleBlockId: blockId, dimId, value: 40 });
+    const after = c.ai.call<Blocks & { dims: { id: string; value: number }[] }>('titleBlock.list', {
+      titleBlockId: blockId,
+    });
+    expect(after.dims[0]?.value).toBeCloseTo(40);
+  });
 });

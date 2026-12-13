@@ -132,6 +132,12 @@ V3:
 11. **Nejmenší formát** zkouší formáty v pořadí tabulky, u každého nejdřív dnešní orientaci. Ruční změna
     formátu kresbami nehýbe (jako ve V2); polohu u razítka drží jen *Nejmenší*.
 12. Kresba výkresu (text, čáry) se na papíře nefiltruje vrstvami ani stylem – papír nemá pohled.
+13. **Kóty v razítku** (pokyn uživatele 2026-12-13, Revit – kóty v rodině razítka) = pomocné kóty uložené
+    v razítku (`titleBlock.dims`, vodorovná / svislá mezi úchyty jeho 2D kresby nebo okraji razítka), ne kóty
+    podlaží. Kreslí se jen v editoru (modře), na výkrese ani v tisku ne. Změna čísla posune druhý bod a s ním
+    všechny úchyty položky na stejné souřadnici (čára se posune nebo protáhne, obdélník roztáhne hranou); kóta
+    mezi dvěma okraji se odmítne (mění se rozměr razítka). Smazaná čára smaže i své kóty; duplikát razítka je
+    zkopíruje. Zámek kóty jako v Revitu zatím není. → `sheet/block-dims.test.ts`, e2e.
 
 V2:
 

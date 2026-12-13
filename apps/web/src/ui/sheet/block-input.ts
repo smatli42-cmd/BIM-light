@@ -1,6 +1,7 @@
 // Ovládání editoru razítka (návrh výkresových listů 3.6, V3): 2D nástroje kreslí do razítka (PaperDraft),
 // nástroj Pole klikem otevře nabídku *Vložit pole*, nástroj Logo tahem nakreslí obdélník loga. Kolečko
 // a prostřední tlačítko posouvají a zoomují, Delete smaže vybranou kresbu, Ctrl+Z / Ctrl+Y Zpět a Znovu.
+// Nástroj Kóta a výběr kót: block-dims-input.ts; tracker u kurzoru ukazuje souřadnice a délku kreslené čáry.
 import {
   fillFields,
   keysToLabels,
@@ -9,16 +10,27 @@ import {
   type Sheet,
   type Vec2,
 } from '@bim-light/core';
+import type { TrackerField } from '../../interaction/types.ts';
+import { BlockDims } from './block-dims-input.ts';
 import type { Session } from '../../session/session.ts';
 import { PaperDraft, rectEdges } from './paper-draft.ts';
 import { PaperViewport } from './sheet-render.ts';
 
 /** Režim editoru navíc k nástrojům 2D kresby: nástroj Pole a nástroj Logo. */
-export type BlockMode = 'draft' | 'field' | 'logo';
+export type BlockMode = 'draft' | 'field' | 'logo' | 'dim';
+
+const mm = (n: number) => n.toFixed(1).replace('.', ',');
 
 export class BlockInput {
   readonly v = new PaperViewport();
   readonly draft: PaperDraft;
+  readonly dims: BlockDims;
+  /** Kurzor (obrazovka a mm razítka); null = mimo plátno. */
+  cursor: { screen: Vec2; at: Vec2 } | null = null;
+  /** Dvojklik na kótu: pole pro nové číslo. */
+  onDimEdit: (screen: Vec2, dimId: string, value: number) => void = () => undefined;
+  /** Po každém překreslení (tracker u kurzoru). */
+  onPaint: () => void = () => undefined;
   mode: BlockMode = 'draft';
   /** Ukázat názvy polí místo vyplněných hodnot (*ukázat názvy polí*). */
   names = false;
@@ -38,6 +50,18 @@ export class BlockInput {
       const z = this.size();
       return rectEdges({ x: 0, y: 0, w: z.w, h: z.h }, 'razítko');
     });
+    this.dims = new BlockDims(s, blockId, this.v);
+  }
+
+  /** Tracker u kurzoru: délka / úhel kreslené čáry (číslo z klávesnice), vždy souřadnice x, y v mm. */
+  tracker(): TrackerField[] | null {
+    if (!this.cursor) return null;
+    const p = this.draft.tool?.cur ?? this.cursor.at;
+    const xy = [
+      { label: 'x', value: mm(p.x), active: false },
+      { label: 'y', value: mm(p.y), active: false },
+    ];
+    return [...(this.draft.tool?.tracker() ?? []), ...xy];
   }
 
   size() {
@@ -66,6 +90,8 @@ export class BlockInput {
     const p = this.v.toWorld(screen);
     if (this.mode === 'logo' && button === 0) return void (this.logo = { from: p, to: p });
     if (this.mode === 'field' && button === 0) return this.onField(screen, p);
+    if (this.mode === 'dim') return void (button === 0 ? this.dims.down(p) : this.dims.escape());
+    if (this.selectDim(p, button, shift)) return;
     this.draft.down(p, button, shift, alt);
   }
 
@@ -76,7 +102,9 @@ export class BlockInput {
       return;
     }
     const p = this.v.toWorld(screen);
+    this.cursor = { screen, at: p };
     if (this.logo) return void (this.logo.to = p);
+    if (this.mode === 'dim') return this.dims.move(p);
     this.draft.move(p, shift, alt);
   }
 
@@ -101,7 +129,20 @@ export class BlockInput {
     this.s.run('titleBlock.update', { titleBlockId: this.blockId, logo });
   }
 
+  /** Výběr: klik na kótu ji vybere (kresba se odznačí); true = kóta. */
+  private selectDim(p: Vec2, button: number, shift: boolean): boolean {
+    if (button !== 0 || this.s.tool.id !== 'select') return false;
+    const d = shift ? null : this.dims.hit(p);
+    this.dims.selected = d?.id ?? null;
+    if (d) this.s.selection.only('draftIds', []);
+    return !!d;
+  }
+
   dbl() {
+    const id = this.dims.selected;
+    const value = id ? this.dims.value(id) : null;
+    const at = id ? this.dims.mid(id) : null;
+    if (id && value !== null && at) return this.onDimEdit(this.v.toScreen(at), id, value);
     this.draft.dbl();
   }
 
@@ -114,6 +155,8 @@ export class BlockInput {
     }
     const k = { key: e.key, shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey, alt: e.altKey };
     if (this.draft.key(k)) return true;
+    if (e.key === 'Escape' && this.mode === 'dim') return (this.dims.escape() || (this.mode = 'draft'), true);
+    if ((e.key === 'Delete' || e.key === 'Backspace') && this.dims.remove()) return true;
     if (e.key === 'Escape' && this.s.tool.id !== 'select') return (this.s.setTool('select'), true);
     const ids = this.s.selection.drafts.filter((id) => this.s.model.drafts[id]?.owner.kind === 'titleBlock');
     if ((e.key === 'Delete' || e.key === 'Backspace') && ids.length) {

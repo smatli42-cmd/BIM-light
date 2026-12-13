@@ -23,6 +23,7 @@ function painter(canvas: HTMLCanvasElement, s: Session, input: BlockInput): () =
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     canvas.dataset['view'] = JSON.stringify({ s: input.v.s, ox: input.v.ox, oy: input.v.oy });
     paintBlock(ctx, s, input);
+    input.onPaint();
   };
 }
 
@@ -43,6 +44,7 @@ function mouseHandlers(canvas: HTMLCanvasElement, input: BlockInput, schedule: (
       schedule()
     ),
     dblclick: () => (input.dbl(), schedule()),
+    mouseleave: () => ((input.cursor = null), schedule()),
   };
   const onWin: Handlers = {
     mousemove: (e: MouseEvent) => (input.move(at(e), e.shiftKey, e.altKey), schedule()),

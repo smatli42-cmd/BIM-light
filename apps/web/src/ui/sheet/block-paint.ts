@@ -1,6 +1,8 @@
 // Vykreslení editoru razítka (V3): stůl, bílý papír razítka, jeho 2D kresba s vyplněnými poli (nebo názvy
-// polí), logo, prázdná pole zvýrazněná (jen obrazovka), obdélník loga a náhled kreslení. Kresba je z jádra.
+// polí), logo, prázdná pole zvýrazněná (jen obrazovka), obdélník loga, pomocné kóty (modře – na výkres nejdou)
+// a náhled kreslení. Kresba je z jádra.
 import {
+  drawBlockDim,
   drawPaperDraft,
   infoValue,
   sheetLook,
@@ -10,7 +12,8 @@ import {
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { PAPER_BG } from '../../render/paper.ts';
-import { drawDrawing, type RenderContext } from '../../render/primitives.ts';
+import { AUX, SELECT } from '../../render/overlay.ts';
+import { drawDrawing, drawPrimitive, type RenderContext } from '../../render/primitives.ts';
 import type { BlockInput } from './block-input.ts';
 import { paintImages } from './paper-images.ts';
 
@@ -62,6 +65,26 @@ function paintLogo(ctx: CanvasRenderingContext2D, s: Session, input: BlockInput)
   }
 }
 
+/** Pomocné kóty razítka, vybraná kóta, náhled nové kóty a vybrané body nástroje Kóta. */
+function paintDims(r: RenderContext, s: Session, input: BlockInput) {
+  const b = s.model.titleBlocks[input.blockId];
+  if (!b) return;
+  input.dims.check();
+  for (const d of Object.values(b.dims ?? {}))
+    for (const p of drawBlockDim(s.model, b, d))
+      drawPrimitive(r, p, d.id === input.dims.selected ? SELECT : AUX);
+  const preview = input.mode === 'dim' ? input.dims.draft() : null;
+  if (preview)
+    for (const p of drawBlockDim(s.model, b, { ...preview, id: 'náhled' })) drawPrimitive(r, p, AUX);
+  r.ctx.fillStyle = AUX;
+  for (const k of input.dims.picks) {
+    const q = input.v.toScreen(k.at);
+    r.ctx.beginPath();
+    r.ctx.arc(q.x, q.y, 4, 0, Math.PI * 2);
+    r.ctx.fill();
+  }
+}
+
 /** Celý editor razítka na plátno. */
 export function paintBlock(ctx: CanvasRenderingContext2D, s: Session, input: BlockInput) {
   const v = input.v;
@@ -86,5 +109,6 @@ export function paintBlock(ctx: CanvasRenderingContext2D, s: Session, input: Blo
   };
   drawDrawing(r, { scale: 1, primitives: prims });
   paintLogo(ctx, s, input);
+  paintDims(r, s, input);
   input.draft.overlay(r, (d) => input.text(d));
 }

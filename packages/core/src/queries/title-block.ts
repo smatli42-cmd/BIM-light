@@ -3,6 +3,7 @@
 import { S } from '../commands/schema.ts';
 import type { Model } from '../model/types.ts';
 import { fieldCatalog, fieldValue, keysToLabels } from '../sheet/field-text.ts';
+import { blockDimValue, validBlockDims } from '../sheet/block-dims.ts';
 import { paperDrafts } from '../sheet/paper-drafts.ts';
 import { titleBlockChoices, titleBlockLogo, titleBlockSize } from '../sheet/title-block.ts';
 import { defineQuery } from './types.ts';
@@ -15,7 +16,8 @@ export const titleBlockList = defineQuery<{ titleBlockId?: string }, unknown>({
   description:
     'Vrátí razítka: vestavěná (cz, cz-studie – jen duplikovat) a vlastní (id, název, rozměr w × h mm, logo, ' +
     'kolik výkresů ho používá). S titleBlockId navíc kresbu vlastního razítka (id položek, druh, text s poli ' +
-    'česky). Zápis: titleBlock.duplicate / create / update, draft.create › titleBlockId, titleBlock.addField.',
+    'česky) a pomocné kóty (dims: id, orientace, odkazy, value = rozměr v mm). Zápis: titleBlock.duplicate / ' +
+    'create / update, draft.create › titleBlockId, titleBlock.addField, titleBlock.addDim / setDimValue.',
   group: 'Výkresy',
   params: S.object({ titleBlockId: { type: 'string' } }, []),
   run(m, p) {
@@ -31,7 +33,9 @@ export const titleBlockList = defineQuery<{ titleBlockId?: string }, unknown>({
       kind: d.shape.kind,
       ...(d.shape.kind === 'text' || d.shape.kind === 'label' ? { text: keysToLabels(m, d.shape.text) } : {}),
     }));
-    return { blocks, items };
+    const b = m.titleBlocks?.[p.titleBlockId];
+    const dims = b ? validBlockDims(m, b).map((d) => ({ ...d, value: blockDimValue(m, b, d) })) : [];
+    return { blocks, items, dims };
   },
 });
 

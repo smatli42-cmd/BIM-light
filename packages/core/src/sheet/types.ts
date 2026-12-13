@@ -130,4 +130,24 @@ export interface TitleBlock {
   readonly height: number;
   /** Obdélník loga (logo kanceláře z informací o projektu se do něj vejde); chybí = bez loga. */
   readonly logo?: MmRect;
+  /** Pomocné kóty editoru razítka (block-dims.ts); na výkrese ani v tisku nejsou. Chybí = žádné. */
+  readonly dims?: Readonly<Record<Id, BlockDim>>;
+}
+
+/** Odkaz kóty razítka: bod (úchyt) 2D kresby razítka, nebo okraj razítka. */
+export type BlockDimRef =
+  | { readonly kind: 'draft'; readonly draftId: Id; readonly vertex: number }
+  | { readonly kind: 'edge'; readonly side: 'left' | 'right' | 'bottom' | 'top' };
+
+/**
+ * Pomocná kóta v editoru razítka (pokyn uživatele 2026-12-13, jako kóty v rodině razítka v Revitu): vodorovná
+ * měří vzdálenost ve směru x, svislá ve směru y mezi dvěma odkazy; offset = poloha kótovací čáry (y u
+ * vodorovné, x u svislé; mm od levého dolního rohu razítka).
+ */
+export interface BlockDim {
+  readonly id: Id;
+  readonly orientation: 'horizontal' | 'vertical';
+  readonly a: BlockDimRef;
+  readonly b: BlockDimRef;
+  readonly offset: number;
 }

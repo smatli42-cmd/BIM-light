@@ -7,6 +7,7 @@ import { sheetCropDrawing } from './crop.ts';
 import { SHEET_TITLE_COMMANDS } from './title.ts';
 import { TITLE_BLOCK_COMMANDS } from './title-block.ts';
 import { sheetFitFormat } from './fit.ts';
+import { TITLE_BLOCK_DIM_COMMANDS } from './title-block-dim.ts';
 
 export const SHEET_COMMANDS = [
   ...SHEET_FOLDER_COMMANDS,
@@ -17,4 +18,5 @@ export const SHEET_COMMANDS = [
   ...SHEET_TITLE_COMMANDS,
   ...TITLE_BLOCK_COMMANDS,
   sheetFitFormat,
+  ...TITLE_BLOCK_DIM_COMMANDS,
 ] as const;

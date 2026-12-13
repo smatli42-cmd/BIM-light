@@ -8,6 +8,7 @@ import type { Vec2 } from '../../geometry/index.ts';
 import type { Model } from '../../model/types.ts';
 import { findField } from '../../sheet/field-text.ts';
 import { sheetLook } from '../../sheet/look.ts';
+import { copyBlockDims } from '../../sheet/block-dims.ts';
 import { cellBlock } from '../../sheet/title-block-cells.ts';
 import { cellBlockShapes } from '../../sheet/title-block-copy.ts';
 import { paperDrafts } from '../../sheet/paper-drafts.ts';
@@ -164,15 +165,18 @@ export const titleBlockDuplicate = defineCommand<{ sourceId: string; name?: stri
       ...(logo ? { logo } : {}),
     };
     let m = putBlock(model, b);
+    const ids = new Map<string, string>();
     const items: DraftItem[] = cells
       ? cellBlockShapes(cells, sheetLook(model.display).g).map((x) =>
           blockDraft(m, ctx, b.id, x.shape, x.pen),
         )
       : paperDrafts(model, 'titleBlock', p.sourceId).map((d) => {
           const base = blockDraft(m, ctx, b.id, d.shape, d.pen);
+          ids.set(d.id, base.id);
           return { ...d, id: base.id, owner: base.owner, locked: false };
         });
     for (const d of items) m = putDraft(m, d);
+    if (src?.dims) m = putBlock(m, { ...b, dims: copyBlockDims(src.dims, ids, ctx.newId) });
     if (p.sheetId) {
       const sheet = m.sheets[p.sheetId] ?? fail('not-found', `Výkres ${p.sheetId} neexistuje`);
       m = { ...m, sheets: { ...m.sheets, [sheet.id]: { ...sheet, titleBlockId: b.id } } };

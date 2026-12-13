@@ -51,6 +51,11 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
   *Ukázat názvy polí* ukáže názvy; žlutě = pole bez hodnoty (jen na obrazovce, na výkrese ne). Vybraný text
   upravíš v info boxu vlevo, Delete ho smaže, Ctrl+Z vrátí. Razítko je ukotvené vpravo dole a platí pro všechny
   formáty.
+- **Kóty v razítku:** nástroj **Kóta** v editoru razítka – klik na bod čáry nebo obdélníku (nebo na okraj
+  razítka), klik na druhý bod, třetí klik umístí kótovací čáru. Kóta ukazuje skutečný rozměr v mm papíru. Výběrem
+  ji vybereš, **dvojklik** otevře pole s číslem: nové číslo posune čáru nebo roztáhne obdélník. Kóty jsou modré
+  a jen pomůcka editoru – na výkrese ani v tisku nejsou. Při kreslení čáry ukazuje tracker u kurzoru délku
+  a souřadnice x, y; přesnou délku napiš číslem a potvrď Enter.
 - **Text na výkrese** (zkušebně `?flags=v3`): vlevo v okně výkresu nástroje Výběr, **Text**, Čára a Obdélník.
   Text kliknutím umístíš a napíšeš, Výběrem ho vybereš (upravíš v info boxu vlevo), tahem úchytu posuneš,
   Delete smaže, Ctrl+Z vrátí. Je to stejný text jako v půdorysu, jen patří výkresu.
@@ -69,7 +74,8 @@ Příkazy `sheetFolder.create / update / delete`, `sheet.create / update / move 
 (ořez kresby; celý rozsah pohledu ukáže `sheet.drawings` › *box*)
 (i podlaží rovnou a do nového výkresu), `sheet.moveDrawing`, `sheet.removeDrawing`, `sheet.setDrawingTitle`;
 dotazy `sheet.list` a `sheet.drawings`. Razítko: `titleBlock.duplicate` (i rovnou na výkres › *sheetId*),
-`titleBlock.create / update / delete`, `titleBlock.addField`, kresba `draft.create › titleBlockId`, výběr
+`titleBlock.create / update / delete`, `titleBlock.addField`, kóty `titleBlock.addDim / setDimValue /
+deleteDim`, kresba `draft.create › titleBlockId`, výběr
 `sheet.update › titleBlockId`; dotazy `titleBlock.list` a `titleBlock.fields`. Logo: `project.setInfo ›
 officeLogo` (data URL). Obsah výkresu: text `draft.create › sheetId`, výkaz `sheet.place › source { kind:
 schedule }`, seznam výkresů `schedule.create { source: sheets }`, `sheet.fitFormat`; `sheet.drawings` vrátí
