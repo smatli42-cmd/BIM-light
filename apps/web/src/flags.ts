@@ -33,12 +33,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
-    name: 'v3',
-    description: 'výkresy V3: vlastní razítko (editor, pole, logo), Razítko CZ – studie',
-    owner: 'vykresy',
-    until: '2026-12-31',
-  },
-  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',

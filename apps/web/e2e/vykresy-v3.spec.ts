@@ -19,7 +19,7 @@ const model = (page: Page) => page.evaluate(() => window.__bim!.model()) as unkn
 
 async function openSheet(page: Page, row: string) {
   await page.setViewportSize({ width: 1700, height: 1000 });
-  await page.goto('./?flags=v3&ukazka=vykresy');
+  await page.goto('./?ukazka=vykresy');
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('ct-sheets').click();
   await page.getByTestId(`sheet-row-${row}`).dblclick();
@@ -103,13 +103,8 @@ test(`${T}: studijní razítko v ukázce, Upravit vestavěné = vlastní razítk
   await expect(page.getByTestId('sheet-title-block')).toHaveValue(blockId);
 });
 
-test(`${T}: logo kanceláře v ⌂ Informace o projektu jen s přepínačem v3`, async ({ page }) => {
+test(`${T}: logo kanceláře v ⌂ Informace o projektu › Zpracovatel`, async ({ page }) => {
   await page.goto('./?ukazka=vykresy');
-  await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tab-info').click();
-  await expect(page.getByTestId('pi-officeName')).toBeVisible();
-  await expect(page.getByTestId('pi-officeLogo')).toHaveCount(0);
-  await page.goto('./?flags=v3&ukazka=vykresy');
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('tab-info').click();
   await expect(page.getByTestId('pi-officeLogo')).toBeVisible();
@@ -139,7 +134,8 @@ test(`${T}: text na výkrese nástrojem Text, Delete a Zpět; legenda na půdory
 
   // Výběr textu klikem, Delete smaže, Ctrl+Z vrátí.
   await page.getByTestId('sheet-tool-select').click();
-  const q = await paperPoint(page, 42, 31);
+  // Klik do textu (vložný bod je vlevo na středu velkých písmen; výška písma 2,5 mm).
+  const q = await paperPoint(page, 43, 30);
   await page.mouse.click(q.x, q.y);
   await page.getByTestId('sheet-canvas').focus();
   await page.keyboard.press('Delete');

@@ -5,7 +5,6 @@ import type { Vec2 } from '@bim-light/core';
 import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
 import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
-import { flag } from '../../flags.ts';
 import { SheetDrafts } from './sheet-drafts.ts';
 import { SheetInput } from './sheet-input.ts';
 import { onImageLoaded } from './paper-images.ts';
@@ -156,7 +155,7 @@ function attach(
   const { sheetId, index } = ids;
   const v = new PaperViewport();
   const input = inputFor(s, sheetId, v, cb);
-  const drafts = flag('v3') ? new SheetDrafts(s, sheetId, v) : null;
+  const drafts = new SheetDrafts(s, sheetId, v);
   const paint = painter(canvas, s, v, input, drafts);
   let frame = 0;
   const schedule = () => {
