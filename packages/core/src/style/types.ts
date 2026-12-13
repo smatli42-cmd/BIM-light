@@ -62,7 +62,15 @@ export interface GraphicEffect {
 }
 
 /** Úplná grafika (patro 1 musí určit vše); hodnoty položek se počítají zvlášť (`g.item()`). */
-export type ResolvedEffect = Required<Omit<GraphicEffect, 'items'>>;
+export type ResolvedEffect = Required<Omit<GraphicEffect, 'items'>> & {
+  /**
+   * Šedé šrafy (H1c): čáry šrafy řezu prolnuté s bílou o tolik % (vrstva Šrafy řezu šedá nebo šedý prvek).
+   * Jen výsledek funkce grafiky, v datech není.
+   */
+  readonly hatchBlend?: number;
+};
+/** Vlastnosti grafiky s „proč“. */
+export type EffectKey = keyof Required<Omit<GraphicEffect, 'items'>>;
 
 /** Vrstva: modelová (prvky podle kategorie) nebo anotační = skupina anotací (základ 28). */
 export interface Layer {

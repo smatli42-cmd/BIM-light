@@ -22,6 +22,10 @@ const sub = (parent: string, key: string, name: string, categories: Category[]):
   parent,
   categories,
 });
+/** Klíč kořene Šrafy a jeho dvou podkategorií. */
+export const HATCH_ROOT = 'hatches';
+export const HATCH_LAYER_KEYS = { cut: 'hatches.cut', surface: 'hatches.surface' } as const;
+
 const marks = { kinds: ['section'], sectionKind: 'section' } as const;
 
 export const TREE_PRESETS: readonly TreeNodePreset[] = [
@@ -36,6 +40,11 @@ export const TREE_PRESETS: readonly TreeNodePreset[] = [
   { key: 'furniture.items', name: 'Předměty', parent: 'furniture', match: { kinds: ['item'] } },
   sub('site', 'terrain', 'Terén', ['terrain']),
   sub('site', 'earthwork', 'Zemní práce', ['earthwork']),
+  // Šrafy jako samostatná položka (pokyn uživatele 13. 12., Revit V/G › Cut / Surface Patterns): žádný prvek
+  // do nich nepatří (bez kategorií a shody), stav čte funkce grafiky podle klíče (view/hatch-layers.ts).
+  { key: HATCH_ROOT, name: 'Šrafy', parent: null },
+  { key: HATCH_LAYER_KEYS.cut, name: 'Šrafy řezu', parent: HATCH_ROOT },
+  { key: HATCH_LAYER_KEYS.surface, name: 'Povrchové šrafy', parent: HATCH_ROOT },
   { key: 'ann', name: 'Anotace', parent: null, match: { kinds: Object.keys(ANNOTATION_KINDS) } },
   { key: 'ann.sectionMarks', name: 'Značky řezů', parent: 'ann', match: marks },
   {
@@ -69,6 +78,12 @@ export const TREE_PRESETS: readonly TreeNodePreset[] = [
   { key: 'ann.texts', name: 'Texty', parent: 'ann', match: { kinds: ['draft'], shapes: ['text', 'label'] } },
   { key: 'ann.drafting', name: 'Čáry a šrafy', parent: 'ann', match: { kinds: ['draft'] } },
 ];
+
+/** Uzly stromu v době kroku 97 → 98 (H1, bez Šraf) – krok migrace dává pořád stejný výsledek (revize 03-3). */
+const isHatchNode = (p: TreeNodePreset) => p.key === HATCH_ROOT || p.parent === HATCH_ROOT;
+export const TREE_PRESETS_V98: readonly TreeNodePreset[] = TREE_PRESETS.filter((p) => !isHatchNode(p));
+/** Uzly Šraf (H1c) – doplní je krok 100 → 101. */
+export const HATCH_TREE_PRESETS: readonly TreeNodePreset[] = TREE_PRESETS.filter(isHatchNode);
 
 /** Stálé id výchozího uzlu stromu. */
 export const treeLayerId = (key: string): Id => `lt-${key}`;
@@ -134,11 +149,15 @@ function withRootKeys(d: DisplaySettings): Record<Id, Layer> {
   return layers;
 }
 
-function treeNodes(d: DisplaySettings, layers: Record<Id, Layer>): Layer[] {
+function treeNodes(
+  d: DisplaySettings,
+  layers: Record<Id, Layer>,
+  presets: readonly TreeNodePreset[],
+): Layer[] {
   const parentOf = (key: string | null): Id | undefined =>
     key === null ? undefined : layers[treeLayerId(key)] ? treeLayerId(key) : rootId({ ...d, layers }, key);
   const out: Layer[] = [];
-  for (const p of TREE_PRESETS) {
+  for (const p of presets) {
     const id = treeLayerId(p.key);
     if (layers[id]) continue;
     const parentId = parentOf(p.parent);
@@ -162,10 +181,13 @@ function treeNodes(d: DisplaySettings, layers: Record<Id, Layer>): Layer[] {
  * Doplní výchozí uzly stromu (nový projekt i otevření starého, jako `withSectionLayer` – doplnění, ne
  * migrace). Co v projektu je, nechá být; nové uzly dostanou výchozí stav v kombinacích.
  */
-export function withLayerTree(display: DisplaySettings): DisplaySettings {
+export function withLayerTree(
+  display: DisplaySettings,
+  presets: readonly TreeNodePreset[] = TREE_PRESETS,
+): DisplaySettings {
   const d = withFurniturePurpose(display);
   const layers = withRootKeys(d);
-  const added = new Set(treeNodes(d, layers).map((l) => l.id));
+  const added = new Set(treeNodes(d, layers, presets).map((l) => l.id));
   if (!added.size) return { ...d, layers };
   const hidden: LayerState = { visible: false, locked: false };
   const combos = Object.fromEntries(

@@ -87,6 +87,8 @@ export interface DrawItem {
   /** Tovární hodnoty pro tři podrobnosti (základ 5) = dnešní kresba. */
   readonly defaults: Readonly<Record<ItemDetail, ItemValue>>;
   readonly options?: Readonly<Record<string, ItemOption>>;
+  /** Další skupiny okna, ve kterých se položka ukazuje také (povrchová šrafa stěny i ve skupině Šrafy). */
+  readonly alsoIn?: readonly string[];
   /** Rychlá volba v panelu Vrstvy (dřívější „podprvky kresby“). */
   readonly quick?: boolean;
 }
@@ -95,6 +97,11 @@ export interface DrawItem {
 export interface ItemLine {
   readonly stroke: Stroke;
   readonly options: Readonly<Record<string, OptionValue>>;
+  /**
+   * Šedá z vrstvy šraf (H1c): % prolnutí s bílou pro barvu, kterou generátor vezme odjinud (povrchová šrafa
+   * bere barvu z povrchu). `stroke.color` už je prolnutá.
+   */
+  readonly blend?: number;
 }
 
 /** Stejná tovární hodnota ve všech podrobnostech. */

@@ -35,7 +35,10 @@ export const layersTree = defineQuery<{ viewId?: Id }, unknown>({
     '(visible, locked, halftone; mode = normal / halftone = šedá / hidden) a jeho zdroj (source: view = místní úprava pohledu, style = kombinace stylu, ' +
     'default = vidět; style = kombinace vrstev pohledu, viz layerCombination.list), účinnou viditelnost a stav po cestě stromu (effectiveVisible, effectiveMode – šedý rodič zešedne děti) a počet prvků (count). Skrýt ' +
     'uzel v pohledu: view.setLayerStates (mode: hidden / halftone / normal); skrytý rodič skryje i děti. Proč je ' +
-    'prvek šedý: element.graphics › why (zdroj „vrstva … – šedá“).',
+    'prvek šedý: element.graphics › why (zdroj „vrstva … – šedá“). Kořen Šrafy (key hatches) › Šrafy řezu ' +
+    '(hatches.cut) a Povrchové šrafy (hatches.surface) nemá prvky: jeho stav platí pro šrafy všech viditelných ' +
+    'prvků (skrytá šrafa řezu nechá výplň řezu). Vypnout šrafy ve stylu nebo pohledu: display.setItems ' +
+    '{ hatch.cut / hatch.surface: { visible: false } }.',
   group: 'Zobrazení',
   params: S.object({ viewId: S.id }, []),
   run(m, p) {

@@ -154,6 +154,7 @@ describe('návrh nastavení zobrazení 6: dotazy na položky kresby', () => {
     const above = must(g.items.find((i) => i.key === 'wall.above'));
     expect(above).toMatchObject({ visible: true, pen: 5 });
     expect(above.why.pen.source).toBe('význam čáry Nad rovinou řezu');
-    expect(g.items.every((i) => i.key.startsWith('wall.'))).toBe(true);
+    // Položky druhu a dvě položky skupiny Šrafy, které platí pro každý modelový prvek (H1c).
+    expect(g.items.every((i) => i.key.startsWith('wall.') || i.key.startsWith('hatch.'))).toBe(true);
   });
 });

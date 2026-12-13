@@ -4,7 +4,7 @@
 // Ke každé vlastnosti se vrací „proč“ (patro a zdroj).
 import type { LineType } from '../../line-type/library.ts';
 import type { Level, Reason } from '../reason.ts';
-import type { ResolvedEffect } from '../types.ts';
+import type { EffectKey, ResolvedEffect } from '../types.ts';
 import type { ResolvedMeaning } from './meanings.ts';
 import type {
   DrawItem,
@@ -51,6 +51,8 @@ export interface ItemState {
   readonly lineType: LineType;
   readonly color: string;
   readonly options: Readonly<Record<string, OptionValue>>;
+  /** Šedá šraf (H1c): % prolnutí s bílou pro barvu, kterou generátor bere odjinud (povrch). */
+  readonly blend?: number;
   readonly why: {
     readonly visible: Reason;
     readonly pen: Reason;
@@ -139,7 +141,7 @@ const elementColor = (layer: ItemLayer): Reason => ({
   source: 'barva čáry prvku',
 });
 
-type EffectWhy = Readonly<Record<keyof ResolvedEffect, Reason>>;
+type EffectWhy = Readonly<Record<EffectKey, Reason>>;
 const PEN_KEYS = { cut: 'cutPen', projection: 'projectionPen', layer: 'layerPen' } as const;
 
 /** Dosadí do hodnot položky grafiku prvku (odkazy na pera, typ čáry a barvu prvku, viditelnost prvku). */
@@ -168,4 +170,10 @@ export function itemState(spec: ItemSpec, effect: ResolvedEffect, why: EffectWhy
 
 /** Hotová čára pro generátor; skrytá položka = null. */
 export const itemLine = (s: ItemState): ItemLine | null =>
-  s.visible ? { stroke: { pen: s.pen, color: s.color, lineType: s.lineType }, options: s.options } : null;
+  s.visible
+    ? {
+        stroke: { pen: s.pen, color: s.color, lineType: s.lineType },
+        options: s.options,
+        ...(s.blend !== undefined ? { blend: s.blend } : {}),
+      }
+    : null;

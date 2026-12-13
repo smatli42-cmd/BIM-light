@@ -3,7 +3,7 @@ import { withItems } from '../item/project.ts';
 import { withCabinets } from '../cabinet/project.ts';
 import type { DisplaySettings } from '../style/types.ts';
 import { withFurnitureDisplayV97 } from './furniture-v97.ts';
-import { withLayerTree } from '../style/presets/layer-tree.ts';
+import { HATCH_TREE_PRESETS, TREE_PRESETS_V98, withLayerTree } from '../style/presets/layer-tree.ts';
 import { projectV24toV25 } from '../style/migrate-v8.ts';
 import { projectV15toV16 } from '../composition/migrate-v15.ts';
 import { projectV1toV2 } from '../hatch/migrate-v1.ts';
@@ -250,7 +250,7 @@ const STEPS: Migrations = {
   // 4.9: doplnění chybějících výchozích uzlů, ne převod); řez má volitelné `purpose` (chybí = stavební).
   97: (data) => {
     const display = data['display'] as DisplaySettings | undefined;
-    return display ? { ...data, display: withLayerTree(display) } : data;
+    return display ? { ...data, display: withLayerTree(display, TREE_PRESETS_V98) } : data;
   },
   // 98 → 99 (vývojová fáze): výkresy V3 – prázdná vlastní razítka `titleBlocks`; 2D kresba smí patřit výkresu
   // nebo razítku, text má volitelné `fit` – nic se nepřevádí.
@@ -260,6 +260,12 @@ const STEPS: Migrations = {
   99: (data) => {
     const display = data['display'] as DisplaySettings | undefined;
     return display ? { ...data, display: { ...display, schemaVersion: 15 } } : data;
+  },
+  // 100 → 101 (vývojová fáze, H1c): doplní uzly stromu Šrafy › Šrafy řezu / Povrchové šrafy (doplnění
+  // výchozích uzlů jako 97 → 98, ne převod); nic jiného se nemění.
+  100: (data) => {
+    const display = data['display'] as DisplaySettings | undefined;
+    return display ? { ...data, display: withLayerTree(display, HATCH_TREE_PRESETS) } : data;
   },
 };
 

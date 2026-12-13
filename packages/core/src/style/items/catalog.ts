@@ -1,6 +1,7 @@
 // Katalog položek kresby (návrh nastavení zobrazení 2.2): každý druh prvku má katalog ve své složce
 // (`<druh>/draw-items.ts`), tady se jen sbírají. Nová položka = řádek v katalogu druhu; nový druh = řádek zde.
 // Okno Nastavení zobrazení, příkaz display.setItems, dotaz display.items i schéma balíčku se generují odsud.
+import { HATCH_ITEMS } from '../../hatch/draw-items.ts';
 import { BEAM_ITEMS } from '../../beam/draw-items.ts';
 import { CABINET_ITEMS } from '../../cabinet/draw-items.ts';
 import { ITEM_DRAW_ITEMS } from '../../item/draw-items.ts';
@@ -24,6 +25,7 @@ const ALL = [
   ...SLAB_ITEMS,
   ...SLAB_OPENING_ITEMS,
   ...ROOF_ITEMS,
+  ...HATCH_ITEMS,
   ...OPENING_ITEMS,
   ...WINDOW_ITEMS,
   ...ROOF_WINDOW_ITEMS,

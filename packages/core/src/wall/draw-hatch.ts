@@ -7,6 +7,7 @@ import { NO_HATCH } from '../hatch/registry.ts';
 import type { Id } from '../ids/index.ts';
 import { materialFill, materialLines } from '../material/colors.ts';
 import type { Material } from '../material/types.ts';
+import { blendColor } from '../style/hatch-graphics.ts';
 import type { ResolvedEffect } from '../style/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { LayerGeometry, WallGeometry } from './geometry.ts';
@@ -63,7 +64,9 @@ export function materialHatch(
   const hatchId = own?.hatchId ?? m?.hatchId ?? NO_HATCH;
   const hatch = look.hatch(hatchId) ?? look.hatch(NO_HATCH);
   if (!hatch) return [];
-  const lineColor = own?.lineColor ?? (m ? materialLines(m) : g.lineColor);
+  const raw = own?.lineColor ?? (m ? materialLines(m) : g.lineColor);
+  // Šedá šraf (H1c): čáry šrafy prolnuté s bílou; výplň řídí výplň řezu (fillColor) zvlášť.
+  const lineColor = g.hatchBlend !== undefined ? blendColor(raw, g.hatchBlend) : raw;
   const fillColor = own?.fillColor ?? g.fillColor ?? (m ? materialFill(m) : null);
   const curves = frame ? hatchBandCurves(hatch, frame) : [];
   return [

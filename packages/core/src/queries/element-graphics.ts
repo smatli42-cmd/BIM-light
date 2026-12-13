@@ -19,6 +19,9 @@ import { stairFacts } from '../stair/draw-view.ts';
 import { elementFacts, type ElementFacts } from '../style/conditions.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import { DRAW_ITEMS, isItemKey, type ItemKey } from '../style/items/catalog.ts';
+import type { DrawItem } from '../style/items/types.ts';
+import { HATCH_GROUP } from '../hatch/draw-items.ts';
+import { ANNOTATION_KINDS } from '../rules/kinds-annot.ts';
 import { tagFacts } from '../tag/draw.ts';
 import { dimensionFacts } from '../view/draw-view.ts';
 import { itemSubject } from '../view/item-layer.ts';
@@ -96,7 +99,10 @@ export function elementGraphicsData(m: Model, view: GraphicView, elementId: stri
   const it = itemOf(m, elementId);
   if (!it) return fail('not-found', `Prvek ${elementId} neexistuje`);
   const g = resolveGraphics(m.display, view, factsOf(m, it));
-  const items = DRAW_ITEMS.filter((d) => d.kind === it.kind && isItemKey(d.key)).map((d) => {
+  // Šrafy řezu a povrchové šrafy (skupina Šrafy, H1c) platí pro každý modelový prvek.
+  const model = !(it.kind in ANNOTATION_KINDS);
+  const own = (d: DrawItem) => (d.group === HATCH_GROUP ? model : d.kind === it.kind);
+  const items = DRAW_ITEMS.filter((d) => own(d) && isItemKey(d.key)).map((d) => {
     const { why, ...state } = g.itemState(d.key as ItemKey);
     return { ...state, label: d.label, group: d.group, hasLine: d.line !== undefined, why };
   });

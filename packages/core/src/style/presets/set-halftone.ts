@@ -23,7 +23,10 @@ export function halftoneLayerIds(layers: Readonly<Record<Id, Layer>>, set: Halft
   const keep = KEEP[set];
   const roots = Object.values(layers).filter((l) => l.kind === 'category' && !l.parentId);
   const grey = roots.filter(
-    (l) => !l.categories.some((c) => keep.includes(c)) && !(set === 'furniture' && l.key === 'ann'),
+    (l) =>
+      !l.categories.some((c) => keep.includes(c)) &&
+      l.key !== 'hatches' && // šrafy šednou se svým prvkem, samostatná šeď by zešedla i šrafy Elektra
+      !(set === 'furniture' && l.key === 'ann'),
   );
   const ids = grey.map((l) => l.id);
   const marks = Object.values(layers).find((l) => l.key === 'ann.sectionMarks');

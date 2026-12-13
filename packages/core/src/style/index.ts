@@ -15,3 +15,4 @@ export { NEW_STYLE_PRESETS, type NewStylePreset } from './presets/from-preset.ts
 export * from './text-settings.ts';
 export * from './layer-tree.ts';
 export * from './layer-mode.ts';
+export { HATCH_LAYER_KEYS, HATCH_ROOT } from './presets/layer-tree.ts';

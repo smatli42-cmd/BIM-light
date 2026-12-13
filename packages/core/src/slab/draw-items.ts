@@ -43,6 +43,7 @@ export const SLAB_ITEMS = [
     views: ['plan'],
     line: 'layer',
     defaults: ALWAYS,
+    alsoIn: ['Šrafy'],
   },
   {
     key: 'slab.drainageLines',

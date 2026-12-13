@@ -46,6 +46,7 @@ export const WALL_ITEMS = [
     views: ['section', 'elevation'],
     line: 'layer',
     defaults: ALWAYS,
+    alsoIn: ['Šrafy'],
   },
   {
     key: 'wall.coping',

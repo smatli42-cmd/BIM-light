@@ -33,5 +33,6 @@ export const ROOF_ITEMS = [
     views: ['plan', 'section', 'elevation'],
     line: 'layer',
     defaults: ALWAYS,
+    alsoIn: ['Šrafy'],
   },
 ] as const satisfies readonly DrawItem[];

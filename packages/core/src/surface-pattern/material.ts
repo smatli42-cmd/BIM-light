@@ -8,6 +8,7 @@ import { appearanceHatch } from '../appearance/pattern.ts';
 import { findAppearance } from '../appearance/project.ts';
 import { LINES_TO_BLACK, mixColor } from '../material/colors.ts';
 import type { Model } from '../model/types.ts';
+import { blendColor } from '../style/hatch-graphics.ts';
 import type { ItemLine } from '../style/items/types.ts';
 import { patternPitch } from './lines.ts';
 
@@ -23,6 +24,10 @@ export const MIN_PATTERN_PAPER_MM = 0.5;
 /** Je vzor v měřítku 1 : scale dost řídký na kreslení? */
 export const patternReadable = (h: Hatch, scale: number): boolean =>
   patternPitch(h) / Math.max(1, scale) >= MIN_PATTERN_PAPER_MM;
+
+/** Šedá povrchových šraf (H1c): barva povrchu prolnutá s bílou podle položky z funkce grafiky. */
+const blended = (color: string, blend: number | undefined): string =>
+  blend === undefined ? color : blendColor(color, blend);
 
 /**
  * Povrchová šrafa povrchu (navrh-povrchove-srafy 4.2), nebo null (povrch bez šrafy, kreslicí šrafa, skrytá
@@ -43,7 +48,7 @@ export function surfacePatternOf(
     angle: a.angle,
     stroke: {
       pen: a.pen ?? item.stroke.pen,
-      color: a.lineColor ?? mixColor(a.color, 0, LINES_TO_BLACK),
+      color: blended(a.lineColor ?? mixColor(a.color, 0, LINES_TO_BLACK), item.blend),
       lineType: item.stroke.lineType,
     },
   };
