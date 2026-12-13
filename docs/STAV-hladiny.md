@@ -17,6 +17,17 @@ Návrh: `docs/navrh-hladiny-kategorie.md` (schválen 2026-12-12). Náhled: `nahl
   info box Účel, Obsah › Řezy seskupené podle účelu.
 - Sada Nábytek skrývá kategorii Výškové kóty (ne skupinu Řezy a pohledy).
 
+## Hotovo – H1b stav vrstvy Normální / Šedá / Skrytá (2026-12-13, SCHEMA 99, náhled `nahledy/h1b`)
+
+- `LayerState.halftone` (Revit V/G › Halftone); `style/layer-mode.ts` (tři stavy, `patchLayerState`,
+  prolnutí s bílou), `view/halftone.ts` (která vrstva zešedla prvek), patro v `style/graphics.ts`.
+- Příkazy `view.setLayerState` / `view.setLayerStates` / `layerCombination.setStates` mají `mode`
+  (`normal` / `halftone` / `hidden`); `layers.tree` vrací `mode` a `effectiveMode`; scénář
+  `ai/scenario-halftone.test.ts`. Panel Vrstvy: tři tlačítka 👁 / ◑ / – za `?flags=h1b` (jen 2D).
+- Sady Elektro a Nábytek: pravidla „Elektro – stavba šedě“ a „Nábytek – stavba tence“ zrušená, šedá je
+  stav vrstev v kombinacích sad (`style/presets/set-halftone.ts`) a vzhled šedé ve stylu (`Style.halftone`).
+  Zlaté snímky beze změny (všechny ukázky × všechny styly). Ukázka `?ukazka=hladiny-sede`.
+
 ## Rozhodl Code (k potvrzení)
 
 1. **Podkategorie modelu jen tam, kde je určí kategorie nebo druh prvku**: Stěny a sloupy › Stěny / Sloupy /
@@ -51,6 +62,30 @@ Návrh: `docs/navrh-hladiny-kategorie.md` (schválen 2026-12-12). Náhled: `nahl
     v Nábytku zůstávají jemně). Nastavení zobrazení › styl › „Stěny“ (podle předlohy / hrubá / střední /
     jemná). Výplň dává pravidlo stylu: Elektro šedá, Nábytek bez. Hranice mezi hrubou stěnou a deskou
     v řezu zůstává (kreslí se podle jemnější z obou).
+
+**H1b (2026-12-13):**
+
+12. **Vzhled šedé je vlastnost stylu** (`Style.halftone`: `blend` % prolnutí s bílou + pevné hodnoty `effect`),
+    jako Revit *Halftone/Underlay* v nastavení projektu, ale po stylech: Elektro a Nábytek si nesou svou
+    dnešní šedou (Elektro #9a9a9a, výplň #ececec, bez šraf, řez perem 3; Nábytek #7a7a7a bez výplně a šraf,
+    řez perem 2), aby výkres vypadal stejně. Ostatní styly: 50 % s bílou, pera beze změny. Úprava vzhledu
+    šedé v Nastavení zobrazení zatím chybí (jde přes data / balíček zobrazení) – H2.
+13. **Šedá na patře stylu** (patro 2, nad grafikou kategorie stylu, pod pravidly a fází), z místní úpravy
+    pohledu na patře pohledu (4). „Proč“: „vrstva Stěny a sloupy – šedá (kombinace vrstev stylu)“.
+14. **Šedý rodič zešedne celou větev**, skrytí přebije šedou; šedá skupina anotací zešedne své anotace.
+    Oko (`visible`) šedou nezapomene: skrytá a znovu ukázaná vrstva je zase šedá.
+15. **Elektro: šedé všechny kořeny kromě Elektra a Místností** (i Anotace, Krov, Značky); **Nábytek:
+    model kromě Nábytku a Místností a z anotací jen Značky řezů** – přesně to, co dělala pravidla.
+    Pravidlo Elektra se ptalo na profesi, nová šeď na kategorii: prvek jiné kategorie s profesí elektro
+    (dnes žádný) by teď byl šedý.
+16. **Ve 3D jen oko** (tři stavy jen v půdorysu, řezu a pohledu) – šedá ve 3D (Revit ji umí) přijde, až
+    bude potřeba; 3D kreslí barvou materiálu, ne čarou.
+17. **Starý projekt a balíček se nepřevádí** (vývojová fáze): kroky 98 → 99 a balíček 14 → 15 jsou prázdné,
+    starý projekt si nechá pravidla. Kroky 36 → 37 a 96 → 97 mají tehdejší sady zamrazené
+    (`electro/display-v37.ts`, `persistence/furniture-v97.ts`, revize 03-3).
+18. **Skříně a předměty šednou s celou kategorií Nábytek**; šedá jen podkategorie *Skříně na míru* nebo
+    *Předměty* zatím nezabere – fakta grafiky skříní a předmětů (`cabinet/`, `item/`, běží E4e) neuvádějí
+    druh. Doplní se jedním řádkem po sloučení E4e (`layer: { kind: 'cabinet' }`).
 
 ## Rizika (kontrola rozdílu 2026-12-13, k řešení v H2 / H3)
 

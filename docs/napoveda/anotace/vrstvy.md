@@ -22,6 +22,16 @@ značka řezu…).
 - **Hledání** prohledá celý strom i skupiny anotací (najde i „řez“, „kót“, „hladina“, „popiska“).
 - Ve **3D** okně je strom bez Anotací a skupin anotací.
 
+## Normální, šedá, skrytá
+
+Každý řádek stromu má **tři stavy** (zatím s `?flags=h1b`): **👁 Normální**, **◑ Šedá** a **– Skrytá** – jako
+*Halftone* ve *Visibility/Graphics* Revitu. Šedá vrstva se kreslí **polotónem**: barva čar a výplně se
+prolne s bílou, **tloušťka pera zůstane**. Hodí se jako podklad – stavba pod elektrem nebo nábytkem, nebo
+na kontrolu, co do které vrstvy patří. Šedý rodič zešedne i podkategorie; stav patří kombinaci vrstev stylu,
+nebo jen pohledu (modrá tečka), ne prvku. Sady **Elektro** a **Nábytek** mají stavbu šedou právě takhle
+(◑ u kategorií, v Nábytku i *Značky řezů*); vzhled šedé si sada nese ve stylu. Vyber prvek a v info boxu
+› *Zobrazení* uvidíš, která vrstva ho zešedla. Vyzkoušej na [ukázce šedé](ukazka:hladiny-sede).
+
 ## Dvě osy anotací
 
 Kóta nebo značka řezu je vidět, když je vidět **její kategorie** (Anotace › Kóty…) **i její skupina
@@ -54,7 +64,7 @@ Vyzkoušej na ukázce [kuchyně se stavebními řezy a řezy nábytku](ukazka:hl
 ## Ovládání přes AI
 
 AI přečte strom dotazem `layers.tree` (stav v pohledu, odkud je – pohled / styl, počty) a skrývá uzly
-příkazem `view.setLayerStates`; kombinaci stylu mění `layerCombination.setStates`. Označení řezu mění
+příkazem `view.setLayerStates` (`mode`: `normal` / `halftone` = šedá / `hidden`); kombinaci stylu mění `layerCombination.setStates`. Označení řezu mění
 `section.setMark`, podrobnost stěn ve stylu `style.setOptions` › `categoryDetail`.
 
 Související: [Styly a sady](napoveda:styly-sady), [Uložené pohledy](napoveda:ulozene-pohledy),
