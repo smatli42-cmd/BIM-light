@@ -5,6 +5,7 @@ import { Session } from './session.ts';
 import { deleteView, duplicateView, newViewFromWindow, takeRename } from './view-actions.ts';
 import { setLayout } from './windows.ts';
 import { showPlanTab, windowTabs } from './tabs.ts';
+import { openSection } from './section-windows.ts';
 
 describe('navrh-pohledy-ovladani: akce uloženého pohledu', () => {
   it('navrh-pohledy-ovladani / 1: nový pohled z okna se otevře a jen on začne přepisem názvu', () => {
@@ -15,6 +16,18 @@ describe('navrh-pohledy-ovladani: akce uloženého pohledu', () => {
     expect(takeRename(s, work)).toBe(false);
     expect(takeRename(s, id)).toBe(true);
     expect(takeRename(s, id)).toBe(false);
+  });
+
+  it('připomínka uživatele 2026-12-13: nový pohled z okna řezu je kopie řezu „Řez A (2)“, ne půdorys', () => {
+    const s = new Session();
+    const r = s.run('section.create', { start: { x: 0, y: 0 }, end: { x: 5000, y: 0 } });
+    const sec = (r.ok ? r.created[0] : '') as string;
+    openSection(s, sec);
+    const views = Object.keys(s.model.views).length;
+    const id = newViewFromWindow(s) as string;
+    expect(s.model.sections[id]?.name).toBe('Řez A (2)');
+    expect(Object.keys(s.model.views)).toHaveLength(views);
+    expect(windowTabs(s, s.active)).toContainEqual({ kind: 'section', id });
   });
 
   it('kontrola rozdílu 1: přepis názvu se zapomene, když se otevře jiný pohled (řádek nebyl vidět)', () => {

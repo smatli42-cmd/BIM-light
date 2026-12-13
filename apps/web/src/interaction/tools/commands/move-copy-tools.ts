@@ -13,12 +13,17 @@ export class MoveTool extends PointCommand {
   readonly id: 'move' | 'copy' = 'move';
   protected override polar = true;
   protected readonly steps = [
-    'Klikni základní bod přesunu (přichytává se i k vybraným prvkům). Esc ruší.',
+    'Klikni základní bod přesunu (přichytí se ke středu výběru, rohům a hranám prvků). Esc ruší.',
     'Klikni na cíl, nebo napiš vzdálenost (Tab = úhel) a Enter. Pomocná čára drží 15° a hrany prvků.',
   ];
 
   protected override typedLabel() {
     return 'Vzdálenost';
+  }
+
+  /** Odkud i kam se přichytí ke středu výběru, středům prvků, rohům a hranám jako u Otočit. */
+  protected override snapsToSelection() {
+    return true;
   }
 
   /** Vektor posunu od základního bodu (v půdorysu bez svislé složky). */
@@ -56,7 +61,7 @@ export class CopyTool extends MoveTool {
   private lastPoint: Vec2 | null = null;
   private copies = 0;
   protected override readonly steps = [
-    'Klikni základní bod kopírování (přichytává se i k vybraným prvkům). Esc ruší.',
+    'Klikni základní bod kopírování (přichytí se ke středu výběru, rohům a hranám prvků). Esc ruší.',
     'Klikni na cíl kopie, nebo napiš vzdálenost (Tab = úhel) a Enter. Další klik = další kopie, Esc končí.',
   ];
 

@@ -86,6 +86,26 @@ describe('AI scénář: výkresy (V2)', () => {
     expect(c.ai.call<List>('sheet.list').views.map((v) => v.kind)).toEqual(['view']);
   });
 
+  it('připomínka uživatele 2026-12-13: AI zduplikuje řez a výkres místnosti a kopii řezu dá na výkres jako řez', () => {
+    const c = start();
+    room(c);
+    const [sectionId] = c.ai.call<string[]>('section.create', {
+      start: { x: -1000, y: 2000 },
+      end: { x: 7000, y: 2000 },
+    });
+    const [copyId] = c.ai.call<string[]>('section.duplicate', { sectionId });
+    const [roomId] = c.ai.call<string[]>('room.create', {
+      storeyId: c.storeyId,
+      point: { x: 3000, y: 2000 },
+    });
+    const [elevationId] = c.ai.call<string[]>('roomElevation.create', { roomId });
+    const [elevationCopy] = c.ai.call<string[]>('roomElevation.duplicate', { roomElevationId: elevationId });
+    expect(elevationCopy).not.toBe(elevationId);
+    const [sheetId] = c.ai.call<string[]>('sheet.place', { source: { kind: 'section', id: copyId } });
+    const sheet = c.ai.call<Sheet>('sheet.drawings', { sheetId });
+    expect(sheet.drawings.map((d) => [d.source.kind, d.source.name])).toEqual([['section', 'Řez A (2)']]);
+  });
+
   it('navrh-vykresove-listy / výkres pro truhláře: AI ořízne kresbu na polovinu a skryje její titulek', () => {
     const c = start();
     room(c);

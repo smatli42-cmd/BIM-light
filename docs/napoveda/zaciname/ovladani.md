@@ -81,6 +81,9 @@ Krok změníš ve spodní liště v nabídce kroku přichytávání (**Krok úhl
 přichytávání (S) dovolí volný úhel a přesný úhel jde napsat a potvrdit Enterem. Stejně se chová střed
 a úhel radiálního **Pole (P)**.
 
+**Přesunout (M)** a **Kopírovat (K)** přichytávají stejně: bod odkud i bod kam se chytí ke středu výběru,
+ke středům prvků, k jejich rohům, koncům a středům hran.
+
 <!-- generuje: klavesy Celá aplikace, Výkres -->
 
 ## Související

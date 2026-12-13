@@ -93,6 +93,7 @@ import { GROUP_COMMANDS } from './group/all.ts';
 import { ROOM_COMMANDS } from './room/all.ts';
 import { COVERING_COMMANDS } from './covering/all.ts';
 import { ROOM_ELEVATION_COMMANDS } from './room-elevation/room-elevation.ts';
+import { roomElevationDuplicate } from './room-elevation/duplicate.ts';
 import { ROOM_ELEVATION_VIEWPORT_COMMANDS } from './room-elevation/viewports.ts';
 import { VIEW3D_COMMANDS } from './view-3d/all.ts';
 import { SURFACE_COMMANDS } from './surface/surface.ts';
@@ -164,6 +165,7 @@ export const CORE_COMMANDS = [
   ...ROOM_COMMANDS,
   ...COVERING_COMMANDS,
   ...ROOM_ELEVATION_COMMANDS,
+  roomElevationDuplicate,
   ...ROOM_ELEVATION_VIEWPORT_COMMANDS,
   ...VIEW3D_COMMANDS,
   ...SURFACE_COMMANDS,
