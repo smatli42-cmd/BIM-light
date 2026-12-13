@@ -5,11 +5,14 @@ import { expect, test, type Page } from './base.ts';
 const T = 'navrh-vykresove-listy / V3';
 
 interface Model {
-  sheets: Record<string, { id: string; titleBlockId: string; name?: string }>;
+  sheets: Record<string, { id: string; titleBlockId: string; name?: string; format: { key: string } }>;
   titleBlocks: Record<string, { id: string; name: string; logo?: { w: number; h: number } }>;
   drafts: Record<
     string,
-    { owner: { kind: string; titleBlockId?: string }; shape: { kind: string; text?: string } }
+    {
+      owner: { kind: string; titleBlockId?: string; sheetId?: string };
+      shape: { kind: string; text?: string };
+    }
   >;
 }
 const model = (page: Page) => page.evaluate(() => window.__bim!.model()) as unknown as Promise<Model>;
@@ -21,6 +24,14 @@ async function openSheet(page: Page, row: string) {
   await page.getByTestId('ct-sheets').click();
   await page.getByTestId(`sheet-row-${row}`).dblclick();
   await expect(page.getByTestId('sheet-label')).toContainText(row);
+}
+
+/** Bod papíru výkresu (mm) na obrazovce z výřezu plátna výkresu. */
+async function paperPoint(page: Page, x: number, y: number) {
+  const canvas = page.getByTestId('sheet-canvas');
+  const box = (await canvas.boundingBox())!;
+  const v = JSON.parse((await canvas.getAttribute('data-view'))!) as { s: number; ox: number; oy: number };
+  return { x: box.x + v.ox + x * v.s, y: box.y + v.oy - y * v.s };
 }
 
 /** Bod razítka (mm) na obrazovce z výřezu plátna editoru (data-view: s, ox, oy; osa y nahoru). */
@@ -103,4 +114,43 @@ test(`${T}: logo kanceláře v ⌂ Informace o projektu jen s přepínačem v3`,
   await page.getByTestId('tab-info').click();
   await expect(page.getByTestId('pi-officeLogo')).toBeVisible();
   await expect(page.getByTestId('pi-officeLogo-remove')).toBeVisible();
+});
+
+test(`${T}: text na výkrese nástrojem Text, Delete a Zpět; legenda na půdorysu; Nejmenší formát`, async ({
+  page,
+}) => {
+  await openSheet(page, 'D.1.1.01');
+  await expect(page.getByTestId('sheet-canvas')).toHaveAttribute('data-drawings', '3');
+  const sheetTexts = () =>
+    model(page).then((x) =>
+      Object.values(x.drafts).flatMap((d) =>
+        d.owner.kind === 'sheet' && d.shape.text ? [d.shape.text] : [],
+      ),
+    );
+  expect(await sheetTexts()).toEqual(['Rozměry ověřit na stavbě.']);
+
+  await page.getByTestId('sheet-tool-draftText').click();
+  const p = await paperPoint(page, 40, 30);
+  await page.mouse.click(p.x, p.y);
+  await page.getByTestId('value-edit').fill('Poznámka V3');
+  await page.getByTestId('value-edit').press('Enter');
+  await expect.poll(sheetTexts).toContain('Poznámka V3');
+  await page.keyboard.press('Escape');
+
+  // Výběr textu klikem, Delete smaže, Ctrl+Z vrátí.
+  await page.getByTestId('sheet-tool-select').click();
+  const q = await paperPoint(page, 42, 31);
+  await page.mouse.click(q.x, q.y);
+  await page.getByTestId('sheet-canvas').focus();
+  await page.keyboard.press('Delete');
+  await expect.poll(sheetTexts).not.toContain('Poznámka V3');
+  await page.keyboard.press('Control+z');
+  await expect.poll(sheetTexts).toContain('Poznámka V3');
+
+  // Titulní list (ukázka už je zmenšená na A4): A3 → Nejmenší = zase A4.
+  await page.getByTestId('sheet-select').selectOption({ label: 'Titulní list' });
+  await expect(page.getByTestId('sheet-label')).toContainText('Titulní list');
+  await page.getByTestId('sheet-format').selectOption('A3');
+  await page.getByTestId('sheet-fit-format').click();
+  await expect(page.getByTestId('sheet-format')).toHaveValue('A4');
 });

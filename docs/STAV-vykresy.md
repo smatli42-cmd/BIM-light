@@ -124,6 +124,14 @@ V3:
    přibude spolu se šablonami výkresů.
 8. **Riziko (TX):** text na výkrese je text 2D kresby s výškou a perem přímo v prvku; typy textu (TX) ho později
    převedou na typ – žádná vlastnost textu se nezakládá jen pro výkres.
+9. **Výkaz na výkrese** = kresba druhu `schedule` (bez nového formátu dat) v měřítku 1: tabulka v mm papíru,
+   písmo a pera z grafiky listu, šířka sloupce podle nejdelšího textu. Titulek je název výkazu nad tabulkou bez
+   čísla a měřítka (Revit: název v hlavičce výkazu); dá se přepsat a přesunout jako titulek kresby.
+10. **Seznam výkresů** = zdroj `sheets`; nový výkaz má sloupce Číslo, Název, Formát, Měřítko a řadí se pořadím
+    Organizátoru (skryté pole Pořadí); sloupec Část = složka. Zdroj může mít výchozí sloupce a řazení.
+11. **Nejmenší formát** zkouší formáty v pořadí tabulky, u každého nejdřív dnešní orientaci. Ruční změna
+    formátu kresbami nehýbe (jako ve V2); polohu u razítka drží jen *Nejmenší*.
+12. Kresba výkresu (text, čáry) se na papíře nefiltruje vrstvami ani stylem – papír nemá pohled.
 
 V2:
 

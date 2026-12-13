@@ -125,7 +125,7 @@ function setScale(s: Session, d: SheetDrawing, scale: number) {
   const { kind, id } = d.source;
   if (kind === 'view') s.run('view.setScale', { viewId: id, scale });
   else if (kind === 'section') s.run('section.update', { sectionId: id, scale });
-  else s.run('roomElevation.update', { roomElevationId: id, scale });
+  else if (kind === 'roomElevation') s.run('roomElevation.update', { roomElevationId: id, scale });
 }
 
 function ScaleRow({ s, d, scale }: { s: Session; d: SheetDrawing; scale: number }) {
@@ -166,7 +166,7 @@ function DrawingSection({ s, sh, d }: { s: Session; sh: Sheet; d: SheetDrawing }
       <p class="muted" data-testid="sheet-drawing-source">
         {SOURCE_KIND_LABEL[d.source.kind]}: {info?.name ?? 'chybí pohled'}
       </p>
-      {info && <ScaleRow s={s} d={d} scale={info.scale} />}
+      {info && d.source.kind !== 'schedule' && <ScaleRow s={s} d={d} scale={info.scale} />}
       {others.length > 0 && (
         <p class="muted" data-testid="sheet-drawing-also">
           Měřítko patří pohledu – pohled je také na {others.join(', ')}.

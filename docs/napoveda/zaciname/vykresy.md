@@ -51,6 +51,16 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
   *Ukázat názvy polí* ukáže názvy; žlutě = pole bez hodnoty (jen na obrazovce, na výkrese ne). Vybraný text
   upravíš v info boxu vlevo, Delete ho smaže, Ctrl+Z vrátí. Razítko je ukotvené vpravo dole a platí pro všechny
   formáty.
+- **Text na výkrese** (zkušebně `?flags=v3`): vlevo v okně výkresu nástroje Výběr, **Text**, Čára a Obdélník.
+  Text kliknutím umístíš a napíšeš, Výběrem ho vybereš (upravíš v info boxu vlevo), tahem úchytu posuneš,
+  Delete smaže, Ctrl+Z vrátí. Je to stejný text jako v půdorysu, jen patří výkresu.
+- **Výkaz a legenda na výkrese** (`?flags=v3`): v Organizátoru ve sloupci Projekt › *Výkazy a legendy* táhni
+  výkaz na výkres. Je to stejná tabulka jako v okně výkazu – po změně modelu se sama přepočítá. Titulek je
+  název výkazu nad tabulkou.
+- **Seznam výkresů:** nový výkaz se zdrojem *Výkresy (seznam výkresů)* – číslo, název, formát a měřítko v pořadí
+  Organizátoru. Dej ho na titulní list jako každý výkaz.
+- **Nejmenší** (vedle formátu v záhlaví, `?flags=v3`): zvolí nejmenší formát (A4 → A0, pak A4×n), do kterého se
+  vejdou kresby, texty a razítko. Obsah zůstane na místě vůči razítku vpravo dole.
 
 ## Pro AI
 
@@ -61,9 +71,10 @@ Příkazy `sheetFolder.create / update / delete`, `sheet.create / update / move 
 dotazy `sheet.list` a `sheet.drawings`. Razítko: `titleBlock.duplicate` (i rovnou na výkres › *sheetId*),
 `titleBlock.create / update / delete`, `titleBlock.addField`, kresba `draft.create › titleBlockId`, výběr
 `sheet.update › titleBlockId`; dotazy `titleBlock.list` a `titleBlock.fields`. Logo: `project.setInfo ›
-officeLogo` (data URL).
+officeLogo` (data URL). Obsah výkresu: text `draft.create › sheetId`, výkaz `sheet.place › source { kind:
+schedule }`, seznam výkresů `schedule.create { source: sheets }`, `sheet.fitFormat`; `sheet.drawings` vrátí
+i *texts* a *smallestFormat*.
 
 ## Zatím ne
 
-Text, legenda a výkaz na výkrese, seznam výkresů a *Nejmenší formát* (druhá část V3); výkres atypu skříně
-tlačítkem (N2b); 3D pohled na výkrese; razítko v šabloně a kancelářském standardu; export do PDF a tisk.
+Výkres atypu skříně tlačítkem (N2b); typy textu (TX); 3D pohled na výkrese; razítko v šabloně a kancelářském standardu; export do PDF a tisk.

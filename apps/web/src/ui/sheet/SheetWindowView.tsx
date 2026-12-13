@@ -6,11 +6,13 @@ import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { openSheet } from '../../session/section-windows.ts';
 import { activate } from '../../session/windows.ts';
+import { flag } from '../../flags.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { PlanWindowTabs } from '../layout/WindowTabs.tsx';
 import { SheetCanvas, type TitleEdit } from './SheetCanvas.tsx';
 import { TitleEditor } from './SheetTitleProps.tsx';
 import { SheetProps } from './SheetProps.tsx';
+import { SheetTools } from './SheetTools.tsx';
 import { TitleBlockEditor } from './TitleBlockEditor.tsx';
 import '../../styles/elevation-tools.css';
 
@@ -49,6 +51,16 @@ function FormatSelect({ s, sh, suffix }: { s: Session; sh: Sheet; suffix: string
         />
         naležato
       </label>
+      {flag('v3') && (
+        <button
+          type="button"
+          data-testid={`sheet-fit-format${suffix}`}
+          title="Nejmenší formát, do kterého se vejdou kresby, texty a razítko (poloha u razítka zůstane)"
+          onClick={() => s.run('sheet.fitFormat', { sheetId: sh.id })}
+        >
+          Nejmenší
+        </button>
+      )}
     </span>
   );
 }
@@ -89,6 +101,7 @@ export function SheetWindowView(p: { s: Session; index: number; sh: Sheet; cls: 
       ) : (
         <div class="elev-body">
           <main class="workspace">
+            {flag('v3') && !suffix && <SheetTools s={s} />}
             <span class="view-label" data-testid={`sheet-label${suffix}`}>
               Výkres · {label(s, sh)}
             </span>

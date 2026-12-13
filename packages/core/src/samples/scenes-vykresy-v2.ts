@@ -6,6 +6,7 @@ import { drawingRect } from '../sheet/layout.ts';
 import { projectionTarget } from '../sheet/snap.ts';
 import { fillProjectInfo } from './scenes-vykresy.ts';
 import { titleBlocksRecipe } from './vykresy-v3-recept.ts';
+import { sheetContentRecipe } from './vykresy-v3-obsah.ts';
 import type { SampleContext } from './types.ts';
 
 function house(c: SampleContext): string {
@@ -61,6 +62,7 @@ export function sheetsScene(c: SampleContext) {
   const atypSheet2 = cabinetSheet(c, atyp as string);
   const [study] = c.run('sheetFolder.create', { name: 'Studie', prefix: 'S' });
   titleBlocksRecipe(c, study as string, atypSheet2);
+  sheetContentRecipe(c, arch as string, sheetId as string);
 }
 
 /**

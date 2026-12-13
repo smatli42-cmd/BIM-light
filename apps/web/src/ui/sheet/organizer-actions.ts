@@ -5,7 +5,7 @@ import type { Session } from '../../session/session.ts';
 import { openSheet } from '../../session/section-windows.ts';
 
 /** Co jde táhnout: místo v modelu (podlaží, řez, výkres místnosti) nebo uložený pohled. */
-export type PlaceSource = { kind: 'storey' | 'view' | 'section' | 'roomElevation'; id: Id };
+export type PlaceSource = { kind: 'storey' | 'view' | 'section' | 'roomElevation' | 'schedule'; id: Id };
 
 export const SOURCE_MIME = 'application/x-bim-sheet-source';
 export const SHEET_MIME = 'application/x-bim-sheet';
@@ -46,7 +46,7 @@ export function pick(s: Session, patch: Partial<OrganizerState>) {
 
 /** Místo → Pohledy: podlaží se uloží jako pohled, řez a výkres místnosti (spárořez) se zařadí (organizer.addView). */
 export function saveAsView(s: Session, src: PlaceSource) {
-  if (src.kind === 'view') return;
+  if (src.kind === 'view' || src.kind === 'schedule') return;
   s.run('organizer.addView', { source: src });
 }
 
