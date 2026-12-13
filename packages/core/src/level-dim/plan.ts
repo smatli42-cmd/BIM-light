@@ -126,7 +126,11 @@ export function drawPlanLevels(
       )
         return [];
       const lines = planLevelTexts(model, d, styleOfView(model.display, view));
-      const g = resolveGraphics(model.display, view, annotationFacts(d.id, 'dimension')).effect;
+      const g = resolveGraphics(
+        model.display,
+        view,
+        annotationFacts(d.id, 'dimension', { kind: 'planLevelDim' }, d.annotationLayerId),
+      ).effect;
       if (!lines || !g.visible) return [];
       return drawPlanLevel(d, lines, planLevelPoint(model, d), model.display.paperSizes, view.scale, g);
     }),

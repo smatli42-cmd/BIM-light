@@ -53,7 +53,7 @@ const entry = (
 });
 
 const stateText = (s: LayerState): string =>
-  `${s.visible ? 'vidět' : 'skryto'}${s.locked ? ', zamčeno' : ''}`;
+  `${s.visible ? (s.halftone ? 'šedě' : 'vidět') : 'skryto'}${s.locked ? ', zamčeno' : ''}`;
 
 function layerEntries(display: DisplaySettings, view: GraphicView): ViewDiffEntry[] {
   const style = display.styles[view.styleId];
@@ -61,7 +61,7 @@ function layerEntries(display: DisplaySettings, view: GraphicView): ViewDiffEntr
   const out: ViewDiffEntry[] = [];
   for (const [id, st] of Object.entries(view.local.layerStates ?? {})) {
     const base = combo?.states[id] ?? { visible: true, locked: false };
-    if (base.visible === st.visible && base.locked === st.locked) continue;
+    if (base.visible === st.visible && base.locked === st.locked && !base.halftone === !st.halftone) continue;
     const name = display.layers[id]?.name ?? id;
     out.push(entry('layer', id, 'Vrstvy', `${name} ${stateText(st)}`, `Vrstvy › ${name}`));
   }

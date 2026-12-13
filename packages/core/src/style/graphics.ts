@@ -3,6 +3,7 @@
 // Generátory nikdy nevolí barvu, čáru ani šrafu samy. Od NZ1 zná funkce i položky kresby: `g.item('klíč')`
 // vrátí hotovou čáru položky (nebo nic, když je skrytá) ze stejných šesti pater (`items/resolve.ts`).
 import { phaseFilterOf } from '../view/effective.ts';
+import { halftoneOrigin, subjectOfCategory } from '../view/halftone.ts';
 import type { GraphicView } from '../view/types.ts';
 import { matches, type ElementFacts } from './conditions.ts';
 import { drawItem, type ItemKey } from './items/catalog.ts';
@@ -10,7 +11,8 @@ import { itemLine, itemSpec, itemState, type ItemLayer, type ItemState } from '.
 import type { DrawItem, ItemLine, ItemValues } from './items/types.ts';
 import { itemContext } from './items/view-items.ts';
 import { LEVEL_NAMES, type Level, type Reason } from './reason.ts';
-import type { DisplaySettings, GraphicEffect, ResolvedEffect } from './types.ts';
+import { DEFAULT_HALFTONE, halftoneEffect } from './layer-mode.ts';
+import type { DisplaySettings, GraphicEffect, HalftoneLook, ResolvedEffect } from './types.ts';
 
 export { LEVEL_NAMES, type Level, type Reason } from './reason.ts';
 
@@ -38,6 +40,8 @@ interface Layer {
   readonly effect?: GraphicEffect | undefined;
   /** Hodnoty položek mimo efekt (styl, místní úprava pohledu); jinak `effect.items`. */
   readonly items?: ItemValues | undefined;
+  /** Šedá z vrstvy: efekt se spočítá z dosavadní grafiky (prolnutí s bílou). */
+  readonly halftone?: HalftoneLook | undefined;
 }
 
 /** Pravidla ze seznamu, která na prvek platí; první v seznamu má přednost. */
@@ -60,22 +64,47 @@ function ruleLayers(
 const comboRules = (display: DisplaySettings, comboId: string): readonly string[] | undefined =>
   display.overrideCombinations[comboId]?.ruleIds;
 
+/**
+ * Šedá ze stavu vrstvy (H1b): z kombinace vrstev stylu na patře stylu, z místní úpravy na patře pohledu.
+ * Vrací [patro stylu, patro pohledu] – jedno z nich prázdné.
+ */
+function halftoneLayers(
+  display: DisplaySettings,
+  view: GraphicView,
+  facts: ElementFacts,
+): [Layer[], Layer[]] {
+  const subject = facts.layer ?? subjectOfCategory(facts.category);
+  const origin = halftoneOrigin(display, view, subject, facts.annotationLayerId);
+  if (!origin) return [[], []];
+  const look = display.styles[view.styleId]?.halftone ?? DEFAULT_HALFTONE;
+  const where = origin.local ? 'úprava pohledu' : 'kombinace vrstev stylu';
+  const layer: Layer = {
+    level: origin.local ? 4 : 2,
+    source: `vrstva ${origin.layer.name} – šedá (${where})`,
+    halftone: look,
+  };
+  return origin.local ? [[], [layer]] : [[layer], []];
+}
+
 /** Všechna patra od nejnižšího po nejvyšší. */
 function layersFor(display: DisplaySettings, view: GraphicView, facts: ElementFacts): Layer[] {
   const style = display.styles[view.styleId];
   const cat = facts.category;
   const comboId = view.local.overrideCombinationId ?? style?.overrideCombinationId ?? '';
   const items = itemContext(display, view);
+  const [styleGrey, viewGrey] = halftoneLayers(display, view, facts);
   return [
     { level: 1, source: `kategorie ${cat}`, effect: display.categoryGraphics[cat] },
     { level: 1, source: facts.ownDefaultSource ?? 'kategorie místnosti', effect: facts.ownDefault },
     items.styleLayer,
     { level: 2, source: `styl ${style?.name ?? '?'}`, effect: style?.categoryGraphics[cat] },
+    ...styleGrey,
     ...ruleLayers(display, comboRules(display, comboId), facts),
     // Pravidla jen pro tento pohled mají přednost před kombinací stylu (návrh šablon a pohledů 3.1).
     ...ruleLayers(display, view.local.ruleIds, facts, `pravidlo pohledu ${view.name}: `),
     // Filtr rekonstrukce (fáze) má přednost před grafickými přepisy, oba jsou patro pravidel.
     ...ruleLayers(display, comboRules(display, phaseFilterOf(display, view) ?? ''), facts),
+    ...viewGrey,
     { level: 4, source: 'vzdálená oblast řezu', effect: facts.zoneEffect },
     items.viewLayer,
     { level: 4, source: `pohled ${view.name}`, effect: view.local.categoryGraphics?.[cat] },
@@ -103,7 +132,8 @@ export function resolveGraphics(
   const reasons: Record<string, Reason> = Object.fromEntries(Object.keys(values).map((k) => [k, base]));
   const layers = layersFor(display, view, facts);
   for (const layer of layers) {
-    for (const [key, value] of Object.entries(layer.effect ?? {})) {
+    const effect = layer.halftone ? halftoneEffect(values, layer.halftone) : layer.effect;
+    for (const [key, value] of Object.entries(effect ?? {})) {
       if (value === undefined || !(key in values)) continue;
       values[key] = value;
       reasons[key] = { level: layer.level, levelName: LEVEL_NAMES[layer.level], source: layer.source };

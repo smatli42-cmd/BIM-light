@@ -20,3 +20,11 @@ it('navrh-hladiny-kategorie H1 / pokyn uživatele 2026-12-13: ukázka kuchyně �
   ]);
   expect([n('ann.sectionMarks.building'), n('ann.sectionMarks.furniture')]).toEqual([2, 2]);
 });
+
+it('navrh-hladiny-kategorie H1b: ukázka šedé – Desky šedě a Sloupy skryté jen v pohledu', () => {
+  const m = buildSample(findSample('hladiny-sede')!, sequentialIds());
+  const v = Object.values(m.views)[0]!;
+  expect(v.local.layerStates?.[treeLayerId('walls.columns')]?.visible).toBe(false);
+  const slabs = Object.values(m.display.layers).find((l) => l.key === 'slabs')!;
+  expect(v.local.layerStates?.[slabs.id]?.halftone).toBe(true);
+});

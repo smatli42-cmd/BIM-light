@@ -80,3 +80,31 @@ export const HLADINY_SCENE: Sample = {
     });
   },
 };
+
+const layerByKey = (c: SampleContext, key: string) =>
+  Object.values(c.model.display.layers).find((l) => l.key === key)?.id;
+
+export const HLADINY_SEDE_SCENE: Sample = {
+  key: 'hladiny-sede',
+  title: 'Vrstvy H1b – stav Normální / Šedá / Skrytá (šedá stavba v sadách Elektro a Nábytek)',
+  kind: 'scena',
+  date: '2026-12-13',
+  description:
+    'Kuchyň se dvěma skříněmi a řezy; v pohledu jsou Desky šedě a Sloupy skryté (úprava pohledu). Zkus ' +
+    '(s ?flags=h1b): Vrstvy – u řádku tři tlačítka 👁 normální / ◑ šedá / – skrytá; Stěny a sloupy na ◑ ' +
+    'zešednou i podkategorie (pero zůstane, barva se prolne s bílou); vyber stěnu a v info boxu › Zobrazení ' +
+    'uvidíš „vrstva … – šedá“; přepni styl na Elektro nebo Nábytek – stavba je šedá stavem vrstev ' +
+    '(Vrstvy ukazují ◑), ne pravidlem; ◐ u rodiče = některé podkategorie šedé nebo skryté, klik vše vrátí.',
+  build(c) {
+    kitchen(c);
+    cabinetAt(c, vec(1200, 3300), { width: 1800, height: 900, depth: 600, shelves: 1, doors: 2, mark: 'S1' });
+    sections(c);
+    const slabs = layerByKey(c, 'slabs');
+    const columns = layerByKey(c, 'walls.columns');
+    if (slabs && columns)
+      c.run('view.setLayerStates', {
+        viewId: c.viewId,
+        states: { [slabs]: { mode: 'halftone' }, [columns]: { mode: 'hidden' } },
+      });
+  },
+};

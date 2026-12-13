@@ -23,6 +23,8 @@ export function tagFacts(t: WallTag): ElementFacts {
     variant: 'main',
     typeId: '',
     materialIds: [],
+    layer: { kind: 'tag' },
+    annotationLayerId: t.annotationLayerId,
   };
 }
 

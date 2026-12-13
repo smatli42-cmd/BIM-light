@@ -2,7 +2,7 @@
 import { withItems } from '../item/project.ts';
 import { withCabinets } from '../cabinet/project.ts';
 import type { DisplaySettings } from '../style/types.ts';
-import { withFurnitureDisplay } from '../cabinet/furniture-display.ts';
+import { withFurnitureDisplayV97 } from './furniture-v97.ts';
 import { withLayerTree } from '../style/presets/layer-tree.ts';
 import { projectV24toV25 } from '../style/migrate-v8.ts';
 import { projectV15toV16 } from '../composition/migrate-v15.ts';
@@ -244,7 +244,7 @@ const STEPS: Migrations = {
   // 96 → 97 (vývojová fáze): sada Nábytek – skupina anotací, pravidla, kombinace a styl (STAV-interier 5).
   96: (data) => {
     const display = data['display'] as DisplaySettings | undefined;
-    return display ? { ...data, display: withFurnitureDisplay(display) } : data;
+    return display ? { ...data, display: withFurnitureDisplayV97(display) } : data;
   },
   // 97 → 98 (vývojová fáze): strom vrstev H1 – doplní výchozí podkategorie a Anotace (navrh-hladiny-kategorie
   // 4.9: doplnění chybějících výchozích uzlů, ne převod); řez má volitelné `purpose` (chybí = stavební).
@@ -252,6 +252,9 @@ const STEPS: Migrations = {
     const display = data['display'] as DisplaySettings | undefined;
     return display ? { ...data, display: withLayerTree(display) } : data;
   },
+  // 98 → 99 (vývojová fáze, bez převodu): stav vrstvy Šedá (H1b). Starý projekt si nechá pravidla
+  // „stavba šedě“ sad Elektro a Nábytek; nový projekt má šedou ve stavu vrstev.
+  98: (data) => data,
 };
 
 /**
