@@ -36,6 +36,17 @@
   .appbar button.style-settings:not(.icon-btn) {
     display: none;
   }
+  /* Přepínač sad (Studie … Nábytek) se na úzké liště zkrátí: popisky sad s „…“, celé jméno v bublině. */
+  .appbar .seg {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .appbar .seg > button {
+    flex: 0 1 auto;
+    min-width: 2.5rem;
+    text-overflow: ellipsis;
+  }
 }
 @media (max-width: 1700px) {
   .appbar .style-settings-label {
@@ -53,6 +64,12 @@
 .appbar button:not(.icon-btn) {
   overflow: hidden;
   white-space: nowrap;
+}
+/* Tlačítko v obalu menu (Nastavení ▾, Nábytek ▾) se zkrátí spolu s obalem – jinak obal zúží lišta, tlačítko
+   ne a soused ho překryje (CI na Linuxu: Nábytek zakryl Nastavení ▾). */
+.appbar > * > button:not(.icon-btn) {
+  max-width: 100%;
+  text-overflow: ellipsis;
 }
 .appbar > .spacer {
   flex: 1 1 0;
