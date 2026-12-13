@@ -196,7 +196,8 @@ i povrchové šrafy viditelně v Nastavení zobrazení. Vzor Revit V/G › *Cut 
     (úpravy povrchů místností) má vlastní kořen místo Desky › Podlahy a podhledy (uzel zrušen, stav
     z kombinací přejde krokem 102 → 103). **Skrytá** = holá konstrukce: bez barvy a zón ve výkresu obkladu,
     bez barevných ploch ve 3D, bez spárořezu všude. **Šedá** = barvy ploch i spáry prolnuté s bílou podle
-    vzhledu šedé stylu. Sady Elektro a Nábytek ji mají šedou jako dřív Desky.
+    vzhledu šedé stylu. Sady Elektro a Nábytek ji mají šedou jako dřív Desky. Šedý kořen i šedý Spárořez
+    zároveň = spáry zesvětlí dvakrát (každá vrstva přidá svou šeď, kontrola rozdílu – drobnost, záměr).
 40. **Barva úprav v půdorysu, řezu a pohledu fasády zatím ne** – tam se úprava kreslí jen spárořezem
     (Revit barvu nátěru v půdorysu taky nekreslí, Archicad *Cover fill* podlahy ano); výplň podlahy barvou
     v půdorysu a barva obkladu v řezu by změnily výchozí kresbu všech ukázek – samostatná funkce.
