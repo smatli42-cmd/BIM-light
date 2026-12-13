@@ -5,7 +5,6 @@
 import {
   draftGrips,
   draftHits,
-  drawPaperDraft,
   paperDrafts,
   sheetLook,
   type DraftItem,
@@ -20,17 +19,11 @@ import { DraftEngine, type DraftHost } from '../../interaction/tools/draft/draft
 import { snapLabel } from '../../interaction/tools/wall-chain.ts';
 import type { KeyInfo } from '../../interaction/types.ts';
 import { boxOpOf } from '../../interaction/tools/select/box-op.ts';
-import {
-  AUX,
-  drawGrips,
-  drawGuideLines,
-  drawSelectBox,
-  drawSnapMarker,
-  SELECT,
-} from '../../render/overlay.ts';
-import { drawPrimitive, type RenderContext } from '../../render/primitives.ts';
+import { AUX, drawGuideLines, drawSelectBox, drawSnapMarker } from '../../render/overlay.ts';
+import type { RenderContext } from '../../render/primitives.ts';
 import type { Session } from '../../session/session.ts';
-import { pressMoved, pressUp, startBody, startBox, type PaperPress } from './paper-press.ts';
+import { drawSelection, drawToolPreview } from './paper-overlay.ts';
+import { gripFrom, pressMoved, pressUp, startBody, startBox, type PaperPress } from './paper-press.ts';
 import { NEW_TEXT_HEIGHT, paperSnap, type PaperRect, type PaperSnapRequest } from './paper-snap.ts';
 
 export type PaperOwner = { readonly kind: 'sheet' | 'titleBlock'; readonly id: Id };
@@ -230,31 +223,14 @@ export class PaperDraft {
         ? this.s.editor.preview('draft.setVertex', { draftId: d.id, index: g.index, point: g.at })
         : body;
     };
-    for (const d of sel) {
-      const shown = at(d)?.drafts[d.id] ?? d;
-      for (const p of drawPaperDraft(m, shown, look, { x: 0, y: 0 }, text(shown)))
-        drawPrimitive(r, p, SELECT);
-    }
-    if (this.s.tool.id === 'select')
-      drawGrips(
-        r.ctx,
-        sel.flatMap((d) => draftGrips(d).map((q) => ({ end: 'vertex', at: this.v.toScreen(q) }))),
-      );
+    drawSelection(r, m, look, sel, {
+      shown: (d) => at(d)?.drafts[d.id] ?? d,
+      text,
+      grips: this.s.tool.id === 'select',
+      toScreen: (p) => this.v.toScreen(p),
+    });
     const t = this.tool;
-    const shape = t?.previewShape();
-    if (t && shape) {
-      const item: DraftItem = {
-        id: 'náhled',
-        owner: this.coreOwner,
-        shape,
-        pen: t.d.pen,
-        lineType: t.d.lineType,
-        color: null,
-        annotationLayerId: '',
-        locked: false,
-      };
-      for (const p of drawPaperDraft(m, item, look, { x: 0, y: 0 })) drawPrimitive(r, p, AUX);
-    }
+    if (t) drawToolPreview(r, m, look, t, this.coreOwner);
     drawGuideLines(r.ctx, (p) => this.v.toScreen(p), this.visibleGuides());
     const bodyAt =
       pr?.kind === 'body' && pr.moved ? { x: pr.ref.x + pr.vector.x, y: pr.ref.y + pr.vector.y } : null;
@@ -271,12 +247,4 @@ export class PaperDraft {
   get hint(): string | null {
     return this.tool?.hint() ?? null;
   }
-}
-
-/** Tah úchytu čáry drží směr od sousedního bodu (konec čáry od druhého konce); text a body tvaru volně. */
-function gripFrom(m: Model, g: { id: Id; index: number }): Vec2 | null {
-  const d = m.drafts[g.id];
-  if (!d || (d.shape.kind !== 'line' && d.shape.kind !== 'polyline')) return null;
-  const pts = draftGrips(d);
-  return pts[g.index - 1] ?? pts[g.index + 1] ?? null;
 }

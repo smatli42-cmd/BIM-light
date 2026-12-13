@@ -2,7 +2,15 @@
 // kresby posune celý výběr – přichycení se počítá od vložného bodu textu (u čáry od nejbližšího úchytu), stejnou
 // službou jako kreslení, jeden příkaz selection.move. Stisk do prázdna táhne rámeček výběru se stejným pravidlem
 // a vzhledem jako půdorys (boxOpOf, applyBoxPick, drawSelectBox).
-import { draftGrips, paperDraftsInRect, rectOf, type DraftItem, type Id, type Vec2 } from '@bim-light/core';
+import {
+  draftGrips,
+  paperDraftsInRect,
+  rectOf,
+  type DraftItem,
+  type Id,
+  type Model,
+  type Vec2,
+} from '@bim-light/core';
 import { DRAG_PX } from '../../interaction/mode.ts';
 import { applyBoxPick, type BoxOp } from '../../interaction/tools/select/box-op.ts';
 import type { Session } from '../../session/session.ts';
@@ -80,4 +88,12 @@ export function pressUp(
   const r = rectOf(toWorld(pr.a), toWorld(pr.b));
   const ids = paperDraftsInRect(s.model, owner.kind, owner.id, r, pr.b.x < pr.a.x);
   applyBoxPick(s.selection, { draftIds: ids }, pr.op);
+}
+
+/** Tah úchytu čáry drží směr od sousedního bodu (konec čáry od druhého konce); text a body tvaru volně. */
+export function gripFrom(m: Model, g: { id: Id; index: number }): Vec2 | null {
+  const d = m.drafts[g.id];
+  if (!d || (d.shape.kind !== 'line' && d.shape.kind !== 'polyline')) return null;
+  const pts = draftGrips(d);
+  return pts[g.index - 1] ?? pts[g.index + 1] ?? null;
 }
