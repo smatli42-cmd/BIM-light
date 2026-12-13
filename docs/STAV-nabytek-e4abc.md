@@ -3,7 +3,7 @@
 Pokračování `docs/STAV-nabytek.md` (ten má přes 40 KB – dělení dokumentu rozhoduje uživatel). Zadání:
 `docs/navrh-editor-skrine.md` 7.2 body 1–3 a tabulka etap 7.4 (schváleno 2026-12-13).
 
-## E4a–c – hotovo, ke schválení (náhled `nahledy/e4abc`, přepínač `?flags=e4abc`, ukázka `?ukazka=police`)
+## E4a–c – schváleno 2026-12-13 („police jsou ok“), přepínač `e4abc` zapnutý, ukázka `?ukazka=police`
 
 Akceptační list (testy `cabinet/e4abc.test.ts`, scénář AI `ai/scenario-shelves.test.ts`, scéna
 `samples/police-sample.test.ts`):
@@ -23,7 +23,7 @@ Formát (SCHEMA 103, krok 102 → 103 bez převodu): role `panel`, `mirror`, `gl
 `CabinetSpace.glazing`; `Project.shelfSpans`. Příkazy `cabinet.setGlazing`, `cabinet.addFitting` /
 `updateFitting` / `removeFitting`, `cabinet.setShelfSpans`; dotaz `cabinet.fittings`.
 
-## Rozhodl Code E4a–c (k potvrzení)
+## Rozhodl Code E4a–c (potvrzeno 2026-12-13 se schválením – uživatel neměl námitky, včetně bodů 2 a 10)
 
 1. Korpus bez zad = smazaná záda (`removed: ['back']`), ne nový parametr – jeden mechanismus mazání dílců.
 2. Police a deska na stěnu jsou skříň bez korpusu (jen dílce + kování); šablona nahradí všechny dílce skříně.
