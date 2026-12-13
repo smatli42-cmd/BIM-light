@@ -106,6 +106,11 @@ export class PaperDraft {
     return { point: r.point, label: r.guides.length ? 'zarovnání' : '', snapped: r.guides.length > 0 };
   }
 
+  /** Vodítka k vykreslení: jen při vkládání nebo tahu textu (po přepnutí nástroje ne). */
+  visibleGuides(): readonly (readonly [Vec2, Vec2])[] {
+    return this.aligning() ? this.guides : [];
+  }
+
   /** Motor kreslení aktivního nástroje 2D kresby (nový při změně nástroje). */
   get tool(): DraftEngine | null {
     const kind = DRAFT_TOOL_KIND[this.s.tool.id];
@@ -235,7 +240,7 @@ export class PaperDraft {
       };
       for (const p of drawPaperDraft(m, item, look, { x: 0, y: 0 })) drawPrimitive(r, p, AUX);
     }
-    if (this.aligning()) drawGuides(r, this.v, this.guides);
+    drawGuides(r, this.v, this.visibleGuides());
     const mark = this.grip?.at ?? t?.cur;
     if (mark && (t || this.grip)) drawSnapMark(r, this.v, mark, this.snapRes);
   }

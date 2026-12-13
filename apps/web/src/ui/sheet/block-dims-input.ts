@@ -8,6 +8,7 @@ import {
   blockDimPick,
   blockDimPoints,
   blockDimValue,
+  blockRefPoint,
   draftEdges,
   resolveSectionSnap,
   type BlockDim,
@@ -81,6 +82,20 @@ export class BlockDims {
     if (pick) return void this.picks.push(pick);
     const hit = this.picks.length ? null : this.hit(p);
     this.selected = hit?.id ?? null;
+  }
+
+  /** Značka přichycení: na bodě, na který se kóta doopravdy naváže (u čáry její bližší konec). */
+  hoverMark(): SectionSnapResult | null {
+    const h = this.hover;
+    const b = this.block;
+    if (!h || !b) return null;
+    const ref = h.refs[0];
+    const at = (ref && blockRefPoint(this.s.model, b, ref)) ?? h.at;
+    const snap = this.snapRes;
+    if (snap?.snapped && Math.hypot(snap.point.x - at.x, snap.point.y - at.y) < 1e-6) return snap;
+    const text = ref?.kind === 'draft' && this.s.model.drafts[ref.draftId]?.shape.kind === 'text';
+    const label = ref?.kind === 'edge' ? 'okraj razítka' : text ? 'vložný bod textu' : 'konec čáry';
+    return { point: at, label, snapped: true };
   }
 
   move(p: Vec2) {
