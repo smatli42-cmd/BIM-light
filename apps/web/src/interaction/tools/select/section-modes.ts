@@ -1,7 +1,16 @@
 // Výběr a úpravy značky řezu nástrojem Výběr (Revit / Archicad): klik na čáru řezu vybere (Shift přidá /
 // ubere), tažení čáry posune celý řez, úchyty na koncích vybraného řezu prodlouží / přesunou konec,
 // dvojklik otevře okno řezu. Vše jde příkazy section.move / section.update (stejně jako AI).
-import { layerState, roundTo, sectionOnStorey, sub, type Id, type Section, type Vec2 } from '@bim-light/core';
+import {
+  annotationState,
+  roundTo,
+  sectionOnStorey,
+  sectionSubject,
+  sub,
+  type Id,
+  type Section,
+  type Vec2,
+} from '@bim-light/core';
 import { openSection } from '../../../session/section-windows.ts';
 import type { Session } from '../../../session/session.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
@@ -17,7 +26,7 @@ function shownSections(s: Session): Section[] {
     (x) =>
       x.kind === 'section' &&
       sectionOnStorey(s.model, x, s.view.storeyId) &&
-      layerState(s.model.display, s.view, x.annotationLayerId).visible,
+      annotationState(s.model.display, s.view, sectionSubject(x), x.annotationLayerId).visible,
   );
 }
 

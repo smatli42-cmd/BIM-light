@@ -66,8 +66,9 @@ test('revize 63-1: Skrýt vrstvy označených s vybranou deskou skryje vrstvu de
   expect((await selection(page)).slabs).toHaveLength(1);
   const slabLayer = await page.evaluate(
     () =>
+      // Strom vrstev (navrh-hladiny-kategorie 4.1): nejužší vrstva desky = podkategorie pod Deskami.
       Object.values(window.__bim!.model().display.layers).find(
-        (l) => l.kind === 'category' && l.categories.includes('slab'),
+        (l) => l.kind === 'category' && l.categories.includes('slab') && !!l.parentId,
       )!.id,
   );
   await page.getByTestId('layers-quick').click();

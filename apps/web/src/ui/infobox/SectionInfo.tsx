@@ -1,7 +1,7 @@
 // Info box řezu (podle Arditu): nástroj Řez = „Výchozí nastavení nových prvků“ (Instance / Styl, styl řezu,
 // vrstva, geometrická metoda, hloubka, vzdálená oblast); vybraný řez = totéž nad řezem + název, směr,
 // měřítko, otevření okna řezu a smazání. Vše se mění příkazy (section.update, sectionPreset.*).
-import type { Section as SectionData } from '@bim-light/core';
+import { purposeForStyle, type Section as SectionData } from '@bim-light/core';
 import { sectionDefaults, setSectionDefaults } from '../../session/section-defaults.ts';
 import { flag } from '../../flags.ts';
 import { openSection } from '../../session/section-windows.ts';
@@ -9,6 +9,8 @@ import type { Session } from '../../session/session.ts';
 import { Section } from './Section.tsx';
 import {
   LayerSelect,
+  PURPOSE_NAMES,
+  PurposeSelect,
   LimitsSection,
   MethodButtons,
   PresetSelect,
@@ -58,6 +60,11 @@ export function NewSectionInfo({ s }: { s: Session }) {
             testid="section-layer"
             onPick={(layerId) => set({ layerId })}
           />
+          <PurposeSelect
+            value={d.purpose}
+            auto={PURPOSE_NAMES[purposeForStyle(s.model.display.styles[s.view.styleId])]}
+            onPick={(purpose) => set({ purpose })}
+          />
           <MethodButtons value={d.method} onPick={(method) => set({ method })} />
           <LimitsSection s={s} values={d} onSet={set} />
         </>
@@ -84,6 +91,26 @@ function CabinetChains({ s, sec }: { s: Session; sec: SectionData }) {
   );
 }
 
+/** Vrstva značky a účel řezu (Anotace › Značky řezů › účel). */
+function MarkFields({ s, sec }: { s: Session; sec: SectionData }) {
+  return (
+    <>
+      <LayerSelect
+        s={s}
+        value={sec.annotationLayerId}
+        testid="section-layer"
+        onPick={(id) => s.run('section.update', { sectionId: sec.id, annotationLayerId: id })}
+      />
+      <PurposeSelect
+        value={sec.purpose ?? 'building'}
+        onPick={(purpose) =>
+          s.run('section.setPurpose', { sectionIds: [sec.id], purpose: purpose ?? 'building' })
+        }
+      />
+    </>
+  );
+}
+
 /** Název, vrstva, metoda (jen ke čtení), hloubka a zobrazení jednoho vybraného řezu. */
 function InstanceFields({ s, sec, values }: { s: Session; sec: SectionData; values: SectionValues }) {
   const upd = (patch: Record<string, unknown>) => s.run('section.update', { sectionId: sec.id, ...patch });
@@ -98,12 +125,7 @@ function InstanceFields({ s, sec, values }: { s: Session; sec: SectionData; valu
           onChange={(e) => s.run('section.rename', { sectionId: sec.id, name: e.currentTarget.value })}
         />
       </label>
-      <LayerSelect
-        s={s}
-        value={sec.annotationLayerId}
-        testid="section-layer"
-        onPick={(id) => upd({ annotationLayerId: id })}
-      />
+      <MarkFields s={s} sec={sec} />
       <MethodButtons
         value={sec.kind === 'elevation' ? 'elevation' : sec.points.length > 2 ? 'jogged' : 'straight'}
         disabled

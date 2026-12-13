@@ -2,7 +2,7 @@
 // seskupené po materiálech role; role bez materiálu (čalounění, matrace) dostane neutrální barvu role.
 // Jen předměty hlavní varianty ve viditelné vrstvě Nábytek, po pravidlech grafiky a skrytí v pohledu.
 import {
-  categoryState,
+  subjectState,
   itemFacts,
   itemSolids,
   resolveGraphics,
@@ -45,7 +45,7 @@ export function itemSolids3d(model: Model, it: Item): Solid[] {
 
 /** Předměty, které 3D pohled ukáže. */
 export const shownItems = (model: Model, view: GraphicView): Item[] =>
-  categoryState(model.display, view, 'furniture').visible
+  subjectState(model.display, view, { kind: 'item', category: 'furniture' }).visible
     ? Object.values(model.items ?? {}).filter(
         (it) =>
           it.variant.kind === 'main' &&

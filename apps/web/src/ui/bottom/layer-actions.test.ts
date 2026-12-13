@@ -1,9 +1,17 @@
 // Rychlé volby vrstev berou vrstvu z kategorie každého vybraného prvku přes registr druhů (revize 63-1):
 // dřív znaly jen stěny, otvory a kóty a s vybranou deskou odpověděly „Nejdřív vyber prvky.“
-import { layerForCategory, layerState, type Category, type Id } from '@bim-light/core';
+import {
+  annotationState,
+  categoryState,
+  layerForCategory,
+  layerPath,
+  layerState,
+  type Category,
+  type Id,
+} from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { Session } from '../../session/session.ts';
-import { hideSelectedLayers, selectedLayers } from './layer-actions.ts';
+import { hideSelectedLayers, invertLayers, selectedLayers } from './layer-actions.ts';
 
 const pt = (x: number, y: number) => ({ x, y });
 
@@ -87,11 +95,39 @@ describe('revize 63-1: vrstvy označených prvků přes registr druhů', () => {
     s.selection.only('stairIds', [c.stair]);
     hideSelectedLayers(s, true);
     const stairLayer = layerOf(s, 'stair');
+    // Strom vrstev (navrh-hladiny-kategorie 4.1): rodič Schodiště a zábradlí zůstane, jinak by schoval i schodiště.
+    const path = layerPath(s.model.display, stairLayer).map((l) => l.id);
     expect(hiddenLayers(s)).toEqual(
       Object.keys(s.model.display.layers)
-        .filter((id) => id !== stairLayer)
+        .filter((id) => !path.includes(id))
         .sort(),
     );
+    expect(categoryState(s.model.display, s.view, 'stair').visible).toBe(true);
+    expect(categoryState(s.model.display, s.view, 'railing').visible).toBe(false);
+  });
+
+  it('navrh-hladiny-kategorie 4.4: Skrýt ostatní s vybranou kótou nechá kótu vidět (kategorie Anotace › Kóty i skupina)', () => {
+    const c = scene();
+    const { s } = c;
+    s.selection.only('dimensionIds', [c.dim]);
+    hideSelectedLayers(s, true);
+    const d = s.model.dimensions[c.dim]!;
+    expect(annotationState(s.model.display, s.view, { kind: 'dimension' }, d.annotationLayerId).visible).toBe(
+      true,
+    );
+    expect(categoryState(s.model.display, s.view, 'wall').visible).toBe(false);
+  });
+
+  it('navrh-hladiny-kategorie 4.1: Přepnout zobrazené / skryté přepne podkategorie, rodiče nechá vidět', () => {
+    const c = scene();
+    const { s } = c;
+    make(s, 'view.setLayerStates', {
+      viewId: s.view.id,
+      states: { [layerOf(s, 'railing')]: { visible: false } },
+    });
+    invertLayers(s);
+    expect(categoryState(s.model.display, s.view, 'railing').visible).toBe(true);
+    expect(categoryState(s.model.display, s.view, 'stair').visible).toBe(false);
   });
 
   it('revize 63-1: bez výběru hláška „Nejdřív vyber prvky.“ a vrstvy se nezmění', () => {

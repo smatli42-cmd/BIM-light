@@ -1,7 +1,15 @@
 // Výběr výškové kóty v půdorysu nástrojem Výběr: klik na hodnotu (rámeček) nebo kroužek vybere (Shift přidá),
 // tažení ji posune (u kroužku tažení hodnoty posune jen hodnotu, kroužek zůstane), Del smaže.
 // Mění se jen příkazem planLevelDim.move (stejně jako AI).
-import { layerState, levelMarkSize, planLevelPoint, roundTo, sub, type Id, type Vec2 } from '@bim-light/core';
+import {
+  annotationState,
+  levelMarkSize,
+  planLevelPoint,
+  roundTo,
+  sub,
+  type Id,
+  type Vec2,
+} from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { Overlay, PointerInfo } from '../../types.ts';
@@ -12,7 +20,10 @@ function planLevelUnder(s: Session, p: PointerInfo): { id: Id; text: boolean } |
   const k = s.view.scale;
   const th = sizes.labelText * k;
   for (const d of Object.values(s.model.planLevelDims)) {
-    if (d.storeyId !== s.view.storeyId || !layerState(s.model.display, s.view, d.annotationLayerId).visible)
+    if (
+      d.storeyId !== s.view.storeyId ||
+      !annotationState(s.model.display, s.view, { kind: 'planLevelDim' }, d.annotationLayerId).visible
+    )
       continue;
     // Kóta terénu navázaná na roh stěny se kreslí posunutá s rohem.
     const pt = planLevelPoint(s.model, d);

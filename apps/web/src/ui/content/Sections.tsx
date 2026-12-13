@@ -1,13 +1,16 @@
 // Obsah → Projekt → Řezy a Pohledy (koncepce rozhraní, část 4): seznam řezů a pohledů projektu, klik otevře
 // řez v okně, ve kterém se pracuje, místo půdorysu (section-windows.ts); zvýrazněný = v aktivním okně.
 // Pohled ukazuje i své označení na jednom řádku („1  Jižní“). Dvojklik přejmenuje (section.rename), Delete
-// smaže. Pohledy 1–4 vznikají samy; ⟳ u Pohledů (jen když je co obnovit) = elevation.create.
-import type { Section } from '@bim-light/core';
+// smaže. Pohledy 1–4 vznikají samy; ⟳ u Pohledů (jen když je co obnovit) = elevation.create. Řezy a pohledy
+// jsou seskupené podle účelu (Stavební / Nábytek / Zařizovací předměty, pokyn uživatele 2026-12-13), jen
+// když projekt má i jiné než stavební.
+import { SECTION_PURPOSES, type Section } from '@bim-light/core';
 import { useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { activeSectionId, openSection } from '../../session/section-windows.ts';
 import { RoomElevations } from './RoomElevations.tsx';
+import { PURPOSE_NAMES } from '../infobox/SectionFields.tsx';
 
 function RenameInput(p: { s: Session; sec: Section; done: () => void }) {
   // Esc zavře pole bez změny; blur při zavření pak už nic nepřejmenuje.
@@ -72,6 +75,15 @@ function canRestore(s: Session): boolean {
   return locked || s.model.elevationsAround.removed.length > 0;
 }
 
+/** Řezy po účelech; bez nadpisů (null), když jsou všechny stavební. */
+function byPurpose(items: Section[]): [Section['purpose'] | null, Section[]][] {
+  const of = (x: Section) => x.purpose ?? 'building';
+  if (items.every((x) => of(x) === 'building')) return [[null, items]];
+  return SECTION_PURPOSES.map(
+    (u) => [u, items.filter((x) => of(x) === u)] as [Section['purpose'], Section[]],
+  ).filter(([, l]) => l.length > 0);
+}
+
 function Group(p: { title: string; kind: Section['kind']; s: Session }) {
   const items = Object.values(p.s.model.sections).filter((x) => x.kind === p.kind);
   const restore = p.kind === 'elevation' && canRestore(p.s);
@@ -92,11 +104,18 @@ function Group(p: { title: string; kind: Section['kind']; s: Session }) {
         )}
       </div>
       <ul class="content-list" data-testid={`content-${p.kind}s`}>
-        {items.map((x) => (
-          <li key={x.id}>
-            <Item s={p.s} sec={x} />
-          </li>
-        ))}
+        {byPurpose(items).map(([purpose, list]) => [
+          purpose && (
+            <li key={purpose} class="content-subgroup" data-testid={`section-group-${purpose}`}>
+              {PURPOSE_NAMES[purpose]}
+            </li>
+          ),
+          ...list.map((x) => (
+            <li key={x.id} data-purpose={x.purpose ?? 'building'}>
+              <Item s={p.s} sec={x} />
+            </li>
+          )),
+        ])}
         {!items.length && <li class="muted">žádné</li>}
       </ul>
     </>

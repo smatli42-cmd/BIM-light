@@ -1,6 +1,6 @@
 // Výchozí nastavení nového řezu (nástroj Řez; info box podle Arditu „Řez – výchozí nastavení nových prvků“):
 // styl řezu, vrstva značky, geometrická metoda (rovný / zalomený), hloubka a vzdálená oblast. Jen stav rozhraní.
-import type { Id, LevelMarker } from '@bim-light/core';
+import { purposeForStyle, type Id, type LevelMarker, type SectionPurpose } from '@bim-light/core';
 import type { Session } from './session.ts';
 
 /** Rovný řez, zalomený řez, nebo pohled (fasáda: rovná čára, nic neprořízne). */
@@ -17,6 +17,8 @@ export interface SectionDefaults {
   depth: number | null;
   /** Vzdálená oblast od (mm); null = vypnuto. */
   farClip: number | null;
+  /** Účel nového řezu; null = podle sady aktivního pohledu (Nábytek → nábytek). */
+  purpose: SectionPurpose | null;
 }
 
 interface SectionUi {
@@ -36,6 +38,7 @@ function ui(s: Session): SectionUi {
         method: 'straight',
         depth: null,
         farClip: null,
+        purpose: null,
       },
     };
     store.set(s, u);
@@ -59,7 +62,13 @@ export function sectionCreateParams(s: Session) {
     ...(d.method === 'elevation' ? { kind: 'elevation' } : {}),
     ...(preset ? { presetId: preset } : { depth: d.depth, farClip: d.farClip }),
     ...(d.layerId && s.model.display.layers[d.layerId] ? { annotationLayerId: d.layerId } : {}),
+    purpose: sectionPurposeFor(s),
   };
+}
+
+/** Účel nového řezu: zvolený v info boxu, jinak podle sady aktivního pohledu. */
+export function sectionPurposeFor(s: Session): SectionPurpose {
+  return sectionDefaults(s).purpose ?? purposeForStyle(s.model.display.styles[s.view.styleId]);
 }
 
 /** Výchozí nastavení nové výškové kóty: relativní / absolutní, značka v půdorysu (rámeček / kroužek). */

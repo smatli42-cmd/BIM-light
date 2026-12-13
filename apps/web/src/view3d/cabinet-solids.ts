@@ -6,7 +6,7 @@ import {
   cabinetFacts,
   cabinetSolids,
   openCabinetSolids,
-  categoryState,
+  subjectState,
   resolveGraphics,
   solidEdges,
   stairTriangles,
@@ -43,7 +43,7 @@ export function cabinetSolids3d(model: Model, c: Cabinet, open = false): Solid[]
 
 /** Skříně, které 3D pohled ukáže. */
 export const shownCabinets = (model: Model, view: GraphicView): Cabinet[] =>
-  categoryState(model.display, view, 'furniture').visible
+  subjectState(model.display, view, { kind: 'cabinet', category: 'furniture' }).visible
     ? Object.values(model.cabinets ?? {}).filter(
         (c) =>
           c.variant.kind === 'main' &&

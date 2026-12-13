@@ -181,3 +181,46 @@
   align-items: center;
   padding: 0.15rem 0;
 }
+
+/* Strom vrstev (navrh-hladiny-kategorie 4.5). */
+.layer-tree-tools {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+.panel .layer-item .layer-expand {
+  width: 1.4rem;
+  display: inline-flex;
+  justify-content: center;
+  flex: none;
+}
+.layer-item .layer-name {
+  flex: 1;
+  min-width: 0;
+}
+.layer-empty .layer-name,
+.layer-empty .layer-count {
+  color: var(--muted, #888);
+}
+.layer-count {
+  font-size: 0.85em;
+  color: var(--muted, #888);
+}
+.layer-local {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #1f6fd1;
+  flex: none;
+}
+.layer-groups-head {
+  font-size: 0.9em;
+  margin: 0.6rem 0 0;
+  border-top: 1px solid var(--line);
+  padding-top: 0.4rem;
+}
+.content-subgroup {
+  font-size: 0.85em;
+  color: var(--muted, #888);
+  margin-top: 0.3rem;
+}

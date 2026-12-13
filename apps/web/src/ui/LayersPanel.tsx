@@ -1,17 +1,17 @@
 // Panel Vrstvy (katalog pohledů: úroveň 2, podle arditu): kombinace vrstev stylu, oko (viditelná)
 // a zámek (nejde vybrat ani upravit) u každé vrstvy, co je vidět (podprvky kresby: okna a dveře…), „Uložit jako styl…“ a × (zruší místní úpravy).
-// Modelové prvky spadají do vrstvy podle kategorie; anotace (kóty) do skupiny anotací.
+// Modelové prvky spadají do vrstvy podle kategorie; anotace (kóty) do skupiny anotací. Vrstvy jsou strom
+// (navrh-hladiny-kategorie 4.5, LayerTree.tsx) s oddílem Skupiny anotací.
 // Řídí okno, ve kterém se pracuje (jako Archicad / Revit): je-li aktivní 3D okno, mění vrstvy 3D pohledu
 // (view3d.setLayerState), jinak aktivní půdorys (view.setLayerState). Režim „upravit kombinaci“ (✎ u stylu
 // v okně Nastavení zobrazení, SP1) píše do kombinace vrstev stylu (layerCombination.setStates).
 import {
   isViewModified,
+  layerCounts,
   layerState,
   styleOfView,
   type GraphicView,
   type Id,
-  type Layer,
-  type LayerState,
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
@@ -20,15 +20,16 @@ import { DrawingParts } from './DrawingParts.tsx';
 import { openDimensionSettings } from './dimension-settings/DimensionSettingsDialog.tsx';
 import { openDisplaySettings } from './display-settings/state.ts';
 import { layerEdit, stopLayerEdit } from './layers-edit.ts';
+import { LayerTree, type TreeTarget } from './LayerTree.tsx';
 
 /** Pohled, který panel řídí, a příkazy pro něj. */
-interface Target {
+interface Target extends TreeTarget {
   readonly view: GraphicView;
   readonly is3d: boolean;
-  state(layerId: Id): LayerState;
-  set(layerId: Id, patch: { visible?: boolean; locked?: boolean }): void;
   reset(): void;
 }
+
+const localIds = (v: GraphicView): ReadonlySet<Id> => new Set(Object.keys(v.local.layerStates ?? {}));
 
 function target(s: Session): Target {
   const d = s.model.display;
@@ -39,6 +40,9 @@ function target(s: Session): Target {
       is3d: true,
       state: (layerId) => layerState(d, v, layerId),
       set: (layerId, patch) => s.run('view3d.setLayerState', { viewId: v.id, layerId, ...patch }),
+      setMany: (states) => s.run('view3d.setLayerStates', { viewId: v.id, states }),
+      local: localIds(v),
+      counts: layerCounts(s.model, null),
       // Styl znovu = místní úpravy (vrstvy) se zruší.
       reset: () => s.run('view3d.setStyle', { viewId: v.id, styleId: v.styleId }),
     };
@@ -49,6 +53,9 @@ function target(s: Session): Target {
     is3d: false,
     state: (layerId) => layerState(d, v, layerId),
     set: (layerId, patch) => s.run('view.setLayerState', { viewId: v.id, layerId, ...patch }),
+    setMany: (states) => s.run('view.setLayerStates', { viewId: v.id, states }),
+    local: localIds(v),
+    counts: layerCounts(s.model, v.storeyId),
     reset: () => s.run('view.resetToStyle', { viewId: v.id }),
   };
 }
@@ -61,32 +68,9 @@ function comboTarget(s: Session, base: Target, comboId: Id): Target {
       s.model.display.layerCombinations[comboId]?.states[layerId] ?? { visible: true, locked: false },
     set: (layerId, patch) =>
       s.run('layerCombination.setStates', { combinationId: comboId, states: { [layerId]: patch } }),
+    setMany: (states) => s.run('layerCombination.setStates', { combinationId: comboId, states }),
+    local: new Set(),
   };
-}
-
-function LayerRow({ t, layer }: { t: Target; layer: Layer }) {
-  const st = t.state(layer.id);
-  return (
-    <li class="layer-item" data-testid={`layer-${layer.name}`}>
-      <button
-        data-testid="layer-eye"
-        class={st.visible ? 'on' : 'off'}
-        title={st.visible ? 'Viditelná – skrýt' : 'Skrytá – zobrazit'}
-        onClick={() => t.set(layer.id, { visible: !st.visible })}
-      >
-        {st.visible ? '👁' : '–'}
-      </button>
-      <button
-        data-testid="layer-lock"
-        class={st.locked ? 'on' : 'off'}
-        title={st.locked ? 'Zamčená – odemknout' : 'Odemčená – zamknout'}
-        onClick={() => t.set(layer.id, { locked: !st.locked })}
-      >
-        {st.locked ? '🔒' : '🔓'}
-      </button>
-      <span>{layer.name}</span>
-    </li>
-  );
 }
 
 /** Uložit vrstvy půdorysu jako nový styl (jen půdorys; 3D pohled má styl v liště 3D okna). */
@@ -164,8 +148,6 @@ export function LayersPanel({ s }: { s: Session }) {
   const d = s.model.display;
   const style = styleOfView(d, t.view);
   const combo = d.layerCombinations[edit?.comboId ?? style.layerCombinationId];
-  const q = query.trim().toLowerCase();
-  const layers = Object.values(d.layers).filter((l) => !q || l.name.toLowerCase().includes(q));
   const modified = !edit && isViewModified(t.view);
   const plan = !edit && !t.is3d;
   const locked = !edit && 'locked' in t.view && t.view.locked === true;
@@ -189,13 +171,14 @@ export function LayersPanel({ s }: { s: Session }) {
           🔒 Pohled je zamčený na styl {style.name} – odemkněte ho (Obsah › Pohledy), nebo upravte styl.
         </p>
       )}
-      <input placeholder="Hledat vrstvu…" value={query} onInput={(e) => setQuery(e.currentTarget.value)} />
+      <input
+        data-testid="layers-search"
+        placeholder="Hledat vrstvu…"
+        value={query}
+        onInput={(e) => setQuery(e.currentTarget.value)}
+      />
       <fieldset class="layer-fieldset" disabled={locked}>
-        <ul class="layer-list">
-          {layers.map((l) => (
-            <LayerRow key={l.id} t={t} layer={l} />
-          ))}
-        </ul>
+        <LayerTree d={d} t={t} query={query} withAnnotations={!t.is3d} />
       </fieldset>
       {plan && <PlanTools s={s} styleName={style.name} />}
     </section>

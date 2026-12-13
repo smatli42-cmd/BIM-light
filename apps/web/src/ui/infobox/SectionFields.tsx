@@ -1,6 +1,6 @@
 // Pole řezu v info boxu (podle Arditu „Řez“): styl řezu, vrstva značky, geometrická metoda, hloubka
 // (prázdné = neomezená) a vzdálená oblast (prázdné = vypnuto). Společné pro nástroj Řez i vybraný řez.
-import type { Id } from '@bim-light/core';
+import { SECTION_PURPOSES, type Id, type SectionPurpose } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import type { SectionMethod } from '../../session/section-defaults.ts';
 import { IconButton } from '../icons/Icon.tsx';
@@ -74,6 +74,41 @@ export function LayerSelect(p: { s: Session; value: Id; testid: string; onPick: 
         {layers.map((l) => (
           <option key={l.id} value={l.id}>
             {l.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+/** Názvy účelů řezu (pokyn uživatele 2026-12-13). */
+export const PURPOSE_NAMES: Readonly<Record<SectionPurpose, string>> = {
+  building: 'Stavební',
+  furniture: 'Nábytek',
+  fixtures: 'Zařizovací předměty',
+};
+
+/** Účel řezu podle oboru; `auto` = podle sady pohledu (nástroj Řez: v Nábytku nábytek). */
+export function PurposeSelect(p: {
+  value: SectionPurpose | null;
+  auto?: string;
+  onPick: (v: SectionPurpose | null) => void;
+}) {
+  return (
+    <label
+      class="ib-inline"
+      title="Stavební řezy vidí všechny sady, řezy nábytku jen sada Nábytek (Vrstvy › Anotace › Značky řezů)"
+    >
+      Účel
+      <select
+        data-testid="section-purpose"
+        value={p.value ?? ''}
+        onChange={(e) => p.onPick((e.currentTarget.value || null) as SectionPurpose | null)}
+      >
+        {p.auto !== undefined && <option value="">podle sady ({p.auto})</option>}
+        {SECTION_PURPOSES.map((x) => (
+          <option key={x} value={x}>
+            {PURPOSE_NAMES[x]}
           </option>
         ))}
       </select>

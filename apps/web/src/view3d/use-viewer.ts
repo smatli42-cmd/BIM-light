@@ -1,6 +1,6 @@
 // Napojení 3D prohlížeče na sezení: vytvoření (WebGL), velikost podle okna, výběr kliknutím (výběr je
 // společný s půdorysem, Shift / Ctrl+klik přidá / odebere, klik na prvek skupiny vybere celou skupinu), tažení úchytů kvádru a roviny řezu jako příkazy.
-import { categoryState, type Category } from '@bim-light/core';
+import { subjectState, type Category } from '@bim-light/core';
 import { joinClick } from '../interaction/join.ts';
 import { useEffect, useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
@@ -24,18 +24,20 @@ function pickedElement(s: Session, id: string | null): { readonly id: string } |
   if (!id) return undefined;
   const m = s.model;
   // Zamčená vrstva 3D pohledu (panel Vrstvy ve 3D) = prvek nejde vybrat, klik jde jako do prázdna.
-  const free = (category: Category) => !categoryState(m.display, active3d(s), category).locked;
+  // Strom vrstev: skříň a předmět mají vlastní podkategorii (druh), proto i `kind` (kontrola rozdílu H1).
+  const free = (category: Category, kind?: string) =>
+    !subjectState(m.display, active3d(s), kind ? { category, kind } : { category }).locked;
   const hit = m.elements[id];
   if (hit) return free(hit.category) ? hit : undefined;
   if (m.openings[id]?.fill) return m.openings[id]; // okno / dveře ve 3D = otvor s výplní
   if (m.slabOpenings[id]?.fill) return m.slabOpenings[id]; // střešní okno
   const other = [
-    [m.stairs[id], 'stair'], // schodiště (S2)
-    [m.railings[id], 'railing'], // zábradlí (S3)
-    [m.cabinets[id], 'furniture'], // skříň (nábytek N1)
-    [m.items?.[id], 'furniture'], // volný předmět (předměty P1; připomínka uživatele 2026-12-13)
+    [m.stairs[id], 'stair', 'stair'], // schodiště (S2)
+    [m.railings[id], 'railing', 'railing'], // zábradlí (S3)
+    [m.cabinets[id], 'furniture', 'cabinet'], // skříň (nábytek N1)
+    [m.items?.[id], 'furniture', 'item'], // volný předmět (předměty P1; připomínka uživatele 2026-12-13)
   ] as const;
-  return other.find(([el, category]) => el && free(category))?.[0];
+  return other.find(([el, category, kind]) => el && free(category, kind))?.[0];
 }
 
 /** Klik bez tažení (posun do 4 px) = výběr; tažení otáčí nebo posouvá. */

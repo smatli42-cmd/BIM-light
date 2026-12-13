@@ -1,6 +1,14 @@
 // Vrstvy ze spodní lišty (koncepce rozhraní, část 2 G): kombinace vrstev a rychlé volby. Vše přes
 // příkazy jádra (view.setLayerCombination, view.setLayerStates) – jeden krok Zpět.
-import { layerIdOf, layerState, styleOfView, type Id } from '@bim-light/core';
+import {
+  layerChildren,
+  layerIdOf,
+  layerPath,
+  layerState,
+  styleOfView,
+  treeLayerIdOf,
+  type Id,
+} from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 
 /** Název aktuální kombinace vrstev okna (nebo „upraveno“). */
@@ -27,20 +35,33 @@ export function selectedLayers(s: Session): Id[] {
 const setStates = (s: Session, states: Record<Id, { visible: boolean }>) =>
   s.run('view.setLayerStates', { viewId: s.view.id, states });
 
-/** Přepnout zobrazené / skryté (\). */
+/**
+ * Přepnout zobrazené / skryté (\). Strom vrstev (navrh-hladiny-kategorie 4.1): přepínají se listy, rodiči
+ * se zapnou – jinak by skrytý rodič schoval i zapnuté děti.
+ */
 export function invertLayers(s: Session) {
   const d = s.model.display;
   const states = Object.fromEntries(
-    Object.keys(d.layers).map((id) => [id, { visible: !layerState(d, s.view, id).visible }]),
+    Object.keys(d.layers).map((id) => {
+      const leaf = layerChildren(d, id).length === 0;
+      return [id, { visible: leaf ? !layerState(d, s.view, id).visible : true }];
+    }),
   );
   setStates(s, states);
 }
 
 /** Skrýt vrstvy označených prvků (`others` = naopak skrýt všechny ostatní). */
 export function hideSelectedLayers(s: Session, others: boolean) {
+  const d = s.model.display;
   const sel = new Set(selectedLayers(s));
   if (!sel.size) return s.toast('Nejdřív vyber prvky.', 'bad');
-  const ids = Object.keys(s.model.display.layers).filter((id) => sel.has(id) !== others);
+  // „Skrýt ostatní“ nesmí skrýt rodiče vybraných (skrytý rodič schová děti) ani jejich podkategorie; u anotace
+  // ani její kategorii ve stromu (Anotace › Kóty), jinak by zmizela i vybraná kóta (kontrola rozdílu H1).
+  const tree = s.selection.ids().map((id) => treeLayerIdOf(s.model, id));
+  const roots = [...sel, ...tree.filter((id): id is Id => !!id)];
+  const keep = new Set(roots.flatMap((id) => layerPath(d, id).map((l) => l.id)));
+  const inSelected = (id: Id) => layerPath(d, id).some((l) => sel.has(l.id));
+  const ids = Object.keys(d.layers).filter((id) => (others ? !keep.has(id) && !inSelected(id) : sel.has(id)));
   setStates(s, Object.fromEntries(ids.map((id) => [id, { visible: false }])));
 }
 
