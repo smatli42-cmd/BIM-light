@@ -30,6 +30,22 @@ function segmentsCross(a: Vec2, b: Vec2, c: Vec2, d: Vec2): boolean {
 }
 
 /** Protíná mnohoúhelník obdélník (nebo leží celý uvnitř / obdélník v něm)? */
+/** Dotkne se lomená čára (body po řadě, bez výplně) obdélníku? Obdélník uvnitř uzavřené čáry ne. */
+export function chainTouchesRect(pts: readonly Vec2[], r: Rect): boolean {
+  if (pts.some((p) => inRect(p, r))) return true;
+  const c: Vec2[] = [
+    { x: r.x0, y: r.y0 },
+    { x: r.x1, y: r.y0 },
+    { x: r.x1, y: r.y1 },
+    { x: r.x0, y: r.y1 },
+  ];
+  for (let i = 1; i < pts.length; i++)
+    for (let k = 0; k < 4; k++)
+      if (segmentsCross(pts[i - 1] as Vec2, pts[i] as Vec2, c[k] as Vec2, c[(k + 1) % 4] as Vec2))
+        return true;
+  return false;
+}
+
 export function polygonTouchesRect(poly: readonly Vec2[], r: Rect): boolean {
   if (poly.some((p) => inRect(p, r))) return true;
   const c: Vec2[] = [

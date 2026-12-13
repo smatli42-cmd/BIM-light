@@ -48,7 +48,7 @@ function mouseHandlers(canvas: HTMLCanvasElement, input: BlockInput, schedule: (
     ),
     mousedown: (e: MouseEvent) => (
       canvas.focus(),
-      input.down(at(e), e.button, e.shiftKey, e.altKey),
+      input.down(at(e), e.button, e.shiftKey, e.altKey, e.ctrlKey || e.metaKey),
       schedule()
     ),
     dblclick: () => (input.dbl(), schedule()),

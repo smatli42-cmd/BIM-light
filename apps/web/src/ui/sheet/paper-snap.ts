@@ -37,8 +37,8 @@ export interface PaperSnapRequest {
   readonly prevDir?: number | null;
   readonly shift?: boolean;
   readonly alt?: boolean;
-  /** Položka, která se právě táhne (nepřichytává se sama k sobě). */
-  readonly exclude?: Id;
+  /** Položky, které se právě táhnou (nepřichytávají se samy k sobě). */
+  readonly exclude?: Id | readonly Id[];
   /** Už položené body rozpracované kresby (pomocné čáry i od nich). */
   readonly guidePoints?: readonly Vec2[];
   /** Výška vkládaného / taženého textu (mm) – řádky zarovnání posunuté na jeho účaří a horní hranu. */
@@ -79,12 +79,12 @@ export function paperSnap(
   raw: Vec2,
   q: PaperSnapRequest = {},
 ): SnapResult {
-  const exclude = q.exclude ? new Set([q.exclude]) : undefined;
+  const exclude = new Set(typeof q.exclude === 'string' ? [q.exclude] : (q.exclude ?? []));
   const own = snapDrafts(model, owner, exclude);
   const drafts = outline ? [...own, outlineDraft(outline)] : own;
   const kind = owner.kind === 'sheet' ? 'sheet' : 'titleBlock';
   const id = owner.kind === 'sheet' ? owner.sheetId : owner.kind === 'titleBlock' ? owner.titleBlockId : '';
-  const items = paperDrafts(model, kind, id).filter((d) => d.id !== q.exclude);
+  const items = paperDrafts(model, kind, id).filter((d) => !exclude.has(d.id));
   return resolveSnap([], raw, {
     tolerance: px(SNAP_PX),
     from: q.from ?? null,

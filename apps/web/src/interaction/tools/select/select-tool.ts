@@ -30,6 +30,7 @@ import { openSectionAt, withSectionMarks } from './section-modes.ts';
 import { openSelectedSettings } from '../../../session/frame-dialog.ts';
 import { allUnder } from './plan-under.ts';
 import { runWindowFlip } from './window-flip.ts';
+import { boxOpOf } from './box-op.ts';
 import { PickCycle } from '../../../session/pick-cycle.ts';
 import { draftUnder, pressDraft } from './draft-modes.ts';
 import { pressAnnotation } from './annotation-press.ts';
@@ -101,7 +102,7 @@ export class SelectTool implements Tool {
       return;
     }
     if (this.pressSlab(p)) return;
-    this.mode = pressDraft(this.s, p, true) ?? new BoxMode(this.s, p.screen, p.shift);
+    this.mode = pressDraft(this.s, p, true) ?? new BoxMode(this.s, p.screen, boxOpOf(p.shift, p.ctrl));
   }
 
   /** Razítko, otvor v desce, místnost, deska (až po stěnách): Shift přidá, klik vybere, tažení posune. */

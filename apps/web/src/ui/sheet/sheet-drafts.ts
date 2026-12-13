@@ -17,17 +17,20 @@ export class SheetDrafts {
     private readonly s: Session,
     private readonly sheetId: string,
     private readonly v: Viewport,
+    /** Leží bod papíru na kresbě pohledu nebo jejím titulku? Tam rámeček výběru nezačíná (táhne se pohled). */
+    onDrawing: (p: Vec2) => boolean = () => false,
   ) {
-    this.draft = new PaperDraft(s, { kind: 'sheet', id: sheetId }, v, () => {
+    const outline = () => {
       const sh = this.s.model.sheets[this.sheetId];
       return sh ? { ...frameRect(sh.format), label: 'roh rámečku' } : null;
-    });
+    };
+    this.draft = new PaperDraft(s, { kind: 'sheet', id: sheetId }, v, outline, (p) => !onDrawing(p));
   }
 
   /** Stisk; true = zpracovala 2D kresba (dál nepouštět). */
-  down(screen: Vec2, button: number, shift: boolean, alt: boolean): boolean {
+  down(screen: Vec2, button: number, shift: boolean, alt: boolean, ctrl = false): boolean {
     if (button === 1) return false;
-    return this.draft.down(this.v.toWorld(screen), button, shift, alt);
+    return this.draft.down(this.v.toWorld(screen), button, shift, alt, ctrl);
   }
 
   move(screen: Vec2, shift: boolean, alt: boolean): boolean {

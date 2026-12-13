@@ -88,14 +88,14 @@ export class BlockInput {
     );
   }
 
-  down(screen: Vec2, button: number, shift: boolean, alt: boolean) {
+  down(screen: Vec2, button: number, shift: boolean, alt: boolean, ctrl = false) {
     if (button === 1) return void (this.pan = screen);
     const p = this.v.toWorld(screen);
     if (this.mode === 'logo' && button === 0) return void (this.logo = { from: p, to: p });
     if (this.mode === 'field' && button === 0) return this.onField(screen, p);
     if (this.mode === 'dim') return void (button === 0 ? this.dims.down(p) : this.dims.escape());
     if (this.selectDim(p, button, shift)) return;
-    this.draft.down(p, button, shift, alt);
+    this.draft.down(p, button, shift, alt, ctrl);
   }
 
   move(screen: Vec2, shift: boolean, alt: boolean) {

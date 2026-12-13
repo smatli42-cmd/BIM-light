@@ -3,7 +3,7 @@
 import { nearestOnPath, type Path, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { polygonTouchesRect, type Rect } from '../selection/rect.ts';
+import { chainTouchesRect, polygonTouchesRect, type Rect } from '../selection/rect.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import type { GraphicView } from '../view/types.ts';
 import { visibleDrafts } from './draw.ts';
@@ -74,17 +74,22 @@ export function draftsInRect(
   r: Rect,
   crossing: boolean,
 ): Id[] {
+  const scale = viewScale(view);
   return visibleDrafts(model, view, owner)
-    .filter((d) => {
-      const s = d.shape;
-      const pts = [
-        ...segmentsPoints(shapeSegments(s)),
-        ...(isTextShape(s) ? textBox(s, viewScale(view)) : []),
-      ];
-      if (!crossing) return pts.every((q) => inRect(q, r));
-      return polygonTouchesRect(pts, r) || (d.shape.kind === 'hatch' && insideHatch(d, { x: r.x0, y: r.y0 }));
-    })
+    .filter((d) => draftInRect(d, r, crossing, scale))
     .map((d) => d.id);
+}
+
+/** Vybere rámeček položku? Zleva doprava celou, zprava doleva (crossing) i protnutou; `scale` = měřítko textu. */
+export function draftInRect(d: DraftItem, r: Rect, crossing: boolean, scale: number): boolean {
+  const s = d.shape;
+  const line = segmentsPoints(shapeSegments(s));
+  const box = isTextShape(s) ? textBox(s, scale) : [];
+  if (!crossing) return [...line, ...box].every((q) => inRect(q, r));
+  if (box.length) return polygonTouchesRect(box, r) || chainTouchesRect(line, r);
+  // Čára jen ohraničuje: rámeček uvnitř uzavřené čáry se jí nedotkne; šrafa je plocha.
+  if (s.kind === 'hatch') return polygonTouchesRect(line, r) || insideHatch(d, { x: r.x0, y: r.y0 });
+  return chainTouchesRect(line, r);
 }
 
 /** Úchyty položky (konce, vrcholy, střed oblouku a kružnice). */

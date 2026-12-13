@@ -127,15 +127,18 @@ export function drawOverlay(ctx: Ctx, s: Session, o: Overlay) {
     ctx.stroke();
   }
   drawSnap(ctx, s, o);
-  if (o.box) {
-    const { a, b, crossing } = o.box;
-    ctx.lineWidth = 1;
-    ctx.setLineDash(crossing ? [5, 3] : []);
-    ctx.fillStyle = crossing ? 'rgba(76,175,80,0.08)' : 'rgba(43,140,255,0.08)';
-    ctx.fillRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y));
-    ctx.strokeRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y));
-    ctx.setLineDash([]);
-  }
+  if (o.box) drawSelectBox(ctx, o.box);
+}
+
+/** Rámeček výběru (obrazovka): zleva doprava plná čára, zprava doleva (crossing) čárkovaná – půdorys i papír. */
+export function drawSelectBox(ctx: Ctx, box: { a: Vec2; b: Vec2; crossing: boolean }) {
+  const { a, b, crossing } = box;
+  ctx.lineWidth = 1;
+  ctx.setLineDash(crossing ? [5, 3] : []);
+  ctx.fillStyle = crossing ? 'rgba(76,175,80,0.08)' : 'rgba(43,140,255,0.08)';
+  ctx.fillRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y));
+  ctx.strokeRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y));
+  ctx.setLineDash([]);
 }
 
 /** Dvojitá šipka překlopení: krátká úsečka kolmo na stěnu s hroty na obou koncích. */
