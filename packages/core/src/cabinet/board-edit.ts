@@ -3,7 +3,7 @@
 // Jen výpočet nového dílce; zápis dělá příkaz cabinet.setBoard (jedna akce = jeden krok Zpět).
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import { boardBox, boardFromBox, cabinetFrame, toLocal, toPlan, type LocalBox } from './frame.ts';
+import { boardBox, boardFromBox, cabinetBox, cabinetFrame, toLocal, toPlan, type LocalBox } from './frame.ts';
 import type { Board, Cabinet } from './types.ts';
 
 /** Hrana dílce v lokální soustavě: x0 levá, x1 pravá, y0 přední, y1 zadní. */
@@ -58,6 +58,23 @@ export function moveBoardBy(model: Model, c: Cabinet, b: Board, v: Vec2): Board 
   const f = cabinetFrame(model, c);
   const d = { x: v.x * f.ex.x + v.y * f.ex.y, y: v.x * f.ey.x + v.y * f.ey.y };
   return { ...b, x: mm(b.x + d.x), y: mm(b.y + d.y) };
+}
+
+/** Osa tloušťky dílce (kvádr: x u boku, y u svislého podélného, z u vodorovného). */
+const THICK_AXIS = { side: 'x', front: 'y', flat: 'z' } as const;
+
+/**
+ * Poloha dílce po změně tloušťky (připomínka uživatele 2026-12-13): dílec na vnější hraně skříně drží vnější
+ * líc – zeslabení jde dovnitř a vnější rozměr korpusu se nemění. Ostatní dílce drží spodní / levý / přední líc.
+ */
+export function thinnedPosition(c: Cabinet, b: Board, thickness: number): Partial<Board> {
+  const a = THICK_AXIS[b.orientation];
+  const d = a === 'x' ? 'dx' : a === 'y' ? 'dy' : 'dz';
+  const k = boardBox(b);
+  const box = cabinetBox(c);
+  const atMax = Math.abs(k[a] + k[d] - (box[a] + box[d])) < 0.5;
+  const atMin = Math.abs(k[a] - box[a]) < 0.5;
+  return atMax && !atMin ? { [a]: b[a] + b.thickness - thickness } : {};
 }
 
 /** Rozměry dílce v půdorysu pro dočasné kóty: hrany x a y v půdorysu s délkou (mm). */

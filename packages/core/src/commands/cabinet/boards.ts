@@ -1,5 +1,6 @@
 // Dílce skříně (návrh nábytku N1, N1b): úprava, přidání a smazání dílce. Dílce se upravují volně v lokální
 // soustavě skříně; pomůcka korpus je jen začátek. Každý příkaz = jeden krok Zpět.
+import { thinnedPosition } from '../../cabinet/board-edit.ts';
 import { ROLE_NAMES } from '../../cabinet/roles.ts';
 import { BOARD_ORIENTATIONS, DOOR_HINGES, type Board, type BoardRole } from '../../cabinet/types.ts';
 import type { Id } from '../../ids/index.ts';
@@ -54,7 +55,10 @@ export const cabinetSetBoard = defineCommand<
     const edited = LOCKING_FIELDS.some((k) => p[k] !== undefined);
     const lock = b.gen && (edited || locked === true) && locked !== false;
     const hold = lock && locked === true;
-    const next: Board = { ...b, ...p, ...(lock && { locked: true }), ...(hold && { hold: true }) };
+    // Zeslabení bez zadané polohy jde dovnitř (vnější líc skříně stojí).
+    const thin = p.thickness !== undefined ? thinnedPosition(c, b, p.thickness) : {};
+    const pos = { ...thin, ...p };
+    const next: Board = { ...b, ...pos, ...(lock && { locked: true }), ...(hold && { hold: true }) };
     if (useRole) delete (next as { materialId?: unknown }).materialId;
     if (locked === false) delete (next as { locked?: unknown; hold?: unknown }).locked;
     if (locked === false) delete (next as { hold?: unknown }).hold;
