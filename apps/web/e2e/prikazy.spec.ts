@@ -77,6 +77,29 @@ test.describe('pravidla-interakce / Příkazy nad výběrem (základ 25)', () =>
     expect((await wallById(page, b)).path.start.x).toBeCloseTo(500, 6);
   });
 
+  test('připomínka uživatele (nábytek 2026-12-13) / Posun: bod odkud i kam se přichytí ke středu výběru jako u Otočit', async ({
+    page,
+  }) => {
+    const a = await wall(page, { x: 0, y: 0 }, { x: 3000, y: 0 });
+    await wall(page, { x: 0, y: 2000 }, { x: 3000, y: 2000 });
+    await clickAt(page, 1500, 150);
+    await clickAt(page, 1500, 2150, 'Control');
+    await page.keyboard.press('m');
+    // Odkud: kurzor kousek vedle středu obálky (1500, 1000) – přichytí se na „střed výběru“.
+    await moveTo(page, 1530, 1040);
+    const o = await page.evaluate(() => window.__bim!.overlay());
+    expect(o.snap?.label).toContain('střed výběru');
+    expect(o.markers).toContainEqual({ x: 1500, y: 1000 });
+    // Odkud z rohu prvku (0, 0), kam = střed výběru → posun o (1500, 1000).
+    await clickAt(page, 20, -30);
+    await moveTo(page, 1530, 1040);
+    expect((await page.evaluate(() => window.__bim!.overlay())).snap?.label).toContain('střed výběru');
+    await clickAt(page, 1530, 1040);
+    const wa = await wallById(page, a);
+    expect(wa.path.start.x).toBeCloseTo(1500, 6);
+    expect(wa.path.start.y).toBeCloseTo(1000, 6);
+  });
+
   test('Zrcadlit (F): zrcadlová kopie; Shift+klik původní nahradí', async ({ page }) => {
     await wall(page, { x: 0, y: 0 }, { x: 3000, y: 0 });
     await clickAt(page, 1500, 150);

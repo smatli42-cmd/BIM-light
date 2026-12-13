@@ -29,10 +29,12 @@ test.describe('pravidla-interakce / přesun a kopie (všechny prvky)', () => {
     await clickAt(page, 2000, 1500);
     expect((await selection(page)).walls).toEqual([part]);
     await page.keyboard.press('k');
-    // Základní bod 30 mm vedle líce příčky (x = 2000): přichytí se k líci příčky (body testu po celých px).
+    // Základní bod 30 mm vedle líce příčky (x = 2000): přichytí se k líci příčky, od připomínky 2026-12-13 ke
+    // středu výběru (= střed příčky) jako u Otočit (body testu po celých px).
     await moveTo(page, 2030, 1500);
     const snap = await page.evaluate(() => window.__bim!.overlay().snap);
-    expect(['líc', 'střed']).toContain(snap?.label);
+    expect(['líc', 'střed', 'střed výběru']).toContain(snap?.label);
+    expect(snap?.point.x).toBeCloseTo(2000, 3);
     await clickAt(page, 2030, 1500);
     // Cíl na vnitřním líci levé obvodové stěny (x = 0).
     await clickAt(page, 30, 1500);

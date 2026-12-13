@@ -43,9 +43,15 @@ export abstract class PointCommand implements Tool {
     return false;
   }
 
-  /** Body pro střed otáčení, dokud není zadaný (jinak nic). */
+  /** Body přichycení k výběru jako u středu otáčení (střed výběru, středy prvků, úchyty, středy hran): Otočit
+   *  a radiální Pole jen pro střed, Posun a Kopie pro bod odkud i kam (připomínka uživatele 2026-12-13). */
+  protected snapsToSelection(): boolean {
+    return this.rotating() && !this.points.length;
+  }
+
+  /** Body přichycení k výběru, když je krok chce (jinak nic). */
   private centerSnap() {
-    return this.rotating() && !this.points.length ? rotateCenter(this.s.model, this.sel) : null;
+    return this.snapsToSelection() ? rotateCenter(this.s.model, this.sel) : null;
   }
 
   constructor(protected readonly s: Session) {
@@ -154,7 +160,7 @@ export abstract class PointCommand implements Tool {
     const r = this.snapRes;
     const snap = r?.snap && this.cur ? { point: this.cur, label: snapLabel(r) } : null;
     const pre = this.preview();
-    // Střed výběru zvýrazněný, dokud se vybírá střed otáčení.
+    // Střed výběru zvýrazněný, dokud se k výběru přichytává.
     const center = this.centerSnap()?.center;
     return {
       ...pre,
