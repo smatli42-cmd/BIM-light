@@ -119,7 +119,12 @@ function savedCombos(c: SampleContext): void {
     if (id) c.run('layerCombination.setStates', { combinationId: id, states });
   };
   const keys = (mode: string, ...ks: string[]) =>
-    Object.fromEntries(ks.flatMap((k) => (layerByKey(c, k) ? [[layerByKey(c, k)!, { mode }]] : [])));
+    Object.fromEntries(
+      ks.flatMap((k) => {
+        const id = layerByKey(c, k);
+        return id ? [[id, { mode }]] : [];
+      }),
+    );
   combo('Nábytek – stavba šedě', keys('halftone', 'walls', 'slabs', 'windows', 'doors'));
   combo('Jen konstrukce', keys('hidden', 'furniture', 'ann'));
 }

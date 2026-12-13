@@ -50,7 +50,7 @@ describe(`${P}: odkaz pohledu na kombinaci vrstev`, () => {
   });
 
   it(`${P}: Načíst nastavení okna přenese i kombinaci vrstev`, () => {
-    const { f, view } = scene();
+    const { f } = scene();
     const [copy] = f.run('view.save', { viewId: f.viewId, name: 'Kopie' });
     const [id] = f.run('layerCombination.create', { name: 'Vlastní', viewId: f.viewId });
     expect(f.model.views[copy!]!.layerCombinationId ?? null).toBeNull();
