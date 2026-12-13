@@ -4,6 +4,8 @@
 // Lokální soustava (Rozhodl Code 1): počátek = levý přední dolní roh při pohledu zepředu, x doprava po čele,
 // y dozadu (hloubka, ke stěně), z nahoru od spodku skříně. Vše v mm, čistá JSON data.
 import type { Cutout } from '../cutout/types.ts';
+import type { CabinetFitting } from './fittings.ts';
+import type { CabinetGlazing } from './glazing.ts';
 import type { CabinetHandleSpec } from './handles.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -22,7 +24,10 @@ export type BoardRole =
   | 'shelfAdjustable'
   | 'cover'
   | 'drawerFront'
-  | 'drawerBox';
+  | 'drawerBox'
+  | 'panel'
+  | 'mirror'
+  | 'glass';
 export const BOARD_ROLES: readonly BoardRole[] = [
   'carcass',
   'back',
@@ -34,6 +39,9 @@ export const BOARD_ROLES: readonly BoardRole[] = [
   'cover',
   'drawerFront',
   'drawerBox',
+  'panel',
+  'mirror',
+  'glass',
 ];
 
 /**
@@ -124,6 +132,8 @@ export interface CabinetSpace {
   readonly rail?: boolean;
   /** Úchytka čel přihrádky (kování, handles.ts); chybí = bez úchytky. */
   readonly handle?: CabinetHandleSpec;
+  /** Prosklená dvířka (E4c): rámová nebo celoskleněná; chybí = plná dvířka. */
+  readonly glazing?: CabinetGlazing;
 }
 
 export type SpaceNode = GridNode<CabinetSpace>;
@@ -267,6 +277,8 @@ export interface Cabinet {
   readonly graphicOverride?: GraphicEffect;
   /** Pohledy výkresu atypu (cabinet.createDrawingViews); odkaz bez cíle se ignoruje a založí znovu. */
   readonly drawing?: CabinetDrawingRefs;
+  /** Kování na dílcích (E4b): konzole, trny, háčky, věšáková lišta, úchyt zrcadla; chybí = žádné. */
+  readonly fittings?: readonly CabinetFitting[];
 }
 
 /** Odkazy skříně na pohledy výkresu atypu (N2a, STAV-nabytek 82). */

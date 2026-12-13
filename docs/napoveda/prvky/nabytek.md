@@ -282,6 +282,31 @@ dolní hrany (výchozí 60 mm). Prázdné = výchozí pravidlo (dvířka svisle 
 
 Vyzkoušej ve scéně [Kuchyň do L](ukazka:kuchyn) – dřez nad skříňkou K2, výřez podle tvaru nad pravou řadou, madlo K1.
 
+## Police, šatní deska a prosklená dvířka
+
+- **Korpus bez zad:** vyber v editoru záda a smaž je (Delete) – dno, strop a police se protáhnou do plné
+  hloubky, bez mezery po zádech. Šablona **Korpus bez zad (regál)** je tak hned od začátku.
+- **Police:** šablony **Police nástěnná (konzole)** a **Police plovoucí** (35 mm na skrytých trnech) v nabídce
+  Nábytek › Police nebo v editoru tlačítkem Šablona. Konzole jsou dvě 100 mm od konců, další přibude od
+  rozpětí 800 mm; počet jde změnit u police (*Kování*).
+- **Průhyb:** je-li rozpětí police mezi podporami větší, než dovoluje tabulka (DTD 18: 800, DTD 25: 1 000,
+  MDF 19: 750, masiv 20: 900, sklo 8: 600 mm), editor ukáže hlášku, např. „Police d1: rozpětí 1 100 mm, pro
+  DTD 18 doporučeno do 800 mm“. Pomůže další konzole nebo silnější deska. Tabulku jde upravit (příkaz
+  *Tabulka rozpětí polic*).
+- **Šatní deska na stěnu:** šablona **Šatní deska na stěnu** = obkladová deska 18 mm se zrcadlem 4 mm,
+  háčky a poličkou. Vyber desku a v panelu klikni **Přidat kování / doplněk** – háčky (počet, rozteč,
+  výška), věšáková lišta, zrcadlo nebo polička. Háčky, lištu i zrcadlo táhni v pohledu na čelo: přichytí se
+  na střed desky, k jejím hranám a do řady s jiným kováním, u kurzoru je odstup od kraje a výška; Alt
+  přichycení vypne, Esc tah zruší.
+- **Skleněná police:** u police změň roli na *sklo* (výchozí tloušťka 8 mm, materiál Sklo).
+- **Prosklená dvířka:** vyber přihrádku s dvířky a v části *Prosklení dvířek* zvol **rám se sklem** (šířka
+  svislých a vodorovných vlysů zvlášť, sklo čiré / satinato / kouřové / reflexní, 4 mm) nebo **celoskleněná**
+  (sklo 6 mm, závěsy na sklo). V legendě se dvířka rozpadnou na vlysy a sklo (světlost + 2 × 8 mm drážka);
+  v pohledu je sklo označené šikmými čárkami (položka grafiky *Sklo nábytku*, zrcadlo *Zrcadlo*), ve 3D je
+  průhledné.
+
+Vyzkoušej ve scéně [Předsíň s policemi](ukazka:police).
+
 ## Příkazy
 
 <!-- generuje: prikazy Nábytek -->

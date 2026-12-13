@@ -19,6 +19,7 @@ import { allCabinets, cabinetFacts } from './draw-view.ts';
 import { boardBox, cabinetFrame, toPlan } from './frame.ts';
 import { nearHull, sheetHull, zRangeAt } from './sheet-hull.ts';
 import { cabinetSolids, type CabinetSolid } from './solids.ts';
+import { glassMarks } from './glass-marks.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { Cabinet } from './types.ts';
 
@@ -181,7 +182,12 @@ export function drawCabinetSectionMarks(model: Model, s: Section, f: SectionFram
     const open = g.item('cabinet.viewOpening')?.stroke;
     const hidden = g.item('cabinet.viewHidden')?.stroke;
     const pins = g.item('cabinet.viewPins')?.stroke;
+    const glass = {
+      glass: g.item('cabinet.viewGlass')?.stroke,
+      mirror: g.item('cabinet.viewMirror')?.stroke,
+    };
     return [
+      ...glassMarks(model, c, f, glass, at),
       ...(pins ? shelfPins(model, c, f, pins) : []),
       ...(open ? doorMarks(model, c, f, open) : []),
       ...(hidden ? hiddenBoards(model, c, f, hidden) : []),

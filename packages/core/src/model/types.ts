@@ -42,9 +42,10 @@ import type { ProjectInfo } from '../project-info/types.ts';
 import type { Sheet, SheetFolder, TitleBlock } from '../sheet/types.ts';
 import type { Cabinet, CabinetType } from '../cabinet/types.ts';
 import type { Worktop } from '../worktop/types.ts';
+import type { ShelfSpanRule } from '../cabinet/spans.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 103;
+export const SCHEMA_VERSION = 104;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -84,6 +85,8 @@ export interface Project {
   readonly roofWindowRules?: RoofWindowRules;
   /** Hranice kontroly odvodnění plochých střech (plocha-strecha P3); chybí = výchozí. */
   readonly drainageRules?: DrainageRules;
+  /** Tabulka rozpětí polic (nábytek E4b, hláška průhybu); chybí = výchozí SHELF_SPANS. */
+  readonly shelfSpans?: readonly ShelfSpanRule[];
   /**
    * Šablona, ze které projekt vznikl (návrh šablon a pohledů 5.3; SP3 zapisuje, SP4 porovná verzi).
    * Nepovinné (starší projekty bez migrace).

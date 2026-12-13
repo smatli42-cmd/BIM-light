@@ -13,6 +13,9 @@ export const ROLE_NAMES: Readonly<Record<BoardRole, string>> = {
   cover: 'zaklopení',
   drawerFront: 'čelo zásuvky',
   drawerBox: 'korpus zásuvky',
+  panel: 'obkladová deska',
+  mirror: 'zrcadlo',
+  glass: 'sklo',
 };
 
 /** Klíč materiálu v knihovně (material.library) pro výchozí roli. */
@@ -27,6 +30,9 @@ export const ROLE_MATERIAL_KEYS: Readonly<Record<BoardRole, string>> = {
   cover: 'ltd-white',
   drawerFront: 'ltd-oak',
   drawerBox: 'ltd-white',
+  panel: 'ltd-oak',
+  mirror: 'mirror',
+  glass: 'glass',
 };
 
 const WHITE = { thickness: 18, decor: 'bílá', edge: 'ABS 1 mm bílá' } as const;
@@ -43,6 +49,9 @@ export const ROLE_DEFAULTS: Readonly<Record<BoardRole, Omit<RoleSpec, 'materialI
   cover: WHITE,
   drawerFront: { thickness: 18, decor: 'dub', edge: 'ABS 2 mm dub' },
   drawerBox: { thickness: 16, decor: 'bílá', edge: 'ABS 0,5 mm bílá' },
+  panel: { thickness: 18, decor: 'dub', edge: 'ABS 2 mm dub' },
+  mirror: { thickness: 4, decor: 'zrcadlo stříbrné', edge: 'broušená hrana' },
+  glass: { thickness: 8, decor: 'čiré kalené', edge: 'leštěná hrana' },
 };
 
 /** Tloušťka role; skříň uložená před přidáním role vezme výchozí (vývojová fáze bez migrace). */

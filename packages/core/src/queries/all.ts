@@ -93,6 +93,7 @@ import { drawingRender } from './drawing-render.ts';
 import { projectSummary } from './project-summary.ts';
 import { stairList, stairRulesList, stairSolve, stairTypeList } from './stairs.ts';
 import { railingList, railingProfileList, railingRulesList, railingTypeList } from './railings.ts';
+import { cabinetFittingsQuery } from './cabinet-fittings.ts';
 import { cabinetPartsQuery } from './cabinet-parts.ts';
 import {
   cabinetAutoDimsQuery,
@@ -192,6 +193,7 @@ export const CORE_QUERIES = [
   cabinetAutoDimsQuery,
   cabinetSpaces,
   cabinetPartsQuery,
+  cabinetFittingsQuery,
   itemTemplates,
   itemList,
   itemSymbol,

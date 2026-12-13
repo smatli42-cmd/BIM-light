@@ -41,6 +41,11 @@ export const MATERIALY: readonly Appearance[] = [
   m('ocel', 'Ocel', '#6f7c87', null),
   m('hlinik', 'Hliník', '#a7adb3', null),
   m('sklo', 'Sklo', '#9cc7d6', null),
+  // Sklo a zrcadlo nábytku (E4b, E4c).
+  m('sklo-satinato', 'Sklo satinato', '#dfe9ec', null),
+  m('sklo-kourove', 'Sklo kouřové', '#5d6266', null),
+  m('sklo-reflexni', 'Sklo reflexní', '#7f97a3', null),
+  m('zrcadlo', 'Zrcadlo', '#c9d3d8', null),
   m('sterk-zasyp', 'Štěrk – zásyp', '#9c9483', null),
   m('zemina', 'Zemina', '#7a6045', null),
   m('kamen-prirodni', 'Kámen přírodní', '#9a948a', null),

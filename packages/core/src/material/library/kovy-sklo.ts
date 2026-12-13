@@ -12,4 +12,20 @@ export const KOVY_SKLO: readonly LibraryMaterial[] = [
     appearanceId: 'povrch.sklo',
     transparent3D: true,
   }),
+  // Sklo nábytku (E4c prosklená dvířka, E4b zrcadlo): druhy skla do výplně rámových dvířek.
+  lib('glass-satin', 'Sklo satinato', 'Sklo', 'hatch.sklo', '#dfe9ec', [1, 2500, 750, null], {
+    appearanceId: 'povrch.sklo-satinato',
+    transparent3D: true,
+  }),
+  lib('glass-smoked', 'Sklo kouřové', 'Sklo', 'hatch.sklo', '#5d6266', [1, 2500, 750, null], {
+    appearanceId: 'povrch.sklo-kourove',
+    transparent3D: true,
+  }),
+  lib('glass-reflective', 'Sklo reflexní', 'Sklo', 'hatch.sklo', '#7f97a3', [1, 2500, 750, null], {
+    appearanceId: 'povrch.sklo-reflexni',
+    transparent3D: true,
+  }),
+  lib('mirror', 'Zrcadlo', 'Sklo', 'hatch.sklo', '#c9d3d8', [1, 2500, 750, null], {
+    appearanceId: 'povrch.zrcadlo',
+  }),
 ];

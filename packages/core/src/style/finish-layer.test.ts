@@ -94,7 +94,7 @@ describe(`${P}: kořen Úpravy povrchů`, () => {
     expect(line(plan())).not.toBe(line(planBefore));
   });
 
-  it(`${P}: krok 102 → 103 – Podlahy a podhledy zmizí, jejich stav z kombinace přejde na Úpravy povrchů`, () => {
+  it(`${P}: krok 103 → 104 – Podlahy a podhledy zmizí, jejich stav z kombinace přejde na Úpravy povrchů`, () => {
     const d = createEmptyProject(sequentialIds()).display;
     // Projekt z doby před H1c: covering pod Desky › Podlahy a podhledy, v kombinaci skrytý.
     const desky = Object.values(d.layers).find((l) => l.key === 'slabs')!;
@@ -130,7 +130,7 @@ describe(`${P}: kořen Úpravy povrchů`, () => {
       expect(c.states[FINISH_LAYER_ID]?.visible).toBe(false);
     }
     expect(withFinishLayer(after)).toBe(after);
-    const migrated = PROJECT_MIGRATIONS[102]!({ display: before } as never) as unknown as Model;
+    const migrated = PROJECT_MIGRATIONS[103]!({ display: before } as never) as unknown as Model;
     expect(migrated.display.layers[FINISH_LAYER_ID]).toBeDefined();
   });
 });

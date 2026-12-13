@@ -4,7 +4,9 @@
 import type { GridRect } from '../panel-grid/types.ts';
 import { ROLE_DEFAULTS } from './roles.ts';
 import { layoutSpaces } from './spaces.ts';
-import type { CabinetSpace, CorpusParams, SpaceFront, SpaceNode } from './types.ts';
+import type { CabinetFitting } from './fittings.ts';
+import { SHELF_TEMPLATES } from './templates-shelves.ts';
+import type { Board, CabinetSpace, CorpusParams, SpaceFront, SpaceNode } from './types.ts';
 
 export interface CabinetTemplate {
   readonly key: string;
@@ -21,8 +23,18 @@ export interface CabinetTemplate {
   readonly top?: 'rails';
   /** Výřez pro sifon v zádech (pod dřez, umyvadlo). */
   readonly siphon?: boolean;
+  /** Korpus bez zad (E4a): dno, strop a police do plné hloubky. */
+  readonly noBack?: boolean;
+  /**
+   * Skříň bez korpusu, jen z dílců (police, deska na stěnu – E4b): dílce a kování (host = pořadí dílce).
+   * Chybí = korpus z rozměrů a přihrádek.
+   */
+  readonly parts?: readonly TemplatePart[];
+  readonly fittings?: readonly (Omit<CabinetFitting, 'id' | 'host'> & { readonly host: number })[];
   readonly spaces: SpaceNode;
 }
+
+export type TemplatePart = Omit<Board, 'id' | 'gen' | 'locked' | 'hold'>;
 
 const bar160 = { kind: 'bar', length: 160 } as const;
 const sp = (front: SpaceFront, more: Partial<CabinetSpace> = {}): CabinetSpace => ({
@@ -112,6 +124,7 @@ export const CABINET_TEMPLATES: readonly CabinetTemplate[] = [
     ...{ width: 800, height: 900, depth: 450, plinth: 80 },
     spaces: sp('drawers', { drawers: 4, handle: { kind: 'bar', length: 128 } }),
   },
+  ...SHELF_TEMPLATES,
 ];
 
 export const cabinetTemplate = (key: string) => CABINET_TEMPLATES.find((t) => t.key === key) ?? null;
@@ -136,6 +149,19 @@ export interface CabinetTemplatePreview {
 
 /** Obdélníky přihrádek a příček šablony (mm, z od spodku) pro obrázek v nabídce. */
 export function cabinetTemplatePreview(t: CabinetTemplate): CabinetTemplatePreview {
+  // Skříň z dílců: dílce v pohledu zepředu (x, z).
+  if (t.parts) {
+    const bars = t.parts.map((b) => {
+      const [dx, dz] =
+        b.orientation === 'front'
+          ? [b.length, b.width]
+          : b.orientation === 'side'
+            ? [b.thickness, b.width]
+            : [b.length, b.thickness];
+      return { x0: b.x, x1: b.x + dx, z0: b.z, z1: b.z + dz };
+    });
+    return { width: t.width, height: t.height, spaces: [], bars };
+  }
   const lay = layoutSpaces(templateCorpus(t), t.spaces, (r) => ROLE_DEFAULTS[r].thickness);
   return {
     width: t.width,

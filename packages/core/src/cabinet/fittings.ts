@@ -1,0 +1,201 @@
+// Kování na dílcích skříně (navrh-editor-skrine 7.2 body 1–2, E4b): konzole a skryté kování (trny) police,
+// háčky, věšáková lišta a úchyt zrcadla na obkladové desce. Kování není dílec (Rozhodl Code 7.5 / 2): nese
+// hostitelský dílec `host`, polohu a počet; tělesa se odvodí jako u úchytek (malé kvádry – pohled, řez, 3D)
+// a v legendě je řádek kování. Konzole: 2 ks na polici, další od rozpětí 800 mm, 100 mm od konců.
+import { boardBox, type LocalBox } from './frame.ts';
+import type { Cabinet } from './types.ts';
+
+export type FittingKind = 'bracket' | 'pin' | 'hook' | 'hangerRail' | 'mirrorClip';
+export const FITTING_KINDS: readonly FittingKind[] = ['bracket', 'pin', 'hook', 'hangerRail', 'mirrorClip'];
+export const FITTING_NAMES: Readonly<Record<FittingKind, string>> = {
+  bracket: 'konzole police',
+  pin: 'skryté kování police (trny)',
+  hook: 'háček',
+  hangerRail: 'věšáková lišta',
+  mirrorClip: 'úchyt zrcadla',
+};
+
+/** Kování na dílci `host`; poloha (x, z) v lokální soustavě skříně – x první položky / začátku, z osa. */
+export interface CabinetFitting {
+  /** Id kování ve skříni (k1, k2…). */
+  readonly id: string;
+  readonly kind: FittingKind;
+  /** Id hostitelského dílce (police, obkladová deska, zrcadlo). */
+  readonly host: string;
+  /** Počet: konzole a trny chybí = podle rozpětí; háčky v řadě (výchozí 1); úchyty zrcadla (výchozí 4). */
+  readonly count?: number;
+  /** Háček, lišta: x levého okraje první položky; chybí = na střed dílce. */
+  readonly x?: number;
+  /** Háček, lišta: výška osy; chybí = ve ¾ výšky dílce. */
+  readonly z?: number;
+  /** Háčky: rozteč os (mm, výchozí 150). */
+  readonly spacing?: number;
+  /** Věšáková lišta: délka (mm, výchozí 600). */
+  readonly length?: number;
+}
+
+/** Odsazení krajní konzole od konce police a největší rozpětí mezi konzolemi bez další konzole. */
+export const BRACKET_END = 100;
+export const BRACKET_SPAN = 800;
+const HOOK_SPACING = 150;
+const RAIL_LENGTH = 600;
+const HOOK = { w: 14, h: 50, d: 45 };
+const BRACKET = { w: 25, arm: 200, leg: 150, t: 5 };
+
+/** Počet konzol (trnů) police podle délky: 2, další od rozpětí 800 mm. */
+export function autoSupports(length: number): number {
+  const free = Math.max(0, length - 2 * BRACKET_END);
+  return Math.max(2, Math.ceil(free / BRACKET_SPAN) + 1);
+}
+
+/** Osy podpor podél police (lokální x): krajní 100 mm od konců, ostatní rovnoměrně. */
+export function supportXs(k: LocalBox, count: number): number[] {
+  const end = Math.min(BRACKET_END, k.dx / 4);
+  if (count <= 1) return [k.x + k.dx / 2];
+  const step = (k.dx - 2 * end) / (count - 1);
+  return Array.from({ length: count }, (_, i) => k.x + end + step * i);
+}
+
+export interface FittingItem {
+  readonly fittingId: string;
+  readonly kind: FittingKind;
+  readonly index: number;
+  /** Kvádry jedné položky (konzole = rameno + noha). */
+  readonly boxes: readonly LocalBox[];
+}
+
+const nOf = (f: CabinetFitting, k: LocalBox) =>
+  Math.max(
+    1,
+    Math.round(f.count ?? (f.kind === 'mirrorClip' ? 4 : f.kind === 'hook' ? 1 : autoSupports(k.dx))),
+  );
+
+/** Konzole pod polici u zadní hrany (L: rameno pod deskou, noha na stěně); trn uvnitř desky. */
+function supportBoxes(f: CabinetFitting, k: LocalBox): LocalBox[][] {
+  return supportXs(k, nOf(f, k)).map((xc) => {
+    if (f.kind === 'pin') {
+      const len = Math.max(20, k.dy * 0.7);
+      return [{ x: xc - 6, y: k.y + k.dy - len, z: k.z + k.dz / 2 - 6, dx: 12, dy: len, dz: 12 }];
+    }
+    const arm = Math.min(BRACKET.arm, k.dy - 20);
+    const x = xc - BRACKET.w / 2;
+    const back = k.y + k.dy;
+    return [
+      { x, y: back - arm, z: k.z - BRACKET.t, dx: BRACKET.w, dy: arm, dz: BRACKET.t },
+      { x, y: back - BRACKET.t, z: k.z - BRACKET.leg, dx: BRACKET.w, dy: BRACKET.t, dz: BRACKET.leg },
+    ];
+  });
+}
+
+/** Háčky v řadě na líci dílce (líc = přední strana kvádru, y nejmenší). */
+function hookBoxes(f: CabinetFitting, k: LocalBox): LocalBox[][] {
+  const n = nOf(f, k);
+  const sp = f.spacing ?? HOOK_SPACING;
+  const x0 = f.x ?? k.x + (k.dx - (n - 1) * sp - HOOK.w) / 2;
+  const zc = f.z ?? k.z + k.dz * 0.75;
+  return Array.from({ length: n }, (_, i) => [
+    { x: x0 + i * sp, y: k.y - HOOK.d, z: zc - HOOK.h / 2, dx: HOOK.w, dy: HOOK.d, dz: HOOK.h },
+  ]);
+}
+
+function railBoxes(f: CabinetFitting, k: LocalBox): LocalBox[][] {
+  const len = Math.min(f.length ?? RAIL_LENGTH, k.dx);
+  const x = f.x ?? k.x + (k.dx - len) / 2;
+  const zc = f.z ?? k.z + k.dz * 0.75;
+  return [[{ x, y: k.y - 30, z: zc - 20, dx: len, dy: 30, dz: 40 }]];
+}
+
+/** Úchyty zrcadla: 2 = dole, 4 = v rozích, víc = rohy a středy stran. */
+function clipBoxes(f: CabinetFitting, k: LocalBox): LocalBox[][] {
+  const n = nOf(f, k);
+  const s = 20;
+  const at = (x: number, z: number) => [{ x: x - s / 2, y: k.y - 6, z: z - s / 2, dx: s, dy: 6, dz: s }];
+  const [x0, x1, z0, z1] = [k.x + 60, k.x + k.dx - 60, k.z, k.z + k.dz];
+  const pts: [number, number][] = [
+    [x0, z0],
+    [x1, z0],
+    [x0, z1],
+    [x1, z1],
+    [k.x, k.z + k.dz / 2],
+    [k.x + k.dx, k.z + k.dz / 2],
+  ];
+  return pts.slice(0, Math.min(n, pts.length)).map(([x, z]) => at(x, z));
+}
+
+/** Položky jednoho kování (prázdné, když hostitel chybí). */
+export function fittingBoxes(c: Cabinet, f: CabinetFitting): LocalBox[][] {
+  const host = c.boards.find((b) => b.id === f.host);
+  if (!host) return [];
+  const k = boardBox(host);
+  if (f.kind === 'bracket' || f.kind === 'pin') return supportBoxes(f, k);
+  if (f.kind === 'hook') return hookBoxes(f, k);
+  if (f.kind === 'hangerRail') return railBoxes(f, k);
+  return clipBoxes(f, k);
+}
+
+/** Všechny položky kování skříně. */
+export function fittingItems(c: Cabinet): FittingItem[] {
+  return (c.fittings ?? []).flatMap((f) =>
+    fittingBoxes(c, f).map((boxes, index) => ({ fittingId: f.id, kind: f.kind, index, boxes })),
+  );
+}
+
+/** Obálka položky (výběr a tah v editoru). */
+export function itemBox(boxes: readonly LocalBox[]): LocalBox {
+  const x = Math.min(...boxes.map((b) => b.x));
+  const y = Math.min(...boxes.map((b) => b.y));
+  const z = Math.min(...boxes.map((b) => b.z));
+  const hi = (f: (b: LocalBox) => number) => Math.max(...boxes.map(f));
+  return {
+    x,
+    y,
+    z,
+    dx: hi((b) => b.x + b.dx) - x,
+    dy: hi((b) => b.y + b.dy) - y,
+    dz: hi((b) => b.z + b.dz) - z,
+  };
+}
+
+/** Řádky kování do legendy: stejné kování (druh, délka lišty) sečtené. */
+export function fittingRows(
+  c: Cabinet,
+): { name: string; kind: FittingKind; length: number; count: number }[] {
+  const rows = new Map<string, { name: string; kind: FittingKind; length: number; count: number }>();
+  for (const f of c.fittings ?? []) {
+    const items = fittingBoxes(c, f);
+    const n = items.length;
+    if (!n) continue;
+    const length = f.kind === 'hangerRail' ? Math.round(items[0]?.[0]?.dx ?? 0) : 0;
+    const key = `${f.kind}|${length}`;
+    const name =
+      f.kind === 'hangerRail'
+        ? `Věšáková lišta ${length} mm`
+        : f.kind === 'bracket'
+          ? 'Konzole police'
+          : f.kind === 'pin'
+            ? 'Skryté kování police (trn Ø 12)'
+            : f.kind === 'hook'
+              ? 'Háček'
+              : 'Úchyt zrcadla';
+    rows.set(key, { name, kind: f.kind, length, count: (rows.get(key)?.count ?? 0) + n });
+  }
+  return [...rows.values()];
+}
+
+/** Další volné id kování (k1, k2…). */
+export const nextFittingId = (fs: readonly Pick<CabinetFitting, 'id'>[] = []) =>
+  `k${Math.max(0, ...fs.map((f) => Number(f.id.replace(/^k/, '')) || 0)) + 1}`;
+
+/** Id kování ve výběru editoru (`fit:<id>`). */
+export const FITTING_PREFIX = 'fit:';
+export const isFittingId = (id: string) => id.startsWith(FITTING_PREFIX);
+
+/** Id výběru kování z klíče tělesa (`fit:k1:0.1` → `fit:k1`). */
+export const fittingPickId = (solidId: string) => solidId.split(':').slice(0, 2).join(':');
+
+/** Obálka celého kování podle id výběru `fit:<id>` (null = kování už není). */
+export function fittingBox(c: Cabinet, pickId: string): LocalBox | null {
+  const f = c.fittings?.find((x) => FITTING_PREFIX + x.id === pickId);
+  const boxes = f ? fittingBoxes(c, f).flat() : [];
+  return boxes.length ? itemBox(boxes) : null;
+}

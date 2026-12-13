@@ -31,7 +31,7 @@ export const HATCH_LAYER_KEYS = {
 } as const;
 
 /**
- * Podlahy a podhledy pod Deskami (H1 až H1c): kategorie covering = úpravy povrchů místností. Od kroku 102 → 103
+ * Podlahy a podhledy pod Deskami (H1 až H1c): kategorie covering = úpravy povrchů místností. Od kroku 103 → 104
  * je to kořen Úpravy povrchů (`withFinishLayer`); krok 97 → 98 uzel pořád zakládá (revize 03-3).
  */
 const OLD_COVERINGS = sub('slabs', 'coverings', 'Podlahy a podhledy', ['covering']);

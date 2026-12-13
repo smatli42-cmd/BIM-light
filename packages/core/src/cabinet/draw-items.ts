@@ -126,6 +126,37 @@ export const CABINET_ITEMS = [
     },
   },
   {
+    key: 'cabinet.viewGlass',
+    kind: 'cabinet',
+    group: GROUP,
+    label: 'Sklo nábytku',
+    description:
+      'Pohled a řez (E4c): sklo prosklených dvířek a skleněných dílců k pozorovateli – obrys skla a tři ' +
+      'šikmé čárky (jako sklo u oken), tenkým perem.',
+    views: ['section', 'elevation'],
+    line: 'projection',
+    defaults: {
+      coarse: { visible: true, pen: 1 },
+      medium: { visible: true, pen: 1 },
+      fine: { visible: true, pen: 1 },
+    },
+  },
+  {
+    key: 'cabinet.viewMirror',
+    kind: 'cabinet',
+    group: GROUP,
+    label: 'Zrcadlo',
+    description:
+      'Pohled a řez (E4b): zrcadlo na obkladové desce nebo ve skříni – obrys a dvě šikmé čárky, tenkým perem.',
+    views: ['section', 'elevation'],
+    line: 'projection',
+    defaults: {
+      coarse: { visible: true, pen: 1 },
+      medium: { visible: true, pen: 1 },
+      fine: { visible: true, pen: 1 },
+    },
+  },
+  {
     key: 'cabinet.viewDims',
     kind: 'cabinet',
     group: GROUP,

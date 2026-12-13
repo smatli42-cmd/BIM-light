@@ -8,6 +8,8 @@ import {
   drawCabinetEditorView,
   editorBoardRects,
   isRailId,
+  isFittingId,
+  fittingBox,
   railBox,
   DIM_STEP,
   editorAutoDims,
@@ -53,7 +55,15 @@ export function boardRing(m: Model, id: string, kind: EditorViewKind, boardId: s
   const c = m.cabinets?.[id];
   const b = c?.boards.find((x) => x.id === boardId);
   // Šatní tyč (rail:…) se vybírá jako dílec (připomínka uživatele 2026-12-11 / 10).
-  const k = c && (b ? boardBox(b) : isRailId(boardId) ? railBox(c, boardId) : null);
+  const k =
+    c &&
+    (b
+      ? boardBox(b)
+      : isRailId(boardId)
+        ? railBox(c, boardId)
+        : isFittingId(boardId)
+          ? fittingBox(c, boardId)
+          : null);
   if (!c || !k) return null;
   if (kind === 'plan') return boxOutline(cabinetFrame(m, c), k);
   return rectsOf(m, id, kind).find((r) => r.boardId === boardId)?.ring ?? null;

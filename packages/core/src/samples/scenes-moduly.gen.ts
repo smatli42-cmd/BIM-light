@@ -48,6 +48,7 @@ export * as scenes_plocha_strecha from './scenes-plocha-strecha.ts';
 export * as scenes_podlazi from './scenes-podlazi.ts';
 export * as scenes_pohledy_upravy from './scenes-pohledy-upravy.ts';
 export * as scenes_pohledy from './scenes-pohledy.ts';
+export * as scenes_police from './scenes-police.ts';
 export * as scenes_potvrzeni from './scenes-potvrzeni.ts';
 export * as scenes_povrchove_srafy from './scenes-povrchove-srafy.ts';
 export * as scenes_povrchy_typy from './scenes-povrchy-typy.ts';

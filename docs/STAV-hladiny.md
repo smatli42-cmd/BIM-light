@@ -34,13 +34,13 @@ Návrh: `docs/navrh-hladiny-kategorie.md` (schválen 2026-12-12). Náhled: `nahl
   stav vrstev v kombinacích sad (`style/presets/set-halftone.ts`) a vzhled šedé ve stylu (`Style.halftone`).
   Zlaté snímky beze změny (všechny ukázky × všechny styly). Ukázka `?ukazka=hladiny-sede`.
 
-## Hotovo – H1c šrafy jako vrstva (2026-12-13, SCHEMA 103, náhled `nahledy/srafy`, `?flags=srafy`)
+## Hotovo – H1c šrafy jako vrstva (2026-12-13, SCHEMA 104, náhled `nahledy/srafy`, `?flags=srafy`)
 
 Pokyn uživatele 13. 12.: povrchové šrafy zvlášť ve stromu (zapnout / vypnout / zešednout) a šrafy řezu
 i povrchové šrafy viditelně v Nastavení zobrazení. Vzor Revit V/G › *Cut Patterns* / *Surface Patterns*.
 
 - Strom: kořen **Šrafy › Šrafy řezu / Povrchové šrafy / Spárořez** (`lt-hatches`, `.cut`, `.surface`, `.finish`),
-  krok 102 → 103 je doplní; krok 97 → 98 má tehdejší uzly zamrazené (`TREE_PRESETS_V98`).
+  krok 103 → 104 je doplní; krok 97 → 98 má tehdejší uzly zamrazené (`TREE_PRESETS_V98`).
 - Grafika: `view/hatch-layers.ts` (stav uzlu a kdo rozhodl), `style/hatch-graphics.ts` (šrafa řezu ve
   `effect.hatch`, povrchové šrafy v `g.item('*.surfacePattern')`), čáry šedé přes `hatchBlend` / `blend`.
 - Nastavení zobrazení: skupina **Šrafy** s položkami `hatch.cut`, `hatch.surface` a povrchovými šrafami
@@ -176,7 +176,7 @@ i povrchové šrafy viditelně v Nastavení zobrazení. Vzor Revit V/G › *Cut 
 33. **Žádný nový příkaz**: stav uzlu jde stávajícím `view.setLayerState(s)` / `layerCombination.setStates`,
     volba ve stylu / pohledu stávajícím `display.setItems` (položky `hatch.cut`, `hatch.surface`, `hatch.finish`) – co jde myší,
     jde stejným příkazem (pro řez / pohled a výkres obkladu přibyly `section.*` / `roomElevation.setLayerState(s)`,
-    bod 36). Starší projekt dostane uzly krokem 102 → 103 (doplnění jako 97 → 98).
+    bod 36). Starší projekt dostane uzly krokem 103 → 104 (doplnění jako 97 → 98).
 34. **Ukázkový dům beze změny** – šrafy už má; nová schopnost je jen stav zobrazení, ukazuje ji scéna `srafy`.
 35. **Šrafy › Spárořez = jen spáry**, ne plocha (uzel se do 13. 12. jmenoval Úpravy povrchů; přejmenován
     pokynem uživatele, ať se neplete s kořenem Úpravy povrchů, bod 39). Legenda výkresu obkladu se řídí
@@ -197,7 +197,7 @@ i povrchové šrafy viditelně v Nastavení zobrazení. Vzor Revit V/G › *Cut 
     povrchů, šraf a spárořezu** – šedé prvky (stěny, desky) ve 3D zatím ne, kreslí se normálně.
 39. **Kořen Úpravy povrchů** (Revit V/G › *Paint*, Archicad *Cover fills* / *Surface*): kategorie covering
     (úpravy povrchů místností) má vlastní kořen místo Desky › Podlahy a podhledy (uzel zrušen, stav
-    z kombinací přejde krokem 102 → 103). **Skrytá** = holá konstrukce: bez barvy a zón ve výkresu obkladu,
+    z kombinací přejde krokem 103 → 104). **Skrytá** = holá konstrukce: bez barvy a zón ve výkresu obkladu,
     bez barevných ploch ve 3D, bez spárořezu všude. **Šedá** = barvy ploch i spáry prolnuté s bílou podle
     vzhledu šedé stylu. Sady Elektro a Nábytek ji mají šedou jako dřív Desky. Šedý kořen i šedý Spárořez
     zároveň = spáry zesvětlí dvakrát (každá vrstva přidá svou šeď, kontrola rozdílu – drobnost, záměr).

@@ -269,10 +269,13 @@ const STEPS: Migrations = {
   // 101 → 102 (vývojová fáze): nábytek E4e – prázdný seznam `worktops` (pracovní desky); výřezy `cutouts`
   // (i tvar polygon s `points`), poloha úchytky (`handle.orient`, `place`, `side`, `edge`) – nic se nepřevádí.
   101: (data) => withWorktops(data),
-  // 102 → 103 (vývojová fáze, H1c): doplní uzly stromu Šrafy › Šrafy řezu / Povrchové šrafy / Spárořez (doplnění
+  // 102 → 103 (vývojová fáze, bez převodu): nábytek E4a–c – role obkladová deska, zrcadlo a sklo, kování
+  // `Cabinet.fittings`, prosklená dvířka `CabinetSpace.glazing`, tabulka rozpětí `shelfSpans` – vše volitelné.
+  102: (data) => data,
+  // 103 → 104 (vývojová fáze, H1c): doplní uzly stromu Šrafy › Šrafy řezu / Povrchové šrafy / Spárořez (doplnění
   // výchozích uzlů jako 97 → 98) a kořen Úpravy povrchů místo Desky › Podlahy a podhledy (stav z kombinací
   // přejde; místní úpravy pohledů na starém uzlu ve vývojové fázi propadnou).
-  102: (data) => {
+  103: (data) => {
     const display = data['display'] as DisplaySettings | undefined;
     return display ? { ...data, display: withFinishLayer(withLayerTree(display, HATCH_TREE_PRESETS)) } : data;
   },

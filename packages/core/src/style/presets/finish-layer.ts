@@ -44,7 +44,7 @@ function finishLayers(d: DisplaySettings): Record<Id, Layer> {
   return out;
 }
 
-/** Doplní kořen Úpravy povrchů (nový projekt i krok 102 → 103); projekt, který ho má, nechá být. */
+/** Doplní kořen Úpravy povrchů (nový projekt i krok 103 → 104); projekt, který ho má, nechá být. */
 export function withFinishLayer(d: DisplaySettings): DisplaySettings {
   if (d.layers[FINISH_LAYER_ID]) return d;
   const old = d.layers[OLD_ID];

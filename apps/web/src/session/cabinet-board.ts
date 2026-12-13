@@ -2,7 +2,7 @@
 // Jen stav rozhraní (neukládá se, nepatří do Zpět); platí, dokud je vybraná jediná skříň, ke které patří.
 // V editoru skříně jde vybrat víc dílců nebo víc přihrádek (Ctrl / Shift + klik).
 import type { Board, Cabinet, GridPath, Id, Model } from '@bim-light/core';
-import { isRailId, railBox } from '@bim-light/core';
+import { fittingBox, isFittingId, isRailId, railBox } from '@bim-light/core';
 import type { Session } from './session.ts';
 
 let picked: { readonly cabinetId: Id; readonly boardIds: readonly string[] } | null = null;
@@ -87,7 +87,12 @@ export function prunePicks(c: Cabinet) {
     spaces = paths.length ? { cabinetId: c.id, paths } : null;
   }
   // Šatní tyč (rail:…) není dílec – zůstane, dokud je přihrádka s tyčí (připomínka uživatele 10).
-  const alive = (id: string) => (isRailId(id) ? !!railBox(c, id) : c.boards.some((b) => b.id === id));
+  const alive = (id: string) =>
+    isRailId(id)
+      ? !!railBox(c, id)
+      : isFittingId(id)
+        ? !!fittingBox(c, id)
+        : c.boards.some((b) => b.id === id);
   if (picked?.cabinetId === c.id && picked.boardIds.some((id) => !alive(id))) {
     const boardIds = picked.boardIds.filter(alive);
     picked = boardIds.length ? { cabinetId: c.id, boardIds } : null;
