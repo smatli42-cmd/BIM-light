@@ -115,7 +115,9 @@ Testy `appliance/followups.test.ts`, `appliance/host.test.ts` (SP-1), e2e `spotr
     skříňky volně, jako dřív.
 19. Výška digestoře se určí jen při vložení; posun pracovní desky ani varné desky ji pak nemění.
 20. Rámeček nesedící niky je obálka prostoru niky (šířka × výška × hloubka od líce korpusu) – v čele obdélník
-    světlosti přihrádky, v řezu světlá výška × hloubka.
+    světlosti přihrádky, v řezu světlá výška × hloubka. Nika celá před rovinou řezu se neorámuje.
+21. Klik na spotřebič v řezu a půdorysu editoru vybere nejdřív jeho přihrádku, další klik na totéž místo
+    prochází dílce (bok, horní deska…) – stejně jako na čele (přihrádka → dílce pod kurzorem).
 
 ## Známá omezení
 

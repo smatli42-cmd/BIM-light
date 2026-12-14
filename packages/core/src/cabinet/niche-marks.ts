@@ -20,9 +20,11 @@ export function nicheFrames(model: Model, c: Cabinet, f: SectionFrame, stroke: S
     const { rect: r, y0, depth } = slot;
     const corners = [r.x0, r.x1].flatMap((x) =>
       [y0, y0 + depth].flatMap((y) =>
-        [r.z0, r.z1].map((z) => ({ u: toFrame(f, toPlan(cf, x, y)).u, z: cf.z0 + z })),
+        [r.z0, r.z1].map((z) => ({ ...toFrame(f, toPlan(cf, x, y)), z: cf.z0 + z })),
       ),
     );
+    // Nika celá před rovinou řezu (za zády pozorovatele) není vidět – rámeček ne (jako skryté dílce).
+    if (Math.max(...corners.map((p) => p.d)) < -0.5) return [];
     const us = corners.map((p) => p.u);
     const zs = corners.map((p) => p.z);
     const [u0, u1, z0, z1] = [Math.min(...us), Math.max(...us), Math.min(...zs), Math.max(...zs)];
