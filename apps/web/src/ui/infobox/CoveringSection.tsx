@@ -9,6 +9,7 @@ import { CoveringWarnings } from './CoveringWarnings.tsx';
 import { CEILING_KINDS, FLOOR_KINDS, TypeSelect, ZoneEditor } from './CoveringZones.tsx';
 import { Section } from './Section.tsx';
 import { OverridesNote } from './CoveringZonePick.tsx';
+import { FloorDivide } from './FloorDivide.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { COVERINGS_TAB } from '../type-editor/CoveringTypes.tsx';
 
@@ -91,6 +92,7 @@ export function CoveringSection({ s, r }: { s: Session; r: Room }) {
           onSet={(v) => assign('floor', v)}
         />
       </label>
+      <FloorDivide s={s} r={r} />
       <span class="muted">Stěny – zóny místnosti (odspodu)</span>
       <ZoneEditor
         s={s}

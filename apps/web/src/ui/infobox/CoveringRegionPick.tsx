@@ -1,7 +1,7 @@
 // Info box místnosti › Povrchy › Plocha povrchu: díl dělení plochy vybraný klikem ve výkresu obkladu (návrh
 // dělení ploch 3.3; Revit Split Face / Divide Parts) – typ, m², Rozdělit svisle / vodorovně / šikmo / n × m, Sloučit
 // (Shift+klik přidá díl), Zrušit dělení dílu. Stejné příkazy jako nástroj Dělit, menu pravého tlačítka a AI.
-import { divisionFor, faceKey, roomSurfaces, type Room } from '@bim-light/core';
+import { divisionAt, roomSurfaces, type Room } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import {
@@ -11,9 +11,10 @@ import {
   gridPart,
   mergeSelected,
   selectedParts,
+  surfaceOf,
   unmergeSelected,
 } from '../room-elevation/part-actions.ts';
-import { TypeSelect, WALL_KINDS } from './CoveringZones.tsx';
+import { CEILING_KINDS, FLOOR_KINDS, TypeSelect, WALL_KINDS } from './CoveringZones.tsx';
 
 const m2 = (mm2: number) => (mm2 / 1e6).toFixed(2).replace('.', ',');
 
@@ -43,7 +44,7 @@ function Grid({ s }: { s: Session }) {
 }
 
 /** Řádek Rozdělit: Svisle · Vodorovně · Šikmo (na oblouku neaktivní s důvodem) · n × m. */
-function SplitRow({ s }: { s: Session }) {
+function SplitRow({ s, onFree }: { s: Session; onFree?: (() => void) | undefined }) {
   const blocked = freeBlockedOn(s);
   return (
     <div class="ib-row" title="Rozdělí díl v polovině; čáru pak dotáhněte ve výkresu (přichytí se)">
@@ -60,7 +61,7 @@ function SplitRow({ s }: { s: Session }) {
         title={
           blocked ?? 'Šikmá čára: zapne Dělit šikmo – ve výkresu klikni dva body (délka číslem, Tab = úhel)'
         }
-        onClick={() => divideFree(s)}
+        onClick={() => (onFree ? onFree() : divideFree(s))}
       >
         Šikmo
       </button>
@@ -69,16 +70,28 @@ function SplitRow({ s }: { s: Session }) {
   );
 }
 
-export function RegionPick({ s, r }: { s: Session; r: Room }) {
+/** Typy úprav podle plochy dílu (podlaha, strop, stěna). */
+const kindsOf = (surface: string) =>
+  surface === 'floor' ? FLOOR_KINDS : surface === 'ceiling' ? CEILING_KINDS : WALL_KINDS;
+
+/** Plocha povrchu patří ke ploše dělení `surface` (líc, podlaha, strop). */
+const onSurface = (t: { place: string; wallId?: string; side?: string }, surface: string) =>
+  t.place === 'wall' ? `${t.wallId}:${t.side}` === surface : t.place === surface;
+
+/**
+ * Díl plochy: ve výkresu obkladu (líc, podlaha, strop) i v info boxu místnosti v půdorysu (díl podlahy,
+ * D3b). `onFree` = co udělá Šikmo (v půdorysu zapne nástroj Dělit podlahu šikmo).
+ */
+export function RegionPick({ s, r, onFree }: { s: Session; r: Room; onFree?: () => void }) {
   const x = selectedParts(s);
   if (!x || x.face.roomId !== r.id) return null;
   const { face, ids } = x;
-  const part = divisionFor(r, face.wallId, face.side).parts.find((p) => p.id === ids[0]);
+  const surface = surfaceOf(face);
+  const part = divisionAt(r, surface).parts.find((p) => p.id === ids[0]);
   if (!part) return null;
   const area = roomSurfaces(s.model, r)
-    .filter((t) => t.wallId === face.wallId && t.side === face.side && t.region && ids.includes(t.region))
+    .filter((t) => onSurface(t, surface) && t.region && ids.includes(t.region))
     .reduce((sum, t) => sum + t.area, 0);
-  const surface = faceKey(face.wallId, face.side);
   const setType = (typeId: string | null) =>
     s.run('covering.setPart', { roomId: r.id, surface, partId: part.id, typeId });
   return (
@@ -92,11 +105,11 @@ export function RegionPick({ s, r }: { s: Session; r: Room }) {
       <TypeSelect
         s={s}
         value={part.typeId}
-        kinds={WALL_KINDS}
+        kinds={kindsOf(surface)}
         testid="covering-region-type"
         onSet={setType}
       />
-      <SplitRow s={s} />
+      <SplitRow s={s} onFree={onFree} />
       <div class="ib-row">
         <button
           data-testid="covering-part-merge"

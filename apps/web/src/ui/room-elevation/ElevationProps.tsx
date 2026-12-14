@@ -4,7 +4,7 @@
 // jako další položky. Komponenty a příkazy stejné jako dřív v info boxu místnosti.
 import { NO_ZONES, type Room } from '@bim-light/core';
 import type { ComponentType } from 'preact';
-import type { FacePick } from '../../session/selection.ts';
+import type { FacePick, FlatPick } from '../../session/selection.ts';
 import type { Session } from '../../session/session.ts';
 import { FacePanel } from '../infobox/CoveringFacePanel.tsx';
 import { RegionPick } from '../infobox/CoveringRegionPick.tsx';
@@ -13,15 +13,15 @@ import { ZoneEditor } from '../infobox/CoveringZones.tsx';
 import { ZonePick } from '../infobox/CoveringZonePick.tsx';
 import { BrushPalette } from './BrushPalette.tsx';
 import { DividerProps } from './DividerProps.tsx';
-import { currentFace } from './part-actions.ts';
+import { currentFace, currentFlat } from './part-actions.ts';
 
 type Props = { s: Session; r: Room };
 
 interface Section {
   readonly id: string;
   readonly title: string;
-  /** Kdy se sekce ukáže (vybraný líc této místnosti, nebo nic). */
-  readonly when: (f: FacePick | null) => boolean;
+  /** Kdy se sekce ukáže (vybraný líc této místnosti, nebo nic); `l` = vybraná podlaha / strop (D3b). */
+  readonly when: (f: FacePick | null, l: FlatPick | null) => boolean;
   readonly body: ComponentType<Props>;
 }
 
@@ -37,17 +37,22 @@ function RoomZones({ s, r }: Props) {
 }
 
 export const PROP_SECTIONS: readonly Section[] = [
-  { id: 'divider', title: 'Dělicí čára', when: (f) => !!f?.divider, body: DividerProps },
-  { id: 'parts', title: 'Díl plochy', when: (f) => !!f?.region, body: RegionPick },
+  { id: 'divider', title: 'Dělicí čára', when: (f, l) => !!(f?.divider ?? l?.divider), body: DividerProps },
+  { id: 'parts', title: 'Díl plochy', when: (f, l) => !!(f?.region ?? l?.region), body: RegionPick },
   { id: 'zone', title: 'Zóna', when: (f) => f?.zone !== undefined, body: ZonePick },
   { id: 'face', title: 'Stěna', when: (f) => !!f && !f.divider, body: FacePanel },
   { id: 'tiles', title: 'Spárořez stěny', when: (f) => !!f && !f.divider, body: FaceOrigin },
   { id: 'brush', title: 'Štětec – typ úpravy', when: () => true, body: BrushPalette },
-  { id: 'room', title: 'Zóny místnosti', when: (f) => !f, body: RoomZones },
+  { id: 'room', title: 'Zóny místnosti', when: (f, l) => !f && !l, body: RoomZones },
 ];
 
+const PLACE = { floor: 'podlahy', ceiling: 'stropu' } as const;
+
 /** Co je vybrané – nadpis panelu. */
-function caption(f: FacePick | null): string {
+function caption(f: FacePick | null, l: FlatPick | null): string {
+  if (l?.divider) return `Dělicí čára ${l.divider} ${PLACE[l.place]}`;
+  if (l?.region)
+    return `${l.parts?.length ? 'Díly' : 'Díl'} ${PLACE[l.place]} ${[l.region, ...(l.parts ?? [])].join(', ')}`;
   if (!f) return 'Nic nevybráno – místnost';
   if (f.divider) return `Dělicí čára ${f.divider}`;
   if (f.region) return f.parts?.length ? `Díly ${[f.region, ...f.parts].join(', ')}` : `Díl ${f.region}`;
@@ -57,12 +62,13 @@ function caption(f: FacePick | null): string {
 
 export function ElevationProps({ s, r }: Props) {
   const f = currentFace(s, r);
+  const l = currentFlat(s, r);
   return (
     <aside class="elev-props infobox" data-testid="elevation-props">
       <div class="elev-props-head" data-testid="elevation-props-head">
-        {caption(f)}
+        {caption(f, l)}
       </div>
-      {PROP_SECTIONS.filter((x) => x.when(f)).map((x) => (
+      {PROP_SECTIONS.filter((x) => x.when(f, l)).map((x) => (
         <section key={x.id} class="elev-props-section" data-testid={`elevation-props-${x.id}`}>
           <h4>{x.title}</h4>
           <x.body s={s} r={r} />

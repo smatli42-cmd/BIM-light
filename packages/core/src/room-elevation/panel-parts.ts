@@ -4,12 +4,12 @@
 import type { CellRect } from '../division/cells.ts';
 import { divisionAt, divisionFor } from '../division/data.ts';
 import { boxExtent, flatTypeId } from '../division/flat.ts';
-import type { FaceSide } from '../covering/types.ts';
+import { faceKey, type FaceSide } from '../covering/types.ts';
 import type { Id } from '../ids/index.ts';
 import { runExtent } from '../division/extent.ts';
 import { partRects, partsOn, rectsBox, runLayout, type RunLayout } from '../division/layout.ts';
 import type { DividerDir, DivisionPart, SurfaceDivision } from '../division/types.ts';
-import type { Seg } from '../division/segments.ts';
+import type { RunExtent, Seg } from '../division/segments.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Room } from '../room/types.ts';
 import type { RoomElevationPanel } from './panels.ts';
@@ -37,6 +37,16 @@ export interface PanelBoundary {
 /** Úsek líce panelu (klíč `wallId:strana/úsek`). */
 export const panelRun = (p: RoomElevationPanel): number => Number(p.key.split('/')[1] ?? 0) || 0;
 
+/** Klíč plochy dělení panelu: líc `wallId:strana`, nebo `floor` / `ceiling` (D3b). */
+export const panelSurface = (p: RoomElevationPanel): string =>
+  p.place === 'wall' ? faceKey(p.wallId as Id, p.side as FaceSide) : p.place;
+
+/** Rozměry dělení panelu (úsek líce, nebo obálka podlahy / stropu). */
+export const panelExtent = (room: Room, p: RoomElevationPanel): RunExtent =>
+  p.place === 'wall'
+    ? runExtent(room, p.wallId as Id, p.side as FaceSide, p.box.u1, p.box.v0, p.box.v1, p.openings)
+    : boxExtent(p.box, flatTypeId(room, p.place));
+
 const cache = new WeakMap<RoomElevationPanel, WeakMap<Room, RunLayout | null>>();
 
 /** Dělení plochy panelu: líc stěny, nebo podlaha / strop (D3); null u panelu bez plochy. */
@@ -52,11 +62,8 @@ export function panelLayout(room: Room, p: RoomElevationPanel): RunLayout | null
   const m = cache.get(p) ?? new WeakMap<Room, RunLayout | null>();
   cache.set(p, m);
   if (m.has(room)) return m.get(room) ?? null;
-  const ext =
-    p.place === 'wall'
-      ? runExtent(room, p.wallId as Id, p.side as FaceSide, p.box.u1, p.box.v0, p.box.v1, p.openings)
-      : boxExtent(p.box, flatTypeId(room, p.place));
-  const l = div.dividers.length || div.parts.length ? runLayout(div, panelRun(p), ext) : null;
+  const l =
+    div.dividers.length || div.parts.length ? runLayout(div, panelRun(p), panelExtent(room, p)) : null;
   m.set(room, l);
   return l;
 }

@@ -17,6 +17,7 @@ import { OpeningTool } from './opening-tool.ts';
 import { WindowTool } from './window-tool.ts';
 import { PickLineTool } from './pick-line-tool.ts';
 import { CutoutPlaceTool } from './cutout-place-tool.ts';
+import { FloorDivideTool } from './floor-divide-tool.ts';
 import { TileOriginTool } from './tile-origin-tool.ts';
 import { RoomTool } from './room-tool.ts';
 import { DormerTool } from './dormer-tool.ts';
@@ -70,6 +71,7 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
   paste: (s) => new PasteTool(s),
   pickline: (s) => new PickLineTool(s),
   tileOrigin: (s) => new TileOriginTool(s),
+  floorDivide: (s) => new FloorDivideTool(s),
   cutoutPlace: (s) => new CutoutPlaceTool(s),
   wallOutline: (s) => new OutlineWallTool(s),
   wallWand: (s) => new WandWallTool(s),

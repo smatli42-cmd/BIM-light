@@ -46,6 +46,13 @@ export function originSnaps(room: Room, p: RoomElevationPanel, skip?: string): O
       u.push({ value: b.p.x, label: 'konec čáry' }, { value: b.q.x, label: 'konec čáry' });
       v.push({ value: b.p.y, label: 'konec čáry' }, { value: b.q.y, label: 'konec čáry' });
     } else (b.dir === 'v' ? u : v).push({ value: b.pos, label: 'hrana plochy' });
+  // Podlaha a strop (D3b): rohy obrysu místnosti (i vnitřní roh L), ne jen okraje obálky.
+  if (!wall)
+    for (const s of p.surfaces)
+      for (const q of s.polygons.flatMap((x) => x.outer)) {
+        u.push({ value: q.x, label: 'roh místnosti' });
+        v.push({ value: q.y, label: 'roh místnosti' });
+      }
   for (const o of p.openings) {
     u.push({ value: (o.u0 + o.u1) / 2, label: 'osa otvoru' });
     u.push({ value: o.u0, label: 'hrana otvoru' }, { value: o.u1, label: 'hrana otvoru' });

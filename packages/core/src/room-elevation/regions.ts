@@ -6,15 +6,13 @@ import { cellAt, tileRing } from '../division/cells.ts';
 import { rebindAt } from '../division/edit.ts';
 import { freeDragPts } from './free-drag.ts';
 import { pointInPolygon } from '../selection/pick.ts';
-import { divisionFor } from '../division/data.ts';
-import { runExtent } from '../division/extent.ts';
 import { partRects, rectsBox, runLayout } from '../division/layout.ts';
 import type { DivisionPart } from '../division/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
-import { faceKey, type FaceSide } from '../covering/types.ts';
+import type { FaceSide } from '../covering/types.ts';
 import { bounds } from '../covering/tiling.ts';
 import {
   originSnaps,
@@ -24,7 +22,16 @@ import {
   type SnappedOrigin,
 } from './origin-snaps.ts';
 import { toPlane } from './origins.ts';
-import { panelBoundaries, panelLayout, panelParts, panelRun, type PanelBoundary } from './panel-parts.ts';
+import {
+  panelBoundaries,
+  panelDivision,
+  panelExtent,
+  panelLayout,
+  panelParts,
+  panelRun,
+  panelSurface,
+  type PanelBoundary,
+} from './panel-parts.ts';
 import { toDrawing, type RoomElevationPanel } from './panels.ts';
 import { viewPanels } from './viewports.ts';
 
@@ -39,9 +46,10 @@ export interface DrawingRect {
 export interface ElevationPart {
   readonly roomId: Id;
   readonly panel: RoomElevationPanel;
-  readonly wallId: Id;
-  readonly side: FaceSide;
-  /** Plocha dělení (`wallId:strana`). */
+  /** Líc stěny (u podlahy a stropu chybí, D3b). */
+  readonly wallId?: Id;
+  readonly side?: FaceSide;
+  /** Plocha dělení (`wallId:strana`, `floor`, `ceiling`). */
   readonly surface: string;
   readonly part: DivisionPart;
   /** Políčka dílu ve výkresu (obálky). */
@@ -65,37 +73,51 @@ function roomOfElevation(model: Model, elevationId: Id) {
   return e && room ? { e, room } : null;
 }
 
-/** Díly dělení všech panelů výkresu (v pořadí dělení). */
-export function elevationParts(model: Model, elevationId: Id): ElevationPart[] {
-  const x = roomOfElevation(model, elevationId);
-  if (!x) return [];
-  // Výběr a úpravy myší zatím jen na líci stěny; díly podlahy a stropu (D3) se jen kreslí.
-  return viewPanels(model, x.room, x.e)
-    .filter((panel) => panel.place === 'wall')
-    .flatMap((panel) =>
-      panelParts(x.room, panel).map((pp) => ({
-        roomId: x.room.id,
-        panel,
-        wallId: panel.wallId as Id,
-        side: panel.side as FaceSide,
-        surface: faceKey(panel.wallId as Id, panel.side as FaceSide),
-        part: pp.part,
-        rects: pp.rects.map((r) => toRect(panel, r)),
-        rings: pp.rects.map((r) => tileRing(r).map((q) => toDrawing(panel, q))),
-      })),
-    );
+/** Panely, na kterých jde vybírat a dělit myší: líce stěn, s `flats` i podlaha a strop (D3b). */
+const editable = (p: RoomElevationPanel, flats: boolean) => p.place === 'wall' || flats;
+
+/** Díly panelu `panel` místnosti (rovina → výkres podle panelu; v půdorysu je panel podlahy bez posunu). */
+export function panelPartsOf(roomId: Id, room: Room, panel: RoomElevationPanel): ElevationPart[] {
+  return panelParts(room, panel).map((pp) => ({
+    roomId,
+    panel,
+    ...(panel.place === 'wall' && { wallId: panel.wallId as Id, side: panel.side as FaceSide }),
+    surface: panelSurface(panel),
+    part: pp.part,
+    rects: pp.rects.map((r) => toRect(panel, r)),
+    rings: pp.rects.map((r) => tileRing(r).map((q) => toDrawing(panel, q))),
+  }));
 }
 
-/** Díl v bodě `at` (mm výkresu), nebo null. */
-export function elevationPartAt(model: Model, elevationId: Id, at: Vec2): ElevationPart | null {
+/** Díly dělení všech panelů výkresu (v pořadí dělení); `flats` = i podlaha a strop (D3b, přepínač). */
+export function elevationParts(model: Model, elevationId: Id, flats = false): ElevationPart[] {
+  const x = roomOfElevation(model, elevationId);
+  if (!x) return [];
+  return viewPanels(model, x.room, x.e)
+    .filter((panel) => editable(panel, flats))
+    .flatMap((panel) => panelPartsOf(x.room.id, x.room, panel));
+}
+
+/** Díl ze seznamu, do jehož políčka padne bod `at` (mm výkresu), nebo null. */
+export function partUnder(parts: readonly ElevationPart[], at: Vec2): ElevationPart | null {
   return (
-    elevationParts(model, elevationId).find((x) =>
+    parts.find((x) =>
       x.rings.some((ring, k) => {
         const r = x.rects[k];
         return !!r && inside(r, at) && (ring.length === 4 || pointInPolygon(at, ring));
       }),
     ) ?? null
   );
+}
+
+/** Díl v bodě `at` (mm výkresu), nebo null; `flats` = i podlaha a strop. */
+export function elevationPartAt(
+  model: Model,
+  elevationId: Id,
+  at: Vec2,
+  flats = false,
+): ElevationPart | null {
+  return partUnder(elevationParts(model, elevationId, flats), at);
 }
 
 export interface ElevationDividerHit {
@@ -111,19 +133,29 @@ export function elevationDividerAt(
   elevationId: Id,
   at: Vec2,
   tol: number,
+  flats = false,
 ): ElevationDividerHit | null {
   const x = roomOfElevation(model, elevationId);
   if (!x) return null;
+  const panels = viewPanels(model, x.room, x.e).filter((p) => editable(p, flats));
+  return dividerUnder(x.room, panels, at, tol);
+}
+
+/** Nejbližší dělicí čára panelů `panels` do `tol` od bodu `at` (mm výkresu). */
+export function dividerUnder(
+  room: Room,
+  panels: readonly RoomElevationPanel[],
+  at: Vec2,
+  tol: number,
+): ElevationDividerHit | null {
   let best: { hit: ElevationDividerHit; d: number } | null = null;
-  for (const panel of viewPanels(model, x.room, x.e)) {
-    if (panel.place !== 'wall') continue;
+  for (const panel of panels) {
     const q = toPlane(panel, at);
-    for (const b of panelBoundaries(x.room, panel)) {
+    for (const b of panelBoundaries(room, panel)) {
       if (!b.id.startsWith('d')) continue;
       const d = segDistance(q, b.p, b.q);
       if (d > tol || (best && best.d <= d)) continue;
-      const surface = faceKey(panel.wallId as Id, panel.side as FaceSide);
-      best = { hit: { roomId: x.room.id, panel, surface, boundary: b }, d };
+      best = { hit: { roomId: room.id, panel, surface: panelSurface(panel), boundary: b }, d };
     }
   }
   return best?.hit ?? null;
@@ -138,18 +170,27 @@ function segDistance(p: Vec2, a: Vec2, b: Vec2): number {
   return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
 }
 
-/** Panel stěny výkresu, do kterého padne bod `at` (mm výkresu). */
-export function wallPanelAt(model: Model, elevationId: Id, at: Vec2): RoomElevationPanel | null {
+/** Panel výkresu, do kterého padne bod `at` (mm výkresu): stěna, s `flats` i podlaha a strop (D3b). */
+export function editPanelAt(
+  model: Model,
+  elevationId: Id,
+  at: Vec2,
+  flats = false,
+): RoomElevationPanel | null {
   const x = roomOfElevation(model, elevationId);
   if (!x) return null;
   return (
     viewPanels(model, x.room, x.e).find((p) => {
       const q = toPlane(p, at);
       const b = p.box;
-      return p.place === 'wall' && q.x >= b.u0 - 1 && q.x <= b.u1 + 1 && q.y >= b.v0 - 1 && q.y <= b.v1 + 1;
+      return editable(p, flats) && q.x >= b.u0 - 1 && q.x <= b.u1 + 1 && q.y >= b.v0 - 1 && q.y <= b.v1 + 1;
     }) ?? null
   );
 }
+
+/** Panel stěny výkresu, do kterého padne bod `at` (mm výkresu). */
+export const wallPanelAt = (model: Model, elevationId: Id, at: Vec2): RoomElevationPanel | null =>
+  editPanelAt(model, elevationId, at, false);
 
 /** Bod výkresu → přichycený bod roviny panelu (oříznutý na panel); `skip` = čára, která se táhne. */
 export function snapOnPanel(
@@ -217,7 +258,7 @@ export function divideParams(
   const at = { u: Math.round(q.x), v: Math.round(q.y) };
   return {
     roomId,
-    surface: faceKey(p.wallId as Id, p.side as FaceSide),
+    surface: panelSurface(p),
     ...(panelRun(p) && { run: panelRun(p) }),
     ...(o.part ? { part: o.part } : {}),
     at,
@@ -233,15 +274,9 @@ export function divideParams(
 export function moveDividerParams(model: Model, hit: ElevationDividerHit, q: Vec2, start?: Vec2) {
   const room = model.rooms[hit.roomId];
   const p = hit.panel;
-  const d =
-    room && p.wallId && p.side
-      ? divisionFor(room, p.wallId, p.side).dividers.find((x) => x.id === hit.boundary.id)
-      : undefined;
+  const d = room ? panelDivision(room, p)?.dividers.find((x) => x.id === hit.boundary.id) : undefined;
   const base = { roomId: hit.roomId, surface: hit.surface, dividerId: hit.boundary.id };
-  const ext =
-    room && p.wallId && p.side
-      ? runExtent(room, p.wallId, p.side, p.box.u1, p.box.v0, p.box.v1, p.openings)
-      : undefined;
+  const ext = room ? panelExtent(room, p) : undefined;
   if (d?.dir === 'free' && d.pts && ext) {
     const s0 = start ?? q;
     // Přímka by z líce vyjela: čára zůstane, kde byla.
@@ -268,7 +303,7 @@ export function panelCellAt(
 
 /**
  * Obálka cíle nástroje Dělit v bodě `q` roviny panelu (náhled čáry): díl pod bodem, jinak buňka zóny;
- * `surface` = celý panel (Shift). Null mimo panel stěny.
+ * `surface` = celý panel (Shift). Null u panelu bez plochy dělení (ostění).
  */
 export function divideTargetBox(
   room: Room,
@@ -276,15 +311,10 @@ export function divideTargetBox(
   q: Vec2,
   surface = false,
 ): { u0: number; u1: number; v0: number; v1: number } | null {
-  if (p.place !== 'wall' || !p.wallId || !p.side) return null;
+  const div = panelDivision(room, p);
+  if (!div) return null;
   if (surface) return { u0: p.box.u0, u1: p.box.u1, v0: p.box.v0, v1: p.box.v1 };
-  const l =
-    panelLayout(room, p) ??
-    runLayout(
-      divisionFor(room, p.wallId, p.side),
-      panelRun(p),
-      runExtent(room, p.wallId, p.side, p.box.u1, p.box.v0, p.box.v1, p.openings),
-    );
+  const l = panelLayout(room, p) ?? runLayout(div, panelRun(p), panelExtent(room, p));
   const k = cellAt(l.grid, q.x, q.y);
   const owner = l.owner[k];
   const c = l.grid.cells[k];

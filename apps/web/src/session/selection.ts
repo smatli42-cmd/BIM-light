@@ -29,6 +29,15 @@ export interface FacePick {
   readonly divider?: string;
 }
 
+/** Vybraná podlaha nebo strop místnosti: díl dělení nebo dělicí čára (D3b, jako `FacePick` u líce). */
+export interface FlatPick {
+  readonly roomId: Id;
+  readonly place: 'floor' | 'ceiling';
+  readonly region?: string;
+  readonly parts?: readonly string[];
+  readonly divider?: string;
+}
+
 /**
  * Klíče, které rozhraní zatím neumí vybrat klikem ani zvýraznit (elektro nemá v aplikaci nástroj ani info
  * box): rámeček, Ctrl+A a výběr podle id je vynechají. Výběr sám je umí (příkazy je berou).
@@ -49,8 +58,26 @@ export class Selection {
   private total = 0;
   private levels: Id[] = [];
   private writes = 0;
-  /** Vybraný líc stěny ve vybrané místnosti (klik u líce). */
-  face: FacePick | null = null;
+  private faceSel: FacePick | null = null;
+  private flatSel: FlatPick | null = null;
+
+  /** Vybraný líc stěny ve vybrané místnosti (klik u líce); výběr líce zruší výběr podlahy / stropu. */
+  get face(): FacePick | null {
+    return this.faceSel;
+  }
+  set face(v: FacePick | null) {
+    this.faceSel = v;
+    if (v) this.flatSel = null;
+  }
+
+  /** Vybraný díl nebo čára podlahy / stropu (D3b); zruší výběr líce. */
+  get flat(): FlatPick | null {
+    return this.flatSel;
+  }
+  set flat(v: FlatPick | null) {
+    this.flatSel = v;
+    if (v) this.faceSel = null;
+  }
 
   /** Jediné místo, kde se výběr mění: seznamy se vždy nahrazují (nikdy neupravují na místě). */
   private write(lists: Lists) {
@@ -59,6 +86,7 @@ export class Selection {
     this.levels = [...lists.levelDimIds, ...lists.planLevelDimIds];
     this.writes++;
     if (this.face && !lists.roomIds.includes(this.face.roomId)) this.face = null;
+    if (this.flat && !lists.roomIds.includes(this.flat.roomId)) this.flat = null;
   }
 
   /** Roste s každou změnou výběru (otisk stavu sezení při pohybu myši, revize 58-1). */
@@ -139,6 +167,7 @@ export class Selection {
     }
     if (lists) this.write(lists);
     if (this.face && (!model.rooms[this.face.roomId] || !model.elements[this.face.wallId])) this.face = null;
+    if (this.flat && !model.rooms[this.flat.roomId]) this.flat = null;
   }
 
   // Pohodlné čtení jednotlivých druhů – vše odvozené z jednoho záznamu.

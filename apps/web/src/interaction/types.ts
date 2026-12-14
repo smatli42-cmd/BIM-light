@@ -73,6 +73,7 @@ export type ToolId =
   | 'draftText'
   | 'draftLabel'
   | 'tileOrigin'
+  | 'floorDivide'
   | 'cutoutPlace';
 
 /** Co nástroj kreslí přes výkres (světle modré pomocné značky, katalog kreslení 2). */

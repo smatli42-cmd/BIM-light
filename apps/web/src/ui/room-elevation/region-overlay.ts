@@ -4,7 +4,6 @@ import {
   elevationDividerById,
   elevationParts,
   toDrawing,
-  type FaceSide,
   type Model,
   type RoomElevationPanel,
   type Vec2,
@@ -13,6 +12,7 @@ import type { Viewport } from '../../canvas/viewport.ts';
 import { AUX, SELECT } from '../../render/overlay.ts';
 import type { Session } from '../../session/session.ts';
 import type { RegionInput } from './region-input.ts';
+import { selectedDivider, selectedParts, surfaceOf } from './part-actions.ts';
 
 function dashed(ctx: CanvasRenderingContext2D, pts: readonly Vec2[], closed: boolean) {
   ctx.strokeStyle = AUX;
@@ -85,17 +85,17 @@ function tempDim(ctx: CanvasRenderingContext2D, a: Vec2, b: Vec2, mm: number) {
 let memo: { model: Model; key: string; hit: ReturnType<typeof elevationDividerById> } | null = null;
 
 /** Vybraná čára z mezipaměti (přepočet panelů jen po změně modelu nebo výběru, ne při pohybu myši). */
-function dividerHit(model: Model, id: string, f: { wallId: string; side: FaceSide; divider: string }) {
-  const key = `${id}|${f.wallId}|${f.side}|${f.divider}`;
+function dividerHit(model: Model, id: string, surface: string, divider: string) {
+  const key = `${id}|${surface}|${divider}`;
   if (memo?.model !== model || memo.key !== key)
-    memo = { model, key, hit: elevationDividerById(model, id, f.wallId, f.side, f.divider) };
+    memo = { model, key, hit: elevationDividerById(model, id, surface, divider) };
   return memo.hit;
 }
 
 /** Vybraná dělicí čára: silněji a dočasné kóty ke krajům plochy (VO1, jako Revit). */
-function selectedDivider(ctx: CanvasRenderingContext2D, v: Viewport, s: Session, model: Model, id: string) {
-  const f = s.selection.face;
-  const hit = f?.divider && dividerHit(model, id, { wallId: f.wallId, side: f.side, divider: f.divider });
+function dividerHighlight(ctx: CanvasRenderingContext2D, v: Viewport, s: Session, model: Model, id: string) {
+  const sel = selectedDivider(s);
+  const hit = sel && dividerHit(model, id, surfaceOf(sel.face), sel.divider);
   if (!hit) return;
   const { panel: p, boundary: l } = hit;
   const scr = (u: number, w: number) => v.toScreen(toDrawing(p, { x: u, y: w }));
@@ -152,13 +152,13 @@ export function drawRegionOverlay(
   id: string,
   input: RegionInput,
 ) {
-  const f = s.selection.face;
-  if (f?.region) {
-    const ids = [f.region, ...(f.parts ?? [])];
+  const sel = selectedParts(s);
+  if (sel) {
+    const surface = surfaceOf(sel.face);
     ctx.strokeStyle = SELECT;
     ctx.lineWidth = 2;
-    for (const x of elevationParts(model, id)) {
-      if (!ids.includes(x.part.id) || x.wallId !== f.wallId || x.side !== f.side) continue;
+    for (const x of elevationParts(model, id, true)) {
+      if (!sel.ids.includes(x.part.id) || x.surface !== surface) continue;
       for (const ring of x.rings) {
         ctx.beginPath();
         ring.forEach((q, i) => {
@@ -171,7 +171,7 @@ export function drawRegionOverlay(
       }
     }
   }
-  selectedDivider(ctx, v, s, model, id);
+  dividerHighlight(ctx, v, s, model, id);
   if (input.freeOn) return freeLine(ctx, v, input);
   if (input.drawing || input.active) drawing(ctx, v, input);
 }

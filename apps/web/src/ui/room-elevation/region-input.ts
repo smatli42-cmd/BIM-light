@@ -6,6 +6,7 @@
 import {
   divideParams,
   divideTargetBox,
+  editPanelAt,
   elevationDividerAt,
   elevationPartAt,
   freeLineBlocked,
@@ -23,7 +24,7 @@ import {
 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import type { Session } from '../../session/session.ts';
-import { actionDone } from '../../session/elevation-tools.ts';
+import { actionDone, flatsOn } from '../../session/elevation-tools.ts';
 import { clickPart, selectDivider, selectParts } from './part-actions.ts';
 import { FreeDivide } from './free-divide.ts';
 import { divideHint, DRAW_HINT, LINE_HINT, PART_HINT } from './region-hints.ts';
@@ -94,11 +95,11 @@ export class RegionInput {
   }
 
   partAt(screen: Vec2): ElevationPart | null {
-    return elevationPartAt(this.s.model, this.id, this.v.toWorld(screen));
+    return elevationPartAt(this.s.model, this.id, this.v.toWorld(screen), flatsOn());
   }
 
   lineAt(screen: Vec2): ElevationDividerHit | null {
-    return elevationDividerAt(this.s.model, this.id, this.v.toWorld(screen), EDGE_PX / this.v.s);
+    return elevationDividerAt(this.s.model, this.id, this.v.toWorld(screen), EDGE_PX / this.v.s, flatsOn());
   }
 
   private room() {
@@ -108,7 +109,9 @@ export class RegionInput {
 
   private snapAt(screen: Vec2, alt: boolean, panel?: RoomElevationPanel, skip?: string) {
     const w = this.v.toWorld(screen);
-    const p = panel ?? wallPanelAt(this.s.model, this.id, w);
+    // Dělit i na podlaze a stropu (D3b); obdélník Plocha jen na líci stěny.
+    const flats = this.drawing === 'divide' && flatsOn();
+    const p = panel ?? editPanelAt(this.s.model, this.id, w, flats);
     const room = this.room();
     if (!p || !room) return null;
     const tol = this.s.elevationEdit.snap && !alt ? SNAP_PX / this.v.s : 0;

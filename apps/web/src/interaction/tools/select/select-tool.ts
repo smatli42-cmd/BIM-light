@@ -24,7 +24,15 @@ import { outlineUnder, pickOutline, PressOutlineMode, pressRoofLine, roofUnder }
 import { outlineGripMode, roomLeaderMenu } from './roof-modes.ts';
 import { beamUnder, pressBeam } from './beam-modes.ts';
 import { holdSelected } from './hold-selected.ts';
-import { faceOverlay, flatUnder, pressRoom, roomFaceUnder, stampUnder } from './room-modes.ts';
+import {
+  faceOverlay,
+  flatUnder,
+  deleteFloorPick,
+  pressFloorPart,
+  pressRoom,
+  roomFaceUnder,
+  stampUnder,
+} from './room-modes.ts';
 import { withTileOrigin } from './tile-origin-mode.ts';
 import { selectHint } from './select-hint.ts';
 import { openSectionAt, withSectionMarks } from './section-modes.ts';
@@ -124,6 +132,8 @@ export class SelectTool implements Tool {
     // Místnost jen za popisku; líc stěny ve vybrané místnosti, když pod kurzorem není jiný prvek.
     const room = stampUnder(this.s, p) ?? (hit ? null : roomFaceUnder(this.s, p));
     if (room) return ((this.mode = pressRoom(this.s, room, p)), true);
+    // Díl podlahy vybrané místnosti (D3b) má přednost před deskou pod podlahou.
+    if (pressFloorPart(this.s, p)) return true;
     if (!hit) return false;
     pickOutline(this.s, hit.kind, hit.id, p.shift);
     if (!p.shift) this.mode = new PressOutlineMode(this.s, hit.kind, hit.id, p);
@@ -229,6 +239,7 @@ export class SelectTool implements Tool {
     if (this.mode?.active && this.mode.key?.(k)) return true;
     const s = this.s;
     if (k.key === 'Tab') return this.cycle.next(k.shift);
+    if ((k.key === 'Delete' || k.key === 'Backspace') && deleteFloorPick(s)) return true;
     if (k.key === ' ' && s.selection.walls.length) {
       s.run('wall.flipSide', { wallIds: s.selection.walls });
       return true;

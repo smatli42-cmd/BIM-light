@@ -14,6 +14,7 @@ export type KeyContext =
   | 'Kreslení 2D'
   | 'Trám'
   | 'Okno a dveře'
+  | 'Dělení podlahy'
   | 'Vkládání nábytku'
   | 'Výkres obkladu'
   | 'Seznam v Obsahu'
@@ -153,6 +154,12 @@ const OTHER: readonly KeyEntry[] = [
   k('Tab', 'Trám', 'Další prvek pod kurzorem'),
   k('Shift+Tab', 'Trám', 'Předchozí prvek pod kurzorem'),
   k('Space', 'Okno a dveře', 'Zrcadlit stranu otevírání'),
+  k('Space', 'Dělení podlahy', 'Dělit podlahu: směr čáry svisle / vodorovně / šikmo'),
+  k(
+    'Delete',
+    'Dělení podlahy',
+    'Smazat vybranou čáru podlahy / zrušit dělení vybraných dílů (místnost zůstane)',
+  ),
   k('M', 'Kreslení 2D', 'Druh úseku řetězové čáry a šrafy (úsečka / oblouk)'),
   k('Enter', 'Kreslení 2D', 'Dokončit řetězovou čáru / uzavřít šrafu'),
   k('Backspace', 'Kreslení 2D', 'Ubrat poslední bod'),

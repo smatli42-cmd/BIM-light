@@ -188,6 +188,25 @@ function flatPanel(
   };
 }
 
+const planCache = new WeakMap<Model, Map<string, RoomElevationPanel | null>>();
+
+/**
+ * Panel podlahy v souřadnicích půdorysu (D3b: dělení podlahy myší v půdorysu): rovina podlahy je u = x, v = y,
+ * takže bod půdorysu = bod roviny (dx = dy = 0). Stejné díly, hranice a přichycení jako panel výkresu
+ * obkladu. Null u místnosti bez plochy podlahy.
+ */
+export function floorPlanPanel(model: Model, room: Room): RoomElevationPanel | null {
+  const m = planCache.get(model) ?? new Map<string, RoomElevationPanel | null>();
+  planCache.set(model, m);
+  if (m.has(room.id)) return m.get(room.id) ?? null;
+  const ss = roomSurfaces(model, room).filter((x) => x.place === 'floor' && x.polygons.length);
+  const ts = roomTiling(model, room).filter((x) => x.surface.place === 'floor');
+  const b = ss.length ? bounds(ss.flatMap((s) => s.polygons)) : null;
+  const p = b ? flatPanel('floor', ss, ts, b.u0, b.v1) : null;
+  m.set(room.id, p);
+  return p;
+}
+
 /**
  * Panely pohledu: `face` = klíč `wallId:strana` (jen ta stěna), null = všechny stěny + podlaha a strop
  * s formátem. `scale` určí mezery (mm na papíře × měřítko).

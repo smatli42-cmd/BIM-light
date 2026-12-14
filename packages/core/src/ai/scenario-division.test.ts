@@ -158,4 +158,38 @@ describe('AI scénář: dělení ploch', () => {
     // Pás 900 × hloubka místnosti (obálka podlahy v půdorysu).
     expect(shower.area).toBeCloseTo((900 * (r.v1 - r.v0)) / 1e6, 1);
   });
+
+  it('D3b: co jde myší v půdorysu a ve výkresu obkladu – dělit podlahu bodem, posunout čáru, sloučit, strop', () => {
+    const c = start();
+    room(c);
+    const [roomId] = c.ai.call<string[]>('room.create', {
+      storeyId: c.storeyId,
+      point: { x: 3000, y: 2000 },
+    });
+    c.ai.call('covering.assign', { roomId, place: 'floor', typeId: 'cov-floor-tiles-600' });
+    const floor = { roomId, surface: 'floor' };
+    const parts = () =>
+      must(c.ai.call<{ runs: { parts: Part[] }[] }>('covering.division', floor).runs[0]).parts;
+    // Klik nástrojem Dělit svisle (bod půdorysu = bod roviny podlahy), Shift = přes celou podlahu.
+    const [line] = c.ai.call<string[]>('covering.divide', {
+      ...floor,
+      at: { u: 2000, v: 1500 },
+      dir: 'v',
+      extent: 'surface',
+    });
+    c.ai.call('covering.divide', { ...floor, at: { u: 1000, v: 1500 }, dir: 'h' });
+    expect(parts()).toHaveLength(3);
+    // Tah čáry = moveDivider, Shift+klik dvou dílů + Sloučit = mergeParts.
+    c.ai.call('covering.moveDivider', { ...floor, dividerId: must(line), d: 2500, from: 'start' });
+    const [a, b] = parts();
+    c.ai.call('covering.mergeParts', { ...floor, parts: [must(a).id, must(b).id] });
+    expect(parts()).toHaveLength(2);
+    // Strop ve výkresu obkladu: stejný příkaz s plochou ceiling (rovina zespodu, v = −y).
+    const ceiling = { roomId, surface: 'ceiling' };
+    type Run = { v0: number; v1: number; parts: Part[] };
+    const run = () => must(c.ai.call<{ runs: Run[] }>('covering.division', ceiling).runs[0]);
+    const v = (run().v0 + run().v1) / 2;
+    c.ai.call('covering.divide', { ...ceiling, at: { u: 2000, v }, dir: 'h' });
+    expect(run().parts).toHaveLength(2);
+  });
 });

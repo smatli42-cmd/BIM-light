@@ -4,6 +4,9 @@
 import {
   add,
   faceAt,
+  floorDividerAt,
+  floorPartAt,
+  floorPlanParts,
   roomFaces,
   roomsAt,
   roomStampsAt,
@@ -14,6 +17,14 @@ import {
   type Vec2,
 } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
+import { flatsOn } from '../../../session/elevation-tools.ts';
+import {
+  clickPart,
+  removeSelectedDivider,
+  selectDivider,
+  selectedParts,
+  unmergeSelected,
+} from '../../../ui/room-elevation/part-actions.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { Overlay, PointerInfo } from '../../types.ts';
 import { outlineUnder } from './slab-modes.ts';
@@ -31,6 +42,32 @@ export function roomFaceUnder(s: Session, p: PointerInfo): Id | null {
   if (!id || !room || s.screen.isolate || !s.filter.rooms) return null;
   const inside = roomsAt(s.model, s.view, p.world).includes(id);
   return inside && faceAt(s.model, room, p.world, s.viewport.px(12)) ? id : null;
+}
+
+/**
+ * Díl nebo dělicí čára podlahy vybrané místnosti pod kurzorem (D3b, přepínač `d3b`; jako díl ve výkresu
+ * obkladu): klik vybere, Shift přidá díl. Vrací true, když klik vyřídil.
+ */
+export function pressFloorPart(s: Session, p: PointerInfo): boolean {
+  const id = s.selection.singleRoom;
+  const room = id ? s.model.rooms[id] : undefined;
+  if (!flatsOn() || !room || s.screen.isolate || !s.filter.rooms) return false;
+  const line = floorDividerAt(s.model, room, p.world, s.viewport.px(5));
+  if (line) return (selectDivider(s, line), true);
+  const part = floorPartAt(s.model, room, p.world);
+  if (!part) return false;
+  clickPart(s, part, p.shift);
+  return true;
+}
+
+/**
+ * Delete s vybraným dílem nebo čárou podlahy (D3b): smaže čáru / zruší dělení dílů, místnost zůstane
+ * (jako Delete ve výkresu obkladu). False = nic takového vybraného není.
+ */
+export function deleteFloorPick(s: Session): boolean {
+  if (!s.selection.flat) return false;
+  if (!removeSelectedDivider(s) && selectedParts(s)) unmergeSelected(s);
+  return true;
 }
 
 /** Plošný prvek pod kurzorem pro kartu prvku: razítko místnosti, otvor v desce, nábytek nebo deska. */
@@ -103,6 +140,7 @@ export function pressRoom(s: Session, id: Id, p: PointerInfo): Mode | null {
     room && s.selection.singleRoom === id ? faceAt(s.model, room, p.world, s.viewport.px(12)) : null;
   if (!s.selection.rooms.includes(id)) s.selection.only('roomIds', [id]);
   s.selection.face = face ? { roomId: id, wallId: face.wallId, side: face.side } : null;
+  s.selection.flat = null;
   return face ? null : new PressRoomMode(s, id, p);
 }
 
@@ -110,9 +148,22 @@ export function pressRoom(s: Session, id: Id, p: PointerInfo): Mode | null {
 export function faceOverlay(s: Session): Overlay {
   const f = s.selection.face;
   const room = f && s.model.rooms[f.roomId];
+  const parts = floorOverlay(s);
+  if (parts) return parts;
   if (!f || !room) return {};
   const lines = roomFaces(s.model, room)
     .filter((x) => x.wallId === f.wallId && x.side === f.side)
     .flatMap((x) => x.points.slice(1).map((b, i) => [x.points[i] as Vec2, b] as const));
   return { lines, markers: lines.flatMap(([a, b]) => [a, b]) };
+}
+
+/** Zvýraznění vybraných dílů podlahy v půdorysu (obrysy políček, D3b). */
+function floorOverlay(s: Session): Overlay | null {
+  const x = selectedParts(s);
+  const room = x?.face.surface === 'floor' ? s.model.rooms[x.face.roomId] : undefined;
+  if (!x || !room) return null;
+  const lines = floorPlanParts(s.model, room)
+    .filter((p) => x.ids.includes(p.part.id))
+    .flatMap((p) => p.rings.flatMap((r) => r.map((a, i) => [a, r[(i + 1) % r.length] as Vec2] as const)));
+  return { lines };
 }

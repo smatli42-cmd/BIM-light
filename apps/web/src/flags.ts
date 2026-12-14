@@ -33,6 +33,12 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
+    name: 'd3b',
+    description: 'dělení podlahy a stropu myší D3b: nástroj Dělit podlahu v půdorysu, výběr dílů podlahy a stropu',
+    owner: 'deleni-ploch',
+    until: '2026-12-28',
+  },
+  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',

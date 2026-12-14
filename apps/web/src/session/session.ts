@@ -65,6 +65,8 @@ export class Session {
   tempMode: 'face' | 'axis' = 'face';
   /** Konec stěny, který se hýbe při změně délky (uchopený, nebo přepnutý trojúhelníkem). */
   lenEnd: PathEnd = 'end';
+  /** Směr nástroje Dělit podlahu v půdorysu (D3b; mezerník přepíná svisle → vodorovně → šikmo). */
+  floorDivideDir: 'v' | 'h' | 'free' = 'v';
   tempOffsets: Record<string, number> = {};
   filter: SelectionFilter = ALL_CATEGORIES;
   clipboard: Clipboard | null = null;

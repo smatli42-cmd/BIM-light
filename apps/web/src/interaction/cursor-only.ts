@@ -5,7 +5,7 @@
 import type { Session } from '../session/session.ts';
 
 /** Otisk výběru: každá změna výběru zvýší jeho verzi (seznamy se nahrazují jen na jednom místě). */
-const selectionStamp = (s: Session): unknown[] => [s.selection.version, s.selection.face];
+const selectionStamp = (s: Session): unknown[] => [s.selection.version, s.selection.face, s.selection.flat];
 
 function stamp(s: Session): unknown[] {
   const fields = Object.entries(s)
