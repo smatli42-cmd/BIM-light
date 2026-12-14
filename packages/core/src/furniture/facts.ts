@@ -94,7 +94,13 @@ export const allFurnitureFacts = modelMemo(
     const marks = furnitureMarks(m);
     // Geometrie místností jednou za podlaží (kontrola rozdílu I1c: ne pro každý kus znovu).
     const rooms = new Map<Id, ReadonlyMap<Id, RoomGeometry>>();
-    const roomsOf = (sid: Id) => rooms.get(sid) ?? rooms.set(sid, allRoomGeometry(m, sid)).get(sid)!;
+    const roomsOf = (sid: Id): ReadonlyMap<Id, RoomGeometry> => {
+      const have = rooms.get(sid);
+      if (have) return have;
+      const geo = allRoomGeometry(m, sid);
+      rooms.set(sid, geo);
+      return geo;
+    };
     return furniturePieces(m).flatMap((p) => {
       const c = p.kind === 'cabinet' ? m.cabinets?.[p.id] : undefined;
       const it = p.kind === 'item' ? m.items?.[p.id] : undefined;
