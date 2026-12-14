@@ -137,3 +137,9 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 | DP-1 | nízký | A | Spáry dlaždic se přidávají k bodům přichycení panelu bez priority (`room-elevation/regions.ts` `jointSnaps`); při husté spáře vyhraje spára 2 mm od kurzoru před hranou otvoru 3 mm od něj. Dát spárám nižší prioritu (až po rozích, otvorech a hranách). |
 | DP-2 | nízký | A | `panel-parts.ts` `piece` po spojení kusů určí směr hranice z geometrie: šikmá čára s \|dx\| < 0,5 mm se tváří jako svislá (kurzor, snapy). Směr brát z čáry (`seg.dir`), ne z bodů. |
 | DP-3 | nízký | A | Rozdělení stěny v místě, kde obrys místnosti nemá vrchol (řez uvnitř jedné hrany obrysu), přenese dělení líce jen na jednu část (`split-regions.ts` – `roomRuns` po řezu); zjištěno testem šikmé čáry při řezu ve 600 mm severní stěny koupelny. |
+
+## Knihovna skříní SK (kontrola rozdílu 2026-12-14)
+
+| ID | Dopad | Kat. | Co a kde |
+|---|---|---|---|
+| SK-1 | nízký | A | Aktualizovat z knihovny (`cabinet-library/place.ts` `updateFromEntry`) nahradí dílce; kóta k dílci se stejným lokálním id (`d5`) v nové verzi tiše přejde na jiný dílec. Přemapovat podle klíče `gen` nebo kóty k dílcům bez protějšku smazat s hláškou. |

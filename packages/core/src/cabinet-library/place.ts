@@ -119,7 +119,9 @@ export function updateFromEntry(
   for (const it of Object.values(p.model.items)) {
     if (gone.has(it.id)) continue;
     const mine = it.host?.cabinetId === p.cabinet.id;
-    items[it.id] = mine && it.host ? { ...it, host: { ...it.host, cabinetId: old.id } } : it;
+    // Spotřebiče dostanou stav a variantu skříně (ne zdrojového projektu, kde se položka ukládala).
+    const host = it.host && { ...it.host, cabinetId: old.id };
+    items[it.id] = mine && host ? { ...it, host, status: old.status, variant: old.variant } : it;
   }
   const { [p.cabinet.id]: _new, ...cabinets } = p.model.cabinets;
   const out = { ...p.model, items, cabinets: { ...cabinets, [old.id]: c } };

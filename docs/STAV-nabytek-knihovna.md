@@ -49,3 +49,7 @@ Staví na spotřebičích (`STAV-nabytek-spotrebice.md`).
 9. **Kde ve UI:** „Moje skříně“ je oddíl info boxu nástroje Skříň (kde jsou rozměry nové skříně); výběr položky
    změní obrys kurzoru na rozměry uložené skříně. Správa (přejmenovat, sada, smazat, export, import) je okno
    „Moje skříně…“ z téhož oddílu. Nabídka Nábytek zůstává pro typy skříní projektu a šablony.
+10. **Kóty a popisky při aktualizaci:** kóta k dílci, který v nové verzi není, se smaže stejně jako u ubrané
+    police (navázaný přepočet kót skříně). Dílec se stejným id v nové verzi kótu převezme. Spotřebiče se
+    nahradí novými, takže popisky starých spotřebičů zmizí jako při jejich smazání. Spotřebiče dostanou stav
+    a variantu skříně.

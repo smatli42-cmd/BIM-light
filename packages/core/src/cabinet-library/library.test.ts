@@ -125,7 +125,7 @@ describe(`${N}: vlastní knihovna skříní`, () => {
     const { store, file } = await saved(p, c);
     const t = project(2);
     const [nc] = t.run('cabinetLibrary.place', { entry: file, storeyId: t.storeyId, point: vec(100, 100) });
-    t.run('cabinet.update', { cabinetId: nc, angle: 90, mark: 'K7' });
+    t.run('cabinet.update', { cabinetId: nc, angle: 90, mark: 'K7', status: 'existing' });
     const before = t.model.cabinets[nc as Id];
     // Nová verze v knihovně: skříň 800 široká.
     p.run('cabinet.setCorpus', { cabinetId: c, width: 800 });
@@ -150,6 +150,9 @@ describe(`${N}: vlastní knihovna skříní`, () => {
     const items = Object.values(t.model.items);
     expect(items).toHaveLength(1);
     expect(items[0]?.host?.cabinetId).toBe(nc);
+    // Kontrola rozdílu: spotřebiče mají stav a variantu skříně, ne zdrojového projektu.
+    expect(items[0]?.status).toBe('existing');
+    expect(items[0]?.variant).toEqual(after?.variant);
     expect(errors(t.model)).toEqual([]);
     t.editor.undo();
     expect(t.model.cabinets[nc as Id]?.corpus?.width).toBe(600);
