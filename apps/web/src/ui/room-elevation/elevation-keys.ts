@@ -42,8 +42,6 @@ function escape(s: Session, input: ElevationInput) {
   s.changed();
 }
 
-const plain = (e: KeyboardEvent) => !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey;
-
 /** Klávesa „Shift+X“ / „Alt+X“ / „X“ z tabulky; písmeno podle fyzické klávesy (Alt na Macu mění znak). */
 export function keyMatches(
   keys: string,
@@ -83,9 +81,15 @@ export function keyDown(s: Session, index: number, e: KeyboardEvent, input: Elev
     if (!removeSelectedDivider(s) && selectedParts(s)) unmergeSelected(s);
   } else if (tool) {
     e.preventDefault();
-    input.cancel();
-    pickTool(s, tool);
-  } else if (plain(e) && e.key.toUpperCase() === ELEVATION_LOCK_KEY.keys) {
+    // Dělit šikmo na obloukové stěně: nic se neruší, stavový řádek řekne proč (jako bublina neaktivní ikony).
+    const blocked = tool === 'divide-free' ? freeBlockedOn(s) : null;
+    if (blocked) ed.status = blocked;
+    else {
+      input.cancel();
+      pickTool(s, tool);
+    }
+    s.changed();
+  } else if (keyMatches(ELEVATION_LOCK_KEY.keys, e)) {
     toggleLock(ed);
     s.changed();
   } else if (e.key === ' ' && ed.draw === 'divide') {
