@@ -1,8 +1,11 @@
 // Nástroj Skříň (návrh nábytku N1): kurzor ukazuje obrys skříně z výchozích
 // rozměrů; u stěny se skříň natočí zády k líci (Revit / Archicad), jinak leží volně levým předním rohem v bodě.
 // Klik vloží skříň příkazem cabinet.create (pomůcka korpus). Skříň se přichytí bokem k jiné skříni a k líci
-// stěny (připomínka uživatele 2026-12-11; Alt vypne).
-import { boxOutline, placeCabinetAt, snapShift, type Vec2 } from '@bim-light/core';
+// stěny (připomínka uživatele 2026-12-11; Alt vypne). Vybraná skříň z vlastní knihovny (Moje skříně, SK 3) se
+// vloží stejně příkazem cabinetLibrary.place – obrys a přichycení podle jejích rozměrů.
+import { boxOutline, placeCabinetAt, snapShift, summarizeCabinetEntry, type Vec2 } from '@bim-light/core';
+import { flag } from '../../flags.ts';
+import { cabinetLibraryState, entryParam } from '../../session/cabinet-library.ts';
 import { cabinetDefaults } from '../../session/cabinet-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { edgesFor, SNAP_PX } from './select/cabinet-ops.ts';
@@ -21,9 +24,21 @@ export class CabinetTool implements Tool {
     return 'Klikni k zdi: skříň se postaví zády ke stěně (bod = střed šířky). Klik dál od zdi = levý přední roh. Mezerník otočí volnou skříň o 90°. Rozměry v info boxu. Esc ukončí.';
   }
 
+  /** Vybraná položka knihovny (id a rozměry); null = nová skříň z rozměrů nástroje. */
+  private fromLibrary() {
+    const id = flag('knihovna-skrini') ? cabinetDefaults(this.s).library : null;
+    const e = id ? cabinetLibraryState().entries.get(id) : undefined;
+    return e ? { id: e.id, name: e.name, ...summarizeCabinetEntry(e).size } : null;
+  }
+
+  /** Rozměry skříně, která se vloží. */
+  private size() {
+    return this.fromLibrary() ?? cabinetDefaults(this.s);
+  }
+
   /** Bod kliku posunutý přichycením a poloha skříně v něm. */
   private place(at: Vec2) {
-    const d = cabinetDefaults(this.s);
+    const d = this.size();
     const pl = turned(placeCabinetAt(this.s.model, this.s.storeyId, at, d.width, d.depth), this.turn);
     if (this.alt) return { ...pl, point: at };
     const box = { x: 0, y: 0, z: 0, dx: d.width, dy: d.depth, dz: d.height };
@@ -44,7 +59,13 @@ export class CabinetTool implements Tool {
     const where = pl.wallId
       ? { wallId: pl.wallId, point: pl.point }
       : { storeyId: this.s.storeyId, point: pl.point, angle: this.turn };
-    const { mark, ...corpus } = d;
+    const lib = this.fromLibrary();
+    if (lib) {
+      const entry = entryParam(lib.id);
+      if (entry) this.s.run('cabinetLibrary.place', { entry, ...where, status: this.s.options.newStatus });
+      return;
+    }
+    const { mark, library: _l, ...corpus } = d;
     this.s.run('cabinet.create', {
       ...where,
       ...corpus,
@@ -73,7 +94,7 @@ export class CabinetTool implements Tool {
 
   overlay(): Overlay {
     if (!this.at) return {};
-    const d = cabinetDefaults(this.s);
+    const d = this.size();
     const pl = this.place(this.at);
     return {
       ghosts: [boxOutline(frameOf(pl), { x: 0, y: 0, z: 0, dx: d.width, dy: d.depth, dz: d.height })],
@@ -81,8 +102,10 @@ export class CabinetTool implements Tool {
   }
 
   tracker(): readonly TrackerField[] | null {
-    const d = cabinetDefaults(this.s);
-    return [{ label: 'Skříň', value: `${d.width} × ${d.height} × ${d.depth}`, active: true }];
+    const lib = this.fromLibrary();
+    const d = lib ?? cabinetDefaults(this.s);
+    const value = `${lib ? `${lib.name}: ` : ''}${d.width} × ${d.height} × ${d.depth}`;
+    return [{ label: 'Skříň', value, active: true }];
   }
 }
 

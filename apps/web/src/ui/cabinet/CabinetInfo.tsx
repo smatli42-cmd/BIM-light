@@ -15,6 +15,9 @@ import { CabinetSlope } from './CabinetSlope.tsx';
 import { Txt } from './fields.tsx';
 import { FurnitureFacts } from '../furniture/FurnitureFacts.tsx';
 import { editorOpenFor, openCabinetEditor } from '../../session/section-windows.ts';
+import { flag } from '../../flags.ts';
+import { MyCabinets } from '../cabinet-library/MyCabinets.tsx';
+import { LibraryLink } from '../cabinet-library/LibraryLink.tsx';
 
 const DOORS = [
   ['0', 'Bez dvířek'],
@@ -63,6 +66,7 @@ export function NewCabinetInfo({ s }: { s: Session }) {
         />
         <Txt label="Označení atypu" testid="cabinet-new-mark" value={d.mark} on={(v) => set('mark', v)} />
       </Section>
+      {flag('knihovna-skrini') && <MyCabinets s={s} />}
     </div>
   );
 }
@@ -125,6 +129,7 @@ export function OneCabinet(p: { s: Session; c: Cabinet; parts?: boolean; boards?
         <Txt label="Označení atypu" testid="cabinet-mark" value={c.mark} on={(v) => upd('mark', v)} />
         <Txt label="Název" testid="cabinet-name" value={c.name} on={(v) => upd('name', v)} />
         <FurnitureFacts s={s} id={c.id} mark={false} />
+        {flag('knihovna-skrini') && c.library && <LibraryLink s={s} c={c} />}
         <Num
           label="Natočení (°)"
           testid="cabinet-angle"

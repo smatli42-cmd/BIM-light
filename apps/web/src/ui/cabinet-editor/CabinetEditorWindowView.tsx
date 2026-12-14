@@ -20,6 +20,7 @@ import { EditorProps } from './EditorProps.tsx';
 import { EditorToolbar } from './EditorToolbar.tsx';
 import { PartsBar } from './PartsBar.tsx';
 import { SaveTypeButton } from './SaveTypeButton.tsx';
+import { SaveLibraryButton } from './SaveLibraryButton.tsx';
 import { CabinetIntro } from './CabinetIntro.tsx';
 import { cabinetIntro } from '../../session/cabinet-intro.ts';
 
@@ -102,6 +103,7 @@ function EditorHead(p: { s: Session; index: number; c: Cabinet; suffix: string }
         Legenda dílců
       </button>
       <SaveTypeButton s={s} c={c} />
+      {flag('knihovna-skrini') && <SaveLibraryButton s={s} c={c} />}
       <button
         data-testid="cab-editor-atyp"
         disabled={!flag('nabytek-atyp')}

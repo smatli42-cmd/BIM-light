@@ -33,6 +33,13 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
+    name: 'knihovna-skrini',
+    description:
+      'vlastní knihovna skříní SK: Uložit do knihovny… v editoru, Moje skříně v nástroji Skříň, Aktualizovat z knihovny',
+    owner: 'nabytek-knihovna-skrini',
+    until: '2026-12-31',
+  },
+  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',

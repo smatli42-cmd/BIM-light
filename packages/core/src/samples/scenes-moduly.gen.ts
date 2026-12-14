@@ -14,6 +14,7 @@ export * as scenes_hladiny from './scenes-hladiny.ts';
 export * as scenes_i1c from './scenes-i1c.ts';
 export * as scenes_interier from './scenes-interier.ts';
 export * as scenes_knihovna_materialu from './scenes-knihovna-materialu.ts';
+export * as scenes_knihovna_skrini from './scenes-knihovna-skrini.ts';
 export * as scenes_kontrola_modelu from './scenes-kontrola-modelu.ts';
 export * as scenes_kopie from './scenes-kopie.ts';
 export * as scenes_koty_oken from './scenes-koty-oken.ts';

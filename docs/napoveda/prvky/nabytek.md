@@ -106,6 +106,19 @@ výška, hloubka, tloušťka desek, sokl (ano / ne a výška) a záda. Změna po
 kategorii; pak je v nabídce Nábytek v té kategorii (× ji z knihovny smaže). Uložené skříně jsou typy skříní
 projektu – přenáší je šablona i *Převzít nastavení* (část Typy skříní).
 
+**Moje skříně (knihovna v programu, `?flags=knihovna-skrini`):** skříň, kterou chceš použít i v dalších
+projektech (sada kuchyňských skříněk), ulož v editoru tlačítkem **Uložit do knihovny…** – zadej název a **sadu**
+(složku, např. *Kuchyň – spodní*). Uloží se celá: rozměry, korpus, sokl, přihrádky, čela, kování, dekory
+a spotřebiče v přihrádkách; pracovní deska ne. Knihovna je v programu, ne v projektu – v novém projektu
+zvol nástroj **Skříň**, v info boxu v oddílu **Moje skříně** vyber skříň a klikni do půdorysu (u stěny zády ke
+stěně, volně levým předním rohem, mezerník otočí). Typy spotřebičů a materiály se zkopírují; stejný název
+s jiným obsahem dostane „Název (2)“. Vložená skříň je **kopie s odkazem**: info box ukáže *Z knihovny:* a verzi.
+Uložíš-li skříň znovu pod stejným názvem a sadou, vznikne nová verze – u kopií se objeví *v knihovně je novější
+verze* a **Aktualizovat z knihovny** je nahradí (poloha, natočení, výška a označení zůstanou); samo se nic
+nepřepíše. **Spravovat…** přejmenuje skříň, přesune ji do jiné sady nebo ji smaže; celou knihovnu nebo sadu
+uložíš do souboru `.bimskrine` (záloha, jiný počítač) a *Nahrát ze souboru…* ji vrátí – novější verzi
+v knihovně import nepřepíše. Zkus ukázku `?ukazka=knihovna-skrini&flags=knihovna-skrini`.
+
 Vyber skříň a v info boxu klikni **Upravit v editoru** (nebo na skříň dvakrát klikni, případně Ctrl+T). Editor
 se otevře jako **záložka pracovního okna**: uprostřed velké **čelo** (pohled zepředu, 1 : 20), vedle malý
 **řez**, **půdorys** a **3D**. Záložky **Čelo | Řez | Půdorys | 3D** nad velkým oknem dají do něj kterýkoli
