@@ -51,14 +51,14 @@ zůstala jen pro rozsah (Místnost / Stěna) a Přichytit.
 Otevřené: výběr hranice zóny a křížku počátku do panelu, klikatelná dočasná kóta, sbalení a posuvná hrana
 panelu (fronta R1208-8); zařizovací předměty, popisky a kóty v okně (návrh 3.4) až na pokyn.
 
-## VO4 výběr pohledů ve výkresu obkladu (2026-12-14; náhled `nahledy/vo4`, `?ukazka=vyber-pohledu`)
+## VO4 výběr pohledů ve výkresu obkladu (2026-12-14; hotovo, schváleno uživatelem 2026-12-14; `?ukazka=vyber-pohledu`)
 
 Klik na nadpis pohledu / legendu / půdorys vybere výřez s nabídkou Odebrat z výkresu (i Delete), záhlaví
 Skryté pohledy (N) vrátí jednotlivě / všechny; `RoomElevation.hidden`, `roomElevation.update › hidden`,
 `roomElevation.list › hidden`; info box › + Nový výkres obkladu (název „(2)“). Testy `room-elevation/hidden.test.ts`,
 `ui/room-elevation/viewport-hide.test.ts`, AI scénář `scenario-tile-drawing`.
 
-Rozhodl Code (VO4, k potvrzení): (1) skrytý pohled zmizí i z orientačního půdorysu (Revit: smazaný pohled
+Rozhodl Code (VO4, potvrzeno uživatelem 2026-12-14): (1) skrytý pohled zmizí i z orientačního půdorysu (Revit: smazaný pohled
 zmizí ze značky), písmena ostatních se nemění. (2) Odebrat jde i legendu a půdorys. (3) Poslední pohled odebrat
 nejde (výkres bez pohledu = smazat výkres). (4) Skryté se zahodí při přesměrování výkresu na jinou stěnu.
 (5) Nový výkres založený bez názvu dostane při shodě „(2)“, „(3)“… (platí i pro AI).
