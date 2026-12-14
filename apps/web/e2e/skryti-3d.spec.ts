@@ -43,6 +43,8 @@ test('úkol skrytí ve 3D: střecha skrytá vrstvou 3D pohledu, krov vidět; oko
   await page.getByTestId('tab-layers').click();
   await expect(page.getByTestId('layers-panel')).toHaveAttribute('data-target', '3d');
   await page.getByTestId('layer-Střechy').getByTestId('layer-eye').click();
+  // Panel ve 3D jako v půdorysu (H1c): oko otevře nabídku stavů, „Normální“ střechu vrátí.
+  await page.getByTestId('layer-Střechy').getByTestId('layer-mode-normal').click();
   await expect.poll(async () => (await elements3d(page)).some((id) => roofs.includes(id))).toBe(true);
   const plan = await page.evaluate(() => {
     const m = window.__bim!.model();
