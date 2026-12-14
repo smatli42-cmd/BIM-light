@@ -75,6 +75,8 @@ Testy `appliance/hob.test.ts`, scénář AI `ai/scenario-appliances.test.ts`.
 14. Uvolněný nebo smazaný spotřebič nechá přihrádce čelo spotřebiče a nulu polic (jako po vyjmutí v Revitu
     zůstává hostitel, jak je) – čelo a police vrátíš úpravou přihrádky.
 15. Vložení spotřebiče ze schránky bez jeho skříně: vazba na přihrádku se zruší, spotřebič stojí volně.
+16. Spotřebič drží na stálém id přihrádky (SP-1): dělení, sloučení ani šablona ho nepřesunou potichu; po
+    rozdělení jeho přihrádky zůstane v prvním dílu, zanikne-li přihrádka, stojí volně s hláškou.
 
 ## Známá omezení
 

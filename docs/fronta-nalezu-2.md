@@ -25,7 +25,6 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| SP-1 ([stav](STAV-nabytek-spotrebice.md)) | střední | A | Hostitel je přihrádka podle pořadové cesty (`host.path`); vložení nebo sloučení příčky cesty přečísluje a spotřebič se potichu přesune do jiné přihrádky – upozorní jen, když cesta zanikne (`appliance/host.ts` `followAppliances`). |
 | SP-2 ([stav](STAV-nabytek-spotrebice.md)) | nízký | B | `followAppliances` přepočítá každý spotřebič v přihrádce po každém příkazu i u nezměněné skříně – při zpomalení přeskočit skříně, kde `before.cabinets[id] === m.cabinets[id]`. |
 
 ## Odolnost kresby

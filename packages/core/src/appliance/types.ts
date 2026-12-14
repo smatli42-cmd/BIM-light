@@ -50,5 +50,8 @@ export interface ApplianceSpec {
 /** Vazba spotřebiče na přihrádku skříně (cesta jako v cabinet.setSpace). */
 export interface ApplianceHost {
   readonly cabinetId: Id;
+  /** Cesta k přihrádce – po každém příkazu se dopočítá ze stálého id `space`. */
   readonly path: readonly number[];
+  /** Stálé id přihrádky (`CabinetSpace.id`), na které spotřebič drží (SP-1); chybí = jen cesta. */
+  readonly space?: string;
 }

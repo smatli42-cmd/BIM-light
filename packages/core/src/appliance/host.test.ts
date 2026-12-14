@@ -46,7 +46,7 @@ describe(`${N}: spotřebič v přihrádce`, () => {
     const it = f.model.items[id!]!;
     const cab = f.model.cabinets[c]!;
     const slot = hostSlot(f.model, it.host!)!;
-    expect(it.host).toEqual({ cabinetId: c, path: [0] });
+    expect(it.host).toEqual({ cabinetId: c, path: [0], space: 'p1' });
     expect(it.storeyId).toBe(cab.storeyId);
     const local = toLocal(cabinetFrame(f.model, cab), it.point);
     expect(local.x).toBeCloseTo(300, 3);
@@ -187,5 +187,24 @@ describe(`${N}: spotřebič v přihrádce`, () => {
     const u = f.editor.execute('item.update', { itemId: mv, host: { cabinetId: c, path: [0] } });
     expect(u.ok).toBe(false);
     f.run('item.update', { itemId: id, host: { cabinetId: c, path: [0] } });
+  });
+
+  it(`${N} (SP-1): nové rozdělení ze šablony – spotřebič se nepřesune potichu do cizí přihrádky`, () => {
+    const f = fixture();
+    const c = ovenCabinet(f);
+    const [id] = f.run('item.place', { template: 'oven', host: { cabinetId: c, path: [0] } });
+    const r = f.editor.execute('cabinet.fromTemplate', { cabinetId: c, template: 'kitchen-base' });
+    expect(r.ok && r.notes?.[0]).toContain('Spotřebič T1 zůstal volně na místě');
+    expect(f.model.items[id!]!.host).toBeUndefined();
+  });
+
+  it(`${N} (SP-1): sloučení přihrádek – spotřebič v přihrádce, která zůstala, jde s ní`, () => {
+    const f = fixture();
+    const c = ovenCabinet(f);
+    f.run('cabinet.splitSpace', { cabinetId: c, path: [1], dir: 'cols' });
+    const [id] = f.run('item.place', { template: 'warmingDrawer', host: { cabinetId: c, path: [1, 0] } });
+    const r = f.editor.execute('cabinet.mergeSpace', { cabinetId: c, path: [1, 0] });
+    expect(r.ok && r.notes).toBeUndefined();
+    expect(f.model.items[id!]!.host?.path).toEqual([1]);
   });
 });

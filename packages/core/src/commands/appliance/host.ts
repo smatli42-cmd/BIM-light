@@ -2,8 +2,9 @@
 // a obsah přihrádky – bez polic, čelo žádné nebo integrované (podle čela typu). Volá item.place a item.update.
 import { hostedPose, spaceLabel } from '../../appliance/host.ts';
 import type { ApplianceHost } from '../../appliance/types.ts';
-import { laidSpaces } from '../../cabinet/spaces.ts';
-import type { SpaceFront } from '../../cabinet/types.ts';
+import { laidSpaces, spacesOf } from '../../cabinet/spaces.ts';
+import type { CabinetSpace, SpaceFront } from '../../cabinet/types.ts';
+import { replaceAt } from '../../panel-grid/edit.ts';
 import type { Item } from '../../item/types.ts';
 import type { Model } from '../../model/types.ts';
 import { cabinetSetSpace } from '../cabinet/spaces.ts';
@@ -46,6 +47,26 @@ function checkFree(m: Model, it: Item, h: ApplianceHost): void {
   fail('invalid', `host: v přihrádce ${spaceLabel(h.path)} skříně ${cab} už je spotřebič ${mark}`);
 }
 
+/**
+ * Stálé id přihrádky na `path` (SP-1): stávající, je-li ve skříni jediné, jinak nové „p<n>“.
+ * Vrátí model se skříní, kde přihrádka id nese, a host s id.
+ */
+function withSpaceId(m: Model, h: ApplianceHost): { model: Model; host: ApplianceHost } {
+  const c = m.cabinets[h.cabinetId];
+  if (!c) return { model: m, host: h };
+  const ids = laidSpaces(c).spaces.map((s) => s.panel.id);
+  const at = laidSpaces(c).spaces.find((s) => s.path.join() === h.path.join())?.panel;
+  const own = at?.id;
+  if (own !== undefined && ids.filter((x) => x === own).length === 1)
+    return { model: m, host: { ...h, space: own } };
+  let n = 1;
+  while (ids.includes(`p${n}`)) n++;
+  const id = `p${n}`;
+  const spaces = replaceAt(spacesOf(c), h.path, (x) => ({ ...(x as CabinetSpace), id }));
+  const model = { ...m, cabinets: { ...m.cabinets, [c.id]: { ...c, spaces } } };
+  return { model, host: { ...h, space: id } };
+}
+
 /** Výška integrovaného spotřebiče (mm), od které má čelo panty (lednice). */
 const TALL = 1000;
 
@@ -67,8 +88,8 @@ export function putInHost(m: Model, it: Item, host: ApplianceHost, ctx: CommandC
     front,
     ...(tall && { hinge: 'left' as const }),
   };
-  const spaced = cabinetSetSpace.run(m, patch, ctx).model;
-  const placed: Item = { ...it, host: h };
-  const pose = hostedPose(spaced, placed, h);
+  const { model: spaced, host: held } = withSpaceId(cabinetSetSpace.run(m, patch, ctx).model, h);
+  const placed: Item = { ...it, host: held };
+  const pose = hostedPose(spaced, placed, held);
   return { ...spaced, items: { ...spaced.items, [it.id]: { ...placed, ...pose } } };
 }

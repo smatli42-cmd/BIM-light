@@ -30,11 +30,28 @@ const samePath = (a: readonly number[], b: readonly number[]) =>
 
 export const spaceLabel = (path: readonly number[]) => path.map((i) => i + 1).join('.') || '1';
 
+/**
+ * Přihrádka hostitele podle stálého id (SP-1: dělení a šablony přečíslují cesty); bez id podle cesty.
+ * Po dělení přihrádky nesou id oba díly – platí první. null = skříň nebo přihrádka zanikla.
+ */
+function hostSpace(c: Cabinet, host: ApplianceHost) {
+  const spaces = laidSpaces(c).spaces;
+  return host.space === undefined
+    ? spaces.find((s) => samePath(s.path, host.path))
+    : spaces.find((s) => s.panel.id === host.space);
+}
+
+/** Aktuální cesta k přihrádce hostitele; null = zanikla. */
+export function hostPath(m: Model, host: ApplianceHost): readonly number[] | null {
+  const c = m.cabinets?.[host.cabinetId];
+  return c ? (hostSpace(c, host)?.path ?? null) : null;
+}
+
 /** Přihrádka hostitele; null = skříň nebo přihrádka neexistuje. */
 export function hostSlot(m: Model, host: ApplianceHost): HostSlot | null {
   const c = m.cabinets?.[host.cabinetId];
   if (!c?.corpus) return null;
-  const x = laidSpaces(c).spaces.find((s) => samePath(s.path, host.path));
+  const x = hostSpace(c, host);
   if (!x) return null;
   const side = c.boards.find((b) => b.gen === 'side-l');
   const y0 = side ? side.y : 0;
@@ -106,7 +123,8 @@ export function followAppliances(before: Model, m: Model, notes?: string[]): Mod
   let items = m.items;
   for (const it of hosted) {
     const host = it.host as ApplianceHost;
-    const pose = hostedPose(m, it, host);
+    const path = hostPath(m, host);
+    const pose = path && hostedPose(m, it, host);
     const mark = m.itemTypes?.[it.typeId]?.mark ?? '';
     if (!pose) {
       const { host: _h, ...free } = it;
@@ -120,14 +138,17 @@ export function followAppliances(before: Model, m: Model, notes?: string[]): Mod
       );
       continue;
     }
+    const moved = !samePath(path ?? [], host.path);
     const same =
+      !moved &&
       pose.storeyId === it.storeyId &&
       close(pose.point.x, it.point.x) &&
       close(pose.point.y, it.point.y) &&
       close(pose.rotation, it.rotation) &&
       close(pose.elevation, it.elevation) &&
       !it.mirrored;
-    if (!same) items = { ...items, [it.id]: { ...it, ...pose } };
+    const h = moved ? { host: { ...host, path: path ?? [] } } : {};
+    if (!same) items = { ...items, [it.id]: { ...it, ...pose, ...h } };
   }
   return items === m.items ? m : { ...m, items };
 }

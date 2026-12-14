@@ -60,7 +60,7 @@ describe(`AI scénář: ${P} / spotřebiče v kuchyni`, () => {
       ['dishwasher', null],
     ]);
     expect(must(list.find((r) => r.id === t)).maker).toBe('Výrobce A');
-    expect(must(list.find((r) => r.id === my)).host).toEqual({ cabinetId: k2, path: [] });
+    expect(must(list.find((r) => r.id === my)).host).toMatchObject({ cabinetId: k2, path: [] });
 
     // Užší nika: skříň K1 o 30 mm širší → trouba hlásí niku.
     c.ai.call('cabinet.setCorpus', { cabinetId: k1, width: 630 });
