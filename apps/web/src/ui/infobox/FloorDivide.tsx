@@ -1,8 +1,7 @@
-// Info box místnosti › Povrchy › Dělit podlahu (D3b, přepínač `d3b`; Revit Split Face na podlaze): tři ikony
+// Info box místnosti › Povrchy › Dělit podlahu (D3b; Revit Split Face na podlaze): tři ikony
 // Svisle / Vodorovně / Šikmo zapnou nástroj Dělit podlahu v půdorysu (mezerník směr přepne). Pod nimi panel
 // vybraného dílu nebo dělicí čáry podlahy – stejné komponenty jako ve výkresu obkladu.
 import type { Room } from '@bim-light/core';
-import { flatsOn } from '../../session/elevation-tools.ts';
 import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
@@ -32,7 +31,6 @@ export function startFloorDivide(s: Session, dir: Dir) {
 }
 
 export function FloorDivide({ s, r }: { s: Session; r: Room }) {
-  if (!flatsOn()) return null;
   const on = s.tool.id === 'floorDivide';
   return (
     <>

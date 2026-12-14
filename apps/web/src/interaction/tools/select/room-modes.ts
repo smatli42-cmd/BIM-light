@@ -17,7 +17,6 @@ import {
   type Vec2,
 } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
-import { flatsOn } from '../../../session/elevation-tools.ts';
 import {
   clickPart,
   removeSelectedDivider,
@@ -45,13 +44,13 @@ export function roomFaceUnder(s: Session, p: PointerInfo): Id | null {
 }
 
 /**
- * Díl nebo dělicí čára podlahy vybrané místnosti pod kurzorem (D3b, přepínač `d3b`; jako díl ve výkresu
+ * Díl nebo dělicí čára podlahy vybrané místnosti pod kurzorem (D3b; jako díl ve výkresu
  * obkladu): klik vybere, Shift přidá díl. Vrací true, když klik vyřídil.
  */
 export function pressFloorPart(s: Session, p: PointerInfo): boolean {
   const id = s.selection.singleRoom;
   const room = id ? s.model.rooms[id] : undefined;
-  if (!flatsOn() || !room || s.screen.isolate || !s.filter.rooms) return false;
+  if (!room || s.screen.isolate || !s.filter.rooms) return false;
   const line = floorDividerAt(s.model, room, p.world, s.viewport.px(5));
   if (line) return (selectDivider(s, line), true);
   const part = floorPartAt(s.model, room, p.world);

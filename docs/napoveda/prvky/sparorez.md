@@ -195,7 +195,7 @@ za umyvadlem).
   čára se měří od levého / pravého okraje obálky podlahy, vodorovná od spodního / horního; strop se počítá
   při pohledu zespodu jako ve výkresu obkladu (spodní okraj = severní stěna). Díl se ořízne obrysem místnosti
   (tvar L), má vlastní typ a spárořez; v půdorysu je hranice dílu tenkou čarou.
-- **Podlaha myší** (zkušebně, adresa s `?flags=d3b`): v půdorysu vyber místnost (razítko) a v info boxu
+- **Podlaha myší:** v půdorysu vyber místnost (razítko) a v info boxu
   › Povrchy › **Dělit podlahu** zvol **Svisle**, **Vodorovně** nebo **Šikmo** – ovládání je stejné jako ve
   výkresu: klik do dílu = čára přes díl, **Shift** přes celou podlahu, **mezerník** přepne směr, přichytí se na
   spáry dlažby, rohy místnosti (i vnitřní roh L), hrany dílů a stěny. Klik do dílu podlahy ve vybrané

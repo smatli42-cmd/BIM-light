@@ -17,7 +17,7 @@ import type { Viewport } from '../../canvas/viewport.ts';
 import { DraftEngine, type DraftHost, type DraftSnap } from '../../interaction/tools/draft/draft-engine.ts';
 import type { KeyInfo, TrackerField } from '../../interaction/types.ts';
 import { divideHint } from './region-hints.ts';
-import { actionDone, flatsOn } from '../../session/elevation-tools.ts';
+import { actionDone } from '../../session/elevation-tools.ts';
 import type { Session } from '../../session/session.ts';
 
 const SNAP_PX = 10;
@@ -64,7 +64,7 @@ export class FreeDivide {
   }
 
   private snap(raw: Vec2, from: Vec2 | null, alt: boolean): DraftSnap {
-    const p = this.panel ?? editPanelAt(this.s.model, this.id, raw, flatsOn());
+    const p = this.panel ?? editPanelAt(this.s.model, this.id, raw, true);
     const room = this.room();
     if (!p || !room) return { point: raw, label: null, guides: [] };
     const tol = this.s.elevationEdit.snap && !alt ? SNAP_PX / this.v.s : 0;
@@ -94,7 +94,7 @@ export class FreeDivide {
 
   down(world: Vec2, alt: boolean, shift: boolean) {
     this.shift = shift;
-    if (!this.engine.points.length) this.panel = editPanelAt(this.s.model, this.id, world, flatsOn());
+    if (!this.engine.points.length) this.panel = editPanelAt(this.s.model, this.id, world, true);
     if (!this.panel) return;
     this.engine.down(world, 0, false, alt);
   }

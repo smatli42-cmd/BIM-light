@@ -2,10 +2,6 @@
 // Stav se skládá z polí `ElevationEdit` (kreslení, výběr bodu počátku, štětec); tady je jediné místo, které
 // ho čte a přepíná. Po akci se nástroj vrátí na Výběr, když není zamčený (Revit Modify, Rozhodl Code 1).
 import type { ElevationEdit } from './elevation-edit.ts';
-import { flag } from '../flags.ts';
-
-/** Díly a čáry podlahy a stropu jdou vybírat a dělit myší (D3b, přepínač `d3b`). */
-export const flatsOn = (): boolean => flag('d3b');
 
 export type ElevationTool = 'select' | 'divide' | 'rect' | 'origin' | 'brush';
 

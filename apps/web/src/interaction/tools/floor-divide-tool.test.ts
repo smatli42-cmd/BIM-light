@@ -1,5 +1,5 @@
 // D3b – dělení podlahy a stropu myší (akceptační list D3b): nástroj Dělit podlahu v půdorysu, výběr dílu
-// podlahy klikem ve vybrané místnosti, Delete, a výběr dílu podlahy / stropu ve výkresu obkladu (přepínač d3b).
+// podlahy klikem ve vybrané místnosti, Delete, a výběr dílu podlahy / stropu ve výkresu obkladu .
 import {
   buildSample,
   elevationParts,
@@ -11,17 +11,12 @@ import {
   viewPanels,
   type Vec2,
 } from '@bim-light/core';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { Viewport } from '../../canvas/viewport.ts';
-import { flagsFromPage } from '../../flags.ts';
 import { Session } from '../../session/session.ts';
 import { ElevationInput } from '../../ui/room-elevation/elevation-input.ts';
 import type { PointerInfo } from '../types.ts';
 import { deleteFloorPick, pressFloorPart } from './select/room-modes.ts';
-
-const on = flagsFromPage().on as Set<string>;
-beforeAll(() => on.add('d3b'));
-afterAll(() => on.delete('d3b'));
 
 function setup() {
   const s = new Session(buildSample(findSample('deleni-podlahy')!, sequentialIds()));
