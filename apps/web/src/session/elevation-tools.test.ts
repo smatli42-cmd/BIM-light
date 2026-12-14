@@ -59,4 +59,12 @@ describe('navrh-ovladani-vykresu-obkladu / nástroje okna', () => {
     setDivideDir(e, 'h');
     expect([activeTool(e), e.divideDir, e.lock]).toEqual(['divide', 'h', true]);
   });
+
+  it('připomínka D2 / Rozhodl Code 9: na obloukové stěně Šikmo nejde – tlačítko ani mezerník ho nezapnou', () => {
+    const e = edit();
+    setDivideDir(e, 'h');
+    expect(setDivideDir(e, 'free', false)).toBe(false);
+    expect(e.divideDir).toBe('h');
+    expect(nextDivideDir(e, false)).toBe('v');
+  });
 });

@@ -66,6 +66,18 @@ describe('navrh-deleni-ploch D2 / šikmá čára ve výkresu obkladu', () => {
     expect(input.status(at(300, 2300))).toMatch(/^Svisle: /);
   });
 
+  it('kontrola rozdílu: změna směru tlačítkem (bez mezerníku) zahodí rozkreslenou šikmou čáru', () => {
+    const { s, input, at } = setup();
+    input.down(at(300, 2300), 0, false, true);
+    input.up();
+    expect(input.regions.free.active).toBe(true);
+    s.elevationEdit.divideDir = 'v';
+    expect(input.regions.freeOn).toBe(false);
+    s.elevationEdit.divideDir = 'free';
+    expect(input.regions.freeOn).toBe(true);
+    expect(input.regions.free.active).toBe(false);
+  });
+
   it('standard 2.4: po prvním bodu číslo = délka čáry, Enter potvrdí', () => {
     const { input, at, dividers } = setup();
     input.down(at(300, 2300), 0, false, true);

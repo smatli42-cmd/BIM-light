@@ -7,7 +7,13 @@ import type { ElevationInput } from './elevation-input.ts';
 import { ELEVATION_LOCK_KEY, ELEVATION_TOOL_KEYS } from '../../keys/key-table.ts';
 import { nextDivideDir, setTool, toggleLock, type ElevationTool } from '../../session/elevation-tools.ts';
 import { pickTool } from './ElevationTools.tsx';
-import { removeSelectedDivider, selectParts, selectedParts, unmergeSelected } from './part-actions.ts';
+import {
+  freeBlockedOn,
+  removeSelectedDivider,
+  selectParts,
+  selectedParts,
+  unmergeSelected,
+} from './part-actions.ts';
 
 /** Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) v aktivním okně výkresu: jedno Zpět vrátí celé tažení počátku. */
 function undoKey(s: Session, index: number, e: KeyboardEvent): boolean {
@@ -73,7 +79,7 @@ export function keyDown(s: Session, index: number, e: KeyboardEvent, input: Elev
   } else if (e.key === ' ' && ed.draw === 'divide') {
     e.preventDefault();
     input.regions.free.cancel();
-    ed.divideDir = nextDivideDir(ed);
+    ed.divideDir = nextDivideDir(ed, !freeBlockedOn(s));
     s.changed();
   }
 }

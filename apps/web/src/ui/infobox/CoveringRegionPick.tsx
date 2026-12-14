@@ -7,12 +7,12 @@ import type { Session } from '../../session/session.ts';
 import {
   divideFree,
   dividePart,
+  freeBlockedOn,
   gridPart,
   mergeSelected,
   selectedParts,
   unmergeSelected,
 } from '../room-elevation/part-actions.ts';
-import { freeBlockedOn } from '../room-elevation/ElevationTools.tsx';
 import { TypeSelect, WALL_KINDS } from './CoveringZones.tsx';
 
 const m2 = (mm2: number) => (mm2 / 1e6).toFixed(2).replace('.', ',');

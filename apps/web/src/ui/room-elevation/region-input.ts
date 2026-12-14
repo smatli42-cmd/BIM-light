@@ -8,6 +8,7 @@ import {
   divideTargetBox,
   elevationDividerAt,
   elevationPartAt,
+  freeLineBlocked,
   moveDividerParams,
   rectRegionParams,
   snapOnPanel,
@@ -18,6 +19,7 @@ import {
   type RoomElevationPanel,
   type SnappedOrigin,
   type Vec2,
+  type Wall,
 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import type { Session } from '../../session/session.ts';
@@ -64,7 +66,18 @@ export class RegionInput {
 
   /** Kreslí se šikmá čára (Dělit, směr šikmo)? */
   get freeOn(): boolean {
+    this.syncDir();
     return this.drawing === 'divide' && this.s.elevationEdit.divideDir === 'free';
+  }
+
+  private dirSeen: string | undefined;
+
+  /** Změna směru (mezerník, tlačítko ve štítku): rozkreslená šikmá čára se zahodí, nepokračuje ze starého bodu. */
+  private syncDir() {
+    const d = this.drawing === 'divide' ? this.s.elevationEdit.divideDir : undefined;
+    if (d === this.dirSeen) return;
+    this.dirSeen = d;
+    this.free.cancel();
   }
 
   get drawing(): 'divide' | 'rect' | undefined {
@@ -220,8 +233,15 @@ export class RegionInput {
     return divideTargetBox(room, this.panel, this.at.point, this.shift);
   }
 
+  /** Šikmo nad obloukovou stěnou: důvod, proč tu nejde (jinak null). */
+  private arcAt(screen: Vec2): string | null {
+    const id = wallPanelAt(this.s.model, this.id, this.v.toWorld(screen))?.wallId;
+    const el = id ? this.s.model.elements[id] : undefined;
+    return freeLineBlocked(el?.category === 'wall' ? (el as Wall) : undefined);
+  }
+
   status(screen: Vec2 | null): string | null {
-    if (this.freeOn) return this.free.hint();
+    if (this.freeOn) return (screen && this.arcAt(screen)) ?? this.free.hint();
     if (this.drawing === 'divide') return divideHint(this.s.elevationEdit.divideDir ?? 'v');
     if (this.drawing) return DRAW_HINT[this.drawing];
     if (!screen) return null;

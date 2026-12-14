@@ -3,7 +3,6 @@
 // jsou seznam dat – další skupiny (zařizovací předměty, popisky, kóty, návrh 3.4) přibudou jako položky.
 import { Fragment } from 'preact';
 import { ELEVATION_TOOL_KEYS } from '../../keys/key-table.ts';
-import { freeLineBlocked, type Wall } from '@bim-light/core';
 import {
   activeTool,
   DIVIDE_DIR_NAMES,
@@ -17,7 +16,8 @@ import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { wallBrushTypes } from './BrushPalette.tsx';
 import type { IconName } from '../icons/paths.ts';
-import { DIVIDE_HINT } from './region-hints.ts';
+import { freeBlockedOn } from './part-actions.ts';
+import { DIVIDE_HINT, FREE_SECOND_HINT } from './region-hints.ts';
 
 export interface ToolDef {
   readonly id: ElevationTool;
@@ -109,13 +109,6 @@ export function ElevationTools({ s }: { s: Session }) {
   );
 }
 
-/** Šikmý směr na vybraném líci: důvod, proč nejde (oblouková stěna), jinak null. */
-export function freeBlockedOn(s: Session): string | null {
-  const f = s.selection.face;
-  const el = f ? s.model.elements[f.wallId] : undefined;
-  return freeLineBlocked(el?.category === 'wall' ? (el as Wall) : undefined);
-}
-
 /** Přepínač směru nástroje Dělit (Ardit: volby nástroje viditelně, levým klikem; mezerník dál dokola). */
 function DivideDirs({ s }: { s: Session }) {
   const e = s.elevationEdit;
@@ -133,7 +126,7 @@ function DivideDirs({ s }: { s: Session }) {
             aria-pressed={on === d}
             disabled={off}
             title={off ? (blocked ?? '') : `${DIVIDE_HINT[d]} (mezerník přepíná dokola)`}
-            onClick={() => (setDivideDir(e, d), s.changed())}
+            onClick={() => setDivideDir(e, d, !blocked) && s.changed()}
           >
             {DIVIDE_DIR_NAMES[d]}
           </button>
@@ -141,6 +134,12 @@ function DivideDirs({ s }: { s: Session }) {
       })}
     </span>
   );
+}
+
+/** Nápověda ve štítku: směr; u šikmé čáry po prvním bodu druhý krok (podle stavového řádku). */
+function badgeHint(e: Session['elevationEdit']): string {
+  const dir = e.divideDir ?? 'v';
+  return dir === 'free' && e.status?.startsWith('Šikmo: klik = 2.') ? FREE_SECOND_HINT : DIVIDE_HINT[dir];
 }
 
 /** Štítek aktivního nástroje v rohu výkresu (u Výběru se neukazuje); u Dělit přepínač směru a nápověda. */
@@ -163,7 +162,7 @@ export function ToolBadge({ s }: { s: Session }) {
       <span class="muted"> · Esc = Výběr</span>
       {t === 'divide' && (
         <div class="elev-badge-hint" data-testid="elevation-divide-hint">
-          {DIVIDE_HINT[e.divideDir ?? 'v']}
+          {badgeHint(e)}
         </div>
       )}
     </div>

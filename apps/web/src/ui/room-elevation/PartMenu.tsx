@@ -1,8 +1,14 @@
 // Menu pravého tlačítka na dílu dělení ploch ve výkresu obkladu (návrh dělení ploch 3.3): totéž co info box
 // › Plocha povrchu – rozdělit svisle / vodorovně / šikmo, sloučit vybrané, zrušit dělení. Esc nebo klik jinam zavře.
 import type { Session } from '../../session/session.ts';
-import { freeBlockedOn } from './ElevationTools.tsx';
-import { divideFree, dividePart, mergeSelected, selectedParts, unmergeSelected } from './part-actions.ts';
+import {
+  divideFree,
+  dividePart,
+  freeBlockedOn,
+  mergeSelected,
+  selectedParts,
+  unmergeSelected,
+} from './part-actions.ts';
 
 export function PartMenu({ s }: { s: Session }) {
   const at = s.elevationEdit.menu;

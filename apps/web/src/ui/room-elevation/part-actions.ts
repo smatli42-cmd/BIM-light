@@ -32,6 +32,8 @@ export function selectParts(s: Session, f: Face, ids: readonly string[]) {
   const [first, ...rest] = ids;
   s.selection.only('roomIds', [f.roomId]);
   s.selection.face = first ? { ...face, region: first, ...(rest.length && { parts: rest }) } : face;
+  // Výběr na obloukové stěně: šikmý směr Dělit se vrátí na svisle (Šikmo tam nejde, tlačítko neaktivní).
+  if (s.elevationEdit.divideDir === 'free' && freeBlockedOn(s)) s.elevationEdit.divideDir = 'v';
   s.changed();
 }
 
@@ -52,13 +54,17 @@ export function dividePart(s: Session, dir: 'v' | 'h') {
   if (s.run('covering.divide', { ...base(x.face), part: x.main, dir }).ok) selectParts(s, x.face, [x.main]);
 }
 
+/** Šikmý směr na vybraném líci: důvod, proč nejde (oblouková stěna), jinak null. */
+export function freeBlockedOn(s: Session): string | null {
+  const f = s.selection.face;
+  const el = f ? s.model.elements[f.wallId] : undefined;
+  return freeLineBlocked(el?.category === 'wall' ? (el as Wall) : undefined);
+}
+
 /** Šikmo: zapne nástroj Dělit ve směru šikmo (čára dvěma body ve výkresu); na oblouku nic (tlačítko je
  * neaktivní s důvodem v bublině). */
 export function divideFree(s: Session) {
-  const x = selectedParts(s);
-  const el = x ? s.model.elements[x.face.wallId] : undefined;
-  if (!x || freeLineBlocked(el?.category === 'wall' ? (el as Wall) : undefined)) return;
-  setDivideDir(s.elevationEdit, 'free');
+  if (!selectedParts(s) || !setDivideDir(s.elevationEdit, 'free', !freeBlockedOn(s))) return;
   s.changed();
 }
 

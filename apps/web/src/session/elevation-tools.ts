@@ -41,14 +41,20 @@ export type DivideDir = (typeof DIVIDE_DIRS)[number];
 /** Názvy směrů na tlačítkách a ve štítku. */
 export const DIVIDE_DIR_NAMES: Record<DivideDir, string> = { v: 'Svisle', h: 'Vodorovně', free: 'Šikmo' };
 
-/** Zapne Dělit v daném směru (tlačítko Svisle / Vodorovně / Šikmo ve štítku nebo v panelu dílu). */
-export function setDivideDir(e: ElevationEdit, dir: DivideDir): void {
+/**
+ * Zapne Dělit v daném směru (tlačítko Svisle / Vodorovně / Šikmo ve štítku nebo v panelu dílu);
+ * `freeOk` = false (oblouková stěna) šikmo nezapne. Vrátí, zda se směr nastavil.
+ */
+export function setDivideDir(e: ElevationEdit, dir: DivideDir, freeOk = true): boolean {
+  if (dir === 'free' && !freeOk) return false;
   if (activeTool(e) !== 'divide') setTool(e, 'divide');
   e.divideDir = dir;
+  return true;
 }
 
-/** Mezerník: další směr dokola (svisle → vodorovně → šikmo → svisle). */
-export function nextDivideDir(e: ElevationEdit): DivideDir {
-  const i = DIVIDE_DIRS.indexOf(e.divideDir ?? 'v');
-  return DIVIDE_DIRS[(i + 1) % DIVIDE_DIRS.length] ?? 'v';
+/** Mezerník: další směr dokola (svisle → vodorovně → šikmo → svisle); bez šikma na oblouku. */
+export function nextDivideDir(e: ElevationEdit, freeOk = true): DivideDir {
+  const dirs = DIVIDE_DIRS.filter((d) => freeOk || d !== 'free');
+  const i = dirs.indexOf(e.divideDir ?? 'v');
+  return dirs[(i + 1) % dirs.length] ?? 'v';
 }
