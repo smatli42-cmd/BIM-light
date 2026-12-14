@@ -23,3 +23,13 @@ export function openingRefs(openings: readonly RefOpening[]): Record<string, num
   }
   return out;
 }
+
+/** Šikmá čára jde jen na rovinném líci (Rozhodl Code 9; Revit Split Face na oblouk vůbec nejde). */
+export const freeLineAllowed = (wall: { path: { kind: string; bulge?: number } } | undefined): boolean =>
+  !wall || wall.path.kind !== 'arc' || Math.abs(wall.path.bulge ?? 0) <= 1e-9;
+
+/** Důvod, proč na líci stěny `wall` nejde šikmá čára (null = jde) – pro bublinu tlačítka Šikmo. */
+export const freeLineBlocked = (
+  wall: { path: { kind: string; bulge?: number } } | undefined,
+): string | null =>
+  freeLineAllowed(wall) ? null : 'Šikmo jen na rovné stěně – oblouková stěna se dělí svisle nebo vodorovně';

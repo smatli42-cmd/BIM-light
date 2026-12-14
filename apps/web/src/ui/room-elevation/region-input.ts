@@ -24,7 +24,7 @@ import type { Session } from '../../session/session.ts';
 import { actionDone } from '../../session/elevation-tools.ts';
 import { clickPart, selectDivider, selectParts } from './part-actions.ts';
 import { FreeDivide } from './free-divide.ts';
-import { DRAW_HINT, LINE_HINT, PART_HINT } from './region-hints.ts';
+import { divideHint, DRAW_HINT, LINE_HINT, PART_HINT } from './region-hints.ts';
 
 export { DRAW_HINT } from './region-hints.ts';
 
@@ -222,6 +222,7 @@ export class RegionInput {
 
   status(screen: Vec2 | null): string | null {
     if (this.freeOn) return this.free.hint();
+    if (this.drawing === 'divide') return divideHint(this.s.elevationEdit.divideDir ?? 'v');
     if (this.drawing) return DRAW_HINT[this.drawing];
     if (!screen) return null;
     return this.lineAt(screen) ? LINE_HINT : this.partAt(screen) ? PART_HINT : null;

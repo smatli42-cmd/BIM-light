@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { roomSurfaces } from '../../covering/surfaces.ts';
 import { roomTiling } from '../../covering/tiles.ts';
 import { faceExtents } from '../../division/extent.ts';
+import { freeLineBlocked } from '../../division/refs.ts';
 import { freeLineAllowed } from './division.ts';
 import { coveringDivision } from '../../queries/covering-division.ts';
 import { elevationPanels, toDrawing } from '../../room-elevation/panels.ts';
@@ -171,5 +172,10 @@ describe('navrh-deleni-ploch D2 / šikmá čára', () => {
     expect(freeLineAllowed({ path: { kind: 'line' } } as never)).toBe(true);
     expect(freeLineAllowed({ path: { kind: 'arc', bulge: 0.3 } } as never)).toBe(false);
     expect(freeLineAllowed(undefined)).toBe(true);
+  });
+
+  it('připomínka D2 / Rozhodl Code 9: na oblouku tlačítko Šikmo řekne proč (freeLineBlocked)', () => {
+    expect(freeLineBlocked({ path: { kind: 'line' } })).toBeNull();
+    expect(freeLineBlocked({ path: { kind: 'arc', bulge: 0.3 } })).toMatch(/jen na rovné stěně/);
   });
 });

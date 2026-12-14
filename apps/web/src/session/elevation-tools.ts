@@ -33,3 +33,22 @@ export function actionDone(e: ElevationEdit): void {
 export function toggleLock(e: ElevationEdit) {
   e.lock = !e.lock;
 }
+
+/** Směry čáry nástroje Dělit v pořadí přepínání (mezerník dokola, tlačítka ve štítku nástroje). */
+export const DIVIDE_DIRS = ['v', 'h', 'free'] as const;
+export type DivideDir = (typeof DIVIDE_DIRS)[number];
+
+/** Názvy směrů na tlačítkách a ve štítku. */
+export const DIVIDE_DIR_NAMES: Record<DivideDir, string> = { v: 'Svisle', h: 'Vodorovně', free: 'Šikmo' };
+
+/** Zapne Dělit v daném směru (tlačítko Svisle / Vodorovně / Šikmo ve štítku nebo v panelu dílu). */
+export function setDivideDir(e: ElevationEdit, dir: DivideDir): void {
+  if (activeTool(e) !== 'divide') setTool(e, 'divide');
+  e.divideDir = dir;
+}
+
+/** Mezerník: další směr dokola (svisle → vodorovně → šikmo → svisle). */
+export function nextDivideDir(e: ElevationEdit): DivideDir {
+  const i = DIVIDE_DIRS.indexOf(e.divideDir ?? 'v');
+  return DIVIDE_DIRS[(i + 1) % DIVIDE_DIRS.length] ?? 'v';
+}

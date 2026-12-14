@@ -2,7 +2,7 @@
 // nástroj, výchozí Výběr, po akci zpět na Výběr, zámek nástroj drží, štětec drží do Esc.
 import { describe, expect, it } from 'vitest';
 import { ELEVATION_TOOL_KEYS } from '../keys/key-table.ts';
-import { actionDone, activeTool, setTool } from './elevation-tools.ts';
+import { actionDone, activeTool, nextDivideDir, setDivideDir, setTool } from './elevation-tools.ts';
 import type { ElevationEdit } from './elevation-edit.ts';
 
 const edit = (): ElevationEdit => ({ scope: 'room', snap: true });
@@ -44,5 +44,19 @@ describe('navrh-ovladani-vykresu-obkladu / nástroje okna', () => {
     const keys = Object.values(ELEVATION_TOOL_KEYS).map((k) => k.keys);
     expect(new Set(keys).size).toBe(keys.length);
     expect(Object.keys(ELEVATION_TOOL_KEYS).sort()).toEqual(['brush', 'divide', 'origin', 'rect', 'select']);
+  });
+
+  it('připomínka D2 (směr Dělit viditelně): tlačítko směru zapne Dělit v tom směru; mezerník dokola v → h → šikmo', () => {
+    const e = edit();
+    setDivideDir(e, 'free');
+    expect([activeTool(e), e.divideDir]).toEqual(['divide', 'free']);
+    expect(nextDivideDir(e)).toBe('v');
+    e.divideDir = 'v';
+    expect(nextDivideDir(e)).toBe('h');
+    e.divideDir = 'h';
+    expect(nextDivideDir(e)).toBe('free');
+    e.lock = true;
+    setDivideDir(e, 'h');
+    expect([activeTool(e), e.divideDir, e.lock]).toEqual(['divide', 'h', true]);
   });
 });

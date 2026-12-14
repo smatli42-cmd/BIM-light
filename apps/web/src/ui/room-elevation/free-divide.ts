@@ -16,6 +16,7 @@ import {
 import type { Viewport } from '../../canvas/viewport.ts';
 import { DraftEngine, type DraftHost, type DraftSnap } from '../../interaction/tools/draft/draft-engine.ts';
 import type { KeyInfo, TrackerField } from '../../interaction/types.ts';
+import { divideHint } from './region-hints.ts';
 import { actionDone } from '../../session/elevation-tools.ts';
 import type { Session } from '../../session/session.ts';
 
@@ -120,9 +121,7 @@ export class FreeDivide {
   }
 
   hint(): string {
-    return this.active
-      ? 'Šikmá čára: druhý bod (číslo = délka, Tab = úhel, Enter potvrdí, Shift = přes celou plochu, Esc zruší)'
-      : 'Šikmá čára: první bod na hraně dílu (čára se protáhne k okrajům dílu)';
+    return divideHint('free', this.active);
   }
 
   private commit(shape: DraftShape) {

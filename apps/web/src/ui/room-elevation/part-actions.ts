@@ -7,8 +7,11 @@ import {
   type ElevationPart,
   type FaceSide,
   type Id,
+  freeLineBlocked,
   type Room,
+  type Wall,
 } from '@bim-light/core';
+import { setDivideDir } from '../../session/elevation-tools.ts';
 import type { FacePick } from '../../session/selection.ts';
 import type { Session } from '../../session/session.ts';
 
@@ -47,6 +50,16 @@ export function dividePart(s: Session, dir: 'v' | 'h') {
   const x = selectedParts(s);
   if (!x) return;
   if (s.run('covering.divide', { ...base(x.face), part: x.main, dir }).ok) selectParts(s, x.face, [x.main]);
+}
+
+/** Šikmo: zapne nástroj Dělit ve směru šikmo (čára dvěma body ve výkresu); na oblouku nic (tlačítko je
+ * neaktivní s důvodem v bublině). */
+export function divideFree(s: Session) {
+  const x = selectedParts(s);
+  const el = x ? s.model.elements[x.face.wallId] : undefined;
+  if (!x || freeLineBlocked(el?.category === 'wall' ? (el as Wall) : undefined)) return;
+  setDivideDir(s.elevationEdit, 'free');
+  s.changed();
 }
 
 /** Rozdělí hlavní vybraný díl na mřížku cols × rows. */

@@ -151,7 +151,7 @@ za umyvadlem).
   (**Alt** volně). Po kliku se vrátí Výběr (zámek **L** nástroj podrží), **Esc** = Výběr.
 - **Plocha:** nástroj **Plocha** a táhni obdélník – díl s typem ze štětce (čtverec uprostřed stěny).
 - **Výběr:** klik do dílu ho vybere, **Shift+klik** přidá další. Panel výběru vpravo v okně ukáže typ, m² a tlačítka
-  **Rozdělit: Svisle · Vodorovně · n × m**, **Sloučit** (jen díly se společnou hranou – roh nestačí) a
+  **Rozdělit: Svisle · Vodorovně · Šikmo · n × m**, **Sloučit** (jen díly se společnou hranou – roh nestačí) a
   **Zrušit dělení dílu** (nebo **Delete**). Totéž nabídne **pravé tlačítko** na dílu.
 - U vybrané zóny (klik do pásu) je **Vodorovně** (dřívější Rozdělit zónu v celé místnosti) a nově **Díly:
   Svisle / 2 × 2** jen na této stěně.
@@ -160,10 +160,12 @@ za umyvadlem).
 - **Spárořez dílu** má vlastní počátek (křížek v dílu); sloučený díl tvaru L má jeden spárořez přes celé L.
 - **Při změně stěny** drží čáry vzdálenost od svého rohu (od začátku / konce líce, od podlahy / stropu):
   kout sprchy zůstane v koutě i po prodloužení stěny, posun okna díly nerozbije.
-- **Šikmá čára** (zkosení podkroví, schodiště): Dělit a **mezerník** do „šikmo“ (štítek nahoře ukáže směr).
+- **Směr čáry:** u nástroje Dělit má štítek nahoře ve výkresu tlačítka **Svisle | Vodorovně | Šikmo** (aktivní
+  je zvýrazněné, pod nimi krátká nápověda); **mezerník** směr přepíná dokola.
+- **Šikmá čára** (zkosení podkroví, schodiště): Dělit › **Šikmo** (nebo v panelu dílu Rozdělit › **Šikmo**).
   Klik = první bod, druhý klik = čára, kterou program protáhne k hranám dílu (Shift = přes celou plochu).
   Po prvním bodu stačí napsat délku, **Tab** přepne na úhel, **Enter** potvrdí, **Backspace** maže číslo,
-  **Esc** čáru zruší; úhel se drží po 15°. Jde jen na rovné stěně (oblouková: svisle nebo vodorovně).
+  **Esc** čáru zruší; úhel se drží po 15°. Jde jen na rovné stěně – na oblouku je Šikmo neaktivní a bublina řekne proč.
   Klik na šikmou čáru ji vybere – vpravo její dva body číslem, **Delete** ji smaže, tah ji posune celou.
 - **Čára vázaná na okno:** u vybrané svislé čáry zvol vpravo vazbu **od levého / pravého ostění** nebo
   **od osy otvoru** (u vodorovné od parapetu / nadpraží) – čára zůstane na místě a od té chvíle jde s oknem

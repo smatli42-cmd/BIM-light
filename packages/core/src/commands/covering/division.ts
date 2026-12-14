@@ -3,6 +3,7 @@
 // nástroj Dělit ve výkresu obkladu i AI; každý je jeden krok Zpět.
 import { bindAt, bindPoint, divideGrid, divideTarget, type DividerSpec } from '../../division/divide.ts';
 import { rectsBox } from '../../division/layout.ts';
+import { freeLineAllowed } from '../../division/refs.ts';
 import { clipParam, fromFits, lineOf, lineThrough, paramOf, pointAt } from '../../division/line.ts';
 import type { RunExtent } from '../../division/segments.ts';
 import type { DividerAt } from '../../division/types.ts';
@@ -62,9 +63,7 @@ function positionOf(
   return bindAt(p.dir, p.at ? (p.dir === 'v' ? p.at.u : p.at.v) : Math.round(mid), ext);
 }
 
-/** Šikmá čára jde jen na rovinném líci (Rozhodl Code 9; Revit Split Face na oblouk vůbec nejde). */
-export const freeLineAllowed = (wall: Wall | undefined): boolean =>
-  !wall || wall.path.kind !== 'arc' || Math.abs(wall.path.bulge) <= 1e-9;
+export { freeLineAllowed };
 
 /** Šikmá čára (Rozhodl Code 9: jen rovinný líc) dvěma body s vazbou k bližšímu konci a podlaze. */
 function freeSpec(

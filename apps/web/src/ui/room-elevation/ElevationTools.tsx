@@ -3,11 +3,21 @@
 // jsou seznam dat – další skupiny (zařizovací předměty, popisky, kóty, návrh 3.4) přibudou jako položky.
 import { Fragment } from 'preact';
 import { ELEVATION_TOOL_KEYS } from '../../keys/key-table.ts';
-import { activeTool, setTool, toggleLock, type ElevationTool } from '../../session/elevation-tools.ts';
+import { freeLineBlocked, type Wall } from '@bim-light/core';
+import {
+  activeTool,
+  DIVIDE_DIR_NAMES,
+  DIVIDE_DIRS,
+  setDivideDir,
+  setTool,
+  toggleLock,
+  type ElevationTool,
+} from '../../session/elevation-tools.ts';
 import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { wallBrushTypes } from './BrushPalette.tsx';
 import type { IconName } from '../icons/paths.ts';
+import { DIVIDE_HINT } from './region-hints.ts';
 
 export interface ToolDef {
   readonly id: ElevationTool;
@@ -99,14 +109,46 @@ export function ElevationTools({ s }: { s: Session }) {
   );
 }
 
-/** Štítek aktivního nástroje v rohu výkresu (u Výběru se neukazuje). */
+/** Šikmý směr na vybraném líci: důvod, proč nejde (oblouková stěna), jinak null. */
+export function freeBlockedOn(s: Session): string | null {
+  const f = s.selection.face;
+  const el = f ? s.model.elements[f.wallId] : undefined;
+  return freeLineBlocked(el?.category === 'wall' ? (el as Wall) : undefined);
+}
+
+/** Přepínač směru nástroje Dělit (Ardit: volby nástroje viditelně, levým klikem; mezerník dál dokola). */
+function DivideDirs({ s }: { s: Session }) {
+  const e = s.elevationEdit;
+  const on = e.divideDir ?? 'v';
+  const blocked = freeBlockedOn(s);
+  return (
+    <span class="elev-dirs" data-testid="elevation-divide-dirs">
+      {DIVIDE_DIRS.map((d) => {
+        const off = d === 'free' && !!blocked;
+        return (
+          <button
+            key={d}
+            class={on === d ? 'on' : ''}
+            data-testid={`elevation-dir-${d}`}
+            aria-pressed={on === d}
+            disabled={off}
+            title={off ? (blocked ?? '') : `${DIVIDE_HINT[d]} (mezerník přepíná dokola)`}
+            onClick={() => (setDivideDir(e, d), s.changed())}
+          >
+            {DIVIDE_DIR_NAMES[d]}
+          </button>
+        );
+      })}
+    </span>
+  );
+}
+
+/** Štítek aktivního nástroje v rohu výkresu (u Výběru se neukazuje); u Dělit přepínač směru a nápověda. */
 export function ToolBadge({ s }: { s: Session }) {
   const e = s.elevationEdit;
   const t = activeTool(e);
   if (t === 'select') return null;
   const def = ELEVATION_TOOLS.find((x) => x.id === t);
-  const DIR = { v: ' (svisle)', h: ' (vodorovně)', free: ' (šikmo)' } as const;
-  const dir = t === 'divide' ? DIR[e.divideDir ?? 'v'] : '';
   const type =
     t === 'brush' ? ` – ${e.brush ? (s.model.coveringTypes[e.brush]?.name ?? '') : 'bez úpravy'}` : '';
   return (
@@ -114,11 +156,16 @@ export function ToolBadge({ s }: { s: Session }) {
       {def && <Icon name={def.icon} size={16} />}
       <strong>
         {toolName(t)}
-        {dir}
         {type}
       </strong>
+      {t === 'divide' && <DivideDirs s={s} />}
       {e.lock && <span> · zamčeno</span>}
       <span class="muted"> · Esc = Výběr</span>
+      {t === 'divide' && (
+        <div class="elev-badge-hint" data-testid="elevation-divide-hint">
+          {DIVIDE_HINT[e.divideDir ?? 'v']}
+        </div>
+      )}
     </div>
   );
 }

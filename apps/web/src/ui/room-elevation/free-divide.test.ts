@@ -51,6 +51,21 @@ describe('navrh-deleni-ploch D2 / šikmá čára ve výkresu obkladu', () => {
     expect(dividers()).toHaveLength(0);
   });
 
+  it('připomínka D2 (směr Dělit viditelně): stavový řádek říká aktivní směr a jak kreslit; mezerník = směr', () => {
+    const { s, input, at } = setup();
+    expect(input.status(at(300, 2300))).toMatch(
+      /^Šikmo: klik = 1\. bod .*délka číslem, Tab = úhel .*mezerník = směr/,
+    );
+    input.down(at(300, 2300), 0, false, true);
+    input.up();
+    expect(input.status(at(900, 2400))).toMatch(/^Šikmo: klik = 2\. bod/);
+    input.regions.free.cancel();
+    s.elevationEdit.divideDir = 'h';
+    expect(input.status(at(300, 2300))).toMatch(/^Vodorovně: .*mezerník = směr/);
+    s.elevationEdit.divideDir = 'v';
+    expect(input.status(at(300, 2300))).toMatch(/^Svisle: /);
+  });
+
   it('standard 2.4: po prvním bodu číslo = délka čáry, Enter potvrdí', () => {
     const { input, at, dividers } = setup();
     input.down(at(300, 2300), 0, false, true);

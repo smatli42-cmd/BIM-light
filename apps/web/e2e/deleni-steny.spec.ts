@@ -164,3 +164,46 @@ test('navrh-ovladani-vykresu-obkladu / Rozhodl Code 8: štítek nástroje, po D�
   await page.keyboard.press('Control+z');
   await expect.poll(async () => (await regions(d)).length).toBe(2);
 });
+
+test('připomínka D2 (směr Dělit viditelně): Dělit › tlačítko Šikmo → dvě kliknutí → šikmá čára; mezerník přepne směr', async ({
+  page,
+}) => {
+  const { walls, regions } = await openBath(page);
+  const d = walls[3]!;
+  await page.getByTestId('elevation-draw-divide').click();
+  await expect(page.getByTestId('elevation-dir-v')).toHaveClass(/(^| )on( |$)/);
+  await page.getByTestId('elevation-dir-free').click();
+  await expect(page.getByTestId('elevation-dir-free')).toHaveClass(/(^| )on( |$)/);
+  await expect(page.getByTestId('elevation-divide-hint')).toContainText('Šikmo: klik = 1. bod');
+  const a = await onCanvas(page, d.x0 + d.width * 0.3, 500);
+  const b = await onCanvas(page, d.x0 + d.width * 0.7, 1100);
+  await page.keyboard.down('Alt');
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.click(a.x, a.y);
+  await page.mouse.move(b.x, b.y, { steps: 4 });
+  await page.mouse.click(b.x, b.y);
+  await page.keyboard.up('Alt');
+  await expect.poll(async () => (await regions(d)).length).toBe(2);
+  const dirs = await page.evaluate(
+    (w) => {
+      const m = window.__bim!.model();
+      const key = `${w.wallId}:${w.side}`;
+      const room = Object.values(m.rooms).find((r) => r.coverings?.divisions?.[key]);
+      return room?.coverings?.divisions?.[key]?.dividers.map((x) => x.dir) ?? [];
+    },
+    { wallId: d.wallId, side: d.side },
+  );
+  expect(dirs).toEqual(['free']);
+  // Mezerník dál přepíná dokola (šikmo → svisle).
+  await page.getByTestId('elevation-draw-divide').click();
+  await page.getByTestId('elevation-canvas').hover();
+  await page.keyboard.press(' ');
+  await expect(page.getByTestId('elevation-dir-v')).toHaveClass(/(^| )on( |$)/);
+  // Panel dílu › Rozdělit › Šikmo zapne Dělit rovnou šikmo.
+  await page.keyboard.press('Escape');
+  // Bod pod šikmou čárou vpravo (mimo úchyt počátku spárořezu v levém dolním rohu dílu).
+  const inPart = await onCanvas(page, d.x0 + d.width * 0.85, 300);
+  await page.mouse.click(inPart.x, inPart.y);
+  await page.getByTestId('covering-part-free').click();
+  await expect(page.getByTestId('elevation-dir-free')).toHaveClass(/(^| )on( |$)/);
+});

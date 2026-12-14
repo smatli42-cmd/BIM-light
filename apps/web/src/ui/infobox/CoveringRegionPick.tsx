@@ -1,16 +1,18 @@
 // Info box místnosti › Povrchy › Plocha povrchu: díl dělení plochy vybraný klikem ve výkresu obkladu (návrh
-// dělení ploch 3.3; Revit Split Face / Divide Parts) – typ, m², Rozdělit svisle / vodorovně / n × m, Sloučit
+// dělení ploch 3.3; Revit Split Face / Divide Parts) – typ, m², Rozdělit svisle / vodorovně / šikmo / n × m, Sloučit
 // (Shift+klik přidá díl), Zrušit dělení dílu. Stejné příkazy jako nástroj Dělit, menu pravého tlačítka a AI.
 import { divisionFor, faceKey, roomSurfaces, type Room } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import {
+  divideFree,
   dividePart,
   gridPart,
   mergeSelected,
   selectedParts,
   unmergeSelected,
 } from '../room-elevation/part-actions.ts';
+import { freeBlockedOn } from '../room-elevation/ElevationTools.tsx';
 import { TypeSelect, WALL_KINDS } from './CoveringZones.tsx';
 
 const m2 = (mm2: number) => (mm2 / 1e6).toFixed(2).replace('.', ',');
@@ -37,6 +39,33 @@ function Grid({ s }: { s: Session }) {
         n × m
       </button>
     </span>
+  );
+}
+
+/** Řádek Rozdělit: Svisle · Vodorovně · Šikmo (na oblouku neaktivní s důvodem) · n × m. */
+function SplitRow({ s }: { s: Session }) {
+  const blocked = freeBlockedOn(s);
+  return (
+    <div class="ib-row" title="Rozdělí díl v polovině; čáru pak dotáhněte ve výkresu (přichytí se)">
+      <span class="muted">Rozdělit</span>
+      <button data-testid="covering-part-v" onClick={() => dividePart(s, 'v')}>
+        Svisle
+      </button>
+      <button data-testid="covering-part-h" onClick={() => dividePart(s, 'h')}>
+        Vodorovně
+      </button>
+      <button
+        data-testid="covering-part-free"
+        disabled={!!blocked}
+        title={
+          blocked ?? 'Šikmá čára: zapne Dělit šikmo – ve výkresu klikni dva body (délka číslem, Tab = úhel)'
+        }
+        onClick={() => divideFree(s)}
+      >
+        Šikmo
+      </button>
+      <Grid s={s} />
+    </div>
   );
 }
 
@@ -67,16 +96,7 @@ export function RegionPick({ s, r }: { s: Session; r: Room }) {
         testid="covering-region-type"
         onSet={setType}
       />
-      <div class="ib-row" title="Rozdělí díl v polovině; čáru pak dotáhněte ve výkresu (přichytí se)">
-        <span class="muted">Rozdělit</span>
-        <button data-testid="covering-part-v" onClick={() => dividePart(s, 'v')}>
-          Svisle
-        </button>
-        <button data-testid="covering-part-h" onClick={() => dividePart(s, 'h')}>
-          Vodorovně
-        </button>
-        <Grid s={s} />
-      </div>
+      <SplitRow s={s} />
       <div class="ib-row">
         <button
           data-testid="covering-part-merge"

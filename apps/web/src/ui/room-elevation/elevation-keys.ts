@@ -5,7 +5,7 @@ import type { Vec2 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import type { ElevationInput } from './elevation-input.ts';
 import { ELEVATION_LOCK_KEY, ELEVATION_TOOL_KEYS } from '../../keys/key-table.ts';
-import { setTool, toggleLock, type ElevationTool } from '../../session/elevation-tools.ts';
+import { nextDivideDir, setTool, toggleLock, type ElevationTool } from '../../session/elevation-tools.ts';
 import { pickTool } from './ElevationTools.tsx';
 import { removeSelectedDivider, selectParts, selectedParts, unmergeSelected } from './part-actions.ts';
 
@@ -72,9 +72,8 @@ export function keyDown(s: Session, index: number, e: KeyboardEvent, input: Elev
     s.changed();
   } else if (e.key === ' ' && ed.draw === 'divide') {
     e.preventDefault();
-    const order = ['v', 'h', 'free'] as const;
     input.regions.free.cancel();
-    ed.divideDir = order[(order.indexOf(ed.divideDir ?? 'v') + 1) % order.length] ?? 'v';
+    ed.divideDir = nextDivideDir(ed);
     s.changed();
   }
 }
