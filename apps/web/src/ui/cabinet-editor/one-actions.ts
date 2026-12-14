@@ -41,7 +41,7 @@ export function split(s: Session, c: Cabinet, dir: 'cols' | 'rows', mode: SplitM
   if (paths.length === 1) pickSpaces(s, c.id, [[...(paths[0] as GridPath), 0]]);
 }
 
-const LEAVES = { none: 0, filler: 0, drawers: 0, door: 1, doors: 2 } as const;
+const LEAVES = { none: 0, filler: 0, drawers: 0, integrated: 0, door: 1, doors: 2 } as const;
 
 /** Dvířka: klik přidá jedno křídlo (bez čela → dvířka → pár), Shift + klik jedno ubere. */
 export function doorLeaf(s: Session, c: Cabinet, less = false) {

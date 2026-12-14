@@ -18,7 +18,16 @@ import {
 import { materialOpacity, type Solid } from './solids.ts';
 
 /** Barva role bez materiálu (látka, matrace) – jen náhled ve 3D, materiál se dá zvolit v typu. */
-const ROLE_COLOR: Readonly<Record<string, string>> = { upholstery: '#9aa3ad', mattress: '#f1efe9' };
+const ROLE_COLOR: Readonly<Record<string, string>> = {
+  upholstery: '#9aa3ad',
+  mattress: '#f1efe9',
+  // Spotřebiče (S1, Rozhodl Code 8): nerezové tělo, černé sklo čela a varné desky, tmavý ovládací pás.
+  casing: '#c9cdd2',
+  front: '#202428',
+  control: '#3a3f45',
+  handle: '#b9bdc2',
+  glass: '#15171a',
+};
 const FALLBACK_COLOR = '#d9cbb2';
 const flat = (pts: readonly Vec3[]) => pts.flatMap((p) => [p.x, p.y, p.z]);
 

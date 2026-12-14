@@ -8,6 +8,8 @@ import { Num, Seg } from '../stair/StairFields.tsx';
 import { Txt } from '../cabinet/fields.tsx';
 import { openSymbolEditor } from './symbol-editor-state.ts';
 import { FurnitureFacts } from '../furniture/FurnitureFacts.tsx';
+import { flag } from '../../flags.ts';
+import { ApplianceFactsSection, ApplianceTypeSection } from './ApplianceInfo.tsx';
 
 const OPTION_NAMES: Readonly<Record<string, string>> = {
   four: '4 nohy',
@@ -134,12 +136,19 @@ function OneItem({ s, it }: { s: Session; it: Item }) {
   if (!type) return null;
   const t = templateOf(type.source.template);
   const update: Update = (p) => s.run('item.update', { itemId: it.id, ...p });
+  // Spotřebič (S1, S2) za přepínačem spotrebice: vlastní údaje místo označení N01.
+  const appliance = type.kind === 'appliance' && flag('spotrebice');
   return (
     <div data-testid="item-info">
-      <Section title="Kus" info="Označení kusu (N01…) do výpisu nábytku a popisky; typ má vlastní značku.">
-        <FurnitureFacts s={s} id={it.id} />
-      </Section>
+      {appliance ? (
+        <ApplianceFactsSection s={s} it={it} />
+      ) : (
+        <Section title="Kus" info="Označení kusu (N01…) do výpisu nábytku a popisky; typ má vlastní značku.">
+          <FurnitureFacts s={s} id={it.id} />
+        </Section>
+      )}
       <TypeSection s={s} type={type} update={update} />
+      {appliance && <ApplianceTypeSection s={s} type={type} />}
       <Section title="Rozměry kusu" info="Mění jen tento kus; typ a ostatní kusy zůstanou.">
         {t.params.map((spec) => (
           <ParamField

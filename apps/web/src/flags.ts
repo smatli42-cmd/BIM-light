@@ -33,6 +33,13 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
+    name: 'spotrebice',
+    description:
+      'vestavné spotřebiče S1–S3: šablony, údaje typu, spotřebič v přihrádce skříně, výkaz Spotřebiče',
+    owner: 'nabytek-spotrebice',
+    until: '2026-12-31',
+  },
+  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',

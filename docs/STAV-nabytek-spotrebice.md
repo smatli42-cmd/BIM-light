@@ -1,0 +1,81 @@
+# BIM-light – stav: vestavné spotřebiče S1–S3
+
+Zadání: `docs/navrh-editor-skrine.md` 7.2 bod 6 a tabulka etap 7.4 (schváleno 2026-12-13). Přepínač
+`?flags=spotrebice`, ukázka `?ukazka=spotrebice`. Formát dat se mění (SCHEMA +1 jedním commitem pro
+S1–S3), proto jeden náhled `nahledy/spotrebice` se všemi třemi etapami (hlídač dovolí v rozsahu jen jednu
+změnu SCHEMA, náhledy etap nad sebou by ji měly dvakrát).
+
+## Akceptační list S1 – spotřebič jako předmět
+
+Testy `appliance/appliance.test.ts`, scénář AI `ai/scenario-appliances.test.ts`.
+
+1. `item.place { template: 'oven' }` založí typ T1 *Trouba vestavná* (druh `appliance`, IFC
+   `IfcElectricAppliance.ELECTRICCOOKER`) a kus 595 × 570 × 595; typ nese niku š 560–568, v 585–595,
+   h min 550, čelo *vlastní*, přípojku 230 V.
+2. Devět šablon: trouba (T), mikrovlnka (MV), kompakt (KT), myčka (MY), lednice (LED), kávovar (KV), zásuvka
+   na ohřev (ZO), varná deska (kruhy), digestoř (čárkovaně). Každá má 3D tělesa a půdorysnou značku.
+3. Půdorys: obrys se zkratkou typu uprostřed; varná deska 4 kruhy (zóny jde změnit 1–6), digestoř všechny
+   čáry položkou *zakryté části* (čárkovaně). Zkratku jde přepsat v typu (`appliance.setType label`).
+4. `appliance.setType` změní výrobce, kód, niku, čelo a přípojky typu; nika min > max odmítne česky.
+5. `appliance.library` založí obecné typy 60 cm všech devíti druhů (bez výrobce); podruhé nic nezdvojí.
+6. Výkaz *Spotřebiče* (zdroj `appliances`): druh, označení typu, výrobce, kód, rozměr, nika, přípojky,
+   místnost, skříň; spotřebiče nejsou ve výpisu nábytku (N01…).
+7. Dotaz `appliance.list` vrátí kusy s druhem, typem, rozměrem, nikou a hláškou niky.
+
+## Akceptační list S2 – spotřebič v přihrádce skříně
+
+Testy `appliance/host.test.ts`, scénář AI `ai/scenario-appliances.test.ts`.
+
+1. `item.place { template: 'oven', host: { cabinetId, path } }` postaví troubu do přihrádky: střed šířky,
+   spodek na desce přihrádky, čelo v líci korpusu, natočení podle skříně; přihrádka nemá police, čelo *žádné*.
+2. Myčka (čelo *integrované*) dostane v přihrádce čelo *integrované* – dílec čela nábytku bez pantů skříně,
+   v pohledu značka sklopení (vrchol nahoře). Lednice (integrovaná, vyšší než 1 000 mm) má čelo na pantech vlevo.
+3. Kontrola niky: trouba v přihrádce světlé šířky 582 → „Přihrádka 1: trouba vestavná potřebuje niku
+   š 560–568 mm, má 582 mm“ (dotaz `appliance.list`, info box); vhodná nika = bez hlášky.
+4. Posun nebo změna skříně (posun, výška skříně) posune spotřebič s přihrádkou.
+5. Smazaná skříň: spotřebič zůstane volně na místě a příkaz vrátí upozornění „Spotřebič T1 zůstal volně
+   na místě – skříň A03 byla smazána“. Zaniklá přihrádka (sloučení) totéž.
+6. Pohled a řez: za dvířky nábytku (integrované čelo) je spotřebič čárkovaně jako zakryté dílce; bez čela
+   se kreslí jeho čelo pohledem.
+
+## Akceptační list S3 – varná deska a digestoř
+
+Testy `appliance/hob.test.ts`, scénář AI `ai/scenario-appliances.test.ts`.
+
+1. Varná deska položená na pracovní desku udělá výřez 560 × 490 (údaj typu) svázaný s předmětem (`source`)
+   a sedne horní plochou na desku (sklo 6 mm nad líc).
+2. Posun varné desky posune výřez, smazání ho odebere (mechanismus E4e beze změny).
+3. `appliance.placeHood { hobId }` dá digestoř nad varnou desku: osa na osu desky, spodek 650 mm nad
+   horní plochou varné desky (`clearance`), natočení stejné.
+4. Ukázka `?ukazka=spotrebice`: kuchyňská linka s troubou, myčkou s integrovaným čelem, varnou deskou
+   a digestoří; výkaz Spotřebiče.
+
+## Rozhodl Code (k potvrzení)
+
+1. Spotřebič je předmět (`Item`) s druhem typu `appliance` a IFC třídou `IfcElectricAppliance`; ve stromu
+   vrstev zůstává pod Nábytek › Předměty (kategorie `furniture`) – samostatná vrstva Spotřebiče až s Elektro.
+2. Druh spotřebiče = šablona (9 šablon). Údaje spotřebiče (nika, čelo, výrobce, kód, přípojky, zkratka) jsou
+   u typu v `ItemType.appliance`; výchozí hodnoty dává šablona.
+3. Zkratka v půdorysu je text uprostřed obrysu (výška písma 2,5 mm na papíře), ne tvar vlastní značky –
+   vlastní značka editorem jde dál, zkratka zůstane.
+4. Spotřebiče nemají označení N01 (výpis nábytku je nebere); ve výkazu Spotřebiče je označení typu (T1, MY1).
+5. Nika se kontroluje jen jako hláška (dotaz, info box), příkaz vložení neodmítne – jako průhyb police.
+6. Integrované čelo je dílec role dvířka (materiál a dekor dvířek), bez pantů skříně; značka v pohledu
+   podle druhu: myčka a zásuvka na ohřev sklopné (vrchol nahoře), lednice podle strany závěsu přihrádky.
+7. Digestoř není s varnou deskou svázaná – `appliance.placeHood` ji jen jednou postaví nad desku.
+8. 3D bez materiálů: role těla (`casing`), čela, ovládání, madla a skla mají jen barvu role (materiál jde
+   zvolit v typu).
+9. Ukázkový dům beze změny – spotřebiče jen ve scéně `spotrebice` (jako E4a–c: dům by změnil zlaté snímky
+   bez přepínače).
+10. Vysoký integrovaný spotřebič (nad 1 000 mm, lednice) dostane čelo na pantech vlevo, nízký (myčka) sklopné.
+11. Kopie skříně se spotřebičem: kopie spotřebiče jde do kopie přihrádky; kopie spotřebiče bez skříně stojí
+    volně.
+12. Skříňka pro myčku v ukázce je bez soklu (nika 600 × 834 až k podlaze) – čelo myčky jde k podlaze.
+
+## Známá omezení
+
+- Posun samotného spotřebiče v přihrádce se vrátí (poloha patří přihrádce); jinam ho přesuneš uvolněním
+  z přihrádky nebo `item.update host`.
+- Nika se počítá ze světlosti přihrádky a hloubky korpusu; vynechaná záda pro troubu zatím nejdou nastavit
+  jinak než smazáním zad skříně.
+- Lednice ve vysoké skříni potřebuje přihrádku 1 772–1 788 mm – nastav velikost přihrádky ručně.
