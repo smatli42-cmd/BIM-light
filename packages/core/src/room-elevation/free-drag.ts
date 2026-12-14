@@ -4,7 +4,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import { bindPoint } from '../division/divide.ts';
 import { rebindAt } from '../division/edit.ts';
-import { clipParam, freePoint, lineThrough, pointAt } from '../division/line.ts';
+import { clipParam, freePoint, lineThrough, pointAt, uEnd, uStart } from '../division/line.ts';
 import type { RunExtent } from '../division/segments.ts';
 import type { FreePoint } from '../division/types.ts';
 
@@ -22,14 +22,14 @@ export function freeDragPts(
     return { x: at.x + dx, y: at.y + dy };
   }) as [Vec2, Vec2];
   const inside = (m: Vec2) =>
-    m.x >= -EPS && m.x <= ext.length + EPS && m.y >= ext.vb - EPS && m.y <= ext.vt + EPS;
+    m.x >= uStart(ext) - EPS && m.x <= uEnd(ext) + EPS && m.y >= ext.vb - EPS && m.y <= ext.vt + EPS;
   if (moved.every(inside))
     return pts.map((x, i) => ({
       u: { from: x.u.from, d: rebindAt((moved[i] as Vec2).x, ext, x.u.from) },
       v: { from: x.v.from, d: rebindAt((moved[i] as Vec2).y, ext, x.v.from) },
     })) as [FreePoint, FreePoint];
   const l = lineThrough(moved[0], moved[1]);
-  const c = l && clipParam(l, { u0: 0, u1: ext.length, v0: ext.vb, v1: ext.vt });
+  const c = l && clipParam(l, { u0: uStart(ext), u1: uEnd(ext), v0: ext.vb, v1: ext.vt });
   if (!l || !c) return null;
   return [bindPoint(pointAt(l, c[0]), ext), bindPoint(pointAt(l, c[1]), ext)];
 }

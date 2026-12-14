@@ -69,18 +69,21 @@ function roomOfElevation(model: Model, elevationId: Id) {
 export function elevationParts(model: Model, elevationId: Id): ElevationPart[] {
   const x = roomOfElevation(model, elevationId);
   if (!x) return [];
-  return viewPanels(model, x.room, x.e).flatMap((panel) =>
-    panelParts(x.room, panel).map((pp) => ({
-      roomId: x.room.id,
-      panel,
-      wallId: panel.wallId as Id,
-      side: panel.side as FaceSide,
-      surface: faceKey(panel.wallId as Id, panel.side as FaceSide),
-      part: pp.part,
-      rects: pp.rects.map((r) => toRect(panel, r)),
-      rings: pp.rects.map((r) => tileRing(r).map((q) => toDrawing(panel, q))),
-    })),
-  );
+  // Výběr a úpravy myší zatím jen na líci stěny; díly podlahy a stropu (D3) se jen kreslí.
+  return viewPanels(model, x.room, x.e)
+    .filter((panel) => panel.place === 'wall')
+    .flatMap((panel) =>
+      panelParts(x.room, panel).map((pp) => ({
+        roomId: x.room.id,
+        panel,
+        wallId: panel.wallId as Id,
+        side: panel.side as FaceSide,
+        surface: faceKey(panel.wallId as Id, panel.side as FaceSide),
+        part: pp.part,
+        rects: pp.rects.map((r) => toRect(panel, r)),
+        rings: pp.rects.map((r) => tileRing(r).map((q) => toDrawing(panel, q))),
+      })),
+    );
 }
 
 /** Díl v bodě `at` (mm výkresu), nebo null. */

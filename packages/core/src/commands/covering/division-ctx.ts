@@ -4,6 +4,7 @@ import { cellAt } from '../../division/cells.ts';
 import { divisionAt } from '../../division/data.ts';
 import type { Target } from '../../division/divide.ts';
 import { faceExtents } from '../../division/extent.ts';
+import { flatExtent, isFlatKey } from '../../division/flat.ts';
 import { runLayout, type RunLayout } from '../../division/layout.ts';
 import { parseFaceKey } from '../../division/room.ts';
 import type { RunExtent } from '../../division/segments.ts';
@@ -21,7 +22,7 @@ export const GROUP = 'Povrchy';
 export const SURFACE: JsonSchema = {
   type: 'string',
   description:
-    'plocha: `wallId:strana` (líc stěny, strana ref / opp); podlaha a strop (`floor` / `ceiling`) až v etapě D3',
+    'plocha: `wallId:strana` (líc stěny, strana ref / opp), `floor` (podlaha, u = x, v = y v půdorysu) nebo `ceiling` (strop zespodu, v = −y); u podlahy a stropu start / end = levý / pravý okraj obálky, floor / ceiling = spodní / horní',
 };
 
 export const TARGET_PARAMS: Record<string, JsonSchema> = {
@@ -59,12 +60,14 @@ export interface FaceCtx {
 /** Plocha `surface` místnosti s dělením a rozměry úseků. */
 export function faceCtx(model: Model, roomId: Id, surface: string): FaceCtx {
   const room = roomOf(model, roomId);
-  if (surface === 'floor' || surface === 'ceiling')
-    fail('invalid-params', 'Dělení podlahy a stropu přijde v etapě D3; teď jen líc stěny (wallId:strana)');
-  const f = parseFaceKey(surface) ?? fail('invalid-params', `Plocha ${surface}: čekám wallId:strana`);
-  checkWall(model, f.wallId, f.side);
-  const exts = faceExtents(model, room, f.wallId, f.side);
-  if (!exts.length) fail('not-found', `Stěna ${f.wallId} (${f.side}) místnost neohraničuje`);
+  const f = isFlatKey(surface) ? null : parseFaceKey(surface);
+  if (!f && !isFlatKey(surface))
+    fail('invalid-params', `Plocha ${surface}: čekám wallId:strana, floor nebo ceiling`);
+  if (f) checkWall(model, f.wallId, f.side);
+  const flat = isFlatKey(surface) ? flatExtent(model, room, surface) : null;
+  const exts = f ? faceExtents(model, room, f.wallId, f.side) : flat ? [flat] : [];
+  if (!exts.length)
+    fail('not-found', f ? `Stěna ${f.wallId} (${f.side}) místnost neohraničuje` : 'Místnost není uzavřená');
   const division = divisionAt(room, surface);
   const cache = new Map<number, RunLayout>();
   const layout = (run: number) => {
@@ -73,7 +76,7 @@ export function faceCtx(model: Model, roomId: Id, surface: string): FaceCtx {
     cache.set(run, l);
     return l;
   };
-  return { room, key: surface, wallId: f.wallId, division, exts, layout };
+  return { room, key: surface, ...(f && { wallId: f.wallId }), division, exts, layout };
 }
 
 /** Cíl úpravy: díl (všechny jeho buňky), buňka / bod (díl pod ním, jinak jen buňka zóny), zóna. */

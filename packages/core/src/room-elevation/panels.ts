@@ -164,25 +164,26 @@ function wallPanels(model: Model, room: Room, tilings: readonly SurfaceTiling[],
   });
 }
 
-/** Panel podlahy / stropu ve druhé řadě s horní hranou v `top` a levou v `left`. */
+/** Panel podlahy / stropu (plochy celku i dílů dělení, D3) ve druhé řadě s horní hranou `top` a levou `left`. */
 function flatPanel(
-  s: CoveringSurface,
-  t: SurfaceTiling | undefined,
+  place: 'floor' | 'ceiling',
+  ss: readonly CoveringSurface[],
+  ts: readonly SurfaceTiling[],
   left: number,
   top: number,
 ): RoomElevationPanel {
-  const b = bounds(s.polygons);
-  const flipV = s.place === 'ceiling';
+  const b = bounds(ss.flatMap((s) => s.polygons));
+  const flipV = place === 'ceiling';
   return {
-    key: s.place,
+    key: place,
     mark: '',
-    place: s.place as 'floor' | 'ceiling',
+    place,
     box: { u0: b.u0, v0: b.v0, u1: b.u1, v1: b.v1 },
     dx: left - b.u0,
     dy: flipV ? top + b.v0 : top - b.v1,
     flipV,
-    surfaces: [s],
-    tilings: t ? [t] : [],
+    surfaces: ss,
+    tilings: ts,
     openings: [],
   };
 }
@@ -222,11 +223,13 @@ function computePanels(model: Model, room: Room, face: string | null, scale: num
   let left = 0;
   const surfaces = roomSurfaces(model, room);
   const flats = (['floor', 'ceiling'] as const).flatMap((place) => {
-    const t = tilings.find((x) => x.surface.place === place);
-    // Strop vždy (malba = množství barvy, rozhodnutí uživatele 2026-12-07 / D), podlaha s formátem dlaždic.
-    const s = place === 'ceiling' ? surfaces.find((x) => x.place === 'ceiling') : t?.surface;
-    if (!s || !s.polygons.length) return [];
-    const p = flatPanel(s, t, left, top);
+    const ts = tilings.filter((x) => x.surface.place === place);
+    // Strop vždy (malba = množství barvy, rozhodnutí uživatele 2026-12-07 / D), podlaha s formátem dlaždic
+    // nebo s dělením (D3: díly podlahy mají vlastní typ a spárořez).
+    const ss = surfaces.filter((x) => x.place === place && x.polygons.length);
+    const shown = place === 'ceiling' || ts.length || ss.some((x) => x.region);
+    if (!ss.length || !shown) return [];
+    const p = flatPanel(place, ss, ts, left, top);
     left += p.box.u1 - p.box.u0 + PANEL_GAP_MM * scale;
     return [p];
   });

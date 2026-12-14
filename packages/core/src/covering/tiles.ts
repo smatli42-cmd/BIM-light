@@ -36,7 +36,8 @@ const cache = new WeakMap<Model, Map<string, SurfaceTiling[]>>();
 
 /** Klíč posunu počátku spárořezu plochy (základ 14). */
 export function tileOriginKey(s: CoveringSurface): string | null {
-  if (s.place === 'floor' || s.place === 'ceiling') return s.place;
+  if (s.place === 'floor' || s.place === 'ceiling')
+    return s.region ? partOriginKey(s.place, s.region) : s.place;
   if (s.place === 'wall' && s.wallId && s.side)
     return s.region ? partOriginKey(`${s.wallId}:${s.side}`, s.region) : `${s.wallId}:${s.side}`;
   return null;

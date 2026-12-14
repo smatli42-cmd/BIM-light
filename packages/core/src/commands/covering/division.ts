@@ -4,7 +4,16 @@
 import { bindAt, bindPoint, divideGrid, divideTarget, type DividerSpec } from '../../division/divide.ts';
 import { rectsBox } from '../../division/layout.ts';
 import { freeLineAllowed } from '../../division/refs.ts';
-import { clipParam, fromFits, lineOf, lineThrough, paramOf, pointAt } from '../../division/line.ts';
+import {
+  clipParam,
+  fromFits,
+  lineOf,
+  lineThrough,
+  paramOf,
+  pointAt,
+  uEnd,
+  uStart,
+} from '../../division/line.ts';
 import type { RunExtent } from '../../division/segments.ts';
 import type { DividerAt } from '../../division/types.ts';
 import type { Id } from '../../ids/index.ts';
@@ -82,7 +91,7 @@ function freeSpec(
   // Přímka dvěma body; uložené body = její průsečíky s okrajem líce (bod za koncem líce = táž přímka).
   const through =
     lineThrough(pa, pb) ?? fail('invalid-params', 'Body šikmé čáry musí být od sebe aspoň 1 mm');
-  const cut = clipParam(through, { u0: 0, u1: ext.length, v0: ext.vb, v1: ext.vt });
+  const cut = clipParam(through, { u0: uStart(ext), u1: uEnd(ext), v0: ext.vb, v1: ext.vt });
   if (!cut) fail('invalid', 'Šikmá čára líc mine');
   const [ca, cb] = [pointAt(through, cut[0]), pointAt(through, cut[1])];
   const pts = [bindPoint(ca, ext), bindPoint(cb, ext)] as const;
@@ -112,7 +121,8 @@ function specOf(model: Model, c: FaceCtx, p: DivideParams, run: number, mid: { u
   const near = p.at ? (p.dir === 'v' ? p.at.v : p.at.u) : undefined;
   const line = lineOf({ dir: p.dir, at }, ext);
   const pos = line ? (p.dir === 'v' ? line.o.x : line.o.y) : NaN;
-  if (!(pos > 0 && pos < (p.dir === 'v' ? ext.length : ext.vt))) fail('invalid', 'Čára leží mimo plochu');
+  const [lo, hi] = p.dir === 'v' ? [uStart(ext), uEnd(ext)] : [ext.vb, ext.vt];
+  if (!(pos > lo && pos < hi)) fail('invalid', 'Čára leží mimo plochu');
   return { spec: { dir: p.dir, at } as DividerSpec, near };
 }
 

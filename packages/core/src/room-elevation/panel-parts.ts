@@ -2,10 +2,13 @@
 // v nad čistou podlahou) a hranice mezi různými díly (a mezi dílem a zónou) – pro kresbu, kóty, přichycení
 // a zásah myší. Čára uvnitř sloučeného dílu hranicí není.
 import type { CellRect } from '../division/cells.ts';
-import { divisionFor } from '../division/data.ts';
+import { divisionAt, divisionFor } from '../division/data.ts';
+import { boxExtent, flatTypeId } from '../division/flat.ts';
+import type { FaceSide } from '../covering/types.ts';
+import type { Id } from '../ids/index.ts';
 import { runExtent } from '../division/extent.ts';
 import { partRects, partsOn, rectsBox, runLayout, type RunLayout } from '../division/layout.ts';
-import type { DividerDir, DivisionPart } from '../division/types.ts';
+import type { DividerDir, DivisionPart, SurfaceDivision } from '../division/types.ts';
 import type { Seg } from '../division/segments.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Room } from '../room/types.ts';
@@ -36,24 +39,34 @@ export const panelRun = (p: RoomElevationPanel): number => Number(p.key.split('/
 
 const cache = new WeakMap<RoomElevationPanel, WeakMap<Room, RunLayout | null>>();
 
-/** Rozvržení dělení na panelu stěny (null u podlahy, stropu a líce bez dělení). */
+/** Dělení plochy panelu: líc stěny, nebo podlaha / strop (D3); null u panelu bez plochy. */
+export function panelDivision(room: Room, p: RoomElevationPanel): SurfaceDivision | null {
+  if (p.place !== 'wall') return divisionAt(room, p.place);
+  return p.wallId && p.side ? divisionFor(room, p.wallId, p.side) : null;
+}
+
+/** Rozvržení dělení na panelu (null u plochy bez dělení). */
 export function panelLayout(room: Room, p: RoomElevationPanel): RunLayout | null {
-  if (p.place !== 'wall' || !p.wallId || !p.side) return null;
+  const div = panelDivision(room, p);
+  if (!div) return null;
   const m = cache.get(p) ?? new WeakMap<Room, RunLayout | null>();
   cache.set(p, m);
   if (m.has(room)) return m.get(room) ?? null;
-  const div = divisionFor(room, p.wallId, p.side);
-  const ext = runExtent(room, p.wallId, p.side, p.box.u1, p.box.v0, p.box.v1, p.openings);
+  const ext =
+    p.place === 'wall'
+      ? runExtent(room, p.wallId as Id, p.side as FaceSide, p.box.u1, p.box.v0, p.box.v1, p.openings)
+      : boxExtent(p.box, flatTypeId(room, p.place));
   const l = div.dividers.length || div.parts.length ? runLayout(div, panelRun(p), ext) : null;
   m.set(room, l);
   return l;
 }
 
-/** Díly na panelu stěny (v pořadí dělení). */
+/** Díly na panelu (v pořadí dělení). */
 export function panelParts(room: Room, p: RoomElevationPanel): PanelPart[] {
   const l = panelLayout(room, p);
-  if (!l || !p.wallId || !p.side) return [];
-  return partsOn(divisionFor(room, p.wallId, p.side), l).flatMap((part) => {
+  const div = panelDivision(room, p);
+  if (!l || !div) return [];
+  return partsOn(div, l).flatMap((part) => {
     const rects = partRects(l, part.id);
     const box = rectsBox(rects);
     return box ? [{ part, rects, box }] : [];

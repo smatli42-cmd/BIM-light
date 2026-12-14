@@ -5,43 +5,66 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { boundingWalls } from '../room/bounding.ts';
-import { roomFloorShape } from '../room/floor.ts';
 import { roomInfo } from '../room/queries.ts';
 import type { Room } from '../room/types.ts';
 import type { Wall } from '../wall/types.ts';
 import { loopRuns } from './faces.ts';
 import { horizontalPlane } from './frame.ts';
 import { jambSurfaces } from './jambs.ts';
-import type { PlanePolygon } from './polygon.ts';
+import { tileRing, type CellRect } from '../division/cells.ts';
+import { divisionAt } from '../division/data.ts';
+import { flatExtent } from '../division/flat.ts';
+import { ownedRects, partRects, partsOn, runLayout } from '../division/layout.ts';
+import { flatShape, type FlatPlace, type FlatShape } from './flat-shape.ts';
+import { difference, intersectPolys, polygonsArea, unionRings, type PlanePolygon } from './polygon.ts';
 import type { CoveringSurface } from './surface-types.ts';
 import { faceHeights, faceOpenings, wallFaceSurfaces } from './wall-surfaces.ts';
 
 const cache = new WeakMap<Model, Map<Id, CoveringSurface[]>>();
 
-const flipY = (pts: readonly Vec2[]) => pts.map((p) => ({ x: p.x, y: -p.y })).reverse();
-
+/** Plocha podlahy / stropu `shape` (bez dílu = zbytek po dílech, s dílem = díl ořízlý obrysem). */
 function flatSurface(
   room: Room,
-  place: 'floor' | 'ceiling',
-  shape: { outline: readonly Vec2[]; holes: readonly (readonly Vec2[])[]; area: number; perimeter: number },
-  z: number,
+  place: FlatPlace,
+  shape: FlatShape,
+  polygons: readonly PlanePolygon[],
+  part?: { id: string; typeId: Id | null },
 ): CoveringSurface {
   const up = place === 'floor';
-  const poly: PlanePolygon = up
-    ? { outer: shape.outline, holes: shape.holes }
-    : { outer: flipY(shape.outline), holes: shape.holes.map(flipY) };
+  const whole = (up ? room.coverings?.floor : room.coverings?.ceiling) ?? null;
+  const area = polygons.length === 1 && polygons[0] === shape.poly ? shape.area : polygonsArea(polygons);
   return {
-    id: `${room.id}/${place}`,
+    id: part ? `${room.id}/${place}#${part.id}` : `${room.id}/${place}`,
     roomId: room.id,
     storeyId: room.storeyId,
     place,
-    typeId: (up ? room.coverings?.floor : room.coverings?.ceiling) ?? null,
-    polygons: [poly],
-    frame: horizontalPlane(z, up),
-    area: shape.area,
-    length: up ? shape.perimeter : 0,
+    ...(part && { region: part.id }),
+    typeId: part ? part.typeId : whole,
+    polygons,
+    frame: horizontalPlane(shape.z, up),
+    area,
+    // Sokl po obvodu nese plocha bez dílu (díly sokl nedělí – zůstává podle místnosti).
+    length: up && !part ? shape.perimeter : 0,
     openings: [],
   };
+}
+
+/** Podlaha nebo strop: díly dělení (D3) jsou samostatné plochy s vlastním typem a spárořezem. */
+function flatSurfaces(model: Model, room: Room, place: FlatPlace): CoveringSurface[] {
+  const shape = flatShape(model, room, place);
+  if (!shape) return [];
+  const whole = [shape.poly];
+  const div = divisionAt(room, place);
+  const ext = div.parts.length ? flatExtent(model, room, place) : null;
+  if (!ext) return [flatSurface(room, place, shape, whole)];
+  const l = runLayout(div, 0, ext);
+  const ring = (r: CellRect): Vec2[] => [...tileRing(r)];
+  const parts = partsOn(div, l).flatMap((p) => {
+    const polygons = intersectPolys(whole, unionRings(partRects(l, p.id).map(ring)));
+    return polygons.length ? [flatSurface(room, place, shape, polygons, p)] : [];
+  });
+  const rest = difference(whole, ownedRects(l).map(ring));
+  return [flatSurface(room, place, shape, rest), ...parts];
 }
 
 function compute(model: Model, room: Room): CoveringSurface[] {
@@ -66,9 +89,9 @@ function compute(model: Model, room: Room): CoveringSurface[] {
   });
   return [
     // Podlaha i pod otvory dveří (proužky v otvorech); obvod (sokl) zůstává podle místnosti.
-    flatSurface(room, 'floor', { ...roomFloorShape(model, room, g), perimeter: g.perimeter }, floorZ),
+    ...flatSurfaces(model, room, 'floor'),
     ...wallSurfaces,
-    flatSurface(room, 'ceiling', g, floorZ + g.height),
+    ...flatSurfaces(model, room, 'ceiling'),
   ];
 }
 

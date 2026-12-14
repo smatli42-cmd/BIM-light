@@ -1,5 +1,6 @@
 // Kresba pohledu: vše se počítá z modelu (základ 4). Styl mění jen vzhled (základ 26),
 // měřítko jen tloušťky čar (základ 29) – ty ale určí až vykreslení přes tabulku per.
+import { drawFloorParts } from '../covering/draw-floor-parts.ts';
 import { findWall } from '../wall/queries.ts';
 import { drawDimension } from '../dimension/draw.ts';
 import { dimensionProblem } from '../dimension/measure.ts';
@@ -202,6 +203,7 @@ export function drawView(input: Model, viewId: Id, options: DrawOptions = {}): D
     ...part('item', () => drawItems(model, view, log)),
     ...part('worktop', () => drawWorktops(model, view, log)),
     ...part('room', () => drawTileJoints(model, view, log)),
+    ...part('room', () => drawFloorParts(model, view, log)),
     ...part('slab', () => drawPlanSurfacePatterns(model, view, log)),
     ...part('wall', () => drawWalls(model, view, merge, structure)),
     // Záplaty rekonstrukce kryjí celou tloušťku stěny – jen při zobrazení celé skladby.

@@ -6,7 +6,7 @@ import { components, neighbours } from './adjacency.ts';
 import { cellAt, tileCentre } from './cells.ts';
 import { nextDividerId, nextPartId } from './data.ts';
 import { runLayout, type RunLayout } from './layout.ts';
-import { clipParam, lineOf, pointAt, type Line } from './line.ts';
+import { clipParam, lineOf, pointAt, uEnd, uStart, type Line } from './line.ts';
 import { endRef, EPS, hitParam, type RunExtent, type Seg } from './segments.ts';
 import { settle } from './settle.ts';
 import type { Divider, DividerAt, DividerDir, DivisionPart, FreePoint, SurfaceDivision } from './types.ts';
@@ -42,7 +42,7 @@ function segAtParam(segs: readonly Seg[], line: Line, t: number): Seg | undefine
 
 /** Úseky, kde přímka `line` prochází buňkami `set`, s odkazy na čáry na koncích. */
 export function crossings(l: RunLayout, set: ReadonlySet<number>, line: Line): Interval[] {
-  const c = clipParam(line, { u0: 0, u1: l.ext.length, v0: l.ext.vb, v1: l.ext.vt });
+  const c = clipParam(line, { u0: uStart(l.ext), u1: uEnd(l.ext), v0: l.ext.vb, v1: l.ext.vt });
   if (!c) return [];
   const hits = l.segs.map((s) => hitParam(line, s)).filter((t): t is number => t !== null);
   const all = [c[0], c[1], ...hits.filter((t) => t > c[0] + EPS && t < c[1] - EPS)].sort((a, b) => a - b);
@@ -170,9 +170,10 @@ export function divideTarget(
 export function bindAt(dir: 'v' | 'h', pos: number, ext: RunExtent): DividerAt {
   const r = (x: number) => Math.round(x * 10) / 10;
   // Bod těsně za okrajem (zaokrouhlení) nesmí dát zápornou vzdálenost od konce líce nebo podlahy.
-  if (dir === 'h') return { from: 'floor', d: Math.max(0, r(pos)) };
-  if (pos <= ext.length / 2) return { from: 'start', d: Math.max(0, r(pos)) };
-  return { from: 'end', d: Math.max(0, r(ext.length - pos)) };
+  if (dir === 'h') return { from: 'floor', d: Math.max(0, r(pos - (ext.vo ?? 0))) };
+  const u = pos - uStart(ext);
+  if (u <= ext.length / 2) return { from: 'start', d: Math.max(0, r(u)) };
+  return { from: 'end', d: Math.max(0, r(ext.length - u)) };
 }
 
 /** Bod šikmé čáry s vazbou: vodorovně k bližšímu konci líce, výška od podlahy. */

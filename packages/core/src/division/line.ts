@@ -7,6 +7,10 @@ import type { DividerAt, DividerDir, FreePoint } from './types.ts';
 /** Rozměry úseku plochy: délka u, spodek a vršek v, polohy otvorů (`opening:<id>:left`, `sill:<id>`…). */
 export interface LineFrame {
   readonly length: number;
+  /** Začátek u (líc 0; podlaha a strop levý okraj obálky v rovině plochy, D3). */
+  readonly uo?: number;
+  /** Počátek vazby `floor` (líc 0 = čistá podlaha; podlaha a strop spodní okraj obálky, D3). */
+  readonly vo?: number;
   readonly vb: number;
   readonly vt: number;
   readonly refs?: Readonly<Record<string, number>>;
@@ -18,14 +22,19 @@ export interface Line {
   readonly d: Vec2;
 }
 
+/** Začátek a konec úseku v u. */
+export const uStart = (f: LineFrame): number => f.uo ?? 0;
+export const uEnd = (f: LineFrame): number => (f.uo ?? 0) + f.length;
+
 /** Poloha z vazby: u (svislá) nebo v (vodorovná); NaN = odkaz na otvor, který na úseku není. */
 export function refPos(at: DividerAt, f: LineFrame): number {
   switch (at.from) {
     case 'start':
+      return uStart(f) + at.d;
     case 'floor':
-      return at.d;
+      return (f.vo ?? 0) + at.d;
     case 'end':
-      return f.length - at.d;
+      return uEnd(f) - at.d;
     case 'ceiling':
       return f.vt - at.d;
     default: {

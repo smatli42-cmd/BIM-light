@@ -133,4 +133,29 @@ describe('AI scénář: dělení ploch', () => {
     expect(upper.area).toBeCloseTo((length * 350) / 1e6, 1);
     expect(upper.shape).toBe('polygon');
   });
+
+  it('navrh-deleni-ploch D3: koupelna – v podlaze pás sprchy 900 u pravého okraje jinou dlažbou, m² z dotazu', () => {
+    const c = start();
+    room(c);
+    const [roomId] = c.ai.call<string[]>('room.create', {
+      storeyId: c.storeyId,
+      point: { x: 3000, y: 2000 },
+    });
+    c.ai.call('covering.assign', { roomId, place: 'floor', typeId: 'cov-floor-tiles-600' });
+    const floor = { roomId, surface: 'floor' };
+    const created = c.ai.call<string[]>('covering.divide', {
+      ...floor,
+      zone: 0,
+      dir: 'v',
+      d: 900,
+      from: 'end',
+    });
+    c.ai.call('covering.setPart', { ...floor, partId: must(created[2]), typeId: 'cov-tiling-300x600' });
+    const r = must(
+      c.ai.call<{ runs: { v0: number; v1: number; parts: Part[] }[] }>('covering.division', floor).runs[0],
+    );
+    const shower = must(r.parts.find((p) => p.typeId === 'cov-tiling-300x600'));
+    // Pás 900 × hloubka místnosti (obálka podlahy v půdorysu).
+    expect(shower.area).toBeCloseTo((900 * (r.v1 - r.v0)) / 1e6, 1);
+  });
 });

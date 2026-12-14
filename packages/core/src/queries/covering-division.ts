@@ -2,6 +2,8 @@
 // (podpis, zóna, vlastník) a díly s obálkou, m², typem a sousedy – AI vidí, co může sloučit a čím rozdělit.
 import { faceCtx } from '../commands/covering/division-ctx.ts';
 import { roomSurfaces } from '../covering/surfaces.ts';
+import type { CoveringSurface } from '../covering/surface-types.ts';
+import { isFlatKey } from '../division/flat.ts';
 import { neighbours } from '../division/adjacency.ts';
 import { partOriginKey } from '../division/data.ts';
 import type { SurfaceDivision } from '../division/types.ts';
@@ -57,9 +59,10 @@ type TypeName = (id: string | null) => string | null;
 function runInfo(m: Model, roomId: string, key: string, l: RunLayout, typeName: TypeName) {
   const room = m.rooms[roomId];
   const [wallId, side] = key.split(':');
-  const surfaces = room
-    ? roomSurfaces(m, room).filter((s) => s.wallId === wallId && s.side === side && (s.run ?? 0) === l.run)
-    : [];
+  // Podlaha a strop (D3): plochy místa `floor` / `ceiling`; líc: stěna, strana a úsek.
+  const mine = (s: CoveringSurface) =>
+    isFlatKey(key) ? s.place === key : s.wallId === wallId && s.side === side && (s.run ?? 0) === l.run;
+  const surfaces = room ? roomSurfaces(m, room).filter(mine) : [];
   const nb = neighbourMap(l);
   const div = room?.coverings?.divisions?.[key];
   const zoneType = (z: number) => l.ext.bands.find((b) => b.index === z)?.typeId ?? null;

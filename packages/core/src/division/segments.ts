@@ -10,6 +10,8 @@ import {
   paramOf,
   pointAt,
   refPos,
+  uEnd,
+  uStart,
   type Line,
   type LineFrame,
 } from './line.ts';
@@ -37,7 +39,7 @@ export interface Seg {
 
 export const EPS = 0.5;
 
-const box = (ext: RunExtent) => ({ u0: 0, u1: ext.length, v0: ext.vb, v1: ext.vt });
+const box = (ext: RunExtent) => ({ u0: uStart(ext), u1: uEnd(ext), v0: ext.vb, v1: ext.vt });
 
 /** Přímka úsečky. */
 export function segLine(s: Seg): Line {
@@ -60,7 +62,9 @@ function segOf(id: string, dir: DividerDir, l: Line, a: number, b: number): Seg 
 export function zoneSegs(ext: RunExtent): Seg[] {
   return ext.bands
     .filter((b) => b.v1 > ext.vb + EPS && b.v1 < ext.vt - EPS)
-    .map((b) => segOf(`z${b.index}`, 'h', { o: { x: 0, y: b.v1 }, d: { x: 1, y: 0 } }, 0, ext.length));
+    .map((b) =>
+      segOf(`z${b.index}`, 'h', { o: { x: 0, y: b.v1 }, d: { x: 1, y: 0 } }, uStart(ext), uEnd(ext)),
+    );
 }
 
 /** Poloha svislé / vodorovné čáry (u svislé, v vodorovné); u šikmé NaN. */
@@ -81,7 +85,7 @@ function dividerSeg(d: Divider, ext: RunExtent, lines: ReadonlyMap<string, Line>
   if (!l) return null;
   if (d.dir !== 'free') {
     const pos = d.dir === 'v' ? l.o.x : l.o.y;
-    const [min, max] = d.dir === 'v' ? [0, ext.length] : [ext.vb, ext.vt];
+    const [min, max] = d.dir === 'v' ? [uStart(ext), uEnd(ext)] : [ext.vb, ext.vt];
     if (!(pos > min + EPS && pos < max - EPS)) return null;
   }
   const c = clipParam(l, box(ext));

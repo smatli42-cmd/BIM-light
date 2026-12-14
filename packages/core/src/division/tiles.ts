@@ -3,7 +3,7 @@
 // čáry nekříží – průsečíky jsou uzly mřížky). Sousedství = společná hrana kladné délky, s úsečkou, která
 // na ní leží (null = nic nedělí). Bez šikmých čar jsou políčka obdélníky jako v D1.
 import type { Vec2 } from '../geometry/index.ts';
-import { clipParam, crossParam, pointAt, sideOf } from './line.ts';
+import { clipParam, crossParam, pointAt, sideOf, uEnd, uStart } from './line.ts';
 import { EPS, segLine, type RunExtent, type Seg } from './segments.ts';
 
 /** Políčko: obálka (u0…v1) a u kusu rozříznutého šikmou čarou i obrys `poly` (proti směru hodinek). */
@@ -177,8 +177,8 @@ function crossings(segs: readonly Seg[]): Vec2[] {
 export function computeTiles(segs: readonly Seg[], ext: RunExtent): TileSet {
   const ends = segs.flatMap((s) => [s.p, s.q]);
   const nodes = [...ends, ...crossings(segs)];
-  const xs = stops([0, ext.length, ...nodes.map((p) => p.x)]).filter(
-    (x) => x >= -EPS && x <= ext.length + EPS,
+  const xs = stops([uStart(ext), uEnd(ext), ...nodes.map((p) => p.x)]).filter(
+    (x) => x >= uStart(ext) - EPS && x <= uEnd(ext) + EPS,
   );
   const ys = stops([ext.vb, ext.vt, ...nodes.map((p) => p.y)]).filter(
     (y) => y >= ext.vb - EPS && y <= ext.vt + EPS,
