@@ -15,7 +15,6 @@ import {
   type Model,
   type Vec2,
 } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import { itemDefaults } from '../../session/item-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
@@ -51,7 +50,6 @@ export class ItemTool implements Tool {
 
   /** Skříň pod bodem, když nástroj vkládá spotřebič s vestavnou nikou (jinak undefined). */
   private cabinetAt(at: Vec2): string | undefined {
-    if (!flag('spotrebice')) return undefined;
     const { type, template } = this.spec();
     const niche = (type?.appliance ?? templateOf(template).appliance)?.niche;
     return niche ? cabinetsAt(this.s.model, this.s.view, at)[0] : undefined;

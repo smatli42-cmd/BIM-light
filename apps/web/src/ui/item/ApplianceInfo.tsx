@@ -1,4 +1,4 @@
-// Spotřebič v info boxu (STAV-nabytek-spotrebice S1, S2; za přepínačem spotrebice): druh, místnost, skříň
+// Spotřebič v info boxu (STAV-nabytek-spotrebice S1, S2): druh, místnost, skříň
 // a hláška niky, údaje typu (zkratka, výrobce, kód, nika, čelo, přípojky) a uvolnění z přihrádky. Vše jde
 // příkazy appliance.setType a item.update – stejně jako AI.
 import {

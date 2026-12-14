@@ -1,4 +1,4 @@
-// Vestavné spotřebiče S1–S2 (STAV-nabytek-spotrebice, přepínač spotrebice): klik na troubu ve scéně ukáže
+// Vestavné spotřebiče S1–S2 (STAV-nabytek-spotrebice, zapnuto natrvalo 2026-12-14): klik na troubu ve scéně ukáže
 // v info boxu druh, skříň a údaje typu; širší skříňka vyvolá hlášku niky; Uvolnit z přihrádky ji odpojí.
 // Připomínky 2026-12-14: Duplikovat typ dá kusu kopii typu; nástroj Předmět se spotřebičem vloží do skříňky;
 // trouba vložená v editoru skříně je vidět v jeho kresbě a klik na ni vybere přihrádku s panelem Spotřebič.
@@ -26,7 +26,7 @@ async function selectOven(page: Page) {
 test('STAV-nabytek-spotrebice S1 7, S2 3: info box trouby – skříň, hláška niky, uvolnění z přihrádky', async ({
   page,
 }) => {
-  await openFlag(page, '&flags=spotrebice&ukazka=spotrebice');
+  await openFlag(page, '&ukazka=spotrebice');
   const oven = await selectOven(page);
   await expect(page.getByTestId('appliance-cabinet')).toContainText('přihrádka 1');
   await expect(page.getByTestId('appliance-maker')).toHaveValue('Výrobce A');
@@ -42,7 +42,7 @@ test('STAV-nabytek-spotrebice S1 7, S2 3: info box trouby – skříň, hláška
 test('STAV-nabytek-spotrebice P1, P2: Duplikovat typ dá kusu T2; mikrovlnka klikem do skříňky', async ({
   page,
 }) => {
-  await openFlag(page, '&flags=spotrebice&ukazka=spotrebice');
+  await openFlag(page, '&ukazka=spotrebice');
   await selectOven(page);
   await page.getByTestId('item-type-duplicate').click();
   await expect(page.getByTestId('item-type-mark')).toHaveValue('T2');
@@ -67,7 +67,7 @@ test('STAV-nabytek-spotrebice P1, P2: Duplikovat typ dá kusu T2; mikrovlnka kli
 test('STAV-nabytek-spotrebice E1, E3: trouba vložená do přihrádky v editoru je vidět v kresbě editoru', async ({
   page,
 }) => {
-  await openFlag(page, '&flags=spotrebice');
+  await openFlag(page);
   await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
   const storeyId = await page.evaluate(() => window.__bim!.storeyId());
   await run(page, 'cabinet.create', {

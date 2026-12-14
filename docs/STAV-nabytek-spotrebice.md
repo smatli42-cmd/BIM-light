@@ -1,7 +1,10 @@
 # BIM-light – stav: vestavné spotřebiče S1–S3
 
-Zadání: `docs/navrh-editor-skrine.md` 7.2 bod 6 a tabulka etap 7.4 (schváleno 2026-12-13). Přepínač
-`?flags=spotrebice`, ukázka `?ukazka=spotrebice`. Formát dat se mění (SCHEMA +1 jedním commitem pro
+**Schváleno uživatelem 2026-12-14** („Schvaluji S1–S3“, i Rozhodl Code 1–21); přepínač `spotrebice` zapnut
+natrvalo (i Duplikovat typ).
+
+Zadání: `docs/navrh-editor-skrine.md` 7.2 bod 6 a tabulka etap 7.4 (schváleno 2026-12-13). Ukázka
+`?ukazka=spotrebice`. Formát dat se mění (SCHEMA +1 jedním commitem pro
 S1–S3), proto jeden náhled `nahledy/spotrebice` se všemi třemi etapami (hlídač dovolí v rozsahu jen jednu
 změnu SCHEMA, náhledy etap nad sebou by ji měly dvakrát).
 
@@ -81,7 +84,7 @@ Testy `appliance/followups.test.ts`, `appliance/host.test.ts` (SP-1), e2e `spotr
    vypnutá ve všech stylech, editor ji zapíná – výkresy projektu se nemění.
 5. Půdorysné značky beze změny.
 
-## Rozhodl Code (k potvrzení)
+## Rozhodl Code (potvrzeno uživatelem 2026-12-14)
 
 1. Spotřebič je předmět (`Item`) s druhem typu `appliance` a IFC třídou `IfcElectricAppliance`; ve stromu
    vrstev zůstává pod Nábytek › Předměty (kategorie `furniture`) – samostatná vrstva Spotřebiče až s Elektro.

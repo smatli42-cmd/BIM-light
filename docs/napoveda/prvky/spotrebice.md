@@ -7,10 +7,9 @@ nastroje: []
 skupiny: []
 ---
 **Vestavný spotřebič** je předmět volného nábytku druhu *spotřebič*: trouba, mikrovlnka, kompaktní trouba,
-myčka, lednice, kávovar, zásuvka na ohřev, varná deska a digestoř. Zatím zkušebně za přepínačem
-`?flags=spotrebice`.
+myčka, lednice, kávovar, zásuvka na ohřev, varná deska a digestoř.
 
-Vyzkoušej ve scéně [Spotřebiče](ukazka:spotrebice) (s přepínačem): kuchyňská linka s troubou nad zásuvkou,
+Vyzkoušej ve scéně [Spotřebiče](ukazka:spotrebice): kuchyňská linka s troubou nad zásuvkou,
 myčkou s integrovaným čelem, varnou deskou na pracovní desce a samostatnou digestoří.
 
 ## Jak vložit

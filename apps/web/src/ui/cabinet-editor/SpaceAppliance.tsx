@@ -1,8 +1,7 @@
-// Spotřebič v přihrádce v editoru skříně (STAV-nabytek-spotrebice S2; za přepínačem spotrebice): který
+// Spotřebič v přihrádce v editoru skříně (STAV-nabytek-spotrebice S2): který
 // spotřebič v přihrádce stojí, hláška niky a vložení spotřebiče (item.place s host – stejně jako AI).
 // Nabídka = typy spotřebičů s nikou v projektu, jinak šablony (typ se založí).
 import { allApplianceFacts, ITEM_TEMPLATES, templateOf, type Cabinet, type GridPath } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 
@@ -21,7 +20,6 @@ function choices(s: Session): { value: string; label: string }[] {
 }
 
 export function SpaceAppliance({ s, c, path }: { s: Session; c: Cabinet; path: GridPath }) {
-  if (!flag('spotrebice')) return null;
   const here = allApplianceFacts(s.model).filter(
     (f) => f.cabinetId === c.id && same(s.model.items[f.id]?.host?.path ?? [-1], path),
   );

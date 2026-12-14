@@ -8,7 +8,6 @@ import { Num, Seg } from '../stair/StairFields.tsx';
 import { Txt } from '../cabinet/fields.tsx';
 import { openSymbolEditor } from './symbol-editor-state.ts';
 import { FurnitureFacts } from '../furniture/FurnitureFacts.tsx';
-import { flag } from '../../flags.ts';
 import { ApplianceFactsSection, ApplianceTypeSection } from './ApplianceInfo.tsx';
 
 const OPTION_NAMES: Readonly<Record<string, string>> = {
@@ -86,15 +85,13 @@ function TypeSection(props: { s: Session; type: ItemType; itemId: string; update
       >
         {`Upravit značku…${type.planSymbols ? ' (vlastní)' : ''}`}
       </button>
-      {flag('spotrebice') && (
-        <button
-          data-testid="item-type-duplicate"
-          title="Kopie typu s dalším označením; kus ji hned dostane – pak ji přejmenuj a uprav"
-          onClick={() => s.run('itemType.duplicate', { typeId: type.id, itemIds: [props.itemId] })}
-        >
-          Duplikovat typ
-        </button>
-      )}
+      <button
+        data-testid="item-type-duplicate"
+        title="Kopie typu s dalším označením; kus ji hned dostane – pak ji přejmenuj a uprav"
+        onClick={() => s.run('itemType.duplicate', { typeId: type.id, itemIds: [props.itemId] })}
+      >
+        Duplikovat typ
+      </button>
       {sameTemplate.length > 1 && (
         <label>
           Typ kusu
@@ -146,8 +143,8 @@ function OneItem({ s, it }: { s: Session; it: Item }) {
   if (!type) return null;
   const t = templateOf(type.source.template);
   const update: Update = (p) => s.run('item.update', { itemId: it.id, ...p });
-  // Spotřebič (S1, S2) za přepínačem spotrebice: vlastní údaje místo označení N01.
-  const appliance = type.kind === 'appliance' && flag('spotrebice');
+  // Spotřebič (S1, S2): vlastní údaje místo označení N01.
+  const appliance = type.kind === 'appliance';
   return (
     <div data-testid="item-info">
       {appliance ? (

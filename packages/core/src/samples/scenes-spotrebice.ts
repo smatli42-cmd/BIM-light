@@ -63,8 +63,8 @@ export const APPLIANCES_SCENE: Sample = {
   date: '2026-12-14',
   description:
     'Kuchyňská linka: trouba nad zásuvkou (typ T1 s výrobcem), myčka s integrovaným čelem, varná deska ' +
-    'na pracovní desce s výřezem a samostatná digestoř 650 mm nad pracovní deskou (čárkovaně). Zkus ' +
-    '(s ?flags=spotrebice): klikni na troubu – info box ukáže druh, niku a skříň; Duplikovat typ dá troubě ' +
+    'na pracovní desce s výřezem a samostatná digestoř 650 mm nad pracovní deskou (čárkovaně). Zkus: ' +
+    'klikni na troubu – info box ukáže druh, niku a skříň; Duplikovat typ dá troubě ' +
     'vlastní typ T2 k přejmenování; rozšiř skříňku s troubou – objeví se hláška niky; smaž ji – trouba ' +
     'zůstane volně stát s upozorněním. Nástrojem Předmět (trouba) klikni do skříňky – náhled ukáže přihrádku. ' +
     'Posuň varnou desku – výřez jde s ní, digestoř stojí. Pohled Linka: myčka za čelem čárkovaně. ' +

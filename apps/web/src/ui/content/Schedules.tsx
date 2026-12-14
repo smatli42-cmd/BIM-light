@@ -1,7 +1,6 @@
 // Obsah → Projekt → Výkazy (koncepce rozhraní, část 4 „výpisy“; plán stěn Z8): seznam výkazů projektu,
 // klik otevře výkaz v okně, ve kterém se pracuje (záložka okna), „+ Nový výkaz“ vytvoří výkaz ze zvoleného zdroje.
 import { SCHEDULE_SOURCE_DEFS, SCHEDULE_SOURCES, type ScheduleSource } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
@@ -37,7 +36,7 @@ export function Schedules({ s }: { s: Session }) {
           value={source}
           onChange={(e) => setSource(e.currentTarget.value as ScheduleSource)}
         >
-          {SCHEDULE_SOURCES.filter((k) => k !== 'appliances' || flag('spotrebice')).map((k) => (
+          {SCHEDULE_SOURCES.map((k) => (
             <option key={k} value={k}>
               {SCHEDULE_SOURCE_DEFS[k].label}
             </option>
