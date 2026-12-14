@@ -175,8 +175,15 @@ za umyvadlem).
 - **Podlaha a strop** (pás sprchy, pás podhledu u okna): stejné dělení, plocha `floor` / `ceiling`. Svislá
   čára se měří od levého / pravého okraje obálky podlahy, vodorovná od spodního / horního; strop se počítá
   při pohledu zespodu jako ve výkresu obkladu (spodní okraj = severní stěna). Díl se ořízne obrysem místnosti
-  (tvar L), má vlastní typ a spárořez; v půdorysu je hranice dílu tenkou čarou. Zatím příkazem (AI), nástroj
-  myší v půdorysu přijde.
+  (tvar L), má vlastní typ a spárořez; v půdorysu je hranice dílu tenkou čarou.
+- **Podlaha myší** (zkušebně, adresa s `?flags=d3b`): v půdorysu vyber místnost (razítko) a v info boxu
+  › Povrchy › **Dělit podlahu** zvol **Svisle**, **Vodorovně** nebo **Šikmo** – ovládání je stejné jako ve
+  výkresu: klik do dílu = čára přes díl, **Shift** přes celou podlahu, **mezerník** přepne směr, přichytí se na
+  spáry dlažby, rohy místnosti (i vnitřní roh L), hrany dílů a stěny. Klik do dílu podlahy ve vybrané
+  místnosti ho vybere (info box ukáže Díl plochy – typ, m², Rozdělit, Sloučit, Zrušit dělení), **Shift+klik**
+  přidá další, klik na dělicí čáru ji vybere, **Delete** smaže čáru nebo zruší dělení (místnost zůstane).
+  Ve **výkresu obkladu** jde stejně vybrat, obarvit štětcem a dělit díl podlahy i **stropu** (strop jen tady –
+  v půdorysu není vidět, jako výkres podhledů). Vyzkoušej na ukázce [dělení podlahy](ukazka:deleni-podlahy).
 - Pro AI: `covering.divide` (dir, d + from nebo bod at, cíl part / cell / zone, extent surface),
   `covering.divideGrid`, `covering.mergeParts`, `covering.setPart`, `covering.unmergePart`,
   `covering.moveDivider`, `covering.removeDivider`; co kde je, ukáže dotaz `covering.division` (díly, buňky,

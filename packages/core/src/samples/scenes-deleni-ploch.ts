@@ -133,8 +133,10 @@ export const FLOOR_DIVISION_SCENE: Sample = {
     'Koupelna s rozdělenou podlahou (pás sprchy 900 mm u pravého okraje mozaikou, zbytek dlažba 600) a stropem ' +
     '(pás 600 mm u severní stěny). Zkus: v půdorysu je hranice dílu podlahy tenkou čarou a díl má vlastní ' +
     'spárořez; Obsah → Projekt → Výkresy obkladu → rozvinutý pohled – panel podlahy a stropu dole ukazuje ' +
-    'díly; výkaz úprav má podlahu po typech. Dělit podlahu a strop jde zatím příkazem (AI: covering.divide ' +
-    's plochou floor / ceiling); nástroj myší přijde v další etapě.',
+    'díly; výkaz úprav má podlahu po typech. S ?flags=d3b (D3b) myší: vyber koupelnu (razítko) › info box › ' +
+    'Povrchy › Dělit podlahu svisle / vodorovně / šikmo (mezerník = směr, Shift = přes celou podlahu, ' +
+    'přichytí se na spáry a rohy); klik do dílu podlahy ve vybrané místnosti ho vybere (Shift+klik další → ' +
+    'Sloučit, Delete zruší dělení). Ve výkresu obkladu jde stejně vybrat a dělit díl podlahy i stropu.',
   build(c) {
     const { bath, mosaic } = richBath(c);
     const floor = { roomId: bath.id, surface: 'floor' };

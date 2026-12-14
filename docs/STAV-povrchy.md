@@ -402,6 +402,15 @@ Výkres obkladu:
   Dělit svisle (X) / vodorovně (Shift+X) / šikmo (Alt+X). D3 podlaha a strop: příkazy, výkazy, kresba.
   Rozhodl Code v `navrh-deleni-ploch.md` část 7 potvrzeno. Další: D3b (nástroj myší pro podlahu a strop).
 
+- **D3b – dělení podlahy a stropu myší** (2026-12-14, za `?flags=d3b`, ukázka `deleni-podlahy`). Rozhodl Code
+  (k potvrzení): 1) v půdorysu tři ikony **Dělit podlahu** v info boxu místnosti › Povrchy (X je v půdorysu
+  Rozdělit stěnu; Revit má Split Face v Modify bez vlastní klávesy), nástroj pracuje ve vybrané místnosti,
+  mezerník / Shift / Alt jako ve výkresu; 2) strop se dělí jen ve výkresu obkladu (Revit ho dělí v pohledu
+  podhledů, ten nemáme); 3) klik do dílu podlahy vybrané místnosti má přednost před deskou pod ní, Delete
+  s vybraným dílem nebo čárou nesmaže místnost; 4) přichycení podlahy: spáry, rohy obrysu (i vnitřní roh L),
+  hrany dílů, okraje, jinak přichytávání půdorysu; 5) vazba čáry podlahy / stropu v panelu: od levého /
+  pravého / spodního / horního okraje.
+
 - **Skladba × úprava (2026-12-08):** knihovna typů desek bez skladby podlahy s nášlapnou vrstvou (návrh: P3
   s dlažbou, P4 s vinylem na pokyn); upozornění v panelu Kontrola; kód odstínu v rozpisce výkresu obkladu;
   kontrola omítky na ostění a čelech; kontrola omítky jen v pásu, kde zóna leží (teď kterýkoli pás).
