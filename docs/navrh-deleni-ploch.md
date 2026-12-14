@@ -206,3 +206,48 @@ a strop se nedělí“); stěny (D1, D2) se udělají tak jako tak.
 
 **Odpověď uživatele 2026-12-08: ano** – návrh schválen, podlaha a strop se dělí také (etapa D3). Rozhodnutí 36
 v `STAV-povrchy.md` je podle toho upravené; data D1 už nesou klíče `floor` / `ceiling` (bez další migrace).
+
+## 7. Akceptační list D2 a D3 (Code 2026-12-14, podle návrhu výše)
+
+**D2 – šikmé čáry a úpravy čar** (scéna `?ukazka=deleni-sikme`; testy `division-free.test.ts`,
+`free-divide.test.ts`, AI scénář `scenario-division.test.ts`):
+
+1. Líc 3000 mm, šikmá čára v malbě z (0; 2300) do (3000; 2700) → dva díly; spodní lichoběžník
+   3000 × (200 + 600) / 2 = 1,2 m², horní zbytek; součet = plocha zóny, obrys „polygon“.
+2. Krátká šikmá čára (1000; 2400)–(2000; 2500) se protáhne k hranám dílu: (0; 2300)–(3000; 2600).
+3. Plocha a spárořez dílu pod šikmou čarou jsou oříznuté šikmou hranou (m² lichoběžníku).
+4. Klik na šikmou čáru ji vybere, Delete smaže (díly se spojí, větší vyhraje), Zpět ji vrátí.
+5. Posun šikmé čáry (oba body / tah) nechá díly s id, změní m².
+6. Svislá čára `from: opening:<id>:right` jde s pravým ostěním (okno širší o 500 → čára o 500); změna vazby
+   jen `from` nechá čáru na místě.
+7. Bod dělení se přichytí ke spáře celé dlaždice (popisek „spára“).
+8. Šikmá čára na obloukové stěně se odmítne (Rozhodl Code 9).
+9. Kreslení šikmé čáry: dva kliky, po prvním bodu číslo = délka, Tab úhel, Enter, Esc zruší, úhel po 15°.
+
+**D3 – podlaha a strop:**
+
+1. `covering.divide { surface: 'floor', dir: 'v', d: 1200, from: 'start' }` v místnosti 4000 × 3000 →
+   díly 1,2 × 3 a 2,8 × 3 m².
+2. `covering.setPart` dlažba sprchy → výkaz podlahy má dva řádky typů, součet = plocha podlahy.
+3. Místnost tvaru L: díly oříznuté obrysem místnosti (díl mimo obrys nemá plochu).
+4. Strop (`surface: 'ceiling'`) stejně – pás SDK podhledu u okna.
+5. Hranice dílu podlahy se kreslí v půdorysu a ve výkresu obkladu (panel podlahy), díl má vlastní spárořez.
+6. Pruh u vstupu: čára 600 mm od okraje obálky místnosti (start / end = levý / pravý, floor / ceiling =
+   spodní / horní okraj v půdorysu).
+7. Posun stěny místnosti: čára vázaná na protější okraj jde s ním, díly zůstanou.
+
+### Rozhodl Code (D2, k potvrzení)
+
+1. Buňky přes šikmé čáry: mřížka z poloh čar, konců úseček a průsečíků; šikmá čára políčko rozřízne na
+   konvexní kusy (políčka už nejsou jen obdélníky). Rovinný graf z kouzelné hůlky nebyl potřeba.
+2. Šikmá čára = přímka dvěma body s logickou vazbou (každý bod vodorovně k bližšímu konci líce, výška od
+   podlahy); úsečku vymezí konce jako u svislé čáry. Strana `+` = nad čarou.
+3. Tah šikmé čáry ji posune celou (oba body o stejný vektor); body jdou přepsat číslem v panelu výběru.
+4. Vazba na otvor: svislá od levého / pravého ostění nebo osy, vodorovná od parapetu / nadpraží; `d` od
+   otvoru smí být záporné. Smazaný otvor = čára zmizí (díly se spojí podle podpisů).
+5. Při kreslení šikmé čáry drží Shift význam „přes celou plochu“ (jako u svislé), ne 0° / 90° – vodorovná
+   a svislá mají vlastní směr na mezerníku.
+6. Tah svislé / vodorovné čáry s číslem (služba tahu) zůstává na etapu RK4 standardu kreslení; přesné číslo
+   jde v panelu výběru.
+7. Rozdělení stěny (`wall.split`): šikmá čára a čára od otvoru se přenesou beze změny vazby (otvor na druhé
+   části chybí → čára tam zmizí).

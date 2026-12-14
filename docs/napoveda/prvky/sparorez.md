@@ -160,6 +160,15 @@ za umyvadlem).
 - **Spárořez dílu** má vlastní počátek (křížek v dílu); sloučený díl tvaru L má jeden spárořez přes celé L.
 - **Při změně stěny** drží čáry vzdálenost od svého rohu (od začátku / konce líce, od podlahy / stropu):
   kout sprchy zůstane v koutě i po prodloužení stěny, posun okna díly nerozbije.
+- **Šikmá čára** (zkosení podkroví, schodiště): Dělit a **mezerník** do „šikmo“ (štítek nahoře ukáže směr).
+  Klik = první bod, druhý klik = čára, kterou program protáhne k hranám dílu (Shift = přes celou plochu).
+  Po prvním bodu stačí napsat délku, **Tab** přepne na úhel, **Enter** potvrdí, **Backspace** maže číslo,
+  **Esc** čáru zruší; úhel se drží po 15°. Jde jen na rovné stěně (oblouková: svisle nebo vodorovně).
+  Klik na šikmou čáru ji vybere – vpravo její dva body číslem, **Delete** ji smaže, tah ji posune celou.
+- **Čára vázaná na okno:** u vybrané svislé čáry zvol vpravo vazbu **od levého / pravého ostění** nebo
+  **od osy otvoru** (u vodorovné od parapetu / nadpraží) – čára zůstane na místě a od té chvíle jde s oknem
+  (širší okno, posun okna).
+- **Do spáry:** při dělení se bod přichytí i ke spáře dlaždice (popisek „spára“), ať čára nevede přes dlaždici.
 - Díly se počítají ve výkazech ploch i dlaždic, v rozpisce, ve 3D a na výkresu mají kótované hrany.
 - Podlaha a strop se budou dělit stejně v etapě D3; šikmé čáry v etapě D2.
 - Pro AI: `covering.divide` (dir, d + from nebo bod at, cíl part / cell / zone, extent surface),

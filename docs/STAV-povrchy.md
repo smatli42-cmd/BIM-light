@@ -397,9 +397,9 @@ Výkres obkladu:
 - **Ovládání výkresu obkladu – návrh k odsouhlasení** (`docs/navrh-ovladani-vykresu-obkladu.md`, připomínka
   uživatele 2026-12-08): nástroje a vlastnosti v okně výkresu, výchozí Výběr, výběr dělicí čáry s kótou.
 
-- **Dělení ploch D2 a D3** (`docs/navrh-deleni-ploch.md`, schváleno 2026-12-08): D2 šikmé čáry, výběr
-  a mazání čáry (Delete), vazba čar na otvory, přichycení na spáru celé dlaždice, číslo do trackeru; D3 podlaha
-  a strop (klíče `floor` / `ceiling`, příkazy je zatím odmítnou s hláškou „etapa D3“).
+- **Dělení ploch D2 (náhled `nahled/d2/?ukazka=deleni-sikme`, 2026-12-14):** šikmá čára, vazba na otvor,
+  spára, posun šikmé čáry; akceptační list a Rozhodl Code v `navrh-deleni-ploch.md` část 7. **D3** podlaha
+  a strop na řadě (příkazy zatím odmítnou `floor` / `ceiling` s hláškou „etapa D3“).
 
 - **Skladba × úprava (2026-12-08):** knihovna typů desek bez skladby podlahy s nášlapnou vrstvou (návrh: P3
   s dlažbou, P4 s vinylem na pokyn); upozornění v panelu Kontrola; kód odstínu v rozpisce výkresu obkladu;

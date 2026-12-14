@@ -1,6 +1,7 @@
 // Testovací scéna dělení ploch (návrh `docs/navrh-deleni-ploch.md`, etapa D1): koupelna, kde stěna A je
 // příklad uživatele (2 × 2, tři pole sloučená do L s obkladem, čtvrté mozaika), stěna B pás obkladu
 // rozdělený svisle a vodorovně s pásem mozaiky a stěna C čtverec mozaiky v obkladu. Data vymyšlená.
+import { zonesFor } from '../covering/zones.ts';
 import { elevationPanels } from '../room-elevation/panels.ts';
 import { richBath } from './scenes-obklad-pripominky.ts';
 import type { Sample } from './types.ts';
@@ -55,4 +56,63 @@ export const ELEVATION_CONTROLS_SCENE: Sample = {
     'v panelu poloha a vazba (od začátku / od konce), Delete ji smaže. Klik do dílu ho vybere, panel vpravo ' +
     'ukáže typ, m², Rozdělit a Sloučit; bez výběru zóny místnosti. Levý info box místnosti zůstává.',
   build: (c) => DIVISION_SCENE.build(c),
+};
+
+/**
+ * Scéna dělení ploch D2 (návrh `docs/navrh-deleni-ploch.md`, etapa D2): stejná koupelna; stěna C má v malbě
+ * šikmou čáru jako zkosení podkroví (nad ní béžová), stěna s oknem čáru obkladu vázanou na pravé ostění
+ * (jde s oknem) a mozaiku od ní ke kraji. Data vymyšlená.
+ */
+export const SLANTED_DIVISION_SCENE: Sample = {
+  key: 'deleni-sikme',
+  title: 'Dělení ploch D2 – šikmá čára (podkroví), čára vázaná na okno',
+  kind: 'scena',
+  date: '2026-12-14',
+  description:
+    'Koupelna s šikmou dělicí čárou v malbě (zkosení podkroví – nad čarou béžová) a se svislou čárou obkladu ' +
+    'vázanou na pravé ostění okna (mozaika od okna ke kraji). Zkus: Obsah → Projekt → Výkresy obkladu → ' +
+    'rozvinutý pohled. Dělit (X) a mezerník do „šikmo“: klik = první bod, druhý klik = čára protažená k hranám ' +
+    'dílu; po prvním bodu napiš délku (Tab = úhel, Enter); úhel se drží po 15°. Klik na šikmou čáru ji vybere ' +
+    '(vpravo body číslem, Delete smaže), tah ji posune. U svislé čáry vpravo vazba „od pravého ostění otvoru“ – ' +
+    'změň šířku okna a čára jde s ním. Čára se při kreslení přichytí i ke spáře dlaždice (popisek „spára“).',
+  build(c) {
+    const { bath, mosaic, metro, face } = richBath(c);
+    const panels = elevationPanels(c.model, bath, null, 25).filter((x) => x.wallId);
+    const key = (f: { roomId: string; wallId: string; side: string }) => ({
+      roomId: f.roomId,
+      surface: `${f.wallId}:${f.side}`,
+    });
+    // C: zkosení podkroví v malbě – šikmá čára z výšky vršek − 500 vlevo do vršek − 100 vpravo.
+    const cc = face(2);
+    const pc = panels.find((x) => x.wallId === cc.wallId && x.side === cc.side);
+    if (pc) {
+      const top = pc.box.v1;
+      // Buňka zóny se rozdělí na dva díly: created = [čára, dolní, horní].
+      const [, , upper] = c.run('covering.divide', {
+        ...key(cc),
+        zone: 2,
+        dir: 'free',
+        a: { u: 0, v: top - 500 },
+        b: { u: pc.box.u1, v: top - 100 },
+      });
+      if (upper) c.run('covering.setPart', { ...key(cc), partId: upper, typeId: 'cov-paint-beige' });
+    }
+    // Stěna s oknem: svislá čára obkladu na pravém ostění, mozaika vpravo od ní.
+    const pw = panels.find((x) => x.openings.length && x.wallId && x.side);
+    const o = pw?.openings[0];
+    if (pw?.wallId && pw.side && o) {
+      const f = { roomId: bath.id, wallId: pw.wallId, side: pw.side };
+      const [, , right] = c.run('covering.divide', {
+        ...key(f),
+        zone: 1,
+        dir: 'v',
+        d: 0,
+        from: `opening:${o.opening.id}:right`,
+      });
+      const room = c.model.rooms[bath.id];
+      const zone = room ? zonesFor(room, f.wallId, f.side)[1]?.typeId : undefined;
+      const typeId = zone === mosaic ? metro : mosaic;
+      if (right) c.run('covering.setPart', { ...key(f), partId: right, typeId });
+    }
+  },
 };
