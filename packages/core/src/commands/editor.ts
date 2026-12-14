@@ -100,7 +100,7 @@ export class Editor {
       if (e instanceof CommandFailure) return { ok: false, error: { code: e.code, message: e.message } };
       throw e;
     }
-    const notes: string[] = [];
+    const notes: string[] = [...(result.notes ?? [])];
     const model = this.follow(result.model, notes);
     const violations = lockViolations(model);
     const first = violations[0];

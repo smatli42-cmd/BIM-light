@@ -11,6 +11,7 @@ import {
   checkedMark,
   checkedParams,
   GROUP,
+  itemOf,
   itemTypeOf,
   nextMark,
   PARAMS_SCHEMA,
@@ -120,21 +121,35 @@ export const itemTypeUpdate = defineCommand<{
   },
 });
 
-export const itemTypeDuplicate = defineCommand<{ typeId: Id; name?: string }>({
+export const itemTypeDuplicate = defineCommand<{ typeId: Id; name?: string; itemIds?: Id[] }>({
   name: 'itemType.duplicate',
   label: 'Duplikovat typ předmětu',
-  description: 'Kopie typu předmětu s novým označením (a názvem name); vrací id nového typu.',
+  description:
+    'Kopie typu předmětu s dalším volným označením (a názvem name), i s údaji spotřebiče; itemIds = kusy, ' +
+    'které hned přepne na kopii (Duplikovat typ v info boxu). Vrací id nového typu.',
   group: GROUP,
-  params: S.object({ typeId: S.id, name: { type: 'string', description: 'název kopie' } }, ['typeId']),
+  params: S.object(
+    {
+      typeId: S.id,
+      name: { type: 'string', description: 'název kopie' },
+      itemIds: { type: 'array', items: S.id, description: 'kusy, které dostanou nový typ' },
+    },
+    ['typeId'],
+  ),
   run(model, p, ctx) {
     const t = itemTypeOf(model, p.typeId);
+    const moved = (p.itemIds ?? []).map((id) => itemOf(model, id));
+    if (moved.some((it) => itemTypeOf(model, it.typeId).source.template !== t.source.template))
+      fail('invalid-params', 'itemIds: kus jiné šablony nemůže dostat kopii tohoto typu');
     const copy: ItemType = {
       ...t,
       id: ctx.newId(),
       name: p.name?.trim() || `${t.name} (kopie)`,
       mark: nextMark(model, t.source.template),
     };
-    return { model: putItemType(model, copy), created: [copy.id] };
+    const withType = putItemType(model, copy);
+    const items = Object.fromEntries(moved.map((it) => [it.id, { ...it, typeId: copy.id }]));
+    return { model: { ...withType, items: { ...withType.items, ...items } }, created: [copy.id] };
   },
 });
 

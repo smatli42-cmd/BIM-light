@@ -12,7 +12,7 @@ import { templateOf } from '../item/templates/index.ts';
 import type { Item } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import type { GridRect } from '../panel-grid/types.ts';
-import type { ApplianceHost } from './types.ts';
+import type { ApplianceHost, ApplianceNiche } from './types.ts';
 
 /** Přihrádka hostitele: obdélník v rovině čela, líc korpusu a světlá hloubka. */
 export interface HostSlot {
@@ -102,15 +102,20 @@ export function nicheProblem(m: Model, it: Item): string | null {
   if (!it.host || !t || !n) return null;
   const slot = hostSlot(m, it.host);
   if (!slot) return null;
+  const miss = nicheMiss(n, slot);
   const what = templateOf(t.source.template).name.toLowerCase();
-  const at = `Přihrádka ${spaceLabel(it.host.path)}: ${what}`;
+  return miss && `Přihrádka ${spaceLabel(hostPath(m, it.host) ?? it.host.path)}: ${what} ${miss}`;
+}
+
+/** Co niše přihrádky chybí („potřebuje niku š … mm, má … mm“); null = spotřebič se vejde. */
+export function nicheMiss(n: ApplianceNiche, slot: HostSlot): string | null {
   const out = (v: number, r: { min: number; max: number }) => v < r.min - 0.5 || v > r.max + 0.5;
   if (out(slot.width, n.width))
-    return `${at} potřebuje niku š ${range(n.width.min, n.width.max)} mm, má ${mm(slot.width)} mm`;
+    return `potřebuje niku š ${range(n.width.min, n.width.max)} mm, má ${mm(slot.width)} mm`;
   if (out(slot.height, n.height))
-    return `${at} potřebuje niku v ${range(n.height.min, n.height.max)} mm, má ${mm(slot.height)} mm`;
+    return `potřebuje niku v ${range(n.height.min, n.height.max)} mm, má ${mm(slot.height)} mm`;
   if (slot.depth < n.depth - 0.5)
-    return `${at} potřebuje niku hloubky aspoň ${mm(n.depth)} mm, má ${mm(slot.depth)} mm`;
+    return `potřebuje niku hloubky aspoň ${mm(n.depth)} mm, má ${mm(slot.depth)} mm`;
   return null;
 }
 

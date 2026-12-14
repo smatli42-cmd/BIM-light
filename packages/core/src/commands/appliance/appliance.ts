@@ -8,6 +8,7 @@ import {
   type ApplianceNiche,
   type ApplianceSpec,
 } from '../../appliance/types.ts';
+import { HOOD_CLEARANCE } from '../../appliance/hood.ts';
 import type { Id } from '../../ids/index.ts';
 import { itemShape } from '../../item/frame.ts';
 import { TEMPLATES } from '../../item/templates/index.ts';
@@ -114,16 +115,15 @@ export const applianceLibrary = defineCommand<Record<string, never>>({
   },
 });
 
-/** Výchozí odstup spodku digestoře od varné desky (mm, běžně 650 nad elektrickou deskou). */
-export const HOOD_CLEARANCE = 650;
+export { HOOD_CLEARANCE };
 
 export const appliancePlaceHood = defineCommand<{ hobId: Id; typeId?: Id; clearance?: number }>({
   name: 'appliance.placeHood',
   label: 'Digestoř nad varnou deskou',
   description:
     'Vloží digestoř (typ typeId, jinak typ šablony hood) nad varnou desku hobId: osa na osu desky, stejné ' +
-    'natočení, spodek clearance mm nad horní plochou varné desky (výchozí 650). Digestoř pak stojí sama ' +
-    '(s deskou není svázaná). Vrací id digestoře.',
+    'natočení, spodek clearance mm nad horní plochou varné desky (výchozí 650). Jen pomůcka pro AI: digestoř ' +
+    'se umístí jednou a dál stojí sama (s deskou není svázaná); ručně se vkládá nástrojem Předmět. Vrací id.',
   group: GROUP,
   params: S.object(
     {

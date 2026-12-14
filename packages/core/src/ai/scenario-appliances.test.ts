@@ -1,7 +1,8 @@
 // AI scénář – vestavné spotřebiče S1–S3 (docs/STAV-nabytek-spotrebice.md): jen JSON voláními založí knihovnu
 // obecných typů, doplní výrobce, postaví troubu a myčku do přihrádek skříněk (myčka s integrovaným čelem),
 // zjistí hlášku niky dotazem appliance.list, položí varnou desku na pracovní desku (výřez), digestoř nad ni
-// a výkaz Spotřebiče; nakonec smaže skříň s troubou – trouba zůstane volně s upozorněním.
+// a výkaz Spotřebiče; nakonec smaže skříň s troubou – trouba zůstane volně s upozorněním, dostane vlastní
+// typ (Duplikovat typ) a vloží se do jiné skříňky bez cesty k přihrádce.
 import { describe, expect, it } from 'vitest';
 import { must, room, start } from './scenario-helpers.ts';
 
@@ -95,5 +96,19 @@ describe(`AI scénář: ${P} / spotřebiče v kuchyni`, () => {
     expect(r.ok).toBe(true);
     list = c.ai.call<Row[]>('appliance.list', {});
     expect(must(list.find((x) => x.id === t)).host).toBeNull();
+
+    // Připomínky 2026-12-14: vlastní typ trouby pro tento kus, pak klik do skříňky (přihrádku vybere jádro).
+    c.ai.call('itemType.duplicate', { typeId: oven.id, itemIds: [t], name: 'Trouba B' });
+    const [k3] = c.ai.call<string[]>('cabinet.create', {
+      wallId: left,
+      point: { x: 200, y: 2200 },
+      width: 600,
+      ...box,
+    });
+    c.ai.call('cabinet.splitSpace', { cabinetId: k3, path: [], dir: 'rows' });
+    c.ai.call('cabinet.setSpaceSize', { cabinetId: k3, path: [0], size: 590 });
+    c.ai.call('item.update', { itemId: t, host: { cabinetId: k3 } });
+    list = c.ai.call<Row[]>('appliance.list', { cabinetId: k3 });
+    expect(list.map((x) => [x.mark, x.host?.path])).toEqual([['T2', [0]]]);
   });
 });

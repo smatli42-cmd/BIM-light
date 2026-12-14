@@ -1,11 +1,14 @@
 // Vložení spotřebiče do přihrádky skříně (STAV-nabytek-spotrebice S2): kontrola hostitele, poloha z přihrádky
 // a obsah přihrádky – bez polic, čelo žádné nebo integrované (podle čela typu). Volá item.place a item.update.
+import { pickSpace } from '../../appliance/fit.ts';
 import { hostedPose, spaceLabel } from '../../appliance/host.ts';
 import type { ApplianceHost } from '../../appliance/types.ts';
 import { laidSpaces, spacesOf } from '../../cabinet/spaces.ts';
 import type { CabinetSpace, SpaceFront } from '../../cabinet/types.ts';
 import { replaceAt } from '../../panel-grid/edit.ts';
-import type { Item } from '../../item/types.ts';
+import type { Vec2 } from '../../geometry/index.ts';
+import type { Id } from '../../ids/index.ts';
+import type { Item, ItemType } from '../../item/types.ts';
 import type { Model } from '../../model/types.ts';
 import { cabinetSetSpace } from '../cabinet/spaces.ts';
 import { cabinetOf } from '../cabinet/shared.ts';
@@ -18,11 +21,42 @@ export const HOST_SCHEMA: JsonSchema = S.object(
     path: {
       type: 'array',
       items: { type: 'integer', minimum: 0 },
-      description: 'cesta k přihrádce (cabinet.spaces ukáže cesty; [] = celá skříň)',
+      description:
+        'cesta k přihrádce (cabinet.spaces ukáže cesty; [] = celá skříň); chybí = vybere se sama nejnižší ' +
+        'volná přihrádka, do které se spotřebič vejde (jinak nejbližší volná k bodu point)',
     },
   },
-  ['cabinetId', 'path'],
+  ['cabinetId'],
 );
+
+/** Hostitel z parametrů příkazu: cesta chybí = přihrádka se vybere sama (klik do skříňky). */
+export interface HostParam {
+  readonly cabinetId: Id;
+  readonly path?: readonly number[];
+}
+
+/**
+ * Hostitel pro kus typu `t`: zadaná přihrádka, nebo vybraná (pickSpace). Skříň bez volné přihrádky = null
+ * a hláška do `notes` (kus se postaví volně v bodě `at`); bez bodu příkaz odmítne.
+ */
+export function resolveHost(
+  m: Model,
+  t: ItemType,
+  h: HostParam,
+  at: Vec2 | undefined,
+  notes: string[],
+  except?: Id,
+): ApplianceHost | null {
+  if (h.path) return checkedHost(m, { cabinetId: h.cabinetId, path: h.path });
+  const c = cabinetOf(m, h.cabinetId);
+  if (t.kind !== 'appliance' || !t.appliance?.niche)
+    fail('invalid-params', `host: ${t.name} se do přihrádky nevkládá (nemá vestavnou niku)`);
+  const pick = pickSpace(m, t, c.id, at, except);
+  if (pick) return checkedHost(m, { cabinetId: c.id, path: pick.path });
+  if (!at) fail('invalid', `Skříň ${c.mark} nemá volnou přihrádku`);
+  notes.push(`Skříň ${c.mark} nemá volnou přihrádku – spotřebič ${t.mark} stojí volně.`);
+  return null;
+}
 
 /** Zkontrolovaný hostitel: skříň s korpusem a přihrádka (ne dělení). */
 export function checkedHost(m: Model, host: ApplianceHost): ApplianceHost {

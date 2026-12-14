@@ -6,8 +6,9 @@ import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Item, ItemParams, ItemTemplateId } from '../../item/types.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
-import type { ApplianceHost } from '../../appliance/types.ts';
-import { checkedHost, HOST_SCHEMA, putInHost } from '../appliance/host.ts';
+import { hoodElevation } from '../../appliance/hood.ts';
+import { nicheProblem } from '../../appliance/host.ts';
+import { HOST_SCHEMA, putInHost, resolveHost, type HostParam } from '../appliance/host.ts';
 import { cabinetOf } from '../cabinet/shared.ts';
 import { storeyOf } from '../lookup.ts';
 import { S } from '../schema.ts';
@@ -29,7 +30,7 @@ interface PlaceParams {
   template?: ItemTemplateId;
   storeyId?: Id;
   point?: Vec2;
-  host?: ApplianceHost;
+  host?: HostParam;
   rotation?: number;
   mirrored?: boolean;
   elevation?: number;
@@ -54,7 +55,9 @@ export const itemPlace = defineCommand<PlaceParams>({
     '(0 = čelo k −y, ° proti směru hodin), mirrored = zrcadlově. params přepíšou výchozí parametry typu jen ' +
     'u tohoto kusu (typ se nemění). Spotřebič (oven, dishwasher…) jde s host = { cabinetId, path } do ' +
     'přihrádky skříně: poloha a podlaží z přihrádky (storeyId a point netřeba), přihrádka bez polic s čelem ' +
-    'none, u integrovaného spotřebiče (myčka, lednice) integrated. Vrací id předmětu.',
+    'none, u integrovaného spotřebiče (myčka, lednice) integrated. host bez path = klik do skříňky: nejnižší ' +
+    'volná přihrádka, kam se vejde; bez volné přihrádky stojí volně v point (s hláškou). Digestoř (hood) bez ' +
+    'elevation: spodek 650 mm nad pracovní deskou pod ní, jinak 1 500 mm. Vrací id předmětu.',
   group: GROUP,
   examples: [{ template: 'chair', storeyId: 'STOREY_ID', point: { x: 1000, y: 2000 }, rotation: 180 }],
   params: S.object(
@@ -73,13 +76,14 @@ export const itemPlace = defineCommand<PlaceParams>({
     [],
   ),
   run(model, p, ctx) {
-    const host = p.host && checkedHost(model, p.host);
-    const storeyId = host ? cabinetOf(model, host.cabinetId).storeyId : p.storeyId;
+    const r = typeFor(model, p, ctx);
+    const notes: string[] = [];
+    const host = p.host ? resolveHost(r.model, r.type, p.host, p.point, notes) : null;
+    const storeyId = p.host ? cabinetOf(model, p.host.cabinetId).storeyId : p.storeyId;
     const point = host ? { x: 0, y: 0 } : p.point;
     if (!storeyId || !point)
       fail('invalid-params', 'storeyId a point: předmět potřebuje podlaží a bod (nebo host)');
     storeyOf(model, storeyId);
-    const r = typeFor(model, p, ctx);
     const it: Item = {
       id: ctx.newId(),
       ifcClass: r.type.kind === 'appliance' ? 'IfcElectricAppliance' : 'IfcFurniture',
@@ -93,13 +97,26 @@ export const itemPlace = defineCommand<PlaceParams>({
       point: { x: point.x, y: point.y },
       rotation: p.rotation ?? 0,
       mirrored: p.mirrored ?? false,
-      elevation: p.elevation ?? templateOf(r.type.source.template).elevation ?? 0,
+      elevation: p.elevation ?? 0,
       params: checkedParams(r.type.source.template, r.type.params, p.params),
     };
-    const out = host ? putInHost(r.model, it, host, ctx) : putItem(r.model, it);
-    return { model: out, created: [it.id] };
+    const placed = p.elevation === undefined ? { ...it, elevation: defaultElevation(r.model, it) } : it;
+    const out = host ? putInHost(r.model, placed, host, ctx) : putItem(r.model, placed);
+    const niche = host && nicheProblem(out, out.items[it.id] as Item);
+    if (niche) notes.push(niche);
+    return { model: out, created: [it.id], ...(notes.length && { notes }) };
   },
 });
+
+/** Výška nového kusu bez zadané výšky: digestoř nad pracovní deskou, jinak výška šablony (0 = podlaha). */
+function defaultElevation(m: Model, it: Item): number {
+  const t = m.itemTypes[it.typeId];
+  const template = t?.source.template ?? 'chair';
+  const own = templateOf(template).elevation ?? 0;
+  if (template !== 'hood') return own;
+  const depth = Number(it.params['depth'] ?? 0);
+  return hoodElevation(m, it.storeyId, it.point, it.rotation, depth) ?? own;
+}
 
 interface UpdateParams {
   itemId: Id;
@@ -110,7 +127,7 @@ interface UpdateParams {
   elevation?: number;
   typeId?: Id;
   status?: Status;
-  host?: ApplianceHost | null;
+  host?: HostParam | null;
 }
 
 export const itemUpdate = defineCommand<UpdateParams>({
@@ -119,7 +136,8 @@ export const itemUpdate = defineCommand<UpdateParams>({
   description:
     'Změní parametry kusu předmětu (rozměry, počet židlí…; jen tento kus, typ zůstává), polohu, natočení, ' +
     'zrcadlení, výšku nebo stav. typeId přepne kus na jiný typ téže šablony (parametry kusu se ponechají). ' +
-    'host = { cabinetId, path } přesune spotřebič do přihrádky skříně, null ho z přihrádky uvolní (stojí dál ' +
+    'host = { cabinetId, path } přesune spotřebič do přihrádky skříně (bez path vybere přihrádku sama), ' +
+    'null ho z přihrádky uvolní (stojí dál ' +
     'na místě); poloha kusu v přihrádce se řídí přihrádkou.',
   group: GROUP,
   params: S.object(
@@ -151,7 +169,13 @@ export const itemUpdate = defineCommand<UpdateParams>({
       ...(p.typeId && { typeId: p.typeId }),
       ...(p.status && { status: p.status }),
     };
-    if (p.host) return { model: putInHost(model, next, p.host, ctx) };
+    if (p.host) {
+      const notes: string[] = [];
+      const type = itemTypeOf(model, next.typeId);
+      const h = resolveHost(model, type, p.host, undefined, notes, it.id);
+      const out = h ? putInHost(model, next, h, ctx) : putItem(model, next);
+      return { model: out, ...(notes.length && { notes }) };
+    }
     if (p.host === null) {
       const { host: _h, ...free } = next;
       return { model: putItem(model, free) };

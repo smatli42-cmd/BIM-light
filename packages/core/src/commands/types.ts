@@ -24,6 +24,8 @@ export interface CommandResult {
   readonly model: Model;
   /** Id nově vytvořených objektů (v pořadí vzniku). */
   readonly created?: readonly Id[];
+  /** Upozornění příkazu (zobrazí se jako hlášky po provedení, spolu s upozorněními přepočtů). */
+  readonly notes?: readonly string[];
 }
 
 export interface CommandDef<P = never> {
