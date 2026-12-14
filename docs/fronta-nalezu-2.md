@@ -21,6 +21,13 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 | PS-3 | nízký | A | Obrys líce stěny je obdélník do nejvyššího bodu (stěna pod střechou) – `surface.faces › area` u štítu nadsadí plochu; kresba je oříznutá pohledem (`surface-pattern/faces.ts`). |
 | PS-4 | nízký | B | Ve 3D jde id sítě přetřené plochy podle materiálu vrstvy (`pattern:<prvek>|<materiál vrstvy>:<n>`), ne přetřeného (`view3d/surface-pattern-lines.ts`). |
 
+## Spotřebiče (náhled `nahledy/spotrebice`)
+
+| ID | Dopad | Kat. | Co a kde |
+|---|---|---|---|
+| SP-1 ([stav](STAV-nabytek-spotrebice.md)) | střední | A | Hostitel je přihrádka podle pořadové cesty (`host.path`); vložení nebo sloučení příčky cesty přečísluje a spotřebič se potichu přesune do jiné přihrádky – upozorní jen, když cesta zanikne (`appliance/host.ts` `followAppliances`). |
+| SP-2 ([stav](STAV-nabytek-spotrebice.md)) | nízký | B | `followAppliances` přepočítá každý spotřebič v přihrádce po každém příkazu i u nezměněné skříně – při zpomalení přeskočit skříně, kde `before.cabinets[id] === m.cabinets[id]`. |
+
 ## Odolnost kresby
 
 | ID | Dopad | Kat. | Co a kde |

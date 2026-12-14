@@ -69,4 +69,23 @@ describe('kopie mezi projekty – vazby mimo výběr', () => {
     );
     expect(errors(t.model)).toEqual([]);
   });
+
+  it('STAV-nabytek-spotrebice S2 (kontrola kroku): spotřebič bez své skříně se vloží volně, bez vazby host', () => {
+    const p = project(1);
+    const [c] = p.run('cabinet.create', {
+      storeyId: p.storeyId,
+      point: vec(0, 0),
+      width: 600,
+      height: 870,
+      depth: 600,
+    });
+    const [oven] = p.run('item.place', { template: 'oven', host: { cabinetId: c, path: [] } });
+    const t = project(2);
+    const [copy] = t.run('clipboard.paste', { package: pack(p, { ids: [oven] }), storeyId: t.storeyId });
+    const it = Object.values(t.model.items)[0];
+    expect(copy).toBeDefined();
+    expect(t.model.itemTypes[it?.typeId as Id]?.source.template).toBe('oven');
+    expect(it?.host).toBeUndefined();
+    expect(errors(t.model)).toEqual([]);
+  });
 });

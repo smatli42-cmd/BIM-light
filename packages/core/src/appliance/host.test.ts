@@ -173,4 +173,19 @@ describe(`${N}: spotřebič v přihrádce`, () => {
     expect(copy.host?.cabinetId).not.toBe(c);
     expect(f.model.cabinets[copy.host!.cabinetId]).toBeDefined();
   });
+  it(`${N} (kontrola kroku): obsazená přihrádka – druhý spotřebič příkaz odmítne, stejný kus znovu projde`, () => {
+    const f = fixture();
+    const c = ovenCabinet(f);
+    const [id] = f.run('item.place', { template: 'oven', host: { cabinetId: c, path: [0] } });
+    const r = f.editor.execute('item.place', { template: 'microwave', host: { cabinetId: c, path: [0] } });
+    expect(!r.ok && r.error.message).toBe('host: v přihrádce 1 skříně A01 už je spotřebič T1');
+    const [mv] = f.run('item.place', {
+      template: 'microwave',
+      storeyId: f.storeyId,
+      point: { x: 2000, y: 0 },
+    });
+    const u = f.editor.execute('item.update', { itemId: mv, host: { cabinetId: c, path: [0] } });
+    expect(u.ok).toBe(false);
+    f.run('item.update', { itemId: id, host: { cabinetId: c, path: [0] } });
+  });
 });

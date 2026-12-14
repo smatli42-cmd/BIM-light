@@ -71,6 +71,10 @@ Testy `appliance/hob.test.ts`, scénář AI `ai/scenario-appliances.test.ts`.
 11. Kopie skříně se spotřebičem: kopie spotřebiče jde do kopie přihrádky; kopie spotřebiče bez skříně stojí
     volně.
 12. Skříňka pro myčku v ukázce je bez soklu (nika 600 × 834 až k podlaze) – čelo myčky jde k podlaze.
+13. Jedna přihrádka = jeden spotřebič: druhý do obsazené přihrádky příkaz odmítne (kontrola kroku).
+14. Uvolněný nebo smazaný spotřebič nechá přihrádce čelo spotřebiče a nulu polic (jako po vyjmutí v Revitu
+    zůstává hostitel, jak je) – čelo a police vrátíš úpravou přihrádky.
+15. Vložení spotřebiče ze schránky bez jeho skříně: vazba na přihrádku se zruší, spotřebič stojí volně.
 
 ## Známá omezení
 

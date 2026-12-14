@@ -1,6 +1,6 @@
 // Vložení spotřebiče do přihrádky skříně (STAV-nabytek-spotrebice S2): kontrola hostitele, poloha z přihrádky
 // a obsah přihrádky – bez polic, čelo žádné nebo integrované (podle čela typu). Volá item.place a item.update.
-import { hostedPose } from '../../appliance/host.ts';
+import { hostedPose, spaceLabel } from '../../appliance/host.ts';
 import type { ApplianceHost } from '../../appliance/types.ts';
 import { laidSpaces } from '../../cabinet/spaces.ts';
 import type { SpaceFront } from '../../cabinet/types.ts';
@@ -35,6 +35,17 @@ export function checkedHost(m: Model, host: ApplianceHost): ApplianceHost {
   return { cabinetId: host.cabinetId, path: [...host.path] };
 }
 
+/** Přihrádka už obsazená jiným spotřebičem se odmítne (jedna přihrádka = jeden spotřebič). */
+function checkFree(m: Model, it: Item, h: ApplianceHost): void {
+  const same = (o: Item) =>
+    o.id !== it.id && o.host?.cabinetId === h.cabinetId && o.host.path.join() === h.path.join();
+  const other = Object.values(m.items).find(same);
+  if (!other) return;
+  const mark = m.itemTypes[other.typeId]?.mark ?? '';
+  const cab = m.cabinets[h.cabinetId]?.mark ?? '';
+  fail('invalid', `host: v přihrádce ${spaceLabel(h.path)} skříně ${cab} už je spotřebič ${mark}`);
+}
+
 /** Výška integrovaného spotřebiče (mm), od které má čelo panty (lednice). */
 const TALL = 1000;
 
@@ -45,6 +56,7 @@ export function putInHost(m: Model, it: Item, host: ApplianceHost, ctx: CommandC
   if (!t.appliance?.niche)
     fail('invalid-params', `host: ${t.name} se do přihrádky nevkládá (nemá vestavnou niku)`);
   const h = checkedHost(m, host);
+  checkFree(m, it, h);
   const front: SpaceFront = t.appliance.front === 'integrated' ? 'integrated' : 'none';
   // Vysoký integrovaný spotřebič (lednice) má čelo na pantech (vlevo), nízký (myčka) sklopné.
   const tall = front === 'integrated' && Number(it.params['height'] ?? 0) > TALL;
