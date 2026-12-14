@@ -37,7 +37,9 @@ describe('navrh-deleni-ploch / buňky', () => {
   it('navrh-deleni-ploch / buňky z čar a zón: tři pásy zón, svislá čára přes obklad = čtyři buňky', () => {
     const l0 = runLayout(EMPTY, 0, ext());
     expect(l0.grid.cells.map((c) => c.key).sort()).toEqual(['z0+ z1-', 'z0-', 'z1+']);
-    const r = ok(divideTarget(EMPTY, [ext()], zoneTarget(l0, 1), 'v', { from: 'start', d: 1000 }));
+    const r = ok(
+      divideTarget(EMPTY, [ext()], zoneTarget(l0, 1), { dir: 'v', at: { from: 'start', d: 1000 } }),
+    );
     expect(r.division.dividers[0]).toMatchObject({ id: 'd1', ends: ['zone:0', 'zone:1'] });
     const l = runLayout(r.division, 0, ext());
     expect(l.grid.cells).toHaveLength(4);
@@ -49,7 +51,7 @@ describe('navrh-deleni-ploch / buňky', () => {
 
   it('navrh-deleni-ploch / podpisy stabilní při prodloužení stěny: čára od konce zůstane v koutě', () => {
     const l0 = runLayout(EMPTY, 0, ext());
-    const r = ok(divideTarget(EMPTY, [ext()], zoneTarget(l0, 1), 'v', { from: 'end', d: 900 }));
+    const r = ok(divideTarget(EMPTY, [ext()], zoneTarget(l0, 1), { dir: 'v', at: { from: 'end', d: 900 } }));
     const longer = runLayout(r.division, 0, ext(4500));
     expect(longer.grid.cells.map((c) => c.key).sort()).toEqual(
       runLayout(r.division, 0, ext())

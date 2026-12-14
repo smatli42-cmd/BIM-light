@@ -17,8 +17,9 @@ import { clipRect, difference, planePolygon, polygonsArea, rect, type PlanePolyg
 import type { CoveringSurface } from './surface-types.ts';
 import { zoneBands, zonesFor } from './zones.ts';
 import { fracAt } from '../wall/taper.ts';
-import type { CellRect } from '../division/cells.ts';
+import { tileRing, type CellRect } from '../division/cells.ts';
 import { divisionFor } from '../division/data.ts';
+import { openingRefs } from '../division/refs.ts';
 import {
   otherRects,
   ownedRects,
@@ -163,7 +164,7 @@ function faceSurface(
   };
 }
 
-const toRing = (r: CellRect): Vec2[] => rect(r.u0, r.v0, r.u1, r.v1);
+const toRing = (r: CellRect): Vec2[] => [...tileRing(r)];
 
 /** Úseky políček, které zakrývají spodní hranu pásu ve výšce `bottom` (sokl tam není). */
 const coveredAt = (rs: readonly CellRect[], bottom: number) =>
@@ -216,7 +217,8 @@ export function wallFaceSurfaces(
   const c: FaceCtx = { room, wall, run, runIndex, frame: withFloor(run.frame, level.floorZ), openings };
   const bands = zoneBands(zonesFor(room, wall.id, run.side), vt).filter((b) => b.v1 > vb);
   const div = divisionFor(room, wall.id, run.side);
-  const l = div.parts.length ? runLayout(div, runIndex, { length: run.length, vb, vt, bands }) : null;
+  const ext = { length: run.length, vb, vt, bands, ...(openings.length && { refs: openingRefs(openings) }) };
+  const l = div.parts.length ? runLayout(div, runIndex, ext) : null;
   const owned = l ? ownedRects(l) : [];
   const zones = bands.flatMap((b) => {
     const bottom = Math.max(b.v0, vb);

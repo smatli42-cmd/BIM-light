@@ -25,7 +25,9 @@ function runsByFace(model: Model, room: Room): Runs {
   return out;
 }
 
-const posOf = (d: Divider, len: number) => (d.at.from === 'end' ? len - d.at.d : d.at.d);
+/** Poloha svislé čáry vázané na konec líce (čára od otvoru a šikmá jdou s otvorem / body: NaN). */
+const posOf = (d: Divider, len: number) =>
+  d.dir !== 'v' ? NaN : d.at.from === 'end' ? len - d.at.d : d.at.from === 'start' ? d.at.d : NaN;
 
 /** Vazba svislé čáry v `u` na části: drží původní konec, leží-li konec líce i na části, jinak bližší konec. */
 function bind(d: Divider, u: number, R: FaceRun, P: FaceRun): DividerAt {
@@ -50,7 +52,12 @@ export function divisionPiece(
   const back = R.uOf(P.at(P.length / 2).point);
   if (back < -1 || back > R.length + 1) return null;
   const own = div.dividers.filter((d) => partRun(d) === r);
-  const pos = new Map(own.map((d) => [d.id, d.dir === 'v' ? P.uOf(R.at(posOf(d, R.length)).point) : NaN]));
+  const pos = new Map(
+    own.map((d) => {
+      const u = posOf(d, R.length);
+      return [d.id, Number.isNaN(u) ? NaN : P.uOf(R.at(u).point)];
+    }),
+  );
   const sideOf = (id: string): '+' | '-' | null => {
     const u = pos.get(id);
     if (u === undefined || Number.isNaN(u)) return null;
@@ -69,7 +76,8 @@ export function divisionPiece(
     .map((d): Divider => {
       const { run: _r, ...rest } = d;
       const ends = d.ends.map((e) => (out.has(e) ? 'edge' : e)) as [string, string];
-      const at = d.dir === 'v' ? bind(d, pos.get(d.id) as number, R, P) : d.at;
+      const u = pos.get(d.id) as number;
+      const at = d.dir === 'v' && !Number.isNaN(u) ? bind(d, u, R, P) : d.at;
       return { ...rest, ...run, at, ends };
     });
   const parts = div.parts

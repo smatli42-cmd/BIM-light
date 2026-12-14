@@ -38,10 +38,11 @@ function dividerInfo(l: RunLayout, div: SurfaceDivision | undefined) {
     .filter((s) => !s.id.startsWith('z'))
     .map((s) => {
       const d = div?.dividers.find((x) => x.id === s.id);
+      const pt = (x: { x: number; y: number }) => ({ u: r1(x.x), v: r1(x.y) });
       return {
         id: s.id,
         dir: s.dir,
-        pos: r1(s.pos),
+        ...(s.dir === 'free' ? { p: pt(s.p), q: pt(s.q), pts: d?.pts } : { pos: r1(s.pos) }),
         from: d?.at.from,
         d: d?.at.d,
         a: r1(s.a),

@@ -1,9 +1,10 @@
 // Uložení výsledku úpravy dělení (návrh dělení ploch 3.4): vlastníci buněk se zapíšou jako přesné podpisy
 // buněk, čáry, které už nic nedělí (stejný díl nebo stejná zóna po obou stranách), se smažou a konce čar,
 // které na ně odkazovaly, se navážou na nejbližší čáru za nimi. Jedno místo pro všechny příkazy dělení.
-import { cellAt, type CellGrid } from './cells.ts';
+import { cellAt, tileCentre, type CellGrid } from './cells.ts';
 import { partRun, runLayout, type RunLayout } from './layout.ts';
-import { EPS, type RunExtent, type Seg } from './segments.ts';
+import { paramOf, type Line } from './line.ts';
+import { endRef, EPS, hitParam, segLine, type RunExtent, type Seg } from './segments.ts';
 import type { Divider, DivisionPart, SurfaceDivision } from './types.ts';
 
 /** Vlastníci buněk rozvržení (index jako `grid.cells`); výchozí = podle podpisů dílů. */
@@ -12,52 +13,31 @@ export type Assign = (l: RunLayout) => readonly (string | null)[];
 const ownerKey = (l: RunLayout, owners: readonly (string | null)[], k: number) =>
   owners[k] ?? `zone:${l.grid.cells[k]?.zone ?? 0}`;
 
-/** Čáry úseku, které po celé délce nic nedělí. */
+/** Čáry úseku, které po celé délce nic nedělí (po obou stranách stejný díl nebo zóna). */
 function useless(
   l: RunLayout,
   owners: readonly (string | null)[],
   dividers: readonly Divider[],
 ): Set<string> {
   const g = l.grid;
-  const out = new Set<string>();
-  for (const d of dividers) {
-    const s = l.segs.find((x) => x.id === d.id);
-    if (!s) continue;
-    let splits = false;
-    for (let j = 0; j + 1 < g.ys.length && !splits; j++)
-      for (let i = 0; i + 1 < g.xs.length && !splits; i++) {
-        const [u, v] = [g.xs[i] as number, g.ys[j] as number];
-        const [um, vm] = [(u + (g.xs[i + 1] as number)) / 2, (v + (g.ys[j + 1] as number)) / 2];
-        const nb =
-          s.dir === 'v' && Math.abs(u - s.pos) <= EPS && vm > s.a && vm < s.b && i > 0
-            ? [i - 1, j]
-            : s.dir === 'h' && Math.abs(v - s.pos) <= EPS && um > s.a && um < s.b && j > 0
-              ? [i, j - 1]
-              : null;
-        if (!nb) continue;
-        const a = g.at[i]?.[j] ?? -1;
-        const b = g.at[nb[0] as number]?.[nb[1] as number] ?? -1;
-        if (a !== b && ownerKey(l, owners, a) !== ownerKey(l, owners, b)) splits = true;
-      }
-    if (!splits) out.add(d.id);
+  const splits = new Set<string>();
+  for (const k of g.links) {
+    if (k.seg === null) continue;
+    const a = g.cellOf[k.a] ?? -1;
+    const b = g.cellOf[k.b] ?? -1;
+    if (a !== b && ownerKey(l, owners, a) !== ownerKey(l, owners, b)) splits.add(k.seg);
   }
-  return out;
+  return new Set(dividers.filter((d) => !splits.has(d.id)).map((d) => d.id));
 }
 
-/** Odkaz na nejbližší kolmou čáru (nebo hranici zóny) za bodem `from` ve směru `step` na poloze `pos`. */
-export function endBeyond(
-  segs: readonly Seg[],
-  dir: 'v' | 'h',
-  pos: number,
-  from: number,
-  step: 1 | -1,
-): string {
+/** Odkaz na nejbližší úsečku (čáru nebo hranici zóny) na přímce `line` za parametrem `from` ve směru `step`. */
+export function endBeyond(segs: readonly Seg[], line: Line, from: number, step: 1 | -1): string {
   const hits = segs
-    .filter((s) => s.dir !== dir && pos >= s.a - EPS && pos <= s.b + EPS && (s.pos - from) * step >= -EPS)
-    .sort((a, b) => (a.pos - b.pos) * step);
-  const s = hits[0];
-  if (!s) return 'edge';
-  return s.id.startsWith('z') ? `zone:${s.id.slice(1)}` : s.id;
+    .map((s) => ({ s, t: hitParam(line, s) }))
+    .filter((x): x is { s: Seg; t: number } => x.t !== null && (x.t - from) * step >= -EPS)
+    .sort((a, b) => (a.t - b.t) * step);
+  const s = hits[0]?.s;
+  return s ? endRef(s) : 'edge';
 }
 
 /** Čáry bez `drop`; konce, které na ně odkazovaly, se navážou na další čáru za nimi (úsečky `segs`). */
@@ -71,11 +51,13 @@ export function withoutDividers(
     .map((d) => {
       if (!d.ends.some((e) => drop.has(e))) return d;
       const segs = segsOf(partRun(d));
-      const rest = segs.filter((s) => !drop.has(s.id));
+      const rest = segs.filter((s) => !drop.has(s.id) && s.id !== d.id);
       const me = segs.find((s) => s.id === d.id);
       if (!me) return { ...d, ends: d.ends.map((e) => (drop.has(e) ? 'edge' : e)) as [string, string] };
-      const lo = drop.has(d.ends[0]) ? endBeyond(rest, d.dir, me.pos, me.a, -1) : d.ends[0];
-      const hi = drop.has(d.ends[1]) ? endBeyond(rest, d.dir, me.pos, me.b, 1) : d.ends[1];
+      const line = segLine(me);
+      const [a, b] = [paramOf(line, me.p), paramOf(line, me.q)];
+      const lo = drop.has(d.ends[0]) ? endBeyond(rest, line, a + EPS, -1) : d.ends[0];
+      const hi = drop.has(d.ends[1]) ? endBeyond(rest, line, b - EPS, 1) : d.ends[1];
       return { ...d, ends: [lo, hi] as const };
     });
 }
@@ -117,7 +99,8 @@ export function settle(
     l.grid.cells.forEach((c) => {
       const r = c.rects[0];
       if (!r) return;
-      const o = ownerAt(old.l.grid, old.owners, (r.u0 + r.u1) / 2, (r.v0 + r.v1) / 2);
+      const m = tileCentre(r);
+      const o = ownerAt(old.l.grid, old.owners, m.x, m.y);
       if (o) cells.set(o, [...(cells.get(o) ?? []), c.key]);
     });
   });

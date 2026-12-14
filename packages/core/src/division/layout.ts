@@ -1,7 +1,7 @@
 // Rozvržení dělení na úseku plochy: úsečky, buňky a kterému dílu která buňka patří (pozdější díl má
 // přednost – jako dřívější plochy přes zóny, kde pozdější leží nahoře). Jeden výpočet pro plochy povrchů,
 // kresbu, výběr, příkazy i dotaz (návrh dělení ploch 3.4).
-import { cellMatches, computeCells, type Cell, type CellGrid, type CellRect } from './cells.ts';
+import { cellMatches, computeCells, tileArea, type Cell, type CellGrid, type CellRect } from './cells.ts';
 import { runSegs, type RunExtent, type Seg } from './segments.ts';
 import type { DivisionPart, SurfaceDivision } from './types.ts';
 
@@ -59,7 +59,7 @@ export function partsOn(div: SurfaceDivision, l: RunLayout): DivisionPart[] {
 export function isRect(rs: readonly CellRect[]): boolean {
   const b = rectsBox(rs);
   if (!b) return true;
-  const sum = rs.reduce((a, r) => a + (r.u1 - r.u0) * (r.v1 - r.v0), 0);
+  const sum = rs.reduce((a, r) => a + tileArea(r), 0);
   return Math.abs(sum - (b.u1 - b.u0) * (b.v1 - b.v0)) <= 1;
 }
 

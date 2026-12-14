@@ -5,7 +5,9 @@ import type { CellRect } from '../division/cells.ts';
 import { divisionFor } from '../division/data.ts';
 import { runExtent } from '../division/extent.ts';
 import { partRects, partsOn, rectsBox, runLayout, type RunLayout } from '../division/layout.ts';
-import type { DivisionPart } from '../division/types.ts';
+import type { DividerDir, DivisionPart } from '../division/types.ts';
+import type { Seg } from '../division/segments.ts';
+import type { Vec2 } from '../geometry/index.ts';
 import type { Room } from '../room/types.ts';
 import type { RoomElevationPanel } from './panels.ts';
 
@@ -15,13 +17,18 @@ export interface PanelPart {
   readonly box: CellRect;
 }
 
-/** Hranice dílu: svislá (u = pos, v od a do b) nebo vodorovná (v = pos, u od a do b); id čáry nebo `z<i>`. */
+/**
+ * Hranice dílu: svislá (u = pos, v od a do b), vodorovná (v = pos, u od a do b) nebo šikmá (`free`, pos =
+ * NaN); krajní body `p`, `q` u všech směrů; id čáry nebo `z<i>`.
+ */
 export interface PanelBoundary {
   readonly id: string;
-  readonly dir: 'v' | 'h';
+  readonly dir: DividerDir;
   readonly pos: number;
   readonly a: number;
   readonly b: number;
+  readonly p: Vec2;
+  readonly q: Vec2;
 }
 
 /** Úsek líce panelu (klíč `wallId:strana/úsek`). */
@@ -36,7 +43,7 @@ export function panelLayout(room: Room, p: RoomElevationPanel): RunLayout | null
   cache.set(p, m);
   if (m.has(room)) return m.get(room) ?? null;
   const div = divisionFor(room, p.wallId, p.side);
-  const ext = runExtent(room, p.wallId, p.side, p.box.u1, p.box.v0, p.box.v1);
+  const ext = runExtent(room, p.wallId, p.side, p.box.u1, p.box.v0, p.box.v1, p.openings);
   const l = div.dividers.length || div.parts.length ? runLayout(div, panelRun(p), ext) : null;
   m.set(room, l);
   return l;
@@ -53,11 +60,20 @@ export function panelParts(room: Room, p: RoomElevationPanel): PanelPart[] {
   });
 }
 
+/** Kus hranice z úsečky `seg` mezi body p, q (seřazené zleva / zdola). */
+function piece(seg: Seg | undefined, id: string, p: Vec2, q: Vec2): PanelBoundary {
+  const [a, b] = p.x < q.x - 1e-6 || (Math.abs(p.x - q.x) <= 1e-6 && p.y < q.y) ? [p, q] : [q, p];
+  const dir = seg?.dir ?? (Math.abs(a.x - b.x) < 0.5 ? 'v' : Math.abs(a.y - b.y) < 0.5 ? 'h' : 'free');
+  if (dir === 'v') return { id, dir, pos: a.x, a: a.y, b: b.y, p: a, q: b };
+  if (dir === 'h') return { id, dir, pos: a.y, a: a.x, b: b.x, p: a, q: b };
+  return { id, dir, pos: NaN, a: 0, b: Math.hypot(b.x - a.x, b.y - a.y), p: a, q: b };
+}
+
 /** Spojí navazující kusy hranice na stejné čáře. */
 function joined(list: PanelBoundary[]): PanelBoundary[] {
   const out: PanelBoundary[] = [];
   const sorted = [...list].sort((x, y) =>
-    x.dir < y.dir ? -1 : x.dir > y.dir ? 1 : x.pos - y.pos || x.a - y.a,
+    x.id < y.id ? -1 : x.id > y.id ? 1 : x.p.x - y.p.x || x.p.y - y.p.y,
   );
   for (const s of sorted) {
     const last = out[out.length - 1];
@@ -65,10 +81,9 @@ function joined(list: PanelBoundary[]): PanelBoundary[] {
       last &&
       last.id === s.id &&
       last.dir === s.dir &&
-      Math.abs(last.pos - s.pos) < 0.5 &&
-      Math.abs(last.b - s.a) < 0.5
+      Math.hypot(last.q.x - s.p.x, last.q.y - s.p.y) < 0.5
     )
-      out[out.length - 1] = { ...last, b: s.b };
+      out[out.length - 1] = piece(undefined, s.id, last.p, s.q);
     else out.push(s);
   }
   return out;
@@ -79,33 +94,16 @@ export function panelBoundaries(room: Room, p: RoomElevationPanel): PanelBoundar
   const l = panelLayout(room, p);
   if (!l || !l.owner.some((o) => o !== null)) return [];
   const g = l.grid;
-  const own = (i: number, j: number) => {
-    const k = g.at[i]?.[j] ?? -1;
+  const byId = new Map(l.segs.map((s) => [s.id, s]));
+  const own = (tile: number) => {
+    const k = g.cellOf[tile] ?? -1;
     return k < 0 ? null : (l.owner[k] ?? null);
   };
-  const segAt = (dir: 'v' | 'h', pos: number, mid: number) =>
-    l.segs.find((s) => s.dir === dir && Math.abs(s.pos - pos) < 0.5 && mid >= s.a - 0.5 && mid <= s.b + 0.5)
-      ?.id ?? '';
-  const out: PanelBoundary[] = [];
-  for (let i = 0; i + 1 < g.xs.length; i++)
-    for (let j = 0; j + 1 < g.ys.length; j++) {
-      const [u0, u1, v0, v1] = [
-        g.xs[i] as number,
-        g.xs[i + 1] as number,
-        g.ys[j] as number,
-        g.ys[j + 1] as number,
-      ];
-      const a = own(i, j);
-      if (i + 2 < g.xs.length) {
-        const b = own(i + 1, j);
-        if (a !== b && (a !== null || b !== null))
-          out.push({ id: segAt('v', u1, (v0 + v1) / 2), dir: 'v', pos: u1, a: v0, b: v1 });
-      }
-      if (j + 2 < g.ys.length) {
-        const b = own(i, j + 1);
-        if (a !== b && (a !== null || b !== null))
-          out.push({ id: segAt('h', v1, (u0 + u1) / 2), dir: 'h', pos: v1, a: u0, b: u1 });
-      }
-    }
+  const out = g.links.flatMap((k) => {
+    const [a, b] = [own(k.a), own(k.b)];
+    if (a === b || (a === null && b === null)) return [];
+    const seg = k.seg ? byId.get(k.seg) : undefined;
+    return [piece(seg, k.seg ?? '', k.p, k.q)];
+  });
   return joined(out);
 }

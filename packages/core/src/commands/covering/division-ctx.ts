@@ -49,6 +49,8 @@ export interface TargetSpec {
 export interface FaceCtx {
   readonly room: Room;
   readonly key: string;
+  /** Stěna líce (u podlahy a stropu chybí). */
+  readonly wallId?: Id;
   readonly division: SurfaceDivision;
   readonly exts: readonly RunExtent[];
   layout(run: number): RunLayout;
@@ -71,7 +73,7 @@ export function faceCtx(model: Model, roomId: Id, surface: string): FaceCtx {
     cache.set(run, l);
     return l;
   };
-  return { room, key: surface, division, exts, layout };
+  return { room, key: surface, wallId: f.wallId, division, exts, layout };
 }
 
 /** Cíl úpravy: díl (všechny jeho buňky), buňka / bod (díl pod ním, jinak jen buňka zóny), zóna. */

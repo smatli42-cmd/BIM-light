@@ -94,4 +94,43 @@ describe('AI scénář: dělení ploch', () => {
     c.ai.call('covering.removeDivider', { roomId, surface, dividerId: line.id });
     expect(run().dividers).toEqual([]);
   });
+
+  it('navrh-deleni-ploch D2: podkroví – šikmá čára přes stěnu, nad ní jiná úprava, m² z dotazu', () => {
+    const c = start();
+    room(c);
+    const [roomId] = c.ai.call<string[]>('room.create', {
+      storeyId: c.storeyId,
+      point: { x: 3000, y: 2000 },
+    });
+    c.ai.call('covering.setZones', { roomId, zones: [{ typeId: 'cov-paint-white', top: null }] });
+    c.ai.call('roomElevation.create', { roomId });
+    const panels = must(
+      c.ai.call<{ panels: { wallId?: string; side?: string }[] }[]>('roomElevation.list', { roomId })[0],
+    ).panels;
+    const wall = must(panels.find((p) => p.wallId));
+    const surface = `${wall.wallId}:${wall.side}`;
+    const run = () =>
+      must(
+        c.ai.call<{ runs: { length: number; v1: number; parts: Part[]; dividers: { dir: string }[] }[] }>(
+          'covering.division',
+          { roomId, surface },
+        ).runs[0],
+      );
+    const { length, v1 } = run();
+    const created = c.ai.call<string[]>('covering.divide', {
+      roomId,
+      surface,
+      zone: 0,
+      dir: 'free',
+      a: { u: 0, v: v1 - 600 },
+      b: { u: length, v: v1 - 100 },
+    });
+    c.ai.call('covering.setPart', { roomId, surface, partId: must(created[2]), typeId: 'cov-paint-beige' });
+    const r = run();
+    expect(r.dividers.map((d) => d.dir)).toEqual(['free']);
+    const upper = must(r.parts.find((p) => p.typeId === 'cov-paint-beige'));
+    // Nad šikmou čarou trojúhelník s lichoběžníkem: délka × (600 + 100) / 2.
+    expect(upper.area).toBeCloseTo((length * 350) / 1e6, 1);
+    expect(upper.shape).toBe('polygon');
+  });
 });

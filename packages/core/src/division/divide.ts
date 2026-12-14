@@ -3,12 +3,13 @@
 // nechá id, typ i počátek na kusu vlevo / dole, ostatní kusy dostanou nová id se stejným typem; buňka zóny
 // se rozdělí na díly s typem zóny. Čisté funkce – příkazy jen ověří vstup a uloží výsledek.
 import { components, neighbours } from './adjacency.ts';
-import { cellAt } from './cells.ts';
+import { cellAt, tileCentre } from './cells.ts';
 import { nextDividerId, nextPartId } from './data.ts';
 import { runLayout, type RunLayout } from './layout.ts';
-import { dividerPos, EPS, type RunExtent, type Seg } from './segments.ts';
-import { endBeyond, settle } from './settle.ts';
-import type { Divider, DividerAt, DivisionPart, SurfaceDivision } from './types.ts';
+import { clipParam, lineOf, pointAt, type Line } from './line.ts';
+import { endRef, EPS, hitParam, type RunExtent, type Seg } from './segments.ts';
+import { settle } from './settle.ts';
+import type { Divider, DividerAt, DividerDir, DivisionPart, FreePoint, SurfaceDivision } from './types.ts';
 
 /** Cíl úpravy: buňky úseku (indexy `grid.cells`) a jejich vlastník (díl, nebo null = zóna). */
 export interface Target {
@@ -17,39 +18,53 @@ export interface Target {
   readonly owner: string | null;
 }
 
+/** Úsek přímky přes buňky (parametry a, b po přímce) s odkazy na čáry na koncích. */
 export interface Interval {
   readonly a: number;
   readonly b: number;
   readonly ends: readonly [string, string];
 }
 
-/** Úseky, kde čára směru `dir` v poloze `pos` prochází buňkami `set`, s odkazy na čáry na koncích. */
-export function crossings(l: RunLayout, set: ReadonlySet<number>, dir: 'v' | 'h', pos: number): Interval[] {
-  const g = l.grid;
-  const along = dir === 'v' ? g.ys : g.xs;
+/** Nová čára bez id a konců: směr, poloha (u šikmé dva body). */
+export interface DividerSpec {
+  readonly dir: DividerDir;
+  readonly at: DividerAt;
+  readonly pts?: readonly [FreePoint, FreePoint];
+}
+
+/** Úsečka, kterou přímka protne v parametru `t` (konec intervalu). */
+function segAtParam(segs: readonly Seg[], line: Line, t: number): Seg | undefined {
+  return segs
+    .map((s) => ({ s, h: hitParam(line, s) }))
+    .filter((x) => x.h !== null && Math.abs((x.h as number) - t) <= EPS)
+    .sort((x, y) => Math.abs((x.h as number) - t) - Math.abs((y.h as number) - t))[0]?.s;
+}
+
+/** Úseky, kde přímka `line` prochází buňkami `set`, s odkazy na čáry na koncích. */
+export function crossings(l: RunLayout, set: ReadonlySet<number>, line: Line): Interval[] {
+  const c = clipParam(line, { u0: 0, u1: l.ext.length, v0: l.ext.vb, v1: l.ext.vt });
+  if (!c) return [];
+  const hits = l.segs.map((s) => hitParam(line, s)).filter((t): t is number => t !== null);
+  const all = [c[0], c[1], ...hits.filter((t) => t > c[0] + EPS && t < c[1] - EPS)].sort((a, b) => a - b);
+  const ts = all.filter((t, i) => i === 0 || t - (all[i - 1] as number) > EPS);
+  const n = Math.abs(line.d.x) < 1e-9 ? { x: 1, y: 0 } : { x: -line.d.y, y: line.d.x };
   const out: Interval[] = [];
   let start = -1;
-  for (let k = 0; k <= along.length - 1; k++) {
-    const mid = k + 1 < along.length ? ((along[k] as number) + (along[k + 1] as number)) / 2 : NaN;
-    const c = Number.isNaN(mid)
-      ? -1
-      : dir === 'v'
-        ? cellAt(g, pos + 2 * EPS, mid)
-        : cellAt(g, mid, pos + 2 * EPS);
-    const inside = c >= 0 && set.has(c);
+  const close = (k: number) => {
+    const [a, b] = [ts[start] as number, ts[k] as number];
+    const lo = start === 0 ? undefined : segAtParam(l.segs, line, a);
+    const hi = k === ts.length - 1 ? undefined : segAtParam(l.segs, line, b);
+    out.push({ a, b, ends: [lo ? endRef(lo) : 'edge', hi ? endRef(hi) : 'edge'] });
+    start = -1;
+  };
+  for (let k = 0; k + 1 < ts.length; k++) {
+    const m = pointAt(line, ((ts[k] as number) + (ts[k + 1] as number)) / 2);
+    const cell = cellAt(l.grid, m.x + 2 * EPS * n.x, m.y + 2 * EPS * n.y);
+    const inside = cell >= 0 && set.has(cell);
     if (inside && start < 0) start = k;
-    if (!inside && start >= 0) {
-      const [a, b] = [along[start] as number, along[k] as number];
-      const lo = endBeyond(l.segs, dir, pos, a, -1);
-      const hi = endBeyond(l.segs, dir, pos, b, 1);
-      out.push({
-        a,
-        b,
-        ends: [Math.abs(a - (along[0] as number)) <= EPS ? 'edge' : lo, k === along.length - 1 ? 'edge' : hi],
-      });
-      start = -1;
-    }
+    if (!inside && start >= 0) close(k);
   }
+  if (start >= 0) close(ts.length - 1);
   return out;
 }
 
@@ -63,7 +78,8 @@ function typeOf(div: SurfaceDivision, l: RunLayout, owner: string | null, cell: 
 /** Střed buňky (první políčko) – pořadí kusů zleva doprava, zdola nahoru. */
 const centre = (l: RunLayout, k: number) => {
   const r = l.grid.cells[k]?.rects[0];
-  return r ? { u: (r.u0 + r.u1) / 2, v: (r.v0 + r.v1) / 2 } : { u: 0, v: 0 };
+  const c = r ? tileCentre(r) : { x: 0, y: 0 };
+  return { u: c.x, v: c.y };
 };
 
 /**
@@ -117,30 +133,34 @@ function splitGroups(
   return { division, created };
 }
 
-/** Rozdělí cíl čarou `dir` v poloze `at`; `near` vybere úsek čáry u kliknutého místa (jinak nejdelší). */
+/** Rozdělí cíl čarou `spec`; `near` (parametr po přímce) vybere úsek u kliknutého místa (jinak nejdelší). */
 export function divideTarget(
   div: SurfaceDivision,
   exts: readonly RunExtent[],
   t: Target,
-  dir: 'v' | 'h',
-  at: DividerAt,
+  spec: DividerSpec,
   opts: { surface?: boolean; near?: number } = {},
 ): { division: SurfaceDivision; created: string[] } | string {
   const ext = exts[t.run];
   if (!ext) return 'Úsek plochy neexistuje';
   const id = nextDividerId(div);
-  const pos = dividerPos({ id, dir, at, ends: ['edge', 'edge'] }, ext);
+  const line = lineOf(spec, ext);
+  if (!line) return 'Čára leží mimo plochu';
   const l = runLayout(div, t.run, ext);
   const set = new Set(t.cells);
-  const ivs = crossings(l, opts.surface ? new Set(l.grid.cells.map((_, k) => k)) : set, dir, pos);
+  const ivs = crossings(l, opts.surface ? new Set(l.grid.cells.map((_, k) => k)) : set, line);
   const near = opts.near;
   const iv =
     (near !== undefined ? ivs.find((x) => near >= x.a - EPS && near <= x.b + EPS) : undefined) ??
     [...ivs].sort((a, b) => b.b - b.a - (a.b - a.a))[0];
   if (!iv)
-    return dir === 'v' ? 'Svislá čára v tomto místě dílem neprochází' : 'Vodorovná čára dílem neprochází';
+    return spec.dir === 'v'
+      ? 'Svislá čára v tomto místě dílem neprochází'
+      : spec.dir === 'h'
+        ? 'Vodorovná čára dílem neprochází'
+        : 'Šikmá čára dílem neprochází';
   const ends = opts.surface ? (['edge', 'edge'] as const) : iv.ends;
-  const d: Divider = { id, ...(t.run > 0 && { run: t.run }), dir, at, ends };
+  const d: Divider = { id, ...(t.run > 0 && { run: t.run }), ...spec, ends };
   const r = splitGroups(div, exts, t.run, [d], (_, k) => opts.surface === true || set.has(k));
   if (!r.created.length) return 'Čára díl nerozdělí (leží na hraně nebo už tam čára je)';
   return { division: r.division, created: [id, ...r.created] };
@@ -152,6 +172,12 @@ export function bindAt(dir: 'v' | 'h', pos: number, ext: RunExtent): DividerAt {
   if (dir === 'h') return { from: 'floor', d: r(pos) };
   return pos <= ext.length / 2 ? { from: 'start', d: r(pos) } : { from: 'end', d: r(ext.length - pos) };
 }
+
+/** Bod šikmé čáry s vazbou: vodorovně k bližšímu konci líce, výška od podlahy. */
+export const bindPoint = (p: { x: number; y: number }, ext: RunExtent): FreePoint => ({
+  u: bindAt('v', p.x, ext),
+  v: bindAt('h', p.y, ext),
+});
 
 /** Rozdělí cíl na `cols` × `rows` stejných polí (obálka cíle). */
 export function divideGrid(
@@ -172,7 +198,8 @@ export function divideGrid(
   if ((u1 - u0) / cols < 10 || (v1 - v0) / rows < 10) return 'Pole by byla menší než 10 mm';
   const added: Divider[] = [];
   const add = (dir: 'v' | 'h', pos: number) => {
-    for (const iv of crossings(l, set, dir, pos)) {
+    const line = lineOf({ dir, at: { from: dir === 'v' ? 'start' : 'floor', d: pos } }, ext);
+    for (const iv of line ? crossings(l, set, line) : []) {
       const id = nextDividerId({ ...div, dividers: [...div.dividers, ...added] });
       added.push({ id, ...(t.run > 0 && { run: t.run }), dir, at: bindAt(dir, pos, ext), ends: iv.ends });
     }

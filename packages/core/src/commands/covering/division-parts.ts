@@ -8,9 +8,10 @@ import {
   removeDivider,
   unmergePart,
 } from '../../division/edit.ts';
-import type { DividerAt } from '../../division/types.ts';
+import type { DividerAt, FreePoint } from '../../division/types.ts';
 import type { Id } from '../../ids/index.ts';
-import { S } from '../schema.ts';
+import { S, type JsonSchema } from '../schema.ts';
+import { FROM } from './division.ts';
 import { defineCommand, fail } from '../types.ts';
 import { checkType, TYPE_ID } from './assign.ts';
 import { faceCtx, GROUP, must, putDivision, SURFACE, targetOf } from './division-ctx.ts';
@@ -103,22 +104,43 @@ export const coveringUnmergePart = defineCommand<Face & { partId?: string; partI
   },
 });
 
+const AT: JsonSchema = {
+  type: 'object',
+  required: ['from', 'd'],
+  additionalProperties: false,
+  properties: { from: FROM, d: { type: 'number' } },
+};
+
 export const coveringMoveDivider = defineCommand<
-  Face & { dividerId: string; d?: number; from?: DividerAt['from'] }
+  Face & { dividerId: string; d?: number; from?: DividerAt['from']; pts?: [FreePoint, FreePoint] }
 >({
   name: 'covering.moveDivider',
   label: 'Posunout dělicí čáru',
   description:
-    'Posune dělicí čáru plochy: d (mm) od from (svislá start / end líce, vodorovná floor / ceiling; bez from ' +
-    'zůstane dosavadní vazba). Jen from bez d změní vazbu a čáru nechá na místě (d se přepočte od druhého ' +
-    'okraje). Díly po obou stranách se změní spolu.',
+    'Posune dělicí čáru plochy: d (mm) od from (svislá start / end líce nebo opening:<id>:left|right|axis, ' +
+    'vodorovná floor / ceiling nebo sill:<id> / head:<id>; bez from zůstane dosavadní vazba). Jen from bez d ' +
+    'změní vazbu a čáru nechá na místě (d se přepočte – tak se čára naváže na otvor a půjde s ním). Šikmá ' +
+    'čára: pts = dva body [{u: {from, d}, v: {from, d}}, …]. Díly po obou stranách se změní spolu.',
   group: GROUP,
   params: S.object(
     {
       ...FACE,
       dividerId: DIVIDER_ID,
-      d: { type: 'number', minimum: 0 },
-      from: S.enumOf(['start', 'end', 'floor', 'ceiling'], 'vazba polohy'),
+      d: { type: 'number', description: 'mm od from (od konce líce, podlahy a stropu ≥ 0)' },
+      from: FROM,
+      pts: {
+        type: 'array',
+        minItems: 2,
+        maxItems: 2,
+        description:
+          'šikmá čára: dva body s vazbou (u od start / end / otvoru, v od floor / ceiling / parapetu)',
+        items: {
+          type: 'object',
+          required: ['u', 'v'],
+          additionalProperties: false,
+          properties: { u: AT, v: AT },
+        },
+      },
     },
     ['roomId', 'surface', 'dividerId'],
   ),
@@ -127,8 +149,16 @@ export const coveringMoveDivider = defineCommand<
     const old =
       c.division.dividers.find((x) => x.id === p.dividerId) ??
       fail('not-found', `Čára ${p.dividerId} neexistuje`);
+    if (old.dir === 'free') {
+      if (!p.pts) fail('invalid-params', 'Šikmá čára se posouvá body pts');
+      if (JSON.stringify(p.pts) === JSON.stringify(old.pts)) fail('invalid', 'Čára se nemění');
+      const r = must(moveDivider(c.division, c.exts, p.dividerId, p.pts[0].u, p.pts));
+      return { model: putDivision(model, c, r.division, r.removed) };
+    }
     const from = p.from ?? old.at.from;
     const at = { from, d: p.d ?? rebindDistance(old, c.exts[old.run ?? 0], from) };
+    if (['start', 'end', 'floor', 'ceiling'].includes(from) && at.d < 0)
+      fail('invalid-params', 'Vzdálenost od konce líce, podlahy a stropu musí být ≥ 0');
     if (at.from === old.at.from && at.d === old.at.d) fail('invalid', 'Čára se nemění');
     const r = must(moveDivider(c.division, c.exts, p.dividerId, at));
     return { model: putDivision(model, c, r.division, r.removed) };

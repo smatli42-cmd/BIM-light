@@ -2,6 +2,7 @@
 // díly a mezi dílem a zónou, perem pohledu místnosti (stejně jako hranice zón), přerušené v otvorech; čára
 // uvnitř sloučeného dílu se nekreslí.
 import { clipSegment } from '../covering/clip-line.ts';
+import { tileRing } from '../division/cells.ts';
 import { difference, planePolygon, rect } from '../covering/polygon.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -12,7 +13,7 @@ import { toDrawing, type RoomElevationPanel } from './panels.ts';
 
 /** Políčka dílů panelu jako obrysy (výřez hranic zón uvnitř dílů). */
 export const partRings = (c: PanelCtx, p: RoomElevationPanel): Vec2[][] =>
-  panelParts(c.room, p).flatMap((x) => x.rects.map((r) => rect(r.u0, r.v0, r.u1, r.v1)));
+  panelParts(c.room, p).flatMap((x) => x.rects.map((r) => [...tileRing(r)]));
 
 /** Hranice dílů panelu stěny. */
 export function regionLines(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
@@ -25,11 +26,7 @@ export function regionLines(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
     p.openings.map((o) => o.outline),
   );
   return bs
-    .flatMap((b) =>
-      b.dir === 'v'
-        ? clipSegment(net, { x: b.pos, y: b.a }, { x: b.pos, y: b.b })
-        : clipSegment(net, { x: b.a, y: b.pos }, { x: b.b, y: b.pos }),
-    )
+    .flatMap((b) => clipSegment(net, b.p, b.q))
     .map((s): Primitive => ({
       kind: 'line',
       points: [toDrawing(p, s.a), toDrawing(p, s.b)],

@@ -24,9 +24,12 @@ export function elevationDividerById(
     const pieces = panelBoundaries(room, panel).filter((b) => b.id === dividerId);
     const first = pieces[0];
     if (!first) continue;
+    const last = pieces[pieces.length - 1] ?? first;
     const a = Math.min(...pieces.map((b) => b.a));
     const b = Math.max(...pieces.map((x) => x.b));
-    return { roomId: room.id, panel, surface: faceKey(wallId, side), boundary: { ...first, a, b } };
+    const whole =
+      first.dir === 'free' ? { ...first, q: last.q, b: first.b + (last.b - last.a) } : { ...first, a, b };
+    return { roomId: room.id, panel, surface: faceKey(wallId, side), boundary: whole };
   }
   return null;
 }

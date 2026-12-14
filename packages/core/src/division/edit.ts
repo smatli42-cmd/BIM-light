@@ -1,13 +1,14 @@
 // Sloučení dílů, smazání a posun čáry, zrušení dílu (návrh dělení ploch 3.6; Rozhodl Code 4, 6): čisté
 // funkce nad dělením a rozměry úseků; po každé úpravě `settle` zapíše přesné podpisy a uklidí čáry.
 import { components, neighbours } from './adjacency.ts';
-import { cellAt } from './cells.ts';
+import { cellAt, tileArea, tileCentre } from './cells.ts';
 import { nextPartId } from './data.ts';
 import { partRun, runLayout } from './layout.ts';
-import { dividerPos, type RunExtent } from './segments.ts';
+import { fromFits, refPos } from './line.ts';
+import type { RunExtent } from './segments.ts';
 import { settle, withoutDividers } from './settle.ts';
 import type { Target } from './divide.ts';
-import type { Divider, DividerAt, DivisionPart, SurfaceDivision } from './types.ts';
+import type { Divider, DividerAt, DivisionPart, FreePoint, SurfaceDivision } from './types.ts';
 
 type Result = { division: SurfaceDivision; created: string[]; removed: string[] } | string;
 
@@ -60,9 +61,10 @@ export function removeDivider(div: SurfaceDivision, exts: readonly RunExtent[], 
   const owners = l.grid.cells.map((c) => {
     const area = new Map<string | null, number>();
     for (const r of c.rects) {
-      const k = cellAt(old.grid, (r.u0 + r.u1) / 2, (r.v0 + r.v1) / 2);
+      const m = tileCentre(r);
+      const k = cellAt(old.grid, m.x, m.y);
       const o = k < 0 ? null : (old.owner[k] ?? null);
-      area.set(o, (area.get(o) ?? 0) + (r.u1 - r.u0) * (r.v1 - r.v0));
+      area.set(o, (area.get(o) ?? 0) + tileArea(r));
     }
     return [...area.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
   });
@@ -70,27 +72,39 @@ export function removeDivider(div: SurfaceDivision, exts: readonly RunExtent[], 
   return { ...r, created: [] };
 }
 
-/** Posune čáru (nová vazba a vzdálenost); díly zůstanou podle podpisů. */
+/** Posune čáru (nová vazba a vzdálenost; šikmá čára nové body); díly zůstanou podle podpisů. */
 export function moveDivider(
   div: SurfaceDivision,
   exts: readonly RunExtent[],
   id: string,
   at: DividerAt,
+  pts?: readonly [FreePoint, FreePoint],
 ): Result {
   const d = div.dividers.find((x) => x.id === id);
   if (!d) return `Čára ${id} neexistuje`;
-  const okFrom = d.dir === 'v' ? ['start', 'end'] : ['floor', 'ceiling'];
-  if (!okFrom.includes(at.from)) return `Vazba čáry ${id} musí být ${okFrom.join(' / ')}`;
-  const next = { ...div, dividers: div.dividers.map((x) => (x.id === id ? { ...x, at } : x)) };
+  if (d.dir === 'free') {
+    if (!pts) return `Šikmá čára ${id} se posouvá dvěma body (pts)`;
+    if (pts.some((p) => !fromFits('v', p.u.from) || !fromFits('h', p.v.from)))
+      return 'Bod šikmé čáry: u od start / end / otvoru, v od floor / ceiling / parapetu / nadpraží';
+  } else if (!fromFits(d.dir, at.from))
+    return `Vazba čáry ${id} musí být ${d.dir === 'v' ? 'start / end / opening:<id>:left|right|axis' : 'floor / ceiling / sill:<id> / head:<id>'}`;
+  const moved = d.dir === 'free' && pts ? { ...d, at: pts[0].u, pts } : { ...d, at };
+  const next = { ...div, dividers: div.dividers.map((x) => (x.id === id ? moved : x)) };
   return { ...settle(next, exts), created: [] };
+}
+
+/** Vzdálenost od nové vazby `from` tak, aby poloha `pos` (u / v) zůstala na místě. */
+export function rebindAt(pos: number, ext: RunExtent | undefined, from: DividerAt['from']): number {
+  if (!ext) return Math.round(pos);
+  const base = refPos({ from, d: 0 }, ext);
+  const sign = from === 'end' || from === 'ceiling' ? -1 : 1;
+  return Math.round((pos - base) * sign);
 }
 
 /** Vzdálenost čáry od nové vazby tak, aby zůstala na místě (moveDivider jen s from). */
 export function rebindDistance(d: Divider, ext: RunExtent | undefined, from: DividerAt['from']): number {
   if (!ext) return d.at.d;
-  const pos = dividerPos(d, ext);
-  const near = from === 'start' || from === 'floor';
-  return Math.round(near ? pos : (d.dir === 'v' ? ext.length : ext.vt) - pos);
+  return rebindAt(refPos(d.at, ext), ext, from);
 }
 
 /** Zruší díl: jeho buňky dostanou zase typ zóny; čáry, které pak nic nedělí, se smažou. */

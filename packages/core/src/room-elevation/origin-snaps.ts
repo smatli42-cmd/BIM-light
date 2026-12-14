@@ -42,7 +42,10 @@ export function originSnaps(room: Room, p: RoomElevationPanel, skip?: string): O
     for (const b of zoneBands(zonesFor(room, p.wallId, p.side), v1))
       if (b.v1 > v0 + 1 && b.v1 < v1 - 1) v.push({ value: b.v1, label: 'hrana zóny' });
   for (const b of panelBoundaries(room, p).filter((x) => x.id !== skip))
-    (b.dir === 'v' ? u : v).push({ value: b.pos, label: 'hrana plochy' });
+    if (b.dir === 'free') {
+      u.push({ value: b.p.x, label: 'konec čáry' }, { value: b.q.x, label: 'konec čáry' });
+      v.push({ value: b.p.y, label: 'konec čáry' }, { value: b.q.y, label: 'konec čáry' });
+    } else (b.dir === 'v' ? u : v).push({ value: b.pos, label: 'hrana plochy' });
   for (const o of p.openings) {
     u.push({ value: (o.u0 + o.u1) / 2, label: 'osa otvoru' });
     u.push({ value: o.u0, label: 'hrana otvoru' }, { value: o.u1, label: 'hrana otvoru' });

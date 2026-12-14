@@ -81,11 +81,11 @@ function wallDims(c: PanelCtx, p: RoomElevationPanel, set: DimensionSettings): P
   if (has) {
     const vs = [
       ...p.openings.flatMap((o) => [o.v0, o.v1]),
-      ...bs.flatMap((b) => (b.dir === 'h' ? [b.pos] : [b.a, b.b])),
+      ...bs.flatMap((b) => (b.dir === 'h' ? [b.pos] : [b.p.y, b.q.y])),
     ];
     const us = [
       ...p.openings.flatMap((o) => [o.u0, o.u1]),
-      ...bs.flatMap((b) => (b.dir === 'v' ? [b.pos] : [b.a, b.b])),
+      ...bs.flatMap((b) => (b.dir === 'v' ? [b.pos] : [b.p.x, b.q.x])),
     ].map((u) => u + p.dx);
     out.push(...chain(c, set, `${id}/výšky otvorů`, true, x1 + ROW_MM * k, stops(v0, v1, vs)));
     out.push(...chain(c, set, `${id}/otvory`, false, v0 - ROW_MM * k, stops(x0, x1, us)));

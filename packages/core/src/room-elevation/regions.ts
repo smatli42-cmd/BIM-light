@@ -2,7 +2,10 @@
 // kde díly leží ve výkresu, co je pod kurzorem (díl, buňka zóny, dělicí čára) a parametry příkazů pro
 // nástroj Dělit, obdélník (Plocha) a tažení čáry – s přichycením k rohům, otvorům, hranám zón a dílů
 // (stejné body jako počátek spárořezu). Okno aplikace jen převede myš do mm výkresu a spustí příkaz.
-import { cellAt } from '../division/cells.ts';
+import { cellAt, tileRing } from '../division/cells.ts';
+import { rebindAt } from '../division/edit.ts';
+import { freePoint } from '../division/line.ts';
+import { pointInPolygon } from '../selection/pick.ts';
 import { divisionFor } from '../division/data.ts';
 import { runExtent } from '../division/extent.ts';
 import { partRects, rectsBox, runLayout } from '../division/layout.ts';
@@ -12,7 +15,14 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
 import { faceKey, type FaceSide } from '../covering/types.ts';
-import { originSnaps, snapOrigin, type SnappedOrigin } from './origin-snaps.ts';
+import { bounds } from '../covering/tiling.ts';
+import {
+  originSnaps,
+  snapOrigin,
+  type OriginSnap,
+  type OriginSnaps,
+  type SnappedOrigin,
+} from './origin-snaps.ts';
 import { toPlane } from './origins.ts';
 import { panelBoundaries, panelLayout, panelParts, panelRun, type PanelBoundary } from './panel-parts.ts';
 import { toDrawing, type RoomElevationPanel } from './panels.ts';
@@ -34,8 +44,10 @@ export interface ElevationPart {
   /** Plocha dělení (`wallId:strana`). */
   readonly surface: string;
   readonly part: DivisionPart;
-  /** Políčka dílu ve výkresu. */
+  /** Políčka dílu ve výkresu (obálky). */
   readonly rects: readonly DrawingRect[];
+  /** Obrysy políček ve výkresu (u šikmé čáry mnohoúhelníky). */
+  readonly rings: readonly (readonly Vec2[])[];
 }
 
 function toRect(p: RoomElevationPanel, r: { u0: number; u1: number; v0: number; v1: number }): DrawingRect {
@@ -66,13 +78,21 @@ export function elevationParts(model: Model, elevationId: Id): ElevationPart[] {
       surface: faceKey(panel.wallId as Id, panel.side as FaceSide),
       part: pp.part,
       rects: pp.rects.map((r) => toRect(panel, r)),
+      rings: pp.rects.map((r) => tileRing(r).map((q) => toDrawing(panel, q))),
     })),
   );
 }
 
 /** Díl v bodě `at` (mm výkresu), nebo null. */
 export function elevationPartAt(model: Model, elevationId: Id, at: Vec2): ElevationPart | null {
-  return elevationParts(model, elevationId).find((x) => x.rects.some((r) => inside(r, at))) ?? null;
+  return (
+    elevationParts(model, elevationId).find((x) =>
+      x.rings.some((ring, k) => {
+        const r = x.rects[k];
+        return !!r && inside(r, at) && (ring.length === 4 || pointInPolygon(at, ring));
+      }),
+    ) ?? null
+  );
 }
 
 export interface ElevationDividerHit {
@@ -97,14 +117,22 @@ export function elevationDividerAt(
     const q = toPlane(panel, at);
     for (const b of panelBoundaries(x.room, panel)) {
       if (!b.id.startsWith('d')) continue;
-      const [along, across] = b.dir === 'v' ? [q.y, q.x] : [q.x, q.y];
-      const d = Math.abs(across - b.pos);
-      if (d > tol || along < b.a - tol || along > b.b + tol || (best && best.d <= d)) continue;
+      const d = segDistance(q, b.p, b.q);
+      if (d > tol || (best && best.d <= d)) continue;
       const surface = faceKey(panel.wallId as Id, panel.side as FaceSide);
       best = { hit: { roomId: x.room.id, panel, surface, boundary: b }, d };
     }
   }
   return best?.hit ?? null;
+}
+
+/** Vzdálenost bodu od úsečky a–b. */
+function segDistance(p: Vec2, a: Vec2, b: Vec2): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const n = dx * dx + dy * dy;
+  const t = n ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / n)) : 0;
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
 }
 
 /** Panel stěny výkresu, do kterého padne bod `at` (mm výkresu). */
@@ -132,7 +160,27 @@ export function snapOnPanel(
   const b = p.box;
   const clamped = { x: Math.min(b.u1, Math.max(b.u0, q.x)), y: Math.min(b.v1, Math.max(b.v0, q.y)) };
   if (tol <= 0) return { point: clamped, u: null, v: null };
-  return snapOrigin(originSnaps(room, p, skip), clamped, tol);
+  const base = originSnaps(room, p, skip);
+  const j = jointSnaps(p, clamped);
+  return snapOrigin({ u: [...base.u, ...j.u], v: [...base.v, ...j.v] }, clamped, tol);
+}
+
+/**
+ * Spáry celých dlaždic plochy pod bodem `q` (etapa D2: dělicí čára do spáry, ne přes dlaždici – ViSoft
+ * „osa spáry“): svislé spáry jako u, vodorovné jako v. Bodům panelu (rohy, otvory) dávají přednost.
+ */
+function jointSnaps(p: RoomElevationPanel, q: Vec2): OriginSnaps {
+  const u: OriginSnap[] = [];
+  const v: OriginSnap[] = [];
+  for (const t of p.tilings) {
+    const b = bounds(t.polygons);
+    if (q.x < b.u0 || q.x > b.u1 || q.y < b.v0 || q.y > b.v1) continue;
+    for (const s of t.layout.joints) {
+      if (Math.abs(s.a.x - s.b.x) < 0.5) u.push({ value: s.a.x, label: 'spára' });
+      else if (Math.abs(s.a.y - s.b.y) < 0.5) v.push({ value: s.a.y, label: 'spára' });
+    }
+  }
+  return { u, v };
 }
 
 const face = (roomId: Id, p: RoomElevationPanel) => ({
@@ -175,18 +223,38 @@ export function divideParams(
   };
 }
 
-/** Parametry covering.moveDivider po přetažení čáry na bod roviny `q` (vazba čáry zůstane). */
-export function moveDividerParams(model: Model, hit: ElevationDividerHit, q: Vec2) {
+/**
+ * Parametry covering.moveDivider po přetažení čáry na bod roviny `q` (vazba čáry zůstane); šikmá čára se
+ * posune celá o `q − start` (oba body, každý se svou vazbou).
+ */
+export function moveDividerParams(model: Model, hit: ElevationDividerHit, q: Vec2, start?: Vec2) {
   const room = model.rooms[hit.roomId];
+  const p = hit.panel;
   const d =
-    room && hit.panel.wallId && hit.panel.side
-      ? divisionFor(room, hit.panel.wallId, hit.panel.side).dividers.find((x) => x.id === hit.boundary.id)
+    room && p.wallId && p.side
+      ? divisionFor(room, p.wallId, p.side).dividers.find((x) => x.id === hit.boundary.id)
       : undefined;
+  const base = { roomId: hit.roomId, surface: hit.surface, dividerId: hit.boundary.id };
+  const ext =
+    room && p.wallId && p.side
+      ? runExtent(room, p.wallId, p.side, p.box.u1, p.box.v0, p.box.v1, p.openings)
+      : undefined;
+  if (d?.dir === 'free' && d.pts && ext) {
+    const s0 = start ?? q;
+    const [dx, dy] = [q.x - s0.x, q.y - s0.y];
+    const pts = d.pts.map((x) => {
+      const at = freePoint(x, ext);
+      return {
+        u: { from: x.u.from, d: rebindAt(at.x + dx, ext, x.u.from) },
+        v: { from: x.v.from, d: rebindAt(at.y + dy, ext, x.v.from) },
+      };
+    });
+    return { ...base, pts };
+  }
   const from = d?.at.from ?? (hit.boundary.dir === 'v' ? 'start' : 'floor');
   const pos = hit.boundary.dir === 'v' ? q.x : q.y;
-  const len = from === 'end' ? hit.panel.box.u1 : from === 'ceiling' ? hit.panel.box.v1 : 0;
-  const dist = Math.max(0, Math.round(len ? len - pos : pos));
-  return { roomId: hit.roomId, surface: hit.surface, dividerId: hit.boundary.id, d: dist, from };
+  const dist = ext ? rebindAt(pos, ext, from) : Math.round(pos);
+  return { ...base, d: ['start', 'end', 'floor', 'ceiling'].includes(from) ? Math.max(0, dist) : dist, from };
 }
 
 /** Buňka zóny (bez dílu) v bodě `q` roviny panelu: podpis a zóna, nebo null. */
@@ -219,7 +287,7 @@ export function divideTargetBox(
     runLayout(
       divisionFor(room, p.wallId, p.side),
       panelRun(p),
-      runExtent(room, p.wallId, p.side, p.box.u1, p.box.v0, p.box.v1),
+      runExtent(room, p.wallId, p.side, p.box.u1, p.box.v0, p.box.v1, p.openings),
     );
   const k = cellAt(l.grid, q.x, q.y);
   const owner = l.owner[k];
