@@ -53,6 +53,13 @@ export function keyDown(s: Session, index: number, e: KeyboardEvent, input: Elev
   if (undoKey(s, index, e)) return e.preventDefault();
   if (s.active !== index || typing(e.target)) return;
   const ed = s.elevationEdit;
+  // Šikmá čára: číslo, Tab, Enter, Backspace a první Esc patří kreslicímu motoru (standard 2.12).
+  const k = { key: e.key, shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey, alt: e.altKey };
+  if (input.regions.freeOn && input.regions.free.key(k)) {
+    e.preventDefault();
+    s.changed();
+    return;
+  }
   const tool = toolKey(e);
   if (e.key === 'Escape') escape(s, input);
   else if (e.key === 'Delete') {
@@ -65,7 +72,9 @@ export function keyDown(s: Session, index: number, e: KeyboardEvent, input: Elev
     s.changed();
   } else if (e.key === ' ' && ed.draw === 'divide') {
     e.preventDefault();
-    ed.divideDir = (ed.divideDir ?? 'v') === 'v' ? 'h' : 'v';
+    const order = ['v', 'h', 'free'] as const;
+    input.regions.free.cancel();
+    ed.divideDir = order[(order.indexOf(ed.divideDir ?? 'v') + 1) % order.length] ?? 'v';
     s.changed();
   }
 }

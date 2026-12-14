@@ -100,18 +100,47 @@ function selectedDivider(ctx: CanvasRenderingContext2D, v: Viewport, s: Session,
   const { panel: p, boundary: l } = hit;
   const scr = (u: number, w: number) => v.toScreen(toDrawing(p, { x: u, y: w }));
   const vert = l.dir === 'v';
-  const [a, b] = vert ? [scr(l.pos, l.a), scr(l.pos, l.b)] : [scr(l.a, l.pos), scr(l.b, l.pos)];
+  const [a, b] = [scr(l.p.x, l.p.y), scr(l.q.x, l.q.y)];
   ctx.strokeStyle = SELECT;
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(a.x, a.y);
   ctx.lineTo(b.x, b.y);
   ctx.stroke();
+  if (l.dir === 'free') return;
   const mid = (l.a + l.b) / 2;
   const [lo, hi] = vert ? [p.box.u0, p.box.u1] : [p.box.v0, p.box.v1];
   const at = (x: number) => (vert ? scr(x, mid) : scr(mid, x));
   tempDim(ctx, at(lo), at(l.pos), l.pos - lo);
   tempDim(ctx, at(l.pos), at(hi), hi - l.pos);
+}
+
+/** Šikmá čára: položený úsek čárkovaně, značka a popisek přichycení, tracker délka / úhel u kurzoru. */
+function freeLine(ctx: CanvasRenderingContext2D, v: Viewport, input: RegionInput) {
+  const f = input.free;
+  const cur = f.cur;
+  if (!cur) return;
+  const c = v.toScreen(cur);
+  const pr = f.preview;
+  if (pr) dashed(ctx, [v.toScreen(pr.a), v.toScreen(pr.b)], false);
+  ctx.strokeStyle = AUX;
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(c.x - 4, c.y - 4, 8, 8);
+  if (f.snapLabel) label(ctx, c, f.snapLabel);
+  const fields = f.tracker();
+  if (!fields) return;
+  ctx.font = '12px sans-serif';
+  fields.forEach((x, i) => {
+    const text = `${x.label} ${x.value}`;
+    const w = ctx.measureText(text).width + 8;
+    const y = c.y + 24 + i * 18;
+    ctx.fillStyle = x.active ? '#e8f0ff' : '#ffffff';
+    ctx.fillRect(c.x + 28, y - 13, w, 17);
+    ctx.strokeStyle = AUX;
+    ctx.strokeRect(c.x + 28, y - 13, w, 17);
+    ctx.fillStyle = '#222';
+    ctx.fillText(text, c.x + 32, y);
+  });
 }
 
 /** Překreslí pomocnou kresbu dělení nad výkresem. */
@@ -130,13 +159,19 @@ export function drawRegionOverlay(
     ctx.lineWidth = 2;
     for (const x of elevationParts(model, id)) {
       if (!ids.includes(x.part.id) || x.wallId !== f.wallId || x.side !== f.side) continue;
-      for (const r of x.rects) {
-        const a = v.toScreen({ x: r.x0, y: r.y1 });
-        const b = v.toScreen({ x: r.x1, y: r.y0 });
-        ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y);
+      for (const ring of x.rings) {
+        ctx.beginPath();
+        ring.forEach((q, i) => {
+          const p = v.toScreen(q);
+          if (i) ctx.lineTo(p.x, p.y);
+          else ctx.moveTo(p.x, p.y);
+        });
+        ctx.closePath();
+        ctx.stroke();
       }
     }
   }
   selectedDivider(ctx, v, s, model, id);
+  if (input.freeOn) return freeLine(ctx, v, input);
   if (input.drawing || input.active) drawing(ctx, v, input);
 }

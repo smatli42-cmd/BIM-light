@@ -23,6 +23,7 @@ import type { Viewport } from '../../canvas/viewport.ts';
 import type { Session } from '../../session/session.ts';
 import { actionDone } from '../../session/elevation-tools.ts';
 import { clickPart, selectDivider, selectParts } from './part-actions.ts';
+import { FreeDivide } from './free-divide.ts';
 import { DRAW_HINT, LINE_HINT, PART_HINT } from './region-hints.ts';
 
 export { DRAW_HINT } from './region-hints.ts';
@@ -50,19 +51,29 @@ export class RegionInput {
   shift = false;
   private moved = false;
   private last: { base: Model; key: string; model: Model | null } | null = null;
+  /** Šikmá čára nástroje Dělit (dva body přes kreslicí motor). */
+  readonly free: FreeDivide;
 
   constructor(
     private readonly s: Session,
     private readonly id: string,
     private readonly v: Viewport,
-  ) {}
+  ) {
+    this.free = new FreeDivide(s, id, v);
+  }
+
+  /** Kreslí se šikmá čára (Dělit, směr šikmo)? */
+  get freeOn(): boolean {
+    return this.drawing === 'divide' && this.s.elevationEdit.divideDir === 'free';
+  }
 
   get drawing(): 'divide' | 'rect' | undefined {
     return this.s.elevationEdit.draw;
   }
 
   get dir(): 'v' | 'h' {
-    return this.s.elevationEdit.divideDir ?? 'v';
+    const d = this.s.elevationEdit.divideDir;
+    return d === 'h' ? 'h' : 'v';
   }
 
   get active(): boolean {
@@ -94,6 +105,7 @@ export class RegionInput {
   /** Stisk: kreslení (Dělit / obdélník), dělicí čára (tažení), vnitřek dílu (klik). */
   down(screen: Vec2, alt: boolean, shift = false): boolean {
     this.shift = shift;
+    if (this.freeOn) return (this.free.down(this.v.toWorld(screen), alt, shift), true);
     if (this.drawing) {
       const r = this.snapAt(screen, alt);
       if (!r) return true;
@@ -120,6 +132,7 @@ export class RegionInput {
 
   move(screen: Vec2, alt: boolean, shift = false): boolean {
     this.shift = shift;
+    if (this.freeOn) return (this.free.move(this.v.toWorld(screen), alt, shift), true);
     const d = this.draft;
     if (!d) {
       if (!this.drawing) return false;
@@ -140,7 +153,10 @@ export class RegionInput {
     if (!d || !at) return null;
     if (d.drag)
       return this.moved
-        ? { name: 'covering.moveDivider', params: moveDividerParams(this.s.model, d.drag, at.point) }
+        ? {
+            name: 'covering.moveDivider',
+            params: moveDividerParams(this.s.model, d.drag, at.point, d.start.point),
+          }
         : null;
     if (d.click) return null;
     if (this.drawing === 'divide')
@@ -203,6 +219,7 @@ export class RegionInput {
   }
 
   status(screen: Vec2 | null): string | null {
+    if (this.freeOn) return this.free.hint();
     if (this.drawing) return DRAW_HINT[this.drawing];
     if (!screen) return null;
     return this.lineAt(screen) ? LINE_HINT : this.partAt(screen) ? PART_HINT : null;
@@ -212,13 +229,14 @@ export class RegionInput {
     if (this.drawing) return 'crosshair';
     const line = this.draft?.drag ?? (screen && !this.draft ? this.lineAt(screen) : null);
     if (!line) return null;
-    return line.boundary.dir === 'v' ? 'ew-resize' : 'ns-resize';
+    return line.boundary.dir === 'v' ? 'ew-resize' : line.boundary.dir === 'h' ? 'ns-resize' : 'move';
   }
 
   /** Esc nebo zavření okna: konec kreslení i rozpracovaného tažení (bez příkazu). */
   cancel() {
     delete this.s.elevationEdit.draw;
     delete this.s.elevationEdit.menu;
+    this.free.cancel();
     this.draft = this.last = this.at = this.panel = null;
     this.moved = false;
   }

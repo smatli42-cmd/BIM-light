@@ -31,7 +31,7 @@ export const ELEVATION_TOOLS: readonly ToolDef[] = [
     icon: 'split',
     group: 'povrchy',
     testid: 'elevation-draw-divide',
-    hint: 'klik do dílu = čára (mezerník směr, Shift přes plochu)',
+    hint: 'klik do dílu = čára (mezerník svisle / vodorovně / šikmo, Shift přes plochu)',
   },
   {
     id: 'rect',
@@ -105,7 +105,8 @@ export function ToolBadge({ s }: { s: Session }) {
   const t = activeTool(e);
   if (t === 'select') return null;
   const def = ELEVATION_TOOLS.find((x) => x.id === t);
-  const dir = t === 'divide' ? ((e.divideDir ?? 'v') === 'v' ? ' (svisle)' : ' (vodorovně)') : '';
+  const DIR = { v: ' (svisle)', h: ' (vodorovně)', free: ' (šikmo)' } as const;
+  const dir = t === 'divide' ? DIR[e.divideDir ?? 'v'] : '';
   const type =
     t === 'brush' ? ` – ${e.brush ? (s.model.coveringTypes[e.brush]?.name ?? '') : 'bez úpravy'}` : '';
   return (

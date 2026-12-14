@@ -18,8 +18,8 @@ export interface ElevationEdit {
    * Shift = přes celou plochu), `rect` = Plocha (obdélník tažením).
    */
   draw?: 'divide' | 'rect';
-  /** Směr čáry nástroje Dělit (mezerník přepne). */
-  divideDir?: 'v' | 'h';
+  /** Směr čáry nástroje Dělit (mezerník přepne svisle → vodorovně → šikmo). */
+  divideDir?: 'v' | 'h' | 'free';
   /** Zamčený nástroj (VO1): po akci zůstane, jinak se vrátí Výběr. */
   lock?: boolean;
   /** Pravé tlačítko na dílu: místo menu v px plátna okna (jen obrazovka). */
