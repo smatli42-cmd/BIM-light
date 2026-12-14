@@ -8,16 +8,8 @@ import { floorDividerAt, floorPartAt, floorPlanParts } from './floor-plan.ts';
 import { floorPlanPanel, toDrawing } from './panels.ts';
 import { viewPanels } from './viewports.ts';
 import { panelBoundaries } from './panel-parts.ts';
-import {
-  divideParams,
-  divideTargetBox,
-  editPanelAt,
-  elevationDividerAt,
-  elevationPartAt,
-  moveDividerParams,
-  snapOnPanel,
-  wallPanelAt,
-} from './regions.ts';
+import { editPanelAt, elevationDividerAt, elevationPartAt, snapOnPanel, wallPanelAt } from './regions.ts';
+import { divideParams, divideTargetBox, moveDividerParams } from './region-params.ts';
 
 const FLOOR = 'cov-floor-tiles-600';
 const RECT = [vec(0, 0), vec(4000, 0), vec(4000, 3000), vec(0, 3000)];

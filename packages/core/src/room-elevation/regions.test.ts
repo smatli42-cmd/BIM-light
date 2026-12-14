@@ -4,15 +4,8 @@ import { fixture } from '../testing/fixture.ts';
 import { drawRoomElevation } from './draw.ts';
 import { elevationOrigins, originUnder } from './origins.ts';
 import { panelParts } from './panel-parts.ts';
-import {
-  divideParams,
-  elevationDividerAt,
-  elevationPartAt,
-  moveDividerParams,
-  rectRegionParams,
-  snapOnPanel,
-  wallPanelAt,
-} from './regions.ts';
+import { elevationDividerAt, elevationPartAt, snapOnPanel, wallPanelAt } from './regions.ts';
+import { divideParams, moveDividerParams, rectRegionParams } from './region-params.ts';
 import { testBath } from './test-room.ts';
 
 const TILES = 'cov-tiling-300x600';

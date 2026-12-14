@@ -9,6 +9,7 @@ export * from './zones.ts';
 export * from './zone-snaps.ts';
 export * from './panel-parts.ts';
 export * from './regions.ts';
+export * from './region-params.ts';
 export * from './floor-plan.ts';
 export * from './divider-pick.ts';
 export * from './viewports.ts';
