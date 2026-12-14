@@ -74,7 +74,7 @@ function itemBase(m: Model, it: Item) {
 }
 
 /** Místnost pod bodem na podlaží (první z místností hlavního modelu v pořadí projektu). */
-function roomAt(m: Model, geo: ReadonlyMap<Id, RoomGeometry>, p: Vec2): Id | null {
+export function roomAt(m: Model, geo: ReadonlyMap<Id, RoomGeometry>, p: Vec2): Id | null {
   for (const [id, g] of geo) {
     if (g.state !== 'ok' || m.rooms[id]?.variant.kind !== 'main') continue;
     if (pointInPolygon(p, g.outline) && !g.holes.some((h) => pointInPolygon(p, h))) return id;
@@ -82,7 +82,7 @@ function roomAt(m: Model, geo: ReadonlyMap<Id, RoomGeometry>, p: Vec2): Id | nul
   return null;
 }
 
-const roomLabel = (m: Model, id: Id | null) => {
+export const roomLabel = (m: Model, id: Id | null) => {
   const r = id ? m.rooms[id] : undefined;
   return r ? [r.number, r.name].filter((x) => x).join(' ') : '';
 };

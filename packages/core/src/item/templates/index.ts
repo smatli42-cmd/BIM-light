@@ -1,6 +1,16 @@
-// Šablony předmětů etap P1 a P2 (návrh volného nábytku 4.3).
+// Šablony předmětů etap P1 a P2 (návrh volného nábytku 4.3), dřez (E4e) a spotřebiče (S1).
 import type { ItemTemplateId } from '../types.ts';
+import {
+  COFFEE_MACHINE,
+  COMPACT_OVEN,
+  DISHWASHER,
+  FRIDGE,
+  MICROWAVE,
+  OVEN,
+  WARMING_DRAWER,
+} from './appliances.ts';
 import { ARMCHAIR } from './armchair.ts';
+import { HOB, HOOD } from './cooking.ts';
 import { BED } from './bed.ts';
 import { DRESSER, NIGHTSTAND, TV_STAND } from './casegoods.ts';
 import { CHAIR } from './chair.ts';
@@ -24,6 +34,15 @@ export const TEMPLATES: Readonly<Record<ItemTemplateId, ItemTemplate>> = {
   dresser: DRESSER,
   tvStand: TV_STAND,
   sink: SINK,
+  oven: OVEN,
+  microwave: MICROWAVE,
+  compactOven: COMPACT_OVEN,
+  dishwasher: DISHWASHER,
+  fridge: FRIDGE,
+  coffeeMachine: COFFEE_MACHINE,
+  warmingDrawer: WARMING_DRAWER,
+  hob: HOB,
+  hood: HOOD,
 };
 
 export const templateOf = (id: ItemTemplateId): ItemTemplate => TEMPLATES[id];

@@ -3,14 +3,15 @@
 // Archicad); typ předmětu dává výchozí parametry nových kusů a materiály podle role. Tvar bere ze šablony
 // (parametry → 3D tělesa + 2D značky); `kind` a `source` nechávají místo pro doplňky (I2) a zařizovací
 // předměty (I3) se symbolem.
+import type { ApplianceHost, ApplianceSpec } from '../appliance/types.ts';
 import type { CutoutSpec } from '../cutout/types.ts';
 import type { GraphicEffect } from '../style/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Status, VariantRef } from '../model/types.ts';
 
-/** Druh předmětu: nábytek, doplněk (I2), zařizovací předmět (I3). */
-export type ItemKind = 'furniture' | 'accessory' | 'fixture';
+/** Druh předmětu: nábytek, doplněk (I2), zařizovací předmět (I3), vestavný spotřebič (S1). */
+export type ItemKind = 'furniture' | 'accessory' | 'fixture' | 'appliance';
 
 /** Šablony etap P1 a P2 (návrh volného nábytku 4.3). */
 export const ITEM_TEMPLATES = [
@@ -26,6 +27,15 @@ export const ITEM_TEMPLATES = [
   'dresser',
   'tvStand',
   'sink',
+  'oven',
+  'microwave',
+  'compactOven',
+  'dishwasher',
+  'fridge',
+  'coffeeMachine',
+  'warmingDrawer',
+  'hob',
+  'hood',
 ] as const;
 export type ItemTemplateId = (typeof ITEM_TEMPLATES)[number];
 
@@ -52,6 +62,8 @@ export interface ItemType {
   /** Vlastní půdorysná značka podle podrobnosti (STAV-predmety P2 2, Rozhodl Code 8); chybí = generovaná. */
   /** Výřez, který předmět udělá v desce, na které leží (dřez, umyvadlo, varná deska); chybí = žádný. */
   readonly cutout?: CutoutSpec;
+  /** Údaje vestavného spotřebiče (druh `appliance`): zkratka, nika, čelo, výrobce, kód, přípojky. */
+  readonly appliance?: ApplianceSpec;
   readonly planSymbols?: Partial<Readonly<Record<SymbolDetail, CustomSymbol>>>;
 }
 
@@ -65,12 +77,15 @@ export interface CustomSymbol {
 /** Předmět – jeden kus. */
 export interface Item {
   readonly id: Id;
-  readonly ifcClass: 'IfcFurniture';
+  /** IFC třída: nábytek a zařizovací předmět IfcFurniture, spotřebič IfcElectricAppliance. */
+  readonly ifcClass: 'IfcFurniture' | 'IfcElectricAppliance';
   readonly category: 'furniture';
   readonly discipline: string;
   readonly status: Status;
   readonly variant: VariantRef;
   readonly typeId: Id;
+  /** Spotřebič v přihrádce skříně (S2): poloha se počítá z přihrádky; chybí = stojí volně. */
+  readonly host?: ApplianceHost;
   readonly storeyId: Id;
   /** Označení kusu (N01, I1c); chybí = automaticky podle pořadí přidání (furniture/marks.ts). */
   readonly mark?: string;

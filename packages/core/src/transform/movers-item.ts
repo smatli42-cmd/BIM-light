@@ -31,6 +31,18 @@ export function shapedItem(c: Item, t: Similarity): Item {
     : { ...c, point, rotation };
 }
 
+/**
+ * Kopie spotřebiče v přihrádce (S2): s kopií skříně jde do kopie její přihrádky, bez ní stojí volně tam,
+ * kam ho kopie posunula.
+ */
+function rehosted(c: Item, map: Map<Id, Id> | undefined): Item {
+  if (!c.host) return c;
+  const cabinetId = map?.get(c.host.cabinetId);
+  if (cabinetId) return { ...c, host: { ...c.host, cabinetId } };
+  const { host: _h, ...free } = c;
+  return free;
+}
+
 function copies<T>(
   model: Model,
   ids: readonly Id[],
@@ -41,7 +53,7 @@ function copies<T>(
 ) {
   const out = list.flatMap((x, i) =>
     ids.map((id) => {
-      const c = { ...f(itemOf(model, id), x), id: newId() };
+      const c = rehosted({ ...f(itemOf(model, id), x), id: newId() }, maps[i]);
       maps[i]?.set(id, c.id);
       return c;
     }),

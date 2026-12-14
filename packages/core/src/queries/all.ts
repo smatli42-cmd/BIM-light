@@ -105,6 +105,7 @@ import {
 } from './cabinets.ts';
 import { cabinetSpaces } from './cabinet-spaces.ts';
 import { itemList, itemSymbol, itemTemplates } from './items.ts';
+import { applianceList } from './appliances.ts';
 import { worktopList } from './worktops.ts';
 import { cutoutGapsQuery } from './cutout-gaps.ts';
 
@@ -199,6 +200,7 @@ export const CORE_QUERIES = [
   itemTemplates,
   itemList,
   itemSymbol,
+  applianceList,
   worktopList,
   cutoutGapsQuery,
   roofFramePreview,

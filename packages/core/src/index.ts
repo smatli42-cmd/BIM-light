@@ -25,6 +25,7 @@ export * from './cabinet/index.ts';
 export * from './item/index.ts';
 export * from './furniture/index.ts';
 export * from './worktop/index.ts';
+export * from './appliance/index.ts';
 export * from './cutout/index.ts';
 export * from './group/index.ts';
 export * from './wall-roof/index.ts';

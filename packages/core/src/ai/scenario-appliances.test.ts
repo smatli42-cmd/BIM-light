@@ -1,0 +1,99 @@
+// AI scénář – vestavné spotřebiče S1–S3 (docs/STAV-nabytek-spotrebice.md): jen JSON voláními založí knihovnu
+// obecných typů, doplní výrobce, postaví troubu a myčku do přihrádek skříněk (myčka s integrovaným čelem),
+// zjistí hlášku niky dotazem appliance.list, položí varnou desku na pracovní desku (výřez), digestoř nad ni
+// a výkaz Spotřebiče; nakonec smaže skříň s troubou – trouba zůstane volně s upozorněním.
+import { describe, expect, it } from 'vitest';
+import { must, room, start } from './scenario-helpers.ts';
+
+const P = 'STAV-nabytek-spotrebice';
+
+interface Row {
+  id: string;
+  template: string;
+  mark: string;
+  maker: string;
+  cabinet: string;
+  nicheMessage: string | null;
+  host: { cabinetId: string; path: number[] } | null;
+}
+interface Table {
+  rows: { kind: string; cells: Record<string, unknown> }[];
+}
+
+describe(`AI scénář: ${P} / spotřebiče v kuchyni`, () => {
+  it(`${P} S1–S3 / knihovna, trouba a myčka v přihrádkách, nika, varná deska, digestoř, výkaz`, () => {
+    const c = start();
+    const [left] = room(c);
+    const lib = c.ai.call<string[]>('appliance.library', {});
+    expect(lib).toHaveLength(9);
+    const types = c.ai.call<{ types: { id: string; template: string }[] }>('item.list', {}).types;
+    const oven = must(types.find((t) => t.template === 'oven'));
+    c.ai.call('appliance.setType', { typeId: oven.id, maker: 'Výrobce A', code: 'BO-600' });
+
+    const box = { height: 870, depth: 600 };
+    const [k1] = c.ai.call<string[]>('cabinet.create', {
+      wallId: left,
+      point: { x: 200, y: 700 },
+      width: 600,
+      plinth: 100,
+      ...box,
+    });
+    const [k2] = c.ai.call<string[]>('cabinet.create', {
+      wallId: left,
+      point: { x: 200, y: 1318 },
+      width: 636,
+      plinth: 0,
+      ...box,
+    });
+    c.ai.call('cabinet.splitSpace', { cabinetId: k1, path: [], dir: 'rows' });
+    c.ai.call('cabinet.setSpaceSize', { cabinetId: k1, path: [0], size: 590 });
+    c.ai.call('cabinet.setSpace', { cabinetId: k1, path: [1], front: 'drawers', drawers: 1 });
+    const [t] = c.ai.call<string[]>('item.place', { typeId: oven.id, host: { cabinetId: k1, path: [0] } });
+    const [my] = c.ai.call<string[]>('item.place', {
+      template: 'dishwasher',
+      host: { cabinetId: k2, path: [] },
+    });
+
+    let list = c.ai.call<Row[]>('appliance.list', { storeyId: c.storeyId });
+    expect(list.map((r) => [r.template, r.nicheMessage])).toEqual([
+      ['oven', null],
+      ['dishwasher', null],
+    ]);
+    expect(must(list.find((r) => r.id === t)).maker).toBe('Výrobce A');
+    expect(must(list.find((r) => r.id === my)).host).toEqual({ cabinetId: k2, path: [] });
+
+    // Užší nika: skříň K1 o 30 mm širší → trouba hlásí niku.
+    c.ai.call('cabinet.setCorpus', { cabinetId: k1, width: 630 });
+    list = c.ai.call<Row[]>('appliance.list', { cabinetId: k1 });
+    expect(must(list[0]).nicheMessage).toContain('potřebuje niku š 560–568 mm, má 594 mm');
+    c.ai.call('cabinet.setCorpus', { cabinetId: k1, width: 600 });
+
+    const [wt] = c.ai.call<string[]>('worktop.create', { cabinetIds: [k1, k2] });
+    const [hob] = c.ai.call<string[]>('item.place', {
+      template: 'hob',
+      storeyId: c.storeyId,
+      point: { x: 240, y: 1000 },
+      rotation: 90,
+    });
+    const wts = c.ai.call<{ id: string; cutouts?: { source?: string }[] }[]>('worktop.list', {
+      worktopId: wt,
+    });
+    expect(must(wts[0]).cutouts?.map((x) => x.source)).toEqual([hob]);
+    const [hood] = c.ai.call<string[]>('appliance.placeHood', { hobId: hob });
+    expect(hood).toBeTruthy();
+
+    const [sch] = c.ai.call<string[]>('schedule.create', { source: 'appliances', name: 'Spotřebiče' });
+    const table = c.ai.call<Table>('schedule.table', { scheduleId: sch });
+    expect(table.rows.filter((r) => r.kind === 'item').map((r) => r.cells['mark'])).toEqual([
+      'DG1',
+      'MY1',
+      'T1',
+      'VD1',
+    ]);
+
+    const r = c.ai.raw('selection.delete', { cabinetIds: [k1] });
+    expect(r.ok).toBe(true);
+    list = c.ai.call<Row[]>('appliance.list', {});
+    expect(must(list.find((x) => x.id === t)).host).toBeNull();
+  });
+});

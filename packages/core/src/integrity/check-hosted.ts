@@ -147,6 +147,8 @@ export function checkHosted(r: Report): void {
   each(r, 'items', (it, o) => {
     checkPlaced(r, o, it);
     r.ref(o, 'typeId', 'itemTypes', req(it.typeId));
+    // Spotřebič v přihrádce (S2): skříň musí existovat (smazání skříně vazbu zruší, follow).
+    if (it.host) r.ref(o, 'host.cabinetId', 'cabinets', it.host.cabinetId);
   });
   each(r, 'electroElements', (e, o) => {
     checkPlaced(r, o, e);

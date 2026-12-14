@@ -296,6 +296,10 @@ const STEPS: Migrations = {
   // 106 → 107 (vývojová fáze, bez převodu): výkres obkladu VO4 – výřezy odebrané z výkresu
   // `RoomElevation.hidden` (volitelné; chybí = vše viditelné).
   106: (data) => data,
+  // 107 → 108 (vývojová fáze, bez převodu): spotřebiče S1–S3 – druh předmětu `appliance`, údaje typu
+  // `ItemType.appliance`, IFC třída `IfcElectricAppliance`, vazba na přihrádku `Item.host`, čelo přihrádky
+  // `integrated`; vše nové nebo volitelné.
+  107: (data) => data,
 };
 
 /**

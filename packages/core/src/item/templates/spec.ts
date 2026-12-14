@@ -1,5 +1,6 @@
 // Popis šablony předmětu (návrh volného nábytku 4.1): parametry s rozsahem a výchozí hodnotou (pro UI i AI,
 // základ 15), role materiálů, IFC a funkce „parametry → tvar“. Pomocné tvary značek v mm skutečné velikosti.
+import type { ApplianceSpec } from '../../appliance/types.ts';
 import type { CutoutSpec } from '../../cutout/types.ts';
 import type {
   ItemBox,
@@ -38,6 +39,10 @@ export interface ItemTemplate {
   readonly kind?: ItemKind;
   /** Výřez nového typu v desce, na které předmět leží (dřez, umyvadlo); chybí = žádný. */
   cutout?(p: ItemParams): CutoutSpec;
+  /** Výchozí údaje spotřebiče nového typu (druh `appliance`). */
+  readonly appliance?: ApplianceSpec;
+  /** Výchozí výška spodku nového kusu nad podlahou (digestoř); chybí = 0. */
+  readonly elevation?: number;
   check(p: ItemParams): string | null;
   build(p: ItemParams): ItemShape;
 }

@@ -53,7 +53,36 @@ export function drawItemPlan(m: Model, it: Item, gx: ElementGraphics, view: View
   const shapes = itemPlanShapes(m, it, detailOf(m.display, view), s);
   // Výplně pod čarami.
   const order = [...shapes.filter((x) => x.kind === 'fill'), ...shapes.filter((x) => x.kind !== 'fill')];
-  return order.flatMap((l) => itemPrimitive(l, gx, it.id, (p) => itemToPlan(f, p.x, p.y)));
+  const lines = order.flatMap((l) => itemPrimitive(l, gx, it.id, (p) => itemToPlan(f, p.x, p.y)));
+  return [...lines, ...applianceLabel(m, it, gx, itemToPlan(f, s.width / 2, s.depth / 2), f.ex)];
+}
+
+/**
+ * Zkratka spotřebiče uprostřed obrysu (STAV-nabytek-spotrebice, Rozhodl Code 3): text z typu, barva a
+ * viditelnost podle obrysu předmětu, výška písma popisek výkresu.
+ */
+function applianceLabel(
+  m: Model,
+  it: Item,
+  gx: ElementGraphics,
+  at: { x: number; y: number },
+  ex: { x: number; y: number },
+): Primitive[] {
+  const text = m.itemTypes?.[it.typeId]?.appliance?.label?.trim();
+  const stroke = gx.item('item.outline')?.stroke;
+  if (!text || !stroke) return [];
+  const dir = ex.x < -1e-9 || (Math.abs(ex.x) < 1e-9 && ex.y < 0) ? { x: -ex.x, y: -ex.y } : ex;
+  return [
+    {
+      kind: 'text',
+      at,
+      text,
+      heightMm: m.display.paperSizes.labelText,
+      angle: Math.atan2(dir.y, dir.x),
+      color: stroke.color,
+      source: { elementId: it.id, role: 'zkratka spotřebiče' },
+    },
+  ];
 }
 
 export function drawItems(m: Model, view: View, log?: SkipLog): Primitive[] {

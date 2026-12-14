@@ -1,6 +1,7 @@
 // Navázané přepočty po příkazu (základ 4: nic se neukládá jako kresba, vše jde za svým hostitelem):
 // vikýře, schodiště, zábradlí, otvory, desky, elektro, trámy, krov, automatické pohledy, skupiny.
 // Vyčleněno z editor.ts (základ 33).
+import { followAppliances } from '../appliance/host.ts';
 import { followBeamCuts, followBeamPlaces } from '../beam/follow.ts';
 import { followCabinetAnnotations } from '../cabinet/follow-annotations.ts';
 import { followCutouts } from '../cutout/follow.ts';
@@ -47,7 +48,9 @@ export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: s
     id,
   );
   // Zakončení trámů ke zmizelým prvkům se ruší až po krovu (ten maže své trámy).
-  const cut = followBeamCuts(b, followWorktops(b, followCabinetAnnotations(b, m), notes));
+  // Spotřebiče v přihrádkách jdou za skříní (S2); smazaná skříň je nechá volně stát s upozorněním.
+  const cabs = followAppliances(b, followWorktops(b, followCabinetAnnotations(b, m), notes), notes);
+  const cut = followBeamCuts(b, cabs);
   const grouped = followGroups(b, followElevations(b, followTerrainLevels(b, cut), id), ctx, notes);
   // Přenos mezi instancemi skupin maže a kopíruje prvky – zakončení se zkontrolují ještě jednou.
   // Výřezy od předmětů (dřez na desce) až nakonec – deska a skříňky už stojí na místě.

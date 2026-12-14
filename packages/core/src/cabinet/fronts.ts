@@ -6,7 +6,7 @@ import type { GridRect } from '../panel-grid/types.ts';
 import { DOOR_GAP, type Ctx, type Thick } from './corpus.ts';
 import { drawerFronts } from './drawers.ts';
 import type { Gen } from './spaces.ts';
-import type { CabinetSpace, CorpusParams, DoorOverlay } from './types.ts';
+import type { Board, CabinetSpace, CorpusParams, DoorOverlay, SpaceNode } from './types.ts';
 
 const EPS = 0.5;
 
@@ -104,7 +104,7 @@ export function fronts(ctx: Ctx, path: readonly number[], sp: CabinetSpace, fr: 
         ...{ length: w, thickness: t('filler') },
       },
     ];
-  const leaf = (name: string, i: number, x: number, len: number, hinge: 'left' | 'right'): Gen => ({
+  const leaf = (name: string, i: number, x: number, len: number, hinge?: 'left' | 'right'): Gen => ({
     ...base,
     role: 'door',
     name,
@@ -113,9 +113,12 @@ export function fronts(ctx: Ctx, path: readonly number[], sp: CabinetSpace, fr: 
     y: frontY(ctx, sp, t('door')),
     length: len,
     thickness: t('door'),
-    hinge,
+    ...(hinge && { hinge }),
   });
   if (sp.front === 'door') return [leaf('dvířka', 0, fr.x0, w, sp.hinge ?? 'left')];
+  // Integrované čelo spotřebiče (S2): dvířka nábytku na spotřebiči, bez pantů skříně; strana závěsu jen
+  // u lednice (hinge), jinak sklopné (myčka).
+  if (sp.front === 'integrated') return [leaf('čelo spotřebiče', 0, fr.x0, w, sp.hinge)];
   if (sp.front !== 'doors') return [];
   const half = (w - DOOR_GAP) / 2;
   return [
@@ -129,4 +132,16 @@ export function frontSpacePath(b: { readonly gen?: string }): number[] | null {
   const m = /^front:([^:]+):\d+$/.exec(b.gen ?? '');
   if (!m) return null;
   return m[1] === 'r' ? [] : (m[1] as string).split('.').map(Number);
+}
+
+/**
+ * Sklopné čelo spotřebiče (S2): integrované čelo přihrádky bez strany závěsu (myčka) – v půdorysu bez oblouku,
+ * v pohledu značka vrcholem nahoru. Dvířka bez závěsu jinde se kreslí jako dřív (závěs vlevo).
+ */
+export function tiltFront(spaces: SpaceNode | undefined, b: Board): boolean {
+  if (b.role !== 'door' || b.hinge || !spaces) return false;
+  const path = frontSpacePath(b);
+  let n: SpaceNode | undefined = spaces;
+  for (const i of path ?? [-1]) n = n?.kind === 'split' ? n.children[i] : undefined;
+  return n?.kind === 'panel' && n.front === 'integrated';
 }

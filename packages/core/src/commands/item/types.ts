@@ -43,6 +43,7 @@ export function newItemType(
     params,
     materials,
     ...(t.cutout && { cutout: t.cutout(params) }),
+    ...(t.appliance && { appliance: t.appliance }),
   };
   return { model: putItemType(m, type), type };
 }

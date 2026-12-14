@@ -4,6 +4,7 @@
 // Značky: úhlopříčky otevírání na čele dvířek (vrchol na straně závěsů, ČSN 01 3420 jako u oken) a dílce
 // schované za dvířky čárkovaně. Pera a typy čar z položek kresby (funkce grafiky).
 import { hingeEdges, isFront } from './roles.ts';
+import { tiltFront } from './fronts.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
@@ -22,6 +23,7 @@ import { cabinetSolids, type CabinetSolid } from './solids.ts';
 import { glassMarks } from './glass-marks.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { Cabinet } from './types.ts';
+import { itemSolids } from '../item/solids.ts';
 
 /** Skříně, které řez / pohled ukáže, s grafikou. */
 export function sectionCabinets(model: Model, s: Section): { c: Cabinet; g: ElementGraphics }[] {
@@ -121,6 +123,12 @@ function doorMarks(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): P
       const [l, r] = [zAt(ul), zAt(ur)];
       return [mark([pt(ul, l[0]), pt(ur, r[1])]), mark([pt(ul, l[1]), pt(ur, r[0])])];
     }
+    // Čelo spotřebiče bez strany závěsu (myčka, S2) je sklopné: čáry z dolních rohů, vrchol nahoře uprostřed.
+    if (tiltFront(c.spaces, b)) {
+      const [l, r] = [zAt(ul), zAt(ur)];
+      const top = zAt((ul + ur) / 2);
+      return [mark([pt(ul, l[0]), pt((ul + ur) / 2, top[1]), pt(ur, r[0])])];
+    }
     // Varianta A (pokyn uživatele 2026-12-11): čáry z rohů u pantů, vrchol uprostřed strany úchytky.
     const h = hingeEdges(b);
     const uh = at(f, toPlan(cf, h.hinge, k.y)).u;
@@ -144,6 +152,30 @@ function hiddenBoards(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke)
     if (!before.length || !covered(hull, before)) return [];
     return [line(hull, stroke, c.id, `skrytý dílec ${x.boardId}`, true)];
   });
+}
+
+/**
+ * Spotřebič v přihrádce za čelem nábytku (STAV-nabytek-spotrebice S2 6): tělesa spotřebiče celá zakrytá
+ * čely skříně čárkovaně jako zakryté dílce (integrované čelo myčky, dvířka před troubou).
+ */
+function hiddenAppliances(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): Primitive[] {
+  const hosted = Object.values(model.items ?? {}).filter((it) => it.host?.cabinetId === c.id);
+  if (!hosted.length) return [];
+  const u = (p: Vec3) => at(f, p).u;
+  const fronts = cabinetSolids(model, c)
+    .filter((x) => c.boards.some((b) => b.id === x.boardId && isFront(b)))
+    .map((x) => ({ r: onSheet(f, x), hull: sheetHull(u, x) }))
+    .filter((d) => inFront(f, d.r) && d.hull.length >= 3);
+  return hosted.flatMap((it) =>
+    itemSolids(model, it).flatMap((x) => {
+      const r = onSheet(f, x);
+      const hull = sheetHull(u, x);
+      if (!inFront(f, r) || hull.length < 3) return [];
+      const before = fronts.filter((d) => d.r.far <= r.near + 0.5).map((d) => d.hull);
+      if (!before.length || !covered(hull, before)) return [];
+      return [line(hull, stroke, it.id, 'skrytý spotřebič', true)];
+    }),
+  );
 }
 
 /** Poloměr značky kolíku a její odsazení od konce police (mm modelu). */
@@ -191,6 +223,7 @@ export function drawCabinetSectionMarks(model: Model, s: Section, f: SectionFram
       ...(pins ? shelfPins(model, c, f, pins) : []),
       ...(open ? doorMarks(model, c, f, open) : []),
       ...(hidden ? hiddenBoards(model, c, f, hidden) : []),
+      ...(hidden ? hiddenAppliances(model, c, f, hidden) : []),
     ];
   });
 }

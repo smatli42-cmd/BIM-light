@@ -28,7 +28,9 @@ export const TEMPLATE_SCHEMA = S.enumOf(
   ITEM_TEMPLATES,
   'šablona: chair = židle, armchair = křeslo, sofa = pohovka rovná, cornerSofa = pohovka rohová s lehátkem, ' +
     'table = stůl, coffeeTable = konferenční stolek, desk = psací stůl, bed = postel, nightstand = noční stolek, ' +
-    'dresser = komoda, tvStand = TV stolek',
+    'dresser = komoda, tvStand = TV stolek, sink = dřez do desky; spotřebiče: oven = trouba, ' +
+    'microwave = mikrovlnka, compactOven = kompaktní trouba, dishwasher = myčka, fridge = lednice, ' +
+    'coffeeMachine = kávovar, warmingDrawer = zásuvka na ohřev, hob = varná deska, hood = digestoř',
 );
 
 /** Úplné a zkontrolované parametry šablony; česká chyba při rozporu. */

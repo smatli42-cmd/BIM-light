@@ -1,0 +1,133 @@
+// Spotřebič v přihrádce skříně (STAV-nabytek-spotrebice S2): poloha kusu se počítá z přihrádky – střed šířky,
+// spodek na desce přihrádky, líc těla v líci korpusu, natočení podle skříně (základ 4: geometrie k hostiteli).
+// Nika = světlost přihrádky (šířka, výška) a hloubka od líce korpusu k zádům; kontrola proti nice typu je
+// hláška, ne chyba (Rozhodl Code 5). Smazaná skříň nebo zaniklá přihrádka: spotřebič zůstane volně stát
+// a příkaz vrátí upozornění (nikdy potichu).
+import { cabinetFrame, toPlan } from '../cabinet/frame.ts';
+import { roleThickness } from '../cabinet/roles.ts';
+import { laidSpaces } from '../cabinet/spaces.ts';
+import type { Cabinet } from '../cabinet/types.ts';
+import { itemShape } from '../item/frame.ts';
+import { templateOf } from '../item/templates/index.ts';
+import type { Item } from '../item/types.ts';
+import type { Model } from '../model/types.ts';
+import type { GridRect } from '../panel-grid/types.ts';
+import type { ApplianceHost } from './types.ts';
+
+/** Přihrádka hostitele: obdélník v rovině čela, líc korpusu a světlá hloubka. */
+export interface HostSlot {
+  readonly cabinet: Cabinet;
+  readonly rect: GridRect;
+  /** Líc korpusu od čela skříně (lokální y). */
+  readonly y0: number;
+  readonly width: number;
+  readonly height: number;
+  readonly depth: number;
+}
+
+const samePath = (a: readonly number[], b: readonly number[]) =>
+  a.length === b.length && a.every((v, i) => v === b[i]);
+
+export const spaceLabel = (path: readonly number[]) => path.map((i) => i + 1).join('.') || '1';
+
+/** Přihrádka hostitele; null = skříň nebo přihrádka neexistuje. */
+export function hostSlot(m: Model, host: ApplianceHost): HostSlot | null {
+  const c = m.cabinets?.[host.cabinetId];
+  if (!c?.corpus) return null;
+  const x = laidSpaces(c).spaces.find((s) => samePath(s.path, host.path));
+  if (!x) return null;
+  const side = c.boards.find((b) => b.gen === 'side-l');
+  const y0 = side ? side.y : 0;
+  const back = (c.removed ?? []).includes('back') ? 0 : roleThickness(c.roles, 'back');
+  const r = x.rect;
+  return {
+    cabinet: c,
+    rect: r,
+    y0,
+    width: r.x1 - r.x0,
+    height: r.z1 - r.z0,
+    depth: c.corpus.depth - y0 - back,
+  };
+}
+
+/** Hloubka těla spotřebiče, které jde do niky (bez čela a madla). */
+function bodyDepth(m: Model, it: Item): number {
+  const s = itemShape(m, it);
+  if (!s) return 0;
+  const body = s.boxes.filter((b) => b.role === 'casing');
+  return body.length ? Math.max(...body.map((b) => b.y + b.dy)) : s.depth;
+}
+
+/** Poloha kusu v přihrádce: bod (střed zadní hrany), natočení, výška spodku a podlaží. */
+export function hostedPose(m: Model, it: Item, host: ApplianceHost) {
+  const slot = hostSlot(m, host);
+  if (!slot) return null;
+  const c = slot.cabinet;
+  const f = cabinetFrame(m, c);
+  const x = (slot.rect.x0 + slot.rect.x1) / 2;
+  const p = toPlan(f, x, slot.y0 + bodyDepth(m, it));
+  return {
+    storeyId: c.storeyId,
+    point: { x: p.x, y: p.y },
+    rotation: c.angle,
+    mirrored: false,
+    elevation: c.elevation + slot.rect.z0,
+  };
+}
+
+const mm = (v: number) => Math.round(v).toLocaleString('cs-CZ');
+const range = (lo: number, hi: number) => (lo === hi ? mm(lo) : `${mm(lo)}–${mm(hi)}`);
+
+/** Hláška niky kusu v přihrádce; null = nika sedí, nebo kus v přihrádce není. */
+export function nicheProblem(m: Model, it: Item): string | null {
+  const t = m.itemTypes?.[it.typeId];
+  const n = t?.appliance?.niche;
+  if (!it.host || !t || !n) return null;
+  const slot = hostSlot(m, it.host);
+  if (!slot) return null;
+  const what = templateOf(t.source.template).name.toLowerCase();
+  const at = `Přihrádka ${spaceLabel(it.host.path)}: ${what}`;
+  const out = (v: number, r: { min: number; max: number }) => v < r.min - 0.5 || v > r.max + 0.5;
+  if (out(slot.width, n.width))
+    return `${at} potřebuje niku š ${range(n.width.min, n.width.max)} mm, má ${mm(slot.width)} mm`;
+  if (out(slot.height, n.height))
+    return `${at} potřebuje niku v ${range(n.height.min, n.height.max)} mm, má ${mm(slot.height)} mm`;
+  if (slot.depth < n.depth - 0.5)
+    return `${at} potřebuje niku hloubky aspoň ${mm(n.depth)} mm, má ${mm(slot.depth)} mm`;
+  return null;
+}
+
+const close = (a: number, b: number) => Math.abs(a - b) < 0.01;
+
+/** Spotřebiče po příkazu: v přihrádce jdou s ní, bez hostitele zůstanou volně (s upozorněním). */
+export function followAppliances(before: Model, m: Model, notes?: string[]): Model {
+  const hosted = Object.values(m.items ?? {}).filter((it) => it.host);
+  if (!hosted.length) return m;
+  let items = m.items;
+  for (const it of hosted) {
+    const host = it.host as ApplianceHost;
+    const pose = hostedPose(m, it, host);
+    const mark = m.itemTypes?.[it.typeId]?.mark ?? '';
+    if (!pose) {
+      const { host: _h, ...free } = it;
+      items = { ...items, [it.id]: free };
+      const gone = !m.cabinets?.[host.cabinetId];
+      const cab = (before.cabinets?.[host.cabinetId] ?? m.cabinets?.[host.cabinetId])?.mark ?? '';
+      notes?.push(
+        gone
+          ? `Spotřebič ${mark} zůstal volně na místě – skříň ${cab} byla smazána.`
+          : `Spotřebič ${mark} zůstal volně na místě – přihrádka ${spaceLabel(host.path)} skříně ${cab} zanikla.`,
+      );
+      continue;
+    }
+    const same =
+      pose.storeyId === it.storeyId &&
+      close(pose.point.x, it.point.x) &&
+      close(pose.point.y, it.point.y) &&
+      close(pose.rotation, it.rotation) &&
+      close(pose.elevation, it.elevation) &&
+      !it.mirrored;
+    if (!same) items = { ...items, [it.id]: { ...it, ...pose } };
+  }
+  return items === m.items ? m : { ...m, items };
+}

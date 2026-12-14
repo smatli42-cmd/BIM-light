@@ -1,0 +1,164 @@
+// Příkazy spotřebičů (STAV-nabytek-spotrebice S1, S3): údaje typu (zkratka, nika, čelo, výrobce, kód,
+// přípojky), knihovna obecných typů 60 cm a digestoř nad varnou deskou. Vložení kusu je item.place.
+import {
+  APPLIANCE_CONNECTIONS,
+  APPLIANCE_FRONTS,
+  type ApplianceConnection,
+  type ApplianceFront,
+  type ApplianceNiche,
+  type ApplianceSpec,
+} from '../../appliance/types.ts';
+import type { Id } from '../../ids/index.ts';
+import { itemShape } from '../../item/frame.ts';
+import { TEMPLATES } from '../../item/templates/index.ts';
+import type { ItemTemplateId } from '../../item/types.ts';
+import { S, type JsonSchema } from '../schema.ts';
+import { defineCommand, fail } from '../types.ts';
+import { itemOf, itemTypeOf, putItemType } from '../item/shared.ts';
+import { itemPlace } from '../item/place.ts';
+import { newItemType } from '../item/types.ts';
+
+const GROUP = 'Nábytek';
+
+const RANGE: JsonSchema = S.object(
+  { min: S.number('nejmenší (mm)', { minimum: 0 }), max: S.number('největší (mm)', { minimum: 0 }) },
+  ['min', 'max'],
+);
+const NICHE: JsonSchema = S.object(
+  { width: RANGE, height: RANGE, depth: S.number('nejmenší hloubka niky (mm)', { minimum: 0 }) },
+  ['width', 'height', 'depth'],
+);
+
+function checkedNiche(n: ApplianceNiche): ApplianceNiche {
+  for (const [k, r] of [
+    ['šířka', n.width],
+    ['výška', n.height],
+  ] as const)
+    if (r.min > r.max)
+      fail('invalid-params', `niche: ${k} niky – nejmenší ${r.min} je větší než největší ${r.max}`);
+  return n;
+}
+
+export const applianceSetType = defineCommand<{
+  typeId: Id;
+  label?: string;
+  niche?: ApplianceNiche | null;
+  front?: ApplianceFront;
+  maker?: string;
+  code?: string;
+  connections?: ApplianceConnection[];
+}>({
+  name: 'appliance.setType',
+  label: 'Údaje spotřebiče',
+  description:
+    'Údaje typu spotřebiče: label = zkratka v půdorysu (T, MV…; prázdná = bez textu), niche = vestavná nika ' +
+    '{ width: {min, max}, height: {min, max}, depth } v mm (null = bez niky), front = čelo own / integrated ' +
+    '(integrované čelo nábytku – myčka, lednice), maker = výrobce, code = kód výrobku, connections = přípojky ' +
+    '(230V, 400V, water, drain – jen údaj pro Elektro a ZTI). Ostatní údaje zůstanou.',
+  group: GROUP,
+  examples: [{ typeId: 'TYPE_ID', maker: 'Výrobce', code: 'BO-600' }],
+  params: S.object(
+    {
+      typeId: S.id,
+      label: { type: 'string', description: 'zkratka v půdorysu' },
+      niche: { oneOf: [NICHE, { type: 'null' }] },
+      front: S.enumOf(APPLIANCE_FRONTS, 'čelo: own vlastní / integrated čelo nábytku'),
+      maker: { type: 'string', description: 'výrobce' },
+      code: { type: 'string', description: 'kód výrobku' },
+      connections: { type: 'array', items: S.enumOf(APPLIANCE_CONNECTIONS, 'přípojka') },
+    },
+    ['typeId'],
+  ),
+  run(model, { typeId, niche, ...p }) {
+    const t = itemTypeOf(model, typeId);
+    if (t.kind !== 'appliance' || !t.appliance) fail('invalid-params', `Typ ${t.mark} není spotřebič`);
+    const base: ApplianceSpec = t.appliance;
+    const { niche: _n, ...rest } = base;
+    const next: ApplianceSpec = {
+      ...(niche === null ? rest : base),
+      ...(niche && { niche: checkedNiche(niche) }),
+      ...(p.label !== undefined && { label: p.label.trim() }),
+      ...(p.front && { front: p.front }),
+      ...(p.maker !== undefined && { maker: p.maker.trim() }),
+      ...(p.code !== undefined && { code: p.code.trim() }),
+      ...(p.connections && { connections: [...new Set(p.connections)] }),
+    };
+    return { model: putItemType(model, { ...t, appliance: next }) };
+  },
+});
+
+/** Šablony spotřebičů v pořadí knihovny. */
+export const APPLIANCE_TEMPLATES = (Object.keys(TEMPLATES) as ItemTemplateId[]).filter(
+  (k) => TEMPLATES[k].kind === 'appliance',
+);
+
+export const applianceLibrary = defineCommand<Record<string, never>>({
+  name: 'appliance.library',
+  label: 'Knihovna spotřebičů',
+  description:
+    'Založí obecné typy spotřebičů 60 cm (trouba, mikrovlnka, kompakt, myčka, lednice, kávovar, zásuvka na ' +
+    'ohřev, varná deska, digestoř) bez výrobce; šablona, která už typ v projektu má, se přeskočí. Vrací id ' +
+    'nových typů.',
+  group: GROUP,
+  params: S.object({}, []),
+  run(model, _p, ctx) {
+    let m = model;
+    const created: Id[] = [];
+    for (const k of APPLIANCE_TEMPLATES) {
+      if (Object.values(m.itemTypes).some((t) => t.source.template === k)) continue;
+      const r = newItemType(m, ctx, k, {});
+      m = r.model;
+      created.push(r.type.id);
+    }
+    return { model: m, created };
+  },
+});
+
+/** Výchozí odstup spodku digestoře od varné desky (mm, běžně 650 nad elektrickou deskou). */
+export const HOOD_CLEARANCE = 650;
+
+export const appliancePlaceHood = defineCommand<{ hobId: Id; typeId?: Id; clearance?: number }>({
+  name: 'appliance.placeHood',
+  label: 'Digestoř nad varnou deskou',
+  description:
+    'Vloží digestoř (typ typeId, jinak typ šablony hood) nad varnou desku hobId: osa na osu desky, stejné ' +
+    'natočení, spodek clearance mm nad horní plochou varné desky (výchozí 650). Digestoř pak stojí sama ' +
+    '(s deskou není svázaná). Vrací id digestoře.',
+  group: GROUP,
+  params: S.object(
+    {
+      hobId: S.id,
+      typeId: S.id,
+      clearance: S.number('odstup spodku nad varnou deskou (mm)', { minimum: 300, maximum: 1500 }),
+    },
+    ['hobId'],
+  ),
+  run(model, p, ctx) {
+    const hob = itemOf(model, p.hobId);
+    if (itemTypeOf(model, hob.typeId).source.template !== 'hob')
+      fail('invalid-params', 'hobId: předmět není varná deska');
+    if (p.typeId && itemTypeOf(model, p.typeId).source.template !== 'hood')
+      fail('invalid-params', 'typeId: typ není digestoř');
+    const s = itemShape(model, hob);
+    const hood =
+      (p.typeId && model.itemTypes[p.typeId]) ||
+      Object.values(model.itemTypes).find((t) => t.source.template === 'hood');
+    const hd = Number(hood?.params['depth'] ?? TEMPLATES.hood.params.find((x) => x.key === 'depth')?.default);
+    const a = (hob.rotation * Math.PI) / 180;
+    // Střed digestoře nad středem desky: zadní hrana o půl hloubky digestoře za středem desky.
+    const mid = (s?.depth ?? 0) / 2;
+    const back = mid - hd / 2;
+    const point = { x: hob.point.x + Math.sin(a) * back, y: hob.point.y - Math.cos(a) * back };
+    return itemPlace.run(
+      model,
+      {
+        ...(hood ? { typeId: hood.id } : { template: 'hood' }),
+        storeyId: hob.storeyId,
+        point,
+        rotation: hob.rotation,
+        elevation: hob.elevation + (s?.height ?? 0) + (p.clearance ?? HOOD_CLEARANCE),
+      },
+      ctx,
+    );
+  },
+});

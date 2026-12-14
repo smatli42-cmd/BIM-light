@@ -104,9 +104,19 @@ export interface Board {
   readonly cutouts?: readonly Cutout[];
 }
 
-/** Čelo přihrádky: žádné (otevřená), dvířka, pár dvířek, výplň (čelo bez otevírání), zásuvky × n. */
-export type SpaceFront = 'none' | 'door' | 'doors' | 'filler' | 'drawers';
-export const SPACE_FRONTS: readonly SpaceFront[] = ['none', 'door', 'doors', 'filler', 'drawers'];
+/**
+ * Čelo přihrádky: žádné (otevřená), dvířka, pár dvířek, výplň (čelo bez otevírání), zásuvky × n, integrované
+ * (dvířka nábytku na spotřebiči – myčka, lednice; bez pantů skříně, S2).
+ */
+export type SpaceFront = 'none' | 'door' | 'doors' | 'filler' | 'drawers' | 'integrated';
+export const SPACE_FRONTS: readonly SpaceFront[] = [
+  'none',
+  'door',
+  'doors',
+  'filler',
+  'drawers',
+  'integrated',
+];
 
 /** Nejvíc zásuvek v jedné přihrádce. */
 export const MAX_DRAWERS = 8;

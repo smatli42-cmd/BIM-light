@@ -1,0 +1,4 @@
+// Vestavné spotřebiče (STAV-nabytek-spotrebice S1–S3).
+export * from './types.ts';
+export { hostSlot, hostedPose, nicheProblem, spaceLabel, followAppliances, type HostSlot } from './host.ts';
+export { allApplianceFacts, isAppliance, nicheText, type ApplianceFacts } from './facts.ts';
