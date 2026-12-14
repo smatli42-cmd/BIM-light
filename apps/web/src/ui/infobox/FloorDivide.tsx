@@ -30,7 +30,18 @@ export function startFloorDivide(s: Session, dir: Dir) {
   s.setTool('floorDivide');
 }
 
+/**
+ * Co z výběru ukáže info box místnosti pod Dělit podlahu: jen díl / čáru podlahy této místnosti. Díl stěny
+ * a stropu má panel v okně výkresu obkladu (jinak by byl v okně dvakrát).
+ */
+export function floorPickShown(s: Session, r: Room): 'part' | 'divider' | null {
+  const f = s.selection.flat;
+  if (!f || f.place !== 'floor' || f.roomId !== r.id) return null;
+  return f.divider ? 'divider' : f.region ? 'part' : null;
+}
+
 export function FloorDivide({ s, r }: { s: Session; r: Room }) {
+  const shown = floorPickShown(s, r);
   const on = s.tool.id === 'floorDivide';
   return (
     <>
@@ -52,8 +63,8 @@ export function FloorDivide({ s, r }: { s: Session; r: Room }) {
           </button>
         ))}
       </div>
-      <RegionPick s={s} r={r} onFree={() => startFloorDivide(s, 'free')} />
-      {s.selection.flat?.divider && <DividerProps s={s} r={r} />}
+      {shown === 'part' && <RegionPick s={s} r={r} onFree={() => startFloorDivide(s, 'free')} />}
+      {shown === 'divider' && <DividerProps s={s} r={r} />}
     </>
   );
 }

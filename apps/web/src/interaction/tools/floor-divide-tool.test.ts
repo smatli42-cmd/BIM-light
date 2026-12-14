@@ -16,6 +16,7 @@ import { Viewport } from '../../canvas/viewport.ts';
 import { Session } from '../../session/session.ts';
 import { ElevationInput } from '../../ui/room-elevation/elevation-input.ts';
 import type { PointerInfo } from '../types.ts';
+import { floorPickShown } from '../../ui/infobox/FloorDivide.tsx';
 import { deleteFloorPick, pressFloorPart } from './select/room-modes.ts';
 
 function setup() {
@@ -132,6 +133,19 @@ describe('D3b / kontrola rozdílu', () => {
     s.undo();
     expect(s.selection.flat).toBeNull();
     expect(s.model.rooms[room.id]).toBeDefined();
+  });
+
+  it('D3b CI e2e: info box místnosti ukáže panel jen dílu podlahy, ne dílu stěny ani stropu (panel by byl dvakrát)', () => {
+    const { s, room, parts } = setup();
+    const wall = Object.keys(room.coverings?.divisions ?? {}).find((k) => k.includes(':'));
+    s.selection.face = wall
+      ? { roomId: room.id, wallId: wall.split(':')[0]!, side: 'ref', region: 'p1' }
+      : { roomId: room.id, wallId: 'x', side: 'ref', region: 'p1' };
+    expect(floorPickShown(s, room)).toBeNull();
+    s.selection.flat = { roomId: room.id, place: 'ceiling', region: 'p1' };
+    expect(floorPickShown(s, room)).toBeNull();
+    pressFloorPart(s, at(mid(parts()[0]!)));
+    expect(floorPickShown(s, room)).toBe('part');
   });
 
   it('D3b kontrola 3: štětec z výkresu obkladu v půdorysu díl neobarví, jen vybere', () => {
