@@ -68,6 +68,19 @@ Testy `appliance/followups.test.ts`, `appliance/host.test.ts` (SP-1), e2e `spotr
 5. Kresba půdorysu se nemění – kuchyně ve Studii (skryté čáry, horní skříňky přes spodní, značky lednice
    a myčky přes celou skříň) bude samostatná funkce podle nakresleného příkladu uživatele.
 
+## Akceptační list E – spotřebič v editoru skříně (připomínka uživatele 2026-12-14)
+
+„V editoru skříně netuším, jak skříň vlastně vypadá.“ Testy `appliance/editor.test.ts`, e2e `spotrebice.spec.ts`.
+
+1. Čelo, řez i půdorys editoru kreslí spotřebič v jeho přihrádce stejným jádrem jako pohled a řez modelu;
+   za dvířky nebo integrovaným čelem čárkovaně (role „skrytý spotřebič“, položka Skryté hrany nábytku).
+2. 3D náhled editoru ukáže spotřebiče v přihrádkách skříně (tělesa jako ve 3D modelu).
+3. Klik na spotřebič vybere jeho přihrádku a ukáže panel Spotřebič (čelo: přihrádka pod kurzorem; řez
+   a půdorys: obálka spotřebiče).
+4. Nesedící nika: přihrádka orámovaná položkou grafiky `cabinet.viewNiche` (pero 4, barva #d02020); výchozí
+   vypnutá ve všech stylech, editor ji zapíná – výkresy projektu se nemění.
+5. Půdorysné značky beze změny.
+
 ## Rozhodl Code (k potvrzení)
 
 1. Spotřebič je předmět (`Item`) s druhem typu `appliance` a IFC třídou `IfcElectricAppliance`; ve stromu
@@ -101,6 +114,8 @@ Testy `appliance/followups.test.ts`, `appliance/host.test.ts` (SP-1), e2e `spotr
     přihrádky nejblíž bodu kliknutí. Spotřebič bez vestavné niky (varná deska, digestoř) jde klikem do
     skříňky volně, jako dřív.
 19. Výška digestoře se určí jen při vložení; posun pracovní desky ani varné desky ji pak nemění.
+20. Rámeček nesedící niky je obálka prostoru niky (šířka × výška × hloubka od líce korpusu) – v čele obdélník
+    světlosti přihrádky, v řezu světlá výška × hloubka.
 
 ## Známá omezení
 

@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { attachEditorKeys } from './editor-keys.ts';
 import { cabinetSolids3d } from '../../view3d/cabinet-solids.ts';
+import { itemSolids3d } from '../../view3d/item-solids.ts';
 import { active3d } from '../../view3d/state.ts';
 import { RenderMode } from '../../view3d/Toolbar3D.tsx';
 import { cssVar } from '../../view3d/use-viewer.ts';
@@ -96,7 +97,12 @@ export function Editor3D(p: { s: Session; c: Cabinet; main: boolean; onSwap?: ()
   }, [p.main, p.s, p.c.id]);
   useEffect(() => {
     if (!viewer) return;
-    viewer.setSolids(cabinetSolids3d(model, p.c, open));
+    // Spotřebiče v přihrádkách skříně (připomínka uživatele 2026-12-14) s tělesy jako ve 3D modelu.
+    const hosted = Object.values(model.items ?? {}).filter((it) => it.host?.cabinetId === p.c.id);
+    viewer.setSolids([
+      ...cabinetSolids3d(model, p.c, open),
+      ...hosted.flatMap((it) => itemSolids3d(model, it)),
+    ]);
   }, [viewer, model, p.c, open]);
   // Kamera na čelo skříně (zepředu zleva, mírně shora) při otevření a po prohození velikosti okna.
   useEffect(() => void (viewer && frontView(viewer, model, p.c)), [viewer, p.main]);

@@ -24,6 +24,7 @@ import { glassMarks } from './glass-marks.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { Cabinet } from './types.ts';
 import { itemSolids } from '../item/solids.ts';
+import { nicheFrames } from './niche-marks.ts';
 
 /** Skříně, které řez / pohled ukáže, s grafikou. */
 export function sectionCabinets(model: Model, s: Section): { c: Cabinet; g: ElementGraphics }[] {
@@ -214,6 +215,7 @@ export function drawCabinetSectionMarks(model: Model, s: Section, f: SectionFram
     const open = g.item('cabinet.viewOpening')?.stroke;
     const hidden = g.item('cabinet.viewHidden')?.stroke;
     const pins = g.item('cabinet.viewPins')?.stroke;
+    const niche = g.item('cabinet.viewNiche')?.stroke;
     const glass = {
       glass: g.item('cabinet.viewGlass')?.stroke,
       mirror: g.item('cabinet.viewMirror')?.stroke,
@@ -224,6 +226,7 @@ export function drawCabinetSectionMarks(model: Model, s: Section, f: SectionFram
       ...(open ? doorMarks(model, c, f, open) : []),
       ...(hidden ? hiddenBoards(model, c, f, hidden) : []),
       ...(hidden ? hiddenAppliances(model, c, f, hidden) : []),
+      ...(niche ? nicheFrames(model, c, f, niche) : []),
     ];
   });
 }

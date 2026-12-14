@@ -65,10 +65,30 @@ export function cabinetEditorSection(m: Model, c: Cabinet, view: CabinetEditorVi
   return {
     ...s,
     // Celková hloubka v řezu editoru vždy (položka stylu je výchozí vypnutá – připomínka uživatele 2026-12-12).
-    local: { ...s.local, detail: 'fine', items: { ...s.local.items, 'cabinet.viewDims': { visible: true } } },
-    temporary: { mode: 'isolate', elementIds: [c.id] },
+    // Rámeček nesedící niky spotřebiče jen v editoru (připomínka uživatele 2026-12-14, výchozí vypnutý).
+    local: {
+      ...s.local,
+      detail: 'fine',
+      items: {
+        ...s.local.items,
+        'cabinet.viewDims': { visible: true },
+        'cabinet.viewNiche': { visible: true },
+      },
+    },
+    temporary: { mode: 'isolate', elementIds: editorElementIds(m, c.id) },
   };
 }
+
+/**
+ * Prvky kresby editoru: skříň a spotřebiče v jejích přihrádkách (připomínka uživatele 2026-12-14: „v editoru
+ * netuším, jak skříň vypadá“) – kreslí je stejné jádro jako pohled a řez modelu.
+ */
+export const editorElementIds = (m: Model, cabinetId: Id): Id[] => [
+  cabinetId,
+  ...Object.values(m.items ?? {})
+    .filter((it) => it.host?.cabinetId === cabinetId)
+    .map((it) => it.id),
+];
 
 /** Pohled editoru i s půdorysem (malý pohled vedle čela a řezu). */
 export type CabinetEditorDrawing = CabinetEditorView | 'plan';
@@ -76,11 +96,11 @@ export type CabinetEditorDrawing = CabinetEditorView | 'plan';
 /** Jen primitiva skříně (připomínka uživatele 2026-12-11 / 2: v editoru bez stěn, desek a střechy). */
 // Automatické kóty v editoru jen hlavní (rozhodnutí uživatele 2026-12-11 – 5): čelo žádné (šířku a výšku
 // kreslí editor sám jako kóty-políčka), řez jen celkovou hloubku (stejně jako editorAutoDims).
-const onlyCabinet = (d: Drawing, id: Id, front = false): Drawing => ({
+const onlyCabinet = (d: Drawing, id: Id, ids: readonly Id[], front = false): Drawing => ({
   ...d,
   primitives: d.primitives.filter((p) => {
     const dim = p.source.dimensionId;
-    if (!dim) return p.source.elementId === id;
+    if (!dim) return ids.includes(p.source.elementId ?? '');
     return dim.startsWith(`cabinet:${id}/`) && !front && dim.includes(':celková-š');
   }),
 });
@@ -100,11 +120,11 @@ export function drawCabinetEditorView(
   if (!c) return none;
   if (view === 'plan') {
     const v = Object.values(m.views).find((x) => x.storeyId === c.storeyId);
-    return v ? onlyCabinet(drawView(m, v.id), cabinetId) : none;
+    return v ? onlyCabinet(drawView(m, v.id), cabinetId, editorElementIds(m, cabinetId)) : none;
   }
   const s = cabinetEditorSection(m, c, view, at);
   const d = drawSection({ ...m, sections: { ...m.sections, [s.id]: s } }, s.id);
-  return onlyCabinet(d, cabinetId, view === 'front');
+  return onlyCabinet(d, cabinetId, editorElementIds(m, cabinetId), view === 'front');
 }
 
 /** Obdélník dílce v pohledu editoru (u, výška) a nejbližší hloubka za rovinou (výběr dílce klikem). */

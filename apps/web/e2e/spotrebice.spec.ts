@@ -1,8 +1,10 @@
 // Vestavné spotřebiče S1–S2 (STAV-nabytek-spotrebice, přepínač spotrebice): klik na troubu ve scéně ukáže
 // v info boxu druh, skříň a údaje typu; širší skříňka vyvolá hlášku niky; Uvolnit z přihrádky ji odpojí.
-// Připomínky 2026-12-14: Duplikovat typ dá kusu kopii typu; nástroj Předmět se spotřebičem vloží do skříňky.
+// Připomínky 2026-12-14: Duplikovat typ dá kusu kopii typu; nástroj Předmět se spotřebičem vloží do skříňky;
+// trouba vložená v editoru skříně je vidět v jeho kresbě a klik na ni vybere přihrádku s panelem Spotřebič.
 import { expect, test, type Page } from './base.ts';
-import { openFlag } from './nabytek-helpers.ts';
+import { clickAt, run } from './helpers.ts';
+import { frontPoint, openFlag } from './nabytek-helpers.ts';
 
 /** Vybere troubu ve scéně (leží ve skříňce pod pracovní deskou: Tab projde skříň → desku → troubu). */
 async function selectOven(page: Page) {
@@ -60,4 +62,37 @@ test('STAV-nabytek-spotrebice P1, P2: Duplikovat typ dá kusu T2; mikrovlnka kli
       return it?.host ? it.host.path : null;
     });
   await expect.poll(hosted).toEqual([]);
+});
+
+test('STAV-nabytek-spotrebice E1, E3: trouba vložená do přihrádky v editoru je vidět v kresbě editoru', async ({
+  page,
+}) => {
+  await openFlag(page, '&flags=spotrebice');
+  await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  await run(page, 'cabinet.create', {
+    storeyId,
+    point: { x: 0, y: 0 },
+    width: 600,
+    height: 870,
+    depth: 600,
+    plinth: 100,
+  });
+  await clickAt(page, 300, 300);
+  await page.getByTestId('cabinet-open-editor').click();
+  const main = page.getByTestId('cab-editor-main');
+  const count = async () => Number(await main.getAttribute('data-primitives'));
+  await expect.poll(count).toBeGreaterThan(5);
+  const before = await count();
+  const mid = await frontPoint(page, 500, 500);
+  await page.mouse.click(mid.x, mid.y);
+  await page.getByTestId('space-appliance-place').selectOption('tpl:oven');
+  // Tělo, čelo, ovládací pás a madlo trouby přibudou do kresby čela editoru.
+  await expect.poll(count).toBeGreaterThan(before + 3);
+  await expect(page.getByTestId('space-appliance')).toContainText('T1');
+  // Klik jinam a zpět na troubu: vybere její přihrádku a ukáže panel Spotřebič.
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('space-appliance')).toHaveCount(0);
+  await page.mouse.click(mid.x, mid.y);
+  await expect(page.getByTestId('space-appliance')).toContainText('T1');
 });

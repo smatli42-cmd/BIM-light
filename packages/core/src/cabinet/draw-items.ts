@@ -172,6 +172,22 @@ export const CABINET_ITEMS = [
     defaults: { coarse: { visible: false }, medium: { visible: false }, fine: { visible: false } },
   },
   {
+    key: 'cabinet.viewNiche',
+    kind: 'cabinet',
+    group: GROUP,
+    label: 'Nesedící nika spotřebiče',
+    description:
+      'Pohled a řez: přihrádka, do které se vestavný spotřebič nevejde (hláška niky), orámovaná barevně ' +
+      '(STAV-nabytek-spotrebice E4). Výchozí vypnuté ve všech stylech – editor skříně ho kreslí vždy.',
+    views: ['section', 'elevation'],
+    line: 'projection',
+    defaults: {
+      coarse: { visible: false, pen: 4, color: '#d02020' },
+      medium: { visible: false, pen: 4, color: '#d02020' },
+      fine: { visible: false, pen: 4, color: '#d02020' },
+    },
+  },
+  {
     key: 'cabinet.cutBold',
     kind: 'cabinet',
     group: GROUP,

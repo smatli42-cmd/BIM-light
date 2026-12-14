@@ -21,6 +21,7 @@ export * from './snap.ts';
 export * from './section.ts';
 export * from './editor-view.ts';
 export * from './editor-spaces.ts';
+export * from './editor-appliances.ts';
 export * from './spaces.ts';
 export * from './drawers.ts';
 export { frontSpacePath, overlayOf } from './fronts.ts';

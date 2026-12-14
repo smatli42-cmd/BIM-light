@@ -1,7 +1,9 @@
 // Klik do pohledu editoru skříně (připomínka uživatele 2026-12-11 / 6): vybere kteroukoli část v kterémkoli
 // pohledu. Na čele první klik přihrádku, další klik na totéž místo prochází dílce pod kurzorem (dvířka,
 // police za nimi…) a pak zase přihrádku; v řezu a půdorysu dílce. Ctrl / Shift přidá nebo ubere část.
+// Spotřebič v přihrádce: klik na něj v řezu a půdorysu vybere jeho přihrádku (panel Spotřebič).
 import {
+  editorApplianceAt,
   editorBoardsAt,
   editorSpaceAt,
   type CabinetEditorDrawing,
@@ -26,7 +28,7 @@ export function editorPick(
   const c = s.model.cabinets?.[id];
   if (!c) return;
   const boards = editorBoardsAt(s.model, c, view, w, tol);
-  const space = view === 'front' ? editorSpaceAt(s.model, c, w) : null;
+  const space = view === 'front' ? editorSpaceAt(s.model, c, w) : editorApplianceAt(s.model, c, view, w);
   const sel = pickedBoardsOf(id);
   if (add) {
     if (sel.length || !space) return boards[0] ? pickBoard(s, id, boards[0], true) : undefined;

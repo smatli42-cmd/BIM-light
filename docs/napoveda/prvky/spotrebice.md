@@ -48,6 +48,14 @@ a program to oznámí. Spotřebič drží svou přihrádku i po dalším dělen�
 nová šablona skříně), stojí volně s hláškou. Do jedné přihrádky jde jen jeden spotřebič. Tlačítko *Uvolnit
 z přihrádky* ho od skříně odpojí.
 
+## V editoru skříně
+
+Spotřebič v přihrádce je vidět ve všech pohledech editoru – v čele, v řezu, v malém půdorysu i ve 3D – stejnou
+kresbou jako v pohledu a řezu projektu (čelo, sklo, ovládací pás); za dvířky nábytku nebo integrovaným čelem
+čárkovaně. Klik na spotřebič vybere jeho přihrádku a ukáže panel *Spotřebič*. Když se do přihrádky nevejde,
+přihrádka je v kresbě editoru orámovaná červeně (položka grafiky *Nesedící nika spotřebiče*, ve výkresech
+projektu výchozí vypnutá; barvu a pero změní styl).
+
 ## Jak se kreslí
 
 - Půdorys: obrys se zkratkou uprostřed, varná deska s kruhy podle počtu zón, digestoř čárkovaně (je nad
