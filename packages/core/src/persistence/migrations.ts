@@ -293,6 +293,9 @@ const STEPS: Migrations = {
   // 105 → 106 (vývojová fáze, bez převodu): nábytek I1c – označení předmětu `Item.mark`, zdroj výkazu
   // `furniture` a filtr `roomIds`, vazba popisky `link` – vše volitelné; chybějící označení se dopočítá.
   105: (data) => data,
+  // 106 → 107 (vývojová fáze, bez převodu): výkres obkladu VO4 – výřezy odebrané z výkresu
+  // `RoomElevation.hidden` (volitelné; chybí = vše viditelné).
+  106: (data) => data,
 };
 
 /**
