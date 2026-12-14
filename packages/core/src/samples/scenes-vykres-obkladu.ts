@@ -140,3 +140,27 @@ export const TILE_DRAWING_KEY_PLAN_SCENE: Sample = {
     c.run('roomElevation.create', { roomId });
   },
 };
+
+/** VO4 (připomínka uživatele 2026-12-14): pohledy výkresu obkladu jde odebrat a vrátit, víc výkresů místnosti. */
+export const TILE_DRAWING_PICK_VIEWS_SCENE: Sample = {
+  key: 'vyber-pohledu',
+  title: 'Výkres obkladu – odebrat pohledy z výkresu, druhý samostatný výkres',
+  kind: 'scena',
+  date: '2026-12-14',
+  description:
+    'Koupelna z ukázky Výkres obkladu. Ve výkresu „Koupelna – rozvinutý pohled“ jsou odebrané pohled B ' +
+    'a podlaha: C a D se posunuly doleva, strop je na místě podlahy, v orientačním půdorysu chybí písmeno B ' +
+    'a legenda počítá jen viditelné pohledy. Zkus: klikni na nadpis pohledu (nebo do legendy, půdorysu) – ' +
+    'nabídka Odebrat z výkresu (nebo Delete); v záhlaví okna Skryté pohledy (2) vrátí pohled jednotlivě ' +
+    'nebo všechny, Ctrl+Z vrátí každý krok. Druhý výkres „… (2)“ je úplný – založilo ho info box místnosti › ' +
+    'Povrchy › + Nový výkres obkladu.',
+  build(c) {
+    TILE_DRAWING_SCENE.build(c);
+    const e = Object.values(c.model.roomElevations).find((x) => x.face === null);
+    const room = e && c.model.rooms[e.roomId];
+    if (!e || !room) return;
+    const b = elevationPanels(c.model, room, null, e.scale).filter((p) => p.place === 'wall')[1];
+    c.run('roomElevation.update', { roomElevationId: e.id, hidden: [b?.key ?? '', 'floor'] });
+    c.run('roomElevation.create', { roomId: room.id });
+  },
+};

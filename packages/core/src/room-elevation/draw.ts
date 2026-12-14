@@ -103,6 +103,29 @@ const panelCtx = (model: Model, view: RoomElevation, room: Room): PanelCtx => ({
   joints: showsTileJoints(model, view),
 });
 
+type AddViewport = (key: string, kind: ElevationViewport['kind'], label: string, prims: Primitive[]) => void;
+
+/** Legenda a orientační půdorys (každý jen, když není odebraný z výkresu – VO4). */
+function extras(
+  c: PanelCtx,
+  panels: readonly RoomElevationPanel[],
+  base: readonly RoomElevationPanel[],
+  bottom: number,
+  skipped: SkippedItem[],
+  add1: AddViewport,
+) {
+  const at = (key: string) => viewOffset(c.view, key);
+  if (!isHidden(c.view, LEGEND_KEY))
+    add1(
+      LEGEND_KEY,
+      'legend',
+      'Legenda',
+      movePrimitives(safeLegend(c, panels, bottom, skipped), at(LEGEND_KEY)),
+    );
+  if (!isHidden(c.view, PLAN_KEY))
+    add1(PLAN_KEY, 'plan', 'Orientační půdorys', movePrimitives(planPrims(c, base, skipped), at(PLAN_KEY)));
+}
+
 function compute(model: Model, id: Id): Placed {
   const view = model.roomElevations[id];
   const room = view && model.rooms[view.roomId];
@@ -112,7 +135,7 @@ function compute(model: Model, id: Id): Placed {
   const set = viewDimensionSettings(model.display, view);
   const out: Primitive[] = [];
   const viewports: ElevationViewport[] = [];
-  const add1 = (key: string, kind: ElevationViewport['kind'], label: string, prims: Primitive[]) => {
+  const add1: AddViewport = (key, kind, label, prims) => {
     out.push(...prims);
     const box = viewportBoundsOf(prims);
     if (box) viewports.push({ key, kind, label, box });
@@ -134,26 +157,12 @@ function compute(model: Model, id: Id): Placed {
       });
     }
   });
-  if (!panels.length) {
+  if (panels.length) extras(c, panels, base, bottom, skipped, add1);
+  else {
     const lines = raw.length
       ? ['Všechny pohledy jsou odebrané z výkresu – vrať je v záhlaví okna (Skryté pohledy).']
       : ['Místnost nemá uzavřený obrys, nebo stěna už k ní nepatří.'];
     out.push(...drawLegend(c, [], lines, 0, 0));
-  } else {
-    if (!isHidden(view, LEGEND_KEY))
-      add1(
-        LEGEND_KEY,
-        'legend',
-        'Legenda',
-        movePrimitives(safeLegend(c, panels, bottom, skipped), viewOffset(view, LEGEND_KEY)),
-      );
-    if (!isHidden(view, PLAN_KEY))
-      add1(
-        PLAN_KEY,
-        'plan',
-        'Orientační půdorys',
-        movePrimitives(planPrims(c, base, skipped), viewOffset(view, PLAN_KEY)),
-      );
   }
   const font = styleDrawingFont(model.display.styles[view.styleId]);
   return { drawing: { scale: view.scale, primitives: withDrawingFont(out, font), skipped }, viewports };

@@ -5,6 +5,7 @@ import { buildSample } from './build.ts';
 import {
   TILE_DRAWING_KEY_PLAN_SCENE,
   TILE_DRAWING_ORPHAN_SCENE,
+  TILE_DRAWING_PICK_VIEWS_SCENE,
   TILE_DRAWING_SCENE,
   WALL_VIEW_EDIT_SCENE,
 } from './scenes-vykres-obkladu.ts';
@@ -60,5 +61,21 @@ describe('fronta PR1210-1, PR1210-2: scéna obklad-vyrezy', () => {
     expect(d.primitives.some((p) => p.kind === 'text' && p.text === '1.02')).toBe(true);
     expect(d.skipped).toEqual([]);
     expect(e.offsets).toBeUndefined();
+  });
+});
+
+describe('VO4: scéna vyber-pohledu', () => {
+  it('VO4: výkres bez pohledu B a podlahy, druhý úplný výkres „(2)“, kresba bez chyb', () => {
+    const m = buildSample(TILE_DRAWING_PICK_VIEWS_SCENE, sequentialIds());
+    const full = Object.values(m.roomElevations).filter((e) => e.face === null);
+    expect(full.map((e) => e.hidden?.length ?? 0)).toEqual([2, 0]);
+    expect(full[1]!.name).toBe(`${full[0]!.name} (2)`);
+    const texts = drawRoomElevation(m, full[0]!.id).primitives.flatMap((p) =>
+      p.kind === 'text' ? [p.text] : [],
+    );
+    expect(texts).not.toContain('Pohled B');
+    expect(texts).not.toContain('Podlaha');
+    expect(texts).toContain('Pohled C');
+    expect(drawRoomElevation(m, full[0]!.id).skipped).toEqual([]);
   });
 });

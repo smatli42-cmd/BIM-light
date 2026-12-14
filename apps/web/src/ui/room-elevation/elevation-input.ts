@@ -27,13 +27,14 @@ export class ElevationInput {
 
   constructor(
     private readonly s: Session,
-    id: string,
+    readonly id: string,
     private readonly v: Viewport,
+    menuAt?: (p: Vec2) => Vec2,
   ) {
     this.zones = new ZoneInput(s, id, v);
     this.origins = new OriginInput(s, id, v);
     this.regions = new RegionInput(s, id, v);
-    this.viewports = new ViewportInput(s, id, v);
+    this.viewports = new ViewportInput(s, id, v, menuAt);
   }
 
   get panning(): boolean {
@@ -42,6 +43,8 @@ export class ElevationInput {
 
   down(screen: Vec2, button: number, ctrl = false, alt = false, shift = false) {
     this.click = null;
+    // Levý klik kamkoli zruší výběr výřezu (VO4); klik na výřez ho po puštění vybere znovu.
+    if (button === 0) delete this.s.elevationEdit.viewport;
     if (button === 0 && this.origins.down(screen, alt)) return;
     if (button === 0 && this.regions.down(screen, alt, shift)) return;
     if (button === 0 && this.viewports.down(screen)) return;

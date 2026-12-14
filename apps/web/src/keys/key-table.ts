@@ -166,7 +166,11 @@ const OTHER: readonly KeyEntry[] = [
   ...Object.values(ELEVATION_TOOL_KEYS).map((t) => k(t.keys, 'Výkres obkladu', `Nástroj ${t.action}`)),
   k(ELEVATION_LOCK_KEY.keys, 'Výkres obkladu', ELEVATION_LOCK_KEY.action),
   k('Space', 'Výkres obkladu', 'Dělit: směr čáry svisle / vodorovně / šikmo (zvýrazní se ikona směru)'),
-  k('Delete', 'Výkres obkladu', 'Smazat vybranou dělicí čáru / zrušit dělení vybraných dílů'),
+  k(
+    'Delete',
+    'Výkres obkladu',
+    'Odebrat vybraný pohled z výkresu (VO4) / smazat vybranou dělicí čáru / zrušit dělení vybraných dílů',
+  ),
   k('Escape', 'Výkres obkladu', 'Zpět na Výběr (konec nástroje, štětce a menu)'),
   k('F2', 'Seznam v Obsahu', 'Přejmenovat pohled nebo výkres na řádku'),
   k('Delete', 'Seznam v Obsahu', 'Smazat uložený pohled na řádku'),

@@ -13,6 +13,7 @@ import { RoomElevationCanvas } from './RoomElevationCanvas.tsx';
 import { FaceMissingBar } from './FaceMissingBar.tsx';
 import { ZonePalette } from './ZonePalette.tsx';
 import { PartMenu } from './PartMenu.tsx';
+import { HiddenViews, ViewportMenu } from './ViewportMenus.tsx';
 import { ElevationTools, ToolBadge } from './ElevationTools.tsx';
 import { ElevationProps } from './ElevationProps.tsx';
 import '../../styles/elevation-tools.css';
@@ -91,13 +92,14 @@ function StyleSelect(p: { s: Session; value: string; suffix: string; onPick: (id
 }
 
 /** Nástroje, štítek nástroje, lišta úprav, menu dílu a překryvy jen v aktivním okně (návrh VO1). */
-function ActiveOverlays({ s }: { s: Session }) {
+function ActiveOverlays({ s, id }: { s: Session; id: string }) {
   return (
     <>
       <ElevationTools s={s} />
       <ToolBadge s={s} />
       <ZonePalette s={s} />
       <PartMenu s={s} />
+      <ViewportMenu s={s} id={id} />
       <CanvasOverlays session={s} />
     </>
   );
@@ -132,6 +134,7 @@ export function RoomElevationWindowView(p: { s: Session; index: number; e: RoomE
         <DetailSelect value={detail} suffix={suffix} onPick={(d) => upd({ detail: d })} />
         <NarrowToggle on={e.narrowCuts === true} suffix={suffix} onSet={(v) => upd({ narrowCuts: v })} />
         <ResetLayout s={s} e={e} suffix={suffix} />
+        <HiddenViews s={s} e={e} suffix={suffix} />
         <span class="spacer" />
         <ScaleSelect value={e.scale} onPick={(scale) => upd({ scale })} testid={`elevation-scale${suffix}`} />
       </div>
@@ -142,7 +145,7 @@ export function RoomElevationWindowView(p: { s: Session; index: number; e: RoomE
           </span>
           <FaceMissingBar s={s} e={e} />
           <RoomElevationCanvas s={s} id={e.id} index={index} />
-          {!suffix && <ActiveOverlays s={s} />}
+          {!suffix && <ActiveOverlays s={s} id={e.id} />}
         </main>
         {!suffix && room && <ElevationProps s={s} r={room} />}
       </div>

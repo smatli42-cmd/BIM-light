@@ -54,6 +54,25 @@ a půdorys chytíš kdekoli. Klik do stěny dál vybírá zóny a díly. Posun j
 
 Vyzkoušej na ukázce [orientační půdorys a výřezy](ukazka:obklad-vyrezy).
 
+### Výběr pohledů a víc výkresů jedné místnosti
+
+Chceš-li na výkrese jen některé pohledy, **odeber** ostatní: klikni na nadpis pohledu (nebo do legendy či
+půdorysu) – výřez se orámuje a otevře se nabídka **Odebrat z výkresu**; stejně funguje klávesa Delete.
+Z modelu se nic nemaže, výkres si jen pamatuje skryté pohledy (jako smazání pohledu ze značky v Revitu).
+Další pohledy se posunou na uvolněné místo, písmena zůstanou (B chybí, C je dál C), v orientačním půdorysu
+písmeno skrytého pohledu zmizí a **legenda počítá jen viditelné pohledy**. Poslední pohled odebrat nejde –
+celý výkres smaže Obsah › Delete.
+
+V záhlaví okna **Skryté pohledy (N)** otevře nabídku: vrátí pohled jednotlivě, nebo **Vrátit všechny**. Každá
+změna je jeden krok Zpět. Pro AI: `roomElevation.update` s `hidden` (celý seznam klíčů výřezů, `[]` = vše) a
+`roomElevation.list` › `hidden`.
+
+Potřebuješ víc samostatných výkresů téže místnosti (např. zvlášť stěny se sprchou a zvlášť zbytek)? Info box
+místnosti › Povrchy › **+ Nový výkres obkladu** založí vždy nový úplný výkres; dostane rozlišený název
+(„… (2)“) a v Obsahu jsou vidět oba. **Výkres obkladu** dál otevře první výkres místnosti.
+
+Vyzkoušej na ukázce [výběr pohledů](ukazka:vyber-pohledu).
+
 ## Posun počátku spárořezu
 
 **Počátek spárořezu** je bod, od kterého se kladou dlaždice (roh první celé dlaždice). Obkladač ho volí tak,

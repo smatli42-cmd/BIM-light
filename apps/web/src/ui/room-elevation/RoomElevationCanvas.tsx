@@ -105,9 +105,15 @@ function fitCanvas(canvas: HTMLCanvasElement, v: Viewport): void {
   v.resize(width, height);
 }
 
+/** Bod plátna → bod v rámečku okna (místo nabídky výřezu, VO4). */
+const inFrame = (canvas: HTMLCanvasElement, p: Vec2): Vec2 => ({
+  x: p.x + canvas.offsetLeft,
+  y: p.y + canvas.offsetTop,
+});
+
 function attach(canvas: HTMLCanvasElement, s: Session, id: string, index: number): () => void {
   const v = new Viewport();
-  const input = new ElevationInput(s, id, v);
+  const input = new ElevationInput(s, id, v, (p) => inFrame(canvas, p));
   const paint = painter(canvas, s, v, input, id);
   let frame = 0;
   let mouse: Vec2 | null = null;

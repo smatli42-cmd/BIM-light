@@ -1,7 +1,8 @@
 // Tažení výřezů výkresu obkladu (fronta PR1210-2; Revit / Archicad: výřez na listu se táhne myší): ve Výběru
 // jde chytit legendu a orientační půdorys kdekoli, pohled na stěnu za okraj s kótami a nadpisem (obsah pohledu
 // patří zónám a dílům). Během tahu se kreslí jen čárkovaný obrys v nové poloze (žádný přepočet výkresu);
-// po puštění jeden příkaz roomElevation.moveViewport = jeden krok Zpět.
+// po puštění jeden příkaz roomElevation.moveViewport = jeden krok Zpět. Klik bez tahu výřez vybere a otevře
+// nabídku „Odebrat z výkresu“ (VO4; levý klik, pravé tlačítko je zkratka), Delete ho odebere.
 import {
   grabViewport,
   roomElevationViewports,
@@ -27,7 +28,17 @@ export class ViewportInput {
     private readonly s: Session,
     private readonly id: string,
     private readonly vp: Viewport,
+    /** Bod plátna → místo nabídky v okně (posun plátna v rámečku). */
+    private readonly menuAt: (p: Vec2) => Vec2 = (p) => p,
   ) {}
+
+  /** Vybere výřez v bodě a otevře u něj nabídku; false = tam žádný není. */
+  pick(screen: Vec2): boolean {
+    const v = this.hit(screen);
+    if (!v) return false;
+    this.s.elevationEdit.viewport = { key: v.key, menu: this.menuAt(screen) };
+    return true;
+  }
 
   get active(): boolean {
     return !!this.grab;
@@ -75,6 +86,7 @@ export class ViewportInput {
     this.grab = null;
     if (by && (by.x || by.y))
       this.s.run('roomElevation.moveViewport', { roomElevationId: this.id, key: g.v.key, by });
+    else this.s.elevationEdit.viewport = { key: g.v.key, menu: this.menuAt(g.start) };
     return true;
   }
 
@@ -91,17 +103,28 @@ export class ViewportInput {
     return screen && this.hit(screen) ? 'move' : null;
   }
 
-  /** Čárkovaný obrys výřezu pod kurzorem nebo taženého výřezu v nové poloze. */
+  /** Vybraný výřez (VO4) – plný obrys; výřez, který na výkrese už není, se nekreslí. */
+  private selected(): ElevationViewport | null {
+    const key = this.s.elevationEdit.viewport?.key;
+    return key ? (roomElevationViewports(this.s.model, this.id).find((v) => v.key === key) ?? null) : null;
+  }
+
+  /** Čárkovaný obrys výřezu pod kurzorem nebo taženého výřezu v nové poloze, plný u vybraného. */
   draw(ctx: CanvasRenderingContext2D, mouse: Vec2 | null) {
+    const sel = this.grab ? null : this.selected();
+    if (sel) this.outline(ctx, sel, { x: 0, y: 0 }, []);
     const v = this.grab?.v ?? (mouse ? this.hit(mouse) : null);
-    if (!v) return;
-    const d = this.delta() ?? { x: 0, y: 0 };
+    if (!v || v.key === sel?.key) return;
+    this.outline(ctx, v, this.delta() ?? { x: 0, y: 0 }, [6, 4]);
+  }
+
+  private outline(ctx: CanvasRenderingContext2D, v: ElevationViewport, d: Vec2, dash: number[]) {
     const a = this.vp.toScreen({ x: v.box.x0 + d.x, y: v.box.y1 + d.y });
     const b = this.vp.toScreen({ x: v.box.x1 + d.x, y: v.box.y0 + d.y });
     ctx.save();
     ctx.strokeStyle = AUX;
     ctx.lineWidth = 1.5;
-    ctx.setLineDash([6, 4]);
+    ctx.setLineDash(dash);
     ctx.strokeRect(
       Math.min(a.x, b.x) - 4,
       Math.min(a.y, b.y) - 4,

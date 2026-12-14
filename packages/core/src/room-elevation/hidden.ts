@@ -25,9 +25,11 @@ function allPanels(model: Model, e: RoomElevation): readonly RoomElevationPanel[
 
 /** Všechny výřezy výkresu (i skryté) v pořadí pohledy A…, podlaha, strop, legenda, orientační půdorys. */
 export function allViewports(model: Model, e: RoomElevation): ViewportEntry[] {
-  const panels = allPanels(model, e).map(
-    (p): ViewportEntry => ({ key: p.key, kind: 'panel', label: panelLabel(p) }),
-  );
+  const panels = allPanels(model, e).map((p): ViewportEntry => ({
+    key: p.key,
+    kind: 'panel',
+    label: panelLabel(p),
+  }));
   if (!panels.length) return [];
   return [
     ...panels,

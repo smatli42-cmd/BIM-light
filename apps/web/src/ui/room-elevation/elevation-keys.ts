@@ -7,6 +7,7 @@ import type { ElevationInput } from './elevation-input.ts';
 import { ELEVATION_LOCK_KEY, ELEVATION_TOOL_KEYS } from '../../keys/key-table.ts';
 import { nextDivideDir, setTool, toggleLock, type ElevationButton } from '../../session/elevation-tools.ts';
 import { pickTool } from './ElevationTools.tsx';
+import { clearViewport, hideViewport, selectedViewport } from './viewport-actions.ts';
 import {
   freeBlockedOn,
   removeSelectedDivider,
@@ -38,6 +39,7 @@ const typing = (t: EventTarget | null) =>
 /** Esc: konec rozpracované akce a zpět na Výběr (VO1). */
 function escape(s: Session, input: ElevationInput) {
   input.cancel();
+  clearViewport(s);
   setTool(s.elevationEdit, 'select');
   s.changed();
 }
@@ -78,7 +80,9 @@ export function keyDown(s: Session, index: number, e: KeyboardEvent, input: Elev
   const tool = toolKey(e);
   if (e.key === 'Escape') escape(s, input);
   else if (e.key === 'Delete') {
-    if (!removeSelectedDivider(s) && selectedParts(s)) unmergeSelected(s);
+    const vp = selectedViewport(s);
+    if (vp) hideViewport(s, input.id, vp);
+    else if (!removeSelectedDivider(s) && selectedParts(s)) unmergeSelected(s);
   } else if (tool) {
     e.preventDefault();
     // Dělit šikmo na obloukové stěně: nic se neruší, stavový řádek řekne proč (jako bublina neaktivní ikony).
@@ -103,7 +107,9 @@ export function keyDown(s: Session, index: number, e: KeyboardEvent, input: Elev
 /** Pravé tlačítko na dílu: vybere ho (když už není ve výběru) a otevře menu; mimo díl menu zavře. */
 export function contextMenu(s: Session, input: ElevationInput, p: Vec2, canvas: HTMLCanvasElement) {
   const part = input.regions.partAt(p);
-  if (!part) delete s.elevationEdit.menu;
+  delete s.elevationEdit.viewport;
+  if (!part && input.viewports.pick(p)) delete s.elevationEdit.menu;
+  else if (!part) delete s.elevationEdit.menu;
   else {
     const x = selectedParts(s);
     const mine = x && x.face.wallId === part.wallId && x.face.side === part.side;

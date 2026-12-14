@@ -75,3 +75,11 @@
 .part-menu button:hover:not(:disabled) {
   background: var(--accent-soft);
 }
+/* Skryté pohledy výkresu obkladu (VO4): nabídka pod tlačítkem v záhlaví. */
+.hidden-views {
+  position: relative;
+}
+.hidden-views .part-menu {
+  top: 100%;
+  left: 0;
+}
