@@ -108,7 +108,8 @@ describe('D3b / díly podlahy a stropu ve výkresu obkladu', () => {
   it('D3b-6: klik do dílu stropu vybere díl stropu (panel vpravo), štětec ho obarví', () => {
     const { s, room } = setup();
     const e = Object.values(s.model.roomElevations).find((x) => x.roomId === room.id && x.face === null);
-    const id = e?.id ?? s.run('roomElevation.create', { roomId: room.id }).created[0]!;
+    const made = e ? null : s.run('roomElevation.create', { roomId: room.id });
+    const id = e?.id ?? (made?.ok ? made.created[0]! : '');
     const v = new Viewport();
     v.resize(1600, 1000);
     v.zoomToBox(-2000, -12000, 16000, 3000, 20);
