@@ -1,12 +1,12 @@
 // Vestavné spotřebiče S1–S2 (STAV-nabytek-spotrebice, přepínač spotrebice): klik na troubu ve scéně ukáže
 // v info boxu druh, skříň a údaje typu; širší skříňka vyvolá hlášku niky; Uvolnit z přihrádky ji odpojí.
+// Připomínky 2026-12-14: Duplikovat typ dá kusu kopii typu; nástroj Předmět se spotřebičem vloží do skříňky.
+import type { Page } from '@playwright/test';
 import { expect, test } from './base.ts';
 import { openFlag } from './nabytek-helpers.ts';
 
-test('STAV-nabytek-spotrebice S1 7, S2 3: info box trouby – skříň, hláška niky, uvolnění z přihrádky', async ({
-  page,
-}) => {
-  await openFlag(page, '&flags=spotrebice&ukazka=spotrebice');
+/** Vybere troubu ve scéně (leží ve skříňce pod pracovní deskou: Tab projde skříň → desku → troubu). */
+async function selectOven(page: Page) {
   const oven = await page.evaluate(() => {
     const m = window.__bim!.model();
     const it = Object.values(m.items).find((x) => m.itemTypes[x.typeId]?.source.template === 'oven')!;
@@ -15,11 +15,18 @@ test('STAV-nabytek-spotrebice S1 7, S2 3: info box trouby – skříň, hláška
     const c = { x: it.point.x + Math.sin(a) * 285, y: it.point.y - Math.cos(a) * 285 };
     return { id: it.id, cabinetId: it.host!.cabinetId, at: window.__bim!.toPage(c.x, c.y) };
   });
-  // Trouba leží ve skříňce pod pracovní deskou: Tab projde skříň → desku → troubu (pravidla-interakce: Výběr – Tab).
   await page.mouse.move(oven.at.x, oven.at.y);
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.mouse.click(oven.at.x, oven.at.y);
+  return oven;
+}
+
+test('STAV-nabytek-spotrebice S1 7, S2 3: info box trouby – skříň, hláška niky, uvolnění z přihrádky', async ({
+  page,
+}) => {
+  await openFlag(page, '&flags=spotrebice&ukazka=spotrebice');
+  const oven = await selectOven(page);
   await expect(page.getByTestId('appliance-cabinet')).toContainText('přihrádka 1');
   await expect(page.getByTestId('appliance-maker')).toHaveValue('Výrobce A');
   await page.evaluate(
@@ -29,4 +36,29 @@ test('STAV-nabytek-spotrebice S1 7, S2 3: info box trouby – skříň, hláška
   await expect(page.getByTestId('appliance-niche-message')).toContainText('potřebuje niku š 560–568 mm');
   await page.getByTestId('appliance-free').click();
   await expect(page.getByTestId('appliance-cabinet')).toContainText('stojí volně');
+});
+
+test('STAV-nabytek-spotrebice P1, P2: Duplikovat typ dá kusu T2; mikrovlnka klikem do skříňky', async ({
+  page,
+}) => {
+  await openFlag(page, '&flags=spotrebice&ukazka=spotrebice');
+  await selectOven(page);
+  await page.getByTestId('item-type-duplicate').click();
+  await expect(page.getByTestId('item-type-mark')).toHaveValue('T2');
+  await expect(page.getByTestId('appliance-maker')).toHaveValue('Výrobce A');
+  await page.keyboard.press('Escape');
+
+  await page.getByTestId('tool-item').click();
+  await page.getByTestId('item-new-template').selectOption('microwave');
+  // Skříňka se zásuvkami vpravo (střed šířky x 2436, záda u stěny y 2900, hloubka 600).
+  const at = await page.evaluate(() => window.__bim!.toPage(2436, 2600));
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.click(at.x, at.y);
+  const hosted = () =>
+    page.evaluate(() => {
+      const m = window.__bim!.model();
+      const it = Object.values(m.items).find((x) => m.itemTypes[x.typeId]?.source.template === 'microwave');
+      return it?.host ? it.host.path : null;
+    });
+  await expect.poll(hosted).toEqual([]);
 });

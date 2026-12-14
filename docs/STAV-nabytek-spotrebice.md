@@ -50,6 +50,24 @@ Testy `appliance/hob.test.ts`, scénář AI `ai/scenario-appliances.test.ts`.
 4. Ukázka `?ukazka=spotrebice`: kuchyňská linka s troubou, myčkou s integrovaným čelem, varnou deskou
    a digestoří; výkaz Spotřebiče.
 
+## Akceptační list P – připomínky uživatele 2026-12-14
+
+Testy `appliance/followups.test.ts`, `appliance/host.test.ts` (SP-1), e2e `spotrebice.spec.ts`, scénář AI.
+
+1. **Duplikovat typ** v oddílu Typ info boxu (všechny předměty volného nábytku): kopie dostane další volné
+   označení (T2) a údaje spotřebiče a hned patří kusu (`itemType.duplicate { itemIds }`, jeden krok Zpět).
+2. **Klik spotřebičem do skříňky** (nástroj Předmět): nejnižší volná přihrádka, do které se vejde; jinak
+   nejbližší volná ke kliknutí s hláškou niky; bez volné přihrádky stojí volně s hláškou „Skříň A01 nemá volnou
+   přihrádku – spotřebič T1 stojí volně.“ Náhled pod kurzorem ukáže obrys v přihrádce a „Přihrádka N“.
+   Příkaz: `item.place` / `item.update` s `host: { cabinetId }` bez `path`.
+3. **Digestoř samostatně**: nástroj Předmět jako ostatní, bez vazby na varnou desku; bez zadané výšky spodek
+   650 mm nad pracovní deskou pod středem digestoře, jinak 1 500 mm. `appliance.placeHood` zůstává jen jako
+   pomůcka pro AI (umístí jednou, neváže). Tlačítko „Přidat digestoř“ není.
+4. **SP-1**: spotřebič drží stálé id přihrádky (`CabinetSpace.id`, `Item.host.space`) – nová šablona skříně
+   ho nepřesune potichu (stojí volně s hláškou), sloučení přihrádek ho nechá v přihrádce, která zůstala.
+5. Kresba půdorysu se nemění – kuchyně ve Studii (skryté čáry, horní skříňky přes spodní, značky lednice
+   a myčky přes celou skříň) bude samostatná funkce podle nakresleného příkladu uživatele.
+
 ## Rozhodl Code (k potvrzení)
 
 1. Spotřebič je předmět (`Item`) s druhem typu `appliance` a IFC třídou `IfcElectricAppliance`; ve stromu
@@ -77,6 +95,12 @@ Testy `appliance/hob.test.ts`, scénář AI `ai/scenario-appliances.test.ts`.
 15. Vložení spotřebiče ze schránky bez jeho skříně: vazba na přihrádku se zruší, spotřebič stojí volně.
 16. Spotřebič drží na stálém id přihrádky (SP-1): dělení, sloučení ani šablona ho nepřesunou potichu; po
     rozdělení jeho přihrádky zůstane v prvním dílu, zanikne-li přihrádka, stojí volně s hláškou.
+17. Duplikovat typ je za přepínačem `spotrebice` (schválí se spolu se spotřebiči), platí ale pro všechny
+    předměty volného nábytku.
+18. Klik do skříňky: „nejnižší“ = nejnižší spodek přihrádky, při shodě levější; „nejbližší“ = střed šířky
+    přihrádky nejblíž bodu kliknutí. Spotřebič bez vestavné niky (varná deska, digestoř) jde klikem do
+    skříňky volně, jako dřív.
+19. Výška digestoře se určí jen při vložení; posun pracovní desky ani varné desky ji pak nemění.
 
 ## Známá omezení
 

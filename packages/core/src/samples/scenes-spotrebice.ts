@@ -1,6 +1,7 @@
 // Testovací scéna vestavných spotřebičů S1–S3 (docs/STAV-nabytek-spotrebice.md): rovná kuchyňská linka u horní
 // stěny – skříňka s troubou nad zásuvkou, skříňka pod varnou desku, skříňka pro myčku s integrovaným čelem
-// a skříňka se zásuvkami; pracovní deska přes všechny, varná deska s výřezem a digestoř nad ní. Pohled Linka
+// a skříňka se zásuvkami; pracovní deska přes všechny, varná deska s výřezem a samostatná digestoř (bez vazby
+// na desku, výška 650 nad pracovní deskou). Trouba jde do skříňky bez cesty – přihrádku vybere jádro. Pohled Linka
 // a výkaz Spotřebiče. Jen příkazy z registru, data vymyšlená (výrobce „Výrobce A“).
 import { wallNear } from '../cabinet/place.ts';
 import { vec, type Vec2 } from '../geometry/index.ts';
@@ -44,14 +45,14 @@ export function applianceKitchen(c: SampleContext) {
   c.run('cabinet.splitSpace', { cabinetId: oven, path: [], dir: 'rows' });
   c.run('cabinet.setSpaceSize', { cabinetId: oven, path: [0], size: 590 });
   c.run('cabinet.setSpace', { cabinetId: oven, path: [1], front: 'drawers', drawers: 1 });
-  c.run('item.place', { template: 'oven', host: { cabinetId: oven, path: [0] } });
+  c.run('item.place', { template: 'oven', host: { cabinetId: oven } });
   c.run('item.place', { template: 'dishwasher', host: { cabinetId: dish, path: [] } });
   c.run('cabinet.setSpace', { cabinetId: hobBase, path: [], front: 'drawers', drawers: 3 });
   c.run('cabinet.setSpace', { cabinetId: drawers, path: [], front: 'drawers', drawers: 3 });
   const [worktop] = c.run('worktop.create', { cabinetIds: [oven, hobBase, dish, drawers] });
-  // Varná deska nad skříňkou pod ní (zadní hrana 60 před stěnou), digestoř nad ní.
-  const [hob] = c.run('item.place', { template: 'hob', storeyId: c.storeyId, point: vec(1200, 2840) });
-  c.run('appliance.placeHood', { hobId: hob });
+  // Varná deska nad skříňkou pod ní (zadní hrana 60 před stěnou); digestoř zády ke stěně, sama o sobě.
+  c.run('item.place', { template: 'hob', storeyId: c.storeyId, point: vec(1200, 2840) });
+  c.run('item.place', { template: 'hood', storeyId: c.storeyId, point: vec(1200, 2900) });
   return { cabinets: [oven, hobBase, dish, drawers], worktop };
 }
 
@@ -62,10 +63,12 @@ export const APPLIANCES_SCENE: Sample = {
   date: '2026-12-14',
   description:
     'Kuchyňská linka: trouba nad zásuvkou (typ T1 s výrobcem), myčka s integrovaným čelem, varná deska ' +
-    'na pracovní desce s výřezem a digestoř nad ní (čárkovaně). Zkus (s ?flags=spotrebice): klikni na troubu – ' +
-    'info box ukáže druh, niku a skříň; rozšiř skříňku s troubou – objeví se hláška niky; posuň skříňku – ' +
-    'trouba jde s ní; smaž ji – trouba zůstane volně stát s upozorněním. Posuň varnou desku – výřez jde ' +
-    's ní. Pohled Linka: myčka za čelem čárkovaně, značka sklopení. Projekt › Výkazy › Spotřebiče.',
+    'na pracovní desce s výřezem a samostatná digestoř 650 mm nad pracovní deskou (čárkovaně). Zkus ' +
+    '(s ?flags=spotrebice): klikni na troubu – info box ukáže druh, niku a skříň; Duplikovat typ dá troubě ' +
+    'vlastní typ T2 k přejmenování; rozšiř skříňku s troubou – objeví se hláška niky; smaž ji – trouba ' +
+    'zůstane volně stát s upozorněním. Nástrojem Předmět (trouba) klikni do skříňky – náhled ukáže přihrádku. ' +
+    'Posuň varnou desku – výřez jde s ní, digestoř stojí. Pohled Linka: myčka za čelem čárkovaně. ' +
+    'Projekt › Výkazy › Spotřebiče.',
   build(c) {
     applianceKitchen(c);
     c.run('section.create', {

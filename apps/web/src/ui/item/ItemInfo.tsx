@@ -65,7 +65,8 @@ function ParamField({
 
 type Update = (p: Record<string, unknown>) => void;
 
-function TypeSection({ s, type, update }: { s: Session; type: ItemType; update: Update }) {
+function TypeSection(props: { s: Session; type: ItemType; itemId: string; update: Update }) {
+  const { s, type, update } = props;
   const t = templateOf(type.source.template);
   const sameTemplate = Object.values(s.model.itemTypes).filter(
     (x) => x.source.template === type.source.template,
@@ -85,6 +86,15 @@ function TypeSection({ s, type, update }: { s: Session; type: ItemType; update: 
       >
         {`Upravit značku…${type.planSymbols ? ' (vlastní)' : ''}`}
       </button>
+      {flag('spotrebice') && (
+        <button
+          data-testid="item-type-duplicate"
+          title="Kopie typu s dalším označením; kus ji hned dostane – pak ji přejmenuj a uprav"
+          onClick={() => s.run('itemType.duplicate', { typeId: type.id, itemIds: [props.itemId] })}
+        >
+          Duplikovat typ
+        </button>
+      )}
       {sameTemplate.length > 1 && (
         <label>
           Typ kusu
@@ -147,7 +157,7 @@ function OneItem({ s, it }: { s: Session; it: Item }) {
           <FurnitureFacts s={s} id={it.id} />
         </Section>
       )}
-      <TypeSection s={s} type={type} update={update} />
+      <TypeSection s={s} type={type} itemId={it.id} update={update} />
       {appliance && <ApplianceTypeSection s={s} type={type} />}
       <Section title="Rozměry kusu" info="Mění jen tento kus; typ a ostatní kusy zůstanou.">
         {t.params.map((spec) => (

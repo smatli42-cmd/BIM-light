@@ -11,16 +11,22 @@ myčka, lednice, kávovar, zásuvka na ohřev, varná deska a digestoř. Zatím 
 `?flags=spotrebice`.
 
 Vyzkoušej ve scéně [Spotřebiče](ukazka:spotrebice) (s přepínačem): kuchyňská linka s troubou nad zásuvkou,
-myčkou s integrovaným čelem, varnou deskou na pracovní desce a digestoří nad ní.
+myčkou s integrovaným čelem, varnou deskou na pracovní desce a samostatnou digestoří.
 
 ## Jak vložit
 
 - **Volně**: nástroj Předmět, v seznamu šablon vyber spotřebič a klikni do půdorysu (jako židli).
-- **Do přihrádky skříně**: v editoru skříně vyber přihrádku, v panelu *Spotřebič* zvol typ. Spotřebič se postaví
+- **Klikem do skříňky**: nástroj Předmět se spotřebičem (trouba, myčka…) a klikni do skříňky v půdorysu.
+  Náhled pod kurzorem ukáže, do které přihrádky půjde: nejnižší volná, do které se vejde; když se nevejde
+  nikam, nejbližší volná a hláška niky. Skříňka bez volné přihrádky – spotřebič stojí volně a program to řekne.
+- **Do vybrané přihrádky**: v editoru skříně vyber přihrádku, v panelu *Spotřebič* zvol typ. Spotřebič se postaví
   doprostřed přihrádky na její desku, čelem v líci korpusu. Přihrádka ztratí police a dostane čelo *žádné*,
   u myčky a lednice čelo *integrované* (dvířka nábytku na spotřebiči, materiál dvířek).
 - **Varná deska** položená na pracovní desku si sama udělá výřez (rozměr výřezu je údaj typu, menší než sklo).
-  Posuň ji – výřez jde s ní; smaž ji – výřez zmizí. Digestoř nad ni dá AI příkazem *Digestoř nad varnou deskou*.
+  Posuň ji – výřez jde s ní; smaž ji – výřez zmizí.
+- **Digestoř** je samostatný předmět (nástroj Předmět, šablona digestoř), s varnou deskou se neváže. Nad
+  pracovní deskou dostane spodek 650 mm nad ní, jinde 1 500 mm nad podlahou; výšku změníš v info boxu
+  (*Výška nad podlahou*).
 
 ## Údaje typu
 
@@ -28,13 +34,19 @@ Typ spotřebiče nese **zkratku v půdorysu** (T, MV, KT, MY, LED, KV, ZO), **ve
 nejmenší hloubka), **čelo** (vlastní / integrované), **výrobce**, **kód** a **přípojky** (230 V, 400 V, voda, odpad –
 zatím jen údaj). Uprav je v info boxu kusu v oddílu *Údaje spotřebiče*; platí pro všechny kusy typu.
 
+Jiný spotřebič stejného druhu (jiný výrobce, jiná nika): v oddílu *Typ* klikni **Duplikovat typ**. Kopie dostane
+další volné označení (T2…) a kus ji hned dostane – přejmenuj ji a uprav. Tlačítko je u všech předmětů volného
+nábytku.
+
 ## Kontrola niky
 
 Když se spotřebič do přihrádky nevejde, info box i panel přihrádky ukáže hlášku, např. „Přihrádka 1: trouba
 vestavná potřebuje niku š 560–568 mm, má 582 mm“. Vložení se neodmítne – uprav šířku skříně nebo přihrádky.
 
 Spotřebič v přihrádce jde se skříní (posun, změna rozměrů). Když skříň smažeš, spotřebič zůstane volně stát
-a program to oznámí. Tlačítko *Uvolnit z přihrádky* ho od skříně odpojí.
+a program to oznámí. Spotřebič drží svou přihrádku i po dalším dělení skříně; když přihrádka zanikne (sloučení,
+nová šablona skříně), stojí volně s hláškou. Do jedné přihrádky jde jen jeden spotřebič. Tlačítko *Uvolnit
+z přihrádky* ho od skříně odpojí.
 
 ## Jak se kreslí
 
@@ -52,5 +64,6 @@ podlaží, místnost a skříň s přihrádkou.
 ## Pro AI
 
 Dotaz `appliance.list` vypíše spotřebiče s nikou, skříní a hláškou niky; `item.templates` šablony. Příkazy
-`item.place` (s `host` do přihrádky), `item.update` (`host: null` uvolní), `appliance.setType`,
-`appliance.library` (obecné typy 60 cm) a `appliance.placeHood`.
+`item.place` (s `host` do přihrádky; bez `path` vybere přihrádku sama), `item.update` (`host: null` uvolní),
+`itemType.duplicate` (`itemIds` přepne kusy na kopii), `appliance.setType`, `appliance.library` (obecné typy
+60 cm) a `appliance.placeHood` (pomůcka: digestoř jednou nad varnou desku, bez vazby).

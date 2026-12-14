@@ -1,7 +1,20 @@
 // Nástroj Předmět (volný nábytek P1): kurzor ukazuje obrys předmětu podle šablony a typu z info boxu, bod =
 // střed zadní hrany (záda ke stěně, čelo do místnosti), natočení z info boxu. Klik vloží kus příkazem
-// item.place (typ šablony se použije, nebo založí).
-import { fullParams, itemFrame, itemToPlan, templateOf, type Item, type Vec2 } from '@bim-light/core';
+// item.place (typ šablony se použije, nebo založí). Spotřebič s nikou kliknutý do skříňky (přepínač
+// spotrebice) jde do přihrádky, kterou vybere jádro; náhled ukáže kterou (spočítá se jednou na skříňku).
+import {
+  cabinetsAt,
+  fullParams,
+  itemFrame,
+  itemOutline,
+  itemToPlan,
+  spaceLabel,
+  templateOf,
+  type Item,
+  type Model,
+  type Vec2,
+} from '@bim-light/core';
+import { flag } from '../../flags.ts';
 import { itemDefaults } from '../../session/item-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
@@ -9,6 +22,8 @@ import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types
 export class ItemTool implements Tool {
   readonly id = 'item';
   private at: Vec2 | null = null;
+  /** Náhled vložení do skříňky: skříň, natočení a model, pro který platí. */
+  private into: { key: string; model: Model; ghost: Vec2[]; label: string } | null = null;
 
   constructor(private readonly s: Session) {}
 
@@ -26,16 +41,46 @@ export class ItemTool implements Tool {
     return { d, type, template, params: fullParams(t, (type ?? own)?.params ?? {}) };
   }
 
-  down(p: PointerInfo) {
-    if (p.button !== 0) return;
+  /** Skříň pod bodem, když nástroj vkládá spotřebič s vestavnou nikou (jinak undefined). */
+  private cabinetAt(at: Vec2): string | undefined {
+    if (!flag('spotrebice')) return undefined;
+    const { type, template } = this.spec();
+    const niche = (type?.appliance ?? templateOf(template).appliance)?.niche;
+    return niche ? cabinetsAt(this.s.model, this.s.view, at)[0] : undefined;
+  }
+
+  private params(at: Vec2) {
     const { d, type, template } = this.spec();
-    this.s.run('item.place', {
+    const cabinetId = this.cabinetAt(at);
+    return {
       ...(type ? { typeId: type.id } : { template }),
       storeyId: this.s.storeyId,
-      point: p.world,
+      point: at,
       rotation: d.rotation,
       status: this.s.options.newStatus,
-    });
+      ...(cabinetId && { host: { cabinetId } }),
+    };
+  }
+
+  down(p: PointerInfo) {
+    if (p.button !== 0) return;
+    this.s.run('item.place', this.params(p.world));
+  }
+
+  /** Kam spotřebič ve skříni půjde: obrys v přihrádce a popisek (jednou na skříň a natočení). */
+  private intoPreview(at: Vec2) {
+    const cabinetId = this.cabinetAt(at);
+    if (!cabinetId) return null;
+    const key = `${cabinetId}|${itemDefaults(this.s).rotation}`;
+    if (this.into?.key === key && this.into.model === this.s.model) return this.into;
+    const m = this.s.editor.preview('item.place', this.params(at));
+    const made = m && Object.values(m.items).find((it) => !this.s.model.items[it.id]);
+    if (!m || !made) return null;
+    const label = made.host
+      ? `Přihrádka ${spaceLabel(made.host.path)}`
+      : 'Skříň nemá volnou přihrádku – stojí volně';
+    this.into = { key, model: this.s.model, ghost: made.host ? itemOutline(m, made) : [], label };
+    return this.into;
   }
 
   move(p: PointerInfo) {
@@ -59,6 +104,8 @@ export class ItemTool implements Tool {
 
   overlay(): Overlay {
     if (!this.at) return {};
+    const into = this.intoPreview(this.at);
+    if (into?.ghost.length) return { ghosts: [into.ghost], snap: { point: this.at, label: into.label } };
     const { d, template, params } = this.spec();
     const shape = templateOf(template).build(params);
     const ghost = {
@@ -70,7 +117,8 @@ export class ItemTool implements Tool {
     } as Item;
     const f = itemFrame(this.s.model, ghost, shape.width);
     const at = (x: number, y: number) => itemToPlan(f, x, y);
-    return { ghosts: [[at(0, 0), at(shape.width, 0), at(shape.width, shape.depth), at(0, shape.depth)]] };
+    const box = [at(0, 0), at(shape.width, 0), at(shape.width, shape.depth), at(0, shape.depth)];
+    return { ghosts: [box], ...(into && { snap: { point: this.at, label: into.label } }) };
   }
 
   tracker(): readonly TrackerField[] | null {
