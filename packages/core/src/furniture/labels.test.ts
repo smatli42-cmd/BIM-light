@@ -45,6 +45,9 @@ describe('připomínka uživatele 2026-12-14 (I1c): popisky nábytku', () => {
     const { f, a, b } = scene();
     f.run('furnitureLabel.add', { elementIds: [a] });
     expect(f.run('furnitureLabel.add', { elementIds: [a] })).toEqual([]);
+    // Kontrola rozdílu: stejné id dvakrát v jednom volání = jedna popiska.
+    const g = scene();
+    expect(g.f.run('furnitureLabel.add', { elementIds: [g.b, g.b] })).toHaveLength(1);
     expect(f.run('furnitureLabel.add', { elementIds: [a, b] })).toHaveLength(1);
     expect(f.run('furnitureLabel.addAll', { storeyId: f.storeyId })).toHaveLength(1);
     expect(f.run('furnitureLabel.addAll', { storeyId: f.storeyId })).toEqual([]);

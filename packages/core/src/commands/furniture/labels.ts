@@ -14,7 +14,7 @@ const GROUP = 'Nábytek';
 
 /** Přidá navázanou popisku každému kusu bez popisky; created = id nových popisek. */
 function addLabels(model: Model, pieces: readonly FurnitureFacts[], newId: () => Id): CommandResult {
-  const done = labeledFurniture(model);
+  const done = new Set(labeledFurniture(model));
   const created: Id[] = [];
   let m = model;
   for (const f of pieces) {
@@ -40,6 +40,7 @@ function addLabels(model: Model, pieces: readonly FurnitureFacts[], newId: () =>
       annotationLayerId: draftLayer(m, owner),
       locked: false,
     });
+    done.add(f.id);
     created.push(id);
   }
   return { model: m, created };
