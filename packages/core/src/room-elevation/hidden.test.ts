@@ -95,6 +95,32 @@ describe('VO4 výběr pohledů ve výkresu obkladu', () => {
     expect(() => run(m, { hidden: ['nic'] })).toThrow(/nemá výřez/);
   });
 
+  it('VO4 kontrola rozdílu: skrytý výřez nejde posunout, uložený posun mu zůstane pro návrat', () => {
+    const { m, e, exec, run } = setup();
+    const moved = exec(m, 'roomElevation.moveViewport', {
+      roomElevationId: e.id,
+      key: 'legend',
+      by: { x: 500, y: 0 },
+    }).model;
+    const next = run(moved, { hidden: ['legend'] });
+    const move = () =>
+      exec(next, 'roomElevation.moveViewport', { roomElevationId: e.id, key: 'legend', by: { x: 1, y: 0 } });
+    expect(move).toThrow(/odebraný z výkresu/);
+    expect(run(next, { hidden: [] }).roomElevations[e.id]!.offsets?.['legend']).toEqual({ x: 500, y: 0 });
+  });
+
+  it('VO4 kontrola rozdílu: klíč zmizelé stěny se v seznamu skrytých neukáže a příkaz ho vypustí', () => {
+    const { m, e, run } = setup();
+    const stale: Model = {
+      ...m,
+      roomElevations: { ...m.roomElevations, [e.id]: { ...e, hidden: ['zmizela:ref/0', 'floor'] } },
+    };
+    expect(hiddenViewports(stale, stale.roomElevations[e.id]!).map((h) => h.label)).toEqual(['Podlaha']);
+    expect(run(stale, { hidden: ['zmizela:ref/0', 'floor', 'legend'] }).roomElevations[e.id]!.hidden).toEqual(
+      ['floor', 'legend'],
+    );
+  });
+
   it('VO4 / 7: nový výkres téže místnosti dostane rozlišený název „(2)“', () => {
     const { m, e, exec } = setup();
     const r = exec(m, 'roomElevation.create', { roomId: e.roomId });

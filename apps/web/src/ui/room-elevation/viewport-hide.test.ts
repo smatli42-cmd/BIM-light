@@ -43,6 +43,18 @@ describe('VO4 výběr pohledů ve výkresu obkladu (okno)', () => {
     expect(s.model.roomElevations[id]?.hidden).toBeUndefined();
   });
 
+  it('VO4 kontrola rozdílu: výběr výřezu patří svému výkresu – Delete v jiném výkresu nic neodebere', () => {
+    const { s, id, v, input } = setup();
+    const b = roomElevationViewports(s.model, id).find((x) => x.label === 'Pohled B')!;
+    input.down(v.toScreen({ x: (b.box.x0 + b.box.x1) / 2, y: b.box.y0 + 50 }), 0);
+    input.up();
+    const res = s.run('roomElevation.duplicate', { roomElevationId: id });
+    const other = res.ok ? res.created[0]! : '';
+    press(s, new ElevationInput(s, other, v), 'Delete');
+    expect(s.model.roomElevations[other]?.hidden).toBeUndefined();
+    expect(s.model.roomElevations[id]?.hidden).toBeUndefined();
+  });
+
   it('VO4 / 4: záhlaví vrátí skrytý pohled jednotlivě i všechny', () => {
     const { s, id } = setup();
     s.run('roomElevation.update', { roomElevationId: id, hidden: ['floor', 'legend'] });

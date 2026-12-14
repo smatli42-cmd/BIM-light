@@ -6,6 +6,7 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { roomElevationViewports } from '../../room-elevation/draw.ts';
 import type { RoomElevation } from '../../room-elevation/types.ts';
+import { isHidden } from '../../room-elevation/viewports.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { roomElevationOf } from './room-elevation.ts';
@@ -42,6 +43,8 @@ export const roomElevationMoveViewport = defineCommand<MoveParams>({
     const known =
       e.offsets?.[p.key] !== undefined || roomElevationViewports(model, e.id).some((v) => v.key === p.key);
     if (!known) fail('invalid', `Výkres ${e.id} nemá výřez „${p.key}“ (seznam: roomElevation.viewports)`);
+    // Skrytý výřez (VO4) se neposouvá: posun by nikdo neviděl. Uložený posun mu zůstane pro návrat.
+    if (isHidden(e, p.key)) fail('invalid', `Výřez „${p.key}“ je odebraný z výkresu (vrátí ho hidden)`);
     if (!Number.isFinite(p.by.x) || !Number.isFinite(p.by.y)) fail('invalid', 'Posun musí být číslo');
     const old = e.offsets?.[p.key] ?? { x: 0, y: 0 };
     const next = { x: old.x + p.by.x, y: old.y + p.by.y };

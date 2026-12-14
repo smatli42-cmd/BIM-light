@@ -36,7 +36,7 @@ export class ViewportInput {
   pick(screen: Vec2): boolean {
     const v = this.hit(screen);
     if (!v) return false;
-    this.s.elevationEdit.viewport = { key: v.key, menu: this.menuAt(screen) };
+    this.s.elevationEdit.viewport = { id: this.id, key: v.key, menu: this.menuAt(screen) };
     return true;
   }
 
@@ -86,7 +86,7 @@ export class ViewportInput {
     this.grab = null;
     if (by && (by.x || by.y))
       this.s.run('roomElevation.moveViewport', { roomElevationId: this.id, key: g.v.key, by });
-    else this.s.elevationEdit.viewport = { key: g.v.key, menu: this.menuAt(g.start) };
+    else this.s.elevationEdit.viewport = { id: this.id, key: g.v.key, menu: this.menuAt(g.start) };
     return true;
   }
 
@@ -105,7 +105,8 @@ export class ViewportInput {
 
   /** Vybraný výřez (VO4) – plný obrys; výřez, který na výkrese už není, se nekreslí. */
   private selected(): ElevationViewport | null {
-    const key = this.s.elevationEdit.viewport?.key;
+    const sel = this.s.elevationEdit.viewport;
+    const key = sel?.id === this.id ? sel.key : null;
     return key ? (roomElevationViewports(this.s.model, this.id).find((v) => v.key === key) ?? null) : null;
   }
 

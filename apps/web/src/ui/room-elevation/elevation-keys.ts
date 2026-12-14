@@ -80,7 +80,7 @@ export function keyDown(s: Session, index: number, e: KeyboardEvent, input: Elev
   const tool = toolKey(e);
   if (e.key === 'Escape') escape(s, input);
   else if (e.key === 'Delete') {
-    const vp = selectedViewport(s);
+    const vp = selectedViewport(s, input.id);
     if (vp) hideViewport(s, input.id, vp);
     else if (!removeSelectedDivider(s) && selectedParts(s)) unmergeSelected(s);
   } else if (tool) {

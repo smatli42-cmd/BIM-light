@@ -4,8 +4,11 @@
 import { hiddenViewports } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 
-/** Vybraný výřez okna výkresu (klik za nadpis pohledu, do legendy nebo půdorysu), nebo null. */
-export const selectedViewport = (s: Session): string | null => s.elevationEdit.viewport?.key ?? null;
+/** Vybraný výřez výkresu `id` (klik za nadpis pohledu, do legendy nebo půdorysu), nebo null. */
+export function selectedViewport(s: Session, id: string): string | null {
+  const v = s.elevationEdit.viewport;
+  return v && v.id === id ? v.key : null;
+}
 
 /** Zruší výběr výřezu a jeho nabídku. */
 export function clearViewport(s: Session) {

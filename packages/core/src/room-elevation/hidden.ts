@@ -38,18 +38,16 @@ export function allViewports(model: Model, e: RoomElevation): ViewportEntry[] {
   ];
 }
 
-/** Skryté výřezy s popisem; klíč, který už výkres nemá (stěna zmizela), má popis „Pohled (už neexistuje)“. */
+/** Skryté výřezy s popisem; klíč, který už výkres nemá (stěna zmizela), se vynechá – nic neskrývá. */
 export function hiddenViewports(model: Model, e: RoomElevation): ViewportEntry[] {
   if (!e.hidden?.length) return [];
   const all = allViewports(model, e);
-  return e.hidden.map(
-    (key) => all.find((v) => v.key === key) ?? { key, kind: 'panel', label: 'Pohled (už neexistuje)' },
-  );
+  return e.hidden.flatMap((key) => all.filter((v) => v.key === key));
 }
 
 /**
- * Nový seznam skrytých (bez duplicit): známé klíče výkresu nebo už skryté; aspoň jeden pohled musí zůstat.
- * Vrací chybu jako text (příkaz ji ohlásí), jinak seznam.
+ * Nový seznam skrytých (bez duplicit): známé klíče výkresu; dřív skrytý klíč, který výkres už nemá (stěna
+ * zmizela), se tiše vypustí. Aspoň jeden pohled musí zůstat. Vrací chybu jako text, jinak seznam.
  */
 export function checkHidden(model: Model, e: RoomElevation, keys: readonly string[]): string[] | string {
   const all = allViewports(model, e);
@@ -59,5 +57,5 @@ export function checkHidden(model: Model, e: RoomElevation, keys: readonly strin
   const panels = all.filter((v) => v.kind === 'panel');
   if (panels.length && panels.every((v) => unique.includes(v.key)))
     return 'Na výkrese musí zůstat aspoň jeden pohled (celý výkres smaže roomElevation.delete)';
-  return unique;
+  return unique.filter((k) => all.some((v) => v.key === k));
 }

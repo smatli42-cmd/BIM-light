@@ -9,7 +9,7 @@ import { clearViewport, hiddenOf, hideViewport, showViewport } from './viewport-
 /** Nabídka u vybraného výřezu (jen aktivní okno). */
 export function ViewportMenu({ s, id }: { s: Session; id: string }) {
   const sel = s.elevationEdit.viewport;
-  if (!sel?.menu) return null;
+  if (!sel?.menu || sel.id !== id) return null;
   const close = () => {
     if (s.elevationEdit.viewport) delete s.elevationEdit.viewport.menu;
     s.changed();

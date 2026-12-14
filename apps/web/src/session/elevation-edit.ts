@@ -25,10 +25,10 @@ export interface ElevationEdit {
   /** Pravé tlačítko na dílu: místo menu v px plátna okna (jen obrazovka). */
   menu?: { x: number; y: number };
   /**
-   * Vybraný výřez výkresu (VO4): klíč a místo nabídky „Odebrat z výkresu“ v px plátna (bez `menu` = nabídka
+   * Vybraný výřez výkresu (VO4): id výkresu, klíč a místo nabídky „Odebrat z výkresu“ v px plátna (bez `menu` = nabídka
    * zavřená); Delete výřez odebere. Jen obrazovka.
    */
-  viewport?: { key: string; menu?: { x: number; y: number } };
+  viewport?: { id: string; key: string; menu?: { x: number; y: number } };
   /** Nápověda okna výkresu pro stavový řádek (co je pod kurzorem); nepamatuje se. */
   status?: string;
 }

@@ -30,7 +30,8 @@ interface Src {
 function sourcesOf(x: ReturnType<typeof setup>): Src[] {
   const m = x.m();
   const room = Object.values(m.rooms).find((r) => r.name === 'Koupelna');
-  const [elevationId] = x.run('roomElevation.create', { roomId: room?.id });
+  // Vlastní název: druhý výkres téže místnosti by jinak dostal „(2)“ (VO4) a kopie „(3)“.
+  const [elevationId] = x.run('roomElevation.create', { roomId: room?.id, name: 'Koupelna – obklad' });
   const st = Object.values(m.storeys).find((s) => s.name === '1.NP');
   const work = Object.values(m.views).find((v) => v.storeyId === st?.id && !v.saved);
   const krov = Object.values(m.views).find((v) => v.saved && v.name === 'Půdorys krovu');
