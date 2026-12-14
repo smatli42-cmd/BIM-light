@@ -236,7 +236,7 @@ v `STAV-povrchy.md` je podle toho upravené; data D1 už nesou klíče `floor` /
    spodní / horní okraj v půdorysu).
 7. Posun stěny místnosti: čára vázaná na protější okraj jde s ním, díly zůstanou.
 
-### Rozhodl Code (D2, k potvrzení)
+### Rozhodl Code (D2, potvrzeno uživatelem 2026-12-14)
 
 1. Buňky přes šikmé čáry: mřížka z poloh čar, konců úseček a průsečíků; šikmá čára políčko rozřízne na
    konvexní kusy (políčka už nejsou jen obdélníky). Rovinný graf z kouzelné hůlky nebyl potřeba.
@@ -253,7 +253,7 @@ v `STAV-povrchy.md` je podle toho upravené; data D1 už nesou klíče `floor` /
    podlahou části = čára tam zmizí); čára od otvoru se přenese beze změny vazby (otvor na druhé části chybí →
    čára tam zmizí). Bod šikmé čáry mimo líc se uloží jako průsečík téže přímky s okrajem (kontrola 14. 12.).
 
-### Rozhodl Code (D3, k potvrzení)
+### Rozhodl Code (D3, potvrzeno uživatelem 2026-12-14)
 
 1. Podlaha a strop = jeden úsek, jedna zóna; rozměry z obálky obrysu v rovině plochy (podlaha u = x, v = y,
    s proužky v otvorech dveří; strop zespodu v = −y jako ve výkresu obkladu). Díly se ořezávají obrysem.
