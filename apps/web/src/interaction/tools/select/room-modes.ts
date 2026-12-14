@@ -56,7 +56,8 @@ export function pressFloorPart(s: Session, p: PointerInfo): boolean {
   if (line) return (selectDivider(s, line), true);
   const part = floorPartAt(s.model, room, p.world);
   if (!part) return false;
-  clickPart(s, part, p.shift);
+  // Štětec patří oknu výkresu obkladu – v půdorysu klik jen vybírá.
+  clickPart(s, part, p.shift, false);
   return true;
 }
 

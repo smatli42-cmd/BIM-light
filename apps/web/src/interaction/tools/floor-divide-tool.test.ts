@@ -4,7 +4,9 @@ import {
   buildSample,
   elevationParts,
   findSample,
+  floorPartAt,
   floorPlanParts,
+  itemOutline,
   sequentialIds,
   viewPanels,
   type Vec2,
@@ -101,6 +103,49 @@ describe('D3b / Dělit podlahu v půdorysu', () => {
     expect(deleteFloorPick(s)).toBe(true);
     expect(s.model.rooms[room.id]).toBeDefined();
     expect(parts()).toHaveLength(0);
+  });
+});
+
+describe('D3b / kontrola rozdílu', () => {
+  it('D3b kontrola 1: klik na nábytek ve vybrané místnosti vybere nábytek, ne díl podlahy', () => {
+    const { s, room, parts } = setup();
+    // Kousek od rohu dílu (uprostřed místnosti je razítko).
+    const r = parts()[0]!.rects[0]!;
+    const p = { x: r.x0 + 400, y: r.y0 + 400 };
+    expect(s.run('item.place', { template: 'chair', storeyId: room.storeyId, point: p }).ok).toBe(true);
+    s.selection.only('roomIds', [room.id]);
+    // Klik doprostřed obrysu židle (bod vložení je na její hraně).
+    const o = itemOutline(s.model, Object.values(s.model.items)[0]!);
+    const c = { x: o.reduce((a, q) => a + q.x, 0) / o.length, y: o.reduce((a, q) => a + q.y, 0) / o.length };
+    expect(floorPartAt(s.model, room, c)).not.toBeNull();
+    s.setTool('select');
+    s.tool.down(at(c, { alt: false }));
+    s.tool.up(at(c, { alt: false }));
+    expect(s.selection.flat).toBeNull();
+    expect(s.selection.of('itemIds')).toHaveLength(1);
+  });
+
+  it('D3b kontrola 2: po Zpět zmizí díl z výběru; Delete pak místnost nesmaže omylem díl, ale výběr se uklidí', () => {
+    const { s, room, parts } = setup();
+    s.floorDivideDir = 'v';
+    s.setTool('floorDivide');
+    const before = parts().map((x) => x.part.id);
+    s.tool.down(at(mid(parts()[0]!)));
+    const fresh = parts().find((x) => !before.includes(x.part.id))!;
+    pressFloorPart(s, at(mid(fresh)));
+    expect(s.selection.flat?.region).toBe(fresh.part.id);
+    s.undo();
+    expect(s.selection.flat).toBeNull();
+    expect(s.model.rooms[room.id]).toBeDefined();
+  });
+
+  it('D3b kontrola 3: štětec z výkresu obkladu v půdorysu díl neobarví, jen vybere', () => {
+    const { s, parts } = setup();
+    const a = parts()[0]!;
+    s.elevationEdit.brush = 'cov-paint-white';
+    pressFloorPart(s, at(mid(a)));
+    expect(parts()[0]!.part.typeId).toBe(a.part.typeId);
+    expect(s.selection.flat?.region).toBe(a.part.id);
   });
 });
 

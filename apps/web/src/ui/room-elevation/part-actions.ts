@@ -127,8 +127,8 @@ export function unmergeSelected(s: Session) {
 }
 
 /** Klik do dílu: se štětcem ho obarví, jinak ho vybere (Shift přidá / ubere k výběru). */
-export function clickPart(s: Session, p: ElevationPart, shift: boolean) {
-  const brush = s.elevationEdit.brush;
+export function clickPart(s: Session, p: ElevationPart, shift: boolean, brushOn = true) {
+  const brush = brushOn ? s.elevationEdit.brush : undefined;
   if (brush !== undefined && brush !== p.part.typeId)
     s.run('covering.setPart', { roomId: p.roomId, surface: p.surface, partId: p.part.id, typeId: brush });
   const x = selectedParts(s);

@@ -34,7 +34,8 @@ export const FLAGS: readonly FeatureFlag[] = [
   },
   {
     name: 'd3b',
-    description: 'dělení podlahy a stropu myší D3b: nástroj Dělit podlahu v půdorysu, výběr dílů podlahy a stropu',
+    description:
+      'dělení podlahy a stropu myší D3b: nástroj Dělit podlahu v půdorysu, výběr dílů podlahy a stropu',
     owner: 'deleni-ploch',
     until: '2026-12-28',
   },

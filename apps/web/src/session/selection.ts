@@ -3,6 +3,7 @@
 // přesunu a kopie + anotace okna řezu), stejné jako parametry selection.move / copy / delete. Nový druh
 // v registru se tu objeví sám.
 import {
+  divisionAt,
   PICK_KEYS,
   pickKeyOf,
   type FaceSide,
@@ -36,6 +37,18 @@ export interface FlatPick {
   readonly region?: string;
   readonly parts?: readonly string[];
   readonly divider?: string;
+}
+
+/** Vybraná podlaha / strop ještě existuje (místnost, díly a čára po Zpět nebo sloučení, D3b). */
+function flatExists(model: Model, f: FlatPick): boolean {
+  const room = model.rooms[f.roomId];
+  if (!room) return false;
+  const d = divisionAt(room, f.place);
+  const parts = [f.region, ...(f.parts ?? [])].filter((x): x is string => !!x);
+  return (
+    parts.every((id) => d.parts.some((x) => x.id === id)) &&
+    (!f.divider || d.dividers.some((x) => x.id === f.divider))
+  );
 }
 
 /**
@@ -167,7 +180,7 @@ export class Selection {
     }
     if (lists) this.write(lists);
     if (this.face && (!model.rooms[this.face.roomId] || !model.elements[this.face.wallId])) this.face = null;
-    if (this.flat && !model.rooms[this.flat.roomId]) this.flat = null;
+    if (this.flat && !flatExists(model, this.flat)) this.flat = null;
   }
 
   // Pohodlné čtení jednotlivých druhů – vše odvozené z jednoho záznamu.
