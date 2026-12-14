@@ -102,8 +102,8 @@ export function withTextDefaults(m: Model, owner: DraftOwner, s: DraftShape): Dr
 /** Navázaná popiska nábytku (I1c): kus musí existovat, uložený text = aktuální text z údajů kusu. */
 function linkedDefaults(m: Model, owner: DraftOwner, s: DraftShape & { kind: 'label' }, link: LabelLink) {
   const fields = link.fields.length ? [...new Set(link.fields)] : (['mark'] as LabelField[]);
-  const live = linkedLabelText(m, { elementId: link.elementId, fields });
-  if (live === null) return fail('not-found', `link: skříň ani předmět ${link.elementId} neexistuje`);
+  // Smazaný kus: vazba i poslední text zůstanou (popiska jde dál upravit); nová vazba se ověří v draft.create.
+  const live = linkedLabelText(m, { elementId: link.elementId, fields }) ?? s.text;
   const { link: _l, ...rest } = s;
   const base = withTextDefaults(m, owner, { ...rest, text: live });
   return { ...base, link: { elementId: link.elementId, fields } } as DraftShape;

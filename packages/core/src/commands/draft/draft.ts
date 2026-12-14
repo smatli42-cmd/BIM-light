@@ -12,6 +12,7 @@ import {
   type TextAlign,
 } from '../../drafting/types.ts';
 import { withVertex } from '../../drafting/transform.ts';
+import { furnitureFactsOf } from '../../furniture/facts.ts';
 import type { Id } from '../../ids/index.ts';
 import { omitIds } from '../../model/update.ts';
 import type { LineType } from '../../style/types.ts';
@@ -53,6 +54,9 @@ export const draftCreate = defineCommand<Props & OwnerParams & { shape: DraftSha
   params: S.object({ ...OWNER_FIELDS, shape: SHAPE_SCHEMA, ...PROP_FIELDS }, ['shape']),
   run(model, p, ctx) {
     const owner = ownerOf(p);
+    const link = p.shape.kind === 'label' ? p.shape.link : undefined;
+    if (link && !furnitureFactsOf(model, link.elementId))
+      fail('not-found', `link: skříň ani předmět ${link.elementId} neexistuje`);
     const id = ctx.newId();
     const m = putDraft(model, {
       id,

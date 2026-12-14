@@ -9,6 +9,7 @@ import { itemShape, itemOutline } from '../item/frame.ts';
 import type { Item } from '../item/types.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
+import type { RoomGeometry } from '../room/geometry.ts';
 import { allRoomGeometry } from '../room/queries.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { furnitureMarks, furniturePieces, type PieceKind } from './marks.ts';
@@ -73,8 +74,8 @@ function itemBase(m: Model, it: Item) {
 }
 
 /** Místnost pod bodem na podlaží (první z místností hlavního modelu v pořadí projektu). */
-function roomAt(m: Model, storeyId: Id, p: Vec2): Id | null {
-  for (const [id, g] of allRoomGeometry(m, storeyId)) {
+function roomAt(m: Model, geo: ReadonlyMap<Id, RoomGeometry>, p: Vec2): Id | null {
+  for (const [id, g] of geo) {
     if (g.state !== 'ok' || m.rooms[id]?.variant.kind !== 'main') continue;
     if (pointInPolygon(p, g.outline) && !g.holes.some((h) => pointInPolygon(p, h))) return id;
   }
@@ -91,13 +92,16 @@ export const allFurnitureFacts = modelMemo(
   () => '',
   (m: Model): readonly FurnitureFacts[] => {
     const marks = furnitureMarks(m);
+    // Geometrie místností jednou za podlaží (kontrola rozdílu I1c: ne pro každý kus znovu).
+    const rooms = new Map<Id, ReadonlyMap<Id, RoomGeometry>>();
+    const roomsOf = (sid: Id) => rooms.get(sid) ?? rooms.set(sid, allRoomGeometry(m, sid)).get(sid)!;
     return furniturePieces(m).flatMap((p) => {
       const c = p.kind === 'cabinet' ? m.cabinets?.[p.id] : undefined;
       const it = p.kind === 'item' ? m.items?.[p.id] : undefined;
       const b = c ? cabinetBase(m, c) : it ? itemBase(m, it) : null;
       if (!b) return [];
       const center = centroid(b.outline, b.at);
-      const roomId = roomAt(m, p.storeyId, center);
+      const roomId = roomAt(m, roomsOf(p.storeyId), center);
       const r = (n: number) => Math.round(n);
       return [
         {

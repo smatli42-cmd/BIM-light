@@ -104,7 +104,7 @@ describe('STAV-interier I1c: údaje, výpis a popiska nábytku', () => {
   });
 
   it('STAV-interier I1c 6: popiska navázaná na kus ukazuje živě označení a další údaje', () => {
-    const { f, a } = scene();
+    const { f, a, n } = scene();
     const [d] = f.run('draft.create', {
       storeyId: f.storeyId,
       shape: {
@@ -121,6 +121,20 @@ describe('STAV-interier I1c: údaje, výpis a popiska nábytku', () => {
     expect(linkedLabelText(f.model, { elementId: a, fields: ['mark', 'room'] })).toBe('A14 – 101 Šatna');
     f.run('draft.update', { draftIds: [d], link: { elementId: a, fields: ['mark', 'name'] } });
     expect(shape().text).toBe('A14 – Skříň');
+    // Kontrola rozdílu I1c: popiska smazaného kusu jde dál upravit, text zůstane.
+    const [tmp] = f.run('draft.create', {
+      storeyId: f.storeyId,
+      shape: {
+        kind: 'label',
+        tip: vec(0, 0),
+        elbow: vec(1, 1),
+        text: '',
+        link: { elementId: n, fields: [] },
+      },
+    });
+    f.run('selection.delete', { itemIds: [n] });
+    f.run('draft.update', { draftIds: [tmp], pen: 2 });
+    expect(f.model.drafts[tmp as Id]?.shape).toMatchObject({ text: 'N01' });
     f.run('draft.update', { draftIds: [d], text: 'skříň vlastní' });
     expect(shape()).toMatchObject({ text: 'skříň vlastní' });
     expect(shape().link).toBeUndefined();

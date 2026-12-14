@@ -1,5 +1,6 @@
 // Popiska nábytku (I1c, STAV-interier I1c 6; Revit Furniture Tag, Archicad Label s Autotextem): popiska
-// 2D kresby navázaná na kus ukazuje živě jeho údaje (výchozí označení). Smazaný kus = poslední uložený text.
+// 2D kresby navázaná na kus ukazuje živě jeho údaje (výchozí označení). Smazaný kus = text uložený při
+// poslední úpravě popisky.
 import type { DraftItem, DraftShape, LabelLink } from '../drafting/types.ts';
 import type { Model } from '../model/types.ts';
 import { furnitureFactsOf } from './facts.ts';

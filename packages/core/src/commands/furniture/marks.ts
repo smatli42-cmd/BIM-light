@@ -62,7 +62,7 @@ export const furnitureRenumberMarks = defineCommand<{
     {
       kind: S.enumOf(['cabinet', 'item'], 'skříně / předměty'),
       order: S.enumOf(['added', 'position'], 'pořadí'),
-      start: S.number('první číslo', { minimum: 0 }),
+      start: { type: 'integer', minimum: 0, description: 'první číslo' },
     },
     ['kind'],
   ),

@@ -1,5 +1,6 @@
 // Výběr 2D kresby: zásah čáry (vzdálenost k úsekům), zásah šrafy dovnitř (Archicad: klik do plochy šrafy),
 // výběr rámečkem (zleva celé, zprava i protnuté) a úchyty vybrané položky.
+import { liveDraft } from '../furniture/label.ts';
 import { nearestOnPath, type Path, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -49,7 +50,9 @@ export function draftsAt(
   p: Vec2,
   tol: number,
 ): DraftHit[] {
-  return draftHits(visibleDrafts(model, view, owner), p, tol, viewScale(view));
+  // Popiska nábytku se trefuje do živého textu, jako se kreslí (I1c).
+  const items = visibleDrafts(model, view, owner).map((d) => liveDraft(model, d));
+  return draftHits(items, p, tol, viewScale(view));
 }
 
 /** Zásahy mezi položkami `items` (měřítko pro text a popisku; papír = 1). */
@@ -76,6 +79,7 @@ export function draftsInRect(
 ): Id[] {
   const scale = viewScale(view);
   return visibleDrafts(model, view, owner)
+    .map((d) => liveDraft(model, d))
     .filter((d) => draftInRect(d, r, crossing, scale))
     .map((d) => d.id);
 }
