@@ -85,6 +85,10 @@ function ownerStyle(m: Model, owner: DraftOwner) {
   return view ? m.display.styles[view.styleId] : undefined;
 }
 
+/** Výška textů stylu pohledu, ve kterém kresba vlastníka leží (mm na papíře). */
+export const ownerTextHeight = (m: Model, owner: DraftOwner): number =>
+  styleTextSettings(ownerStyle(m, owner)).height;
+
 /**
  * Text a popiska bez výšky dostanou výšku textů stylu pohledu (připomínka uživatele 2026-12-12: výchozí
  * velikost patří do stylu); jméno písma se upraví (bez uvozovek, prázdné = písmo stylu).
@@ -92,7 +96,7 @@ function ownerStyle(m: Model, owner: DraftOwner) {
 export function withTextDefaults(m: Model, owner: DraftOwner, s: DraftShape): DraftShape {
   if (s.kind !== 'text' && s.kind !== 'label') return s;
   if (s.kind === 'label' && s.link) return linkedDefaults(m, owner, s, s.link);
-  const height = (s as { height?: number }).height ?? styleTextSettings(ownerStyle(m, owner)).height;
+  const height = (s as { height?: number }).height ?? ownerTextHeight(m, owner);
   const font = s.font === undefined ? {} : { font: s.font && cleanFontName(s.font) };
   // Razítko: pole česky {Číslo výkresu} se uloží klíčem (návrh výkresových listů, Rozhodl Code 6).
   const text = owner.kind === 'titleBlock' ? labelsToKeys(m, s.text) : s.text;

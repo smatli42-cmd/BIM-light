@@ -3,6 +3,7 @@
 import { TAG_SIDES, type TagSide, type Wall } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Section } from './Section.tsx';
+import { StoreyFurnitureLabels } from '../furniture/FurnitureLabels.tsx';
 
 const SIDE_LABELS: Readonly<Record<TagSide, string>> = {
   ref: 'u referenčního líce',
@@ -68,6 +69,7 @@ export function TagAllSection({ s }: { s: Session }) {
       <button data-testid="tag-all" onClick={() => s.run('wallTag.tagAll', { viewId: s.viewId })}>
         Označit všechny stěny
       </button>
+      <StoreyFurnitureLabels s={s} storeyId={s.storeyId} />
     </Section>
   );
 }

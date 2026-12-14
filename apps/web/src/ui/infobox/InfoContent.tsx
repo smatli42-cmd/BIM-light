@@ -29,6 +29,7 @@ import { DrawItemsInfo } from './DrawItemsInfo.tsx';
 import { SelectedGroupsInfo } from './GroupInfo.tsx';
 import { SELECTION_PANELS } from './selection-panels.tsx';
 import { NewDraftInfo } from './DraftInfo.tsx';
+import { SelectedFurnitureLabels } from '../furniture/FurnitureLabels.tsx';
 import { DRAFT_TOOLS, isDraftTool } from '../../interaction/tools/draft/draft-kinds.ts';
 
 const COMMANDS: readonly ToolId[] = ['move', 'copy', 'rotate', 'mirror', 'array', 'align', 'trim', 'split'];
@@ -42,6 +43,7 @@ function Selection({ s }: { s: Session }) {
       {SELECTION_PANELS.map((Panel, i) => (
         <Panel key={i} s={s} />
       ))}
+      <SelectedFurnitureLabels s={s} />
       <DrawItemsInfo s={s} />
       <TempSection s={s} />
     </>

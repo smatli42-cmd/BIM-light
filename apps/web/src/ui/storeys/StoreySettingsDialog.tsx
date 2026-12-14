@@ -15,6 +15,7 @@ import {
   storeySettingsSelected,
 } from './storey-actions.ts';
 import { StoreyTableRow } from './StoreyTableRow.tsx';
+import { StoreyFurnitureLabels } from '../furniture/FurnitureLabels.tsx';
 
 function Actions({ s, id }: { s: Session; id: string }) {
   return (
@@ -47,6 +48,7 @@ function Actions({ s, id }: { s: Session; id: string }) {
       >
         Smazat
       </button>
+      <StoreyFurnitureLabels s={s} storeyId={id} />
       <span class="spacer" />
       <button data-testid="storey-open" disabled={s.storeyId === id} onClick={() => openStorey(s, id)}>
         Otevřít

@@ -66,5 +66,10 @@ describe(`AI scénář: ${P} / označení a výpis nábytku`, () => {
       storeyId: c.storeyId,
     });
     expect(must(drafts.find((d) => d.id === lbl)).shape.text).toBe('A20 – Skříň');
+
+    // Připomínka uživatele 2026-12-14: popsat všechen nábytek – kus s popiskou (a) další nedostane.
+    const added = c.ai.call<string[]>('furnitureLabel.addAll', { storeyId: c.storeyId, roomId });
+    expect(added).toHaveLength(1);
+    expect(c.ai.call<string[]>('furnitureLabel.add', { elementIds: [a, b] })).toEqual([]);
   });
 });

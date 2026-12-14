@@ -56,16 +56,17 @@ export const I1C_SCENE: Sample = {
     'V půdorysu popisky navázané na kusy (označení – název). V Projektu › Výkazy „Výpis nábytku“ a „Výpis ' +
     'nábytku – šatna“ (filtr Místnost). Zkus (s ?flags=i1c): klikni na skříň – info box ukáže místnost; ' +
     'přepiš označení předmětu v oddílu Kus – popiska i výpis se změní; zkopíruj skříň – kopie dostane A03; ' +
-    'nástroj Popiska s hrotem do nábytku vloží označení; ve výkazu změň filtr Podlaží / Místnost.',
+    'skříně v šatně popisku nemají – vyber skříň › Přidat popisku, nebo místnost 104 › Popsat nábytek, ' +
+    'případně bez výběru Popisy › Popsat všechen nábytek (kus s popiskou další nedostane); ve výkazu ' +
+    'změň filtr Podlaží / Místnost.',
   build(c) {
     const { closet } = flat(c);
     const box = { height: 2200, depth: 600, plinth: 80, shelves: 4, doors: 2 };
-    const [a] = cabinetAt(c, vec(700, 3700), { ...box, width: 1100, name: 'Šatní skříň' });
-    const [b] = cabinetAt(c, vec(1850, 3700), { ...box, width: 1000, name: 'Botník', height: 1200 });
+    cabinetAt(c, vec(700, 3700), { ...box, width: 1100, name: 'Šatní skříň' });
+    cabinetAt(c, vec(1850, 3700), { ...box, width: 1000, name: 'Botník', height: 1200 });
     const [table] = c.run('item.place', { template: 'table', ...at(c, 4500, 1200), params: { chairs: 4 } });
     const [bed] = c.run('item.place', { template: 'bed', ...at(c, 6850, 2600), rotation: -90 });
-    label(c, a, [1250, 3400], [1200, 2300]);
-    label(c, b, [2350, 3400], [2300, 1600]);
+    // Skříně v šatně jsou bez popisky: zkouší se na nich Přidat popisku a Popsat nábytek (2026-12-14).
     label(c, table, [4500, 1600], [3600, 2600]);
     label(c, bed, [6000, 2600], [5300, 3500]);
     c.run('schedule.create', { source: 'furniture', name: 'Výpis nábytku' });

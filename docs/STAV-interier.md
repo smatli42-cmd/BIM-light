@@ -98,6 +98,10 @@ Akceptační list:
    text popisky; smazaný kus nechá poslední text. Přepsaný text při vložení = obyčejná popiska.
 7. **Ovládání:** v informacích o skříni / předmětu pole *Označení*; v Projektu › Výkazy zdroj *Nábytek*;
    ve výkazu filtr Místnost – vše jen se `?flags=i1c`. Příkazy a dotaz v registru, krok ve scénáři AI.
+8. **Popisky jedním klikem** (připomínka uživatele 2026-12-14, Revit Tag All Not Tagged): vybraný kus
+   (i víc) › *Přidat popisku* (`furnitureLabel.add`), místnost › *Popsat nábytek* a podlaží › *Popsat
+   všechen nábytek* (`furnitureLabel.addAll`). Popiska vedle kusu, navázaná, s označením; kus s popiskou
+   další nedostane; jeden krok Zpět, hláška „Přidána 1 popiska / Přidáno N popisek“.
 
 ### Rozhodl Code (I1c, k potvrzení)
 
@@ -116,3 +120,6 @@ Akceptační list:
    z dílce (I1).
 5. **Výpis nábytku** = zdroj výkazu `furniture` (ne nová předvolba ve všech projektech); pracovní desky
    do výpisu nepatří (jsou v legendě dílců).
+6. **Poloha popisky jedním klikem:** hrot ve středu kusu, zalomení 5 mm papíru (× měřítko prvního pohledu
+   podlaží) šikmo za pravým horním rohem obrysu, text na poličce vpravo – vždy mimo obrys kusu. Kolize
+   s jinými popiskami se neřeší (popisku jde posunout úchopem).

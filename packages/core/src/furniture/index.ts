@@ -2,3 +2,4 @@
 export * from './marks.ts';
 export * from './facts.ts';
 export * from './label.ts';
+export * from './label-place.ts';

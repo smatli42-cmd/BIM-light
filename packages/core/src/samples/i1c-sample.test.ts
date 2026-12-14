@@ -16,7 +16,8 @@ it('STAV-interier I1c 1–6: ukázka i1c – označení A01 / N01, místnosti, p
     'N02 105 Pokoj',
   ]);
   const labels = Object.values(m.drafts).map((d) => liveDraft(m, d).shape as { text: string });
-  expect(labels.map((s) => s.text)).toContain('A01 – Šatní skříň');
+  // Skříně šatny jsou bez popisky (zkouší se na nich Přidat popisku), popsané jsou stůl a postel.
+  expect(labels.map((s) => s.text.slice(0, 3)).sort()).toEqual(['N01', 'N02']);
   const closet = Object.values(m.schedules).find((s) => s.name === 'Výpis nábytku – šatna')!;
   const rows = computeSchedule(m, closet).rows.filter((r) => r.kind === 'item');
   expect(rows.map((r) => r.cells['mark'])).toEqual(['A01', 'A02']);

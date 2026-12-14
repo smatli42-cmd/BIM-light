@@ -322,6 +322,10 @@ Vyzkoušej ve scéně [Předsíň s policemi](ukazka:police).
 - **Popiska nábytku:** nástroj *Popiska* v půdorysu – hrot klikni do skříně nebo předmětu, text se
   předvyplní označením. Když ho nepřepíšeš, popiska zůstane navázaná a mění se s kusem; v info boxu
   popisky zvolíš údaje (označení, název, rozměry, materiál, místnost). Přepsaný text = obyčejná popiska.
+- **Přidat popisku jedním klikem:** vyber skříň nebo předmět (i víc kusů) a v info boxu klikni **Přidat
+  popisku** – popiska se položí vedle kusu (hrot do kusu, text mimo něj) s označením. V info boxu místnosti
+  **Popsat nábytek**, bez výběru v oddílu *Popisy* (nebo v okně Nastavení podlaží) **Popsat všechen
+  nábytek**. Kus, který popisku už má, další nedostane; celé jde vrátit jedním Zpět.
 
 Vyzkoušej ve scéně [Nábytek I1c – označení a výpis](ukazka:i1c).
 
