@@ -43,7 +43,8 @@ test('navrh-nabytek-na-miru 4 / N1: nástroj Skříň – klik vloží korpus, v
   // Klávesy výkresu platí, když fokus není v poli info boxu.
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.keyboard.press('Control+z');
-  await expect.poll(async () => (await cabinets(page))[0]?.mark).toBe('');
+  // I1c (STAV-interier, Rozhodl Code 1): nová skříň dostane automatické označení A01, Zpět vrátí to.
+  await expect.poll(async () => (await cabinets(page))[0]?.mark).toBe('A01');
 });
 
 test('navrh-nabytek-na-miru 4 / N1: scéna nabytek – skříň 820 × 1500 × 280 u štítu a skříň pod šikminou', async ({
