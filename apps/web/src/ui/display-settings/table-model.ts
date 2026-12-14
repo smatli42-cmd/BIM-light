@@ -170,7 +170,7 @@ export function displayTable(
   view: TableView,
   mode: ColumnMode,
   group: string,
-  /** Skupiny Šrafy a Úpravy povrchů (H1c, přepínač ?flags=srafy). */
+  /** Skupiny Šrafy a Úpravy povrchů (H1c; false je skryje). */
   hatches = true,
 ): Table {
   const groups = [

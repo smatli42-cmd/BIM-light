@@ -152,7 +152,7 @@ const treeRoots = (d: DisplaySettings, annotations: boolean, hatches: boolean) =
 
 /**
  * Strom vrstev; `withAnnotations` = oddíl Anotace a Skupiny anotací (ne ve 3D); `hatches` = kořen Šrafy
- * (přepínač ?flags=srafy, jen 2D – 3D má povrchové šrafy jako volbu pohledu).
+ * (H1c).
  */
 export function LayerTree(p: {
   d: DisplaySettings;

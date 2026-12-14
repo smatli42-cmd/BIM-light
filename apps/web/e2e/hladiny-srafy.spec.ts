@@ -1,4 +1,4 @@
-// Šrafy jako vrstva a skupina Nastavení zobrazení (etapa H1c, pokyn uživatele 13. 12., přepínač ?flags=srafy):
+// Šrafy jako vrstva a skupina Nastavení zobrazení (etapa H1c, pokyn uživatele 13. 12.):
 // kořen Šrafy › Šrafy řezu / Povrchové šrafy ve stromu (stav levým klikem na oko) a skupina Šrafy v okně
 // Nastavení zobrazení – obojí píše stejné příkazy jako AI (view.setLayerState, display.setItems).
 import { expect, test, type Page } from './base.ts';
@@ -25,7 +25,7 @@ const localMode = (page: Page, key: string) =>
 test(`${P}: strom má Šrafy › Šrafy řezu / Povrchové šrafy; stav jako u ostatních vrstev, bez zámku`, async ({
   page,
 }) => {
-  await open(page, 'flags=srafy&ukazka=srafy');
+  await open(page, 'ukazka=srafy');
   await row(page, 'Šrafy').getByTestId('layer-expand').click();
   const surface = row(page, 'Povrchové šrafy');
   await expect(surface.getByTestId('layer-eye')).toHaveAttribute('data-mode', 'halftone');
@@ -35,19 +35,10 @@ test(`${P}: strom má Šrafy › Šrafy řezu / Povrchové šrafy; stav jako u o
   expect(await localMode(page, 'hatches.cut')).toBe('hidden');
 });
 
-test(`${P}: bez přepínače strom Šrafy ani skupinu Šrafy neukazuje`, async ({ page }) => {
-  await open(page, 'ukazka=srafy');
-  await expect(row(page, 'Anotace')).toBeVisible();
-  await expect(row(page, 'Šrafy')).toHaveCount(0);
-  await page.getByTestId('layers-display-settings').click();
-  await expect(page.getByTestId('display-settings-dialog')).toBeVisible();
-  await expect(page.getByTestId('ds-group-Šrafy')).toHaveCount(0);
-});
-
 test(`${P}: Nastavení zobrazení › Šrafy – vypnutí šraf řezu ve stylu je display.setItems`, async ({
   page,
 }) => {
-  await open(page, 'flags=srafy&ukazka=srafy');
+  await open(page, 'ukazka=srafy');
   await page.getByTestId('layers-display-settings').click();
   await page.getByTestId('ds-group-Šrafy').click();
   await expect(page.getByTestId('ds-row-hatch.surface')).toBeVisible();
@@ -66,7 +57,7 @@ test(`${P}: Nastavení zobrazení › Šrafy – vypnutí šraf řezu ve stylu j
 test(`${P} / připomínka 13. 12.: na otevřené fasádě panel Vrstvy mění stav fasády, ne půdorysu`, async ({
   page,
 }) => {
-  await open(page, 'flags=srafy&ukazka=srafy');
+  await open(page, 'ukazka=srafy');
   const name = await page.evaluate(
     () => Object.values(window.__bim!.model().sections).find((s) => s.kind === 'elevation')!.name,
   );
@@ -90,7 +81,7 @@ test(`${P} / připomínka 13. 12.: na otevřené fasádě panel Vrstvy mění st
 test(`${P} / připomínka 13. 12.: výkres obkladu – Spárořez Skrytá je roomElevation.setLayerState`, async ({
   page,
 }) => {
-  await open(page, 'flags=srafy&ukazka=srafy');
+  await open(page, 'ukazka=srafy');
   const name = await page.evaluate(() => Object.values(window.__bim!.model().roomElevations)[0]!.name);
   await page.getByTestId('tab-contents').click();
   await page.getByTestId('ct-project').click();
@@ -112,7 +103,7 @@ test(`${P} / připomínka 13. 12.: výkres obkladu – Spárořez Skrytá je roo
 test(`${P} / připomínka 13. 12.: panel Vrstvy ve 3D jako v půdorysu – Šrafy, Úpravy povrchů, kombinace`, async ({
   page,
 }) => {
-  await open(page, 'flags=srafy&ukazka=srafy&3d');
+  await open(page, 'ukazka=srafy&3d');
   await expect.poll(() => page.evaluate(() => window.__bim3d?.drawn())).toBe(true);
   // Klik do 3D okna = pracuje se ve 3D; panel Vrstvy mění vrstvy 3D pohledu.
   const c = (await page.getByTestId('canvas-3d').boundingBox())!;

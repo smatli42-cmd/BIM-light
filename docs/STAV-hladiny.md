@@ -34,7 +34,7 @@ Návrh: `docs/navrh-hladiny-kategorie.md` (schválen 2026-12-12). Náhled: `nahl
   stav vrstev v kombinacích sad (`style/presets/set-halftone.ts`) a vzhled šedé ve stylu (`Style.halftone`).
   Zlaté snímky beze změny (všechny ukázky × všechny styly). Ukázka `?ukazka=hladiny-sede`.
 
-## Hotovo – H1c šrafy jako vrstva (2026-12-13, SCHEMA 104, náhled `nahledy/srafy`, `?flags=srafy`)
+## Hotovo – H1c šrafy jako vrstva (2026-12-13, SCHEMA 104, zapnuto natrvalo 2026-12-14)
 
 Pokyn uživatele 13. 12.: povrchové šrafy zvlášť ve stromu (zapnout / vypnout / zešednout) a šrafy řezu
 i povrchové šrafy viditelně v Nastavení zobrazení. Vzor Revit V/G › *Cut Patterns* / *Surface Patterns*.

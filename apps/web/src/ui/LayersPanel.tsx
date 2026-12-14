@@ -16,7 +16,6 @@ import {
   type Id,
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
-import { flag } from '../flags.ts';
 import type { Session } from '../session/session.ts';
 import { activeTabOf, windowSection } from '../session/section-windows.ts';
 import { active3d, is3DFocused } from '../view3d/state.ts';
@@ -39,7 +38,6 @@ const localIds = (v: GraphicView): ReadonlySet<Id> => new Set(Object.keys(v.loca
 
 /** Řez / pohled (fasáda) nebo výkres obkladu, který je v pracovním okně (H1c, připomínka 13. 12.). */
 function drawingTarget(s: Session): Target | null {
-  if (!flag('srafy')) return null;
   const d = s.model.display;
   const counts = layerCounts(s.model, null);
   const sec = windowSection(s, s.active);
@@ -159,11 +157,9 @@ function ComboHead({ s, name, styleName }: { s: Session; name: string; styleName
   );
 }
 
-/** S přepínačem srafy je panel ve 3D stejný jako v půdorysu (pokyn uživatele 13. 12.): Šrafy, stavy, kombinace. */
+/** Panel je ve 3D stejný jako v půdorysu (pokyn uživatele 13. 12.): Šrafy, stavy, kombinace. */
 function panelLook(t: Target) {
-  const same3d = t.is3d && flag('srafy');
-  const h1b = !t.is3d || same3d;
-  return { same3d, h1b, hatches: h1b && flag('srafy') };
+  return { same3d: t.is3d, h1b: true, hatches: true };
 }
 
 export function LayersPanel({ s }: { s: Session }) {
