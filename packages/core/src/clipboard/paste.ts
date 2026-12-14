@@ -3,6 +3,7 @@
 // stejná cesta jako vložení ze schránky na jiné podlaží (selection.copy se storeyId, revize 50-1): výšky vůči
 // podlaží, číslo místnosti cílového podlaží, napojení stěn na volné konce, nové instance skupin. Dočasné prvky
 // pak zmizí – v projektu zůstanou jen kopie s novými id. Jeden příkaz = jeden krok Zpět.
+import { renumberCopies } from '../furniture/marks.ts';
 import { copyWithGroups } from '../commands/edit/move-copy.ts';
 import { fail, type CommandContext } from '../commands/types.ts';
 import type { GroupCopyMode } from '../group/regroup.ts';
@@ -96,7 +97,9 @@ export function pastePackage(
   );
   const created = r.created.filter((id) => !t.temp.has(id));
   const fresh = Object.keys(r.model.groups).filter((id) => !t.model.groups[id]);
-  const model = withoutTemporary(relinked(r.model, [...created, ...fresh], r.maps[0] ?? new Map()), t.temp);
+  const back = withoutTemporary(relinked(r.model, [...created, ...fresh], r.maps[0] ?? new Map()), t.temp);
+  // Označení nábytku podle cílového projektu (dočasné kusy zdroje už v modelu nejsou; I1c).
+  const model = renumberCopies(back, created);
   const watch = new Set([...created, ...fresh, ...defs.added]);
   const bad = checkIntegrity(model, { errorsOnly: true }).filter(
     (i) => watch.has(i.id) || t.temp.has(i.target?.id ?? ''),

@@ -3,13 +3,17 @@
 import { labelsToKeys } from '../../sheet/field-text.ts';
 import {
   isPaperOwner,
+  LABEL_FIELDS,
   LABEL_MARKERS,
   TEXT_ALIGNS,
   type DraftItem,
   type DraftOwner,
   type DraftPath,
   type DraftShape,
+  type LabelField,
+  type LabelLink,
 } from '../../drafting/types.ts';
+import { linkedLabelText } from '../../furniture/label.ts';
 import { cleanFontName } from '../../style/drawing-font.ts';
 import { styleTextSettings } from '../../style/text-settings.ts';
 import { hatchCopy, libraryHatch } from '../../hatch/registry.ts';
@@ -87,12 +91,35 @@ function ownerStyle(m: Model, owner: DraftOwner) {
  */
 export function withTextDefaults(m: Model, owner: DraftOwner, s: DraftShape): DraftShape {
   if (s.kind !== 'text' && s.kind !== 'label') return s;
+  if (s.kind === 'label' && s.link) return linkedDefaults(m, owner, s, s.link);
   const height = (s as { height?: number }).height ?? styleTextSettings(ownerStyle(m, owner)).height;
   const font = s.font === undefined ? {} : { font: s.font && cleanFontName(s.font) };
   // Razítko: pole česky {Číslo výkresu} se uloží klíčem (návrh výkresových listů, Rozhodl Code 6).
   const text = owner.kind === 'titleBlock' ? labelsToKeys(m, s.text) : s.text;
   return { ...s, text, height, ...font };
 }
+
+/** Navázaná popiska nábytku (I1c): kus musí existovat, uložený text = aktuální text z údajů kusu. */
+function linkedDefaults(m: Model, owner: DraftOwner, s: DraftShape & { kind: 'label' }, link: LabelLink) {
+  const fields = link.fields.length ? [...new Set(link.fields)] : (['mark'] as LabelField[]);
+  const live = linkedLabelText(m, { elementId: link.elementId, fields });
+  if (live === null) return fail('not-found', `link: skříň ani předmět ${link.elementId} neexistuje`);
+  const { link: _l, ...rest } = s;
+  const base = withTextDefaults(m, owner, { ...rest, text: live });
+  return { ...base, link: { elementId: link.elementId, fields } } as DraftShape;
+}
+
+export const LINK_SCHEMA: JsonSchema = S.object(
+  {
+    elementId: { ...S.id, description: 'skříň nebo předmět (furniture.list)' },
+    fields: {
+      type: 'array',
+      items: S.enumOf(LABEL_FIELDS, 'údaj kusu'),
+      description: 'údaje v pořadí: mark (označení), name, size (š × h × v), material, room; prázdné = mark',
+    },
+  },
+  ['elementId', 'fields'],
+);
 
 /** Skupina anotací nové kresby: zadaná, jinak „Kresba 2D“, jinak aktivní skupina pohledu (Rozhodl Code 3). */
 export function draftLayer(m: Model, owner: DraftOwner, given?: Id): Id {
@@ -142,7 +169,7 @@ export const SHAPE_SCHEMA: JsonSchema = {
     'null = jen výplň, hatchPen, fillColor nebo null, outline = kreslit obrys), text (at = vložný bod vlevo, ' +
     'text, height = výška písma v mm na papíře, výchozí ze stylu pohledu, align left / center / right), ' +
     'label = popiska (tip = hrot, elbow = zalomení, text nad vodorovnou poličkou, height, textColor = barva ' +
-    'textu, marker dot / arrow / none). Text i popiska: font (rodina písma, null = písmo stylu), bold, italic',
+    'textu, marker dot / arrow / none, link = popiska nábytku: text živě z údajů kusu – text pak může být prázdný). Text i popiska: font (rodina písma, null = písmo stylu), bold, italic',
   oneOf: [
     S.object({ kind: kind('line', 'čára'), a: S.point, b: S.point }, ['kind', 'a', 'b']),
     S.object({ kind: kind('polyline', 'řetězová čára'), path: PATH }, ['kind', 'path']),
@@ -194,6 +221,7 @@ export const SHAPE_SCHEMA: JsonSchema = {
         height: TEXT_HEIGHT,
         textColor: { oneOf: [{ type: 'string' }, { type: 'null' }], description: 'barva textu; null = čáry' },
         marker: S.enumOf(LABEL_MARKERS, 'zakončení na hrotu'),
+        link: LINK_SCHEMA,
         ...TEXT_LOOK,
       },
       ['kind', 'tip', 'elbow', 'text'],

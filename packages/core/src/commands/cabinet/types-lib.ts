@@ -6,6 +6,7 @@ import {
   CABINET_CATEGORY_KEYS,
   DEFAULT_CABINET_CATEGORY,
 } from '../../cabinet/catalog.ts';
+import { nextFurnitureMark } from '../../furniture/marks.ts';
 import { cabinetBox } from '../../cabinet/frame.ts';
 import { againstWall } from '../../cabinet/place.ts';
 import type { Cabinet, CabinetBody, CabinetType } from '../../cabinet/types.ts';
@@ -106,8 +107,8 @@ export const cabinetTypePlace = defineCommand<PlaceParams>({
     const free: Cabinet = {
       ...head,
       ...t.body,
-      // Označení atypu je jedinečné pro skříň – vložená kopie začne bez něj (kontrola rozdílu).
-      mark: '',
+      // Označení atypu je jedinečné pro skříň – vložená skříň dostane nejmenší volné (I1c).
+      mark: nextFurnitureMark(model, 'cabinet'),
       status: p.status ?? 'new',
       variant: ctx.variant,
       storeyId,

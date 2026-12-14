@@ -290,6 +290,9 @@ const STEPS: Migrations = {
   }, // 104 → 105 (vývojová fáze, bez převodu): dělení ploch D2 – šikmá čára `Divider.dir: 'free'` s body `pts`
   // a vazba čáry na otvor (`from: opening:<id>:left|right|axis`, `sill:<id>`, `head:<id>`); vše nové.
   104: (data) => data,
+  // 105 → 106 (vývojová fáze, bez převodu): nábytek I1c – označení předmětu `Item.mark`, zdroj výkazu
+  // `furniture` a filtr `roomIds`, vazba popisky `link` – vše volitelné; chybějící označení se dopočítá.
+  105: (data) => data,
 };
 
 /**

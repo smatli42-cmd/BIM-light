@@ -7,6 +7,7 @@ import type { BoardRole, Cabinet } from '../../cabinet/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
+import { checkedFurnitureMark } from '../furniture/marks.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import {
@@ -53,7 +54,14 @@ export const cabinetUpdate = defineCommand<UpdateParams>({
   ),
   run(model, { cabinetId, position, ...rest }) {
     const c = cabinetOf(model, cabinetId);
-    const next: Cabinet = { ...c, ...rest, ...(position && { position: { x: position.x, y: position.y } }) };
+    // Označení je jedinečné mezi skříněmi a předměty (I1c); '' = automaticky.
+    const mark = rest.mark?.trim() ? checkedFurnitureMark(model, rest.mark, cabinetId) : rest.mark;
+    const next: Cabinet = {
+      ...c,
+      ...rest,
+      ...(mark !== undefined && { mark }),
+      ...(position && { position: { x: position.x, y: position.y } }),
+    };
     return { model: putCabinet(model, next) };
   },
 });

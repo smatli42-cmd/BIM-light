@@ -1,0 +1,110 @@
+// Označení nábytku (I1c, STAV-interier I1c 1–3): skříň na míru = atyp A01, A02… (navrh-vykres-interieru 4.4,
+// česká praxe interiérů), volný předmět N01, N02… (vlastní řada; typ předmětu má dál značku typu Ž1, S1).
+// Číslo se přidělí při vložení (nejmenší volné v řadě) a uloží se u kusu; kopie dostane nové (Revit: Mark
+// kopie je nový, STAV-celistvost 8). Kus bez uloženého označení dostane číslo podle pořadí přidání.
+import type { Id } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
+
+export type PieceKind = 'cabinet' | 'item';
+export const PIECE_KINDS: readonly PieceKind[] = ['cabinet', 'item'];
+export const MARK_PREFIX: Readonly<Record<PieceKind, string>> = { cabinet: 'A', item: 'N' };
+
+export const formatMark = (kind: PieceKind, n: number): string =>
+  `${MARK_PREFIX[kind]}${String(n).padStart(2, '0')}`;
+
+/** Kus nábytku: skříň nebo předmět s uloženým označením ('' = zatím žádné). */
+export interface FurniturePiece {
+  readonly id: Id;
+  readonly kind: PieceKind;
+  readonly mark: string;
+  readonly storeyId: Id;
+}
+
+/** Všechny kusy nábytku (předměty jen druhu nábytek – doplňky a zařizovací předměty mají vlastní výkazy). */
+export function furniturePieces(m: Model): FurniturePiece[] {
+  const cabs = Object.values(m.cabinets ?? {}).map((c): FurniturePiece => ({
+    id: c.id,
+    kind: 'cabinet',
+    mark: c.mark.trim(),
+    storeyId: c.storeyId,
+  }));
+  const items = Object.values(m.items ?? {})
+    .filter((it) => (m.itemTypes?.[it.typeId]?.kind ?? 'furniture') === 'furniture')
+    .map((it): FurniturePiece => ({
+      id: it.id,
+      kind: 'item',
+      mark: it.mark?.trim() ?? '',
+      storeyId: it.storeyId,
+    }));
+  return [...cabs, ...items];
+}
+
+/** Označení všech kusů: uložené, jinak automaticky (nejmenší volné číslo řady v pořadí přidání). */
+export function furnitureMarks(m: Model): Map<Id, string> {
+  const pieces = furniturePieces(m);
+  const used = new Set(pieces.flatMap((p) => (p.mark ? [p.mark] : [])));
+  const next: Record<PieceKind, number> = { cabinet: 1, item: 1 };
+  const out = new Map<Id, string>();
+  for (const p of pieces) {
+    if (p.mark) {
+      out.set(p.id, p.mark);
+      continue;
+    }
+    while (used.has(formatMark(p.kind, next[p.kind]))) next[p.kind]++;
+    const mark = formatMark(p.kind, next[p.kind]++);
+    used.add(mark);
+    out.set(p.id, mark);
+  }
+  return out;
+}
+
+export const furnitureMarkOf = (m: Model, id: Id): string | null => furnitureMarks(m).get(id) ?? null;
+
+/** Nejmenší volné označení řady (nový kus). */
+export function nextFurnitureMark(m: Model, kind: PieceKind): string {
+  const used = new Set(furnitureMarks(m).values());
+  let n = 1;
+  while (used.has(formatMark(kind, n))) n++;
+  return formatMark(kind, n);
+}
+
+/** Označení už má jiný kus (bez ohledu na velikost písmen); vrátí jeho id. */
+export function markOwner(m: Model, mark: string, own?: Id): Id | null {
+  const want = mark.trim().toLowerCase();
+  const hit = [...furnitureMarks(m)].find(([id, v]) => id !== own && v.toLowerCase() === want);
+  return hit ? hit[0] : null;
+}
+
+/** Model s jiným uloženým označením kusů (id → označení). */
+export function withMarks(m: Model, marks: ReadonlyMap<Id, string>): Model {
+  if (!marks.size) return m;
+  const cabinets = { ...m.cabinets };
+  const items = { ...m.items };
+  for (const [id, mark] of marks) {
+    const c = cabinets[id];
+    if (c) cabinets[id] = { ...c, mark };
+    const it = items[id];
+    if (it) items[id] = { ...it, mark };
+  }
+  return { ...m, cabinets, items };
+}
+
+/**
+ * Kopiím (nově vzniklým kusům) přidělí nejmenší volná označení; ostatní kusy se nemění. Volá se po každé
+ * kopii (služba přesunu a kopie, duplikace podlaží, vložení ze schránky).
+ */
+export function renumberCopies(m: Model, created: readonly Id[]): Model {
+  const fresh = new Set(created);
+  const pieces = furniturePieces(m).filter((p) => fresh.has(p.id));
+  if (!pieces.length) return m;
+  const used = new Set([...furnitureMarks(m)].flatMap(([id, v]) => (fresh.has(id) ? [] : [v])));
+  const next: Record<PieceKind, number> = { cabinet: 1, item: 1 };
+  const out = new Map<Id, string>();
+  for (const p of pieces) {
+    while (used.has(formatMark(p.kind, next[p.kind]))) next[p.kind]++;
+    const mark = formatMark(p.kind, next[p.kind]++);
+    used.add(mark);
+    out.set(p.id, mark);
+  }
+  return withMarks(m, out);
+}

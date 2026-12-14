@@ -1,6 +1,7 @@
 // Kusy předmětů (návrh volného nábytku 5): vložení podle typu nebo rovnou ze šablony (typ se založí, nebo se
 // použije existující typ téže šablony), úprava parametrů a polohy kusu, smazání. Parametry nese kus
 // (rozhodnutí uživatele 2026-12-12), typ dává výchozí sadu.
+import { nextFurnitureMark } from '../../furniture/marks.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Item, ItemParams, ItemTemplateId } from '../../item/types.ts';
@@ -75,6 +76,7 @@ export const itemPlace = defineCommand<PlaceParams>({
       variant: ctx.variant,
       typeId: r.type.id,
       storeyId: p.storeyId,
+      ...(r.type.kind === 'furniture' && { mark: nextFurnitureMark(r.model, 'item') }),
       point: { x: p.point.x, y: p.point.y },
       rotation: p.rotation ?? 0,
       mirrored: p.mirrored ?? false,

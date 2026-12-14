@@ -1,0 +1,71 @@
+// Výpis nábytku (I1c, STAV-interier I1c 5; základ 8 – výkaz jako ostatní): řádek = kus nábytku (skříň na
+// míru i volný předmět) s označením, názvem, rozměry, materiálem, podlažím a místností (podle polohy kusu).
+// Filtr podlaží a místností; bez rozpisu se stejné kusy sečtou do počtu (Revit Furniture Schedule).
+import { allFurnitureFacts } from '../furniture/facts.ts';
+import type { Model } from '../model/types.ts';
+import { num, text, type ScheduleSourceDef } from './fields.ts';
+import { STATUS_LABELS, variantLabel } from './source-walls.ts';
+import type { ScheduleDef, ScheduleRow } from './types.ts';
+
+const KIND = { cabinet: 'atyp', item: 'předmět' } as const;
+
+function rows(m: Model, def: ScheduleDef): ScheduleRow[] {
+  const f = def.filter;
+  return allFurnitureFacts(m).flatMap((x): ScheduleRow[] => {
+    const el = x.kind === 'cabinet' ? m.cabinets?.[x.id] : m.items?.[x.id];
+    if (!el) return [];
+    if (f.storeyIds.length && !f.storeyIds.includes(x.storeyId)) return [];
+    if (f.roomIds?.length && !(x.roomId && f.roomIds.includes(x.roomId))) return [];
+    if (f.statuses.length && !f.statuses.includes(el.status)) return [];
+    if (f.variants !== 'all' && el.variant.kind !== 'main') return [];
+    return [
+      {
+        mark: x.mark,
+        name: x.name,
+        kind: KIND[x.kind],
+        size: x.size,
+        width: x.width,
+        depth: x.depth,
+        height: x.height,
+        material: x.material,
+        storey: x.storey,
+        room: x.room,
+        count: 1,
+        status: STATUS_LABELS[el.status],
+        variant: variantLabel(m, el),
+      },
+    ];
+  });
+}
+
+export const FURNITURE_SOURCE: ScheduleSourceDef = {
+  label: 'Nábytek',
+  fields: [
+    text('mark', 'Označení'),
+    text('name', 'Název'),
+    text('kind', 'Druh'),
+    text('size', 'Rozměry š × h × v'),
+    num('width', 'Šířka', 'mm', 0, false),
+    num('depth', 'Hloubka', 'mm', 0, false),
+    num('height', 'Výška', 'mm', 0, false),
+    text('material', 'Materiál'),
+    text('storey', 'Podlaží'),
+    text('room', 'Místnost'),
+    num('count', 'Počet', 'ks', 0),
+    text('status', 'Stav'),
+    text('variant', 'Varianta'),
+  ],
+  defaultFields: ['mark', 'name', 'size', 'material', 'storey', 'room', 'count'],
+  defaultSortBy: 'mark',
+  rows,
+};
+
+/** Předvolba Výpis nábytku: kus po kusu s označením (seskupit stejné kusy jde ve výkazu, itemize false). */
+export const furnitureScheduleDef = (name = 'Výpis nábytku') => ({
+  source: 'furniture' as const,
+  name,
+  fields: ['mark', 'name', 'size', 'material', 'storey', 'room', 'count'],
+  groupBy: [],
+  itemize: true,
+  sortBy: 'mark',
+});

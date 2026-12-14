@@ -1,5 +1,7 @@
 // Příkaz cabinet.create (návrh nábytku N1): skříň z pomůcky „korpus“ – volně v bodě s natočením, nebo zády
 // ke stěně (wallId: natočení podle stěny, bod = střed šířky). Materiály rolí se načtou z knihovny (LTD).
+import { nextFurnitureMark } from '../../furniture/marks.ts';
+import { checkedFurnitureMark } from '../furniture/marks.ts';
 import { corpusBoards } from '../../cabinet/corpus.ts';
 import { spacesFromCorpus } from '../../cabinet/spaces.ts';
 import { againstWall } from '../../cabinet/place.ts';
@@ -104,7 +106,7 @@ export const cabinetCreate = defineCommand<CreateParams>({
       storeyId,
       ...place,
       elevation: p.elevation ?? 0,
-      mark: p.mark ?? '',
+      mark: p.mark?.trim() ? checkedFurnitureMark(model, p.mark) : nextFurnitureMark(model, 'cabinet'),
       name: p.name ?? 'Skříň',
       roles: r.roles,
       boards: corpusBoards(corpus, r.roles).filter((b) => p.back !== false || b.gen !== 'back'),

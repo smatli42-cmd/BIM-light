@@ -72,6 +72,8 @@ export interface Item {
   readonly variant: VariantRef;
   readonly typeId: Id;
   readonly storeyId: Id;
+  /** Označení kusu (N01, I1c); chybí = automaticky podle pořadí přidání (furniture/marks.ts). */
+  readonly mark?: string;
   /** Vkládací bod = střed zadní hrany (předmět stojí zády ke stěně, čelo do místnosti). */
   readonly point: Vec2;
   /** Natočení čela od osy −y projektu (pohled shora, čelo dolů), ve stupních proti směru hodin. */

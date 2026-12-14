@@ -15,6 +15,7 @@ import { GROUPS_SOURCE } from './source-groups.ts';
 import { ROOF_WINDOWS_SOURCE, WINDOWS_SOURCE } from './source-windows.ts';
 import { STAIR_PARTS_SOURCE, STAIRS_SOURCE } from './source-stairs.ts';
 import { CABINET_PARTS_SOURCE } from './source-cabinets.ts';
+import { FURNITURE_SOURCE } from './source-furniture.ts';
 import { DRAINS_SOURCE } from './source-drains.ts';
 import { SHEETS_SOURCE } from './source-sheets.ts';
 import type { CellValue, ScheduleDef, ScheduleRow, ScheduleSource } from './types.ts';
@@ -34,6 +35,7 @@ export const SCHEDULE_SOURCE_DEFS: Readonly<Record<ScheduleSource, ScheduleSourc
   stairs: STAIRS_SOURCE,
   'stair-parts': STAIR_PARTS_SOURCE,
   'cabinet-parts': CABINET_PARTS_SOURCE,
+  furniture: FURNITURE_SOURCE,
   drains: DRAINS_SOURCE,
   sheets: SHEETS_SOURCE,
 };

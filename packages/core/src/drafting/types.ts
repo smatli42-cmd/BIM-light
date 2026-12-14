@@ -96,7 +96,26 @@ export type DraftShape =
       readonly textColor?: string | null;
       /** Zakončení na hrotu; chybí = tečka (ČSN: ukazovací čára končí na ploše tečkou). */
       readonly marker?: LabelMarker;
+      /** Vazba na kus nábytku (I1c): text se skládá živě z jeho údajů; chybí = text je pevný. */
+      readonly link?: LabelLink;
     } & TextLook);
+
+/** Údaj kusu nábytku v popisce (STAV-interier I1c 6). */
+export type LabelField = 'mark' | 'name' | 'size' | 'material' | 'room';
+export const LABEL_FIELDS: readonly LabelField[] = ['mark', 'name', 'size', 'material', 'room'];
+export const LABEL_FIELD_NAMES: Readonly<Record<LabelField, string>> = {
+  mark: 'Označení',
+  name: 'Název',
+  size: 'Rozměry',
+  material: 'Materiál',
+  room: 'Místnost',
+};
+
+/** Popiska navázaná na kus: id skříně / předmětu a údaje v pořadí (text = údaje spojené pomlčkou). */
+export interface LabelLink {
+  readonly elementId: Id;
+  readonly fields: readonly LabelField[];
+}
 
 /** Písmo textu a popisky (připomínka uživatele 2026-12-12); chybí = výchozí ze stylu. */
 export interface TextLook {
