@@ -91,10 +91,11 @@ export class ItemTool implements Tool {
     const m = this.s.editor.preview('item.place', this.params(at));
     const made = m && Object.values(m.items).find((it) => !this.s.model.items[it.id]);
     const hosted = m && made?.host ? made : null;
+    const path = hosted?.host?.path;
     const label = !made
       ? ''
-      : hosted
-        ? `Přihrádka ${spaceLabel(hosted.host!.path)}`
+      : path
+        ? `Přihrádka ${spaceLabel(path)}`
         : 'Skříň nemá volnou přihrádku – stojí volně';
     const byPoint = !!(m && hosted && nicheProblem(m, hosted));
     const ghost = m && hosted ? itemOutline(m, hosted) : [];

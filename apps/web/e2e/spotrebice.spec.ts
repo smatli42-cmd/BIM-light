@@ -1,8 +1,7 @@
 // Vestavné spotřebiče S1–S2 (STAV-nabytek-spotrebice, přepínač spotrebice): klik na troubu ve scéně ukáže
 // v info boxu druh, skříň a údaje typu; širší skříňka vyvolá hlášku niky; Uvolnit z přihrádky ji odpojí.
 // Připomínky 2026-12-14: Duplikovat typ dá kusu kopii typu; nástroj Předmět se spotřebičem vloží do skříňky.
-import type { Page } from '@playwright/test';
-import { expect, test } from './base.ts';
+import { expect, test, type Page } from './base.ts';
 import { openFlag } from './nabytek-helpers.ts';
 
 /** Vybere troubu ve scéně (leží ve skříňce pod pracovní deskou: Tab projde skříň → desku → troubu). */
