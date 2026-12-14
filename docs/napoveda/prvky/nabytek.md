@@ -309,8 +309,6 @@ Vyzkoušej ve scéně [Předsíň s policemi](ukazka:police).
 
 ## Označení a výpis nábytku
 
-*Zatím ke zkoušce s přepínačem `?flags=i1c`.*
-
 - **Označení:** každá skříň na míru dostane při vložení označení atypu **A01, A02…**, volný předmět
   (židle, stůl, postel) **N01, N02…** – vždy nejmenší volné číslo. Kopie dostane nové číslo, originál si
   své nechá. Označení přepíšeš v info boxu (u skříně *Označení atypu*, u předmětu oddíl *Kus*); stejné

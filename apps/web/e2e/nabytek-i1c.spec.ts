@@ -1,4 +1,4 @@
-// Prohlížečové testy popisek nábytku I1c (připomínka uživatele 2026-12-14; scéna i1c, ?flags=i1c): vybraná
+// Prohlížečové testy popisek nábytku I1c (připomínka uživatele 2026-12-14; scéna i1c): vybraná
 // skříň bez popisky › Přidat popisku, místnost › Popsat nábytek; kus s popiskou další nedostane.
 import { expect, test, type Page } from './base.ts';
 import { clickAt } from './helpers.ts';
@@ -25,7 +25,7 @@ const labels = async (page: Page) => {
 test('připomínka uživatele 2026-12-14 (I1c): Přidat popisku ke skříni a Popsat nábytek v místnosti', async ({
   page,
 }) => {
-  await openFlag(page, '&flags=i1c&ukazka=i1c');
+  await openFlag(page, '&ukazka=i1c');
   await expect.poll(async () => (await labels(page)).length).toBe(2);
   const a01 = (await pieces(page)).find((p) => p.mark === 'A01')!;
   await clickAt(page, a01.center.x, a01.center.y);

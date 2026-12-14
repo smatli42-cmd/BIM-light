@@ -2,7 +2,6 @@
 // klik otevře výkaz v okně, ve kterém se pracuje (záložka okna), „+ Nový výkaz“ vytvoří výkaz ze zvoleného zdroje.
 import { SCHEDULE_SOURCE_DEFS, SCHEDULE_SOURCES, type ScheduleSource } from '@bim-light/core';
 import { useState } from 'preact/hooks';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { activeTabOf, openSchedule } from '../../session/section-windows.ts';
@@ -37,7 +36,7 @@ export function Schedules({ s }: { s: Session }) {
           value={source}
           onChange={(e) => setSource(e.currentTarget.value as ScheduleSource)}
         >
-          {SCHEDULE_SOURCES.filter((k) => k !== 'furniture' || flag('i1c')).map((k) => (
+          {SCHEDULE_SOURCES.map((k) => (
             <option key={k} value={k}>
               {SCHEDULE_SOURCE_DEFS[k].label}
             </option>

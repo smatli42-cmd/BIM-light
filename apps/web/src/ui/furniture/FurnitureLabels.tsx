@@ -1,8 +1,7 @@
-// Popisky nábytku v rozhraní (I1c, připomínka uživatele 2026-12-14; jen se ?flags=i1c): „Přidat popisku“
+// Popisky nábytku v rozhraní (I1c, připomínka uživatele 2026-12-14): „Přidat popisku“
 // vybraným kusům, „Popsat nábytek“ v místnosti a „Popsat všechen nábytek“ podlaží (Revit Tag All Not
 // Tagged). Logika je v jádře (furnitureLabel.add / addAll – stejně jako AI); tady tlačítka a hláška.
 import { furnitureFactsOf, labeledFurniture, type Id } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 
@@ -23,7 +22,6 @@ export function runFurnitureLabels(s: Session, name: string, params: unknown) {
 
 /** Vybrané skříně a předměty: Přidat popisku (každému kusu bez popisky jednu). */
 export function SelectedFurnitureLabels({ s }: { s: Session }) {
-  if (!flag('i1c')) return null;
   const ids = [...s.selection.of('cabinetIds'), ...s.selection.of('itemIds')].filter(
     (id) => !!furnitureFactsOf(s.model, id),
   );
@@ -49,7 +47,6 @@ export function SelectedFurnitureLabels({ s }: { s: Session }) {
 
 /** Info box místnosti: Popsat nábytek v místnosti. */
 export function RoomFurnitureLabels({ s, roomId, storeyId }: { s: Session; roomId: Id; storeyId: Id }) {
-  if (!flag('i1c')) return null;
   return (
     <button
       data-testid="room-furniture-labels"
@@ -63,7 +60,6 @@ export function RoomFurnitureLabels({ s, roomId, storeyId }: { s: Session; roomI
 
 /** Podlaží (info box bez výběru, okno Nastavení podlaží): Popsat všechen nábytek. */
 export function StoreyFurnitureLabels({ s, storeyId }: { s: Session; storeyId: Id }) {
-  if (!flag('i1c')) return null;
   return (
     <button
       data-testid="storey-furniture-labels"

@@ -76,7 +76,8 @@ Akceptační list:
 ## I1c – označení, vlastnosti a výpis nábytku
 
 Zadání koordinátora 2026-12-14 (uživatel spustil). Přepínač `?flags=i1c`, náhled `nahledy/i1c`
-(…/nahled/i1c/), scéna `?ukazka=i1c`. Mění formát dat (označení předmětu, zdroj výkazu, filtr místností,
+(…/nahled/i1c/), scéna `?ukazka=i1c`. **Schváleno uživatelem 2026-12-14** („jinak je vše OK“, i s doplněním Přidat popisku /
+Popsat nábytek a body Rozhodl Code); přepínač zapnut natrvalo, SCHEMA 106 (po D2–D3). Mění formát dat (označení předmětu, zdroj výkazu, filtr místností,
 vazba popisky) → `SCHEMA_VERSION` +1.
 
 Akceptační list:
@@ -103,7 +104,7 @@ Akceptační list:
    všechen nábytek* (`furnitureLabel.addAll`). Popiska vedle kusu, navázaná, s označením; kus s popiskou
    další nedostane; jeden krok Zpět, hláška „Přidána 1 popiska / Přidáno N popisek“.
 
-### Rozhodl Code (I1c, k potvrzení)
+### Rozhodl Code (I1c, potvrzeno uživatelem 2026-12-14)
 
 1. **Řada označení podle návrhu, ne „S01“:** zadání koordinátora psalo S01, S02…, návrh výkresu interiéru
    (4.4, česká praxe) má u truhlářských atypů A01… – skříně na míru proto **A01**, volné předměty vlastní
