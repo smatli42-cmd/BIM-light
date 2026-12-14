@@ -1,7 +1,7 @@
 // Vložení spotřebiče do přihrádky skříně (STAV-nabytek-spotrebice S2): kontrola hostitele, poloha z přihrádky
 // a obsah přihrádky – bez polic, čelo žádné nebo integrované (podle čela typu). Volá item.place a item.update.
 import { pickSpace } from '../../appliance/fit.ts';
-import { hostedPose, spaceLabel } from '../../appliance/host.ts';
+import { hostedPose, hostPath, spaceLabel } from '../../appliance/host.ts';
 import type { ApplianceHost } from '../../appliance/types.ts';
 import { laidSpaces, spacesOf } from '../../cabinet/spaces.ts';
 import type { CabinetSpace, SpaceFront } from '../../cabinet/types.ts';
@@ -73,7 +73,7 @@ export function checkedHost(m: Model, host: ApplianceHost): ApplianceHost {
 /** Přihrádka už obsazená jiným spotřebičem se odmítne (jedna přihrádka = jeden spotřebič). */
 function checkFree(m: Model, it: Item, h: ApplianceHost): void {
   const same = (o: Item) =>
-    o.id !== it.id && o.host?.cabinetId === h.cabinetId && o.host.path.join() === h.path.join();
+    o.id !== it.id && o.host?.cabinetId === h.cabinetId && hostPath(m, o.host)?.join() === h.path.join();
   const other = Object.values(m.items).find(same);
   if (!other) return;
   const mark = m.itemTypes[other.typeId]?.mark ?? '';

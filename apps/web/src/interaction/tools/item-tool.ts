@@ -8,6 +8,7 @@ import {
   itemFrame,
   itemOutline,
   itemToPlan,
+  nicheProblem,
   spaceLabel,
   templateOf,
   type Item,
@@ -23,7 +24,14 @@ export class ItemTool implements Tool {
   readonly id = 'item';
   private at: Vec2 | null = null;
   /** Náhled vložení do skříňky: skříň, natočení a model, pro který platí. */
-  private into: { key: string; model: Model; ghost: Vec2[]; label: string } | null = null;
+  private into: {
+    base: string;
+    near: string;
+    byPoint: boolean;
+    model: Model;
+    ghost: Vec2[];
+    label: string;
+  } | null = null;
 
   constructor(private readonly s: Session) {}
 
@@ -67,20 +75,31 @@ export class ItemTool implements Tool {
     this.s.run('item.place', this.params(p.world));
   }
 
-  /** Kam spotřebič ve skříni půjde: obrys v přihrádce a popisek (jednou na skříň a natočení). */
+  /**
+   * Kam spotřebič ve skříni půjde: obrys v přihrádce a popisek. Počítá se jednou na skříň, typ a natočení;
+   * když se spotřebič nikam nevejde (rozhoduje přihrádka nejbližší kurzoru), znovu po 50 mm pohybu.
+   */
   private intoPreview(at: Vec2) {
     const cabinetId = this.cabinetAt(at);
     if (!cabinetId) return null;
-    const key = `${cabinetId}|${itemDefaults(this.s).rotation}`;
-    if (this.into?.key === key && this.into.model === this.s.model) return this.into;
+    const { d, type, template } = this.spec();
+    const base = `${cabinetId}|${d.rotation}|${type?.id ?? template}`;
+    const near = `${Math.round(at.x / 50)}|${Math.round(at.y / 50)}`;
+    const c = this.into;
+    if (c && c.base === base && c.model === this.s.model && (!c.byPoint || c.near === near))
+      return c.label ? c : null;
     const m = this.s.editor.preview('item.place', this.params(at));
     const made = m && Object.values(m.items).find((it) => !this.s.model.items[it.id]);
-    if (!m || !made) return null;
-    const label = made.host
-      ? `Přihrádka ${spaceLabel(made.host.path)}`
-      : 'Skříň nemá volnou přihrádku – stojí volně';
-    this.into = { key, model: this.s.model, ghost: made.host ? itemOutline(m, made) : [], label };
-    return this.into;
+    const hosted = m && made?.host ? made : null;
+    const label = !made
+      ? ''
+      : hosted
+        ? `Přihrádka ${spaceLabel(hosted.host!.path)}`
+        : 'Skříň nemá volnou přihrádku – stojí volně';
+    const byPoint = !!(m && hosted && nicheProblem(m, hosted));
+    const ghost = m && hosted ? itemOutline(m, hosted) : [];
+    this.into = { base, near, byPoint, model: this.s.model, ghost, label };
+    return label ? this.into : null;
   }
 
   move(p: PointerInfo) {

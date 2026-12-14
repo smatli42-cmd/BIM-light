@@ -172,8 +172,9 @@ export const itemUpdate = defineCommand<UpdateParams>({
     if (p.host) {
       const notes: string[] = [];
       const type = itemTypeOf(model, next.typeId);
-      const h = resolveHost(model, type, p.host, undefined, notes, it.id);
-      const out = h ? putInHost(model, next, h, ctx) : putItem(model, next);
+      const h = resolveHost(model, type, p.host, next.point, notes, it.id);
+      const { host: _old, ...free } = next;
+      const out = h ? putInHost(model, next, h, ctx) : putItem(model, free);
       return { model: out, ...(notes.length && { notes }) };
     }
     if (p.host === null) {

@@ -109,4 +109,22 @@ describe(`${N}: připomínky uživatele 2026-12-14`, () => {
     });
     expect(f.model.items[given!]!.elevation).toBe(1700);
   });
+  it(`${N}2 (kontrola kroku): přesun do plné skříně – spotřebič se odpojí od původní přihrádky`, () => {
+    const f = fixture();
+    const a = tallCabinet(f);
+    const [b] = f.run('cabinet.create', {
+      storeyId: f.storeyId,
+      point: { x: 2000, y: 0 },
+      width: 600,
+      height: 870,
+      depth: 600,
+    });
+    const [t1] = f.run('item.place', { template: 'oven', host: { cabinetId: a, path: [1] } });
+    f.run('item.place', { template: 'oven', host: { cabinetId: b } });
+    const r = f.editor.execute('item.update', { itemId: t1, host: { cabinetId: b } });
+    expect(r.ok ? r.notes : r.error.message).toEqual([
+      'Skříň A02 nemá volnou přihrádku – spotřebič T1 stojí volně.',
+    ]);
+    expect(f.model.items[t1!]!.host).toBeUndefined();
+  });
 });
