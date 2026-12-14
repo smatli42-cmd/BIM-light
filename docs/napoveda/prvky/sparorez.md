@@ -172,7 +172,11 @@ za umyvadlem).
   (širší okno, posun okna).
 - **Do spáry:** při dělení se bod přichytí i ke spáře dlaždice (popisek „spára“), ať čára nevede přes dlaždici.
 - Díly se počítají ve výkazech ploch i dlaždic, v rozpisce, ve 3D a na výkresu mají kótované hrany.
-- Podlaha a strop se budou dělit stejně v etapě D3; šikmé čáry v etapě D2.
+- **Podlaha a strop** (pás sprchy, pás podhledu u okna): stejné dělení, plocha `floor` / `ceiling`. Svislá
+  čára se měří od levého / pravého okraje obálky podlahy, vodorovná od spodního / horního; strop se počítá
+  při pohledu zespodu jako ve výkresu obkladu (spodní okraj = severní stěna). Díl se ořízne obrysem místnosti
+  (tvar L), má vlastní typ a spárořez; v půdorysu je hranice dílu tenkou čarou. Zatím příkazem (AI), nástroj
+  myší v půdorysu přijde.
 - Pro AI: `covering.divide` (dir, d + from nebo bod at, cíl part / cell / zone, extent surface),
   `covering.divideGrid`, `covering.mergeParts`, `covering.setPart`, `covering.unmergePart`,
   `covering.moveDivider`, `covering.removeDivider`; co kde je, ukáže dotaz `covering.division` (díly, buňky,

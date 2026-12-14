@@ -249,5 +249,17 @@ v `STAV-povrchy.md` je podle toho upravené; data D1 už nesou klíče `floor` /
    a svislá mají vlastní směr na mezerníku.
 6. Tah svislé / vodorovné čáry s číslem (služba tahu) zůstává na etapu RK4 standardu kreslení; přesné číslo
    jde v panelu výběru.
-7. Rozdělení stěny (`wall.split`): šikmá čára a čára od otvoru se přenesou beze změny vazby (otvor na druhé
-   části chybí → čára tam zmizí).
+7. Rozdělení stěny (`wall.split`): body šikmé čáry se přepočtou na část (přímka zůstane na místě; celá pod
+   podlahou části = čára tam zmizí); čára od otvoru se přenese beze změny vazby (otvor na druhé části chybí →
+   čára tam zmizí). Bod šikmé čáry mimo líc se uloží jako průsečík téže přímky s okrajem (kontrola 14. 12.).
+
+### Rozhodl Code (D3, k potvrzení)
+
+1. Podlaha a strop = jeden úsek, jedna zóna; rozměry z obálky obrysu v rovině plochy (podlaha u = x, v = y,
+   s proužky v otvorech dveří; strop zespodu v = −y jako ve výkresu obkladu). Díly se ořezávají obrysem.
+2. Vazby jako u líce: svislá od levého / pravého okraje obálky (`start` / `end`), vodorovná od spodního /
+   horního (`floor` / `ceiling`); u stropu je „spodní“ okraj severní (pohled zespodu).
+3. Sokl zůstává podle obvodu místnosti (nese ho plocha podlahy bez dílu), díly ho nedělí.
+4. V půdorysu se kreslí obrys dílů podlahy (pero pohledu místnosti); díly stropu jen ve výkresu obkladu.
+5. Etapa D3 = jádro, příkazy, výkazy a kresba; nástroj myší v půdorysu a výběr dílu podlahy ve výkresu
+   obkladu je další krok (D3b).

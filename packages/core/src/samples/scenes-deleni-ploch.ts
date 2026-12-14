@@ -118,3 +118,30 @@ export const SLANTED_DIVISION_SCENE: Sample = {
     }
   },
 };
+
+/**
+ * Scéna dělení ploch D3 (návrh `docs/navrh-deleni-ploch.md`, etapa D3): stejná koupelna; v podlaze pás sprchy
+ * 900 mm u pravého okraje mozaikou (vlastní spárořez), ve stropu pás 600 mm u severní stěny jinou úpravou.
+ * Data vymyšlená.
+ */
+export const FLOOR_DIVISION_SCENE: Sample = {
+  key: 'deleni-podlahy',
+  title: 'Dělení ploch D3 – pás sprchy v podlaze, pás podhledu ve stropu',
+  kind: 'scena',
+  date: '2026-12-14',
+  description:
+    'Koupelna s rozdělenou podlahou (pás sprchy 900 mm u pravého okraje mozaikou, zbytek dlažba 600) a stropem ' +
+    '(pás 600 mm u severní stěny). Zkus: v půdorysu je hranice dílu podlahy tenkou čarou a díl má vlastní ' +
+    'spárořez; Obsah → Projekt → Výkresy obkladu → rozvinutý pohled – panel podlahy a stropu dole ukazuje ' +
+    'díly; výkaz úprav má podlahu po typech. Dělit podlahu a strop jde zatím příkazem (AI: covering.divide ' +
+    's plochou floor / ceiling); nástroj myší přijde v další etapě.',
+  build(c) {
+    const { bath, mosaic } = richBath(c);
+    const floor = { roomId: bath.id, surface: 'floor' };
+    const [, , shower] = c.run('covering.divide', { ...floor, zone: 0, dir: 'v', d: 900, from: 'end' });
+    if (shower) c.run('covering.setPart', { ...floor, partId: shower, typeId: mosaic });
+    const ceiling = { roomId: bath.id, surface: 'ceiling' };
+    const [, strip] = c.run('covering.divide', { ...ceiling, zone: 0, dir: 'h', d: 600, from: 'floor' });
+    if (strip) c.run('covering.setPart', { ...ceiling, partId: strip, typeId: 'cov-paint-beige' });
+  },
+};

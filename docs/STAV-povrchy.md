@@ -399,7 +399,7 @@ Výkres obkladu:
 
 - **Dělení ploch D2 (náhled `nahled/d2/?ukazka=deleni-sikme`, 2026-12-14):** šikmá čára, vazba na otvor,
   spára, posun šikmé čáry; akceptační list a Rozhodl Code v `navrh-deleni-ploch.md` část 7. **D3** podlaha
-  a strop na řadě (příkazy zatím odmítnou `floor` / `ceiling` s hláškou „etapa D3“).
+  a strop (náhled `nahled/d3/?ukazka=deleni-podlahy`): příkazy, výkazy, kresba; nástroj myší = D3b.
 
 - **Skladba × úprava (2026-12-08):** knihovna typů desek bez skladby podlahy s nášlapnou vrstvou (návrh: P3
   s dlažbou, P4 s vinylem na pokyn); upozornění v panelu Kontrola; kód odstínu v rozpisce výkresu obkladu;
