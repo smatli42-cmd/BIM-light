@@ -13,6 +13,7 @@ import { CabinetBoards, CabinetRoles } from './CabinetBoards.tsx';
 import { CabinetParts } from './CabinetParts.tsx';
 import { CabinetSlope } from './CabinetSlope.tsx';
 import { Txt } from './fields.tsx';
+import { FurnitureFacts } from '../furniture/FurnitureFacts.tsx';
 import { editorOpenFor, openCabinetEditor } from '../../session/section-windows.ts';
 
 const DOORS = [
@@ -123,6 +124,7 @@ export function OneCabinet(p: { s: Session; c: Cabinet; parts?: boolean; boards?
         )}
         <Txt label="Označení atypu" testid="cabinet-mark" value={c.mark} on={(v) => upd('mark', v)} />
         <Txt label="Název" testid="cabinet-name" value={c.name} on={(v) => upd('name', v)} />
+        <FurnitureFacts s={s} id={c.id} mark={false} />
         <Num
           label="Natočení (°)"
           testid="cabinet-angle"

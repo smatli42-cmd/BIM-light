@@ -2,7 +2,16 @@
 // kroků bere napsanou délku a úhel (Tab), řetězová čára a šrafa mnohoúhelníkem mají druh úseku (úsečka /
 // tečný oblouk / oblouk bodem, klávesa M). Klik na první bod uzavře, Enter / dvojklik / pravé tlačítko
 // dokončí, Backspace ubere bod, Esc zruší. Model mění jen příkaz draft.create (jako AI).
-import { dist, trackerPoint, type DraftPath, type DraftShape, type Id, type Vec2 } from '@bim-light/core';
+import {
+  dist,
+  linkedLabelText,
+  trackerPoint,
+  type DraftPath,
+  type DraftShape,
+  type Id,
+  type LabelLink,
+  type Vec2,
+} from '@bim-light/core';
 import { draftDefaults } from '../../../session/draft-defaults.ts';
 import type { Session } from '../../../session/session.ts';
 import { clearTyped, editTyped } from '../../../session/ui-state.ts';
@@ -37,6 +46,8 @@ export interface DraftHost {
   toScreen?(p: Vec2): Vec2;
   /** Předvyplněný text popisky podle hrotu (dílec skříně v řezu, STAV-interier 3). */
   labelText?(tip: Vec2): string | null;
+  /** Popiska nábytku (I1c): hrot v kusu nábytku → vazba na kus (text živě z jeho údajů). */
+  labelLink?(tip: Vec2): LabelLink | null;
   /** Místo draft.create (stěna z obrysu, STAV-steny-tvar): hotový tvar převezme hostitel. */
   commit?(shape: DraftShape): void;
   /** Délka v trackeru na desetiny mm (papír razítka a výkresu); chybí = celé mm. */
@@ -142,7 +153,9 @@ export class DraftEngine {
   /** Text a popiska: pole pro text u vloženého bodu, Enter vytvoří (prázdný text nic). */
   private askText(shape: Extract<DraftShape, { kind: 'text' | 'label' }>) {
     const at = shape.kind === 'text' ? shape.at : shape.elbow;
-    const initial = shape.kind === 'label' ? (this.host.labelText?.(shape.tip) ?? '') : '';
+    const link = shape.kind === 'label' ? (this.host.labelLink?.(shape.tip) ?? null) : null;
+    const linked = link ? linkedLabelText(this.s.model, link) : null;
+    const initial = linked ?? (shape.kind === 'label' ? (this.host.labelText?.(shape.tip) ?? '') : '');
     this.s.valueEdit = {
       at: this.host.toScreen?.(at) ?? { x: 200, y: 200 },
       value: initial,
@@ -150,7 +163,10 @@ export class DraftEngine {
       commit: (text) => {
         // Výšku doplní jádro ze stylu pohledu (Texty a popisky; připomínka uživatele 2026-12-12).
         const { height: _preview, ...rest } = shape;
-        if (text.trim()) this.create({ ...rest, text: text.trim() } as DraftShape);
+        const t = text.trim();
+        // Nepřepsaný text popisky nábytku zůstane navázaný na kus; přepsaný = obyčejná popiska.
+        const keep = link && linked !== null && t === linked ? { link } : {};
+        if (t) this.create({ ...rest, text: t, ...keep } as DraftShape);
       },
     };
     this.s.changed();

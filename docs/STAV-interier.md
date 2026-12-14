@@ -72,3 +72,47 @@ Akceptační list:
    text zarovnání vlevo / na střed / vpravo; popiska barvu textu (chybí = barva čáry) a zakončení tečka
    (výchozí, ČSN) / šipka (ISO 129, 2,5 mm) / nic. Automatické kóty skříně (položka *Kóty skříně*) jsou
    výchozí vypnuté ve všech stylech i v sadě Nábytek; editor skříně si celkovou hloubku zapíná sám.
+
+## I1c – označení, vlastnosti a výpis nábytku
+
+Zadání koordinátora 2026-12-14 (uživatel spustil). Přepínač `?flags=i1c`, náhled `nahledy/i1c`
+(…/nahled/i1c/), scéna `?ukazka=i1c`. Mění formát dat (označení předmětu, zdroj výkazu, filtr místností,
+vazba popisky) → `SCHEMA_VERSION` +1.
+
+Akceptační list:
+
+1. **Označení se přidělí samo:** nová skříň dostane A01, další A02; volný předmět N01, N02 (vlastní řada).
+   Po smazání A01 dostane další nová skříň A01 (nejmenší volné, jako okna – STAV-celistvost 8).
+2. **Kopie dostane nové označení:** Kopírovat, kopie na jiné podlaží, duplikace podlaží a vložení ze schránky
+   dají kopii nejmenší volné číslo řady; originál si označení nechá.
+3. **Ruční přepis a přečíslování:** `furniture.setMark` přepíše označení (A12); stejné označení u jiného kusu
+   (skříně i předmětu) se odmítne. `furniture.renumberMarks` přečísluje řadu skříní nebo předmětů od čísla
+   start podle přidání nebo podle polohy (podlaží, shora dolů, zleva doprava).
+4. **Údaje kusu** (dotaz `furniture.list`): označení, název, rozměry š × h × v, materiál / dekor, podlaží
+   a místnost. Místnost = ta na stejném podlaží, do jejíhož obrysu padne střed půdorysu kusu (Revit Room
+   u Furniture); mimo místnosti prázdné.
+5. **Výpis nábytku** = výkaz (zdroj *Nábytek*, předvolba *Výpis nábytku*): Označení, Název, Rozměry,
+   Materiál, Podlaží, Místnost, Počet; filtr Podlaží i Místnost; bez rozpisu sečte stejné kusy do počtu.
+6. **Popiska nábytku:** popiska 2D kresby vložená hrotem do skříně / předmětu v půdorysu se na kus naváže
+   a ukazuje živě jeho označení (volitelně i název, rozměry, materiál, místnost). Přepis označení změní
+   text popisky; smazaný kus nechá poslední text. Přepsaný text při vložení = obyčejná popiska.
+7. **Ovládání:** v informacích o skříni / předmětu pole *Označení*; v Projektu › Výkazy zdroj *Nábytek*;
+   ve výkazu filtr Místnost – vše jen se `?flags=i1c`. Příkazy a dotaz v registru, krok ve scénáři AI.
+
+### Rozhodl Code (I1c, k potvrzení)
+
+1. **Řada označení podle návrhu, ne „S01“:** zadání koordinátora psalo S01, S02…, návrh výkresu interiéru
+   (4.4, česká praxe) má u truhlářských atypů A01… – skříně na míru proto **A01**, volné předměty vlastní
+   řada **N01** (S1 už je značka typu stolu / pohovky, „S01“ by se s ní pletlo). Řady sdílejí jeden prostor
+   označení (A01 nemůže mít skříň i předmět). Doplňky a zařizovací předměty (I2, I3) označení nedostanou.
+2. **Označení kusu předmětu** je nové volitelné pole `Item.mark` (Revit: Mark instance vedle Type Mark);
+   značka typu předmětu (Ž1, S1) zůstává. Kus bez uloženého označení (starší soubor) dostane číslo podle
+   pořadí přidání; skříň s prázdným označením stejně.
+3. **Místnost kusu** = střed obrysu kusu v půdorysu v obrysu místnosti stejného podlaží (mimo ostrovy);
+   kus přes dvě místnosti patří té, kde je jeho střed. Místnost se neukládá, počítá se vždy.
+4. **Popiska nábytku = popiska 2D kresby s vazbou** `link { elementId, fields }` (ne nový druh anotace):
+   text se skládá živě z údajů kusu spojených pomlčkou („A01 – Šatní skříň“); uložený text je poslední
+   stav pro případ smazaného kusu. Ruční přepis textu vazbu zruší. V řezu se popiska dál předvyplňuje
+   z dílce (I1).
+5. **Výpis nábytku** = zdroj výkazu `furniture` (ne nová předvolba ve všech projektech); pracovní desky
+   do výpisu nepatří (jsou v legendě dílců).

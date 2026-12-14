@@ -1,5 +1,6 @@
 // Nastavení výkazu (plán stěn Z8): sloupce, seskupení, po prvcích, filtr stavu a odečet otvorů.
 // Každá změna je příkaz schedule.update (jeden krok Zpět, stejně jako přes AI).
+import { FurnitureFilter } from './FurnitureFilter.tsx';
 import {
   SCHEDULE_SOURCE_DEFS,
   STATUS_LABELS,
@@ -126,7 +127,11 @@ export function ScheduleSettings({ s, def }: { s: Session; def: ScheduleDef }) {
         Každý prvek na řádku
       </label>
       <StatusFilter def={def} update={update} />
-      <SourceRule def={def} update={update} />
+      {def.source === 'furniture' ? (
+        <FurnitureFilter s={s} def={def} update={update} />
+      ) : (
+        <SourceRule def={def} update={update} />
+      )}
       <Columns def={def} update={update} />
     </div>
   );

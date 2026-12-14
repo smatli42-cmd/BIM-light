@@ -307,6 +307,24 @@ Vyzkoušej ve scéně [Kuchyň do L](ukazka:kuchyn) – dřez nad skříňkou K2
 
 Vyzkoušej ve scéně [Předsíň s policemi](ukazka:police).
 
+## Označení a výpis nábytku
+
+*Zatím ke zkoušce s přepínačem `?flags=i1c`.*
+
+- **Označení:** každá skříň na míru dostane při vložení označení atypu **A01, A02…**, volný předmět
+  (židle, stůl, postel) **N01, N02…** – vždy nejmenší volné číslo. Kopie dostane nové číslo, originál si
+  své nechá. Označení přepíšeš v info boxu (u skříně *Označení atypu*, u předmětu oddíl *Kus*); stejné
+  označení u jiného kusu program odmítne.
+- **Místnost** se kusu zjistí sama z polohy (střed půdorysu v obrysu místnosti) a info box ji ukáže.
+- **Výpis nábytku:** Projekt › Výkazy, zdroj *Nábytek*, **+ Nový výkaz**. Sloupce označení, název,
+  rozměry š × h × v, materiál, podlaží, místnost a počet; v nastavení výkazu filtr *Podlaží* a *Místnost*.
+  Vypnutím *Každý prvek na řádku* a seskupením se stejné kusy sečtou.
+- **Popiska nábytku:** nástroj *Popiska* v půdorysu – hrot klikni do skříně nebo předmětu, text se
+  předvyplní označením. Když ho nepřepíšeš, popiska zůstane navázaná a mění se s kusem; v info boxu
+  popisky zvolíš údaje (označení, název, rozměry, materiál, místnost). Přepsaný text = obyčejná popiska.
+
+Vyzkoušej ve scéně [Nábytek I1c – označení a výpis](ukazka:i1c).
+
 ## Příkazy
 
 <!-- generuje: prikazy Nábytek -->

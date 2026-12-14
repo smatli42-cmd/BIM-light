@@ -7,6 +7,8 @@ import { Section } from '../infobox/Section.tsx';
 import { Num, Seg } from '../stair/StairFields.tsx';
 import { Txt } from '../cabinet/fields.tsx';
 import { openSymbolEditor } from './symbol-editor-state.ts';
+import { flag } from '../../flags.ts';
+import { FurnitureFacts } from '../furniture/FurnitureFacts.tsx';
 
 const OPTION_NAMES: Readonly<Record<string, string>> = {
   four: '4 nohy',
@@ -135,6 +137,11 @@ function OneItem({ s, it }: { s: Session; it: Item }) {
   const update: Update = (p) => s.run('item.update', { itemId: it.id, ...p });
   return (
     <div data-testid="item-info">
+      {flag('i1c') && (
+        <Section title="Kus" info="Označení kusu (N01…) do výpisu nábytku a popisky; typ má vlastní značku.">
+          <FurnitureFacts s={s} id={it.id} />
+        </Section>
+      )}
       <TypeSection s={s} type={type} update={update} />
       <Section title="Rozměry kusu" info="Mění jen tento kus; typ a ostatní kusy zůstanou.">
         {t.params.map((spec) => (
