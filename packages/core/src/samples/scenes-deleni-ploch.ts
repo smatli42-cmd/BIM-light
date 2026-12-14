@@ -17,8 +17,9 @@ export const DIVISION_SCENE: Sample = {
     'stěna B obklad rozdělený svisle 900 mm od rohu a v pruhu u rohu vodorovně – listela z mozaiky; stěna C ' +
     'čtverec mozaiky. ' +
     'Zkus: Obsah → Projekt → Výkresy obkladu → rozvinutý pohled. Klik do dílu ho vybere (panel výběru vpravo ' +
-    '› typ, m², Rozdělit Svisle / Vodorovně / n × m, Zrušit dělení), Shift+klik přidá další díl → Sloučit; ' +
-    'pravé tlačítko na dílu = totéž v menu. Vlevo Dělit (X): klik do dílu = čára přes díl, mezerník = směr, ' +
+    '› typ, m², Rozdělit Svisle / Vodorovně / Šikmo / n × m, Zrušit dělení), Shift+klik přidá další díl → ' +
+    'Sloučit; pravé tlačítko na dílu = totéž v menu. Vlevo Dělit svisle (X), vodorovně (Shift+X) a šikmo ' +
+    '(Alt+X): klik do dílu = čára přes díl, mezerník = další směr, ' +
     'Shift = přes celou plochu; dělicí čáru jde táhnout (přichytí se).',
   build(c) {
     const { bath, mosaic, face } = richBath(c);
@@ -51,7 +52,8 @@ export const ELEVATION_CONTROLS_SCENE: Sample = {
   date: '2026-12-08',
   description:
     'Koupelna s děleními ploch. Zkus: Obsah → Projekt → Výkresy obkladu → rozvinutý pohled. Vlevo v okně ' +
-    'jsou nástroje (Výběr V, Dělit X, Plocha R, Počátek O, Štětec B, zámek L), nahoře štítek, který nástroj ' +
+    'jsou nástroje (Výběr V, Dělit svisle X / vodorovně Shift+X / šikmo Alt+X, Plocha R, Počátek O, ' +
+    'Štětec B, zámek L), nahoře štítek, který nástroj ' +
     'běží; Esc vždy vrátí Výběr. Po Dělit klik na čáru čáru vybere: kóty k okrajům ve výkresu, vpravo ' +
     'v panelu poloha a vazba (od začátku / od konce), Delete ji smaže. Klik do dílu ho vybere, panel vpravo ' +
     'ukáže typ, m², Rozdělit a Sloučit; bez výběru zóny místnosti. Levý info box místnosti zůstává.',
@@ -71,7 +73,7 @@ export const SLANTED_DIVISION_SCENE: Sample = {
   description:
     'Koupelna s šikmou dělicí čárou v malbě (zkosení podkroví – nad čarou béžová) a se svislou čárou obkladu ' +
     'vázanou na pravé ostění okna (mozaika od okna ke kraji). Zkus: Obsah → Projekt → Výkresy obkladu → ' +
-    'rozvinutý pohled. Dělit (X) a mezerník do „šikmo“: klik = první bod, druhý klik = čára protažená k hranám ' +
+    'rozvinutý pohled. Vlevo ikona Dělit šikmo (Alt+X): klik = první bod, druhý klik = čára protažená k hranám ' +
     'dílu; po prvním bodu napiš délku (Tab = úhel, Enter); úhel se drží po 15°. Klik na šikmou čáru ji vybere ' +
     '(vpravo body číslem, Delete smaže), tah ji posune. U svislé čáry vpravo vazba „od pravého ostění otvoru“ – ' +
     'změň šířku okna a čára jde s ním. Čára se při kreslení přichytí i ke spáře dlaždice (popisek „spára“).',

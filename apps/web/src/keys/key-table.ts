@@ -86,7 +86,9 @@ export const ELEVATION_LOCK_KEY = {
 
 export const ELEVATION_TOOL_KEYS = {
   select: { keys: 'V', action: 'Výběr' },
-  divide: { keys: 'X', action: 'Dělit' },
+  'divide-v': { keys: 'X', action: 'Dělit svisle' },
+  'divide-h': { keys: 'Shift+X', action: 'Dělit vodorovně' },
+  'divide-free': { keys: 'Alt+X', action: 'Dělit šikmo' },
   rect: { keys: 'R', action: 'Plocha (obdélník)' },
   origin: { keys: 'O', action: 'Počátek spárořezu' },
   brush: { keys: 'B', action: 'Štětec (typ úpravy)' },
@@ -156,7 +158,7 @@ const OTHER: readonly KeyEntry[] = [
   k('Backspace', 'Kreslení 2D', 'Ubrat poslední bod'),
   ...Object.values(ELEVATION_TOOL_KEYS).map((t) => k(t.keys, 'Výkres obkladu', `Nástroj ${t.action}`)),
   k(ELEVATION_LOCK_KEY.keys, 'Výkres obkladu', ELEVATION_LOCK_KEY.action),
-  k('Space', 'Výkres obkladu', 'Dělit: směr čáry svisle / vodorovně'),
+  k('Space', 'Výkres obkladu', 'Dělit: směr čáry svisle / vodorovně / šikmo (zvýrazní se ikona směru)'),
   k('Delete', 'Výkres obkladu', 'Smazat vybranou dělicí čáru / zrušit dělení vybraných dílů'),
   k('Escape', 'Výkres obkladu', 'Zpět na Výběr (konec nástroje, štětce a menu)'),
   k('F2', 'Seznam v Obsahu', 'Přejmenovat pohled nebo výkres na řádku'),

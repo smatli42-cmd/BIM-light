@@ -38,8 +38,21 @@ export function toggleLock(e: ElevationEdit) {
 export const DIVIDE_DIRS = ['v', 'h', 'free'] as const;
 export type DivideDir = (typeof DIVIDE_DIRS)[number];
 
-/** Názvy směrů na tlačítkách a ve štítku. */
-export const DIVIDE_DIR_NAMES: Record<DivideDir, string> = { v: 'Svisle', h: 'Vodorovně', free: 'Šikmo' };
+/**
+ * Tlačítko panelu nástrojů okna: Dělit má tři samostatné nástroje podle směru (připomínka uživatele k D2:
+ * bez dvojího klikání ikona + směr); ostatní tlačítka = nástroj.
+ */
+export type ElevationButton = Exclude<ElevationTool, 'divide'> | `divide-${DivideDir}`;
+
+/** Zvýrazněné tlačítko podle stavu (Dělit podle směru – mezerník přepne i ikonu). */
+export function activeButton(e: ElevationEdit): ElevationButton {
+  const t = activeTool(e);
+  return t === 'divide' ? `divide-${e.divideDir ?? 'v'}` : t;
+}
+
+/** Směr tlačítka Dělit (null = jiný nástroj). */
+export const buttonDir = (b: ElevationButton): DivideDir | null =>
+  b.startsWith('divide-') ? (b.slice(7) as DivideDir) : null;
 
 /**
  * Zapne Dělit v daném směru (tlačítko Svisle / Vodorovně / Šikmo ve štítku nebo v panelu dílu);

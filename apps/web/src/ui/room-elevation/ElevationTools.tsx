@@ -2,15 +2,15 @@
 // svisle vlevo ve výkresu, ikony s bublinou (název + klávesa), aktivní nástroj zvýrazněný, zámek. Nástroje
 // jsou seznam dat – další skupiny (zařizovací předměty, popisky, kóty, návrh 3.4) přibudou jako položky.
 import { Fragment } from 'preact';
-import { ELEVATION_TOOL_KEYS } from '../../keys/key-table.ts';
+import { ELEVATION_TOOL_KEYS, keyLabel } from '../../keys/key-table.ts';
 import {
+  activeButton,
   activeTool,
-  DIVIDE_DIR_NAMES,
-  DIVIDE_DIRS,
+  buttonDir,
   setDivideDir,
   setTool,
   toggleLock,
-  type ElevationTool,
+  type ElevationButton,
 } from '../../session/elevation-tools.ts';
 import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
@@ -20,7 +20,7 @@ import { freeBlockedOn } from './part-actions.ts';
 import { DIVIDE_HINT, FREE_SECOND_HINT } from './region-hints.ts';
 
 export interface ToolDef {
-  readonly id: ElevationTool;
+  readonly id: ElevationButton;
   readonly icon: IconName;
   readonly group: 'vyber' | 'povrchy';
   readonly testid: string;
@@ -37,11 +37,25 @@ export const ELEVATION_TOOLS: readonly ToolDef[] = [
     hint: 'klik vybere díl, pás, čáru; tah posune',
   },
   {
-    id: 'divide',
-    icon: 'split',
+    id: 'divide-v',
+    icon: 'divide-v',
     group: 'povrchy',
     testid: 'elevation-draw-divide',
-    hint: 'klik do dílu = čára (mezerník svisle / vodorovně / šikmo, Shift přes plochu)',
+    hint: 'klik do dílu = svislá čára přes díl (Shift přes plochu, mezerník = další směr)',
+  },
+  {
+    id: 'divide-h',
+    icon: 'divide-h',
+    group: 'povrchy',
+    testid: 'elevation-draw-divide-h',
+    hint: 'klik do dílu = vodorovná čára přes díl (Shift přes plochu, mezerník = další směr)',
+  },
+  {
+    id: 'divide-free',
+    icon: 'divide-free',
+    group: 'povrchy',
+    testid: 'elevation-draw-divide-free',
+    hint: 'dva body = šikmá čára (délka číslem, Tab = úhel; jen rovná stěna)',
   },
   {
     id: 'rect',
@@ -66,19 +80,32 @@ export const ELEVATION_TOOLS: readonly ToolDef[] = [
   },
 ];
 
-export const toolName = (t: ElevationTool) => ELEVATION_TOOL_KEYS[t].action;
+export const toolName = (t: ElevationButton) => ELEVATION_TOOL_KEYS[t].action;
 
-/** Zapne nástroj (znovu klik na aktivní = Výběr); štětec vezme první typ stěn, když žádný není vybraný
- * (Revit Paint: vždy s materiálem) – „bez úpravy“ jen výslovnou volbou v paletě. */
-export function pickTool(s: Session, t: ElevationTool) {
+/**
+ * Zapne nástroj (znovu klik na aktivní = Výběr); Dělit svisle / vodorovně / šikmo = nástroj Dělit v tom
+ * směru (šikmo ne na oblouku). Štětec vezme první typ stěn, když žádný není vybraný (Revit Paint: vždy
+ * s materiálem) – „bez úpravy“ jen výslovnou volbou v paletě.
+ */
+export function pickTool(s: Session, b: ElevationButton) {
   const e = s.elevationEdit;
-  setTool(e, activeTool(e) === t ? 'select' : t, e.brush ?? wallBrushTypes(s.model)[0]?.id ?? null);
+  const dir = buttonDir(b);
+  if (activeButton(e) === b) setTool(e, 'select');
+  else if (dir) {
+    if (!setDivideDir(e, dir, !freeBlockedOn(s))) return;
+  } else
+    setTool(
+      e,
+      b as Exclude<ElevationButton, `divide-${string}`>,
+      e.brush ?? wallBrushTypes(s.model)[0]?.id ?? null,
+    );
   s.changed();
 }
 
 export function ElevationTools({ s }: { s: Session }) {
   const e = s.elevationEdit;
-  const on = activeTool(e);
+  const on = activeButton(e);
+  const blocked = freeBlockedOn(s);
   return (
     <div class="elev-tools" data-testid="elevation-tools">
       {ELEVATION_TOOLS.map((t, i) => (
@@ -88,7 +115,12 @@ export function ElevationTools({ s }: { s: Session }) {
             class={on === t.id ? 'on' : ''}
             data-testid={t.testid}
             aria-pressed={on === t.id}
-            title={`${toolName(t.id)} (${ELEVATION_TOOL_KEYS[t.id].keys}): ${t.hint}`}
+            disabled={t.id === 'divide-free' && !!blocked}
+            title={
+              t.id === 'divide-free' && blocked
+                ? `${toolName(t.id)}: ${blocked}`
+                : `${toolName(t.id)} (${keyLabel(ELEVATION_TOOL_KEYS[t.id].keys)}): ${t.hint}`
+            }
             onClick={() => pickTool(s, t.id)}
           >
             <Icon name={t.icon} size={20} />
@@ -109,55 +141,28 @@ export function ElevationTools({ s }: { s: Session }) {
   );
 }
 
-/** Přepínač směru nástroje Dělit (Ardit: volby nástroje viditelně, levým klikem; mezerník dál dokola). */
-function DivideDirs({ s }: { s: Session }) {
-  const e = s.elevationEdit;
-  const on = e.divideDir ?? 'v';
-  const blocked = freeBlockedOn(s);
-  return (
-    <span class="elev-dirs" data-testid="elevation-divide-dirs">
-      {DIVIDE_DIRS.map((d) => {
-        const off = d === 'free' && !!blocked;
-        return (
-          <button
-            key={d}
-            class={on === d ? 'on' : ''}
-            data-testid={`elevation-dir-${d}`}
-            aria-pressed={on === d}
-            disabled={off}
-            title={off ? (blocked ?? '') : `${DIVIDE_HINT[d]} (mezerník přepíná dokola)`}
-            onClick={() => setDivideDir(e, d, !blocked) && s.changed()}
-          >
-            {DIVIDE_DIR_NAMES[d]}
-          </button>
-        );
-      })}
-    </span>
-  );
-}
-
 /** Nápověda ve štítku: směr; u šikmé čáry po prvním bodu druhý krok (podle stavového řádku). */
 function badgeHint(e: Session['elevationEdit']): string {
   const dir = e.divideDir ?? 'v';
   return dir === 'free' && e.status?.startsWith('Šikmo: klik = 2.') ? FREE_SECOND_HINT : DIVIDE_HINT[dir];
 }
 
-/** Štítek aktivního nástroje v rohu výkresu (u Výběru se neukazuje); u Dělit přepínač směru a nápověda. */
+/** Štítek aktivního nástroje v rohu výkresu (u Výběru se neukazuje); u Dělit krátká nápověda ke směru. */
 export function ToolBadge({ s }: { s: Session }) {
   const e = s.elevationEdit;
   const t = activeTool(e);
   if (t === 'select') return null;
-  const def = ELEVATION_TOOLS.find((x) => x.id === t);
+  const b = activeButton(e);
+  const def = ELEVATION_TOOLS.find((x) => x.id === b);
   const type =
     t === 'brush' ? ` – ${e.brush ? (s.model.coveringTypes[e.brush]?.name ?? '') : 'bez úpravy'}` : '';
   return (
     <div class="elev-badge" data-testid="elevation-tool-badge">
       {def && <Icon name={def.icon} size={16} />}
       <strong>
-        {toolName(t)}
+        {toolName(b)}
         {type}
       </strong>
-      {t === 'divide' && <DivideDirs s={s} />}
       {e.lock && <span> · zamčeno</span>}
       <span class="muted"> · Esc = Výběr</span>
       {t === 'divide' && (

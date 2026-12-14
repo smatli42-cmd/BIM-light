@@ -1,11 +1,11 @@
 // Klávesy a pravé tlačítko okna výkresu obkladu (tabulka kláves, kontext „Výkres obkladu“; návrh dělení
-// ploch 3.3): Zpět / Znovu, Esc, X = Dělit, mezerník = směr čáry, Delete = zrušit dělení, menu dílu.
+// ploch 3.3): Zpět / Znovu, Esc, X / Shift+X / Alt+X = Dělit svisle / vodorovně / šikmo, mezerník = směr čáry, Delete = zrušit dělení, menu dílu.
 // Rozděleno z RoomElevationCanvas.tsx (základ 33).
 import type { Vec2 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import type { ElevationInput } from './elevation-input.ts';
 import { ELEVATION_LOCK_KEY, ELEVATION_TOOL_KEYS } from '../../keys/key-table.ts';
-import { nextDivideDir, setTool, toggleLock, type ElevationTool } from '../../session/elevation-tools.ts';
+import { nextDivideDir, setTool, toggleLock, type ElevationButton } from '../../session/elevation-tools.ts';
 import { pickTool } from './ElevationTools.tsx';
 import {
   freeBlockedOn,
@@ -44,11 +44,22 @@ function escape(s: Session, input: ElevationInput) {
 
 const plain = (e: KeyboardEvent) => !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey;
 
-/** Klávesa nástroje z tabulky kláves (V, X, R, O, B), nebo null. */
-function toolKey(e: KeyboardEvent): ElevationTool | null {
-  if (!plain(e)) return null;
-  const hit = Object.entries(ELEVATION_TOOL_KEYS).find(([, t]) => t.keys === e.key.toUpperCase());
-  return hit ? (hit[0] as ElevationTool) : null;
+/** Klávesa „Shift+X“ / „Alt+X“ / „X“ z tabulky; písmeno podle fyzické klávesy (Alt na Macu mění znak). */
+export function keyMatches(
+  keys: string,
+  e: Pick<KeyboardEvent, 'key' | 'code' | 'shiftKey' | 'altKey' | 'ctrlKey' | 'metaKey'>,
+) {
+  const parts = keys.split('+');
+  const letter = parts.at(-1) ?? '';
+  if (e.ctrlKey || e.metaKey) return false;
+  if (e.shiftKey !== parts.includes('Shift') || e.altKey !== parts.includes('Alt')) return false;
+  return e.code ? e.code === `Key${letter}` : e.key.toUpperCase() === letter;
+}
+
+/** Tlačítko nástroje z tabulky kláves (V, X, Shift+X, Alt+X, R, O, B), nebo null. */
+function toolKey(e: KeyboardEvent): ElevationButton | null {
+  const hit = Object.entries(ELEVATION_TOOL_KEYS).find(([, t]) => keyMatches(t.keys, e));
+  return hit ? (hit[0] as ElevationButton) : null;
 }
 
 /**
@@ -71,6 +82,7 @@ export function keyDown(s: Session, index: number, e: KeyboardEvent, input: Elev
   else if (e.key === 'Delete') {
     if (!removeSelectedDivider(s) && selectedParts(s)) unmergeSelected(s);
   } else if (tool) {
+    e.preventDefault();
     input.cancel();
     pickTool(s, tool);
   } else if (plain(e) && e.key.toUpperCase() === ELEVATION_LOCK_KEY.keys) {

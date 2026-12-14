@@ -2,7 +2,15 @@
 // nástroj, výchozí Výběr, po akci zpět na Výběr, zámek nástroj drží, štětec drží do Esc.
 import { describe, expect, it } from 'vitest';
 import { ELEVATION_TOOL_KEYS } from '../keys/key-table.ts';
-import { actionDone, activeTool, nextDivideDir, setDivideDir, setTool } from './elevation-tools.ts';
+import {
+  actionDone,
+  activeButton,
+  activeTool,
+  buttonDir,
+  nextDivideDir,
+  setDivideDir,
+  setTool,
+} from './elevation-tools.ts';
 import type { ElevationEdit } from './elevation-edit.ts';
 
 const edit = (): ElevationEdit => ({ scope: 'room', snap: true });
@@ -43,7 +51,15 @@ describe('navrh-ovladani-vykresu-obkladu / nástroje okna', () => {
   it('klávesy nástrojů jsou jen v jedné tabulce a každý nástroj má klávesu', () => {
     const keys = Object.values(ELEVATION_TOOL_KEYS).map((k) => k.keys);
     expect(new Set(keys).size).toBe(keys.length);
-    expect(Object.keys(ELEVATION_TOOL_KEYS).sort()).toEqual(['brush', 'divide', 'origin', 'rect', 'select']);
+    expect(Object.keys(ELEVATION_TOOL_KEYS).sort()).toEqual([
+      'brush',
+      'divide-free',
+      'divide-h',
+      'divide-v',
+      'origin',
+      'rect',
+      'select',
+    ]);
   });
 
   it('připomínka D2 (směr Dělit viditelně): tlačítko směru zapne Dělit v tom směru; mezerník dokola v → h → šikmo', () => {
@@ -66,5 +82,18 @@ describe('navrh-ovladani-vykresu-obkladu / nástroje okna', () => {
     expect(setDivideDir(e, 'free', false)).toBe(false);
     expect(e.divideDir).toBe('h');
     expect(nextDivideDir(e, false)).toBe('v');
+  });
+
+  it('připomínka D2 (tři nástroje Dělit): ikona podle směru; mezerník přepne směr i zvýrazněnou ikonu', () => {
+    const e = edit();
+    expect(activeButton(e)).toBe('select');
+    setDivideDir(e, 'h');
+    expect(activeButton(e)).toBe('divide-h');
+    e.divideDir = nextDivideDir(e);
+    expect(activeButton(e)).toBe('divide-free');
+    expect([buttonDir('divide-free'), buttonDir('divide-v'), buttonDir('rect')]).toEqual(['free', 'v', null]);
+    expect(ELEVATION_TOOL_KEYS['divide-v'].keys).toBe('X');
+    expect(ELEVATION_TOOL_KEYS['divide-h'].keys).toBe('Shift+X');
+    expect(ELEVATION_TOOL_KEYS['divide-free'].keys).toBe('Alt+X');
   });
 });

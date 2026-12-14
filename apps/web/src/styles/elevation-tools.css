@@ -51,21 +51,6 @@
   border-radius: var(--r-sm);
   white-space: nowrap;
 }
-.elev-dirs {
-  display: inline-flex;
-  gap: 0.2rem;
-  margin-left: 0.6rem;
-  vertical-align: middle;
-}
-.elev-dirs button {
-  padding: 0.1rem 0.5rem;
-  font-size: 1.1rem;
-}
-.elev-dirs button.on {
-  background: var(--accent);
-  color: var(--surface);
-  border-color: var(--accent);
-}
 .elev-badge-hint {
   margin-top: 0.2rem;
   font-size: 1.1rem;

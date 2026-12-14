@@ -98,7 +98,7 @@ Vyzkoušej na ukázce [rozpiska obkladu](ukazka:rozpiska-obkladu).
 Všechno, co patří ke spárořezům a malbám, se ovládá **v okně výkresu** (jako panel nástrojů a vlastností
 v Revitu / Archicadu); levý info box místnosti dál ukazuje všechny vlastnosti místnosti.
 
-- **Nástroje vlevo v okně:** **Výběr**, **Dělit**, **Plocha** (obdélník), **Počátek** spárořezu, **Štětec**
+- **Nástroje vlevo v okně:** **Výběr**, **Dělit svisle**, **Dělit vodorovně**, **Dělit šikmo**, **Plocha** (obdélník), **Počátek** spárořezu, **Štětec**
   (typ úpravy). Vždy běží právě jeden; nahoře uprostřed **štítek** ukáže, který (u Výběru štítek není).
 - **Výběr je výchozí.** Po jedné akci (čára, obdélník, nový počátek) se nástroj sám vrátí na Výběr; tlačítko
   se **zámkem** (klávesa **L**) nástroj podrží pro více akcí. **Esc** vždy vrátí Výběr. Štětec běží, dokud ho
@@ -145,8 +145,9 @@ Archicadu: čáry svisle a vodorovně, mřížka n × m, sousední díly slouči
 má vlastní úpravu a vlastní spárořez (kout sprchy do stropu, čtverec mozaiky v obkladu, listela, obklad jen
 za umyvadlem).
 
-- **Dělit** (nástroje vlevo v okně, klávesa **X**): klik do dílu nebo pásu zóny – čára přes díl pod kurzorem.
-  **Mezerník** přepne svisle / vodorovně, **Shift** = čára přes celou plochu. Náhled ukáže vzdálenosti
+- **Dělit** – tři nástroje vlevo v okně, každý s vlastní ikonou: **Dělit svisle** (klávesa **X**), **Dělit
+  vodorovně** (**Shift+X**) a **Dělit šikmo** (**Alt+X**). Klik do dílu nebo pásu zóny – čára přes díl pod
+  kurzorem. **Mezerník** přepne na další směr (zvýrazní se ikona), **Shift** = čára přes celou plochu. Náhled ukáže vzdálenosti
   od okrajů dílu; čára se přichytí na roh, střed, osu a hrany okna, parapet, nadpraží, hrany zón a dílů
   (**Alt** volně). Po kliku se vrátí Výběr (zámek **L** nástroj podrží), **Esc** = Výběr.
 - **Plocha:** nástroj **Plocha** a táhni obdélník – díl s typem ze štětce (čtverec uprostřed stěny).
@@ -160,12 +161,11 @@ za umyvadlem).
 - **Spárořez dílu** má vlastní počátek (křížek v dílu); sloučený díl tvaru L má jeden spárořez přes celé L.
 - **Při změně stěny** drží čáry vzdálenost od svého rohu (od začátku / konce líce, od podlahy / stropu):
   kout sprchy zůstane v koutě i po prodloužení stěny, posun okna díly nerozbije.
-- **Směr čáry:** u nástroje Dělit má štítek nahoře ve výkresu tlačítka **Svisle | Vodorovně | Šikmo** (aktivní
-  je zvýrazněné, pod nimi krátká nápověda); **mezerník** směr přepíná dokola.
-- **Šikmá čára** (zkosení podkroví, schodiště): Dělit › **Šikmo** (nebo v panelu dílu Rozdělit › **Šikmo**).
+- **Štítek** nahoře ve výkresu ukáže, který Dělit běží, a pod ním krátkou nápovědu ke směru.
+- **Šikmá čára** (zkosení podkroví, schodiště): ikona **Dělit šikmo** (nebo v panelu dílu Rozdělit › **Šikmo**).
   Klik = první bod, druhý klik = čára, kterou program protáhne k hranám dílu (Shift = přes celou plochu).
   Po prvním bodu stačí napsat délku, **Tab** přepne na úhel, **Enter** potvrdí, **Backspace** maže číslo,
-  **Esc** čáru zruší; úhel se drží po 15°. Jde jen na rovné stěně – na oblouku je Šikmo neaktivní a bublina řekne proč.
+  **Esc** čáru zruší; úhel se drží po 15°. Jde jen na rovné stěně – na oblouku je Dělit šikmo neaktivní a bublina řekne proč.
   Klik na šikmou čáru ji vybere – vpravo její dva body číslem, **Delete** ji smaže, tah ji posune celou.
 - **Čára vázaná na okno:** u vybrané svislé čáry zvol vpravo vazbu **od levého / pravého ostění** nebo
   **od osy otvoru** (u vodorovné od parapetu / nadpraží) – čára zůstane na místě a od té chvíle jde s oknem

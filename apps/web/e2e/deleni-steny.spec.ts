@@ -165,15 +165,16 @@ test('navrh-ovladani-vykresu-obkladu / Rozhodl Code 8: štítek nástroje, po D�
   await expect.poll(async () => (await regions(d)).length).toBe(2);
 });
 
-test('připomínka D2 (směr Dělit viditelně): Dělit › tlačítko Šikmo → dvě kliknutí → šikmá čára; mezerník přepne směr', async ({
+test('připomínka D2 (tři nástroje Dělit): ikona Dělit šikmo → dvě kliknutí → šikmá čára; mezerník přepne ikonu', async ({
   page,
 }) => {
   const { walls, regions } = await openBath(page);
   const d = walls[3]!;
-  await page.getByTestId('elevation-draw-divide').click();
-  await expect(page.getByTestId('elevation-dir-v')).toHaveClass(/(^| )on( |$)/);
-  await page.getByTestId('elevation-dir-free').click();
-  await expect(page.getByTestId('elevation-dir-free')).toHaveClass(/(^| )on( |$)/);
+  const free = page.getByTestId('elevation-draw-divide-free');
+  await expect(free).toHaveAttribute('title', /Dělit šikmo \(Alt\+X\)/);
+  await free.click();
+  await expect(free).toHaveClass(/(^| )on( |$)/);
+  await expect(page.getByTestId('elevation-tool-badge')).toContainText('Dělit šikmo');
   await expect(page.getByTestId('elevation-divide-hint')).toContainText('Šikmo: klik = 1. bod');
   const a = await onCanvas(page, d.x0 + d.width * 0.3, 500);
   const b = await onCanvas(page, d.x0 + d.width * 0.7, 1100);
@@ -194,16 +195,18 @@ test('připomínka D2 (směr Dělit viditelně): Dělit › tlačítko Šikmo �
     { wallId: d.wallId, side: d.side },
   );
   expect(dirs).toEqual(['free']);
-  // Mezerník dál přepíná dokola (šikmo → svisle).
-  await page.getByTestId('elevation-draw-divide').click();
+  // Klávesa Shift+X = Dělit vodorovně; mezerník přepne směr dál (vodorovně → šikmo) i zvýrazněnou ikonu.
   await page.getByTestId('elevation-canvas').hover();
+  await page.keyboard.press('Shift+X');
+  await expect(page.getByTestId('elevation-draw-divide-h')).toHaveClass(/(^| )on( |$)/);
   await page.keyboard.press(' ');
-  await expect(page.getByTestId('elevation-dir-v')).toHaveClass(/(^| )on( |$)/);
+  await expect(free).toHaveClass(/(^| )on( |$)/);
+  await expect(page.getByTestId('elevation-draw-divide-h')).not.toHaveClass(/(^| )on( |$)/);
   // Panel dílu › Rozdělit › Šikmo zapne Dělit rovnou šikmo.
   await page.keyboard.press('Escape');
   // Bod pod šikmou čárou vpravo (mimo úchyt počátku spárořezu v levém dolním rohu dílu).
   const inPart = await onCanvas(page, d.x0 + d.width * 0.85, 300);
   await page.mouse.click(inPart.x, inPart.y);
   await page.getByTestId('covering-part-free').click();
-  await expect(page.getByTestId('elevation-dir-free')).toHaveClass(/(^| )on( |$)/);
+  await expect(free).toHaveClass(/(^| )on( |$)/);
 });

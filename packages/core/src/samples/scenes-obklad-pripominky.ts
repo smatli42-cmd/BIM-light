@@ -111,7 +111,7 @@ export const WALL_SPLIT_SCENE: Sample = {
     'stěna B dva pruhy (metro do 1 500, malba) a v koutě sprchy svislé dělení – posledních 900 mm modrá ' +
     'mozaika až ke stropu, stěna C čtverec 600 × 600 mozaiky uprostřed obkladu s vlastním počátkem ' +
     'spárořezu ve středu. Zkus: Obsah → Projekt → Výkresy obkladu → rozvinutý pohled. Dole v liště ' +
-    'Dělit (klik do dílu = čára přes díl) nebo Plocha (táhni obdélník) – přichytí se na rohy, osu a ' +
+    'Dělit svisle / vodorovně / šikmo (klik do dílu = čára přes díl) nebo Plocha (táhni obdélník) – přichytí se na rohy, osu a ' +
     'hrany okna, hrany zón a dílů. Klik do dílu ho vybere (info box › typ, m², rozdělit, sloučit, zrušit ' +
     'dělení), dělicí čáry jdou táhnout, Delete zruší dělení. Díl v koutě drží vzdálenost od rohu i po ' +
     'prodloužení stěny. Pruhy jen jedné stěny: v liště Úpravy › Stěna (nebo Ctrl).',
