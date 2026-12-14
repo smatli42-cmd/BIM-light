@@ -287,7 +287,9 @@ const STEPS: Migrations = {
       display: withJointLayers(withFinishLayer(withLayerTree(display, HATCH_TREE_PRESETS))),
       views3d: Object.fromEntries(Object.entries(views3d).map(([k, v]) => [k, view3dJointStates(v)])),
     };
-  },
+  }, // 104 → 105 (vývojová fáze, bez převodu): dělení ploch D2 – šikmá čára `Divider.dir: 'free'` s body `pts`
+  // a vazba čáry na otvor (`from: opening:<id>:left|right|axis`, `sill:<id>`, `head:<id>`); vše nové.
+  104: (data) => data,
 };
 
 /**
