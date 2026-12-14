@@ -9,6 +9,7 @@ import { faceMissing } from '../room-elevation/face-missing.ts';
 import { legendRows } from '../room-elevation/legend-rows.ts';
 import { defineQuery } from './types.ts';
 import { viewOffset, viewPanels } from '../room-elevation/viewports.ts';
+import { hiddenViewports } from '../room-elevation/hidden.ts';
 import { roomElevationViewports as roomElevationViewportList } from '../room-elevation/draw.ts';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -91,7 +92,8 @@ export const roomElevationList = defineQuery<{ roomId?: string }, unknown>({
     'posun, počet úzkých řezů), ' +
     'u celé místnosti podlaha s formátem dlaždic a strop vždy; legend = rozpiska pod výkresem (mark = číslo u ' +
     'vzorku, typeId, name, kind, format, joint, areaM2 (i ostění a strany nik), whole / cut / narrow = celé, řezané kusy a úzké řezy, ' +
-    'null bez formátu). roomId = jen pohledy této místnosti.',
+    'null bez formátu); hidden = výřezy odebrané z výkresu (key, label; panels a legend je nepočítají, ' +
+    'vrátí je roomElevation.update › hidden). roomId = jen pohledy této místnosti.',
   group: 'Povrchy',
   params: S.object({ roomId: S.id }, []),
   run: (m, p) =>
@@ -108,6 +110,7 @@ export const roomElevationList = defineQuery<{ roomId?: string }, unknown>({
           scale: e.scale,
           narrowCuts: e.narrowCuts === true,
           styleId: e.styleId,
+          hidden: hiddenViewports(m, e).map((v) => ({ key: v.key, label: v.label })),
           panels: panelsOf(panels),
           legend: typeof panels === 'string' ? [] : legendOf(m, panels),
         };
@@ -120,7 +123,8 @@ export const roomElevationViewports = defineQuery<{ roomElevationId: string }, u
   description:
     'Výřezy výkresu obkladu (fronta PR1210-2): key (pro roomElevation.moveViewport), kind (panel / legend / ' +
     'plan = orientační půdorys), label („Pohled A“, „Legenda“…), box = rozsah ve výkrese v mm (x0, y0, x1, y1; ' +
-    'y nahoru, i s kótami a nadpisem) a offset = ruční posun od automatické polohy ({x: 0, y: 0} = automaticky).',
+    'y nahoru, i s kótami a nadpisem) a offset = ruční posun od automatické polohy ({x: 0, y: 0} = automaticky); ' +
+    'jen viditelné výřezy, skryté ukáže roomElevation.list › hidden.',
   group: 'Povrchy',
   params: S.object({ roomElevationId: S.id }, ['roomElevationId']),
   run: (m, p) => {

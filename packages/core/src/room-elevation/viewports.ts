@@ -1,12 +1,13 @@
 // Výřezy výkresu obkladu (fronta PR1210-2; Revit / Archicad: pohledy na listu jdou přetáhnout): každý
 // panel (pohled na stěnu, podlaha, strop), legenda a orientační půdorys je samostatný výřez. Poloha =
 // automatické rozmístění + uložený posun `RoomElevation.offsets[klíč]`. Panely s posunem vrací `viewPanels`
-// – kresba, úchyty počátku, zóny i dělení tak sedí na stejném místě.
+// – kresba, úchyty počátku, zóny i dělení tak sedí na stejném místě. Výřezy odebrané z výkresu (VO4,
+// `RoomElevation.hidden`) se nekreslí a automatické rozmístění je vynechá (`visiblePanels`).
 import type { Primitive } from '../drawing/primitives.ts';
 import { add, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
-import { elevationPanels, toDrawing, type RoomElevationPanel } from './panels.ts';
+import { elevationPanels, PANEL_GAP_MM, toDrawing, type RoomElevationPanel } from './panels.ts';
 import type { RoomElevation } from './types.ts';
 
 /** Klíče výřezů mimo panely. */
@@ -42,9 +43,32 @@ export function shiftPanels(e: RoomElevation, panels: readonly RoomElevationPane
   });
 }
 
-/** Panely pohledu tak, jak leží ve výkrese (s ručními posuny výřezů). */
+/** Je výřez `key` odebraný z výkresu (VO4)? */
+export const isHidden = (e: RoomElevation, key: string): boolean => !!e.hidden?.includes(key);
+
+/**
+ * Viditelné panely v automatickém rozmístění (VO4): skryté vypadnou a další v téže řadě (stěny, podlaha +
+ * strop) se posunou doleva, mezera nezůstane. Písmena pohledů se nemění (B zůstane B).
+ */
+export function visiblePanels(e: RoomElevation, panels: readonly RoomElevationPanel[]): RoomElevationPanel[] {
+  if (!e.hidden?.length) return [...panels];
+  const gap = PANEL_GAP_MM * e.scale;
+  // Levý okraj řady = levý okraj jejího prvního panelu (i skrytého).
+  const left = new Map<boolean, number>();
+  for (const p of panels) if (!left.has(p.place === 'wall')) left.set(p.place === 'wall', p.dx + p.box.u0);
+  return panels.flatMap((p) => {
+    if (isHidden(e, p.key)) return [];
+    const row = p.place === 'wall';
+    const x0 = p.dx + p.box.u0;
+    const start = left.get(row) ?? x0;
+    left.set(row, start + (p.box.u1 - p.box.u0) + gap);
+    return [start === x0 ? p : { ...p, dx: p.dx + start - x0 }];
+  });
+}
+
+/** Panely pohledu tak, jak leží ve výkrese (bez skrytých, s ručními posuny výřezů). */
 export function viewPanels(model: Model, room: Room, e: RoomElevation): RoomElevationPanel[] {
-  return shiftPanels(e, elevationPanels(model, room, e.face, e.scale));
+  return shiftPanels(e, visiblePanels(e, elevationPanels(model, room, e.face, e.scale)));
 }
 
 /** Rozsah primitiv (null = prázdné). */

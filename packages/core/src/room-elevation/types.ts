@@ -27,6 +27,12 @@ export interface RoomElevation extends GraphicView {
    * od automatické polohy. Chybí = automatické rozmístění.
    */
   readonly offsets?: Readonly<Record<string, Vec2>>;
+  /**
+   * Výřezy odebrané z výkresu (VO4, Revit: smazání pohledu ze značky interiérového pohledu, Archicad: výběr
+   * stran): klíče jako u `offsets`. Model se nemění; rozpiska počítá jen viditelné pohledy, automatické
+   * rozmístění skryté vynechá. Chybí = vše viditelné.
+   */
+  readonly hidden?: readonly string[];
 }
 
 /** Výchozí měřítko výkresu obkladu (praxe koupelen 1:20 – 1:25). */

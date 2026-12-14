@@ -121,6 +121,7 @@ describe('AI scénář: výkres obkladu', () => {
     type Vp = {
       key: string;
       kind: string;
+      label: string;
       box: { x0: number; y1: number };
       offset: { x: number; y: number };
     };
@@ -130,5 +131,15 @@ describe('AI scénář: výkres obkladu', () => {
     expect(must(vps().find((v) => v.kind === 'plan')).offset).toEqual({ x: 0, y: -1000 });
     c.ai.call('roomElevation.resetLayout', { roomElevationId: id });
     expect(must(vps().find((v) => v.kind === 'plan')).box).toEqual(plan.box);
+
+    // VO4: AI odebere pohled B z výkresu (jeden příkaz), dotaz ukáže skryté, hidden [] vrátí vše.
+    const b = must(vps().find((v) => v.label === 'Pohled B'));
+    c.ai.call('roomElevation.update', { roomElevationId: id, hidden: [b.key] });
+    expect(vps().some((v) => v.key === b.key)).toBe(false);
+    type Hid = { id: string; hidden: { key: string; label: string }[] };
+    const hid = () => must(c.ai.call<Hid[]>('roomElevation.list', {}).find((x) => x.id === id)).hidden;
+    expect(hid()).toEqual([{ key: b.key, label: 'Pohled B' }]);
+    c.ai.call('roomElevation.update', { roomElevationId: id, hidden: [] });
+    expect(hid()).toEqual([]);
   });
 });

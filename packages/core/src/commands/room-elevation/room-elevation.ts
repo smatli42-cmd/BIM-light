@@ -4,7 +4,9 @@
 import { FACE_SIDES, faceKey, type FaceSide } from '../../covering/types.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
+import { uniqueName } from '../../model/unique-name.ts';
 import { omitIds } from '../../model/update.ts';
+import { checkHidden } from '../../room-elevation/hidden.ts';
 import { elevationPanels } from '../../room-elevation/panels.ts';
 import { DEFAULT_ROOM_ELEVATION_SCALE, type RoomElevation } from '../../room-elevation/types.ts';
 import type { Detail } from '../../style/types.ts';
@@ -54,6 +56,14 @@ function defaultStyle(m: Model): Id {
   return Object.values(m.display.styles).find((s) => s.detail === 'medium')?.id ?? first;
 }
 
+/** Výchozí název; další výkres téže místnosti dostane „(2)“, „(3)“… (VO4: víc samostatných výkresů). */
+function freeName(m: Model, name: string): string {
+  return uniqueName(
+    Object.values(m.roomElevations).map((e) => e.name),
+    name,
+  );
+}
+
 type CreateParams = { roomId: Id; wallId?: Id; side?: FaceSide; name?: string; scale?: number; styleId?: Id };
 
 export const roomElevationCreate = defineCommand<CreateParams>({
@@ -64,7 +74,7 @@ export const roomElevationCreate = defineCommand<CreateParams>({
     'dál po směru hodin) se zónami, spárořezem, otvory, kótami a legendou, u celé místnosti i dlažba podlahy ' +
     'a obklad stropu (pohled nahoru zrcadlově), mají-li formát. wallId + side = jen jedna stěna. scale = ' +
     'měřítko (výchozí 25), styleId = styl zobrazení (výchozí styl prvního půdorysu, je-li hrubý, tak Projekt), name (výchozí „číslo název ' +
-    '– rozvinutý pohled“). Kresbu vrací dotaz roomElevation.list; počátek spárořezu posune covering.setOrigin.',
+    '– rozvinutý pohled“, je-li obsazený, tak s „(2)“; další výkres téže místnosti = nový samostatný výkres). Kresbu vrací dotaz roomElevation.list; počátek spárořezu posune covering.setOrigin.',
   group: GROUP,
   params: S.object(
     {
@@ -86,7 +96,7 @@ export const roomElevationCreate = defineCommand<CreateParams>({
     const label = [room.number, room.name].filter(Boolean).join(' ') || 'Místnost';
     const e: RoomElevation = {
       id: ctx.newId(),
-      name: p.name?.trim() || `${label} – ${face ? `pohled ${mark}` : 'rozvinutý pohled'}`,
+      name: p.name?.trim() || freeName(model, `${label} – ${face ? `pohled ${mark}` : 'rozvinutý pohled'}`),
       roomId: room.id,
       face,
       scale: p.scale ?? DEFAULT_ROOM_ELEVATION_SCALE,
@@ -98,6 +108,12 @@ export const roomElevationCreate = defineCommand<CreateParams>({
     return { model: put(model, e), created: [e.id] };
   },
 });
+
+/** Nový seznam skrytých výřezů (VO4) ověřený proti výkresu. */
+function hiddenOf(m: Model, e: RoomElevation, keys: readonly string[]): string[] {
+  const r = checkHidden(m, e, keys);
+  return typeof r === 'string' ? fail('invalid', r) : r;
+}
 
 /** Stěna z parametrů úpravy (wallId null = celá místnost). */
 const wallOf = (p: { wallId?: Id | null; side?: FaceSide }) => ({
@@ -115,6 +131,7 @@ type UpdateParams = {
   phaseFilterId?: Id | null;
   detail?: Detail;
   narrowCuts?: boolean;
+  hidden?: string[];
 };
 
 export const roomElevationUpdate = defineCommand<UpdateParams>({
@@ -125,7 +142,9 @@ export const roomElevationUpdate = defineCommand<UpdateParams>({
     'zruší), filtr rekonstrukce (phaseFilterId, null = podle stylu, "all" = vše), podrobnost (detail: coarse = zóny a kóty, ' +
     'medium = + spárořez a počátek, fine = + rozměry řezaných kusů), stěnu (wallId + side = jiná ' +
     'stěna místnosti, wallId null = celá místnost; přesměrování výkresu, jehož stěna zmizela – faceMissing ' +
-    'v roomElevation.list), narrowCuts = zvýraznit úzké řezy výplní (výchozí false). Chybějící ' +
+    'v roomElevation.list), narrowCuts = zvýraznit úzké řezy výplní (výchozí false), hidden = klíče výřezů ' +
+    'odebraných z výkresu (celý seznam; [] = vše vidět; klíče z roomElevation.viewports, skryté v roomElevation.list › hidden; model se ' +
+    'nemění, rozpiska počítá jen viditelné pohledy, aspoň jeden pohled zůstane). Chybějící ' +
     'parametr zůstane.',
   group: GROUP,
   params: S.object(
@@ -139,6 +158,7 @@ export const roomElevationUpdate = defineCommand<UpdateParams>({
       phaseFilterId: { oneOf: [S.id, { type: 'null' }] },
       detail: S.enumOf(DETAILS, 'podrobnost'),
       narrowCuts: { type: 'boolean', description: 'zvýraznit úzké řezy výplní (výchozí false)' },
+      hidden: { type: 'array', items: { type: 'string' }, description: 'klíče skrytých výřezů' },
     },
     ['roomElevationId'],
   ),
@@ -151,8 +171,13 @@ export const roomElevationUpdate = defineCommand<UpdateParams>({
     if (p.name !== undefined && !name) fail('invalid', 'Název nesmí být prázdný');
     const restyled = p.styleId !== undefined && p.styleId !== e.styleId;
     const face = p.wallId === undefined ? e.face : faceOf(model, e.roomId, wallOf(p)).face;
+    const { hidden: _old, ...rest } = e;
+    // Jiná stěna = jiné výřezy: dřívější skryté se zahodí, není-li nový seznam.
+    const kept = face === e.face ? e.hidden : undefined;
+    const hidden = p.hidden === undefined ? kept : hiddenOf(model, { ...e, face }, p.hidden);
     const next: RoomElevation = {
-      ...e,
+      ...rest,
+      ...(hidden?.length && { hidden }),
       face,
       ...(name && { name }),
       ...(p.scale !== undefined && { scale: p.scale }),

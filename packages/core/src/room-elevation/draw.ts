@@ -1,7 +1,7 @@
 // Kresba rozvinutého pohledu místnosti = výkres obkladu (prvky stavby 9, základy 4, 5, 11, 26, 29):
 // panely stěn vedle sebe (panels.ts), každý s výplněmi zón, spárořezem, otvory, kótami a nadpisem; pod nimi
 // rozpiska úprav se vzorky (legend.ts) a vlevo orientační půdorys (key-plan.ts); každá část je výřez, který jde
-// posunout (viewports.ts). Nic se neukládá – kresba se počítá z modelu a pamatuje pro daný
+// posunout (viewports.ts) nebo odebrat z výkresu (VO4, `hidden`). Nic se neukládá – kresba se počítá z modelu a pamatuje pro daný
 // model (každá změna je nový model). Chyba jednoho panelu ho vynechá a zapíše do `skipped`, ostatní se nakreslí.
 import type { Drawing, Primitive, SkippedItem } from '../drawing/primitives.ts';
 import { showsTileJoints } from '../covering/draw-joints.ts';
@@ -19,7 +19,9 @@ import { elevationLook } from './look.ts';
 import { drawKeyPlan, keyPlanGeometry, keyPlanSize } from './key-plan.ts';
 import { elevationPanels, PANEL_GAP_MM, type RoomElevationPanel } from './panels.ts';
 import {
+  isHidden,
   viewportBoundsOf,
+  visiblePanels,
   LEGEND_KEY,
   panelLabel,
   PLAN_KEY,
@@ -70,7 +72,9 @@ interface Placed {
 /** Orientační půdorys vlevo od panelů stěn, horní hranou s nimi (PR1210-1); chyba ho vynechá. */
 function planPrims(c: PanelCtx, base: readonly RoomElevationPanel[], skipped: SkippedItem[]): Primitive[] {
   try {
-    const all = c.view.face === null ? base : elevationPanels(c.model, c.room, null, c.scale);
+    // Písmena jen viditelných pohledů (VO4: Revit smazaný pohled zmizí i ze značky v půdorysu).
+    const room = c.view.face === null ? base : elevationPanels(c.model, c.room, null, c.scale);
+    const all = room.filter((p) => !isHidden(c.view, p.key));
     const k = keyPlanGeometry(c, all);
     if (!k) return [];
     const walls = base.filter((p) => p.place === 'wall');
@@ -114,7 +118,8 @@ function compute(model: Model, id: Id): Placed {
     if (box) viewports.push({ key, kind, label, box });
   };
   const skipped: SkippedItem[] = [];
-  const base = safePanels(model, room, view, skipped);
+  const raw = safePanels(model, room, view, skipped);
+  const base = visiblePanels(view, raw);
   const panels = shiftPanels(view, base);
   let bottom = 0;
   panels.forEach((p, i) => {
@@ -130,21 +135,25 @@ function compute(model: Model, id: Id): Placed {
     }
   });
   if (!panels.length) {
-    const lines = ['Místnost nemá uzavřený obrys, nebo stěna už k ní nepatří.'];
+    const lines = raw.length
+      ? ['Všechny pohledy jsou odebrané z výkresu – vrať je v záhlaví okna (Skryté pohledy).']
+      : ['Místnost nemá uzavřený obrys, nebo stěna už k ní nepatří.'];
     out.push(...drawLegend(c, [], lines, 0, 0));
   } else {
-    add1(
-      LEGEND_KEY,
-      'legend',
-      'Legenda',
-      movePrimitives(safeLegend(c, panels, bottom, skipped), viewOffset(view, LEGEND_KEY)),
-    );
-    add1(
-      PLAN_KEY,
-      'plan',
-      'Orientační půdorys',
-      movePrimitives(planPrims(c, base, skipped), viewOffset(view, PLAN_KEY)),
-    );
+    if (!isHidden(view, LEGEND_KEY))
+      add1(
+        LEGEND_KEY,
+        'legend',
+        'Legenda',
+        movePrimitives(safeLegend(c, panels, bottom, skipped), viewOffset(view, LEGEND_KEY)),
+      );
+    if (!isHidden(view, PLAN_KEY))
+      add1(
+        PLAN_KEY,
+        'plan',
+        'Orientační půdorys',
+        movePrimitives(planPrims(c, base, skipped), viewOffset(view, PLAN_KEY)),
+      );
   }
   const font = styleDrawingFont(model.display.styles[view.styleId]);
   return { drawing: { scale: view.scale, primitives: withDrawingFont(out, font), skipped }, viewports };

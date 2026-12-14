@@ -14,3 +14,4 @@ export * from './floor-plan.ts';
 export * from './divider-pick.ts';
 export * from './viewports.ts';
 export * from './key-plan.ts';
+export * from './hidden.ts';
