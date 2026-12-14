@@ -111,6 +111,7 @@ import { cutoutGapsQuery } from './cutout-gaps.ts';
 
 import { sectionMoveVectorQuery, selectionGripsQuery } from './move-copy.ts';
 import { clipboardInspect, clipboardPack } from './clipboard.ts';
+import { cabinetLibraryList, cabinetLibraryPack } from './cabinet-library.ts';
 import { templateInspect, templatePack } from './template.ts';
 import { projectStandardsPreview, projectTemplateStatus, templateMerge } from './standards.ts';
 import { elementExtendTarget, elementTrimTarget } from './extend-trim.ts';
@@ -121,6 +122,8 @@ export const CORE_QUERIES = [
   selectionGripsQuery,
   clipboardPack,
   clipboardInspect,
+  cabinetLibraryPack,
+  cabinetLibraryList,
   templatePack,
   templateInspect,
   projectStandardsPreview,

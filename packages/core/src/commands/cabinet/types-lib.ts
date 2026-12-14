@@ -24,7 +24,7 @@ const typeOf = (m: Model, id: Id): CabinetType =>
 /** Tělo skříně bez umístění a stavu. */
 function bodyOf(c: Cabinet): CabinetBody {
   const { id: _i, ifcClass: _c, category: _k, discipline: _d, status: _s, variant: _v, ...rest } = c;
-  const { storeyId: _st, position: _p, angle: _a, ...body } = rest;
+  const { storeyId: _st, position: _p, angle: _a, library: _l, ...body } = rest;
   return body;
 }
 

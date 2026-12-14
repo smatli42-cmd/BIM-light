@@ -71,6 +71,7 @@ export * from './commands/index.ts';
 export * from './queries/index.ts';
 export * from './persistence/index.ts';
 export * from './template/index.ts';
+export * from './cabinet-library/index.ts';
 export * from './standards/index.ts';
 export * from './project-info/index.ts';
 export * from './sheet/index.ts';

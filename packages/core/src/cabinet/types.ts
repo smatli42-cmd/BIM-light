@@ -251,8 +251,25 @@ export interface CabinetType {
 /** Skříň bez umístění a stavu (tělo typu skříně). */
 export type CabinetBody = Omit<
   Cabinet,
-  'id' | 'ifcClass' | 'category' | 'discipline' | 'status' | 'variant' | 'storeyId' | 'position' | 'angle'
+  | 'id'
+  | 'ifcClass'
+  | 'category'
+  | 'discipline'
+  | 'status'
+  | 'variant'
+  | 'storeyId'
+  | 'position'
+  | 'angle'
+  | 'library'
 >;
+
+/**
+ * Odkaz skříně na položku vlastní knihovny skříní mimo projekt (STAV-nabytek-knihovna, základ 21): skříň je
+ * kopie, „Aktualizovat z knihovny“ ji nahradí novou verzí. `name` = název v knihovně při vložení (info box).
+ */
+export interface CabinetLibraryLink extends LibraryRef {
+  readonly name: string;
+}
 
 export interface Cabinet {
   readonly id: Id;
@@ -291,6 +308,8 @@ export interface Cabinet {
   readonly drawing?: CabinetDrawingRefs;
   /** Kování na dílcích (E4b): konzole, trny, háčky, věšáková lišta, úchyt zrcadla; chybí = žádné. */
   readonly fittings?: readonly CabinetFitting[];
+  /** Vložena z vlastní knihovny skříní (nebo do ní uložena); chybí = bez odkazu. */
+  readonly library?: CabinetLibraryLink;
 }
 
 /** Odkazy skříně na pohledy výkresu atypu (N2a, STAV-nabytek 82). */
