@@ -242,3 +242,17 @@ export function tileAt(t: TileSet, u: number, v: number): number {
   const p = { x: u, y: v };
   return list.find((k) => inPoly(tileRing(t.tiles[k] as CellRect), p)) ?? (list[0] as number);
 }
+
+/** Úsek u, kde políčko protíná vodorovná přímka ve výšce y (šikmé políčko podle obrysu), nebo null. */
+export function rowSpan(r: CellRect, y: number): readonly [number, number] | null {
+  if (!(r.v0 <= y && r.v1 > y)) return null;
+  const poly = r.poly;
+  if (!poly) return [r.u0, r.u1];
+  const xs: number[] = [];
+  poly.forEach((a, i) => {
+    const b = poly[(i + 1) % poly.length] as Vec2;
+    if ((a.y - y) * (b.y - y) > 0 || a.y === b.y) return;
+    xs.push(a.x + ((y - a.y) / (b.y - a.y)) * (b.x - a.x));
+  });
+  return xs.length ? [Math.min(...xs), Math.max(...xs)] : null;
+}

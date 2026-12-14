@@ -78,4 +78,14 @@ describe('navrh-deleni-ploch D2 / šikmá čára ve výkresu obkladu', () => {
     const q = polarPoint({ x: 0, y: 0 }, { x: 1000, y: 400 }); // 21,8° → beze změny
     expect(q).toEqual({ x: 1000, y: 400 });
   });
+
+  it('kontrola rozdílu D2 2026-12-14: změna nástroje zahodí rozkreslenou šikmou čáru', () => {
+    const { s, input, at } = setup();
+    input.down(at(300, 2300), 0, false, true);
+    input.up();
+    expect(input.regions.free.panel).not.toBeNull();
+    s.elevationEdit.draw = 'rect';
+    input.move(at(800, 2400), true);
+    expect(input.regions.free.panel).toBeNull();
+  });
 });

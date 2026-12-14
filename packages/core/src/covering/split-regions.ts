@@ -11,6 +11,7 @@ import { partRun } from '../division/layout.ts';
 import { settle } from '../division/settle.ts';
 import type { Divider, DividerAt, SurfaceDivision } from '../division/types.ts';
 import type { FaceRun } from './faces.ts';
+import { freeOnPart } from './split-free.ts';
 import { roomRuns } from './pick.ts';
 
 type Runs = ReadonlyMap<string, readonly FaceRun[]>;
@@ -58,7 +59,10 @@ export function divisionPiece(
       return [d.id, Number.isNaN(u) ? NaN : P.uOf(R.at(u).point)];
     }),
   );
+  const free = new Map(own.map((d) => [d.id, freeOnPart(d, R, P)]));
   const sideOf = (id: string): '+' | '-' | null => {
+    const f = free.get(id);
+    if (f && 'side' in f) return f.side;
     const u = pos.get(id);
     if (u === undefined || Number.isNaN(u)) return null;
     return u <= 0.5 ? '+' : u >= P.length - 0.5 ? '-' : null;
@@ -78,9 +82,23 @@ export function divisionPiece(
       const ends = d.ends.map((e) => (out.has(e) ? 'edge' : e)) as [string, string];
       const u = pos.get(d.id) as number;
       const at = d.dir === 'v' && !Number.isNaN(u) ? bind(d, u, R, P) : d.at;
+      const f = free.get(d.id);
+      if (f && 'pts' in f) return { ...rest, ...run, at: f.pts[0].u, pts: f.pts, ends };
       return { ...rest, ...run, at, ends };
     });
-  const parts = div.parts
+  return { dividers, parts: partsOnPiece(div.parts, r, j, out, sideOf) };
+}
+
+/** Díly úseku `r` na části: podpis s čarou mimo část – strana části zůstane, opačná podpis zruší. */
+function partsOnPiece(
+  all: SurfaceDivision['parts'],
+  r: number,
+  j: number,
+  out: ReadonlySet<string>,
+  sideOf: (id: string) => '+' | '-' | null,
+): SurfaceDivision['parts'] {
+  const run = j > 0 ? { run: j } : {};
+  return all
     .filter((p) => partRun(p) === r)
     .flatMap((p) => {
       const cells = p.cells.flatMap((sig) => {
@@ -91,7 +109,6 @@ export function divisionPiece(
       const { run: _r, ...rest } = p;
       return cells.length ? [{ ...rest, ...run, cells }] : [];
     });
-  return { dividers, parts };
 }
 
 /** Dělení líců původní stěny rozdělené na části `parts` (první nese id původní stěny) a počátky dílů. */

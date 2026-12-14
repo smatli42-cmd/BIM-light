@@ -18,6 +18,7 @@ import type { CoveringSurface } from './surface-types.ts';
 import { zoneBands, zonesFor } from './zones.ts';
 import { fracAt } from '../wall/taper.ts';
 import { tileRing, type CellRect } from '../division/cells.ts';
+import { rowSpan } from '../division/tiles.ts';
 import { divisionFor } from '../division/data.ts';
 import { openingRefs } from '../division/refs.ts';
 import {
@@ -168,7 +169,10 @@ const toRing = (r: CellRect): Vec2[] => [...tileRing(r)];
 
 /** Úseky políček, které zakrývají spodní hranu pásu ve výšce `bottom` (sokl tam není). */
 const coveredAt = (rs: readonly CellRect[], bottom: number) =>
-  rs.filter((r) => r.v0 <= bottom + 1 && r.v1 > bottom + 1).map((r) => [r.u0, r.u1] as const);
+  rs.flatMap((r) => {
+    const s = rowSpan(r, bottom + 1);
+    return s ? [s] : [];
+  });
 
 /** Plochy dílů dělení: obálka dílu ořízne líc, políčka jiných dílů v obálce se odečtou (L, U). */
 function partSurfaces(

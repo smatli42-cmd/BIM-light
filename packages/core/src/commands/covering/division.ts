@@ -3,7 +3,7 @@
 // nástroj Dělit ve výkresu obkladu i AI; každý je jeden krok Zpět.
 import { bindAt, bindPoint, divideGrid, divideTarget, type DividerSpec } from '../../division/divide.ts';
 import { rectsBox } from '../../division/layout.ts';
-import { fromFits, lineOf, lineThrough, paramOf } from '../../division/line.ts';
+import { clipParam, fromFits, lineOf, lineThrough, paramOf, pointAt } from '../../division/line.ts';
 import type { RunExtent } from '../../division/segments.ts';
 import type { DividerAt } from '../../division/types.ts';
 import type { Id } from '../../ids/index.ts';
@@ -80,8 +80,13 @@ function freeSpec(
     fail('invalid', 'Šikmá čára jen na rovinném líci (oblouková stěna: svisle nebo vodorovně)');
   const pa = { x: a.u, y: a.v };
   const pb = { x: b.u, y: b.v };
-  if (!lineThrough(pa, pb)) fail('invalid-params', 'Body šikmé čáry musí být od sebe aspoň 1 mm');
-  const pts = [bindPoint(pa, ext), bindPoint(pb, ext)] as const;
+  // Přímka dvěma body; uložené body = její průsečíky s okrajem líce (bod za koncem líce = táž přímka).
+  const through =
+    lineThrough(pa, pb) ?? fail('invalid-params', 'Body šikmé čáry musí být od sebe aspoň 1 mm');
+  const cut = clipParam(through, { u0: 0, u1: ext.length, v0: ext.vb, v1: ext.vt });
+  if (!cut) fail('invalid', 'Šikmá čára líc mine');
+  const [ca, cb] = [pointAt(through, cut[0]), pointAt(through, cut[1])];
+  const pts = [bindPoint(ca, ext), bindPoint(cb, ext)] as const;
   const spec: DividerSpec = { dir: 'free', at: pts[0].u, pts };
   const line = lineOf(spec, ext);
   if (!line) fail('invalid', 'Čára leží mimo plochu');

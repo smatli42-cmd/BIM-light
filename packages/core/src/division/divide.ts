@@ -169,8 +169,10 @@ export function divideTarget(
 /** Vazba polohy u / v na bližší konec líce (svislá) nebo na podlahu (vodorovná), zaokrouhleno na 0,1 mm. */
 export function bindAt(dir: 'v' | 'h', pos: number, ext: RunExtent): DividerAt {
   const r = (x: number) => Math.round(x * 10) / 10;
-  if (dir === 'h') return { from: 'floor', d: r(pos) };
-  return pos <= ext.length / 2 ? { from: 'start', d: r(pos) } : { from: 'end', d: r(ext.length - pos) };
+  // Bod těsně za okrajem (zaokrouhlení) nesmí dát zápornou vzdálenost od konce líce nebo podlahy.
+  if (dir === 'h') return { from: 'floor', d: Math.max(0, r(pos)) };
+  if (pos <= ext.length / 2) return { from: 'start', d: Math.max(0, r(pos)) };
+  return { from: 'end', d: Math.max(0, r(ext.length - pos)) };
 }
 
 /** Bod šikmé čáry s vazbou: vodorovně k bližšímu konci líce, výška od podlahy. */

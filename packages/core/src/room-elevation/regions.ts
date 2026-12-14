@@ -4,7 +4,7 @@
 // (stejné body jako počátek spárořezu). Okno aplikace jen převede myš do mm výkresu a spustí příkaz.
 import { cellAt, tileRing } from '../division/cells.ts';
 import { rebindAt } from '../division/edit.ts';
-import { freePoint } from '../division/line.ts';
+import { freeDragPts } from './free-drag.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { divisionFor } from '../division/data.ts';
 import { runExtent } from '../division/extent.ts';
@@ -241,15 +241,8 @@ export function moveDividerParams(model: Model, hit: ElevationDividerHit, q: Vec
       : undefined;
   if (d?.dir === 'free' && d.pts && ext) {
     const s0 = start ?? q;
-    const [dx, dy] = [q.x - s0.x, q.y - s0.y];
-    const pts = d.pts.map((x) => {
-      const at = freePoint(x, ext);
-      return {
-        u: { from: x.u.from, d: rebindAt(at.x + dx, ext, x.u.from) },
-        v: { from: x.v.from, d: rebindAt(at.y + dy, ext, x.v.from) },
-      };
-    });
-    return { ...base, pts };
+    // Přímka by z líce vyjela: čára zůstane, kde byla.
+    return { ...base, pts: freeDragPts(d.pts, ext, q.x - s0.x, q.y - s0.y) ?? d.pts };
   }
   const from = d?.at.from ?? (hit.boundary.dir === 'v' ? 'start' : 'floor');
   const pos = hit.boundary.dir === 'v' ? q.x : q.y;

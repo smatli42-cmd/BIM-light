@@ -2,9 +2,9 @@
 // funkce nad dělením a rozměry úseků; po každé úpravě `settle` zapíše přesné podpisy a uklidí čáry.
 import { components, neighbours } from './adjacency.ts';
 import { cellAt, tileArea, tileCentre } from './cells.ts';
-import { nextPartId } from './data.ts';
+import { dividerError, nextPartId } from './data.ts';
 import { partRun, runLayout } from './layout.ts';
-import { fromFits, refPos } from './line.ts';
+import { freePoint, fromFits, refPos } from './line.ts';
 import type { RunExtent } from './segments.ts';
 import { settle, withoutDividers } from './settle.ts';
 import type { Target } from './divide.ts';
@@ -89,8 +89,18 @@ export function moveDivider(
   } else if (!fromFits(d.dir, at.from))
     return `Vazba čáry ${id} musí být ${d.dir === 'v' ? 'start / end / opening:<id>:left|right|axis' : 'floor / ceiling / sill:<id> / head:<id>'}`;
   const moved = d.dir === 'free' && pts ? { ...d, at: pts[0].u, pts } : { ...d, at };
+  const bad = dividerError(moved) ?? missingRef(moved, exts[partRun(d)]);
+  if (bad) return bad;
   const next = { ...div, dividers: div.dividers.map((x) => (x.id === id ? moved : x)) };
   return { ...settle(next, exts), created: [] };
+}
+
+/** Chyba, když vazba čáry míří na otvor, který na úseku není (poloha by vyšla NaN). */
+function missingRef(d: Divider, ext: RunExtent | undefined): string | null {
+  if (!ext) return null;
+  const pos =
+    d.dir === 'free' && d.pts ? d.pts.flatMap((p) => Object.values(freePoint(p, ext))) : [refPos(d.at, ext)];
+  return pos.some(Number.isNaN) ? `Čára ${d.id}: otvor z vazby na úseku není` : null;
 }
 
 /** Vzdálenost od nové vazby `from` tak, aby poloha `pos` (u / v) zůstala na místě. */

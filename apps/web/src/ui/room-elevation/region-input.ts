@@ -133,6 +133,8 @@ export class RegionInput {
   move(screen: Vec2, alt: boolean, shift = false): boolean {
     this.shift = shift;
     if (this.freeOn) return (this.free.move(this.v.toWorld(screen), alt, shift), true);
+    // Jiný nástroj nebo směr: rozkreslená šikmá čára se zahodí (nepokračuje po návratu ze starého bodu).
+    if (this.free.panel) this.free.cancel();
     const d = this.draft;
     if (!d) {
       if (!this.drawing) return false;
