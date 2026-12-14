@@ -64,7 +64,10 @@ function flatSurfaces(model: Model, room: Room, place: FlatPlace): CoveringSurfa
     return polygons.length ? [flatSurface(room, place, shape, polygons, p)] : [];
   });
   const rest = difference(whole, ownedRects(l).map(ring));
-  return [flatSurface(room, place, shape, rest), ...parts];
+  if (rest.length) return [flatSurface(room, place, shape, rest), ...parts];
+  // Díly pokryjí celou plochu: zbytek se nevytváří (výkaz bez řádku 0 m²), obvod (sokl) nese první díl.
+  const [first, ...others] = parts;
+  return first ? [{ ...first, length: place === 'floor' ? shape.perimeter : 0 }, ...others] : [];
 }
 
 function compute(model: Model, room: Room): CoveringSurface[] {

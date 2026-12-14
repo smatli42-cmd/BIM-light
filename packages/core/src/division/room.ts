@@ -77,8 +77,11 @@ export function roomParts(model: Model, room: Room): PartInfo[] {
   });
 }
 
-/** Typy úprav dílů uložených v místnosti (bez geometrie – výkazy použití, náhrada typu). */
-export const divisionTypeIds = (room: Room): (Id | null)[] =>
-  Object.values(room.coverings?.divisions ?? {}).flatMap((d) =>
-    Array.isArray(d?.parts) ? d.parts.map((p) => p.typeId) : [],
-  );
+/**
+ * Typy úprav dílů uložených v místnosti (bez geometrie – výkazy použití, náhrada typu); `walls` = jen díly
+ * líců stěn (bez podlahy a stropu, D3).
+ */
+export const divisionTypeIds = (room: Room, walls = false): (Id | null)[] =>
+  Object.entries(room.coverings?.divisions ?? {})
+    .filter(([k]) => !walls || parseFaceKey(k) !== null)
+    .flatMap(([, d]) => (Array.isArray(d?.parts) ? d.parts.map((p) => p.typeId) : []));

@@ -93,7 +93,7 @@ function wallZonesText(m: Model, r: Room): string {
   const extra = new Set<string>();
   const ids = [
     ...Object.values(r.coverings?.wallOverrides ?? {}).flatMap((z) => z.map((x) => x.typeId)),
-    ...divisionTypeIds(r),
+    ...divisionTypeIds(r, true),
   ];
   for (const id of ids) if (id && !inRoom.has(id) && m.coveringTypes[id]) extra.add(m.coveringTypes[id].name);
   return [base, extra.size ? `jen některé stěny: ${[...extra].join(', ')}` : ''].filter(Boolean).join('; ');

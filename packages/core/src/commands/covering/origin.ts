@@ -2,7 +2,7 @@
 // zarovnání typu (roh / střed / osa) pro podlahu, strop, nebo líc stěny (wallId + strana). Logicky,
 // ne souřadnicí – změna stěn a otvorů spárořez přepočítá a posun zůstane.
 import { FACE_SIDES, faceKey, type FaceSide } from '../../covering/types.ts';
-import { divisionFor } from '../../division/data.ts';
+import { divisionAt, divisionFor } from '../../division/data.ts';
 import { partAt, partKey } from '../../covering/tile-parts.ts';
 import { roomTiling, tileOriginKey, type SurfaceTiling } from '../../covering/tiles.ts';
 import type { Vec2 } from '../../geometry/index.ts';
@@ -66,7 +66,8 @@ export const coveringSetOrigin = defineCommand<{
       side: S.enumOf(FACE_SIDES, 'strana stěny (ref / opp / start / end)'),
       region: {
         type: 'string',
-        description: 'id dílu dělení ploch na líci (covering.division › parts, covering.faceZones › regions)',
+        description:
+          'id dílu dělení ploch na líci, podlaze nebo stropu (covering.division › parts, covering.faceZones › regions)',
       },
       part: { type: 'string', description: 'část líce / plochy (covering.originPoints › part)' },
       offset: { oneOf: [S.point, { type: 'null' }], description: 'posun (mm); null = zrušit' },
@@ -81,8 +82,9 @@ export const coveringSetOrigin = defineCommand<{
       if (model.elements[p.wallId]?.category !== 'wall') fail('not-found', `Stěna ${p.wallId} neexistuje`);
       if (p.region && !divisionFor(room, p.wallId, p.side).parts.some((r) => r.id === p.region))
         fail('not-found', `Díl ${p.region} na stěně neexistuje`);
-    } else if (p.wallId || p.region || p.part)
-      fail('invalid-params', 'wallId, region a part jde zadat jen u place = wall');
+    } else if (p.wallId || p.part) fail('invalid-params', 'wallId a part jde zadat jen u place = wall');
+    else if (p.region && !divisionAt(room, p.place).parts.some((r) => r.id === p.region))
+      fail('not-found', `Díl ${p.region} ${p.place === 'floor' ? 'podlahy' : 'stropu'} neexistuje`);
     if ((p.offset === undefined) === (p.at === undefined)) fail('invalid-params', 'Zadej offset, nebo at');
     const face = p.place === 'wall' ? faceKey(p.wallId as Id, p.side as FaceSide) : p.place;
     const base = p.region ? `${face}#${p.region}` : face;

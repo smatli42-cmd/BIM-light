@@ -81,7 +81,8 @@ export function originParams(o: ElevationOrigin, delta: Vec2) {
         ...(part && { part }),
         offset,
       }
-    : { roomId: o.roomId, place: o.key as 'floor' | 'ceiling', offset };
+    : // Podlaha a strop: klíč `floor` / `ceiling`, díl dělení `floor#p1` (D3).
+      { roomId: o.roomId, place: face as 'floor' | 'ceiling', ...(region && { region }), offset };
 }
 
 /** Bod výkresu → rovina plochy panelu (strop je zrcadlený). */
