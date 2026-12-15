@@ -107,7 +107,26 @@ export function filletPair(a: Picked, b: Picked, r: number, trim = true): Corner
   if (!best) return fail('invalid', 'Tvary se s tímto poloměrem nedají zaoblit – zkus menší poloměr');
   const added = r > 0 ? shapeOfSegment(minorArc(best.c, best.ta, best.tb)) : null;
   if (!trim) return { a: null, b: null, added };
-  return { a: trimTo(a.shape, best.ta, a.at), b: trimTo(b.shape, best.tb, b.at), added };
+  const x = lineCorner(ca, cb);
+  return {
+    a: trimTo(a.shape, best.ta, keepRef(best.ta, x, a.at)),
+    b: trimTo(b.shape, best.tb, keepRef(best.tb, x, b.at)),
+    added,
+  };
+}
+
+/**
+ * Bod, podle kterého se pozná ponechaná část: za bodem dotyku `t` směrem od rohu `x` (klik mezi dotykem
+ * a rohem by jinak nechal kousek u rohu – připomínka uživatele 2026-12-15). Bez rohu = místo kliknutí.
+ */
+function keepRef(t: Vec2, x: Vec2 | undefined, at: Vec2): Vec2 {
+  if (!x || dist(t, x) < 1e-9) return at;
+  return add(t, sub(t, x));
+}
+
+/** Roh dvou rovných čar (průsečík nosných přímek); jiné tvary = undefined. */
+function lineCorner(ca: Carrier, cb: Carrier): Vec2 | undefined {
+  return ca.kind === 'line' && cb.kind === 'line' ? intersect(ca, cb)[0] : undefined;
 }
 
 /** Kratší oblouk se středem c z bodu p do bodu q. */
@@ -133,7 +152,11 @@ export function chamferPair(a: Picked, b: Picked, d1: number, d2: number, trim =
   const pb = add(x, mul(dir(cb, b.at), d2));
   const added: DraftShape | null = dist(pa, pb) > 1e-9 ? { kind: 'line', a: pa, b: pb } : null;
   if (!trim) return { a: null, b: null, added };
-  return { a: trimTo(a.shape, pa, a.at), b: trimTo(b.shape, pb, b.at), added };
+  return {
+    a: trimTo(a.shape, pa, keepRef(pa, x, a.at)),
+    b: trimTo(b.shape, pb, keepRef(pb, x, b.at)),
+    added,
+  };
 }
 
 /** Jednotkové směry od průsečíku k místům kliknutí (pro zkosení úhlem). */

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { DraftShape } from '../types.ts';
 import { shapeLength } from '../path.ts';
 import { breakShape } from './break.ts';
-import { filletPair } from './fillet.ts';
+import { chamferPair, filletPair } from './fillet.ts';
 import { explodeShape, joinShapes } from './join.ts';
 import { draftCornerPoint } from './live.ts';
 import { offsetShape } from './offset.ts';
@@ -108,5 +108,19 @@ describe('pokyn uživatele 2026-12-15 / živý náhled úprav: roh dvou položek
     expect(draftCornerPoint(a, { x: 500, y: 0 }, b, { x: 1000, y: 500 })).toEqual({ x: 1000, y: 0 });
     const c = { kind: 'line' as const, a: { x: 0, y: 40 }, b: { x: 900, y: 40 } };
     expect(draftCornerPoint(a, { x: 500, y: 0 }, c, { x: 500, y: 40 })).toBeNull();
+  });
+});
+
+describe('připomínka uživatele 2026-12-15 / Zaoblit: klik blízko rohu', () => {
+  const a = { kind: 'line' as const, a: { x: 0, y: 0 }, b: { x: 1000, y: 0 } };
+  const b = { kind: 'line' as const, a: { x: 1000, y: 0 }, b: { x: 1000, y: 1000 } };
+  it('klik mezi bodem dotyku a rohem: čáry zůstanou od dotyku dál od rohu (ne kousek u rohu)', () => {
+    const r = filletPair({ shape: a, at: { x: 950, y: 0 } }, { shape: b, at: { x: 1000, y: 50 } }, 200);
+    expect(r.a).toEqual({ kind: 'line', a: { x: 0, y: 0 }, b: { x: 800, y: 0 } });
+    expect(r.b).toMatchObject({ kind: 'line', a: { x: 1000, y: 200 }, b: { x: 1000, y: 1000 } });
+  });
+  it('Zkosit stejně: klik u rohu zkrátí čáry k bodům zkosení', () => {
+    const r = chamferPair({ shape: a, at: { x: 990, y: 0 } }, { shape: b, at: { x: 1000, y: 10 } }, 100, 100);
+    expect(r.a).toEqual({ kind: 'line', a: { x: 0, y: 0 }, b: { x: 900, y: 0 } });
   });
 });
