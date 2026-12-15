@@ -13,6 +13,15 @@ import type { ToolId } from '../../interaction/types.ts';
 import { DraftToWall } from './DraftToWall.tsx';
 import { TextFields } from './TextFields.tsx';
 import { DraftNudge } from './DraftNudge.tsx';
+import { RoleField } from './LineLook.tsx';
+import { flag } from '../../flags.ts';
+
+/** Zapamatuje tloušťku a barvu pro další kreslení (jen pole, která patch mění). */
+function rememberLook(s: Session, patch: Record<string, unknown>) {
+  const d = draftDefaults(s);
+  if ('pen' in patch) d.pen = patch['pen'] as number | null;
+  if ('color' in patch) d.color = patch['color'] as string | null;
+}
 
 /** Volba metody: nástroj, který zapne, a hodnota metody ve výchozím nastavení (pole, hodnota). */
 interface Choice {
@@ -110,12 +119,21 @@ export function DraftSelection({ s }: { s: Session }) {
   if (!first) return null;
   const ids = items.map((x) => x.id);
   const upd = (patch: Record<string, unknown>) => s.run('draft.update', { draftIds: ids, ...patch });
+  // ED2: tloušťka a barva vybrané kresby se zapamatují pro další kreslení (Archicad: naposledy použité).
+  const look = (patch: Record<string, unknown>) => {
+    if (flag('ed2')) rememberLook(s, patch);
+    upd(patch);
+  };
   const h = first.shape.kind === 'hatch' ? first.shape : null;
   const title = items.length === 1 ? DRAFT_KIND_NAMES[first.shape.kind] : `2D kresba (${items.length})`;
   return (
     <Section
       title={title}
-      info="Pero určuje tloušťku podle tabulky per a měřítka; styl a pravidla ji mohou přepsat."
+      info={
+        flag('ed2')
+          ? 'Čára se kreslí v nakreslené tloušťce a barvě; styl pohledu a pravidla ji mohou jen přepsat (Podle stylu = z kategorie Kresba 2D).'
+          : 'Pero určuje tloušťku podle tabulky per a měřítka; styl a pravidla ji mohou přepsat.'
+      }
     >
       <TextFields
         items={items}
@@ -123,7 +141,8 @@ export function DraftSelection({ s }: { s: Session }) {
         {...(first.owner.kind === 'titleBlock' ? { show: (t: string) => keysToLabels(s.model, t) } : {})}
       />
       <DraftNudge s={s} items={items} />
-      <LineFields s={s} v={first} prefix="draft" on={upd} />
+      <LineFields s={s} v={first} prefix="draft" on={look} />
+      {first.owner.kind === 'block' && <RoleField role={first.role} on={(role) => upd({ role })} />}
       {h && items.every((x) => x.shape.kind === 'hatch') && <HatchFields v={h} prefix="draft" on={upd} />}
       {items.length === 1 && !isTextKind(first) && (
         <p class="muted" data-testid="draft-measure">
@@ -144,6 +163,21 @@ export function DraftSelection({ s }: { s: Session }) {
         </span>
       </label>
       {items.length === 1 && <DraftToWall s={s} d={first} />}
+      <ToBlock s={s} d={first} />
     </Section>
+  );
+}
+
+/** Vytvořit blok z výběru (ED2, příklad 4): kresba půdorysu → symbol v Knihovně 2D. */
+function ToBlock({ s, d }: { s: Session; d: DraftItem }) {
+  if (!flag('ed2') || d.owner.kind !== 'storey') return null;
+  return (
+    <button
+      data-testid="draft-to-block"
+      title="Klikni bod vložení; z vybrané kresby vznikne symbol v Knihovně 2D, kresba zůstane"
+      onClick={() => s.setTool('blockFromSelection')}
+    >
+      Vytvořit blok z výběru
+    </button>
   );
 }

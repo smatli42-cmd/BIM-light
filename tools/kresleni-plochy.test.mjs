@@ -132,3 +132,20 @@ describe('navrh-editor-2d-2 4.6: každá plocha s 2D kresbou nabízí celou sadu
     }
   });
 });
+
+// Okno Editoru 2D (ED2) nemá vlastní kreslení: blok kreslí hostitel papíru (PaperDraft – DraftEngine + motor
+// úprav ED1) a kóty vstup kót razítka. Druhá implementace by se rozešla s výkresem a půdorysem.
+describe('navrh-editor-2d-2 ED2: okno Editoru 2D kreslí stejným motorem jako výkres', () => {
+  const host = code(`${SRC}/interaction/editor2d/host.ts`);
+
+  it('navrh-editor-2d-2 ED2: hostitel okna skládá PaperDraft a BlockDims, bez vlastního DraftEngine', () => {
+    expect(host).toMatch(/new PaperDraft\(/);
+    expect(host).toMatch(/new BlockDims\(/);
+    expect(host).not.toMatch(/new DraftEngine\(|new SurfaceEdit\(/);
+  });
+
+  it('navrh-editor-2d-2 ED2: každý nástroj sady úprav má zkratku příkazového řádku', async () => {
+    const { DRAFT_EDIT_TOOLS } = await import('../apps/web/src/interaction/tools/draft-edit/toolset.ts');
+    for (const d of DRAFT_EDIT_TOOLS) expect(d.alias.length, `${d.tool}: chybí zkratka`).toBeGreaterThan(0);
+  });
+});

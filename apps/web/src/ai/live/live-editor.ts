@@ -1,7 +1,9 @@
 // Přepnutí editorů typu okna pro AI (nástroj app_editor, připomínka uživatele 2026-12-10): stejná funkce jako
-// tlačítka ⇄ v grafickém editoru a v editoru typů. Mění jen to, co program ukazuje, model ani Zpět ne.
+// tlačítka ⇄ v grafickém editoru a v editoru typů; okno Editoru 2D nad blokem (ED2). Mění jen to, co
+// program ukazuje, model ani Zpět ne.
 import type { ToolReply } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { closeEditor2D, editor2dBlock, openEditor2D } from '../../session/editor2d.ts';
 import { openCabinetEditor, windowCabinet } from '../../session/section-windows.ts';
 import { openWindowEditorKind, selectedWindowType, switchWindowEditor } from '../../session/window-state.ts';
 
@@ -16,8 +18,22 @@ function cabinetEditor(s: Session, id: unknown): ToolReply {
   return { ok: true, data: { cabinetId: windowCabinet(s, s.active) } };
 }
 
+/** Okno Editoru 2D nad blokem (ED2); editor2d-close = Hotovo. */
+function editor2d(s: Session, open: unknown, id: unknown): ToolReply {
+  if (open === 'editor2d-close') {
+    closeEditor2D(s, true);
+    return { ok: true, data: { blockId: null } };
+  }
+  if (typeof id !== 'string' || !s.model.blocks?.[id])
+    return fail('unknown-block', 'Blok nenalezen – zadej blockId (block_list).');
+  if (!openEditor2D(s, id)) return fail('flag-off', 'Okno Editoru 2D je za přepínačem ed2 (?flags=ed2).');
+  return { ok: true, data: { blockId: editor2dBlock(s) } };
+}
+
 export function liveEditor(s: Session, args: Record<string, unknown>): ToolReply {
   if (args['open'] === 'cabinet') return cabinetEditor(s, args['cabinetId']);
+  if (args['open'] === 'editor2d' || args['open'] === 'editor2d-close')
+    return editor2d(s, args['open'], args['blockId']);
   const to = TARGETS.find((t) => t === args['open']);
   if (!to) return fail('invalid', 'open: types | graphic | none');
   const given = args['typeId'];

@@ -39,6 +39,7 @@ import './styles/active-hover.css';
 import './styles/help.css';
 import './styles/ai.css';
 import './styles/icon-gallery.css';
+import './styles/editor2d.css';
 
 // Bezpečný start (základ 35b): značka „start běží“ před vykreslením, smaže se po prvním snímku.
 beginStart(location.search);

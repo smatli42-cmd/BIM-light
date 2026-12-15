@@ -1,0 +1,158 @@
+/* Okno Editoru 2D (ED2): přes celé pracovní okno pod horní lištou – nahoře název a lišta nástrojů,
+   vlevo info box, uprostřed plátno s příkazovým řádkem, vpravo panel bloku, dole F-klávesy.
+   Paleta barev čáry v info boxu (tloušťka v mm a barva u čáry, návrh -2 4.5). */
+.ed2 {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+.ed2-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.3rem 0.8rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.ed2-head > strong {
+  color: var(--heading);
+  white-space: nowrap;
+}
+.ed2-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem;
+}
+.ed2-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem;
+}
+.ed2-tools button.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.ed2-tools .elev-tools-sep {
+  width: 1px;
+  height: 2.4rem;
+  margin: 0 0.3rem;
+  background: var(--line);
+}
+.ed2-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.ed2-center {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ed2-canvas {
+  flex: 1;
+  min-height: 0;
+}
+.ed2-panel {
+  width: min(26rem, 25vw);
+  padding: 0.8rem;
+  overflow: auto;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+}
+.ed2-panel .pi-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin-bottom: 0.6rem;
+}
+.ed2-panel .pi-row input {
+  min-width: 0;
+  flex: 1;
+}
+.ed2-done {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+.ed2-cmd {
+  flex: none;
+  padding: 0.3rem 0.8rem;
+  font-family: var(--mono, monospace);
+  font-size: 1.25rem;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.ed2-cmd-log {
+  color: var(--muted);
+  min-height: 1.6rem;
+}
+.ed2-cmd-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+.ed2-cmd-prompt button {
+  padding: 0 0.5rem;
+  font: inherit;
+}
+.ed2-cmd-prompt button.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.ed2-cmd-input {
+  min-height: 1.8rem;
+}
+.ed2-caret {
+  color: var(--accent);
+}
+.ed2-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  align-items: center;
+  padding: 0.3rem 0.8rem;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.ed2-status button {
+  padding: 0.1rem 0.6rem;
+  font-size: 1.2rem;
+}
+.ed2-status button.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.ed2-zoom {
+  margin-left: auto;
+}
+.line-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  align-items: center;
+  margin: 0.4rem 0;
+}
+.line-palette .swatch {
+  display: inline-block;
+  width: 1.8rem;
+  height: 1.8rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.line-palette .swatch.on {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.line-palette input[type='color'] {
+  width: 2.4rem;
+  height: 1.8rem;
+  padding: 0;
+}

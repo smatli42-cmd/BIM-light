@@ -87,6 +87,8 @@ export type ToolId =
   | 'draftMatch'
   | 'draftMeasure'
   | 'tileOrigin'
+  // Vytvořit blok z výběru 2D kresby (ED2).
+  | 'blockFromSelection'
   | 'floorDivide'
   | 'cutoutPlace';
 

@@ -20,9 +20,20 @@ import { AppearancesPanel } from '../materials/AppearancesPanel.tsx';
 import { useSession } from '../use-session.ts';
 import { Splitter } from './Splitter.tsx';
 import { ProjectInfoPanel } from '../project-info/ProjectInfoPanel.tsx';
+import { Library2D } from '../editor2d/Library2D.tsx';
+import { flag } from '../../flags.ts';
 
 type Section =
-  'contents' | 'info' | 'layers' | 'types' | 'materials' | 'appearances' | 'hatches' | 'ai' | 'help';
+  | 'contents'
+  | 'info'
+  | 'layers'
+  | 'types'
+  | 'materials'
+  | 'appearances'
+  | 'hatches'
+  | 'library2d'
+  | 'ai'
+  | 'help';
 /** Typy se upravují ve vlastním okně Editor typů, ne v panelu. */
 const SECTIONS: [Section, IconName, string][] = [
   ['contents', 'contents', 'Obsah'],
@@ -34,6 +45,8 @@ const SECTIONS: [Section, IconName, string][] = [
   // Knihovna povrchů k přetažení na plochu ve 3D (navrh-povrchove-srafy 4.7).
   ['appearances', 'surface-pattern', 'Povrchy'],
   ['hatches', 'hatches', 'Šrafy'],
+  // Knihovna 2D – symboly Editoru 2D (ED2, přepínač ed2).
+  ['library2d', 'draft-polyline', 'Knihovna 2D'],
   ['ai', 'ai', 'AI'],
   // Nápověda (rozhodnutí 2026-11-30, návrh nápovědy 9 bod 1); otevře ji i ?napoveda=<id>.
   ['help', 'book', 'Nápověda'],
@@ -65,7 +78,7 @@ export function ContentPanel({ s }: { s: Session }) {
         </aside>
       )}
       <nav class="sections" aria-label="Sekce panelu">
-        {SECTIONS.map(([id, icon, label]) => (
+        {SECTIONS.filter(([id]) => id !== 'library2d' || flag('ed2')).map(([id, icon, label]) => (
           <IconButton
             key={id}
             icon={icon}
@@ -94,6 +107,11 @@ function SectionBody({ s, open }: { s: Session; open: Section }) {
       {open === 'materials' && <MaterialsPanel s={s} />}
       {open === 'appearances' && <AppearancesPanel s={s} />}
       {open === 'hatches' && <HatchLibrary />}
+      {open === 'library2d' && (
+        <Guard name="Knihovna 2D">
+          <Library2D s={s} />
+        </Guard>
+      )}
       {open === 'ai' && (
         <Guard name="Okno AI">
           <AiPanel s={s} />

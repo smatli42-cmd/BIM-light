@@ -28,6 +28,8 @@ import { FlagsBanner } from '../ui/safe/FlagsBanner.tsx';
 import { view3d } from '../view3d/state.ts';
 import { View3DWindow } from '../view3d/View3DWindow.tsx';
 import { useTemporaryKeys } from '../ui/use-temporary-keys.ts';
+import { Editor2D } from '../ui/editor2d/Editor2D.tsx';
+import { useEditor2DBlock } from '../ui/editor2d/use-editor2d.ts';
 
 /** Okna pohledů vedle sebe (koncepce rozhraní, část 2 E); 3D okno vpravo vedle nich. */
 function Windows({ s, controller }: { s: Session; controller: Controller }) {
@@ -61,6 +63,40 @@ function Windows({ s, controller }: { s: Session; controller: Controller }) {
   );
 }
 
+/** Pracovní okno: běžné rozložení, nebo okno Editoru 2D přes celou plochu (ED2, přepínač ed2). */
+function Workspace({ s, controller }: { s: Session; controller: Controller }) {
+  const blockId = useEditor2DBlock(s);
+  if (blockId)
+    return (
+      <Guard name="Editor 2D">
+        <Editor2D s={s} blockId={blockId} />
+      </Guard>
+    );
+  return (
+    <>
+      <Guard name="Lišta příkazů">
+        <CommandBar s={s} />
+      </Guard>
+      <div class="main">
+        <Guard name="Paleta nástrojů">
+          <ToolPalette s={s} />
+        </Guard>
+        <Guard name="Info box">
+          <InfoBox s={s} />
+        </Guard>
+        <Splitter panel="infobox" dir={1} />
+        <Windows s={s} controller={controller} />
+        <Guard name="Obsah">
+          <ContentPanel s={s} />
+        </Guard>
+      </div>
+      <Guard name="Spodní lišta">
+        <BottomBar s={s} />
+      </Guard>
+    </>
+  );
+}
+
 export function App() {
   const [boot, setBoot] = useState(startApp);
   useEffect(() => onSwap(setBoot), []);
@@ -91,25 +127,7 @@ function Shell({ boot }: { boot: Boot }) {
       <Guard name="Horní lišta">
         <AppBar s={session} />
       </Guard>
-      <Guard name="Lišta příkazů">
-        <CommandBar s={session} />
-      </Guard>
-      <div class="main">
-        <Guard name="Paleta nástrojů">
-          <ToolPalette s={session} />
-        </Guard>
-        <Guard name="Info box">
-          <InfoBox s={session} />
-        </Guard>
-        <Splitter panel="infobox" dir={1} />
-        <Windows s={session} controller={controller} />
-        <Guard name="Obsah">
-          <ContentPanel s={session} />
-        </Guard>
-      </div>
-      <Guard name="Spodní lišta">
-        <BottomBar s={session} />
-      </Guard>
+      <Workspace s={session} controller={controller} />
       <Guard name="Lekce" floating>
         <LessonGuide s={session} />
       </Guard>

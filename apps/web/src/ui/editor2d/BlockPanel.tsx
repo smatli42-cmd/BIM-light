@@ -1,0 +1,108 @@
+// Panel bloku vpravo v okně Editoru 2D (ED2): název, účel (zatím jen Symbol – ostatní přijdou s dalšími
+// etapami), jednotky, bod vložení číslem, počet položek a Hotovo / Zahodit. Každá změna = jeden příkaz.
+import {
+  BLOCK_PURPOSE_NAMES,
+  BLOCK_PURPOSES_READY,
+  BLOCK_UNITS,
+  type Block2D,
+  type BlockPurpose,
+} from '@bim-light/core';
+import type { Session } from '../../session/session.ts';
+import { NumberInput } from '../NumberInput.tsx';
+
+const UNIT_NAMES: Record<(typeof BLOCK_UNITS)[number], string> = {
+  paper: 'mm papíru (značka, symbol)',
+  model: 'mm modelu (detail, kresba ve skutečné velikosti)',
+};
+
+function Purpose({ s, b }: { s: Session; b: Block2D }) {
+  const ready = new Set<BlockPurpose>(BLOCK_PURPOSES_READY);
+  return (
+    <div class="pi-row">
+      <span class="pi-label">Účel</span>
+      <select
+        data-testid="editor2d-purpose"
+        value={b.purpose}
+        onChange={(e) => s.run('block.update', { blockId: b.id, purpose: e.currentTarget.value })}
+      >
+        {(Object.keys(BLOCK_PURPOSE_NAMES) as BlockPurpose[]).map((k) => (
+          <option key={k} value={k} disabled={!ready.has(k)}>
+            {BLOCK_PURPOSE_NAMES[k]}
+            {ready.has(k) ? '' : ' (později)'}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+function Base({ s, b }: { s: Session; b: Block2D }) {
+  const set = (x: number, y: number) => s.run('block.setBase', { blockId: b.id, point: { x, y } });
+  return (
+    <div class="pi-row">
+      <span class="pi-label">Bod vložení</span>
+      <NumberInput testid="editor2d-base-x" value={b.base.x} onSet={(v) => set(v, b.base.y)} />
+      <NumberInput testid="editor2d-base-y" value={b.base.y} onSet={(v) => set(b.base.x, v)} />
+    </div>
+  );
+}
+
+function Units({ s, b }: { s: Session; b: Block2D }) {
+  return (
+    <div class="pi-row">
+      <span class="pi-label">Jednotky</span>
+      <select
+        data-testid="editor2d-units"
+        value={b.units}
+        onChange={(e) => s.run('block.update', { blockId: b.id, units: e.currentTarget.value })}
+      >
+        {BLOCK_UNITS.map((u) => (
+          <option key={u} value={u}>
+            {UNIT_NAMES[u]}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+export function BlockPanel(p: { s: Session; b: Block2D; done: (ok: boolean) => void }) {
+  const { s, b } = p;
+  const items = Object.values(s.model.drafts).filter(
+    (d) => d.owner.kind === 'block' && d.owner.blockId === b.id,
+  ).length;
+  return (
+    <aside class="panel ed2-panel" data-testid="editor2d-panel">
+      <div class="infobox-head">
+        <strong>Blok 2D</strong>
+        <span class="muted">{BLOCK_PURPOSE_NAMES[b.purpose]}</span>
+      </div>
+      <div class="pi-row">
+        <span class="pi-label">Název</span>
+        <input
+          data-testid="editor2d-name"
+          value={b.name}
+          onChange={(e) => s.run('block.update', { blockId: b.id, name: e.currentTarget.value })}
+        />
+      </div>
+      <Purpose s={s} b={b} />
+      <Units s={s} b={b} />
+      <Base s={s} b={b} />
+      <p class="muted" data-testid="editor2d-items">
+        Položek kresby: {items}. Kóty jsou jen pomůcka okna (netisknou se).
+      </p>
+      <div class="ed2-done">
+        <button class="primary" data-testid="editor2d-done" onClick={() => p.done(true)}>
+          Hotovo
+        </button>
+        <button
+          data-testid="editor2d-discard"
+          title="Vrátí blok do stavu při otevření okna"
+          onClick={() => p.done(false)}
+        >
+          Zahodit
+        </button>
+      </div>
+    </aside>
+  );
+}

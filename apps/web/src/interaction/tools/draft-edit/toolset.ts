@@ -10,22 +10,66 @@ export interface DraftEditDef {
   readonly label: string;
   /** Příkaz jádra (popis pro propisku, základ 15). */
   readonly command: string;
+  /** Zkratky příkazového řádku Editoru 2D (AutoCAD, ED2); první je hlavní. */
+  readonly alias: readonly string[];
 }
 
 export const DRAFT_EDIT_TOOLS: readonly DraftEditDef[] = [
-  { tool: 'draftOffset', icon: 'cad-offset', label: 'Odsadit', command: 'draft.offset' },
-  { tool: 'draftFillet', icon: 'cad-fillet', label: 'Zaoblit', command: 'draft.fillet' },
-  { tool: 'draftChamfer', icon: 'cad-chamfer', label: 'Zkosit', command: 'draft.chamfer' },
-  { tool: 'draftBreak', icon: 'cad-break', label: 'Rozdělit', command: 'draft.break' },
-  { tool: 'draftJoin', icon: 'cad-join', label: 'Spojit', command: 'draft.join' },
-  { tool: 'draftExplode', icon: 'cad-explode', label: 'Rozložit', command: 'draft.explode' },
-  { tool: 'draftRotate', icon: 'cad-rotate', label: 'Otočit (i referencí)', command: 'selection.transform' },
-  { tool: 'draftScale', icon: 'cad-scale', label: 'Měřítko (i referencí)', command: 'selection.transform' },
-  { tool: 'draftStretch', icon: 'cad-stretch', label: 'Protáhnout', command: 'selection.stretch' },
-  { tool: 'draftPolar', icon: 'cad-array-polar', label: 'Polární pole', command: 'selection.copyArray' },
-  { tool: 'draftGrid', icon: 'cad-array-grid', label: 'Mřížka', command: 'selection.copyArray' },
-  { tool: 'draftMatch', icon: 'cad-match', label: 'Kopírovat vlastnosti', command: 'draft.matchProps' },
-  { tool: 'draftMeasure', icon: 'cad-measure', label: 'Měřit', command: 'draft.measure' },
+  { tool: 'draftOffset', icon: 'cad-offset', label: 'Odsadit', command: 'draft.offset', alias: ['O'] },
+  { tool: 'draftFillet', icon: 'cad-fillet', label: 'Zaoblit', command: 'draft.fillet', alias: ['F'] },
+  { tool: 'draftChamfer', icon: 'cad-chamfer', label: 'Zkosit', command: 'draft.chamfer', alias: ['CHA'] },
+  { tool: 'draftBreak', icon: 'cad-break', label: 'Rozdělit', command: 'draft.break', alias: ['BR'] },
+  { tool: 'draftJoin', icon: 'cad-join', label: 'Spojit', command: 'draft.join', alias: ['J'] },
+  { tool: 'draftExplode', icon: 'cad-explode', label: 'Rozložit', command: 'draft.explode', alias: ['X'] },
+  {
+    tool: 'draftRotate',
+    icon: 'cad-rotate',
+    label: 'Otočit (i referencí)',
+    command: 'selection.transform',
+    alias: ['RO'],
+  },
+  {
+    tool: 'draftScale',
+    icon: 'cad-scale',
+    label: 'Měřítko (i referencí)',
+    command: 'selection.transform',
+    alias: ['SC'],
+  },
+  {
+    tool: 'draftStretch',
+    icon: 'cad-stretch',
+    label: 'Protáhnout',
+    command: 'selection.stretch',
+    alias: ['S'],
+  },
+  {
+    tool: 'draftPolar',
+    icon: 'cad-array-polar',
+    label: 'Polární pole',
+    command: 'selection.copyArray',
+    alias: ['AR', 'ARRAYPOLAR'],
+  },
+  {
+    tool: 'draftGrid',
+    icon: 'cad-array-grid',
+    label: 'Mřížka',
+    command: 'selection.copyArray',
+    alias: ['ARRAYRECT'],
+  },
+  {
+    tool: 'draftMatch',
+    icon: 'cad-match',
+    label: 'Kopírovat vlastnosti',
+    command: 'draft.matchProps',
+    alias: ['MA'],
+  },
+  {
+    tool: 'draftMeasure',
+    icon: 'cad-measure',
+    label: 'Měřit',
+    command: 'draft.measure',
+    alias: ['MEA', 'DI'],
+  },
 ];
 
 export const DRAFT_EDIT_IDS: ReadonlySet<ToolId> = new Set(DRAFT_EDIT_TOOLS.map((d) => d.tool));
