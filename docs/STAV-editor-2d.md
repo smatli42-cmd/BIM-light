@@ -25,7 +25,7 @@ uživatelem 2026-12-15.
 2. **Zaoblit** bere dvě samostatné čáry / oblouky, dva sousední úseky jedné křivky, nebo volbou Křivka všechny
    rohy křivky (rohy mezi rovnými úseky; krátký úsek se přeskočí jako v AutoCADu). Čára + úsek jiné křivky
    se odmítne s hláškou (AutoCAD je nejdřív spojí – u nás Spojit). Kružnice se zaoblí bez oříznutí.
-   Poloměr si nástroj pamatuje (návrh -2, Rozhodl Code 6); R 0 = ostrý roh.
+   Poloměr se táhne kurzorem od rohu, nebo se napíše (pokyn uživatele 2026-12-15); R 0 = ostrý roh.
 3. **Rovnoběžky** se zaoblí půlkruhem na konci první čáry, který je blíž místu kliknutí; druhá čára se
    prodlouží / zkrátí k půlkruhu; zadaný poloměr se pomine (AutoCAD).
 4. **Zkosit** jen rovné úseky (AutoCAD CHAMFER); úhel se měří od první čáry.
@@ -56,3 +56,13 @@ uživatelem 2026-12-15.
     (výběr jen z kresby); sloučení do jednoho nástroje až po schválení ED1.
 16. **Spojit** nesloučí dva oblouky se stejným středem v jeden (AutoCAD ano) – zůstanou dva úseky řetězové
     čáry.
+17. **Pořadí úprav (pokyn uživatele 2026-12-15, standard-rucni-kresleni 2.13):** výběr kliky → živý náhled
+    → klik nebo číslo + Enter. Velikost podle kurzoru: Zaoblit / Zkosit vzdálenost od rohu (u volby K od
+    nejbližšího vrcholu), Odsadit vzdálenost od položky, Měřítko poměr vzdáleností od základního bodu
+    (kurzor / referenční bod), Otočit úhel od středu. Pamatuje se jen to, co myš nezadá (počet v polárním
+    poli, řady a sloupce mřížky); poloměr ani vzdálenost se nepamatují, aby nepřebily kurzor.
+18. **Výběr v úpravách:** klik přidá / ubere a zvýrazní; okno tahem nebo dvěma kliky do prázdna (zleva celé,
+    zprava i protnuté); Enter, mezerník nebo pravé tlačítko výběr ukončí. Gumová čára jen od zadaného bodu.
+19. **Ikony:** vlastní sada `ui/icons/paths-cad.ts` podle zvyklostí AutoCADu / BricsCADu / LibreCADu
+    (obrázek výsledku úpravy). Cizí ikony nepřevzaty: LibreCAD je GPL v2 (vyžadoval by GPL celé aplikace),
+    u FreeCADu je licence ikon smíšená; Autodesk je chráněný. Sadu použije i paleta Editoru 2D (ED2).

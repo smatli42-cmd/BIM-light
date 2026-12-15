@@ -30,12 +30,11 @@ export const EDITOR_2D_ED1_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-15',
   description:
-    'Úpravy 2D kresby jako v AutoCADu (přepínač ed1): tlačítka v liště úprav, v řezu, na výkrese a v ' +
-    'razítku. Každé stanoviště má popis, co na něm zkusit: Zaoblit (poloměr napiš, Enter), Zkosit, ' +
-    'Odsadit (vzdálenost, pak strana kliknutím; B = bodem), Rozdělit (dva body, Enter = v jednom), Spojit ' +
-    '(klikej čáry, Enter), Rozložit, Měřítko s referencí (R), Protáhnout (rámeček zprava doleva), polární ' +
-    'pole a mřížka, Kopírovat vlastnosti a Měřit. Esc vrací krok, Ctrl+Z vrátí úpravu. Řez A a výkres ' +
-    'mají malé rohy na Zaoblit a Odsadit.',
+    'Úpravy 2D kresby jako v CAD programech (přepínač ed1): tlačítka v liště úprav, v řezu, na výkrese a ' +
+    'v razítku. Pořadí: nejdřív vyber (klik na čáry, okno tahem), pak se tvar mění podle kurzoru a klik ' +
+    'ho dokončí – nebo napiš číslo a Enter. Zaoblit / Zkosit: dvě čáry, táhni od rohu; Odsadit: položka, ' +
+    'táhni na stranu; Otočit / Měřítko / pole: výběr, Enter, základní bod, táhni. Esc vrací krok, Ctrl+Z ' +
+    'vrátí úpravu. Řez A a výkres mají malé rohy na Zaoblit a Odsadit.',
   build(c) {
     const st = { storeyId: c.storeyId };
     // Stěna jen pro orientaci: úpravy 2D kresby ji nemění (kresba není prvek stavby).
@@ -54,15 +53,15 @@ type Pen = ReturnType<typeof pen>;
 function cornerStations({ line, draft, text }: Pen) {
   line(vec(0, 0), vec(2500, 0));
   line(vec(3000, 500), vec(3000, 2500));
-  text(vec(0, 3000), 'ZAOBLIT: klik na obě čáry, R 300');
+  text(vec(0, 3000), 'ZAOBLIT: dvě čáry, táhni od rohu');
   line(vec(8000, 0), vec(10500, 0));
   line(vec(11000, 500), vec(11000, 2500));
-  text(vec(8000, 3000), 'ZKOSIT: 300, Tab 300, Enter');
+  text(vec(8000, 3000), 'ZKOSIT: dvě čáry, táhni nebo 300');
   line(vec(16000, 0), vec(19000, 0));
   line(vec(16000, 1200), vec(19000, 1200));
   text(vec(16000, 3000), 'ROVNOBĚŽKY: Zaoblit dá půlkruh');
   draft({ kind: 'polyline', path: box(24000, 0, 27000, 2000) }, { pen: 3 });
-  text(vec(24000, 3000), 'OBDÉLNÍK: Zaoblit, K, R 200');
+  text(vec(24000, 3000), 'OBDÉLNÍK: Zaoblit, K, táhni');
 }
 
 /** Řada 2: Odsadit, Rozdělit, Spojit, Rozložit. */
@@ -72,14 +71,14 @@ function shapeStations({ line, draft, text }: Pen) {
     kind: 'polyline',
     path: path([vec(0, y), vec(1500, y), vec(1500, y + 1500), vec(3000, y + 1500)], false, [0, 1, 0, 0]),
   });
-  text(vec(0, y + 3000), 'ODSADIT: 250, klik, strana');
+  text(vec(0, y + 3000), 'ODSADIT: klik, táhni na stranu');
   draft({ kind: 'circle', center: vec(9500, y + 1000), radius: 1000 });
   line(vec(8000, y - 800), vec(11000, y - 800));
   text(vec(8000, y + 3000), 'ROZDĚLIT: kružnice dvěma body');
   line(vec(16000, y), vec(17000, y));
   line(vec(17000, y), vec(18000, y));
   line(vec(18000, y), vec(19000, y + 1000));
-  text(vec(16000, y + 3000), 'SPOJIT: klikni tři čáry, Enter');
+  text(vec(16000, y + 3000), 'SPOJIT: okno přes čáry, Enter');
   draft({ kind: 'polyline', path: box(24000, y, 26500, y + 1500) });
   text(vec(24000, y + 3000), 'ROZLOŽIT: obrys na čáry');
 }
@@ -89,7 +88,7 @@ function groupStations({ line, draft, text }: Pen) {
   const y = -12000;
   line(vec(0, y), vec(2000, y));
   line(vec(2000, y), vec(2000, y + 1000));
-  text(vec(0, y + 3000), 'MĚŘÍTKO: R, 2000 → 3000');
+  text(vec(0, y + 3000), 'MĚŘÍTKO: okno, Enter, táhni');
   draft({ kind: 'polyline', path: box(8000, y, 9500, y + 1500) });
   line(vec(9500, y + 750), vec(11000, y + 750));
   text(vec(8000, y + 3000), 'PROTÁHNOUT: rámeček vpravo');

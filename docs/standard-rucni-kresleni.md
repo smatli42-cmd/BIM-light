@@ -148,6 +148,21 @@ výchozí a jdou změnit v nastavení (jedna hodnota pro celý program, ne pro p
 Klávesy berou výkres, když je nad ním myš (katalog kreslení 2.9). Každá změna modelu je jeden příkaz
 z registru (základ 6), takže stejný výsledek dá AI jedním příkazem.
 
+### 2.13 Úpravy 2D kresby: výběr → živý náhled → klik nebo číslo (pokyn uživatele 2026-12-15)
+- **Pořadí:** nejdřív výběr kliky (u Zaoblit / Zkosit dvě čáry, u Odsadit položka, u Otočit / Měřítko / pole
+  výběr a základní bod), pak se tvar **živě mění podle kurzoru** (poloměr = vzdálenost od rohu, odsazení =
+  vzdálenost od položky, poměr = vzdálenost od základního bodu / referenční, úhel od středu). Dokončí se
+  **klikem**, nebo **napsaným číslem a Enterem**. Číslo napsané předem je zkratka, nikdy není povinné.
+- **Výběr klikem:** klik na čáru ji přidá a zvýrazní (znovu = ubere), výběr se skládá postupně; okno tahem
+  nebo dvěma kliky do prázdna podle 2.7a. Enter, mezerník nebo pravé tlačítko výběr ukončí. Žádná výběrová
+  čára (plot) ani gumová čára od kliknuté položky; gumová čára jen od zadaného bodu.
+- **Ikony podle zvyklostí CAD** (AutoCAD, BricsCAD, LibreCAD): obrázek ukazuje výsledek úpravy, jak ho
+  uživatel zná (zaoblit = roh s obloukem, oříznout = odstřižený konec, odsadit = rovnoběžky, kopírovat
+  vlastnosti = štětec, měřit = kóta). Kreslené vlastní, jedna sdílená sada `ui/icons/paths-cad.ts` pro lišty
+  ploch i paletu Editoru 2D.
+- Hlídá `apps/web/src/interaction/tools/draft-edit/ops.test.ts` (každé pole úpravy má živou hodnotu nebo
+  výchozí; ikony lišty jsou ze sady CAD) a e2e `apps/web/e2e/upravy-2d.spec.ts`.
+
 ## 3. Jak plocha schopnosti dostane
 
 Plocha **nic z části 2 neprogramuje sama**. Dodá jen:
