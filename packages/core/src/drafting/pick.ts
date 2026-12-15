@@ -7,6 +7,7 @@ import type { Model } from '../model/types.ts';
 import { chainTouchesRect, polygonTouchesRect, type Rect } from '../selection/rect.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import type { GraphicView } from '../view/types.ts';
+import { liveDimShape } from './dim2d-live.ts';
 import { visibleDrafts } from './draw.ts';
 import { keyholePolygon, segmentsPoints, shapeSegments } from './path.ts';
 import { shapeVertices } from './transform.ts';
@@ -51,7 +52,11 @@ export function draftsAt(
   tol: number,
 ): DraftHit[] {
   // Popiska nábytku se trefuje do živého textu, jako se kreslí (I1c).
-  const items = visibleDrafts(model, view, owner).map((d) => liveDraft(model, d));
+  // Kóta 2D se trefuje tam, kde je nakreslená (navázaná měří živě, ED4).
+  const items = visibleDrafts(model, view, owner).map((d) => {
+    const l = liveDraft(model, d);
+    return l.shape.kind === 'dim' ? { ...l, shape: liveDimShape(model, l) } : l;
+  });
   return draftHits(items, p, tol, viewScale(view));
 }
 

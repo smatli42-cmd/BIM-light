@@ -53,6 +53,7 @@ export function extendDraft(m: Model, d: DraftItem, pick: DraftPick, only?: read
     d.shape.kind === 'hatch' ||
     d.shape.kind === 'text' ||
     d.shape.kind === 'label' ||
+    d.shape.kind === 'dim' ||
     (d.shape.kind === 'polyline' && d.shape.path.closed)
   )
     fail('invalid', 'Prodloužit jde čára, oblouk nebo otevřená řetězová čára');

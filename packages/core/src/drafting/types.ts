@@ -102,7 +102,43 @@ export type DraftShape =
       readonly marker?: LabelMarker;
       /** Vazba na kus nábytku (I1c): text se skládá živě z jeho údajů; chybí = text je pevný. */
       readonly link?: LabelLink;
-    } & TextLook);
+    } & TextLook)
+  /**
+   * Kóta 2D kresby (ED4; AutoCAD DIMALIGNED / DIMRADIUS / DIMDIAMETER / DIMANGULAR / DIMARC): body podle druhu
+   * (drafting/dim2d.ts) – poslední je vždy poloha kótovací čáry / textu. S `refs` je kóta navázaná na kresbu
+   * (měří živě kótovaný úsek nebo bod); bez nich nebo po smazání kótovaného měří své uložené body.
+   */
+  | {
+      readonly kind: 'dim';
+      readonly dim: DraftDimKind;
+      readonly points: readonly Vec2[];
+      readonly refs?: readonly DraftDimRef[];
+      /** Přepsaný text; chybí / null = skutečná hodnota. */
+      readonly text?: string | null;
+    };
+
+/** Druh kóty 2D: zarovnaná, poloměr, průměr, úhel, délka oblouku. */
+export type DraftDimKind = 'aligned' | 'radius' | 'diameter' | 'angle' | 'arcLength';
+export const DRAFT_DIM_KINDS: readonly DraftDimKind[] = [
+  'aligned',
+  'radius',
+  'diameter',
+  'angle',
+  'arcLength',
+];
+export const DRAFT_DIM_NAMES: Readonly<Record<DraftDimKind, string>> = {
+  aligned: 'Zarovnaná kóta',
+  radius: 'Poloměr',
+  diameter: 'Průměr',
+  angle: 'Úhel',
+  arcLength: 'Délka oblouku',
+};
+
+/** Vazba kóty 2D: úsek položky (oblouk, čára), bod položky (úchyt), nebo bod vložení bloku. */
+export type DraftDimRef =
+  | { readonly draftId: Id; readonly edge: number }
+  | { readonly draftId: Id; readonly vertex: number }
+  | { readonly base: true };
 
 /** Údaj kusu nábytku v popisce (STAV-interier I1c 6). */
 export type LabelField = 'mark' | 'name' | 'size' | 'material' | 'room';
@@ -143,6 +179,7 @@ export const DRAFT_KINDS: readonly DraftKind[] = [
   'hatch',
   'text',
   'label',
+  'dim',
 ];
 
 export const DRAFT_KIND_NAMES: Readonly<Record<DraftKind, string>> = {
@@ -153,6 +190,7 @@ export const DRAFT_KIND_NAMES: Readonly<Record<DraftKind, string>> = {
   hatch: 'Šrafa',
   text: 'Text',
   label: 'Popiska',
+  dim: 'Kóta',
 };
 
 /** Položka 2D kresby (IFC IfcAnnotation). */

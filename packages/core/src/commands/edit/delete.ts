@@ -1,5 +1,6 @@
 // Příkaz: smazat výběr najednou (pravidla-interakce, kóty 12): vybrané stěny, otvory i kóty jedním krokem.
 // Parametry jsou klíče výběru `SELECTION_KEYS` (stejné jako přesun, kopie a výběr rámečkem, revize 06-4).
+import { detachDims } from '../../drafting/dim2d-live.ts';
 import type { Id } from '../../ids/index.ts';
 import { omitIds, removeDimensions, removeRooms, removeSlabOpenings } from '../../model/update.ts';
 import { sectionOf } from '../section/section.ts';
@@ -86,7 +87,8 @@ export const selectionDelete = defineCommand<Params>({
     );
     const done = deleteElements(m, [...of('wallIds'), ...of('slabIds'), ...of('roofIds'), ...of('beamIds')]);
     const lds = [...of('levelDimIds'), ...of('planLevelDimIds')];
-    const cut = { ...removeLevelDims(done, lds), drafts: omitIds(done.drafts, drafts) };
+    const kept = detachDims(removeLevelDims(done, lds), drafts);
+    const cut = { ...kept, drafts: omitIds(kept.drafts, drafts) };
     const out = drafts.length ? pruneDraftDims(cut) : cut;
     return { model: PLAIN.reduce((acc, [part, key]) => omitPart(acc, part, of(key)), out) };
   },

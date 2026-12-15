@@ -19,6 +19,7 @@ import { keyholePolygon, pathPoints, segmentsPoints, shapeSegments } from './pat
 import { draftOwnerId, type DraftItem, type DraftOwner } from './types.ts';
 import { draftLayerOf, draftOwnEffect, layerLineEffect } from './layer-line.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
+import { drawDraftDim } from './draw-dim.ts';
 import { drawDraftText } from './draw-text.ts';
 import { viewScale } from './text.ts';
 
@@ -78,6 +79,7 @@ export function drawDraft(
   // Navázaná popiska nábytku (I1c) bere text živě z kusu.
   const s = liveDraftShape(model, d.shape);
   if (s.kind === 'text' || s.kind === 'label') return drawDraftText(d, s, g, scale, ts);
+  if (s.kind === 'dim') return drawDraftDim(model, d, s, g, scale);
   if (s.kind !== 'hatch') {
     const closed = s.kind === 'circle' || (s.kind === 'polyline' && s.path.closed);
     const pts = segmentsPoints(shapeSegments(s));

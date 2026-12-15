@@ -26,6 +26,8 @@ export function scaleShape(s: DraftShape, c: Vec2, k: number): DraftShape {
       return { ...s, at: f(s.at), height: s.height * k };
     case 'label':
       return { ...s, tip: f(s.tip), elbow: f(s.elbow), height: s.height * k };
+    case 'dim':
+      return { ...s, points: s.points.map(f) };
   }
 }
 
@@ -65,5 +67,7 @@ export function stretchShape(s: DraftShape, box: StretchBox, v: Vec2): DraftShap
       return inBox(box, s.at) ? { ...s, at: add(s.at, v) } : null;
     case 'label':
       return any([s.tip, s.elbow]) ? { ...s, tip: f(s.tip), elbow: f(s.elbow) } : null;
+    case 'dim':
+      return any(s.points) ? { ...s, points: s.points.map(f) } : null;
   }
 }

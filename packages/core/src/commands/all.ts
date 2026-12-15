@@ -108,6 +108,9 @@ import { SECTION_COMMANDS } from './section/all.ts';
 import { ELECTRO_COMMANDS } from './electro/all.ts';
 import { PROJECT_COMMANDS } from './project/all.ts';
 import { DRAFT_COMMANDS } from './draft/draft.ts';
+import { DRAFT_SHAPE_COMMANDS } from './draft/draw-shapes.ts';
+import { DRAFT_TANGENT_COMMANDS } from './draft/draw-tangent.ts';
+import { DRAFT_DIM_COMMANDS } from './draft/dims.ts';
 import { BLOCK_COMMANDS } from './block/all.ts';
 import { ANNOTATION_LAYER_COMMANDS } from './view/annotation-layers.ts';
 import { SHEET_COMMANDS } from './sheet/all.ts';
@@ -194,6 +197,10 @@ export const CORE_COMMANDS = [
   ...WINDOW_COMMANDS,
   ...ROOF_WINDOW_COMMANDS,
   ...DRAFT_COMMANDS,
+  // Kreslení ED3 (docs/STAV-editor-2d.md).
+  ...DRAFT_SHAPE_COMMANDS,
+  ...DRAFT_TANGENT_COMMANDS,
+  ...DRAFT_DIM_COMMANDS,
   ...BLOCK_COMMANDS,
   ...ANNOTATION_LAYER_COMMANDS,
   ...OPENING_COMMANDS,

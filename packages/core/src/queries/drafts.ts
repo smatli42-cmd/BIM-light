@@ -4,12 +4,23 @@ import { hatchArea, shapeLength } from '../drafting/path.ts';
 import { shapeVertices } from '../drafting/transform.ts';
 import { measurePoints, measureShape } from '../drafting/ops/measure.ts';
 import type { Vec2 } from '../geometry/index.ts';
-import { DRAFT_KIND_NAMES } from '../drafting/types.ts';
+import { DRAFT_KIND_NAMES, type DraftItem } from '../drafting/types.ts';
+import { dimText, dimValue } from '../drafting/dim2d.ts';
+import { liveDimPoints } from '../drafting/dim2d-live.ts';
+import type { Model } from '../model/types.ts';
 import { liveDraft } from '../furniture/label.ts';
 import type { Id } from '../ids/index.ts';
 import { defineQuery } from './types.ts';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
+
+/** Kóta 2D (ED4): živá hodnota (mm, u úhlu °), text a zda je navázaná. */
+function dimInfo(m: Model, d: DraftItem) {
+  const s = d.shape;
+  if (s.kind !== 'dim') return {};
+  const value = Math.round(dimValue(s.dim, liveDimPoints(m, d, s)) * 100) / 100;
+  return { value, text: dimText(s.dim, value, s.text), linked: !!s.refs?.length };
+}
 
 export const draftList = defineQuery<{ storeyId?: Id; sectionId?: Id }, unknown>({
   name: 'draft.list',
@@ -18,7 +29,7 @@ export const draftList = defineQuery<{ storeyId?: Id; sectionId?: Id }, unknown>
     'Položky 2D kresby (volitelně jen storeyId = půdorys podlaží, nebo sectionId = řez): id, kind (line, ' +
     'polyline, arc, circle, hatch), name, owner, shape (souřadnice v mm), vertices (úchyty pro ' +
     'draft.setVertex), length (délka / obvod), area (u šrafy bez ostrůvků, m²), pen, lineType, color, ' +
-    'annotationLayerId, locked. Popiska nábytku (shape.link) má text živě z údajů kusu.',
+    'annotationLayerId, locked; kóta 2D (kind dim) navíc value (mm / °), text a linked (navázaná). Popiska nábytku (shape.link) má text živě z údajů kusu.',
   group: 'Kresba 2D',
   params: S.object({ storeyId: S.id, sectionId: S.id }, []),
   run: (m, p) =>
@@ -39,6 +50,7 @@ export const draftList = defineQuery<{ storeyId?: Id; sectionId?: Id }, unknown>
         vertices: shapeVertices(d.shape).map((q) => ({ x: r1(q.x), y: r1(q.y) })),
         length: r1(shapeLength(d.shape)),
         ...(d.shape.kind === 'hatch' && { area: Math.round(hatchArea(d.shape) / 1e4) / 100 }),
+        ...dimInfo(m, d),
       })),
 });
 

@@ -1,6 +1,7 @@
 // Výběr jen z 2D kresby (ED1, Rozhodl Code 1 v STAV-editor-2d): otočení, zrcadlení, měřítko, polární pole
 // a mřížka v souřadnicích vlastníka kresby (půdorys, řez, výkres, razítko) – stejně na každé ploše. Smíšený
 // výběr jde dál společnou službou K1 (shape-registry.ts) v půdorysu.
+import { bakeDim, relinkCopies } from '../../drafting/dim2d-live.ts';
 import { mapShape } from '../../drafting/transform.ts';
 import type { DraftItem, DraftShape } from '../../drafting/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
@@ -44,13 +45,16 @@ export function mapDrafts(
     }
     return { model: m, created };
   }
-  for (const f of maps)
-    for (const id of ids) {
-      const d = draftOf(model, id);
-      const c = { ...d, id: ctx.newId(), locked: false, shape: f(d.shape) };
+  for (const f of maps) {
+    const batch = ids.map((id) => {
+      const d = bakeDim(model, draftOf(model, id));
+      return { ...d, id: ctx.newId(), locked: false, shape: f(d.shape) };
+    });
+    for (const c of relinkCopies(batch, new Map(ids.map((id, k) => [id, batch[k]?.id ?? id])))) {
       m = putDraft(m, c);
       created.push(c.id);
     }
+  }
   return { model: m, created };
 }
 

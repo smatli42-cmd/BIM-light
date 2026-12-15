@@ -45,6 +45,8 @@ export function mapShape(s: DraftShape, f: PointMap, mirrored: boolean): DraftSh
       return { ...s, at: f(s.at) };
     case 'label':
       return { ...s, tip: f(s.tip), elbow: f(s.elbow) };
+    case 'dim':
+      return { ...s, points: s.points.map(f) };
   }
 }
 
@@ -68,6 +70,8 @@ export function shapeVertices(s: DraftShape): Vec2[] {
       return [s.at];
     case 'label':
       return [s.tip, s.elbow];
+    case 'dim':
+      return [...s.points];
   }
 }
 
@@ -106,5 +110,7 @@ export function withVertex(s: DraftShape, index: number, to: Vec2): DraftShape {
       return { ...s, at: to };
     case 'label':
       return index === 0 ? { ...s, tip: to } : { ...s, elbow: to };
+    case 'dim':
+      return { ...s, points: set(s.points, index) };
   }
 }

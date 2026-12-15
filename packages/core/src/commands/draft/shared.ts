@@ -24,6 +24,8 @@ import { LINE_TYPES } from '../../style/types.ts';
 import { activeAnnotationLayer } from '../../view/effective.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { fail } from '../types.ts';
+import { DIM_SHAPE_SCHEMA } from './dim-schema.ts';
+import { DIM_POINTS } from '../../drafting/dim2d.ts';
 
 export const draftOf = (m: Model, id: Id): DraftItem =>
   m.drafts[id] ?? fail('not-found', `Položka 2D kresby ${id} neexistuje`);
@@ -46,6 +48,8 @@ function checkShape(s: DraftShape) {
   if ((s.kind === 'text' || s.kind === 'label') && !s.text.trim()) fail('invalid', 'Text je prázdný');
   if ((s.kind === 'text' || s.kind === 'label') && !(s.height >= 1 && s.height <= 20))
     fail('invalid', 'Výška písma 1–20 mm na papíře');
+  if (s.kind === 'dim' && s.points.length !== DIM_POINTS[s.dim])
+    fail('invalid', `Kóta ${s.dim} potřebuje ${DIM_POINTS[s.dim]} body`);
   if (s.kind === 'hatch') {
     if (!s.boundary.closed) fail('invalid', 'Obrys šrafy musí být uzavřený');
     checkPath(s.boundary, 3, 'Obrys šrafy');
@@ -176,7 +180,7 @@ export const SHAPE_SCHEMA: JsonSchema = {
     'null = jen výplň, hatchPen, fillColor nebo null, outline = kreslit obrys), text (at = vložný bod vlevo, ' +
     'text, height = výška písma v mm na papíře, výchozí ze stylu pohledu, align left / center / right), ' +
     'label = popiska (tip = hrot, elbow = zalomení, text nad vodorovnou poličkou, height, textColor = barva ' +
-    'textu, marker dot / arrow / none, link = popiska nábytku: text živě z údajů kusu – text pak může být prázdný). Text i popiska: font (rodina písma, null = písmo stylu), bold, italic',
+    'textu, marker dot / arrow / none, dim = kóta 2D (ED4), link = popiska nábytku: text živě z údajů kusu – text pak může být prázdný). Text i popiska: font (rodina písma, null = písmo stylu), bold, italic',
   oneOf: [
     S.object({ kind: kind('line', 'čára'), a: S.point, b: S.point }, ['kind', 'a', 'b']),
     S.object({ kind: kind('polyline', 'řetězová čára'), path: PATH }, ['kind', 'path']),
@@ -233,6 +237,7 @@ export const SHAPE_SCHEMA: JsonSchema = {
       },
       ['kind', 'tip', 'elbow', 'text'],
     ),
+    DIM_SHAPE_SCHEMA,
   ],
 };
 

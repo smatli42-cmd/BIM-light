@@ -19,6 +19,7 @@ import type { LineType } from '../../style/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { pruneDraftDims } from './prune.ts';
+import { detachDims } from '../../drafting/dim2d-live.ts';
 import { draftOffset } from './ops-offset.ts';
 import { draftChamfer, draftFillet } from './ops-corner.ts';
 import { DRAFT_OPS_SPLIT } from './ops-split.ts';
@@ -206,7 +207,8 @@ export const draftDelete = defineCommand<{ draftIds: Id[] }>({
   run(model, p) {
     for (const id of p.draftIds)
       if (draftOf(model, id).locked) fail('lock-violation', '2D kresba je zamčená');
-    return { model: pruneDraftDims({ ...model, drafts: omitIds(model.drafts, p.draftIds) }) };
+    const kept = detachDims(model, p.draftIds);
+    return { model: pruneDraftDims({ ...kept, drafts: omitIds(kept.drafts, p.draftIds) }) };
   },
 });
 

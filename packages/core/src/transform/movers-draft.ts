@@ -4,6 +4,7 @@
 // nemění (leží v jiné rovině). Zamčenou položku nejde posunout ani otočit (základ 28).
 import { fail } from '../commands/types.ts';
 import { draftOf } from '../commands/draft/shared.ts';
+import { bakeDim, relinkCopies } from '../drafting/dim2d-live.ts';
 import { mapShape, shapeVertices, translateShape } from '../drafting/transform.ts';
 import type { DraftItem } from '../drafting/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -45,13 +46,20 @@ export const draftMover: Mover = {
       ids.map((id) => shifted(model, unlocked(draftOf(model, id)), v)),
     ),
   copy(model, ids, vs, ctx, maps) {
-    const copies = vs.flatMap((v, i) =>
-      ids.map((id) => {
-        const c = { ...shifted(model, draftOf(model, id), v), id: ctx.newId(), locked: false };
+    const copies = vs.flatMap((v, i) => {
+      const map = new Map<string, string>();
+      const batch = ids.map((id) => {
+        const c = {
+          ...shifted(model, bakeDim(model, draftOf(model, id)), v),
+          id: ctx.newId(),
+          locked: false,
+        };
         maps[i]?.set(id, c.id);
+        map.set(id, c.id);
         return c;
-      }),
-    );
+      });
+      return relinkCopies(batch, map);
+    });
     return { model: putDrafts(model, copies), created: copies.map((d) => d.id) };
   },
   grips: (model, id) => grips(draftOf(model, id)),
@@ -69,9 +77,10 @@ export const draftShaper: Shaper = {
       }),
     ),
   copy(model, ids, ts, ctx, maps) {
-    const copies = ts.flatMap((t, i) =>
-      ids.flatMap((id) => {
-        const d = draftOf(model, id);
+    const copies = ts.flatMap((t, i) => {
+      const map = new Map<string, string>();
+      const batch = ids.flatMap((id) => {
+        const d = bakeDim(model, draftOf(model, id));
         if (d.owner.kind !== 'storey') return [];
         const c = {
           ...d,
@@ -80,9 +89,11 @@ export const draftShaper: Shaper = {
           shape: mapShape(d.shape, (p) => mapPt(t, p), t.mirrored),
         };
         maps[i]?.set(id, c.id);
+        map.set(id, c.id);
         return [c];
-      }),
-    );
+      });
+      return relinkCopies(batch, map);
+    });
     return { model: putDrafts(model, copies), created: copies.map((d) => d.id) };
   },
 };

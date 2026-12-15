@@ -2,6 +2,7 @@
 // kresba, výběr, přichytávání i Prodloužit / Oříznout. Kružnice = dva půloblouky (bulge 1).
 import { arcData, tessellate, type Path } from '../geometry/index.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import { dimLayout } from './dim2d.ts';
 import type { DraftPath, DraftShape } from './types.ts';
 
 const polar = (c: Vec2, r: number, a: number): Vec2 => ({
@@ -55,6 +56,9 @@ export function shapeSegments(s: DraftShape): Path[] {
       return [];
     case 'label':
       return [{ kind: 'line', start: s.tip, end: s.elbow }];
+    // Kóta 2D (ED4): čáry kóty z uložených bodů (výběr, přichycení); oblasti šrafy ji nepočítají.
+    case 'dim':
+      return [...(dimLayout(s.dim, s.points)?.lines ?? [])];
   }
 }
 
