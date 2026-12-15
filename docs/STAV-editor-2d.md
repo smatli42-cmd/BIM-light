@@ -66,3 +66,41 @@ uživatelem 2026-12-15.
 19. **Ikony:** vlastní sada `ui/icons/paths-cad.ts` podle zvyklostí AutoCADu / BricsCADu / LibreCADu
     (obrázek výsledku úpravy). Cizí ikony nepřevzaty: LibreCAD je GPL v2 (vyžadoval by GPL celé aplikace),
     u FreeCADu je licence ikon smíšená; Autodesk je chráněný. Sadu použije i paleta Editoru 2D (ED2).
+
+## ED2 – Okno Editor 2D a blok (přepínač `?flags=ed2`, ukázka `?ukazka=ed2`, náhled `nahledy/ed2`)
+
+Mění formát dat (`model.blocks`, vlastník kresby `block`, `pen: null` = Podle stylu, `role`; SCHEMA 111),
+proto náhled, ne `auto/`.
+
+### Akceptační list (z návrhu `-2`, ED2)
+1. Knihovna 2D › Nový symbol → okno přes celé pracovní okno, zoom kolečkem, nástroje ED1 i kreslení;
+   Hotovo zavře (jeden krok Zpět), Zahodit vrátí stav při otevření.
+2. Bod vložení klikem nebo číslem; úchop „bod vložení“; kóta od bodu vložení k rohu, přepis 120 → 150 posune roh.
+3. `O` Enter → Odsadit s výzvou „Vzdálenost <10>“ a volbami ke kliknutí; `F` Enter → Zaoblit; F8 ortho, F3 přichycení.
+4. Půdorys › vybrat kresbu › Vytvořit blok z výběru › bod vložení → symbol, kresba v půdorysu zůstane.
+5. Okno nad 8 m kresbou recepce: celek i detail 1 mm (zoom 0,02–200 px/mm).
+6. Čára 0,5 mm červená z info boxu → stejně v Editoru 2D, půdorysu i na výkrese; „vše šedě“ ji přebarví a grafika
+   řekne proč; „Podle stylu“ vrátí dnešní chování.
+7. Skutečná tloušťka čar vypnutá → vlasové čáry v půdorysu, řezu, na výkrese, ve výkresu obkladu i v Editoru 2D.
+
+### Rozhodl Code (k potvrzení)
+20. **Jeden hostitel:** okno Editoru 2D kreslí hostitelem papíru (`PaperDraft`, vlastník blok) a kóty vstupem
+    kót razítka (rám = razítko nebo blok); hlídač `tools/kresleni-plochy.test.mjs`. Plocha tvarů A3a se nepřebírá
+    celá – jen výřez se zoomem 0,02–200 px/mm.
+21. **Blok** je zatím jen kresba + bod vložení + pomocné kóty; účel hotový jen Symbol (ostatní v seznamu
+    „později“). Jednotky: mm papíru (symbol) nebo mm modelu (blok z půdorysu / řezu). Vytvořit blok z výběru
+    kresbu posune tak, že bod vložení je 0,0; originál zůstane (vkládání až ED6).
+22. **Tloušťka v mm** je dál číslo pera řady ISO 128 (základ 32) – info box ukazuje mm, ne číslo pera; „Podle
+    stylu“ = `pen: null` (pero kategorie Kresba 2D). Výchozí barva nových čar = automatická černá (na tmavém
+    papíru bílá), ne pevná `#000`. Nová kresba s ed2 začíná 0,25 mm; poslední volba tloušťky a barvy se pamatuje.
+23. **Role čar** (Obrys, Vnitřní, Zakrytá, Výplň, Pomocná, Text, Podle vložení) jsou jen volitelný štítek
+    v bloku; jejich účinek (pomocná se netiskne, podle vložení) přijde s ED6 / ED7.
+24. **Příkazový řádek:** písmena jdou nejdřív do voleb aktivního nástroje (AutoCAD), jinak do řádku; Enter
+    i mezerník spustí, prázdný zopakuje. Bod vložení číslem „x;y“ (středník, ne čárka – desetinná čárka).
+    Přesunout / Kopírovat / Zrcadlit (`M`, `CO`, `MI`) zatím nejsou – kresba se přesouvá tahem; přijdou s ED3.
+25. **F-klávesy platí v celém programu** (přepínač ed2): F8 obrací Shift (ortho), F10 vypne polární úhly
+    (v řezu jen ortho), F7 zapne rastr půdorysu (poslední rozteč, jinak 100 mm), v okně Editoru 2D jemný rastr
+    1 mm papíru / 10 mm modelu.
+26. **Hotovo / Zahodit** jako režim úprav skupiny: Hotovo sloučí změny v okně do kroku Zpět „Upravit blok“,
+    Zahodit vrátí model do stavu při otevření (nový symbol z Knihovny zůstane prázdný). AI otevírá okno
+    `app.editor {open: 'editor2d', blockId}`.

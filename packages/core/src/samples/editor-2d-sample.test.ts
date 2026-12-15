@@ -12,3 +12,18 @@ it('navrh-editor-2d-2 ED1 / ukázka ed1: stanoviště s popisy, kresba v půdory
   expect(drafts.filter((d) => d.shape.kind === 'text').length).toBeGreaterThanOrEqual(12);
   expect(drafts.some((d) => d.shape.kind === 'circle')).toBe(true);
 });
+
+it('navrh-editor-2d-2 ED2 / ukázka ed2: symbol Umyvadlo s kótou od bodu vložení, blok Recepce 8 m, červená čára', () => {
+  const m = buildSample(findSample('ed2')!, sequentialIds());
+  const blocks = Object.values(m.blocks);
+  expect(blocks.map((b) => b.name).sort()).toEqual(['Recepce', 'Umyvadlo']);
+  const wash = blocks.find((b) => b.name === 'Umyvadlo')!;
+  expect(Object.values(wash.dims ?? {})[0]?.a).toEqual({ kind: 'base' });
+  const desk = blocks.find((b) => b.name === 'Recepce')!;
+  expect(desk.units).toBe('model');
+  const deskItems = Object.values(m.drafts).filter(
+    (d) => d.owner.kind === 'block' && d.owner.blockId === desk.id,
+  );
+  expect(deskItems.length).toBeGreaterThanOrEqual(10);
+  expect(Object.values(m.drafts).some((d) => d.pen === 5 && d.color === '#d32f2f')).toBe(true);
+});
