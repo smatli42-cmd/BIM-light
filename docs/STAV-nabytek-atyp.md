@@ -133,3 +133,49 @@ scénář AI `ai/scenario-atyp-a2.test.ts`, ukázka `samples/atyp-a2-sample.test
    středu čela ven s otevřeným hrotem (položka `cabinet.drawerArrow`, tenké plné pero 1) – kreslí se jako
    otevírání dvířek ve všech stylech a podrobnostech; zásuvky nad sebou = jedna značka. Oblouk dvířek u čela
    zásuvky odpadl. Test `cabinet/drawer-plan-mark.test.ts`.
+
+## A3a – editor profilu a knihovna profilů (náhled `nahledy/atyp-a3a`, čeká na schválení)
+
+A3 rozdělena na **A3a** (editor profilu, knihovna profilů, značka předmětu na stejné ploše, vlastní profil
+šatní tyče), **A3b** (dílec z obrysu, profil hran, profilový dílec) a **A3c** (styly čel). Formát dat se mění
+(`model.profiles`, `SpaceRail.profile`) → SCHEMA 110 → 111, krok migrace bez převodu (vývojová fáze), proto
+náhled. Přepínač `atyp-a3a` (editor profilu, sekce Profily v pravém panelu, volba Profil u tyče, editor značky
+na nové ploše). Ukázka `?flags=atyp-a3a&ukazka=atyp-a3a`, nápověda `prvky/nabytek.md` › Atyp: profily.
+Jádro `packages/core/src/profile/`, příkazy `profile.create / update / duplicate / toDrawn / delete /
+addRing / removeRing / setVertex / addDim / deleteDim / setDimValue`, dotaz `profile.list`, `cabinet.setRails
+› profileId`. Plocha `apps/web/src/interaction/shape-surface/` (služba interaction, motor 2D kresby),
+UI `ui/shape-editor/`, `ui/profile/`. Testy `profile/atyp-a3a*.test.ts`, `item/symbol-draft.test.ts`,
+`ai/scenario-atyp-a3a.test.ts`, `samples/atyp-a3a-sample.test.ts`, e2e `apps/web/e2e/atyp-a3a.spec.ts`.
+
+### Akceptační list (z návrhu kap. 5 A3, body 1, 6, 7, 8)
+
+1. Vlys 70 × 20 s drážkou 8 × 10 (šablona nebo nakreslený) – přepis celkové kóty 70 → 60 tvar natáhne,
+   drážka zůstane 8 × 10; uloží se jako profil „Vlys 60“.
+2. Obrys lomenou čarou: ortho / úhly, přichycení, vodítka, délka číslem + Enter, klik na první bod uzavře;
+   tvar uvnitř = otvor; jedna akce = jeden krok Zpět.
+3. Řídicí kóta mezi dvěma vrcholy: přepis čísla natáhne tvar; kótu jde vybrat a smazat (Delete).
+4. Parametrický profil (trubka, jekl, ovál …) se mění čísly; převod na kreslený.
+5. Šatní tyč s vlastním profilem z knihovny; výpis kování nese název profilu, rozměr tyče podle profilu.
+6. Používaný profil smazat nejde (hláška s místy použití).
+7. Editor značky předmětu kreslí na stejné ploše (s přepínačem; po zapnutí zmizí výjimka RK5).
+8. AI: totéž příkazy z registru, dotaz `profile.list` (knihovna, šablony, obrys, kóty s hodnotou, použití).
+
+### Rozhodl Code (k potvrzení)
+
+1. **Rozdělení A3** na A3a / A3b / A3c (každá vlastní náhled); přepínač `atyp-a3a` (v návrhu `atyp-profily`).
+2. **Profil = knihovna projektu** `model.profiles` (id, název, tvar parametrický nebo kreslený, bod vložení,
+   řídicí kóty). Prvek drží **kopii** (u tyče id, název, šířka, výška – základ 21); úprava profilu kopie
+   srovná. Šablony (ovál 30 × 15, kulatina 25, trubka 25, jekl 40 × 40 a 60 × 30, pásovina 40 × 8, vlys
+   70 × 20) jsou v kódu, do projektu se kopírují.
+3. **Kreslený obrys** = vnější obrys + otvory (body s vyboulením oblouků). První uzavřený tvar je obrys, tvar
+   uvnitř otvor, tvar kolem obrysu obrys nahradí, protínající tvar se odmítne s hláškou.
+4. **Řídicí kóta natahuje** jako protažení v Revitu: posunou se vrcholy za středem kóty na straně druhého
+   bodu; celková šířka / výška podle krajních vrcholů. Převrácení tvaru se odmítne.
+5. **Enter po napsané délce / úhlu potvrdí bod** a řetěz pokračuje (dřív Enter řetěz ukončil); bez čísla
+   Enter dál ukončí. Platí i pro lomenou čáru v půdorysu (stejný motor kresby). Po Enteru zůstanou hotové
+   úseky vidět.
+6. **Plocha 2D tvarů** je jedna (`interaction/shape-surface`) – nástroj kreslení je motor 2D kresby
+   (DraftEngine) s vlastním uložením; profil i značka předmětu jen dodají „dokument“ (tvary, kóty, uložení).
+   Značka se na ploše kreslí s osou y nahoru (zrcadlení soustavy značky).
+7. **Profily hran** (R3, R10, fazeta, nos) a styly čel až s A3b / A3c.
+8. Sekce **Profily** v pravém panelu (ikona nosníku) otevře plovoucí okno knihovny s editorem.

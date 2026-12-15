@@ -293,6 +293,21 @@ Ukázka [atyp A2](ukazka:atyp-a2).
   („pant na příčce chybí“), dvířka přes příčku, zásuvky přes dvě přihrádky (výsuv podle přihrádky, kterou
   čelo víc překrývá). Odškrtnutí přepínače se zeptá – ruční dělení čel se ztratí.
 
+## Atyp: profily
+
+Ukázka [atyp A3a](ukazka:atyp-a3a).
+
+**Profil** je průřez (tyče, lišty, vlysu) uložený v knihovně projektu; prvek si z něj bere kopii rozměrů.
+Otevři ho v pravém panelu › **Profily**. *Nový ▾* založí profil ze šablony (ovál, kulatina, trubka, jekl,
+pásovina, vlys), z parametrů nebo prázdný. Parametrický profil mění rozměry čísly; *Převést na kreslený*
+z něj udělá obrys, který jde dál kreslit. Kreslí se na ploše se stejným ovládáním jako půdorys (úhly,
+přichycení, vodítka, délka a úhel číslem + Enter, Esc, Backspace): první uzavřený tvar je **obrys**, tvar
+uvnitř je **otvor**. Vrchol táhni myší; **kóta** mezi dvěma body je řídicí – klik na číslo a přepsání
+natáhne tvar (posune se polovina tvaru za středem kóty, jako protažení v Revitu). Celková šířka a výška se
+přepisují stejně. *Bod vložení* určuje, kterým bodem se profil vkládá. Šatní tyč v editoru skříně má volbu
+**Profil** (`profile.create`, `addRing`, `addDim`, `setDimValue`, `cabinet.setRails › profileId`). Na stejné
+ploše se kreslí i **značka předmětu**.
+
 ## Pracovní deska
 
 **Pracovní deska** je samostatný prvek přes víc skříněk (kuchyňská linka, deska do L). Obrys a výšku bere ze
