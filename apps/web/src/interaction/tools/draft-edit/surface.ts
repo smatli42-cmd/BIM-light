@@ -27,6 +27,8 @@ export class SurfaceEdit {
    * pokyn uživatele 2026-12-15). V úpravách zvýrazňuje motor úprav sám (marked).
    */
   rollover: Id | null = null;
+  /** Nástroj, ve kterém se rollover zjistil (po změně nástroje staré zvýraznění nesvítí). */
+  private rolloverTool: unknown = null;
 
   constructor(
     private readonly s: Session,
@@ -64,7 +66,11 @@ export class SurfaceEdit {
   move(p: Vec2, shift: boolean, alt: boolean): boolean {
     const t = this.tool;
     // Ve Výběru se jen zvýrazní položka pod kurzorem; událost jde dál (false).
-    if (!t) return ((this.rollover = rolloverOn(this.s) ? this.host().pick(p) : null), false);
+    if (!t) {
+      this.rolloverTool = this.s.tool;
+      this.rollover = rolloverOn(this.s) ? this.host().pick(p) : null;
+      return false;
+    }
     active = () => this.hint;
     t.move(p, shift, alt);
     return true;
@@ -101,7 +107,8 @@ export class SurfaceEdit {
 
   /** Zvýrazněná položka pod kurzorem ve Výběru (bez bodů a pomocných čar). */
   private rolloverPreview() {
-    const d = this.rollover && rolloverOn(this.s) ? this.s.model.drafts[this.rollover] : undefined;
+    const same = this.rolloverTool === this.s.tool;
+    const d = same && this.rollover && rolloverOn(this.s) ? this.s.model.drafts[this.rollover] : undefined;
     return d ? { drafts: [d], markers: [], lines: [], cur: null, label: null } : null;
   }
 

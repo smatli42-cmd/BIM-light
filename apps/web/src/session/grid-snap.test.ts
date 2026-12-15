@@ -31,6 +31,13 @@ describe('standard-rucni-kresleni 2.10: rastr F7, krok rastru F9 a úchop objekt
     expect(s.snap({ x: 1040, y: 2960 }).point).toEqual({ x: 1000, y: 3000 });
   });
 
+  it('standard-rucni-kresleni 2.10: F3 vypnutý nevypne ortho F8 (kontrola rozdílu)', () => {
+    const s = plan(1);
+    s.screen = { ...s.screen, snap: false, ortho: true };
+    const r = s.snap({ x: 1000, y: 130 }, { from: { x: 0, y: 0 } });
+    expect(r.point.y).toBeCloseTo(0, 6);
+  });
+
   it('standard-rucni-kresleni 2.10: F3, F7 a F9 jsou tři různé volby ve stavové liště', () => {
     expect(FKEYS.map((d) => d.key)).toEqual(['F3', 'F7', 'F8', 'F9', 'F10', 'F11']);
     expect(FKEYS.find((d) => d.key === 'F9')?.label).toBe('Krok rastru');

@@ -47,7 +47,6 @@ function rayPaths(drafts: readonly SnapDraft[], outlines: readonly SnapOutline[]
 /** Přichytí bod; `geoms` lze předat předpočítané (výkon při pohybu myši). */
 export function resolveSnap(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOptions): SnapResult {
   if (o.disabled) return { point: raw, snap: null, guides: [] };
-  if (o.noObjects) return (o.gridLock && gridNode(raw, o)) || { point: raw, snap: null, guides: [] };
   const from = o.from ?? null;
   const outlines = o.outlines ?? [];
   const ray = {
@@ -55,9 +54,12 @@ export function resolveSnap(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOp
     orthoOnly: o.orthoOnly ?? false,
     step: o.angleStep,
     edgeDirs: o.edgeDirs,
-    paths: from ? rayPaths(o.drafts ?? [], outlines) : [],
+    paths: from && !o.noObjects ? rayPaths(o.drafts ?? [], outlines) : [],
   };
-  const list = snapCandidates(geoms, raw, o.tolerance, from, ray, extraCandidates(geoms, raw, o));
+  // F3 vypnutý (ED2): bez bodů prvků; ortho, polární úhly, krok rastru a zaokrouhlení platí dál.
+  const list = o.noObjects
+    ? []
+    : snapCandidates(geoms, raw, o.tolerance, from, ray, extraCandidates(geoms, raw, o));
   if (list.length) {
     const i = (((o.cycle ?? 0) % list.length) + list.length) % list.length;
     const c = list[i];
@@ -77,14 +79,16 @@ export function resolveSnap(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOp
   }
   const node = gridNode(raw, o);
   if (node) return node;
-  const corners = [
-    ...outlineCorners(geoms),
-    ...outlinePoints(outlines),
-    ...draftPoints(o.drafts ?? []),
-    ...(o.points ?? []),
-    ...(o.guidePoints ?? []),
-    ...(o.trace ? traceCorners(o.trace) : []),
-  ];
+  const corners = o.noObjects
+    ? []
+    : [
+        ...outlineCorners(geoms),
+        ...outlinePoints(outlines),
+        ...draftPoints(o.drafts ?? []),
+        ...(o.points ?? []),
+        ...(o.guidePoints ?? []),
+        ...(o.trace ? traceCorners(o.trace) : []),
+      ];
   if (from && (o.polar !== false || o.orthoOnly)) {
     const steps = {
       ...(o.angleStep && { step: o.angleStep }),

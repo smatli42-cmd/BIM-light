@@ -37,6 +37,14 @@ describe(`${T}: čára pod kurzorem se zvýrazní dřív, než se klikne`, () =>
     expect(lit()).toEqual([]);
   });
 
+  it(`${T}: po změně nástroje staré zvýraznění nesvítí (kontrola rozdílu)`, () => {
+    const { s, h, scr, lit } = setup();
+    h.move(scr({ x: 10, y: 15 }), false, false);
+    s.setTool('draftLine');
+    s.setTool('select');
+    expect(lit()).toEqual([]);
+  });
+
   it(`${T}: po kliknutí zůstane vybraná a Shift+klik přidá další`, () => {
     const { s, a, b, h, scr } = setup();
     h.down(scr({ x: 10, y: 15 }), 0, false, false);

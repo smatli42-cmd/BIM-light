@@ -104,3 +104,8 @@ proto náhled, ne `auto/`.
 26. **Hotovo / Zahodit** jako režim úprav skupiny: Hotovo sloučí změny v okně do kroku Zpět „Upravit blok“,
     Zahodit vrátí model do stavu při otevření (nový symbol z Knihovny zůstane prázdný). AI otevírá okno
     `app.editor {open: 'editor2d', blockId}`.
+27. **F3 / F7 / F9 (pokyn uživatele 2026-12-15):** krok kurzoru z dolní lišty i rozteč rastru přitahují kurzor jen
+    s F9 (krok rastru); bez F9 se volný bod zaokrouhlí jen neviditelně (nejvýš 2 px). Rozteč F9: půdorys =
+    rastr, jinak krok kurzoru, jinak 100 mm; papír 1 mm, blok v mm modelu a kresba půdorysu / řezu na papíře
+    10 mm. F3 vypnutý vypne jen body prvků (ortho, polární úhly a F9 platí), Alt vypne vše. Zvýraznění pod
+    kurzorem po opuštění plochy zhasne až dalším pohybem nebo změnou nástroje.
