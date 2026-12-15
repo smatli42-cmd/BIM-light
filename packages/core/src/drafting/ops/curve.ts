@@ -42,7 +42,6 @@ export function pathOfSegments(segs: readonly Path[], closed: boolean): DraftPat
   const last = segs[segs.length - 1];
   if (!closed && last) points.push(last.end);
   const bulges = segs.map((s) => (isArc(s) ? s.bulge : 0));
-  if (!closed) bulges.push(0);
   return { points, bulges, closed };
 }
 

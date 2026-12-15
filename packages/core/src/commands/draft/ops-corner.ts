@@ -16,7 +16,7 @@ import type { DraftItem, DraftShape } from '../../drafting/types.ts';
 import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
-import { addLike, editableDraft, PICK_SCHEMA, type DraftPickParam } from './ops-shared.ts';
+import { addLike, editableDraft, PICK_SCHEMA, sameOwner, type DraftPickParam } from './ops-shared.ts';
 import { pruneDraftDims } from './prune.ts';
 import { putDraft } from './shared.ts';
 
@@ -70,7 +70,9 @@ function pairOrVertex(m: Model, p: CornerParams) {
   if (p.polyline) return { da, vertex: undefined as number | undefined, db: null };
   if (!p.b) return fail('invalid-params', 'Zadej b (druhou položku nebo úsek), nebo polyline: true');
   if (p.b.id === p.a.id) return { da, vertex: sharedVertex(da, p.a, p.b), db: null };
-  return { da, vertex: undefined, db: editableDraft(m, p.b.id) };
+  const db = editableDraft(m, p.b.id);
+  sameOwner([da, db]);
+  return { da, vertex: undefined, db };
 }
 
 export const draftFillet = defineCommand<CornerParams & { radius: number }>({

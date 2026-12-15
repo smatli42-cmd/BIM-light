@@ -94,7 +94,7 @@ export function filletPair(a: Picked, b: Picked, r: number, trim = true): Corner
   const ca = carrierOfShape(a.shape);
   const cb = carrierOfShape(b.shape);
   if (ca.kind === 'line' && cb.kind === 'line' && Math.abs(cross(ca.d, cb.d)) < 1e-9)
-    return parallelFillet(a, b);
+    return trim ? parallelFillet(a, b) : { ...parallelFillet(a, b), b: null };
   let best: { c: Vec2; ta: Vec2; tb: Vec2; score: number } | null = null;
   for (const oa of offsets(ca, r))
     for (const ob of offsets(cb, r))

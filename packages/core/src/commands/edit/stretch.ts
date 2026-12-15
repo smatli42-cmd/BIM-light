@@ -27,14 +27,20 @@ export const selectionStretch = defineCommand<{ draftIds: Id[]; box: { a: Vec2; 
   run(model, p) {
     let m = model;
     let moved = 0;
+    let locked = 0;
     for (const id of p.draftIds) {
       const d = draftOf(m, id);
       const shape = stretchShape(d.shape, p.box, p.vector);
       if (!shape) continue;
-      if (d.locked) fail('lock-violation', '2D kresba je zamčená');
+      // Zamčená kresba se přeskočí (jako zamčená hladina v AutoCADu); chyba jen když nic jiného nezbylo.
+      if (d.locked) {
+        locked++;
+        continue;
+      }
       m = putDraft(m, { ...d, shape });
       moved++;
     }
+    if (!moved && locked) fail('lock-violation', '2D kresba v okně je zamčená');
     if (!moved) fail('invalid', 'V okně není žádný bod vybrané kresby');
     return { model: pruneDraftDims(m) };
   },

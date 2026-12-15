@@ -55,14 +55,14 @@ function cornerStations({ line, draft, text }: Pen) {
   line(vec(0, 0), vec(2500, 0));
   line(vec(3000, 500), vec(3000, 2500));
   text(vec(0, 3000), 'ZAOBLIT: klik na obě čáry, R 300');
-  line(vec(5000, 0), vec(7500, 0));
-  line(vec(8000, 500), vec(8000, 2500));
-  text(vec(5000, 3000), 'ZKOSIT: 300, Tab 300, Enter');
-  line(vec(10000, 0), vec(13000, 0));
-  line(vec(10000, 1200), vec(13000, 1200));
-  text(vec(10000, 3000), 'ROVNOBĚŽKY: Zaoblit dá půlkruh');
-  draft({ kind: 'polyline', path: box(15000, 0, 18000, 2000) }, { pen: 3 });
-  text(vec(15000, 3000), 'OBDÉLNÍK: Zaoblit, K, R 200');
+  line(vec(8000, 0), vec(10500, 0));
+  line(vec(11000, 500), vec(11000, 2500));
+  text(vec(8000, 3000), 'ZKOSIT: 300, Tab 300, Enter');
+  line(vec(16000, 0), vec(19000, 0));
+  line(vec(16000, 1200), vec(19000, 1200));
+  text(vec(16000, 3000), 'ROVNOBĚŽKY: Zaoblit dá půlkruh');
+  draft({ kind: 'polyline', path: box(24000, 0, 27000, 2000) }, { pen: 3 });
+  text(vec(24000, 3000), 'OBDÉLNÍK: Zaoblit, K, R 200');
 }
 
 /** Řada 2: Odsadit, Rozdělit, Spojit, Rozložit. */
@@ -72,16 +72,16 @@ function shapeStations({ line, draft, text }: Pen) {
     kind: 'polyline',
     path: path([vec(0, y), vec(1500, y), vec(1500, y + 1500), vec(3000, y + 1500)], false, [0, 1, 0, 0]),
   });
-  text(vec(0, y + 3000), 'ODSADIT: 250, Enter, klik na stranu');
-  draft({ kind: 'circle', center: vec(6500, y + 1000), radius: 1000 });
-  line(vec(5000, y - 800), vec(8000, y - 800));
-  text(vec(5000, y + 3000), 'ROZDĚLIT: kružnice dvěma body');
-  line(vec(10000, y), vec(11000, y));
-  line(vec(11000, y), vec(12000, y));
-  line(vec(12000, y), vec(13000, y + 1000));
-  text(vec(10000, y + 3000), 'SPOJIT: klikni tři čáry, Enter');
-  draft({ kind: 'polyline', path: box(15000, y, 17500, y + 1500) });
-  text(vec(15000, y + 3000), 'ROZLOŽIT: obrys na čáry');
+  text(vec(0, y + 3000), 'ODSADIT: 250, klik, strana');
+  draft({ kind: 'circle', center: vec(9500, y + 1000), radius: 1000 });
+  line(vec(8000, y - 800), vec(11000, y - 800));
+  text(vec(8000, y + 3000), 'ROZDĚLIT: kružnice dvěma body');
+  line(vec(16000, y), vec(17000, y));
+  line(vec(17000, y), vec(18000, y));
+  line(vec(18000, y), vec(19000, y + 1000));
+  text(vec(16000, y + 3000), 'SPOJIT: klikni tři čáry, Enter');
+  draft({ kind: 'polyline', path: box(24000, y, 26500, y + 1500) });
+  text(vec(24000, y + 3000), 'ROZLOŽIT: obrys na čáry');
 }
 
 /** Řada 3: Měřítko s referencí, Protáhnout, pole, Kopírovat vlastnosti, Měřit. */
@@ -89,24 +89,24 @@ function groupStations({ line, draft, text }: Pen) {
   const y = -12000;
   line(vec(0, y), vec(2000, y));
   line(vec(2000, y), vec(2000, y + 1000));
-  text(vec(0, y + 3000), 'MĚŘÍTKO: vyber, R, délka 2000 → 3000');
-  draft({ kind: 'polyline', path: box(5000, y, 6500, y + 1500) });
-  line(vec(6500, y + 750), vec(8000, y + 750));
-  text(vec(5000, y + 3000), 'PROTÁHNOUT: rámeček přes pravý kraj');
-  draft({ kind: 'circle', center: vec(11500, y + 1500), radius: 200 }, { pen: 3 });
-  line(vec(11500, y + 1700), vec(11500, y + 2300));
-  text(vec(10000, y + 3000), 'POLE: střed 11500 / -11000, počet 8');
-  line(vec(15000, y), vec(17500, y), { pen: 4, lineType: 'dash-dot' });
-  line(vec(15000, y + 800), vec(17500, y + 800));
-  line(vec(15000, y + 1600), vec(17500, y + 1600));
-  text(vec(15000, y + 3000), 'KOPÍROVAT VLASTNOSTI z čerchované');
-  line(vec(20000, y), vec(22000, y + 1500));
-  text(vec(20000, y + 3000), 'MĚŘIT: klikej body, Enter');
+  text(vec(0, y + 3000), 'MĚŘÍTKO: R, 2000 → 3000');
+  draft({ kind: 'polyline', path: box(8000, y, 9500, y + 1500) });
+  line(vec(9500, y + 750), vec(11000, y + 750));
+  text(vec(8000, y + 3000), 'PROTÁHNOUT: rámeček vpravo');
+  draft({ kind: 'circle', center: vec(17500, y + 1500), radius: 200 }, { pen: 3 });
+  line(vec(17500, y + 1700), vec(17500, y + 2300));
+  text(vec(16000, y + 3000), 'POLE: střed kružnice, 8');
+  line(vec(24000, y), vec(26500, y), { pen: 4, lineType: 'dash-dot' });
+  line(vec(24000, y + 800), vec(26500, y + 800));
+  line(vec(24000, y + 1600), vec(26500, y + 1600));
+  text(vec(24000, y + 3000), 'VLASTNOSTI z čerchované');
+  line(vec(32000, y), vec(34000, y + 1500));
+  text(vec(32000, y + 3000), 'MĚŘIT: klikej body, Enter');
 }
 
 /** Řez A a výkres: malý roh na Zaoblit a Odsadit (souřadnice vlastníka). */
 function sectionAndSheet(c: SampleContext) {
-  const [sec] = c.run('section.create', { start: vec(-1000, -3000), end: vec(24000, -3000) });
+  const [sec] = c.run('section.create', { start: vec(-1000, -3000), end: vec(36000, -3000) });
   if (sec) {
     const p = pen(c, { sectionId: sec });
     p.line(vec(0, 0), vec(3000, 0), { pen: 3 });

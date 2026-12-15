@@ -10,7 +10,7 @@ const first = (v: OpView) => v.inputs[0] as EditInput;
 export const OFFSET: EditOp = {
   steps: () => [
     pick('Odsadit: napiš vzdálenost (bez čísla = bodem) a klikni na čáru, oblouk, kružnici nebo křivku'),
-    point('Odsadit: klikni na stranu, kam odsadit (opakovaně, Esc končí)'),
+    point('Odsadit: klikni na stranu, kam odsadit (pak další položka, vzdálenost zůstane)'),
   ],
   fields: () => ['Vzdálenost'],
   defaults: [null],

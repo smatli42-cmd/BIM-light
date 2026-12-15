@@ -65,6 +65,12 @@ function offsetSegments(segs: readonly Path[], o: number, closed: boolean): Path
     out[i] = a;
     out[j] = b;
   }
+  // Rovný úsek kratší, než dovolí odsazení dovnitř, by se otočil a obrys zkroutil.
+  out.forEach((p, i) => {
+    const q = segs[i] as Path;
+    if (p.kind === 'line' && dot(sub(q.end, q.start), sub(p.end, p.start)) <= 0)
+      fail('invalid', 'Úsek je kratší, než dovolí odsazení – zmenši vzdálenost nebo odsaď na druhou stranu');
+  });
   // Mezera, kterou průsečík nespojí (rovnoběžné sousední úseky), se překlene úsečkou.
   const filled: Path[] = [];
   out.forEach((p, i) => {

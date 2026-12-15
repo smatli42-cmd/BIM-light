@@ -133,11 +133,8 @@ export class DraftEditEngine {
     if (this.selecting) return this.toggle(n.id);
     const step = this.step;
     if (!step || (step.kind === 'pick' && !n.id)) return;
-    if (!this.isLast) {
-      this.inputs.push(n);
-      clearTyped(this.s.typed);
-      return;
-    }
+    // Napsané číslo (poloměr, vzdálenost) platí pro celou úpravu – jako v AutoCADu se píše před kliky.
+    if (!this.isLast) return void this.inputs.push(n);
     const c = this.op.command(this.view(), n);
     if (c) this.exec(c);
   }

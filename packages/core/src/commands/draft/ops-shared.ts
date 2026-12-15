@@ -29,6 +29,13 @@ export function editableDraft(m: Model, id: Id): DraftItem {
   return d;
 }
 
+/** Úprava dvou a více položek jen v rámci jednoho vlastníka (půdorys, řez, výkres, razítko; základ 28). */
+export function sameOwner(items: readonly DraftItem[]): void {
+  const key = (d: DraftItem) => JSON.stringify(d.owner);
+  if (items.some((d) => key(d) !== key(items[0] as DraftItem)))
+    fail('invalid', 'Položky patří různým výkresům nebo pohledům (půdorys, řez, výkres, razítko)');
+}
+
 /** Nová položka se stejnými vlastnostmi jako `like` (odemčená). */
 export function addLike(m: Model, like: DraftItem, shape: DraftShape, ctx: CommandContext) {
   const id = ctx.newId();

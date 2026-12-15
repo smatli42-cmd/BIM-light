@@ -7,7 +7,7 @@ import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { dropDrafts, editableDraft, replaceDraft } from './ops-shared.ts';
+import { dropDrafts, editableDraft, replaceDraft, sameOwner } from './ops-shared.ts';
 import { putDraft } from './shared.ts';
 
 const IDS = { type: 'array', items: S.id, minItems: 1 } as const;
@@ -38,6 +38,7 @@ export const draftJoin = defineCommand<{ ids: Id[] }>({
   params: S.object({ ids: IDS }, ['ids']),
   run(model, p) {
     const items = p.ids.map((id) => editableDraft(model, id));
+    sameOwner(items);
     const groups = joinShapes(items.map((d) => d.shape));
     if (!groups.length) fail('invalid', 'Žádné položky na sebe nenavazují (konce do 0,1 mm)');
     let m = model;
@@ -101,6 +102,7 @@ export const draftMatchProps = defineCommand<{ from: Id; ids: Id[] }>({
     return {
       model: p.ids.reduce((m, id) => {
         const d = editableDraft(m, id);
+        sameOwner([src, d]);
         const shape = matchedShape(src.shape, d.shape);
         return putDraft(m, { ...d, pen, lineType, color, annotationLayerId, shape });
       }, model),

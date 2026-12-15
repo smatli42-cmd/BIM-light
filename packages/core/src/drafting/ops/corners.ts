@@ -86,5 +86,6 @@ export function cutCorners(p: DraftPath, cut: CornerCut, only?: number): DraftPa
     points.push(A, B);
     bulges.push(c.bulge, p.bulges[i] ?? 0);
   });
-  return { points, bulges, closed: p.closed };
+  // Otevřená křivka: za posledním bodem úsek není (bulges o jednu méně než bodů).
+  return { points, bulges: p.closed ? bulges : bulges.slice(0, points.length - 1), closed: p.closed };
 }
