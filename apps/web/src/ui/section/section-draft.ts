@@ -48,6 +48,7 @@ export class SectionDraft {
     };
     this.edit = new SurfaceEdit(s, () => ({
       s,
+      owner: () => this.owner,
       px: (n) => this.v.px(n),
       snap: (raw, from, shift, alt) => {
         const r = this.snap(raw, from, shift, alt);

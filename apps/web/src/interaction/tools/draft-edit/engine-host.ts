@@ -1,6 +1,6 @@
 // Hostitel motoru úprav 2D kresby (engine.ts): co plocha dodá (převod, přichycení, kresba pod kurzorem,
 // výběr) a paměť polí, která myš nezadá – sdílené všemi plochami.
-import type { Id, Vec2 } from '@bim-light/core';
+import type { DraftOwner, Id, Vec2 } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import type { ToolId } from '../../types.ts';
 
@@ -16,6 +16,8 @@ export interface EditHost {
   owned(): Id[];
   /** Vybraná kresba této plochy. */
   selected(): Id[];
+  /** Vlastník kresby plochy (nová kresba ED3, ED4). */
+  owner(): DraftOwner;
   /** Měřítko textu pro výběr oknem (půdorys a řez podle pohledu; papír 1). */
   textScale?(): number;
 }

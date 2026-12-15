@@ -6,6 +6,8 @@ import {
   arcData,
   dist,
   intersect,
+  nearestOnPath,
+  tangentAt,
   mul,
   norm,
   sub,
@@ -13,7 +15,10 @@ import {
   type Path,
   type Vec2,
 } from '../geometry/index.ts';
+import { fail } from '../commands/types.ts';
 import { touchPoint } from './curves.ts';
+import { shapeSegments } from './path.ts';
+import type { DraftItem } from './types.ts';
 
 const isRound = (e: Path) => e.kind === 'arc' && Math.abs(e.bulge) > 1e-9;
 
@@ -68,4 +73,27 @@ export function lineTT(a: Circle, b: Circle, nearA: Vec2, nearB: Vec2): [Vec2, V
     }
   }
   return best?.p ?? null;
+}
+
+/** Úsek položky nejblíž bodu `near` (u kružnice půloblouk). */
+export function segmentNear(d: DraftItem, near: Vec2): Path {
+  const segs = shapeSegments(d.shape);
+  if (!segs.length) fail('invalid', 'Položka nemá čáry (text, popiska)');
+  return segs.reduce((a, b) => (nearestOnPath(b, near).distance < nearestOnPath(a, near).distance ? b : a));
+}
+
+/** Konec otevřené položky nejblíž bodu a směr, kterým z něj čára pokračuje ven. */
+export function openEnd(d: DraftItem, near: Vec2): { at: Vec2; dir: Vec2 } {
+  const s = d.shape;
+  if (s.kind === 'circle' || s.kind === 'hatch' || (s.kind === 'polyline' && s.path.closed))
+    fail('invalid', 'Tečný oblouk navazuje na konec čáry, oblouku nebo otevřené křivky');
+  const segs = shapeSegments(s);
+  const first = segs[0];
+  const last = segs[segs.length - 1];
+  if (!first || !last) return fail('invalid', 'Položka nemá čáry');
+  const dStart = Math.hypot(first.start.x - near.x, first.start.y - near.y);
+  const dEnd = Math.hypot(last.end.x - near.x, last.end.y - near.y);
+  return dStart < dEnd
+    ? { at: first.start, dir: mul(tangentAt(first, 'start'), -1) }
+    : { at: last.end, dir: tangentAt(last, 'end') };
 }

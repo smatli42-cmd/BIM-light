@@ -48,7 +48,6 @@ export const CAD_ICONS = {
   ],
   // Kopírovat vlastnosti: štětec (přenese vzhled z jedné čáry na druhou).
   'cad-match': ['M15 3l6 6', 'M13 5l6 6-3 3-6-6z', 'M10 11l-6 6v4h4l6-6'],
-  // Měřit: vzdálenost mezi dvěma body – kótovací čára se šipkami.
   // Měřit = šikmé pravítko s ryskami (AutoCAD MEASUREGEOM, LibreCAD) – nesmí připomínat kótu (připomínka
   // uživatele 2026-12-15: uživatel kótoval nástrojem Měřit).
   'cad-measure': [
@@ -62,4 +61,42 @@ export const CAD_ICONS = {
   'cad-layers': ['M12 3l9 4.5-9 4.5-9-4.5z', 'M3 12l9 4.5 9-4.5', 'M3 16.5l9 4.5 9-4.5'],
   // Bod vložení bloku (ED2b): kroužek s křížem.
   'cad-base-point': ['c:12,12,4', 'M12 3v5', 'M12 16v5', 'M3 12h5', 'M16 12h5'],
+  // ED3 – kreslení. Tečný oblouk: úsečka a oblouk, který z jejího konce pokračuje tečně (tečka = navázání).
+  'cad-arc-tangent': ['M3 19h7', 'M10 19a8 8 0 0 0 8-8V5', 'M10 19h0'],
+  // Kružnice TTR: dvě ramena úhlu a kružnice, která se obou dotýká.
+  'cad-circle-ttr': ['M3 20h18', 'M4 20L14 2.7', 'c:10.9,16,4'],
+  // Tečna – tečna: dvě kružnice a společná vnější tečna.
+  'cad-line-tt': ['c:7,14,4', 'c:17.5,15,3', 'M6.3 10.1L17 12'],
+  // Mnohoúhelník: pravidelný šestiúhelník se středem.
+  'cad-polygon': ['M21 12l-4.5 7.8h-9L3 12l4.5-7.8h9z', 'M12 12h0'],
+  // Elipsa: elipsa se středem.
+  'cad-ellipse': ['M3 12a9 5.5 0 1 0 18 0a9 5.5 0 1 0-18 0', 'M12 12h0'],
+  // Volná křivka: hladká vlnovka přes body (tečky).
+  'cad-spline': ['M3 18C6 6 10 6 12 12s6 6 9-6', 'M3 18h0', 'M12 12h0', 'M21 6h0'],
+  // Šrafa klikem: šrafovaný obdélník a kurzor uvnitř oblasti.
+  'cad-hatch-pick': [
+    'r:3,3,16,16,0',
+    'M3 9l6-6',
+    'M3 15l12-12',
+    'M9 19l10-10',
+    'M15 19l4-4',
+    'M16 13l5 6-3-.5-1 2.5z',
+  ],
+  // Přesunout: kříž se šipkami do čtyř stran.
+  'cad-move': ['M12 3v18', 'M3 12h18', 'M9 6l3-3 3 3', 'M9 18l3 3 3-3', 'M6 9l-3 3 3 3', 'M18 9l3 3-3 3'],
+  // Kopírovat: originál a posunutá kopie.
+  'cad-copy': ['r:3,3,11,11,0', 'r:10,10,11,11,0'],
+  // Zrcadlit: osa (tečky) a dva souměrné trojúhelníky.
+  'cad-mirror': ['M12 3h0', 'M12 7h0', 'M12 11h0', 'M12 15h0', 'M12 19h0', 'M9 6L3 18h6z', 'M15 6l6 12h-6z'],
+  // ED4 – kóty. Zarovnaná: šikmá hrana a rovnoběžná kótovací čára s čárkami.
+  'cad-dim-aligned': ['M8 21L21 8', 'M3 16L16 3', 'M8 21l-3-3', 'M21 8l-3-3', 'M2 15l2 2', 'M15 2l2 2'],
+  // Poloměr: oblouk, střed a poloměr se šipkou k oblouku.
+  'cad-dim-radius': ['M3 14a9 9 0 0 1 15.4-6.4', 'M12 14h0', 'M12 14l6-6', 'M14.6 8.2l3.8-.6-.6 3.8'],
+  // Průměr: kružnice a průměr se šipkami na obou koncích.
+  'cad-dim-diameter': ['c:12,12,8.5', 'M6.5 17.5l11-11', 'M14.2 6.3l3.3.2.2 3.3', 'M9.8 17.7l-3.3-.2-.2-3.3'],
+  // Úhel: dvě ramena a oblouk kóty mezi nimi.
+  'cad-dim-angle': ['M3 20h18', 'M3 20L13 4', 'M16 20a13 13 0 0 0-6.1-11'],
+  // Délka oblouku: oblouk a nad ním soustředná kótovací čára.
+  'cad-dim-arc': ['M6 20a6 6 0 0 1 12 0', 'M2 20a10 10 0 0 1 20 0', 'M10 6.5q2-2 4 0'],
+)
 } as const;

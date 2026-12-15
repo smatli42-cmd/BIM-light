@@ -149,3 +149,40 @@ describe('navrh-editor-2d-2 ED2: okno Editoru 2D kreslí stejným motorem jako v
     for (const d of DRAFT_EDIT_TOOLS) expect(d.alias.length, `${d.tool}: chybí zkratka`).toBeGreaterThan(0);
   });
 });
+
+// Kreslení a kóty 2D (ED3, ED4): nové tvary, šrafa klikem, přesun / kopie / zrcadlení a kóty jedou motorem
+// úprav – jsou tak na každé ploše (půdorys, řez, výkres, razítko, okno Editoru 2D). Kreslení mimo motor
+// (vlastní DraftEngine) nebo hostitel bez vlastníka nové kresby test shodí.
+describe('navrh-editor-2d-2 ED3, ED4: kreslení a kóty 2D jsou v sadě všech ploch', () => {
+  it('navrh-editor-2d-2 ED3/ED4: každý nástroj ED3 / ED4 má popis úpravy, nástroj v půdorysu a zkratku', async () => {
+    const { ED34_TOOLS } = await import('../apps/web/src/interaction/tools/draft-edit/toolset-ed34.ts');
+    const { EDIT_OPS } = await import('../apps/web/src/interaction/tools/draft-edit/ops.ts');
+    const index = code(`${SRC}/interaction/tools/index.ts`);
+    expect(ED34_TOOLS.length).toBeGreaterThanOrEqual(15);
+    for (const d of ED34_TOOLS) {
+      expect(EDIT_OPS[d.tool], `${d.tool}: chybí popis (ops-draw / ops-move / ops-dim)`).toBeTruthy();
+      expect(index, `${d.tool}: chybí nástroj v půdorysu`).toMatch(
+        new RegExp(`${d.tool}: \\(s\\) => new DraftEditTool`),
+      );
+      expect(d.alias.length, `${d.tool}: chybí zkratka`).toBeGreaterThan(0);
+    }
+  });
+
+  it('navrh-editor-2d-2 ED3/ED4: sada ploch obsahuje ED3 / ED4 (toolset.ts) a M, CO, MI jsou zkratky', () => {
+    const toolset = code(`${SRC}/interaction/tools/draft-edit/toolset.ts`);
+    expect(toolset).toMatch(/\.\.\.ED34_TOOLS/);
+    const ed34 = code(`${SRC}/interaction/tools/draft-edit/toolset-ed34.ts`);
+    for (const a of ["'M'", "'CO'", "'MI'"]) expect(ed34).toContain(a);
+  });
+
+  it('navrh-editor-2d-2 ED3/ED4: každý hostitel úprav dodá vlastníka nové kresby (owner)', () => {
+    const hosts = files.filter((f) => /new SurfaceEdit\(/.test(code(f)));
+    for (const f of hosts) {
+      const c = code(f);
+      const viaHelper =
+        /paperEditHost\(/.test(c) && /owner:/.test(code(`${SRC}/ui/sheet/paper-draft-hosts.ts`));
+      expect(/owner:/.test(c) || viaHelper, `${f}: hostitel úprav bez owner()`).toBe(true);
+    }
+    expect(code(`${SRC}/interaction/tools/draft-edit/plan-tool.ts`)).toMatch(/\bowner,/);
+  });
+});

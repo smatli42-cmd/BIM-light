@@ -28,11 +28,18 @@ export interface OpView {
   num(i: number): number | null;
   /** Bylo pole i napsané (ne jen zapamatované)? */
   typed(i: number): boolean;
+  /**
+   * Parametry nové kresby (ED3, ED4): vlastník plochy (storeyId / sectionId / sheetId / titleBlockId /
+   * blockId) a vlastnosti z info boxu (tloušťka, typ čáry, barva; u šrafy šrafa a výplň).
+   */
+  create(hatch?: boolean): Record<string, unknown>;
 }
 
 export interface EditStep {
   readonly kind: 'pick' | 'point';
   readonly hint: string;
+  /** Bod bez přichycení (šrafa klikem do oblasti – bod nemá skočit na čáru). */
+  readonly free?: boolean;
 }
 
 export interface EditOp {

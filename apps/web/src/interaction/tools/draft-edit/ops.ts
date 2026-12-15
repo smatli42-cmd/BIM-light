@@ -3,6 +3,9 @@ import type { ToolId } from '../../types.ts';
 import type { EditOp } from './op-types.ts';
 import { BREAK, CHAMFER, EXPLODE, FILLET, JOIN, MATCH, OFFSET } from './ops-pick.ts';
 import { GRID, MEASURE, POLAR, ROTATE, SCALE, STRETCH } from './ops-select.ts';
+import { ARC_TANGENT, CIRCLE_TTR, ELLIPSE, HATCH_PICK, LINE_TT, POLYGON, SPLINE } from './ops-draw.ts';
+import { COPY, MIRROR, MOVE } from './ops-move.ts';
+import { DIM_ALIGNED, DIM_ANGLE, DIM_ARC, DIM_DIAMETER, DIM_RADIUS } from './ops-dim.ts';
 
 export const EDIT_OPS: Readonly<Partial<Record<ToolId, EditOp>>> & { draftMeasure: EditOp } = {
   draftOffset: OFFSET,
@@ -18,4 +21,20 @@ export const EDIT_OPS: Readonly<Partial<Record<ToolId, EditOp>>> & { draftMeasur
   draftGrid: GRID,
   draftMatch: MATCH,
   draftMeasure: MEASURE,
+  // ED3, ED4 (přepínač ed34).
+  draftArcTangent: ARC_TANGENT,
+  draftCircleTTR: CIRCLE_TTR,
+  draftLineTT: LINE_TT,
+  draftPolygon: POLYGON,
+  draftEllipse: ELLIPSE,
+  draftSpline: SPLINE,
+  draftHatchPick: HATCH_PICK,
+  draftMove: MOVE,
+  draftCopy: COPY,
+  draftMirror: MIRROR,
+  draftDimAligned: DIM_ALIGNED,
+  draftDimRadius: DIM_RADIUS,
+  draftDimDiameter: DIM_DIAMETER,
+  draftDimAngle: DIM_ANGLE,
+  draftDimArc: DIM_ARC,
 };

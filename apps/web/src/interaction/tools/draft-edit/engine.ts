@@ -9,6 +9,7 @@ import { editHint, editTracker } from './engine-text.ts';
 import { EDIT_OPS } from './ops.ts';
 import type { EditCmd, EditInput, EditOp, OpView } from './op-types.ts';
 import { SelectPhase } from './select-phase.ts';
+import { newDraftParams } from './new-params.ts';
 import { MEMORY, type EditHost } from './engine-host.ts';
 
 export { MEMORY, type EditHost } from './engine-host.ts';
@@ -64,6 +65,7 @@ export class DraftEditEngine {
         return remember ? (MEMORY.get(this.kind)?.[i] ?? null) : null;
       },
       typed: (i) => this.typedText(i) !== '' && Number.isFinite(parseNumber(this.typedText(i))),
+      create: (hatch) => newDraftParams(this.s, this.host.owner(), hatch),
     };
   }
 
@@ -79,7 +81,7 @@ export class DraftEditEngine {
   move(p: Vec2, shift: boolean, alt: boolean) {
     this.last = { p, shift, alt };
     this.hover = this.host.pick(p);
-    if (this.step?.kind === 'point') {
+    if (this.step?.kind === 'point' && !this.step.free) {
       const r = this.host.snap(p, this.lastPoint(), shift, alt);
       this.cur = r.point;
       this.snapLabel = r.label;

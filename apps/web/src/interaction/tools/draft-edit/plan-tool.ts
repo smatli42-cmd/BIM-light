@@ -17,6 +17,7 @@ export function planEditHost(s: Session): EditHost {
   const owner = () => ({ kind: 'storey' as const, storeyId: s.storeyId });
   return {
     s,
+    owner,
     px: (n) => s.viewport.px(n),
     snap(raw, from, shift, alt) {
       const r = s.snap(raw, { from, orthoOnly: shift, alt, angleStep: 15 });

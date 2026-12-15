@@ -9,3 +9,9 @@ export * from './dim-points.ts';
 export { DRAFT_TEXT_HEIGHT, isTextShape, labelLayout, textBox, viewScale } from './text.ts';
 export * from './ops/index.ts';
 export * from './layer-line.ts';
+export * from './curves.ts';
+export * from './tangents.ts';
+export * from './region.ts';
+export * from './dim2d.ts';
+export * from './dim2d-live.ts';
+)

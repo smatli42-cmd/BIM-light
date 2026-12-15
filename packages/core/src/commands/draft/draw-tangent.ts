@@ -1,9 +1,8 @@
 // Tečné konstrukce 2D kresby (ED3, návrh Editor 2D -2; AutoCAD ARC › Continue, CIRCLE › TTR, LINE tečna –
 // tečna). Nová položka přebírá vlastníka a vlastnosti první kliknuté položky; jeden krok Zpět.
-import { arcData, mul, nearestOnPath, tangentAt, type Path, type Vec2 } from '../../geometry/index.ts';
+import { arcData, type Path, type Vec2 } from '../../geometry/index.ts';
 import { tangentArc, tangentArcEnd } from '../../drafting/curves.ts';
-import { shapeSegments } from '../../drafting/path.ts';
-import { circleTTR, lineTT } from '../../drafting/tangents.ts';
+import { circleTTR, lineTT, openEnd, segmentNear } from '../../drafting/tangents.ts';
 import type { DraftItem, DraftShape } from '../../drafting/types.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
@@ -12,37 +11,14 @@ import { defineCommand, fail, type CommandContext } from '../types.ts';
 import { sameOwner } from './ops-shared.ts';
 import { draftOf, putDraft } from './shared.ts';
 
+const isRound = (p: Path): p is Extract<Path, { kind: 'arc' }> =>
+  p.kind === 'arc' && Math.abs(p.bulge) > 1e-9;
+
 /** Nová položka kresby se vlastníkem a vlastnostmi `like` (odemčená, ve stejné skupině anotací). */
 function addAs(m: Model, like: DraftItem, shape: DraftShape, ctx: CommandContext) {
   const id = ctx.newId();
   const { role: _role, ...rest } = like;
   return { model: putDraft(m, { ...rest, id, shape, locked: false }), created: [id] };
-}
-
-/** Úsek položky nejblíž bodu `near` (u kružnice půloblouk). */
-export function segmentNear(d: DraftItem, near: Vec2): Path {
-  const segs = shapeSegments(d.shape);
-  if (!segs.length) fail('invalid', 'Položka nemá čáry (text, popiska)');
-  return segs.reduce((a, b) => (nearestOnPath(b, near).distance < nearestOnPath(a, near).distance ? b : a));
-}
-
-const isRound = (p: Path): p is Extract<Path, { kind: 'arc' }> =>
-  p.kind === 'arc' && Math.abs(p.bulge) > 1e-9;
-
-/** Konec otevřené položky nejblíž bodu a směr, kterým z něj čára pokračuje ven. */
-export function openEnd(d: DraftItem, near: Vec2): { at: Vec2; dir: Vec2 } {
-  const s = d.shape;
-  if (s.kind === 'circle' || s.kind === 'hatch' || (s.kind === 'polyline' && s.path.closed))
-    fail('invalid', 'Tečný oblouk navazuje na konec čáry, oblouku nebo otevřené křivky');
-  const segs = shapeSegments(s);
-  const first = segs[0];
-  const last = segs[segs.length - 1];
-  if (!first || !last) return fail('invalid', 'Položka nemá čáry');
-  const dStart = Math.hypot(first.start.x - near.x, first.start.y - near.y);
-  const dEnd = Math.hypot(last.end.x - near.x, last.end.y - near.y);
-  return dStart < dEnd
-    ? { at: first.start, dir: mul(tangentAt(first, 'start'), -1) }
-    : { at: last.end, dir: tangentAt(last, 'end') };
 }
 
 const P = S.point;

@@ -11,6 +11,7 @@ import { draftHostOwner, NEW_TEXT_HEIGHT } from './paper-snap.ts';
 export function paperEditHost(pd: PaperDraft): EditHost {
   return {
     s: pd.s,
+    owner: () => pd.coreOwner,
     px: (n) => pd.v.px(n),
     snap: (raw, from, shift, alt) => {
       const r = pd.snap(raw, { from, shift, alt });

@@ -14,7 +14,7 @@ import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import { draftCreate } from './draft.ts';
-import { segmentNear } from './draw-tangent.ts';
+import { segmentNear } from '../../drafting/tangents.ts';
 import { draftOf, OWNER_FIELDS, ownerOf, PROP_FIELDS, putDraft, type OwnerParams } from './shared.ts';
 import { shapeSegments } from '../../drafting/path.ts';
 

@@ -71,6 +71,15 @@ export function snapDrafts(model: Model, owner: DraftOwner, exclude?: ReadonlySe
     });
 }
 
+/** Dosah úchopu středu jako podíl poloměru. */
+const CENTER_REACH = 1 / 3;
+
+/** Poloměr oblouku / kružnice položky se středem `c` (0 = nezjištěn). */
+function radiusOf(d: SnapDraft, c: Vec2): number {
+  const e = d.segments[0];
+  return e ? dist(e.start, c) : 0;
+}
+
 function foot(e: Path, from: Vec2): Vec2 | null {
   if (e.kind !== 'line') return null;
   const d = tangentAt(e, 'start');
@@ -83,7 +92,9 @@ function oneDraft(d: SnapDraft, raw: Vec2, tol: number, from: Vec2 | null): Snap
   const near = (p: Vec2) => dist(p, raw) <= tol;
   for (const p of d.points)
     if (near(p)) out.push({ ...make(p, 'endpoint', d.ownerId), ...(d.label && { label: d.label }) });
-  for (const c of d.centers) if (near(c)) out.push(make(c, 'center', d.ownerId));
+  // Střed oblouku a kružnice i z větší blízkosti (do třetiny poloměru, ED3; AutoCAD CEN se ukáže u středu).
+  for (const c of d.centers)
+    if (near(c) || dist(c, raw) <= CENTER_REACH * radiusOf(d, c)) out.push(make(c, 'center', d.ownerId));
   for (const e of d.segments) {
     const m = pointAt(e, 0.5);
     if (near(m) && !d.centers.length) out.push(make(m, 'midpoint', d.ownerId));

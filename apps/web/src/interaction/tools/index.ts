@@ -126,6 +126,21 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
   draftGrid: (s) => new DraftEditTool(s, 'draftGrid'),
   draftMatch: (s) => new DraftEditTool(s, 'draftMatch'),
   draftMeasure: (s) => new DraftEditTool(s, 'draftMeasure'),
+  draftArcTangent: (s) => new DraftEditTool(s, 'draftArcTangent'),
+  draftCircleTTR: (s) => new DraftEditTool(s, 'draftCircleTTR'),
+  draftLineTT: (s) => new DraftEditTool(s, 'draftLineTT'),
+  draftPolygon: (s) => new DraftEditTool(s, 'draftPolygon'),
+  draftEllipse: (s) => new DraftEditTool(s, 'draftEllipse'),
+  draftSpline: (s) => new DraftEditTool(s, 'draftSpline'),
+  draftHatchPick: (s) => new DraftEditTool(s, 'draftHatchPick'),
+  draftMove: (s) => new DraftEditTool(s, 'draftMove'),
+  draftCopy: (s) => new DraftEditTool(s, 'draftCopy'),
+  draftMirror: (s) => new DraftEditTool(s, 'draftMirror'),
+  draftDimAligned: (s) => new DraftEditTool(s, 'draftDimAligned'),
+  draftDimRadius: (s) => new DraftEditTool(s, 'draftDimRadius'),
+  draftDimDiameter: (s) => new DraftEditTool(s, 'draftDimDiameter'),
+  draftDimAngle: (s) => new DraftEditTool(s, 'draftDimAngle'),
+  draftDimArc: (s) => new DraftEditTool(s, 'draftDimArc'),
 };
 
 /** Nástroje, které pracují s výběrem (otočení, zrcadlení, měřítko se stěnami; zrcadlení i s otvory). */
