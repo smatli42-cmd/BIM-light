@@ -28,7 +28,7 @@ function NoSelection({ s }: { s: Session }) {
 export function PropertiesPanel({ s }: { s: Session }) {
   const sel = s.selection.drafts.length > 0;
   return (
-    <section class="ed2-side-sec infobox" data-testid="editor2d-properties">
+    <section class="ed2-side-sec" data-testid="editor2d-properties">
       <h3>Vlastnosti</h3>
       {sel ? (
         <DraftSelection s={s} />

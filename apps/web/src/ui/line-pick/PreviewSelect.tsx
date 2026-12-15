@@ -36,6 +36,38 @@ function useCloseOutside(open: boolean, ref: { current: HTMLElement | null }, cl
   }, [open]);
 }
 
+/** Otevřený seznam položek s náhledem. */
+function OptionList<T>(props: {
+  p: { value: T; options: readonly PreviewOption<T>[]; testid: string; label: string };
+  up: boolean;
+  pick: (v: T) => void;
+}) {
+  const { p } = props;
+  return (
+    <ul
+      class={`pv-list${props.up ? ' up' : ''}`}
+      role="listbox"
+      aria-label={p.label}
+      data-testid={`${p.testid}-list`}
+    >
+      {p.options.map((o) => (
+        <li
+          key={keyOf(o.value)}
+          role="option"
+          aria-selected={o.value === p.value}
+          class={`pv-option${o.indent ? ' indent' : ''}${o.sep ? ' sep' : ''}${o.value === p.value ? ' on' : ''}`}
+          title={o.title}
+          data-testid={`${p.testid}-opt-${keyOf(o.value)}`}
+          onClick={() => props.pick(o.value)}
+        >
+          <span class="pv-preview">{o.preview}</span>
+          <span class="pv-label">{o.label}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function PreviewSelect<T>(p: {
   value: T;
   options: readonly PreviewOption<T>[];
@@ -45,6 +77,8 @@ export function PreviewSelect<T>(p: {
   on: (v: T) => void;
 }) {
   const [open, setOpen] = useState(false);
+  /** Seznam se otevře nahoru, když pod výběrem není místo (spodek panelu). */
+  const [up, setUp] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useCloseOutside(open, ref, () => setOpen(false));
   const cur = p.options.find((o) => o.value === p.value) ?? p.options[0];
@@ -59,29 +93,16 @@ export function PreviewSelect<T>(p: {
         data-testid={p.testid}
         data-value={keyOf(p.value)}
         disabled={p.disabled}
-        onClick={() => setOpen(!open)}
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          setUp(window.innerHeight - r.bottom < 320 && r.top > 320);
+          setOpen(!open);
+        }}
       >
         <span class="pv-preview">{cur?.preview}</span>
         <span class="pv-label">{cur?.label}</span>
       </button>
-      {open && (
-        <ul class="pv-list" role="listbox" aria-label={p.label} data-testid={`${p.testid}-list`}>
-          {p.options.map((o) => (
-            <li
-              key={keyOf(o.value)}
-              role="option"
-              aria-selected={o.value === p.value}
-              class={`pv-option${o.indent ? ' indent' : ''}${o.sep ? ' sep' : ''}${o.value === p.value ? ' on' : ''}`}
-              title={o.title}
-              data-testid={`${p.testid}-opt-${keyOf(o.value)}`}
-              onClick={() => (setOpen(false), p.on(o.value))}
-            >
-              <span class="pv-preview">{o.preview}</span>
-              <span class="pv-label">{o.label}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      {open && <OptionList p={p} up={up} pick={(v) => (setOpen(false), p.on(v))} />}
     </div>
   );
 }

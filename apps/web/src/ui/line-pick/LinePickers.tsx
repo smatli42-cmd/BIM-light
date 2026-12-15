@@ -16,6 +16,9 @@ export const PICK_COLORS: readonly { color: string; name: string }[] = [
 ];
 
 const BY_LAYER = 'Dle hladiny';
+/** Náhled typu čáry ve výběru: 90 px, 2,2 px na mm papíru – i čerchovaná (perioda 15,5 mm) ukáže dvě periody. */
+const SW = 90;
+const SW_K = 2.2;
 
 function withNull<T>(nullLabel: string | null, opts: PreviewOption<T | null>[], preview?: ComponentChildren) {
   return nullLabel === null ? opts : [{ value: null, label: nullLabel, preview }, ...opts];
@@ -66,14 +69,14 @@ export function LineTypePicker<V extends string = LineType>(p: {
     {
       value: g.base,
       label: `${LINE_TYPE_LIBRARY[g.base].name} (ISO ${LINE_TYPE_LIBRARY[g.base].iso})`,
-      preview: <LineTypeSwatch lineType={g.base} />,
+      preview: <LineTypeSwatch lineType={g.base} width={SW} pxPerMm={SW_K} />,
       title: LINE_TYPE_LIBRARY[g.base].use,
       sep: i > 0,
     },
     ...g.variants.map((t) => ({
       value: t,
       label: lineTypeShortName(t),
-      preview: <LineTypeSwatch lineType={t} />,
+      preview: <LineTypeSwatch lineType={t} width={SW} pxPerMm={SW_K} />,
       title: `${LINE_TYPE_LIBRARY[t].name}: ${LINE_TYPE_LIBRARY[t].use}`,
       indent: true,
     })),

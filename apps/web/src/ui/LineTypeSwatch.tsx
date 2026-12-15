@@ -5,9 +5,11 @@ import { PX_PER_PAPER_MM } from '../render/primitives.ts';
 
 const PX_PER_MM = PX_PER_PAPER_MM * 1.5;
 
-export function LineTypeSwatch(props: { lineType: string; width?: number }) {
+/** `pxPerMm` = měřítko náhledu (výběr typu čáry ED2b: menší, ať se vejdou aspoň dvě periody vzoru). */
+export function LineTypeSwatch(props: { lineType: string; width?: number; pxPerMm?: number }) {
   const w = props.width ?? 72;
-  const dash = lineDashMm(props.lineType, (w - 4) / PX_PER_MM).map((d) => d * PX_PER_MM);
+  const k = props.pxPerMm ?? PX_PER_MM;
+  const dash = lineDashMm(props.lineType, (w - 4) / k).map((d) => d * k);
   return (
     <svg
       class="line-swatch"

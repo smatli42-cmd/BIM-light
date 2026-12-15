@@ -20,7 +20,7 @@ import { StatusBar } from './StatusBar.tsx';
 /** Pravý sloupec: Hladiny, Vlastnosti, Blok (Hotovo / Zahodit). */
 function Side({ s, b }: { s: Session; b: Block2D }) {
   return (
-    <aside class="ed2-side" data-testid="editor2d-side">
+    <aside class="ed2-side panel" data-testid="editor2d-side">
       <Guard name="Hladiny">
         <LayersPanel s={s} />
       </Guard>

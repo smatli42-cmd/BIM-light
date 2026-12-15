@@ -209,6 +209,9 @@
   background: var(--accent-soft);
   border-color: var(--accent);
 }
+.ed2-side.panel {
+  padding: 0;
+}
 .ed2-side {
   flex: none;
   width: min(30rem, 28vw);
@@ -242,7 +245,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  max-height: 22rem;
+  max-height: 30rem;
   overflow: auto;
 }
 .ed2-ly-row {
@@ -258,6 +261,7 @@
   background: var(--accent-soft);
 }
 .ed2-ly-row button {
+  min-height: 0;
   display: inline-flex;
   padding: 0.1rem 0.25rem;
   background: none;
