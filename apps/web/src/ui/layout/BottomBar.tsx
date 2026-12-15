@@ -40,7 +40,7 @@ function barEntries(s: Session): MoreRow[] {
 }
 
 /** Pořadí, v jakém položky ustupují do „Zobrazení ⋯“ (poslední ustoupí první). */
-const PRIORITY = ['zoom', 'snap', 'fkeys', 'annotation', 'layers', 'trace', 'windows'] as const;
+const PRIORITY = ['zoom', 'snap', 'annotation', 'layers', 'trace', 'windows', 'fkeys'] as const;
 
 /** Volby jen v nabídce (méně používané; připomínka uživatele 2026-11-30). */
 function menuRows(s: Session): MoreRow[] {

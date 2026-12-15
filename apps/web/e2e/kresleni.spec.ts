@@ -176,10 +176,14 @@ test.describe('pravidla-interakce / kontrolní seznam: vybrat čáru → stěna'
 });
 
 test.describe('katalog-kresleni 2.6: mřížka', () => {
-  test('mřížka je vypnutá; po zapnutí v Volbách se body stěny přichytí k jejím uzlům', async ({ page }) => {
+  test('mřížka je vypnutá; po zapnutí v Volbách a kroku rastru F9 (standard 2.10) se body stěny přichytí k uzlům', async ({
+    page,
+  }) => {
     await expect(page.getByTestId('opt-grid')).not.toBeChecked();
     await page.getByTestId('opt-grid').check();
     await page.getByTestId('opt-grid-step').fill('500');
+    await moveTo(page, 0, 0);
+    await page.keyboard.press('F9');
     await moveTo(page, 0, 0);
     await page.keyboard.press('w');
     await clickAt(page, 1040, 520);
