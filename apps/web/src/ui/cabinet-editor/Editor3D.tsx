@@ -111,7 +111,7 @@ export function Editor3D(p: { s: Session; c: Cabinet; main: boolean; onSwap?: ()
       ...hosted.flatMap((it) => itemSolids3d(model, it)),
     ]);
   }, [viewer, model, p.c, open, per]);
-  useEffect(() => viewer?.setSelection(sel), [viewer, model, p.c, open, per, sel.join()]);
+  useEffect(() => void (per && viewer?.setSelection(sel)), [viewer, model, p.c, open, per, sel.join()]);
   // Kamera na čelo skříně (zepředu zleva, mírně shora) při otevření a po prohození velikosti okna.
   useEffect(() => void (viewer && frontView(viewer, model, p.c)), [viewer, p.main]);
   if (error) return <p class="hint">{error}</p>;

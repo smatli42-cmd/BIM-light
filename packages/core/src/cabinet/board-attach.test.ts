@@ -111,4 +111,37 @@ describe(P, () => {
     ).toThrow(/50 mm/);
     expect(s.f.model).toBe(before);
   });
+
+  it(`kontrola rozdílu A1 2. kolo: úzká lišta (šířka 40 mm) se natáhne bez hlášky`, () => {
+    const s = scene();
+    s.f.run('cabinet.setBoard', { cabinetId: s.cid, boardId: s.left, width: 40 });
+    s.f.run('cabinet.setBoard', { cabinetId: s.cid, boardId: s.barId, locked: true });
+    const x = s.face().x;
+    s.f.run('cabinet.setBoard', { cabinetId: s.cid, boardId: s.barId, x: x + 100 });
+    attached(s);
+  });
+
+  it(`kontrola rozdílu A1 2. kolo: otvor, který by po zkrácení vypadl z dílce = hláška, nic se nezmění`, () => {
+    const s = scene();
+    const r = s.box(s.right);
+    s.f.run('cutout.add', {
+      cabinetId: s.cid,
+      boardId: s.right,
+      x: 40,
+      y: 100,
+      width: 40,
+      depth: 40,
+      radius: 0,
+    });
+    s.f.run('cabinet.setBoard', { cabinetId: s.cid, boardId: s.barId, locked: true });
+    const before = s.f.model;
+    expect(() =>
+      s.f.run('cabinet.setBoard', {
+        cabinetId: s.cid,
+        boardId: s.barId,
+        x: s.face().x + Math.min(100, r.dx - 60),
+      }),
+    ).toThrow(/otvor/i);
+    expect(s.f.model).toBe(before);
+  });
 });

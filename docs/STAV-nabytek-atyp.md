@@ -78,6 +78,7 @@ je samostatná práce, ne jedno místo.
     `setDimValue` a `setSpaceSize` (tah příčky); ruční a zamčené dílce, vygenerované bez zámku řeší
     generátor (natažený vygenerovaný dílec se zamkne). Výřezy zůstanou na místě ve skříni. Kratší než
     50 mm = hláška, nic se nezmění. Tah hrany police příčku nehýbe (hýbe se hrana, ne líc). Změna
-    rozměrů korpusu (`setCorpus`) dílce nenatahuje.
+    rozměrů korpusu (`setCorpus`) dílce nenatahuje. Otvor, který by po zkrácení vyšel z dílce = hláška.
+    Hlídá se jen natažená osa. Platí v jádře bez přepínače (jádro přepínače nezná) – proto je A1 v náhledu.
 15. **Výběr ve 3D editoru** – paprsek prohlížeče jako ve 3D okně projektu; klik do 4 px vybere, tažení
     otáčí. Úchopy hran ve 3D nejsou (Rozhodl Code 7), tah hran zůstává v čele, řezu a půdorysu.

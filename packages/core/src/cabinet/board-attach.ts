@@ -3,7 +3,7 @@
 // přitažená k příčce se prodlouží / zkrátí a mezera nevznikne. Hýbe se jen hrana (protější stojí), výřezy
 // zůstanou na místě. Vygenerované dílce bez zámku řeší generátor; dílce, které akce sama změnila, se nehýbou.
 import type { LocalAxis } from './dim-anchors.ts';
-import { PLANE_AXES } from './dim-cutouts.ts';
+import { cutoutBox, PLANE_AXES } from './dim-cutouts.ts';
 import { boardBox, boardFromBox, type LocalBox } from './frame.ts';
 import type { Board, Cabinet } from './types.ts';
 
@@ -34,6 +34,10 @@ function edgesOnFace(p0: LocalBox, p1: LocalBox, a: LocalAxis, q: LocalBox): Edg
   return out;
 }
 
+/** Leží kvádr otvoru uvnitř dílce (šikmý otvor / otvor předmětu se nehlídá)? */
+const inside = (h: LocalBox | null, k: LocalBox) =>
+  !h || AXES.every((a) => h[a] >= k[a] - TOL && h[a] + h[SIZE[a]] <= k[a] + k[SIZE[a]] + TOL);
+
 /** Dílec s posunutými hranami; výřezy zůstanou na místě ve skříni. */
 function stretched(b: Board, moves: readonly EdgeMove[]): Board {
   let k = boardBox(b);
@@ -59,7 +63,9 @@ export function followAttached(before: Cabinet, after: Cabinet): Cabinet | strin
   const old = new Map(before.boards.map((b) => [b.id, boardBox(b)]));
   const changed = after.boards.flatMap((b) => {
     const b0 = old.get(b.id);
-    return b0 && !same(b0, boardBox(b)) ? [{ b, b0 }] : [];
+    // Změna natočení dílce není posun líce (osa tloušťky by se brala z jiného tvaru).
+    const turned = before.boards.find((x) => x.id === b.id)?.orientation !== b.orientation;
+    return b0 && !turned && !same(b0, boardBox(b)) ? [{ b, b0 }] : [];
   });
   if (!changed.length) return after;
   const moves = new Map<string, EdgeMove[]>();
@@ -78,7 +84,15 @@ export function followAttached(before: Cabinet, after: Cabinet): Cabinet | strin
     const m = moves.get(b.id);
     return m ? stretched(b, m) : b;
   });
-  const short = boards.find((b) => moves.has(b.id) && Math.min(b.length, b.width) < ATTACH_MIN);
-  if (short) return `Dílec ${short.name} by byl kratší než ${ATTACH_MIN} mm – posuň méně.`;
+  for (const b of boards) {
+    const m = moves.get(b.id);
+    if (!m) continue;
+    // Hlídá se jen natažená osa (úzká lišta smí zůstat úzká).
+    const k = boardBox(b);
+    if (m.some(([a]) => k[SIZE[a]] < ATTACH_MIN))
+      return `Dílec ${b.name} by byl kratší než ${ATTACH_MIN} mm – posuň méně.`;
+    if (b.cutouts?.some((cu) => !inside(cutoutBox(b, cu), k)))
+      return `Otvor v dílci ${b.name} by po zkrácení vyšel mimo dílec – posuň méně nebo otvor přesuň.`;
+  }
   return { ...after, boards };
 }
