@@ -133,9 +133,12 @@ export const profileUpdate = defineCommand<{
       if (shape.kind !== 'drawn') fail('invalid', 'Obrys má jen kreslený profil (profile.toDrawn)');
       shape = { kind: 'drawn', contour: normalizeContour(contourIn(p.contour)) };
     }
-    const { origin: _o, ...rest } = old;
+    // Nový celý obrys: řídicí kóty k původním vrcholům odpadnou (pořadí bodů už neplatí).
+    const { origin: _o, dims: _d, ...rest } = old;
+    const dims = p.contour ? undefined : old.dims;
     const origin = p.origin === undefined ? old.origin : p.origin;
-    return { model: putProfile(model, { ...rest, name, shape, ...(origin && { origin }) }) };
+    const next = { ...rest, name, shape, ...(origin && { origin }), ...(dims?.length && { dims }) };
+    return { model: putProfile(model, next) };
   },
 });
 
@@ -178,7 +181,10 @@ export const profileDelete = defineCommand<{ profileId: string }>({
     const old = profileOf(model, p.profileId);
     const users = profileUsers(model, old.id);
     if (users.length)
-      fail('invalid', `Profil „${old.name}“ používá šatní tyč ve ${users.length} skříni/ích – nejde smazat`);
+      fail(
+        'invalid',
+        `Profil „${old.name}“ používá šatní tyč (skříně a typy skříní: ${users.length}) – nejde smazat`,
+      );
     const { [old.id]: _gone, ...profiles } = model.profiles;
     return { model: { ...model, profiles } };
   },

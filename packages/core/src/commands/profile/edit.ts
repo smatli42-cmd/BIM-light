@@ -2,7 +2,13 @@
 // nebo otvor), odebrat kruh, posunout vrchol, řídicí kóty (přidat, smazat, nové číslo protáhne tvar) a celková
 // šířka / výška. Jeden nakreslený tvar, tah bodu nebo nové číslo kóty = jeden krok Zpět.
 import { withContourVertex } from '../../profile/contour.ts';
-import { applyProfileDim, applyProfileSize, profileDimValue, validProfileDims } from '../../profile/dims.ts';
+import {
+  applyProfileDim,
+  applyProfileSize,
+  profileDimValue,
+  remapProfileDims,
+  validProfileDims,
+} from '../../profile/dims.ts';
 import { addContourRing, removeContourRing } from '../../profile/rings.ts';
 import type { Contour, ProfileDef, VertexRef } from '../../profile/types.ts';
 import type { Model } from '../../model/types.ts';
@@ -10,9 +16,11 @@ import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { drawnOf, GROUP, okContour, profileOf, putProfile, RING, ringIn, VERTEX } from './shared.ts';
 
-/** Profil s novým obrysem; kóty, jejichž body zmizely, odpadnou. */
-function withContour(m: Model, p: ProfileDef, contour: Contour): Model {
-  const dims = validProfileDims(contour, p.dims ?? []);
+type RefMap = (r: VertexRef) => VertexRef | null;
+
+/** Profil s novým obrysem; `map` přečísluje odkazy kót (kruh pryč = kóta odpadne), kóty bez bodů odpadnou. */
+function withContour(m: Model, p: ProfileDef, contour: Contour, map: RefMap = (r) => r): Model {
+  const dims = validProfileDims(contour, remapProfileDims(p.dims ?? [], map));
   const { dims: _d, ...rest } = p;
   return putProfile(m, { ...rest, shape: { kind: 'drawn', contour }, ...(dims.length && { dims }) });
 }
@@ -30,8 +38,11 @@ export const profileAddRing = defineCommand<{
   params: S.object({ profileId: S.id, ring: RING }, ['profileId', 'ring']),
   run(model, p) {
     const prof = profileOf(model, p.profileId);
-    const c = okContour(addContourRing(drawnOf(prof).contour, ringIn(p.ring)));
-    return { model: withContour(model, prof, c) };
+    const old = drawnOf(prof).contour;
+    const c = okContour(addContourRing(old, ringIn(p.ring)));
+    // Nahrazený vnější obrys: kóty k jeho vrcholům odpadnou (otvory zůstanou s kótami).
+    const map: RefMap = (r) => (r.ring === 0 && c.points !== old.points ? null : r);
+    return { model: withContour(model, prof, c, map) };
   },
 });
 
@@ -43,7 +54,9 @@ export const profileRemoveRing = defineCommand<{ profileId: string; ring: number
   params: S.object({ profileId: S.id, ring: { type: 'integer', minimum: 0 } }, ['profileId', 'ring']),
   run(model, p) {
     const prof = profileOf(model, p.profileId);
-    return { model: withContour(model, prof, removeContourRing(drawnOf(prof).contour, p.ring)) };
+    const map: RefMap = (r) =>
+      p.ring === 0 || r.ring === p.ring ? null : r.ring > p.ring ? { ...r, ring: r.ring - 1 } : r;
+    return { model: withContour(model, prof, removeContourRing(drawnOf(prof).contour, p.ring), map) };
   },
 });
 

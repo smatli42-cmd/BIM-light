@@ -3,6 +3,7 @@
 // vrchol `b` a všechny vrcholy (všech kruhů) na jeho straně – od něj dál ve směru kóty – se posunou, vrchol
 // `a` a vše na jeho straně stojí. Celková šířka / výška = kóta od nejmenší k největší souřadnici.
 import { contourBox, contourRings, moveVertices, vertexAt } from './contour.ts';
+import type { Contour, ProfileDim, VertexRef } from './types.ts';
 
 /** Obrys s celkovou šířkou (x) / výškou (y) obalového obdélníku `size` – protažením od krajních vrcholů. */
 export function applyProfileSize(c: Contour, dir: 'x' | 'y', size: number): Contour | string {
@@ -13,7 +14,6 @@ export function applyProfileSize(c: Contour, dir: 'x' | 'y', size: number): Cont
   if (!ends || !v) return 'Tvar nemá v tomto směru dva různé vrcholy';
   return applyProfileDim(c, { ...ends, dir }, v + size - cur);
 }
-import type { Contour, ProfileDim, VertexRef } from './types.ts';
 
 const EPS = 1e-6;
 
@@ -85,3 +85,16 @@ export function contourExtremes(c: Contour, dir: 'x' | 'y'): { a: VertexRef; b: 
 /** Kóty, jejichž konce v novém obrysu chybí, odpadnou (smazaný bod, překreslený obrys). */
 export const validProfileDims = (c: Contour, dims: readonly ProfileDim[]): ProfileDim[] =>
   dims.filter((d) => profileDimValue(c, d) !== null);
+
+/** Kóty po změně kruhů: `map` převede odkaz na vrchol (null = kruh zmizel, kóta odpadne). */
+export function remapProfileDims(
+  dims: readonly ProfileDim[],
+  map: (r: VertexRef) => VertexRef | null,
+): ProfileDim[] {
+  const out: ProfileDim[] = [];
+  for (const d of dims) {
+    const [a, b] = [map(d.a), map(d.b)];
+    if (a && b) out.push({ ...d, a, b });
+  }
+  return out;
+}

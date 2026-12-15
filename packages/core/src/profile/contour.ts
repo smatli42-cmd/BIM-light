@@ -47,10 +47,27 @@ export function pointInRing(p: Vec2, poly: readonly Vec2[]): boolean {
   return hit;
 }
 
-/** Leží celý kruh `inner` uvnitř kruhu `outer`? (všechny body rozloženého obrysu) */
+const cross = (o: Vec2, a: Vec2, b: Vec2) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+
+/** Protínají se úsečky pq a rs v bodě uvnitř obou (dotyk ve vrcholu se nepočítá)? */
+function segmentsCross(p: Vec2, q: Vec2, r: Vec2, s: Vec2): boolean {
+  const [d1, d2, d3, d4] = [cross(p, q, r), cross(p, q, s), cross(r, s, p), cross(r, s, q)];
+  return d1 * d2 < -1e-9 && d3 * d4 < -1e-9;
+}
+
+/** Křižuje se některá hrana mnohoúhelníku `a` s hranou `b`? */
+export function ringsCross(a: readonly Vec2[], b: readonly Vec2[]): boolean {
+  const edges = (pts: readonly Vec2[]) => pts.map((p, i) => [p, pts[(i + 1) % pts.length] as Vec2] as const);
+  const eb = edges(b);
+  return edges(a).some(([p, q]) => eb.some(([r, s]) => segmentsCross(p, q, r, s)));
+}
+
+/** Leží celý kruh `inner` uvnitř kruhu `outer`? Všechny body rozloženého obrysu uvnitř a žádná hrana přes
+ * obrys (nekonvexní obrys: hrana mezi dvěma body uvnitř může přejít ven). */
 export const ringInside = (inner: Contour, outer: Contour): boolean => {
   const poly = ringPolygon(outer);
-  return ringPolygon(inner).every((p) => pointInRing(p, poly));
+  const pts = ringPolygon(inner);
+  return pts.every((p) => pointInRing(p, poly)) && !ringsCross(pts, poly);
 };
 
 /** Kruh orientovaný proti směru hodin (vnější) nebo po směru (otvor); oblouky obrátí se směrem. */

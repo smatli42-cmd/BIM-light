@@ -37,7 +37,10 @@ function railProfile(model: Model, t: RailIn, stored: HangerProfile | undefined)
   if (t.kind !== 'fixed' || t.profileId === null) return undefined;
   if (t.profileId === undefined) return stored;
   const p = model.profiles[t.profileId] ?? fail('not-found', `Profil ${t.profileId} v projektu není`);
-  return railProfileOf(p);
+  const copy = railProfileOf(p);
+  if (!(copy.width > 0 && copy.height > 0))
+    fail('invalid', `Profil ${p.name} nemá tvar (nakresli obrys v editoru profilu)`);
+  return copy;
 }
 
 /** Výsuvné tyče vedle sebe: rozteč po šířce přihrádky aspoň šířka výsuvu + 20 mm, jinak chyba. */

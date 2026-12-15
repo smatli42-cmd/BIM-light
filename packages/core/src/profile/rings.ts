@@ -2,7 +2,7 @@
 // první uzavřený tvar je obrys, tvar uvnitř obrysu je otvor, tvar obklopující celý obrys obrys nahradí (otvory
 // uvnitř zůstanou). Tvar, který obrys protíná, se odmítne – obrys se kreslí jedním řetězem i s drážkami.
 import type { DraftShape } from '../drafting/types.ts';
-import { contourRings, orientedRing, ringInside } from './contour.ts';
+import { contourRings, orientedRing, ringInside, ringPolygon, ringsCross } from './contour.ts';
 import type { Contour } from './types.ts';
 
 /** Prázdný kreslený obrys (nový profil bez tvaru). */
@@ -33,8 +33,9 @@ export function addContourRing(c: Contour, ring: Contour): Contour | string {
   const outer: Contour = { points: c.points, bulges: c.bulges };
   if (ringInside(ring, outer)) {
     const holes = c.holes ?? [];
-    if (holes.some((h) => ringInside(ring, h) || ringInside(h, ring)))
-      return 'Otvor nesmí ležet v jiném otvoru ani ho obklopit';
+    const hp = ringPolygon(ring);
+    if (holes.some((h) => ringInside(ring, h) || ringInside(h, ring) || ringsCross(hp, ringPolygon(h))))
+      return 'Otvor nesmí ležet v jiném otvoru, obklopit ho ani ho protnout';
     return { ...outer, holes: [...holes, orientedRing(ring, false)] };
   }
   if (ringInside(outer, ring)) {

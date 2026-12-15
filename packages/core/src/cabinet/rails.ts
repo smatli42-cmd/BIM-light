@@ -98,13 +98,10 @@ export const railBox = (c: Cabinet, id: string): LocalBox | null => railOf(c, id
 
 type Rect = { x0: number; x1: number; z0: number; z1: number };
 
-/** Výška osy pevné tyče sevřená do přihrádky. */
-export const fixedZ = (r: Rect, z: number | undefined) =>
-  Math.min(Math.max(z ?? r.z1 - BELOW_TOP, r.z0 + RAIL_H / 2), r.z1 - RAIL_H / 2);
-
 function fixedRail(r: Rect, yc: number, z: number | undefined, p: HangerProfile | undefined) {
   const length = Math.round(r.x1 - r.x0 - 2 * GAP);
-  const [d, h] = [p?.width ?? RAIL_D, p?.height ?? RAIL_H];
+  // Profil bez tvaru (prázdný kreslený) = výchozí ovál, ať tyč nezmizí.
+  const [d, h] = p && p.width > 0 && p.height > 0 ? [p.width, p.height] : [RAIL_D, RAIL_H];
   if (length < MIN_RAIL || r.z1 - r.z0 < h * 2) return null;
   const zc = Math.min(Math.max(z ?? r.z1 - BELOW_TOP, r.z0 + h / 2), r.z1 - h / 2);
   const box = { x: r.x0 + GAP, y: yc - d / 2, z: zc - h / 2, dx: length, dy: d, dz: h };
