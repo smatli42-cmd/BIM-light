@@ -13,19 +13,19 @@ export interface DraftEditDef {
 }
 
 export const DRAFT_EDIT_TOOLS: readonly DraftEditDef[] = [
-  { tool: 'draftOffset', icon: 'offset', label: 'Odsadit', command: 'draft.offset' },
-  { tool: 'draftFillet', icon: 'fillet', label: 'Zaoblit', command: 'draft.fillet' },
-  { tool: 'draftChamfer', icon: 'chamfer', label: 'Zkosit', command: 'draft.chamfer' },
-  { tool: 'draftBreak', icon: 'draft-break', label: 'Rozdělit', command: 'draft.break' },
-  { tool: 'draftJoin', icon: 'join', label: 'Spojit', command: 'draft.join' },
-  { tool: 'draftExplode', icon: 'explode', label: 'Rozložit', command: 'draft.explode' },
-  { tool: 'draftRotate', icon: 'rotate', label: 'Otočit (i referencí)', command: 'selection.transform' },
-  { tool: 'draftScale', icon: 'scale', label: 'Měřítko (i referencí)', command: 'selection.transform' },
-  { tool: 'draftStretch', icon: 'stretch', label: 'Protáhnout', command: 'selection.stretch' },
-  { tool: 'draftPolar', icon: 'array-polar', label: 'Polární pole', command: 'selection.copyArray' },
-  { tool: 'draftGrid', icon: 'array-grid', label: 'Mřížka', command: 'selection.copyArray' },
-  { tool: 'draftMatch', icon: 'match-props', label: 'Kopírovat vlastnosti', command: 'draft.matchProps' },
-  { tool: 'draftMeasure', icon: 'measure', label: 'Měřit', command: 'draft.measure' },
+  { tool: 'draftOffset', icon: 'cad-offset', label: 'Odsadit', command: 'draft.offset' },
+  { tool: 'draftFillet', icon: 'cad-fillet', label: 'Zaoblit', command: 'draft.fillet' },
+  { tool: 'draftChamfer', icon: 'cad-chamfer', label: 'Zkosit', command: 'draft.chamfer' },
+  { tool: 'draftBreak', icon: 'cad-break', label: 'Rozdělit', command: 'draft.break' },
+  { tool: 'draftJoin', icon: 'cad-join', label: 'Spojit', command: 'draft.join' },
+  { tool: 'draftExplode', icon: 'cad-explode', label: 'Rozložit', command: 'draft.explode' },
+  { tool: 'draftRotate', icon: 'cad-rotate', label: 'Otočit (i referencí)', command: 'selection.transform' },
+  { tool: 'draftScale', icon: 'cad-scale', label: 'Měřítko (i referencí)', command: 'selection.transform' },
+  { tool: 'draftStretch', icon: 'cad-stretch', label: 'Protáhnout', command: 'selection.stretch' },
+  { tool: 'draftPolar', icon: 'cad-array-polar', label: 'Polární pole', command: 'selection.copyArray' },
+  { tool: 'draftGrid', icon: 'cad-array-grid', label: 'Mřížka', command: 'selection.copyArray' },
+  { tool: 'draftMatch', icon: 'cad-match', label: 'Kopírovat vlastnosti', command: 'draft.matchProps' },
+  { tool: 'draftMeasure', icon: 'cad-measure', label: 'Měřit', command: 'draft.measure' },
 ];
 
 export const DRAFT_EDIT_IDS: ReadonlySet<ToolId> = new Set(DRAFT_EDIT_TOOLS.map((d) => d.tool));
