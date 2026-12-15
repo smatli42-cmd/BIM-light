@@ -1,4 +1,5 @@
-// Funkční klávesy AutoCADu (návrh Editor 2D -2, 4.4; ED2, přepínač ed2): F3 přichytávání, F7 rastr, F8 ortho,
+// Funkční klávesy AutoCADu (návrh Editor 2D -2, 4.4; ED2, přepínač ed2): F3 úchop objektů, F7 zobrazení rastru,
+// F9 krok rastru (přichytávání k rastru – zvlášť od F3 a F7, pokyn uživatele 2026-12-15), F8 ortho,
 // F10 polární úhly, F11 vodítka (pomocné čáry) – v Editoru 2D i v celém programu. Jen volby obrazovky.
 import { flag } from '../flags.ts';
 import type { ScreenOptions } from './screen.ts';
@@ -9,7 +10,7 @@ const GRID_DEFAULT = 100;
 let lastGrid = GRID_DEFAULT;
 
 export interface FKeyDef {
-  readonly key: 'F3' | 'F7' | 'F8' | 'F10' | 'F11';
+  readonly key: 'F3' | 'F7' | 'F8' | 'F9' | 'F10' | 'F11';
   readonly label: string;
   /** Je volba zapnutá? */
   on(s: Session): boolean;
@@ -19,7 +20,7 @@ export interface FKeyDef {
 const screenKey = (
   key: FKeyDef['key'],
   label: string,
-  field: 'snap' | 'ortho' | 'polar' | 'guides',
+  field: 'snap' | 'gridSnap' | 'ortho' | 'polar' | 'guides',
 ): FKeyDef => ({
   key,
   label,
@@ -30,7 +31,7 @@ const screenKey = (
 });
 
 export const FKEYS: readonly FKeyDef[] = [
-  screenKey('F3', 'Přichytávání', 'snap'),
+  screenKey('F3', 'Úchop objektů', 'snap'),
   {
     key: 'F7',
     label: 'Rastr',
@@ -41,6 +42,7 @@ export const FKEYS: readonly FKeyDef[] = [
     },
   },
   screenKey('F8', 'Ortho', 'ortho'),
+  screenKey('F9', 'Krok rastru', 'gridSnap'),
   screenKey('F10', 'Polární úhly', 'polar'),
   screenKey('F11', 'Vodítka', 'guides'),
 ];

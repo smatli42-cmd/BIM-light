@@ -44,6 +44,7 @@ import {
   NEW_TEXT_HEIGHT,
   paperSnap,
   screenSnap,
+  gridStepOf,
   type PaperRect,
   type PaperSnapRequest,
 } from './paper-snap.ts';
@@ -98,7 +99,14 @@ export class PaperDraft {
 
   private snap(raw: Vec2, q: PaperSnapRequest, outline = this.outline()): SnapResult {
     const px = (n: number) => this.v.px(n);
-    const r = paperSnap(this.s.model, this.coreOwner, outline, px, raw, screenSnap(this.s, q));
+    const r = paperSnap(
+      this.s.model,
+      this.coreOwner,
+      outline,
+      px,
+      raw,
+      screenSnap(this.s, q, gridStepOf(this.s.model, this.coreOwner)),
+    );
     return (this.snapRes = this.s.screen.guides || !flag('ed2') ? r : { ...r, guides: [] });
   }
 

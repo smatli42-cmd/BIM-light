@@ -7,7 +7,7 @@ import { Viewport } from '../../canvas/viewport.ts';
 import type { Session } from '../../session/session.ts';
 import { BlockDims, type FrameRef } from '../../ui/sheet/block-dims-input.ts';
 import { PaperDraft } from '../../ui/sheet/paper-draft.ts';
-import { paperSnap, screenSnap } from '../../ui/sheet/paper-snap.ts';
+import { gridStepOf, paperSnap, screenSnap } from '../../ui/sheet/paper-snap.ts';
 import type { TrackerField } from '../types.ts';
 import { snapLabel } from '../tools/wall-chain.ts';
 import { CommandLine } from './command-line.ts';
@@ -95,7 +95,14 @@ export class Editor2DInput {
 
   private snapBase(raw: Vec2) {
     const owner = { kind: 'block' as const, blockId: this.blockId };
-    const r = paperSnap(this.s.model, owner, null, (n) => this.v.px(n), raw, screenSnap(this.s, {}));
+    const r = paperSnap(
+      this.s.model,
+      owner,
+      null,
+      (n) => this.v.px(n),
+      raw,
+      screenSnap(this.s, {}, gridStepOf(this.s.model, owner)),
+    );
     this.baseAt = { point: r.point, label: r.snap ? snapLabel(r) : null };
   }
 

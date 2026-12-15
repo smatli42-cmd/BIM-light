@@ -41,6 +41,8 @@ export interface ScreenOptions {
   step: number;
   /** Krok úhlu při otáčení (°, Otočit a radiální Pole; Shift = volný úhel). */
   rotateStep: number;
+  /** Krok rastru (F9, ED2): kurzor skáče po uzlech rastru; zobrazení rastru (F7) je zvlášť. */
+  gridSnap: boolean;
   /** Ortho (F8, ED2): kreslí se jen vodorovně a svisle; Shift ho dočasně obrátí (AutoCAD). */
   ortho: boolean;
   /** Polární úhly (F10, ED2): přichytávání k úhlům po krocích; vypnuto = volný úhel. */
@@ -82,6 +84,7 @@ export const DEFAULT_SCREEN: ScreenOptions = {
   guides: true,
   step: 0,
   rotateStep: 45,
+  gridSnap: false,
   ortho: false,
   polar: true,
   trueWeight: true,

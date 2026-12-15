@@ -156,3 +156,11 @@
   height: 1.8rem;
   padding: 0;
 }
+.fkeys .fkey {
+  padding: 0 0.35rem;
+  font-size: 1.1rem;
+}
+.fkey.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}

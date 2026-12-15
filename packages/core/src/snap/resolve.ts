@@ -47,6 +47,7 @@ function rayPaths(drafts: readonly SnapDraft[], outlines: readonly SnapOutline[]
 /** Přichytí bod; `geoms` lze předat předpočítané (výkon při pohybu myši). */
 export function resolveSnap(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOptions): SnapResult {
   if (o.disabled) return { point: raw, snap: null, guides: [] };
+  if (o.noObjects) return (o.gridLock && gridNode(raw, o)) || { point: raw, snap: null, guides: [] };
   const from = o.from ?? null;
   const outlines = o.outlines ?? [];
   const ray = {
@@ -74,12 +75,8 @@ export function resolveSnap(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOp
       return { point: c.point, snap, guides: [] };
     }
   }
-  const g = o.grid && o.grid > 0 ? o.grid : null;
-  if (g) {
-    const node = { x: Math.round(raw.x / g) * g, y: Math.round(raw.y / g) * g };
-    if (Math.hypot(node.x - raw.x, node.y - raw.y) <= o.tolerance)
-      return { point: node, snap: { kind: 'grid', label: 'mřížka', index: 0, count: 1 }, guides: [] };
-  }
+  const node = gridNode(raw, o);
+  if (node) return node;
   const corners = [
     ...outlineCorners(geoms),
     ...outlinePoints(outlines),
@@ -98,6 +95,15 @@ export function resolveSnap(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOp
     if (a) return a;
   }
   return freePoint(raw, from, corners, o.tolerance, o.roundStep, o.rows);
+}
+
+/** Uzel mřížky: s krokem rastru (`gridLock`) vždy, jinak jen v toleranci; bez mřížky null. */
+function gridNode(raw: Vec2, o: SnapOptions): SnapResult | null {
+  const g = o.grid && o.grid > 0 ? o.grid : null;
+  if (!g) return null;
+  const node = { x: Math.round(raw.x / g) * g, y: Math.round(raw.y / g) * g };
+  if (!o.gridLock && Math.hypot(node.x - raw.x, node.y - raw.y) > o.tolerance) return null;
+  return { point: node, snap: { kind: 'grid', label: 'mřížka', index: 0, count: 1 }, guides: [] };
 }
 
 /** Zkratka: přichytí bod k modelu podlaží (stěny, desky a otvory v deskách). */

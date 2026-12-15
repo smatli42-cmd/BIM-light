@@ -43,6 +43,10 @@ export interface SnapOptions {
   readonly cycle?: number;
   /** Rozteč mřížky v mm (katalog kreslení 2.6: zapíná se v nastavení); null / chybí = bez mřížky. */
   readonly grid?: number | null;
+  /** Krok rastru (F9, ED2): bod mimo body prvků jde vždy do uzlu mřížky, ne jen v toleranci. */
+  readonly gridLock?: boolean;
+  /** Úchop objektů vypnutý (F3, ED2): bez bodů prvků a úhlů, krok rastru F9 ale platí dál. */
+  readonly noObjects?: boolean;
   /** Stěny, ke kterým se nepřichytává (právě se hýbou). */
   readonly exclude?: ReadonlySet<Id>;
   /** Obrysy desek a otvorů v deskách, ke kterým se přichytává (hrany, rohy, průsečíky). */

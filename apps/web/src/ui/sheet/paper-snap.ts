@@ -12,6 +12,7 @@ import {
   resolveSnap,
   snapDrafts,
   textAlignRows,
+  cursorStep,
   type DraftOwner,
   type Id,
   type Model,
@@ -48,6 +49,12 @@ export interface PaperSnapRequest {
   readonly guidePoints?: readonly Vec2[];
   /** Výška vkládaného / taženého textu (mm) – řádky zarovnání posunuté na jeho účaří a horní hranu. */
   readonly textHeight?: number;
+  /** Krok rastru F9 (mm papíru / modelu bloku); chybí = bez přichytávání k rastru. */
+  readonly grid?: number;
+  /** Volný bod jen pod hranicí viditelnosti (ED2: bez F9 žádné skoky po 0,5 mm v přiblížení). */
+  readonly fineRound?: boolean;
+  /** Úchop objektů vypnutý (F3); krok rastru platí dál. */
+  readonly noObjects?: boolean;
 }
 
 /** Obrys (razítko, rámeček) jako položka kresby pro přichycení: hrany „na čáře“, rohy, průsečíky. */
@@ -98,7 +105,9 @@ export function paperSnap(
     angleStep: PAPER_ANGLE_STEP,
     ...(q.polar === false && { polar: false }),
     edgeDirs: edgeDirs(drafts),
-    roundStep: PAPER_ROUND,
+    roundStep: q.fineRound ? cursorStep(PAPER_ROUND, 1 / px(1)) : PAPER_ROUND,
+    ...(q.grid && { grid: q.grid, gridLock: true }),
+    ...(q.noObjects && { noObjects: true }),
     drafts,
     rows: textAlignRows(items, q.textHeight),
     ...(q.guidePoints && { guidePoints: q.guidePoints }),
@@ -116,17 +125,27 @@ function basePoint(model: Model, owner: DraftOwner): SnapDraft[] {
  * v půdorysu (snap-cache.ts).
  */
 export function screenSnap(
-  s: { screen: { snap: boolean; ortho: boolean; polar: boolean } },
+  s: { screen: { snap: boolean; ortho: boolean; polar: boolean; gridSnap: boolean } },
   q: PaperSnapRequest,
+  gridStep = 1,
 ): PaperSnapRequest {
   // Bez přepínače ed2 přichycení na papíře nečte volby obrazovky (dnešní chování).
   if (!flag('ed2')) return q;
   return {
     ...q,
     shift: (q.shift ?? false) !== s.screen.ortho,
-    alt: (q.alt ?? false) || !s.screen.snap,
+    alt: q.alt ?? false,
+    noObjects: !s.screen.snap,
     polar: s.screen.polar,
+    fineRound: true,
+    ...(s.screen.gridSnap && { grid: gridStep }),
   };
+}
+
+/** Rozteč rastru plochy (mm): papír 1 mm, blok v mm modelu a kresba půdorysu / řezu 10 mm (ED2). */
+export function gridStepOf(model: Model, owner: DraftOwner): number {
+  if (owner.kind === 'block') return model.blocks?.[owner.blockId]?.units === 'model' ? 10 : 1;
+  return owner.kind === 'storey' || owner.kind === 'section' ? 10 : 1;
 }
 
 /** Vlastník pro motor kreslení (draft.create › storeyId / sectionId / sheetId / titleBlockId / blockId). */
