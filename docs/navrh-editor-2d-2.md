@@ -83,6 +83,10 @@ jakýkoliv tvar“).
 - **Místo:** sekce v pravém panelu zůstává [R: „zatím to tam nech“], ale jako jedna sekce **Knihovna 2D**
   se záložkami Symboly · Profily · Značky · Razítka (dnes jsou razítka u výkresů a značky u typu předmětu –
   ty zůstanou i tam, knihovna je jen druhý vstup). Přetažením symbolu do pohledu se vloží.
+- **Proč dnes vpravo:** profil je položka knihovny projektu jako materiály a typy, a knihovny jsou v pravém
+  panelu. Hlavní vstupy ale budou dva jiné: **z místa použití** (tyč › Profil › Upravit…, typ předmětu ›
+  Značka, list › Razítko) a **z panelu Knihovna 2D uvnitř Editoru 2D** (přepnutí na jiný blok bez zavření
+  okna). Sekce v pravém panelu pak jen zrcadlí totéž; zda zůstane, rozhodne revize ovládání (část 10).
 - **Revize ovládání celého programu** (uživatel to zmínil) je **samostatný budoucí bod** (část 10), ne
   součást této práce.
 
@@ -323,7 +327,8 @@ selection.stretch, polární pole); web `interaction/tools/commands/` (nové ná
 
 **Soubory:** jádro `packages/core/src/block/` (types, base, dims, commands `commands/block/`), `drafting/types.ts`
 (vlastník `block`, role), `model/types.ts` (+ `blocks`, SCHEMA +1); web `ui/editor2d/` (okno, paleta, příkazový
-řádek, spodní lišta), `interaction/editor2d-host.ts` (hostitel plochy: mm bloku, osa y nahoru), registr nástrojů
+řádek, spodní lišta), `interaction/editor2d-host.ts` (hostitel plochy: mm bloku, osa y nahoru – vyroste z plochy tvarů A3a
+`interaction/shape-surface/`: `ShapeViewport`, motor 2D kresby, výběr, tah vrcholu, kóta, bod vložení), registr nástrojů
 (`alias`), `keys/key-table.ts` (F-klávesy).
 **AI:** `block.create {name, purpose, units}`, `block.update`, `block.duplicate`, `block.delete`,
 `block.setBase`, `block.fromSelection {ids, base}`, `block.addDim`, `block.setDimValue`, `editor2d.open
@@ -366,8 +371,8 @@ diameter | angle | aligned | arcLength`, `block.addDim` totéž.
 4. Ikona Profil v Knihovně 2D; dvojklik otevře Editor 2D.
 **Soubory:** převzít z `nahledy/atyp-a3a` jádro `profile/` (knihovna, šablony, parametrické tvary, tyč,
 `profile.*` příkazy, `profile.list`), kreslený tvar přepsat na blok (`profile/contour.ts` → odvození z
-kresby), řídicí kóty přes `block/dims.ts`; zahodit `interaction/shape-surface/`, `ui/shape-editor/`,
-plovoucí okno profilu. **AI:** jako A3a + `block.*`.
+kresby), řídicí kóty přes `block/dims.ts`; plocha tvarů A3a je už od ED2 hostitelem Editoru 2D, zahodí se
+jen plovoucí okno profilu, `ui/shape-editor/` a rozhraní `ShapeDoc` (nahradí ho blok). **AI:** jako A3a + `block.*`.
 
 ### ED6 – Symboly do pohledů
 **Akceptační příklady**
@@ -387,6 +392,8 @@ plovoucí okno profilu. **AI:** jako A3a + `block.*`.
    aktualizované.
 3. Hlídač: `SymbolCanvas` a vlastní plocha razítka zmizely, výjimka RK5 a výjimka `ui/sheet/` (razítko)
    z `tools/kresleni-plochy.json` odebrané.
+**Soubory:** převod tvarů značky na kresbu z A3a (`item/symbol-draft.ts`, `ui/item/symbol-doc.ts`) – teď do
+bloku; `ui/sheet/TitleBlockEditor.tsx` a `block-*.ts` nahradí Editor 2D.
 **AI:** `itemType.setSymbol` přes blok, `titleBlock.*` beze změny jmen.
 
 ### ED8 – Import DXF
@@ -429,8 +436,9 @@ units, layers}`; most MCP `dxf_import {path}`.
 8. **Symbol papír / model** (Revit obecná poznámka / detailní komponenta); Rozložit symbol povolené.
 9. **Vlastní čtečka i zapisovač DXF** v jádře; DWG a binární DXF ne. Vnořené bloky se při importu rozkládají,
    volbou zůstanou jako symboly. Export AC1015.
-10. **A3a nejde na web samostatně** – jádro profilů a šablon se převezme do ED5, plocha malých tvarů
-    a plovoucí okno se zahodí (uživatel by jinak schvaloval dvakrát a malé okno by žilo do ED5).
+10. **A3a nejde na web samostatně** – jádro profilů a šablon se převezme do ED5, plocha malých tvarů se
+    rozšíří na hostitele Editoru 2D (ED2), převod značky do ED7; zahodí se jen plovoucí okno a `ShapeDoc`
+    (uživatel by jinak schvaloval dvakrát a malé okno by žilo do ED5).
 11. **Ikona Profil** = průřez lišty s drážkou a křížkem bodu vložení; profily zůstanou v pravém panelu jako
     záložka sekce **Knihovna 2D** se Symboly, Značkami a Razítky.
 12. **Úchop Tečna je odložený** (bod na kružnici se dopočítá podle druhého bodu); ze dvou řešení tečné
