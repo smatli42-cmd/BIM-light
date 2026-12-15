@@ -85,6 +85,9 @@ export class SurfaceEdit {
 
   /** Náhled: zvýrazněná vybraná kresba a kresba změněná úpravou, zadané body, pomocné čáry, bod kurzoru se značkou přichycení. */
   preview(): {
+    /** Zvýrazněná kresba: pod kurzorem a vybraná kliky (standard 2.14). */
+    marked: DraftItem[];
+    /** Kresba změněná úpravou (náhled). */
     drafts: DraftItem[];
     markers: Vec2[];
     lines: [Vec2, Vec2][];
@@ -96,7 +99,8 @@ export class SurfaceEdit {
     const changed = changedDrafts(this.s.model, t.preview());
     const marked = t.marked().flatMap((id) => this.s.model.drafts[id] ?? []);
     return {
-      drafts: [...marked, ...changed],
+      marked,
+      drafts: changed,
       markers: t.inputs.map((i) => i.point),
       lines: editLines(t),
       cur: t.cur,
@@ -108,7 +112,7 @@ export class SurfaceEdit {
   private rolloverPreview() {
     const same = this.rolloverTool === this.s.tool;
     const d = same && this.rollover && rolloverOn(this.s) ? this.s.model.drafts[this.rollover] : undefined;
-    return d ? { drafts: [d], markers: [], lines: [], cur: null, label: null } : null;
+    return d ? { marked: [d], drafts: [], markers: [], lines: [], cur: null, label: null } : null;
   }
 
   get hint(): string | null {

@@ -4,6 +4,7 @@
 // (paper-snap.ts → resolveSnap, značka jako v půdorysu – základ 20). Klik na kótu ji vybere, Delete smaže, dvojklik nebo Enter
 // otevře pole čísla (titleBlock.setDimValue posune navázanou kresbu) – v nástroji Výběr i Kóta.
 // Totéž v okně Editoru 2D pro blok (ED2): „rám kót“ je razítko nebo blok, blok má místo okrajů bod vložení.
+import type { Mark } from '../../render/highlight.ts';
 import {
   blockDimFromPicks,
   blockDimPoints,
@@ -161,6 +162,13 @@ export class BlockDims {
   }
 
   /** Kóta pod kurzorem: kótovací čára nebo číslo nad ní. */
+  /** Zvýraznění kót: vybraná, jinak pod kurzorem ve Výběru (standard ručního kreslení 2.14). */
+  markOf(d: BlockDim, cursor: Vec2 | null | undefined): Mark | null {
+    if (d.id === this.selected) return 'select';
+    if (!cursor || this.s.tool.id !== 'select') return null;
+    return this.hit(cursor)?.id === d.id ? 'hover' : null;
+  }
+
   hit(p: Vec2): BlockDim | null {
     const b = this.block;
     if (!b) return null;

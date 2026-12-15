@@ -22,28 +22,37 @@ import { drawDrawing, drawPrimitive, type RenderContext } from './primitives.ts'
 import { drawMain, drawRevealed, drawTrace } from './screen-layers.ts';
 import { viewDrawing } from './drawings.ts';
 import { windowFlipGrips } from '../interaction/tools/select/window-flip.ts';
-import { AUX, drawGrips, drawJoinMarkers, drawOverlay, drawWallOutlines, FLASH, SELECT } from './overlay.ts';
+import { AUX, drawGrips, drawJoinMarkers, drawOverlay, drawWallOutlines, SELECT } from './overlay.ts';
 import { drawLock, drawTempDim } from './overlay-dims.ts';
 import { outlined } from './outlines.ts';
+import { drawMarked, type Mark } from './highlight.ts';
 import { draftGripViews } from '../interaction/tools/select/draft-modes.ts';
 
-function drawModel(r: RenderContext, s: Session, model: Model, hidden: readonly string[]) {
+function drawModel(
+  r: RenderContext,
+  s: Session,
+  model: Model,
+  hidden: readonly string[],
+  hover: ReadonlySet<string>,
+) {
   const drawing = viewDrawing(s, model, s.viewId);
   const sel = new Set([...s.selection.dims, ...s.selection.levelDims, ...s.selection.drafts]);
   const flash = new Set(s.flashDims);
   const plain: Primitive[] = [];
-  const marked: [Primitive, string][] = [];
+  const marked: [Primitive, Mark][] = [];
   for (const p of drawing.primitives) {
     // 2D kresba podle id v modelu (i text a zakončení popisky, které mají vlastní roli).
     const el = p.source.elementId;
     const dim = p.source.dimensionId ?? (el && model.drafts[el] ? el : undefined);
     if (dim && hidden.includes(dim)) continue;
-    if (dim && flash.has(dim)) marked.push([p, FLASH]);
-    else if (dim && sel.has(dim)) marked.push([p, SELECT]);
+    if (dim && flash.has(dim)) marked.push([p, 'flash']);
+    else if (dim && sel.has(dim)) marked.push([p, 'select']);
+    else if (dim && hover.has(dim)) marked.push([p, 'hover']);
     else plain.push(p);
   }
   drawMain(r, s, { scale: drawing.scale, primitives: plain });
-  for (const [p, c] of marked) drawPrimitive(r, p, c);
+  // Zvýraznění pod kurzorem a výběr: barva + ztluštění (standard ručního kreslení 2.14).
+  for (const [p, m] of marked) drawMarked(r, p, m);
   drawRevealed(r, s, model, drawing);
 }
 
@@ -64,7 +73,7 @@ export function render(ctx: CanvasRenderingContext2D, s: Session) {
   };
   const model = o.previewModel ?? s.model;
   if (!s.screen.trace.over) drawTrace(r, s, model);
-  drawModel(r, s, model, hidden);
+  drawModel(r, s, model, hidden, new Set(o.hover ?? []));
   if (s.screen.trace.over) drawTrace(r, s, model);
   const sel = s.selection;
   drawWallOutlines(ctx, s, outlined(sel), SELECT, 2, model);

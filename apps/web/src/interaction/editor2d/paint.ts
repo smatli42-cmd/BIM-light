@@ -1,10 +1,11 @@
 // Vykreslení okna Editoru 2D (ED2): papír, rastr (F7), kresba bloku stejnou funkcí jako na výkrese
 // (drawPaperDraft – tloušťka a barva čáry, jak vyjde na výkrese; Skutečná tloušťka čar vypnutá = vlasové
 // čáry), pomocné kóty (modře, netisknou se), bod vložení (kroužek s křížem) a náhledy nástrojů.
+import { drawMarked } from '../../render/highlight.ts';
 import { drawBlockDim, drawPaperDraft, sheetLook, type Primitive } from '@bim-light/core';
 import { PAPER_BG } from '../../render/paper.ts';
 import { drawGrid } from '../../render/grid.ts';
-import { AUX, drawSnapMarker, SELECT } from '../../render/overlay.ts';
+import { AUX, drawSnapMarker } from '../../render/overlay.ts';
 import { drawDrawing, drawPrimitive, type RenderContext } from '../../render/primitives.ts';
 import type { Session } from '../../session/session.ts';
 import type { Editor2DInput } from './host.ts';
@@ -33,8 +34,13 @@ function paintDims(r: RenderContext, s: Session, h: Editor2DInput) {
   const b = h.block;
   if (!b) return;
   h.dims.check();
-  for (const d of Object.values(b.dims ?? {}))
-    for (const p of drawBlockDim(s.model, b, d)) drawPrimitive(r, p, d.id === h.dims.selected ? SELECT : AUX);
+  for (const d of Object.values(b.dims ?? {})) {
+    const mark = h.dims.markOf(d, h.cursor?.at);
+    for (const p of drawBlockDim(s.model, b, d)) {
+      if (mark) drawMarked(r, p, mark);
+      else drawPrimitive(r, p, AUX);
+    }
+  }
   const preview = h.mode === 'dim' ? h.dims.draft() : null;
   if (preview)
     for (const p of drawBlockDim(s.model, b, { ...preview, id: 'náhled' })) drawPrimitive(r, p, AUX);

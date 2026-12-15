@@ -2,6 +2,7 @@
 // čára, Oblouk, Kružnice, Obdélník nebo Šrafa se kreslí stejně jako v půdorysu (DraftEngine), přichytává se
 // k hranám řezaných prvků, úrovním a ke kresbě řezu. Výběrem klik na čáru vybere (Shift přidá), tažení
 // úchytu vybrané položky posune bod (draft.setVertex). Souřadnice = výkres řezu (u, z).
+import { drawMarked } from '../../render/highlight.ts';
 import {
   boardLabelAt,
   draftGraphics,
@@ -21,7 +22,7 @@ import type { Viewport } from '../../canvas/viewport.ts';
 import { DRAFT_TOOL_KIND, isDraftTool } from '../../interaction/tools/draft/draft-kinds.ts';
 import { DraftEngine, type DraftHost } from '../../interaction/tools/draft/draft-engine.ts';
 import type { KeyInfo } from '../../interaction/types.ts';
-import { AUX, drawGrips, SELECT } from '../../render/overlay.ts';
+import { AUX, drawGrips } from '../../render/overlay.ts';
 import { drawPrimitive, type RenderContext } from '../../render/primitives.ts';
 import type { Session } from '../../session/session.ts';
 import { drawSnapMark, SNAP_PX } from './snap-mark.ts';
@@ -184,7 +185,7 @@ export class SectionDraft {
     for (const d of sel)
       if (d)
         for (const p of drawDraft(m, d, draftGraphics(m, this.sec, d), this.sec.scale))
-          drawPrimitive(r, p, SELECT);
+          drawMarked(r, p, 'select');
     if (this.s.tool.id === 'select')
       drawGrips(
         r.ctx,

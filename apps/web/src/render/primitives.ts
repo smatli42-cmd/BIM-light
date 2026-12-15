@@ -33,17 +33,18 @@ export function pathOf(r: RenderContext, pts: readonly Vec2[], closed: boolean) 
   if (closed) ctx.closePath();
 }
 
-function line(r: RenderContext, p: Extract<Primitive, { kind: 'line' }>, color?: string) {
+function line(r: RenderContext, p: Extract<Primitive, { kind: 'line' }>, color?: string, extra = 0) {
   const { ctx } = r;
   pathOf(r, p.points, p.closed);
   ctx.strokeStyle = color ?? p.stroke.color;
-  ctx.lineWidth = screenLineWidth(penWidthMm(r.pens, p.stroke.pen, r.scale), !!r.hairline, canvasDpr(ctx));
+  ctx.lineWidth =
+    screenLineWidth(penWidthMm(r.pens, p.stroke.pen, r.scale), !!r.hairline, canvasDpr(ctx)) + extra;
   ctx.setLineDash(screenDash(p.stroke.lineType, p.points, p.closed, r.scale, r.v.s));
   ctx.stroke();
   ctx.setLineDash([]);
 }
 
-function text(r: RenderContext, p: Extract<Primitive, { kind: 'text' }>, color?: string) {
+function text(r: RenderContext, p: Extract<Primitive, { kind: 'text' }>, color?: string, extra = 0) {
   const { ctx, v } = r;
   const px = p.heightMm * r.scale * v.s;
   if (px < 3) return;
@@ -61,14 +62,23 @@ function text(r: RenderContext, p: Extract<Primitive, { kind: 'text' }>, color?:
   ctx.strokeText(p.text, 0, fit.baseline);
   ctx.fillStyle = color ?? p.color;
   ctx.fillText(p.text, 0, fit.baseline);
+  // Zvýrazněný text je tučnější: obtah barvou zvýraznění (render/highlight.ts).
+  if (extra > 0) {
+    ctx.lineWidth = extra / 2;
+    ctx.strokeStyle = color ?? p.color;
+    ctx.strokeText(p.text, 0, fit.baseline);
+  }
   ctx.restore();
 }
 
-/** Vykreslí jedno primitivum; `color` přebarví (výběr, zvýraznění). */
-export function drawPrimitive(r: RenderContext, p: Primitive, color?: string) {
+/**
+ * Vykreslí jedno primitivum; `color` přebarví (výběr, zvýraznění), `extra` ztlustí čáry a text o px obrazovky
+ * (grafika výběru, ne kresby – render/highlight.ts).
+ */
+export function drawPrimitive(r: RenderContext, p: Primitive, color?: string, extra = 0) {
   const { ctx } = r;
-  if (p.kind === 'line') return line(r, p, color);
-  if (p.kind === 'text') return text(r, p, color);
+  if (p.kind === 'line') return line(r, p, color, extra);
+  if (p.kind === 'text') return text(r, p, color, extra);
   if (p.kind === 'fill') {
     pathOf(r, p.polygon, true);
     ctx.globalAlpha = 1 - p.transparency / 100;

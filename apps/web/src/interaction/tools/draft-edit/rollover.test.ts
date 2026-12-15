@@ -22,7 +22,7 @@ function setup() {
   const h = new Editor2DInput(s, blockId);
   h.v.zoomToBox(-5, -5, 55, 35);
   const scr = (p: { x: number; y: number }) => h.v.toScreen(p);
-  const lit = () => (h.draft.edit.preview()?.drafts ?? []).map((d) => d.id);
+  const lit = () => (h.draft.edit.preview()?.marked ?? []).map((d) => d.id);
   return { s, a, b, h, scr, lit };
 }
 
@@ -56,6 +56,25 @@ describe(`${T}: čára pod kurzorem se zvýrazní dřív, než se klikne`, () =>
     const { s, b, h, scr } = setup();
     s.setTool('draftOffset');
     h.move(scr({ x: 40, y: 15 }), false, false);
-    expect(h.draft.edit.preview()?.drafts.map((d) => d.id)).toContain(b);
+    expect(h.draft.edit.preview()?.marked.map((d) => d.id)).toContain(b);
+  });
+
+  it(`${T}: kóta v okně Editoru 2D – pod kurzorem a vybraná se zvýrazní stejně jako čáry`, () => {
+    const { s, a, h, scr } = setup();
+    const r = s.run('block.addDim', {
+      blockId: h.block?.id,
+      orientation: 'horizontal',
+      a: { kind: 'base' },
+      b: { kind: 'draft', draftId: a, vertex: 0 },
+      offset: -10,
+    });
+    if (!r.ok) throw new Error(r.error.message);
+    const dim = Object.values(h.block?.dims ?? {})[0];
+    if (!dim) throw new Error('kóta chybí');
+    const on = h.v.toWorld(scr({ x: 5, y: -10 }));
+    expect(h.dims.markOf(dim, on)).toBe('hover');
+    expect(h.dims.markOf(dim, { x: 30, y: 25 })).toBeNull();
+    h.dims.selected = dim.id;
+    expect(h.dims.markOf(dim, null)).toBe('select');
   });
 });

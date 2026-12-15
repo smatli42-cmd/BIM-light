@@ -201,6 +201,7 @@ export class SelectTool implements Tool {
     if (this.mode?.active) return this.mode.move(p);
     this.cycle.update(allUnder(this.s, p));
     this.hover =
+      dimUnder(this.s, p) ??
       openingUnder(this.s, p) ??
       roofUnder(this.s, p, true) ??
       beamUnder(this.s, p) ??
@@ -274,4 +275,10 @@ export class SelectTool implements Tool {
   tracker(): readonly TrackerField[] | null {
     return this.mode?.active ? (this.mode.tracker?.() ?? null) : null;
   }
+}
+
+/** Kóta pod kurzorem (číslo nebo čára) – zvýrazní se před klikem jako čáry (standard 2.14). */
+function dimUnder(s: Session, p: PointerInfo): Id | null {
+  const h = hitAt(s, p.screen);
+  return h && (h.kind === 'dim-text' || h.kind === 'dim-line') ? h.dim.id : null;
 }

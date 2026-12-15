@@ -1,6 +1,7 @@
 // Vykreslení editoru razítka (V3): stůl, bílý papír razítka, jeho 2D kresba s vyplněnými poli (nebo názvy
 // polí), logo, prázdná pole zvýrazněná (jen obrazovka), obdélník loga, pomocné kóty (modře – na výkres nejdou)
 // a náhled kreslení. Kresba je z jádra.
+import { drawMarked } from '../../render/highlight.ts';
 import {
   blockOnSheet,
   drawBlockDim,
@@ -13,7 +14,7 @@ import {
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { PAPER_BG } from '../../render/paper.ts';
-import { AUX, drawSnapMarker, SELECT } from '../../render/overlay.ts';
+import { AUX, drawSnapMarker } from '../../render/overlay.ts';
 import { drawDrawing, drawPrimitive, type RenderContext } from '../../render/primitives.ts';
 import type { BlockInput } from './block-input.ts';
 import { paintImages } from './paper-images.ts';
@@ -89,9 +90,13 @@ function paintDims(r: RenderContext, s: Session, input: BlockInput) {
   const b = s.model.titleBlocks[input.blockId];
   if (!b) return;
   input.dims.check();
-  for (const d of Object.values(b.dims ?? {}))
-    for (const p of drawBlockDim(s.model, b, d))
-      drawPrimitive(r, p, d.id === input.dims.selected ? SELECT : AUX);
+  for (const d of Object.values(b.dims ?? {})) {
+    const mark = input.dims.markOf(d, input.cursor?.at);
+    for (const p of drawBlockDim(s.model, b, d)) {
+      if (mark) drawMarked(r, p, mark);
+      else drawPrimitive(r, p, AUX);
+    }
+  }
   const preview = input.mode === 'dim' ? input.dims.draft() : null;
   if (preview)
     for (const p of drawBlockDim(s.model, b, { ...preview, id: 'náhled' })) drawPrimitive(r, p, AUX);

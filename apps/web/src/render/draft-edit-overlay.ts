@@ -4,6 +4,7 @@ import type { DraftItem, Primitive, Vec2 } from '@bim-light/core';
 import type { SurfaceEdit } from '../interaction/tools/draft-edit/surface.ts';
 import { AUX, drawSnapMarker, seg } from './overlay.ts';
 import { drawPrimitive, type RenderContext } from './primitives.ts';
+import { drawMarked } from './highlight.ts';
 
 export function drawEditPreview(
   r: RenderContext,
@@ -13,6 +14,7 @@ export function drawEditPreview(
 ) {
   const pv = edit.preview();
   if (!pv) return;
+  for (const d of pv.marked) for (const p of draw(d)) drawMarked(r, p, 'hover');
   for (const d of pv.drafts) for (const p of draw(d)) drawPrimitive(r, p, AUX);
   const ctx = r.ctx;
   ctx.strokeStyle = AUX;

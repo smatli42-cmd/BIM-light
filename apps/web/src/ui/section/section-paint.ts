@@ -1,12 +1,12 @@
 // Vykreslení řezu / pohledu do plátna pracovního okna: kresba z jádra (drawSection) přes stejné vykreslení
 // primitiv jako půdorys, zvýraznění výběru a prvku pod kurzorem, překryv nástrojů (section-input.ts).
+import { drawMarked } from '../../render/highlight.ts';
 import type { Drawing, Vec2 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { DRAFT_TOOLS } from '../../interaction/tools/draft/draft-kinds.ts';
-import { AUX_LIGHT, SELECT } from '../../render/overlay.ts';
 import { PAPER_BG } from '../../render/paper.ts';
 import { sectionDrawing } from '../../render/drawings.ts';
-import { drawDrawing, drawPrimitive, type RenderContext } from '../../render/primitives.ts';
+import { drawDrawing, type RenderContext } from '../../render/primitives.ts';
 import { drawEdited } from '../../render/screen-layers.ts';
 import { editedIds } from '../../session/groups.ts';
 import type { Session } from '../../session/session.ts';
@@ -110,8 +110,8 @@ export function sectionPainter(
     for (const p of d.primitives) {
       const id = p.source.dimensionId ?? p.source.elementId;
       if (p.kind !== 'line' && p.kind !== 'text') continue;
-      if (id && s.selection.has(id)) drawPrimitive(r, p, SELECT);
-      else if (id && hover.has(id)) drawPrimitive(r, p, AUX_LIGHT);
+      if (id && s.selection.has(id)) drawMarked(r, p, 'select');
+      else if (id && hover.has(id)) drawMarked(r, p, 'hover');
     }
     c.input.overlay(r);
   };

@@ -176,6 +176,11 @@ z registru (základ 6), takže stejný výsledek dá AI jedním příkazem.
   úprav, které vybírají kliknutím (zaoblit, oříznout, odsadit…). Je vidět, co klik vybere (AutoCAD rollover).
 - Po kliku zůstane zvýrazněná jako vybraná; další klik (ve Výběru Shift / Ctrl) přidá další, pokud to
   nástroj potřebuje.
+- **Vzhled (pokyn uživatele 2026-12-15):** zvýrazněná čára změní barvu **a ztloustne** o pevný počet px obrazovky
+  nad skutečnou tloušťkou: pod kurzorem +2 px (světle modrá), vybraná +3 px (tmavě modrá). Ztluštění nezávisí
+  na měřítku a platí i s vlasovými čarami; tisk se nemění. Stejně **kóty** – kótovací i vynášecí čáry a číslo
+  (text se obtáhne). Jedna funkce grafiky výběru `apps/web/src/render/highlight.ts` pro všechny plochy; hlídá
+  `apps/web/src/render/highlight.test.ts`.
 - Platí na všech plochách: půdorys, řez, výkres, razítko, okno Editoru 2D – jednou ve službě `interaction`
   (`draft-edit/surface.ts` › `rollover` a motor úprav `engine.ts` › `marked`). Hlídá
   `apps/web/src/interaction/tools/draft-edit/rollover.test.ts`.
