@@ -82,7 +82,8 @@ export function setEditor(s: Session, change: Partial<SymbolEditorState>) {
   s.changed();
 }
 
-function save(s: Session, st: SymbolEditorState, shapes: readonly SymbolShape[]) {
+/** Uloží tvary značky okna jedním příkazem itemType.setSymbol (jeden krok Zpět). */
+export function saveSymbol(s: Session, st: SymbolEditorState, shapes: readonly SymbolShape[]) {
   const sym = currentSymbol(s, st);
   if (!sym) return;
   s.run('itemType.setSymbol', {
@@ -101,7 +102,7 @@ export function finishSymbolDraft(s: Session) {
   if (!st || !sym) return;
   const shape = finishDraft(st.tool, st.draft, st.role);
   st.draft = [];
-  if (shape) save(s, st, [...sym.shapes, shape]);
+  if (shape) saveSymbol(s, st, [...sym.shapes, shape]);
   s.changed();
 }
 
@@ -131,7 +132,7 @@ export function deleteSelectedShape(s: Session) {
   if (!st || !sym || st.selected < 0) return;
   const shapes = sym.shapes.filter((_, i) => i !== st.selected);
   st.selected = -1;
-  save(s, st, shapes);
+  saveSymbol(s, st, shapes);
 }
 
 export function resetSymbol(s: Session) {

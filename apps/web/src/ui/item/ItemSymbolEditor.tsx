@@ -19,6 +19,9 @@ import {
   type SymbolEditorState,
 } from './symbol-editor-state.ts';
 import { SymbolCanvas } from './SymbolCanvas.tsx';
+import { flag } from '../../flags.ts';
+import { ShapeSurfaceView } from '../shape-editor/ShapeSurfaceView.tsx';
+import { symbolDoc } from './symbol-doc.ts';
 
 const DETAILS = [
   ['coarse', 'Hrubá'],
@@ -45,7 +48,16 @@ const HINTS: Readonly<Record<string, string>> = {
   fill: 'Klikej body obrysu výplně; dvojklik nebo Enter dokončí.',
 };
 
+/** Společná plocha (A3a): kreslení a Esc / Enter / Delete obslouží plocha; okno jen Zpět / Znovu a zavření. */
+function onSurfaceKey(s: Session, e: KeyboardEvent) {
+  e.stopPropagation();
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && (k === 'z' || k === 'y')) symbolHistory(s, k === 'y');
+  if (e.key === 'Escape') closeSymbolEditor(s);
+}
+
 function onKey(s: Session, e: KeyboardEvent) {
+  if (flag('atyp-a3a')) return onSurfaceKey(s, e);
   e.stopPropagation();
   const st = symbolEditor(s);
   const k = e.key.toLowerCase();
@@ -95,12 +107,14 @@ function Tools({ s, st }: Props) {
         items={DETAILS}
         on={(v) => setEditor(s, { detail: v as typeof st.detail })}
       />
-      <Seg
-        testid="item-symbol-tool"
-        value={st.tool}
-        items={TOOLS}
-        on={(v) => setEditor(s, { tool: v as typeof st.tool })}
-      />
+      {!flag('atyp-a3a') && (
+        <Seg
+          testid="item-symbol-tool"
+          value={st.tool}
+          items={TOOLS}
+          on={(v) => setEditor(s, { tool: v as typeof st.tool })}
+        />
+      )}
       <Seg
         testid="item-symbol-role"
         value={st.role}
@@ -131,6 +145,18 @@ function Actions({ s, st }: Props) {
   );
 }
 
+/** Lišta pod plochou (A3a): jen Obnovit generovanou – kreslení a mazání má plocha. */
+function SurfaceActions({ s, st }: Props) {
+  const sym = currentSymbol(s, st);
+  return (
+    <div class="item-symbol-bar">
+      <button data-testid="item-symbol-reset" disabled={!sym?.custom} onClick={() => resetSymbol(s)}>
+        Obnovit generovanou
+      </button>
+    </div>
+  );
+}
+
 export function ItemSymbolEditor({ s }: { s: Session }) {
   useSession(s);
   const st = symbolEditor(s);
@@ -155,8 +181,15 @@ function Dialog({ s, st }: Props) {
       >
         <Head s={s} st={st} />
         <Tools s={s} st={st} />
-        <SymbolCanvas s={s} st={st} />
-        <Actions s={s} st={st} />
+        {flag('atyp-a3a') ? (
+          <ShapeSurfaceView s={s} doc={() => symbolDoc(s, st)} testid="item-symbol-surface" />
+        ) : (
+          <>
+            <SymbolCanvas s={s} st={st} />
+            <Actions s={s} st={st} />
+          </>
+        )}
+        {flag('atyp-a3a') && <SurfaceActions s={s} st={st} />}
       </div>
     </div>
   );

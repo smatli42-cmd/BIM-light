@@ -27,6 +27,14 @@ export const MAX_FLAGS = 5;
 
 export const FLAGS: readonly FeatureFlag[] = [
   {
+    name: 'atyp-a3a',
+    description:
+      'atyp A3a: knihovna profilů s editorem profilu, šatní tyč s vlastním profilem, editor značky předmětu na ' +
+      'společné kreslicí ploše',
+    owner: 'nabytek-atyp',
+    until: '2026-12-31',
+  },
+  {
     name: 'nabytek-atyp',
     description: 'výkres atypu skříně N2a: pohledy atypu z editoru, kóty skříní po dílcích',
     owner: 'nabytek',

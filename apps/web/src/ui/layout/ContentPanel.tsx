@@ -20,9 +20,20 @@ import { AppearancesPanel } from '../materials/AppearancesPanel.tsx';
 import { useSession } from '../use-session.ts';
 import { Splitter } from './Splitter.tsx';
 import { ProjectInfoPanel } from '../project-info/ProjectInfoPanel.tsx';
+import { flag } from '../../flags.ts';
+import { openProfileEditor } from '../profile/profile-editor-state.ts';
 
 type Section =
-  'contents' | 'info' | 'layers' | 'types' | 'materials' | 'appearances' | 'hatches' | 'ai' | 'help';
+  | 'contents'
+  | 'info'
+  | 'layers'
+  | 'types'
+  | 'materials'
+  | 'appearances'
+  | 'hatches'
+  | 'profiles'
+  | 'ai'
+  | 'help';
 /** Typy se upravují ve vlastním okně Editor typů, ne v panelu. */
 const SECTIONS: [Section, IconName, string][] = [
   ['contents', 'contents', 'Obsah'],
@@ -34,10 +45,15 @@ const SECTIONS: [Section, IconName, string][] = [
   // Knihovna povrchů k přetažení na plochu ve 3D (navrh-povrchove-srafy 4.7).
   ['appearances', 'surface-pattern', 'Povrchy'],
   ['hatches', 'hatches', 'Šrafy'],
+  // Profily (atyp A3a, přepínač atyp-a3a): knihovna průřezů ve vlastním okně, jako Editor typů.
+  ['profiles', 'beam', 'Profily'],
   ['ai', 'ai', 'AI'],
   // Nápověda (rozhodnutí 2026-11-30, návrh nápovědy 9 bod 1); otevře ji i ?napoveda=<id>.
   ['help', 'book', 'Nápověda'],
 ];
+
+/** Sekce panelu; Profily jen se zapnutým přepínačem atyp-a3a. */
+const sections = () => SECTIONS.filter(([id]) => id !== 'profiles' || flag('atyp-a3a'));
 
 export function ContentPanel({ s }: { s: Session }) {
   useSession(s);
@@ -65,14 +81,16 @@ export function ContentPanel({ s }: { s: Session }) {
         </aside>
       )}
       <nav class="sections" aria-label="Sekce panelu">
-        {SECTIONS.map(([id, icon, label]) => (
+        {sections().map(([id, icon, label]) => (
           <IconButton
             key={id}
             icon={icon}
             label={label}
             testid={`tab-${id}`}
             pressed={id === 'types' ? s.typeEditor !== null : open === id}
-            onClick={() => (id === 'types' ? openTypeEditor(s) : setOpen(id))}
+            onClick={() =>
+              id === 'types' ? openTypeEditor(s) : id === 'profiles' ? openProfileEditor(s) : setOpen(id)
+            }
           />
         ))}
       </nav>

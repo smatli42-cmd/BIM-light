@@ -1,0 +1,84 @@
+/* Společná plocha malých 2D tvarů (interaction/shape-surface, ui/shape-editor) a okno Profily (ui/profile). */
+.shape-surface {
+  display: flex;
+  gap: 0.4rem;
+  min-height: 0;
+  flex: 1;
+}
+.shape-surface .elev-tools {
+  position: static;
+}
+.shape-surface-main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.shape-surface-canvas {
+  width: 100%;
+  height: min(28rem, 55vh);
+  background: var(--paper);
+  border: 1px solid var(--border);
+  cursor: crosshair;
+  outline: none;
+}
+.shape-surface-canvas:focus-visible {
+  border-color: var(--accent);
+}
+.shape-surface-hint {
+  min-height: 1.2em;
+}
+.profile-editor {
+  user-select: none;
+  width: min(72rem, 96vw);
+  max-height: 94vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.profile-editor-body {
+  display: grid;
+  grid-template-columns: minmax(11rem, 14rem) 1fr minmax(12rem, 15rem);
+  gap: 0.8rem;
+  min-height: 0;
+}
+.profile-library {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.profile-new-menu {
+  top: 2.2rem;
+  left: 0;
+  max-height: 60vh;
+  overflow: auto;
+}
+.profile-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  max-height: 55vh;
+}
+.profile-list button {
+  width: 100%;
+  text-align: left;
+}
+.profile-list button.on {
+  background: var(--accent-soft);
+}
+.profile-props {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.profile-props .field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}

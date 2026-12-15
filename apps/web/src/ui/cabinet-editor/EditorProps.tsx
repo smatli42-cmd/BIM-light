@@ -21,6 +21,8 @@ import type { Session } from '../../session/session.ts';
 import { BoardFields } from '../cabinet/CabinetBoards.tsx';
 import { OneCabinet } from '../cabinet/CabinetInfo.tsx';
 import { SpaceProps } from './SpaceProps.tsx';
+import { RailProfile } from './RailProfile.tsx';
+import { flag } from '../../flags.ts';
 
 /** Zdvojená deska (připomínka uživatele – 7): mezera mezi oběma deskami dělení (výchozí 0). */
 function DoubleGap({ s, c, boardId }: { s: Session; c: Cabinet; boardId: string }) {
@@ -50,8 +52,11 @@ function RailProps({ s, c, id }: { s: Session; c: Cabinet; id: string }) {
     <div data-testid="rail-props">
       <h3>Šatní tyč {RAIL_KIND_NAMES[r.kind]}</h3>
       <p class="hint">
-        Délka {r.length} mm{r.kind === 'fixed' ? ', oválná 30 × 15, 2 držáky' : ', kování pod horní deskou'}.
-        Delete ji odebere (Ctrl+Z vrátí).
+        Délka {r.length} mm
+        {r.kind === 'fixed'
+          ? `, ${r.profile?.name ?? 'oválná 30 × 15'}, 2 držáky`
+          : ', kování pod horní deskou'}
+        . Delete ji odebere (Ctrl+Z vrátí).
       </p>
       <Pick
         label="Druh"
@@ -69,6 +74,7 @@ function RailProps({ s, c, id }: { s: Session; c: Cabinet; id: string }) {
             value={Math.round(r.z + c.elevation)}
             on={(v) => set(v - c.elevation)}
           />
+          {flag('atyp-a3a') && <RailProfile s={s} c={c} r={r} />}
         </>
       )}
     </div>
