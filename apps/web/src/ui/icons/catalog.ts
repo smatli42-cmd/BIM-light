@@ -231,4 +231,6 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   'cad-array-grid': ['upravy', 'Úpravy 2D kresby – Obdélníkové pole'],
   'cad-match': ['upravy', 'Úpravy 2D kresby – Kopírovat vlastnosti'],
   'cad-measure': ['upravy', 'Úpravy 2D kresby – Měřit'],
+  'cad-layers': ['upravy', 'Editor 2D – Hladiny'],
+  'cad-base-point': ['upravy', 'Editor 2D – Bod vložení bloku'],
 };

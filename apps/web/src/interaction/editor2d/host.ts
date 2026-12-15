@@ -5,6 +5,7 @@
 import { blockBounds, drawBlockDim, type Vec2 } from '@bim-light/core';
 import { Viewport } from '../../canvas/viewport.ts';
 import type { Session } from '../../session/session.ts';
+import { pickableInEditor } from '../../session/editor2d-layers.ts';
 import { BlockDims, type FrameRef } from '../../ui/sheet/block-dims-input.ts';
 import { PaperDraft } from '../../ui/sheet/paper-draft.ts';
 import { gridStepOf, paperSnap, screenSnap } from '../../ui/sheet/paper-snap.ts';
@@ -71,6 +72,7 @@ export class Editor2DInput {
   ) {
     this.frame = { kind: 'block', id: blockId };
     this.draft = new PaperDraft(s, this.frame, this.v, () => null);
+    this.draft.keep = (d) => pickableInEditor(s, d);
     this.dims = new BlockDims(s, this.frame, this.v, () => null);
   }
 

@@ -207,7 +207,8 @@ export class DraftEngine {
 
   params(shape: DraftShape) {
     const d = this.d;
-    return { ...this.host.owner(), shape, pen: d.pen, lineType: d.lineType, color: d.color };
+    const layer = d.layerId ? { annotationLayerId: d.layerId } : {};
+    return { ...this.host.owner(), shape, pen: d.pen, lineType: d.lineType, color: d.color, ...layer };
   }
 
   private create(shape: DraftShape) {

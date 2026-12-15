@@ -58,4 +58,8 @@ export const CAD_ICONS = {
     'M11 8l1.5 1.5',
     'M13.5 5.5l2.5 2.5',
   ],
+  // Hladiny (ED2b): tři listy nad sebou (AutoCAD Layer Properties).
+  'cad-layers': ['M12 3l9 4.5-9 4.5-9-4.5z', 'M3 12l9 4.5 9-4.5', 'M3 16.5l9 4.5 9-4.5'],
+  // Bod vložení bloku (ED2b): kroužek s křížem.
+  'cad-base-point': ['c:12,12,4', 'M12 3v5', 'M12 16v5', 'M3 12h5', 'M16 12h5'],
 } as const;

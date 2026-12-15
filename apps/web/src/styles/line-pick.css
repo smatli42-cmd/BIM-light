@@ -1,0 +1,93 @@
+/* Výběr s náhledem v každé položce (ED2b): tloušťka, typ čáry, barva, hladina; pole vlastností čáry
+   ve dvou sloupcích jako panel Vlastnosti AutoCADu (název vlevo, hodnota vpravo). */
+.pv-select {
+  position: relative;
+  display: inline-block;
+  min-width: 0;
+}
+.pv-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 12rem;
+  padding: 0.2rem 2rem 0.2rem 0.5rem;
+  text-align: left;
+  background: var(--field) var(--chevron) no-repeat right 0.5rem center;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-sm);
+}
+.pv-list {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 2px);
+  left: 0;
+  min-width: 100%;
+  max-height: 32rem;
+  overflow: auto;
+  margin: 0;
+  padding: 0.3rem 0;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow);
+}
+.pv-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.25rem 0.8rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pv-option:hover {
+  background: var(--hover);
+}
+.pv-option.on {
+  background: var(--accent-soft);
+}
+.pv-option.indent {
+  padding-left: 2.2rem;
+  color: var(--muted);
+}
+.pv-option.sep {
+  border-top: 1px solid var(--line);
+}
+.pv-preview {
+  display: inline-flex;
+  align-items: center;
+  min-width: 7.2rem;
+  color: var(--ink);
+}
+.pv-color {
+  display: inline-block;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.3rem;
+}
+.pv-color.none {
+  background: linear-gradient(135deg, transparent 45%, var(--muted) 45%, var(--muted) 55%, transparent 55%);
+}
+.pv-color-row {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+}
+.pv-color-row input[type='color'] {
+  width: 2.4rem;
+  height: 2rem;
+  padding: 0;
+}
+.line-props {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.4rem 0.8rem;
+  align-items: center;
+  margin: 0.4rem 0;
+}
+.line-props .lp-name {
+  color: var(--muted);
+  text-align: right;
+}

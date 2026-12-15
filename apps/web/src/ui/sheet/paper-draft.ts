@@ -150,9 +150,12 @@ export class PaperDraft {
     return this.engine;
   }
 
-  /** Položky vlastníka. */
+  /** Které položky jde vybrat a upravit (okno Editoru 2D: hladina skrytá / zamčená, ED2b). */
+  keep: (d: DraftItem) => boolean = () => true;
+
+  /** Položky vlastníka (jen ty, které jde vybrat). */
   items(m: Model = this.s.model): DraftItem[] {
-    return paperDrafts(m, this.owner.kind, this.owner.id);
+    return paperDrafts(m, this.owner.kind, this.owner.id).filter((d) => this.keep(d));
   }
 
   /** Položka pod bodem (mm papíru). */

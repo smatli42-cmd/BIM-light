@@ -19,12 +19,12 @@ export const LINE_PALETTE: readonly { color: string | null; name: string }[] = [
 ];
 
 /** Tloušťka pera v mm (první měřítko; výchozí tabulka ISO je stejná ve všech). */
-const widthOf = (s: Session, pen: number): number =>
+export const widthOf = (s: Session, pen: number): number =>
   s.model.display.penTable.pens.find((p) => p.pen === pen)?.widths[0] ?? 0.25;
 
-const mm = (w: number) => `${String(w).replace('.', ',')} mm`;
+export const mm = (w: number) => `${String(w).replace('.', ',')} mm`;
 
-function WidthSwatch({ width, color }: { width: number | null; color: string | null }) {
+export function WidthSwatch({ width, color }: { width: number | null; color: string | null }) {
   const px = width === null ? 1 : Math.max(1, width * PX_PER_PAPER_MM * 1.5);
   return (
     <svg class="line-swatch" width={72} height={12} data-testid="line-width-swatch" aria-hidden="true">

@@ -2,9 +2,8 @@
 // název bloku, lišta nástrojů, vlevo info box (tloušťka v mm a barva čáry jako v půdorysu), uprostřed plátno
 // s trackerem a polem čísla kóty, pod ním příkazový řádek, vpravo panel bloku, dole F-klávesy. Plátno
 // a klávesy řídí hostitel interaction/editor2d/ (stejný motor 2D kresby jako výkres a razítko).
-import { useEffect, useRef, useState } from 'preact/hooks';
-import { attachEditor2DCanvas } from '../../interaction/editor2d/canvas.ts';
-import { Editor2DInput } from '../../interaction/editor2d/host.ts';
+import { useState } from 'preact/hooks';
+import { useEditorInput } from './use-editor-input.ts';
 import { closeEditor2D } from '../../session/editor2d.ts';
 import type { Session } from '../../session/session.ts';
 import { Guard } from '../guard/Guard.tsx';
@@ -15,24 +14,14 @@ import { BlockPanel } from './BlockPanel.tsx';
 import { CommandLine } from './CommandLine.tsx';
 import { Editor2DTools } from './Editor2DTools.tsx';
 import { StatusBar } from './StatusBar.tsx';
-
-function useEditorInput(s: Session, blockId: string, setDim: (d: DimEdit) => void) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const [h, setH] = useState<Editor2DInput | null>(null);
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return undefined;
-    const i = new Editor2DInput(s, blockId);
-    i.onDimEdit = (screen, dimId, value) => setDim({ screen, dimId, value });
-    setH(i);
-    const off = attachEditor2DCanvas(canvas, s, i);
-    canvas.focus();
-    return () => (off(), s.setTool('select'));
-  }, [s, blockId]);
-  return { ref, h };
-}
+import { flag } from '../../flags.ts';
+import { Editor2DCad } from './Editor2DCad.tsx';
 
 export function Editor2D({ s, blockId }: { s: Session; blockId: string }) {
+  return flag('ed2b') ? <Editor2DCad s={s} blockId={blockId} /> : <Editor2DA s={s} blockId={blockId} />;
+}
+
+function Editor2DA({ s, blockId }: { s: Session; blockId: string }) {
   useSession(s);
   const [dim, setDim] = useState<DimEdit>(null);
   const { ref, h } = useEditorInput(s, blockId, setDim);

@@ -164,3 +164,123 @@
   background: var(--accent-soft);
   border-color: var(--accent);
 }
+/* ED2b – okno à la AutoCAD: paleta vlevo, panely Hladiny / Vlastnosti / Blok vpravo. */
+.ed2-palette {
+  flex: none;
+  width: 15.5rem;
+  overflow: auto;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+}
+.ed2-pal-group {
+  border-bottom: 1px solid var(--line);
+}
+.ed2-pal-head {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.3rem 0.6rem;
+  font-weight: 600;
+  color: var(--heading);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.ed2-pal-chev {
+  width: 1rem;
+  color: var(--muted);
+}
+.ed2-pal-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  padding: 0.2rem 0.5rem 0.6rem;
+}
+.ed2-pal-items button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem;
+}
+.ed2-pal-items button.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.ed2-side {
+  flex: none;
+  width: min(30rem, 28vw);
+  overflow: auto;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+}
+.ed2-side .ed2-panel {
+  width: auto;
+  border-left: 0;
+  border-top: 1px solid var(--line);
+}
+.ed2-side-sec {
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--line);
+}
+.ed2-side-sec > h3 {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0 0 0.4rem;
+  font-size: 1.3rem;
+  color: var(--heading);
+}
+.ed2-ly-new {
+  margin-left: auto;
+  padding: 0.1rem 0.6rem;
+  font-size: 1.15rem;
+}
+.ed2-ly-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 22rem;
+  overflow: auto;
+}
+.ed2-ly-row {
+  display: grid;
+  grid-template-columns: auto auto auto auto minmax(0, 1fr) auto auto;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0.15rem 0.3rem;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+.ed2-ly-row.sel {
+  background: var(--accent-soft);
+}
+.ed2-ly-row button {
+  display: inline-flex;
+  padding: 0.1rem 0.25rem;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.ed2-ly-row button[aria-pressed='false'] {
+  opacity: 0.4;
+}
+.ed2-ly-cur.on {
+  color: var(--accent);
+  opacity: 1 !important;
+}
+.ed2-ly-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ed2-ly-w {
+  font-size: 1.1rem;
+}
+.ed2-ly-hint {
+  margin: 0.5rem 0 0.2rem;
+  font-size: 1.1rem;
+}

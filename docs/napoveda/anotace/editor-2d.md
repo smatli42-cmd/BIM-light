@@ -40,6 +40,23 @@ Zkus [scénu Editoru 2D](ukazka:ed2).
 3. V půdorysu nakreslenou recepci vyber › info box › **Vytvořit blok z výběru** › klikni bod vložení:
    vznikne symbol v Knihovně 2D, kresba v půdorysu zůstane (vkládání symbolů přijde později).
 
+## Hladiny a Vlastnosti (přepínač ed2b)
+
+S přepínačem `?flags=ed2b` je okno uspořádané jako AutoCAD (ukázka `?ukazka=ed2b`, Knihovna 2D › Sloup):
+
+- **Vlevo paleta** se skupinami Kreslit, Šrafy, Blok, Upravit, Text, Kóta; skupinu sbalíš klikem na název.
+- **Hladiny** vpravo nahoře = skupiny anotací (stejné jako ve stromu vrstev). Každá může mít **tloušťku,
+  barvu a typ čáry**; prázdné = podle stylu. **●** nastaví aktuální hladinu – nová kresba se nakreslí na ni.
+  Oko skryje hladinu jen v okně, zámek ji zamkne (kresbu nejde vybrat). Dvojklik na název přejmenuje,
+  **+ Nová** přidá hladinu.
+- **Vlastnosti**: Barva, Hladina, Typ čáry, Tloušťka čáry. Výchozí je **Dle hladiny** – čára převezme, co má
+  hladina, a změna hladiny ji překreslí všude (Editor 2D, půdorys, řez, výkres). Vlastní hodnota má přednost.
+  Bez výběru se nastavuje nová kresba.
+- **Typ čáry** a **tloušťka** se vybírají ze seznamu s **náhledem v každé položce**: základní typy podle
+  ISO 128 (plná 01, čárkovaná 02, čerchovaná 04, dvojčerchovaná 05, tečkovaná 07) a pod nimi odsazené
+  varianty (krátká, drobná, dlouhá, řídká…).
+- Dole stavová lišta: F3 úchop, F7 rastr, F8 ortho, F9 krok, F10 polární, F11 vodítka, Tloušťky čar.
+
 ## Příkazy
 
 <!-- generuje: prikazy Editor 2D -->

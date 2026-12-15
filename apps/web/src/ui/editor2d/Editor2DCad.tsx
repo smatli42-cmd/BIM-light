@@ -1,0 +1,79 @@
+// Okno Editoru 2D v režimu à la AutoCAD (ED2b, pokyn uživatele 2026-12-15, vzor CADcraft): vlevo paleta se
+// skupinami Kreslit, Šrafy, Blok, Upravit, Text, Kóta; uprostřed plátno a příkazový řádek; vpravo panely
+// Hladiny, Vlastnosti a Blok (Hotovo / Zahodit); dole stavová lišta s F-klávesami a tloušťkami, bez souřadnic.
+// Plátno a klávesy řídí stejný hostitel jako ED2 (interaction/editor2d/).
+import type { Block2D } from '@bim-light/core';
+import { useState } from 'preact/hooks';
+import { closeEditor2D } from '../../session/editor2d.ts';
+import type { Session } from '../../session/session.ts';
+import { Guard } from '../guard/Guard.tsx';
+import { BlockDimEdit, BlockTracker, type DimEdit } from '../sheet/BlockOverlays.tsx';
+import { useSession } from '../use-session.ts';
+import { BlockPanel } from './BlockPanel.tsx';
+import { CommandLine } from './CommandLine.tsx';
+import { useEditorInput } from './use-editor-input.ts';
+import { LayersPanel } from './LayersPanel.tsx';
+import { Palette } from './Palette.tsx';
+import { PropertiesPanel } from './PropertiesPanel.tsx';
+import { StatusBar } from './StatusBar.tsx';
+
+/** Pravý sloupec: Hladiny, Vlastnosti, Blok (Hotovo / Zahodit). */
+function Side({ s, b }: { s: Session; b: Block2D }) {
+  return (
+    <aside class="ed2-side" data-testid="editor2d-side">
+      <Guard name="Hladiny">
+        <LayersPanel s={s} />
+      </Guard>
+      <Guard name="Vlastnosti">
+        <PropertiesPanel s={s} />
+      </Guard>
+      <Guard name="Panel bloku">
+        <BlockPanel s={s} b={b} done={(ok) => closeEditor2D(s, ok)} />
+      </Guard>
+    </aside>
+  );
+}
+
+export function Editor2DCad({ s, blockId }: { s: Session; blockId: string }) {
+  useSession(s);
+  const [dim, setDim] = useState<DimEdit>(null);
+  const { ref, h } = useEditorInput(s, blockId, setDim);
+  const b = s.model.blocks?.[blockId];
+  if (!b) return null;
+  return (
+    <div class="ed2 ed2b" data-testid="editor2d">
+      <div class="ed2-head">
+        <strong data-testid="editor2d-title">Editor 2D · {b.name}</strong>
+      </div>
+      <div class="ed2-body">
+        <Guard name="Paleta Editoru 2D">
+          <Palette s={s} h={h} />
+        </Guard>
+        <main class="workspace ed2-center">
+          <canvas
+            ref={ref}
+            tabIndex={0}
+            class="drawing ed2-canvas"
+            data-testid="editor2d-canvas"
+            onContextMenu={(e) => e.preventDefault()}
+          />
+          <BlockTracker input={h} prefix="editor2d" />
+          <BlockDimEdit
+            s={s}
+            frame={{ kind: 'block', id: blockId }}
+            edit={dim}
+            close={() => setDim(null)}
+            prefix="editor2d"
+          />
+          <Guard name="Příkazový řádek">
+            <CommandLine s={s} h={h} />
+          </Guard>
+        </main>
+        <Side s={s} b={b} />
+      </div>
+      <Guard name="Spodní lišta Editoru 2D">
+        <StatusBar s={s} h={h} />
+      </Guard>
+    </div>
+  );
+}

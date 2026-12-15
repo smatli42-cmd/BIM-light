@@ -2,7 +2,8 @@
 // (drawPaperDraft – tloušťka a barva čáry, jak vyjde na výkrese; Skutečná tloušťka čar vypnutá = vlasové
 // čáry), pomocné kóty (modře, netisknou se), bod vložení (kroužek s křížem) a náhledy nástrojů.
 import { drawMarked } from '../../render/highlight.ts';
-import { drawBlockDim, drawPaperDraft, sheetLook, type Primitive } from '@bim-light/core';
+import { drawBlockDim, drawPaperDraft, paperDrafts, sheetLook, type Primitive } from '@bim-light/core';
+import { shownInEditor } from '../../session/editor2d-layers.ts';
 import { PAPER_BG } from '../../render/paper.ts';
 import { drawGrid } from '../../render/grid.ts';
 import { AUX, drawSnapMarker } from '../../render/overlay.ts';
@@ -63,7 +64,9 @@ export function paintEditor2D(ctx: CanvasRenderingContext2D, s: Session, h: Edit
   // Rastr F7: mm papíru u symbolu, cm u kresby v mm modelu; drawGrid sám zředí po 10.
   if (s.options.grid > 0) drawGrid(ctx, v, h.block?.units === 'model' ? 10 : 1, s.paper);
   const look = sheetLook(s.model.display);
-  const prims: Primitive[] = h.draft.items().flatMap((d) => drawPaperDraft(s.model, d, look, { x: 0, y: 0 }));
+  // Skrytá hladina se nekreslí, zamčená ano (jen nejde vybrat – ED2b, AutoCAD).
+  const shown = paperDrafts(s.model, 'block', h.blockId).filter((d) => shownInEditor(s, d));
+  const prims: Primitive[] = shown.flatMap((d) => drawPaperDraft(s.model, d, look, { x: 0, y: 0 }));
   const r: RenderContext = {
     ctx,
     v,

@@ -34,12 +34,12 @@ type LinePatch = { pen?: number | null; color?: string | null; lineType?: LineTy
 function patchLine(m: Model, old: LayerLine | undefined, p: LinePatch): LayerLine | undefined {
   if (p.pen != null && !m.display.penTable.pens.some((x) => x.pen === p.pen))
     fail('invalid', `Pero ${p.pen} není v tabulce per`);
-  const next: Record<string, unknown> = { ...old };
-  for (const k of ['pen', 'color', 'lineType'] as const) {
-    if (p[k] === null) delete next[k];
-    else if (p[k] !== undefined) next[k] = p[k];
-  }
-  return Object.keys(next).length ? (next as LayerLine) : undefined;
+  const pick = <K extends keyof LayerLine>(k: K): Partial<LayerLine> => {
+    const v = p[k] === undefined ? old?.[k] : p[k];
+    return v === null || v === undefined ? {} : { [k]: v };
+  };
+  const next: LayerLine = { ...pick('pen'), ...pick('color'), ...pick('lineType') };
+  return Object.keys(next).length ? next : undefined;
 }
 
 const LINE_FIELDS: Record<string, JsonSchema> = {

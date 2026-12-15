@@ -109,3 +109,51 @@ proto náhled, ne `auto/`.
     rastr, jinak krok kurzoru, jinak 100 mm; papír 1 mm, blok v mm modelu a kresba půdorysu / řezu na papíře
     10 mm. F3 vypnutý vypne jen body prvků (ortho, polární úhly a F9 platí), Alt vypne vše. Zvýraznění pod
     kurzorem po opuštění plochy zhasne až dalším pohybem nebo změnou nástroje.
+
+## ED2b – Editor 2D à la AutoCAD: hladiny, Vlastnosti, typy čar s náhledem (přepínač `ed2b`, ukázka `?ukazka=ed2b`)
+
+Pokyn uživatele 2026-12-15 (vzor CADcraft): „celé okno a ovládání se přepne do režimu à la AutoCAD včetně
+hladin“, „pořádek v názvech čar … vidět náhled, jak čára vypadá“. Mění formát dat (`Layer.line`,
+`DraftItem.lineType` null; SCHEMA 112), proto náhled `nahledy/ed2b`.
+
+### Akceptační list
+1. Hladina „Bourání“ 0,5 mm červená čárkovaná → čáry s „Dle hladiny“ se tak kreslí v Editoru 2D, půdorysu
+   i na papíře; grafika řekne „hladina Bourání“. Vlastní tloušťka 0,18 přebije hladinu, barva a typ zůstanou.
+2. Hladina bez vlastností → Dle hladiny vypadá jako dřív Podle stylu (styl ji může přešedit).
+3. Panel Hladiny: + Nová, ● aktuální → nová čára v okně je na ní a Dle hladiny; dvojklik přejmenuje.
+4. Vybraná čára → Vlastnosti Barva / Hladina / Typ čáry / Tloušťka; změna hladiny ji přesune.
+5. Typ čáry: seznam s náhledem v každé položce, základní typy ISO 01/02/04/05/07, varianty odsazené pod
+   nimi; tloušťka s proužkem v mm. Stejný výběr v info boxu, Nastavení zobrazení a nastavení kót.
+6. Okno: vlevo paleta Kreslit / Šrafy / Blok / Upravit / Text / Kóta (sbalitelné, jeden seznam); vpravo
+   Hladiny, Vlastnosti, Blok; dole příkazový řádek a lišta F3 F7 F8 F9 F10 F11 Tloušťky, bez x, y.
+7. AI: `annotationLayer.create / rename / setLine`, dotaz `annotationLayer.list`, `draft.create` s null =
+   Dle hladiny – stejný výsledek jako myš (scénář `scenario-editor-2d-ed2b`).
+8. Oko skryje hladinu jen v okně, zámek ji zamkne (kresbu nejde vybrat).
+
+### Rozhodl Code (k potvrzení)
+28. **Hladina = skupina anotací** (vrstva `kind: 'annotation'` stromu H1), žádný druhý systém. Nese volitelně
+    `line: { pen, color, lineType }`; chybějící pole = podle stylu. Funkce grafiky má nové patro 1 „hladina X“
+    mezi kategorií Kresba 2D a vlastní grafikou čáry. Pořadí: vlastní hodnota → hladina → styl → pravidla
+    a přepisy pohledu (ty smějí dál přepsat vše, např. Studie šedě).
+29. **„Dle hladiny“ = null** u `pen`, `color` i `lineType` (dřív pen null = Podle stylu, color null =
+    automatická). Hladina bez vlastností dá totéž co dřív, proto stará data vypadají stejně. „Podle stylu“ jako
+    samostatná volba zmizela – je to Dle hladiny na hladině bez vlastností. Barva „Černá“ je pevná `#000000`
+    (na tmavém podkladu se jen zobrazí světle, jako dřív automatická).
+30. **Nová kresba s ed2b je Dle hladiny** ve všech třech (AutoCAD ByLayer) na aktuální hladině; bez ed2b
+    zůstává ED2 (0,25 mm, poslední použitá). Příkaz `draft.create` bez parametrů dál dává pero 1 a plnou
+    čáru (AI zadává null výslovně) – aby se neměnily stávající scény a testy.
+31. **Oko a zámek** v panelu Hladiny platí jen v okně Editoru 2D a neukládají se (AutoCAD on/off, lock).
+    Viditelnost a šedou kresby v pohledech dál řídí strom vrstev a styl (H1); druhý uložený stav viditelnosti
+    by se s ním hádal. Zamčená hladina se kreslí, ale nejde vybrat ani upravit.
+32. **Aktuální hladina** nové kresby je stav rozhraní (jako tloušťka nové kresby), výchozí „Kresba 2D“; platí
+    pro kreslení v okně i v půdorysu / řezu / na výkrese. Hladina se nemaže (AutoCAD maže jen prázdnou) –
+    přijde s úklidem stromu vrstev.
+33. **Typy čar** zůstaly (data beze změny), seřazené do dvou úrovní `LINE_TYPE_GROUPS`: základní typ ISO 128-20
+    01 / 02 / 04 / 05 / 07 a pod ním varianta krátkým názvem („krátká“, „řídká · ISO 03“, „s čárkou · ISO 08“).
+    Výběr je vlastní seznam s náhledem (nativní `<select>` náhled neumí).
+34. **Paleta** je jeden seznam `ui/editor2d/palette.ts`; ED3 / ED4 přidají nástroj jednou položkou. Ikony
+    ze sdílené sady `paths-cad.ts`, nové Hladiny a Bod vložení. Info box okna je teď panel **Vlastnosti**
+    vpravo (stejné komponenty jako v půdorysu); bez výběru a bez nástroje ukazuje vlastnosti nové kresby.
+35. **Nastavení úchopů F3** (které body: konec, střed, průsečík, kolmo, tečna, kvadrant…) se odkládá do ED3 –
+    patří k motoru úchopů, který ED3 právě rozšiřuje (nové body tečna a kvadrant elipsy); v ED2b by se obě
+    etapy přetahovaly o tytéž soubory.

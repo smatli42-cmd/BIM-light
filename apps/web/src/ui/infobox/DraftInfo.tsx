@@ -103,7 +103,13 @@ export function NewDraftInfo({ s }: { s: Session }) {
           ))}
         </div>
       )}
-      <LineFields s={s} v={d} prefix="draft-default" on={set} />
+      <LineFields
+        s={s}
+        v={d}
+        prefix="draft-default"
+        layer={{ value: d.layerId, empty: 'výchozí (Kresba 2D)', on: (layerId) => set({ layerId }) }}
+        on={set}
+      />
       {kind === 'hatch' && <HatchFields v={d} prefix="draft-default" on={set} />}
     </Section>
   );
@@ -138,7 +144,13 @@ export function DraftSelection({ s }: { s: Session }) {
         {...(first.owner.kind === 'titleBlock' ? { show: (t: string) => keysToLabels(s.model, t) } : {})}
       />
       <DraftNudge s={s} items={items} />
-      <LineFields s={s} v={first} prefix="draft" on={look} />
+      <LineFields
+        s={s}
+        v={first}
+        prefix="draft"
+        layer={{ value: first.annotationLayerId, on: (id) => id && upd({ annotationLayerId: id }) }}
+        on={look}
+      />
       {first.owner.kind === 'block' && <RoleField role={first.role} on={(role) => upd({ role })} />}
       {h && items.every((x) => x.shape.kind === 'hatch') && <HatchFields v={h} prefix="draft" on={upd} />}
       {items.length === 1 && !isTextKind(first) && (

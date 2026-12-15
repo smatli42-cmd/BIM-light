@@ -5,12 +5,22 @@ import { HATCH_LIBRARY, LINE_TYPE_LIBRARY, LINE_TYPES, type LineType } from '@bi
 import type { Session } from '../../session/session.ts';
 import { LineTypeSwatch } from '../LineTypeSwatch.tsx';
 import { LineLookFields } from './LineLook.tsx';
+import { flag } from '../../flags.ts';
+import { LinePropRows } from '../line-pick/LineProps.tsx';
 
 export interface LineProps {
-  /** Číslo pera; null = Podle stylu (ED2). */
+  /** Číslo pera; null = Dle hladiny (ED2b; bez hladiny podle stylu). */
   pen: number | null;
-  lineType: LineType;
+  /** null = Dle hladiny (ED2b). */
+  lineType: LineType | null;
   color: string | null;
+}
+
+/** Hladina v poli vlastností (ED2b): hodnota, popisek bez hladiny a změna. */
+export interface LayerField {
+  value: string | null;
+  empty?: string;
+  on: (id: string | null) => void;
 }
 
 export interface HatchProps {
@@ -20,13 +30,16 @@ export interface HatchProps {
   outline: boolean;
 }
 
-/** Pero, typ čáry a vlastní barva. */
+/** Pero, typ čáry a vlastní barva; s ed2b Barva, Hladina, Typ čáry, Tloušťka s náhledem a Dle hladiny. */
 export function LineFields(p: {
   s: Session;
   v: LineProps;
   prefix: string;
+  layer?: LayerField;
   on: (patch: Partial<LineProps>) => void;
 }) {
+  if (flag('ed2b'))
+    return <LinePropRows s={p.s} v={p.v} prefix={p.prefix} {...(p.layer && { layer: p.layer })} on={p.on} />;
   return (
     <>
       <LineLookFields s={p.s} pen={p.v.pen} color={p.v.color} prefix={p.prefix} on={p.on} />
@@ -42,16 +55,17 @@ function LineTypeField(p: { v: LineProps; prefix: string; on: (patch: Partial<Li
       Typ čáry
       <select
         data-testid={`${p.prefix}-linetype`}
-        value={p.v.lineType}
-        onChange={(e) => p.on({ lineType: e.currentTarget.value as LineType })}
+        value={p.v.lineType ?? ''}
+        onChange={(e) => p.on({ lineType: (e.currentTarget.value || null) as LineType | null })}
       >
+        <option value="">Dle hladiny</option>
         {LINE_TYPES.map((t) => (
           <option key={t} value={t} title={LINE_TYPE_LIBRARY[t].use}>
             {LINE_TYPE_LIBRARY[t].name} (ISO {LINE_TYPE_LIBRARY[t].iso})
           </option>
         ))}
       </select>
-      <LineTypeSwatch lineType={p.v.lineType} />
+      <LineTypeSwatch lineType={p.v.lineType ?? 'solid'} />
     </label>
   );
 }

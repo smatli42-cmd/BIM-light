@@ -27,3 +27,15 @@ it('navrh-editor-2d-2 ED2 / ukázka ed2: symbol Umyvadlo s kótou od bodu vlože
   expect(deskItems.length).toBeGreaterThanOrEqual(10);
   expect(Object.values(m.drafts).some((d) => d.pen === 5 && d.color === '#d32f2f')).toBe(true);
 });
+
+it('STAV-editor-2d / ED2b / ukázka ed2b: hladiny Osy, Bourání, Obrys a symbol Sloup s kresbou Dle hladiny', () => {
+  const m = buildSample(findSample('ed2b')!, sequentialIds());
+  const names = Object.values(m.display.layers)
+    .filter((l) => l.kind === 'annotation')
+    .map((l) => l.name);
+  expect(names).toEqual(expect.arrayContaining(['Osy', 'Bourání', 'Obrys']));
+  const col = Object.values(m.blocks).find((b) => b.name === 'Sloup')!;
+  const items = Object.values(m.drafts).filter((d) => d.owner.kind === 'block' && d.owner.blockId === col.id);
+  expect(items.filter((d) => d.lineType === null && d.color === null).length).toBe(items.length);
+  expect(items.some((d) => d.pen === 1)).toBe(true);
+});
