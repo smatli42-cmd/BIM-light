@@ -235,6 +235,27 @@ dílců sloupec 🔒) a změny přihrádek ho nepřepíšou; při změně rozmě
 úpravu* ho vrátí přihrádce. Ukázka:
 [Editor skříně](ukazka:editor-skrine).
 
+## Atyp: řídicí kóty, tah hran a Na plochu
+
+Zatím za přepínačem `?flags=atyp-a1` (ukázka [atyp A1](ukazka:atyp-a1)). Editor skříně dovolí upravit
+jednotlivé dílce volně, jak to potřebuje výrobce atypu.
+
+- **Řídicí kóta** – kóta nakreslená nástrojem Kóta k hraně dílce si dílec pamatuje (*odkaz*): po posunu
+  police se kóta drží police, se smazaným dílcem zmizí. Vyber dílec (kóty k němu zmodrají) a klikni na
+  číslo – nové číslo dílec posune, druhý konec kóty stojí. Bez vybraného dílce se číslo zeptá, který
+  dílec posunout. Příčka a pevná police změní velikost přihrádky, nastavitelná police jde po 32 mm, jiný
+  dílec se posune a zamkne. Jeden přepis = jeden krok Zpět (`cabinet.setDimValue`).
+- **Zámek kóty** – ikona zámku vedle čísla úseku mezi dvěma dílci. Zamčený úsek drží rozměr: posuneš-li
+  jeden dílec, druhý jde s ním (`cabinet.lockDim`). Kruh zámků se odmítne hláškou.
+- **Tah hrany** – vybraný dílec má úchopy na středech hran (v čele, řezu i půdorysu). Tah mění jen tu hranu;
+  hrana se přichytí na líc jiného dílce, popisek ukazuje délku dílce. Alt = bez přichycení po 1 mm, číslo
+  během tahu = posun o přesnou délku, Esc zruší (`cabinet.setBoardEdge`).
+- **Na plochu** – tlačítko v liště otevře nabídku: *Rozdělit dílec* (klik na dílec ho rozdělí v místě
+  kurzoru, Shift druhým směrem; `cabinet.splitBoard`), *Otvor nebo výřez* (výřez 100 × 60 v místě kliku,
+  rozměr pak v info boxu; jen v pohledu, kde dílec leží v rovině) a *Přidat desku k ploše* (klik na bok
+  přidá polici až k nejbližší příčce, klik na dno příčku; bez protějšku 400 mm; `cabinet.addBoardAt`).
+  Náhled ukáže výsledek, Esc nástroj vypne.
+
 ## Pracovní deska
 
 **Pracovní deska** je samostatný prvek přes víc skříněk (kuchyňská linka, deska do L). Obrys a výšku bere ze

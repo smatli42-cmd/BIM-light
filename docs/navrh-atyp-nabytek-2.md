@@ -1,7 +1,8 @@
-# Návrh: atyp nábytku 2 – volná editace dílců, profily, stoly, sestavy (ke schválení)
+# Návrh: atyp nábytku 2 – volná editace dílců, profily, stoly, sestavy (schváleno 2026-12-15)
 
-Stupeň **Velká věc – návrh** (2026-12-15). Navazuje na `navrh-nabytek-na-miru.md`, `navrh-editor-skrine.md`,
-`STAV-nabytek*.md` a `standard-rucni-kresleni.md`. Zatím žádný kód. Po schválení série funkcí A1–A6 (kap. 5).
+Stupeň **Velká věc – návrh** (2026-12-15), **schválen uživatelem 2026-12-15** (kap. 8, 9). Navazuje na
+`navrh-nabytek-na-miru.md`, `navrh-editor-skrine.md`, `STAV-nabytek*.md`, `standard-rucni-kresleni.md`.
+Série funkcí A1–A6 (kap. 5); stav etap v `STAV-nabytek-atyp.md`.
 
 ## 0. Zadání – připomínky uživatele po konzultaci s výrobcem (2026-12-15)
 
@@ -309,8 +310,8 @@ upravené podle kódu: šatní tyče v A2 s pevnými profily (ovál, kruh), vlas
 
 | Etapa | Obsah | Přepínač / náhled | Odhad | SCHEMA |
 |---|---|---|---|---|
-| **A0** | Knihovna SK přejmenovaná na „Uložit atyp“ (kap. 6) | `knihovna-skrini` (stávající náhled) | 0,5 dne | 109 (už má) |
-| **A1** | Řídicí kóty, tah hran, nástroj Na plochu | `atyp-koty` / `nahledy/atyp-koty` | 3 dny (A1a–c) | +1 |
+| ~~A0~~ | Zrušeno uživatelem 2026-12-15 – ukládání převezme A5 (kap. 6) | – | – | – |
+| **A1** | Řídicí kóty, tah hran, nástroj Na plochu | `atyp-a1` / `nahledy/atyp-a1` | 3 dny (A1a–c) | 109 |
 | **A2** | Šatní tyče, nezávislá čela | `atyp-cela` / `nahledy/atyp-cela` | 2 dny | +1 |
 | **A3** | Editor profilu, dílec z obrysu, profilový dílec, profil hran, styly čel | `atyp-profily` / `nahledy/atyp-profily` | 4 dny (A3a–c) | +1 |
 | **A4** | Stoly a doplňky | `atyp-stoly` / `nahledy/atyp-stoly` | 2 dny | +1 |
@@ -437,11 +438,10 @@ SK (`nahledy/knihovna-skrini`, SCHEMA 109) má hotové jádro, které se hodí: 
 projekty (`ClipPackage`), úložiště přes Platform, odkaz `Cabinet.library`, aktualizace z knihovny, sady,
 export / import. Přestavba:
 
-1. **A0 (hned, 0,5 dne, v náhledu SK):** „Uložit do knihovny…“ → **„Uložit atyp…“**, nástroj „Moje skříně“ →
-   **„Moje atypy“**, okno „Moje atypy…“. Položka dostane `kind: 'atyp'` (formát `bim-light-atyp`, soubory
-   `atypy/<id>.bimatyp`, export `*.bimatypy`). Spotřebiče jsou součástí atypu (žádná zvláštní „skříň se
-   spotřebiči“). Bez nové SCHEMA (109 jen přejmenuje údaj v odkazu). Pak SK ke schválení a sloučení – A1 staví
-   na SCHEMA 109.
+1. **A0 zrušena (uživatel 2026-12-15: „ukládání se bude ještě měnit, tak to neřeším“).** SK zůstává mimo
+   `main` ve větvi `nahledy/knihovna-skrini`; A1 staví na `main` (SCHEMA 108 → 109). Přejmenování na
+   „Uložit atyp…“ / „Moje atypy“, `kind: 'atyp'` a spotřebiče jako součást atypu udělá **A5**, která z větve SK
+   vyjde a převezme ukládání atypu i sestavy celé.
 2. **A3:** balíček nese i profily a styly čel (párování „Název (2)“ jako typy).
 3. **A4:** stůl se ukládá stejně („Uložit atyp…“, druh v seznamu Skříně / Stoly).
 4. **A5:** `kind: 'sestava'` – balíček sestavy (členové, společné díly, pracovní deska, spotřebiče);
@@ -458,7 +458,7 @@ export / import. Přestavba:
   (kontrola s hláškou).
 - Soubory `cabinet/` jsou blízko limitu 400 řádků – nové věci do nových souborů (základ 33).
 
-## 8. Rozhodl Code (k potvrzení)
+## 8. Rozhodl Code (potvrzeno uživatelem 2026-12-15)
 
 1. **Atyp z dílců ve stávajícím datovém prvku `Cabinet`** (pole `kind`), ne nový prvek – editor, výkres
    atypu, označení, výpis a knihovna fungují dál; v rozhraní „Atyp“.
@@ -481,13 +481,13 @@ export / import. Přestavba:
 12. **Podřízené označení A10.1, A10.2…** (označení sestavy + pořadí zleva doprava).
 13. **Grafika: nahrané soubory v projektu, limit 1 MB**, SVG převedené na tvary ve webu; piktogramy
     vlastní kresbou.
-14. **A0 – SK přejmenovat na „Uložit atyp“ a sloučit před A1** (A1 staví na SCHEMA 109).
+14. ~~A0 před A1~~ – **zrušeno uživatelem 2026-12-15**: A1 staví na `main`, ukládání (SK) převezme A5.
 15. **Pořadí etap A1 → A6** podle koordinátora; vlastní profil šatní tyče až s A3.
 
-## 9. Otázka pro uživatele
+## 9. Rozhodnutí uživatele (2026-12-15)
 
-**Co potřebujete na skutečný projekt dřív – profily a rámová dvířka (A3), nebo sestavy s „Uložit sestavu“
-(A5)?** Bez odpovědi platí pořadí A1 → A2 → A3 → A4 → A5 → A6.
+Návrh schválen, Rozhodl Code 1–15 potvrzeny (bod 14 upraven). Pořadí **A1 → A2 → A3 → A4 → A5 → A6**
+(„vezmi to logicky za sebou“). A0 zrušena (kap. 6).
 
 ## Zdroje
 

@@ -1,0 +1,49 @@
+# BIM-light – stav: atyp nábytku 2 (A1–A6)
+
+Zadání: `docs/navrh-atyp-nabytek-2.md` (schváleno uživatelem 2026-12-15, Rozhodl Code 1–15 potvrzeny, A0
+zrušena, pořadí A1 → A2 → A3 → A4 → A5 → A6). Stabilní verze s PDF výkresu atypu po A1 + A2.
+
+## A1 – řídicí kóty, tah hran, Na plochu (přepínač `atyp-a1`, náhled `nahledy/atyp-a1`)
+
+Formát dat se mění (`CabinetDim.anchors`, `CabinetDim.locked`) → SCHEMA 108 → 109, krok migrace bez
+převodu (vývojová fáze). Ukázka `?flags=atyp-a1&ukazka=atyp-a1`, nápověda `prvky/nabytek.md` › Atyp.
+Testy jádra `cabinet/atyp-a1.test.ts`, `cabinet/atyp-a1-view.test.ts`, scénář AI `ai/scenario-atyp-a1.test.ts`,
+ukázka `samples/atyp-a1-sample.test.ts`, e2e `apps/web/e2e/atyp-a1.spec.ts`.
+
+### Akceptační list (z návrhu kap. 5 A1)
+
+1. Kóta od levého boku k levé hraně police (čelo) se drží police po posunu tahem (+100 → 218).
+2. Vybraná police, číslo kóty → 450: police se posune, bok stojí; jeden krok Zpět.
+3. Kóta bok – příčka, vybraná příčka, nové číslo → změní se šířka přihrádky, příčka bez zámku.
+4. Zamčená kóta mezi policemi: posun spodní posune i horní; zamčený úsek nejde přepsat; kruh zámků = hláška
+   a nic se nezmění.
+5. Smazaná police → kóta k ní zmizí; kóta k volnému bodu zůstane.
+6. AI: `cabinet.setDimValue { cabinetId, dimId, segment: 0, value: 450, move: "d7" }` = stejný výsledek;
+   dotaz `cabinet.dims` (úseky, odkazy konců, zámek).
+7. Vybraná police, tah úchopu pravé hrany k příčce → přichytí se na líc (popisek „líc · délka …“).
+8. Alt = bez přichycení po 1 mm; číslo během tahu = posun o přesnou délku (služba tahu RK2).
+9. ~~Tah hrany ve 3D náhledu editoru~~ – odloženo (Rozhodl Code 7).
+10. Na plochu › Rozdělit, klik na bočnici ve výšce 1 200 → dva dílce 0–1 200 a 1 200–konec.
+11. Na plochu › Přidat desku, klik na bočnici → police od bočnice k nejbližší příčce, tloušťka role police.
+12. Na plochu › Otvor, klik na záda → obdélníkový výřez 100 × 60 na místě kliku, rozměr pak v info boxu.
+
+### Rozhodl Code (k potvrzení)
+
+1. **Odkaz kóty = hrana kvádru dílce** (`x0`…`z1` v lokální soustavě skříně). Souřadnice podél kóty se bere
+   z hrany, napříč z uloženého bodu sevřeného do rozsahu dílce (vynášecí čára zůstane u dílce).
+2. **Nástroj Kóta s přepínačem** dá odkaz bodu přichycenému k hraně dílce (přednost má dílec, ke kterému se
+   bod přichytil); AI `attach: true` najde hrany sama (při shodném líci přednost menší dílec – police před
+   bokem).
+3. **Zámek dotahují** přepis kóty, `cabinet.setBoard` (tah police, desky, info box) a `cabinet.setBoardEdge`.
+   Změna velikosti přihrádky tahem příčky zámky nedotahuje (přestavba hýbe mnoha dílci najednou). Dotažený
+   dílec se posune a zamkne.
+4. **Úsek řetězu** = pořadí podél kóty zleva / zdola (index 0 první); zámek se ukládá po úsecích.
+5. **Přidat desku:** nová deska má střed tloušťky v místě kliku, plocha hostitele = strana dovnitř skříně;
+   hloubka podle hostitele a protějšku, zkrácená o záda / dvířka; bez protějšku 400 mm. Role: na bok, záda
+   police pevná, na dno / strop příčka.
+6. **Rozdělit:** čára kolmo na delší stranu dílce v pohledu, Shift = druhý směr; první díl si nechá id
+   (vygenerovaný se zamkne), druhý je ruční „<název> 2“; výřezy podle polohy středu, kování zůstane na prvním.
+7. **3D náhled editoru** (tah hrany po ose, Na plochu paprskem) v A1 není – pohledy čelo / řez / půdorys
+   pokrývají vše; 3D přijde s A3 (editor dílce z obrysu), pokud ho uživatel bude chtít dřív, samostatně.
+8. **Číslo při tahu hrany** = posun hrany o délku (jednotné chování služby tahu); délku dílce ukazuje popisek
+   a přesnou délku zadá kóta nebo Rozměry.
