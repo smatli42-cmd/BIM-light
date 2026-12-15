@@ -1,9 +1,17 @@
 // Pomůcky velkého pohledu editoru skříně (standard-rucni-kresleni RK2): obrysy výřezů dílců v rovině výkresu,
 // náhled vkládaného výřezu, značka a popisek přichycení, vodítka a rozepsané číslo běžícího tahu.
-import { boardPlaneMap, boardPlaneView, cutoutPolygon, type Cabinet, type Model } from '@bim-light/core';
+import {
+  boardPlaneMap,
+  boardPlaneView,
+  cutoutPolygon,
+  type Cabinet,
+  type EditorSnapHit,
+  type Model,
+} from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { paintPlaneDrag } from '../../interaction/plane-drag-paint.ts';
-import { AUX, drawSnapMarker } from '../../render/overlay.ts';
+import { AUX, AUX_LIGHT, drawSnapMarker, seg } from '../../render/overlay.ts';
+import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { placeGhost } from './board-cutout-place.ts';
 import type { EditorViewKind } from './editor-drawing.ts';
@@ -44,6 +52,24 @@ function paintCutouts(
   }
 }
 
+/**
+ * Přichycení nástroje Kóta (A1, standard 2.11): obrys dílce / otvoru, ke kterému se bod váže, světle, hrana
+ * zásahu výrazně a značka s popiskem („roh otvoru“).
+ */
+function paintSnapHit(ctx: CanvasRenderingContext2D, v: Viewport, h: EditorSnapHit) {
+  if (h.ring) {
+    ctx.strokeStyle = AUX_LIGHT;
+    ctx.lineWidth = 2;
+    ring(ctx, v, h.ring);
+  }
+  if (h.edge) {
+    ctx.strokeStyle = AUX;
+    ctx.lineWidth = 3;
+    seg(ctx, v.toScreen(h.edge[0]), v.toScreen(h.edge[1]));
+  }
+  drawSnapMarker(ctx, v.toScreen(h.p), h.label ?? null);
+}
+
 /** Vše nad kresbou; vrací počet obrysů výřezů (pro testy). */
 export function paintEditorAids(
   ctx: CanvasRenderingContext2D,
@@ -64,6 +90,7 @@ export function paintEditorAids(
     ctx.setLineDash([]);
     drawSnapMarker(ctx, v.toScreen(g.at), g.label);
   }
+  if (ui.snap && flag('atyp-a1')) paintSnapHit(ctx, v, ui.snap);
   paintEdgeGrips(ctx, v, s, c.id, kind);
   paintFaceTool(ctx, v, s, c.id, kind, ui.facePx ?? null, !!ui.faceShift);
   if (ui.drag) paintPlaneDrag(ctx, (p) => v.toScreen(p), ui.drag.view(), ui.dragPx ?? null);

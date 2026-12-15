@@ -11,6 +11,7 @@ import {
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { pickedBoardsOf } from '../../session/cabinet-board.ts';
+import { editorToolOn, selectEditorTool } from '../../session/cabinet-tools.ts';
 import { dimToolOn, toggleDimTool } from '../../session/cabinet-dim-tool.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
@@ -137,7 +138,11 @@ function boards(s: Session, c: Cabinet): Tool[] {
       'dimension',
       'Řetězová kóta (klikej body u hran dílců za sebou, od druhého bodu klik mimo dílce nebo Enter usadí kótovací čáru – i daleko mimo skříň; čáru a body vybrané kóty jde přetáhnout; Esc)',
       'tb-dim',
-      () => toggleDimTool(s, c.id),
+      () => {
+        // Zapnutí nástroje vypne ostatní (A1: jeden nástroj, Esc → Vybrat).
+        if (flag('atyp-a1') && !dimToolOn(c.id)) selectEditorTool(s, c.id);
+        toggleDimTool(s, c.id);
+      },
       dimToolOn(c.id),
     ),
     t('cab-dims-reset', 'Obnovit automatické kóty (vrátí smazané kóty pohledu a řezu)', 'tb-dims-reset', () =>
@@ -185,6 +190,15 @@ export function EditorToolbar({ s, c }: { s: Session; c: Cabinet }) {
   const toggle = (m: one.SplitMode) => setMode(mode === m ? 'board' : m);
   return (
     <div class="cab-toolbar" role="toolbar" aria-label="Úpravy skříně" data-testid="cab-toolbar">
+      {flag('atyp-a1') && (
+        <IconButton
+          icon="select"
+          label="Vybrat (Esc): vypne nástroj Kóta / Na plochu, klik vybírá dílce, přihrádky a kóty"
+          testid="tb-select"
+          pressed={!editorToolOn(c.id)}
+          onClick={() => selectEditorTool(s, c.id)}
+        />
+      )}
       <IconButton
         icon="cab-front-only"
         label="Rozdělit jen dvířka: Rozdělit pak udělá jen spáru v čele (třeba dvoje dvířka nad sebou), uvnitř nepřibude police ani příčka"

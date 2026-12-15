@@ -3,6 +3,7 @@
 import { FACE_TOOL_MODES, FACE_TOOL_NAMES, type Cabinet } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { faceToolOf, setFaceTool } from '../../session/cabinet-face-tool.ts';
+import { selectEditorTool } from '../../session/cabinet-tools.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 
@@ -34,7 +35,7 @@ export function FaceToolPick({ s, c }: { s: Session; c: Cabinet }) {
               aria-checked={cur === m}
               data-testid={`cab-face-${m}`}
               title={HINT[m]}
-              onClick={() => (setFaceTool(s, c.id, m), setOpen(false))}
+              onClick={() => (selectEditorTool(s, c.id), setFaceTool(s, c.id, m), setOpen(false))}
             >
               {FACE_TOOL_NAMES[m]}
             </button>

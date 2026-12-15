@@ -1,9 +1,10 @@
 // Nabídka u čísla řídicí kóty bez vybraného dílce (navrh-atyp-nabytek-2 3.4): „Vyberte dílec, který se má
 // posunout“ – volba dílec vybere a otevře políčko čísla (levý klik; Esc / klik mimo zavře).
-import { useEffect } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { pickBoard } from '../../session/cabinet-board.ts';
 import type { Session } from '../../session/session.ts';
-import type { DimMove } from './dim-drive.ts';
+import { chooseDimMove, type DimMove } from './dim-drive.ts';
+import { insideWindow } from './menu-place.ts';
 import type { DimLabel } from './front-overlay.ts';
 
 export function DimMoveMenu(p: {
@@ -14,6 +15,10 @@ export function DimMoveMenu(p: {
   done: () => void;
 }) {
   const { m } = p;
+  const ref = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState({ x: m.label.x - 20, y: m.label.y + 12 });
+  // Nabídka se vejde do okna (připomínka uživatele k náhledu A1 / 6): u pravého okraje doleva, dole nad číslo.
+  useLayoutEffect(() => setAt(insideWindow(ref.current, m.label)), [m.label]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === 'Escape' && p.done();
     window.addEventListener('keydown', key);
@@ -24,7 +29,8 @@ export function DimMoveMenu(p: {
       class="cab-dim-move"
       role="menu"
       data-testid="cab-dim-move"
-      style={{ left: `${m.label.x - 20}px`, top: `${m.label.y + 12}px` }}
+      ref={ref}
+      style={{ left: `${at.x}px`, top: `${at.y}px` }}
     >
       <p>Vyberte dílec, který se má posunout:</p>
       {m.boards.map((b) => (
@@ -34,7 +40,8 @@ export function DimMoveMenu(p: {
           role="menuitem"
           data-testid={`cab-dim-move-${b.id}`}
           onClick={() => {
-            pickBoard(p.s, p.id, b.id);
+            if (!b.id.includes('#')) pickBoard(p.s, p.id, b.id);
+            chooseDimMove(b.id);
             p.onPick(m.label);
           }}
         >

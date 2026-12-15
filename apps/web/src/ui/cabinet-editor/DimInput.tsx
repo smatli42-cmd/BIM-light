@@ -4,7 +4,7 @@ import type { Session } from '../../session/session.ts';
 import { autoDimEdit } from '@bim-light/core';
 import type { EditorViewKind } from './editor-drawing.ts';
 import type { DimLabel } from './front-overlay.ts';
-import { pickedBoardOf } from '../../session/cabinet-board.ts';
+import { takeDimMove } from './dim-drive.ts';
 
 /** Zápis čísla z kóty: šířka, výška nebo hloubka skříně; automatická kóta přes jádro. */
 function commitDim(s: Session, id: string, view: EditorViewKind, l: DimLabel, text: string) {
@@ -13,9 +13,15 @@ function commitDim(s: Session, id: string, view: EditorViewKind, l: DimLabel, te
   if (t.kind === 'auto') return commitAuto(s, id, view, t.key, n);
   // Řídicí kóta (A1a): nová délka úseku posune vybraný dílec (jádro cabinet.setDimValue).
   if (t.kind === 'user') {
-    const move = pickedBoardOf(id);
-    if (n >= 1 && move)
-      s.run('cabinet.setDimValue', { cabinetId: id, dimId: t.id, segment: t.segment ?? 0, value: n, move });
+    const move = takeDimMove();
+    if (n >= 1)
+      s.run('cabinet.setDimValue', {
+        cabinetId: id,
+        dimId: t.id,
+        segment: t.segment ?? 0,
+        value: n,
+        ...(move && { move }),
+      });
     return;
   }
   if (n > 0) s.run('cabinet.setCorpus', { cabinetId: id, [t.kind]: n });

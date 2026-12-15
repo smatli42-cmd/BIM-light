@@ -6,6 +6,7 @@ import {
   dimAnchorsFor,
   dimFromView,
   editorSnapRef,
+  type EditorSnapHit,
   type CabinetDimView,
   type Id,
   type Vec2,
@@ -37,16 +38,16 @@ export function escapeDimTool(s: Session, id: Id): boolean {
 export const dimToolPoints = (id: Id, view: CabinetDimView): readonly Vec2[] =>
   tool?.cabinetId === id && tool.view === view ? tool.pts : [];
 
-/** Přichycený bod pod kurzorem (souřadnice kresby pohledu); null = bez přichycení. */
-function snapped(s: Session, id: Id, view: CabinetDimView, w: Vec2, tol: number) {
+/** Přichycený bod pod kurzorem (souřadnice kresby pohledu) se značkou a hranou; null = bez přichycení. */
+export function dimToolHit(s: Session, id: Id, view: CabinetDimView, w: Vec2, tol: number) {
   const c = s.model.cabinets?.[id];
-  const hit = c ? editorSnapRef(s.model, c, view, w, tol) : { p: w, boardId: null };
+  const hit: EditorSnapHit = c ? editorSnapRef(s.model, c, view, w, tol) : { p: w, boardId: null };
   return hit.p.x === w.x && hit.p.y === w.y ? null : hit;
 }
 
 /** Bod pod kurzorem pro náhled: přichycený, jinak volný (od druhého bodu = poloha kótovací čáry). */
 export function dimToolSnap(s: Session, id: Id, view: CabinetDimView, w: Vec2, tol: number): Vec2 {
-  return snapped(s, id, view, w, tol)?.p ?? w;
+  return dimToolHit(s, id, view, w, tol)?.p ?? w;
 }
 
 /** Uloží rozdělaný řetěz s kótovací čárou v bodě `o`; vrací, jestli bylo co uložit. */
@@ -66,7 +67,7 @@ export function dimToolFinish(s: Session, id: Id, o: Vec2 | null): boolean {
 /** Klik nástrojem: přichycený bod přidá do řetězu; od dvou bodů klik bez přichycení kótu usadí. */
 export function dimToolClick(s: Session, id: Id, view: CabinetDimView, w: Vec2, tol: number) {
   if (!tool || tool.cabinetId !== id) return;
-  const hit = snapped(s, id, view, w, tol);
+  const hit = dimToolHit(s, id, view, w, tol);
   const same = tool.view === view;
   const pts = same ? tool.pts : [];
   if (!hit && pts.length >= 2) return void dimToolFinish(s, id, w);

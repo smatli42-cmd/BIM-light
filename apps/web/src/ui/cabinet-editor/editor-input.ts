@@ -1,6 +1,6 @@
 // Myš a klávesy velkého pohledu editoru skříně (hostitel plochy pro společnou službu tahu – standard-rucni-
 // kresleni RK2): klik na číslo kóty, výběr části, tahy (řez, kóta, úchytka, výřez, dílec), Tab / Esc.
-import type { Vec2 } from '@bim-light/core';
+import { userDimAt, type EditorSnapHit, type Vec2 } from '@bim-light/core';
 import type { PlaneDrag, PlaneDragHost } from '../../interaction/plane-drag.ts';
 import { boardCutoutPlacing, startBoardCutoutPlacing } from '../../session/board-cutout-place.ts';
 import { placeBoardCutout } from './board-cutout-place.ts';
@@ -11,7 +11,7 @@ import {
   dimToolClick,
   dimToolFinish,
   dimToolOn,
-  dimToolSnap,
+  dimToolHit,
   escapeDimTool,
   pickDim,
   pickedDimOf,
@@ -26,6 +26,7 @@ import type { EditorViewKind } from './editor-drawing.ts';
 import { dimLabelAt, type DimLabel } from './front-overlay.ts';
 import { flag } from '../../flags.ts';
 import { escapeFaceTool, faceToolOf } from '../../session/cabinet-face-tool.ts';
+import { editorToolOn } from '../../session/cabinet-tools.ts';
 import { lockTap, userDimTap, type DimMove } from './dim-drive.ts';
 import { edgeDragHost } from './edge-drag.ts';
 import { faceToolClick } from './face-tool.ts';
@@ -69,7 +70,15 @@ export function click(
     e.preventDefault(); // fokus zůstane políčku kóty, ne plátnu
     return ui.onDim(label);
   }
+  // Klik na čáru vlastní kóty ji vybere (A1: Delete ji pak smaže).
+  const line = atyp ? lineDimAt(s, id, kind, w, 5 / v.s) : null;
+  if (line) return pickDim(s, id, line);
   editorPick(s, id, kind, w, add, 5 / v.s);
+}
+
+function lineDimAt(s: Session, id: string, kind: EditorViewKind, w: Vec2, tol: number) {
+  const c = s.model.cabinets?.[id];
+  return c ? userDimAt(s.model, c, kind, w, tol) : null;
 }
 
 /** Hostitel tahu pod kurzorem: řez (půdorys), kóta, úchytka (čelo), výřez dílce, dílec (čelo). */
@@ -123,6 +132,8 @@ export function down(
 
 /** Tab = nadřazená přihrádka (Revit), Esc = zrušit výběr přihrádek i dílců, Enter = usadit řetěz kóty. */
 export function keyDown(s: Session, id: string, e: KeyboardEvent, ui?: Ui) {
+  // A1: nástroje vypíná Esc okna editoru (editor-keys.ts), i když fokus není na plátně.
+  if (e.key === 'Escape' && flag('atyp-a1') && editorToolOn(id)) return;
   if (e.key === 'Escape' && boardCutoutPlacing(id)) return startBoardCutoutPlacing(s, null);
   if (e.key === 'Escape' && escapeFaceTool(s, id)) return;
   if (e.key === 'Enter' && dimToolFinish(s, id, ui?.hover ?? null)) return e.preventDefault();
@@ -143,9 +154,12 @@ export function hover(
 ): boolean {
   if (boardCutoutPlacing(id)) return ((ui.place = q), (ui.placeAlt = alt), true);
   if (faceToolOf(id)) return ((ui.facePx = q), (ui.faceShift = shift), true);
-  const next = dimToolOn(id) ? dimToolSnap(s, id, kind, v.toWorld(q), 8 / v.s) : null;
+  const w = v.toWorld(q);
+  const hit = dimToolOn(id) ? dimToolHit(s, id, kind, w, 8 / v.s) : null;
+  const next = dimToolOn(id) ? (hit?.p ?? w) : null;
   if (!next && !ui.hover) return false;
   ui.hover = next;
+  ui.snap = hit;
   return true;
 }
 
@@ -168,6 +182,8 @@ export interface Ui {
   /** Kurzor nástroje Na plochu (px) a Shift = druhý směr rozdělení (A1c). */
   facePx?: Vec2 | null;
   faceShift?: boolean;
+  /** Přichycení nástroje Kóta pod kurzorem: značka, popisek, obrys a hrana (A1, standard 2.11). */
+  snap?: EditorSnapHit | null;
 }
 
 export function screenAt(canvas: HTMLCanvasElement, e: MouseEvent): Vec2 {

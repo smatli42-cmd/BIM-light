@@ -2,7 +2,7 @@
 // úseku, jehož konec patří vybranému dílci, otevře políčko – přepsání posune vybraný dílec. Bez takového
 // výběru nabídka „Vyberte dílec, který se má posunout“ (levý klik). Zámek u čísla zamyká úsek (vazba
 // „posuň s sebou“). Výpočet a změny dělá jádro (cabinet.setDimValue, cabinet.lockDim).
-import { dimSegments, type Cabinet, type Vec2 } from '@bim-light/core';
+import { anchorKey, dimSegments, type Cabinet, type Vec2 } from '@bim-light/core';
 import { AUX, SELECT } from '../../render/overlay.ts';
 import { pickedBoardsOf } from '../../session/cabinet-board.ts';
 import type { Session } from '../../session/session.ts';
@@ -16,14 +16,31 @@ export function dimEnds(c: Cabinet, l: DimLabel) {
   const seg = d && dimSegments(c, d)?.[t.segment];
   if (!d || !seg) return null;
   const [a, b] = [d.anchors?.[seg.from], d.anchors?.[seg.to]];
-  const boards = [...new Set([a?.board, b?.board].filter((x): x is string => !!x))];
+  const boards = [...new Set([a, b].flatMap((x) => (x ? [anchorKey(x)] : [])))];
   return {
     dimId: d.id,
     segment: t.segment,
     boards,
     locked: seg.locked,
-    lockable: !!a && !!b && boards.length === 2,
+    lockable: !!a && !!b && !a.cutout && !b.cutout && boards.length === 2,
   };
+}
+
+/** Název konce kóty v nabídce: dílec, nebo otvor v dílci (klíč dílec#výřez). */
+function endName(c: Cabinet, key: string): string {
+  const [board, cut] = key.split('#');
+  const b = c.boards.find((x) => x.id === board);
+  const name = `${b?.name ?? board} (${board})`;
+  return cut ? `Otvor ${cut} v dílci ${name}` : name;
+}
+
+/** Co posune přepis čísla kóty (dílec nebo dílec#výřez) – zvolené klikem nebo v nabídce. */
+let chosen: string | null = null;
+export const chooseDimMove = (key: string | null) => void (chosen = key);
+export function takeDimMove(): string | undefined {
+  const k = chosen ?? undefined;
+  chosen = null;
+  return k;
 }
 
 /** Výběr dílce u čísla kóty (nabídka na levý klik). */
@@ -46,12 +63,14 @@ export function userDimTap(
   const e = c && dimEnds(c, l);
   if (!c || !e?.boards.length) return false;
   const sel = pickedBoardsOf(id);
-  if (sel.length === 1 && e.boards.includes(sel[0] as string)) {
+  // Jasný konec: vybraný dílec na konci úseku, nebo jediný konec (i rozměr dílce / otvoru) = rovnou číslo.
+  const only = sel.length === 1 && e.boards.includes(sel[0] as string) ? sel[0] : e.boards[0];
+  if (only && (e.boards.length === 1 || only === sel[0])) {
+    chooseDimMove(only);
     open.input(l);
     return true;
   }
-  const name = (b: string) => c.boards.find((x) => x.id === b)?.name ?? b;
-  open.menu({ label: l, boards: e.boards.map((b) => ({ id: b, name: `${name(b)} (${b})` })) });
+  open.menu({ label: l, boards: e.boards.map((k) => ({ id: k, name: endName(c, k) })) });
   return true;
 }
 

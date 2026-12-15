@@ -3,6 +3,7 @@
 // čárou v místě kurzoru).
 import {
   chainHorizontal,
+  dimAnchorLines,
   dimSegments,
   userDimGeometry,
   userDims,
@@ -13,7 +14,7 @@ import {
   type Vec2,
 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
-import { SELECT } from '../../render/overlay.ts';
+import { AUX, SELECT, seg } from '../../render/overlay.ts';
 import { dimToolPoints, pickedDimOf } from '../../session/cabinet-dim-tool.ts';
 import { dimStyle, paintDim, type DimLabel } from './front-overlay.ts';
 import { flag } from '../../flags.ts';
@@ -59,6 +60,14 @@ function paintDraft(ctx: CanvasRenderingContext2D, v: Viewport, pts: readonly Ve
   for (const p of line) circle(ctx, p, 3.5);
 }
 
+function paintAnchorLines(ctx: CanvasRenderingContext2D, v: Viewport, lines: readonly [Vec2, Vec2][]) {
+  ctx.save();
+  ctx.strokeStyle = AUX;
+  ctx.lineWidth = 3;
+  for (const [a, b] of lines) seg(ctx, v.toScreen(a), v.toScreen(b));
+  ctx.restore();
+}
+
 export function paintUserDims(
   ctx: CanvasRenderingContext2D,
   v: Viewport,
@@ -80,6 +89,8 @@ export function paintUserDims(
   if (picked) {
     dimStyle(ctx, SELECT);
     for (const p of userDimGeometry(m, c, picked).pts) circle(ctx, v.toScreen(p), 5);
+    // Řídicí kóta (A1): hrany dílců a otvorů, ke kterým jsou body navázané.
+    if (flag('atyp-a1')) paintAnchorLines(ctx, v, dimAnchorLines(m, c, picked));
   }
   paintDraft(ctx, v, dimToolPoints(c.id, view), hover);
   return labels;
