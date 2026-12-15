@@ -125,6 +125,14 @@ výchozí a jdou změnit v nastavení (jedna hodnota pro celý program, ne pro p
 - Rastr je vypnutý; zapíná se v nastavení (katalog kreslení 2.6) a jeho uzly jsou body přichycení.
 - Délka a poloha myší bez přichycení se zaokrouhlí na krok plochy: model budovy 10 mm [R]; editory výrobků
   (skříň, okno, značka předmětu) 1 mm; papír (výkres, razítko) 0,5 mm (Code). Zadané číslo je vždy přesné.
+- **Tři nezávislé přepínače (pokyn uživatele 2026-12-15, AutoCAD; přepínač ed2):** **F3 úchop objektů** (body
+  prvků a úhly), **F7 zobrazení rastru** (jen kreslí tečky / čáry, kurzor nepřitahuje), **F9 krok rastru**
+  (kurzor skáče po uzlech rastru vždy, i když je F3 vypnutý; rozteč = rastr půdorysu nebo krok kurzoru, jinak
+  100 mm; papír 1 mm, blok v mm modelu 10 mm). Všechny F-klávesy jsou vidět ve stavové liště (zapnutá =
+  zvýrazněná). Bez F9 se volný bod zaokrouhlí jen pod hranicí viditelnosti (krok řady 1-2-5 nejvýš 2 px,
+  nejvýš krok plochy) – v přiblížení kurzor jde plynule a nic nepůsobí jako rastr. Hlídá
+  `apps/web/src/session/grid-snap.test.ts` a `packages/core/src/snap/step.test.ts`.
+- Později (ED2b): nastavení úchopů – které body (konec, střed, průsečík, kolmo, tečna…) se nabízejí.
 
 ### 2.11 Značka a popis přichycení
 - Pomůcky jsou **světle modré** [R]: značka přichycení (čtvereček), popisek u kurzoru s pořadím kandidáta
@@ -162,6 +170,15 @@ z registru (základ 6), takže stejný výsledek dá AI jedním příkazem.
   ploch i paletu Editoru 2D.
 - Hlídá `apps/web/src/interaction/tools/draft-edit/ops.test.ts` (každé pole úpravy má živou hodnotu nebo
   výchozí; ikony lišty jsou ze sady CAD) a e2e `apps/web/e2e/upravy-2d.spec.ts`.
+
+### 2.14 Zvýraznění pod kurzorem (pokyn uživatele 2026-12-15)
+- Čára pod kurzorem se zvýrazní barvou pomůcek vždy, když plocha čeká na výběr: ve **Výběru** a v krocích
+  úprav, které vybírají kliknutím (zaoblit, oříznout, odsadit…). Je vidět, co klik vybere (AutoCAD rollover).
+- Po kliku zůstane zvýrazněná jako vybraná; další klik (ve Výběru Shift / Ctrl) přidá další, pokud to
+  nástroj potřebuje.
+- Platí na všech plochách: půdorys, řez, výkres, razítko, okno Editoru 2D – jednou ve službě `interaction`
+  (`draft-edit/surface.ts` › `rollover` a motor úprav `engine.ts` › `marked`). Hlídá
+  `apps/web/src/interaction/tools/draft-edit/rollover.test.ts`.
 
 ## 3. Jak plocha schopnosti dostane
 

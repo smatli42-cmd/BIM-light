@@ -25,7 +25,10 @@ v půdorysu a na výkrese, včetně [úprav](napoveda:upravy-2d) (Zaoblit, Odsad
   `CHA` zkosit, `BR` rozdělit, `J` spojit, `X` rozložit, `RO` otočit, `SC` měřítko, `S` protáhnout,
   `AR` pole, `MA` kopírovat vlastnosti, `DI` měřit, `E` smazat, `U` zpět, `Z` celé. Prázdný Enter
   zopakuje poslední příkaz. Volby nástroje (např. **B** bodem) jsou ve výzvě a dají se kliknout.
-- **F-klávesy:** F3 přichytávání, F7 rastr, F8 ortho, F10 polární úhly, F11 vodítka (platí i v půdorysu).
+- **F-klávesy:** F3 úchop objektů (body čar), F7 zobrazení rastru, F8 ortho, F9 krok rastru (kurzor po uzlech
+  rastru), F10 polární úhly, F11 vodítka – platí i v půdorysu a jsou vidět ve stavové liště. Rastr kurzor
+  přitahuje jen s F9.
+- **Zvýraznění pod kurzorem:** čára pod kurzorem se zvýrazní, ještě než klikneš – je vidět, co se vybere.
   Tlačítka jsou i ve spodní liště okna spolu se **Skutečnou tloušťkou čar** (vypnutá = vlasové čáry).
 - **Zoom** kolečkem od celku 8 m kresby až po detail 1 mm, prostřední tlačítko posouvá, Home = celé.
 - **Hotovo** uloží úpravy jedním krokem Zpět, **Zahodit** vrátí symbol do stavu při otevření okna.

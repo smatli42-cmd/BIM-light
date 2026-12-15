@@ -1,7 +1,8 @@
 // Úpravy 2D kresby na ploše mimo půdorys (okno řezu, papír výkresu a razítka; ED1): plocha si drží jeden
 // SurfaceEdit, předá mu události myši a kláves a nakreslí jeho náhled (kresbu, kterou úprava změní, body
 // a pomocné čáry). Motor je stejný jako v půdorysu (engine.ts) – hlídač tools/kresleni-plochy.test.mjs.
-import type { DraftItem, Vec2 } from '@bim-light/core';
+import type { DraftItem, Id, Vec2 } from '@bim-light/core';
+import { flag } from '../../../flags.ts';
 import type { Session } from '../../../session/session.ts';
 import type { KeyInfo, TrackerField } from '../../types.ts';
 import { DraftEditEngine, type EditHost } from './engine.ts';
@@ -21,6 +22,11 @@ export const leaveSurface = () => {
 export class SurfaceEdit {
   private engine: DraftEditEngine | null = null;
   private toolRef: unknown = null;
+  /**
+   * Položka pod kurzorem ve Výběru (zvýraznění před klikem, AutoCAD rollover; standard ručního kreslení 2.14,
+   * pokyn uživatele 2026-12-15). V úpravách zvýrazňuje motor úprav sám (marked).
+   */
+  rollover: Id | null = null;
 
   constructor(
     private readonly s: Session,
@@ -39,6 +45,7 @@ export class SurfaceEdit {
   }
 
   down(p: Vec2, button: number, shift: boolean, alt: boolean): boolean {
+    this.rollover = null;
     const t = this.tool;
     if (!t) return false;
     t.down(p, button, shift, alt);
@@ -56,7 +63,8 @@ export class SurfaceEdit {
 
   move(p: Vec2, shift: boolean, alt: boolean): boolean {
     const t = this.tool;
-    if (!t) return false;
+    // Ve Výběru se jen zvýrazní položka pod kurzorem; událost jde dál (false).
+    if (!t) return ((this.rollover = rolloverOn(this.s) ? this.host().pick(p) : null), false);
     active = () => this.hint;
     t.move(p, shift, alt);
     return true;
@@ -79,7 +87,7 @@ export class SurfaceEdit {
     label: string | null;
   } | null {
     const t = this.tool;
-    if (!t) return null;
+    if (!t) return this.rolloverPreview();
     const changed = changedDrafts(this.s.model, t.preview());
     const marked = t.marked().flatMap((id) => this.s.model.drafts[id] ?? []);
     return {
@@ -91,6 +99,12 @@ export class SurfaceEdit {
     };
   }
 
+  /** Zvýrazněná položka pod kurzorem ve Výběru (bez bodů a pomocných čar). */
+  private rolloverPreview() {
+    const d = this.rollover && rolloverOn(this.s) ? this.s.model.drafts[this.rollover] : undefined;
+    return d ? { drafts: [d], markers: [], lines: [], cur: null, label: null } : null;
+  }
+
   get hint(): string | null {
     return this.tool?.hint() ?? null;
   }
@@ -98,4 +112,9 @@ export class SurfaceEdit {
   tracker(): TrackerField[] | null {
     return this.tool?.tracker() ?? null;
   }
+}
+
+/** Zvýraznění pod kurzorem platí ve Výběru (přepínač ed2). */
+function rolloverOn(s: Session): boolean {
+  return s.tool.id === 'select' && flag('ed2');
 }
