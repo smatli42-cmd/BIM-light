@@ -10,8 +10,10 @@ export interface LineTypeGroup {
   readonly variants: readonly LineType[];
 }
 
+const SOLID_GROUP: LineTypeGroup = { base: 'solid', variants: [] };
+
 export const LINE_TYPE_GROUPS: readonly LineTypeGroup[] = [
-  { base: 'solid', variants: [] },
+  SOLID_GROUP,
   { base: 'dashed', variants: ['dashed-short', 'dashed-fine', 'dashed-long', 'dashed-spaced'] },
   { base: 'dash-dot', variants: ['dash-dot-short', 'long-short-dash'] },
   { base: 'dash-double-dot', variants: ['dash-double-dot-fine'] },
@@ -20,7 +22,7 @@ export const LINE_TYPE_GROUPS: readonly LineTypeGroup[] = [
 
 /** Skupina typu čáry (základní typ, ke kterému patří). */
 export function lineTypeGroupOf(t: LineType): LineTypeGroup {
-  return LINE_TYPE_GROUPS.find((g) => g.base === t || g.variants.includes(t)) ?? LINE_TYPE_GROUPS[0]!;
+  return LINE_TYPE_GROUPS.find((g) => g.base === t || g.variants.includes(t)) ?? SOLID_GROUP;
 }
 
 /**
