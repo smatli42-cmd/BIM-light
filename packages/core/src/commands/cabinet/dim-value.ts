@@ -14,7 +14,7 @@ import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import { cabinetSetBoardRaw } from './boards.ts';
-import { cabinetOf, GROUP, putCabinet } from './shared.ts';
+import { cabinetOf, GROUP, putCabinet, withAttached } from './shared.ts';
 import { cabinetSetSpaceSize } from './spaces.ts';
 
 /** Příčka / pevná police z přihrádek, ke které dílec patří (gen `bar:<cesta>:<index>`). */
@@ -118,7 +118,7 @@ export const cabinetSetDimValue = defineCommand<{
     const other = own === b ? a : b;
     const out = followLockedDims(c, after, [own.board], other && !other.cutout ? [other.board] : []);
     if (!out) fail('invalid', 'Zamčené kóty tvoří kruh – nic se nezměnilo.');
-    return { model: putCabinet(moved, out) };
+    return { model: withAttached(putCabinet(moved, out), c) };
   },
 });
 

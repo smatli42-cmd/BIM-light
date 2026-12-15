@@ -8,7 +8,15 @@ import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import type { Model } from '../../model/types.ts';
 import { followLockedDims } from '../../cabinet/dim-follow.ts';
-import { cabinetOf, checkMaterial, GROUP, putCabinet, ROLE_ENUM, withRoleMaterial } from './shared.ts';
+import {
+  cabinetOf,
+  checkMaterial,
+  GROUP,
+  putCabinet,
+  ROLE_ENUM,
+  withAttached,
+  withRoleMaterial,
+} from './shared.ts';
 import { LOCKING_FIELDS, nextBoardId, rebuildCabinet, spacesOf } from '../../cabinet/spaces.ts';
 import { withSpaces } from './spaces.ts';
 
@@ -54,7 +62,7 @@ export const cabinetSetBoard = defineCommand<SetBoardParams>({
     // Zamčené řídicí kóty (A1a) posunou s dílcem i dílec druhého konce; cyklus = nic se nezmění.
     const out = followLockedDims(before, cabinetOf(next, p.cabinetId), [p.boardId]);
     if (!out) fail('invalid', 'Zamčené kóty tvoří kruh – nic se nezměnilo.');
-    return { model: putCabinet(next, out) };
+    return { model: withAttached(putCabinet(next, out), before) };
   },
 });
 

@@ -10,6 +10,7 @@ import {
   type CorpusParams,
   type RoleSpec,
 } from '../../cabinet/types.ts';
+import { followAttached } from '../../cabinet/board-attach.ts';
 import { corpusProblem } from '../../cabinet/corpus.ts';
 import { ROLE_DEFAULTS, ROLE_MATERIAL_KEYS } from '../../cabinet/roles.ts';
 import type { Id, IdGenerator } from '../../ids/index.ts';
@@ -159,4 +160,14 @@ export function withThickness<T extends { roles: Record<BoardRole, RoleSpec> }>(
   for (const k of ['carcass', 'shelfFixed', 'shelfAdjustable'] as const)
     roles[k] = { ...roles[k], thickness: t };
   return { ...r, roles };
+}
+
+/**
+ * Přitažené dílce (Rozhodl Code A1 14): po změně skříně `before` v modelu `m` natáhne dílce, jejichž hrana
+ * ležela na posunutém líci; dílec pod 50 mm = chyba a nic se nezmění.
+ */
+export function withAttached(m: Model, before: Cabinet): Model {
+  const out = followAttached(before, cabinetOf(m, before.id));
+  if (typeof out === 'string') fail('invalid', out);
+  return putCabinet(m, out);
 }

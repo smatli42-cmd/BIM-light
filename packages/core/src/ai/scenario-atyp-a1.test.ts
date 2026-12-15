@@ -91,6 +91,12 @@ describe(`AI scénář: ${P}`, () => {
       c.ai.call<string[]>('cabinet.splitBoard', { cabinetId: id, boardId: bok.id, axis: 'z', at: 1200 })[0],
     );
     expect(must(boards().find((b) => b.id === part)).z).toBe(1200);
+
+    // Připomínka 2026-12-15 / přitažené dílce: širší levá přihrádka posune příčku, police se natáhne.
+    const len = s.length;
+    const inner = boards().find((b) => b.id === shelf)!.length;
+    c.ai.call('cabinet.setSpaceSize', { cabinetId: id, path: [0], size: inner + 100 });
+    expect(must(boards().find((b) => b.id === shelf)).length).toBe(len + 100);
   });
 
   it(`${P} připomínka 2026-12-15 / 2: kóta šířky otvoru v polici – přepis změní šířku otvoru`, () => {

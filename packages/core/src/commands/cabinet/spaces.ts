@@ -23,7 +23,7 @@ import { GridPathError, mergeAt, nodeAt, replaceAt, setSplit } from '../../panel
 import type { GridPath, GridSplit, SplitDir } from '../../panel-grid/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail, type CommandResult } from '../types.ts';
-import { cabinetOf, GROUP, putCabinet } from './shared.ts';
+import { cabinetOf, GROUP, putCabinet, withAttached } from './shared.ts';
 
 const PATH: JsonSchema = {
   type: 'array',
@@ -276,7 +276,8 @@ export const cabinetSetSpaceSize = defineCommand<{
     if (!path.length) fail('invalid', 'Celá skříň nemá velikost v dělení – rozměry mění cabinet.setCorpus');
     const at = path.slice(0, -1);
     const i = path[path.length - 1] as number;
-    return change(model, cabinetId, (root) => {
+    // Posun příčky táhne přitažené ruční dílce (Rozhodl Code A1 14).
+    const r = change(model, cabinetId, (root) => {
       const sp = nodeAt(root, at);
       if (sp.kind !== 'split') throw new GridPathError('Přihrádka neleží v dělení');
       const split = sp as GridSplit<CabinetSpace>;
@@ -286,5 +287,6 @@ export const cabinetSetSpaceSize = defineCommand<{
         : split.sizes.map((v, k) => (k !== i ? v : size == null ? null : Math.round(size)));
       return setSplit(root, at, { sizes });
     });
+    return { ...r, model: withAttached(r.model, cabinetOf(model, cabinetId)) };
   },
 });
