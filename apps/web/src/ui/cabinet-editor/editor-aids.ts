@@ -11,7 +11,6 @@ import {
 import type { Viewport } from '../../canvas/viewport.ts';
 import { paintPlaneDrag } from '../../interaction/plane-drag-paint.ts';
 import { AUX, AUX_LIGHT, drawSnapMarker, seg } from '../../render/overlay.ts';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { placeGhost } from './board-cutout-place.ts';
 import type { EditorViewKind } from './editor-drawing.ts';
@@ -90,7 +89,7 @@ export function paintEditorAids(
     ctx.setLineDash([]);
     drawSnapMarker(ctx, v.toScreen(g.at), g.label);
   }
-  if (ui.snap && flag('atyp-a1')) paintSnapHit(ctx, v, ui.snap);
+  if (ui.snap) paintSnapHit(ctx, v, ui.snap);
   paintEdgeGrips(ctx, v, s, c.id, kind);
   paintFaceTool(ctx, v, s, c.id, kind, ui.facePx ?? null, !!ui.faceShift);
   if (ui.drag) paintPlaneDrag(ctx, (p) => v.toScreen(p), ui.drag.view(), ui.dragPx ?? null);

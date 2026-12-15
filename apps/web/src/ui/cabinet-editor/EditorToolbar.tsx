@@ -22,7 +22,6 @@ import { PaletteBar } from './PaletteBar.tsx';
 import { doubleBars, fixedShelf } from './shelf-actions.ts';
 import { TemplatePick } from './TemplatePick.tsx';
 import { FaceToolPick } from './FaceToolPick.tsx';
-import { flag } from '../../flags.ts';
 
 interface Tool {
   icon: IconName;
@@ -140,7 +139,7 @@ function boards(s: Session, c: Cabinet): Tool[] {
       'tb-dim',
       () => {
         // Zapnutí nástroje vypne ostatní (A1: jeden nástroj, Esc → Vybrat).
-        if (flag('atyp-a1') && !dimToolOn(c.id)) selectEditorTool(s, c.id);
+        if (!dimToolOn(c.id)) selectEditorTool(s, c.id);
         toggleDimTool(s, c.id);
       },
       dimToolOn(c.id),
@@ -190,15 +189,13 @@ export function EditorToolbar({ s, c }: { s: Session; c: Cabinet }) {
   const toggle = (m: one.SplitMode) => setMode(mode === m ? 'board' : m);
   return (
     <div class="cab-toolbar" role="toolbar" aria-label="Úpravy skříně" data-testid="cab-toolbar">
-      {flag('atyp-a1') && (
-        <IconButton
-          icon="select"
-          label="Vybrat (Esc): vypne nástroj Kóta / Na plochu, klik vybírá dílce, přihrádky a kóty"
-          testid="tb-select"
-          pressed={!editorToolOn(c.id)}
-          onClick={() => selectEditorTool(s, c.id)}
-        />
-      )}
+      <IconButton
+        icon="select"
+        label="Vybrat (Esc): vypne nástroj Kóta / Na plochu, klik vybírá dílce, přihrádky a kóty"
+        testid="tb-select"
+        pressed={!editorToolOn(c.id)}
+        onClick={() => selectEditorTool(s, c.id)}
+      />
       <IconButton
         icon="cab-front-only"
         label="Rozdělit jen dvířka: Rozdělit pak udělá jen spáru v čele (třeba dvoje dvířka nad sebou), uvnitř nepřibude police ani příčka"
@@ -220,7 +217,7 @@ export function EditorToolbar({ s, c }: { s: Session; c: Cabinet }) {
           ))}
         </span>
       ))}
-      {flag('atyp-a1') && <FaceToolPick s={s} c={c} />}
+      <FaceToolPick s={s} c={c} />
       <PaletteBar s={s} c={c} />
       <TemplatePick s={s} c={c} />
     </div>

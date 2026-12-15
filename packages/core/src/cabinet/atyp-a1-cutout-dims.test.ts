@@ -123,9 +123,6 @@ describe('připomínka uživatele A1 2026-12-15 / 3, 4', () => {
     const mid = map.to(vec(box().x, box().z + box().dz / 2));
     const edge = editorSnapRef(f.model, c(), 'front', { x: mid.x + 3, y: mid.y + 20 }, 10);
     expect([edge.label, edge.edge?.length]).toEqual(['hrana otvoru', 2]);
-    // Bez přepínače atyp-a1 (full = false) jen rohy a hrany dílců jako dřív.
-    const old = editorSnapRef(f.model, c(), 'front', { x: corner.x + 2, y: corner.y + 1 }, 10, false);
-    expect(old.boardId ?? '').not.toContain('#');
   });
 
   it('připomínka uživatele A1 2026-12-15 / 3, 4: vybraná kóta ukáže navázané hrany, klik na její čáru ji najde', () => {

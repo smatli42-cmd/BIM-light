@@ -5,7 +5,6 @@
 import { edgeDragStep, edgeGrips, type EdgeGrip, type Vec2 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import type { PlaneDragHost } from '../../interaction/plane-drag.ts';
-import { flag } from '../../flags.ts';
 import { SELECT } from '../../render/overlay.ts';
 import { pickedBoardsOf } from '../../session/cabinet-board.ts';
 import type { Session } from '../../session/session.ts';
@@ -21,7 +20,7 @@ export function boardGrips(
 ): { boardId: string; grips: EdgeGrip[] } | null {
   const picked = pickedBoardsOf(id);
   const c = s.model.cabinets?.[id];
-  if (!flag('atyp-a1') || picked.length !== 1 || !c) return null;
+  if (picked.length !== 1 || !c) return null;
   const boardId = picked[0] as string;
   return { boardId, grips: edgeGrips(s.model, c, kind, boardId) };
 }

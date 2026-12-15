@@ -237,7 +237,7 @@ dílců sloupec 🔒) a změny přihrádek ho nepřepíšou; při změně rozmě
 
 ## Atyp: řídicí kóty, tah hran a Na plochu
 
-Zatím za přepínačem `?flags=atyp-a1` (ukázka [atyp A1](ukazka:atyp-a1)). Editor skříně dovolí upravit
+Ukázka [atyp A1](ukazka:atyp-a1). Editor skříně dovolí upravit
 jednotlivé dílce volně, jak to potřebuje výrobce atypu.
 
 - **Řídicí kóta** – kóta nakreslená nástrojem Kóta k hraně dílce si dílec pamatuje (*odkaz*): po posunu

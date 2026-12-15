@@ -8,7 +8,6 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { attachEditorKeys } from './editor-keys.ts';
 import { usePick3d } from './editor-3d-pick.ts';
-import { flag } from '../../flags.ts';
 import { pickedBoardsOf } from '../../session/cabinet-board.ts';
 import { cabinetSolids3d } from '../../view3d/cabinet-solids.ts';
 import { itemSolids3d } from '../../view3d/item-solids.ts';
@@ -92,7 +91,7 @@ export function Editor3D(p: { s: Session; c: Cabinet; main: boolean; onSwap?: ()
   const [open, setOpen] = useState(false);
   const model = p.s.model;
   // Výběr dílce klikem ve velkém 3D (přepínač atyp-a1): dílce jako samostatná tělesa, vybrané zvýrazněné.
-  const per = p.main && flag('atyp-a1');
+  const per = p.main;
   const pick = usePick3d(p.s, p.c, viewer, per);
   const sel = per ? pickedBoardsOf(p.c.id) : [];
   useLook(p.s, viewer);

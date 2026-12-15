@@ -17,7 +17,6 @@ import type { Viewport } from '../../canvas/viewport.ts';
 import { AUX, SELECT, seg } from '../../render/overlay.ts';
 import { dimToolPoints, pickedDimOf } from '../../session/cabinet-dim-tool.ts';
 import { dimStyle, paintDim, type DimLabel } from './front-overlay.ts';
-import { flag } from '../../flags.ts';
 import { pickedBoardsOf } from '../../session/cabinet-board.ts';
 
 /** Má úsek kóty konec u dílce? */
@@ -78,7 +77,7 @@ export function paintUserDims(
 ): DimLabel[] {
   const pick = pickedDimOf(c.id);
   // Řídicí kóty (A1a): úseky s koncem u vybraného dílce mají číslo k přepsání – modře jako vybraná kóta.
-  const drive = flag('atyp-a1') ? pickedBoardsOf(c.id) : [];
+  const drive = pickedBoardsOf(c.id);
   const driven = (d: EditorDim) =>
     drive.length === 1 && d.target.kind === 'user' && endsAt(c, d.target, drive[0] as string);
   const labels = userDims(m, c, view).map((d) => {
@@ -90,7 +89,7 @@ export function paintUserDims(
     dimStyle(ctx, SELECT);
     for (const p of userDimGeometry(m, c, picked).pts) circle(ctx, v.toScreen(p), 5);
     // Řídicí kóta (A1): hrany dílců a otvorů, ke kterým jsou body navázané.
-    if (flag('atyp-a1')) paintAnchorLines(ctx, v, dimAnchorLines(m, c, picked));
+    paintAnchorLines(ctx, v, dimAnchorLines(m, c, picked));
   }
   paintDraft(ctx, v, dimToolPoints(c.id, view), hover);
   return labels;

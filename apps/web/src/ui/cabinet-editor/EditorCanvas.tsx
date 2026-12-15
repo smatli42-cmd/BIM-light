@@ -22,7 +22,6 @@ import { paintUserDims } from './user-dim-overlay.ts';
 import { paintEditorAids } from './editor-aids.ts';
 import { resetDimTool } from '../../session/cabinet-dim-tool.ts';
 import { resetFaceTool } from '../../session/cabinet-face-tool.ts';
-import { flag } from '../../flags.ts';
 import { paintDimLocks, type DimMove } from './dim-drive.ts';
 import { DimMoveMenu } from './DimMoveMenu.tsx';
 import { attachEditorKeys } from './editor-keys.ts';
@@ -96,7 +95,7 @@ function overlays(
   if (kind !== 'plan') labels.push(...paintAutoDims(ctx, v, s.model, c, kind));
   dimStyle(ctx);
   labels.push(...paintUserDims(ctx, v, s.model, c, kind, ui.hover));
-  if (flag('atyp-a1')) paintDimLocks(ctx, c, labels);
+  paintDimLocks(ctx, c, labels);
   return labels;
 }
 

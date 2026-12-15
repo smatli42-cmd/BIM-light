@@ -15,7 +15,7 @@ export interface B {
 }
 
 export async function open(page: Page) {
-  await openFlag(page, '&flags=atyp-a1&ukazka=atyp-a1');
+  await openFlag(page, '&ukazka=atyp-a1');
   const at = await page.evaluate(() => {
     const c = Object.values(window.__bim!.model().cabinets ?? {})[0]!;
     const a = (c.angle * Math.PI) / 180;

@@ -24,7 +24,6 @@ import { faceDragHost } from './face-drag.ts';
 import { userDimDragHost } from './user-dim-drag.ts';
 import type { EditorViewKind } from './editor-drawing.ts';
 import { dimLabelAt, type DimLabel } from './front-overlay.ts';
-import { flag } from '../../flags.ts';
 import { escapeFaceTool, faceToolOf } from '../../session/cabinet-face-tool.ts';
 import { editorToolOn } from '../../session/cabinet-tools.ts';
 import { lockTap, userDimTap, type DimMove } from './dim-drive.ts';
@@ -43,8 +42,7 @@ export function click(
 ) {
   const w = v.toWorld(q);
   if (dimToolOn(id)) return dimToolClick(s, id, kind, w, 8 / v.s);
-  const atyp = flag('atyp-a1');
-  if (atyp && lockTap(s, id, ui.labels, q)) return;
+  if (lockTap(s, id, ui.labels, q)) return;
   const label = dimLabelAt(ui.labels, q.x, q.y);
   const t = label?.dim.target;
   // Vlastní a automatické kóty se nevybírají najednou (Delete by smazal i zapomenutý výběr).
@@ -53,7 +51,7 @@ export function click(
     pickDim(s, id, t.id);
     // Řídicí kóta (A1a): číslo k přepsání u vybraného dílce, jinak nabídka dílců.
     const open = { input: ui.onDim, menu: (m: DimMove) => ui.onMove?.(m) };
-    if (atyp && label && userDimTap(s, id, label, open)) e.preventDefault();
+    if (label && userDimTap(s, id, label, open)) e.preventDefault();
     return;
   }
   if (pickedDimOf(id)) pickDim(s, id, null);
@@ -71,7 +69,7 @@ export function click(
     return ui.onDim(label);
   }
   // Klik na čáru vlastní kóty ji vybere (A1: Delete ji pak smaže).
-  const line = atyp ? lineDimAt(s, id, kind, w, 5 / v.s) : null;
+  const line = lineDimAt(s, id, kind, w, 5 / v.s);
   if (line) return pickDim(s, id, line);
   editorPick(s, id, kind, w, add, 5 / v.s);
 }
@@ -133,7 +131,7 @@ export function down(
 /** Tab = nadřazená přihrádka (Revit), Esc = zrušit výběr přihrádek i dílců, Enter = usadit řetěz kóty. */
 export function keyDown(s: Session, id: string, e: KeyboardEvent, ui?: Ui) {
   // A1: nástroje vypíná Esc okna editoru (editor-keys.ts), i když fokus není na plátně.
-  if (e.key === 'Escape' && flag('atyp-a1') && editorToolOn(id)) return;
+  if (e.key === 'Escape' && editorToolOn(id)) return;
   if (e.key === 'Escape' && boardCutoutPlacing(id)) return startBoardCutoutPlacing(s, null);
   if (e.key === 'Escape' && escapeFaceTool(s, id)) return;
   if (e.key === 'Enter' && dimToolFinish(s, id, ui?.hover ?? null)) return e.preventDefault();

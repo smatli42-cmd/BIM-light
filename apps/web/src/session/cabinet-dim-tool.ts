@@ -11,7 +11,6 @@ import {
   type Id,
   type Vec2,
 } from '@bim-light/core';
-import { flag } from '../flags.ts';
 import type { Session } from './session.ts';
 
 /** pts = body kresby pohledu, hints = dílec, ke kterému se bod přichytil (řídicí kóta A1a). */
@@ -41,9 +40,7 @@ export const dimToolPoints = (id: Id, view: CabinetDimView): readonly Vec2[] =>
 /** Přichycený bod pod kurzorem (souřadnice kresby pohledu) se značkou a hranou; null = bez přichycení. */
 export function dimToolHit(s: Session, id: Id, view: CabinetDimView, w: Vec2, tol: number) {
   const c = s.model.cabinets?.[id];
-  const hit: EditorSnapHit = c
-    ? editorSnapRef(s.model, c, view, w, tol, flag('atyp-a1'))
-    : { p: w, boardId: null };
+  const hit: EditorSnapHit = c ? editorSnapRef(s.model, c, view, w, tol) : { p: w, boardId: null };
   return hit.p.x === w.x && hit.p.y === w.y ? null : hit;
 }
 
@@ -59,7 +56,7 @@ export function dimToolFinish(s: Session, id: Id, o: Vec2 | null): boolean {
   const { view, pts, hints } = tool;
   const dim = dimFromView(s.model, c, view, pts, o);
   // Řídicí kóta (A1a): body u hran dílců se k nim přichytí odkazem.
-  const anchors = flag('atyp-a1') ? { anchors: dimAnchorsFor(c, view, dim.points, hints) } : {};
+  const anchors = { anchors: dimAnchorsFor(c, view, dim.points, hints) };
   // Rozdělaný řetěz zmizí jen po uložení; chybu (body bez rozdílu podél kóty) ukáže hláška.
   if (s.run('cabinet.addDim', { cabinetId: id, ...dim, ...anchors }).ok)
     tool = { ...tool, pts: [], hints: [] };

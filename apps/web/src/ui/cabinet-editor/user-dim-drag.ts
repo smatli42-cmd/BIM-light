@@ -16,7 +16,6 @@ import type { Viewport } from '../../canvas/viewport.ts';
 import { pickedDimOf } from '../../session/cabinet-dim-tool.ts';
 import type { Session } from '../../session/session.ts';
 import type { PlaneDragHost, PlaneDragStep } from '../../interaction/plane-drag.ts';
-import { flag } from '../../flags.ts';
 
 const GRIP_PX = 7;
 const LINE_PX = 5;
@@ -63,25 +62,20 @@ function apply(s: Session, id: string, hit: Hit, w: Vec2, free: boolean, tol: nu
     s.run('cabinet.setDim', { cabinetId: id, dimId: hit.dim.id, offset: h ? w.y - a.y : w.x - a.x });
     return { at: w, label: null };
   }
-  const ref = free
-    ? { p: w, boardId: null }
-    : editorSnapRef(s.model, c, hit.dim.view, w, tol, flag('atyp-a1'));
+  const ref = free ? { p: w, boardId: null } : editorSnapRef(s.model, c, hit.dim.view, w, tol);
   const snapped = ref.p;
   const p = map.from(snapped);
-  const points = hit.dim.points.map((x, i) => (i === hit.point ? p : x));
   // Řídicí kóta (A1a): přetažený bod u hrany dílce dostane odkaz, ostatní body si ho nechají.
   const keep = (resolveDimPoints(c, hit.dim) ?? hit.dim.points).map((x, i) => (i === hit.point ? p : x));
-  const anchors = flag('atyp-a1')
-    ? {
-        points: keep,
-        anchors: dimAnchorsFor(
-          c,
-          hit.dim.view,
-          keep,
-          keep.map((_, i) => (i === hit.point ? ref.boardId : null)),
-        ).map((a, i) => (i === hit.point ? a : (hit.dim.anchors?.[i] ?? null))),
-      }
-    : { points };
+  const anchors = {
+    points: keep,
+    anchors: dimAnchorsFor(
+      c,
+      hit.dim.view,
+      keep,
+      keep.map((_, i) => (i === hit.point ? ref.boardId : null)),
+    ).map((a, i) => (i === hit.point ? a : (hit.dim.anchors?.[i] ?? null))),
+  };
   s.run('cabinet.setDim', { cabinetId: id, dimId: hit.dim.id, ...anchors });
   const moved = Math.hypot(snapped.x - w.x, snapped.y - w.y) > 1e-6;
   return { at: snapped, label: moved ? 'dílec' : null };

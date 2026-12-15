@@ -5,7 +5,6 @@ import { pickedBoardsOf, pickedSpacesOf } from '../../session/cabinet-board.ts';
 import { pickedDimOf } from '../../session/cabinet-dim-tool.ts';
 import { pickedAutoDimsOf } from '../../session/cabinet-auto-dims.ts';
 import { remove } from './editor-actions.ts';
-import { flag } from '../../flags.ts';
 import { escapeEditorTool } from '../../session/cabinet-tools.ts';
 
 const hasPick = (id: string) =>
@@ -25,7 +24,7 @@ export function attachEditorKeys(canvas: HTMLCanvasElement, s: Session, id: stri
       // Ctrl+Shift+Z = Znovu jako v půdorysu (keyboard.ts).
       if (e.key.toLowerCase() === 'z' && !e.shiftKey) s.undo();
       else s.redo();
-    } else if (e.key === 'Escape' && flag('atyp-a1')) {
+    } else if (e.key === 'Escape') {
       // Esc kdekoli v okně editoru (i po kliku na ikonu): rozdělaná kóta, pak nástroj → Vybrat.
       if (e.defaultPrevented || !escapeEditorTool(s, id)) return;
     } else if (e.key === 'Delete' && !ctrl) {

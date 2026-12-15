@@ -97,8 +97,7 @@ export const ATYP_A1_SCENE: Sample = {
   description:
     'Šatní skříň A20 s příčkou; vlevo dvě police přidané k bočnici nástrojem Na plochu, řídicí kóta od dna ' +
     'přes obě police (horní úsek zamčený), kóta od boku k příčce a kóta k otvoru 100 × 60 v zádech (od boku ' +
-    'k hraně otvoru a jeho šířka). Zkus (?flags=' +
-    'atyp-a1): vyber skříň › Upravit v editoru. Klikni na spodní polici (vybere se, kóty k ní zmodrají) a pak ' +
+    'k hraně otvoru a jeho šířka). Zkus: vyber skříň › Upravit v editoru. Klikni na spodní polici (vybere se, kóty k ní zmodrají) a pak ' +
     'na číslo kóty – přepiš ho, police se posune a horní jde s ní (zámek). Bez výběru nabídne číslo, který ' +
     'dílec posunout. Kóta bok–příčka změní šířku přihrádky. Táhni úchop hrany vybrané police – přichytí se na ' +
     'líc. Číslo šířky otvoru přepiš rovnou, číslo k otvoru nabídne bok nebo otvor. Kóta: značka přichycení ' +
