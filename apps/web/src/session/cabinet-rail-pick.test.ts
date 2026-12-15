@@ -40,7 +40,8 @@ describe('šatní tyč – výběr a smazání', () => {
   it(`${P}: tyč jde vybrat klikem v čele, v řezu i v půdorysu`, () => {
     const { s, id, c, box } = setup();
     for (const view of ['front', 'section'] as const) {
-      const ring = editorBoardRects(s.model, c(), view).find((r) => r.boardId === 'rail:r')!.ring;
+      const rid = cabinetRails(c())[0]!.id;
+      const ring = editorBoardRects(s.model, c(), view).find((r) => r.boardId === rid)!.ring;
       const mid = { x: (ring[0]!.x + ring[2]!.x) / 2, y: (ring[0]!.y + ring[2]!.y) / 2 };
       expect(clickUntilRail(s, id, view, mid)).toBe(true);
     }
@@ -50,11 +51,12 @@ describe('šatní tyč – výběr a smazání', () => {
 
   it(`${P}: Delete vybranou tyč odebere, Ctrl+Z ji vrátí`, () => {
     const { s, id, c } = setup();
-    const ring = editorBoardRects(s.model, c(), 'front').find((r) => r.boardId === 'rail:r')!.ring;
+    const rid = cabinetRails(c())[0]!.id;
+    const ring = editorBoardRects(s.model, c(), 'front').find((r) => r.boardId === rid)!.ring;
     clickUntilRail(s, id, 'front', { x: (ring[0]!.x + ring[2]!.x) / 2, y: (ring[0]!.y + ring[2]!.y) / 2 });
     // Okno editoru po každém překreslení prořeže výběr – vybraná tyč v něm musí zůstat (kontrola rozdílu).
     prunePicks(c());
-    expect(pickedBoardsOf(id)).toEqual(['rail:r']);
+    expect(pickedBoardsOf(id)).toEqual([rid]);
     remove(s, c());
     expect(cabinetRails(c())).toHaveLength(0);
     s.undo();

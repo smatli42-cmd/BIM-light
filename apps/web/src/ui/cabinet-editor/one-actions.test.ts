@@ -86,8 +86,7 @@ describe('vkládání po jedné – klik jedna, Shift + klik jedna pryč', () =>
 
   it(`${P}: šatní tyč – klik přidá jednu, opakovaný klik nic nepřidá, Shift ji ubere`, () => {
     const { s, c } = cab();
-    const rails = () =>
-      (c().spaces?.kind === 'panel' && c().spaces?.kind === 'panel' ? 0 : 0) + countRails(c());
+    const rails = () => countRails(c());
     rail(s, c());
     rail(s, c());
     expect(rails()).toBe(1);
@@ -130,5 +129,5 @@ describe('vkládání po jedné – klik jedna, Shift + klik jedna pryč', () =>
 });
 
 function countRails(c: { spaces?: unknown }): number {
-  return (JSON.stringify(c.spaces ?? {}).match(/"rail":true/g) ?? []).length;
+  return (JSON.stringify(c.spaces ?? {}).match(/"kind":"(fixed|pullout)"/g) ?? []).length;
 }
