@@ -306,6 +306,9 @@ const STEPS: Migrations = {
   // 109 → 110 (vývojová fáze, bez převodu): atyp A2 – šatní tyče `CabinetSpace.rails` místo `rail` (stará
   // tyč se ztratí) a nezávislá čela `Cabinet.fronts`; obojí volitelné.
   109: (data) => data,
+  // 110 → 111 (vývojová fáze, bez převodu): Editor 2D ED2 – bloky `blocks` (prázdné), vlastník kresby `block`,
+  // `DraftItem.pen` smí být null (Podle stylu) a volitelná `role`.
+  110: (data) => ({ ...data, blocks: data['blocks'] ?? {} }),
 };
 
 /**

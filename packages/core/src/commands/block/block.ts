@@ -1,0 +1,127 @@
+// Příkazy bloku Editoru 2D (ED2; návrh Editor 2D -2, části 3 a 5): nový blok, vlastnosti, kopie, smazání
+// a bod vložení. Kresba bloku se kreslí obyčejnými příkazy 2D kresby (draft.create › blockId) – jedno jádro.
+import type { Block2D, BlockPurpose, BlockUnits } from '../../block/types.ts';
+import { translateShape } from '../../drafting/transform.ts';
+import type { Vec2 } from '../../geometry/index.ts';
+import type { Id } from '../../ids/index.ts';
+import type { Model } from '../../model/types.ts';
+import { omitIds } from '../../model/update.ts';
+import { copyBlockDims } from '../../sheet/block-dims.ts';
+import { paperDrafts } from '../../sheet/paper-drafts.ts';
+import { S } from '../schema.ts';
+import { defineCommand } from '../types.ts';
+import { blockOf2D, freeBlockName, NAME, PURPOSE, putBlock2D, UNITS } from './shared.ts';
+
+export const blockCreate = defineCommand<{
+  name?: string;
+  purpose?: BlockPurpose;
+  units?: BlockUnits;
+  base?: Vec2;
+}>({
+  name: 'block.create',
+  label: 'Nový blok 2D',
+  description:
+    'Založí prázdný blok Editoru 2D (AutoCAD BLOCK): name (výchozí „Symbol“), purpose (symbol), units ' +
+    '(paper = mm na papíře, výchozí; model = mm skutečnosti), base = bod vložení (výchozí 0, 0). Kresbu do něj ' +
+    'přidá draft.create › blockId, kóty block.addDim. Vrátí id bloku.',
+  group: 'Editor 2D',
+  params: S.object({ name: NAME, purpose: PURPOSE, units: UNITS, base: S.point }, []),
+  examples: [{ name: 'Šipka severu', purpose: 'symbol', units: 'paper' }],
+  run(model, p, ctx) {
+    const b: Block2D = {
+      id: ctx.newId(),
+      name: freeBlockName(model, p.name?.trim() || 'Symbol'),
+      purpose: p.purpose ?? 'symbol',
+      units: p.units ?? 'paper',
+      base: p.base ?? { x: 0, y: 0 },
+    };
+    return { model: putBlock2D(model, b), created: [b.id] };
+  },
+});
+
+export const blockUpdate = defineCommand<{
+  blockId: Id;
+  name?: string;
+  purpose?: BlockPurpose;
+  units?: BlockUnits;
+}>({
+  name: 'block.update',
+  label: 'Upravit blok 2D',
+  description: 'Změní název, účel nebo jednotky bloku Editoru 2D. Kresba bloku zůstane.',
+  group: 'Editor 2D',
+  params: S.object({ blockId: S.id, name: NAME, purpose: PURPOSE, units: UNITS }, ['blockId']),
+  run(model, p) {
+    const b = blockOf2D(model, p.blockId);
+    const name = p.name?.trim();
+    const renamed = name && name !== b.name ? { name: freeBlockName(model, name) } : {};
+    const rest = Object.fromEntries(
+      Object.entries({ purpose: p.purpose, units: p.units }).filter(([, v]) => v !== undefined),
+    );
+    return { model: putBlock2D(model, { ...b, ...rest, ...renamed }) };
+  },
+});
+
+export const blockSetBase = defineCommand<{ blockId: Id; point: Vec2 }>({
+  name: 'block.setBase',
+  label: 'Bod vložení bloku',
+  description:
+    'Přesune bod vložení bloku Editoru 2D (mm bloku): bod, kterým se symbol vkládá do pohledu (AutoCAD BASE). ' +
+    'Kresba stojí, kóty k bodu vložení se přepočítají.',
+  group: 'Editor 2D',
+  params: S.object({ blockId: S.id, point: S.point }, ['blockId', 'point']),
+  run(model, p) {
+    const b = blockOf2D(model, p.blockId);
+    return { model: putBlock2D(model, { ...b, base: { x: p.point.x, y: p.point.y } }) };
+  },
+});
+
+/** Kresba bloku zkopírovaná do jiného bloku (posunutá o `by`); vrací model a mapu starých id na nová. */
+export function copyBlockDrafts(
+  m: Model,
+  from: Id,
+  to: Id,
+  newId: () => string,
+  by: Vec2 = { x: 0, y: 0 },
+): { model: Model; ids: Map<string, string> } {
+  const ids = new Map<string, string>();
+  const drafts = { ...m.drafts };
+  for (const d of paperDrafts(m, 'block', from)) {
+    const id = newId();
+    ids.set(d.id, id);
+    const shape = by.x || by.y ? translateShape(d.shape, by) : d.shape;
+    drafts[id] = { ...d, id, owner: { kind: 'block', blockId: to }, shape, locked: false };
+  }
+  return { model: { ...m, drafts }, ids };
+}
+
+export const blockDuplicate = defineCommand<{ blockId: Id; name?: string }>({
+  name: 'block.duplicate',
+  label: 'Duplikovat blok 2D',
+  description:
+    'Kopie bloku Editoru 2D i s kresbou a kótami („Duplikovat a upravit“ pro odlišnou variantu). Vrátí id kopie.',
+  group: 'Editor 2D',
+  params: S.object({ blockId: S.id, name: NAME }, ['blockId']),
+  run(model, p, ctx) {
+    const src = blockOf2D(model, p.blockId);
+    const id = ctx.newId();
+    const copy = copyBlockDrafts(model, src.id, id, ctx.newId);
+    const dims = copyBlockDims(src.dims, copy.ids, ctx.newId);
+    const name = freeBlockName(model, p.name?.trim() || `${src.name} – kopie`);
+    const b: Block2D = { ...src, id, name, ...(src.dims && { dims }) };
+    return { model: putBlock2D(copy.model, b), created: [id, ...copy.ids.values()] };
+  },
+});
+
+export const blockDelete = defineCommand<{ blockId: Id }>({
+  name: 'block.delete',
+  label: 'Smazat blok 2D',
+  description: 'Smaže blok Editoru 2D i s jeho kresbou a kótami.',
+  group: 'Editor 2D',
+  params: S.object({ blockId: S.id }, ['blockId']),
+  run(model, p) {
+    const b = blockOf2D(model, p.blockId);
+    const own = paperDrafts(model, 'block', b.id).map((d) => d.id);
+    const { [b.id]: _gone, ...blocks } = model.blocks;
+    return { model: { ...model, blocks, drafts: omitIds(model.drafts, own) } };
+  },
+});

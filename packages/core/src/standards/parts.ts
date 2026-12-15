@@ -99,6 +99,8 @@ export const NOT_STANDARDS: readonly RecordPart[] = [
   'sheetFolders',
   // Vlastní razítka mají kresbu ve 2D kresbě projektu – přenos do šablony / standardu až s V3+ (STAV-vykresy).
   'titleBlocks',
+  // Bloky Editoru 2D (ED2) mají kresbu ve 2D kresbě projektu – knihovna symbolů do šablony až s ED6.
+  'blocks',
 ];
 
 export const STANDARDS_SLOTS: readonly string[] = STANDARDS_PARTS.flatMap((p) => (p.slot ? [p.slot] : []));

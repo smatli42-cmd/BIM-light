@@ -2,6 +2,7 @@
 // pero, šrafa z knihovny se zkopíruje do projektu – základ 21), schémata parametrů pro AI (základ 15).
 import { labelsToKeys } from '../../sheet/field-text.ts';
 import {
+  DRAFT_ROLES,
   isPaperOwner,
   LABEL_FIELDS,
   LABEL_MARKERS,
@@ -61,7 +62,9 @@ export function putDraft(m: Model, d: DraftItem): Model {
     fail('not-found', 'Vlastní razítko neexistuje (vestavěné razítko nejdřív duplikuj)');
   if (m.display.layers[d.annotationLayerId]?.kind !== 'annotation')
     fail('not-found', 'Vrstva 2D kresby musí být skupina anotací');
-  if (!m.display.penTable.pens.some((p) => p.pen === d.pen)) fail('invalid', `Pero ${d.pen} neexistuje`);
+  if (d.owner.kind === 'block' && !m.blocks?.[d.owner.blockId]) fail('not-found', 'Blok 2D neexistuje');
+  if (d.pen !== null && !m.display.penTable.pens.some((p) => p.pen === d.pen))
+    fail('invalid', `Pero ${d.pen} neexistuje`);
   checkShape(d.shape);
   let display = m.display;
   const hatchId = d.shape.kind === 'hatch' ? d.shape.hatchId : null;
@@ -245,10 +248,20 @@ export const OWNER_FIELDS: Record<string, JsonSchema> = {
     description:
       'vlastní razítko (mm od jeho levého dolního rohu; text s poli {Číslo výkresu}, dotaz titleBlock.fields)',
   },
+  blockId: { ...S.id, description: 'blok Editoru 2D (symbol; mm bloku, osa y nahoru; dotaz block.list)' },
 };
 
 export const PROP_FIELDS: Record<string, JsonSchema> = {
-  pen: { type: 'integer', description: 'číslo pera (1–7, tloušťku určí tabulka per a měřítko)' },
+  pen: {
+    oneOf: [{ type: 'integer' }, { type: 'null' }],
+    description:
+      'tloušťka čáry jako číslo pera řady ISO 128 (1 = 0,13 · 2 = 0,18 · 3 = 0,25 · 4 = 0,35 · 5 = 0,5 · ' +
+      '6 = 0,7 · 7 = 1,0 mm); null = Podle stylu (tloušťka z kategorie Kresba 2D)',
+  },
+  role: {
+    oneOf: [S.enumOf(DRAFT_ROLES, 'role čáry v bloku'), { type: 'null' }],
+    description: 'role čáry (volitelná pomůcka v bloku): aux = pomocná, netiskne se; null = bez role',
+  },
   lineType: S.enumOf(LINE_TYPES, 'typ čáry'),
   color: { oneOf: [{ type: 'string' }, { type: 'null' }], description: 'barva čáry; null = z grafiky' },
   annotationLayerId: { ...S.id, description: 'skupina anotací' },
@@ -259,18 +272,20 @@ export interface OwnerParams {
   sectionId?: Id;
   sheetId?: Id;
   titleBlockId?: Id;
+  blockId?: Id;
 }
 
-/** Vlastník z parametrů (právě jedno ze storeyId / sectionId / sheetId / titleBlockId). */
+/** Vlastník z parametrů (právě jedno ze storeyId / sectionId / sheetId / titleBlockId / blockId). */
 export function ownerOf(p: OwnerParams): DraftOwner {
-  const given = [p.storeyId, p.sectionId, p.sheetId, p.titleBlockId].filter(Boolean).length;
-  if (given > 1) fail('invalid-params', 'Zadej jen jedno z storeyId, sectionId, sheetId, titleBlockId');
+  const given = [p.storeyId, p.sectionId, p.sheetId, p.titleBlockId, p.blockId].filter(Boolean).length;
+  if (given > 1) fail('invalid-params', 'Zadej jen jedno z storeyId, sectionId, sheetId, titleBlockId, blockId');
+  if (p.blockId) return { kind: 'block', blockId: p.blockId };
   if (p.sectionId) return { kind: 'section', sectionId: p.sectionId };
   if (p.storeyId) return { kind: 'storey', storeyId: p.storeyId };
   if (p.sheetId) return { kind: 'sheet', sheetId: p.sheetId };
   if (p.titleBlockId) return { kind: 'titleBlock', titleBlockId: p.titleBlockId };
   return fail(
     'invalid-params',
-    'Zadej storeyId (půdorys), sectionId (řez), sheetId (výkres) nebo titleBlockId',
+    'Zadej storeyId (půdorys), sectionId (řez), sheetId (výkres), titleBlockId nebo blockId',
   );
 }

@@ -2,7 +2,7 @@
 // a tvar, posunout úchyt, smazat. Přesun, kopie, otočení a zrcadlení jdou přes službu výběru
 // (selection.move / copy / transform, klíč draftIds). Zamčenou položku jde jen odemknout (základ 28).
 import type { Vec2 } from '../../geometry/index.ts';
-import type { DraftShape } from '../../drafting/types.ts';
+import type { DraftRole, DraftShape } from '../../drafting/types.ts';
 import {
   DRAFT_DEFAULTS,
   LABEL_MARKERS,
@@ -38,7 +38,8 @@ import {
 } from './shared.ts';
 
 interface Props {
-  pen?: number;
+  pen?: number | null;
+  role?: DraftRole | null;
   lineType?: LineType;
   color?: string | null;
   annotationLayerId?: Id;
@@ -50,10 +51,12 @@ export const draftCreate = defineCommand<Props & OwnerParams & { shape: DraftSha
   description:
     'Nakreslí položku 2D kresby (čáry nejsou BIM prvky): storeyId = do půdorysu podlaží (x, y v mm), nebo ' +
     'sectionId = do řezu (x = po výkrese, y = výška nad ±0,000), sheetId = na výkres (mm papíru), titleBlockId = ' +
-    'do vlastního razítka (mm razítka; text s poli {Číslo výkresu}). shape = čára, řetězová čára (i uzavřená, ' +
+    'do vlastního razítka (mm razítka; text s poli {Číslo výkresu}), blockId = do bloku Editoru 2D (mm bloku). shape = čára, řetězová čára (i uzavřená, ' +
     's oblouky – obdélník je uzavřená řetězová čára se 4 body), oblouk, kružnice, šrafa (obrys + ostrůvky, ' +
-    'šrafa z knihovny, výplň). pen = číslo pera (výchozí 1), lineType, color, annotationLayerId (výchozí ' +
-    'skupina „Kresba 2D“).',
+    'šrafa z knihovny, výplň). pen = tloušťka jako číslo pera řady ISO 128 (1 = 0,13 · 2 = 0,18 · 3 = 0,25 · ' +
+    '4 = 0,35 · 5 = 0,5 · 6 = 0,7 · 7 = 1,0 mm; null = Podle stylu; výchozí 1), color (barva čáry), lineType, ' +
+    'role (v bloku: outline / inner / hidden / fill / aux = netiskne se / text / byBlock), annotationLayerId ' +
+    '(výchozí skupina „Kresba 2D“).',
   group: 'Kresba 2D',
   params: S.object({ ...OWNER_FIELDS, shape: SHAPE_SCHEMA, ...PROP_FIELDS }, ['shape']),
   run(model, p, ctx) {
@@ -66,11 +69,12 @@ export const draftCreate = defineCommand<Props & OwnerParams & { shape: DraftSha
       id,
       owner,
       shape: withTextDefaults(model, owner, p.shape),
-      pen: p.pen ?? DRAFT_DEFAULTS.pen,
+      pen: p.pen === undefined ? DRAFT_DEFAULTS.pen : p.pen,
       lineType: p.lineType ?? DRAFT_DEFAULTS.lineType,
       color: p.color ?? null,
       annotationLayerId: draftLayer(model, owner, p.annotationLayerId),
       locked: false,
+      ...(p.role && { role: p.role }),
     });
     return { model: m, created: [id] };
   },
@@ -100,7 +104,8 @@ export const draftUpdate = defineCommand<
   name: 'draft.update',
   label: 'Upravit 2D kresbu',
   description:
-    'Změní vlastnosti vybraných položek 2D kresby: pen, lineType, color, annotationLayerId, locked; u šrafy ' +
+    'Změní vlastnosti vybraných položek 2D kresby: pen (tloušťka jako číslo pera ISO 128, null = Podle stylu), ' +
+    'lineType, color, role (null = bez role), annotationLayerId, locked; u šrafy ' +
     'hatchId (null = jen výplň), hatchPen, fillColor (null = bez výplně), outline; u textu a popisky text, ' +
     'height (mm na papíře), font (null = písmo stylu), bold, italic, align (jen text), textColor, ' +
     'marker a link (jen popiska; link = popiska nábytku, null = zrušit vazbu); color a pen = barva a pero čáry popisky i barva textu. shape = nový tvar (jen ' +
@@ -147,7 +152,10 @@ export const draftUpdate = defineCommand<
               : base.kind === 'text' || base.kind === 'label'
                 ? textOnly(base, textPatch)
                 : base;
-          return putDraft(m, { ...d, ...props, shape: withTextDefaults(m, d.owner, s as DraftShape) });
+          const { role, ...own } = props;
+          const { role: _old, ...kept } = d;
+          const next = role === null ? kept : role ? { ...kept, role } : d;
+          return putDraft(m, { ...next, ...own, shape: withTextDefaults(m, d.owner, s as DraftShape) });
         }, model),
       ),
     };

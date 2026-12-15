@@ -41,4 +41,6 @@ export const DEFINITION_PARTS = [
   'sheets',
   'sheetFolders',
   'titleBlocks',
+  // bloky Editoru 2D (ED2)
+  'blocks',
 ] as const satisfies readonly RecordPart[];

@@ -37,10 +37,13 @@ export function visibleDrafts(model: Model, view: GraphicView, owner: DraftOwner
   );
 }
 
-/** Fakta o položce pro funkci grafiky: kategorie Kresba 2D, nad ní vlastní pero / typ / barva položky. */
+/**
+ * Fakta o položce pro funkci grafiky: kategorie Kresba 2D, nad ní vlastní tloušťka (pero) / typ / barva položky
+ * (patro „vlastní grafika prvku“, návrh Editor 2D -2, 4.5); pen null = Podle stylu (tloušťka z kategorie).
+ */
 export function draftFacts(d: DraftItem): ElementFacts {
   const own: GraphicEffect = {
-    projectionPen: d.pen,
+    ...(d.pen !== null && { projectionPen: d.pen }),
     lineType: d.lineType,
     ...(d.color ? { lineColor: d.color } : {}),
   };

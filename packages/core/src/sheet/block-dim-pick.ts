@@ -1,14 +1,15 @@
 // Co kóta razítka chytí pod kurzorem (V3b, připomínka uživatele 2026-12-13 „kóty jdou dát jenom někam“): bod
 // kresby (konec, roh), čára kdekoli po délce (Revit kótuje celou čáru – odkaz je její bližší konec), text kdekoli
 // v jeho obdélníku (odkaz = vložný bod) a okraj razítka (roh = oba okraje, rozhodne osa kóty). Z dvou bodů
-// a polohy kurzoru pak vznikne kóta: osu určí okraj, jinak poloha kurzoru (Revit).
+// a polohy kurzoru pak vznikne kóta: osu určí okraj, jinak poloha kurzoru (Revit). V bloku Editoru 2D (ED2)
+// místo okrajů bod vložení (přednost před kresbou, AutoCAD: kóta k bodu vložení).
 import { dist, type Vec2 } from '../geometry/index.ts';
 import { shapeSegments } from '../drafting/path.ts';
 import { textBox } from '../drafting/text.ts';
 import { shapeVertices } from '../drafting/transform.ts';
 import type { DraftItem } from '../drafting/types.ts';
 import type { Model } from '../model/types.ts';
-import { edgeFitsAxis } from './block-dims.ts';
+import { edgeFitsAxis, frameOwner, isBlock2D, type DimFrame } from './block-dims.ts';
 import { paperDrafts } from './paper-drafts.ts';
 import type { BlockDim, BlockDimRef } from './types.ts';
 
@@ -92,18 +93,24 @@ function edgePick(w: number, h: number, p: Vec2, tol: number): BlockDimPick | nu
 /** Co kóta razítka chytí v bodě `p` (mm razítka); `tol` = tolerance v mm. */
 export function blockDimPick(m: Model, blockId: string, p: Vec2, tol: number): BlockDimPick | null {
   const b = m.titleBlocks?.[blockId];
-  if (!b) return null;
-  const items = paperDrafts(m, 'titleBlock', blockId);
+  return b ? frameDimPick(m, b, p, tol) : null;
+}
+
+/** Co kóta chytí v rámu (razítko nebo blok Editoru 2D). */
+export function frameDimPick(m: Model, b: DimFrame, p: Vec2, tol: number): BlockDimPick | null {
+  const o = frameOwner(b);
+  const items = paperDrafts(m, o.kind as 'titleBlock' | 'block', b.id);
+  if (isBlock2D(b) && dist(b.base, p) <= tol) return { refs: [{ kind: 'base' }], at: b.base };
   return (
     vertexPick(items, p, tol) ??
     textPick(items, p) ??
     segmentPick(items, p, tol) ??
-    edgePick(b.width, b.height, p, tol)
+    (isBlock2D(b) ? null : edgePick(b.width, b.height, p, tol))
   );
 }
 
 type Axis = 'x' | 'y';
-const fits = (r: BlockDimRef, axis: Axis) => r.kind === 'draft' || edgeFitsAxis(r.side, axis);
+const fits = (r: BlockDimRef, axis: Axis) => r.kind !== 'edge' || edgeFitsAxis(r.side, axis);
 
 /**
  * Osa kóty: okraj bez druhé možnosti ji určí; jinak poloha kurzoru jako v Revitu – kurzor vedle obou bodů

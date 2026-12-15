@@ -138,10 +138,11 @@ export interface TitleBlock {
   readonly dims?: Readonly<Record<Id, BlockDim>>;
 }
 
-/** Odkaz kóty razítka: bod (úchyt) 2D kresby razítka, nebo okraj razítka. */
+/** Odkaz kóty razítka nebo bloku: bod (úchyt) 2D kresby, okraj razítka, nebo bod vložení bloku (ED2). */
 export type BlockDimRef =
   | { readonly kind: 'draft'; readonly draftId: Id; readonly vertex: number }
-  | { readonly kind: 'edge'; readonly side: 'left' | 'right' | 'bottom' | 'top' };
+  | { readonly kind: 'edge'; readonly side: 'left' | 'right' | 'bottom' | 'top' }
+  | { readonly kind: 'base' };
 
 /**
  * Pomocná kóta v editoru razítka (pokyn uživatele 2026-12-13, jako kóty v rodině razítka v Revitu): vodorovná

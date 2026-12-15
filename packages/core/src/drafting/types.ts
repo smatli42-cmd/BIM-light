@@ -16,18 +16,22 @@ export type DraftOwner =
   | { readonly kind: 'storey'; readonly storeyId: Id }
   | { readonly kind: 'section'; readonly sectionId: Id }
   | { readonly kind: 'sheet'; readonly sheetId: Id }
-  | { readonly kind: 'titleBlock'; readonly titleBlockId: Id };
+  | { readonly kind: 'titleBlock'; readonly titleBlockId: Id }
+  /** Blok Editoru 2D (ED2; AutoCAD BLOCK, Revit rodina): mm bloku od jeho počátku, osa y nahoru. */
+  | { readonly kind: 'block'; readonly blockId: Id };
 
 /** Id vlastníka kresby (podlaží, řez, výkres nebo razítko). */
 export function draftOwnerId(o: DraftOwner): Id {
   if (o.kind === 'storey') return o.storeyId;
   if (o.kind === 'section') return o.sectionId;
   if (o.kind === 'sheet') return o.sheetId;
+  if (o.kind === 'block') return o.blockId;
   return o.titleBlockId;
 }
 
-/** Kresba na papíře (výkres, razítko): bez pohledu, měřítko 1, kreslí se perem a barvou položky. */
-export const isPaperOwner = (o: DraftOwner): boolean => o.kind === 'sheet' || o.kind === 'titleBlock';
+/** Kresba bez pohledu (výkres, razítko, blok): měřítko 1, kreslí se tloušťkou a barvou položky. */
+export const isPaperOwner = (o: DraftOwner): boolean =>
+  o.kind === 'sheet' || o.kind === 'titleBlock' || o.kind === 'block';
 
 /**
  * Lomená čára s obloukovými úseky (AutoCAD / IFC IfcIndexedPolyCurve): úsek i jde z bodu i do bodu i + 1
@@ -156,14 +160,43 @@ export interface DraftItem {
   readonly id: Id;
   readonly owner: DraftOwner;
   readonly shape: DraftShape;
-  /** Číslo pera čáry (základ 32). */
-  readonly pen: number;
+  /**
+   * Číslo pera čáry (základ 32) = pozice tloušťky v řadě ISO 128 (uživatel vybírá tloušťku v mm, návrh
+   * Editor 2D -2, 4.5); null = Podle stylu (tloušťka z kategorie Kresba 2D).
+   */
+  readonly pen: number | null;
   readonly lineType: LineType;
   /** Vlastní barva čáry; null = barva z grafiky (kategorie Kresba 2D). */
   readonly color: string | null;
   readonly annotationLayerId: Id;
   readonly locked: boolean;
+  /** Role čáry v bloku (volitelná pomůcka, návrh Editor 2D -2, 4.5); chybí = kreslí se, jak je nakreslena. */
+  readonly role?: DraftRole;
 }
+
+/**
+ * Role čáry (Revit podkategorie, AutoCAD ByBlock): obrys, vnitřní, zakrytá, výplň, pomocná (netiskne se),
+ * text, podle vložení (tloušťka a barva z místa vložení symbolu).
+ */
+export type DraftRole = 'outline' | 'inner' | 'hidden' | 'fill' | 'aux' | 'text' | 'byBlock';
+export const DRAFT_ROLES: readonly DraftRole[] = [
+  'outline',
+  'inner',
+  'hidden',
+  'fill',
+  'aux',
+  'text',
+  'byBlock',
+];
+export const DRAFT_ROLE_NAMES: Readonly<Record<DraftRole, string>> = {
+  outline: 'Obrys',
+  inner: 'Vnitřní',
+  hidden: 'Zakrytá',
+  fill: 'Výplň',
+  aux: 'Pomocná (netiskne se)',
+  text: 'Text',
+  byBlock: 'Podle vložení',
+};
 
 /** Výchozí vlastnosti nové kresby (Archicad: pero 1, plná čára). */
 export const DRAFT_DEFAULTS = { pen: 1, lineType: 'solid' as LineType, hatchPen: 1 } as const;

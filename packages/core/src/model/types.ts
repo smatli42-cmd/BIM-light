@@ -40,12 +40,13 @@ import type { Stair, StairRules, StairType } from '../stair/types.ts';
 import type { Railing, RailingRules, RailingType } from '../railing/types.ts';
 import type { ProjectInfo } from '../project-info/types.ts';
 import type { Sheet, SheetFolder, TitleBlock } from '../sheet/types.ts';
+import type { Block2D } from '../block/types.ts';
 import type { Cabinet, CabinetType } from '../cabinet/types.ts';
 import type { Worktop } from '../worktop/types.ts';
 import type { ShelfSpanRule } from '../cabinet/spans.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 110;
+export const SCHEMA_VERSION = 111;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -277,4 +278,6 @@ export interface Model {
   readonly sheetFolders: Readonly<Record<Id, SheetFolder>>;
   /** Vlastní razítka projektu (výkresy V3): rozměr a logo; kresba razítka = 2D kresba s vlastníkem razítko. */
   readonly titleBlocks: Readonly<Record<Id, TitleBlock>>;
+  /** Bloky Editoru 2D (ED2): symboly, později profily, značky, detaily; kresba = 2D kresba s vlastníkem blok. */
+  readonly blocks: Readonly<Record<Id, Block2D>>;
 }

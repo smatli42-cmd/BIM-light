@@ -14,8 +14,11 @@ import { TEXT_DEFAULTS } from '../style/text-settings.ts';
 import type { ResolvedEffect } from '../style/types.ts';
 import type { SheetLook } from './look.ts';
 
-/** Položky kresby vlastníka (výkres / razítko), šrafy pod čarami. */
-export function paperDrafts(m: Model, kind: 'sheet' | 'titleBlock', id: Id): DraftItem[] {
+/** Vlastník kresby bez pohledu: výkres, razítko, blok Editoru 2D. */
+export type PaperKind = 'sheet' | 'titleBlock' | 'block';
+
+/** Položky kresby vlastníka (výkres / razítko / blok), šrafy pod čarami. */
+export function paperDrafts(m: Model, kind: PaperKind, id: Id): DraftItem[] {
   const order = (d: DraftItem) => (d.shape.kind === 'hatch' ? 0 : 1);
   return Object.values(m.drafts ?? {})
     .filter((d) => d.owner.kind === kind && draftOwnerId(d.owner) === id)
@@ -25,7 +28,7 @@ export function paperDrafts(m: Model, kind: 'sheet' | 'titleBlock', id: Id): Dra
 /** Výběr rámečkem na papíře (mm, text měřítko 1): zleva doprava celé položky, zprava doleva i protnuté. */
 export function paperDraftsInRect(
   m: Model,
-  kind: 'sheet' | 'titleBlock',
+  kind: PaperKind,
   id: Id,
   r: Rect,
   crossing: boolean,
@@ -40,7 +43,8 @@ export function paperEffect(m: Model, d: DraftItem, look: SheetLook): ResolvedEf
   return {
     ...m.display.baseGraphics,
     visible: true,
-    projectionPen: d.pen,
+    // Podle stylu (pen null): papír styl nemá – tloušťka z výchozí grafiky projektu.
+    projectionPen: d.pen ?? m.display.baseGraphics.projectionPen,
     lineType: d.lineType,
     lineColor: d.color ?? look.color,
   };

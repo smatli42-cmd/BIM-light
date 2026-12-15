@@ -63,7 +63,7 @@ export function blockDraft(
   ctx: CommandContext,
   blockId: string,
   shape: DraftShape,
-  pen: number,
+  pen: number | null,
   locked = false,
 ): DraftItem {
   const owner = { kind: 'titleBlock' as const, titleBlockId: blockId };

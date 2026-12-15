@@ -103,6 +103,7 @@ export function checkAnnotations(r: Report): void {
     if (w.kind === 'storey') r.ref(o, 'owner.storeyId', 'storeys', req(w.storeyId));
     else if (w.kind === 'section') r.ref(o, 'owner.sectionId', 'sections', req(w.sectionId));
     else if (w.kind === 'sheet') r.ref(o, 'owner.sheetId', 'sheets', req(w.sheetId));
+    else if (w.kind === 'block') r.ref(o, 'owner.blockId', 'blocks', req(w.blockId));
     else r.ref(o, 'owner.titleBlockId', 'titleBlocks', req(w.titleBlockId));
     r.display(o, 'annotationLayerId', 'layers', req(d.annotationLayerId));
   });
@@ -110,6 +111,11 @@ export function checkAnnotations(r: Report): void {
     if (!isBuiltinBlock(s.titleBlockId)) r.ref(o, 'titleBlockId', 'titleBlocks', s.titleBlockId);
   });
   each(r, 'titleBlocks', (b, o) => {
+    for (const d of Object.values(b.dims ?? {}))
+      for (const [k, ref] of [['a', d.a] as const, ['b', d.b] as const])
+        if (ref.kind === 'draft') r.ref(o, `dims.${d.id}.${k}.draftId`, 'drafts', req(ref.draftId));
+  });
+  each(r, 'blocks', (b, o) => {
     for (const d of Object.values(b.dims ?? {}))
       for (const [k, ref] of [['a', d.a] as const, ['b', d.b] as const])
         if (ref.kind === 'draft') r.ref(o, `dims.${d.id}.${k}.draftId`, 'drafts', req(ref.draftId));
