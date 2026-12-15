@@ -28,7 +28,7 @@ const GAP = 2;
 /** Nejkratší tyč (mm); v užší nebo nízké přihrádce se tyč nekreslí ani nevykazuje. */
 const MIN_RAIL = 100;
 /** Výsuvná tyč: průřez kování, délky po 50 mm a vůle od dvířek (závěsy, ramínka). */
-const PULL_W = 40;
+export const PULL_W = 40;
 const PULL_H = 50;
 export const PULL_STEP = 50;
 export const PULL_MIN = 250;

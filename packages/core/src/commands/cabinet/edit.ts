@@ -8,6 +8,7 @@ import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
 import { checkedFurnitureMark } from '../furniture/marks.ts';
+import { facesProblem, withNotes } from './front-grid.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import {
@@ -113,10 +114,12 @@ export const cabinetSetCorpus = defineCommand<SetCorpus>({
     const differs = (k: 'shelves' | 'doors' | 'hinge') => p[k] !== undefined && p[k] !== box[k];
     const reset = differs('shelves') || differs('doors') || differs('hinge');
     const spaces = reset || !c.spaces ? spacesFromCorpus(corpus) : c.spaces;
-    const why = spacesProblem(corpus, spaces, c.roles);
+    const why =
+      spacesProblem(corpus, spaces, c.roles) ?? (c.fronts ? facesProblem({ ...c, corpus }, c.fronts) : null);
     if (why) fail('invalid', why);
     // Stará tloušťka desek pro zamčené dílce (follow.ts – police drží vazbu k boku).
-    return { model: putCabinet(model, rebuildCabinet(c, corpus, spaces, was.roles)) };
+    const next = putCabinet(model, rebuildCabinet(c, corpus, spaces, was.roles));
+    return c.fronts ? withNotes(next, cabinetId) : { model: next };
   },
 });
 

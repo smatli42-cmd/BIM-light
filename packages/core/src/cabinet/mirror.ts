@@ -43,13 +43,16 @@ export function mirrorGen(spaces: SpaceNode, gen: string, faces?: FrontNode): st
   const m = /^([a-z]+):([^:]+):(\d+)(.*)$/i.exec(gen);
   if (!m) return gen;
   const [, kind, k, idx, tail] = m as unknown as [string, string, string, string, string];
-  const root = kind === 'face' && faces ? faces : spaces;
-  const path = k === 'r' ? [] : k.split('.').map(Number);
+  // Korpus zásuvky z pole nezávislých čel: `drawer:f<pole>:…` (open.ts).
+  const face = !!faces && (kind === 'face' || (kind === 'drawer' && k.startsWith('f')));
+  const root = face && faces ? faces : spaces;
+  const key = kind === 'drawer' && face ? k.slice(1) : k;
+  const path = key === 'r' ? [] : key.split('.').map(Number);
   const node = nodeOf(root, path);
   let i = Number(idx);
   if ((kind === 'front' || kind === 'face') && node?.kind !== 'split' && node?.front === 'doors') i = 1 - i;
   if (kind === 'bar' && node?.kind === 'split' && node.dir === 'cols') i = node.children.length - 2 - i;
-  const mk = mirrorPath(root, path).join('.') || 'r';
+  const mk = (key === k ? '' : 'f') + (mirrorPath(root, path).join('.') || 'r');
   return `${kind}:${mk}:${i}${tail}`;
 }
 

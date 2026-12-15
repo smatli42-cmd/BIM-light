@@ -2,6 +2,7 @@
 // s výškou osy (od spodku skříně, nebo nad podlahou) a výsuvné pod horní deskou. Jeden krok Zpět.
 import {
   BELOW_TOP,
+  PULL_W,
   RAIL_H,
   RAIL_KINDS,
   nextRailId,
@@ -27,20 +28,34 @@ interface RailIn {
   floor?: number;
 }
 
+/** Výsuvné tyče vedle sebe: rozteč po šířce přihrádky aspoň šířka výsuvu + 20 mm, jinak chyba. */
+function pulloutsFit(r: { x0: number; x1: number }, list: readonly RailIn[]) {
+  const n = list.filter((x) => x.kind === 'pullout').length;
+  if (n > 1 && (r.x1 - r.x0) / (n + 1) < PULL_W + 20)
+    fail(
+      'invalid',
+      `${n} výsuvné tyče se do šířky přihrádky ${Math.round(r.x1 - r.x0)} mm nevejdou vedle sebe`,
+    );
+}
+
 /** Uložené tyče: id doplní, výšku nad podlahou převede na výšku od spodku skříně, pevné hlídá v přihrádce. */
 function railsFrom(c: Cabinet, path: GridPath, list: readonly RailIn[]): SpaceRail[] {
-  const r = laidSpaces(c).spaces.find((x) => x.path.join() === path.join())?.rect;
+  const hit = laidSpaces(c).spaces.find((x) => x.path.join() === path.join());
+  const r = hit?.rect;
   if (!r)
     fail('invalid', `Přihrádka ${path.map((i) => i + 1).join('.') || '1'} ve skříni není (nebo je dělená)`);
+  pulloutsFit(r, list);
   const out: SpaceRail[] = [];
   const given = list.flatMap((x) => (x.id ? [{ id: x.id }] : []));
+  const stored = hit?.panel.rails ?? [];
   for (const t of list) {
     const id = t.id && !out.some((x) => x.id === t.id) ? t.id : nextRailId([...out, ...given]);
-    // Další pevná tyč bez výšky: 900 mm pod nejnižší (dvě řady ramínek), nejníž nad dnem přihrádky.
+    // Uložená tyč bez výšky si nechá svou; další nová pevná 900 mm pod nejnižší (dvě řady ramínek).
+    const was = t.id ? stored.find((x) => x.id === t.id && x.kind === t.kind)?.z : undefined;
     const fixed = out.filter((x) => x.kind === 'fixed').map((x) => x.z ?? r.z1 - BELOW_TOP);
     const below = fixed.length ? Math.max(r.z0 + RAIL_H, Math.min(...fixed) - 900) : undefined;
-    const z =
-      t.floor !== undefined ? t.floor - c.elevation : (t.z ?? (t.kind === 'fixed' ? below : undefined));
+    const auto = t.kind === 'fixed' ? (was ?? below) : undefined;
+    const z = t.floor !== undefined ? t.floor - c.elevation : (t.z ?? auto);
     if (t.kind === 'fixed' && z !== undefined && (z < r.z0 + RAIL_H / 2 || z > r.z1 - RAIL_H / 2))
       fail(
         'invalid',

@@ -34,12 +34,29 @@ export function facesProblem(c: Cabinet, faces: FrontNode): string | null {
   return null;
 }
 
+/** Pole čel na cestě klíče `face:<pole>:…` / `drawer:f<pole>:…` (JSON listu, jinak null). */
+function cellKey(n: FrontNode | undefined, k: string): string | null {
+  const path = k === 'r' ? [] : k.split('.').map(Number);
+  let cur = n;
+  for (const i of path) cur = cur?.kind === 'split' ? cur.children[i] : undefined;
+  return cur && cur.kind !== 'split' ? JSON.stringify(cur) : null;
+}
+
+/** Smazaný dílec čela zůstane smazaný, dokud jeho pole stojí beze změny obsahu (jiná pole se mění). */
+function keepRemoved(g: string, was: FrontNode | undefined, now: FrontNode | undefined): boolean {
+  const m = /^(face|drawer):(f?)([^:]+):/.exec(g);
+  if (!m || (m[1] === 'drawer' && !m[2])) return true;
+  const k = m[3] as string;
+  const old = cellKey(was, k);
+  return old !== null && old === cellKey(now, k);
+}
+
 /** Skříň s novou mřížkou čel (undefined = čela z přihrádek) a přestavěnými dílci. */
 export function withFaces(c: Cabinet, faces: FrontNode | undefined): Cabinet {
   if (!c.corpus) fail('invalid', 'Skříň nemá korpus – nezávislá čela jdou jen ve skříni z pomůcky korpus');
   const why = faces && facesProblem(c, faces);
   if (why) fail('invalid', why);
-  const base = { ...c, removed: (c.removed ?? []).filter((g) => !g.startsWith('face:')) };
+  const base = { ...c, removed: (c.removed ?? []).filter((g) => keepRemoved(g, c.fronts, faces)) };
   const next = faces ? { ...base, fronts: faces } : (({ fronts: _f, ...x }) => x)(base);
   return rebuildCabinet(next, c.corpus, spacesOf(c));
 }
