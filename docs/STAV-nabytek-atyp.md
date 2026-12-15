@@ -89,7 +89,7 @@ je samostatná práce, ne jedno místo.
 ## A2 – šatní tyče a nezávislá čela (přepínač `atyp-a2`, náhled `nahledy/atyp-a2`)
 
 Formát dat se mění (`CabinetSpace.rails` místo `rail`, `Cabinet.fronts`) → SCHEMA 109 → 110, krok migrace bez
-převodu (vývojová fáze). Ukázka `?flags=atyp-a1,atyp-a2&ukazka=atyp-a2`, nápověda `prvky/nabytek.md` ›
+převodu (vývojová fáze). Ukázka `?flags=atyp-a2&ukazka=atyp-a2`, nápověda `prvky/nabytek.md` ›
 Atyp: šatní tyče a nezávislá čela. Testy jádra `cabinet/atyp-a2.test.ts`, `cabinet/atyp-a2-fronts.test.ts`,
 scénář AI `ai/scenario-atyp-a2.test.ts`, ukázka `samples/atyp-a2-sample.test.ts`, e2e
 `apps/web/e2e/atyp-a2.spec.ts`. Příkazy `cabinet.setRails`, `cabinet.setFrontsIndependent`,

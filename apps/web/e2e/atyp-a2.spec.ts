@@ -12,7 +12,7 @@ interface Rail {
 
 /** Otevře editor skříně s označením `mark` ze scény atyp-a2. */
 async function open(page: Page, mark: string) {
-  await openFlag(page, '&flags=atyp-a1,atyp-a2&ukazka=atyp-a2');
+  await openFlag(page, '&flags=atyp-a2&ukazka=atyp-a2');
   const at = await page.evaluate((m) => {
     const c = Object.values(window.__bim!.model().cabinets ?? {}).find((x) => x.mark === m)!;
     const p = { x: c.position.x + 500, y: c.position.y + 300 };
