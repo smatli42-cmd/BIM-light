@@ -222,9 +222,11 @@ export class DraftEngine {
     if (!q || !this.points.length) return null;
     if (!this.chain) return partialShape(this.kind, this.d, [...this.points, q]);
     const path = this.chainSeg(q);
-    const pts = [...this.points, q];
-    const bulges = [...this.bulges, path.kind === 'arc' ? path.bulge : 0];
-    if (pts.length < 2 || dist(path.start, path.end) < 1) return null;
+    // Kurzor na posledním bodu (hned po Enteru s číslem): hotové úseky zůstanou vidět.
+    const short = dist(path.start, path.end) < 1;
+    const pts = short ? [...this.points] : [...this.points, q];
+    const bulges = short ? [...this.bulges] : [...this.bulges, path.kind === 'arc' ? path.bulge : 0];
+    if (pts.length < 2) return null;
     if (this.kind === 'polyline') return { kind: 'polyline', path: { points: pts, bulges, closed: false } };
     if (pts.length < 3) return { kind: 'line', a: pts[0] as Vec2, b: q };
     return hatchShape({ points: pts, bulges: [...bulges, 0], closed: true }, this.d);
@@ -248,7 +250,10 @@ export class DraftEngine {
     const t = this.s.typed;
     if (this.chain && k.key.toLowerCase() === 'm' && !k.ctrl)
       return (this.setSegment(nextSegment(this.seg, this.prevDir !== null)), true);
-    if (k.key === 'Enter' && this.chain) return (this.finish(), true);
+    // Enter po napsané délce / úhlu potvrdí bod a řetěz pokračuje (standard-rucni-kresleni 2.4, A3a); bez čísla
+    // řetěz dokončí.
+    const typed = this.lineStep && (t.len !== '' || t.ang !== '');
+    if (k.key === 'Enter' && this.chain && !typed) return (this.finish(), true);
     if (k.key === 'Enter' && this.cur) return (this.down(this.cur, 0, false, true), true);
     if (k.key === 'Backspace' && t[t.field] === '') return (this.back(), true);
     if (this.lineStep && editTyped(t, k.key, true)) return (this.remove(), true);
