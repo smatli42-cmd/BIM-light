@@ -52,7 +52,7 @@ function mouseHandlers(canvas: HTMLCanvasElement, input: BlockInput, schedule: (
       schedule()
     ),
     dblclick: () => (input.dbl(), schedule()),
-    mouseleave: () => ((input.cursor = null), schedule()),
+    mouseleave: () => ((input.cursor = null), input.draft.edit.leave(), schedule()),
   };
   const onWin: Handlers = {
     mousemove: (e: MouseEvent) => (input.move(at(e), e.shiftKey, e.altKey), schedule()),

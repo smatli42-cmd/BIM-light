@@ -142,7 +142,12 @@ function handlers({ canvas, s, index, v, input, drafts, schedule }: Parts) {
   };
   return listen(
     canvas,
-    { wheel: wheelZoom(v, at, schedule), mousedown: onDown, dblclick: onDbl },
+    {
+      wheel: wheelZoom(v, at, schedule),
+      mousedown: onDown,
+      dblclick: onDbl,
+      mouseleave: () => (drafts?.draft.edit.leave(), schedule()),
+    },
     { mousemove: onMove, mouseup: onUp, keydown: onKey },
   );
 }

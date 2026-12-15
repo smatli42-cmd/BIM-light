@@ -2,6 +2,7 @@
 // nástroj Pole klikem otevře nabídku *Vložit pole*, nástroj Logo tahem nakreslí obdélník loga. Kolečko
 // a prostřední tlačítko posouvají a zoomují, Delete smaže vybranou kresbu, Ctrl+Z / Ctrl+Y Zpět a Znovu.
 // Nástroj Kóta a výběr kót: block-dims-input.ts; tracker u kurzoru ukazuje souřadnice a délku kreslené čáry.
+import { escapeSelection } from '../../interaction/escape.ts';
 import { arrowDir, lockKey, nudgeDrafts, nudgeStep, NUDGE_SMALL } from './nudge.ts';
 import {
   blockOnSheet,
@@ -204,6 +205,7 @@ export class BlockInput {
     if ((e.key === 'Delete' || e.key === 'Backspace') && this.dims.remove()) return true;
     if (e.key === 'Enter' && this.editDim()) return true;
     if (e.key === 'Escape' && this.s.tool.id !== 'select') return (this.s.setTool('select'), true);
+    if (e.key === 'Escape' && escapeSelection(this.s, () => this.dims.unselect())) return true;
     const ids = this.s.selection.drafts.filter((id) => this.s.model.drafts[id]?.owner.kind === 'titleBlock');
     if (lockKey(this.s, ids, e.key, e.shiftKey, e.ctrlKey || e.metaKey)) return true;
     const dir = arrowDir(e.key);

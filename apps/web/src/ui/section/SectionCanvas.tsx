@@ -47,7 +47,11 @@ function events(c: SectionPaintCtx): () => void {
     const inside = p.x >= 0 && p.y >= 0 && p.x <= canvas.clientWidth && p.y <= canvas.clientHeight;
     if (input.move(p, e.altKey, e.shiftKey)) schedule();
     if (inside) card.move(p, e.buttons);
-    else card.hide();
+    else {
+      card.hide();
+      // Zvýraznění pod kurzorem zhasne mimo plochu (standard 2.14).
+      if (input.drafts.edit.leave()) schedule();
+    }
   };
   const onUp = () => (input.up(), schedule());
   const onDbl = (e: MouseEvent) => input.dbl(at(e)) && schedule();

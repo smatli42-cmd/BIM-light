@@ -110,7 +110,7 @@ const OTHER: readonly KeyEntry[] = [
   k('Alt+H', 'Celá aplikace', 'Dočasně skrýt vybrané', 'view.hideTemporary'),
   k('Alt+I', 'Celá aplikace', 'Dočasně izolovat vybrané', 'view.isolateTemporary'),
   k('Alt+R', 'Celá aplikace', 'Zrušit dočasné skrytí', 'view.resetTemporary'),
-  { ...k('Escape', V, 'Zrušit rozdělanou akci, pak nástroj Výběr'), tool: 'select' },
+  { ...k('Escape', V, 'Zrušit rozdělanou akci, pak nástroj Výběr, pak výběr'), tool: 'select' },
   k('Ctrl+Z', V, 'Zpět'),
   k('Ctrl+Y', V, 'Znovu'),
   k('Ctrl+Shift+Z', V, 'Znovu'),

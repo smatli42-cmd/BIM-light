@@ -75,6 +75,13 @@ export class SurfaceEdit {
     return true;
   }
 
+  /** Myš opustila plochu: zvýraznění pod kurzorem zhasne (standard 2.14). */
+  leave(): boolean {
+    const had = this.rollover !== null;
+    this.rollover = null;
+    return had;
+  }
+
   key(k: KeyInfo): boolean {
     const t = this.tool;
     if (!t) return false;

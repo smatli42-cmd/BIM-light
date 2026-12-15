@@ -73,7 +73,7 @@ export function render(ctx: CanvasRenderingContext2D, s: Session) {
   };
   const model = o.previewModel ?? s.model;
   if (!s.screen.trace.over) drawTrace(r, s, model);
-  drawModel(r, s, model, hidden, new Set(o.hover ?? []));
+  drawModel(r, s, model, hidden, new Set(s.cursor.inside ? (o.hover ?? []) : []));
   if (s.screen.trace.over) drawTrace(r, s, model);
   const sel = s.selection;
   drawWallOutlines(ctx, s, outlined(sel), SELECT, 2, model);

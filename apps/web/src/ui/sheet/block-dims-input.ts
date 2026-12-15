@@ -162,6 +162,13 @@ export class BlockDims {
   }
 
   /** Kóta pod kurzorem: kótovací čára nebo číslo nad ní. */
+  /** Zruší výběr pomocné kóty; true = nějaká byla vybraná. */
+  unselect(): boolean {
+    const had = this.selected !== null;
+    this.selected = null;
+    return had;
+  }
+
   /** Zvýraznění kót: vybraná, jinak pod kurzorem ve Výběru (standard ručního kreslení 2.14). */
   markOf(d: BlockDim, cursor: Vec2 | null | undefined): Mark | null {
     if (d.id === this.selected) return 'select';

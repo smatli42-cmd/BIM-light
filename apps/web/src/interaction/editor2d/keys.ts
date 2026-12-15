@@ -1,6 +1,7 @@
 // Klávesy okna Editoru 2D (ED2): příkazový řádek (písmena → zkratka, Enter / mezerník spustí, prázdný
 // zopakuje), volby a čísla aktivního nástroje mají přednost (AutoCAD: výzva čeká na volbu), F-klávesy,
 // Ctrl+Z / Ctrl+Y, Delete, šipky a zámek jako na výkrese.
+import { escapeSelection } from '../escape.ts';
 import { fKey } from '../../session/fkeys.ts';
 import { arrowDir, lockKey, nudgeDrafts, nudgeStep, NUDGE_SMALL } from '../../ui/sheet/nudge.ts';
 import type { AliasTarget } from './aliases.ts';
@@ -100,10 +101,10 @@ export function editorKey(h: Editor2DInput, e: KeyboardEvent): boolean {
   return false;
 }
 
-/** Esc vrací krok: kóta → bod vložení → nástroj → Výběr. */
+/** Esc vrací krok: kóta → bod vložení → nástroj → Výběr → zrušit výběr (standard 2.15). */
 function escape(h: Editor2DInput): boolean {
   if (h.mode === 'dim') return (h.dims.escape() || (h.mode = 'draft'), true);
   if (h.mode === 'base') return ((h.mode = 'draft'), true);
   if (h.s.tool.id !== 'select') return (h.s.setTool('select'), true);
-  return false;
+  return escapeSelection(h.s, () => h.dims.unselect());
 }

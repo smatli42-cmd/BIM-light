@@ -45,7 +45,7 @@ function mouseHandlers(canvas: HTMLCanvasElement, h: Editor2DInput, schedule: ()
       schedule()
     ),
     dblclick: () => (h.dbl(), schedule()),
-    mouseleave: () => ((h.cursor = null), schedule()),
+    mouseleave: () => ((h.cursor = null), h.draft.edit.leave(), schedule()),
   };
   const onWin: Handlers = {
     mousemove: (e: MouseEvent) => (h.move(at(e), e.shiftKey, e.altKey), schedule()),

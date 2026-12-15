@@ -146,7 +146,7 @@ výchozí a jdou změnit v nastavení (jedna hodnota pro celý program, ne pro p
 | Tab | další pole trackeru (vyplněné se zamkne) |
 | Enter | potvrdí číslo / dokončí řetěz |
 | Backspace | při psaní maže znak, jinak ubere poslední bod |
-| Esc | zruší rozkreslené; druhý Esc vrátí nástroj Výběr |
+| Esc | zruší rozkreslené; druhý Esc vrátí nástroj Výběr; ve Výběru zruší výběr (2.15) |
 | Shift (držet) | jen 0° / 90° |
 | Alt (držet) | bez přichycení |
 | C | další kandidát přichycení |
@@ -184,6 +184,13 @@ z registru (základ 6), takže stejný výsledek dá AI jedním příkazem.
 - Platí na všech plochách: půdorys, řez, výkres, razítko, okno Editoru 2D – jednou ve službě `interaction`
   (`draft-edit/surface.ts` › `rollover` a motor úprav `engine.ts` › `marked`). Hlídá
   `apps/web/src/interaction/tools/draft-edit/rollover.test.ts`.
+
+### 2.15 Esc zruší výběr (pokyn uživatele 2026-12-15)
+- Jako AutoCAD: běží-li nástroj, první Esc zruší rozpracovaný krok nebo nástroj (Výběr). Když nástroj neběží
+  a něco je vybrané, Esc zruší **celý výběr** – čáry, kóty i prvky. Odznačit tedy nejde jen klikem vedle.
+- Platí v půdorysu, řezu, na výkrese, v razítku i v okně Editoru 2D – jedna funkce
+  `apps/web/src/interaction/escape.ts`. Zvýraznění pod kurzorem zhasne, jakmile myš opustí plochu (2.14).
+  Hlídá `apps/web/src/interaction/escape.test.ts`.
 
 ## 3. Jak plocha schopnosti dostane
 

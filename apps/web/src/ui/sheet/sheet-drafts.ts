@@ -2,6 +2,7 @@
 // stejný motor jako editor razítka (PaperDraft). Má přednost před ovládáním kreseb: aktivní nástroj kreslí,
 // klik na text ho vybere, tah úchytu ho posune, Delete smaže, přepis v info boxu vlevo; jinak jde událost dál
 // do SheetInput (výběr a tah kreseb pohledů).
+import { escapeSelection } from '../../interaction/escape.ts';
 import { frameRect, sheetFrame, type Model, type Vec2 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import type { RenderContext } from '../../render/primitives.ts';
@@ -54,6 +55,7 @@ export class SheetDrafts {
     const k = { key: e.key, shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey, alt: e.altKey };
     if (this.draft.key(k)) return true;
     if (e.key === 'Escape' && this.s.tool.id !== 'select') return (this.s.setTool('select'), true);
+    if (e.key === 'Escape' && escapeSelection(this.s)) return true;
     const mine = new Set(this.draft.items().map((d) => d.id));
     const ids = this.s.selection.drafts.filter((id) => mine.has(id));
     if (lockKey(this.s, ids, e.key, e.shiftKey, e.ctrlKey || e.metaKey)) return true;
