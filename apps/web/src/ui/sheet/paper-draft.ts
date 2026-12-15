@@ -6,10 +6,7 @@
 import {
   draftGrips,
   draftHits,
-  drawPaperDraft,
   paperDrafts,
-  sheetLook,
-  translateShape,
   type DraftItem,
   type DraftOwner,
   type Id,
@@ -19,14 +16,13 @@ import {
 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { DRAFT_TOOL_KIND, isDraftTool } from '../../interaction/tools/draft/draft-kinds.ts';
-import { DraftEngine, type DraftHost } from '../../interaction/tools/draft/draft-engine.ts';
-import { snapLabel } from '../../interaction/tools/wall-chain.ts';
+import { DraftEngine } from '../../interaction/tools/draft/draft-engine.ts';
+import { paperDraftHost, paperEditHost } from './paper-draft-hosts.ts';
 import type { KeyInfo } from '../../interaction/types.ts';
 import { boxOpOf } from '../../interaction/tools/select/box-op.ts';
-import { AUX, drawGuideLines, drawSelectBox, drawSnapMarker } from '../../render/overlay.ts';
 import type { RenderContext } from '../../render/primitives.ts';
 import type { Session } from '../../session/session.ts';
-import { drawSelection, drawToolPreview } from './paper-overlay.ts';
+import { drawPaperDraftOverlay } from './paper-draft-overlay.ts';
 import {
   gripFrom,
   pressMoved,
@@ -37,10 +33,7 @@ import {
   type PaperPress,
 } from './paper-press.ts';
 import { SurfaceEdit } from '../../interaction/tools/draft-edit/surface.ts';
-import { drawEditPreview } from '../../render/draft-edit-overlay.ts';
 import {
-  draftHostOwner,
-  NEW_TEXT_HEIGHT,
   paperSnap,
   screenSnap,
   gridStepOf,
@@ -52,17 +45,17 @@ export type PaperOwner = { readonly kind: 'sheet' | 'titleBlock' | 'block'; read
 
 export class PaperDraft {
   private engine: DraftEngine | null = null;
-  private snapRes: SnapResult | null = null;
-  private grip: { id: Id; index: number; at: Vec2; from: Vec2 | null } | null = null;
+  snapRes: SnapResult | null = null;
+  grip: { id: Id; index: number; at: Vec2; from: Vec2 | null } | null = null;
   /** Tah za tělo výběru nebo rámeček výběru (paper-press.ts). */
-  private press: PaperPress | null = null;
+  press: PaperPress | null = null;
   /** Úpravy 2D kresby (ED1): stejný motor jako půdorys a řez. */
   readonly edit: SurfaceEdit;
 
   constructor(
-    private readonly s: Session,
+    readonly s: Session,
     private readonly owner: PaperOwner,
-    private readonly v: Viewport,
+    readonly v: Viewport,
     /** Obrys pro přichycení (razítko, rámeček listu; mm papíru). */
     private readonly outline: () => PaperRect | null,
     /** Smí stisk do prázdna táhnout rámeček výběru? (Na výkrese ne nad kresbou pohledu.) */
@@ -70,33 +63,24 @@ export class PaperDraft {
     /** Tah celku za zamčenou položku (editor razítka: obrys = celé razítko). */
     private readonly whole: WholeMove | null = null,
   ) {
-    this.edit = new SurfaceEdit(s, () => ({
-      s,
-      px: (n) => this.v.px(n),
-      snap: (raw, from, shift, alt) => {
-        const r = this.snap(raw, { from, shift, alt });
-        return { point: r.point, label: r.snap ? snapLabel(r) : null };
-      },
-      pick: (p) => this.hit(p),
-      owned: () => this.items().map((d) => d.id),
-      selected: () => this.mine(),
-    }));
+    this.edit = new SurfaceEdit(s, () => paperEditHost(this));
   }
 
   /** Vybraná kresba tohoto vlastníka. */
-  private mine(): Id[] {
+  mine(): Id[] {
     const own = new Set(this.items().map((d) => d.id));
     return this.s.selection.drafts.filter((id) => own.has(id));
   }
 
-  private get coreOwner(): DraftOwner {
+  get coreOwner(): DraftOwner {
     const id = this.owner.id;
     if (this.owner.kind === 'sheet') return { kind: 'sheet', sheetId: id };
     if (this.owner.kind === 'block') return { kind: 'block', blockId: id };
     return { kind: 'titleBlock', titleBlockId: id };
   }
 
-  private snap(raw: Vec2, q0: PaperSnapRequest, outline = this.outline()): SnapResult {
+  snap(raw: Vec2, q0: PaperSnapRequest, outline = this.outline()): SnapResult {
+)
     const px = (n: number) => this.v.px(n);
     const gone = this.hidden();
     const given = typeof q0.exclude === 'string' ? [q0.exclude] : (q0.exclude ?? []);
@@ -128,25 +112,7 @@ export class PaperDraft {
     const kind = DRAFT_TOOL_KIND[this.s.tool.id];
     if (!kind || !isDraftTool(this.s.tool.id)) return (this.engine = null);
     if (this.engine?.kind !== kind) {
-      const host: DraftHost = {
-        s: this.s,
-        owner: () => draftHostOwner(this.coreOwner),
-        px: (n) => this.v.px(n),
-        fine: true,
-        toScreen: (p) => this.v.toScreen(p),
-        snap: (raw, from, prevDir, shift, alt, guidePoints) => {
-          const textHeight = kind === 'text' ? NEW_TEXT_HEIGHT : undefined;
-          const r = this.snap(raw, {
-            from,
-            prevDir,
-            shift,
-            alt,
-            guidePoints,
-            ...(textHeight && { textHeight }),
-          });
-          return { point: r.point, label: r.snap ? snapLabel(r) : null, guides: r.guides };
-        },
-      };
+      const host = paperDraftHost(this, kind);
       this.engine = new DraftEngine(host, kind);
       this.snapRes = null;
     }
@@ -274,49 +240,9 @@ export class PaperDraft {
     return !!this.tool && (this.tool.finish(), true);
   }
 
-  /** Náhled kreslení, značka přichycení, zvýraznění a úchyty vybrané kresby. */
+  /** Náhled kreslení, značka přichycení, zvýraznění a úchyty vybrané kresby (paper-draft-overlay.ts). */
   overlay(r: RenderContext, text: (d: DraftItem) => string | undefined) {
-    const m = this.s.model;
-    const look = sheetLook(m.display);
-    const mine = new Set(this.items().map((d) => d.id));
-    const sel = this.s.selection.drafts.flatMap((id) => (mine.has(id) && m.drafts[id] ? [m.drafts[id]] : []));
-    const pr = this.press;
-    const body = pr?.kind === 'body' && pr.moved ? pr : null;
-    const at = (d: DraftItem): DraftItem => {
-      const g = this.grip;
-      if (g && g.id === d.id)
-        return (
-          this.s.editor.preview('draft.setVertex', { draftId: d.id, index: g.index, point: g.at })?.drafts[
-            d.id
-          ] ?? d
-        );
-      return body?.ids.includes(d.id) ? { ...d, shape: translateShape(d.shape, body.vector) } : d;
-    };
-    drawSelection(r, m, look, sel, {
-      shown: at,
-      text,
-      grips: this.s.tool.id === 'select',
-      toScreen: (p) => this.v.toScreen(p),
-    });
-    const t = this.tool;
-    if (t) drawToolPreview(r, m, look, t, this.coreOwner);
-    drawEditPreview(
-      r,
-      this.edit,
-      (q) => this.v.toScreen(q),
-      (d) => drawPaperDraft(m, d, look, { x: 0, y: 0 }, text(d)),
-    );
-    drawGuideLines(r.ctx, (p) => this.v.toScreen(p), this.visibleGuides());
-    const bodyAt =
-      pr?.kind === 'body' && pr.moved ? { x: pr.ref.x + pr.vector.x, y: pr.ref.y + pr.vector.y } : null;
-    const mark = this.grip?.at ?? bodyAt ?? t?.cur;
-    const sn = this.snapRes;
-    if (mark && (t || this.grip || bodyAt) && sn?.snap)
-      drawSnapMarker(r.ctx, this.v.toScreen(mark), snapLabel(sn));
-    if (pr?.kind === 'box' && pr.moved) {
-      r.ctx.strokeStyle = AUX;
-      drawSelectBox(r.ctx, { a: pr.a, b: pr.b, crossing: pr.b.x < pr.a.x });
-    }
+    drawPaperDraftOverlay(this, r, text);
   }
 
   get hint(): string | null {
