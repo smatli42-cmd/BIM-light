@@ -86,10 +86,14 @@ je samostatná práce, ne jedno místo.
 15. **Výběr ve 3D editoru** – paprsek prohlížeče jako ve 3D okně projektu; klik do 4 px vybere, tažení
     otáčí. Úchopy hran ve 3D nejsou (Rozhodl Code 7), tah hran zůstává v čele, řezu a půdorysu.
 
-## A2 – šatní tyče a nezávislá čela (přepínač `atyp-a2`, náhled `nahledy/atyp-a2`)
+## A2 – šatní tyče a nezávislá čela (schváleno 2026-12-15, zapnuto)
+
+**Schváleno uživatelem 2026-12-15** („jinak OK“ s připomínkou ke značce zásuvky v půdorysu, opraveno –
+Rozhodl Code 9): Rozhodl Code 1–9 potvrzeny, přepínač `atyp-a2` zapnut natrvalo, náhled `nahledy/atyp-a2`
+smazán. Další na řadě A3.
 
 Formát dat se mění (`CabinetSpace.rails` místo `rail`, `Cabinet.fronts`) → SCHEMA 109 → 110, krok migrace bez
-převodu (vývojová fáze). Ukázka `?flags=atyp-a2&ukazka=atyp-a2`, nápověda `prvky/nabytek.md` ›
+převodu (vývojová fáze). Ukázka `?ukazka=atyp-a2`, nápověda `prvky/nabytek.md` ›
 Atyp: šatní tyče a nezávislá čela. Testy jádra `cabinet/atyp-a2.test.ts`, `cabinet/atyp-a2-fronts.test.ts`,
 scénář AI `ai/scenario-atyp-a2.test.ts`, ukázka `samples/atyp-a2-sample.test.ts`, e2e
 `apps/web/e2e/atyp-a2.spec.ts`. Příkazy `cabinet.setRails`, `cabinet.setFrontsIndependent`,

@@ -354,6 +354,9 @@ Příkazy AI: `cabinet.addDim` (body jako odkazy), `cabinet.setDimValue`, `cabin
 
 ### A2 – šatní tyče a nezávislá čela
 
+**Schváleno uživatelem 2026-12-15** (připomínka: značka zásuvky v půdorysu – obdélník vysunutí a šipka),
+přepínač `atyp-a2` zapnut natrvalo, náhled smazán; průběh a Rozhodl Code 1–9 v `STAV-nabytek-atyp.md`.
+
 1. Přihrádka šatny 1 000 × 2 200: dvě pevné tyče s osou 1 000 a 2 000 nad podlahou; tah horní tyče → výška
    po 10 mm, kóta k ose tyče je řídicí.
 2. Přihrádka hloubky 600: výsuvná tyč pod polici → délka 450 (podle hloubky), kreslí se kolmo k čelu.
