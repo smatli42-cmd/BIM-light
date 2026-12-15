@@ -1,6 +1,7 @@
 // Dotaz na přihrádky skříně (navrh-editor-skrine 2.3, E2): cesty, obdélníky ve světlosti korpusu (na čele),
 // obsah a velikost – stejná data, ze kterých editor kreslí přihrádky a kóty (základ 15).
 import { drawerCount } from '../cabinet/drawers.ts';
+import { cabinetRails } from '../cabinet/rails.ts';
 import { laidSpaces } from '../cabinet/spaces.ts';
 import type { CabinetSpace, SpaceNode } from '../cabinet/types.ts';
 import { S } from '../commands/schema.ts';
@@ -18,7 +19,7 @@ export const cabinetSpaces = defineQuery<{ cabinetId: string }, unknown>({
   description:
     'Přihrádky skříně cabinetId: spaces (path = cesta pro cabinet.setSpace / splitSpace / setSpaceSize, ' +
     'x0 / x1 / z0 / z1 = světlost v pohledu na čelo v lokální soustavě skříně, width / height světlost, ' +
-    'shelves, front, hinge, drawers = počet zásuvek, overlay = druh pantu, handle = úchytka {kind, length} nebo null, rail = šatní tyč, fixed = pevná velikost v dělení, nebo rovnoměrná) a splits (dělení: path, ' +
+    'shelves, front, hinge, drawers = počet zásuvek, overlay = druh pantu, handle = úchytka {kind, length} nebo null, rails = šatní tyče [{id, kind fixed / pullout, z = osa od spodku skříně, floor = nad podlahou, length}], fixed = pevná velikost v dělení, nebo rovnoměrná) a splits (dělení: path, ' +
     'dir cols / rows, frontOnly = jen čelo).',
   group: 'Nábytek',
   params: S.object({ cabinetId: S.id }, ['cabinetId']),
@@ -26,6 +27,7 @@ export const cabinetSpaces = defineQuery<{ cabinetId: string }, unknown>({
     const c = m.cabinets?.[p.cabinetId] ?? fail('not-found', `Skříň ${p.cabinetId} neexistuje`);
     const root = spacesOf(c);
     const { spaces, splits } = laidSpaces(c);
+    const rails = cabinetRails(c);
     const fixed = (path: readonly number[]) => {
       if (!path.length) return false;
       const parent = nodeAt<CabinetSpace>(root, path.slice(0, -1)) as GridSplit<CabinetSpace>;
@@ -46,7 +48,15 @@ export const cabinetSpaces = defineQuery<{ cabinetId: string }, unknown>({
         drawers: panel.front === 'drawers' ? drawerCount(panel) : 0,
         overlay: panel.overlay ?? 'full',
         handle: panel.handle ?? null,
-        rail: !!panel.rail,
+        rails: rails
+          .filter((t) => t.key === (path.join('.') || 'r'))
+          .map((t) => ({
+            id: t.railId,
+            kind: t.kind,
+            z: r1(t.z),
+            floor: r1(c.elevation + t.z),
+            length: t.length,
+          })),
         fixed: fixed(path),
       })),
       splits: splits.map((x) => ({

@@ -24,6 +24,14 @@ import { cabinetPaint } from './paint.ts';
 import { cabinetLockDim, cabinetSetDimValue } from './dim-value.ts';
 import { cabinetAddBoardAt, cabinetSetBoardEdge, cabinetSplitBoard } from './board-tools.ts';
 import { cabinetFromTemplate } from './template.ts';
+import { cabinetSetRails } from './rails.ts';
+import {
+  cabinetMergeFront,
+  cabinetSetFrontSize,
+  cabinetSetFrontsIndependent,
+  cabinetSplitFront,
+} from './fronts.ts';
+import { cabinetSetFront } from './front-set.ts';
 import { cabinetSetEditorCut } from './editor.ts';
 import { cabinetSetCorpus, cabinetSetRole, cabinetUpdate } from './edit.ts';
 import { cabinetSetSlope } from './slope.ts';
@@ -69,4 +77,10 @@ export const CABINET_COMMANDS = [
   cabinetSetBoardEdge,
   cabinetSplitBoard,
   cabinetAddBoardAt,
+  cabinetSetRails,
+  cabinetSetFrontsIndependent,
+  cabinetSplitFront,
+  cabinetMergeFront,
+  cabinetSetFront,
+  cabinetSetFrontSize,
 ] as const;

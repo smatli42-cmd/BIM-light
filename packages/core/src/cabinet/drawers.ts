@@ -5,7 +5,7 @@ import type { GridRect } from '../panel-grid/types.ts';
 import { DOOR_GAP, type Ctx } from './corpus.ts';
 import { frontY, overlayOf } from './fronts.ts';
 import type { Gen } from './spaces.ts';
-import type { CabinetSpace } from './types.ts';
+import type { FrontCell } from './front-grid.ts';
 
 /** Vůle výsuvu na každé straně korpusu zásuvky (mm, běžné kuličkové / skryté výsuvy). */
 export const RUNNER = 13;
@@ -19,10 +19,10 @@ const BOX_ABOVE = 30;
 /** Nejnižší korpus zásuvky; nižší se nevyrobí (zůstane jen čelo). */
 const MIN_BOX = 50;
 
-export const drawerCount = (sp: CabinetSpace) => sp.drawers ?? 3;
+export const drawerCount = (sp: FrontCell) => sp.drawers ?? 3;
 
 /** Čela zásuvek odspodu nahoru, mezi nimi spára jako mezi dvířky. */
-export function drawerFronts(ctx: Ctx, gen: (i: number) => string, sp: CabinetSpace, fr: GridRect): Gen[] {
+export function drawerFronts(ctx: Ctx, gen: (i: number) => string, sp: FrontCell, fr: GridRect): Gen[] {
   const n = drawerCount(sp);
   const h = (fr.z1 - fr.z0 - (n - 1) * DOOR_GAP) / n;
   const tf = ctx.t('drawerFront');
@@ -42,7 +42,7 @@ export function drawerFronts(ctx: Ctx, gen: (i: number) => string, sp: CabinetSp
 }
 
 /** Proč se korpus zásuvky do přihrádky nevejde (šířka r, hloubka, zadaná délka výsuvu); null = vejde. */
-export function drawerBoxProblem(ctx: Ctx, r: GridRect, sp?: CabinetSpace): string | null {
+export function drawerBoxProblem(ctx: Ctx, r: GridRect, sp?: FrontCell): string | null {
   const tb = ctx.t('drawerBox');
   if (r.x1 - r.x0 - 2 * RUNNER < 2 * tb + 50) return 'korpus zásuvky se do šířky nevejde';
   const most = maxRunner(ctx);
@@ -57,13 +57,13 @@ const maxRunner = ({ t, y0, D }: Ctx) =>
   Math.floor((D - t('back') - y0 - t('drawerFront') - 10) / RUNNER_STEP) * RUNNER_STEP;
 
 /** Délka výsuvu přihrádky: zadaná (`drawerDepth`, kratší zásuvka kolem sifonu), jinak nejdelší. */
-const runnerLength = (ctx: Ctx, sp: CabinetSpace) => Math.min(sp.drawerDepth ?? Infinity, maxRunner(ctx));
+const runnerLength = (ctx: Ctx, sp: FrontCell) => Math.min(sp.drawerDepth ?? Infinity, maxRunner(ctx));
 
 /**
  * Korpusy zásuvek ve světlosti přihrádky r (bočnice, dno, záda): každý ve výšce svého čela (fr = obrys
  * čela přihrádky), oříznutý světlostí přihrádky.
  */
-export function drawerBoxes(ctx: Ctx, key: string, sp: CabinetSpace, r: GridRect, fr: GridRect): Gen[] {
+export function drawerBoxes(ctx: Ctx, key: string, sp: FrontCell, r: GridRect, fr: GridRect): Gen[] {
   const { t } = ctx;
   const y0 = ctx.y0 + (overlayOf(sp) === 'inset' ? t('drawerFront') : 0);
   const n = drawerCount(sp);

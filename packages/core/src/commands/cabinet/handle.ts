@@ -8,13 +8,14 @@ import {
   type HandleOrient,
   type HandlePlace,
 } from '../../cabinet/handles.ts';
-import type { CabinetSpace } from '../../cabinet/types.ts';
+import type { FrontCell } from '../../cabinet/front-grid.ts';
 import type { Id } from '../../ids/index.ts';
 import { GridPathError, replaceAt } from '../../panel-grid/edit.ts';
-import type { GridPath } from '../../panel-grid/types.ts';
+import type { GridNode, GridPath } from '../../panel-grid/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand } from '../types.ts';
 import { GROUP } from './shared.ts';
+import { changeFronts } from './front-grid.ts';
 import { change } from './spaces.ts';
 
 interface Params {
@@ -24,6 +25,7 @@ interface Params {
   place?: HandlePlace | null;
   side?: number | null;
   edge?: number | null;
+  fronts?: boolean;
 }
 
 const orNull = (x: object) => ({ oneOf: [x, { type: 'null' }] });
@@ -46,7 +48,8 @@ export const cabinetSetHandle = defineCommand<Params>({
     'handle): orient vertical / horizontal (madlo svisle / vodorovně), place top / middle / bottom (nahoře, ' +
     'uprostřed, dole na čele), side = odsazení osy svislé úchytky od hrany dvířek na straně úchytky (mm, ' +
     'výchozí 40), edge = odsazení od horní / dolní hrany u polohy nahoře / dole (mm, výchozí 60). null = ' +
-    'výchozí pravidlo (dvířka svisle u hrany, výška podle polohy skříňky; zásuvka vodorovně uprostřed).',
+    'výchozí pravidlo (dvířka svisle u hrany, výška podle polohy skříňky; zásuvka vodorovně uprostřed). ' +
+    'fronts = true: path je pole nezávislých čel.',
   group: GROUP,
   examples: [{ cabinetId: '<id skříně>', path: [], orient: 'horizontal', place: 'top', edge: 50 }],
   params: S.object(
@@ -61,20 +64,21 @@ export const cabinetSetHandle = defineCommand<Params>({
       place: orNull(S.enumOf(HANDLE_PLACES, 'výška na čele: nahoře / uprostřed / dole')),
       side: orNull(S.number('odsazení osy od hrany dvířek (mm)', { minimum: 0, maximum: 1000 })),
       edge: orNull(S.number('odsazení od horní / dolní hrany (mm)', { minimum: 0, maximum: 1000 })),
+      fronts: { type: 'boolean', description: 'true = path je pole nezávislých čel (cabinet.fronts)' },
     },
     ['cabinetId', 'path'],
   ),
   run(model, p) {
-    return change(model, p.cabinetId, (root) =>
+    const edit = <N extends GridNode<FrontCell>>(root: N) =>
       replaceAt(root, p.path, (n) => {
         if (n.kind !== 'panel') throw new GridPathError('Úchytku má přihrádka, ne dělení');
-        const sp = n as CabinetSpace;
+        const sp = n as FrontCell;
         if (!sp.handle || sp.handle.kind === 'push' || sp.handle.kind === 'edge')
           throw new GridPathError(
             'Přihrádka nemá madlo ani knoflík – nastav úchytku (cabinet.setSpace › handle)',
           );
-        return { ...sp, handle: placed(sp.handle, p) };
-      }),
-    );
+        return { ...sp, handle: placed(sp.handle, p) } as typeof n;
+      }) as N;
+    return p.fronts ? changeFronts(model, p.cabinetId, edit) : change(model, p.cabinetId, edit);
   },
 });

@@ -6,8 +6,10 @@
 import type { Cutout } from '../cutout/types.ts';
 import type { DimAnchor } from './dim-anchors.ts';
 import type { CabinetFitting } from './fittings.ts';
+import type { FrontNode } from './front-grid.ts';
 import type { CabinetGlazing } from './glazing.ts';
 import type { CabinetHandleSpec } from './handles.ts';
+import type { SpaceRail } from './rails.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { LibraryRef, Status, VariantRef } from '../model/types.ts';
@@ -141,8 +143,8 @@ export interface CabinetSpace {
   readonly drawers?: number;
   /** Délka výsuvu zásuvek (250–650 po 50 mm, kratší zásuvka kolem sifonu); chybí = podle hloubky. */
   readonly drawerDepth?: number;
-  /** Šatní tyč pod horní deskou přihrádky (kování, rails.ts). */
-  readonly rail?: boolean;
+  /** Šatní tyče přihrádky (pevné a výsuvné, rails.ts; atyp A2); chybí = žádná. */
+  readonly rails?: readonly SpaceRail[];
   /** Úchytka čel přihrádky (kování, handles.ts); chybí = bez úchytky. */
   readonly handle?: CabinetHandleSpec;
   /** Prosklená dvířka (E4c): rámová nebo celoskleněná; chybí = plná dvířka. */
@@ -281,6 +283,8 @@ export interface Cabinet {
   readonly corpus?: CorpusParams;
   /** Přihrádky (strom dělení); chybí = jedna přihrádka podle korpusu (police a dvířka z `corpus`). */
   readonly spaces?: SpaceNode;
+  /** Nezávislá čela (atyp A2, Rozhodl Code 7): mřížka čel přes celé čelo skříně; chybí = čela z přihrádek. */
+  readonly fronts?: FrontNode;
   /** Vlastní kóty pohledů skříně (editor; později výkres atypu). */
   readonly dims?: readonly CabinetDim[];
   /** Smazané automatické kóty (klíče z cabinetAutoDims, např. „čelo:dílce-š/side-l~bar:r:0“); obnoví cabinet.resetAutoDims. */

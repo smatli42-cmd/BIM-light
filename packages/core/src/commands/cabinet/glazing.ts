@@ -10,15 +10,15 @@ import {
   type CabinetGlazing,
   type GlassKind,
 } from '../../cabinet/glazing.ts';
-import { laidSpaces } from '../../cabinet/spaces.ts';
-import type { CabinetSpace, SpaceNode } from '../../cabinet/types.ts';
+import type { FrontCell } from '../../cabinet/front-grid.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { GridPathError, nodeAt, replaceAt } from '../../panel-grid/edit.ts';
-import type { GridPath } from '../../panel-grid/types.ts';
+import type { GridNode, GridPath } from '../../panel-grid/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { cabinetOf, ensureMaterial, GROUP } from './shared.ts';
+import { changeFronts } from './front-grid.ts';
 import { change } from './spaces.ts';
 
 interface Params {
@@ -30,6 +30,7 @@ interface Params {
   glass?: GlassKind;
   glassThickness?: number;
   thickness?: number;
+  fronts?: boolean;
 }
 
 /** Nové prosklení: neuvedené hodnoty z dosavadního prosklení přihrádky, jinak výchozí. */
@@ -62,7 +63,8 @@ export const cabinetSetGlazing = defineCommand<Params>({
     'vodorovných vlysů (mm, výchozí 60 / 60, jdou zvlášť), glass = druh skla clear (čiré) / satin ' +
     '(satinato) / smoked (kouřové) / reflective (reflexní), glassThickness (výchozí 4); kind frameless = ' +
     'celoskleněná dvířka (thickness skla, výchozí 6, závěs na sklo); kind none = plná dvířka. V legendě ' +
-    'se dvířka rozpadnou na vlysy a sklo (světlost + 2 × 8 mm drážka).',
+    'se dvířka rozpadnou na vlysy a sklo (světlost + 2 × 8 mm drážka). fronts = true: path je pole ' +
+    'nezávislých čel.',
   group: GROUP,
   examples: [
     { cabinetId: '<id skříně>', path: [], kind: 'frame', stile: 70, rail: 90, glass: 'satin' },
@@ -85,6 +87,7 @@ export const cabinetSetGlazing = defineCommand<Params>({
       glass: S.enumOf(GLASS_KINDS, 'druh skla: clear, satin, smoked, reflective'),
       glassThickness: S.number('tloušťka skla v rámu (mm)', { minimum: 2, maximum: 10 }),
       thickness: S.number('tloušťka celoskleněných dvířek (mm)', { minimum: 4, maximum: 12 }),
+      fronts: { type: 'boolean', description: 'true = path je pole nezávislých čel (cabinet.fronts)' },
     },
     ['cabinetId', 'path', 'kind'],
   ),
@@ -93,33 +96,33 @@ export const cabinetSetGlazing = defineCommand<Params>({
     let m = model;
     let materialId: Id | null = null;
     if (p.kind !== 'none') {
-      const was = spaceAt(c.spaces, p.path);
+      const was = spaceAt(p.fronts ? c.fronts : c.spaces, p.path);
       const glass = p.glass ?? was?.glazing?.glass ?? 'clear';
       const got = ensureMaterial(m, GLASS_MATERIAL_KEYS[glass], ctx.newId);
       [m, materialId] = [got.model, got.id];
     }
-    const r = change(m, p.cabinetId, (root) =>
+    const edit = <N extends GridNode<FrontCell>>(root: N) =>
       replaceAt(root, p.path, (n) => {
         if (n.kind !== 'panel') throw new GridPathError('Prosklení má přihrádka, ne dělení');
-        const sp = n as CabinetSpace;
+        const sp = n as FrontCell;
         if (p.kind === 'none') return (({ glazing: _g, ...x }) => x)(sp);
         if (sp.front !== 'door' && sp.front !== 'doors')
           throw new GridPathError(
             'Prosklit jde jen dvířka – nastav přihrádce čelo dvířka (cabinet.setSpace › front)',
           );
-        return { ...sp, glazing: glazingFrom(p, sp.glazing, materialId) };
-      }),
-    );
+        return { ...sp, glazing: glazingFrom(p, sp.glazing, materialId) } as typeof n;
+      }) as N;
+    const r = p.fronts ? changeFronts(m, p.cabinetId, edit) : change(m, p.cabinetId, edit);
     checkFits(r.model, p);
     return r;
   },
 });
 
 /** Přihrádka na cestě (null = cesta nevede k přihrádce – příkaz to pak ohlásí sám). */
-function spaceAt(root: SpaceNode | undefined, path: GridPath): CabinetSpace | null {
+function spaceAt(root: GridNode<FrontCell> | undefined, path: GridPath): FrontCell | null {
   try {
-    const n = nodeAt(root ?? { kind: 'panel', shelves: 0, front: 'none' }, path);
-    return n.kind === 'panel' ? (n as CabinetSpace) : null;
+    const n = nodeAt<FrontCell>(root ?? { kind: 'panel', front: 'none' }, path);
+    return n.kind === 'panel' ? (n as FrontCell) : null;
   } catch {
     return null;
   }
@@ -131,10 +134,10 @@ function checkFits(model: Model, p: Params): void {
   const c = cabinetOf(model, p.cabinetId);
   if (!c.corpus) return;
   const key = p.path.join('.');
-  const laid = laidSpaces(c).spaces.find((s) => s.path.join('.') === key);
-  const g = laid?.panel.glazing;
-  if (!laid || g?.kind !== 'frame') return;
-  const doors = c.boards.filter((b) => b.role === 'door' && b.gen?.startsWith(`front:${key || 'r'}:`));
+  const g = spaceAt(p.fronts ? c.fronts : c.spaces, p.path)?.glazing;
+  if (g?.kind !== 'frame') return;
+  const pre = `${p.fronts ? 'face' : 'front'}:${key || 'r'}:`;
+  const doors = c.boards.filter((b) => b.role === 'door' && b.gen?.startsWith(pre));
   const thin = doors.find((b) => !frameFits({ dx: b.length, dz: b.width }, g));
   if (thin)
     fail(

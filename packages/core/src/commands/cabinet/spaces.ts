@@ -55,6 +55,12 @@ export function change(
   }
 }
 
+/** Šatní tyč zapnout / vypnout (zkratka k cabinet.setRails): zapnutí přidá pevnou pod horní deskou. */
+function withRail(sp: CabinetSpace, on: boolean): CabinetSpace {
+  if (!on) return (({ rails: _r, ...x }) => x)(sp);
+  return sp.rails?.length ? sp : { ...sp, rails: [{ id: 't1', kind: 'fixed' }] };
+}
+
 /** Kopie přihrádky do n dílů; pár dvířek dělený na sloupce dá každému dílu jedna dvířka. */
 function copies(sp: CabinetSpace, dir: SplitDir, n: number, frontOnly = false): CabinetSpace[] {
   // Vodorovně (připomínka uživatele – „dělí na víc částí“): díly nad sebou police nepřevezmou (dělí je
@@ -63,7 +69,7 @@ function copies(sp: CabinetSpace, dir: SplitDir, n: number, frontOnly = false): 
   const share = (k: number, i: number) => Math.floor(k / n) + (i < k % n ? 1 : 0);
   if (dir === 'rows')
     return Array.from({ length: n }, (_, i) => ({
-      ...sp,
+      ...(i > 0 ? withRail(sp, false) : sp),
       shelves: frontOnly ? share(sp.shelves, i) : 0,
       ...(sp.drawers !== undefined && { drawers: Math.max(1, Math.floor(sp.drawers / n)) }),
     }));
@@ -181,7 +187,7 @@ export const cabinetSetSpace = defineCommand<{
     'u zásuvek jejich počet drawers (výchozí 3), délka výsuvu drawerDepth (250–650 po 50, null = podle hloubky) a druh pantu čela overlay (full = naložený přes bok, half = ' +
     'polonaložený – sousední čela sdílí příčku napůl, inset = vložený mezi boky). handle = úchytka čel ' +
     '(kind bar = madlo s roztečí length, knob = knoflík, edge = úchytková lišta po horní hraně, length chybí = ' +
-    'celá; push = tlačný otvírač), null = bez úchytky. rail = šatní tyč pod horní deskou. Dílce se vytvoří ' +
+    'celá; push = tlačný otvírač), null = bez úchytky. rail = šatní tyč (true přidá pevnou pod horní deskou, false odebere všechny; víc tyčí cabinet.setRails). Dílce se vytvoří ' +
     'samy.',
   group: GROUP,
   params: S.object(
@@ -231,9 +237,10 @@ export const cabinetSetSpace = defineCommand<{
       replaceAt(root, path, (n) => {
         if (n.kind !== 'panel') throw new GridPathError('Obsah má jen přihrádka, ne dělení');
         const sp = n as CabinetSpace;
-        const { handle, drawerDepth, ...rest } = patch;
+        const { handle, drawerDepth, rail, ...rest } = patch;
         const h0 = handle === null ? (({ handle: _h, ...x }) => x)(sp) : sp;
-        const base = drawerDepth === null ? (({ drawerDepth: _d, ...x }) => x)(h0) : h0;
+        const d0 = drawerDepth === null ? (({ drawerDepth: _d, ...x }) => x)(h0) : h0;
+        const base = rail === undefined ? d0 : withRail(d0, rail);
         const next = {
           ...base,
           ...rest,

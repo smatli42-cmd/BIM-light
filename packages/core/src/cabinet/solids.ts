@@ -144,12 +144,12 @@ function computeSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[
   return [...boards, ...cover, ...handleSolids(model, c, cut)];
 }
 
-/** Tělesa kování: úchytky `handle:<čelo>`, šatní tyče `rail:<přihrádka>` (materiál zatím bez – šedá). */
+/** Tělesa kování: úchytky `handle:<čelo>`, šatní tyče `rail:<přihrádka>:<tyč>` (materiál zatím bez – šedá). */
 function handleSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[] {
   const f = cabinetFrame(model, c);
   const items = [
     ...cabinetHandles(c).map((h) => ({ id: `handle:${h.frontId}`, box: h.box })),
-    ...cabinetRails(c).map((r) => ({ id: `rail:${r.key}`, box: r.box })),
+    ...cabinetRails(c).map((r) => ({ id: r.id, box: r.box })),
     // Kování na dílcích (E4b): každý kvádr položky zvlášť, klíč `fit:<id>:<položka>` (výběr v editoru).
     ...fittingItems(c).flatMap((it) =>
       it.boxes.map((box, j) => ({

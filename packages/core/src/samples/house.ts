@@ -2,7 +2,7 @@
 // rekonstrukce stávajícího domu (stávající, bouraná a nová konstrukce, probourání, zazdívka, nika),
 // 2.NP nová nástavba; oblouková příčka, otvory, kóty celé stěny a značky typů. Jen příkazy z registru.
 import { wallNear } from '../cabinet/place.ts';
-import { houseAtypDim } from './scenes-atyp-a1.ts';
+import { houseAtyp } from './scenes-atyp-a2.ts';
 import { houseDormer } from './house-dormer.ts';
 import { houseStair, houseStairDrawing } from './house-stair.ts';
 import { vec } from '../geometry/index.ts';
@@ -239,7 +239,7 @@ export const HOUSE: Sample = {
       purpose: 'furniture',
       name: 'Řez skříní A1',
     });
-    houseAtypDim(c);
+    houseAtyp(c);
   },
 };
 

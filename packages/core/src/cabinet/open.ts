@@ -28,7 +28,11 @@ const shift =
 function moves(model: Model, c: Cabinet): Map<string, Move> {
   const f = cabinetFrame(model, c);
   const out = new Map<string, Move>();
-  const drawerKey = (b: Board) => /^front:([^:]+:\d+)$/.exec(b.gen ?? '')?.[1];
+  // Čelo zásuvky přihrádky `front:K:i` → korpus `drawer:K:i:…`, pole nezávislých čel `face:K:i` → `drawer:fK:i:…`.
+  const drawerKey = (b: Board) => {
+    const m = /^(front|face):([^:]+:\d+)$/.exec(b.gen ?? '');
+    return m && (m[1] === 'face' ? 'f' : '') + m[2];
+  };
   for (const b of c.boards) {
     const k = boardBox(b);
     if (b.role === 'door') {

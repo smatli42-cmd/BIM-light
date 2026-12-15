@@ -104,6 +104,7 @@ import {
   furnitureCatalogQuery,
 } from './cabinets.ts';
 import { cabinetSpaces } from './cabinet-spaces.ts';
+import { cabinetFronts } from './cabinet-fronts.ts';
 import { cabinetDimsQuery } from './cabinet-dims.ts';
 import { itemList, itemSymbol, itemTemplates } from './items.ts';
 import { applianceList } from './appliances.ts';
@@ -195,6 +196,7 @@ export const CORE_QUERIES = [
   cabinetDrawingQuery,
   cabinetAutoDimsQuery,
   cabinetSpaces,
+  cabinetFronts,
   cabinetDimsQuery,
   cabinetPartsQuery,
   furnitureList,

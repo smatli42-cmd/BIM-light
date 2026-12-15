@@ -1,21 +1,33 @@
 // Řídicí kóty editoru atypu (navrh-atyp-nabytek-2 3.4, A1a, Rozhodl Code 2–3): přepsání čísla kóty posune
 // vybraný dílec (druhý konec stojí, základ 25); vygenerovaný dílec jde přes generátor (příčka / pevná police =
 // velikost přihrádky, nastavitelná police po 32 mm), jinak se zamkne a posune. Zámek úseku = „posuň s sebou“.
-import { dimSegments, type LocalAxis } from '../../cabinet/dim-anchors.ts';
+import { dimSegments, edgeValue, type DimAnchor, type LocalAxis } from '../../cabinet/dim-anchors.ts';
 import { anchorKey } from '../../cabinet/dim-cutouts.ts';
 import { moveCutoutBy, resizeByDim } from './dim-ends.ts';
 import { followLockedDims } from '../../cabinet/dim-follow.ts';
 import { barSize, shelfZ } from '../../cabinet/editor-drag.ts';
 import { boardBox } from '../../cabinet/frame.ts';
+import { faceEdgeTree, isFaceBoard } from '../../cabinet/front-edge.ts';
+import { isRailId, railOf } from '../../cabinet/rails.ts';
 import { laidSpaces } from '../../cabinet/spaces.ts';
-import type { Cabinet, CabinetDim } from '../../cabinet/types.ts';
+import type { Board, Cabinet, CabinetDim } from '../../cabinet/types.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import { cabinetSetBoardRaw } from './boards.ts';
 import { cabinetOf, GROUP, putCabinet, withAttached } from './shared.ts';
+import { changeFronts } from './front-grid.ts';
+import { moveRail } from './rails.ts';
 import { cabinetSetSpaceSize } from './spaces.ts';
+
+/** Hrana čela nezávislých čel na konci kóty o `shift` dál (posun spáry čel). */
+function driveFaceEdge(model: Model, c: Cabinet, a: DimAnchor, shift: number) {
+  const b = c.boards.find((x) => x.id === a.board) as Board;
+  const tree = faceEdgeTree(c, a.board, a.edge, edgeValue(boardBox(b), a.edge) + shift);
+  if (typeof tree === 'string' || !tree) fail('invalid', tree ?? 'Čelo nejde posunout');
+  return changeFronts(model, c.id, () => tree);
+}
 
 /** Příčka / pevná police z přihrádek, ke které dílec patří (gen `bar:<cesta>:<index>`). */
 function barOf(c: Cabinet, gen: string | undefined) {
@@ -38,6 +50,12 @@ export function driveBoardBy(
   delta: number,
   ctx: CommandContext,
 ): Model {
+  // Šatní tyč (A2): kóta k ose / lícům posune tyč na výšku (jen pevná, jen po z).
+  if (isRailId(boardId)) {
+    const r = railOf(c, boardId) ?? fail('not-found', `Tyč ${boardId} ve skříni není`);
+    if (axis !== 'z') fail('invalid', 'Šatní tyč se posouvá jen na výšku');
+    return moveRail(model, c.id, boardId, Math.round((r.z + delta) * 10) / 10).model;
+  }
   const b = c.boards.find((x) => x.id === boardId) ?? fail('not-found', `Dílec ${boardId} ve skříni není`);
   const k = boardBox(b);
   const bar = !b.locked ? barOf(c, b.gen) : null;
@@ -113,6 +131,8 @@ export const cabinetSetDimValue = defineCommand<{
     if (!own) fail('invalid', `Dílec ${who} není na konci úseku kóty (${ends.join(', ')}).`);
     const shift = delta * (own === b ? 1 : -1);
     if (own.cutout) return { model: moveCutoutBy(model, c, own, shift, ctx) };
+    // Čelo z mřížky nezávislých čel (A2): hrana konce kóty posune spáru čel.
+    if (isFaceBoard(c, own.board)) return driveFaceEdge(model, c, own, shift);
     const moved = driveBoardBy(model, c, own.board, own.edge[0] as LocalAxis, shift, ctx);
     const after = cabinetOf(moved, cabinetId);
     const other = own === b ? a : b;

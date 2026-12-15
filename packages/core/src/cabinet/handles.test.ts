@@ -89,7 +89,7 @@ describe('E3 – úchytky', () => {
       },
     ]);
     const hidden = drawCabinetEditorView(f.model, id, 'front').primitives.filter(
-      (p) => p.source.role === `skrytý dílec rail:0`,
+      (p) => p.source.role === `skrytý dílec rail:0:t1`,
     );
     expect(hidden).toHaveLength(1);
   });

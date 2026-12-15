@@ -3,15 +3,13 @@
 // (pohled, řez, 3D z cabinetSolids) a v seznamu dílců jako řádek kování. Poloha (Rozhodl Code): dvířka –
 // svisle 40 mm od hrany úchytky; spodní skříňka u horního okraje, horní u spodního, vysoká ve výšce 1050 mm
 // nad podlahou; zásuvka – vodorovně uprostřed čela. Úchytková lišta po celé horní hraně čela.
-import { nodeAt } from '../panel-grid/edit.ts';
-import { frontSpacePath } from './fronts.ts';
+import { frontCellOf } from './front-grid.ts';
 import { cabinetRails } from './rails.ts';
 import { boardBox, type LocalBox } from './frame.ts';
 import { fittingRows, type FittingKind } from './fittings.ts';
 import { glazingOf, hingeCount } from './glazing.ts';
 import { hingeEdges, isFront } from './roles.ts';
-import { spacesOf } from './spaces.ts';
-import type { Board, Cabinet, CabinetSpace } from './types.ts';
+import type { Board, Cabinet } from './types.ts';
 
 /** Druh úchytky: madlo (rozteč), knoflík, úchytková lišta po hraně, bez úchytky (tlačný otvírač). */
 export type CabinetHandleKind = 'bar' | 'knob' | 'edge' | 'push';
@@ -62,17 +60,6 @@ const BAR = 12;
 const KNOB = 30;
 const LIP = 20;
 const TALL_AT = 1050;
-
-function spaceOf(c: Cabinet, b: Board): CabinetSpace | null {
-  const path = frontSpacePath(b);
-  if (!path) return null;
-  try {
-    const n = nodeAt(spacesOf(c), path);
-    return n.kind === 'panel' ? (n as CabinetSpace) : null;
-  } catch {
-    return null;
-  }
-}
 
 /** Střed úchytky dvířek na výšku (lokální z) podle polohy čela nad podlahou. */
 function doorZ(c: Cabinet, k: LocalBox, len: number): number {
@@ -128,7 +115,7 @@ function handleZ(c: Cabinet, k: LocalBox, h: number, spec: CabinetHandleSpec, dr
 export function cabinetHandles(c: Cabinet): CabinetHandle[] {
   return c.boards.flatMap((b) => {
     if (!isFront(b)) return [];
-    const spec = spaceOf(c, b)?.handle;
+    const spec = frontCellOf(c, b)?.handle;
     if (!spec) return [];
     const box = handleBox(c, b, spec);
     const length =
@@ -139,7 +126,7 @@ export function cabinetHandles(c: Cabinet): CabinetHandle[] {
 
 export interface FittingRow {
   readonly name: string;
-  readonly kind: CabinetHandleKind | FittingKind | 'rail' | 'glassHinge';
+  readonly kind: CabinetHandleKind | FittingKind | 'rail' | 'railPullout' | 'glassHinge';
   readonly length: number;
   readonly count: number;
 }
@@ -160,10 +147,15 @@ export function cabinetFittings(c: Cabinet): FittingRow[] {
             : 'Tlačný otvírač';
     rows.set(key, { name, kind: h.kind, length: h.length, count: (r?.count ?? 0) + 1 });
   }
+  // Šatní tyče (A2): pevná = délka + 2 držáky, výsuvná = kus kování; zvlášť řádky.
   for (const r of cabinetRails(c)) {
-    const key = `rail|${r.length}`;
-    const name = `Šatní tyč ovál 30 × 15, délka ${r.length} mm (2 držáky)`;
-    rows.set(key, { name, kind: 'rail', length: r.length, count: (rows.get(key)?.count ?? 0) + 1 });
+    const key = `${r.kind}|${r.length}`;
+    const name =
+      r.kind === 'fixed'
+        ? `Šatní tyč ovál 30 × 15, délka ${r.length} mm (2 držáky)`
+        : `Výsuvná šatní tyč, délka ${r.length} mm`;
+    const kind = r.kind === 'fixed' ? 'rail' : 'railPullout';
+    rows.set(key, { name, kind, length: r.length, count: (rows.get(key)?.count ?? 0) + 1 });
   }
   // Nastavitelná police leží na 4 kolících v řadě děr po 32 mm (připomínka uživatele – police 2).
   const pins = 4 * c.boards.filter((b) => b.role === 'shelfAdjustable').length;

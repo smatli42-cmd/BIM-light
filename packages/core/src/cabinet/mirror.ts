@@ -6,22 +6,25 @@ import { mirrorDim } from './dim-keep.ts';
 import type { GridPath } from '../panel-grid/types.ts';
 import { cabinetBox } from './frame.ts';
 import { rebuildCabinet, spacesOf } from './spaces.ts';
+import type { FrontNode } from './front-grid.ts';
 import type { Board, Cabinet, SpaceNode } from './types.ts';
 
 /** Strom přihrádek v zrcadle (levá ↔ pravá). */
-export function mirrorSpaces(n: SpaceNode): SpaceNode {
+export function mirrorSpaces<N extends SpaceNode | FrontNode>(n: N): N {
   if (n.kind !== 'split') {
     if (n.front !== 'door') return n;
     return { ...n, hinge: (n.hinge ?? 'left') === 'left' ? 'right' : 'left' };
   }
-  const children = n.children.map(mirrorSpaces);
-  return n.dir === 'cols'
-    ? { ...n, children: [...children].reverse(), sizes: [...n.sizes].reverse() }
-    : { ...n, children };
+  const children = (n.children as N[]).map((x) => mirrorSpaces(x));
+  return (
+    n.dir === 'cols'
+      ? { ...n, children: [...children].reverse(), sizes: [...n.sizes].reverse() }
+      : { ...n, children }
+  ) as N;
 }
 
 /** Cesta přihrádky v zrcadleném stromu (n = původní strom). */
-function mirrorPath(n: SpaceNode, path: GridPath): number[] {
+function mirrorPath(n: SpaceNode | FrontNode, path: GridPath): number[] {
   const [i, ...rest] = path;
   if (i === undefined || n.kind !== 'split') return [];
   const child = n.children[i];
@@ -29,21 +32,22 @@ function mirrorPath(n: SpaceNode, path: GridPath): number[] {
   return child ? [j, ...mirrorPath(child, rest)] : [j];
 }
 
-function nodeOf(n: SpaceNode, path: readonly number[]): SpaceNode | undefined {
-  let cur: SpaceNode | undefined = n;
+function nodeOf(n: SpaceNode | FrontNode, path: readonly number[]): SpaceNode | FrontNode | undefined {
+  let cur: SpaceNode | FrontNode | undefined = n;
   for (const i of path) cur = cur?.kind === 'split' ? cur.children[i] : undefined;
   return cur;
 }
 
 /** Klíč dílce `<druh>:<přihrádka>:<pořadí>…` po zrcadlení (pár dvířek a příčky sloupců v opačném pořadí). */
-export function mirrorGen(root: SpaceNode, gen: string): string {
+export function mirrorGen(spaces: SpaceNode, gen: string, faces?: FrontNode): string {
   const m = /^([a-z]+):([^:]+):(\d+)(.*)$/i.exec(gen);
   if (!m) return gen;
   const [, kind, k, idx, tail] = m as unknown as [string, string, string, string, string];
+  const root = kind === 'face' && faces ? faces : spaces;
   const path = k === 'r' ? [] : k.split('.').map(Number);
   const node = nodeOf(root, path);
   let i = Number(idx);
-  if (kind === 'front' && node?.kind !== 'split' && node?.front === 'doors') i = 1 - i;
+  if ((kind === 'front' || kind === 'face') && node?.kind !== 'split' && node?.front === 'doors') i = 1 - i;
   if (kind === 'bar' && node?.kind === 'split' && node.dir === 'cols') i = node.children.length - 2 - i;
   const mk = mirrorPath(root, path).join('.') || 'r';
   return `${kind}:${mk}:${i}${tail}`;
@@ -65,9 +69,10 @@ export function mirroredCabinet(c: Cabinet, boards: readonly Board[]): Cabinet {
   };
   if (!c.corpus) return out;
   const root = spacesOf(c);
-  const gen = (g: string) => mirrorGen(root, g);
+  const gen = (g: string) => mirrorGen(root, g, c.fronts);
   const renamed: Cabinet = {
     ...out,
+    ...(c.fronts && { fronts: mirrorSpaces(c.fronts) }),
     boards: boards.map((b) => (b.gen ? { ...b, gen: gen(b.gen) } : b)),
     ...(c.removed && { removed: c.removed.map(gen) }),
   };

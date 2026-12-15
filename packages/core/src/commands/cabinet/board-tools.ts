@@ -11,6 +11,7 @@ import {
   splitBoardAt,
 } from '../../cabinet/face-tool.ts';
 import { dimsAfterSplit } from '../../cabinet/dim-keep.ts';
+import { faceEdgeTree } from '../../cabinet/front-edge.ts';
 import { boardBox, boardFromBox, type LocalBox } from '../../cabinet/frame.ts';
 import { ROLE_NAMES } from '../../cabinet/roles.ts';
 import { nextBoardId } from '../../cabinet/spaces.ts';
@@ -19,6 +20,7 @@ import type { Id } from '../../ids/index.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { cabinetAddBoard, cabinetSetBoard } from './boards.ts';
+import { changeFronts } from './front-grid.ts';
 import { cabinetOf, GROUP, putCabinet, ROLE_ENUM } from './shared.ts';
 
 const SIZE = { x: 'dx', y: 'dy', z: 'dz' } as const;
@@ -38,7 +40,8 @@ export const cabinetSetBoardEdge = defineCommand<{
   label: 'Posunout hranu dílce',
   description:
     'Tah hrany dílce: hrana edge dílce boardId jde na souřadnici value (mm v lokální soustavě skříně), ' +
-    'protější hrana stojí (dílec se prodlouží / zkrátí). Vygenerovaný dílec se zamkne.',
+    'protější hrana stojí (dílec se prodlouží / zkrátí). Vygenerovaný dílec se zamkne. Čelo nezávislých ' +
+    'čel posune spáru dělení čel (soused se zmenší, vnitřek stojí).',
   group: GROUP,
   params: S.object({ cabinetId: S.id, boardId: { type: 'string' }, edge: EDGE, value: S.number('mm') }, [
     'cabinetId',
@@ -49,6 +52,10 @@ export const cabinetSetBoardEdge = defineCommand<{
   run(model, { cabinetId, boardId, edge, value }, ctx) {
     const c = cabinetOf(model, cabinetId);
     const b = c.boards.find((x) => x.id === boardId) ?? fail('not-found', `Dílec ${boardId} ve skříni není`);
+    // Čelo z mřížky nezávislých čel (A2): posune spáru dělení čel, dílec zůstane bez zámku.
+    const face = faceEdgeTree(c, boardId, edge, value);
+    if (typeof face === 'string') fail('invalid', face);
+    if (face) return changeFronts(model, cabinetId, () => face);
     const a = edge[0] as LocalAxis;
     const k = boardBox(b);
     const [lo, hi] = boxRange(k, a);

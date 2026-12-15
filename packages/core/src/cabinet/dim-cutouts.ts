@@ -5,6 +5,7 @@
 import type { Cutout } from '../cutout/types.ts';
 import type { DimAnchor, LocalAxis } from './dim-anchors.ts';
 import { boardBox, type LocalBox } from './frame.ts';
+import { cabinetRails, isRailId, railBox } from './rails.ts';
 import type { Board, BoardOrientation, Cabinet } from './types.ts';
 
 /** Osy roviny dílce v soustavě skříně: [u po délce, v po šířce]. */
@@ -41,6 +42,10 @@ export function cutoutBox(b: Board, cu: Cutout): LocalBox | null {
 
 /** Kvádr, na který odkaz míří (dílec nebo jeho výřez); null = už ve skříni není. */
 export function anchorBox(c: Cabinet, a: DimAnchor): LocalBox | null {
+  if (isRailId(a.board)) {
+    const k = railBox(c, a.board);
+    return k && a.axis ? axisBox(k) : k;
+  }
   const b = c.boards.find((x) => x.id === a.board);
   if (!b) return null;
   if (!a.cutout) return boardBox(b);
@@ -53,7 +58,19 @@ export const anchorKey = (a: Pick<DimAnchor, 'board' | 'cutout'>): string =>
   a.cutout ? `${a.board}#${a.cutout}` : a.board;
 
 /** Kótovatelné kvádry skříně: dílce a jejich ruční výřezy. */
-export function anchorTargets(c: Cabinet): { board: string; cutout?: string; box: LocalBox }[] {
+/** Kvádr tyče sražený na osu (výška osy). */
+const axisBox = (k: LocalBox): LocalBox => ({ ...k, z: k.z + k.dz / 2, dz: 0 });
+
+/** Kótovatelné kvádry skříně: dílce, jejich ruční výřezy a šatní tyče (líce i osa, A2). */
+export function anchorTargets(c: Cabinet): { board: string; cutout?: string; axis?: true; box: LocalBox }[] {
+  const rails = cabinetRails(c).flatMap((r) => [
+    { board: r.id, box: r.box },
+    { board: r.id, axis: true as const, box: axisBox(r.box) },
+  ]);
+  return [...anchorBoards(c), ...rails];
+}
+
+function anchorBoards(c: Cabinet): { board: string; cutout?: string; box: LocalBox }[] {
   return c.boards.flatMap((b) => [
     { board: b.id, box: boardBox(b) },
     ...(b.cutouts ?? []).flatMap((cu) => {

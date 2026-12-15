@@ -5,8 +5,9 @@ import type { OwnBar } from './bars.ts';
 import type { GridRect } from '../panel-grid/types.ts';
 import { DOOR_GAP, type Ctx, type Thick } from './corpus.ts';
 import { drawerFronts } from './drawers.ts';
+import type { FrontCell } from './front-grid.ts';
 import type { Gen } from './spaces.ts';
-import type { Board, CabinetSpace, CorpusParams, DoorOverlay, SpaceNode } from './types.ts';
+import type { CabinetSpace, CorpusParams, DoorOverlay } from './types.ts';
 
 const EPS = 0.5;
 
@@ -19,13 +20,13 @@ export function innerRect(p: CorpusParams, t: Thick): GridRect {
 export const key = (path: readonly number[]) => path.join('.') || 'r';
 
 /** Druh pantu čela přihrádky (chybí = naložený). */
-export const overlayOf = (sp: CabinetSpace): DoorOverlay => sp.overlay ?? 'full';
+export const overlayOf = (sp: Pick<CabinetSpace, 'overlay'>): DoorOverlay => sp.overlay ?? 'full';
 
 type Panels = readonly LaidPanel<CabinetSpace>[];
 const across = (lo: number, hi: number, a: number, b: number) => lo < b - EPS && hi > a + EPS;
 
 /** Hrana čela na kraji korpusu: naložený přes celý bok, polonaložený přes půl, vložený mezi boky se spárou. */
-function outer(edge: number, s: number, dir: 1 | -1, mode: DoorOverlay): number {
+export function outerEdge(edge: number, s: number, dir: 1 | -1, mode: DoorOverlay): number {
   if (mode === 'full') return edge;
   return edge + dir * (mode === 'half' ? s / 2 : s + DOOR_GAP);
 }
@@ -78,22 +79,29 @@ export function frontRect(
   const mode = overlayOf(sp);
   const side = (dir: 'cols' | 'rows', at: number, sd: 1 | -1) => inner(r, dir, at, sd, mode, bars, panels);
   return {
-    x0: r.x0 <= box.x0 + EPS ? outer(0, s, 1, mode) : side('cols', r.x0, -1),
-    x1: r.x1 >= box.x1 - EPS ? outer(p.width, s, -1, mode) : side('cols', r.x1, 1),
-    z0: r.z0 <= box.z0 + EPS ? outer(p.plinth, s, 1, mode) : side('rows', r.z0, -1),
-    z1: r.z1 >= box.z1 - EPS ? outer(p.height, s, -1, mode) : side('rows', r.z1, 1),
+    x0: r.x0 <= box.x0 + EPS ? outerEdge(0, s, 1, mode) : side('cols', r.x0, -1),
+    x1: r.x1 >= box.x1 - EPS ? outerEdge(p.width, s, -1, mode) : side('cols', r.x1, 1),
+    z0: r.z0 <= box.z0 + EPS ? outerEdge(p.plinth, s, 1, mode) : side('rows', r.z0, -1),
+    z1: r.z1 >= box.z1 - EPS ? outerEdge(p.height, s, -1, mode) : side('rows', r.z1, 1),
   };
 }
 
 /** Líc čela od čela skříně (y): naložené před korpusem, vložené v otvoru korpusu. */
-export const frontY = (ctx: Ctx, sp: CabinetSpace, thick: number) =>
+export const frontY = (ctx: Ctx, sp: Pick<CabinetSpace, 'overlay'>, thick: number) =>
   overlayOf(sp) === 'inset' ? ctx.y0 : Math.max(0, ctx.y0 - thick);
 
-export function fronts(ctx: Ctx, path: readonly number[], sp: CabinetSpace, fr: GridRect): Gen[] {
+/** Dílce čela; `prefix` = druh klíče (`front` čelo přihrádky, `face` pole nezávislých čel, front-grid.ts). */
+export function fronts(
+  ctx: Ctx,
+  path: readonly number[],
+  sp: FrontCell,
+  fr: GridRect,
+  prefix = 'front',
+): Gen[] {
   const { t } = ctx;
   const overlay = overlayOf(sp);
   const base = { orientation: 'front' as const, z: fr.z0, width: fr.z1 - fr.z0, overlay };
-  const gen = (i: number) => `front:${key(path)}:${i}`;
+  const gen = (i: number) => `${prefix}:${key(path)}:${i}`;
   const w = fr.x1 - fr.x0;
   if (sp.front === 'drawers') return drawerFronts(ctx, gen, sp, fr);
   if (sp.front === 'filler')
@@ -132,16 +140,4 @@ export function frontSpacePath(b: { readonly gen?: string }): number[] | null {
   const m = /^front:([^:]+):\d+$/.exec(b.gen ?? '');
   if (!m) return null;
   return m[1] === 'r' ? [] : (m[1] as string).split('.').map(Number);
-}
-
-/**
- * Sklopné čelo spotřebiče (S2): integrované čelo přihrádky bez strany závěsu (myčka) – v půdorysu bez oblouku,
- * v pohledu značka vrcholem nahoru. Dvířka bez závěsu jinde se kreslí jako dřív (závěs vlevo).
- */
-export function tiltFront(spaces: SpaceNode | undefined, b: Board): boolean {
-  if (b.role !== 'door' || b.hinge || !spaces) return false;
-  const path = frontSpacePath(b);
-  let n: SpaceNode | undefined = spaces;
-  for (const i of path ?? [-1]) n = n?.kind === 'split' ? n.children[i] : undefined;
-  return n?.kind === 'panel' && n.front === 'integrated';
 }

@@ -73,7 +73,7 @@ export const CABINET_TEMPLATES: readonly CabinetTemplate[] = [
       [
         sp('doors'),
         split('cols', [
-          sp('door', { hinge: 'left', rail: true }),
+          sp('door', { hinge: 'left', rails: [{ id: 't1', kind: 'fixed' }] }),
           sp('door', { hinge: 'right', shelves: 5 }),
         ]),
       ],

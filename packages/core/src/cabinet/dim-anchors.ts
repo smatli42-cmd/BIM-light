@@ -16,6 +16,8 @@ export interface DimAnchor {
   readonly board: string;
   readonly edge: BoxEdge;
   readonly cutout?: string;
+  /** Osa kvádru po ose hrany (šatní tyč, atyp A2): hodnota = střed místo líce. */
+  readonly axis?: true;
 }
 
 /** Lokální osy pohledu: [vodorovná, svislá] (čelo x, z; řez y, z; půdorys x, y). */
@@ -121,13 +123,15 @@ export function anchorAt(
   const { along, cross } = dimAxes(view, h);
   const [va, vc] = h ? [p.x, p.y] : [p.y, p.x];
   const hits: { a: DimAnchor; span: number }[] = [];
-  for (const { board, cutout, box: k } of anchorTargets(c)) {
+  for (const { board, cutout, axis, box: k } of anchorTargets(c)) {
     const [lo, hi] = boxRange(k, cross);
     if (vc < lo - 0.5 || vc > hi + 0.5) continue;
-    for (const end of ['0', '1'] as const) {
+    if (axis && along !== 'z') continue;
+    for (const end of axis ? (['0'] as const) : (['0', '1'] as const)) {
       const edge = `${along}${end}` as BoxEdge;
       if (Math.abs(edgeValue(k, edge) - va) > 0.5) continue;
-      hits.push({ a: cutout ? { board, edge, cutout } : { board, edge }, span: hi - lo });
+      const a = cutout ? { board, edge, cutout } : axis ? { board, edge, axis } : { board, edge };
+      hits.push({ a, span: hi - lo });
     }
   }
   const own = hits.find((x) => anchorKey(x.a) === hint);

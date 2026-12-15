@@ -276,8 +276,8 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
     expect(parts?.fittings.some((x) => x.name.startsWith('Kolík police'))).toBe(true);
     // E3: šatní tyč v levé přihrádce – v přihrádkách i v kování.
     c.ai.call('cabinet.setSpace', { cabinetId: id, path: [0], rail: true });
-    const withRail = c.ai.call<{ spaces: { rail: boolean }[] }>('cabinet.spaces', { cabinetId: id });
-    expect(withRail.spaces[0]?.rail).toBe(true);
+    const withRail = c.ai.call<{ spaces: { rails: unknown[] }[] }>('cabinet.spaces', { cabinetId: id });
+    expect(withRail.spaces[0]?.rails).toHaveLength(1);
     // E3: dekor – čela ořech, celá skříň pak antracit.
     c.ai.call('cabinet.paint', { cabinetId: id, decor: 'ltd-walnut', target: 'fronts' });
     const [painted] = c.ai.call<{ roles: Record<string, { decor: string }> }[]>('cabinet.list', {

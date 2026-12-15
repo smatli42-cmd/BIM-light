@@ -303,6 +303,9 @@ const STEPS: Migrations = {
   // 108 → 109 (vývojová fáze, bez převodu): řídicí kóty atypu A1 – `CabinetDim.anchors` (odkaz bodu na hranu
   // dílce) a `CabinetDim.locked` (zámek úseku); obojí volitelné.
   108: (data) => data,
+  // 109 → 110 (vývojová fáze, bez převodu): atyp A2 – šatní tyče `CabinetSpace.rails` místo `rail` (stará
+  // tyč se ztratí) a nezávislá čela `Cabinet.fronts`; obojí volitelné.
+  109: (data) => data,
 };
 
 /**

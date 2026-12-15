@@ -6,11 +6,15 @@ import { fillerBoards } from './fillers.ts';
 import { followCorpus } from './follow.ts';
 import { layoutGrid, type GridLayout } from '../panel-grid/layout.ts';
 import { bars, twin } from './bars.ts';
-import type { GridRect, GridSplit } from '../panel-grid/types.ts';
-import { carcass, plinth, plinthFace, SHELF_SETBACK, type Ctx, type Thick } from './corpus.ts';
+import type { GridRect } from '../panel-grid/types.ts';
+import { carcass, plinth, plinthFace, type Ctx, type Thick } from './corpus.ts';
 import { drawerBoxes, drawerBoxProblem, drawerCount } from './drawers.ts';
+import { hasFront, type FrontNode } from './front-grid.ts';
+import { faceFronts, faceInside } from './front-inside.ts';
 import { roleThickness } from './roles.ts';
-import { frontRect, fronts, innerRect, overlayOf } from './fronts.ts';
+import { frontRect, fronts, innerRect } from './fronts.ts';
+import { shelves } from './shelves-gen.ts';
+import { toAxis } from './grid-axis.ts';
 
 export { innerRect };
 import type { Board, BoardRole, Cabinet, CabinetSpace, CorpusParams, RoleSpec, SpaceNode } from './types.ts';
@@ -24,42 +28,6 @@ export function spacesFromCorpus(p: CorpusParams): CabinetSpace {
   return { kind: 'panel', shelves: p.shelves, front, ...(p.doors === 1 && { hinge: p.hinge ?? 'left' }) };
 }
 
-/** Má některá přihrádka naložené čelo? (Korpus pak stojí za čely – čelo korpusu y0 = tloušťka dvířek.) */
-const hasFront = (n: SpaceNode): boolean =>
-  n.kind === 'panel' ? n.front !== 'none' && n.overlay !== 'inset' : n.children.some(hasFront);
-
-/**
- * Velikosti dílů ve skříni jsou světlosti (truhlář měří mezi deskami): rovnoměrné díly mají stejnou
- * světlost. Mřížka polí měří osa k ose – strom se před rozložením převede na osové velikosti.
- */
-function toAxis(
-  n: SpaceNode,
-  len: (r: GridRect, cols: boolean) => number,
-  r: GridRect,
-  bar: number,
-): SpaceNode {
-  if (n.kind === 'panel') return n;
-  const sp = n as GridSplit<CabinetSpace>;
-  const b = sp.double !== undefined ? 2 * bar + sp.double : (sp.bar ?? bar);
-  const cols = sp.dir === 'cols';
-  const count = sp.children.length;
-  const free = Math.max(0, len(r, cols) - (count - 1) * b);
-  const fixed = sp.sizes.reduce<number>((a, v) => a + (v ?? 0), 0);
-  const flex = sp.sizes.filter((v) => v == null).length;
-  const scale = fixed > free || (!flex && fixed > 0) ? free / fixed : 1;
-  const rest = flex ? Math.max(0, free - fixed * scale) / flex : 0;
-  const clear = sp.sizes.map((v) => (v == null ? rest : v * scale));
-  let at = cols ? r.x0 : r.z1;
-  const children = sp.children.map((c, i) => {
-    const w = clear[i] as number;
-    const cr = cols ? { ...r, x0: at, x1: at + w } : { ...r, z0: at - w, z1: at };
-    at = cols ? at + w + b : at - w - b;
-    return toAxis(c, len, cr, bar);
-  });
-  const sizes = clear.map((w, i) => w + ((i > 0 ? 1 : 0) + (i < count - 1 ? 1 : 0)) * (b / 2));
-  return { ...sp, bar: b, sizes, children };
-}
-
 /** Rozložení přihrádek ve světlosti korpusu (sloupek / příčka = tloušťka korpusu). */
 export function layoutSpaces(p: CorpusParams, spaces: SpaceNode, t: Thick): GridLayout<CabinetSpace> {
   const rect = innerRect(p, t);
@@ -68,30 +36,6 @@ export function layoutSpaces(p: CorpusParams, spaces: SpaceNode, t: Thick): Grid
 }
 
 const key = (path: readonly number[]) => path.join('.') || 'r';
-
-function shelves(ctx: Ctx, path: readonly number[], r: GridRect, sp: CabinetSpace): Gen[] {
-  const { t, D } = ctx;
-  const n = sp.shelves;
-  // Za vloženým čelem police ustoupí o tloušťku čela (čelo stojí v otvoru korpusu).
-  const y0 =
-    ctx.y0 +
-    (sp.front !== 'none' && overlayOf(sp) === 'inset' ? t(sp.front === 'filler' ? 'filler' : 'door') : 0);
-  const st = t('shelfAdjustable');
-  const gap = (r.z1 - r.z0 - n * st) / (n + 1);
-  if (n <= 0 || gap <= 0) return [];
-  return Array.from({ length: n }, (_, i) => ({
-    role: 'shelfAdjustable' as const,
-    name: `police ${i + 1}`,
-    gen: `shelf:${key(path)}:${i}`,
-    orientation: 'flat' as const,
-    x: r.x0,
-    y: y0 + SHELF_SETBACK,
-    z: r.z0 + gap * (i + 1) + st * i,
-    length: r.x1 - r.x0,
-    width: D - t('back') - y0 - SHELF_SETBACK,
-    thickness: st,
-  }));
-}
 
 /** Vygenerované dílce (bez id): korpus, sokl, příčky a pevné police, nastavitelné police, čela. */
 /** Je dělení na cestě zdvojené (uložená vlastnost, ne odvozená z tloušťky)? */
@@ -105,19 +49,25 @@ function doubled(n: SpaceNode, path: readonly number[]): boolean {
  * Vygenerované dílce. `noBack` = záda smazaná (korpus bez zad, E4a): dno, strop, police a zásuvky jdou
  * do plné hloubky, bez mezery po zádech.
  */
-export function generateBoards(p: CorpusParams, spaces: SpaceNode, roles: Roles, noBack = false): Gen[] {
+export function generateBoards(
+  p: CorpusParams,
+  spaces: SpaceNode,
+  roles: Roles,
+  noBack = false,
+  faces?: FrontNode,
+): Gen[] {
   const t: Thick = (r) => (noBack && r === 'back' ? 0 : roleThickness(roles, r));
-  const base: Ctx = { p, t, y0: hasFront(spaces) ? t('door') : 0, D: p.depth };
-  const lay = layoutSpaces(p, spaces, t);
-  // Čela končí na své desce (u zdvojené na té své – připomínka uživatele 2026-12-11 / 8).
-  const own = lay.bars.flatMap((b) => twin(base, b, doubled(spaces, b.path)));
-  const fr = (x: (typeof lay.panels)[number]) => frontRect(base, x.panel, x.rect, own, lay.panels);
-  const inside = lay.panels.flatMap((x) =>
-    x.panel.front === 'drawers'
-      ? drawerBoxes(base, key(x.path), x.panel, x.rect, fr(x))
-      : shelves(base, x.path, x.rect, x.panel),
-  );
-  const front = lay.panels.flatMap((x) => fronts(base, x.path, x.panel, fr(x)));
+  const base: Ctx = { p, t, y0: hasFront(faces ?? spaces) ? t('door') : 0, D: p.depth };
+  const { lay, fr } = spaceFronts(base, spaces);
+  const face = faces && faceFronts(base, faces);
+  const inside = face
+    ? faceInside(base, lay.panels, face.cells)
+    : lay.panels.flatMap((x) =>
+        x.panel.front === 'drawers'
+          ? drawerBoxes(base, key(x.path), x.panel, x.rect, fr(x))
+          : shelves(base, x.path, x.rect, x.panel),
+      );
+  const front = face ? face.boards : lay.panels.flatMap((x) => fronts(base, x.path, x.panel, fr(x)));
   // Předsazený sokl: líc podle čel nad soklem (STAV-nabytek 83); boky pak případně stojí na soklu.
   const ctx: Ctx = p.plinthStyle === 'flush' ? { ...base, plinthY: plinthFace(base, front) } : base;
   return [
@@ -128,6 +78,14 @@ export function generateBoards(p: CorpusParams, spaces: SpaceNode, roles: Roles,
     ...inside,
     ...front,
   ];
+}
+
+/** Rozložení přihrádek a obrys čela každé přihrádky (čela končí na své desce, u zdvojené na té své). */
+export function spaceFronts(base: Ctx, spaces: SpaceNode) {
+  const lay = layoutSpaces(base.p, spaces, base.t);
+  const own = lay.bars.flatMap((b) => twin(base, b, doubled(spaces, b.path)));
+  const fr = (x: (typeof lay.panels)[number]) => frontRect(base, x.panel, x.rect, own, lay.panels);
+  return { lay, fr };
 }
 
 /** Název a vlastní materiál dílce se přestavbou nemění (nezamykají ho), dokud má dílec tutéž roli. */
@@ -194,12 +152,12 @@ export function rebuildCabinet(
   // Zamčené dílce se při změně rozměrů nebo tloušťky korpusu posunou a natáhnou s ním (follow.ts).
   const noBack = (c.removed ?? []).includes('back');
   const gen = {
-    from: (p: CorpusParams, s: SpaceNode) => generateBoards(p, s, fromRoles, noBack),
-    to: (p: CorpusParams, s: SpaceNode) => generateBoards(p, s, c.roles, noBack),
+    from: (p: CorpusParams, s: SpaceNode) => generateBoards(p, s, fromRoles, noBack, c.fronts),
+    to: (p: CorpusParams, s: SpaceNode) => generateBoards(p, s, c.roles, noBack, c.fronts),
     rolesChanged: fromRoles !== c.roles,
   };
   const old = c.spaces ? followCorpus(was, c.corpus, corpus, spaces, gen) : was;
-  const boards = buildBoards(corpus, spaces, c.roles, old, new Set(c.removed ?? []));
+  const boards = buildBoards(corpus, spaces, c.roles, old, new Set(c.removed ?? []), c.fronts);
   return { ...c, corpus, spaces, boards };
 }
 
@@ -220,10 +178,11 @@ export function buildBoards(
   roles: Roles,
   old: readonly Board[],
   removed: ReadonlySet<string> = new Set(),
+  faces?: FrontNode,
 ): Board[] {
   const byGen = new Map(old.filter((b) => b.gen).map((b) => [b.gen as string, b]));
   const out: Board[] = [];
-  const fresh = generateBoards(p, spaces, roles, removed.has('back')).filter(
+  const fresh = generateBoards(p, spaces, roles, removed.has('back'), faces).filter(
     (g) => !removed.has(g.gen as string),
   );
   const taken = [...old];

@@ -59,6 +59,7 @@ const ANCHORS: JsonSchema = {
           board: { type: 'string' },
           edge: S.enumOf(BOX_EDGES, 'hrana dílce'),
           cutout: { type: 'string', description: 'výřez (otvor) v dílci – odkaz na jeho hranu' },
+          axis: { type: 'boolean', description: 'true = osa (šatní tyč rail:<přihrádka>:<tyč>, edge z0)' },
         },
         ['board', 'edge'],
       ),
@@ -68,7 +69,7 @@ const ANCHORS: JsonSchema = {
   description:
     'řídicí kóta: odkaz bodu na hranu dílce po bodech {board: id dílce, edge: x0 / x1 / y0 / y1 / z0 / z1 = ' +
     'levá / pravá, přední / zadní, spodní / horní plocha, cutout: id výřezu = hrana otvoru v dílci}; ' +
-    'null = volný bod',
+    'šatní tyč: board = rail:<přihrádka>:<tyč> (cabinet.spaces), axis: true = osa tyče; null = volný bod',
 };
 
 /** Odkazy bodů: zadané (kontrola dílce a osy), attach = najít podle bodů, jinak žádné. */
@@ -88,7 +89,14 @@ function anchorsOf(
     if (a.edge[0] !== along) fail('invalid-params', `anchors: kóta měří po ose ${along}, hrana ${a.edge} ne`);
   }
   return given.map((a) =>
-    a ? { board: a.board, edge: a.edge, ...(a.cutout && { cutout: a.cutout }) } : null,
+    a
+      ? {
+          board: a.board,
+          edge: a.edge,
+          ...(a.cutout && { cutout: a.cutout }),
+          ...(a.axis && { axis: true as const }),
+        }
+      : null,
   );
 }
 

@@ -3,7 +3,7 @@
 // Skříň se kreslí vždy jako pohled shora, rovina řezu ji neprořízne (Rozhodl Code 3, Revit: nábytek se
 // v půdorysu neřeže). Pera a typy čar jen z položek kresby (funkce grafiky, základ 11).
 import { hingeEdges, isFront } from './roles.ts';
-import { tiltFront } from './fronts.ts';
+import { tiltFront } from './front-grid.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { mul, type Vec2 } from '../geometry/index.ts';
 import { swingMark } from '../geometry/swing.ts';
@@ -76,7 +76,7 @@ export function drawCabinetPlan(
   const swing = gx.item('cabinet.opening')?.stroke;
   // Čelo spotřebiče bez strany závěsu (sklopné, S2) v půdorysu oblouk nemá.
   if (swing)
-    for (const d of doors.filter((x) => !tiltFront(c.spaces, x)))
+    for (const d of doors.filter((x) => !tiltFront(c, x)))
       out.push({
         kind: 'line',
         points: doorSwing(f, d),

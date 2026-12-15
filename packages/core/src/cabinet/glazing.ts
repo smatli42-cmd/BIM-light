@@ -2,12 +2,10 @@
 // a úchytka – platí pro všechna dvířka přihrádky). Rámová: svislé a vodorovné vlysy zvlášť (pokyn uživatele),
 // sklo v drážce 8 mm; celoskleněná: dvířka jsou sklo 6 mm na závěsech na sklo. Dílec dvířek zůstává jeden
 // (výběr, pant, úchytka); tělesa, kresba a legenda ho rozpadnou na vlysy a sklo.
-import { nodeAt } from '../panel-grid/edit.ts';
 import type { Id } from '../ids/index.ts';
 import { boardBox, type LocalBox } from './frame.ts';
-import { frontSpacePath } from './fronts.ts';
-import { spacesOf } from './spaces.ts';
-import type { Board, Cabinet, CabinetSpace } from './types.ts';
+import { frontCellOf } from './front-grid.ts';
+import type { Board, Cabinet } from './types.ts';
 
 export type GlassKind = 'clear' | 'satin' | 'smoked' | 'reflective';
 export const GLASS_KINDS: readonly GlassKind[] = ['clear', 'satin', 'smoked', 'reflective'];
@@ -58,14 +56,7 @@ export const GLASS_GROOVE = 8;
 /** Prosklení dvířek (jen dvířka v přihrádce s `glazing`). */
 export function glazingOf(c: Cabinet, b: Board): CabinetGlazing | null {
   if (b.role !== 'door') return null;
-  const path = frontSpacePath(b);
-  if (!path) return null;
-  try {
-    const n = nodeAt(spacesOf(c), path);
-    return n.kind === 'panel' ? ((n as CabinetSpace).glazing ?? null) : null;
-  } catch {
-    return null;
-  }
+  return frontCellOf(c, b)?.glazing ?? null;
 }
 
 /** Kus prosklených dvířek: vlys (svislý, vodorovný) nebo sklo. */

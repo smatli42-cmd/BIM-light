@@ -4,7 +4,7 @@
 // Značky: úhlopříčky otevírání na čele dvířek (vrchol na straně závěsů, ČSN 01 3420 jako u oken) a dílce
 // schované za dvířky čárkovaně. Pera a typy čar z položek kresby (funkce grafiky).
 import { hingeEdges, isFront } from './roles.ts';
-import { tiltFront } from './fronts.ts';
+import { tiltFront } from './front-grid.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
@@ -148,7 +148,7 @@ function doorMarks(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): P
       return [mark([pt(ul, l[0]), pt(ur, r[1])]), mark([pt(ul, l[1]), pt(ur, r[0])])];
     }
     // Čelo spotřebiče bez strany závěsu (myčka, S2) je sklopné: čáry z dolních rohů, vrchol nahoře uprostřed.
-    if (tiltFront(c.spaces, b)) {
+    if (tiltFront(c, b)) {
       const [l, r] = [zAt(ul), zAt(ur)];
       const top = zAt((ul + ur) / 2);
       return [mark([pt(ul, l[0]), pt((ul + ur) / 2, top[1]), pt(ur, r[0])])];

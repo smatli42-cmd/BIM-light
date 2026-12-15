@@ -4,7 +4,7 @@
 // na straně úchytky (po 10 mm, přichycení k výchozím 40). free = po 1 mm bez přichycení.
 import type { Vec2 } from '../geometry/index.ts';
 import { boardBox } from './frame.ts';
-import { frontSpacePath } from './fronts.ts';
+import { frontCellRef } from './front-grid.ts';
 import { cabinetHandles } from './handles.ts';
 import { hingeEdges } from './roles.ts';
 import type { Cabinet } from './types.ts';
@@ -13,6 +13,8 @@ export interface HandleDrag {
   readonly params: {
     readonly cabinetId: string;
     readonly path: readonly number[];
+    /** Pole nezávislých čel (A2), ne přihrádka. */
+    readonly fronts?: true;
     readonly place: 'top' | 'middle' | 'bottom';
     readonly edge?: number;
     readonly side?: number;
@@ -33,7 +35,8 @@ export function handleDrag(
 ): HandleDrag | null {
   const b = c.boards.find((x) => x.id === frontId);
   const h = cabinetHandles(c).find((x) => x.frontId === frontId);
-  const path = b && frontSpacePath(b);
+  const ref = b && frontCellRef(b);
+  const path = ref?.path;
   if (!b || !h?.box || !path || h.kind === 'edge') return null;
   const k = boardBox(b);
   const mid = k.z + k.dz / 2;
@@ -56,6 +59,7 @@ export function handleDrag(
     params: {
       cabinetId: c.id,
       path,
+      ...(ref.grid === 'fronts' && { fronts: true as const }),
       place,
       ...(edge !== undefined && { edge }),
       ...(side !== undefined && { side }),

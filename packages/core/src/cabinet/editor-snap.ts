@@ -7,11 +7,12 @@ import type { Model } from '../model/types.ts';
 import { boxRange, chainHorizontal, dimAxes, edgeValue, resolveDimPoints, VIEW_AXES } from './dim-anchors.ts';
 import { anchorBox, anchorKey, anchorTargets } from './dim-cutouts.ts';
 import { editorBoardRects } from './editor-view.ts';
+import { cabinetRails } from './rails.ts';
 import { boardBox, boxOutline, cabinetFrame, type LocalBox } from './frame.ts';
 import type { Cabinet, CabinetDim, CabinetDimView } from './types.ts';
 import { viewMap } from './user-dims.ts';
 
-type Ring = { readonly key: string; readonly hole: boolean; readonly ring: Vec2[] };
+type Ring = { readonly key: string; readonly hole: boolean; readonly extra?: boolean; readonly ring: Vec2[] };
 
 /** Druh přichycení (značka a popisek). */
 export type EditorSnapKind = 'corner' | 'mid' | 'edge';
@@ -58,8 +59,13 @@ function rings(m: Model, c: Cabinet, view: CabinetDimView): Ring[] {
     const holes = anchorTargets(c).flatMap((t) =>
       t.cutout ? [{ key: anchorKey(t), hole: true, ring: boxRing(m, c, view, t.box) }] : [],
     );
+    // Šatní tyče (A2): obrys a osa – kóta k ose tyče je řídicí (dim-cutouts.ts).
+    const rails = cabinetRails(c).flatMap((r) => [
+      { key: r.id, hole: false, extra: true, ring: boxRing(m, c, view, r.box) },
+      { key: r.id, hole: false, extra: true, ring: boxRing(m, c, view, { ...r.box, z: r.z, dz: 0 }) },
+    ]);
     // Otvory až za dílci: při stejné vzdálenosti vyhraje otvor (hrana otvoru na hraně dílce).
-    hit = [...boards, ...holes];
+    hit = [...boards, ...holes, ...rails];
     byKey.set(k, hit);
   }
   return hit;
