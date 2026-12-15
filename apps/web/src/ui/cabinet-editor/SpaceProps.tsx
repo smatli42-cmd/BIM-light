@@ -6,11 +6,13 @@ import {
   laidSpaces,
   nodeAt,
   OVERLAY_NAMES,
+  RAIL_KIND_NAMES,
   spacesOf,
   type Cabinet,
   type GridPath,
   type GridSplit,
 } from '@bim-light/core';
+import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num, Pick } from '../stair/StairFields.tsx';
@@ -59,6 +61,29 @@ function DrawerDepth({ s, c, path }: { s: Session; c: Cabinet; path: GridPath })
       items={items}
       on={(v) => s.run('cabinet.setSpace', { cabinetId: c.id, path, drawerDepth: v ? Number(v) : null })}
     />
+  );
+}
+
+/** Šatní tyče přihrádky (A2, za přepínačem atyp-a2): počet, přidat pevnou / výsuvnou; úpravy po výběru tyče. */
+function Rails({ s, c, path }: { s: Session; c: Cabinet; path: GridPath }) {
+  const sp = laidSpaces(c).spaces.find((x) => x.path.join() === path.join())?.panel;
+  if (!sp || !flag('atyp-a2')) return null;
+  const list = sp.rails ?? [];
+  const add = (kind: 'fixed' | 'pullout') =>
+    s.run('cabinet.setRails', { cabinetId: c.id, path, rails: [...list, { kind }] });
+  const names = list.map((t) => RAIL_KIND_NAMES[t.kind]).join(', ');
+  return (
+    <Section title="Šatní tyče" info="Výšku tyče změníte tahem v pohledu, kótou nebo po výběru tyče.">
+      <p class="hint" data-testid="space-rails">
+        {list.length ? `Tyče: ${names}` : 'Bez tyče'}
+      </p>
+      <button data-testid="space-rail-fixed" onClick={() => add('fixed')}>
+        + Pevná tyč
+      </button>
+      <button data-testid="space-rail-pullout" onClick={() => add('pullout')}>
+        + Výsuvná tyč
+      </button>
+    </Section>
   );
 }
 
@@ -112,6 +137,7 @@ export function SpaceProps({ s, c, paths }: { s: Session; c: Cabinet; paths: rea
       {leaf && <HandlePlace s={s} c={c} path={first} />}
       {leaf && <GlazingProps s={s} c={c} path={first} />}
       {leaf && <SpaceAppliance s={s} c={c} path={first} />}
+      {leaf && <Rails s={s} c={c} path={first} />}
       <Size s={s} c={c} path={first} />
     </div>
   );

@@ -35,7 +35,7 @@ function marks(r: GridRect, p: CabinetSpace, y: (z: number) => number, k: number
     const n = p.drawers ?? 3;
     for (let i = 1; i < n; i++) out.push(`M${x0} ${y0 + ((y1 - y0) * i) / n}H${x1}`);
   }
-  if (p.rail) out.push(`M${x0 + 2} ${y0 + 4}H${x1 - 2}`);
+  if (p.rails?.length) out.push(`M${x0 + 2} ${y0 + 4}H${x1 - 2}`);
   return out;
 }
 

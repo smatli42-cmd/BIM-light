@@ -56,7 +56,7 @@ export function doorLeaf(s: Session, c: Cabinet, less = false) {
 
 /** Šatní tyč: klik ji přidá (jednu na přihrádku), Shift + klik ji ubere. */
 export function rail(s: Session, c: Cabinet, less = false) {
-  const paths = leaves(c).filter((p) => !!spaceAt(c, p)?.rail === less);
+  const paths = leaves(c).filter((p) => !!spaceAt(c, p)?.rails?.length === less);
   each(s, 'Šatní tyč', paths, (path) => s.run('cabinet.setSpace', { cabinetId: c.id, path, rail: !less }));
 }
 

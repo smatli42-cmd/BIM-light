@@ -9,7 +9,6 @@ import {
   FITTING_PREFIX,
   laidSpaces,
   nodeAt,
-  railPath,
   spacesOf,
   type Cabinet,
   type CabinetHandleKind,
@@ -18,6 +17,7 @@ import {
 import { pickBoard, pickedBoardsOf, pickedSpacesOf, pickSpaces } from '../../session/cabinet-board.ts';
 import { deletePickedAutoDims } from '../../session/cabinet-auto-dims.ts';
 import { deletePickedDim } from '../../session/cabinet-dim-tool.ts';
+import { railsWith } from './rail-drag.ts';
 import type { Session } from '../../session/session.ts';
 
 /** Vybrané přihrádky; nic nevybráno (ani dílec) = celá skříň. */
@@ -134,7 +134,7 @@ export function remove(s: Session, c: Cabinet) {
     const fits = picked.filter(isFittingId).map((id) => id.slice(FITTING_PREFIX.length));
     const boards = picked.filter((id) => !isRailId(id) && !isFittingId(id));
     const mark = s.editor.mark();
-    for (const id of rails) s.run('cabinet.setSpace', { cabinetId: c.id, path: railPath(id), rail: false });
+    for (const id of rails) s.run('cabinet.setRails', railsWith(s, c.id, id, null));
     if (fits.length) s.run('cabinet.removeFitting', { cabinetId: c.id, fittingIds: fits });
     const r = boards.length
       ? s.run('cabinet.deleteBoards', { cabinetId: c.id, boardIds: boards })
