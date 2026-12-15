@@ -8,7 +8,7 @@ import { tiltFront } from './fronts.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import { unionAll } from '../covering/polygon.ts';
+import { unionAll, type PlanePolygon } from '../covering/polygon.ts';
 import { convexCut, convexProjection } from '../section/convex-solids.ts';
 import type { CutPiece } from '../section/cut.ts';
 import { toFrame, type SectionFrame } from '../section/frame.ts';
@@ -168,13 +168,23 @@ function doorMarks(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): P
  */
 function hiddenBoards(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): Primitive[] {
   const u = (p: Vec3) => at(f, p).u;
-  const solids = cabinetSolids(model, c)
-    .map((x) => ({ x, r: onSheet(f, x), hull: sheetHull(u, x) }))
-    .filter((s) => inFront(f, s.r) && s.hull.length >= 3);
-  return solids.flatMap(({ x, r, hull }) => {
-    const before = solids.filter((d) => d.x !== x && d.r.far <= r.near + 0.5).map((d) => d.hull);
-    if (!before.length || !covered(hull, before)) return [];
-    return [line(hull, stroke, c.id, `skrytý dílec ${x.boardId}`, true)];
+  const groups = perBoard(model, c)
+    .map((g) =>
+      g
+        .map((x) => ({ x, r: onSheet(f, x), hull: sheetHull(u, x) }))
+        .filter((s) => inFront(f, s.r) && s.hull.length >= 3),
+    )
+    .filter((g) => g.length);
+  const all = groups.flat();
+  return groups.flatMap((g) => {
+    const near = Math.min(...g.map((s) => s.r.near));
+    const before = all.filter((d) => !g.includes(d) && d.r.far <= near + 0.5).map((d) => d.hull);
+    // Dílec s otvorem (víc kusů) jen celý zakrytý a jedním obrysem s otvorem – švy kusů ne (připomínka A1).
+    if (!before.length || !g.every((s) => covered(s.hull, before))) return [];
+    const role = `skrytý dílec ${g[0]?.x.boardId ?? ''}`;
+    const one = (r: readonly Vec2[]): PlanePolygon[] => [{ outer: r, holes: [] }];
+    const shapes = g.slice(1).reduce((acc, s) => unionAll(acc, one(s.hull)), one(g[0]?.hull ?? []));
+    return shapes.flatMap((p) => [p.outer, ...p.holes]).map((r) => line([...r], stroke, c.id, role, true));
   });
 }
 

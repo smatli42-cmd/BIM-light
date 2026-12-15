@@ -52,3 +52,20 @@ describe(P, () => {
       expect(slanted(d.primitives, id)).toEqual([]);
     });
 });
+
+describe(`${P} – druhé hlášení`, () => {
+  it(`${P} (2. hlášení): ukázka atyp-a1 bez úprav – čelo, řez i půdorys editoru bez šikmé čáry od otvoru`, async () => {
+    const { buildSample, findSample } = await import('../samples/index.ts');
+    const { sequentialIds } = await import('../ids/index.ts');
+    const m = buildSample(findSample('atyp-a1')!, sequentialIds());
+    const id = Object.keys(m.cabinets ?? {})[0]!;
+    for (const view of ['front', 'section', 'plan'] as const) {
+      const d = drawCabinetEditorView(m, id, view, view === 'section' ? 9 : undefined);
+      expect([view, slanted(d.primitives, id)]).toEqual([view, []]);
+    }
+    // Pohledy a řezy modelu (i čárkované zakryté dílce) – stejná kresba skříně.
+    const { drawSection } = await import('../section/draw.ts');
+    for (const sec of Object.values(m.sections))
+      expect([sec.name, slanted(drawSection(m, sec.id).primitives, id)]).toEqual([sec.name, []]);
+  });
+});
