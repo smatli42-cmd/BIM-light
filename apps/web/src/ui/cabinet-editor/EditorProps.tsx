@@ -12,7 +12,6 @@ import {
   type Board,
   type Cabinet,
 } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import { FrontProps, FrontsToggle } from './FrontProps.tsx';
 import { railsWith } from './rail-drag.ts';
 import { BoardFittings, FittingProps, SpanWarnings } from './FittingProps.tsx';
@@ -54,26 +53,22 @@ function RailProps({ s, c, id }: { s: Session; c: Cabinet; id: string }) {
         Délka {r.length} mm{r.kind === 'fixed' ? ', oválná 30 × 15, 2 držáky' : ', kování pod horní deskou'}.
         Delete ji odebere (Ctrl+Z vrátí).
       </p>
-      {flag('atyp-a2') && (
+      <Pick
+        label="Druh"
+        testid="rail-kind"
+        value={r.kind}
+        items={RAIL_KINDS.map((k) => [k, RAIL_KIND_NAMES[k]] as const)}
+        on={kind}
+      />
+      {r.kind === 'fixed' && (
         <>
-          <Pick
-            label="Druh"
-            testid="rail-kind"
-            value={r.kind}
-            items={RAIL_KINDS.map((k) => [k, RAIL_KIND_NAMES[k]] as const)}
-            on={kind}
+          <Num label="Osa od spodku skříně" testid="rail-z" value={Math.round(r.z)} on={set} />
+          <Num
+            label="Osa nad podlahou"
+            testid="rail-floor"
+            value={Math.round(r.z + c.elevation)}
+            on={(v) => set(v - c.elevation)}
           />
-          {r.kind === 'fixed' && (
-            <>
-              <Num label="Osa od spodku skříně" testid="rail-z" value={Math.round(r.z)} on={set} />
-              <Num
-                label="Osa nad podlahou"
-                testid="rail-floor"
-                value={Math.round(r.z + c.elevation)}
-                on={(v) => set(v - c.elevation)}
-              />
-            </>
-          )}
         </>
       )}
     </div>
@@ -108,15 +103,13 @@ function Props({ s, c }: { s: Session; c: Cabinet }) {
         <BoardFields s={s} c={c} b={b} />
         <DoubleGap s={s} c={c} boardId={b.id} />
         {boards.length === 1 && <BoardFittings s={s} c={c} b={b} />}
-        {boards.length === 1 && flag('atyp-a2') && face(b) && (
-          <FrontProps s={s} c={c} path={face(b) as number[]} />
-        )}
+        {boards.length === 1 && face(b) && <FrontProps s={s} c={c} path={face(b) as number[]} />}
       </div>
     );
   if (spaces.length) return <SpaceProps s={s} c={c} paths={spaces} />;
   return (
     <>
-      {flag('atyp-a2') && <FrontsToggle s={s} c={c} />}
+      <FrontsToggle s={s} c={c} />
       <OneCabinet s={s} c={c} parts={false} boards={false} />
     </>
   );

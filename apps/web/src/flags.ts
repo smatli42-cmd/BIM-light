@@ -33,13 +33,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
-    name: 'atyp-a2',
-    description:
-      'atyp A2: šatní tyče (víc v přihrádce, výška tahem a kótou, výsuvné) a nezávislá (nesymetrická) čela',
-    owner: 'nabytek-atyp',
-    until: '2026-12-31',
-  },
-  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',

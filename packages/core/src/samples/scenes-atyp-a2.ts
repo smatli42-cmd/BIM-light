@@ -71,8 +71,8 @@ export const ATYP_A2_SCENE: Sample = {
   description:
     'Šatna A21: vlevo dvě pevné tyče s osou 1 000 a 2 000 nad podlahou a řídicí kóta k jejich osám, vpravo ' +
     'výsuvná tyč pod horní deskou. Skříň A22: přihrádky 600 + 400 a nezávislá čela – nahoře tři stejná ' +
-    'dvířka přes příčku (hláška pant na příčce chybí), dole zásuvky přes obě přihrádky. Zkus (?flags=' +
-    'atyp-a2): vyber skříň › Upravit v editoru. Táhni tyč nahoru a dolů (po 10 mm, přichytí se ' +
+    'dvířka přes příčku (hláška pant na příčce chybí), dole zásuvky přes obě přihrádky. Zkus: vyber' +
+    '  skříň › Upravit v editoru. Táhni tyč nahoru a dolů (po 10 mm, přichytí se ' +
     'k 1 700 / 2 000 nad podlahou), přepiš číslo kóty k ose tyče, vyber tyč a změň výšku nebo druh. Vyber ' +
     'přihrádku › + Pevná tyč / + Výsuvná tyč. U A22 vyber dvířka: čelo, pant, druh pantu, úchytka, ' +
     'prosklení, rozdělit / sloučit, šířka; táhni hranu dvířek – posune se spára, příčka stojí. Bez výběru ' +

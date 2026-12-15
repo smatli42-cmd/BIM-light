@@ -1,4 +1,4 @@
-// Nezávislá čela v panelu editoru skříně (atyp A2, za přepínačem atyp-a2; navrh-atyp-nabytek-2 3.8): přepínač
+// Nezávislá čela v panelu editoru skříně (atyp A2; navrh-atyp-nabytek-2 3.8): přepínač
 // „Čela nezávisle na přihrádkách“ (vypnutí s potvrzením – ruční čela se ztratí) a vlastnosti vybraného čela
 // z mřížky čel: obsah, pant, druh pantu, zásuvky, úchytka, prosklení, velikost, rozdělit / sloučit, hlášky.
 import { useState } from 'preact/hooks';

@@ -5,7 +5,6 @@ import { cabinetRails, laidSpaces, railDragZ, railRef, viewMap, type Vec2 } from
 import type { Viewport } from '../../canvas/viewport.ts';
 import type { PlaneDragHost } from '../../interaction/plane-drag.ts';
 import type { Session } from '../../session/session.ts';
-import { flag } from '../../flags.ts';
 import type { EditorViewKind } from './editor-drawing.ts';
 
 const add = (a: Vec2, b: Vec2) => ({ x: a.x + b.x, y: a.y + b.y });
@@ -33,7 +32,7 @@ export function railsWith(s: Session, id: string, selId: string, z: number | nul
   return { cabinetId: id, path, rails };
 }
 
-/** Hostitel tahu tyče pod kurzorem (null = žádná pevná tyč, nebo vypnutý přepínač atyp-a2). */
+/** Hostitel tahu tyče pod kurzorem (null = žádná pevná tyč, v půdorysu). */
 export function railDragHost(
   s: Session,
   id: string,
@@ -42,7 +41,7 @@ export function railDragHost(
   q: Vec2,
   click: () => void,
 ): PlaneDragHost | null {
-  if (!flag('atyp-a2') || kind === 'plan') return null;
+  if (kind === 'plan') return null;
   const c = s.model.cabinets?.[id];
   if (!c) return null;
   const map = viewMap(s.model, c, kind);

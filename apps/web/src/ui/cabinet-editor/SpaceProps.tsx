@@ -12,7 +12,6 @@ import {
   type GridPath,
   type GridSplit,
 } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num, Pick } from '../stair/StairFields.tsx';
@@ -64,10 +63,10 @@ function DrawerDepth({ s, c, path }: { s: Session; c: Cabinet; path: GridPath })
   );
 }
 
-/** Šatní tyče přihrádky (A2, za přepínačem atyp-a2): počet, přidat pevnou / výsuvnou; úpravy po výběru tyče. */
+/** Šatní tyče přihrádky (A2): počet, přidat pevnou / výsuvnou; úpravy po výběru tyče. */
 function Rails({ s, c, path }: { s: Session; c: Cabinet; path: GridPath }) {
   const sp = laidSpaces(c).spaces.find((x) => x.path.join() === path.join())?.panel;
-  if (!sp || !flag('atyp-a2')) return null;
+  if (!sp) return null;
   const list = sp.rails ?? [];
   const add = (kind: 'fixed' | 'pullout') =>
     s.run('cabinet.setRails', { cabinetId: c.id, path, rails: [...list, { kind }] });

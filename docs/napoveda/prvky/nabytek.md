@@ -276,7 +276,7 @@ jednotlivé dílce volně, jak to potřebuje výrobce atypu.
 
 ## Atyp: šatní tyče a nezávislá čela
 
-Zatím za přepínačem `?flags=atyp-a2` (ukázka [atyp A2](ukazka:atyp-a2)).
+Ukázka [atyp A2](ukazka:atyp-a2).
 
 - **Šatní tyče** – přihrádka může mít víc tyčí. Vyber přihrádku a v panelu *Šatní tyče* přidej **pevnou**
   (oválná přes šířku přihrádky; další se přidá 900 mm pod nejnižší) nebo **výsuvnou** (kování kolmo
