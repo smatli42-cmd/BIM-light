@@ -65,3 +65,25 @@ test(`${P} / 6: nabídka „Vyberte dílec“ leží celá v okně editoru`, asy
   expect(m.x + m.width).toBeLessThanOrEqual(w.x + w.width);
   expect(m.y + m.height).toBeLessThanOrEqual(w.y + w.height);
 });
+
+test(`${P} / výběr ve 3D: klik ve velkém 3D vybere dílec, Delete ho smaže; tažení jen otáčí`, async ({
+  page,
+}) => {
+  const { boards } = await open(page);
+  await page.getByTestId('cab-editor-small-3d').click();
+  const big = page.getByTestId('cab-editor-main-3d');
+  await expect(big).toBeVisible();
+  const b = (await big.boundingBox())!;
+  const n = (await boards()).length;
+  // Tažení otáčí a nic nevybere: Delete nic nesmaže.
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width / 2 + 30, b.y + b.height / 2, { steps: 4 });
+  await page.mouse.up();
+  await page.keyboard.press('Delete');
+  expect((await boards()).length).toBe(n);
+  // Krátký klik na skříň vybere dílec pod kurzorem.
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await page.keyboard.press('Delete');
+  await expect.poll(async () => (await boards()).length).toBe(n - 1);
+});

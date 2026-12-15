@@ -7,6 +7,9 @@ import { Vector3 } from 'three';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { attachEditorKeys } from './editor-keys.ts';
+import { usePick3d } from './editor-3d-pick.ts';
+import { flag } from '../../flags.ts';
+import { pickedBoardsOf } from '../../session/cabinet-board.ts';
 import { cabinetSolids3d } from '../../view3d/cabinet-solids.ts';
 import { itemSolids3d } from '../../view3d/item-solids.ts';
 import { active3d } from '../../view3d/state.ts';
@@ -88,6 +91,10 @@ export function Editor3D(p: { s: Session; c: Cabinet; main: boolean; onSwap?: ()
   const { viewer, error } = useEditorViewer(ref);
   const [open, setOpen] = useState(false);
   const model = p.s.model;
+  // Výběr dílce klikem ve velkém 3D (přepínač atyp-a1): dílce jako samostatná tělesa, vybrané zvýrazněné.
+  const per = p.main && flag('atyp-a1');
+  const pick = usePick3d(p.s, p.c, viewer, per);
+  const sel = per ? pickedBoardsOf(p.c.id) : [];
   useLook(p.s, viewer);
   // Velké 3D: Ctrl+Z / Ctrl+Y / Delete jako ve 2D pohledech editoru (připomínka uživatele 11 – test chytil,
   // že s 3D ve velkém okně klávesy nefungovaly).
@@ -100,10 +107,11 @@ export function Editor3D(p: { s: Session; c: Cabinet; main: boolean; onSwap?: ()
     // Spotřebiče v přihrádkách skříně (připomínka uživatele 2026-12-14) s tělesy jako ve 3D modelu.
     const hosted = Object.values(model.items ?? {}).filter((it) => it.host?.cabinetId === p.c.id);
     viewer.setSolids([
-      ...cabinetSolids3d(model, p.c, open),
+      ...cabinetSolids3d(model, p.c, open, per),
       ...hosted.flatMap((it) => itemSolids3d(model, it)),
     ]);
-  }, [viewer, model, p.c, open]);
+  }, [viewer, model, p.c, open, per]);
+  useEffect(() => viewer?.setSelection(sel), [viewer, model, p.c, open, per, sel.join()]);
   // Kamera na čelo skříně (zepředu zleva, mírně shora) při otevření a po prohození velikosti okna.
   useEffect(() => void (viewer && frontView(viewer, model, p.c)), [viewer, p.main]);
   if (error) return <p class="hint">{error}</p>;
@@ -115,7 +123,7 @@ export function Editor3D(p: { s: Session; c: Cabinet; main: boolean; onSwap?: ()
         data-testid={p.main ? 'cab-editor-main-3d' : 'cab-editor-small-3d'}
         onContextMenu={(e) => e.preventDefault()}
         title={p.main ? undefined : 'Klik = do velkého okna, tažení otáčí'}
-        {...swap}
+        {...(per ? pick : swap)}
       />
       <div class="cab-editor-open">
         {p.main && has3d(p.s) && <RenderMode s={p.s} />}

@@ -16,6 +16,14 @@ dílce a otvoru přepisem (`cabinet/atyp-a1-cutout-dims.test.ts`); 3 značka př
 (`editor-snap.ts`); 4 klik na kótovací čáru vybere, Delete smaže; 5 ikona Vybrat, Esc kdekoli v okně
 editoru; 6 nabídka u čísla kóty uvnitř okna (`menu-place.test.ts`). E2e `apps/web/e2e/atyp-a1-pripominky.spec.ts`.
 
+Druhé kolo připomínek (2026-12-15): přitažené dílce jdou s posunutým lícem (`cabinet/board-attach.ts`,
+test `cabinet/board-attach.test.ts`, krok ve scénáři AI), výběr dílce klikem ve 3D editoru
+(`editor-3d-pick.ts`, e2e `atyp-a1-pripominky.spec.ts`).
+
+**Navazující práce (výběr dílce ve 3D modelu):** 3D okno projektu má skříň jako jeden prvek; výběr dílce
+tam = tělesa po dílcích s id `skříň#dílec`, druhý klik / Tab z výběru skříně na dílec (jako přepínání
+výběru ve 3D, skupiny-rozbor 19), zvýraznění dílce a panel dílce v info boxu. Odhad: funkce na ~1 den.
+
 **Navazující práce (bod 5 „všude“):** půdorys a výkres obkladu už Esc → Výběr mají (`keys/key-table.ts`).
 Ostatní editory (okno, typy, výkres) mají každý vlastní nástroje – sjednotit přes službu `interaction`
 je samostatná práce, ne jedno místo.
@@ -64,3 +72,12 @@ je samostatná práce, ne jedno místo.
 12. **Přichycení v pořadí roh → střed hrany → hrana** (dílec i otvor), značka čtvereček s popiskem podle
     standardu 2.11; obrys světle, hrana výrazně.
 13. **Kóty k otvoru po rozdělení dílce** jdou s otvorem do poloviny, kam otvor připadl.
+14. **Přitažené dílce** – líc dílce = plocha kolmá na jeho tloušťku; dílec, jehož hrana (ne líc) na ní
+    leží (±0,5 mm, překryv v ostatních osách), posune tu hranu s ním, protější stojí (Revit: připojené
+    prvky, Archicad: napojení). Platí pro `cabinet.setBoard` (tah, info box), `setBoardEdge`,
+    `setDimValue` a `setSpaceSize` (tah příčky); ruční a zamčené dílce, vygenerované bez zámku řeší
+    generátor (natažený vygenerovaný dílec se zamkne). Výřezy zůstanou na místě ve skříni. Kratší než
+    50 mm = hláška, nic se nezmění. Tah hrany police příčku nehýbe (hýbe se hrana, ne líc). Změna
+    rozměrů korpusu (`setCorpus`) dílce nenatahuje.
+15. **Výběr ve 3D editoru** – paprsek prohlížeče jako ve 3D okně projektu; klik do 4 px vybere, tažení
+    otáčí. Úchopy hran ve 3D nejsou (Rozhodl Code 7), tah hran zůstává v čele, řezu a půdorysu.

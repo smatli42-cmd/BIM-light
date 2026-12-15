@@ -22,14 +22,22 @@ import { materialOpacity, type Solid } from './solids.ts';
 const FALLBACK_COLOR = '#d9cbb2';
 const flat = (pts: readonly Vec3[]) => pts.flatMap((p) => [p.x, p.y, p.z]);
 
-export function cabinetSolids3d(model: Model, c: Cabinet, open = false): Solid[] {
+/**
+ * Tělesa skříně; `perBoard` = každý dílec samostatné těleso s id dílce (výběr dílce ve 3D editoru skříně,
+ * připomínka uživatele k náhledu A1 2026-12-15), jinak celá skříň jedním id po materiálech.
+ */
+export function cabinetSolids3d(model: Model, c: Cabinet, open = false, perBoard = false): Solid[] {
   const all = open ? openCabinetSolids(model, c) : cabinetSolids(model, c);
-  const byMat = new Map<string, CabinetSolid[]>();
-  for (const x of all) byMat.set(x.materialId ?? '', [...(byMat.get(x.materialId ?? '') ?? []), x]);
-  return [...byMat].map(([materialId, list]) => {
+  const groups = new Map<string, CabinetSolid[]>();
+  for (const x of all) {
+    const k = `${perBoard ? x.boardId : ''}|${x.materialId ?? ''}`;
+    groups.set(k, [...(groups.get(k) ?? []), x]);
+  }
+  return [...groups].map(([k, list]) => {
+    const materialId = list[0]?.materialId ?? '';
     const mat = materialId ? model.materials[materialId] : undefined;
     return {
-      elementId: c.id,
+      elementId: perBoard ? (k.split('|')[0] as string) : c.id,
       materialId: materialId || null,
       color: mat?.color ?? FALLBACK_COLOR,
       opacity: materialOpacity(mat),

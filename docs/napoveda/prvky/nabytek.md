@@ -253,6 +253,12 @@ jednotlivé dílce volně, jak to potřebuje výrobce atypu.
   konců. Kótu vybereš klikem na kótovací čáru, **Delete** ji smaže.
 - **Vybrat a Esc** – nástroj (Kóta, Na plochu) zůstává zapnutý, dokud ho nevypne **Esc** nebo ikona
   **Vybrat** (šipka) na začátku lišty; Esc platí i po kliknutí do lišty.
+- **Přitažené dílce** – police, která končí na líci příčky (boku, dna), jde s ním: posuneš-li příčku
+  myší, číslem kóty nebo tahem, police se prodlouží nebo zkrátí a mezera nevznikne. Hýbe se jen hrana
+  přitažená k líci; dílec kratší než 50 mm program odmítne hláškou. Jedna akce = jeden krok Zpět.
+- **Výběr ve 3D** – ve velkém 3D okně editoru klik vybere dílec (Ctrl / Shift přidá), tažení otáčí.
+  Vybraný dílec se zvýrazní, ukáže se jeho panel a Delete ho smaže; úchopy hran jsou v čele, řezu
+  a půdorysu.
 - **Zámek kóty** – ikona zámku vedle čísla úseku mezi dvěma dílci. Zamčený úsek drží rozměr: posuneš-li
   jeden dílec, druhý jde s ním (`cabinet.lockDim`). Kruh zámků se odmítne hláškou.
 - **Tah hrany** – vybraný dílec má úchopy na středech hran (v čele, řezu i půdorysu). Tah mění jen tu hranu;
