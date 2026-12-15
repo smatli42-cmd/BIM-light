@@ -157,3 +157,38 @@ hladin“, „pořádek v názvech čar … vidět náhled, jak čára vypadá�
 35. **Nastavení úchopů F3** (které body: konec, střed, průsečík, kolmo, tečna, kvadrant…) se odkládá do ED3 –
     patří k motoru úchopů, který ED3 právě rozšiřuje (nové body tečna a kvadrant elipsy); v ED2b by se obě
     etapy přetahovaly o tytéž soubory.
+
+## ED3 + ED4 – Kreslení a kóty 2D (za přepínačem `ed34`, náhled `nahledy/ed34`, ukázka `?ukazka=ed34`)
+
+Pokyn uživatele 2026-12-15: „Nejdou kótovat oblouky. Šrafy by měly mít možnost automaticky vybrat uzavřenou
+oblast…“ Kóta 2D je nový druh kresby (`shape.kind: 'dim'`, SCHEMA +1), proto náhled, ne `auto/`. Nápověda
+`napoveda/anotace/kresleni-koty-2d.md`.
+
+### Akceptační list (z návrhu `-2`, ED3 a ED4)
+1. TAN na kružnice R 100 a R 60 → vnější tečna; TTR R 30 mezi čarami pod 60° → kružnice se dotýká obou.
+2. ARCT od konce úsečky → oblouk navazuje bez zlomu (klikem i poloměrem + úhlem).
+3. POL 6 opsaný R 50 → hrana 57,7; EL 400 × 250 natočená 30° → uzavřená křivka; SPL přes body.
+4. BH klik do obdélníku ze 4 čar s kružnicí uvnitř → šrafa s ostrůvkem; klik mimo uzavřenou oblast → hláška.
+5. M, CO (vícenásobně), MI (originál zůstane, S smaže) na výběru kresby.
+6. DDI na kružnici → Ø 250, DRA na oblouk → R 40; DV 300 na průměr → kružnice R 150.
+7. DAN mezi čarami 37,5°; DV 45 otočí druhou čáru. DAL šikmé hrany → 707,1; DAR → ⌒ 314,2.
+8. V bloku kóta od bodu vložení k rohu, DV posune roh; kopie kóty i s čarou měří kopii; smazaná čára → kóta
+   zůstane odpojená. Vše v půdorysu, řezu, na výkrese, v razítku i v okně Editoru 2D (hlídač 4.6).
+
+### Rozhodl Code (k potvrzení)
+36. **Elipsa a volná křivka** se ukládají jako řetězová čára z oblouků (AutoCAD PELLIPSE = 1, PEDIT Fit):
+    formát se nemění a fungují na ně všechny úpravy ED1. Elipsa 24 oblouky, křivka Catmull-Rom po trojicích.
+37. **Kóta 2D je položka kresby** s body podle druhu (poslední bod = poloha). Navázaná kóta (`refs`) měří
+    živě; kopie s kótovaným tvarem se přepojí na kopii, jinak se odpojí; po smazání tvaru zůstane odpojená
+    s poslední hodnotou (Revit / AutoCAD DIMASSOC). Úhel a délka oblouku měří výseč, ve které leží poloha.
+38. **Hodnota kóty (DV)** je řídicí jako u kót bloku: poloměr / průměr změní poloměr, délka oblouku konec
+    oblouku, úhel otočí druhou čáru kolem vrcholu, zarovnaná posune druhý úchyt (v bloku k bodu vložení roh).
+39. **Šrafa klikem:** nejmenší uzavřená oblast kolem bodu z čar, oblouků, kružnic a křivek plochy; spoj do
+    0,1 mm; ostrůvky jen nejvnější (AutoCAD „Normal“), I = bez ostrůvků; obrys se nekreslí (šrafa má svůj).
+40. **Mnohoúhelník** výchozí vepsaný (AutoCAD), O = opsaný; počet stran si pamatuje (výchozí 6).
+41. **Zrcadlit nechá originál** (AutoCAD „Vymazat zdrojové objekty? Ne“), S ho smaže.
+42. **Úchop středu** se nabídne i z dosahu 1/3 poloměru (ne jen na obvodu), jako AutoCAD při najetí.
+43. **Nástroje ED3/ED4 jedou motorem úprav** (`draft-edit/ops-draw|ops-move|ops-dim.ts`), proto jsou na
+    každé ploše bez kódu plochy; hostitel úprav dodá vlastníka nové kresby (`owner()`).
+44. **Mimo rozsah** (další etapy): kružnice 2 body a TTT, pomocná přímka, víceřádkový text, úchopy
+    prodloužení / od bodu / M2P, řetězové a souřadnicové kóty 2D.

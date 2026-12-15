@@ -248,5 +248,5 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   'cad-dim-diameter': ['prvky', 'Kóty 2D (ED4) – Průměr'],
   'cad-dim-angle': ['prvky', 'Kóty 2D (ED4) – Úhel'],
   'cad-dim-arc': ['prvky', 'Kóty 2D (ED4) – Délka oblouku'],
-)
+  'cad-dim-value': ['prvky', 'Kóty 2D (ED4) – Hodnota kóty (tvar se změní)'],
 };

@@ -98,5 +98,6 @@ export const CAD_ICONS = {
   'cad-dim-angle': ['M3 20h18', 'M3 20L13 4', 'M16 20a13 13 0 0 0-6.1-11'],
   // Délka oblouku: oblouk a nad ním soustředná kótovací čára.
   'cad-dim-arc': ['M6 20a6 6 0 0 1 12 0', 'M2 20a10 10 0 0 1 20 0', 'M10 6.5q2-2 4 0'],
-)
+  // Hodnota kóty: kótovací čára s čárkami a nad ní pole s kurzorem psaní.
+  'cad-dim-value': ['M3 19h18', 'M3 16v6', 'M21 16v6', 'r:6,5,12,8,1', 'M10 7.5v3'],
 } as const;

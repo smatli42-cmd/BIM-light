@@ -1,7 +1,7 @@
 // Kóty 2D kresby (ED4; AutoCAD DIMRADIUS / DIMDIAMETER / DIMANGULAR / DIMARC / DIMALIGNED): klik na oblouk,
 // kružnici nebo čáry (u zarovnané dva body – úchyty kresby i bod vložení bloku se navážou samy), pak poloha
 // kóty živě podle kurzoru a klik. Jeden příkaz jádra draft.dimension na každé ploše.
-import type { DraftDimKind, Vec2 } from '@bim-light/core';
+import { dimValue, type DraftDimKind, type Vec2 } from '@bim-light/core';
 import type { EditOp, OpView } from './op-types.ts';
 
 const pick = (hint: string) => ({ kind: 'pick' as const, hint });
@@ -63,5 +63,26 @@ export const DIM_ALIGNED: EditOp = {
       name: 'draft.dimension',
       params: { ...ownerOnly(v), dim: 'aligned', points: [xy(a.point), xy(b.point)], at: xy(next.point) },
     };
+  },
+};
+
+/** Hodnota kóty 2D (AutoCAD úprava textu kóty, zde řídicí): klik na kótu, napiš hodnotu + Enter – tvar se změní. */
+const dimOf = (v: OpView, id: string | null) => {
+  const s = v.draft(id)?.shape;
+  return s?.kind === 'dim' ? s : null;
+};
+
+export const DIM_VALUE: EditOp = {
+  steps: () => [pick('Hodnota kóty: klikni na kótu'), point('Hodnota kóty: napiš novou hodnotu + Enter')],
+  fields: (v) => (v.inputs.length ? ['Hodnota'] : null),
+  live(v) {
+    const d = dimOf(v, v.inputs[0]?.id ?? null);
+    return [d ? Math.round(dimValue(d.dim, d.points) * 10) / 10 : null];
+  },
+  command(v) {
+    const id = v.inputs[0]?.id;
+    const value = v.typed(0) ? v.num(0) : null;
+    if (!id || !dimOf(v, id) || value == null || !(value > 0)) return null;
+    return { name: 'draft.setDimValue', params: { id, value } };
   },
 };

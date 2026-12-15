@@ -120,4 +120,12 @@ export const ED34_TOOLS: readonly DraftEditDef[] = [
     alias: ['DAR', 'DIMARC'],
     group: 'dim',
   },
+  {
+    tool: 'draftDimValue',
+    icon: 'cad-dim-value',
+    label: 'Hodnota kóty',
+    command: 'draft.setDimValue',
+    alias: ['DV', 'DIMVALUE'],
+    group: 'dim',
+  },
 ];

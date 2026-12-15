@@ -102,6 +102,7 @@ export type ToolId =
   | 'draftDimDiameter'
   | 'draftDimAngle'
   | 'draftDimArc'
+  | 'draftDimValue'
   | 'tileOrigin'
   // Vytvořit blok z výběru 2D kresby (ED2).
   | 'blockFromSelection'

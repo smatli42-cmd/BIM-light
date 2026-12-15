@@ -141,6 +141,7 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
   draftDimDiameter: (s) => new DraftEditTool(s, 'draftDimDiameter'),
   draftDimAngle: (s) => new DraftEditTool(s, 'draftDimAngle'),
   draftDimArc: (s) => new DraftEditTool(s, 'draftDimArc'),
+  draftDimValue: (s) => new DraftEditTool(s, 'draftDimValue'),
 };
 
 /** Nástroje, které pracují s výběrem (otočení, zrcadlení, měřítko se stěnami; zrcadlení i s otvory). */

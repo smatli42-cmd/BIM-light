@@ -1,0 +1,61 @@
+---
+id: kresleni-koty-2d
+nazev: Kreslení a kóty 2D (tečny, šrafa klikem, kóty oblouků)
+oddil: Anotace a pohledy
+poradi: 22
+nastroje: [draftArcTangent, draftCircleTTR, draftLineTT, draftPolygon, draftEllipse, draftSpline, draftHatchPick, draftMove, draftCopy, draftMirror, draftDimAligned, draftDimRadius, draftDimDiameter, draftDimAngle, draftDimArc, draftDimValue]
+skupiny: []
+---
+**Kreslení a kóty 2D** doplňují [2D kresbu](napoveda:kresba-2d) a [úpravy](napoveda:upravy-2d) o tvary
+a kóty známé z CAD programů. Fungují stejně v **půdorysu**, v **okně řezu**, na **výkrese**, v **editoru
+razítka** a v **okně Editoru 2D**. Zkratku napiš do příkazového řádku (jako v AutoCADu), nebo vyber tlačítko
+v liště. Zkus [scénu kreslení a kót](ukazka:ed34) – každé stanoviště má popis, co na něm udělat.
+
+## Kreslení
+
+- **Tečný oblouk (ARCT)** – klik u konce čáry nebo oblouku, táhni koncový bod; oblouk navazuje bez zlomu.
+- **Kružnice tečna, tečna, poloměr (TTR)** – klik na dvě čáry nebo kružnice, pak poloměr. Kliky volí, ve
+  kterém rohu kružnice bude.
+- **Tečna ke dvěma kružnicím (TAN)** – klik na obě kružnice; vnější nebo křížová tečna podle míst kliknutí.
+- **Mnohoúhelník (POL)** – počet stran (pamatuje si ho), střed, táhni poloměr. Výchozí je **vepsaný**
+  (vrcholy na kružnici), **O** = opsaný (strany se jí dotýkají).
+- **Elipsa (EL)** – střed, konec osy, táhni druhou poloosu; **O** = eliptický oblouk. Uloží se jako
+  řetězová čára z oblouků, takže jde odsadit, oříznout i zaoblit.
+- **Volná křivka (SPL)** – klikej body, Enter dokončí, **U** uzavře. Křivka prochází body a skládá se
+  z oblouků.
+
+## Šrafa klikem do oblasti (BH)
+
+Klikni dovnitř plochy ohraničené čarami, oblouky nebo kružnicemi – šrafa najde nejmenší uzavřenou oblast
+kolem kliku. Uzavřené tvary uvnitř zůstanou bez šrafy (**ostrůvky**), **I** je vypne. Mezera mezi konci
+čar do 0,1 mm se bere jako spoj. Když oblast uzavřená není, nástroj to řekne a nic nevytvoří.
+
+## Přesunout, Kopírovat, Zrcadlit
+
+- **Přesunout (M)** – vyber, Enter, základní bod, cílový bod (nebo délka a Enter).
+- **Kopírovat (CO)** – jako Přesunout, ale kopie se dají klikat dál, Esc skončí.
+- **Zrcadlit (MI)** – vyber, Enter, dva body osy. Originál zůstane; **S** ho smaže.
+
+## Kóty 2D
+
+- **Zarovnaná (DAL)** – dva body, táhni polohu kóty; měří skutečnou délku i šikmé hrany.
+- **Poloměr (DRA)** a **průměr (DDI)** – klik na oblouk nebo kružnici, táhni polohu textu (R 40, Ø 250).
+- **Úhel (DAN)** – klik na dvě čáry, táhni do výseče, kterou chceš měřit.
+- **Délka oblouku (DAR)** – klik na oblouk, táhni polohu (⌒ 314,2).
+
+- **Hodnota kóty (DV)** – klik na kótu, napiš novou hodnotu a Enter: změní se kótovaný tvar (poloměr,
+  úhel druhé čáry, délka oblouku, poloha bodu).
+
+Kóty jsou **navázané** na kótovaný tvar: když ho upravíš, kóta měří znovu. Zkopíruješ-li tvar i s kótou, kopie kóty měří kopii.
+Po smazání tvaru kóta zůstane na místě s poslední hodnotou. V symbolu (bloku) jde kótovat i od **bodu
+vložení**.
+
+## Typický postup
+
+1. Dvě rovnoběžné stěny v řezu nakresli čarou, **TTR** s poloměrem 50 udělá zaoblený roh.
+2. Půdorys terasy čarami, **BH** klik dovnitř – šrafa obejde květináče (kružnice).
+3. Oblouková zídka na výkrese: **DRA** na oblouk, pak **DV**, klik na kótu a 2500 – oblouk se upraví.
+
+## Příkazy
+
+<!-- generuje: prikazy Kresba 2D -->

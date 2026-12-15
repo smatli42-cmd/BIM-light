@@ -39,3 +39,14 @@ it('STAV-editor-2d / ED2b / ukázka ed2b: hladiny Osy, Bourání, Obrys a symbol
   expect(items.filter((d) => d.lineType === null && d.color === null).length).toBe(items.length);
   expect(items.some((d) => d.pen === 1)).toBe(true);
 });
+
+it('navrh-editor-2d-2 ED3, ED4 / ukázka ed34: stanoviště s popisy, navázané kóty Ø, R, ⌒ a úhlu, oblouk v řezu a na výkrese', () => {
+  const m = buildSample(findSample('ed34')!, sequentialIds());
+  const drafts = Object.values(m.drafts);
+  const dims = drafts.flatMap((d) => (d.shape.kind === 'dim' ? [d.shape] : []));
+  expect(dims.map((d) => d.dim).sort()).toEqual(['angle', 'arcLength', 'diameter', 'radius']);
+  expect(dims.every((d) => d.refs)).toBe(true);
+  const kinds = new Set(drafts.map((d) => d.owner.kind));
+  expect([...kinds].sort()).toEqual(['section', 'sheet', 'storey']);
+  expect(drafts.some((d) => d.shape.kind === 'hatch')).toBe(false);
+});

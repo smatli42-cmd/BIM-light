@@ -14,4 +14,3 @@ export * from './tangents.ts';
 export * from './region.ts';
 export * from './dim2d.ts';
 export * from './dim2d-live.ts';
-)
