@@ -124,3 +124,8 @@ scénář AI `ai/scenario-atyp-a2.test.ts`, ukázka `samples/atyp-a2-sample.test
 7. **Tah hrany / kóta na čele** posune spáru mezi čely (soused se změní), zámek kót čela neváže.
 8. Přepínač se jmenuje `atyp-a2` (v návrhu pracovně `atyp-cela`), tyče i čela pod jedním. Ukázkový dům
    dostal druhou tyč ve skříni A1, nezávislá čela jen ukázka `atyp-a2`.
+9. **Značka zásuvky v půdorysu** (připomínka uživatele 2026-12-15, obrázek): čárkovaný obdélník vysunutí před
+   čelem v šířce čela, hloubka 25 % hloubky korpusu (volba položky `cabinet.drawerOpening › share`), šipka ze
+   středu čela ven s otevřeným hrotem (položka `cabinet.drawerArrow`, tenké plné pero 1) – kreslí se jako
+   otevírání dvířek ve všech stylech a podrobnostech; zásuvky nad sebou = jedna značka. Oblouk dvířek u čela
+   zásuvky odpadl. Test `cabinet/drawer-plan-mark.test.ts`.

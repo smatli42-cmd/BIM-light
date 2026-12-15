@@ -2,7 +2,7 @@
 // ve Studii (hrubá předloha) nábytek podrobně – všechny dílce, zakryté čárkovaně; v Projektu (střední) zjednodušeně
 // – obrys; jemná = dílce. Korpus a dvířka jen na zapnutí ve stylu. Značka otevírání dvířek vždy, drobně
 // čárkovaně tenkým perem. Pero a typ čáry z významů čar (funkce grafiky).
-import { type DrawItem, type ItemDetail, type ItemValue } from '../style/items/types.ts';
+import { sameIn, type DrawItem, type ItemDetail, type ItemValue } from '../style/items/types.ts';
 
 const IN = (...ds: ItemDetail[]): Readonly<Record<ItemDetail, ItemValue>> => ({
   coarse: { visible: ds.includes('coarse') },
@@ -83,6 +83,38 @@ export const CABINET_ITEMS = [
       medium: OPENING,
       fine: OPENING,
     },
+  },
+  {
+    key: 'cabinet.drawerOpening',
+    kind: 'cabinet',
+    group: GROUP,
+    label: 'Vysunutí zásuvky',
+    description:
+      'Půdorys: před čelem zásuvky čárkovaný obdélník vysunuté zásuvky v šířce čela (obrázek uživatele ' +
+      '2026-12-15); hloubka = podíl hloubky korpusu v %.',
+    views: ['plan'],
+    line: 'hidden',
+    defaults: sameIn({ ...OPENING, options: { share: 25 } }),
+    options: {
+      share: {
+        label: 'Hloubka vysunutí (% hloubky korpusu)',
+        description: 'Jak daleko před čelo sahá obdélník vysunuté zásuvky, v procentech hloubky korpusu.',
+        type: 'number',
+        min: 5,
+        max: 100,
+      },
+    },
+  },
+  {
+    key: 'cabinet.drawerArrow',
+    kind: 'cabinet',
+    group: GROUP,
+    label: 'Šipka vysunutí zásuvky',
+    description:
+      'Půdorys: šipka ze středu čela zásuvky ven ve směru vysunutí, otevřený hrot (obrázek 2026-12-15).',
+    views: ['plan'],
+    line: 'projection',
+    defaults: sameIn({ visible: true, pen: 1 }),
   },
   {
     key: 'cabinet.viewOpening',

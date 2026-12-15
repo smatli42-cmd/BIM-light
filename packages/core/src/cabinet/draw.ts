@@ -1,8 +1,10 @@
 // Kresba skříně v půdorysu (návrh nábytku N1): pohled shora na dílce. Hrubá = obrys, střední = korpus
-// a dvířka, jemná = dílce, zakryté (pod jiným dílcem) čárkovaně; značka otevírání dvířek jako u oken.
+// a dvířka, jemná = dílce, zakryté (pod jiným dílcem) čárkovaně; značka otevírání dvířek jako u oken,
+// zásuvky obdélník vysunutí se šipkou (draw-drawer.ts).
 // Skříň se kreslí vždy jako pohled shora, rovina řezu ji neprořízne (Rozhodl Code 3, Revit: nábytek se
 // v půdorysu neřeže). Pera a typy čar jen z položek kresby (funkce grafiky, základ 11).
 import { hingeEdges, isFront } from './roles.ts';
+import { drawerMarks } from './draw-drawer.ts';
 import { tiltFront } from './front-grid.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { mul, type Vec2 } from '../geometry/index.ts';
@@ -74,9 +76,9 @@ export function drawCabinetPlan(
       }),
     );
   const swing = gx.item('cabinet.opening')?.stroke;
-  // Čelo spotřebiče bez strany závěsu (sklopné, S2) v půdorysu oblouk nemá.
+  // Čelo spotřebiče bez strany závěsu (sklopné, S2) v půdorysu oblouk nemá; zásuvka má vlastní značku.
   if (swing)
-    for (const d of doors.filter((x) => !tiltFront(c, x)))
+    for (const d of doors.filter((x) => x.role === 'door' && !tiltFront(c, x)))
       out.push({
         kind: 'line',
         points: doorSwing(f, d),
@@ -84,5 +86,6 @@ export function drawCabinetPlan(
         stroke: swing,
         source: { elementId: c.id, role: `otevírání ${d.id}` },
       });
+  out.push(...drawerMarks(c, f, gx));
   return out;
 }

@@ -72,6 +72,10 @@ a počet kusů; stejné dílce jsou sečtené (např. dva boky). Totéž vrací 
 - **Značka otevírání** vypadá jako u oken: otevřené křídlo je drobně čárkovaná tenká přímka v plné šířce dvířek
   a oblouk zpět k zavřenému křídlu; dvoukřídlá dvířka mají dvě značky od krajů ke středu. Kreslí se ve všech
   stylech; vypne se položkou *Nábytek › Otevírání dvířek*.
+- **Zásuvka** má v půdorysu místo oblouku čárkovaný obdélník vysunuté zásuvky před čelem (v šířce čela,
+  hloubka ¼ hloubky korpusu) a šipku ze středu čela ven; zásuvky nad sebou mají jednu značku, platí i pro
+  nezávislá čela. Hloubku nastavíš u položky *Nábytek › Vysunutí zásuvky* (% hloubky korpusu), šipku vypne
+  *Nábytek › Šipka vysunutí zásuvky*.
 - Ve 3D je každý dílec samostatné těleso ve své barvě materiálu.
 
 ## Pohled a řez skříní
