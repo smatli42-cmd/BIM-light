@@ -33,13 +33,7 @@ import {
   type PaperPress,
 } from './paper-press.ts';
 import { SurfaceEdit } from '../../interaction/tools/draft-edit/surface.ts';
-import {
-  paperSnap,
-  screenSnap,
-  gridStepOf,
-  type PaperRect,
-  type PaperSnapRequest,
-} from './paper-snap.ts';
+import { paperSnap, screenSnap, gridStepOf, type PaperRect, type PaperSnapRequest } from './paper-snap.ts';
 
 export type PaperOwner = { readonly kind: 'sheet' | 'titleBlock' | 'block'; readonly id: Id };
 
