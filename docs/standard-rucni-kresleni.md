@@ -192,6 +192,10 @@ z registru (základ 6), takže stejný výsledek dá AI jedním příkazem.
   `apps/web/src/interaction/escape.ts`. Zvýraznění pod kurzorem zhasne, jakmile myš opustí plochu (2.14).
   Hlídá `apps/web/src/interaction/escape.test.ts`.
 
+### 2.16 Přiblížit na celé ukáže i kóty (koordinátor 2026-12-15)
+- Home / `Z` (jako AutoCAD Zoom Extents) ukáže celou kresbu **včetně kót a bodu vložení** – kóta nad symbolem
+  nesmí zůstat mimo okno. Hlídá `apps/web/src/interaction/editor2d/fit.test.ts`.
+
 ## 3. Jak plocha schopnosti dostane
 
 Plocha **nic z části 2 neprogramuje sama**. Dodá jen:

@@ -2,7 +2,7 @@
 // na papíře (PaperDraft – DraftEngine + motor úprav ED1, výběr, úchyty) s vlastníkem blok, kóty bloku stejným
 // vstupem jako kóty razítka (BlockDims, rám = blok, místo okrajů bod vložení). Navíc jen nástroj Bod vložení
 // (klik s přichycením nebo „x;y“ na příkazovém řádku), posun prostředním tlačítkem a příkazový řádek.
-import { blockBounds, type Vec2 } from '@bim-light/core';
+import { blockBounds, drawBlockDim, type Vec2 } from '@bim-light/core';
 import { Viewport } from '../../canvas/viewport.ts';
 import type { Session } from '../../session/session.ts';
 import { BlockDims, type FrameRef } from '../../ui/sheet/block-dims-input.ts';
@@ -12,6 +12,15 @@ import type { TrackerField } from '../types.ts';
 import { snapLabel } from '../tools/wall-chain.ts';
 import { CommandLine } from './command-line.ts';
 import { editorKey } from './keys.ts';
+
+type Block = NonNullable<Editor2DInput['block']>;
+
+/** Body kót bloku (čáry a vložení čísla) – přiblížit na celé je musí ukázat taky. */
+function dimPoints(m: Session['model'], b: Block): Vec2[] {
+  return Object.values(b.dims ?? {}).flatMap((d) =>
+    drawBlockDim(m, b, d).flatMap((p) => (p.kind === 'line' ? p.points : p.kind === 'text' ? [p.at] : [])),
+  );
+}
 
 /** Režim okna navíc k nástrojům 2D kresby: bod vložení a kóta. */
 export type Editor2DMode = 'draft' | 'base' | 'dim';
@@ -69,15 +78,15 @@ export class Editor2DInput {
     return this.s.model.blocks?.[this.blockId];
   }
 
-  /** Přiblížení na celou kresbu bloku i s bodem vložení (Home, `Z` Enter). */
+  /** Přiblížení na celou kresbu bloku i s kótami a bodem vložení (Home, `Z` Enter; standard 2.16). */
   fit() {
     const b = this.block;
     if (!b) return;
     const r = blockBounds(this.s.model, b) ?? { x0: -50, y0: -50, x1: 50, y1: 50 };
-    const x0 = Math.min(r.x0, b.base.x);
-    const y0 = Math.min(r.y0, b.base.y);
-    const x1 = Math.max(r.x1, b.base.x);
-    const y1 = Math.max(r.y1, b.base.y);
+    const pts = [{ x: r.x0, y: r.y0 }, { x: r.x1, y: r.y1 }, b.base, ...dimPoints(this.s.model, b)];
+    const xs = pts.map((p) => p.x);
+    const ys = pts.map((p) => p.y);
+    const [x0, y0, x1, y1] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
     const pad = Math.max(x1 - x0, y1 - y0, 10) * 0.08;
     this.v.zoomToBox(x0 - pad, y0 - pad, x1 + pad, y1 + pad);
   }
