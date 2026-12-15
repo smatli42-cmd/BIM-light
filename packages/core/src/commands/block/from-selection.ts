@@ -10,7 +10,7 @@ import type { Model } from '../../model/types.ts';
 import { draftOf } from '../draft/shared.ts';
 import { S } from '../schema.ts';
 import { defineCommand } from '../types.ts';
-import { freeBlockName, NAME, PURPOSE, putBlock2D, UNITS } from './shared.ts';
+import { detachedShape, freeBlockName, NAME, PURPOSE, putBlock2D, UNITS } from './shared.ts';
 
 /** Jednotky podle vlastníka kresby: papír (výkres, razítko) = papír, půdorys a řez = model. */
 function unitsOf(m: Model, d: DraftItem): BlockUnits {
@@ -57,7 +57,7 @@ export const blockFromSelection = defineCommand<{
     for (const d of src) {
       const id = ctx.newId();
       created.push(id);
-      const shape = translateShape(d.shape, by);
+      const shape = detachedShape(translateShape(d.shape, by));
       drafts[id] = { ...d, id, owner: { kind: 'block', blockId: b.id }, shape, locked: false };
     }
     return { model: putBlock2D({ ...model, drafts }, b), created };

@@ -92,7 +92,7 @@ export const draftMatchProps = defineCommand<{ from: Id; ids: Id[] }>({
   label: 'Kopírovat vlastnosti 2D kresby',
   description:
     'Kopíruje vlastnosti z položky from na položky ids (AutoCAD MATCHPROP, Archicad pipeta): pero, typ ' +
-    'čáry, barva, skupina anotací; mezi šrafami i šrafa, pero šrafy, výplň a obrys; mezi texty a ' +
+    'čáry, barva, skupina anotací, role čáry v bloku; mezi šrafami i šrafa, pero šrafy, výplň a obrys; mezi texty a ' +
     'popiskami výška a písmo.',
   group: 'Kresba 2D',
   params: S.object({ from: S.id, ids: IDS }, ['from', 'ids']),
@@ -104,7 +104,11 @@ export const draftMatchProps = defineCommand<{ from: Id; ids: Id[] }>({
         const d = editableDraft(m, id);
         sameOwner([src, d]);
         const shape = matchedShape(src.shape, d.shape);
-        return putDraft(m, { ...d, pen, lineType, color, annotationLayerId, shape });
+        // Role čáry v bloku (ED2) jde s ostatními vlastnostmi; bez role u vzoru se role cíle zruší.
+        const { role: _old, ...rest } = d;
+        void _old;
+        const role = src.role ? { role: src.role } : {};
+        return putDraft(m, { ...rest, pen, lineType, color, annotationLayerId, shape, ...role });
       }, model),
     };
   },

@@ -10,7 +10,7 @@ import { copyBlockDims } from '../../sheet/block-dims.ts';
 import { paperDrafts } from '../../sheet/paper-drafts.ts';
 import { S } from '../schema.ts';
 import { defineCommand } from '../types.ts';
-import { blockOf2D, freeBlockName, NAME, PURPOSE, putBlock2D, UNITS } from './shared.ts';
+import { blockOf2D, detachedShape, freeBlockName, NAME, PURPOSE, putBlock2D, UNITS } from './shared.ts';
 
 export const blockCreate = defineCommand<{
   name?: string;
@@ -88,7 +88,7 @@ export function copyBlockDrafts(
   for (const d of paperDrafts(m, 'block', from)) {
     const id = newId();
     ids.set(d.id, id);
-    const shape = by.x || by.y ? translateShape(d.shape, by) : d.shape;
+    const shape = detachedShape(by.x || by.y ? translateShape(d.shape, by) : d.shape);
     drafts[id] = { ...d, id, owner: { kind: 'block', blockId: to }, shape, locked: false };
   }
   return { model: { ...m, drafts }, ids };

@@ -28,10 +28,13 @@ export const blockAddDim = defineCommand<{
     'kótovací čáry (y u vodorovné, x u svislé, mm bloku). Rozměr ukáže block.get › dims; block.setDimValue ' +
     'ho změní (kóta je řídicí). Vrátí id kóty.',
   group: 'Editor 2D',
-  params: S.object(
-    { blockId: S.id, orientation: DIM_ORIENT, a: REF, b: REF, offset: { type: 'number' } },
-    ['blockId', 'orientation', 'a', 'b', 'offset'],
-  ),
+  params: S.object({ blockId: S.id, orientation: DIM_ORIENT, a: REF, b: REF, offset: { type: 'number' } }, [
+    'blockId',
+    'orientation',
+    'a',
+    'b',
+    'offset',
+  ]),
   examples: [
     {
       blockId: 'BLOCK_ID',

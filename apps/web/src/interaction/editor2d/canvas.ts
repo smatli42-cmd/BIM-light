@@ -8,6 +8,9 @@ import { paintEditor2D } from './paint.ts';
 
 type Handlers = Record<string, (e: never) => void>;
 
+const isField = (t: EventTarget | null) =>
+  t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement;
+
 function painter(canvas: HTMLCanvasElement, s: Session, h: Editor2DInput): () => void {
   const ctx = canvas.getContext('2d');
   return () => {
@@ -53,8 +56,9 @@ function mouseHandlers(canvas: HTMLCanvasElement, h: Editor2DInput, schedule: ()
 
 function listen(canvas: HTMLCanvasElement, s: Session, h: Editor2DInput, schedule: () => void): () => void {
   const { on, onWin } = mouseHandlers(canvas, h, schedule);
+  // Klávesy celého okna (i po kliku do lišty nebo panelu), jen ne při psaní do pole.
   const onKey = (e: KeyboardEvent) => {
-    if (document.activeElement !== canvas) return;
+    if (isField(e.target)) return;
     const done = e.key === 'Home' ? (h.fit(), true) : h.key(e);
     if (!done) return;
     e.preventDefault();
@@ -64,11 +68,11 @@ function listen(canvas: HTMLCanvasElement, s: Session, h: Editor2DInput, schedul
   for (const [k, f] of Object.entries(on))
     canvas.addEventListener(k, f as EventListener, k === 'wheel' ? { passive: false } : undefined);
   for (const [k, f] of Object.entries(onWin)) window.addEventListener(k, f as EventListener);
-  canvas.addEventListener('keydown', onKey);
+  window.addEventListener('keydown', onKey);
   return () => {
     for (const [k, f] of Object.entries(on)) canvas.removeEventListener(k, f as EventListener);
     for (const [k, f] of Object.entries(onWin)) window.removeEventListener(k, f as EventListener);
-    canvas.removeEventListener('keydown', onKey);
+    window.removeEventListener('keydown', onKey);
   };
 }
 

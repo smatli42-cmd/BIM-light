@@ -4,7 +4,8 @@
 import { describe, expect, it } from 'vitest';
 import { houseEditor } from '../draw-cache/house.ts';
 import { draftGraphics } from '../drafting/draw.ts';
-import type { DraftItem } from '../drafting/types.ts';
+import type { DraftItem, DraftShape } from '../drafting/types.ts';
+import { detachedShape } from '../commands/block/shared.ts';
 import { checkIntegrity } from '../integrity/check.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import { draftFacts } from '../drafting/draw.ts';
@@ -75,7 +76,10 @@ describe('bloky Editoru 2D', () => {
   it(`${T} 2: bod vložení se přesune příkazem; kóta k němu se přepočítá`, () => {
     const s = setup();
     const [id] = s.run('block.create', {}) as [string];
-    const [l] = s.run('draft.create', { blockId: id, shape: { kind: 'line', a: { x: 0, y: 0 }, b: { x: 80, y: 0 } } }) as [string];
+    const [l] = s.run('draft.create', {
+      blockId: id,
+      shape: { kind: 'line', a: { x: 0, y: 0 }, b: { x: 80, y: 0 } },
+    }) as [string];
     const [dim] = s.run('block.addDim', {
       blockId: id,
       orientation: 'horizontal',
@@ -108,7 +112,10 @@ describe('bloky Editoru 2D', () => {
   it(`${T}: smazání bloku smaže jeho kresbu; duplikát má vlastní kresbu i kóty`, () => {
     const s = setup();
     const [id] = s.run('block.create', {}) as [string];
-    const [l] = s.run('draft.create', { blockId: id, shape: { kind: 'line', a: { x: 0, y: 0 }, b: { x: 10, y: 0 } } }) as [string];
+    const [l] = s.run('draft.create', {
+      blockId: id,
+      shape: { kind: 'line', a: { x: 0, y: 0 }, b: { x: 10, y: 0 } },
+    }) as [string];
     s.run('block.addDim', {
       blockId: id,
       orientation: 'horizontal',
@@ -131,7 +138,12 @@ describe('tloušťka a barva u čáry (návrh -2, 4.5)', () => {
 
   it(`${T} 6: čára 0,5 mm (pero 5) červená → grafika ji kreslí tak; „proč“ = vlastnost čáry`, () => {
     const s = setup();
-    const [id] = s.run('draft.create', { storeyId: s.view.storeyId, shape: line, pen: 5, color: '#ff0000' }) as [string];
+    const [id] = s.run('draft.create', {
+      storeyId: s.view.storeyId,
+      shape: line,
+      pen: 5,
+      color: '#ff0000',
+    }) as [string];
     const d = s.m().drafts[id] as DraftItem;
     const g = draftGraphics(s.m(), s.view, d);
     expect(g.projectionPen).toBe(5);
@@ -142,7 +154,12 @@ describe('tloušťka a barva u čáry (návrh -2, 4.5)', () => {
 
   it(`${T} 6: pravidlo stylu „vše šedě“ čáru přebarví a funkce grafiky řekne proč`, () => {
     const s = setup();
-    const [id] = s.run('draft.create', { storeyId: s.view.storeyId, shape: line, pen: 5, color: '#ff0000' }) as [string];
+    const [id] = s.run('draft.create', {
+      storeyId: s.view.storeyId,
+      shape: line,
+      pen: 5,
+      color: '#ff0000',
+    }) as [string];
     const rule = { id: 'r-sede', name: 'Vše šedě', conditions: [], effect: { lineColor: '#808080' } };
     const m0 = s.m();
     s.editor.load({ ...m0, display: { ...m0.display, rules: { ...m0.display.rules, [rule.id]: rule } } });
@@ -176,5 +193,33 @@ describe('tloušťka a barva u čáry (návrh -2, 4.5)', () => {
     expect(s.m().drafts[id]?.role).toBe('aux');
     s.run('draft.update', { draftIds: [id], role: null });
     expect(s.m().drafts[id]?.role).toBeUndefined();
+  });
+
+  it(`${T} kontrola rozdílu: Kopírovat vlastnosti přenese i roli čáry v bloku`, () => {
+    const s = setup();
+    const [b] = s.run('block.create', {}) as [string];
+    const [a] = s.run('draft.create', { blockId: b, shape: line, role: 'hidden' }) as [string];
+    const [c] = s.run('draft.create', { blockId: b, shape: line, role: 'aux' }) as [string];
+    const [n] = s.run('draft.create', { blockId: b, shape: line }) as [string];
+    s.run('draft.matchProps', { from: a, ids: [c] });
+    expect(s.m().drafts[c]?.role).toBe('hidden');
+    s.run('draft.matchProps', { from: n, ids: [c] });
+    expect(s.m().drafts[c]?.role).toBeUndefined();
+  });
+});
+
+describe(`${T} kontrola rozdílu: symbol nezávisí na modelu`, () => {
+  it(`${T}: popiska nábytku ztratí v bloku živou vazbu, text zůstane`, () => {
+    const shape = {
+      kind: 'label' as const,
+      tip: { x: 0, y: 0 },
+      elbow: { x: 5, y: 5 },
+      text: 'Skříň S1',
+      height: 2.5,
+      link: { itemId: 'kus-1', fields: ['mark'] },
+    } as unknown as DraftShape;
+    const out = detachedShape(shape);
+    expect(out).not.toHaveProperty('link');
+    expect(out).toMatchObject({ kind: 'label', text: 'Skříň S1' });
   });
 });

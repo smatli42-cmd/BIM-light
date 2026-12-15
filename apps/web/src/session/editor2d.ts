@@ -17,7 +17,11 @@ const states = new WeakMap<Session, Editor2DState>();
 /** Otevřený blok, nebo null. */
 export function editor2dBlock(s: Session): Id | null {
   const st = states.get(s);
-  return st && s.model.blocks?.[st.blockId] ? st.blockId : null;
+  if (!st) return null;
+  if (s.model.blocks?.[st.blockId]) return st.blockId;
+  // Blok zmizel (AI block.delete, jiný projekt): okno se zavře a hranice Zpět zanikne s ním.
+  states.delete(s);
+  return null;
 }
 
 /** Otevře okno nad blokem; false = bez přepínače ed2 nebo blok neexistuje. */
@@ -26,7 +30,7 @@ export function openEditor2D(s: Session, blockId: Id): boolean {
   const st = states.get(s);
   if (st?.blockId === blockId) return true;
   if (st) closeEditor2D(s, true);
-  const mark = openUndoScope(s, `editor2d:${blockId}`, () => states.get(s)?.blockId === blockId);
+  const mark = openUndoScope(s, `editor2d:${blockId}`, () => editor2dBlock(s) === blockId);
   states.set(s, { blockId, mark });
   s.selection.clear();
   s.setTool('select');

@@ -23,6 +23,8 @@ export const EDITOR_2D_ED2_SCENE: Sample = {
     'Vytvořit blok z výběru. Hotovo uloží jedním krokem Zpět, Zahodit vrátí stav.',
   build(c) {
     const st = { storeyId: c.storeyId };
+    // Stěna jen pro orientaci (kresba není prvek stavby).
+    c.line(vec(-1000, -3000), vec(-1000, 3000));
     const draft = (owner: Record<string, string>, shape: unknown, extra: Record<string, unknown> = {}) =>
       c.run('draft.create', { ...owner, shape, ...extra });
     const text = (at: Vec2, t: string) => draft(st, { kind: 'text', at, text: t, height: 3.5 });

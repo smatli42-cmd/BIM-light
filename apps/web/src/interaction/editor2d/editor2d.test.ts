@@ -117,4 +117,16 @@ describe('navrh-editor-2d-2 ED2 1, 2, 5: okno, bod vložení, zoom', () => {
     closeEditor2D(s, false);
     expect(s.model.blocks[id]?.name).toBe('Umyvadlo');
   });
+
+  it('navrh-editor-2d-2 ED2 1 / kontrola rozdílu: blok smazaný při otevřeném okně zavře okno i hranici Zpět', async () => {
+    const { undoFloor } = await import('../../session/history.ts');
+    const { s, id } = editor();
+    expect(undoFloor(s)).not.toBeNull();
+    s.run('block.delete', { blockId: id });
+    expect(undoFloor(s)).toBeNull();
+    expect(editor2dBlock(s)).toBeNull();
+    s.undo();
+    expect(s.model.blocks[id]).toBeTruthy();
+    expect(editor2dBlock(s)).toBeNull();
+  });
 });

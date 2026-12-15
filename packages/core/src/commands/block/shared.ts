@@ -1,6 +1,7 @@
 // Společné části příkazů bloku Editoru 2D (ED2): hledání bloku, volné jméno, zápis, schémata pro AI.
 import type { Block2D } from '../../block/types.ts';
 import { BLOCK_PURPOSES_READY, BLOCK_UNITS } from '../../block/types.ts';
+import type { DraftShape } from '../../drafting/types.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { uniqueName } from '../../model/unique-name.ts';
@@ -28,3 +29,14 @@ export const UNITS: JsonSchema = S.enumOf(
   'jednotky kresby: paper = mm na papíře (velikost jako text, násobí se měřítkem pohledu), model = mm skutečnosti',
 );
 export const NAME: JsonSchema = { type: 'string', description: 'název bloku' };
+
+/**
+ * Tvar do bloku: popiska nábytku ztratí živou vazbu na kus (`link`) a ponechá poslední text – symbol
+ * v knihovně nesmí záviset na prvku modelu (kontrola rozdílu ED2).
+ */
+export function detachedShape(shape: DraftShape): DraftShape {
+  if (shape.kind !== 'label' || !shape.link) return shape;
+  const { link: _link, ...rest } = shape;
+  void _link;
+  return rest;
+}
