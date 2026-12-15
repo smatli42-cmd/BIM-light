@@ -10,6 +10,16 @@ převodu (vývojová fáze). Ukázka `?flags=atyp-a1&ukazka=atyp-a1`, nápověda
 Testy jádra `cabinet/atyp-a1.test.ts`, `cabinet/atyp-a1-view.test.ts`, scénář AI `ai/scenario-atyp-a1.test.ts`,
 ukázka `samples/atyp-a1-sample.test.ts`, e2e `apps/web/e2e/atyp-a1.spec.ts`.
 
+Připomínky uživatele k náhledu (2026-12-15, opraveno v A1, schvaluje se celé najednou): 1 dílec s otvorem
+bez švů v pohledu, řezu a půdorysu (`cabinet/board-cutout-view.test.ts`); 2 kóty k hranám otvoru, rozměr
+dílce a otvoru přepisem (`cabinet/atyp-a1-cutout-dims.test.ts`); 3 značka přichycení, obrys a hrana
+(`editor-snap.ts`); 4 klik na kótovací čáru vybere, Delete smaže; 5 ikona Vybrat, Esc kdekoli v okně
+editoru; 6 nabídka u čísla kóty uvnitř okna (`menu-place.test.ts`). E2e `apps/web/e2e/atyp-a1-pripominky.spec.ts`.
+
+**Navazující práce (bod 5 „všude“):** půdorys a výkres obkladu už Esc → Výběr mají (`keys/key-table.ts`).
+Ostatní editory (okno, typy, výkres) mají každý vlastní nástroje – sjednotit přes službu `interaction`
+je samostatná práce, ne jedno místo.
+
 ### Akceptační list (z návrhu kap. 5 A1)
 
 1. Kóta od levého boku k levé hraně police (čelo) se drží police po posunu tahem (+100 → 218).
@@ -47,3 +57,10 @@ ukázka `samples/atyp-a1-sample.test.ts`, e2e `apps/web/e2e/atyp-a1.spec.ts`.
    pokrývají vše; 3D přijde s A3 (editor dílce z obrysu), pokud ho uživatel bude chtít dřív, samostatně.
 8. **Číslo při tahu hrany** = posun hrany o délku (jednotné chování služby tahu); délku dílce ukazuje popisek
    a přesnou délku zadá kóta nebo Rozměry.
+9. **Zámek váže jen dílce** – úsek s koncem u otvoru zamknout nejde (otvor se hýbe s dílcem sám).
+10. **Rozměr přepisem** – úsek s oběma konci u jednoho dílce / otvoru mění jeho rozměr, levý / spodní konec
+    stojí (Revit: pevný začátek, kóta táhne konec). Natočený výřez (ne po 90°) a výřez předmětu se nekótují.
+11. **Výběr kóty klikem jen na kótovací čáru** – vynášecí čáry vedou přes dílce, klik tam vybírá dílec.
+12. **Přichycení v pořadí roh → střed hrany → hrana** (dílec i otvor), značka čtvereček s popiskem podle
+    standardu 2.11; obrys světle, hrana výrazně.
+13. **Kóty k otvoru po rozdělení dílce** jdou s otvorem do poloviny, kam otvor připadl.

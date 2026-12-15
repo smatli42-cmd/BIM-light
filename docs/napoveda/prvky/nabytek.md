@@ -245,6 +245,14 @@ jednotlivé dílce volně, jak to potřebuje výrobce atypu.
   číslo – nové číslo dílec posune, druhý konec kóty stojí. Bez vybraného dílce se číslo zeptá, který
   dílec posunout. Příčka a pevná police změní velikost přihrádky, nastavitelná police jde po 32 mm, jiný
   dílec se posune a zamkne. Jeden přepis = jeden krok Zpět (`cabinet.setDimValue`).
+- **Plné kótování** – kóta se váže i k hranám otvoru (výřezu) v dílci. Číslo k hraně otvoru otvor posune,
+  číslo s oběma konci u jednoho dílce nebo otvoru (šířka otvoru, délka police) změní jeho rozměr – levý /
+  spodní konec stojí. Takové číslo se přepíše rovnou, bez výběru.
+- **Tvorba kóty** – nástroj Kóta ukazuje značku přichycení s popiskem (roh, střed hrany, hrana, i otvoru),
+  obrys dílce nebo otvoru a zvýrazněnou hranu, ke které se bod váže. Vybraná kóta zvýrazní hrany svých
+  konců. Kótu vybereš klikem na kótovací čáru, **Delete** ji smaže.
+- **Vybrat a Esc** – nástroj (Kóta, Na plochu) zůstává zapnutý, dokud ho nevypne **Esc** nebo ikona
+  **Vybrat** (šipka) na začátku lišty; Esc platí i po kliknutí do lišty.
 - **Zámek kóty** – ikona zámku vedle čísla úseku mezi dvěma dílci. Zamčený úsek drží rozměr: posuneš-li
   jeden dílec, druhý jde s ním (`cabinet.lockDim`). Kruh zámků se odmítne hláškou.
 - **Tah hrany** – vybraný dílec má úchopy na středech hran (v čele, řezu i půdorysu). Tah mění jen tu hranu;
