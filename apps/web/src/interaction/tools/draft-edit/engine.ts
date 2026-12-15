@@ -119,7 +119,7 @@ export class DraftEditEngine {
   /** Položky zvýrazněné na ploše: pod kurzorem, už vybrané kliky a výběr úpravy. */
   marked(): Id[] {
     const ids = new Set<Id>(this.inputs.flatMap((i) => (i.id ? [i.id] : [])));
-    if (this.op.selection) for (const id of this.host.selected()) ids.add(id);
+    for (const id of this.host.selected()) ids.add(id);
     if (this.hover && (this.selecting || this.step?.kind === 'pick')) ids.add(this.hover);
     return [...ids];
   }

@@ -126,4 +126,16 @@ describe('AI scénář: úpravy otevřených křivek (ED1)', () => {
     expect(c.get(a).shape.b?.x).toBe(1200);
     expect(c.get(b).shape.b?.x).toBe(1000);
   });
+
+  it('připomínka uživatele 2026-12-15 / Odsadit výběr: všechny vybrané čáry o stejnou vzdálenost ke kurzoru', () => {
+    const c = setup();
+    const a = c.create({ kind: 'line', a: { x: 0, y: 0 }, b: { x: 1000, y: 0 } });
+    const b = c.create({ kind: 'line', a: { x: 0, y: 500 }, b: { x: 1000, y: 500 } });
+    const made = c.ai.call<string[]>('draft.offset', { ids: [a, b], distance: 50, side: { x: 500, y: 250 } });
+    expect(made).toHaveLength(2);
+    const ys = made.map((id) => c.get(id).shape.a?.y).sort((p, q) => (p ?? 0) - (q ?? 0));
+    expect(ys).toEqual([50, 450]);
+    const via = c.ai.call<string[]>('draft.offset', { ids: [a, b], through: { x: 500, y: -100 } });
+    expect(via.map((id) => c.get(id).shape.a?.y).sort((p, q) => (p ?? 0) - (q ?? 0))).toEqual([-100, 400]);
+  });
 });

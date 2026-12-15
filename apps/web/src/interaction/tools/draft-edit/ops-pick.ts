@@ -8,23 +8,35 @@ const point = (hint: string) => ({ kind: 'point' as const, hint });
 const at = (i: EditInput) => ({ x: i.point.x, y: i.point.y });
 const first = (v: OpView) => v.inputs[0] as EditInput;
 
+/** Položky k odsazení: výběr předem (všechny, připomínka uživatele 2026-12-15), jinak kliknutá. */
+const offsetIds = (v: OpView): string[] =>
+  v.sel.length ? [...v.sel] : v.inputs[0]?.id ? [v.inputs[0].id] : [];
+
+/** Vzdálenost kurzoru od nejbližší odsazované položky (živý náhled). */
+function offsetLive(v: OpView, p: { x: number; y: number }): number | null {
+  const ds = offsetIds(v).flatMap((id) => {
+    const d = v.draft(id);
+    return d ? [distanceToShape(d.shape, p)] : [];
+  });
+  return ds.length ? Math.min(...ds) : null;
+}
+
 export const OFFSET: EditOp = {
-  steps: () => [
-    pick('Odsadit: klikni na čáru, oblouk, kružnici nebo křivku'),
-    point('Odsadit: táhni na stranu – vzdálenost podle kurzoru; klik, nebo číslo + Enter'),
-  ],
+  steps: (v) => {
+    const side = point('Odsadit: táhni na stranu – vzdálenost podle kurzoru; klik, nebo číslo + Enter');
+    if (v.sel.length) return [side];
+    return [pick('Odsadit: klikni na čáru, oblouk, kružnici nebo křivku (nebo vyber víc předem)'), side];
+  },
   fields: () => ['Vzdálenost'],
   options: { B: 'bodem (bez čísla)' },
-  live: (v, next) => {
-    const d = v.draft(v.inputs[0]?.id ?? null);
-    return [d && v.inputs.length ? distanceToShape(d.shape, next.point) : null];
-  },
+  live: (v, next) => [offsetIds(v).length ? offsetLive(v, next.point) : null],
   command(v, next) {
-    const id = first(v).id;
-    const d = v.num(0);
-    if (!id) return null;
-    if (v.opt.has('B') || d === null) return { name: 'draft.offset', params: { id, through: at(next) } };
-    return { name: 'draft.offset', params: { id, distance: d, side: at(next) } };
+    const ids = offsetIds(v);
+    if (!ids.length) return null;
+    const typed = v.opt.has('B') ? null : v.num(0);
+    const distance = typed ?? offsetLive(v, next.point);
+    if (distance === null || distance <= 0) return null;
+    return { name: 'draft.offset', params: { ids, distance, side: at(next) } };
   },
 };
 
@@ -122,19 +134,33 @@ export const JOIN: EditOp = {
 };
 
 export const EXPLODE: EditOp = {
-  steps: () => [pick('Rozložit: klikni na křivku, obdélník nebo šrafu; Enter = rozložit vybrané')],
+  steps: (v) => [
+    pick(
+      v.sel.length
+        ? `Rozložit: Enter rozloží vybrané (${v.sel.length}), nebo klikni na další položku`
+        : 'Rozložit: klikni na křivku, obdélník nebo šrafu (nebo vyber víc předem a Enter)',
+    ),
+  ],
   command: (_v, next) => (next.id ? { name: 'draft.explode', params: { ids: [next.id] } } : null),
   enter: (v) => (v.sel.length ? { name: 'draft.explode', params: { ids: [...v.sel] } } : null),
 };
 
 export const MATCH: EditOp = {
-  steps: () => [
-    pick('Kopírovat vlastnosti: klikni na položku, ze které se vlastnosti vezmou'),
-    pick('Kopírovat vlastnosti: klikej na položky, které je dostanou (Esc končí)'),
-  ],
+  // Výběr předem = cíle (AutoCAD MATCHPROP): klik na vzor přenese vlastnosti na celý výběr.
+  steps: (v) =>
+    v.sel.length
+      ? [pick(`Kopírovat vlastnosti: klikni na vzor – dostane ho vybraných ${v.sel.length}`)]
+      : [
+          pick('Kopírovat vlastnosti: klikni na položku, ze které se vlastnosti vezmou'),
+          pick('Kopírovat vlastnosti: klikej na položky, které je dostanou (Esc končí)'),
+        ],
   keep: 1,
   command: (v, next) => {
-    const from = first(v).id;
+    if (v.sel.length && next.id) {
+      const ids = v.sel.filter((id) => id !== next.id);
+      return ids.length ? { name: 'draft.matchProps', params: { from: next.id, ids } } : null;
+    }
+    const from = v.inputs[0]?.id;
     return from && next.id && next.id !== from
       ? { name: 'draft.matchProps', params: { from, ids: [next.id] } }
       : null;
