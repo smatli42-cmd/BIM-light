@@ -270,6 +270,25 @@ jednotlivé dílce volně, jak to potřebuje výrobce atypu.
   přidá polici až k nejbližší příčce, klik na dno příčku; bez protějšku 400 mm; `cabinet.addBoardAt`).
   Náhled ukáže výsledek, Esc nástroj vypne.
 
+## Atyp: šatní tyče a nezávislá čela
+
+Zatím za přepínačem `?flags=atyp-a2` (ukázka [atyp A2](ukazka:atyp-a2)).
+
+- **Šatní tyče** – přihrádka může mít víc tyčí. Vyber přihrádku a v panelu *Šatní tyče* přidej **pevnou**
+  (oválná přes šířku přihrádky; další se přidá 900 mm pod nejnižší) nebo **výsuvnou** (kování kolmo
+  k čelu pod horní deskou, délka podle hloubky po 50 mm, 250–550). Výška osy se ukládá od spodku skříně,
+  panel vybrané tyče ji ukáže i **nad podlahou**. Výšku změníš tahem tyče v čele nebo řezu (po 10 mm,
+  přichytí se k 1 000 / 1 700 / 2 000 nad podlahou, Alt po 1 mm), číslem v panelu nebo **řídicí kótou**
+  k ose tyče (`cabinet.setRails`). V seznamu dílců je pevná tyč s délkou a 2 držáky, výsuvná zvlášť.
+- **Nezávislá čela** – bez výběru dílce zaškrtni *Čela nezávisle na přihrádkách*: dnešní čela se zkopírují
+  do vlastní mřížky čel (jako v Polyboardu) a dál se mění zvlášť – vnitřek skříně se nehne. Vyber dvířka:
+  čelo (dvířka, pár, zásuvky, výplň, otevřené), pant, druh pantu, úchytka, prosklení, šířka, **Rozdělit
+  vedle sebe / nad sebou** a **Sloučit**. Tah hrany dvířek nebo kóta k ní posune spáru mezi čely, soused se
+  zmenší (`cabinet.setFrontsIndependent`, `splitFront`, `setFront`, `setFrontSize`).
+- **Hlášky** – nesoulad s vnitřkem se nezakazuje, jen ohlásí: pant bez boku nebo příčky za hranou závěsu
+  („pant na příčce chybí“), dvířka přes příčku, zásuvky přes dvě přihrádky (výsuv podle přihrádky, kterou
+  čelo víc překrývá). Odškrtnutí přepínače se zeptá – ruční dělení čel se ztratí.
+
 ## Pracovní deska
 
 **Pracovní deska** je samostatný prvek přes víc skříněk (kuchyňská linka, deska do L). Obrys a výšku bere ze

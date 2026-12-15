@@ -85,3 +85,42 @@ je samostatná práce, ne jedno místo.
     Hlídá se jen natažená osa. Platí v jádře bez přepínače (jádro přepínače nezná) – proto je A1 v náhledu.
 15. **Výběr ve 3D editoru** – paprsek prohlížeče jako ve 3D okně projektu; klik do 4 px vybere, tažení
     otáčí. Úchopy hran ve 3D nejsou (Rozhodl Code 7), tah hran zůstává v čele, řezu a půdorysu.
+
+## A2 – šatní tyče a nezávislá čela (přepínač `atyp-a2`, náhled `nahledy/atyp-a2`)
+
+Formát dat se mění (`CabinetSpace.rails` místo `rail`, `Cabinet.fronts`) → SCHEMA 109 → 110, krok migrace bez
+převodu (vývojová fáze). Ukázka `?flags=atyp-a1,atyp-a2&ukazka=atyp-a2`, nápověda `prvky/nabytek.md` ›
+Atyp: šatní tyče a nezávislá čela. Testy jádra `cabinet/atyp-a2.test.ts`, `cabinet/atyp-a2-fronts.test.ts`,
+scénář AI `ai/scenario-atyp-a2.test.ts`, ukázka `samples/atyp-a2-sample.test.ts`, e2e
+`apps/web/e2e/atyp-a2.spec.ts`. Příkazy `cabinet.setRails`, `cabinet.setFrontsIndependent`,
+`cabinet.splitFront`, `cabinet.mergeFront`, `cabinet.setFrontSize`, `cabinet.setFront`; dotazy
+`cabinet.fronts`, `cabinet.spaces` (tyče s výškou od spodku i nad podlahou a délkou).
+
+### Akceptační list (z návrhu kap. 5 A2)
+
+1. Přihrádka se dvěma pevnými tyčemi 1 000 a 2 000 nad podlahou; tah tyče po 10 mm, přichytí se k 1 000 /
+   1 700 / 2 000, popisek „osa … nad podlahou“; jeden krok Zpět.
+2. Řídicí kóta k ose tyče: přepis čísla posune tyč.
+3. Výsuvná tyč v hloubce 600 → délka 450, kolmo ke dvířkům pod horní deskou.
+4. Výpis kování: „Šatní tyč ovál 30 × 15, délka L mm (2 držáky)“ a „Výsuvná šatní tyč, délka L mm“.
+5. Zapnutí nezávislých čel zkopíruje dnešní čela; rozdělit na 3 dvířka nahoře přes přihrádky 600 + 400 →
+   hlášky „pant na příčce chybí“ / „dvířka přes příčku“, nic se nezablokuje.
+6. Zásuvky přes 2 přihrádky → hláška, výsuv podle přihrádky s největším překryvem.
+7. Tah hrany čela nebo přepis kóty posune spáru, soused se zmenší; pod 50 mm hláška.
+8. Pant strana, druh pantu, úchytka, prosklení fungují i u nezávislých čel; vypnutí vrátí čela přihrádek.
+9. AI: stejné výsledky příkazy z registru, dotaz `cabinet.fronts` (buňky, dělení, hlášky).
+
+### Rozhodl Code (k potvrzení)
+
+1. **Délka výsuvné tyče** = hloubka korpusu − 100, dolů po 50 mm, 250–550 (katalogové délky výsuvů);
+   pod 250 tyč nevznikne. Výsuvná je vždy pod horní deskou přihrádky, výšku nemá; víc výsuvných v jedné
+   přihrádce se rozloží rovnoměrně po šířce.
+2. **Další pevná tyč bez výšky** = 900 mm pod nejnižší stávající (obvyklé dvojité věšení).
+3. **Id tyče** `rail:<přihrádka>:<tyč>`; řídicí kóta k ose tyče (`axis`). Zámek kót tyče neváže.
+4. **Rozdělení přihrádky na řádky** nechá tyče jen v horní části.
+5. **Čela nezávislá** mají vlastní mřížku a klíče dílců `face:`; korpus a vnitřek dál podle přihrádek.
+   Box zásuvek patří přihrádce s největším překryvem, ta pak nemá police.
+6. **Pant na příčce** se hledá s tolerancí 4 mm; dvířka bez boku / příčky za hranou závěsu = hláška.
+7. **Tah hrany / kóta na čele** posune spáru mezi čely (soused se změní), zámek kót čela neváže.
+8. Přepínač se jmenuje `atyp-a2` (v návrhu pracovně `atyp-cela`), tyče i čela pod jedním. Ukázkový dům
+   dostal druhou tyč ve skříni A1, nezávislá čela jen ukázka `atyp-a2`.
