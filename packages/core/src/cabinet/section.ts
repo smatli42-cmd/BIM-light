@@ -8,6 +8,7 @@ import { tiltFront } from './fronts.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
+import { unionAll } from '../covering/polygon.ts';
 import { convexCut, convexProjection } from '../section/convex-solids.ts';
 import type { CutPiece } from '../section/cut.ts';
 import { toFrame, type SectionFrame } from '../section/frame.ts';
@@ -21,6 +22,7 @@ import { boardBox, cabinetFrame, toPlan } from './frame.ts';
 import { nearHull, sheetHull, zRangeAt } from './sheet-hull.ts';
 import { cabinetSolids, type CabinetSolid } from './solids.ts';
 import { glassMarks } from './glass-marks.ts';
+import { glazingOf } from './glazing.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { Cabinet } from './types.ts';
 import { itemSolids } from '../item/solids.ts';
@@ -36,13 +38,34 @@ export function sectionCabinets(model: Model, s: Section): { c: Cabinet; g: Elem
   });
 }
 
-/** Řezané kusy dílců (jen řez; každý dílec zvlášť). */
-export function cabinetSectionCut(model: Model, c: Cabinet, f: SectionFrame, s: Section): CutPiece[] {
-  return cabinetSolids(model, c).flatMap((x) => convexCut(c.id, x.materialId ?? '', [x], f, s.range));
+/**
+ * Konvexní kusy po dílcích: dílec s výřezem (víc kusů) se kreslí jedním obrysem s otvorem, bez švů; ostatní
+ * kusy (šikmina, vlysy a sklo dvířek) zůstávají zvlášť jako dřív.
+ */
+function perBoard(model: Model, c: Cabinet): CabinetSolid[][] {
+  const holed = new Set(c.boards.filter((b) => b.cutouts?.length && !glazingOf(c, b)).map((b) => b.id));
+  const by = new Map<string, CabinetSolid[]>();
+  for (const x of cabinetSolids(model, c)) {
+    const k = holed.has(x.boardId) ? x.boardId : x.key;
+    by.set(k, [...(by.get(k) ?? []), x]);
+  }
+  return [...by.values()];
 }
 
+/** Řezané kusy dílců (jen řez; každý dílec zvlášť, kusy jednoho dílce sjednocené). */
+export function cabinetSectionCut(model: Model, c: Cabinet, f: SectionFrame, s: Section): CutPiece[] {
+  return perBoard(model, c).flatMap((g) => convexCut(c.id, g[0]?.materialId ?? '', g, f, s.range));
+}
+
+/** Pohledové plochy dílců; kusy jednoho dílce (otvor, výřez) sjednocené do jedné plochy s dírou. */
 export function cabinetSectionProjection(model: Model, c: Cabinet, f: SectionFrame, s: Section): Projected[] {
-  return convexProjection(c.id, cabinetSolids(model, c), f, s.range);
+  return perBoard(model, c).flatMap((g) => {
+    const ps = convexProjection(c.id, g, f, s.range);
+    const [first, ...rest] = ps;
+    if (!first || !rest.length || f.parts.length > 1) return ps;
+    const shapes = rest.reduce((a, p) => unionAll(a, p.shapes), first.shapes);
+    return [{ ...first, depth: Math.min(...ps.map((p) => p.depth)), shapes }];
+  });
 }
 
 /** Bod v souřadnicích výkresu: u a hloubka za rovinou svého úseku (zalomený řez má úseky v různé hloubce). */
