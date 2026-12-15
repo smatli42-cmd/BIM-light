@@ -66,17 +66,27 @@ function atypA1Boards(c: SampleContext, cid: Id): void {
     offset: 450,
     attach: true,
   });
+  atypA1Hole(c, cid, inner);
+}
+
+/** Otvor 100 × 60 v zádech a řídicí kóta k němu: od boku k levé hraně otvoru a šířka otvoru. */
+function atypA1Hole(c: SampleContext, cid: Id, inner: number): void {
   const back = c.model.cabinets?.[cid]?.boards.find((b) => b.role === 'back');
-  if (back)
-    c.run('cutout.add', {
-      cabinetId: cid,
-      boardId: back.id,
-      x: 900,
-      y: 300,
-      width: 100,
-      depth: 60,
-      radius: 0,
-    });
+  if (!back) return;
+  c.run('cutout.add', {
+    cabinetId: cid,
+    boardId: back.id,
+    ...{ x: 900, y: 300, width: 100, depth: 60, radius: 0 },
+  });
+  // Otvor v rovině zad: u po šířce skříně od levého okraje zad, v po výšce od spodku zad.
+  const [x0, z] = [back.x + 850, back.z + 300];
+  c.run('cabinet.addDim', {
+    cabinetId: cid,
+    view: 'front',
+    points: [vec(inner, z), vec(x0, z), vec(x0 + 100, z)],
+    offset: -z - 150,
+    attach: true,
+  });
 }
 
 export const ATYP_A1_SCENE: Sample = {
@@ -86,11 +96,15 @@ export const ATYP_A1_SCENE: Sample = {
   date: '2026-12-15',
   description:
     'Šatní skříň A20 s příčkou; vlevo dvě police přidané k bočnici nástrojem Na plochu, řídicí kóta od dna ' +
-    'přes obě police (horní úsek zamčený) a kóta od boku k příčce; v zádech otvor 100 × 60. Zkus (?flags=' +
+    'přes obě police (horní úsek zamčený), kóta od boku k příčce a kóta k otvoru 100 × 60 v zádech (od boku ' +
+    'k hraně otvoru a jeho šířka). Zkus (?flags=' +
     'atyp-a1): vyber skříň › Upravit v editoru. Klikni na spodní polici (vybere se, kóty k ní zmodrají) a pak ' +
     'na číslo kóty – přepiš ho, police se posune a horní jde s ní (zámek). Bez výběru nabídne číslo, který ' +
     'dílec posunout. Kóta bok–příčka změní šířku přihrádky. Táhni úchop hrany vybrané police – přichytí se na ' +
-    'líc. Lišta › Na plochu: Rozdělit (klik na bok), Otvor (záda na čele), Přidat desku (klik na bok).',
+    'líc. Číslo šířky otvoru přepiš rovnou, číslo k otvoru nabídne bok nebo otvor. Kóta: značka přichycení ' +
+    '(roh, střed hrany, hrana, i otvoru) a zvýrazněná hrana; klik na čáru kóty ji vybere, Delete smaže; ' +
+    'Esc nebo ikona Vybrat vypne nástroj. Lišta › Na plochu: Rozdělit (klik na bok), Otvor (záda na čele), ' +
+    'Přidat desku (klik na bok).',
   build(c) {
     atypA1Cabinet(c);
   },

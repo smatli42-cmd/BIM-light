@@ -92,7 +92,8 @@ export const cabinetSplitBoard = defineCommand<{
     const got = splitBoardAt(b, axis, at, gap, id);
     if (typeof got === 'string') fail('invalid', got);
     const boards = c.boards.flatMap((x) => (x.id === boardId ? [...got] : [x]));
-    const dims = dimsAfterSplit(c.dims, boardId, axis, id);
+    const moved = (got[1].cutouts ?? []).map((x) => x.id);
+    const dims = dimsAfterSplit(c.dims, boardId, axis, id, moved);
     return { model: putCabinet(model, { ...c, boards, ...(dims && { dims }) }), created: [id] };
   },
 });

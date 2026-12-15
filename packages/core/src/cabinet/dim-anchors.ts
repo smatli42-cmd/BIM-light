@@ -3,17 +3,19 @@
 // posunutého dílce a se smazaným dílcem zmizí. Uložené body zůstávají: u odkazu je souřadnice podél kóty
 // z hrany dílce a souřadnice napříč z uloženého bodu sevřená do rozsahu dílce (vynášecí čára k dílci).
 import type { Vec2 } from '../geometry/index.ts';
-import { boardBox, type LocalBox } from './frame.ts';
+import { anchorBox, anchorKey, anchorTargets } from './dim-cutouts.ts';
+import type { LocalBox } from './frame.ts';
 import type { Cabinet, CabinetDim, CabinetDimView } from './types.ts';
 
 export type LocalAxis = 'x' | 'y' | 'z';
 export type BoxEdge = 'x0' | 'x1' | 'y0' | 'y1' | 'z0' | 'z1';
 export const BOX_EDGES: readonly BoxEdge[] = ['x0', 'x1', 'y0', 'y1', 'z0', 'z1'];
 
-/** Odkaz bodu kóty na hranu (plochu) dílce. */
+/** Odkaz bodu kóty na hranu (plochu) dílce, nebo hranu výřezu `cutout` v dílci (dim-cutouts.ts). */
 export interface DimAnchor {
   readonly board: string;
   readonly edge: BoxEdge;
+  readonly cutout?: string;
 }
 
 /** Lokální osy pohledu: [vodorovná, svislá] (čelo x, z; řez y, z; půdorys x, y). */
@@ -62,9 +64,8 @@ export function resolveDimPoints(c: Cabinet, d: CabinetDim): Vec2[] | null {
       out.push({ x: p.x, y: p.y });
       continue;
     }
-    const b = c.boards.find((x) => x.id === a.board);
-    if (!b) return null;
-    const k = boardBox(b);
+    const k = anchorBox(c, a);
+    if (!k) return null;
     const v = edgeValue(k, a.edge);
     const w = clamp(h ? p.y : p.x, boxRange(k, cross));
     out.push(h ? { x: v, y: w } : { x: w, y: v });
@@ -120,16 +121,16 @@ export function anchorAt(
   const { along, cross } = dimAxes(view, h);
   const [va, vc] = h ? [p.x, p.y] : [p.y, p.x];
   const hits: { a: DimAnchor; span: number }[] = [];
-  for (const b of c.boards) {
-    const k = boardBox(b);
+  for (const { board, cutout, box: k } of anchorTargets(c)) {
     const [lo, hi] = boxRange(k, cross);
     if (vc < lo - 0.5 || vc > hi + 0.5) continue;
     for (const end of ['0', '1'] as const) {
       const edge = `${along}${end}` as BoxEdge;
-      if (Math.abs(edgeValue(k, edge) - va) <= 0.5) hits.push({ a: { board: b.id, edge }, span: hi - lo });
+      if (Math.abs(edgeValue(k, edge) - va) > 0.5) continue;
+      hits.push({ a: cutout ? { board, edge, cutout } : { board, edge }, span: hi - lo });
     }
   }
-  const own = hits.find((x) => x.a.board === hint);
+  const own = hits.find((x) => anchorKey(x.a) === hint);
   if (own) return own.a;
   hits.sort((u, w) => u.span - w.span);
   return hits[0]?.a ?? null;
@@ -146,6 +147,6 @@ export function dimAnchorsFor(
   return points.map((p, i) => anchorAt(c, view, h, p, hints[i]));
 }
 
-/** Kóty, které odkazují na dílec (výběr dílce → čísla k přepsání). */
+/** Kóty, které odkazují na dílec (i na jeho výřez) (výběr dílce → čísla k přepsání). */
 export const dimsOfBoard = (c: Cabinet, boardId: string) =>
   (c.dims ?? []).filter((d) => d.anchors?.some((a) => a?.board === boardId));

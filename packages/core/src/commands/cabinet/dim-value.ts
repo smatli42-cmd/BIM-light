@@ -2,6 +2,8 @@
 // vybraný dílec (druhý konec stojí, základ 25); vygenerovaný dílec jde přes generátor (příčka / pevná police =
 // velikost přihrádky, nastavitelná police po 32 mm), jinak se zamkne a posune. Zámek úseku = „posuň s sebou“.
 import { dimSegments, type LocalAxis } from '../../cabinet/dim-anchors.ts';
+import { anchorKey } from '../../cabinet/dim-cutouts.ts';
+import { moveCutoutBy, resizeByDim } from './dim-ends.ts';
 import { followLockedDims } from '../../cabinet/dim-follow.ts';
 import { barSize, shelfZ } from '../../cabinet/editor-drag.ts';
 import { boardBox } from '../../cabinet/frame.ts';
@@ -72,8 +74,9 @@ export const cabinetSetDimValue = defineCommand<{
   label: 'Přepsat kótu skříně',
   description:
     'Řídicí kóta: nová délka value (mm) úseku segment (0 = první zleva / zdola; výchozí 0) vlastní kóty ' +
-    'dimId posune dílec move (id dílce na jednom konci úseku); druhý konec stojí. Bez move posune dílec ' +
-    'jediného konce s odkazem na dílec (dva = chyba „vyberte dílec“). Příčka a pevná police změní velikost ' +
+    'dimId posune dílec move (id dílce na jednom konci úseku, u otvoru dílec#výřez); druhý konec stojí. ' +
+    'Bez move posune jediný konec s odkazem (dva = chyba „vyberte dílec“). Oba konce u jednoho dílce ' +
+    'nebo otvoru = změna jeho rozměru (spodní / levý konec stojí). Konec u otvoru posune otvor. Příčka a pevná police změní velikost ' +
     'přihrádky, nastavitelná police jde po 32 mm, jiný dílec se posune a zamkne. Zamčené úseky kót ' +
     '(cabinet.lockDim) posunou s dílcem i dílec druhého konce. Kóty a jejich odkazy ukáže dotaz cabinet.dims.',
   group: GROUP,
@@ -83,7 +86,10 @@ export const cabinetSetDimValue = defineCommand<{
       dimId: { type: 'string' },
       segment: S.number('úsek řetězu, 0 = první zleva / zdola', { minimum: 0 }),
       value: S.number('nová délka úseku (mm)', { minimum: 0 }),
-      move: { type: 'string', description: 'id dílce, který se posune (jeden z konců úseku)' },
+      move: {
+        type: 'string',
+        description: 'co se posune: id dílce, nebo dílec#výřez (otvor) – jeden z konců úseku',
+      },
     },
     ['cabinetId', 'dimId', 'value'],
   ),
@@ -95,20 +101,22 @@ export const cabinetSetDimValue = defineCommand<{
     const seg = segmentsOf(c, d)[segment] ?? fail('not-found', `Kóta ${dimId} nemá úsek ${segment}`);
     if (seg.locked) fail('invalid', 'Úsek kóty je zamčený – odemkni ho, nebo přepiš jinou kótu.');
     const [a, b] = [d.anchors?.[seg.from], d.anchors?.[seg.to]];
-    const ends = [a, b].filter((x) => !!x).map((x) => x.board);
+    const ends = [...new Set([a, b].filter((x) => !!x).map(anchorKey))];
     if (!ends.length) fail('invalid', 'Kóta nemá konec u dílce – přetáhni její bod na dílec.');
-    if (a && b && a.board === b.board)
-      fail('invalid', 'Oba konce kóty patří jednomu dílci – změň jeho rozměr.');
+    const delta = value - seg.value;
+    if (Math.abs(delta) < 0.05) return { model };
+    // Oba konce u jednoho dílce / výřezu = jeho rozměr (horní / pravý konec se posune).
+    if (a && b && ends.length === 1) return { model: resizeByDim(model, c, b, delta, ctx) };
     const who = move ?? (ends.length === 1 ? ends[0] : null);
     if (!who) fail('invalid', `Vyberte dílec, který se má posunout: ${ends.join(' nebo ')}.`);
-    const own = b?.board === who ? b : a?.board === who ? a : null;
+    const own = b && anchorKey(b) === who ? b : a && anchorKey(a) === who ? a : null;
     if (!own) fail('invalid', `Dílec ${who} není na konci úseku kóty (${ends.join(', ')}).`);
-    const delta = (value - seg.value) * (own === b ? 1 : -1);
-    if (Math.abs(delta) < 0.05) return { model };
-    const moved = driveBoardBy(model, c, who, own.edge[0] as LocalAxis, delta, ctx);
+    const shift = delta * (own === b ? 1 : -1);
+    if (own.cutout) return { model: moveCutoutBy(model, c, own, shift, ctx) };
+    const moved = driveBoardBy(model, c, own.board, own.edge[0] as LocalAxis, shift, ctx);
     const after = cabinetOf(moved, cabinetId);
     const other = own === b ? a : b;
-    const out = followLockedDims(c, after, [who], other ? [other.board] : []);
+    const out = followLockedDims(c, after, [own.board], other && !other.cutout ? [other.board] : []);
     if (!out) fail('invalid', 'Zamčené kóty tvoří kruh – nic se nezměnilo.');
     return { model: putCabinet(moved, out) };
   },

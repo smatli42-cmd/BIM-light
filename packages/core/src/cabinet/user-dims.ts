@@ -6,8 +6,8 @@ import { effectiveFrame, toFrame } from '../section/frame.ts';
 import { editorCutOf } from './editor-cut.ts';
 import { chainHorizontal, dimSegments, resolveDimPoints } from './dim-anchors.ts';
 import type { EditorDim } from './editor-spaces.ts';
-import { cabinetEditorSection, editorBoardRects } from './editor-view.ts';
-import { boardBox, boxOutline, cabinetBox, cabinetFrame, toLocal, toPlan } from './frame.ts';
+import { cabinetEditorSection } from './editor-view.ts';
+import { cabinetBox, cabinetFrame, toLocal, toPlan } from './frame.ts';
 import type { Cabinet, CabinetDim, CabinetDimView } from './types.ts';
 
 export interface ViewMap {
@@ -69,63 +69,31 @@ export function userDims(m: Model, c: Cabinet, view: CabinetDimView): EditorDim[
     });
 }
 
-/** Obrysy dílců podle verze modelu – přichycení běží při každém pohybu myši (výkon, pravidla jádra). */
-const ringCache = new WeakMap<Model, Map<string, Ring[]>>();
+/** Vzdálenost bodu od úsečky. */
+function distTo(p: Vec2, a: Vec2, b: Vec2): number {
+  const [dx, dy] = [b.x - a.x, b.y - a.y];
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(a.x + t * dx - p.x, a.y + t * dy - p.y);
+}
 
-type Ring = { readonly id: string; readonly ring: Vec2[] };
-
-/** Obrysy dílců v pohledu (pro přichycení). */
-function rings(m: Model, c: Cabinet, view: CabinetDimView): Ring[] {
-  let byKey = ringCache.get(m);
-  if (!byKey) ringCache.set(m, (byKey = new Map()));
-  const k = `${c.id}:${view}`;
-  let hit = byKey.get(k);
-  if (!hit) {
-    const cf = cabinetFrame(m, c);
-    hit =
-      view !== 'plan'
-        ? editorBoardRects(m, c, view).map((r) => ({ id: r.boardId, ring: r.ring }))
-        : c.boards.map((b) => ({ id: b.id, ring: boxOutline(cf, boardBox(b)) }));
-    byKey.set(k, hit);
+/**
+ * Vlastní kóta pod bodem kresby pohledu (klik na kótovací čáru ji vybere – připomínka uživatele
+ * k náhledu A1 2026-12-15 / 4); null = žádná do vzdálenosti tol.
+ */
+export function userDimAt(m: Model, c: Cabinet, view: CabinetDimView, p: Vec2, tol: number): string | null {
+  for (const d of userDims(m, c, view)) {
+    const h = d.dir === 'h';
+    const [a, b] = h
+      ? [
+          { x: d.a.x, y: d.at },
+          { x: d.b.x, y: d.at },
+        ]
+      : [
+          { x: d.at, y: d.a.y },
+          { x: d.at, y: d.b.y },
+        ];
+    // Jen kótovací čára: vynášecí čáry vedou přes dílce a klik na dílec musí vybrat dílec.
+    if (distTo(p, a, b) <= tol && d.target.kind === 'user') return d.target.id;
   }
-  return hit;
+  return null;
 }
-
-/** Přichycený bod pohledu a dílec, ke kterému patří (null = volný bod). */
-export interface EditorSnapHit {
-  readonly p: Vec2;
-  readonly boardId: string | null;
-}
-
-/** Přichycení bodu pohledu: roh dílce, jinak hrana dílce (kolmý průmět), do vzdálenosti tol; jinak bod. */
-export function editorSnapRef(
-  m: Model,
-  c: Cabinet,
-  view: CabinetDimView,
-  p: Vec2,
-  tol: number,
-): EditorSnapHit {
-  const rs = rings(m, c, view);
-  let best: EditorSnapHit | null = null;
-  let dist = tol;
-  for (const r of rs)
-    for (const q of r.ring) {
-      const d = Math.hypot(q.x - p.x, q.y - p.y);
-      if (d <= dist) [best, dist] = [{ p: q, boardId: r.id }, d];
-    }
-  if (best) return best;
-  for (const r of rs)
-    r.ring.forEach((a, i) => {
-      const b = r.ring[(i + 1) % r.ring.length] as Vec2;
-      const [dx, dy] = [b.x - a.x, b.y - a.y];
-      const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
-      const q = { x: a.x + t * dx, y: a.y + t * dy };
-      const d = Math.hypot(q.x - p.x, q.y - p.y);
-      if (d <= dist) [best, dist] = [{ p: q, boardId: r.id }, d];
-    });
-  return best ?? { p, boardId: null };
-}
-
-/** Přichycení bodu pohledu (jen bod). */
-export const editorSnap = (m: Model, c: Cabinet, view: CabinetDimView, p: Vec2, tol: number): Vec2 =>
-  editorSnapRef(m, c, view, p, tol).p;

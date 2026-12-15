@@ -23,7 +23,8 @@ function lockedLinks(c: Cabinet): Link[] {
   return (c.dims ?? []).flatMap((d) =>
     (dimSegments(c, d) ?? []).flatMap((s) => {
       const [a, b] = [d.anchors?.[s.from], d.anchors?.[s.to]];
-      return s.locked && a && b && a.board !== b.board ? [{ a, b }] : [];
+      // Zámek váže dílce; konec u výřezu se s dílcem hýbe sám (Rozhodl Code A1 9).
+      return s.locked && a && b && !a.cutout && !b.cutout && a.board !== b.board ? [{ a, b }] : [];
     }),
   );
 }

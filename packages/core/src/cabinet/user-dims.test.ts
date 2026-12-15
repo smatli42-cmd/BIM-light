@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { fixture } from '../testing/fixture.ts';
-import { dimFromView, editorSnap, userDims, viewMap } from './user-dims.ts';
+import { editorSnap } from './editor-snap.ts';
+import { dimFromView, userDims, viewMap } from './user-dims.ts';
 
 const P = 'připomínka 4';
 

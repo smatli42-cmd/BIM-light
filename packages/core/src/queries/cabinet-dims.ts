@@ -10,7 +10,7 @@ export const cabinetDimsQuery = defineQuery<{ cabinetId: string }, unknown>({
   label: 'Kóty skříně',
   description:
     'Vlastní kóty skříně cabinetId: id, view (front / section / plan), offset a segments (úseky zleva / ' +
-    'zdola: index, value = délka mm, locked = zámek, from / to = odkaz konce {board, edge} nebo null = volný ' +
+    'zdola: index, value = délka mm, locked = zámek, from / to = odkaz konce {board, edge, cutout?} (cutout = hrana otvoru) nebo null = volný ' +
     'bod). Kóta k smazanému dílci tu není. Přepsání úseku: cabinet.setDimValue {dimId, segment, value, move}.',
   group: 'Nábytek',
   params: S.object({ cabinetId: S.id }, ['cabinetId']),

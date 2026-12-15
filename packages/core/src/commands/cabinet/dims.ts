@@ -8,6 +8,7 @@ import {
 } from '../../cabinet/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
+import { anchorBox } from '../../cabinet/dim-cutouts.ts';
 import { locksStay } from '../../cabinet/dim-keep.ts';
 import { autoDimKeys } from '../../cabinet/editor-auto-dims.ts';
 import {
@@ -53,13 +54,21 @@ const ANCHORS: JsonSchema = {
   type: 'array',
   items: {
     oneOf: [
-      S.object({ board: { type: 'string' }, edge: S.enumOf(BOX_EDGES, 'hrana dílce') }, ['board', 'edge']),
+      S.object(
+        {
+          board: { type: 'string' },
+          edge: S.enumOf(BOX_EDGES, 'hrana dílce'),
+          cutout: { type: 'string', description: 'výřez (otvor) v dílci – odkaz na jeho hranu' },
+        },
+        ['board', 'edge'],
+      ),
       { type: 'null' },
     ],
   },
   description:
     'řídicí kóta: odkaz bodu na hranu dílce po bodech {board: id dílce, edge: x0 / x1 / y0 / y1 / z0 / z1 = ' +
-    'levá / pravá, přední / zadní, spodní / horní plocha}; null = volný bod',
+    'levá / pravá, přední / zadní, spodní / horní plocha, cutout: id výřezu = hrana otvoru v dílci}; ' +
+    'null = volný bod',
 };
 
 /** Odkazy bodů: zadané (kontrola dílce a osy), attach = najít podle bodů, jinak žádné. */
@@ -75,10 +84,12 @@ function anchorsOf(
   const { along } = dimAxes(view, chainHorizontal(points));
   for (const a of given) {
     if (!a) continue;
-    if (!c.boards.some((b) => b.id === a.board)) fail('not-found', `Dílec ${a.board} ve skříni není`);
+    if (!anchorBox(c, a)) fail('not-found', `Dílec ${a.board} ${a.cutout ?? ''} ve skříni není`);
     if (a.edge[0] !== along) fail('invalid-params', `anchors: kóta měří po ose ${along}, hrana ${a.edge} ne`);
   }
-  return given.map((a) => (a ? { board: a.board, edge: a.edge } : null));
+  return given.map((a) =>
+    a ? { board: a.board, edge: a.edge, ...(a.cutout && { cutout: a.cutout }) } : null,
+  );
 }
 
 const withAnchors = (anchors: AnchorIn[] | undefined) => (anchors?.some(Boolean) ? { anchors } : {});

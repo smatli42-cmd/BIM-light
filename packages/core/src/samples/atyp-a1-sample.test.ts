@@ -14,4 +14,8 @@ it('navrh-atyp-nabytek-2 A1 / ukázka atyp-a1: dvě police, kóty s odkazy, zam�
   expect(k2!.anchors?.every(Boolean)).toBe(true);
   expect(dimSegments(c, k1!)!.map((s) => s.locked)).toEqual([false, true]);
   expect(c.boards.find((b) => b.role === 'back')?.cutouts).toHaveLength(1);
+  // Připomínka 2026-12-15 / 2: kóta k otvoru – od boku k hraně otvoru a šířka otvoru 100.
+  const k3 = c.dims![2]!;
+  expect(k3.anchors?.map((a) => a?.cutout ?? null)).toEqual([null, 'v1', 'v1']);
+  expect(dimSegments(c, k3)!.map((s) => s.value)[1]).toBe(100);
 });

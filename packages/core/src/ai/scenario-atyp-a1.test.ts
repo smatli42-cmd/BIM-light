@@ -92,4 +92,40 @@ describe(`AI scénář: ${P}`, () => {
     );
     expect(must(boards().find((b) => b.id === part)).z).toBe(1200);
   });
+
+  it(`${P} připomínka 2026-12-15 / 2: kóta šířky otvoru v polici – přepis změní šířku otvoru`, () => {
+    const c = start();
+    const [left] = room(c);
+    const id = must(
+      c.ai.call<string[]>('cabinet.create', {
+        wallId: left,
+        point: { x: 200, y: 900 },
+        ...{ width: 1000, height: 2000, depth: 600 },
+      })[0],
+    );
+    const list = () =>
+      must(c.ai.call<{ id: string; boards: Board[] }[]>('cabinet.list', { cabinetId: id })[0]).boards;
+    const bottom = must(list().find((b) => b.orientation === 'flat'));
+    c.ai.call('cutout.add', { cabinetId: id, boardId: bottom.id, x: 400, y: 250, width: 100, depth: 60 });
+    // Otvor v rovině dna: u = x od levého okraje dna; půdorys měří x a y.
+    const x0 = bottom.x + 350;
+    const dimId = must(
+      c.ai.call<string[]>('cabinet.addDim', {
+        cabinetId: id,
+        view: 'plan',
+        points: [
+          { x: x0, y: 250 },
+          { x: x0 + 100, y: 250 },
+        ],
+        offset: -400,
+        anchors: [
+          { board: bottom.id, edge: 'x0', cutout: 'v1' },
+          { board: bottom.id, edge: 'x1', cutout: 'v1' },
+        ],
+      })[0],
+    );
+    c.ai.call('cabinet.setDimValue', { cabinetId: id, dimId, value: 160 });
+    const dims = c.ai.call<DimsRow>('cabinet.dims', { cabinetId: id });
+    expect(must(must(dims.dims[0]).segments[0]).value).toBe(160);
+  });
 });

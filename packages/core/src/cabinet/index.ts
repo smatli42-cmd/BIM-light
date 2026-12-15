@@ -29,6 +29,8 @@ export * from './editor-pick.ts';
 export * from './editor-cut.ts';
 export * from './user-dims.ts';
 export * from './dim-anchors.ts';
+export * from './dim-cutouts.ts';
+export * from './editor-snap.ts';
 export * from './face-tool.ts';
 export * from './face-tool-view.ts';
 export * from './edge-drag.ts';

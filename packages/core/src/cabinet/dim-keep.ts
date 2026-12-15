@@ -16,22 +16,23 @@ export function mirrorDim(d: CabinetDim, flipX: (x: number) => number): CabinetD
   return { ...d, points, ...(anchors && { anchors }), ...(locked && { locked }) };
 }
 
-/** Kóty po rozdělení dílce boardId v ose axis: odkaz na hranu `<axis>1` přejde na druhou polovinu newId. */
+/**
+ * Kóty po rozdělení dílce boardId v ose axis: odkaz na hranu `<axis>1` a na výřezy `moved` (přešly do druhé
+ * poloviny) přejde na druhou polovinu newId.
+ */
 export function dimsAfterSplit(
   dims: readonly CabinetDim[] | undefined,
   boardId: string,
   axis: LocalAxis,
   newId: string,
+  moved: readonly string[] = [],
 ): CabinetDim[] | undefined {
   const far = `${axis}1`;
+  const goes = (a: DimAnchor | null | undefined) =>
+    a?.board === boardId && (a.cutout ? moved.includes(a.cutout) : a.edge === far);
   return dims?.map((d) =>
-    d.anchors?.some((a) => a?.board === boardId && a.edge === far)
-      ? {
-          ...d,
-          anchors: d.anchors.map((a) =>
-            a?.board === boardId && a.edge === far ? { ...a, board: newId } : a,
-          ),
-        }
+    d.anchors?.some(goes)
+      ? { ...d, anchors: d.anchors.map((a) => (a && goes(a) ? { ...a, board: newId } : a)) }
       : d,
   );
 }
