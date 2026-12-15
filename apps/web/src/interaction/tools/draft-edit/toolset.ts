@@ -66,7 +66,7 @@ export const DRAFT_EDIT_TOOLS: readonly DraftEditDef[] = [
   {
     tool: 'draftMeasure',
     icon: 'cad-measure',
-    label: 'Měřit',
+    label: 'Měřit (jen změří, nic nekreslí – kótu dělá Kóta)',
     command: 'draft.measure',
     alias: ['MEA', 'DI'],
   },

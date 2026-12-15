@@ -49,5 +49,13 @@ export const CAD_ICONS = {
   // Kopírovat vlastnosti: štětec (přenese vzhled z jedné čáry na druhou).
   'cad-match': ['M15 3l6 6', 'M13 5l6 6-3 3-6-6z', 'M10 11l-6 6v4h4l6-6'],
   // Měřit: vzdálenost mezi dvěma body – kótovací čára se šipkami.
-  'cad-measure': ['M3 6v12', 'M21 6v12', 'M3 12h18', 'M6.5 9.5L3 12l3.5 2.5', 'M17.5 9.5L21 12l-3.5 2.5'],
+  // Měřit = šikmé pravítko s ryskami (AutoCAD MEASUREGEOM, LibreCAD) – nesmí připomínat kótu (připomínka
+  // uživatele 2026-12-15: uživatel kótoval nástrojem Měřit).
+  'cad-measure': [
+    'M3 16L16 3l5 5L8 21z',
+    'M6 13l1.5 1.5',
+    'M8.5 10.5l2.5 2.5',
+    'M11 8l1.5 1.5',
+    'M13.5 5.5l2.5 2.5',
+  ],
 } as const;

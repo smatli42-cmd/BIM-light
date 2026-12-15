@@ -158,7 +158,7 @@ export const GRID: EditOp = {
 export const MEASURE: EditOp = {
   steps: (v) =>
     Array.from({ length: v.inputs.length + 2 }, () =>
-      point('Měřit: klikej body (vzdálenost, úhel; od tří bodů plocha), Esc začne znovu'),
+      point('Měřit (nic nekreslí): klikej body – vzdálenost, úhel, od tří bodů plocha; Esc začne znovu'),
     ),
   command: () => null,
   query(v, next) {
