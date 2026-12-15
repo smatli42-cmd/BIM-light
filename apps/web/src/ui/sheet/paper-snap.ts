@@ -3,7 +3,6 @@
 // roh obrysu (razítko / rámeček listu), čára drží směr (kroky 15°, Shift 0 / 90°, rovnoběžně a kolmo k čarám),
 // pomocné čáry vodorovně a svisle od bodů kresby, řádky zarovnání textů (účaří, střed, horní hrana).
 // Na papíře se volná délka zaokrouhluje po 0,5 mm (v půdorysu 10 mm). Alt přichycení vypne.
-import { flag } from '../../flags.ts';
 import type { DraftHost } from '../../interaction/tools/draft/draft-engine.ts';
 import {
   draftOwnerId,
@@ -129,8 +128,6 @@ export function screenSnap(
   q: PaperSnapRequest,
   gridStep = 1,
 ): PaperSnapRequest {
-  // Bez přepínače ed2 přichycení na papíře nečte volby obrazovky (dnešní chování).
-  if (!flag('ed2')) return q;
   return {
     ...q,
     shift: (q.shift ?? false) !== s.screen.ortho,

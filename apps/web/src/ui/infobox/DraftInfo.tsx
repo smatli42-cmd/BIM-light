@@ -14,7 +14,6 @@ import { DraftToWall } from './DraftToWall.tsx';
 import { TextFields } from './TextFields.tsx';
 import { DraftNudge } from './DraftNudge.tsx';
 import { RoleField } from './LineLook.tsx';
-import { flag } from '../../flags.ts';
 
 /** Zapamatuje tloušťku a barvu pro další kreslení (jen pole, která patch mění). */
 function rememberLook(s: Session, patch: Record<string, unknown>) {
@@ -121,7 +120,7 @@ export function DraftSelection({ s }: { s: Session }) {
   const upd = (patch: Record<string, unknown>) => s.run('draft.update', { draftIds: ids, ...patch });
   // ED2: tloušťka a barva vybrané kresby se zapamatují pro další kreslení (Archicad: naposledy použité).
   const look = (patch: Record<string, unknown>) => {
-    if (flag('ed2')) rememberLook(s, patch);
+    rememberLook(s, patch);
     upd(patch);
   };
   const h = first.shape.kind === 'hatch' ? first.shape : null;
@@ -130,9 +129,7 @@ export function DraftSelection({ s }: { s: Session }) {
     <Section
       title={title}
       info={
-        flag('ed2')
-          ? 'Čára se kreslí v nakreslené tloušťce a barvě; styl pohledu a pravidla ji mohou jen přepsat (Podle stylu = z kategorie Kresba 2D).'
-          : 'Pero určuje tloušťku podle tabulky per a měřítka; styl a pravidla ji mohou přepsat.'
+        'Čára se kreslí v nakreslené tloušťce a barvě; styl pohledu a pravidla ji mohou jen přepsat (Podle stylu = z kategorie Kresba 2D).'
       }
     >
       <TextFields
@@ -170,7 +167,7 @@ export function DraftSelection({ s }: { s: Session }) {
 
 /** Vytvořit blok z výběru (ED2, příklad 4): kresba půdorysu → symbol v Knihovně 2D. */
 function ToBlock({ s, d }: { s: Session; d: DraftItem }) {
-  if (!flag('ed2') || d.owner.kind !== 'storey') return null;
+  if (d.owner.kind !== 'storey') return null;
   return (
     <button
       data-testid="draft-to-block"

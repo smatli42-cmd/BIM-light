@@ -1,7 +1,6 @@
 // Výchozí nastavení nové 2D kresby (info box nástrojů Čára, Řetězová čára, Oblouk, Kružnice, Obdélník, Šrafa):
 // pero, typ čáry, barva, šrafa a metody. Stav rozhraní mimo model, jeden na session (jako u střechy).
 import type { LineType } from '@bim-light/core';
-import { flag } from '../flags.ts';
 import type { Session } from './session.ts';
 
 export type ArcMethod = '3pt' | 'center';
@@ -33,7 +32,7 @@ export function draftDefaults(s: Session): DraftDefaults {
   if (!d) {
     d = {
       // ED2 (návrh Editor 2D -2, 4.5): poprvé 0,25 mm (pero 3 řady ISO), pak naposledy použitá (Archicad).
-      pen: flag('ed2') ? 3 : 1,
+      pen: 3,
       lineType: 'solid',
       color: null,
       hatchId: 'hatch.obecne',

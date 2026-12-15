@@ -3,7 +3,7 @@
 Návrh: `navrh-editor-2d-1.md` (průzkum) a `navrh-editor-2d-2.md` (pojetí, etapy ED1–ED9), schválený
 uživatelem 2026-12-15.
 
-## ED1 – Úpravy 2D kresby všude (přepínač `?flags=ed1`, ukázka `?ukazka=ed1`)
+## ED1 – Úpravy 2D kresby všude (zapnuto natrvalo 2026-12-15, ukázka `?ukazka=ed1`)
 
 ### Akceptační list (z návrhu `-2`, ED1)
 1. Dvě čáry v pravém úhlu, Zaoblit, R 20 → tečný oblouk R 20, čáry zkrácené k němu; jeden krok Zpět.
@@ -67,7 +67,7 @@ uživatelem 2026-12-15.
     (obrázek výsledku úpravy). Cizí ikony nepřevzaty: LibreCAD je GPL v2 (vyžadoval by GPL celé aplikace),
     u FreeCADu je licence ikon smíšená; Autodesk je chráněný. Sadu použije i paleta Editoru 2D (ED2).
 
-## ED2 – Okno Editor 2D a blok (přepínač `?flags=ed2`, ukázka `?ukazka=ed2`, náhled `nahledy/ed2`)
+## ED2 – Okno Editor 2D a blok (ED2a schváleno a zapnuto 2026-12-15, ukázka `?ukazka=ed2`)
 
 Mění formát dat (`model.blocks`, vlastník kresby `block`, `pen: null` = Podle stylu, `role`; SCHEMA 111),
 proto náhled, ne `auto/`.
@@ -98,7 +98,7 @@ proto náhled, ne `auto/`.
 24. **Příkazový řádek:** písmena jdou nejdřív do voleb aktivního nástroje (AutoCAD), jinak do řádku; Enter
     i mezerník spustí, prázdný zopakuje. Bod vložení číslem „x;y“ (středník, ne čárka – desetinná čárka).
     Přesunout / Kopírovat / Zrcadlit (`M`, `CO`, `MI`) zatím nejsou – kresba se přesouvá tahem; přijdou s ED3.
-25. **F-klávesy platí v celém programu** (přepínač ed2): F8 obrací Shift (ortho), F10 vypne polární úhly
+25. **F-klávesy platí v celém programu**: F8 obrací Shift (ortho), F10 vypne polární úhly
     (v řezu jen ortho), F7 zapne rastr půdorysu (poslední rozteč, jinak 100 mm), v okně Editoru 2D jemný rastr
     1 mm papíru / 10 mm modelu.
 26. **Hotovo / Zahodit** jako režim úprav skupiny: Hotovo sloučí změny v okně do kroku Zpět „Upravit blok“,

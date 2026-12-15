@@ -3,7 +3,6 @@
 // Vlastník = razítko nebo výkres, souřadnice mm papíru. Výběr klikem (Shift přidá), tah úchytu posune bod –
 // čára při tom drží směr od druhého konce. Značka přichycení a pomocné čáry jsou stejné jako v půdorysu.
 // Stejný hostitel kreslí i blok v okně Editoru 2D (ED2, vlastník blok, mm bloku) – žádná druhá implementace.
-import { flag } from '../../flags.ts';
 import {
   draftGrips,
   draftHits,
@@ -107,7 +106,7 @@ export class PaperDraft {
       raw,
       screenSnap(this.s, q, gridStepOf(this.s.model, this.coreOwner)),
     );
-    return (this.snapRes = this.s.screen.guides || !flag('ed2') ? r : { ...r, guides: [] });
+    return (this.snapRes = this.s.screen.guides ? r : { ...r, guides: [] });
   }
 
   /** Pomocné čáry posledního přichycení (jen při kreslení nebo tahu úchytu). */

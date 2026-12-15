@@ -19,7 +19,7 @@ const line = (page: Page, a: { x: number; y: number }, b: { x: number; y: number
 
 async function openEd1(page: Page) {
   await page.setViewportSize({ width: 1700, height: 1000 });
-  await page.goto('./?flags=ed1');
+  await page.goto('./');
   await page.waitForFunction(() => !!window.__bim);
   const c = (await page.getByTestId('drawing-canvas').boundingBox())!;
   const [dx, dy] = [Math.round(c.x) - c.x, Math.round(c.y) - c.y];

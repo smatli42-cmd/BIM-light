@@ -104,8 +104,7 @@ test('připomínka uživatele 2026-12-12: text v pohledu – výběr, písmo, ve
   await page.getByTestId('draft-font').press('Enter');
   await page.getByTestId('draft-height').fill('5');
   await page.getByTestId('draft-height').press('Enter');
-  await page.getByTestId('draft-own-color').check();
-  await page.getByTestId('draft-own-color').locator('xpath=..').locator('input[type=color]').fill('#c00000');
+  await page.getByTestId('draft-color-own').fill('#c00000');
   await page.getByTestId('draft-italic').check();
   type Sh = { font?: string; height: number; italic?: boolean };
   const last = () =>

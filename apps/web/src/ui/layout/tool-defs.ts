@@ -86,7 +86,7 @@ export const EDITS: readonly (readonly ToolDef[])[] = [
     { tool: 'demolish', icon: 'demolish', command: 'wall.demolishPart' },
   ],
   // Úpravy 2D kresby (ED1, přepínač ed1): stejná sada jako v řezu, na výkrese a v razítku (DraftEditBar).
-  DRAFT_EDIT_TOOLS.map((d) => ({ ...d, flag: 'ed1' })),
+  DRAFT_EDIT_TOOLS,
 ];
 
 export function describeTool(s: Session, d: ToolDef) {

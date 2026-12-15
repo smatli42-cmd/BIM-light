@@ -8,8 +8,8 @@ skupiny: []
 ---
 **Editor 2D** je okno přes celou pracovní plochu, ve kterém kreslíš **symboly** – 2D bloky s **bodem
 vložení** (umyvadlo, šipka severu, značka). Kreslí se stejnými nástroji jako [2D kresba](napoveda:kresba-2d)
-v půdorysu a na výkrese, včetně [úprav](napoveda:upravy-2d) (Zaoblit, Odsadit…). Zatím za přepínačem
-`?flags=ed2` (úpravy navíc `ed1`). Zkus [scénu Editoru 2D](ukazka:ed2).
+v půdorysu a na výkrese, včetně [úprav](napoveda:upravy-2d) (Zaoblit, Odsadit…).
+Zkus [scénu Editoru 2D](ukazka:ed2).
 
 ## Jak na to
 

@@ -80,7 +80,7 @@ export function Editor2DTools({ s, h }: { s: Session; h: Editor2DInput | null })
         on={h?.mode === 'dim'}
         run={() => go({ kind: 'action', action: 'dim', label: 'Kóta' })}
       />
-      <DraftEditButtons s={s} always pick={(tool) => go({ kind: 'tool', tool, label: editLabel(tool) })} />
+      <DraftEditButtons s={s} pick={(tool) => go({ kind: 'tool', tool, label: editLabel(tool) })} />
     </div>
   );
 }

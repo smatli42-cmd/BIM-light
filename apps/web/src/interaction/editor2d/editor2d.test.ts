@@ -1,8 +1,6 @@
 // Okno Editoru 2D (ED2, návrh Editor 2D -2, akceptační příklady 1–3): zkratky příkazového řádku, výzva
 // s volbami, F-klávesy, bod vložení číslem, Hotovo / Zahodit.
-import { describe, expect, it, vi } from 'vitest';
-
-vi.mock('../../flags.ts', () => ({ flag: () => true }));
+import { describe, expect, it } from 'vitest';
 
 const { Session } = await import('../../session/session.ts');
 const { closeEditor2D, editor2dBlock, newSymbol, openEditor2D } = await import('../../session/editor2d.ts');

@@ -8,7 +8,7 @@ skupiny: []
 ---
 **Úpravy 2D kresby** jsou nástroje na čáry, oblouky, kružnice a řetězové čáry
 ([2D kresba](napoveda:kresba-2d)) tak, jak je znáš z CAD programů. Fungují stejně v **půdorysu**, v **okně
-řezu**, na **výkrese** a v **editoru razítka**. Zatím jsou za přepínačem `?flags=ed1`. Zkus
+řezu**, na **výkrese** a v **editoru razítka**. Zkus
 [scénu úprav](ukazka:ed1) – každé stanoviště má popis, co na něm udělat.
 
 ## Jak se ovládají

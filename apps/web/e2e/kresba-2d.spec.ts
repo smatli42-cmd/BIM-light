@@ -21,14 +21,16 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe('základ 22 / 2D kresba', () => {
-  test('Čára (Shift+L): dva kliky = čára s perem 1; nástroj zůstává', async ({ page }) => {
+  test('Čára (Shift+L): dva kliky = čára 0,25 mm (pero 3, navrh-editor-2d-2 4.5); nástroj zůstává', async ({
+    page,
+  }) => {
     await page.keyboard.press('Shift+L');
     await expect(page.getByTestId('tool-draftLine')).toHaveAttribute('aria-pressed', 'true');
     await clickAt(page, 0, 0);
     await clickAt(page, 3000, 0);
     const [d] = await drafts(page);
     expect(d?.shape).toEqual({ kind: 'line', a: { x: 0, y: 0 }, b: { x: 3000, y: 0 } });
-    expect(d?.pen).toBe(1);
+    expect(d?.pen).toBe(3);
     await expect(page.getByTestId('tool-draftLine')).toHaveAttribute('aria-pressed', 'true');
   });
 
@@ -67,10 +69,10 @@ test.describe('základ 22 / 2D kresba', () => {
     expect(hatch?.shape.kind === 'hatch' && hatch.shape.boundary.points.length).toBe(3);
   });
 
-  test('Výběr: klik na čáru, pero v info boxu, úchyt konce, Del smaže', async ({ page }) => {
+  test('Výběr: klik na čáru, tloušťka v info boxu, úchyt konce, Del smaže', async ({ page }) => {
     const [id] = await line(page, { x: 0, y: 0 }, { x: 3000, y: 0 });
     await clickAt(page, 1500, 20);
-    await page.getByTestId('draft-pen').selectOption('3');
+    await page.getByTestId('draft-width').selectOption('3');
     expect((await model(page)).drafts[id!]?.pen).toBe(3);
     // Úchyt konce: táhnout ze 3000 na 4000.
     await moveTo(page, 3000, 0);

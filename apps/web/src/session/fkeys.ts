@@ -1,7 +1,6 @@
 // Funkční klávesy AutoCADu (návrh Editor 2D -2, 4.4; ED2, přepínač ed2): F3 úchop objektů, F7 zobrazení rastru,
 // F9 krok rastru (přichytávání k rastru – zvlášť od F3 a F7, pokyn uživatele 2026-12-15), F8 ortho,
 // F10 polární úhly, F11 vodítka (pomocné čáry) – v Editoru 2D i v celém programu. Jen volby obrazovky.
-import { flag } from '../flags.ts';
 import type { ScreenOptions } from './screen.ts';
 import type { Session } from './session.ts';
 
@@ -49,7 +48,6 @@ export const FKEYS: readonly FKeyDef[] = [
 
 /** F-klávesa: přepne volbu a ohlásí ji; true = zpracováno. */
 export function fKey(s: Session, key: string): boolean {
-  if (!flag('ed2')) return false;
   const def = FKEYS.find((d) => d.key === key);
   if (!def) return false;
   def.toggle(s);

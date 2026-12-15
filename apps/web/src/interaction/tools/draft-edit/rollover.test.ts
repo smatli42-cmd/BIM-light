@@ -1,9 +1,7 @@
 // Zvýraznění pod kurzorem (AutoCAD rollover; standard ručního kreslení 2.14, pokyn uživatele 2026-12-15:
 // „Když jezdím myší nad čarami, tak se automaticky zvýrazňují, aby bylo dobře vidět, která se po kliknutí
 // vybere, a po kliknutí zůstane zvýrazněná.“). Jedna služba SurfaceEdit pro papír, razítko, řez i Editor 2D.
-import { describe, expect, it, vi } from 'vitest';
-
-vi.mock('../../../flags.ts', () => ({ flag: () => true }));
+import { describe, expect, it } from 'vitest';
 
 const { Session } = await import('../../../session/session.ts');
 const { newSymbol } = await import('../../../session/editor2d.ts');

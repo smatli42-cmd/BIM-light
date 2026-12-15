@@ -21,7 +21,6 @@ import { useSession } from '../use-session.ts';
 import { Splitter } from './Splitter.tsx';
 import { ProjectInfoPanel } from '../project-info/ProjectInfoPanel.tsx';
 import { Library2D } from '../editor2d/Library2D.tsx';
-import { flag } from '../../flags.ts';
 
 type Section =
   | 'contents'
@@ -78,7 +77,7 @@ export function ContentPanel({ s }: { s: Session }) {
         </aside>
       )}
       <nav class="sections" aria-label="Sekce panelu">
-        {SECTIONS.filter(([id]) => id !== 'library2d' || flag('ed2')).map(([id, icon, label]) => (
+        {SECTIONS.map(([id, icon, label]) => (
           <IconButton
             key={id}
             icon={icon}

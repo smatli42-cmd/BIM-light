@@ -1,13 +1,11 @@
 // Přichytávání k rastru jen krokem rastru F9 (pokyn uživatele 2026-12-15: „Při kreslení se mi vše přichytává
 // k rastru, i když není zapnutý. Chci mít přichytávání zvlášť rastr a zvlášť objekty.“); standard ručního
-// kreslení 2.10. Přepínač ed2.
-import { describe, expect, it, vi } from 'vitest';
+// kreslení 2.10.
+import { describe, expect, it } from 'vitest';
 import { paperSnap, screenSnap } from '../ui/sheet/paper-snap.ts';
 
-vi.mock('../flags.ts', () => ({ flag: () => true }));
-
-const { Session } = await import('./session.ts');
-const { FKEYS } = await import('./fkeys.ts');
+import { Session } from './session.ts';
+import { FKEYS } from './fkeys.ts';
 
 function plan(zoom: number) {
   const s = new Session();

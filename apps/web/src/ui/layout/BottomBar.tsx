@@ -7,7 +7,6 @@ import type { Session } from '../../session/session.ts';
 import { LayerGroup, SnapGroup, ZoomGroup } from '../bottom/groups.tsx';
 import { TraceGroup } from '../bottom/trace.tsx';
 import { FKeyToggles } from '../bottom/FKeyToggles.tsx';
-import { flag } from '../../flags.ts';
 import { lookToggles, OverridesMenu } from '../bottom/look.tsx';
 import { WindowsGroup } from '../bottom/windows.tsx';
 import { PhaseMenu, StructureMenu } from '../bottom/phase.tsx';
@@ -26,19 +25,15 @@ function barEntries(s: Session): MoreRow[] {
     { id: 'windows', label: 'Rozvržení oken', node: <WindowsGroup s={s} /> },
     { id: 'trace', label: 'Trasování', node: <TraceGroup s={s} /> },
     { id: 'snap', label: 'Přichytávání', node: <SnapGroup s={s} /> },
-    ...(flag('ed2')
-      ? [
-          {
-            id: 'fkeys',
-            label: 'F-klávesy',
-            node: (
-              <div class="tool-group fkeys">
-                <FKeyToggles s={s} prefix="bar" compact />
-              </div>
-            ),
-          },
-        ]
-      : []),
+    {
+      id: 'fkeys',
+      label: 'F-klávesy',
+      node: (
+        <div class="tool-group fkeys">
+          <FKeyToggles s={s} prefix="bar" compact />
+        </div>
+      ),
+    },
     { id: 'layers', label: 'Vrstvy', node: <LayerGroup s={s} /> },
     { id: 'annotation', label: '', node: <AnnotationGroup s={s} /> },
   ];

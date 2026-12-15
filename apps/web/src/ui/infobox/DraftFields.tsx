@@ -1,8 +1,7 @@
 // Pole vlastností 2D kresby (info box nástroje i vybrané kresby): pero, typ čáry, barva, šrafa a výplň.
-// Hodnoty jsou jen čísla per a jména typů čar (základ 32); konečný vzhled dá funkce grafiky. S přepínačem ed2
-// tloušťka v mm s náhledem a barva z palety (LineLook.tsx, návrh Editor 2D -2, 4.5), pod tím typ čáry.
+// Hodnoty jsou jen čísla per a jména typů čar (základ 32); konečný vzhled dá funkce grafiky. Tloušťka
+// v mm s náhledem a barva z palety (LineLook.tsx, návrh Editor 2D -2, 4.5), pod tím typ čáry.
 import { HATCH_LIBRARY, LINE_TYPE_LIBRARY, LINE_TYPES, type LineType } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { LineTypeSwatch } from '../LineTypeSwatch.tsx';
 import { LineLookFields } from './LineLook.tsx';
@@ -28,38 +27,10 @@ export function LineFields(p: {
   prefix: string;
   on: (patch: Partial<LineProps>) => void;
 }) {
-  const pens = p.s.model.display.penTable.pens.map((x) => x.pen);
-  if (flag('ed2'))
-    return (
-      <>
-        <LineLookFields s={p.s} pen={p.v.pen} color={p.v.color} prefix={p.prefix} on={p.on} />
-        <LineTypeField v={p.v} prefix={p.prefix} on={p.on} />
-      </>
-    );
   return (
     <>
-      <label>
-        Pero
-        <select
-          data-testid={`${p.prefix}-pen`}
-          value={p.v.pen ?? 1}
-          onChange={(e) => p.on({ pen: Number(e.currentTarget.value) })}
-        >
-          {pens.map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </select>
-      </label>
+      <LineLookFields s={p.s} pen={p.v.pen} color={p.v.color} prefix={p.prefix} on={p.on} />
       <LineTypeField v={p.v} prefix={p.prefix} on={p.on} />
-      <ColorCheck
-        label="Vlastní barva"
-        testid={`${p.prefix}-own-color`}
-        value={p.v.color}
-        initial="#000000"
-        on={(color) => p.on({ color })}
-      />
     </>
   );
 }

@@ -2,7 +2,6 @@
 // čára, Oblouk, Kružnice, Obdélník nebo Šrafa se kreslí stejně jako v půdorysu (DraftEngine), přichytává se
 // k hranám řezaných prvků, úrovním a ke kresbě řezu. Výběrem klik na čáru vybere (Shift přidá), tažení
 // úchytu vybrané položky posune bod (draft.setVertex). Souřadnice = výkres řezu (u, z).
-import { flag } from '../../flags.ts';
 import {
   boardLabelAt,
   draftGraphics,
@@ -67,7 +66,7 @@ export class SectionDraft {
   private snap(raw: Vec2, from: Vec2 | null, shift: boolean, alt: boolean, exclude?: Id): SectionSnapResult {
     const sec = this.s.model.sections[this.sectionId];
     // F3 přichytávání, F8 ortho obrací Shift (ED2; polární úhly řez nemá – kreslí po 15° jako dřív).
-    if (!sec || alt || (flag('ed2') && !this.s.screen.snap)) return { point: raw, label: '', snapped: false };
+    if (!sec || alt || !this.s.screen.snap) return { point: raw, label: '', snapped: false };
     const edges = [
       ...sectionSnapEdges(this.s.model, sec),
       ...sectionDraftEdges(this.s.model, this.sectionId),

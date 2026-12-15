@@ -26,7 +26,7 @@ function editor2d(s: Session, open: unknown, id: unknown): ToolReply {
   }
   if (typeof id !== 'string' || !s.model.blocks?.[id])
     return fail('unknown-block', 'Blok nenalezen – zadej blockId (block_list).');
-  if (!openEditor2D(s, id)) return fail('flag-off', 'Okno Editoru 2D je za přepínačem ed2 (?flags=ed2).');
+  if (!openEditor2D(s, id)) return fail('unknown-block', 'Blok nenalezen – zadej blockId (block_list).');
   return { ok: true, data: { blockId: editor2dBlock(s) } };
 }
 

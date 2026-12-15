@@ -2,7 +2,6 @@
 // SurfaceEdit, předá mu události myši a kláves a nakreslí jeho náhled (kresbu, kterou úprava změní, body
 // a pomocné čáry). Motor je stejný jako v půdorysu (engine.ts) – hlídač tools/kresleni-plochy.test.mjs.
 import type { DraftItem, Id, Vec2 } from '@bim-light/core';
-import { flag } from '../../../flags.ts';
 import type { Session } from '../../../session/session.ts';
 import type { KeyInfo, TrackerField } from '../../types.ts';
 import { DraftEditEngine, type EditHost } from './engine.ts';
@@ -121,7 +120,7 @@ export class SurfaceEdit {
   }
 }
 
-/** Zvýraznění pod kurzorem platí ve Výběru (přepínač ed2). */
+/** Zvýraznění pod kurzorem platí ve Výběru. */
 function rolloverOn(s: Session): boolean {
-  return s.tool.id === 'select' && flag('ed2');
+  return s.tool.id === 'select';
 }

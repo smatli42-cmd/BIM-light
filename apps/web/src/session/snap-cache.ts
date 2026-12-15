@@ -18,7 +18,6 @@ import {
   cursorStep,
   ROUND_STEP,
 } from '@bim-light/core';
-import { flag } from '../flags.ts';
 import { traceSnapId } from './screen.ts';
 import { SNAP_PX, type Session } from './session.ts';
 
@@ -73,9 +72,9 @@ export function snapPoint(
     polar: s.screen.polar,
     tolerance,
     // Přichytávání vypnuté ve spodní liště = jako trvale držený Alt (krok kurzoru zůstává).
-    disabled: (o.alt ?? o.disabled ?? false) || (!s.screen.snap && !flag('ed2')),
-    // ED2: F3 vypne jen úchop objektů, krok rastru F9 platí dál.
-    ...(flag('ed2') && !s.screen.snap && { noObjects: true }),
+    disabled: o.alt ?? o.disabled ?? false,
+    // F3 vypne jen úchop objektů, krok rastru F9 platí dál.
+    ...(!s.screen.snap && { noObjects: true }),
     cycle: s.snapCycle,
   });
   return s.screen.guides ? r : { ...r, guides: [] };
@@ -85,11 +84,10 @@ export function snapPoint(
 const GRID_SNAP_DEFAULT = 100;
 
 /**
- * Rastr a krok kurzoru (standard ručního kreslení 2.10). S ed2 přichytává k rastru jen krok rastru F9 (zobrazení
- * F7 ne); bez F9 se volný bod zaokrouhlí jen pod hranicí viditelnosti (`cursorStep`). Bez ed2 dnešní chování.
+ * Rastr a krok kurzoru (standard ručního kreslení 2.10). Přichytává k rastru jen krok rastru F9 (zobrazení F7
+ * ne); bez F9 se volný bod zaokrouhlí jen pod hranicí viditelnosti (`cursorStep`).
  */
 function gridOptions(s: Session, tolerance: number): Partial<SnapOptions> {
-  if (!flag('ed2')) return { grid: s.options.grid || s.screen.step || null };
   const roundStep = cursorStep(ROUND_STEP, SNAP_PX / tolerance);
   if (!s.screen.gridSnap) return { grid: null, roundStep };
   return { grid: s.options.grid || s.screen.step || GRID_SNAP_DEFAULT, gridLock: true, roundStep };

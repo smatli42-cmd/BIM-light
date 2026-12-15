@@ -7,7 +7,7 @@ import { model } from './helpers.ts';
 
 async function openNewSymbol(page: Page) {
   await page.setViewportSize({ width: 1700, height: 1000 });
-  await page.goto('./?flags=ed1,ed2');
+  await page.goto('./');
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('tab-library2d').click();
   await page.getByTestId('library2d-new').click();
