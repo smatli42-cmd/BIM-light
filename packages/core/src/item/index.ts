@@ -13,6 +13,7 @@ export { itemFacts, drawItemPlan } from './draw-view.ts';
 export { itemSolids, type ItemSolid } from './solids.ts';
 export { itemsAt } from './pick.ts';
 export { typeSymbol, flatten, symbolUnderlay, type FlatShape } from './symbol.ts';
+export { symbolPath, symbolFromDraft, mirrorSymbolShape, symbolWithVertex } from './symbol-draft.ts';
 export {
   SYMBOL_GRID,
   arcThrough as symbolArcThrough,

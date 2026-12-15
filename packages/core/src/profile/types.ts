@@ -42,14 +42,14 @@ export interface VertexRef {
 
 /**
  * Řídicí kóta kresleného profilu (3.2 – kóty v profilu jsou řídicí): vzdálenost dvou vrcholů ve směru `dir`.
- * Nové číslo posune vrchol `b` a vše za ním (protažení, Revit / Archicad Stretch); vrchol `a` stojí.
+ * Nové číslo posune vrchol `b` a všechny vrcholy za středem kóty na jeho straně (protažení, Revit Stretch).
  */
 export interface ProfileDim {
   readonly id: string;
   readonly a: VertexRef;
   readonly b: VertexRef;
   readonly dir: 'x' | 'y';
-  /** Odsazení kótovací čáry od bližšího konce (mm, kolmo ke `dir`). */
+  /** Poloha kótovací čáry: souřadnice kolmo ke `dir` = souřadnice bodu `a` + offset (mm). */
   readonly offset: number;
 }
 
