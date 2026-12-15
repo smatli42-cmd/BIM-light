@@ -18,7 +18,7 @@ const AXES: readonly LocalAxis[] = ['x', 'y', 'z'];
 export const FREE_BOARD_LENGTH = 400;
 
 /** Osy v rovině desky (u po délce, v po šířce – stejně jako souřadnice výřezu). */
-export function planeAxes(o: BoardOrientation): readonly [LocalAxis, LocalAxis] {
+export function boardPlaneAxes(o: BoardOrientation): readonly [LocalAxis, LocalAxis] {
   return o === 'front' ? ['x', 'z'] : o === 'side' ? ['y', 'z'] : ['x', 'y'];
 }
 
@@ -33,7 +33,7 @@ export function splitBoardAt(
   gap: number,
   newId: string,
 ): readonly [Board, Board] | string {
-  const [u, v] = planeAxes(b.orientation);
+  const [u, v] = boardPlaneAxes(b.orientation);
   if (axis !== u && axis !== v) return `Dílec jde rozdělit jen v jeho rovině (osa ${u} nebo ${v}).`;
   const k = boardBox(b);
   const [lo, hi] = boxRange(k, axis);
