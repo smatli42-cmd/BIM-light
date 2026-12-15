@@ -98,6 +98,7 @@ function layersFor(display: DisplaySettings, view: GraphicView, facts: ElementFa
   const [styleGrey, viewGrey] = halftoneLayers(display, view, facts);
   return [
     { level: 1, source: `kategorie ${cat}`, effect: display.categoryGraphics[cat] },
+    { level: 1, source: facts.layerDefaultSource ?? 'hladina', effect: facts.layerDefault },
     { level: 1, source: facts.ownDefaultSource ?? 'kategorie místnosti', effect: facts.ownDefault },
     items.styleLayer,
     { level: 2, source: `styl ${style?.name ?? '?'}`, effect: style?.categoryGraphics[cat] },

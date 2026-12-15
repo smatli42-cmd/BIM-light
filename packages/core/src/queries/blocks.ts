@@ -32,6 +32,8 @@ const item = (m: Model, d: DraftItem) => ({
   pen: d.pen,
   widthMm: penWidth(m, d.pen),
   color: d.color,
+  lineType: d.lineType,
+  annotationLayerId: d.annotationLayerId,
   ...(d.role && { role: d.role }),
 });
 
@@ -61,7 +63,7 @@ export const blockGet = defineQuery<{ blockId: string }, unknown>({
   label: 'Blok 2D',
   description:
     'Vrátí jeden blok Editoru 2D: vlastnosti, kresbu (id, druh, vrcholy, pen + widthMm = tloušťka v mm, null ' +
-    '= Podle stylu, color, role) a kóty (id, orientace, odkazy a / b, value = rozměr v mm).',
+    '= Dle hladiny, color, lineType, annotationLayerId = hladina, role) a kóty (id, orientace, odkazy a / b, value = rozměr v mm).',
   group: 'Editor 2D',
   params: S.object({ blockId: S.id }, ['blockId']),
   run(m, p) {

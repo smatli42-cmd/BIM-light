@@ -309,6 +309,9 @@ const STEPS: Migrations = {
   // 110 → 111 (vývojová fáze, bez převodu): Editor 2D ED2 – bloky `blocks` (prázdné), vlastník kresby `block`,
   // `DraftItem.pen` smí být null (Podle stylu) a volitelná `role`.
   110: (data) => ({ ...data, blocks: data['blocks'] ?? {} }),
+  // 111 → 112 (vývojová fáze, bez převodu): Editor 2D ED2b – vlastnosti čáry hladiny `Layer.line`
+  // (volitelné) a „Dle hladiny“ u kresby: `DraftItem.lineType` smí být null, pen / color null = Dle hladiny.
+  111: (data) => data,
 };
 
 /**

@@ -148,7 +148,7 @@ describe('tloušťka a barva u čáry (návrh -2, 4.5)', () => {
     const g = draftGraphics(s.m(), s.view, d);
     expect(g.projectionPen).toBe(5);
     expect(g.lineColor).toBe('#ff0000');
-    const why = resolveGraphics(s.m().display, s.view, draftFacts(d)).why;
+    const why = resolveGraphics(s.m().display, s.view, draftFacts(s.m(), d)).why;
     expect(why.projectionPen?.source).toBe('vlastnost čáry');
   });
 
@@ -166,7 +166,7 @@ describe('tloušťka a barva u čáry (návrh -2, 4.5)', () => {
     s.run('view.setRules', { viewId: s.view.id, ruleIds: [rule.id] });
     const view = s.m().views[s.view.id]!;
     const d = s.m().drafts[id] as DraftItem;
-    const r = resolveGraphics(s.m().display, view, draftFacts(d));
+    const r = resolveGraphics(s.m().display, view, draftFacts(s.m(), d));
     expect(r.effect.lineColor).toBe('#808080');
     expect(r.effect.projectionPen).toBe(5);
     expect(r.why.lineColor?.source).toContain('Vše šedě');

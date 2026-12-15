@@ -256,15 +256,18 @@ export const PROP_FIELDS: Record<string, JsonSchema> = {
     oneOf: [{ type: 'integer' }, { type: 'null' }],
     description:
       'tloušťka čáry jako číslo pera řady ISO 128 (1 = 0,13 · 2 = 0,18 · 3 = 0,25 · 4 = 0,35 · 5 = 0,5 · ' +
-      '6 = 0,7 · 7 = 1,0 mm); null = Podle stylu (tloušťka z kategorie Kresba 2D)',
+      '6 = 0,7 · 7 = 1,0 mm); null = Dle hladiny (tloušťka skupiny anotací, jinak z kategorie Kresba 2D)',
   },
   role: {
     oneOf: [S.enumOf(DRAFT_ROLES, 'role čáry v bloku'), { type: 'null' }],
     description: 'role čáry (volitelná pomůcka v bloku): aux = pomocná, netiskne se; null = bez role',
   },
-  lineType: S.enumOf(LINE_TYPES, 'typ čáry'),
-  color: { oneOf: [{ type: 'string' }, { type: 'null' }], description: 'barva čáry; null = z grafiky' },
-  annotationLayerId: { ...S.id, description: 'skupina anotací' },
+  lineType: {
+    oneOf: [S.enumOf(LINE_TYPES, 'typ čáry'), { type: 'null' }],
+    description: 'typ čáry (dotaz lineType.list); null = Dle hladiny',
+  },
+  color: { oneOf: [{ type: 'string' }, { type: 'null' }], description: 'barva čáry; null = Dle hladiny' },
+  annotationLayerId: { ...S.id, description: 'hladina = skupina anotací (annotationLayer.list)' },
 };
 
 export interface OwnerParams {

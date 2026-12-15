@@ -37,6 +37,10 @@ export interface ElementFacts {
   readonly roomCategory?: Id;
   /** Skupina legendy (jen elektro prvky). */
   readonly electroGroup?: Id;
+  /** Vlastnosti čáry hladiny (ED2b, skupina anotací 2D kresby), patro 1 mezi kategorií a vlastní grafikou. */
+  readonly layerDefault?: GraphicEffect;
+  /** Odkud jsou vlastnosti hladiny (pro „proč“: „hladina Osy“). */
+  readonly layerDefaultSource?: string;
   /** Vlastní výchozí grafika prvku (barva kategorie místnosti), patro 1 nad grafikou kategorie. */
   readonly ownDefault?: GraphicEffect;
   /** Odkud je vlastní výchozí grafika (pro „proč“); chybí = kategorie místnosti. */

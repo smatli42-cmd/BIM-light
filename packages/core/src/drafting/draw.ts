@@ -9,7 +9,7 @@ import type { Model } from '../model/types.ts';
 import { annotationFacts } from '../section/facts.ts';
 import type { ElementFacts } from '../style/conditions.ts';
 import { resolveGraphics } from '../style/graphics.ts';
-import type { GraphicEffect, ResolvedEffect } from '../style/types.ts';
+import type { ResolvedEffect } from '../style/types.ts';
 import { annotationState } from '../view/effective.ts';
 import { draftSubject } from '../view/item-layer.ts';
 import { viewShows } from '../view/hidden.ts';
@@ -17,6 +17,7 @@ import type { GraphicView } from '../view/types.ts';
 import { HATCH_ORIGIN } from '../wall/draw-hatch.ts';
 import { keyholePolygon, pathPoints, segmentsPoints, shapeSegments } from './path.ts';
 import { draftOwnerId, type DraftItem, type DraftOwner } from './types.ts';
+import { draftLayerOf, draftOwnEffect, layerLineEffect } from './layer-line.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 import { drawDraftText } from './draw-text.ts';
 import { viewScale } from './text.ts';
@@ -38,25 +39,26 @@ export function visibleDrafts(model: Model, view: GraphicView, owner: DraftOwner
 }
 
 /**
- * Fakta o položce pro funkci grafiky: kategorie Kresba 2D, nad ní vlastní tloušťka (pero) / typ / barva položky
- * (patro „vlastní grafika prvku“, návrh Editor 2D -2, 4.5); pen null = Podle stylu (tloušťka z kategorie).
+ * Fakta o položce pro funkci grafiky: kategorie Kresba 2D, nad ní vlastnosti čáry hladiny (ED2b, „Dle hladiny“)
+ * a nad nimi vlastní tloušťka (pero) / typ / barva položky (patro „vlastní grafika prvku“, návrh Editor 2D -2,
+ * 4.5); null = Dle hladiny, co hladina nemá, dá styl (kategorie Kresba 2D).
  */
-export function draftFacts(d: DraftItem): ElementFacts {
-  const own: GraphicEffect = {
-    ...(d.pen !== null && { projectionPen: d.pen }),
-    lineType: d.lineType,
-    ...(d.color ? { lineColor: d.color } : {}),
-  };
+export function draftFacts(model: Model, d: DraftItem): ElementFacts {
+  const layer = draftLayerOf(model, d.annotationLayerId);
   return {
     ...annotationFacts(d.id, DRAFT_CATEGORY, draftSubject(d), d.annotationLayerId),
-    ownDefault: own,
+    ...(layer?.line && {
+      layerDefault: layerLineEffect(layer.line),
+      layerDefaultSource: `hladina ${layer.name}`,
+    }),
+    ownDefault: draftOwnEffect(d),
     ownDefaultSource: 'vlastnost čáry',
   };
 }
 
 /** Grafika položky: kategorie Kresba 2D, nad ní vlastní pero / typ / barva položky. */
 export const draftGraphics = (model: Model, view: GraphicView, d: DraftItem): ResolvedEffect =>
-  resolveGraphics(model.display, view, draftFacts(d)).effect;
+  resolveGraphics(model.display, view, draftFacts(model, d)).effect;
 
 const strokeOf = (g: ResolvedEffect): Stroke => ({
   pen: g.projectionPen,

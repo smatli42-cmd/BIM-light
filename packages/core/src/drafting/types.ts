@@ -162,11 +162,12 @@ export interface DraftItem {
   readonly shape: DraftShape;
   /**
    * Číslo pera čáry (základ 32) = pozice tloušťky v řadě ISO 128 (uživatel vybírá tloušťku v mm, návrh
-   * Editor 2D -2, 4.5); null = Podle stylu (tloušťka z kategorie Kresba 2D).
+   * Editor 2D -2, 4.5); null = Dle hladiny (ED2b: tloušťka skupiny anotací, jinak z kategorie Kresba 2D).
    */
   readonly pen: number | null;
-  readonly lineType: LineType;
-  /** Vlastní barva čáry; null = barva z grafiky (kategorie Kresba 2D). */
+  /** Typ čáry; null = Dle hladiny (ED2b). */
+  readonly lineType: LineType | null;
+  /** Vlastní barva čáry; null = Dle hladiny (barva skupiny anotací, jinak z grafiky Kresby 2D). */
   readonly color: string | null;
   readonly annotationLayerId: Id;
   readonly locked: boolean;

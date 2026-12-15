@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fitPattern, lineDashMm, patternLength } from './fit.ts';
 import { LINE_ELEMENT_MM, LINE_TYPE_LIBRARY, LINE_TYPES, lineTypeDef } from './library.ts';
+import { LINE_TYPE_GROUPS, lineTypeShortName } from './groups.ts';
 import { defaultLineMeanings } from '../style/items/meanings.ts';
 
 const sum = (a: readonly number[]) => a.reduce((x, y) => x + y, 0);
@@ -91,5 +92,27 @@ describe('STAV-okna-dvere RC 50 (připomínka uživatele 2026-12-12 – dvojčer
     expect(sum(fine)).toBeLessThan(sum(full) / 3);
     expect((fine[0] ?? 0) > (fine[2] ?? 0) && fine[2] === fine[4]).toBe(true);
     expect(defaultLineMeanings().above.lineType).toBe('dash-double-dot-fine');
+  });
+});
+
+describe('STAV-editor-2d / ED2b 5: pořádek v typech čar (základní typ ISO + varianty)', () => {
+  it('každý typ čáry je právě v jedné skupině; základní typy jsou ISO 01, 02, 04, 05, 07', () => {
+    const all = LINE_TYPE_GROUPS.flatMap((g) => [g.base, ...g.variants]);
+    expect([...all].sort()).toEqual([...LINE_TYPES].sort());
+    expect(new Set(all).size).toBe(all.length);
+    expect(LINE_TYPE_GROUPS.map((g) => LINE_TYPE_LIBRARY[g.base].iso)).toEqual([
+      '01',
+      '02',
+      '04',
+      '05',
+      '07',
+    ]);
+  });
+
+  it('varianta má krátký název bez základního slova, samostatný typ normy s číslem ISO', () => {
+    expect(lineTypeShortName('dashed')).toBe('čárkovaná');
+    expect(lineTypeShortName('dashed-short')).toBe('krátká');
+    expect(lineTypeShortName('dashed-spaced')).toBe('řídká · ISO 03');
+    expect(lineTypeShortName('long-short-dash')).toBe('s čárkou · ISO 08');
   });
 });

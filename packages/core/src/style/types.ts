@@ -85,6 +85,18 @@ export interface Layer {
   readonly key?: string;
   /** Co do podkategorie patří kromě kategorií (druh z registru, účel řezu, tvar 2D kresby). */
   readonly match?: LayerMatch;
+  /**
+   * Vlastnosti čáry hladiny (ED2b, AutoCAD ByLayer): jen skupina anotací. Kresba s „Dle hladiny“ (null) je
+   * převezme; co hladina nemá, dá styl (kategorie Kresba 2D). Chybí = vše podle stylu.
+   */
+  readonly line?: LayerLine;
+}
+
+/** Tloušťka (číslo pera ISO 128), barva a typ čáry hladiny; chybějící pole = podle stylu. */
+export interface LayerLine {
+  readonly pen?: number;
+  readonly color?: string;
+  readonly lineType?: LineType;
 }
 
 /** Účel řezu a pohledu podle oboru (Revit Discipline / View type): stavební, nábytek, zařizovací předměty. */

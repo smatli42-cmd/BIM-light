@@ -6,6 +6,7 @@ import { drawDraft } from '../drafting/draw.ts';
 import { draftInRect } from '../drafting/pick.ts';
 import type { Rect } from '../selection/rect.ts';
 import { translateShape } from '../drafting/transform.ts';
+import { draftLineOf } from '../drafting/layer-line.ts';
 import { draftOwnerId, type DraftItem } from '../drafting/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -32,16 +33,17 @@ export function paperDraftsInRect(m: Model, kind: PaperKind, id: Id, r: Rect, cr
     .map((d) => d.id);
 }
 
-/** Grafika položky na papíře: výchozí grafika projektu, nad ní pero, typ a barva položky. */
+/**
+ * Grafika položky na papíře: výchozí grafika projektu (barva listu), nad ní vlastnosti čáry hladiny (ED2b, Dle
+ * hladiny) a nad nimi pero, typ a barva položky. Papír styl nemá – co hladina nemá, dá výchozí grafika.
+ */
 export function paperEffect(m: Model, d: DraftItem, look: SheetLook): ResolvedEffect {
   return {
     ...m.display.baseGraphics,
     visible: true,
-    // Podle stylu (pen null): papír styl nemá – tloušťka z výchozí grafiky projektu.
-    projectionPen: d.pen ?? m.display.baseGraphics.projectionPen,
-    lineType: d.lineType,
-    lineColor: d.color ?? look.color,
-  };
+    lineColor: look.color,
+    ...draftLineOf(m, d),
+  } as ResolvedEffect;
 }
 
 /** Primitiva položky na papíře posunuté o `offset` (razítko v rámečku); `text` = vyplněný text pole. */

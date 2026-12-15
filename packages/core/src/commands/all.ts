@@ -109,6 +109,7 @@ import { ELECTRO_COMMANDS } from './electro/all.ts';
 import { PROJECT_COMMANDS } from './project/all.ts';
 import { DRAFT_COMMANDS } from './draft/draft.ts';
 import { BLOCK_COMMANDS } from './block/all.ts';
+import { ANNOTATION_LAYER_COMMANDS } from './view/annotation-layers.ts';
 import { SHEET_COMMANDS } from './sheet/all.ts';
 
 export const CORE_COMMANDS = [
@@ -194,6 +195,7 @@ export const CORE_COMMANDS = [
   ...ROOF_WINDOW_COMMANDS,
   ...DRAFT_COMMANDS,
   ...BLOCK_COMMANDS,
+  ...ANNOTATION_LAYER_COMMANDS,
   ...OPENING_COMMANDS,
   dimensionCreate,
   dimensionDelete,

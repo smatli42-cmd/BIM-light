@@ -40,7 +40,7 @@ import {
 interface Props {
   pen?: number | null;
   role?: DraftRole | null;
-  lineType?: LineType;
+  lineType?: LineType | null;
   color?: string | null;
   annotationLayerId?: Id;
 }
@@ -54,7 +54,8 @@ export const draftCreate = defineCommand<Props & OwnerParams & { shape: DraftSha
     'do vlastního razítka (mm razítka; text s poli {Číslo výkresu}), blockId = do bloku Editoru 2D (mm bloku). shape = čára, řetězová čára (i uzavřená, ' +
     's oblouky – obdélník je uzavřená řetězová čára se 4 body), oblouk, kružnice, šrafa (obrys + ostrůvky, ' +
     'šrafa z knihovny, výplň). pen = tloušťka jako číslo pera řady ISO 128 (1 = 0,13 · 2 = 0,18 · 3 = 0,25 · ' +
-    '4 = 0,35 · 5 = 0,5 · 6 = 0,7 · 7 = 1,0 mm; null = Podle stylu; výchozí 1), color (barva čáry), lineType, ' +
+    '4 = 0,35 · 5 = 0,5 · 6 = 0,7 · 7 = 1,0 mm; null = Dle hladiny; výchozí 1), color (barva čáry, null = Dle ' +
+    'hladiny), lineType (null = Dle hladiny; hladina = skupina anotací, annotationLayer.list), ' +
     'role (v bloku: outline / inner / hidden / fill / aux = netiskne se / text / byBlock), annotationLayerId ' +
     '(výchozí skupina „Kresba 2D“).',
   group: 'Kresba 2D',
@@ -70,7 +71,7 @@ export const draftCreate = defineCommand<Props & OwnerParams & { shape: DraftSha
       owner,
       shape: withTextDefaults(model, owner, p.shape),
       pen: p.pen === undefined ? DRAFT_DEFAULTS.pen : p.pen,
-      lineType: p.lineType ?? DRAFT_DEFAULTS.lineType,
+      lineType: p.lineType === undefined ? DRAFT_DEFAULTS.lineType : p.lineType,
       color: p.color ?? null,
       annotationLayerId: draftLayer(model, owner, p.annotationLayerId),
       locked: false,
@@ -104,8 +105,8 @@ export const draftUpdate = defineCommand<
   name: 'draft.update',
   label: 'Upravit 2D kresbu',
   description:
-    'Změní vlastnosti vybraných položek 2D kresby: pen (tloušťka jako číslo pera ISO 128, null = Podle stylu), ' +
-    'lineType, color, role (null = bez role), annotationLayerId, locked; u šrafy ' +
+    'Změní vlastnosti vybraných položek 2D kresby: pen (tloušťka jako číslo pera ISO 128), ' +
+    'lineType, color (u všech tří null = Dle hladiny), role (null = bez role), annotationLayerId, locked; u šrafy ' +
     'hatchId (null = jen výplň), hatchPen, fillColor (null = bez výplně), outline; u textu a popisky text, ' +
     'height (mm na papíře), font (null = písmo stylu), bold, italic, align (jen text), textColor, ' +
     'marker a link (jen popiska; link = popiska nábytku, null = zrušit vazbu); color a pen = barva a pero čáry popisky i barva textu. shape = nový tvar (jen ' +
