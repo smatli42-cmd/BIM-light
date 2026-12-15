@@ -19,5 +19,21 @@
     "apps/web/src/ui/room-elevation/RoomElevationCanvas.tsx": "etapa RK4 – výkres obkladu",
     "apps/web/src/ui/item/SymbolCanvas.tsx": "etapa RK5 – editor značky předmětu",
     "apps/web/src/ui/window-editor/Dividers.tsx": "etapa RK6 – editor okna (tažení příček)"
+  },
+  "_sada-2d": "Hlídač celé sady 2D nástrojů (návrh Editor 2D -2, 4.6; ED1): každý hostitel 2D kresby (soubor s new DraftEngine) připojuje motor úprav (SurfaceEdit, v půdorysu DraftEditTool) a každá lišta ploch nabízí celý seznam DRAFT_EDIT_TOOLS. Výjimky jen se souhlasem uživatele.",
+  "sada-2d-hostitel": {
+    "apps/web/src/interaction/tools/draft/draft-tool.ts": "půdorys – úpravy dělá DraftEditTool (interaction/tools/draft-edit/plan-tool.ts, tools/index.ts)",
+    "apps/web/src/ui/section/section-draft.ts": "okno řezu a pohledu",
+    "apps/web/src/ui/sheet/paper-draft.ts": "papír – výkres i editor razítka"
+  },
+  "sada-2d-lista": {
+    "apps/web/src/ui/layout/tool-defs.ts": "lišta příkazů B (půdorys, okno řezu)",
+    "apps/web/src/ui/sheet/SheetTools.tsx": "lišta okna výkresu",
+    "apps/web/src/ui/sheet/TitleBlockEditor.tsx": "lišta editoru razítka"
+  },
+  "sada-2d-jiny-ucel": {
+    "apps/web/src/interaction/tools/floor-divide-tool.ts": "DraftEngine kreslí dělicí čáru podlahy (commit), ne 2D kresbu",
+    "apps/web/src/interaction/tools/wall-outline-tool.ts": "DraftEngine kreslí obrys stěn (commit), ne 2D kresbu",
+    "apps/web/src/ui/room-elevation/free-divide.ts": "DraftEngine kreslí dělicí čáru obkladu (commit), ne 2D kresbu"
   }
 }

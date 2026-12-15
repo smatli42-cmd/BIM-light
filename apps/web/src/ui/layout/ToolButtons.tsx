@@ -12,11 +12,12 @@ export function ToolGroups({ s, groups }: { s: Session; groups: readonly (readon
   const in3d = is3DFocused(s);
   return (
     <>
-      {groups.map((g, i) => (
-        <div class="tool-group" key={i}>
-          {g
-            .filter((d) => !d.flag || flag(d.flag))
-            .map((d) => {
+      {groups
+        .map((g) => g.filter((d) => !d.flag || flag(d.flag)))
+        .filter((g) => g.length)
+        .map((g, i) => (
+          <div class="tool-group" key={i}>
+            {g.map((d) => {
               const info = describeTool(s, d);
               const off = in3d && !TOOLS_3D.has(d.tool);
               const button = (
@@ -40,8 +41,8 @@ export function ToolGroups({ s, groups }: { s: Session; groups: readonly (readon
                 button
               );
             })}
-        </div>
-      ))}
+          </div>
+        ))}
     </>
   );
 }

@@ -24,18 +24,38 @@ import { AUX, drawGrips, SELECT } from '../../render/overlay.ts';
 import { drawPrimitive, type RenderContext } from '../../render/primitives.ts';
 import type { Session } from '../../session/session.ts';
 import { drawSnapMark, SNAP_PX } from './snap-mark.ts';
+import { SurfaceEdit } from '../../interaction/tools/draft-edit/surface.ts';
+import { drawEditPreview } from '../../render/draft-edit-overlay.ts';
 
 export class SectionDraft {
   private engine: DraftEngine | null = null;
   private snapRes: SectionSnapResult | null = null;
   private grip: { id: Id; index: number; at: Vec2 } | null = null;
   private gripCache: { at: Vec2; base: Model; model: Model | null } | null = null;
+  /** Úpravy 2D kresby řezu (ED1): stejný motor jako půdorys a papír. */
+  readonly edit: SurfaceEdit;
 
   constructor(
     private readonly s: Session,
     private readonly sectionId: Id,
     private readonly v: Viewport,
-  ) {}
+  ) {
+    const mine = (id: Id) => {
+      const o = this.s.model.drafts[id]?.owner;
+      return o?.kind === 'section' && o.sectionId === this.sectionId;
+    };
+    this.edit = new SurfaceEdit(s, () => ({
+      s,
+      px: (n) => this.v.px(n),
+      snap: (raw, from, shift, alt) => {
+        const r = this.snap(raw, from, shift, alt);
+        return { point: r.point, label: r.snapped ? r.label : null };
+      },
+      pick: (p) => draftsAt(this.s.model, this.sec, this.owner, p, this.v.px(5))[0]?.id ?? null,
+      owned: () => Object.keys(this.s.model.drafts).filter(mine),
+      selected: () => this.s.selection.drafts.filter(mine),
+    }));
+  }
 
   private get owner() {
     return { kind: 'section' as const, sectionId: this.sectionId };
@@ -74,13 +94,14 @@ export class SectionDraft {
   }
 
   get active(): boolean {
-    return !!this.tool || !!this.grip;
+    return !!this.tool || !!this.grip || !!this.edit.tool;
   }
 
   /** Stisk: kreslení, úchyt vybrané kresby, nebo výběr čáry; true = zpracováno. */
   down(p: Vec2, button: number, shift: boolean, alt: boolean): boolean {
     const t = this.tool;
     if (t) return (t.down(p, button, shift, alt), this.s.changed(), true);
+    if (this.edit.down(p, button, shift, alt)) return true;
     if (button !== 0) return false;
     const g = this.gripAt(p);
     if (g && !shift) return ((this.grip = { ...g, at: p }), true);
@@ -114,7 +135,7 @@ export class SectionDraft {
       return true;
     }
     const t = this.tool;
-    if (!t) return false;
+    if (!t) return this.edit.move(p, shift, alt);
     t.move(p, shift, alt);
     return true;
   }
@@ -127,7 +148,7 @@ export class SectionDraft {
 
   key(k: KeyInfo): boolean {
     const t = this.tool;
-    if (!t) return false;
+    if (!t) return this.edit.key(k);
     if (k.key === 'Escape') return t.escape();
     const done = t.key(k);
     if (done) this.s.changed();
@@ -181,12 +202,18 @@ export class SectionDraft {
       for (const p of drawDraft(m, item, draftGraphics(m, this.sec, item), this.sec.scale))
         drawPrimitive(r, p, AUX);
     }
+    drawEditPreview(
+      r,
+      this.edit,
+      (q) => this.v.toScreen(q),
+      (d) => drawDraft(m, d, draftGraphics(m, this.sec, d), this.sec.scale),
+    );
     const at = this.grip?.at ?? t?.cur;
     if (at && (t || this.grip)) drawSnapMark(r, this.v, at, this.snapRes);
   }
 
   /** Nápověda a tracker aktivního kreslení (stavový řádek okna řezu). */
   get engineHint(): string | null {
-    return this.tool?.hint() ?? null;
+    return this.tool?.hint() ?? this.edit.hint;
   }
 }

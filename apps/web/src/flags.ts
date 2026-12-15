@@ -27,6 +27,14 @@ export const MAX_FLAGS = 5;
 
 export const FLAGS: readonly FeatureFlag[] = [
   {
+    name: 'ed1',
+    description:
+      'úpravy 2D kresby ED1: odsadit, zaoblit, zkosit, rozdělit, spojit, rozložit, otočit a měřítko s referencí, ' +
+      'protáhnout, polární pole a mřížka, kopírovat vlastnosti, měřit – v půdorysu, řezu, na výkrese a v razítku',
+    owner: 'editor-2d',
+    until: '2026-12-31',
+  },
+  {
     name: 'nabytek-atyp',
     description: 'výkres atypu skříně N2a: pohledy atypu z editoru, kóty skříní po dílcích',
     owner: 'nabytek',

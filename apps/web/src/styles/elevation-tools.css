@@ -15,6 +15,9 @@
   z-index: 5;
   display: flex;
   flex-direction: column;
+  /* Delší lišta (úpravy 2D kresby ED1) přeteče do druhého sloupce místo pod okraj okna. */
+  flex-wrap: wrap;
+  max-height: calc(100% - 4rem);
   gap: 0.2rem;
   padding: 0.3rem;
   background: var(--surface);

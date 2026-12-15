@@ -215,4 +215,14 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   'chevron-down': ['panely', 'Sekce info boxu – otevřená'],
   'chevron-right': ['panely', 'Sekce info boxu – zavřená'],
   info: ['panely', 'Sekce info boxu – (i)'],
+  // Úpravy 2D kresby (ED1): lišta úprav kresby v půdorysu, řezu, na výkrese a v razítku.
+  fillet: ['upravy', 'Úpravy 2D kresby – Zaoblit'],
+  chamfer: ['upravy', 'Úpravy 2D kresby – Zkosit'],
+  'draft-break': ['upravy', 'Úpravy 2D kresby – Rozdělit'],
+  explode: ['upravy', 'Úpravy 2D kresby – Rozložit'],
+  stretch: ['upravy', 'Úpravy 2D kresby – Protáhnout'],
+  'array-polar': ['upravy', 'Úpravy 2D kresby – Polární pole'],
+  'array-grid': ['upravy', 'Úpravy 2D kresby – Mřížka'],
+  'match-props': ['upravy', 'Úpravy 2D kresby – Kopírovat vlastnosti'],
+  measure: ['upravy', 'Úpravy 2D kresby – Měřit'],
 };

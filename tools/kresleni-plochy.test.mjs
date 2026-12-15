@@ -81,3 +81,54 @@ describe('standard-rucni-kresleni 5: plochy s kreslením jdou přes společnou s
     expect(found, 'U kurzoru délka a úhel (ΔX / ΔY jen relativně) – standard 2.4').toEqual([]);
   });
 });
+
+// Hlídač celé sady 2D nástrojů (návrh Editor 2D -2, 4.6; ED1, docs/STAV-editor-2d.md): nástroj úprav, který
+// přibude, je hned na každé ploše s 2D kresbou. Plocha bez motoru úprav nebo lišta bez celé sady test shodí.
+describe('navrh-editor-2d-2 4.6: každá plocha s 2D kresbou nabízí celou sadu úprav', () => {
+  const HOSTS = LIST['sada-2d-hostitel'];
+  const BARS = LIST['sada-2d-lista'];
+  const OTHER = LIST['sada-2d-jiny-ucel'];
+  const engines = files.filter((f) => /new DraftEngine\(/.test(code(f)));
+
+  it('navrh-editor-2d-2 4.6: hlídač něco kontroluje (najde půdorys, řez i papír)', () => {
+    expect(Object.keys(HOSTS).length).toBeGreaterThanOrEqual(3);
+    expect(engines.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('navrh-editor-2d-2 4.6: každý hostitel 2D kresby (new DraftEngine) je v seznamu sady', () => {
+    const missing = engines.filter((f) => !(f in HOSTS) && !(f in OTHER));
+    expect(
+      missing,
+      'Nová plocha kreslí 2D kresbu – připoj motor úprav (SurfaceEdit z interaction/tools/draft-edit/) a zapiš ' +
+        'ji do tools/kresleni-plochy.json › sada-2d-hostitel (návrh Editor 2D -2, 4.6).',
+    ).toEqual([]);
+  });
+
+  it('navrh-editor-2d-2 4.6: hostitel připojuje motor úprav (SurfaceEdit / DraftEditTool)', () => {
+    for (const f of Object.keys(HOSTS)) {
+      const own = /new SurfaceEdit\(/.test(code(f));
+      const plan =
+        f.endsWith('draft/draft-tool.ts') &&
+        /new DraftEditTool\(/.test(code(`${SRC}/interaction/tools/index.ts`));
+      expect(own || plan, `${f}: chybí úpravy 2D kresby (SurfaceEdit)`).toBe(true);
+    }
+  });
+
+  it('navrh-editor-2d-2 4.6: každá lišta plochy vykreslí celý seznam DRAFT_EDIT_TOOLS', () => {
+    for (const f of Object.keys(BARS))
+      expect(code(f), `${f}: lišta bez sady úprav`).toMatch(/DRAFT_EDIT_TOOLS|<DraftEditButtons\b/);
+  });
+
+  it('navrh-editor-2d-2 4.6: každý nástroj sady má popis úpravy a nástroj v půdorysu', async () => {
+    const { DRAFT_EDIT_TOOLS } = await import('../apps/web/src/interaction/tools/draft-edit/toolset.ts');
+    const { EDIT_OPS } = await import('../apps/web/src/interaction/tools/draft-edit/ops.ts');
+    const index = code(`${SRC}/interaction/tools/index.ts`);
+    expect(DRAFT_EDIT_TOOLS.length).toBeGreaterThanOrEqual(13);
+    for (const d of DRAFT_EDIT_TOOLS) {
+      expect(EDIT_OPS[d.tool], `${d.tool}: chybí popis úpravy (ops.ts)`).toBeTruthy();
+      expect(index, `${d.tool}: chybí nástroj v půdorysu`).toMatch(
+        new RegExp(`${d.tool}: \\(s\\) => new DraftEditTool`),
+      );
+    }
+  });
+});

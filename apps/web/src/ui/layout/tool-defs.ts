@@ -5,6 +5,7 @@ import type { ToolId } from '../../interaction/types.ts';
 import type { Session } from '../../session/session.ts';
 import type { IconName } from '../icons/paths.ts';
 import { keyLabel, toolShortcut } from '../../keys/key-table.ts';
+import { DRAFT_EDIT_TOOLS } from '../../interaction/tools/draft-edit/toolset.ts';
 
 export interface ToolDef {
   readonly tool: ToolId;
@@ -84,6 +85,8 @@ export const EDITS: readonly (readonly ToolDef[])[] = [
     { tool: 'split', icon: 'split', command: 'wall.split' },
     { tool: 'demolish', icon: 'demolish', command: 'wall.demolishPart' },
   ],
+  // Úpravy 2D kresby (ED1, přepínač ed1): stejná sada jako v řezu, na výkrese a v razítku (DraftEditBar).
+  DRAFT_EDIT_TOOLS.map((d) => ({ ...d, flag: 'ed1' })),
 ];
 
 export function describeTool(s: Session, d: ToolDef) {

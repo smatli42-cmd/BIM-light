@@ -5,6 +5,7 @@
 import {
   draftGrips,
   draftHits,
+  drawPaperDraft,
   paperDrafts,
   sheetLook,
   translateShape,
@@ -33,6 +34,8 @@ import {
   startBox,
   type PaperPress,
 } from './paper-press.ts';
+import { SurfaceEdit } from '../../interaction/tools/draft-edit/surface.ts';
+import { drawEditPreview } from '../../render/draft-edit-overlay.ts';
 import { NEW_TEXT_HEIGHT, paperSnap, type PaperRect, type PaperSnapRequest } from './paper-snap.ts';
 
 export type PaperOwner = { readonly kind: 'sheet' | 'titleBlock'; readonly id: Id };
@@ -43,6 +46,8 @@ export class PaperDraft {
   private grip: { id: Id; index: number; at: Vec2; from: Vec2 | null } | null = null;
   /** Tah za tělo výběru nebo rámeček výběru (paper-press.ts). */
   private press: PaperPress | null = null;
+  /** Úpravy 2D kresby (ED1): stejný motor jako půdorys a řez. */
+  readonly edit: SurfaceEdit;
 
   constructor(
     private readonly s: Session,
@@ -54,7 +59,25 @@ export class PaperDraft {
     private readonly boxAt: (p: Vec2) => boolean = () => true,
     /** Tah celku za zamčenou položku (editor razítka: obrys = celé razítko). */
     private readonly whole: WholeMove | null = null,
-  ) {}
+  ) {
+    this.edit = new SurfaceEdit(s, () => ({
+      s,
+      px: (n) => this.v.px(n),
+      snap: (raw, from, shift, alt) => {
+        const r = this.snap(raw, { from, shift, alt });
+        return { point: r.point, label: r.snap ? snapLabel(r) : null };
+      },
+      pick: (p) => this.hit(p),
+      owned: () => this.items().map((d) => d.id),
+      selected: () => this.mine(),
+    }));
+  }
+
+  /** Vybraná kresba tohoto vlastníka. */
+  private mine(): Id[] {
+    const own = new Set(this.items().map((d) => d.id));
+    return this.s.selection.drafts.filter((id) => own.has(id));
+  }
 
   private get coreOwner() {
     return this.owner.kind === 'sheet'
@@ -126,6 +149,7 @@ export class PaperDraft {
   down(p: Vec2, button: number, shift: boolean, alt: boolean, ctrl = false): boolean {
     const t = this.tool;
     if (t) return (t.down(p, button, shift, alt), this.s.changed(), true);
+    if (this.edit.down(p, button, shift, alt)) return true;
     if (button !== 0 || this.s.tool.id !== 'select') return false;
     const g = this.gripAt(p);
     if (g && !shift && !ctrl) return ((this.grip = { ...g, at: p, from: gripFrom(this.s.model, g) }), true);
@@ -191,7 +215,7 @@ export class PaperDraft {
       return true;
     }
     const t = this.tool;
-    if (!t) return false;
+    if (!t) return this.edit.move(p, shift, alt);
     t.move(p, shift, alt);
     return true;
   }
@@ -208,7 +232,7 @@ export class PaperDraft {
 
   key(k: KeyInfo): boolean {
     const t = this.tool;
-    if (!t) return false;
+    if (!t) return this.edit.key(k);
     if (k.key === 'Escape') return t.escape();
     const done = t.key(k);
     if (done) this.s.changed();
@@ -245,6 +269,12 @@ export class PaperDraft {
     });
     const t = this.tool;
     if (t) drawToolPreview(r, m, look, t, this.coreOwner);
+    drawEditPreview(
+      r,
+      this.edit,
+      (q) => this.v.toScreen(q),
+      (d) => drawPaperDraft(m, d, look, { x: 0, y: 0 }, text(d)),
+    );
     drawGuideLines(r.ctx, (p) => this.v.toScreen(p), this.visibleGuides());
     const bodyAt =
       pr?.kind === 'body' && pr.moved ? { x: pr.ref.x + pr.vector.x, y: pr.ref.y + pr.vector.y } : null;
@@ -259,6 +289,11 @@ export class PaperDraft {
   }
 
   get hint(): string | null {
-    return this.tool?.hint() ?? null;
+    return this.tool?.hint() ?? this.edit.hint;
+  }
+
+  /** Tracker kreslení nebo úpravy kresby. */
+  tracker() {
+    return this.tool?.tracker() ?? this.edit.tracker();
   }
 }

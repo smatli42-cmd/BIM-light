@@ -46,6 +46,7 @@ import { SlabWallsTool } from './slab-walls-tool.ts';
 import { SelectTool } from './select/select-tool.ts';
 import { WallTool } from './wall-tool.ts';
 import { DraftTool } from './draft/draft-tool.ts';
+import { DraftEditTool } from './draft-edit/plan-tool.ts';
 import { OutlineWallTool, WandWallTool } from './wall-outline-tool.ts';
 
 const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
@@ -109,6 +110,20 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
   draftHatch: (s) => new DraftTool(s, 'draftHatch'),
   draftText: (s) => new DraftTool(s, 'draftText'),
   draftLabel: (s) => new DraftTool(s, 'draftLabel'),
+  // Úpravy 2D kresby (ED1) – motor draft-edit/ (stejný v řezu a na papíře).
+  draftOffset: (s) => new DraftEditTool(s, 'draftOffset'),
+  draftFillet: (s) => new DraftEditTool(s, 'draftFillet'),
+  draftChamfer: (s) => new DraftEditTool(s, 'draftChamfer'),
+  draftBreak: (s) => new DraftEditTool(s, 'draftBreak'),
+  draftJoin: (s) => new DraftEditTool(s, 'draftJoin'),
+  draftExplode: (s) => new DraftEditTool(s, 'draftExplode'),
+  draftScale: (s) => new DraftEditTool(s, 'draftScale'),
+  draftRotate: (s) => new DraftEditTool(s, 'draftRotate'),
+  draftStretch: (s) => new DraftEditTool(s, 'draftStretch'),
+  draftPolar: (s) => new DraftEditTool(s, 'draftPolar'),
+  draftGrid: (s) => new DraftEditTool(s, 'draftGrid'),
+  draftMatch: (s) => new DraftEditTool(s, 'draftMatch'),
+  draftMeasure: (s) => new DraftEditTool(s, 'draftMeasure'),
 };
 
 /** Nástroje, které pracují s výběrem (otočení, zrcadlení, měřítko se stěnami; zrcadlení i s otvory). */

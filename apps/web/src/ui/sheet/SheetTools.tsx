@@ -3,6 +3,7 @@
 import type { Session } from '../../session/session.ts';
 import type { ToolId } from '../../interaction/types.ts';
 import { Icon } from '../icons/Icon.tsx';
+import { DraftEditButtons } from '../draft-edit/DraftEditButtons.tsx';
 import type { IconName } from '../icons/paths.ts';
 
 const TOOLS: readonly { tool: ToolId; icon: IconName; label: string }[] = [
@@ -27,6 +28,7 @@ export function SheetTools({ s }: { s: Session }) {
           <Icon name={t.icon} size={20} />
         </button>
       ))}
+      <DraftEditButtons s={s} />
     </div>
   );
 }

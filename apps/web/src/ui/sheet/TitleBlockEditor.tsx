@@ -13,6 +13,7 @@ import { attachBlockCanvas } from './block-canvas.ts';
 import { BlockInput, type BlockMode } from './block-input.ts';
 import { BlockDimEdit, BlockTracker, type DimEdit } from './BlockOverlays.tsx';
 import { TitleBlockPanel } from './TitleBlockProps.tsx';
+import { DraftEditButtons } from '../draft-edit/DraftEditButtons.tsx';
 
 interface ToolDef {
   readonly key: string;
@@ -71,6 +72,10 @@ function Tools({ s, input, pick }: { s: Session; input: BlockInput | null; pick:
           <Icon name={t.icon} size={20} />
         </button>
       ))}
+      <DraftEditButtons
+        s={s}
+        pick={(tool) => pick({ key: tool, icon: 'select', label: '', tool, mode: 'draft' })}
+      />
     </div>
   );
 }
