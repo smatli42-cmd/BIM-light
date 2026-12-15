@@ -21,6 +21,8 @@ import {
   cabinetResetAutoDims,
 } from './dims.ts';
 import { cabinetPaint } from './paint.ts';
+import { cabinetLockDim, cabinetSetDimValue } from './dim-value.ts';
+import { cabinetAddBoardAt, cabinetSetBoardEdge, cabinetSplitBoard } from './board-tools.ts';
 import { cabinetFromTemplate } from './template.ts';
 import { cabinetSetEditorCut } from './editor.ts';
 import { cabinetSetCorpus, cabinetSetRole, cabinetUpdate } from './edit.ts';
@@ -62,4 +64,9 @@ export const CABINET_COMMANDS = [
   cabinetUpdateFitting,
   cabinetRemoveFitting,
   cabinetSetShelfSpans,
+  cabinetSetDimValue,
+  cabinetLockDim,
+  cabinetSetBoardEdge,
+  cabinetSplitBoard,
+  cabinetAddBoardAt,
 ] as const;

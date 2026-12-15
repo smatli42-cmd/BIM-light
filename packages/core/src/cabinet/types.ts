@@ -4,6 +4,7 @@
 // Lokální soustava (Rozhodl Code 1): počátek = levý přední dolní roh při pohledu zepředu, x doprava po čele,
 // y dozadu (hloubka, ke stěně), z nahoru od spodku skříně. Vše v mm, čistá JSON data.
 import type { Cutout } from '../cutout/types.ts';
+import type { DimAnchor } from './dim-anchors.ts';
 import type { CabinetFitting } from './fittings.ts';
 import type { CabinetGlazing } from './glazing.ts';
 import type { CabinetHandleSpec } from './handles.ts';
@@ -164,6 +165,10 @@ export interface CabinetDim {
   readonly view: CabinetDimView;
   readonly points: readonly Vec2[];
   readonly offset: number;
+  /** Řídicí kóta (A1a): odkaz bodu na hranu dílce po bodech; null / chybí = volný bod. */
+  readonly anchors?: readonly (DimAnchor | null)[];
+  /** Zámek úseku (pořadí podél kóty): posun dílce jednoho konce posune i druhý. */
+  readonly locked?: readonly boolean[];
 }
 
 /** Nastavení role ve skříni: materiál, dekor, hrana a výchozí tloušťka (legenda výkresu). */

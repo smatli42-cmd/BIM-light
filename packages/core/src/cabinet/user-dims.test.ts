@@ -38,7 +38,7 @@ describe('připomínka uživatele 2026-12-11 / 4 – vlastní kóty', () => {
     const d = dimFromView(f.model, c(), 'front', [a, b], { x: a.x - 200, y: a.y });
     const [dimId] = f.run('cabinet.addDim', { cabinetId: id, ...d });
     const [k] = userDims(f.model, c(), 'front');
-    expect([k!.dir, k!.value, k!.target]).toEqual(['v', 100, { kind: 'user', id: dimId }]);
+    expect([k!.dir, k!.value, k!.target]).toEqual(['v', 100, { kind: 'user', id: dimId, segment: 0 }]);
     expect(userDims(f.model, c(), 'plan')).toEqual([]);
     f.run('cabinet.update', { cabinetId: id, elevation: 500 });
     expect(userDims(f.model, c(), 'front')[0]!.a.y - k!.a.y).toBe(500);

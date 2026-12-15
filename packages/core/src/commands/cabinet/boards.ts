@@ -5,7 +5,9 @@ import { ROLE_NAMES } from '../../cabinet/roles.ts';
 import { BOARD_ORIENTATIONS, DOOR_HINGES, type Board, type BoardRole } from '../../cabinet/types.ts';
 import type { Id } from '../../ids/index.ts';
 import { S, type JsonSchema } from '../schema.ts';
-import { defineCommand, fail } from '../types.ts';
+import { defineCommand, fail, type CommandContext } from '../types.ts';
+import type { Model } from '../../model/types.ts';
+import { followLockedDims } from '../../cabinet/dim-follow.ts';
 import { cabinetOf, checkMaterial, GROUP, putCabinet, ROLE_ENUM, withRoleMaterial } from './shared.ts';
 import { LOCKING_FIELDS, nextBoardId, rebuildCabinet, spacesOf } from '../../cabinet/spaces.ts';
 import { withSpaces } from './spaces.ts';
@@ -26,9 +28,7 @@ export const BOARD_FIELDS: Record<string, JsonSchema> = {
   hinge: S.enumOf(DOOR_HINGES, 'dvířka: závěs left / right při pohledu zepředu'),
 };
 
-export const cabinetSetBoard = defineCommand<
-  BoardFields & { cabinetId: Id; boardId: string; useRole?: boolean; locked?: boolean }
->({
+export const cabinetSetBoard = defineCommand<SetBoardParams>({
   name: 'cabinet.setBoard',
   label: 'Upravit dílec',
   description:
@@ -48,31 +48,45 @@ export const cabinetSetBoard = defineCommand<
     },
     ['cabinetId', 'boardId'],
   ),
-  run(model0, { cabinetId, boardId, useRole, locked, ...p }, ctx) {
-    // Nová role sklo / zrcadlo / obkladová deska načte materiál role z knihovny (E4b – skleněná police).
-    const got = p.role
-      ? withRoleMaterial(model0, cabinetOf(model0, cabinetId), p.role, ctx.newId)
-      : { model: model0, cabinet: cabinetOf(model0, cabinetId) };
-    const [model, c] = [got.model, got.cabinet];
-    const b = c.boards.find((x) => x.id === boardId) ?? fail('not-found', `Dílec ${boardId} ve skříni není`);
-    checkMaterial(model, p.materialId);
-    const edited = LOCKING_FIELDS.some((k) => p[k] !== undefined);
-    const lock = b.gen && (edited || locked === true) && locked !== false;
-    const hold = lock && locked === true;
-    // Zeslabení bez zadané polohy jde dovnitř (vnější líc skříně stojí).
-    const thin = p.thickness !== undefined ? thinnedPosition(c, b, p.thickness) : {};
-    const pos = { ...thin, ...p };
-    const next: Board = { ...b, ...pos, ...(lock && { locked: true }), ...(hold && { hold: true }) };
-    if (useRole) delete (next as { materialId?: unknown }).materialId;
-    if (locked === false) delete (next as { locked?: unknown; hold?: unknown }).locked;
-    if (locked === false) delete (next as { hold?: unknown }).hold;
-    const boards = c.boards.map((x) => (x.id === boardId ? next : x));
-    const unlocked = locked === false && b.locked && c.corpus;
-    return {
-      model: putCabinet(model, unlocked ? withSpaces({ ...c, boards }, spacesOf(c)) : { ...c, boards }),
-    };
+  run(model, p, ctx) {
+    const before = cabinetOf(model, p.cabinetId);
+    const next = cabinetSetBoardRaw(model, p, ctx);
+    // Zamčené řídicí kóty (A1a) posunou s dílcem i dílec druhého konce; cyklus = nic se nezmění.
+    const out = followLockedDims(before, cabinetOf(next, p.cabinetId), [p.boardId]);
+    if (!out) fail('invalid', 'Zamčené kóty tvoří kruh – nic se nezměnilo.');
+    return { model: putCabinet(next, out) };
   },
 });
+
+type SetBoardParams = BoardFields & { cabinetId: Id; boardId: string; useRole?: boolean; locked?: boolean };
+
+/** Úprava dílce bez vazeb kót (posun přes řídicí kótu dotahuje vazby sám, dim-value.ts). */
+export function cabinetSetBoardRaw(
+  model0: Model,
+  { cabinetId, boardId, useRole, locked, ...p }: SetBoardParams,
+  ctx: CommandContext,
+): Model {
+  // Nová role sklo / zrcadlo / obkladová deska načte materiál role z knihovny (E4b – skleněná police).
+  const got = p.role
+    ? withRoleMaterial(model0, cabinetOf(model0, cabinetId), p.role, ctx.newId)
+    : { model: model0, cabinet: cabinetOf(model0, cabinetId) };
+  const [model, c] = [got.model, got.cabinet];
+  const b = c.boards.find((x) => x.id === boardId) ?? fail('not-found', `Dílec ${boardId} ve skříni není`);
+  checkMaterial(model, p.materialId);
+  const edited = LOCKING_FIELDS.some((k) => p[k] !== undefined);
+  const lock = b.gen && (edited || locked === true) && locked !== false;
+  const hold = lock && locked === true;
+  // Zeslabení bez zadané polohy jde dovnitř (vnější líc skříně stojí).
+  const thin = p.thickness !== undefined ? thinnedPosition(c, b, p.thickness) : {};
+  const pos = { ...thin, ...p };
+  const next: Board = { ...b, ...pos, ...(lock && { locked: true }), ...(hold && { hold: true }) };
+  if (useRole) delete (next as { materialId?: unknown }).materialId;
+  if (locked === false) delete (next as { locked?: unknown; hold?: unknown }).locked;
+  if (locked === false) delete (next as { hold?: unknown }).hold;
+  const boards = c.boards.map((x) => (x.id === boardId ? next : x));
+  const unlocked = locked === false && b.locked && c.corpus;
+  return putCabinet(model, unlocked ? withSpaces({ ...c, boards }, spacesOf(c)) : { ...c, boards });
+}
 
 type NewBoard = BoardFields & { cabinetId: Id; role: BoardRole };
 
@@ -152,7 +166,9 @@ export const cabinetDeleteBoards = defineCommand<{ cabinetId: Id; boardIds: stri
     const removed = keys.length ? { removed: [...(c.removed ?? []), ...keys] } : {};
     // Kování na smazaném dílci zmizí s ním (E4b).
     const fittings = c.fittings?.filter((f) => !gone.has(f.host));
-    const next = { ...c, boards, ...removed, ...(fittings && { fittings }) };
+    // Řídicí kóta k smazanému dílci zmizí s ním (A1a); kóty k volným bodům zůstanou.
+    const dims = c.dims?.filter((d) => !d.anchors?.some((a) => a && gone.has(a.board)));
+    const next = { ...c, boards, ...removed, ...(fittings && { fittings }), ...(dims && { dims }) };
     // Smazaná záda (E4a): dno, strop a police se přestaví do plné hloubky.
     const out = c.corpus && keys.includes('back') ? rebuildCabinet(next, c.corpus, spacesOf(c)) : next;
     return { model: putCabinet(model, out) };

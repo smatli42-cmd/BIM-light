@@ -45,7 +45,7 @@ export type EditorDimTarget =
   | { readonly kind: 'width' }
   | { readonly kind: 'height' }
   | { readonly kind: 'depth' }
-  | { readonly kind: 'user'; readonly id: string }
+  | { readonly kind: 'user'; readonly id: string; readonly segment?: number }
   /** Automatická kóta pohledu (klíč z cabinetAutoDims): vybrat, smazat, přepsat = změna rozměru dílu. */
   | { readonly kind: 'auto'; readonly key: string };
 

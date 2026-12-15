@@ -300,6 +300,9 @@ const STEPS: Migrations = {
   // `ItemType.appliance`, IFC třída `IfcElectricAppliance`, vazba na přihrádku `Item.host` (se stálým id
   // přihrádky `host.space` = `CabinetSpace.id`), čelo přihrádky `integrated`; vše nové nebo volitelné.
   107: (data) => data,
+  // 108 → 109 (vývojová fáze, bez převodu): řídicí kóty atypu A1 – `CabinetDim.anchors` (odkaz bodu na hranu
+  // dílce) a `CabinetDim.locked` (zámek úseku); obojí volitelné.
+  108: (data) => data,
 };
 
 /**

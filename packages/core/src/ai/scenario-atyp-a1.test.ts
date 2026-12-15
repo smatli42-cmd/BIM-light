@@ -1,0 +1,95 @@
+// AI scénář – řídicí kóty a Na plochu (navrh-atyp-nabytek-2 kap. 5 A1, příklad 6): jen JSON voláními skříň,
+// police přidaná k boku (cabinet.addBoardAt), řídicí kóta (cabinet.addDim attach), přepis čísla
+// (cabinet.setDimValue), zámek, rozdělení dílce a kontrola dotazem cabinet.dims.
+import { describe, expect, it } from 'vitest';
+import { must, room, start } from './scenario-helpers.ts';
+
+const P = 'navrh-atyp-nabytek-2 A1';
+
+interface DimsRow {
+  dims: {
+    id: string;
+    segments: {
+      value: number;
+      locked: boolean;
+      from: { board: string } | null;
+      to: { board: string } | null;
+    }[];
+  }[];
+}
+interface Board {
+  id: string;
+  role: string;
+  orientation: string;
+  x: number;
+  z: number;
+  length: number;
+  width: number;
+  thickness: number;
+}
+
+describe(`AI scénář: ${P}`, () => {
+  it(`${P} příklad 6 / police k boku, řídicí kóta 450, zámek, rozdělení boku`, () => {
+    const c = start();
+    const [left] = room(c);
+    const id = must(
+      c.ai.call<string[]>('cabinet.create', {
+        wallId: left,
+        point: { x: 200, y: 900 },
+        ...{ width: 1000, height: 2000, depth: 600 },
+      })[0],
+    );
+    c.ai.call('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols' });
+    const boards = () =>
+      must(c.ai.call<{ id: string; boards: Board[] }[]>('cabinet.list', { cabinetId: id })[0]).boards;
+    const bok = must(
+      boards()
+        .filter((b) => b.orientation === 'side')
+        .sort((a, b) => a.x - b.x)[0],
+    );
+
+    // Na plochu › Přidat desku: police od boku k příčce.
+    const shelf = must(
+      c.ai.call<string[]>('cabinet.addBoardAt', {
+        cabinetId: id,
+        boardId: bok.id,
+        point: { x: bok.x + bok.thickness, y: 200, z: 1000 },
+      })[0],
+    );
+    const s = must(boards().find((b) => b.id === shelf));
+    expect(s.role).toBe('shelfFixed');
+
+    // Řídicí kóta od dna k polici (čelo, svislá), přepis čísla posune polici.
+    const bottom = must(
+      boards().find((b) => b.orientation === 'flat' && b.z === Math.min(...boards().map((x) => x.z))),
+    );
+    const z0 = bottom.z + bottom.thickness;
+    const dimId = must(
+      c.ai.call<string[]>('cabinet.addDim', {
+        cabinetId: id,
+        view: 'front',
+        points: [
+          { x: 200, y: z0 },
+          { x: 200, y: s.z },
+        ],
+        offset: -300,
+        attach: true,
+      })[0],
+    );
+    c.ai.call('cabinet.setDimValue', { cabinetId: id, dimId, segment: 0, value: 450, move: shelf });
+    let dims = c.ai.call<DimsRow>('cabinet.dims', { cabinetId: id });
+    const seg = must(must(dims.dims[0]).segments[0]);
+    expect([seg.value, seg.to?.board]).toEqual([450, shelf]);
+    expect(must(boards().find((b) => b.id === shelf)).z).toBe(z0 + 450);
+
+    c.ai.call('cabinet.lockDim', { cabinetId: id, dimId, locked: true });
+    dims = c.ai.call<DimsRow>('cabinet.dims', { cabinetId: id });
+    expect(must(must(dims.dims[0]).segments[0]).locked).toBe(true);
+
+    // Na plochu › Rozdělit: bok ve výšce 1 200.
+    const part = must(
+      c.ai.call<string[]>('cabinet.splitBoard', { cabinetId: id, boardId: bok.id, axis: 'z', at: 1200 })[0],
+    );
+    expect(must(boards().find((b) => b.id === part)).z).toBe(1200);
+  });
+});

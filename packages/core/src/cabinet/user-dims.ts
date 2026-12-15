@@ -4,6 +4,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { effectiveFrame, toFrame } from '../section/frame.ts';
 import { editorCutOf } from './editor-cut.ts';
+import { chainHorizontal, dimSegments, resolveDimPoints } from './dim-anchors.ts';
 import type { EditorDim } from './editor-spaces.ts';
 import { cabinetEditorSection, editorBoardRects } from './editor-view.ts';
 import { boardBox, boxOutline, cabinetBox, cabinetFrame, toLocal, toPlan } from './frame.ts';
@@ -34,12 +35,6 @@ export function viewMap(m: Model, c: Cabinet, view: CabinetDimView): ViewMap {
   return { to: (p) => toPlan(cf, p.x, p.y), from: (q) => toLocal(cf, q) };
 }
 
-/** Je řetěz bodů vodorovný (podle prvního a posledního bodu – delší průmět)? */
-export const chainHorizontal = (pts: readonly Vec2[]) => {
-  const [a, b] = [pts[0] as Vec2, pts[pts.length - 1] as Vec2];
-  return Math.abs(b.x - a.x) >= Math.abs(b.y - a.y);
-};
-
 /** Řetězová kóta z bodů a bodu odsazení v pohledu (připomínka uživatele – 4: kóty jako řetěz). */
 export function dimFromView(m: Model, c: Cabinet, view: CabinetDimView, pts: readonly Vec2[], o: Vec2) {
   const map = viewMap(m, c, view);
@@ -50,7 +45,8 @@ export function dimFromView(m: Model, c: Cabinet, view: CabinetDimView, pts: rea
 
 /** Body kóty v souřadnicích kresby pohledu a poloha kótovací čáry (y vodorovné / x svislé kóty). */
 export function userDimGeometry(m: Model, c: Cabinet, d: CabinetDim) {
-  const pts = d.points.map((p) => viewMap(m, c, d.view).to(p));
+  const map = viewMap(m, c, d.view);
+  const pts = (resolveDimPoints(c, d) ?? d.points).map((p) => map.to(p));
   const h = chainHorizontal(pts);
   const a = pts[0] as Vec2;
   return { pts, h, at: h ? a.y + d.offset : a.x + d.offset };
@@ -61,22 +57,25 @@ export function userDims(m: Model, c: Cabinet, view: CabinetDimView): EditorDim[
   return (c.dims ?? [])
     .filter((d) => d.view === view)
     .flatMap((d) => {
-      const { pts, h, at } = userDimGeometry(m, c, d);
-      const along = (p: Vec2) => (h ? p.x : p.y);
-      const order = [...pts].sort((p, q) => along(p) - along(q));
-      return order.slice(1).flatMap((b, i): EditorDim[] => {
-        const a = order[i] as Vec2;
-        const value = Math.round(along(b) - along(a));
-        return value < 1 ? [] : [{ a, b, dir: h ? 'h' : 'v', at, value, target: { kind: 'user', id: d.id } }];
+      const segs = dimSegments(c, d);
+      if (!segs) return [];
+      const map = viewMap(m, c, d.view);
+      const { h, at } = userDimGeometry(m, c, d);
+      return segs.flatMap((s): EditorDim[] => {
+        const value = Math.round(s.value);
+        const target = { kind: 'user' as const, id: d.id, segment: s.index };
+        return value < 1 ? [] : [{ a: map.to(s.a), b: map.to(s.b), dir: h ? 'h' : 'v', at, value, target }];
       });
     });
 }
 
 /** Obrysy dílců podle verze modelu – přichycení běží při každém pohybu myši (výkon, pravidla jádra). */
-const ringCache = new WeakMap<Model, Map<string, Vec2[][]>>();
+const ringCache = new WeakMap<Model, Map<string, Ring[]>>();
+
+type Ring = { readonly id: string; readonly ring: Vec2[] };
 
 /** Obrysy dílců v pohledu (pro přichycení). */
-function rings(m: Model, c: Cabinet, view: CabinetDimView): Vec2[][] {
+function rings(m: Model, c: Cabinet, view: CabinetDimView): Ring[] {
   let byKey = ringCache.get(m);
   if (!byKey) ringCache.set(m, (byKey = new Map()));
   const k = `${c.id}:${view}`;
@@ -85,31 +84,48 @@ function rings(m: Model, c: Cabinet, view: CabinetDimView): Vec2[][] {
     const cf = cabinetFrame(m, c);
     hit =
       view !== 'plan'
-        ? editorBoardRects(m, c, view).map((r) => r.ring)
-        : c.boards.map((b) => boxOutline(cf, boardBox(b)));
+        ? editorBoardRects(m, c, view).map((r) => ({ id: r.boardId, ring: r.ring }))
+        : c.boards.map((b) => ({ id: b.id, ring: boxOutline(cf, boardBox(b)) }));
     byKey.set(k, hit);
   }
   return hit;
 }
 
+/** Přichycený bod pohledu a dílec, ke kterému patří (null = volný bod). */
+export interface EditorSnapHit {
+  readonly p: Vec2;
+  readonly boardId: string | null;
+}
+
 /** Přichycení bodu pohledu: roh dílce, jinak hrana dílce (kolmý průmět), do vzdálenosti tol; jinak bod. */
-export function editorSnap(m: Model, c: Cabinet, view: CabinetDimView, p: Vec2, tol: number): Vec2 {
+export function editorSnapRef(
+  m: Model,
+  c: Cabinet,
+  view: CabinetDimView,
+  p: Vec2,
+  tol: number,
+): EditorSnapHit {
   const rs = rings(m, c, view);
-  let best: Vec2 | null = null;
+  let best: EditorSnapHit | null = null;
   let dist = tol;
-  for (const q of rs.flat()) {
-    const d = Math.hypot(q.x - p.x, q.y - p.y);
-    if (d <= dist) [best, dist] = [q, d];
-  }
+  for (const r of rs)
+    for (const q of r.ring) {
+      const d = Math.hypot(q.x - p.x, q.y - p.y);
+      if (d <= dist) [best, dist] = [{ p: q, boardId: r.id }, d];
+    }
   if (best) return best;
   for (const r of rs)
-    r.forEach((a, i) => {
-      const b = r[(i + 1) % r.length] as Vec2;
+    r.ring.forEach((a, i) => {
+      const b = r.ring[(i + 1) % r.ring.length] as Vec2;
       const [dx, dy] = [b.x - a.x, b.y - a.y];
       const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
       const q = { x: a.x + t * dx, y: a.y + t * dy };
       const d = Math.hypot(q.x - p.x, q.y - p.y);
-      if (d <= dist) [best, dist] = [q, d];
+      if (d <= dist) [best, dist] = [{ p: q, boardId: r.id }, d];
     });
-  return best ?? p;
+  return best ?? { p, boardId: null };
 }
+
+/** Přichycení bodu pohledu (jen bod). */
+export const editorSnap = (m: Model, c: Cabinet, view: CabinetDimView, p: Vec2, tol: number): Vec2 =>
+  editorSnapRef(m, c, view, p, tol).p;
