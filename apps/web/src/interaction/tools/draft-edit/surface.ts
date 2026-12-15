@@ -46,6 +46,14 @@ export class SurfaceEdit {
     return true;
   }
 
+  up(): boolean {
+    const t = this.tool;
+    if (!t) return false;
+    t.up();
+    this.s.changed();
+    return true;
+  }
+
   move(p: Vec2, shift: boolean, alt: boolean): boolean {
     const t = this.tool;
     if (!t) return false;
@@ -62,7 +70,7 @@ export class SurfaceEdit {
     return done;
   }
 
-  /** Náhled: kresba změněná úpravou, zadané body, pomocné čáry, bod kurzoru se značkou přichycení. */
+  /** Náhled: zvýrazněná vybraná kresba a kresba změněná úpravou, zadané body, pomocné čáry, bod kurzoru se značkou přichycení. */
   preview(): {
     drafts: DraftItem[];
     markers: Vec2[];
@@ -72,10 +80,10 @@ export class SurfaceEdit {
   } | null {
     const t = this.tool;
     if (!t) return null;
-    const hover = t.hover ? this.s.model.drafts[t.hover] : undefined;
     const changed = changedDrafts(this.s.model, t.preview());
+    const marked = t.marked().flatMap((id) => this.s.model.drafts[id] ?? []);
     return {
-      drafts: changed.length ? changed : hover ? [hover] : [],
+      drafts: [...marked, ...changed],
       markers: t.inputs.map((i) => i.point),
       lines: editLines(t),
       cur: t.cur,

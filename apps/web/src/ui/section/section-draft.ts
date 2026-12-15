@@ -15,6 +15,7 @@ import {
   type SectionSnapResult,
   type Vec2,
   type Model,
+  viewScale,
 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { DRAFT_TOOL_KIND, isDraftTool } from '../../interaction/tools/draft/draft-kinds.ts';
@@ -54,6 +55,7 @@ export class SectionDraft {
       pick: (p) => draftsAt(this.s.model, this.sec, this.owner, p, this.v.px(5))[0]?.id ?? null,
       owned: () => Object.keys(this.s.model.drafts).filter(mine),
       selected: () => this.s.selection.drafts.filter(mine),
+      textScale: () => viewScale(this.sec),
     }));
   }
 
@@ -141,6 +143,7 @@ export class SectionDraft {
   }
 
   up() {
+    if (this.edit.up()) return;
     const g = this.grip;
     this.grip = null;
     if (g) this.s.run('draft.setVertex', { draftId: g.id, index: g.index, point: g.at });

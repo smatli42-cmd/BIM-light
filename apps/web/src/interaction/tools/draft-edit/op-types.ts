@@ -1,6 +1,6 @@
 // Popis jedné úpravy 2D kresby pro motor úprav (engine.ts): kroky (klik na položku / bod), pole trackeru,
 // volby klávesou a příkaz jádra, který z kroků vznikne (náhled i provedení – stejně jako AI, základ 6).
-import type { Id, Vec2 } from '@bim-light/core';
+import type { DraftItem, Id, Vec2 } from '@bim-light/core';
 
 /** Zadaný krok: bod (přichycený) a položka kresby pod kurzorem. */
 export interface EditInput {
@@ -22,7 +22,9 @@ export interface OpView {
   readonly sel: readonly Id[];
   /** Všechna kresba plochy (Protáhnout bez výběru). */
   readonly owned: () => readonly Id[];
-  /** Hodnota pole i: napsaná, jinak zapamatovaná z minula (null = žádná). */
+  /** Položka kresby (null / neznámé id = undefined). */
+  draft(id: Id | null): DraftItem | undefined;
+  /** Hodnota pole i: napsaná, jinak zapamatovaná (jen `remember`); null = vezme se z kurzoru. */
   num(i: number): number | null;
   /** Bylo pole i napsané (ne jen zapamatované)? */
   typed(i: number): boolean;
@@ -40,8 +42,11 @@ export interface EditOp {
   command(v: OpView, next: EditInput): EditCmd | null;
   /** Popisky polí trackeru pro aktuální krok (nejvýš 2); null = nic se nepíše. */
   fields?(v: OpView): readonly string[] | null;
-  /** Výchozí hodnoty polí (zapamatují se po provedení). */
+  /** Výchozí hodnoty polí, která myš nezadá (počet, řady); s `remember` se napsané zapamatují. */
   readonly defaults?: readonly (number | null)[];
+  readonly remember?: boolean;
+  /** Živé hodnoty polí podle kurzoru (tracker ukazuje, co klik provede). */
+  live?(v: OpView, next: EditInput): readonly (number | null)[];
   /** Volby klávesou: písmeno → název (nápověda). */
   readonly options?: Readonly<Record<string, string>>;
   /** Pracuje s výběrem: 'before' = nejdřív vybrat (Enter), 'toggle' = klik vždy přidá / ubere. */

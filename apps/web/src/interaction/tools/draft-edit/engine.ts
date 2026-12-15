@@ -1,13 +1,14 @@
-// Motor úprav 2D kresby (ED1, návrh Editor 2D -2, 4.2): stejný na každé ploše s kresbou (půdorys, řez, výkres,
-// razítko; hostitel dodá přichycení, položku pod kurzorem a výběr). Kroky úpravy popisuje EditOp; motor
-// sbírá kliky (položka / bod), čísla do trackeru (Tab přepíná pole), volby písmenem, Enter potvrdí a Esc
-// ruší krok. Náhled i provedení dělá příkaz jádra (stejný jako u AI, základ 6); každé provedení = krok Zpět.
+// Motor úprav 2D kresby (ED1, návrh Editor 2D -2, 4.2) pro každou plochu s kresbou; pořadí podle standardu
+// ručního kreslení 2.13: výběr klikem / oknem → živý náhled podle kurzoru → klik, nebo číslo a Enter.
+// Náhled i provedení dělá příkaz jádra (jako AI, základ 6); každé provedení = jeden krok Zpět.
 import { parseNumber, type Id, type Model, type Vec2 } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import { clearTyped, editTyped } from '../../../session/ui-state.ts';
 import type { KeyInfo, ToolId, TrackerField } from '../../types.ts';
+import { editHint, editTracker } from './engine-text.ts';
 import { EDIT_OPS } from './ops.ts';
 import type { EditCmd, EditInput, EditOp, OpView } from './op-types.ts';
+import { SelectPhase } from './select-phase.ts';
 
 /** Plocha, na které se upravuje (půdorys, okno řezu, papír výkresu a razítka). */
 export interface EditHost {
@@ -21,15 +22,18 @@ export interface EditHost {
   owned(): Id[];
   /** Vybraná kresba této plochy. */
   selected(): Id[];
+  /** Měřítko textu pro výběr oknem (půdorys a řez podle pohledu; papír 1). */
+  textScale?(): number;
 }
 
-/** Zapamatované hodnoty polí po úpravách (AutoCAD si pamatuje poloměr, vzdálenost…; Rozhodl Code 6). */
-const MEMORY = new Map<ToolId, (number | null)[]>();
+/** Zapamatované hodnoty polí, která myš nezadá (počet v poli, řady a sloupce; Rozhodl Code 6). */
+export const MEMORY = new Map<ToolId, (number | null)[]>();
 
 export class DraftEditEngine {
   readonly op: EditOp;
   inputs: EditInput[] = [];
   readonly opt = new Set<string>();
+  readonly pick: SelectPhase;
   cur: Vec2 | null = null;
   hover: Id | null = null;
   snapLabel: string | null = null;
@@ -43,11 +47,12 @@ export class DraftEditEngine {
     readonly kind: ToolId,
   ) {
     this.op = EDIT_OPS[kind] ?? EDIT_OPS.draftMeasure;
+    this.pick = new SelectPhase(host);
     this.selDone = host.selected().length > 0;
     if (!MEMORY.has(kind)) MEMORY.set(kind, [...(this.op.defaults ?? [])]);
   }
 
-  private get s(): Session {
+  get s(): Session {
     return this.host.s;
   }
 
@@ -56,26 +61,29 @@ export class DraftEditEngine {
     return this.op.selection === 'toggle' || (this.op.selection === 'before' && !this.selDone);
   }
 
-  private typedText(i: number): string {
+  typedText(i: number): string {
     return i === 0 ? this.s.typed.len : this.s.typed.ang;
   }
 
   view(): OpView {
+    const remember = this.op.remember;
     return {
       inputs: this.inputs,
       opt: this.opt,
       sel: this.host.selected(),
       owned: () => this.host.owned(),
+      draft: (id) => (id ? this.s.model.drafts[id] : undefined),
       num: (i) => {
         const t = this.typedText(i);
         const v = parseNumber(t);
-        return t !== '' && Number.isFinite(v) ? v : (MEMORY.get(this.kind)?.[i] ?? null);
+        if (t !== '' && Number.isFinite(v)) return v;
+        return remember ? (MEMORY.get(this.kind)?.[i] ?? null) : null;
       },
       typed: (i) => this.typedText(i) !== '' && Number.isFinite(parseNumber(this.typedText(i))),
     };
   }
 
-  private get step() {
+  get step() {
     if (this.selecting) return null;
     return this.op.steps(this.view())[this.inputs.length] ?? null;
   }
@@ -88,7 +96,7 @@ export class DraftEditEngine {
     this.last = { p, shift, alt };
     this.hover = this.host.pick(p);
     if (this.step?.kind === 'point') {
-      const r = this.host.snap(p, this.inputs.at(-1)?.point ?? null, shift, alt);
+      const r = this.host.snap(p, this.lastPoint(), shift, alt);
       this.cur = r.point;
       this.snapLabel = r.label;
     } else {
@@ -97,8 +105,23 @@ export class DraftEditEngine {
     }
   }
 
-  private get next(): EditInput | null {
-    return this.cur ? { point: this.cur, id: this.hover } : null;
+  /** Poslední bod zadaný bodovým krokem (od něj vede gumová čára a přichycení). */
+  lastPoint(): Vec2 | null {
+    const i = this.inputs.at(-1);
+    return i && !i.id ? i.point : null;
+  }
+
+  get next(): EditInput | null {
+    if (!this.cur) return null;
+    return { point: this.cur, id: this.step?.kind === 'point' ? null : this.hover };
+  }
+
+  /** Položky zvýrazněné na ploše: pod kurzorem, už vybrané kliky a výběr úpravy. */
+  marked(): Id[] {
+    const ids = new Set<Id>(this.inputs.flatMap((i) => (i.id ? [i.id] : [])));
+    if (this.op.selection) for (const id of this.host.selected()) ids.add(id);
+    if (this.hover && (this.selecting || this.step?.kind === 'pick')) ids.add(this.hover);
+    return [...ids];
   }
 
   /** Příkaz, který by provedl klik teď (náhled). */
@@ -121,37 +144,46 @@ export class DraftEditEngine {
   }
 
   down(p: Vec2, button: number, shift: boolean, alt: boolean): void {
-    if (button === 2) return void (this.escape() || this.s.setTool('select'));
+    if (button === 2) return void (this.finishSelection() || this.escape() || this.s.setTool('select'));
     if (button !== 0) return;
     this.move(p, shift, alt);
     this.click();
   }
 
+  /** Puštění tlačítka zavře tažené okno výběru (standard 2.7a). */
+  up(): void {
+    const w = this.pick.win;
+    const c = this.cur;
+    if (!this.selecting || !w || !c || Math.hypot(c.x - w.x, c.y - w.y) < this.host.px(4)) return;
+    this.pick.click(c, null);
+  }
+
   private click() {
     const n = this.next;
     if (!n) return;
-    if (this.selecting) return this.toggle(n.id);
+    if (this.selecting) return this.pick.click(n.point, this.hover);
     const step = this.step;
     if (!step || (step.kind === 'pick' && !n.id)) return;
-    // Napsané číslo (poloměr, vzdálenost) platí pro celou úpravu – jako v AutoCADu se píše před kliky.
-    if (!this.isLast) return void this.inputs.push(n);
+    if (!this.isLast) {
+      // Napsané číslo platí pro celou úpravu (zkratka předem); další krok je živý náhled.
+      this.inputs.push(n);
+      if (this.step) return;
+      // Kroky došly (rovnoběžky u Zaoblit nemají poloměr) – provede se hned.
+      this.inputs.pop();
+    }
     const c = this.op.command(this.view(), n);
     if (c) this.exec(c);
-  }
-
-  private toggle(id: Id | null) {
-    if (!id) return;
-    this.s.selection.toggle('draftIds', id);
-    this.s.changed();
   }
 
   private exec(c: EditCmd) {
     const r = this.s.run(c.name, c.params);
     if (!r.ok) return;
-    const mem = MEMORY.get(this.kind) ?? [];
-    [0, 1].forEach((i) => {
-      if (this.view().typed(i)) mem[i] = this.view().num(i);
-    });
+    if (this.op.remember) {
+      const mem = MEMORY.get(this.kind) ?? [];
+      [0, 1].forEach((i) => {
+        if (this.view().typed(i)) mem[i] = this.view().num(i);
+      });
+    }
     this.inputs = this.inputs.slice(0, this.op.keep ?? 0);
     this.cache = null;
     clearTyped(this.s.typed);
@@ -159,7 +191,7 @@ export class DraftEditEngine {
   }
 
   key(k: KeyInfo): boolean {
-    if (k.key === 'Enter') return this.enter();
+    if (k.key === 'Enter' || (k.key === ' ' && this.selecting)) return this.enter();
     const opts = this.op.options ?? {};
     const letter = k.key.length === 1 ? k.key.toUpperCase() : '';
     if (!k.ctrl && letter in opts) {
@@ -180,12 +212,17 @@ export class DraftEditEngine {
     return true;
   }
 
+  /** Konec výběru (Enter, mezerník, pravé tlačítko); false = úprava výběr nečeká. */
+  private finishSelection(): boolean {
+    if (!this.selecting || this.op.selection !== 'before') return false;
+    this.pick.escape();
+    this.selDone = this.host.selected().length > 0;
+    if (!this.selDone) this.s.toast('Nejdřív vyber 2D kresbu (klik na čáru nebo oknem)', 'bad');
+    return this.refresh();
+  }
+
   private enter(): boolean {
-    if (this.selecting && this.op.selection === 'before') {
-      this.selDone = this.host.selected().length > 0;
-      if (!this.selDone) this.s.toast('Nejdřív vyber 2D kresbu (klik na čáru, Shift přidá)', 'bad');
-      return this.refresh();
-    }
+    if (this.finishSelection()) return true;
     if (this.step && this.isLast && this.pending()) {
       this.click();
       return true;
@@ -196,6 +233,7 @@ export class DraftEditEngine {
   }
 
   escape(): boolean {
+    if (this.pick.escape()) return true;
     if (!this.inputs.length) return false;
     this.inputs = [];
     clearTyped(this.s.typed);
@@ -203,52 +241,15 @@ export class DraftEditEngine {
     return true;
   }
 
-  private fieldLabels(): readonly string[] | null {
+  fieldLabels(): readonly string[] | null {
     return this.selecting ? null : (this.op.fields?.(this.view()) ?? null);
   }
 
   tracker(): TrackerField[] | null {
-    const labels = this.fieldLabels();
-    if (!labels) return null;
-    const t = this.s.typed;
-    return labels.map((label, i) => {
-      const typed = this.typedText(i);
-      const mem = MEMORY.get(this.kind)?.[i];
-      const value = typed !== '' ? `${typed}▏` : mem !== null && mem !== undefined ? String(mem) : '–';
-      return { label, value: value.replace('.', ','), active: (i === 0) === (t.field === 'len') };
-    });
+    return editTracker(this);
   }
 
   hint(): string {
-    const v = this.view();
-    const opts = Object.entries(this.op.options ?? {})
-      .map(([k, name]) => `${k} = ${name}${this.opt.has(k) ? ' (zapnuto)' : ''}`)
-      .join(', ');
-    const tail = opts ? ` [${opts}]` : '';
-    if (this.op.idleHint) return this.op.idleHint(v) + tail;
-    if (this.selecting) return `Vyber 2D kresbu klikem (vybráno ${v.sel.length}), Enter pokračuje${tail}`;
-    const base = this.step?.hint ?? '';
-    const q = this.next && this.op.query?.(v, this.next);
-    return (q ? `${base} – ${measureText(this.s, q)}` : base) + tail;
+    return editHint(this);
   }
-}
-
-/** Výsledek dotazu Měřit jako věta. */
-function measureText(s: Session, q: EditCmd): string {
-  const r = s.editor.query(q.name, q.params);
-  if (!r.ok) return '';
-  const d = r.data as {
-    distance?: number;
-    angleDeg?: number;
-    area?: number | null;
-    perimeter?: number;
-    length?: number;
-  };
-  const num = (v: number) => String(v).replace('.', ',');
-  const parts: string[] = [];
-  if (d.distance !== undefined) parts.push(`vzdálenost ${num(d.distance)} mm, úhel ${num(d.angleDeg ?? 0)}°`);
-  if (d.length !== undefined) parts.push(`délka ${num(d.length)} mm`);
-  if (d.area) parts.push(`plocha ${num(Math.round(d.area / 1e4) / 100)} m²`);
-  if (d.perimeter !== undefined) parts.push(`obvod ${num(d.perimeter)} mm`);
-  return parts.join(', ');
 }

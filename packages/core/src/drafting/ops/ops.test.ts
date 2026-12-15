@@ -5,6 +5,7 @@ import { shapeLength } from '../path.ts';
 import { breakShape } from './break.ts';
 import { filletPair } from './fillet.ts';
 import { explodeShape, joinShapes } from './join.ts';
+import { draftCornerPoint } from './live.ts';
 import { offsetShape } from './offset.ts';
 import { stretchShape } from './reshape.ts';
 
@@ -97,5 +98,15 @@ describe('úpravy 2D kresby (ED1)', () => {
     const box = { a: { x: 90, y: -10 }, b: { x: 110, y: 10 } };
     expect(stretchShape(line(0, 0, 100, 0), box, { x: 50, y: 0 })).toEqual(line(0, 0, 150, 0));
     expect(stretchShape(line(0, 0, 50, 0), box, { x: 50, y: 0 })).toBeNull();
+  });
+});
+
+describe('pokyn uživatele 2026-12-15 / živý náhled úprav: roh dvou položek', () => {
+  it('roh dvou čar v pravém úhlu je průsečík jejich nosných čar, rovnoběžky roh nemají', () => {
+    const a = { kind: 'line' as const, a: { x: 0, y: 0 }, b: { x: 900, y: 0 } };
+    const b = { kind: 'line' as const, a: { x: 1000, y: 100 }, b: { x: 1000, y: 800 } };
+    expect(draftCornerPoint(a, { x: 500, y: 0 }, b, { x: 1000, y: 500 })).toEqual({ x: 1000, y: 0 });
+    const c = { kind: 'line' as const, a: { x: 0, y: 40 }, b: { x: 900, y: 40 } };
+    expect(draftCornerPoint(a, { x: 500, y: 0 }, c, { x: 500, y: 40 })).toBeNull();
   });
 });

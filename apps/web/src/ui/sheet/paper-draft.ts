@@ -221,6 +221,7 @@ export class PaperDraft {
   }
 
   up() {
+    if (this.edit.up()) return;
     const g = this.grip;
     const pr = this.press;
     this.grip = null;

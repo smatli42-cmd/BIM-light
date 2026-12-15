@@ -1,5 +1,6 @@
 // Úpravy 2D kresby, které se zadávají klikem na položky (ED1; chování AutoCADu): Odsadit, Zaoblit, Zkosit,
 // Rozdělit, Spojit, Rozložit, Kopírovat vlastnosti. Jen popis kroků a příkazu jádra – zbytek je motor.
+import { draftCornerPoint, distanceToShape, nearestVertex } from '@bim-light/core';
 import type { EditCmd, EditInput, EditOp, OpView } from './op-types.ts';
 
 const pick = (hint: string) => ({ kind: 'pick' as const, hint });
@@ -9,12 +10,15 @@ const first = (v: OpView) => v.inputs[0] as EditInput;
 
 export const OFFSET: EditOp = {
   steps: () => [
-    pick('Odsadit: napiš vzdálenost (bez čísla = bodem) a klikni na čáru, oblouk, kružnici nebo křivku'),
-    point('Odsadit: klikni na stranu, kam odsadit (pak další položka, vzdálenost zůstane)'),
+    pick('Odsadit: klikni na čáru, oblouk, kružnici nebo křivku'),
+    point('Odsadit: táhni na stranu – vzdálenost podle kurzoru; klik, nebo číslo + Enter'),
   ],
   fields: () => ['Vzdálenost'],
-  defaults: [null],
-  options: { B: 'bodem' },
+  options: { B: 'bodem (bez čísla)' },
+  live: (v, next) => {
+    const d = v.draft(v.inputs[0]?.id ?? null);
+    return [d && v.inputs.length ? distanceToShape(d.shape, next.point) : null];
+  },
   command(v, next) {
     const id = first(v).id;
     const d = v.num(0);
@@ -24,49 +28,72 @@ export const OFFSET: EditOp = {
   },
 };
 
+/** Roh, od kterého se táhne poloměr / vzdálenost: dvě položky, nebo vrchol křivky (volba K). */
+function cornerOf(v: OpView): { x: number; y: number } | null {
+  const [a, b] = v.inputs;
+  const da = v.draft(a?.id ?? null);
+  if (!a || !da) return null;
+  if (v.opt.has('K')) return nearestVertex(da.shape, a.point);
+  const db = v.draft(b?.id ?? null);
+  return b && db ? draftCornerPoint(da.shape, a.point, db.shape, b.point) : null;
+}
+
+/** Velikost úpravy rohu: napsané číslo, jinak vzdálenost kurzoru od rohu (živý náhled). */
+function cornerSize(v: OpView, next: EditInput): number | null {
+  if (v.typed(0)) return v.num(0);
+  const c = cornerOf(v);
+  return c ? Math.hypot(next.point.x - c.x, next.point.y - c.y) : null;
+}
+
 function corner(
   name: 'draft.fillet' | 'draft.chamfer',
   v: OpView,
   next: EditInput,
-  extra: object,
+  extra: (size: number) => object,
 ): EditCmd | null {
-  const a = v.opt.has('K') ? (v.inputs[0] ?? next) : v.inputs[0];
-  if (!a?.id) return null;
+  const a = v.inputs[0] ?? next;
+  if (!a.id) return null;
   const trim = v.opt.has('O') ? { trim: false } : {};
-  if (v.opt.has('K'))
-    return { name, params: { a: { id: a.id, point: at(a) }, polyline: true, ...trim, ...extra } };
-  if (!next.id) return null;
-  return {
-    name,
-    params: { a: { id: a.id, point: at(a) }, b: { id: next.id, point: at(next) }, ...trim, ...extra },
-  };
+  const pa = { id: a.id, point: at(a) };
+  const size = cornerSize(v, next) ?? 0;
+  if (v.opt.has('K')) return { name, params: { a: pa, polyline: true, ...trim, ...extra(size) } };
+  const b = v.inputs[1] ?? next;
+  if (!b.id || v.inputs.length < 1) return null;
+  return { name, params: { a: pa, b: { id: b.id, point: at(b) }, ...trim, ...extra(size) } };
 }
 
-const cornerSteps = (what: string) => (v: OpView) =>
-  v.opt.has('K')
+/** Kroky rohu: vybrat položky, pak (bez čísla napsaného předem) táhnout velikost; rovnoběžky bez tahu. */
+const cornerSteps = (what: string, size: string) => (v: OpView) => {
+  const picks = v.opt.has('K')
     ? [pick(`${what}: klikni na křivku – upraví se všechny rohy`)]
     : [
         pick(`${what}: klikni na první čáru (u části, která zůstane)`),
-        pick(`${what}: klikni na druhou čáru – náhled ukáže výsledek`),
+        pick(`${what}: klikni na druhou čáru`),
       ];
+  const parallel = !v.opt.has('K') && v.inputs.length >= 2 && !cornerOf(v);
+  // Číslo napsané předem = zkratka bez tahu; napsané až při tahu potvrdí Enter (krok zůstává).
+  const early = v.typed(0) && v.inputs.length < picks.length;
+  if (early || parallel) return picks;
+  return [...picks, point(`${what}: táhni od rohu – ${size} podle kurzoru; klik, nebo číslo + Enter`)];
+};
 
 export const FILLET: EditOp = {
-  steps: cornerSteps('Zaoblit'),
+  steps: cornerSteps('Zaoblit', 'poloměr'),
   fields: () => ['Poloměr'],
-  defaults: [10],
   options: { K: 'křivka', O: 'bez oříznutí' },
-  command: (v, next) => corner('draft.fillet', v, next, { radius: v.num(0) ?? 0 }),
+  live: (v, next) => [cornerSize(v, next)],
+  command: (v, next) => corner('draft.fillet', v, next, (radius) => ({ radius })),
 };
 
 export const CHAMFER: EditOp = {
-  steps: cornerSteps('Zkosit'),
+  steps: cornerSteps('Zkosit', 'vzdálenost'),
   fields: (v) => (v.opt.has('U') ? ['Vzdálenost', 'Úhel'] : ['Vzdálenost 1', 'Vzdálenost 2']),
-  defaults: [10, null],
   options: { K: 'křivka', O: 'bez oříznutí', U: 'úhlem' },
+  live: (v, next) => [cornerSize(v, next)],
   command(v, next) {
-    const d1 = v.num(0) ?? 0;
-    const extra = v.opt.has('U') ? { d1, angleDeg: v.num(1) ?? 45 } : { d1, d2: v.num(1) ?? d1 };
-    return corner('draft.chamfer', v, next, extra);
+    return corner('draft.chamfer', v, next, (d1) =>
+      v.opt.has('U') ? { d1, angleDeg: v.num(1) ?? 45 } : { d1, d2: v.num(1) ?? d1 },
+    );
   },
 };
 
@@ -88,7 +115,7 @@ export const BREAK: EditOp = {
 export const JOIN: EditOp = {
   selection: 'toggle',
   idleHint: (v) =>
-    `Spojit: klikem vyber navazující čáry, oblouky a křivky (vybráno ${v.sel.length}), Enter spojí, Esc končí`,
+    `Spojit: klikem nebo oknem vyber navazující čáry, oblouky a křivky (vybráno ${v.sel.length}), Enter spojí`,
   steps: () => [],
   command: () => null,
   enter: (v) => (v.sel.length > 1 ? { name: 'draft.join', params: { ids: [...v.sel] } } : null),

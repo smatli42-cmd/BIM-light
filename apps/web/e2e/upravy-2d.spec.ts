@@ -1,8 +1,9 @@
 // Prohlížečové testy úprav 2D kresby (ED1, docs/STAV-editor-2d.md, přepínač ed1): Zaoblit a Odsadit myší
-// v půdorysu – tlačítko lišty, psané číslo, kliky na čáry, jeden krok Zpět.
+// v půdorysu – tlačítko lišty, psané číslo, kliky na čáry, jeden krok Zpět; pořadí podle pokynu uživatele
+// 2026-12-15: výběr klikem / oknem → živý náhled podle kurzoru → klik, nebo číslo + Enter.
 import { expect, test, type Page } from './base.ts';
 import type { DraftItem } from '@bim-light/core';
-import { clickAt, model } from './helpers.ts';
+import { clickAt, model, moveTo } from './helpers.ts';
 
 const drafts = async (page: Page): Promise<DraftItem[]> =>
   Object.values((await model(page)).drafts) as DraftItem[];
@@ -59,4 +60,67 @@ test('navrh-editor-2d-2 ED1 2: Odsadit – napsat 250, klik na čáru, klik na s
   expect(lines).toHaveLength(2);
   const off = lines.find((d) => d.shape.kind === 'line' && Math.abs(d.shape.a.y) > 1);
   expect(off?.shape.kind === 'line' && Math.abs(off.shape.a.y)).toBeCloseTo(250, 6);
+});
+
+test('pokyn uživatele 2026-12-15 / ED1: Zaoblit bez čísla – dvě čáry, tah od rohu ukáže náhled, klik provede', async ({
+  page,
+}) => {
+  await line(page, { x: 0, y: 0 }, { x: 3000, y: 0 });
+  await line(page, { x: 3000, y: 0 }, { x: 3000, y: 2000 });
+  await page.getByTestId('tool-draftFillet').click();
+  await clickAt(page, 1500, 0);
+  await clickAt(page, 3000, 1000);
+  await page.keyboard.down('Alt');
+  await moveTo(page, 2600, 0);
+  await clickAt(page, 2600, 0);
+  await page.keyboard.up('Alt');
+  const arc = (await drafts(page)).find((d) => d.shape.kind === 'arc');
+  expect(arc?.shape.kind === 'arc' && arc.shape.radius).toBeCloseTo(400, 3);
+});
+
+test('pokyn uživatele 2026-12-15 / ED1: Zaoblit – číslo napsané při tahu a Enter', async ({ page }) => {
+  await line(page, { x: 0, y: 0 }, { x: 3000, y: 0 });
+  await line(page, { x: 3000, y: 0 }, { x: 3000, y: 2000 });
+  await page.getByTestId('tool-draftFillet').click();
+  await clickAt(page, 1500, 0);
+  await clickAt(page, 3000, 1000);
+  await moveTo(page, 2500, 500);
+  await page.keyboard.type('250');
+  await page.keyboard.press('Enter');
+  const arc = (await drafts(page)).find((d) => d.shape.kind === 'arc');
+  expect(arc?.shape.kind === 'arc' && arc.shape.radius).toBeCloseTo(250, 6);
+});
+
+test('pokyn uživatele 2026-12-15 / ED1: Otočit – výběr oknem (dva kliky), Enter, střed, úhel číslem', async ({
+  page,
+}) => {
+  const a = await line(page, { x: 0, y: 0 }, { x: 1000, y: 0 });
+  const far = await line(page, { x: 5000, y: 3000 }, { x: 6000, y: 3000 });
+  await page.getByTestId('tool-draftRotate').click();
+  await clickAt(page, -500, -500);
+  await clickAt(page, 1500, 500);
+  const sel = await page.evaluate(() => window.__bim!.selection().kinds['draftIds'] ?? []);
+  expect(sel).toEqual([a]);
+  await page.keyboard.press('Enter');
+  await clickAt(page, 0, 0);
+  await page.keyboard.type('90');
+  await page.keyboard.press('Enter');
+  const d = (await model(page)).drafts[a];
+  expect(d?.shape.kind === 'line' && d.shape.b.y).toBeCloseTo(1000, 3);
+  const f = (await model(page)).drafts[far];
+  expect(f?.shape.kind === 'line' && f.shape.a.x).toBe(5000);
+});
+
+test('standard 2.7a + 2.13 / ED1: Spojit – okno tahem zleva vybere celé čáry, Enter spojí', async ({ page }) => {
+  await line(page, { x: 0, y: 0 }, { x: 1000, y: 0 });
+  await line(page, { x: 1000, y: 0 }, { x: 1000, y: 800 });
+  await page.getByTestId('tool-draftJoin').click();
+  await moveTo(page, -300, -300);
+  await page.mouse.down();
+  await moveTo(page, 1300, 1100, 8);
+  await page.mouse.up();
+  await page.keyboard.press('Enter');
+  const all = await drafts(page);
+  expect(all).toHaveLength(1);
+  expect(all[0]?.shape.kind).toBe('polyline');
 });

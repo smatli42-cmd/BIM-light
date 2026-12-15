@@ -1,29 +1,21 @@
-// Pomocné čáry úprav 2D kresby (ED1) pro všechny plochy: okno Protáhnout, gumová čára od posledního bodu,
+// Pomocné čáry úprav 2D kresby (ED1) pro všechny plochy: okno výběru a Protáhnout, gumová čára od bodu,
 // a kresba, kterou úprava změní (porovnání náhledu z jádra s modelem).
 import type { DraftItem, Model, Vec2 } from '@bim-light/core';
 import type { DraftEditEngine } from './engine.ts';
+import { rectLines } from './select-phase.ts';
 
-/** Úsečky náhledu: rámeček okna (Protáhnout první dva body) a čára od posledního bodu ke kurzoru. */
+/**
+ * Úsečky náhledu: okno výběru, rámeček okna Protáhnout a gumová čára od posledního zadaného bodu (ne od
+ * kliknuté položky – výběr se ukazuje zvýrazněním, ne čárou; pokyn uživatele 2026-12-15).
+ */
 export function editLines(e: DraftEditEngine): [Vec2, Vec2][] {
-  const pts = e.inputs.map((i) => i.point);
   const cur = e.cur;
-  const out: [Vec2, Vec2][] = [];
-  if (!cur || e.selecting) return out;
-  if (e.kind === 'draftStretch' && pts.length < 2) {
-    const a = pts[0];
-    if (!a) return out;
-    const c1 = { x: cur.x, y: a.y };
-    const c2 = { x: a.x, y: cur.y };
-    return [
-      [a, c1],
-      [c1, cur],
-      [cur, c2],
-      [c2, a],
-    ];
-  }
-  const last = pts.at(-1);
-  if (last && e.kind !== 'draftBreak') out.push([last, cur]);
-  return out;
+  if (!cur) return [];
+  if (e.selecting) return e.pick.lines(cur);
+  const pts = e.inputs.map((i) => i.point);
+  if (e.kind === 'draftStretch' && pts.length < 2) return pts[0] ? rectLines(pts[0], cur) : [];
+  const last = e.lastPoint();
+  return last && e.step?.kind === 'point' && e.kind !== 'draftBreak' ? [[last, cur]] : [];
 }
 
 /** Položky kresby, které náhled změnil nebo přidal (kreslí se barvou náhledu na ploše bez previewModel). */

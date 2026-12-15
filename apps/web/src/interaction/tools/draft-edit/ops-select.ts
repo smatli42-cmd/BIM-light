@@ -22,10 +22,10 @@ export const ROTATE: EditOp = {
         ]
       : [
           point('Otočit: klikni na střed otáčení'),
-          point('Otočit: úhel klikem nebo číslem + Enter (R = reference)'),
+          point('Otočit: táhni – úhel podle kurzoru; klik, nebo číslo + Enter (R = reference)'),
         ],
   fields: (v) => (v.inputs.length ? [v.opt.has('R') ? 'Nový úhel' : 'Úhel'] : null),
-  defaults: [null],
+  live: (v, next) => (v.inputs.length ? [deg(pt(v, 0), next.point)] : [null]),
   command(v, next) {
     if (!v.inputs.length) return null;
     const c = pt(v, 0);
@@ -39,25 +39,46 @@ export const ROTATE: EditOp = {
   },
 };
 
+/** Poměr měřítka bez reference: napsaný, jinak vzdálenost kurzoru od základního bodu / referenční vzdálenost. */
+function scaleFactor(v: OpView, next: EditInput): number | null {
+  if (v.typed(0)) return v.num(0);
+  if (v.inputs.length < 2) return null;
+  const base = pt(v, 0);
+  const ref = Math.hypot(pt(v, 1).x - base.x, pt(v, 1).y - base.y);
+  return ref > 1e-9 ? Math.hypot(next.point.x - base.x, next.point.y - base.y) / ref : null;
+}
+
 export const SCALE: EditOp = {
   selection: 'before',
   options: { R: 'reference' },
-  steps: (v) =>
-    v.opt.has('R')
-      ? [
-          point('Měřítko: klikni na základní bod'),
-          point('Měřítko › reference: první bod referenční délky'),
-          point('Měřítko › reference: druhý bod'),
-          point('Měřítko › reference: nová délka číslem + Enter nebo klikem (od prvního bodu)'),
-        ]
-      : [point('Měřítko: klikni na základní bod'), point('Měřítko: napiš poměr a Enter (R = reference)')],
+  steps: (v) => {
+    if (v.opt.has('R'))
+      return [
+        point('Měřítko: klikni na základní bod'),
+        point('Měřítko › reference: první bod referenční délky'),
+        point('Měřítko › reference: druhý bod'),
+        point('Měřítko › reference: nová délka tažením; klik, nebo číslo + Enter'),
+      ];
+    const base = point('Měřítko: klikni na základní bod');
+    // Poměr napsaný hned po základním bodu = zkratka (Enter / klik); jinak táhnout od referenčního bodu.
+    if (v.typed(0) && v.inputs.length < 2) return [base, point('Měřítko: Enter nebo klik provede poměr')];
+    return [
+      base,
+      point('Měřítko: klikni na referenční bod (jeho vzdálenost = poměr 1), nebo napiš poměr'),
+      point('Měřítko: táhni – poměr podle kurzoru; klik, nebo číslo + Enter (R = reference)'),
+    ];
+  },
   fields: (v) => (v.inputs.length ? [v.opt.has('R') ? 'Nová délka' : 'Poměr'] : null),
-  defaults: [null],
+  live: (v, next) => {
+    if (!v.opt.has('R')) return [scaleFactor(v, next)];
+    const a = v.inputs.length >= 3 ? pt(v, 1) : null;
+    return [a ? Math.hypot(next.point.x - a.x, next.point.y - a.y) : null];
+  },
   command(v, next): EditCmd | null {
     if (!v.inputs.length) return null;
     const center = xy(pt(v, 0));
     if (!v.opt.has('R')) {
-      const factor = v.typed(0) ? v.num(0) : null;
+      const factor = scaleFactor(v, next);
       return factor && factor > 0
         ? { name: 'selection.transform', params: { ...sel(v), scale: { center, factor } } }
         : null;
@@ -79,6 +100,9 @@ export const STRETCH: EditOp = {
     point('Protáhnout: cílový bod nebo vzdálenost + Enter'),
   ],
   fields: (v) => (v.inputs.length === 3 ? ['Vzdálenost'] : null),
+  live: (v, next) => [
+    v.inputs.length === 3 ? Math.hypot(next.point.x - pt(v, 2).x, next.point.y - pt(v, 2).y) : null,
+  ],
   command(v, next) {
     if (v.inputs.length < 3) return null;
     const base = pt(v, 2);
@@ -99,6 +123,7 @@ export const POLAR: EditOp = {
   steps: () => [point('Polární pole: napiš počet položek (Tab celkový úhel) a klikni na střed')],
   fields: () => ['Počet', 'Úhel'],
   defaults: [6, 360],
+  remember: true,
   command(v, next) {
     const count = Math.round(v.num(0) ?? 6) - 1;
     if (count < 1) return null;
@@ -115,6 +140,7 @@ export const GRID: EditOp = {
   ],
   fields: () => ['Řady', 'Sloupce'],
   defaults: [2, 3],
+  remember: true,
   command(v, next) {
     if (!v.inputs.length) return null;
     const b = pt(v, 0);
