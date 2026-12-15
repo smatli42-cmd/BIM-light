@@ -19,6 +19,10 @@ import type { LineType } from '../../style/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { pruneDraftDims } from './prune.ts';
+import { draftOffset } from './ops-offset.ts';
+import { draftChamfer, draftFillet } from './ops-corner.ts';
+import { DRAFT_OPS_SPLIT } from './ops-split.ts';
+import { selectionStretch } from '../edit/stretch.ts';
 import {
   draftLayer,
   draftOf,
@@ -197,4 +201,15 @@ export const draftDelete = defineCommand<{ draftIds: Id[] }>({
   },
 });
 
-export const DRAFT_COMMANDS = [draftCreate, draftUpdate, draftSetVertex, draftDelete];
+export const DRAFT_COMMANDS = [
+  draftCreate,
+  draftUpdate,
+  draftSetVertex,
+  draftDelete,
+  // Úpravy 2D kresby (ED1, docs/STAV-editor-2d.md).
+  draftOffset,
+  draftFillet,
+  draftChamfer,
+  ...DRAFT_OPS_SPLIT,
+  selectionStretch,
+];

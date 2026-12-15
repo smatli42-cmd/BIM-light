@@ -1,0 +1,51 @@
+# STAV – Editor 2D (sada 2D nástrojů a okno Editoru 2D)
+
+Návrh: `navrh-editor-2d-1.md` (průzkum) a `navrh-editor-2d-2.md` (pojetí, etapy ED1–ED9), schválený
+uživatelem 2026-12-15.
+
+## ED1 – Úpravy 2D kresby všude (přepínač `?flags=ed1`, ukázka `?ukazka=ed1`)
+
+### Akceptační list (z návrhu `-2`, ED1)
+1. Dvě čáry v pravém úhlu, Zaoblit, R 20 → tečný oblouk R 20, čáry zkrácené k němu; jeden krok Zpět.
+2. Zaoblit s volbou Křivka na obdélníku 600 × 400, R 50 → čtyři oblouky, pořád jedna uzavřená křivka.
+3. Zaoblit dvě rovnoběžky 40 mm od sebe → půlkruh R 20 na jejich koncích.
+4. Odsadit křivku s obloukem o 18 mm ven → nová křivka s ostrými rohy a soustředným obloukem R + 18.
+5. Zkosit roh 30 / 30 → úsečka délky 42,4; Zkosit 30 a 45° → stejný výsledek.
+6. Rozdělit čáru 1000 v bodě 400 → dvě položky 400 a 600; kružnice mezi dvěma body → oblouk.
+7. Spojit 4 čáry, které na sebe navazují → uzavřená křivka; Rozložit ji → zase 4 čáry.
+8. Měřítko s referencí: úsečka 2 400, „nová délka“ 3 000 → celý výběr × 1,25.
+9. Polární pole 6 kopií kolem středu → kopie po 60° (otočené).
+10. Totéž v řezu, na výkrese a v razítku (hlídač 4.6, `tools/kresleni-plochy.test.mjs`).
+
+### Rozhodl Code
+1. **Úpravy kresby v jejích vlastních souřadnicích:** výběr, který obsahuje jen 2D kresbu, se otáčí, zrcadlí,
+   mění měřítko a násobí polárně / mřížkou v souřadnicích svého vlastníka (půdorys x, y; řez u, z; papír
+   výkresu a razítka). Dřív se kresba řezu a papíru při otočení nehýbala. Smíšený výběr (stěny + kresba)
+   jde dál společnou službou K1 v půdorysu; měřítko smíšeného výběru jádro odmítne (stěny mají `wall.scale`).
+2. **Zaoblit** bere dvě samostatné čáry / oblouky, dva sousední úseky jedné křivky, nebo volbou Křivka všechny
+   rohy křivky (rohy mezi rovnými úseky; krátký úsek se přeskočí jako v AutoCADu). Čára + úsek jiné křivky
+   se odmítne s hláškou (AutoCAD je nejdřív spojí – u nás Spojit). Kružnice se zaoblí bez oříznutí.
+   Poloměr si nástroj pamatuje (návrh -2, Rozhodl Code 6); R 0 = ostrý roh.
+3. **Rovnoběžky** se zaoblí půlkruhem na konci první čáry, který je blíž místu kliknutí; druhá čára se
+   prodlouží / zkrátí k půlkruhu; zadaný poloměr se pomine (AutoCAD).
+4. **Zkosit** jen rovné úseky (AutoCAD CHAMFER); úhel se měří od první čáry.
+5. **Odsadit** křivku jako celek s ostrými rohy (prodloužení úseků); úsek, který se odsazením „obrátí“
+   (oblouk s poloměrem ≤ vzdálenost), jádro odmítne s hláškou. Strana = bod kliknutí.
+6. **Rozdělit** jedním bodem: čára, oblouk a otevřená křivka → dvě položky; uzavřená křivka se v bodě otevře.
+   Dvěma body: vyřízne kus mezi nimi; kružnice → oblouk (vyřízne se kus od prvního ke druhému bodu proti
+   směru hodin, AutoCAD).
+7. **Spojit:** konce do 0,1 mm; výsledek přebírá id a vlastnosti první položky; souosé navazující úsečky
+   se sloučí do jedné, rovné vrcholy uvnitř křivky zmizí. Oblouky se společným středem zůstanou dva úseky
+   křivky (sloučení oblouku v kružnici až s ED3).
+8. **Rozložit:** křivka a obdélník → úsečky a oblouky; šrafa → obrys a ostrůvky jako uzavřené křivky
+   (šrafa zmizí, AutoCAD). Kóty na rozloženou položku se smažou (jako po oříznutí).
+9. **Měřítko** mění i výšku textu a popisky (návrh -2, 4.2); pero zůstává (základ 29).
+10. **Protáhnout** posune body uvnitř okna; oblouk drží vyboulení (bulge), kružnice a text se posunou,
+    když je uvnitř jejich střed / vložný bod.
+11. **Kopírovat vlastnosti:** pero, typ čáry, barva, skupina anotací; mezi šrafami navíc šrafa, pero šrafy,
+    výplň a obrys; mezi texty a popiskami výška a písmo.
+12. **Měřit** je dotaz `draft.measure` (nic nemění): body → vzdálenost, úhel, a od tří bodů plocha a obvod
+    mnohoúhelníku; položky → délka, u uzavřených plocha (šrafa bez ostrůvků).
+13. **Nástroje úprav v plochách:** jeden motor `interaction/tools/draft-edit/` s hostitelem plochy (jako
+    `DraftEngine` u kreslení); hlídač `tools/kresleni-plochy.test.mjs` kontroluje, že každý hostitel 2D
+    kresby motor připojuje a že lišty nabízejí celý seznam `DRAFT_EDIT_TOOLS`.

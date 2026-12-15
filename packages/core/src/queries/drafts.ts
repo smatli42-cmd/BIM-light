@@ -2,6 +2,8 @@
 import { S } from '../commands/schema.ts';
 import { hatchArea, shapeLength } from '../drafting/path.ts';
 import { shapeVertices } from '../drafting/transform.ts';
+import { measurePoints, measureShape } from '../drafting/ops/measure.ts';
+import type { Vec2 } from '../geometry/index.ts';
 import { DRAFT_KIND_NAMES } from '../drafting/types.ts';
 import { liveDraft } from '../furniture/label.ts';
 import type { Id } from '../ids/index.ts';
@@ -38,4 +40,30 @@ export const draftList = defineQuery<{ storeyId?: Id; sectionId?: Id }, unknown>
         length: r1(shapeLength(d.shape)),
         ...(d.shape.kind === 'hatch' && { area: Math.round(hatchArea(d.shape) / 1e4) / 100 }),
       })),
+});
+
+export const draftMeasure = defineQuery<{ ids?: Id[]; points?: Vec2[] }, unknown>({
+  name: 'draft.measure',
+  label: 'Měřit 2D kresbu',
+  description:
+    'Měří bez změny modelu (AutoCAD DIST / AREA, Archicad Měřit): points = body (mm) → distance (součet ' +
+    'úseků), dx, dy, angleDeg prvního úseku a od tří bodů area (mm²) a perimeter uzavřeného mnohoúhelníku; ' +
+    'ids = položky 2D kresby → items (length, area u uzavřených; šrafa bez ostrůvků) a součty length, area.',
+  group: 'Kresba 2D',
+  params: S.object(
+    { ids: { type: 'array', items: S.id }, points: { type: 'array', items: S.point, minItems: 2 } },
+    [],
+  ),
+  run(m, p) {
+    if (p.points) return measurePoints(p.points);
+    const items = (p.ids ?? []).flatMap((id) => {
+      const d = m.drafts[id];
+      return d ? [{ id, kind: d.shape.kind, ...measureShape(d.shape) }] : [];
+    });
+    return {
+      items,
+      length: r1(items.reduce((s, i) => s + i.length, 0)),
+      area: items.reduce((s, i) => s + (i.area ?? 0), 0),
+    };
+  },
 });

@@ -8,6 +8,14 @@ import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import type { GroupCopyMode } from '../../group/regroup.ts';
 import {
+  gridCopies,
+  polarCopies,
+  POLAR_SCHEMA,
+  GRID_SCHEMA,
+  type GridParams,
+  type PolarParams,
+} from './array-polar.ts';
+import {
   copyWithGroups,
   GROUPS_SCHEMA,
   SELECTION_HELP,
@@ -19,8 +27,10 @@ import {
 export const MAX_ARRAY_COPIES = 500;
 
 type Params = SelectionIds & {
-  vector: VectorIn;
-  count: number;
+  vector?: VectorIn;
+  count?: number;
+  polar?: PolarParams;
+  grid?: GridParams;
   mode?: 'spacing' | 'distribute';
   groups?: GroupCopyMode;
 };
@@ -42,7 +52,9 @@ export const selectionCopyArray = defineCommand<Params>({
   description:
     'Zkopíruje vybrané prvky N× (count) po vektoru {x, y, z?} v mm: mode spacing (výchozí) = vektor je ' +
     'rozteč jedné kopie, distribute = vektor vede k poslední kopii a kopie se rozdělí rovnoměrně (např. ' +
-    '6 kopií na 4200 mm). Např. celá vazba krovu po rozteči vazeb; celé skupiny = nové instance (groups). Vrací id všech kopií. ' +
+    '6 kopií na 4200 mm). polar = polární pole {center, count, angleDeg = celkový úhel (výchozí 360), ' +
+    'rotate = otáčet kopie (výchozí ano)}; grid = mřížka {rows, columns, dx, dy} (originál vlevo dole). ' +
+    'Výběr jen z 2D kresby se násobí v souřadnicích vlastníka (řez, výkres, razítko). Např. celá vazba krovu po rozteči vazeb; celé skupiny = nové instance (groups). Vrací id všech kopií. ' +
     SELECTION_HELP,
   group: 'Úpravy',
   params: S.object(
@@ -50,14 +62,20 @@ export const selectionCopyArray = defineCommand<Params>({
       ...SELECTION_PROPS,
       vector: VECTOR3_SCHEMA,
       count: { type: 'integer', minimum: 1, maximum: MAX_ARRAY_COPIES, description: 'počet kopií' },
+      polar: POLAR_SCHEMA,
+      grid: GRID_SCHEMA,
       mode: S.enumOf(['spacing', 'distribute'], 'spacing = rozteč, distribute = rozdělit vzdálenost'),
       groups: GROUPS_SCHEMA,
     },
-    ['vector', 'count'],
+    [],
   ),
   run(model, p, ctx) {
-    if (!(Number.isInteger(p.count) && p.count >= 1 && p.count <= MAX_ARRAY_COPIES))
+    if (p.polar) return polarCopies(model, p, p.polar, ctx);
+    if (p.grid) return gridCopies(model, p, p.grid, ctx);
+    const count = p.count ?? 0;
+    if (!p.vector) return fail('invalid-params', 'Zadej vector + count, polar nebo grid');
+    if (!(Number.isInteger(count) && count >= 1 && count <= MAX_ARRAY_COPIES))
       fail('invalid', `Počet kopií musí být 1–${MAX_ARRAY_COPIES}`);
-    return copyWithGroups(model, p, arrayVectors(p.vector, p.count, p.mode), ctx);
+    return copyWithGroups(model, p, arrayVectors(p.vector, count, p.mode), ctx);
   },
 });

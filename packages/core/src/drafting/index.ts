@@ -7,3 +7,4 @@ export * from './trim.ts';
 export * from './section-snap.ts';
 export * from './dim-points.ts';
 export { DRAFT_TEXT_HEIGHT, isTextShape, labelLayout, textBox, viewScale } from './text.ts';
+export * from './ops/index.ts';

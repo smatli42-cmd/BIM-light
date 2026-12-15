@@ -1,0 +1,101 @@
+// Krajní případy úprav 2D kresby (ED1, docs/STAV-editor-2d.md, Rozhodl Code 2–10).
+import { describe, expect, it } from 'vitest';
+import type { DraftShape } from '../types.ts';
+import { shapeLength } from '../path.ts';
+import { breakShape } from './break.ts';
+import { filletPair } from './fillet.ts';
+import { explodeShape, joinShapes } from './join.ts';
+import { offsetShape } from './offset.ts';
+import { stretchShape } from './reshape.ts';
+
+const line = (ax: number, ay: number, bx: number, by: number): DraftShape => ({
+  kind: 'line',
+  a: { x: ax, y: ay },
+  b: { x: bx, y: by },
+});
+
+describe('úpravy 2D kresby (ED1)', () => {
+  it('STAV-editor-2d / Rozhodl Code 6: uzavřená křivka se jedním bodem otevře (jedna položka)', () => {
+    const sq: DraftShape = {
+      kind: 'polyline',
+      path: {
+        points: [
+          { x: 0, y: 0 },
+          { x: 100, y: 0 },
+          { x: 100, y: 100 },
+          { x: 0, y: 100 },
+        ],
+        bulges: [0, 0, 0, 0],
+        closed: true,
+      },
+    };
+    const out = breakShape(sq, { x: 50, y: 0 });
+    expect(out).toHaveLength(1);
+    const s = out[0] as Extract<DraftShape, { kind: 'polyline' }>;
+    expect(s.path.closed).toBe(false);
+    expect(s.path.points[0]).toEqual({ x: 50, y: 0 });
+    expect(shapeLength(s)).toBeCloseTo(400, 6);
+    // Dvěma body vyřízne kus 50 → 100, 0 → 100, 50 (zbytek 300).
+    expect(shapeLength(breakShape(sq, { x: 50, y: 0 }, { x: 100, y: 50 })[0] as DraftShape)).toBeCloseTo(
+      300,
+      6,
+    );
+  });
+
+  it('STAV-editor-2d / Rozhodl Code 7: souosé navazující úsečky se spojí do jedné čáry', () => {
+    const g = joinShapes([line(0, 0, 100, 0), line(200, 0, 100, 0)]);
+    expect(g).toHaveLength(1);
+    expect(g[0]?.shape).toEqual(line(0, 0, 200, 0));
+    expect(joinShapes([line(0, 0, 100, 0), line(300, 0, 400, 0)])).toEqual([]);
+  });
+
+  it('STAV-editor-2d / Rozhodl Code 8: šrafa se rozloží na obrys a ostrůvky', () => {
+    const ring = (s: number) => ({
+      points: [
+        { x: 0, y: 0 },
+        { x: s, y: 0 },
+        { x: s, y: s },
+      ],
+      bulges: [0, 0, 0],
+      closed: true,
+    });
+    const hatch: DraftShape = {
+      kind: 'hatch',
+      boundary: ring(100),
+      holes: [ring(10)],
+      hatchId: null,
+      hatchPen: 1,
+      fillColor: null,
+      outline: true,
+    };
+    expect(explodeShape(hatch)?.map((s) => s.kind)).toEqual(['polyline', 'polyline']);
+    expect(explodeShape(line(0, 0, 1, 0))).toBeNull();
+  });
+
+  it('navrh-editor-2d-2 / 4.2: Zaoblit čáru a oblouk – oblouk se zkrátí k bodu dotyku', () => {
+    const arc: DraftShape = { kind: 'arc', center: { x: 0, y: 0 }, radius: 100, start: 0, end: Math.PI };
+    const r = filletPair(
+      { shape: line(-200, 50, 200, 50), at: { x: 150, y: 50 } },
+      { shape: arc, at: { x: 100, y: 1 } },
+      10,
+    );
+    expect(r.added?.kind).toBe('arc');
+    const a = r.b as Extract<DraftShape, { kind: 'arc' }>;
+    // Oblouk ponechán od začátku (vpravo dole) k bodu dotyku.
+    expect(a.start).toBe(0);
+    expect(a.end).toBeGreaterThan(0.3);
+    expect(a.end).toBeLessThan(Math.PI / 2);
+  });
+
+  it('STAV-editor-2d / Rozhodl Code 5: oblouk menší než odsazení dovnitř se odmítne', () => {
+    const k: DraftShape = { kind: 'circle', center: { x: 0, y: 0 }, radius: 10 };
+    expect(() => offsetShape(k, 20, { x: 1, y: 0 })).toThrow(/odsaď ven/);
+    expect(offsetShape(k, 20, { x: 50, y: 0 })).toMatchObject({ radius: 30 });
+  });
+
+  it('STAV-editor-2d / Rozhodl Code 10: Protáhnout posune jen body v okně, mimo okno nic', () => {
+    const box = { a: { x: 90, y: -10 }, b: { x: 110, y: 10 } };
+    expect(stretchShape(line(0, 0, 100, 0), box, { x: 50, y: 0 })).toEqual(line(0, 0, 150, 0));
+    expect(stretchShape(line(0, 0, 50, 0), box, { x: 50, y: 0 })).toBeNull();
+  });
+});
