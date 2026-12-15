@@ -1,0 +1,74 @@
+// Šablony profilů (navrh-atyp-nabytek-2 3.2): z nich vzniká profil projektu (kopie s odkazem na knihovnu,
+// základ 21). Ovál šatní tyče, kruh, jekly, plochá ocel a vlys rámových dvířek s drážkou pro výplň. Profily
+// hran desek (R3, R10, fazeta, nos) přidá etapa A3b spolu s profilem hran.
+import type { LibraryRef } from '../model/types.ts';
+import type { ProfileShape } from './types.ts';
+
+export const PROFILE_LIBRARY = 'bim-light-profily';
+
+export interface ProfileTemplate {
+  readonly key: string;
+  readonly name: string;
+  readonly shape: ProfileShape;
+}
+
+const pts = (list: readonly [number, number][]) => ({
+  points: list.map(([x, y]) => ({ x, y })),
+  bulges: list.map(() => 0),
+});
+
+export const PROFILE_TEMPLATES: readonly ProfileTemplate[] = [
+  {
+    key: 'oval-30x15',
+    name: 'Ovál 30 × 15 (na výšku)',
+    shape: { kind: 'param', form: 'oval', dims: { b: 15, h: 30 } },
+  },
+  { key: 'round-25', name: 'Kruh ø 25', shape: { kind: 'param', form: 'round', dims: { d: 25 } } },
+  {
+    key: 'tube-25',
+    name: 'Trubka ø 25 × 1,5',
+    shape: { kind: 'param', form: 'tube', dims: { d: 25, t: 1.5 } },
+  },
+  {
+    key: 'rhs-40x40',
+    name: 'Jekl 40 × 40 × 2',
+    shape: { kind: 'param', form: 'rhs', dims: { b: 40, h: 40, t: 2 } },
+  },
+  {
+    key: 'rhs-60x30',
+    name: 'Jekl 60 × 30 × 2',
+    shape: { kind: 'param', form: 'rhs', dims: { b: 60, h: 30, t: 2 } },
+  },
+  {
+    key: 'flat-40x8',
+    name: 'Plochá ocel 40 × 8',
+    shape: { kind: 'param', form: 'rect', dims: { b: 40, h: 8 } },
+  },
+  {
+    key: 'vlys-70x20',
+    name: 'Vlys 70 × 20 s drážkou',
+    // Průřez vlysu: líc 70 mm, tloušťka 20 mm, drážka 8 × 10 mm uprostřed tloušťky na vnitřní hraně (x = 70).
+    shape: {
+      kind: 'drawn',
+      contour: pts([
+        [0, 0],
+        [70, 0],
+        [70, 6],
+        [60, 6],
+        [60, 14],
+        [70, 14],
+        [70, 20],
+        [0, 20],
+      ]),
+    },
+  },
+];
+
+export const profileTemplate = (key: string): ProfileTemplate | null =>
+  PROFILE_TEMPLATES.find((t) => t.key === key) ?? null;
+
+export const templateRef = (key: string): LibraryRef => ({
+  libraryId: PROFILE_LIBRARY,
+  itemId: key,
+  version: 1,
+});

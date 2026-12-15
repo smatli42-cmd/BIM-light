@@ -1,5 +1,6 @@
 // Všechny dotazy jádra (čtení modelu pro AI). Nový dotaz = nový soubor + řádek zde.
 import { titleBlockFields, titleBlockList } from './title-block.ts';
+import { profileList } from './profiles.ts';
 import { wallRoofTop } from './wall-roof.ts';
 import { draftList } from './drafts.ts';
 import { inputShapes } from './input-shapes.ts';
@@ -138,6 +139,7 @@ export const CORE_QUERIES = [
   sheetDrawings,
   titleBlockList,
   titleBlockFields,
+  profileList,
   storeyList,
   traceReference,
   planSnapPoint,

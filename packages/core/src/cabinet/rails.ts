@@ -19,6 +19,19 @@ export interface SpaceRail {
   readonly kind: RailKind;
   /** Pevná tyč: výška osy od spodku skříně (mm); chybí = 60 mm pod horní deskou přihrádky. */
   readonly z?: number;
+  /** Vlastní profil pevné tyče z knihovny (atyp A3a, Rozhodl Code A3a-3); chybí = ovál 30 × 15. */
+  readonly profile?: HangerProfile;
+}
+
+/**
+ * Profil tyče: odkaz na profil projektu a kopie jeho jména a rozměru (základ 21 – kopie s odkazem); úprava
+ * profilu (profile.update) kopii přepíše ve všech skříních. Šířka profilu = hloubka tyče, výška = výška.
+ */
+export interface HangerProfile {
+  readonly id: string;
+  readonly name: string;
+  readonly width: number;
+  readonly height: number;
 }
 
 export const RAIL_H = 30;
@@ -46,6 +59,7 @@ export interface CabinetRail {
   /** Výška osy od spodku skříně (mm). */
   readonly z: number;
   readonly box: LocalBox;
+  readonly profile?: HangerProfile;
 }
 
 /** Hloubka korpusu (od čela korpusu k zádům) podle desek korpusu. */
@@ -88,11 +102,12 @@ type Rect = { x0: number; x1: number; z0: number; z1: number };
 export const fixedZ = (r: Rect, z: number | undefined) =>
   Math.min(Math.max(z ?? r.z1 - BELOW_TOP, r.z0 + RAIL_H / 2), r.z1 - RAIL_H / 2);
 
-function fixedRail(r: Rect, yc: number, z: number | undefined) {
+function fixedRail(r: Rect, yc: number, z: number | undefined, p: HangerProfile | undefined) {
   const length = Math.round(r.x1 - r.x0 - 2 * GAP);
-  if (length < MIN_RAIL || r.z1 - r.z0 < RAIL_H * 2) return null;
-  const zc = fixedZ(r, z);
-  const box = { x: r.x0 + GAP, y: yc - RAIL_D / 2, z: zc - RAIL_H / 2, dx: length, dy: RAIL_D, dz: RAIL_H };
+  const [d, h] = [p?.width ?? RAIL_D, p?.height ?? RAIL_H];
+  if (length < MIN_RAIL || r.z1 - r.z0 < h * 2) return null;
+  const zc = Math.min(Math.max(z ?? r.z1 - BELOW_TOP, r.z0 + h / 2), r.z1 - h / 2);
+  const box = { x: r.x0 + GAP, y: yc - d / 2, z: zc - h / 2, dx: length, dy: d, dz: h };
   return { length, z: zc, box };
 }
 
@@ -114,8 +129,11 @@ export function cabinetRails(c: Cabinet): CabinetRail[] {
     const pulls = (panel.rails ?? []).filter((x) => x.kind === 'pullout');
     return (panel.rails ?? []).flatMap((t) => {
       const g =
-        t.kind === 'fixed' ? fixedRail(r, yc, t.z) : pulloutRail(r, inner, pulls.indexOf(t), pulls.length);
-      return g ? [{ id: railSelId(key, t.id), key, railId: t.id, kind: t.kind, ...g }] : [];
+        t.kind === 'fixed'
+          ? fixedRail(r, yc, t.z, t.profile)
+          : pulloutRail(r, inner, pulls.indexOf(t), pulls.length);
+      const profile = t.kind === 'fixed' && t.profile ? { profile: t.profile } : {};
+      return g ? [{ id: railSelId(key, t.id), key, railId: t.id, kind: t.kind, ...g, ...profile }] : [];
     });
   });
 }

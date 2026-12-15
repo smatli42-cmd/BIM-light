@@ -63,6 +63,7 @@ export const PART_NAMES: Readonly<Record<RecordPart, readonly [string, string]>>
   sheets: ['Výkres', 'výkres'],
   sheetFolders: ['Složka výkresů', 'složka výkresů'],
   titleBlocks: ['Razítko', 'razítko'],
+  profiles: ['Profil', 'profil'],
 };
 
 export const RECORD_PARTS = Object.keys(PART_NAMES) as RecordPart[];

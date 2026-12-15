@@ -43,9 +43,10 @@ import type { Sheet, SheetFolder, TitleBlock } from '../sheet/types.ts';
 import type { Cabinet, CabinetType } from '../cabinet/types.ts';
 import type { Worktop } from '../worktop/types.ts';
 import type { ShelfSpanRule } from '../cabinet/spans.ts';
+import type { ProfileDef } from '../profile/types.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 110;
+export const SCHEMA_VERSION = 111;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -277,4 +278,6 @@ export interface Model {
   readonly sheetFolders: Readonly<Record<Id, SheetFolder>>;
   /** Vlastní razítka projektu (výkresy V3): rozměr a logo; kresba razítka = 2D kresba s vlastníkem razítko. */
   readonly titleBlocks: Readonly<Record<Id, TitleBlock>>;
+  /** Profily (průřezy) – knihovna projektu sdílená programem (navrh-atyp-nabytek-2 3.2, atyp A3a). */
+  readonly profiles: Readonly<Record<Id, ProfileDef>>;
 }

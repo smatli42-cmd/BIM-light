@@ -306,6 +306,9 @@ const STEPS: Migrations = {
   // 109 → 110 (vývojová fáze, bez převodu): atyp A2 – šatní tyče `CabinetSpace.rails` místo `rail` (stará
   // tyč se ztratí) a nezávislá čela `Cabinet.fronts`; obojí volitelné.
   109: (data) => data,
+  // 110 → 111 (vývojová fáze, bez převodu): atyp A3a – knihovna profilů `profiles` (prázdná) a vlastní profil
+  // šatní tyče `SpaceRail.profile` (volitelný).
+  110: (data) => ({ ...data, profiles: data['profiles'] ?? {} }),
 };
 
 /**
