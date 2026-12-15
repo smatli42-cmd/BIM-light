@@ -196,6 +196,14 @@ z registru (základ 6), takže stejný výsledek dá AI jedním příkazem.
 - Home / `Z` (jako AutoCAD Zoom Extents) ukáže celou kresbu **včetně kót a bodu vložení** – kóta nad symbolem
   nesmí zůstat mimo okno. Hlídá `apps/web/src/interaction/editor2d/fit.test.ts`.
 
+### 2.17 Navazující čáry kreslit jako jednu lomenou (pokyn uživatele 2026-12-15)
+- Když se konce dvou samostatných čar nebo oblouků 2D kresby potkají v jednom bodě (stejné pero, barva a typ
+  čáry), roh vypadá jako u jedné lomené čáry: **ostrý spoj bez zubu**. Volné konce zůstanou **ploché**
+  (bez přesahu). Velmi ostrý úhel (pod ~29°) se zkosí, aby špička neutekla. T-spoj a křížení se nespojí.
+- Jen vzhled: položky zůstanou samostatné. Platí všude (půdorys, řez, výkres, razítko, okno Editoru 2D,
+  obrázek SVG) – jednou v `packages/core/src/drawing/join-lines.ts`, volané ze společného vykreslení.
+  Hlídá `packages/core/src/drawing/join-lines.test.ts`.
+
 ## 3. Jak plocha schopnosti dostane
 
 Plocha **nic z části 2 neprogramuje sama**. Dodá jen:

@@ -7,6 +7,7 @@ import { lineDashMm } from '../line-type/fit.ts';
 import { penWidthMm } from '../style/pens.ts';
 import type { PenTable } from '../style/types.ts';
 import type { Drawing, Primitive } from './primitives.ts';
+import { joinLinePrimitives } from './join-lines.ts';
 
 /** 1 mm na papíře = 96 / 25,4 px při 100 % (jako na obrazovce). */
 const PX_PER_PAPER_MM = 96 / 25.4;
@@ -97,6 +98,8 @@ export function drawingToSvg(d: Drawing, o: SvgOptions): { svg: string; width: n
   // Pozadí obrázku (výchozí bílé jako papír) a stejnou barvou lem textů, aby čísla šla číst přes čáry.
   const bg = o.background ?? '#ffffff';
   const out: string[] = [];
+  // Navazující čáry 2D kresby jako jedna lomená čára (pokyn uživatele 2026-12-15, standard 2.17).
+  d = { ...d, primitives: joinLinePrimitives(d.primitives) };
   for (const p of d.primitives)
     if (p.kind === 'fill') out.push(fill(p.polygon, p.color, 1 - p.transparency / 100, f));
   for (const p of d.primitives)
