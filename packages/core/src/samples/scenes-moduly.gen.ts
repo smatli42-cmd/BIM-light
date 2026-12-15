@@ -11,6 +11,7 @@ export * as scenes_deleni_ploch from './scenes-deleni-ploch.ts';
 export * as scenes_deska_sleduje_steny from './scenes-deska-sleduje-steny.ts';
 export * as scenes_desky_d1_d3 from './scenes-desky-d1-d3.ts';
 export * as scenes_desky from './scenes-desky.ts';
+export * as scenes_editor_2d from './scenes-editor-2d.ts';
 export * as scenes_elektro from './scenes-elektro.ts';
 export * as scenes_hladiny from './scenes-hladiny.ts';
 export * as scenes_i1c from './scenes-i1c.ts';

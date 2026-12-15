@@ -17,7 +17,7 @@ uživatelem 2026-12-15.
 9. Polární pole 6 kopií kolem středu → kopie po 60° (otočené).
 10. Totéž v řezu, na výkrese a v razítku (hlídač 4.6, `tools/kresleni-plochy.test.mjs`).
 
-### Rozhodl Code
+### Rozhodl Code (k potvrzení)
 1. **Úpravy kresby v jejích vlastních souřadnicích:** výběr, který obsahuje jen 2D kresbu, se otáčí, zrcadlí,
    mění měřítko a násobí polárně / mřížkou v souřadnicích svého vlastníka (půdorys x, y; řez u, z; papír
    výkresu a razítka). Dřív se kresba řezu a papíru při otočení nehýbala. Smíšený výběr (stěny + kresba)
@@ -49,3 +49,10 @@ uživatelem 2026-12-15.
 13. **Nástroje úprav v plochách:** jeden motor `interaction/tools/draft-edit/` s hostitelem plochy (jako
     `DraftEngine` u kreslení); hlídač `tools/kresleni-plochy.test.mjs` kontroluje, že každý hostitel 2D
     kresby motor připojuje a že lišty nabízejí celý seznam `DRAFT_EDIT_TOOLS`.
+14. **Ovládání jako AutoCAD, bez zkratek příkazů:** volby písmenem (B bodem, K řetězová čára, O bez ořezu,
+    U úhel, R reference), čísla se píšou (Tab = druhé pole), Enter potvrdí, Esc vrátí krok. Zkratky typu
+    `F`, `O`, `BR` přijdou s příkazovým řádkem (ED2).
+15. **Otočit / Měřítko v půdorysu** jsou pro 2D kresbu samostatná tlačítka vedle Otočit / Měřítka stěn
+    (výběr jen z kresby); sloučení do jednoho nástroje až po schválení ED1.
+16. **Spojit** nesloučí dva oblouky se stejným středem v jeden (AutoCAD ano) – zůstanou dva úseky řetězové
+    čáry.
