@@ -63,7 +63,9 @@ function apply(s: Session, id: string, hit: Hit, w: Vec2, free: boolean, tol: nu
     s.run('cabinet.setDim', { cabinetId: id, dimId: hit.dim.id, offset: h ? w.y - a.y : w.x - a.x });
     return { at: w, label: null };
   }
-  const ref = free ? { p: w, boardId: null } : editorSnapRef(s.model, c, hit.dim.view, w, tol);
+  const ref = free
+    ? { p: w, boardId: null }
+    : editorSnapRef(s.model, c, hit.dim.view, w, tol, flag('atyp-a1'));
   const snapped = ref.p;
   const p = map.from(snapped);
   const points = hit.dim.points.map((x, i) => (i === hit.point ? p : x));

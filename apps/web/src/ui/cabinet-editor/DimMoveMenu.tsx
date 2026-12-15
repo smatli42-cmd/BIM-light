@@ -20,9 +20,14 @@ export function DimMoveMenu(p: {
   // Nabídka se vejde do okna (připomínka uživatele k náhledu A1 / 6): u pravého okraje doleva, dole nad číslo.
   useLayoutEffect(() => setAt(insideWindow(ref.current, m.label)), [m.label]);
   useEffect(() => {
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && p.done();
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
+    // Esc zavře jen nabídku (zachycení před klávesami editoru, které by vypnuly nástroj).
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      p.done();
+    };
+    window.addEventListener('keydown', key, true);
+    return () => window.removeEventListener('keydown', key, true);
   }, [p.done]);
   return (
     <div

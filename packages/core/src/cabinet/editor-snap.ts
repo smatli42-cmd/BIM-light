@@ -58,7 +58,8 @@ function rings(m: Model, c: Cabinet, view: CabinetDimView): Ring[] {
     const holes = anchorTargets(c).flatMap((t) =>
       t.cutout ? [{ key: anchorKey(t), hole: true, ring: boxRing(m, c, view, t.box) }] : [],
     );
-    hit = [...holes, ...boards];
+    // Otvory až za dílci: při stejné vzdálenosti vyhraje otvor (hrana otvoru na hraně dílce).
+    hit = [...boards, ...holes];
     byKey.set(k, hit);
   }
   return hit;
@@ -94,9 +95,11 @@ export function editorSnapRef(
   view: CabinetDimView,
   p: Vec2,
   tol: number,
+  full = true,
 ): EditorSnapHit {
-  const rs = rings(m, c, view);
-  for (const kind of ['corner', 'mid', 'edge'] as const) {
+  // full = false: přichycení jako před A1 (rohy a hrany dílců) – bez přepínače atyp-a1.
+  const rs = full ? rings(m, c, view) : rings(m, c, view).filter((r) => !r.hole);
+  for (const kind of full ? (['corner', 'mid', 'edge'] as const) : (['corner', 'edge'] as const)) {
     const hit = nearest(rs, p, tol, kind);
     if (!hit) continue;
     const label = `${NAMES[kind]}${hit.r.hole ? ' otvoru' : ''}`;

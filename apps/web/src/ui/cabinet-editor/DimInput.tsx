@@ -1,10 +1,10 @@
 // Políčko nad číslem kóty v editoru skříně (navrh-editor-skrine 2.4): šířka, výška nebo hloubka skříně.
-import { useLayoutEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { autoDimEdit } from '@bim-light/core';
 import type { EditorViewKind } from './editor-drawing.ts';
 import type { DimLabel } from './front-overlay.ts';
-import { takeDimMove } from './dim-drive.ts';
+import { chooseDimMove, takeDimMove } from './dim-drive.ts';
 
 /** Zápis čísla z kóty: šířka, výška nebo hloubka skříně; automatická kóta přes jádro. */
 function commitDim(s: Session, id: string, view: EditorViewKind, l: DimLabel, text: string) {
@@ -47,6 +47,8 @@ export function DimInput(p: { s: Session; id: string; view: EditorViewKind; l: D
     el.focus();
     el.select();
   }, [l]);
+  // Zavřené políčko bez zápisu zahodí volbu, co posunout (jinak by ji použilo příští číslo).
+  useEffect(() => () => chooseDimMove(null), []);
   return (
     <input
       ref={ref}

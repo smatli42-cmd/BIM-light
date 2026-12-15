@@ -11,7 +11,8 @@ const SWAP_X: Partial<Record<DimAnchor['edge'], DimAnchor['edge']>> = { x0: 'x1'
 export function mirrorDim(d: CabinetDim, flipX: (x: number) => number): CabinetDim {
   if (d.view === 'section') return d;
   const points = d.points.map((p) => ({ ...p, x: flipX(p.x) }));
-  const anchors = d.anchors?.map((a) => (a ? { ...a, edge: SWAP_X[a.edge] ?? a.edge } : a));
+  // Výřez se se zrcadlením dílce nepřeklápí (souřadnice od rohu dílce zůstanou) – jeho hrana platí dál.
+  const anchors = d.anchors?.map((a) => (a && !a.cutout ? { ...a, edge: SWAP_X[a.edge] ?? a.edge } : a));
   const locked = d.locked && chainHorizontal(d.points) ? [...d.locked].reverse() : d.locked;
   return { ...d, points, ...(anchors && { anchors }), ...(locked && { locked }) };
 }

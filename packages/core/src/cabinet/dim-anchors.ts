@@ -132,7 +132,8 @@ export function anchorAt(
   }
   const own = hits.find((x) => anchorKey(x.a) === hint);
   if (own) return own.a;
-  hits.sort((u, w) => u.span - w.span);
+  // Dílec před otvorem zarovnaným s jeho hranou, pak nejmenší napříč (police před bokem).
+  hits.sort((u, w) => Number(!!u.a.cutout) - Number(!!w.a.cutout) || u.span - w.span);
   return hits[0]?.a ?? null;
 }
 

@@ -1,12 +1,13 @@
 // Ruční výřezy (E4e, navrh-editor-skrine 7.2 bod 4): přidat a odebrat výřez v pracovní desce nebo dílci
 // skříně, výřez pro sifon v zádech nebo polici. Výřezy od předmětů (`source`) počítá follow – ručně se nemění.
-import type { Board } from '../../cabinet/types.ts';
+import type { Board, CabinetDim } from '../../cabinet/types.ts';
 import { insideRing } from '../../covering/clip-line.ts';
 import { nextCutoutId } from '../../cutout/outline.ts';
 import { CUTOUT_MAX, CUTOUT_MIN, CUTOUT_SHAPES, type Cutout, type CutoutShape } from '../../cutout/types.ts';
 import type { Model } from '../../model/types.ts';
 import { worktopGeometry } from '../../worktop/geometry.ts';
-import { cabinetOf } from '../cabinet/shared.ts';
+import { cabinetOf, putCabinet } from '../cabinet/shared.ts';
+import type { Id } from '../../ids/index.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { worktopOf } from '../worktop/shared.ts';
@@ -107,15 +108,22 @@ export const cutoutRemove = defineCommand<CutoutHost & { cutoutId: string }>({
     const cs = hostCutouts(model, p);
     const c = cs.find((x) => x.id === p.cutoutId) ?? fail('not-found', `Výřez ${p.cutoutId} neexistuje`);
     if (c.source) fail('invalid-params', `Výřez ${c.id} patří předmětu – smaž nebo posuň předmět`);
-    return {
-      model: putHostCutouts(
-        model,
-        p,
-        cs.filter((x) => x !== c),
-      ),
-    };
+    const m = putHostCutouts(
+      model,
+      p,
+      cs.filter((x) => x !== c),
+    );
+    return { model: p.cabinetId ? withoutCutoutDims(m, p.cabinetId, p.boardId, c.id) : m };
   },
 });
+
+/** Řídicí kóty skříně k smazanému výřezu zmizí s ním (jako kóty ke smazanému dílci). */
+function withoutCutoutDims(m: Model, cabinetId: Id, boardId: string | undefined, cutoutId: string): Model {
+  const cab = cabinetOf(m, cabinetId);
+  const hit = (d: CabinetDim) => d.anchors?.some((a) => a?.board === boardId && a?.cutout === cutoutId);
+  if (!cab.dims?.some(hit)) return m;
+  return putCabinet(m, { ...cab, dims: cab.dims.filter((d) => !hit(d)) });
+}
 
 /** Výška osy odpadu nad spodkem skříně a výřez pro sifon (běžná praxe, Blum). */
 export const SIPHON = { axis: 500, width: 300, height: 350, radius: 20 } as const;
