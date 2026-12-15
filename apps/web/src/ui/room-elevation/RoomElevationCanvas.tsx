@@ -1,6 +1,7 @@
 // Plátno výkresu obkladu v pracovním okně: kresba z jádra (drawRoomElevation) přes stejné vykreslení primitiv
 // jako půdorys a řez (pera podle měřítka pohledu), kolečko přiblíží, při otevření se výkres vejde do okna.
 // Překreslí se při každé změně modelu (kresba se počítá z modelu, nic se neukládá).
+import { flag } from '../../flags.ts';
 import { drawRoomElevation, type Drawing, type Vec2 } from '@bim-light/core';
 import { useEffect, useRef } from 'preact/hooks';
 import { Viewport } from '../../canvas/viewport.ts';
@@ -44,7 +45,16 @@ function painter(canvas: HTMLCanvasElement, s: Session, v: Viewport, input: Elev
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.fillStyle = PAPER_BG[s.paper];
     ctx.fillRect(0, 0, v.width, v.height);
-    const r: RenderContext = { ctx, v, pens: s.model.display.penTable, scale: d.scale, paper: s.paper };
+    // Skutečná tloušťka čar vypnutá = vlasové čáry i tady (ED2, návrh Editor 2D -2, 4.6).
+    const hairline = flag('ed2') && !s.screen.trueWeight;
+    const r: RenderContext = {
+      ctx,
+      v,
+      pens: s.model.display.penTable,
+      scale: d.scale,
+      paper: s.paper,
+      hairline,
+    };
     drawDrawing(r, d);
     drawZoneOverlay(ctx, v, s, model, id, input.zones);
     drawRegionOverlay(ctx, v, s, model, id, input.regions);

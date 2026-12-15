@@ -65,12 +65,13 @@ export class SectionDraft {
 
   private snap(raw: Vec2, from: Vec2 | null, shift: boolean, alt: boolean, exclude?: Id): SectionSnapResult {
     const sec = this.s.model.sections[this.sectionId];
-    if (!sec || alt) return { point: raw, label: '', snapped: false };
+    // F3 přichytávání, F8 ortho obrací Shift (ED2; polární úhly řez nemá – kreslí po 15° jako dřív).
+    if (!sec || alt || !this.s.screen.snap) return { point: raw, label: '', snapped: false };
     const edges = [
       ...sectionSnapEdges(this.s.model, sec),
       ...sectionDraftEdges(this.s.model, this.sectionId),
     ];
-    const o = { from, ortho: shift, ...(exclude ? { exclude } : {}) };
+    const o = { from, ortho: shift !== this.s.screen.ortho, ...(exclude ? { exclude } : {}) };
     return (this.snapRes = resolveSectionSnap(edges, raw, this.v.px(SNAP_PX), o));
   }
 

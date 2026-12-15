@@ -88,7 +88,7 @@ export function resolveSnap(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOp
     ...(o.guidePoints ?? []),
     ...(o.trace ? traceCorners(o.trace) : []),
   ];
-  if (from) {
+  if (from && (o.polar !== false || o.orthoOnly)) {
     const steps = {
       ...(o.angleStep && { step: o.angleStep }),
       ...(o.edgeDirs && { edgeDirs: o.edgeDirs }),

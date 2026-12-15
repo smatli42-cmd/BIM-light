@@ -205,7 +205,12 @@ export function TitleBlockEditor(p: { s: Session; blockId: string; sheet: Sheet 
         />
         {menu && <FieldMenu s={s} at={menu.screen} pick={addField} close={() => setMenu(null)} />}
         <BlockTracker input={input} />
-        <BlockDimEdit s={s} blockId={blockId} edit={dim} close={() => setDim(null)} />
+        <BlockDimEdit
+          s={s}
+          frame={{ kind: 'titleBlock', id: blockId }}
+          edit={dim}
+          close={() => setDim(null)}
+        />
       </main>
       <TitleBlockPanel
         s={s}

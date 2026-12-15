@@ -19,7 +19,8 @@ export type KeyContext =
   | 'Výkres obkladu'
   | 'Seznam v Obsahu'
   | 'Zadávání čísel'
-  | 'Editor razítka';
+  | 'Editor razítka'
+  | 'Editor 2D';
 
 export interface KeyEntry {
   readonly keys: string;
@@ -127,6 +128,13 @@ const OTHER: readonly KeyEntry[] = [
   k('Delete', V, 'Smazat výběr', 'selection.delete'),
   k('F4', V, 'Zobrazit výběr ve 3D'),
   k('Shift+F2', V, 'Trasování zapnout / vypnout (šedý odkaz jiného podlaží)'),
+  k('F3', 'Celá aplikace', 'Přichytávání zapnout / vypnout (ED2)'),
+  k('F7', 'Celá aplikace', 'Rastr zapnout / vypnout (ED2)'),
+  k('F8', 'Celá aplikace', 'Ortho: jen vodorovně a svisle, Shift ho obrátí (ED2)'),
+  k('F10', 'Celá aplikace', 'Polární úhly zapnout / vypnout (ED2)'),
+  k('F11', 'Celá aplikace', 'Vodítka (pomocné čáry) zapnout / vypnout (ED2)'),
+  k('Enter', 'Editor 2D', 'Spustit zkratku z příkazového řádku (L, PL, O, F, TR…), prázdný = zopakovat'),
+  k('Space', 'Editor 2D', 'Jako Enter, když je v příkazovém řádku napsaná zkratka'),
   k('Ctrl+F4', V, 'Zobrazit vše ve 3D (také Shift+F4)'),
   k('Home', V, 'Přiblížit na celý výkres'),
   k('Z', V, 'Přiblížit na výběr'),

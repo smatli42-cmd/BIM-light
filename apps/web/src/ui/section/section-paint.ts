@@ -1,5 +1,6 @@
 // Vykreslení řezu / pohledu do plátna pracovního okna: kresba z jádra (drawSection) přes stejné vykreslení
 // primitiv jako půdorys, zvýraznění výběru a prvku pod kurzorem, překryv nástrojů (section-input.ts).
+import { flag } from '../../flags.ts';
 import type { Drawing, Vec2 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { DRAFT_TOOLS } from '../../interaction/tools/draft/draft-kinds.ts';
@@ -91,7 +92,16 @@ export function sectionPainter(
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.fillStyle = PAPER_BG[s.paper];
     ctx.fillRect(0, 0, v.width, v.height);
-    const r: RenderContext = { ctx, v, pens: s.model.display.penTable, scale: d.scale, paper: s.paper };
+    // Skutečná tloušťka čar vypnutá = vlasové čáry i tady (ED2, návrh Editor 2D -2, 4.6).
+    const hairline = flag('ed2') && !s.screen.trueWeight;
+    const r: RenderContext = {
+      ctx,
+      v,
+      pens: s.model.display.penTable,
+      scale: d.scale,
+      paper: s.paper,
+      hairline,
+    };
     // Režim Upravit skupinu: prvky mimo skupinu ztlumené i v řezu (skupiny-rozbor 10).
     const edited = editedIds(s);
     if (edited) drawEdited(r, d, edited);

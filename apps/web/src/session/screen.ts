@@ -41,6 +41,10 @@ export interface ScreenOptions {
   step: number;
   /** Krok úhlu při otáčení (°, Otočit a radiální Pole; Shift = volný úhel). */
   rotateStep: number;
+  /** Ortho (F8, ED2): kreslí se jen vodorovně a svisle; Shift ho dočasně obrátí (AutoCAD). */
+  ortho: boolean;
+  /** Polární úhly (F10, ED2): přichytávání k úhlům po krocích; vypnuto = volný úhel. */
+  polar: boolean;
   /** Skutečná tloušťka čar (jinak vlasové). */
   trueWeight: boolean;
   /** Průchozí materiál: stejný materiál sousedních stěn bez dělicí čáry. */
@@ -78,6 +82,8 @@ export const DEFAULT_SCREEN: ScreenOptions = {
   guides: true,
   step: 0,
   rotateStep: 45,
+  ortho: false,
+  polar: true,
   trueWeight: true,
   mergeMaterials: true,
   isolate: false,

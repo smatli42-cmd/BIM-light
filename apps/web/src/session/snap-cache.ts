@@ -65,6 +65,9 @@ export function snapPoint(
     ...c.options,
     grid: s.options.grid || s.screen.step || null,
     ...o,
+    // Ortho F8 obrací Shift (AutoCAD), polární úhly F10 (ED2).
+    orthoOnly: (o.orthoOnly ?? false) !== s.screen.ortho,
+    polar: s.screen.polar,
     tolerance,
     // Přichytávání vypnuté ve spodní liště = jako trvale držený Alt (krok kurzoru zůstává).
     disabled: (o.alt ?? o.disabled ?? false) || !s.screen.snap,

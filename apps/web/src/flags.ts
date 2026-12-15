@@ -35,6 +35,14 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
+    name: 'ed2',
+    description:
+      'Editor 2D ED2: okno Editoru 2D a bloky (symboly), příkazový řádek se zkratkami AutoCADu, F3 / F7 / F8 / ' +
+      'F10 / F11, Vytvořit blok z výběru, tloušťka v mm a barva u čáry, Skutečná tloušťka čar i v řezu',
+    owner: 'editor-2d',
+    until: '2026-12-31',
+  },
+  {
     name: 'nabytek-atyp',
     description: 'výkres atypu skříně N2a: pohledy atypu z editoru, kóty skříní po dílcích',
     owner: 'nabytek',

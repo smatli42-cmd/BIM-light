@@ -1,11 +1,15 @@
 // Pole vlastností 2D kresby (info box nástroje i vybrané kresby): pero, typ čáry, barva, šrafa a výplň.
-// Hodnoty jsou jen čísla per a jména typů čar (základ 32); konečný vzhled dá funkce grafiky.
+// Hodnoty jsou jen čísla per a jména typů čar (základ 32); konečný vzhled dá funkce grafiky. S přepínačem ed2
+// tloušťka v mm s náhledem a barva z palety (LineLook.tsx, návrh Editor 2D -2, 4.5), pod tím typ čáry.
 import { HATCH_LIBRARY, LINE_TYPE_LIBRARY, LINE_TYPES, type LineType } from '@bim-light/core';
+import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { LineTypeSwatch } from '../LineTypeSwatch.tsx';
+import { LineLookFields } from './LineLook.tsx';
 
 export interface LineProps {
-  pen: number;
+  /** Číslo pera; null = Podle stylu (ED2). */
+  pen: number | null;
   lineType: LineType;
   color: string | null;
 }
@@ -25,13 +29,20 @@ export function LineFields(p: {
   on: (patch: Partial<LineProps>) => void;
 }) {
   const pens = p.s.model.display.penTable.pens.map((x) => x.pen);
+  if (flag('ed2'))
+    return (
+      <>
+        <LineLookFields s={p.s} pen={p.v.pen} color={p.v.color} prefix={p.prefix} on={p.on} />
+        <LineTypeField v={p.v} prefix={p.prefix} on={p.on} />
+      </>
+    );
   return (
     <>
       <label>
         Pero
         <select
           data-testid={`${p.prefix}-pen`}
-          value={p.v.pen}
+          value={p.v.pen ?? 1}
           onChange={(e) => p.on({ pen: Number(e.currentTarget.value) })}
         >
           {pens.map((n) => (
@@ -41,21 +52,7 @@ export function LineFields(p: {
           ))}
         </select>
       </label>
-      <label>
-        Typ čáry
-        <select
-          data-testid={`${p.prefix}-linetype`}
-          value={p.v.lineType}
-          onChange={(e) => p.on({ lineType: e.currentTarget.value as LineType })}
-        >
-          {LINE_TYPES.map((t) => (
-            <option key={t} value={t} title={LINE_TYPE_LIBRARY[t].use}>
-              {LINE_TYPE_LIBRARY[t].name} (ISO {LINE_TYPE_LIBRARY[t].iso})
-            </option>
-          ))}
-        </select>
-        <LineTypeSwatch lineType={p.v.lineType} />
-      </label>
+      <LineTypeField v={p.v} prefix={p.prefix} on={p.on} />
       <ColorCheck
         label="Vlastní barva"
         testid={`${p.prefix}-own-color`}
@@ -64,6 +61,27 @@ export function LineFields(p: {
         on={(color) => p.on({ color })}
       />
     </>
+  );
+}
+
+/** Typ čáry z knihovny (ISO 128-20) s náhledem. */
+function LineTypeField(p: { v: LineProps; prefix: string; on: (patch: Partial<LineProps>) => void }) {
+  return (
+    <label>
+      Typ čáry
+      <select
+        data-testid={`${p.prefix}-linetype`}
+        value={p.v.lineType}
+        onChange={(e) => p.on({ lineType: e.currentTarget.value as LineType })}
+      >
+        {LINE_TYPES.map((t) => (
+          <option key={t} value={t} title={LINE_TYPE_LIBRARY[t].use}>
+            {LINE_TYPE_LIBRARY[t].name} (ISO {LINE_TYPE_LIBRARY[t].iso})
+          </option>
+        ))}
+      </select>
+      <LineTypeSwatch lineType={p.v.lineType} />
+    </label>
   );
 }
 

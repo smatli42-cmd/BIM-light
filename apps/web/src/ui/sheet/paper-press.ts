@@ -90,7 +90,7 @@ export function pressUp(
   s: Session,
   pr: PaperPress,
   toWorld: (p: Vec2) => Vec2,
-  owner: { kind: 'sheet' | 'titleBlock'; id: Id },
+  owner: { kind: 'sheet' | 'titleBlock' | 'block'; id: Id },
   whole: WholeMove | null = null,
 ) {
   if (pr.kind === 'body') {

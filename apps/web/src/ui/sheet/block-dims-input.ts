@@ -3,14 +3,17 @@
 // podle polohy kurzoru, blockDimFromPicks). Přichycení a značka jsou stejná služba jako u 2D kresby na papíře
 // (paper-snap.ts → resolveSnap, značka jako v půdorysu – základ 20). Klik na kótu ji vybere, Delete smaže, dvojklik nebo Enter
 // otevře pole čísla (titleBlock.setDimValue posune navázanou kresbu) – v nástroji Výběr i Kóta.
+// Totéž v okně Editoru 2D pro blok (ED2): „rám kót“ je razítko nebo blok, blok má místo okrajů bod vložení.
 import {
   blockDimFromPicks,
-  blockDimPick,
   blockDimPoints,
   blockDimValue,
   blockRefPoint,
+  frameDimPick,
+  frameOwner,
   type BlockDim,
   type BlockDimPick,
+  type DimFrame,
   type SnapResult,
   type Vec2,
 } from '@bim-light/core';
@@ -18,7 +21,7 @@ import type { Session } from '../../session/session.ts';
 import { SNAP_PX } from '../section/snap-mark.ts';
 import { snapLabel } from '../../interaction/tools/wall-chain.ts';
 import { paperSnap, type PaperRect } from './paper-snap.ts';
-import type { PaperViewport } from './sheet-render.ts';
+import type { Viewport } from '../../canvas/viewport.ts';
 
 const distToSeg = (p: Vec2, a: Vec2, b: Vec2) => {
   const dx = b.x - a.x;
@@ -30,6 +33,33 @@ const distToSeg = (p: Vec2, a: Vec2, b: Vec2) => {
 
 /** Číslo kóty leží nad čarou: kóta se chytí i za číslo (do ~4 mm od čáry). */
 const NUMBER_REACH_MM = 4;
+
+/** Rám kót: vlastní razítko, nebo blok Editoru 2D. */
+export interface FrameRef {
+  readonly kind: 'titleBlock' | 'block';
+  readonly id: string;
+}
+
+/** Příkazy kót rámu (stejné parametry u razítka i bloku, jen jiné id). */
+const DIM_CMD = {
+  titleBlock: { add: 'titleBlock.addDim', set: 'titleBlock.setDimValue', del: 'titleBlock.deleteDim' },
+  block: { add: 'block.addDim', set: 'block.setDimValue', del: 'block.deleteDim' },
+} as const;
+
+/** Spustí příkaz kóty rámu (add / set / del). */
+export function runFrameDim(
+  s: Session,
+  f: FrameRef,
+  verb: 'add' | 'set' | 'del',
+  p: Record<string, unknown>,
+) {
+  const id = f.kind === 'block' ? { blockId: f.id } : { titleBlockId: f.id };
+  return s.run(DIM_CMD[f.kind][verb], { ...id, ...p });
+}
+
+/** Rám z modelu; undefined = smazaný. */
+export const frameOf = (s: Session, f: FrameRef): DimFrame | undefined =>
+  f.kind === 'block' ? s.model.blocks?.[f.id] : s.model.titleBlocks?.[f.id];
 
 export class BlockDims {
   /** Vybrané body nástroje Kóta (0–2) a poloha kurzoru. */
@@ -43,25 +73,26 @@ export class BlockDims {
 
   constructor(
     private readonly s: Session,
-    private readonly blockId: string,
-    private readonly v: PaperViewport,
+    private readonly frame: FrameRef,
+    private readonly v: Viewport,
     /** Obrys razítka pro přichycení. */
     private readonly outline: () => PaperRect | null,
   ) {}
 
   private get block() {
-    return this.s.model.titleBlocks[this.blockId];
+    return frameOf(this.s, this.frame);
   }
 
   /** Přichycení (služba 2D kresby na papíře) a co kóta v tom bodě chytí. */
   private pickAt(raw: Vec2): BlockDimPick | null {
-    const owner = { kind: 'titleBlock' as const, titleBlockId: this.blockId };
+    const b = this.block;
+    if (!b) return null;
     const px = (n: number) => this.v.px(n);
-    this.snapRes = paperSnap(this.s.model, owner, this.outline(), px, raw);
+    this.snapRes = paperSnap(this.s.model, frameOwner(b), this.outline(), px, raw);
     // Jen skutečný úchyt (konec, střed, na čáře…); pomocná čára by bod odsunula od čáry či textu pod kurzorem.
     const k = this.snapRes.snap?.kind;
     const p = k && k !== 'guide' && k !== 'angle' && k !== 'grid' ? this.snapRes.point : raw;
-    return blockDimPick(this.s.model, this.blockId, p, this.v.px(SNAP_PX));
+    return frameDimPick(this.s.model, b, p, this.v.px(SNAP_PX));
   }
 
   /** Kóta, kterou by umístil další klik (náhled). */
@@ -74,7 +105,7 @@ export class BlockDims {
   down(p: Vec2) {
     const d = this.draft();
     if (d) {
-      this.s.run('titleBlock.addDim', { titleBlockId: this.blockId, ...d });
+      runFrameDim(this.s, this.frame, 'add', { ...d });
       this.picks = [];
       return;
     }
@@ -96,7 +127,14 @@ export class BlockDims {
     if (snap?.snap && Math.hypot(snap.point.x - at.x, snap.point.y - at.y) < 1e-6)
       return { point: at, label: snapLabel(snap) };
     const text = ref?.kind === 'draft' && this.s.model.drafts[ref.draftId]?.shape.kind === 'text';
-    const label = ref?.kind === 'edge' ? 'okraj razítka' : text ? 'vložný bod textu' : 'konec čáry';
+    const label =
+      ref?.kind === 'edge'
+        ? 'okraj razítka'
+        : ref?.kind === 'base'
+          ? 'bod vložení'
+          : text
+            ? 'vložný bod textu'
+            : 'konec čáry';
     return { point: at, label };
   }
 
@@ -153,7 +191,7 @@ export class BlockDims {
 
   remove() {
     if (!this.selected) return false;
-    this.s.run('titleBlock.deleteDim', { titleBlockId: this.blockId, dimId: this.selected });
+    runFrameDim(this.s, this.frame, 'del', { dimId: this.selected });
     this.selected = null;
     return true;
   }

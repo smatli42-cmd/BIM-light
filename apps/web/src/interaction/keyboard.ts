@@ -14,6 +14,7 @@ import type { KeyInfo } from './types.ts';
 import { SHIFT_TOOL_KEYS, TOOL_KEYS } from '../keys/key-table.ts';
 import { hasMovable, moveSelectionParams } from '../session/move-selection.ts';
 import { boxPick } from './tools/select/box-pick.ts';
+import { fKey } from '../session/fkeys.ts';
 
 /** Ctrl+C (do schránky) a Ctrl+D (rovnou vložit) – výběr všech druhů (skupiny-rozbor chyba 4). */
 function copyKey(s: Session, paste: boolean): boolean {
@@ -121,6 +122,7 @@ export function handleKey(s: Session, k: KeyInfo): boolean {
     return true;
   }
   if (k.key === 'F2' && k.shift && !k.ctrl && !k.alt) return toggleTrace(s);
+  if (!k.ctrl && !k.alt && !k.shift && fKey(s, k.key)) return true;
   if (k.ctrl && k.key.toLowerCase() === 'z' && k.shift) return ctrlKey(s, 'y');
   if (k.ctrl && k.key.toLowerCase() === 'g') return groupKey(s, k.shift);
   if (k.ctrl && ctrlKey(s, k.key.toLowerCase())) return true;

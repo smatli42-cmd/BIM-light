@@ -2,6 +2,7 @@
 // a řez (DraftEngine) a stejnou službou přichycení jako půdorys (paper-snap.ts → resolveSnap, základ 20).
 // Vlastník = razítko nebo výkres, souřadnice mm papíru. Výběr klikem (Shift přidá), tah úchytu posune bod –
 // čára při tom drží směr od druhého konce. Značka přichycení a pomocné čáry jsou stejné jako v půdorysu.
+// Stejný hostitel kreslí i blok v okně Editoru 2D (ED2, vlastník blok, mm bloku) – žádná druhá implementace.
 import {
   draftGrips,
   draftHits,
@@ -10,6 +11,7 @@ import {
   sheetLook,
   translateShape,
   type DraftItem,
+  type DraftOwner,
   type Id,
   type Model,
   type SnapResult,
@@ -36,9 +38,16 @@ import {
 } from './paper-press.ts';
 import { SurfaceEdit } from '../../interaction/tools/draft-edit/surface.ts';
 import { drawEditPreview } from '../../render/draft-edit-overlay.ts';
-import { NEW_TEXT_HEIGHT, paperSnap, type PaperRect, type PaperSnapRequest } from './paper-snap.ts';
+import {
+  draftHostOwner,
+  NEW_TEXT_HEIGHT,
+  paperSnap,
+  screenSnap,
+  type PaperRect,
+  type PaperSnapRequest,
+} from './paper-snap.ts';
 
-export type PaperOwner = { readonly kind: 'sheet' | 'titleBlock'; readonly id: Id };
+export type PaperOwner = { readonly kind: 'sheet' | 'titleBlock' | 'block'; readonly id: Id };
 
 export class PaperDraft {
   private engine: DraftEngine | null = null;
@@ -79,15 +88,17 @@ export class PaperDraft {
     return this.s.selection.drafts.filter((id) => own.has(id));
   }
 
-  private get coreOwner() {
-    return this.owner.kind === 'sheet'
-      ? { kind: 'sheet' as const, sheetId: this.owner.id }
-      : { kind: 'titleBlock' as const, titleBlockId: this.owner.id };
+  private get coreOwner(): DraftOwner {
+    const id = this.owner.id;
+    if (this.owner.kind === 'sheet') return { kind: 'sheet', sheetId: id };
+    if (this.owner.kind === 'block') return { kind: 'block', blockId: id };
+    return { kind: 'titleBlock', titleBlockId: id };
   }
 
   private snap(raw: Vec2, q: PaperSnapRequest, outline = this.outline()): SnapResult {
     const px = (n: number) => this.v.px(n);
-    return (this.snapRes = paperSnap(this.s.model, this.coreOwner, outline, px, raw, q));
+    const r = paperSnap(this.s.model, this.coreOwner, outline, px, raw, screenSnap(this.s, q));
+    return (this.snapRes = this.s.screen.guides ? r : { ...r, guides: [] });
   }
 
   /** Pomocné čáry posledního přichycení (jen při kreslení nebo tahu úchytu). */
@@ -108,8 +119,7 @@ export class PaperDraft {
     if (this.engine?.kind !== kind) {
       const host: DraftHost = {
         s: this.s,
-        owner: () =>
-          this.owner.kind === 'sheet' ? { sheetId: this.owner.id } : { titleBlockId: this.owner.id },
+        owner: () => draftHostOwner(this.coreOwner),
         px: (n) => this.v.px(n),
         fine: true,
         toScreen: (p) => this.v.toScreen(p),

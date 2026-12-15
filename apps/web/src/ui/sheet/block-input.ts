@@ -67,7 +67,7 @@ export class BlockInput {
     };
     const owner = { kind: 'titleBlock' as const, id: blockId };
     this.draft = new PaperDraft(s, owner, this.v, outline, () => true, whole);
-    this.dims = new BlockDims(s, blockId, this.v, outline);
+    this.dims = new BlockDims(s, { kind: 'titleBlock', id: blockId }, this.v, outline);
   }
 
   /**

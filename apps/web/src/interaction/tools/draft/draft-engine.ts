@@ -31,7 +31,7 @@ export interface DraftSnap {
 /** Kde se kreslí: půdorys podlaží, nebo okno řezu (přichytávání a vlastník kresby). */
 export interface DraftHost {
   readonly s: Session;
-  owner(): { storeyId: Id } | { sectionId: Id } | { sheetId: Id } | { titleBlockId: Id };
+  owner(): { storeyId: Id } | { sectionId: Id } | { sheetId: Id } | { titleBlockId: Id } | { blockId: Id };
   /** `guides` = už položené body (výchozí body pomocných čar vodorovně / svisle). */
   snap(
     raw: Vec2,

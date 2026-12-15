@@ -49,6 +49,8 @@ export interface SnapOptions {
   readonly outlines?: readonly SnapOutline[];
   /** Úhlový krok polárního sledování ve stupních (výchozí 45°; přesun a kopie 15°). */
   readonly angleStep?: number;
+  /** Polární úhly vypnuté (F10, ED2): bez kroků úhlu, jen ortho (Shift / F8). Chybí = zapnuté. */
+  readonly polar?: boolean;
   /** Směry hran jiných prvků (radiány): přichytí se i rovnoběžně a kolmo k nim (přesun a kopie). */
   readonly edgeDirs?: readonly number[];
   /** Další body přichycení (úchyty vybraných prvků – otvory, elektro…), popisek „úchyt“ nebo vlastní. */
