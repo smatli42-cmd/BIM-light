@@ -50,7 +50,10 @@ describe('AI scénář: Editor 2D (ED2)', () => {
     c.ai.call('block.setDimValue', { blockId: id, dimId: must(dim), value: 150 });
     expect(c.ai.call<BlockGet>('block.get', { blockId: id }).dims[0]?.value).toBe(150);
     c.ai.call('draft.update', { draftIds: [must(r)], pen: null });
-    expect(c.ai.call<BlockGet>('block.get', { blockId: id }).items[0]).toMatchObject({ pen: null, widthMm: null });
+    expect(c.ai.call<BlockGet>('block.get', { blockId: id }).items[0]).toMatchObject({
+      pen: null,
+      widthMm: null,
+    });
   });
 
   it('navrh-editor-2d-2 / ED2 4: blok z výběru v půdorysu – kresba zůstane, symbol je v seznamu', () => {

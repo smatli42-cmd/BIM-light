@@ -4,7 +4,8 @@
 // Kreslí se stejnou funkcí jako kóty v řezu (section-dim/draw.ts), pera z grafiky listu (základy 11, 32).
 // Tytéž kóty má blok Editoru 2D (ED2, „rám kót“ = razítko nebo blok); blok místo okrajů nabízí bod vložení.
 import type { Block2D } from '../block/types.ts';
-import type { DraftOwner } from '../drafting/types.ts';import type { Primitive } from '../drawing/primitives.ts';
+import type { DraftOwner } from '../drafting/types.ts';
+import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { shapeVertices } from '../drafting/transform.ts';
@@ -31,7 +32,9 @@ export const frameOwner = (b: DimFrame): DraftOwner =>
   isBlock2D(b) ? { kind: 'block', blockId: b.id } : { kind: 'titleBlock', titleBlockId: b.id };
 
 const owns = (b: DimFrame, o: DraftOwner): boolean =>
-  isBlock2D(b) ? o.kind === 'block' && o.blockId === b.id : o.kind === 'titleBlock' && o.titleBlockId === b.id;
+  isBlock2D(b)
+    ? o.kind === 'block' && o.blockId === b.id
+    : o.kind === 'titleBlock' && o.titleBlockId === b.id;
 
 /** Bod 2D kresby rámu (nebo bod vložení bloku), na který odkaz míří; null = už neexistuje. */
 export function blockRefPoint(m: Model, b: DimFrame, r: BlockDimRef): Vec2 | null {
@@ -79,7 +82,10 @@ export const validBlockDims = (m: Model, b: DimFrame): BlockDim[] =>
   Object.values(b.dims ?? {}).filter((d) => blockDimPoints(m, b, d) !== null);
 
 /** Rámy bez kót, které míří na smazanou nebo změněnou kresbu; null = nic se nezměnilo. */
-function pruneFrames<T extends DimFrame>(m: Model, all: Readonly<Record<string, T>>): Record<string, T> | null {
+function pruneFrames<T extends DimFrame>(
+  m: Model,
+  all: Readonly<Record<string, T>>,
+): Record<string, T> | null {
   let changed = false;
   const out = Object.fromEntries(
     Object.entries(all).map(([id, b]) => {

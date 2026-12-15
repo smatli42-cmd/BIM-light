@@ -278,7 +278,8 @@ export interface OwnerParams {
 /** Vlastník z parametrů (právě jedno ze storeyId / sectionId / sheetId / titleBlockId / blockId). */
 export function ownerOf(p: OwnerParams): DraftOwner {
   const given = [p.storeyId, p.sectionId, p.sheetId, p.titleBlockId, p.blockId].filter(Boolean).length;
-  if (given > 1) fail('invalid-params', 'Zadej jen jedno z storeyId, sectionId, sheetId, titleBlockId, blockId');
+  if (given > 1)
+    fail('invalid-params', 'Zadej jen jedno z storeyId, sectionId, sheetId, titleBlockId, blockId');
   if (p.blockId) return { kind: 'block', blockId: p.blockId };
   if (p.sectionId) return { kind: 'section', sectionId: p.sectionId };
   if (p.storeyId) return { kind: 'storey', storeyId: p.storeyId };

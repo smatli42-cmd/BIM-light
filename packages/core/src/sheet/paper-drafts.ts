@@ -26,13 +26,7 @@ export function paperDrafts(m: Model, kind: PaperKind, id: Id): DraftItem[] {
 }
 
 /** Výběr rámečkem na papíře (mm, text měřítko 1): zleva doprava celé položky, zprava doleva i protnuté. */
-export function paperDraftsInRect(
-  m: Model,
-  kind: PaperKind,
-  id: Id,
-  r: Rect,
-  crossing: boolean,
-): Id[] {
+export function paperDraftsInRect(m: Model, kind: PaperKind, id: Id, r: Rect, crossing: boolean): Id[] {
   return paperDrafts(m, kind, id)
     .filter((d) => draftInRect(d, r, crossing, 1))
     .map((d) => d.id);

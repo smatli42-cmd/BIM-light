@@ -67,6 +67,10 @@ export const blockGet = defineQuery<{ blockId: string }, unknown>({
   run(m, p) {
     const b = m.blocks?.[p.blockId] ?? fail('not-found', `Blok 2D ${p.blockId} neexistuje`);
     const dims = validBlockDims(m, b).map((d) => ({ ...d, value: blockDimValue(m, b, d) }));
-    return { block: { ...b, dims: undefined }, items: paperDrafts(m, 'block', b.id).map((d) => item(m, d)), dims };
+    return {
+      block: { ...b, dims: undefined },
+      items: paperDrafts(m, 'block', b.id).map((d) => item(m, d)),
+      dims,
+    };
   },
 });
