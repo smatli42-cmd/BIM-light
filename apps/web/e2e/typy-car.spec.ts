@@ -60,7 +60,8 @@ test('scéna ?ukazka=typy-car: všechny typy čar; výběr čáry – typ ze sez
   await clickAt(page, 3000, 6100);
   const select = page.getByTestId('draft-linetype');
   await expect(select).toHaveValue('dashed');
-  expect(await select.locator('option').count()).toBe(types.length);
+  // Všechny typy + volba „Dle hladiny“ (ED2b, Rozhodl Code 28).
+  expect(await select.locator('option').count()).toBe(types.length + 1);
   await select.selectOption('dash-double-dot');
   await expect(page.getByTestId('line-type-swatch')).toHaveAttribute('data-line-type', 'dash-double-dot');
 });
