@@ -4,6 +4,7 @@
 import { uniqueName } from '../../model/unique-name.ts';
 import type { DraftItem, DraftShape } from '../../drafting/types.ts';
 import { DRAFT_DEFAULTS } from '../../drafting/types.ts';
+import { bakeDim, relinkCopies } from '../../drafting/dim2d-live.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Model } from '../../model/types.ts';
 import { sheetLook } from '../../sheet/look.ts';
@@ -213,12 +214,13 @@ export const titleBlockDuplicate = defineCommand<{ sourceId: string; name?: stri
       ? cellBlockShapes(cells, sheetLook(model.display).g).map((x) =>
           blockDraft(m, ctx, b.id, x.shape, x.pen),
         )
-      : paperDrafts(model, 'titleBlock', p.sourceId).map((d) => {
+      : paperDrafts(model, 'titleBlock', p.sourceId).map((orig) => {
+          const d = bakeDim(model, orig);
           const base = blockDraft(m, ctx, b.id, d.shape, d.pen);
           ids.set(d.id, base.id);
           return { ...d, id: base.id, owner: base.owner, locked: false };
         });
-    for (const d of items) m = putDraft(m, d);
+    for (const d of relinkCopies(items, ids)) m = putDraft(m, d);
     if (src?.dims) m = putBlock(m, { ...b, dims: copyBlockDims(src.dims, ids, ctx.newId) });
     if (p.sheetId) m = assignBlock(m, p.sheetId, b.id);
     const created = [b.id, ...items.map((d) => d.id)];

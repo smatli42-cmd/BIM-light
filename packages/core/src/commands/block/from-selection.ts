@@ -2,6 +2,7 @@
 // výkres, razítko i jiný blok) se zkopíruje do nového bloku tak, že bod vložení je počátek bloku. Původní
 // kresba zůstane, kde byla (vložení symbolu až ED6).
 import type { Block2D, BlockPurpose, BlockUnits } from '../../block/types.ts';
+import { bakeDim, relinkCopies } from '../../drafting/dim2d-live.ts';
 import { translateShape } from '../../drafting/transform.ts';
 import { isPaperOwner, type DraftItem } from '../../drafting/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
@@ -54,12 +55,17 @@ export const blockFromSelection = defineCommand<{
     const by = { x: -p.base.x, y: -p.base.y };
     const drafts = { ...model.drafts };
     const created = [b.id];
-    for (const d of src) {
+    const ids = new Map<string, string>();
+    const copies = src.map((orig) => {
+      const d = bakeDim(model, orig);
       const id = ctx.newId();
       created.push(id);
+      ids.set(d.id, id);
       const shape = detachedShape(translateShape(d.shape, by));
-      drafts[id] = { ...d, id, owner: { kind: 'block', blockId: b.id }, shape, locked: false };
-    }
+      return { ...d, id, owner: { kind: 'block' as const, blockId: b.id }, shape, locked: false };
+    });
+    // Kóty 2D v symbolu měří kresbu symbolu, ne půdorys (kontrola rozdílu ED3/ED4).
+    for (const c of relinkCopies(copies, ids)) drafts[c.id] = c;
     return { model: putBlock2D({ ...model, drafts }, b), created };
   },
 });

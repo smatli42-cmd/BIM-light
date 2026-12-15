@@ -24,7 +24,10 @@ import { pruneDraftDims } from './prune.ts';
 /** Hranice pro položku kresby (bez ní samotné); `only` = jen tyto prvky. */
 export function draftBoundaries(m: Model, d: DraftItem, only?: readonly Id[]): Boundary[] {
   const drafts = Object.values(m.drafts)
-    .filter((o) => o.id !== d.id && ownedBy(o, d.owner) && (!only || only.includes(o.id)))
+    // Kóta 2D není hranicí oříznutí (AutoCAD).
+    .filter(
+      (o) => o.id !== d.id && o.shape.kind !== 'dim' && ownedBy(o, d.owner) && (!only || only.includes(o.id)),
+    )
     .map((o) => ({ elementId: o.id, curves: shapeSegments(o.shape) }));
   if (d.owner.kind !== 'storey') return drafts;
   const st = d.owner.storeyId;

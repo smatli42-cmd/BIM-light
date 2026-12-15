@@ -1,6 +1,7 @@
 // Příkazy bloku Editoru 2D (ED2; návrh Editor 2D -2, části 3 a 5): nový blok, vlastnosti, kopie, smazání
 // a bod vložení. Kresba bloku se kreslí obyčejnými příkazy 2D kresby (draft.create › blockId) – jedno jádro.
 import type { Block2D, BlockPurpose, BlockUnits } from '../../block/types.ts';
+import { bakeDim, relinkCopies } from '../../drafting/dim2d-live.ts';
 import { translateShape } from '../../drafting/transform.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
@@ -85,12 +86,15 @@ export function copyBlockDrafts(
 ): { model: Model; ids: Map<string, string> } {
   const ids = new Map<string, string>();
   const drafts = { ...m.drafts };
-  for (const d of paperDrafts(m, 'block', from)) {
+  const copies = paperDrafts(m, 'block', from).map((src) => {
+    const d = bakeDim(m, src);
     const id = newId();
     ids.set(d.id, id);
     const shape = detachedShape(by.x || by.y ? translateShape(d.shape, by) : d.shape);
-    drafts[id] = { ...d, id, owner: { kind: 'block', blockId: to }, shape, locked: false };
-  }
+    return { ...d, id, owner: { kind: 'block' as const, blockId: to }, shape, locked: false };
+  });
+  // Kóty 2D v kopii měří kopii, ne původní blok (kontrola rozdílu ED3/ED4).
+  for (const c of relinkCopies(copies, ids)) drafts[c.id] = c;
   return { model: { ...m, drafts }, ids };
 }
 

@@ -11,6 +11,7 @@ import { DRAFT_DIM_KINDS, draftOwnerId } from '../../drafting/types.ts';
 import { add, dist, mul, norm, rotate, sub, type Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
+import type { LineType } from '../../line-type/library.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import { draftCreate } from './draft.ts';
@@ -57,6 +58,8 @@ interface DimParams extends OwnerParams {
   at: Vec2;
   text?: string | null;
   pen?: number | null;
+  lineType?: LineType;
+  color?: string | null;
 }
 
 /** Tvar kóty a vlastník z parametrů (vazby podle kliknutých položek / bodů). */
@@ -114,13 +117,16 @@ export const draftDimension = defineCommand<DimParams>({
       at: { ...S.point, description: 'poloha kótovací čáry / textu' },
       text: { oneOf: [{ type: 'string' }, { type: 'null' }] },
       pen: PROP_FIELDS.pen as never,
+      lineType: PROP_FIELDS.lineType as never,
+      color: PROP_FIELDS.color as never,
     },
     ['dim', 'at'],
   ),
   run(model, p, ctx) {
     const { owner, shape } = dimFrom(model, p);
     const s = p.text ? { ...shape, text: p.text } : shape;
-    return draftCreate.run(model, { ...ownerParams(owner), shape: s, pen: p.pen ?? null }, ctx);
+    const look = { pen: p.pen ?? null, ...(p.lineType && { lineType: p.lineType }), color: p.color ?? null };
+    return draftCreate.run(model, { ...ownerParams(owner), shape: s, ...look }, ctx);
   },
 });
 

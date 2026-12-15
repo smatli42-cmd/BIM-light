@@ -7,6 +7,8 @@ import type { EditOp, OpView } from './op-types.ts';
 const pick = (hint: string) => ({ kind: 'pick' as const, hint });
 const point = (hint: string) => ({ kind: 'point' as const, hint });
 const xy = (p: Vec2) => ({ x: p.x, y: p.y });
+/** Pero, typ čáry a barva z info boxu (vlastník kóty = vlastník kótované kresby). */
+const look = (v: OpView) => Object.fromEntries(Object.entries(v.create()).filter(([k]) => !k.endsWith('Id')));
 
 function onArc(dim: DraftDimKind, what: string): EditOp {
   return {
@@ -19,7 +21,7 @@ function onArc(dim: DraftDimKind, what: string): EditOp {
       if (!i?.id) return null;
       return {
         name: 'draft.dimension',
-        params: { dim, of: [i.id], near: [xy(i.point)], at: xy(next.point) },
+        params: { ...look(v), dim, of: [i.id], near: [xy(i.point)], at: xy(next.point) },
       };
     },
   };
@@ -40,14 +42,15 @@ export const DIM_ANGLE: EditOp = {
     if (!a?.id || !b?.id) return null;
     return {
       name: 'draft.dimension',
-      params: { dim: 'angle', of: [a.id, b.id], near: [xy(a.point), xy(b.point)], at: xy(next.point) },
+      params: {
+        ...look(v),
+        dim: 'angle',
+        of: [a.id, b.id],
+        near: [xy(a.point), xy(b.point)],
+        at: xy(next.point),
+      },
     };
   },
-};
-
-const ownerOnly = (v: OpView) => {
-  const c = v.create();
-  return Object.fromEntries(Object.entries(c).filter(([k]) => k.endsWith('Id')));
 };
 
 export const DIM_ALIGNED: EditOp = {
@@ -61,7 +64,7 @@ export const DIM_ALIGNED: EditOp = {
     if (!a || !b) return null;
     return {
       name: 'draft.dimension',
-      params: { ...ownerOnly(v), dim: 'aligned', points: [xy(a.point), xy(b.point)], at: xy(next.point) },
+      params: { ...v.create(), dim: 'aligned', points: [xy(a.point), xy(b.point)], at: xy(next.point) },
     };
   },
 };

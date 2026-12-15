@@ -18,6 +18,7 @@ import { omitIds } from '../../model/update.ts';
 import type { LineType } from '../../style/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { checkDimRefs } from './dim-schema.ts';
 import { pruneDraftDims } from './prune.ts';
 import { detachDims } from '../../drafting/dim2d-live.ts';
 import { draftOffset } from './ops-offset.ts';
@@ -66,6 +67,7 @@ export const draftCreate = defineCommand<Props & OwnerParams & { shape: DraftSha
     const link = p.shape.kind === 'label' ? p.shape.link : undefined;
     if (link && !furnitureFactsOf(model, link.elementId))
       fail('not-found', `link: skříň ani předmět ${link.elementId} neexistuje`);
+    checkDimRefs(model, owner, p.shape);
     const id = ctx.newId();
     const m = putDraft(model, {
       id,
@@ -157,6 +159,7 @@ export const draftUpdate = defineCommand<
           const { role, ...own } = props;
           const { role: _old, ...kept } = d;
           const next = role === null ? kept : role ? { ...kept, role } : d;
+          checkDimRefs(m, d.owner, s as DraftShape);
           return putDraft(m, { ...next, ...own, shape: withTextDefaults(m, d.owner, s as DraftShape) });
         }, model),
       ),

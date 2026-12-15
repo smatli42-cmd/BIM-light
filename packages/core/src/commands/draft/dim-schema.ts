@@ -1,6 +1,8 @@
 // Schéma kóty 2D (ED4) pro tvar v draft.create / draft.update (základ 15: AI zná tvar z popisu).
-import { DRAFT_DIM_KINDS } from '../../drafting/types.ts';
+import { DRAFT_DIM_KINDS, type DraftItem, type DraftShape } from '../../drafting/types.ts';
+import type { Model } from '../../model/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
+import { fail } from '../types.ts';
 
 const REF: JsonSchema = {
   description:
@@ -28,3 +30,16 @@ export const DIM_SHAPE_SCHEMA: JsonSchema = S.object(
   },
   ['kind', 'dim', 'points'],
 );
+
+/** Vazby kóty 2D ukazují na existující kresbu téhož vlastníka, ne na kótu (kontrola rozdílu ED3/ED4). */
+export function checkDimRefs(m: Model, owner: DraftItem['owner'], s: DraftShape): void {
+  if (s.kind !== 'dim') return;
+  for (const r of s.refs ?? []) {
+    if ('base' in r && owner.kind !== 'block') fail('invalid', 'Bod vložení má jen kresba bloku');
+    if (!('draftId' in r)) continue;
+    const t = m.drafts[r.draftId] ?? fail('not-found', `Kótovaná kresba ${r.draftId} neexistuje`);
+    if (t.shape.kind === 'dim') fail('invalid', 'Kóta nemůže kótovat jinou kótu');
+    if (JSON.stringify(t.owner) !== JSON.stringify(owner))
+      fail('invalid', 'Kóta a kótovaná kresba musí patřit stejnému výkresu nebo pohledu');
+  }
+}

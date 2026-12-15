@@ -1,7 +1,7 @@
 // Motor úprav 2D kresby (ED1, návrh Editor 2D -2, 4.2) pro každou plochu s kresbou; pořadí podle standardu
 // ručního kreslení 2.13: výběr klikem / oknem → živý náhled podle kurzoru → klik, nebo číslo a Enter.
 // Náhled i provedení dělá příkaz jádra (jako AI, základ 6); každé provedení = jeden krok Zpět.
-import { parseNumber, type Id, type Model, type Vec2 } from '@bim-light/core';
+import { liveDimShape, parseNumber, type Id, type Model, type Vec2 } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import { clearTyped, editTyped } from '../../../session/ui-state.ts';
 import type { KeyInfo, ToolId, TrackerField } from '../../types.ts';
@@ -57,7 +57,11 @@ export class DraftEditEngine {
       opt: this.opt,
       sel: this.host.selected(),
       owned: () => this.host.owned(),
-      draft: (id) => (id ? this.s.model.drafts[id] : undefined),
+      draft: (id) => {
+        // Kóta 2D s živými body (navázaná kóta měří, co je vidět – Hodnota kóty nabídne totéž číslo).
+        const d = id ? this.s.model.drafts[id] : undefined;
+        return d?.shape.kind === 'dim' ? { ...d, shape: liveDimShape(this.s.model, d) } : d;
+      },
       num: (i) => {
         const t = this.typedText(i);
         const v = parseNumber(t);

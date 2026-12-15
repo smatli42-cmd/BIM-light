@@ -5,6 +5,7 @@ import { followAppliances } from '../appliance/host.ts';
 import { followBeamCuts, followBeamPlaces } from '../beam/follow.ts';
 import { followCabinetAnnotations } from '../cabinet/follow-annotations.ts';
 import { followCutouts } from '../cutout/follow.ts';
+import { followDims } from '../drafting/dim2d-follow.ts';
 import { followWorktops } from '../worktop/follow.ts';
 import { followDormers } from '../dormer/follow.ts';
 import { followElectro } from '../electro/follow.ts';
@@ -54,5 +55,6 @@ export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: s
   const grouped = followGroups(b, followElevations(b, followTerrainLevels(b, cut), id), ctx, notes);
   // Přenos mezi instancemi skupin maže a kopíruje prvky – zakončení se zkontrolují ještě jednou.
   // Výřezy od předmětů (dřez na desce) až nakonec – deska a skříňky už stojí na místě.
-  return followCutouts(grouped === cut ? grouped : followBeamCuts(b, grouped));
+  // Kóty 2D: vazba na zmizelou nebo přečíslovanou kresbu se odpojí (kontrola rozdílu ED3/ED4).
+  return followDims(b, followCutouts(grouped === cut ? grouped : followBeamCuts(b, grouped)));
 }
