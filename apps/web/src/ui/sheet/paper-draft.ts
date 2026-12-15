@@ -96,8 +96,11 @@ export class PaperDraft {
     return { kind: 'titleBlock', titleBlockId: id };
   }
 
-  private snap(raw: Vec2, q: PaperSnapRequest, outline = this.outline()): SnapResult {
+  private snap(raw: Vec2, q0: PaperSnapRequest, outline = this.outline()): SnapResult {
     const px = (n: number) => this.v.px(n);
+    const gone = this.hidden();
+    const given = typeof q0.exclude === 'string' ? [q0.exclude] : (q0.exclude ?? []);
+    const q = gone.length ? { ...q0, exclude: [...given, ...gone] } : q0;
     const r = paperSnap(
       this.s.model,
       this.coreOwner,
@@ -152,6 +155,8 @@ export class PaperDraft {
 
   /** Které položky jde vybrat a upravit (okno Editoru 2D: hladina skrytá / zamčená, ED2b). */
   keep: (d: DraftItem) => boolean = () => true;
+  /** Skryté položky (Editor 2D: skrytá hladina) – kurzor se na ně nepřichytí. */
+  hidden: () => Id[] = () => [];
 
   /** Položky vlastníka (jen ty, které jde vybrat). */
   items(m: Model = this.s.model): DraftItem[] {
@@ -248,7 +253,11 @@ export class PaperDraft {
     this.grip = null;
     this.press = null;
     this.snapRes = null;
-    if (pr) return pressUp(this.s, pr, (q) => this.v.toWorld(q), this.owner, this.whole);
+    const keep = (id: Id) => {
+      const d = this.s.model.drafts[id];
+      return !!d && this.keep(d);
+    };
+    if (pr) return pressUp(this.s, pr, (q) => this.v.toWorld(q), this.owner, this.whole, keep);
     if (g) this.s.run('draft.setVertex', { draftId: g.id, index: g.index, point: g.at });
   }
 

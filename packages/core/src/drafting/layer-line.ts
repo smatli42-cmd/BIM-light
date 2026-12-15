@@ -1,7 +1,8 @@
 // Vlastnosti čáry podle hladiny (ED2b, AutoCAD ByLayer; návrh Editor 2D, poznámka ED2b bod 1): hladina =
 // skupina anotací (vrstva `kind: 'annotation'` stromu vrstev, žádný druhý systém). Kresba s „Dle hladiny“
 // (pen / color / lineType = null) vezme tloušťku, barvu a typ z hladiny; co hladina nemá, dá styl.
-// Pořadí: vlastní hodnota → hladina → styl (kategorie Kresba 2D).
+// Pořadí v patře 1 funkce grafiky: kategorie Kresba 2D → hladina → vlastní hodnota; styl pohledu, pravidla
+// a přepisy (patra 2–6) smějí výsledek dál přepsat (např. Studie vše šedě), jako dřív vlastní čáru.
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { GraphicEffect, Layer, LayerLine } from '../style/types.ts';

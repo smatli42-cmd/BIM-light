@@ -146,3 +146,12 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 | AT-2 | nízký | A | Po přepisu kóty u příčky / pevné police (`dim-value.ts` přes `cabinet.setSpaceSize`) se zámky kót spouští jen od přímo posunutého dílce; ostatní dílce posunuté přestavbou zámky nevezmou s sebou. |
 | AT-3 | nízký | A | Zrcadlení skříně překlopí dílce, ale ne výřezy v nich (`transform/movers-cabinet.ts` `flipped` mění jen `x` dílce) – otvor po zrcadlení leží na nezrcadleném místě dílce. Kóty k otvoru proto hranu otvoru neprohazují (`dim-keep.ts`); po opravě překlápění prohodit i je. |
 | AT-4 | nízký | A | Přitažení (`cabinet/board-attach.ts`) a zámek kóty: dílec posunutý zamčenou kótou se jako přitažený nenatahuje (akce ho už změnila). Souběh zámku a přitažení k jednomu dílci nemá test. |
+
+## Editor 2D ED2b (kontrola rozdílu 2026-12-15)
+
+| ID | Dopad | Kat. | Co a kde |
+|---|---|---|---|
+| ED2b-1 | nízký | D | `draft.create` bez `pen` / `lineType` dá pero 1 a plnou čáru (Rozhodl Code 30); AI musí „Dle hladiny“ zadat výslovně `null`. Po schválení ed2b zvážit výchozí null. |
+| ED2b-2 | nízký | A | Náhled kreslené čáry v řezu a na papíře (`ui/section/section-draft.ts`, `ui/sheet/paper-overlay.ts`) má `annotationLayerId: ''` – ukazuje vzhled bez hladiny, ne ten, který čára po dokončení dostane. |
+| ED2b-3 | nízký | A | Barva hladiny i kresby se neověřuje na tvar `#rrggbb` (`commands/view/annotation-layers.ts`, `PROP_FIELDS.color`). |
+| ED2b-4 | nízký | B | Bez přepínače ed2b má starý výběr typu čáry volbu „Dle hladiny“ – nutná kvůli datům s `lineType: null`; zmizí se zapnutím ed2b. |

@@ -8,6 +8,7 @@ const { allAliases, resolveAlias } = await import('./aliases.ts');
 const { CommandLine, promptOf } = await import('./command-line.ts');
 const { Editor2DInput, Editor2DViewport } = await import('./host.ts');
 const { parsePoint } = await import('./keys.ts');
+const { toggleEditorLayer } = await import('../../session/editor2d-layers.ts');
 
 const key = (k: string, o: Partial<KeyboardEvent> = {}) =>
   ({ key: k, shiftKey: false, ctrlKey: false, metaKey: false, altKey: false, ...o }) as KeyboardEvent;
@@ -126,5 +127,44 @@ describe('navrh-editor-2d-2 ED2 1, 2, 5: okno, bod vložení, zoom', () => {
     s.undo();
     expect(s.model.blocks[id]).toBeTruthy();
     expect(editor2dBlock(s)).toBeNull();
+  });
+});
+
+describe('STAV-editor-2d / ED2b 8: oko a zámek hladiny v okně Editoru 2D', () => {
+  function lineOnLayer() {
+    const e = editor();
+    const r = e.s.run('draft.create', {
+      blockId: e.id,
+      shape: { kind: 'line', a: { x: 0, y: 0 }, b: { x: 20, y: 0 } },
+    });
+    const id = (r.ok && r.created?.[0]) || '';
+    const layer = e.s.model.drafts[id]!.annotationLayerId;
+    return { ...e, did: id, layer };
+  }
+  function boxSelect(e: ReturnType<typeof lineOnLayer>) {
+    e.s.setTool('select');
+    const a = e.h.v.toScreen({ x: -10, y: -10 });
+    const b = e.h.v.toScreen({ x: 30, y: 10 });
+    e.h.down(a, 0, false, false);
+    e.h.move({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, false, false);
+    e.h.move(b, false, false);
+    e.h.up();
+  }
+
+  it('STAV-editor-2d / ED2b 8: výběr oknem vybere kresbu odemčené hladiny', () => {
+    const e = lineOnLayer();
+    boxSelect(e);
+    expect(e.s.selection.drafts).toEqual([e.did]);
+  });
+
+  it('kontrola rozdílu ED2b: výběr oknem nevybere kresbu zamčené ani skryté hladiny', () => {
+    const e = lineOnLayer();
+    toggleEditorLayer(e.s, 'locked', e.layer);
+    boxSelect(e);
+    expect(e.s.selection.drafts).toEqual([]);
+    toggleEditorLayer(e.s, 'locked', e.layer);
+    toggleEditorLayer(e.s, 'hidden', e.layer);
+    boxSelect(e);
+    expect(e.s.selection.drafts).toEqual([]);
   });
 });

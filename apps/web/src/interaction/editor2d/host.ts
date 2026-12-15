@@ -2,10 +2,10 @@
 // na papíře (PaperDraft – DraftEngine + motor úprav ED1, výběr, úchyty) s vlastníkem blok, kóty bloku stejným
 // vstupem jako kóty razítka (BlockDims, rám = blok, místo okrajů bod vložení). Navíc jen nástroj Bod vložení
 // (klik s přichycením nebo „x;y“ na příkazovém řádku), posun prostředním tlačítkem a příkazový řádek.
-import { blockBounds, drawBlockDim, type Vec2 } from '@bim-light/core';
+import { blockBounds, drawBlockDim, paperDrafts, type Vec2 } from '@bim-light/core';
 import { Viewport } from '../../canvas/viewport.ts';
 import type { Session } from '../../session/session.ts';
-import { pickableInEditor } from '../../session/editor2d-layers.ts';
+import { pickableInEditor, shownInEditor } from '../../session/editor2d-layers.ts';
 import { BlockDims, type FrameRef } from '../../ui/sheet/block-dims-input.ts';
 import { PaperDraft } from '../../ui/sheet/paper-draft.ts';
 import { gridStepOf, paperSnap, screenSnap } from '../../ui/sheet/paper-snap.ts';
@@ -73,6 +73,10 @@ export class Editor2DInput {
     this.frame = { kind: 'block', id: blockId };
     this.draft = new PaperDraft(s, this.frame, this.v, () => null);
     this.draft.keep = (d) => pickableInEditor(s, d);
+    this.draft.hidden = () =>
+      paperDrafts(s.model, 'block', blockId)
+        .filter((d) => !shownInEditor(s, d))
+        .map((d) => d.id);
     this.dims = new BlockDims(s, this.frame, this.v, () => null);
   }
 

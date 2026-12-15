@@ -114,4 +114,22 @@ describe(`${T}: hladiny s vlastnostmi čáry`, () => {
     const list = (r.ok ? r.data : null) as { layers: { name: string }[] };
     expect(list.layers.map((l) => l.name)).toContain('Osy');
   });
+
+  it(`${T} 1, kontrola rozdílu: pravidlo pohledu „vše šedě“ přepíše i barvu z hladiny a řekne proč`, () => {
+    const s = setup();
+    const [layer] = s.run('annotationLayer.create', { name: 'Osy', color: '#1565c0' }) as [string];
+    const [id] = s.run('draft.create', {
+      storeyId: s.storeyId,
+      shape: line,
+      ...BY_LAYER,
+      annotationLayerId: layer,
+    }) as [string];
+    const rule = { id: 'r-sede', name: 'Vše šedě', conditions: [], effect: { lineColor: '#808080' } };
+    const m0 = s.m();
+    s.h.editor.load({ ...m0, display: { ...m0.display, rules: { ...m0.display.rules, [rule.id]: rule } } });
+    s.run('view.setRules', { viewId: s.view().id, ruleIds: [rule.id] });
+    const r = resolveGraphics(s.m().display, s.view(), draftFacts(s.m(), s.draft(id)));
+    expect(r.effect.lineColor).toBe('#808080');
+    expect(r.why.lineColor?.source).toContain('Vše šedě');
+  });
 });

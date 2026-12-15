@@ -92,6 +92,8 @@ export function pressUp(
   toWorld: (p: Vec2) => Vec2,
   owner: { kind: 'sheet' | 'titleBlock' | 'block'; id: Id },
   whole: WholeMove | null = null,
+  /** Které položky smí okno vybrat (Editor 2D: ne skrytá ani zamčená hladina, ED2b). */
+  keep: (id: Id) => boolean = () => true,
 ) {
   if (pr.kind === 'body') {
     const v = pr.vector;
@@ -102,7 +104,7 @@ export function pressUp(
   }
   if (!pr.moved) return applyBoxPick(s.selection, null, pr.op);
   const r = rectOf(toWorld(pr.a), toWorld(pr.b));
-  const ids = paperDraftsInRect(s.model, owner.kind, owner.id, r, pr.b.x < pr.a.x);
+  const ids = paperDraftsInRect(s.model, owner.kind, owner.id, r, pr.b.x < pr.a.x).filter(keep);
   applyBoxPick(s.selection, { draftIds: ids }, pr.op);
 }
 

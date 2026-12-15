@@ -207,7 +207,8 @@ export class DraftEngine {
 
   params(shape: DraftShape) {
     const d = this.d;
-    const layer = d.layerId ? { annotationLayerId: d.layerId } : {};
+    // Aktuální hladina (ED2b); smazaná / neplatná = výchozí hladina jádra.
+    const layer = d.layerId && this.s.model.display.layers[d.layerId] ? { annotationLayerId: d.layerId } : {};
     return { ...this.host.owner(), shape, pen: d.pen, lineType: d.lineType, color: d.color, ...layer };
   }
 
