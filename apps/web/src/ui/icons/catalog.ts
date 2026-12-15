@@ -47,6 +47,7 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   'cab-boards-restore': ['upravy', 'Editor skříně – obnovit smazané dílce'],
   'cab-double': ['upravy', 'Editor skříně – zdvojená deska'],
   'cab-fillers': ['upravy', 'Editor skříně – dolištování ke stěně a stropu'],
+  'cab-face-tool': ['upravy', 'Editor atypu – Na plochu: rozdělit, otvor, přidat desku'],
   'cab-shelf-fixed': ['upravy', 'Editor skříně – pevná police'],
   'cab-door-left': ['upravy', 'Editor skříně – dvířka, závěs vlevo'],
   'cab-door-right': ['upravy', 'Editor skříně – dvířka, závěs vpravo'],

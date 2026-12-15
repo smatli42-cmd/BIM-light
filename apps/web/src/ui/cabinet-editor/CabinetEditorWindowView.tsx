@@ -22,6 +22,7 @@ import { PartsBar } from './PartsBar.tsx';
 import { SaveTypeButton } from './SaveTypeButton.tsx';
 import { CabinetIntro } from './CabinetIntro.tsx';
 import { cabinetIntro } from '../../session/cabinet-intro.ts';
+import '../../styles/cabinet-atyp.css';
 
 /** Pohledy editoru: tři výkresy a 3D (připomínka uživatele 6 – velké okno jde přepnout i na 3D). */
 type Kind = EditorViewKind | '3d';

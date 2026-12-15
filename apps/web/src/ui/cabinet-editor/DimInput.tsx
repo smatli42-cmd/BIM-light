@@ -4,12 +4,20 @@ import type { Session } from '../../session/session.ts';
 import { autoDimEdit } from '@bim-light/core';
 import type { EditorViewKind } from './editor-drawing.ts';
 import type { DimLabel } from './front-overlay.ts';
+import { pickedBoardOf } from '../../session/cabinet-board.ts';
 
 /** Zápis čísla z kóty: šířka, výška nebo hloubka skříně; automatická kóta přes jádro. */
 function commitDim(s: Session, id: string, view: EditorViewKind, l: DimLabel, text: string) {
   const t = l.dim.target;
   const n = Number(text.replace(',', '.'));
   if (t.kind === 'auto') return commitAuto(s, id, view, t.key, n);
+  // Řídicí kóta (A1a): nová délka úseku posune vybraný dílec (jádro cabinet.setDimValue).
+  if (t.kind === 'user') {
+    const move = pickedBoardOf(id);
+    if (n >= 0 && move)
+      s.run('cabinet.setDimValue', { cabinetId: id, dimId: t.id, segment: t.segment ?? 0, value: n, move });
+    return;
+  }
   if (n > 0) s.run('cabinet.setCorpus', { cabinetId: id, [t.kind]: n });
 }
 
@@ -40,7 +48,11 @@ export function DimInput(p: { s: Session; id: string; view: EditorViewKind; l: D
       data-testid="cab-dim-input"
       style={{ left: `${l.x - 32}px`, top: `${l.y - 12}px` }}
       defaultValue={String(l.dim.value)}
-      title="Světlost v mm; prázdné = rovnoměrná"
+      title={
+        l.dim.target.kind === 'user'
+          ? 'Délka úseku v mm – posune vybraný dílec'
+          : 'Světlost v mm; prázdné = rovnoměrná'
+      }
       onKeyDown={(e) => {
         if (e.key === 'Enter') {
           commitDim(p.s, p.id, p.view, l, e.currentTarget.value);

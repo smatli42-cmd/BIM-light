@@ -24,6 +24,11 @@ import { faceDragHost } from './face-drag.ts';
 import { userDimDragHost } from './user-dim-drag.ts';
 import type { EditorViewKind } from './editor-drawing.ts';
 import { dimLabelAt, type DimLabel } from './front-overlay.ts';
+import { flag } from '../../flags.ts';
+import { escapeFaceTool, faceToolOf } from '../../session/cabinet-face-tool.ts';
+import { lockTap, userDimTap, type DimMove } from './dim-drive.ts';
+import { edgeDragHost } from './edge-drag.ts';
+import { faceToolClick } from './face-tool.ts';
 
 /** Klik do pohledu: číslo kóty → políčko; jinak výběr části (editorPick – Ctrl / Shift přidá). */
 export function click(
@@ -37,12 +42,18 @@ export function click(
 ) {
   const w = v.toWorld(q);
   if (dimToolOn(id)) return dimToolClick(s, id, kind, w, 8 / v.s);
+  const atyp = flag('atyp-a1');
+  if (atyp && lockTap(s, id, ui.labels, q)) return;
   const label = dimLabelAt(ui.labels, q.x, q.y);
   const t = label?.dim.target;
   // Vlastní a automatické kóty se nevybírají najednou (Delete by smazal i zapomenutý výběr).
   if (t?.kind === 'user') {
     pickAutoDim(s, id, null);
-    return pickDim(s, id, t.id);
+    pickDim(s, id, t.id);
+    // Řídicí kóta (A1a): číslo k přepsání u vybraného dílce, jinak nabídka dílců.
+    const open = { input: ui.onDim, menu: (m: DimMove) => ui.onMove?.(m) };
+    if (atyp && label && userDimTap(s, id, label, open)) e.preventDefault();
+    return;
   }
   if (pickedDimOf(id)) pickDim(s, id, null);
   const add = e.ctrlKey || e.metaKey || e.shiftKey;
@@ -78,6 +89,7 @@ function dragHost(
   }
   if (dimLabelAt(ui.labels, q.x, q.y)) return null;
   return (
+    edgeDragHost(s, id, kind, v, q, tap) ??
     userDimDragHost(s, id, kind, v, q, tap) ??
     (kind === 'front' ? handleDragHost(s, id, v, q, tap) : null) ??
     (kind === 'front' ? faceDragHost(s, id, v, q, tap) : null) ??
@@ -101,6 +113,7 @@ export function down(
 ): PlaneDragHost | null {
   if (e.button !== 0) return null;
   if (placeBoardCutout(s, id, kind, v, q, e.altKey)) return (e.preventDefault(), null);
+  if (faceToolClick(s, id, kind, v, q, e.shiftKey)) return (e.preventDefault(), null);
   const tap = () => click(s, id, kind, v, q, e, ui);
   const host = dimToolOn(id) ? null : dragHost(s, id, kind, v, q, ui, tap);
   if (!host) return (tap(), null);
@@ -111,6 +124,7 @@ export function down(
 /** Tab = nadřazená přihrádka (Revit), Esc = zrušit výběr přihrádek i dílců, Enter = usadit řetěz kóty. */
 export function keyDown(s: Session, id: string, e: KeyboardEvent, ui?: Ui) {
   if (e.key === 'Escape' && boardCutoutPlacing(id)) return startBoardCutoutPlacing(s, null);
+  if (e.key === 'Escape' && escapeFaceTool(s, id)) return;
   if (e.key === 'Enter' && dimToolFinish(s, id, ui?.hover ?? null)) return e.preventDefault();
   if (e.key === 'Tab' && pickParentSpace(s, id)) e.preventDefault();
   if (e.key === 'Escape' && !escapeDimTool(s, id)) pickSpaces(s, id, []);
@@ -125,8 +139,10 @@ export function hover(
   q: Vec2,
   ui: Ui,
   alt = false,
+  shift = false,
 ): boolean {
   if (boardCutoutPlacing(id)) return ((ui.place = q), (ui.placeAlt = alt), true);
+  if (faceToolOf(id)) return ((ui.facePx = q), (ui.faceShift = shift), true);
   const next = dimToolOn(id) ? dimToolSnap(s, id, kind, v.toWorld(q), 8 / v.s) : null;
   if (!next && !ui.hover) return false;
   ui.hover = next;
@@ -147,6 +163,11 @@ export interface Ui {
   place?: Vec2 | null;
   /** Alt při umisťování = bez přichycení. */
   placeAlt?: boolean;
+  /** Nabídka „Vyberte dílec“ u čísla řídicí kóty (A1a). */
+  onMove?: (m: DimMove) => void;
+  /** Kurzor nástroje Na plochu (px) a Shift = druhý směr rozdělení (A1c). */
+  facePx?: Vec2 | null;
+  faceShift?: boolean;
 }
 
 export function screenAt(canvas: HTMLCanvasElement, e: MouseEvent): Vec2 {

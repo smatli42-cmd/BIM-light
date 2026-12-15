@@ -8,6 +8,8 @@ import type { Session } from '../../session/session.ts';
 import { placeGhost } from './board-cutout-place.ts';
 import type { EditorViewKind } from './editor-drawing.ts';
 import type { Ui } from './editor-input.ts';
+import { paintEdgeGrips } from './edge-drag.ts';
+import { paintFaceTool } from './face-tool.ts';
 
 function ring(ctx: CanvasRenderingContext2D, v: Viewport, pts: readonly { x: number; y: number }[]) {
   ctx.beginPath();
@@ -62,6 +64,8 @@ export function paintEditorAids(
     ctx.setLineDash([]);
     drawSnapMarker(ctx, v.toScreen(g.at), g.label);
   }
+  paintEdgeGrips(ctx, v, s, c.id, kind);
+  paintFaceTool(ctx, v, s, c.id, kind, ui.facePx ?? null, !!ui.faceShift);
   if (ui.drag) paintPlaneDrag(ctx, (p) => v.toScreen(p), ui.drag.view(), ui.dragPx ?? null);
   ctx.restore();
 }

@@ -33,6 +33,13 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
+    name: 'atyp-a1',
+    description:
+      'atyp A1: řídicí kóty (přepsání čísla posune vybraný dílec, zámek), tah hran dílce, nástroj Na plochu',
+    owner: 'nabytek-atyp',
+    until: '2026-12-31',
+  },
+  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',

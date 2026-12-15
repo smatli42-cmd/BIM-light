@@ -3,6 +3,7 @@
 // čárou v místě kurzoru).
 import {
   chainHorizontal,
+  dimSegments,
   userDimGeometry,
   userDims,
   type Cabinet,
@@ -15,6 +16,15 @@ import type { Viewport } from '../../canvas/viewport.ts';
 import { SELECT } from '../../render/overlay.ts';
 import { dimToolPoints, pickedDimOf } from '../../session/cabinet-dim-tool.ts';
 import { dimStyle, paintDim, type DimLabel } from './front-overlay.ts';
+import { flag } from '../../flags.ts';
+import { pickedBoardsOf } from '../../session/cabinet-board.ts';
+
+/** Má úsek kóty konec u dílce? */
+function endsAt(c: Cabinet, t: { id: string; segment?: number }, boardId: string) {
+  const d = c.dims?.find((x) => x.id === t.id);
+  const seg = d && t.segment !== undefined ? dimSegments(c, d)?.[t.segment] : undefined;
+  return !!seg && [seg.from, seg.to].some((i) => d?.anchors?.[i]?.board === boardId);
+}
 
 /** Úseky řetězu v kresbě pohledu s kótovací čárou v `at`. */
 function chain(pts: readonly Vec2[], o: Vec2): EditorDim[] {
@@ -58,8 +68,12 @@ export function paintUserDims(
   hover: Vec2 | null,
 ): DimLabel[] {
   const pick = pickedDimOf(c.id);
+  // Řídicí kóty (A1a): úseky s koncem u vybraného dílce mají číslo k přepsání – modře jako vybraná kóta.
+  const drive = flag('atyp-a1') ? pickedBoardsOf(c.id) : [];
+  const driven = (d: EditorDim) =>
+    drive.length === 1 && d.target.kind === 'user' && endsAt(c, d.target, drive[0] as string);
   const labels = userDims(m, c, view).map((d) => {
-    dimStyle(ctx, d.target.kind === 'user' && d.target.id === pick ? SELECT : undefined);
+    dimStyle(ctx, (d.target.kind === 'user' && d.target.id === pick) || driven(d) ? SELECT : undefined);
     return paintDim(ctx, v, d);
   });
   const picked = c.dims?.find((d) => d.id === pick && d.view === view);

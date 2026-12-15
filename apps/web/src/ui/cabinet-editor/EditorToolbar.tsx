@@ -20,6 +20,8 @@ import * as one from './one-actions.ts';
 import { PaletteBar } from './PaletteBar.tsx';
 import { doubleBars, fixedShelf } from './shelf-actions.ts';
 import { TemplatePick } from './TemplatePick.tsx';
+import { FaceToolPick } from './FaceToolPick.tsx';
+import { flag } from '../../flags.ts';
 
 interface Tool {
   icon: IconName;
@@ -204,6 +206,7 @@ export function EditorToolbar({ s, c }: { s: Session; c: Cabinet }) {
           ))}
         </span>
       ))}
+      {flag('atyp-a1') && <FaceToolPick s={s} c={c} />}
       <PaletteBar s={s} c={c} />
       <TemplatePick s={s} c={c} />
     </div>

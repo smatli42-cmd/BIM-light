@@ -2,24 +2,33 @@
 // body se klikají za sebou s přichycením k rohům a hranám dílců; od druhého bodu nese kurzor kótovací čáru
 // a klik mimo dílce (bez přichycení) nebo Enter ji usadí – i daleko mimo skříň; uloží se příkazem
 // cabinet.addDim. Vybraná vlastní kóta (klik na číslo) jde smazat (Delete / koš). Jen stav rozhraní.
-import { dimFromView, editorSnap, type CabinetDimView, type Id, type Vec2 } from '@bim-light/core';
+import {
+  dimAnchorsFor,
+  dimFromView,
+  editorSnapRef,
+  type CabinetDimView,
+  type Id,
+  type Vec2,
+} from '@bim-light/core';
+import { flag } from '../flags.ts';
 import type { Session } from './session.ts';
 
-let tool: { cabinetId: Id; view: CabinetDimView | null; pts: Vec2[] } | null = null;
+/** pts = body kresby pohledu, hints = dílec, ke kterému se bod přichytil (řídicí kóta A1a). */
+let tool: { cabinetId: Id; view: CabinetDimView | null; pts: Vec2[]; hints: (string | null)[] } | null = null;
 let picked: { cabinetId: Id; dimId: string } | null = null;
 
 export const dimToolOn = (id: Id) => tool?.cabinetId === id;
 
 /** Zapne / vypne nástroj Kóta. */
 export function toggleDimTool(s: Session, id: Id) {
-  tool = dimToolOn(id) ? null : { cabinetId: id, view: null, pts: [] };
+  tool = dimToolOn(id) ? null : { cabinetId: id, view: null, pts: [], hints: [] };
   s.changed();
 }
 
 /** Esc: zahodí rozdělanou kótu, podruhé nástroj vypne; vrací, jestli něco udělal. */
 export function escapeDimTool(s: Session, id: Id): boolean {
   if (!tool || tool.cabinetId !== id) return false;
-  tool = tool.pts.length ? { ...tool, pts: [] } : null;
+  tool = tool.pts.length ? { ...tool, pts: [], hints: [] } : null;
   s.changed();
   return true;
 }
@@ -29,35 +38,40 @@ export const dimToolPoints = (id: Id, view: CabinetDimView): readonly Vec2[] =>
   tool?.cabinetId === id && tool.view === view ? tool.pts : [];
 
 /** Přichycený bod pod kurzorem (souřadnice kresby pohledu); null = bez přichycení. */
-function snapped(s: Session, id: Id, view: CabinetDimView, w: Vec2, tol: number): Vec2 | null {
+function snapped(s: Session, id: Id, view: CabinetDimView, w: Vec2, tol: number) {
   const c = s.model.cabinets?.[id];
-  const p = c ? editorSnap(s.model, c, view, w, tol) : w;
-  return p.x === w.x && p.y === w.y ? null : p;
+  const hit = c ? editorSnapRef(s.model, c, view, w, tol) : { p: w, boardId: null };
+  return hit.p.x === w.x && hit.p.y === w.y ? null : hit;
 }
 
 /** Bod pod kurzorem pro náhled: přichycený, jinak volný (od druhého bodu = poloha kótovací čáry). */
 export function dimToolSnap(s: Session, id: Id, view: CabinetDimView, w: Vec2, tol: number): Vec2 {
-  return snapped(s, id, view, w, tol) ?? w;
+  return snapped(s, id, view, w, tol)?.p ?? w;
 }
 
 /** Uloží rozdělaný řetěz s kótovací čárou v bodě `o`; vrací, jestli bylo co uložit. */
 export function dimToolFinish(s: Session, id: Id, o: Vec2 | null): boolean {
   const c = s.model.cabinets?.[id];
   if (!c || !tool || tool.cabinetId !== id || !tool.view || tool.pts.length < 2 || !o) return false;
-  const { view, pts } = tool;
+  const { view, pts, hints } = tool;
+  const dim = dimFromView(s.model, c, view, pts, o);
+  // Řídicí kóta (A1a): body u hran dílců se k nim přichytí odkazem.
+  const anchors = flag('atyp-a1') ? { anchors: dimAnchorsFor(c, view, dim.points, hints) } : {};
   // Rozdělaný řetěz zmizí jen po uložení; chybu (body bez rozdílu podél kóty) ukáže hláška.
-  if (s.run('cabinet.addDim', { cabinetId: id, ...dimFromView(s.model, c, view, pts, o) }).ok)
-    tool = { ...tool, pts: [] };
+  if (s.run('cabinet.addDim', { cabinetId: id, ...dim, ...anchors }).ok)
+    tool = { ...tool, pts: [], hints: [] };
   return true;
 }
 
 /** Klik nástrojem: přichycený bod přidá do řetězu; od dvou bodů klik bez přichycení kótu usadí. */
 export function dimToolClick(s: Session, id: Id, view: CabinetDimView, w: Vec2, tol: number) {
   if (!tool || tool.cabinetId !== id) return;
-  const p = snapped(s, id, view, w, tol);
-  const pts = tool.view === view ? tool.pts : [];
-  if (!p && pts.length >= 2) return void dimToolFinish(s, id, w);
-  tool = { ...tool, view, pts: [...pts, p ?? w] };
+  const hit = snapped(s, id, view, w, tol);
+  const same = tool.view === view;
+  const pts = same ? tool.pts : [];
+  if (!hit && pts.length >= 2) return void dimToolFinish(s, id, w);
+  const hints = [...(same ? tool.hints : []), hit?.boardId ?? null];
+  tool = { ...tool, view, pts: [...pts, hit?.p ?? w], hints };
   s.changed();
 }
 

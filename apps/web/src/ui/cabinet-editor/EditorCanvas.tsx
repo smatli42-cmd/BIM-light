@@ -21,6 +21,10 @@ import { attachEditorInput } from './editor-host.ts';
 import { paintUserDims } from './user-dim-overlay.ts';
 import { paintEditorAids } from './editor-aids.ts';
 import { resetDimTool } from '../../session/cabinet-dim-tool.ts';
+import { resetFaceTool } from '../../session/cabinet-face-tool.ts';
+import { flag } from '../../flags.ts';
+import { paintDimLocks, type DimMove } from './dim-drive.ts';
+import { DimMoveMenu } from './DimMoveMenu.tsx';
 import { attachEditorKeys } from './editor-keys.ts';
 import type { Session } from '../../session/session.ts';
 
@@ -92,6 +96,7 @@ function overlays(
   if (kind !== 'plan') labels.push(...paintAutoDims(ctx, v, s.model, c, kind));
   dimStyle(ctx);
   labels.push(...paintUserDims(ctx, v, s.model, c, kind, ui.hover));
+  if (flag('atyp-a1')) paintDimLocks(ctx, c, labels);
   return labels;
 }
 
@@ -140,6 +145,7 @@ function attach(
     offKeys();
     if (main) {
       resetDimTool();
+      resetFaceTool();
       resetAutoDimPick();
     }
   };
@@ -155,7 +161,8 @@ export function EditorCanvas(p: {
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [dim, setDim] = useState<DimLabel | null>(null);
-  const ui = useRef<Ui>({ labels: [], onDim: setDim, cut: null, hover: null });
+  const [move, setMove] = useState<DimMove | null>(null);
+  const ui = useRef<Ui>({ labels: [], onDim: setDim, onMove: setMove, cut: null, hover: null });
   useEffect(
     () => (ref.current ? attach(ref.current, p.s, p.id, p.kind, p.main, ui.current) : undefined),
     [p.s, p.id, p.kind, p.main],
@@ -176,6 +183,15 @@ export function EditorCanvas(p: {
     <>
       {canvas}
       {dim && <DimInput s={p.s} id={p.id} view={p.kind} l={dim} done={() => setDim(null)} />}
+      {move && (
+        <DimMoveMenu
+          s={p.s}
+          id={p.id}
+          m={move}
+          onPick={(l) => (setMove(null), setDim(l))}
+          done={() => setMove(null)}
+        />
+      )}
     </>
   );
 }

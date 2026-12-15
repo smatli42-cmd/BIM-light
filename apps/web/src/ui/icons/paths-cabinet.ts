@@ -44,6 +44,8 @@ export const CABINET_ICONS = {
   'cab-handle-none': [BOX, 'M8 9l6 6', 'M14 9l-6 6'],
   // Jen čelo: spára mezi dvojími dvířky nad sebou čárkovaně (uvnitř žádná deska).
   'cab-front-only': [BOX, 'M4 12h2', 'M9 12h2', 'M13 12h2', 'M18 12h2', 'M12 6v3', 'M12 15v3'],
+  // Na plochu (atyp A1c): deska v pohledu, ukazatel na její plochu a nová kolmá deska.
+  'cab-face-tool': ['r:3,4,4,16,0.5', 'M7 12h8', 'M15 17l5 5', 'M15 17h3.5', 'M15 17v3.5'],
   // Smazat: koš (tvar Lucide trash-2, licence jako u převzatých).
   trash: [
     'M3 6h18',

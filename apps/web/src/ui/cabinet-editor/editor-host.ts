@@ -108,8 +108,9 @@ export function attachEditorInput(
     const host = down(s, id, kind, v, q, e, ui);
     if (host) runPlaneDrag(canvas, v, host, q, ui, schedule);
   };
-  const onMove = (e: MouseEvent) => main && hover(s, id, kind, v, at(e), ui, e.altKey) && schedule();
-  const onLeave = () => ((ui.place = null), schedule());
+  const onMove = (e: MouseEvent) =>
+    main && hover(s, id, kind, v, at(e), ui, e.altKey, e.shiftKey) && schedule();
+  const onLeave = () => ((ui.place = null), (ui.facePx = null), schedule());
   const onKey = (e: KeyboardEvent) => keyDown(s, id, e, ui);
   const offs = [
     listen(canvas, { mousedown: onDown, mousemove: onMove, mouseleave: onLeave, keydown: onKey }),
