@@ -111,7 +111,9 @@ test('pokyn uživatele 2026-12-15 / ED1: Otočit – výběr oknem (dva kliky), 
   expect(f?.shape.kind === 'line' && f.shape.a.x).toBe(5000);
 });
 
-test('standard 2.7a + 2.13 / ED1: Spojit – okno tahem zleva vybere celé čáry, Enter spojí', async ({ page }) => {
+test('standard 2.7a + 2.13 / ED1: Spojit – okno tahem zleva vybere celé čáry, Enter spojí', async ({
+  page,
+}) => {
   await line(page, { x: 0, y: 0 }, { x: 1000, y: 0 });
   await line(page, { x: 1000, y: 0 }, { x: 1000, y: 800 });
   await page.getByTestId('tool-draftJoin').click();
