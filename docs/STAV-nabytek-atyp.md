@@ -3,7 +3,10 @@
 Zadání: `docs/navrh-atyp-nabytek-2.md` (schváleno uživatelem 2026-12-15, Rozhodl Code 1–15 potvrzeny, A0
 zrušena, pořadí A1 → A2 → A3 → A4 → A5 → A6). Stabilní verze s PDF výkresu atypu po A1 + A2.
 
-## A1 – řídicí kóty, tah hran, Na plochu (přepínač `atyp-a1`, náhled `nahledy/atyp-a1`)
+## A1 – řídicí kóty, tah hran, Na plochu (schváleno 2026-12-15, zapnuto)
+
+**Schváleno uživatelem 2026-12-15** („jinak vše OK“ po druhém kole připomínek): Rozhodl Code 1–15 potvrzeny,
+přepínač `atyp-a1` zapnut natrvalo, náhled `nahledy/atyp-a1` smazán. Další na řadě A2.
 
 Formát dat se mění (`CabinetDim.anchors`, `CabinetDim.locked`) → SCHEMA 108 → 109, krok migrace bez
 převodu (vývojová fáze). Ukázka `?flags=atyp-a1&ukazka=atyp-a1`, nápověda `prvky/nabytek.md` › Atyp.

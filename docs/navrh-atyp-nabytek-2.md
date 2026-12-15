@@ -323,6 +323,9 @@ složky `cabinet/` a editoru → po sobě. A6 může běžet souběžně s A4 / 
 
 ### A1 – řídicí kóty, tah hran, klik na plochu
 
+**Schváleno uživatelem 2026-12-15** (po dvou kolech připomínek), přepínač `atyp-a1` zapnut natrvalo, náhled
+smazán; průběh a Rozhodl Code 1–15 v `STAV-nabytek-atyp.md`.
+
 **A1a Řídicí kóty.** Akceptační příklady:
 1. Kóta od levého boku k levé hraně police (čelo). Posunu polici tahem o 100 mm → kóta ukazuje nové číslo
    a drží se police.
