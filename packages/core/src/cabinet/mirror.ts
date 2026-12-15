@@ -2,6 +2,7 @@
 // zrcadlí spolu s dílci – sloupce v opačném pořadí, závěs jedněch dvířek na druhou stranu. Klíče dílců
 // (`front:<přihrádka>:i`…) se přepíšou na zrcadlené cesty, aby zamčené a smazané dílce zůstaly u své
 // přihrádky. Bez toho by první přestavba (změna rozměru, obsahu) vrátila původní stranu pantů.
+import { mirrorDim } from './dim-keep.ts';
 import type { GridPath } from '../panel-grid/types.ts';
 import { cabinetBox } from './frame.ts';
 import { rebuildCabinet, spacesOf } from './spaces.ts';
@@ -55,9 +56,7 @@ export function mirrorGen(root: SpaceNode, gen: string): string {
 export function mirroredCabinet(c: Cabinet, boards: readonly Board[]): Cabinet {
   const box = cabinetBox(c);
   const flipX = (x: number) => 2 * box.x + box.dx - x;
-  const dims = c.dims?.map((d) =>
-    d.view === 'section' ? d : { ...d, points: d.points.map((p) => ({ ...p, x: flipX(p.x) })) },
-  );
+  const dims = c.dims?.map((d) => mirrorDim(d, flipX));
   const out: Cabinet = {
     ...c,
     boards,

@@ -6,7 +6,7 @@ import { followLockedDims } from '../../cabinet/dim-follow.ts';
 import { barSize, shelfZ } from '../../cabinet/editor-drag.ts';
 import { boardBox } from '../../cabinet/frame.ts';
 import { laidSpaces } from '../../cabinet/spaces.ts';
-import type { Cabinet } from '../../cabinet/types.ts';
+import type { Cabinet, CabinetDim } from '../../cabinet/types.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
@@ -53,6 +53,14 @@ export function driveBoardBy(
   return cabinetSetBoardRaw(model, { cabinetId: c.id, boardId, [axis]: v }, ctx);
 }
 
+/** Úseky kóty; kóta k dílci, který už ve skříni není (přestavba), skončí srozumitelnou chybou. */
+const segmentsOf = (c: Cabinet, d: CabinetDim) =>
+  dimSegments(c, d) ??
+  fail(
+    'invalid',
+    `Kóta ${d.id} odkazuje na dílec, který už ve skříni není – smaž ji nebo přetáhni její bod.`,
+  );
+
 export const cabinetSetDimValue = defineCommand<{
   cabinetId: Id;
   dimId: string;
@@ -83,7 +91,8 @@ export const cabinetSetDimValue = defineCommand<{
   run(model, { cabinetId, dimId, segment = 0, value, move }, ctx) {
     const c = cabinetOf(model, cabinetId);
     const d = c.dims?.find((x) => x.id === dimId) ?? fail('not-found', `Kóta ${dimId} ve skříni není`);
-    const seg = dimSegments(c, d)?.[segment] ?? fail('not-found', `Kóta ${dimId} nemá úsek ${segment}`);
+    if (value < 1) fail('invalid', 'Délka úseku musí být aspoň 1 mm.');
+    const seg = segmentsOf(c, d)[segment] ?? fail('not-found', `Kóta ${dimId} nemá úsek ${segment}`);
     if (seg.locked) fail('invalid', 'Úsek kóty je zamčený – odemkni ho, nebo přepiš jinou kótu.');
     const [a, b] = [d.anchors?.[seg.from], d.anchors?.[seg.to]];
     const ends = [a, b].filter((x) => !!x).map((x) => x.board);
@@ -129,7 +138,7 @@ export const cabinetLockDim = defineCommand<{
   run(model, { cabinetId, dimId, segment = 0, locked }) {
     const c = cabinetOf(model, cabinetId);
     const d = c.dims?.find((x) => x.id === dimId) ?? fail('not-found', `Kóta ${dimId} ve skříni není`);
-    const n = dimSegments(c, d)?.length ?? 0;
+    const n = segmentsOf(c, d).length;
     if (segment >= n) fail('not-found', `Kóta ${dimId} nemá úsek ${segment}`);
     const flags = Array.from({ length: n }, (_, i) => (i === segment ? locked : !!d.locked?.[i]));
     const next = { ...d, locked: flags };

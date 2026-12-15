@@ -14,7 +14,7 @@ function commitDim(s: Session, id: string, view: EditorViewKind, l: DimLabel, te
   // Řídicí kóta (A1a): nová délka úseku posune vybraný dílec (jádro cabinet.setDimValue).
   if (t.kind === 'user') {
     const move = pickedBoardOf(id);
-    if (n >= 0 && move)
+    if (n >= 1 && move)
       s.run('cabinet.setDimValue', { cabinetId: id, dimId: t.id, segment: t.segment ?? 0, value: n, move });
     return;
   }

@@ -10,6 +10,7 @@ import {
   NORMAL_AXIS,
   splitBoardAt,
 } from '../../cabinet/face-tool.ts';
+import { dimsAfterSplit } from '../../cabinet/dim-keep.ts';
 import { boardBox, boardFromBox, type LocalBox } from '../../cabinet/frame.ts';
 import { ROLE_NAMES } from '../../cabinet/roles.ts';
 import { nextBoardId } from '../../cabinet/spaces.ts';
@@ -91,7 +92,8 @@ export const cabinetSplitBoard = defineCommand<{
     const got = splitBoardAt(b, axis, at, gap, id);
     if (typeof got === 'string') fail('invalid', got);
     const boards = c.boards.flatMap((x) => (x.id === boardId ? [...got] : [x]));
-    return { model: putCabinet(model, { ...c, boards }), created: [id] };
+    const dims = dimsAfterSplit(c.dims, boardId, axis, id);
+    return { model: putCabinet(model, { ...c, boards, ...(dims && { dims }) }), created: [id] };
   },
 });
 

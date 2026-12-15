@@ -8,6 +8,7 @@ import {
 } from '../../cabinet/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
+import { locksStay } from '../../cabinet/dim-keep.ts';
 import { autoDimKeys } from '../../cabinet/editor-auto-dims.ts';
 import {
   BOX_EDGES,
@@ -164,6 +165,7 @@ export const cabinetSetDim = defineCommand<{
       ...(p.offset !== undefined && { offset: p.offset }),
     };
     checkChain(next.points, next.offset);
+    if (p.points && !locksStay(d.points, next.points)) delete (next as { locked?: unknown }).locked;
     if (p.points || p.anchors) {
       const a = anchorsOf(c, d.view, next.points, p.anchors);
       delete (next as { anchors?: unknown }).anchors;
