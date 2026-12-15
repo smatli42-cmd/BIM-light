@@ -1,4 +1,4 @@
-# BIM-light – Editor 2D, část 2: pojetí, specifikace a etapy (návrh ke schválení)
+# BIM-light – Editor 2D, část 2: pojetí, specifikace a etapy (schváleno 2026-12-15)
 
 Stupeň **Velká věc – návrh** (2026-12-15). Zatím bez kódu. Zadání uživatele k náhledu editoru profilu A3a:
 plné 2D kreslení „jako v AutoCADu“ ve **všech** částech programu (zaoblit, oříznout, prodloužit, tečna,
@@ -13,8 +13,10 @@ služba), 21 (typ = kopie s odkazem na knihovnu), 22 (2D kresba je jedno jádro)
 a skupině anotací), 32 (tloušťka jen číslem pera) a na `standard-rucni-kresleni.md` (pomůcky každé plochy).
 Značení: **[R]** rozhodl uživatel, **(Code)** podle praxe, k potvrzení v části 9.
 
-**Obsah:** v `navrh-editor-2d-1.md`: 1 průzkum praxe · 2 co je dnes v kódu (plochy × co chybí); zde: 3 pojetí · 4 sada nástrojů · 5 data · 6 symboly do
-pohledů · 7 DXF · 8 etapy · 9 Rozhodl Code · 10 později a mimo rozsah · otázka.
+**Obsah:** v `navrh-editor-2d-1.md` 1 průzkum praxe · 2 co je dnes v kódu · 7 import a export DXF; zde
+3 pojetí · 4 sada nástrojů · 5 data · 6 symboly do pohledů · 8 etapy · 9 Rozhodl Code · 10 později a mimo
+rozsah. **Doplnění 2026-12-15** (pokyn uživatele po schválení): tloušťka a barva u čáry (4.5), přepínač
+tlouštěk (4.6), Detail 2D jako etapa ED6b.
 
 ---
 
@@ -23,7 +25,7 @@ pohledů · 7 DXF · 8 etapy · 9 Rozhodl Code · 10 později a mimo rozsah · o
 ### 3.1 Jedna sada nástrojů, dvě místa
 1. **Jedna sada 2D nástrojů** (část 4) v jádře a ve službě `interaction`. Platí **všude, kde je 2D kresba**:
    půdorys, řez a pohled, výkres, **Editor 2D**. Žádná druhá implementace; nástroj, který přibude, je hned
-   všude (hlídač 4.6).
+   všude (hlídač 4.7).
 2. **Editor 2D** = samostatné okno pro kresbu, která není „ve výkrese“, ale je **definicí** (blokem):
    symbol do pohledů, profil, půdorysná značka typu předmětu, razítko, později grafika na dílci (A6).
    V půdorysu a řezu se kreslí přímo jako dnes; Editor 2D se otevře, když se upravuje definice.
@@ -42,13 +44,13 @@ pohledů · 7 DXF · 8 etapy · 9 Rozhodl Code · 10 později a mimo rozsah · o
 │C │ D Info box │                                                                │ Blok         │
 │╱ │ nástroj /  │                plocha (mm, osa y nahoru)                       │ název, účel  │
 │⌒ │ výběr:     │                        ⊕ bod vložení                           │ jednotky     │
-│○ │ pero, typ, │                                                                │ výstup       │
-│▭ │ role čáry  │                                                                │ (náhled 3D / │
+│○ │ barva, typ │                                                                │ výstup       │
+│▭ │ tloušťka   │                                                                │ (náhled 3D / │
 │⬡ │            │                                                                │ v pohledu)   │
 │⊾ │            │                                                                │ hladiny DXF  │
 ├──┴────────────┴────────────────────────────────────────────────────────────────┴──────────────┤
 │ Příkaz: ZAOBLIT  Vyber první objekt nebo [Poloměr 10 / Křivka / Bez oříznutí / Opakovaně]:    │
-│ G  přichycení F3 · ortho F8 · polární 15° F10 · vodítka F11 · rastr F7 · krok 1 mm · pero 2   │
+│ G  přichycení F3 · ortho F8 · polární 15° F10 · vodítka F11 · rastr F7 · krok 1 mm · 0,25 mm  │
 └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -70,6 +72,7 @@ pohledů · 7 DXF · 8 etapy · 9 Rozhodl Code · 10 později a mimo rozsah · o
 | **Profil** | knihovna Profily, profil tyče / dílce | model (mm průřezu) | uzavřený obrys a otvory (role Obrys) + bod vložení (osa tažení) + řídicí kóty | obrys uzavřený, bez křížení (Revit) |
 | **Značka typu předmětu** | typ předmětu › podrobnost | model, natahovací (P2: z velikosti nakreslení na rozměr kusu) | kresba podle rolí (obrys, vnitřní, zakrytá, výplň) pro podrobnost | – |
 | **Razítko** | výkres › razítko, knihovna razítek | papír | kresba, pole (texty s údaji projektu), logo, kotva v rohu | – |
+| **Detail 2D** (ED6b) | Pohledy › Nový detail 2D, import DXF | model, vlastní měřítko pohledu | celá kresba jako pohled, který jde na výkres | – |
 | *Grafika na dílci* (A6) | dílec skříně | model (plocha dílce) | kresba na ploše dílce | uvnitř dílce |
 
 Účel určuje jen **výstup a kontrolu**; nástroje jsou vždy všechny (uživatel: „musím být schopný nakreslit
@@ -160,13 +163,35 @@ trackerem a číslem (standard 2.4), jedna akce = jeden krok Zpět.
 - **F3 / F7 / F8 / F10 / F11** přepínají přichycení, rastr, ortho, polární úhly, vodítka – v Editoru 2D
   i v celém programu (spodní lišta G je dnes má jen myší).
 
-### 4.5 Role čar v bloku
-Každá kresba v bloku má **roli** (Revit podkategorie v rodině): Obrys, Vnitřní, Zakrytá, Výplň, Pomocná
-(netiskne se), Text. Vzhled role určí funkce grafiky z kategorie, do které blok vkládám (značka předmětu má
-pera předmětů, symbol pera anotací) – pero položky se použije, jen když je zadané (AutoCAD ByBlock / ByLayer).
-Tím se dodrží základy 11 a 32 (žádná pevná tloušťka v bloku).
+### 4.5 Tloušťka a barva u čáry [R 2026-12-15]
+Pokyn uživatele: kreslit tak, jak to bude na výkrese – „vyberu tloušťku čáry a barvu a kreslím“, ne
+nastavování per a tiskových stylů jako v AutoCADu. Platí pro 2D kresbu všude (půdorys, řez, výkres, razítko,
+Editor 2D, symboly, detaily).
+- V info boxu nástroje i vybrané kresby je **Tloušťka** jako seznam v mm s náhledem čáry: 0,13 · 0,18 · 0,25 ·
+  0,35 · 0,5 · 0,7 · 1,0 (řada ISO 128) a **Barva** (paleta + vlastní), pod tím typ čáry. Slovo „pero“ uživatel
+  u 2D kresby nevidí. Nový tvar bere naposledy použitou tloušťku a barvu (Archicad); poprvé 0,25 mm černá.
+- Uvnitř se dál ukládá **číslo pera = pozice tloušťky v řadě ISO** (výchozí tabulka per je ISO 128, stejná ve
+  všech měřítcích), takže základ 32 platí a export DXF / PDF bere totéž číslo. Kdyby kancelář tabulku per
+  upravila, seznam ukáže mm podle ní. Barva je přímo u položky (`DraftItem.color`, dnes „vlastní barva“ jako
+  výjimka – stane se běžnou volbou).
+- Volba **Podle stylu** (dnešní chování: tloušťka a barva z kategorie Kresba 2D) zůstane v seznamu jako
+  poslední, pro kresbu, kterou má řídit styl (`pen: null`, formát dat v ED2).
+- Styl pohledu, pravidla a přepisy smějí ruční kresbu **jen přepsat** (např. Studie vše šedě). Funkce grafiky
+  (základ 11) bere tloušťku a barvu kresby jako patro „vlastní grafika prvku“ (STAV-kresba-2d, Rozhodl Code 4)
+  a umí říct proč. Barevně / černobíle je volba tisku (PDF), ne kresby.
+- Vložený symbol a detail kreslí čáry tak, jak byly nakresleny. **Role čar** (Obrys, Vnitřní, Zakrytá, Výplň,
+  Pomocná, Text – Revit podkategorie) jsou jen **volitelná pomůcka**: Pomocná se netiskne; Podle vložení
+  (AutoCAD ByBlock) vezme tloušťku a barvu z místa vložení (značka předmětu podle stylu předmětů). Kresba
+  bez role se kreslí přesně podle své tloušťky a barvy.
 
-### 4.6 Hlídač „všude stejně“
+### 4.6 Zobrazit / skrýt tloušťky čar
+- **Už existuje** přepínač **Skutečná tloušťka čar** ve spodní liště G (`session.screen.trueWeight`, ikona
+  `line-weight`; vypnuto = všechny čáry vlasové – Revit Tenké čáry, AutoCAD LWT). Je jeden pro celý program
+  a dnes ho respektuje půdorys, výkres a razítko.
+- **Doplní se (ED2):** okno řezu a pohledu (`ui/section/section-paint.ts` přepínač dnes nepředává), výkres
+  obkladu a Editor 2D (tlačítko i ve spodní liště okna). Tisk má vždy skutečné tloušťky.
+
+### 4.7 Hlídač „všude stejně“
 Rozšíření `tools/kresleni-plochy.test.mjs`: každý hostitel 2D kresby (půdorys, řez, výkres, razítko,
 Editor 2D) musí nabízet **celou sadu** z jednoho seznamu `DRAFT_TOOLSET` (nástroje kreslení, úprav a kót).
 Plocha, která nějaký nástroj nemá, test shodí s odkazem sem. Výjimky jen v JSON se souhlasem uživatele.
@@ -181,7 +206,8 @@ Ve vývojové fázi bez migrací, jen `SCHEMA_VERSION` +1 v etapě, která form�
   AutoCAD BLOCK). Pole: `id`, `name`, `purpose` ('symbol' | 'profile' | 'itemSymbol' | 'titleBlock' |
   'boardGraphic'), `units` ('paper' | 'model'), `base` (bod vložení), `hotspots?` (body přichycení), `dims?`
   (kóty bloku), `source?` (odkaz na knihovnu, základ 21).
-- **Kresba bloku** = obyčejné `DraftItem` s vlastníkem `{ kind: 'block', blockId }` a volitelnou `role`.
+- **Kresba bloku** = obyčejné `DraftItem` s vlastníkem `{ kind: 'block', blockId }`, vlastní tloušťkou
+  (pero) a barvou a volitelnou `role` (4.5). `pen: null` = Podle stylu.
   Jedna kresba, jedno jádro: všechny nástroje fungují bez úprav, protože kreslí `DraftItem`.
 - **Razítko** zůstane `TitleBlock` s vlastníkem `titleBlock` (už dnes jsou jeho čáry 2D kresba) – Editor 2D
   ho otevře jako blok s účelem Razítko; `BlockDim` razítka se stane obecnou kótou bloku.
@@ -222,47 +248,7 @@ zrcadlení, měřítko, skupina anotací (základ 28), zámek, hodnoty polí.
 
 ## 7. Import a export DXF
 
-### 7.1 Čtečka – vlastní, ne knihovna
-- Prověřené knihovny: `dxf-parser` (MIT, „většina 2D entit“, podle Snyk bez nových verzí přes 12 měsíců),
-  `dxf` (MIT), `@dxfjs/parser` (HATCH zatím nemá). Licence by vyhověla, ale žádná neřeší vše, co
-  potřebujeme (souřadnice OCS u zrcadlených oblouků, kódová stránka 1250 ve starých českých souborech,
-  šrafy, vnořené bloky), a přidaly by závislost do jádra.
-- **Rozhodl Code: vlastní čtečka** v jádře `packages/core/src/dxf/` (ASCII DXF je jednoduchý seznam dvojic
-  „kód skupiny – hodnota“). Malé soubory: tokeny, hlavička, tabulky (hladiny, typy čar), bloky, entity,
-  převod na kresbu. Jádro dostane text; soubor čte aplikace přes `Platform` (základ 13).
-- **Nepodporujeme:** binární DXF a **DWG** (uzavřený formát; jediné svobodné čtečky jsou GPL – do
-  programu nejdou). Uživateli hláška „Ulož výkres jako DXF“.
-
-### 7.2 Co se načte
-| Entita | Převod | Poznámka |
-|---|---|---|
-| LINE, LWPOLYLINE, POLYLINE (2D) | čára, křivka (vyboulení se převezme 1 : 1) | šířka křivky se ignoruje (hlášení) |
-| ARC, CIRCLE, ELLIPSE | oblouk, kružnice, elipsa | OCS: výtažení (0, 0, −1) = zrcadlení |
-| SPLINE | volná křivka (body proložení), jinak rozložení na křivku | |
-| TEXT, MTEXT, ATTRIB, ATTDEF | text (MTEXT bez formátování, `\P` = nový řádek, `%%c` Ø, `%%d` °, `%%p` ±) | výška → mm na papíře podle měřítka importu |
-| HATCH, SOLID | šrafa (obrysy z úseků čar / oblouků / elips); vzor ANSI31 ap. → nejbližší šrafa knihovny, SOLID → výplň | ostrůvky z vnitřních obrysů |
-| INSERT + BLOCK | vnořené bloky se **rozloží** do kresby (výchozí), nebo volbou „bloky jako symboly“ | MINSERT jako pole |
-| DIMENSION, LEADER, MLEADER | rozloží se na čáry a texty (kóta neasociativní) | |
-| POINT, 3D entity, IMAGE, OLE | přeskočí se | v hlášení počet po druzích |
-
-### 7.3 Dialog importu
-- **Kam:** do otevřeného Editoru 2D (do bloku), jako **nový symbol**, nebo do půdorysu / řezu / výkresu
-  jako 2D kresba (podklad k obkreslení).
-- **Jednotky:** z hlavičky `$INSUNITS` (mm, cm, m, palce); chybí-li, odhad podle rozměru výkresu a volba
-  uživatele. Bod vložení: počátek DXF, střed nebo levý dolní roh.
-- **Hladiny → pera:** tabulka hladina × pero × typ čáry × role × importovat ano / ne. Výchozí pero z tloušťky
-  čáry hladiny (kód 370 → nejbližší pero ISO 128), jinak z barvy (tabulka ACI → pero jako tiskový styl CTB).
-  Nastavení se uloží jako přenositelný JSON (základ 31) a příště se nabídne.
-- **Kódování:** `$DWGCODEPAGE` (ANSI_1250 → windows-1250), od verze 2007 UTF-8.
-- **Hlášení:** „Načteno 1 234 položek, 12 přeskočeno (3DSOLID 10, IMAGE 2)“; volba Smazat duplicity.
-- Celý import = **jeden krok Zpět**, příkaz `dxf.import` (AI dostane stejný výsledek; most MCP přečte soubor
-  z cesty).
-
-### 7.4 Export
-- Z Editoru 2D (blok) a později z pohledu a výkresu: DXF **AC1015 (AutoCAD 2000)** – nejstarší verze s
-  LWPOLYLINE a HATCH, otevře ji každý program. Hladiny podle rolí a pera, tloušťky z tabulky per, texty
-  s `\U+XXXX` (čeština bez kódových stránek). Vlastní zapisovač ve stejné složce (`dxf/write.ts`).
-- Export celých pohledů a výkresů patří k exportu PDF (po nábytku); tady jen blok (ED9).
+Podrobně v `navrh-editor-2d-1.md`, část 7 (čtečka, podporované entity, dialog importu, export).
 
 ---
 
@@ -278,16 +264,17 @@ a krokem ve scénáři AI. Odhady jsou dny práce Code.
 | Etapa | Obsah | Formát | Odhad | Souběžně s |
 |---|---|---|---|---|
 | **ED1** | úpravy: odsadit, zaoblit, zkosit, rozdělit, spojit, rozložit, měřítko, protáhnout, polární pole a mřížka, reference u otočit / měřítka, kopírovat vlastnosti, měřit – v půdorysu, řezu, výkrese a razítku | ne | 3 dny | ED2 |
-| **ED2** | okno Editor 2D, blok (`model.blocks`), bod vložení + úchop + kóta k němu, příkazový řádek, F-klávesy, Vytvořit blok z výběru, účel Symbol | ano | 3 dny | ED1 |
+| **ED2** | okno Editor 2D, blok (`model.blocks`), bod vložení + úchop + kóta k němu, příkazový řádek, F-klávesy, Vytvořit blok z výběru, účel Symbol; **tloušťka v mm a barva u čáry** všude, přepínač tlouštěk i v řezu a Editoru 2D | ano | 3 dny | ED1 |
 | **ED3** | kreslení a úchopy: oblouky (všechny metody, tečný samostatně), kružnice 2 body / TTR / TTT, tečna–tečna, obdélník s natočením a rohy, mnohoúhelník, elipsa, volná křivka, pomocná přímka, šrafa klikem do oblasti a ostrůvky, víceřádkový a natočený text, úchopy prodloužení / rovnoběžně / od bodu / střed mezi body / těžiště, úchop středu úseku a vyboulení | ano | 3–4 dny | – |
 | **ED4** | kóty: zarovnaná, poloměr, průměr, úhel (čáry, 3 body), délka oblouku, řetězová a od základny – všude; kóty k bodu vložení všech druhů | ne | 2 dny | ED6 |
 | **ED5** | profil v Editoru 2D (A3a předělaný): kreslený profil = blok, odvozený obrys s kontrolou, řídicí kóty všech druhů, šablony a profil tyče z A3a, ikona Profil, sekce Knihovna 2D | ano | 2–3 dny | – |
 | **ED6** | symboly do pohledů: `SymbolInstance`, nástroj Symbol, papír / model, rozložit, body přichycení (hotspoty), maskovací plocha, výchozí knihovna | ano | 3 dny | ED4 |
+| **ED6b** | **Detail 2D** (kreslicí pohled): pohled bez 3D modelu s vlastním měřítkem, kreslí se v Editoru 2D, v seznamu pohledů, na výkres jako každý pohled; import DXF do něj od ED8 | ano | 2–3 dny | – |
 | **ED7** | značka typu předmětu a razítko v Editoru 2D: role čar, natahovací značka, pole razítka jako atributy; zrušení `SymbolCanvas` a vlastní plochy razítka (výjimka RK5 a část RK1 ze standardu zmizí) | ano | 2–3 dny | – |
 | **ED8** | import DXF: čtečka, dialog (kam, jednotky, hladiny → pera), hlášení, smazat duplicity | ne | 3 dny | – |
 | **ED9** | export DXF bloku (AC1015) | ne | 1 den | – |
 
-Celkem asi 22–25 dní. ED1 + ED2 souběžně ve dvou sessions (jiné soubory: ED1 jádro `drafting/ops` a nástroje,
+Celkem asi 25–28 dní. ED1 + ED2 souběžně ve dvou sessions (jiné soubory: ED1 jádro `drafting/ops` a nástroje,
 ED2 nové `block/` a `ui/editor2d/`); ED4 a ED6 také. Profil (ED5) je první, co uživatel uvidí jako náhradu
 A3a; po ED5 se pokračuje atypem A3b.
 
@@ -302,7 +289,7 @@ A3a; po ED5 se pokračuje atypem A3b.
 7. Spojit 4 čáry, které na sebe navazují → uzavřená křivka; Rozložit ji → zase 4 čáry.
 8. Měřítko s referencí: úsečka 2 400, „nová délka“ 3 000 → celý výběr × 1,25.
 9. Polární pole 6 kopií kolem středu → kopie po 60° (otočené).
-10. Totéž v řezu, na výkrese a v razítku (hlídač 4.6).
+10. Totéž v řezu, na výkrese a v razítku (hlídač 4.7).
 
 **Soubory:** jádro `packages/core/src/drafting/ops/` (offset, fillet, chamfer, break, join, explode, stretch,
 measure), `transform/` (měřítko pro kresbu), `commands/draft/ops-*.ts`, `commands/edit/` (selection.scale,
@@ -324,12 +311,16 @@ selection.stretch, polární pole); web `interaction/tools/commands/` (nové ná
 4. V půdorysu vybrat kresbu → Vytvořit blok z výběru → bod vložení klikem → vznikne symbol, kresba v
    půdorysu zůstane (vložení až v ED6).
 5. Okno nad 8 m dlouhou kresbou recepce: celek i detail 1 mm čitelný (zoom 0,02–200 px/mm).
+6. Čára s tloušťkou 0,5 mm a červenou barvou z info boxu → tak vypadá v Editoru 2D, v půdorysu i na výkrese;
+   styl s pravidlem „vše šedě“ ji přebarví a funkce grafiky řekne proč; „Podle stylu“ vrátí dnešní chování.
+7. Přepínač Skutečná tloušťka čar vypnutý → vlasové čáry v půdorysu, řezu, na výkrese i v Editoru 2D.
 
 **Soubory:** jádro `packages/core/src/block/` (types, base, dims, commands `commands/block/`), `drafting/types.ts`
 (vlastník `block`, role), `model/types.ts` (+ `blocks`, SCHEMA +1); web `ui/editor2d/` (okno, paleta, příkazový
 řádek, spodní lišta), `interaction/editor2d-host.ts` (hostitel plochy: mm bloku, osa y nahoru – vyroste z plochy tvarů A3a
 `interaction/shape-surface/`: `ShapeViewport`, motor 2D kresby, výběr, tah vrcholu, kóta, bod vložení), registr nástrojů
-(`alias`), `keys/key-table.ts` (F-klávesy).
+(`alias`), `keys/key-table.ts` (F-klávesy), `ui/infobox/DraftFields.tsx` (tloušťka v mm a barva místo
+pera), `ui/section/section-paint.ts` (přepínač tlouštěk).
 **AI:** `block.create {name, purpose, units}`, `block.update`, `block.duplicate`, `block.delete`,
 `block.setBase`, `block.fromSelection {ids, base}`, `block.addDim`, `block.setDimValue`, `editor2d.open
 {blockId}`; dotazy `block.list`, `block.get` (kresba, kóty s hodnotou, kontrola).
@@ -384,6 +375,27 @@ jen plovoucí okno profilu, `ui/shape-editor/` a rozhraní `ShapeDoc` (nahradí 
 `transform/movers-symbol.ts`, `commands/symbol/`, web `interaction/tools/symbol-tool.ts`, Knihovna 2D.
 **AI:** `symbol.place {blockId, owner, at, angleDeg, scale, mirror}`, `symbol.update`, `symbol.explode`.
 
+### ED6b – Detail 2D (kreslicí pohled) [R 2026-12-15]
+Pokyn uživatele: výkresy nakreslené nebo naimportované ve 2D dát do pohledu a pak na výkres, protože ve 3D to
+nemá smysl (Revit kreslicí pohled, Archicad nezávislý detail). Zařazeno hned za symboly, ať detail může
+symboly použít; import DXF do detailu přibude s ED8 bez další práce.
+- **Data:** pohled druhu **detail** (název, číslo, měřítko, styl) s obsahem = blok účelu Detail (jednotky model).
+  Nový zdroj výkresu `detail` vedle `view | section | roomElevation | schedule` (`sheet/types.ts`).
+- **Kreslení** v Editoru 2D se všemi nástroji, tloušťkami a barvami (4.5), kótami, šrafami, texty a symboly;
+  texty a značky mají velikost na papíře (základ 29), měřítko mění jen tloušťky čar podle tabulky.
+- **Obsah › Pohledy:** skupina **Detaily 2D**, Nový detail 2D, dvojklik otevře Editor 2D; na výkres přetažením
+  nebo `sheet.place` jako každý pohled (ořez, popis pohledu s číslem a názvem detailu).
+
+**Akceptační příklady**
+1. Nový detail „D1 Napojení parapetu“ 1 : 5 – čáry 0,5 a 0,18 mm, šrafa izolace, text 2,5 mm, kóty → na výkres
+   A3 vedle řezu; na papíře text 2,5 mm, čáry v nakreslených tloušťkách.
+2. Měřítko detailu 1 : 5 → 1 : 10: kresba na výkrese poloviční, text a značky stejně velké.
+3. Detail je v seznamu pohledů; smazání detailu umístěného na výkrese se zeptá jako u pohledu.
+4. Symbol (ED6) vložený do detailu; po ED8 Import DXF › Nový detail 2D.
+**Soubory:** `view/` (druh detail), `block/`, `sheet/source.ts`, `sheet/types.ts`, `commands/view/`, web strom
+pohledů a Editor 2D. **AI:** `view.createDetail {name, scale}` (pohled i blok), kresba `draft.*` a `symbol.place`
+s vlastníkem bloku detailu, `sheet.place {source: {kind: 'detail', id}}`.
+
 ### ED7 – Značka předmětu a razítko
 **Akceptační příklady**
 1. Typ předmětu › Značka › Upravit v Editoru 2D (podrobnost Střední) → kreslí se všemi nástroji; kus
@@ -431,12 +443,14 @@ units, layers}`; most MCP `dxf_import {path}`.
    parametry s názvem) až později (část 10).
 6. **Odsadit** dělá ostré rohy (AutoCAD výchozí), volba zaoblené; **Zaoblit** si pamatuje poslední poloměr;
    R 0 = ostrý roh; text se při zrcadlení nezrcadlí.
-7. **Role čar** v bloku (Obrys, Vnitřní, Zakrytá, Výplň, Pomocná, Text) místo pevných per; pero položky jen
-   když je zadané (ByBlock).
+7. **Tloušťka a barva u čáry** [R 2026-12-15, pokyn uživatele]: v 2D kresbě se volí tloušťka v mm (ISO 128)
+   a barva, ne pero; uloží se číslo pera = tloušťka ISO (základ 32) a barva u položky. Styl pohledu smí kresbu
+   jen přepsat; „Podle stylu“ jen volbou. Role čar jsou volitelná pomůcka (Pomocná se netiskne, Podle vložení
+   = AutoCAD ByBlock). Přepínač Skutečná tloušťka čar platí všude včetně řezu a Editoru 2D.
 8. **Symbol papír / model** (Revit obecná poznámka / detailní komponenta); Rozložit symbol povolené.
 9. **Vlastní čtečka i zapisovač DXF** v jádře; DWG a binární DXF ne. Vnořené bloky se při importu rozkládají,
    volbou zůstanou jako symboly. Export AC1015.
-10. **A3a nejde na web samostatně** – jádro profilů a šablon se převezme do ED5, plocha malých tvarů se
+10. **A3a nejde na web samostatně** [R 2026-12-15] – jádro profilů a šablon se převezme do ED5, plocha malých tvarů se
     rozšíří na hostitele Editoru 2D (ED2), převod značky do ED7; zahodí se jen plovoucí okno a `ShapeDoc`
     (uživatel by jinak schvaloval dvakrát a malé okno by žilo do ED5).
 11. **Ikona Profil** = průřez lišty s drážkou a křížkem bodu vložení; profily zůstanou v pravém panelu jako
@@ -445,7 +459,7 @@ units, layers}`; most MCP `dxf_import {path}`.
     kružnice se bere bližší kliknutí.
 13. **Elipsa a volná křivka jsou nové tvary** kresby (export DXF je zachová), mnohoúhelník a obdélník
     zůstanou uzavřenou křivkou.
-14. **Hlídač celé sady** (4.6): každá plocha s 2D kresbou nabízí všechny nástroje ze společného seznamu.
+14. **Hlídač celé sady** (4.7): každá plocha s 2D kresbou nabízí všechny nástroje ze společného seznamu.
 15. Po schválení se do `standard-rucni-kresleni.md` doplní odkaz na sadu nástrojů (část 4 tohoto návrhu)
     a etapy RK1 (razítko) a RK5 (značka) se přesunou do ED7 – změna dokumentu jen na pokyn uživatele.
 
@@ -457,7 +471,6 @@ units, layers}`; most MCP `dxf_import {path}`.
   nechat projít revizí“) – samostatná velká věc: rozložení lišt a panelů, kde jsou knihovny, zkratky,
   příkazový řádek i v půdorysu. Až po nábytku, s průzkumem a screenshoty (pravidlo Arditu).
 - Parametrické vazby a pojmenované parametry bloku (Revit, dynamické bloky AutoCADu), viditelnost částí.
-- **Detail 2D** (Revit kreslicí pohled): samostatný 2D výkres detailu na list – stejný Editor 2D, účel Detail.
 - Elektro značky (`katalog-elektro.md`) jako symboly s účelem; grafika na dílci (A6) – účel připravený v ED2.
 - Podklad DXF / PDF jako externí reference (nenačtený do modelu), Lengthen, Revcloud, Divide, Overkill
   v plné šíři, tabulky v razítku.
@@ -465,5 +478,5 @@ units, layers}`; most MCP `dxf_import {path}`.
 
 ---
 
-**Otázka k rozhodnutí:** Souhlasíš, že editor profilu A3a nepůjde na web samostatně a profil se postaví
-znovu v Editoru 2D jako etapa ED5 (hned po ED1 + ED2, které poběží souběžně)?
+**Schváleno uživatelem 2026-12-15** („jinak souhlasím“) s doplněním 4.5, 4.6 a ED6b; A3a nepůjde na web
+samostatně, profil se postaví jako ED5 [R]. Ostatní body části 9 čekají na potvrzení.

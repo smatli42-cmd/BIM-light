@@ -1,14 +1,15 @@
-# BIM-light – Editor 2D, část 1: průzkum praxe a stav kódu
+# BIM-light – Editor 2D, část 1: průzkum praxe, stav kódu a DXF
 
-Návrh ke schválení (2026-12-15), stupeň **Velká věc – návrh**. Pojetí, sada nástrojů, data, symboly, DXF,
-etapy a Rozhodl Code jsou v `navrh-editor-2d-2.md`. Tato část je podklad: co dělají AutoCAD, Revit,
+Návrh ke schválení (2026-12-15), stupeň **Velká věc – návrh**. Pojetí, sada nástrojů, data, symboly,
+etapy a Rozhodl Code jsou v `navrh-editor-2d-2.md`; import a export DXF (část 7) je kvůli velikosti na konci
+tohoto souboru. Tato část je podklad: co dělají AutoCAD, Revit,
 Archicad a LibreCAD a co z toho dnes BIM-light umí na které ploše.
 
 ## 1. Průzkum praxe
 
 Zdroje: nápověda AutoCAD LT a Revit (help.autodesk.com), Archicad (help.graphisoft.com), LibreCAD
 (docs.librecad.org) – z obecné znalosti těchto programů, bez nového ověření na webu; čtečky DXF ověřené
-vyhledáním (`-2`, část 7). DraftSight se chová jako AutoCAD (stejné příkazy i zkratky), proto zvlášť není.
+vyhledáním (část 7 níže). DraftSight se chová jako AutoCAD (stejné příkazy i zkratky), proto zvlášť není.
 
 ### 1.1 Jak programy řeší „okno pro 2D“
 
@@ -163,3 +164,50 @@ určitě větší“]. **Nejčastější díry:** odsadit, zaoblit, zkosit, rozd
 chybí všude; editory (razítko, značka, profil) nemají ani oříznout / prodloužit; kóta kruhu a úhlu jen
 v půdorysu nebo nikde; bod vložení nejde kótovat.
 
+
+---
+
+## 7. Import a export DXF
+
+### 7.1 Čtečka – vlastní, ne knihovna
+- Prověřené knihovny: `dxf-parser` (MIT, „většina 2D entit“, podle Snyk bez nových verzí přes 12 měsíců),
+  `dxf` (MIT), `@dxfjs/parser` (HATCH zatím nemá). Licence by vyhověla, ale žádná neřeší vše, co
+  potřebujeme (souřadnice OCS u zrcadlených oblouků, kódová stránka 1250 ve starých českých souborech,
+  šrafy, vnořené bloky), a přidaly by závislost do jádra.
+- **Rozhodl Code: vlastní čtečka** v jádře `packages/core/src/dxf/` (ASCII DXF je jednoduchý seznam dvojic
+  „kód skupiny – hodnota“). Malé soubory: tokeny, hlavička, tabulky (hladiny, typy čar), bloky, entity,
+  převod na kresbu. Jádro dostane text; soubor čte aplikace přes `Platform` (základ 13).
+- **Nepodporujeme:** binární DXF a **DWG** (uzavřený formát; jediné svobodné čtečky jsou GPL – do
+  programu nejdou). Uživateli hláška „Ulož výkres jako DXF“.
+
+### 7.2 Co se načte
+| Entita | Převod | Poznámka |
+|---|---|---|
+| LINE, LWPOLYLINE, POLYLINE (2D) | čára, křivka (vyboulení se převezme 1 : 1) | šířka křivky se ignoruje (hlášení) |
+| ARC, CIRCLE, ELLIPSE | oblouk, kružnice, elipsa | OCS: výtažení (0, 0, −1) = zrcadlení |
+| SPLINE | volná křivka (body proložení), jinak rozložení na křivku | |
+| TEXT, MTEXT, ATTRIB, ATTDEF | text (MTEXT bez formátování, `\P` = nový řádek, `%%c` Ø, `%%d` °, `%%p` ±) | výška → mm na papíře podle měřítka importu |
+| HATCH, SOLID | šrafa (obrysy z úseků čar / oblouků / elips); vzor ANSI31 ap. → nejbližší šrafa knihovny, SOLID → výplň | ostrůvky z vnitřních obrysů |
+| INSERT + BLOCK | vnořené bloky se **rozloží** do kresby (výchozí), nebo volbou „bloky jako symboly“ | MINSERT jako pole |
+| DIMENSION, LEADER, MLEADER | rozloží se na čáry a texty (kóta neasociativní) | |
+| POINT, 3D entity, IMAGE, OLE | přeskočí se | v hlášení počet po druzích |
+
+### 7.3 Dialog importu
+- **Kam:** do otevřeného Editoru 2D (do bloku), jako **nový symbol**, nebo do půdorysu / řezu / výkresu
+  jako 2D kresba (podklad k obkreslení).
+- **Jednotky:** z hlavičky `$INSUNITS` (mm, cm, m, palce); chybí-li, odhad podle rozměru výkresu a volba
+  uživatele. Bod vložení: počátek DXF, střed nebo levý dolní roh.
+- **Hladiny → tloušťky a barvy:** tabulka hladina × tloušťka (mm) × barva × typ čáry × importovat ano / ne.
+  Tloušťka z hladiny nebo entity (kód 370 → nejbližší ISO 128), jinak z barvy (ACI → tloušťka jako tiskový
+  styl CTB); barva z DXF (ACI / true color) nebo černá.
+  Nastavení se uloží jako přenositelný JSON (základ 31) a příště se nabídne.
+- **Kódování:** `$DWGCODEPAGE` (ANSI_1250 → windows-1250), od verze 2007 UTF-8.
+- **Hlášení:** „Načteno 1 234 položek, 12 přeskočeno (3DSOLID 10, IMAGE 2)“; volba Smazat duplicity.
+- Celý import = **jeden krok Zpět**, příkaz `dxf.import` (AI dostane stejný výsledek; most MCP přečte soubor
+  z cesty).
+
+### 7.4 Export
+- Z Editoru 2D (blok) a později z pohledu a výkresu: DXF **AC1015 (AutoCAD 2000)** – nejstarší verze s
+  LWPOLYLINE a HATCH, otevře ji každý program. Hladiny podle rolí a pera, tloušťky z tabulky per, texty
+  s `\U+XXXX` (čeština bez kódových stránek). Vlastní zapisovač ve stejné složce (`dxf/write.ts`).
+- Export celých pohledů a výkresů patří k exportu PDF (po nábytku); tady jen blok (ED9).
