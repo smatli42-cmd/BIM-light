@@ -86,7 +86,7 @@ export type ToolId =
   | 'draftGrid'
   | 'draftMatch'
   | 'draftMeasure'
-  // Kreslení a kóty 2D (ED3, ED4): stejný motor úprav, přepínač ed34.
+  // Kreslení a kóty 2D (ED3, ED4): stejný motor úprav.
   | 'draftArcTangent'
   | 'draftCircleTTR'
   | 'draftLineTT'

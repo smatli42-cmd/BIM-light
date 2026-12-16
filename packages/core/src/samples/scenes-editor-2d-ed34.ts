@@ -26,7 +26,7 @@ export const EDITOR_2D_ED34_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-16',
   description:
-    'Kreslení a kóty 2D jako v CAD programech (přepínač ed34): tečny (TAN, TTR, ARCT), mnohoúhelník (POL), ' +
+    'Kreslení a kóty 2D jako v CAD programech: tečny (TAN, TTR, ARCT), mnohoúhelník (POL), ' +
     'elipsa (EL), křivka (SPL), šrafa klikem do oblasti (BH, ostrůvky samy), Přesunout / Kopírovat / ' +
     'Zrcadlit (M, CO, MI) a kóty poloměru, průměru, úhlu a délky oblouku (DRA, DDI, DAN, DAR) a Hodnota kóty (DV) – nová hodnota změní tvar. Zkratku ' +
     'napiš do příkazového řádku, nebo vyber tlačítko v liště. Každé stanoviště má popis; řez A a výkres mají ' +

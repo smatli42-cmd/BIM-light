@@ -33,15 +33,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
-    name: 'ed34',
-    description:
-      'Editor 2D ED3 a ED4: tečný oblouk, kružnice TTR, tečna – tečna, mnohoúhelník, elipsa, volná křivka, ' +
-      'šrafa klikem do oblasti, přesunout / kopírovat / zrcadlit (M, CO, MI) a kóty poloměru, průměru, úhlu, ' +
-      'délky oblouku a zarovnaná',
-    owner: 'editor-2d-ed34',
-    until: '2026-12-31',
-  },
-  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',

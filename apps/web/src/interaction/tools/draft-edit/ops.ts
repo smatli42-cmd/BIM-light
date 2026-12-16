@@ -21,7 +21,7 @@ export const EDIT_OPS: Readonly<Partial<Record<ToolId, EditOp>>> & { draftMeasur
   draftGrid: GRID,
   draftMatch: MATCH,
   draftMeasure: MEASURE,
-  // ED3, ED4 (přepínač ed34).
+  // ED3, ED4.
   draftArcTangent: ARC_TANGENT,
   draftCircleTTR: CIRCLE_TTR,
   draftLineTT: LINE_TT,

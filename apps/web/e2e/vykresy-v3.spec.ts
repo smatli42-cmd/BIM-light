@@ -125,7 +125,8 @@ test(`${T}: text na výkrese nástrojem Text, Delete a Zpět; legenda na půdory
   expect(await sheetTexts()).toEqual(['Rozměry ověřit na stavbě.']);
 
   await page.getByTestId('sheet-tool-draftText').click();
-  const p = await paperPoint(page, 40, 30);
+  // Bod vpravo od svislé lišty nástrojů (s kreslením a kótami ED3 / ED4 přeteče do druhého sloupce).
+  const p = await paperPoint(page, 90, 30);
   await page.mouse.click(p.x, p.y);
   await page.getByTestId('value-edit').fill('Poznámka V3');
   await page.getByTestId('value-edit').press('Enter');
@@ -135,7 +136,7 @@ test(`${T}: text na výkrese nástrojem Text, Delete a Zpět; legenda na půdory
   // Výběr textu klikem, Delete smaže, Ctrl+Z vrátí.
   await page.getByTestId('sheet-tool-select').click();
   // Klik do textu (vložný bod je vlevo na středu velkých písmen; výška písma 2,5 mm).
-  const q = await paperPoint(page, 43, 30);
+  const q = await paperPoint(page, 93, 30);
   await page.mouse.click(q.x, q.y);
   await page.getByTestId('sheet-canvas').focus();
   await page.keyboard.press('Delete');

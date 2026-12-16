@@ -64,6 +64,9 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
     { tool: 'draftText', icon: 'draft-text', label: 'Text' },
     { tool: 'draftLabel', icon: 'draft-label', label: 'Popiska' },
   ],
+  // Kreslení, šrafa klikem a kóty 2D (ED3, ED4): nástroje motoru úprav, v paletě u 2D kresby (lišta B zůstane
+  // úpravám, ať se nezalomí).
+  DRAFT_EDIT_TOOLS.filter((d) => d.group && d.group !== 'edit'),
 ];
 
 /** Úpravy výběru v liště příkazů nahoře (koncepce rozhraní, část 2 B). */
@@ -85,8 +88,9 @@ export const EDITS: readonly (readonly ToolDef[])[] = [
     { tool: 'split', icon: 'split', command: 'wall.split' },
     { tool: 'demolish', icon: 'demolish', command: 'wall.demolishPart' },
   ],
-  // Úpravy 2D kresby (ED1, přepínač ed1): stejná sada jako v řezu, na výkrese a v razítku (DraftEditBar).
-  DRAFT_EDIT_TOOLS,
+  // Úpravy 2D kresby (ED1, ED3 Přesunout / Kopírovat / Zrcadlit): stejná sada jako v řezu, na výkrese
+  // a v razítku (DraftEditBar); kreslení a kóty ED3 / ED4 jsou v paletě.
+  DRAFT_EDIT_TOOLS.filter((d) => !d.group || d.group === 'edit'),
 ];
 
 export function describeTool(s: Session, d: ToolDef) {

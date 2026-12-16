@@ -290,3 +290,22 @@
   width: 100%;
   text-align: left;
 }
+
+/* Skupina nástrojů 2D (ED3 / ED4): nabídka vedle tlačítka na levý klik. */
+.edit-group {
+  position: relative;
+  display: inline-flex;
+}
+.edit-group-menu {
+  position: absolute;
+  left: calc(100% + 0.3rem);
+  top: 0;
+  z-index: 6;
+  display: flex;
+  gap: 0.2rem;
+  padding: 0.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+}

@@ -3,7 +3,6 @@
 // tools/kresleni-plochy.test.mjs kontroluje, že ho každá plocha nabízí a připojuje motor úprav.
 import type { IconName } from '../../../ui/icons/paths.ts';
 import type { ToolId } from '../../types.ts';
-import { flag } from '../../../flags.ts';
 import { ED34_TOOLS } from './toolset-ed34.ts';
 
 export interface DraftEditDef {
@@ -77,15 +76,10 @@ const ED1_TOOLS: readonly DraftEditDef[] = [
 ];
 
 /**
- * Sada nabízená plochami: úpravy ED1 a s přepínačem ed34 kreslení a kóty ED3 / ED4 (toolset-ed34.ts) – každá
- * plocha a paleta okna Editoru 2D je dostane jen tímto seznamem (hlídač tools/kresleni-plochy.test.mjs).
+ * Sada nabízená plochami: kreslení a kóty ED3 / ED4 (toolset-ed34.ts) a úpravy ED1 – každá plocha a paleta
+ * okna Editoru 2D je dostane jen tímto seznamem (hlídač tools/kresleni-plochy.test.mjs).
  */
-export const DRAFT_EDIT_TOOLS: readonly DraftEditDef[] = flag('ed34')
-  ? [...ED34_TOOLS, ...ED1_TOOLS]
-  : ED1_TOOLS;
+export const DRAFT_EDIT_TOOLS: readonly DraftEditDef[] = [...ED34_TOOLS, ...ED1_TOOLS];
 
-/** Všechny nástroje motoru úprav (i vypnuté přepínačem – registrace nástrojů a testy). */
-export const ALL_DRAFT_EDIT_TOOLS: readonly DraftEditDef[] = [...ED34_TOOLS, ...ED1_TOOLS];
-
-export const DRAFT_EDIT_IDS: ReadonlySet<ToolId> = new Set(ALL_DRAFT_EDIT_TOOLS.map((d) => d.tool));
+export const DRAFT_EDIT_IDS: ReadonlySet<ToolId> = new Set(DRAFT_EDIT_TOOLS.map((d) => d.tool));
 export const isDraftEditTool = (id: ToolId): boolean => DRAFT_EDIT_IDS.has(id);

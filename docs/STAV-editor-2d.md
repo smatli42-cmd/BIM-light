@@ -158,7 +158,7 @@ hladin“, „pořádek v názvech čar … vidět náhled, jak čára vypadá�
     patří k motoru úchopů, který ED3 právě rozšiřuje (nové body tečna a kvadrant elipsy); v ED2b by se obě
     etapy přetahovaly o tytéž soubory.
 
-## ED3 + ED4 – Kreslení a kóty 2D (za přepínačem `ed34`, náhled `nahledy/ed34`, ukázka `?ukazka=ed34`)
+## ED3 + ED4 – Kreslení a kóty 2D (schváleno a zapnuto 2026-12-16, ukázka `?ukazka=ed34`)
 
 Pokyn uživatele 2026-12-15: „Nejdou kótovat oblouky. Šrafy by měly mít možnost automaticky vybrat uzavřenou
 oblast…“ Kóta 2D je nový druh kresby (`shape.kind: 'dim'`, SCHEMA +1), proto náhled, ne `auto/`. Nápověda
