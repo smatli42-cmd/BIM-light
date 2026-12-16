@@ -213,6 +213,9 @@ bez přídavku (přídavek si přidá výrobce, volba `bend.allowance` pro pozd�
 Doporučení: v A3d jen nábytek (pult), výpočet rozmístění je ale obecný (`geometry/slat-layout.ts`),
 takže obklad stěny lamelami pak přijde jako malá navazující funkce v površích.
 
+**Odpověď uživatele 2026-12-16: „Jen nábytek“.** A3d = jen nábytek; obklad stěny lamelami je navazující
+funkce v površích (fronta). Kód A3d až po sloučení A3b.
+
 ## Zdroje
 
 - Polyboard, ohýbaná dvířka: https://wooddesigner.org/forum/polyboard/curved-doors/ ; tvarování desek:
