@@ -30,7 +30,7 @@
     "apps/web/src/ui/layout/tool-defs.ts": "lišta příkazů B (půdorys, okno řezu)",
     "apps/web/src/ui/sheet/SheetTools.tsx": "lišta okna výkresu",
     "apps/web/src/ui/sheet/TitleBlockEditor.tsx": "lišta editoru razítka",
-    "apps/web/src/ui/editor2d/Editor2DTools.tsx": "lišta okna Editoru 2D (ED2)"
+    "apps/web/src/ui/editor2d/palette.ts": "paleta okna Editoru 2D (ED2b)"
   },
   "sada-2d-jiny-ucel": {
     "apps/web/src/interaction/tools/floor-divide-tool.ts": "DraftEngine kreslí dělicí čáru podlahy (commit), ne 2D kresbu",
