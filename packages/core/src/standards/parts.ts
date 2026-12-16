@@ -60,7 +60,6 @@ export const STANDARDS_PARTS: readonly StandardsPart[] = [
   },
   lib('materials', 'Materiály'),
   lib('compositions', 'Skladby'),
-  lib('profiles', 'Profily (průřezy tyčí a lišt)'),
   type('wallTypes', 'Typy stěn'),
   type('slabTypes', 'Typy desek'),
   type('roofTypes', 'Typy střech'),
@@ -102,6 +101,8 @@ export const NOT_STANDARDS: readonly RecordPart[] = [
   'titleBlocks',
   // Bloky Editoru 2D (ED2) mají kresbu ve 2D kresbě projektu – knihovna symbolů do šablony až s ED6.
   'blocks',
+  // Kreslené profily (ED5) odkazují na blok Editoru 2D – převzetí spolu s bloky až s ED6.
+  'profiles',
 ];
 
 export const STANDARDS_SLOTS: readonly string[] = STANDARDS_PARTS.flatMap((p) => (p.slot ? [p.slot] : []));

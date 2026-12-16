@@ -104,6 +104,4 @@ export function houseAtypRails(c: SampleContext) {
 export function houseAtyp(c: SampleContext) {
   houseAtypDim(c);
   houseAtypRails(c);
-  // Knihovna profilů (Editor 2D ED5): vlys rámových dvířek ze šablony, na konci receptu – id se neposunou.
-  c.run('profile.create', { template: 'vlys-70x20', name: 'Vlys 70 × 20' });
 }

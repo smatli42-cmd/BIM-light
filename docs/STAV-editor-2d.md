@@ -275,3 +275,5 @@ Nahrazuje neschválený A3a (Rozhodl Code návrhu -2 bod 10): jádro profilů a 
     konec druhé čáry i s body, které na něm leží (navazující čára). Zaoblení v křivce jde řídit i mimo profil.
 51. **Upravit profil… u tyče s výchozím oválem** nejdřív založí profil „Tyč ovál 30 × 15“ ze šablony a přiřadí
     ho tyči (dva kroky Zpět před oknem); parametrický profil se při Upravit… převede na kreslený.
+52. **Profily se zatím nepřebírají se standardy** (Převzít nastavení / šablona): kreslený profil odkazuje na blok
+    Editoru 2D, který část standardů nenese. Ukázkový dům profil nemá; ukázka je `?ukazka=ed5`.
