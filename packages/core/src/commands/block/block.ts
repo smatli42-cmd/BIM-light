@@ -15,7 +15,7 @@ import { profileOfBlock } from '../../profile/block.ts';
 import { fail } from '../types.ts';
 import { blockOf2D, detachedShape, freeBlockName, NAME, PURPOSE, putBlock2D, UNITS } from './shared.ts';
 
-/** Blok profilu mění jen příkazy profile.* (ED5, Rozhodl Code 48): kopie a smazání jdou s profilem. */
+/** Blok profilu mění jen příkazy profile.* (ED5, Rozhodl Code 52): kopie a smazání jdou s profilem. */
 function notProfile(m: Model, b: Block2D, what: string) {
   const p = profileOfBlock(m, b.id);
   if (p) fail('invalid', `Blok „${b.name}“ je kresba profilu „${p.name}“ – ${what}`);

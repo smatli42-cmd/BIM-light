@@ -13,7 +13,7 @@ import { profileStretch } from '../../profile/stretch.ts';
 import { fail } from '../types.ts';
 import { blockOf2D, putBlock2D } from './shared.ts';
 
-/** Kóta v bloku profilu tvar protáhne (ED5, Rozhodl Code 49), jinde posune kótovaný bod. */
+/** Kóta v bloku profilu tvar protáhne (ED5, Rozhodl Code 53), jinde posune kótovaný bod. */
 function setValue(m: Model, b: Block2D, d: BlockDim, value: number): Model {
   if (!profileOfBlock(m, b.id)) return setFrameDimValue(m, b, d, value);
   const pts = blockDimPoints(m, b, d) ?? fail('invalid', 'Kóta míří na smazanou kresbu');

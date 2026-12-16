@@ -1,4 +1,4 @@
-// Kontrola obrysu profilu v panelu Blok okna Editoru 2D (ED5, Rozhodl Code 46, 47): ✓ uzavřený obrys s rozměrem
+// Kontrola obrysu profilu v panelu Blok okna Editoru 2D (ED5, Rozhodl Code 50, 51): ✓ uzavřený obrys s rozměrem
 // a počtem otvorů, nebo hlášky s místem (červené kroužky na plátně). Hotovo profil použije; s chybou zůstane
 // okno otevřené a nabídne Zavřít bez použití (profil zůstane v předchozím tvaru, kresba se uloží).
 import { contourBox, profileOfBlock, type Block2D } from '@bim-light/core';

@@ -1,4 +1,4 @@
-// Nový poloměr zaoblení uvnitř křivky (ED5 – řídicí kóta poloměru v profilu, STAV-editor-2d Rozhodl Code 50):
+// Nový poloměr zaoblení uvnitř křivky (ED5 – řídicí kóta poloměru v profilu, STAV-editor-2d Rozhodl Code 54):
 // oblouk mezi dvěma rovnými úseky zůstane tečný k oběma; jeho konce se posunou po sousedních úsecích
 // (AutoCAD: znovu Zaoblit s jiným poloměrem). Vyboulení (středový úhel) se nemění.
 import { add, carrierOf, dist, intersect, mul, norm, sub, type Path } from '../../geometry/index.ts';

@@ -1,4 +1,4 @@
-// Profil = průřez z knihovny projektu (navrh-atyp-nabytek-2 3.2; Editor 2D ED5, STAV-editor-2d Rozhodl Code 45;
+// Profil = průřez z knihovny projektu (navrh-atyp-nabytek-2 3.2; Editor 2D ED5, STAV-editor-2d Rozhodl Code 49;
 // základ 21 – kopie s odkazem na knihovnu). Sdílí ho celý program: šatní tyč, vlysy, lišty, hrany desek (A3b).
 // Druhy: parametrický (obdélník, kruh, trubka, jekl, ovál, L, U, I – rozměry jsou parametry) a kreslený
 // (kresba v bloku účelu Profil, Editor 2D; profil si nese poslední platný obrys odvozený z kresby).

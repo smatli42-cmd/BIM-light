@@ -1,4 +1,4 @@
-// Řídicí délková kóta v bloku profilu (ED5, STAV-editor-2d Rozhodl Code 49; A3a „70 → 60, drážka zůstane“):
+// Řídicí délková kóta v bloku profilu (ED5, STAV-editor-2d Rozhodl Code 53; A3a „70 → 60, drážka zůstane“):
 // nové číslo tvar protáhne jako Revit / Archicad Stretch – posune se celá strana za středem kóty (všechny
 // body kresby bloku od středu dál), druhá strana stojí. Bod vložení se nehýbe: pohne se strana, na které
 // není (leží-li přesně na středu, strana druhého konce kóty). Převrácení tvaru se odmítne.

@@ -1,4 +1,4 @@
-// Obrys profilu odvozený z kresby bloku (Editor 2D ED5, STAV-editor-2d Rozhodl Code 46): čáry, oblouky,
+// Obrys profilu odvozený z kresby bloku (Editor 2D ED5, STAV-editor-2d Rozhodl Code 50): čáry, oblouky,
 // kružnice a křivky (mimo role Pomocná) se spojí do uzavřených kruhů (konce do 0,1 mm, jako Spojit); největší
 // kruh je vnější obrys, ostatní otvory. Kontrola: uzavřený obrys, bez křížení, otvory uvnitř a ne v sobě.
 // Chyba nese české znění a místo (mm bloku), aby ji okno ukázalo značkou.

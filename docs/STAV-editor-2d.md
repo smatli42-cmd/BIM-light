@@ -252,28 +252,28 @@ Nahrazuje neschválený A3a (Rozhodl Code návrhu -2 bod 10): jádro profilů a 
    kontrola, použití) a kresba bloku `draft.*` / `block.*` – stejný výsledek jako myš.
 
 ### Rozhodl Code (k potvrzení)
-45. **Profil = položka knihovny `model.profiles`** (id, název, tvar, šablona). Parametrický tvar nese
+49. **Profil = položka knihovny `model.profiles`** (id, název, tvar, šablona). Parametrický tvar nese
     rozměry; kreslený odkaz na **blok účelu Profil** (`blockId`, jednotky mm modelu) a **uložený obrys** =
     poslední platný obrys odvozený z kresby (kopie pro tyč, 3D a výpisy). Bod vložení profilu = bod vložení
     bloku. Řídicí kóty A3a mezi vrcholy (`ProfileDim`) a příkazy addRing / setVertex / addDim / setDimValue
     odpadly – nahradila je kresba a kóty Editoru 2D.
-46. **Odvození obrysu z kresby** (`profile/from-drafts.ts`): čáry, oblouky, kružnice a křivky bloku mimo role
+50. **Odvození obrysu z kresby** (`profile/from-drafts.ts`): čáry, oblouky, kružnice a křivky bloku mimo role
     Pomocná; texty, kóty a šrafy se nepočítají. Konce do 0,1 mm se spojí (jako Spojit). Největší uzavřený
     obrys je vnější, ostatní musí ležet uvnitř (otvory, ne v sobě navzájem). Chyby: volný konec (místo),
     křížení hran (místo), samostatný druhý obrys, otvor přes obrys, nic k odvození.
-47. **Použít profil** = příkaz `profile.apply` (obrys z kresby → profil a kopie u tyčí). Hotovo v okně ho
+51. **Použít profil** = příkaz `profile.apply` (obrys z kresby → profil a kopie u tyčí). Hotovo v okně ho
     spustí v témže kroku Zpět; s chybou okno zůstane otevřené s hláškami a červenými značkami, „Zavřít bez
     použití“ ponechá profil v předchozím tvaru (kresba se uloží).
-48. **Smazat blok profilu** samostatně nejde (`block.delete` odmítne – smaže se s profilem `profile.delete`);
+52. **Smazat blok profilu** samostatně nejde (`block.delete` odmítne – smaže se s profilem `profile.delete`);
     kopie profilu kopíruje i blok.
-49. **Délková kóta v profilu protahuje** (Revit / Archicad Stretch, A3a Rozhodl Code 4): přepis kóty bloku
+53. **Délková kóta v profilu protahuje** (Revit / Archicad Stretch, A3a Rozhodl Code 4): přepis kóty bloku
     (`block.setDimValue`) i zarovnané kóty 2D (`DV`) posune všechny body kresby za středem kóty, drážka jde
     s hranou. Bod vložení stojí – pohne se strana, na které není. Převrácení tvaru se odmítne. Mimo profil
     zůstává chování ED2 / ED4 (posune se jen kótovaný bod).
-50. **Poloměr a úhel v profilu drží obrys spojený**: poloměr zaoblení (v křivce i oblouk mezi dvěma čarami)
+54. **Poloměr a úhel v profilu drží obrys spojený**: poloměr zaoblení (v křivce i oblouk mezi dvěma čarami)
     posune konce oblouku po sousedních úsecích, oblouk zůstane tečný (AutoCAD znovu Zaoblit); úhel otočí
     konec druhé čáry i s body, které na něm leží (navazující čára). Zaoblení v křivce jde řídit i mimo profil.
-51. **Upravit profil… u tyče s výchozím oválem** nejdřív založí profil „Tyč ovál 30 × 15“ ze šablony a přiřadí
+55. **Upravit profil… u tyče s výchozím oválem** nejdřív založí profil „Tyč ovál 30 × 15“ ze šablony a přiřadí
     ho tyči (dva kroky Zpět před oknem); parametrický profil se při Upravit… převede na kreslený.
-52. **Profily se zatím nepřebírají se standardy** (Převzít nastavení / šablona): kreslený profil odkazuje na blok
+56. **Profily se zatím nepřebírají se standardy** (Převzít nastavení / šablona): kreslený profil odkazuje na blok
     Editoru 2D, který část standardů nenese. Ukázkový dům profil nemá; ukázka je `?ukazka=ed5`.

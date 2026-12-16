@@ -1,4 +1,4 @@
-// Profily jako knihovna projektu (ED5, převzato z A3a; STAV-editor-2d Rozhodl Code 45, 48): nový profil ze
+// Profily jako knihovna projektu (ED5, převzato z A3a; STAV-editor-2d Rozhodl Code 49, 52): nový profil ze
 // šablony, z parametrů nebo z obrysu, úprava (název, rozměry parametrického, obrys kresleného), kopie, převod
 // parametrického na kreslený a smazání (používaný profil smazat nejde). Kreslený profil = blok účelu Profil
 // v Editoru 2D; kresbu v něm mění příkazy draft.* a block.*, obrys profilu uloží profile.apply.

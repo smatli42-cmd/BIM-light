@@ -144,7 +144,7 @@ export const draftDimension = defineCommand<DimParams>({
   },
 });
 
-/** Nový poloměr oblouku, kružnice nebo zaoblení v křivce; v profilu zůstane obrys spojený (ED5, Rozhodl Code 50). */
+/** Nový poloměr oblouku, kružnice nebo zaoblení v křivce; v profilu zůstane obrys spojený (ED5, Rozhodl Code 54). */
 function setRadius(
   m: Model,
   it: DraftItem,
@@ -166,7 +166,7 @@ function setRadius(
 /** Kótované položky s novou hodnotou (kóta řídí geometrii). */
 function applyValue(m: Model, d: DraftItem, s: DimShape, value: number): Model {
   const pts = liveDimPoints(m, d, s);
-  // Blok profilu: kóty drží obrys spojený (ED5, Rozhodl Code 49, 50).
+  // Blok profilu: kóty drží obrys spojený (ED5, Rozhodl Code 53, 54).
   const prof = d.owner.kind === 'block' && profileOfBlock(m, d.owner.blockId) ? d.owner.blockId : null;
   const refs = s.refs ?? [];
   const target = (i: number) => {
@@ -198,7 +198,7 @@ function applyValue(m: Model, d: DraftItem, s: DimShape, value: number): Model {
   // Zarovnaná: posune se druhý bod (úchyt) po směru kóty; s bodem vložení se hýbe druhý konec.
   const r1 = refs[1];
   const [a, b] = pts as [Vec2, Vec2];
-  // V bloku profilu kóta tvar protáhne (ED5, Rozhodl Code 49).
+  // V bloku profilu kóta tvar protáhne (ED5, Rozhodl Code 53).
   if (prof) return ok(profileStretch(m, prof, a, b, value));
   const moveB = r1 && 'vertex' in r1;
   const r = (moveB ? r1 : refs[0]) as DraftDimRef | undefined;

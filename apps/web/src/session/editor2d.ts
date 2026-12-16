@@ -38,7 +38,7 @@ export function openEditor2D(s: Session, blockId: Id): boolean {
 }
 
 /**
- * Použít profil = obrys z kresby (ED5, Rozhodl Code 47): `apply` = chyba nechá okno otevřené, `try` = zavře
+ * Použít profil = obrys z kresby (ED5, Rozhodl Code 51): `apply` = chyba nechá okno otevřené, `try` = zavře
  * i s chybou (profil zůstane v předchozím tvaru), `skip` = Zavřít bez použití.
  */
 export type ProfileClose = 'apply' | 'try' | 'skip';

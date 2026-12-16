@@ -1,4 +1,4 @@
-// Řídicí kóty poloměru a úhlu v bloku profilu (ED5, STAV-editor-2d Rozhodl Code 50): obrys zůstane spojený.
+// Řídicí kóty poloměru a úhlu v bloku profilu (ED5, STAV-editor-2d Rozhodl Code 54): obrys zůstane spojený.
 // Poloměr zaoblení mezi dvěma čarami → oblouk zůstane tečný a čáry se k němu zkrátí / prodlouží (AutoCAD znovu
 // Zaoblit). Úhel → otočí se konec druhé čáry a s ním všechny body kresby, které na něm leží (navazující čára).
 import { shapeOfSegment } from '../drafting/ops/curve.ts';

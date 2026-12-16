@@ -1,4 +1,4 @@
-// Profil a jeho blok v Editoru 2D (ED5, STAV-editor-2d Rozhodl Code 45–47): kreslený profil se kreslí v bloku
+// Profil a jeho blok v Editoru 2D (ED5, STAV-editor-2d Rozhodl Code 49–51): kreslený profil se kreslí v bloku
 // účelu Profil; kontrola obrysu čte kresbu bloku živě, obrys profilu se uloží až při Použít (profile.apply).
 // Opačný směr: obrys (šablona, parametrický tvar, AI) jako tvary kresby bloku.
 import type { DraftShape } from '../drafting/types.ts';

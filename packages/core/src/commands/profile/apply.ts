@@ -1,4 +1,4 @@
-// Použít profil (ED5, STAV-editor-2d Rozhodl Code 47): obrys z kresby bloku Editoru 2D se zkontroluje
+// Použít profil (ED5, STAV-editor-2d Rozhodl Code 51): obrys z kresby bloku Editoru 2D se zkontroluje
 // (uzavřený, bez křížení, otvory uvnitř) a uloží do profilu i do kopií u šatních tyčí. Chyba = česká hláška
 // s místem; profil pak zůstane v předchozím tvaru. Hotovo v okně Editoru 2D ho spouští samo.
 import { profileCheck } from '../../profile/block.ts';

@@ -1,4 +1,4 @@
-// Jádro profilu ED5 (docs/STAV-editor-2d.md, akceptační list ED5, Rozhodl Code 45–50): parametrické tvary
+// Jádro profilu ED5 (docs/STAV-editor-2d.md, akceptační list ED5, Rozhodl Code 49–54): parametrické tvary
 // převzaté z A3a, odvození obrysu z kresby bloku s kontrolou a zaoblení v křivce s novým poloměrem.
 import { describe, expect, it } from 'vitest';
 import { withFilletRadius } from '../drafting/ops/fillet-radius.ts';
@@ -56,7 +56,7 @@ describe(`${P} – parametrické tvary (převzato z A3a)`, () => {
   });
 });
 
-describe(`${P} – obrys z kresby (Rozhodl Code 46)`, () => {
+describe(`${P} – obrys z kresby (Rozhodl Code 50)`, () => {
   it(`${P} 3: obdélník s kružnicí uvnitř = obrys s otvorem; pomocná čára, text a kóta se nepočítají`, () => {
     const r = contourFromDrafts([
       item(rect(0, 0, 100, 50)),
@@ -100,7 +100,7 @@ describe(`${P} – obrys z kresby (Rozhodl Code 46)`, () => {
   });
 });
 
-describe(`${P} – zaoblení v křivce (Rozhodl Code 50)`, () => {
+describe(`${P} – zaoblení v křivce (Rozhodl Code 54)`, () => {
   it(`${P} 1: R 3 → R 5 v rohu 90° posune konce oblouku po sousedních úsecích, oblouk zůstane tečný`, () => {
     const path = {
       points: [

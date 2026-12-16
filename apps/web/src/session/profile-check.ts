@@ -1,4 +1,4 @@
-// Živá kontrola obrysu profilu v okně Editoru 2D (ED5, Rozhodl Code 46, 47): výsledek jádra pro panel bloku
+// Živá kontrola obrysu profilu v okně Editoru 2D (ED5, Rozhodl Code 50, 51): výsledek jádra pro panel bloku
 // (✓ / hlášky) a červené značky v místě chyby. Počítá se jednou na stav modelu (ne při každém pohybu myši).
 import { profileCheck, profileOfBlock, type ContourResult, type Id, type Model } from '@bim-light/core';
 
