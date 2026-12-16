@@ -14,7 +14,7 @@ import type { LineType } from '../../line-type/library.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import { draftCreate } from './draft.ts';
-import { lineDimFrom, setLineValue, type DimPick } from './dims-line.ts';
+import { linearEnd, lineDimFrom, setLineValue, type DimPick } from './dims-line.ts';
 import { segmentNear } from '../../drafting/tangents.ts';
 import { draftOf, OWNER_FIELDS, ownerOf, PROP_FIELDS, putDraft, type OwnerParams } from './shared.ts';
 import { shapeSegments } from '../../drafting/path.ts';
@@ -191,7 +191,9 @@ function applyValue(m: Model, d: DraftItem, s: DimShape, value: number): Model {
   }
   const [a, b] = pts as [Vec2, Vec2];
   // V bloku profilu kóta tvar protáhne (ED5, Rozhodl Code 53).
-  if (prof) return ok(profileStretch(m, prof, a, b, value));
+  // Lineární kóta měří vodorovně / svisle: protáhne se po měřeném směru, ne po šikmé spojnici.
+  const end = s.dim === 'linear' ? linearEnd(a, b, pts[2] as Vec2) : b;
+  if (prof) return ok(profileStretch(m, prof, a, end, value));
   return setLineValue(m, s, pts, target, value);
 }
 

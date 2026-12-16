@@ -76,7 +76,8 @@ export const DIM_ALIGNED: EditOp = {
       : point('Kóta: druhý bod nebo čára');
     const place = point('Kóta: táhni na místo (vodorovně / svisle podle kurzoru, Z = šikmo); klik');
     const [a, b] = v.inputs;
-    const done = a && b && onLine(v, a) && !b.id;
+    // Klik do volna nebo znovu na tutéž čáru = umístění kóty její délky.
+    const done = a && b && onLine(v, a) && (!b.id || b.id === a.id);
     return done ? [first, place] : [{ ...first, withId: true }, { ...second, withId: true }, place];
   },
   command(v, next) {

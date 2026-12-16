@@ -3,6 +3,7 @@
 // kóta vodorovně / svisle podle polohy (Archicad), šikmá jen jako zarovnaná.
 import { describe, expect, it } from 'vitest';
 import { must, start } from './scenario-helpers.ts';
+import { line as ed5Line, setup as ed5, two } from './scenario-ed5-helpers.ts';
 
 type P = { x: number; y: number };
 interface Row {
@@ -77,5 +78,44 @@ describe('AI scénář: kóty 2D jako AutoCAD DIM (standard 2.20)', () => {
     ];
     const ang = c.dim({ dim: 'linear', picks, at: { x: 700, y: 700 } });
     expect(c.get(ang)).toMatchObject({ value: 90, shape: { dim: 'angle' } });
+  });
+});
+
+describe('AI scénář: kóty 2D – kontrola rozdílu (standard 2.20)', () => {
+  it('standard-rucni-kresleni 2.20: dvakrát tatáž čára se odmítne (nulová kóta)', () => {
+    const c = setup();
+    const a = c.line({ x: 0, y: 0 }, { x: 6000, y: 0 });
+    const twice = () =>
+      c.dim({
+        dim: 'linear',
+        picks: [
+          { point: { x: 1000, y: 0 }, id: a },
+          { point: { x: 4000, y: 0 }, id: a },
+        ],
+        at: { x: 2000, y: 500 },
+      });
+    expect(twice).toThrow(/stejnou čáru/);
+  });
+
+  it('standard-rucni-kresleni 2.20: lineární kóta v profilu protáhne tvar vodorovně, ne po šikmé spojnici', () => {
+    const c = ed5();
+    const [pid, bid] = two(c.ai.call<string[]>('profile.create', { name: 'Lišta L' }));
+    c.create(bid, ed5Line({ x: 0, y: 0 }, { x: 40, y: 0 }));
+    c.create(bid, ed5Line({ x: 40, y: 0 }, { x: 40, y: 20 }));
+    c.create(bid, ed5Line({ x: 40, y: 20 }, { x: 0, y: 20 }));
+    c.create(bid, ed5Line({ x: 0, y: 20 }, { x: 0, y: 0 }));
+    const points = [
+      { x: 0, y: 0 },
+      { x: 40, y: 20 },
+    ];
+    const [d] = c.ai.call<string[]>('draft.dimension', {
+      blockId: bid,
+      dim: 'linear',
+      points,
+      at: { x: 20, y: -10 },
+    });
+    c.ai.call('draft.setDimValue', { id: must(d), value: 50 });
+    c.ai.call('profile.apply', { profileId: pid });
+    expect(c.profile(pid)).toMatchObject({ width: 50, height: 20 });
   });
 });

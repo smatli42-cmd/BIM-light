@@ -99,7 +99,9 @@ export class DraftEditEngine {
   /** Poslední bod zadaný bodovým krokem (od něj vede gumová čára a přichycení). */
   lastPoint(): Vec2 | null {
     const i = this.inputs.at(-1);
-    return i && !i.id ? i.point : null;
+    // Bodový krok s položkou (kóta, standard 2.20) je pořád bod; klik na položku (pick) bod nedává.
+    const st = this.op.steps(this.view())[this.inputs.length - 1];
+    return i && (!i.id || st?.kind === 'point') ? i.point : null;
   }
 
   get next(): EditInput | null {

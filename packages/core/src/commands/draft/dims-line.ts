@@ -81,6 +81,8 @@ export function lineDimFrom(
   const [k0, k1] = picks as [DimPick, DimPick | undefined];
   if (!k1) return oneLine(m, owner, l0, k0, at);
   if (l0 && l1) {
+    if (l0.d.id === l1.d.id && l0.edge === l1.edge)
+      fail('invalid', 'Dva kliky na stejnou čáru – klikni na druhou čáru nebo bod, nebo do volna (délka)');
     if (!straight(l0.seg) || !straight(l1.seg)) fail('invalid', 'Mezi oblouky kótuj body (úchyty)');
     if (!parallel(l0.seg, l1.seg))
       return { redirect: { dim: 'angle', of: [l0.d.id, l1.d.id], near: [k0.point, k1.point] } };
@@ -102,6 +104,13 @@ export function lineDimFrom(
   const refs = [pointRef(m, owner, k0.point), pointRef(m, owner, k1.point)];
   const shape: DimShape = { kind: 'dim', dim, points: [k0.point, k1.point, at] };
   return { owner, shape: refs[0] && refs[1] ? { ...shape, refs: refs as DraftDimRef[] } : shape };
+}
+
+/** Konec lineární kóty průmětem na měřený směr (vodorovně / svisle): a + složka (b − a) v tom směru. */
+export function linearEnd(a: Vec2, b: Vec2, at: Vec2): Vec2 {
+  const d = linearDir(a, b, at);
+  const k = (b.x - a.x) * d.x + (b.y - a.y) * d.y;
+  return add(a, mul(d, k));
 }
 
 /**
