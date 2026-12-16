@@ -3,11 +3,13 @@
 // Upravit jde i 2D čára, oblouk, kružnice a řetězová čára (základ 22).
 // Najetí na prvek ukáže výsledek (náhled modelu z jádra), klik ho provede, klikání pokračuje, Esc končí.
 // Shift při najetí / kliknutí přepne Prodloužit ↔ Oříznout. Logika je celá v jádře (element.extend / trim).
+// Nad 2D čárou se zvýrazní jen kus, který zmizí / přibude (připomínka uživatele 2026-12-16, trim-marks.ts).
 import { selectableWallGeometry, wallsAt, type Id, type Model, type Vec2 } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../../types.ts';
 import { beamUnder } from '../select/beam-modes.ts';
 import { draftUnder } from '../select/draft-modes.ts';
+import { markModel, trimMarks } from '../draft-edit/trim-marks.ts';
 
 export type ExtendTrimMode = 'extend' | 'trimElement';
 
@@ -34,6 +36,8 @@ const NOTHING: Readonly<Record<ExtendTrimMode, string>> = {
 export class ExtendTrimTool implements Tool {
   private hover: { id: Id; at: Vec2; mode: ExtendTrimMode } | null = null;
   private result: Model | null = null;
+  /** 2D čára pod kurzorem: náhled s kusy a jejich id ke zvýraznění (místo celé čáry a výsledku). */
+  private marks: { model: Model; ids: Id[] } | null = null;
 
   constructor(
     private readonly s: Session,
@@ -77,6 +81,10 @@ export class ExtendTrimTool implements Tool {
     const mode = this.modeFor(p.shift);
     this.hover = id ? { id, at: p.world, mode } : null;
     this.result = id ? this.s.editor.preview(COMMAND[mode], this.params(id, p.world)) : null;
+    const cmd =
+      id && this.s.model.drafts[id] ? { name: COMMAND[mode], params: this.params(id, p.world) } : null;
+    const shapes = this.result && cmd ? trimMarks(this.s, cmd) : null;
+    this.marks = id && shapes?.length ? markModel(this.s.model, id, shapes) : null;
   }
 
   down(p: PointerInfo) {
@@ -103,6 +111,7 @@ export class ExtendTrimTool implements Tool {
 
   overlay(): Overlay {
     if (!this.hover) return {};
+    if (this.marks) return { hover: this.marks.ids, previewModel: this.marks.model };
     return { hover: [this.hover.id], ...(this.result && { previewModel: this.result }) };
   }
 

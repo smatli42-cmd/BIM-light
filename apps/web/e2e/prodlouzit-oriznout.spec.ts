@@ -1,5 +1,5 @@
 import { expect, test } from './base.ts';
-import { clickAt, model, moveTo, open, wall, wallById, walls } from './helpers.ts';
+import { clickAt, model, moveTo, open, run, wall, wallById, walls } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -57,5 +57,19 @@ test.describe('pravidla-interakce / Prodloužit a oříznout [R, 2026-11-29]', (
     await page.keyboard.press('Shift+E');
     await clickAt(page, 5000, 150, 'Shift');
     expect((await wallById(page, a)).path.end.x).toBeCloseTo(2700, 6);
+  });
+
+  test('připomínka uživatele 2026-12-16 / TR v půdorysu: 2D čára dotčená jen konci se smaže', async ({
+    page,
+  }) => {
+    const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+    const line = async (a: { x: number; y: number }, b: { x: number; y: number }) =>
+      (await run(page, 'draft.create', { storeyId, shape: { kind: 'line', a, b } }))[0]!;
+    await line({ x: 0, y: 0 }, { x: 3000, y: 0 });
+    await line({ x: 0, y: 2000 }, { x: 3000, y: 2000 });
+    const v = await line({ x: 1500, y: 0 }, { x: 1500, y: 2000 });
+    await page.keyboard.press('Shift+T');
+    await clickAt(page, 1500, 1000);
+    expect((await model(page)).drafts[v]).toBeUndefined();
   });
 });

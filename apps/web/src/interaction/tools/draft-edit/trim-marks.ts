@@ -1,7 +1,7 @@
 // Náhled Oříznout / Prodloužit (připomínka uživatele 2026-12-16; AutoCAD TRIM / EXTEND): při najetí se zvýrazní
 // jen kus, který zmizí (Oříznout), nebo nový kus (Prodloužit), ne celá čára. Kus počítá jádro dotazem
 // element.trimTarget / element.extendTarget (stejný výsledek jako příkaz, základ 6).
-import type { DraftItem, DraftShape } from '@bim-light/core';
+import type { DraftItem, DraftShape, Id, Model } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import type { EditCmd } from './op-types.ts';
 
@@ -30,4 +30,16 @@ export function withMarks(marked: readonly DraftItem[], id: string | null, shape
   const item = marked.find((d) => d.id === id);
   if (!item) return [...marked];
   return [...marked.filter((d) => d.id !== id), ...shapes.map((shape) => ({ ...item, shape }))];
+}
+
+/**
+ * Půdorys (zvýraznění podle id): model s dočasnými položkami kusů (vlastnosti čáry z položky `id`) a jejich id
+ * ke zvýraznění; nic se neukládá (náhled nástroje Prodloužit / Oříznout prvků).
+ */
+export function markModel(m: Model, id: Id, shapes: readonly DraftShape[]): { model: Model; ids: Id[] } {
+  const item = m.drafts[id];
+  if (!item) return { model: m, ids: [] };
+  const ids = shapes.map((_, i) => `${id}~kus${i}`);
+  const extra = Object.fromEntries(shapes.map((shape, i) => [ids[i], { ...item, id: ids[i], shape }]));
+  return { model: { ...m, drafts: { ...m.drafts, ...extra } }, ids };
 }
