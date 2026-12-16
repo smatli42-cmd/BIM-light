@@ -58,7 +58,8 @@ interface DimParams extends OwnerParams {
   at: Vec2;
   text?: string | null;
   pen?: number | null;
-  lineType?: LineType;
+  lineType?: LineType | null;
+  annotationLayerId?: string;
   color?: string | null;
 }
 
@@ -119,13 +120,19 @@ export const draftDimension = defineCommand<DimParams>({
       pen: PROP_FIELDS.pen as never,
       lineType: PROP_FIELDS.lineType as never,
       color: PROP_FIELDS.color as never,
+      annotationLayerId: PROP_FIELDS.annotationLayerId as never,
     },
     ['dim', 'at'],
   ),
   run(model, p, ctx) {
     const { owner, shape } = dimFrom(model, p);
     const s = p.text ? { ...shape, text: p.text } : shape;
-    const look = { pen: p.pen ?? null, ...(p.lineType && { lineType: p.lineType }), color: p.color ?? null };
+    // Vlastnosti čáry a hladina jako u draft.create (nezadané = výchozí, null = Dle hladiny – ED2b).
+    const look = Object.fromEntries(
+      (['pen', 'lineType', 'color', 'annotationLayerId'] as const).flatMap((k) =>
+        p[k] === undefined ? [] : [[k, p[k]]],
+      ),
+    );
     return draftCreate.run(model, { ...ownerParams(owner), shape: s, ...look }, ctx);
   },
 });

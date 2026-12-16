@@ -7,8 +7,10 @@ import type { EditOp, OpView } from './op-types.ts';
 const pick = (hint: string) => ({ kind: 'pick' as const, hint });
 const point = (hint: string) => ({ kind: 'point' as const, hint });
 const xy = (p: Vec2) => ({ x: p.x, y: p.y });
-/** Pero, typ čáry a barva z info boxu (vlastník kóty = vlastník kótované kresby). */
-const look = (v: OpView) => Object.fromEntries(Object.entries(v.create()).filter(([k]) => !k.endsWith('Id')));
+/** Pero, typ čáry, barva a hladina z info boxu (vlastník kóty = vlastník kótované kresby). */
+const OWNER_KEYS = new Set(['storeyId', 'sectionId', 'sheetId', 'titleBlockId', 'blockId']);
+const look = (v: OpView) =>
+  Object.fromEntries(Object.entries(v.create()).filter(([k]) => !OWNER_KEYS.has(k)));
 
 function onArc(dim: DraftDimKind, what: string): EditOp {
   return {

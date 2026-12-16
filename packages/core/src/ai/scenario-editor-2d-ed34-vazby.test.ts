@@ -7,6 +7,7 @@ import { must, start } from './scenario-helpers.ts';
 type P = { x: number; y: number };
 interface Row {
   id: string;
+  annotationLayerId?: string;
   owner: { kind: string; blockId?: string };
   shape: { kind: string; radius?: number; refs?: { draftId?: string }[] };
   value?: number;
@@ -82,5 +83,26 @@ describe('AI scénář: vazby kót 2D (ED4)', () => {
     };
     expect(() => c.create(dim)).toThrow(/stejnému výkresu/);
     expect(() => c.create({ ...dim, refs: [{ draftId: 'neni', edge: 0 }] })).toThrow(/neexistuje/);
+  });
+
+  it('navrh-editor-2d-2 / ED4 + ED2b: kóta a mnohoúhelník na zadané hladině (aktuální hladina nové kresby)', () => {
+    const c = setup();
+    const [layerId] = c.ai.call<string[]>('annotationLayer.create', { name: 'Kóty 2D detail' });
+    const k = c.create(circle({ x: 0, y: 0 }, 100));
+    const [d] = c.ai.call<string[]>('draft.dimension', {
+      dim: 'radius',
+      of: [k],
+      at: { x: 150, y: 50 },
+      annotationLayerId: must(layerId),
+    });
+    const [pg] = c.ai.call<string[]>('draft.polygon', {
+      ...c.owner,
+      center: { x: 500, y: 0 },
+      radius: 50,
+      sides: 5,
+      annotationLayerId: must(layerId),
+    });
+    expect(c.get(must(d)).annotationLayerId).toBe(layerId);
+    expect(c.get(must(pg)).annotationLayerId).toBe(layerId);
   });
 });

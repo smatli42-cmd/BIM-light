@@ -9,7 +9,9 @@ export const ownerParam = (o: DraftOwner): Record<string, string> => ({ [`${o.ki
 
 export function newDraftParams(s: Session, owner: DraftOwner, hatch = false): Record<string, unknown> {
   const d = draftDefaults(s);
-  const look = { pen: d.pen, lineType: d.lineType, color: d.color };
+  // Aktuální hladina nové kresby (ED2b), jen když v modelu je – jako nástroje kreslení (draft-engine params).
+  const layer = d.layerId && s.model.display.layers[d.layerId] ? { annotationLayerId: d.layerId } : {};
+  const look = { pen: d.pen, lineType: d.lineType, color: d.color, ...layer };
   if (!hatch) return { ...ownerParam(owner), ...look };
   return { ...ownerParam(owner), ...look, hatchId: d.hatchId, hatchPen: d.hatchPen, fillColor: d.fillColor };
 }
