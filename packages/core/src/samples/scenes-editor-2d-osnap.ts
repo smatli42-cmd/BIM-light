@@ -1,5 +1,5 @@
 // Testovací scéna úchopů F3 a jednoho Přesunout / Kopírovat / Zrcadlit (standard ručního kreslení 2.19,
-// STAV-editor-2d ED 45–48, přepínač osnap): stanoviště s popisem pro každý druh úchopu, smíšený výběr stěny
+// STAV-editor-2d ED 45–48): stanoviště s popisem pro každý druh úchopu, smíšený výběr stěny
 // a 2D kresby a blok „Úchopy“ pro jednorázové zkratky (END, MID…) v příkazovém řádku Editoru 2D.
 import { vec, type Vec2 } from '../geometry/index.ts';
 import type { Sample, SampleContext } from './types.ts';

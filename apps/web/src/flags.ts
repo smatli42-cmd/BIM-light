@@ -27,13 +27,6 @@ export const MAX_FLAGS = 5;
 
 export const FLAGS: readonly FeatureFlag[] = [
   {
-    name: 'osnap',
-    description:
-      'nastavení úchopů F3 (nabídka ▾ u F3, zkratky END / MID… v příkazovém řádku) a jedno Přesunout / Kopírovat / Zrcadlit pro celý výběr',
-    owner: 'editor-2d',
-    until: '2026-12-31',
-  },
-  {
     name: 'nabytek-atyp',
     description: 'výkres atypu skříně N2a: pohledy atypu z editoru, kóty skříní po dílcích',
     owner: 'nabytek',

@@ -1,4 +1,4 @@
-// Prohlížečové testy úchopů F3 (standard ručního kreslení 2.19, STAV-editor-2d ED 45–48, přepínač osnap):
+// Prohlížečové testy úchopů F3 (standard ručního kreslení 2.19, STAV-editor-2d ED 45–48):
 // nabídka ▾ u F3 levým klikem, vypnutý Střed se nenabízí, jednorázová zkratka MID v příkazovém řádku platí pro
 // jeden bod, nastavení se pamatuje; v liště půdorysu jedno Přesunout / Kopírovat / Zrcadlit.
 import { expect, test, type Page } from './base.ts';
@@ -9,7 +9,7 @@ const T = 'standard ručního kreslení 2.19 / úchopy F3';
 
 async function openNewSymbol(page: Page) {
   await page.setViewportSize({ width: 1700, height: 1000 });
-  await page.goto('./?flags=osnap');
+  await page.goto('./');
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('tab-library2d').click();
   await page.getByTestId('library2d-new').click();
@@ -99,7 +99,7 @@ test(`${T}: ▾ u F3 otevře seznam; vypnutý Střed se nenabízí, MID ho vrát
 test(`${T} / ED 46: v liště půdorysu jedno Přesunout / Kopírovat / Zrcadlit pro celý výběr`, async ({
   page,
 }) => {
-  await page.goto('./?flags=osnap&ukazka=osnap');
+  await page.goto('./?ukazka=osnap');
   await page.waitForFunction(() => !!window.__bim);
   for (const t of ['move', 'copy', 'mirror']) await expect(page.getByTestId(`tool-${t}`)).toBeVisible();
   for (const t of ['draftMove', 'draftCopy', 'draftMirror'])

@@ -1,7 +1,6 @@
-// Úchopy F3 pro AI (nástroj app_osnap; standard ručního kreslení 2.19, přepínač osnap): stejná změna jako
+// Úchopy F3 pro AI (nástroj app_osnap; standard ručního kreslení 2.19): stejná změna jako
 // nabídka ▾ u F3 (session/osnap.ts › setOsnap). Mění nastavení uživatele, model ani Zpět ne.
 import type { OsnapChange, ToolReply } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import { setOsnap } from '../../session/osnap.ts';
 import type { Session } from '../../session/session.ts';
 
@@ -10,7 +9,6 @@ const list = (v: unknown): string[] | undefined =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : undefined;
 
 export function liveOsnap(s: Session, args: Record<string, unknown>): ToolReply {
-  if (!flag('osnap')) return fail('flag-off', 'Nastavení úchopů je jen s přepínačem ?flags=osnap.');
   const preset = args['preset'];
   const [modes, add, remove] = [list(args['modes']), list(args['add']), list(args['remove'])];
   const c: OsnapChange = {

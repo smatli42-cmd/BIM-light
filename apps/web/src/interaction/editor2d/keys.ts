@@ -6,7 +6,6 @@ import { fKey } from '../../session/fkeys.ts';
 import { arrowDir, lockKey, nudgeDrafts, nudgeStep, NUDGE_SMALL } from '../../ui/sheet/nudge.ts';
 import type { AliasTarget } from './aliases.ts';
 import { osnapAlias } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import { osnapLabel, osnapOnce } from '../../session/osnap.ts';
 import type { Editor2DInput } from './host.ts';
 
@@ -67,8 +66,7 @@ function submit(h: Editor2DInput): boolean {
  * příští bod. Bez nástroje zkratka spustí příkaz (TAN = tečna ke dvěma kružnicím).
  */
 function osnapOverride(h: Editor2DInput): boolean {
-  const mode =
-    flag('osnap') && h.mode === 'draft' && h.s.tool.id !== 'select' ? osnapAlias(h.line.buffer) : null;
+  const mode = h.mode === 'draft' && h.s.tool.id !== 'select' ? osnapAlias(h.line.buffer) : null;
   if (!mode) return false;
   h.line.log(`${h.line.buffer.trim().toUpperCase()} → jen ${osnapLabel(mode)} pro příští bod`);
   h.line.clear();

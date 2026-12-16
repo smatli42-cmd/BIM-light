@@ -1,4 +1,4 @@
-// Nabídka úchopů F3 (AutoCAD OSNAP; standard ručního kreslení 2.19, přepínač osnap): šipka ▾ vedle F3 ji otevře
+// Nabídka úchopů F3 (AutoCAD OSNAP; standard ručního kreslení 2.19): šipka ▾ vedle F3 ji otevře
 // levým klikem (pravý klik na F3 je jen zkratka navíc). Zaškrtávací seznam druhů s ikonou značky, Vybrat vše /
 // Zrušit vše; nabídka zůstane otevřená, dokud se neklikne mimo. Platí pro celý program, pamatuje se v nastavení.
 import { useEffect, useRef } from 'preact/hooks';

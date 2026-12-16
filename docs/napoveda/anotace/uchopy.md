@@ -9,7 +9,7 @@ skupiny: []
 **Úchopy objektů** (F3, v AutoCADu OSNAP) jsou body prvků, ke kterým se kurzor při kreslení přichytí –
 koncový bod, střed, průsečík… Které druhy se nabízejí, si nastavíš jednou pro celý program: v půdorysu,
 v řezu, na výkrese, v razítku i v [Editoru 2D](napoveda:editor-2d). Nastavení se pamatuje v tvém prohlížeči,
-do souboru projektu se neukládá. Zkus [scénu úchopů](ukazka:osnap) (zatím s přepínačem `?flags=osnap`).
+do souboru projektu se neukládá. Zkus [scénu úchopů](ukazka:osnap).
 
 ## Nastavení úchopů
 

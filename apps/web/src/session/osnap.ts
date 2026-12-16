@@ -1,4 +1,4 @@
-// Nastavení úchopů F3 (AutoCAD OSNAP; standard ručního kreslení 2.19, přepínač osnap): které body prvků se
+// Nastavení úchopů F3 (AutoCAD OSNAP; standard ručního kreslení 2.19): které body prvků se
 // nabízejí – platí pro půdorys, řez, výkres, razítko i Editor 2D (každá plocha bere sadu odsud). Pamatuje se
 // v nastavení uživatele (platform/stored.ts), ne v projektu. Jednorázová zkratka (END, MID…) platí pro jeden bod.
 import {
@@ -9,7 +9,6 @@ import {
   type OsnapChange,
   type OsnapMode,
 } from '@bim-light/core';
-import { flag } from '../flags.ts';
 import { plainObject, readStored, writeStored, type StoredSpec } from '../platform/stored.ts';
 
 export interface OsnapState {
@@ -37,13 +36,12 @@ export interface OsnapHolder {
   readonly screen: { readonly snap: boolean };
 }
 
-/** Sada pro službu přichytávání: jednorázový úchop, jinak nastavení; bez přepínače osnap nic (vše jako dřív). */
+/** Sada pro službu přichytávání: jednorázový úchop, jinak nastavení. */
 export function osnapModes(s: OsnapHolder): readonly OsnapMode[] | undefined {
-  if (!flag('osnap')) return undefined;
   return s.osnap.once ? [s.osnap.once] : s.osnap.modes;
 }
 
-/** Volba `osnap` do služby přichytávání (prázdná bez přepínače). */
+/** Volba `osnap` do služby přichytávání. */
 export function osnapOption(s: OsnapHolder): { osnap?: readonly OsnapMode[] } {
   const m = osnapModes(s);
   return m ? { osnap: m } : {};

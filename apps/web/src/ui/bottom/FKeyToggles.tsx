@@ -1,9 +1,8 @@
 // Přepínače F-kláves ve stavové liště (ED2, pokyn uživatele 2026-12-15): na první pohled je vidět, co je
 // zapnuté – úchop objektů F3, zobrazení rastru F7, ortho F8, krok rastru F9, polární úhly F10, vodítka F11.
-// Jeden seznam (session/fkeys.ts) pro spodní lištu programu i okno Editoru 2D. S přepínačem osnap má F3
+// Jeden seznam (session/fkeys.ts) pro spodní lištu programu i okno Editoru 2D. F3 má
 // šipku ▾ s nabídkou druhů úchopu (levý klik; pravý klik na F3 je zkratka navíc – OsnapMenu.tsx).
 import { useState } from 'preact/hooks';
-import { flag } from '../../flags.ts';
 import { FKEYS, type FKeyDef } from '../../session/fkeys.ts';
 import type { Session } from '../../session/session.ts';
 import { OsnapList, useCloseOutside } from './OsnapMenu.tsx';
@@ -29,7 +28,7 @@ function FKeyButton({ s, prefix, compact, d, onMenu }: Props & { d: FKeyDef; onM
   );
 }
 
-/** F3 s nabídkou úchopů (přepínač osnap). */
+/** F3 s nabídkou úchopů. */
 function OsnapKey(p: Props & { d: FKeyDef }) {
   const [open, setOpen] = useState(false);
   const box = useCloseOutside(open, () => setOpen(false));
@@ -55,11 +54,7 @@ export function FKeyToggles(p: Props) {
   return (
     <>
       {FKEYS.map((d) =>
-        d.key === 'F3' && flag('osnap') ? (
-          <OsnapKey key={d.key} {...p} d={d} />
-        ) : (
-          <FKeyButton key={d.key} {...p} d={d} />
-        ),
+        d.key === 'F3' ? <OsnapKey key={d.key} {...p} d={d} /> : <FKeyButton key={d.key} {...p} d={d} />,
       )}
     </>
   );

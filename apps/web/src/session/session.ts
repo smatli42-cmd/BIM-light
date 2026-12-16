@@ -97,7 +97,7 @@ export class Session {
   };
   /** Volby zobrazení okna ze spodní lišty (session/screen.ts). */
   screen: ScreenOptions = initialScreen();
-  /** Nastavení úchopů F3 a jednorázový úchop (session/osnap.ts; přepínač osnap). */
+  /** Nastavení úchopů F3 a jednorázový úchop (session/osnap.ts). */
   osnap: OsnapState = initialOsnap();
   /** Úpravy povrchů v okně výkresu obkladu: rozsah, přichycení, štětec (session/elevation-edit.ts). */
   elevationEdit = loadElevationEdit();

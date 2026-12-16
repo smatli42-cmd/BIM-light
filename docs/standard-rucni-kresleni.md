@@ -211,7 +211,7 @@ z registru (základ 6), takže stejný výsledek dá AI jedním příkazem.
   kliknout. Jedno pravidlo `apps/web/src/interaction/dodge.ts` pro každou takovou volbu na každé ploše;
   hlídá `dodge.test.ts`, e2e `kresba-2d.spec.ts` a `tools/kresleni-plochy.test.mjs`.
 
-### 2.19 Nastavení úchopů F3 a jednorázový úchop (pokyn uživatele 2026-12-16, přepínač osnap)
+### 2.19 Nastavení úchopů F3 a jednorázový úchop (pokyn uživatele 2026-12-16, zapnuto natrvalo 2026-12-16)
 - „Přichytávání zvlášť rastr a zvlášť objekty“: F9 = rastr, F3 = objekty. U F3 ve stavové liště šipka **▾**
   (levý klik; pravý klik na F3 jen zkratka navíc) otevře zaškrtávací seznam druhů úchopu se značkou: koncový
   bod, střed, střed kružnice, kvadrant, průsečík, prodloužení, kolmo, tečna, nejbližší, bod vložení, uzel;
