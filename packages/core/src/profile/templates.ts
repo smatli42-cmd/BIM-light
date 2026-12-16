@@ -1,6 +1,9 @@
 // Šablony profilů (navrh-atyp-nabytek-2 3.2, převzato z A3a do ED5): z nich vzniká profil projektu (kopie
 // s odkazem na knihovnu, základ 21). Ovál šatní tyče, kruh, trubka, jekly, plochá ocel a vlys rámových dvířek
-// s drážkou pro výplň (kreslený: obrys se při vzniku nakreslí do bloku Editoru 2D). Profily hran desek přidá A3b.
+// s drážkou pro výplň (kreslený: obrys se při vzniku nakreslí do bloku Editoru 2D). A3b: profil hrany desky
+// (pás hrany: x0 napojení na desku, x1 líc hrany, y přes tloušťku 18 mm) a tvarovaný sokl (bod vložení
+// = zadní spodní roh, x ven od skříně).
+import type { Vec2 } from '../geometry/index.ts';
 import type { LibraryRef } from '../model/types.ts';
 import type { Contour, ParamShape } from './types.ts';
 
@@ -13,12 +16,17 @@ export interface ProfileTemplate {
   readonly key: string;
   readonly name: string;
   readonly shape: TemplateShape;
+  /** Bod vložení kresleného profilu; chybí = střed obalu. */
+  readonly origin?: Vec2;
 }
 
-const pts = (list: readonly [number, number][]) => ({
+const pts = (list: readonly [number, number][], bulges: readonly number[] = []) => ({
   points: list.map(([x, y]) => ({ x, y })),
-  bulges: list.map(() => 0),
+  bulges: list.map((_, i) => bulges[i] ?? 0),
 });
+
+/** Vyboulení čtvrtoblouku (90° proti směru hodin). */
+const Q = Math.tan(Math.PI / 8);
 
 export const PROFILE_TEMPLATES: readonly ProfileTemplate[] = [
   {
@@ -64,6 +72,43 @@ export const PROFILE_TEMPLATES: readonly ProfileTemplate[] = [
         [0, 20],
       ]),
     },
+  },
+  {
+    key: 'hrana-r3',
+    name: 'Hrana R3',
+    // Pás hrany 3 mm: líc hrany x = 3, zaoblení R3 nahoře i dole, deska 18 mm (jiná tloušťka profil protáhne).
+    shape: {
+      kind: 'drawn',
+      contour: pts(
+        [
+          [0, 0],
+          [3, 3],
+          [3, 15],
+          [0, 18],
+        ],
+        [Q, 0, Q, 0],
+      ),
+    },
+  },
+  {
+    key: 'sokl-tvarovany',
+    name: 'Sokl tvarovaný',
+    // Lišta soklu 100 × 22: rovný spodek, nahoře čtvrtoblouk R8 a ustoupený líc 14 mm; bod vložení vzadu dole.
+    shape: {
+      kind: 'drawn',
+      contour: pts(
+        [
+          [0, 0],
+          [22, 0],
+          [22, 70],
+          [14, 78],
+          [14, 100],
+          [0, 100],
+        ],
+        [0, 0, Q, 0, 0, 0],
+      ),
+    },
+    origin: { x: 0, y: 0 },
   },
 ];
 

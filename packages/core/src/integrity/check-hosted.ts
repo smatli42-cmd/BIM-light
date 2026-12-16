@@ -136,6 +136,13 @@ export function checkHosted(r: Report): void {
     c.boards.forEach((b, i) => {
       r.ref(o, `boards[${i}].materialId`, 'materials', b.materialId ?? undefined);
       b.cutouts?.forEach((x, j) => r.ref(o, `boards[${i}].cutouts[${j}].source`, 'items', x.source));
+      // Profil hrany (A3b); blok obrysu ne – je jen pracovní kresba, chybějící se založí znovu.
+      for (const [k, id] of Object.entries(b.edgeProfiles ?? {}))
+        r.ref(o, `boards[${i}].edgeProfiles.${k}`, 'profiles', id);
+    });
+    c.profileParts?.forEach((p, i) => {
+      r.ref(o, `profileParts[${i}].profileId`, 'profiles', p.profileId);
+      r.ref(o, `profileParts[${i}].materialId`, 'materials', p.materialId ?? undefined);
     });
   });
   each(r, 'worktops', (w, o) => {

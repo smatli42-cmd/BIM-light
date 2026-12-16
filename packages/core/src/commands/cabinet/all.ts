@@ -25,6 +25,9 @@ import { cabinetLockDim, cabinetSetDimValue } from './dim-value.ts';
 import { cabinetAddBoardAt, cabinetSetBoardEdge, cabinetSplitBoard } from './board-tools.ts';
 import { cabinetFromTemplate } from './template.ts';
 import { cabinetSetRails } from './rails.ts';
+import { cabinetApplyBoardOutline, cabinetEditBoardOutline, cabinetSetBoardOutline } from './outline.ts';
+import { cabinetSetEdgeProfile } from './edge-profile.ts';
+import { cabinetAddProfilePart, cabinetDeleteProfilePart, cabinetSetProfilePart } from './profile-parts.ts';
 import {
   cabinetMergeFront,
   cabinetSetFrontSize,
@@ -83,4 +86,11 @@ export const CABINET_COMMANDS = [
   cabinetMergeFront,
   cabinetSetFront,
   cabinetSetFrontSize,
+  cabinetSetBoardOutline,
+  cabinetEditBoardOutline,
+  cabinetApplyBoardOutline,
+  cabinetSetEdgeProfile,
+  cabinetAddProfilePart,
+  cabinetSetProfilePart,
+  cabinetDeleteProfilePart,
 ] as const;

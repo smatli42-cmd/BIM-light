@@ -1,0 +1,63 @@
+// Profilový dílec skříně (atyp A3b, navrh-atyp-nabytek-2 kap. 4 ProfilePart, kap. 5 A3 bod 4): lišta
+// z profilu knihovny tažená po lomené dráze v lokální soustavě skříně, v rozích pokos (truhlářská praxe:
+// lišta soklu nebo římsy kolem skříně). Průřez: x profilu = vpravo od směru dráhy (při dráze kolem skříně
+// proti směru hodin ven), y nahoru; bod vložení profilu leží na dráze. IFC IfcFixedReferenceSweptAreaSolid.
+// Uloženo zvlášť od desek (Cabinet.profileParts; desky mají kvádrovou logiku tahu a kót – Rozhodl Code 6).
+import type { Vec3 } from '../covering/frame.ts';
+import type { Id } from '../ids/index.ts';
+import { cabinetBox } from './frame.ts';
+import type { BoardRole, Cabinet } from './types.ts';
+
+export interface ProfilePart {
+  /** Id v rámci skříně (p1, p2…). */
+  readonly id: string;
+  readonly name: string;
+  /** Role pro materiál a dekor (výchozí sokl). */
+  readonly role: BoardRole;
+  /** Profil z knihovny projektu (profile.list). */
+  readonly profileId: Id;
+  /** Dráha v lokální soustavě skříně (aspoň dva body). */
+  readonly path: readonly Vec3[];
+  /** Natočení profilu kolem dráhy (°, proti směru hodin při pohledu po dráze); chybí = 0. */
+  readonly roll?: number;
+  /** Jiný materiál než materiál role; chybí = podle role. */
+  readonly materialId?: Id | null;
+}
+
+/** Strany skříně pro dráhu kolem skříně (zleva zezadu přes čelo doprava dozadu). */
+export const PART_SIDES = ['left', 'front', 'right'] as const;
+export type PartSide = (typeof PART_SIDES)[number];
+
+export const PROFILE_PART_PREFIX = 'prof:';
+
+/** Id tělesa / výběru profilového dílce `prof:<id>:<úsek>`. */
+export const profilePartSolidId = (id: string, seg: number) => `${PROFILE_PART_PREFIX}${id}:${seg}`;
+
+export const isProfilePartId = (id: string) => id.startsWith(PROFILE_PART_PREFIX);
+
+/** Další volné id profilového dílce. */
+export function nextProfilePartId(c: Cabinet): string {
+  const used = new Set((c.profileParts ?? []).map((p) => p.id));
+  let i = 1;
+  while (used.has(`p${i}`)) i++;
+  return `p${i}`;
+}
+
+/**
+ * Dráha kolem skříně po stranách `sides` ve výšce z (od spodku skříně): po obalu dílců, levý bok zezadu
+ * dopředu, čelo zleva doprava, pravý bok zepředu dozadu – profil je tak vně skříně. Strany musí navazovat.
+ */
+export function sidesPath(c: Cabinet, sides: readonly PartSide[], z: number): Vec3[] | null {
+  const k = cabinetBox(c);
+  const [x0, x1, y0, y1] = [k.x, k.x + k.dx, k.y, k.y + k.dy];
+  const pick = PART_SIDES.filter((s) => sides.includes(s));
+  if (!pick.length || (pick.includes('left') && pick.includes('right') && !pick.includes('front')))
+    return null;
+  const pts: Vec3[] = [];
+  if (pick.includes('left')) pts.push({ x: x0, y: y1, z });
+  if (pick.includes('left') || pick.includes('front')) pts.push({ x: x0, y: y0, z });
+  if (pick.includes('front') || pick.includes('right')) pts.push({ x: x1, y: y0, z });
+  if (pick.includes('right')) pts.push({ x: x1, y: y1, z });
+  // Jen čelo: dva body; jen bok: dva body toho boku.
+  return pts.length >= 2 ? pts : null;
+}

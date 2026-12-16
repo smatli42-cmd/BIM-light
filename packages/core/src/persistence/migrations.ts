@@ -321,6 +321,10 @@ const STEPS: Migrations = {
   // 114 → 115 (vývojová fáze, bez převodu): kóta 2D druhu `linear` (vodorovná / svislá podle polohy, standard
   // ručního kreslení 2.20); zarovnaná kóta smí být navázaná na úseky čar (`refs` s `edge`).
   114: (data) => data,
+  // 115 → 116 (vývojová fáze, bez převodu): atyp A3b – obrys dílce `Board.outline` a blok jeho kresby
+  // `Board.outlineBlockId`, profily hran `Board.edgeProfiles`, profilové dílce `Cabinet.profileParts`,
+  // účel bloku `boardOutline`; vše volitelné.
+  115: (data) => data,
 };
 
 /**

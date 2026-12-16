@@ -4,6 +4,8 @@
 // dvířka před korpusem až na šikmině. Klíč tělesa = id dílce, další kusy `:2`, `:3`; zaklopení `cover:1`…
 // (3D okno, později export glTF s označením dílců, kap. 3c).
 import { boardCutoutFaces } from './board-cutouts.ts';
+import { isShaped } from './board-outline.ts';
+import { profilePartSolids } from './profile-part-solids.ts';
 import { isFront } from './roles.ts';
 import type { Model } from '../model/types.ts';
 import type { StairSolid } from '../stair/solids.ts';
@@ -42,8 +44,8 @@ export function boardSolids(
   if (glazing) return glazedSolids(f, c, b, glazing, roof);
   const r = clipBoxByRoof(boxOutline(f, k), z0, z0 + k.dz, roof);
   const materialId = boardMaterialId(c, b);
-  if (b.cutouts?.length)
-    return boardCutoutFaces(f, b).map((faces, i) => ({
+  if (b.cutouts?.length || isShaped(b))
+    return boardCutoutFaces(f, b, model).map((faces, i) => ({
       faces,
       key: i ? `board:${b.id}:${i + 1}` : `board:${b.id}`,
       boardId: b.id,
@@ -141,7 +143,7 @@ function computeSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[
     materialId,
     clipped: true,
   }));
-  return [...boards, ...cover, ...handleSolids(model, c, cut)];
+  return [...boards, ...cover, ...handleSolids(model, c, cut), ...profilePartSolids(model, c)];
 }
 
 /** Tělesa kování: úchytky `handle:<čelo>`, šatní tyče `rail:<přihrádka>:<tyč>` (materiál zatím bez – šedá). */

@@ -1,9 +1,13 @@
 // Dílec skříně s výřezy (navrh-editor-skrine 7.2 bod 4, E4e): obdélník dílce v jeho rovině (u po délce,
 // v po šířce) bez výřezů rozložený na konvexní hranoly přes tloušťku (cutout/plate.ts), převedený do
 // soustavy skříně a do půdorysu. Dílec s výřezem se šikminou neořezává (Rozhodl Code E4e 9).
+// Atyp A3b: místo obdélníku obrys dílce (board-outline.ts), u profilovaných hran deska zkrácená o pás
+// a pás profilu jako další konvexní hranoly (edge-profile.ts).
 import type { Vec3 } from '../covering/frame.ts';
-import { rect } from '../covering/polygon.ts';
 import { cutoutHoles } from '../cutout/outline.ts';
+import type { Model } from '../model/types.ts';
+import { boardOutlineHoles, boardOutlinePolygon } from './board-outline.ts';
+import { edgeStrips } from './edge-profile.ts';
 import { platePieces } from '../cutout/plate.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { prism } from '../stair/prism.ts';
@@ -17,19 +21,29 @@ function local(b: Board, p: Vec2, w: number): Vec3 {
   return { x: b.x + p.x, y: b.y + p.y, z: b.z + w };
 }
 
-/** Konvexní mnohoúhelníky dílce bez výřezů v rovině dílce (u, v). */
-export function boardFaces(b: Board): Vec2[][] {
-  const holes = cutoutHoles(b.cutouts);
-  return platePieces([{ outer: rect(0, 0, b.length, b.width), holes: [] }], holes);
+/** Konvexní mnohoúhelníky dílce bez výřezů (a bez pásů profilů hran) v rovině dílce (u, v). */
+export function boardFaces(b: Board, m?: Model): Vec2[][] {
+  const strips = m ? edgeStrips(m, b).map((x) => x.quad) : [];
+  const holes = [...cutoutHoles(b.cutouts), ...strips];
+  return platePieces([{ outer: boardOutlinePolygon(b), holes: boardOutlineHoles(b) }], holes);
 }
 
-/** Tělesa dílce s výřezy v půdorysu a výšce (stěny konvexních hranolů). */
-export function boardCutoutFaces(f: CabinetFrame, b: Board): Vec3[][][] {
+/** Tělesa dílce s výřezy, obrysem a profily hran v půdorysu a výšce (stěny konvexních hranolů). */
+export function boardCutoutFaces(f: CabinetFrame, b: Board, m?: Model): Vec3[][][] {
   const toModel = (q: Vec3): Vec3 => ({ ...toPlan(f, q.x, q.y), z: f.z0 + q.z });
-  return boardFaces(b).map((poly) =>
+  const plate = boardFaces(b, m).map((poly) =>
     prism(
       poly.map((p) => toModel(local(b, p, 0))),
       poly.map((p) => toModel(local(b, p, b.thickness))),
     ),
   );
+  const strips = (m ? edgeStrips(m, b) : []).flatMap((x) =>
+    x.pieces.map((pc) =>
+      prism(
+        pc.start.map((q) => toModel(local(b, q.p, q.w))),
+        pc.end.map((q) => toModel(local(b, q.p, q.w))),
+      ),
+    ),
+  );
+  return [...plate, ...strips];
 }

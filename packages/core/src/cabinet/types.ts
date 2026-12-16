@@ -10,6 +10,8 @@ import type { FrontNode } from './front-grid.ts';
 import type { CabinetGlazing } from './glazing.ts';
 import type { CabinetHandleSpec } from './handles.ts';
 import type { SpaceRail } from './rails.ts';
+import type { ProfilePart } from './profile-part.ts';
+import type { Contour } from '../profile/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { LibraryRef, Status, VariantRef } from '../model/types.ts';
@@ -105,6 +107,15 @@ export interface Board {
   readonly hold?: boolean;
   /** Průchozí výřezy v rovině dílce (u po délce, v po šířce od rohu dílce); chybí = žádné. */
   readonly cutouts?: readonly Cutout[];
+  /**
+   * Obrys dílce v rovině (u, v) od rohu, obalový obdélník = length × width (A3b, board-outline.ts); chybí =
+   * obdélník. Po tahu hrany se obrys protáhne (body za středem se posunou).
+   */
+  readonly outline?: Contour;
+  /** Blok Editoru 2D, ve kterém se obrys kreslí (Upravit obrys); chybí = zatím neupravován. */
+  readonly outlineBlockId?: Id;
+  /** Profil hrany po hranách obrysu (index hrany → profil, edge-profile.ts; A3b); chybí = rovné hrany. */
+  readonly edgeProfiles?: Readonly<Record<string, Id>>;
 }
 
 /**
@@ -300,6 +311,8 @@ export interface Cabinet {
   readonly drawing?: CabinetDrawingRefs;
   /** Kování na dílcích (E4b): konzole, trny, háčky, věšáková lišta, úchyt zrcadla; chybí = žádné. */
   readonly fittings?: readonly CabinetFitting[];
+  /** Profilové dílce (lišty z profilu po dráze, A3b, profile-part.ts); chybí = žádné. */
+  readonly profileParts?: readonly ProfilePart[];
 }
 
 /** Odkazy skříně na pohledy výkresu atypu (N2a, STAV-nabytek 82). */

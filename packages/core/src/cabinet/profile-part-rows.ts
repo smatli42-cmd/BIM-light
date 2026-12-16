@@ -1,0 +1,41 @@
+// Profilové dílce ve výpisu dílců (atyp A3b): každý úsek lišty = jeden řádek (truhlář řeže kusy zvlášť),
+// délka na dlouhé straně pokosu, šířka × tloušťka = obalový rozměr profilu, poznámka profil a pokosy.
+import type { Model } from '../model/types.ts';
+import { profileSize } from '../profile/profile.ts';
+import type { PartRow } from './parts.ts';
+import { profilePartSolidId } from './profile-part.ts';
+import { partSegments } from './profile-part-solids.ts';
+import type { Cabinet } from './types.ts';
+
+const cutsLabel = (cuts: readonly [number, number]) => {
+  const list = cuts.filter((x) => x > 0.05).map((x) => `${String(x).replace('.', ',')}°`);
+  return list.length ? `pokos ${list.join(' / ')}` : '';
+};
+
+export function profilePartRows(model: Model, c: Cabinet, from: number): PartRow[] {
+  let n = from;
+  return (c.profileParts ?? []).flatMap((part) => {
+    const p = model.profiles[part.profileId];
+    if (!p) return [];
+    const size = profileSize(p);
+    const spec = c.roles[part.role];
+    const materialId = part.materialId ?? spec?.materialId ?? null;
+    const segs = partSegments(part, p);
+    return segs.map((s) => ({
+      position: ++n,
+      name: segs.length > 1 ? `${part.name} ${s.index + 1}` : part.name,
+      role: part.role,
+      materialId,
+      material: (materialId && model.materials[materialId]?.name) || '',
+      decor: spec?.decor ?? '',
+      edge: '',
+      length: s.length,
+      width: size.height,
+      thickness: size.width,
+      count: 1,
+      clipped: false,
+      boardIds: [profilePartSolidId(part.id, s.index)],
+      note: [`profil ${p.name}`, cutsLabel(s.cuts)].filter(Boolean).join('; '),
+    }));
+  });
+}

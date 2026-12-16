@@ -1,7 +1,8 @@
 // Profil šatní tyče (atyp A3a, navrh-atyp-nabytek-2 Rozhodl Code 15): tyč nese odkaz na profil projektu
 // a kopii jména a obalového rozměru (základ 21). Úprava profilu kopii přepíše ve skříních i typech skříní.
+// Profily hran a profilové dílce (A3b) odkazují na profil přímo (tvar se čte živě); smazat používaný nejde.
 import type { HangerProfile } from '../cabinet/rails.ts';
-import type { CabinetSpace, SpaceNode } from '../cabinet/types.ts';
+import type { Cabinet, CabinetSpace, SpaceNode } from '../cabinet/types.ts';
 import type { Model } from '../model/types.ts';
 import { profileSize } from './profile.ts';
 import type { ProfileDef } from './types.ts';
@@ -21,11 +22,17 @@ const usesProfile = (spaces: SpaceNode | undefined, id: string): boolean => {
   return spaces.children.some((x) => usesProfile(x, id));
 };
 
-/** Skříně a typy skříní s tyčí z profilu `id` (hláška při mazání, dotaz profile.list › usedBy). */
+/** Tělo skříně používá profil: tyč, profil hrany dílce nebo profilový dílec (A3b). */
+const bodyUses = (b: Pick<Cabinet, 'spaces' | 'boards' | 'profileParts'>, id: string): boolean =>
+  usesProfile(b.spaces, id) ||
+  b.boards.some((x) => Object.values(x.edgeProfiles ?? {}).includes(id)) ||
+  !!b.profileParts?.some((x) => x.profileId === id);
+
+/** Skříně a typy skříní, které profil `id` používají (hláška při mazání, dotaz profile.list › usedBy). */
 export function profileUsers(m: Model, id: string): string[] {
   return [
-    ...Object.values(m.cabinets).filter((c) => usesProfile(c.spaces, id)),
-    ...Object.values(m.cabinetTypes).filter((t) => usesProfile(t.body.spaces, id)),
+    ...Object.values(m.cabinets).filter((c) => bodyUses(c, id)),
+    ...Object.values(m.cabinetTypes).filter((t) => bodyUses(t.body, id)),
   ].map((c) => c.id);
 }
 

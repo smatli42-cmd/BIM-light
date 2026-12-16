@@ -116,7 +116,8 @@ export const profileCreate = defineCommand<CreateIn>({
       return { model: putProfile(model, prof), created: [id] };
     }
     const c = shape ? shape.contour : p.contour ? contourIn(p.contour) : EMPTY_CONTOUR;
-    return drawnProfile(model, { id, name, ...source }, normalizeContour(c), ctx);
+    const origin = t?.origin ? { origin: t.origin } : {};
+    return drawnProfile(model, { id, name, ...source, ...origin }, normalizeContour(c), ctx);
   },
 });
 

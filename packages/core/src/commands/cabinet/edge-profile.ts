@@ -1,0 +1,58 @@
+// Profil hrany dílce (atyp A3b, navrh-atyp-nabytek-2 kap. 5 A3 bod 3, STAV-nabytek-atyp A3b Rozhodl Code 4–5):
+// profil z knihovny projektu na přímé hraně obrysu dílce (R3 na přední hraně police). Jeden krok Zpět.
+import { boardEdges } from '../../cabinet/board-edges.ts';
+import { edgeDepth, edgeSection, edgeStrips } from '../../cabinet/edge-profile.ts';
+import { S } from '../schema.ts';
+import { defineCommand, fail } from '../types.ts';
+import { boardIn, withBoard } from './outline.ts';
+import { cabinetOf, GROUP, putCabinet } from './shared.ts';
+
+export const cabinetSetEdgeProfile = defineCommand<{
+  cabinetId: string;
+  boardId: string;
+  edge: number;
+  profileId: string | null;
+}>({
+  name: 'cabinet.setEdgeProfile',
+  label: 'Profil hrany',
+  description:
+    'Profil hrany dílce (A3b): edge = index přímé hrany obrysu (cabinet.boardEdges: u police 0 = přední), ' +
+    'profileId = profil z profile.list (šablona hrana-r3 = R3 zaoblení; profil hrany = pás hrany: x0 napojení ' +
+    'na desku, x1 líc hrany, y přes tloušťku – jiná tloušťka ho protáhne), null = rovná hrana. Řez ukáže ' +
+    'tvar hrany, výpis „hrana: R3 (přední)“. Na oblouku profil nejde.',
+  group: GROUP,
+  params: S.object(
+    {
+      cabinetId: S.id,
+      boardId: { type: 'string' },
+      edge: { type: 'integer', minimum: 0, description: 'index hrany (cabinet.boardEdges)' },
+      profileId: { oneOf: [S.id, { type: 'null' }], description: 'profil, null = bez profilu' },
+    },
+    ['cabinetId', 'boardId', 'edge', 'profileId'],
+  ),
+  examples: [{ cabinetId: 'cab1', boardId: 'd5', edge: 0, profileId: 'p-r3' }],
+  run(model, p) {
+    const c = cabinetOf(model, p.cabinetId);
+    const b = boardIn(c, p.boardId);
+    const e =
+      boardEdges(b)[p.edge] ?? fail('invalid', `Dílec ${b.name} nemá hranu ${p.edge} (cabinet.boardEdges)`);
+    const key = String(p.edge);
+    const map: Record<string, string> = Object.fromEntries(
+      Object.entries(b.edgeProfiles ?? {}).filter(([k]) => k !== key),
+    );
+    if (p.profileId !== null) {
+      const prof = model.profiles[p.profileId] ?? fail('not-found', `Profil ${p.profileId} v projektu není`);
+      if (e.bulge) fail('invalid', `Hrana ${e.name} je oblouk – profil hrany jde jen na přímou hranu`);
+      if (!edgeSection(prof, b.thickness))
+        fail('invalid', `Profil ${prof.name} se na tloušťku ${b.thickness} mm nevejde (deska je tenká)`);
+      if (edgeDepth(prof) * 2 > Math.min(b.length, b.width))
+        fail('invalid', `Profil ${prof.name} je hlubší než polovina dílce`);
+      map[key] = prof.id;
+    }
+    const { edgeProfiles: _e, ...rest } = b;
+    const next = { ...rest, ...(Object.keys(map).length && { edgeProfiles: map }) };
+    if (p.profileId !== null && !edgeStrips(model, next).some((x) => x.edge === p.edge))
+      fail('invalid', `Hrana ${e.name} je na profil krátká`);
+    return { model: putCabinet(model, withBoard(c, next)) };
+  },
+});

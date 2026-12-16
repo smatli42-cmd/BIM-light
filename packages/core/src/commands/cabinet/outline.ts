@@ -1,0 +1,178 @@
+// Dílec z obrysu (atyp A3b, navrh-atyp-nabytek-2 kap. 5 A3 bod 2, STAV-nabytek-atyp A3b Rozhodl Code 1–3):
+// obrys desky zadaný body (AI) nebo nakreslený v okně Editoru 2D (Upravit obrys → Hotovo). Dílec dostane
+// obalový rozměr, roh se posune o začátek obalu, profily hran zůstanou na hranách na stejné přímce.
+// Vygenerovaný dílec se zamkne (přestavba ho nepřepíše). Jeden krok Zpět.
+import { boardEdges, contourEdges, remapEdgeProfiles } from '../../cabinet/board-edges.ts';
+import { outlineBlockCheck, outlineBlockUses } from '../../cabinet/board-outline-block.ts';
+import { boardOutline, isRectContour, rectContour, storedOutline } from '../../cabinet/board-outline.ts';
+import type { Board, Cabinet } from '../../cabinet/types.ts';
+import type { Block2D } from '../../block/types.ts';
+import type { Model } from '../../model/types.ts';
+import { contourBox, ringInside, ringPolygon, selfCrossAt } from '../../profile/contour.ts';
+import type { Contour } from '../../profile/types.ts';
+import { blockOf2D, freeBlockName, putBlock2D } from '../block/shared.ts';
+import { CONTOUR, contourIn, drawContour, type ContourIn } from '../profile/shared.ts';
+import { S } from '../schema.ts';
+import { defineCommand, fail, type CommandContext } from '../types.ts';
+import { cabinetOf, GROUP, putCabinet } from './shared.ts';
+
+export const boardIn = (c: Cabinet, id: string): Board =>
+  c.boards.find((b) => b.id === id) ?? fail('not-found', `Dílec ${id} ve skříni ${c.mark || c.id} není`);
+
+/** Skříň s nahrazeným dílcem; vygenerovaný dílec se zamkne. */
+export const withBoard = (c: Cabinet, b: Board): Cabinet => ({
+  ...c,
+  boards: c.boards.map((x) => (x.id === b.id ? { ...b, ...(b.gen && { locked: true }) } : x)),
+});
+
+/** Kontrola zadaného obrysu: aspoň 3 body, bez křížení, otvory uvnitř, aspoň 10 mm. */
+function checkContour(c: Contour): void {
+  const pts = ringPolygon(c);
+  if (pts.length < 3) fail('invalid', 'Obrys dílce potřebuje aspoň tři body');
+  const x = selfCrossAt(pts);
+  if (x) fail('invalid', `Obrys dílce kříží sám sebe v [${Math.round(x.x)}; ${Math.round(x.y)}]`);
+  const k = contourBox(c);
+  if (k.x1 - k.x0 < 10 || k.y1 - k.y0 < 10) fail('invalid', 'Obrys dílce musí mít aspoň 10 × 10 mm');
+  for (const h of c.holes ?? [])
+    if (!ringInside(h, { points: c.points, bulges: c.bulges }))
+      fail('invalid', 'Otvor obrysu musí ležet celý uvnitř dílce');
+}
+
+/** Posun rohu dílce o začátek obalu (u, v) v rovině dílce. */
+function shifted(b: Board, du: number, dv: number): Pick<Board, 'x' | 'y' | 'z'> {
+  if (b.orientation === 'front') return { x: b.x + du, y: b.y, z: b.z + dv };
+  if (b.orientation === 'side') return { x: b.x, y: b.y + du, z: b.z + dv };
+  return { x: b.x + du, y: b.y + dv, z: b.z };
+}
+
+/** Dílec s novým obrysem (null / obdélník = bez obrysu). */
+export function boardWithOutline(b: Board, raw: Contour | null): Board {
+  if (raw) checkContour(raw);
+  const { contour, box } = raw ? storedOutline(raw) : { contour: null, box: null };
+  const rect = !contour || isRectContour(contour);
+  const [du, dv] = box ? [box.x0, box.y0] : [0, 0];
+  const size = box ? { length: box.x1 - box.x0, width: box.y1 - box.y0 } : {};
+  const after = contourEdges(contour ?? rectContour(b.length, b.width), b.orientation).map((e) => ({
+    ...e,
+    a: { x: e.a.x + du, y: e.a.y + dv },
+    b: { x: e.b.x + du, y: e.b.y + dv },
+  }));
+  const edgeProfiles = remapEdgeProfiles(boardEdges(b), after, b.edgeProfiles);
+  const { outline: _o, edgeProfiles: _e, ...rest } = b;
+  return {
+    ...rest,
+    ...shifted(b, du, dv),
+    ...size,
+    ...(!rect && contour && { outline: contour }),
+    ...(edgeProfiles && { edgeProfiles }),
+  };
+}
+
+export const cabinetSetBoardOutline = defineCommand<{
+  cabinetId: string;
+  boardId: string;
+  contour: ContourIn | null;
+}>({
+  name: 'cabinet.setBoardOutline',
+  label: 'Obrys dílce',
+  description:
+    'Tvar desky dílce (A3b): contour = obrys v rovině dílce (x po délce, y po šířce dílce od jeho rohu, mm; ' +
+    'bulges = vyboulení úseků, oblouk R200 přes 90° = 0,4142; holes = otvory), null = zpět obdélník. Dílec ' +
+    'dostane obalový rozměr (výpis „tvar dle výkresu“), roh se posune o začátek obalu. Hrany vypíše ' +
+    'cabinet.boardEdges. V okně Editoru 2D: cabinet.editBoardOutline a cabinet.applyBoardOutline.',
+  group: GROUP,
+  params: S.object(
+    {
+      cabinetId: S.id,
+      boardId: { type: 'string' },
+      contour: { oneOf: [CONTOUR, { type: 'null' }], description: 'obrys, null = obdélník' },
+    },
+    ['cabinetId', 'boardId', 'contour'],
+  ),
+  examples: [
+    {
+      cabinetId: 'cab1',
+      boardId: 'd1',
+      contour: {
+        points: [
+          { x: 0, y: 0 },
+          { x: 560, y: 0 },
+          { x: 560, y: 2000 },
+          { x: 200, y: 2000 },
+          { x: 0, y: 1800 },
+        ],
+        bulges: [0, 0, 0, 0.4142, 0],
+      },
+    },
+  ],
+  run(model, p, ctx) {
+    const c = cabinetOf(model, p.cabinetId);
+    const b = boardWithOutline(boardIn(c, p.boardId), p.contour ? contourIn(p.contour) : null);
+    const m = putCabinet(model, withBoard(c, b));
+    return { model: redrawOutlineBlock(m, b, ctx) };
+  },
+});
+
+/** Kresba bloku obrysu (je-li) nahrazená platným obrysem dílce. */
+function redrawOutlineBlock(m: Model, b: Board, ctx: CommandContext): Model {
+  return b.outlineBlockId && m.blocks?.[b.outlineBlockId]
+    ? drawContour(m, b.outlineBlockId, boardOutline(b), ctx)
+    : m;
+}
+
+const same = (a: Contour, b: Contour) =>
+  JSON.stringify(storedOutline(a).contour) === JSON.stringify(storedOutline(b).contour);
+
+export const cabinetEditBoardOutline = defineCommand<{ cabinetId: string; boardId: string }>({
+  name: 'cabinet.editBoardOutline',
+  label: 'Upravit obrys',
+  description:
+    'Připraví obrys dílce ke kreslení v okně Editoru 2D: blok účelu Obrys dílce (mm modelu, bod vložení = roh ' +
+    'dílce, x po délce, y po šířce) s platným obrysem. Kresba bloku zůstane, pokud odpovídá dílci. Pak ' +
+    'app.editor {open: "editor2d", blockId} a draft.* s blockId, nakonec cabinet.applyBoardOutline. Vrátí id ' +
+    'nového bloku (blockId je i v cabinet.boardEdges).',
+  group: GROUP,
+  params: S.object({ cabinetId: S.id, boardId: { type: 'string' } }, ['cabinetId', 'boardId']),
+  run(model, p, ctx) {
+    const c = cabinetOf(model, p.cabinetId);
+    const b = boardIn(c, p.boardId);
+    const id = b.outlineBlockId;
+    const own = id && model.blocks?.[id] && outlineBlockUses(model, id) === 1;
+    if (own) {
+      const r = outlineBlockCheck(model, id);
+      if (r?.ok && same(r.contour, boardOutline(b))) return { model };
+      return { model: drawContour(model, id, boardOutline(b), ctx) };
+    }
+    const blk: Block2D = {
+      id: ctx.newId(),
+      name: freeBlockName(model, `Obrys ${c.mark || c.name} – ${b.name}`),
+      purpose: 'boardOutline',
+      units: 'model',
+      base: { x: 0, y: 0 },
+    };
+    const m = putCabinet(putBlock2D(model, blk), {
+      ...c,
+      boards: c.boards.map((x) => (x.id === b.id ? { ...x, outlineBlockId: blk.id } : x)),
+    });
+    return { model: drawContour(m, blk.id, boardOutline(b), ctx), created: [blk.id] };
+  },
+});
+
+export const cabinetApplyBoardOutline = defineCommand<{ cabinetId: string; boardId: string }>({
+  name: 'cabinet.applyBoardOutline',
+  label: 'Použít obrys dílce',
+  description:
+    'Uloží obrys dílce z kresby jeho bloku (Editor 2D, stejná kontrola jako profile.apply: uzavřený obrys, ' +
+    'bez křížení, otvory uvnitř). Chyba vrátí hlášku s místem a dílec se nezmění. Hotovo v okně to spustí samo.',
+  group: GROUP,
+  params: S.object({ cabinetId: S.id, boardId: { type: 'string' } }, ['cabinetId', 'boardId']),
+  run(model, p) {
+    const c = cabinetOf(model, p.cabinetId);
+    const b = boardIn(c, p.boardId);
+    if (!b.outlineBlockId) fail('invalid', `Dílec ${b.name} nemá kresbu obrysu (cabinet.editBoardOutline)`);
+    blockOf2D(model, b.outlineBlockId);
+    const r = outlineBlockCheck(model, b.outlineBlockId);
+    if (!r?.ok) fail('invalid', (r?.issues ?? []).map((i) => i.message).join('; '));
+    return { model: putCabinet(model, withBoard(c, boardWithOutline(b, r.contour))) };
+  },
+});

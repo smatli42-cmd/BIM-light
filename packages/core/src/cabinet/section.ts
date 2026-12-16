@@ -23,6 +23,8 @@ import { nearHull, sheetHull, zRangeAt } from './sheet-hull.ts';
 import { cabinetSolids, type CabinetSolid } from './solids.ts';
 import { glassMarks } from './glass-marks.ts';
 import { glazingOf } from './glazing.ts';
+import { isShaped } from './board-outline.ts';
+import { isProfilePartId } from './profile-part.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { Cabinet } from './types.ts';
 import { itemSolids } from '../item/solids.ts';
@@ -43,10 +45,13 @@ export function sectionCabinets(model: Model, s: Section): { c: Cabinet; g: Elem
  * kusy (šikmina, vlysy a sklo dvířek) zůstávají zvlášť jako dřív.
  */
 function perBoard(model: Model, c: Cabinet): CabinetSolid[][] {
-  const holed = new Set(c.boards.filter((b) => b.cutouts?.length && !glazingOf(c, b)).map((b) => b.id));
+  const holed = new Set(
+    c.boards.filter((b) => (b.cutouts?.length || isShaped(b)) && !glazingOf(c, b)).map((b) => b.id),
+  );
   const by = new Map<string, CabinetSolid[]>();
   for (const x of cabinetSolids(model, c)) {
-    const k = holed.has(x.boardId) ? x.boardId : x.key;
+    // Profilový dílec (A3b): kusy jednoho úseku lišty jedním obrysem (boardId `prof:<id>:<úsek>`).
+    const k = holed.has(x.boardId) || isProfilePartId(x.boardId) ? x.boardId : x.key;
     by.set(k, [...(by.get(k) ?? []), x]);
   }
   return [...by.values()];

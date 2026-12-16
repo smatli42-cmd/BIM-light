@@ -3,6 +3,8 @@
 import { cutoutLabel } from '../cutout/outline.ts';
 import type { Model } from '../model/types.ts';
 import { boardMaterialId } from './materials.ts';
+import { edgeProfileNote } from './edge-profile.ts';
+import { profilePartRows } from './profile-part-rows.ts';
 import { boardDecor } from './palette.ts';
 import { glazedParts, glazingOf } from './glazing.ts';
 import { ROLE_NAMES } from './roles.ts';
@@ -32,8 +34,14 @@ export interface PartRow {
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
-/** Poznámka dílce: výřezy (navrh-editor-skrine 7.2 bod 4 – poznámka k dílci v legendě). */
-const noteOf = (b: Board) => (b.cutouts ?? []).map(cutoutLabel).join('; ');
+/**
+ * Poznámka dílce: výřezy (navrh-editor-skrine 7.2 bod 4 – poznámka k dílci v legendě), dílec z obrysu
+ * „tvar dle výkresu“ (rozměry = obalový obdélník) a profily hran „hrana: R3 (přední)“ (atyp A3b).
+ */
+const noteOf = (m: Model, b: Board) =>
+  [b.outline ? 'tvar dle výkresu' : '', ...(b.cutouts ?? []).map(cutoutLabel), edgeProfileNote(m, b)]
+    .filter(Boolean)
+    .join('; ');
 
 /** Dílce seříznuté střechou (těleso není celý kvádr nebo je celé nad střechou). */
 export function clippedBoards(model: Model, c: Cabinet, cut?: CabinetCut): Set<string> {
@@ -55,7 +63,7 @@ function keyOf(model: Model, c: Cabinet, b: Board, clipped: boolean): string {
     boardDecor(model, c, b),
     spec?.edge,
     clipped,
-    noteOf(b),
+    noteOf(model, b),
   ].join('|');
 }
 
@@ -97,10 +105,11 @@ export function cabinetParts(model: Model, c: Cabinet): PartRow[] {
       count: ids.length,
       clipped: cut.has(b.id),
       boardIds: ids,
-      note: noteOf(b),
+      note: noteOf(model, b),
     };
   });
-  return [...boards, ...coverRows(model, c, cc, boards.length)];
+  const cover = coverRows(model, c, cc, boards.length);
+  return [...boards, ...cover, ...profilePartRows(model, c, boards.length + cover.length)];
 }
 
 /** Řádky zaklopení šikminy (odvozené dílce bez id; stejné rozměry se sečtou). */

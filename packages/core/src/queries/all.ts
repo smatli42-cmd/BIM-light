@@ -98,6 +98,7 @@ import { stairList, stairRulesList, stairSolve, stairTypeList } from './stairs.t
 import { railingList, railingProfileList, railingRulesList, railingTypeList } from './railings.ts';
 import { cabinetFittingsQuery } from './cabinet-fittings.ts';
 import { cabinetPartsQuery } from './cabinet-parts.ts';
+import { cabinetBoardEdges } from './cabinet-board-edges.ts';
 import { furnitureList } from './furniture.ts';
 import {
   cabinetAutoDimsQuery,
@@ -206,6 +207,7 @@ export const CORE_QUERIES = [
   cabinetFronts,
   cabinetDimsQuery,
   cabinetPartsQuery,
+  cabinetBoardEdges,
   furnitureList,
   cabinetFittingsQuery,
   itemTemplates,
