@@ -50,3 +50,13 @@ it('navrh-editor-2d-2 ED3, ED4 / ukázka ed34: stanoviště s popisy, navázané
   expect([...kinds].sort()).toEqual(['section', 'sheet', 'storey']);
   expect(drafts.some((d) => d.shape.kind === 'hatch')).toBe(false);
 });
+
+it('standard ručního kreslení 2.19 / ukázka osnap: čáry, kružnice a text na úchopy, stěna s čárou, blok Úchopy', () => {
+  const m = buildSample(findSample('osnap')!, sequentialIds());
+  const drafts = Object.values(m.drafts);
+  expect(drafts.some((d) => d.shape.kind === 'circle')).toBe(true);
+  expect(drafts.some((d) => d.shape.kind === 'text')).toBe(true);
+  expect(Object.keys(m.elements).length).toBeGreaterThan(0);
+  const block = Object.values(m.blocks).find((b) => b.name === 'Úchopy')!;
+  expect(drafts.filter((d) => d.owner.kind === 'block' && d.owner.blockId === block.id)).toHaveLength(3);
+});

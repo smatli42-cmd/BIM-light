@@ -14,6 +14,7 @@ export * as scenes_desky from './scenes-desky.ts';
 export * as scenes_editor_2d_ed2 from './scenes-editor-2d-ed2.ts';
 export * as scenes_editor_2d_ed2b from './scenes-editor-2d-ed2b.ts';
 export * as scenes_editor_2d_ed34 from './scenes-editor-2d-ed34.ts';
+export * as scenes_editor_2d_osnap from './scenes-editor-2d-osnap.ts';
 export * as scenes_editor_2d from './scenes-editor-2d.ts';
 export * as scenes_elektro from './scenes-elektro.ts';
 export * as scenes_hladiny from './scenes-hladiny.ts';

@@ -13,6 +13,7 @@ import type { TrackerField } from '../types.ts';
 import { snapLabel } from '../tools/wall-chain.ts';
 import { CommandLine } from './command-line.ts';
 import { editorKey } from './keys.ts';
+import { osnapOnce } from '../../session/osnap.ts';
 
 type Block = NonNullable<Editor2DInput['block']>;
 
@@ -139,6 +140,8 @@ export class Editor2DInput {
     if (this.mode === 'dim') return void (button === 0 ? this.dims.down(p) : this.dims.escape());
     if (this.selectDim(p, button, shift)) return;
     this.draft.down(p, button, shift, alt, ctrl);
+    // Jednorázový úchop (END, MID…) platil pro tento bod (standard 2.19).
+    if (button === 0 && this.s.osnap.once) osnapOnce(this.s, null);
   }
 
   move(screen: Vec2, shift: boolean, alt: boolean) {

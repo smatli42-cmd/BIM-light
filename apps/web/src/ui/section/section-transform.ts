@@ -21,6 +21,7 @@ import type { Session } from '../../session/session.ts';
 import { clearTyped, editTyped } from '../../session/ui-state.ts';
 import { drawSnapMark, SNAP_PX } from './section-beam.ts';
 import type { SectionTracker } from './section-grips.ts';
+import { osnapOption } from '../../session/osnap.ts';
 
 const TOOLS = ['move', 'copy', 'array'] as const;
 type TransformTool = (typeof TOOLS)[number];
@@ -72,7 +73,12 @@ export class SectionTransform {
     const from = this.from();
     const r = alt
       ? { point: p, label: '', snapped: false }
-      : resolveSectionSnap(edges, p, this.v.px(SNAP_PX), { from, ortho: shift, angleStep: 15 });
+      : resolveSectionSnap(edges, p, this.v.px(SNAP_PX), {
+          from,
+          ortho: shift,
+          angleStep: 15,
+          ...osnapOption(this.s),
+        });
     this.snapRes = r;
     const t = this.s.typed;
     if (!from || (t.len === '' && t.ang === '')) return r.point;

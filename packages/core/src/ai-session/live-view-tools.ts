@@ -3,9 +3,12 @@
 // šly do seznamu pro AI stejnou cestou jako nástroje registru (základ 15). Obsluhu má stránka (apps/web/src/ai/live).
 import type { ToolDescription } from '../commands/registry.ts';
 import type { JsonSchema } from '../commands/schema.ts';
+import { ALL_OSNAP } from '../snap/osnap.ts';
 
 /** Delší strana snímku nejvýš (px) – víc obrázek AI nezlepší a stojí tokeny (jako kresba v okně AI, RC 19). */
 export const CAPTURE_MAX_PX = 1600;
+
+const OSNAP_LIST: JsonSchema = { type: 'array', items: { type: 'string', enum: [...ALL_OSNAP] } };
 
 const IDS: JsonSchema = {
   type: 'array',
@@ -101,6 +104,27 @@ export const LIVE_VIEW_TOOLS: readonly ToolDescription[] = [
       { open: 'cabinet', cabinetId: 'cab-1' },
       { open: 'editor2d', blockId: 'blk-1' },
     ],
+  },
+  {
+    name: 'app.osnap',
+    description:
+      'Nastavení úchopů objektů F3 (jako nabídka ▾ u F3, AutoCAD OSNAP): které body prvků se při kreslení ' +
+      'nabízejí v celém programu. modes = celá sada, add / remove = přidat / ubrat, preset all | none | default. ' +
+      'Bez parametrů vrátí současnou sadu. Druhy: ' +
+      ALL_OSNAP.join(', ') +
+      '. Pamatuje se v nastavení uživatele, model ani Zpět nemění (jen s přepínačem osnap).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        modes: OSNAP_LIST,
+        add: OSNAP_LIST,
+        remove: OSNAP_LIST,
+        preset: { type: 'string', enum: ['all', 'none', 'default'] },
+      },
+      additionalProperties: false,
+    },
+    readOnly: true,
+    examples: [{}, { modes: ['endpoint', 'intersection'] }, { remove: ['nearest'] }, { preset: 'all' }],
   },
 ];
 

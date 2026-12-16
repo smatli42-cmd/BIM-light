@@ -5,6 +5,9 @@ import { escapeSelection } from '../escape.ts';
 import { fKey } from '../../session/fkeys.ts';
 import { arrowDir, lockKey, nudgeDrafts, nudgeStep, NUDGE_SMALL } from '../../ui/sheet/nudge.ts';
 import type { AliasTarget } from './aliases.ts';
+import { osnapAlias } from '@bim-light/core';
+import { flag } from '../../flags.ts';
+import { osnapLabel, osnapOnce } from '../../session/osnap.ts';
 import type { Editor2DInput } from './host.ts';
 
 /** Spustí cíl zkratky (nástroj plochy nebo akci okna). */
@@ -52,10 +55,26 @@ function submit(h: Editor2DInput): boolean {
     h.line.log(`Bod vložení ${p.x};${p.y}`);
     return (h.setBase(p), true);
   }
+  if (osnapOverride(h)) return true;
   const r = h.line.submit();
   if (r.kind === 'run') runTarget(h, r.target);
   if (r.kind === 'unknown') h.s.toast(`Neznámý příkaz ${r.text.toUpperCase()}`, 'bad');
   return r.kind !== 'none';
+}
+
+/**
+ * Jednorázový úchop (AutoCAD: END, MID… napsané, když nástroj čeká na bod; standard 2.19): platí jen pro
+ * příští bod. Bez nástroje zkratka spustí příkaz (TAN = tečna ke dvěma kružnicím).
+ */
+function osnapOverride(h: Editor2DInput): boolean {
+  const mode =
+    flag('osnap') && h.mode === 'draft' && h.s.tool.id !== 'select' ? osnapAlias(h.line.buffer) : null;
+  if (!mode) return false;
+  h.line.log(`${h.line.buffer.trim().toUpperCase()} → jen ${osnapLabel(mode)} pro příští bod`);
+  h.line.clear();
+  osnapOnce(h.s, mode);
+  h.s.changed();
+  return true;
 }
 
 /** „x;y“ nebo „x y“ (desetinná čárka i tečka); null = nečitelné. */

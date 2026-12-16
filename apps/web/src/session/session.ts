@@ -33,6 +33,7 @@ import { OPENING_DEFAULTS, TOOL_OPTIONS, type OpeningDefaults } from './opening-
 import type { Paper } from '../render/paper.ts';
 import type { ScreenOptions, WindowState } from './screen.ts';
 import { initialScreen } from './screen-stored.ts';
+import { initialOsnap, type OsnapState } from './osnap.ts';
 import { loadUi, type Theme } from '../ui/theme.ts';
 import { applyUiSize, type UiSize } from './ui-scale.ts';
 import { loadElevationEdit } from './elevation-edit.ts';
@@ -96,6 +97,8 @@ export class Session {
   };
   /** Volby zobrazení okna ze spodní lišty (session/screen.ts). */
   screen: ScreenOptions = initialScreen();
+  /** Nastavení úchopů F3 a jednorázový úchop (session/osnap.ts; přepínač osnap). */
+  osnap: OsnapState = initialOsnap();
   /** Úpravy povrchů v okně výkresu obkladu: rozsah, přichycení, štětec (session/elevation-edit.ts). */
   elevationEdit = loadElevationEdit();
   /** Zvolená sada zobrazení (styl) – filtruje Obsah (session/sets.ts); null = podle pracovního okna. */
@@ -203,6 +206,7 @@ export class Session {
     this.pet = null;
     this.valueEdit = null;
     this.snapCycle = 0;
+    this.osnap = { ...this.osnap, once: null };
     this.typed = { field: 'len', len: '', ang: '' };
     // Obdélník, oblouk a z čáry jsou metody nástroje Stěna: zkratky B / A / V metodu přepnou.
     this.wallMethod = methodOfTool(id) ?? this.wallMethod;

@@ -10,3 +10,5 @@ export * from './draft-snap.ts';
 export * from './text-rows.ts';
 export * from './rotate-snap.ts';
 export * from './step.ts';
+export * from './osnap.ts';
+export * from './extension-snap.ts';

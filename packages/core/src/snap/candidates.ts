@@ -32,10 +32,12 @@ const LABELS: Record<SnapCandidateKind, string> = {
   center: 'střed oblouku',
   quadrant: 'kvadrant',
   axis: 'osa',
+  extension: 'prodloužení',
 };
 
 export function priorityOf(kind: SnapCandidateKind): number {
   const order = rulesFor('wall').snaps;
+  if (kind === 'extension') return order.length + 1;
   const i = order.indexOf(kind === 'perpendicular' || kind === 'tangent' ? 'face' : kind);
   return i < 0 ? order.length : i;
 }
@@ -102,16 +104,29 @@ export function snapCandidates(
   from: Vec2 | null = null,
   ray?: Omit<RayOptions, 'from' | 'priority'>,
   extra: readonly SnapCandidate[] = [],
+  keep: (c: SnapCandidate) => boolean = () => true,
 ): SnapCandidate[] {
   const all = [
     ...geoms.flatMap((g) => wallCandidates(g, raw, tol, from)),
     ...intersections(geoms, raw, tol),
     ...extra,
   ];
+  if (from && ray)
+    all.push(...rayFaceCandidates(geoms, raw, tol, { from, ...ray, priority: RAY_PRIORITY() }));
+  return lockAndOrder(all.filter(keep), raw, from, ray);
+}
+
+const RAY_PRIORITY = () => priorityOf('face') - 0.5;
+
+/** Zámek směru a pořadí (vyčleněno ze snapCandidates). */
+function lockAndOrder(
+  all: SnapCandidate[],
+  raw: Vec2,
+  from: Vec2 | null,
+  ray?: Omit<RayOptions, 'from' | 'priority'>,
+): SnapCandidate[] {
   if (from && ray) {
-    const priority = priorityOf('face') - 0.5;
-    const o = { from, ...ray, priority };
-    all.push(...rayFaceCandidates(geoms, raw, tol, o));
+    const o = { from, ...ray, priority: RAY_PRIORITY() };
     // Zámek směru má přednost: bod „na čáře / líci“ mimo zamčený směr se nenabízí (body ano).
     const lock = lockedRay(raw, o);
     if (lock)

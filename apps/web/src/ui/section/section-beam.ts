@@ -31,6 +31,7 @@ import { drawSnapMark, SNAP_PX } from './snap-mark.ts';
 
 export { drawSnapMark, SNAP_PX };
 import type { SectionTracker } from './section-grips.ts';
+import { osnapOption } from '../../session/osnap.ts';
 
 export class SectionBeam {
   private first: Vec2 | null = null;
@@ -79,7 +80,11 @@ export class SectionBeam {
     const edges = sec ? sectionSnapEdges(this.s.model, sec) : [];
     const r = alt
       ? { point: p, label: '', snapped: false }
-      : resolveSectionSnap(edges, p, this.v.px(SNAP_PX), { from: this.first, ortho: shift });
+      : resolveSectionSnap(edges, p, this.v.px(SNAP_PX), {
+          from: this.first,
+          ortho: shift,
+          ...osnapOption(this.s),
+        });
     this.snapRes = r;
     const from = this.first;
     const t = this.s.typed;

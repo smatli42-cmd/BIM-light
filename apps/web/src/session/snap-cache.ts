@@ -19,6 +19,7 @@ import {
   ROUND_STEP,
 } from '@bim-light/core';
 import { traceSnapId } from './screen.ts';
+import { objectSnapOn, osnapOption } from './osnap.ts';
 import { SNAP_PX, type Session } from './session.ts';
 
 export interface SnapData {
@@ -73,8 +74,9 @@ export function snapPoint(
     tolerance,
     // Přichytávání vypnuté ve spodní liště = jako trvale držený Alt (krok kurzoru zůstává).
     disabled: o.alt ?? o.disabled ?? false,
-    // F3 vypne jen úchop objektů, krok rastru F9 platí dál.
-    ...(!s.screen.snap && { noObjects: true }),
+    // F3 vypne jen úchop objektů, krok rastru F9 platí dál; sada úchopů F3 (osnap.ts).
+    ...(!objectSnapOn(s) && { noObjects: true }),
+    ...osnapOption(s),
     cycle: s.snapCycle,
   });
   return s.screen.guides ? r : { ...r, guides: [] };

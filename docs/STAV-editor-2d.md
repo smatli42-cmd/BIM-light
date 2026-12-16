@@ -192,3 +192,38 @@ oblast…“ Kóta 2D je nový druh kresby (`shape.kind: 'dim'`, SCHEMA +1), pro
     každé ploše bez kódu plochy; hostitel úprav dodá vlastníka nové kresby (`owner()`).
 44. **Mimo rozsah** (další etapy): kružnice 2 body a TTT, pomocná přímka, víceřádkový text, úchopy
     prodloužení / od bodu / M2P, řetězové a souřadnicové kóty 2D.
+
+## Úchopy F3 a jedno Přesunout / Kopírovat / Zrcadlit (přepínač `osnap`, ukázka `?ukazka=osnap`)
+
+Odloženo z ED2b (bod 35) a ED3/ED4. Pokyn uživatele: „Chci mít přichytávání zvlášť rastr a zvlášť objekty.
+Předpokládám, že časem bude sofistikovanější nastavení přichytávání.“ Formát dat beze změny. Nápověda
+`napoveda/anotace/uchopy.md`, standard ručního kreslení 2.19.
+
+### Akceptační list
+1. Šipka ▾ u F3 (levý klik; pravý klik na F3 totéž) → seznam 11 druhů úchopu se značkou a zkratkou,
+   Vybrat vše / Zrušit vše; F3 dál zapíná a vypíná úchopy celé.
+2. Vypnutý Střed → u středu čáry ani stěny se v půdorysu, řezu, na výkrese, v razítku ani v Editoru 2D
+   bod nenabídne; ostatní body ano.
+3. Obnovení stránky → nastavení zůstane; soubor projektu se nezmění.
+4. Editor 2D, rozkreslená čára, `END` Enter → příští bod jen koncový (i s vypnutým F3), po kliku zpět
+   nastavení; bez nástroje `TAN` dál spustí tečnu.
+5. Zapnuté Prodloužení → za koncem čáry bod „prodloužení“ s tečkovanou pomocnou čárou od konce.
+6. AI `app.osnap {modes | add | remove | preset}` → stejný výsledek jako seznam.
+7. Půdorys: vybraná stěna i čára 2D kresby → v liště jedno Přesunout / Kopírovat / Zrcadlit, pohne obojím,
+   jeden krok Zpět; zdvojená tlačítka úprav 2D kresby v půdorysu zmizí.
+
+### Rozhodl Code (k potvrzení)
+45. **Výchozí sada = dosavadní chování**: všechny druhy kromě Prodloužení (nové). Nejbližší (bod na čáře,
+    líc stěny) zůstává zapnutý, i když ho AutoCAD ve výchozím stavu nemá – kreslení stěn na líc ho potřebuje.
+    Líc a osa stěny patří k Nejbližšímu, úchyty vybraných prvků k Uzlu, bod vložení textu a bloku k Bodu vložení.
+46. **Jedno Přesunout / Kopírovat / Zrcadlit** v liště půdorysu volá `selection.move` / `selection.copy` /
+    `selection.transform` se vším vybraným (jádro to umělo už dřív, jeden krok Zpět); tlačítka
+    úprav 2D kresby Přesunout / Kopírovat / Zrcadlit se v půdorysu vynechají. V řezu, na výkrese, v razítku
+    a v Editoru 2D zůstávají (tam je kresba jediný obsah). Příkazy pro AI beze změny (`wall.move` dál existuje).
+    Zrcadlit má s přepínačem náhled celého výsledku včetně kresby.
+47. **Jednorázové zkratky** jdou jen v příkazovém řádku Editoru 2D – půdorys příkazový řádek nemá (písmena
+    jsou tam klávesové zkratky nástrojů). Prodloužení se nabízí do 40 × dosahu přichycení od konce čáry
+    (AutoCAD ho ukáže po najetí na konec; tady stačí blízký konec).
+48. **AI nastavuje úchopy nástrojem mostu `app.osnap`** (jako `app.view`): nastavení je uživatelské, ne model,
+    proto není příkazem registru s krokem Zpět.
+

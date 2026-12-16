@@ -15,11 +15,13 @@ import {
   type DraftOwner,
   type Id,
   type Model,
+  type OsnapMode,
   type SnapDraft,
   type SnapResult,
   type Vec2,
 } from '@bim-light/core';
 import { SNAP_PX } from '../../session/session.ts';
+import { objectSnapOn, osnapOption, type OsnapHolder } from '../../session/osnap.ts';
 
 /** Krok zaokrouhlení volné délky a bodu na papíře (mm). */
 export const PAPER_ROUND = 0.5;
@@ -54,6 +56,8 @@ export interface PaperSnapRequest {
   readonly fineRound?: boolean;
   /** Úchop objektů vypnutý (F3); krok rastru platí dál. */
   readonly noObjects?: boolean;
+  /** Zapnuté druhy úchopu F3 (session/osnap.ts); chybí = všechny. */
+  readonly osnap?: readonly OsnapMode[];
 }
 
 /** Obrys (razítko, rámeček) jako položka kresby pro přichycení: hrany „na čáře“, rohy, průsečíky. */
@@ -107,6 +111,7 @@ export function paperSnap(
     roundStep: q.fineRound ? cursorStep(PAPER_ROUND, 1 / px(1)) : PAPER_ROUND,
     ...(q.grid && { grid: q.grid, gridLock: true }),
     ...(q.noObjects && { noObjects: true }),
+    ...(q.osnap && { osnap: q.osnap }),
     drafts,
     rows: textAlignRows(items, q.textHeight),
     ...(q.guidePoints && { guidePoints: q.guidePoints }),
@@ -116,7 +121,10 @@ export function paperSnap(
 /** Bod vložení bloku Editoru 2D (ED2) jako bod přichycení „bod vložení“. */
 function basePoint(model: Model, owner: DraftOwner): SnapDraft[] {
   const b = owner.kind === 'block' ? model.blocks?.[owner.blockId] : undefined;
-  return b ? [{ ownerId: '', segments: [], points: [b.base], centers: [], label: 'bod vložení' }] : [];
+  if (!b) return [];
+  return [
+    { ownerId: '', segments: [], points: [b.base], centers: [], label: 'bod vložení', mode: 'insertion' },
+  ];
 }
 
 /**
@@ -124,7 +132,7 @@ function basePoint(model: Model, owner: DraftOwner): SnapDraft[] {
  * v půdorysu (snap-cache.ts).
  */
 export function screenSnap(
-  s: { screen: { snap: boolean; ortho: boolean; polar: boolean; gridSnap: boolean } },
+  s: OsnapHolder & { screen: { snap: boolean; ortho: boolean; polar: boolean; gridSnap: boolean } },
   q: PaperSnapRequest,
   gridStep = 1,
 ): PaperSnapRequest {
@@ -132,7 +140,8 @@ export function screenSnap(
     ...q,
     shift: (q.shift ?? false) !== s.screen.ortho,
     alt: q.alt ?? false,
-    noObjects: !s.screen.snap,
+    noObjects: !objectSnapOn(s),
+    ...osnapOption(s),
     polar: s.screen.polar,
     fineRound: true,
     ...(s.screen.gridSnap && { grid: gridStep }),

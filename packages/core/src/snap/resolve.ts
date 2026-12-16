@@ -13,6 +13,8 @@ import type { SnapCandidate, SnapOptions, SnapResult } from './types.ts';
 import type { SnapOutline } from './outline-snap.ts';
 import { traceCandidates, traceCorners } from './trace-snap.ts';
 import { draftCandidates, draftPoints, snapDrafts, type SnapDraft } from './draft-snap.ts';
+import { extensionCandidates } from './extension-snap.ts';
+import { osnapModeOf } from './osnap.ts';
 
 /** Geometrie stěn podlaží, ke kterým se dá přichytit. */
 export function snapGeometry(model: Model, storeyId: Id, exclude?: ReadonlySet<Id>): WallGeometry[] {
@@ -25,13 +27,28 @@ function extraCandidates(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOptio
   const outlines = o.outlines ?? [];
   const grips = (o.points ?? [])
     .filter((p) => Math.hypot(p.x - raw.x, p.y - raw.y) <= o.tolerance)
-    .map((p) => ({ ...candidate({ x: p.x, y: p.y }, 'endpoint'), label: p.label ?? 'úchyt' }));
+    .map((p) => ({
+      ...candidate({ x: p.x, y: p.y }, 'endpoint'),
+      label: p.label ?? 'úchyt',
+      mode: 'node' as const,
+    }));
+  const ext = o.osnap?.includes('extension')
+    ? extensionCandidates(geoms, outlines, o.drafts ?? [], raw, o.tolerance)
+    : [];
   return [
     ...outlineCandidates(outlines, geoms, raw, o.tolerance, from),
     ...grips,
     ...(o.trace ? traceCandidates(o.trace, raw, o.tolerance, from) : []),
     ...draftCandidates(o.drafts ?? [], geoms, outlines, raw, o.tolerance, from),
+    ...ext,
   ];
+}
+
+/** Jen zapnuté druhy úchopu F3 (osnap.ts); bez sady všechny. */
+function osnapKeep(o: SnapOptions): (c: SnapCandidate) => boolean {
+  if (!o.osnap) return () => true;
+  const on = new Set(o.osnap);
+  return (c) => on.has(osnapModeOf(c));
 }
 
 /** Čáry 2D kresby a hrany obrysů pro průsečík se zamčeným směrem. */
@@ -59,7 +76,7 @@ export function resolveSnap(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOp
   // F3 vypnutý (ED2): bez bodů prvků; ortho, polární úhly, krok rastru a zaokrouhlení platí dál.
   const list = o.noObjects
     ? []
-    : snapCandidates(geoms, raw, o.tolerance, from, ray, extraCandidates(geoms, raw, o));
+    : snapCandidates(geoms, raw, o.tolerance, from, ray, extraCandidates(geoms, raw, o), osnapKeep(o));
   if (list.length) {
     const i = (((o.cycle ?? 0) % list.length) + list.length) % list.length;
     const c = list[i];
@@ -74,7 +91,7 @@ export function resolveSnap(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOp
         ownerId: c.ownerId,
         ...(c.traced && { traced: true }),
       };
-      return { point: c.point, snap, guides: [] };
+      return { point: c.point, snap, guides: c.guide ? [c.guide] : [] };
     }
   }
   const node = gridNode(raw, o);

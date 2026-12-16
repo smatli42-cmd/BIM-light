@@ -7,6 +7,7 @@ import type { Overlay, PointerInfo } from '../../types.ts';
 import { PointCommand } from './base.ts';
 import { turnAngle } from './rotate-center.ts';
 import { groupCopyParam } from '../../../session/groups.ts';
+import { flag } from '../../../flags.ts';
 import type { Session } from '../../../session/session.ts';
 import type { SelectionIds } from '@bim-light/core';
 
@@ -92,14 +93,19 @@ export class MirrorTool extends PointCommand {
   readonly id = 'mirror';
   protected readonly steps = [
     'Klikni první bod osy zrcadlení.',
-    'Klikni druhý bod osy. Vznikne zrcadlená kopie; Shift+klik původní stěny nahradí.',
+    flag('osnap')
+      ? 'Klikni druhý bod osy. Vznikne zrcadlená kopie všeho vybraného; Shift+klik originál nahradí.'
+      : 'Klikni druhý bod osy. Vznikne zrcadlená kopie; Shift+klik původní stěny nahradí.',
   ];
+
+  private get onlyOpenings() {
+    return this.openingIds.length > 0 && Object.keys(this.sel).join() === 'openingIds';
+  }
 
   protected click(p: Vec2, info: PointerInfo) {
     const a = this.points[0];
     if (!a) return this.next(p);
-    const onlyOpenings = this.openingIds.length && Object.keys(this.sel).join() === 'openingIds';
-    if (onlyOpenings)
+    if (this.onlyOpenings)
       this.s.run('opening.mirror', { openingIds: this.openingIds, a, b: p, copy: !info.shift });
     else this.s.run('selection.transform', params(this.s, this.sel, { mirror: { a, b: p } }, !info.shift));
     this.s.setTool('select');
@@ -110,6 +116,12 @@ export class MirrorTool extends PointCommand {
     if (!a || !this.cur) return {};
     const d = norm(sub(this.cur, a));
     const m = (q: Vec2) => add(a, sub(mul(d, 2 * dot(sub(q, a), d)), sub(q, a)));
+    // Jedno Zrcadlit pro celý výběr (osnap, ED 46): náhled celého výsledku včetně 2D kresby, jako Otočit.
+    if (flag('osnap') && !this.onlyOpenings && Math.hypot(this.cur.x - a.x, this.cur.y - a.y) > 0.5) {
+      const t = { mirror: { a, b: this.cur } };
+      const previewModel = this.s.editor.preview('selection.transform', params(this.s, this.sel, t, true));
+      return { lines: [[a, this.cur]], previewModel };
+    }
     return { lines: [[a, this.cur]], ghosts: this.ghosts(m) };
   }
 }

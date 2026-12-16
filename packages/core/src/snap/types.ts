@@ -6,12 +6,13 @@ import type { WallFace } from '../wall/types.ts';
 import type { SnapOutline } from './outline-snap.ts';
 import type { SnapTrace } from './trace-snap.ts';
 import type { SnapDraft } from './draft-snap.ts';
+import type { OsnapMode } from './osnap.ts';
 
 /**
  * Druh kandidáta; „kolmo“ je líc, na který se z výchozího bodu dopadá kolmo, „tečna“ je bod oblouku,
  * kde se ho dotkne přímka z výchozího bodu (Z5).
  */
-export type SnapCandidateKind = SnapKind | 'perpendicular' | 'tangent';
+export type SnapCandidateKind = SnapKind | 'perpendicular' | 'tangent' | 'extension';
 
 export interface SnapCandidate {
   readonly point: Vec2;
@@ -26,6 +27,10 @@ export interface SnapCandidate {
   readonly ownerId?: Id | undefined;
   /** Bod z odkazu trasování (jiné podlaží): jen poloha, prvek nejde vybrat ani se k němu napojit. */
   readonly traced?: boolean;
+  /** Druh úchopu F3, když se liší od `kind` (bod vložení, uzel – osnap.ts). */
+  readonly mode?: OsnapMode | undefined;
+  /** Pomocná čára ke kandidátovi (prodloužení: od konce čáry k bodu). */
+  readonly guide?: readonly [Vec2, Vec2];
 }
 
 export interface SnapOptions {
@@ -47,6 +52,8 @@ export interface SnapOptions {
   readonly gridLock?: boolean;
   /** Úchop objektů vypnutý (F3, ED2): bez bodů prvků a úhlů, krok rastru F9 ale platí dál. */
   readonly noObjects?: boolean;
+  /** Zapnuté druhy úchopu F3 (osnap.ts); chybí = všechny dosavadní (bez prodloužení). */
+  readonly osnap?: readonly OsnapMode[];
   /** Stěny, ke kterým se nepřichytává (právě se hýbou). */
   readonly exclude?: ReadonlySet<Id>;
   /** Obrysy desek a otvorů v deskách, ke kterým se přichytává (hrany, rohy, průsečíky). */

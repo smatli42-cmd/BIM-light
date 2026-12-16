@@ -88,3 +88,26 @@
   right: 100%;
   margin-right: 0.4rem;
 }
+/* Úchopy F3 (přepínač osnap): F3 + šipka ▾ s nabídkou druhů úchopu se značkou. */
+.fkey-split {
+  gap: 0;
+}
+.fkey-split .fkey:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.fkey.fkey-arrow {
+  padding: 0 0.3rem;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.osnap-pop {
+  min-width: 26rem;
+}
+.osnap-pop .bar-sec > button {
+  align-items: center;
+}
+.osnap-alias {
+  margin-left: auto;
+  font-size: 1.1rem;
+}

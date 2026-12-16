@@ -18,6 +18,7 @@ import { drawPrimitive, type RenderContext } from '../../render/primitives.ts';
 import type { Session } from '../../session/session.ts';
 import { drawSnapMark, SNAP_PX } from './section-beam.ts';
 import type { SectionTracker } from './section-grips.ts';
+import { osnapOption } from '../../session/osnap.ts';
 
 const GRIP_PX = 6;
 const DRAG_PX = 4;
@@ -87,7 +88,12 @@ export class SectionBeamGrips {
     const edges = sec ? sectionSnapEdges(this.s.model, sec) : [];
     this.snap = alt
       ? null
-      : resolveSectionSnap(edges, p, this.v.px(SNAP_PX), { from: d.other, ortho: shift, exclude: d.beamId });
+      : resolveSectionSnap(edges, p, this.v.px(SNAP_PX), {
+          from: d.other,
+          ortho: shift,
+          exclude: d.beamId,
+          ...osnapOption(this.s),
+        });
     this.cur = this.snap?.point ?? p;
     return true;
   }

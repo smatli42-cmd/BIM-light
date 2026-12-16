@@ -2,6 +2,7 @@
 // galerie ikon (…/BIM-light/#ikony) a testy hlídají, že každá ikona v sadě je zařazená (Record = úplnost).
 import { LUCIDE_NAMES, type IconName } from './paths.ts';
 import { CAD_ICON_CATALOG } from './catalog-cad.ts';
+import { OSNAP_ICON_CATALOG } from './paths-osnap.ts';
 
 export type IconGroup = 'prvky' | 'metody' | 'upravy' | 'zobrazeni' | 'soubor' | 'panely';
 
@@ -217,4 +218,5 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   'chevron-right': ['panely', 'Sekce info boxu – zavřená'],
   info: ['panely', 'Sekce info boxu – (i)'],
   ...CAD_ICON_CATALOG,
+  ...OSNAP_ICON_CATALOG,
 };

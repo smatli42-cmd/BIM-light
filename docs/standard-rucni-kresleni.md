@@ -211,6 +211,18 @@ z registru (základ 6), takže stejný výsledek dá AI jedním příkazem.
   kliknout. Jedno pravidlo `apps/web/src/interaction/dodge.ts` pro každou takovou volbu na každé ploše;
   hlídá `dodge.test.ts`, e2e `kresba-2d.spec.ts` a `tools/kresleni-plochy.test.mjs`.
 
+### 2.19 Nastavení úchopů F3 a jednorázový úchop (pokyn uživatele 2026-12-16, přepínač osnap)
+- „Přichytávání zvlášť rastr a zvlášť objekty“: F9 = rastr, F3 = objekty. U F3 ve stavové liště šipka **▾**
+  (levý klik; pravý klik na F3 jen zkratka navíc) otevře zaškrtávací seznam druhů úchopu se značkou: koncový
+  bod, střed, střed kružnice, kvadrant, průsečík, prodloužení, kolmo, tečna, nejbližší, bod vložení, uzel;
+  dole Vybrat vše / Zrušit vše (AutoCAD Nastavení kreslení › Uchopení objektu).
+- Sada platí na **každé ploše** (půdorys, řez, výkres, razítko, Editor 2D) jako filtr kandidátů služby
+  přichytávání (`snap/osnap.ts`, `resolveSnap` › `osnap`; řez `resolveSectionSnap` › `osnap`) – žádná plocha
+  nemá vlastní. Pamatuje se v nastavení uživatele (`session/osnap.ts`, `platform/stored.ts`), ne v projektu.
+- **Jednorázový úchop**: zkratka `END`, `MID`, `CEN`, `QUA`, `INT`, `EXT`, `PER`, `TAN`, `NEA`, `INS`, `NOD`
+  napsaná do příkazového řádku, když nástroj čeká na bod, platí jen pro příští klik (i s vypnutým F3).
+- AI: nástroj mostu `app.osnap` (stejná změna jako seznam). Hlídá `snap/osnap.test.ts`, e2e `osnap.spec.ts`.
+
 ## 3. Jak plocha schopnosti dostane
 
 Plocha **nic z části 2 neprogramuje sama**. Dodá jen:

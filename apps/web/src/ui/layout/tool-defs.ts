@@ -6,6 +6,15 @@ import type { Session } from '../../session/session.ts';
 import type { IconName } from '../icons/paths.ts';
 import { keyLabel, toolShortcut } from '../../keys/key-table.ts';
 import { DRAFT_EDIT_TOOLS } from '../../interaction/tools/draft-edit/toolset.ts';
+import { flag } from '../../flags.ts';
+
+/**
+ * Jedno Přesunout / Kopírovat / Zrcadlit pro celý výběr (přepínač osnap, ED 46; AutoCAD, Revit): tlačítka
+ * lišty půdorysu volají selection.move / copy / transform se vším vybraným (stěny, prvky i 2D kresba), proto
+ * se ze sady úprav 2D kresby v půdorysu tyto tři vynechají. V řezu, na výkrese a v Editoru 2D zůstávají.
+ */
+const UNIFIED = flag('osnap');
+const PLAN_DUPLICATES: ReadonlySet<ToolId> = new Set(['draftMove', 'draftCopy', 'draftMirror']);
 
 export interface ToolDef {
   readonly tool: ToolId;
@@ -72,10 +81,16 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
 /** Úpravy výběru v liště příkazů nahoře (koncepce rozhraní, část 2 B). */
 export const EDITS: readonly (readonly ToolDef[])[] = [
   [
-    { tool: 'move', icon: 'move', command: 'wall.move' },
-    { tool: 'copy', icon: 'copy', command: 'wall.copy' },
+    UNIFIED
+      ? { tool: 'move', icon: 'move', command: 'selection.move', label: 'Přesunout (vše vybrané)' }
+      : { tool: 'move', icon: 'move', command: 'wall.move' },
+    UNIFIED
+      ? { tool: 'copy', icon: 'copy', command: 'selection.copy', label: 'Kopírovat (vše vybrané)' }
+      : { tool: 'copy', icon: 'copy', command: 'wall.copy' },
     { tool: 'rotate', icon: 'rotate', command: 'wall.rotate' },
-    { tool: 'mirror', icon: 'mirror', label: 'Zrcadlit' },
+    UNIFIED
+      ? { tool: 'mirror', icon: 'mirror', command: 'selection.transform', label: 'Zrcadlit (vše vybrané)' }
+      : { tool: 'mirror', icon: 'mirror', label: 'Zrcadlit' },
     { tool: 'array', icon: 'array', label: 'Pole' },
     { tool: 'scale', icon: 'scale', command: 'wall.scale' },
   ],
@@ -90,7 +105,9 @@ export const EDITS: readonly (readonly ToolDef[])[] = [
   ],
   // Úpravy 2D kresby (ED1, ED3 Přesunout / Kopírovat / Zrcadlit): stejná sada jako v řezu, na výkrese
   // a v razítku (DraftEditBar); kreslení a kóty ED3 / ED4 jsou v paletě.
-  DRAFT_EDIT_TOOLS.filter((d) => !d.group || d.group === 'edit'),
+  DRAFT_EDIT_TOOLS.filter(
+    (d) => (!d.group || d.group === 'edit') && !(UNIFIED && PLAN_DUPLICATES.has(d.tool)),
+  ),
 ];
 
 export function describeTool(s: Session, d: ToolDef) {

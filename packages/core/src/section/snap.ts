@@ -12,6 +12,7 @@ import { effectiveFrame, toFrame } from './frame.ts';
 import type { Section } from './types.ts';
 import { sectionElements } from './visible.ts';
 import { polar, segCross } from './snap-math.ts';
+import type { OsnapMode } from '../snap/osnap.ts';
 import { itemSectionCut, itemSectionProjection, sectionItems } from '../item/section.ts';
 
 export interface SectionSnapEdge {
@@ -146,6 +147,15 @@ function orthoHit(edges: readonly SectionSnapEdge[], from: Vec2, p: Vec2, horizo
   return best;
 }
 
+/** `osnap` = zapnuté druhy úchopu F3 (snap/osnap.ts); chybí = všechny. */
+export type SectionSnapOptions = { from?: Vec2 | null; ortho?: boolean; exclude?: string } & {
+  angleStep?: number;
+  osnap?: readonly OsnapMode[];
+};
+
+/** Úchop F3 podle pořadí bodu řezu: roh, střed hrany, na hraně. */
+const RANK_MODE: readonly OsnapMode[] = ['endpoint', 'midpoint', 'nearest'];
+
 /**
  * Přichytí bod výkresu řezu: roh (konec hrany), střed hrany, bod na hraně, úroveň podlaží; `ortho` = jen
  * vodorovně / svisle od `from` (a průsečík s hranou). Bez přichycení vrátí bod sám.
@@ -154,7 +164,7 @@ export function resolveSectionSnap(
   edges: readonly SectionSnapEdge[],
   p: Vec2,
   tol: number,
-  o: { from?: Vec2 | null; ortho?: boolean; exclude?: string; angleStep?: number } = {},
+  o: SectionSnapOptions = {},
 ): SectionSnapResult {
   const es = o.exclude ? edges.filter((e) => e.ownerId !== o.exclude) : edges;
   if (o.ortho && o.from) {
@@ -163,9 +173,10 @@ export function resolveSectionSnap(
     return orthoHit(es, o.from, q, horizontal, tol) ?? { point: q, label: '', snapped: false };
   }
   let best: { q: Vec2; label: string; d: number; rank: number; core: boolean } | null = null;
-  const take = (q: Vec2, label: string, rank: number, core = false) => {
+  const on = o.osnap ? new Set(o.osnap) : null;
+  const take = (q: Vec2, label: string, rank: number, core = false, mode = RANK_MODE[rank] ?? 'nearest') => {
     const d = dist(q, p);
-    if (d > tol) return;
+    if (d > tol || (on && !on.has(mode))) return;
     const b = best as { d: number; rank: number; core: boolean } | null;
     const tie = !!b && rank === b.rank && Math.abs(d - b.d) < 0.5;
     if (!b || rank < b.rank || (tie ? core && !b.core : rank === b.rank && d < b.d))
@@ -184,7 +195,7 @@ export function resolveSectionSnap(
     if (finite) take({ x: (e.a.x + e.b.x) / 2, y: (e.a.y + e.b.y) / 2 }, 'střed hrany', 1, c);
     take(foot(p, e.a, e.b), finite ? `hrana – ${e.label}` : `úroveň ${e.label}`, 2, c);
   }
-  for (const x of crossings(es, p, tol)) take(x.q, x.label, 0);
+  for (const x of crossings(es, p, tol)) take(x.q, x.label, 0, false, 'intersection');
   const b = best as { q: Vec2; label: string } | null;
   if (b) return { point: b.q, label: b.label, snapped: true };
   return (o.from && o.angleStep && polar(p, o.from, o.angleStep)) || { point: p, label: '', snapped: false };

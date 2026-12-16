@@ -25,6 +25,7 @@ import { arcFaceCandidates } from './arc-snap.ts';
 import { candidate } from './candidates.ts';
 import { outlineEdges, type SnapOutline } from './outline-snap.ts';
 import type { SnapCandidate, SnapCandidateKind } from './types.ts';
+import type { OsnapMode } from './osnap.ts';
 
 /** Položka kresby pro přichytávání: úseky a řídicí body (středy oblouků a kružnic). */
 export interface SnapDraft {
@@ -34,6 +35,8 @@ export interface SnapDraft {
   readonly centers: readonly Vec2[];
   /** Popisek bodů místo „konec čáry“ (vložný bod textu, roh razítka). */
   readonly label?: string;
+  /** Druh úchopu F3 bodů, když nejsou koncové (bod vložení textu a bloku – osnap.ts). */
+  readonly mode?: OsnapMode;
 }
 
 const LABELS: Partial<Record<SnapCandidateKind, string>> = {
@@ -66,7 +69,10 @@ export function snapDrafts(model: Model, owner: DraftOwner, exclude?: ReadonlySe
         segments: shapeSegments(s),
         points: s.kind === 'circle' ? [] : round ? pts.slice(0, 2) : pts,
         centers: round ? [s.center] : [],
-        ...((s.kind === 'text' || s.kind === 'label') && { label: 'vložný bod textu' }),
+        ...((s.kind === 'text' || s.kind === 'label') && {
+          label: 'vložný bod textu',
+          mode: 'insertion' as const,
+        }),
       };
     });
 }
@@ -91,7 +97,12 @@ function oneDraft(d: SnapDraft, raw: Vec2, tol: number, from: Vec2 | null): Snap
   const out: SnapCandidate[] = [];
   const near = (p: Vec2) => dist(p, raw) <= tol;
   for (const p of d.points)
-    if (near(p)) out.push({ ...make(p, 'endpoint', d.ownerId), ...(d.label && { label: d.label }) });
+    if (near(p))
+      out.push({
+        ...make(p, 'endpoint', d.ownerId),
+        ...(d.label && { label: d.label }),
+        ...(d.mode && { mode: d.mode }),
+      });
   // Střed oblouku a kružnice i z větší blízkosti (do třetiny poloměru, ED3; AutoCAD CEN se ukáže u středu).
   for (const c of d.centers)
     if (near(c) || dist(c, raw) <= CENTER_REACH * radiusOf(d, c)) out.push(make(c, 'center', d.ownerId));

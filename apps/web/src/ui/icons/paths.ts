@@ -4,6 +4,7 @@
 // BIM ikony níže jsou nakreslené pro tento projekt; zařazení a použití je v katalogu (catalog.ts).
 import { CABINET_ICONS } from './paths-cabinet.ts';
 import { CAD_ICONS } from './paths-cad.ts';
+import { OSNAP_ICONS } from './paths-osnap.ts';
 import { LUCIDE_ICONS } from './paths-lucide.ts';
 
 const SCAN = [
@@ -223,7 +224,13 @@ const OWN_ICONS = {
   ],
 } as const;
 
-export const ICONS = { ...LUCIDE_ICONS, ...OWN_ICONS, ...CABINET_ICONS, ...CAD_ICONS } as const;
+export const ICONS = {
+  ...LUCIDE_ICONS,
+  ...OWN_ICONS,
+  ...CABINET_ICONS,
+  ...CAD_ICONS,
+  ...OSNAP_ICONS,
+} as const;
 export type IconName = keyof typeof ICONS;
 /** Ikony převzaté z Lucide (pro katalog a galerii). */
 export const LUCIDE_NAMES: ReadonlySet<string> = new Set(Object.keys(LUCIDE_ICONS));

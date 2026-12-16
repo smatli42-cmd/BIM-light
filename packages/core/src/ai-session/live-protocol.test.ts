@@ -118,13 +118,14 @@ describe(`${P} / část 4 – protokol a bezpečnost`, () => {
       'app.view',
       'app.selection',
       'app.editor',
+      'app.osnap',
     ]);
     for (const t of LIVE_TOOLS) expect(t.examples?.length).toBeGreaterThan(0);
     expect(LIVE_PAGE_TOOLS.has('stair.create')).toBe(true);
     expect(LIVE_PAGE_TOOLS.has('ai.batch')).toBe(true);
     expect(LIVE_PAGE_TOOLS.has('app.state')).toBe(true);
     // M2: snímek, pohled a výběr obsluhuje stránka; model nemění (readOnly).
-    for (const n of ['app.capture', 'app.view', 'app.selection', 'app.editor'])
+    for (const n of ['app.capture', 'app.view', 'app.selection', 'app.editor', 'app.osnap'])
       expect(LIVE_PAGE_TOOLS.has(n)).toBe(true);
     expect(LIVE_TOOLS.every((t) => t.readOnly)).toBe(true);
     // Nástroje souborů a nástroje mimo sadu stránka nepřijme.

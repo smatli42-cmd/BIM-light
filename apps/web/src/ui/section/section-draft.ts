@@ -28,6 +28,7 @@ import type { Session } from '../../session/session.ts';
 import { drawSnapMark, SNAP_PX } from './snap-mark.ts';
 import { SurfaceEdit } from '../../interaction/tools/draft-edit/surface.ts';
 import { drawEditPreview } from '../../render/draft-edit-overlay.ts';
+import { objectSnapOn, osnapOption } from '../../session/osnap.ts';
 
 export class SectionDraft {
   private engine: DraftEngine | null = null;
@@ -68,12 +69,17 @@ export class SectionDraft {
   private snap(raw: Vec2, from: Vec2 | null, shift: boolean, alt: boolean, exclude?: Id): SectionSnapResult {
     const sec = this.s.model.sections[this.sectionId];
     // F3 přichytávání, F8 ortho obrací Shift (ED2; polární úhly řez nemá – kreslí po 15° jako dřív).
-    if (!sec || alt || !this.s.screen.snap) return { point: raw, label: '', snapped: false };
+    if (!sec || alt || !objectSnapOn(this.s)) return { point: raw, label: '', snapped: false };
     const edges = [
       ...sectionSnapEdges(this.s.model, sec),
       ...sectionDraftEdges(this.s.model, this.sectionId),
     ];
-    const o = { from, ortho: shift !== this.s.screen.ortho, ...(exclude ? { exclude } : {}) };
+    const o = {
+      from,
+      ortho: shift !== this.s.screen.ortho,
+      ...(exclude ? { exclude } : {}),
+      ...osnapOption(this.s),
+    };
     return (this.snapRes = resolveSectionSnap(edges, raw, this.v.px(SNAP_PX), o));
   }
 
