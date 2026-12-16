@@ -312,6 +312,9 @@ const STEPS: Migrations = {
   // 111 → 112 (vývojová fáze, bez převodu): Editor 2D ED2b – vlastnosti čáry hladiny `Layer.line`
   // (volitelné) a „Dle hladiny“ u kresby: `DraftItem.lineType` smí být null, pen / color null = Dle hladiny.
   111: (data) => data,
+  // 112 → 113 (vývojová fáze, bez převodu): Editor 2D ED3/ED4 – kóta 2D jako druh kresby
+  // (`DraftShape.kind: 'dim'` s body a volitelnými vazbami `refs`); vše nové.
+  112: (data) => data,
 };
 
 /**
