@@ -152,7 +152,7 @@ scénář AI `ai/scenario-atyp-a2.test.ts`, ukázka `samples/atyp-a2-sample.test
 
 Body 1 a 6 kapitoly A3 (editor profilu, šatní tyč) hotové v ED5, bod 5 (styly čel) = A3c. Formát dat se mění
 (`Board.outline`, `Board.outlineBlockId`, `Board.edgeProfiles`, `Cabinet.profileParts`, účel bloku
-`boardOutline`) → SCHEMA 114 → 115 bez převodu. Ukázka `?flags=a3b&ukazka=a3b`, nápověda `prvky/nabytek.md`
+`boardOutline`) → SCHEMA 115 → 116 bez převodu. Ukázka `?flags=a3b&ukazka=a3b`, nápověda `prvky/nabytek.md`
 › Atyp: tvarované dílce, profil hrany a lišty. Testy jádra `cabinet/atyp-a3b.test.ts`, scénář AI
 `ai/scenario-atyp-a3b.test.ts`, ukázka `samples/atyp-a3b-sample.test.ts`, e2e `apps/web/e2e/atyp-a3b.spec.ts`.
 Příkazy `cabinet.setBoardOutline`, `cabinet.editBoardOutline`, `cabinet.applyBoardOutline`,
