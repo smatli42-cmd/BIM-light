@@ -230,8 +230,9 @@ Předpokládám, že časem bude sofistikovanější nastavení přichytávání
     `element.trim` / `element.extend`; hranice = předem vybrané, jinak všechno. Shift přepne na opačný nástroj
     (AutoCAD). Ořez plotem (tah přes víc čar) zatím ne. V půdorysu zůstávají dosavadní nástroje prvků.
 58. **Levá paleta bez rolování**: kreslení, šrafy a kóty 2D jsou tři tlačítka s nabídkou na klik (jako svislá
-    lišta výkresu), tvář = naposledy použitý nástroj. Nevejde-li se paleta na výšku, přejde do více sloupců
-    (Archicad Toolbox). Celková revize ovládání je na později.
+    lišta výkresu), tvář = naposledy použitý nástroj. Nevejde-li se paleta na výšku, přejde do dvou sloupců
+    (Archicad Toolbox); druhý sloupec si bere šířku z info boxu, výkres zůstane stejně široký. V okně nižším
+    než 800 px (notebook) zůstane jeden sloupec s rolováním. Celková revize ovládání je na později.
 
 ## ED5 – Profil v Editoru 2D (schváleno a zapnuto 2026-12-16, ukázka `?ukazka=ed5`)
 

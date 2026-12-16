@@ -1,6 +1,10 @@
-/* Paleta ve více sloupcích (souvislá mřížka), když se nevejde na výšku (ToolPalette.tsx, Archicad Toolbox). */
+/* Paleta ve dvou sloupcích (souvislá mřížka), když se nevejde na výšku (ToolPalette.tsx, Archicad Toolbox). */
+.main > .palette {
+  width: calc(4.4rem + var(--palette-extra, 0px));
+}
 .palette.multi-col {
   display: grid;
+  grid-template-columns: repeat(2, auto);
   align-content: start;
   justify-content: center;
   padding: 0.6rem 0.4rem;

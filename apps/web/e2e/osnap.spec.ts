@@ -123,10 +123,13 @@ test('připomínka uživatele 2026-12-16 / paleta: okno 1080 px se nemusí rolov
   await page.getByTestId('tool-draftEllipse').click();
   await expect(page.getByTestId('palette-group-draw')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('palette-group-draw')).toHaveAttribute('title', /Elipsa/);
-  // Nižší okno: víc sloupců, pořád bez rolování.
-  await page.setViewportSize({ width: 1920, height: 700 });
   await expect(pal).not.toHaveAttribute('data-columns', '1');
+  // Okno 1920 × 1200 (≈ 1070 px stránky): dva sloupce, pořád bez rolování.
+  await page.setViewportSize({ width: 1920, height: 1070 });
   expect(await fits()).toBe(true);
+  // Nízké okno (pod 800 px, notebook): jeden sloupec a rolování – víc sloupců by ubralo moc kresby.
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(pal).toHaveAttribute('data-columns', '1');
 });
 
 test('navrh-editor-2d-2 / 4.2: Oříznout (TR) v Editoru 2D – klik na kus čáry za průsečíkem ho odřízne', async ({
