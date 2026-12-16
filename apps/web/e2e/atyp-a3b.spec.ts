@@ -1,4 +1,4 @@
-// Atyp A3b (navrh-atyp-nabytek-2 kap. 5 A3 body 2–4, přepínač a3b, ukázka a3b): vybraná police › Profil hrany
+// Atyp A3b (navrh-atyp-nabytek-2 kap. 5 A3 body 2–4, ukázka a3b): vybraná police › Profil hrany
 // z knihovny, Upravit obrys… otevře okno Editoru 2D s kontrolou obrysu a Hotovo uloží obrys z kresby;
 // bez výběru panel Profilové dílce – smazat a přidat lištu kolem skříně; recepce R1 – Nakreslit dráhu… lišty
 // po oblouku otevře okno Editoru 2D (Dráha lišty), Hotovo dráhu uloží.
@@ -8,7 +8,7 @@ import { frontPoint, openFlag } from './nabytek-helpers.ts';
 const T = 'navrh-atyp-nabytek-2 A3b';
 
 async function open(page: Page, mark = 'A31', dx = 450) {
-  await openFlag(page, '&flags=a3b&ukazka=a3b');
+  await openFlag(page, '&ukazka=a3b');
   const at = await page.evaluate(
     ([m, d]) => {
       const c = Object.values(window.__bim!.model().cabinets ?? {}).find((x) => x.mark === m)!;

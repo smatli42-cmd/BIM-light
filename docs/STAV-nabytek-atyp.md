@@ -148,7 +148,9 @@ scénář AI `ai/scenario-atyp-a2.test.ts`, ukázka `samples/atyp-a2-sample.test
    otevírání dvířek ve všech stylech a podrobnostech; zásuvky nad sebou = jedna značka. Oblouk dvířek u čela
    zásuvky odpadl. Test `cabinet/drawer-plan-mark.test.ts`.
 
-## A3b – dílce z obrysu, profil hrany, profilové dílce (náhled `nahledy/a3b`, přepínač `a3b`)
+## A3b – dílce z obrysu, profil hrany, profilové dílce (schváleno a zapnuto 2026-12-16, ukázka `?ukazka=a3b`)
+
+Uživatel 2026-12-16: „schvaluji“ (včetně rozšíření o lištu po dráze z Editoru 2D); přepínač `a3b` zapnut natrvalo.
 
 Body 1 a 6 kapitoly A3 (editor profilu, šatní tyč) hotové v ED5, bod 5 (styly čel) = A3c. Formát dat se mění
 (`Board.outline`, `Board.outlineBlockId`, `Board.edgeProfiles`, `Cabinet.profileParts`, účel bloku

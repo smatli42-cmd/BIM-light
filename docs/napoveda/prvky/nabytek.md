@@ -295,7 +295,7 @@ Ukázka [atyp A2](ukazka:atyp-a2).
 
 ## Atyp: tvarované dílce, profil hrany a lišty
 
-Ukázka [atyp A3b](ukazka:a3b) (zatím za přepínačem `?flags=a3b`).
+Ukázka [atyp A3b](ukazka:a3b).
 
 - **Dílec z obrysu** – vyber dílec a v panelu *Tvar dílce* klikni **Upravit obrys…**: obrys desky se otevře
   v okně Editoru 2D se všemi nástroji (Zaoblit, Oříznout, oblouk, kóty, úchopy F3). Bod vložení je roh

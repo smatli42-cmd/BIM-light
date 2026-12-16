@@ -1,4 +1,4 @@
-// Profilové dílce skříně v editoru (atyp A3b, přepínač a3b): seznam lišt z profilu (název, profil, úseky)
+// Profilové dílce skříně v editoru (atyp A3b): seznam lišt z profilu (název, profil, úseky)
 // se Smazat a + Lišta kolem skříně po zvolených stranách (levý bok, čelo, pravý bok) s profilem z knihovny
 // (šablona Sokl tvarovaný). U lišty Nakreslit dráhu… otevře dráhu v okně Editoru 2D (čáry, oblouky, křivka)
 // v rovině půdorys / čelo / levý / pravý bok; AI zadá dráhu příkazem cabinet.addProfilePart › path + arcs.
@@ -12,7 +12,6 @@ import {
   type PartSide,
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
-import { flag } from '../../flags.ts';
 import { editProfilePath, profileParam, TEMPLATE_KEY } from '../../session/board-shape.ts';
 import type { Session } from '../../session/session.ts';
 import { Pick } from '../stair/StairFields.tsx';
@@ -90,7 +89,6 @@ function Part({ s, c, p }: { s: Session; c: Cabinet; p: CabinetProfilePart }) {
 }
 
 export function ProfileParts({ s, c }: { s: Session; c: Cabinet }) {
-  if (!flag('a3b')) return null;
   const parts = c.profileParts ?? [];
   return (
     <div data-testid="profile-parts">

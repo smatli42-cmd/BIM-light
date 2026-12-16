@@ -1,8 +1,7 @@
-// Tvar vybraného dílce v editoru skříně (atyp A3b, přepínač a3b): obrys (obdélník / tvar dle výkresu),
+// Tvar vybraného dílce v editoru skříně (atyp A3b): obrys (obdélník / tvar dle výkresu),
 // Upravit obrys… otevře okno Editoru 2D, Obdélník obrys zruší; profil hrany po přímých hranách z knihovny
 // profilů (Knihovna 2D › Profily, šablona Hrana R3). Každá změna = příkaz z registru.
 import { boardOutlineEdges, PROFILE_TEMPLATES, type Board, type Cabinet } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import { editBoardOutline, profileParam, TEMPLATE_KEY } from '../../session/board-shape.ts';
 import type { Session } from '../../session/session.ts';
 import { Pick } from '../stair/StairFields.tsx';
@@ -25,7 +24,6 @@ function setEdge(s: Session, c: Cabinet, b: Board, edge: number, key: string) {
 }
 
 export function BoardShape({ s, c, b }: { s: Session; c: Cabinet; b: Board }) {
-  if (!flag('a3b')) return null;
   const items: [string, string][] = [['', 'rovná'], ...profileItems(s, ['hrana-r3'])];
   return (
     <div data-testid="board-shape">
