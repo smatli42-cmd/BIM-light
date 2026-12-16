@@ -1,8 +1,8 @@
 // Kóty 2D kresby (ED4; AutoCAD DIMRADIUS / DIMDIAMETER / DIMANGULAR / DIMARC / DIMALIGNED): klik na oblouk,
 // kružnici nebo čáry (u zarovnané dva body – úchyty kresby i bod vložení bloku se navážou samy), pak poloha
 // kóty živě podle kurzoru a klik. Jeden příkaz jádra draft.dimension na každé ploše.
-import { dimValue, type DraftDimKind, type Vec2 } from '@bim-light/core';
-import type { EditOp, OpView } from './op-types.ts';
+import { dimValue, pickedEdge, type DraftDimKind, type Vec2 } from '@bim-light/core';
+import type { EditInput, EditOp, OpView } from './op-types.ts';
 
 const pick = (hint: string) => ({ kind: 'pick' as const, hint });
 const point = (hint: string) => ({ kind: 'point' as const, hint });
@@ -55,18 +55,37 @@ export const DIM_ANGLE: EditOp = {
   },
 };
 
+/** Klik na čáru mimo úchyt (ne bod): kóta měří čáru (standard 2.20). */
+const onLine = (v: OpView, i: EditInput | undefined) => {
+  const d = i?.id ? v.draft(i.id) : undefined;
+  return !!d && !!i && !!pickedEdge(d, i.point);
+};
+const pickOf = (i: EditInput) => ({ point: xy(i.point), ...(i.id && { id: i.id }) });
+
+/**
+ * Kóta (AutoCAD DIM / DIMLINEAR, Archicad; standard 2.20): klik na úchyt = bod, na čáru = čára. Po čáře klik
+ * mimo kresbu kótu jedné čáry rovnou umístí, klik na další čáru nebo bod přidá druhý. Dva body: vodorovně nebo
+ * svisle podle polohy kurzoru, volba Z = zarovnaná (šikmo).
+ */
 export const DIM_ALIGNED: EditOp = {
-  steps: () => [
-    point('Zarovnaná kóta: první bod (úchop konce, středu… nebo bodu vložení)'),
-    point('Zarovnaná kóta: druhý bod'),
-    point('Zarovnaná kóta: poloha kótovací čáry; klik'),
-  ],
+  options: { Z: 'Zarovnaná (šikmo po spojnici bodů)' },
+  steps(v) {
+    const first = point('Kóta: klikni na čáru (celá čára) nebo na bod (úchyt konce, středu…)');
+    const second = onLine(v, v.inputs[0])
+      ? point('Kóta: další čára nebo bod; klik mimo = délka této čáry')
+      : point('Kóta: druhý bod nebo čára');
+    const place = point('Kóta: táhni na místo (vodorovně / svisle podle kurzoru, Z = šikmo); klik');
+    const [a, b] = v.inputs;
+    const done = a && b && onLine(v, a) && !b.id;
+    return done ? [first, place] : [{ ...first, withId: true }, { ...second, withId: true }, place];
+  },
   command(v, next) {
     const [a, b] = v.inputs;
-    if (!a || !b) return null;
+    if (!a) return null;
+    const picks = b ? [pickOf(a), pickOf(b)] : [pickOf(a)];
     return {
       name: 'draft.dimension',
-      params: { ...v.create(), dim: 'aligned', points: [xy(a.point), xy(b.point)], at: xy(next.point) },
+      params: { ...v.create(), dim: v.opt.has('Z') ? 'aligned' : 'linear', picks, at: xy(next.point) },
     };
   },
 };

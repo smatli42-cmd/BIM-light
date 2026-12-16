@@ -235,3 +235,38 @@ test('připomínka uživatele 2026-12-01: výšková kóta v řezu na bod 2D kre
     page.evaluate(() => Object.values(window.__bim!.model().levelDims).map((d) => d.ref.kind));
   await expect.poll(refs).toContain('draft');
 });
+
+test('standard-rucni-kresleni 2.20: Kóta 2D – klik na dvě rovnoběžné čáry = kolmá vzdálenost (obrázek uživatele)', async ({
+  page,
+}) => {
+  await line(page, { x: 0, y: 0 }, { x: 6000, y: 0 });
+  await line(page, { x: 2000, y: -3000 }, { x: 8000, y: -3000 });
+  await page.getByTestId('palette-group-dim').click();
+  await page.getByTestId('tool-draftDimAligned').click();
+  await clickAt(page, 2000, 0);
+  await clickAt(page, 2100, -3000);
+  await clickAt(page, 4000, -1500);
+  const dim = async () => (await drafts(page)).find((d) => d.shape.kind === 'dim')?.shape;
+  await expect.poll(async () => (await dim())?.kind).toBe('dim');
+  const s = (await dim()) as Extract<DraftItem['shape'], { kind: 'dim' }>;
+  const [a, b] = s.points as [{ x: number; y: number }, { x: number; y: number }];
+  // Svislá kóta (body nad sebou, kolmá vzdálenost 3000), ne šikmá mezi kliknutými body; klik u konce dolní
+  // čáry chytí úchyt = bod + čára, jinak čára + čára – obojí měří kolmo.
+  expect([Math.round(a.x - b.x), Math.round(Math.abs(a.y - b.y))]).toEqual([0, 3000]);
+  expect(s.refs?.length).toBe(2);
+});
+
+test('standard-rucni-kresleni 2.20: Kóta 2D – klik na čáru a do volna = délka čáry', async ({ page }) => {
+  await line(page, { x: 0, y: 0 }, { x: 6000, y: 0 });
+  await page.getByTestId('palette-group-dim').click();
+  await page.getByTestId('tool-draftDimAligned').click();
+  await clickAt(page, 1000, 0);
+  await clickAt(page, 3000, 800);
+  const dim = async () => (await drafts(page)).find((d) => d.shape.kind === 'dim')?.shape;
+  await expect.poll(async () => (await dim())?.kind).toBe('dim');
+  const s = (await dim()) as Extract<DraftItem['shape'], { kind: 'dim' }>;
+  expect(s.points.slice(0, 2)).toEqual([
+    { x: 0, y: 0 },
+    { x: 6000, y: 0 },
+  ]);
+});

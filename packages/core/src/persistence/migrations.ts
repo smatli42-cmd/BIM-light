@@ -318,6 +318,9 @@ const STEPS: Migrations = {
   // 113 → 114 (vývojová fáze, bez převodu): Editor 2D ED5 – knihovna profilů `profiles` (prázdná, kreslený profil
   // = blok účelu Profil) a vlastní profil šatní tyče `SpaceRail.profile` (volitelný).
   113: (data) => ({ ...data, profiles: data['profiles'] ?? {} }),
+  // 114 → 115 (vývojová fáze, bez převodu): kóta 2D druhu `linear` (vodorovná / svislá podle polohy, standard
+  // ručního kreslení 2.20); zarovnaná kóta smí být navázaná na úseky čar (`refs` s `edge`).
+  114: (data) => data,
 };
 
 /**

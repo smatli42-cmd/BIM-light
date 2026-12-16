@@ -104,14 +104,16 @@ export class DraftEditEngine {
 
   get next(): EditInput | null {
     if (!this.cur) return null;
-    return { point: this.cur, id: this.step?.kind === 'point' ? null : this.hover };
+    const s = this.step;
+    return { point: this.cur, id: s?.kind === 'point' && !s.withId ? null : this.hover };
   }
 
   /** Položky zvýrazněné na ploše: pod kurzorem, už vybrané kliky a výběr úpravy. */
   marked(): Id[] {
     const ids = new Set<Id>(this.inputs.flatMap((i) => (i.id ? [i.id] : [])));
     for (const id of this.host.selected()) ids.add(id);
-    if (this.hover && (this.selecting || this.step?.kind === 'pick')) ids.add(this.hover);
+    if (this.hover && (this.selecting || this.step?.kind === 'pick' || this.step?.withId))
+      ids.add(this.hover);
     return [...ids];
   }
 
@@ -120,7 +122,15 @@ export class DraftEditEngine {
     const n = this.next;
     if (!n || this.selecting || !this.step) return null;
     if (this.step.kind === 'pick' && !n.id) return null;
-    return this.isLast ? this.op.command(this.view(), n) : null;
+    return this.isLast || this.endsWith(n) ? this.op.command(this.view(), n) : null;
+  }
+
+  /** Dokončí klik `n` úpravu dřív (kroky po něm dojdou – kóta jedné čáry klikem mimo, standard 2.20)? */
+  private endsWith(n: EditInput): boolean {
+    this.inputs.push(n);
+    const end = !this.step;
+    this.inputs.pop();
+    return end;
   }
 
   /** Model po úpravě (náhled z jádra, jen když se příkaz změní). */

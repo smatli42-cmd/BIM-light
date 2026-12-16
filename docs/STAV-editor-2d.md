@@ -192,10 +192,12 @@ oblast…“ Kóta 2D je nový druh kresby (`shape.kind: 'dim'`, SCHEMA +1), pro
     každé ploše bez kódu plochy; hostitel úprav dodá vlastníka nové kresby (`owner()`).
 44. **Mimo rozsah** (další etapy): kružnice 2 body a TTT, pomocná přímka, víceřádkový text, úchopy
     prodloužení / od bodu / M2P, řetězové a souřadnicové kóty 2D.
-45. **Kóta podle toho, na co se klikne** (návrh k potvrzení, standard 2.20): chycený bod = bod, klik na
+45. **Kóta podle toho, na co se klikne** (potvrzeno 2026-12-16, standard 2.20): chycený bod = bod, klik na
     čáru = čára. Dvě rovnoběžné čáry → kolmá vzdálenost (tolerance 0,5°), nerovnoběžné → úhel, jedna čára →
-    délka. Zarovnaná kóta ze dvou bodů zůstává (AutoCAD DIMALIGNED). Ukládá se stávající `dim aligned`
-    s body na čarách a `refs` – formát se nemění.
+    délka. Dva body: lineární kóta vodorovně / svisle podle polohy (nový druh `linear`, SCHEMA 115),
+    zarovnaná jen volbou Z. Kóta čar = `aligned` s vazbami na úseky (`refs` s `edge`); klik na úchyt nebo
+    střed úseku je bod (do 0,01 mm), rovnoběžnost do 0,5°. Hodnota kóty (DV) čáry posune konec úseku,
+    u kóty k čáře celou čáru kolmo.
 
 ## Úchopy F3 a jedno Přesunout / Kopírovat / Zrcadlit (přepínač `osnap`, ukázka `?ukazka=osnap`)
 

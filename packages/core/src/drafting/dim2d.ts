@@ -1,9 +1,10 @@
 // Kóta 2D kresby (ED4, návrh Editor 2D -2; AutoCAD DIMALIGNED / DIMRADIUS / DIMDIAMETER / DIMANGULAR /
 // DIMARC): geometrie z bodů a hodnota. Body podle druhu (poslední = poloha kótovací čáry / textu):
-//   aligned [a, b, at] · radius / diameter [střed, bod na kružnici, at] · angle [vrchol, bod 1. ramene,
+//   linear / aligned [a, b, at] · radius / diameter [střed, bod na kružnici, at] · angle [vrchol, bod 1. ramene,
 //   bod 2. ramene, at] · arcLength [střed, začátek, konec, at].
 // Úhel a oblouk měří výseč mezi rameny, ve které leží `at` (AutoCAD: výseč podle polohy kóty), takže kóta
-// zůstane správná i po zrcadlení. Kresba (pera, šipky, text) je v draw-dim.ts.
+// zůstane správná i po zrcadlení. Lineární (AutoCAD DIMLINEAR, Archicad) měří vodorovně nebo svisle podle
+// polohy `at` (standard ručního kreslení 2.20). Kresba (pera, šipky, text) je v draw-dim.ts.
 import { add, dist, mul, norm, sub, type Path, type Vec2 } from '../geometry/index.ts';
 import type { DraftDimKind } from './types.ts';
 
@@ -16,6 +17,7 @@ const polar = (c: Vec2, r: number, a: number): Vec2 => ({
 const mod = (a: number) => ((a % TAU) + TAU) % TAU;
 /** Kolik bodů druh kóty ukládá (včetně polohy). */
 export const DIM_POINTS: Readonly<Record<DraftDimKind, number>> = {
+  linear: 3,
   aligned: 3,
   radius: 3,
   diameter: 3,
@@ -45,6 +47,7 @@ export function dimValue(kind: DraftDimKind, pts: readonly Vec2[]): number {
   const [p0, p1, p2] = pts as [Vec2, Vec2, Vec2];
   if (pts.length < DIM_POINTS[kind]) return Number.NaN;
   if (kind === 'aligned') return dist(p0, p1);
+  if (kind === 'linear') return Math.abs(dot(sub(p1, p0), linearDir(p0, p1, p2)));
   if (kind === 'radius') return dist(p0, p1);
   if (kind === 'diameter') return 2 * dist(p0, p1);
   const s = sector(p0, p1, p2, pts[3] as Vec2);
@@ -87,15 +90,34 @@ const readable = (a: number) => {
   return x > Math.PI ? x - TAU : x;
 };
 
-function aligned([a, b, at]: readonly Vec2[], gap: number): DimLayout {
-  const d = norm(sub(b as Vec2, a as Vec2));
+const dot = (a: Vec2, b: Vec2) => a.x * b.x + a.y * b.y;
+
+/**
+ * Směr lineární kóty (Archicad / AutoCAD DIMLINEAR): poloha nad nebo pod body = vodorovná, vlevo nebo vpravo =
+ * svislá; mimo oba rozsahy rozhodne větší přesah, uvnitř větší rozdíl souřadnic.
+ */
+export function linearDir(a: Vec2, b: Vec2, at: Vec2): Vec2 {
+  const out = (v: number, p: number, q: number) => Math.max(Math.min(p, q) - v, v - Math.max(p, q), 0);
+  const [ox, oy] = [out(at.x, a.x, b.x), out(at.y, a.y, b.y)];
+  const horiz = ox === 0 && oy === 0 ? Math.abs(b.x - a.x) >= Math.abs(b.y - a.y) : oy >= ox;
+  return horiz ? { x: 1, y: 0 } : { x: 0, y: 1 };
+}
+
+/** Kóta podél směru `d`: kótovací čára místem `at`, vynášecí čáry z obou bodů kolmo k ní. */
+function along([a, b, at]: readonly Vec2[], d: Vec2, gap: number): DimLayout {
   const n = { x: -d.y, y: d.x };
-  const off = (at as Vec2).x * n.x + (at as Vec2).y * n.y - ((a as Vec2).x * n.x + (a as Vec2).y * n.y);
-  const [a2, b2] = [add(a as Vec2, mul(n, off)), add(b as Vec2, mul(n, off))];
-  const s = Math.sign(off) || 1;
-  const ext = (p: Vec2, q: Vec2) =>
-    L(add(p, mul(n, s * Math.min(gap, Math.abs(off) / 2))), add(q, mul(n, s * gap)));
-  const lines = [L(a2, b2), ...(Math.abs(off) > 1e-9 ? [ext(a as Vec2, a2), ext(b as Vec2, b2)] : [])];
+  const offOf = (p: Vec2) => dot(sub(at as Vec2, p), n);
+  const [oa, ob] = [offOf(a as Vec2), offOf(b as Vec2)];
+  const [a2, b2] = [add(a as Vec2, mul(n, oa)), add(b as Vec2, mul(n, ob))];
+  const ext = (p: Vec2, q: Vec2, off: number) => {
+    const s = Math.sign(off) || 1;
+    return L(add(p, mul(n, s * Math.min(gap, Math.abs(off) / 2))), add(q, mul(n, s * gap)));
+  };
+  const lines = [
+    L(a2, b2),
+    ...(Math.abs(oa) > 1e-9 ? [ext(a as Vec2, a2, oa)] : []),
+    ...(Math.abs(ob) > 1e-9 ? [ext(b as Vec2, b2, ob)] : []),
+  ];
   const mid = mul(add(a2, b2), 0.5);
   return {
     lines,
@@ -151,7 +173,9 @@ function angular(kind: 'angle' | 'arcLength', pts: readonly Vec2[], gap: number)
 /** Rozvržení kóty z bodů; `gap` = mezera vynášecích čar (mm vlastníka). Null = málo bodů. */
 export function dimLayout(kind: DraftDimKind, pts: readonly Vec2[], gap = 1): DimLayout | null {
   if (pts.length < DIM_POINTS[kind]) return null;
-  if (kind === 'aligned') return dist(pts[0] as Vec2, pts[1] as Vec2) < 1e-9 ? null : aligned(pts, gap);
+  const [a, b, at] = pts as [Vec2, Vec2, Vec2];
+  if (kind === 'aligned') return dist(a, b) < 1e-9 ? null : along(pts, norm(sub(b, a)), gap);
+  if (kind === 'linear') return dimValue(kind, pts) < 1e-9 ? null : along(pts, linearDir(a, b, at), gap);
   if (kind === 'radius' || kind === 'diameter') return radial(kind, pts);
   return angular(kind, pts, gap);
 }

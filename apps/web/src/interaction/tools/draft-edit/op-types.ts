@@ -42,6 +42,8 @@ export interface EditStep {
   readonly hint: string;
   /** Bod bez přichycení (šrafa klikem do oblasti – bod nemá skočit na čáru). */
   readonly free?: boolean;
+  /** Bod, který nese i položku pod kurzorem (kóta: klik na čáru = čára, standard 2.20). */
+  readonly withId?: boolean;
 }
 
 export interface EditOp {

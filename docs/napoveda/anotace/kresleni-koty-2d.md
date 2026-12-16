@@ -38,7 +38,14 @@ kolem kliku. Uzavřené tvary uvnitř zůstanou bez šrafy (**ostrůvky**), **I*
 
 ## Kóty 2D
 
-- **Zarovnaná (DAL)** – dva body, táhni polohu kóty; měří skutečnou délku i šikmé hrany.
+- **Kóta (DAL)** – jako AutoCAD DIM: klik na **úchyt** (konec, střed) je bod, klik jinam **na čáru** je celá
+  čára.
+  - Čára a pak klik do volna = délka čáry (oblouk = délka oblouku, kružnice = průměr).
+  - **Dvě rovnoběžné čáry** = jejich kolmá vzdálenost; kótovací čára vede místem kurzoru. Bod a čára = kolmá
+    vzdálenost bodu od čáry. Dvě různoběžné čáry = úhel.
+  - Dva body: tahem nad nebo pod body vznikne **vodorovná**, vlevo nebo vpravo **svislá** kóta (Archicad);
+    **Z** přepne na zarovnanou (šikmou) po spojnici bodů.
+  - Kóta zůstane navázaná – posuneš-li čáru, hodnota se změní.
 - **Poloměr (DRA)** a **průměr (DDI)** – klik na oblouk nebo kružnici, táhni polohu textu (R 40, Ø 250).
 - **Úhel (DAN)** – klik na dvě čáry, táhni do výseče, kterou chceš měřit.
 - **Délka oblouku (DAR)** – klik na oblouk, táhni polohu (⌒ 314,2).

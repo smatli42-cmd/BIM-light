@@ -83,9 +83,9 @@ export const ED34_TOOLS: readonly DraftEditDef[] = [
   {
     tool: 'draftDimAligned',
     icon: 'cad-dim-aligned',
-    label: 'Zarovnaná kóta',
+    label: 'Kóta (čára, dvě čáry, dva body)',
     command: 'draft.dimension',
-    alias: ['DAL', 'DIMALIGNED'],
+    alias: ['DAL', 'DIMLINEAR', 'DIMALIGNED'],
     group: 'dim',
   },
   {

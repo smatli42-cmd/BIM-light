@@ -1,8 +1,10 @@
 // Navázaná kóta 2D (ED4; AutoCAD DIMASSOC 2): body kóty se počítají živě z kótované kresby – oblouk a kružnice
-// (poloměr, průměr, délka oblouku), dvě čáry (úhel), dva úchyty nebo bod vložení bloku (zarovnaná). Když
+// (poloměr, průměr, délka oblouku), dvě čáry (úhel), dva úchyty nebo bod vložení bloku, čára nebo dvě
+// rovnoběžné čáry (lineární / zarovnaná, standard 2.20). Když
 // kótované zmizí nebo se změní jeho druh, kóta měří své uložené body (AutoCAD: kóta se odpojí).
 import { arcData, dist, intersect, carrierOf, type Path, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
+import { footOn, straight } from './dim2d-pick.ts';
 import { shapeSegments } from './path.ts';
 import { shapeVertices } from './transform.ts';
 import type { DraftDimRef, DraftItem, DraftShape } from './types.ts';
@@ -60,8 +62,28 @@ export function liveDimPoints(m: Model, d: DraftItem, s: DimShape): readonly Vec
     const far = (e: Path) => (dist(e.start, v) > dist(e.end, v) ? e.start : e.end);
     return [v, far(e1), far(e2), at];
   }
-  const [a, b] = [pointOf(m, d.owner, refs[0]), pointOf(m, d.owner, refs[1])];
-  return a && b ? [a, b, at] : pts;
+  return linePoints(m, d, refs, at) ?? pts;
+}
+
+/**
+ * Lineární / zarovnaná kóta (standard 2.20): jedna čára = její délka; dvě rovnoběžné čáry = kolmá vzdálenost
+ * místem polohy; bod + čára = kolmá vzdálenost bodu; dva body (úchyty, bod vložení). Null = vazba neplatí.
+ */
+function linePoints(m: Model, d: DraftItem, refs: readonly DraftDimRef[], at: Vec2): Vec2[] | null {
+  const [r0, r1] = refs;
+  const e0 = edgeOf(m, r0);
+  const e1 = edgeOf(m, r1);
+  if (refs.length === 1) return e0 && straight(e0) ? [e0.start, e0.end, at] : null;
+  if (e1 && !straight(e1)) return null;
+  if (e0 && e1) {
+    if (!straight(e0)) return null;
+    const a = footOn(at, e0);
+    return [a, footOn(a, e1), at];
+  }
+  const a = pointOf(m, d.owner, r0);
+  if (a && e1) return [a, footOn(a, e1), at];
+  const b = pointOf(m, d.owner, r1);
+  return a && b ? [a, b, at] : null;
 }
 
 /** Kóta 2D s živými body (pro kresbu a výběr); ostatní tvary beze změny. */

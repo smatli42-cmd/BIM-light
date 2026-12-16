@@ -223,11 +223,12 @@ z registru (základ 6), takže stejný výsledek dá AI jedním příkazem.
   napsaná do příkazového řádku, když nástroj čeká na bod, platí jen pro příští klik (i s vypnutým F3).
 - AI: nástroj mostu `app.osnap` (stejná změna jako seznam). Hlídá `snap/osnap.test.ts`, e2e `osnap.spec.ts`.
 
-### 2.20 Kóta 2D po vzoru AutoCAD DIM (připomínka uživatele 2026-12-16; návrh, čeká na potvrzení)
+### 2.20 Kóta 2D po vzoru AutoCAD DIM (připomínka uživatele 2026-12-16, potvrzeno 2026-12-16)
 - Vzor: AutoCAD chytrý příkaz **DIM** (2016+) a DIMALIGNED / DIMLINEAR, Revit Zarovnaná kóta (vybírá čáry,
   ne body), Archicad Lineární kóta (body, směr kótovací čáry podle tahu). Kóta se kótuje **podle toho, na co
   klikneš**: chycený bod (úchop konec, střed…) = bod; klik na čáru mimo úchop = **čára** (celá, navázaná).
-- **Dva body** → vzdálenost bodů; kótovací čára rovnoběžná se spojnicí (DIMALIGNED).
+- **Dva body** → podle tahu myši **vodorovná** (poloha nad / pod body) nebo **svislá** (vlevo / vpravo) kóta
+  (Archicad, AutoCAD DIMLINEAR; pokyn uživatele 2026-12-16); volba **Z** = zarovnaná šikmo (DIMALIGNED).
 - **Jedna čára** (najetí ukáže náhled, klik, pak umístění; nebo Enter v prvním kroku a výběr) → její délka.
   Oblouk → délka oblouku, kružnice → průměr (jako DIM při najetí).
 - **Dvě rovnoběžné čáry** (odchylka do 0,5°) → **kolmá vzdálenost mezi nimi**; kótovací čára kolmo
@@ -236,10 +237,12 @@ z registru (základ 6), takže stejný výsledek dá AI jedním příkazem.
 - **Umístění tahem myši** s živým náhledem; kótovací čára drží kótovaný směr a jen se odsouvá (offset),
   při tahu přes konec kóty se vynášecí čáry prodlouží. Kóta zůstane navázaná: posun čáry změní hodnotu.
 - **Příklad (obrázek uživatele 2026-12-16):** vodorovné čáry A (0,0)–(6000,0) a B (2000,−3000)–(8000,−3000).
-  Klik na A v (2000,0) a na B u levého konce (2100,−3000), poloha (4000,−1500) → **svislá kóta 3000**,
-  vynášecí čáry svisle z obou čar v x = 4000, ne šikmá kóta 3001,7 mezi kliknutými body. Testy: jádro
+  Klik na A v (2000,0) a na B u levého konce (2100,−3000), poloha (4000,−1500) → **svislá kóta 3000**
+  (kótovací čára svisle mezi čarami v x = 4000), ne šikmá kóta mezi kliknutými body. Chytí-li klik úchyt
+  konce B, je to bod + čára – měří se také kolmo. Testy: jádro
   `scenario-editor-2d-ed34-vazby.test.ts` („standard-rucni-kresleni 2.20: dvě rovnoběžné čáry → kolmá
-  vzdálenost“, i posun čáry B o 500 dolů → 3500) a e2e `kresba-2d.spec.ts` (stejné kliky myší).
+  vzdálenost“, i posun čáry B o 500 dolů → 3500; soubor `scenario-editor-2d-koty-cad.test.ts`) a e2e
+  `kresba-2d.spec.ts` (stejné kliky myší). Ukázka `?ukazka=ed34`, řada 4.
 
 ## 3. Jak plocha schopnosti dostane
 

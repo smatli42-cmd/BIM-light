@@ -38,6 +38,7 @@ export const EDITOR_2D_ED34_SCENE: Sample = {
     drawStations(p);
     hatchAndMove(p);
     dimStations(c, p);
+    lineDimStation(c, p);
     sectionAndSheet(c);
   },
 };
@@ -92,6 +93,25 @@ function dimStations(c: SampleContext, { circle, arc, line, text }: Pen) {
   arc(vec(16000, y), 1200, 0, Math.PI);
   circle(vec(20000, y + 800), 800);
   text(vec(15000, y + 3000), 'DRA / DDI / DAR: okótuj sám');
+}
+
+/** Řada 4 (standard 2.20): dvě rovnoběžné čáry okótované kolmo (obrázek uživatele) a čáry na zkoušku. */
+function lineDimStation(c: SampleContext, { line, text }: Pen) {
+  const y = -20000;
+  const a = line(vec(0, y + 3000), vec(6000, y + 3000));
+  const b = line(vec(2000, y), vec(8000, y));
+  const picks = [
+    { point: vec(2000, y + 3000), id: a },
+    { point: vec(2100, y), id: b },
+  ];
+  c.run('draft.dimension', { storeyId: c.storeyId, dim: 'linear', picks, at: vec(4000, y + 1500) });
+  text(vec(0, y + 4000), 'Kóta: klik na dvě rovnoběžné čáry = kolmá vzdálenost');
+  line(vec(11000, y + 3000), vec(16000, y + 3000));
+  line(vec(12000, y), vec(17000, y));
+  text(
+    vec(11000, y + 4000),
+    'DAL: okótuj sám – čára, dvě čáry, dva body (tah = vodorovně / svisle, Z = šikmo)',
+  );
 }
 
 /** Řez A a výkres: oblouk na kótu poloměru (souřadnice vlastníka). */

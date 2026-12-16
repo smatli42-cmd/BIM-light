@@ -117,9 +117,10 @@ export type DraftShape =
       readonly text?: string | null;
     };
 
-/** Druh kóty 2D: zarovnaná, poloměr, průměr, úhel, délka oblouku. */
-export type DraftDimKind = 'aligned' | 'radius' | 'diameter' | 'angle' | 'arcLength';
+/** Druh kóty 2D: lineární (vodorovná / svislá podle polohy), zarovnaná, poloměr, průměr, úhel, délka oblouku. */
+export type DraftDimKind = 'linear' | 'aligned' | 'radius' | 'diameter' | 'angle' | 'arcLength';
 export const DRAFT_DIM_KINDS: readonly DraftDimKind[] = [
+  'linear',
   'aligned',
   'radius',
   'diameter',
@@ -127,6 +128,7 @@ export const DRAFT_DIM_KINDS: readonly DraftDimKind[] = [
   'arcLength',
 ];
 export const DRAFT_DIM_NAMES: Readonly<Record<DraftDimKind, string>> = {
+  linear: 'Lineární kóta',
   aligned: 'Zarovnaná kóta',
   radius: 'Poloměr',
   diameter: 'Průměr',

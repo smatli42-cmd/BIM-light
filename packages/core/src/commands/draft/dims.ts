@@ -4,17 +4,17 @@
 // výkres, razítko, blok Editoru 2D).
 import { DIM_POINTS, dimValue, sector } from '../../drafting/dim2d.ts';
 import { liveDimPoints } from '../../drafting/dim2d-live.ts';
-import { mapShape, shapeVertices, withVertex } from '../../drafting/transform.ts';
-import { ownedBy } from '../../drafting/draw.ts';
+import { mapShape } from '../../drafting/transform.ts';
 import type { DraftDimKind, DraftDimRef, DraftItem, DraftOwner, DraftShape } from '../../drafting/types.ts';
 import { DRAFT_DIM_KINDS, draftOwnerId } from '../../drafting/types.ts';
-import { add, dist, mul, norm, rotate, sub, type Vec2 } from '../../geometry/index.ts';
+import { rotate, type Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import type { LineType } from '../../line-type/library.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import { draftCreate } from './draft.ts';
+import { lineDimFrom, setLineValue, type DimPick } from './dims-line.ts';
 import { segmentNear } from '../../drafting/tangents.ts';
 import { draftOf, OWNER_FIELDS, ownerOf, PROP_FIELDS, putDraft, type OwnerParams } from './shared.ts';
 import { shapeSegments } from '../../drafting/path.ts';
@@ -43,25 +43,12 @@ function edgeIndex(d: DraftItem, near: Vec2): number {
   );
 }
 
-/** Vazba bodu: úchyt kresby vlastníka nebo bod vložení bloku, který s bodem splývá (do 0,01 mm). */
-function pointRef(m: Model, owner: DraftOwner, p: Vec2): DraftDimRef | null {
-  if (owner.kind === 'block') {
-    const base = m.blocks?.[owner.blockId]?.base;
-    if (base && dist(base, p) < 0.01) return { base: true };
-  }
-  for (const d of Object.values(m.drafts)) {
-    if (!ownedBy(d, owner) || d.shape.kind === 'dim') continue;
-    const vertex = shapeVertices(d.shape).findIndex((q) => dist(q, p) < 0.01);
-    if (vertex >= 0) return { draftId: d.id, vertex };
-  }
-  return null;
-}
-
 interface DimParams extends OwnerParams {
   dim: DraftDimKind;
   of?: Id[];
   near?: Vec2[];
   points?: Vec2[];
+  picks?: DimPick[];
   at: Vec2;
   text?: string | null;
   pen?: number | null;
@@ -74,13 +61,12 @@ interface DimParams extends OwnerParams {
 function dimFrom(m: Model, p: DimParams): { owner: DraftOwner; shape: DimShape } {
   const ids = p.of ?? [];
   const near = p.near ?? [];
-  if (p.dim === 'aligned') {
-    const [a, b] = p.points ?? [];
-    if (!a || !b) return fail('invalid-params', 'aligned: zadej points [a, b]');
-    const owner = ownerOf(p);
-    const refs = [pointRef(m, owner, a), pointRef(m, owner, b)];
-    const shape: DimShape = { kind: 'dim', dim: 'aligned', points: [a, b, p.at] };
-    return { owner, shape: refs[0] && refs[1] ? { ...shape, refs: refs as DraftDimRef[] } : shape };
+  if (p.dim === 'aligned' || p.dim === 'linear') {
+    const picks = p.picks ?? (p.points ?? []).map((point) => ({ point }));
+    if (picks.length < 1 || picks.length > 2)
+      return fail('invalid-params', `${p.dim}: zadej picks nebo points [a, b]`);
+    const r = lineDimFrom(m, ownerOf(p), p.dim, picks, p.at);
+    return 'redirect' in r ? dimFrom(m, { ...p, ...r.redirect }) : r;
   }
   const need = p.dim === 'angle' ? 2 : 1;
   if (ids.length !== need) return fail('invalid-params', `${p.dim}: of = ${need} id položky`);
@@ -111,8 +97,10 @@ export const draftDimension = defineCommand<DimParams>({
   description:
     'Kóta 2D kresby navázaná na kresbu (ED4): dim = radius / diameter / arcLength (of = [id oblouku, kružnice ' +
     'nebo křivky], near = [bod na kótovaném oblouku]), angle (of = [id čáry, id čáry], near = body na nich), ' +
-    'aligned (points = [a, b] – úchyty kresby nebo bod vložení bloku se navážou samy; vlastník jako u ' +
-    'draft.create). at = poloha kótovací čáry / textu (u úhlu a oblouku určí výseč). text = přepsaný text. ' +
+    'linear (vodorovně / svisle podle polohy at, Archicad) a aligned (šikmo): points = [a, b] (úchyty kresby ' +
+    'nebo bod vložení bloku se navážou samy), nebo picks = [{point, id}] jako kliky myší – klik na čáru mimo ' +
+    'úchyt = čára: jedna čára = délka, dvě rovnoběžné = kolmá vzdálenost, různoběžné = úhel, bod + čára = ' +
+    'kolmá vzdálenost; vlastník jako u draft.create. at = poloha kótovací čáry / textu (u úhlu a oblouku určí výseč). text = přepsaný text. ' +
     'Kóta měří živě; draft.setDimValue přepíše hodnotu a změní kótované. Vrací id kóty.',
   group: 'Kresba 2D',
   params: S.object(
@@ -122,6 +110,12 @@ export const draftDimension = defineCommand<DimParams>({
       of: { type: 'array', items: S.id },
       near: { type: 'array', items: S.point },
       points: { type: 'array', items: S.point, minItems: 2, maxItems: 2 },
+      picks: {
+        type: 'array',
+        minItems: 1,
+        maxItems: 2,
+        items: S.object({ point: S.point, id: { oneOf: [S.id, { type: 'null' }] } }, ['point']),
+      },
       at: { ...S.point, description: 'poloha kótovací čáry / textu' },
       text: { oneOf: [{ type: 'string' }, { type: 'null' }] },
       pen: PROP_FIELDS.pen as never,
@@ -195,18 +189,10 @@ function applyValue(m: Model, d: DraftItem, s: DimShape, value: number): Model {
     if (prof) return ok(profileRotateEnd(m, prof, v, p2, delta));
     return putDraft(m, { ...it, shape: mapShape(it.shape, (q) => rotate(q, v, delta), false) });
   }
-  // Zarovnaná: posune se druhý bod (úchyt) po směru kóty; s bodem vložení se hýbe druhý konec.
-  const r1 = refs[1];
   const [a, b] = pts as [Vec2, Vec2];
   // V bloku profilu kóta tvar protáhne (ED5, Rozhodl Code 53).
   if (prof) return ok(profileStretch(m, prof, a, b, value));
-  const moveB = r1 && 'vertex' in r1;
-  const r = (moveB ? r1 : refs[0]) as DraftDimRef | undefined;
-  if (!r || !('vertex' in r)) return fail('invalid', 'Kóta není navázaná na úchyt kresby – přepiš jen text');
-  const it = target(moveB ? 1 : 0);
-  const [from, to] = moveB ? [a, b] : [b, a];
-  const p = add(from, mul(norm(sub(to, from)), value));
-  return putDraft(m, { ...it, shape: withVertex(it.shape, r.vertex, p) });
+  return setLineValue(m, s, pts, target, value);
 }
 
 export const draftSetDimValue = defineCommand<{ id: Id; value: number }>({
