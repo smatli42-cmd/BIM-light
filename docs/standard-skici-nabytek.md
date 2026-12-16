@@ -32,8 +32,10 @@ velkým písmem. AI pak čte opatrněji a ptá se víc.
 4. Kóty **mezi prvky** (řetězce) jsou běžné; od **podlahy** (čistá podlaha = 0) jen celková výška a co se
    k podlaze vztahuje (sokl, osa tyče). Vodorovně od **líce stěny** nebo od kraje nábytku – napsat od čeho.
 5. **Kóta na osu** dílce: u konce kóty napsat **„osa“** (jinak kóta jde k líci).
-6. **EQ** místo čísla = úseky stejně velké (jako v Revitu): např. celková 1 800 a nad ní řetězec EQ EQ EQ =
-   tři stejné přihrádky. EQ se dá kombinovat s čísly (300 EQ EQ). Stejně platí text „rovnoměrně“.
+6. **EQ** místo čísla = stejné **volné mezery** mezi dílci (světle, tloušťky desek se odečtou) – např. vnitřní
+   výška 1 500, 5 polic 18, řetězec 6 × EQ → mezery 6 × 235. EQ se dá kombinovat s čísly (300 EQ EQ), stejně
+   platí text „rovnoměrně“. Stejné rozteče os jen s poznámkou **„EQ osa“** (pak krajní mezery vyjdou jinak než
+   prostřední).
 7. Oblouk: **R** + kde začíná a končí (kóta k bodu napojení) nebo střed. Zkosení: dvě kóty.
 8. Číslice: sedmičku **přeškrtnout**, jedničku jako svislou čáru. Nejisté číslo radši zakroužkovat a připsat
    slovy.
