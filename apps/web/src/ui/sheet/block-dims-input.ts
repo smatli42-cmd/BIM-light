@@ -22,6 +22,7 @@ import type { Session } from '../../session/session.ts';
 import { SNAP_PX } from '../section/snap-mark.ts';
 import { snapLabel } from '../../interaction/tools/wall-chain.ts';
 import { paperSnap, type PaperRect } from './paper-snap.ts';
+import { osnapOption } from '../../session/osnap.ts';
 import type { Viewport } from '../../canvas/viewport.ts';
 
 const distToSeg = (p: Vec2, a: Vec2, b: Vec2) => {
@@ -89,7 +90,8 @@ export class BlockDims {
     const b = this.block;
     if (!b) return null;
     const px = (n: number) => this.v.px(n);
-    this.snapRes = paperSnap(this.s.model, frameOwner(b), this.outline(), px, raw);
+    // Sada úchopů F3 jako u kreslení (standard 2.19, přepínač osnap); bez přepínače beze změny.
+    this.snapRes = paperSnap(this.s.model, frameOwner(b), this.outline(), px, raw, osnapOption(this.s));
     // Jen skutečný úchyt (konec, střed, na čáře…); pomocná čára by bod odsunula od čáry či textu pod kurzorem.
     const k = this.snapRes.snap?.kind;
     const p = k && k !== 'guide' && k !== 'angle' && k !== 'grid' ? this.snapRes.point : raw;
