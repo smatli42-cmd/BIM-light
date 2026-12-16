@@ -5,10 +5,13 @@ import { BREAK, CHAMFER, EXPLODE, FILLET, JOIN, MATCH, OFFSET } from './ops-pick
 import { GRID, MEASURE, POLAR, ROTATE, SCALE, STRETCH } from './ops-select.ts';
 import { ARC_TANGENT, CIRCLE_TTR, ELLIPSE, HATCH_PICK, LINE_TT, POLYGON, SPLINE } from './ops-draw.ts';
 import { COPY, MIRROR, MOVE } from './ops-move.ts';
+import { EXTEND, TRIM } from './ops-trim.ts';
 import { DIM_ALIGNED, DIM_ANGLE, DIM_ARC, DIM_DIAMETER, DIM_RADIUS, DIM_VALUE } from './ops-dim.ts';
 
 export const EDIT_OPS: Readonly<Partial<Record<ToolId, EditOp>>> & { draftMeasure: EditOp } = {
   draftOffset: OFFSET,
+  draftTrim: TRIM,
+  draftExtend: EXTEND,
   draftFillet: FILLET,
   draftChamfer: CHAMFER,
   draftBreak: BREAK,

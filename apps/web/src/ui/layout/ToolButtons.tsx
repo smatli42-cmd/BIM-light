@@ -7,6 +7,7 @@ import { NOT_IN_3D, TOOLS_3D } from '../../view3d/tool-3d.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { WallTypePick } from './QuickPick.tsx';
 import { describeTool, type ToolDef } from './tool-defs.ts';
+import { PaletteFlyout } from './PaletteFlyout.tsx';
 
 export function ToolGroups({ s, groups }: { s: Session; groups: readonly (readonly ToolDef[])[] }) {
   const in3d = is3DFocused(s);
@@ -18,6 +19,8 @@ export function ToolGroups({ s, groups }: { s: Session; groups: readonly (readon
         .map((g, i) => (
           <div class="tool-group" key={i}>
             {g.map((d) => {
+              if (d.flyout)
+                return <PaletteFlyout key={d.flyout} s={s} group={d.flyout} label={d.label ?? ''} />;
               const info = describeTool(s, d);
               const off = in3d && !TOOLS_3D.has(d.tool);
               const button = (

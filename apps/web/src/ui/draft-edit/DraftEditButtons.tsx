@@ -7,16 +7,22 @@ import { DRAFT_EDIT_TOOLS, type DraftEditDef } from '../../interaction/tools/dra
 import type { ToolId } from '../../interaction/types.ts';
 import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
+import { groupFace, rememberTool } from './last-tool.ts';
 
 type Props = { s: Session; pick?: ((tool: ToolId) => void) | undefined };
 
-const GROUPS = [
+export const DRAFT_GROUPS = [
   { id: 'draw', label: 'Kreslit (tečny, mnohoúhelník, elipsa, křivka)' },
   { id: 'hatch', label: 'Šrafa klikem do oblasti' },
   { id: 'dim', label: 'Kóty 2D (poloměr, průměr, úhel, oblouk, hodnota)' },
 ] as const;
 
-function ToolButton({ s, pick, d, done }: Props & { d: DraftEditDef; done?: (() => void) | undefined }) {
+function ToolButton({
+  s,
+  pick,
+  d,
+  done,
+}: Props & { d: DraftEditDef; done?: ((tool: ToolId) => void) | undefined }) {
   return (
     <button
       class={s.tool.id === d.tool ? 'on' : ''}
@@ -26,7 +32,7 @@ function ToolButton({ s, pick, d, done }: Props & { d: DraftEditDef; done?: (() 
       onClick={() => {
         if (pick) pick(d.tool);
         else s.setTool(d.tool);
-        done?.();
+        done?.(d.tool);
       }}
     >
       <Icon name={d.icon} size={20} />
@@ -34,11 +40,11 @@ function ToolButton({ s, pick, d, done }: Props & { d: DraftEditDef; done?: (() 
   );
 }
 
-/** Skupina nástrojů jedním tlačítkem: ikona aktivního (jinak prvního) nástroje, nabídka vedle. */
+/** Skupina nástrojů jedním tlačítkem: ikona aktivního (jinak posledního použitého) nástroje, nabídka vedle. */
 function GroupButton(p: Props & { id: string; label: string; tools: readonly DraftEditDef[] }) {
   const [open, setOpen] = useState(false);
   const active = p.tools.find((d) => d.tool === p.s.tool.id);
-  const face = active ?? (p.tools[0] as DraftEditDef);
+  const face = groupFace(p.id, p.tools, p.s.tool.id);
   return (
     <span class="edit-group">
       <button
@@ -53,7 +59,13 @@ function GroupButton(p: Props & { id: string; label: string; tools: readonly Dra
       {open && (
         <span class="edit-group-menu" data-testid={`edit-group-menu-${p.id}`}>
           {p.tools.map((d) => (
-            <ToolButton key={d.tool} s={p.s} pick={p.pick} d={d} done={() => setOpen(false)} />
+            <ToolButton
+              key={d.tool}
+              s={p.s}
+              pick={p.pick}
+              d={d}
+              done={(t) => (rememberTool(p.id, t), setOpen(false))}
+            />
           ))}
         </span>
       )}
@@ -66,7 +78,7 @@ export function DraftEditButtons(p: Props) {
   return (
     <>
       <span class="elev-tools-sep" aria-hidden="true" />
-      {GROUPS.map((g) => {
+      {DRAFT_GROUPS.map((g) => {
         const tools = DRAFT_EDIT_TOOLS.filter((d) => d.group === g.id);
         return tools.length ? (
           <GroupButton key={g.id} {...p} id={g.id} label={g.label} tools={tools} />

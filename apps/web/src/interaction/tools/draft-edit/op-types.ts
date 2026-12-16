@@ -18,6 +18,8 @@ export interface OpView {
   readonly inputs: readonly EditInput[];
   /** Zapnuté volby (písmeno volby). */
   readonly opt: ReadonlySet<string>;
+  /** Shift držený při najetí / kliku (Oříznout ↔ Prodloužit). */
+  readonly shift?: boolean;
   /** Vybraná kresba plochy. */
   readonly sel: readonly Id[];
   /** Všechna kresba plochy (Protáhnout bez výběru). */

@@ -106,3 +106,50 @@ test(`${T} / ED 46: v liště půdorysu jedno Přesunout / Kopírovat / Zrcadlit
     await expect(page.getByTestId(`tool-${t}`)).toHaveCount(0);
   await expect(page.getByTestId('tool-draftOffset')).toBeVisible();
 });
+
+test('připomínka uživatele 2026-12-16 / paleta: okno 1080 px se nemusí rolovat; Kreslit 2D jedním tlačítkem', async ({
+  page,
+}) => {
+  // Okno 1920 × 1080 bez lišt prohlížeče ≈ 950 px výšky stránky.
+  await page.setViewportSize({ width: 1920, height: 950 });
+  await page.goto('./');
+  await page.waitForFunction(() => !!window.__bim);
+  const pal = page.getByTestId('palette');
+  const fits = () => pal.evaluate((el) => el.scrollHeight <= el.clientHeight + 1);
+  expect(await fits()).toBe(true);
+  for (const t of ['draftEllipse', 'draftDimRadius', 'draftHatchPick', 'draftOffset', 'draftTrim'])
+    await expect(pal.getByTestId(`tool-${t}`)).toHaveCount(0);
+  await page.getByTestId('palette-group-draw').click();
+  await page.getByTestId('tool-draftEllipse').click();
+  await expect(page.getByTestId('palette-group-draw')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('palette-group-draw')).toHaveAttribute('title', /Elipsa/);
+  // Nižší okno: víc sloupců, pořád bez rolování.
+  await page.setViewportSize({ width: 1920, height: 700 });
+  await expect(pal).not.toHaveAttribute('data-columns', '1');
+  expect(await fits()).toBe(true);
+});
+
+test('navrh-editor-2d-2 / 4.2: Oříznout (TR) v Editoru 2D – klik na kus čáry za průsečíkem ho odřízne', async ({
+  page,
+}) => {
+  await openNewSymbol(page);
+  await expect(page.getByTestId('editor2d-tool-draftTrim')).toBeVisible();
+  await expect(page.getByTestId('editor2d-tool-draftExtend')).toBeVisible();
+  await page.getByTestId('editor2d-tool-draftLine').click();
+  await click(page, 0, 0, true);
+  await click(page, 20, 0, true);
+  await page.keyboard.press('Escape');
+  await page.getByTestId('editor2d-tool-draftLine').click();
+  await click(page, 10, -10, true);
+  await click(page, 10, 10, true);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect.poll(async () => lines(await model(page)).length).toBe(2);
+  await page.getByTestId('editor2d-canvas').focus();
+  await page.keyboard.type('tr');
+  await page.keyboard.press('Enter');
+  await click(page, 16, 0);
+  await expect
+    .poll(async () => Math.max(...lines(await model(page)).map((l) => Math.max(l.a.x, l.b.x))))
+    .toBeLessThan(11);
+});

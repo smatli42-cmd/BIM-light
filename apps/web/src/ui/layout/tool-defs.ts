@@ -7,6 +7,7 @@ import type { IconName } from '../icons/paths.ts';
 import { keyLabel, toolShortcut } from '../../keys/key-table.ts';
 import { DRAFT_EDIT_TOOLS } from '../../interaction/tools/draft-edit/toolset.ts';
 import { flag } from '../../flags.ts';
+import { DRAFT_GROUPS } from '../draft-edit/DraftEditButtons.tsx';
 
 /**
  * Jedno Přesunout / Kopírovat / Zrcadlit pro celý výběr (přepínač osnap, ED 46; AutoCAD, Revit): tlačítka
@@ -14,7 +15,13 @@ import { flag } from '../../flags.ts';
  * se ze sady úprav 2D kresby v půdorysu tyto tři vynechají. V řezu, na výkrese a v Editoru 2D zůstávají.
  */
 const UNIFIED = flag('osnap');
-const PLAN_DUPLICATES: ReadonlySet<ToolId> = new Set(['draftMove', 'draftCopy', 'draftMirror']);
+const PLAN_DUPLICATES: ReadonlySet<ToolId> = new Set([
+  'draftMove',
+  'draftCopy',
+  'draftMirror',
+  'draftTrim',
+  'draftExtend',
+]);
 
 export interface ToolDef {
   readonly tool: ToolId;
@@ -25,7 +32,19 @@ export interface ToolDef {
   readonly flag?: string;
   /** Další nástroje, při kterých je tlačítko zvýrazněné (metody Stěny). */
   readonly also?: readonly ToolId[];
+  /** Skupina nástrojů ED3 / ED4 jedním tlačítkem s nabídkou (PaletteFlyout): draw / hatch / dim. */
+  readonly flyout?: string;
 }
+
+/** Kreslení, šrafa klikem a kóty 2D (ED3, ED4) v paletě po skupinách jedním tlačítkem (paleta se nerozroste). */
+const flyouts: ToolDef[] = DRAFT_GROUPS.flatMap((g) => {
+  const tools = DRAFT_EDIT_TOOLS.filter((d) => d.group === g.id);
+  const first = tools[0];
+  if (!first) return [];
+  return [
+    { tool: first.tool, icon: first.icon, label: g.label, flyout: g.id, also: tools.map((d) => d.tool) },
+  ];
+});
 
 /** Paleta nástrojů vlevo: výběr, modelování, anotace (koncepce rozhraní, část 2 C). */
 export const PALETTE: readonly (readonly ToolDef[])[] = [
@@ -73,9 +92,8 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
     { tool: 'draftText', icon: 'draft-text', label: 'Text' },
     { tool: 'draftLabel', icon: 'draft-label', label: 'Popiska' },
   ],
-  // Kreslení, šrafa klikem a kóty 2D (ED3, ED4): nástroje motoru úprav, v paletě u 2D kresby (lišta B zůstane
-  // úpravám, ať se nezalomí).
-  DRAFT_EDIT_TOOLS.filter((d) => d.group && d.group !== 'edit'),
+  // Kreslení, šrafa klikem a kóty 2D (ED3, ED4): tři tlačítka s nabídkou (úpravy jsou jen v liště nahoře).
+  flyouts,
 ];
 
 /** Úpravy výběru v liště příkazů nahoře (koncepce rozhraní, část 2 B). */
@@ -121,6 +139,8 @@ export function describeTool(s: Session, d: ToolDef) {
 
 /** Název aktivního nástroje (hlavička info boxu). */
 export function toolLabel(s: Session): string {
+  const sub = DRAFT_EDIT_TOOLS.find((d) => d.tool === s.tool.id);
+  if (sub) return sub.label;
   for (const d of [...PALETTE, ...EDITS].flat())
     if (d.tool === s.tool.id || d.also?.includes(s.tool.id)) return describeTool(s, d).label;
   return s.tool.id === 'zoomwin' ? 'Přiblížit oknem' : s.tool.id;

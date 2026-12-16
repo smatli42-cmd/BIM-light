@@ -18,6 +18,7 @@ import './styles/appearance.css';
 import './styles/views-list.css';
 import './styles/find-bar.css';
 import './styles/bottom-bar.css';
+import './styles/palette.css';
 import './styles/window-top.css';
 import './styles/lessons.css';
 import './styles/schedule.css';

@@ -126,6 +126,8 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
   draftGrid: (s) => new DraftEditTool(s, 'draftGrid'),
   draftMatch: (s) => new DraftEditTool(s, 'draftMatch'),
   draftMeasure: (s) => new DraftEditTool(s, 'draftMeasure'),
+  draftTrim: (s) => new DraftEditTool(s, 'draftTrim'),
+  draftExtend: (s) => new DraftEditTool(s, 'draftExtend'),
   draftArcTangent: (s) => new DraftEditTool(s, 'draftArcTangent'),
   draftCircleTTR: (s) => new DraftEditTool(s, 'draftCircleTTR'),
   draftLineTT: (s) => new DraftEditTool(s, 'draftLineTT'),

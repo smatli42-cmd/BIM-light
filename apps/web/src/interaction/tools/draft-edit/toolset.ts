@@ -19,6 +19,14 @@ export interface DraftEditDef {
 
 const ED1_TOOLS: readonly DraftEditDef[] = [
   { tool: 'draftOffset', icon: 'cad-offset', label: 'Odsadit', command: 'draft.offset', alias: ['O'] },
+  { tool: 'draftTrim', icon: 'cad-trim', label: 'Oříznout', command: 'element.trim', alias: ['TR', 'TRIM'] },
+  {
+    tool: 'draftExtend',
+    icon: 'cad-extend',
+    label: 'Prodloužit',
+    command: 'element.extend',
+    alias: ['EX', 'EXTEND'],
+  },
   { tool: 'draftFillet', icon: 'cad-fillet', label: 'Zaoblit', command: 'draft.fillet', alias: ['F'] },
   { tool: 'draftChamfer', icon: 'cad-chamfer', label: 'Zkosit', command: 'draft.chamfer', alias: ['CHA'] },
   { tool: 'draftBreak', icon: 'cad-break', label: 'Rozdělit', command: 'draft.break', alias: ['BR'] },

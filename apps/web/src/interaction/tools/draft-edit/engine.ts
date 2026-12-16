@@ -55,6 +55,7 @@ export class DraftEditEngine {
     return {
       inputs: this.inputs,
       opt: this.opt,
+      shift: this.last?.shift ?? false,
       sel: this.host.selected(),
       owned: () => this.host.owned(),
       draft: (id) => {
