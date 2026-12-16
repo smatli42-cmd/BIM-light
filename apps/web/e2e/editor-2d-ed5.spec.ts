@@ -1,4 +1,4 @@
-// Prohlížečové testy profilu v Editoru 2D (ED5, docs/STAV-editor-2d.md, přepínač ed5, ukázka ed5): Knihovna 2D
+// Prohlížečové testy profilu v Editoru 2D (ED5, docs/STAV-editor-2d.md, ukázka ed5): Knihovna 2D
 // › Profily s ikonou, dvojklik otevře okno přes celou plochu, kontrola obrysu ✓ / hláška, Hotovo profil
 // použije, s chybou okno zůstane a Zavřít bez použití ho zavře; parametrický profil čísly a převod.
 import { expect, test, type Page } from './base.ts';
@@ -10,7 +10,7 @@ const profileId = (page: Page, name: string) =>
   page.evaluate((n) => Object.values(window.__bim!.model().profiles).find((p) => p.name === n)!.id, name);
 
 async function openProfiles(page: Page) {
-  await openFlag(page, '&flags=ed5&ukazka=ed5');
+  await openFlag(page, '&ukazka=ed5');
   await page.getByTestId('tab-library2d').click();
   await page.getByTestId('library2d-tab-profiles').click();
   await expect(page.getByTestId('profiles2d')).toBeVisible();

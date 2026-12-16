@@ -60,7 +60,7 @@ Okno je uspořádané jako AutoCAD (ukázka `?ukazka=ed2b`, Knihovna 2D › Slou
 ## Profily (průřezy lišt, vlysů a tyčí)
 
 Profil je průřez z knihovny projektu – vlys rámových dvířek, lišta, šatní tyč, později hrany desek. Najdeš ho
-v **Knihovně 2D › Profily** (ikona průřezu lišty s drážkou). Ukázka `?ukazka=ed5` (s přepínačem `ed5`).
+v **Knihovně 2D › Profily** (ikona průřezu lišty s drážkou). Ukázka `?ukazka=ed5`.
 
 - **Nový profil…** – prázdný (nakreslíš ho), nebo ze šablony: Vlys 70 × 20 s drážkou, ovál tyče, kruh,
   trubka, jekly, plochá ocel. Ovál, trubka a jekl jsou **parametrické** – mění se čísly v knihovně;

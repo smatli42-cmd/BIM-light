@@ -227,7 +227,7 @@ Předpokládám, že časem bude sofistikovanější nastavení přichytávání
 48. **AI nastavuje úchopy nástrojem mostu `app.osnap`** (jako `app.view`): nastavení je uživatelské, ne model,
     proto není příkazem registru s krokem Zpět.
 
-## ED5 – Profil v Editoru 2D (náhled `nahledy/ed5`, přepínač `ed5`, ukázka `?ukazka=ed5`)
+## ED5 – Profil v Editoru 2D (schváleno a zapnuto 2026-12-16, ukázka `?ukazka=ed5`)
 
 Nahrazuje neschválený A3a (Rozhodl Code návrhu -2 bod 10): jádro profilů a šablon převzaté z větve
 `nahledy/atyp-a3a`, kreslený profil = blok účelu **Profil** v okně Editoru 2D. Mění formát dat

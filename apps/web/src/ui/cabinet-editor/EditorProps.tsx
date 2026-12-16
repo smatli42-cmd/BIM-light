@@ -22,7 +22,6 @@ import { BoardFields } from '../cabinet/CabinetBoards.tsx';
 import { OneCabinet } from '../cabinet/CabinetInfo.tsx';
 import { SpaceProps } from './SpaceProps.tsx';
 import { RailProfile } from './RailProfile.tsx';
-import { flag } from '../../flags.ts';
 
 /** Zdvojená deska (připomínka uživatele – 7): mezera mezi oběma deskami dělení (výchozí 0). */
 function DoubleGap({ s, c, boardId }: { s: Session; c: Cabinet; boardId: string }) {
@@ -74,7 +73,7 @@ function RailProps({ s, c, id }: { s: Session; c: Cabinet; id: string }) {
             value={Math.round(r.z + c.elevation)}
             on={(v) => set(v - c.elevation)}
           />
-          {flag('ed5') && <RailProfile s={s} c={c} r={r} />}
+          <RailProfile s={s} c={c} r={r} />
         </>
       )}
     </div>
