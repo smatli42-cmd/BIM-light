@@ -15,6 +15,7 @@ zaoblená pracovní deska, **zakřivená přední stěna** a **lamelový obklad*
   počet kusů a délka.
 - Staví na kreslení dráhy v Editoru 2D z A3b. Před kódem průzkum praxe (výrobní programy, výrobci lamel
   a ohýbaných desek) a návrh k odsouhlasení. Ukázka jen s tvarem a rozměry pultu, bez jmen a adres.
+- **Návrh** `docs/navrh-atyp-a3d.md` (2026-12-16) čeká na schválení uživatelem.
 
 ## A1 – řídicí kóty, tah hran, Na plochu (schváleno 2026-12-15, zapnuto)
 
