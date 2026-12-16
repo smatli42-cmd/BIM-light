@@ -147,3 +147,52 @@ scénář AI `ai/scenario-atyp-a2.test.ts`, ukázka `samples/atyp-a2-sample.test
    středu čela ven s otevřeným hrotem (položka `cabinet.drawerArrow`, tenké plné pero 1) – kreslí se jako
    otevírání dvířek ve všech stylech a podrobnostech; zásuvky nad sebou = jedna značka. Oblouk dvířek u čela
    zásuvky odpadl. Test `cabinet/drawer-plan-mark.test.ts`.
+
+## A3b – dílce z obrysu, profil hrany, profilové dílce (náhled `nahledy/a3b`, přepínač `a3b`)
+
+Body 1 a 6 kapitoly A3 (editor profilu, šatní tyč) hotové v ED5, bod 5 (styly čel) = A3c. Formát dat se mění
+(`Board.outline`, `Board.outlineBlockId`, `Board.edgeProfiles`, `Cabinet.profileParts`, účel bloku
+`boardOutline`) → SCHEMA 114 → 115 bez převodu. Ukázka `?flags=a3b&ukazka=a3b`, nápověda `prvky/nabytek.md`
+› Atyp: tvarované dílce, profil hrany a lišty. Testy jádra `cabinet/atyp-a3b.test.ts`, scénář AI
+`ai/scenario-atyp-a3b.test.ts`, ukázka `samples/atyp-a3b-sample.test.ts`, e2e `apps/web/e2e/atyp-a3b.spec.ts`.
+Příkazy `cabinet.setBoardOutline`, `cabinet.editBoardOutline`, `cabinet.applyBoardOutline`,
+`cabinet.setEdgeProfile`, `cabinet.addProfilePart`, `cabinet.setProfilePart`, `cabinet.deleteProfilePart`;
+dotaz `cabinet.boardEdges`; šablony profilů `hrana-r3`, `sokl-tvarovany`.
+
+### Akceptační list (návrh kap. 5 A3 body 2–4, 8)
+
+1. Bočnice › Upravit obrys… otevře obrys v okně Editoru 2D (všechny nástroje, hladiny, kóty, úchopy F3);
+   oblouk R 200 na horním rohu → řez, pohled, 3D i výpis (obalový rozměr + „tvar dle výkresu“). Chyba
+   obrysu nechá okno otevřené s hláškou, dílec se nezmění.
+2. Profil hrany R3 (Knihovna 2D › Profily, šablona Hrana R3) na přední hraně police → v řezu zaoblená hrana,
+   ve výpisu „hrana: R3 (přední)“.
+3. Profilový dílec: lišta z profilu „sokl tvarovaný“ po levém boku, čele a pravém boku, v rozích pokos;
+   výpis po kusech s délkou na dlouhé straně.
+4. AI: každá akce příkaz z registru, dotaz `cabinet.boardEdges`, krok ve scénáři AI.
+
+### Rozhodl Code (k potvrzení)
+
+1. **Obrys v okně Editoru 2D** = blok účelu *Obrys dílce* (mm modelu, bod vložení = roh dílce, x po délce,
+   y po šířce). Hotovo spustí `cabinet.applyBoardOutline` v témže kroku Zpět (jako profil ED5 RC 51);
+   s chybou okno zůstane, *Zavřít bez použití* nechá dílec v předchozím tvaru. Blok je jen pracovní kresba
+   (data nese dílec): další Upravit obrys kresbu nechá, odpovídá-li dílci, jinak ji překreslí. Samostatně ho
+   smazat, přejmenovat ani kopírovat nejde; v Knihovně 2D není.
+2. **Rozměr tvarovaného dílce** = obalový obdélník obrysu, roh dílce se posune o začátek obalu. Tah hrany
+   a přestavba obrys protáhnou jako Stretch (body za středem obalu se posunou). Vygenerovaný dílec se po
+   změně tvaru nebo profilu hrany zamkne (přestavba ho nepřepíše).
+3. **Půdorys**: vodorovný tvarovaný dílec se kreslí obrysem, svislé obdélníkem (shora vypadají stejně);
+   profilový dílec obalem každého kusu. Řez, pohled a 3D jdou z těles (konvexní kusy, bez švů).
+4. **Profil hrany = pás hrany**: obal profilu x0 napojení na desku, x1 líc hrany, y přes tloušťku; jiná
+   tloušťka desky profil protáhne (body nad středem). Jen přímé hrany; hloubka nejvýš polovina dílce.
+5. **Roh dvou profilovaných hran = pokos**, u neprofilované sousední hrany končí pás po ní. Nový obrys nechá
+   profil na hraně na stejné přímce (seříznutý roh ji jen zkrátí), zaniklá hrana profil ztratí.
+6. **Profilové dílce zvlášť** v `Cabinet.profileParts` (návrh kap. 4 je měl v `boards`): desky mají
+   kvádrovou logiku kót, tahu, přichycení a přihrádek. Výběr klikem v pohledu zatím není – seznam, Smazat
+   a + Lišta jsou v panelu skříně bez výběru dílce; dráhu bodů zadá AI (`path`).
+7. **Poloha profilu na dráze**: x profilu vpravo od směru dráhy, y nahoru, bod vložení na dráze. Kolem
+   skříně levý bok zezadu dopředu → čelo → pravý bok dozadu po obalu dílců ve výšce z (lišta vně). Jen
+   pokos; tupý spoj přijde s rámem stolu (A4).
+8. **Výpis lišty** (truhlářská praxe): každý kus řádek, délka na dlouhé straně pokosu, šířka × tloušťka
+   = obal profilu, poznámka „profil …; pokos 45° / 45°“.
+9. **Ukázkový dům** tvarované dílce nemá (jako ED5 RC 56 – profily odkazují na bloky Editoru 2D); ukázka
+   je `?ukazka=a3b`. Profil hrany a lišta čtou tvar profilu živě; používaný profil smazat nejde (`usedBy`).

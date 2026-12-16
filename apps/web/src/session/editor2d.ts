@@ -1,7 +1,7 @@
 // Stav okna Editoru 2D (ED2, příklad 1): který blok je otevřený a místo v historii při otevření. Hotovo
 // sloučí úpravy do jednoho kroku Zpět „Upravit blok“, Zahodit vrátí model do stavu při otevření (jako
 // Zrušit v režimu úprav skupiny). Model mění jen příkazy.
-import { profileOfBlock, type HistoryMark, type Id } from '@bim-light/core';
+import { outlineBlockOwner, profileOfBlock, type HistoryMark, type Id } from '@bim-light/core';
 import { blockedByLock } from './edit-lock.ts';
 import { historyChanged, openUndoScope } from './history.ts';
 import type { Session } from './session.ts';
@@ -45,17 +45,15 @@ export type ProfileClose = 'apply' | 'try' | 'skip';
 
 /**
  * Zavře okno: ok = Hotovo (jeden krok Zpět), jinak Zahodit (vrátí stav při otevření). U bloku profilu Hotovo
- * nejdřív spustí profile.apply v témže kroku; false = okno zůstalo otevřené (obrys má chybu).
+ * nejdřív spustí profile.apply v témže kroku, u obrysu dílce cabinet.applyBoardOutline (A3b); false = okno
+ * zůstalo otevřené (obrys má chybu).
  */
 export function closeEditor2D(s: Session, ok: boolean, profile: ProfileClose = 'apply'): boolean {
   const st = states.get(s);
   if (!st || blockedByLock(s)) return false;
-  const p = ok && profile !== 'skip' ? profileOfBlock(s.model, st.blockId) : null;
-  if (p) {
-    const r =
-      profile === 'apply'
-        ? s.run('profile.apply', { profileId: p.id })
-        : s.editor.execute('profile.apply', { profileId: p.id });
+  const apply = ok && profile !== 'skip' ? applyOf(s, st.blockId) : null;
+  if (apply) {
+    const r = profile === 'apply' ? s.run(...apply) : s.editor.execute(...apply);
     if (!r.ok && profile === 'apply') return false;
   }
   states.delete(s);
@@ -66,6 +64,14 @@ export function closeEditor2D(s: Session, ok: boolean, profile: ProfileClose = '
   s.setTool('select');
   s.changed();
   return true;
+}
+
+/** Příkaz, kterým Hotovo uloží tvar z kresby: profil (ED5), obrys dílce skříně (A3b); null = jen kresba. */
+function applyOf(s: Session, blockId: Id): [string, Record<string, unknown>] | null {
+  const p = profileOfBlock(s.model, blockId);
+  if (p) return ['profile.apply', { profileId: p.id }];
+  const o = outlineBlockOwner(s.model, blockId);
+  return o ? ['cabinet.applyBoardOutline', { cabinetId: o.cabinet.id, boardId: o.board.id }] : null;
 }
 
 /** Nový symbol z Knihovny 2D a rovnou otevřít (příklad 1); vrátí id bloku. */

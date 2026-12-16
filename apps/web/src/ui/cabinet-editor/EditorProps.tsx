@@ -22,6 +22,8 @@ import { BoardFields } from '../cabinet/CabinetBoards.tsx';
 import { OneCabinet } from '../cabinet/CabinetInfo.tsx';
 import { SpaceProps } from './SpaceProps.tsx';
 import { RailProfile } from './RailProfile.tsx';
+import { BoardShape } from './BoardShape.tsx';
+import { ProfileParts } from './ProfileParts.tsx';
 
 /** Zdvojená deska (připomínka uživatele – 7): mezera mezi oběma deskami dělení (výchozí 0). */
 function DoubleGap({ s, c, boardId }: { s: Session; c: Cabinet; boardId: string }) {
@@ -108,6 +110,7 @@ function Props({ s, c }: { s: Session; c: Cabinet }) {
         <BoardFields s={s} c={c} b={b} />
         <DoubleGap s={s} c={c} boardId={b.id} />
         {boards.length === 1 && <BoardFittings s={s} c={c} b={b} />}
+        {boards.length === 1 && <BoardShape s={s} c={c} b={b} />}
         {boards.length === 1 && face(b) && <FrontProps s={s} c={c} path={face(b) as number[]} />}
       </div>
     );
@@ -115,6 +118,7 @@ function Props({ s, c }: { s: Session; c: Cabinet }) {
   return (
     <>
       <FrontsToggle s={s} c={c} />
+      <ProfileParts s={s} c={c} />
       <OneCabinet s={s} c={c} parts={false} boards={false} />
     </>
   );

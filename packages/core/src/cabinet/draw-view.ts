@@ -9,6 +9,7 @@ import { subjectState } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
 import type { View } from '../view/types.ts';
 import { drawCabinetPlan } from './draw.ts';
+import { drawProfilePartsPlan } from './draw-shaped.ts';
 import { cabinetFrame } from './frame.ts';
 import { cabinetMaterialIds } from './materials.ts';
 import { cabinetCut } from './solids.ts';
@@ -39,7 +40,9 @@ export function drawCabinets(model: Model, view: View, log?: SkipLog): Primitive
         const gx = resolveGraphics(model.display, view, cabinetFacts(c));
         // Zaklopení šikminy jen u kresby dílců (výpočet pod střechou není zadarmo).
         const cover = gx.item('cabinet.boards') ? cabinetCut(model, c).cover : [];
-        return drawCabinetPlan(c, cabinetFrame(model, c), gx, cover);
+        const f = cabinetFrame(model, c);
+        if (!gx.effect.visible) return [];
+        return [...drawCabinetPlan(c, f, gx, cover), ...drawProfilePartsPlan(model, c, f, gx)];
       }),
     );
 }

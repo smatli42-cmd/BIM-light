@@ -10,7 +10,7 @@ import { profileContour, profileOrigin } from '../profile/profile.ts';
 import type { ProfileDef } from '../profile/types.ts';
 import { prism } from '../stair/prism.ts';
 import { cabinetFrame, toPlan } from './frame.ts';
-import { profilePartSolidId, type ProfilePart } from './profile-part.ts';
+import { profilePartSolidId, type CabinetProfilePart } from './profile-part.ts';
 import type { CabinetSolid } from './solids.ts';
 import type { Cabinet } from './types.ts';
 
@@ -44,7 +44,7 @@ function axes(d: Vec3): { r: Vec3; u: Vec3 } {
 }
 
 /** Úseky profilového dílce; úsek nulové délky se vynechá. */
-export function partSegments(part: ProfilePart, p: ProfileDef): PartSegment[] {
+export function partSegments(part: CabinetProfilePart, p: ProfileDef): PartSegment[] {
   const pts = part.path.filter(
     (q, i) => i === 0 || Math.hypot(...Object.values(sub(q, part.path[i - 1] as Vec3))) > 0.1,
   );

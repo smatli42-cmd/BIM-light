@@ -1,5 +1,5 @@
 // Testovací scéna atypu A3b (navrh-atyp-nabytek-2 kap. 5 A3 body 2–4, STAV-nabytek-atyp.md A3b): otevřená
-// knihovna A31 – levá bočnice s horním předním rohem seříznutým obloukem R 200 (dílec z obrysu), obě police
+// knihovna A31 – bočnice s horním předním rohem seříznutým obloukem R 200 (dílec z obrysu), obě police
 // s přední hranou R3 (profil hrany) a tvarovaný sokl po levém boku, čele a pravém boku s pokosy (profilový
 // dílec). Jen příkazy z registru.
 import { vec } from '../geometry/index.ts';
@@ -20,20 +20,20 @@ function bookcase(c: SampleContext): Id {
   return id as Id;
 }
 
-/** Levá bočnice: obrys s obloukem R 200 na horním předním rohu. */
-function shapedSide(c: SampleContext, id: Id) {
-  const cab = c.model.cabinets[id];
-  const b = cab?.boards.find((x) => x.role === 'carcass' && x.orientation === 'side' && x.x < 1);
-  if (!b) return;
-  const [l, w] = [b.length, b.width];
-  c.run('cabinet.setBoardOutline', {
-    cabinetId: id,
-    boardId: b.id,
-    contour: {
-      points: [vec(0, 0), vec(l, 0), vec(l, w), vec(200, w), vec(0, w - 200)],
-      bulges: [0, 0, 0, Q, 0],
-    },
-  });
+/** Bočnice (obě, knihovna je souměrná): obrys s obloukem R 200 na horním předním rohu. */
+function shapedSides(c: SampleContext, id: Id) {
+  const sides = c.model.cabinets[id]?.boards.filter((x) => x.role === 'carcass' && x.orientation === 'side');
+  for (const b of sides ?? []) {
+    const [l, w] = [b.length, b.width];
+    c.run('cabinet.setBoardOutline', {
+      cabinetId: id,
+      boardId: b.id,
+      contour: {
+        points: [vec(0, 0), vec(l, 0), vec(l, w), vec(200, w), vec(0, w - 200)],
+        bulges: [0, 0, 0, Q, 0],
+      },
+    });
+  }
 }
 
 /** Police s přední hranou R3. */
@@ -50,7 +50,7 @@ export const ATYP_A3B_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-16',
   description:
-    'Knihovna A31: levá bočnice má horní přední roh seříznutý obloukem R 200, police přední hranu R3 a kolem ' +
+    'Knihovna A31: bočnice mají horní přední roh seříznutý obloukem R 200, police přední hranu R3 a kolem ' +
     'skříně je tvarovaný sokl s pokosy v rozích. Zkus: vyber skříň › Upravit v editoru › vyber bočnici › ' +
     'Upravit obrys… – otevře se okno Editoru 2D, změň oblouk (Zaoblit, kóta R) a Hotovo; řez, pohled, 3D ' +
     'i seznam dílců („tvar dle výkresu“) se změní. U police vyber Profil hrany › přední = Hrana R3 (v řezu ' +
@@ -63,7 +63,7 @@ export const ATYP_A3B_SCENE: Sample = {
       closed: true,
     });
     const id = bookcase(c);
-    shapedSide(c, id);
+    shapedSides(c, id);
     roundedShelves(c, id);
     const [sokl] = c.run('profile.create', { template: 'sokl-tvarovany' });
     c.run('cabinet.addProfilePart', {

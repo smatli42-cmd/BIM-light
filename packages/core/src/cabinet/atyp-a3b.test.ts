@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { fixture } from '../testing/fixture.ts';
-import { boardEdges } from './board-edges.ts';
+import { boardOutlineEdges } from './board-edges.ts';
 import { cabinetParts } from './parts.ts';
 import { cabinetSolids } from './solids.ts';
 import type { Board, Cabinet } from './types.ts';
@@ -123,7 +123,7 @@ describe(`${P} – bočnice z obrysu`, () => {
       contour: roundedSide(b0.length, b0.width),
     });
     f.run('cabinet.setBoard', { cabinetId: id, boardId: b0.id, width: b0.width - 100 });
-    const e = boardEdges(side());
+    const e = boardOutlineEdges(side());
     expect(e.some((x) => x.bulge && Math.abs(x.a.y - (b0.width - 100)) < 0.01)).toBe(true);
     const [blockId] = f.run('cabinet.editBoardOutline', { cabinetId: id, boardId: b0.id });
     expect(f.editor.execute('block.delete', { blockId }).ok).toBe(false);
@@ -135,7 +135,7 @@ describe(`${P} – profil hrany R3`, () => {
     const { f, id, c, shelf } = cabinet();
     const [pid] = f.run('profile.create', { template: 'hrana-r3' });
     const b = shelf();
-    const front = boardEdges(b).find((e) => e.name === 'přední');
+    const front = boardOutlineEdges(b).find((e) => e.name === 'přední');
     expect(front?.index).toBe(0);
     f.run('cabinet.setEdgeProfile', { cabinetId: id, boardId: b.id, edge: 0, profileId: pid });
     const pts = vertices(f.model, c(), b.id);

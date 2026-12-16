@@ -8,7 +8,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import { boardOutline } from './board-outline.ts';
 import type { Board, BoardOrientation } from './types.ts';
 
-export interface BoardEdge {
+export interface OutlineEdge {
   readonly index: number;
   readonly a: Vec2;
   readonly b: Vec2;
@@ -45,7 +45,7 @@ export function edgeName(o: BoardOrientation, a: Vec2, b: Vec2): string {
 }
 
 /** Úseky vnějšího kruhu obrysu. */
-export function contourEdges(c: Contour, o: BoardOrientation): BoardEdge[] {
+export function contourEdges(c: Contour, o: BoardOrientation): OutlineEdge[] {
   const [outer] = contourRings(c);
   const pts = outer?.points ?? [];
   return pts.map((a, i) => {
@@ -61,7 +61,7 @@ export function contourEdges(c: Contour, o: BoardOrientation): BoardEdge[] {
 }
 
 /** Hrany dílce (platný obrys, u obdélníku čtyři). */
-export const boardEdges = (b: Board): BoardEdge[] => contourEdges(boardOutline(b), b.orientation);
+export const boardOutlineEdges = (b: Board): OutlineEdge[] => contourEdges(boardOutline(b), b.orientation);
 
 const near = (p: Vec2, q: Vec2, a: Vec2) => {
   const d = Math.hypot(q.x - p.x, q.y - p.y) || 1;
@@ -73,8 +73,8 @@ const near = (p: Vec2, q: Vec2, a: Vec2) => {
  * profilovaná hrana starého (seříznutý roh hranu zkrátí, profil zůstane). Hrana, která zanikla, profil ztratí.
  */
 export function remapEdgeProfiles(
-  before: readonly BoardEdge[],
-  after: readonly BoardEdge[],
+  before: readonly OutlineEdge[],
+  after: readonly OutlineEdge[],
   profiles: Readonly<Record<string, string>> | undefined,
 ): Record<string, string> | undefined {
   if (!profiles) return undefined;

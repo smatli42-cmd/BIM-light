@@ -1,4 +1,4 @@
-// Profilový dílec skříně (atyp A3b, navrh-atyp-nabytek-2 kap. 4 ProfilePart, kap. 5 A3 bod 4): lišta
+// Profilový dílec skříně (atyp A3b, navrh-atyp-nabytek-2 kap. 4 CabinetProfilePart, kap. 5 A3 bod 4): lišta
 // z profilu knihovny tažená po lomené dráze v lokální soustavě skříně, v rozích pokos (truhlářská praxe:
 // lišta soklu nebo římsy kolem skříně). Průřez: x profilu = vpravo od směru dráhy (při dráze kolem skříně
 // proti směru hodin ven), y nahoru; bod vložení profilu leží na dráze. IFC IfcFixedReferenceSweptAreaSolid.
@@ -8,7 +8,7 @@ import type { Id } from '../ids/index.ts';
 import { cabinetBox } from './frame.ts';
 import type { BoardRole, Cabinet } from './types.ts';
 
-export interface ProfilePart {
+export interface CabinetProfilePart {
   /** Id v rámci skříně (p1, p2…). */
   readonly id: string;
   readonly name: string;

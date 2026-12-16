@@ -1,6 +1,6 @@
 // Profil hrany dílce (atyp A3b, navrh-atyp-nabytek-2 kap. 5 A3 bod 3, STAV-nabytek-atyp A3b Rozhodl Code 4–5):
 // profil z knihovny projektu na přímé hraně obrysu dílce (R3 na přední hraně police). Jeden krok Zpět.
-import { boardEdges } from '../../cabinet/board-edges.ts';
+import { boardOutlineEdges } from '../../cabinet/board-edges.ts';
 import { edgeDepth, edgeSection, edgeStrips } from '../../cabinet/edge-profile.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -35,7 +35,8 @@ export const cabinetSetEdgeProfile = defineCommand<{
     const c = cabinetOf(model, p.cabinetId);
     const b = boardIn(c, p.boardId);
     const e =
-      boardEdges(b)[p.edge] ?? fail('invalid', `Dílec ${b.name} nemá hranu ${p.edge} (cabinet.boardEdges)`);
+      boardOutlineEdges(b)[p.edge] ??
+      fail('invalid', `Dílec ${b.name} nemá hranu ${p.edge} (cabinet.boardEdges)`);
     const key = String(p.edge);
     const map: Record<string, string> = Object.fromEntries(
       Object.entries(b.edgeProfiles ?? {}).filter(([k]) => k !== key),

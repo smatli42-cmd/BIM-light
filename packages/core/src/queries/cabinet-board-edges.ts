@@ -1,6 +1,6 @@
 // Hrany a tvar dílců skříně (atyp A3b): pro AI k příkazům cabinet.setEdgeProfile, cabinet.setBoardOutline
 // a cabinet.addProfilePart – hrany obrysu (index, název, délka, oblouk, profil), obrys a profilové dílce.
-import { boardEdges } from '../cabinet/board-edges.ts';
+import { boardOutlineEdges } from '../cabinet/board-edges.ts';
 import { boardOutline } from '../cabinet/board-outline.ts';
 import { partSegments } from '../cabinet/profile-part-solids.ts';
 import type { Board, Cabinet } from '../cabinet/types.ts';
@@ -19,7 +19,7 @@ function boardRow(m: Model, b: Board) {
     shaped: !!b.outline,
     ...(b.outline && { outline: boardOutline(b) }),
     ...(b.outlineBlockId && { outlineBlockId: b.outlineBlockId }),
-    edges: boardEdges(b).map((e) => {
+    edges: boardOutlineEdges(b).map((e) => {
       const id = b.edgeProfiles?.[String(e.index)];
       return {
         index: e.index,

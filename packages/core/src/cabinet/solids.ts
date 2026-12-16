@@ -4,7 +4,7 @@
 // dvířka před korpusem až na šikmině. Klíč tělesa = id dílce, další kusy `:2`, `:3`; zaklopení `cover:1`…
 // (3D okno, později export glTF s označením dílců, kap. 3c).
 import { boardCutoutFaces } from './board-cutouts.ts';
-import { isShaped } from './board-outline.ts';
+import { isShapedBoard } from './board-outline.ts';
 import { profilePartSolids } from './profile-part-solids.ts';
 import { isFront } from './roles.ts';
 import type { Model } from '../model/types.ts';
@@ -44,7 +44,7 @@ export function boardSolids(
   if (glazing) return glazedSolids(f, c, b, glazing, roof);
   const r = clipBoxByRoof(boxOutline(f, k), z0, z0 + k.dz, roof);
   const materialId = boardMaterialId(c, b);
-  if (b.cutouts?.length || isShaped(b))
+  if (b.cutouts?.length || isShapedBoard(b))
     return boardCutoutFaces(f, b, model).map((faces, i) => ({
       faces,
       key: i ? `board:${b.id}:${i + 1}` : `board:${b.id}`,

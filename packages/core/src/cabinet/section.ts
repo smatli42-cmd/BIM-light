@@ -23,7 +23,7 @@ import { nearHull, sheetHull, zRangeAt } from './sheet-hull.ts';
 import { cabinetSolids, type CabinetSolid } from './solids.ts';
 import { glassMarks } from './glass-marks.ts';
 import { glazingOf } from './glazing.ts';
-import { isShaped } from './board-outline.ts';
+import { isShapedBoard } from './board-outline.ts';
 import { isProfilePartId } from './profile-part.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { Cabinet } from './types.ts';
@@ -46,7 +46,7 @@ export function sectionCabinets(model: Model, s: Section): { c: Cabinet; g: Elem
  */
 function perBoard(model: Model, c: Cabinet): CabinetSolid[][] {
   const holed = new Set(
-    c.boards.filter((b) => (b.cutouts?.length || isShaped(b)) && !glazingOf(c, b)).map((b) => b.id),
+    c.boards.filter((b) => (b.cutouts?.length || isShapedBoard(b)) && !glazingOf(c, b)).map((b) => b.id),
   );
   const by = new Map<string, CabinetSolid[]>();
   for (const x of cabinetSolids(model, c)) {

@@ -33,6 +33,13 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
+    name: 'a3b',
+    description:
+      'atyp A3b: Upravit obrys dílce v okně Editoru 2D, profil hrany (R3) a profilové dílce (tvarovaný sokl) v editoru skříně',
+    owner: 'nabytek-atyp',
+    until: '2026-12-31',
+  },
+  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',

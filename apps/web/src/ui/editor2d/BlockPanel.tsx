@@ -1,5 +1,6 @@
 // Panel bloku vpravo v okně Editoru 2D (ED2): název, účel (zatím jen Symbol – ostatní přijdou s dalšími
 // etapami), jednotky, bod vložení číslem, počet položek a Hotovo / Zahodit. Každá změna = jeden příkaz.
+// Obrys dílce skříně (A3b): jen název, kontrola obrysu a Hotovo (bod vložení = roh dílce, mm modelu).
 import {
   BLOCK_PURPOSE_NAMES,
   BLOCK_PURPOSES_READY,
@@ -107,26 +108,30 @@ function Done(p: { s: Session; b: Block2D; done: (ok: boolean, skip?: boolean) =
 export function BlockPanel(p: { s: Session; b: Block2D; done: (ok: boolean, skip?: boolean) => void }) {
   const { s, b } = p;
   const profile = b.purpose === 'profile';
+  const outline = b.purpose === 'boardOutline';
   const items = Object.values(s.model.drafts).filter(
     (d) => d.owner.kind === 'block' && d.owner.blockId === b.id,
   ).length;
   return (
     <aside class="panel ed2-panel" data-testid="editor2d-panel">
       <div class="infobox-head">
-        <strong>{profile ? 'Profil' : 'Blok 2D'}</strong>
+        <strong>{profile ? 'Profil' : outline ? 'Obrys dílce' : 'Blok 2D'}</strong>
         <span class="muted">{BLOCK_PURPOSE_NAMES[b.purpose]}</span>
       </div>
-      <div class="pi-row">
-        <span class="pi-label">Název</span>
-        <input
-          data-testid="editor2d-name"
-          value={b.name}
-          onChange={(e) => rename(s, b, e.currentTarget.value)}
-        />
-      </div>
-      {!profile && <Purpose s={s} b={b} />}
-      {!profile && <Units s={s} b={b} />}
-      <Base s={s} b={b} />
+      {!outline && (
+        <div class="pi-row">
+          <span class="pi-label">Název</span>
+          <input
+            data-testid="editor2d-name"
+            value={b.name}
+            onChange={(e) => rename(s, b, e.currentTarget.value)}
+          />
+        </div>
+      )}
+      {outline && <p data-testid="editor2d-outline-name">{b.name}</p>}
+      {!profile && !outline && <Purpose s={s} b={b} />}
+      {!profile && !outline && <Units s={s} b={b} />}
+      {!outline && <Base s={s} b={b} />}
       <p class="muted" data-testid="editor2d-items">
         Položek kresby: {items}. Kóty jsou jen pomůcka okna (netisknou se).
       </p>

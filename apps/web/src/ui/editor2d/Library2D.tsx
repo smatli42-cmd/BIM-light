@@ -1,6 +1,6 @@
 // Knihovna 2D v panelu vpravo (ED2, příklad 1; ED5 záložka Profily): seznam symbolů (bloků
 // Editoru 2D) a Nový symbol, který blok založí a rovnou otevře okno Editoru 2D. Klik na Upravit / dvojklik na
-// řádek otevře okno nad blokem. Bloky profilů patří do záložky Profily.
+// řádek otevře okno nad blokem. Bloky profilů patří do záložky Profily, obrysy dílců do editoru skříně (A3b).
 import { BLOCK_PURPOSE_NAMES } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { newSymbol, openEditor2D } from '../../session/editor2d.ts';
@@ -10,7 +10,7 @@ import { ProfileLibrary } from './ProfileLibrary.tsx';
 
 function Symbols({ s }: { s: Session }) {
   const blocks = Object.values(s.model.blocks ?? {})
-    .filter((b) => b.purpose !== 'profile')
+    .filter((b) => b.purpose !== 'profile' && b.purpose !== 'boardOutline')
     .sort((a, b) => a.name.localeCompare(b.name, 'cs'));
   const count = (id: string) =>
     Object.values(s.model.drafts).filter((d) => d.owner.kind === 'block' && d.owner.blockId === id).length;

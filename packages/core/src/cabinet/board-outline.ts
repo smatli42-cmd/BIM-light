@@ -51,7 +51,8 @@ export const boardOutlinePolygon = (b: Board): Vec2[] => ringPolygon(boardOutlin
 export const boardOutlineHoles = (b: Board): Vec2[][] => (boardOutline(b).holes ?? []).map(ringPolygon);
 
 /** Dílec má tvar mimo kvádr (obrys nebo profil hrany) – tělesa se skládají z konvexních kusů. */
-export const isShaped = (b: Board): boolean => !!b.outline || Object.keys(b.edgeProfiles ?? {}).length > 0;
+export const isShapedBoard = (b: Board): boolean =>
+  !!b.outline || Object.keys(b.edgeProfiles ?? {}).length > 0;
 
 /** Obrys uložený do dílce: jednotné natočení kruhů a obal v počátku. */
 export function storedOutline(c: Contour): { contour: Contour; box: ReturnType<typeof contourBox> } {

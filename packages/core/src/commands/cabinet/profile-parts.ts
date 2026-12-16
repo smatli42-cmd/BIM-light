@@ -6,7 +6,7 @@ import {
   PART_SIDES,
   sidesPath,
   type PartSide,
-  type ProfilePart,
+  type CabinetProfilePart,
 } from '../../cabinet/profile-part.ts';
 import { partSegments } from '../../cabinet/profile-part-solids.ts';
 import { BOARD_ROLES, type BoardRole, type Cabinet } from '../../cabinet/types.ts';
@@ -61,7 +61,7 @@ function pathOf(c: Cabinet, p: PartIn): Vec3[] | undefined {
 }
 
 /** Profilový dílec s kontrolou profilu, materiálu a dráhy. */
-function checked(m: Model, part: ProfilePart): ProfilePart {
+function checked(m: Model, part: CabinetProfilePart): CabinetProfilePart {
   const prof = m.profiles[part.profileId] ?? fail('not-found', `Profil ${part.profileId} v projektu není`);
   checkMaterial(m, part.materialId);
   if (!partSegments(part, prof).length)
@@ -69,7 +69,7 @@ function checked(m: Model, part: ProfilePart): ProfilePart {
   return part;
 }
 
-const withParts = (c: Cabinet, list: ProfilePart[]): Cabinet => {
+const withParts = (c: Cabinet, list: CabinetProfilePart[]): Cabinet => {
   const { profileParts: _p, ...rest } = c;
   return list.length ? { ...rest, profileParts: list } : rest;
 };
@@ -103,7 +103,7 @@ export const cabinetAddProfilePart = defineCommand<PartIn & { cabinetId: string 
   },
 });
 
-const partOf = (c: Cabinet, id: string): ProfilePart =>
+const partOf = (c: Cabinet, id: string): CabinetProfilePart =>
   c.profileParts?.find((x) => x.id === id) ?? fail('not-found', `Profilový dílec ${id} ve skříni není`);
 
 export const cabinetSetProfilePart = defineCommand<PartIn & { cabinetId: string; partId: string }>({

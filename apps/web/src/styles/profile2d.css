@@ -45,3 +45,11 @@
 .ed5-check.bad strong {
   color: #c62828;
 }
+
+/* Profilové dílce v editoru skříně (atyp A3b): strany lišty vedle sebe. */
+.profile-part-sides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 4px 0;
+}

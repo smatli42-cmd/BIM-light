@@ -10,7 +10,7 @@ import type { FrontNode } from './front-grid.ts';
 import type { CabinetGlazing } from './glazing.ts';
 import type { CabinetHandleSpec } from './handles.ts';
 import type { SpaceRail } from './rails.ts';
-import type { ProfilePart } from './profile-part.ts';
+import type { CabinetProfilePart } from './profile-part.ts';
 import type { Contour } from '../profile/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -312,7 +312,7 @@ export interface Cabinet {
   /** Kování na dílcích (E4b): konzole, trny, háčky, věšáková lišta, úchyt zrcadla; chybí = žádné. */
   readonly fittings?: readonly CabinetFitting[];
   /** Profilové dílce (lišty z profilu po dráze, A3b, profile-part.ts); chybí = žádné. */
-  readonly profileParts?: readonly ProfilePart[];
+  readonly profileParts?: readonly CabinetProfilePart[];
 }
 
 /** Odkazy skříně na pohledy výkresu atypu (N2a, STAV-nabytek 82). */

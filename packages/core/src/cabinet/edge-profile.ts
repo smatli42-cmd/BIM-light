@@ -9,7 +9,7 @@ import { profileContour } from '../profile/profile.ts';
 import type { ProfileDef } from '../profile/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import { boardEdges, type BoardEdge } from './board-edges.ts';
+import { boardOutlineEdges, type OutlineEdge } from './board-edges.ts';
 import type { Board } from './types.ts';
 
 const EPS = 1e-6;
@@ -48,7 +48,7 @@ const dotv = (a: Vec2, b: Vec2) => a.x * b.x + a.y * b.y;
 const crossv = (a: Vec2, b: Vec2) => a.x * b.y - a.y * b.x;
 
 /** Směr hrany v jejím počátku (`end` = v konci); oblouk = tečna. */
-function tangent(e: BoardEdge, end: boolean): Vec2 {
+function tangent(e: OutlineEdge, end: boolean): Vec2 {
   const d = unit(e.a, e.b);
   if (!e.bulge) return d;
   const sweep = 4 * Math.atan(e.bulge);
@@ -56,7 +56,7 @@ function tangent(e: BoardEdge, end: boolean): Vec2 {
 }
 
 /** Posun podél hrany v hloubce s na konci pásu: k · s (sousední hrana s profilem = pokos, jinak po ní). */
-function endFactor(d: Vec2, other: BoardEdge, otherEnd: boolean, mitre: boolean): number {
+function endFactor(d: Vec2, other: OutlineEdge, otherEnd: boolean, mitre: boolean): number {
   const n = leftN(d);
   const t = tangent(other, otherEnd);
   if (mitre) {
@@ -79,10 +79,10 @@ export interface EdgeStrip {
 /** Pásy profilů hran dílce; hrana s chybou (oblouk, tenká deska, krátká hrana) se vynechá. */
 export function edgeStrips(m: Model, b: Board): EdgeStrip[] {
   const map = b.edgeProfiles ?? {};
-  const edges = boardEdges(b);
+  const edges = boardOutlineEdges(b);
   const n = edges.length;
   const has = (i: number) => {
-    const e = edges[(i + n) % n] as BoardEdge;
+    const e = edges[(i + n) % n] as OutlineEdge;
     return !e.bulge && !!m.profiles[map[String(e.index)] ?? ''];
   };
   return Object.entries(map).flatMap(([k, id]) => {
@@ -94,8 +94,8 @@ export function edgeStrips(m: Model, b: Board): EdgeStrip[] {
       e,
       p,
       b.thickness,
-      edges[(i - 1 + n) % n] as BoardEdge,
-      edges[(i + 1) % n] as BoardEdge,
+      edges[(i - 1 + n) % n] as OutlineEdge,
+      edges[(i + 1) % n] as OutlineEdge,
       [has(i - 1), has(i + 1)],
     );
     return strip ? [{ ...strip, edge: i, profileId: id }] : [];
@@ -103,11 +103,11 @@ export function edgeStrips(m: Model, b: Board): EdgeStrip[] {
 }
 
 function stripOf(
-  e: BoardEdge,
+  e: OutlineEdge,
   p: ProfileDef,
   t: number,
-  prev: BoardEdge,
-  next: BoardEdge,
+  prev: OutlineEdge,
+  next: OutlineEdge,
   mitre: readonly [boolean, boolean],
 ): Omit<EdgeStrip, 'edge' | 'profileId'> | null {
   const sec = edgeSection(p, t);
@@ -133,7 +133,7 @@ function stripOf(
 /** Popis profilů hran pro výpis: „hrana: R3 (přední)“; profil „Hrana R3“ se píše bez slova Hrana. */
 export function edgeProfileNote(m: Model, b: Board): string {
   const map = b.edgeProfiles ?? {};
-  const edges = boardEdges(b);
+  const edges = boardOutlineEdges(b);
   const by = new Map<string, string[]>();
   for (const [k, id] of Object.entries(map)) {
     const p = m.profiles[id];

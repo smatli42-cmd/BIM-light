@@ -2,7 +2,7 @@
 // obrys desky zadaný body (AI) nebo nakreslený v okně Editoru 2D (Upravit obrys → Hotovo). Dílec dostane
 // obalový rozměr, roh se posune o začátek obalu, profily hran zůstanou na hranách na stejné přímce.
 // Vygenerovaný dílec se zamkne (přestavba ho nepřepíše). Jeden krok Zpět.
-import { boardEdges, contourEdges, remapEdgeProfiles } from '../../cabinet/board-edges.ts';
+import { boardOutlineEdges, contourEdges, remapEdgeProfiles } from '../../cabinet/board-edges.ts';
 import { outlineBlockCheck, outlineBlockUses } from '../../cabinet/board-outline-block.ts';
 import { boardOutline, isRectContour, rectContour, storedOutline } from '../../cabinet/board-outline.ts';
 import type { Board, Cabinet } from '../../cabinet/types.ts';
@@ -57,7 +57,7 @@ export function boardWithOutline(b: Board, raw: Contour | null): Board {
     a: { x: e.a.x + du, y: e.a.y + dv },
     b: { x: e.b.x + du, y: e.b.y + dv },
   }));
-  const edgeProfiles = remapEdgeProfiles(boardEdges(b), after, b.edgeProfiles);
+  const edgeProfiles = remapEdgeProfiles(boardOutlineEdges(b), after, b.edgeProfiles);
   const { outline: _o, edgeProfiles: _e, ...rest } = b;
   return {
     ...rest,

@@ -293,6 +293,22 @@ Ukázka [atyp A2](ukazka:atyp-a2).
   („pant na příčce chybí“), dvířka přes příčku, zásuvky přes dvě přihrádky (výsuv podle přihrádky, kterou
   čelo víc překrývá). Odškrtnutí přepínače se zeptá – ruční dělení čel se ztratí.
 
+## Atyp: tvarované dílce, profil hrany a lišty
+
+Ukázka [atyp A3b](ukazka:a3b) (zatím za přepínačem `?flags=a3b`).
+
+- **Dílec z obrysu** – vyber dílec a v panelu *Tvar dílce* klikni **Upravit obrys…**: obrys desky se otevře
+  v okně Editoru 2D se všemi nástroji (Zaoblit, Oříznout, oblouk, kóty, úchopy F3). Bod vložení je roh
+  dílce, x po délce, y po šířce. **Hotovo** obrys zkontroluje (uzavřený, bez křížení) a uloží – řez, pohled,
+  3D i seznam dílců se přepočítají; ve výpisu je obalový rozměr a poznámka „tvar dle výkresu“. **Obdélník**
+  tvar zruší. Tah hrany tvarovaný dílec protáhne (posune se strana za středem).
+- **Profil hrany** – v témže panelu vyber u přímé hrany (přední, zadní…) profil z Knihovny 2D › Profily,
+  např. šablonu *Hrana R3*. V řezu je hrana zaoblená, ve výpisu „hrana: R3 (přední)“. Profil hrany je pás
+  hrany: levá strana se napojí na desku, pravá je líc hrany; jiná tloušťka desky ho protáhne.
+- **Profilové dílce** – bez výběru dílce v panelu *Profilové dílce* zvol profil (šablona *Sokl tvarovaný*)
+  a strany (levý bok, čelo, pravý bok) a klikni **+ Lišta kolem skříně**: lišta jde vně skříně, v rozích
+  pokos. Ve výpisu je každý kus zvlášť s délkou na dlouhé straně pokosu (`cabinet.addProfilePart`).
+
 ## Pracovní deska
 
 **Pracovní deska** je samostatný prvek přes víc skříněk (kuchyňská linka, deska do L). Obrys a výšku bere ze
