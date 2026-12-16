@@ -20,7 +20,8 @@ velkým písmem. AI pak čte opatrněji a ptá se víc.
 
 1. Jeden atyp = jeden list (fotka). Nahoře **označení** (např. A4) a název; sestava: A4.1, A4.2…
 2. Každý pohled podepsat slovem: **PŮDORYS**, **ČELO** (jak stojím před nábytkem), **ŘEZ** nebo **BOK**.
-3. Stačí pohledy, které tvar potřebuje (obvykle čelo + půdorys, u zakřivení vždy půdorys).
+3. Pohledů tolik, aby z nich šly pochopit všechny rozměry. Jednoduchá skříň: stačí čelo a chybějící rozměr
+   napsat textem („hloubka 600“). Složitější tvar: víc pohledů, u zakřivení vždy půdorys.
 
 ## 3. Kóty
 
@@ -28,9 +29,13 @@ velkým písmem. AI pak čte opatrněji a ptá se víc.
 2. Řetězec **včetně tlouštěk** desek (18 682 18 114 18). Když se tloušťky nepíšou, napsat k řetězci **„světle“**
    (mezi líci dílců) a tloušťku desek jednou do textu.
 3. Každý rozměr jen jednou. Žádné „cca“ ani rozsahy (150–300) – místo toho jedno číslo nebo **„dle výrobce“**.
-4. Výšky od **podlahy** (čistá podlaha = 0), vodorovně od **líce stěny** nebo od kraje nábytku – napsat od čeho.
-5. Oblouk: **R** + kde začíná a končí (kóta k bodu napojení) nebo střed. Zkosení: dvě kóty.
-6. Číslice: sedmičku **přeškrtnout**, jedničku jako svislou čáru. Nejisté číslo radši zakroužkovat a připsat
+4. Kóty **mezi prvky** (řetězce) jsou běžné; od **podlahy** (čistá podlaha = 0) jen celková výška a co se
+   k podlaze vztahuje (sokl, osa tyče). Vodorovně od **líce stěny** nebo od kraje nábytku – napsat od čeho.
+5. **Kóta na osu** dílce: u konce kóty napsat **„osa“** (jinak kóta jde k líci).
+6. **EQ** místo čísla = úseky stejně velké (jako v Revitu): např. celková 1 800 a nad ní řetězec EQ EQ EQ =
+   tři stejné přihrádky. EQ se dá kombinovat s čísly (300 EQ EQ). Stejně platí text „rovnoměrně“.
+7. Oblouk: **R** + kde začíná a končí (kóta k bodu napojení) nebo střed. Zkosení: dvě kóty.
+8. Číslice: sedmičku **přeškrtnout**, jedničku jako svislou čáru. Nejisté číslo radši zakroužkovat a připsat
    slovy.
 
 ## 4. Text (modře)
