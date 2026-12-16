@@ -74,7 +74,6 @@ export class PaperDraft {
   }
 
   snap(raw: Vec2, q0: PaperSnapRequest, outline = this.outline()): SnapResult {
-)
     const px = (n: number) => this.v.px(n);
     const gone = this.hidden();
     const given = typeof q0.exclude === 'string' ? [q0.exclude] : (q0.exclude ?? []);

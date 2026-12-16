@@ -44,12 +44,14 @@ function action(a: Editor2DAction, icon: IconName, hint: string): PaletteItem {
   };
 }
 
-const edits: PaletteItem[] = DRAFT_EDIT_TOOLS.map((d) => ({
-  id: d.tool,
-  icon: d.icon,
-  title: `${d.label} (${d.alias[0] ?? ''})`,
-  target: { kind: 'tool', tool: d.tool, label: d.label },
-}));
+/** Nástroje motoru úprav do skupiny palety podle `group` (ED3 / ED4: kreslení, šrafa, kóty; jinak Upravit). */
+const edits = (g: 'draw' | 'hatch' | 'edit' | 'dim'): PaletteItem[] =>
+  DRAFT_EDIT_TOOLS.filter((d) => (d.group ?? 'edit') === g).map((d) => ({
+    id: d.tool,
+    icon: d.icon,
+    title: `${d.label} (${d.alias[0] ?? ''})`,
+    target: { kind: 'tool', tool: d.tool, label: d.label },
+  }));
 
 export const EDITOR_PALETTE: readonly PaletteGroup[] = [
   {
@@ -62,19 +64,23 @@ export const EDITOR_PALETTE: readonly PaletteGroup[] = [
       tool('draftArc', 'draft-arc'),
       tool('draftCircle', 'circle-center'),
       tool('draftRect', 'rect'),
+      ...edits('draw'),
     ],
   },
-  { id: 'hatch', name: 'Šrafy', items: [tool('draftHatch', 'hatch')] },
+  { id: 'hatch', name: 'Šrafy', items: [tool('draftHatch', 'hatch'), ...edits('hatch')] },
   {
     id: 'block',
     name: 'Blok',
     items: [action('base', 'cad-base-point', ' – klik nebo x;y na příkazovém řádku')],
   },
-  { id: 'edit', name: 'Upravit', items: edits },
+  { id: 'edit', name: 'Upravit', items: edits('edit') },
   { id: 'text', name: 'Text', items: [tool('draftText', 'draft-text'), tool('draftLabel', 'draft-label')] },
   {
     id: 'dim',
     name: 'Kóta',
-    items: [action('dim', 'dimension', ' – i od bodu vložení; dvojklik na kótu přepíše číslo')],
+    items: [
+      action('dim', 'dimension', ' – i od bodu vložení; dvojklik na kótu přepíše číslo'),
+      ...edits('dim'),
+    ],
   },
 ];

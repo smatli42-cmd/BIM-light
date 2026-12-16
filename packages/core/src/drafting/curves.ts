@@ -1,6 +1,6 @@
 // Konstrukce tvarů 2D kresby (ED3, návrh Editor 2D -2; AutoCAD ARC / CIRCLE TTR / POLYGON / ELLIPSE / SPLINE).
 // Elipsa a volná křivka se ukládají jako křivka z oblouků (AutoCAD PELLIPSE = 1, PEDIT › Fit): formát kresby
-// se nemění a všechny úpravy ED1 (odsadit, oříznout, zaoblit…) na nich fungují (Rozhodl Code 28).
+// se nemění a všechny úpravy ED1 (odsadit, oříznout, zaoblit…) na nich fungují (Rozhodl Code 36, STAV-editor-2d).
 import {
   add,
   angleOf,

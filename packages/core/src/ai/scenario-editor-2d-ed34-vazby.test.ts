@@ -1,4 +1,4 @@
-// AI scénář vazeb kót 2D (ED4; kontrola rozdílu ED3/ED4, docs/STAV-editor-2d.md Rozhodl Code 29): kóta
+// AI scénář vazeb kót 2D (ED4; kontrola rozdílu ED3/ED4, docs/STAV-editor-2d.md Rozhodl Code 37): kóta
 // navázaná na kresbu se po přečíslování úseků odpojí, kopie bloku i symbol z výběru měří svou kresbu
 // a vazba na cizí nebo chybějící kresbu se odmítne.
 import { describe, expect, it } from 'vitest';
@@ -26,7 +26,7 @@ const circle = (center: P, radius: number) => ({ kind: 'circle', center, radius 
 const line = (a: P, b: P) => ({ kind: 'line', a, b });
 
 describe('AI scénář: vazby kót 2D (ED4)', () => {
-  it('navrh-editor-2d-2 / ED4 Rozhodl Code 29: Rozdělit kružnici → kóta se odpojí s hodnotou, jak byla vidět', () => {
+  it('navrh-editor-2d-2 / ED4 Rozhodl Code 37: Rozdělit kružnici → kóta se odpojí s hodnotou, jak byla vidět', () => {
     const c = setup();
     const k = c.create(circle({ x: 0, y: 0 }, 100));
     const [d] = c.ai.call<string[]>('draft.dimension', { dim: 'radius', of: [k], at: { x: 150, y: 50 } });
@@ -36,7 +36,7 @@ describe('AI scénář: vazby kót 2D (ED4)', () => {
     expect(c.get(must(d))).toMatchObject({ value: 120, linked: false });
   });
 
-  it('navrh-editor-2d-2 / ED4 Rozhodl Code 29: Duplikovat blok → kóta kopie měří kopii, změna kopie originál nemění', () => {
+  it('navrh-editor-2d-2 / ED4 Rozhodl Code 37: Duplikovat blok → kóta kopie měří kopii, změna kopie originál nemění', () => {
     const c = setup();
     const [blockId] = c.ai.call<string[]>('block.create', { name: 'Značka', purpose: 'symbol' });
     const o = { blockId: must(blockId) };
@@ -53,7 +53,7 @@ describe('AI scénář: vazby kót 2D (ED4)', () => {
     expect(c.get(must(d)).value).toBe(20);
   });
 
-  it('navrh-editor-2d-2 / ED4 Rozhodl Code 29: Blok z výběru → kóta symbolu měří kresbu symbolu, ne půdorys', () => {
+  it('navrh-editor-2d-2 / ED4 Rozhodl Code 37: Blok z výběru → kóta symbolu měří kresbu symbolu, ne půdorys', () => {
     const c = setup();
     const k = c.create(circle({ x: 1000, y: 0 }, 50));
     const [d] = c.ai.call<string[]>('draft.dimension', { dim: 'diameter', of: [k], at: { x: 1060, y: 60 } });

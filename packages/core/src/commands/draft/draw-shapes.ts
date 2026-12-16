@@ -1,6 +1,6 @@
 // Kreslení dalších tvarů 2D kresby (ED3, návrh Editor 2D -2; AutoCAD POLYGON, ELLIPSE, SPLINE, HATCH › body):
 // mnohoúhelník, elipsa a eliptický oblouk, volná křivka a šrafa klikem do uzavřené oblasti s ostrůvky. Elipsa
-// a křivka jsou křivka z oblouků (drafting/curves.ts, Rozhodl Code 28). Zápis jde přes draft.create (stejné
+// a křivka jsou křivka z oblouků (drafting/curves.ts, Rozhodl Code 36, STAV-editor-2d). Zápis jde přes draft.create (stejné
 // vlastnosti, vlastník a skupina anotací jako u každé kresby).
 import { ownedBy } from '../../drafting/draw.ts';
 import { ellipsePath, fitPath, polygonPath } from '../../drafting/curves.ts';
