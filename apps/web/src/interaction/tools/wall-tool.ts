@@ -44,9 +44,10 @@ export class WallTool implements Tool {
   }
 
   /** Plovoucí nabídka druhu úseku (jen řetěz, po prvním kliku). */
-  segmentMenu(): { at: Vec2; seg: Segment; tangentOk: boolean } | null {
+  segmentMenu(): { at: Vec2; seg: Segment; tangentOk: boolean; dir: number | null } | null {
     if (!this.chain || this.single) return null;
-    return { at: this.chain.pt, seg: this.seg, tangentOk: this.chain.prevDir !== null };
+    const dir = this.chain.prevDir;
+    return { at: this.chain.pt, seg: this.seg, tangentOk: dir !== null, dir };
   }
 
   setSegment(seg: Segment) {

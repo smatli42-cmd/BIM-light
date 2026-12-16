@@ -240,9 +240,10 @@ export class DraftEngine {
   }
 
   /** Plovoucí nabídka druhu úseku (řetěz po prvním kliku). */
-  menu(): { at: Vec2; seg: Segment; tangentOk: boolean } | null {
+  menu(): { at: Vec2; seg: Segment; tangentOk: boolean; dir: number | null } | null {
     const at = this.points[this.points.length - 1];
-    return this.chain && at ? { at, seg: this.seg, tangentOk: this.prevDir !== null } : null;
+    const dir = this.prevDir;
+    return this.chain && at ? { at, seg: this.seg, tangentOk: dir !== null, dir } : null;
   }
 
   key(k: KeyInfo): boolean {
