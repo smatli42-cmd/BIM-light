@@ -15,7 +15,40 @@ zaoblená pracovní deska, **zakřivená přední stěna** a **lamelový obklad*
   počet kusů a délka.
 - Staví na kreslení dráhy v Editoru 2D z A3b. Před kódem průzkum praxe (výrobní programy, výrobci lamel
   a ohýbaných desek) a návrh k odsouhlasení. Ukázka jen s tvarem a rozměry pultu, bez jmen a adres.
-- **Návrh** `docs/navrh-atyp-a3d.md` (2026-12-16) čeká na schválení uživatelem.
+- **Návrh** `docs/navrh-atyp-a3d.md` (2026-12-16) schválen uživatelem 2026-12-16 („Jen nábytek“).
+- **Kód 2026-12-17** v náhledu `nahledy/a3d`, přepínač `a3d`, ukázka `?flags=a3d&ukazka=a3d` (pult recepce).
+  Formát dat (`Cabinet.bentBoards`, `Cabinet.slatClads`, dráha `follow`) → SCHEMA 116 → 117 bez převodu.
+  Příkazy `cabinet.addBentBoard`, `setBentBoard`, `deleteBentBoard`, `editBentPath`, `applyBentPath`,
+  `addSlats`, `setSlats`, `deleteSlats`; dotazy `cabinet.bentBoards`, `cabinet.slats`; šablony profilů
+  `lamela-27x13`, `lamela-40x20`, `pulkulata-30`; materiály knihovny Ohýbaná překližka, Flexi MDF, Filc
+  akustický černý. Rozmístění obecně `geometry/slat-layout.ts` + `geometry/bulge-path.ts`. Testy
+  `cabinet/atyp-a3d.test.ts`, `geometry/slat-layout.test.ts`, scénář `ai/scenario-atyp-a3d.test.ts`,
+  ukázka `samples/atyp-a3d-sample.test.ts`, e2e `apps/web/e2e/atyp-a3d.spec.ts`.
+
+### A3d – Rozhodl Code (k potvrzení; návrh kap. 8 platí, tady jen to, co návrh neřešil)
+
+1. **Formát desky:** bez `maxPiece` se kus nedělí, jen hláška „delší než formát desky 2 800“ (akceptační
+   bod 2 chce celý pás jako jeden kus 4 121); zadaný `maxPiece` rozdělí kus na stejné díly bez hlášky.
+2. **Rozteč lamel po líci podkladu** (u pultu 4 135 po filcu, 103 lamel); délka podkladu ve výpisu po líci
+   hostitele (4 121).
+3. **Dotyk na vyduté ploše** se počítá z předních rohů lamel (úhel rozteče proti úhlu šířky lamely).
+   Příklad z návrhu (R 150, rozteč 40, filc 9) má vpředu mezeru ~9 mm – hláška tam nevyjde; test bere R 150
+   s roztečí 29 (dotyk) a 40 (bez hlášky). Hláška při mezeře ≤ 0,5 mm; mezera je v dotazu `frontGap`.
+4. **Mez poloměru** se porovnává s poloměrem líce na vnitřní straně ohybu (nejtěsnější), ve výpisu je R dráhy.
+5. **Lamely na rovné desce:** `face: front` = líc k −y (čelo, záda) / −x (bok), `back` = opačný; lamely
+   výšky dílce. Vodorovný dílec hostitelem být nemůže (hláška).
+6. **Výchozí podklad** filc 9 mm (materiál z knihovny se načte do projektu); `backing: null` = bez podkladu.
+   Změna druhu rozmístění bez čísla vezme 40 mm (rozteč) / 50 ks (počet).
+7. **Dráha desky v Editoru 2D** = týž blok Dráha lišty jako A3b; okno ukáže živou dráhu (i podle obrysu),
+   Hotovo ji uloží a vazbu na obrys zruší.
+8. **Půdorys:** pás desky po kusech (hranice kusů = tečné body), lamely v hrubé a střední kresbě obalem
+   (podklad + hloubka lamely), v podrobné průřezem každé lamely a pás podkladu. Pohled, řez a 3D z těles
+   (tětivy po 3°) – lamely za ohybem skryje průmět. Kóta poloměru v půdorysu a editoru v A3d není
+   (navazující práce).
+9. **IFC:** tělesa ohýbané desky a lamel jdou se skříní jako dosud (IfcFurniture); samostatné
+   IfcSystemFurnitureElement podle návrhu RC 9 přijde s dílci v IFC (N4).
+10. **Ukázka:** pult jen s pracovní deskou (ostatní dílce korpusu smazané), deska L 3 025 × 1 575 se zaoblením
+    R 1 025, čelo 25 za hranou = R 1 000; nohy nejsou (A4). Ukázkový dům ohýbanou desku nemá (jako A3b RC 9).
 
 ## A1 – řídicí kóty, tah hran, Na plochu (schváleno 2026-12-15, zapnuto)
 

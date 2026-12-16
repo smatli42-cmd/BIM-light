@@ -4,6 +4,7 @@
 import {
   outlineBlockOwner,
   pathBlockOwner,
+  bentBlockOwner,
   profileOfBlock,
   type HistoryMark,
   type Id,
@@ -72,14 +73,17 @@ export function closeEditor2D(s: Session, ok: boolean, profile: ProfileClose = '
   return true;
 }
 
-/** Příkaz, kterým Hotovo uloží tvar z kresby: profil (ED5), obrys dílce a dráha lišty skříně (A3b); null = jen kresba. */
+/** Příkaz, kterým Hotovo uloží tvar z kresby: profil (ED5), obrys dílce, dráha lišty (A3b) a ohýbané desky (A3d); null = jen kresba. */
 function applyOf(s: Session, blockId: Id): [string, Record<string, unknown>] | null {
   const p = profileOfBlock(s.model, blockId);
   if (p) return ['profile.apply', { profileId: p.id }];
   const o = outlineBlockOwner(s.model, blockId);
   if (o) return ['cabinet.applyBoardOutline', { cabinetId: o.cabinet.id, boardId: o.board.id }];
   const w = pathBlockOwner(s.model, blockId);
-  return w ? ['cabinet.applyProfilePath', { cabinetId: w.cabinet.id, partId: w.part.id }] : null;
+  if (w) return ['cabinet.applyProfilePath', { cabinetId: w.cabinet.id, partId: w.part.id }];
+  // Dráha ohýbané desky (A3d).
+  const b = bentBlockOwner(s.model, blockId);
+  return b ? ['cabinet.applyBentPath', { cabinetId: b.cabinet.id, id: b.board.id }] : null;
 }
 
 /** Nový symbol z Knihovny 2D a rovnou otevřít (příklad 1); vrátí id bloku. */

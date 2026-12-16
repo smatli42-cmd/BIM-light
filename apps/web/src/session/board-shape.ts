@@ -19,6 +19,13 @@ export function editProfilePath(s: Session, cabinetId: Id, partId: string, plane
   return !!part?.pathBlockId && openEditor2D(s, part.pathBlockId);
 }
 
+/** Otevře dráhu ohýbané desky (A3d) v okně Editoru 2D; false = deska nebo blok chybí. */
+export function editBentPath(s: Session, cabinetId: Id, id: string): boolean {
+  if (!s.run('cabinet.editBentPath', { cabinetId, id }).ok) return false;
+  const b = s.model.cabinets[cabinetId]?.bentBoards?.find((x) => x.id === id);
+  return !!b?.pathBlockId && openEditor2D(s, b.pathBlockId);
+}
+
 /** Klíč položky výběru profilu: `t:<šablona>` = šablona, jinak id profilu projektu. */
 export const TEMPLATE_KEY = 't:';
 

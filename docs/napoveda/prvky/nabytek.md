@@ -318,6 +318,32 @@ Ukázka [atyp A3b](ukazka:a3b).
 - **Profilovaná hrana stolu** – rovná hrana desky: *Profil hrany* (Hrana R3). Hrana po oblouku (zaoblené čelo
   desky): tvar desky přes **Upravit obrys…** a na oblouk lišta po stejné dráze (nákližek z profilu).
 
+## Atyp: ohýbaná deska a lamely
+
+Ukázka [pult recepce](ukazka:a3d) (zatím za přepínačem `?flags=a3d`).
+
+- **Ohýbaná deska** – svislý pás po dráze v půdorysu (rovné úseky i oblouky), např. zaoblené čelo pultu.
+  Bez výběru dílce v panelu *Ohýbané desky a lamely* zvol **Podle dílce** (pracovní deska), úsek hran
+  **Od hrany – Po hranu** a **Odsazení** (např. 25 = čelo 25 mm za hranou desky) a klikni **+ Ohýbaná deska
+  podle obrysu**. Deska pak obrys sleduje: změníš-li oblouk desky (Upravit obrys…), čelo i lamely jdou s ním.
+  **Nakreslit dráhu…** otevře dráhu v okně Editoru 2D (vlastní tvar; vazba na obrys se tím zruší).
+- **Kusy** – v tečných bodech se pás dělí: rovný úsek je obyčejná deska (materiál role), oblouk je ohýbaný
+  kus z materiálu ohybu (**Ohyb**: ohýbaná překližka, flexi MDF, nářezy; vrstvy). Ve výpisu je u oblouku
+  poloměr, úhel a délka obou líců („vnější líc 1 570,8, vnitřní 1 542,5; tvar dle výkresu“). **Celý pás
+  ohýbaný** = jeden ohýbaný kus po celé délce.
+- **Nejmenší poloměr** – překližka R 80, flexi MDF R 100, nářezy R 300 (orientačně, ověř vzorkem). Menší
+  poloměr dá jen hlášku u desky i ve výpisu, nic se nezablokuje.
+- **Lamely** – **+ Lamely** na ohýbanou desku nebo přední líc svislého dílce, profil z Knihovny 2D (šablony
+  *Lamela 27 × 13*, *Lamela 40 × 20*, *Půlkulatá lamela 30*). Lamely stojí svisle kolmo na dráhu na černém
+  filcu 9 mm; na oblouku se v pohledu samy zhustí. **Rozmístění** jako mřížka v Revitu: *pevná rozteč*
+  (zbytky podle zarovnání na střed / od začátku / od konce), *pevný počet* (rozteč se dopočítá), *největší
+  rozteč* (rovnoměrně, nejvýš zadaná). Rozteč se měří po líci filcu.
+- **Výpis** – lamely jedním řádkem „počet × délka, rozteč, celkem bm“, filc pás s plochou v m²; s nákupem
+  i počet panelů nebo prutů. Na vyduté ploše hlídá, zda se lamely vpředu nedotknou.
+- V půdorysu je lamelový obklad v hrubé a střední podrobnosti obalovou čarou, v podrobné (1:20) každá lamela.
+- AI: `cabinet.addBentBoard` (path + arcs / follow), `cabinet.setBentBoard`, `cabinet.editBentPath`,
+  `cabinet.addSlats`, `cabinet.setSlats`; dotazy `cabinet.bentBoards`, `cabinet.slats`.
+
 ## Pracovní deska
 
 **Pracovní deska** je samostatný prvek přes víc skříněk (kuchyňská linka, deska do L). Obrys a výšku bere ze

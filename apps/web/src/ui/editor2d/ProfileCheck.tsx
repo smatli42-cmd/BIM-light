@@ -5,6 +5,7 @@ import {
   contourBox,
   outlineBlockOwner,
   pathBlockOwner,
+  bentBlockOwner,
   PLANE_NAMES,
   profileOfBlock,
   type Block2D,
@@ -18,7 +19,10 @@ const mm = (v: number) => String(Math.round(v * 10) / 10).replace('.', ',');
 export function ProfileCheck({ s, b }: { s: Session; b: Block2D }) {
   const p = profileOfBlock(s.model, b.id);
   const o = p ? null : outlineBlockOwner(s.model, b.id);
-  const w = p || o ? null : pathBlockOwner(s.model, b.id);
+  const lista = p || o ? null : pathBlockOwner(s.model, b.id);
+  // Dráha ohýbané desky (A3d) se kontroluje stejně jako dráha lišty.
+  const bent = p || o || lista ? null : bentBlockOwner(s.model, b.id);
+  const w = lista ?? (bent && { part: { name: bent.board.name, plane: 'plan' as const } });
   const r = liveProfileCheck(s.model, b.id);
   if ((!p && !o && !w) || !r) return null;
   if (!r.ok)
@@ -58,7 +62,11 @@ export function ProfileCheck({ s, b }: { s: Session; b: Block2D }) {
 }
 
 /** ✓ dráha lišty (A3b): otevřená / uzavřená, počet úseků, rovina. */
-function PathOk(p: { closed: boolean; segs: number; part: CabinetProfilePart | undefined }) {
+function PathOk(p: {
+  closed: boolean;
+  segs: number;
+  part: Pick<CabinetProfilePart, 'name' | 'plane'> | undefined;
+}) {
   return (
     <div class="ed5-check ok" data-testid="profile-check">
       ✓ {p.closed ? 'Uzavřená' : 'Otevřená'} dráha, úseků {p.segs}
