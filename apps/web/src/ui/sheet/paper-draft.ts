@@ -33,6 +33,11 @@ import {
   type PaperPress,
 } from './paper-press.ts';
 import { SurfaceEdit } from '../../interaction/tools/draft-edit/surface.ts';
+import {
+  draftDimEdit,
+  openDimValueEdit,
+  type DraftDimEdit,
+} from '../../interaction/tools/draft-edit/dim-edit.ts';
 import { paperSnap, screenSnap, gridStepOf, type PaperRect, type PaperSnapRequest } from './paper-snap.ts';
 
 export type PaperOwner = { readonly kind: 'sheet' | 'titleBlock' | 'block'; readonly id: Id };
@@ -229,8 +234,14 @@ export class PaperDraft {
     return done;
   }
 
+  /** Pole čísla kóty po dvojkliku (standard 2.21); okno Editoru 2D a razítko mají vlastní pole. */
+  onDimEdit = (e: DraftDimEdit): void => openDimValueEdit(this.s, e, (p) => this.v.toScreen(p));
+
+  /** Dvojklik: dokončí kreslení, ve Výběru na kótě 2D otevře pole s jejím číslem (standard 2.21). */
   dbl(): boolean {
-    return !!this.tool && (this.tool.finish(), true);
+    if (this.tool) return (this.tool.finish(), true);
+    const e = draftDimEdit(this.s, this.edit.rollover);
+    return !!e && (this.onDimEdit(e), true);
   }
 
   /** Náhled kreslení, značka přichycení, zvýraznění a úchyty vybrané kresby (paper-draft-overlay.ts). */

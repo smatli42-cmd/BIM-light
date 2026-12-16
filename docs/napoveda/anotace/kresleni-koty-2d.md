@@ -50,7 +50,9 @@ kolem kliku. Uzavřené tvary uvnitř zůstanou bez šrafy (**ostrůvky**), **I*
 - **Úhel (DAN)** – klik na dvě čáry, táhni do výseče, kterou chceš měřit.
 - **Délka oblouku (DAR)** – klik na oblouk, táhni polohu (⌒ 314,2).
 
-- **Hodnota kóty (DV)** – klik na kótu, napiš novou hodnotu a Enter: změní se kótovaný tvar (poloměr,
+- **Dvojklik na kótu** (ve Výběru) otevře u textu pole s číslem: napiš nové a Enter – posune se kótovaná
+  čára (u kóty bez vazby se přepíše jen text), Esc zruší.
+- **Hodnota kóty (DV)** – totéž jako nástroj: klik na kótu, napiš novou hodnotu a Enter: změní se kótovaný tvar (poloměr,
   úhel druhé čáry, délka oblouku, poloha bodu).
 
 Kóty jsou **navázané** na kótovaný tvar: když ho upravíš, kóta měří znovu. Zkopíruješ-li tvar i s kótou, kopie kóty měří kopii.

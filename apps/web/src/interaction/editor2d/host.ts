@@ -61,7 +61,8 @@ export class Editor2DInput {
   /** Přichycený bod nástroje Bod vložení. */
   baseAt: { point: Vec2; label: string | null } | null = null;
   /** Dvojklik / Enter na kótě: pole pro nové číslo. */
-  onDimEdit: (screen: Vec2, dimId: string, value: number) => void = () => undefined;
+  onDimEdit: (screen: Vec2, dimId: string, value: number, apply?: (value: number) => void) => void = () =>
+    undefined;
   /** Po každém překreslení (tracker, příkazový řádek). */
   onPaint: () => void = () => undefined;
   refit = true;
@@ -74,6 +75,8 @@ export class Editor2DInput {
     this.frame = { kind: 'block', id: blockId };
     this.draft = new PaperDraft(s, this.frame, this.v, () => null);
     this.draft.keep = (d) => pickableInEditor(s, d);
+    // Dvojklik na kótu 2D: pole čísla okna (standard 2.21).
+    this.draft.onDimEdit = (e) => this.onDimEdit(this.v.toScreen(e.at), e.id, e.value, (v) => e.apply(v));
     this.draft.hidden = () =>
       paperDrafts(s.model, 'block', blockId)
         .filter((d) => !shownInEditor(s, d))

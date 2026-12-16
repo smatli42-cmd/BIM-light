@@ -23,4 +23,48 @@ describe(`${T}: kóta v motoru úprav`, () => {
     expect(engine.inputs).toHaveLength(1);
     expect(engine.lastPoint()).toEqual({ x: 10, y: 0 });
   });
+
+  it('standard-rucni-kresleni 2.21: dvojklik na kótu v okně Editoru 2D otevře pole okna; číslo posune čáru', () => {
+    const s = new Session();
+    const blockId = newSymbol(s) ?? '';
+    const make = (x: number) => {
+      const r = s.run('draft.create', { blockId, shape: { kind: 'line', a: { x, y: 0 }, b: { x, y: 30 } } });
+      if (!r.ok) throw new Error(r.error.message);
+      return (r.created ?? [])[0] as string;
+    };
+    const a = make(10);
+    const b = make(40);
+    const picks = [
+      { point: { x: 10, y: 5 }, id: a },
+      { point: { x: 40, y: 5 }, id: b },
+    ];
+    s.run('draft.dimension', { blockId, dim: 'linear', picks, at: { x: 25, y: 20 } });
+    const h = new Editor2DInput(s, blockId);
+    h.v.zoomToBox(-5, -5, 55, 35);
+    let got: { value: number; apply?: (v: number) => void } | null = null;
+    h.onDimEdit = (_screen, _id, value, apply) => (got = { value, ...(apply && { apply }) });
+    h.move(h.v.toScreen({ x: 30, y: 20 }), false, false);
+    h.dbl();
+    const ed = got as { value: number; apply?: (v: number) => void } | null;
+    expect(ed?.value).toBe(30);
+    ed?.apply?.(50);
+    const shape = s.model.drafts[b]?.shape;
+    expect(shape?.kind === 'line' && shape.a.x).toBe(60);
+  });
+
+  it('standard-rucni-kresleni 2.21: kóta bez vazby nemá co posunout – číslo přepíše jen text', async () => {
+    const { draftDimEdit } = await import('./dim-edit.ts');
+    const s = new Session();
+    const blockId = newSymbol(s) ?? '';
+    const points = [
+      { x: 0, y: 0 },
+      { x: 33, y: 0 },
+    ];
+    const r = s.run('draft.dimension', { blockId, dim: 'aligned', points, at: { x: 10, y: 10 } });
+    const id = r.ok ? ((r.created ?? [])[0] as string) : '';
+    draftDimEdit(s, id)?.apply(40);
+    const shape = s.model.drafts[id]?.shape;
+    expect(shape?.kind === 'dim' && shape.text).toBe('40');
+    expect(shape?.kind === 'dim' && shape.points[1]).toEqual({ x: 33, y: 0 });
+  });
 });

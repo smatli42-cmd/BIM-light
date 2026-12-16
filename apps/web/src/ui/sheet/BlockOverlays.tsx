@@ -51,7 +51,8 @@ export function BlockTracker({
   );
 }
 
-export type DimEdit = { screen: Vec2; dimId: string; value: number } | null;
+/** `apply` = kóta 2D (dvojklik, standard 2.21) – číslo provede ona; bez něj kóta bloku / razítka. */
+export type DimEdit = { screen: Vec2; dimId: string; value: number; apply?: (value: number) => void } | null;
 
 /** Pole pro nové číslo kóty razítka nebo bloku (rám). */
 export function BlockDimEdit(p: {
@@ -71,7 +72,9 @@ export function BlockDimEdit(p: {
   const commit = (text: string) => {
     const value = Number(text.replace(',', '.').trim());
     p.close();
-    if (Number.isFinite(value) && value > 0) runFrameDim(p.s, p.frame, 'set', { dimId: ed.dimId, value });
+    if (!(Number.isFinite(value) && value > 0)) return;
+    if (ed.apply) ed.apply(value);
+    else runFrameDim(p.s, p.frame, 'set', { dimId: ed.dimId, value });
   };
   return (
     <input

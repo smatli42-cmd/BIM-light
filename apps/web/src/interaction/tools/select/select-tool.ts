@@ -24,6 +24,7 @@ import { outlineUnder, pickOutline, PressOutlineMode, pressRoofLine, roofUnder }
 import { outlineGripMode, roomLeaderMenu } from './roof-modes.ts';
 import { beamUnder, pressBeam } from './beam-modes.ts';
 import { holdSelected } from './hold-selected.ts';
+import { draftDimEdit, openDimValueEdit } from '../draft-edit/dim-edit.ts';
 import {
   faceOverlay,
   flatUnder,
@@ -227,6 +228,9 @@ export class SelectTool implements Tool {
 
   /** Dvojklik na značku řezu otevře řez (Revit), na střechu / trám krovu okno nastavení krovu. */
   dblclick(p: PointerInfo) {
+    // Kóta 2D: pole s číslem u textu, Enter = Hodnota kóty (standard ručního kreslení 2.21).
+    const dim = draftDimEdit(this.s, this.hover);
+    if (dim) return openDimValueEdit(this.s, dim, (q) => this.s.viewport.toScreen(q));
     if (editOnDouble(this.s, this.hover)) return;
     if (!openSectionAt(this.s, p)) openSelectedSettings(this.s);
   }

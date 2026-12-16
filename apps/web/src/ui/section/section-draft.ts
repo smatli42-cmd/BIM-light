@@ -29,6 +29,7 @@ import { drawSnapMark, SNAP_PX } from './snap-mark.ts';
 import { SurfaceEdit } from '../../interaction/tools/draft-edit/surface.ts';
 import { drawEditPreview } from '../../render/draft-edit-overlay.ts';
 import { objectSnapOn, osnapOption } from '../../session/osnap.ts';
+import { draftDimEdit, openDimValueEdit } from '../../interaction/tools/draft-edit/dim-edit.ts';
 
 export class SectionDraft {
   private engine: DraftEngine | null = null;
@@ -167,8 +168,11 @@ export class SectionDraft {
     return done;
   }
 
+  /** Dvojklik: dokončí kreslení, ve Výběru na kótě 2D otevře pole s jejím číslem (standard 2.21). */
   dbl(): boolean {
-    return !!this.tool && (this.tool.finish(), true);
+    if (this.tool) return (this.tool.finish(), true);
+    const e = draftDimEdit(this.s, this.edit.rollover);
+    return !!e && (openDimValueEdit(this.s, e, (p) => this.v.toScreen(p)), true);
   }
 
   /** Model po tažení úchytu (počítá se jen, když se úchyt pohne). */

@@ -270,3 +270,32 @@ test('standard-rucni-kresleni 2.20: Kóta 2D – klik na čáru a do volna = dé
     { x: 6000, y: 0 },
   ]);
 });
+
+test('standard-rucni-kresleni 2.21: dvojklik na kótu 2D → číslo → Enter posune kótovanou čáru', async ({
+  page,
+}) => {
+  await line(page, { x: 0, y: 0 }, { x: 6000, y: 0 });
+  const [b] = await line(page, { x: 0, y: -3000 }, { x: 6000, y: -3000 });
+  await page.evaluate(() => {
+    const h = window.__bim!;
+    const ids = Object.keys(h.model().drafts);
+    h.run('draft.dimension', {
+      storeyId: h.storeyId(),
+      dim: 'linear',
+      picks: [
+        { point: { x: 1000, y: 0 }, id: ids[0] },
+        { point: { x: 1000, y: -3000 }, id: ids[1] },
+      ],
+      at: { x: 4000, y: -1500 },
+    });
+  });
+  await moveTo(page, 4000, -1000);
+  const p = await px(page, 4000, -1000);
+  await page.mouse.dblclick(p.x, p.y);
+  const field = page.getByTestId('value-edit');
+  await expect(field).toHaveValue('3000');
+  await field.fill('2500');
+  await field.press('Enter');
+  const by = async () => (await drafts(page)).find((d) => d.id === b)?.shape;
+  await expect.poll(async () => JSON.stringify(await by())).toContain('"y":-2500');
+});

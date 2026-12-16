@@ -33,7 +33,8 @@ export class BlockInput {
   /** Kurzor (obrazovka a mm razítka); null = mimo plátno. */
   cursor: { screen: Vec2; at: Vec2 } | null = null;
   /** Dvojklik na kótu: pole pro nové číslo. */
-  onDimEdit: (screen: Vec2, dimId: string, value: number) => void = () => undefined;
+  onDimEdit: (screen: Vec2, dimId: string, value: number, apply?: (value: number) => void) => void = () =>
+    undefined;
   /** Náhled razítka na listu (V3b, jen zobrazení); refit = přiblížit znovu na list / razítko. */
   preview: SheetFormat | null = null;
   refit = false;
@@ -68,6 +69,7 @@ export class BlockInput {
     };
     const owner = { kind: 'titleBlock' as const, id: blockId };
     this.draft = new PaperDraft(s, owner, this.v, outline, () => true, whole);
+    this.draft.onDimEdit = (e) => this.onDimEdit(this.v.toScreen(e.at), e.id, e.value, (v) => e.apply(v));
     this.dims = new BlockDims(s, { kind: 'titleBlock', id: blockId }, this.v, outline);
   }
 

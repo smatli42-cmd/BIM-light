@@ -244,6 +244,15 @@ z registru (základ 6), takže stejný výsledek dá AI jedním příkazem.
   vzdálenost“, i posun čáry B o 500 dolů → 3500; soubor `scenario-editor-2d-koty-cad.test.ts`) a e2e
   `kresba-2d.spec.ts` (stejné kliky myší). Ukázka `?ukazka=ed34`, řada 4.
 
+### 2.21 Dvojklik na kótu změní její číslo (pokyn uživatele 2026-12-16)
+- Ve Výběru **dvojklik na kótu 2D** otevře u jejího textu pole s číslem (AutoCAD / Archicad: číslo kóty se
+  přepisuje přímo, bez zvláštního nástroje). **Enter** = totéž co Hodnota kóty (DV, `draft.setDimValue`):
+  navázaná kóta posune kótovanou čáru nebo bod, v profilu změní tvar. **Esc** zruší. Kóta bez vazby nemá co
+  posunout – číslo přepíše jen její text (AutoCAD přepsání textu kóty).
+- Platí na každé ploše (půdorys, řez, výkres, razítko, okno Editoru 2D): jedna funkce
+  `interaction/tools/draft-edit/dim-edit.ts`, kótu pod kurzorem dává zvýraznění Výběru (2.14). Nástroj DV zůstává
+  pro příkazový řádek a AI. Hlídá `dim-steps.test.ts` a e2e `kresba-2d.spec.ts`.
+
 ## 3. Jak plocha schopnosti dostane
 
 Plocha **nic z části 2 neprogramuje sama**. Dodá jen:

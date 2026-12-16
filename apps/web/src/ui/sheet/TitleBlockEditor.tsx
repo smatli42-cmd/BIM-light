@@ -128,7 +128,7 @@ function useBlockInput(
       () => sheetRef.current,
       (screen, at) => setMenu({ screen, at }),
     );
-    i.onDimEdit = (screen, dimId, value) => setDim({ screen, dimId, value });
+    i.onDimEdit = (screen, dimId, value, apply) => setDim({ screen, dimId, value, ...(apply && { apply }) });
     setInput(i);
     const off = attachBlockCanvas(canvas, s, i);
     return () => (off(), s.setTool('select'));
