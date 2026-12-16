@@ -120,4 +120,8 @@ export function checkAnnotations(r: Report): void {
       for (const [k, ref] of [['a', d.a] as const, ['b', d.b] as const])
         if (ref.kind === 'draft') r.ref(o, `dims.${d.id}.${k}.draftId`, 'drafts', req(ref.draftId));
   });
+  // Kreslený profil se kreslí v bloku (ED5).
+  each(r, 'profiles', (p, o) => {
+    if (p.shape.kind === 'drawn') r.ref(o, 'shape.blockId', 'blocks', req(p.shape.blockId));
+  });
 }

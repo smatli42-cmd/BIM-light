@@ -57,6 +57,30 @@ Okno je uspořádané jako AutoCAD (ukázka `?ukazka=ed2b`, Knihovna 2D › Slou
   varianty (krátká, drobná, dlouhá, řídká…).
 - Dole stavová lišta: F3 úchop, F7 rastr, F8 ortho, F9 krok, F10 polární, F11 vodítka, Tloušťky čar.
 
+## Profily (průřezy lišt, vlysů a tyčí)
+
+Profil je průřez z knihovny projektu – vlys rámových dvířek, lišta, šatní tyč, později hrany desek. Najdeš ho
+v **Knihovně 2D › Profily** (ikona průřezu lišty s drážkou). Ukázka `?ukazka=ed5` (s přepínačem `ed5`).
+
+- **Nový profil…** – prázdný (nakreslíš ho), nebo ze šablony: Vlys 70 × 20 s drážkou, ovál tyče, kruh,
+  trubka, jekly, plochá ocel. Ovál, trubka a jekl jsou **parametrické** – mění se čísly v knihovně;
+  **Kreslit v Editoru 2D** je převede na kreslené.
+- **Dvojklik** na profil otevře okno Editoru 2D přes celou plochu se všemi nástroji, hladinami, kótami
+  a F-klávesami – i velký profil (recepční pult 2 400 × 900) je celý a čitelný.
+- Obrys kresli čarami, oblouky, křivkou nebo kružnicí; **kružnice uvnitř = otvor**. Čáry se spojí samy
+  (konce do 0,1 mm). Pomocné čáry, texty, kóty a šrafy se do obrysu nepočítají.
+- **Kóty v profilu jsou řídicí**: délka, poloměr, průměr, úhel i kóta k bodu vložení. Přepiš číslo (dvojklik
+  na kótu nebo `DV`) a tvar se změní – délková kóta **protáhne** stranu za středem kóty (drážka jde s hranou),
+  bod vložení stojí; poloměr zaoblení zůstane tečný.
+- Panel **Profil** vpravo ukazuje kontrolu: **✓ Uzavřený obrys 60 × 20 mm**, nebo hlášku s místem
+  („Obrys není uzavřený – mezera 0,5 mm u [0; 0]“) a červený kroužek na plátně.
+- **Hotovo** profil použije (tyče a dílce dostanou nový tvar). S chybou okno zůstane otevřené;
+  **Zavřít bez použití** uloží kresbu a profil nechá v předchozím tvaru.
+- U šatní tyče (editor skříně › tyč) vyber **Profil** z knihovny; **Upravit profil…** ho otevře v Editoru 2D.
+  Používaný profil smazat nejde.
+
+<!-- generuje: prikazy Profily -->
+
 ## Příkazy
 
 <!-- generuje: prikazy Editor 2D -->

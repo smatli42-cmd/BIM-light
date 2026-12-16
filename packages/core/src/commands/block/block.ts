@@ -11,7 +11,15 @@ import { copyBlockDims } from '../../sheet/block-dims.ts';
 import { paperDrafts } from '../../sheet/paper-drafts.ts';
 import { S } from '../schema.ts';
 import { defineCommand } from '../types.ts';
+import { profileOfBlock } from '../../profile/block.ts';
+import { fail } from '../types.ts';
 import { blockOf2D, detachedShape, freeBlockName, NAME, PURPOSE, putBlock2D, UNITS } from './shared.ts';
+
+/** Blok profilu mění jen příkazy profile.* (ED5, Rozhodl Code 48): kopie a smazání jdou s profilem. */
+function notProfile(m: Model, b: Block2D, what: string) {
+  const p = profileOfBlock(m, b.id);
+  if (p) fail('invalid', `Blok „${b.name}“ je kresba profilu „${p.name}“ – ${what}`);
+}
 
 export const blockCreate = defineCommand<{
   name?: string;
@@ -53,6 +61,8 @@ export const blockUpdate = defineCommand<{
   params: S.object({ blockId: S.id, name: NAME, purpose: PURPOSE, units: UNITS }, ['blockId']),
   run(model, p) {
     const b = blockOf2D(model, p.blockId);
+    if (p.purpose && p.purpose !== b.purpose) notProfile(model, b, 'účel nejde změnit');
+    if (p.units && p.units !== b.units) notProfile(model, b, 'kreslí se v mm modelu');
     const name = p.name?.trim();
     const renamed = name && name !== b.name ? { name: freeBlockName(model, name) } : {};
     const rest = Object.fromEntries(
@@ -98,6 +108,22 @@ export function copyBlockDrafts(
   return { model: { ...m, drafts }, ids };
 }
 
+/** Kopie bloku i s kresbou a kótami pod volným jménem (block.duplicate, profile.duplicate). */
+export function duplicateBlock(model: Model, src: Block2D, name: string, newId: () => string) {
+  const id = newId();
+  const copy = copyBlockDrafts(model, src.id, id, newId);
+  const dims = copyBlockDims(src.dims, copy.ids, newId);
+  const b: Block2D = { ...src, id, name: freeBlockName(model, name), ...(src.dims && { dims }) };
+  return { model: putBlock2D(copy.model, b), created: [id, ...copy.ids.values()] };
+}
+
+/** Model bez bloku a jeho kresby (block.delete, profile.delete). */
+export function removeBlock(model: Model, id: Id): Model {
+  const own = paperDrafts(model, 'block', id).map((d) => d.id);
+  const { [id]: _gone, ...blocks } = model.blocks;
+  return { ...model, blocks, drafts: omitIds(model.drafts, own) };
+}
+
 export const blockDuplicate = defineCommand<{ blockId: Id; name?: string }>({
   name: 'block.duplicate',
   label: 'Duplikovat blok 2D',
@@ -107,12 +133,8 @@ export const blockDuplicate = defineCommand<{ blockId: Id; name?: string }>({
   params: S.object({ blockId: S.id, name: NAME }, ['blockId']),
   run(model, p, ctx) {
     const src = blockOf2D(model, p.blockId);
-    const id = ctx.newId();
-    const copy = copyBlockDrafts(model, src.id, id, ctx.newId);
-    const dims = copyBlockDims(src.dims, copy.ids, ctx.newId);
-    const name = freeBlockName(model, p.name?.trim() || `${src.name} – kopie`);
-    const b: Block2D = { ...src, id, name, ...(src.dims && { dims }) };
-    return { model: putBlock2D(copy.model, b), created: [id, ...copy.ids.values()] };
+    notProfile(model, src, 'kopii udělá profile.duplicate');
+    return duplicateBlock(model, src, p.name?.trim() || `${src.name} – kopie`, ctx.newId);
   },
 });
 
@@ -124,8 +146,7 @@ export const blockDelete = defineCommand<{ blockId: Id }>({
   params: S.object({ blockId: S.id }, ['blockId']),
   run(model, p) {
     const b = blockOf2D(model, p.blockId);
-    const own = paperDrafts(model, 'block', b.id).map((d) => d.id);
-    const { [b.id]: _gone, ...blocks } = model.blocks;
-    return { model: { ...model, blocks, drafts: omitIds(model.drafts, own) } };
+    notProfile(model, b, 'smaže se s profilem (profile.delete)');
+    return { model: removeBlock(model, b.id) };
   },
 });

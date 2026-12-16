@@ -7,7 +7,20 @@ import type { BlockDim, BlockDimRef } from '../../sheet/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand } from '../types.ts';
 import { DIM_ORIENT, dimOf, dimRefSchema, newFrameDim, setFrameDimValue } from '../sheet/frame-dims.ts';
+import { blockDimPoints } from '../../sheet/block-dims.ts';
+import { profileOfBlock } from '../../profile/block.ts';
+import { profileStretch } from '../../profile/stretch.ts';
+import { fail } from '../types.ts';
 import { blockOf2D, putBlock2D } from './shared.ts';
+
+/** Kóta v bloku profilu tvar protáhne (ED5, Rozhodl Code 49), jinde posune kótovaný bod. */
+function setValue(m: Model, b: Block2D, d: BlockDim, value: number): Model {
+  if (!profileOfBlock(m, b.id)) return setFrameDimValue(m, b, d, value);
+  const pts = blockDimPoints(m, b, d) ?? fail('invalid', 'Kóta míří na smazanou kresbu');
+  const dir = d.orientation === 'horizontal' ? { x: 1, y: 0 } : { x: 0, y: 1 };
+  const r = profileStretch(m, b.id, pts[0], pts[1], value, dir);
+  return typeof r === 'string' ? fail('invalid', r) : r;
+}
 
 const REF = dimRefSchema('nebo {kind:"base"} = bod vložení bloku');
 
@@ -56,7 +69,8 @@ export const blockSetDimValue = defineCommand<{ blockId: Id; dimId: Id; value: n
   label: 'Změnit kótu v bloku',
   description:
     'Nastaví rozměr kóty bloku (mm): posune druhý bod kóty (bod vložení a zamčená kresba stojí – pak první) – ' +
-    'čára se posune nebo protáhne, obdélník se roztáhne celou hranou.',
+    'čára se posune nebo protáhne, obdélník se roztáhne celou hranou. V bloku profilu se tvar protáhne: ' +
+    'posune se celá strana za středem kóty (drážka jde s hranou), bod vložení stojí.',
   group: 'Editor 2D',
   params: S.object(
     { blockId: S.id, dimId: S.id, value: S.number('rozměr v mm', { minimum: 0.1, maximum: 100000 }) },
@@ -64,7 +78,7 @@ export const blockSetDimValue = defineCommand<{ blockId: Id; dimId: Id; value: n
   ),
   run(model, p) {
     const b = blockOf2D(model, p.blockId);
-    return { model: setFrameDimValue(model, b, dimOf(b, p.dimId), p.value) };
+    return { model: setValue(model, b, dimOf(b, p.dimId), p.value) };
   },
 });
 

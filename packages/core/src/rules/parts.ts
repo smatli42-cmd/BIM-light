@@ -28,6 +28,8 @@ export const DEFINITION_PARTS = [
   'cabinetTypes',
   'itemTypes',
   'drainTypes',
+  // knihovna profilů (atyp A3a)
+  'profiles',
   'groupTypes',
   'sectionPresets',
   // vztahy mezi prvky (základ 1, 24)

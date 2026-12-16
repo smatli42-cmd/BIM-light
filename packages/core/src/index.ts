@@ -75,6 +75,7 @@ export * from './standards/index.ts';
 export * from './project-info/index.ts';
 export * from './sheet/index.ts';
 export * from './block/index.ts';
+export * from './profile/index.ts';
 export * from './composition/index.ts';
 export * from './check/walls.ts';
 export * from './integrity/index.ts';

@@ -227,3 +227,51 @@ Předpokládám, že časem bude sofistikovanější nastavení přichytávání
 48. **AI nastavuje úchopy nástrojem mostu `app.osnap`** (jako `app.view`): nastavení je uživatelské, ne model,
     proto není příkazem registru s krokem Zpět.
 
+## ED5 – Profil v Editoru 2D (náhled `nahledy/ed5`, přepínač `ed5`, ukázka `?ukazka=ed5`)
+
+Nahrazuje neschválený A3a (Rozhodl Code návrhu -2 bod 10): jádro profilů a šablon převzaté z větve
+`nahledy/atyp-a3a`, kreslený profil = blok účelu **Profil** v okně Editoru 2D. Mění formát dat
+(`model.profiles`, `SpaceRail.profile`; SCHEMA 114), proto náhled.
+
+### Akceptační list (A3a 1–8 + návrh -2 ED5 1–4 + připomínky uživatele k A3a)
+1. Šablona Vlys 70 × 20 s drážkou 8 × 10 → blok v okně Editoru 2D; horní hrana Zaoblit R 3, kóta R 3 (DRA)
+   a kóta od bodu vložení k rohu; přepis celkové kóty 70 → 60 tvar natáhne, drážka zůstane 8 × 10; Hotovo →
+   profil 60 × 20 („Vlys 60“).
+2. Obrys nakreslený čarami (ne křivkou) → kontrola „uzavřený obrys ✓“ (spojí se sám, do 0,1 mm); mezera
+   0,5 mm → hláška „Obrys není uzavřený – volný konec u [x; y]“ s červenou značkou, profil se nepoužije.
+3. Kružnice uvnitř obrysu = otvor; křížení hran, dva samostatné obrysy a otvor přes obrys → česká hláška.
+4. Řídicí kóty všech druhů v profilu: délka (block.addDim i DAL), poloměr, průměr, úhel a kóta k bodu
+   vložení – přepis čísla změní tvar, po Hotovo i profil.
+5. Profil 2 400 × 900 (recepce) v okně celý a čitelný (okno přes celou plochu, zoom 0,02–200 px/mm).
+6. Knihovna 2D › záložka Profily s ikonou Profil (průřez lišty s drážkou a křížkem bodu vložení): Nový ze
+   šablony, dvojklik na kreslený otevře Editor 2D; parametrický (ovál, trubka, jekl…) se mění čísly
+   a „Kreslit v Editoru 2D“ ho převede.
+7. Šatní tyč › Profil (výběr z knihovny) › Upravit… otevře profil v Editoru 2D; výpis kování nese název,
+   rozměr tyče podle profilu. Používaný profil smazat nejde (hláška s místy použití).
+8. AI: `profile.create / update / duplicate / toDrawn / apply / delete`, dotaz `profile.list` (obrys,
+   kontrola, použití) a kresba bloku `draft.*` / `block.*` – stejný výsledek jako myš.
+
+### Rozhodl Code (k potvrzení)
+45. **Profil = položka knihovny `model.profiles`** (id, název, tvar, šablona). Parametrický tvar nese
+    rozměry; kreslený odkaz na **blok účelu Profil** (`blockId`, jednotky mm modelu) a **uložený obrys** =
+    poslední platný obrys odvozený z kresby (kopie pro tyč, 3D a výpisy). Bod vložení profilu = bod vložení
+    bloku. Řídicí kóty A3a mezi vrcholy (`ProfileDim`) a příkazy addRing / setVertex / addDim / setDimValue
+    odpadly – nahradila je kresba a kóty Editoru 2D.
+46. **Odvození obrysu z kresby** (`profile/from-drafts.ts`): čáry, oblouky, kružnice a křivky bloku mimo role
+    Pomocná; texty, kóty a šrafy se nepočítají. Konce do 0,1 mm se spojí (jako Spojit). Největší uzavřený
+    obrys je vnější, ostatní musí ležet uvnitř (otvory, ne v sobě navzájem). Chyby: volný konec (místo),
+    křížení hran (místo), samostatný druhý obrys, otvor přes obrys, nic k odvození.
+47. **Použít profil** = příkaz `profile.apply` (obrys z kresby → profil a kopie u tyčí). Hotovo v okně ho
+    spustí v témže kroku Zpět; s chybou okno zůstane otevřené s hláškami a červenými značkami, „Zavřít bez
+    použití“ ponechá profil v předchozím tvaru (kresba se uloží).
+48. **Smazat blok profilu** samostatně nejde (`block.delete` odmítne – smaže se s profilem `profile.delete`);
+    kopie profilu kopíruje i blok.
+49. **Délková kóta v profilu protahuje** (Revit / Archicad Stretch, A3a Rozhodl Code 4): přepis kóty bloku
+    (`block.setDimValue`) i zarovnané kóty 2D (`DV`) posune všechny body kresby za středem kóty, drážka jde
+    s hranou. Bod vložení stojí – pohne se strana, na které není. Převrácení tvaru se odmítne. Mimo profil
+    zůstává chování ED2 / ED4 (posune se jen kótovaný bod).
+50. **Poloměr a úhel v profilu drží obrys spojený**: poloměr zaoblení (v křivce i oblouk mezi dvěma čarami)
+    posune konce oblouku po sousedních úsecích, oblouk zůstane tečný (AutoCAD znovu Zaoblit); úhel otočí
+    konec druhé čáry i s body, které na něm leží (navazující čára). Zaoblení v křivce jde řídit i mimo profil.
+51. **Upravit profil… u tyče s výchozím oválem** nejdřív založí profil „Tyč ovál 30 × 15“ ze šablony a přiřadí
+    ho tyči (dva kroky Zpět před oknem); parametrický profil se při Upravit… převede na kreslený.

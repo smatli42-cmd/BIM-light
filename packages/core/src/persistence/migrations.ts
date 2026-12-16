@@ -315,6 +315,9 @@ const STEPS: Migrations = {
   // 112 → 113 (vývojová fáze, bez převodu): Editor 2D ED3/ED4 – kóta 2D jako druh kresby
   // (`DraftShape.kind: 'dim'` s body a volitelnými vazbami `refs`); vše nové.
   112: (data) => data,
+  // 113 → 114 (vývojová fáze, bez převodu): Editor 2D ED5 – knihovna profilů `profiles` (prázdná, kreslený profil
+  // = blok účelu Profil) a vlastní profil šatní tyče `SpaceRail.profile` (volitelný).
+  113: (data) => ({ ...data, profiles: data['profiles'] ?? {} }),
 };
 
 /**

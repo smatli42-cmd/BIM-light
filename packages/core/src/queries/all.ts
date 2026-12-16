@@ -1,6 +1,7 @@
 // Všechny dotazy jádra (čtení modelu pro AI). Nový dotaz = nový soubor + řádek zde.
 import { titleBlockFields, titleBlockList } from './title-block.ts';
 import { blockGet, blockList } from './blocks.ts';
+import { profileList } from './profiles.ts';
 import { annotationLayerList } from './annotation-layers.ts';
 import { wallRoofTop } from './wall-roof.ts';
 import { draftList, draftMeasure } from './drafts.ts';
@@ -143,6 +144,7 @@ export const CORE_QUERIES = [
   blockList,
   annotationLayerList,
   blockGet,
+  profileList,
   storeyList,
   traceReference,
   planSnapPoint,

@@ -1,6 +1,7 @@
 // Dotazy bloků Editoru 2D (ED2): seznam bloků (název, účel, jednotky, počet položek kresby, obrys) a jeden
 // blok s kresbou (druh, tloušťka v mm, barva, role) a kótami s hodnotou – AI vidí totéž, co okno Editoru 2D.
 import type { Block2D } from '../block/types.ts';
+import { profileOfBlock } from '../profile/block.ts';
 import { S } from '../commands/schema.ts';
 import { shapeVertices } from '../drafting/transform.ts';
 import type { DraftItem } from '../drafting/types.ts';
@@ -41,8 +42,8 @@ export const blockList = defineQuery<Record<string, never>, unknown>({
   name: 'block.list',
   label: 'Bloky 2D',
   description:
-    'Vrátí bloky Editoru 2D (symboly): id, název, účel, jednotky, bod vložení, počet položek kresby a obálku ' +
-    'kresby (mm bloku). Zápis: block.create / fromSelection / update / duplicate / delete, draft.create › blockId.',
+    'Vrátí bloky Editoru 2D (symboly, kresby profilů): id, název, účel, jednotky, bod vložení, počet položek ' +
+    'kresby, obálku kresby (mm bloku) a u profilu profileId (profile.list). Zápis: block.create / fromSelection / update / duplicate / delete, draft.create › blockId.',
   group: 'Editor 2D',
   params: S.object({}, []),
   run: (m) => ({
@@ -54,6 +55,7 @@ export const blockList = defineQuery<Record<string, never>, unknown>({
       base: b.base,
       items: paperDrafts(m, 'block', b.id).length,
       bounds: blockBounds(m, b),
+      ...(b.purpose === 'profile' && { profileId: profileOfBlock(m, b.id)?.id }),
     })),
   }),
 });

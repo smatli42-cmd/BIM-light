@@ -43,10 +43,14 @@ export const inBox = (box: StretchBox, p: Vec2): boolean =>
   p.y <= Math.max(box.a.y, box.b.y) + 1e-9;
 
 /** Tvar po protažení: body uvnitř okna se posunou o vektor; null = žádný bod uvnitř. */
-export function stretchShape(s: DraftShape, box: StretchBox, v: Vec2): DraftShape | null {
-  const f = (p: Vec2) => (inBox(box, p) ? add(p, v) : p);
+export const stretchShape = (s: DraftShape, box: StretchBox, v: Vec2): DraftShape | null =>
+  stretchShapeWhere(s, (p) => inBox(box, p), v);
+
+/** Protažení s obecnou oblastí `inside` (polorovina u řídicí kóty profilu, ED5). */
+export function stretchShapeWhere(s: DraftShape, inside: (p: Vec2) => boolean, v: Vec2): DraftShape | null {
+  const f = (p: Vec2) => (inside(p) ? add(p, v) : p);
   const path = (p: DraftPath): DraftPath => ({ ...p, points: p.points.map(f) });
-  const any = (ps: readonly Vec2[]) => ps.some((p) => inBox(box, p));
+  const any = (ps: readonly Vec2[]) => ps.some((p) => inside(p));
   switch (s.kind) {
     case 'line':
       return any([s.a, s.b]) ? { ...s, a: f(s.a), b: f(s.b) } : null;
@@ -58,13 +62,13 @@ export function stretchShape(s: DraftShape, box: StretchBox, v: Vec2): DraftShap
         : null;
     case 'arc': {
       const seg = arcSegment(s.center, s.radius, s.start, s.end);
-      if (!any([seg.start, seg.end])) return inBox(box, s.center) ? { ...s, center: add(s.center, v) } : null;
+      if (!any([seg.start, seg.end])) return inside(s.center) ? { ...s, center: add(s.center, v) } : null;
       return shapeOfSegment({ ...seg, start: f(seg.start), end: f(seg.end) });
     }
     case 'circle':
-      return inBox(box, s.center) ? { ...s, center: add(s.center, v) } : null;
+      return inside(s.center) ? { ...s, center: add(s.center, v) } : null;
     case 'text':
-      return inBox(box, s.at) ? { ...s, at: add(s.at, v) } : null;
+      return inside(s.at) ? { ...s, at: add(s.at, v) } : null;
     case 'label':
       return any([s.tip, s.elbow]) ? { ...s, tip: f(s.tip), elbow: f(s.elbow) } : null;
     case 'dim':

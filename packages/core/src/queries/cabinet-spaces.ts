@@ -56,6 +56,7 @@ export const cabinetSpaces = defineQuery<{ cabinetId: string }, unknown>({
             z: r1(t.z),
             floor: r1(c.elevation + t.z),
             length: t.length,
+            ...(t.profile && { profile: t.profile }),
           })),
         fixed: fixed(path),
       })),

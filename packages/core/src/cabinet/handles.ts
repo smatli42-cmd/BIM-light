@@ -149,10 +149,10 @@ export function cabinetFittings(c: Cabinet): FittingRow[] {
   }
   // Šatní tyče (A2): pevná = délka + 2 držáky, výsuvná = kus kování; zvlášť řádky.
   for (const r of cabinetRails(c)) {
-    const key = `${r.kind}|${r.length}`;
+    const key = `${r.kind}|${r.length}|${r.profile?.id ?? ''}`;
     const name =
       r.kind === 'fixed'
-        ? `Šatní tyč ovál 30 × 15, délka ${r.length} mm (2 držáky)`
+        ? `Šatní tyč ${r.profile?.name ?? 'ovál 30 × 15'}, délka ${r.length} mm (2 držáky)`
         : `Výsuvná šatní tyč, délka ${r.length} mm`;
     const kind = r.kind === 'fixed' ? 'rail' : 'railPullout';
     rows.set(key, { name, kind, length: r.length, count: (rows.get(key)?.count ?? 0) + 1 });

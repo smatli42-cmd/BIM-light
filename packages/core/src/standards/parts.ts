@@ -60,6 +60,7 @@ export const STANDARDS_PARTS: readonly StandardsPart[] = [
   },
   lib('materials', 'Materiály'),
   lib('compositions', 'Skladby'),
+  lib('profiles', 'Profily (průřezy tyčí a lišt)'),
   type('wallTypes', 'Typy stěn'),
   type('slabTypes', 'Typy desek'),
   type('roofTypes', 'Typy střech'),

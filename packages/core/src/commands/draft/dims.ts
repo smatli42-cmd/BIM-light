@@ -18,8 +18,15 @@ import { draftCreate } from './draft.ts';
 import { segmentNear } from '../../drafting/tangents.ts';
 import { draftOf, OWNER_FIELDS, ownerOf, PROP_FIELDS, putDraft, type OwnerParams } from './shared.ts';
 import { shapeSegments } from '../../drafting/path.ts';
+import { withFilletRadius } from '../../drafting/ops/fillet-radius.ts';
+import { profileOfBlock } from '../../profile/block.ts';
+import { profileStretch } from '../../profile/stretch.ts';
+import { profileFilletArc, profileRotateEnd } from '../../profile/drive.ts';
 
 type DimShape = Extract<DraftShape, { kind: 'dim' }>;
+
+/** Výsledek geometrie (hodnota, nebo text chyby) → hodnota, nebo odmítnutí. */
+const ok = <T>(r: T | string): T => (typeof r === 'string' ? fail('invalid', r) : r);
 
 const ownerParams = (o: DraftOwner): OwnerParams => ({ [`${o.kind}Id`]: draftOwnerId(o) }) as OwnerParams;
 
@@ -137,9 +144,30 @@ export const draftDimension = defineCommand<DimParams>({
   },
 });
 
+/** Nový poloměr oblouku, kružnice nebo zaoblení v křivce; v profilu zůstane obrys spojený (ED5, Rozhodl Code 50). */
+function setRadius(
+  m: Model,
+  it: DraftItem,
+  e: DraftDimRef | undefined,
+  r: number,
+  prof: string | null,
+): Model {
+  const pf = prof && profileFilletArc(m, prof, it, r);
+  if (pf) return ok(pf);
+  if (it.shape.kind === 'polyline' && e && 'edge' in e) {
+    const path = ok(withFilletRadius(it.shape.path, e.edge, r));
+    return putDraft(m, { ...it, shape: { ...it.shape, path } });
+  }
+  if (it.shape.kind !== 'circle' && it.shape.kind !== 'arc')
+    fail('invalid', 'Poloměr jde změnit u oblouku a kružnice');
+  return putDraft(m, { ...it, shape: { ...it.shape, radius: r } as DraftShape });
+}
+
 /** Kótované položky s novou hodnotou (kóta řídí geometrii). */
 function applyValue(m: Model, d: DraftItem, s: DimShape, value: number): Model {
   const pts = liveDimPoints(m, d, s);
+  // Blok profilu: kóty drží obrys spojený (ED5, Rozhodl Code 49, 50).
+  const prof = d.owner.kind === 'block' && profileOfBlock(m, d.owner.blockId) ? d.owner.blockId : null;
   const refs = s.refs ?? [];
   const target = (i: number) => {
     const r = refs[i];
@@ -149,11 +177,7 @@ function applyValue(m: Model, d: DraftItem, s: DimShape, value: number): Model {
     return it;
   };
   if (s.dim === 'radius' || s.dim === 'diameter') {
-    const it = target(0);
-    const r = s.dim === 'radius' ? value : value / 2;
-    if (it.shape.kind !== 'circle' && it.shape.kind !== 'arc')
-      fail('invalid', 'Poloměr jde změnit u oblouku a kružnice');
-    return putDraft(m, { ...it, shape: { ...it.shape, radius: r } as DraftShape });
+    return setRadius(m, target(0), refs[0], s.dim === 'radius' ? value : value / 2, prof);
   }
   if (s.dim === 'arcLength') {
     const it = target(0);
@@ -168,11 +192,14 @@ function applyValue(m: Model, d: DraftItem, s: DimShape, value: number): Model {
     const ang2 = Math.atan2(p2.y - v.y, p2.x - v.x);
     const atEnd = Math.abs(Math.sin((ang2 - (sec.from + sec.sweep)) / 2)) < 1e-6;
     const delta = ((value * Math.PI) / 180 - sec.sweep) * (atEnd ? 1 : -1);
+    if (prof) return ok(profileRotateEnd(m, prof, v, p2, delta));
     return putDraft(m, { ...it, shape: mapShape(it.shape, (q) => rotate(q, v, delta), false) });
   }
   // Zarovnaná: posune se druhý bod (úchyt) po směru kóty; s bodem vložení se hýbe druhý konec.
   const r1 = refs[1];
   const [a, b] = pts as [Vec2, Vec2];
+  // V bloku profilu kóta tvar protáhne (ED5, Rozhodl Code 49).
+  if (prof) return ok(profileStretch(m, prof, a, b, value));
   const moveB = r1 && 'vertex' in r1;
   const r = (moveB ? r1 : refs[0]) as DraftDimRef | undefined;
   if (!r || !('vertex' in r)) return fail('invalid', 'Kóta není navázaná na úchyt kresby – přepiš jen text');

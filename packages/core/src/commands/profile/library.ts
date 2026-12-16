@@ -1,0 +1,220 @@
+// Profily jako knihovna projektu (ED5, převzato z A3a; STAV-editor-2d Rozhodl Code 45, 48): nový profil ze
+// šablony, z parametrů nebo z obrysu, úprava (název, rozměry parametrického, obrys kresleného), kopie, převod
+// parametrického na kreslený a smazání (používaný profil smazat nejde). Kreslený profil = blok účelu Profil
+// v Editoru 2D; kresbu v něm mění příkazy draft.* a block.*, obrys profilu uloží profile.apply.
+import { contourBox, normalizeContour, EMPTY_CONTOUR } from '../../profile/contour.ts';
+import { PROFILE_FORM_DIMS, PROFILE_FORMS } from '../../profile/param.ts';
+import { profileOrigin, shapeContour } from '../../profile/profile.ts';
+import { profileUsers } from '../../profile/rail.ts';
+import { PROFILE_TEMPLATES, profileTemplate, templateRef } from '../../profile/templates.ts';
+import type { Contour, ProfileDef, ProfileForm } from '../../profile/types.ts';
+import type { Model } from '../../model/types.ts';
+import { duplicateBlock, removeBlock } from '../block/block.ts';
+import { blockOf2D, putBlock2D } from '../block/shared.ts';
+import { S } from '../schema.ts';
+import { defineCommand, fail, type CommandContext } from '../types.ts';
+import {
+  CONTOUR,
+  contourIn,
+  drawContour,
+  freeProfileName,
+  GROUP,
+  newProfileBlock,
+  profileOf,
+  putProfile,
+  type ContourIn,
+} from './shared.ts';
+
+const DIMS = {
+  type: 'object',
+  description:
+    'rozměry parametrického tvaru (mm): b šířka, h výška, d průměr, t stěna, tw stojina, tf pásnice',
+} as const;
+
+/** Rozměry tvaru: jen klíče, které tvar má, kladné. */
+function dimsOf(form: ProfileForm, dims: Readonly<Record<string, number>>): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const k of PROFILE_FORM_DIMS[form]) {
+    const v = dims[k];
+    if (v === undefined) fail('invalid', `Tvaru ${form} chybí rozměr ${k}`);
+    if (!(v > 0) || v > 5000) fail('invalid', `Rozměr ${k} musí být 0–5000 mm`);
+    out[k] = v;
+  }
+  return out;
+}
+
+const center = (c: Contour) => {
+  const b = contourBox(c);
+  return { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 };
+};
+
+/** Kreslený profil: blok s obrysem nakresleným do něj (bod vložení = střed obrysu, prázdný = 0, 0). */
+function drawnProfile(m: Model, base: Omit<ProfileDef, 'shape'>, c: Contour, ctx: CommandContext) {
+  const empty = c.points.length < 2;
+  const nb = newProfileBlock(m, base.name, empty ? { x: 0, y: 0 } : (base.origin ?? center(c)), ctx);
+  const model = empty ? nb.model : drawContour(nb.model, nb.block.id, c, ctx);
+  const { origin: _o, ...rest } = base;
+  const origin = empty ? undefined : nb.block.base;
+  const p: ProfileDef = {
+    ...rest,
+    shape: { kind: 'drawn', blockId: nb.block.id, contour: c },
+    ...(origin && { origin }),
+  };
+  return { model: putProfile(model, p), created: [p.id, nb.block.id] };
+}
+
+interface CreateIn {
+  name?: string;
+  template?: string;
+  form?: ProfileForm;
+  dims?: Record<string, number>;
+  contour?: ContourIn;
+}
+
+export const profileCreate = defineCommand<CreateIn>({
+  name: 'profile.create',
+  label: 'Nový profil',
+  description:
+    'Nový profil (průřez) v knihovně projektu: template = šablona (' +
+    PROFILE_TEMPLATES.map((t) => t.key).join(', ') +
+    '), nebo form + dims = parametrický tvar (' +
+    PROFILE_FORMS.join(', ') +
+    '), nebo contour = kreslený obrys (body mm, x doprava, y nahoru; holes = otvory); nic = prázdný kreslený ' +
+    'profil. Kreslený profil = blok účelu Profil (Editor 2D, app.editor {open: "editor2d", blockId}); kresbu ' +
+    'mění draft.* s blockId, kóty block.addDim / draft.createDim, obrys uloží profile.apply. Vrátí [id profilu, ' +
+    'id bloku]. Profil použije šatní tyč (cabinet.setRails › profileId).',
+  group: GROUP,
+  params: S.object(
+    {
+      name: { type: 'string' },
+      template: S.enumOf(
+        PROFILE_TEMPLATES.map((t) => t.key),
+        'šablona profilu',
+      ),
+      form: S.enumOf(PROFILE_FORMS, 'parametrický tvar'),
+      dims: DIMS,
+      contour: CONTOUR,
+    },
+    [],
+  ),
+  examples: [
+    { template: 'vlys-70x20', name: 'Vlys 60' },
+    { form: 'rhs', dims: { b: 40, h: 20, t: 2 }, name: 'Jekl 40 × 20' },
+  ],
+  run(model, p, ctx) {
+    const t = p.template
+      ? (profileTemplate(p.template) ?? fail('not-found', `Šablona ${p.template} není`))
+      : null;
+    const id = ctx.newId();
+    const name = freeProfileName(model, p.name?.trim() || t?.name || 'Profil');
+    const source = p.template ? { source: templateRef(p.template) } : {};
+    const shape =
+      t?.shape ??
+      (p.form ? { kind: 'param' as const, form: p.form, dims: dimsOf(p.form, p.dims ?? {}) } : null);
+    if (shape?.kind === 'param') {
+      const prof: ProfileDef = { id, name, shape, ...source };
+      return { model: putProfile(model, prof), created: [id] };
+    }
+    const c = shape ? shape.contour : p.contour ? contourIn(p.contour) : EMPTY_CONTOUR;
+    return drawnProfile(model, { id, name, ...source }, normalizeContour(c), ctx);
+  },
+});
+
+export const profileUpdate = defineCommand<{
+  profileId: string;
+  name?: string;
+  dims?: Record<string, number>;
+  contour?: ContourIn;
+}>({
+  name: 'profile.update',
+  label: 'Upravit profil',
+  description:
+    'Změní název profilu (i jeho bloku), rozměry parametrického (dims) nebo celý obrys kresleného (contour s ' +
+    'otvory – kresba bloku se nahradí, kóty bloku odpadnou, obrys se rovnou použije). Šatní tyče z profilu ' +
+    'dostanou nový rozměr.',
+  group: GROUP,
+  params: S.object({ profileId: S.id, name: { type: 'string' }, dims: DIMS, contour: CONTOUR }, [
+    'profileId',
+  ]),
+  run(model, p, ctx) {
+    const old = profileOf(model, p.profileId);
+    const name = p.name === undefined ? old.name : p.name.trim();
+    if (!name) fail('invalid', 'Název profilu nesmí být prázdný');
+    let m = model;
+    let next: ProfileDef = name === old.name ? old : { ...old, name: freeProfileName(model, name) };
+    if (p.dims) {
+      if (old.shape.kind !== 'param')
+        fail('invalid', 'Rozměry dims má jen parametrický profil; kreslený mění kóty');
+      next = {
+        ...next,
+        shape: { ...old.shape, dims: dimsOf(old.shape.form, { ...old.shape.dims, ...p.dims }) },
+      };
+    }
+    if (old.shape.kind === 'drawn') {
+      const blockId = old.shape.blockId;
+      const b = blockOf2D(m, blockId);
+      if (next.name !== old.name) m = putBlock2D(m, { ...b, name: next.name });
+      if (p.contour) {
+        const c = normalizeContour(contourIn(p.contour));
+        m = drawContour(m, blockId, c, ctx);
+        next = { ...next, shape: { kind: 'drawn', blockId, contour: c }, origin: b.base };
+      }
+    } else if (p.contour) fail('invalid', 'Obrys má jen kreslený profil (profile.toDrawn)');
+    return { model: putProfile(m, next) };
+  },
+});
+
+export const profileDuplicate = defineCommand<{ profileId: string; name?: string }>({
+  name: 'profile.duplicate',
+  label: 'Kopie profilu',
+  description: 'Zkopíruje profil (kreslený i s blokem, kresbou a kótami) pod novým jménem. Vrátí id kopie.',
+  group: GROUP,
+  params: S.object({ profileId: S.id, name: { type: 'string' } }, ['profileId']),
+  run(model, p, ctx) {
+    const old = profileOf(model, p.profileId);
+    const name = freeProfileName(model, p.name?.trim() || old.name);
+    const id = ctx.newId();
+    if (old.shape.kind !== 'drawn') return { model: putProfile(model, { ...old, id, name }), created: [id] };
+    const d = duplicateBlock(model, blockOf2D(model, old.shape.blockId), name, ctx.newId);
+    const blockId = d.created[0] as string;
+    const copy: ProfileDef = { ...old, id, name, shape: { ...old.shape, blockId } };
+    return { model: putProfile(d.model, copy), created: [id, ...d.created] };
+  },
+});
+
+export const profileToDrawn = defineCommand<{ profileId: string }>({
+  name: 'profile.toDrawn',
+  label: 'Převést na kreslený',
+  description:
+    'Převede parametrický profil na kreslený (stejný tvar nakreslený do bloku Editoru 2D), aby šel upravit ' +
+    'nástroji Editoru 2D. Vrátí id bloku.',
+  group: GROUP,
+  params: S.object({ profileId: S.id }, ['profileId']),
+  run(model, p, ctx) {
+    const old = profileOf(model, p.profileId);
+    if (old.shape.kind === 'drawn') return { model, created: [old.shape.blockId] };
+    const c = normalizeContour(shapeContour(old.shape));
+    const r = drawnProfile(model, { ...old, origin: profileOrigin(old) }, c, ctx);
+    return { model: r.model, created: r.created.slice(1) };
+  },
+});
+
+export const profileDelete = defineCommand<{ profileId: string }>({
+  name: 'profile.delete',
+  label: 'Smazat profil',
+  description:
+    'Smaže profil z knihovny projektu i s blokem kresby. Profil použitý u šatní tyče smazat nejde (nejdřív jiný ' +
+    'profil).',
+  group: GROUP,
+  params: S.object({ profileId: S.id }, ['profileId']),
+  run(model, p) {
+    const old = profileOf(model, p.profileId);
+    const users = profileUsers(model, old.id);
+    const where = users.map((id) => model.cabinets[id]?.name ?? model.cabinetTypes[id]?.name ?? id);
+    if (users.length)
+      fail('invalid', `Profil „${old.name}“ používá šatní tyč (${where.join(', ')}) – nejde smazat`);
+    const { [old.id]: _gone, ...profiles } = model.profiles;
+    const m = { ...model, profiles };
+    return { model: old.shape.kind === 'drawn' ? removeBlock(m, old.shape.blockId) : m };
+  },
+});
