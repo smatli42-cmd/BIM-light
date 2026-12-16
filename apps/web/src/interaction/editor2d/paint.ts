@@ -4,6 +4,7 @@
 import { drawMarked } from '../../render/highlight.ts';
 import { drawBlockDim, drawPaperDraft, paperDrafts, sheetLook, type Primitive } from '@bim-light/core';
 import { shownInEditor } from '../../session/editor2d-layers.ts';
+import { liveProfileCheck } from '../../session/profile-check.ts';
 import { PAPER_BG } from '../../render/paper.ts';
 import { drawGrid } from '../../render/grid.ts';
 import { AUX, drawSnapMarker } from '../../render/overlay.ts';
@@ -56,6 +57,21 @@ function paintDims(r: RenderContext, s: Session, h: Editor2DInput) {
   if (mark) drawSnapMarker(r.ctx, h.v.toScreen(mark.point), mark.label);
 }
 
+/** Místa chyb obrysu profilu (ED5): červený kroužek, jen obrazovka. */
+function paintProfileIssues(ctx: CanvasRenderingContext2D, s: Session, h: Editor2DInput) {
+  const r = liveProfileCheck(s.model, h.blockId);
+  if (!r || r.ok) return;
+  ctx.strokeStyle = BASE_MARK;
+  ctx.lineWidth = 2;
+  for (const i of r.issues) {
+    if (!i.at) continue;
+    const p = h.v.toScreen(i.at);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 12, 0, 2 * Math.PI);
+    ctx.stroke();
+  }
+}
+
 /** Celé okno na plátno. */
 export function paintEditor2D(ctx: CanvasRenderingContext2D, s: Session, h: Editor2DInput) {
   const v = h.v;
@@ -78,5 +94,6 @@ export function paintEditor2D(ctx: CanvasRenderingContext2D, s: Session, h: Edit
   drawDrawing(r, { scale: 1, primitives: prims });
   paintDims(r, s, h);
   paintBase(ctx, h);
+  paintProfileIssues(ctx, s, h);
   h.draft.overlay(r, () => undefined);
 }

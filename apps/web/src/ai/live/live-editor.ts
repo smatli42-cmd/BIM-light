@@ -21,7 +21,9 @@ function cabinetEditor(s: Session, id: unknown): ToolReply {
 /** Okno Editoru 2D nad blokem (ED2); editor2d-close = Hotovo. */
 function editor2d(s: Session, open: unknown, id: unknown): ToolReply {
   if (open === 'editor2d-close') {
-    closeEditor2D(s, true);
+    // Blok profilu: Hotovo spustí profile.apply; chyba obrysu nechá okno otevřené (ED5).
+    if (editor2dBlock(s) && !closeEditor2D(s, true))
+      return fail('profile-invalid', 'Obrys profilu má chybu – profile.list › check.issues; oprav kresbu.');
     return { ok: true, data: { blockId: null } };
   }
   if (typeof id !== 'string' || !s.model.blocks?.[id])

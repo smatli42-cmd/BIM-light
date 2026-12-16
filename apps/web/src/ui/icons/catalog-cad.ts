@@ -37,4 +37,5 @@ export const CAD_ICON_CATALOG: Record<keyof typeof CAD_ICONS, readonly [IconGrou
   'cad-dim-angle': ['prvky', 'Kóty 2D (ED4) – Úhel'],
   'cad-dim-arc': ['prvky', 'Kóty 2D (ED4) – Délka oblouku'],
   'cad-dim-value': ['prvky', 'Kóty 2D (ED4) – Hodnota kóty (tvar se změní)'],
+  'cad-profile': ['prvky', 'Profil (ED5) – průřez lišty s drážkou a bodem vložení; Knihovna 2D › Profily'],
 };

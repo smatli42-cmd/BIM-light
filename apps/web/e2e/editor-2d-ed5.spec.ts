@@ -1,0 +1,63 @@
+// Prohlížečové testy profilu v Editoru 2D (ED5, docs/STAV-editor-2d.md, přepínač ed5, ukázka ed5): Knihovna 2D
+// › Profily s ikonou, dvojklik otevře okno přes celou plochu, kontrola obrysu ✓ / hláška, Hotovo profil
+// použije, s chybou okno zůstane a Zavřít bez použití ho zavře; parametrický profil čísly a převod.
+import { expect, test, type Page } from './base.ts';
+import { openFlag } from './nabytek-helpers.ts';
+
+const T = 'STAV-editor-2d / ED5';
+
+const profileId = (page: Page, name: string) =>
+  page.evaluate((n) => Object.values(window.__bim!.model().profiles).find((p) => p.name === n)!.id, name);
+
+async function openProfiles(page: Page) {
+  await openFlag(page, '&flags=ed5&ukazka=ed5');
+  await page.getByTestId('tab-library2d').click();
+  await page.getByTestId('library2d-tab-profiles').click();
+  await expect(page.getByTestId('profiles2d')).toBeVisible();
+}
+
+test(`${T} 1/6: Knihovna 2D › Profily, dvojklik na Vlys 60 otevře okno s ✓ 60 × 20; Hotovo zavře`, async ({
+  page,
+}) => {
+  await openProfiles(page);
+  const id = await profileId(page, 'Vlys 60');
+  await expect(page.getByTestId(`profile-item-${id}`)).toContainText('60 × 20 mm');
+  await page.getByTestId(`profile-item-${id}`).dblclick();
+  await expect(page.getByTestId('editor2d')).toBeVisible();
+  await expect(page.getByTestId('editor2d-title')).toContainText('Vlys 60');
+  await expect(page.getByTestId('profile-check')).toContainText('Uzavřený obrys 60 × 20 mm');
+  await page.getByTestId('editor2d-done').click();
+  await expect(page.getByTestId('editor2d')).toHaveCount(0);
+});
+
+test(`${T} 2: Lišta s mezerou 0,5 mm – hláška s místem, Hotovo nezavře, Zavřít bez použití ano`, async ({
+  page,
+}) => {
+  await openProfiles(page);
+  const id = await profileId(page, 'Lišta – oprav mezeru');
+  await page.getByTestId(`profile-edit-${id}`).click();
+  await expect(page.getByTestId('profile-issue').first()).toContainText('mezera 0,5 mm');
+  await page.getByTestId('editor2d-done').click();
+  await expect(page.getByTestId('editor2d')).toBeVisible();
+  await page.getByTestId('editor2d-close-unused').click();
+  await expect(page.getByTestId('editor2d')).toHaveCount(0);
+  const points = await page.evaluate((pid) => {
+    const p = window.__bim!.model().profiles[pid]!;
+    return p.shape.kind === 'drawn' ? p.shape.contour.points.length : -1;
+  }, id);
+  expect(points).toBe(0);
+});
+
+test(`${T} 6: parametrická Trubka – čísla v knihovně, Kreslit v Editoru 2D ji převede a otevře`, async ({
+  page,
+}) => {
+  await openProfiles(page);
+  const id = await profileId(page, 'Trubka 30 × 2');
+  const d = page.getByTestId(`profile-item-${id}`).getByTestId('profile-dim-d');
+  await d.fill('40');
+  await d.press('Enter');
+  await expect(page.getByTestId(`profile-item-${id}`)).toContainText('40 × 40 mm');
+  await page.getByTestId(`profile-edit-${id}`).click();
+  await expect(page.getByTestId('editor2d')).toBeVisible();
+  await expect(page.getByTestId('profile-check')).toContainText('otvory: 1');
+});

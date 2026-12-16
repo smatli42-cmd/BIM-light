@@ -1,7 +1,7 @@
 // Stav okna Editoru 2D (ED2, příklad 1): který blok je otevřený a místo v historii při otevření. Hotovo
 // sloučí úpravy do jednoho kroku Zpět „Upravit blok“, Zahodit vrátí model do stavu při otevření (jako
 // Zrušit v režimu úprav skupiny). Model mění jen příkazy.
-import type { HistoryMark, Id } from '@bim-light/core';
+import { profileOfBlock, type HistoryMark, type Id } from '@bim-light/core';
 import { blockedByLock } from './edit-lock.ts';
 import { historyChanged, openUndoScope } from './history.ts';
 import type { Session } from './session.ts';
@@ -28,7 +28,7 @@ export function openEditor2D(s: Session, blockId: Id): boolean {
   if (!s.model.blocks?.[blockId]) return false;
   const st = states.get(s);
   if (st?.blockId === blockId) return true;
-  if (st) closeEditor2D(s, true);
+  if (st) closeEditor2D(s, true, 'try');
   const mark = openUndoScope(s, `editor2d:${blockId}`, () => editor2dBlock(s) === blockId);
   states.set(s, { blockId, mark });
   s.selection.clear();
@@ -37,10 +37,27 @@ export function openEditor2D(s: Session, blockId: Id): boolean {
   return true;
 }
 
-/** Zavře okno: ok = Hotovo (jeden krok Zpět), jinak Zahodit (vrátí stav při otevření). */
-export function closeEditor2D(s: Session, ok: boolean) {
+/**
+ * Použít profil = obrys z kresby (ED5, Rozhodl Code 47): `apply` = chyba nechá okno otevřené, `try` = zavře
+ * i s chybou (profil zůstane v předchozím tvaru), `skip` = Zavřít bez použití.
+ */
+export type ProfileClose = 'apply' | 'try' | 'skip';
+
+/**
+ * Zavře okno: ok = Hotovo (jeden krok Zpět), jinak Zahodit (vrátí stav při otevření). U bloku profilu Hotovo
+ * nejdřív spustí profile.apply v témže kroku; false = okno zůstalo otevřené (obrys má chybu).
+ */
+export function closeEditor2D(s: Session, ok: boolean, profile: ProfileClose = 'apply'): boolean {
   const st = states.get(s);
-  if (!st || blockedByLock(s)) return;
+  if (!st || blockedByLock(s)) return false;
+  const p = ok && profile !== 'skip' ? profileOfBlock(s.model, st.blockId) : null;
+  if (p) {
+    const r =
+      profile === 'apply'
+        ? s.run('profile.apply', { profileId: p.id })
+        : s.editor.execute('profile.apply', { profileId: p.id });
+    if (!r.ok && profile === 'apply') return false;
+  }
   states.delete(s);
   if (ok) s.editor.squash(st.mark, 'Upravit blok');
   else s.editor.rollback(st.mark);
@@ -48,6 +65,7 @@ export function closeEditor2D(s: Session, ok: boolean) {
   s.selection.clear();
   s.setTool('select');
   s.changed();
+  return true;
 }
 
 /** Nový symbol z Knihovny 2D a rovnou otevřít (příklad 1); vrátí id bloku. */

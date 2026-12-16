@@ -34,6 +34,14 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
+    name: 'ed5',
+    description:
+      'Editor 2D ED5: profily v Knihovně 2D (kreslený profil = blok v okně Editoru 2D, řídicí kóty, kontrola ' +
+      'obrysu), profil šatní tyče',
+    owner: 'editor-2d',
+    until: '2026-12-31',
+  },
+  {
     name: 'nabytek-atyp',
     description: 'výkres atypu skříně N2a: pohledy atypu z editoru, kóty skříní po dílcích',
     owner: 'nabytek',

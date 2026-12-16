@@ -100,4 +100,7 @@ export const CAD_ICONS = {
   'cad-dim-arc': ['M6 20a6 6 0 0 1 12 0', 'M2 20a10 10 0 0 1 20 0', 'M10 6.5q2-2 4 0'],
   // Hodnota kóty: kótovací čára s čárkami a nad ní pole s kurzorem psaní.
   'cad-dim-value': ['M3 19h18', 'M3 16v6', 'M21 16v6', 'r:6,5,12,8,1', 'M10 7.5v3'],
+  // ED5 – Profil (připomínka uživatele k A3a „to není ikona profilu“): průřez lišty s drážkou na pravé hraně
+  // a křížek bodu vložení s kroužkem (jako značka bodu vložení v okně Editoru 2D).
+  'cad-profile': ['M3 5h18v5h-6v4h6v5H3z', 'c:8.5,12,2', 'M5 12h7', 'M8.5 8.5v7'],
 } as const;

@@ -28,7 +28,7 @@ function Side({ s, b }: { s: Session; b: Block2D }) {
         <PropertiesPanel s={s} />
       </Guard>
       <Guard name="Panel bloku">
-        <BlockPanel s={s} b={b} done={(ok) => closeEditor2D(s, ok)} />
+        <BlockPanel s={s} b={b} done={(ok, skip) => closeEditor2D(s, ok, skip ? 'skip' : 'apply')} />
       </Guard>
     </aside>
   );

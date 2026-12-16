@@ -4,11 +4,14 @@ import {
   BLOCK_PURPOSE_NAMES,
   BLOCK_PURPOSES_READY,
   BLOCK_UNITS,
+  profileOfBlock,
   type Block2D,
   type BlockPurpose,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
+import { ProfileCheck } from './ProfileCheck.tsx';
+import { liveProfileCheck } from '../../session/profile-check.ts';
 
 const UNIT_NAMES: Record<(typeof BLOCK_UNITS)[number], string> = {
   paper: 'mm papíru (značka, symbol)',
@@ -66,15 +69,51 @@ function Units({ s, b }: { s: Session; b: Block2D }) {
   );
 }
 
-export function BlockPanel(p: { s: Session; b: Block2D; done: (ok: boolean) => void }) {
+/** Název bloku; u profilu přejmenuje profil (blok se přejmenuje s ním). */
+function rename(s: Session, b: Block2D, name: string) {
+  const p = profileOfBlock(s.model, b.id);
+  if (p) s.run('profile.update', { profileId: p.id, name });
+  else s.run('block.update', { blockId: b.id, name });
+}
+
+/** Hotovo / Zahodit; u profilu s chybou obrysu navíc Zavřít bez použití (ED5). */
+function Done(p: { s: Session; b: Block2D; done: (ok: boolean, skip?: boolean) => void }) {
+  const bad = liveProfileCheck(p.s.model, p.b.id)?.ok === false;
+  return (
+    <div class="ed2-done">
+      <button class="primary" data-testid="editor2d-done" onClick={() => p.done(true)}>
+        Hotovo
+      </button>
+      {bad && (
+        <button
+          data-testid="editor2d-close-unused"
+          title="Uloží kresbu, profil zůstane v předchozím tvaru"
+          onClick={() => p.done(true, true)}
+        >
+          Zavřít bez použití
+        </button>
+      )}
+      <button
+        data-testid="editor2d-discard"
+        title="Vrátí blok do stavu při otevření okna"
+        onClick={() => p.done(false)}
+      >
+        Zahodit
+      </button>
+    </div>
+  );
+}
+
+export function BlockPanel(p: { s: Session; b: Block2D; done: (ok: boolean, skip?: boolean) => void }) {
   const { s, b } = p;
+  const profile = b.purpose === 'profile';
   const items = Object.values(s.model.drafts).filter(
     (d) => d.owner.kind === 'block' && d.owner.blockId === b.id,
   ).length;
   return (
     <aside class="panel ed2-panel" data-testid="editor2d-panel">
       <div class="infobox-head">
-        <strong>Blok 2D</strong>
+        <strong>{profile ? 'Profil' : 'Blok 2D'}</strong>
         <span class="muted">{BLOCK_PURPOSE_NAMES[b.purpose]}</span>
       </div>
       <div class="pi-row">
@@ -82,27 +121,17 @@ export function BlockPanel(p: { s: Session; b: Block2D; done: (ok: boolean) => v
         <input
           data-testid="editor2d-name"
           value={b.name}
-          onChange={(e) => s.run('block.update', { blockId: b.id, name: e.currentTarget.value })}
+          onChange={(e) => rename(s, b, e.currentTarget.value)}
         />
       </div>
-      <Purpose s={s} b={b} />
-      <Units s={s} b={b} />
+      {!profile && <Purpose s={s} b={b} />}
+      {!profile && <Units s={s} b={b} />}
       <Base s={s} b={b} />
       <p class="muted" data-testid="editor2d-items">
         Položek kresby: {items}. Kóty jsou jen pomůcka okna (netisknou se).
       </p>
-      <div class="ed2-done">
-        <button class="primary" data-testid="editor2d-done" onClick={() => p.done(true)}>
-          Hotovo
-        </button>
-        <button
-          data-testid="editor2d-discard"
-          title="Vrátí blok do stavu při otevření okna"
-          onClick={() => p.done(false)}
-        >
-          Zahodit
-        </button>
-      </div>
+      <ProfileCheck s={s} b={b} />
+      <Done s={s} b={b} done={p.done} />
     </aside>
   );
 }
