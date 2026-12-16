@@ -27,13 +27,6 @@ export const MAX_FLAGS = 5;
 
 export const FLAGS: readonly FeatureFlag[] = [
   {
-    name: 'ed2b',
-    description:
-      'Editor 2D ED2b: okno à la AutoCAD (paleta, panely Hladiny a Vlastnosti), hladiny s tloušťkou, barvou a typem čáry, „Dle hladiny“, výběr typu čáry s náhledem',
-    owner: 'editor-2d',
-    until: '2026-12-31',
-  },
-  {
     name: 'nabytek-atyp',
     description: 'výkres atypu skříně N2a: pohledy atypu z editoru, kóty skříní po dílcích',
     owner: 'nabytek',

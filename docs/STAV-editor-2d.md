@@ -110,7 +110,7 @@ proto náhled, ne `auto/`.
     10 mm. F3 vypnutý vypne jen body prvků (ortho, polární úhly a F9 platí), Alt vypne vše. Zvýraznění pod
     kurzorem po opuštění plochy zhasne až dalším pohybem nebo změnou nástroje.
 
-## ED2b – Editor 2D à la AutoCAD: hladiny, Vlastnosti, typy čar s náhledem (přepínač `ed2b`, ukázka `?ukazka=ed2b`)
+## ED2b – Editor 2D à la AutoCAD: hladiny, Vlastnosti, typy čar s náhledem (schváleno 2026-12-16, zapnuto natrvalo; ukázka `?ukazka=ed2b`)
 
 Pokyn uživatele 2026-12-15 (vzor CADcraft): „celé okno a ovládání se přepne do režimu à la AutoCAD včetně
 hladin“, „pořádek v názvech čar … vidět náhled, jak čára vypadá“. Mění formát dat (`Layer.line`,

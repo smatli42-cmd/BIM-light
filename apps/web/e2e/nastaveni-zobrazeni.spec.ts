@@ -74,7 +74,8 @@ test.describe('návrh nastavení zobrazení 4: okno Nastavení zobrazení', () =
     await expect(page.getByTestId('ds-row-wall.above')).toBeVisible();
     expect(await above()).toMatchObject({ visible: true, lineType: 'dash-double-dot-fine' });
     await page.getByTestId('ds-cell-wall.above-Studie').click();
-    await page.getByTestId('ds-line-type').selectOption('dashed');
+    await page.getByTestId('ds-line-type').click();
+    await page.getByTestId('ds-line-type-opt-dashed').click();
     expect(await item(page, 'Studie', 'wall.above')).toMatchObject({ lineType: 'dashed', modified: true });
     expect((await item(page, 'Projekt', 'wall.above')).lineType).toBe('dash-double-dot-fine');
     await page.getByTestId('ds-visible').uncheck();

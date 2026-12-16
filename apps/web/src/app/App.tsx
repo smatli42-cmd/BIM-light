@@ -28,7 +28,7 @@ import { FlagsBanner } from '../ui/safe/FlagsBanner.tsx';
 import { view3d } from '../view3d/state.ts';
 import { View3DWindow } from '../view3d/View3DWindow.tsx';
 import { useTemporaryKeys } from '../ui/use-temporary-keys.ts';
-import { Editor2D } from '../ui/editor2d/Editor2D.tsx';
+import { Editor2DCad } from '../ui/editor2d/Editor2DCad.tsx';
 import { useEditor2DBlock } from '../ui/editor2d/use-editor2d.ts';
 
 /** Okna pohledů vedle sebe (koncepce rozhraní, část 2 E); 3D okno vpravo vedle nich. */
@@ -69,7 +69,7 @@ function Workspace({ s, controller }: { s: Session; controller: Controller }) {
   if (blockId)
     return (
       <Guard name="Editor 2D">
-        <Editor2D s={s} blockId={blockId} />
+        <Editor2DCad s={s} blockId={blockId} />
       </Guard>
     );
   return (

@@ -1,9 +1,8 @@
 // Barva a typ čáry kót (STAV-interier 4, pokyn uživatele 2026-12-12 „vlastni kotovaci styl vcetne barvy
 // kot“). Barva null = z grafiky stylu (kategorie kót, u kót skříně položka Kóty
 // skříně); typ čáry null = plná. Zakončení zůstává plné.
-import { flag } from '../../flags.ts';
 import { LineTypePicker } from '../line-pick/LinePickers.tsx';
-import { LINE_TYPE_LIBRARY, LINE_TYPES, type DimensionSettings, type LineType } from '@bim-light/core';
+import { type DimensionSettings, type LineType } from '@bim-light/core';
 
 type Dim = DimensionSettings;
 type P = {
@@ -12,9 +11,9 @@ type P = {
   onSet: (p: Partial<Dim>) => void;
 };
 
-/** Typ čáry kót; s ed2b výběr s náhledem (ED2b), jinak seznam. */
+/** Typ čáry kót: výběr s náhledem (ED2b). */
 function LineTypeRow({ dim, labels, onSet }: P) {
-  return flag('ed2b') ? (
+  return (
     <div class="dim-row">
       {labels.lineType}
       <LineTypePicker
@@ -24,22 +23,6 @@ function LineTypeRow({ dim, labels, onSet }: P) {
         on={(t) => onSet({ lineType: t === 'solid' ? null : (t as LineType) })}
       />
     </div>
-  ) : (
-    <label class="dim-row">
-      {labels.lineType}
-      <select
-        data-testid="dim-lineType"
-        value={dim.lineType ?? ''}
-        onChange={(e) => onSet({ lineType: (e.currentTarget.value || null) as LineType | null })}
-      >
-        <option value="">plná</option>
-        {LINE_TYPES.filter((t) => t !== 'solid').map((t) => (
-          <option key={t} value={t}>
-            {LINE_TYPE_LIBRARY[t].name}
-          </option>
-        ))}
-      </select>
-    </label>
   );
 }
 

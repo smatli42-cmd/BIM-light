@@ -41,59 +41,6 @@ export function WidthSwatch({ width, color }: { width: number | null; color: str
   );
 }
 
-/** Tloušťka v mm (seznam s náhledem) a barva (paleta + vlastní). */
-export function LineLookFields(p: {
-  s: Session;
-  pen: number | null;
-  color: string | null;
-  prefix: string;
-  on: (patch: { pen?: number | null; color?: string | null }) => void;
-}) {
-  const pens = p.s.model.display.penTable.pens.map((x) => x.pen);
-  const w = p.pen === null ? null : widthOf(p.s, p.pen);
-  return (
-    <>
-      <label>
-        Tloušťka
-        <select
-          data-testid={`${p.prefix}-width`}
-          value={p.pen === null ? '' : String(p.pen)}
-          onChange={(e) => p.on({ pen: e.currentTarget.value ? Number(e.currentTarget.value) : null })}
-        >
-          {pens.map((n) => (
-            <option key={n} value={n}>
-              {mm(widthOf(p.s, n))}
-            </option>
-          ))}
-          <option value="">Podle stylu</option>
-        </select>
-        <WidthSwatch width={w} color={p.color} />
-      </label>
-      <div class="line-palette" role="group" aria-label="Barva čáry" data-testid={`${p.prefix}-palette`}>
-        {LINE_PALETTE.map((c) => (
-          <button
-            key={c.name}
-            type="button"
-            class={`swatch${p.color === c.color ? ' on' : ''}`}
-            title={c.name}
-            aria-pressed={p.color === c.color}
-            data-testid={`${p.prefix}-color-${c.color ?? 'auto'}`}
-            style={{ background: c.color ?? 'linear-gradient(135deg, #000 50%, #fff 50%)' }}
-            onClick={() => p.on({ color: c.color })}
-          />
-        ))}
-        <input
-          type="color"
-          title="Vlastní barva"
-          data-testid={`${p.prefix}-color-own`}
-          value={p.color ?? '#000000'}
-          onChange={(e) => p.on({ color: e.currentTarget.value })}
-        />
-      </div>
-    </>
-  );
-}
-
 /** Role čáry v bloku (volitelná pomůcka; prázdné = bez role). */
 export function RoleField(p: { role: DraftRole | undefined; on: (role: DraftRole | null) => void }) {
   return (

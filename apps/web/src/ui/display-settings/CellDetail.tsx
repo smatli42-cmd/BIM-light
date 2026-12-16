@@ -2,11 +2,9 @@
 // volby položky, řádek „proč“ (patro a zdroj, základ 11) a Obnovit výchozí. Pole se řídí popisem položky
 // v katalogu – položka bez čáry má jen viditelnost a volby. Režim Jednoduché ukáže jen viditelnost a volby;
 // sloupec podrobnosti (tovární hodnoty) je jen ke čtení.
-import { flag } from '../../flags.ts';
 import { LineTypePicker } from '../line-pick/LinePickers.tsx';
-import { LINE_TYPES, PEN_REFS, lineTypeDef, penRefName, type PenRef, type Reason } from '@bim-light/core';
+import { PEN_REFS, lineTypeDef, penRefName, type PenRef, type Reason } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
-import { LineTypeSwatch } from '../LineTypeSwatch.tsx';
 import { resetRowInStyles, setCell, type CellPatch } from './actions.ts';
 import { ColorField, OptionFields } from './ItemFields.tsx';
 import { displayUi } from './state.ts';
@@ -65,48 +63,27 @@ function PenField({ s, row, column, cell }: Props) {
 
 function LineTypeField({ s, row, column, cell }: Props) {
   const meaning = row.kind === 'meaning';
-  if (flag('ed2b'))
-    return (
-      <div class="dim-row">
-        Typ čáry
-        <LineTypePicker<string>
-          value={meaning ? cell.lineType : (cell.stored.lineType ?? null)}
-          testid="ds-line-type"
-          nullLabel={meaning ? null : `výchozí (${lineTypeText(cell.lineType)})`}
-          extra={meaning ? [{ value: 'element', label: 'typ čáry prvku' }] : []}
-          disabled={!column.editable}
-          on={(t) => setCell(s, column, row, { lineType: t })}
-        />
-      </div>
-    );
   return (
-    <label class="dim-row">
+    <div class="dim-row">
       Typ čáry
-      <select
-        data-testid="ds-line-type"
+      <LineTypePicker<string>
+        value={meaning ? cell.lineType : (cell.stored.lineType ?? null)}
+        testid="ds-line-type"
+        nullLabel={meaning ? null : `výchozí (${lineTypeText(cell.lineType)})`}
+        extra={meaning ? [{ value: 'element', label: 'typ čáry prvku' }] : []}
         disabled={!column.editable}
-        value={meaning ? cell.lineType : (cell.stored.lineType ?? '')}
-        onChange={(e) => setCell(s, column, row, { lineType: e.currentTarget.value || null })}
-      >
-        {!meaning && <option value="">výchozí ({lineTypeText(cell.lineType)})</option>}
-        {meaning && <option value="element">typ čáry prvku</option>}
-        {LINE_TYPES.map((t) => (
-          <option value={t}>{lineTypeDef(t).name}</option>
-        ))}
-      </select>
-    </label>
+        on={(t) => setCell(s, column, row, { lineType: t })}
+      />
+    </div>
   );
 }
 
 function LineFields(p: Props) {
-  const { row, cell } = p;
+  const { row } = p;
   return (
     <>
       <PenField {...p} />
       <LineTypeField {...p} />
-      {cell.lineType !== 'element' && !flag('ed2b') && (
-        <LineTypeSwatch lineType={cell.lineType} width={160} />
-      )}
       {row.kind === 'item' && <ColorField {...p} />}
     </>
   );

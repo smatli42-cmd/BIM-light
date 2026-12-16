@@ -40,9 +40,9 @@ Zkus [scénu Editoru 2D](ukazka:ed2).
 3. V půdorysu nakreslenou recepci vyber › info box › **Vytvořit blok z výběru** › klikni bod vložení:
    vznikne symbol v Knihovně 2D, kresba v půdorysu zůstane (vkládání symbolů přijde později).
 
-## Hladiny a Vlastnosti (přepínač ed2b)
+## Hladiny a Vlastnosti
 
-S přepínačem `?flags=ed2b` je okno uspořádané jako AutoCAD (ukázka `?ukazka=ed2b`, Knihovna 2D › Sloup):
+Okno je uspořádané jako AutoCAD (ukázka `?ukazka=ed2b`, Knihovna 2D › Sloup):
 
 - **Vlevo paleta** se skupinami Kreslit, Šrafy, Blok, Upravit, Text, Kóta; skupinu sbalíš klikem na název.
 - **Hladiny** vpravo nahoře = skupiny anotací (stejné jako ve stromu vrstev). Každá může mít **tloušťku,

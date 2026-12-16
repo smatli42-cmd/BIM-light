@@ -2,7 +2,6 @@
 // rastru, F10 polární úhly, F11 vodítka (stejné volby obrazovky jako v celém programu) a Skutečná tloušťka čar
 // (vypnutá = vlasové čáry, 4.6). Vpravo přiblížení v px/mm.
 import { FKeyToggles } from '../bottom/FKeyToggles.tsx';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { setScreen } from '../bottom/groups.tsx';
 import type { Editor2DInput } from '../../interaction/editor2d/host.ts';
@@ -19,7 +18,7 @@ export function StatusBar({ s, h }: { s: Session; h: Editor2DInput | null }) {
         title="Skutečná tloušťka čar (vypnuto = vlasové čáry)"
         onClick={() => setScreen(s, { trueWeight: !s.screen.trueWeight })}
       >
-        {flag('ed2b') ? 'Tloušťky čar' : 'Skutečná tloušťka'}
+        Tloušťky čar
       </button>
       <span class="muted ed2-zoom" data-testid="editor2d-zoom">
         {zoom >= 1 ? zoom.toFixed(1) : zoom.toFixed(3)} px/mm

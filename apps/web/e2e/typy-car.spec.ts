@@ -58,10 +58,13 @@ test('scéna ?ukazka=typy-car: všechny typy čar; výběr čáry – typ ze sez
   await page.evaluate(() => window.__bim!.setView(0.05, 600, 700));
   // Druhá čára odshora (y = 5 500 + 600) je čárkovaná.
   await clickAt(page, 3000, 6100);
-  const select = page.getByTestId('draft-linetype');
-  await expect(select).toHaveValue('dashed');
-  // Všechny typy + volba „Dle hladiny“ (ED2b, Rozhodl Code 28).
-  expect(await select.locator('option').count()).toBe(types.length + 1);
-  await select.selectOption('dash-double-dot');
-  await expect(page.getByTestId('line-type-swatch')).toHaveAttribute('data-line-type', 'dash-double-dot');
+  // Výběr s náhledem (ED2b): u každého typu náhled, navíc volba „Dle hladiny“.
+  const pick = page.getByTestId('draft-linetype');
+  await expect(pick).toHaveAttribute('data-value', 'dashed');
+  await pick.click();
+  const list = page.getByTestId('draft-linetype-list');
+  await expect(list.getByTestId('line-type-swatch')).toHaveCount(types.length);
+  await expect(page.getByTestId('draft-linetype-opt-by-layer')).toBeVisible();
+  await list.getByTestId('draft-linetype-opt-dash-double-dot').click();
+  await expect(pick).toHaveAttribute('data-value', 'dash-double-dot');
 });
