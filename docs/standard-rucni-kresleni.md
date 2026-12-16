@@ -223,6 +223,19 @@ z registru (základ 6), takže stejný výsledek dá AI jedním příkazem.
   napsaná do příkazového řádku, když nástroj čeká na bod, platí jen pro příští klik (i s vypnutým F3).
 - AI: nástroj mostu `app.osnap` (stejná změna jako seznam). Hlídá `snap/osnap.test.ts`, e2e `osnap.spec.ts`.
 
+### 2.20 Kóta 2D po vzoru AutoCAD DIM (připomínka uživatele 2026-12-16; návrh, čeká na potvrzení)
+- Vzor: AutoCAD chytrý příkaz **DIM** (2016+) a DIMALIGNED / DIMLINEAR, Revit Zarovnaná kóta (vybírá čáry,
+  ne body), Archicad Lineární kóta (body, směr kótovací čáry podle tahu). Kóta se kótuje **podle toho, na co
+  klikneš**: chycený bod (úchop konec, střed…) = bod; klik na čáru mimo úchop = **čára** (celá, navázaná).
+- **Dva body** → vzdálenost bodů; kótovací čára rovnoběžná se spojnicí (DIMALIGNED).
+- **Jedna čára** (najetí ukáže náhled, klik, pak umístění; nebo Enter v prvním kroku a výběr) → její délka.
+  Oblouk → délka oblouku, kružnice → průměr (jako DIM při najetí).
+- **Dvě rovnoběžné čáry** (odchylka do 0,5°) → **kolmá vzdálenost mezi nimi**; kótovací čára kolmo
+  na čáry, vynášecí čáry vyjdou z obou čar v místě kurzoru (AutoCAD DIM, Revit). Bod + čára → kolmá
+  vzdálenost bodu od čáry. **Dvě nerovnoběžné čáry** → úhlová kóta (AutoCAD DIM).
+- **Umístění tahem myši** s živým náhledem; kótovací čára drží kótovaný směr a jen se odsouvá (offset),
+  při tahu přes konec kóty se vynášecí čáry prodlouží. Kóta zůstane navázaná: posun čáry změní hodnotu.
+
 ## 3. Jak plocha schopnosti dostane
 
 Plocha **nic z části 2 neprogramuje sama**. Dodá jen:
