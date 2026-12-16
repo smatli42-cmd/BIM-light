@@ -155,3 +155,4 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 | ED2b-2 | nízký | A | Náhled kreslené čáry v řezu a na papíře (`ui/section/section-draft.ts`, `ui/sheet/paper-overlay.ts`) má `annotationLayerId: ''` – ukazuje vzhled bez hladiny, ne ten, který čára po dokončení dostane. |
 | ED2b-3 | nízký | A | Barva hladiny i kresby se neověřuje na tvar `#rrggbb` (`commands/view/annotation-layers.ts`, `PROP_FIELDS.color`). |
 | ED2b-4 | nízký | B | Bez přepínače ed2b má starý výběr typu čáry volbu „Dle hladiny“ – nutná kvůli datům s `lineType: null`; zmizí se zapnutím ed2b. |
+| ED5-1 | nízký | B | Kóta poloměru samostatného oblouku v profilu, na který navazuje čára jen z jedné strany, změní jen poloměr – obrys se přeruší a hlásí ho až kontrola (`profile/drive.ts`, Rozhodl Code 50). |

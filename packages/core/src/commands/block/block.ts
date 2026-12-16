@@ -63,6 +63,8 @@ export const blockUpdate = defineCommand<{
     const b = blockOf2D(model, p.blockId);
     if (p.purpose && p.purpose !== b.purpose) notProfile(model, b, 'účel nejde změnit');
     if (p.units && p.units !== b.units) notProfile(model, b, 'kreslí se v mm modelu');
+    if (p.name !== undefined && p.name.trim() !== b.name)
+      notProfile(model, b, 'přejmenuj profil (profile.update)');
     const name = p.name?.trim();
     const renamed = name && name !== b.name ? { name: freeBlockName(model, name) } : {};
     const rest = Object.fromEntries(

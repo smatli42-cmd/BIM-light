@@ -10,7 +10,7 @@ import { PROFILE_TEMPLATES, profileTemplate, templateRef } from '../../profile/t
 import type { Contour, ProfileDef, ProfileForm } from '../../profile/types.ts';
 import type { Model } from '../../model/types.ts';
 import { duplicateBlock, removeBlock } from '../block/block.ts';
-import { blockOf2D, putBlock2D } from '../block/shared.ts';
+import { blockOf2D, freeBlockName, putBlock2D } from '../block/shared.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import {
@@ -153,7 +153,7 @@ export const profileUpdate = defineCommand<{
     if (old.shape.kind === 'drawn') {
       const blockId = old.shape.blockId;
       const b = blockOf2D(m, blockId);
-      if (next.name !== old.name) m = putBlock2D(m, { ...b, name: next.name });
+      if (next.name !== old.name) m = putBlock2D(m, { ...b, name: freeBlockName(m, next.name) });
       if (p.contour) {
         const c = normalizeContour(contourIn(p.contour));
         m = drawContour(m, blockId, c, ctx);

@@ -8,6 +8,7 @@ import { dist, dot, mul, sub, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { paperDrafts } from '../sheet/paper-drafts.ts';
+import { outlineShapes } from './from-drafts.ts';
 
 const EPS = 1e-6;
 
@@ -36,7 +37,10 @@ export function profileStretch(
   const delta = (value - Math.abs(now)) * side;
   const inside = (p: Vec2) => (dot(p, u) - mid) * sign >= -EPS;
   const items = paperDrafts(m, 'block', blockId);
-  const coords = items.flatMap((d) => shapeVertices(d.shape)).map((p) => (dot(p, u) - mid) * sign);
+  // Převrácení hlídá jen obrys (čáry, oblouky, kružnice, křivky) – kóty a texty vedle tvaru ne.
+  const coords = outlineShapes(items)
+    .flatMap((sh) => shapeVertices(sh))
+    .map((p) => (dot(p, u) - mid) * sign);
   const moved = coords.filter((x) => x >= -EPS);
   const fixed = coords.filter((x) => x < -EPS);
   if (Math.min(...moved) + delta * side <= Math.max(-Infinity, ...fixed) + EPS)
