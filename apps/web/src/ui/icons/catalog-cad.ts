@@ -1,0 +1,40 @@
+// Katalog sady CAD (paths-cad.ts; vyčleněno z catalog.ts): skupina a kde je ikona použitá.
+import type { IconGroup } from './catalog.ts';
+import type { CAD_ICONS } from './paths-cad.ts';
+
+export const CAD_ICON_CATALOG: Record<keyof typeof CAD_ICONS, readonly [IconGroup, string]> = {
+  // úpravy 2D kresby na všech plochách (ED1) a paleta Editoru 2D (ED2).
+  'cad-offset': ['upravy', 'Úpravy 2D kresby – Odsadit'],
+  'cad-fillet': ['upravy', 'Úpravy 2D kresby – Zaoblit'],
+  'cad-chamfer': ['upravy', 'Úpravy 2D kresby – Zkosit'],
+  'cad-trim': ['upravy', 'Úpravy 2D kresby – Oříznout (sada pro Editor 2D)'],
+  'cad-extend': ['upravy', 'Úpravy 2D kresby – Prodloužit (sada pro Editor 2D)'],
+  'cad-break': ['upravy', 'Úpravy 2D kresby – Rozdělit'],
+  'cad-join': ['upravy', 'Úpravy 2D kresby – Spojit'],
+  'cad-explode': ['upravy', 'Úpravy 2D kresby – Rozložit'],
+  'cad-rotate': ['upravy', 'Úpravy 2D kresby – Otočit'],
+  'cad-scale': ['upravy', 'Úpravy 2D kresby – Měřítko'],
+  'cad-stretch': ['upravy', 'Úpravy 2D kresby – Protáhnout'],
+  'cad-array-polar': ['upravy', 'Úpravy 2D kresby – Polární pole'],
+  'cad-array-grid': ['upravy', 'Úpravy 2D kresby – Obdélníkové pole'],
+  'cad-match': ['upravy', 'Úpravy 2D kresby – Kopírovat vlastnosti'],
+  'cad-measure': ['upravy', 'Úpravy 2D kresby – Měřit'],
+  'cad-layers': ['upravy', 'Editor 2D – Hladiny'],
+  'cad-base-point': ['upravy', 'Editor 2D – Bod vložení bloku'],
+  'cad-arc-tangent': ['prvky', 'Kreslení 2D (ED3) – Tečný oblouk'],
+  'cad-circle-ttr': ['prvky', 'Kreslení 2D (ED3) – Kružnice TTR'],
+  'cad-line-tt': ['prvky', 'Kreslení 2D (ED3) – Tečna ke dvěma kružnicím'],
+  'cad-polygon': ['prvky', 'Kreslení 2D (ED3) – Mnohoúhelník'],
+  'cad-ellipse': ['prvky', 'Kreslení 2D (ED3) – Elipsa'],
+  'cad-spline': ['prvky', 'Kreslení 2D (ED3) – Volná křivka'],
+  'cad-hatch-pick': ['prvky', 'Kreslení 2D (ED3) – Šrafa klikem do oblasti'],
+  'cad-move': ['upravy', 'Úpravy 2D kresby – Přesunout (ED3)'],
+  'cad-copy': ['upravy', 'Úpravy 2D kresby – Kopírovat (ED3)'],
+  'cad-mirror': ['upravy', 'Úpravy 2D kresby – Zrcadlit (ED3)'],
+  'cad-dim-aligned': ['prvky', 'Kóty 2D (ED4) – Zarovnaná'],
+  'cad-dim-radius': ['prvky', 'Kóty 2D (ED4) – Poloměr'],
+  'cad-dim-diameter': ['prvky', 'Kóty 2D (ED4) – Průměr'],
+  'cad-dim-angle': ['prvky', 'Kóty 2D (ED4) – Úhel'],
+  'cad-dim-arc': ['prvky', 'Kóty 2D (ED4) – Délka oblouku'],
+  'cad-dim-value': ['prvky', 'Kóty 2D (ED4) – Hodnota kóty (tvar se změní)'],
+};
