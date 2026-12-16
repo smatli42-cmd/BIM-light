@@ -235,6 +235,11 @@ z registru (základ 6), takže stejný výsledek dá AI jedním příkazem.
   vzdálenost bodu od čáry. **Dvě nerovnoběžné čáry** → úhlová kóta (AutoCAD DIM).
 - **Umístění tahem myši** s živým náhledem; kótovací čára drží kótovaný směr a jen se odsouvá (offset),
   při tahu přes konec kóty se vynášecí čáry prodlouží. Kóta zůstane navázaná: posun čáry změní hodnotu.
+- **Příklad (obrázek uživatele 2026-12-16):** vodorovné čáry A (0,0)–(6000,0) a B (2000,−3000)–(8000,−3000).
+  Klik na A v (2000,0) a na B u levého konce (2100,−3000), poloha (4000,−1500) → **svislá kóta 3000**,
+  vynášecí čáry svisle z obou čar v x = 4000, ne šikmá kóta 3001,7 mezi kliknutými body. Testy: jádro
+  `scenario-editor-2d-ed34-vazby.test.ts` („standard-rucni-kresleni 2.20: dvě rovnoběžné čáry → kolmá
+  vzdálenost“, i posun čáry B o 500 dolů → 3500) a e2e `kresba-2d.spec.ts` (stejné kliky myší).
 
 ## 3. Jak plocha schopnosti dostane
 
