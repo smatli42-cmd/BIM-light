@@ -1,7 +1,9 @@
 // Prodloužit a Oříznout pro 2D kresbu (AutoCAD EXTEND / TRIM v rychlém režimu, Archicad Upravit k hraně):
 // čára, oblouk, řetězová čára se prodlouží koncem k nejbližší hranici; oříznutí odstraní část mezi
 // nejbližšími průsečíky kolem kliknutí (kružnice → oblouk, uzavřená řetězová čára → otevřená, střed čáry →
-// dvě čáry). Hranice: líce stěn, osy trámů a ostatní 2D kresba téhož vlastníka. Šrafa se jen přetvaruje úchyty.
+// dvě čáry). Vrchol řetězové čáry řez zastaví – zmizí jen kus úseku pod kurzorem (připomínka uživatele
+// 2026-12-16); prvek bez průsečíku se smaže celý (AutoCAD 2021+). Hranice: líce stěn, osy trámů a ostatní 2D
+// kresba téhož vlastníka. Šrafa se jen přetvaruje úchyty.
 import {
   arcData,
   nearestOnPath,
@@ -39,6 +41,18 @@ export function draftNearerEnd(s: DraftShape, at: Vec2): PathEnd {
 export function draftExtendHit(s: DraftShape, end: PathEnd, bounds: readonly Boundary[]): ExtendHit | null {
   const seg = endSegment(s, end);
   return seg ? extendHit(seg, end, bounds) : null;
+}
+
+/** Nový kus prodloužení: od dosavadního konce `end` k bodu `to` (náhled nástroje Prodloužit). */
+export function draftExtendPiece(s: DraftShape, end: PathEnd, to: Vec2): DraftShape | null {
+  const before = endSegment(s, end);
+  const after = endSegment(withDraftEnd(s, end, to), end);
+  if (!before || !after) return null;
+  const l0 = pathLength(before);
+  const l1 = pathLength(after);
+  if (l1 - l0 < 1e-6) return null;
+  const u = end === 'end' ? [l0 / l1, 1] : [0, (l1 - l0) / l1];
+  return shapeOfChain([subSegment(after, u[0] as number, u[1] as number)]);
 }
 
 /** Oblouk se stejným středem s novým koncovým bodem (bulge podle nového středového úhlu). */
@@ -158,8 +172,27 @@ function cutStations(segs: readonly Path[], bounds: readonly Boundary[]): number
 
 export type DraftTrim =
   | { readonly mode: 'none' }
-  /** pieces = tvary, které zůstanou (první nahradí původní položku, druhý je nová položka). */
-  | { readonly mode: 'start' | 'end' | 'middle' | 'open'; readonly pieces: readonly DraftShape[] };
+  /**
+   * pieces = tvary, které zůstanou (první nahradí původní položku, druhý je nová položka; 'delete' = žádný);
+   * removed = odstraněný kus (náhled nástroje zvýrazní jen jeho).
+   */
+  | {
+      readonly mode: 'start' | 'end' | 'middle' | 'open' | 'delete';
+      readonly pieces: readonly DraftShape[];
+      readonly removed: readonly DraftShape[];
+    };
+
+/** Staničení vrcholů řetězové čáry (u otevřené jen vnitřní, u uzavřené i začátek). */
+function vertexStations(s: DraftShape, segs: readonly Path[], closed: boolean): number[] {
+  if (s.kind !== 'polyline') return [];
+  const out: number[] = closed ? [0] : [];
+  let c = 0;
+  for (const seg of segs.slice(0, -1)) out.push((c += pathLength(seg)));
+  return out;
+}
+
+const chainOf = (segs: readonly Path[], t0: number, t1: number) =>
+  [shapeOfChain(subChain(segs, t0, t1))].filter((x): x is DraftShape => !!x);
 
 /** Oříznutí tvaru v místě kliknutí `at` (bod na části, která se odstraní). */
 export function draftTrim(s: DraftShape, at: Vec2, bounds: readonly Boundary[]): DraftTrim {
@@ -168,10 +201,14 @@ export function draftTrim(s: DraftShape, at: Vec2, bounds: readonly Boundary[]):
   const closed = s.kind === 'circle' || (s.kind === 'polyline' && s.path.closed);
   const segs = shapeSegments(s);
   const total = segs.reduce((sum, p) => sum + pathLength(p), 0);
-  const cuts = cutStations(segs, bounds).filter((x) => closed || (x > TOL && x < total - TOL));
+  const hits = cutStations(segs, bounds).filter((x) => closed || (x > TOL && x < total - TOL));
+  const cuts = [...new Set([...hits, ...vertexStations(s, segs, closed)])].sort((a, b) => a - b);
+  // Bez průsečíku i vrcholu uvnitř délky (dotyk jen konci) se prvek smaže celý (AutoCAD 2021+, rychlý režim).
+  if (cuts.length === 0 || (s.kind === 'circle' && hits.length < 2))
+    return { mode: 'delete', pieces: [], removed: [s] };
   const sc = clickStation(segs, at);
   if (closed) {
-    if (cuts.length < 2) return { mode: 'none' };
+    if (cuts.length < 2) return { mode: 'delete', pieces: [], removed: [s] };
     const after = cuts.find((x) => x > sc) ?? (cuts[0] as number) + total;
     const before = [...cuts].reverse().find((x) => x < sc) ?? (cuts[cuts.length - 1] as number) - total;
     const twice = [...segs, ...segs];
@@ -180,18 +217,20 @@ export function draftTrim(s: DraftShape, at: Vec2, bounds: readonly Boundary[]):
     const from = wrapped ? after - total : after;
     const to = before < 0 ? before + total : wrapped ? before : before + total;
     const piece = shapeOfChain(subChain(twice, from, to));
-    return piece ? { mode: 'open', pieces: [piece] } : { mode: 'none' };
+    const r0 = before < 0 ? before + total : before;
+    const removed = chainOf(twice, r0, r0 + after - before);
+    return piece ? { mode: 'open', pieces: [piece], removed } : { mode: 'none' };
   }
   const before = [...cuts].reverse().find((x) => x < sc);
   const after = cuts.find((x) => x > sc);
-  if (before === undefined && after === undefined) return { mode: 'none' };
+  if (before === undefined && after === undefined) return { mode: 'delete', pieces: [], removed: [s] };
   const keep = [
-    before !== undefined ? shapeOfChain(subChain(segs, 0, before)) : null,
-    after !== undefined ? shapeOfChain(subChain(segs, after, total)) : null,
-  ].filter((x): x is DraftShape => !!x);
+    ...(before !== undefined ? chainOf(segs, 0, before) : []),
+    ...(after !== undefined ? chainOf(segs, after, total) : []),
+  ];
   const mode =
     before !== undefined && after !== undefined ? 'middle' : before !== undefined ? 'end' : 'start';
-  return { mode, pieces: keep };
+  return { mode, pieces: keep, removed: chainOf(segs, before ?? 0, after ?? total) };
 }
 
 function clickStation(segs: readonly Path[], at: Vec2): number {

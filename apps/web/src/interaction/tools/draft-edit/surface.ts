@@ -7,6 +7,7 @@ import type { KeyInfo, TrackerField } from '../../types.ts';
 import { DraftEditEngine, type EditHost } from './engine.ts';
 import { changedDrafts, editLines } from './paint.ts';
 import { isDraftEditTool } from './toolset.ts';
+import { trimMarks, withMarks } from './trim-marks.ts';
 
 /** Plocha, na které se naposledy hýbala myš s úpravou (nápověda ve spodní liště patří jí, ne půdorysu). */
 let active: (() => string | null) | null = null;
@@ -103,11 +104,12 @@ export class SurfaceEdit {
   } | null {
     const t = this.tool;
     if (!t) return this.rolloverPreview();
-    const changed = changedDrafts(this.s.model, t.preview());
     const marked = t.marked().flatMap((id) => this.s.model.drafts[id] ?? []);
+    // Oříznout / Prodloužit: zvýrazní se jen kus, který zmizí nebo přibude (trim-marks.ts).
+    const marks = trimMarks(this.s, t.pending());
     return {
-      marked,
-      drafts: changed,
+      marked: marks ? withMarks(marked, t.hover, marks) : marked,
+      drafts: marks ? [] : changedDrafts(this.s.model, t.preview()),
       markers: t.inputs.map((i) => i.point),
       lines: editLines(t),
       cur: t.cur,

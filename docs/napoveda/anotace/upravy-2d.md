@@ -25,8 +25,9 @@ Esc vrátí krok, Ctrl+Z vrátí celou úpravu (jeden krok). Zamčená kresba se
 
 ## Nástroje
 
-- **Oříznout** (TR) – klik na kus čáry, který má zmizet; odřízne se po nejbližší průsečíky. Hranice jsou
-  všechny čáry, nebo jen ty vybrané předem. **Prodloužit** (EX) – klik u konce čáry ji protáhne k nejbližší
+- **Oříznout** (TR) – klik na kus čáry, který má zmizet; odřízne se po nejbližší průsečíky (u řetězové čáry
+  a obdélníku nejdál po vrchol). Při najetí se zvýrazní jen ten kus. Čára, kterou nic neprotíná (dotýká se
+  jiných jen konci), se smaže celá. Hranice jsou všechny čáry, nebo jen ty vybrané předem. **Prodloužit** (EX) – klik u konce čáry ji protáhne k nejbližší
   hranici. Se Shiftem dělá každý z nich ten druhý (jako v AutoCADu).
 - **Odsadit** – klik na čáru, pak táhni na stranu (vzdálenost podle kurzoru); klik nebo číslo + Enter.
   Řetězová čára se odsadí celá, rohy zůstanou ostré.

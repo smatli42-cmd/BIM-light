@@ -233,6 +233,11 @@ Předpokládám, že časem bude sofistikovanější nastavení přichytávání
     lišta výkresu), tvář = naposledy použitý nástroj. Nevejde-li se paleta na výšku, přejde do dvou sloupců
     (Archicad Toolbox); druhý sloupec si bere šířku z info boxu, výkres zůstane stejně široký. V okně nižším
     než 800 px (notebook) zůstane jeden sloupec s rolováním. Celková revize ovládání je na později.
+59. **Oříznout po kusech (připomínka 2026-12-16)**: vrchol řetězové čáry řez zastaví – zmizí jen kus úseku pod
+    kurzorem mezi nejbližšími průsečíky nebo vrcholy; otevřená řetězová čára se rozpadne na dvě, uzavřená se
+    otevře. AutoCAD by u řetězové čáry řezal až k průsečíkům přes vrcholy; uživatel ale chce odstranit jen jednu
+    čáru (jako po Rozložit). Prvek bez průsečíku uvnitř délky (dotyk jen konci) se smaže celý (AutoCAD 2021+).
+    Náhled zvýrazní jen kus, který zmizí (u Prodloužit jen nový kus). Ikona Kóty 2D = lineární kóta (DIMLINEAR).
 
 ## ED5 – Profil v Editoru 2D (schváleno a zapnuto 2026-12-16, ukázka `?ukazka=ed5`)
 

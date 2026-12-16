@@ -132,6 +132,28 @@ describe('AI scénář: 2D kresba (základ 22)', () => {
     expect(c.get(free).vertices[1]?.x).toBeGreaterThan(5500);
   });
 
+  it('připomínka uživatele 2026-12-16 / TR: úsek obdélníku po kusech, čára dotčená jen konci se smaže', () => {
+    const c = setup();
+    const r = c.create({ kind: 'polyline', path: rect(0, 0, 4000, 1000) });
+    c.line({ x: 1000, y: -1000 }, { x: 1000, y: 2000 });
+    const t = c.ai.call<{ mode: string; removed: unknown[] }>('element.trimTarget', {
+      elementId: r,
+      point: { x: 500, y: 1000 },
+    });
+    expect(t).toMatchObject({ mode: 'open' });
+    expect(t.removed).toHaveLength(1);
+    c.ai.call('element.trim', { elementId: r, point: { x: 500, y: 1000 } });
+    expect(c.get(r).length).toBeCloseTo(10000 - 1000, 0);
+    const v = c.line({ x: 6000, y: 0 }, { x: 6000, y: 1000 });
+    c.line({ x: 5000, y: 0 }, { x: 7000, y: 0 });
+    c.line({ x: 5000, y: 1000 }, { x: 7000, y: 1000 });
+    expect(
+      c.ai.call<{ mode: string }>('element.trimTarget', { elementId: v, point: { x: 6000, y: 500 } }).mode,
+    ).toBe('delete');
+    c.ai.call('element.trim', { elementId: v, point: { x: 6000, y: 500 } });
+    expect(c.list().find((x) => x.id === v)).toBeUndefined();
+  });
+
   it('pravidla-interakce / oříznout: kružnice se dvěma řeznými čarami dá oblouk', () => {
     const c = setup();
     const k = c.create({ kind: 'circle', center: { x: 0, y: 0 }, radius: 1000 });

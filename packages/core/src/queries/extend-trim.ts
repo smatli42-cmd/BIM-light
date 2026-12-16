@@ -9,6 +9,7 @@ import { wallExtendHit, wallTrimPlan } from '../commands/wall/extend-trim.ts';
 import type { Model } from '../model/types.ts';
 import { defineQuery } from './types.ts';
 import { draftExtendTarget, draftTrimPlan } from '../commands/draft/extend-trim.ts';
+import { draftExtendPiece } from '../drafting/trim.ts';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const pt = (p: Vec2) => ({ x: r1(p.x), y: r1(p.y) });
@@ -26,7 +27,7 @@ export const elementExtendTarget = defineQuery<
   label: 'Kam se prodlouží',
   description:
     'Kam by element.extend prodloužil konec stěny nebo trámu: end (konec), targetId (hranice), point (nový ' +
-    'konec, mm), distance (o kolik, mm). null = prodloužení nic neprotne. Konec = end, nebo bližší k point.',
+    'konec, mm), distance (o kolik, mm); u 2D kresby added = nový kus. null = prodloužení nic neprotne. Konec = end, nebo bližší k point.',
   group: 'Úpravy',
   params: S.object(
     { elementId: S.id, end: S.enumOf(['start', 'end'], 'konec'), point: S.point, boundaryIds: IDS },
@@ -43,7 +44,11 @@ export const elementExtendTarget = defineQuery<
         : el?.category === 'beam'
           ? beamExtendHit(m, el, pick, p.boundaryIds)
           : null;
-    return hit && { end: hit.end, targetId: hit.targetId, point: pt(hit.point), distance: r1(hit.distance) };
+    if (!hit) return null;
+    const out = { end: hit.end, targetId: hit.targetId, point: pt(hit.point), distance: r1(hit.distance) };
+    // 2D kresba: nový kus (náhled nástroje Prodloužit zvýrazní jen jeho).
+    const added = draft ? draftExtendPiece(draft.shape, hit.end, hit.point) : null;
+    return added ? { ...out, added } : out;
   },
 });
 
@@ -52,7 +57,8 @@ export const elementTrimTarget = defineQuery<{ elementId: Id; point: Vec2; bound
   label: 'Co se ořízne',
   description:
     'Co by element.trim udělal se stěnou při kliknutí v point: mode start / end (zkrátí se konec), middle ' +
-    '(vyřízne se střed, stěna se rozdělí), none (nic ji neprotíná), inside (bod leží v průsečíku). cuts = nové ' +
+    '(vyřízne se střed, stěna se rozdělí), none (nic ji neprotíná), inside (bod leží v průsečíku). U 2D kresby ' +
+    'pieces (co zůstane) a removed (odstraněný kus); delete = smaže se celá (nic ji uvnitř neprotíná). cuts = nové ' +
     'konce: point (mm), targetId (hranice, na které konec skončí), corner: true = hranice v tom místě končila ' +
     'v T, obě stěny se napojí do rohu L (point = roh).',
   group: 'Úpravy',
@@ -61,7 +67,8 @@ export const elementTrimTarget = defineQuery<{ elementId: Id; point: Vec2; bound
     const draft = m.drafts[p.elementId];
     if (draft) {
       const t = draftTrimPlan(m, draft, p.point, p.boundaryIds);
-      return { mode: t.mode, cuts: [], pieces: t.mode === 'none' ? [] : t.pieces };
+      if (t.mode === 'none') return { mode: t.mode, cuts: [], pieces: [], removed: [] };
+      return { mode: t.mode, cuts: [], pieces: t.pieces, removed: t.removed };
     }
     const el = element(m, p.elementId);
     if (el.category !== 'wall') return { mode: 'none', cuts: [] };
