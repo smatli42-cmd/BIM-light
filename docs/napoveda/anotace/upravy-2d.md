@@ -3,7 +3,7 @@ id: upravy-2d
 nazev: Úpravy 2D kresby (Zaoblit, Odsadit, Rozdělit…)
 oddil: Anotace a pohledy
 poradi: 21
-nastroje: [draftOffset, draftFillet, draftChamfer, draftBreak, draftJoin, draftExplode, draftScale, draftRotate, draftStretch, draftPolar, draftGrid, draftMatch, draftMeasure]
+nastroje: [draftTrim, draftExtend, draftOffset, draftFillet, draftChamfer, draftBreak, draftJoin, draftExplode, draftScale, draftRotate, draftStretch, draftPolar, draftGrid, draftMatch, draftMeasure]
 skupiny: []
 ---
 **Úpravy 2D kresby** jsou nástroje na čáry, oblouky, kružnice a řetězové čáry
@@ -25,6 +25,9 @@ Esc vrátí krok, Ctrl+Z vrátí celou úpravu (jeden krok). Zamčená kresba se
 
 ## Nástroje
 
+- **Oříznout** (TR) – klik na kus čáry, který má zmizet; odřízne se po nejbližší průsečíky. Hranice jsou
+  všechny čáry, nebo jen ty vybrané předem. **Prodloužit** (EX) – klik u konce čáry ji protáhne k nejbližší
+  hranici. Se Shiftem dělá každý z nich ten druhý (jako v AutoCADu).
 - **Odsadit** – klik na čáru, pak táhni na stranu (vzdálenost podle kurzoru); klik nebo číslo + Enter.
   Řetězová čára se odsadí celá, rohy zůstanou ostré.
 - **Zaoblit** – klik na dvě čáry, táhni od rohu (poloměr = vzdálenost kurzoru od rohu). Dvě rovnoběžky

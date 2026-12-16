@@ -226,6 +226,12 @@ Předpokládám, že časem bude sofistikovanější nastavení přichytávání
     (AutoCAD ho ukáže po najetí na konec; tady stačí blízký konec).
 48. **AI nastavuje úchopy nástrojem mostu `app.osnap`** (jako `app.view`): nastavení je uživatelské, ne model,
     proto není příkazem registru s krokem Zpět.
+57. **Oříznout / Prodloužit ve 2D (připomínka 2026-12-16)**: nástroje `draftTrim` / `draftExtend` volají
+    `element.trim` / `element.extend`; hranice = předem vybrané, jinak všechno. Shift přepne na opačný nástroj
+    (AutoCAD). Ořez plotem (tah přes víc čar) zatím ne. V půdorysu zůstávají dosavadní nástroje prvků.
+58. **Levá paleta bez rolování**: kreslení, šrafy a kóty 2D jsou tři tlačítka s nabídkou na klik (jako svislá
+    lišta výkresu), tvář = naposledy použitý nástroj. Nevejde-li se paleta na výšku, přejde do více sloupců
+    (Archicad Toolbox). Celková revize ovládání je na později.
 
 ## ED5 – Profil v Editoru 2D (schváleno a zapnuto 2026-12-16, ukázka `?ukazka=ed5`)
 
