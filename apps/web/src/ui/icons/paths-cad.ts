@@ -88,8 +88,17 @@ export const CAD_ICONS = {
   'cad-copy': ['r:3,3,11,11,0', 'r:10,10,11,11,0'],
   // Zrcadlit: osa (tečky) a dva souměrné trojúhelníky.
   'cad-mirror': ['M12 3h0', 'M12 7h0', 'M12 11h0', 'M12 15h0', 'M12 19h0', 'M9 6L3 18h6z', 'M15 6l6 12h-6z'],
-  // ED4 – kóty. Zarovnaná: šikmá hrana a rovnoběžná kótovací čára s čárkami.
-  'cad-dim-aligned': ['M8 21L21 8', 'M3 16L16 3', 'M8 21l-3-3', 'M21 8l-3-3', 'M2 15l2 2', 'M15 2l2 2'],
+  // ED4 – kóty. Kóta 2D (zarovnaná): lineární kóta z CAD (AutoCAD DIMLINEAR, připomínka uživatele 2026-12-16) –
+  // dvě svislé vynášecí čáry, vodorovná kótovací čára se šikmými značkami a číslo „12“ nad ní.
+  'cad-dim-aligned': [
+    'M3 21V7',
+    'M21 21V7',
+    'M3 11h18',
+    'M2 12l2-2',
+    'M20 12l2-2',
+    'M10 3.5l1.5-1.5V7',
+    'M13.5 3.5a1.5 1.5 0 0 1 3 0c0 1.5-3 2-3 3.5h3',
+  ],
   // Poloměr: oblouk, střed a poloměr se šipkou k oblouku.
   'cad-dim-radius': ['M3 14a9 9 0 0 1 15.4-6.4', 'M12 14h0', 'M12 14l6-6', 'M14.6 8.2l3.8-.6-.6 3.8'],
   // Průměr: kružnice a průměr se šipkami na obou koncích.
