@@ -6,3 +6,5 @@ export * from './nearest.ts';
 export * from './arc-grid.ts';
 export * from './arc-build.ts';
 export * from './segment-cuts.ts';
+export * from './bulge-path.ts';
+export * from './slat-layout.ts';

@@ -10,6 +10,7 @@ import { viewShows } from '../view/hidden.ts';
 import type { View } from '../view/types.ts';
 import { drawCabinetPlan } from './draw.ts';
 import { drawProfilePartsPlan } from './draw-shaped.ts';
+import { drawPathPartsPlan } from './path-parts-draw.ts';
 import { cabinetFrame } from './frame.ts';
 import { cabinetMaterialIds } from './materials.ts';
 import { cabinetCut } from './solids.ts';
@@ -42,7 +43,11 @@ export function drawCabinets(model: Model, view: View, log?: SkipLog): Primitive
         const cover = gx.item('cabinet.boards') ? cabinetCut(model, c).cover : [];
         const f = cabinetFrame(model, c);
         if (!gx.effect.visible) return [];
-        return [...drawCabinetPlan(c, f, gx, cover), ...drawProfilePartsPlan(model, c, f, gx)];
+        return [
+          ...drawCabinetPlan(c, f, gx, cover),
+          ...drawProfilePartsPlan(model, c, f, gx),
+          ...drawPathPartsPlan(model, c, f, gx),
+        ];
       }),
     );
 }

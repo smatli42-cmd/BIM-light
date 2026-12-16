@@ -6,6 +6,7 @@
 import { boardCutoutFaces } from './board-cutouts.ts';
 import { isShapedBoard } from './board-outline.ts';
 import { profilePartSolids } from './profile-part-solids.ts';
+import { pathPartSolids } from './path-parts-solids.ts';
 import { isFront } from './roles.ts';
 import type { Model } from '../model/types.ts';
 import type { StairSolid } from '../stair/solids.ts';
@@ -143,7 +144,13 @@ function computeSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[
     materialId,
     clipped: true,
   }));
-  return [...boards, ...cover, ...handleSolids(model, c, cut), ...profilePartSolids(model, c)];
+  return [
+    ...boards,
+    ...cover,
+    ...handleSolids(model, c, cut),
+    ...profilePartSolids(model, c),
+    ...pathPartSolids(model, c),
+  ];
 }
 
 /** Tělesa kování: úchytky `handle:<čelo>`, šatní tyče `rail:<přihrádka>:<tyč>` (materiál zatím bez – šedá). */

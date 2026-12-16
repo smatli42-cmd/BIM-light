@@ -34,6 +34,9 @@ import {
   cabinetSetProfilePart,
 } from './profile-parts.ts';
 import { cabinetEditProfilePath } from './profile-path.ts';
+import { cabinetAddBentBoard, cabinetDeleteBentBoard, cabinetSetBentBoard } from './bent-boards.ts';
+import { cabinetApplyBentPath, cabinetEditBentPath } from './bent-path-edit.ts';
+import { cabinetAddSlats, cabinetDeleteSlats, cabinetSetSlats } from './slats.ts';
 import {
   cabinetMergeFront,
   cabinetSetFrontSize,
@@ -101,4 +104,12 @@ export const CABINET_COMMANDS = [
   cabinetDeleteProfilePart,
   cabinetEditProfilePath,
   cabinetApplyProfilePath,
+  cabinetAddBentBoard,
+  cabinetSetBentBoard,
+  cabinetDeleteBentBoard,
+  cabinetEditBentPath,
+  cabinetApplyBentPath,
+  cabinetAddSlats,
+  cabinetSetSlats,
+  cabinetDeleteSlats,
 ] as const;

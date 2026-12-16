@@ -58,6 +58,27 @@ export const CABINET_ITEMS = [
     defaults: IN('coarse', 'fine'),
   },
   {
+    key: 'cabinet.slatsOutline',
+    kind: 'cabinet',
+    group: GROUP,
+    label: 'Lamelový obklad – obal',
+    description:
+      'Půdorys, hrubá a střední podrobnost: lamelový obklad (atyp A3d) obalovou čarou – podklad a hloubka lamel.',
+    views: ['plan'],
+    line: 'projection',
+    defaults: IN('coarse', 'medium'),
+  },
+  {
+    key: 'cabinet.slats',
+    kind: 'cabinet',
+    group: GROUP,
+    label: 'Lamely',
+    description: 'Půdorys, jemná podrobnost (1:20 a víc): každá lamela průřezem a pás podkladu (atyp A3d).',
+    views: ['plan'],
+    line: 'projection',
+    defaults: IN('fine'),
+  },
+  {
     key: 'cabinet.hidden',
     kind: 'cabinet',
     group: GROUP,

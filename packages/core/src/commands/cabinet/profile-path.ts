@@ -116,7 +116,7 @@ export function withPath(part: CabinetProfilePart, d: PartPathData): CabinetProf
 }
 
 /** Kresba bloku nahrazená dráhou dílce (jedna křivka). */
-function drawPath(m: Model, blockId: string, d: PartPathData, ctx: CommandContext): Model {
+export function drawPath(m: Model, blockId: string, d: PartPathData, ctx: CommandContext): Model {
   const old = paperDrafts(m, 'block', blockId).map((x) => x.id);
   let out: Model = { ...m, drafts: omitIds(m.drafts, old) };
   const p = pathIn2D(d);

@@ -2,7 +2,7 @@
 // s odkazem na knihovnu, základ 21). Ovál šatní tyče, kruh, trubka, jekly, plochá ocel a vlys rámových dvířek
 // s drážkou pro výplň (kreslený: obrys se při vzniku nakreslí do bloku Editoru 2D). A3b: profil hrany desky
 // (pás hrany: x0 napojení na desku, x1 líc hrany, y přes tloušťku 18 mm) a tvarovaný sokl (bod vložení
-// = zadní spodní roh, x ven od skříně).
+// = zadní spodní roh, x ven od skříně). A3d: lamely obkladu (obdélník a půlkruh).
 import type { Vec2 } from '../geometry/index.ts';
 import type { LibraryRef } from '../model/types.ts';
 import type { Contour, ParamShape } from './types.ts';
@@ -109,6 +109,32 @@ export const PROFILE_TEMPLATES: readonly ProfileTemplate[] = [
       ),
     },
     origin: { x: 0, y: 0 },
+  },
+  // Lamely obkladu (A3d, průzkum navrh-atyp-a3d 1.2): šířka po dráze (x), hloubka ven od podkladu (y).
+  {
+    key: 'lamela-27x13',
+    name: 'Lamela 27 × 13',
+    shape: { kind: 'param', form: 'rect', dims: { b: 27, h: 13 } },
+  },
+  {
+    key: 'lamela-40x20',
+    name: 'Lamela 40 × 20',
+    shape: { kind: 'param', form: 'rect', dims: { b: 40, h: 20 } },
+  },
+  {
+    key: 'pulkulata-30',
+    name: 'Půlkulatá lamela 30',
+    // Půlkruh R 15: rovná strana na podkladu, oblouk ven.
+    shape: {
+      kind: 'drawn',
+      contour: pts(
+        [
+          [0, 0],
+          [30, 0],
+        ],
+        [0, 1],
+      ),
+    },
   },
 ];
 

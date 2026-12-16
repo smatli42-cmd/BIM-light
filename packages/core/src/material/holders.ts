@@ -87,10 +87,25 @@ function cabinetMaterials<T extends CabinetBody>(c: T, f: MaterialSwap): T {
   const boards = c.boards.map((b) => one(b, f));
   // Profilové dílce (atyp A3b) mají vlastní materiál jako dílce.
   const parts = c.profileParts?.map((p) => one(p, f));
+  // Ohýbané desky (materiál a materiál ohybu) a lamely (materiál a podklad) – A3d.
+  const bent = c.bentBoards?.map((b) => {
+    const bend = one(b.bend, f);
+    const x = one(b, f);
+    return bend === b.bend ? x : { ...x, bend };
+  });
+  const slats = c.slatClads?.map((s) => {
+    const backing = s.backing && one(s.backing, f);
+    const x = one(s, f);
+    return backing === s.backing ? x : { ...x, backing };
+  });
+  const changed = <X>(a: readonly X[] | undefined, b: readonly X[] | undefined) =>
+    !!a && a.some((x, i) => x !== b?.[i]);
   return keep(c, {
     roles,
     boards: boards.some((b, i) => b !== c.boards[i]) ? boards : c.boards,
     ...(parts && parts.some((p, i) => p !== c.profileParts?.[i]) && { profileParts: parts }),
+    ...(changed(bent, c.bentBoards) && { bentBoards: bent }),
+    ...(changed(slats, c.slatClads) && { slatClads: slats }),
   } as unknown as Partial<T>);
 }
 

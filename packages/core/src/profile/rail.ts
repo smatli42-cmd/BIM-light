@@ -22,11 +22,15 @@ const usesProfile = (spaces: SpaceNode | undefined, id: string): boolean => {
   return spaces.children.some((x) => usesProfile(x, id));
 };
 
-/** Tělo skříně používá profil: tyč, profil hrany dílce nebo profilový dílec (A3b). */
-const bodyUses = (b: Pick<Cabinet, 'spaces' | 'boards' | 'profileParts'>, id: string): boolean =>
+/** Tělo skříně používá profil: tyč, profil hrany dílce, profilový dílec (A3b) nebo lamely (A3d). */
+const bodyUses = (
+  b: Pick<Cabinet, 'spaces' | 'boards' | 'profileParts' | 'slatClads'>,
+  id: string,
+): boolean =>
   usesProfile(b.spaces, id) ||
   b.boards.some((x) => Object.values(x.edgeProfiles ?? {}).includes(id)) ||
-  !!b.profileParts?.some((x) => x.profileId === id);
+  !!b.profileParts?.some((x) => x.profileId === id) ||
+  !!b.slatClads?.some((x) => x.profileId === id);
 
 /** Skříně a typy skříní, které profil `id` používají (hláška při mazání, dotaz profile.list › usedBy). */
 export function profileUsers(m: Model, id: string): string[] {

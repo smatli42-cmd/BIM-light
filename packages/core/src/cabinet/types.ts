@@ -11,6 +11,8 @@ import type { CabinetGlazing } from './glazing.ts';
 import type { CabinetHandleSpec } from './handles.ts';
 import type { SpaceRail } from './rails.ts';
 import type { CabinetProfilePart } from './profile-part.ts';
+import type { BentBoard } from './bent-board.ts';
+import type { SlatClad } from './slat-clad.ts';
 import type { Contour } from '../profile/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -313,6 +315,10 @@ export interface Cabinet {
   readonly fittings?: readonly CabinetFitting[];
   /** Profilové dílce (lišty z profilu po dráze, A3b, profile-part.ts); chybí = žádné. */
   readonly profileParts?: readonly CabinetProfilePart[];
+  /** Ohýbané desky po dráze (A3d, bent-board.ts); chybí = žádné. */
+  readonly bentBoards?: readonly BentBoard[];
+  /** Lamelové obklady (A3d, slat-clad.ts); chybí = žádné. */
+  readonly slatClads?: readonly SlatClad[];
 }
 
 /** Odkazy skříně na pohledy výkresu atypu (N2a, STAV-nabytek 82). */

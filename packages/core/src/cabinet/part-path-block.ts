@@ -10,6 +10,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { outlineShapes, pointText, type ProfileIssue } from '../profile/from-drafts.ts';
 import { paperDrafts } from '../sheet/paper-drafts.ts';
+import type { BentBoard } from './bent-board.ts';
 import type { CabinetProfilePart } from './profile-part.ts';
 import type { Cabinet } from './types.ts';
 
@@ -27,14 +28,27 @@ export function pathBlockOwner(m: Model, blockId: Id): { cabinet: Cabinet; part:
   return null;
 }
 
-/** Počet profilových dílců (skříní i typů skříní), které blok dráhy sdílí. */
+/** Skříň a ohýbaná deska (A3d), jejíž dráha se kreslí v bloku; null = blok není dráha ohýbané desky. */
+export function bentBlockOwner(m: Model, blockId: Id): { cabinet: Cabinet; board: BentBoard } | null {
+  if (m.blocks?.[blockId]?.purpose !== 'profilePath') return null;
+  for (const c of Object.values(m.cabinets ?? {})) {
+    const board = c.bentBoards?.find((x) => x.pathBlockId === blockId);
+    if (board) return { cabinet: c, board };
+  }
+  return null;
+}
+
+/** Počet profilových dílců a ohýbaných desek (skříní i typů skříní), které blok dráhy sdílí. */
 export function pathBlockUses(m: Model, blockId: Id): number {
   const bodies = [
     ...Object.values(m.cabinets ?? {}),
     ...Object.values(m.cabinetTypes ?? {}).map((t) => t.body),
   ];
   return bodies.reduce(
-    (n, c) => n + (c.profileParts ?? []).filter((x) => x.pathBlockId === blockId).length,
+    (n, c) =>
+      n +
+      (c.profileParts ?? []).filter((x) => x.pathBlockId === blockId).length +
+      (c.bentBoards ?? []).filter((x) => x.pathBlockId === blockId).length,
     0,
   );
 }

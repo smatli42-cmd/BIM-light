@@ -5,6 +5,7 @@ import type { Model } from '../model/types.ts';
 import { boardMaterialId } from './materials.ts';
 import { edgeProfileNote } from './edge-profile.ts';
 import { profilePartRows } from './profile-part-rows.ts';
+import { pathPartRows } from './path-parts-rows.ts';
 import { boardDecor } from './palette.ts';
 import { glazedParts, glazingOf } from './glazing.ts';
 import { ROLE_NAMES } from './roles.ts';
@@ -109,7 +110,9 @@ export function cabinetParts(model: Model, c: Cabinet): PartRow[] {
     };
   });
   const cover = coverRows(model, c, cc, boards.length);
-  return [...boards, ...cover, ...profilePartRows(model, c, boards.length + cover.length)];
+  const profiles = profilePartRows(model, c, boards.length + cover.length);
+  const n = boards.length + cover.length + profiles.length;
+  return [...boards, ...cover, ...profiles, ...pathPartRows(model, c, n)];
 }
 
 /** Řádky zaklopení šikminy (odvozené dílce bez id; stejné rozměry se sečtou). */

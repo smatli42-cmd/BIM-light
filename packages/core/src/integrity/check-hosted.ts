@@ -5,6 +5,7 @@ import type { SurfaceDivision } from '../division/types.ts';
 import { memberKind } from '../group/members.ts';
 import type { Id } from '../ids/index.ts';
 import type { Room } from '../room/types.ts';
+import type { Cabinet } from '../cabinet/types.ts';
 import { checkHeight, checkPlaced, checkTop, checkVariant, req } from './check-elements.ts';
 import { each, who, type Owner, type Report } from './report.ts';
 
@@ -144,6 +145,7 @@ export function checkHosted(r: Report): void {
       r.ref(o, `profileParts[${i}].profileId`, 'profiles', p.profileId);
       r.ref(o, `profileParts[${i}].materialId`, 'materials', p.materialId ?? undefined);
     });
+    pathPartRefs(r, o, c);
   });
   each(r, 'worktops', (w, o) => {
     checkPlaced(r, o, w);
@@ -169,4 +171,17 @@ export function checkHosted(r: Report): void {
   });
   checkGenerators(r);
   checkGroups(r);
+}
+
+/** Ohýbané desky a lamely skříně (A3d); dílec dráhy (follow) a hostitel hlásí výpis, ne celistvost. */
+function pathPartRefs(r: Report, o: Owner, c: Cabinet): void {
+  c.bentBoards?.forEach((b, i) => {
+    r.ref(o, `bentBoards[${i}].materialId`, 'materials', b.materialId ?? undefined);
+    r.ref(o, `bentBoards[${i}].bend.materialId`, 'materials', b.bend.materialId ?? undefined);
+  });
+  c.slatClads?.forEach((s, i) => {
+    r.ref(o, `slatClads[${i}].profileId`, 'profiles', s.profileId);
+    r.ref(o, `slatClads[${i}].materialId`, 'materials', s.materialId ?? undefined);
+    r.ref(o, `slatClads[${i}].backing.materialId`, 'materials', s.backing?.materialId ?? undefined);
+  });
 }

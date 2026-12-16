@@ -25,6 +25,7 @@ import { glassMarks } from './glass-marks.ts';
 import { glazingOf } from './glazing.ts';
 import { isShapedBoard } from './board-outline.ts';
 import { isProfilePartId } from './profile-part.ts';
+import { isPathPartId } from './slat-clad.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { Cabinet } from './types.ts';
 import { itemSolids } from '../item/solids.ts';
@@ -50,8 +51,9 @@ function perBoard(model: Model, c: Cabinet): CabinetSolid[][] {
   );
   const by = new Map<string, CabinetSolid[]>();
   for (const x of cabinetSolids(model, c)) {
-    // Profilový dílec (A3b): kusy jednoho úseku lišty jedním obrysem (boardId `prof:<id>:<úsek>`).
-    const k = holed.has(x.boardId) || isProfilePartId(x.boardId) ? x.boardId : x.key;
+    // Profilový dílec (A3b), ohýbaná deska a lamely (A3d): tětivy jednoho kusu jedním obrysem.
+    const grouped = isProfilePartId(x.boardId) || isPathPartId(x.boardId);
+    const k = holed.has(x.boardId) || grouped ? x.boardId : x.key;
     by.set(k, [...(by.get(k) ?? []), x]);
   }
   return [...by.values()];

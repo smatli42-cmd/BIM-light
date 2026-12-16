@@ -65,3 +65,6 @@ export * from './part-path-block.ts';
 export { PART_PLANES, PLANE_NAMES, type PartPlane } from './part-path.ts';
 export { edgeProfileNote } from './edge-profile.ts';
 export * from './profile-part.ts';
+export * from './bent-board.ts';
+export * from './slat-clad.ts';
+export type { PartPathFollow } from './path-follow.ts';

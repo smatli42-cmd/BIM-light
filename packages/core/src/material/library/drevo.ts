@@ -31,6 +31,24 @@ export const DREVO: readonly LibraryMaterial[] = [
   lib('ltd-walnut', 'LTD ořech dekor', 'Dřevo', 'hatch.drevo', '#7b5538', [0.14, 650, 1700, 50], {
     appearanceId: 'povrch.ltd-orech',
   }),
+  // Ohýbané desky a podklad lamel (atyp A3d, průzkum navrh-atyp-a3d 1.2–1.3; obecné druhy, orientační hodnoty).
+  lib('bending-ply', 'Ohýbaná překližka', 'Dřevo', 'hatch.drevo', '#d6b98c', [0.13, 450, 1600, 70], {
+    appearanceId: 'povrch.ohybana-preklizka',
+  }),
+  lib('flex-mdf', 'Flexi MDF', 'Dřevo', 'hatch.drevo', '#b89c7a', [0.12, 700, 1700, 20], {
+    appearanceId: 'povrch.flexi-mdf',
+  }),
+  lib(
+    'felt-black',
+    'Filc akustický černý',
+    'Ostatní',
+    'hatch.tepelna-izolace',
+    '#26272a',
+    [0.04, 200, 1300, 5],
+    {
+      appearanceId: 'povrch.filc-cerny',
+    },
+  ),
   // Povrchová šrafa (navrh-povrchove-srafy 4.2): obklad a terasa – vzor prken v mm skutečnosti.
   lib('cladding-wood', 'Obklad dřevěný fasádní', 'Dřevo', 'hatch.drevo', '#b48a55', [0.18, 450, 2510, 157], {
     appearanceId: 'povrch.modrin-prkna-svisle',

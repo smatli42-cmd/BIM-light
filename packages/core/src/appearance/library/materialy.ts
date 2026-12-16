@@ -35,6 +35,10 @@ export const MATERIALY: readonly Appearance[] = [
   m('ltd-cerna', 'LTD černá', '#222325', null),
   m('ltd-buk', 'LTD buk dekor', '#dcb88e', null),
   m('ltd-orech', 'LTD ořech dekor', '#7b5538', null),
+  // Ohýbané desky a filc pod lamely (atyp A3d).
+  m('ohybana-preklizka', 'Ohýbaná překližka', '#d6b98c', null),
+  m('flexi-mdf', 'Flexi MDF', '#b89c7a', null),
+  m('filc-cerny', 'Filc akustický černý', '#26272a', null),
   m('omitka', 'Omítka', '#d8cfc0', null),
   m('omitka-vapenna', 'Omítka vápenná', '#e6dfd0', null),
   m('sadrokarton', 'Sádrokarton', '#cfcfc8', null),

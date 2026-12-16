@@ -326,6 +326,9 @@ const STEPS: Migrations = {
   // dráha s oblouky `arcs`, `closed`, `plane`, `pathBlockId`; účely bloku `boardOutline`, `profilePath`; vše
   // volitelné.
   115: (data) => data,
+  // 116 → 117 (vývojová fáze, bez převodu): atyp A3d – ohýbané desky `Cabinet.bentBoards` a lamelové obklady
+  // `Cabinet.slatClads` (dráha podle obrysu `follow`); vše volitelné.
+  116: (data) => data,
 };
 
 /**

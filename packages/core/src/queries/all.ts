@@ -99,6 +99,7 @@ import { railingList, railingProfileList, railingRulesList, railingTypeList } fr
 import { cabinetFittingsQuery } from './cabinet-fittings.ts';
 import { cabinetPartsQuery } from './cabinet-parts.ts';
 import { cabinetBoardEdges } from './cabinet-board-edges.ts';
+import { cabinetBentBoards, cabinetSlats } from './cabinet-path-parts.ts';
 import { furnitureList } from './furniture.ts';
 import {
   cabinetAutoDimsQuery,
@@ -208,6 +209,8 @@ export const CORE_QUERIES = [
   cabinetDimsQuery,
   cabinetPartsQuery,
   cabinetBoardEdges,
+  cabinetBentBoards,
+  cabinetSlats,
   furnitureList,
   cabinetFittingsQuery,
   itemTemplates,
