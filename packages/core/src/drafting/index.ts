@@ -14,4 +14,5 @@ export * from './tangents.ts';
 export * from './region.ts';
 export * from './dim2d.ts';
 export * from './dim2d-live.ts';
+export * from './dim-text.ts';
 export { pickedEdge } from './dim2d-pick.ts';

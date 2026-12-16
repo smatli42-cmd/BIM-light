@@ -24,7 +24,7 @@ import { outlineUnder, pickOutline, PressOutlineMode, pressRoofLine, roofUnder }
 import { outlineGripMode, roomLeaderMenu } from './roof-modes.ts';
 import { beamUnder, pressBeam } from './beam-modes.ts';
 import { holdSelected } from './hold-selected.ts';
-import { draftDimEdit, openDimValueEdit } from '../draft-edit/dim-edit.ts';
+import { dimMenuItems, draftDimEdit, openDimValueEdit } from '../draft-edit/dim-edit.ts';
 import {
   faceOverlay,
   flatUnder,
@@ -179,6 +179,9 @@ export class SelectTool implements Tool {
   private context(p: PointerInfo) {
     const s = this.s;
     const hit = hitAt(s, p.screen);
+    // Kóta 2D: změnit rozměr, přepsat text (vědomá volba), vrátit skutečnou hodnotu (standard 2.21).
+    const d2 = draftDimEdit(s, this.hover);
+    if (d2) return void (s.menu = { title: 'Kóta 2D', at: p.screen, items: dimMenuItems(s, d2, p.screen) });
     if (hit && (hit.kind === 'dim-text' || hit.kind === 'dim-line' || hit.kind === 'lock')) {
       if (!s.selection.dims.includes(hit.dim.id)) s.selection.only('dimensionIds', [hit.dim.id]);
       return dimMenu(s, hit.dim, p.screen);

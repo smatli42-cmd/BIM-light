@@ -8,6 +8,7 @@ import { dimensionDefaults } from '../style/dimension-settings.ts';
 import type { ResolvedEffect } from '../style/types.ts';
 import { dimLayout, dimText, dimValue } from './dim2d.ts';
 import { liveDimPoints } from './dim2d-live.ts';
+import { DIM_TEXT_OVERRIDDEN } from './dim-text.ts';
 import type { DraftItem, DraftShape } from './types.ts';
 
 // Tvar šipky (poměr šířky k délce, ISO 129-1 15°); velikost = „Velikost zakončení“ nastavení kót.
@@ -71,7 +72,7 @@ export function drawDraftDim(
     angle: lay.textAngle,
     align: 'center',
     color: g.lineColor,
-    source: { ...source, role: 'číslo kóty' },
+    source: { ...source, role: s.text ? DIM_TEXT_OVERRIDDEN : 'číslo kóty' },
   });
   return out;
 }

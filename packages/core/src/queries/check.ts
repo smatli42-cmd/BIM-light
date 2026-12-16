@@ -3,6 +3,7 @@
 import { checkWalls, DEFAULT_MIN_LENGTH, type CheckIssue } from '../check/walls.ts';
 import { checkParapets } from '../parapet/check.ts';
 import { checkDrainage } from '../flat-roof/check.ts';
+import { checkDimTexts } from '../check/dim-text.ts';
 import { S } from '../commands/schema.ts';
 import type { Id } from '../ids/index.ts';
 import { defineQuery } from './types.ts';
@@ -14,10 +15,16 @@ export const modelCheck = defineQuery<{ storeyId?: Id; minLength?: number }, Che
     'Varování modelu: overlap (překrývající se stěny), unconnected (konec stěny u jiné stěny, ale nenapojený), ' +
     `short (stěna kratší než minLength, výchozí ${DEFAULT_MIN_LENGTH} mm), parapet (atika ploché střechy nižší ` +
     'než vytažení hydroizolace), fallGuard (pochozí střecha bez atiky nebo zábradlí 1000 mm), odvodnění ' +
-    'plochých střech jako roof.drainageCheck (drainCount, drainEdge, drainArea, slope, valley, scupper). Každé má ' +
+    'plochých střech jako roof.drainageCheck (drainCount, drainEdge, drainArea, slope, valley, scupper), dimText ' +
+    '(kóta 2D s přepsaným textem, draftIds; vrátit = draft.setDimText text null). Každé má ' +
     'stěny, místo (mm) a text. ' +
     'Volitelně jen podlaží storeyId.',
   group: 'Kontrola',
   params: S.object({ storeyId: S.id, minLength: S.number('mez krátké stěny (mm)', { minimum: 0 }) }, []),
-  run: (m, p) => [...checkWalls(m, p), ...checkParapets(m, p.storeyId), ...checkDrainage(m, p.storeyId)],
+  run: (m, p) => [
+    ...checkWalls(m, p),
+    ...checkParapets(m, p.storeyId),
+    ...checkDrainage(m, p.storeyId),
+    ...checkDimTexts(m, p.storeyId),
+  ],
 });

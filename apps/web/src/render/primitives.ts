@@ -2,6 +2,7 @@
 // tloušťku v mm na papíře určí až tabulka per pro měřítko pohledu. Čáry mají na obrazovce stálou
 // tloušťku (jako Revit), texty, šrafy a čárkování jsou na papíře, takže se zvětšují s přiblížením.
 import {
+  DIM_TEXT_OVERRIDDEN,
   joinLinePrimitives,
   penWidthMm,
   type Drawing,
@@ -20,6 +21,8 @@ export { PX_PER_PAPER_MM } from './line-width.ts';
 
 /** Mez ostrého rohu: ostřejší úhel než ~29° se zkosí (výchozí hodnota PDF / SVG je 4). */
 const MITER_LIMIT = 4;
+/** Značka přepsaného textu kóty (jen obrazovka, standard 2.21) – barva odhalení jako jiné značky stavu. */
+const OVERRIDE_MARK = '#b000c8';
 
 export interface RenderContext {
   readonly ctx: CanvasRenderingContext2D;
@@ -58,6 +61,22 @@ function line(r: RenderContext, p: Extract<Primitive, { kind: 'line' }>, color?:
   ctx.setLineDash([]);
 }
 
+function underline(
+  ctx: CanvasRenderingContext2D,
+  p: { align?: string; text: string },
+  y: number,
+  px: number,
+) {
+  const w = ctx.measureText(p.text).width;
+  const x0 = p.align === 'left' ? 0 : p.align === 'right' ? -w : -w / 2;
+  ctx.strokeStyle = OVERRIDE_MARK;
+  ctx.lineWidth = Math.max(1, px / 10);
+  ctx.beginPath();
+  ctx.moveTo(x0, y + px * 0.15);
+  ctx.lineTo(x0 + w, y + px * 0.15);
+  ctx.stroke();
+}
+
 function text(r: RenderContext, p: Extract<Primitive, { kind: 'text' }>, color?: string, extra = 0) {
   const { ctx, v } = r;
   const px = p.heightMm * r.scale * v.s;
@@ -76,6 +95,8 @@ function text(r: RenderContext, p: Extract<Primitive, { kind: 'text' }>, color?:
   ctx.strokeText(p.text, 0, fit.baseline);
   ctx.fillStyle = color ?? p.color;
   ctx.fillText(p.text, 0, fit.baseline);
+  // Kóta s přepsaným textem: podtržení jen na obrazovce (standard ručního kreslení 2.21; tisk jde přes export).
+  if (p.source.role === DIM_TEXT_OVERRIDDEN) underline(ctx, p, fit.baseline, fit.fontPx);
   // Zvýrazněný text je tučnější: obtah barvou zvýraznění (render/highlight.ts).
   if (extra > 0) {
     ctx.lineWidth = extra / 2;

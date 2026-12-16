@@ -14,7 +14,8 @@ import type { LineType } from '../../line-type/library.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import { draftCreate } from './draft.ts';
-import { linearEnd, lineDimFrom, setLineValue, type DimPick } from './dims-line.ts';
+import { linearEnd, lineDimFrom, setFreeValue, setLineValue, type DimPick } from './dims-line.ts';
+import { dimTextError } from '../../drafting/dim-text.ts';
 import { segmentNear } from '../../drafting/tangents.ts';
 import { draftOf, OWNER_FIELDS, ownerOf, PROP_FIELDS, putDraft, type OwnerParams } from './shared.ts';
 import { shapeSegments } from '../../drafting/path.ts';
@@ -163,6 +164,8 @@ function applyValue(m: Model, d: DraftItem, s: DimShape, value: number): Model {
   // Blok profilu: kóty drží obrys spojený (ED5, Rozhodl Code 53, 54).
   const prof = d.owner.kind === 'block' && profileOfBlock(m, d.owner.blockId) ? d.owner.blockId : null;
   const refs = s.refs ?? [];
+  // Kóta bez vazby: posune se bod kresby pod jejím koncem (standard 2.21), jinak odmítnutí.
+  if (!refs.length && !prof) return setFreeValue(m, d, s, value);
   const target = (i: number) => {
     const r = refs[i];
     const it = r && 'draftId' in r ? m.drafts[r.draftId] : undefined;
@@ -210,10 +213,31 @@ export const draftSetDimValue = defineCommand<{ id: Id; value: number }>({
     const d = draftOf(model, p.id);
     if (d.shape.kind !== 'dim') return fail('invalid', 'Položka není kóta 2D');
     const m = applyValue(model, d, d.shape, p.value);
-    const after = dimValue(d.shape.dim, liveDimPoints(m, d, d.shape));
+    const nd = m.drafts[d.id] ?? d;
+    const after = nd.shape.kind === 'dim' ? dimValue(nd.shape.dim, liveDimPoints(m, nd, nd.shape)) : NaN;
     if (Math.abs(after - p.value) > 0.05) fail('invalid', `Hodnotu ${p.value} se nepodařilo nastavit`);
     return { model: m };
   },
 });
 
-export const DRAFT_DIM_COMMANDS = [draftDimension, draftSetDimValue];
+export const draftSetDimText = defineCommand<{ id: Id; text: string | null }>({
+  name: 'draft.setDimText',
+  label: 'Přepsat text kóty 2D',
+  description:
+    'Přepíše text kóty 2D (vědomá volba, standard 2.21): <> = skutečná hodnota s předponou / příponou ' +
+    '(„cca <>“, „<> světlá“), nebo text bez číslic („EQ“). Jiné číslo místo rozměru se odmítne – rozměr mění ' +
+    'draft.setDimValue. text null = vrátit skutečnou hodnotu. Kóty s přepsaným textem hlásí model.check (dimText).',
+  group: 'Kresba 2D',
+  params: S.object({ id: S.id, text: { oneOf: [{ type: 'string' }, { type: 'null' }] } }, ['id', 'text']),
+  run(model, p) {
+    const d = draftOf(model, p.id);
+    if (d.shape.kind !== 'dim') return fail('invalid', 'Položka není kóta 2D');
+    const t = p.text?.trim() || null;
+    const bad = dimTextError(t);
+    if (bad) return fail('invalid', bad);
+    const { text: _old, ...rest } = d.shape;
+    return { model: putDraft(model, { ...d, shape: t ? { ...rest, text: t } : rest }) };
+  },
+});
+
+export const DRAFT_DIM_COMMANDS = [draftDimension, draftSetDimValue, draftSetDimText];

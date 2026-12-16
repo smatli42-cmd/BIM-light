@@ -106,6 +106,24 @@ export function lineDimFrom(
   return { owner, shape: refs[0] && refs[1] ? { ...shape, refs: refs as DraftDimRef[] } : shape };
 }
 
+/** Hodnota kóty bez vazby: posune se úchyt kresby pod koncem kóty (jinak pod začátkem) a s ním konec kóty. */
+export function setFreeValue(m: Model, d: DraftItem, s: DimShape, value: number): Model {
+  const [a, b, at] = s.points as [Vec2, Vec2, Vec2];
+  const rb = s.dim === 'linear' || s.dim === 'aligned' ? pointRef(m, d.owner, b) : null;
+  const ra = rb || !(s.dim === 'linear' || s.dim === 'aligned') ? null : pointRef(m, d.owner, a);
+  const r = rb ?? ra;
+  const it = r && 'vertex' in r ? m.drafts[r.draftId] : undefined;
+  if (!r || !('vertex' in r) || !it)
+    return fail('invalid', 'Kóta není navázaná – rozměr nelze změnit (pod jejím koncem není čára ani bod)');
+  if (it.locked) fail('lock-violation', 'Kótovaná kresba je zamčená');
+  const d0 = s.dim === 'linear' ? linearDir(a, b, at) : norm(sub(b, a));
+  const u = mul(d0, Math.sign((b.x - a.x) * d0.x + (b.y - a.y) * d0.y) || 1);
+  const delta = mul(u, value - dimValue(s.dim, s.points));
+  const p = rb ? add(b, delta) : sub(a, delta);
+  const moved = putDraft(m, { ...it, shape: withVertex(it.shape, r.vertex, p) });
+  return putDraft(moved, { ...d, shape: { ...s, points: rb ? [a, p, at] : [p, b, at] } });
+}
+
 /** Konec lineární kóty průmětem na měřený směr (vodorovně / svisle): a + složka (b − a) v tom směru. */
 export function linearEnd(a: Vec2, b: Vec2, at: Vec2): Vec2 {
   const d = linearDir(a, b, at);

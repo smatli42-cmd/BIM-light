@@ -1,5 +1,6 @@
 // Schéma kóty 2D (ED4) pro tvar v draft.create / draft.update (základ 15: AI zná tvar z popisu).
 import { DRAFT_DIM_KINDS, type DraftItem, type DraftShape } from '../../drafting/types.ts';
+import { dimTextError } from '../../drafting/dim-text.ts';
 import type { Model } from '../../model/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { fail } from '../types.ts';
@@ -34,6 +35,8 @@ export const DIM_SHAPE_SCHEMA: JsonSchema = S.object(
 /** Vazby kóty 2D ukazují na existující kresbu téhož vlastníka, ne na kótu (kontrola rozdílu ED3/ED4). */
 export function checkDimRefs(m: Model, owner: DraftItem['owner'], s: DraftShape): void {
   if (s.kind !== 'dim') return;
+  const bad = dimTextError(s.text);
+  if (bad) fail('invalid', bad);
   for (const r of s.refs ?? []) {
     if ('base' in r && owner.kind !== 'block') fail('invalid', 'Bod vložení má jen kresba bloku');
     if (!('draftId' in r)) continue;

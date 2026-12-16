@@ -54,9 +54,9 @@ export function dimValue(kind: DraftDimKind, pts: readonly Vec2[]): number {
   return kind === 'angle' ? (s.sweep * 180) / Math.PI : dist(p0, p1) * s.sweep;
 }
 
-/** Text kóty se značkou (R, Ø, ⌒, °) a desetinnou čárkou; přepsaný text má přednost. */
+/** Text kóty se značkou (R, Ø, ⌒, °) a desetinnou čárkou; přepsaný text má přednost, `<>` v něm = hodnota. */
 export function dimText(kind: DraftDimKind, value: number, override?: string | null): string {
-  if (override) return override;
+  if (override) return override.split('<>').join(dimText(kind, value));
   if (!Number.isFinite(value)) return '?';
   const n = (v: number) => String(Math.round(v * 10) / 10).replace('.', ',');
   if (kind === 'radius') return `R ${n(value)}`;

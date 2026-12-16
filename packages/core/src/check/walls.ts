@@ -26,11 +26,14 @@ import { wallHeight } from '../wall-height/resolve.ts';
  * Druh varování; parapet / fallGuard hlásí atiky plochých střech (parapet/check.ts), drainCount … scupper
  * odvodnění plochých střech (flat-roof/check.ts).
  */
-export type CheckKind = 'overlap' | 'unconnected' | 'short' | 'parapet' | 'fallGuard' | DrainageCheckKind;
+export type CheckKind =
+  'overlap' | 'unconnected' | 'short' | 'parapet' | 'fallGuard' | 'dimText' | DrainageCheckKind;
 
 export interface CheckIssue {
   readonly kind: CheckKind;
   readonly wallIds: readonly Id[];
+  /** Kresba 2D, které se nález týká (kóta s přepsaným textem). */
+  readonly draftIds?: readonly Id[];
   /** Místo problému v půdorysu (mm) – kam přiblížit. */
   readonly at: Vec2;
   readonly message: string;

@@ -52,7 +52,7 @@ describe(`${T}: kóta v motoru úprav`, () => {
     expect(shape?.kind === 'line' && shape.a.x).toBe(60);
   });
 
-  it('standard-rucni-kresleni 2.21: kóta bez vazby nemá co posunout – číslo přepíše jen text', async () => {
+  it('standard-rucni-kresleni 2.21: kóta bez vazby a bez bodu pod koncem – číslo text NEpřepíše, rozměr se nezmění', async () => {
     const { draftDimEdit } = await import('./dim-edit.ts');
     const s = new Session();
     const blockId = newSymbol(s) ?? '';
@@ -62,9 +62,9 @@ describe(`${T}: kóta v motoru úprav`, () => {
     ];
     const r = s.run('draft.dimension', { blockId, dim: 'aligned', points, at: { x: 10, y: 10 } });
     const id = r.ok ? ((r.created ?? [])[0] as string) : '';
-    draftDimEdit(s, id)?.apply(40);
+    expect(draftDimEdit(s, id)?.apply(40)).toBe(false);
     const shape = s.model.drafts[id]?.shape;
-    expect(shape?.kind === 'dim' && shape.text).toBe('40');
+    expect(shape?.kind === 'dim' && shape.text).toBeFalsy();
     expect(shape?.kind === 'dim' && shape.points[1]).toEqual({ x: 33, y: 0 });
   });
 });

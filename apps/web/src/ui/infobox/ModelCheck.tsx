@@ -20,6 +20,7 @@ const ICON: Readonly<Record<CheckIssue['kind'], string>> = {
   slope: '↘',
   valley: '↘',
   scupper: '⤳',
+  dimText: '✎',
 };
 
 interface IntegrityResult {
@@ -100,6 +101,18 @@ export function ModelCheckSection({ s }: { s: Session }) {
               <button data-testid="check-issue" onClick={() => pick(i.wallIds)}>
                 <span aria-hidden="true">{ICON[i.kind]}</span> {i.message}
               </button>
+              {i.draftIds?.length ? (
+                <button
+                  data-testid="check-dim-restore"
+                  title="Vrátí kótě skutečnou hodnotu místo přepsaného textu (standard 2.21)"
+                  onClick={() => (
+                    i.draftIds?.forEach((id) => s.run('draft.setDimText', { id, text: null })),
+                    run()
+                  )}
+                >
+                  Vrátit skutečnou hodnotu
+                </button>
+              ) : null}
             </li>
           ))}
         </ul>

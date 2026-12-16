@@ -299,3 +299,40 @@ test('standard-rucni-kresleni 2.21: dvojklik na kótu 2D → číslo → Enter p
   const by = async () => (await drafts(page)).find((d) => d.id === b)?.shape;
   await expect.poll(async () => JSON.stringify(await by())).toContain('"y":-2500');
 });
+
+test('standard-rucni-kresleni 2.21: Přepsat text kóty je volba v nabídce – číslo se odmítne, „cca <>“ projde', async ({
+  page,
+}) => {
+  await line(page, { x: 0, y: 0 }, { x: 6000, y: 0 });
+  await line(page, { x: 0, y: -3000 }, { x: 6000, y: -3000 });
+  const dimId = await page.evaluate(() => {
+    const h = window.__bim!;
+    const ids = Object.keys(h.model().drafts);
+    const r = h.run('draft.dimension', {
+      storeyId: h.storeyId(),
+      dim: 'linear',
+      picks: [
+        { point: { x: 1000, y: 0 }, id: ids[0] },
+        { point: { x: 1000, y: -3000 }, id: ids[1] },
+      ],
+      at: { x: 4000, y: -1500 },
+    }) as string[];
+    return r[0] as string;
+  });
+  const text = async () => {
+    const s = (await drafts(page)).find((d) => d.id === dimId)?.shape;
+    return s?.kind === 'dim' ? (s.text ?? null) : null;
+  };
+  const overwrite = async (value: string) => {
+    await moveTo(page, 4000, -1000);
+    const p = await px(page, 4000, -1000);
+    await page.mouse.click(p.x, p.y, { button: 'right' });
+    await page.getByTestId('context-menu').getByText('Přepsat text…').click();
+    await page.getByTestId('value-edit').fill(value);
+    await page.getByTestId('value-edit').press('Enter');
+  };
+  await overwrite('2800');
+  expect(await text()).toBeNull();
+  await overwrite('cca <>');
+  await expect.poll(text).toBe('cca <>');
+});
