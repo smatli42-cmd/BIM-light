@@ -2,49 +2,9 @@
 // blok účelu Profil, Zaoblit a kóty v bloku (poloměr, k bodu vložení, délka, úhel, průměr) jako řídicí kóty,
 // Použít s kontrolou obrysu, šatní tyč s profilem – jen JSON voláními nástrojů, stejně jako myš v okně.
 import { describe, expect, it } from 'vitest';
-import { must, room, start } from './scenario-helpers.ts';
+import { must, room } from './scenario-helpers.ts';
 
-type P = { x: number; y: number };
-interface Row {
-  id: string;
-  kind: string;
-  owner: { kind: string; blockId?: string };
-  shape: { kind: string; path?: { points: P[]; bulges: number[] }; center?: P; radius?: number };
-  value?: number;
-}
-interface Check {
-  ok: boolean;
-  pending?: boolean;
-  issues?: { message: string; at?: P }[];
-}
-interface Detail {
-  id: string;
-  kind: string;
-  blockId?: string;
-  width: number;
-  height: number;
-  area: number;
-  contour: { points: P[]; holes?: unknown[] };
-  origin: P;
-  check?: Check;
-}
-
-const E = 'navrh-editor-2d-2 / ED5';
-
-function setup() {
-  const c = start();
-  const profile = (id: string) =>
-    must(c.ai.call<{ profile?: Detail }>('profile.list', { profileId: id }).profile);
-  const drafts = (blockId: string) =>
-    c.ai.call<Row[]>('draft.list').filter((d) => d.owner.kind === 'block' && d.owner.blockId === blockId);
-  const create = (blockId: string, shape: unknown) =>
-    must(c.ai.call<string[]>('draft.create', { blockId, shape, pen: null, lineType: null, color: null })[0]);
-  const error = (name: string, args: unknown) => c.ai.raw(name, args).error?.message ?? '';
-  return { ...c, profile, drafts, create, error };
-}
-
-const line = (a: P, b: P) => ({ kind: 'line', a, b });
-const two = (a: string[]) => [must(a[0]), must(a[1])] as const;
+import { E, line, setup, two } from './scenario-ed5-helpers.ts';
 
 describe(`AI scénář: ${E}`, () => {
   it(`${E} 1: Vlys 70 × 20 – Zaoblit R 3, kóta R 3 a k bodu vložení, šířka 70 → 60, drážka zůstane 8 × 10`, () => {
@@ -196,64 +156,5 @@ describe(`AI scénář: ${E}`, () => {
     expect(c.ai.call<{ blocks: { id: string }[] }>('block.list').blocks.some((b) => b.id === copyBlock)).toBe(
       false,
     );
-  });
-});
-
-describe(`AI scénář: ${E} – kontrola rozdílu`, () => {
-  it(`${E} kontrola rozdílu: blok profilu přejmenuje jen profile.update (volné jméno), block.update ho odmítne`, () => {
-    const c = setup();
-    c.ai.call('block.create', { name: 'Lišta' });
-    const [pid, bid] = two(c.ai.call<string[]>('profile.create', { name: 'Profil' }));
-    expect(c.error('block.update', { blockId: bid, name: 'Jiný' })).toMatch(/kresba profilu/);
-    c.ai.call('profile.update', { profileId: pid, name: 'Lišta' });
-    const names = c.ai.call<{ blocks: { name: string }[] }>('block.list').blocks.map((b) => b.name);
-    expect(names.sort()).toEqual(['Lišta', 'Lišta (2)']);
-  });
-
-  it(`${E} kontrola rozdílu: protažení převrácením odmítne, text vedle tvaru mu nevadí`, () => {
-    const c = setup();
-    const [, bid] = two(
-      c.ai.call<string[]>('profile.create', {
-        contour: {
-          points: [
-            { x: 0, y: 0 },
-            { x: 100, y: 0 },
-            { x: 100, y: 20 },
-            { x: 0, y: 20 },
-          ],
-        },
-      }),
-    );
-    const outline = must(c.drafts(bid)[0]).id;
-    c.ai.call('draft.create', {
-      blockId: bid,
-      shape: { kind: 'text', at: { x: 40, y: 50 }, text: 'popis', height: 3 },
-    });
-    const ref = (vertex: number) => ({ kind: 'draft', draftId: outline, vertex });
-    const [w] = c.ai.call<string[]>('block.addDim', {
-      blockId: bid,
-      orientation: 'horizontal',
-      a: ref(0),
-      b: ref(1),
-      offset: -10,
-    });
-    c.ai.call('block.setDimValue', { blockId: bid, dimId: w, value: 10 });
-    const [inner] = c.ai.call<string[]>('block.addDim', {
-      blockId: bid,
-      orientation: 'vertical',
-      a: ref(1),
-      b: ref(2),
-      offset: 30,
-    });
-    expect(c.error('block.setDimValue', { blockId: bid, dimId: inner, value: 0.1 })).toBe('');
-    const g = c.create(bid, line({ x: 50, y: 0 }, { x: 50, y: 20 }));
-    const [mid] = c.ai.call<string[]>('block.addDim', {
-      blockId: bid,
-      orientation: 'horizontal',
-      a: ref(0),
-      b: { kind: 'draft', draftId: g, vertex: 0 },
-      offset: -20,
-    });
-    expect(c.error('block.setDimValue', { blockId: bid, dimId: mid, value: 1 })).toMatch(/převrátil/);
   });
 });
