@@ -3,6 +3,19 @@
 Zadání: `docs/navrh-atyp-nabytek-2.md` (schváleno uživatelem 2026-12-15, Rozhodl Code 1–15 potvrzeny, A0
 zrušena, pořadí A1 → A2 → A3 → A4 → A5 → A6). Stabilní verze s PDF výkresu atypu po A1 + A2.
 
+## A3d – ohýbaná deska a lamely po dráze (zařazeno uživatelem 2026-12-16)
+
+**Rozhodnutí uživatele 2026-12-16** („Ano, hned po A3b“): nová etapa **A3d hned po A3b**, před A3c. Pořadí
+A3b → A3d → A3c → A4 → A5 → A6. Podnět: obslužný pult knihovny (výkres pro truhláře + realizace) –
+zaoblená pracovní deska, **zakřivená přední stěna** a **lamelový obklad** po rovné i zakřivené ploše.
+
+- **Ohýbaná deska** – svislý dílec po dráze nakreslené v půdorysu (oblouky i rovné úseky); ve výpisu
+  rozvinutá délka a „ohýbaná, tvar dle výkresu“.
+- **Lamely po dráze** – profil lamely, rozestup, výška; rozmístění po ploše dílce nebo po dráze; ve výpisu
+  počet kusů a délka.
+- Staví na kreslení dráhy v Editoru 2D z A3b. Před kódem průzkum praxe (výrobní programy, výrobci lamel
+  a ohýbaných desek) a návrh k odsouhlasení. Ukázka jen s tvarem a rozměry pultu, bez jmen a adres.
+
 ## A1 – řídicí kóty, tah hran, Na plochu (schváleno 2026-12-15, zapnuto)
 
 **Schváleno uživatelem 2026-12-15** („jinak vše OK“ po druhém kole připomínek): Rozhodl Code 1–15 potvrzeny,
