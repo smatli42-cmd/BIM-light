@@ -97,7 +97,8 @@ export function ProfileParts({ s, c }: { s: Session; c: Cabinet }) {
       <h4>Profilové dílce</h4>
       <ul class="plain-list">
         {parts.map((p) => (
-          <Part key={p.id} s={s} c={c} p={p} />
+          // Klíč s rovinou: po Zpět nebo změně přes AI výběr roviny znovu z modelu.
+          <Part key={`${p.id}:${p.plane ?? 'plan'}`} s={s} c={c} p={p} />
         ))}
       </ul>
       <Add s={s} c={c} />

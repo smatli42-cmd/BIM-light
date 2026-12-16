@@ -168,4 +168,20 @@ describe(`${P} – kreslení v okně Editoru 2D`, () => {
     expect(part?.plane).toBe('front');
     expect(part?.path.map((q) => q.z)).toEqual([450, 450]);
   });
+
+  it(`${P} 13: nové body bez plane – lišta zůstane v rovině, kde byla (kontrola rozdílu)`, () => {
+    const { f, id, c } = cabinet();
+    f.run('cabinet.addProfilePart', { cabinetId: id, template: 'sokl-tvarovany', sides: ['front'] });
+    f.run('cabinet.setProfilePart', { cabinetId: id, partId: 'p1', plane: 'front' });
+    f.run('cabinet.setProfilePart', {
+      cabinetId: id,
+      partId: 'p1',
+      path: [
+        { x: 0, y: 0, z: 300 },
+        { x: 1000, y: 0, z: 300 },
+      ],
+      arcs: [-0.2],
+    });
+    expect(c().profileParts?.[0]?.plane).toBe('front');
+  });
 });

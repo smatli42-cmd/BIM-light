@@ -84,7 +84,8 @@ function fromDraft(d: DraftPath, plane: PartPlane, off: number): PartPathData {
 
 /** Dráha z parametrů: body s oblouky, kresba bloku, nebo strany; undefined = nic nezadáno. */
 export function pathOf(m: Model, c: Cabinet, p: PathIn, old?: CabinetProfilePart): PartPathData | undefined {
-  const plane = p.plane ?? (p.path || p.blockId ? 'plan' : (old?.plane ?? 'plan'));
+  // Nové body bez plane zůstanou v rovině dosavadní dráhy (stejný výklad souřadnic jako dřív).
+  const plane = p.plane ?? old?.plane ?? 'plan';
   if (p.path)
     return {
       path: p.path.map((q) => ({ x: q.x, y: q.y, z: q.z })),

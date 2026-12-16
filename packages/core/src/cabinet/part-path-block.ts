@@ -89,7 +89,10 @@ export function pathFromDrafts(items: readonly DraftItem[]): PathResult {
       ok: false,
       issues: [
         {
-          message: `Dráha lišty musí být jeden navazující tah – tvar u ${at ? pointText(at) : '?'} nenavazuje`,
+          message:
+            shapes.length === 1
+              ? 'Dráha lišty musí být čára, oblouk, křivka nebo kružnice'
+              : `Dráha lišty musí být jeden navazující tah – tvar u ${at ? pointText(at) : '?'} nenavazuje`,
           ...(at && { at }),
         },
       ],

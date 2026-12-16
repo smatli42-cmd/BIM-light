@@ -163,3 +163,5 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 |---|---|---|---|
 | A3b-1 | nízký | A | Natažení obrysu při změně rozměru dílce (`cabinet/board-outline.ts` `fitContour`) posouvá body za polovinou – oblouk, který přes polovinu dílce zasahuje, se deformuje (změní poloměr). |
 | A3b-2 | nízký | A | Pokos hrany dvou sousedních hran s různými profily (různá hloubka, `cabinet/edge-profile.ts` `edgeStrips`) se řeže rovinou půlící úhel – u různých hloubek pásy v rohu nedosednou přesně. |
+| A3b-3 | nízký | B | Smazání profilového dílce / dílce s obrysem nechá jeho pracovní blok (Dráha lišty, Obrys dílce) bez vlastníka – v Knihovně 2D skrytý, zůstane v souboru (`commands/cabinet/profile-parts.ts`, `face-tool.ts`). |
+| A3b-4 | nízký | A | Kontrola celistvosti neověřuje `pathBlockId` ani `outlineBlockId` proti `model.blocks`; chybějící blok Nakreslit dráhu / Upravit obrys tiše založí znovu (`integrity/check-hosted.ts`, `check-types.ts`). |
