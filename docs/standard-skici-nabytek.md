@@ -1,0 +1,56 @@
+# Standard ruční skici nábytku pro AI
+
+Platí od 2026-12-16 (pokyn uživatele: „chci už teď stanovit jasná pravidla, nejasnosti se časem doladí“).
+Cíl: fotka ruční skici na papíře → AI → model v BIM-light, bez překreslování v AutoCADu. Skica není v měřítku –
+**rozměr vždy z čísla, nikdy z kresby.**
+
+## 1. Barvy
+
+| Barva | Co se jí kreslí |
+|---|---|
+| **černá** | jen dílce nábytku (desky, lamely, nohy, lišty) |
+| **červená** | kóty: kótovací a vynášecí čáry, značky konců, čísla rozměrů, R oblouků |
+| **modrá** | text: označení, názvy dílců, materiály, poznámky, odkazové šipky |
+| **zelená** (nebo tužka) | okolí: stěna, podlaha, strop, spotřebiče, židle, pomocné čáry |
+
+Jen černá propiska: kóty s šikmou značkou na koncích a číslem nad čárou, okolí šrafou nebo čárkovaně, text
+velkým písmem. AI pak čte opatrněji a ptá se víc.
+
+## 2. List a pohledy
+
+1. Jeden atyp = jeden list (fotka). Nahoře **označení** (např. A4) a název; sestava: A4.1, A4.2…
+2. Každý pohled podepsat slovem: **PŮDORYS**, **ČELO** (jak stojím před nábytkem), **ŘEZ** nebo **BOK**.
+3. Stačí pohledy, které tvar potřebuje (obvykle čelo + půdorys, u zakřivení vždy půdorys).
+
+## 3. Kóty
+
+1. Čísla v **mm bez jednotky**. Celková kóta + řetězec dílčích kót, řetězec se musí sečíst na celek.
+2. Řetězec **včetně tlouštěk** desek (18 682 18 114 18). Když se tloušťky nepíšou, napsat k řetězci **„světle“**
+   (mezi líci dílců) a tloušťku desek jednou do textu.
+3. Každý rozměr jen jednou. Žádné „cca“ ani rozsahy (150–300) – místo toho jedno číslo nebo **„dle výrobce“**.
+4. Výšky od **podlahy** (čistá podlaha = 0), vodorovně od **líce stěny** nebo od kraje nábytku – napsat od čeho.
+5. Oblouk: **R** + kde začíná a končí (kóta k bodu napojení) nebo střed. Zkosení: dvě kóty.
+6. Číslice: sedmičku **přeškrtnout**, jedničku jako svislou čáru. Nejisté číslo radši zakroužkovat a připsat
+   slovy.
+
+## 4. Text (modře)
+
+1. Dílce pojmenovat slovy programu: bok, dno, strop, záda, police, příčka, dvířka, zásuvka, čelo, sokl,
+   pracovní deska, lišta, noha, lamela.
+2. Materiály krátkým seznamem: **dílec – materiál – tloušťka – dekor – hrana** (např. „deska – LTD 18 – dub –
+   ABS 2“). „Ostatní dílce“ = výchozí řádek.
+3. Opakované prvky čísly: „5 polic rovnoměrně“, „lamely 27 × 13 á 40“, „4 nohy, 50 od kraje“.
+4. Co se neví: **„?“** nebo „dle výrobce“ – AI se zeptá, nehádá.
+
+## 5. Fotka
+
+Kolmo nad listem, celý list v záběru, denní světlo bez stínu, ostře; jedna skica na fotku. Sken je lepší než
+fotka.
+
+## 6. Jak AI se skicou pracuje
+
+1. Přečte skicu a vrátí tabulku **„co jsem přečetl“** (dílce, rozměry, materiály) + otázky na všechno, co
+   chybí nebo si odporuje (nesečtený řetězec, chybějící R, nečitelné číslo). Nic nedomýšlí z měřítka kresby.
+2. Uživatel tabulku potvrdí nebo opraví.
+3. AI postaví model přes MCP v jedné dávce (`ai_batch`, jeden krok Zpět) a ukáže snímek čela, půdorysu a 3D.
+4. Reálné skici klientů se do repa nikdy neukládají (repo je veřejné).
