@@ -85,10 +85,13 @@ function cabinetMaterials<T extends CabinetBody>(c: T, f: MaterialSwap): T {
     ? (Object.fromEntries(entries) as typeof c.roles)
     : c.roles;
   const boards = c.boards.map((b) => one(b, f));
+  // Profilové dílce (atyp A3b) mají vlastní materiál jako dílce.
+  const parts = c.profileParts?.map((p) => one(p, f));
   return keep(c, {
     roles,
     boards: boards.some((b, i) => b !== c.boards[i]) ? boards : c.boards,
-  } as Partial<T>);
+    ...(parts && parts.some((p, i) => p !== c.profileParts?.[i]) && { profileParts: parts }),
+  } as unknown as Partial<T>);
 }
 
 const PARTS = Object.keys(HOLDERS) as Part[];

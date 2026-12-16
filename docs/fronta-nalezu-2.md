@@ -156,3 +156,10 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 | ED2b-3 | nízký | A | Barva hladiny i kresby se neověřuje na tvar `#rrggbb` (`commands/view/annotation-layers.ts`, `PROP_FIELDS.color`). |
 | ED2b-4 | nízký | B | Bez přepínače ed2b má starý výběr typu čáry volbu „Dle hladiny“ – nutná kvůli datům s `lineType: null`; zmizí se zapnutím ed2b. |
 | ED5-1 | nízký | B | Kóta poloměru samostatného oblouku v profilu, na který navazuje čára jen z jedné strany, změní jen poloměr – obrys se přeruší a hlásí ho až kontrola (`profile/drive.ts`, Rozhodl Code 54). |
+
+## Atyp A3b (kontrola rozdílu 2026-12-16)
+
+| ID | Dopad | Kat. | Co a kde |
+|---|---|---|---|
+| A3b-1 | nízký | A | Natažení obrysu při změně rozměru dílce (`cabinet/board-outline.ts` `fitContour`) posouvá body za polovinou – oblouk, který přes polovinu dílce zasahuje, se deformuje (změní poloměr). |
+| A3b-2 | nízký | A | Pokos hrany dvou sousedních hran s různými profily (různá hloubka, `cabinet/edge-profile.ts` `edgeStrips`) se řeže rovinou půlící úhel – u různých hloubek pásy v rohu nedosednou přesně. |

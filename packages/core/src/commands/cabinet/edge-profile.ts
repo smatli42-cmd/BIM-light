@@ -6,19 +6,21 @@ import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { boardIn, withBoard } from './outline.ts';
 import { cabinetOf, GROUP, putCabinet } from './shared.ts';
+import { pickProfile, TEMPLATE_PARAM } from './profile-pick.ts';
 
 export const cabinetSetEdgeProfile = defineCommand<{
   cabinetId: string;
   boardId: string;
   edge: number;
-  profileId: string | null;
+  profileId?: string | null;
+  template?: string;
 }>({
   name: 'cabinet.setEdgeProfile',
   label: 'Profil hrany',
   description:
     'Profil hrany dílce (A3b): edge = index přímé hrany obrysu (cabinet.boardEdges: u police 0 = přední), ' +
     'profileId = profil z profile.list (šablona hrana-r3 = R3 zaoblení; profil hrany = pás hrany: x0 napojení ' +
-    'na desku, x1 líc hrany, y přes tloušťku – jiná tloušťka ho protáhne), null = rovná hrana. Řez ukáže ' +
+    'na desku, x1 líc hrany, y přes tloušťku – jiná tloušťka ho protáhne), nebo template, null = rovná hrana. Řez ukáže ' +
     'tvar hrany, výpis „hrana: R3 (přední)“. Na oblouku profil nejde.',
   group: GROUP,
   params: S.object(
@@ -27,11 +29,14 @@ export const cabinetSetEdgeProfile = defineCommand<{
       boardId: { type: 'string' },
       edge: { type: 'integer', minimum: 0, description: 'index hrany (cabinet.boardEdges)' },
       profileId: { oneOf: [S.id, { type: 'null' }], description: 'profil, null = bez profilu' },
+      template: TEMPLATE_PARAM,
     },
-    ['cabinetId', 'boardId', 'edge', 'profileId'],
+    ['cabinetId', 'boardId', 'edge'],
   ),
   examples: [{ cabinetId: 'cab1', boardId: 'd5', edge: 0, profileId: 'p-r3' }],
-  run(model, p) {
+  run(model0, p, ctx) {
+    const off = p.profileId === null;
+    const { model, id } = off ? { model: model0, id: '' } : pickProfile(model0, p, ctx);
     const c = cabinetOf(model, p.cabinetId);
     const b = boardIn(c, p.boardId);
     const e =
@@ -41,8 +46,8 @@ export const cabinetSetEdgeProfile = defineCommand<{
     const map: Record<string, string> = Object.fromEntries(
       Object.entries(b.edgeProfiles ?? {}).filter(([k]) => k !== key),
     );
-    if (p.profileId !== null) {
-      const prof = model.profiles[p.profileId] ?? fail('not-found', `Profil ${p.profileId} v projektu není`);
+    if (!off) {
+      const prof = model.profiles[id] ?? fail('not-found', `Profil ${id} v projektu není`);
       if (e.bulge) fail('invalid', `Hrana ${e.name} je oblouk – profil hrany jde jen na přímou hranu`);
       if (!edgeSection(prof, b.thickness))
         fail('invalid', `Profil ${prof.name} se na tloušťku ${b.thickness} mm nevejde (deska je tenká)`);
@@ -52,7 +57,7 @@ export const cabinetSetEdgeProfile = defineCommand<{
     }
     const { edgeProfiles: _e, ...rest } = b;
     const next = { ...rest, ...(Object.keys(map).length && { edgeProfiles: map }) };
-    if (p.profileId !== null && !edgeStrips(model, next).some((x) => x.edge === p.edge))
+    if (!off && !edgeStrips(model, next).some((x) => x.edge === p.edge))
       fail('invalid', `Hrana ${e.name} je na profil krátká`);
     return { model: putCabinet(model, withBoard(c, next)) };
   },

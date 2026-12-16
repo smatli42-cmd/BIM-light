@@ -8,7 +8,8 @@ import { contourFromDrafts, type ContourResult } from '../profile/from-drafts.ts
 import { paperDrafts } from '../sheet/paper-drafts.ts';
 import type { Board, Cabinet } from './types.ts';
 
-/** Skříň a dílec, jehož obrys se kreslí v bloku `blockId`; null = blok není obrys dílce. */
+/** Skříň a dílec, jehož obrys se kreslí v bloku `blockId`; null = blok není obrys dílce skříně v projektu
+ * (blok může nést i tělo typu skříně – hlídá outlineBlockUses). */
 export function outlineBlockOwner(m: Model, blockId: Id): { cabinet: Cabinet; board: Board } | null {
   if (m.blocks?.[blockId]?.purpose !== 'boardOutline') return null;
   for (const c of Object.values(m.cabinets ?? {})) {

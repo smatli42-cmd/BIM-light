@@ -3,7 +3,7 @@
 // profilů (Knihovna 2D › Profily, šablona Hrana R3). Každá změna = příkaz z registru.
 import { boardOutlineEdges, PROFILE_TEMPLATES, type Board, type Cabinet } from '@bim-light/core';
 import { flag } from '../../flags.ts';
-import { editBoardOutline, profileFromPick, TEMPLATE_KEY } from '../../session/board-shape.ts';
+import { editBoardOutline, profileParam, TEMPLATE_KEY } from '../../session/board-shape.ts';
 import type { Session } from '../../session/session.ts';
 import { Pick } from '../stair/StairFields.tsx';
 
@@ -20,9 +20,8 @@ export function profileItems(s: Session, templates: readonly string[]): [string,
 }
 
 function setEdge(s: Session, c: Cabinet, b: Board, edge: number, key: string) {
-  const profileId = key ? profileFromPick(s, key) : null;
-  if (key && !profileId) return;
-  s.run('cabinet.setEdgeProfile', { cabinetId: c.id, boardId: b.id, edge, profileId });
+  const profile = key ? profileParam(key) : { profileId: null };
+  s.run('cabinet.setEdgeProfile', { cabinetId: c.id, boardId: b.id, edge, ...profile });
 }
 
 export function BoardShape({ s, c, b }: { s: Session; c: Cabinet; b: Board }) {

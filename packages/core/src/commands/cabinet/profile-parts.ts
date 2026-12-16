@@ -15,6 +15,7 @@ import type { Model } from '../../model/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { cabinetOf, checkMaterial, GROUP, putCabinet } from './shared.ts';
+import { pickProfile, TEMPLATE_PARAM } from './profile-pick.ts';
 
 const POINT3: JsonSchema = S.object({ x: { type: 'number' }, y: { type: 'number' }, z: { type: 'number' } }, [
   'x',
@@ -30,6 +31,7 @@ const FIELDS: Record<string, JsonSchema> = {
     minItems: 2,
     description: 'dráha v lokální soustavě skříně (x po čele, y dozadu, z nahoru od spodku; mm)',
   },
+  template: TEMPLATE_PARAM,
   sides: {
     type: 'array',
     items: S.enumOf(PART_SIDES, 'strana skříně'),
@@ -44,6 +46,7 @@ const FIELDS: Record<string, JsonSchema> = {
 
 interface PartIn {
   profileId?: string;
+  template?: string;
   path?: Vec3[];
   sides?: PartSide[];
   z?: number;
@@ -82,16 +85,17 @@ export const cabinetAddProfilePart = defineCommand<PartIn & { cabinetId: string 
     '(left, front, right) ve výšce z; profil leží vpravo od směru dráhy (kolem skříně vně), v rozích pokos. ' +
     'Výpis: každý úsek řádek s délkou na dlouhé straně a pokosy. Vrátí id dílce (p1…).',
   group: GROUP,
-  params: S.object({ cabinetId: S.id, ...FIELDS }, ['cabinetId', 'profileId']),
-  examples: [{ cabinetId: 'cab1', profileId: 'p-sokl', sides: ['left', 'front', 'right'], z: 0 }],
-  run(model, p) {
-    const c = cabinetOf(model, p.cabinetId);
+  params: S.object({ cabinetId: S.id, ...FIELDS }, ['cabinetId']),
+  examples: [{ cabinetId: 'cab1', template: 'sokl-tvarovany', sides: ['left', 'front', 'right'], z: 0 }],
+  run(model0, p, ctx) {
+    const c = cabinetOf(model0, p.cabinetId);
+    const { model, id: profileId } = pickProfile(model0, p, ctx);
     const path = pathOf(c, p) ?? fail('invalid', 'Zadej path, nebo sides');
     const part = checked(model, {
       id: nextProfilePartId(c),
       name: p.name?.trim() || 'lišta',
       role: p.role ?? 'plinth',
-      profileId: p.profileId as string,
+      profileId,
       path,
       ...(p.roll && { roll: p.roll }),
       ...(p.materialId && { materialId: p.materialId }),
@@ -113,14 +117,16 @@ export const cabinetSetProfilePart = defineCommand<PartIn & { cabinetId: string;
     'Změní profil, dráhu (path / sides + z), název, roli, natočení nebo materiál profilového dílce.',
   group: GROUP,
   params: S.object({ cabinetId: S.id, partId: { type: 'string' }, ...FIELDS }, ['cabinetId', 'partId']),
-  run(model, p) {
-    const c = cabinetOf(model, p.cabinetId);
+  run(model0, p, ctx) {
+    const c = cabinetOf(model0, p.cabinetId);
     const old = partOf(c, p.partId);
+    const given = p.profileId || p.template ? pickProfile(model0, p, ctx) : null;
+    const model = given?.model ?? model0;
     const { materialId: _m, ...keep } = old;
     const mat = p.materialId === undefined ? old.materialId : p.materialId;
     const part = checked(model, {
       ...keep,
-      ...(p.profileId && { profileId: p.profileId }),
+      ...(given && { profileId: given.id }),
       ...(p.name?.trim() && { name: p.name.trim() }),
       ...(p.role && { role: p.role }),
       ...(p.roll !== undefined && { roll: p.roll }),

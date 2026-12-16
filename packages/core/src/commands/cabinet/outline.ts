@@ -115,9 +115,9 @@ export const cabinetSetBoardOutline = defineCommand<{
 
 /** Kresba bloku obrysu (je-li) nahrazená platným obrysem dílce. */
 function redrawOutlineBlock(m: Model, b: Board, ctx: CommandContext): Model {
-  return b.outlineBlockId && m.blocks?.[b.outlineBlockId]
-    ? drawContour(m, b.outlineBlockId, boardOutline(b), ctx)
-    : m;
+  // Blok sdílený kopií skříně nebo typem se nepřekreslí – Upravit obrys si pak založí vlastní.
+  const id = b.outlineBlockId;
+  return id && m.blocks?.[id] && outlineBlockUses(m, id) === 1 ? drawContour(m, id, boardOutline(b), ctx) : m;
 }
 
 const same = (a: Contour, b: Contour) =>

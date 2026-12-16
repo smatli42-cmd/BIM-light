@@ -4,7 +4,7 @@
 import { PART_SIDES, type Cabinet, type PartSide } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { flag } from '../../flags.ts';
-import { profileFromPick, TEMPLATE_KEY } from '../../session/board-shape.ts';
+import { profileParam, TEMPLATE_KEY } from '../../session/board-shape.ts';
 import type { Session } from '../../session/session.ts';
 import { Pick } from '../stair/StairFields.tsx';
 import { profileItems } from './BoardShape.tsx';
@@ -19,8 +19,7 @@ function Add({ s, c }: { s: Session; c: Cabinet }) {
   const [sides, setSides] = useState<PartSide[]>([...PART_SIDES]);
   const toggle = (x: PartSide) => setSides(sides.includes(x) ? sides.filter((y) => y !== x) : [...sides, x]);
   const add = () => {
-    const profileId = profileFromPick(s, key);
-    if (profileId) s.run('cabinet.addProfilePart', { cabinetId: c.id, profileId, sides, name: 'sokl' });
+    s.run('cabinet.addProfilePart', { cabinetId: c.id, ...profileParam(key), sides, name: 'sokl' });
   };
   return (
     <div data-testid="profile-part-new">

@@ -12,7 +12,7 @@ import { paperDrafts } from '../../sheet/paper-drafts.ts';
 import { S } from '../schema.ts';
 import { defineCommand } from '../types.ts';
 import { profileOfBlock } from '../../profile/block.ts';
-import { outlineBlockOwner } from '../../cabinet/board-outline-block.ts';
+import { outlineBlockUses } from '../../cabinet/board-outline-block.ts';
 import { fail } from '../types.ts';
 import { blockOf2D, detachedShape, freeBlockName, NAME, PURPOSE, putBlock2D, UNITS } from './shared.ts';
 
@@ -21,8 +21,8 @@ function notProfile(m: Model, b: Block2D, what: string) {
   const p = profileOfBlock(m, b.id);
   if (p) fail('invalid', `Blok „${b.name}“ je kresba profilu „${p.name}“ – ${what}`);
   // Obrys dílce (A3b): účel, jednotky a kopii hlídá dílec; smazat jde jen blok, který už žádný dílec nemá.
-  const o = outlineBlockOwner(m, b.id);
-  if (o) fail('invalid', `Blok „${b.name}“ je kresba obrysu dílce „${o.board.name}“ – mění ho Upravit obrys`);
+  if (outlineBlockUses(m, b.id))
+    fail('invalid', `Blok „${b.name}“ je kresba obrysu dílce skříně – mění ho Upravit obrys`);
 }
 
 export const blockCreate = defineCommand<{

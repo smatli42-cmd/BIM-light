@@ -117,8 +117,15 @@ export function checkTypes(r: Report): void {
     Object.entries(t.body.roles).forEach(([role, spec]) =>
       r.ref(o, `body.roles.${role}.materialId`, 'materials', spec.materialId ?? undefined),
     );
-    t.body.boards.forEach((b, i) =>
-      r.ref(o, `body.boards[${i}].materialId`, 'materials', b.materialId ?? undefined),
-    );
+    t.body.boards.forEach((b, i) => {
+      r.ref(o, `body.boards[${i}].materialId`, 'materials', b.materialId ?? undefined);
+      for (const [k, id] of Object.entries(b.edgeProfiles ?? {}))
+        r.ref(o, `body.boards[${i}].edgeProfiles.${k}`, 'profiles', id);
+    });
+    // Profilové dílce těla typu (atyp A3b).
+    t.body.profileParts?.forEach((p, i) => {
+      r.ref(o, `body.profileParts[${i}].profileId`, 'profiles', p.profileId);
+      r.ref(o, `body.profileParts[${i}].materialId`, 'materials', p.materialId ?? undefined);
+    });
   });
 }

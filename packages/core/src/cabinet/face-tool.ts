@@ -35,6 +35,9 @@ export function splitBoardAt(
 ): readonly [Board, Board] | string {
   const [u, v] = boardPlaneAxes(b.orientation);
   if (axis !== u && axis !== v) return `Dílec jde rozdělit jen v jeho rovině (osa ${u} nebo ${v}).`;
+  // Tvarovaný dílec (A3b) se nedělí – obrys by se protáhl na polovinu; nejdřív Obdélník nebo úprava obrysu.
+  if (b.outline)
+    return 'Dílec z obrysu rozdělit nejde – uprav jeho obrys (Upravit obrys), nebo ho vrať na obdélník.';
   const k = boardBox(b);
   const [lo, hi] = boxRange(k, axis);
   const [a1, b0] = [at - gap / 2, at + gap / 2];
@@ -45,7 +48,7 @@ export function splitBoardAt(
   const cuts = b.cutouts ?? [];
   const mine = cuts.filter((c) => c[coord] < at - lo);
   const rest = cuts.filter((c) => c[coord] >= at - lo).map((c) => ({ ...c, [coord]: c[coord] - (b0 - lo) }));
-  const { gen: _g, locked: _l, hold: _h, cutouts: _c, ...plain } = second;
+  const { gen: _g, locked: _l, hold: _h, cutouts: _c, outlineBlockId: _o, ...plain } = second;
   const one: Board = { ...first, cutouts: mine, ...(b.gen && { locked: true }) };
   const two: Board = { ...plain, id: newId, name: `${b.name} 2`, cutouts: rest };
   return [clean(one), clean(two)];
