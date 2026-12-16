@@ -2,7 +2,7 @@
 // Šrafa; výběr čáry, info box (pero), úchyt, Prodloužit k jiné čáře, scéna ?ukazka=kresba-2d.
 import { expect, test, type Page } from './base.ts';
 import type { DraftItem } from '@bim-light/core';
-import { clickAt, model, moveTo, open } from './helpers.ts';
+import { clickAt, model, moveTo, open, px } from './helpers.ts';
 
 const drafts = async (page: Page): Promise<DraftItem[]> =>
   Object.values((await model(page)).drafts) as DraftItem[];
@@ -48,6 +48,28 @@ test.describe('základ 22 / 2D kresba', () => {
     if (d?.shape.kind !== 'polyline') return;
     expect(d.shape.path.closed).toBe(true);
     expect(d.shape.path.points).toHaveLength(3);
+  });
+
+  test('standard-rucni-kresleni 2.18: volba úseku řetězové čáry uhne kurzoru – kreslím nahoru, volba je pod bodem', async ({
+    page,
+  }) => {
+    await page.keyboard.press('Shift+P');
+    await clickAt(page, 0, 0);
+    const a = await px(page, 0, 0);
+    for (const [x, y] of [
+      [0, 2500],
+      [2500, 0],
+      [-2500, 0],
+      [0, -2500],
+    ] as const) {
+      await moveTo(page, x, y);
+      const c = await px(page, x, y);
+      const box = (await page.getByTestId('segment-menu').boundingBox())!;
+      const mid = { x: box.x + box.width / 2 - a.x, y: box.y + box.height / 2 - a.y };
+      expect(mid.x * (c.x - a.x) + mid.y * (c.y - a.y), `${x},${y}`).toBeLessThan(0);
+      const inside = c.x >= box.x && c.x <= box.x + box.width && c.y >= box.y && c.y <= box.y + box.height;
+      expect(inside).toBe(false);
+    }
   });
 
   test('Kružnice (Shift+K) středem a poloměrem; Šrafa (Shift+H) mnohoúhelníkem, Enter uzavře', async ({

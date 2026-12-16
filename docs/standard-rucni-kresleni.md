@@ -204,6 +204,13 @@ z registru (základ 6), takže stejný výsledek dá AI jedním příkazem.
   obrázek SVG) – jednou v `packages/core/src/drawing/join-lines.ts`, volané ze společného vykreslení.
   Hlídá `packages/core/src/drawing/join-lines.test.ts`.
 
+### 2.18 Plovoucí volba u bodu uhýbá kurzoru (pokyn uživatele 2026-12-16)
+- Volba u posledního bodu kreslení (druh dalšího úseku řetězu: úsečka / tečný oblouk / oblouk) stojí na
+  **opačné straně bodu, než je kurzor**, a s pohybem se překresluje – nezakryje směr kreslení a kurzor přes ni
+  nejede (stejně jako okénko s délkou a úhlem). Když kurzor dojde k bodu nebo na volbu, volba stojí a dá se
+  kliknout. Jedno pravidlo `apps/web/src/interaction/dodge.ts` pro každou takovou volbu na každé ploše;
+  hlídá `dodge.test.ts`, e2e `kresba-2d.spec.ts` a `tools/kresleni-plochy.test.mjs`.
+
 ## 3. Jak plocha schopnosti dostane
 
 Plocha **nic z části 2 neprogramuje sama**. Dodá jen:

@@ -186,3 +186,16 @@ describe('navrh-editor-2d-2 ED3, ED4: kreslení a kóty 2D jsou v sadě všech p
     expect(code(`${SRC}/interaction/tools/draft-edit/plan-tool.ts`)).toMatch(/\bowner,/);
   });
 });
+
+// Standard 2.18 (pokyn uživatele 2026-12-16): plovoucí volba u bodu kreslení uhýbá kurzoru jedním pravidlem.
+describe('standard-rucni-kresleni 2.18: volba u bodu uhýbá kurzoru', () => {
+  it('standard-rucni-kresleni 2.18: volba úseku řetězu se umísťuje pravidlem dodgeCursor (interaction/dodge.ts)', () => {
+    const menu = code(`${SRC}/ui/SegmentMenu.tsx`);
+    expect(menu).toMatch(/dodgeCursor\(/);
+    // Žádná další plovoucí volba u kotvy s pevným odsazením: nová volba u bodu použije totéž pravidlo.
+    const fixed = files.filter(
+      (f) => /segment-menu|segmentMenu\(\)/.test(code(f)) && !/dodgeCursor|SegmentMenu\.tsx$|tools\//.test(f),
+    );
+    expect(fixed.filter((f) => /\.tsx$/.test(f))).toEqual([]);
+  });
+});
