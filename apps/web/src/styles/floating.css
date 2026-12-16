@@ -246,3 +246,15 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+.dim-actions {
+  position: absolute;
+  min-width: 2.4rem;
+  padding: 0 0.4rem;
+  font-size: 1.3rem;
+  line-height: 1.8rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--aux);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}

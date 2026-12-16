@@ -48,7 +48,7 @@ function SectionWorkspace(p: { s: Session; index: number; sec: Section; suffix: 
       <SkippedNotice s={s} target="section" id={sec.id} />
       {tracker && <TrackerBox t={tracker} />}
       {card && <ElementCard s={s} id={card.id} at={card.at} order={card.order} />}
-      {!suffix && <CanvasOverlays session={s} />}
+      {!suffix && <CanvasOverlays session={s} surface={`section:${sec.id}`} />}
     </main>
   );
 }

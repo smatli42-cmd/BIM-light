@@ -30,6 +30,7 @@ import { SurfaceEdit } from '../../interaction/tools/draft-edit/surface.ts';
 import { drawEditPreview } from '../../render/draft-edit-overlay.ts';
 import { objectSnapOn, osnapOption } from '../../session/osnap.ts';
 import { draftDimEdit, openDimValueEdit } from '../../interaction/tools/draft-edit/dim-edit.ts';
+import { registerDimSurface } from '../../interaction/tools/draft-edit/dim-surfaces.ts';
 
 export class SectionDraft {
   private engine: DraftEngine | null = null;
@@ -48,6 +49,7 @@ export class SectionDraft {
       const o = this.s.model.drafts[id]?.owner;
       return o?.kind === 'section' && o.sectionId === this.sectionId;
     };
+    registerDimSurface(`section:${sectionId}`, (p) => v.toScreen(p));
     this.edit = new SurfaceEdit(s, () => ({
       s,
       owner: () => this.owner,
@@ -172,7 +174,7 @@ export class SectionDraft {
   dbl(): boolean {
     if (this.tool) return (this.tool.finish(), true);
     const e = draftDimEdit(this.s, this.edit.rollover);
-    return !!e && (openDimValueEdit(this.s, e, (p) => this.v.toScreen(p)), true);
+    return !!e && (openDimValueEdit(this.s, e, (p) => this.v.toScreen(p), `section:${this.sectionId}`), true);
   }
 
   /** Model po tažení úchytu (počítá se jen, když se úchyt pohne). */

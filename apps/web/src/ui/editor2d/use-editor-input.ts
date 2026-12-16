@@ -13,7 +13,7 @@ export function useEditorInput(s: Session, blockId: string, setDim: (d: DimEdit)
     const canvas = ref.current;
     if (!canvas) return undefined;
     const i = new Editor2DInput(s, blockId);
-    i.onDimEdit = (screen, dimId, value, apply) => setDim({ screen, dimId, value, ...(apply && { apply }) });
+    i.onDimEdit = (screen, dimId, value) => setDim({ screen, dimId, value });
     setH(i);
     const off = attachEditor2DCanvas(canvas, s, i);
     canvas.focus();

@@ -2,6 +2,7 @@
 // skupinami Kreslit, Šrafy, Blok, Upravit, Text, Kóta; uprostřed plátno a příkazový řádek; vpravo panely
 // Hladiny, Vlastnosti a Blok (Hotovo / Zahodit); dole stavová lišta s F-klávesami a tloušťkami, bez souřadnic.
 // Plátno a klávesy řídí stejný hostitel jako ED2 (interaction/editor2d/).
+import { SurfaceFields } from '../Overlays.tsx';
 import type { Block2D } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { closeEditor2D } from '../../session/editor2d.ts';
@@ -58,6 +59,7 @@ export function Editor2DCad({ s, blockId }: { s: Session; blockId: string }) {
             onContextMenu={(e) => e.preventDefault()}
           />
           <BlockTracker input={h} prefix="editor2d" />
+          <SurfaceFields s={s} surface={`block:${blockId}`} />
           <BlockDimEdit
             s={s}
             frame={{ kind: 'block', id: blockId }}

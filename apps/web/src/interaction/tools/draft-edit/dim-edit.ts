@@ -35,8 +35,9 @@ export function draftDimEdit(s: Session, id: Id | null): DraftDimEdit | null {
 const num = (v: number) => String(Math.round(v * 10) / 10).replace('.', ',');
 
 /** Pole pro přepsaný text kóty (vědomá volba; prázdné = skutečná hodnota). */
-export function openDimTextEdit(s: Session, e: DraftDimEdit, at: Vec2): void {
+export function openDimTextEdit(s: Session, e: DraftDimEdit, at: Vec2, surface?: string): void {
   s.valueEdit = {
+    ...(surface && { surface }),
     at,
     value: e.text ?? 'cca <>',
     commit: (text) => s.run('draft.setDimText', { id: e.id, text: text.trim() || null }),
@@ -45,10 +46,10 @@ export function openDimTextEdit(s: Session, e: DraftDimEdit, at: Vec2): void {
 }
 
 /** Položky nabídky kóty 2D: změnit rozměr, přepsat text, vrátit skutečnou hodnotu. */
-export function dimMenuItems(s: Session, e: DraftDimEdit, at: Vec2): MenuItem[] {
+export function dimMenuItems(s: Session, e: DraftDimEdit, at: Vec2, surface?: string): MenuItem[] {
   return [
-    { label: 'Změnit rozměr…', action: () => openDimValueEdit(s, e, () => at) },
-    { label: 'Přepsat text…', action: () => openDimTextEdit(s, e, at) },
+    { label: 'Změnit rozměr…', action: () => openDimValueEdit(s, e, () => at, surface) },
+    { label: 'Přepsat text…', action: () => openDimTextEdit(s, e, at, surface) },
     {
       label: 'Vrátit skutečnou hodnotu',
       disabled: !e.text,
@@ -59,20 +60,33 @@ export function dimMenuItems(s: Session, e: DraftDimEdit, at: Vec2): MenuItem[] 
 }
 
 /** Pole čísla kóty nad plátnem (půdorys, řez, výkres – Overlays › ValueEditor); nejde-li to, nabídka textu. */
-export function openDimValueEdit(s: Session, e: DraftDimEdit, toScreen: (p: Vec2) => Vec2): void {
+export function openDimValueEdit(
+  s: Session,
+  e: DraftDimEdit,
+  toScreen: (p: Vec2) => Vec2,
+  surface?: string,
+): void {
   const at = toScreen(e.at);
   s.valueEdit = {
+    ...(surface && { surface }),
     at,
     value: num(e.value),
     commit: (text) => {
       if (e.apply(parseNumber(text))) return;
       s.menu = {
+        ...(surface && { surface }),
         title: 'Kóta není navázaná – rozměr nelze změnit',
         at,
-        items: [{ label: 'Přepsat text…', action: () => openDimTextEdit(s, e, at) }],
+        items: [{ label: 'Přepsat text…', action: () => openDimTextEdit(s, e, at, surface) }],
       };
       s.changed();
     },
   };
+  s.changed();
+}
+
+/** Nabídka kóty 2D na levý klik (tlačítko ⋯ u textu) i na pravé tlačítko – jedna pro každou plochu. */
+export function openDimMenu(s: Session, e: DraftDimEdit, at: Vec2, surface?: string): void {
+  s.menu = { ...(surface && { surface }), title: 'Kóta 2D', at, items: dimMenuItems(s, e, at, surface) };
   s.changed();
 }

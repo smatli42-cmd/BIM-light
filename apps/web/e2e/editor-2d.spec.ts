@@ -80,3 +80,46 @@ test('navrh-editor-2d-2 ED2 1, 3: F8 přepne ortho v liště, Zahodit vrátí st
   expect(blockItems(await model(page))).toHaveLength(0);
   expect(Object.keys((await model(page)).blocks)).toHaveLength(1);
 });
+
+test('standard-rucni-kresleni 2.21: v Editoru 2D otevře levý klik na ⋯ u vybrané kóty nabídku, Přepsat text „cca <>“', async ({
+  page,
+}) => {
+  await openNewSymbol(page);
+  const dimId = await page.evaluate(() => {
+    const h = window.__bim!;
+    const blockId = Object.keys(h.model().blocks ?? {}).at(-1)!;
+    const line = (x: number) =>
+      (
+        h.run('draft.create', {
+          blockId,
+          shape: { kind: 'line', a: { x, y: 0 }, b: { x, y: 30 } },
+        }) as string[]
+      )[0]!;
+    const a = line(10);
+    const b = line(40);
+    const picks = [
+      { point: { x: 10, y: 5 }, id: a },
+      { point: { x: 40, y: 5 }, id: b },
+    ];
+    return (
+      h.run('draft.dimension', { blockId, dim: 'linear', picks, at: { x: 25, y: 20 } }) as string[]
+    )[0]!;
+  });
+  await page.keyboard.press('Escape');
+  await clickMm(page, 30, 20);
+  await expect
+    .poll(() => page.evaluate(() => JSON.stringify(window.__bim!.selection().kinds)))
+    .toContain(dimId);
+  await page.getByTestId('dim-actions').click();
+  await page.getByTestId('context-menu').getByText('Přepsat text…').click();
+  await page.getByTestId('value-edit').fill('cca <>');
+  await page.getByTestId('value-edit').press('Enter');
+  await expect
+    .poll(() =>
+      page.evaluate((id) => {
+        const s = window.__bim!.model().drafts[id]?.shape;
+        return s?.kind === 'dim' ? (s.text ?? null) : null;
+      }, dimId),
+    )
+    .toBe('cca <>');
+});

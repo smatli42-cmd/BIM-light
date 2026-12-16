@@ -7,17 +7,23 @@ import { HoverCard } from './HoverCard.tsx';
 import { useKeepInside } from './keep-inside.ts';
 import { PetPalette } from './PetPalette.tsx';
 import { SegmentMenu } from './SegmentMenu.tsx';
+import { DimActions } from './DimActions.tsx';
+import { ownWindow } from '../interaction/tools/draft-edit/dim-surfaces.ts';
 import { useCursor } from './use-session.ts';
 import { is3DFocused } from '../view3d/state.ts';
 
-function ValueEditor({ s }: { s: Session }) {
+/** Patří pole / nabídka této ploše? Hlavní okno (surface chybí) kreslí vše kromě ploch s vlastním oknem. */
+const mine = (st: { surface?: string } | null, surface?: string) =>
+  !!st && (surface ? st.surface === surface : !ownWindow(st.surface));
+
+function ValueEditor({ s, surface }: { s: Session; surface?: string | undefined }) {
   const ref = useRef<HTMLInputElement>(null);
   const ed = s.valueEdit;
   useEffect(() => {
     ref.current?.focus();
     ref.current?.select();
   }, [ed]);
-  if (!ed) return null;
+  if (!ed || !mine(ed, surface)) return null;
   const close = () => {
     s.valueEdit = null;
     s.changed();
@@ -42,9 +48,9 @@ function ValueEditor({ s }: { s: Session }) {
   );
 }
 
-function Menu({ s }: { s: Session }) {
+function Menu({ s, surface }: { s: Session; surface?: string | undefined }) {
   const m = s.menu;
-  if (!m) return null;
+  if (!m || !mine(m, surface)) return null;
   return (
     <div
       class="menu"
@@ -87,7 +93,22 @@ function Tracker({ s }: { s: Session }) {
   );
 }
 
-export function CanvasOverlays({ session }: { session: Session }) {
+/**
+ * Pole čísla / textu a nabídka okna s vlastním plátnem (Editor 2D, razítko) a tlačítko nabídky kóty 2D
+ * (standard ručního kreslení 2.21) – stejné komponenty jako v hlavním okně.
+ */
+export function SurfaceFields({ s, surface }: { s: Session; surface: string }) {
+  useCursor(s);
+  return (
+    <>
+      <DimActions s={s} surface={surface} />
+      <Menu s={s} surface={surface} />
+      <ValueEditor s={s} surface={surface} />
+    </>
+  );
+}
+
+export function CanvasOverlays({ session, surface }: { session: Session; surface?: string }) {
   // Tracker, karta prvku a palety se kreslí u kurzoru a v souřadnicích výřezu (revize 58-1).
   useCursor(session);
   const s = session;
@@ -97,6 +118,7 @@ export function CanvasOverlays({ session }: { session: Session }) {
       <SegmentMenu s={s} />
       <PetPalette s={s} />
       <HoverCard s={s} />
+      {surface && <DimActions s={s} surface={surface} />}
       <Menu s={s} />
       <ValueEditor s={s} />
       {!is3DFocused(s) && <Toasts s={s} />}

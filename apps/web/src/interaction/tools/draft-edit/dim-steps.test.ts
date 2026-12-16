@@ -41,13 +41,12 @@ describe(`${T}: kóta v motoru úprav`, () => {
     s.run('draft.dimension', { blockId, dim: 'linear', picks, at: { x: 25, y: 20 } });
     const h = new Editor2DInput(s, blockId);
     h.v.zoomToBox(-5, -5, 55, 35);
-    let got: { value: number; apply?: (v: number) => void } | null = null;
-    h.onDimEdit = (_screen, _id, value, apply) => (got = { value, ...(apply && { apply }) });
     h.move(h.v.toScreen({ x: 30, y: 20 }), false, false);
     h.dbl();
-    const ed = got as { value: number; apply?: (v: number) => void } | null;
-    expect(ed?.value).toBe(30);
-    ed?.apply?.(50);
+    // Pole čísla patří ploše okna (kreslí ho společná komponenta SurfaceFields, standard 2.21).
+    expect(s.valueEdit?.surface).toBe(`block:${blockId}`);
+    expect(s.valueEdit?.value).toBe('30');
+    s.valueEdit?.commit('50');
     const shape = s.model.drafts[b]?.shape;
     expect(shape?.kind === 'line' && shape.a.x).toBe(60);
   });

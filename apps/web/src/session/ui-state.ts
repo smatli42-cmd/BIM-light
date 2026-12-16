@@ -14,6 +14,8 @@ export interface MenuState {
   readonly title: string;
   readonly at: Vec2;
   readonly items: readonly MenuItem[];
+  /** Plocha s vlastním oknem, která nabídku kreslí (dim-surfaces.ts); chybí = hlavní okno. */
+  readonly surface?: string;
 }
 
 export interface ValueEditState {
@@ -23,6 +25,8 @@ export interface ValueEditState {
   /** Pole pro text (přepis textu kóty) místo čísla. */
   readonly text?: boolean;
   readonly commit: (value: string) => void;
+  /** Plocha s vlastním oknem, která pole kreslí (dim-surfaces.ts); chybí = hlavní okno. */
+  readonly surface?: string;
 }
 
 export type ToastKind = 'ok' | 'bad';

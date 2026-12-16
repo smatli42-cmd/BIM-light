@@ -3,6 +3,7 @@
 // panel. Kóty jsou jen pomůcka editoru (tracker a pole čísla kóty: BlockOverlays.tsx).
 // Nástroj Pole otevře nabídku *Vložit pole* po skupinách (titleBlock.addField); vlastnosti vybrané kresby
 // (text, výška, pero) ukazuje info box vlevo jako u každé 2D kresby.
+import { SurfaceFields } from '../Overlays.tsx';
 import { fieldCatalog, type Sheet, type SheetFormat, type Vec2 } from '@bim-light/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
@@ -128,7 +129,7 @@ function useBlockInput(
       () => sheetRef.current,
       (screen, at) => setMenu({ screen, at }),
     );
-    i.onDimEdit = (screen, dimId, value, apply) => setDim({ screen, dimId, value, ...(apply && { apply }) });
+    i.onDimEdit = (screen, dimId, value) => setDim({ screen, dimId, value });
     setInput(i);
     const off = attachBlockCanvas(canvas, s, i);
     return () => (off(), s.setTool('select'));
@@ -205,6 +206,7 @@ export function TitleBlockEditor(p: { s: Session; blockId: string; sheet: Sheet 
         />
         {menu && <FieldMenu s={s} at={menu.screen} pick={addField} close={() => setMenu(null)} />}
         <BlockTracker input={input} />
+        <SurfaceFields s={s} surface={`titleBlock:${blockId}`} />
         <BlockDimEdit
           s={s}
           frame={{ kind: 'titleBlock', id: blockId }}

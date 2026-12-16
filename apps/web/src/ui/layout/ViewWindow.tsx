@@ -95,7 +95,7 @@ function PlanWindow(p: { s: Session; controller: Controller; index: number; cls:
         <DrawingCanvas session={s} controller={controller} index={index} />
         <TempFrame s={s} viewId={v.id} temp={v.temporary} />
         <SkippedNotice s={s} target="view" id={v.id} />
-        {active && <CanvasOverlays session={s} />}
+        {active && <CanvasOverlays session={s} surface={`storey:${v.storeyId}`} />}
       </main>
     </section>
   );

@@ -250,15 +250,17 @@ z registru (základ 6), takže stejný výsledek dá AI jedním příkazem.
   (Hodnota kóty DV, `draft.setDimValue`); kóta bez vazby posune úchyt kresby pod svým koncem (jinak pod
   začátkem). Když nic nenajde: hláška „Kóta není navázaná – rozměr nelze změnit“ a nabídka „Přepsat text…“.
   **Esc** zruší.
-- **Přepsat text** je samostatná vědomá volba (nabídka kóty na pravé tlačítko: Změnit rozměr…, Přepsat text…,
-  Vrátit skutečnou hodnotu; příkaz `draft.setDimText`). Smí: `<>` = skutečná hodnota s předponou / příponou
+- **Přepsat text** je samostatná vědomá volba v nabídce kóty: Změnit rozměr…, Přepsat text…, Vrátit skutečnou
+  hodnotu. Nabídku otevře **levý klik** na tlačítko ⋯ vedle textu vybrané kóty; tytéž volby má panel vlastností,
+  pravé tlačítko je jen zkratka (příkaz `draft.setDimText`). Smí: `<>` = skutečná hodnota s předponou / příponou
   („cca <>“, „<> světlá“; AutoCAD) – drží rozměr i po posunu čáry; nebo text **bez číslic** („EQ“, „dle
   skutečnosti“). Jiné číslo místo rozměru jádro odmítne s vysvětlením (i pro AI, i v `draft.create / update`).
 - **Odlišení:** přepsaný text je na obrazovce podtržený (jen obrazovka, ne tisk; role primitiva
   `DIM_TEXT_OVERRIDDEN`). Kontrola modelu (`model.check`, druh `dimText`) ho vypíše jako „Kóta s přepsaným
   textem“ s tlačítkem „Vrátit skutečnou hodnotu“.
 - Platí na každé ploše (půdorys, řez, výkres, razítko, okno Editoru 2D): jedna funkce
-  `interaction/tools/draft-edit/dim-edit.ts`, kótu pod kurzorem dává zvýraznění Výběru (2.14). Hlídají
+  `interaction/tools/draft-edit/dim-edit.ts` a jedna komponenta (`ui/DimActions.tsx`, pole a nabídka
+  `Overlays.tsx` › `SurfaceFields` s plochou z `dim-surfaces.ts`), kótu pod kurzorem dává zvýraznění Výběru (2.14). Hlídají
   `scenario-editor-2d-dim-text.test.ts`, `draw-dim.test.ts`, `dim-steps.test.ts` a e2e `kresba-2d.spec.ts`.
 
 ## 3. Jak plocha schopnosti dostane

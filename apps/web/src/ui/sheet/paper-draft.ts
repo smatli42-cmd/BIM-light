@@ -33,6 +33,7 @@ import {
   type PaperPress,
 } from './paper-press.ts';
 import { SurfaceEdit } from '../../interaction/tools/draft-edit/surface.ts';
+import { registerDimSurface } from '../../interaction/tools/draft-edit/dim-surfaces.ts';
 import {
   draftDimEdit,
   openDimValueEdit,
@@ -63,6 +64,8 @@ export class PaperDraft {
     private readonly whole: WholeMove | null = null,
   ) {
     this.edit = new SurfaceEdit(s, () => paperEditHost(this));
+    // Tlačítko a pole kóty 2D kreslí společná komponenta u této plochy (standard 2.21).
+    registerDimSurface(`${owner.kind}:${owner.id}`, (p) => v.toScreen(p));
   }
 
   /** Vybraná kresba tohoto vlastníka. */
@@ -235,7 +238,8 @@ export class PaperDraft {
   }
 
   /** Pole čísla kóty po dvojkliku (standard 2.21); okno Editoru 2D a razítko mají vlastní pole. */
-  onDimEdit = (e: DraftDimEdit): void => openDimValueEdit(this.s, e, (p) => this.v.toScreen(p));
+  onDimEdit = (e: DraftDimEdit): void =>
+    openDimValueEdit(this.s, e, (p) => this.v.toScreen(p), `${this.owner.kind}:${this.owner.id}`);
 
   /** Dvojklik: dokončí kreslení, ve Výběru na kótě 2D otevře pole s jejím číslem (standard 2.21). */
   dbl(): boolean {

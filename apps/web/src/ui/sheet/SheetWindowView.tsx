@@ -104,7 +104,7 @@ export function SheetWindowView(p: { s: Session; index: number; sh: Sheet; cls: 
             </span>
             <SheetCanvas s={s} sheetId={sh.id} index={index} onSelect={setSelected} onEditTitle={setEdit} />
             {edit && <TitleEditor s={s} sh={sh} edit={edit} done={() => setEdit(null)} />}
-            {index === s.active && <CanvasOverlays session={s} />}
+            {index === s.active && <CanvasOverlays session={s} surface={`sheet:${sh.id}`} />}
           </main>
           {!suffix && <SheetProps s={s} sh={sh} selected={selected} onEditBlock={setBlock} />}
         </div>
