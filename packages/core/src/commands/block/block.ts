@@ -13,6 +13,7 @@ import { S } from '../schema.ts';
 import { defineCommand } from '../types.ts';
 import { profileOfBlock } from '../../profile/block.ts';
 import { outlineBlockUses } from '../../cabinet/board-outline-block.ts';
+import { pathBlockUses } from '../../cabinet/part-path-block.ts';
 import { fail } from '../types.ts';
 import { blockOf2D, detachedShape, freeBlockName, NAME, PURPOSE, putBlock2D, UNITS } from './shared.ts';
 
@@ -23,6 +24,8 @@ function notProfile(m: Model, b: Block2D, what: string) {
   // Obrys dílce (A3b): účel, jednotky a kopii hlídá dílec; smazat jde jen blok, který už žádný dílec nemá.
   if (outlineBlockUses(m, b.id))
     fail('invalid', `Blok „${b.name}“ je kresba obrysu dílce skříně – mění ho Upravit obrys`);
+  if (pathBlockUses(m, b.id))
+    fail('invalid', `Blok „${b.name}“ je kresba dráhy lišty skříně – mění ho Nakreslit dráhu`);
 }
 
 export const blockCreate = defineCommand<{

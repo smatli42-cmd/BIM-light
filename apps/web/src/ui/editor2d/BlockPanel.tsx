@@ -108,14 +108,15 @@ function Done(p: { s: Session; b: Block2D; done: (ok: boolean, skip?: boolean) =
 export function BlockPanel(p: { s: Session; b: Block2D; done: (ok: boolean, skip?: boolean) => void }) {
   const { s, b } = p;
   const profile = b.purpose === 'profile';
-  const outline = b.purpose === 'boardOutline';
+  // Obrys dílce a dráha lišty (A3b): pracovní kresba dílce skříně – bez názvu, účelu, jednotek a bodu vložení.
+  const outline = b.purpose === 'boardOutline' || b.purpose === 'profilePath';
   const items = Object.values(s.model.drafts).filter(
     (d) => d.owner.kind === 'block' && d.owner.blockId === b.id,
   ).length;
   return (
     <aside class="panel ed2-panel" data-testid="editor2d-panel">
       <div class="infobox-head">
-        <strong>{profile ? 'Profil' : outline ? 'Obrys dílce' : 'Blok 2D'}</strong>
+        <strong>{profile ? 'Profil' : outline ? BLOCK_PURPOSE_NAMES[b.purpose] : 'Blok 2D'}</strong>
         <span class="muted">{BLOCK_PURPOSE_NAMES[b.purpose]}</span>
       </div>
       {!outline && (

@@ -10,7 +10,7 @@ import { ProfileLibrary } from './ProfileLibrary.tsx';
 
 function Symbols({ s }: { s: Session }) {
   const blocks = Object.values(s.model.blocks ?? {})
-    .filter((b) => b.purpose !== 'profile' && b.purpose !== 'boardOutline')
+    .filter((b) => b.purpose !== 'profile' && b.purpose !== 'boardOutline' && b.purpose !== 'profilePath')
     .sort((a, b) => a.name.localeCompare(b.name, 'cs'));
   const count = (id: string) =>
     Object.values(s.model.drafts).filter((d) => d.owner.kind === 'block' && d.owner.blockId === id).length;

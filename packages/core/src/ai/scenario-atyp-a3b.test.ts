@@ -15,7 +15,7 @@ interface Edges {
     size: { length: number; width: number };
     edges: { index: number; name: string; arc: boolean; profile?: string }[];
   }[];
-  profileParts: { id: string; segments: { length: number; cuts: number[] }[] }[];
+  profileParts: { id: string; segments: { length: number; cuts: number[]; curved: boolean }[] }[];
 }
 interface Parts {
   parts: { name: string; length: number; width: number; note: string; boardIds: string[] }[];
@@ -83,5 +83,46 @@ describe(`AI scénář: ${P}`, () => {
     expect(must(parts.find((r) => r.boardIds.includes(side.id))).note).toBe('tvar dle výkresu');
     expect(must(parts.find((r) => r.boardIds.includes(shelf.id))).note).toBe('hrana: R3 (přední)');
     expect(parts.filter((r) => r.name.startsWith('sokl')).map((r) => r.length)).toEqual([602, 944, 602]);
+  });
+
+  it(`${P} dráha: ozdobná lišta po oblouku před čelem recepce a dráha z kresby bloku jen příkazy`, () => {
+    const c = start();
+    const [left] = room(c);
+    const id = must(
+      c.ai.call<string[]>('cabinet.create', {
+        wallId: left,
+        point: { x: 200, y: 1200 },
+        ...{ width: 1600, height: 1100, depth: 600, plinth: 0, shelves: 0, doors: 0 },
+      })[0],
+    );
+    const edges = () => c.ai.call<Edges>('cabinet.boardEdges', { cabinetId: id });
+    // Oblouk v půdorysu pod deskou: zleva doprava po čele, vyboulený dopředu o 200 mm.
+    c.ai.call('cabinet.addProfilePart', {
+      cabinetId: id,
+      template: 'sokl-tvarovany',
+      path: [
+        { x: 0, y: 0, z: 1000 },
+        { x: 1600, y: 0, z: 1000 },
+      ],
+      arcs: [0.25],
+      name: 'ozdobná lišta',
+      role: 'cover',
+    });
+    expect(must(edges().profileParts[0]).segments).toMatchObject([{ curved: true, cuts: [0, 0] }]);
+    // Totéž z kresby: blok Dráha lišty, čára a oblouk, Hotovo = cabinet.applyProfilePath.
+    const [blockId] = c.ai.call<string[]>('cabinet.editProfilePath', { cabinetId: id, partId: 'p1' });
+    c.ai.call('draft.create', {
+      blockId,
+      shape: { kind: 'line', a: { x: 1600, y: 0 }, b: { x: 1600, y: 400 } },
+      pen: null,
+      lineType: null,
+      color: null,
+    });
+    c.ai.call('cabinet.applyProfilePath', { cabinetId: id, partId: 'p1' });
+    // Oblouk a ostrý lom na pravém boku = dva kusy, mezi nimi pokos.
+    const segs = must(edges().profileParts[0]).segments;
+    expect(segs.map((s) => s.curved)).toEqual([true, false]);
+    const parts = must(c.ai.call<Parts[]>('cabinet.parts', { cabinetId: id })[0]).parts;
+    expect(parts.find((r) => r.name === 'ozdobná lišta 1')?.note).toMatch(/tvar dle výkresu/);
   });
 });

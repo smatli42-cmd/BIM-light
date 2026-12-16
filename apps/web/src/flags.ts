@@ -35,7 +35,7 @@ export const FLAGS: readonly FeatureFlag[] = [
   {
     name: 'a3b',
     description:
-      'atyp A3b: Upravit obrys dílce v okně Editoru 2D, profil hrany (R3) a profilové dílce (tvarovaný sokl) v editoru skříně',
+      'atyp A3b: Upravit obrys dílce v okně Editoru 2D, profil hrany (R3) a profilové dílce (tvarovaný sokl, lišta po dráze z Editoru 2D) v editoru skříně',
     owner: 'nabytek-atyp',
     until: '2026-12-31',
   },

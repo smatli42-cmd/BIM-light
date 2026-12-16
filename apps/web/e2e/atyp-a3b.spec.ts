@@ -1,18 +1,22 @@
 // Atyp A3b (navrh-atyp-nabytek-2 kap. 5 A3 body 2–4, přepínač a3b, ukázka a3b): vybraná police › Profil hrany
 // z knihovny, Upravit obrys… otevře okno Editoru 2D s kontrolou obrysu a Hotovo uloží obrys z kresby;
-// bez výběru panel Profilové dílce – smazat a přidat lištu kolem skříně.
+// bez výběru panel Profilové dílce – smazat a přidat lištu kolem skříně; recepce R1 – Nakreslit dráhu… lišty
+// po oblouku otevře okno Editoru 2D (Dráha lišty), Hotovo dráhu uloží.
 import { expect, test, type Page } from './base.ts';
 import { frontPoint, openFlag } from './nabytek-helpers.ts';
 
 const T = 'navrh-atyp-nabytek-2 A3b';
 
-async function open(page: Page) {
+async function open(page: Page, mark = 'A31', dx = 450) {
   await openFlag(page, '&flags=a3b&ukazka=a3b');
-  const at = await page.evaluate(() => {
-    const c = Object.values(window.__bim!.model().cabinets ?? {})[0]!;
-    const p = { x: c.position.x + 450, y: c.position.y + 300 };
-    return { id: c.id, page: window.__bim!.toPage(p.x, p.y) };
-  });
+  const at = await page.evaluate(
+    ([m, d]) => {
+      const c = Object.values(window.__bim!.model().cabinets ?? {}).find((x) => x.mark === m)!;
+      const p = { x: c.position.x + d, y: c.position.y + 300 };
+      return { id: c.id, page: window.__bim!.toPage(p.x, p.y) };
+    },
+    [mark, dx] as const,
+  );
   await page.mouse.click(at.page.x, at.page.y);
   await page.getByTestId('cabinet-open-editor').click();
   const main = page.getByTestId('cab-editor-main');
@@ -101,4 +105,24 @@ test(`${T} 3: bez výběru Profilové dílce – smazat sokl a přidat lištu je
   await page.getByTestId('profile-part-side-right').uncheck();
   await page.getByTestId('profile-part-add').click();
   await expect.poll(async () => (await cab()).profileParts?.[0]?.path.length).toBe(2);
+});
+
+test(`${T} dráha: recepce – Nakreslit dráhu… otevře Dráhu lišty v Editoru 2D, Hotovo ji uloží`, async ({
+  page,
+}) => {
+  const { cab } = await open(page, 'R1', 800);
+  await expect(page.getByTestId('profile-part-p1')).toContainText('po oblouku');
+  await page.getByTestId('profile-part-path-p1').click();
+  const panel = page.getByTestId('editor2d-panel');
+  await expect(panel).toContainText('Dráha lišty');
+  await expect(page.getByTestId('profile-check')).toContainText('Otevřená dráha');
+  await page.getByTestId('editor2d-done').click();
+  await expect(panel).toHaveCount(0);
+  await expect.poll(async () => (await cab()).profileParts?.[0]?.arcs?.length).toBeGreaterThan(0);
+  // Jiná rovina: čelo – dráha začne vodorovnou čarou po čele.
+  await page.getByTestId('profile-part-plane-p1').selectOption('front');
+  await page.getByTestId('profile-part-path-p1').click();
+  await expect(page.getByTestId('profile-check')).toContainText('čelo');
+  await page.getByTestId('editor2d-done').click();
+  await expect.poll(async () => (await cab()).profileParts?.[0]?.plane).toBe('front');
 });

@@ -1,5 +1,6 @@
-// Tělesa a úseky profilového dílce (atyp A3b): každý přímý úsek dráhy = profil tažený mezi rovinami konců;
-// v lomu dráhy rovina pokosu (půlí úhel lomu), na začátku a konci kolmý řez. Průřez se rozloží na konvexní
+// Tělesa a kusy profilového dílce (atyp A3b): dráha se rozloží na tětivy (oblouky po 3°, part-path.ts), každá
+// tětiva = profil tažený mezi rovinami konců (rovina půlí úhel sousedních tětiv – po oblouku plynule, v ostrém
+// lomu pokos), na začátku a konci otevřené dráhy kolmý řez. Kus lišty = tětivy mezi ostrými lomy. Průřez se rozloží na konvexní
 // kusy (cutout/plate.ts), každý kus je konvexní hranol (3D, řez, pohled). Délka úseku pro výpis = nejdelší
 // hrana kusu (dlouhá strana pokosu, jak ji truhlář řeže).
 import type { Vec3 } from '../covering/frame.ts';
@@ -10,6 +11,7 @@ import { profileContour, profileOrigin } from '../profile/profile.ts';
 import type { ProfileDef } from '../profile/types.ts';
 import { prism } from '../stair/prism.ts';
 import { cabinetFrame, toPlan } from './frame.ts';
+import { expandPath, PLANE_AXES, type ExpandedPath, type PartPlane } from './part-path.ts';
 import { profilePartSolidId, type CabinetProfilePart } from './profile-part.ts';
 import type { CabinetSolid } from './solids.ts';
 import type { Cabinet } from './types.ts';
@@ -25,15 +27,21 @@ const cross = (a: Vec3, b: Vec3): Vec3 => ({
 });
 const norm = (a: Vec3): Vec3 => mul(a, 1 / (Math.hypot(a.x, a.y, a.z) || 1));
 
-/** Úsek dráhy profilového dílce s rovinami konců a délkou. */
+/** Kus profilového dílce (mezi ostrými lomy dráhy) s rovinami konců a délkou. */
 export interface PartSegment {
   readonly index: number;
-  /** Délka na dlouhé straně (mm, výpis). */
+  /** Rozvinutá délka na dlouhé straně (mm, výpis). */
   readonly length: number;
   /** Úhel pokosu na začátku a konci (°, 0 = kolmý řez). */
   readonly cuts: readonly [number, number];
-  /** Kusy průřezu: body začátku a konce v lokální soustavě skříně. */
+  /** Kusy průřezu po tětivách: body začátku a konce v lokální soustavě skříně. */
   readonly pieces: readonly { start: Vec3[]; end: Vec3[] }[];
+  /** Kus vede po oblouku nebo křivce (výpis „tvar dle výkresu“). */
+  readonly curved: boolean;
+  /** Krajní čáry kusu (nejmenší a největší x profilu) – obrys v půdorysu. */
+  readonly rails: readonly [Vec3[], Vec3[]];
+  /** Uzavřený prstenec bez lomu. */
+  readonly ring: boolean;
 }
 
 /** Osy průřezu pro směr d: vpravo a nahoru (svislý úsek: vpravo = osa x skříně). */
@@ -43,48 +51,109 @@ function axes(d: Vec3): { r: Vec3; u: Vec3 } {
   return { r, u: cross(r, d) };
 }
 
-/** Úseky profilového dílce; úsek nulové délky se vynechá. */
-export function partSegments(part: CabinetProfilePart, p: ProfileDef): PartSegment[] {
-  const pts = part.path.filter(
-    (q, i) => i === 0 || Math.hypot(...Object.values(sub(q, part.path[i - 1] as Vec3))) > 0.1,
-  );
-  const dirs = pts.slice(1).map((q, i) => norm(sub(q, pts[i] as Vec3)));
+/** Osy průřezu v rovině dráhy: nahoru = k divákovi roviny (půdorys = nahoru, čelo = dopředu). */
+function planeAxes(d: Vec3, plane: PartPlane): { r: Vec3; u: Vec3 } {
+  const n = PLANE_AXES[plane].n;
+  if (Math.abs(dot(d, n)) > 0.999) return axes(d);
+  const r = norm(cross(d, n));
+  return { r, u: cross(r, d) };
+}
+
+type Q = { x: number; y: number };
+
+/** Průřez profilu v osách dráhy (bod vložení v počátku, natočený o roll). */
+function sectionOf(part: CabinetProfilePart, p: ProfileDef): Q[] {
   const o = profileOrigin(p);
-  const ring = ringPolygon(profileContour(p));
-  if (ring.length < 3 || !dirs.length) return [];
   const roll = ((part.roll ?? 0) * Math.PI) / 180;
-  const local = ring.map((q) => {
+  return ringPolygon(profileContour(p)).map((q) => {
     const [x, y] = [q.x - o.x, q.y - o.y];
     return { x: x * Math.cos(roll) - y * Math.sin(roll), y: x * Math.sin(roll) + y * Math.cos(roll) };
   });
-  const pieces2 = convexOf(local);
-  const plane = (i: number) => {
-    const before = dirs[i - 1];
-    const after = dirs[i];
-    return norm(before && after ? add(before, after) : ((after ?? before) as Vec3));
-  };
-  const cut = (i: number) => {
-    const [a, b] = [dirs[i - 1], dirs[i]];
-    return a && b
-      ? Math.round(((Math.acos(Math.max(-1, Math.min(1, dot(a, b)))) * 180) / Math.PI / 2) * 10) / 10
-      : 0;
-  };
-  return dirs.map((d, i) => {
-    const { r, u } = axes(d);
-    const [a, b] = [pts[i] as Vec3, pts[i + 1] as Vec3];
-    const [ma, mb] = [plane(i), plane(i + 1)];
-    const onto = (base: Vec3, m: Vec3, q: { x: number; y: number }) => {
+}
+
+const deg = (a: Vec3, b: Vec3) =>
+  Math.round(((Math.acos(Math.max(-1, Math.min(1, dot(a, b)))) * 180) / Math.PI / 2) * 10) / 10;
+
+/** Tětiva i dráhy: délka po bodu průřezu, kusy průřezu mezi rovinami konců a krajní body. */
+function chordOf(
+  part: CabinetProfilePart,
+  e: ExpandedPath,
+  dirs: readonly Vec3[],
+  plane: (i: number) => Vec3,
+  pieces2: readonly Q[][],
+) {
+  const pt = (i: number) => e.pts[i % e.pts.length] as Vec3;
+  return (i: number) => {
+    const d = dirs[i] as Vec3;
+    const { r, u } = planeAxes(d, part.plane ?? 'plan');
+    const [a, b, ma, mb] = [pt(i), pt(i + 1), plane(i), plane(i + 1)];
+    const onto = (base: Vec3, m: Vec3, q: Q) => {
       const off = add(mul(r, q.x), mul(u, q.y));
       return add(add(base, off), mul(d, -dot(off, m) / dot(d, m)));
     };
-    const len = (q: { x: number; y: number }) => dot(sub(onto(b, mb, q), onto(a, ma, q)), d);
-    const length = Math.round(Math.max(...local.map(len)) * 10) / 10;
-    const pieces = pieces2.map((poly) => ({
-      start: poly.map((q) => onto(a, ma, q)),
-      end: poly.map((q) => onto(b, mb, q)),
-    }));
-    return { index: i, length, cuts: [cut(i), cut(i + 1)] as const, pieces };
+    return {
+      len: (q: Q) => dot(sub(onto(b, mb, q), onto(a, ma, q)), d),
+      pieces: pieces2.map((poly) => ({
+        start: poly.map((q) => onto(a, ma, q)),
+        end: poly.map((q) => onto(b, mb, q)),
+      })),
+      rail: (q: Q, end: boolean) => (end ? onto(b, mb, q) : onto(a, ma, q)),
+      arc: !!e.arc[i],
+    };
+  };
+}
+
+/** Kusy profilového dílce; kus nulové délky se vynechá. */
+export function partSegments(part: CabinetProfilePart, p: ProfileDef): PartSegment[] {
+  const e = expandPath(part);
+  const local = sectionOf(part, p);
+  const n = e.pts.length;
+  const nCh = e.closed ? n : n - 1;
+  if (local.length < 3 || nCh < 1) return [];
+  const pt = (i: number) => e.pts[i % n] as Vec3;
+  const dirs = Array.from({ length: nCh }, (_, i) => norm(sub(pt(i + 1), pt(i))));
+  const around = (i: number) => ({
+    before: e.closed ? dirs[(i - 1 + nCh) % nCh] : dirs[i - 1],
+    after: e.closed ? dirs[i % nCh] : dirs[i],
   });
+  const plane = (i: number) => {
+    const { before, after } = around(i);
+    return norm(before && after ? add(before, after) : ((after ?? before) as Vec3));
+  };
+  const cut = (i: number) => {
+    const { before, after } = around(i);
+    return before && after && e.joint[i % n] ? deg(before, after) : 0;
+  };
+  const xs = local.map((q) => q.x);
+  const edgeQ = [local[xs.indexOf(Math.min(...xs))] as Q, local[xs.indexOf(Math.max(...xs))] as Q];
+  const chord = chordOf(part, e, dirs, plane, convexOf(local));
+  return groups(e.joint, nCh, e.closed).map((list, index) => {
+    const ch = list.map(chord);
+    const sum = (q: Q) => ch.reduce((acc, c) => acc + c.len(q), 0);
+    const rail = (q: Q) => [...ch.map((c) => c.rail(q, false)), (ch.at(-1) as (typeof ch)[0]).rail(q, true)];
+    const ring = e.closed && !e.joint.some(Boolean);
+    return {
+      index,
+      length: Math.round(Math.max(...local.map(sum)) * 10) / 10,
+      cuts: [cut(list[0] as number), cut((list.at(-1) as number) + 1)] as const,
+      pieces: ch.flatMap((c) => c.pieces),
+      curved: ch.some((c) => c.arc),
+      rails: [rail(edgeQ[0] as Q), rail(edgeQ[1] as Q)] as const,
+      ring,
+    };
+  });
+}
+
+/** Tětivy po kusech: nový kus začíná v bodě s lomem (uzavřená dráha bez lomu = jeden prstenec). */
+function groups(joint: readonly boolean[], nCh: number, closed: boolean): number[][] {
+  const first = closed ? Math.max(0, joint.findIndex(Boolean)) : 0;
+  const out: number[][] = [];
+  for (let k = 0; k < nCh; k++) {
+    const i = (first + k) % nCh;
+    if (!out.length || (k > 0 && joint[i])) out.push([]);
+    (out.at(-1) as number[]).push(i);
+  }
+  return out;
 }
 
 /** Tělesa profilových dílců skříně (klíč `prof:<id>:<úsek>`, další kusy `#2`…). */

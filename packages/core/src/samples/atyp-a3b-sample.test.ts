@@ -17,6 +17,27 @@ it('navrh-atyp-nabytek-2 A3b / ukázka a3b: bočnice z obrysu, police R3, sokl p
   expect(checkIntegrity(m)).toEqual([]);
   // Půdorys (Rozhodl Code A3b 3): lišta obalem každého kusu.
   const view = Object.values(m.views).find((v) => v.storeyId === a31.storeyId)!;
-  const roles = drawCabinets(m, view).map((p) => p.source.role ?? '');
+  const roles = drawCabinets(m, view)
+    .filter((p) => p.source.elementId === a31.id)
+    .map((p) => p.source.role ?? '');
   expect(roles.filter((r) => r.startsWith('profilový dílec p1:'))).toHaveLength(3);
+});
+
+it('navrh-atyp-nabytek-2 A3b dráha / ukázka a3b: recepce s deskou se zaobleným čelem a lištou po oblouku', () => {
+  const m = buildSample(findSample('a3b')!, sequentialIds());
+  const r1 = Object.values(m.cabinets ?? {}).find((c) => c.mark === 'R1')!;
+  const rows = cabinetParts(m, r1);
+  const lista = rows.filter((r) => r.name.startsWith('ozdobná lišta'));
+  expect(lista).toHaveLength(1);
+  expect(lista[0]!.note).toBe('profil Sokl tvarovaný; tvar dle výkresu');
+  // Rozvinutá délka po oblouku (vnitřní strana pod přesahem) je delší než tětiva 1 600.
+  expect(lista[0]!.length).toBeGreaterThan(1600);
+  expect(rows.some((r) => r.note.includes('tvar dle výkresu') && r.note.includes('hrana: R3'))).toBe(true);
+  const view = Object.values(m.views).find((v) => v.storeyId === r1.storeyId)!;
+  // Půdorys: lišta po oblouku jedním pásem (tvarem oblouku).
+  const lines = drawCabinets(m, view).filter(
+    (p) => p.source.elementId === r1.id && (p.source.role ?? '').startsWith('profilový dílec p1:'),
+  );
+  expect(lines).toHaveLength(1);
+  expect(lines[0]!.kind === 'line' && lines[0]!.points.length).toBeGreaterThan(20);
 });

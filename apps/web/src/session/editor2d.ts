@@ -1,7 +1,13 @@
 // Stav okna Editoru 2D (ED2, příklad 1): který blok je otevřený a místo v historii při otevření. Hotovo
 // sloučí úpravy do jednoho kroku Zpět „Upravit blok“, Zahodit vrátí model do stavu při otevření (jako
 // Zrušit v režimu úprav skupiny). Model mění jen příkazy.
-import { outlineBlockOwner, profileOfBlock, type HistoryMark, type Id } from '@bim-light/core';
+import {
+  outlineBlockOwner,
+  pathBlockOwner,
+  profileOfBlock,
+  type HistoryMark,
+  type Id,
+} from '@bim-light/core';
 import { blockedByLock } from './edit-lock.ts';
 import { historyChanged, openUndoScope } from './history.ts';
 import type { Session } from './session.ts';
@@ -66,12 +72,14 @@ export function closeEditor2D(s: Session, ok: boolean, profile: ProfileClose = '
   return true;
 }
 
-/** Příkaz, kterým Hotovo uloží tvar z kresby: profil (ED5), obrys dílce skříně (A3b); null = jen kresba. */
+/** Příkaz, kterým Hotovo uloží tvar z kresby: profil (ED5), obrys dílce a dráha lišty skříně (A3b); null = jen kresba. */
 function applyOf(s: Session, blockId: Id): [string, Record<string, unknown>] | null {
   const p = profileOfBlock(s.model, blockId);
   if (p) return ['profile.apply', { profileId: p.id }];
   const o = outlineBlockOwner(s.model, blockId);
-  return o ? ['cabinet.applyBoardOutline', { cabinetId: o.cabinet.id, boardId: o.board.id }] : null;
+  if (o) return ['cabinet.applyBoardOutline', { cabinetId: o.cabinet.id, boardId: o.board.id }];
+  const w = pathBlockOwner(s.model, blockId);
+  return w ? ['cabinet.applyProfilePath', { cabinetId: w.cabinet.id, partId: w.part.id }] : null;
 }
 
 /** Nový symbol z Knihovny 2D a rovnou otevřít (příklad 1); vrátí id bloku. */

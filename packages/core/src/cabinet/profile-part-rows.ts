@@ -1,5 +1,5 @@
 // Profilové dílce ve výpisu dílců (atyp A3b): každý úsek lišty = jeden řádek (truhlář řeže kusy zvlášť),
-// délka na dlouhé straně pokosu, šířka × tloušťka = obalový rozměr profilu, poznámka profil a pokosy.
+// rozvinutá délka na dlouhé straně pokosu (po oblouku a křivce + „tvar dle výkresu“), šířka × tloušťka = obalový rozměr profilu, poznámka profil a pokosy.
 import type { Model } from '../model/types.ts';
 import { profileSize } from '../profile/profile.ts';
 import type { PartRow } from './parts.ts';
@@ -35,7 +35,9 @@ export function profilePartRows(model: Model, c: Cabinet, from: number): PartRow
       count: 1,
       clipped: false,
       boardIds: [profilePartSolidId(part.id, s.index)],
-      note: [`profil ${p.name}`, cutsLabel(s.cuts)].filter(Boolean).join('; '),
+      note: [`profil ${p.name}`, cutsLabel(s.cuts), s.ring && 'uzavřená', s.curved && 'tvar dle výkresu']
+        .filter(Boolean)
+        .join('; '),
     }));
   });
 }

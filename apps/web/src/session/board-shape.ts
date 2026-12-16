@@ -1,7 +1,7 @@
 // Tvar dílce skříně z editoru (atyp A3b, přepínač a3b): Upravit obrys = blok obrysu (cabinet.editBoardOutline)
 // a okno Editoru 2D nad ním (Hotovo spustí cabinet.applyBoardOutline); profil hrany a profilové dílce
 // z knihovny profilů nebo šablony (profil ze šablony založí týž příkaz, jeden krok Zpět). Model mění jen příkazy.
-import type { Id } from '@bim-light/core';
+import type { Id, PartPlane } from '@bim-light/core';
 import { openEditor2D } from './editor2d.ts';
 import type { Session } from './session.ts';
 
@@ -10,6 +10,13 @@ export function editBoardOutline(s: Session, cabinetId: Id, boardId: string): bo
   if (!s.run('cabinet.editBoardOutline', { cabinetId, boardId }).ok) return false;
   const b = s.model.cabinets[cabinetId]?.boards.find((x) => x.id === boardId);
   return !!b?.outlineBlockId && openEditor2D(s, b.outlineBlockId);
+}
+
+/** Otevře dráhu lišty v okně Editoru 2D (plane = jiná rovina: dráha začne výchozí čarou); false = chybí. */
+export function editProfilePath(s: Session, cabinetId: Id, partId: string, plane?: PartPlane): boolean {
+  if (!s.run('cabinet.editProfilePath', { cabinetId, partId, ...(plane && { plane }) }).ok) return false;
+  const part = s.model.cabinets[cabinetId]?.profileParts?.find((x) => x.id === partId);
+  return !!part?.pathBlockId && openEditor2D(s, part.pathBlockId);
 }
 
 /** Klíč položky výběru profilu: `t:<šablona>` = šablona, jinak id profilu projektu. */

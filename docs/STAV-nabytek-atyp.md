@@ -152,7 +152,8 @@ scénář AI `ai/scenario-atyp-a2.test.ts`, ukázka `samples/atyp-a2-sample.test
 
 Body 1 a 6 kapitoly A3 (editor profilu, šatní tyč) hotové v ED5, bod 5 (styly čel) = A3c. Formát dat se mění
 (`Board.outline`, `Board.outlineBlockId`, `Board.edgeProfiles`, `Cabinet.profileParts`, účel bloku
-`boardOutline`) → SCHEMA 115 → 116 bez převodu. Ukázka `?flags=a3b&ukazka=a3b`, nápověda `prvky/nabytek.md`
+`boardOutline`, dráha lišty `arcs` / `closed` / `plane` / `pathBlockId`, účel bloku `profilePath`) → SCHEMA
+115 → 116 bez převodu. Ukázka `?flags=a3b&ukazka=a3b`, nápověda `prvky/nabytek.md`
 › Atyp: tvarované dílce, profil hrany a lišty. Testy jádra `cabinet/atyp-a3b.test.ts`, scénář AI
 `ai/scenario-atyp-a3b.test.ts`, ukázka `samples/atyp-a3b-sample.test.ts`, e2e `apps/web/e2e/atyp-a3b.spec.ts`.
 Příkazy `cabinet.setBoardOutline`, `cabinet.editBoardOutline`, `cabinet.applyBoardOutline`,
@@ -169,6 +170,11 @@ dotaz `cabinet.boardEdges`; šablony profilů `hrana-r3`, `sokl-tvarovany`.
 3. Profilový dílec: lišta z profilu „sokl tvarovaný“ po levém boku, čele a pravém boku, v rozích pokos;
    výpis po kusech s délkou na dlouhé straně.
 4. AI: každá akce příkaz z registru, dotaz `cabinet.boardEdges`, krok ve scénáři AI.
+5. (rozšíření na pokyn uživatele 2026-12-16) Lišta po dráze z Editoru 2D: Nakreslit dráhu… otevře blok Dráha
+   lišty; čáry, oblouky, křivka, otevřená i uzavřená, v půdorysu, na čele nebo na boku. Rohy s pokosem,
+   oblouky plynule; výpis rozvinutou délkou a „tvar dle výkresu“; 3D, řez, půdorys po křivce. AI
+   `cabinet.addProfilePart` › path + arcs / blockId, `cabinet.editProfilePath`, `cabinet.applyProfilePath`.
+   Ukázka: recepce R1 s deskou se zaobleným čelem, boční hrany R3 a ozdobná lišta po oblouku.
 
 ### Rozhodl Code (k potvrzení)
 
@@ -196,3 +202,16 @@ dotaz `cabinet.boardEdges`; šablony profilů `hrana-r3`, `sokl-tvarovany`.
    = obal profilu, poznámka „profil …; pokos 45° / 45°“.
 9. **Ukázkový dům** tvarované dílce nemá (jako ED5 RC 56 – profily odkazují na bloky Editoru 2D); ukázka
    je `?ukazka=a3b`. Profil hrany a lišta čtou tvar profilu živě; používaný profil smazat nejde (`usedBy`).
+10. **Dráha lišty = body + oblouky** (`path` + `arcs`, vyboulení jako obrys, `closed`) v rovině `plane`:
+    půdorys, čelo, levý / pravý bok, vždy při pohledu zvenku. Volná křivka Editoru 2D je už uložená jako
+    křivka z oblouků (ED3), takže se ukládá beze ztráty. Pro tělesa se oblouk rozloží na tětivy po 3°
+    (odchylka u R 500 pod 0,2 mm).
+11. **Natočení profilu po dráze**: x profilu vpravo od směru dráhy v rovině, y k divákovi roviny (půdorys
+    nahoru – jako dosud, čelo dopředu, bok ven); `roll` dál otáčí kolem dráhy. Dráha z okna Editoru 2D je
+    pracovní blok Dráha lišty (jako obrys dílce, Rozhodl Code 1); poloha roviny (výška, líc čela / boku)
+    zůstává z dosavadní dráhy. Jiná rovina začne výchozí vodorovnou čarou po čele / boku.
+12. **Kus lišty** = úseky mezi ostrými lomy (tečny se liší o víc než 1°): po oblouku a křivce plynule (bez
+    švu), v lomu pokos (rovina půlí úhel). Uzavřená dráha bez lomu = prstenec („uzavřená“).
+13. **Výpis**: délka kusu rozvinutá po dráze na dlouhé straně profilu; kus s obloukem „tvar dle výkresu“.
+    Půdorys: lišta v půdorysné rovině pásem mezi krajními čarami (tvar oblouku), ve svislé obalem kusu.
+    Profil hrany zůstává jen na přímých hranách; hranu po oblouku řeší lišta po stejné dráze (nákližek).

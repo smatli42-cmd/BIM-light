@@ -8,7 +8,14 @@ import type { BlockDim } from '../sheet/types.ts';
 
 /** Účel bloku = co se z kresby uloží a jak se kontroluje (návrh 3.3). */
 export type BlockPurpose =
-  'symbol' | 'profile' | 'boardOutline' | 'itemSymbol' | 'titleBlock' | 'boardGraphic' | 'detail';
+  | 'symbol'
+  | 'profile'
+  | 'boardOutline'
+  | 'profilePath'
+  | 'itemSymbol'
+  | 'titleBlock'
+  | 'boardGraphic'
+  | 'detail';
 
 /** Účely, které už program umí (ED2: Symbol; další přidají etapy ED5–ED7). */
 export const BLOCK_PURPOSES_READY: readonly BlockPurpose[] = ['symbol'];
@@ -17,6 +24,7 @@ export const BLOCK_PURPOSE_NAMES: Readonly<Record<BlockPurpose, string>> = {
   symbol: 'Symbol',
   profile: 'Profil',
   boardOutline: 'Obrys dílce',
+  profilePath: 'Dráha lišty',
   itemSymbol: 'Značka typu předmětu',
   titleBlock: 'Razítko',
   boardGraphic: 'Grafika na dílci',

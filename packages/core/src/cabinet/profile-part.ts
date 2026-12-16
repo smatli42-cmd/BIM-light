@@ -6,6 +6,7 @@
 import type { Vec3 } from '../covering/frame.ts';
 import type { Id } from '../ids/index.ts';
 import { cabinetBox } from './frame.ts';
+import type { PartPlane } from './part-path.ts';
 import type { BoardRole, Cabinet } from './types.ts';
 
 export interface CabinetProfilePart {
@@ -18,6 +19,14 @@ export interface CabinetProfilePart {
   readonly profileId: Id;
   /** Dráha v lokální soustavě skříně (aspoň dva body). */
   readonly path: readonly Vec3[];
+  /** Vyboulení úseků dráhy (oblouky v rovině `plane`); chybí = lomená čára (part-path.ts). */
+  readonly arcs?: readonly (number | null)[];
+  /** Uzavřená dráha. */
+  readonly closed?: boolean;
+  /** Rovina dráhy: půdorys, čelo, levý / pravý bok; chybí = půdorys. */
+  readonly plane?: PartPlane;
+  /** Pracovní kresba dráhy v okně Editoru 2D (blok účelu Dráha lišty). */
+  readonly pathBlockId?: Id;
   /** Natočení profilu kolem dráhy (°, proti směru hodin při pohledu po dráze); chybí = 0. */
   readonly roll?: number;
   /** Jiný materiál než materiál role; chybí = podle role. */

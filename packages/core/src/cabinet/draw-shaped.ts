@@ -1,5 +1,6 @@
 // Tvarované dílce v půdorysu (atyp A3b): vodorovný dílec z obrysu se kreslí obrysem (oblouky rozložené),
-// ostatní dílce obdélníkem kvádru; profilový dílec obalem každého úseku při pohledu shora (pokos v rohu).
+// ostatní dílce obdélníkem kvádru; profilový dílec v půdorysné rovině pásem mezi krajními čarami (po oblouku tvarem, pokos v rohu),
+// ve svislé rovině obalem kusu při pohledu shora.
 // Pero z položky kresby `cabinet.boards` (funkce grafiky).
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -29,12 +30,23 @@ export function drawProfilePartsPlan(
   return (c.profileParts ?? []).flatMap((part) => {
     const p = m.profiles[part.profileId];
     if (!p) return [];
-    return partSegments(part, p).map((s) => ({
-      kind: 'line' as const,
-      points: convexHull(s.pieces.flatMap((pc) => [...pc.start, ...pc.end]).map((q) => toPlan(f, q.x, q.y))),
-      closed: true,
-      stroke,
-      source: { elementId: c.id, role: `profilový dílec ${part.id}:${s.index}` },
-    }));
+    const plan = (part.plane ?? 'plan') === 'plan';
+    return partSegments(part, p).flatMap((s) => {
+      const role = `profilový dílec ${part.id}:${s.index}`;
+      const at = (pts: readonly { x: number; y: number }[]) => pts.map((q) => toPlan(f, q.x, q.y));
+      // Půdorysná dráha: pás mezi krajními čarami (po oblouku tvarem); jinak obal kusu shora.
+      const rings = !plan
+        ? [convexHull(at(s.pieces.flatMap((pc) => [...pc.start, ...pc.end])))]
+        : s.ring
+          ? s.rails.map((r) => at(r.slice(0, -1)))
+          : [at([...s.rails[0], ...[...s.rails[1]].reverse()])];
+      return rings.map((points) => ({
+        kind: 'line' as const,
+        points,
+        closed: true,
+        stroke,
+        source: { elementId: c.id, role },
+      }));
+    });
   });
 }

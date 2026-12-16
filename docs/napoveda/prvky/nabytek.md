@@ -308,6 +308,15 @@ Ukázka [atyp A3b](ukazka:a3b) (zatím za přepínačem `?flags=a3b`).
 - **Profilové dílce** – bez výběru dílce v panelu *Profilové dílce* zvol profil (šablona *Sokl tvarovaný*)
   a strany (levý bok, čelo, pravý bok) a klikni **+ Lišta kolem skříně**: lišta jde vně skříně, v rozích
   pokos. Ve výpisu je každý kus zvlášť s délkou na dlouhé straně pokosu (`cabinet.addProfilePart`).
+- **Lišta po křivce** (ozdobná lišta, zaoblené čelo recepce) – u lišty v panelu *Profilové dílce* zvol
+  **Rovinu dráhy** (půdorys, čelo, levý / pravý bok) a klikni **Nakreslit dráhu…**: dráha se otevře v okně
+  Editoru 2D. Nakresli jeden navazující tah – čáry, oblouky i volnou křivku, otevřený nebo uzavřený (x doprava,
+  y nahoru v pohledu na rovinu; v půdorysu y dozadu). **Hotovo** dráhu uloží. Profil se táhne kolmo k dráze:
+  vpravo od směru dráhy, nahoru k divákovi roviny (v půdorysu nahoru, na čele dopředu). Po oblouku a křivce
+  jde lišta plynule, v ostrém lomu je pokos a nový kus. Ve výpisu je rozvinutá délka a u křivky
+  „tvar dle výkresu“.
+- **Profilovaná hrana stolu** – rovná hrana desky: *Profil hrany* (Hrana R3). Hrana po oblouku (zaoblené čelo
+  desky): tvar desky přes **Upravit obrys…** a na oblouk lišta po stejné dráze (nákližek z profilu).
 
 ## Pracovní deska
 

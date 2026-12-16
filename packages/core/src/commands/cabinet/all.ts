@@ -27,7 +27,13 @@ import { cabinetFromTemplate } from './template.ts';
 import { cabinetSetRails } from './rails.ts';
 import { cabinetApplyBoardOutline, cabinetEditBoardOutline, cabinetSetBoardOutline } from './outline.ts';
 import { cabinetSetEdgeProfile } from './edge-profile.ts';
-import { cabinetAddProfilePart, cabinetDeleteProfilePart, cabinetSetProfilePart } from './profile-parts.ts';
+import {
+  cabinetAddProfilePart,
+  cabinetApplyProfilePath,
+  cabinetDeleteProfilePart,
+  cabinetSetProfilePart,
+} from './profile-parts.ts';
+import { cabinetEditProfilePath } from './profile-path.ts';
 import {
   cabinetMergeFront,
   cabinetSetFrontSize,
@@ -93,4 +99,6 @@ export const CABINET_COMMANDS = [
   cabinetAddProfilePart,
   cabinetSetProfilePart,
   cabinetDeleteProfilePart,
+  cabinetEditProfilePath,
+  cabinetApplyProfilePath,
 ] as const;

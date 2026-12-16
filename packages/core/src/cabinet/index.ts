@@ -61,5 +61,7 @@ export { boardLabelAt, boardLabelText } from './board-label.ts';
 export * from './board-outline.ts';
 export * from './board-edges.ts';
 export * from './board-outline-block.ts';
+export * from './part-path-block.ts';
+export { PART_PLANES, PLANE_NAMES, type PartPlane } from './part-path.ts';
 export { edgeProfileNote } from './edge-profile.ts';
 export * from './profile-part.ts';

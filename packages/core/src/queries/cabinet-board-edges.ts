@@ -39,7 +39,7 @@ function partRows(m: Model, c: Cabinet) {
     return {
       ...p,
       profile: prof?.name ?? '',
-      segments: segs.map((s) => ({ length: s.length, cuts: s.cuts })),
+      segments: segs.map((s) => ({ length: s.length, cuts: s.cuts, curved: s.curved })),
     };
   });
 }
@@ -50,7 +50,8 @@ export const cabinetBoardEdges = defineQuery<{ cabinetId: string; boardId?: stri
   description:
     'Dílce skříně s hranami obrysu (index pro cabinet.setEdgeProfile, name přední / zadní / levá / pravá / ' +
     'horní / dolní / šikmá / oblouk, length, arc, profil hrany), obrysem (outline, je-li tvarovaný) a blokem ' +
-    'kresby obrysu (outlineBlockId); profileParts = profilové dílce s úseky (délka na dlouhé straně, pokosy °).',
+    'kresby obrysu (outlineBlockId); profileParts = profilové dílce (path, arcs, plane, pathBlockId) s kusy (rozvinutá délka na dlouhé ' +
+    'straně, pokosy °, curved = po oblouku).',
   group: 'Nábytek',
   params: S.object({ cabinetId: S.id, boardId: { type: 'string' } }, ['cabinetId']),
   run(m: Model, p) {
