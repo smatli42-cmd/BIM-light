@@ -1,7 +1,6 @@
 // Etapa R1 revize rozhraní (návrh revize rozhraní 5.2): jedna stavebnice tlačítek, nabídek a okna.
 // Nabídky mají stejně vysoké řádky, okna stejnou kostru a tmavý motiv nenechá bílá místa.
-import type { Page } from '@playwright/test';
-import { expect, test } from './base.ts';
+import { expect, test, type Page } from './base.ts';
 
 const rowHeights = (page: Page, menu: string) =>
   page

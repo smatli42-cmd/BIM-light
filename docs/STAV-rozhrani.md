@@ -6,6 +6,20 @@ a další krok jsou v `docs/STAV.md`.
 
 ## Hotovo (rozhraní)
 
+### Revize rozhraní – etapa R1: stavebnice tlačítek, nabídek a okna (2026-12-17, náhled `nahledy/revize-r1`)
+
+- **Stavebnice** `apps/web/src/ui/kit/` (`Button`, `Menu`, `Dialog`) a `styles/kit.css`: tlačítko hlavní /
+  běžné / nebezpečné / odkaz (ikonové = stávající `IconButton`), řádek nabídky ikona · text · zkratka · ›
+  s oddělovači, okno ve velikosti sm / md / lg s hlavičkou, obsahem a patičkou. Převedeny nabídky Soubor,
+  Nastavení, Nábytek, Zobrazení ⋯, nabídka vrstvy a okna Soubor (šablony, nový projekt, verze), Organizátor,
+  Editor typů, výkres, razítko, vrstvy a kombinace, Měřítko, lekce. Příkazy a `data-testid` beze změny.
+- Tmavý motiv: `var(--panel,#fff)` a `var(--panel-bg,#fff)` → `var(--surface)`. Výjimky hlídače 82 → 15.
+- Rozhodl Code: nabídka nápovědy `? ▾` zůstává do R2 (přesouvá se s horní lištou); šířka popisku pole
+  `min(11rem, 42 %)`; zapnutý přepínač = světle modré pozadí `--accent-soft`; v Editoru typů na kartě Okna
+  není patička Hotovo (okno má být stejně vysoké jako editor okna, Rozhodl Code 34); okno po otevření dostane
+  fokus, aby Esc zavřel hned. Ve výjimkách zůstávají písma kreslená do SVG (schéma trámů, krov, editor okna),
+  editor skříně a Editor 2D (R7) a „pilulka“ 999px v hledání.
+
 ### Revize rozhraní – schválení návrhu a etapa R0 (2026-12-17)
 
 - **Schváleno uživatelem:** návrh `docs/navrh-revize-rozhrani.md` odpovědí „Po etapách“ – revize poběží jako

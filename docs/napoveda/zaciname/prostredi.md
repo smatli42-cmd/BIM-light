@@ -26,6 +26,14 @@ skupiny, pera a barvy, zobrazit ve 3D, grafické přepisy, konstrukční zobraze
 řezu. Když je okno úzké, položky lišty, které se nevejdou, se přesunou do téže nabídky (u tlačítka je
 „+počet“). Nápověda k nástroji je v liště zkrácená; celou ukáže bublina po najetí myší.
 
+## Tlačítka, nabídky a okna
+
+Všechna okna mají stejnou kostru: nahoře název a × (zavřít, stejně jako Esc nebo klik mimo okno), uprostřed
+obsah, dole patička – vedlejší akce vlevo, **Zrušit** a hlavní tlačítko (modré) vpravo. Červené tlačítko
+maže nebo ruší něco, co se nedá vzít zpět bez Zpět; podtržený text vede jinam (do jiného okna nebo nastavení).
+Řádky nabídek (Soubor, Nastavení, Nábytek, Zobrazení ⋯, nabídka vrstvy) vypadají stejně: ikona, text, vpravo
+klávesová zkratka a › u podnabídky. Tmavý motiv (měsíc v horní liště) platí pro všechna okna.
+
 ## Nástroj a výběr
 
 Aktivní je vždy jeden nástroj. **Esc** zruší rozdělanou akci a podruhé přepne na Výběr. Klávesu nástroje
