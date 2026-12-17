@@ -1,4 +1,4 @@
-// Elektro E2a za přepínačem elektro-e2a (návrh elektro K2 3.3, 3.4): nástroj Elektro vkládá klikem, mezerník
+// Elektro E2a (návrh elektro K2 3.3, 3.4): nástroj Elektro vkládá klikem, mezerník
 // přehodí stranu, nástroj zůstane; nástroj Výběr vybere klikem do značky, tažení posune po stěně, mezerník
 // přehodí stranu; rámeček elektro bere. Přepínač je tu zapnutý (vi.mock), bez něj hlídá box-select.test.ts.
 import {
@@ -9,15 +9,10 @@ import {
   type ElectroElement,
   type Vec2,
 } from '@bim-light/core';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { Session } from '../../session/session.ts';
 import { electroDefaults } from '../../session/electro-defaults.ts';
 import { at, attachPlan } from '../../testing/house-session.ts';
-
-vi.mock('../../flags.ts', async (orig) => ({
-  ...(await orig<typeof import('../../flags.ts')>()),
-  flag: (name: string) => name === 'elektro-e2a',
-}));
 
 function setup(key = 'elektro-vkladani') {
   const s = new Session(buildSample(findSample(key)!, sequentialIds()));

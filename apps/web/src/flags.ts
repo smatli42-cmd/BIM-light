@@ -44,13 +44,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     owner: 'revize-rozhrani',
     until: '2026-12-31',
   },
-  {
-    name: 'elektro-e2a',
-    description:
-      'elektro E2a: nástroj Elektro (vkládání na líc stěny a do středu místnosti), výběr klikem, panel prvku',
-    owner: 'elektro',
-    until: '2026-12-31',
-  },
 ];
 
 export const FLAGS_PARAM = 'flags';

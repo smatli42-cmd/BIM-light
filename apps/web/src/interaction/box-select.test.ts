@@ -71,13 +71,13 @@ describe('revize 52-1 / 50-5: rámeček a Ctrl+A vybírají všechny druhy z reg
     expect(Object.keys(s.selection.byKind())).toEqual(['railingIds']);
   });
 
-  it('Rozhodl Code 5b: rámeček bere jen to, co jde vybrat i klikem – elektro a značky pohledů ne', () => {
+  it('Rozhodl Code 5b: rámeček bere jen to, co jde vybrat i klikem – elektro ano (E2a), značky pohledů ne', () => {
     const { s, plan } = scene();
     const core = selectAll(s.model, s.view);
     expect(core.electroIds).toHaveLength(1);
     expect(core.sectionIds).toHaveLength(4);
     drag(s, plan, ...ALL);
-    expect(s.selection.byKind().electroIds).toBeUndefined();
+    expect(s.selection.byKind().electroIds).toHaveLength(1);
     expect(s.selection.sections).toEqual([]);
     // Ruční řez přes místnost rámeček vybere.
     s.run('section.create', {

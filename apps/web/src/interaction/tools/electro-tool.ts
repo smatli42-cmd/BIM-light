@@ -1,4 +1,4 @@
-// Nástroj Elektro, metoda Vložit (návrh elektro K2, 3.3; E2a za přepínačem elektro-e2a). Místo vložení
+// Nástroj Elektro, metoda Vložit (návrh elektro K2, 3.3; E2a). Místo vložení
 // počítá jádro (electro.placeAt – stejný výsledek pro myš i AI): typ na stěnu na bližší líc do 300 mm,
 // mezerník přehodí stranu; typ na strop k bodu, u středu místnosti se přichytí, Shift = volný bod.
 // Klik vloží (electro.create), nástroj zůstane zapnutý (řetězové vkládání), Esc ukončí.

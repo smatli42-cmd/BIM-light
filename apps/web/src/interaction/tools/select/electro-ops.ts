@@ -1,8 +1,7 @@
-// Elektro prvek nástrojem Výběr (návrh elektro K2 3.4, E2a za přepínačem elektro-e2a): klik do značky vybere,
+// Elektro prvek nástrojem Výběr (návrh elektro K2 3.4, E2a): klik do značky vybere,
 // tažení posune výběr společnou službou (selection.move – prvek na stěně jede po stěně), mezerník přehodí
 // stranu stěny (dvojitá šipka z Arditu). Úchopy značky, rámečku a délky přijdou v dalších etapách.
 import { electroAt, type Id, type Vec2 } from '@bim-light/core';
-import { NOT_PICKED } from '../../../session/selection.ts';
 import type { Session } from '../../../session/session.ts';
 import type { PointerInfo } from '../../types.ts';
 
@@ -18,9 +17,9 @@ export const ELECTRO_OPS = {
   outline: (): Vec2[] => [],
 };
 
-/** Elektro prvek pod kurzorem (klik do značky); bez přepínače elektro-e2a nic. */
+/** Elektro prvek pod kurzorem (klik do značky). */
 export function electroUnder(s: Session, p: PointerInfo): Id | null {
-  if (NOT_PICKED.includes('electroIds') || s.screen.isolate) return null;
+  if (s.screen.isolate) return null;
   return electroAt(s.model, s.view, p.world, s.viewport.px(2))[0] ?? null;
 }
 

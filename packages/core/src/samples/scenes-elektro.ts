@@ -78,7 +78,7 @@ export const ELECTRO_SCENES: readonly Sample[] = [
     kind: 'scena',
     date: '2026-12-17',
     description:
-      'Zapni přepínač elektro-e2a. Nástroj Elektro (žárovka v paletě): v info boxu vyber typ po skupinách. ' +
+      'Nástroj Elektro (žárovka v paletě): v info boxu vyber typ po skupinách. ' +
       'Zásuvku nebo spínač vlož klikem k líci stěny (do 300 mm, přichytí se na bližší líc, mezerník přehodí ' +
       'stranu); svítidlo klikem do místnosti – u středu se přichytí, Shift = volný bod. Nástroj zůstane ' +
       'zapnutý, Esc ukončí. Nástrojem Výběr klik do značky prvek vybere: tažení ho posune po stěně, mezerník ' +

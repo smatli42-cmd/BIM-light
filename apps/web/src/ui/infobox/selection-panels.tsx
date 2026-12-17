@@ -33,7 +33,6 @@ import { SelectedSlabOpenings } from './SlabOpeningInfo.tsx';
 import { SelectedWallsInfo } from './WallInfo.tsx';
 import { BrokenWalls } from './BrokenWalls.tsx';
 import { SelectedElectroInfo } from '../electro/ElectroInfo.tsx';
-import { flag } from '../../flags.ts';
 
 type Panel = (p: { s: Session }) => JSX.Element | null;
 
@@ -184,8 +183,7 @@ export const INFO_ROWS: Readonly<Record<PickKey, InfoRow>> = {
   draftIds: { Panel: DraftSelection, title: ['2D kresba', '2D kresba'] },
   slabIds: { Panel: SlabsPanel, title: ['Deska', 'Desky'] },
   dimensionIds: { Panel: DimsPanel, title: ['Kóta', 'Kóty'] },
-  // Bez přepínače elektro-e2a rozhraní elektro nevybírá (rozhodnutí 5b-3, `NOT_PICKED`), panel pak nemá.
-  electroIds: { Panel: flag('elektro-e2a') ? ElectroPanel : null, title: ['Elektro prvek', 'Elektro prvky'] },
+  electroIds: { Panel: ElectroPanel, title: ['Elektro prvek', 'Elektro prvky'] },
 };
 
 /** Panely nad výběrem v pořadí tabulky (panel sdílený více klíči jen jednou). */

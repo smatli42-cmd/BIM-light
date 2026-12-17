@@ -10,7 +10,7 @@ skupiny: [Elektro]
 stěny** a jdou se stěnou; stropní prvky stojí v bodě místnosti. Značky jsou vidět ve stylu pohledu **Elektro**
 (ve Studii a v Projektu je elektro skryté).
 
-Zkušebně za přepínačem `?flags=elektro-e2a`. Vyzkoušej ve scéně [Elektro – vkládání a výběr](ukazka:elektro-vkladani):
+Vyzkoušej ve scéně [Elektro – vkládání a výběr](ukazka:elektro-vkladani):
 obývák a ložnice s jednou zásuvkou, vypínačem a svítidlem.
 
 ## Jak vložit

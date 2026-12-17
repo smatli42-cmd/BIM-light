@@ -15,7 +15,7 @@ function make(s: Session, name: string, params: unknown): Id[] {
 }
 
 describe('revize 59-3: rozcestník info boxu podle klíčů výběru', () => {
-  it('revize 59-3: každý klíč výběru má řádek; bez panelu jsou jen druhy, které rozhraní nevybírá', () => {
+  it('revize 59-3: každý klíč výběru má řádek; bez panelu jsou jen druhy, které rozhraní nevybírá (teď žádné)', () => {
     for (const key of PICK_KEYS) {
       expect(INFO_ROWS[key], key).toBeTruthy();
       expect(INFO_ROWS[key].Panel === null, key).toBe(NOT_PICKED.includes(key));
@@ -41,6 +41,7 @@ describe('revize 59-3: rozcestník info boxu podle klíčů výběru', () => {
       'DraftSelection',
       'SlabsPanel',
       'DimsPanel',
+      'ElectroPanel',
     ]);
   });
 

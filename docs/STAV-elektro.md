@@ -63,7 +63,7 @@ Popis prvků, značek, skupin a výšek je v `docs/katalog-elektro.md`. Zadání
    je u instance, výchozí u typu; popisek „+500“ jen při výšce odlišné od typu; legenda slučuje výšky
    výskytů typu lomítkem („300 / 1050 / 1150“).
 
-12. **E2a – vkládání a výběr (za přepínačem `elektro-e2a`, ukázka `elektro-vkladani`), 2026-12-17;
+12. **E2a – vkládání a výběr (přepínač `elektro-e2a` zapnut natrvalo, ukázka `elektro-vkladani`), 2026-12-17;
    porovnáno se screenshoty Arditu, ovládání podle Arditu, ikony a názvy vlastní:**
    - Typ se vybírá v info boxu nástroje ze seznamu po skupinách Přístroje / Zařízení / Svítidla / Rozvaděče
      (jako knihovna Arditu); náhledy značek v seznamu až s grafikou od Fable. Ikona nástroje je zatím
@@ -79,7 +79,7 @@ Popis prvků, značek, skupin a výšek je v `docs/katalog-elektro.md`. Zadání
 
 ## Další krok
 
-1. **E2a ke schválení** (`?flags=elektro-e2a&ukazka=elektro-vkladani`); dál E2b podle
+1. **E2a schváleno a zapnuto** (ukázka `elektro-vkladani`); dál E2b podle
    `docs/navrh-elektro-k2.md` (úchopy značky, přesun na jinou stěnu, rámeček a rozvaděč v info boxu).
 2. **Vlastní sestavy rámečku** (pokyn uživatele 2026-11-28; návrh datového modelu v `docs/katalog-elektro.md`,
    část 9): sestava = typ ze slotů s odkazy na typy komponent (zásuvka, vypínač, datová…), 1–5 slotů,
