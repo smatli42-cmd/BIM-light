@@ -132,6 +132,34 @@ function PropsAside({ s, c, r7 }: { s: Session; c: Cabinet; r7: boolean }) {
   );
 }
 
+/** Velký pohled s lištou a záložkami, vpravo malé pohledy. */
+function Views(p: {
+  s: Session;
+  index: number;
+  c: Cabinet;
+  suffix: string;
+  main: Kind;
+  set: (k: Kind) => void;
+}) {
+  const { s, index, c, suffix, main, set } = p;
+  return (
+    <main class="cab-editor-views" onMouseDown={() => activate(s, index)}>
+      <div class="cab-editor-big">
+        {!suffix && <EditorToolbar s={s} c={c} />}
+        <ViewTabs main={main} set={set} />
+        <div class="cab-editor-canvas">
+          <span class="view-label">
+            {LABEL[main]} · {c.mark}
+            {main !== '3d' && ' · 1:20'}
+          </span>
+          {main === '3d' ? <Editor3D s={s} c={c} main /> : <EditorCanvas s={s} id={c.id} kind={main} main />}
+        </div>
+      </div>
+      <EditorSide s={s} c={c} main={main} set={set} />
+    </main>
+  );
+}
+
 export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; cls: string }) {
   const { s, index, id } = p;
   const [main, setMain] = useState<Kind>('front');
@@ -147,22 +175,7 @@ export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; 
   prunePicks(c);
   const r7 = flag('rozhrani-editory');
   const props = !suffix && <PropsAside s={s} c={c} r7={r7} />;
-  const views = (
-    <main class="cab-editor-views" onMouseDown={() => activate(s, index)}>
-      <div class="cab-editor-big">
-        {!suffix && <EditorToolbar s={s} c={c} />}
-        <ViewTabs main={main} set={setMain} />
-        <div class="cab-editor-canvas">
-          <span class="view-label">
-            {LABEL[main]} · {c.mark}
-            {main !== '3d' && ' · 1:20'}
-          </span>
-          {main === '3d' ? <Editor3D s={s} c={c} main /> : <EditorCanvas s={s} id={id} kind={main} main />}
-        </div>
-      </div>
-      <EditorSide s={s} c={c} main={main} set={setMain} />
-    </main>
-  );
+  const views = <Views s={s} index={index} c={c} suffix={suffix} main={main} set={setMain} />;
   const foot = !suffix && (
     <>
       <PartsBar s={s} c={c} />

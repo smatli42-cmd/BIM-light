@@ -104,6 +104,19 @@ test(`${T}: volby jsou dlaždice s velkou kresbou a názvem pod ní, nic se nezk
   }
 });
 
+test(`${T}: řádek otevřené skupiny zůstane vidět, i když se skupina nad ním sbalí`, async ({ page }) => {
+  await openEditor(page);
+  await page.setViewportSize({ width: 1366, height: 560 });
+  const panel = page.getByTestId('cab-editor-props');
+  for (const g of ['cela', 'mat', 'vnitrek']) {
+    await page.getByTestId(`cp-row-${g}`).click();
+    await expect(page.getByTestId(`cp-group-${g}`)).toHaveClass(/open/);
+    const [row, box] = [await page.getByTestId(`cp-row-${g}`).boundingBox(), await panel.boundingBox()];
+    expect(row!.y).toBeGreaterThanOrEqual(box!.y - 1);
+    expect(row!.y + row!.height).toBeLessThanOrEqual(box!.y + box!.height + 1);
+  }
+});
+
 test(`${T}: číslo v mm potvrdí odchod z pole a zesílí svoji kótu; klik do obrázku vybere přihrádku`, async ({
   page,
 }) => {

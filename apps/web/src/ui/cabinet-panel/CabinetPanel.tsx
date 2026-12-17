@@ -3,7 +3,7 @@
 // a souhrn hodnot. V úzkém panelu je otevřená jedna skupina pod svým řádkem, v širokém (od 45 rem) je seznam
 // vlevo a skupina má celou pravou stranu. Vybraný dílec, tyč nebo kování ukáže místo skupin svoje vlastnosti.
 import { CABINET_TEMPLATES, type Cabinet } from '@bim-light/core';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { askAi } from '../../ai/ai-actions.ts';
 import { aiState } from '../../ai/ai-state.ts';
 import { svgToPng } from '../../ai/svg-png.ts';
@@ -148,8 +148,13 @@ function GroupRow(p: { ctx: PanelCtx; g: GroupKey; name: string; open: boolean; 
 
 /** Úzký panel: skupiny pod sebou, otevřená jedna pod svým řádkem. */
 function Accordion({ ctx, open, set }: GroupsProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  // Otevření sbalí skupinu nad ní, takže by řádek otevřené skupiny odjel nad okraj panelu.
+  useLayoutEffect(() => {
+    ref.current?.querySelector('.open > .cp-gh')?.scrollIntoView({ block: 'nearest' });
+  }, [open]);
   return (
-    <div class="cp-acc">
+    <div class="cp-acc" ref={ref}>
       {GROUPS.map(([g, name]) => (
         <section key={g} class={open === g ? 'open' : ''} data-testid={`cp-group-${g}`}>
           <GroupRow ctx={ctx} g={g} name={name} open={open === g} toggle={() => set(open === g ? null : g)} />

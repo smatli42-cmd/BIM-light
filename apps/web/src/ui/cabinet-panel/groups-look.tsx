@@ -99,29 +99,24 @@ function Infill({ f, set }: { f: FrameFrontSpec; set: Set }) {
   );
 }
 
-function StyleEdit({ ctx, style }: { ctx: PanelCtx; style: FrontStyle | undefined }) {
-  if (style?.kind !== 'frame') return <Cap>Tenhle styl nemá vlysy, není co upravovat.</Cap>;
-  const set: Set = (p) => ctx.s.run('frontStyle.update', { styleId: style.id, ...p });
-  const slats = style.infill.kind === 'slats' ? style.infill : null;
+/** Šířky vlysů a u lamel šířka a mezera. */
+function Sizes({ f, set }: { f: FrameFrontSpec; set: Set }) {
+  const slats = f.infill.kind === 'slats' ? f.infill : null;
   return (
     <>
-      <p class="cp-warn">{`Styl je společný pro celý projekt. Úprava změní všechna čela se stylem ${style.name}.`}</p>
-      <div class="cp-pic">
-        <StilesPic spec={style} w={ctx.w} h={178} />
-      </div>
       <div class="cp-row2">
         <Num
           label="Svislé vlysy"
           testid="cp-style-stile"
           dim="S"
-          value={style.stile}
+          value={f.stile}
           on={(stile) => set({ stile })}
         />
         <Num
           label="Vodorovné vlysy"
           testid="cp-style-rail"
           dim="R"
-          value={style.rail}
+          value={f.rail}
           on={(rail) => set({ rail })}
         />
       </div>
@@ -141,6 +136,20 @@ function StyleEdit({ ctx, style }: { ctx: PanelCtx; style: FrontStyle | undefine
           />
         </div>
       )}
+    </>
+  );
+}
+
+function StyleEdit({ ctx, style }: { ctx: PanelCtx; style: FrontStyle | undefined }) {
+  if (style?.kind !== 'frame') return <Cap>Tenhle styl nemá vlysy, není co upravovat.</Cap>;
+  const set: Set = (p) => ctx.s.run('frontStyle.update', { styleId: style.id, ...p });
+  return (
+    <>
+      <p class="cp-warn">{`Styl je společný pro celý projekt. Úprava změní všechna čela se stylem ${style.name}.`}</p>
+      <div class="cp-pic">
+        <StilesPic spec={style} w={ctx.w} h={178} />
+      </div>
+      <Sizes f={style} set={set} />
       <Tiles
         testid="cp-style-joint"
         label="Spoj vlysů"
@@ -165,6 +174,26 @@ function StyleEdit({ ctx, style }: { ctx: PanelCtx; style: FrontStyle | undefine
 
 const SWINGS = ['door', 'doors', 'drawers'];
 
+function Handles({ sp, set }: { sp: CabinetSpace; set: Set }) {
+  const handles = (['none', ...CABINET_HANDLE_KINDS] as const).map((v) => ({
+    v,
+    name: HANDLES[v],
+    pic: <HandlePic kind={v} />,
+  }));
+  return (
+    <>
+      <Sub>Úchytka</Sub>
+      <Tiles
+        testid="cp-handle"
+        label="Úchytka"
+        value={sp.handle?.kind ?? 'none'}
+        items={handles}
+        on={(k) => set({ handle: k === 'none' ? null : { kind: k } })}
+      />
+    </>
+  );
+}
+
 export function Look({ ctx }: { ctx: PanelCtx }) {
   const { s, c } = ctx;
   const { leaf, set } = useLeaf(ctx);
@@ -186,11 +215,6 @@ export function Look({ ctx }: { ctx: PanelCtx }) {
       path: leaf.path,
       ...(v.startsWith(TPL) ? { template: v.slice(TPL.length) } : { styleId: v === PLAIN ? null : v }),
     });
-  const handles = (['none', ...CABINET_HANDLE_KINDS] as const).map((v) => ({
-    v,
-    name: HANDLES[v],
-    pic: <HandlePic kind={v} />,
-  }));
   const n = leavesOf(c).length;
   return (
     <>
@@ -204,14 +228,7 @@ export function Look({ ctx }: { ctx: PanelCtx }) {
       <More label="Upravit styl: vlysy, spoj, výplň" testid="cp-style-more">
         <StyleEdit ctx={ctx} style={sp.styleId ? s.model.frontStyles[sp.styleId] : undefined} />
       </More>
-      <Sub>Úchytka</Sub>
-      <Tiles
-        testid="cp-handle"
-        label="Úchytka"
-        value={sp.handle?.kind ?? 'none'}
-        items={handles}
-        on={(k) => set({ handle: k === 'none' ? null : { kind: k } })}
-      />
+      <Handles sp={sp} set={set} />
       {n > 1 && (
         <Cap>
           Platí pro <b>přihrádku {ctx.sel + 1}</b> z {n}. Jinou vybereš klikem do výkresu.

@@ -34,7 +34,7 @@ const ROWS: readonly (readonly [RowKey, string, string])[] = [
 
 /** Panty (podle výšky dvířek) a výsuvy (na zásuvku jeden pár) celé skříně. */
 function moving(c: Cabinet) {
-  const doors = c.boards.filter((b) => b.role === 'door' && b.hinge);
+  const doors = c.boards.filter((b) => b.role === 'door');
   return {
     hinges: doors.reduce((n, b) => n + hingeCount(boardBox(b).dz), 0),
     runners: c.boards.filter((b) => b.role === 'drawerFront').length,

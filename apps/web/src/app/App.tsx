@@ -17,7 +17,6 @@ import { TopBar } from '../ui/layout/TopBar.tsx';
 import { ContentPanel } from '../ui/layout/ContentPanel.tsx';
 import { LeftPanel } from '../ui/layout/LeftPanel.tsx';
 import { ToolPalette } from '../ui/layout/ToolPalette.tsx';
-import { Splitter } from '../ui/layout/Splitter.tsx';
 import { ViewWindow } from '../ui/layout/ViewWindow.tsx';
 import { LessonGuide } from '../ui/lessons/LessonGuide.tsx';
 import { FloatingDialogs } from '../ui/FloatingDialogs.tsx';
