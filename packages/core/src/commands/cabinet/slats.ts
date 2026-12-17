@@ -72,10 +72,21 @@ function backingOf(m: Model, old: SlatClad['backing'], p: SlatsIn['backing'], ct
   return { model: got.model, backing: { kind, thickness, ...(got.id && { materialId: got.id }) } };
 }
 
+/** Horní mez počtu lamel jednoho obkladu (ochrana 3D a výpisu; Rozhodl Code A3d 11). */
+const MAX_SLATS = 2000;
+
 function checked(m: Model, c: Cabinet, s: SlatClad): SlatClad {
   checkMaterial(m, s.materialId);
+  const { kind, value } = s.layout;
+  if (kind === 'count' ? value > MAX_SLATS : value < 1)
+    fail(
+      'invalid',
+      kind === 'count' ? `Nejvýš ${MAX_SLATS} lamel v jednom obkladu` : 'Rozteč musí být aspoň 1 mm',
+    );
   const r = slatLayoutOf(m, c, s);
   if (!r) fail('invalid', 'Hostitel lamel nemá dráhu nebo profil chybí');
+  if (r.positions.length > MAX_SLATS)
+    fail('invalid', `Nejvýš ${MAX_SLATS} lamel v jednom obkladu (zvětši rozteč)`);
   if (!r.positions.length) fail('invalid', 'Na dráhu se nevejde ani jedna lamela (zkrať odsazení from / to)');
   if (!(s.height > 0)) fail('invalid', 'Délka lamel musí být kladná');
   return s;

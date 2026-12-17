@@ -40,7 +40,7 @@ zaoblená pracovní deska, **zakřivená přední stěna** a **lamelový obklad*
 6. **Výchozí podklad** filc 9 mm (materiál z knihovny se načte do projektu); `backing: null` = bez podkladu.
    Změna druhu rozmístění bez čísla vezme 40 mm (rozteč) / 50 ks (počet).
 7. **Dráha desky v Editoru 2D** = týž blok Dráha lišty jako A3b; okno ukáže živou dráhu (i podle obrysu),
-   Hotovo ji uloží a vazbu na obrys zruší.
+   Hotovo ji uloží a vazbu na obrys zruší – jen když se kresba změnila (Hotovo bez úpravy vazbu nechá).
 8. **Půdorys:** pás desky po kusech (hranice kusů = tečné body), lamely v hrubé a střední kresbě obalem
    (podklad + hloubka lamely), v podrobné průřezem každé lamely a pás podkladu. Pohled, řez a 3D z těles
    (tětivy po 3°) – lamely za ohybem skryje průmět. Kóta poloměru v půdorysu a editoru v A3d není
@@ -49,6 +49,7 @@ zaoblená pracovní deska, **zakřivená přední stěna** a **lamelový obklad*
    IfcSystemFurnitureElement podle návrhu RC 9 přijde s dílci v IFC (N4).
 10. **Ukázka:** pult jen s pracovní deskou (ostatní dílce korpusu smazané), deska L 3 025 × 1 575 se zaoblením
     R 1 025, čelo 25 za hranou = R 1 000; nohy nejsou (A4). Ukázkový dům ohýbanou desku nemá (jako A3b RC 9).
+11. **Mez lamel:** jeden obklad nejvýš 2 000 lamel, rozteč aspoň 1 mm (ochrana 3D a výpisu); víc = víc obkladů.
 
 ## A1 – řídicí kóty, tah hran, Na plochu (schváleno 2026-12-15, zapnuto)
 

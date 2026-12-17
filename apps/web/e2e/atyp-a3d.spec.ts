@@ -33,7 +33,7 @@ test(`${T} body 1, 2, 6: kusy čela, celý pás ohýbaný, pevný počet lamel 8
   await expect(page.getByTestId('slats-info-l1')).toContainText('80 × 585');
 });
 
-test(`${T}: Nakreslit dráhu… otevře dráhu čela v Editoru 2D, Hotovo ji uloží bez vazby na obrys`, async ({
+test(`${T}: Nakreslit dráhu… otevře dráhu čela v Editoru 2D, Hotovo bez úpravy nechá vazbu na obrys`, async ({
   page,
 }) => {
   const { cab } = await open(page);
@@ -41,6 +41,7 @@ test(`${T}: Nakreslit dráhu… otevře dráhu čela v Editoru 2D, Hotovo ji ulo
   await expect(page.getByTestId('editor2d')).toBeVisible();
   await expect(page.getByTestId('profile-check')).toContainText('Otevřená dráha, úseků 3');
   await page.getByTestId('editor2d-done').click();
-  await expect.poll(async () => (await cab()).bentBoards?.[0]?.follow).toBeUndefined();
+  await expect(page.getByTestId('editor2d')).toBeHidden();
+  expect((await cab()).bentBoards?.[0]?.follow).toMatchObject({ offset: 25 });
   await expect(page.getByTestId('bent-pieces-o1')).toContainText('R 1 000 / 90°');
 });

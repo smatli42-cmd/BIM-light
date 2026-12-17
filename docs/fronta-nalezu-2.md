@@ -165,3 +165,12 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 | A3b-2 | nízký | A | Pokos hrany dvou sousedních hran s různými profily (různá hloubka, `cabinet/edge-profile.ts` `edgeStrips`) se řeže rovinou půlící úhel – u různých hloubek pásy v rohu nedosednou přesně. |
 | A3b-3 | nízký | B | Smazání profilového dílce / dílce s obrysem nechá jeho pracovní blok (Dráha lišty, Obrys dílce) bez vlastníka – v Knihovně 2D skrytý, zůstane v souboru (`commands/cabinet/profile-parts.ts`, `face-tool.ts`). |
 | A3b-4 | nízký | A | Kontrola celistvosti neověřuje `pathBlockId` ani `outlineBlockId` proti `model.blocks`; chybějící blok Nakreslit dráhu / Upravit obrys tiše založí znovu (`integrity/check-hosted.ts`, `check-types.ts`). |
+
+## Atyp A3d (kontrola rozdílu 2026-12-17)
+
+| ID | Dopad | Kat. | Co a kde |
+|---|---|---|---|
+| A3d-1 | střední | A | Vazba `follow` ukazuje na hrany obrysu pořadím (`cabinet/path-follow.ts`); `cabinet.setBoardOutline` přemapuje jen `edgeProfiles` – seříznutí rohu / nová hrana desky posune indexy, čelo a lamely skočí na jiný úsek nebo zůstanou na staré dráze. Přemapovat i `bentBoards[].follow` (a lamely `host: path`). |
+| A3d-2 | nízký | A | Pás podkladu (`cabinet/slat-clad.ts` `backingBand`, `backingLength`) měří `from` / `to` po líci hostitele, lamely po líci podkladu – na oblouku s odsazením se filc a krajní lamely o pár mm rozcházejí, m² a panely z hostitele. |
+| A3d-3 | nízký | A | `integrity/check-types.ts` u těla typu skříně ověřuje jen `profileParts`, ne `bentBoards` / `slatClads` (materiál, profil). |
+| A3d-4 | nízký | B | `bentWarnings` / `slatWarnings` volá jen výpis a dotazy, ne kontrola modelu; ztráta dílce u `follow` se ukáže jen „dílec chybí“, lamely s `host: path` ji neohlásí vůbec. |

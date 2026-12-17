@@ -57,7 +57,8 @@ export const cabinetApplyBentPath = defineCommand<Ref>({
   name: 'cabinet.applyBentPath',
   label: 'Použít dráhu desky',
   description:
-    'Uloží dráhu ohýbané desky z kresby jejího bloku (jeden navazující tah); vazba na obrys dílce se zruší. ' +
+    'Uloží dráhu ohýbané desky z kresby jejího bloku (jeden navazující tah); změněná kresba zruší vazbu na obrys ' +
+    'dílce, nezměněná ji nechá. ' +
     'Chyba vrátí hlášku s místem a deska se nezmění. Hotovo v okně to spustí samo.',
   group: GROUP,
   params: S.object({ cabinetId: S.id, id: { type: 'string' } }, ['cabinetId', 'id']),
@@ -67,6 +68,9 @@ export const cabinetApplyBentPath = defineCommand<Ref>({
     if (!b.pathBlockId) fail('invalid', `Deska ${b.name} nemá kresbu dráhy (cabinet.editBentPath)`);
     const r = pathBlockCheck(model, b.pathBlockId);
     if (!r?.ok) fail('invalid', (r?.issues ?? []).map((i) => i.message).join('; '));
-    return { model: putCabinet(model, putBent(c, checkedBent(c, withStored(b, storedOf(r.path))))) };
+    const drawn = storedOf(r.path);
+    // Hotovo bez úpravy nechá živou vazbu na obrys dílce (porovnání stejně jako v editBentPath).
+    if (b.follow && JSON.stringify(drawn) === JSON.stringify(storedOf(bentPath(c, b)))) return { model };
+    return { model: putCabinet(model, putBent(c, checkedBent(c, withStored(b, drawn)))) };
   },
 });
