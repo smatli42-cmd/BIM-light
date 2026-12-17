@@ -3,8 +3,12 @@
   width: min(124rem, 96vw);
   height: min(76rem, 90vh);
 }
-/* Stejná nejvyšší výška jako grafický editor okna, ať přepínač ⇄ zůstane na místě (Rozhodl Code 34). */
+/* Záložka Okna má stejnou nejvyšší výšku jako grafický editor okna (80vh), ať přepínač ⇄ zůstane na místě
+   (Rozhodl Code 34); ostatní záložky smí do 90vh, ať patička s Hotovo (R1) neubere místo vlastnostem typu. */
 .dialog.dlg.type-editor-dialog {
+  max-height: 90vh;
+}
+.dialog.dlg.type-editor-dialog.te-openings {
   max-height: 80vh;
 }
 /* Obsah Editoru typů se posouvá po sloupcích (seznam, vlastnosti), ne celý. */
