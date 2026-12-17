@@ -1,0 +1,87 @@
+/* Paleta nástrojů C (revize rozhraní R3, varianta B schválené makety; 1 rem = 12 px): hlavní paleta, výkres,
+   Editor 2D, razítko i editor skříně (ui/palette/GroupPalette.tsx). */
+
+/* Paleta: dva sloupce ikon s nadpisy skupin; výšku drží paletteLevels, nikdy se neposouvá. */
+.cpal {
+  width: 7.7rem;
+  flex: none;
+  padding: 0.42rem 0 0.25rem 0.33rem;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  position: relative;
+  z-index: 8;
+}
+.cpal-h {
+  padding: 0.42rem 0 0.08rem 0.25rem;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.cpal-g {
+  display: grid;
+  grid-template-columns: 3.17rem 3.17rem;
+  gap: 1px;
+}
+.cpal-b {
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+  width: 3.08rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.cpal-b:hover,
+.cpal-b[aria-expanded='true'] {
+  background: var(--hover);
+}
+.cpal-b[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.cpal-b .flyout-mark {
+  right: 0.15rem;
+  bottom: 0.15rem;
+  border-left-width: 0.58rem;
+  border-bottom-width: 0.58rem;
+  opacity: 0.55;
+}
+.cpal-fam > .dropdown > .dropdown-menu {
+  top: -0.42rem;
+  left: calc(100% + 0.6rem);
+  min-width: max-content;
+  max-height: none;
+}
+.cpal-fam:nth-child(odd) > .dropdown > .dropdown-menu {
+  left: calc(100% + 3.9rem);
+}
+.cpal-fam.up > .dropdown > .dropdown-menu {
+  top: auto;
+  bottom: -0.42rem;
+}
+.cpal .menu-head {
+  font-size: var(--fs-xs);
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* Hlavní paleta v okně programu: celá výška mezi lištami, nic se neposouvá. */
+.main > .cpal {
+  align-self: stretch;
+}
+/* Knihovna nábytku vedle palety (dokud není F' Knihovna, R6). */
+.cpal-lib > .furniture-menu {
+  top: 0.42rem;
+  left: calc(100% + 0.6rem);
+}
+.cpal-lib {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}

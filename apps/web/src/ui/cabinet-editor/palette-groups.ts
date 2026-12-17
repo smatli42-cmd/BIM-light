@@ -3,20 +3,19 @@
 // V nízkém okně se od spodní skupiny sloučí příbuzné nástroje pod jednu ikonu s trojúhelníkem, a když ani to
 // nestačí, sbalí se celá skupina do jednoho tlačítka – nikdy se neposouvá.
 
-export interface PalTool {
-  readonly id: string;
-  readonly label: string;
-  /** Příbuzné nástroje; první je nástroj ikony. */
-  readonly family?: readonly PalTool[];
-}
+import { FACE_TOOL_MODES, FACE_TOOL_NAMES } from '@bim-light/core';
+import type { PalGroup, PalTool } from '../palette/pal-model.ts';
 
-export interface PalGroup {
-  readonly id: string;
-  readonly name: string;
-  readonly tools: readonly PalTool[];
-}
+export { flatTools, paletteLevels, type Level, type PalGroup, type PalTool } from '../palette/pal-model.ts';
 
-const fam = (id: string, label: string, family: readonly PalTool[]): PalTool => ({ id, label, family });
+/** Na plochu: jeden nástroj, klik otevře jeho režimy (otvor, deska…). */
+const FACE_MODES: readonly PalTool[] = FACE_TOOL_MODES.map((m) => ({
+  id: `cab-face-${m}`,
+  label: FACE_TOOL_NAMES[m],
+}));
+
+const fam = (id: string, label: string, family: readonly PalTool[], arm = false): PalTool =>
+  arm ? { id, label, family, arm } : { id, label, family };
 const t = (id: string, label: string): PalTool => ({ id, label });
 
 export const CAB_PALETTE: readonly PalGroup[] = [
@@ -60,37 +59,13 @@ export const CAB_PALETTE: readonly PalGroup[] = [
     id: 'dilce',
     name: 'Dílce',
     tools: [
-      t('tb-face-tool', 'Otvor nebo deska na ploše'),
+      { id: 'tb-face-tool', label: 'Otvor nebo deska na ploše', menu: FACE_MODES },
       t('tb-double', 'Zdvojená deska'),
       t('tb-fillers', 'Dolištování'),
-      fam('tb-dim', 'Kóta', [t('tb-dim', 'Kóta'), t('tb-dims-reset', 'Obnovit automatické kóty')]),
+      // Kóta se zapne už klikem na ikonu (jediná rodina, která je nástrojem, ne úpravou skříně).
+      fam('tb-dim', 'Kóta', [t('tb-dim', 'Kóta'), t('tb-dims-reset', 'Obnovit automatické kóty')], true),
       t('tb-lock', 'Zámek úpravy'),
       t('tb-delete', 'Smazat dílec'),
     ],
   },
 ];
-
-/** Všechny nástroje skupiny bez rodin. */
-export const flatTools = (g: PalGroup): readonly PalTool[] => g.tools.flatMap((x) => x.family ?? [x]);
-
-/** 0 = všechny nástroje, 1 = příbuzné pod jednou ikonou, 2 = celá skupina jedním tlačítkem. */
-export type Level = 0 | 1 | 2;
-
-/** Výšky makety v rem: tlačítko Výběr s okrajem, nadpis skupiny, řada nástrojů. */
-const TOP = 3.75;
-const HEAD = 1.83;
-const ROW = 2.83;
-
-function groupHeight(g: PalGroup, level: Level): number {
-  const n = level === 2 ? 1 : (level ? g.tools : flatTools(g)).length;
-  return HEAD + Math.ceil(n / 2) * ROW;
-}
-
-/** Jak moc se které skupiny sbalí, aby se paleta vešla na výšku `avail` (rem) bez posouvání. */
-export function paletteLevels(groups: readonly PalGroup[], avail: number): readonly Level[] {
-  const lv: Level[] = groups.map(() => 0);
-  const sum = () => TOP + groups.reduce((n, g, i) => n + groupHeight(g, lv[i] ?? 0), 0);
-  for (const l of [1, 2] as const)
-    for (let i = groups.length - 1; i >= l - 1 && sum() > avail; i--) lv[i] = l;
-  return lv;
-}
