@@ -206,6 +206,9 @@ export function TopBar({ s }: { s: Session }) {
       <span class="brand" title={CORE_NAME}>
         BIM-light
       </span>
+      <span data-testid="core-name" hidden>
+        {CORE_NAME}
+      </span>
       <ProjectMenu s={s} />
       <span class="project" data-testid="project-title" title={projectHint(s)}>
         {projectTitle(s)}

@@ -92,8 +92,15 @@ test(`${T}: řádek příkazů s popisky – bez výběru šedne Přesunout, ná
   await expect(page.getByTestId('cmd-move')).toContainText('Přesunout');
   await page.getByTestId('cmd-align').click();
   expect(await page.evaluate(() => window.__bim!.tool())).toBe('align');
+  // Nabídka ▾ se nesmí oříznout řádkem: položka musí jít kliknout (kontrola rozdílu R2 + R4).
   await page.getByTestId('cmd-extend').click();
-  await expect(page.locator('[data-testid^="cmd-item-"]').first()).toBeVisible();
+  await page.getByTestId('cmd-item-trimElement').click({ timeout: 3000 });
+  expect(await page.evaluate(() => window.__bim!.tool())).toBe('trimElement');
+  // Panel Najít se otevře pod řádkem příkazů.
+  await page.getByTestId('find-open').click();
+  const row = (await page.getByTestId('commandbar').boundingBox())!;
+  const panel = (await page.locator('.find-panel').boundingBox())!;
+  expect(panel.y).toBeGreaterThanOrEqual(row.y + row.height - 2);
   await fits(page, 'commandbar');
 });
 

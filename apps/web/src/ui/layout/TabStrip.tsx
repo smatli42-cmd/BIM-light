@@ -18,12 +18,14 @@ import { TabMark, tabIcon, tabLabel } from './WindowTabs.tsx';
 
 /** Šířka textu v písmu lišty (tučně – otevřená záložka je tučná, ať se nic nezkrátí). */
 let ctx: CanvasRenderingContext2D | null = null;
-function textWidth(text: string): number {
+/** Písmo se zjistí jednou za překreslení lišty, ne pro každou záložku. */
+function textMeter(): (text: string) => number {
   ctx ??= document.createElement('canvas').getContext('2d');
-  if (!ctx) return text.length * 8;
+  const c = ctx;
+  if (!c) return (text) => text.length * 8;
   const cs = getComputedStyle(document.body);
-  ctx.font = `600 ${cs.fontSize} ${cs.fontFamily}`;
-  return ctx.measureText(text).width;
+  c.font = `600 ${cs.fontSize} ${cs.fontFamily}`;
+  return (text) => c.measureText(text).width;
 }
 
 /** Šířka plochy pro záložky (sleduje změnu okna i velikosti rozhraní). */
@@ -157,6 +159,7 @@ export function TabStrip({ s }: { s: Session }) {
   const gap = 0.4 * r;
   // Okraj 0,8 + ikona 1,3 + mezera 0,4 + × 2 rem + rámeček; uložený pohled má navíc značku ● / zámek.
   const mark = (t: ViewTab) => (t.kind === 'plan' && s.model.views[t.id]?.saved ? 1.6 * r : 0);
+  const textWidth = textMeter();
   const naturals = groups.map((g) => g.tabs.map((t) => textWidth(tabLabel(s, t)) + 4.8 * r + 2 + mark(t)));
   const needs = naturals.map((n) => n.reduce((a, w) => a + Math.min(w, 19 * r) + gap, 0));
   const shares = shareWidths(needs, width - (groups.length - 1) * (1.2 * r + 2));

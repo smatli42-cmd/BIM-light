@@ -46,8 +46,12 @@
   padding: 0 var(--gap-2);
   background: var(--surface);
   border-bottom: 1px solid var(--line);
-  overflow: hidden;
+  /* Bez overflow: hidden – nabídky ▾ a ⋯ by se ořízly; co se nevejde, skryje useOverflow pod ⋯. */
+  position: relative;
   flex: none;
+}
+.command-row > .find-panel {
+  top: 100%;
 }
 .cr-group {
   display: flex;
