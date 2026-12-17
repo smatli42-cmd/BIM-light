@@ -69,7 +69,7 @@ sekce **Spád**.
 
 ## Vzory skladeb, terasa na terčích a zelená střecha
 
-Zatím za přepínačem `?flags=plocha-strecha-p4`. Ukázka [terasa a zelená střecha](ukazka:plocha-strecha-p4).
+Ukázka [terasa a zelená střecha](ukazka:plocha-strecha-p4).
 
 - **Ze vzoru** (Editor typů, typ desky): načte hotovou skladbu ploché střechy – S1 jednoplášťová s klíny,
   S2 dvouplášťová, S3 obrácená (spád ve spádovém betonu, XPS nad hydroizolací), S4 extenzivní zelená,

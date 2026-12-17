@@ -8,7 +8,7 @@ import { HatchSwatch } from '../HatchSwatch.tsx';
 import { MaterialPicker } from '../materials/MaterialPicker.tsx';
 import { LayerOverhangChoice } from './RoofOverhangFields.tsx';
 import { SchemaForm } from '../SchemaForm.tsx';
-import { SlabLayerVariable } from './LayerVariableChoice.tsx';
+import { LayerVariableChoice } from './LayerVariableChoice.tsx';
 
 const FUNCTIONS = [
   { value: 'core', label: 'jádro' },
@@ -180,7 +180,7 @@ export function LayerRow(props: RowProps) {
       </div>
       {kind === 'wallType' && <Extend layer={layer} onChange={update} />}
       {kind === 'slabType' && (
-        <SlabLayerVariable value={layer.variable} onPick={(v) => update('variable', v)} />
+        <LayerVariableChoice value={layer.variable} onPick={(v) => update('variable', v)} />
       )}
       {kind === 'roofType' && props.layers && (
         <LayerOverhangChoice s={s} typeId={props.typeId} layers={props.layers} i={i} />

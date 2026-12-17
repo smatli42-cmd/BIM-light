@@ -1,6 +1,5 @@
 // Info box ploché střechy – P4 (plocha-strecha P4, akceptační list 2, 5, 7): souhrn vyrovnávací vrstvy
 // (terče, štěrkové lože) a kačírkový pás u okraje. Model mění jen příkaz slab.setEdgeStrip (jako AI).
-// Jen za přepínačem plocha-strecha-p4.
 import { drainageReport, type Slab } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';

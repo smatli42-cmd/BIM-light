@@ -1,6 +1,6 @@
 // Editor typu desky – „Ze vzoru“ (plocha-strecha P4, akceptační list 1): načte vzor skladby ploché střechy
 // z knihovny (základ 21, kopie s odkazem na knihovnu) příkazem slabType.load a otevře ho. Vzor, který už
-// v projektu je, nabídka ukáže zašedle. Jen za přepínačem plocha-strecha-p4.
+// v projektu je, nabídka ukáže zašedle.
 import { FLAT_ROOF_LIBRARY, FLAT_ROOF_LIBRARY_ID } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 

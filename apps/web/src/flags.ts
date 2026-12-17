@@ -33,12 +33,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
-    name: 'plocha-strecha-p4',
-    description: 'plochá střecha P4: vzory skladeb, vyrovnávací vrstva (terče), kačírkový pás',
-    owner: 'plocha-strecha',
-    until: '2026-12-31',
-  },
-  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',

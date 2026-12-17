@@ -168,7 +168,7 @@ Akceptační list (návrh, bod 7 P3):
 ## P4 – skladby: obrácená, zelená, terasa (2026-12-17)
 
 Zadání: návrh, kapitola P4. Přepínač `?flags=plocha-strecha-p4`, scéna `?ukazka=plocha-strecha-p4`, náhled
-`nahledy/plocha-strecha-p4` (mění formát: `WallLayer.variable` z ano / ne na `'slope' | 'level'`, SCHEMA +1).
+`nahledy/plocha-strecha-p4` (mění formát: `WallLayer.variable` z ano / ne na `'slope' | 'level'`, SCHEMA +1). Schváleno uživatelem 2026-12-17 („Schvaluji obě“), přepínač zapnut natrvalo.
 Akceptační list:
 
 1. **Vzory skladeb.** `slabType.library` vrátí šest vzorů ploché střechy: jednoplášťová s klíny,

@@ -1,8 +1,6 @@
 // Druh proměnné vrstvy desky (plocha-strecha P4, akceptační list 3): spádová mění tloušťku podle spádu,
-// vyrovnávací (terče, štěrkové lože) opačně, aby horní líc zůstal vodorovný. Výběr jen za přepínačem
-// plocha-strecha-p4, jinak zaškrtávátko Spádová vrstva (P1).
+// vyrovnávací (terče, štěrkové lože) opačně, aby horní líc zůstal vodorovný.
 import type { LayerVariable } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 
 type Choice = LayerVariable | 'none';
 
@@ -30,25 +28,6 @@ export function LayerVariableChoice(p: { value: LayerVariable | undefined; onPic
           </option>
         ))}
       </select>
-    </label>
-  );
-}
-
-/** Proměnná vrstva typu desky: za přepínačem výběr ze tří, jinak zaškrtávátko Spádová vrstva. */
-export function SlabLayerVariable(p: { value: LayerVariable | undefined; onPick: (v: Choice) => void }) {
-  if (flag('plocha-strecha-p4')) return <LayerVariableChoice {...p} />;
-  return (
-    <label
-      class="check"
-      title="Spádová vrstva ploché střechy (klíny, spádový beton): mění tloušťku podle spádu"
-    >
-      <input
-        type="checkbox"
-        data-testid="field-drainage-layer"
-        checked={p.value === 'slope'}
-        onChange={(e) => p.onPick(e.currentTarget.checked ? 'slope' : 'none')}
-      />
-      Spádová vrstva
     </label>
   );
 }
