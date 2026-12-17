@@ -20,6 +20,7 @@ const ICON: Readonly<Record<CheckIssue['kind'], string>> = {
   slope: '↘',
   valley: '↘',
   scupper: '⤳',
+  levelShort: '⇅',
   dimText: '✎',
 };
 

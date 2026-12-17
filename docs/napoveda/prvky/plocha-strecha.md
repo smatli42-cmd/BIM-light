@@ -67,8 +67,23 @@ sekce **Spád**.
   spád pod 1,75 %; úžlabí pod 0,5 %; přepad výš nad nejnižším místem u atik než vytažení hydroizolace.
   Hranice mění AI příkazem `project.setDrainageRules`.
 
+## Vzory skladeb, terasa na terčích a zelená střecha
+
+Zatím za přepínačem `?flags=plocha-strecha-p4`. Ukázka [terasa a zelená střecha](ukazka:plocha-strecha-p4).
+
+- **Ze vzoru** (Editor typů, typ desky): načte hotovou skladbu ploché střechy – S1 jednoplášťová s klíny,
+  S2 dvouplášťová, S3 obrácená (spád ve spádovém betonu, XPS nad hydroizolací), S4 extenzivní zelená,
+  S5 intenzivní zelená, S6 terasa na terčích. Typ je kopie s odkazem na knihovnu; upravíš ho jako jiný.
+- **Proměnná vrstva** u vrstvy desky: *Spádová* mění tloušťku podle spádu (klíny, spádový beton),
+  *Vyrovnávací* (terče, štěrkové lože) opačně – tloušťka v typu platí v nejnižším místě, nahoře ubývá
+  a vrstvy nad ní (dlažba) zůstanou vodorovné. Každý druh nejvýš jednou; vyrovnávací musí ležet nad spádovou.
+- Info box ukáže rozsah vyrovnávací vrstvy; když v nejvyšším místě nestačí, hlásí Kontrola „chybí … mm“
+  a dlažba tam vystoupí. Řez, 3D, výkaz Desky (pole *Skladba*) i popis skladby uvádějí rozsah „30–150“.
+- **Kačírkový pás** (sekce Spád, šířka v mm; 0 = bez pásu): pás kačírku podél okraje zelené střechy.
+  Půdorys ho šrafuje (položka kresby *Kačírkový pás*), `slab.drainage` vrátí plochu pásu a vnitřní plochy.
+
 ## Zatím ne
 
-Vzory skladeb (obrácená, zelená, terasa) přijdou v další etapě. Chrlič se ve 3D zatím nekreslí, jen otvor. Otvory v desce se spádem se ve 3D zatím nevyřezávají.
+Chrlič se ve 3D zatím nekreslí, jen otvor. Otvory v desce se spádem se ve 3D zatím nevyřezávají.
 
 <!-- generuje: prikazy Plochá střecha -->

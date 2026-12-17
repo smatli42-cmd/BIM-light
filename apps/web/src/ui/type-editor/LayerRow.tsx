@@ -8,6 +8,7 @@ import { HatchSwatch } from '../HatchSwatch.tsx';
 import { MaterialPicker } from '../materials/MaterialPicker.tsx';
 import { LayerOverhangChoice } from './RoofOverhangFields.tsx';
 import { SchemaForm } from '../SchemaForm.tsx';
+import { SlabLayerVariable } from './LayerVariableChoice.tsx';
 
 const FUNCTIONS = [
   { value: 'core', label: 'jádro' },
@@ -118,8 +119,8 @@ function Extend(p: { layer: WallLayer; onChange: (key: string, value: unknown) =
         <input
           type="checkbox"
           data-testid="field-variable"
-          checked={!!p.layer.variable}
-          onChange={(e) => p.onChange('variable', e.currentTarget.checked)}
+          checked={p.layer.variable === 'slope'}
+          onChange={(e) => p.onChange('variable', e.currentTarget.checked ? 'slope' : 'none')}
         />
         Proměnná vrstva (lichoběžníková stěna)
       </label>
@@ -179,18 +180,7 @@ export function LayerRow(props: RowProps) {
       </div>
       {kind === 'wallType' && <Extend layer={layer} onChange={update} />}
       {kind === 'slabType' && (
-        <label
-          class="check"
-          title="Spádová vrstva ploché střechy (klíny, spádový beton): mění tloušťku podle spádu"
-        >
-          <input
-            type="checkbox"
-            data-testid="field-drainage-layer"
-            checked={!!layer.variable}
-            onChange={(e) => update('variable', e.currentTarget.checked)}
-          />
-          Spádová vrstva
-        </label>
+        <SlabLayerVariable value={layer.variable} onPick={(v) => update('variable', v)} />
       )}
       {kind === 'roofType' && props.layers && (
         <LayerOverhangChoice s={s} typeId={props.typeId} layers={props.layers} i={i} />

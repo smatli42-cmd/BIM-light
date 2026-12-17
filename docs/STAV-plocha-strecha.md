@@ -164,3 +164,54 @@ Akceptační list (návrh, bod 7 P3):
   vpustí bez přepadu po sloučení dostanou varování „Jen 1 vpusť“. Výpis vpustí je mezi výchozími výkazy
   nových projektů.
 - Plocha k vpusti odečítá otvory orientačně (celý otvor vpusti platné v jeho těžišti).
+
+## P4 – skladby: obrácená, zelená, terasa (2026-12-17)
+
+Zadání: návrh, kapitola P4. Přepínač `?flags=plocha-strecha-p4`, scéna `?ukazka=plocha-strecha-p4`, náhled
+`nahledy/plocha-strecha-p4` (mění formát: `WallLayer.variable` z ano / ne na `'slope' | 'level'`, SCHEMA +1).
+Akceptační list:
+
+1. **Vzory skladeb.** `slabType.library` vrátí šest vzorů ploché střechy: jednoplášťová s klíny,
+   dvouplášťová, obrácená, extenzivní zelená, intenzivní zelená, terasa na terčích. `slabType.load
+   {key: 'flat-inverted'}` přidá typ s funkcí Střecha: spádový beton (spádová vrstva) pod hydroizolací, XPS
+   nad ní. Chybějící materiály (XPS, substrát, kačírek, terče…) se doplní z knihovny materiálů; druhé
+   načtení téhož vzoru je chyba „už v projektu je“.
+2. **Vyrovnávací vrstva.** Terasa 12 × 8 m, spád 2 % k vpusti uprostřed, terče v typu 150 mm: u vpusti mají
+   terče 150 a horní líc dlažby je v `topOffset`; v rohu (+120 spádového betonu) mají terče 30 a horní líc
+   dlažby je ve stejné výšce – dlažba je vodorovná.
+3. **Jedna vrstva každého druhu.** `slabType.updateLayer {variable: 'level'}` na jiné vrstvě sejme
+   „vyrovnávací“ z předchozí, spádová zůstane (a naopak). Vyrovnávací vrstva pod spádovou nic nedělá
+   a dotaz `slab.drainage` to řekne (`levelProblem`).
+4. **Řez a 3D.** Řez terasou přes vpusť: spádový beton klínovitý, hydroizolace šikmo, terče opačně
+   klínovité, dlažba vodorovně. 3D: horní líc dlažby vodorovný, hřbety a úžlabí na horním líci spádové
+   části (pod terči), ne na dlažbě.
+5. **Kontrola.** Terče 100 a přírůstek spádu 120 → kontrola hlásí `levelShort` „Vyrovnávací vrstva nestačí
+   – v nejvyšším místě chybí 20 mm“; povrch tam vystoupí o 20 mm (terče tloušťky 0).
+6. **Výkaz a dotaz.** Výkaz Desky má pole Skladba: „… Spádový beton 30–150 + … + Terče 30–150 + Dlažba
+   40“ (rozsah tlouštěk proměnných vrstev u desky se spádem). Dotaz `slab.drainage` vrací
+   `level {minThickness, maxThickness, volume}`. Popis skladby v řezu uvede u proměnných vrstev rozsah.
+7. **Kačírkový pás.** `slab.setEdgeStrip {slabId, width: 500}` u zelené střechy → v půdorysu pás 500 mm
+   podél celého obrysu (i u tvaru L) se šrafou kačírku; dotaz `slab.drainage` vrátí plochu pásu
+   a plochu vegetace; `width: 0` pás zruší, Zpět ho vrátí.
+8. **AI.** Krok scénáře „terasa na terčích a zelená střecha s kačírkovým pásem“ (slabType.load,
+   slab.setDrainage, slab.setEdgeStrip) – stejný výsledek jako myš.
+
+### Rozhodl Code P4 (k potvrzení, vše nastavitelné)
+
+1. Tloušťka vyrovnávací vrstvy v typu = tloušťka v **nejnižším** místě (u vpusti, nejvyšší terč); směrem ke
+   hřbetu ubývá o přírůstek spádu. Horní líc nad ní je tak vodorovný ve výšce `topOffset` (horní líc
+   v nejnižším místě, P1 Rozhodl Code 1) a spodek desky se nemění. Spádová vrstva má v typu naopak
+   nejmenší tloušťku (Revit Variable). Revit ani Archicad vyrovnávací vrstvu nemají (terasy se modelují
+   zvlášť), proto vlastní pravidlo.
+2. Vyrovnávací vrstva působí jen nad spádovou vrstvou. Když nestačí, má tloušťku 0 a povrch vystoupí
+   (varování `levelShort`).
+3. Vzory se do nového projektu nekopírují (jako knihovna typů stěn): načítají se příkazem `slabType.load`
+   a v Editoru typů tlačítkem „Ze vzoru“. Nový projekt se tím nemění.
+4. **Kačírkový pás není dělení ploch.** Dělení ploch (D1–D3) je mřížka svislých a vodorovných čar na
+   plochách místností; pás stejné šířky po obvodu obecného obrysu (L, šikmé hrany) by v něm nešel.
+   Pás je proto zóna desky odvozená z obrysu (`Slab.edgeStrip {width, materialId}`, odsazení obrysu dovnitř)
+   – ukládá se jen šířka a materiál (základ 4). Kreslí ho půdorys (šrafa materiálu), plochu dává dotaz.
+   V řezu a 3D zatím ne (kačírek a substrát mají stejnou výšku). Odchylka od návrhu – k potvrzení.
+5. Pás širší než půl desky (nebo než úzká část tvaru L) – celá deska je pás, vegetace 0 (odsazený obrys by
+   se převrátil přes střed). Vyrovnávací vrstva jen u desky: `wallType.*` s `variable: 'level'` je chyba.
+6. Ukázkový dům se nemění (vzory se nekopírují, RC 3); P4 ukazuje samostatná scéna `plocha-strecha-p4`.

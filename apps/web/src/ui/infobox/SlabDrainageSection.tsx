@@ -6,6 +6,8 @@ import { DEFAULT_DRAINAGE_SLOPE, drainageReport, type DrainageMode, type Slab } 
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { Section } from './Section.tsx';
+import { flag } from '../../flags.ts';
+import { SlabRoofP4 } from './SlabRoofP4.tsx';
 import { DrainTypeSelect, SlabDrainageChecks } from './SlabDrainageChecks.tsx';
 
 const INFO =
@@ -124,6 +126,7 @@ export function SlabDrainageSection({ s, slab }: { s: Session; slab: Slab }) {
       )}
       <Drains s={s} slab={slab} />
       <Summary s={s} slab={slab} />
+      {flag('plocha-strecha-p4') && <SlabRoofP4 s={s} slab={slab} />}
       <SlabDrainageChecks s={s} slab={slab} />
     </Section>
   );

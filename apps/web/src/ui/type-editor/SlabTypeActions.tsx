@@ -2,6 +2,8 @@
 // v Revitu) a Smazat (jen typ, který žádná deska nepoužívá). Vše přes příkazy slabType.* (základ 6).
 import { slabTypeUsage, type SlabType, uniqueName } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { flag } from '../../flags.ts';
+import { SlabTypeFromLibrary } from './SlabTypeFromLibrary.tsx';
 
 /** Volné jméno typu (jedna funkce jádra, R1207-6). */
 const freeName = (s: Session, base: string) =>
@@ -43,6 +45,7 @@ export function SlabTypeActions({ s, type }: { s: Session; type: SlabType }) {
           Smazat
         </button>
       </span>
+      {flag('plocha-strecha-p4') && <SlabTypeFromLibrary s={s} />}
     </div>
   );
 }
