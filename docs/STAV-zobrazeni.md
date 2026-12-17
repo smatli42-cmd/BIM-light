@@ -297,6 +297,21 @@ Etapa SP3 (šablony; body 9–12, 17 návrhu platí):
 65. **Most:** `project_applyStandards` a `project_templateStatus` fungují se souborem i v otevřeném programu
     (zdroj čte most z disku), `template_update` jen se souborem – v programu poradí Soubor › Uložit do šablony.
 
+### Skryté hrany (přepínač `skryte-hrany`, 2026-12-17)
+
+Praxe: Revit má u pohledu parametr *Show Hidden Lines* (All / By Discipline / None) a styl čáry podkategorie
+*Hidden Lines*; Archicad v řezu a pohledu zakryté hrany nekreslí vůbec (jen ruční 2D čáry). Výklad podnětu
+„zobrazit pouze skryté hrany“ = režim *Hidden Line* (zakryté se nekreslí), jako 3D režim Skryté hrany.
+
+66. **Volba nad položkami, ne nové pole stylu:** „Skryté hrany: kreslit čárkovaně / nekreslit“ zapisuje
+    viditelnost položek `section.hiddenEdge` a `cabinet.viewHidden` (`style/items/hidden-edges.ts`). Formát dat
+    se nemění, volba je přenositelná se stylem a jde i po stylu, místně v pohledu nebo položku po položce.
+    Značka otevírání od pozorovatele (`window.viewOpeningBack`) není zakrytá hrana tělesa a volba ji nemění.
+67. **Přepínač v okně platí pro všechny styly najednou** (`allStyles`, jeden krok Zpět): editor skříně kreslí
+    podle stylu prvního půdorysu, takže volba jen v jednom stylu by v editoru často „nefungovala“. Po stylu
+    a pohledu ji nastaví příkaz `display.setHiddenEdges` nebo tabulka; liší-li se styly, přepínač ukáže „různě“.
+68. **Výchozí zůstává čárkovaně** (dnešní kresba, vzor výkresu kap. 3a); ukázkový dům se nemění.
+
 ## Otevřené
 
 - SP4: zkratka „Uložit do šablony…“ přímo u stylu nebo typu (okno Nastavení zobrazení, Editor typů) – dnes

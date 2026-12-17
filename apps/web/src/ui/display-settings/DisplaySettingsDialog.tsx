@@ -8,7 +8,9 @@ import { windowSection } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { useSession } from '../use-session.ts';
+import { flag } from '../../flags.ts';
 import { CellDetail } from './CellDetail.tsx';
+import { HiddenEdgesSwitch } from './HiddenEdgesSwitch.tsx';
 import { ItemTable } from './ItemTable.tsx';
 import { PreviewPanel } from './PreviewPanel.tsx';
 import { closeDisplaySettings, displayUi, setDisplayUi, type Look } from './state.ts';
@@ -65,6 +67,7 @@ function Toolbar({ s }: { s: Session }) {
         </label>
       ))}
       <LookSwitch s={s} />
+      {flag('skryte-hrany') && <HiddenEdgesSwitch s={s} />}
       <label>
         <input
           type="checkbox"

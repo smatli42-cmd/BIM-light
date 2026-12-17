@@ -33,6 +33,13 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
+    name: 'skryte-hrany',
+    description:
+      'Nastavení zobrazení › Skryté hrany: kreslit čárkovaně / nekreslit (pohledy, řezy, editor skříně)',
+    owner: 'skryte-hrany',
+    until: '2026-12-31',
+  },
+  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',
