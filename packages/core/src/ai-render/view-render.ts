@@ -43,20 +43,31 @@ const nameOf = (m: Model, kind: SheetSourceKind, id: Id): string =>
         ? m.roomElevations[id]?.name
         : m.schedules[id]?.name) ?? id;
 
-/** Obrázek pohledu jako SVG; při chybě text chyby. */
+export interface ViewRenderError {
+  readonly code: 'not-found' | 'invalid';
+  readonly message: string;
+}
+
+const invalid = (message: string): ViewRenderError => ({ code: 'invalid', message });
+
+/** Obrázek pohledu jako SVG; při chybě kód a text chyby. */
 export function renderSource(
   m: Model,
   p: ViewRenderInput,
   pens = m.display.penTable,
-): ViewRenderResult | string {
+): ViewRenderResult | ViewRenderError {
   const kind = sourceKindOf(m, p.viewId);
-  if (!kind) return `Pohled ${p.viewId} neexistuje (půdorys, řez, výkres místnosti ani výkaz)`;
+  if (!kind)
+    return {
+      code: 'not-found',
+      message: `Pohled ${p.viewId} neexistuje (půdorys, řez, výkres místnosti ani výkaz)`,
+    };
   // Pracovní (neuložený) pohled podlaží list nekreslí; pro AI ho nakreslíme stejnou funkcí.
   const d = kind === 'view' ? drawView(m, p.viewId) : sourceDrawing(m, { kind, id: p.viewId });
-  if (!d) return `Pohled ${p.viewId} nejde nakreslit`;
+  if (!d) return invalid(`Pohled ${p.viewId} nejde nakreslit`);
   const crop = kind === 'view' ? m.views[p.viewId]?.crop : null;
   const env = crop ?? envelope(d);
-  if (!env) return `Pohled „${nameOf(m, kind, p.viewId)}“ je prázdný`;
+  if (!env) return invalid(`Pohled „${nameOf(m, kind, p.viewId)}“ je prázdný`);
   const pad = crop ? 0 : p.marginMm * d.scale;
   const box = {
     min: { x: env.min.x - pad, y: env.min.y - pad },

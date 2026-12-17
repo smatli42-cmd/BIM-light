@@ -26,7 +26,8 @@ export const drawingRender = defineQuery<Params, unknown>({
     'Obrázek pro kontrolu tvaru. viewId = libovolný pohled projektu: půdorys podlaží (views), řez / pohled ' +
     '(sections), výkres místnosti, výkaz / legenda (schedules) – např. pohledy z cabinet.createDrawingViews ' +
     '(id v cabinet.drawing); kresba jako na výkresovém listu, výřez pohledu nebo celá kresba s okrajem margin ' +
-    '(mm na papíře, výchozí 10). path = úplná cesta souboru .png nebo .svg, kam most MCP obrázek uloží. ' +
+    '(mm na papíře, výchozí 10); viewId má přednost před stairId, kind a scale platí jen pro schodiště. path = ' +
+    'úplná cesta souboru .png nebo .svg, kam most MCP obrázek uloží (existující soubor přepíše). ' +
     'Jinak schodiště stairId: kind plan = půdorys podlaží ve výřezu kolem schodiště se ' +
     'všemi čísly stupňů, délkou a šířkou (výchozí), section = řez v ose prvního ramene s výškou H. Kresba je ' +
     'stejná jako na webu (pera, typy čar, značka podle ČSN). margin = okraj výřezu (mm, výchozí 1000), width ' +
@@ -58,7 +59,7 @@ export const drawingRender = defineQuery<Params, unknown>({
   run(m, p) {
     if (p.viewId) {
       const v = renderSource(m, { viewId: p.viewId, marginMm: p.margin ?? 10, widthPx: p.width ?? 1200 });
-      return typeof v === 'string' ? fail(v.includes('neexistuje') ? 'not-found' : 'invalid', v) : v;
+      return 'code' in v ? fail(v.code, v.message) : v;
     }
     if (!p.stairId) return fail('invalid', 'Zadej viewId (pohled, řez, výkaz) nebo stairId (schodiště)');
     const r = renderStair(m, {
