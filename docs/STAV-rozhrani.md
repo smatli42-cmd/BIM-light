@@ -8,6 +8,9 @@ a další krok jsou v `docs/STAV.md`.
 
 ### Revize rozhraní – etapa R1: stavebnice tlačítek, nabídek a okna (2026-12-17, náhled `nahledy/revize-r1`)
 
+**R1 hotovo (schváleno 2026-12-17).** Uživatel náhled schválil, R1 je v `main`, větev `nahledy/revize-r1` je
+smazaná. Díly [R1] v `prirucka-vzhledu.md` odpovídají kódu (`ui/kit/`, `kit.css`, `.seg` v `controls.css`).
+
 - **Stavebnice** `apps/web/src/ui/kit/` (`Button`, `Menu`, `Dialog`) a `styles/kit.css`: tlačítko hlavní /
   běžné / nebezpečné / odkaz (ikonové = stávající `IconButton`), řádek nabídky ikona · text · zkratka · ›
   s oddělovači, okno ve velikosti sm / md / lg s hlavičkou, obsahem a patičkou. Převedeny nabídky Soubor,

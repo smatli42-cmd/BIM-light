@@ -10,8 +10,7 @@ kreslicí plochy `standard-rucni-kresleni.md`.
 **Stav dílů.** Značka u názvu říká, kde díl je:
 
 - **[kód]** – je v `main`.
-- **[R1]** – `ui/kit/` a `styles/kit.css` z etapy R1 (větev `nahledy/revize-r1`). Dokud nejsou v `main`, díl nekopíruj
-  a nevyráběj vlastní; počkej na sloučení, nebo se zeptej koordinátora.
+- **[R1]** – `ui/kit/` (`Button`, `Menu`, `Dialog`) a `styles/kit.css` z etapy R1, v `main` od 2026-12-17; používej je.
 - **[R2]–[R7]** – přijde s danou etapou. Rozměry už platí; mimo svou etapu díl nezakládej.
 
 Rozměry bez jednotky jsou v rem.
@@ -48,7 +47,8 @@ Pro náhled kresby na bílém papíře jsou `--preview-bg` a `--preview-ink`; ba
 
 ## 2. Tlačítko [R1]
 
-`Button` z `ui/kit/Button.tsx`. Výška `--h`, v liště a v hustém panelu `small` = `--h-sm`.
+`Button` z `ui/kit/Button.tsx` (třídy `.btn`, `.btn-primary`, `.btn-danger`, `.btn-link`). Výška `--h`, v liště a v hustém
+panelu `small` (`.btn-sm`) = `--h-sm`.
 
 | Druh | Kdy |
 |---|---|
@@ -75,7 +75,7 @@ pod ▾. Nové samostatné tlačítko přidej, jen když se příkaz používá 
 
 ## 4. Segmentový přepínač [R1]
 
-Třída `.seg`: tlačítka vedle sebe v jednom rámečku, vybrané plně `--accent`.
+Třída `.seg` (`styles/controls.css`, vybrané tlačítko má `aria-pressed`): tlačítka vedle sebe v jednom rámečku, vybrané plně `--accent`.
 
 - Pro 2–4 krátké volby, z nichž platí právě jedna a uživatel je chce vidět najednou: Na šířku / Na výšku, Tahle stěna / Celý typ.
 - Víc voleb, dlouhé texty nebo seznam, který poroste = rozbalovací výběr. Ano / ne = zaškrtávací pole.
@@ -99,7 +99,8 @@ Dokud R5 není hotová, v info boxu používej dnešní sekci `.ib-section` s `.
 
 ## 6. Řádek „popisek – pole“ [R1]
 
-Třída `.field-row`: popisek vlevo do `min(11rem, 42 %)`, pole vpravo přes zbytek, výška `--h`, mezera `--gap-2`.
+Třída `.field-row` (v info boxu `.pi-row`): popisek vlevo do `min(11rem, 42 %)`, pole vpravo přes zbytek, výška `--h`,
+mezera `--gap-2`. Úzký panel s dlouhými popisky přepíše šířku proměnnou `--label-w`.
 
 - Popisek je podstatné jméno bez dvojtečky. Jednotka stojí za polem v `--muted`.
 - Číslo: Enter nebo odchod z pole potvrdí, Esc vrátí. Malý počet (police, přihrádky) má tlačítka − a +.
@@ -115,9 +116,10 @@ Třída `.field-row`: popisek vlevo do `min(11rem, 42 %)`, pole vpravo přes zby
 | tlačítko ▾ + nabídka `.menu` [R1] | v liště, nebo když má seznam na konci akci („Nová sada…“) |
 | tlačítko se vzorkem ▾ [R5] | typ, materiál, šrafa: vzorek 3,2 × 2,2, název, ▾ přes celou šířku panelu |
 
-- Nabídka (`MenuItem`, `MenuSep`, `MenuHead`): řádek výšky `--h` = ikona · text · zkratka · ›, vybraný řádek `--accent`.
+- Nabídka (`MenuItem`, `MenuSep`, `MenuHead` z `ui/kit/Menu.tsx`): řádek výšky `--h` = ikona · text · zkratka · ›, vybraný řádek `--accent`.
 - Od 5 řádků rozděl čarou nebo nadpisem. Od 12 přidej hledání.
 - Nabídka se vejde do okna: nahoru nebo doleva, když dole či vpravo není místo, a pak posuvník. Zavře ji Esc a klik vedle.
+  Umístění u okraje `ui/kit/Menu.tsx` zatím samo nedělá; řeší ho nabídka, která to potřebuje.
 
 ## 8. Okno a editor
 
