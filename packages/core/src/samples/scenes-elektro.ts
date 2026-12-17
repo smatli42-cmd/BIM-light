@@ -60,7 +60,34 @@ export function electroRoom(c: SampleContext) {
   onCeiling(c, 'wifi', vec(5200, 3300));
 }
 
+/** E2a: prázdnější byt na zkoušku vkládání – obývák s kuchyní a ložnice, pár prvků pro výběr klikem. */
+function insertRooms(c: SampleContext) {
+  rect(c, 'Zdivo 300', 8000, 5000);
+  c.line(vec(5000, 0), vec(5000, 5000), { typeId: c.type('Příčka 125') });
+  c.run('room.create', { storeyId: c.storeyId, point: vec(2500, 2500), name: 'Obývací pokoj' });
+  c.run('room.create', { storeyId: c.storeyId, point: vec(6500, 2500), name: 'Ložnice' });
+  onWall(c, 'socket2', vec(1500, 4900), { mark: 'Z1' });
+  onWall(c, 'switch1', vec(4900, 600), { mark: 'S1' });
+  onCeiling(c, 'lamp', vec(2500, 2500), { mark: 'S1' });
+}
+
 export const ELECTRO_SCENES: readonly Sample[] = [
+  {
+    key: 'elektro-vkladani',
+    title: 'Elektro E2a – vkládání a výběr',
+    kind: 'scena',
+    date: '2026-12-17',
+    description:
+      'Zapni přepínač elektro-e2a. Nástroj Elektro (žárovka v paletě): v info boxu vyber typ po skupinách. ' +
+      'Zásuvku nebo spínač vlož klikem k líci stěny (do 300 mm, přichytí se na bližší líc, mezerník přehodí ' +
+      'stranu); svítidlo klikem do místnosti – u středu se přichytí, Shift = volný bod. Nástroj zůstane ' +
+      'zapnutý, Esc ukončí. Nástrojem Výběr klik do značky prvek vybere: tažení ho posune po stěně, mezerník ' +
+      'přehodí stranu, info box ukáže typ, polohu podél stěny, výšku a označení, Delete smaže.',
+    build(c) {
+      electroView(c);
+      insertRooms(c);
+    },
+  },
   {
     key: 'elektro',
     title: 'Elektro – knihovna značek a prvky na stěnách',

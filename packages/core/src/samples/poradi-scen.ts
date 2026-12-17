@@ -140,6 +140,7 @@ export const LEGACY_ORDER: readonly string[] = [
   'strechy-nastroj',
   'strechy',
   'rezy-uchopy',
+  'elektro-vkladani',
   'elektro',
   'rezy',
   'typy-desek',
