@@ -5,7 +5,8 @@ import { expect, test, type Page } from './base.ts';
 import { open } from './helpers.ts';
 
 // Záložka pracovního okna podlaží nese „· pracovní“ (návrh ovládání pohledů, bod 4).
-const W = /^1\.NP\s*· pracovní$/;
+// Pruh záložek (revize rozhraní R2): „pracovní“ je jen v bublině záložky.
+const W = '1.NP';
 const tabs = (page: Page, suffix = '') => page.getByTestId(`window-tabs${suffix}`).getByRole('tab');
 
 test.beforeEach(async ({ page }) => {

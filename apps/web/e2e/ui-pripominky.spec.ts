@@ -86,7 +86,7 @@ test.describe('připomínky UI 2026-11-30', () => {
     expect(box.width).toBeLessThanOrEqual(panel.width + 0.5);
   });
 
-  test('připomínky UI 2026-11-30 / 2: záhlaví 3D okna – záložky a tlačítka v jednom řádku, rozsah v jedné nabídce', async ({
+  test('připomínky UI 2026-11-30 / 2: 3D okno bez záhlaví – záložky v pruhu nad oknem, rozsah v jedné nabídce', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1700, height: 1000 });
@@ -95,9 +95,10 @@ test.describe('připomínky UI 2026-11-30', () => {
     const win = page.getByTestId('window-3d');
     await expect(win.locator('.window-head')).toHaveCount(0);
     const tabs = (await page.getByTestId('window-tabs-3d').boundingBox())!;
-    const close = (await page.getByTestId('view3d-close').boundingBox())!;
-    // Zavřít je ve stejném řádku jako záložky.
-    expect(Math.abs(close.y + close.height / 2 - (tabs.y + tabs.height / 2))).toBeLessThan(8);
+    // Revize rozhraní R2: záložky jsou v pruhu nad oknem, Zavřít zůstává v okně.
+    const box = (await win.boundingBox())!;
+    expect(tabs.y + tabs.height).toBeLessThanOrEqual(box.y + 1);
+    await expect(page.getByTestId('view3d-close')).toBeVisible();
     // Název pohledu je štítek v modelu, ne řádek záhlaví.
     await expect(page.getByTestId('window-3d-title')).toHaveText('3D · Celý model');
     const canvas = (await page.getByTestId('canvas-3d').boundingBox())!;

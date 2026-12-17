@@ -6,7 +6,6 @@ import { browserPlatform } from '../../platform/browser.ts';
 import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
 import { Icon } from '../icons/Icon.tsx';
-import { PlanWindowTabs } from '../layout/WindowTabs.tsx';
 import { ScheduleSettings } from './ScheduleSettings.tsx';
 import { ScheduleTable } from './ScheduleTable.tsx';
 
@@ -33,7 +32,6 @@ export function ScheduleWindowView(p: { s: Session; index: number; scheduleId: s
       onMouseDown={() => activate(s, p.index)}
     >
       <div class="window-head">
-        <PlanWindowTabs s={s} index={p.index} />
         <span class="window-tab">
           <Icon name="table" size={16} />
           <strong data-testid="schedule-title">{def.name}</strong>

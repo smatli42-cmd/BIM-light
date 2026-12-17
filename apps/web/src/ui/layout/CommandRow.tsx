@@ -30,7 +30,9 @@ function tip(s: Session, it: RowItem): string {
 
 function offReason(s: Session, g: RowGroup, tool: ToolId): string | null {
   if (is3DFocused(s) && !TOOLS_3D.has(tool)) return NOT_IN_3D;
-  if (g.needsSelection && s.selection.ids().length === 0) return 'nejdřív vyberte prvky';
+  // Úpravy 2D kresby si vybírají samy až po spuštění, jako v AutoCADu (pokyn uživatele 2026-12-15).
+  if (g.needsSelection && !tool.startsWith('draft') && s.selection.ids().length === 0)
+    return 'nejdřív vyberte prvky';
   return null;
 }
 

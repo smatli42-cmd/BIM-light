@@ -2,6 +2,7 @@
 // stěnu i desku a ukáže info box, Shift přidá, rámeček, Del smaže, výběr je společný s půdorysem (druhé okno),
 // ve Studii i v Projektu.
 import { expect, test, type Page } from './base.ts';
+import { pickSet } from './rozhrani-helpers.ts';
 
 async function at(page: Page, u: number, z: number) {
   const c = page.getByTestId('section-canvas');
@@ -51,7 +52,7 @@ for (const style of ['Studie', 'Projekt'])
   test(`pravidla-interakce / výběr v řezu (${style}): klik stěna, Shift deska, info box, Esc`, async ({
     page,
   }) => {
-    await page.getByTestId('section-style').selectOption({ label: style });
+    await pickSet(page, style);
     const { wall, slab } = await targets(page);
     await click(page, (wall.u0 + wall.u1) / 2, 500);
     await expect

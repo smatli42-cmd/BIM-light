@@ -2,6 +2,7 @@
 // uživatele 2026-11-30, notebook 1600 × 900 a „Aa Malé“). Co se nevejde, je v „Zobrazení ⋯“; nic nezmizí.
 import { expect, test, type Page } from './base.ts';
 import { open, viewMore } from './helpers.ts';
+import { uiSize } from './rozhrani-helpers.ts';
 
 /** Výška jedné řádky lišty: výška tlačítka lišty + rezerva na okraje. */
 async function oneRow(page: Page) {
@@ -27,15 +28,15 @@ for (const [width, height] of [
       page,
     }) => {
       await open(page);
-      await page.getByTestId('ui-size').selectOption(size);
+      await uiSize(page, size);
       await page.setViewportSize({ width, height });
       await oneRow(page);
-      // Nahoře o řádek méně: záložky pohledů jsou v záhlaví okna, nad výkresem jen hlavní lišta, lišta
-      // příkazů a záhlaví okna.
-      await expect(page.getByTestId('window').locator('.window-head > .window-tabs')).toHaveCount(1);
-      const head = (await page.getByTestId('window').locator('.window-head').boundingBox())!;
+      // Nahoře o řádek méně (revize rozhraní R2): nad výkresem jen horní lišta, řádek příkazů a jeden pruh
+      // záložek přes celé okno; okno půdorysu záhlaví nemá.
+      await expect(page.getByTestId('window').locator('.window-head')).toHaveCount(0);
+      const strip = (await page.getByTestId('tab-strip').boundingBox())!;
       const canvas = (await page.getByTestId('drawing-canvas').boundingBox())!;
-      expect(canvas.y - head.y).toBeLessThanOrEqual(head.height + 1);
+      expect(canvas.y - (strip.y + strip.height)).toBeLessThanOrEqual(4);
     });
   }
 }

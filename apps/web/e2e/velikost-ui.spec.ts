@@ -2,6 +2,7 @@
 // zvětší písmo, ikony i panely, zapamatuje se; výkres (měřítko pohledu) se nemění.
 import { expect, test, type Page } from './base.ts';
 import { open } from './helpers.ts';
+import { uiSize, uiSizeNow } from './rozhrani-helpers.ts';
 
 const fontPx = (page: Page) =>
   page.getByTestId('infobox').evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
@@ -12,7 +13,7 @@ test('velikost-ui / výchozí Střední: písmo panelů aspoň 15 px a ikony asp
   page,
 }) => {
   await open(page);
-  await expect(page.getByTestId('ui-size')).toHaveValue('medium');
+  expect(await uiSizeNow(page)).toBe('medium');
   expect(await fontPx(page)).toBeGreaterThanOrEqual(15);
   expect(await iconPx(page)).toBeGreaterThanOrEqual(22);
 });
@@ -22,7 +23,7 @@ test('velikost-ui / Největší zvětší písmo i ikony, zapamatuje se po obnov
   const font = await fontPx(page);
   const icon = await iconPx(page);
   const zoom = await page.evaluate(() => window.__bim!.toPage(1000, 0).x - window.__bim!.toPage(0, 0).x);
-  await page.getByTestId('ui-size').selectOption('xlarge');
+  await uiSize(page, 'xlarge');
   expect(await fontPx(page)).toBeCloseTo(font * 1.3, 0);
   expect(await iconPx(page)).toBeCloseTo(icon * 1.3, 0);
   // Výkres se nemění: 1000 mm modelu je pořád stejně px.
@@ -30,15 +31,15 @@ test('velikost-ui / Největší zvětší písmo i ikony, zapamatuje se po obnov
     await page.evaluate(() => window.__bim!.toPage(1000, 0).x - window.__bim!.toPage(0, 0).x),
   ).toBeCloseTo(zoom, 3);
   await page.reload();
-  await expect(page.getByTestId('ui-size')).toHaveValue('xlarge');
+  expect(await uiSizeNow(page)).toBe('xlarge');
   expect(await fontPx(page)).toBeCloseTo(font * 1.3, 0);
-  await page.getByTestId('ui-size').selectOption('small');
+  await uiSize(page, 'small');
   expect(await fontPx(page)).toBeCloseTo(font * 0.85, 0);
 });
 
 test('velikost-ui / úzké okno 1280 px s Největší: lišty a panely nepřetečou mimo okno', async ({ page }) => {
   await open(page);
-  await page.getByTestId('ui-size').selectOption('xlarge');
+  await uiSize(page, 'xlarge');
   await page.setViewportSize({ width: 1280, height: 800 });
   // Výpis přetékajících prvků (značka, třída, test id), aby chyba v CI (jiná písma) řekla, co přeteklo.
   // Spodní lišta schová položky do „⋯“ až po ResizeObserveru a překreslení – proto se čeká (poll).

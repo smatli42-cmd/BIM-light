@@ -7,7 +7,6 @@ import type { Session } from '../../session/session.ts';
 import { openSheet } from '../../session/section-windows.ts';
 import { activate } from '../../session/windows.ts';
 import { Icon } from '../icons/Icon.tsx';
-import { PlanWindowTabs } from '../layout/WindowTabs.tsx';
 import { SheetCanvas, type TitleEdit } from './SheetCanvas.tsx';
 import { TitleEditor } from './SheetTitleProps.tsx';
 import { SheetProps } from './SheetProps.tsx';
@@ -72,7 +71,6 @@ export function SheetWindowView(p: { s: Session; index: number; sh: Sheet; cls: 
   return (
     <section class={p.cls} data-testid={`window${suffix}`}>
       <div class="window-head" onMouseDown={() => activate(s, index)}>
-        <PlanWindowTabs s={s} index={index} />
         <span class="window-tab">
           <Icon name="sheet" size={16} />
           <select

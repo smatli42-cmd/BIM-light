@@ -2,6 +2,7 @@
 // dotčených stěn, nástroj Vybourat úsek.
 import { expect, test } from './base.ts';
 import { clickAt, model, open, room, selection } from './helpers.ts';
+import { pickTool } from './rozhrani-helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -28,7 +29,7 @@ test('plan-steny / Z10: nástroj Vybourat úsek – dva kliky na stěnu, prostř
   page,
 }) => {
   const [left] = await room(page);
-  await page.getByTestId('tool-demolish').click();
+  await pickTool(page, 'demolish');
   await clickAt(page, -150, 1000);
   await clickAt(page, -150, 2000);
   const walls = Object.values((await model(page)).elements);

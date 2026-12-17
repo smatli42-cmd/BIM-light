@@ -1,4 +1,4 @@
-/* Revize rozhraní R2 + R4 (přepínač rozhrani-lista; schválená grafika od Fable, 1 rem = 12 px):
+/* Revize rozhraní R2 + R4 (zapnuto natrvalo 2026-12-17; schválená grafika od Fable, 1 rem = 12 px):
    horní lišta 3,8 rem, řádek příkazů s popisky 4,5 rem, lišta záložek přes celé okno 3,3 rem.
    Jen proměnné z theme.css (hlídá tools/css-tokeny.test.mjs). */
 

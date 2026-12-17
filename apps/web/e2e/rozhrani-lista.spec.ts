@@ -1,4 +1,4 @@
-// Prohlížečový test: revize rozhraní R2 + R4 (?flags=rozhrani-lista) – horní lišta, záložky otevřených
+// Prohlížečový test: revize rozhraní R2 + R4 (dřív za přepínačem rozhrani-lista, zapnuto natrvalo) – horní lišta, záložky otevřených
 // pohledů přes celé okno, záhlaví pohledu bez navíc voleb a řádek příkazů s popisky.
 import { expect, test, type Page } from './base.ts';
 
@@ -20,7 +20,7 @@ const OPEN = [
 
 async function start(page: Page) {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('./?ukazka=dum&flags=rozhrani-lista');
+  await page.goto('./?ukazka=dum');
   await page.waitForFunction(() => !!window.__bim);
 }
 
@@ -65,7 +65,7 @@ test(`${T}: šířku dostává záložka, ne okno – krátký název se nezkrá
   page,
 }) => {
   await page.setViewportSize({ width: 1920, height: 900 });
-  await page.goto('./?ukazka=dum&flags=rozhrani-lista');
+  await page.goto('./?ukazka=dum');
   await page.waitForFunction(() => !!window.__bim);
   // Písmo vykreslené o kus šíř, než ho změří plátno (jiné písmo / škálování Windows u uživatele, snímek 11).
   await page.addStyleTag({ content: '.lt-name { letter-spacing: 0.08em; }' });
@@ -116,6 +116,11 @@ test(`${T}: řádek příkazů s popisky – bez výběru šedne Přesunout, ná
   await start(page);
   await expect(page.getByTestId('cmd-move')).toBeDisabled();
   await expect(page.getByTestId('cmd-move')).toContainText('Přesunout');
+  // Úpravy 2D kresby si vybírají samy (pokyn uživatele 2026-12-15): Otočit ▾ › Otočit podle úsečky jde i bez výběru.
+  await page.getByTestId('cmd-rotate').click();
+  await expect(page.getByTestId('cmd-item-rotate')).toBeDisabled();
+  await expect(page.getByTestId('cmd-item-draftRotate')).toBeEnabled();
+  await page.keyboard.press('Escape');
   await page.getByTestId('cmd-align').click();
   expect(await page.evaluate(() => window.__bim!.tool())).toBe('align');
   // Nabídka ▾ se nesmí oříznout řádkem: položka musí jít kliknout (kontrola rozdílu R2 + R4).

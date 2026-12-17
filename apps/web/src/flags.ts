@@ -39,12 +39,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
-    name: 'rozhrani-lista',
-    description: 'revize rozhraní R2 + R4: horní lišta, záložky přes celé okno, řádek příkazů s popisky',
-    owner: 'revize-rozhrani',
-    until: '2026-12-31',
-  },
-  {
     name: 'strechy-p3',
     description: 'přesah střechy P3: výkaz rovin střech a klempířských prvků (čelní prkno a žlab z příkazu)',
     owner: 'strechy',

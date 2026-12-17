@@ -5,16 +5,9 @@ test.beforeEach(async ({ page }) => {
   await open(page);
 });
 
-const storeyOf = (page: Page, testid: string) =>
-  page
-    .getByTestId(testid)
-    .inputValue()
-    .then((v) =>
-      page.evaluate((id) => {
-        const m = window.__bim!.model();
-        return m.storeys[m.views[id]!.storeyId]!.name;
-      }, v),
-    );
+// Otevřená záložka okna v pruhu záložek (revize rozhraní R2): „“ aktivní okno, „-passive“ druhé.
+const storeyOf = (page: Page, suffix: string) =>
+  page.getByTestId(`window-tabs${suffix}`).getByRole('tab', { selected: true }).innerText();
 
 const frame = (page: Page, id: string) =>
   page.getByTestId(id).evaluate((el) => {
@@ -69,10 +62,7 @@ test.describe('koncepce-rozhrani / 4: 3D v Obsahu, okno, ve kterém se pracuje',
     await expect(page.getByTestId('open-3d-3D')).toHaveClass(/active/);
     await page.getByTestId('open-storey-2.NP').click();
     await expect(page.getByTestId('window-3d')).toHaveCount(0);
-    expect([await storeyOf(page, 'view-select-passive'), await storeyOf(page, 'view-select')]).toEqual([
-      '1.NP',
-      '2.NP',
-    ]);
+    expect([await storeyOf(page, '-passive'), await storeyOf(page, '')]).toEqual(['1.NP', '2.NP']);
     await expect(page.getByTestId('window')).toHaveClass(/active/);
     expect(await frame(page, 'window')).toEqual(['2px', '2px', '2px', '2px']);
     await clickAt(page, 2000, 2000);

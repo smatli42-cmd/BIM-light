@@ -2,6 +2,7 @@
 // Nabídka stylu v hlavičce sloupce okna Nastavení zobrazení: nový styl z předlohy, vlastnosti, ✎ kombinace
 // vrstev v panelu Vrstvy, přepínač sad, smazání s náhradou.
 import { expect, test, type Page } from './base.ts';
+import { pickSet } from './rozhrani-helpers.ts';
 
 async function open(page: Page) {
   await page.setViewportSize({ width: 1700, height: 1000 });
@@ -30,13 +31,16 @@ test.describe('navrh-sablony-pohledy / část 2: styly jako sady (SP1)', () => {
     await open(page);
     // Vlastní styl ze scény je v přepínači sad za Projektem. Sada Nábytek (STAV-interier 6) je vždy poslední.
     expect(await styleNames(page)).toEqual(['Studie', 'Projekt', 'Bourací práce', 'Elektro', 'Nábytek']);
-    await expect(page.locator('.style-switch .seg button')).toHaveText([
-      'Studie',
+    // Sada ▾ v horní liště (revize rozhraní R2) má sady v tomtéž pořadí.
+    await page.getByTestId('set-open').click();
+    await expect(page.getByRole('menuitemcheckbox')).toHaveText([
+      /Studie$/,
       'Projekt',
       'Bourací práce',
       'Elektro',
       'Nábytek',
     ]);
+    await page.keyboard.press('Escape');
 
     // Nový styl z předlohy Projekt.
     await styleMenu(page, 'Projekt');
@@ -45,7 +49,8 @@ test.describe('navrh-sablony-pohledy / část 2: styly jako sady (SP1)', () => {
     await page.getByTestId('ds-style-new-from').selectOption('project');
     await page.getByTestId('ds-style-new-ok').click();
     await expect(page.getByTestId('ds-col-Pro statika')).toBeVisible();
-    await expect(page.getByTestId('style-Pro statika')).toBeVisible();
+    // Sada ▾ v horní liště je za dialogem; nabídku sad čte tentýž dotaz.
+    expect(await styleNames(page)).toContain('Pro statika');
 
     // Vlastnost stylu: výchozí měřítko 1:100.
     await styleMenu(page, 'Pro statika');
@@ -70,6 +75,9 @@ test.describe('navrh-sablony-pohledy / část 2: styly jako sady (SP1)', () => {
 
     // Pracovní okno přepnout na Pro statika, pak styl smazat s náhradou Projekt.
     await page.getByTestId('display-settings-close').click();
+    await expect(page.getByTestId('set-open')).toBeEnabled();
+    await page.getByTestId('set-open').click();
+    await expect(page.getByTestId('style-Pro statika')).toBeVisible();
     await page.getByTestId('style-Pro statika').click();
     await styleMenu(page, 'Pro statika');
     await page.getByTestId('ds-style-delete').click();
@@ -88,10 +96,13 @@ test.describe('navrh-sablony-pohledy / část 2: styly jako sady (SP1)', () => {
     await page.getByTestId('ds-style-left').click();
     expect(await styleNames(page)).toEqual(['Studie', 'Projekt', 'Elektro', 'Bourací práce', 'Nábytek']);
     await page.getByTestId('ds-style-hidden').check();
-    await expect(page.getByTestId('style-Elektro')).toHaveCount(0);
     await page.getByTestId('display-settings-close').click();
+    await page.getByTestId('set-open').click();
+    await expect(page.getByTestId('style-Projekt')).toBeVisible();
+    await expect(page.getByTestId('style-Elektro')).toHaveCount(0);
+    await page.keyboard.press('Escape');
     // Styl Bourací práce má výchozí fázi – lišta ji ukáže.
-    await page.getByTestId('style-Bourací práce').click();
+    await pickSet(page, 'Bourací práce');
     await expect(page.getByTestId('phase-menu')).toContainText('Bourací práce');
   });
 });

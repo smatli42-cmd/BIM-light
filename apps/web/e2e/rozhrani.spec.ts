@@ -140,7 +140,7 @@ test('pokyn uživatele 2026-11-26: dvě okna – poměr tažením dělítka, dvo
   expect(Math.abs((await first.boundingBox())!.width - box.width * 0.5)).toBeLessThan(3);
 });
 
-test('pokyn uživatele 2026-11-26: v úzkém okně se záhlaví neořízne, měřítko zůstane celé uvnitř okna', async ({
+test('pokyn uživatele 2026-11-26: v úzkém okně se měřítko neořízne – je celé v pruhu záložek (revize R2)', async ({
   page,
 }) => {
   await page.getByTestId('layout-2').click();
@@ -151,8 +151,8 @@ test('pokyn uživatele 2026-11-26: v úzkém okně se záhlaví neořízne, mě�
   await page.mouse.down();
   await page.mouse.move(box.x, y, { steps: 5 });
   await page.mouse.up();
-  const win = (await page.locator('.window').first().boundingBox())!;
-  const scale = (await page.locator('.window').first().locator('.window-head select').last().boundingBox())!;
+  const win = (await page.getByTestId('tab-strip').boundingBox())!;
+  const scale = (await page.getByTestId('view-scale').boundingBox())!;
   expect(scale.x + scale.width).toBeLessThanOrEqual(win.x + win.width);
   expect(scale.x).toBeGreaterThanOrEqual(win.x);
 });

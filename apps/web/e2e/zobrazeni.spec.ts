@@ -1,6 +1,7 @@
 // Prohlížečové testy kroku 4 (katalog pohledů, „První pískoviště“: testy; jednoduché ovládání).
 import { expect, test, type Page } from './base.ts';
 import { clickAt, dims, model, open, selection, wall } from './helpers.ts';
+import { pickSet } from './rozhrani-helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -24,7 +25,7 @@ test.describe('katalog-pohledy / krok 4: zobrazení v aplikaci', () => {
     await dimension(page);
     const before = JSON.stringify({ e: (await model(page)).elements, d: await dims(page) });
     await expect(page.getByTestId('style-state')).toHaveText('styl: Studie');
-    await page.getByTestId('style-Projekt').click();
+    await pickSet(page, 'Projekt');
     await expect(page.getByTestId('style-state')).toHaveText('styl: Projekt');
     const after = JSON.stringify({ e: (await model(page)).elements, d: await dims(page) });
     expect(after).toBe(before);
@@ -34,9 +35,9 @@ test.describe('katalog-pohledy / krok 4: zobrazení v aplikaci', () => {
     await dimension(page);
     expect(await visibleDims(page)).toBe(1);
     const d0 = await dims(page);
-    await page.getByTestId('style-Projekt').click();
+    await pickSet(page, 'Projekt');
     expect(await visibleDims(page)).toBe(0);
-    await page.getByTestId('style-Studie').click();
+    await pickSet(page, 'Studie');
     expect(await visibleDims(page)).toBe(1);
     expect(await dims(page)).toEqual(d0);
   });
@@ -49,7 +50,7 @@ test.describe('katalog-pohledy / krok 4: zobrazení v aplikaci', () => {
     await expect(page.getByTestId('style-state')).toHaveText('styl: Studie (upraveno)');
     await clickAt(page, 2000, 150);
     expect((await selection(page)).walls).toEqual([]);
-    await page.getByTestId('style-reset').click();
+    await pickSet(page, 'reset');
     await expect(page.getByTestId('style-state')).toHaveText('styl: Studie');
   });
 
@@ -67,7 +68,7 @@ test.describe('katalog-pohledy / krok 4: zobrazení v aplikaci', () => {
     const view = Object.values((await model(page)).views)[0]!;
     expect(view.local.items).toEqual({ 'window.planHardware': { visible: true } });
     await page.getByTestId('display-settings-close').click();
-    await page.getByTestId('style-reset').click();
+    await pickSet(page, 'reset');
     expect(Object.values((await model(page)).views)[0]!.local.items).toBeUndefined();
   });
 
@@ -90,7 +91,9 @@ test.describe('katalog-pohledy / krok 4: zobrazení v aplikaci', () => {
     await page.getByTestId('ds-col-more-Tento pohled').click();
     await page.getByTestId('ds-col-action-save-as').click();
     await page.getByTestId('display-settings-close').click();
+    await page.getByTestId('set-open').click();
     await expect(page.getByTestId('style-Studie zamčená')).toBeVisible();
+    await page.keyboard.press('Escape');
     await expect(page.getByTestId('style-state')).toHaveText('styl: Studie zamčená');
   });
 
@@ -103,7 +106,8 @@ test.describe('katalog-pohledy / krok 4: zobrazení v aplikaci', () => {
     await page.getByTestId('new-view-create').click();
     // Nový pohled je uložený pohled (koncepce rozhraní, část 4): stav ukáže jeho název a styl.
     await expect(page.getByTestId('style-state')).toContainText('styl: Projekt');
-    await expect(page.getByTestId('view-select').locator('option')).toHaveCount(2);
+    // Pruh záložek (revize R2): otevřená záložka je nový uložený pohled.
+    expect(await page.evaluate(() => window.__bim!.model().views[window.__bim!.viewId()]!.saved)).toBe(true);
     await expect(page.getByTestId('view-scale')).toHaveValue('50');
   });
 

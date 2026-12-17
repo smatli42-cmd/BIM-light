@@ -25,7 +25,6 @@ import { useHover3D } from './use-hover-3d.ts';
 import { AppearanceDrop } from './use-appearance-drop.tsx';
 import { cssVar, useViewer } from './use-viewer.ts';
 import type { Viewer } from './viewer.ts';
-import { Tabs3D } from './Tabs3D.tsx';
 import { TempFrame } from '../ui/TempFrame.tsx';
 import { editedSolids, revealSolids, unhiddenView } from './reveal.ts';
 import { beam3DEscape } from './beam-3d.ts';
@@ -41,7 +40,6 @@ import { paintedFaceSheets, surfaceColorSolids } from './surface-colors-3d.ts';
 function Top3D({ s }: { s: Session }) {
   return (
     <div class="window-3d-top">
-      <Tabs3D s={s} />
       <span class="window-3d-actions">
         <IconButton
           icon="cube"

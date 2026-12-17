@@ -17,7 +17,11 @@ const terrainDims = (page: Page, sectionId: string) =>
 const sectionId = (page: Page, name: string) =>
   page.evaluate((n) => Object.values(window.__bim!.model().sections).find((s) => s.name === n)!.id, name);
 
-test('STAV Další krok / řezy: Plné praporky ve stylu a Kóty terénu v záhlaví okna řezu', async ({ page }) => {
+// Revize rozhraní R2: tlačítka Plné praporky a Okótovat… ze záhlaví řezu odpadla, příkazy zůstávají v registru
+// (AI, základ 15) – test je volá přímo.
+test('STAV Další krok / řezy: Plné praporky ve stylu a Kóty terénu příkazem pro okno řezu', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1700, height: 1000 });
   await page.goto('./?ukazka=rezy-praporky');
   await page.waitForFunction(() => !!window.__bim);
@@ -28,28 +32,27 @@ test('STAV Další krok / řezy: Plné praporky ve stylu a Kóty terénu v záhl
   // Řez A se dívá k severu: zadní nároží, u každého UT a RT.
   expect(await terrainDims(page, a)).toBe(4);
 
-  const filled = page.getByTestId('section-level-filled');
-  await expect(filled).toHaveAttribute('aria-pressed', 'false');
-  await filled.click();
-  await expect(filled).toHaveAttribute('aria-pressed', 'true');
   const styleFilled = () =>
     page.evaluate((id) => {
       const m = window.__bim!.model();
       return m.display.styles[m.sections[id]!.styleId]!.levelMarkFilled === true;
     }, a);
+  expect(await styleFilled()).toBe(false);
+  await page.evaluate((id) => {
+    const m = window.__bim!.model();
+    window.__bim!.run('style.setLevelMarkFill', { styleId: m.sections[id]!.styleId, filled: true });
+  }, a);
   expect(await styleFilled()).toBe(true);
   await page.keyboard.press('Control+z');
   await expect.poll(styleFilled).toBe(false);
 
-  // Řez B (k západu): kóty terénu tlačítkem, druhé stisknutí nic neopakuje (hláška).
-  await page.getByTestId('section-select').selectOption({ label: 'Řez B' });
+  // Řez B (k západu): kóty terénu příkazem, druhé volání nic neopakuje.
   const b = await sectionId(page, 'Řez B');
   expect(await terrainDims(page, b)).toBe(0);
-  const add = page.getByTestId('section-level-add');
-  await add.selectOption('terrain');
+  const terrain = () => page.evaluate((id) => window.__bim!.run('levelDim.terrain', { sectionId: id }), b);
+  await terrain();
   await expect.poll(() => terrainDims(page, b)).toBe(4);
-  await expect(add).toHaveValue('');
-  await add.selectOption('terrain');
+  await terrain().catch(() => undefined);
   expect(await terrainDims(page, b)).toBe(4);
 });
 

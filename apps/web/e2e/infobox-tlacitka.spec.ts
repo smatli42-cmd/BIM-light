@@ -2,6 +2,7 @@
 // tlačítko (připomínky uživatele 2026-12-01, koncepce rozhraní 6a).
 import { expect, test, type Locator, type Page } from './base.ts';
 import { open } from './helpers.ts';
+import { uiSize } from './rozhrani-helpers.ts';
 
 /** Všechna tlačítka skupiny leží celá uvnitř info boxu (nic se neschová za okraj). */
 async function allInside(page: Page, group: Locator) {
@@ -54,11 +55,7 @@ test.describe('připomínka uživatele 2026-12-01 / info box', () => {
       page,
     }) => {
       await open(page);
-      const sizes = await page
-        .getByTestId('ui-size')
-        .locator('option')
-        .evaluateAll((o) => o.map((x) => (x as HTMLOptionElement).value));
-      await page.getByTestId('ui-size').selectOption(size === 'm' ? sizes[0]! : sizes[sizes.length - 1]!);
+      await uiSize(page, size === 'm' ? 'medium' : 'xlarge');
       for (const tool of ['wall', 'slab', 'roof', 'section']) {
         await page.getByTestId(`tool-${tool}`).click();
         const ratios = await page

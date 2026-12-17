@@ -10,11 +10,12 @@ vpravo obsah projektu a další panely, dole zobrazení.
 
 | Část | Kde | K čemu |
 |---|---|---|
-| Horní lišta | nahoře | Soubor (Nový, Otevřít, Uložit, Exportovat IFC), sady zobrazení Studie / Projekt, Zpět / Znovu, Nastavení, motiv |
-| Lišta příkazů | pod ní | úpravy vybraných prvků: přesunout, kopírovat, otočit, zrcadlit, pole, zarovnat, prodloužit, oříznout…; lupa = Najít a vybrat |
+| Horní lišta | nahoře | Soubor (Nový, Otevřít, Uložit, Exportovat IFC), název projektu, Sada (Studie / Projekt…), Zpět / Znovu, Nábytek, Nastavení |
+| Řádek příkazů | pod ní | ikona s popiskem: přesunout, kopírovat, otočit, zrcadlit, pole, zarovnat, prodloužit, oříznout…; lupa = Najít a vybrat |
+| Záložky | pod řádkem příkazů | jeden pruh všech otevřených pohledů přes celé okno; vpravo seznam, Nový pohled z okna a měřítko |
 | Paleta nástrojů | vlevo | Výběr, Stěna, Okno, Dveře, Otvor, Deska, Střecha, Trám, Místnost, Řez, kóty a popisy |
 | Info box | vedle palety | nastavení aktivního nástroje, nebo vlastnosti vybraných prvků; přepínač **Instance / Typ** |
-| Okno pohledu | uprostřed | výkres (půdorys podlaží, řez, pohled, 3D); víc oken vedle sebe; nahoře záložky, pohled a měřítko v jednom řádku |
+| Okno pohledu | uprostřed | výkres (půdorys podlaží, řez, pohled, 3D); víc oken vedle sebe, bez záhlaví |
 | Pravý panel | vpravo | Obsah projektu (podlaží, pohledy, řezy, výkazy), Vrstvy, Materiály, Šrafy, **Nápověda** |
 | Spodní lišta | dole | jeden řádek: přiblížení, rozvržení oken, trasování podlaží, přichytávání, vrstvy, Kóty do, **Zobrazení ⋯**, nápověda nástroje, souřadnice |
 
@@ -34,19 +35,18 @@ maže nebo ruší něco, co se nedá vzít zpět bez Zpět; podtržený text ved
 Řádky nabídek (Soubor, Nastavení, Nábytek, Zobrazení ⋯, nabídka vrstvy) vypadají stejně: ikona, text, vpravo
 klávesová zkratka a › u podnabídky. Tmavý motiv (měsíc v horní liště) platí pro všechna okna.
 
-## Nová horní lišta a záložky (zkušebně)
+## Horní lišta, řádek příkazů a záložky
 
-Za přepínačem `?flags=rozhrani-lista` je nové rozložení horních lišt (revize rozhraní R2 + R4). Horní lišta
+Horní lišta
 má vlevo Soubor, název projektu a **Sada** (Studie / Projekt / Elektro…, hvězdička = okno má úpravy proti
 sadě; v nabídce i Vrátit na sadu, Nastavení stylu a Nová sada). Vpravo Zpět / Znovu, Nábytek, lekce a jedno
 tlačítko **Nastavení** pro projekt (podlaží, kóty, zobrazení, priority) i program (motiv, papír, velikost
 rozhraní). Pod ní **řádek příkazů s popisky**: ikona nad krátkým názvem, příbuzné příkazy pod ▾; bez výběru
 jsou úpravy vybraného (Přesunout … Velikost) šedé, ve 3D šedne, co tam nejde; co se nevejde, je pod ⋯.
 Pod řádkem příkazů je jeden pruh **záložek** všech otevřených pohledů přes celé okno: ikona u názvu,
-× uvnitř, otevřená záložka modrá. Při mnoha záložkách se zúží (název celý v bublině), a co se nevejde,
+× uvnitř, otevřená záložka modrá. Při mnoha záložkách se zkracují nejdřív nejdelší názvy (celý v bublině), krátké zůstanou celé; co se nevejde,
 najdeš v seznamu vpravo (+počet ▾, tam i Zavřít ostatní). Vpravo je i Nový pohled z okna a měřítko okna;
-záhlaví nad výkresem odpadá. Zkus [ukázkový dům s novou lištou](ukazka:dum) a v adrese doplň
-`&flags=rozhrani-lista`.
+záhlaví nad výkresem odpadá. Zkus [ukázkový dům](ukazka:dum).
 
 ## Nástroj a výběr
 

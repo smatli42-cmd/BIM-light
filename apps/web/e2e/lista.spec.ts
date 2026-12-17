@@ -1,5 +1,6 @@
 import { expect, test } from './base.ts';
 import { clickAt, model, open, run, selection, wall, viewMore } from './helpers.ts';
+import { pickSet } from './rozhrani-helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -83,11 +84,10 @@ test.describe('koncepce-rozhrani / 2 G: spodní lišta a okna', () => {
   test('přepnutí sady změní obě okna s pracovním oknem podlaží (ne jen aktivní)', async ({ page }) => {
     await run(page, 'storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
     await page.getByTestId('layout-2').click();
-    const m0 = await model(page);
-    const active = (await view(page)).storeyId;
-    const first = Object.values(m0.views).find((v) => !v.saved && v.storeyId !== active)!;
-    await page.getByTestId('view-select-passive').selectOption(first.id);
-    await page.getByTestId('style-Projekt').click();
+    // Aktivní okno ukáže 2.NP z Obsahu, druhé zůstane na 1.NP: dvě různá pracovní okna podlaží.
+    await page.getByTestId('ct-project').click();
+    await page.getByTestId('open-storey-2.NP').click();
+    await pickSet(page, 'Projekt');
     const m = await model(page);
     const projekt = Object.values(m.display.styles).find((st) => st.name === 'Projekt')!.id;
     expect(

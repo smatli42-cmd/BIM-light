@@ -4,6 +4,7 @@
 import { expect, test, type Page } from './base.ts';
 import type { DraftItem } from '@bim-light/core';
 import { clickAt, model, moveTo } from './helpers.ts';
+import { pickTool } from './rozhrani-helpers.ts';
 
 const drafts = async (page: Page): Promise<DraftItem[]> =>
   Object.values((await model(page)).drafts) as DraftItem[];
@@ -35,7 +36,7 @@ test('navrh-editor-2d-2 ED1 1: Zaoblit – napsat 300, klik na dvě čáry → o
 }) => {
   const a = await line(page, { x: 0, y: 0 }, { x: 3000, y: 0 });
   await line(page, { x: 3000, y: 0 }, { x: 3000, y: 2000 });
-  await page.getByTestId('tool-draftFillet').click();
+  await pickTool(page, 'draftFillet');
   await page.keyboard.type('300');
   await clickAt(page, 1500, 0);
   await clickAt(page, 3000, 1000);
@@ -52,7 +53,7 @@ test('navrh-editor-2d-2 ED1 2: Odsadit – napsat 250, klik na čáru, klik na s
   page,
 }) => {
   await line(page, { x: 0, y: 0 }, { x: 3000, y: 0 });
-  await page.getByTestId('tool-draftOffset').click();
+  await pickTool(page, 'draftOffset');
   await page.keyboard.type('250');
   await clickAt(page, 1500, 0);
   await clickAt(page, 1500, 1000);
@@ -67,7 +68,7 @@ test('pokyn uživatele 2026-12-15 / ED1: Zaoblit bez čísla – dvě čáry, ta
 }) => {
   await line(page, { x: 0, y: 0 }, { x: 3000, y: 0 });
   await line(page, { x: 3000, y: 0 }, { x: 3000, y: 2000 });
-  await page.getByTestId('tool-draftFillet').click();
+  await pickTool(page, 'draftFillet');
   await clickAt(page, 1500, 0);
   await clickAt(page, 3000, 1000);
   await page.keyboard.down('Alt');
@@ -81,7 +82,7 @@ test('pokyn uživatele 2026-12-15 / ED1: Zaoblit bez čísla – dvě čáry, ta
 test('pokyn uživatele 2026-12-15 / ED1: Zaoblit – číslo napsané při tahu a Enter', async ({ page }) => {
   await line(page, { x: 0, y: 0 }, { x: 3000, y: 0 });
   await line(page, { x: 3000, y: 0 }, { x: 3000, y: 2000 });
-  await page.getByTestId('tool-draftFillet').click();
+  await pickTool(page, 'draftFillet');
   await clickAt(page, 1500, 0);
   await clickAt(page, 3000, 1000);
   await moveTo(page, 2500, 500);
@@ -96,7 +97,7 @@ test('pokyn uživatele 2026-12-15 / ED1: Otočit – výběr oknem (dva kliky), 
 }) => {
   const a = await line(page, { x: 0, y: 0 }, { x: 1000, y: 0 });
   const far = await line(page, { x: 5000, y: 3000 }, { x: 6000, y: 3000 });
-  await page.getByTestId('tool-draftRotate').click();
+  await pickTool(page, 'draftRotate');
   await clickAt(page, -500, -500);
   await clickAt(page, 1500, 500);
   const sel = await page.evaluate(() => window.__bim!.selection().kinds['draftIds'] ?? []);
@@ -116,7 +117,7 @@ test('standard 2.7a + 2.13 / ED1: Spojit – okno tahem zleva vybere celé čár
 }) => {
   await line(page, { x: 0, y: 0 }, { x: 1000, y: 0 });
   await line(page, { x: 1000, y: 0 }, { x: 1000, y: 800 });
-  await page.getByTestId('tool-draftJoin').click();
+  await pickTool(page, 'draftJoin');
   await moveTo(page, -300, -300);
   await page.mouse.down();
   await moveTo(page, 1300, 1100, 8);

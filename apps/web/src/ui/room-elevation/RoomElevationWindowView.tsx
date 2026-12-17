@@ -6,7 +6,6 @@ import type { Session } from '../../session/session.ts';
 import { openRoomElevation } from '../../session/section-windows.ts';
 import { activate } from '../../session/windows.ts';
 import { Icon } from '../icons/Icon.tsx';
-import { PlanWindowTabs } from '../layout/WindowTabs.tsx';
 import { ScaleSelect } from '../ViewControls.tsx';
 import { CanvasOverlays } from '../Overlays.tsx';
 import { RoomElevationCanvas } from './RoomElevationCanvas.tsx';
@@ -115,7 +114,6 @@ export function RoomElevationWindowView(p: { s: Session; index: number; e: RoomE
   return (
     <section class={p.cls} data-testid={`window${suffix}`}>
       <div class="window-head" onMouseDown={() => activate(s, index)}>
-        <PlanWindowTabs s={s} index={index} />
         <span class="window-tab">
           <Icon name="elevation" size={16} />
           <select

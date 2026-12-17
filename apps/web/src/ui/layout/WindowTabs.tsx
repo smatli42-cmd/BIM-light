@@ -1,20 +1,10 @@
-// Lišta záložek pohledů v záhlaví okna (pokyn uživatele 2026-11-27, princip Arditu; vlastní ikony): ikona podle
-// druhu pohledu, název, × zavře. Když se záložky nevejdou, zúží se (název se zkrátí „…“) a lišta se posouvá.
+// Záložky pohledů okna (pokyn uživatele 2026-11-27, princip Arditu; vlastní ikony): ikona podle druhu pohledu,
+// název, značka uloženého pohledu a skupina záložek okna pro lištu přes celé okno (TabStrip, revize R2).
 import type { Session } from '../../session/session.ts';
-import {
-  closeTab,
-  currentTab,
-  sameTab,
-  showPlanTab,
-  tabKey,
-  windowTabs,
-  type ViewTab,
-} from '../../session/tabs.ts';
+import { closeTab, currentTab, showPlanTab, windowTabs, type ViewTab } from '../../session/tabs.ts';
 import { activate } from '../../session/windows.ts';
-import { flag } from '../../flags.ts';
 import { sheetName, sheetNumber, viewDiff, type Model } from '@bim-light/core';
 import { open3DView } from '../../view3d/state.ts';
-import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
 
 export function tabIcon(s: Session, t: ViewTab): IconName {
@@ -70,63 +60,6 @@ export function TabMark({ s, t }: { s: Session; t: ViewTab }) {
   ) : null;
 }
 
-/** „· pracovní“ u záložky pracovního okna podlaží (návrh ovládání pohledů, bod 4). */
-function WorkingMark({ s, t }: { s: Session; t: ViewTab }) {
-  if (t.kind !== 'plan' || s.model.views[t.id]?.saved !== false) return null;
-  return (
-    <span class="tab-working" data-testid="tab-working">
-      · pracovní
-    </span>
-  );
-}
-
-export function WindowTabs(p: {
-  s: Session;
-  tabs: readonly ViewTab[];
-  current: ViewTab;
-  /** Přípona testid (aktivní okno bez přípony, neaktivní „-passive“, 3D okno „-3d“). */
-  suffix: string;
-  onPick: (t: ViewTab) => void;
-  onClose: (t: ViewTab) => void;
-}) {
-  const { s } = p;
-  return (
-    <div class="window-tabs" role="tablist" data-testid={`window-tabs${p.suffix}`}>
-      {p.tabs.map((t) => {
-        const label = tabLabel(s, t);
-        const on = sameTab(t, p.current);
-        return (
-          <div key={tabKey(t)} class={on ? 'view-tab active' : 'view-tab'} title={label}>
-            <button
-              role="tab"
-              aria-selected={on}
-              data-testid={`tab${p.suffix}-${label}`}
-              onMouseDown={(e) => e.stopPropagation()}
-              onClick={() => p.onPick(t)}
-            >
-              <Icon name={tabIcon(s, t)} size={14} />
-              <span>{label}</span>
-              <WorkingMark s={s} t={t} />
-              <TabMark s={s} t={t} />
-            </button>
-            {p.tabs.length > 1 && (
-              <button
-                class="view-tab-close"
-                aria-label={`Zavřít ${label}`}
-                data-testid={`tab-close${p.suffix}-${label}`}
-                onMouseDown={(e) => e.stopPropagation()}
-                onClick={() => p.onClose(t)}
-              >
-                ×
-              </button>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 /** Záložky okna `index`: seznam, otevřená, klik (přepne okno) a zavření (i pro lištu přes celé okno, R2). */
 export function windowTabGroup(s: Session, index: number) {
   const w = s.windows[index];
@@ -138,16 +71,4 @@ export function windowTabGroup(s: Session, index: number) {
   };
   const close = (t: ViewTab) => closeTab(s, index, t, pick);
   return { tabs: windowTabs(s, index), current: currentTab(s, w), pick, close };
-}
-
-/** Záložky okna půdorysu / řezu / výkazu `index` (klik přepne okno, × zavře). */
-export function PlanWindowTabs({ s, index }: { s: Session; index: number }) {
-  // Revize rozhraní R2: záložky jsou v liště přes celé okno (TabStrip).
-  if (flag('rozhrani-lista')) return null;
-  const g = windowTabGroup(s, index);
-  if (!g) return null;
-  const suffix = index === s.active ? '' : '-passive';
-  return (
-    <WindowTabs s={s} tabs={g.tabs} current={g.current} suffix={suffix} onPick={g.pick} onClose={g.close} />
-  );
 }

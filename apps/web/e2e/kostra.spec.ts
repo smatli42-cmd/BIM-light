@@ -1,4 +1,5 @@
 import { expect, test } from './base.ts';
+import { settingsPick } from './rozhrani-helpers.ts';
 
 test('kostra: stránka BIM-light ukáže prázdné plátno', async ({ page }) => {
   await page.goto('./');
@@ -32,9 +33,10 @@ test('koncepce-rozhrani / 2: rozložení A–G (lišty, paleta, info box, okno, 
 test('koncepce-rozhrani / 5: světlý motiv výchozí, přepnutí na tmavý se zapamatuje', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await page.getByTestId('theme-toggle').click();
+  await settingsPick(page, 'theme-toggle');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(page.getByTestId('paper-toggle')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('settings-open').click();
+  await expect(page.getByTestId('paper-toggle')).toHaveAttribute('aria-checked', 'true');
 });

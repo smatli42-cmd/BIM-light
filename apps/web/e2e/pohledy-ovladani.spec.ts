@@ -33,7 +33,10 @@ test.describe('navrh-pohledy-ovladani: ovládání uložených pohledů', () => 
     // Filtr je „Všechny sady“: oba pohledy scény (Projekt i Studie) jsou vidět.
     await expect(page.getByTestId('saved-view')).toHaveCount(2);
     await expect(page.getByTestId('saved-view-bar')).toHaveCount(0);
-    await expect(page.getByTestId('window').getByTestId('tab-working')).toBeVisible();
+    // Pracovní okno poznáš v bublině otevřené záložky (revize rozhraní R2: „pracovní“ jen v bublině).
+    await expect(
+      page.getByTestId('window-tabs').locator('.lt-tab:has([aria-selected="true"])'),
+    ).toHaveAttribute('title', /pracovní okno/);
 
     // 1. + Nový pohled z okna: pohled se otevře a název jde hned přepsat.
     await page.getByTestId('view-new-from-window').click();

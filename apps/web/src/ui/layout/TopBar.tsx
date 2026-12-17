@@ -22,7 +22,7 @@ import { ProjectMenu } from '../project/ProjectMenu.tsx';
 import { downloadProject, resetUi } from '../safe/rescue.ts';
 import { openStoreySettings } from '../storeys/storey-actions.ts';
 import { useSession } from '../use-session.ts';
-import { DevLink, projectHint } from './AppBar.tsx';
+import { DevLink, projectHint } from './top-bar-parts.tsx';
 
 /** Nová sada = kopie té, ve které se pracuje (příkaz style.create), a hned se do ní přepne. */
 function newSet(s: Session) {
@@ -64,6 +64,10 @@ function SetMenu({ s }: { s: Session }) {
     <>
       <span class="muted">Sada</span> <b data-testid="set-name">{d.styles[set]?.name ?? style.name}</b>
       {modified && <span title="Pohled je proti stylu upravený"> *</span>} ▾
+      <span data-testid="style-state" hidden>
+        {sec ? `řez: ${sec.name} · ` : s.view.saved ? `pohled: ${s.view.name} · ` : ''}styl: {style.name}
+        {modified ? ' (upraveno)' : ''}
+      </span>
     </>
   );
   return (

@@ -2,6 +2,7 @@
 // podlahu, druhý klik umístí hodnotu v rámečku; výběr klikem, info box (hodnota, kroužek), tažení, Del.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, open, px, run } from './helpers.ts';
+import { pickSet } from './rozhrani-helpers.ts';
 
 const plan = (page: Page) =>
   page.evaluate(() => Object.values(window.__bim!.model().planLevelDims ?? {})) as Promise<
@@ -64,11 +65,11 @@ test('rozhodnutí uživatele 2026-11-28 / výškové kóty: kóta ze Studie v Pr
   await expect.poll(async () => (await plan(page)).length).toBe(1);
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
-  await page.getByTestId('style-Projekt').click();
+  await pickSet(page, 'Projekt');
   await clickAt(page, 2000, 1500);
   await expect(page.getByTestId('infobox-title')).not.toHaveText('Výšková kóta');
   await page.keyboard.press('Escape');
-  await page.getByTestId('style-Studie').click();
+  await pickSet(page, 'Studie');
   await clickAt(page, 2000, 1500);
   await expect(page.getByTestId('infobox-title')).toHaveText('Výšková kóta');
 });

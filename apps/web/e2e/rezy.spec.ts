@@ -3,6 +3,7 @@
 // oknech; kresba se přepočítá po změně modelu.
 import { expect, test, type Page } from './base.ts';
 import { model } from './helpers.ts';
+import { pickSet } from './rozhrani-helpers.ts';
 
 const count = async (page: Page, key: 'primitives' | 'hatches', id = 'section-canvas') =>
   Number(await page.getByTestId(id).getAttribute(`data-${key}`));
@@ -31,16 +32,16 @@ test('koncepce-rozhrani / 4: Řez A z Obsahu nahradí půdorys v okně, podlaž�
   await expect(storey).toHaveClass(/active/);
 });
 
-test('rozhodnutí 19: měřítko a styl řezu v záhlaví okna; fasáda bez šraf; smazání stěn řez přepočítá', async ({
+test('rozhodnutí 19: měřítko a styl řezu (pruh záložek, Sada); fasáda bez šraf; smazání stěn řez přepočítá', async ({
   page,
 }) => {
   await page.getByTestId('open-section-Jižní').click();
   await expect.poll(() => count(page, 'primitives')).toBeGreaterThan(10);
   expect(await count(page, 'hatches')).toBe(0);
-  await page.getByTestId('section-select').selectOption({ label: 'Řez A' });
+  await page.getByTestId('open-section-Řez A').click();
   await page.getByTestId('section-scale').selectOption('50');
   await expect(page.getByTestId('section-label')).toHaveText('Řez · Řez A · 1:50');
-  await page.getByTestId('section-style').selectOption({ label: 'Studie' });
+  await pickSet(page, 'Studie');
   await expect.poll(() => count(page, 'hatches')).toBe(0);
   const before = await count(page, 'primitives');
   const walls = Object.values((await model(page)).elements).filter((e) => e.category === 'wall');

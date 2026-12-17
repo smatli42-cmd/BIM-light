@@ -14,7 +14,6 @@ import { flag } from '../../flags.ts';
 import { prunePicks } from '../../session/cabinet-board.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { Toasts } from '../Overlays.tsx';
-import { PlanWindowTabs } from '../layout/WindowTabs.tsx';
 import { EditorCanvas, type EditorViewKind } from './EditorCanvas.tsx';
 import { Editor3D } from './Editor3D.tsx';
 import { EditorProps } from './EditorProps.tsx';
@@ -57,7 +56,6 @@ function EditorHead(p: { s: Session; index: number; c: Cabinet; suffix: string }
   const { s, index, c, suffix } = p;
   return (
     <div class="window-head" onMouseDown={() => activate(s, index)}>
-      <PlanWindowTabs s={s} index={index} />
       <span class="window-tab">
         <Icon name="cabinet" size={16} />
         <span data-testid={`cab-editor-title${suffix}`}>

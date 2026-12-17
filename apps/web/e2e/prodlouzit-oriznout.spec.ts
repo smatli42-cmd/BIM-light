@@ -24,7 +24,7 @@ test.describe('pravidla-interakce / Prodloužit a oříznout [R, 2026-11-29]', (
     const a = await wall(page, { x: 0, y: 0 }, { x: 3000, y: 0 });
     const b = await wall(page, { x: 5000, y: -2000 }, { x: 5000, y: 2000 });
     await page.keyboard.press('Shift+E');
-    await expect(page.getByTestId('tool-extend')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('cmd-extend')).toHaveAttribute('aria-pressed', 'true');
     await moveTo(page, 2800, 150);
     await expect(page.getByTestId('hint')).toContainText('Prodloužit');
     await clickAt(page, 2800, 150);
@@ -34,7 +34,7 @@ test.describe('pravidla-interakce / Prodloužit a oříznout [R, 2026-11-29]', (
     await clickAt(page, 200, 150);
     await expect(page.getByTestId('toast').last()).toContainText('není žádná stěna');
     await page.keyboard.press('Escape');
-    await expect(page.getByTestId('tool-select')).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => page.evaluate(() => window.__bim!.tool())).toBe('select');
   });
 
   test('Oříznout (Shift+T): úsek mezi dvěma stěnami se vyřízne, stěna se rozdělí', async ({ page }) => {

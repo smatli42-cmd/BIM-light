@@ -2,6 +2,7 @@
 // styl Projekt. Když přepnu na Studii, celý výkres zmizí a okno se přepne na půdorys.“). Základ 26: přepnutí
 // stylu mění jen vzhled řezu v témže okně – přepínačem sady nahoře i výběrem stylu v záhlaví okna řezu.
 import { expect, test, type Page } from './base.ts';
+import { pickSet } from './rozhrani-helpers.ts';
 
 const hatches = async (page: Page) =>
   Number(await page.getByTestId('section-canvas').getAttribute('data-hatches'));
@@ -20,31 +21,32 @@ test.beforeEach(async ({ page }) => {
 test('základ 26 / hlášení uživatele: přepínač sady Studie ↔ Projekt mění jen vzhled řezu, okno zůstane na řezu', async ({
   page,
 }) => {
-  await page.getByTestId('style-Studie').click();
+  await pickSet(page, 'Studie');
   await expect(page.getByTestId('section-label')).toBeVisible();
   await expect(page.getByTestId('drawing-canvas')).toHaveCount(0);
-  await expect(page.getByTestId('section-style')).toHaveValue(
-    await page.evaluate(
-      () => Object.values(window.__bim!.model().display.styles).find((x) => x.name === 'Studie')!.id,
-    ),
-  );
+  expect(
+    await page.evaluate(() => {
+      const m = window.__bim!.model();
+      return m.display.styles[Object.values(m.sections).find((x) => x.name === 'Řez A')!.styleId]!.name;
+    }),
+  ).toBe('Studie');
   await expect.poll(() => prims(page)).toBeGreaterThan(20);
   expect(await hatches(page)).toBe(0);
-  await expect(page.getByTestId('style-Studie')).toHaveClass(/active/);
-  await page.getByTestId('style-Projekt').click();
+  await expect(page.getByTestId('set-name')).toHaveText('Studie');
+  await pickSet(page, 'Projekt');
   await expect(page.getByTestId('section-label')).toBeVisible();
   await expect.poll(() => hatches(page)).toBeGreaterThan(10);
   await expect(page.getByTestId('tab-Řez A')).toHaveAttribute('aria-selected', 'true');
 });
 
-test('základ 26: výběr stylu v záhlaví okna řezu – Studie bez šraf, Projekt se šrafami, okno zůstane', async ({
+test('základ 26: Sada v okně řezu (dřív výběr stylu v záhlaví) – Studie bez šraf, Projekt se šrafami, okno zůstane', async ({
   page,
 }) => {
-  await page.getByTestId('section-style').selectOption({ label: 'Studie' });
+  await pickSet(page, 'Studie');
   // Obě hodnoty z téhož překreslení (dřív se četly šrafy z prázdného okna před vykreslením).
   await expect.poll(async () => (await prims(page)) > 20 && (await hatches(page)) === 0).toBe(true);
-  await expect(page.getByTestId('style-Studie')).toHaveClass(/active/);
-  await page.getByTestId('section-style').selectOption({ label: 'Projekt' });
+  await expect(page.getByTestId('set-name')).toHaveText('Studie');
+  await pickSet(page, 'Projekt');
   await expect.poll(() => hatches(page)).toBeGreaterThan(10);
   await expect(page.getByTestId('section-label')).toBeVisible();
 });

@@ -2,6 +2,7 @@
 // Nabídky mají stejně vysoké řádky, okna stejnou kostru a tmavý motiv nenechá bílá místa.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, open, wall } from './helpers.ts';
+import { settingsPick } from './rozhrani-helpers.ts';
 
 const rowHeights = (page: Page, menu: string) =>
   page
@@ -47,7 +48,7 @@ test('návrh revize rozhraní 5.2: v tmavém motivu má záhlaví Nastavení zob
   page,
 }) => {
   await page.goto('./');
-  await page.getByTestId('theme-toggle').click();
+  await settingsPick(page, 'theme-toggle');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.getByTestId('view-more').click();
   await page.getByTestId('display-settings-open').click();

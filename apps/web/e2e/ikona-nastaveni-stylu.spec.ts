@@ -1,16 +1,17 @@
-// Prohlížečový test: tlačítko s ozubeným kolečkem „Nastavení stylu“ v horní liště (připomínka uživatele
-// 2026-12-12: nastavení se špatně hledá).
+// Prohlížečový test: „Nastavení stylu“ s ozubeným kolečkem v horní liště (připomínka uživatele 2026-12-12:
+// nastavení se špatně hledá); od revize rozhraní R2 v nabídce Sada ▾ hned vedle názvu sady.
 import { expect, test } from './base.ts';
 
-test('připomínka 2026-12-12 / nastavení stylu: kolečko v horní liště otevře okno Nastavení zobrazení', async ({
+test('připomínka 2026-12-12 / nastavení stylu: Sada ▾ › Nastavení stylu otevře okno Nastavení zobrazení', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1700, height: 1000 });
   await page.goto('./?ukazka=styly-vlastni');
   await page.waitForFunction(() => Object.keys(window.__bim?.model().elements ?? {}).length > 0);
-  const btn = page.getByTestId('appbar').getByTestId('style-settings');
+  await page.getByTestId('appbar').getByTestId('set-open').click();
+  const btn = page.getByTestId('style-settings');
   await expect(btn).toBeVisible();
-  await expect(btn).toHaveAttribute('title', /Nastavení stylu – podrobnost, čáry, kóty, vrstvy, přepisy/);
+  await expect(btn).toHaveAttribute('title', /Podrobnost, čáry, kóty, vrstvy, přepisy/);
   await expect(page.getByTestId('display-settings-dialog')).toHaveCount(0);
   await btn.click();
   await expect(page.getByTestId('display-settings-dialog')).toBeVisible();

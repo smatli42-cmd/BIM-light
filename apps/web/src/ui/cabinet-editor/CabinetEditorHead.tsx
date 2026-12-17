@@ -1,6 +1,6 @@
 // Záhlaví editoru skříně podle R7 A (přepínač rozhrani-editory): vlevo název skříně, vpravo Výkres atypu
 // a Další ▾ (Uložit do knihovny, Legenda dílců, Ukázat ve 3D projektu, Obnovit smazané dílce). Bez Hotovo –
-// změny platí hned. Záložky oken zůstávají nad záhlavím, dokud nejsou přes celé okno (rozhrani-lista).
+// změny platí hned. Záložky oken jsou v pruhu záložek nad oknem (revize R2).
 import type { Cabinet } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { flag } from '../../flags.ts';
@@ -9,7 +9,6 @@ import { activate } from '../../session/windows.ts';
 import { Button } from '../kit/Button.tsx';
 import { EditorHead } from '../kit/EditorHead.tsx';
 import { MenuItem, MenuSep } from '../kit/Menu.tsx';
-import { PlanWindowTabs } from '../layout/WindowTabs.tsx';
 import { openAtyp, openLegend, show3d } from './head-actions.ts';
 import { SaveTypeButton } from './SaveTypeButton.tsx';
 
@@ -46,11 +45,6 @@ export function CabinetEditorHead(p: { s: Session; index: number; c: Cabinet; su
   const [saving, setSaving] = useState(false);
   return (
     <>
-      {!flag('rozhrani-lista') && (
-        <div class="window-head" onMouseDown={() => activate(s, index)}>
-          <PlanWindowTabs s={s} index={index} />
-        </div>
-      )}
       <EditorHead
         icon="cabinet"
         title={`${c.mark} ${c.name}`}

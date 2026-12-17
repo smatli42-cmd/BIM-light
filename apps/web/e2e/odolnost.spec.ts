@@ -1,6 +1,7 @@
 // Prohlížečové testy: odolnost a bezpečný start (pokyn uživatele 2026-11-29, základ 35).
 import { expect, test, type Page } from './base.ts';
 import { model } from './helpers.ts';
+import { settingsPick } from './rozhrani-helpers.ts';
 
 const T = 'pokyn uživatele 2026-11-29 / odolnost';
 
@@ -90,7 +91,7 @@ test(`${T}: chyba v panelu – hláška se Zkusit znovu, zbytek aplikace funguje
   // Zbytek běží: lišty jsou vidět a příkaz do modelu projde.
   await expect(page.getByTestId('appbar')).toBeVisible();
   await expect(page.getByTestId('bottombar')).toBeVisible();
-  await page.getByTestId('theme-toggle').click();
+  await settingsPick(page, 'theme-toggle');
   expect(await theme(page)).toBe('dark');
   await page.getByTestId('guard-retry').click();
   await expect(page.getByTestId('infobox')).toBeVisible();
@@ -118,7 +119,7 @@ test(`${T}: chyba mimo vykreslování → nenápadná hláška, aplikace běží
 test(`${T}: Nastavení › Obnovit rozhraní vrátí výchozí vzhled a model nechá`, async ({ page }) => {
   await page.goto('./?ukazka=dum');
   await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('theme-toggle').click();
+  await settingsPick(page, 'theme-toggle');
   expect(await theme(page)).toBe('dark');
   const count = Object.keys((await model(page)).elements).length;
   page.once('dialog', (d) => void d.accept());

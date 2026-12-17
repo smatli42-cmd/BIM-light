@@ -1,5 +1,6 @@
 import { expect, test } from './base.ts';
 import { model, open, selection, wall } from './helpers.ts';
+import { pickSet } from './rozhrani-helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -18,14 +19,14 @@ test.describe('koncepce-rozhrani / 4: Obsah, uložené pohledy a sady', () => {
     expect(saved.name).toBe('Půdorys 1.NP');
     // Přepnutí sady: pracovní okno dostane styl Projekt, uložený pohled (Studie) zůstane; ve „Všech sadách“ je
     // vidět dál (návrh ovládání pohledů, PO2), filtr sady Projekt ho skryje.
-    await page.getByTestId('style-Projekt').click();
+    await pickSet(page, 'Projekt');
     const after = (await model(page)).views;
     expect(after[saved.id]!.styleId).toBe(saved.styleId);
     expect(Object.values(after).find((v) => !v.saved)!.styleId).not.toBe(saved.styleId);
     await expect(page.getByTestId('saved-view')).toHaveCount(1);
     await page.getByTestId('views-filter').selectOption('set');
     await expect(page.getByTestId('saved-view')).toHaveCount(0);
-    await page.getByTestId('style-Studie').click();
+    await pickSet(page, 'Studie');
     await expect(page.getByTestId('saved-view')).toHaveCount(1);
   });
 

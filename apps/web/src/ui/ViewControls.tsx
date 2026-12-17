@@ -1,19 +1,10 @@
-// Ovládání pohledu (katalog pohledů: jednoduché ovládání, úroveň 1): nový pohled, přepínač stylu
-// jedním klikem, „styl (upraveno)“ + Vrátit, měřítko, šrafy, rovina řezu a aktivní skupina anotací.
+// Ovládání pohledu (katalog pohledů, úroveň 1): nový pohled, měřítko, šrafy, rovina řezu, skupina anotací.
 // Vše přes příkazy. Rozmístění v okně: koncepce rozhraní, část 2 (A, E, G).
-import {
-  activeAnnotationLayer,
-  isViewModified,
-  orderedStyles,
-  styleOfView,
-  switcherStyles,
-} from '@bim-light/core';
+import { activeAnnotationLayer, orderedStyles, styleOfView } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { ScaleSelect } from './ScaleSelect.tsx';
 import type { Session } from '../session/session.ts';
-import { currentSet, switchSet } from '../session/sets.ts';
 import { openInActive } from '../session/windows.ts';
-import { windowSection } from '../session/section-windows.ts';
 
 export function NewView({ s, onDone }: { s: Session; onDone: () => void }) {
   const storeys = Object.values(s.model.storeys);
@@ -72,47 +63,6 @@ export function NewView({ s, onDone }: { s: Session; onDone: () => void }) {
 }
 
 export { ScaleSelect };
-
-/**
- * Přepínač sad (koncepce rozhraní, část 4): překreslí pracovní okno stylem sady a filtruje Obsah. Stav
- * ukazuje styl aktivního okna (u uloženého pohledu jeho vlastní). Styly v pořadí stylu, bez stylů skrytých
- * z přepínače – kromě právě zvoleného (návrh šablon a pohledů 2.1, SP1).
- */
-export function StyleSwitch({ s }: { s: Session }) {
-  const v = s.view;
-  const sec = windowSection(s, s.active);
-  const style = sec ? styleOfView(s.model.display, sec) : styleOfView(s.model.display, v);
-  const modified = !sec && isViewModified(v);
-  const set = currentSet(s);
-  return (
-    <span class="style-switch">
-      <span class="seg">
-        {switcherStyles(s.model.display)
-          .concat(s.model.display.styles[set]?.hidden ? [s.model.display.styles[set]] : [])
-          .map((st) => (
-            <button
-              key={st.id}
-              data-testid={`style-${st.name}`}
-              class={st.id === set ? 'active' : ''}
-              title={`Pracovní okno podlaží v sadě ${st.name} (uložené pohledy se nemění)`}
-              onClick={() => switchSet(s, st.id)}
-            >
-              {st.name}
-            </button>
-          ))}
-      </span>
-      <span class="muted" data-testid="style-state">
-        {sec ? `řez: ${sec.name} · ` : v.saved ? `pohled: ${v.name} · ` : ''}styl: {style.name}
-        {modified ? ' (upraveno)' : ''}
-      </span>
-      {modified && (
-        <button data-testid="style-reset" onClick={() => s.run('view.resetToStyle', { viewId: v.id })}>
-          Vrátit
-        </button>
-      )}
-    </span>
-  );
-}
 
 /** Měřítko šraf stylu (0,5–3): mění velikost všech šraf najednou, platí pro celý styl. */
 export function HatchScale({ s, label = 'Šrafy ×' }: { s: Session; label?: string }) {

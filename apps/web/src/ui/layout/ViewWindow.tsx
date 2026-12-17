@@ -1,18 +1,12 @@
-// E – okno pohledu (koncepce rozhraní, část 2): hlavička se záložkou pohledu, novým pohledem
-// a měřítkem, pod ní výkres; nebo řez / pohled (fasáda) otevřený do okna (section-windows.ts). Oken může být víc vedle sebe; aktivní má modrý rámeček (UI4).
-import { flag } from '../../flags.ts';
-import { newViewFromWindow } from '../../session/view-actions.ts';
+// E – okno pohledu (koncepce rozhraní, část 2): výkres bez záhlaví (záložky, sada a měřítko jsou v liště
+// přes celé okno, revize rozhraní R2); nebo řez / pohled (fasáda) otevřený do okna (section-windows.ts). Oken může být víc vedle sebe; aktivní má modrý rámeček (UI4).
 import { SavedViewBar } from './SavedViewBar.tsx';
-import { ViewSelect } from './ViewSelect.tsx';
 import { DrawingCanvas } from '../../canvas/DrawingCanvas.tsx';
 import type { Controller } from '../../interaction/controller.ts';
 import type { Session } from '../../session/session.ts';
-import { Icon, IconButton } from '../icons/Icon.tsx';
 import { CanvasOverlays } from '../Overlays.tsx';
-import { activate } from '../../session/windows.ts';
 import { is3DFocused } from '../../view3d/state.ts';
 import { useSession } from '../use-session.ts';
-import { ScaleSelect } from '../ViewControls.tsx';
 import {
   windowCabinet,
   windowRoomElevation,
@@ -24,7 +18,6 @@ import { CabinetEditorWindowView } from '../cabinet-editor/CabinetEditorWindowVi
 import { SheetWindowView } from '../sheet/SheetWindowView.tsx';
 import { RoomElevationWindowView } from '../room-elevation/RoomElevationWindowView.tsx';
 import { ScheduleWindowView } from '../schedule/ScheduleWindowView.tsx';
-import { PlanWindowTabs } from './WindowTabs.tsx';
 import { SectionWindowView } from '../section/SectionWindowView.tsx';
 import { TempFrame } from '../TempFrame.tsx';
 import { SkippedNotice } from '../SkippedNotice.tsx';
@@ -54,45 +47,12 @@ export function ViewWindow(p: { s: Session; controller: Controller; index: numbe
   return <PlanWindow {...p} cls={cls} />;
 }
 
-/** Ikona nového pohledu: kopie toho, co okno ukazuje, která se hned otevře (návrh ovládání pohledů, bod 1). */
-function NewViewButton({ s, index }: { s: Session; index: number }) {
-  return (
-    <IconButton
-      icon="view-new"
-      label="Nový pohled z okna"
-      description="Uloží, co okno ukazuje, jako nový pohled (podlaží, styl, měřítko, úpravy) a hned ho otevře."
-      testid={index === s.active ? 'new-view-open' : 'new-view-open-passive'}
-      onClick={() => {
-        activate(s, index);
-        newViewFromWindow(s);
-      }}
-    />
-  );
-}
-
 function PlanWindow(p: { s: Session; controller: Controller; index: number; cls: string }) {
   const { s, controller, index, cls } = p;
   const active = index === s.active;
   const v = s.model.views[s.windows[index]?.viewId ?? ''] ?? s.view;
   return (
     <section class={cls} data-testid={active ? 'window' : 'window-passive'}>
-      {/* Revize rozhraní R2: záložky, sada a měřítko jsou v liště přes celé okno; záhlaví odpadá. */}
-      {!flag('rozhrani-lista') && (
-        <div class="window-head" onMouseDown={() => activate(s, index)}>
-          <PlanWindowTabs s={s} index={index} />
-          <span class="window-tab">
-            <Icon name="plan" size={16} />
-            <ViewSelect s={s} index={index} v={v} testid={active ? 'view-select' : 'view-select-passive'} />
-          </span>
-          <NewViewButton s={s} index={index} />
-          <span class="spacer" />
-          <ScaleSelect
-            value={v.scale}
-            onPick={(scale) => s.run('view.setScale', { viewId: v.id, scale })}
-            testid={active ? 'view-scale' : 'view-scale-passive'}
-          />
-        </div>
-      )}
       {v.saved && <SavedViewBar s={s} v={v} index={index} />}
       <main class="workspace">
         <span class="view-label">{storeyLabel(s, v.storeyId)}</span>

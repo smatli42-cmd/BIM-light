@@ -101,10 +101,11 @@ test(`${T} / ED 46: v liště půdorysu jedno Přesunout / Kopírovat / Zrcadlit
 }) => {
   await page.goto('./?ukazka=osnap');
   await page.waitForFunction(() => !!window.__bim);
-  for (const t of ['move', 'copy', 'mirror']) await expect(page.getByTestId(`tool-${t}`)).toBeVisible();
+  // Řádek příkazů (revize rozhraní R4): jedno Přesunout / Kopírovat / Zrcadlit, bez 2D dvojníků.
+  for (const t of ['move', 'copy', 'mirror']) await expect(page.getByTestId(`cmd-${t}`)).toBeVisible();
   for (const t of ['draftMove', 'draftCopy', 'draftMirror'])
-    await expect(page.getByTestId(`tool-${t}`)).toHaveCount(0);
-  await expect(page.getByTestId('tool-draftOffset')).toBeVisible();
+    await expect(page.getByTestId(`cmd-${t}`)).toHaveCount(0);
+  await expect(page.getByTestId('cmd-draftOffset')).toBeVisible();
 });
 
 test('připomínka uživatele 2026-12-16 / paleta: okno 1080 px se nemusí rolovat; Kreslit 2D jedním tlačítkem', async ({

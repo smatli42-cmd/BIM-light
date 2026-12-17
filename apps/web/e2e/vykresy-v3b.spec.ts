@@ -86,7 +86,8 @@ test(`${T}: Nové razítko 150 × 30, celý list, čára drží směr, vodítko 
     );
   for (const [x, y, label] of [
     [20, 8, 'První'],
-    [21, 14, 'Druhý'],
+    // 9 mm pod prvním (~15 px): mimo dosah bodového úchopu prvního textu, ať výsledek nezávisí na zaokrouhlení pozice plátna.
+    [21, 17, 'Druhý'],
   ] as const) {
     await page.getByTestId('title-block-tool-text').click();
     const p = await blockPoint(page, x, y);

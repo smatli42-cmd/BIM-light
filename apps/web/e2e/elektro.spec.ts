@@ -2,6 +2,7 @@
 // značky z jádra se kreslí jen ve stylu Elektro, prvek jde se stěnou.
 import { expect, test } from './base.ts';
 import { model, run } from './helpers.ts';
+import { pickSet } from './rozhrani-helpers.ts';
 
 interface Row {
   id: string;
@@ -19,11 +20,13 @@ test('elektro: ukázka otevře styl Elektro se všemi typy knihovny, přepínač
   await page.goto('./?ukazka=elektro');
   await expect(page.getByTestId('appbar')).toContainText('Elektro – knihovna značek');
   await expect(page.getByTestId('style-state')).toContainText('styl: Elektro');
+  await page.getByTestId('set-open').click();
   for (const name of ['Studie', 'Projekt', 'Elektro'])
     await expect(page.getByTestId(`style-${name}`)).toBeVisible();
+  await page.keyboard.press('Escape');
   const m = await model(page);
   expect(Object.keys(m.electroElements).length).toBeGreaterThan(44);
-  await page.getByTestId('style-Studie').click();
+  await pickSet(page, 'Studie');
   await expect(page.getByTestId('style-state')).toContainText('styl: Studie');
 });
 
