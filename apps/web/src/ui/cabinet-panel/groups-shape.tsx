@@ -8,6 +8,7 @@ import { SpacePicker, useLeaf } from './groups-fronts.tsx';
 import { AxonPic } from './pics-cabinet.tsx';
 import { PlinthPic, type PlinthKind } from './pics-tiles.tsx';
 import { columnsShown, columnsStep } from './summary.ts';
+import { SpaceMore } from './space-more.tsx';
 import type { PanelCtx } from './CabinetPanel.tsx';
 
 const NO_CORPUS =
@@ -139,6 +140,7 @@ function LeafFields({ ctx }: { ctx: PanelCtx }) {
 export function Inside({ ctx }: { ctx: PanelCtx }) {
   const { s, c } = ctx;
   const fixed = columnsStep(c) === null;
+  const { leaf } = useLeaf(ctx);
   return (
     <>
       <SpacePicker ctx={ctx} mode="in" />
@@ -153,6 +155,7 @@ export function Inside({ ctx }: { ctx: PanelCtx }) {
         on={(n) => setColumns(s, c, n)}
       />
       <LeafFields ctx={ctx} />
+      {leaf && <SpaceMore ctx={ctx} path={leaf.path} sp={leaf.panel} />}
     </>
   );
 }

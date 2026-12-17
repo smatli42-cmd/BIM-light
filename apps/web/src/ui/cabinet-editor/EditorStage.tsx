@@ -1,8 +1,9 @@
-// Velká kresba editoru skříně podle schválené makety okna (R7 A, přepínač rozhrani-editory): skříň ve stejné
+// Velká kresba editoru skříně podle schválené makety okna (R7 A): skříň ve stejné
 // kresbě jako v panelu, čára podlahy a kóty; nad ní průhledné plátno se vstupem (stage-look.ts). Vnitřek ukáže
 // skříň bez dvířek, ostatní skupiny s čely; modrá je jen vybraná přihrádka a to, co otevřená skupina mění.
 import type { Cabinet, Model } from '@bim-light/core';
 import { useMemo, useRef, useState } from 'preact/hooks';
+import { pickedSpacesOf } from '../../session/cabinet-board.ts';
 import { cutCabinet, pickedLeaves } from '../../session/cabinet-cut.ts';
 import type { Session } from '../../session/session.ts';
 import { DimH, DimV, Floor, R } from '../cabinet-panel/draw.tsx';
@@ -87,6 +88,8 @@ function Picture({ s, c, kind, st }: { s: Session; c: Cabinet; kind: EditorViewK
       role="img"
       aria-label={`${NAMES[kind]} skříně ${c.mark}`}
       data-testid="cab-editor-pic"
+      /* Cesty vybraných přihrádek – pro testy, panel je jednotlivě nevypisuje. */
+      data-picked={JSON.stringify(pickedSpacesOf(c.id))}
     >
       {kind !== 'plan' && c.elevation <= 0 && <Floor w={w} y={at.y} />}
       {kind === 'front' ? (

@@ -1,4 +1,4 @@
-// Panel editoru skříně podle R7 A (přepínač rozhrani-editory): skupiny akordeonu a jejich souhrny hodnotami
+// Panel editoru skříně podle R7 A: skupiny akordeonu a jejich souhrny hodnotami
 // (příručka vzhledu 5 – řádek sekce: název a pod ním souhrn). Čisté funkce nad skříní – testuje je vitest.
 import {
   CABINET_HANDLE_NAMES,

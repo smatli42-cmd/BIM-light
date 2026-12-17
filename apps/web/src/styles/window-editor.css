@@ -21,9 +21,7 @@
   display: inline-flex;
   gap: 0.2rem;
 }
-.we-seg button.active,
-.panel .we-bar button.we-done,
-.panel .we-bar button.we-done:hover:not(:disabled) {
+.we-seg button.active {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);
@@ -177,4 +175,21 @@
 }
 .editor-switch {
   width: 20rem;
+}
+/* Ve společném rámu editoru (R7 A) má okno velikost editoru typů a přepínač zůstane dole uprostřed patičky –
+   stejné místo jako v editoru typů (Rozhodl Code 34). */
+.dialog.window-editor.we-r7 {
+  width: min(140rem, 96vw);
+  height: min(84rem, 92vh);
+  max-height: 80vh;
+  padding-bottom: 0;
+}
+.we-r7 .edh-foot {
+  position: relative;
+}
+.we-r7 .edh-foot .dlg-foot-start {
+  position: absolute;
+  left: 50%;
+  bottom: var(--gap-3);
+  transform: translateX(-50%);
 }

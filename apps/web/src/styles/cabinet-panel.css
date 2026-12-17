@@ -1,4 +1,4 @@
-/* Panel editoru skříně R7 (přepínač rozhrani-editory) podle schválené makety var. A: záhlaví, „Změnit slovy“
+/* Panel editoru skříně R7 podle schválené makety var. A: záhlaví, „Změnit slovy“
    a seznam skupin s malou skříní; rozměry makety v px / 12 = rem. Obrázky mají styly v cabinet-pics.css.
    Pravidla začínají .cab-r7-panel, aby přebila obecná pole a tlačítka panelů (controls.css). */
 .window.cab-r7 {
@@ -117,6 +117,10 @@
 }
 .cab-r7-panel .cp.wide .cp-aif textarea {
   flex: 1;
+}
+
+.cp-warns {
+  padding: 0 var(--pad);
 }
 
 /* Řádek skupiny: malá skříň, název a souhrn, šipka; otevřená skupina má podklad. */

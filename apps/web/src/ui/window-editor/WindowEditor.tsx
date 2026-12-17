@@ -1,7 +1,6 @@
 // Editor okna / dveří (katalog okna-dveře 23, princip Ardit Editor okna): režim přes pracovní okno – lišta
 // Výběr / Sloupek / Příčka, Zvenku / Zevnitř, Pohled / 3D, Hotovo; uprostřed pohled s kótami nebo 3D
 // náhled, vpravo panel členění. Každá změna = příkaz typu (Ctrl+Z vrátí).
-import { flag } from '../../flags.ts';
 import { EditorFoot } from '../kit/EditorHead.tsx';
 import type { WindowType } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
@@ -97,11 +96,10 @@ export function WindowEditor({ s }: { s: Session }) {
   const st = windowUi(s).editor;
   const t = st ? s.model.windowTypes[st.typeId] : undefined;
   if (!st || !t) return null;
-  const r7 = flag('rozhrani-editory');
   return (
     <div class="dialog-back">
       <div
-        class={`dialog window-editor panel${r7 ? ' dlg-lg we-r7' : ''}`}
+        class="dialog window-editor panel dlg-lg we-r7"
         role="dialog"
         aria-label="Editor okna"
         data-testid="window-editor"
@@ -115,22 +113,13 @@ export function WindowEditor({ s }: { s: Session }) {
           <Seg s={s} st={st} k="tool" items={TOOLS} />
           <Seg s={s} st={st} k="side" items={SIDES} />
           <Seg s={s} st={st} k="view" items={VIEWS} />
-          {!r7 && (
-            <button class="we-done" data-testid="window-editor-done" onClick={() => closeWindowEditor(s)}>
-              Hotovo
-            </button>
-          )}
         </div>
         <Body s={s} t={t} st={st} />
-        {r7 ? (
-          <EditorFoot
-            start={<EditorSwitch s={s} to="types" typeId={t.id} />}
-            onDone={() => closeWindowEditor(s)}
-            doneTestid="window-editor-done"
-          />
-        ) : (
-          <EditorSwitch s={s} to="types" typeId={t.id} />
-        )}
+        <EditorFoot
+          start={<EditorSwitch s={s} to="types" typeId={t.id} />}
+          onDone={() => closeWindowEditor(s)}
+          doneTestid="window-editor-done"
+        />
       </div>
     </div>
   );

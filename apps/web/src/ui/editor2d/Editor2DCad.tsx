@@ -1,11 +1,10 @@
 // Okno Editoru 2D v režimu à la AutoCAD (ED2b, pokyn uživatele 2026-12-15, vzor CADcraft): vlevo paleta se
-// skupinami Kreslit, Šrafy, Blok, Upravit, Text, Kóta; uprostřed plátno a příkazový řádek; vpravo panely
-// Hladiny, Vlastnosti a Blok (Hotovo / Zahodit); dole stavová lišta s F-klávesami a tloušťkami, bez souřadnic.
+// skupinami Kreslit, Šrafy, Blok, Upravit, Text, Kóta; uprostřed plátno a příkazový řádek; nahoře
+// Hotovo / Zahodit, vpravo panely Hladiny, Vlastnosti a Blok; dole stavová lišta s F-klávesami a tloušťkami, bez souřadnic.
 // Plátno a klávesy řídí stejný hostitel jako ED2 (interaction/editor2d/).
 import { SurfaceFields } from '../Overlays.tsx';
 import type { Block2D } from '@bim-light/core';
 import { liveProfileCheck } from '../../session/profile-check.ts';
-import { flag } from '../../flags.ts';
 import { Button } from '../kit/Button.tsx';
 import { EditorHead } from '../kit/EditorHead.tsx';
 import { useState } from 'preact/hooks';
@@ -22,7 +21,7 @@ import { Palette } from './Palette.tsx';
 import { PropertiesPanel } from './PropertiesPanel.tsx';
 import { StatusBar } from './StatusBar.tsx';
 
-/** Pravý sloupec: Hladiny, Vlastnosti, Blok (Hotovo / Zahodit). */
+/** Pravý sloupec: Hladiny, Vlastnosti, Blok. */
 function Side({ s, b }: { s: Session; b: Block2D }) {
   return (
     <aside class="ed2-side panel" data-testid="editor2d-side">
@@ -33,7 +32,7 @@ function Side({ s, b }: { s: Session; b: Block2D }) {
         <PropertiesPanel s={s} />
       </Guard>
       <Guard name="Panel bloku">
-        <BlockPanel s={s} b={b} done={(ok, skip) => close(s, ok, skip)} />
+        <BlockPanel s={s} b={b} />
       </Guard>
     </aside>
   );
@@ -41,14 +40,8 @@ function Side({ s, b }: { s: Session; b: Block2D }) {
 
 const close = (s: Session, ok: boolean, skip = false) => closeEditor2D(s, ok, skip ? 'skip' : 'apply');
 
-/** Záhlaví: s přepínačem rozhrani-editory společný rámeček R7 (Zahodit / Hotovo nahoře), jinak název. */
+/** Záhlaví: společný rámeček editorů (Zahodit / Hotovo nahoře). */
 function Head({ s, b }: { s: Session; b: Block2D }) {
-  if (!flag('rozhrani-editory'))
-    return (
-      <div class="ed2-head">
-        <strong data-testid="editor2d-title">Editor 2D · {b.name}</strong>
-      </div>
-    );
   const bad = liveProfileCheck(s.model, b.id)?.ok === false;
   return (
     <EditorHead

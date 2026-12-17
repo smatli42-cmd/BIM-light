@@ -65,7 +65,7 @@ function Windows({ s, controller }: { s: Session; controller: Controller }) {
   );
 }
 
-/** Paleta: nástroje výkresu, v editoru skříně jeho vlastní (R7, přepínač rozhrani-editory). */
+/** Paleta: nástroje výkresu, v editoru skříně jeho vlastní (R7). */
 function Palette({ s }: { s: Session }) {
   useSession(s);
   const c = editedCabinet(s);

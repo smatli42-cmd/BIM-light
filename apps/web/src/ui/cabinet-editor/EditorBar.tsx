@@ -1,5 +1,4 @@
-// Spodní lišta okna, když je před uživatelem editor skříně (schválená maketa okna, R7 A, přepínač
-// rozhrani-editory): přiblížení velkého pohledu, okna, přichytávání s krokem, nabídka Zobrazení, nápověda
+// Spodní lišta okna, když je před uživatelem editor skříně (schválená maketa okna, R7 A): přiblížení velkého pohledu, okna, přichytávání s krokem, nabídka Zobrazení, nápověda
 // a poloha kurzoru ve skříni. Trasování podlaží, vrstvy a Kóty do patří výkresu, tady nejsou.
 import type { Cabinet } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
@@ -14,7 +13,7 @@ import { MoreMenu, type MoreRow, type MoreToggle } from '../bottom/MoreMenu.tsx'
 import { WindowsGroup } from '../bottom/windows.tsx';
 import { IconButton } from '../icons/Icon.tsx';
 import { useCursor } from '../use-session.ts';
-import { FACE_HINTS } from './FaceToolPick.tsx';
+import { FACE_HINTS } from './face-hints.ts';
 import { ptPx } from './local-viewport.ts';
 import { cursorAt, mainView } from './main-view.ts';
 

@@ -3,7 +3,7 @@
 // bez výběru, tah hrany police za úchop a nástroj Na plochu (rozdělit, přidat desku).
 import { expect, test } from './base.ts';
 import { label, open, pickAt } from './atyp-a1-helpers.ts';
-import { frontPoint } from './nabytek-helpers.ts';
+import { frontPoint, tool } from './nabytek-helpers.ts';
 
 test('navrh-atyp-nabytek-2 A1a příklady 2, 4: vybraná police, přepis kóty posune ji i horní (zámek); Zpět jedním krokem', async ({
   page,
@@ -67,14 +67,12 @@ test('navrh-atyp-nabytek-2 A1c příklady 10, 11: Na plochu – rozdělit bok, p
   const { boards, shelves } = await open(page);
   const n = (await boards()).length;
   const left = (await boards()).filter((b) => b.orientation === 'side').sort((a, b) => a.x - b.x)[0]!;
-  await page.getByTestId('tb-face-tool').click();
-  await page.getByTestId('cab-face-add').click();
+  await tool(page, 'cab-face-add');
   const p = await frontPoint(page, left.x + left.thickness / 2, 600);
   await page.mouse.move(p.x, p.y);
   await page.mouse.click(p.x, p.y);
   await expect.poll(async () => (await shelves()).length).toBe(3);
-  await page.getByTestId('tb-face-tool').click();
-  await page.getByTestId('cab-face-split').click();
+  await tool(page, 'cab-face-split');
   const q = await frontPoint(page, left.x + left.thickness / 2, 1200);
   await page.mouse.click(q.x, q.y);
   await expect.poll(async () => (await boards()).length).toBe(n + 2);

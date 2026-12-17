@@ -71,7 +71,6 @@ export function FrontsToggle({ s, c }: { s: Session; c: Cabinet }) {
           </button>
         </p>
       )}
-      <FrontProblems c={c} />
     </fieldset>
   );
 }

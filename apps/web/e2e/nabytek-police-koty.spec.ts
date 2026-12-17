@@ -3,7 +3,7 @@
 // hloubka v řezu: výběr, Delete, Obnovit, přepsání čísla = změna rozměru), záložky velkého okna.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, run } from './helpers.ts';
-import { frontPoint, openFlag } from './nabytek-helpers.ts';
+import { frontPoint, openFlag, tool } from './nabytek-helpers.ts';
 
 type Auto = [number, number, number, string];
 
@@ -42,11 +42,11 @@ test('připomínka uživatele (nábytek 2026-12-12, po jedné): prázdná skří
   const { boards } = await editor(page, {});
   const count = async () => (await boards()).filter((b) => b.role === 'shelfAdjustable').length;
   expect(await count()).toBe(0);
-  await page.getByTestId('tb-shelves').click();
+  await tool(page, 'tb-shelves');
   await expect.poll(count).toBe(1);
-  await page.getByTestId('tb-shelves').click();
+  await tool(page, 'tb-shelves');
   await expect.poll(count).toBe(2);
-  await page.getByTestId('tb-shelves').click({ modifiers: ['Shift'] });
+  await tool(page, 'tb-shelves', ['Shift']);
   await expect.poll(count).toBe(1);
   await expect(page.getByTestId('tb-count')).toHaveCount(0);
 });
@@ -56,16 +56,17 @@ test('připomínka uživatele (police 1, 2): Police klik přidá, Shift + klik u
 }) => {
   const { boards } = await editor(page, { shelves: 1 });
   const count = async (role: string) => (await boards()).filter((b) => b.role === role).length;
-  await expect(page.getByTestId('tb-shelves')).toHaveAttribute('aria-label', /Shift \+ klik jednu ubere/);
-  await page.getByTestId('tb-shelves').click();
+  // R7 A: ikona palety má název v aria-label, nápovědu s Shift v propisce (title).
+  await expect(page.getByTestId('tb-shelves')).toHaveAttribute('title', /Shift \+ klik jednu ubere/);
+  await tool(page, 'tb-shelves');
   await expect.poll(() => count('shelfAdjustable')).toBe(2);
-  await page.getByTestId('tb-shelves').click({ modifiers: ['Shift'] });
+  await tool(page, 'tb-shelves', ['Shift']);
   await expect.poll(() => count('shelfAdjustable')).toBe(1);
   // Pevná: z nastavitelné police se stane pevná (konstrukční), přihrádka se rozdělí.
-  await page.getByTestId('tb-shelf-fixed').click();
+  await tool(page, 'tb-shelf-fixed');
   await expect.poll(() => count('shelfFixed')).toBe(1);
   expect(await count('shelfAdjustable')).toBe(0);
-  await page.getByTestId('tb-shelf-fixed').click({ modifiers: ['Shift'] });
+  await tool(page, 'tb-shelf-fixed', ['Shift']);
   await expect.poll(() => count('shelfFixed')).toBe(0);
 });
 
@@ -91,9 +92,9 @@ test('připomínka uživatele (kóty 5) / rozhodnutí 2026-12-11 – 5: automati
   page,
 }) => {
   const { id, main, auto } = await editor(page, { shelves: 0 });
-  // Připomínka uživatele 2026-12-11 – 6: záložky velkého okna.
-  await page.getByTestId('cab-editor-tab-section').click();
-  await expect(page.getByTestId('cab-editor-tab-section')).toHaveAttribute('aria-selected', 'true');
+  // Připomínka uživatele 2026-12-11 – 6 (R7 A): malý pohled Řez se klikem prohodí do velkého okna.
+  await page.getByTestId('cab-editor-small-section').click();
+  await expect(page.getByTestId('cab-editor-title')).toHaveText('Řez');
   const box = (await main.boundingBox())!;
   const at = (d: Auto) => ({ x: box.x + d[0], y: box.y + d[1] });
   const depth = async () => (await auto()).filter((d) => d[3].startsWith('bok:celková-š/'));
@@ -104,7 +105,7 @@ test('připomínka uživatele (kóty 5) / rozhodnutí 2026-12-11 – 5: automati
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.keyboard.press('Delete');
   await expect.poll(async () => (await depth()).length).toBe(0);
-  await page.getByTestId('tb-dims-reset').click();
+  await tool(page, 'tb-dims-reset');
   await expect.poll(async () => (await depth()).length).toBe(1);
   // Klik vybere, druhý klik na vybranou otevře políčko čísla; 650 = hloubka skříně.
   const [d2] = (await depth()) as [Auto];
@@ -115,8 +116,8 @@ test('připomínka uživatele (kóty 5) / rozhodnutí 2026-12-11 – 5: automati
   const corpus = () =>
     page.evaluate((cid) => window.__bim!.model().cabinets[cid as string]?.corpus?.depth, id);
   await expect.poll(corpus).toBe(650);
-  // 3D do velkého okna záložkou.
-  await page.getByTestId('cab-editor-tab-3d').click();
-  await expect(page.getByTestId('cab-editor-tab-3d')).toHaveAttribute('aria-selected', 'true');
+  // 3D do velkého okna klikem na malý pohled.
+  await page.getByTestId('cab-editor-small-3d').click();
+  await expect(page.getByTestId('cab-editor-main-3d')).toBeVisible();
   await expect(page.getByTestId('cab-editor-small-front')).toBeVisible();
 });

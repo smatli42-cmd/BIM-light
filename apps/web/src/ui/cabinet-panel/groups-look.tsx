@@ -15,6 +15,7 @@ import { Cap, More, Num, Select, Sub, Tiles, type TileItem } from './fields.tsx'
 import { useLeaf } from './groups-fronts.tsx';
 import { HandlePic, JointPic, StilesPic, StylePic } from './pics-tiles.tsx';
 import { hasFronts, leavesOf } from './summary.ts';
+import { LookMore } from './space-more.tsx';
 import type { PanelCtx } from './CabinetPanel.tsx';
 
 type Set = (p: Record<string, unknown>) => void;
@@ -229,6 +230,7 @@ export function Look({ ctx }: { ctx: PanelCtx }) {
         <StyleEdit ctx={ctx} style={sp.styleId ? s.model.frontStyles[sp.styleId] : undefined} />
       </More>
       <Handles sp={sp} set={set} />
+      <LookMore ctx={ctx} path={leaf.path} sp={sp} />
       {n > 1 && (
         <Cap>
           Platí pro <b>přihrádku {ctx.sel + 1}</b> z {n}. Jinou vybereš klikem do výkresu.

@@ -3,7 +3,6 @@
 // editoru (editor-input.ts – tahy přes interaction/plane-drag.ts, klik, umisťování výřezu).
 import type { Viewport } from '../../canvas/viewport.ts';
 import { viewMap, type Vec2 } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import { PlaneDrag, type PlaneDragHost } from '../../interaction/plane-drag.ts';
 import type { Session } from '../../session/session.ts';
 import type { EditorViewKind } from './editor-drawing.ts';
@@ -117,13 +116,12 @@ export function attachEditorInput(
     const host = down(s, id, kind, v, q, e, ui);
     if (host) runPlaneDrag(canvas, v, host, q, ui, schedule);
   };
-  const r7 = main && flag('rozhrani-editory');
   const onMove = (e: MouseEvent) => {
-    if (r7) reportCursor(s, id, kind, v.toWorld(at(e)));
+    if (main) reportCursor(s, id, kind, v.toWorld(at(e)));
     if (main && hover(s, id, kind, v, at(e), ui, e.altKey, e.shiftKey)) schedule();
   };
   const onLeave = () => {
-    if (r7) reportCursor(s, id, kind, null);
+    if (main) reportCursor(s, id, kind, null);
     ui.place = null;
     ui.facePx = null;
     schedule();

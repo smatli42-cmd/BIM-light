@@ -1,16 +1,11 @@
-// Šablona skříně v liště editoru (navrh-editor-skrine 2.6, E3): tlačítko otevře nabídku s obrázky šablon
-// (přihrádky, příčky, značky dvířek podle varianty A, zásuvky, tyč); klik = příkaz cabinet.fromTemplate.
+// Obrázek šablony skříně (navrh-editor-skrine 2.6, E3): přihrádky, příčky, značky dvířek podle varianty A,
+// zásuvky, tyč. Ukazuje ho nabídka Šablona v panelu skříně a nabídka Nábytek.
 import {
-  CABINET_TEMPLATES,
   cabinetTemplatePreview,
-  type Cabinet,
   type CabinetSpace,
   type CabinetTemplate,
   type GridRect,
 } from '@bim-light/core';
-import { useState } from 'preact/hooks';
-import type { Session } from '../../session/session.ts';
-import { IconButton } from '../icons/Icon.tsx';
 
 const H = 64;
 
@@ -56,40 +51,5 @@ export function Thumb({ t }: { t: CabinetTemplate }) {
       <rect x={0} y={0} width={p.width * k} height={p.height * k} fill="none" stroke="currentColor" />
       <path d={d.join('')} fill="none" stroke="currentColor" stroke-width={0.6} />
     </svg>
-  );
-}
-
-export function TemplatePick({ s, c }: { s: Session; c: Cabinet }) {
-  const [open, setOpen] = useState(false);
-  const pick = (key: string) => {
-    s.run('cabinet.fromTemplate', { cabinetId: c.id, template: key });
-    setOpen(false);
-  };
-  return (
-    <span class="cab-toolgroup cab-templates">
-      <IconButton
-        icon="cab-template"
-        label="Šablona skříně (rozměry a rozdělení – vše jde pak změnit)"
-        testid="tb-template"
-        pressed={open}
-        onClick={() => setOpen(!open)}
-      />
-      {open && (
-        <div class="cab-template-menu" role="menu" data-testid="cab-template-menu">
-          {CABINET_TEMPLATES.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              role="menuitem"
-              data-testid={`cab-template-${t.key}`}
-              onClick={() => pick(t.key)}
-            >
-              <Thumb t={t} />
-              <span>{t.name}</span>
-            </button>
-          ))}
-        </div>
-      )}
-    </span>
   );
 }

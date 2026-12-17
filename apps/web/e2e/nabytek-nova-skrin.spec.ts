@@ -2,7 +2,7 @@
 // stěn Nábytek › Vytvořit novou skříň otevře editor s úvodním formulářem; knihovna po kategoriích
 // s hledáním; smazaná dvířka se po rozdělení nevrátí, Obnovit smazané dílce je vrátí.
 import { expect, test, type Page } from './base.ts';
-import { openFlag } from './nabytek-helpers.ts';
+import { more, openFlag } from './nabytek-helpers.ts';
 
 const P = 'připomínka uživatele (skříně 2026-12-11)';
 
@@ -78,8 +78,8 @@ test(`${P} 3: smazaná dvířka se po rozdělení nevrátí; Obnovit smazané d�
     h.run('cabinet.splitSpace', { cabinetId, path: [], dir: 'cols' });
   }, id);
   expect(await doors()).toBe(0);
-  await page.getByTestId('tb-boards-restore').click();
-  expect(await doors()).toBe(2);
+  await more(page, 'cab-editor-restore');
+  await expect.poll(doors).toBe(2);
 });
 
 test(`${P} 2: Uložit do knihovny s kategorií – v nabídce Nábytek v kategorii, hledání, vložení; šablona`, async ({
@@ -87,7 +87,7 @@ test(`${P} 2: Uložit do knihovny s kategorií – v nabídce Nábytek v kategor
 }) => {
   await emptyProject(page);
   await (await newCabinet(page, { 'new-cab-width': '1100' })).getByTestId('cab-intro-create').click();
-  await page.getByTestId('cab-editor-save-type').click();
+  await more(page, 'cab-editor-more-save');
   await page.getByTestId('cab-save-type-name').fill('Botník 110');
   await page.getByTestId('cab-save-type-category').selectOption('chest');
   await page.getByTestId('cab-save-type-ok').click();
@@ -135,7 +135,7 @@ test(`${P} 4: řetězová kóta – tah kótovací čáry daleko mimo skříň, 
   const from = { x: box.x + x + 40, y: box.y + y + 9 };
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
-  await page.mouse.move(from.x, from.y + 60, { steps: 4 });
+  await page.mouse.move(from.x, from.y + 120, { steps: 4 });
   await page.mouse.up();
   await expect.poll(offset).toBeLessThan(-400);
   await page.keyboard.press('Control+z');

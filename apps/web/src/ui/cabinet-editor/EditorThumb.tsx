@@ -1,4 +1,4 @@
-// Malý pohled editoru skříně podle schválené makety okna (R7 A, přepínač rozhrani-editory): název a obrázek
+// Malý pohled editoru skříně podle schválené makety okna (R7 A): název a obrázek
 // bez kót, klik ho prohodí s velkým. Kreslí se stejnými tvary jako velká kresba.
 import type { Cabinet } from '@bim-light/core';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -66,13 +66,21 @@ export function EditorThumb(p: {
   const { s, c, kind, label } = p;
   const { ref, box } = useBox();
   const core = kind !== '3d' && drawnByCore(c, kind);
+  // Připomínka uživatele 2026-12-11 / 4: tažení po malém pohledu okna neprohodí, jen krátký klik.
+  const down = useRef<{ x: number; y: number } | null>(null);
+  const click = (e: MouseEvent) => {
+    const d = down.current;
+    if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4) return;
+    p.onSwap();
+  };
   return (
     <button
       type="button"
       class="cab-thumb"
       data-testid={core ? undefined : `cab-editor-small-${kind}`}
       title={`${label} do velkého okna`}
-      onClick={p.onSwap}
+      onPointerDown={(e) => (down.current = { x: e.clientX, y: e.clientY })}
+      onClick={click}
     >
       <span class="cab-thumb-name">{label}</span>
       <span class="cab-thumb-pic" ref={ref}>

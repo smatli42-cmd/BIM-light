@@ -1,4 +1,4 @@
-// Levý panel editoru skříně podle schválené makety var. A „seznam s obrázky“ (R7, přepínač rozhrani-editory):
+// Levý panel editoru skříně podle schválené makety var. A „seznam s obrázky“ (R7):
 // záhlaví se značkou a Šablonou, pole „Změnit slovy“ (AI) a 8 skupin – řádek skupiny = malá skříň, název
 // a souhrn hodnot. V úzkém panelu je otevřená jedna skupina pod svým řádkem, v širokém (od 45 rem) je seznam
 // vlevo a skupina má celou pravou stranu. Vybraný dílec, tyč nebo kování ukáže místo skupin svoje vlastnosti.
@@ -9,7 +9,7 @@ import { aiState } from '../../ai/ai-state.ts';
 import { svgToPng } from '../../ai/svg-png.ts';
 import { pickBoard, pickedBoardsOf, pickedSpacesOf, pickSpaces } from '../../session/cabinet-board.ts';
 import type { Session } from '../../session/session.ts';
-import { EditorProps } from '../cabinet-editor/EditorProps.tsx';
+import { EditorProps, Warnings } from '../cabinet-editor/EditorProps.tsx';
 import { PaletteBar } from '../cabinet-editor/PaletteBar.tsx';
 import { Thumb } from '../cabinet-editor/TemplatePick.tsx';
 import { Dropdown } from '../kit/Dropdown.tsx';
@@ -218,6 +218,7 @@ export function CabinetPanel({ s, c }: { s: Session; c: Cabinet }) {
         <Templates s={s} c={c} />
       </header>
       <AskWords s={s} c={c} />
+      <Warnings s={s} c={c} />
       {boards.length ? (
         <div class="cp-board">
           <button

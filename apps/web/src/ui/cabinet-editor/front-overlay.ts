@@ -12,7 +12,6 @@ import {
   type Model,
 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
-import { flag } from '../../flags.ts';
 import { AUX, SELECT } from '../../render/overlay.ts';
 import { pickedSpacesOf } from '../../session/cabinet-board.ts';
 import { uiPx } from '../../session/ui-scale.ts';
@@ -97,9 +96,8 @@ export function dimStyle(ctx: CanvasRenderingContext2D, color = AUX) {
   ctx.strokeStyle = color;
   ctx.fillStyle = color;
   ctx.lineWidth = 1;
-  // S přepínačem stejné číslo jako kóty velké kresby podle makety (draw.tsx: 11,5 bodu tučně).
-  const r7 = flag('rozhrani-editory');
-  ctx.font = r7 ? `600 ${uiPx(11.5 / 1.2)}px system-ui, sans-serif` : `${uiPx(12)}px system-ui, sans-serif`;
+  // Stejné číslo jako kóty velké kresby (draw.tsx: 11,5 bodu tučně).
+  ctx.font = `600 ${uiPx(11.5 / 1.2)}px system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'bottom';
 }

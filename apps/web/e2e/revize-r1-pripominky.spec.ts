@@ -2,7 +2,7 @@
 // (pruhované řádky, zamrzlý první sloupec), Organizátor ve velkém okně, popisky razítka v jednom řádku.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, run } from './helpers.ts';
-import { openFlag } from './nabytek-helpers.ts';
+import { group, openFlag } from './nabytek-helpers.ts';
 
 const bg = (page: Page, sel: string) =>
   page
@@ -60,7 +60,9 @@ test('připomínka uživatele 2026-12-17 / 3: razítko – popisky polí v jedno
     .locator('.pi-label')
     .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
   expect(Math.max(...heights)).toBeLessThan(30);
-  await expect(props.locator('.dlg-foot .btn-danger')).toHaveCount(1);
+  // R7 A: Smazat razítko je v nabídce Další ▾ záhlaví, pořád nebezpečná (červená).
+  await page.getByTestId('editor-more').click();
+  await expect(page.getByTestId('title-block-delete')).toHaveClass(/\bdanger\b/);
 });
 
 test('připomínka uživatele 2026-12-17 / 9: editor skříně – sekce bez rámečku, pole na jedné mřížce, tlačítko R1', async ({
@@ -78,11 +80,19 @@ test('připomínka uživatele 2026-12-17 / 9: editor skříně – sekce bez rá
   await page.getByTestId('cabinet-open-editor').click();
   const props = page.getByTestId('cab-editor-props');
   await expect(props).toBeVisible();
-  const toggle = props.locator('.ib-toggle').first();
-  expect(await toggle.evaluate((e) => getComputedStyle(e).borderTopWidth)).toBe('0px');
-  const left = async (id: string) => Math.round((await page.getByTestId(id).boundingBox())!.x);
-  expect(await left('cabinet-plinth')).toBe(await left('cabinet-width'));
-  await expect(page.getByTestId('cabinet-fillers-fit')).toHaveClass(/\bbtn\b/);
+  // R7 A: řádky skupin panelu skříně bez rámečku, pole na jedné mřížce, Dorovnat jako tlačítko.
+  const row = page.getByTestId('cp-row-rozmery');
+  expect(await row.evaluate((e) => getComputedStyle(e).borderTopWidth)).toBe('0px');
+  // Pole s popiskem vlevo (Výška soklu) končí na pravé hraně mřížky rozměrů (Hloubka).
+  const right = async (id: string) => {
+    const b = (await page.getByTestId(id).boundingBox())!;
+    return Math.round(b.x + b.width);
+  };
+  const depth = await right('cp-depth');
+  await group(page, 'sokl');
+  expect(await right('cp-plinth-h')).toBe(depth);
+  await group(page, 'listy');
+  await expect(page.getByTestId('cp-fillers-fit')).toHaveClass(/\bbtn\b/);
 });
 
 test('připomínka uživatele 2026-12-17 / 10: výkres – výběr razítka přes celou šířku, popisky okrajů v jednom řádku', async ({

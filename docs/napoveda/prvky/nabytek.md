@@ -106,33 +106,29 @@ a otevře editor. Hledání nedbá na diakritiku („botnik“ najde Botník).
 výška, hloubka, tloušťka desek, sokl (ano / ne a výška) a záda. Změna pole se hned ukáže v pohledech;
 *Vytvořit* formulář zavře (celé založení je jeden krok Zpět), *Zrušit* skříň zahodí.
 
-**Knihovna skříní:** skříň uložíš v editoru tlačítkem **Uložit do knihovny** – pojmenuj ji a vyber
+**Knihovna skříní:** skříň uložíš v editoru položkou **Další ▾ › Uložit do knihovny** – pojmenuj ji a vyber
 kategorii; pak je v nabídce Nábytek v té kategorii (× ji z knihovny smaže). Uložené skříně jsou typy skříní
 projektu – přenáší je šablona i *Převzít nastavení* (část Typy skříní).
 
 Vyber skříň a v info boxu klikni **Upravit v editoru** (nebo na skříň dvakrát klikni, případně Ctrl+T). Editor
-se otevře jako **záložka pracovního okna**: uprostřed velké **čelo** (pohled zepředu, 1 : 20), vedle malý
-**řez**, **půdorys** a **3D**. Záložky **Čelo | Řez | Půdorys | 3D** nad velkým oknem dají do něj kterýkoli
-pohled; klik na malý pohled ho prohodí také (u malého 3D krátký klik, tažení otáčí). Velké 3D má vpravo
-nahoře **režim zobrazení** jako 3D okno projektu – Materiály, Bílý model, Čárový, Skryté hrany, Skica; je to
-týž režim jako v aktivním 3D pohledu projektu (změna platí v obou, jde vrátit Zpět). Klik do velkého pohledu vybere dílec, který je
-nejblíž k tobě (v čele dvířka, v řezu police); jeho rozměry, roli a materiál upravíš vpravo, dole je seznam
-dílců. Editor je jen jiný pohled na tentýž model: změna je hned i v půdorysu a ve 3D, Ctrl+Z ji vrátí. Okno
-zavřeš křížkem na záložce. Tlačítko *Výkres atypu* přijde s výkresovými listy. Když je editor otevřený,
-hlavní info box u skříně jen odkáže do editoru – vlastnosti jsou v panelu editoru.
-
-**Okno editoru podle makety** (zkušebně `?flags=rozhrani-editory`). Vlevo **paleta** Vnitřek, Čela, Dílce
-místo ikon nad pohledem; trojúhelník = klik ukáže příbuzné nástroje. Vedle ní **panel** místo Vlastností: řádek
-skupiny má malou skříň a souhrn, otevřená je jedna; modré je to, co mění. Číslo potvrdí Enter nebo odchod
-z pole, Esc ho vrátí. **Velká kresba**: *Vnitřek* ukáže skříň bez dvířek, klik na přihrádku otevře *Čela*. Řez
-jde vybranou přihrádkou, dokud ho v půdorysu neposuneš. Klik na malý pohled vpravo ho prohodí s velkým.
-*Další* má knihovnu, legendu, 3D, obnovu a seznam dílců.
+se otevře jako **záložka pracovního okna**: vlevo **paleta** (Vnitřek, Čela, Dílce; trojúhelník = klik ukáže
+příbuzné nástroje), vedle **panel skříně** místo Vlastností, uprostřed velká kresba a vpravo malé **čelo**,
+**řez**, **půdorys** a **3D** – klik na malý pohled ho prohodí s velkým (u malého 3D krátký klik, tažení otáčí).
+Řádek skupiny panelu má malou skříň a souhrn, otevřená je jedna; modré je to, co mění. Číslo potvrdí Enter
+nebo odchod z pole, Esc ho vrátí. Skupina *Vnitřek* ukáže skříň bez dvířek, klik na přihrádku jinde otevře
+*Čela*. Méně častá nastavení schová **Upřesnit** (světlost přihrádky, tyče, spotřebič, poloha úchytky,
+prosklení), zvláštní věci řádek **Podrobnosti**. Upozornění (rozpětí polic, čela) jsou nahoře v panelu. Velké 3D
+má **režim zobrazení** jako 3D okno projektu (Materiály, Bílý model, Čárový, Skryté hrany, Skica). Klik do
+kresby vybere přihrádku, další klik na totéž místo dílec – pak panel ukáže jeho rozměry, roli a dekor.
+Nabídka **Další ▾** v záhlaví má knihovnu, legendu, 3D, obnovu a seznam dílců. Editor je jen jiný pohled na
+tentýž model: změna je hned i v půdorysu a ve 3D, Ctrl+Z ji vrátí. Okno zavřeš *Hotovo* nebo křížkem na
+záložce. Řez jde vybranou přihrádkou, dokud ho v půdorysu neposuneš.
 
 ### Přihrádky
 
 **Přihrádka** je vnitřní prostor korpusu mezi deskami. Skříň nedělíš po deskách, ale po přihrádkách – desky
 vzniknou samy. Nová skříň z nástroje Skříň je **prázdný korpus**; police, dvířka a zásuvky přidáš v editoru. Klik do přihrádky na čele ji vybere (zmodrá), **Tab** vybere nadřazené dělení (až celou
-skříň), **Shift** přidá další přihrádku, Esc výběr zruší. V panelu vpravo:
+skříň), **Shift** přidá další přihrádku, Esc výběr zruší. V panelu skříně:
 
 - **Obsah** – čelo (otevřená, dvířka, pár dvířek, výplň, **zásuvky**), závěs dvířek, počet nastavitelných
   polic nebo zásuvek. Zásuvka = čelo + korpus zásuvky (bočnice, dno, záda) na výsuvu 13 mm od boku.
@@ -146,13 +142,12 @@ skříň), **Shift** přidá další přihrádku, Esc výběr zruší. V panelu 
 - **Velikost** – světlost přihrádky (mezi deskami). *Rovnoměrná* přihrádka si dělí zbytek s ostatními,
   *Srovnat na stejné* udělá všechny díly dělení stejné.
 
-**Výběr a lišta ikon.** Klik vybere přihrádku nebo dílec v kterémkoli pohledu; další klik na stejné místo
-projde dílce pod kurzorem, **Ctrl** (nebo Shift) přidá další část. Ikony nad pohledem působí na výběr (nic
+**Výběr a paleta.** Klik vybere přihrádku nebo dílec v kterémkoli pohledu; další klik na stejné místo
+projde dílce pod kurzorem, **Ctrl** (nebo Shift) přidá další část. Nástroje palety působí na výběr (nic
 nevybráno = celá skříň): příčka / vodorovné dělení, sloučit, srovnat, police, dvířka vlevo / vpravo,
 dvířka (křídla), zásuvky, tyč, výplň, otevřená, pant, úchytky, **kóta**, smazat (i klávesou Delete) a zámek.
 Vkládá se **po jedné**: klik přidá jednu věc (polici, příčku, křídlo, zásuvku, tyč, úchytku, lištu), **Shift +
-klik** jednu ubere. Ikona *Dvířka* přidá křídlo – bez čela → dvířka → pár. Panel vpravo ukazuje jen krátké
-vlastnosti výběru.
+klik** jednu ubere. Ikona *Dvířka* přidá křídlo – bez čela → dvířka → pár.
 
 **Úchytky** jsou kování přihrádky, ne dílec: ikony *madlo* (další klik = další rozteč 96 – 320 mm),
 *knoflík*, *úchytková lišta* po horní hraně čela, *tlačný otvírač* a *bez úchytky*. Madlo dvířek je svisle
@@ -181,9 +176,9 @@ Ctrl+Z vrátí celý tah.
 podkrovní, kuchyňská spodní a horní (spodek 1450 mm nad podlahou), komoda se zásuvkami. Šablona nastaví
 rozměry a rozdělení přihrádek; poloha skříně zůstane a vše jde pak změnit (Ctrl+Z vrátí celou šablonu).
 
-**3D projektu otevřená** (vpravo nahoře v editoru) ukáže 3D pohled celého projektu se skříněmi
+**3D projektu otevřená** (Další ▾ v záhlaví editoru) ukáže 3D pohled celého projektu se skříněmi
 s otevřenými dvířky (o 90° na straně pantu) a povysunutými zásuvkami; je to jen zobrazení, model se nemění.
-Tlačítko **3D projektu** vrátí zavřené. 3D samotné skříně dáš do velkého okna záložkou 3D.
+Položka **3D projektu** vrátí zavřené. 3D samotné skříně dáš do velkého okna klikem na malé 3D.
 
 **Kóty skříně** se kreslí samy jen hlavní, v celých mm: na čele celková šířka a výška, v řezu a půdorysu
 celková hloubka. Ostatní (světlosti, čela, úchytky) si okótuješ sám řetězovou kótou. Klik na číslo kótu
@@ -204,10 +199,10 @@ Projeví se v pohledu, řezu, půdorysu, 3D i v legendě (délka soklu). Se změ
 prodlouží (i ručně upravený); natočení se u soklu nenastavuje.
 
 **Dolištování** = lišty v líci čel, které vyplní mezeru mezi skříní a stěnou (vlevo, vpravo – od podlahy
-po vršek) a stropem (nahoře – přes celou šířku). Šířky lišt zadáš ve vlastnostech skříně (*Dolištování*,
+po vršek) a stropem (nahoře – přes celou šířku). Šířky lišt zadáš v panelu skříně (skupina *Lišty*,
 0 = bez lišty), nebo je změří program – bok ke stěně nebo sousední skříni do 300 mm, vršek ke stropu
-místnosti: ikona **Dolištování** v liště dotáhne po jedné liště (vlevo, vpravo, nahoře; Shift + klik poslední
-ubere), tlačítko *Dotáhnout ke stěně a stropu* ve vlastnostech všechny strany naráz. Lišty jsou v kresbě, 3D
+místnosti: ikona **Dolištování** v paletě dotáhne po jedné liště (vlevo, vpravo, nahoře; Shift + klik poslední
+ubere), tlačítko *Dotáhnout ke stěně a stropu* v panelu všechny strany naráz. Lišty jsou v kresbě, 3D
 i v legendě dílců (role dolištování); hlavní kóty dál ukazují rozměr korpusu.
 
 **Zdvojená deska** = dvě desky těsně vedle sebe, typicky dvě skříně v jednom korpusu, každá s vlastním
@@ -228,7 +223,7 @@ dekorem, hranou, počtem a plochou. Je to obyčejný výkaz (Obsah → Výkazy):
 zdroj „Dílce nábytku“ dá i seznam dílců po kusech; na výkres atypu se položí s výkresovými listy.
 
 **3D v editoru:** vpravo pod půdorysem je malý 3D pohled skříně (otáčení myší, zaškrtávátko *otevřít
-dvířka*); do velkého okna ho dá klik na malé 3D (tažení otáčí) nebo záložka **3D** nad velkým oknem. Prostřední tlačítko myši
+dvířka*); do velkého okna ho dá klik na malé 3D (tažení otáčí). Prostřední tlačítko myši
 posouvá pohled v každém okně editoru, kolečko přibližuje ve velkém.
 
 **Řez** ukazuje v půdorysu editoru čárkovaná čára – chyť ji a táhni; přichytí se ke středu skříně

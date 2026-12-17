@@ -1,4 +1,4 @@
-// Prohlížečový test: revize rozhraní R7 A (?flags=rozhrani-editory) – panel editoru skříně var. A vlevo
+// Prohlížečový test: revize rozhraní R7 A – panel editoru skříně var. A vlevo
 // (skupiny s obrázky a souhrny, jedna otevřená), společný výběr přihrádky a záhlaví bez Hotovo; okno 1366 px.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, run } from './helpers.ts';
@@ -7,7 +7,7 @@ const T = 'navrh-revize-rozhrani / R7 A';
 
 async function openEditor(page: Page) {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('./?flags=rozhrani-editory');
+  await page.goto('./');
   await page.waitForFunction(() => !!window.__bim);
   await page.evaluate(() => window.__bim!.setView(0.1, 200, 500));
   const storeyId = await page.evaluate(() => window.__bim!.storeyId());
@@ -137,21 +137,15 @@ test(`${T}: číslo v mm potvrdí odchod z pole a zesílí svoji kótu; klik do 
   await expect(page.getByTestId('cp-group-vnitrek')).toContainText('přihrádka 2 z 2');
 });
 
-test(`${T}: Editor 2D má společné záhlaví s Hotovo; bez přepínače původní`, async ({ page }) => {
+test(`${T}: Editor 2D má společné záhlaví s Hotovo`, async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  for (const [query, r7] of [
-    ['./?flags=rozhrani-editory', true],
-    ['./', false],
-  ] as const) {
-    await page.goto(query);
-    await page.waitForFunction(() => !!window.__bim);
-    await page.getByTestId('tab-library2d').click();
-    await page.getByTestId('library2d-new').click();
-    await expect(page.getByTestId('editor2d')).toBeVisible();
-    await expect(page.locator('.edh')).toHaveCount(r7 ? 1 : 0);
-    if (!r7) continue;
-    await expect(page.getByTestId('editor2d-title')).toBeVisible();
-    await page.getByTestId('editor2d-done').click();
-    await expect(page.getByTestId('editor2d')).toHaveCount(0);
-  }
+  await page.goto('./');
+  await page.waitForFunction(() => !!window.__bim);
+  await page.getByTestId('tab-library2d').click();
+  await page.getByTestId('library2d-new').click();
+  await expect(page.getByTestId('editor2d')).toBeVisible();
+  await expect(page.locator('.edh')).toHaveCount(1);
+  await expect(page.getByTestId('editor2d-title')).toBeVisible();
+  await page.getByTestId('editor2d-done').click();
+  await expect(page.getByTestId('editor2d')).toHaveCount(0);
 });

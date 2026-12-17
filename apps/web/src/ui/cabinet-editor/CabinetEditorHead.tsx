@@ -1,4 +1,4 @@
-// Záhlaví editoru skříně podle R7 A (přepínač rozhrani-editory): vlevo název velkého pohledu (skříň pojmenovává
+// Záhlaví editoru skříně podle R7 A: vlevo název velkého pohledu (skříň pojmenovává
 // panel vedle; bez panelu název skříně), vpravo Výkres atypu
 // a Další ▾ (Uložit do knihovny, Legenda dílců, Ukázat ve 3D projektu, Obnovit smazané dílce). Bez Hotovo –
 // změny platí hned. Záložky oken jsou v pruhu záložek nad oknem (revize R2).
@@ -12,7 +12,7 @@ import { EditorHead } from '../kit/EditorHead.tsx';
 import { MenuItem, MenuSep } from '../kit/Menu.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import { openAtyp, openLegend, show3d } from './head-actions.ts';
-import { SaveTypeButton } from './SaveTypeButton.tsx';
+import { SaveTypeForm } from './SaveTypeForm.tsx';
 
 function More(p: { s: Session; c: Cabinet; close: () => void; save: () => void; parts: () => void }) {
   const { s, c, close } = p;
@@ -86,7 +86,7 @@ export function CabinetEditorHead(p: {
         onMouseDown={() => activate(s, index)}
         actions={
           <>
-            {saving && <SaveTypeButton s={s} c={c} form onClose={() => setSaving(false)} />}
+            {saving && <SaveTypeForm s={s} c={c} onClose={() => setSaving(false)} />}
             <Button
               small
               testid="cab-editor-atyp"

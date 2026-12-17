@@ -86,11 +86,10 @@ describe('obrázky panelu skříně R7', () => {
 });
 
 describe('Vlastnosti při otevřeném editoru skříně', () => {
-  it(`${P}: editor skříně v aktivním okně info box skryje, jen s přepínačem rozhrani-editory`, () => {
+  it(`${P}: editor skříně v aktivním okně info box skryje`, () => {
     const { s, id } = mock();
-    expect(infoBoxHidden(s, true)).toBe(false);
+    expect(infoBoxHidden(s)).toBe(false);
     openCabinetEditor(s, id);
-    expect(infoBoxHidden(s, true)).toBe(true);
-    expect(infoBoxHidden(s, false)).toBe(false);
+    expect(infoBoxHidden(s)).toBe(true);
   });
 });

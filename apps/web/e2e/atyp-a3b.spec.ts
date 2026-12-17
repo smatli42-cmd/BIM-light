@@ -3,7 +3,7 @@
 // bez výběru panel Profilové dílce – smazat a přidat lištu kolem skříně; recepce R1 – Nakreslit dráhu… lišty
 // po oblouku otevře okno Editoru 2D (Dráha lišty), Hotovo dráhu uloží.
 import { expect, test, type Page } from './base.ts';
-import { frontPoint, openFlag } from './nabytek-helpers.ts';
+import { adv, frontPoint, openFlag } from './nabytek-helpers.ts';
 
 const T = 'navrh-atyp-nabytek-2 A3b';
 
@@ -98,6 +98,7 @@ test(`${T} 1: Upravit obrys… otevře okno Editoru 2D, Hotovo uloží obrys s o
 
 test(`${T} 3: bez výběru Profilové dílce – smazat sokl a přidat lištu jen po čele`, async ({ page }) => {
   const { cab } = await open(page);
+  await adv(page, 'profiles');
   await expect(page.getByTestId('profile-part-p1')).toContainText('Sokl tvarovaný');
   await page.getByTestId('profile-part-delete-p1').click();
   await expect(page.getByTestId('profile-part-p1')).toHaveCount(0);
@@ -111,6 +112,7 @@ test(`${T} dráha: recepce – Nakreslit dráhu… otevře Dráhu lišty v Edito
   page,
 }) => {
   const { cab } = await open(page, 'R1', 800);
+  await adv(page, 'profiles');
   await expect(page.getByTestId('profile-part-p1')).toContainText('po oblouku');
   await page.getByTestId('profile-part-path-p1').click();
   const panel = page.getByTestId('editor2d-panel');
@@ -119,7 +121,8 @@ test(`${T} dráha: recepce – Nakreslit dráhu… otevře Dráhu lišty v Edito
   await page.getByTestId('editor2d-done').click();
   await expect(panel).toHaveCount(0);
   await expect.poll(async () => (await cab()).profileParts?.[0]?.arcs?.length).toBeGreaterThan(0);
-  // Jiná rovina: čelo – dráha začne vodorovnou čarou po čele.
+  // Jiná rovina: čelo – dráha začne vodorovnou čarou po čele (řádek Podrobností je po návratu sbalený).
+  await adv(page, 'profiles');
   await page.getByTestId('profile-part-plane-p1').selectOption('front');
   await page.getByTestId('profile-part-path-p1').click();
   await expect(page.getByTestId('profile-check')).toContainText('čelo');

@@ -2,7 +2,7 @@
 // k výšce nad podlahou (jeden krok Zpět), přidání tyče v panelu přihrádky, vlastnosti nezávislého čela
 // (pant, hláška) a vypnutí nezávislých čel s potvrzením.
 import { expect, test, type Page } from './base.ts';
-import { frontPoint, openFlag } from './nabytek-helpers.ts';
+import { adv, expand, frontPoint, group, openFlag } from './nabytek-helpers.ts';
 
 interface Rail {
   id: string;
@@ -57,6 +57,8 @@ test('navrh-atyp-nabytek-2 A2 3.7: přihrádka › + Pevná tyč přidá druhou 
   const { rails } = await open(page, 'A21');
   const p = await frontPoint(page, 850, 600);
   await page.mouse.click(p.x, p.y);
+  await group(page, 'vnitrek');
+  await expand(page, 'cp-space-more');
   await expect(page.getByTestId('space-rails')).toContainText('výsuvná');
   await page.getByTestId('space-rail-fixed').click();
   await expect.poll(async () => (await rails(1)).map((r) => r.kind)).toEqual(['pullout', 'fixed']);
@@ -66,6 +68,7 @@ test('navrh-atyp-nabytek-2 A2 příklady 4, 6: vybraná dvířka – pant, hlá�
   page,
 }) => {
   const { cab } = await open(page, 'A22');
+  await adv(page, 'fronts');
   await expect(page.getByTestId('fronts-independent')).toBeChecked();
   await expect(page.getByTestId('front-problems')).toContainText('pant na příčce chybí');
   const p = await frontPoint(page, 520, 1800);
@@ -82,6 +85,7 @@ test('navrh-atyp-nabytek-2 A2 příklady 4, 6: vybraná dvířka – pant, hlá�
   const empty = await frontPoint(page, 500, -300);
   await page.mouse.click(empty.x, empty.y);
   // Zaškrtnutí drží, dokud uživatel vypnutí nepotvrdí.
+  await adv(page, 'fronts');
   await page.getByTestId('fronts-independent').click();
   await expect(page.getByTestId('fronts-off-ask')).toBeVisible();
   await page.getByTestId('fronts-off-yes').click();

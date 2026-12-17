@@ -9,11 +9,11 @@ let state: { readonly id: Id; readonly group: GroupKey | null } | null = null;
 
 export const openGroupOf = (id: Id): GroupKey | null => (state?.id === id ? state.group : 'rozmery');
 
-/** Skupiny, které nastavují jednu přihrádku. */
-export const perSpace = (g: GroupKey | null) => g === 'vnitrek' || g === 'cela';
+/** Skupiny, které nastavují jednu přihrádku (Vzhled má úchytku a prosklení vybrané přihrádky). */
+export const perSpace = (g: GroupKey | null) => g === 'vnitrek' || g === 'cela' || g === 'vzhled';
 
 /**
- * Otevře skupinu (null = sbalí). Vnitřek a Čela nastavují vybranou přihrádku: bez výběru se vybere první, aby
+ * Otevře skupinu (null = sbalí). Vnitřek, Čela a Vzhled nastavují vybranou přihrádku: bez výběru se vybere první, aby
  * modrá přihrádka v kresbě byla i ta, na kterou působí paleta. Ostatní skupiny nastavují celou skříň, výběr
  * přihrádky proto zruší – paleta pak nemění přihrádku, která v kresbě není modrá.
  */
@@ -26,7 +26,7 @@ export function setOpenGroup(s: Session, c: Cabinet, group: GroupKey | null) {
   else s.changed();
 }
 
-/** Klik na přihrádku ve velké kresbě: mimo Vnitřek otevře Čela (schválená maketa okna). */
+/** Klik na přihrádku ve velké kresbě: mimo skupiny přihrádky otevře Čela (schválená maketa okna). */
 export function openGroupForPick(id: Id) {
-  if (openGroupOf(id) !== 'vnitrek') state = { id, group: 'cela' };
+  if (!perSpace(openGroupOf(id))) state = { id, group: 'cela' };
 }

@@ -1,4 +1,4 @@
-// Paleta nástrojů editoru skříně (schválená maketa okna, R3 B + R7 A, přepínač rozhrani-editory): místo nástrojů
+// Paleta nástrojů editoru skříně (schválená maketa okna, R3 B + R7 A): místo nástrojů
 // půdorysu dva sloupce ikon – Výběr dílce, Vnitřek, Čela, Dílce. Nástroje jsou tytéž jako v dosavadní liště
 // nad pohledem (toolbar-tools.ts). Klik na ikonu s trojúhelníkem otevře vpravo příbuzné nástroje; úprava
 // skříně proběhne až volbou v nabídce (je okamžitá), jen Kóta se zapne rovnou.
@@ -12,7 +12,7 @@ import type { IconName } from '../icons/paths.ts';
 import { Dropdown } from '../kit/Dropdown.tsx';
 import { MenuHead, MenuItem } from '../kit/Menu.tsx';
 import { useSession } from '../use-session.ts';
-import { FACE_HINTS } from './FaceToolPick.tsx';
+import { FACE_HINTS } from './face-hints.ts';
 import { setContent } from './editor-actions.ts';
 import { doorLeaf, type SplitMode } from './one-actions.ts';
 import {

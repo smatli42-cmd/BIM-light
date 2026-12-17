@@ -76,60 +76,39 @@ function useEditorViewer(canvas: { current: HTMLCanvasElement | null }) {
   return { viewer, error };
 }
 
-/**
- * Malé 3D jako ostatní malé pohledy (připomínka uživatele 2026-12-11 / 4): krátký klik (bez tažení, do
- * 4 px) ho prohodí s velkým oknem, tažení otáčí.
- */
-function useClickSwap(onSwap?: () => void) {
-  const at = useRef<{ x: number; y: number } | null>(null);
-  return {
-    onPointerDown: (e: PointerEvent) =>
-      void (at.current = e.button === 0 ? { x: e.clientX, y: e.clientY } : null),
-    onPointerUp: (e: PointerEvent) => {
-      const a = at.current;
-      at.current = null;
-      if (a && onSwap && Math.hypot(e.clientX - a.x, e.clientY - a.y) <= 4) onSwap();
-    },
-  };
-}
-
 export function Editor3D(p: {
   s: Session;
   c: Cabinet;
-  main: boolean;
-  onSwap?: () => void;
   /** Pořadí okna, kterému spodní lišta řídí přiblížení (R7). */
-  win?: number;
+  win: number;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const swap = useClickSwap(p.main ? undefined : p.onSwap);
   const { viewer, error } = useEditorViewer(ref);
   const [open, setOpen] = useState(false);
   const model = p.s.model;
   // Výběr dílce klikem ve velkém 3D (přepínač atyp-a1): dílce jako samostatná tělesa, vybrané zvýrazněné.
-  const per = p.main;
-  const pick = usePick3d(p.s, p.c, viewer, per);
-  const sel = per ? pickedBoardsOf(p.c.id) : [];
+  const pick = usePick3d(p.s, p.c, viewer, true);
+  const sel = pickedBoardsOf(p.c.id);
   useLook(p.s, viewer);
   // Velké 3D: Ctrl+Z / Ctrl+Y / Delete jako ve 2D pohledech editoru (připomínka uživatele 11 – test chytil,
   // že s 3D ve velkém okně klávesy nefungovaly).
   useEffect(() => {
     const el = ref.current;
-    return p.main && el ? attachEditorKeys(el, p.s, p.c.id) : undefined;
-  }, [p.main, p.s, p.c.id]);
+    return el ? attachEditorKeys(el, p.s, p.c.id) : undefined;
+  }, [p.s, p.c.id]);
   useEffect(() => {
     if (!viewer) return;
     // Spotřebiče v přihrádkách skříně (připomínka uživatele 2026-12-14) s tělesy jako ve 3D modelu.
     const hosted = Object.values(model.items ?? {}).filter((it) => it.host?.cabinetId === p.c.id);
     viewer.setSolids([
-      ...cabinetSolids3d(model, p.c, open, per),
+      ...cabinetSolids3d(model, p.c, open, true),
       ...hosted.flatMap((it) => itemSolids3d(model, it)),
     ]);
-  }, [viewer, model, p.c, open, per]);
-  useEffect(() => void (per && viewer?.setSelection(sel)), [viewer, model, p.c, open, per, sel.join()]);
+  }, [viewer, model, p.c, open]);
+  useEffect(() => void viewer?.setSelection(sel), [viewer, model, p.c, open, sel.join()]);
   // Spodní lišta podle makety okna (R7): přiblížení a celá skříň i ve velkém 3D.
   useEffect(() => {
-    if (!viewer || p.win === undefined) return;
+    if (!viewer) return;
     const off = setMainView(p.win, {
       zoom: (k) => dolly(viewer, k),
       fit: () => frontView(viewer, p.s.model, p.s.model.cabinets[p.c.id] ?? p.c),
@@ -138,25 +117,24 @@ export function Editor3D(p: {
     p.s.changed('cursor');
     return off;
   }, [viewer, p.win, p.s, p.c.id]);
-  // Kamera na čelo skříně (zepředu zleva, mírně shora) při otevření a po prohození velikosti okna.
-  useEffect(() => void (viewer && frontView(viewer, model, p.c)), [viewer, p.main]);
+  // Kamera na čelo skříně (zepředu zleva, mírně shora) při otevření.
+  useEffect(() => void (viewer && frontView(viewer, model, p.c)), [viewer]);
   if (error) return <p class="hint">{error}</p>;
   return (
     <>
       <canvas
         ref={ref}
-        class={p.main ? 'cab-editor-main' : 'cab-editor-small cab-editor-3d-small'}
-        data-testid={p.main ? 'cab-editor-main-3d' : 'cab-editor-small-3d'}
+        class="cab-editor-main"
+        data-testid="cab-editor-main-3d"
         onContextMenu={(e) => e.preventDefault()}
-        title={p.main ? undefined : 'Klik = do velkého okna, tažení otáčí'}
-        {...(per ? pick : swap)}
+        {...pick}
       />
       <div class="cab-editor-open">
-        {p.main && has3d(p.s) && <RenderMode s={p.s} />}
+        {has3d(p.s) && <RenderMode s={p.s} />}
         <label class="check" title="Dvířka otevřená o 90° na straně pantu, zásuvky povysunuté">
           <input
             type="checkbox"
-            data-testid={p.main ? 'cab-3d-open' : 'cab-3d-open-small'}
+            data-testid="cab-3d-open"
             checked={open}
             onChange={(e) => setOpen(e.currentTarget.checked)}
           />

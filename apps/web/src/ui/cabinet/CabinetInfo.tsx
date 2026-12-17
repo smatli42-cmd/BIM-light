@@ -110,18 +110,15 @@ function CabinetCorpus({ s, c }: { s: Session; c: Cabinet }) {
   );
 }
 
-/** Vlastnosti jedné skříně (info box; editor skříně je má vpravo a seznam dílců dole – `parts` false). */
-export function OneCabinet(p: { s: Session; c: Cabinet; parts?: boolean; boards?: boolean }) {
-  const { s, c, parts = true, boards = true } = p;
+/** Vlastnosti jedné skříně v info boxu (editor skříně má vlastní panel). */
+function OneCabinet({ s, c }: { s: Session; c: Cabinet }) {
   const upd = (key: string, v: unknown) => s.run('cabinet.update', { cabinetId: c.id, [key]: v });
   return (
     <div data-testid="cabinet-sel">
       <Section title="Skříň">
-        {parts && (
-          <button data-testid="cabinet-open-editor" onClick={() => openCabinetEditor(s, c.id)}>
-            Upravit v editoru
-          </button>
-        )}
+        <button data-testid="cabinet-open-editor" onClick={() => openCabinetEditor(s, c.id)}>
+          Upravit v editoru
+        </button>
         <Txt label="Označení atypu" testid="cabinet-mark" value={c.mark} on={(v) => upd('mark', v)} />
         <Txt label="Název" testid="cabinet-name" value={c.name} on={(v) => upd('name', v)} />
         <FurnitureFacts s={s} id={c.id} mark={false} />
@@ -142,8 +139,8 @@ export function OneCabinet(p: { s: Session; c: Cabinet; parts?: boolean; boards?
       {c.corpus && <CabinetFillers s={s} c={c} />}
       <CabinetSlope s={s} c={c} />
       <CabinetRoles s={s} c={c} />
-      {boards && <CabinetBoards key={c.id} s={s} c={c} />}
-      {parts && <CabinetParts s={s} c={c} />}
+      <CabinetBoards key={c.id} s={s} c={c} />
+      <CabinetParts s={s} c={c} />
     </div>
   );
 }

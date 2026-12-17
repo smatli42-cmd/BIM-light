@@ -1,7 +1,7 @@
 // Plátno editoru skříně (navrh-editor-skrine 2.2, E1): čelo, svislý řez nebo půdorys skříně (vykreslení
 // editor-paint.ts); zvolený dílec je zvýrazněný.
-// Velké plátno: klik vybere část (session/cabinet-editor-pick.ts), kolečko přiblíží. Malé: klik ho prohodí
-// s velkým.
+// Velké plátno: klik vybere část (session/cabinet-editor-pick.ts), kolečko přiblíží. Malé je jen
+// obrázek.
 import { EDITOR_SCALE } from '@bim-light/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Viewport } from '../../canvas/viewport.ts';
@@ -10,7 +10,6 @@ import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
 import { resetAutoDimPick } from '../../session/cabinet-auto-dims.ts';
 import { resetDimTool } from '../../session/cabinet-dim-tool.ts';
 import { resetFaceTool } from '../../session/cabinet-face-tool.ts';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import type { DimMove } from './dim-drive.ts';
 import { DimInput } from './DimInput.tsx';
@@ -84,9 +83,8 @@ function attach(
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   resize();
-  // Pohyb kurzoru kresbu nemění (R7: číslo polohy ukazuje jen spodní lišta).
-  const still = flag('rozhrani-editory');
-  const off = s.subscribe((what) => !(still && what === 'cursor') && schedule());
+  // Pohyb kurzoru kresbu nemění (číslo polohy ukazuje jen spodní lišta).
+  const off = s.subscribe((what) => what !== 'cursor' && schedule());
   const offFont = onDrawingFontLoaded(schedule);
   const offKeys = main ? attachEditorKeys(canvas, s, id) : () => undefined;
   const offMouse = attachEditorInput(canvas, s, id, kind, main, v, ui, schedule);
@@ -107,13 +105,12 @@ function attach(
   };
 }
 
-/** Plátno jednoho pohledu editoru; malé (main = false) se klikem prohodí s velkým (`onSwap`). */
+/** Plátno jednoho pohledu editoru; malé (main = false) je jen obrázek v tlačítku (EditorThumb.tsx). */
 export function EditorCanvas(p: {
   s: Session;
   id: string;
   kind: EditorViewKind;
   main: boolean;
-  onSwap?: () => void;
   /** Jiné vykreslení téhož pohledu (velká kresba podle makety – stage-look.ts); chybí = kresba z jádra. */
   look?: Look;
   /** Pořadí okna, kterému spodní lišta řídí přiblížení (jen velká kresba podle makety, R7). */
@@ -144,8 +141,6 @@ export function EditorCanvas(p: {
       ref={ref}
       class={p.main ? 'drawing cab-editor-main' : 'drawing cab-editor-small'}
       data-testid={p.main ? 'cab-editor-main' : `cab-editor-small-${p.kind}`}
-      title={p.main ? undefined : 'Klik: prohodit s velkým pohledem'}
-      onClick={p.main ? undefined : p.onSwap}
       tabIndex={p.main ? 0 : -1}
       onContextMenu={(e) => e.preventDefault()}
     />

@@ -1,8 +1,7 @@
-// Rovina svislého řezu v editoru skříně podle schválené makety okna (R7 A, přepínač rozhrani-editory): řez,
+// Rovina svislého řezu v editoru skříně podle schválené makety okna (R7 A): řez,
 // který uživatel posunul v půdorysu, platí; jinak jde vybranou přihrádkou, aby ukázal její police (výchozí
 // střed skříně často řeže jen příčku). Nic se neukládá – ostatní části editoru dostanou skříň s touto rovinou.
 import { cabinetBox, laidSpaces, type Cabinet, type GridPath } from '@bim-light/core';
-import { flag } from '../flags.ts';
 import { pickedSpacesOf } from './cabinet-board.ts';
 
 /** Podíl šířky přihrádky: mimo střed, kde je spára mezi křídly dvířek. */
@@ -32,6 +31,5 @@ export function withCut(c: Cabinet, leaf: number): Cabinet {
   return hit;
 }
 
-/** Skříň, jak ji řeže editor: s přepínačem vybranou přihrádkou, jinak beze změny. */
-export const cutCabinet = (c: Cabinet, r7 = flag('rozhrani-editory')): Cabinet =>
-  r7 ? withCut(c, pickedLeaves(c)[0] ?? 0) : c;
+/** Skříň, jak ji řeže editor: vybranou přihrádkou, bez výběru první zleva. */
+export const cutCabinet = (c: Cabinet): Cabinet => withCut(c, pickedLeaves(c)[0] ?? 0);

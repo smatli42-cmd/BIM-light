@@ -1,7 +1,7 @@
 // Dolištování a sokl (připomínky uživatele 2026-12-11 / 5, 6): šířka lišty ve vlastnostech skříně v editoru,
 // ikona Dolištování dotáhne lištu ke stěně; u soklu není volba natočení.
 import { expect, test, type Page } from './base.ts';
-import { frontPoint, openFlag } from './nabytek-helpers.ts';
+import { frontPoint, group, openFlag, tool } from './nabytek-helpers.ts';
 
 const P = 'připomínka uživatele (skříně 2026-12-11)';
 
@@ -29,7 +29,8 @@ async function editor(page: Page) {
 
 test(`${P} 6: dolištování vlevo ve vlastnostech skříně; Dotáhnout ke stěně vpravo`, async ({ page }) => {
   await editor(page);
-  const left = page.getByTestId('cabinet-filler-left');
+  await group(page, 'listy');
+  const left = page.getByTestId('cp-filler-left');
   await left.fill('40');
   await left.press('Enter');
   await expect.poll(async () => (await boards(page)).find((b) => b.gen === 'filler-l')?.length).toBe(40);
@@ -42,7 +43,7 @@ test(`${P} 6: dolištování vlevo ve vlastnostech skříně; Dotáhnout ke stě
       path: { kind: 'line', start: { x: 1150, y: -500 }, end: { x: 1150, y: 1500 } },
     });
   });
-  await page.getByTestId('tb-fillers').click();
+  await tool(page, 'tb-fillers');
   await expect
     .poll(async () => (await boards(page)).find((b) => b.gen === 'filler-r')?.length ?? 0)
     .toBeGreaterThan(0);

@@ -349,11 +349,16 @@ Rozhraní UI2 (2026-11-25):
 - **Líc jádra** z info boxu zmizel (vzor ho nemá); zůstává v datech, pro AI a ve výběru v editoru typu.
 - Dvojitá šipka je jen u jedné vybrané stěny; u více vybraných převrací tlačítko v info boxu.
 
-### Revize rozhraní R7 A: společný rámeček editorů a panel skříně var. A (2026-12-17, `?flags=rozhrani-editory`)
+### Revize rozhraní R7 A: společný rámeček editorů a panel skříně var. A (2026-12-17, zapnuto natrvalo 2026-12-17)
 
 Kód `ui/kit/EditorHead.tsx` (`EditorHead`, `EditorFoot`), `ui/cabinet-panel/`, styly `editor-head.css`,
 `cabinet-panel.css`, `cabinet-fields.css`, `cabinet-pics.css`; ukázka `?ukazka=panel-skrine`; testy
-`ui/cabinet-panel/summary.test.ts`, `elevation.test.ts`, `e2e/rozhrani-editory.spec.ts`. Bez přepínače beze změny.
+`ui/cabinet-panel/summary.test.ts`, `elevation.test.ts`, `e2e/rozhrani-editory.spec.ts`. Přepínač
+`rozhrani-editory` po schválení uživatelem (2026-12-17) odstraněn, dosavadní editor skříně smazán.
+
+- Rozhodl Code (zapnutí): skupina Vzhled čel drží výběr přihrádky jako Vnitřek a Čela (poloha úchytky
+  a prosklení platí pro vybranou přihrádku); tažení po malém pohledu okna neprohodí (připomínka 2026-12-11 / 4);
+  editor okna má ve společném rámu velikost editoru typů a přepínač ⇄ dole uprostřed (Rozhodl Code 34).
 
 - Rozhodl Code: panel skříně je s R7 vlevo (23,4 rem, dělítkem až 60 rem), skupiny jako akordeon, otevřená vždy jedna; vybraný dílec
   ukáže dosavadní vlastnosti dílce s „‹ Zpět na skříň“.

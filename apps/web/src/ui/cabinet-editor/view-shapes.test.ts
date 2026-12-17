@@ -43,10 +43,9 @@ describe('velká kresba editoru skříně', () => {
     );
     pickSpaces(s, id, [[1]]);
     expect(pickedLeaves(c())).toEqual([1]);
-    expect(cutCabinet(c(), true).editorCut).toBeGreaterThan(500);
-    expect(cutCabinet(c(), false)).toBe(c());
+    expect(cutCabinet(c()).editorCut).toBeGreaterThan(500);
     run('cabinet.setEditorCut', { at: 100 });
-    expect(cutCabinet(c(), true)).toBe(c());
+    expect(cutCabinet(c())).toBe(c());
     pickSpaces(s, id, []);
   });
 
@@ -148,13 +147,18 @@ describe('velká kresba editoru skříně', () => {
     ).toBe(true);
   });
 
-  it(`${P}: Vnitřek a Čela vyberou první přihrádku, ostatní skupiny výběr zruší; klik otevře Čela`, () => {
+  it(`${P}: Vnitřek, Čela a Vzhled vyberou první přihrádku, ostatní skupiny výběr zruší; klik otevře Čela`, () => {
     const { s, id, c } = mock();
     expect(openGroupOf(id)).toBe('rozmery');
     setOpenGroup(s, c(), 'vnitrek');
     expect(pickedLeaves(c())).toEqual([0]);
     openGroupForPick(id);
     expect(openGroupOf(id)).toBe('vnitrek');
+    // Vzhled nastavuje úchytku vybrané přihrádky: výběr drží a klik do kresby ho nepřepne na Čela.
+    setOpenGroup(s, c(), 'vzhled');
+    expect(pickedLeaves(c())).toEqual([0]);
+    openGroupForPick(id);
+    expect(openGroupOf(id)).toBe('vzhled');
     setOpenGroup(s, c(), 'sokl');
     expect(pickedLeaves(c())).toEqual([]);
     openGroupForPick(id);

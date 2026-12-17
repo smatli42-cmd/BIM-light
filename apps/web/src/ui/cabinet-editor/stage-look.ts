@@ -1,4 +1,4 @@
-// Velká kresba editoru skříně podle schválené makety okna (R7 A, přepínač rozhrani-editory): skříň sama se
+// Velká kresba editoru skříně podle schválené makety okna (R7 A): skříň sama se
 // kreslí jako obrázek pod plátnem (EditorStage.tsx – stejné tvary jako v panelu), průhledné plátno nad ním drží
 // vstup a to, co patří k práci: výběr dílce, vlastní kóty, zámky, čáru řezu a pomůcky nástrojů.
 import { editorElementIds, userDims, viewMap, type Cabinet, type Model } from '@bim-light/core';
@@ -57,8 +57,10 @@ function paintHosted(
   kind: EditorViewKind,
 ) {
   const ids = new Set(editorElementIds(s.model, c.id).filter((id) => id !== c.id));
-  const d = ids.size ? drawingOf(s.model, c.id, kind) : null;
-  if (!d) return;
+  const d = drawingOf(s.model, c.id, kind);
+  // Počet prvků kresby z jádra (testy podle něj poznají vykreslený pohled a přibylý spotřebič).
+  ctx.canvas.dataset['primitives'] = String(d?.primitives.length ?? 0);
+  if (!d || !ids.size) return;
   const r: RenderContext = { ctx, v, pens: s.model.display.penTable, scale: d.scale, paper: s.paper };
   drawDrawing(r, { ...d, primitives: d.primitives.filter((p) => ids.has(p.source.elementId ?? '')) });
 }

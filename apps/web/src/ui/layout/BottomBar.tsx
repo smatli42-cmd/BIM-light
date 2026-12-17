@@ -78,7 +78,7 @@ function Status({ s }: { s: Session }) {
   );
 }
 
-/** Lišta podle toho, co je před uživatelem: výkres, nebo editor skříně (R7, přepínač rozhrani-editory). */
+/** Lišta podle toho, co je před uživatelem: výkres, nebo editor skříně (R7). */
 export function BottomBar({ s }: { s: Session }) {
   useSession(s);
   const c = editedCabinet(s);

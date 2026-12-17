@@ -1,5 +1,4 @@
-/* Editor atypu A1 (navrh-atyp-nabytek-2 3.4–3.6): nabídka nástroje Na plochu a výběr dílce u řídicí kóty. */
-.cab-face-menu,
+/* Editor atypu A1 (navrh-atyp-nabytek-2 3.4–3.6): výběr dílce u řídicí kóty. */
 .cab-dim-move {
   position: absolute;
   z-index: 20;
@@ -12,12 +11,6 @@
   border-radius: var(--r-sm);
   font-size: 0.8rem;
 }
-.cab-face-menu {
-  top: 100%;
-  left: 0;
-  min-width: 11rem;
-}
-.cab-face-menu button,
 .cab-dim-move button {
   padding: 0.25rem 0.45rem;
   background: none;
@@ -26,9 +19,7 @@
   text-align: left;
   cursor: pointer;
 }
-.cab-face-menu button:hover,
-.cab-dim-move button:hover,
-.cab-face-menu button[aria-checked='true'] {
+.cab-dim-move button:hover {
   border-color: var(--accent);
   background: var(--accent-soft);
 }

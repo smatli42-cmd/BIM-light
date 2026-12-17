@@ -70,7 +70,7 @@ export function EditorHead(p: EditorHeadProps) {
   );
 }
 
-/** Patička okenního editoru v rámečku R7 (přepínač rozhrani-editory): vpravo Hotovo, vlevo vedlejší akce. */
+/** Patička okenního editoru v rámečku R7: vpravo Hotovo, vlevo vedlejší akce. */
 export function EditorFoot(p: { start?: ComponentChildren; onDone: () => void; doneTestid: string }) {
   return (
     <footer class="dlg-foot edh-foot">

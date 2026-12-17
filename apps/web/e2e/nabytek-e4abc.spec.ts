@@ -3,7 +3,7 @@
 // Zpět), přidání kování z nabídky na levý klik a prosklení dvířek v panelu přihrádky.
 import { expect, test } from './base.ts';
 import { clickAt, run } from './helpers.ts';
-import { frontPoint, openFlag } from './nabytek-helpers.ts';
+import { expand, frontPoint, group, openFlag } from './nabytek-helpers.ts';
 
 async function wallPanel(page: Parameters<typeof openFlag>[0]) {
   await openFlag(page);
@@ -68,6 +68,8 @@ test('navrh-editor-skrine 7.2 body 2–3: věšáková lišta z nabídky Přidat
   const mid = await frontPoint(page, 400, 1000);
   await page.mouse.click(mid.x, mid.y);
   await page.keyboard.press('Tab');
+  await group(page, 'vzhled');
+  await expand(page, 'cp-look-more');
   const glazing = page.getByTestId('glazing-kind');
   await expect(glazing).toBeVisible();
   await glazing.selectOption('frame');

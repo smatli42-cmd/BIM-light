@@ -4,7 +4,7 @@
 // trouba vložená v editoru skříně je vidět v jeho kresbě a klik na ni vybere přihrádku s panelem Spotřebič.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, run } from './helpers.ts';
-import { frontPoint, openFlag } from './nabytek-helpers.ts';
+import { expand, frontPoint, group, openFlag } from './nabytek-helpers.ts';
 
 /** Vybere troubu ve scéně (leží ve skříňce pod pracovní deskou: Tab projde skříň → desku → troubu). */
 async function selectOven(page: Page) {
@@ -86,13 +86,20 @@ test('STAV-nabytek-spotrebice E1, E3: trouba vložená do přihrádky v editoru 
   const before = await count();
   const mid = await frontPoint(page, 500, 500);
   await page.mouse.click(mid.x, mid.y);
+  await group(page, 'vnitrek');
+  await expand(page, 'cp-space-more');
   await page.getByTestId('space-appliance-place').selectOption('tpl:oven');
   // Tělo, čelo, ovládací pás a madlo trouby přibudou do kresby čela editoru.
   await expect.poll(count).toBeGreaterThan(before + 3);
   await expect(page.getByTestId('space-appliance')).toContainText('T1');
   // Klik jinam a zpět na troubu: vybere její přihrádku a ukáže panel Spotřebič.
-  await page.keyboard.press('Escape');
-  await expect(page.getByTestId('space-appliance')).toHaveCount(0);
+  const box = (await main.boundingBox())!;
+  await page.mouse.click(box.x + 10, box.y + box.height - 10);
+  const pic = page.getByTestId('cab-editor-pic');
+  await expect(pic).toHaveAttribute('data-picked', '[]');
   await page.mouse.click(mid.x, mid.y);
+  await expect(pic).toHaveAttribute('data-picked', '[[]]');
+  await group(page, 'vnitrek');
+  await expand(page, 'cp-space-more');
   await expect(page.getByTestId('space-appliance')).toContainText('T1');
 });

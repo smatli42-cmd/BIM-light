@@ -38,12 +38,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     owner: 'postup-ci',
     until: '2026-12-31',
   },
-  {
-    name: 'rozhrani-editory',
-    description: 'revize rozhraní R7: společné záhlaví editorů a panel editoru skříně se skupinami a obrázky',
-    owner: 'revize-rozhrani',
-    until: '2026-12-31',
-  },
 ];
 
 export const FLAGS_PARAM = 'flags';

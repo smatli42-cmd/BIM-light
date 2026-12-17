@@ -14,7 +14,6 @@ import { attachBlockCanvas } from './block-canvas.ts';
 import { BlockInput, type BlockMode } from './block-input.ts';
 import { BlockDimEdit, BlockTracker, type DimEdit } from './BlockOverlays.tsx';
 import { TitleBlockHead, TitleBlockPanel } from './TitleBlockProps.tsx';
-import { flag } from '../../flags.ts';
 import { DraftEditButtons } from '../draft-edit/DraftEditButtons.tsx';
 
 interface ToolDef {
@@ -194,18 +193,12 @@ export function TitleBlockEditor(p: { s: Session; blockId: string; sheet: Sheet 
     if (menu) s.run('titleBlock.addField', { titleBlockId: blockId, field: key, at: menu.at });
     setMenu(null);
   };
-  const r7 = flag('rozhrani-editory');
   return (
     <>
-      {r7 && <TitleBlockHead s={s} blockId={blockId} done={p.done} />}
+      <TitleBlockHead s={s} blockId={blockId} done={p.done} />
       <div class="elev-body" data-testid="title-block-editor">
         <main class="workspace">
           <Tools s={s} input={input} pick={pick} />
-          {!r7 && (
-            <span class="view-label" data-testid="title-block-label">
-              Razítko · {s.model.titleBlocks[blockId]?.name ?? ''}
-            </span>
-          )}
           <canvas
             ref={ref}
             tabIndex={0}
@@ -230,7 +223,6 @@ export function TitleBlockEditor(p: { s: Session; blockId: string; sheet: Sheet 
           onNames={toggleNames}
           preview={preview}
           onPreview={onPreview}
-          done={p.done}
         />
       </div>
     </>

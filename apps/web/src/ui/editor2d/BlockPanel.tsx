@@ -1,7 +1,6 @@
 // Panel bloku vpravo v okně Editoru 2D (ED2): název, účel (zatím jen Symbol – ostatní přijdou s dalšími
 // etapami), jednotky, bod vložení číslem, počet položek a Hotovo / Zahodit. Každá změna = jeden příkaz.
 // Obrys dílce skříně (A3b): jen název, kontrola obrysu a Hotovo (bod vložení = roh dílce, mm modelu).
-import { flag } from '../../flags.ts';
 import {
   BLOCK_PURPOSE_NAMES,
   BLOCK_PURPOSES_READY,
@@ -13,7 +12,6 @@ import {
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { ProfileCheck } from './ProfileCheck.tsx';
-import { liveProfileCheck } from '../../session/profile-check.ts';
 
 const UNIT_NAMES: Record<(typeof BLOCK_UNITS)[number], string> = {
   paper: 'mm papíru (značka, symbol)',
@@ -78,35 +76,7 @@ function rename(s: Session, b: Block2D, name: string) {
   else s.run('block.update', { blockId: b.id, name });
 }
 
-/** Hotovo / Zahodit; u profilu s chybou obrysu navíc Zavřít bez použití (ED5). */
-function Done(p: { s: Session; b: Block2D; done: (ok: boolean, skip?: boolean) => void }) {
-  const bad = liveProfileCheck(p.s.model, p.b.id)?.ok === false;
-  return (
-    <div class="ed2-done">
-      <button class="primary" data-testid="editor2d-done" onClick={() => p.done(true)}>
-        Hotovo
-      </button>
-      {bad && (
-        <button
-          data-testid="editor2d-close-unused"
-          title="Uloží kresbu, profil zůstane v předchozím tvaru"
-          onClick={() => p.done(true, true)}
-        >
-          Zavřít bez použití
-        </button>
-      )}
-      <button
-        data-testid="editor2d-discard"
-        title="Vrátí blok do stavu při otevření okna"
-        onClick={() => p.done(false)}
-      >
-        Zahodit
-      </button>
-    </div>
-  );
-}
-
-export function BlockPanel(p: { s: Session; b: Block2D; done: (ok: boolean, skip?: boolean) => void }) {
+export function BlockPanel(p: { s: Session; b: Block2D }) {
   const { s, b } = p;
   const profile = b.purpose === 'profile';
   // Obrys dílce a dráha lišty (A3b): pracovní kresba dílce skříně – bez názvu, účelu, jednotek a bodu vložení.
@@ -138,7 +108,6 @@ export function BlockPanel(p: { s: Session; b: Block2D; done: (ok: boolean, skip
         Položek kresby: {items}. Kóty jsou jen pomůcka okna (netisknou se).
       </p>
       <ProfileCheck s={s} b={b} />
-      {!flag('rozhrani-editory') && <Done s={s} b={b} done={p.done} />}
     </aside>
   );
 }

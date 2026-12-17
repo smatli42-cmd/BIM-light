@@ -2,7 +2,7 @@
 // přepínačem e4e: tlačítko u vybraných skříní založí desku, klik do přesahu ji vybere, pole v info boxu.
 import { expect, test } from './base.ts';
 import { clickAt, clickPx, dragPx, px, run, temps } from './helpers.ts';
-import { frontPoint, openFlag } from './nabytek-helpers.ts';
+import { expand, frontPoint, group, openFlag } from './nabytek-helpers.ts';
 
 test('STAV-nabytek E4e 6: Pracovní deska z vybraných skříní, výběr v přesahu, tloušťka v info boxu', async ({
   page,
@@ -97,6 +97,8 @@ test('STAV-nabytek E4e náhled 3: poloha madla v editoru skříně – vodorovn�
   await expect.poll(async () => Number(await main.getAttribute('data-primitives'))).toBeGreaterThan(10);
   const door = await frontPoint(page, 500, 400);
   await page.mouse.click(door.x, door.y);
+  await group(page, 'vzhled');
+  await expand(page, 'cp-look-more');
   await expect(win.getByTestId('handle-place')).toBeVisible();
   await win.getByTestId('handle-orient').selectOption('horizontal');
   await win.getByTestId('handle-place-at').selectOption('top');

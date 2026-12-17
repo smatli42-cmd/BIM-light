@@ -15,7 +15,6 @@ import { NewBlockButton, SheetPreviewRow } from './BlockV3b.tsx';
 import { Button } from '../kit/Button.tsx';
 import { EditorHead } from '../kit/EditorHead.tsx';
 import { MenuItem } from '../kit/Menu.tsx';
-import { flag } from '../../flags.ts';
 
 /** Řádek Razítko v panelu výkresu: výběr a tlačítko Upravit. */
 export function SheetBlockRow(p: { s: Session; sh: Sheet; onEdit: (id: string) => void }) {
@@ -118,7 +117,7 @@ function actions(s: Session, blockId: string, done: () => void) {
   return { dup, del };
 }
 
-/** Záhlaví editoru razítka v rámečku R7 (přepínač rozhrani-editory): Další ▾ (duplikovat, smazat), Hotovo. */
+/** Záhlaví editoru razítka v rámečku R7: Další ▾ (duplikovat, smazat), Hotovo. */
 export function TitleBlockHead({ s, blockId, done }: { s: Session; blockId: string; done: () => void }) {
   const { dup, del } = actions(s, blockId, done);
   return (
@@ -129,34 +128,17 @@ export function TitleBlockHead({ s, blockId, done }: { s: Session; blockId: stri
       more={(close) => (
         <>
           <MenuItem label="Duplikovat" testid="title-block-duplicate" onClick={() => (close(), dup())} />
-          <MenuItem label="Smazat razítko" testid="title-block-delete" onClick={() => (close(), del())} />
+          <MenuItem
+            label="Smazat razítko"
+            class="danger"
+            testid="title-block-delete"
+            onClick={() => (close(), del())}
+          />
         </>
       )}
       onDone={done}
       doneTestid="title-block-done"
     />
-  );
-}
-
-function BlockActions({ s, blockId, done }: { s: Session; blockId: string; done: () => void }) {
-  if (flag('rozhrani-editory')) return null;
-  const { dup, del } = actions(s, blockId, done);
-  return (
-    <footer class="elev-props-section dlg-foot">
-      <div class="dlg-foot-start">
-        <Button testid="title-block-duplicate" onClick={dup}>
-          Duplikovat
-        </Button>
-        <Button kind="danger" testid="title-block-delete" onClick={del}>
-          Smazat razítko
-        </Button>
-      </div>
-      <div class="dlg-foot-end">
-        <Button kind="primary" testid="title-block-done" onClick={done}>
-          Hotovo
-        </Button>
-      </div>
-    </footer>
   );
 }
 
@@ -168,7 +150,6 @@ export function TitleBlockPanel(p: {
   onNames: (v: boolean) => void;
   preview: SheetFormat | null;
   onPreview: (f: SheetFormat | null) => void;
-  done: () => void;
 }) {
   const { s, blockId } = p;
   const b = s.model.titleBlocks[blockId];
@@ -203,7 +184,6 @@ export function TitleBlockPanel(p: {
           obrazovce).
         </p>
       </section>
-      <BlockActions s={s} blockId={blockId} done={p.done} />
     </aside>
   );
 }
