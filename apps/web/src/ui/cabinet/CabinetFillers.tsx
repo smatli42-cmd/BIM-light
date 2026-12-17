@@ -3,6 +3,7 @@
 import type { Cabinet, CabinetFillers as Fillers } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Num } from '../stair/StairFields.tsx';
+import { Button } from '../kit/Button.tsx';
 
 /** Dotáhnout dolištování podle okolí; hláška řekne, co se našlo. */
 export function fitFillers(s: Session, c: Cabinet) {
@@ -40,13 +41,13 @@ export function CabinetFillers({ s, c }: { s: Session; c: Cabinet }) {
           on={(v) => s.run('cabinet.setCorpus', { cabinetId: c.id, fillers: { [k]: Math.max(0, v) } })}
         />
       ))}
-      <button
-        data-testid="cabinet-fillers-fit"
+      <Button
+        testid="cabinet-fillers-fit"
         title="Lišty dotáhne ke stěně, sousední skříni a stropu (mezera do 300 mm)"
         onClick={() => fitFillers(s, c)}
       >
         Dotáhnout ke stěně a stropu
-      </button>
+      </Button>
     </fieldset>
   );
 }

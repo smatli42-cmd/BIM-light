@@ -180,7 +180,7 @@ export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; 
           <EditorSide s={s} c={c} main={main} set={setMain} />
         </main>
         {!suffix && (
-          <aside class="cab-editor-props" data-testid="cab-editor-props">
+          <aside class="cab-editor-props panel" data-testid="cab-editor-props">
             {intro ? <CabinetIntro s={s} f={intro} /> : <EditorProps s={s} c={c} />}
           </aside>
         )}

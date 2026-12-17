@@ -126,11 +126,14 @@
 .cab-editor-small {
   cursor: pointer;
 }
-.cab-editor-props {
+/* Pravý panel editoru skříně má vzhled panelu (.panel – sekce, pole, tlačítka R1; připomínka uživatele
+   2026-12-17), šířka a okraj zůstávají. */
+.cab-editor-props,
+.cab-editor-props.panel {
   width: 20rem;
   overflow: auto;
   border-left: 1px solid var(--line);
-  padding: 0.4rem;
+  padding: 0.4rem 0.8rem;
 }
 .cab-editor-parts {
   flex: none;

@@ -193,7 +193,7 @@ export function SheetProps(p: {
   const { s, sh, selected } = p;
   const d = sh.drawings.find((x) => x.id === selected);
   return (
-    <aside class="elev-props infobox" data-testid="sheet-props">
+    <aside class="elev-props infobox pi-props" data-testid="sheet-props">
       <div class="elev-props-head">{d ? 'Kresba na výkrese' : 'Výkres'}</div>
       {d && <DrawingSection s={s} sh={sh} d={d} />}
       <SheetSection s={s} sh={sh} onEditBlock={p.onEditBlock} />

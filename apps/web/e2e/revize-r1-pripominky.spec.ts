@@ -1,6 +1,8 @@
 // Etapa R1 revize rozhraní – připomínky uživatele 2026-12-17: Nastavení zobrazení jako tabulka v Excelu
 // (pruhované řádky, zamrzlý první sloupec), Organizátor ve velkém okně, popisky razítka v jednom řádku.
 import { expect, test, type Page } from './base.ts';
+import { clickAt, run } from './helpers.ts';
+import { openFlag } from './nabytek-helpers.ts';
 
 const bg = (page: Page, sel: string) =>
   page
@@ -59,4 +61,48 @@ test('připomínka uživatele 2026-12-17 / 3: razítko – popisky polí v jedno
     .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
   expect(Math.max(...heights)).toBeLessThan(30);
   await expect(props.locator('.dlg-foot .btn-danger')).toHaveCount(1);
+});
+
+test('připomínka uživatele 2026-12-17 / 9: editor skříně – sekce bez rámečku, pole na jedné mřížce, tlačítko R1', async ({
+  page,
+}) => {
+  await openFlag(page);
+  await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  await run(page, 'cabinet.create', {
+    storeyId,
+    point: { x: 0, y: 0 },
+    ...{ width: 1000, height: 2000, depth: 600, plinth: 80, doors: 2 },
+  });
+  await clickAt(page, 500, 300);
+  await page.getByTestId('cabinet-open-editor').click();
+  const props = page.getByTestId('cab-editor-props');
+  await expect(props).toBeVisible();
+  const toggle = props.locator('.ib-toggle').first();
+  expect(await toggle.evaluate((e) => getComputedStyle(e).borderTopWidth)).toBe('0px');
+  const left = async (id: string) => Math.round((await page.getByTestId(id).boundingBox())!.x);
+  expect(await left('cabinet-plinth')).toBe(await left('cabinet-width'));
+  await expect(page.getByTestId('cabinet-fillers-fit')).toHaveClass(/\bbtn\b/);
+});
+
+test('připomínka uživatele 2026-12-17 / 10: výkres – výběr razítka přes celou šířku, popisky okrajů v jednom řádku', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1700, height: 1000 });
+  await page.goto('./?ukazka=vykresy');
+  await page.waitForFunction(() => !!window.__bim);
+  await page.getByTestId('ct-sheets').click();
+  await page.getByTestId('sheet-row-S.01').dblclick();
+  const props = page.getByTestId('sheet-props');
+  const pw = (await props.boundingBox())!.width;
+  expect((await page.getByTestId('sheet-title-block').boundingBox())!.width).toBeGreaterThan(pw * 0.8);
+  const labels = await props
+    .locator('.pi-label')
+    .evaluateAll((els) =>
+      els.map((e) => [Math.round(e.getBoundingClientRect().height), e.scrollWidth - e.clientWidth]),
+    );
+  for (const [h, over] of labels) {
+    expect(h).toBeLessThan(30);
+    expect(over).toBeLessThanOrEqual(1);
+  }
 });

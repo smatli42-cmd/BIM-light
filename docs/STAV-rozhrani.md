@@ -20,6 +20,10 @@ a další krok jsou v `docs/STAV.md`.
   `.seg` vypadá stejně i mimo `.panel` (editor skříně: sokl, dvířka) – jen CSS, rozložení editoru beze změny
   (R7). Razítko: popisek 60 % šířky panelu bez zalomení, Smazat razítko nebezpečné v patičce. Organizátor ve
   velkém okně, nápověda o tažení v jednom řádku hlavičky (celá v bublině). Test `e2e/revize-r1-pripominky`.
+- **Druhé kolo připomínek 2026-12-17:** pravý panel editoru skříně má třídu `panel` (sekce šipka + text
+  bez rámečku, pole pod popiskem jako v info boxu, tlačítka R1), šířka beze změny – přeuspořádání panelu
+  přijde zvlášť. Panel výkresu: výběr razítka na vlastním řádku přes celou šířku, Upravit / Nové razítko pod
+  ním; popisky okrajů v jednom řádku (společná třída `pi-props` s panelem razítka).
 - Rozhodl Code: nabídka nápovědy `? ▾` zůstává do R2 (přesouvá se s horní lištou); šířka popisku pole
   `min(11rem, 42 %)`; zapnutý přepínač = světle modré pozadí `--accent-soft`; v Editoru typů na kartě Okna
   není patička Hotovo (okno má být stejně vysoké jako editor okna, Rozhodl Code 34); okno po otevření dostane

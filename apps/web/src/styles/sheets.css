@@ -38,15 +38,27 @@
   margin-top: 0.5rem;
 }
 
-/* Panel razítka (připomínka uživatele 2026-12-17, R1): popisek polí v jednom řádku, čísla stačí užší pole;
-   šířka panelu zůstává (plátno editoru razítka se nemění). */
-.elev-props.tb-props {
+/* Panel razítka a výkresu (připomínky uživatele 2026-12-17, R1): popisek polí v jednom řádku, čísla stačí
+   užší pole; šířka panelu zůstává (plátno editoru razítka se nemění). Výběr razítka má vlastní řádek přes
+   celou šířku, tlačítka Upravit / Nové razítko pod ním. */
+.elev-props.pi-props {
   --label-w: 60%;
 }
-.tb-props .pi-label {
+.pi-props .pi-label {
   white-space: nowrap;
 }
-.tb-props .dlg-foot {
+.pi-props .dlg-foot {
   padding: var(--gap-3) 0 0;
   flex-wrap: wrap;
+}
+.pi-block-pick select {
+  width: 100%;
+}
+.pi-block-pick .btn-row > .pi-subform {
+  flex-basis: 100%;
+}
+.pi-block-pick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-2);
 }

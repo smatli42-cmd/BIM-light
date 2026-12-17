@@ -25,20 +25,23 @@ export function SheetBlockRow(p: { s: Session; sh: Sheet; onEdit: (id: string) =
     if (id) p.onEdit(id);
   };
   return (
-    <>
-      <div class="pi-row">
-        <span class="pi-label">Razítko</span>
-        <select
-          data-testid="sheet-title-block"
-          value={sh.titleBlockId}
-          onChange={(e) => s.run('sheet.update', { sheetId: sh.id, titleBlockId: e.currentTarget.value })}
-        >
-          {titleBlockChoices(s.model).map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.name}
-            </option>
-          ))}
-        </select>
+    <div class="pi-block-pick">
+      <label class="pi-label" for={`sheet-block-${sh.id}`}>
+        Razítko
+      </label>
+      <select
+        id={`sheet-block-${sh.id}`}
+        data-testid="sheet-title-block"
+        value={sh.titleBlockId}
+        onChange={(e) => s.run('sheet.update', { sheetId: sh.id, titleBlockId: e.currentTarget.value })}
+      >
+        {titleBlockChoices(s.model).map((b) => (
+          <option key={b.id} value={b.id}>
+            {b.name}
+          </option>
+        ))}
+      </select>
+      <div class="btn-row">
         <Button
           testid="sheet-title-block-edit"
           title="Vestavěné razítko se nejdřív zkopíruje do vlastního razítka projektu"
@@ -46,9 +49,9 @@ export function SheetBlockRow(p: { s: Session; sh: Sheet; onEdit: (id: string) =
         >
           Upravit
         </Button>
+        <NewBlockButton s={s} sh={sh} onEdit={p.onEdit} />
       </div>
-      <NewBlockButton s={s} sh={sh} onEdit={p.onEdit} />
-    </>
+    </div>
   );
 }
 
@@ -143,7 +146,7 @@ export function TitleBlockPanel(p: {
   if (!b) return null;
   const upd: Upd = (patch) => s.run('titleBlock.update', { titleBlockId: blockId, ...patch });
   return (
-    <aside class="elev-props infobox tb-props" data-testid="title-block-props">
+    <aside class="elev-props infobox pi-props" data-testid="title-block-props">
       <div class="elev-props-head">Razítko</div>
       <section class="elev-props-section">
         <BlockSize b={b} upd={upd} />
