@@ -2,11 +2,12 @@
 // obsah, patička – vlevo vedlejší akce, vpravo Zrušit + hlavní tlačítko. Esc a klik mimo okno zavřou.
 // Malé = potvrzení, střední = Organizátor, šablony, verze; velké = Nastavení zobrazení, Editor typů.
 import type { ComponentChildren } from 'preact';
+import { useEffect, useRef } from 'preact/hooks';
 import { IconButton } from '../icons/Icon.tsx';
 
 export type DialogSize = 'sm' | 'md' | 'lg';
 
-export function Dialog(p: {
+interface DialogProps {
   title: string;
   testid: string;
   size?: DialogSize;
@@ -23,9 +24,26 @@ export function Dialog(p: {
   /** Klik mimo okno ho nezavře (rozpracovaný formulář). */
   modal?: boolean;
   children: ComponentChildren;
-}) {
+}
+
+/** Patička: vedlejší akce vlevo, Zrušit + hlavní vpravo. */
+function Foot(p: { start?: ComponentChildren; end?: ComponentChildren }) {
+  return (
+    <footer class="dlg-foot">
+      <div class="dlg-foot-start">{p.start}</div>
+      <div class="dlg-foot-end">{p.end}</div>
+    </footer>
+  );
+}
+
+export function Dialog(p: DialogProps) {
   const size = p.size ?? 'md';
   const foot = p.footStart || p.footEnd;
+  const box = useRef<HTMLDivElement>(null);
+  // Po otevření dostane okno fokus (není-li už uvnitř, např. v poli), aby Esc zavřel hned.
+  useEffect(() => {
+    if (box.current && !box.current.contains(document.activeElement)) box.current.focus();
+  }, []);
   return (
     <div
       class="dialog-back"
@@ -36,6 +54,8 @@ export function Dialog(p: {
     >
       <div
         class={`dialog dlg dlg-${size} panel${p.class ? ` ${p.class}` : ''}`}
+        ref={box}
+        tabIndex={-1}
         role="dialog"
         aria-label={p.title}
         data-testid={p.testid}
@@ -52,12 +72,7 @@ export function Dialog(p: {
           </span>
         </header>
         <div class="dlg-body">{p.children}</div>
-        {foot && (
-          <footer class="dlg-foot">
-            <div class="dlg-foot-start">{p.footStart}</div>
-            <div class="dlg-foot-end">{p.footEnd}</div>
-          </footer>
-        )}
+        {foot && <Foot start={p.footStart} end={p.footEnd} />}
       </div>
     </div>
   );

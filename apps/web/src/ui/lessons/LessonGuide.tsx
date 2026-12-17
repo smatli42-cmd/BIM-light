@@ -5,6 +5,7 @@ import { endLesson, goStep, runningLesson } from '../../lessons/runner.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { useSession } from '../use-session.ts';
+import { Button } from '../kit/Button.tsx';
 
 interface Box {
   readonly x: number;
@@ -77,13 +78,13 @@ export function LessonGuide({ s }: { s: Session }) {
         </div>
         <strong class="lesson-title">{step.title}</strong>
         <p>{step.text}</p>
-        <div class="dialog-actions">
-          <button disabled={run.step === 0} onClick={() => goStep(s, run.step - 1)}>
+        <div class="btn-row btn-row-end">
+          <Button disabled={run.step === 0} onClick={() => goStep(s, run.step - 1)}>
             Zpět
-          </button>
-          <button class="active" data-testid="lesson-next" onClick={() => goStep(s, run.step + 1)}>
+          </Button>
+          <Button kind="primary" testid="lesson-next" onClick={() => goStep(s, run.step + 1)}>
             {last ? 'Dokončit' : 'Další'}
-          </button>
+          </Button>
         </div>
       </div>
     </>

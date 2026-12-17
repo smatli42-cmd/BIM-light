@@ -3,6 +3,7 @@
 import { ScaleTool } from '../interaction/tools/commands/scale-tool.ts';
 import type { Session } from '../session/session.ts';
 import { IconButton } from './icons/Icon.tsx';
+import { Button } from './kit/Button.tsx';
 
 function ScaleFields({ s }: { s: Session }) {
   return (
@@ -59,11 +60,11 @@ export function ScaleDialog({ s }: { s: Session }) {
           Pak klikni výchozí bod – vzdálenosti od něj se změní v daném poměru. Tloušťky stěn a výšky
           zůstávají.
         </p>
-        <div class="dialog-actions">
-          <button onClick={cancel}>Zrušit</button>
-          <button class="active" data-testid="scale-ok" onClick={ok}>
+        <div class="btn-row btn-row-end">
+          <Button onClick={cancel}>Zrušit</Button>
+          <Button kind="primary" testid="scale-ok" onClick={ok}>
             Pokračovat
-          </button>
+          </Button>
         </div>
       </div>
     </div>

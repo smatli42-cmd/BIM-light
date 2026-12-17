@@ -210,8 +210,3 @@
 .panel .scale-row input[type='number'] {
   width: 11rem;
 }
-.dialog-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.8rem;
-}

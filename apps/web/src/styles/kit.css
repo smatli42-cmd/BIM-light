@@ -72,6 +72,10 @@
   align-items: center;
   gap: var(--gap-2);
 }
+/* Řádek tlačítek mimo kostru okna: hlavní akce vpravo (Zrušit, hlavní). */
+.btn-row-end {
+  justify-content: flex-end;
+}
 
 /* Nabídka: řádek = ikona · text · zkratka · ›; oddělovače a malé nadpisy skupin. Soubor, Nastavení,
    Nábytek, Zobrazení ⋯ i nabídka oka vrstvy vypadají stejně. */
@@ -182,6 +186,9 @@
   width: 94vw;
   height: 90vh;
   max-height: 90vh;
+}
+.dialog.dlg:focus {
+  outline: none;
 }
 .dlg-head {
   display: flex;

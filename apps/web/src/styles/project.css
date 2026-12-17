@@ -83,16 +83,6 @@
   flex-wrap: wrap;
   align-items: center;
 }
-.dialog-buttons {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.6rem;
-}
-.dialog-buttons button.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-}
 
 /* Převzít nastavení / Uložit do šablony (návrh šablon a pohledů 5, SP4): strom částí a položek. */
 .template-dialog:has(.standards-tree) {
@@ -193,10 +183,6 @@
 .standards-summary {
   margin: 0;
   font-weight: 600;
-}
-.dialog-buttons button:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 
 /* Nabídka Nábytek (připomínky uživatele 2026-12-11 / 1–3): rozbalí se pod tlačítkem, kategorie pod sebou. */

@@ -4,6 +4,7 @@
 // časem ho převezmou ostatní editory typů (stěny, desky, okna…).
 import { parseNumber } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
+import { Button } from '../kit/Button.tsx';
 
 export function IntroNumber(p: {
   label: string;
@@ -55,13 +56,13 @@ export function TypeIntro(p: {
       <h3>{p.title}</h3>
       <p class="muted">{p.note}</p>
       <div class="fields">{p.children}</div>
-      <div class="dialog-buttons">
-        <button data-testid={`${p.testid}-create`} class="primary" onClick={p.onCreate}>
-          Vytvořit
-        </button>
-        <button data-testid={`${p.testid}-cancel`} onClick={p.onCancel}>
+      <div class="btn-row btn-row-end">
+        <Button testid={`${p.testid}-cancel`} onClick={p.onCancel}>
           Zrušit
-        </button>
+        </Button>
+        <Button kind="primary" testid={`${p.testid}-create`} onClick={p.onCreate}>
+          Vytvořit
+        </Button>
       </div>
     </div>
   );
