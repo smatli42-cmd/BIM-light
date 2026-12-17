@@ -1,94 +1,185 @@
-// Malá schémata dlaždic panelu skříně R7 A (jako obrázky voleb v Archicadu): sokl, čelo přihrádky, pant,
-// úchytka a styl čela. Čára a výplň z proměnných motivu přes třídy (styles/cabinet-panel.css).
-import type { ComponentChildren } from 'preact';
+// Obrázky na dlaždicích voleb (schválená maketa var. A): sokl = svislý řez spodním předním rohem, pant =
+// půdorys rohu, čelo, styl a úchytka = pohled zepředu, spoj vlysů = detail rohu. Tloušťky desek, výška soklu
+// a vlysy jsou z nastavené skříně; modré je jen to, čím se volby liší.
+import type {
+  Cabinet,
+  CabinetHandleKind,
+  DoorHinge,
+  DoorOverlay,
+  FrameFrontSpec,
+  FrontJoint,
+  FrontStyleSpec,
+} from '@bim-light/core';
+import { DimH, DimV, Floor, L, Pic, R, type Px } from './draw.tsx';
+import { Face, Swing, TileHandle } from './face-pic.tsx';
 
-const W = 56;
-const H = 40;
+/** Šířka dlaždice v bodech (12 = 1 rem). */
+const W = 76;
+const SOLID: FrontStyleSpec = { kind: 'solid' };
 
-function Pic({ children }: { children: ComponentChildren }) {
-  return (
-    <svg class="cp-tpic" width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-      {children}
-    </svg>
+export type PlinthKind = 'none' | 'recessed' | 'flush';
+
+/** Sokl: svislý řez, čelo vlevo; `on` = vybraná volba ukáže kótu výšky. */
+export function PlinthPic({ c, kind, on }: { c: Cabinet; kind: PlinthKind; on: boolean }) {
+  const [h, k, x0, y0] = [66, 0.36, 16, 58];
+  const t = c.roles.carcass.thickness;
+  const td = c.roles.door.thickness;
+  const tp = c.roles.plinth.thickness;
+  // Malý i vysoký sokl se v detailu drží čitelné výšky.
+  const p = kind === 'none' ? 0 : Math.min(Math.max(c.corpus?.plinth || 80, 40), 120);
+  const [e, top] = [200, 190];
+  const part = (x: number, z1: number, w: number, dz: number, cls: string) => (
+    <R x={x0 + x * k} y={y0 - z1 * k} w={w * k} h={dz * k} c={cls} />
   );
-}
-
-/** Sokl zepředu a z boku: bez soklu, zapuštěný (ustoupí pod korpus), předsazený (v líci). */
-export function PlinthPic({ kind }: { kind: 'none' | 'recessed' | 'flush' }) {
-  const base = kind === 'none' ? 36 : 30;
   return (
-    <Pic>
-      <rect class="cp-body" x={12} y={4} width={32} height={base - 4} />
-      {kind === 'recessed' && <rect class="cp-plinth" x={16} y={30} width={28} height={6} />}
-      {kind === 'flush' && <rect class="cp-plinth" x={12} y={30} width={32} height={6} />}
-      <path class="cp-ground" d="M4 36.5H52" />
+    <Pic w={W} h={h}>
+      {part(td, top, e, top, 'd-bok')}
+      {part(td, p + t, e, t, 'd-cut')}
+      {part(0, top, td, top - p, 'd-cut2')}
+      {kind === 'recessed' && part(td, p, tp, p, 'd-hl')}
+      {kind === 'flush' && part(0, p, tp, p, 'd-hl')}
+      {kind === 'none' && <L x1={x0 + td * k} y1={y0} x2={x0 + e * k} y2={y0} c="d-hll" />}
+      <Floor w={W} y={y0} />
+      {p > 0 && on && <DimV a={y0 - p * k} b={y0} at={9} c="d-P" />}
     </Pic>
   );
 }
 
-/** Čelo přihrádky: otevřená (police), dvířka s pantem vlevo / vpravo, pár dvířek, zásuvky, výplň. */
-export function FrontPic({ kind }: { kind: string }) {
-  const [x0, x1, y0, y1] = [16, 40, 4, 36];
-  const ym = 20;
-  const marks: Record<string, string> = {
-    none: `M${x0} 14H${x1}M${x0} 25H${x1}`,
-    left: `M${x0} ${y0}L${x1} ${ym}L${x0} ${y1}`,
-    right: `M${x1} ${y0}L${x0} ${ym}L${x1} ${y1}`,
-    doors: `M28 ${y0}V${y1}M${x0} ${y0}L28 ${ym}L${x0} ${y1}M${x1} ${y0}L28 ${ym}L${x1} ${y1}`,
-    drawers: `M${x0} 15H${x1}M${x0} 25H${x1}M25 9.5H31M25 20H31M25 30.5H31`,
-    filler: '',
-  };
+/** Pant: půdorys rohu skříně, čelo dole. Naložený přes celý bok, polonaložený přes půl, vložený mezi boky. */
+export function HingePic({ c, kind }: { c: Cabinet; kind: DoorOverlay }) {
+  const [h, k, x0, y0] = [60, 0.62, 22, 46];
+  const s = c.roles.carcass.thickness;
+  const t = c.roles.door.thickness;
+  const part = (a: number, b: number, y: number, d: number, cls: string) => (
+    <R x={x0 + a * k} y={y0 - y * k} w={(b - a) * k} h={d * k} c={cls} />
+  );
   return (
-    <Pic>
-      <rect
-        class={kind === 'filler' ? 'cp-plinth' : 'cp-body'}
-        x={x0}
-        y={y0}
-        width={x1 - x0}
-        height={y1 - y0}
-      />
-      <path class="cp-mark" d={marks[kind] ?? ''} />
+    <Pic w={W} h={h}>
+      {part(0, s, 90, kind === 'inset' ? 90 : 90 - t, 'd-cut')}
+      {kind === 'full' && part(0, 110, t, t, 'd-hl')}
+      {kind === 'half' && part(-60, s / 2 - 1.5, t, t, 'd-cut2')}
+      {kind === 'half' && part(s / 2 + 1.5, 110, t, t, 'd-hl')}
+      {kind === 'inset' && part(s + 4, 110, t, t, 'd-hl')}
     </Pic>
   );
 }
 
-/** Pant – řez rohem skříně: čelo přes celý bok, přes polovinu, mezi boky. */
-export function OverlayPic({ kind }: { kind: 'full' | 'half' | 'inset' }) {
-  const fx = kind === 'full' ? 10 : kind === 'half' ? 14 : 18;
-  const fy = kind === 'inset' ? 10 : 6;
+export type FrontKind = 'none' | 'left' | 'right' | 'doors' | 'drawers' | 'filler';
+
+function Doors({ r, k, sides }: { r: Px; k: number; sides: readonly DoorHinge[] }) {
+  const gap = 1.6;
+  const w = (r.w - gap * (sides.length - 1)) / sides.length;
   return (
-    <Pic>
-      <rect class="cp-plinth" x={10} y={10} width={8} height={26} />
-      <rect class="cp-body" x={fx} y={fy} width={44 - fx} height={4} />
-    </Pic>
+    <>
+      {sides.map((hinge, i) => {
+        const d = { ...r, x: r.x + i * (w + gap), w };
+        return (
+          <g key={hinge}>
+            <Face r={d} style={SOLID} k={k} />
+            <Swing r={d} hinge={hinge} />
+            <TileHandle r={d} kind="bar" k={k} hinge={hinge} />
+          </g>
+        );
+      })}
+    </>
   );
 }
 
-/** Úchytka na dvířkách: bez, madlo, knoflík, lišta po horní hraně, tlačný otvírač. */
-export function HandlePic({ kind }: { kind: string }) {
-  const parts: Record<string, ComponentChildren> = {
-    none: null,
-    bar: <rect class="cp-fill" x={32} y={13} width={3} height={14} />,
-    knob: <circle class="cp-fill" cx={34} cy={20} r={2.5} />,
-    edge: <rect class="cp-fill" x={18} y={4} width={22} height={3} />,
-    push: <path class="cp-mark" d="M34 17V23M31 20H37" />,
-  };
+/** Druh čela přihrádky: otevřená s policemi, dvířka, pár dvířek, zásuvky, pevná výplň. */
+export function FrontKindPic({ kind }: { kind: FrontKind }) {
+  const r: Px = { x: 14, y: 5, w: 48, h: 48 };
+  const k = 0.1;
+  const gap = 1.6;
+  const dh = (r.h - 2 * gap) / 3;
   return (
-    <Pic>
-      <rect class="cp-body" x={18} y={4} width={22} height={32} />
-      {parts[kind]}
-    </Pic>
-  );
-}
-
-/** Styl čela: hladké, rámové (vlysy a výplň), rámové se sklem, celoskleněné. */
-export function StylePic({ kind }: { kind: 'solid' | 'frame' | 'glass' | 'frame-glass' }) {
-  return (
-    <Pic>
-      <rect class={kind === 'glass' ? 'cp-glass' : 'cp-body'} x={18} y={4} width={22} height={32} />
-      {kind.startsWith('frame') && (
-        <rect class={kind === 'frame-glass' ? 'cp-glass' : 'cp-body'} x={22} y={8} width={14} height={24} />
+    <Pic w={W} h={58}>
+      <R x={13} y={4} w={50} h={50} c="d-out" />
+      {kind === 'none' && (
+        <>
+          <R x={13} y={4} w={3} h={50} c="d-bd" />
+          <R x={60} y={4} w={3} h={50} c="d-bd" />
+          <R x={16} y={20} w={44} h={2.6} c="d-bd" />
+          <R x={16} y={36} w={44} h={2.6} c="d-bd" />
+        </>
       )}
+      {(kind === 'left' || kind === 'right') && <Doors r={r} k={k} sides={[kind]} />}
+      {kind === 'doors' && <Doors r={r} k={k} sides={['left', 'right']} />}
+      {kind === 'filler' && <Face r={r} style={SOLID} k={k} />}
+      {kind === 'drawers' &&
+        [0, 1, 2].map((i) => {
+          const d = { ...r, y: r.y + i * (dh + gap), h: dh };
+          return (
+            <g key={i}>
+              <Face r={d} style={SOLID} k={k} />
+              <TileHandle r={d} kind="bar" k={k} drawer />
+            </g>
+          );
+        })}
+    </Pic>
+  );
+}
+
+/** Styl čela: dvířka s vlysy, spojem a výplní podle stylu. */
+export const StylePic = ({ spec }: { spec: FrontStyleSpec }) => (
+  <Pic w={W} h={74}>
+    <Face r={{ x: 16, y: 4, w: 44, h: 66 }} style={spec} k={0.13} />
+  </Pic>
+);
+
+/** Úchytka: horní roh dvířek, úchytka modře (tlačný otvírač = místo, kam se zatlačí). */
+export function HandlePic({ kind }: { kind: CabinetHandleKind | 'none' }) {
+  const r: Px = { x: 10, y: 8, w: 64, h: 80 };
+  return (
+    <Pic w={W} h={50}>
+      <Face r={r} style={SOLID} k={0.25} />
+      {kind === 'push' && (
+        <>
+          <circle cx={56} cy={26} r={8} class="d-mal" />
+          <circle cx={56} cy={26} r={3.5} class="d-hlf" />
+        </>
+      )}
+      {kind !== 'none' && (
+        <TileHandle r={kind === 'edge' ? r : { ...r, w: 56 }} kind={kind} k={0.25} hinge="left" c="d-hlf" />
+      )}
+    </Pic>
+  );
+}
+
+/** Spoj vlysů v rohu rámu: pokos, nebo tupý na čep (čep čárkovaně). */
+export const JointPic = ({ joint }: { joint: FrontJoint }) => (
+  <Pic w={W} h={50}>
+    {joint === 'miter' ? (
+      <>
+        <path class="d-cut2" d="M8 8H90V26H26Z" />
+        <path class="d-cut2" d="M8 8L26 26V80H8Z" />
+        <L x1={8} y1={8} x2={26} y2={26} c="d-hll" />
+      </>
+    ) : (
+      <>
+        <R x={26} y={8} w={70} h={18} c="d-cut2" />
+        <R x={8} y={8} w={18} h={80} c="d-cut2" />
+        <L x1={26} y1={8} x2={26} y2={26} c="d-hll" />
+        <path class="d-hid2" d="M26 12H16V22H26" />
+      </>
+    )}
+  </Pic>
+);
+
+/** Dvířka s kótami svislých a vodorovných vlysů (Upravit styl). */
+export function StilesPic({ spec, w, h }: { spec: FrameFrontSpec; w: number; h: number }) {
+  const y = 8;
+  const dh = h - 34;
+  const dw = Math.round(dh * 0.78);
+  const x = (w - dw) / 2;
+  // Vzorová dvířka široká 450 mm.
+  const k = dw / 450;
+  const a = Math.min(Math.max(spec.stile * k, 3), dw * 0.3);
+  const b = Math.min(Math.max(spec.rail * k, 3), dh * 0.3);
+  return (
+    <Pic w={w} h={h} label="Dvířka s kótami vlysů">
+      <Face r={{ x, y, w: dw, h: dh }} style={spec} k={k} />
+      <DimH a={x} b={x + a} at={y + dh + 10} from={y + dh} text={spec.stile} c="d-S" />
+      <DimV a={y} b={y + b} at={x - 10} from={x} text={spec.rail} c="d-R" />
     </Pic>
   );
 }

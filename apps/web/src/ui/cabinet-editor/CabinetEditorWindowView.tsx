@@ -13,6 +13,7 @@ import { CabinetPanel } from '../cabinet-panel/CabinetPanel.tsx';
 import { flag } from '../../flags.ts';
 import { prunePicks } from '../../session/cabinet-board.ts';
 import { Icon } from '../icons/Icon.tsx';
+import { Splitter } from '../layout/Splitter.tsx';
 import { Toasts } from '../Overlays.tsx';
 import { EditorCanvas, type EditorViewKind } from './EditorCanvas.tsx';
 import { Editor3D } from './Editor3D.tsx';
@@ -146,37 +147,48 @@ export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; 
   prunePicks(c);
   const r7 = flag('rozhrani-editory');
   const props = !suffix && <PropsAside s={s} c={c} r7={r7} />;
+  const views = (
+    <main class="cab-editor-views" onMouseDown={() => activate(s, index)}>
+      <div class="cab-editor-big">
+        {!suffix && <EditorToolbar s={s} c={c} />}
+        <ViewTabs main={main} set={setMain} />
+        <div class="cab-editor-canvas">
+          <span class="view-label">
+            {LABEL[main]} · {c.mark}
+            {main !== '3d' && ' · 1:20'}
+          </span>
+          {main === '3d' ? <Editor3D s={s} c={c} main /> : <EditorCanvas s={s} id={id} kind={main} main />}
+        </div>
+      </div>
+      <EditorSide s={s} c={c} main={main} set={setMain} />
+    </main>
+  );
+  const foot = !suffix && (
+    <>
+      <PartsBar s={s} c={c} />
+      <Toasts s={s} />
+    </>
+  );
+  if (r7)
+    return (
+      <section class={`${p.cls} cab-r7`} data-testid={`window${suffix}`}>
+        {props}
+        {props && <Splitter panel="cabinet" dir={1} />}
+        <div class="cab-r7-main">
+          <CabinetEditorHead s={s} index={index} c={c} suffix={suffix} view={props ? LABEL[main] : null} />
+          <div class="cab-editor">{views}</div>
+          {foot}
+        </div>
+      </section>
+    );
   return (
     <section class={p.cls} data-testid={`window${suffix}`}>
-      {r7 ? (
-        <CabinetEditorHead s={s} index={index} c={c} suffix={suffix} />
-      ) : (
-        <EditorHead s={s} index={index} c={c} suffix={suffix} />
-      )}
-      <div class={`cab-editor${r7 ? ' cab-r7' : ''}`}>
-        {r7 && props}
-        <main class="cab-editor-views" onMouseDown={() => activate(s, index)}>
-          <div class="cab-editor-big">
-            {!suffix && <EditorToolbar s={s} c={c} />}
-            <ViewTabs main={main} set={setMain} />
-            <div class="cab-editor-canvas">
-              <span class="view-label">
-                {LABEL[main]} · {c.mark}
-                {main !== '3d' && ' · 1:20'}
-              </span>
-              {main === '3d' ? (
-                <Editor3D s={s} c={c} main />
-              ) : (
-                <EditorCanvas s={s} id={id} kind={main} main />
-              )}
-            </div>
-          </div>
-          <EditorSide s={s} c={c} main={main} set={setMain} />
-        </main>
-        {!r7 && props}
+      <EditorHead s={s} index={index} c={c} suffix={suffix} />
+      <div class="cab-editor">
+        {views}
+        {props}
       </div>
-      {!suffix && <PartsBar s={s} c={c} />}
-      {!suffix && <Toasts s={s} />}
+      {foot}
     </section>
   );
 }

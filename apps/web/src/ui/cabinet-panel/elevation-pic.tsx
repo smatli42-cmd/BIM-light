@@ -1,0 +1,174 @@
+// Skříň zepředu v obrázku panelu (schválená maketa var. A, draw.js): obrys, sokl a buď vnitřek bez dvířek
+// (`in`), nebo čela se stylem, úchytkami a značkou otevírání (`front`). Modré je jen to, co skupina mění.
+// Obdélníky dílců počítá elevation.ts z jádra; tady se jen převedou na body obrázku.
+import { R, L, type Px } from './draw.tsx';
+import { Face, PlacedHandle, Swing } from './face-pic.tsx';
+import type { ElevFront, Elevation, Rect } from './elevation.ts';
+
+/** Umístění skříně v obrázku: levý dolní roh a bodů na mm. */
+export interface Place {
+  readonly x: number;
+  readonly y: number;
+  readonly k: number;
+}
+
+/** Nejmenší tloušťka police a mezera mezi čely jedné přihrádky (body obrázku), ať se čáry neslijí. */
+const MIN_SHELF = 2.4;
+const MIN_GAP = 1.6;
+
+export const toPx = ({ x, y, k }: Place, r: Rect): Px => ({
+  x: x + r.x0 * k,
+  y: y - r.z1 * k,
+  w: (r.x1 - r.x0) * k,
+  h: (r.z1 - r.z0) * k,
+});
+
+/** Skříň vložená do obrázku s okraji [nahoře, vpravo, dole, vlevo]. */
+export function fitElevation(e: Elevation, w: number, h: number, pad: readonly number[]): Place {
+  const [t = 0, r = 0, b = 0, l = 0] = pad;
+  const k = Math.min((w - r - l) / e.w, (h - t - b) / e.h);
+  return { k, x: l + (w - r - l - e.w * k) / 2, y: h - b };
+}
+
+/** Čelo v bodech; sousední čela téže přihrádky od sebe odstoupí aspoň na čitelnou mezeru. */
+function frontPx(at: Place, f: ElevFront, all: readonly ElevFront[]): Px {
+  const r = toPx(at, f);
+  const near = (a: number, b: number) => {
+    const gap = (b - a) * at.k;
+    return gap > -0.1 && gap < MIN_GAP ? (MIN_GAP - gap) / 2 : 0;
+  };
+  const own = all.filter((o) => o !== f && o.space === f.space && f.space >= 0);
+  const cut = (of: (o: ElevFront) => number) => Math.max(0, ...own.map(of));
+  const same = (a: number, b: number) => Math.abs(a - b) < 1;
+  const left = cut((o) => (same(o.z0, f.z0) ? near(o.x1, f.x0) : 0));
+  const right = cut((o) => (same(o.z0, f.z0) ? near(f.x1, o.x0) : 0));
+  const up = cut((o) => (same(o.x0, f.x0) ? near(f.z1, o.z0) : 0));
+  const down = cut((o) => (same(o.x0, f.x0) ? near(o.z1, f.z0) : 0));
+  return { x: r.x + left, y: r.y + up, w: r.w - left - right, h: r.h - up - down };
+}
+
+function Shelves({ e, at, c }: { e: Elevation; at: Place; c: string }) {
+  return (
+    <>
+      {e.inside.map((s, i) => {
+        const r = toPx(at, s);
+        const h = Math.max(r.h, MIN_SHELF);
+        return <R key={i} {...r} y={r.y - (h - r.h) / 2} h={h} c={c} />;
+      })}
+    </>
+  );
+}
+
+function Rails({ e, at }: { e: Elevation; at: Place }) {
+  return (
+    <>
+      {e.rails.map((s, i) => {
+        const r = toPx(at, s);
+        const y = r.y + r.h / 2;
+        return <L key={i} x1={r.x} y1={y} x2={r.x + r.w} y2={y} c="d-rail" />;
+      })}
+    </>
+  );
+}
+
+/** Bez dvířek: desky, police, tyče; zásuvky jen čárkovaně. Vybraná přihrádka má podklad. */
+function Inside({ e, at, sel, hl }: { e: Elevation; at: Place; sel: number | null; hl: boolean }) {
+  const picked = sel === null ? undefined : e.spaces[sel];
+  return (
+    <>
+      {e.body.map((b, i) => (
+        <R key={i} {...toPx(at, b)} c="d-bd" />
+      ))}
+      {picked && <R {...toPx(at, picked)} c="d-pick" />}
+      <Shelves e={e} at={at} c={hl ? 'd-hl' : 'd-bd'} />
+      {e.spaces.flatMap((s, i) => {
+        const r = toPx(at, s);
+        return Array.from({ length: Math.max(0, s.drawers - 1) }, (_, j) => {
+          const y = r.y + (r.h * (j + 1)) / s.drawers;
+          return <L key={`${i}:${j}`} x1={r.x} y1={y} x2={r.x + r.w} y2={y} c="d-hid" />;
+        });
+      })}
+      <Rails e={e} at={at} />
+    </>
+  );
+}
+
+/** S čely: otevřená přihrádka ukáže police, vybraná přihrádka je modře. */
+function Fronts(p: { e: Elevation; at: Place; sel: number | null; hl: boolean; mark: boolean }) {
+  const { e, at, sel, hl } = p;
+  const picked = sel === null ? undefined : e.spaces[sel];
+  return (
+    <>
+      <Shelves e={e} at={at} c="d-bd" />
+      <Rails e={e} at={at} />
+      {e.fronts.map((f) => {
+        const r = frontPx(at, f, e.fronts);
+        return (
+          <g key={f.id}>
+            <Face r={r} style={f.style} k={at.k} on={hl && (sel === null || f.space === sel)} />
+            {p.mark && f.hinge && <Swing r={r} hinge={f.hinge} />}
+            {f.handle?.box && <PlacedHandle kind={f.handle.kind} r={toPx(at, f.handle.box)} k={at.k} />}
+          </g>
+        );
+      })}
+      {hl && picked?.open && <R {...toPx(at, picked.hit)} c="d-pick" />}
+    </>
+  );
+}
+
+/** Průhledné plochy přihrádek: klik nebo Enter vybere přihrádku. */
+function Hits({ e, at, pick }: { e: Elevation; at: Place; pick: (i: number) => void }) {
+  return (
+    <>
+      {e.spaces.map((s, i) => {
+        const r = toPx(at, s.hit);
+        return (
+          <rect
+            key={i}
+            class="d-hit"
+            data-testid={`cp-space-${i + 1}`}
+            x={r.x}
+            y={r.y}
+            width={Math.max(0, r.w)}
+            height={Math.max(0, r.h)}
+            role="button"
+            tabIndex={0}
+            aria-label={`Přihrádka ${i + 1}`}
+            onClick={() => pick(i)}
+            onKeyDown={(ev) => {
+              if (ev.key !== 'Enter' && ev.key !== ' ') return;
+              ev.preventDefault();
+              pick(i);
+            }}
+          />
+        );
+      })}
+    </>
+  );
+}
+
+export function ElevationBody(p: {
+  e: Elevation;
+  at: Place;
+  mode: 'in' | 'front';
+  /** Vybraná přihrádka; null = žádná. */
+  sel?: number | null;
+  /** Zvýraznit to, co skupina mění (police u Vnitřku, čela u Čel). */
+  hl?: boolean;
+  mark?: boolean;
+  pick?: (i: number) => void;
+}) {
+  const { e, at, sel = null, hl = false } = p;
+  return (
+    <>
+      <R {...toPx(at, { x0: 0, x1: e.w, z0: 0, z1: e.h })} c="d-out" />
+      {e.plinth && <R {...toPx(at, e.plinth)} c="d-bd" />}
+      {p.mode === 'in' ? (
+        <Inside e={e} at={at} sel={sel} hl={hl} />
+      ) : (
+        <Fronts e={e} at={at} sel={sel} hl={hl} mark={!!p.mark} />
+      )}
+      {p.pick && <Hits e={e} at={at} pick={p.pick} />}
+    </>
+  );
+}

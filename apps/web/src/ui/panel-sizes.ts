@@ -1,12 +1,12 @@
-// Šířky panelů D (info box) a F (Obsah) nastavené tažením dělítka (koncepce rozhraní, část 2).
+// Šířky panelů D (info box), F (Obsah) a panelu editoru skříně nastavené tažením dělítka (koncepce rozhraní, část 2).
 // Pamatují se v prohlížeči (pohodlí jednoho uživatele, ne data projektu) a platí přes proměnné CSS.
 // Šířka je v px při původní velikosti rozhraní; v CSS jde v rem, takže roste s velikostí rozhraní.
 // Čtení a zápis jen přes platform/stored.ts (základ 35a: verze a kontrola tvaru).
 import { finiteNumber, plainObject, readStored, writeStored, type StoredSpec } from '../platform/stored.ts';
 
-export type PanelName = 'infobox' | 'content';
+export type PanelName = 'infobox' | 'content' | 'cabinet';
 
-export const PANEL_DEFAULT: Record<PanelName, number> = { infobox: 270, content: 300 };
+export const PANEL_DEFAULT: Record<PanelName, number> = { infobox: 270, content: 300, cabinet: 234 };
 export const PANEL_MIN = 200;
 export const PANEL_MAX = 600;
 
@@ -26,6 +26,7 @@ export const PANELS_STORED: StoredSpec<Record<PanelName, number>> = {
     return {
       infobox: clampPanel(finiteNumber(o['infobox']) ?? PANEL_DEFAULT.infobox),
       content: clampPanel(finiteNumber(o['content']) ?? PANEL_DEFAULT.content),
+      cabinet: clampPanel(finiteNumber(o['cabinet']) ?? PANEL_DEFAULT.cabinet),
     };
   },
   migrate: { 0: (d) => d },
@@ -35,7 +36,7 @@ export function loadPanelSizes(): Record<PanelName, number> {
   return readStored(PANELS_STORED);
 }
 
-/** Nastaví šířku panelu (proměnná CSS --infobox-w / --content-w) a zapamatuje ji. */
+/** Nastaví šířku panelu (proměnná CSS --infobox-w / --content-w / --cabinet-w) a zapamatuje ji. */
 export function setPanelWidth(name: PanelName, w: number) {
   const sizes = loadPanelSizes();
   sizes[name] = clampPanel(w);

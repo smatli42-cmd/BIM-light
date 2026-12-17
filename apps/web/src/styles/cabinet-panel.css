@@ -1,170 +1,259 @@
-/* Panel editoru skříně R7 A (přepínač rozhrani-editory; příručka vzhledu 5–6): akordeon skupin bez rámečků
-   kolem všeho – řádek skupiny je oddělený jen čarou, otevřená skupina má podklad --surface-2. Dlaždice
-   a obrázky kreslí čarou --ink / --muted, výplně z --surface a --accent-soft. Jen proměnné z theme.css. */
-.cab-editor-props.cab-r7-panel {
-  width: 28rem;
+/* Panel editoru skříně R7 (přepínač rozhrani-editory) podle schválené makety var. A: záhlaví, „Změnit slovy“
+   a seznam skupin s malou skříní; rozměry makety v px / 12 = rem. Obrázky mají styly v cabinet-pics.css.
+   Pravidla začínají .cab-r7-panel, aby přebila obecná pole a tlačítka panelů (controls.css). */
+.window.cab-r7 {
+  flex-direction: row;
+}
+.cab-r7-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.panel.cab-editor-props.cab-r7-panel {
+  --pad: 1.25rem;
+  width: var(--cabinet-w, 23.4rem);
   flex: none;
   padding: 0;
+  overflow: hidden auto;
+  scrollbar-width: thin;
   border-left: 0;
-  border-right: 1px solid var(--line);
+  border-right: 1px solid var(--line-strong);
+  line-height: 1.35;
 }
-.cp-head {
-  display: flex;
-  align-items: center;
-  gap: var(--gap-2);
-  min-height: var(--h-lg);
-  padding: 0 var(--gap-2) 0 var(--gap-3);
+.cab-r7-panel .cp :is(h4, h5, p, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.cp-head strong {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--heading);
-}
-.cp-ask {
-  display: flex;
-  gap: var(--gap-1);
-  padding: 0 var(--gap-2) var(--gap-2) var(--gap-3);
-  border-bottom: 1px solid var(--line);
-}
-.cp-ask input {
-  flex: 1;
-  min-width: 0;
-  min-height: var(--h-sm);
-}
-.cp-group {
-  border-bottom: 1px solid var(--line);
-}
-.cp-group.open {
-  background: var(--surface-2);
-}
-.cp-row {
-  display: flex;
-  align-items: center;
-  gap: var(--gap-2);
-  width: 100%;
-  min-height: 4.4rem;
-  padding: var(--gap-1) var(--gap-2) var(--gap-1) var(--gap-3);
-  border: 0;
-  background: none;
-  color: var(--ink);
+.cab-r7-panel .cp-b {
+  color: inherit;
+  font: inherit;
   text-align: left;
   cursor: pointer;
 }
-.cp-row:hover {
-  background: var(--hover);
-}
-.cp-gicon {
-  flex: none;
-  width: 3rem;
-  height: 3rem;
-}
-.cp-row-text {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-}
-.cp-row-text strong {
-  color: var(--heading);
-}
-.cp-sum {
-  overflow: hidden;
-  color: var(--muted);
-  font-size: var(--fs-sm);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.cp-arrow {
-  color: var(--muted);
-}
-.cp-body-wrap,
-.cp-board {
-  display: grid;
-  gap: var(--gap-2);
-  padding: var(--gap-1) var(--gap-2) var(--gap-3) var(--gap-3);
-}
-.cp-board {
-  padding-top: var(--gap-2);
-}
-.cp-body-wrap .hint,
-.cp-label {
-  margin: 0;
-  color: var(--muted);
+
+.cab-r7-panel .cp .btn {
+  min-height: var(--h-sm);
+  border-radius: var(--r-sm);
+  box-shadow: none;
   font-size: var(--fs-sm);
 }
-.cp-label {
-  margin-top: var(--gap-1);
-  color: var(--ink);
-  font-weight: 600;
-}
-.cp-pic-box {
+
+/* Záhlaví a pole „Změnit slovy“. */
+.cab-r7-panel .cp-ph {
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--gap-2);
+  padding: var(--gap-2) var(--pad) 0;
 }
-.cp-pic {
-  max-width: 100%;
-  height: auto;
+.cab-r7-panel .cp-ph h4 {
+  min-width: 0;
+  color: var(--heading);
+  font-size: var(--fs-lg);
+  overflow-wrap: anywhere;
 }
-/* Obrázky: čára, plocha korpusu, sokl a lišty, sklo, kóta. */
-.cp-body,
-.cp-face-top,
-.cp-face-side,
-.cp-plinth,
-.cp-glass,
-.cp-space rect {
-  stroke: var(--ink);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
+.cab-r7-panel .cp-template {
+  gap: 0.6rem;
 }
-.cp-body,
-.cp-space rect {
-  fill: var(--paper);
+.cab-r7-panel .cp-template .cp-chev {
+  transform: rotate(90deg);
 }
-.cp-face-top {
-  fill: var(--surface-2);
-}
-.cp-face-side,
-.cp-plinth {
-  fill: var(--line-strong);
-}
-.cp-glass {
-  fill: var(--accent-soft);
-}
-.cp-mark,
-.cp-bars,
-.cp-ground {
+.cp-chev {
+  flex: none;
+  width: 0.83rem;
+  height: 0.83rem;
   fill: none;
   stroke: var(--muted);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
+  stroke-width: 1.6;
+  transition: transform 0.12s;
 }
-.cp-bars {
-  fill: var(--line-strong);
-  stroke: var(--ink);
+[aria-expanded='true'] > .cp-chev {
+  transform: rotate(90deg);
 }
-.cp-fill {
-  fill: var(--ink);
-}
-.cp-dim {
-  fill: var(--muted);
-  font-size: var(--fs-xs);
-}
-.cp-space {
-  cursor: pointer;
-}
-.cp-space:hover rect {
-  fill: var(--hover);
-}
-.cp-space.sel rect {
-  fill: var(--accent-soft);
-  stroke: var(--accent);
-}
-/* Dlaždice voleb: obrázek nad názvem, srovnané ve 2 nebo 3 sloupcích. */
-.cp-tiles {
+.cab-r7-panel .cp-ask {
   display: grid;
   gap: var(--gap-1);
+  padding: var(--gap-2) var(--pad) var(--gap-3);
+  border-bottom: 1px solid var(--line-strong);
+}
+.cab-r7-panel .cp-ask > label {
+  display: block;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.cp-aif {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+.cab-r7-panel .cp-aif textarea {
+  flex: 1 0 100%;
+  min-width: 0;
+  min-height: 0;
+  max-height: 7.5rem;
+  resize: none;
+  field-sizing: content;
+  padding: 0.58rem 0.75rem;
+  border-radius: var(--r-sm);
+  line-height: 1.35;
+}
+.cp-aif textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.cp-aif .btn {
+  margin-left: auto;
+}
+.cp:not(.wide) .cp-aif textarea:placeholder-shown:not(:focus) + .btn {
+  display: none;
+}
+.cp.wide .cp-aif {
+  flex-wrap: nowrap;
+}
+.cab-r7-panel .cp.wide .cp-aif textarea {
+  flex: 1;
+}
+
+/* Řádek skupiny: malá skříň, název a souhrn, šipka; otevřená skupina má podklad. */
+.cab-r7-panel .cp-gh {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) 0.83rem;
+  gap: var(--gap-2);
+  align-items: center;
+  width: 100%;
+  min-height: 4.34rem;
+  padding: 0.5rem var(--pad);
+  border: 0;
+  background: none;
+}
+.cab-r7-panel .cp-gh:hover {
+  background: var(--hover);
+}
+.cp-gt {
+  display: grid;
+}
+.cp-gt b {
+  color: var(--heading);
+  font-weight: 600;
+}
+.cp-gt small {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.cab-r7-panel .cp-acc > section {
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+}
+.cab-r7-panel .cp-acc > section:last-child {
+  border: 0;
+}
+.cab-r7-panel .cp-acc > .open {
+  background: var(--surface-2);
+}
+.cp-gb,
+.cp-page,
+.cp-moreb,
+.cp-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-3);
+  align-content: start;
+}
+.cp-gb {
+  padding: 0.17rem var(--pad) 1.5rem;
+}
+.cp-board {
+  padding: var(--gap-2) var(--pad) 1.5rem;
+}
+.cp-board > .btn-link {
+  justify-self: start;
+}
+
+/* Široký panel: seznam vlevo, skupina vpravo. */
+.cp-pages {
+  display: grid;
+  grid-template-columns: 17.8rem minmax(0, 1fr);
+}
+.cp-pages nav {
+  padding-block: 0.33rem;
+  border-right: 1px solid var(--line-strong);
+}
+.cab-r7-panel .cp-pages .cp-gh {
+  gap: 0.67rem;
+  min-height: 4.83rem;
+  padding-inline: 0.83rem;
+}
+.cab-r7-panel .cp-pages .cp-gh[aria-expanded='true'] {
+  background: var(--accent-soft);
+}
+.cp-pages .cp-gh > .cp-chev {
+  transform: none;
+}
+.cab-r7-panel .cp-page {
+  display: grid;
+  gap: var(--gap-3);
+  margin: 0;
+  padding: 1.08rem 1.17rem 1.5rem;
+}
+.cp-pt {
+  color: var(--heading);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+
+/* Obrázek skupiny, nadpis uvnitř skupiny, poznámky. */
+.cp-pic {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--field);
+}
+.cp-pic.bare {
+  border: 0;
+  background: none;
+}
+.cab-r7-panel .cp .cp-sub {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.67rem;
+  margin-bottom: -0.6rem;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.cp-sub small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+}
+.cp-cap,
+.cp-warn {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.cp-cap b {
+  color: var(--ink);
+}
+.cp-warn {
+  color: var(--warn);
+}
+
+/* Dlaždice voleb: kresba, název, vysvětlivka. */
+.cp-tiles {
+  display: grid;
+  gap: 0.5rem;
 }
 .cp-tiles.c3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -172,70 +261,38 @@
 .cp-tiles.c2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.cp-tile {
+.cab-r7-panel .cp-tile {
   display: grid;
   justify-items: center;
-  gap: 0.2rem;
+  align-content: start;
+  gap: 0.08rem;
   min-width: 0;
-  padding: var(--gap-1) 0.2rem;
-  border: 1px solid transparent;
+  padding: 0.33rem 0.17rem 0.58rem;
+  border: 1px solid var(--btn-line);
   border-radius: var(--r-sm);
-  background: none;
-  color: var(--ink);
-  font-size: var(--fs-sm);
-  cursor: pointer;
+  background: var(--btn);
+  line-height: 1.2;
+  text-align: center;
 }
-.cp-tile span {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.cab-r7-panel .cp-tile:hover {
+  background: var(--btn-hover);
 }
-.cp-tile:hover {
-  background: var(--hover);
-}
-.cp-tile[aria-pressed='true'] {
+.cab-r7-panel .cp-tile[aria-pressed='true'] {
   border-color: var(--accent);
   background: var(--accent-soft);
+  color: inherit;
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
-.cp-tpic {
-  width: 4.8rem;
-  height: auto;
+.cp-tn,
+.cp-ts {
+  max-width: 100%;
+  font-size: var(--fs-xs);
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
-.cp-step {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--gap-1);
+.cp-tn {
+  font-weight: 600;
 }
-.cp-step output {
-  min-width: 2.4rem;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-.cp-unit {
+.cp-ts {
   color: var(--muted);
-  font-size: var(--fs-sm);
-}
-.cp-body-wrap .field-row {
-  --label-w: 11rem;
-}
-.cp-mat {
-  display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr);
-  align-items: center;
-  gap: var(--gap-1);
-}
-.cp-swatch {
-  width: 2rem;
-  height: 2rem;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
-  background: var(--surface);
-}
-.cp-more-body {
-  margin-top: var(--gap-1);
-}
-.cp-details {
-  display: grid;
-  gap: var(--gap-1);
 }

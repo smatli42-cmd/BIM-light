@@ -1,51 +1,73 @@
-// Obrázek na řádku skupiny panelu skříně (příručka vzhledu 5: obrázek 3 × 3 rem vlevo od názvu).
-// Schéma skupiny: kvádr s kótou, sokl, police, dvířka, styl, úchytka, lišty, vzorek materiálu, ozubené kolo.
+// Malá skříň v hlavičce skupiny (schválená maketa var. A): pořád stejná, modrá je jen část, kterou skupina
+// mění. Obrys `d-mo`, měněná plocha `d-ma`, měněná čára `d-mal`.
+import type { ComponentChildren } from 'preact';
+import { Pic, R } from './draw.tsx';
 import type { GroupKey } from './summary.ts';
 
-const D: Record<GroupKey, readonly [string, string][]> = {
-  rozmery: [
-    ['cp-body', 'M10 14H30V40H10Z'],
-    ['cp-face-top', 'M10 14L16 8H36L30 14Z'],
-    ['cp-face-side', 'M30 14L36 8V34L30 40Z'],
-    ['cp-mark', 'M10 44H30M10 42V46M30 42V46'],
-  ],
-  sokl: [
-    ['cp-body', 'M10 6H38V36H10Z'],
-    ['cp-plinth', 'M13 36H38V42H13Z'],
-    ['cp-mark', 'M4 42.5H44'],
-  ],
-  vnitrek: [
-    ['cp-body', 'M10 6H38V42H10Z'],
-    ['cp-mark', 'M10 18H38M10 30H38M24 6V42'],
-  ],
-  cela: [
-    ['cp-body', 'M10 6H38V42H10Z'],
-    ['cp-mark', 'M24 6V42M10 6L24 24L10 42M38 6L24 24L38 42'],
-  ],
-  vzhled: [
-    ['cp-body', 'M14 6H34V42H14Z'],
-    ['cp-glass', 'M18 10H30V38H18Z'],
-  ],
-  listy: [
-    ['cp-body', 'M14 10H34V42H14Z'],
-    ['cp-plinth', 'M8 10H14V42H8ZM8 4H40V10H8Z'],
-  ],
-  mat: [
-    ['cp-body', 'M8 8H40V40H8Z'],
-    ['cp-mark', 'M8 16C16 12 26 20 40 14M8 26C18 22 28 30 40 24M8 36C16 32 28 38 40 34'],
-  ],
-  adv: [
-    ['cp-mark', 'M24 8V14M24 34V40M8 24H14M34 24H40M13 13L17 17M31 31L35 35M35 13L31 17M17 31L13 35'],
-    ['cp-body', 'M18 24A6 6 0 1 0 30 24A6 6 0 1 0 18 24Z'],
-  ],
+const A = 'd-ma';
+const AL = 'd-mal';
+const Box = () => <R x={5} y={4} w={26} h={28} c="d-mo" />;
+const P = ({ d, c = AL }: { d: string; c?: string }) => <path d={d} class={c} />;
+const Dot = ({ x, y }: { x: number; y: number }) => <circle cx={x} cy={y} r={3} class={A} />;
+
+const ICONS: Record<GroupKey, () => ComponentChildren> = {
+  rozmery: () => (
+    <>
+      <R x={8} y={4} w={24} h={22} c={AL} />
+      <P d="M8 31H32M8 29v4M32 29v4M4 4V26M2 4h4M2 26h4" />
+    </>
+  ),
+  sokl: () => (
+    <>
+      <Box />
+      <R x={7} y={27} w={22} h={5} c={A} />
+    </>
+  ),
+  vnitrek: () => (
+    <>
+      <Box />
+      <P d="M18 4V32M18 13H31M18 22H31M5 18H18" />
+    </>
+  ),
+  cela: () => (
+    <>
+      <Box />
+      <R x={6.5} y={5.5} w={11} h={25} c={A} />
+      <R x={19} y={5.5} w={10.5} h={25} c={A} />
+    </>
+  ),
+  vzhled: () => (
+    <>
+      <Box />
+      <R x={6.5} y={5.5} w={23} h={25} c={A} />
+      <R x={11} y={10} w={14} h={16} c={AL} />
+    </>
+  ),
+  listy: () => (
+    <>
+      <R x={9} y={8} w={22} h={24} c="d-mo" />
+      <R x={4} y={4} w={5} h={28} c={A} />
+      <R x={9} y={4} w={22} h={4} c={A} />
+    </>
+  ),
+  mat: () => (
+    <>
+      <Box />
+      <P d="M5 16L17 4M5 24L25 4M5 32L31 6M13 32L31 14M21 32L31 22" />
+    </>
+  ),
+  adv: () => (
+    <>
+      <P d="M6 10H30M6 18H30M6 26H30" c="d-mo" />
+      <Dot x={13} y={10} />
+      <Dot x={23} y={18} />
+      <Dot x={11} y={26} />
+    </>
+  ),
 };
 
-export function GroupIcon({ g }: { g: GroupKey }) {
-  return (
-    <svg class="cp-gicon" viewBox="0 0 48 48" aria-hidden="true">
-      {D[g].map(([cls, d], i) => (
-        <path key={i} class={cls} d={d} />
-      ))}
-    </svg>
-  );
-}
+export const GroupIcon = ({ g }: { g: GroupKey }) => (
+  <Pic w={36} h={36} class="cp-mini">
+    {ICONS[g]()}
+  </Pic>
+);

@@ -1,0 +1,126 @@
+// Skříň zepředu pro obrázky panelu: obdélníky dílců z jádra (boards, laidSpaces, cabinetHandles,
+// cabinetRails, frontStyleOf) v mm lokální soustavy skříně – tytéž dílce jako ve výkresu a ve výpisu, nic se
+// nekreslí od ruky. Čistá funkce, testuje ji vitest; čáry a barvy dává elevation-pic.tsx.
+import {
+  boardBox,
+  cabinetBox,
+  cabinetHandles,
+  cabinetRails,
+  frontSpacePath,
+  frontStyleOf,
+  isFront,
+  laidSpaces,
+  type Board,
+  type Cabinet,
+  type CabinetHandleKind,
+  type DoorHinge,
+  type FrontStyleSpec,
+  type Model,
+} from '@bim-light/core';
+
+/** Obdélník v pohledu zepředu (mm, z nahoru). */
+export interface Rect {
+  readonly x0: number;
+  readonly x1: number;
+  readonly z0: number;
+  readonly z1: number;
+}
+
+export interface ElevFront extends Rect {
+  readonly id: string;
+  /** Pořadí přihrádky, které čelo patří; −1 = nezávislé čelo nebo ruční dílec. */
+  readonly space: number;
+  /** Dvířka: strana závěsu; čelo zásuvky a výplň nemají. */
+  readonly hinge?: DoorHinge;
+  readonly drawer: boolean;
+  readonly style: FrontStyleSpec;
+  readonly handle?: { readonly kind: CabinetHandleKind; readonly box: Rect | null };
+}
+
+export interface ElevSpace extends Rect {
+  readonly open: boolean;
+  /** Plocha pro klik: čela přihrádky, u otevřené její světlost. */
+  readonly hit: Rect;
+  /** Počet zásuvek (0 = přihrádka bez zásuvek). */
+  readonly drawers: number;
+}
+
+export interface Elevation {
+  readonly w: number;
+  readonly h: number;
+  readonly d: number;
+  readonly plinth: Rect | null;
+  /** Boky, dno, strop a ruční dílce. */
+  readonly body: readonly Rect[];
+  /** Příčky, pevné a stavitelné police. */
+  readonly inside: readonly Rect[];
+  readonly rails: readonly Rect[];
+  readonly fronts: readonly ElevFront[];
+  readonly spaces: readonly ElevSpace[];
+}
+
+type Box = { x: number; z: number; dx: number; dz: number };
+const rect = (k: Box): Rect => ({ x0: k.x, x1: k.x + k.dx, z0: k.z, z1: k.z + k.dz });
+
+const union = (rs: readonly Rect[]): Rect => ({
+  x0: Math.min(...rs.map((r) => r.x0)),
+  x1: Math.max(...rs.map((r) => r.x1)),
+  z0: Math.min(...rs.map((r) => r.z0)),
+  z1: Math.max(...rs.map((r) => r.z1)),
+});
+
+/** Dílce, které v pohledu zepředu nejsou vidět nebo mají vlastní kresbu. */
+const HIDDEN = new Set(['back', 'drawerBox', 'plinth', 'filler', 'door', 'drawerFront']);
+const isInside = (b: Board) =>
+  b.role === 'shelfFixed' || b.role === 'shelfAdjustable' || !!b.gen?.startsWith('bar:');
+/** Čelo v kresbě: dvířka, čelo zásuvky a pevná výplň (lišty dolištování mají vlastní kresbu). */
+const isFace = (b: Board) => isFront(b) || (b.role === 'filler' && /^(front|face):/.test(b.gen ?? ''));
+
+function frontsOf(model: Model, c: Cabinet, keys: readonly string[]): ElevFront[] {
+  const handles = new Map(cabinetHandles(c).map((h) => [h.frontId, h]));
+  return c.boards.filter(isFace).map((b) => {
+    const path = frontSpacePath(b);
+    const h = handles.get(b.id);
+    return {
+      ...rect(boardBox(b)),
+      id: b.id,
+      space: path ? keys.indexOf(path.join('.')) : -1,
+      ...(b.role === 'door' && { hinge: b.hinge ?? 'left' }),
+      drawer: b.role === 'drawerFront',
+      style: frontStyleOf(model, c, b) ?? { kind: 'solid' },
+      ...(h && { handle: { kind: h.kind, box: h.box && rect(h.box) } }),
+    };
+  });
+}
+
+/** Skříň zepředu v mm; přihrádky jsou ve stejném pořadí jako `leavesOf`. */
+export function cabinetElevation(model: Model, c: Cabinet): Elevation {
+  const lay = laidSpaces(c);
+  const fronts = frontsOf(
+    model,
+    c,
+    lay.spaces.map((x) => x.path.join('.')),
+  );
+  const box = cabinetBox(c);
+  const plinth = c.boards.find((b) => b.role === 'plinth');
+  const of = (f: (b: Board) => boolean) => c.boards.filter(f).map((b) => rect(boardBox(b)));
+  return {
+    w: c.corpus?.width ?? box.dx,
+    h: c.corpus?.height ?? box.dz,
+    d: c.corpus?.depth ?? box.dy,
+    plinth: plinth ? rect(boardBox(plinth)) : null,
+    body: of((b) => !HIDDEN.has(b.role) && !isInside(b)),
+    inside: of(isInside),
+    rails: cabinetRails(c).map((r) => rect(r.box)),
+    fronts,
+    spaces: lay.spaces.map(({ rect: r, panel }, i) => {
+      const own = fronts.filter((f) => f.space === i);
+      return {
+        ...r,
+        open: !own.length,
+        hit: own.length ? union(own) : r,
+        drawers: panel.front === 'drawers' ? own.length : 0,
+      };
+    }),
+  };
+}

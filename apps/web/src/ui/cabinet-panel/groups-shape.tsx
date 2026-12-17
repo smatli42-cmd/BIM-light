@@ -1,15 +1,17 @@
-// Skupiny panelu skříně R7 A: Rozměry (axonometrie a tři pole), Sokl (tři dlaždice a výška), Vnitřek
-// (přihrádky vedle sebe, police, šatní tyč). Vše volá příkazy jádra; víc kroků = jeden krok Zpět.
+// Skupiny panelu skříně: Rozměry (šikmý pohled se třemi kótami a tři pole), Sokl (tři dlaždice a výška),
+// Vnitřek (přihrádky vedle sebe, police, šatní tyč) podle schválené makety var. A. Vše volá příkazy jádra;
+// víc kroků = jeden krok Zpět.
 import { spacesOf, type Cabinet } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
-import { Hint, NumRow, Step, Tiles } from './fields.tsx';
-import { AxonPic, FrontPic } from './pics-cabinet.tsx';
-import { PlinthPic } from './pics-tiles.tsx';
-import { columnsStep, insideName, leavesOf, type Leaf } from './summary.ts';
+import { Cap, Check, Num, Step, Tiles } from './fields.tsx';
+import { SpacePicker, useLeaf } from './groups-fronts.tsx';
+import { AxonPic } from './pics-cabinet.tsx';
+import { PlinthPic, type PlinthKind } from './pics-tiles.tsx';
+import { columnsShown, columnsStep } from './summary.ts';
 import type { PanelCtx } from './CabinetPanel.tsx';
 
 const NO_CORPUS =
-  'Skříň nemá korpus z parametrů – rozměry mají její dílce (Podrobnosti, výběr dílce v kresbě).';
+  'Skříň nemá korpus z parametrů. Rozměry mají její dílce – vyber dílec v kresbě, nebo začni šablonou.';
 
 const corpus = (s: Session, c: Cabinet, p: Record<string, unknown>) =>
   s.run('cabinet.setCorpus', { cabinetId: c.id, ...p });
@@ -19,53 +21,74 @@ export function Dims({ ctx }: { ctx: PanelCtx }) {
   const k = c.corpus;
   return (
     <>
-      <div class="cp-pic-box">
-        <AxonPic c={c} />
+      <div class="cp-pic">
+        <AxonPic m={s.model} c={c} w={ctx.w} h={ctx.wide ? 220 : 190} />
       </div>
       {k ? (
         <>
-          <NumRow label="Šířka" testid="cp-width" value={k.width} on={(width) => corpus(s, c, { width })} />
-          <NumRow
-            label="Výška"
-            testid="cp-height"
-            value={k.height}
-            on={(height) => corpus(s, c, { height })}
-          />
-          <NumRow label="Hloubka" testid="cp-depth" value={k.depth} on={(depth) => corpus(s, c, { depth })} />
-          <Hint>Výška je včetně soklu; hloubka bez čel.</Hint>
+          <div class="cp-row3">
+            <Num
+              label="Šířka"
+              testid="cp-width"
+              dim="W"
+              value={k.width}
+              on={(width) => corpus(s, c, { width })}
+            />
+            <Num
+              label="Výška"
+              testid="cp-height"
+              dim="H"
+              value={k.height}
+              on={(height) => corpus(s, c, { height })}
+            />
+            <Num
+              label="Hloubka"
+              testid="cp-depth"
+              dim="D"
+              value={k.depth}
+              on={(depth) => corpus(s, c, { depth })}
+            />
+          </div>
+          <Cap>Hloubka je i s dvířky, výška i se soklem. Lišty se nepočítají.</Cap>
         </>
       ) : (
-        <Hint>{NO_CORPUS}</Hint>
+        <Cap>{NO_CORPUS}</Cap>
       )}
     </>
   );
 }
 
-type PlinthKind = 'none' | 'recessed' | 'flush';
+const PLINTHS: readonly (readonly [PlinthKind, string, string])[] = [
+  ['none', 'Bez soklu', 'dno na zemi'],
+  ['recessed', 'Zapuš­těný', 'za dvířky'],
+  ['flush', 'Před­sazený', 'v líci dvířek'],
+];
+const DEFAULT_PLINTH = 80;
 
 export function Plinth({ ctx }: { ctx: PanelCtx }) {
   const { s, c } = ctx;
   const k = c.corpus;
-  if (!k) return <Hint>{NO_CORPUS}</Hint>;
+  if (!k) return <Cap>{NO_CORPUS}</Cap>;
   const kind: PlinthKind = k.plinth > 0 ? (k.plinthStyle ?? 'recessed') : 'none';
   const set = (v: PlinthKind) =>
     v === 'none'
       ? corpus(s, c, { plinth: 0 })
-      : corpus(s, c, { plinth: k.plinth > 0 ? k.plinth : 80, plinthStyle: v });
-  const items = (
-    [
-      ['none', 'Bez soklu', 'Korpus stojí přímo na podlaze'],
-      ['recessed', 'Zapuštěný', 'Sokl ustoupí pod korpus (prostor na špičky)'],
-      ['flush', 'Předsazený', 'Sokl v líci korpusu'],
-    ] as const
-  ).map(([v, name, note]) => ({ v, name, note, pic: <PlinthPic kind={v} /> }));
+      : corpus(s, c, { plinth: k.plinth > 0 ? k.plinth : DEFAULT_PLINTH, plinthStyle: v });
+  const items = PLINTHS.map(([v, name, note]) => ({
+    v,
+    name,
+    note,
+    pic: <PlinthPic c={c} kind={v} on={v === kind} />,
+  }));
   return (
     <>
-      <Tiles testid="cp-plinth" value={kind} items={items} on={set} />
+      <Tiles testid="cp-plinth" label="Druh soklu" value={kind} items={items} on={set} />
       {k.plinth > 0 && (
-        <NumRow
+        <Num
           label="Výška soklu"
           testid="cp-plinth-h"
+          dim="P"
+          line
           value={k.plinth}
           on={(plinth) => corpus(s, c, { plinth })}
         />
@@ -85,60 +108,51 @@ export function setColumns(s: Session, c: Cabinet, n: number) {
 }
 
 /** Police a šatní tyč vybrané přihrádky; u zásuvek jen odkaz na skupinu Čela. */
-function LeafFields({ leaf, set }: { leaf: Leaf; set: (p: Record<string, unknown>) => void }) {
+function LeafFields({ ctx }: { ctx: PanelCtx }) {
+  const { leaf, set } = useLeaf(ctx);
+  if (!leaf) return null;
+  const n = ctx.sel + 1;
   if (leaf.panel.front === 'drawers')
-    return <Hint>{`Přihrádka má ${insideName(leaf.panel)} – počet je ve skupině Čela.`}</Hint>;
+    return (
+      <Cap>V přihrádce {n} jsou zásuvky, police se do ní nedávají. Počet zásuvek je ve skupině Čela.</Cap>
+    );
   return (
     <>
       <Step
-        label="Polic v přihrádce"
+        label={`Polic v přihrádce ${n}`}
         testid="cp-shelves"
         value={leaf.panel.shelves}
         min={0}
         max={8}
         on={(shelves) => set({ shelves })}
       />
-      <label class="field-row">
-        <span>Šatní tyč</span>
-        <input
-          type="checkbox"
-          data-testid="cp-rail"
-          checked={!!leaf.panel.rails?.length}
-          onChange={(e) => set({ rail: e.currentTarget.checked })}
-        />
-      </label>
+      <Check
+        label={`Šatní tyč v přihrádce ${n}`}
+        testid="cp-rail"
+        on={!!leaf.panel.rails?.length}
+        set={(rail) => set({ rail })}
+      />
     </>
   );
 }
 
 export function Inside({ ctx }: { ctx: PanelCtx }) {
-  const { s, c, sel, pick } = ctx;
-  const all = leavesOf(c);
-  const leaf = all[sel];
-  const cols = columnsStep(c);
-  const set = (p: Record<string, unknown>) =>
-    leaf && s.run('cabinet.setSpace', { cabinetId: c.id, path: leaf.path, ...p });
+  const { s, c } = ctx;
+  const fixed = columnsStep(c) === null;
   return (
     <>
-      <div class="cp-pic-box">
-        <FrontPic c={c} mode="in" sel={sel} pick={pick} />
-      </div>
-      <Hint>
-        {all.length > 1
-          ? `Vybraná je přihrádka ${sel + 1} z ${all.length} – jinou vyberte klikem do obrázku.`
-          : 'Skříň má jednu přihrádku.'}
-      </Hint>
+      <SpacePicker ctx={ctx} mode="in" />
       <Step
         label="Přihrádek vedle sebe"
         testid="cp-columns"
-        value={cols ?? all.length}
+        value={columnsShown(c)}
         min={1}
         max={6}
-        disabled={cols === null}
-        note={cols === null ? 'Přihrádky se liší – jejich počet změňte v liště nad kresbou' : undefined}
+        disabled={fixed}
+        note={fixed ? 'Přihrádky se liší – jejich počet změň nástroji nad kresbou' : undefined}
         on={(n) => setColumns(s, c, n)}
       />
-      {leaf && <LeafFields leaf={leaf} set={set} />}
+      <LeafFields ctx={ctx} />
     </>
   );
 }

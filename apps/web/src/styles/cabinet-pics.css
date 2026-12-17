@@ -1,0 +1,168 @@
+/* Obrázky panelu skříně (R7, schválená maketa var. A): tři váhy čar a jedna barva (akcent) pro to, co se
+   právě nastavuje. Všechno míchané z --ink, --accent a --field, takže platí ve světlém i tmavém vzhledu. */
+.cp-dr {
+  --dk: color-mix(in srgb, var(--ink) 82%, var(--field));
+  --ds: color-mix(in srgb, var(--ink) 42%, var(--field));
+  display: block;
+  max-width: 100%;
+  height: auto;
+  fill: none;
+  stroke-linejoin: round;
+}
+/* Skříň: obrys, čela, vlysy a výplně, sklo, desky. */
+.d-out {
+  stroke: var(--dk);
+  stroke-width: 1.4;
+  fill: var(--field);
+}
+.d-fr {
+  stroke: var(--dk);
+  stroke-width: 1.1;
+  fill: var(--field);
+}
+.d-th {
+  stroke: var(--ds);
+  stroke-width: 0.9;
+}
+.d-gl {
+  fill: color-mix(in srgb, var(--accent) 7%, var(--field));
+}
+.d-bd {
+  stroke: var(--ds);
+  stroke-width: 0.8;
+  fill: color-mix(in srgb, var(--ink) 9%, var(--field));
+}
+.d-hd {
+  fill: var(--dk);
+}
+/* Řezy a pohledy: řezaná deska, řezané čelo, bok v pohledu, plochy šikmého pohledu. */
+.d-cut {
+  stroke: var(--dk);
+  stroke-width: 1.2;
+  fill: color-mix(in srgb, var(--ink) 16%, var(--field));
+}
+.d-cut2 {
+  stroke: var(--ds);
+  stroke-width: 1;
+  fill: color-mix(in srgb, var(--ink) 8%, var(--field));
+}
+.d-bok {
+  fill: color-mix(in srgb, var(--ink) 3%, var(--field));
+}
+.d-top,
+.d-side {
+  stroke: var(--ds);
+  stroke-width: 1;
+  fill: color-mix(in srgb, var(--ink) 4%, var(--field));
+}
+.d-side {
+  fill: color-mix(in srgb, var(--ink) 9%, var(--field));
+}
+.d-wall {
+  fill: color-mix(in srgb, var(--ink) 15%, var(--field));
+}
+.d-walll {
+  stroke: var(--dk);
+  stroke-width: 1.2;
+}
+.d-flr {
+  stroke: var(--dk);
+  stroke-width: 1;
+}
+/* To, co skupina nastavuje: plocha, čára, plná výplň, čelo vybrané přihrádky, vybraná otevřená přihrádka. */
+.d-hl {
+  fill: color-mix(in srgb, var(--accent) 38%, var(--field));
+  stroke: var(--accent);
+  stroke-width: 1.2;
+}
+.d-hll {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.d-hlf {
+  fill: var(--accent);
+}
+.d-fr.on {
+  stroke: var(--accent);
+  fill: color-mix(in srgb, var(--accent) 12%, var(--field));
+  stroke-width: 1.3;
+}
+.d-th.on {
+  stroke: color-mix(in srgb, var(--accent) 70%, var(--field));
+}
+.d-pick {
+  fill: color-mix(in srgb, var(--accent) 11%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+}
+.d-rail {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+/* Značka otevírání a neviditelné hrany. */
+.d-sw {
+  stroke: var(--ds);
+  stroke-width: 0.8;
+  stroke-dasharray: 4 2.5;
+}
+.d-hid {
+  stroke: var(--ds);
+  stroke-width: 0.8;
+  stroke-dasharray: 3 2;
+}
+.d-hid2 {
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+}
+/* Kóty; pole, ve kterém se píše, svoji kótu zesílí. */
+.d-dim {
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+.d-dimx {
+  stroke: color-mix(in srgb, var(--accent) 45%, var(--field));
+  stroke-width: 0.7;
+}
+.d-dt {
+  fill: color-mix(in srgb, var(--accent) 82%, var(--ink));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.cp:has([data-dim='W']:focus) .d-W.d-dim,
+.cp:has([data-dim='H']:focus) .d-H.d-dim,
+.cp:has([data-dim='D']:focus) .d-D.d-dim,
+.cp:has([data-dim='P']:focus) .d-P.d-dim,
+.cp:has([data-dim='S']:focus) .d-S.d-dim,
+.cp:has([data-dim='R']:focus) .d-R.d-dim {
+  stroke-width: 2.6;
+}
+/* Malá skříň v řádku skupiny: obrys a měněná část. */
+.d-mo {
+  stroke: var(--ds);
+  stroke-width: 1.2;
+}
+.d-ma {
+  fill: color-mix(in srgb, var(--accent) 35%, var(--surface));
+  stroke: var(--accent);
+  stroke-width: 1.2;
+}
+.d-mal {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+/* Plocha přihrádky pro klik. */
+.d-hit {
+  fill: transparent;
+  cursor: pointer;
+  pointer-events: all;
+}
+.d-hit:hover {
+  fill: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.d-hit:focus-visible {
+  outline: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}

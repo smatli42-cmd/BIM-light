@@ -1,4 +1,5 @@
-// Záhlaví editoru skříně podle R7 A (přepínač rozhrani-editory): vlevo název skříně, vpravo Výkres atypu
+// Záhlaví editoru skříně podle R7 A (přepínač rozhrani-editory): vlevo název velkého pohledu (skříň pojmenovává
+// panel vedle; bez panelu název skříně), vpravo Výkres atypu
 // a Další ▾ (Uložit do knihovny, Legenda dílců, Ukázat ve 3D projektu, Obnovit smazané dílce). Bez Hotovo –
 // změny platí hned. Záložky oken jsou v pruhu záložek nad oknem (revize R2).
 import type { Cabinet } from '@bim-light/core';
@@ -40,16 +41,22 @@ function More(p: { s: Session; c: Cabinet; close: () => void; save: () => void }
   );
 }
 
-export function CabinetEditorHead(p: { s: Session; index: number; c: Cabinet; suffix: string }) {
-  const { s, index, c, suffix } = p;
+export function CabinetEditorHead(p: {
+  s: Session;
+  index: number;
+  c: Cabinet;
+  suffix: string;
+  /** Název velkého pohledu („Čelo“), když skříň pojmenovává panel vlevo; null = název skříně. */
+  view: string | null;
+}) {
+  const { s, index, c, suffix, view } = p;
   const [saving, setSaving] = useState(false);
   return (
     <>
       <EditorHead
-        icon="cabinet"
-        title={`${c.mark} ${c.name}`}
+        {...(!view && { icon: 'cabinet' as const, note: 'Editor skříně' })}
+        title={view ?? `${c.mark} ${c.name}`}
         titleTestid={`cab-editor-title${suffix}`}
-        note="Editor skříně"
         onMouseDown={() => activate(s, index)}
         actions={
           <>

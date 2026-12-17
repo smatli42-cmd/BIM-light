@@ -14,15 +14,24 @@ const LOWS = [
 ] as const;
 
 export function CabinetSlope({ s, c }: { s: Session; c: Cabinet }) {
-  const sl = slopeOf(c);
-  const roof = sl.manual ? null : slopeFromRoof(s.model, c);
-  const set = (p: Record<string, unknown>) => s.run('cabinet.setSlope', { cabinetId: c.id, ...p });
-  const m = sl.manual ?? roof;
   return (
     <Section
       title="Šikmina"
       info="Šikmina se bere ze střechy. Zámek ji nastaví ručně a střecha ji pak nemění; odemknutí ji vrátí ke střeše."
     >
+      <SlopeFields s={s} c={c} />
+    </Section>
+  );
+}
+
+/** Pole šikminy bez nadpisu sekce (panel skříně R7). */
+export function SlopeFields({ s, c }: { s: Session; c: Cabinet }) {
+  const sl = slopeOf(c);
+  const roof = sl.manual ? null : slopeFromRoof(s.model, c);
+  const set = (p: Record<string, unknown>) => s.run('cabinet.setSlope', { cabinetId: c.id, ...p });
+  const m = sl.manual ?? roof;
+  return (
+    <>
       <label class="check">
         <input
           type="checkbox"
@@ -50,7 +59,7 @@ export function CabinetSlope({ s, c }: { s: Session; c: Cabinet }) {
         />
       )}
       {m && <ManualFields m={m} set={set} />}
-    </Section>
+    </>
   );
 }
 

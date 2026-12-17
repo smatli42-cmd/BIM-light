@@ -1,127 +1,104 @@
-// Obrázky skříně v panelu R7 A: pohled zepředu z rozložení přihrádek jádra (laidSpaces – stejné obdélníky
-// jako v kresbě editoru) a axonometrie kvádru skříně. Nic se nekreslí ručně: rozměry a dělení jsou ze skříně.
-import { laidSpaces, type Cabinet } from '@bim-light/core';
-import { marks } from '../cabinet-editor/TemplatePick.tsx';
+// Obrázky celé skříně v panelu (schválená maketa var. A): pohled zepředu s výběrem přihrádky, šikmý pohled
+// se třemi kótami (Rozměry) a skříň mezi stěnami a stropem (Dolištování). Vše z rozměrů a dílců jádra.
+import type { Cabinet, Model } from '@bim-light/core';
+import { DimH, DimV, Floor, L, Pic, R, Txt } from './draw.tsx';
+import { ElevationBody, fitElevation } from './elevation-pic.tsx';
+import { cabinetElevation } from './elevation.ts';
 
-const PAD = 6;
-
-/** Rozměry pohledu zepředu: šířka a výška korpusu (bez korpusu z obalu dílců). */
-function size(c: Cabinet) {
-  return { w: c.corpus?.width ?? 600, h: c.corpus?.height ?? 900, plinth: c.corpus?.plinth ?? 0 };
+interface PicProps {
+  m: Model;
+  c: Cabinet;
+  /** Šířka a výška obrázku v bodech (12 = 1 rem). */
+  w: number;
+  h: number;
 }
 
-/**
- * Skříň zepředu. `mode` front = značky čel (dvířka, zásuvky), in = vnitřek (police, tyč). Klik na přihrádku
- * zavolá `pick` s jejím pořadím (stejné pořadí jako `leavesOf`). Vybraná přihrádka má podklad zvýraznění.
- */
-export function FrontPic(p: {
-  c: Cabinet;
-  mode: 'front' | 'in';
-  sel: number;
-  pick: (i: number) => void;
-  width?: number;
-  height?: number;
-}) {
-  const { w, h, plinth } = size(p.c);
-  const W = p.width ?? 240;
-  const H = p.height ?? 160;
-  const k = Math.min((W - 2 * PAD) / w, (H - 2 * PAD) / h);
-  const ox = (W - w * k) / 2;
-  const oy = (H - h * k) / 2;
-  const y = (z: number) => oy + (h - z) * k;
-  const lay = laidSpaces(p.c);
-  const bar = (r: { x0: number; x1: number; z0: number; z1: number }) =>
-    `M${ox + r.x0 * k} ${y(r.z1)}H${ox + r.x1 * k}V${y(r.z0)}H${ox + r.x0 * k}Z`;
+const ELEV_PAD = [10, 12, 12, 12];
+
+/** Skříň zepředu: `in` bez dvířek (Vnitřek), `front` s čely (Čela); klik vybere přihrádku. */
+export function ElevationPic(p: PicProps & { mode: 'in' | 'front'; sel: number; pick: (i: number) => void }) {
+  const e = cabinetElevation(p.m, p.c);
+  const at = fitElevation(e, p.w, p.h, ELEV_PAD);
   return (
-    <svg class="cp-pic" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Skříň zepředu">
-      <rect class="cp-body" x={ox} y={oy} width={w * k} height={(h - plinth) * k} />
-      {plinth > 0 && <rect class="cp-plinth" x={ox} y={y(plinth)} width={w * k} height={plinth * k} />}
-      {lay.spaces.map((sp, i) => {
-        const r = sp.rect;
-        const sel = i === p.sel && lay.spaces.length > 1;
-        const inside = p.mode === 'in' ? shelfLines(sp.panel, r, k, ox, y) : [];
-        const shifted = marks(r, sp.panel, (z) => y(z) - oy, k).join('');
-        return (
-          <g key={sp.path.join('.')} class={`cp-space${sel ? ' sel' : ''}`} onClick={() => p.pick(i)}>
-            <title>{`Přihrádka ${i + 1}`}</title>
-            <rect x={ox + r.x0 * k} y={y(r.z1)} width={(r.x1 - r.x0) * k} height={(r.z1 - r.z0) * k} />
-            {p.mode === 'front' ? (
-              <path class="cp-mark" transform={`translate(${ox} ${oy})`} d={shifted} />
-            ) : (
-              <path class="cp-mark" d={inside.join('')} />
-            )}
-          </g>
-        );
-      })}
-      <path class="cp-bars" d={lay.bars.map((b) => bar(b.rect)).join('')} />
-    </svg>
+    <Pic w={p.w} h={p.h} label={p.mode === 'in' ? 'Skříň bez dvířek' : 'Skříň zepředu'}>
+      <Floor w={p.w} y={at.y} />
+      <ElevationBody e={e} at={at} mode={p.mode} sel={p.sel} hl mark pick={p.pick} />
+    </Pic>
   );
 }
 
-/** Police rozložené v přihrádce a šatní tyč pod horní deskou (obrázek Vnitřek). */
-function shelfLines(
-  sp: { shelves: number; front: string; rails?: readonly unknown[]; drawers?: number },
-  r: { x0: number; x1: number; z0: number; z1: number },
-  k: number,
-  ox: number,
-  y: (z: number) => number,
-): string[] {
-  const [x0, x1] = [ox + r.x0 * k, ox + r.x1 * k];
-  if (sp.front === 'drawers') {
-    const n = sp.drawers ?? 3;
-    return Array.from({ length: n - 1 }, (_, i) => `M${x0} ${y(r.z0 + ((r.z1 - r.z0) * (i + 1)) / n)}H${x1}`);
-  }
-  const out = Array.from({ length: sp.shelves }, (_, i) => {
-    const z = r.z0 + ((r.z1 - r.z0) * (i + 1)) / (sp.shelves + 1);
-    return `M${x0} ${y(z)}H${x1}`;
-  });
-  if (sp.rails?.length) {
-    const yr = y(r.z1) + 6;
-    out.push(`M${x0 + 3} ${yr}H${x1 - 3}`, `M${x0 + 3} ${yr - 3}V${yr}`, `M${x1 - 3} ${yr - 3}V${yr}`);
-  }
-  return out;
+const AXON_PAD = [10, 34, 24, 44] as const;
+/** Šikmý pohled: hloubka jde doprava a nahoru, zkrácená. */
+const SKEW = [0.42, 0.26] as const;
+const MIN_FILLER = 3;
+
+/** Rozměry: šikmý pohled se třemi kótami najednou. */
+export function AxonPic({ m, c, w, h }: PicProps) {
+  const e = cabinetElevation(m, c);
+  const depth = e.d;
+  const { left = 0, right = 0, top = 0 } = c.corpus?.fillers ?? {};
+  const [pt, pr, pb, pl] = AXON_PAD;
+  const [ex, ez] = [depth * SKEW[0], depth * SKEW[1]];
+  const all = e.w + ex + left + right;
+  const k = Math.min((w - pr - pl) / all, (h - pt - pb) / (e.h + ez + top));
+  const x0 = pl + (w - pr - pl - all * k) / 2 + left * k;
+  const y0 = h - pb;
+  const [x1, yt, dx, dy] = [x0 + e.w * k, y0 - e.h * k, ex * k, ez * k];
+  const ft = Math.max(top * k, MIN_FILLER);
+  const xl = x0 - left * k;
+  const strip = (x: number, v: number) => (
+    <R x={x} y={yt - top * k} w={Math.max(v * k, MIN_FILLER)} h={y0 - yt + top * k} c="d-bd" />
+  );
+  const dim = (a: number, b: number, c1: number, d: number) => (
+    <L x1={a} y1={b} x2={c1} y2={d} c="d-dim d-D" />
+  );
+  return (
+    <Pic w={w} h={h} label={`Skříň ${e.w} × ${e.h} × ${depth} mm`}>
+      <Floor w={w} y={y0} />
+      <path class="d-top" d={`M${x0} ${yt}l${dx} ${-dy}H${x1 + dx}L${x1} ${yt}Z`} />
+      <path class="d-side" d={`M${x1} ${yt}l${dx} ${-dy}V${y0 - dy}L${x1} ${y0}Z`} />
+      <ElevationBody e={e} at={{ x: x0, y: y0, k }} mode="front" />
+      {left > 0 && strip(x0 - Math.max(left * k, MIN_FILLER), left)}
+      {right > 0 && strip(x1, right)}
+      {top > 0 && <R x={x0} y={yt - ft} w={x1 - x0} h={ft} c="d-bd" />}
+      <DimH a={x0} b={x1} at={y0 + 9} from={y0} text={e.w} c="d-W" />
+      <DimV a={yt} b={y0} at={xl - 10} from={xl - 1} text={e.h} c="d-H" />
+      {dim(x1 + 7, y0 + 2, x1 + 7 + dx, y0 - dy + 2)}
+      {dim(x1 + 7, y0 - 2, x1 + 7, y0 + 6)}
+      {dim(x1 + 7 + dx, y0 - dy - 2, x1 + 7 + dx, y0 - dy + 6)}
+      <Txt x={x1 + 13 + dx / 2} y={y0 + 15} c="d-D">
+        {depth}
+      </Txt>
+    </Pic>
+  );
 }
 
-/** Axonometrie kvádru skříně s kótami šířky, výšky a hloubky (skupina Rozměry). */
-export function AxonPic({ c, width = 240, height = 170 }: { c: Cabinet; width?: number; height?: number }) {
-  const { w, h, plinth } = size(c);
-  const d = c.corpus?.depth ?? 500;
-  // Šikmá hloubka: 30° nahoru doprava, poloviční zkrácení (kabinetní promítání jako v Archicadu).
-  const [dx, dz] = [Math.cos(Math.PI / 6) * 0.5, Math.sin(Math.PI / 6) * 0.5];
-  const ew = w + d * dx;
-  const eh = h + d * dz;
-  const k = Math.min((width - 46) / ew, (height - 34) / eh);
-  const ox = 30;
-  const oy = height - 22;
-  const X = (x: number, t = 0) => ox + (x + t * dx) * k;
-  const Y = (z: number, t = 0) => oy - (z + t * dz) * k;
-  const P = (x: number, z: number, t = 0) => `${X(x, t)} ${Y(z, t)}`;
-  const front = `M${P(0, plinth)}L${P(w, plinth)}L${P(w, h)}L${P(0, h)}Z`;
-  const top = `M${P(0, h)}L${P(w, h)}L${P(w, h, d)}L${P(0, h, d)}Z`;
-  const side = `M${P(w, plinth)}L${P(w, plinth, d)}L${P(w, h, d)}L${P(w, h)}Z`;
-  const base = plinth > 0 ? `M${P(0, 0)}L${P(w, 0)}L${P(w, plinth)}L${P(0, plinth)}Z` : '';
+/** Šířka stěny a výška stropu v obrázku dolištování. */
+const WALL = 12;
+const CEIL = 10;
+
+/** Dolištování: skříň mezi stěnou, stropem a vedlejší skříní; lišty modře. */
+export function FillersPic({ m, c, w, h }: PicProps) {
+  const e = cabinetElevation(m, c);
+  const { left = 0, right = 0, top = 0 } = c.corpus?.fillers ?? {};
+  const k = Math.min((w - 42) / e.w, (h - 30) / e.h);
+  const px = (v: number) => (v ? Math.max(v * k, 5) : 0);
+  const [l, r, t] = [px(left), px(right), px(top)];
+  const cw = w - 2 * WALL - l - r;
+  const [x, yt, y0] = [WALL + l, CEIL + t, h - 6];
   return (
-    <svg
-      class="cp-pic"
-      width={width}
-      height={height}
-      viewBox={`0 0 ${width} ${height}`}
-      role="img"
-      aria-label="Skříň v axonometrii"
-    >
-      <path class="cp-face-top" d={top} />
-      <path class="cp-face-side" d={side} />
-      <path class="cp-body" d={front} />
-      {base && <path class="cp-plinth" d={base} />}
-      <text class="cp-dim" x={X(w / 2)} y={Y(0) + 14} text-anchor="middle">
-        {w}
-      </text>
-      <text class="cp-dim" x={X(0) - 4} y={Y(h / 2)} text-anchor="end">
-        {h}
-      </text>
-      <text class="cp-dim" x={X(w, d / 2) + 6} y={Y(h, d / 2) - 4}>
-        {d}
-      </text>
-    </svg>
+    <Pic w={w} h={h} label="Lišty mezi skříní, stěnami a stropem">
+      <R x={0} y={0} w={WALL} h={h} c="d-wall" />
+      <R x={w - WALL} y={0} w={WALL} h={h} c="d-wall" />
+      <R x={0} y={0} w={w} h={CEIL} c="d-wall" />
+      <path class="d-walll" d={`M${WALL} ${h}V${CEIL}H${w - WALL}V${h}`} />
+      <R x={x} y={yt} w={cw} h={y0 - yt} c="d-out" />
+      <L x1={x + cw / 2} y1={yt} x2={x + cw / 2} y2={y0 - 8} c="d-th" />
+      <L x1={x} y1={y0 - 8} x2={x + cw} y2={y0 - 8} c="d-th" />
+      {l > 0 && <R x={WALL} y={CEIL} w={l} h={y0 - CEIL} c="d-hl" />}
+      {r > 0 && <R x={x + cw} y={CEIL} w={r} h={y0 - CEIL} c="d-hl" />}
+      {t > 0 && <R x={x} y={CEIL} w={cw} h={t} c="d-hl" />}
+      <Floor w={w} y={y0} />
+    </Pic>
   );
 }

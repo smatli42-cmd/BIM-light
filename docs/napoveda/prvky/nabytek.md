@@ -121,10 +121,13 @@ dílců. Editor je jen jiný pohled na tentýž model: změna je hned i v půdor
 zavřeš křížkem na záložce. Tlačítko *Výkres atypu* přijde s výkresovými listy. Když je editor otevřený,
 hlavní info box u skříně jen odkáže do editoru – vlastnosti jsou v panelu editoru.
 
-**Panel skříně s obrázky** (zkušebně `?flags=rozhrani-editory`): panel je vlevo a má skupiny Rozměry, Sokl,
-Vnitřek, Čela, Vzhled čel, Dolištování, Materiály a Podrobnosti. Každá ukáže obrázek a souhrn hodnot, otevřená
-je vždy jen jedna. Volby se vybírají dlaždicemi s obrázkem. Klik do obrázku vybere přihrádku stejně jako
-ve výkresu. Nahoře jsou *Výkres atypu* a *Další ▾* (knihovna, legenda, 3D, obnovit dílce).
+**Panel skříně s obrázky** (zkušebně `?flags=rozhrani-editory`): panel je vlevo místo Vlastností a má skupiny
+Rozměry, Sokl, Vnitřek, Čela, Vzhled čel, Dolištování, Materiály a Podrobnosti. Řádek skupiny ukazuje malou
+skříň a souhrn hodnot, otevřená je vždy jen jedna skupina. Obrázek se kreslí podle skutečné skříně: modré je to,
+co skupina mění, a kóta pole, do kterého píšeš, zesílí. Volby jsou dlaždice s kresbou a názvem. Klik do obrázku
+vybere přihrádku stejně jako ve výkresu. Číslo potvrdí Enter nebo odchod z pole, Esc ho vrátí. Panel jde tahem
+za pravý okraj rozšířit, v širokém je seznam skupin vlevo a otevřená skupina vedle něj. Nad výkresem jsou
+*Výkres atypu* a *Další ▾* (knihovna, legenda, 3D, obnovit dílce).
 
 ### Přihrádky
 

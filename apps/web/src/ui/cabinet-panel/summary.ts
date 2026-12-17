@@ -5,7 +5,6 @@ import {
   cabinetBox,
   drawerCount,
   laidSpaces,
-  nodeAt,
   spacesOf,
   type Cabinet,
   type CabinetSpace,
@@ -73,7 +72,11 @@ export function columnsStep(c: Cabinet): number | null {
   return uniform && root.sizes.every((v) => v === null) ? n : null;
 }
 
-export const leafAt = (c: Cabinet, path: GridPath) => nodeAt(spacesOf(c), path) as CabinetSpace;
+/** Počet sloupců k zobrazení v krokovači – i u dělení, které krokovač měnit neumí. */
+export function columnsShown(c: Cabinet): number {
+  const root = spacesOf(c);
+  return root.kind === 'split' && root.dir === 'cols' ? root.children.length : 1;
+}
 
 export function frontName(sp: CabinetSpace): string {
   if (sp.front === 'door') return `dvířka, pant ${sp.hinge === 'right' ? 'vpravo' : 'vlevo'}`;
@@ -113,9 +116,9 @@ function look(m: Model, c: Cabinet): string {
   const first = leavesOf(c).find((l) => ['door', 'doors', 'drawers'].includes(l.panel.front));
   if (!first) return 'skříň nemá čela';
   const sp = first.panel;
-  const style = sp.styleId ? (m.frontStyles[sp.styleId]?.name ?? 'hladké') : 'hladké';
+  const style = (sp.styleId && m.frontStyles[sp.styleId]?.name) || (sp.glazing ? 'Prosklená' : 'Hladké');
   const handle = sp.handle ? CABINET_HANDLE_NAMES[sp.handle.kind] : 'bez úchytky';
-  return `${style.toLowerCase()}, ${handle.toLowerCase()}`;
+  return `${style}, ${handle}`;
 }
 
 function fillers(c: Cabinet): string {
@@ -148,6 +151,6 @@ export function groupSummary(m: Model, c: Cabinet, g: GroupKey): string {
     case 'mat':
       return `${matName(m, c, 'carcass')}, čela ${matName(m, c, 'door')}`;
     case 'adv':
-      return 'šikmina, poloha, označení, profily';
+      return 'šikmina, poloha, kování, profily';
   }
 }

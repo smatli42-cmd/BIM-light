@@ -15,7 +15,7 @@ import { CommandRow } from '../ui/layout/CommandRow.tsx';
 import { TabStrip } from '../ui/layout/TabStrip.tsx';
 import { TopBar } from '../ui/layout/TopBar.tsx';
 import { ContentPanel } from '../ui/layout/ContentPanel.tsx';
-import { InfoBox } from '../ui/layout/InfoBox.tsx';
+import { LeftPanel } from '../ui/layout/LeftPanel.tsx';
 import { ToolPalette } from '../ui/layout/ToolPalette.tsx';
 import { Splitter } from '../ui/layout/Splitter.tsx';
 import { ViewWindow } from '../ui/layout/ViewWindow.tsx';
@@ -86,9 +86,8 @@ function Workspace({ s, controller }: { s: Session; controller: Controller }) {
           <ToolPalette s={s} />
         </Guard>
         <Guard name="Info box">
-          <InfoBox s={s} />
+          <LeftPanel s={s} />
         </Guard>
-        <Splitter panel="infobox" dir={1} />
         <Windows s={s} controller={controller} />
         <Guard name="Obsah">
           <ContentPanel s={s} />

@@ -1,9 +1,9 @@
-// Pravý panel editoru skříně podle R7 A (přepínač rozhrani-editory, návrh od Fable var. A „seznam
-// s obrázky“): záhlaví se značkou a Šablonou ▾, pole „Změnit slovy“ (AI), akordeon 8 skupin – otevřená vždy
-// jen jedna, řádek skupiny = obrázek, název a souhrn hodnot (příručka vzhledu 5). Vybraný dílec, tyč nebo
-// kování ukáže místo skupin jejich vlastnosti (stejné jako dosud) s návratem ke skříni.
+// Levý panel editoru skříně podle schválené makety var. A „seznam s obrázky“ (R7, přepínač rozhrani-editory):
+// záhlaví se značkou a Šablonou, pole „Změnit slovy“ (AI) a 8 skupin – řádek skupiny = malá skříň, název
+// a souhrn hodnot. V úzkém panelu je otevřená jedna skupina pod svým řádkem, v širokém (od 45 rem) je seznam
+// vlevo a skupina má celou pravou stranu. Vybraný dílec, tyč nebo kování ukáže místo skupin svoje vlastnosti.
 import { CABINET_TEMPLATES, type Cabinet } from '@bim-light/core';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { askAi } from '../../ai/ai-actions.ts';
 import { aiState } from '../../ai/ai-state.ts';
 import { svgToPng } from '../../ai/svg-png.ts';
@@ -13,10 +13,13 @@ import { EditorProps } from '../cabinet-editor/EditorProps.tsx';
 import { Thumb } from '../cabinet-editor/TemplatePick.tsx';
 import { Dropdown } from '../kit/Dropdown.tsx';
 import { MenuItem } from '../kit/Menu.tsx';
+import { Chevron } from './fields.tsx';
 import { GroupBody } from './groups.tsx';
 import { currentLeaf, groupSummary, GROUPS, leavesOf, type GroupKey } from './summary.ts';
 import { GroupIcon } from './pics-groups.tsx';
 import '../../styles/cabinet-panel.css';
+import '../../styles/cabinet-fields.css';
+import '../../styles/cabinet-pics.css';
 
 export interface PanelCtx {
   readonly s: Session;
@@ -24,13 +27,42 @@ export interface PanelCtx {
   /** Pořadí vybrané přihrádky v leavesOf(c). */
   readonly sel: number;
   readonly pick: (i: number) => void;
+  /** Široký panel (seznam vlevo, skupina vpravo) a šířka obrázku v bodech (12 = 1 rem). */
+  readonly wide: boolean;
+  readonly w: number;
+}
+
+/** Od této šířky panelu (rem) jsou skupiny vedle seznamu; šířka obrázků v úzkém a širokém panelu. */
+const WIDE_FROM = 45;
+const PIC_W = { narrow: 248, wide: 356 };
+
+/** Je panel široký? Měří se v rem, ať rozhoduje velikost rozhraní i tah dělítka. */
+function useWide() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 12;
+      setWide(el.offsetWidth / rem >= WIDE_FROM);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return { ref, wide };
 }
 
 function Templates({ s, c }: { s: Session; c: Cabinet }) {
   return (
     <Dropdown
-      button="Šablona ▾"
-      class="btn btn-sm"
+      button={
+        <>
+          Šablona
+          <Chevron />
+        </>
+      }
+      class="btn btn-sm cp-template"
       testid="cp-template"
       right
       title="Nahradit rozdělení skříně šablonou"
@@ -65,75 +97,119 @@ function AskWords({ s, c }: { s: Session; c: Cabinet }) {
     s.changed();
   };
   return (
-    <div class="cp-ask">
-      <input
-        data-testid="cp-ask"
-        placeholder="Změnit slovy… např. „dvě zásuvky dole“"
-        value={text}
-        onInput={(e) => setText(e.currentTarget.value)}
-        onKeyDown={(e) => e.key === 'Enter' && send()}
-      />
-      <button
-        type="button"
-        class="btn btn-sm"
-        data-testid="cp-ask-send"
-        disabled={!text.trim()}
-        onClick={send}
-      >
-        Poslat
-      </button>
+    <form
+      class="cp-ask"
+      onSubmit={(e) => {
+        e.preventDefault();
+        send();
+      }}
+    >
+      <label for="cp-ask">Změnit slovy</label>
+      <div class="cp-aif">
+        <textarea
+          id="cp-ask"
+          data-testid="cp-ask"
+          rows={1}
+          placeholder="dvířka na dvě poloviny, 3 police"
+          value={text}
+          onInput={(e) => setText(e.currentTarget.value)}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' || e.shiftKey) return;
+            e.preventDefault();
+            send();
+          }}
+        />
+        <button type="submit" class="btn btn-sm btn-primary" data-testid="cp-ask-send">
+          Upravit
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function GroupRow(p: { ctx: PanelCtx; g: GroupKey; name: string; open: boolean; toggle: () => void }) {
+  return (
+    <button
+      type="button"
+      class="cp-b cp-gh"
+      aria-expanded={p.open}
+      data-testid={`cp-row-${p.g}`}
+      onClick={p.toggle}
+    >
+      <GroupIcon g={p.g} />
+      <span class="cp-gt">
+        <b>{p.name}</b>
+        <small data-testid={`cp-sum-${p.g}`}>{groupSummary(p.ctx.s.model, p.ctx.c, p.g)}</small>
+      </span>
+      <Chevron />
+    </button>
+  );
+}
+
+/** Úzký panel: skupiny pod sebou, otevřená jedna pod svým řádkem. */
+function Accordion({ ctx, open, set }: GroupsProps) {
+  return (
+    <div class="cp-acc">
+      {GROUPS.map(([g, name]) => (
+        <section key={g} class={open === g ? 'open' : ''} data-testid={`cp-group-${g}`}>
+          <GroupRow ctx={ctx} g={g} name={name} open={open === g} toggle={() => set(open === g ? null : g)} />
+          {open === g && (
+            <div class="cp-gb">
+              <GroupBody ctx={ctx} g={g} />
+            </div>
+          )}
+        </section>
+      ))}
     </div>
   );
 }
 
-function Group(p: { ctx: PanelCtx; g: GroupKey; name: string; open: boolean; toggle: () => void }) {
-  const { s, c } = p.ctx;
+/** Široký panel: seznam skupin vlevo, otevřená skupina přes celou pravou stranu. */
+function Pages({ ctx, open, set }: GroupsProps) {
+  const now = open ?? 'rozmery';
   return (
-    <section class={`cp-group${p.open ? ' open' : ''}`} data-testid={`cp-group-${p.g}`}>
-      <button
-        type="button"
-        class="cp-row"
-        aria-expanded={p.open}
-        data-testid={`cp-row-${p.g}`}
-        onClick={p.toggle}
-      >
-        <GroupIcon g={p.g} />
-        <span class="cp-row-text">
-          <strong>{p.name}</strong>
-          <span class="cp-sum" data-testid={`cp-sum-${p.g}`}>
-            {groupSummary(s.model, c, p.g)}
-          </span>
-        </span>
-        <span class="cp-arrow">{p.open ? '▾' : '▸'}</span>
-      </button>
-      {p.open && (
-        <div class="cp-body-wrap">
-          <GroupBody ctx={p.ctx} g={p.g} />
-        </div>
-      )}
-    </section>
+    <div class="cp-pages" data-testid="cp-pages">
+      <nav aria-label="Skupiny">
+        {GROUPS.map(([g, name]) => (
+          <GroupRow key={g} ctx={ctx} g={g} name={name} open={now === g} toggle={() => set(g)} />
+        ))}
+      </nav>
+      <section class="cp-page" data-testid={`cp-group-${now}`}>
+        <h5 class="cp-pt">{GROUPS.find(([g]) => g === now)?.[1]}</h5>
+        <GroupBody ctx={ctx} g={now} />
+      </section>
+    </div>
   );
+}
+
+interface GroupsProps {
+  ctx: PanelCtx;
+  open: GroupKey | null;
+  set: (g: GroupKey | null) => void;
 }
 
 export function CabinetPanel({ s, c }: { s: Session; c: Cabinet }) {
   const [open, setOpen] = useState<GroupKey | null>('rozmery');
+  const { ref, wide } = useWide();
   const boards = pickedBoardsOf(c.id);
-  const sel = currentLeaf(c, pickedSpacesOf(c.id));
   const ctx: PanelCtx = {
     s,
     c,
-    sel,
+    sel: currentLeaf(c, pickedSpacesOf(c.id)),
     pick: (i) => {
       const leaf = leavesOf(c)[i];
       if (leaf) pickSpaces(s, c.id, [leaf.path]);
     },
+    wide,
+    w: wide ? PIC_W.wide : PIC_W.narrow,
   };
+  const Groups = wide ? Pages : Accordion;
   return (
-    <div class="cp" data-testid="cabinet-panel">
-      <div class="cp-head">
-        <strong data-testid="cp-title">{`${c.mark} ${c.name}`}</strong>
+    <div class={`cp${wide ? ' wide' : ''}`} data-testid="cabinet-panel" ref={ref}>
+      <header class="cp-ph">
+        <h4 data-testid="cp-title">{`${c.mark} ${c.name}`}</h4>
         <Templates s={s} c={c} />
-      </div>
+      </header>
       <AskWords s={s} c={c} />
       {boards.length ? (
         <div class="cp-board">
@@ -148,16 +224,7 @@ export function CabinetPanel({ s, c }: { s: Session; c: Cabinet }) {
           <EditorProps s={s} c={c} />
         </div>
       ) : (
-        GROUPS.map(([g, name]) => (
-          <Group
-            key={g}
-            ctx={ctx}
-            g={g}
-            name={name}
-            open={open === g}
-            toggle={() => setOpen(open === g ? null : g)}
-          />
-        ))
+        <Groups ctx={ctx} open={open} set={setOpen} />
       )}
     </div>
   );

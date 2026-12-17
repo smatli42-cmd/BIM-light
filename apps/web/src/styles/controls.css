@@ -44,7 +44,7 @@ textarea {
   font: inherit;
   color: var(--ink);
 }
-.panel button:where(:not(.btn, .btn-link, .menu-item)),
+.panel button:where(:not(.btn, .btn-link, .menu-item, .cp-b)),
 .appbar button:not(.icon-btn):where(:not(.btn, .btn-link, .menu-item)),
 .window-head button:not(.icon-btn):where(:not(.btn, .btn-link, .menu-item)),
 .bottombar button:not(.icon-btn):where(:not(.btn, .btn-link, .menu-item)) {
@@ -74,7 +74,7 @@ textarea {
   flex: none;
 }
 .panel
-  button:where(:not(.btn, .btn-link, .menu-item)):hover:not(:disabled):not(.active):not(
+  button:where(:not(.btn, .btn-link, .menu-item, .cp-b)):hover:not(:disabled):not(.active):not(
     [aria-pressed='true']
   ),
 .appbar

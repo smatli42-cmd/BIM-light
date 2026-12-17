@@ -352,14 +352,24 @@ Rozhraní UI2 (2026-11-25):
 ### Revize rozhraní R7 A: společný rámeček editorů a panel skříně var. A (2026-12-17, `?flags=rozhrani-editory`)
 
 Kód `ui/kit/EditorHead.tsx` (`EditorHead`, `EditorFoot`), `ui/cabinet-panel/`, styly `editor-head.css`,
-`cabinet-panel.css`; ukázka `?ukazka=panel-skrine`; testy `ui/cabinet-panel/summary.test.ts`,
-`e2e/rozhrani-editory.spec.ts`. Bez přepínače beze změny.
+`cabinet-panel.css`, `cabinet-fields.css`, `cabinet-pics.css`; ukázka `?ukazka=panel-skrine`; testy
+`ui/cabinet-panel/summary.test.ts`, `elevation.test.ts`, `e2e/rozhrani-editory.spec.ts`. Bez přepínače beze změny.
 
-- Rozhodl Code: panel skříně je s R7 vlevo (28 rem), skupiny jako akordeon, otevřená vždy jedna; vybraný dílec
+- Rozhodl Code: panel skříně je s R7 vlevo (23,4 rem, dělítkem až 60 rem), skupiny jako akordeon, otevřená vždy jedna; vybraný dílec
   ukáže dosavadní vlastnosti dílce s „‹ Zpět na skříň“.
 - Rozhodl Code: čela, styl a úchytka platí pro vybranou přihrádku; výběr je společný s výkresem (`pickSpaces`).
   Krokovač „přihrádky vedle sebe“ jen u prostého dělení do sloupců, jinak dělení v kresbě.
-- Rozhodl Code: tři řádky materiálů (korpus, čela, záda) nastavují skupiny rolí dílců.
+- Rozhodl Code: tři řádky materiálů (korpus, čela, sokl a lišty) nastavují skupiny rolí dílců.
+- **Podle schválené makety var. A (2026-12-17):** dlaždice s kresbou a názvem, obrázky z dílců jádra
+  (`elevation.ts`), při otevřeném editoru skříně se Vlastnosti (info box) skryjí (`ui/layout/LeftPanel.tsx`).
+  Odchylky od makety, které plynou z programu:
+  - styl čela a úchytka patří přihrádce (maketa je měla pro celou skříň) – pod úchytkami je věta, pro kterou platí;
+  - „Přihrádek vedle sebe“ je u různých přihrádek zamčené (R7-2), maketa počet měnila vždy;
+  - „Upravit styl“ má navíc výplň, sklo a délku čepu, které program už uměl;
+  - návrh změny od AI se potvrzuje v okně AI, ne přímo v panelu;
+  - nejmenší písmo je 13 px (`--fs-xs`), maketa měla u vysvětlivek dlaždic 12 px;
+  - šikmina se v obrázcích panelu nekreslí (je ve výkresu vedle);
+  - Vlastnosti se vrátí, když se pracuje v druhém okně nebo ve 3D – tam patří vybranému prvku.
 - Rozhodl Code: Editor 2D a razítko mají záhlaví `EditorHead` nad kresbou; editor okna (velký dialog) a značka
   předmětu (střední) mají *Hotovo* v patičce `EditorFoot` – původní klávesy a fokus zůstaly; editor typů
   (patička s Hotovo) už vyhovoval.

@@ -40,6 +40,18 @@ const materials = (s: Session) =>
 
 /** Role, které skříň používá: materiál, dekor, hrana a tloušťka (legenda výkresu po skupinách). */
 export function CabinetRoles({ s, c }: { s: Session; c: Cabinet }) {
+  return (
+    <Section
+      title="Role dílců"
+      info="Materiál, dekor a hrana platí pro všechny dílce role (legenda výkresu)."
+    >
+      <RoleFields s={s} c={c} />
+    </Section>
+  );
+}
+
+/** Pole rolí bez nadpisu sekce (panel skříně R7). */
+export function RoleFields({ s, c }: { s: Session; c: Cabinet }) {
   // Zaklopení není dílec v datech – role se ukáže, když skříň zaklopení má.
   const covered = cabinetCut(s.model, c).cover.length > 0;
   const used = BOARD_ROLES.filter((r) => c.boards.some((b) => b.role === r) || (r === 'cover' && covered));
@@ -47,10 +59,7 @@ export function CabinetRoles({ s, c }: { s: Session; c: Cabinet }) {
     s.run('cabinet.setRole', { cabinetId: c.id, role, [key]: v });
   const mats = [['', '(bez materiálu)'] as const, ...materials(s)];
   return (
-    <Section
-      title="Role dílců"
-      info="Materiál, dekor a hrana platí pro všechny dílce role (legenda výkresu)."
-    >
+    <>
       {used.map((r) => {
         const spec = c.roles[r] ?? { ...ROLE_DEFAULTS[r], materialId: null };
         return (
@@ -84,7 +93,7 @@ export function CabinetRoles({ s, c }: { s: Session; c: Cabinet }) {
           </fieldset>
         );
       })}
-    </Section>
+    </>
   );
 }
 
