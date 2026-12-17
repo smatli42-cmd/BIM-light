@@ -18,7 +18,6 @@ import { Num, Pick } from '../stair/StairFields.tsx';
 import { HandlePlace } from './HandlePlace.tsx';
 import { GlazingProps } from './GlazingProps.tsx';
 import { FrontStyleProps } from './FrontStyleProps.tsx';
-import { flag } from '../../flags.ts';
 import { SpaceAppliance } from './SpaceAppliance.tsx';
 
 const FRONTS = [
@@ -136,7 +135,7 @@ export function SpaceProps({ s, c, paths }: { s: Session; c: Cabinet; paths: rea
       {leaf && <Summary c={c} path={first} />}
       {leaf && <DrawerDepth s={s} c={c} path={first} />}
       {leaf && <HandlePlace s={s} c={c} path={first} />}
-      {leaf && flag('a3c') && <FrontStyleProps s={s} c={c} path={first} />}
+      {leaf && <FrontStyleProps s={s} c={c} path={first} />}
       {leaf && <GlazingProps s={s} c={c} path={first} />}
       {leaf && <SpaceAppliance s={s} c={c} path={first} />}
       {leaf && <Rails s={s} c={c} path={first} />}

@@ -33,7 +33,7 @@ export const ATYP_A3C_SCENE: Sample = {
   date: '2026-12-17',
   description:
     'Kuchyňská sestava: K1 zásuvky a dvířka ve sdíleném stylu Rámová – dub (vlysy 60 na pokos, výplň deska ' +
-    '6 mm), K2 Rámová se sklem, K3 dvoukřídlá Rámová s lamelami. Zkus (?flags=a3c): vyber K1 › Upravit ' +
+    '6 mm), K2 Rámová se sklem, K3 dvoukřídlá Rámová s lamelami. Zkus: vyber K1 › Upravit ' +
     'v editoru › vyber dvířka › Styl čela – změň Svislé vlysy na 80 nebo Spoj na tupý / na čep: změní se ' +
     'dvířka i obě čela zásuvek (pohled, řez, 3D, seznam dílců: vlys svislý / vodorovný, výplň deska). ' +
     'Styl „bez stylu“ vrátí hladké čelo.',

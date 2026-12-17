@@ -1,11 +1,11 @@
-// Atyp A3c (navrh-atyp-nabytek-2 kap. 5 A3 bod 5, přepínač a3c, ukázka a3c): styl čela v panelu přihrádky –
+// Atyp A3c (navrh-atyp-nabytek-2 kap. 5 A3 bod 5, ukázka a3c): styl čela v panelu přihrádky –
 // přiřazení stylu projektu dvířkům a úprava stylu, která změní všechna čela se stylem.
 import { expect, test, type Page } from './base.ts';
 import { frontPoint, openFlag } from './nabytek-helpers.ts';
 
 /** Otevře editor skříně `mark` ze scény a3c a vybere přihrádku uprostřed čela. */
 async function open(page: Page, mark: string) {
-  await openFlag(page, '&flags=a3c&ukazka=a3c');
+  await openFlag(page, '&ukazka=a3c');
   const at = await page.evaluate((m) => {
     const c = Object.values(window.__bim!.model().cabinets ?? {}).find((x) => x.mark === m)!;
     const p = { x: c.position.x + 300, y: c.position.y + 280 };

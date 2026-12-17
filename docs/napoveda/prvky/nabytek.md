@@ -350,7 +350,7 @@ Ukázka [pult recepce](ukazka:a3d).
 
 ## Atyp: styly čel
 
-Ukázka [kuchyňská sestava se styly čel](ukazka:a3c) (zatím za přepínačem `?flags=a3c`).
+Ukázka [kuchyňská sestava se styly čel](ukazka:a3c).
 
 - **Styl čela** – vzhled dvířek a čel zásuvek jako položka knihovny projektu: *hladké*, *rámové* (svislé
   a vodorovné vlysy kolem výplně) nebo *celoskleněné*. Jeden styl může mít víc dvířek i zásuvek; úprava stylu
