@@ -217,7 +217,7 @@
 .layer-thin .layer-item:hover {
   background: var(--accent-soft);
 }
-.panel .layer-thin .layer-item button {
+.panel .layer-thin .layer-item button:where(:not(.menu-item)) {
   box-shadow: none;
   width: 2.2rem;
   height: 2.2rem;
@@ -252,30 +252,13 @@
   border-radius: 50%;
   background: var(--ink);
 }
+/* Vzhled nabídky oka je .menu z kit.css (revize rozhraní R1); tady jen umístění pod okem. */
 .layer-mode-menu {
   position: absolute;
   top: 100%;
   left: 0;
   z-index: 20;
-  min-width: 11rem;
-  padding: 0.3rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow);
-  display: flex;
-  flex-direction: column;
-}
-.panel .layer-thin .layer-mode-menu button {
-  width: auto;
-  justify-content: flex-start;
-  gap: 0.6rem;
-  padding: 0 0.8rem;
-  border-radius: var(--r-sm);
-}
-.layer-mode-menu button:hover,
-.layer-mode-menu button.on {
-  background: var(--accent-soft);
+  min-width: 14rem;
 }
 .layer-ic {
   width: 1.6rem;

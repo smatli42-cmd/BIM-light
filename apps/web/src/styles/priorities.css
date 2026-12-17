@@ -7,26 +7,8 @@
   top: calc(100% + 0.4rem);
   left: 0;
   z-index: 40;
-  display: flex;
-  flex-direction: column;
-  padding: 0.4rem;
-  min-width: 20rem;
-  border-radius: var(--r-sm);
-  box-shadow: var(--shadow);
 }
-.settings-list button {
-  text-align: left;
-}
-/* Odkaz v nabídce (Galerie napojení) vypadá jako ostatní položky. */
-.settings-list .settings-link {
-  padding: 0.6rem 1.2rem;
-  color: var(--muted);
-  text-decoration: none;
-  border-radius: var(--r);
-}
-.settings-list .settings-link:hover {
-  background: var(--hover);
-}
+/* Vzhled řádků nabídky je v kit.css (.menu, .menu-item – revize rozhraní R1). */
 
 .priorities-dialog {
   width: min(118rem, 96vw);

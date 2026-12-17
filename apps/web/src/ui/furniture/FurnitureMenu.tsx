@@ -9,6 +9,8 @@ import type { Session } from '../../session/session.ts';
 import { Thumb } from '../cabinet-editor/TemplatePick.tsx';
 import { IconButton } from '../icons/Icon.tsx';
 import { useSession } from '../use-session.ts';
+import { Button } from '../kit/Button.tsx';
+import { MenuHead, MenuItem, MenuSep } from '../kit/Menu.tsx';
 
 /** Vloží položku: šablona = nová skříň ze šablony (jeden krok Zpět), typ = cabinetType.place. */
 function insert(s: Session, i: FurnitureItem): Id | null {
@@ -33,18 +35,15 @@ function Item({ s, i, done }: { s: Session; i: FurnitureItem; done: (id: Id | nu
   const t = i.source === 'template' ? cabinetTemplate(i.key) : null;
   return (
     <li class="furniture-item">
-      <button
-        type="button"
-        role="menuitem"
-        data-testid="furniture-item"
-        data-key={i.key}
+      <MenuItem
+        testid="furniture-item"
+        dataKey={i.key}
+        icon={t ? <Thumb t={t} /> : undefined}
+        label={i.name}
+        shortcut={i.source === 'template' ? 'šablona' : 'knihovna'}
         title={i.size ? `${i.size.width} × ${i.size.height} × ${i.size.depth} mm` : undefined}
         onClick={() => done(insert(s, i))}
-      >
-        {t && <Thumb t={t} />}
-        <span>{i.name}</span>
-        <span class="muted">{i.source === 'template' ? 'šablona' : 'knihovna'}</span>
-      </button>
+      />
       {i.source === 'type' && (
         <IconButton
           icon="close"
@@ -61,7 +60,7 @@ function Catalog({ s, q, done }: { s: Session; q: string; done: (id: Id | null) 
     <>
       {furnitureCatalog(s.model, q).map((g) => (
         <section key={g.kind} class="furniture-kind" data-testid={`furniture-kind-${g.kind}`}>
-          <strong>{g.name}</strong>
+          <MenuHead>{g.name}</MenuHead>
           {!g.categories.length && <p class="muted">Zatím nic – přijde později.</p>}
           {g.categories
             .filter((c) => c.items.length || !q)
@@ -104,7 +103,7 @@ export function FurnitureMenu({ s }: { s: Session }) {
         Nábytek
       </button>
       {open && (
-        <div class="furniture-menu panel" role="menu" data-testid="furniture-menu-list">
+        <div class="furniture-menu menu" role="menu" data-testid="furniture-menu-list">
           <input
             data-testid="furniture-search"
             placeholder="Hledat nábytek…"
@@ -113,13 +112,14 @@ export function FurnitureMenu({ s }: { s: Session }) {
             onInput={(e) => setQ(e.currentTarget.value)}
             onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
           />
-          <button
-            class="primary"
-            data-testid="furniture-new-cabinet"
+          <Button
+            kind="primary"
+            testid="furniture-new-cabinet"
             onClick={() => (setOpen(false), startNewCabinet(s))}
           >
             Vytvořit novou skříň
-          </button>
+          </Button>
+          <MenuSep />
           <Catalog s={s} q={q} done={done} />
         </div>
       )}

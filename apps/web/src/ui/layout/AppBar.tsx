@@ -18,6 +18,7 @@ import { useSession } from '../use-session.ts';
 import { StyleSwitch } from '../ViewControls.tsx';
 import { ProjectMenu } from '../project/ProjectMenu.tsx';
 import { isDirty, projectState, projectTitle } from '../../session/project.ts';
+import { MenuHead, MenuItem, MenuSep } from '../kit/Menu.tsx';
 
 /** Propiska názvu projektu: soubor a poslední verze v prohlížeči. */
 function projectHint(s: Session) {
@@ -72,87 +73,90 @@ function LookToggles({ s }: { s: Session }) {
  *  Obnovit rozhraní, záchranné stažení, Galerie napojení a Galerie ikon (vývoj; dřív odkaz v liště, připomínka uživatele 2026-11-30). */
 function SettingsMenu({ s }: { s: Session }) {
   const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+  const item = (testid: string, label: string, run: () => void, title?: string) => (
+    <MenuItem testid={testid} label={label} title={title} onClick={() => (close(), run())} />
+  );
   return (
     <div class="settings-menu">
       <button data-testid="settings-open" title="Nastavení projektu" onClick={() => setOpen(!open)}>
         Nastavení ▾
       </button>
       {open && (
-        <div class="settings-list panel" role="menu">
-          <button
-            role="menuitem"
-            data-testid="settings-priorities"
-            onClick={() => (setOpen(false), openPriorities(s))}
-          >
-            Priority spojování…
-          </button>
-          <button
-            role="menuitem"
-            data-testid="settings-storeys"
-            title="Podlaží budovy: vložit nad / pod, duplikovat, smazat, názvy, úrovně a výšky"
-            onClick={() => (setOpen(false), openStoreySettings(s))}
-          >
-            Nastavení podlaží…
-          </button>
-          <button
-            role="menuitem"
-            data-testid="settings-dimensions"
-            title="Vzhled kót ve stylu aktivního pohledu"
-            onClick={() => (setOpen(false), openDimensionSettings(s))}
-          >
-            Nastavení kót…
-          </button>
-          <button
-            role="menuitem"
-            data-testid="settings-display"
-            title="Významy čar a položky kresby: co se kreslí a jakou čarou, styly vedle sebe"
-            onClick={() => (setOpen(false), openDisplaySettings(s))}
-          >
-            Nastavení zobrazení…
-          </button>
-          <button
-            role="menuitem"
-            data-testid="settings-reset-ui"
-            title="Smaže uložené nastavení rozhraní (panely, motiv, velikost, okna); projekty a model zůstanou"
-            onClick={() => {
-              setOpen(false);
+        <div class="settings-list menu" role="menu">
+          {item('settings-priorities', 'Priority spojování…', () => openPriorities(s))}
+          {item(
+            'settings-storeys',
+            'Nastavení podlaží…',
+            () => openStoreySettings(s),
+            'Podlaží budovy: vložit nad / pod, duplikovat, smazat, názvy, úrovně a výšky',
+          )}
+          {item(
+            'settings-dimensions',
+            'Nastavení kót…',
+            () => openDimensionSettings(s),
+            'Vzhled kót ve stylu aktivního pohledu',
+          )}
+          {item(
+            'settings-display',
+            'Nastavení zobrazení…',
+            () => openDisplaySettings(s),
+            'Významy čar a položky kresby: co se kreslí a jakou čarou, styly vedle sebe',
+          )}
+          <MenuSep />
+          {item(
+            'settings-reset-ui',
+            'Obnovit rozhraní',
+            () => {
               if (window.confirm('Obnovit výchozí rozhraní? Projekty a rozpracovaný model zůstanou.'))
                 resetUi(s);
-            }}
-          >
-            Obnovit rozhraní
-          </button>
-          <button
-            role="menuitem"
-            data-testid="settings-download"
-            title="Stáhne aktuální projekt jako soubor .bim (záchrana dat)"
-            onClick={() => (setOpen(false), downloadProject(s))}
-          >
-            Stáhnout projekt (záchrana)
-          </button>
-          <a
-            role="menuitem"
-            class="settings-link"
-            data-testid="settings-gallery"
+            },
+            'Smaže uložené nastavení rozhraní (panely, motiv, velikost, okna); projekty a model zůstanou',
+          )}
+          {item(
+            'settings-download',
+            'Stáhnout projekt (záchrana)',
+            () => downloadProject(s),
+            'Stáhne aktuální projekt jako soubor .bim (záchrana dat)',
+          )}
+          <MenuSep />
+          <MenuHead>Pro vývoj</MenuHead>
+          <DevLink
+            testid="settings-gallery"
             href="#galerie"
+            label="Galerie napojení (vývoj)"
             title="Galerie napojení stěn (pro vývoj)"
-            onClick={() => setOpen(false)}
-          >
-            Galerie napojení (vývoj)
-          </a>
-          <a
-            role="menuitem"
-            class="settings-link"
-            data-testid="settings-icons"
+            close={close}
+          />
+          <DevLink
+            testid="settings-icons"
             href="#ikony"
+            label="Galerie ikon (vývoj)"
             title="Všechny ikony programu ve třech velikostech a návrhy k výběru (pro vývoj)"
-            onClick={() => setOpen(false)}
-          >
-            Galerie ikon (vývoj)
-          </a>
+            close={close}
+          />
         </div>
       )}
     </div>
+  );
+}
+
+/** Odkaz v nabídce (přechod jinam) vypadá jako ostatní řádky nabídky. */
+function DevLink(p: { testid: string; href: string; label: string; title: string; close: () => void }) {
+  return (
+    <a
+      role="menuitem"
+      class="menu-item"
+      data-testid={p.testid}
+      href={p.href}
+      title={p.title}
+      onClick={p.close}
+    >
+      <span class="menu-ic" />
+      <span class="menu-text">{p.label}</span>
+      <span class="menu-key" />
+      <span class="menu-sub">›</span>
+    </a>
   );
 }
 

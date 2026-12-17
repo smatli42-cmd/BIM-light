@@ -1,4 +1,5 @@
-/* Ovládací prvky v obou motivech: tlačítka s ikonou, běžná tlačítka, pole, záložky.
+/* Ovládací prvky v obou motivech: tlačítka s ikonou, běžná tlačítka, pole, záložky. Jednotné druhy tlačítek,
+   nabídka a kostra okna (R1) jsou v kit.css; obecná pravidla níže je vynechávají přes :where (bez změny váhy).
    Pole (--field) a tlačítka (--btn) mají vlastní barvu odlišenou od panelu, zaoblené rohy. */
 .icon {
   display: block;
@@ -43,10 +44,10 @@ textarea {
   font: inherit;
   color: var(--ink);
 }
-.panel button,
-.appbar button:not(.icon-btn),
-.window-head button:not(.icon-btn),
-.bottombar button:not(.icon-btn) {
+.panel button:where(:not(.btn, .btn-link, .menu-item)),
+.appbar button:not(.icon-btn):where(:not(.btn, .btn-link, .menu-item)),
+.window-head button:not(.icon-btn):where(:not(.btn, .btn-link, .menu-item)),
+.bottombar button:not(.icon-btn):where(:not(.btn, .btn-link, .menu-item)) {
   display: inline-flex;
   justify-content: space-between;
   align-items: center;
@@ -72,9 +73,18 @@ textarea {
 .icon-btn > .icon {
   flex: none;
 }
-.panel button:hover:not(:disabled):not(.active):not([aria-pressed='true']),
-.appbar button:not(.icon-btn):hover:not(.active):not([aria-pressed='true']),
-.window-head button:not(.icon-btn):hover:not(.active):not([aria-pressed='true']) {
+.panel
+  button:where(:not(.btn, .btn-link, .menu-item)):hover:not(:disabled):not(.active):not(
+    [aria-pressed='true']
+  ),
+.appbar
+  button:not(.icon-btn):where(:not(.btn, .btn-link, .menu-item)):hover:not(.active):not(
+    [aria-pressed='true']
+  ),
+.window-head
+  button:not(.icon-btn):where(:not(.btn, .btn-link, .menu-item)):hover:not(.active):not(
+    [aria-pressed='true']
+  ) {
   background: var(--btn-hover);
 }
 .panel button:disabled {

@@ -1,0 +1,267 @@
+/* Jednotné prvky ovládání (revize rozhraní R1, návrh 5.2): čtyři druhy tlačítek, nabídka, kostra okna
+   a řádek pole formuláře. Komponenty v ui/kit/ (Button, Menu, Dialog); rozměry jen z theme.css.
+   Druhy tlačítek: .btn (běžné, obrys) · .btn-primary (hlavní, jedno na okno) · .icon-btn (ikonové, rámeček
+   jen při najetí – IconButton) · .btn-danger (nebezpečné, obrys v barvě chyby). .btn-link jen pro přechod
+   jinam („Upravit ve stylu…“), nikdy pro akci. Obecná pravidla .panel button apod. tyto třídy vynechávají. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-1);
+  min-height: var(--h);
+  padding: 0 var(--gap-3);
+  border: 1px solid var(--btn-line);
+  border-radius: var(--r);
+  background: var(--btn);
+  box-shadow: var(--btn-shadow);
+  color: var(--ink);
+  font-size: var(--fs);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
+}
+.btn:hover:not(:disabled) {
+  background: var(--btn-hover);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.btn-primary,
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.btn-primary:hover:not(:disabled),
+.btn.primary:hover:not(:disabled) {
+  background: var(--accent);
+  filter: brightness(0.94);
+}
+.btn-danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.btn-danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+}
+.btn-sm {
+  min-height: var(--h-sm);
+  padding: 0 var(--gap-2);
+  font-size: var(--fs-sm);
+}
+.btn-link {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--accent);
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-2);
+}
+
+/* Nabídka: řádek = ikona · text · zkratka · ›; oddělovače a malé nadpisy skupin. Soubor, Nastavení,
+   Nábytek, Zobrazení ⋯ i nabídka oka vrstvy vypadají stejně. */
+.menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 22rem;
+  padding: var(--gap-1);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  color: var(--ink);
+  font-size: var(--fs);
+}
+.menu-item {
+  display: grid;
+  grid-template-columns: var(--icon) minmax(0, 1fr) auto 1rem;
+  align-items: center;
+  gap: var(--gap-2);
+  width: 100%;
+  min-height: var(--h);
+  padding: 0 var(--gap-2);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--fs);
+  font-weight: 400;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.menu-item:hover:not(:disabled),
+.menu-item:focus-visible {
+  background: var(--hover);
+}
+.menu-item:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+.menu-item[aria-checked='true'],
+.menu-item[aria-pressed='true'] {
+  color: var(--accent);
+}
+.menu-item[aria-pressed='true'] {
+  background: var(--accent-soft);
+}
+.menu-ic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon);
+  color: var(--muted);
+}
+.menu-item[aria-checked='true'] .menu-ic,
+.menu-item[aria-pressed='true'] .menu-ic {
+  color: var(--accent);
+}
+.menu-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.menu-key {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+.menu-sub {
+  color: var(--muted);
+}
+.menu-sep {
+  height: 1px;
+  margin: var(--gap-1) var(--gap-2);
+  background: var(--line);
+}
+.menu-head {
+  padding: var(--gap-2) var(--gap-2) var(--gap-1);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Kostra okna (dialogu) ve třech velikostech: hlavička (název, ×), obsah, patička (vlevo vedlejší akce,
+   vpravo Zrušit + hlavní). Malé do 48 rem, střední do 90 rem, velké přes většinu obrazovky. */
+.dialog.dlg {
+  display: flex;
+  flex-direction: column;
+  max-height: 86vh;
+  padding: 0;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2);
+}
+.dlg-sm {
+  width: min(48rem, 94vw);
+}
+.dlg-md {
+  width: min(90rem, 94vw);
+}
+.dlg-lg {
+  width: 94vw;
+  height: 90vh;
+  max-height: 90vh;
+}
+.dlg-head {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  min-height: var(--h-lg);
+  padding: var(--gap-2) var(--gap-2) var(--gap-2) var(--gap-4);
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.dlg-title {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dlg-note {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dlg-head > .dlg-close {
+  margin-left: auto;
+}
+.dlg-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-3);
+  flex: 1;
+  min-height: 0;
+  padding: var(--gap-4);
+  overflow: auto;
+}
+.dlg-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  padding: var(--gap-3) var(--gap-4);
+  border-top: 1px solid var(--line);
+  flex: none;
+}
+.dlg-foot-start,
+.dlg-foot-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-2);
+}
+.dlg-foot-end {
+  margin-left: auto;
+}
+
+/* Řádek pole formuláře: popisek vlevo s pevnou šířkou, pole jedné výšky (info box i okna stejně). */
+.field-row,
+.pi-row {
+  display: grid;
+  grid-template-columns: var(--label-w, min(11rem, 42%)) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--gap-2);
+  min-height: var(--h);
+}
+.field-row > :nth-child(2):last-child,
+.pi-row > :nth-child(2):last-child {
+  grid-column: 2 / 4;
+}
+.field-row input[type='checkbox'],
+.pi-row input[type='checkbox'] {
+  justify-self: start;
+}
+.dlg select,
+.dlg input:not([type='checkbox']):not([type='color']):not([type='radio']):not([type='range']),
+.field-row select,
+.field-row input:not([type='checkbox']):not([type='color']):not([type='radio']):not([type='range']),
+.pi-row select,
+.pi-row input:not([type='checkbox']):not([type='color']):not([type='radio']):not([type='range']) {
+  min-height: var(--h);
+  height: var(--h);
+}

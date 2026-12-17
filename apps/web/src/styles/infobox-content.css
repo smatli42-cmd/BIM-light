@@ -296,18 +296,12 @@ fieldset.plain {
   color: var(--warn);
   margin: 2px 0;
 }
-/* Informace o projektu (výkresy V1): popisek vlevo, pole vpravo jako panel Arditu; širší písmo zalomí popisek. */
-.pi-row {
-  display: grid;
-  grid-template-columns: minmax(7rem, 40%) 1fr;
-  gap: 0.5rem;
-  align-items: start;
-}
+/* Informace o projektu (výkresy V1): popisek vlevo, pole vpravo jako panel Arditu; mřížku řádku .pi-row
+   s pevnou šířkou popisku má kit.css (R1); širší písmo zalomí popisek. */
 .pi-label {
   display: flex;
   align-items: center;
   gap: 0.3rem;
-  padding-top: 0.3rem;
   overflow-wrap: anywhere;
 }
 .pi-custom {

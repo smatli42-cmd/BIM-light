@@ -3,6 +3,7 @@
 // navíc (skrýt / zobrazit). Tečka u oka = podkategorie mají jiný stav (Normální v nabídce je sjednotí).
 import { modeOf, type Id, type Layer, type LayerMode, type LayerState } from '@bim-light/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { MenuItem } from './kit/Menu.tsx';
 
 const EYE = 'M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z';
 
@@ -76,20 +77,18 @@ function useDismiss(open: boolean, box: { current: HTMLElement | null }, close: 
 function ModeMenu(p: { cur: LayerMode; mixed: boolean; pick: (m: LayerMode) => void }) {
   const { cur, mixed, pick } = p;
   return (
-    <div class="layer-mode-menu" role="menu" data-testid="layer-mode-menu">
+    <div class="layer-mode-menu menu" role="menu" data-testid="layer-mode-menu">
       {ITEMS.map((i) => (
-        <button
+        <MenuItem
           key={i.mode}
           role="menuitemradio"
-          aria-checked={cur === i.mode}
-          data-testid={`layer-mode-${i.mode}`}
-          class={cur === i.mode ? 'on' : ''}
+          checked={cur === i.mode}
+          testid={`layer-mode-${i.mode}`}
           title={i.mode === 'normal' && mixed ? 'Vše normálně, i podkategorie' : i.title}
+          icon={<ModeIcon mode={i.mode} />}
+          label={i.label}
           onClick={() => pick(i.mode)}
-        >
-          <ModeIcon mode={i.mode} />
-          {i.label}
-        </button>
+        />
       ))}
     </div>
   );

@@ -61,13 +61,13 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.appbar button:not(.icon-btn) {
+.appbar button:not(.icon-btn):where(:not(.btn, .btn-link, .menu-item)) {
   overflow: hidden;
   white-space: nowrap;
 }
 /* Tlačítko v obalu menu (Nastavení ▾, Nábytek ▾) se zkrátí spolu s obalem – jinak obal zúží lišta, tlačítko
    ne a soused ho překryje (CI na Linuxu: Nábytek zakryl Nastavení ▾). */
-.appbar > * > button:not(.icon-btn) {
+.appbar > * > button:not(.icon-btn):where(:not(.menu-item)) {
   max-width: 100%;
   text-overflow: ellipsis;
 }

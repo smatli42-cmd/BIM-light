@@ -43,6 +43,7 @@ import './styles/icon-gallery.css';
 import './styles/editor2d.css';
 import './styles/profile2d.css';
 import './styles/line-pick.css';
+import './styles/kit.css';
 
 // Bezpečný start (základ 35b): značka „start běží“ před vykreslením, smaže se po prvním snímku.
 beginStart(location.search);

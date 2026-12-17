@@ -4,7 +4,7 @@
 // Obsah je pořád v dokumentu (skrytý), aby každá volba existovala jen jednou; výběr položky nabídku zavře.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Icon } from '../icons/Icon.tsx';
+import { MenuItem } from '../kit/Menu.tsx';
 import type { IconName } from '../icons/paths.ts';
 
 /** Přepínač nebo povel s ikonou a popiskem (dřív samostatná ikona v liště). */
@@ -36,19 +36,15 @@ function Row({ r }: { r: MoreRow }) {
 
 function ToggleItem({ t }: { t: MoreToggle }) {
   return (
-    <button
-      role="menuitem"
-      data-testid={t.testid}
-      aria-pressed={t.pressed}
+    <MenuItem
+      testid={t.testid}
+      pressed={t.pressed}
       title={t.description}
-      class={t.pressed ? 'on' : ''}
+      icon={t.icon}
+      label={t.label}
+      shortcut={t.shortcut}
       onClick={t.onPick}
-    >
-      <span class="check-mark">{t.pressed ? '✓' : ''}</span>
-      <Icon name={t.icon} size={16} />
-      <span class="more-text">{t.label}</span>
-      {t.shortcut && <span class="muted">{t.shortcut}</span>}
-    </button>
+    />
   );
 }
 

@@ -16,6 +16,7 @@ import { StandardsDialog } from '../standards/StandardsDialog.tsx';
 import { exportIfcFile } from '../ExportIfc.tsx';
 import { pasteFromFile, saveSelectionFile } from '../../interaction/clip-share.ts';
 import { connectAi, disconnectAi, liveLink } from '../../ai/live/live-link.ts';
+import { MenuHead, MenuItem, MenuSep } from '../kit/Menu.tsx';
 
 const RECENT = 8;
 
@@ -33,20 +34,16 @@ function Recent({ s, close }: { s: Session; close: () => void }) {
     <ul class="recent-list" data-testid="recent-list">
       {list.map((m) => (
         <li key={m.key}>
-          <button
-            role="menuitem"
-            data-testid="recent-item"
+          <MenuItem
+            testid="recent-item"
             title={m.fileName ? `Soubor ${m.fileName}` : 'Jen v prohlížeči (zatím neuložen do souboru)'}
+            label={m.fileName?.replace(/\.bim$/i, '') ?? (m.sample ? `Ukázka – ${m.name}` : m.name)}
+            shortcut={`${versionTime(m.updatedAt)}${m.dirty ? ' · neuloženo' : ''}`}
             onClick={() => (close(), void openRecent(s, m.key))}
-          >
-            <span>{m.fileName?.replace(/\.bim$/i, '') ?? (m.sample ? `Ukázka – ${m.name}` : m.name)}</span>
-            <span class="muted">
-              {versionTime(m.updatedAt)}
-              {m.dirty ? ' · neuloženo' : ''}
-            </span>
-          </button>
+          />
           <button
-            class="recent-remove"
+            type="button"
+            class="recent-remove icon-btn"
             title="Smazat z prohlížeče (soubor na disku zůstane)"
             aria-label={`Smazat ${m.name} z prohlížeče`}
             onClick={() => void removeProject(s, m.key, m.name).then(reload)}
@@ -85,10 +82,7 @@ export function ProjectMenu({ s }: { s: Session }) {
   const closeDialog = () => setDialog(null);
   const close = () => setOpen(false);
   const item = (testid: string, label: string, run: () => void, shortcut?: string) => (
-    <button role="menuitem" data-testid={testid} onClick={() => (close(), run())}>
-      <span>{label}</span>
-      {shortcut && <span class="muted">{shortcut}</span>}
-    </button>
+    <MenuItem testid={testid} label={label} shortcut={shortcut} onClick={() => (close(), run())} />
   );
   return (
     <div class="settings-menu project-menu">
@@ -100,12 +94,14 @@ export function ProjectMenu({ s }: { s: Session }) {
         Soubor ▾
       </button>
       {open && (
-        <div class="settings-list panel" role="menu">
+        <div class="settings-list menu" role="menu">
           {item('project-new', 'Nový…', () => setDialog('new'))}
           {item('project-open', 'Otevřít…', () => void openFile(s))}
           {item('project-save', 'Uložit', () => void saveFile(s), 'Ctrl+S')}
           {item('project-save-as', 'Uložit jako…', () => void saveFile(s, true), 'Ctrl+Shift+S')}
+          <MenuSep />
           {item('project-versions', 'Verze v prohlížeči…', () => setVersions(true))}
+          <MenuSep />
           {item('template-save-as', 'Uložit jako šablonu…', () => setDialog('save-template'))}
           {item('templates', 'Šablony…', () => setDialog('templates'))}
           {item(
@@ -115,13 +111,16 @@ export function ProjectMenu({ s }: { s: Session }) {
             news ? `šablona má změny od verze ${news.from}` : undefined,
           )}
           {item('standards-save', 'Uložit do šablony…', () => setDialog('standards-to'))}
+          <MenuSep />
           {item('export-ifc', 'Exportovat IFC', () => exportIfcFile(s))}
           {item('clip-save', 'Uložit výběr do souboru…', () => void saveSelectionFile(s))}
           {item('clip-open', 'Vložit ze souboru…', () => void pasteFromFile(s))}
+          <MenuSep />
           {liveLink.status === 'off'
             ? item('live-connect', 'Připojit AI', () => void connectAi(s))
             : item('live-disconnect-menu', 'Odpojit AI', disconnectAi)}
-          <div class="content-group">Poslední projekty</div>
+          <MenuSep />
+          <MenuHead>Poslední projekty</MenuHead>
           <Recent s={s} close={close} />
         </div>
       )}
