@@ -23,7 +23,11 @@ const fam = (id: string, label: string, family: readonly PalTool[]): PalTool => 
  * Nástroj s nabídkou příbuzných položek, které maketa nevypsala (Knihovna nábytku, kóty 2D): klik zapne
  * nástroj a ukáže nabídku, ať jsou dostupné i v rozbalené paletě a ikon nepřibude (Rozhodl Code R3).
  */
-const withMenu = (x: PalTool, ...more: readonly PalTool[]): PalTool => ({ ...x, arm: true, menu: [x, ...more] });
+const withMenu = (x: PalTool, ...more: readonly PalTool[]): PalTool => ({
+  ...x,
+  arm: true,
+  menu: [x, ...more],
+});
 
 export const SELECT: PalTool = t('select', 'Výběr', 'select');
 
