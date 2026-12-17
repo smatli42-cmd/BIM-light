@@ -16,7 +16,12 @@ a další krok jsou v `docs/STAV.md`.
   3. výkres a razítko bez vlastní palety a pruhu vlastností v okně, vlastnosti v info boxu; 4. F' sloučit na
   6 sekcí s Knihovnou, Editor typů zůstává oknem; 5. paleta jeden sloupec se sbalováním skupin; 6. popisky
   v liště B volitelné v nastavení, výchozí jen ikony; 7. rozměry, písmo a zaoblení jen z proměnných
-  v `theme.css`, hlídané testem.
+  v `theme.css`, hlídané testem. Body 5 a 6 nahradil výběr grafiky níže.
+- **Schválená grafika od Fable (2026-12-17):** maketa https://claude.ai/artifact/C9sxwSED1dQn67StPdgmWq
+  (záložka Schváleno), výběr uživatele: lišta A, nástroje B, příkazy B, vlastnosti A, pravý panel obě chování
+  jako volba (výchozí „vyjíždí“), editory A, panel skříně A. Tím se mění bod 5: paleta podle varianty B, v nízkém
+  okně se příbuzné nástroje slučují pod jednu ikonu. Mění se i bod 6: příkazy podle varianty B s popisky,
+  volba „jen ikony“ odpadá. Etapy R2–R7 se programují podle předání od Fable a podle `docs/prirucka-vzhledu.md`.
 - **R0 hotovo (beze změny vzhledu):** `apps/web/src/styles/theme.css` má výšky `--h-sm/--h/--h-lg`, ikony
   `--icon/--icon-lg`, mezery `--gap-1…4`, písmo `--fs-xs…--fs-xl`, stíny `--shadow-1/2` a barvy `--overlay`,
   `--preview-bg/-ink` (náhled kresby na bílém papíře), `--danger-strong`, `--temp-frame`, `--reveal…` aj.
