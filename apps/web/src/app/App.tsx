@@ -17,6 +17,8 @@ import { TopBar } from '../ui/layout/TopBar.tsx';
 import { ContentPanel } from '../ui/layout/ContentPanel.tsx';
 import { LeftPanel } from '../ui/layout/LeftPanel.tsx';
 import { ToolPalette } from '../ui/layout/ToolPalette.tsx';
+import { EditorPalette } from '../ui/cabinet-editor/EditorPalette.tsx';
+import { editedCabinet } from '../ui/cabinet-editor/in-front.ts';
 import { ViewWindow } from '../ui/layout/ViewWindow.tsx';
 import { LessonGuide } from '../ui/lessons/LessonGuide.tsx';
 import { FloatingDialogs } from '../ui/FloatingDialogs.tsx';
@@ -63,6 +65,13 @@ function Windows({ s, controller }: { s: Session; controller: Controller }) {
   );
 }
 
+/** Paleta: nástroje výkresu, v editoru skříně jeho vlastní (R7, přepínač rozhrani-editory). */
+function Palette({ s }: { s: Session }) {
+  useSession(s);
+  const c = editedCabinet(s);
+  return c ? <EditorPalette key={c.id} s={s} c={c} /> : <ToolPalette s={s} />;
+}
+
 /** Pracovní okno: běžné rozložení, nebo okno Editoru 2D přes celou plochu (ED2, přepínač ed2). */
 function Workspace({ s, controller }: { s: Session; controller: Controller }) {
   const blockId = useEditor2DBlock(s);
@@ -82,7 +91,7 @@ function Workspace({ s, controller }: { s: Session; controller: Controller }) {
       </Guard>
       <div class="main">
         <Guard name="Paleta nástrojů">
-          <ToolPalette s={s} />
+          <Palette s={s} />
         </Guard>
         <Guard name="Info box">
           <LeftPanel s={s} />

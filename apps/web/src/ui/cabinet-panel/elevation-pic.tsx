@@ -1,6 +1,10 @@
 // Skříň zepředu v obrázku panelu (schválená maketa var. A, draw.js): obrys, sokl a buď vnitřek bez dvířek
 // (`in`), nebo čela se stylem, úchytkami a značkou otevírání (`front`). Modré je jen to, co skupina mění.
 // Obdélníky dílců počítá elevation.ts z jádra; tady se jen převedou na body obrázku.
+import type { Vec2 } from '@bim-light/core';
+import type { ComponentChildren } from 'preact';
+import { useId } from 'preact/hooks';
+import type { FrontCut } from '../cabinet-editor/solid-shapes.ts';
 import { R, L, type Px } from './draw.tsx';
 import { Face, PlacedHandle, Swing } from './face-pic.tsx';
 import type { ElevFront, Elevation, Rect } from './elevation.ts';
@@ -12,6 +16,9 @@ export interface Place {
   readonly k: number;
 }
 
+/** Vybrané přihrádky (pořadí v `spaces`); null = žádná. */
+type Picked = readonly number[] | null;
+
 /** Nejmenší tloušťka police a mezera mezi čely jedné přihrádky (body obrázku), ať se čáry neslijí. */
 const MIN_SHELF = 2.4;
 const MIN_GAP = 1.6;
@@ -22,6 +29,10 @@ export const toPx = ({ x, y, k }: Place, r: Rect): Px => ({
   w: (r.x1 - r.x0) * k,
   h: (r.z1 - r.z0) * k,
 });
+
+/** Body mnohoúhelníku (mm) pro SVG. */
+export const polyPx = ({ x, y, k }: Place, ps: readonly Vec2[]) =>
+  ps.map((p) => `${x + p.x * k},${y - p.y * k}`).join(' ');
 
 /** Skříň vložená do obrázku s okraji [nahoře, vpravo, dole, vlevo]. */
 export function fitElevation(e: Elevation, w: number, h: number, pad: readonly number[]): Place {
@@ -72,14 +83,13 @@ function Rails({ e, at }: { e: Elevation; at: Place }) {
 }
 
 /** Bez dvířek: desky, police, tyče; zásuvky jen čárkovaně. Vybraná přihrádka má podklad. */
-function Inside({ e, at, sel, hl }: { e: Elevation; at: Place; sel: number | null; hl: boolean }) {
-  const picked = sel === null ? undefined : e.spaces[sel];
+function Inside({ e, at, sel, hl }: { e: Elevation; at: Place; sel: Picked; hl: boolean }) {
   return (
     <>
       {e.body.map((b, i) => (
         <R key={i} {...toPx(at, b)} c="d-bd" />
       ))}
-      {picked && <R {...toPx(at, picked)} c="d-pick" />}
+      {e.spaces.map((s, i) => sel?.includes(i) && <R key={i} {...toPx(at, s)} c="d-pick" />)}
       <Shelves e={e} at={at} c={hl ? 'd-hl' : 'd-bd'} />
       {e.spaces.flatMap((s, i) => {
         const r = toPx(at, s);
@@ -94,9 +104,8 @@ function Inside({ e, at, sel, hl }: { e: Elevation; at: Place; sel: number | nul
 }
 
 /** S čely: otevřená přihrádka ukáže police, vybraná přihrádka je modře. */
-function Fronts(p: { e: Elevation; at: Place; sel: number | null; hl: boolean; mark: boolean }) {
+function Fronts(p: { e: Elevation; at: Place; sel: Picked; hl: boolean; mark: boolean }) {
   const { e, at, sel, hl } = p;
-  const picked = sel === null ? undefined : e.spaces[sel];
   return (
     <>
       <Shelves e={e} at={at} c="d-bd" />
@@ -105,13 +114,14 @@ function Fronts(p: { e: Elevation; at: Place; sel: number | null; hl: boolean; m
         const r = frontPx(at, f, e.fronts);
         return (
           <g key={f.id}>
-            <Face r={r} style={f.style} k={at.k} on={hl && (sel === null || f.space === sel)} />
+            <Face r={r} style={f.style} k={at.k} on={hl && (!sel || sel.includes(f.space))} />
             {p.mark && f.hinge && <Swing r={r} hinge={f.hinge} />}
             {f.handle?.box && <PlacedHandle kind={f.handle.kind} r={toPx(at, f.handle.box)} k={at.k} />}
           </g>
         );
       })}
-      {hl && picked?.open && <R {...toPx(at, picked.hit)} c="d-pick" />}
+      {hl &&
+        e.spaces.map((s, i) => s.open && sel?.includes(i) && <R key={i} {...toPx(at, s.hit)} c="d-pick" />)}
     </>
   );
 }
@@ -147,27 +157,64 @@ function Hits({ e, at, pick }: { e: Elevation; at: Place; pick: (i: number) => v
   );
 }
 
+type Polys = readonly (readonly Vec2[])[];
+
+/** Obsah oříznutý na plochu `area` s obrysy seříznutých dílců; bez plochy beze změny. */
+function Clip(p: {
+  at: Place;
+  area?: Polys | undefined;
+  lines?: Polys | undefined;
+  children: ComponentChildren;
+}) {
+  const id = useId();
+  if (!p.area) return <>{p.children}</>;
+  const polys = (list: Polys, c?: string) =>
+    list.map((ps, i) => <polygon key={i} points={polyPx(p.at, ps)} class={c} />);
+  return (
+    <>
+      <clipPath id={id}>{polys(p.area)}</clipPath>
+      <g clip-path={`url(#${id})`}>{p.children}</g>
+      {polys(p.lines ?? [], 'd-th')}
+    </>
+  );
+}
+
 export function ElevationBody(p: {
   e: Elevation;
   at: Place;
   mode: 'in' | 'front';
-  /** Vybraná přihrádka; null = žádná. */
-  sel?: number | null;
+  /** Vybraná přihrádka nebo víc přihrádek; null = žádná. */
+  sel?: number | Picked;
   /** Zvýraznit to, co skupina mění (police u Vnitřku, čela u Čel). */
   hl?: boolean;
   mark?: boolean;
+  /** Zvýraznit sokl nebo lišty (otevřená skupina Sokl / Dolištování); lišty a kování kreslí jen s `full`. */
+  part?: 'sokl' | 'listy' | undefined;
+  full?: boolean;
+  /** Seříznutí šikminou (velká kresba a malé pohledy editoru). */
+  cut?: FrontCut | null;
   pick?: (i: number) => void;
 }) {
-  const { e, at, sel = null, hl = false } = p;
+  const { e, at, hl = false } = p;
+  const sel = typeof p.sel === 'number' ? [p.sel] : (p.sel ?? null);
   return (
     <>
-      <R {...toPx(at, { x0: 0, x1: e.w, z0: 0, z1: e.h })} c="d-out" />
-      {e.plinth && <R {...toPx(at, e.plinth)} c="d-bd" />}
+      {p.full &&
+        e.fillers.map((r, i) => <R key={i} {...toPx(at, r)} c={p.part === 'listy' ? 'd-hl' : 'd-bd'} />)}
+      <Clip at={at} area={p.cut?.body} lines={p.cut?.bodyLines}>
+        <R {...toPx(at, { x0: 0, x1: e.w, z0: 0, z1: e.h })} c="d-out" />
+      </Clip>
+      {e.plinth && <R {...toPx(at, e.plinth)} c={p.part === 'sokl' ? 'd-hl' : 'd-bd'} />}
       {p.mode === 'in' ? (
-        <Inside e={e} at={at} sel={sel} hl={hl} />
+        <Clip at={at} area={p.cut?.body} lines={p.cut?.bodyLines}>
+          <Inside e={e} at={at} sel={sel} hl={hl} />
+        </Clip>
       ) : (
-        <Fronts e={e} at={at} sel={sel} hl={hl} mark={!!p.mark} />
+        <Clip at={at} area={p.cut?.fronts} lines={p.cut?.frontLines}>
+          <Fronts e={e} at={at} sel={sel} hl={hl} mark={!!p.mark} />
+        </Clip>
       )}
+      {p.full && e.fittings.map((r, i) => <R key={i} {...toPx(at, r)} c="d-bd" />)}
       {p.pick && <Hits e={e} at={at} pick={p.pick} />}
     </>
   );

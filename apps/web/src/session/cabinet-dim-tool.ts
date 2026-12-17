@@ -11,6 +11,7 @@ import {
   type Id,
   type Vec2,
 } from '@bim-light/core';
+import { cutCabinet } from './cabinet-cut.ts';
 import type { Session } from './session.ts';
 
 /** pts = body kresby pohledu, hints = dílec, ke kterému se bod přichytil (řídicí kóta A1a). */
@@ -40,7 +41,9 @@ export const dimToolPoints = (id: Id, view: CabinetDimView): readonly Vec2[] =>
 /** Přichycený bod pod kurzorem (souřadnice kresby pohledu) se značkou a hranou; null = bez přichycení. */
 export function dimToolHit(s: Session, id: Id, view: CabinetDimView, w: Vec2, tol: number) {
   const c = s.model.cabinets?.[id];
-  const hit: EditorSnapHit = c ? editorSnapRef(s.model, c, view, w, tol) : { p: w, boardId: null };
+  const hit: EditorSnapHit = c
+    ? editorSnapRef(s.model, cutCabinet(c), view, w, tol)
+    : { p: w, boardId: null };
   return hit.p.x === w.x && hit.p.y === w.y ? null : hit;
 }
 

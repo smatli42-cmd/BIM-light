@@ -5,8 +5,9 @@ import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { PartsTable } from '../cabinet/CabinetParts.tsx';
 
-export function PartsBar({ s, c }: { s: Session; c: Cabinet }) {
-  const [open, setOpen] = useState(false);
+/** `onClose` = seznam otevřený z nabídky (R7): začíná rozbalený a sbalením zmizí. */
+export function PartsBar({ s, c, onClose }: { s: Session; c: Cabinet; onClose?: () => void }) {
+  const [open, setOpen] = useState(!!onClose);
   return (
     <div class={`cab-editor-parts${open ? ' open' : ''}`} data-testid="cab-editor-parts">
       <button
@@ -14,7 +15,7 @@ export function PartsBar({ s, c }: { s: Session; c: Cabinet }) {
         data-testid="cab-parts-toggle"
         aria-expanded={open}
         title={open ? 'Sbalit seznam dílců' : 'Rozbalit seznam dílců'}
-        onClick={() => setOpen(!open)}
+        onClick={onClose ?? (() => setOpen(!open))}
       >
         {open ? '▾' : '▸'} Seznam dílců · {c.boards.length} dílců
       </button>

@@ -16,6 +16,7 @@ import { MenuItem } from '../kit/Menu.tsx';
 import { Chevron } from './fields.tsx';
 import { GroupBody } from './groups.tsx';
 import { currentLeaf, groupSummary, GROUPS, leavesOf, type GroupKey } from './summary.ts';
+import { openGroupOf, setOpenGroup } from './open-group.ts';
 import { GroupIcon } from './pics-groups.tsx';
 import '../../styles/cabinet-panel.css';
 import '../../styles/cabinet-fields.css';
@@ -194,7 +195,7 @@ interface GroupsProps {
 }
 
 export function CabinetPanel({ s, c }: { s: Session; c: Cabinet }) {
-  const [open, setOpen] = useState<GroupKey | null>('rozmery');
+  const open = openGroupOf(c.id);
   const { ref, wide } = useWide();
   const boards = pickedBoardsOf(c.id);
   const ctx: PanelCtx = {
@@ -229,7 +230,7 @@ export function CabinetPanel({ s, c }: { s: Session; c: Cabinet }) {
           <EditorProps s={s} c={c} />
         </div>
       ) : (
-        <Groups ctx={ctx} open={open} set={setOpen} />
+        <Groups ctx={ctx} open={open} set={(g) => setOpenGroup(s, c, g)} />
       )}
     </div>
   );

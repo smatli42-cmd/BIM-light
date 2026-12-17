@@ -7,7 +7,7 @@ import { selectEditorTool } from '../../session/cabinet-tools.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 
-const HINT = {
+export const FACE_HINTS = {
   split: 'klik na dílec ho rozdělí v místě kurzoru (Shift = druhým směrem)',
   hole: 'klik na plochu dílce vloží výřez 100 × 60 (rozměr pak v info boxu)',
   add: 'klik na plochu dílce přidá kolmou desku až k nejbližšímu dílci',
@@ -34,7 +34,7 @@ export function FaceToolPick({ s, c }: { s: Session; c: Cabinet }) {
               role="menuitemradio"
               aria-checked={cur === m}
               data-testid={`cab-face-${m}`}
-              title={HINT[m]}
+              title={FACE_HINTS[m]}
               onClick={() => (selectEditorTool(s, c.id), setFaceTool(s, c.id, m), setOpen(false))}
             >
               {FACE_TOOL_NAMES[m]}

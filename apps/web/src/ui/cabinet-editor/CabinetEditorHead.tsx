@@ -10,10 +10,11 @@ import { activate } from '../../session/windows.ts';
 import { Button } from '../kit/Button.tsx';
 import { EditorHead } from '../kit/EditorHead.tsx';
 import { MenuItem, MenuSep } from '../kit/Menu.tsx';
+import { Icon } from '../icons/Icon.tsx';
 import { openAtyp, openLegend, show3d } from './head-actions.ts';
 import { SaveTypeButton } from './SaveTypeButton.tsx';
 
-function More(p: { s: Session; c: Cabinet; close: () => void; save: () => void }) {
+function More(p: { s: Session; c: Cabinet; close: () => void; save: () => void; parts: () => void }) {
   const { s, c, close } = p;
   const go = (f: () => void) => () => {
     close();
@@ -21,21 +22,44 @@ function More(p: { s: Session; c: Cabinet; close: () => void; save: () => void }
   };
   return (
     <>
-      <MenuItem label="Uložit do knihovny…" testid="cab-editor-more-save" onClick={go(p.save)} />
-      <MenuItem label="Legenda dílců" testid="cab-editor-legend" onClick={go(() => openLegend(s))} />
-      <MenuSep />
-      <MenuItem label="Ukázat ve 3D projektu" testid="cab-editor-3d" onClick={go(() => show3d(s, false))} />
       <MenuItem
+        icon="contents"
+        label="Uložit do knihovny…"
+        testid="cab-editor-more-save"
+        onClick={go(p.save)}
+      />
+      <MenuItem
+        icon="table"
+        label="Legenda dílců"
+        testid="cab-editor-legend"
+        onClick={go(() => openLegend(s))}
+      />
+      <MenuItem
+        icon="cube"
+        label="Ukázat ve 3D projektu"
+        testid="cab-editor-3d"
+        onClick={go(() => show3d(s, false))}
+      />
+      <MenuItem
+        icon="cab-boards-restore"
+        label="Obnovit smazané dílce"
+        testid="cab-editor-restore"
+        onClick={go(() => s.run('cabinet.restoreBoards', { cabinetId: c.id }))}
+      />
+      <MenuSep />
+      <MenuItem
+        icon="cube"
         label="Ukázat ve 3D otevřenou"
         testid="cab-editor-3d-open"
         title="Skříně s otevřenými dvířky a povysunutými zásuvkami (jen zobrazení)"
         onClick={go(() => show3d(s, true))}
       />
-      <MenuSep />
       <MenuItem
-        label="Obnovit smazané dílce"
-        testid="cab-editor-restore"
-        onClick={go(() => s.run('cabinet.restoreBoards', { cabinetId: c.id }))}
+        icon="table"
+        label="Seznam dílců"
+        testid="cab-editor-parts-open"
+        title="Tabulka dílců skříně pod kresbou"
+        onClick={go(p.parts)}
       />
     </>
   );
@@ -48,6 +72,8 @@ export function CabinetEditorHead(p: {
   suffix: string;
   /** Název velkého pohledu („Čelo“), když skříň pojmenovává panel vlevo; null = název skříně. */
   view: string | null;
+  /** Otevře seznam dílců pod kresbou. */
+  onParts: () => void;
 }) {
   const { s, index, c, suffix, view } = p;
   const [saving, setSaving] = useState(false);
@@ -68,12 +94,13 @@ export function CabinetEditorHead(p: {
               title="Výkres atypu: půdorys s výřezem, pohled A na čelo a řez B (1 : 25, složka Atypy)"
               onClick={() => openAtyp(s, c)}
             >
+              <Icon name="sheet" size={16} />
               Výkres atypu
             </Button>
           </>
         }
         moreTestid="cab-editor-more"
-        more={(close) => <More s={s} c={c} close={close} save={() => setSaving(true)} />}
+        more={(close) => <More s={s} c={c} close={close} save={() => setSaving(true)} parts={p.onParts} />}
       />
     </>
   );

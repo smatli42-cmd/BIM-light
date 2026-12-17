@@ -32,6 +32,8 @@ export function Dropdown(p: {
   pressed?: boolean;
   /** Nabídka zarovnaná k pravému okraji tlačítka (u pravého kraje okna). */
   right?: boolean;
+  /** Při otevření (rodina nástrojů: klik nástroj rovnou zapne a ukáže příbuzné). */
+  onOpen?: () => void;
   children: (close: () => void) => ComponentChildren;
 }) {
   const [open, setOpen] = useState(false);
@@ -49,7 +51,10 @@ export function Dropdown(p: {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-pressed={p.pressed}
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          if (!open) p.onOpen?.();
+          setOpen(!open);
+        }}
       >
         {p.button}
       </button>

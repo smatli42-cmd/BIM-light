@@ -6,6 +6,7 @@ import {
   cabinetBox,
   cabinetHandles,
   cabinetRails,
+  fittingBoxes,
   frontSpacePath,
   frontStyleOf,
   isFront,
@@ -55,6 +56,9 @@ export interface Elevation {
   /** Příčky, pevné a stavitelné police. */
   readonly inside: readonly Rect[];
   readonly rails: readonly Rect[];
+  /** Lišty dolištování a kování na dílcích (jen velká kresba editoru). */
+  readonly fillers: readonly Rect[];
+  readonly fittings: readonly Rect[];
   readonly fronts: readonly ElevFront[];
   readonly spaces: readonly ElevSpace[];
 }
@@ -112,6 +116,8 @@ export function cabinetElevation(model: Model, c: Cabinet): Elevation {
     body: of((b) => !HIDDEN.has(b.role) && !isInside(b)),
     inside: of(isInside),
     rails: cabinetRails(c).map((r) => rect(r.box)),
+    fillers: of((b) => b.role === 'filler' && !isFace(b)),
+    fittings: (c.fittings ?? []).flatMap((f) => fittingBoxes(c, f).flat().map(rect)),
     fronts,
     spaces: lay.spaces.map(({ rect: r, panel }, i) => {
       const own = fronts.filter((f) => f.space === i);

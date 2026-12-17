@@ -18,6 +18,7 @@ import {
 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import type { PlaneDragHost } from '../../interaction/plane-drag.ts';
+import { cutCabinet } from '../../session/cabinet-cut.ts';
 import type { Session } from '../../session/session.ts';
 import { cutAt, cutHit } from './cut-drag.ts';
 import type { EditorViewKind } from './editor-drawing.ts';
@@ -48,7 +49,8 @@ export function cutDragHost(
   q: Vec2,
   preview: (at: number | null) => void,
 ): PlaneDragHost | null {
-  const c = s.model.cabinets?.[id];
+  const found = s.model.cabinets?.[id];
+  const c = found && cutCabinet(found);
   if (!c || !cutHit(v, s.model, c, q)) return null;
   let at: number | null = null;
   return {

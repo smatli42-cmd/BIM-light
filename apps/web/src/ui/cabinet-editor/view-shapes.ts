@@ -1,0 +1,146 @@
+// Tvary pohledů editoru skříně pro velkou kresbu i malé pohledy (schválená maketa okna, R7 A): svislý řez
+// a vodorovný řez skříní jako obdélníky řezaných dílců v mm lokální soustavy (řez: x = hloubka od čela, půdorys:
+// x po čele; nahoru výška / hloubka). Dílce a jejich rozměry dává jádro, tady se jen vybere, co rovina řeže.
+import {
+  boardBox,
+  cabinetBox,
+  editorCutOf,
+  laidSpaces,
+  railBox,
+  cabinetRails,
+  isFront,
+  isShapedBoard,
+  spacesOf,
+  type Board,
+  type Cabinet,
+  type GridPath,
+  type Vec2,
+} from '@bim-light/core';
+import type { Rect } from '../cabinet-panel/elevation.ts';
+import type { EditorViewKind } from './editor-drawing.ts';
+import { slice, unevenBoards, type LocalSolid } from './solid-shapes.ts';
+
+export interface CutRect extends Rect {
+  /** Police a vnitřní dílce tenčí čarou, nosné dílce a čela silnější. */
+  readonly light: boolean;
+  /** Skutečný tvar řezu, když to není obdélník (dílec seříznutý šikminou). */
+  readonly poly?: readonly Vec2[];
+}
+
+const union = (rs: readonly Rect[]): Rect => ({
+  x0: Math.min(...rs.map((r) => r.x0)),
+  x1: Math.max(...rs.map((r) => r.x1)),
+  z0: Math.min(...rs.map((r) => r.z0)),
+  z1: Math.max(...rs.map((r) => r.z1)),
+});
+
+const boundsOf = (ps: readonly Vec2[]): Rect =>
+  union(ps.map((p) => ({ x0: p.x, x1: p.x, z0: p.y, z1: p.y })));
+
+const near = (v: number, ...to: readonly number[]) => to.some((t) => Math.abs(v - t) < 0.1);
+
+/** Dva obdélníky na sebe navazují celou stranou. */
+const joins = (a: Rect, b: Rect) =>
+  (near(a.x0, b.x0) && near(a.x1, b.x1) && (near(a.z0, b.z1) || near(a.z1, b.z0))) ||
+  (near(a.z0, b.z0) && near(a.z1, b.z1) && (near(a.x0, b.x1) || near(a.x1, b.x0)));
+
+const of = (solids: readonly LocalSolid[], id: string) => solids.filter((x) => x.boardId === id);
+
+/** Dílec celý nad šikminou těleso nemá (bez `solids` se neposuzuje). */
+const isGone = (id: string, solids: readonly LocalSolid[]) => solids.length > 0 && !of(solids, id).length;
+
+const LIGHT = new Set(['shelfAdjustable', 'drawerBox']);
+
+/** Skutečné řezy nepravidelného dílce; kusy téže desky nad sebou (kolem výřezu) spojí, ať mezi nimi není spára. */
+function cutPieces(own: readonly LocalSolid[], axis: 'x' | 'z', at: number, light: boolean): CutRect[] {
+  const out: CutRect[] = [];
+  for (const poly of own.map((x) => slice(x, axis, at))) {
+    if (!poly.length) continue;
+    const r = boundsOf(poly);
+    const square = poly.length === 4 && poly.every((p) => near(p.x, r.x0, r.x1) && near(p.y, r.z0, r.z1));
+    const i = square ? out.findIndex((o) => !o.poly && joins(o, r)) : -1;
+    const under = out[i];
+    if (under) out[i] = { ...union([under, r]), light };
+    else out.push({ ...r, light, ...(square ? {} : { poly }) });
+  }
+  return out;
+}
+
+/**
+ * Dílce řezané svislou rovinou editoru, zleva čelo, vpravo záda. Se `solids` i seříznuté šikminou, se zaklopením
+ * a s výřezy.
+ */
+export function sectionShapes(c: Cabinet, solids: readonly LocalSolid[] = []): readonly CutRect[] {
+  const x = cabinetBox(c).x + editorCutOf(c);
+  const uneven = unevenBoards(c, solids);
+  const rails = cabinetRails(c).flatMap((r) => {
+    const k = railBox(c, r.id);
+    return k ? [{ id: r.id as string, k, light: true }] : [];
+  });
+  const items = [
+    ...c.boards.map((b) => ({ id: b.id as string, k: boardBox(b), light: LIGHT.has(b.role) })),
+    ...rails,
+  ];
+  const shown = items
+    .filter(({ k }) => k.x <= x && x <= k.x + k.dx)
+    .flatMap(({ id, k, light }) =>
+      uneven.has(id) || isGone(id, solids)
+        ? cutPieces(of(solids, id), 'x', x, light)
+        : [{ x0: k.y, x1: k.y + k.dy, z0: k.z, z1: k.z + k.dz, light }],
+    );
+  return [...shown, ...cutPieces(of(solids, 'cover'), 'x', x, false)];
+}
+
+/** Vodorovné dílce v půdorysu nejsou: rovina jde mezi policemi. */
+const isFlat = (b: Board) => {
+  const k = boardBox(b);
+  return k.dz < Math.min(k.dx, k.dy);
+};
+
+/** Dílce řezané vodorovnou rovinou ve výšce středu vybrané přihrádky, dole čelo. */
+export function planShapes(c: Cabinet, leaf: number, solids: readonly LocalSolid[] = []): readonly CutRect[] {
+  const r = laidSpaces(c).spaces[leaf]?.rect;
+  const all = c.boards.filter((b) => !isFlat(b) && b.role !== 'drawerBox' && b.role !== 'plinth');
+  const z = r ? (r.z0 + r.z1) / 2 : (c.corpus?.height ?? 0) / 2;
+  const uneven = unevenBoards(c, solids);
+  return all
+    .map((b) => ({ id: b.id as string, k: boardBox(b) }))
+    .filter(({ k }) => k.z <= z && z <= k.z + k.dz)
+    .flatMap(({ id, k }) =>
+      uneven.has(id) || isGone(id, solids)
+        ? cutPieces(of(solids, id), 'z', z, false)
+        : [{ x0: k.x, x1: k.x + k.dx, z0: k.y, z1: k.y + k.dy, light: false }],
+    );
+}
+
+/** Světlé šířky sloupců přihrádek zleva (řetěz kót pod skříní). */
+export function columnSpans(c: Cabinet): readonly (readonly [number, number])[] {
+  const root = spacesOf(c);
+  const all = laidSpaces(c).spaces;
+  const span = (of: (p: GridPath) => boolean): [number, number] => {
+    const r = union(all.filter((x) => of(x.path)).map((x) => x.rect));
+    return [r.x0, r.x1];
+  };
+  if (root.kind === 'split' && root.dir === 'cols')
+    return root.children.map((_, i) => span((p) => p[0] === i));
+  return all.length ? [span(() => true)] : [];
+}
+
+/** Obálka kresby pohledu v mm: korpus (bez něj dílce), na čele i lišty dolištování. */
+export function boxOf(c: Cabinet, kind: 'front' | 'section' | 'plan'): Rect {
+  const b = cabinetBox(c);
+  const k = c.corpus;
+  if (kind === 'front') return { x0: Math.min(0, b.x), x1: b.x + b.dx, z0: Math.min(0, b.z), z1: b.z + b.dz };
+  const high = kind === 'plan' ? (k?.depth ?? b.dy) : b.z + b.dz;
+  const wide = kind === 'plan' ? b.x + b.dx : Math.max(k?.depth ?? 0, b.y + b.dy);
+  return { x0: Math.min(0, kind === 'plan' ? b.x : b.y), x1: wide, z0: 0, z1: high };
+}
+
+/**
+ * Skříň, kterou obrázek neumí, kreslí jádro: profily, ohýbané desky a lamely; na čele i čela s výřezem nebo
+ * vlastním tvarem.
+ */
+export function drawnByCore(c: Cabinet, kind: EditorViewKind): boolean {
+  if (c.profileParts?.length || c.bentBoards?.length || c.slatClads?.length) return true;
+  return kind === 'front' && c.boards.some((b) => isFront(b) && (!!b.cutouts?.length || isShapedBoard(b)));
+}

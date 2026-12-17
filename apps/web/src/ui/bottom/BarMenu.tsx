@@ -2,6 +2,7 @@
 // v sekcích, zaškrtnutá položka = aktuální stav. Klik mimo nabídku ji zavře.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from '../icons/Icon.tsx';
+import { Chevron } from '../kit/Chevron.tsx';
 import type { IconName } from '../icons/paths.ts';
 
 export interface MenuItem {
@@ -25,6 +26,8 @@ export function BarMenu(props: {
   testid: string;
   icon?: IconName;
   sections: readonly MenuSection[];
+  /** Šipka dolů podle schválené makety okna místo › (lišta editoru skříně, R7). */
+  down?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLSpanElement>(null);
@@ -39,7 +42,7 @@ export function BarMenu(props: {
       <button class="bar-btn" data-testid={props.testid} title={props.title} onClick={() => setOpen(!open)}>
         {props.icon && <Icon name={props.icon} size={16} />}
         <span>{props.label}</span>
-        <span class="muted">›</span>
+        {props.down ? <Chevron /> : <span class="muted">›</span>}
       </button>
       {open && (
         <div class="bar-pop" role="menu" data-testid={`${props.testid}-menu`}>

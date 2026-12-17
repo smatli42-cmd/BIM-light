@@ -53,7 +53,8 @@ export function ZoomGroup({ s }: { s: Session }) {
 const STEPS = [0, 10, 50, 100, 250, 500];
 const ROTATE_STEPS = [5, 15, 30, 45, 90];
 
-export function SnapGroup({ s }: { s: Session }) {
+/** `word` = slovo před krokem („krok vyp.“ v editoru skříně, R7). */
+export function SnapGroup({ s, word = '' }: { s: Session; word?: string }) {
   const sc = s.screen;
   const items = STEPS.map((v) => ({
     label: v ? `${v} mm` : 'vyp.',
@@ -86,8 +87,9 @@ export function SnapGroup({ s }: { s: Session }) {
       />
       <BarMenu
         icon="magnet"
-        label={sc.step ? `${sc.step} mm` : 'vyp.'}
+        label={`${word}${sc.step ? `${sc.step} mm` : 'vyp.'}`}
         title="Krok přichytávání"
+        down={!!word}
         testid="step-menu"
         sections={[
           { title: 'Krok kurzoru', items },

@@ -52,6 +52,8 @@ export function MoreMenu(p: {
   toggles: readonly MoreToggle[];
   rows: readonly MoreRow[];
   overflow: readonly MoreRow[];
+  /** false = v tlačítku neukazovat, kolik položek se do lišty nevešlo. */
+  count?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLSpanElement>(null);
@@ -81,7 +83,7 @@ export function MoreMenu(p: {
         onClick={() => setOpen(!open)}
       >
         <span>Zobrazení</span>
-        <span class="muted">⋯{n > 0 ? ` +${n}` : ''}</span>
+        <span class="muted">⋯{n > 0 && p.count !== false ? ` +${n}` : ''}</span>
       </button>
       <div class="bar-pop more-pop" role="menu" data-testid="view-more-menu" hidden={!open} onClick={pick}>
         {n > 0 && (

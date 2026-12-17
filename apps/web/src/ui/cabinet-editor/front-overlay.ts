@@ -12,6 +12,7 @@ import {
   type Model,
 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
+import { flag } from '../../flags.ts';
 import { AUX, SELECT } from '../../render/overlay.ts';
 import { pickedSpacesOf } from '../../session/cabinet-board.ts';
 import { uiPx } from '../../session/ui-scale.ts';
@@ -78,13 +79,15 @@ export function paintDim(ctx: CanvasRenderingContext2D, v: Viewport, d: EditorDi
   const h = uiPx(16);
   const x = (a.x + b.x) / 2;
   const y = (a.y + b.y) / 2;
+  // Svislá na obrazovce (natočená skříň má v editoru půdorys vždy čelem dolů, kóta se otočí s ní).
+  const up = Math.abs(b.y - a.y) > Math.abs(b.x - a.x);
   ctx.save();
   ctx.translate(x, y);
-  if (d.dir === 'v') ctx.rotate(-Math.PI / 2);
+  if (up) ctx.rotate(-Math.PI / 2);
   ctx.fillText(text, 0, -3);
   ctx.restore();
   // Číslo leží nad kótovací čarou (u svislé kóty vlevo od ní – text je otočený).
-  return d.dir === 'h'
+  return !up
     ? { dim: d, x, y: y - h / 2, hw: w / 2, hh: h / 2 }
     : { dim: d, x: x - h / 2, y, hw: h / 2, hh: w / 2 };
 }
@@ -94,7 +97,9 @@ export function dimStyle(ctx: CanvasRenderingContext2D, color = AUX) {
   ctx.strokeStyle = color;
   ctx.fillStyle = color;
   ctx.lineWidth = 1;
-  ctx.font = `${uiPx(12)}px system-ui, sans-serif`;
+  // S přepínačem stejné číslo jako kóty velké kresby podle makety (draw.tsx: 11,5 bodu tučně).
+  const r7 = flag('rozhrani-editory');
+  ctx.font = r7 ? `600 ${uiPx(11.5 / 1.2)}px system-ui, sans-serif` : `${uiPx(12)}px system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'bottom';
 }

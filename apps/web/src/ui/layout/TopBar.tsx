@@ -13,6 +13,7 @@ import { currentSet, switchSet } from '../../session/sets.ts';
 import { UI_SIZES } from '../../session/ui-scale.ts';
 import { openDimensionSettings } from '../dimension-settings/DimensionSettingsDialog.tsx';
 import { openDisplaySettings } from '../display-settings/state.ts';
+import { editedCabinet } from '../cabinet-editor/in-front.ts';
 import { FurnitureMenu } from '../furniture/FurnitureMenu.tsx';
 import { IconButton } from '../icons/Icon.tsx';
 import { Dropdown } from '../kit/Dropdown.tsx';
@@ -218,7 +219,7 @@ export function TopBar({ s }: { s: Session }) {
         {projectTitle(s)}
         {isDirty(s) && <span title="Neuložené změny">&nbsp;*</span>}
       </span>
-      <SetMenu s={s} />
+      {!editedCabinet(s) && <SetMenu s={s} />}
       <span class="spacer" />
       <div class="tool-group">
         <IconButton

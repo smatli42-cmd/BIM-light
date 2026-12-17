@@ -6,7 +6,9 @@ import { boardCutoutPlacing, startBoardCutoutPlacing } from '../../session/board
 import { placeBoardCutout } from './board-cutout-place.ts';
 import { cutDragHost, cutoutDragHost, handleDragHost } from './part-drags.ts';
 import type { Viewport } from '../../canvas/viewport.ts';
-import { pickParentSpace, pickSpaces } from '../../session/cabinet-board.ts';
+import { flag } from '../../flags.ts';
+import { openGroupForPick } from '../cabinet-panel/open-group.ts';
+import { pickedSpacesOf, pickParentSpace, pickSpaces } from '../../session/cabinet-board.ts';
 import {
   dimToolClick,
   dimToolFinish,
@@ -73,6 +75,7 @@ export function click(
   const line = lineDimAt(s, id, kind, w, 5 / v.s);
   if (line) return pickDim(s, id, line);
   editorPick(s, id, kind, w, add, 5 / v.s);
+  if (kind === 'front' && pickedSpacesOf(id).length && flag('rozhrani-editory')) openGroupForPick(id);
 }
 
 function lineDimAt(s: Session, id: string, kind: EditorViewKind, w: Vec2, tol: number) {

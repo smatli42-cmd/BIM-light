@@ -21,6 +21,7 @@ import {
   type Vec2,
 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
+import { cutCabinet } from '../../session/cabinet-cut.ts';
 
 export type EditorViewKind = 'front' | 'section' | 'plan';
 
@@ -36,8 +37,9 @@ function memo<T>(cache: WeakMap<Model, Map<string, T>>, m: Model, key: string, m
 }
 
 function rectsOf(m: Model, id: string, kind: 'front' | 'section'): EditorBoardRect[] {
-  const c = m.cabinets?.[id];
-  return c ? memo(rects, m, `${id}|${kind}`, () => editorBoardRects(m, c, kind)) : [];
+  const found = m.cabinets?.[id];
+  const c = found && cutCabinet(found);
+  return c ? memo(rects, m, `${id}|${kind}|${c.editorCut}`, () => editorBoardRects(m, c, kind)) : [];
 }
 
 export function drawingOf(m: Model, id: string, kind: EditorViewKind): Drawing | null {

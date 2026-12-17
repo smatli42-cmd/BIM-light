@@ -53,6 +53,17 @@
   padding: 0 var(--gap-2);
   font-size: var(--fs-sm);
 }
+/* Šipka rozbalovacího tlačítka (ui/kit/Chevron.tsx). */
+.chev {
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-left: var(--gap-1);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .btn-link {
   display: inline;
   min-height: 0;

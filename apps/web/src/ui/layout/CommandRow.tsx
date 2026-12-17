@@ -10,6 +10,7 @@ import type { Session } from '../../session/session.ts';
 import { is3DFocused } from '../../view3d/state.ts';
 import { NOT_IN_3D, TOOLS_3D } from '../../view3d/tool-3d.ts';
 import { useOverflow } from '../bottom/overflow.ts';
+import { editedCabinet } from '../cabinet-editor/in-front.ts';
 import { FindPanel } from '../find/FindPanel.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import { Dropdown } from '../kit/Dropdown.tsx';
@@ -29,6 +30,7 @@ function tip(s: Session, it: RowItem): string {
 }
 
 function offReason(s: Session, g: RowGroup, tool: ToolId): string | null {
+  if (editedCabinet(s)) return 'v editoru skříně jsou nástroje v paletě vlevo';
   if (is3DFocused(s) && !TOOLS_3D.has(tool)) return NOT_IN_3D;
   // Úpravy 2D kresby si vybírají samy až po spuštění, jako v AutoCADu (pokyn uživatele 2026-12-15).
   if (g.needsSelection && !tool.startsWith('draft') && s.selection.ids().length === 0)

@@ -11,6 +11,7 @@ import {
   type Vec2,
 } from '@bim-light/core';
 import { pickBoard, pickedBoardsOf, pickedSpacesOf, pickSpaces } from './cabinet-board.ts';
+import { cutCabinet } from './cabinet-cut.ts';
 import type { Session } from './session.ts';
 
 const same = (a: readonly number[], b: readonly number[]) =>
@@ -25,8 +26,9 @@ export function editorPick(
   add: boolean,
   tol: number,
 ) {
-  const c = s.model.cabinets?.[id];
-  if (!c) return;
+  const found = s.model.cabinets?.[id];
+  if (!found) return;
+  const c = cutCabinet(found);
   const boards = editorBoardsAt(s.model, c, view, w, tol);
   const space = view === 'front' ? editorSpaceAt(s.model, c, w) : editorApplianceAt(s.model, c, view, w);
   const sel = pickedBoardsOf(id);

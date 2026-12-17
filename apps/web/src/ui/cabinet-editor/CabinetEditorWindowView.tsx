@@ -10,6 +10,7 @@ import { activate } from '../../session/windows.ts';
 import { openAtyp, openLegend, show3d } from './head-actions.ts';
 import { CabinetEditorHead } from './CabinetEditorHead.tsx';
 import { CabinetPanel } from '../cabinet-panel/CabinetPanel.tsx';
+import { openGroupOf } from '../cabinet-panel/open-group.ts';
 import { flag } from '../../flags.ts';
 import { prunePicks } from '../../session/cabinet-board.ts';
 import { Icon } from '../icons/Icon.tsx';
@@ -18,12 +19,15 @@ import { Toasts } from '../Overlays.tsx';
 import { EditorCanvas, type EditorViewKind } from './EditorCanvas.tsx';
 import { Editor3D } from './Editor3D.tsx';
 import { EditorProps } from './EditorProps.tsx';
+import { EditorStage } from './EditorStage.tsx';
+import { EditorThumb } from './EditorThumb.tsx';
 import { EditorToolbar } from './EditorToolbar.tsx';
 import { PartsBar } from './PartsBar.tsx';
 import { SaveTypeButton } from './SaveTypeButton.tsx';
 import { CabinetIntro } from './CabinetIntro.tsx';
 import { cabinetIntro } from '../../session/cabinet-intro.ts';
 import '../../styles/cabinet-atyp.css';
+import '../../styles/cabinet-window.css';
 
 /** Pohledy editoru: tři výkresy a 3D (připomínka uživatele 6 – velké okno jde přepnout i na 3D). */
 type Kind = EditorViewKind | '3d';
@@ -132,6 +136,23 @@ function PropsAside({ s, c, r7 }: { s: Session; c: Cabinet; r7: boolean }) {
   );
 }
 
+/** Podle schválené makety okna (R7 A): velká kresba bez lišty a záložek, vpravo sloupec malých pohledů. */
+function StageViews(p: { s: Session; index: number; c: Cabinet; main: Kind; set: (k: Kind) => void }) {
+  const { s, c, main, set } = p;
+  return (
+    <main class="cab-stage-row" onMouseDown={() => activate(s, p.index)}>
+      <div class="cab-stage" data-testid="cab-stage">
+        {main === '3d' ? <Editor3D s={s} c={c} main /> : <EditorStage s={s} c={c} kind={main} />}
+      </div>
+      <div class="cab-thumbs">
+        {ALL.filter((k) => k !== main).map((k) => (
+          <EditorThumb key={k} s={s} c={c} kind={k} label={LABEL[k]} onSwap={() => set(k)} />
+        ))}
+      </div>
+    </main>
+  );
+}
+
 /** Velký pohled s lištou a záložkami, vpravo malé pohledy. */
 function Views(p: {
   s: Session;
@@ -160,6 +181,41 @@ function Views(p: {
   );
 }
 
+/** Editor podle schválené makety okna: panel vlevo, záhlaví, velká kresba a malé pohledy. */
+function StageWindow(p: {
+  s: Session;
+  index: number;
+  c: Cabinet;
+  cls: string;
+  suffix: string;
+  main: Kind;
+  set: (k: Kind) => void;
+}) {
+  const { s, index, c, suffix, main, set } = p;
+  const [parts, setParts] = useState(false);
+  const bare = main === 'front' && openGroupOf(c.id) === 'vnitrek';
+  const view = `${LABEL[main]}${bare ? ' bez dvířek' : ''}`;
+  return (
+    <section class={`${p.cls} cab-r7`} data-testid={`window${suffix}`}>
+      {!suffix && <PropsAside s={s} c={c} r7 />}
+      {!suffix && <Splitter panel="cabinet" dir={1} />}
+      <div class="cab-r7-main">
+        <CabinetEditorHead
+          s={s}
+          index={index}
+          c={c}
+          suffix={suffix}
+          view={suffix ? null : view}
+          onParts={() => setParts(true)}
+        />
+        <StageViews s={s} index={index} c={c} main={main} set={set} />
+        {!suffix && parts && <PartsBar s={s} c={c} onClose={() => setParts(false)} />}
+        {!suffix && <Toasts s={s} />}
+      </div>
+    </section>
+  );
+}
+
 export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; cls: string }) {
   const { s, index, id } = p;
   const [main, setMain] = useState<Kind>('front');
@@ -173,27 +229,9 @@ export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; 
   const suffix = index === s.active ? '' : '-passive';
   if (!c) return null;
   prunePicks(c);
-  const r7 = flag('rozhrani-editory');
-  const props = !suffix && <PropsAside s={s} c={c} r7={r7} />;
+  if (flag('rozhrani-editory')) return <StageWindow {...p} c={c} suffix={suffix} main={main} set={setMain} />;
+  const props = !suffix && <PropsAside s={s} c={c} r7={false} />;
   const views = <Views s={s} index={index} c={c} suffix={suffix} main={main} set={setMain} />;
-  const foot = !suffix && (
-    <>
-      <PartsBar s={s} c={c} />
-      <Toasts s={s} />
-    </>
-  );
-  if (r7)
-    return (
-      <section class={`${p.cls} cab-r7`} data-testid={`window${suffix}`}>
-        {props}
-        {props && <Splitter panel="cabinet" dir={1} />}
-        <div class="cab-r7-main">
-          <CabinetEditorHead s={s} index={index} c={c} suffix={suffix} view={props ? LABEL[main] : null} />
-          <div class="cab-editor">{views}</div>
-          {foot}
-        </div>
-      </section>
-    );
   return (
     <section class={p.cls} data-testid={`window${suffix}`}>
       <EditorHead s={s} index={index} c={c} suffix={suffix} />
@@ -201,7 +239,12 @@ export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; 
         {views}
         {props}
       </div>
-      {foot}
+      {!suffix && (
+        <>
+          <PartsBar s={s} c={c} />
+          <Toasts s={s} />
+        </>
+      )}
     </section>
   );
 }

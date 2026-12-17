@@ -2,6 +2,7 @@
 // (připomínka uživatele 2026-11-30): zoom, okna, trasování, přichytávání, vrstvy, Kóty do, nabídka
 // „Zobrazení ⋯“ (méně používané volby + co se nevešlo), vpravo nápověda nástroje (zkrácená „…“, celá
 // v bublině) a souřadnice. Lišta se nezalamuje; přetečení řídí overflow.ts.
+import type { Cabinet } from '@bim-light/core';
 import { useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { LayerGroup, SnapGroup, ZoomGroup } from '../bottom/groups.tsx';
@@ -12,6 +13,8 @@ import { WindowsGroup } from '../bottom/windows.tsx';
 import { PhaseMenu, StructureMenu } from '../bottom/phase.tsx';
 import { MoreMenu, type MoreRow } from '../bottom/MoreMenu.tsx';
 import { useOverflow } from '../bottom/overflow.ts';
+import { EditorBar } from '../cabinet-editor/EditorBar.tsx';
+import { editedCabinet } from '../cabinet-editor/in-front.ts';
 import { PensDialog } from '../bottom/PensDialog.tsx';
 import { useCursor, useSession } from '../use-session.ts';
 import { cycleStatus } from '../../session/pick-cycle.ts';
@@ -75,8 +78,24 @@ function Status({ s }: { s: Session }) {
   );
 }
 
+/** Lišta podle toho, co je před uživatelem: výkres, nebo editor skříně (R7, přepínač rozhrani-editory). */
 export function BottomBar({ s }: { s: Session }) {
   useSession(s);
+  const c = editedCabinet(s);
+  return c ? <CabinetBar s={s} c={c} /> : <DrawingBar s={s} />;
+}
+
+function CabinetBar({ s, c }: { s: Session; c: Cabinet }) {
+  const [pens, setPens] = useState(false);
+  return (
+    <>
+      <EditorBar s={s} c={c} toggles={lookToggles(s, () => setPens(true))} rows={menuRows(s)} />
+      {pens && <PensDialog s={s} onClose={() => setPens(false)} />}
+    </>
+  );
+}
+
+function DrawingBar({ s }: { s: Session }) {
   const bar = useRef<HTMLElement>(null);
   const [pens, setPens] = useState(false);
   const { hidden, measure } = useOverflow(bar, PRIORITY);

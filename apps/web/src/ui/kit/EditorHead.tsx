@@ -5,6 +5,7 @@
 import type { ComponentChildren } from 'preact';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
+import { Chevron } from './Chevron.tsx';
 import { Button } from './Button.tsx';
 import { Dropdown } from './Dropdown.tsx';
 import '../../styles/editor-head.css';
@@ -40,7 +41,17 @@ export function EditorHead(p: EditorHeadProps) {
       <span class="edh-actions">
         {p.actions}
         {p.more && (
-          <Dropdown button="Další ▾" testid={p.moreTestid ?? 'editor-more'} class="btn btn-sm" right>
+          <Dropdown
+            button={
+              <>
+                Další
+                <Chevron />
+              </>
+            }
+            testid={p.moreTestid ?? 'editor-more'}
+            class="btn btn-sm"
+            right
+          >
             {p.more}
           </Dropdown>
         )}

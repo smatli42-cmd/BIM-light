@@ -5,8 +5,10 @@
 import { cabinetFrame, type Cabinet, type Model } from '@bim-light/core';
 import { Vector3 } from 'three';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { attachEditorKeys } from './editor-keys.ts';
+import { setMainView } from './main-view.ts';
 import { usePick3d } from './editor-3d-pick.ts';
 import { pickedBoardsOf } from '../../session/cabinet-board.ts';
 import { cabinetSolids3d } from '../../view3d/cabinet-solids.ts';
@@ -37,6 +39,14 @@ function frontView(v: Viewer, m: Model, c: Cabinet) {
   const cam = v.rig.camera;
   cam.position.z += cam.position.distanceTo(v.rig.controls.target) * 0.35;
   v.rig.controls.update();
+  v.render();
+}
+
+/** Přiblíží kameru k cíli (k > 1 = blíž). */
+function dolly(v: Viewer, k: number) {
+  const { camera, controls } = v.rig;
+  camera.position.sub(controls.target).divideScalar(k).add(controls.target);
+  controls.update();
   v.render();
 }
 
@@ -111,6 +121,17 @@ export function Editor3D(p: { s: Session; c: Cabinet; main: boolean; onSwap?: ()
     ]);
   }, [viewer, model, p.c, open, per]);
   useEffect(() => void (per && viewer?.setSelection(sel)), [viewer, model, p.c, open, per, sel.join()]);
+  // Spodní lišta podle makety okna (R7): přiblížení a celá skříň i ve velkém 3D.
+  useEffect(() => {
+    if (!viewer || !p.main || !flag('rozhrani-editory')) return;
+    const off = setMainView(p.c.id, {
+      zoom: (k) => dolly(viewer, k),
+      fit: () => frontView(viewer, p.s.model, p.s.model.cabinets[p.c.id] ?? p.c),
+      percent: () => null,
+    });
+    p.s.changed('cursor');
+    return off;
+  }, [viewer, p.main, p.s, p.c.id]);
   // Kamera na čelo skříně (zepředu zleva, mírně shora) při otevření a po prohození velikosti okna.
   useEffect(() => void (viewer && frontView(viewer, model, p.c)), [viewer, p.main]);
   if (error) return <p class="hint">{error}</p>;

@@ -24,7 +24,7 @@ test(`${T}: panel skříně vlevo – skupiny se souhrny, jedna otevřená, nic 
 }) => {
   await openEditor(page);
   const panel = page.getByTestId('cab-editor-props');
-  const big = page.locator('.cab-editor-big');
+  const big = page.getByTestId('cab-stage');
   expect((await panel.boundingBox())!.x).toBeLessThan((await big.boundingBox())!.x);
   await expect(page.getByTestId('cp-sum-rozmery')).toHaveText('1800 × 2200 × 600');
   await expect(page.getByTestId('cp-group-rozmery')).toHaveClass(/open/);

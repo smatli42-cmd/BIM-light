@@ -2,11 +2,13 @@
 // události plátna (myš, kolečko, prostřední tlačítko, klávesy) na souřadnice pohledu a předá je rozvodu
 // editoru (editor-input.ts – tahy přes interaction/plane-drag.ts, klik, umisťování výřezu).
 import type { Viewport } from '../../canvas/viewport.ts';
-import type { Vec2 } from '@bim-light/core';
+import { viewMap, type Vec2 } from '@bim-light/core';
+import { flag } from '../../flags.ts';
 import { PlaneDrag, type PlaneDragHost } from '../../interaction/plane-drag.ts';
 import type { Session } from '../../session/session.ts';
 import type { EditorViewKind } from './editor-drawing.ts';
 import { down, hover, keyDown, screenAt, type Ui } from './editor-input.ts';
+import { setCursorAt } from './main-view.ts';
 
 /** Přidá posluchače událostí plátna; vrací úklid. */
 function listen(canvas: HTMLCanvasElement, on: Record<string, (e: never) => unknown>) {
@@ -88,6 +90,13 @@ function runPlaneDrag(
   window.addEventListener('keydown', key, true);
 }
 
+/** Poloha kurzoru v mm vlastní soustavy skříně pro spodní lištu okna (R7); null = mimo kresbu. */
+function reportCursor(s: Session, id: string, kind: EditorViewKind, w: Vec2 | null) {
+  const c = s.model.cabinets?.[id];
+  setCursorAt(c && w ? viewMap(s.model, c, kind).from(w) : null);
+  s.changed('cursor');
+}
+
 /** Posluchače plátna jednoho pohledu; vrací úklid. Velký pohled (main) má klik, tahy a kolečko. */
 export function attachEditorInput(
   canvas: HTMLCanvasElement,
@@ -108,9 +117,17 @@ export function attachEditorInput(
     const host = down(s, id, kind, v, q, e, ui);
     if (host) runPlaneDrag(canvas, v, host, q, ui, schedule);
   };
-  const onMove = (e: MouseEvent) =>
-    main && hover(s, id, kind, v, at(e), ui, e.altKey, e.shiftKey) && schedule();
-  const onLeave = () => ((ui.place = null), (ui.facePx = null), schedule());
+  const r7 = main && flag('rozhrani-editory');
+  const onMove = (e: MouseEvent) => {
+    if (r7) reportCursor(s, id, kind, v.toWorld(at(e)));
+    if (main && hover(s, id, kind, v, at(e), ui, e.altKey, e.shiftKey)) schedule();
+  };
+  const onLeave = () => {
+    if (r7) reportCursor(s, id, kind, null);
+    ui.place = null;
+    ui.facePx = null;
+    schedule();
+  };
   const onKey = (e: KeyboardEvent) => keyDown(s, id, e, ui);
   const offs = [
     listen(canvas, { mousedown: onDown, mousemove: onMove, mouseleave: onLeave, keydown: onKey }),

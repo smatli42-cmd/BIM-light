@@ -1,5 +1,6 @@
 // Záložky pohledů okna (pokyn uživatele 2026-11-27, princip Arditu; vlastní ikony): ikona podle druhu pohledu,
 // název, značka uloženého pohledu a skupina záložek okna pro lištu přes celé okno (TabStrip, revize R2).
+import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { closeTab, currentTab, showPlanTab, windowTabs, type ViewTab } from '../../session/tabs.ts';
 import { activate } from '../../session/windows.ts';
@@ -38,7 +39,8 @@ export function tabLabel(s: Session, t: ViewTab): string {
   if (t.kind === 'sheet') return sheetTabLabel(s.model, t.id);
   if (t.kind === 'cabinet') {
     const c = s.model.cabinets?.[t.id];
-    return c ? `Editor skříně · ${c.mark}` : '?';
+    if (!c) return '?';
+    return flag('rozhrani-editory') ? `Skříň ${c.mark}` : `Editor skříně · ${c.mark}`;
   }
   return s.model.views3d[t.id]?.name ?? '?';
 }

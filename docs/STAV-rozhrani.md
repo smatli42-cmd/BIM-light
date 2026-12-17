@@ -370,6 +370,24 @@ Kód `ui/kit/EditorHead.tsx` (`EditorHead`, `EditorFoot`), `ui/cabinet-panel/`, 
   - nejmenší písmo je 13 px (`--fs-xs`), maketa měla u vysvětlivek dlaždic 12 px;
   - šikmina se v obrázcích panelu nekreslí (je ve výkresu vedle);
   - Vlastnosti se vrátí, když se pracuje v druhém okně nebo ve 3D – tam patří vybranému prvku.
+- **Celé okno editoru skříně podle makety okna (2026-12-17):** paleta `cabinet-editor/EditorPalette.tsx`
+  (`palette-groups.ts`), velká kresba `EditorStage.tsx` (obrázek z dílců jádra pod průhledným plátnem, které drží
+  klik, tahy a kóty – `stage-look.ts`, `local-viewport.ts`), malé pohledy `EditorThumb.tsx`, lišta `EditorBar.tsx`,
+  styl `cabinet-window.css`; testy `palette-groups.test.ts`, `view-shapes.test.ts`, `e2e/rozhrani-okno-skrine.spec.ts`.
+  Rozhodl Code – odchylky od makety:
+  - příkazy *Vlastnosti* a *Měřit* v řádku nahoře jsou šedé (v maketě zapnuté): pracují jen ve výkrese, skříň
+    měří nástroj *Kóta*;
+  - rodina nástrojů v paletě se klikem jen otevře, skříň změní až volba (nástroje jsou okamžité úpravy); *Kóta* se
+    zapne rovnou;
+  - velké 3D zůstává skutečný otočný model s materiály a otevíráním dvířek, maketa tu měla ilustraci;
+  - v půdorysu je navíc čára řezu k tažení; řez jde vybranou přihrádkou (2/5 šířky, mimo spáru dvířek);
+  - řez a půdorys ukazují i čela, zásuvky a lišty dolištování, které skříň opravdu má;
+  - *Další* má navíc *Ukázat ve 3D otevřenou* a *Seznam dílců* (seznam proto není trvale dole);
+  - čela s výřezem nebo vlastním tvarem, profily, ohýbané desky a lamely kreslí dosavadní kresba jádra; šikminu
+    a výřezy v zádech umí i nová kresba (`solid-shapes.ts`), obrázek 3D a obrázky v panelu šikminu nemají;
+  - visící skříň nemá čáru podlahy; procenta v liště jsou k měřítku 1 : 20, ve 3D je místo nich „3D“;
+  - v úzkém okně (dvě okna vedle sebe) se schovají malé pohledy a *Výkres atypu*, velká kresba zůstane;
+  - jiná skupina než Vnitřek a Čela zruší výběr přihrádky, ať paleta nemění přihrádku, která není modrá.
 - Rozhodl Code: Editor 2D a razítko mají záhlaví `EditorHead` nad kresbou; editor okna (velký dialog) a značka
   předmětu (střední) mají *Hotovo* v patičce `EditorFoot` – původní klávesy a fokus zůstaly; editor typů
   (patička s Hotovo) už vyhovoval.
