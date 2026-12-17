@@ -36,7 +36,8 @@ export function materialUsage(model: Model, materialId: Id): MaterialUsage {
     ).length +
     Object.values(model.stairs).filter((s) => held.has(s.typeId)).length +
     Object.values(model.railings).filter((r) => held.has(r.typeId)).length +
-    Object.values(model.cabinets ?? {}).filter((c) => cabinetMaterialIds(c, model).includes(materialId)).length +
+    Object.values(model.cabinets ?? {}).filter((c) => cabinetMaterialIds(c, model).includes(materialId))
+      .length +
     Object.values(model.items ?? {}).filter((i) => held.has(i.typeId)).length;
   const types = holders.filter((h) => h.part !== 'elements').length;
   return { elements, types: types - new Set(twice).size };
