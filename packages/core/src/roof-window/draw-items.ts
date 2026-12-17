@@ -8,7 +8,7 @@ export const ROOF_WINDOW_ITEMS = [
   {
     key: 'roofWindow.plan',
     kind: 'slabOpening',
-    group: 'Okna a dveře',
+    group: 'Okna',
     label: 'Střešní okno v půdorysu',
     description:
       'Půdorys podkroví: průmět rámu střešního okna čarou nad rovinou řezu (čerchovaná se dvěma tečkami).',
@@ -19,7 +19,7 @@ export const ROOF_WINDOW_ITEMS = [
   {
     key: 'roofWindow.diagonals',
     kind: 'slabOpening',
-    group: 'Okna a dveře',
+    group: 'Okna',
     label: 'Značka otevírání střešního okna',
     description:
       'Půdorys: úhlopříčky v průmětu rámu střešního okna – značka otevírání tenkou jemnou čárkovanou jako ' +
@@ -31,7 +31,7 @@ export const ROOF_WINDOW_ITEMS = [
   {
     key: 'roofWindow.label',
     kind: 'slabOpening',
-    group: 'Okna a dveře',
+    group: 'Okna',
     label: 'Popis střešního okna',
     description: 'Půdorys: označení (O05), rozměr rámu (78/118) a výška spodní hrany nad podlažím (SH 1000).',
     views: ['plan'],
@@ -40,7 +40,7 @@ export const ROOF_WINDOW_ITEMS = [
   {
     key: 'roofWindow.flashing',
     kind: 'slabOpening',
-    group: 'Okna a dveře',
+    group: 'Okna',
     label: 'Lemování střešního okna',
     description:
       'Řez a pohled: lemování (oplechování) kolem rámu nad krytinou. Studie ne, Projekt ano; ve 3D vždy.',

@@ -9,7 +9,7 @@ import type { Overlay, PointerInfo } from '../../types.ts';
 export function windowTagUnder(s: Session, p: PointerInfo): Id | null {
   const d = s.model.display;
   const v = s.view;
-  const show = { window: partVisible(d, v, 'window.tag'), door: partVisible(d, v, 'window.doorTag') };
+  const show = { window: partVisible(d, v, 'window.tag'), door: partVisible(d, v, 'door.tag') };
   if (!show.window && !show.door) return null;
   for (const o of Object.values(s.model.openings)) {
     if (o.storeyId !== v.storeyId || !o.fill) continue;

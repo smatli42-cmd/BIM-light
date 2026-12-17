@@ -29,8 +29,9 @@ describe(`${K}: strana závěsu v pohledu odpovídá půdorysu`, () => {
           const e = fillElevation(f.model, f.model.openings[id]!, fr, {
             opening: true,
             hardware: false,
+            rosette: true,
+            lock: false,
             sills: false,
-            detail: 'medium',
           });
           if (!e) continue;
           views++;

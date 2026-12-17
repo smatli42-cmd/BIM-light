@@ -1,22 +1,21 @@
 // Půdorysná značka okna a dveří (rozhodnutí 2, katalog okna-dveře 16, ČSN 01 3420): funkce ze stěny,
-// typu a pohledu – nic se neukládá. Tři podrobnosti; pera a barvy jen z funkce grafiky (základ 11).
-// Okno: značka podle vzoru uživatele 2026-12-10 (plan-symbol.ts). Dveře – hrubá: obrys rámu, křídlo
-// a oblouk. Střední: ostění rámu v řezu, sklo, sloupky, parapety, křídlo a oblouk. Jemná: navíc profily křídel a zábradlí. Oblouk dveří, kování, parapety a popisky
-// (kroužek O01 u oken, čára šířka / výška u dveří – plan-tags.ts) zapíná styl (podprvky kresby, style/parts.ts).
+// typu a pohledu – nic se neukládá. Co se kreslí a jakou čarou, řídí položky kresby `window.*` / `door.*`
+// (NZ3, window/draw-items.ts) z funkce grafiky (základ 11). Okno: značka podle vzoru uživatele 2026-12-10
+// (plan-symbol.ts). Dveře: rám jako obrys nebo profily, křídlo s obloukem / spojnicí pod zvoleným úhlem,
+// profily křídel, kování, parapety; popisky (kroužek O01, čára šířka / výška u dveří – plan-tags.ts).
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import type { Opening } from '../opening/types.ts';
-import type { Detail, PaperSizes, ResolvedEffect } from '../style/types.ts';
+import type { PaperSizes } from '../style/types.ts';
 import { shapedGrid, viewedType, type ShapedGrid } from './outline.ts';
 import { fillPlace } from './place.ts';
 import { sillOutlines, sillRing } from './sill.ts';
 import { planHardware } from './plan-hardware.ts';
 import { doorLabelPrims, tagGeometry, tagPrims } from './plan-tags.ts';
-import { partDefault, partVisible } from '../style/parts.ts';
-import { box, line, panelMarks, type Ctx } from './plan-marks.ts';
+import { box, DEFAULT_SWING, line, panelMarks, type Ctx, type DoorSwing } from './plan-marks.ts';
+import { fillPrefix } from './fill-items.ts';
 import { windowSymbol } from './plan-symbol.ts';
 import { openingPlanCut } from '../opening/plan-cut.ts';
-import { detailOf } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
 import { findWall } from '../wall/queries.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
@@ -33,7 +32,7 @@ function sills(c: Ctx): Primitive[] {
   }));
 }
 
-function railing(c: Ctx, d0: number): Primitive[] {
+function railing(c: Ctx, d0: number, st: Stroke): Primitive[] {
   const t = c.p.type;
   if (!t.railing) return [];
   const v = d0 > 60 ? d0 / 2 : -60;
@@ -45,23 +44,18 @@ function railing(c: Ctx, d0: number): Primitive[] {
         [c.p.width, v],
       ],
       'zábradlí',
+      st,
     ),
   ];
 }
 
 /** Popisky (pokyn uživatele 2026-11-30): kroužek s označením u oken (u dveří volitelně), čára dveří. */
-function labels(
-  model: Model,
-  o: Opening,
-  c: Ctx,
-  opt: FillDrawOptions,
-  on: (key: string) => boolean,
-  color: string,
-): Primitive[] {
+function labels(model: Model, o: Opening, c: Ctx, opt: FillDrawOptions, gr: ElementGraphics): Primitive[] {
   const door = c.p.type.kind === 'door';
+  const color = gr.effect.lineColor;
   const out: Primitive[] = [];
-  if (door && on('window.doorLabel')) out.push(...doorLabelPrims(c, opt.scale, opt.sizes, color));
-  if (on(door ? 'window.doorTag' : 'window.tag')) {
+  if (door && gr.item('door.label')) out.push(...doorLabelPrims(c, opt.scale, opt.sizes, color));
+  if (gr.item(door ? 'door.tag' : 'window.tag')) {
     const g = tagGeometry(model, o, opt.scale, opt.sizes);
     if (g) out.push(...tagPrims(c, g, opt.sizes, color));
   }
@@ -69,23 +63,20 @@ function labels(
 }
 
 export interface FillDrawOptions {
-  readonly detail: Detail;
   readonly scale: number;
   readonly sizes: PaperSizes;
   /** Rovina řezu nad podlažím (mm). */
   readonly cutPlane: number;
-  /** Podprvky kresby stylu (style/parts.ts); chybí = výchozí podle podrobnosti. */
-  readonly parts?: (key: string) => boolean;
-  /** Čára naznačení otevírání okna (položka window.planOpening z funkce grafiky); chybí = nekreslí se. */
-  readonly opening?: Stroke | null;
-  /** Vyklápění okna (položka window.planTilt): čára a hloubka; chybí = nekreslí se. */
-  readonly tilt?: { readonly stroke: Stroke; readonly depth: number } | null;
 }
 
-/** Okno / dveře v rovině řezu (otvor přerušuje stěnu). */
-export function drawFillPlan(model: Model, o: Opening, g: ResolvedEffect, opt: FillDrawOptions): Primitive[] {
+/**
+ * Okno / dveře v rovině řezu (otvor přerušuje stěnu). Co a jak se kreslí, určují položky kresby
+ * `window.*` / `door.*` (NZ3) z funkce grafiky prvku – podrobnost ani styl generátor nezná.
+ */
+export function drawFillPlan(model: Model, o: Opening, gr: ElementGraphics, opt: FillDrawOptions): Primitive[] {
   const p = fillPlace(model, o);
   if (!p) return [];
+  const g = gr.effect;
   const c: Ctx = {
     p,
     id: o.id,
@@ -93,10 +84,8 @@ export function drawFillPlan(model: Model, o: Opening, g: ResolvedEffect, opt: F
     thin: { pen: g.projectionPen, color: g.lineColor, lineType: g.lineType },
   };
   const t = p.type;
-  // Rám dosedá přímo na ostění, spára se nekreslí (pokyn uživatele 2026-11-30).
-  const d0 = p.frameDepth;
+  const pre = fillPrefix(t.kind);
   const grid = shapedGrid(viewedType(t, p.fill.mirror, p.width, p.height));
-  const on = opt.parts ?? ((key: string) => partDefault(key, opt.detail === 'coarse'));
   // Pole ve výšce řezu: jen ta, která rovinou řezu procházejí (u řad spodní pole).
   const level = (model.storeys[p.wall.storeyId]?.elevation ?? 0) + opt.cutPlane - p.bottom;
   const cutZ = Math.min(p.height - 1, Math.max(1, level));
@@ -104,51 +93,61 @@ export function drawFillPlan(model: Model, o: Opening, g: ResolvedEffect, opt: F
   if (t.kind === 'window') {
     // Značka okna podle vzoru uživatele 2026-12-10 (plan-symbol.ts).
     const sym = {
-      detail: opt.detail,
       cutZ,
-      sash: on('window.planSash'),
-      hardware: on('window.planHardware'),
-      sills: on('window.sills'),
-      opening: opt.opening ?? null,
-      tilt: opt.tilt ?? null,
+      sash: !!gr.item('window.planSash'),
+      hardware: !!gr.item('window.planHardware'),
+      sills: !!gr.item('window.sills'),
+      opening: gr.item('window.planOpening')?.stroke ?? null,
+      tilt: tiltOf(gr.item('window.planTilt')),
+      frame: gr.item('window.planFrame')?.stroke ?? null,
+      glass: gr.item('window.planGlass')?.stroke ?? null,
     };
     out.push(...windowSymbol(c, grid, sym));
-  } else out.push(...doorPlan(c, grid, cutZ, on, opt.detail));
-  if (opt.detail === 'fine') out.push(...railing(c, d0));
-  out.push(...labels(model, o, c, opt, on, g.lineColor));
+  } else out.push(...doorPlan(c, grid, cutZ, gr));
+  // Rám dosedá přímo na ostění, spára se nekreslí (pokyn uživatele 2026-11-30).
+  const rail = gr.item(`${pre}.railing`);
+  if (rail) out.push(...railing(c, p.frameDepth, rail.stroke));
+  out.push(...labels(model, o, c, opt, gr));
+  return out;
+}
+
+/** Otevírání dveří z položky door.planSwing (tvar, úhel 15–180°); skrytá položka = null. */
+function swingOf(it: ItemLine | null): DoorSwing | null {
+  if (!it) return null;
+  const { swing, angle } = it.options;
+  const shape = swing === 'line' || swing === 'none' ? swing : 'arc';
+  const deg = typeof angle === 'number' ? Math.min(180, Math.max(15, angle)) : 90;
+  return { shape, angle: deg, stroke: it.stroke };
+}
+
+/** Rám dveří (položka door.planFrame): obrys tenkou čarou, nebo ostění a sloupky čarou řezu. */
+function doorFrame(c: Ctx, grid: ShapedGrid, it: ItemLine | null): Primitive[] {
+  if (!it) return [];
+  const p = c.p;
+  const fw = p.type.frame.width;
+  const [d0, d1] = [p.frameDepth, p.frameDepth + p.type.frame.depth];
+  if (it.options.form === 'outline') return [box(c, 0, p.width, d0, d1, 'rám')];
+  const out = [box(c, 0, fw, d0, d1, 'rám', it.stroke), box(c, p.width - fw, p.width, d0, d1, 'rám', it.stroke)];
+  for (const b of grid.layout.bars)
+    if (b.dir === 'cols') out.push(box(c, b.rect.x0, b.rect.x1, d0, d1, 'sloupek', it.stroke));
   return out;
 }
 
 /** Dveře v rovině řezu: rám, sloupky, parapety, křídla s obloukem a kování. */
-function doorPlan(
-  c: Ctx,
-  grid: ShapedGrid,
-  cutZ: number,
-  on: (key: string) => boolean,
-  detail: Detail,
-): Primitive[] {
-  const p = c.p;
-  const j = 0;
-  const fw = p.type.frame.width;
-  const d0 = p.frameDepth;
-  const d1 = d0 + p.type.frame.depth;
-  const out: Primitive[] = [];
-  if (detail === 'coarse') out.push(box(c, j, p.width - j, d0, d1, 'rám'));
-  else {
-    out.push(
-      box(c, j, j + fw, d0, d1, 'rám', c.cut),
-      box(c, p.width - j - fw, p.width - j, d0, d1, 'rám', c.cut),
-    );
-    for (const b of grid.layout.bars)
-      if (b.dir === 'cols') out.push(box(c, b.rect.x0, b.rect.x1, d0, d1, 'sloupek', c.cut));
-  }
-  if (on('window.sills')) out.push(...sills(c));
+function doorPlan(c: Ctx, grid: ShapedGrid, cutZ: number, gr: ElementGraphics): Primitive[] {
+  const d0 = c.p.frameDepth;
+  const d1 = d0 + c.p.type.frame.depth;
+  const out = doorFrame(c, grid, gr.item('door.planFrame'));
+  if (gr.item('door.sills')) out.push(...sills(c));
+  const swing = swingOf(gr.item('door.planSwing'));
+  const marks = { swing: swing ?? DEFAULT_SWING, sash: gr.item('door.planSash')?.stroke ?? null };
+  const hardware = !!gr.item('door.planHardware');
   const cutPanels = grid.panels.filter((sp) => sp.rect.z0 <= cutZ && sp.rect.z1 >= cutZ);
   const panels = cutPanels.length ? cutPanels : grid.panels.filter((sp) => sp.rect.z0 <= 1);
   for (const sp of panels) {
-    const swing = sp.panel.op === 'door' || sp.panel.op === 'door-slide';
-    if (!swing || on('window.planSwing')) out.push(...panelMarks(c, sp, d0, d1, detail));
-    if (on('window.planHardware')) out.push(...planHardware(c, sp, d1));
+    const leaf = sp.panel.op === 'door' || sp.panel.op === 'door-slide';
+    if (!leaf || swing) out.push(...panelMarks(c, sp, d0, d1, marks));
+    if (hardware) out.push(...planHardware(c, sp, d1));
   }
   return out;
 }
@@ -158,22 +157,12 @@ function doorPlan(
  * nad rovinou řezu se kreslí ve zvednuté rovině (opening/plan-cut.ts, STAV-rovina-rezu).
  */
 export function drawFillInView(model: Model, o: Opening, view: View, gr: ElementGraphics): Primitive[] {
-  const g = gr.effect;
   const host = findWall(model, o.hostId);
   if (!host) return [];
   const cut = openingPlanCut(model, o, view.cutPlane, host);
   if (cut.relation !== 'cut') return [];
-  const detail = detailOf(model.display, view);
-  const opt = {
-    detail,
-    scale: view.scale,
-    sizes: model.display.paperSizes,
-    cutPlane: cut.height,
-    parts: (key: string) => partVisible(model.display, view, key),
-    opening: gr.item('window.planOpening')?.stroke ?? null,
-    tilt: tiltOf(gr.item('window.planTilt')),
-  };
-  return drawFillPlan(model, o, g, opt);
+  const opt = { scale: view.scale, sizes: model.display.paperSizes, cutPlane: cut.height };
+  return drawFillPlan(model, o, gr, opt);
 }
 
 /** Vyklápění z položky kresby: čára a hloubka (volba depth, mm). */

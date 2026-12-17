@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { fixture } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
+import { plainGraphics } from '../style/items/plain.ts';
 import { drawFillPlan } from './plan-draw.ts';
 import { fillSolids, GLASS_OPACITY } from './solids.ts';
 
@@ -38,29 +39,35 @@ const roles = (prims: readonly { source: { role: string } }[]) => [
   ...new Set(prims.map((p) => p.source.role)),
 ];
 const SIZES = fixture().model.display.paperSizes;
-const opt = (detail: 'coarse' | 'medium' | 'fine') => ({ detail, scale: 100, sizes: SIZES, cutPlane: 1000 });
+const opt = { scale: 100, sizes: SIZES, cutPlane: 1000 };
+/** Grafika prvku bez stylu: tovární položky kresby pro podrobnost. */
+const gx = (detail: 'coarse' | 'medium' | 'fine') => plainGraphics(G, detail);
 
 describe('katalog okna-dveře 16, 17, 19: kresba a 3D', () => {
   it('katalog okna-dveře 16: okno ve třech podrobnostech, pera jen z grafiky', () => {
     const { f, o } = setup('okno-2k');
-    // Hrubá (vzor uživatele 2026-12-10): rám a sloupek, sklo v ose rámu, čáry lící – bez křídel.
-    expect(roles(drawFillPlan(f.model, o, G, opt('coarse')))).toEqual([
+    // Hrubá (vzor uživatele 2026-12-10): rám a sloupek, sklo v ose rámu, čáry lící – bez křídel; naznačení
+    // otevírání a vyklápění mají tovární položky ve všech podrobnostech (NZ3: grafika z katalogu, ne prázdná).
+    expect(roles(drawFillPlan(f.model, o, gx('coarse'), opt))).toEqual([
       'líc v otvoru',
       'rám',
       'sloupek',
       'sklo',
+      'otevírání',
+      'vyklápění',
     ]);
-    const medium = drawFillPlan(f.model, o, G, opt('medium'));
+    expect(roles(drawFillPlan(f.model, o, gx('coarse'), opt))).not.toContain('křídlo');
+    const medium = drawFillPlan(f.model, o, gx('medium'), opt);
     expect(roles(medium)).toEqual(
       expect.arrayContaining(['rám', 'sloupek', 'vnitřní parapet', 'vnější parapet', 'sklo', 'popiska okna']),
     );
-    expect(roles(drawFillPlan(f.model, o, G, opt('fine')))).toContain('křídlo');
+    expect(roles(drawFillPlan(f.model, o, gx('fine'), opt))).toContain('křídlo');
     for (const p of medium) if (p.kind === 'line') expect([5, 2]).toContain(p.stroke.pen);
   });
 
   it('pokyn uživatele 2026-11-30 (nahrazuje katalog 17): popiska okna = kroužek s označením O01', () => {
     const { f, o } = setup('okno-1k');
-    const texts = drawFillPlan(f.model, o, G, opt('medium')).flatMap((p) =>
+    const texts = drawFillPlan(f.model, o, gx('medium'), opt).flatMap((p) =>
       p.kind === 'text' ? [p.text] : [],
     );
     expect(texts).toEqual(['O01']);
@@ -68,7 +75,7 @@ describe('katalog okna-dveře 16, 17, 19: kresba a 3D', () => {
 
   it('ČSN 01 3420: dveře mají křídlo a oblouk otvírání do strany otvírání, bez parapetu', () => {
     const { f, o } = setup('dvere-1k');
-    const prims = drawFillPlan(f.model, o, G, opt('coarse'));
+    const prims = drawFillPlan(f.model, o, gx('coarse'), opt);
     expect(roles(prims)).toEqual(expect.arrayContaining(['křídlo dveří', 'oblouk otvírání']));
     const arc = prims.find((p) => p.source.role === 'oblouk otvírání');
     // Otvírání na referenční líc (y ≥ 0 je ve stěně, strana otvírání má y < 0 nebo > 300).

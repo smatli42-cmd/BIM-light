@@ -46,19 +46,21 @@ describe('návrh nastavení zobrazení 2.2: katalog položek kresby', () => {
     expect(drawItem('nic.neni')).toBeUndefined();
   });
 
-  it(`${K} 2.5: rychlé volby panelu Vrstvy = dřívějších 14 podprvků kresby beze změny`, () => {
-    const before = DRAWING_PARTS.filter(
-      (p) => !['window.planOpening', 'window.planSash', 'window.planTilt'].includes(p.key),
-    );
+  it(`${K} 2.5 + NZ3: rychlé volby panelu Vrstvy – okna a dveře každé zvlášť, výchozí stav beze změny`, () => {
+    const before = DRAWING_PARTS.filter((p) => !['window.planOpening', 'window.planTilt'].includes(p.key));
     expect(before.map((p) => [p.key, p.study, p.project])).toEqual([
-      ['window.planSwing', true, true],
-      ['window.planHardware', false, true],
       ['window.viewOpening', true, true],
-      ['window.viewHardware', false, true],
-      ['window.sills', false, true],
       ['window.tag', false, true],
-      ['window.doorLabel', false, true],
-      ['window.doorTag', false, false],
+      ['window.planHardware', false, true],
+      ['window.sills', false, true],
+      ['window.viewHardware', false, true],
+      ['door.planSwing', true, true],
+      ['door.viewOpening', true, true],
+      ['door.label', false, true],
+      ['door.tag', false, false],
+      ['door.planHardware', false, true],
+      ['door.sills', false, true],
+      ['door.viewHardware', false, true],
       ['dimension.openingHeight', true, true],
       ['dimension.openingSill', false, true],
       ['dimension.openingLevels', false, true],

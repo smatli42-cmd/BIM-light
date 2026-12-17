@@ -10,7 +10,8 @@ import { toFrame, type SectionFrame } from '../section/frame.ts';
 import { frameInner, frameOuter, openingShape, sashInner, shapedGrid, viewedType } from './outline.ts';
 import { bodyPoint, fillPlace, type FillPlace } from './place.ts';
 import { sillOutlines, sillRing } from './sill.ts';
-import type { Detail } from '../style/types.ts';
+import type { ElementGraphics } from '../style/graphics.ts';
+import type { FillPrefix } from './fill-items.ts';
 import { viewMarks, type ViewMark } from './view-marks.ts';
 
 /** Převod roviny okna (x, z) v hloubce v do výkresu (u, z); null = okno není natočené k pohledu. */
@@ -37,17 +38,31 @@ export interface FillElevation {
   readonly marks: readonly ViewMark[];
 }
 
-/** Co se u okna v pohledu kreslí (podprvky kresby stylu, style/parts.ts). */
+/** Co se u okna / dveří v pohledu kreslí (položky kresby `window.*` / `door.*`, fillViewOptions). */
 export interface FillViewOptions {
   readonly opening: boolean;
   readonly hardware: boolean;
+  readonly rosette: boolean;
+  readonly lock: boolean;
   readonly sills: boolean;
-  readonly detail: Detail;
   /** Jen hlavní směr otevírání (volba položky window.viewOpening). */
   readonly mainOnly?: boolean;
 }
 
-const ALL: FillViewOptions = { opening: true, hardware: true, sills: true, detail: 'medium' };
+const ALL: FillViewOptions = { opening: true, hardware: true, rosette: true, lock: false, sills: true };
+
+/** Volby pohledu z položek kresby prvku; předpona podle druhu typu (okno / dveře). */
+export function fillViewOptions(g: ElementGraphics, pre: FillPrefix): FillViewOptions {
+  const opening = g.item(`${pre}.viewOpening`);
+  return {
+    opening: !!opening,
+    hardware: !!g.item(`${pre}.viewHardware`),
+    rosette: !!g.item(`${pre}.viewRosette`),
+    lock: !!g.item(`${pre}.viewLock`),
+    sills: !!g.item(`${pre}.sills`),
+    mainOnly: opening?.options['mainOnly'] === true,
+  };
+}
 
 const polys = (rings: readonly Vec2[][]): PlanePolygon[] =>
   rings.filter((r) => r.length >= 3).flatMap((r) => planePolygon(r));

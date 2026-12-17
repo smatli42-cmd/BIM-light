@@ -19,7 +19,7 @@ describe('AI scénář: styl z popisu (co má být vidět)', () => {
     const project = must(info.styles.find((s) => s.name === 'Projekt'));
     // 1) Co lze zapnout / vypnout (katalog s českým popisem).
     const catalog = c.ai.call<Part[]>('style.parts', {});
-    const windows = catalog.filter((p) => p.group === 'Okna a dveře');
+    const windows = catalog.filter((p) => p.group === 'Okna');
     const opening = windows.filter((p) => /otevírání|otvírání/i.test(p.label)).map((p) => p.key);
     const hardware = windows.filter((p) => /kování/i.test(p.label)).map((p) => p.key);
     expect(opening.length).toBeGreaterThan(0);

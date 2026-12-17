@@ -11,7 +11,6 @@
   "packages/core/src/railing/draw.ts": 1,
   "packages/core/src/room-elevation/draw-panel.ts": 1,
   "packages/core/src/section/draw.ts": 2,
-  "packages/core/src/section/fill-cut.ts": 4,
   "packages/core/src/section/levels.ts": 1,
   "packages/core/src/section/mark.ts": 2,
   "packages/core/src/stair/draw-view.ts": 1,
@@ -20,7 +19,5 @@
   "packages/core/src/stair/section.ts": 1,
   "packages/core/src/tag/draw.ts": 1,
   "packages/core/src/wall/cut-lines.ts": 2,
-  "packages/core/src/wall/draw.ts": 1,
-  "packages/core/src/window/plan-draw.ts": 3,
-  "packages/core/src/window/plan-marks.ts": 1
+  "packages/core/src/wall/draw.ts": 1
 }

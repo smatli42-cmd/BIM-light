@@ -1,30 +1,40 @@
-// Položky kresby oken a dveří. NZ1: dřívější „podprvky kresby“ (zatím jen vidět / skrýt, rychlá volba
-// v panelu Vrstvy) a čára značky otevírání od pozorovatele; rám, sklo, křídlo, oblouk… doplní etapa NZ3.
-import { sameIn, type DrawItem, type ItemDetail, type ItemValue } from '../style/items/types.ts';
+// Položky kresby oken a dveří (NZ3, akceptační list v STAV-zobrazeni › NZ3): skupiny Okna (`window.*`)
+// a Dveře (`door.*`) jako kategorie v Revitu. Tovární hodnoty = kresba před NZ3 (Studie / Projekt / jemná);
+// co dřív generátor větvil podle podrobnosti, je tady (rám dveří obrys / průřezy, profily křídel, zábradlí,
+// řez, rozeta a zámek). Společné části obou druhů: fill-items.ts.
+import { ALWAYS, FROM, sameIn, type DrawItem } from '../style/items/types.ts';
+import { fillItems, FORM_OPTION, part } from './fill-items.ts';
 
-/** Výchozí stav dřívějšího podprvku: Studie (hrubá) a Projekt (střední, jemná). */
-const part = (study: boolean, project: boolean): Readonly<Record<ItemDetail, ItemValue>> => ({
-  coarse: { visible: study },
-  medium: { visible: project },
-  fine: { visible: project },
-});
+const OKNA = 'Okna';
+const DVERE = 'Dveře';
 
-export const WINDOW_ITEMS = [
+const OPENING_LINE = { visible: true, lineType: 'dashed-fine' } as const;
+
+const WINDOW_ONLY = [
   {
-    key: 'window.planSwing',
+    key: 'window.planFrame',
     kind: 'opening',
-    group: 'Okna a dveře',
-    label: 'Křídlo a oblouk otvírání dveří v půdorysu',
-    description:
-      'Půdorys: dveřní křídlo otevřené o 90° s obloukem otvírání, posuvné křídlo se šipkou (ČSN 01 3420).',
+    group: OKNA,
+    label: 'Rám a sloupky okna v půdorysu',
+    description: 'Půdorys: obdélníky rámu u ostění a sloupků (šířka × hloubka profilu, vzor uživatele 2026-12-10).',
     views: ['plan'],
-    defaults: part(true, true),
-    quick: true,
+    line: 'projection',
+    defaults: ALWAYS,
+  },
+  {
+    key: 'window.planGlass',
+    kind: 'opening',
+    group: OKNA,
+    label: 'Zasklení okna v půdorysu',
+    description: 'Půdorys: sklo čarou v ose křídla (bez křídel v ose rámu).',
+    views: ['plan'],
+    line: 'projection',
+    defaults: ALWAYS,
   },
   {
     key: 'window.planSash',
     kind: 'opening',
-    group: 'Okna a dveře',
+    group: OKNA,
     label: 'Křídla okna v půdorysu',
     description:
       'Půdorys: křídla okna s profily a sklem v ose křídla (vzor uživatele 2026-12-10); bez nich jen rám ' +
@@ -35,7 +45,7 @@ export const WINDOW_ITEMS = [
   {
     key: 'window.planOpening',
     kind: 'opening',
-    group: 'Okna a dveře',
+    group: OKNA,
     label: 'Naznačení otevírání okna v půdorysu',
     description:
       'Půdorys: otvíravé křídlo okna drobně čárkovaně pootevřené – od závěsu k volnému rohu a obloučkem zpět ' +
@@ -43,24 +53,20 @@ export const WINDOW_ITEMS = [
     views: ['plan'],
     line: 'hidden',
     // Drobné čárky podle vzoru uživatele (připomínka 2026-12-10: i krátká čárkovaná byla dlouhá).
-    defaults: {
-      coarse: { visible: true, lineType: 'dashed-fine' },
-      medium: { visible: true, lineType: 'dashed-fine' },
-      fine: { visible: true, lineType: 'dashed-fine' },
-    },
+    defaults: sameIn(OPENING_LINE),
     quick: true,
   },
   {
     key: 'window.planTilt',
     kind: 'opening',
-    group: 'Okna a dveře',
+    group: OKNA,
     label: 'Naznačení vyklápění okna v půdorysu',
     description:
       'Půdorys: sklopné a otvíravě-sklopné křídlo – drobně čárkovaný obdélník vyklopení od vnitřního líce ' +
       'křídla, šířka křídla (obrázek uživatele 2026-12-10). Hloubka 0 = jako pootevřené křídlo z boku.',
     views: ['plan'],
     line: 'hidden',
-    defaults: sameIn({ visible: true, lineType: 'dashed-fine', options: { depth: 0 } }),
+    defaults: sameIn({ ...OPENING_LINE, options: { depth: 0 } }),
     options: {
       depth: {
         label: 'Hloubka vyklopení (mm)',
@@ -73,28 +79,17 @@ export const WINDOW_ITEMS = [
     quick: true,
   },
   {
-    key: 'window.planHardware',
-    kind: 'opening',
-    group: 'Okna a dveře',
-    label: 'Kování v půdorysu',
-    description: 'Půdorys: klika / madlo u křídla na straně proti závěsům.',
-    views: ['plan'],
-    defaults: part(false, true),
-    quick: true,
-  },
-  {
     key: 'window.viewOpening',
     kind: 'opening',
-    group: 'Okna a dveře',
+    group: OKNA,
     label: 'Směr otevírání v pohledu',
     description:
       'Pohled, fasáda, řez: značka otevírání – čáry z rohů u pantů, vrchol u kliky, sklopné ' +
-      'vrcholem nahoru, posuvné šipka; k pozorovateli i od něj zvlášť položkou. Všechny značky ve všech ' +
-      'podrobnostech; volba „jen hlavní směr“ nechá u otvíravě-sklopného jen otvíravou. Čára drobně čárkovaná ' +
-      'zevnitř i zvenku (připomínka uživatele 2026-12-10).',
+      'vrcholem nahoru, posuvné šipka; od pozorovatele zvlášť položkou. Volba „jen hlavní směr“ nechá ' +
+      'u otvíravě-sklopného jen otvíravou. Čára drobně čárkovaná (připomínka uživatele 2026-12-10).',
     views: ['section', 'elevation'],
     line: 'hidden',
-    defaults: sameIn({ visible: true, lineType: 'dashed-fine', options: { mainOnly: false } }),
+    defaults: sameIn({ ...OPENING_LINE, options: { mainOnly: false } }),
     options: {
       mainOnly: {
         label: 'Jen hlavní směr',
@@ -105,41 +100,9 @@ export const WINDOW_ITEMS = [
     quick: true,
   },
   {
-    key: 'window.viewOpeningBack',
-    kind: 'opening',
-    group: 'Okna a dveře',
-    label: 'Značka otevírání od pozorovatele',
-    description:
-      'Pohled, fasáda, řez: čára značky otevírání křídla, které se otvírá od pozorovatele (zakrytá hrana), ' +
-      'drobně čárkovaná jako k pozorovateli (připomínka uživatele 2026-12-10).',
-    views: ['section', 'elevation'],
-    line: 'hidden',
-    defaults: sameIn({ visible: true, lineType: 'dashed-fine' }),
-  },
-  {
-    key: 'window.viewHardware',
-    kind: 'opening',
-    group: 'Okna a dveře',
-    label: 'Kování v pohledu',
-    description: 'Pohled, fasáda, řez: klika / madlo / koule na křídle (ze strany, kde kování je).',
-    views: ['section', 'elevation'],
-    defaults: part(false, true),
-    quick: true,
-  },
-  {
-    key: 'window.sills',
-    kind: 'opening',
-    group: 'Okna a dveře',
-    label: 'Parapety',
-    description: 'Vnitřní a vnější parapet v půdorysu a v pohledu.',
-    views: ['plan', 'section', 'elevation'],
-    defaults: part(false, true),
-    quick: true,
-  },
-  {
     key: 'window.tag',
     kind: 'opening',
-    group: 'Okna a dveře',
+    group: OKNA,
     label: 'Popiska okna (O01)',
     description:
       'Půdorys: kroužek s označením okna (O01, O02… podle pořadí přidání, jde přepsat) před vnějším lícem ' +
@@ -148,10 +111,80 @@ export const WINDOW_ITEMS = [
     defaults: part(false, true),
     quick: true,
   },
+] as const;
+
+const DOOR_ONLY = [
   {
-    key: 'window.doorLabel',
+    key: 'door.planFrame',
     kind: 'opening',
-    group: 'Okna a dveře',
+    group: DVERE,
+    label: 'Zárubeň a sloupky dveří v půdorysu',
+    description:
+      'Půdorys: rám (zárubeň) dveří. Obrys = jeden obdélník hloubky rámu tenkou čarou (Studie), průřezy = ' +
+      'profily rámu a sloupků perem řezu (Projekt).',
+    views: ['plan'],
+    line: 'cut',
+    defaults: {
+      coarse: { visible: true, options: { form: 'outline' } },
+      medium: { visible: true, options: { form: 'profiles' } },
+      fine: { visible: true, options: { form: 'profiles' } },
+    },
+    options: { form: FORM_OPTION },
+  },
+  {
+    key: 'door.planSwing',
+    kind: 'opening',
+    group: DVERE,
+    label: 'Křídlo a otevírání dveří v půdorysu',
+    description:
+      'Půdorys: dveřní křídlo pootevřené o zvolený úhel (výchozí 90°) s čarou otevírání – oblouk (ČSN 01 3420), ' +
+      'přímka od konce křídla k zavřenému rohu, nebo bez čáry; posuvné křídlo se šipkou.',
+    views: ['plan'],
+    line: 'projection',
+    defaults: sameIn({ visible: true, options: { swing: 'arc', angle: 90 } }),
+    options: {
+      swing: {
+        label: 'Čára otevírání',
+        description: 'arc = oblouk, line = přímka (tětiva), none = jen křídlo.',
+        enum: ['arc', 'line', 'none'],
+      },
+      angle: {
+        label: 'Úhel otevření (°)',
+        description: 'O kolik je křídlo v půdorysu pootevřené; 90 = kolmo ke stěně.',
+        type: 'number',
+        min: 15,
+        max: 180,
+      },
+    },
+    quick: true,
+  },
+  {
+    key: 'door.planSash',
+    kind: 'opening',
+    group: DVERE,
+    label: 'Profily křídel bočních polí v půdorysu',
+    description: 'Půdorys: profily křídel prosklených polí dveří (nadsvětlík, boční pole) u rámu; tovární jen jemná.',
+    views: ['plan'],
+    line: 'projection',
+    defaults: FROM.fine,
+  },
+  {
+    key: 'door.viewOpening',
+    kind: 'opening',
+    group: DVERE,
+    label: 'Směr otevírání dveří v pohledu',
+    description:
+      'Pohled, fasáda, řez: značka otevírání dveřního křídla – čáry z rohů u pantů, vrchol u kliky, posuvné ' +
+      'šipka; od pozorovatele zvlášť položkou. Čára drobně čárkovaná.',
+    views: ['section', 'elevation'],
+    line: 'hidden',
+    defaults: sameIn(OPENING_LINE),
+    quick: true,
+  },
+  {
+    key: 'door.label',
+    kind: 'opening',
+    group: DVERE,
     label: 'Popiska dveří (šířka / výška)',
     description:
       'Půdorys: čára středem dveří přes tloušťku stěny, nad ní šířka dveří (průchod mezi zárubní), pod ní ' +
@@ -161,13 +194,20 @@ export const WINDOW_ITEMS = [
     quick: true,
   },
   {
-    key: 'window.doorTag',
+    key: 'door.tag',
     kind: 'opening',
-    group: 'Okna a dveře',
+    group: DVERE,
     label: 'Označení dveří (D01)',
     description: 'Půdorys: kroužek s označením dveří (D01, D02…) jako u oken; ve výchozím stavu vypnuté.',
     views: ['plan'],
     defaults: part(false, false),
     quick: true,
   },
+] as const;
+
+export const WINDOW_ITEMS = [
+  ...WINDOW_ONLY,
+  ...fillItems('window', OKNA, 'okno', 'okna'),
+  ...DOOR_ONLY,
+  ...fillItems('door', DVERE, 'dveře', 'dveří'),
 ] as const satisfies readonly DrawItem[];

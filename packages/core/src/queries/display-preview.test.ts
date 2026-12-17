@@ -34,10 +34,10 @@ describe('návrh nastavení zobrazení 6: dotazy pro okno NZ2', () => {
   it('návrh 4 / 6: display.preview vrátí SVG vzorku skupiny ve stylu, v pohledu i v podrobnosti', () => {
     const { c, style } = ctx();
     type Svg = { svg: string; width: number; kind: string; kinds: string[]; sample: string };
-    const p = c.ai.call<Svg>('display.preview', { group: 'Okna a dveře', styleId: style('Studie') });
+    const p = c.ai.call<Svg>('display.preview', { group: 'Okna', styleId: style('Studie') });
     expect(p).toMatchObject({ kind: 'plan', kinds: ['plan', 'section'], width: 600 });
     expect(p.svg.startsWith('<svg')).toBe(true);
-    const s = c.ai.call<Svg>('display.preview', { group: 'Okna a dveře', viewId: c.viewId, kind: 'section' });
+    const s = c.ai.call<Svg>('display.preview', { group: 'Okna', viewId: c.viewId, kind: 'section' });
     expect(s.kind).toBe('section');
     const d = c.ai.call<Svg>('display.preview', { group: 'Stěny', detail: 'fine', width: 200 });
     expect(d.width).toBe(200);

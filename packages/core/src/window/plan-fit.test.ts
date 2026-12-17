@@ -2,12 +2,19 @@ import pc from 'polygon-clipping';
 import { describe, expect, it } from 'vitest';
 import { vec, type Vec2 } from '../geometry/index.ts';
 import { wallJunction } from '../junction/wall.ts';
+import { plainGraphics } from '../style/items/plain.ts';
 import type { ResolvedEffect } from '../style/types.ts';
 import { fixture } from '../testing/fixture.ts';
 import { fillPlace, planPoint } from './place.ts';
 import { drawFillPlan } from './plan-draw.ts';
 
-const G = { cutPen: 1, projectionPen: 1, lineColor: '#000', lineType: 'solid' } as unknown as ResolvedEffect;
+const G = {
+  visible: true,
+  cutPen: 1,
+  projectionPen: 1,
+  lineColor: '#000',
+  lineType: 'solid',
+} as unknown as ResolvedEffect;
 type R = [number, number][];
 const ring = (pts: readonly Vec2[]): R => pts.map((q) => [q.x, q.y] as [number, number]);
 const ringArea = (r: R) =>
@@ -52,8 +59,7 @@ describe('připomínka uživatele 2026-11-30 (okna 1 A, B): značka okna dosedá
       const wide = areaOf(pc.intersection(wall, [ring(frameBox(f, op.id, 2))]) as R[][]);
       expect(wide).toBeGreaterThan(2 * 2 * depth * 0.8);
       // Kreslený rám (hrubá podrobnost) má rohy přímo na ostění, ne o spáru dovnitř.
-      const prims = drawFillPlan(f.model, op, G, {
-        detail: 'coarse',
+      const prims = drawFillPlan(f.model, op, plainGraphics(G, 'coarse'), {
         scale: 100,
         sizes: f.model.display.paperSizes,
         cutPlane: 1000,

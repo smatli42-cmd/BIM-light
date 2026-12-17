@@ -38,11 +38,11 @@ describe('AI scénář: popisky oken a dveří, zateplení přes rám', () => {
     const project = must(info.styles.find((s) => s.name === 'Projekt'));
     c.ai.call('style.setParts', {
       styleId: project.id,
-      parts: { 'window.tag': false, 'window.doorLabel': false },
+      parts: { 'window.tag': false, 'door.label': false },
     });
     const parts = c.ai.call<{ key: string; visible: boolean }[]>('style.parts', { styleId: project.id });
     expect(
-      parts.filter((p) => p.key === 'window.tag' || p.key === 'window.doorLabel').map((p) => p.visible),
+      parts.filter((p) => p.key === 'window.tag' || p.key === 'door.label').map((p) => p.visible),
     ).toEqual([false, false]);
   });
 });

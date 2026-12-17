@@ -31,7 +31,7 @@ export const WINDOWS_OPENING_SCENE: Sample = {
     'okno je v Projektu: v půdorysu klika u křídel a oblouk dveří. Otevři pohledy kolem budovy (Obsah → ' +
     'Pohledy): všechny jsou v Projektu (trojúhelníky otevírání + kování). Styl „Ukázka – vlastní styl“ ' +
     '(otevírání ano, kování ne) založila tahle ukázka příkazem style.create, není součástí programu a přepíná ' +
-    'se v liště nahoře jako Studie a Projekt. Zkus: v panelu Vrstvy dole „Okna a dveře“ – zaškrtávátka položek, změna = upraveno, Uložit ' +
+    'se v liště nahoře jako Studie a Projekt. Zkus: v panelu Vrstvy dole „Okna“ a „Dveře“ – zaškrtávátka položek, změna = upraveno, Uložit ' +
     'jako styl. Otevírání zevnitř i zvenku drobně čárkovaně (připomínka uživatele 2026-12-10). Značka: obě ' +
     'čáry z rohů u pantů, vrchol u kliky – v Západním pohledu i sklopné (vrchol nahoře) a vyklápěcí (dole).',
   build(c) {
@@ -60,7 +60,13 @@ export const WINDOWS_OPENING_SCENE: Sample = {
     c.run('style.create', {
       name: 'Ukázka – vlastní styl',
       fromStyleId: style('Projekt'),
-      parts: { 'window.viewOpening': true, 'window.viewHardware': false, 'window.planHardware': false },
+      parts: {
+        'window.viewOpening': true,
+        'window.viewHardware': false,
+        'window.planHardware': false,
+        'door.viewHardware': false,
+        'door.planHardware': false,
+      },
     });
     const byName = (n: string) => Object.values(c.model.sections).find((s) => s.name.startsWith(n))?.id;
     const set = (n: string, styleId: string | undefined) => {

@@ -53,7 +53,7 @@ describe('návrh nastavení zobrazení 6: dotazy na položky kresby', () => {
       items: { key: string; hasLine: boolean; defaults: Record<string, object>; description: string }[];
       projectMeanings: MeaningRow[];
     }>('display.items');
-    expect(cat.groups).toEqual(expect.arrayContaining(['Stěny', 'Okna a dveře']));
+    expect(cat.groups).toEqual(expect.arrayContaining(['Stěny', 'Okna']));
     expect(cat.meanings.map((m) => m.key)).toEqual(expect.arrayContaining(['above', 'hidden', 'axis']));
     const axis = must(cat.items.find((i) => i.key === 'beam.axis'));
     expect(axis.hasLine).toBe(true);

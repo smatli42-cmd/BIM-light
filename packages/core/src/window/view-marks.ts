@@ -5,7 +5,6 @@
 // kde je (okenní klika jen ze strany otvírání).
 import type { Vec2 } from '../geometry/index.ts';
 import { hasSash, slides, turnsSideways } from '../panel-grid/types.ts';
-import type { Detail } from '../style/types.ts';
 import { operationSymbol } from './elevation.ts';
 import { sashInner, shapedGrid, viewedType, type ShapedPanel } from './outline.ts';
 import type { FillPlace } from './place.ts';
@@ -27,7 +26,10 @@ export interface ViewMarkOptions {
   readonly outside: boolean;
   readonly opening: boolean;
   readonly hardware: boolean;
-  readonly detail: Detail;
+  /** Rozeta / štít kliky (položka window.viewRosette / door.viewRosette). */
+  readonly rosette: boolean;
+  /** Zámek (cylindrická vložka) pod klikou (položka window.viewLock / door.viewLock). */
+  readonly lock: boolean;
   /** Jen hlavní směr otevírání (volba položky window.viewOpening). */
   readonly mainOnly?: boolean;
 }
@@ -68,14 +70,14 @@ const mark = (points: Vec2[], closed = false): ViewMark => ({
   dashed: false,
 });
 
-/** Klika: hrubá = jen páka, střední = + rozeta / štít, jemná = + zámek (u dveří). */
+/** Klika: páka, rozeta / štít a zámek podle položek kresby (výchozí: Studie jen páka, jemná i zámek). */
 function lever(
   p: Pick<FillPlace, 'type'>,
   x: number,
   z: number,
   toHinge: number,
   down: boolean,
-  detail: Detail,
+  o: Pick<ViewMarkOptions, 'rosette' | 'lock'>,
 ): ViewMark[] {
   const out = [
     mark(
@@ -90,11 +92,10 @@ function lever(
           ],
     ),
   ];
-  if (detail === 'coarse') return out;
   const plate = p.type.hardware.rosette === 'plate' ? 110 : 30;
-  if (p.type.hardware.rosette !== 'none')
+  if (o.rosette && p.type.hardware.rosette !== 'none')
     out.push(mark(rect(x - 22, z - 25 - (plate - 30), x + 22, z + 25), true));
-  if (detail === 'fine' && p.type.hardware.lock !== 'none')
+  if (o.lock && p.type.hardware.lock !== 'none')
     out.push(mark(circle(x, z - 90 - (plate - 30), 9), true));
   return out;
 }
@@ -106,15 +107,15 @@ function panelHardware(p: MarkBody, sp: ShapedPanel, o: ViewMarkOptions): ViewMa
   const door = p.type.kind === 'door';
   switch (h) {
     case 'window':
-      return o.outside ? [] : lever(p, x, z, toHinge, true, o.detail);
+      return o.outside ? [] : lever(p, x, z, toHinge, true, o);
     case 'lever':
-      return lever(p, x, z, toHinge, false, o.detail);
+      return lever(p, x, z, toHinge, false, o);
     case 'knob':
-      return o.outside ? [mark(circle(x, z, 28), true)] : lever(p, x, z, toHinge, false, o.detail);
+      return o.outside ? [mark(circle(x, z, 28), true)] : lever(p, x, z, toHinge, false, o);
     case 'pull':
       return o.outside && door
         ? [mark(rect(x - 15, z - 400, x + 15, z + 400), true)]
-        : lever(p, x, z, toHinge, false, o.detail);
+        : lever(p, x, z, toHinge, false, o);
     case 'slide':
       return o.outside ? [] : [mark(rect(x - 15, z - 200, x + 15, z + 200), true)];
     default:

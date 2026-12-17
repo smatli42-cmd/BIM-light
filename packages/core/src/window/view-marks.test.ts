@@ -24,7 +24,9 @@ function views(f: ReturnType<typeof fixture>, op: ReturnType<typeof setup>['op']
   return out;
 }
 
-const ALL: FillViewOptions = { opening: true, hardware: true, sills: true, detail: 'medium' };
+const ALL: FillViewOptions = { opening: true, hardware: true, rosette: true, lock: false, sills: true };
+/** Výchozí položky podle podrobnosti (Studie = hrubá: bez rozety). */
+const BY_DETAIL = { coarse: { rosette: false }, medium: { rosette: true } } as const;
 
 describe('pokyn uživatele 2026-11-30 / ČSN 01 3420: směr otevírání a kování v pohledu', () => {
   it('otvírání k pozorovateli plně, od něj (zvenku) čárkovaně; okenní klika jen ze strany otvírání', () => {
@@ -42,9 +44,9 @@ describe('pokyn uživatele 2026-11-30 / ČSN 01 3420: směr otevírání a ková
 
   it('STAV-okna-dvere 43: Studie (hrubá) jako Projekt, jen hlavní směr až volbou mainOnly; vypnuté položky = žádné značky', () => {
     const { f, op } = setup();
-    const count = (detail: FillViewOptions['detail'], mainOnly = false) =>
+    const count = (detail: keyof typeof BY_DETAIL, mainOnly = false) =>
       Math.max(
-        ...views(f, op, { ...ALL, detail, mainOnly }).map(
+        ...views(f, op, { ...ALL, ...BY_DETAIL[detail], mainOnly }).map(
           (v) => v.marks.filter((m) => m.role === 'otvírání').length,
         ),
       );
@@ -56,9 +58,9 @@ describe('pokyn uživatele 2026-11-30 / ČSN 01 3420: směr otevírání a ková
 
   it('kování ve třech podrobnostech: hrubá jen páka, střední s rozetou', () => {
     const { f, op } = setup();
-    const hw = (detail: FillViewOptions['detail']) =>
+    const hw = (detail: keyof typeof BY_DETAIL) =>
       Math.max(
-        ...views(f, op, { ...ALL, detail }).map((v) => v.marks.filter((m) => m.role === 'kování').length),
+        ...views(f, op, { ...ALL, ...BY_DETAIL[detail] }).map((v) => v.marks.filter((m) => m.role === 'kování').length),
       );
     expect(hw('coarse')).toBe(1);
     expect(hw('medium')).toBe(2);

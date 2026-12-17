@@ -100,7 +100,7 @@ describe('pokyn uživatele 2026-11-30: co je ve stylu vidět (podprvky kresby, z
     expect(sectionRoles(f)).toContain('kování');
     f.run('view.setParts', {
       viewId: f.viewId,
-      parts: { 'window.planHardware': false, 'window.planSwing': false },
+      parts: { 'window.planHardware': false, 'door.planHardware': false, 'door.planSwing': false },
     });
     expect(plan()).not.toContain('kování');
     expect(plan()).not.toContain('oblouk otvírání');

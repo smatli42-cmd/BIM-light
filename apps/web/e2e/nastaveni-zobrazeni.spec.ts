@@ -97,7 +97,7 @@ test.describe('návrh nastavení zobrazení 4: okno Nastavení zobrazení', () =
     page,
   }) => {
     await open(page);
-    await page.getByTestId('ds-group-Okna a dveře').click();
+    await page.getByTestId('ds-group-Okna').click();
     await page.getByTestId('ds-mode-view').check();
     await page.getByTestId('ds-cell-window.planHardware-Tento pohled').click();
     await expect(page.getByTestId('ds-pen')).toHaveCount(0);

@@ -15,7 +15,7 @@ export const WINDOWS_TAGS_SCENE: Sample = {
     'U dveří čára středem otvoru, nad ní šířka dveří 800, pod ní výška otvoru 1970. Zateplení se u oken ' +
     'přetahuje přes rám o 30 mm (okno vlevo dole osazené u líce zdiva, ostatní uprostřed – izolace v ostění ' +
     'až k rámu); okno vpravo má přetažení 0. Zkus: klikni na kroužek a táhni ho; v info boxu okna přepiš ' +
-    'označení (duplicitní se odmítne), Přečíslovat okna, Zateplení přes rám; panel Vrstvy → Okna a dveře: ' +
+    'označení (duplicitní se odmítne), Přečíslovat okna, Zateplení přes rám; panel Vrstvy → Okna a Dveře: ' +
     'popisky oken / dveří hromadně vypnout. Přidej &3d – izolace přes rám i ve 3D.',
   build(c) {
     const ids = rect(c, 'Obvodová zateplená 465', 10000, 7000);

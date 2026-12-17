@@ -7,9 +7,8 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { openingFacts } from '../opening/draw.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
-import { partVisible } from '../style/parts.ts';
-import { detailOf } from '../view/effective.ts';
-import { fillElevation } from '../window/section-proj.ts';
+import { fillPrefix, type FillPrefix } from '../window/fill-items.ts';
+import { fillElevation, fillViewOptions } from '../window/section-proj.ts';
 import type { ViewMark } from '../window/view-marks.ts';
 import type { SectionFrame } from './frame.ts';
 import { visibleParts, type Occluder } from './occlude.ts';
@@ -21,6 +20,8 @@ export interface ProjItem extends Projected {
   readonly g: ElementGraphics;
   /** Značky okna (otevírání, kování) – čáry se zakrytím jako hrany. */
   readonly marks?: readonly ViewMark[];
+  /** Položky kresby okna nebo dveří (window.* / door.*); chybí = okno. */
+  readonly prefix?: FillPrefix;
 }
 
 /** Okna a dveře ve zobrazených stěnách jako pohledové plochy (rám, křídla, sklo). */
@@ -32,20 +33,13 @@ export function fillItems(
   log?: SkipLog,
 ): ProjItem[] {
   const ids = new Set(walls.map((w) => w.wall.id));
-  const on = (key: string) => partVisible(m.display, s, key);
-  const opt = {
-    opening: on('window.viewOpening'),
-    hardware: on('window.viewHardware'),
-    sills: on('window.sills'),
-    detail: detailOf(m.display, s),
-  };
   return Object.values(m.openings).flatMap(
     each(log, 'opening', (o): ProjItem[] => {
       if (!o.fill || !ids.has(o.hostId)) return [];
       const g = resolveGraphics(m.display, s, openingFacts(o));
-      const mainOnly = g.item('window.viewOpening')?.options['mainOnly'] === true;
-      const e = g.effect.visible ? fillElevation(m, o, f, { ...opt, mainOnly }) : null;
-      return e ? [{ elementId: o.id, depth: e.depth, shapes: e.shapes, marks: e.marks, g }] : [];
+      const prefix = fillPrefix(m.windowTypes[o.fill.typeId]?.kind ?? 'window');
+      const e = g.effect.visible ? fillElevation(m, o, f, fillViewOptions(g, prefix)) : null;
+      return e ? [{ elementId: o.id, depth: e.depth, shapes: e.shapes, marks: e.marks, g, prefix }] : [];
     }),
   );
 }
@@ -55,7 +49,8 @@ export function drawMarks(p: ProjItem, occ: readonly Occluder[], stroke: Stroke)
   const out: Primitive[] = [];
   for (const k of p.marks ?? []) {
     // Otevírání je položka kresby (k pozorovateli / od něj, obě drobně čárkovaně); vypnutá se nekreslí.
-    const key = k.dashed ? 'window.viewOpeningBack' : 'window.viewOpening';
+    const pre = p.prefix ?? 'window';
+    const key = k.dashed ? (`${pre}.viewOpeningBack` as const) : (`${pre}.viewOpening` as const);
     const st = k.role === 'otvírání' ? p.g.item(key)?.stroke : stroke;
     if (!st) continue;
     const pts = k.closed ? [...k.points, k.points[0] as (typeof k.points)[number]] : k.points;

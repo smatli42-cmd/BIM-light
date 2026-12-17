@@ -59,7 +59,7 @@ test.describe('katalog-pohledy / krok 4: zobrazení v aplikaci', () => {
     await wall(page, { x: 0, y: 0 }, { x: 4000, y: 0 });
     await page.getByTestId('tab-layers').click();
     await page.getByTestId('layers-display-settings').click();
-    await page.getByTestId('ds-group-Okna a dveře').click();
+    await page.getByTestId('ds-group-Okna').click();
     await page.getByTestId('ds-mode-view').check();
     await page.getByTestId('ds-cell-window.planHardware-Tento pohled').click();
     await page.getByTestId('ds-visible').check();
@@ -84,7 +84,7 @@ test.describe('katalog-pohledy / krok 4: zobrazení v aplikaci', () => {
     await page.getByTestId('layer-Stěny a sloupy').getByTestId('layer-lock').click();
     // H1b: z panelu Vrstvy se ukládá kombinace; nový styl z pohledu v Nastavení zobrazení › Tento pohled.
     await page.getByTestId('layers-display-settings').click();
-    await page.getByTestId('ds-group-Okna a dveře').click();
+    await page.getByTestId('ds-group-Okna').click();
     await page.getByTestId('ds-mode-view').check();
     page.once('dialog', (d) => d.accept('Studie zamčená'));
     await page.getByTestId('ds-col-more-Tento pohled').click();

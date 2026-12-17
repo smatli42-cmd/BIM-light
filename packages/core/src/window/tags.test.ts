@@ -64,10 +64,10 @@ describe('pokyn uživatele 2026-11-30: popisky oken (O01) a dveří (šířka / 
 
   it('zapnutí / vypnutí hromadně stylem (Studie bez popisek), označení dveří volitelně', () => {
     const { f } = house();
-    f.run('view.setParts', { viewId: f.viewId, parts: { 'window.tag': false, 'window.doorLabel': false } });
+    f.run('view.setParts', { viewId: f.viewId, parts: { 'window.tag': false, 'door.label': false } });
     expect(texts(f, 'popiska okna')).toEqual([]);
     expect(texts(f, 'popiska dveří')).toEqual([]);
-    f.run('view.setParts', { viewId: f.viewId, parts: { 'window.doorTag': true } });
+    f.run('view.setParts', { viewId: f.viewId, parts: { 'door.tag': true } });
     expect(texts(f, 'popiska okna')).toEqual(['D01']);
     f.run('view.setStyle', { viewId: f.viewId, styleId: f.style('Studie') });
     expect(texts(f, 'popiska okna')).toEqual([]);

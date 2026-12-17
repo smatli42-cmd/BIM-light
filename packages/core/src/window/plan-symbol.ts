@@ -7,10 +7,9 @@
 // Pera a typ čáry jen z funkce grafiky (Ctx, čára položky window.planOpening).
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { hasSash, slides, turnsSideways } from '../panel-grid/types.ts';
-import type { Detail } from '../style/types.ts';
 import { profileOf } from './cut.ts';
 import type { ShapedGrid, ShapedPanel } from './outline.ts';
-import { box, line, panelMarks, type Ctx, type XV } from './plan-marks.ts';
+import { box, DEFAULT_SWING, line, panelMarks, type Ctx, type XV } from './plan-marks.ts';
 import { bodyPoint } from './place.ts';
 import { sillOutlines, sillRing, sillSideOf } from './sill.ts';
 
@@ -22,7 +21,6 @@ const SWING_STEPS = 8;
 export const HANDLE_SIZE = { width: 16, length: 32 } as const;
 
 export interface SymbolOptions {
-  readonly detail: Detail;
   /** Výška řezu nad spodkem otvoru (mm) – sloupky a pole, které rovina protíná. */
   readonly cutZ: number;
   /** Křídla (položka window.planSash, Projekt); bez nich jen rám a sklo v ose rámu (Studie). */
@@ -33,7 +31,14 @@ export interface SymbolOptions {
   readonly opening: Stroke | null;
   /** Vyklápění (položka window.planTilt): čára a hloubka (mm, 0 = jako pootevřené křídlo); null = skryté. */
   readonly tilt?: { readonly stroke: Stroke; readonly depth: number } | null;
+  /** Čára rámu a sloupků (položka window.planFrame); null = nekreslí se. */
+  readonly frame: Stroke | null;
+  /** Čára skla (položka window.planGlass); null = nekreslí se. */
+  readonly glass: Stroke | null;
 }
+
+/** Dveřní a posuvná pole v typu okna: oblouk 90°, bez profilů křídel. */
+const MARKS = { swing: DEFAULT_SWING, sash: null } as const;
 
 /** Sklápí se pole dovnitř (závěsy dole)? */
 const tilts = (op: ShapedPanel['panel']['op']): boolean => op === 'tilt' || op === 'tilt-turn';
@@ -169,7 +174,7 @@ function handle(c: Ctx, g: Geo, sp: ShapedPanel): Primitive {
 function panelSymbol(c: Ctx, g: Geo, sp: ShapedPanel, all: readonly ShapedPanel[], o: SymbolOptions) {
   const op = sp.panel.op;
   const { x0, x1 } = sp.rect;
-  if (op === 'door' || op === 'door-slide') return panelMarks(c, sp, g.d0, g.d1, o.detail);
+  if (op === 'door' || op === 'door-slide') return panelMarks(c, sp, g.d0, g.d1, MARKS);
   if (!hasSash(op) || !o.sash) {
     const out = [hline(c, x0, x1, (g.d0 + g.d1) / 2, 'sklo')];
     if (o.sash) out.push(hline(c, x0, x1, g.d0, 'rám'), hline(c, x0, x1, g.d1, 'rám'));
@@ -183,7 +188,7 @@ function panelSymbol(c: Ctx, g: Geo, sp: ShapedPanel, all: readonly ShapedPanel[
   if (turnsSideways(op) && o.hardware && c.p.type.hardware.handle !== 'none' && !passive(g, sp, all))
     out.push(handle(c, g, sp));
   if (slides(op))
-    out.push(...panelMarks(c, sp, g.d0, g.d1, o.detail).filter((m) => m.source.role === 'šipka posunu'));
+    out.push(...panelMarks(c, sp, g.d0, g.d1, MARKS).filter((m) => m.source.role === 'šipka posunu'));
   return out;
 }
 
@@ -213,17 +218,31 @@ function sills(c: Ctx): Primitive[] {
   });
 }
 
+/** Rám, sloupky a sklo čarou svých položek kresby (window.planFrame / planGlass); skrytá položka se nekreslí. */
+function restroke(prims: readonly Primitive[], o: SymbolOptions): Primitive[] {
+  const of = (role: string): Stroke | null | undefined =>
+    role === 'rám' || role === 'sloupek' ? o.frame : role === 'sklo' ? o.glass : undefined;
+  return prims.flatMap((p) => {
+    const st = of(p.source.role);
+    if (st === undefined || p.kind !== 'line') return [p];
+    return st ? [{ ...p, stroke: st }] : [];
+  });
+}
+
 /** Značka okna v rovině řezu (bez popisky a zábradlí – plan-draw.ts). */
 export function windowSymbol(c: Ctx, grid: ShapedGrid, o: SymbolOptions): Primitive[] {
   const g = geoOf(c, grid, o.cutZ);
   const cutPanels = grid.panels.filter((sp) => sp.rect.z0 <= o.cutZ && sp.rect.z1 >= o.cutZ);
   const panels = cutPanels.length ? cutPanels : grid.panels.filter((sp) => sp.rect.z0 <= 1);
-  return [
-    ...faces(c),
-    box(c, 0, g.fw, g.d0, g.d1, 'rám'),
-    box(c, g.W - g.fw, g.W, g.d0, g.d1, 'rám'),
-    ...g.bars.map(([a, b]) => box(c, a, b, g.d0, g.d1, 'sloupek')),
-    ...(o.sills ? sills(c) : []),
-    ...panels.flatMap((sp) => panelSymbol(c, g, sp, panels, o)),
-  ];
+  return restroke(
+    [
+      ...faces(c),
+      box(c, 0, g.fw, g.d0, g.d1, 'rám'),
+      box(c, g.W - g.fw, g.W, g.d0, g.d1, 'rám'),
+      ...g.bars.map(([a, b]) => box(c, a, b, g.d0, g.d1, 'sloupek')),
+      ...(o.sills ? sills(c) : []),
+      ...panels.flatMap((sp) => panelSymbol(c, g, sp, panels, o)),
+    ],
+    o,
+  );
 }

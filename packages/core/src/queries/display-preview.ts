@@ -42,7 +42,7 @@ export const displayPreviewQuery = defineQuery<Params, unknown>({
   ),
   examples: [
     { group: 'Stěny', styleId: 'STYLE_ID' },
-    { group: 'Okna a dveře', viewId: 'VIEW_ID' },
+    { group: 'Okna', viewId: 'VIEW_ID' },
   ],
   run(m, p) {
     const kind = p.kind ?? previewKinds(p.group)[0] ?? 'plan';
