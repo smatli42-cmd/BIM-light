@@ -12,7 +12,6 @@ import { canRedo, canUndo } from '../../session/history.ts';
 import { openDimensionSettings } from '../dimension-settings/DimensionSettingsDialog.tsx';
 import { openDisplaySettings } from '../display-settings/state.ts';
 import { openStoreySettings } from '../storeys/storey-actions.ts';
-import { SamplesDialog } from '../samples/SamplesDialog.tsx';
 import { FurnitureMenu } from '../furniture/FurnitureMenu.tsx';
 import { downloadProject, resetUi } from '../safe/rescue.ts';
 import { useSession } from '../use-session.ts';
@@ -157,23 +156,6 @@ function SettingsMenu({ s }: { s: Session }) {
   );
 }
 
-/** Ukázkový projekt a testovací scény (pokyn uživatele 2026-11-26). */
-function SamplesButton({ s }: { s: Session }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <button
-        data-testid="samples-open"
-        title="Ukázkový projekt a testovací scény"
-        onClick={() => setOpen(true)}
-      >
-        Ukázky
-      </button>
-      {open && <SamplesDialog s={s} onClose={() => setOpen(false)} />}
-    </>
-  );
-}
-
 export function AppBar({ s }: { s: Session }) {
   useSession(s);
   const [lessons, setLessons] = useState(false);
@@ -222,7 +204,6 @@ export function AppBar({ s }: { s: Session }) {
       </div>
       <SettingsMenu s={s} />
       <FurnitureMenu s={s} />
-      <SamplesButton s={s} />
       <IconButton icon="help" label="Průvodní lekce" testid="lessons-open" onClick={() => setLessons(true)} />
       {lessons && <LessonsDialog s={s} onClose={() => setLessons(false)} />}
       <LookToggles s={s} />

@@ -19,4 +19,4 @@ a zkoušej. Hledat můžeš v poli nahoře.
 - **Anotace, pohledy a úpravy** – kóty, řezy, 3D okno, výkazy, přesun / kopie, prodloužit / oříznout.
 - **Interaktivně** – „Ukaž mi to“ a „Zkus si to“ u stěn, oken a dveří a kót.
 
-Do té doby pomůžou **Průvodní lekce** (ikona „?“ vpravo nahoře) a [Ukázky](napoveda:prostredi#ukazky).
+Do té doby pomůžou **Průvodní lekce** (ikona „?“ vpravo nahoře) a [ukázky](napoveda:prostredi#ukazky).

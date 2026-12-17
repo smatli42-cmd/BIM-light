@@ -33,7 +33,7 @@ ukáže bublina nad ikonou (W = stěna, D = kóta…); všechny jsou v přehledu
 
 ## Ukázky
 
-Ikona **Ukázky** v horní liště otevře ukázkový projekt a testovací scény k posledním krokům. Každá ukázka
+Ukázkové scény se otevírají odkazem `?ukazka=<klíč>` (například v nápovědě). Každá ukázka
 se postaví příkazy, stejně jako by ji nakreslil člověk nebo AI. Zkus [ukázkový dům](ukazka:dum).
 
 ## Související
