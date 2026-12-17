@@ -1,0 +1,33 @@
+// Výběr elektro prvku klikem v půdorysu (návrh elektro K2, 3.4; E2a): klik do značky (kruh kolem středu
+// značky o velikosti značky na papíře). Jen prvky podlaží pohledu, hlavní model, viditelné a vybíratelné.
+import { add, mul, type Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
+import { isSelectable } from '../view/selectable.ts';
+import type { View } from '../view/types.ts';
+import { electroFrame, symbolFrame } from './place.ts';
+import { DEFAULT_SYMBOL_SIZE, type ElectroElement } from './types.ts';
+
+/** Střed značky a její poloměr v mm modelu; null = hostitel chybí. */
+export function electroSymbolDisc(m: Model, el: ElectroElement, scale: number) {
+  const base = electroFrame(m, el);
+  if (!base) return null;
+  const unit = (el.symbol?.size ?? m.display.paperSizes.electroSymbol ?? DEFAULT_SYMBOL_SIZE) * scale;
+  const f = symbolFrame(base, el, scale);
+  const center = el.host.kind === 'wall' ? add(f.origin, mul(f.ey, unit / 2)) : f.origin;
+  return { center, radius: unit * 0.75 };
+}
+
+/** Elektro prvky pod bodem `p` (nejbližší první); `tol` = přídavek v mm modelu. */
+export function electroAt(m: Model, view: View, p: Vec2, tol: number): Id[] {
+  const hits: { id: Id; d: number }[] = [];
+  for (const el of Object.values(m.electroElements)) {
+    if (el.storeyId !== view.storeyId || el.variant.kind !== 'main') continue;
+    if (!isSelectable(m, view, el.id)) continue;
+    const disc = electroSymbolDisc(m, el, view.scale);
+    if (!disc) continue;
+    const d = Math.hypot(disc.center.x - p.x, disc.center.y - p.y);
+    if (d <= disc.radius + tol) hits.push({ id: el.id, d });
+  }
+  return hits.sort((a, b) => a.d - b.d).map((h) => h.id);
+}

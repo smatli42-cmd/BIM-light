@@ -71,6 +71,27 @@ describe('AI scénář: elektro značky', () => {
     expect(row(z1)).toMatchObject({ height: 300, heightLabel: null });
   });
 
+  it('návrh elektro K2 3.3 (E2a): AI vkládá jako myš – electro.placeAt najde líc a střed místnosti', () => {
+    const c = start();
+    room(c);
+    c.ai.call('room.create', { storeyId: c.storeyId, point: { x: 3000, y: 2000 }, name: 'Pokoj' });
+    const types = c.ai.call<TypeRow[]>('electroType.list');
+    const id = (name: string) => must(types.find((t) => t.name === name)).id;
+    type Place = { ok: boolean; snap?: string; hint?: string; params?: Record<string, unknown> };
+    const at = (name: string, point: { x: number; y: number }, extra = {}) =>
+      c.ai.call<Place>('electro.placeAt', { storeyId: c.storeyId, typeId: id(name), point, ...extra });
+    const wall = at('Zásuvka', { x: 180, y: 1203 });
+    expect(wall).toMatchObject({ ok: true, snap: 'face', params: { offset: expect.any(Number) } });
+    const [z] = c.ai.call<string[]>('electro.create', { typeId: id('Zásuvka'), ...wall.params });
+    const lamp = at('Svítidlo stropní', { x: 3100, y: 2100 });
+    expect(lamp.snap).toBe('roomCenter');
+    c.ai.call('electro.create', { typeId: id('Svítidlo stropní'), ...lamp.params });
+    expect(at('Zásuvka', { x: 3000, y: 2000 })).toMatchObject({ ok: false, hint: 'Klikni na stěnu' });
+    const rows = c.ai.call<Row[]>('electro.list', { storeyId: c.storeyId });
+    expect(must(rows.find((r) => r.id === z)).position).toEqual({ x: 0, y: 1200 });
+    expect(must(rows.find((r) => r.typeName === 'Svítidlo stropní')).position).toEqual({ x: 3000, y: 2000 });
+  });
+
   it('rozhodnutí uživatele 2026-11-28 / elektro barvy: AI vidí barvu skupiny, každá skupina má jinou', () => {
     const c = start();
     const types = c.ai.call<TypeRow[]>('electroType.list');

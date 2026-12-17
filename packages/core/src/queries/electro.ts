@@ -5,6 +5,8 @@ import { heightDiffers } from '../electro/place.ts';
 import { heightLabel } from '../electro/draw.ts';
 import { electroFrame, electroHeight, slotsOf } from '../electro/place.ts';
 import { electroRoom } from '../electro/room.ts';
+import { electroPlaceAt, type ElectroPlacement } from '../electro/place-at.ts';
+import type { Vec2 } from '../geometry/index.ts';
 import type { ElectroHost, ElectroType } from '../electro/types.ts';
 import type { Id } from '../ids/index.ts';
 import { defineQuery } from './types.ts';
@@ -92,4 +94,30 @@ export const electroTypeList = defineQuery<
       groupColor: m.electroGroups[t.groupId]?.color ?? '',
     }));
   },
+});
+
+export const electroPlaceAtQuery = defineQuery<
+  { storeyId: Id; typeId: Id; point: Vec2; flip?: boolean; free?: boolean },
+  ElectroPlacement
+>({
+  name: 'electro.placeAt',
+  label: 'Kam vložit elektro prvek',
+  description:
+    'Kam klik do bodu point (podlaží storeyId) vloží prvek typu typeId – stejně jako nástroj Elektro myší. ' +
+    'Typ na stěnu: nejbližší líc stěny do 300 mm (strana podle bližšího líce, flip = druhá strana), jinak ' +
+    'ok: false a hint „Klikni na stěnu“. Typ na strop: bod v místnosti, do 300 mm od středu místnosti se ' +
+    'přichytí ke středu (free = bez přichycení). Vrací snap (face / roomCenter / free), point = místo osazení ' +
+    'a params = parametry pro electro.create (doplň typeId).',
+  group: 'Elektro',
+  params: S.object(
+    {
+      storeyId: S.id,
+      typeId: S.id,
+      point: S.point,
+      flip: { type: 'boolean', description: 'přehodit stranu stěny' },
+      free: { type: 'boolean', description: 'stropní prvek bez přichycení ke středu místnosti' },
+    },
+    ['storeyId', 'typeId', 'point'],
+  ),
+  run: (m, p) => electroPlaceAt(m, p.storeyId, p.typeId, p.point, { flip: p.flip, free: p.free }),
 });

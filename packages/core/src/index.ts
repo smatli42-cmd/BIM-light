@@ -37,6 +37,7 @@ export * from './slab-roof/index.ts';
 export * from './roof-overhang/index.ts';
 export * from './roof-edge/index.ts';
 export * from './room/index.ts';
+export * from './electro/index.ts';
 export * from './covering/index.ts';
 export * from './surface-pattern/index.ts';
 export * from './appearance/index.ts';

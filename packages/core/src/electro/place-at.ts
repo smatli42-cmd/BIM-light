@@ -1,0 +1,125 @@
+// Kam klik vloží elektro prvek (návrh elektro K2, 3.3; E2a): typ na stěnu = nejbližší líc stěny do 300 mm
+// (strana podle bližšího líce, `flip` ji přehodí – mezerník), jinak se nevloží („Klikni na stěnu“); typ na
+// strop = bod v místnosti, do 300 mm od středu místnosti se přichytí ke středu, `free` (Shift) = volný bod.
+// Stejný výsledek pro myš i AI (základ 6, 15): nástroj z něj dělá náhled i electro.create.
+import { add, dot, mul, nearestOnPath, sub, type Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
+import { lengthAt, stationAt } from '../opening/along.ts';
+import { allRoomGeometry } from '../room/queries.ts';
+import { pointInPolygon } from '../selection/pick.ts';
+import { allWalls, wallSection } from '../wall/queries.ts';
+import { fracAt } from '../wall/taper.ts';
+import type { Wall } from '../wall/types.ts';
+
+/** Jak daleko od líce stěny se klik ještě nabídne na stěnu (mm, pravidlo jako u otvoru). */
+export const WALL_REACH = 300;
+/** Do jaké vzdálenosti od středu místnosti se stropní prvek přichytí ke středu (mm). */
+export const ROOM_CENTER_REACH = 300;
+
+export type ElectroPlacement =
+  | {
+      readonly ok: true;
+      readonly snap: 'face' | 'roomCenter' | 'free';
+      /** Místo osazení (líc stěny / bod na stropě) v mm. */
+      readonly point: Vec2;
+      /** Parametry pro electro.create (bez typeId). */
+      readonly params: { wallId: Id; offset: number; side: 'ref' | 'opp' } | { storeyId: Id; point: Vec2 };
+    }
+  | { readonly ok: false; readonly hint: string };
+
+export interface PlaceOptions {
+  /** Přehodit stranu stěny (mezerník, dvojitá šipka). */
+  readonly flip?: boolean;
+  /** Stropní prvek bez přichycení ke středu místnosti (Shift). */
+  readonly free?: boolean;
+}
+
+const r10 = (v: number) => Math.round(v / 10) * 10;
+
+/** Líc stěny nejbližší bodu: vzdálenost od líce (0 uvnitř těla) a strana. */
+function faceNear(m: Model, w: Wall, p: Vec2) {
+  const offset = Math.max(0, Math.min(lengthAt(w.path, p), lengthAt(w.path, w.path.end)));
+  const st = stationAt(w.path, offset);
+  const o = dot(sub(p, st.point), st.normal);
+  const f = wallSection(m, w, undefined, fracAt(w, offset)).faces;
+  const [lo, hi] = [Math.min(f.ref, f.opp), Math.max(f.ref, f.opp)];
+  const gap = o < lo ? lo - o : o > hi ? o - hi : 0;
+  const side: 'ref' | 'opp' = Math.abs(o - f.ref) <= Math.abs(o - f.opp) ? 'ref' : 'opp';
+  return { offset, gap, side, faces: f, st };
+}
+
+function onWall(m: Model, storeyId: Id, p: Vec2, flip: boolean): ElectroPlacement {
+  let best: { w: Wall; d: number } | undefined;
+  for (const w of allWalls(m)) {
+    if (w.storeyId !== storeyId || w.outline || w.status === 'demolished') continue;
+    const d = faceNear(m, w, p).gap + nearestOnPath(w.path, p).distance * 1e-6;
+    if (d <= WALL_REACH && (!best || d < best.d)) best = { w, d };
+  }
+  if (!best) return { ok: false, hint: 'Klikni na stěnu' };
+  const near = faceNear(m, best.w, p);
+  const side = flip ? (near.side === 'ref' ? 'opp' : 'ref') : near.side;
+  const offset = Math.max(0, Math.min(r10(near.offset), lengthAt(best.w.path, best.w.path.end)));
+  const st = stationAt(best.w.path, offset);
+  const point = add(st.point, mul(st.normal, near.faces[side]));
+  return { ok: true, snap: 'face', point, params: { wallId: best.w.id, offset, side } };
+}
+
+/** Těžiště obrysu (mm). */
+function centroid(pts: readonly Vec2[]): Vec2 {
+  let a = 0;
+  let x = 0;
+  let y = 0;
+  pts.forEach((p, i) => {
+    const q = pts[(i + 1) % pts.length] as Vec2;
+    const c = p.x * q.y - q.x * p.y;
+    a += c;
+    x += (p.x + q.x) * c;
+    y += (p.y + q.y) * c;
+  });
+  return a ? { x: x / (3 * a), y: y / (3 * a) } : (pts[0] ?? { x: 0, y: 0 });
+}
+
+/** Středy a obrysy místností podlaží; spočítané jednou na model (pohyb myši nesmí počítat geometrii). */
+const CENTERS = new WeakMap<Model, Map<Id, { outline: readonly Vec2[]; center: Vec2 }[]>>();
+function roomCenters(m: Model, storeyId: Id) {
+  let byStorey = CENTERS.get(m);
+  if (!byStorey) CENTERS.set(m, (byStorey = new Map()));
+  let out = byStorey.get(storeyId);
+  if (!out) {
+    out = [...allRoomGeometry(m, storeyId).values()]
+      .filter((g) => g.outline.length > 2)
+      .map((g) => ({ outline: g.outline, center: centroid(g.outline) }));
+    byStorey.set(storeyId, out);
+  }
+  return out;
+}
+
+function onCeiling(m: Model, storeyId: Id, p: Vec2, free: boolean): ElectroPlacement {
+  const at = (point: Vec2, snap: 'roomCenter' | 'free'): ElectroPlacement => ({
+    ok: true,
+    snap,
+    point,
+    params: { storeyId, point },
+  });
+  const raw = { x: r10(p.x), y: r10(p.y) };
+  if (free) return at(raw, 'free');
+  for (const { outline, center: c } of roomCenters(m, storeyId)) {
+    if (!pointInPolygon(p, outline)) continue;
+    if (Math.hypot(c.x - p.x, c.y - p.y) <= ROOM_CENTER_REACH) return at(c, 'roomCenter');
+  }
+  return at(raw, 'free');
+}
+
+/** Místo vložení prvku typu `typeId` klikem do bodu `p` podlaží `storeyId`. */
+export function electroPlaceAt(
+  m: Model,
+  storeyId: Id,
+  typeId: Id,
+  p: Vec2,
+  o: PlaceOptions = {},
+): ElectroPlacement {
+  const t = m.electroTypes[typeId];
+  if (!t) return { ok: false, hint: `Typ elektro ${typeId} neexistuje` };
+  return t.mount === 'wall' ? onWall(m, storeyId, p, !!o.flip) : onCeiling(m, storeyId, p, !!o.free);
+}

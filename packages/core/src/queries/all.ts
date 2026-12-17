@@ -84,7 +84,7 @@ import { coveringDivision } from './covering-division.ts';
 import { coveringOriginPoints } from './covering-origin-points.ts';
 import { coveringJoints, coveringTiles } from './covering-tiles.ts';
 import { roomElevationList, roomElevationViewports } from './room-elevations.ts';
-import { electroList, electroTypeList } from './electro.ts';
+import { electroList, electroPlaceAtQuery, electroTypeList } from './electro.ts';
 import { roofList, roofPlanes, roofTypeList } from './roofs.ts';
 import { beamList, beamTypeList, sectionModelPoint, sectionSnapPoint, beamEndsQuery } from './beams.ts';
 import { roofFrameList, roofFramePreview, roofFrameTrusses } from './roof-frames.ts';
@@ -156,6 +156,7 @@ export const CORE_QUERIES = [
   sectionStoreyLevelsQuery,
   electroList,
   electroTypeList,
+  electroPlaceAtQuery,
   wallList,
   wallJoinStyles,
   wallFindSame,
