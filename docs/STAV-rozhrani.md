@@ -6,6 +6,20 @@ a další krok jsou v `docs/STAV.md`.
 
 ## Hotovo (rozhraní)
 
+### Revize rozhraní R5: info box pohledu, výkresu a razítka (2026-12-18, za `?flags=rozhrani-infobox`)
+
+Maketa Schváleno, vlastnosti A. Kód `ui/infopanel/` (ViewInfo, SheetInfo, BlockInfo, ScheduleInfo, skupiny
+v `parts.tsx`), `sheet/sheet-ui.ts` (stav výkresu a editoru razítka mimo okno), `hover-avoid.ts` +
+`keep-inside.ts` (placeAway), `bottom/GridItems.tsx`, styl `styles/infopanel.css`; testy
+`e2e/rozhrani-infobox.spec.ts`, `keep-inside.test.ts`, `infopanel/summaries.test.ts`; ukázka
+`?ukazka=rozhrani-infobox`. Příkazy a testid beze změny; bez přepínače staré rozložení.
+- Rozhodl Code: navíc proti maketě řádek Nastavení kót (zadání R5), pero a ořez rámu, Nečíslovat, skupina
+  vybrané kresby a panel editoru razítka (maketa je nemá, funkce existují). Orientace listu štítky.
+- Rozhodl Code: výkaz – sloupce a filtr dál v okně výkazu (široká tabulka), info box ukáže souhrn.
+- Rozhodl Code: mřížka (zapnutí, rozteč) z panelu nástroje do nabídky ▾ u F3 – patří k přichytávání.
+- Rozhodl Code: lišta uloženého pohledu skrytá, návrat do pracovního okna je v hlavičce info boxu
+  (s vybraným prvkem v uloženém pohledu chybí – vrátí se Esc). Karta prvku se zatím vyhýbá jen stěnám.
+
 ### Revize rozhraní – etapy R2 + R4: horní lišta, záložky, záhlaví a řádek příkazů (2026-12-17, schváleno a zapnuto natrvalo 2026-12-17)
 
 Varianta podle volby uživatele: lišta A (jedna horní lišta, záložky v jednom pruhu přes celé okno), příkazy B
