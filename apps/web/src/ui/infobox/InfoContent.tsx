@@ -25,7 +25,6 @@ import { NewSectionInfo } from './SectionInfo.tsx';
 import { NewLevelDimInfo } from './LevelDimInfo.tsx';
 import { NewCompositionTagInfo } from './CompositionTagInfo.tsx';
 import { TempSection } from './TempSection.tsx';
-import { DrawItemsInfo } from './DrawItemsInfo.tsx';
 import { SelectedGroupsInfo } from './GroupInfo.tsx';
 import { SELECTION_PANELS } from './selection-panels.tsx';
 import { NewDraftInfo } from './DraftInfo.tsx';
@@ -44,7 +43,6 @@ function Selection({ s }: { s: Session }) {
         <Panel key={i} s={s} />
       ))}
       <SelectedFurnitureLabels s={s} />
-      <DrawItemsInfo s={s} />
       <TempSection s={s} />
     </>
   );

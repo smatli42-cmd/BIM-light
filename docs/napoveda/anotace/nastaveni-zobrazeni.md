@@ -56,11 +56,9 @@ Přepínač **Sloupce** nahoře určuje, kam se zapisuje:
 Zaškrtávátka v panelu **Vrstvy** (kování, parapety, popisky oken…) jsou rychlá volba pro tento pohled. Zapisují
 do stejného místa jako sloupec *Tento pohled*.
 
-## Proč tak vypadá vybraný prvek
+## Proč má buňka takovou hodnotu
 
-Vyber prvek (stěnu, desku, okno…). V info boxu je sekce **Položky kresby**: každá položka prvku s hodnotou
-v tomto pohledu a důvodem (*patro · zdroj*). **Upravit ve stylu…** otevře okno Nastavení zobrazení rovnou
-na řádku položky ve sloupci stylu pohledu.
+Klikni v tabulce na buňku: vpravo uvidíš, odkud hodnota je (patro · zdroj), a můžeš ji změnit.
 
 ## Významy čar
 

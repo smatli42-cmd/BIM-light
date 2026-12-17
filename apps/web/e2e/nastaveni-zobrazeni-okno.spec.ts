@@ -1,8 +1,7 @@
 // Prohlížečové testy: okno Nastavení zobrazení – etapa NZ2 (návrh nastavení zobrazení 4 a 9; scéna
 // ?ukazka=nastaveni-zobrazeni-okno). Náhled ve stylech vedle sebe, sloupce Podrobnosti, Jednoduché / Podrobné,
-// barva, nabídka sloupce, „upraveno oproti stylu“ a „proč“ v info boxu s odkazem do okna.
+// barva, nabídka sloupce, „upraveno oproti stylu“ a „proč“ v detailu buňky.
 import { expect, test, type Page } from './base.ts';
-import { clickAt } from './helpers.ts';
 
 interface Row {
   key: string;
@@ -98,22 +97,6 @@ test.describe('návrh nastavení zobrazení 4: okno Nastavení zobrazení (NZ2)'
     await page.getByTestId('ds-col-more-Studie').click();
     await page.getByTestId('ds-col-action-save-as').click();
     await expect(page.getByTestId('ds-col-Studie pro tisk')).toBeVisible();
-  });
-
-  test('návrh nastavení zobrazení 4: info box vybrané stěny ukáže položky s „proč“ a otevře okno na řádku', async ({
-    page,
-  }) => {
-    await open(page);
-    // Jižní stěna domu (osa y = 0) – klik doprostřed mezi okna.
-    await clickAt(page, 4000, 0);
-    const box = page.getByTestId('ib-draw-items');
-    await expect(box).toBeVisible();
-    await expect(box.getByTestId('ib-item-wall.refLine')).toContainText('patro');
-    await box.getByTestId('ib-item-edit-wall.refLine').click();
-    await expect(page.getByTestId('display-settings-dialog')).toBeVisible();
-    await expect(page.getByTestId('ds-row-wall.refLine')).toBeVisible();
-    await expect(page.getByTestId('ds-detail')).toContainText('Značka referenční čáry');
-    await expect(page.getByTestId('ds-detail')).toContainText('Studie');
   });
 
   test('navrh-nastaveni-zobrazeni / NZ3: skupina Dveře – volba otevírání přímkou a úhel se zapíší do stylu', async ({
