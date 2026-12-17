@@ -1,8 +1,13 @@
 // Ohýbaná deska a lamely – hranice (navrh-atyp-a3d kap. 4, 7; nálezy kontroly rozdílu A3d): Hotovo v Editoru 2D
 // bez změny nechá vazbu na obrys, počet lamel má horní mez.
 import { describe, expect, it } from 'vitest';
+import { createCoreRegistry } from '../commands/all.ts';
+import { Editor } from '../commands/editor.ts';
+import type { Primitive } from '../drawing/primitives.ts';
 import { vec } from '../geometry/index.ts';
-import { sequentialIds } from '../ids/index.ts';
+import { createGlobalId, sequentialIds } from '../ids/index.ts';
+import { drawSection } from '../section/draw.ts';
+import { drawCabinetEditorView } from './editor-view.ts';
 import { buildSample, findSample } from '../samples/index.ts';
 import { drawView } from '../view/draw-view.ts';
 import { fixture } from '../testing/fixture.ts';
@@ -108,5 +113,35 @@ describe('navrh-atyp-a3d 5 / připomínka uživatele 2026-12-17: lamely v půdor
 
   it('navrh-atyp-a3d 5: Projekt (skříň obrysem) kreslí obklad obalem s čarou líce lamel', () => {
     expect(roles('Projekt')).toEqual(['lamely l1']);
+  });
+});
+
+describe('navrh-atyp-a3d 5: zakryté hrany lamel a ohýbané desky v pohledu', () => {
+  const zakryte = (prims: readonly Primitive[], id: string) =>
+    prims.filter((p) => p.source.elementId === id && /^skrytý dílec (bent|slat):/.test(p.source.role ?? ''));
+
+  it('navrh-atyp-a3d 5: v pohledu na čelo i v editoru skříně jsou zakryté hrany lamel a desky čárkovaně', () => {
+    const app = new Editor(buildSample(findSample('a3d')!, sequentialIds()), {
+      registry: createCoreRegistry(),
+      newId: createGlobalId,
+    });
+    const id = Object.keys(app.model.cabinets ?? {})[0]!;
+    const res = app.execute('section.create', {
+      start: vec(0, 250),
+      end: vec(4000, 250),
+      direction: 'left',
+      kind: 'elevation',
+    });
+    const sid = (res.ok && res.created?.[0]) as string;
+    for (const prims of [
+      drawCabinetEditorView(app.model, id, 'front').primitives,
+      drawSection(app.model, sid).primitives,
+    ]) {
+      const hidden = zakryte(prims, id);
+      expect(hidden.map((p) => /^skrytý dílec (bent|slat)/.exec(p.source.role ?? '')?.[1])).toEqual(
+        expect.arrayContaining(['bent', 'slat']),
+      );
+      for (const h of hidden) if (h.kind === 'line') expect(h.stroke.lineType).not.toBe('solid');
+    }
   });
 });
