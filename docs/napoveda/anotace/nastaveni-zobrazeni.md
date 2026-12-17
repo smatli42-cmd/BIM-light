@@ -56,24 +56,6 @@ Přepínač **Sloupce** nahoře určuje, kam se zapisuje:
 Zaškrtávátka v panelu **Vrstvy** (kování, parapety, popisky oken…) jsou rychlá volba pro tento pohled. Zapisují
 do stejného místa jako sloupec *Tento pohled*.
 
-## Skryté hrany (zkušební, `?flags=skryte-hrany`)
-
-**Skrytá hrana** je hrana dílce nebo tělesa, kterou v pohledu nebo řezu zakrývá bližší dílec: police za
-zavřenými dvířky, dílce za lamelovým obkladem, spotřebič za čelem, konstrukce schodiště za rovinou řezu. Program
-ji umí kreslit **čárkovaně** (výchozí), nebo ji **nekreslit** vůbec – u složitých věcí, jako je lamelový obklad,
-je pak kresba čistší. Obdoba v Revitu je parametr pohledu *Show Hidden Lines* (*All* / *None*).
-
-1. V liště okna nahoře zvol **Skryté hrany: Kreslit čárkovaně**, nebo **Nekreslit**.
-2. Volba platí ve **všech stylech** najednou, tedy ve všech pohledech, řezech i v pohledech **editoru skříně**.
-   Místní úpravu těchto dvou položek v jednotlivých pohledech volba smaže, takže kresba odpovídá přepínači.
-   **Ctrl+Z** (po zavření okna) ji vrátí.
-3. Když se styly liší (položky upravené jednotlivě), není zvolené ani jedno tlačítko. Kliknutím je srovnáš.
-
-Volba přepíná dvě položky kresby: *Skryté hrany nábytku* (skupina Nábytek) a *Zakryté hrany za rovinou řezu*
-(skupina Řezy a pohledy). Jednotlivě je změníš v tabulce, pro jeden styl nebo jen pro tento pohled. Značka
-otevírání křídla od pozorovatele se volbou nemění, je to značka okna. Vyzkoušej na [ukázce skrytých
-hran](ukazka:skryte-hrany).
-
 ## Proč tak vypadá vybraný prvek
 
 Vyber prvek (stěnu, desku, okno…). V info boxu je sekce **Položky kresby**: každá položka prvku s hodnotou
@@ -114,8 +96,7 @@ Dotaz `display.items` vrátí položky a významy čar s hodnotou, příznakem *
 pohled; s `detail` tovární hodnoty podrobnosti; bez parametrů celý katalog. `display.compare` vrátí jen rozdíly
 mezi styly a `display.preview` náhled skupiny jako obrázek (SVG) ve stylu, pohledu nebo podrobnosti.
 Zápis: `display.setItems`, `display.setLineMeanings`, návrat `display.resetItems` (s `allStyles` ve všech
-stylech najednou), nový styl `style.create`. Skryté hrany: dotaz `display.hiddenEdges`, zápis
-`display.setHiddenEdges` (styl, pohled, nebo `allStyles`). Proč je čára u konkrétního
+stylech najednou), nový styl `style.create`. Proč je čára u konkrétního
 prvku taková, řekne `element.graphics` (část `items`). Starší `style.setParts` a `view.setParts` fungují dál.
 
 **Typický postup:** ve Studii mají být čáry nad řezem tenké → skupina *Významy čar* → buňka *Nad rovinou

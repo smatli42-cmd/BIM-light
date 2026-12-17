@@ -16,7 +16,7 @@ import { putSection } from '../section/section.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
-export interface Target {
+interface Target {
   styleId?: Id;
   viewId?: Id;
 }
@@ -25,7 +25,7 @@ const putStyle = (model: Model, style: Style): Model =>
   setDisplay(model, { ...model.display, styles: { ...model.display.styles, [style.id]: style } });
 
 /** Zapíše úpravu položek do stylu, nebo do místních úprav pohledu / řezu (právě jeden cíl). */
-export function applyItems(model: Model, t: Target, patches: ItemPatches): Model {
+function applyItems(model: Model, t: Target, patches: ItemPatches): Model {
   if (!!t.styleId === !!t.viewId) fail('invalid', 'Zadej právě jeden cíl: styleId, nebo viewId');
   if (t.styleId) return putStyle(model, withItems(styleOf(model, t.styleId), patches));
   const sec = model.sections[t.viewId as Id];
@@ -34,7 +34,7 @@ export function applyItems(model: Model, t: Target, patches: ItemPatches): Model
   return putView(model, { ...view, local: withItems(view.local, patches) } as View);
 }
 
-export const TARGET = {
+const TARGET = {
   styleId: { ...S.id, description: 'styl (platí pro všechny pohledy se stylem)' },
   viewId: { ...S.id, description: 'pohled nebo řez / pohled na fasádu – místní úprava („upraveno“)' },
 };

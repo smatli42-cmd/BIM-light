@@ -5,7 +5,6 @@ export * from './resolve.ts';
 export * from './view-items.ts';
 export * from './store.ts';
 export * from './table.ts';
-export * from './hidden-edges.ts';
 export { plainGraphics } from './plain.ts';
 export {
   ITEM_PATCHES_SCHEMA,
