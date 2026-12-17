@@ -41,7 +41,7 @@ function noteScroll(s: Session, root: Element | null) {
 
 /**
  * Okno si pamatuje otevřené místo (při každém vykreslení) a posun; po otevření posun vrátí.
- * Vrací vlastnosti pro prvek okna (ref a posun).
+ * Vrací vlastnosti pro prvek okna (ref, fokus a posun).
  */
 export function useTypeEditorMemory(s: Session) {
   const root = useRef<HTMLDivElement>(null);
@@ -52,6 +52,8 @@ export function useTypeEditorMemory(s: Session) {
     const tops = m ? m.scroll[m.kind] : undefined;
     if (open && tops && root.current)
       scrollers(root.current).forEach((el, i) => (el.scrollTop = tops[i] ?? 0));
+    // Fokus do okna (jako kit/Dialog), aby Esc zavřel hned po otevření.
+    if (open && root.current && !root.current.contains(document.activeElement)) root.current.focus();
   }, [open]);
-  return { ref: root, onScrollCapture: () => noteScroll(s, root.current) };
+  return { ref: root, tabIndex: -1, onScrollCapture: () => noteScroll(s, root.current) };
 }

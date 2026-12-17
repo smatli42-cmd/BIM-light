@@ -1,6 +1,7 @@
 // Etapa R1 revize rozhraní (návrh revize rozhraní 5.2): jedna stavebnice tlačítek, nabídek a okna.
 // Nabídky mají stejně vysoké řádky, okna stejnou kostru a tmavý motiv nenechá bílá místa.
 import { expect, test, type Page } from './base.ts';
+import { clickAt, open, wall } from './helpers.ts';
 
 const rowHeights = (page: Page, menu: string) =>
   page
@@ -54,4 +55,15 @@ test('návrh revize rozhraní 5.2: v tmavém motivu má záhlaví Nastavení zob
   await expect(head).toBeVisible();
   const bg = await head.evaluate((e) => getComputedStyle(e).backgroundColor);
   expect(bg).not.toBe('rgb(255, 255, 255)');
+});
+
+test('návrh revize rozhraní 5.2: Editor typů zavře Esc hned po otevření', async ({ page }) => {
+  await open(page);
+  await wall(page, { x: 0, y: 0 }, { x: 4000, y: 0 });
+  await clickAt(page, 2000, 150);
+  await page.getByTestId('ib-type').click();
+  await page.getByTestId('open-type-editor').click();
+  await expect(page.getByTestId('type-editor-dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('type-editor-dialog')).toHaveCount(0);
 });

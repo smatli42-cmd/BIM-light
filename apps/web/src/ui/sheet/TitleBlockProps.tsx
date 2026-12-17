@@ -110,7 +110,7 @@ function BlockActions({ s, blockId, done }: { s: Session; blockId: string; done:
     s.run('titleBlock.delete', { titleBlockId: blockId });
   };
   return (
-    <footer class="elev-props-section panel-foot">
+    <footer class="elev-props-section dlg-foot">
       <div class="dlg-foot-start">
         <Button testid="title-block-duplicate" onClick={dup}>
           Duplikovat
