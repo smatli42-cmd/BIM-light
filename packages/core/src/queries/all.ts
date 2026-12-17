@@ -69,6 +69,7 @@ import { wallCoping } from './parapet.ts';
 import { slabEdges, wallSlabs } from './slab-edges.ts';
 import { slabRoofJoins } from './slab-roof.ts';
 import { roofOverhangQuery } from './roof-overhang.ts';
+import { roofEdgesQuery } from './roof-edges.ts';
 import { outlineTempDimensionList } from './outline-dims.ts';
 import { wallTopChoicesQuery, wallTopSlab } from './wall-top.ts';
 import { roomCategoryList, roomList } from './rooms.ts';
@@ -178,6 +179,7 @@ export const CORE_QUERIES = [
   wallSlabs,
   slabRoofJoins,
   roofOverhangQuery,
+  roofEdgesQuery,
   roofList,
   roofPlanes,
   roofTypeList,

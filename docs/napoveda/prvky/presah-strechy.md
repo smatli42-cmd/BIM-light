@@ -46,6 +46,21 @@ prkna 20 mm rovnoběžně s krokvemi).
 
 Zkus si to ve scéně [přesah střechy](ukazka:presah-strechy).
 
+## Výkaz střech, klempířské prvky, čelní prkno a žlab (zkušebně, `?flags=strechy-p3`)
+
+- **Výkaz střech** (Obsah › Výkazy › zdroj *Roviny střech*): u každé roviny celá plocha ve sklonu, **hlavní
+  plocha** nad stavbou (po hranici přesahu), **přesah** a plocha podbití okapu a štítu, vše v m².
+- **Klempířské prvky** (zdroj *Hrany střech*): délky okapů, štítů, hřebenů, nároží a úžlabí ve sklonu, seskupené
+  podle druhu a prvku (žlab, závětrná lišta, hřebenáč, nárožní hřebenáč, úžlabní plech).
+- **Čelní prkno a okapní žlab** jsou profil po hraně střechy (jako *Fascia* a *Gutter* v Revitu): nastavení
+  typu střechy, platí pro všechny jeho střechy. Prkno (výchozí dřevo 24 × 200) jde na okapy, volitelně i na štíty;
+  žlab (půlkruhový nebo hranatý 100 / 125 / 150) na okapy, před prknem. V rozích valby se profily potkají na pokos.
+  Kreslí se v řezu, pohledu, půdorysu (obrys, nad rovinou řezu čárkovaně), 3D a jdou do IFC (žlab
+  `IfcPipeSegment`, prkno `IfcCovering`). Zatím se zapínají příkazem *Čelní prkno a žlab typu střechy* nebo přes AI
+  („dej střeše R1 hranatý žlab 150 a čelní prkno i na štíty“); pole v editoru typů přibudou.
+
+Zkus si to ve scéně [výkaz střech a žlab](ukazka:strechy-p3).
+
 ## Časté potíže
 
 - *Izolace v přesahu nekončí* – zkontroluj funkci vrstev: nosná vrstva (krokve) musí mít funkci *Nosná*,

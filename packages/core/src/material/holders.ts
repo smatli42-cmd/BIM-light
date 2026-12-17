@@ -48,10 +48,19 @@ const HOLDERS: Holders = {
   },
   roofTypes: (t, f) => {
     const o = t.overhang;
-    if (!o) return t;
-    return keep(t, {
-      overhang: keep(o, { eave: o.eave && one(o.eave, f), gable: o.gable && one(o.gable, f) }),
-    });
+    const e = t.edgeProfiles;
+    const a = o
+      ? keep(t, { overhang: keep(o, { eave: o.eave && one(o.eave, f), gable: o.gable && one(o.gable, f) }) })
+      : t;
+    // Čelní prkno a žlab (STAV-strechy P3).
+    return e
+      ? keep(a, {
+          edgeProfiles: keep(e, {
+            fascia: e.fascia && one(e.fascia, f),
+            gutter: e.gutter && one(e.gutter, f),
+          }),
+        })
+      : a;
   },
   beamTypes: one,
   coveringTypes: one,

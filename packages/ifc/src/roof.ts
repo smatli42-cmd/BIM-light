@@ -16,6 +16,7 @@ import {
 } from '@bim-light/core';
 import { facetedBrep, type BrepPoint } from './brep.ts';
 import { clippedPlaneBody } from './slab-roof.ts';
+import { writeEdgeProfiles } from './edge-profiles.ts';
 import { writeSoffits } from './soffit.ts';
 import { placement, type IfcContext } from './context.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
@@ -181,8 +182,9 @@ export function writeRoofs(
         en('NOTDEFINED'),
       ]);
       const planes = writePlanes(c, m, r, place, st.elevation, refs);
-      // Podbití přesahu (roof-overhang/soffit.ts) jako IfcCovering – část střechy.
-      const parts = [...planes, ...writeSoffits(c, m, r, place, st.elevation, mats)];
+      const args = [c, m, r, place, st.elevation, mats] as const;
+      // Podbití přesahu (roof-overhang/soffit.ts), čelní prkno a žlab (STAV-strechy P3) – části střechy.
+      const parts = [...planes, ...writeSoffits(...args), ...writeEdgeProfiles(...args)];
       if (parts.length)
         c.w.add('IfcRelAggregates', [
           str(derivedGlobalId(`${r.id}/planes`)),

@@ -91,6 +91,8 @@ export function checkTypes(r: Report): void {
     r.ref(o, 'compositionId', 'compositions', req(t.compositionId));
     r.ref(o, 'overhang.eave.materialId', 'materials', t.overhang?.eave?.materialId);
     r.ref(o, 'overhang.gable.materialId', 'materials', t.overhang?.gable?.materialId);
+    r.ref(o, 'edgeProfiles.fascia.materialId', 'materials', t.edgeProfiles?.fascia?.materialId);
+    r.ref(o, 'edgeProfiles.gutter.materialId', 'materials', t.edgeProfiles?.gutter?.materialId);
   });
   each(r, 'beamTypes', (t, o) => r.ref(o, 'materialId', 'materials', req(t.materialId)));
   each(r, 'coveringTypes', (t, o) => {

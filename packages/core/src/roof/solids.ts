@@ -183,9 +183,14 @@ export function roofSolidsCut(
   return trim ? trimOverhang(model, roof, geo, joined) : joined;
 }
 
-/** Trojúhelníky povrchu tělesa (normály ven): spodek, vršek a boky. */
-export function solidTriangles(s: Pick<RoofSolid, 'bottom' | 'top'>): [Vec3, Vec3, Vec3][] {
-  const tris = triangulate(s.top);
+/**
+ * Trojúhelníky povrchu tělesa (normály ven): spodek, vršek a boky. Svislá čela (profil po hraně střechy,
+ * roof-edge/) nesou vlastní trojúhelníky `caps`, jinak se rozloží v půdorysu.
+ */
+export function solidTriangles(
+  s: Pick<RoofSolid, 'bottom' | 'top'> & { readonly caps?: readonly [number, number, number][] },
+): [Vec3, Vec3, Vec3][] {
+  const tris = s.caps ?? triangulate(s.top);
   const out: [Vec3, Vec3, Vec3][] = [];
   for (const [a, b, c] of tris) {
     out.push([s.top[a], s.top[b], s.top[c]] as [Vec3, Vec3, Vec3]);

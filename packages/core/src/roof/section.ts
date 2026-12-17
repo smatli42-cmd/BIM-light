@@ -11,10 +11,11 @@ import { atFrame, toFrame, type SectionFrame } from '../section/frame.ts';
 import type { Projected } from '../section/projection.ts';
 import type { SectionRange } from '../section/types.ts';
 import { planeDepth } from '../section/surface-depth.ts';
-import { planeZ, roofGeometry } from './planes.ts';
+import { planeZ, roofGeometry, type RoofGeometry } from './planes.ts';
 import { roofLayerOffsets, roofLayers } from './queries.ts';
 import { roofSolidsCut, solidTriangles, type RoofSolid } from './solids.ts';
 import { roofSoffits } from '../roof-overhang/soffit.ts';
+import { roofEdgeSolids } from '../roof-edge/profiles.ts';
 import { solidsSilhouette } from './projection.ts';
 import type { Roof } from './types.ts';
 
@@ -66,6 +67,46 @@ function chain(segs: readonly [Vec2, Vec2][]): Vec2[][] {
   return loops;
 }
 
+type Band = CutPiece['band'];
+
+/** Pás šrafy vrstvy: rovnoběžně s rovinou střechy, tloušťka vrstvy kolmo. */
+function layerBand(
+  geo: RoofGeometry,
+  D: readonly number[],
+  s: RoofSolid,
+  shapes: readonly PlanePolygon[],
+  at: (u: number) => Vec2,
+): Band {
+  const plane = geo.planes.find((p) => p.edge === s.plane);
+  const us = shapes.flatMap((p) => p.outer.map((q) => q.x));
+  const [u0, u1] = [Math.min(...us), Math.max(...us)];
+  const sec = plane ? 1 / plane.normal.z : 1;
+  // Podbití (roof-overhang/soffit.ts) nese vlastní odsazení, vrstvy skladby je mají z D.
+  const [da, db] = 'offsets' in s ? (s.offsets as [number, number]) : [D[s.layer] ?? 0, D[s.layer + 1] ?? 0];
+  const zAt = (u: number) => planeZ(geo, s.plane, at(u)) + da * sec;
+  const [z0, z1] = [zAt(u0), zAt(u1)];
+  const cos = (u1 - u0) / (Math.hypot(u1 - u0, z1 - z0) || 1);
+  return {
+    path: { kind: 'line', start: { x: u0, y: z0 }, end: { x: u1, y: z1 } },
+    sideA: 0,
+    sideB: (db - da) * sec * cos,
+    extend: 0,
+  };
+}
+
+/** Pás šrafy profilu po hraně (prkno, žlab; roof-edge/profiles.ts): vodorovně přes celý průřez. */
+function profileBand(shapes: readonly PlanePolygon[]): Band {
+  const pts = shapes.flatMap((p) => p.outer);
+  const [u0, u1] = [Math.min(...pts.map((q) => q.x)), Math.max(...pts.map((q) => q.x))];
+  const [z0, z1] = [Math.min(...pts.map((q) => q.y)), Math.max(...pts.map((q) => q.y))];
+  return {
+    path: { kind: 'line', start: { x: u0, y: z0 }, end: { x: u1, y: z0 } },
+    sideA: 0,
+    sideB: z1 - z0,
+    extend: 0,
+  };
+}
+
 /** Řezané vrstvy střechy (stejné jako CutPiece stěn a desek: materiál, plochy, pás pro šrafu). */
 export function roofCut(model: Model, roof: Roof, f: SectionFrame, range: SectionRange | null): CutPiece[] {
   const geo = roofGeometry(model, roof);
@@ -73,7 +114,8 @@ export function roofCut(model: Model, roof: Roof, f: SectionFrame, range: Sectio
   // Kusy jedné vrstvy jedné roviny (otvor ve střeše rozdělí těleso) se v řezu sjednotí; krokve v přesahu
   // (roof-overhang/rafters.ts) zvlášť – mezi izolací a dřevem je čára konce izolace.
   const groups = new Map<string, RoofSolid[]>();
-  for (const s of [...roofSolidsCut(model, roof, geo), ...roofSoffits(model, roof, geo)]) {
+  const edges = roofEdgeSolids(model, roof, geo);
+  for (const s of [...roofSolidsCut(model, roof, geo), ...roofSoffits(model, roof, geo), ...edges]) {
     const k = `${s.plane}/${s.layer}/${s.rafter ? 'r' : ''}`;
     groups.set(k, [...(groups.get(k) ?? []), s]);
   }
@@ -88,28 +130,15 @@ export function roofCut(model: Model, roof: Roof, f: SectionFrame, range: Sectio
         .reduce<PlanePolygon[]>((a, b) => unionAll(a, b), []);
       const shapes = cropToRange(clipRect(all, rect(part.u0, -BIG, part.u1, BIG)), range);
       if (!shapes.length || !plane) return [];
-      const us = shapes.flatMap((p) => p.outer.map((q) => q.x));
-      const [u0, u1] = [Math.min(...us), Math.max(...us)];
-      const sec = 1 / plane.normal.z;
-      // Podbití (roof-overhang/soffit.ts) nese vlastní odsazení, vrstvy skladby je mají z D.
-      const [da, db] =
-        'offsets' in s ? (s.offsets as [number, number]) : [D[s.layer] ?? 0, D[s.layer + 1] ?? 0];
-      const zAt = (u: number) => planeZ(geo, s.plane, atFrame(f, u, part.d0)) + da * sec;
-      const [z0, z1] = [zAt(u0), zAt(u1)];
-      const tv = (db - da) * sec;
-      const cos = (u1 - u0) / (Math.hypot(u1 - u0, z1 - z0) || 1);
+      const band =
+        'profile' in s ? profileBand(shapes) : layerBand(geo, D, s, shapes, (u) => atFrame(f, u, part.d0));
       return [
         {
           elementId: roof.id,
           materialId: s.materialId,
           core: s.core,
           shapes,
-          band: {
-            path: { kind: 'line', start: { x: u0, y: z0 }, end: { x: u1, y: z1 } },
-            sideA: 0,
-            sideB: tv * cos,
-            extend: 0,
-          },
+          band,
         } satisfies CutPiece,
       ];
     });
@@ -128,7 +157,11 @@ export function roofProjection(
 ): Projected[] {
   const geo = roofGeometry(model, roof);
   const top = roofLayerOffsets(roofLayers(model, roof)).at(-1) ?? 0;
-  const solids = [...roofSolidsCut(model, roof, geo, false), ...roofSoffits(model, roof, geo)];
+  const solids = [
+    ...roofSolidsCut(model, roof, geo, false),
+    ...roofSoffits(model, roof, geo),
+    ...roofEdgeSolids(model, roof, geo),
+  ];
   return geo.planes.flatMap((p) => {
     const own = solids.filter((s) => s.plane === p.edge);
     const sec = 1 / p.normal.z;

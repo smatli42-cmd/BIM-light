@@ -1,0 +1,97 @@
+// Šikmé střechy ve výkazu (STAV-strechy P3, akceptační list 1–4): roviny s plochou nad stavbou, přesahem
+// a podbitím (předvolba „Výkaz střech“) a hrany s délkou a klempířským prvkem (předvolba „Klempířské
+// prvky“, součty podle druhu). Výpočet v roof-edge/report.ts.
+import type { Model } from '../model/types.ts';
+import { ROOF_LINE_NAMES, roofLineLengths, roofPlaneAreas } from '../roof-edge/report.ts';
+import { allRoofs } from '../roof/queries.ts';
+import type { Roof } from '../roof/types.ts';
+import { num, text, type ScheduleSourceDef } from './fields.ts';
+import { STATUS_LABELS, variantLabel } from './source-walls.ts';
+import { DEFAULT_FILTER, type ScheduleDef, type ScheduleRow } from './types.ts';
+
+function filtered(m: Model, def: ScheduleDef): Roof[] {
+  const f = def.filter;
+  return allRoofs(m).filter(
+    (r) =>
+      (!f.storeyIds.length || f.storeyIds.includes(r.storeyId)) &&
+      (!f.statuses.length || f.statuses.includes(r.status)) &&
+      (f.variants === 'all' || r.variant.kind === 'main'),
+  );
+}
+
+const common = (m: Model, r: Roof) => ({
+  mark: m.roofTypes[r.typeId]?.mark ?? '',
+  storey: m.storeys[r.storeyId]?.name ?? '',
+  status: STATUS_LABELS[r.status],
+  variant: variantLabel(m, r),
+});
+
+const COMMON_FIELDS = [text('storey', 'Podlaží'), text('status', 'Stav'), text('variant', 'Varianta')];
+
+export const ROOF_PLANES_SOURCE: ScheduleSourceDef = {
+  label: 'Roviny střech',
+  fields: [
+    text('mark', 'Značka'),
+    num('plane', 'Rovina', '', 0, false),
+    num('slope', 'Sklon', '°', 1, false),
+    num('count', 'Počet', 'ks', 0),
+    num('area', 'Plocha', 'm²', 2),
+    num('main', 'Nad stavbou', 'm²', 2),
+    num('overhang', 'Přesah', 'm²', 2),
+    num('soffitEave', 'Podbití okapu', 'm²', 2),
+    num('soffitGable', 'Podbití štítu', 'm²', 2),
+    ...COMMON_FIELDS,
+  ],
+  defaultFields: ['mark', 'plane', 'slope', 'area', 'main', 'overhang', 'soffitEave', 'soffitGable'],
+  rows: (m, def) =>
+    filtered(m, def).flatMap((r) =>
+      roofPlaneAreas(m, r).map((p): ScheduleRow => ({ ...common(m, r), ...p, plane: p.plane + 1, count: 1 })),
+    ),
+};
+
+export const ROOF_LINES_SOURCE: ScheduleSourceDef = {
+  label: 'Hrany střech',
+  fields: [
+    text('mark', 'Značka'),
+    text('kind', 'Hrana'),
+    text('element', 'Klempířský prvek'),
+    num('count', 'Počet', 'ks', 0),
+    num('length', 'Délka', 'm', 2),
+    ...COMMON_FIELDS,
+  ],
+  defaultFields: ['kind', 'element', 'count', 'length'],
+  defaultSortBy: 'kind',
+  rows: (m, def) =>
+    filtered(m, def).flatMap((r) =>
+      roofLineLengths(m, r).map((l): ScheduleRow => ({
+        ...common(m, r),
+        ...l,
+        kind: ROOF_LINE_NAMES[l.kind],
+        count: 1,
+      })),
+    ),
+};
+
+/** Výkaz střech (P3): roviny po typech s plochami po zónách a podbitím. */
+export const ROOF_PLANES_SCHEDULE: Omit<ScheduleDef, 'id'> = {
+  name: 'Výkaz střech',
+  source: 'roof-planes',
+  fields: ['mark', 'plane', 'slope', 'area', 'main', 'overhang', 'soffitEave', 'soffitGable'],
+  groupBy: [],
+  itemize: true,
+  sortBy: 'mark',
+  filter: DEFAULT_FILTER,
+  minOpeningArea: 0,
+};
+
+/** Klempířské prvky (P3): součty délek podle druhu hrany a prvku. */
+export const ROOF_LINES_SCHEDULE: Omit<ScheduleDef, 'id'> = {
+  name: 'Klempířské prvky',
+  source: 'roof-lines',
+  fields: ['kind', 'element', 'count', 'length'],
+  groupBy: ['kind', 'element'],
+  itemize: false,
+  sortBy: 'kind',
+  filter: DEFAULT_FILTER,
+  minOpeningArea: 0,
+};

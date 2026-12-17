@@ -64,6 +64,29 @@ export interface RoofType {
   readonly source?: LibraryRef;
   /** Přesah: hranice a podbití okapu a štítu (roof-overhang/); bez hodnoty hranice v líci, bez podbití. */
   readonly overhang?: RoofOverhang;
+  /** Čelní prkno a okapní žlab po hraně střechy (P3, roof-edge/); bez hodnoty žádné. */
+  readonly edgeProfiles?: RoofEdgeProfiles;
+}
+
+/** Čelní prkno (Revit *Fascia*): svislé prkno na čele krokví, okap nebo okap i štít. */
+export interface Fascia {
+  readonly materialId: Id;
+  readonly thickness: number;
+  readonly height: number;
+  readonly edges: 'eave' | 'eave-gable';
+}
+
+/** Okapní žlab (Revit *Gutter*): půlkruhový nebo hranatý, velikost = průměr / šířka žlabu (mm). */
+export interface Gutter {
+  readonly materialId: Id;
+  readonly shape: 'half' | 'box';
+  readonly size: number;
+}
+export const GUTTER_SIZES: readonly number[] = [100, 125, 150];
+
+export interface RoofEdgeProfiles {
+  readonly fascia: Fascia | null;
+  readonly gutter: Gutter | null;
 }
 
 /** Podbití přesahu: materiál, tloušťka, rovnoběžně s krokvemi (pod nimi) nebo vodorovně (okap). */

@@ -44,6 +44,12 @@ export const FLAGS: readonly FeatureFlag[] = [
     owner: 'revize-rozhrani',
     until: '2026-12-31',
   },
+  {
+    name: 'strechy-p3',
+    description: 'přesah střechy P3: výkaz rovin střech a klempířských prvků (čelní prkno a žlab z příkazu)',
+    owner: 'strechy',
+    until: '2026-12-31',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';

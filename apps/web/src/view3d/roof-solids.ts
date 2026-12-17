@@ -2,6 +2,7 @@
 // je obecné těleso (trojúhelníky) v barvě svého materiálu; hrany = obrys každé roviny (horní a spodní líc
 // skladby a svislé spoje v rozích). Řez a ořezový kvádr ořízne trojúhelníky i hrany (clip-mesh.ts).
 import {
+  roofEdgeSolids,
   roofHoleRims,
   roofSolids,
   overhangClips,
@@ -10,6 +11,7 @@ import {
   roofSoffits,
   roofSolidsCut,
   solidTriangles,
+  type EdgeProfileSolid,
   type Model,
   type Roof,
   type Vec3,
@@ -40,12 +42,21 @@ function holeEdges(model: Model, roof: Roof): number[] {
 const ringEdges = (pts: readonly Vec3[]) =>
   pts.flatMap((p, k) => flat([p, pts[(k + 1) % pts.length] as Vec3]));
 
+/** Hrany čelního prkna a žlabu (STAV-strechy P3): obrys čel a podélné hrany v rozích (u žlabu okraje). */
+function profileEdges(s: EdgeProfileSolid): number[] {
+  const n = s.bottom.length;
+  if (n <= 8) return planeEdges(s.bottom, s.top);
+  const along = [0, n / 2 - 1, n / 2, n - 1].flatMap((k) => flat([s.bottom[k] as Vec3, s.top[k] as Vec3]));
+  return [...ringEdges(s.bottom), ...ringEdges(s.top), ...along];
+}
+
 export function roofSolids3d(model: Model, roof: Roof): Solid[] {
   // Hrany z celých rovin (otvor je uvnitř roviny), tělesa z kusů bez otvorů (vikýř, komín). Přesah jen
   // z části skladby (roof-overhang/): spodní líc je oříznutý v líci zdi, podbití má vlastní obrys.
   const whole = roofSolids(model, roof);
   const cut = roofSolidsCut(model, roof);
   const soffits = roofSoffits(model, roof);
+  const profiles = roofEdgeSolids(model, roof);
   const last = Math.max(0, ...whole.map((p) => p.layer));
   const trimmed = overhangClips(model, roof, roofGeometry(model, roof), roofLayers(model, roof)).length > 0;
   const edges = trimmed
@@ -54,6 +65,7 @@ export function roofSolids3d(model: Model, roof: Roof): Solid[] {
         ...cut.filter((p) => p.layer === 0).flatMap((p) => ringEdges(p.bottom)),
         ...soffits.flatMap((p) => ringEdges(p.bottom)),
         ...holeEdges(model, roof),
+        ...profiles.flatMap(profileEdges),
       ]
     : [
         ...whole
@@ -63,8 +75,9 @@ export function roofSolids3d(model: Model, roof: Roof): Solid[] {
             return top ? planeEdges(p.bottom, top.top) : [];
           }),
         ...holeEdges(model, roof),
+        ...profiles.flatMap(profileEdges),
       ];
-  return [...cut, ...soffits].map((p, i) => {
+  return [...cut, ...soffits, ...profiles].map((p, i) => {
     const mat = model.materials[p.materialId];
     return {
       elementId: roof.id,

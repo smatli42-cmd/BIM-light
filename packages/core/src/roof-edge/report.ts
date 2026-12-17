@@ -1,0 +1,127 @@
+// Výměry šikmé střechy (STAV-strechy P3, akceptační list 1–4): plocha každé roviny ve skutečném sklonu
+// rozdělená na část nad stavbou a přesah (hranice přesahu typu, roof-overhang/edges.ts), podbití okapu
+// a štítu a délky hran s klempířským prvkem podle druhu (hřebenáč, nároží, úžlabí, okap, štít).
+import type { Vec3 } from '../covering/frame.ts';
+import type { Vec2 } from '../geometry/index.ts';
+import type { Model } from '../model/types.ts';
+import { insideEdge, overhangEdges, overhangOffset } from '../roof-overhang/edges.ts';
+import { roofSoffits } from '../roof-overhang/soffit.ts';
+import type { RoofLineKind } from '../roof/lines.ts';
+import { roofGeometry, type RoofGeometry } from '../roof/planes.ts';
+import type { Gutter, Roof } from '../roof/types.ts';
+import { signedArea } from '../slab/geometry.ts';
+import type { HalfSpace } from '../slab-roof/joint.ts';
+
+export interface RoofPlaneArea {
+  readonly plane: number;
+  readonly slope: number;
+  /** Plochy v m² ve skutečném sklonu: celá rovina, nad stavbou, přesah. */
+  readonly area: number;
+  readonly main: number;
+  readonly overhang: number;
+  /** Podbití (m², spodní líc). */
+  readonly soffitEave: number;
+  readonly soffitGable: number;
+}
+
+export interface RoofLineLength {
+  readonly kind: RoofLineKind;
+  /** Délka v m (3D, v referenční rovině). */
+  readonly length: number;
+  /** Klempířský prvek podle druhu hrany. */
+  readonly element: string;
+}
+
+export const ROOF_LINE_NAMES: Readonly<Record<RoofLineKind, string>> = {
+  eave: 'okap',
+  gable: 'štít',
+  ridge: 'hřeben',
+  hip: 'nároží',
+  valley: 'úžlabí',
+};
+
+const ELEMENT: Readonly<Record<RoofLineKind, string>> = {
+  eave: 'Okapnice',
+  gable: 'Závětrná lišta',
+  ridge: 'Hřebenáč',
+  hip: 'Nárožní hřebenáč',
+  valley: 'Úžlabní plech',
+};
+
+/** Název žlabu ve výkazu: „Žlab půlkruhový 125“. */
+export const gutterName = (g: Gutter) => `Žlab ${g.shape === 'box' ? 'hranatý' : 'půlkruhový'} ${g.size}`;
+
+/** Ořez mnohoúhelníku polorovinou n · q ≥ k (Sutherland–Hodgman). */
+function clipHalf(poly: readonly Vec2[], h: HalfSpace): Vec2[] {
+  const s = (p: Vec2) => h.n.x * p.x + h.n.y * p.y - h.k;
+  const out: Vec2[] = [];
+  poly.forEach((a, i) => {
+    const b = poly[(i + 1) % poly.length] as Vec2;
+    const [sa, sb] = [s(a), s(b)];
+    if (sa >= 0) out.push(a);
+    if (sa >= 0 !== sb >= 0) {
+      const t = sa / (sa - sb);
+      out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+    }
+  });
+  return out;
+}
+
+/** Plocha rovinného mnohoúhelníku v prostoru (m²). */
+export function area3(pts: readonly Vec3[]): number {
+  let [x, y, z] = [0, 0, 0];
+  pts.forEach((p, i) => {
+    const q = pts[(i + 1) % pts.length] as Vec3;
+    x += p.y * q.z - p.z * q.y;
+    y += p.z * q.x - p.x * q.z;
+    z += p.x * q.y - p.y * q.x;
+  });
+  return Math.hypot(x, y, z) / 2 / 1e6;
+}
+
+/** Plochy rovin střechy po zónách a podbití. */
+export function roofPlaneAreas(
+  model: Model,
+  roof: Roof,
+  geo: RoofGeometry = roofGeometry(model, roof),
+): RoofPlaneArea[] {
+  const offset = overhangOffset(model, roof);
+  const soffits = roofSoffits(model, roof, geo);
+  return geo.planes.map((p) => {
+    const area = p.area / 1e6;
+    const { eave, gable } = overhangEdges(geo, p.edge);
+    const keep = roof.joinRoof
+      ? []
+      : [...eave, ...gable].flatMap((i) => (geo.edges[i] ? [insideEdge(geo.edges[i], offset)] : []));
+    const inner = keep.reduce<Vec2[]>((poly, h) => clipHalf(poly, h), [...p.polygon]);
+    const main = inner.length < 3 ? 0 : Math.min(area, Math.abs(signedArea(inner)) / p.normal.z / 1e6);
+    const soffit = (kind: 'eave' | 'gable') =>
+      soffits
+        .filter((s) => s.plane === p.edge && s.soffit === kind)
+        .reduce((sum, s) => sum + area3(s.bottom), 0);
+    return {
+      plane: p.edge,
+      slope: p.slope,
+      area,
+      main,
+      overhang: area - main,
+      soffitEave: soffit('eave'),
+      soffitGable: soffit('gable'),
+    };
+  });
+}
+
+/** Hrany střechy s délkou a klempířským prvkem (okap se žlabem typu = žlab; napojený okap vikýře žlab nemá). */
+export function roofLineLengths(
+  model: Model,
+  roof: Roof,
+  geo: RoofGeometry = roofGeometry(model, roof),
+): RoofLineLength[] {
+  const gutter = model.roofTypes[roof.typeId]?.edgeProfiles?.gutter;
+  const joined = roof.joinRoof?.edge;
+  return geo.lines.map((l) => ({
+    kind: l.kind,
+    length: Math.hypot(l.b.x - l.a.x, l.b.y - l.a.y, l.b.z - l.a.z) / 1000,
+    element: l.kind === 'eave' && gutter && l.planes[0] !== joined ? gutterName(gutter) : ELEMENT[l.kind],
+  }));
+}

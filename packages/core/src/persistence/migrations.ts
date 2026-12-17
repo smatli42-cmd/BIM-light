@@ -340,6 +340,8 @@ const STEPS: Migrations = {
   118: (data) => data,
   // 119 → 120: atyp A3c – styly čel `frontStyles` (prázdné) a volitelné `styleId` pole čela.
   119: (data) => ({ ...data, frontStyles: data['frontStyles'] ?? {} }),
+  // 120 → 121 (vývojová fáze, bez převodu): střechy P3 – volitelné `RoofType.edgeProfiles` (prkno, žlab).
+  120: (data) => data,
 };
 
 /**

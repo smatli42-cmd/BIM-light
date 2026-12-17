@@ -20,6 +20,8 @@ import { roofGeometry, type RoofGeometry, type RoofPlane } from './planes.ts';
 import { allRoofs, roofLayerOffsets, roofLayers } from './queries.ts';
 import type { Roof } from './types.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
+import { roofEdgeSolids } from '../roof-edge/profiles.ts';
+import { profileOutlines } from '../roof-edge/plan.ts';
 
 const ROLE: Record<RoofLineKind, string> = {
   eave: 'okap',
@@ -110,6 +112,9 @@ export function drawRoof(model: Model, roof: Roof, cutPlane: number, gx: Element
       for (const [a0, b0] of contour(geo, p, poly, cut - d * sec))
         for (const [a, b] of outside(a0, b0, holes)) out.push(line(a, b, cutStroke, 'střecha v řezu'));
   }
+  // Čelní prkno a žlab (STAV-strechy P3): obrys shora položkami hran střechy.
+  for (const o of profileOutlines(roofEdgeSolids(model, roof, geo)))
+    for (const [p, q, above] of split(o.a, o.b, cut)) out.push(...seen(p, q, above, o.role));
   // Otvor ve střeše (vikýř, komín): obrys na horním líci – pod rovinou řezu plně, nad ní čárkovaně.
   for (const rim of roofHoleRims(model, roof, geo))
     rim.top.forEach((a, i) => {
