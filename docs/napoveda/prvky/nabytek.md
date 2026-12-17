@@ -343,6 +343,8 @@ Ukázka [pult recepce](ukazka:a3d) (zatím za přepínačem `?flags=a3d`).
 - V půdorysu se lamely kreslí jako dílce skříně: v sadě Studie a v podrobné kresbě každá lamela, v sadě Projekt
   (skříň obrysem) obal s čarou líce lamel. Lamely pod přesahem pracovní desky jsou těsně u její hrany –
   přibliž si je.
+- Čelo podle obrysu drží svou hranu i po změně obrysu desky (sražení rohu, nová hrana). Zmizí-li hrana,
+  čelo zůstane na místě s pevnou dráhou a program to ohlásí.
 - AI: `cabinet.addBentBoard` (path + arcs / follow), `cabinet.setBentBoard`, `cabinet.editBentPath`,
   `cabinet.addSlats`, `cabinet.setSlats`; dotazy `cabinet.bentBoards`, `cabinet.slats`.
 

@@ -25,8 +25,14 @@ function desk() {
     follow: { boardId: top.id, from: 0, to: 0, offset: 25 },
     ...{ z: 140, height: 585, thickness: 18, name: 'čelo' },
   });
-  return { f, cid, c };
+  return { f, cid, c, top: top.id };
 }
+
+/** Obrys desky 2000 × 600 se sraženým předním levým rohem: hrany 0 levá, 1 sražení, 2 přední, 3 pravá, 4 zadní. */
+const chamfered = {
+  points: [vec(0, 600), vec(0, 100), vec(100, 0), vec(2000, 0), vec(2000, 600)],
+  bulges: [0, 0, 0, 0, 0],
+};
 
 describe(`${P} – hranice A3d`, () => {
   it(`${P} bod 3: Hotovo v Editoru 2D bez úpravy dráhy nechá vazbu na obrys desky`, () => {
@@ -52,6 +58,36 @@ describe(`${P} – hranice A3d`, () => {
     });
     expect(many.ok).toBe(false);
     expect(c().slatClads).toBeUndefined();
+  });
+});
+
+describe(`${P} bod 3 / fronta nálezů A3d-1: vazba na hrany obrysu po změně obrysu`, () => {
+  it(`${P} bod 3: sražení rohu desky posune pořadí hran – čelo zůstane na přední hraně`, () => {
+    const { f, cid, c, top } = desk();
+    f.run('cabinet.setBoardOutline', { cabinetId: cid, boardId: top, contour: chamfered });
+    const b = c().bentBoards![0]!;
+    expect(b.follow).toMatchObject({ from: 2, to: 2 });
+    const xs = b.path.map((q) => Math.round(q.x));
+    // přední hrana po sražení rohu: 1 900 (bez sražených 100 mm)
+    expect(Math.max(...xs) - Math.min(...xs)).toBe(1900);
+  });
+
+  it(`${P} bod 3: zmizí-li sledovaná hrana, čelo zůstane na místě jako pevná dráha a příkaz to ohlásí`, () => {
+    const { f, cid, c, top } = desk();
+    f.run('cabinet.setBoardOutline', { cabinetId: cid, boardId: top, contour: chamfered });
+    f.run('cabinet.setBentBoard', {
+      cabinetId: cid,
+      id: 'o1',
+      follow: { boardId: top, from: 1, to: 1, offset: 0 },
+    });
+    const before = c().bentBoards![0]!.path;
+    const r = f.editor.execute('cabinet.setBoardOutline', { cabinetId: cid, boardId: top, contour: null });
+    expect(r.ok && r.notes).toEqual([
+      'Ohýbaná deska čelo už nesleduje obrys dílce (sledovaná hrana zmizela) – dráha zůstala na místě',
+    ]);
+    const b = c().bentBoards![0]!;
+    expect(b.follow).toBeUndefined();
+    expect(b.path).toEqual(before);
   });
 });
 

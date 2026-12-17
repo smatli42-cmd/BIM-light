@@ -51,6 +51,10 @@ zaoblená pracovní deska, **zakřivená přední stěna** a **lamelový obklad*
 10. **Ukázka:** pult jen s pracovní deskou (ostatní dílce korpusu smazané), deska L 3 025 × 1 575 se zaoblením
     R 1 025, čelo 25 za hranou = R 1 000; nohy nejsou (A4). Ukázkový dům ohýbanou desku nemá (jako A3b RC 9).
 11. **Mez lamel:** jeden obklad nejvýš 2 000 lamel, rozteč aspoň 1 mm (ochrana 3D a výpisu); víc = víc obkladů.
+12. **Vazba na obrys po změně obrysu** (nález A3d-1): hrany se přemapují podle geometrie – rovná hrana = stejná
+    přímka a směr, oblouk = nejbližší oblouk se stejným smyslem; beze změny počtu hran pořadí zůstane (změna
+    poloměru, rozměru). Zmizí-li sledovaná hrana, čelo / lamely zůstanou na místě s pevnou dráhou a příkaz
+    změny obrysu to ohlásí (jako Revit u prvku, jehož hostitelská plocha zmizí).
 
 ## A1 – řídicí kóty, tah hran, Na plochu (schváleno 2026-12-15, zapnuto)
 

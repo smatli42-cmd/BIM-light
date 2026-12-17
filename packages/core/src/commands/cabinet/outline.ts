@@ -14,6 +14,7 @@ import { blockOf2D, freeBlockName, putBlock2D } from '../block/shared.ts';
 import { CONTOUR, contourIn, drawContour, type ContourIn } from '../profile/shared.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
+import { remapFollows } from './follow-remap.ts';
 import { cabinetOf, GROUP, putCabinet } from './shared.ts';
 
 export const boardIn = (c: Cabinet, id: string): Board =>
@@ -24,6 +25,12 @@ export const withBoard = (c: Cabinet, b: Board): Cabinet => ({
   ...c,
   boards: c.boards.map((x) => (x.id === b.id ? { ...b, ...(b.gen && { locked: true }) } : x)),
 });
+
+/** Skříň s dílcem s novým obrysem; vazby ohýbaných desek a lamel na jeho hrany se přemapují (A3d-1). */
+function withOutline(model: Model, c: Cabinet, b: Board): { model: Model; notes?: string[] } {
+  const r = remapFollows(c, withBoard(c, b), b.id);
+  return { model: putCabinet(model, r.cabinet), ...(r.notes.length && { notes: r.notes }) };
+}
 
 /** Kontrola zadaného obrysu: aspoň 3 body, bez křížení, otvory uvnitř, aspoň 10 mm. */
 function checkContour(c: Contour): void {
@@ -108,8 +115,8 @@ export const cabinetSetBoardOutline = defineCommand<{
   run(model, p, ctx) {
     const c = cabinetOf(model, p.cabinetId);
     const b = boardWithOutline(boardIn(c, p.boardId), p.contour ? contourIn(p.contour) : null);
-    const m = putCabinet(model, withBoard(c, b));
-    return { model: redrawOutlineBlock(m, b, ctx) };
+    const r = withOutline(model, c, b);
+    return { ...r, model: redrawOutlineBlock(r.model, b, ctx) };
   },
 });
 
@@ -173,6 +180,6 @@ export const cabinetApplyBoardOutline = defineCommand<{ cabinetId: string; board
     blockOf2D(model, b.outlineBlockId);
     const r = outlineBlockCheck(model, b.outlineBlockId);
     if (!r?.ok) fail('invalid', (r?.issues ?? []).map((i) => i.message).join('; '));
-    return { model: putCabinet(model, withBoard(c, boardWithOutline(b, r.contour))) };
+    return withOutline(model, c, boardWithOutline(b, r.contour));
   },
 });

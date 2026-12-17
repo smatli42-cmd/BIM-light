@@ -170,7 +170,7 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| A3d-1 | střední | A | Vazba `follow` ukazuje na hrany obrysu pořadím (`cabinet/path-follow.ts`); `cabinet.setBoardOutline` přemapuje jen `edgeProfiles` – seříznutí rohu / nová hrana desky posune indexy, čelo a lamely skočí na jiný úsek nebo zůstanou na staré dráze. Přemapovat i `bentBoards[].follow` (a lamely `host: path`). |
+| A3d-1 | ~~střední~~ | A | **Opraveno 2026-12-17** (`commands/cabinet/follow-remap.ts`, Rozhodl Code A3d 12): vazba `follow` se po změně obrysu přemapuje podle geometrie hran; zmizí-li hrana, dráha zůstane pevná s hláškou. |
 | A3d-2 | nízký | A | Pás podkladu (`cabinet/slat-clad.ts` `backingBand`, `backingLength`) měří `from` / `to` po líci hostitele, lamely po líci podkladu – na oblouku s odsazením se filc a krajní lamely o pár mm rozcházejí, m² a panely z hostitele. |
 | A3d-3 | nízký | A | `integrity/check-types.ts` u těla typu skříně ověřuje jen `profileParts`, ne `bentBoards` / `slatClads` (materiál, profil). |
 | A3d-4 | nízký | B | `bentWarnings` / `slatWarnings` volá jen výpis a dotazy, ne kontrola modelu; ztráta dílce u `follow` se ukáže jen „dílec chybí“, lamely s `host: path` ji neohlásí vůbec. |
