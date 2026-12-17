@@ -1,10 +1,11 @@
 // Tělesa čela se stylem (atyp A3c): vlysy a výplň zvlášť, každý kus svým materiálem; pokosové vlysy jako
-// lichoběžníkové hranoly přes tloušťku (šikminou se neořezávají, jako dílec z obrysu – E4e 9). Klíče
+// lichoběžníkové hranoly přes tloušťku, pod šikminou oříznuté jako ostatní dílce (fronta A3c-3). Klíče
 // `board:<id>`, `board:<id>:2`…
 import type { Vec3 } from '../covering/frame.ts';
 import type { RoofFace } from '../wall-roof/underside.ts';
 import { prism } from '../stair/prism.ts';
 import { clipBoxByRoof } from './clip.ts';
+import { clipSolidByRoof } from './clip-solid.ts';
 import { boxOutline, toPlan, type CabinetFrame } from './frame.ts';
 import { frontPieces, type FrontPiece } from './front-style-pieces.ts';
 import type { ResolvedFrontStyle } from './front-style.ts';
@@ -18,7 +19,7 @@ function pieceFaces(f: CabinetFrame, p: FrontPiece, roof: readonly RoofFace[]) {
   if (poly) {
     const at = (x: number, y: number, z: number): Vec3 => ({ ...toPlan(f, x, y), z: f.z0 + z });
     const face = (y: number) => poly.map((q) => at(q.x, y, q.y));
-    return { pieces: [prism(face(box.y), face(box.y + box.dy))], cut: false };
+    return clipSolidByRoof(prism(face(box.y), face(box.y + box.dy)), roof);
   }
   const z0 = f.z0 + box.z;
   return clipBoxByRoof(boxOutline(f, box), z0, z0 + box.dz, roof);
