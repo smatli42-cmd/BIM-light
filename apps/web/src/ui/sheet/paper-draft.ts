@@ -244,7 +244,7 @@ export class PaperDraft {
   /** Dvojklik: dokončí kreslení, ve Výběru na kótě 2D otevře pole s jejím číslem (standard 2.21). */
   dbl(): boolean {
     if (this.tool) return (this.tool.finish(), true);
-    const e = draftDimEdit(this.s, this.edit.rollover);
+    const e = draftDimEdit(this.s, this.edit.underPointer());
     return !!e && (this.onDimEdit(e), true);
   }
 

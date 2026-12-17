@@ -29,6 +29,8 @@ export class SurfaceEdit {
   rollover: Id | null = null;
   /** Nástroj, ve kterém se rollover zjistil (po změně nástroje staré zvýraznění nesvítí). */
   private rolloverTool: unknown = null;
+  /** Místo posledního stisku (dvojklik přijde po dvou stiscích bez pohybu, kdy rollover nesvítí). */
+  private pressedAt: Vec2 | null = null;
 
   constructor(
     private readonly s: Session,
@@ -48,6 +50,7 @@ export class SurfaceEdit {
 
   down(p: Vec2, button: number, shift: boolean, alt: boolean): boolean {
     this.rollover = null;
+    this.pressedAt = p;
     const t = this.tool;
     if (!t) return false;
     t.down(p, button, shift, alt);
@@ -67,6 +70,7 @@ export class SurfaceEdit {
     const t = this.tool;
     // Ve Výběru se jen zvýrazní položka pod kurzorem; událost jde dál (false).
     if (!t) {
+      this.pressedAt = null;
       this.rolloverTool = this.s.tool;
       this.rollover = rolloverOn(this.s) ? this.host().pick(p) : null;
       return false;
@@ -76,10 +80,21 @@ export class SurfaceEdit {
     return true;
   }
 
+  /**
+   * Položka pod kurzorem pro dvojklik ve Výběru (kóta 2D › pole čísla, standard 2.21): zvýrazněná, jinak ta pod
+   * místem posledního stisku – stisk zvýraznění zhasne a mezi kliky dvojkliku se myš nepohne
+   * (chyba uživatele 2026-12-17).
+   */
+  underPointer(): Id | null {
+    if (this.rollover) return this.rollover;
+    return this.pressedAt && rolloverOn(this.s) ? this.host().pick(this.pressedAt) : null;
+  }
+
   /** Myš opustila plochu: zvýraznění pod kurzorem zhasne (standard 2.14). */
   leave(): boolean {
     const had = this.rollover !== null;
     this.rollover = null;
+    this.pressedAt = null;
     return had;
   }
 

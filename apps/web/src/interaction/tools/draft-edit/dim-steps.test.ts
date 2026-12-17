@@ -66,4 +66,31 @@ describe(`${T}: kóta v motoru úprav`, () => {
     expect(shape?.kind === 'dim' && shape.text).toBeFalsy();
     expect(shape?.kind === 'dim' && shape.points[1]).toEqual({ x: 33, y: 0 });
   });
+
+  it('chyba uživatele 2026-12-17 („v editoru profilu nefungují kóty“): skutečný dvojklik – stisky mezi nimi zhasnou zvýraznění, pole se přesto otevře a kóta profil protáhne', () => {
+    const s = new Session();
+    const r = s.run('profile.create', { template: 'vlys-70x20', name: 'Vlys' });
+    const blockId = (r.ok && r.created?.[1]) || '';
+    const poly = Object.values(s.model.drafts).find(
+      (d) => d.owner.kind === 'block' && d.shape.kind === 'polyline',
+    );
+    const picks = [{ point: { x: 20, y: 0 }, id: poly?.id ?? null }];
+    s.run('draft.dimension', { blockId, dim: 'aligned', picks, at: { x: 20, y: -15 } });
+    const h = new Editor2DInput(s, blockId);
+    h.v.zoomToBox(-10, -30, 80, 30);
+    const q = h.v.toScreen({ x: 35, y: -15 });
+    h.move(q, false, false);
+    // Prohlížeč pošle mousedown, mouseup, mousedown, mouseup a pak dblclick – bez pohybu myši mezi nimi.
+    for (let i = 0; i < 2; i++) {
+      h.down(q, 0, false, false);
+      h.up();
+    }
+    h.dbl();
+    expect(s.valueEdit?.surface).toBe(`block:${blockId}`);
+    expect(s.valueEdit?.value).toBe('70');
+    s.valueEdit?.commit('80');
+    const after = s.model.drafts[poly?.id ?? '']?.shape;
+    const xs = after?.kind === 'polyline' ? after.path.points.map((p) => p.x) : [];
+    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(80, 6);
+  });
 });
