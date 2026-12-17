@@ -34,7 +34,7 @@ const segDist = (p: Vec2, a: Vec2, b: Vec2): number => {
 function innerRingOk(ring: readonly Vec2[], outline: readonly Vec2[], w: number): boolean {
   if (signedArea(ring) <= 0) return false;
   return ring.every((p) =>
-    outline.every((a, i) => segDist(p, a, outline[(i + 1) % outline.length]!) >= w - 1),
+    outline.every((a, i) => segDist(p, a, outline[(i + 1) % outline.length] ?? a) >= w - 1),
   );
 }
 
