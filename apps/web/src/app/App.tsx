@@ -13,6 +13,10 @@ import { useProjectKeys } from '../ui/project/use-project-keys.ts';
 import { AppBar } from '../ui/layout/AppBar.tsx';
 import { BottomBar } from '../ui/layout/BottomBar.tsx';
 import { CommandBar } from '../ui/layout/CommandBar.tsx';
+import { CommandRow } from '../ui/layout/CommandRow.tsx';
+import { TabStrip } from '../ui/layout/TabStrip.tsx';
+import { TopBar } from '../ui/layout/TopBar.tsx';
+import { flag } from '../flags.ts';
 import { ContentPanel } from '../ui/layout/ContentPanel.tsx';
 import { InfoBox } from '../ui/layout/InfoBox.tsx';
 import { ToolPalette } from '../ui/layout/ToolPalette.tsx';
@@ -75,8 +79,13 @@ function Workspace({ s, controller }: { s: Session; controller: Controller }) {
   return (
     <>
       <Guard name="Lišta příkazů">
-        <CommandBar s={s} />
+        {flag('rozhrani-lista') ? <CommandRow s={s} /> : <CommandBar s={s} />}
       </Guard>
+      {flag('rozhrani-lista') && (
+        <Guard name="Záložky">
+          <TabStrip s={s} />
+        </Guard>
+      )}
       <div class="main">
         <Guard name="Paleta nástrojů">
           <ToolPalette s={s} />
@@ -125,7 +134,7 @@ function Shell({ boot }: { boot: Boot }) {
         <LiveBanner s={session} />
       </Guard>
       <Guard name="Horní lišta">
-        <AppBar s={session} />
+        {flag('rozhrani-lista') ? <TopBar s={session} /> : <AppBar s={session} />}
       </Guard>
       <Workspace s={session} controller={controller} />
       <Guard name="Lekce" floating>

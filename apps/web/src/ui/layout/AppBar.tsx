@@ -21,7 +21,7 @@ import { isDirty, projectState, projectTitle } from '../../session/project.ts';
 import { MenuHead, MenuItem, MenuSep } from '../kit/Menu.tsx';
 
 /** Propiska názvu projektu: soubor a poslední verze v prohlížeči. */
-function projectHint(s: Session) {
+export function projectHint(s: Session) {
   const st = projectState(s);
   const file = st.fileName ? `Soubor ${st.fileName}` : 'Zatím neuloženo do souboru';
   const at = st.storedAt?.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
@@ -142,7 +142,13 @@ function SettingsMenu({ s }: { s: Session }) {
 }
 
 /** Odkaz v nabídce (přechod jinam) vypadá jako ostatní řádky nabídky. */
-function DevLink(p: { testid: string; href: string; label: string; title: string; close: () => void }) {
+export function DevLink(p: {
+  testid: string;
+  href: string;
+  label: string;
+  title: string;
+  close: () => void;
+}) {
   return (
     <a
       role="menuitem"

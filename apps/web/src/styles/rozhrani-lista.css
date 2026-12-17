@@ -1,0 +1,205 @@
+/* Revize rozhraní R2 + R4 (přepínač rozhrani-lista; schválená grafika od Fable, 1 rem = 12 px):
+   horní lišta 3,8 rem, řádek příkazů s popisky 4,5 rem, lišta záložek přes celé okno 3,3 rem.
+   Jen proměnné z theme.css (hlídá tools/css-tokeny.test.mjs). */
+
+/* Tlačítko s nabídkou (ui/kit/Dropdown.tsx). */
+.dropdown {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + var(--gap-1));
+  left: 0;
+  z-index: 40;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.dropdown-menu.right {
+  left: auto;
+  right: 0;
+}
+
+/* Horní lišta. */
+.top-bar {
+  min-height: 3.8rem;
+  gap: var(--gap-2);
+}
+.top-bar .tb-set {
+  gap: var(--gap-1);
+  max-width: 22rem;
+  white-space: nowrap;
+}
+.top-bar .tb-set b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Řádek příkazů: ikona nad popiskem, skupiny dělí svislá čára, nezalamuje se (zbytek pod „⋯“). */
+.command-row {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  gap: var(--gap-2);
+  min-height: 4.5rem;
+  padding: 0 var(--gap-2);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  flex: none;
+}
+.cr-group {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  flex: none;
+}
+.cr-group + .cr-group {
+  border-left: 1px solid var(--line);
+  padding-left: var(--gap-2);
+}
+.cr-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-width: 4.7rem;
+  height: 4.1rem;
+  padding: 0 var(--gap-1);
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.cr-btn svg {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+.cr-label {
+  font-size: var(--fs-xs);
+  line-height: 1;
+  white-space: nowrap;
+}
+.cr-more {
+  font-size: var(--fs-lg);
+}
+.cr-btn:hover:not(:disabled) {
+  background: var(--hover);
+  border-color: var(--btn-line);
+}
+.cr-btn[aria-pressed='true'],
+.cr-btn[aria-expanded='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.cr-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Lišta záložek přes celé okno. */
+.lt-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-1);
+  min-height: 3.3rem;
+  padding: 0 var(--gap-2);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line-strong);
+  flex: none;
+}
+.lt-area {
+  display: flex;
+  align-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+  gap: var(--gap-3);
+  overflow: hidden;
+}
+.lt-group {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-1);
+  min-width: 0;
+}
+.lt-split {
+  align-self: stretch;
+  width: 2px;
+  margin: var(--gap-1) 0;
+  background: var(--line-strong);
+  flex: none;
+}
+.lt-tab {
+  display: flex;
+  align-items: center;
+  height: var(--h-sm);
+  border: 1px solid var(--btn-line);
+  border-radius: var(--r-sm);
+  background: var(--btn);
+  color: var(--ink);
+  flex: none;
+  min-width: 0;
+  overflow: hidden;
+}
+.lt-tab > button:first-child {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-1);
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0 0 0 var(--gap-2);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.lt-tab > button:first-child svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  flex: none;
+}
+.lt-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lt-tab:only-child > button:first-child,
+.lt-tab > button:only-child {
+  padding-right: var(--gap-2);
+}
+.lt-x {
+  width: 2rem;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  flex: none;
+}
+.lt-x:hover {
+  color: var(--danger);
+}
+.lt-tab:hover {
+  background: var(--btn-hover);
+}
+.lt-tab.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.lt-tab.on .lt-x {
+  color: var(--accent-ink);
+}
+.lt-tab.semi {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.lt-all {
+  flex: none;
+  white-space: nowrap;
+}

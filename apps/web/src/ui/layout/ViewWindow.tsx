@@ -1,5 +1,6 @@
 // E – okno pohledu (koncepce rozhraní, část 2): hlavička se záložkou pohledu, novým pohledem
 // a měřítkem, pod ní výkres; nebo řez / pohled (fasáda) otevřený do okna (section-windows.ts). Oken může být víc vedle sebe; aktivní má modrý rámeček (UI4).
+import { flag } from '../../flags.ts';
 import { newViewFromWindow } from '../../session/view-actions.ts';
 import { SavedViewBar } from './SavedViewBar.tsx';
 import { ViewSelect } from './ViewSelect.tsx';
@@ -75,20 +76,23 @@ function PlanWindow(p: { s: Session; controller: Controller; index: number; cls:
   const v = s.model.views[s.windows[index]?.viewId ?? ''] ?? s.view;
   return (
     <section class={cls} data-testid={active ? 'window' : 'window-passive'}>
-      <div class="window-head" onMouseDown={() => activate(s, index)}>
-        <PlanWindowTabs s={s} index={index} />
-        <span class="window-tab">
-          <Icon name="plan" size={16} />
-          <ViewSelect s={s} index={index} v={v} testid={active ? 'view-select' : 'view-select-passive'} />
-        </span>
-        <NewViewButton s={s} index={index} />
-        <span class="spacer" />
-        <ScaleSelect
-          value={v.scale}
-          onPick={(scale) => s.run('view.setScale', { viewId: v.id, scale })}
-          testid={active ? 'view-scale' : 'view-scale-passive'}
-        />
-      </div>
+      {/* Revize rozhraní R2: záložky, sada a měřítko jsou v liště přes celé okno; záhlaví odpadá. */}
+      {!flag('rozhrani-lista') && (
+        <div class="window-head" onMouseDown={() => activate(s, index)}>
+          <PlanWindowTabs s={s} index={index} />
+          <span class="window-tab">
+            <Icon name="plan" size={16} />
+            <ViewSelect s={s} index={index} v={v} testid={active ? 'view-select' : 'view-select-passive'} />
+          </span>
+          <NewViewButton s={s} index={index} />
+          <span class="spacer" />
+          <ScaleSelect
+            value={v.scale}
+            onPick={(scale) => s.run('view.setScale', { viewId: v.id, scale })}
+            testid={active ? 'view-scale' : 'view-scale-passive'}
+          />
+        </div>
+      )}
       {v.saved && <SavedViewBar s={s} v={v} index={index} />}
       <main class="workspace">
         <span class="view-label">{storeyLabel(s, v.storeyId)}</span>

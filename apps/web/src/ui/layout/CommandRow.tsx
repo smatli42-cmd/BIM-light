@@ -1,0 +1,167 @@
+// Řádek příkazů s popisky (revize rozhraní R4, varianta B): ikona nad krátkým popiskem, příbuzné nástroje
+// pod ▾ (klik na celé tlačítko otevře nabídku). Řádek se nezalamuje: co se nevejde, je od konce pod „⋯“.
+// Bez výběru jsou zašedlé úpravy vybraného (Přesunout … Velikost); nástroje, které prvek vybírají klikem
+// (Zarovnat, Do rohu, Prodloužit …), zůstávají jako v Revitu. Ve 3D okně šedne, co tam nejde.
+import { useRef, useState } from 'preact/hooks';
+import { DRAFT_EDIT_TOOLS } from '../../interaction/tools/draft-edit/toolset.ts';
+import type { ToolId } from '../../interaction/types.ts';
+import { keyLabel, toolShortcut } from '../../keys/key-table.ts';
+import type { Session } from '../../session/session.ts';
+import { is3DFocused } from '../../view3d/state.ts';
+import { NOT_IN_3D, TOOLS_3D } from '../../view3d/tool-3d.ts';
+import { useOverflow } from '../bottom/overflow.ts';
+import { FindPanel } from '../find/FindPanel.tsx';
+import { Icon } from '../icons/Icon.tsx';
+import { Dropdown } from '../kit/Dropdown.tsx';
+import { MenuHead, MenuItem, MenuSep } from '../kit/Menu.tsx';
+import { useSession } from '../use-session.ts';
+import { ROW_GROUPS, type RowButton, type RowGroup, type RowItem } from './command-row-defs.ts';
+import { describeTool, EDITS, type ToolDef } from './tool-defs.ts';
+
+const DEFS = new Map<ToolId, ToolDef>([...EDITS.flat(), ...DRAFT_EDIT_TOOLS].map((d) => [d.tool, d]));
+
+/** Bublina „název – zkratka“ a popis z registru. */
+function tip(s: Session, it: RowItem): string {
+  const d = describeTool(s, DEFS.get(it.tool) ?? { tool: it.tool, icon: it.icon });
+  const key = d.key || keyLabel(toolShortcut(it.tool) ?? '');
+  const head = key ? `${it.label} – ${key}` : it.label;
+  return d.description ? `${head}\n${d.description}` : head;
+}
+
+function offReason(s: Session, g: RowGroup, tool: ToolId): string | null {
+  if (is3DFocused(s) && !TOOLS_3D.has(tool)) return NOT_IN_3D;
+  if (g.needsSelection && s.selection.ids().length === 0) return 'nejdřív vyberte prvky';
+  return null;
+}
+
+function RowMenu(p: { s: Session; g: RowGroup; b: RowButton; close: () => void }) {
+  const { s, g, b } = p;
+  return (
+    <>
+      {b.menuHead && <MenuHead>{b.menuHead}</MenuHead>}
+      {(b.menu ?? []).map((it) => {
+        const off = offReason(s, g, it.tool);
+        return (
+          <MenuItem
+            key={it.tool}
+            testid={`cmd-item-${it.tool}`}
+            icon={it.icon}
+            label={it.label}
+            shortcut={keyLabel(toolShortcut(it.tool) ?? '')}
+            title={off ? `${it.label} – ${off}` : tip(s, it)}
+            disabled={!!off}
+            pressed={s.tool.id === it.tool}
+            onClick={() => (p.close(), s.setTool(it.tool))}
+          />
+        );
+      })}
+    </>
+  );
+}
+
+function RowBtn({ s, g, b }: { s: Session; g: RowGroup; b: RowButton }) {
+  const tools = b.menu ? b.menu.map((m) => m.tool) : [b.tool];
+  const pressed = tools.includes(s.tool.id);
+  const reasons = (b.menu ?? [b]).map((m) => offReason(s, g, m.tool));
+  const off = reasons.every(Boolean) ? reasons[0] : null;
+  const title = off ? `${b.label} – ${off}` : tip(s, b);
+  const face = (
+    <>
+      <Icon name={b.icon} size={20} />
+      <span class="cr-label">
+        {b.label}
+        {b.menu && ' ▾'}
+      </span>
+    </>
+  );
+  if (b.menu)
+    return (
+      <Dropdown
+        class="cr-btn"
+        testid={`cmd-${b.tool}`}
+        title={title}
+        disabled={!!off}
+        pressed={pressed}
+        button={face}
+      >
+        {(close) => <RowMenu s={s} g={g} b={b} close={close} />}
+      </Dropdown>
+    );
+  return (
+    <button
+      type="button"
+      class="cr-btn"
+      data-testid={`cmd-${b.tool}`}
+      title={title}
+      disabled={!!off}
+      aria-pressed={pressed}
+      onClick={() => s.setTool(b.tool)}
+    >
+      {face}
+    </button>
+  );
+}
+
+/** „⋯“: skupiny, které se nevešly, jako jedna nabídka. */
+function More({ s, groups }: { s: Session; groups: readonly RowGroup[] }) {
+  return (
+    <Dropdown
+      right
+      class="cr-btn"
+      testid="cmd-more"
+      title="Další příkazy"
+      button={<span class="cr-more">⋯</span>}
+    >
+      {(close) =>
+        groups.map((g, i) => [
+          i > 0 && <MenuSep key={`sep-${g.id}`} />,
+          ...g.buttons.map((b) => (
+            <RowMenu key={b.tool} s={s} g={g} b={b.menu ? b : { ...b, menu: [b] }} close={close} />
+          )),
+        ])
+      }
+    </Dropdown>
+  );
+}
+
+export function CommandRow({ s }: { s: Session }) {
+  useSession(s);
+  const [finding, setFinding] = useState(false);
+  const bar = useRef<HTMLElement>(null);
+  const { hidden, measure } = useOverflow(
+    bar,
+    ROW_GROUPS.map((g) => g.id),
+  );
+  const shown = ROW_GROUPS.filter((g) => !hidden.includes(g.id));
+  const rest = ROW_GROUPS.filter((g) => hidden.includes(g.id));
+  return (
+    <nav class="command-row" aria-label="Příkazy" data-testid="commandbar" ref={bar}>
+      <div class="cr-group" data-fixed>
+        <button
+          type="button"
+          class="cr-btn"
+          data-testid="find-open"
+          title="Najít a vybrat"
+          aria-pressed={finding}
+          onClick={() => setFinding(!finding)}
+        >
+          <Icon name="search" size={20} />
+          <span class="cr-label">Najít</span>
+        </button>
+      </div>
+      {shown.map((g) => (
+        <div class="cr-group" key={g.id} ref={measure(g.id)} data-testid={`cmd-group-${g.id}`}>
+          {g.buttons.map((b) => (
+            <RowBtn key={b.tool} s={s} g={g} b={b} />
+          ))}
+        </div>
+      ))}
+      {rest.length > 0 && (
+        <div class="cr-group" data-fixed>
+          <More s={s} groups={rest} />
+        </div>
+      )}
+      {finding && <FindPanel s={s} onClose={() => setFinding(false)} />}
+    </nav>
+  );
+}

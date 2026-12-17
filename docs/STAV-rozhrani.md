@@ -6,6 +6,26 @@ a další krok jsou v `docs/STAV.md`.
 
 ## Hotovo (rozhraní)
 
+### Revize rozhraní – etapy R2 + R4: horní lišta, záložky, záhlaví a řádek příkazů (2026-12-17, `?flags=rozhrani-lista`)
+
+Varianta podle volby uživatele: lišta A (jedna horní lišta, záložky v jednom pruhu přes celé okno), příkazy B
+(řádek s popisky). Kód `ui/layout/TopBar.tsx`, `TabStrip.tsx` (+ `tab-groups.ts`, `fit-tabs.ts`),
+`CommandRow.tsx` (+ `command-row-defs.ts`), `ui/kit/Dropdown.tsx`, styl `styles/rozhrani-lista.css`; test
+`e2e/rozhrani-lista.spec.ts`. Bez přepínače beze změny.
+
+- Rozhodl Code: bez výběru šedne jen skupina úprav vybraného (Přesunout … Velikost); nástroje, které prvek
+  vybírají klikem (Zarovnat, Do rohu, Prodloužit, Spojit, Rozdělit), zůstávají aktivní jako v Revitu; ve 3D
+  šedne, co tam nejde (stejné pravidlo jako dosud).
+- Rozhodl Code: záhlaví pohledu odpadá celé – výběr pohledu a řezu nahrazují záložky, styl řezu nahrazuje
+  **Sada** v horní liště, měřítko a Nový pohled z okna jsou vpravo v pruhu záložek. „Plné praporky“, druhý
+  přepínač stylu a „Okótovat…“ z rozhraní mizí, příkazy zůstávají v registru pro AI. Ostatní záhlaví
+  (výkaz, výkres, editor skříně, pohled na stěny místnosti) a Editor 2D (R7) beze změny.
+- Rozhodl Code: šířka pro záložky se dělí mezi okna podle potřeby (3D s jednou záložkou si vezme jen svou
+  šířku); záložka se zúží nejvýš na 10,5 rem, otevřená se nezužuje, co se nevejde, je v seznamu „+N ▾“.
+  „Pracovní okno“ je jen v bublině. Zavřít ostatní nechá v každém okně jen otevřenou záložku.
+- Rozhodl Code: Nábytek a lekce zůstávají v horní liště do R3 / R6; „O projektu“ a „Panel vpravo“
+  z makety se vynechávají (zatím pro ně v programu není mechanismus).
+
 ### Revize rozhraní – etapa R1: stavebnice tlačítek, nabídek a okna (2026-12-17, náhled `nahledy/revize-r1`)
 
 **R1 hotovo (schváleno 2026-12-17).** Uživatel náhled schválil, R1 je v `main`, větev `nahledy/revize-r1` je

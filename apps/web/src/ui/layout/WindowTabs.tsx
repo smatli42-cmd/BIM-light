@@ -11,12 +11,13 @@ import {
   type ViewTab,
 } from '../../session/tabs.ts';
 import { activate } from '../../session/windows.ts';
+import { flag } from '../../flags.ts';
 import { sheetName, sheetNumber, viewDiff, type Model } from '@bim-light/core';
 import { open3DView } from '../../view3d/state.ts';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
 
-function tabIcon(s: Session, t: ViewTab): IconName {
+export function tabIcon(s: Session, t: ViewTab): IconName {
   if (t.kind === 'plan') return 'plan';
   if (t.kind === 'schedule') return 'table';
   if (t.kind === '3d') return 'cube';
@@ -53,7 +54,7 @@ export function tabLabel(s: Session, t: ViewTab): string {
 }
 
 /** Značka uloženého pohledu v záložce: ● upraveno oproti stylu, 🔒 zamčeno (návrh šablon a pohledů 3.3). */
-function TabMark({ s, t }: { s: Session; t: ViewTab }) {
+export function TabMark({ s, t }: { s: Session; t: ViewTab }) {
   const v = t.kind === 'plan' ? s.model.views[t.id] : undefined;
   if (!v?.saved) return null;
   if (v.locked)
@@ -126,8 +127,8 @@ export function WindowTabs(p: {
   );
 }
 
-/** Záložky okna půdorysu / řezu / výkazu `index` (klik přepne okno, × zavře). */
-export function PlanWindowTabs({ s, index }: { s: Session; index: number }) {
+/** Záložky okna `index`: seznam, otevřená, klik (přepne okno) a zavření (i pro lištu přes celé okno, R2). */
+export function windowTabGroup(s: Session, index: number) {
   const w = s.windows[index];
   if (!w) return null;
   const pick = (t: ViewTab) => {
@@ -135,14 +136,18 @@ export function PlanWindowTabs({ s, index }: { s: Session; index: number }) {
     if (t.kind === '3d') open3DView(s, t.id);
     else showPlanTab(s, index, t);
   };
+  const close = (t: ViewTab) => closeTab(s, index, t, pick);
+  return { tabs: windowTabs(s, index), current: currentTab(s, w), pick, close };
+}
+
+/** Záložky okna půdorysu / řezu / výkazu `index` (klik přepne okno, × zavře). */
+export function PlanWindowTabs({ s, index }: { s: Session; index: number }) {
+  // Revize rozhraní R2: záložky jsou v liště přes celé okno (TabStrip).
+  if (flag('rozhrani-lista')) return null;
+  const g = windowTabGroup(s, index);
+  if (!g) return null;
+  const suffix = index === s.active ? '' : '-passive';
   return (
-    <WindowTabs
-      s={s}
-      tabs={windowTabs(s, index)}
-      current={currentTab(s, w)}
-      suffix={index === s.active ? '' : '-passive'}
-      onPick={pick}
-      onClose={(t) => closeTab(s, index, t, pick)}
-    />
+    <WindowTabs s={s} tabs={g.tabs} current={g.current} suffix={suffix} onPick={g.pick} onClose={g.close} />
   );
 }

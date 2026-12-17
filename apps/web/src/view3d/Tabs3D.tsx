@@ -3,10 +3,12 @@
 import type { Session } from '../session/session.ts';
 import { sameTab, showPlanTab, type ViewTab } from '../session/tabs.ts';
 import { leave3D } from '../session/windows.ts';
+import { flag } from '../flags.ts';
 import { WindowTabs } from '../ui/layout/WindowTabs.tsx';
 import { active3d, focus3D, pick3d, tabs3D, view3d } from './state.ts';
 
-export function Tabs3D({ s }: { s: Session }) {
+/** Záložky 3D okna: seznam, otevřená, klik a zavření (i pro lištu záložek přes celé okno, R2). */
+export function tabs3DGroup(s: Session) {
   const current: ViewTab = { kind: '3d', id: active3d(s).id };
   const pick = (t: ViewTab) => {
     if (t.kind === '3d') return pick3d(s, t.id);
@@ -29,5 +31,14 @@ export function Tabs3D({ s }: { s: Session }) {
     if (sameTab(t, current) && next?.kind !== '3d' && w) w.tabs = rest;
     s.changed();
   };
-  return <WindowTabs s={s} tabs={tabs3D(s)} current={current} suffix="-3d" onPick={pick} onClose={close} />;
+  return { tabs: tabs3D(s), current, pick, close };
+}
+
+export function Tabs3D({ s }: { s: Session }) {
+  // Revize rozhraní R2: záložky jsou v liště přes celé okno (TabStrip).
+  if (flag('rozhrani-lista')) return null;
+  const g = tabs3DGroup(s);
+  return (
+    <WindowTabs s={s} tabs={g.tabs} current={g.current} suffix="-3d" onPick={g.pick} onClose={g.close} />
+  );
 }

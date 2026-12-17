@@ -34,6 +34,20 @@ maže nebo ruší něco, co se nedá vzít zpět bez Zpět; podtržený text ved
 Řádky nabídek (Soubor, Nastavení, Nábytek, Zobrazení ⋯, nabídka vrstvy) vypadají stejně: ikona, text, vpravo
 klávesová zkratka a › u podnabídky. Tmavý motiv (měsíc v horní liště) platí pro všechna okna.
 
+## Nová horní lišta a záložky (zkušebně)
+
+Za přepínačem `?flags=rozhrani-lista` je nové rozložení horních lišt (revize rozhraní R2 + R4). Horní lišta
+má vlevo Soubor, název projektu a **Sada** (Studie / Projekt / Elektro…, hvězdička = okno má úpravy proti
+sadě; v nabídce i Vrátit na sadu, Nastavení stylu a Nová sada). Vpravo Zpět / Znovu, Nábytek, lekce a jedno
+tlačítko **Nastavení** pro projekt (podlaží, kóty, zobrazení, priority) i program (motiv, papír, velikost
+rozhraní). Pod ní **řádek příkazů s popisky**: ikona nad krátkým názvem, příbuzné příkazy pod ▾; bez výběru
+jsou úpravy vybraného (Přesunout … Velikost) šedé, ve 3D šedne, co tam nejde; co se nevejde, je pod ⋯.
+Pod řádkem příkazů je jeden pruh **záložek** všech otevřených pohledů přes celé okno: ikona u názvu,
+× uvnitř, otevřená záložka modrá. Při mnoha záložkách se zúží (název celý v bublině), a co se nevejde,
+najdeš v seznamu vpravo (+počet ▾, tam i Zavřít ostatní). Vpravo je i Nový pohled z okna a měřítko okna;
+záhlaví nad výkresem odpadá. Zkus [ukázkový dům s novou lištou](ukazka:dum) a v adrese doplň
+`&flags=rozhrani-lista`.
+
 ## Nástroj a výběr
 
 Aktivní je vždy jeden nástroj. **Esc** zruší rozdělanou akci a podruhé přepne na Výběr. Klávesu nástroje

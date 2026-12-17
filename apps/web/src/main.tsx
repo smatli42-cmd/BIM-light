@@ -10,6 +10,7 @@ import './styles/safe.css';
 import './styles/theme.css';
 import './styles/layout.css';
 import './styles/appbar.css';
+import './styles/rozhrani-lista.css';
 import './styles/controls.css';
 import './styles/panels.css';
 import './styles/floating.css';
