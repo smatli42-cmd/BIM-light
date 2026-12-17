@@ -1,6 +1,7 @@
 // Testovací scéna k připomínkám uživatele ke grafickému rozhraní (2026-11-30): karta prvku po najetí myší
 // u všech druhů prvků, aktivní ikony při najetí myší, malá tlačítka Zobrazení v okně, nižší záhlaví 3D okna.
 import { HOUSE } from './house.ts';
+import { sheetsScene } from './scenes-vykresy-v2.ts';
 import type { Sample } from './types.ts';
 
 export const UI_NOTES_SCENE: Sample = {
@@ -19,4 +20,21 @@ export const UI_NOTES_SCENE: Sample = {
   build(c) {
     HOUSE.build(c);
   },
+};
+
+/** Revize rozhraní R5 (?flags=rozhrani-infobox): info box pro pohled, výkres a razítko. */
+export const INFOBOX_SCENE: Sample = {
+  key: 'rozhrani-infobox',
+  title: 'Rozhraní R5 – info box pohledu, výkresu a razítka',
+  kind: 'scena',
+  date: '2026-12-18',
+  description:
+    'Dům s výkresy (vymyšlené údaje). S ?flags=rozhrani-infobox: bez výběru ukáže info box vlevo nastavení ' +
+    'pohledu ve skupinách – Pohled (sada, měřítko, výška řezu, fáze, Uložit jako pohled), Vrstvy a kóty ' +
+    '(i Nastavení kót), Co jde vybrat, Popsat najednou a Kontrola; skupina se rozbalí klikem na hlavičku. ' +
+    'Vyber stěnu – info box ukáže její vlastnosti a karta prvku po najetí myší se odsune mimo ni. Obsah › ' +
+    'Výkresy › dvojklik na D.1.1.01: list, okraje, razítko a kresby jsou v info boxu, okno výkresu nemá ' +
+    'vlastní pruh vlastností; Razítko › Upravit otevře editor razítka a info box ukáže jeho velikost a pole. ' +
+    'Mřížka je v nabídce ▾ u F3.',
+  build: sheetsScene,
 };

@@ -1,0 +1,138 @@
+// Skupiny info boxu pohledu (revize rozhraní R5, maketa var. A): Vrstvy a kóty (i Nastavení kót), Co jde
+// vybrat (štítky), Popsat najednou a Kontrola jako řádky-odkazy. Volají tytéž příkazy a dotazy jako dřív
+// (wallTag.tagAll, furnitureLabel.addAll, model.check, model.integrity).
+import { activeAnnotationLayer, styleOfView, type Id } from '@bim-light/core';
+import { openDimensionSettings } from '../../session/dimension-settings-dialog.ts';
+import { windowSection } from '../../session/section-windows.ts';
+import type { Session } from '../../session/session.ts';
+import { active3d } from '../../view3d/state.ts';
+import { runFurnitureLabels } from '../furniture/FurnitureLabels.tsx';
+import { Chip, Chips, Group, Link, Row } from './parts.tsx';
+
+/** Kombinace vrstev pohledu (prázdná = podle sady). */
+function LayersRow({ s, v }: { s: Session; v: { id: Id; layerCombinationId?: Id | null | undefined } }) {
+  const combos = Object.values(s.model.display.layerCombinations).sort((a, b) =>
+    a.name.localeCompare(b.name, 'cs'),
+  );
+  return (
+    <Row label="Vrstvy">
+      <select
+        data-testid="ib-layers"
+        value={v.layerCombinationId ?? ''}
+        onChange={(e) =>
+          s.run('view.setLayerCombination', {
+            viewId: v.id,
+            combinationId: (e.currentTarget.value || null) as Id | null,
+          })
+        }
+      >
+        <option value="">Podle sady</option>
+        {combos.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.name}
+          </option>
+        ))}
+      </select>
+    </Row>
+  );
+}
+
+/** Skupina anotací, do které jdou nové kóty a popisky (základ 28). */
+function AnnotationRow({ s }: { s: Session }) {
+  const groups = Object.values(s.model.display.layers).filter((l) => l.kind === 'annotation');
+  return (
+    <Row label="Kóty do">
+      <select
+        data-testid="ib-annotation-group"
+        value={activeAnnotationLayer(s.model, s.view)}
+        onChange={(e) =>
+          s.run('view.setActiveAnnotationLayer', { viewId: s.view.id, layerId: e.currentTarget.value })
+        }
+      >
+        {groups.map((g) => (
+          <option key={g.id} value={g.id}>
+            {g.name}
+          </option>
+        ))}
+      </select>
+    </Row>
+  );
+}
+
+/** Vrstvy, Kóty do, Nastavení kót. */
+export function LayersGroup({ s, kind }: { s: Session; kind: 'plan' | 'section' | '3d' }) {
+  const d = s.model.display;
+  const v = kind === '3d' ? active3d(s) : kind === 'plan' ? s.view : null;
+  const style = v ? styleOfView(d, v) : null;
+  const combo = v?.layerCombinationId ? d.layerCombinations[v.layerCombinationId] : undefined;
+  const sum = combo ? `vrstvy ${combo.name}` : `vrstvy podle sady ${style?.name ?? ''}`.trim();
+  const sec = kind === 'section' ? windowSection(s, s.active) : null;
+  return (
+    <Group s={s} k="vrst" icon="layers" title="Vrstvy a kóty" sum={v ? sum : 'kóty řezu'}>
+      {v && <LayersRow s={s} v={v} />}
+      {kind === 'plan' && <AnnotationRow s={s} />}
+      {kind !== '3d' && (
+        <Link
+          icon="dimension"
+          testid="ib-dim-settings"
+          onClick={() => openDimensionSettings(s, sec?.id ?? null)}
+        >
+          Nastavení kót
+        </Link>
+      )}
+    </Group>
+  );
+}
+
+const PICK = [
+  ['walls', 'wall', 'Stěny', 'filter-walls'],
+  ['dimensions', 'dimension', 'Kóty', 'filter-dims'],
+  ['slabs', 'slab', 'Desky', 'filter-slabs'],
+  ['rooms', 'room', 'Místnosti', 'filter-rooms'],
+] as const;
+
+/** Co jde vybrat klikem a rámečkem: štítky (filtr výběru obrazovky). */
+export function PickGroup({ s }: { s: Session }) {
+  const all = PICK.every(([k]) => s.filter[k]);
+  return (
+    <Group s={s} k="vyber" icon="select" title="Co jde vybrat" sum={all ? 'všechno' : 'jen něco'}>
+      <Chips>
+        {PICK.map(([k, icon, label, testid]) => (
+          <Chip
+            key={k}
+            icon={icon}
+            testid={testid}
+            on={s.filter[k]}
+            set={(v) => ((s.filter = { ...s.filter, [k]: v }), s.changed())}
+          >
+            {label}
+          </Chip>
+        ))}
+      </Chips>
+    </Group>
+  );
+}
+
+/** Popsat najednou: značka typu všem stěnám podlaží a popiska všemu nábytku podlaží. */
+export function LabelGroup({ s }: { s: Session }) {
+  return (
+    <Group s={s} k="popis" icon="comp-tag" title="Popsat najednou" sum="stěny, nábytek">
+      <Link
+        icon="wall"
+        testid="tag-all"
+        title="Přidá značku typu všem stěnám podlaží, které ji ještě nemají"
+        onClick={() => s.run('wallTag.tagAll', { viewId: s.viewId })}
+      >
+        Označit všechny stěny
+      </Link>
+      <Link
+        icon="cabinet"
+        testid="storey-furniture-labels"
+        title="Popiska s označením každému kusu nábytku podlaží, který ji ještě nemá"
+        onClick={() => runFurnitureLabels(s, 'furnitureLabel.addAll', { storeyId: s.storeyId })}
+      >
+        Popsat všechen nábytek
+      </Link>
+    </Group>
+  );
+}

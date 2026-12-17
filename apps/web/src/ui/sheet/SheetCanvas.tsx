@@ -9,6 +9,7 @@ import { SheetDrafts } from './sheet-drafts.ts';
 import { SheetInput } from './sheet-input.ts';
 import { onImageLoaded } from './paper-images.ts';
 import { titleRect } from './sheet-title.ts';
+import { offerPick, selectedDrawing } from './sheet-ui.ts';
 
 /** Přepis titulku: kresba a obálka jejího titulku na plátně (px). */
 export interface TitleEdit {
@@ -161,6 +162,7 @@ function attach(
   const { sheetId, index } = ids;
   const v = new PaperViewport();
   const input = inputFor(s, sheetId, v, cb);
+  input.selected = selectedDrawing(s, sheetId);
   const drafts = new SheetDrafts(s, sheetId, v, (p) => input.onDrawing(p));
   const paint = painter(canvas, s, v, input, drafts);
   let frame = 0;
@@ -176,6 +178,7 @@ function attach(
     onDrawingFontLoaded(schedule),
     onImageLoaded(schedule),
     handlers({ canvas, s, index, v, input, drafts, schedule }),
+    offerPick(s, sheetId, (id) => (input.select(id), schedule())),
   ];
   return () => {
     cancelAnimationFrame(frame);

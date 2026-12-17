@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
 import { card } from './hover-card-data.ts';
 import { Icon } from './icons/Icon.tsx';
+import { selectionAvoid } from './hover-avoid.ts';
 import { useKeepInside } from './keep-inside.ts';
 
 /** Jak dlouho musí kurzor stát nad prvkem, než se karta ukáže (ms). */
@@ -57,7 +58,7 @@ interface CardProps {
 
 /** Karta prvku `id` u bodu `at` (px v rodiči); i ve 3D okně a v řezu. */
 export function ElementCard({ s, id, at, order }: CardProps) {
-  const ref = useKeepInside<HTMLDivElement>(at, { x: 18, y: 18 });
+  const ref = useKeepInside<HTMLDivElement>(at, { x: 18, y: 18 }, selectionAvoid(s));
   const info = elementInfo(s.model, id);
   if (!info) return null;
   const c = card(info);

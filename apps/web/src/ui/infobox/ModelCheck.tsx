@@ -8,7 +8,7 @@ import { selectIds } from '../../session/groups.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from './Section.tsx';
 
-const ICON: Readonly<Record<CheckIssue['kind'], string>> = {
+export const ICON: Readonly<Record<CheckIssue['kind'], string>> = {
   overlap: '⧉',
   unconnected: '⊸',
   short: '↔',
@@ -24,7 +24,7 @@ const ICON: Readonly<Record<CheckIssue['kind'], string>> = {
   dimText: '✎',
 };
 
-interface IntegrityResult {
+export interface IntegrityResult {
   errors: number;
   warnings: number;
   issues: IntegrityIssue[];

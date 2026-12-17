@@ -101,3 +101,15 @@
   margin-left: auto;
   font-size: var(--fs-xs);
 }
+/* Mřížka v nabídce F3 (revize rozhraní R5). */
+.osnap-pop .grid-step {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  padding: var(--gap-1) var(--gap-2);
+  font-size: var(--fs-sm);
+}
+.osnap-pop .grid-step input {
+  width: 7rem;
+  margin-left: auto;
+}

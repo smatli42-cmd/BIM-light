@@ -16,16 +16,19 @@ import { Button } from '../kit/Button.tsx';
 import { EditorHead } from '../kit/EditorHead.tsx';
 import { MenuItem } from '../kit/Menu.tsx';
 
+/** Upravit razítko výkresu: vestavěné se nejdřív duplikuje do vlastního (jeden krok Zpět). */
+export function editSheetBlock(s: Session, sh: Sheet, onEdit: (id: string) => void) {
+  if (!isBuiltinBlock(sh.titleBlockId)) return onEdit(sh.titleBlockId);
+  const name = `${titleBlockName(s.model, sh.titleBlockId)} – vlastní`;
+  const r = s.run('titleBlock.duplicate', { sourceId: sh.titleBlockId, name, sheetId: sh.id });
+  const id = r.ok ? r.created?.[0] : undefined;
+  if (id) onEdit(id);
+}
+
 /** Řádek Razítko v panelu výkresu: výběr a tlačítko Upravit. */
 export function SheetBlockRow(p: { s: Session; sh: Sheet; onEdit: (id: string) => void }) {
   const { s, sh } = p;
-  const edit = () => {
-    if (!isBuiltinBlock(sh.titleBlockId)) return p.onEdit(sh.titleBlockId);
-    const name = `${titleBlockName(s.model, sh.titleBlockId)} – vlastní`;
-    const r = s.run('titleBlock.duplicate', { sourceId: sh.titleBlockId, name, sheetId: sh.id });
-    const id = r.ok ? r.created?.[0] : undefined;
-    if (id) p.onEdit(id);
-  };
+  const edit = () => editSheetBlock(s, sh, p.onEdit);
   return (
     <div class="pi-block-pick">
       <label class="pi-label" for={`sheet-block-${sh.id}`}>
@@ -57,10 +60,10 @@ export function SheetBlockRow(p: { s: Session; sh: Sheet; onEdit: (id: string) =
   );
 }
 
-type Upd = (patch: Record<string, unknown>) => void;
+export type Upd = (patch: Record<string, unknown>) => void;
 
 /** Název a rozměry razítka. */
-function BlockSize({ b, upd }: { b: TitleBlock; upd: Upd }) {
+export function BlockSize({ b, upd }: { b: TitleBlock; upd: Upd }) {
   return (
     <>
       <label class="pi-row">
@@ -85,7 +88,7 @@ function BlockSize({ b, upd }: { b: TitleBlock; upd: Upd }) {
 }
 
 /** Posun celého razítka od pravého dolního rohu rámečku (V3b; také tah za obrys razítka v editoru). */
-function BlockOffset({ b, upd }: { b: TitleBlock; upd: Upd }) {
+export function BlockOffset({ b, upd }: { b: TitleBlock; upd: Upd }) {
   const o = b.offset ?? { x: 0, y: 0 };
   return (
     <>

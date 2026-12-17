@@ -1,0 +1,300 @@
+/* Info box revize rozhraní R5 (schválená maketa var. A, přepínač rozhrani-infobox): hlavička s ikonou a skupiny
+   s řádkem jako v panelu skříně (R7). Rozměry makety v px / 12 = rem; barvy a písmo jen z theme.css. */
+.panel.infobox.ib5 {
+  --pad: 1.25rem;
+  padding: 0;
+  line-height: 1.35;
+}
+.ib5 :is(h4, p) {
+  margin: 0;
+}
+.ib5-head {
+  display: grid;
+  gap: 0.67rem;
+  padding: 0.92rem var(--pad) 0.83rem;
+  border-bottom: 1px solid var(--line);
+}
+.ib5-head > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.ib5-head h4 {
+  color: var(--heading);
+  font-size: var(--fs-lg);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.ib5-head small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.ib5-head > .btn {
+  justify-self: start;
+}
+.ib5-hi,
+.ib5-gi {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.83rem;
+  height: 2.83rem;
+  color: var(--accent);
+}
+.ib5-hi {
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+}
+
+/* Skupiny: řádek = tlačítko (ikona, název a souhrn, šipka); otevřená skupina má podklad. */
+.ib5-acc > section {
+  border-bottom: 1px solid var(--line);
+}
+.ib5-acc > section:last-child {
+  border: 0;
+}
+.ib5-acc > .open {
+  background: var(--surface-2);
+}
+.ib5-gh {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) 0.83rem;
+  gap: var(--gap-2);
+  align-items: center;
+  width: 100%;
+  min-height: 4.34rem;
+  padding: 0.5rem var(--pad);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ib5-gh:hover {
+  background: var(--hover);
+}
+.ib5-gb {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.58rem;
+  padding: 0.17rem var(--pad) 1.5rem;
+}
+
+/* Řádek pole: popisek vlevo, pole vpravo (i starší řádky .pi-row ve skupině). */
+.ib5-gb :is(.ib5-row, .pi-row) {
+  display: grid;
+  grid-template-columns: 7.67rem minmax(0, 1fr);
+  gap: 0.67rem;
+  align-items: center;
+  min-height: var(--h-sm);
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+.ib5-gb :is(.ib5-row, .pi-row) > span {
+  color: var(--muted);
+}
+.ib5-gb :is(.ib5-row, .pi-row) > :is(select, input:not([type='checkbox'])),
+.ib5-gb .num input {
+  width: 100%;
+  min-width: 0;
+  height: var(--h-sm);
+  padding: 0 0.67rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-sm);
+  background-color: var(--field);
+  font-size: var(--fs-sm);
+}
+/* Šipka rozbalovacího pole (controls.css) zůstává: místo vpravo pro ni. */
+.ib5-gb :is(.ib5-row, .pi-row) > select {
+  padding-right: 2.2rem;
+  background-position: right 0.7rem center;
+}
+.ib5-gb :is(.ib5-row, .pi-row) > input[type='checkbox'] {
+  justify-self: start;
+}
+.ib5-gb > .btn {
+  justify-content: center;
+  width: 100%;
+  min-height: var(--h-sm);
+  border-radius: var(--r-sm);
+  box-shadow: none;
+  font-size: var(--fs-sm);
+}
+.ib5-cap,
+.ib5-gb > p.muted {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+/* Štítky (Co jde vybrat, orientace listu): zapnutý má rám a podklad zvýraznění. */
+.ib5-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+.ib5-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-height: 2.42rem;
+  padding: 0.17rem 0.67rem;
+  border: 1px solid var(--btn-line);
+  border-radius: var(--r-sm);
+  background: var(--btn);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.ib5-chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.ib5-chip[aria-pressed='true'] svg {
+  color: var(--accent);
+}
+.ib5-chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Řádek-odkaz (Popsat najednou, Kontrola, Kresby na výkrese, Nastavení kót). */
+.ib5-link {
+  display: flex;
+  align-items: center;
+  gap: 0.67rem;
+  width: 100%;
+  padding: 0.42rem 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.ib5-link svg {
+  flex: none;
+  color: var(--muted);
+}
+.ib5-link:hover,
+.ib5-link[aria-current='true'] {
+  color: var(--accent);
+}
+.ib5-link:hover svg {
+  color: var(--accent);
+}
+
+/* Okraje listu: obrázek listu s poli kolem (nahoře, vlevo, vpravo, dole). */
+.ib5-around {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) 5rem;
+  gap: 0.5rem;
+  align-items: center;
+}
+.ib5-around > .ar-t {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 6.33rem;
+}
+.ib5-around svg {
+  display: block;
+  width: 10rem;
+  height: 7.17rem;
+  margin: auto;
+}
+.ib5-gb .num {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  text-align: center;
+}
+.ib5-gb .num input {
+  text-align: center;
+}
+.ib5-sheet {
+  fill: var(--field);
+  stroke: var(--line-strong);
+}
+.ib5-margin {
+  fill: var(--accent);
+  fill-opacity: 0.28;
+}
+.ib5-frame {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+.ib5-block {
+  fill: none;
+  stroke: var(--muted);
+}
+
+/* Výsledky kontroly pod řádky skupiny Kontrola. */
+.ib5-gb .integrity-list,
+.ib5-gb ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: var(--fs-xs);
+}
+.ib5-chev {
+  width: 0.83rem;
+  height: 0.83rem;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.6;
+  transition: transform 0.12s;
+}
+[aria-expanded='true'] > .ib5-chev {
+  transform: rotate(90deg);
+}
+.ib5-gt {
+  display: grid;
+  min-width: 0;
+}
+.ib5-gt b {
+  color: var(--heading);
+  font-weight: 600;
+}
+.ib5-gt small {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* Jednotka v poli (maketa: „1000 mm“). */
+.ib5-unit {
+  position: relative;
+  display: block;
+}
+.ib5-unit::after {
+  content: attr(data-unit);
+  position: absolute;
+  right: 0.67rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  pointer-events: none;
+}
+.ib5-gb .ib5-unit > input {
+  width: 100%;
+  height: var(--h-sm);
+  padding: 0 2.4rem 0 0.67rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-sm);
+  background-color: var(--field);
+  font-size: var(--fs-sm);
+  appearance: textfield;
+}
+.ib5-unit > input::-webkit-inner-spin-button,
+.ib5-unit > input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}

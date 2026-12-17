@@ -3,6 +3,7 @@
 import type { Session } from '../../session/session.ts';
 import { InfoContent, isCreateTool } from '../infobox/InfoContent.tsx';
 import { selectionHeading } from '../infobox/selection-panels.tsx';
+import { r5Panel } from '../infopanel/r5-panel.tsx';
 import { useSession } from '../use-session.ts';
 import { toolLabel } from './tool-defs.ts';
 
@@ -16,6 +17,13 @@ function heading(s: Session): { title: string; sub: string } {
 
 export function InfoBox({ s }: { s: Session }) {
   useSession(s);
+  const r5 = r5Panel(s);
+  if (r5)
+    return (
+      <aside class="infobox panel ib5" data-testid="infobox">
+        {r5}
+      </aside>
+    );
   const h = heading(s);
   return (
     <aside class="infobox panel" data-testid="infobox">

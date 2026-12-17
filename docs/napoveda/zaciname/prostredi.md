@@ -19,6 +19,16 @@ vpravo obsah projektu a další panely, dole zobrazení.
 | Pravý panel | vpravo | Obsah projektu (podlaží, pohledy, řezy, výkazy), Vrstvy, Materiály, Šrafy, **Nápověda** |
 | Spodní lišta | dole | jeden řádek: přiblížení, rozvržení oken, trasování podlaží, přichytávání, vrstvy, Kóty do, **Zobrazení ⋯**, nápověda nástroje, souřadnice |
 
+## Info box bez výběru (zkouška, ?flags=rozhrani-infobox)
+
+Když nic nevybereš a máš nástroj Výběr, info box ukáže **nastavení pohledu** ve skupinách: Pohled (sada,
+měřítko, výška řezu, fáze, Uložit jako pohled), Vrstvy a kóty (i Nastavení kót), Co jde vybrat, Popsat
+najednou a Kontrola. Skupinu rozbalíš klikem na hlavičku; souhrn pod názvem řekne, co v ní je. Na výkrese
+tam najdeš list (formát, orientace), okraje, razítko a kresby na výkrese – okno výkresu už nemá vlastní pruh
+vlastností. Razítko › Upravit otevře editor razítka a info box ukáže jeho velikost a pole. Mřížka je
+v nabídce ▾ u F3. Karta prvku po najetí myší se odsune, aby nezakryla vybraný prvek. Zkus
+[ukázku](ukazka:rozhrani-infobox).
+
 ## Spodní lišta a nabídka Zobrazení ⋯
 
 Spodní lišta má jen jeden řádek. Méně používané volby zobrazení okna jsou v nabídce **Zobrazení ⋯**

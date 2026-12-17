@@ -37,7 +37,7 @@ export function phaseChoice(model: Model, view: GraphicView, set: (f: Id | null)
 }
 
 /** Pohled aktivního okna a příkaz, který mu nastaví fázi (3D, řez, jinak půdorys). */
-function phaseTarget(s: Session): { view: GraphicView; set: (f: Id | null) => void; what: string } {
+export function phaseTarget(s: Session): { view: GraphicView; set: (f: Id | null) => void; what: string } {
   if (is3DFocused(s)) {
     const v = active3d(s);
     return {

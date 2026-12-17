@@ -20,7 +20,7 @@ import { TitleTemplateRow, TitleRows } from './SheetTitleProps.tsx';
 import { SheetBlockRow } from './TitleBlockProps.tsx';
 import { Button } from '../kit/Button.tsx';
 
-const DATA_LABELS: readonly [keyof SheetData, string, 'text' | 'date'][] = [
+export const DATA_LABELS: readonly [keyof SheetData, string, 'text' | 'date'][] = [
   ['drawnBy', 'Vypracoval', 'text'],
   ['checkedBy', 'Kontroloval', 'text'],
   ['issueDate', 'Datum vydání', 'date'],
@@ -28,7 +28,7 @@ const DATA_LABELS: readonly [keyof SheetData, string, 'text' | 'date'][] = [
   ['status', 'Status', 'text'],
 ];
 
-function Field(p: {
+export function Field(p: {
   label: string;
   value: string;
   hint?: string;
@@ -145,14 +145,14 @@ function CropRow({ s, sheetId, d }: { s: Session; sheetId: string; d: SheetDrawi
   );
 }
 
-function DrawingSection({ s, sh, d }: { s: Session; sh: Sheet; d: SheetDrawing }) {
+/** Řádky vybrané kresby (panel okna výkresu i info box R5). */
+export function DrawingRows({ s, sh, d }: { s: Session; sh: Sheet; d: SheetDrawing }) {
   const info = sourceInfo(s.model, d.source);
   const others = alsoOn(s.model, sh, d);
   const title = (patch: Record<string, unknown>) =>
     s.run('sheet.setDrawingTitle', { sheetId: sh.id, drawingId: d.id, ...patch });
   return (
-    <section class="elev-props-section" data-testid="sheet-props-drawing">
-      <h4>Kresba</h4>
+    <>
       <p class="muted" data-testid="sheet-drawing-source">
         {SOURCE_KIND_LABEL[d.source.kind]}: {info?.name ?? 'chybí pohled'}
       </p>
@@ -180,6 +180,15 @@ function DrawingSection({ s, sh, d }: { s: Session; sh: Sheet; d: SheetDrawing }
       >
         Odebrat z výkresu
       </Button>
+    </>
+  );
+}
+
+function DrawingSection({ s, sh, d }: { s: Session; sh: Sheet; d: SheetDrawing }) {
+  return (
+    <section class="elev-props-section" data-testid="sheet-props-drawing">
+      <h4>Kresba</h4>
+      <DrawingRows s={s} sh={sh} d={d} />
     </section>
   );
 }

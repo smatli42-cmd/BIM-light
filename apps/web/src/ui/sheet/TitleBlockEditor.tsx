@@ -2,9 +2,11 @@
 // Čára, Obdélník, Šrafa, Text z jádra 2D kresby, Kóta, Pole, Logo), uprostřed razítko s vyplněnými poli, vpravo
 // panel. Kóty jsou jen pomůcka editoru (tracker a pole čísla kóty: BlockOverlays.tsx).
 // Nástroj Pole otevře nabídku *Vložit pole* po skupinách (titleBlock.addField); vlastnosti vybrané kresby
-// (text, výška, pero) ukazuje info box vlevo jako u každé 2D kresby.
+// (text, výška, pero) ukazuje info box vlevo jako u každé 2D kresby. Revize rozhraní R5 (přepínač
+// rozhrani-infobox): panel vpravo zmizí, vlastnosti razítka ukáže info box, když nic není vybráno.
 import { SurfaceFields } from '../Overlays.tsx';
-import { fieldCatalog, type Sheet, type SheetFormat, type Vec2 } from '@bim-light/core';
+import { fieldCatalog, type Sheet, type Vec2 } from '@bim-light/core';
+import { flag } from '../../flags.ts';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
@@ -12,6 +14,7 @@ import { attachBlockCanvas } from './block-canvas.ts';
 import { BlockInput } from './block-input.ts';
 import { BlockDimEdit, BlockTracker, type DimEdit } from './BlockOverlays.tsx';
 import { TitleBlockHead, TitleBlockPanel } from './TitleBlockProps.tsx';
+import { attachBlockInput, openBlock, setBlockNames, setBlockPreview } from './sheet-ui.ts';
 import { DraftEditButtons } from '../draft-edit/DraftEditButtons.tsx';
 import { flag } from '../../flags.ts';
 import { StampPalette } from './StampPalette.tsx';
@@ -91,44 +94,11 @@ function useBlockInput(
     );
     i.onDimEdit = (screen, dimId, value) => setDim({ screen, dimId, value });
     setInput(i);
+    attachBlockInput(s, i);
     const off = attachBlockCanvas(canvas, s, i);
-    return () => (off(), s.setTool('select'));
+    return () => (off(), attachBlockInput(s, null), s.setTool('select'));
   }, [s, blockId]);
   return { ref, input };
-}
-
-/** *Ukázat názvy polí*: stav panelu a vstupu. */
-function useNames(s: Session, input: BlockInput | null) {
-  const [names, setNames] = useState(false);
-  const on = (v: boolean) => {
-    setNames(v);
-    if (input) input.names = v;
-    s.changed();
-  };
-  return [names, on] as const;
-}
-
-/** Náhled razítka na listu (V3b): stav panelu a vstupu, po změně přiblížit na list. */
-function useSheetPreview(s: Session, input: BlockInput | null, sheet: Sheet | null) {
-  // Celý list (připomínka uživatele 2026-12-13): rovnou formát výkresu, ze kterého se editor otevřel.
-  const [preview, setPreview] = useState<SheetFormat | null>(
-    () => sheet?.format ?? { key: 'A3', landscape: true },
-  );
-  useEffect(() => {
-    if (!input || input.preview === preview) return;
-    input.preview = preview;
-    input.refit = true;
-    s.changed();
-  }, [input]);
-  const on = (f: SheetFormat | null) => {
-    setPreview(f);
-    if (input) {
-      input.preview = f;
-      input.refit = true;
-    }
-    s.changed();
-  };
-  return [preview, on] as const;
 }
 
 /** Nástroj z lišty: režim vstupu razítka a nástroj výkresu. */
@@ -146,8 +116,7 @@ export function TitleBlockEditor(p: { s: Session; blockId: string; sheet: Sheet 
   const [menu, setMenu] = useState<Menu>(null);
   const [dim, setDim] = useState<DimEdit>(null);
   const { ref, input } = useBlockInput(s, blockId, p.sheet, setMenu, setDim);
-  const [preview, onPreview] = useSheetPreview(s, input, p.sheet);
-  const [names, toggleNames] = useNames(s, input);
+  const ui = openBlock(s);
   const pick = (t: ToolDef) => pickTool(s, input, t, setMenu);
   const addField = (key: string) => {
     if (menu) s.run('titleBlock.addField', { titleBlockId: blockId, field: key, at: menu.at });
@@ -178,14 +147,16 @@ export function TitleBlockEditor(p: { s: Session; blockId: string; sheet: Sheet 
             close={() => setDim(null)}
           />
         </main>
-        <TitleBlockPanel
-          s={s}
-          blockId={blockId}
-          names={names}
-          onNames={toggleNames}
-          preview={preview}
-          onPreview={onPreview}
-        />
+        {!flag('rozhrani-infobox') && (
+          <TitleBlockPanel
+            s={s}
+            blockId={blockId}
+            names={ui?.names ?? false}
+            onNames={(v) => setBlockNames(s, v)}
+            preview={ui?.preview ?? null}
+            onPreview={(f) => setBlockPreview(s, f)}
+          />
+        )}
       </div>
     </>
   );

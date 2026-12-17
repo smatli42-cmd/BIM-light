@@ -69,7 +69,8 @@ export class SheetInput {
     return d?.drawing.id ?? null;
   }
 
-  private select(id: string | null) {
+  /** Vybere kresbu (klik na papír, nebo řádek „Kresby na výkrese“ v info boxu). */
+  select(id: string | null) {
     this.selected = id;
     this.onSelect(id);
   }
