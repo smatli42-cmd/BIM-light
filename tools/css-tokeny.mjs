@@ -53,8 +53,9 @@ export function countTsx(text) {
   const n = {};
   for (const m of text.matchAll(/style=\{\{([\s\S]*?)\}\}/g)) {
     const s = m[1];
-    const colors = s.match(/['"`](?:#[0-9a-fA-F]{3,8}|(?:rgba?|hsla?)\()/g)?.length ?? 0;
-    const fonts = s.match(/\bfontSize\s*:/g)?.length ?? 0;
+    const colors = s.match(/['"`][^'"`]*?(?:#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\()/g)?.length ?? 0;
+    // fontSize: číslo nebo řetězec s jednotkou je porušení, 'var(--fs…)' je v pořádku.
+    const fonts = s.match(/\bfontSize\s*:\s*(?:\d|['"`][\d.]+(?:px|rem|em|pt))/g)?.length ?? 0;
     if (colors) n.barva = (n.barva ?? 0) + colors;
     if (fonts) n.pismo = (n.pismo ?? 0) + fonts;
   }
