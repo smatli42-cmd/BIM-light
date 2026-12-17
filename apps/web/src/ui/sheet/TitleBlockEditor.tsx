@@ -16,7 +16,6 @@ import { BlockDimEdit, BlockTracker, type DimEdit } from './BlockOverlays.tsx';
 import { TitleBlockHead, TitleBlockPanel } from './TitleBlockProps.tsx';
 import { attachBlockInput, openBlock, setBlockNames, setBlockPreview } from './sheet-ui.ts';
 import { DraftEditButtons } from '../draft-edit/DraftEditButtons.tsx';
-import { flag } from '../../flags.ts';
 import { StampPalette } from './StampPalette.tsx';
 import { active, TOOLS, type ToolDef } from './title-block-tools.ts';
 
