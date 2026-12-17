@@ -53,7 +53,9 @@ export function fillCutItems(
       if (!it || !cut) return [];
       const outline = it.options['form'] === 'outline';
       const glassAxis = it.options['glass'] !== 'pane';
-      return [{ elementId: o.id, g, cut, stroke: it.stroke, outline, glassAxis, sills: !!g.item(`${pre}.sills`) }];
+      return [
+        { elementId: o.id, g, cut, stroke: it.stroke, outline, glassAxis, sills: !!g.item(`${pre}.sills`) },
+      ];
     }),
   );
 }

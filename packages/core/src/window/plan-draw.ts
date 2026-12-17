@@ -73,7 +73,12 @@ export interface FillDrawOptions {
  * Okno / dveře v rovině řezu (otvor přerušuje stěnu). Co a jak se kreslí, určují položky kresby
  * `window.*` / `door.*` (NZ3) z funkce grafiky prvku – podrobnost ani styl generátor nezná.
  */
-export function drawFillPlan(model: Model, o: Opening, gr: ElementGraphics, opt: FillDrawOptions): Primitive[] {
+export function drawFillPlan(
+  model: Model,
+  o: Opening,
+  gr: ElementGraphics,
+  opt: FillDrawOptions,
+): Primitive[] {
   const p = fillPlace(model, o);
   if (!p) return [];
   const g = gr.effect;
@@ -127,7 +132,10 @@ function doorFrame(c: Ctx, grid: ShapedGrid, it: ItemLine | null): Primitive[] {
   const fw = p.type.frame.width;
   const [d0, d1] = [p.frameDepth, p.frameDepth + p.type.frame.depth];
   if (it.options.form === 'outline') return [box(c, 0, p.width, d0, d1, 'rám')];
-  const out = [box(c, 0, fw, d0, d1, 'rám', it.stroke), box(c, p.width - fw, p.width, d0, d1, 'rám', it.stroke)];
+  const out = [
+    box(c, 0, fw, d0, d1, 'rám', it.stroke),
+    box(c, p.width - fw, p.width, d0, d1, 'rám', it.stroke),
+  ];
   for (const b of grid.layout.bars)
     if (b.dir === 'cols') out.push(box(c, b.rect.x0, b.rect.x1, d0, d1, 'sloupek', it.stroke));
   return out;

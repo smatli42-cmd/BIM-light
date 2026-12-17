@@ -23,7 +23,6 @@ import type { Section } from './types.ts';
 type Cut = { elementId: string; g: ResolvedEffect; pieces: CutPiece[] };
 type Proj = Projected & { g: ElementGraphics; marks?: readonly ViewMark[] };
 
-
 /** Řezané kusy a pohledové plochy jednoho okna (přidá do cut / proj). */
 function windowItems(model: Model, s: Section, f: SectionFrame, o: SlabOpening, cut: Cut[], proj: Proj[]) {
   const g = resolveGraphics(model.display, s, slabOpeningFacts(o));

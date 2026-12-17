@@ -60,7 +60,9 @@ describe('pokyn uživatele 2026-11-30 / ČSN 01 3420: směr otevírání a ková
     const { f, op } = setup();
     const hw = (detail: keyof typeof BY_DETAIL) =>
       Math.max(
-        ...views(f, op, { ...ALL, ...BY_DETAIL[detail] }).map((v) => v.marks.filter((m) => m.role === 'kování').length),
+        ...views(f, op, { ...ALL, ...BY_DETAIL[detail] }).map(
+          (v) => v.marks.filter((m) => m.role === 'kování').length,
+        ),
       );
     expect(hw('coarse')).toBe(1);
     expect(hw('medium')).toBe(2);

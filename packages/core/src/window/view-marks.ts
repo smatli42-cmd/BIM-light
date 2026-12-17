@@ -95,8 +95,7 @@ function lever(
   const plate = p.type.hardware.rosette === 'plate' ? 110 : 30;
   if (o.rosette && p.type.hardware.rosette !== 'none')
     out.push(mark(rect(x - 22, z - 25 - (plate - 30), x + 22, z + 25), true));
-  if (o.lock && p.type.hardware.lock !== 'none')
-    out.push(mark(circle(x, z - 90 - (plate - 30), 9), true));
+  if (o.lock && p.type.hardware.lock !== 'none') out.push(mark(circle(x, z - 90 - (plate - 30), 9), true));
   return out;
 }
 

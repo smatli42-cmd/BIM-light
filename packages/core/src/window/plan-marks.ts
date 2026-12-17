@@ -122,7 +122,13 @@ function slidingLeaf(c: Ctx, sp: ShapedPanel, v: number): Primitive[] {
   ];
 }
 
-export function panelMarks(c: Ctx, sp: ShapedPanel, d0: number, d1: number, o: PanelMarkOptions): Primitive[] {
+export function panelMarks(
+  c: Ctx,
+  sp: ShapedPanel,
+  d0: number,
+  d1: number,
+  o: PanelMarkOptions,
+): Primitive[] {
   const op = sp.panel.op;
   if (op === 'door') return doorLeaf(c, sp, d1, o.swing);
   if (op === 'door-slide') return slidingLeaf(c, sp, d1);

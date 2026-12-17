@@ -16,7 +16,8 @@ const WINDOW_ONLY = [
     kind: 'opening',
     group: OKNA,
     label: 'Rám a sloupky okna v půdorysu',
-    description: 'Půdorys: obdélníky rámu u ostění a sloupků (šířka × hloubka profilu, vzor uživatele 2026-12-10).',
+    description:
+      'Půdorys: obdélníky rámu u ostění a sloupků (šířka × hloubka profilu, vzor uživatele 2026-12-10).',
     views: ['plan'],
     line: 'projection',
     defaults: ALWAYS,
@@ -163,7 +164,8 @@ const DOOR_ONLY = [
     kind: 'opening',
     group: DVERE,
     label: 'Profily křídel bočních polí v půdorysu',
-    description: 'Půdorys: profily křídel prosklených polí dveří (nadsvětlík, boční pole) u rámu; tovární jen jemná.',
+    description:
+      'Půdorys: profily křídel prosklených polí dveří (nadsvětlík, boční pole) u rámu; tovární jen jemná.',
     views: ['plan'],
     line: 'projection',
     defaults: FROM.fine,
