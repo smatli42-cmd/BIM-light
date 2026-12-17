@@ -39,10 +39,10 @@ export const DREVO: readonly LibraryMaterial[] = [
     appearanceId: 'povrch.flexi-mdf',
   }),
   // Styly čel (atyp A3c): masiv na vlysy a dýhovaná MDF na výplň (obecné druhy, orientační hodnoty).
-  lib('oak-solid', 'Dub masiv', 'Dřevo', 'hatch.drevo', '#b98a55', [0.18, 700, 2400, 50], {
+  lib('oak-solid', 'Dub masiv', 'Dřevo', 'hatch.drevo', '#c49a6c', [0.18, 700, 2400, 50], {
     appearanceId: 'povrch.ltd-dub',
   }),
-  lib('mdf-oak', 'MDF dýha dub', 'Dřevo', 'hatch.drevo', '#c79f70', [0.12, 750, 1700, 20], {
+  lib('mdf-oak', 'MDF dýha dub', 'Dřevo', 'hatch.drevo', '#c49a6c', [0.12, 750, 1700, 20], {
     appearanceId: 'povrch.ltd-dub',
   }),
   lib(

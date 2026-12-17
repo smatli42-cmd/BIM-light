@@ -30,6 +30,8 @@ export const DEFINITION_PARTS = [
   'drainTypes',
   // knihovna profilů (atyp A3a)
   'profiles',
+  // styly čel skříní (atyp A3c)
+  'frontStyles',
   'groupTypes',
   'sectionPresets',
   // vztahy mezi prvky (základ 1, 24)
