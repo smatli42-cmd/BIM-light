@@ -30,7 +30,8 @@ function FrameFields({ g, set }: { g: FrameGlazing; set: (p: Record<string, unkn
 
 export function GlazingProps({ s, c, path }: { s: Session; c: Cabinet; path: GridPath }) {
   const sp = laidSpaces(c).spaces.find((x) => x.path.join() === path.join())?.panel;
-  if (sp?.front !== 'door' && sp?.front !== 'doors') return null;
+  // Se stylem čela (A3c) prosklení nastavuje styl.
+  if ((sp?.front !== 'door' && sp?.front !== 'doors') || sp.styleId) return null;
   const g = sp.glazing;
   const set = (p: Record<string, unknown>) =>
     s.run('cabinet.setGlazing', { cabinetId: c.id, path, kind: g?.kind ?? 'frame', ...p });

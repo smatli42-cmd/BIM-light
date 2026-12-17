@@ -59,6 +59,30 @@ zaoblená pracovní deska, **zakřivená přední stěna** a **lamelový obklad*
     poloměru, rozměru). Zmizí-li sledovaná hrana, čelo / lamely zůstanou na místě s pevnou dráhou a příkaz
     změny obrysu to ohlásí (jako Revit u prvku, jehož hostitelská plocha zmizí).
 
+## A3c – styly čel (náhled `nahledy/a3c`, přepínač `a3c`, ukázka `?ukazka=a3c`)
+
+Model `frontStyles` (SCHEMA +1), `styleId` u pole čela; příkazy `frontStyle.create/update/delete`,
+`cabinet.setFrontStyle`, dotaz `frontStyle.list`; UI *Styl čela* v editoru skříně za přepínačem.
+
+### A3c – Rozhodl Code (k potvrzení)
+
+1. Styly jsou v `model.frontStyles` (položka knihovny `bim-light-styly-cel`, foundation 21); `styleId` je na
+   poli čela (dvířka, pár, zásuvky) a platí pro všechna jeho čela.
+2. Styl má přednost před prosklením E4c; `cabinet.setFrontStyle` a `cabinet.setGlazing` se navzájem ruší.
+3. Prosklení E4c se počítá jako rovnocenný styl (rám tupý bez čepu s výplní sklo / celoskleněné) – výpis, 3D
+   i kresba stejné jako dřív; uložené prosklení se nepřevádí (vývojová fáze), převod až s odstraněním E4c.
+4. Pokos = vlysy jako lichoběžníkové hranoly (bez ořezu šikminou); tupý spoj = vodorovný vlys mezi svislými
+   + 2 × čep.
+5. Výplň v drážce 8 mm (otvor + 2 × 8); lamely svisle, rozmístěné na střed otvoru.
+6. Plný styl s materiálem nahradí materiál role čela; vlysy z materiálu stylu (šablony dub: Dub masiv, výplň
+   MDF dýha dub – nové materiály knihovny).
+7. Profil vlysu jen ve výpisu („profil …“), v řezu se zatím nekreslí; šablony profil nepřipojují (vlys
+   70 × 20 nesedí na šířku 60), jde zadat `profileId` / `profileTemplate`.
+8. Styl používaný čely nejde smazat; vlysy, které se do čela nevejdou, příkaz odmítne.
+9. Materiál skla stylu se řídí druhem skla. `cabinet.setFrontStyle › template` použije styl projektu ze
+   stejné šablony, jinak ho založí (jeden krok Zpět).
+10. Později: přenos stylů vložením / .bimmod (A5), profilovaný vlys v řezu.
+
 ## A1 – řídicí kóty, tah hran, Na plochu (schváleno 2026-12-15, zapnuto)
 
 **Schváleno uživatelem 2026-12-15** („jinak vše OK“ po druhém kole připomínek): Rozhodl Code 1–15 potvrzeny,

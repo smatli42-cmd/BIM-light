@@ -33,6 +33,12 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
+    name: 'a3c',
+    description: 'atyp A3c: styly čel (rámová, pokos / čep, výplň deska / sklo / lamely) v editoru skříně',
+    owner: 'nabytek',
+    until: '2026-12-31',
+  },
+  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',

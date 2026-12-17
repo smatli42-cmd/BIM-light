@@ -348,6 +348,26 @@ Ukázka [pult recepce](ukazka:a3d).
 - AI: `cabinet.addBentBoard` (path + arcs / follow), `cabinet.setBentBoard`, `cabinet.editBentPath`,
   `cabinet.addSlats`, `cabinet.setSlats`; dotazy `cabinet.bentBoards`, `cabinet.slats`.
 
+## Atyp: styly čel
+
+Ukázka [kuchyňská sestava se styly čel](ukazka:a3c) (zatím za přepínačem `?flags=a3c`).
+
+- **Styl čela** – vzhled dvířek a čel zásuvek jako položka knihovny projektu: *hladké*, *rámové* (svislé
+  a vodorovné vlysy kolem výplně) nebo *celoskleněné*. Jeden styl může mít víc dvířek i zásuvek; úprava stylu
+  změní všechna čela s ním (jako typ v Revitu).
+- **Jak na to** – v editoru skříně vyber přihrádku s dvířky nebo zásuvkami a v části *Styl čela* zvol styl
+  projektu nebo šablonu z knihovny (*Rámová – dub*, *Rámová na čep*, *Rámová se sklem*, *Rámová s lamelami*,
+  *Celoskleněné*). U rámového stylu nastavíš šířku svislých a vodorovných vlysů, **spoj** (pokos 45° nebo
+  tupý / na čep s délkou čepu) a **výplň**: deska, sklo, nebo svislé lamely (šířka a mezera). Výplň sedí
+  v drážce vlysů 8 mm.
+- **Výpis dílců** – vlys svislý a vodorovný zvlášť (u pokosu plná délka, u čepu mezi svislými + 2 × čep),
+  výplň deska / sklo / lamely s rozměry. Kresba v pohledu, řezu i 3D jde ze stejného stylu.
+- **Prosklená dvířka** (část *Prosklení dvířek*) jsou dál k dispozici; styl čela je nahrazuje – přiřazení
+  stylu prosklení zruší a naopak.
+- Styl, který čela používají, nejde smazat. Vlysy, které se do čela nevejdou, program odmítne.
+- AI: `frontStyle.create` (ze šablony nebo vlastní), `frontStyle.update`, `frontStyle.delete`,
+  `cabinet.setFrontStyle` (styleId nebo template); dotaz `frontStyle.list`.
+
 ## Pracovní deska
 
 **Pracovní deska** je samostatný prvek přes víc skříněk (kuchyňská linka, deska do L). Obrys a výšku bere ze

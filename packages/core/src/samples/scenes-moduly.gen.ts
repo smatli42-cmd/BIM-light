@@ -5,6 +5,7 @@ export * as scenes_atika from './scenes-atika.ts';
 export * as scenes_atyp_a1 from './scenes-atyp-a1.ts';
 export * as scenes_atyp_a2 from './scenes-atyp-a2.ts';
 export * as scenes_atyp_a3b from './scenes-atyp-a3b.ts';
+export * as scenes_atyp_a3c from './scenes-atyp-a3c.ts';
 export * as scenes_atyp_a3d from './scenes-atyp-a3d.ts';
 export * as scenes_atyp from './scenes-atyp.ts';
 export * as scenes_cara_nad_rezem from './scenes-cara-nad-rezem.ts';
