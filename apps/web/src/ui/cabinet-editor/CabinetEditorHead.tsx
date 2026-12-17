@@ -21,7 +21,7 @@ function More(p: { s: Session; c: Cabinet; close: () => void; save: () => void }
   };
   return (
     <>
-      <MenuItem label="Uložit do knihovny…" testid="cab-editor-save-type" onClick={go(p.save)} />
+      <MenuItem label="Uložit do knihovny…" testid="cab-editor-more-save" onClick={go(p.save)} />
       <MenuItem label="Legenda dílců" testid="cab-editor-legend" onClick={go(() => openLegend(s))} />
       <MenuSep />
       <MenuItem label="Ukázat ve 3D projektu" testid="cab-editor-3d" onClick={go(() => show3d(s, false))} />

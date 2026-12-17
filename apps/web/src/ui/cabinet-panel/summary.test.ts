@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { pickSpaces } from '../../session/cabinet-board.ts';
 import { Session } from '../../session/session.ts';
 import { setColumns } from './groups-shape.tsx';
-import { columnsOf, currentLeaf, groupSummary, leavesOf } from './summary.ts';
+import { columnsOf, columnsStep, currentLeaf, groupSummary, leavesOf } from './summary.ts';
 
 const P = 'navrh-revize-rozhrani R7 / panel skříně var. A';
 
@@ -36,23 +36,25 @@ describe('panel skříně R7', () => {
     expect(groupSummary(s.model, c(), 'listy')).toBe('vlevo 30');
   });
 
-  it(`${P}: přihrádky vedle sebe – krokovač je jeden krok Zpět, souhrn čel po přihrádkách`, () => {
+  it(`${P}: přihrádky vedle sebe – krokovač je jeden krok Zpět, různé přihrádky nesloučí (obsah se neztratí), souhrn čel po přihrádkách`, () => {
     const { s, id, c } = cab();
     const before = leavesOf(c()).length;
     setColumns(s, c(), 3);
     expect(columnsOf(c())).toBe(3);
+    expect(columnsStep(c())).toBe(3);
     s.run('cabinet.setSpace', { cabinetId: id, path: [0], front: 'drawers', drawers: 3 });
     s.run('cabinet.setSpace', { cabinetId: id, path: [1], front: 'door', hinge: 'right' });
     s.run('cabinet.setSpace', { cabinetId: id, path: [2], front: 'none', shelves: 2, rail: true });
     expect(groupSummary(s.model, c(), 'cela')).toBe('3 zásuvky | dvířka, pant vpravo | otevřená');
     expect(groupSummary(s.model, c(), 'vnitrek')).toMatch(/^3 přihrádky: zásuvky \| .* \| 2 police a tyč$/);
+    expect(columnsStep(c())).toBeNull();
     setColumns(s, c(), 2);
-    expect(columnsOf(c())).toBe(2);
+    expect(columnsOf(c())).toBe(3);
+    expect(groupSummary(s.model, c(), 'cela')).toBe('3 zásuvky | dvířka, pant vpravo | otevřená');
+    s.undo();
+    s.undo();
     s.undo();
     expect(columnsOf(c())).toBe(3);
-    s.undo();
-    s.undo();
-    s.undo();
     s.undo();
     expect(leavesOf(c()).length).toBe(before);
   });

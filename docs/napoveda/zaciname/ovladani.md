@@ -87,6 +87,12 @@ ke středům prvků, k jejich rohům, koncům a středům hran.
 
 <!-- generuje: klavesy Celá aplikace, Výkres -->
 
+## Editory
+
+Zkušebně (`?flags=rozhrani-editory`) mají všechny editory jeden rámeček. Editor skříně, Editor 2D a razítko
+mají nad kresbou řádek s názvem, *Další ▾* a tlačítky *Zahodit* / *Hotovo*. Editor okna a značka předmětu
+mají *Hotovo* v patičce okna.
+
 ## Související
 
 - [Všechny klávesy](napoveda:klavesy) · [Prostředí aplikace](napoveda:prostredi)

@@ -59,6 +59,20 @@ export function columnsOf(c: Cabinet): number | null {
   return root.children.length;
 }
 
+/**
+ * Krokovač smí počet měnit jen u stejných přihrádek s rovnými šířkami: mění ho sloučením a novým dělením,
+ * takže by obsah dalších přihrádek ztratil. Jinak se dělení upraví v liště nad kresbou.
+ */
+export function columnsStep(c: Cabinet): number | null {
+  const n = columnsOf(c);
+  const root = spacesOf(c);
+  if (n === null || root.kind === 'panel') return n;
+  const same = (sp: CabinetSpace) => JSON.stringify({ ...sp, id: undefined });
+  const first = same(root.children[0] as CabinetSpace);
+  const uniform = root.children.every((sp) => same(sp as CabinetSpace) === first);
+  return uniform && root.sizes.every((v) => v === null) ? n : null;
+}
+
 export const leafAt = (c: Cabinet, path: GridPath) => nodeAt(spacesOf(c), path) as CabinetSpace;
 
 export function frontName(sp: CabinetSpace): string {

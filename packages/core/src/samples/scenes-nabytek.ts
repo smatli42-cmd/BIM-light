@@ -90,7 +90,7 @@ export const CABINET_SCENE: Sample = {
 };
 
 /** Šatní skříň s přihrádkami (editor skříně E2): tři sloupce, dvoje dvířka nad sebou, zásuvky pod otevřenými policemi. */
-function wardrobe(c: SampleContext) {
+export function wardrobe(c: SampleContext) {
   const [id] = cabinetAt(c, vec(5400, 2500), {
     width: 1800,
     height: 2200,

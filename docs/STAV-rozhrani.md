@@ -345,3 +345,18 @@ Rozhraní UI2 (2026-11-25):
   vrstev v editoru skladby.
 - **Líc jádra** z info boxu zmizel (vzor ho nemá); zůstává v datech, pro AI a ve výběru v editoru typu.
 - Dvojitá šipka je jen u jedné vybrané stěny; u více vybraných převrací tlačítko v info boxu.
+
+### Revize rozhraní R7 A: společný rámeček editorů a panel skříně var. A (2026-12-17, `?flags=rozhrani-editory`)
+
+Kód `ui/kit/EditorHead.tsx` (`EditorHead`, `EditorFoot`), `ui/cabinet-panel/`, styly `editor-head.css`,
+`cabinet-panel.css`; ukázka `?ukazka=panel-skrine`; testy `ui/cabinet-panel/summary.test.ts`,
+`e2e/rozhrani-editory.spec.ts`. Bez přepínače beze změny.
+
+- Rozhodl Code: panel skříně je s R7 vlevo (28 rem), skupiny jako akordeon, otevřená vždy jedna; vybraný dílec
+  ukáže dosavadní vlastnosti dílce s „‹ Zpět na skříň“.
+- Rozhodl Code: čela, styl a úchytka platí pro vybranou přihrádku; výběr je společný s výkresem (`pickSpaces`).
+  Krokovač „přihrádky vedle sebe“ jen u prostého dělení do sloupců, jinak dělení v kresbě.
+- Rozhodl Code: tři řádky materiálů (korpus, čela, záda) nastavují skupiny rolí dílců.
+- Rozhodl Code: Editor 2D a razítko mají záhlaví `EditorHead` nad kresbou; editor okna (velký dialog) a značka
+  předmětu (střední) mají *Hotovo* v patičce `EditorFoot` – původní klávesy a fokus zůstaly; editor typů
+  (patička s Hotovo) už vyhovoval.

@@ -5,7 +5,7 @@ import type { Session } from '../../session/session.ts';
 import { Hint, NumRow, Step, Tiles } from './fields.tsx';
 import { AxonPic, FrontPic } from './pics-cabinet.tsx';
 import { PlinthPic } from './pics-tiles.tsx';
-import { columnsOf, insideName, leavesOf, type Leaf } from './summary.ts';
+import { columnsStep, insideName, leavesOf, type Leaf } from './summary.ts';
 import type { PanelCtx } from './CabinetPanel.tsx';
 
 const NO_CORPUS =
@@ -74,8 +74,9 @@ export function Plinth({ ctx }: { ctx: PanelCtx }) {
   );
 }
 
-/** Počet přihrádek vedle sebe: kořen se rozdělí svisle na n dílů (n = 1 sloučí), jeden krok Zpět. */
+/** Počet přihrádek vedle sebe: kořen se rozdělí svisle na n dílů (n = 1 sloučí), jeden krok Zpět; u různých přihrádek nic (`columnsStep`). */
 export function setColumns(s: Session, c: Cabinet, n: number) {
+  if (columnsStep(c) === null) return;
   const m = s.editor.mark();
   if (spacesOf(c).kind === 'split') s.run('cabinet.mergeSpace', { cabinetId: c.id, path: [] });
   if (n > 1) s.run('cabinet.splitSpace', { cabinetId: c.id, path: [], dir: 'cols', count: n });
@@ -114,7 +115,7 @@ export function Inside({ ctx }: { ctx: PanelCtx }) {
   const { s, c, sel, pick } = ctx;
   const all = leavesOf(c);
   const leaf = all[sel];
-  const cols = columnsOf(c);
+  const cols = columnsStep(c);
   const set = (p: Record<string, unknown>) =>
     leaf && s.run('cabinet.setSpace', { cabinetId: c.id, path: leaf.path, ...p });
   return (
@@ -134,7 +135,7 @@ export function Inside({ ctx }: { ctx: PanelCtx }) {
         min={1}
         max={6}
         disabled={cols === null}
-        note={cols === null ? 'Skříň je dělená i vodorovně – dělení upravte v liště nad kresbou' : undefined}
+        note={cols === null ? 'Přihrádky se liší – jejich počet změňte v liště nad kresbou' : undefined}
         on={(n) => setColumns(s, c, n)}
       />
       {leaf && <LeafFields leaf={leaf} set={set} />}
