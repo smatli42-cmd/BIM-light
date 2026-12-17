@@ -329,6 +329,12 @@ const STEPS: Migrations = {
   // 116 → 117 (vývojová fáze, bez převodu): atyp A3d – ohýbané desky `Cabinet.bentBoards` a lamelové obklady
   // `Cabinet.slatClads` (dráha podle obrysu `follow`); vše volitelné.
   116: (data) => data,
+  // 117 → 118 (vývojová fáze, bez převodu – jen verze nastavení zobrazení 16): NZ3 – položky oken a dveří
+  // zvlášť (`window.*` / `door.*`); úpravy `window.planSwing`, `doorLabel`, `doorTag` přestanou působit.
+  117: (data) => {
+    const display = data['display'] as DisplaySettings | undefined;
+    return display ? { ...data, display: { ...display, schemaVersion: 16 } } : data;
+  },
 };
 
 /**

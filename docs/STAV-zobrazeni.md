@@ -318,7 +318,7 @@ Etapa SP3 (šablony; body 9–12, 17 návrhu platí):
 69. **NZ3: okna a dveře zvlášť (`window.*` / `door.*`)** jako kategorie Okna a Dveře v Revitu – akceptační
     list 5. Typ okna s dveřním polem (balkonové dveře jako okno) bere položky oken. Rozdělení klíčů je změna
     uložených dat; ve vývojové fázi bez migrace (pokyn 2026-12-09), takže dřívější úpravy `window.planSwing`,
-    `doorLabel`, `doorTag` ve stylech se zahodí – proto náhled `nahledy/nz3`, ne přepínač.
+    `doorLabel`, `doorTag` ve stylech přestanou působit (klíč zůstane, kresba ho nečte) – proto náhled `nahledy/nz3`, ne přepínač.
 70. **Úhel otevření dveří** jen v půdorysu; oblouk od otevřeného křídla do zavřené polohy, „přímka“ = tětiva
     téhož oblouku (Archicad „2D symbol – čára otvírání“). 90° dává přesně dřívější kresbu.
 71. **Rám dveří „obrys“** = jeden obdélník hloubky rámu tenkou čarou (Studie), „profily“ = ostění a sloupky
