@@ -42,7 +42,8 @@
    užší pole; šířka panelu zůstává (plátno editoru razítka se nemění). Výběr razítka má vlastní řádek přes
    celou šířku, tlačítka Upravit / Nové razítko pod ním. */
 .elev-props.pi-props {
-  --label-w: 60%;
+  /* Delší popisek (širší písmo na Linuxu) si vezme víc místa, pole se zúží. */
+  --label-w: minmax(max-content, 60%);
 }
 .pi-props .pi-label {
   white-space: nowrap;
