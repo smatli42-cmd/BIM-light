@@ -8,7 +8,7 @@ import type { Model } from '../model/types.ts';
 import type { Slab } from '../slab/types.ts';
 import { area, insidePolygon } from './convex.ts';
 import { creases } from './creases.ts';
-import { layerBoundsAt, slabDrainSurface, slabLayerStack } from './slab.ts';
+import { layerBoundsAt, layerFaces, slabDrainSurface, slabLayerStack } from './slab.ts';
 
 export interface SlopedLayerMesh {
   readonly layer: number;
@@ -36,7 +36,10 @@ function onBoundary(a: Vec2, b: Vec2, ccw: number, outline: readonly Vec2[]): bo
 export function slopedSlabMeshes(model: Model, slab: Slab): SlopedLayerMesh[] | null {
   const surface = slabDrainSurface(model, slab);
   if (!surface) return null;
-  const { layers } = slabLayerStack(model, slab);
+  const { layers, level } = slabLayerStack(model, slab);
+  // Hřbety a úžlabí na horním líci spádové části – s vyrovnávací vrstvou pod ní (P4), jinak navrchu.
+  const creaseBound = level >= 0 ? level : layers.length;
+  const faces = layerFaces(model, slab, surface);
   const at = new Map<string, number[]>();
   const bounds = (p: Vec2) => {
     const key = `${p.x.toFixed(3)},${p.y.toFixed(3)}`;
@@ -51,7 +54,7 @@ export function slopedSlabMeshes(model: Model, slab: Slab): SlopedLayerMesh[] | 
     const v = (p: Vec2, i: number): P3 => [p.x, p.y, bounds(p)[i] ?? 0];
     const tri = (a: P3, b: P3, c: P3) => mesh.push(...a, ...b, ...c);
     const seg = (a: P3, b: P3) => edges.push(...a, ...b);
-    for (const f of surface.faces) {
+    for (const f of faces) {
       const ccw = area(f.poly) > 0 ? 1 : -1;
       const ring = ccw > 0 ? f.poly : [...f.poly].reverse();
       for (let i = 1; i + 1 < ring.length; i++) {
@@ -70,8 +73,7 @@ export function slopedSlabMeshes(model: Model, slab: Slab): SlopedLayerMesh[] | 
         seg(a0, a1);
       });
     }
-    // Hřbety a úžlabí na horním líci nejvyšší vrstvy (zlomy povrchu).
-    if (k === layers.length - 1) for (const c of top) seg(v(c.a, k + 1), v(c.b, k + 1));
+    if (k === creaseBound - 1) for (const c of top) seg(v(c.a, k + 1), v(c.b, k + 1));
     return { layer: k, materialId: layer.materialId ?? null, mesh, edges };
   });
 }

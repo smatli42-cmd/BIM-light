@@ -35,7 +35,7 @@ export function resizableLayerIndex(band: HeightBand): number {
 
 /** Proměnná vrstva lichoběžníkové stěny: vrstva s příznakem `variable`, jinak nejtlustší jádro. */
 export function variableLayerIndex(band: HeightBand): number {
-  const flagged = band.layers.findIndex((l) => l.variable);
+  const flagged = band.layers.findIndex((l) => l.variable === 'slope');
   return flagged >= 0 ? flagged : resizableLayerIndex(band);
 }
 
@@ -54,7 +54,7 @@ const sameLayer = (a: WallLayer, b: WallLayer) =>
   a.function === b.function &&
   a.extendTop === b.extendTop &&
   a.extendBottom === b.extendBottom &&
-  !!a.variable === !!b.variable;
+  a.variable === b.variable;
 
 /** Stejná skladba (pásy i vrstvy), bez ohledu na název a původ. */
 export function sameComposition(a: readonly HeightBand[], b: readonly HeightBand[]): boolean {

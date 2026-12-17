@@ -47,7 +47,7 @@ describe('AI scénář: vpusti, přepad a kontrola odvodnění (plocha-strecha P
       typeId,
       layer: { materialId: eps, thickness: 120, function: 'insulation' },
     });
-    c.ai.call('slabType.updateLayer', { typeId, layerIndex: 2, variable: true });
+    c.ai.call('slabType.updateLayer', { typeId, layerIndex: 2, variable: 'slope' });
     const [slab] = c.ai.call<string[]>('slab.create', {
       storeyId: roof,
       typeId,

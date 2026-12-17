@@ -32,6 +32,6 @@ export function flatRoofType(c: Runner): Id {
   add('Štěrk', 50, 'finish');
   const layers = c.model.compositions[c.model.slabTypes[id]?.compositionId ?? '']?.layers ?? [];
   const eps = layers.findIndex((l) => l.thickness === 100);
-  c.run('slabType.updateLayer', { typeId: id, layerIndex: eps, variable: true });
+  c.run('slabType.updateLayer', { typeId: id, layerIndex: eps, variable: 'slope' });
   return id;
 }

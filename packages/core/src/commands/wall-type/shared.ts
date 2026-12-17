@@ -6,7 +6,13 @@ import type { Model } from '../../model/types.ts';
 import { storeTypeCompositions, syncTypes } from '../../composition/store.ts';
 import { putElements, putWallType } from '../../model/update.ts';
 import { typeHasCore } from '../../wall-type/composition.ts';
-import { LAYER_FUNCTIONS, type HeightBand, type WallLayer, type WallType } from '../../wall-type/types.ts';
+import {
+  LAYER_FUNCTIONS,
+  type HeightBand,
+  type LayerVariable,
+  type WallLayer,
+  type WallType,
+} from '../../wall-type/types.ts';
 import { wallTypeErrors } from '../../wall-type/validate.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { fail } from '../types.ts';
@@ -19,10 +25,12 @@ export const LAYER_FIELDS: Record<string, JsonSchema> = {
   function: S.enumOf(LAYER_FUNCTIONS, 'funkce: core = jádro, insulation = izolace, finish = povrch'),
   extendTop: S.number('prodloužení nahoře (mm)'),
   extendBottom: S.number('prodloužení dole (mm)'),
-  variable: {
-    type: 'boolean',
-    description: 'proměnná vrstva lichoběžníkové stěny (jen jedna v pásu; bez ní nejtlustší jádro)',
-  },
+  variable: S.enumOf(
+    ['slope', 'level', 'none'],
+    'proměnná vrstva: slope = proměnná vrstva lichoběžníkové stěny / spádová vrstva desky ploché střechy, ' +
+      'level = vyrovnávací vrstva desky (terče, štěrkové lože – horní líc nad ní vodorovný), none = žádná; ' +
+      'každý druh jen jednou ve skladbě',
+  ),
 };
 
 export const LAYER_SCHEMA = S.object(LAYER_FIELDS, ['materialId', 'thickness', 'function']);
@@ -34,9 +42,34 @@ export const LAYER_INDEX: JsonSchema = {
 };
 
 export type LayerInput = Pick<WallLayer, 'materialId' | 'thickness' | 'function'> &
-  Partial<Pick<WallLayer, 'extendTop' | 'extendBottom'>>;
+  Partial<Pick<WallLayer, 'extendTop' | 'extendBottom'>> & { variable?: LayerVariable | 'none' };
 
-export const toLayer = (l: LayerInput): WallLayer => ({ extendTop: 0, extendBottom: 0, ...l });
+export const toLayer = ({ variable, ...l }: LayerInput): WallLayer => ({
+  extendTop: 0,
+  extendBottom: 0,
+  ...l,
+  ...(variable && variable !== 'none' ? { variable } : {}),
+});
+
+/** Zadané vlastnosti vrstvy: `variable: 'none'` příznak sejme. */
+export type LayerPatch = Partial<Omit<WallLayer, 'variable'>> & { variable?: LayerVariable | 'none' };
+
+/**
+ * Vrstvy s upravenou vrstvou `index`. Proměnná vrstva každého druhu (spádová, vyrovnávací) je ve skladbě
+ * jen jedna (plocha-strecha P1, P4; STAV-steny-tvar): stejný druh se ostatním vrstvám sejme.
+ */
+export function patchLayer(layers: readonly WallLayer[], index: number, patch: LayerPatch): WallLayer[] {
+  const plain = ({ variable: _v, ...l }: WallLayer): WallLayer => l;
+  const { variable, ...rest } = patch;
+  return layers.map((l, i) => {
+    if (i === index) {
+      const next = { ...l, ...rest };
+      if (variable === undefined) return next;
+      return variable === 'none' ? plain(next) : { ...next, variable };
+    }
+    return variable && variable !== 'none' && l.variable === variable ? plain(l) : l;
+  });
+}
 
 /** Pás typu podle indexu, nebo odmítnutí. */
 export function bandOf(type: WallType, bandIndex = 0): HeightBand {

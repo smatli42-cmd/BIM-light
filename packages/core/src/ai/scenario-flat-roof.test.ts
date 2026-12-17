@@ -30,7 +30,7 @@ describe('AI scénář: plochá střecha se spádem ke dvěma vpustem (plocha-st
       layer: { materialId: eps, thickness: 120, function: 'insulation' },
     });
     // Spádová vrstva = nejvyšší vrstva (EPS); typ desky odspodu omítka, ŽB, EPS.
-    c.ai.call('slabType.updateLayer', { typeId, layerIndex: 2, variable: true });
+    c.ai.call('slabType.updateLayer', { typeId, layerIndex: 2, variable: 'slope' });
     const [slabId] = c.ai.call<string[]>('slab.create', {
       storeyId: c.storeyId,
       typeId,

@@ -24,11 +24,17 @@ export interface WallLayer {
   /** Jen skladba střechy: materiál krokví v přesahu (volba „jen krokve“); bez hodnoty Dřevo (P4). */
   readonly overhangMaterialId?: Id;
   /**
-   * Proměnná vrstva lichoběžníkové stěny (jako vrstva „Variable“ v Revitu); bez příznaku v pásu se mění
-   * nejtlustší jádro (`variableLayerIndex`).
+   * Proměnná vrstva (jako vrstva „Variable“ v Revitu): `slope` = proměnná vrstva lichoběžníkové stěny,
+   * u desky spádová vrstva ploché střechy; `level` = vyrovnávací vrstva desky (terče, štěrkové lože –
+   * mění tloušťku opačně než spádová, plocha-strecha P4). Bez příznaku v pásu stěny se mění nejtlustší
+   * jádro (`variableLayerIndex`). Každý druh je ve skladbě nejvýš jednou.
    */
-  readonly variable?: boolean;
+  readonly variable?: LayerVariable;
 }
+
+/** Druh proměnné vrstvy: spádová (lichoběžníková stěna), vyrovnávací (jen deska). */
+export type LayerVariable = 'slope' | 'level';
+export const LAYER_VARIABLES: readonly LayerVariable[] = ['slope', 'level'];
 
 export type LayerOverhang = 'continue' | 'rafters' | 'stop';
 export const LAYER_OVERHANGS: readonly LayerOverhang[] = ['continue', 'rafters', 'stop'];

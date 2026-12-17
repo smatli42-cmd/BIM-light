@@ -14,6 +14,7 @@ import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { STATUS_LABELS, variantLabel } from './source-walls.ts';
 import type { ScheduleDef } from './types.ts';
 import { ceilingMeasures } from '../slab-roof/solids.ts';
+import { slabCompositionText } from '../flat-roof/layer-ranges.ts';
 
 const FUNCTION_LABELS: Readonly<Record<Slab['slabFunction'], string>> = {
   structure: 'nosná deska',
@@ -44,6 +45,8 @@ export const SLABS_SOURCE: ScheduleSourceDef = {
     text('status', 'Stav'),
     text('variant', 'Varianta'),
     num('thickness', 'Tloušťka', 'mm', 0, false),
+    // Skladba odspodu s rozsahem proměnných vrstev (plocha-strecha P4, akceptační list 6).
+    text('composition', 'Skladba'),
     num('area', 'Plocha', 'm²', 2),
     num('netArea', 'Plocha bez otvorů', 'm²', 2),
     num('perimeter', 'Obvod', 'm', 2),
@@ -75,6 +78,7 @@ export const SLABS_SOURCE: ScheduleSourceDef = {
         status: STATUS_LABELS[s.status],
         variant: variantLabel(m, s),
         thickness,
+        composition: slabCompositionText(m, s),
         area: (joined?.area ?? area) / 1e6,
         netArea: (joined ? Math.max(0, joined.area - (area - net)) : net) / 1e6,
         perimeter: slabPerimeter(s) / 1000,

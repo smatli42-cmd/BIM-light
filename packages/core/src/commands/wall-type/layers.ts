@@ -11,16 +11,23 @@ import {
   LAYER_FIELDS,
   LAYER_INDEX,
   LAYER_SCHEMA,
+  patchLayer,
   putValidType,
   toLayer,
   withLayers,
   type LayerInput,
+  type LayerPatch,
 } from './shared.ts';
 
 const GROUP = 'Typ stěny';
 
 function layerAt(layers: readonly WallLayer[], i: number): WallLayer {
   return layers[i] ?? fail('not-found', `Pás nemá vrstvu ${i}`);
+}
+
+/** Vyrovnávací vrstva (plocha-strecha P4) je jen u desky; stěna zná jen proměnnou vrstvu lichoběžníku. */
+function noLevel(v: string | undefined): void {
+  if (v === 'level') fail('invalid', 'Vyrovnávací vrstva je jen ve skladbě desky – u stěny použij slope');
 }
 
 export const wallTypeAddLayer = defineCommand<{
@@ -44,6 +51,7 @@ export const wallTypeAddLayer = defineCommand<{
     const bi = p.bandIndex ?? 0;
     const layers = [...bandOf(t, bi).layers];
     const at = Math.min(p.index ?? layers.length, layers.length);
+    noLevel(p.layer.variable);
     layers.splice(at, 0, toLayer(p.layer));
     return { model: putValidType(model, withLayers(t, bi, layers)) };
   },
@@ -92,7 +100,7 @@ export const wallTypeMoveLayer = defineCommand<{ typeId: Id; bandIndex?: number;
 });
 
 export const wallTypeUpdateLayer = defineCommand<
-  Partial<WallLayer> & { typeId: Id; bandIndex?: number; layerIndex: number }
+  LayerPatch & { typeId: Id; bandIndex?: number; layerIndex: number }
 >({
   name: 'wallType.updateLayer',
   label: 'Upravit vrstvu',
@@ -108,10 +116,10 @@ export const wallTypeUpdateLayer = defineCommand<
     const t = wallTypeOf(model, typeId);
     const bi = bandIndex ?? 0;
     const layers = bandOf(t, bi).layers;
-    const next = { ...layerAt(layers, layerIndex), ...fields };
+    layerAt(layers, layerIndex);
     // Proměnná vrstva je v pásu jen jedna (STAV-steny-tvar); ostatním se příznak zruší.
-    const plain = ({ variable: _v, ...l }: WallLayer): WallLayer => l;
-    const updated = layers.map((l, i) => (i === layerIndex ? next : fields.variable ? plain(l) : l));
+    noLevel(fields.variable);
+    const updated = patchLayer(layers, layerIndex, fields);
     return { model: putValidType(model, withLayers(t, bi, updated)) };
   },
 });

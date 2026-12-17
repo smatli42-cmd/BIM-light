@@ -9,8 +9,15 @@ import { atFrame, lineIntervals, toFrame, type SectionFrame } from '../section/f
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
 import { evalLin } from './convex.ts';
-import { layerBoundsAt, slabDrainSurface, slabLayerStack } from './slab.ts';
-import type { DrainSurface } from './surface.ts';
+import {
+  layerBoundsAt,
+  layerFaces,
+  levelThickness,
+  raiseOf,
+  slabDrainSurface,
+  slabLayerStack,
+} from './slab.ts';
+import type { SurfaceFace } from './surface.ts';
 
 /** Vrstva desky na jednom úseku přímky řezu: mnohoúhelník (u, z). */
 export interface SlopedLayerCut {
@@ -30,8 +37,8 @@ export function pointAt(f: SectionFrame, u: number): Vec2 {
 }
 
 /** Zlomy přímky řezu v [u0, u1]: kraje a přechody mezi rovinnými plochami spádu. */
-function breaks(f: SectionFrame, s: DrainSurface, u0: number, u1: number): number[] {
-  const us = s.faces.flatMap((fc) => lineIntervals(f, [fc.poly]).flat());
+function breaks(f: SectionFrame, faces: readonly SurfaceFace[], u0: number, u1: number): number[] {
+  const us = faces.flatMap((fc) => lineIntervals(f, [fc.poly]).flat());
   const inner = us.filter((u) => u > u0 + 1e-3 && u < u1 - 1e-3);
   return [...new Set([u0, ...inner, u1].map((u) => Math.round(u * 1000) / 1000))].sort((a, b) => a - b);
 }
@@ -49,8 +56,9 @@ export function slopedSlabCut(
   const s = slabDrainSurface(model, slab);
   if (!s) return null;
   const n = slabLayerStack(model, slab).layers.length;
+  const faces = layerFaces(model, slab, s);
   return intervals.flatMap(([u0, u1]) => {
-    const us = breaks(f, s, u0, u1);
+    const us = breaks(f, faces, u0, u1);
     const bounds = us.map((u) => layerBoundsAt(model, slab, pointAt(f, u), s));
     return Array.from({ length: n }, (_, k) => {
       const bottom = us.map((u, i) => ({ x: u, y: bounds[i]?.[k] ?? 0 }));
@@ -89,8 +97,9 @@ export function slopedSlabSilhouette(
   const s = slabDrainSurface(model, slab);
   if (!s) return null;
   const lv = slabLevels(model, slab);
-  const faces = s.faces.map((fc) => {
-    const pts = fc.poly.map((p) => ({ u: toFrame(f, p).u, z: lv.top + evalLin(fc.lin, p) }));
+  const level = levelThickness(model, slab);
+  const faces = layerFaces(model, slab, s).map((fc) => {
+    const pts = fc.poly.map((p) => ({ u: toFrame(f, p).u, z: lv.top + raiseOf(evalLin(fc.lin, p), level) }));
     // Průmět konvexní rovinné plochy i s deskou pod ní = konvexní obal bodů povrchu a jejich patek.
     return hull(
       pts.flatMap((p) => [

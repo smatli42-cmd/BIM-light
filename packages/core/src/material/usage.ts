@@ -16,8 +16,9 @@ export interface MaterialUsage {
   readonly types: number;
 }
 
-/** Materiál oplechování koruny stěny (STAV-plocha-strecha P2). */
-const copingOf = (e: Model['elements'][string]) => (e.category === 'wall' ? e.coping?.materialId : undefined);
+/** Materiál oplechování koruny stěny (STAV-plocha-strecha P2) a kačírkového pásu desky (P4). */
+const copingOf = (e: Model['elements'][string]) =>
+  e.category === 'wall' ? e.coping?.materialId : e.category === 'slab' ? e.edgeStrip?.materialId : undefined;
 
 export function materialUsage(model: Model, materialId: Id): MaterialUsage {
   const holders = materialHolders(model, materialId);

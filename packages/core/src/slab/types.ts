@@ -5,7 +5,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { ElementBase, LibraryRef } from '../model/types.ts';
-import type { SlabDrainage } from '../flat-roof/types.ts';
+import type { EdgeStrip, SlabDrainage } from '../flat-roof/types.ts';
 
 /**
  * Funkce desky: nosná deska (strop, základová deska), skladba podlahy, strop podkroví (napojí se na střechu),
@@ -90,6 +90,8 @@ export interface Slab extends ElementBase {
   readonly roofJoin?: SlabRoofJoin;
   /** Spád ploché střechy (funkce `roof`, plocha-strecha P1); tvar spádové vrstvy v `flat-roof/`. */
   readonly drainage?: SlabDrainage;
+  /** Kačírkový pás u okraje zelené střechy (plocha-strecha P4, Rozhodl Code P4 4). */
+  readonly edgeStrip?: EdgeStrip;
 }
 
 /** Typ desky: skladba (sdílená se stěnami a střechami, koncepce rozhraní 11a) + značka. */

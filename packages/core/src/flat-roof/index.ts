@@ -20,3 +20,6 @@ export {
   type DrainageCheckKind,
   type DrainageIssue,
 } from './check.ts';
+export { FLAT_ROOF_LIBRARY, FLAT_ROOF_LIBRARY_ID, type FlatRoofTemplate } from './library.ts';
+export { slabCompositionText, slabLayerRanges, type LayerRange } from './layer-ranges.ts';
+export { edgeStripAreas } from './edge-strip.ts';

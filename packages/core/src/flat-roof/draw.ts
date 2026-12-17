@@ -10,6 +10,7 @@ import type { Slab } from '../slab/types.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
 import { creases, slopeArrows, type SlopeArrow } from './creases.ts';
 import { drainDiameter, drainLabel } from './check.ts';
+import { drawEdgeStrip } from './draw-edge-strip.ts';
 import { drawScuppers } from './draw-scupper.ts';
 import { slabDrainSurface, slabDrains } from './slab.ts';
 
@@ -91,7 +92,7 @@ export function drawDrainage(
   scale: number,
   textMm: number,
 ): Primitive[] {
-  const out: Primitive[] = [];
+  const out: Primitive[] = drawEdgeStrip(model, s, g);
   const drains = g.item('slab.drains');
   if (drains) {
     slabDrains(model, s.id).forEach((d, i) => {

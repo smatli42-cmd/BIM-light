@@ -69,7 +69,7 @@ function drainageDelta(model: Model, s: Slab): number {
   const min = s.slabFunction === 'roof' ? s.drainage?.minThickness : undefined;
   if (min === undefined) return 0;
   const t = model.slabTypes[s.typeId];
-  const layer = t && model.compositions[t.compositionId]?.layers.find((l) => l.variable === true);
+  const layer = t && model.compositions[t.compositionId]?.layers.find((l) => l.variable === 'slope');
   return layer ? min - layer.thickness : 0;
 }
 

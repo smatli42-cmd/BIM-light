@@ -335,6 +335,9 @@ const STEPS: Migrations = {
     const display = data['display'] as DisplaySettings | undefined;
     return display ? { ...data, display: { ...display, schemaVersion: 16 } } : data;
   },
+  // 118 → 119 (vývojová fáze, bez převodu): plochá střecha P4 – `WallLayer.variable` je 'slope' | 'level'
+  // (spádová / vyrovnávací vrstva) místo ano/ne; deska má volitelný kačírkový pás `Slab.edgeStrip`.
+  118: (data) => data,
 };
 
 /**

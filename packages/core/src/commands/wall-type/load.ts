@@ -10,7 +10,7 @@ import { defineCommand, fail } from '../types.ts';
 import { freeTypeName, putValidType } from './shared.ts';
 
 /** Id materiálu z knihovny v projektu; chybí-li, doplní jeho kopii. */
-function ensureMaterial(model: Model, key: string, newId: IdGenerator): { model: Model; id: string } {
+export function ensureMaterial(model: Model, key: string, newId: IdGenerator): { model: Model; id: string } {
   const found = Object.values(model.materials).find(
     (m) => m.source?.libraryId === MATERIAL_LIBRARY_ID && m.source.itemId === key,
   );

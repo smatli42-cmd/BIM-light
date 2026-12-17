@@ -11,10 +11,11 @@ import type { Slab } from '../slab/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { area, centroid, insidePolygon } from './convex.ts';
 import { creases } from './creases.ts';
-import { slabDrainSurface, slabDrains, slabTopAt } from './slab.ts';
+import { levelThickness, slabDrainSurface, slabDrains, slabTopAt } from './slab.ts';
 import { DEFAULT_DRAINAGE_RULES, type Drain, type DrainageRules } from './types.ts';
 
-export type DrainageCheckKind = 'drainCount' | 'drainEdge' | 'drainArea' | 'slope' | 'valley' | 'scupper';
+export type DrainageCheckKind =
+  'drainCount' | 'drainEdge' | 'drainArea' | 'slope' | 'valley' | 'scupper' | 'levelShort';
 
 export interface DrainageIssue {
   readonly kind: DrainageCheckKind;
@@ -167,6 +168,18 @@ function scupperIssues(model: Model, slab: Slab, edges: readonly ParapetEdge[]):
   });
 }
 
+/** Vyrovnávací vrstva nestačí na přírůstek spádu (P4, akceptační list 5): povrch v nejvyšším místě vystoupí. */
+function levelIssues(model: Model, slab: Slab, at: Vec2): DrainageIssue[] {
+  const t = levelThickness(model, slab);
+  const s = t === null ? null : slabDrainSurface(model, slab);
+  if (!s) return [];
+  const top = s.faces.flatMap((f) => f.poly).reduce((b, p) => (s.extraAt(p) > s.extraAt(b) ? p : b), at);
+  const short = Math.round((s.extraAt(top) - (t ?? 0)) * 10) / 10;
+  if (short <= 0.05) return [];
+  const message = `Vyrovnávací vrstva nestačí – v nejvyšším místě chybí ${String(short).replace('.', ',')} mm`;
+  return [{ kind: 'levelShort', wallIds: [slab.id], at: top, message }];
+}
+
 /** Varování odvodnění jedné střechy (deska s funkcí Střecha a spádem). */
 export function slabDrainageIssues(model: Model, slab: Slab): DrainageIssue[] {
   if (slab.slabFunction !== 'roof' || !slab.drainage || slab.drainage.mode === 'none') return [];
@@ -179,6 +192,7 @@ export function slabDrainageIssues(model: Model, slab: Slab): DrainageIssue[] {
     ...areaIssues(model, slab, drains),
     ...slopeIssues(model, slab, at),
     ...scupperIssues(model, slab, edges),
+    ...levelIssues(model, slab, at),
   ];
 }
 

@@ -41,4 +41,36 @@ export const IZOLACE: readonly LibraryMaterial[] = [
     [0.21, 1100, 1460, 30000],
     { appearanceId: 'povrch.hydroizolace-asfaltova', joinLevelId: 'join-membrane' },
   ),
+  // Ploché střechy P4 (vzory skladeb): fólie, drenáž, terče.
+  lib(
+    'pvc-membrane',
+    'Hydroizolace fólie PVC-P',
+    'Izolace',
+    'hatch.izolace-voda',
+    '#56626d',
+    [0.16, 1350, 960, 20000],
+    { appearanceId: 'povrch.hydroizolace-pvc', joinLevelId: 'join-membrane' },
+  ),
+  lib(
+    'drainage-board',
+    'Drenážní nopová fólie',
+    'Izolace',
+    'hatch.plasty',
+    '#3f4a3a',
+    [null, 60, null, null],
+    {
+      appearanceId: 'povrch.nopova-folie',
+    },
+  ),
+  lib(
+    'pedestals',
+    'Terče rektifikační (vzduchová vrstva)',
+    'Ostatní',
+    'hatch.bez-srafy',
+    '#d6d2c8',
+    [null, null, null, null],
+    {
+      appearanceId: 'povrch.terce',
+    },
+  ),
 ];

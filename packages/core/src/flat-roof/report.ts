@@ -8,24 +8,38 @@ import type { Slab } from '../slab/types.ts';
 import { area, evalLin } from './convex.ts';
 import { drainDiameter, drainLabel, slabScuppers } from './check.ts';
 import { creases, slopeArrows } from './creases.ts';
-import { drainageMinThickness, slabDrainSurface, slabDrains, slabLayerStack } from './slab.ts';
-import type { DrainSurface } from './surface.ts';
+import {
+  drainageMinThickness,
+  levelThickness,
+  raiseOf,
+  slabDrainSurface,
+  slabDrains,
+  slabLayerStack,
+} from './slab.ts';
+import { edgeStripAreas } from './edge-strip.ts';
+import { levelReport } from './level-report.ts';
+import type { SurfaceFace } from './surface.ts';
 
-/** Integrál přírůstku přes plochy (mm³): vějíř trojúhelníků, v každém průměr hodnot ve vrcholech. */
-function extraVolume(s: DrainSurface): number {
-  return s.faces.reduce((sum, f) => {
+/**
+ * Integrál přírůstku přes plochy (mm³): vějíř trojúhelníků, v každém průměr hodnot ve vrcholech. S `cap`
+ * integrál min(přírůstek, cap) – plochy musí být rozdělené v čáře přírůstek = cap (`layerFaces`).
+ */
+function extraVolume(faces: readonly SurfaceFace[], cap = Infinity): number {
+  return faces.reduce((sum, f) => {
+    const at = (p: Vec2) => Math.min(cap, evalLin(f.lin, p));
     const [o, ...rest] = f.poly as Vec2[];
     if (!o) return sum;
     for (let i = 0; i + 1 < rest.length; i++) {
       const [b, c] = [rest[i] as Vec2, rest[i + 1] as Vec2];
       const a = Math.abs(area([o, b, c]));
-      sum += (a * (evalLin(f.lin, o) + evalLin(f.lin, b) + evalLin(f.lin, c))) / 3;
+      sum += (a * (at(o) + at(b) + at(c))) / 3;
     }
     return sum;
   }, 0);
 }
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
+const m3 = (mm3: number) => Math.round((mm3 / 1e9) * 1000) / 1000;
 const pt = (p: Vec2) => ({ x: r1(p.x), y: r1(p.y) });
 
 /** Proč deska spád nemá (null = má). */
@@ -70,11 +84,15 @@ export function drainageReport(model: Model, slab: Slab) {
     })),
     /** Horní líc nad ±0,000: nejnižší (u vpusti) a nejvyšší bod (mm). */
     lowest: r1(lv.top),
-    highest: r1(lv.top + maxExtra),
+    highest: r1(lv.top + raiseOf(maxExtra, levelThickness(model, slab))),
     /** Tloušťka spádové vrstvy: nejmenší a největší (mm); objem v m³. */
     minThickness: min,
     maxThickness: min === null ? null : r1(min + maxExtra),
-    volume: min === null ? 0 : Math.round(((plan * min + (s ? extraVolume(s) : 0)) / 1e9) * 1000) / 1000,
+    volume: min === null ? 0 : m3(plan * min + (s ? extraVolume(s.faces) : 0)),
+    /** Vyrovnávací vrstva (P4): tloušťky, objem, kolik chybí; proč nepůsobí. */
+    ...levelReport(model, slab, s, maxExtra, (faces, cap) => extraVolume(faces, cap)),
+    /** Kačírkový pás (P4): šířka, materiál, plocha pásu a vegetace (m²). */
+    edgeStrip: edgeStripAreas(slab),
     ridges: s
       ? creases(s, slab.outline)
           .filter((c) => c.kind === 'ridge')

@@ -24,6 +24,8 @@ import { DRAIN_TYPE_COMMANDS, drainTypeOf } from './drain-types.ts';
 import { slabAddDrainageLine, slabRemoveDrainageLine } from './lines.ts';
 import { projectSetDrainageRules } from './rules.ts';
 import { scupperPlace } from './scupper.ts';
+import { slabSetEdgeStrip } from './edge-strip.ts';
+import { slabTypeLoad } from './library.ts';
 
 const IDS = { type: 'array', items: S.id, minItems: 1 } as JsonSchema;
 
@@ -183,4 +185,6 @@ export const FLAT_ROOF_COMMANDS = [
   slabRemoveDrainageLine,
   scupperPlace,
   projectSetDrainageRules,
+  slabTypeLoad,
+  slabSetEdgeStrip,
 ] as const;

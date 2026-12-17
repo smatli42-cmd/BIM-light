@@ -79,4 +79,16 @@ export const SLAB_ITEMS = [
     line: 'projection',
     defaults: ALWAYS,
   },
+  {
+    key: 'slab.edgeStrip',
+    kind: 'slab',
+    group: 'Desky',
+    label: 'Kačírkový pás',
+    description:
+      'Půdorys: pás u okraje zelené střechy (navrh-plocha-strecha P4) – šrafa materiálu pásu a jeho vnitřní ' +
+      'hranice čarou.',
+    views: ['plan'],
+    line: 'projection',
+    defaults: ALWAYS,
+  },
 ] as const satisfies readonly DrawItem[];

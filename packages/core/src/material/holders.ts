@@ -74,8 +74,14 @@ const HOLDERS: Holders = {
       ? { ...t, materials: Object.fromEntries(entries) }
       : t;
   },
-  // Oplechování koruny stěny (atika, STAV-plocha-strecha P2); ostatní prvky drží materiál přes typ.
-  elements: (e, f) => (e.category === 'wall' && e.coping ? keep(e, { coping: one(e.coping, f) }) : e),
+  // Oplechování koruny stěny (atika, STAV-plocha-strecha P2) a kačírkový pás desky (P4); ostatní prvky
+  // drží materiál přes typ.
+  elements: (e, f) =>
+    e.category === 'wall' && e.coping
+      ? keep(e, { coping: one(e.coping, f) })
+      : e.category === 'slab' && e.edgeStrip
+        ? keep(e, { edgeStrip: one(e.edgeStrip, f) })
+        : e,
 };
 
 /** Materiály rolí a dílců skříně i těla typu skříně (knihovna skříní). */

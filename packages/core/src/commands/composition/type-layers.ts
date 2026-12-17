@@ -13,8 +13,10 @@ import {
   LAYER_FIELDS,
   LAYER_SCHEMA,
   normalizeRefLines,
+  patchLayer,
   toLayer,
   type LayerInput,
+  type LayerPatch,
 } from '../wall-type/shared.ts';
 
 const INDEX: JsonSchema = { type: 'integer', minimum: 0, description: 'pořadí vrstvy odspodu (0 = spodní)' };
@@ -51,7 +53,7 @@ export interface LayerTarget {
 }
 
 const { extendTop: _t, extendBottom: _b, ...FIELDS } = LAYER_FIELDS;
-type LayerFields = Partial<Pick<WallLayer, 'materialId' | 'thickness' | 'function' | 'variable'>>;
+type LayerFields = Pick<LayerPatch, 'materialId' | 'thickness' | 'function' | 'variable'>;
 
 const put = (t: LayerTarget, m: Model, typeId: Id, layers: readonly WallLayer[]) =>
   putCompositionLayers(m, t.compositionOf(m, typeId), layers);
@@ -118,23 +120,15 @@ function moveUpdate(t: LayerTarget) {
     label: `Upravit vrstvu ${t.noun}`,
     description:
       `Změní jednu vrstvu skladby typu ${t.noun} (jen zadané): materiál, tloušťka (mm), funkce, variable = ` +
-      `proměnná (u desky spádová) vrstva, jen jedna ve skladbě. ${t.effect} ` +
+      `slope spádová / level vyrovnávací (terče, horní líc vodorovný) / none, každý druh jen jednou. ${t.effect} ` +
       'Změna platí pro všechny typy se stejnou skladbou.',
     group: t.group,
     params: S.object({ typeId: S.id, layerIndex: INDEX, ...FIELDS }, ['typeId', 'layerIndex']),
     run(model, { typeId, layerIndex, ...fields }) {
       const layers = layersOf(model, typeId);
-      const next = { ...layerAt(layers, layerIndex), ...fields };
-      // Proměnná (spádová) vrstva je ve skladbě jen jedna (plocha-strecha P1): ostatním se příznak sejme.
-      const plain = ({ variable: _v, ...l }: (typeof layers)[number]) => l;
-      return {
-        model: put(
-          t,
-          model,
-          typeId,
-          layers.map((l, i) => (i === layerIndex ? next : fields.variable ? plain(l) : l)),
-        ),
-      };
+      layerAt(layers, layerIndex);
+      // Spádová i vyrovnávací vrstva je ve skladbě jen jedna (plocha-strecha P1, P4).
+      return { model: put(t, model, typeId, patchLayer(layers, layerIndex, fields)) };
     },
   });
   return [move, update] as const;

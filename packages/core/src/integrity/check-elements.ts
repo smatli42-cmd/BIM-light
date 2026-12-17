@@ -77,6 +77,7 @@ function checkElement(r: Report, o: Owner, el: Element): void {
       e.link?.wallIds.forEach((id, k) => r.element(o, `edges[${i}].link.wallIds[${k}]`, req(id), 'wall')),
     );
     r.element(o, 'roofJoin.roofId', el.roofJoin?.roofId, 'roof');
+    r.ref(o, 'edgeStrip.materialId', 'materials', el.edgeStrip?.materialId);
   } else if (el.category === 'roof') {
     r.ref(o, 'typeId', 'roofTypes', req(el.typeId));
     r.element(o, 'joinRoof.roofId', el.joinRoof?.roofId, 'roof');

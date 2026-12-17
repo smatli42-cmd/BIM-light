@@ -22,6 +22,9 @@ export const MATERIALY: readonly Appearance[] = [
   m('xps', 'Tepelná izolace XPS', '#b9d6e8', null),
   m('drevovlaknita-izolace', 'Dřevovláknitá izolace', '#b99868', null),
   m('hydroizolace-asfaltova', 'Hydroizolace asfaltová', '#3b3b3b', null),
+  m('hydroizolace-pvc', 'Hydroizolace fólie PVC-P', '#56626d', null),
+  m('nopova-folie', 'Drenážní nopová fólie', '#3f4a3a', null),
+  m('terce', 'Terče rektifikační', '#d6d2c8', null),
   m('pojistna-hydroizolace', 'Pojistná hydroizolace', '#3f6f8f', null),
   m('parozabrana', 'Parozábrana', '#8a6fa8', null),
   m('krokve-izolace', 'Krokve s tepelnou izolací', '#d4b85a', null),
@@ -52,6 +55,7 @@ export const MATERIALY: readonly Appearance[] = [
   m('zrcadlo', 'Zrcadlo', '#c9d3d8', null),
   m('sterk-zasyp', 'Štěrk – zásyp', '#9c9483', null),
   m('zemina', 'Zemina', '#7a6045', null),
+  m('substrat', 'Substrát vegetační', '#5f6b3a', null),
   m('kamen-prirodni', 'Kámen přírodní', '#9a948a', null),
   // Úpravy povrchů (knihovna úprav): malby, stěrky, obklad, dlažba, sokl, podhledy.
   m('malba-bila', 'Malba bílá', '#f3f1ea', null),

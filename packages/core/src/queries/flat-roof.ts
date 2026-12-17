@@ -2,6 +2,7 @@
 import { S } from '../commands/schema.ts';
 import { slabOf } from '../commands/slab/shared.ts';
 import { checkDrainage, slabDrainageIssues, type DrainageIssue } from '../flat-roof/check.ts';
+import { FLAT_ROOF_LIBRARY } from '../flat-roof/library.ts';
 import { drainageReport } from '../flat-roof/report.ts';
 import { defineQuery } from './types.ts';
 
@@ -40,5 +41,23 @@ export const drainTypeList = defineQuery<Record<string, never>, unknown>({
     Object.values(m.drainTypes).map((t) => ({
       ...t,
       count: Object.values(m.drains).filter((d) => d.typeId === t.id).length,
+    })),
+});
+
+export const slabTypeLibrary = defineQuery<Record<string, never>, unknown>({
+  name: 'slabType.library',
+  label: 'Vzory skladeb ploché střechy',
+  description:
+    'Vzory skladeb ploché střechy (plocha-strecha P4): klíč (pro slabType.load), název, vrstvy odspodu (klíč ' +
+    'materiálu, tloušťka, funkce, variable slope = spádová / level = vyrovnávací) a zda je vzor už v projektu.',
+  group: 'Plochá střecha',
+  params: S.object({}, []),
+  run: (m) =>
+    FLAT_ROOF_LIBRARY.map((t) => ({
+      key: t.key,
+      name: t.name,
+      mark: t.mark,
+      layers: t.layers,
+      inProject: Object.values(m.slabTypes).some((x) => x.source?.itemId === t.key),
     })),
 });

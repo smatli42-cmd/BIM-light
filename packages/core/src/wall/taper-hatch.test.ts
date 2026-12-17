@@ -15,7 +15,7 @@ function hatches(type: string, start: number, end: number, variableInsulation = 
   if (variableInsulation) {
     const layers = f.model.wallTypes[typeId]!.bands[0]!.layers;
     const i = layers.findIndex((l) => l.function === 'insulation');
-    f.run('wallType.updateLayer', { typeId, layerIndex: i, variable: true });
+    f.run('wallType.updateLayer', { typeId, layerIndex: i, variable: 'slope' });
   }
   f.line({ x: 0, y: 0 }, { x: 6000, y: 0 }, { typeId, thicknessStart: start, thicknessEnd: end });
   return drawView(f.model, f.viewId).primitives.filter((p): p is HatchP => p.kind === 'hatch');

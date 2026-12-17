@@ -9,6 +9,8 @@ import type { WallLayer } from '../wall-type/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import type { Wall } from '../wall/types.ts';
 import { tagCross } from './cross.ts';
+import { rangeText, slabLayerRanges, type LayerRange } from '../flat-roof/layer-ranges.ts';
+import type { Slab } from '../slab/types.ts';
 import type { OverhangRafter } from '../roof-overhang/zone.ts';
 import { normalizeLeader, onPerpendicular } from './leader.ts';
 import type { CompositionTag, CompositionTagOptions } from './types.ts';
@@ -19,6 +21,8 @@ export interface TagLayer {
   readonly materialId: string;
   readonly material: string;
   readonly thickness: number;
+  /** Rozsah tloušťky proměnné vrstvy desky se spádem (plocha-strecha P4); chybí = stálá tloušťka. */
+  readonly range?: LayerRange;
 }
 
 function wallLayers(model: Model, wall: Wall, z: number): readonly WallLayer[] {
@@ -43,6 +47,7 @@ export function tagLayers(
   let title: string;
   let mark: string;
   const names = new Map<WallLayer, string>();
+  const ranges = new Map<WallLayer, LayerRange>();
   if (el.category === 'wall') {
     const t = model.wallTypes[el.typeId];
     raw = wallLayers(model, el as Wall, z);
@@ -55,6 +60,7 @@ export function tagLayers(
     // Střecha nad napojeným stropem: jen zbylé vrstvy (start = první vrstva v místě, slab-roof/zone.ts).
     // V přesahu střechy je vrstva „jen krokve“ dřevem krokví (roof-overhang/zone.ts).
     raw = comp ? swapRafters(model, comp.layers, rafters, names).slice(start).reverse() : [];
+    if (el.category === 'slab' && comp) varyingRanges(model, el, comp.layers, raw, ranges);
     title = t?.name ?? '';
     mark = t?.mark ?? '';
   } else return null;
@@ -64,8 +70,24 @@ export function tagLayers(
     materialId: l.materialId,
     material: names.get(l) ?? model.materials[l.materialId]?.name ?? l.materialId,
     thickness: l.thickness,
+    ...(ranges.get(l) && { range: ranges.get(l) as LayerRange }),
   }));
   return { title, mark, layers };
+}
+
+/** Rozsahy proměnných vrstev desky se spádem; vrstvy `raw` jsou tytéž objekty jako ve skladbě. */
+function varyingRanges(
+  model: Model,
+  slab: Slab,
+  layers: readonly WallLayer[],
+  raw: readonly WallLayer[],
+  out: Map<WallLayer, LayerRange>,
+): void {
+  const r = slabLayerRanges(model, slab);
+  layers.forEach((l, i) => {
+    const x = r[i];
+    if (x && x[0] !== x[1] && raw.includes(l)) out.set(l, x);
+  });
 }
 
 /** Vrstvy „jen krokve“ v přesahu: materiál krokví a název (okap „Krokve – Dřevo“, štít krajní krokev). */
@@ -101,7 +123,7 @@ export function tagLines(
     ...head,
     ...c.layers.map(
       (l, i) =>
-        `${o.numbered ? `${i + 1}. ` : ''}${l.material}${o.thickness ? ` tl. ${mm(l.thickness)} mm` : ''}`,
+        `${o.numbered ? `${i + 1}. ` : ''}${l.material}${o.thickness ? ` tl. ${l.range ? rangeText(l.range) : mm(l.thickness)} mm` : ''}`,
     ),
   ];
 }

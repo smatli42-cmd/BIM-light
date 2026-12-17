@@ -11,6 +11,17 @@ export type DrainageMode = 'drains' | 'plane' | 'none';
 export const DRAINAGE_MODES: readonly DrainageMode[] = ['drains', 'plane', 'none'];
 
 /** Spád desky ploché střechy (uloženo v desce). */
+/**
+ * Pás u okraje střechy (plocha-strecha P4): kačírek kolem zelené střechy jako odvozená zóna – obrys desky
+ * odsazený dovnitř o šířku; vegetace je zbytek plochy (Rozhodl Code P4 4).
+ */
+export interface EdgeStrip {
+  /** Šířka pásu od okraje desky (mm, > 0). */
+  readonly width: number;
+  /** Materiál pásu (výchozí kačírek). */
+  readonly materialId: Id;
+}
+
 export interface SlabDrainage {
   readonly mode: DrainageMode;
   /** Spád hlavních ploch v % (výchozí 2 %). */
