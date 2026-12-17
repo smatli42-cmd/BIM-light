@@ -12,7 +12,7 @@ import { Dropdown } from '../kit/Dropdown.tsx';
 import { MenuHead, MenuItem, MenuSep } from '../kit/Menu.tsx';
 import { useSession } from '../use-session.ts';
 import { ScaleSelect } from '../ScaleSelect.tsx';
-import { fitTabs, shareWidths } from './fit-tabs.ts';
+import { fitTabs, stripShares } from './fit-tabs.ts';
 import { TAB_KINDS, tabGroups, type TabGroup } from './tab-groups.ts';
 import { TabMark, tabIcon, tabLabel } from './WindowTabs.tsx';
 
@@ -42,7 +42,7 @@ function useWidth(ref: { current: HTMLElement | null }): number {
   return w;
 }
 
-function Tab(p: { s: Session; g: TabGroup; t: ViewTab; width: number }) {
+function Tab(p: { s: Session; g: TabGroup; t: ViewTab; width: number; natural: number }) {
   const { s, g, t } = p;
   const label = tabLabel(s, t);
   const open = sameTab(t, g.current);
@@ -51,7 +51,9 @@ function Tab(p: { s: Session; g: TabGroup; t: ViewTab; width: number }) {
   return (
     <div
       class={`lt-tab${cls}`}
-      style={{ width: `${p.width}px` }}
+      // Nezužovanou záložku měří prohlížeč sám – změřené písmo se může lišit od vykresleného a krátký
+      // název by se zbytečně zkrátil (snímek 11). Pevnou šířku dostane jen záložka, která se zužuje.
+      style={p.width < p.natural - 0.5 ? { width: `${p.width}px` } : undefined}
       title={working ? `${label} · pracovní okno` : label}
     >
       <button
@@ -161,13 +163,13 @@ export function TabStrip({ s }: { s: Session }) {
   const mark = (t: ViewTab) => (t.kind === 'plan' && s.model.views[t.id]?.saved ? 1.6 * r : 0);
   const textWidth = textMeter();
   const naturals = groups.map((g) => g.tabs.map((t) => textWidth(tabLabel(s, t)) + 4.8 * r + 2 + mark(t)));
-  const needs = naturals.map((n) => n.reduce((a, w) => a + Math.min(w, 19 * r) + gap, 0));
-  const shares = shareWidths(needs, width - (groups.length - 1) * (1.2 * r + 2));
-  const fits = groups.map((g, i) => {
-    const active = g.tabs.findIndex((t) => sameTab(t, g.current));
-    const natural = naturals[i] ?? [];
-    return fitTabs({ natural, active, avail: shares[i] ?? 0, min: 10.5 * r, cap: 19 * r, gap });
-  });
+  const strip = groups.map((g, i) => ({
+    natural: naturals[i] ?? [],
+    active: g.tabs.findIndex((t) => sameTab(t, g.current)),
+  }));
+  const size = { min: 10.5 * r, cap: 19 * r, gap };
+  const shares = stripShares(strip, { ...size, total: width - (groups.length - 1) * (1.2 * r + 2) });
+  const fits = strip.map((g, i) => fitTabs({ ...g, ...size, avail: shares[i] ?? 0 }));
   const hidden = groups.reduce((n, g, i) => n + g.tabs.length - (fits[i]?.shown.length ?? 0), 0);
   const focused = groups.find((g) => g.focused);
   return (
@@ -179,7 +181,9 @@ export function TabStrip({ s }: { s: Session }) {
             <div class="lt-group" role="tablist" data-testid={`window-tabs${g.suffix}`} key={g.key}>
               {(fits[i]?.shown ?? []).map((k, j) => {
                 const t = g.tabs[k];
-                return t ? <Tab key={tabKey(t)} s={s} g={g} t={t} width={fits[i]?.widths[j] ?? 0} /> : null;
+                const w = fits[i]?.widths[j] ?? 0;
+                const nat = naturals[i]?.[k] ?? w;
+                return t ? <Tab key={tabKey(t)} s={s} g={g} t={t} width={w} natural={nat} /> : null;
               })}
             </div>
           </>

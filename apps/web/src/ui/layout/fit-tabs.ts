@@ -60,3 +60,30 @@ export function shareWidths(needs: readonly number[], total: number): number[] {
     open = open.filter((i) => !small.includes(i));
   }
 }
+
+export interface StripGroup {
+  readonly natural: readonly number[];
+  readonly active: number;
+}
+
+/**
+ * Místo pro každé okno v liště: šířku dostává záložka, ne okno (připomínka uživatele k R2, snímek 11).
+ * Jeden společný strop pro všechny záložky všech oken – zkracují se nejdřív nejdelší názvy, krátký se
+ * nezkrátí, dokud je jinde rezerva. Nevejde-li se ani na nejmenší šířku, dělí se lišta mezi okna
+ * (shareWidths) a co přebývá, jde do „+N“.
+ */
+export function stripShares(
+  groups: readonly StripGroup[],
+  p: { total: number; min: number; cap: number; gap: number },
+): number[] {
+  const width = (g: StripGroup, i: number, cap: number) => {
+    const n = Math.min(g.natural[i] ?? 0, p.cap);
+    return i === g.active ? n : Math.min(n, cap);
+  };
+  const sums = (cap: number) =>
+    groups.map((g) => g.natural.reduce((a, _, i) => a + width(g, i, cap) + p.gap, 0));
+  const total = (cap: number) => sums(cap).reduce((a, b) => a + b, 0);
+  let cap = p.cap;
+  while (cap > p.min && total(cap) > p.total) cap = Math.max(p.min, cap - 2);
+  return total(cap) <= p.total ? sums(cap) : shareWidths(sums(p.cap), p.total);
+}

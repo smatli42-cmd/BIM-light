@@ -61,6 +61,32 @@ test(`${T}: 12 záložek – každá jeden rámeček s ×, otevřená jasně ozn
   await expect(page.locator('.lt-tab.on')).toContainText('Řez A');
 });
 
+test(`${T}: šířku dostává záložka, ne okno – krátký název se nezkrátí, zkracují se nejdřív nejdelší`, async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 900 });
+  await page.goto('./?ukazka=dum&flags=rozhrani-lista');
+  await page.waitForFunction(() => !!window.__bim);
+  // Písmo vykreslené o kus šíř, než ho změří plátno (jiné písmo / škálování Windows u uživatele, snímek 11).
+  await page.addStyleTag({ content: '.lt-name { letter-spacing: 0.08em; }' });
+  for (const id of OPEN.slice(0, 7)) await page.getByTestId(id).click();
+  await page.getByTestId('open-storey-2.NP').click();
+  await page.getByTestId('open-storey-1.PP').click();
+  await page.getByTestId('tab-Řez D – schodiště').click();
+  const info = await page.locator('.lt-tab').evaluateAll((els) =>
+    els.map((e) => {
+      const span = e.querySelector('.lt-name')!;
+      return { name: span.textContent ?? '', cut: span.scrollWidth > span.clientWidth + 0.5 };
+    }),
+  );
+  expect(info.length).toBeGreaterThanOrEqual(10);
+  for (const t of info) {
+    if (t.name.length <= 6) expect(t.cut, `krátký název ${t.name}`).toBe(false);
+    // Je-li zkrácená tahle, musí být zkrácené i všechny delší.
+    if (t.cut) for (const o of info) if (o.name.length > t.name.length + 2) expect(o.cut, o.name).toBe(true);
+  }
+});
+
 test(`${T}: záhlaví pohledu odpadá (plné praporky, druhý přepínač stylu, Okótovat…), měřítko v liště záložek`, async ({
   page,
 }) => {

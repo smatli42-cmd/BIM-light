@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitTabs, shareWidths } from './fit-tabs.ts';
+import { fitTabs, shareWidths, stripShares } from './fit-tabs.ts';
 
 const base = { min: 126, cap: 230, gap: 4 };
 
@@ -34,5 +34,29 @@ describe('navrh-revize-rozhrani / R2: záložky přes celé okno', () => {
     expect(shareWidths([100, 2000], 1000)).toEqual([100, 900]);
     expect(shareWidths([2000, 2000], 1000)).toEqual([500, 500]);
     expect(shareWidths([100, 200], 1000)).toEqual([100, 200]);
+  });
+});
+
+describe('navrh-revize-rozhrani / R2 (připomínka, snímek 11): šířku dostává záložka, ne okno', () => {
+  it('okno s krátkými názvy nedostane méně, než potřebuje – zkracují se nejdelší ve druhém okně', () => {
+    const groups = [
+      { natural: [90, 90, 90], active: 0 },
+      { natural: [300, 300, 300], active: 0 },
+    ];
+    const total = 3 * 94 + 230 + 2 * 180 + 3 * 4;
+    const shares = stripShares(groups, { ...base, total });
+    expect(shares[0]).toBe(3 * 94);
+    const fit = fitTabs({ ...groups[1]!, ...base, avail: shares[1]! });
+    expect(fit.shown).toEqual([0, 1, 2]);
+    expect(Math.min(...fit.widths)).toBeGreaterThanOrEqual(126);
+  });
+  it('nevejde-li se nic ani na nejmenší šířku, dělí se lišta mezi okna jako dřív', () => {
+    const groups = [
+      { natural: Array(10).fill(200), active: 0 },
+      { natural: [100], active: 0 },
+    ];
+    const shares = stripShares(groups, { ...base, total: 800 });
+    expect(shares[1]).toBe(104);
+    expect(shares[0]).toBeCloseTo(696);
   });
 });
