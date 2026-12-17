@@ -69,3 +69,12 @@ test(`${T}: Editor 2D má paletu se skupinami Kreslit, Popsat a Upravit`, async 
   await page.getByTestId('editor2d-tool-draftLine').click();
   await expect(page.getByTestId('editor2d-tool-draftLine')).toHaveAttribute('aria-pressed', 'true');
 });
+
+test(`${T}: sloučená Kóta ukáže zapnutou kótu 2D z nabídky a klik ji nepřepne`, async ({ page }) => {
+  await start(page, 1366, 650);
+  await page.getByTestId('pal-dim').click();
+  await page.getByTestId('tool-draftDimAligned').click();
+  await expect(page.getByTestId('pal-dim')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('pal-dim').click();
+  await expect(page.getByTestId('tool-draftDimAligned')).toHaveAttribute('aria-pressed', 'true');
+});

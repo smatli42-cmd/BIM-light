@@ -65,28 +65,30 @@ function FamilyMenu(p: {
   return (
     <>
       <MenuHead>{p.name}</MenuHead>
-      {p.list.flatMap((x) => x.menu ?? [x]).map((x) => {
-        const t = p.tools.get(x.id);
-        return (
-          t && (
-            <MenuItem
-              key={x.id}
-              testid={x.id}
-              icon={t.icon}
-              label={x.label}
-              shortcut={t.key}
-              title={t.hint}
-              pressed={t.pressed}
-              disabled={!!t.disabled}
-              onClick={(e) => {
-                p.close();
-                // Nástroj zapnul už klik na ikonu; volba v nabídce ho nesmí zase vypnout.
-                if (!(x.id === p.arm && t.pressed)) t.run(e);
-              }}
-            />
-          )
-        );
-      })}
+      {p.list
+        .flatMap((x) => x.menu ?? [x])
+        .map((x) => {
+          const t = p.tools.get(x.id);
+          return (
+            t && (
+              <MenuItem
+                key={x.id}
+                testid={x.id}
+                icon={t.icon}
+                label={x.label}
+                shortcut={t.key}
+                title={t.hint}
+                pressed={t.pressed}
+                disabled={!!t.disabled}
+                onClick={(e) => {
+                  p.close();
+                  // Nástroj zapnul už klik na ikonu; volba v nabídce ho nesmí zase vypnout.
+                  if (!(x.id === p.arm && t.pressed)) t.run(e);
+                }}
+              />
+            )
+          );
+        })}
     </>
   );
 }
@@ -103,7 +105,9 @@ function Family(p: {
   arm?: string | undefined;
 }) {
   const { tools, list } = p;
-  const on = list.find((x) => !tools.get(x.id)?.state && tools.get(x.id)?.pressed);
+  const on = list
+    .flatMap((x) => x.menu ?? [x])
+    .find((x) => !tools.get(x.id)?.state && tools.get(x.id)?.pressed);
   const icon = tools.get(on?.id ?? list[0]?.id ?? '')?.icon ?? 'select';
   const arm = p.arm ? tools.get(p.arm) : undefined;
   return (
