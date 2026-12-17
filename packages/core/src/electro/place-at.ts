@@ -37,14 +37,16 @@ export interface PlaceOptions {
 
 const r10 = (v: number) => Math.round(v / 10) * 10;
 
-/** Líc stěny nejbližší bodu: vzdálenost od líce (0 uvnitř těla) a strana. */
+/** Líc stěny nejbližší bodu: vzdálenost od těla stěny (0 uvnitř) a strana. */
 function faceNear(m: Model, w: Wall, p: Vec2) {
   const offset = Math.max(0, Math.min(lengthAt(w.path, p), lengthAt(w.path, w.path.end)));
   const st = stationAt(w.path, offset);
   const o = dot(sub(p, st.point), st.normal);
   const f = wallSection(m, w, undefined, fracAt(w, offset)).faces;
   const [lo, hi] = [Math.min(f.ref, f.opp), Math.max(f.ref, f.opp)];
-  const gap = o < lo ? lo - o : o > hi ? o - hi : 0;
+  // Za koncem stěny se přičte i přesah podél osy (klik v prodloužení stěny není „u líce“).
+  const along = Math.abs(dot(sub(p, st.point), { x: -st.normal.y, y: st.normal.x }));
+  const gap = Math.hypot(o < lo ? lo - o : o > hi ? o - hi : 0, along);
   const side: 'ref' | 'opp' = Math.abs(o - f.ref) <= Math.abs(o - f.opp) ? 'ref' : 'opp';
   return { offset, gap, side, faces: f, st };
 }

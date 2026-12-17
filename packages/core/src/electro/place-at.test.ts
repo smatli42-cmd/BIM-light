@@ -35,6 +35,16 @@ describe('návrh elektro K2 3.3: vkládání na stěnu a strop', () => {
     });
   });
 
+  it('návrh elektro K2 3.3 / 4b: klik v prodloužení stěny za koncem se počítá jako vzdálenost od konce', () => {
+    const f = electroFixture();
+    expect(electroPlaceAt(f.model, f.storeyId, T('socket'), vec(6400, -100))).toEqual({
+      ok: false,
+      hint: 'Klikni na stěnu',
+    });
+    const near = electroPlaceAt(f.model, f.storeyId, T('socket'), vec(6200, -200));
+    expect(near.ok && near.params).toMatchObject({ wallId: f.wallId, offset: 6000, side: 'ref' });
+  });
+
   it('návrh elektro K2 3.3 / 3: stropní typ se do 300 mm přichytí ke středu místnosti, Shift = volný bod', () => {
     const f = electroFixture();
     room(f);

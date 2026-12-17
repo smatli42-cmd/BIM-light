@@ -70,10 +70,24 @@ export class ElectroTool implements Tool {
     return false;
   }
 
+  /** Místo a náhled pro poslední polohu myši; spočítá se jednou na pohyb (overlay i tracker ho sdílí). */
+  private memo: { at: PointerInfo; flip: boolean; model: Model; type: string | null } | null = null;
+  private memoValue: { pl: ElectroPlacement; model: Model | null } | null = null;
+
   private preview(): { pl: ElectroPlacement; model: Model | null } | null {
-    const pl = this.at && this.place(this.at);
-    if (!pl) return null;
-    return { pl, model: pl.ok ? this.s.editor.preview('electro.create', this.params(pl)) : null };
+    const at = this.at;
+    if (!at) return null;
+    const key = { at, flip: this.flip, model: this.s.model, type: electroTypeFor(this.s) };
+    const m = this.memo;
+    if (m && m.at === key.at && m.flip === key.flip && m.model === key.model && m.type === key.type)
+      return this.memoValue;
+    const pl = this.place(at);
+    this.memo = key;
+    this.memoValue = pl && {
+      pl,
+      model: pl.ok ? this.s.editor.preview('electro.create', this.params(pl)) : null,
+    };
+    return this.memoValue;
   }
 
   overlay(): Overlay {
