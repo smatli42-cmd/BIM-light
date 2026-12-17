@@ -122,6 +122,23 @@ function slidingLeaf(c: Ctx, sp: ShapedPanel, v: number): Primitive[] {
   ];
 }
 
+/** Šipka směru posunu u posuvného pole okna. */
+function slideArrow(c: Ctx, sp: ShapedPanel, a: number, b: number, v: number): Primitive[] {
+  const dir = sp.panel.hinge === 'right' ? 1 : -1;
+  const m = (a + b) / 2;
+  const tip = m + dir * Math.min(250, (b - a) / 3);
+  const shaft: XV[] = [
+    [m, v + 60],
+    [tip, v + 60],
+  ];
+  const head: XV[] = [
+    [tip - dir * 60, v + 30],
+    [tip, v + 60],
+    [tip - dir * 60, v + 90],
+  ];
+  return [line(c, shaft, 'šipka posunu'), line(c, head, 'šipka posunu')];
+}
+
 export function panelMarks(
   c: Ctx,
   sp: ShapedPanel,
@@ -149,31 +166,6 @@ export function panelMarks(
     out.push(box(c, a, Math.min(b, a + sash), d0 + 10, d1, 'křídlo', o.sash));
     out.push(box(c, Math.max(a, b - sash), b, d0 + 10, d1, 'křídlo', o.sash));
   }
-  if (slides(op)) {
-    const dir = sp.panel.hinge === 'right' ? 1 : -1;
-    const m = (a + b) / 2;
-    const tip = m + dir * Math.min(250, (b - a) / 3);
-    out.push(
-      line(
-        c,
-        [
-          [m, d1 + 60],
-          [tip, d1 + 60],
-        ],
-        'šipka posunu',
-      ),
-    );
-    out.push(
-      line(
-        c,
-        [
-          [tip - dir * 60, d1 + 30],
-          [tip, d1 + 60],
-          [tip - dir * 60, d1 + 90],
-        ],
-        'šipka posunu',
-      ),
-    );
-  }
+  if (slides(op)) out.push(...slideArrow(c, sp, a, b, d1));
   return out;
 }
