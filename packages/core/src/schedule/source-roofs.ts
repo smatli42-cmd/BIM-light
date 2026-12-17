@@ -73,7 +73,8 @@ export const ROOF_LINES_SOURCE: ScheduleSourceDef = {
 };
 
 /** Výkaz střech (P3): roviny po typech s plochami po zónách a podbitím. */
-export const ROOF_PLANES_SCHEDULE: Omit<ScheduleDef, 'id'> = {
+export const ROOF_PLANES_SCHEDULE: ScheduleDef = {
+  id: 'schedule-roof-planes',
   name: 'Výkaz střech',
   source: 'roof-planes',
   fields: ['mark', 'plane', 'slope', 'area', 'main', 'overhang', 'soffitEave', 'soffitGable'],
@@ -85,7 +86,8 @@ export const ROOF_PLANES_SCHEDULE: Omit<ScheduleDef, 'id'> = {
 };
 
 /** Klempířské prvky (P3): součty délek podle druhu hrany a prvku. */
-export const ROOF_LINES_SCHEDULE: Omit<ScheduleDef, 'id'> = {
+export const ROOF_LINES_SCHEDULE: ScheduleDef = {
+  id: 'schedule-roof-lines',
   name: 'Klempířské prvky',
   source: 'roof-lines',
   fields: ['kind', 'element', 'count', 'length'],

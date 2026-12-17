@@ -81,9 +81,9 @@ describe('STAV-strechy P3: výměry střechy', () => {
   it('STAV-strechy P3 / 1, 3: předvolby výkazu sečtou roviny a hrany po druzích', () => {
     const f = fixture();
     roof(f, { rect, shape: 'gable' });
-    const planes = computeSchedule(f.model, { id: 'p', ...ROOF_PLANES_SCHEDULE });
+    const planes = computeSchedule(f.model, ROOF_PLANES_SCHEDULE);
     expect(planes.rows.filter((r) => r.kind === 'item')).toHaveLength(2);
-    const lines = computeSchedule(f.model, { id: 'l', ...ROOF_LINES_SCHEDULE });
+    const lines = computeSchedule(f.model, ROOF_LINES_SCHEDULE);
     const ridge = lines.rows.find((r) => r.kind === 'item' && r.cells.kind === 'hřeben');
     expect(ridge?.cells.length).toBeCloseTo(11, 2);
   });

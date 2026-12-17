@@ -39,12 +39,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
-    name: 'strechy-p3',
-    description: 'přesah střechy P3: výkaz rovin střech a klempířských prvků (čelní prkno a žlab z příkazu)',
-    owner: 'strechy',
-    until: '2026-12-31',
-  },
-  {
     name: 'rozhrani-editory',
     description: 'revize rozhraní R7: společné záhlaví editorů a panel editoru skříně se skupinami a obrázky',
     owner: 'revize-rozhrani',

@@ -46,7 +46,7 @@ prkna 20 mm rovnoběžně s krokvemi).
 
 Zkus si to ve scéně [přesah střechy](ukazka:presah-strechy).
 
-## Výkaz střech, klempířské prvky, čelní prkno a žlab (zkušebně, `?flags=strechy-p3`)
+## Výkaz střech, klempířské prvky, čelní prkno a žlab
 
 - **Výkaz střech** (Obsah › Výkazy › zdroj *Roviny střech*): u každé roviny celá plocha ve sklonu, **hlavní
   plocha** nad stavbou (po hranici přesahu), **přesah** a plocha podbití okapu a štítu, vše v m².

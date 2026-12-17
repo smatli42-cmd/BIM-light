@@ -1,9 +1,9 @@
-// Testovací scéna – přesah střechy P3 (STAV-strechy P3, přepínač strechy-p3): sedlová střecha 10 × 6 m
+// Testovací scéna – přesah střechy P3 (STAV-strechy P3): sedlová střecha 10 × 6 m
 // a valbová střecha na půdorysu L (nároží a úžlabí), obě typu R1 40° s přesahem 600, podbitím, čelním
-// prknem a půlkruhovým žlabem. Výkaz střech (plochy rovin po zónách) a klempířské prvky (délky hran),
+// prknem a půlkruhovým žlabem. Výchozí výkazy
+// projektu: výkaz střech (plochy rovin po zónách) a klempířské prvky (délky hran),
 // řez okapem sedlové střechy.
 import { vec } from '../geometry/index.ts';
-import { ROOF_LINES_SCHEDULE, ROOF_PLANES_SCHEDULE } from '../schedule/index.ts';
 import type { Sample, SampleContext } from './types.ts';
 
 export const ROOF_P3_SCENE: Sample = {
@@ -12,7 +12,7 @@ export const ROOF_P3_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-17',
   description:
-    'S přepínačem ?flags=strechy-p3. Vlevo sedlová střecha 10 × 6 m, vpravo valba na půdorysu L; obě R1 40°, ' +
+    'Vlevo sedlová střecha 10 × 6 m, vpravo valba na půdorysu L; obě R1 40°, ' +
     'přesah 600, podbití, čelní prkno 24 × 200 a půlkruhový žlab 125 na okapech. Zkus: 1) Obsah → Výkazy → ' +
     '„Výkaz střech“: u každé roviny celá plocha, hlavní plocha nad stavbou, přesah a podbití (m²). ' +
     '2) „Klempířské prvky“: délky okapů (žlab), štítů (závětrná lišta), hřebene, nároží a úžlabí. ' +
@@ -43,8 +43,6 @@ export const ROOF_P3_SCENE: Sample = {
     });
     const styleId = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt')?.id;
     c.run('section.create', { start: vec(5000, -2500), end: vec(5000, 8500), styleId, name: 'Řez okapy' });
-    c.run('schedule.create', { ...ROOF_PLANES_SCHEDULE });
-    c.run('schedule.create', { ...ROOF_LINES_SCHEDULE });
   },
 };
 

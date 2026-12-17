@@ -9,6 +9,8 @@ const LATER: ReadonlySet<string> = new Set([
   'schedule-room-finishes',
   'schedule-roof-windows',
   'schedule-drains',
+  'schedule-roof-planes',
+  'schedule-roof-lines',
 ]);
 
 const v14Schedules = () =>
