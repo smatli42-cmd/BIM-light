@@ -32,11 +32,12 @@ const bodyUses = (
   !!b.profileParts?.some((x) => x.profileId === id) ||
   !!b.slatClads?.some((x) => x.profileId === id);
 
-/** Skříně a typy skříní, které profil `id` používají (hláška při mazání, dotaz profile.list › usedBy). */
+/** Skříně, typy skříní a styly čel (A3c), které profil `id` používají (hláška při mazání, dotaz profile.list › usedBy). */
 export function profileUsers(m: Model, id: string): string[] {
   return [
     ...Object.values(m.cabinets).filter((c) => bodyUses(c, id)),
     ...Object.values(m.cabinetTypes).filter((t) => bodyUses(t.body, id)),
+    ...Object.values(m.frontStyles).filter((s) => s.kind === 'frame' && s.profileId === id),
   ].map((c) => c.id);
 }
 

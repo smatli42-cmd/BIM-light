@@ -95,7 +95,7 @@ export function frontStyleMaterialIds(model: Model | undefined, c: Cabinet): Id[
 }
 
 /** Počet polí čel skříně (přihrádky i nezávislá čela), která styl používají. */
-export function styleUsers(c: Cabinet, styleId: Id): number {
+export function frontStyleFieldCount(c: Pick<Cabinet, 'spaces' | 'fronts'>, styleId: Id): number {
   const count = (n: unknown): number => {
     const x = n as { kind?: string; styleId?: Id; children?: readonly unknown[] };
     if (x.kind === 'panel') return x.styleId === styleId ? 1 : 0;

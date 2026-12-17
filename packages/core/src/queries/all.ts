@@ -2,6 +2,7 @@
 import { titleBlockFields, titleBlockList } from './title-block.ts';
 import { blockGet, blockList } from './blocks.ts';
 import { profileList } from './profiles.ts';
+import { frontStyleList } from './front-styles.ts';
 import { annotationLayerList } from './annotation-layers.ts';
 import { wallRoofTop } from './wall-roof.ts';
 import { draftList, draftMeasure } from './drafts.ts';
@@ -147,6 +148,7 @@ export const CORE_QUERIES = [
   annotationLayerList,
   blockGet,
   profileList,
+  frontStyleList,
   storeyList,
   traceReference,
   planSnapPoint,

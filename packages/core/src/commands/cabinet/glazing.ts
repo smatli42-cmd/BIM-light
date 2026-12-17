@@ -110,7 +110,9 @@ export const cabinetSetGlazing = defineCommand<Params>({
           throw new GridPathError(
             'Prosklit jde jen dvířka – nastav přihrádce čelo dvířka (cabinet.setSpace › front)',
           );
-        return { ...sp, glazing: glazingFrom(p, sp.glazing, materialId) } as typeof n;
+        // Prosklení nahradí styl čela (A3c).
+        const { styleId: _s, ...rest } = sp;
+        return { ...rest, glazing: glazingFrom(p, sp.glazing, materialId) } as typeof n;
       }) as N;
     const r = p.fronts ? changeFronts(m, p.cabinetId, edit) : change(m, p.cabinetId, edit);
     checkFits(r.model, p);

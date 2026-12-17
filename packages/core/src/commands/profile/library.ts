@@ -211,7 +211,7 @@ export const profileDelete = defineCommand<{ profileId: string }>({
   run(model, p) {
     const old = profileOf(model, p.profileId);
     const users = profileUsers(model, old.id);
-    const where = users.map((id) => model.cabinets[id]?.name ?? model.cabinetTypes[id]?.name ?? id);
+    const where = users.map((id) => model.cabinets[id]?.name ?? model.cabinetTypes[id]?.name ?? model.frontStyles[id]?.name ?? id);
     if (users.length)
       fail('invalid', `Profil „${old.name}“ používá šatní tyč (${where.join(', ')}) – nejde smazat`);
     const { [old.id]: _gone, ...profiles } = model.profiles;

@@ -7,6 +7,8 @@ import { cabinetFitFillers } from './fillers.ts';
 import { cabinetDoubleBar } from './spaces-double.ts';
 import { cabinetSetHandle } from './handle.ts';
 import { cabinetSetGlazing } from './glazing.ts';
+import { frontStyleCreate, frontStyleDelete, frontStyleUpdate } from './front-style.ts';
+import { cabinetSetFrontStyle } from './front-style-set.ts';
 import {
   cabinetAddFitting,
   cabinetRemoveFitting,
@@ -80,6 +82,10 @@ export const CABINET_COMMANDS = [
   cabinetPaint,
   cabinetFromTemplate,
   cabinetSetGlazing,
+  cabinetSetFrontStyle,
+  frontStyleCreate,
+  frontStyleUpdate,
+  frontStyleDelete,
   cabinetAddFitting,
   cabinetUpdateFitting,
   cabinetRemoveFitting,
