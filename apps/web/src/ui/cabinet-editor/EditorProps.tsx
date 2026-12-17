@@ -25,7 +25,6 @@ import { RailProfile } from './RailProfile.tsx';
 import { BoardShape } from './BoardShape.tsx';
 import { ProfileParts } from './ProfileParts.tsx';
 import { PathParts } from './PathParts.tsx';
-import { flag } from '../../flags.ts';
 
 /** Zdvojená deska (připomínka uživatele – 7): mezera mezi oběma deskami dělení (výchozí 0). */
 function DoubleGap({ s, c, boardId }: { s: Session; c: Cabinet; boardId: string }) {
@@ -121,7 +120,7 @@ function Props({ s, c }: { s: Session; c: Cabinet }) {
     <>
       <FrontsToggle s={s} c={c} />
       <ProfileParts s={s} c={c} />
-      {flag('a3d') && <PathParts s={s} c={c} />}
+      <PathParts s={s} c={c} />
       <OneCabinet s={s} c={c} parts={false} boards={false} />
     </>
   );

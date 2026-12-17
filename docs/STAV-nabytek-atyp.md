@@ -3,7 +3,10 @@
 Zadání: `docs/navrh-atyp-nabytek-2.md` (schváleno uživatelem 2026-12-15, Rozhodl Code 1–15 potvrzeny, A0
 zrušena, pořadí A1 → A2 → A3 → A4 → A5 → A6). Stabilní verze s PDF výkresu atypu po A1 + A2.
 
-## A3d – ohýbaná deska a lamely po dráze (zařazeno uživatelem 2026-12-16)
+## A3d – ohýbaná deska a lamely po dráze (schváleno 2026-12-17, zapnuto)
+
+**Schváleno uživatelem 2026-12-17** („Schvaluji A3d“; zobrazení lamel v půdorysu po opravě v pořádku):
+Rozhodl Code A3d 1–12 potvrzeny, přepínač `a3d` zapnut natrvalo, náhled `nahledy/a3d` smazán. Další na řadě A3c.
 
 **Rozhodnutí uživatele 2026-12-16** („Ano, hned po A3b“): nová etapa **A3d hned po A3b**, před A3c. Pořadí
 A3b → A3d → A3c → A4 → A5 → A6. Podnět: obslužný pult knihovny (výkres pro truhláře + realizace) –
@@ -16,7 +19,7 @@ zaoblená pracovní deska, **zakřivená přední stěna** a **lamelový obklad*
 - Staví na kreslení dráhy v Editoru 2D z A3b. Před kódem průzkum praxe (výrobní programy, výrobci lamel
   a ohýbaných desek) a návrh k odsouhlasení. Ukázka jen s tvarem a rozměry pultu, bez jmen a adres.
 - **Návrh** `docs/navrh-atyp-a3d.md` (2026-12-16) schválen uživatelem 2026-12-16 („Jen nábytek“).
-- **Kód 2026-12-17** v náhledu `nahledy/a3d`, přepínač `a3d`, ukázka `?flags=a3d&ukazka=a3d` (pult recepce).
+- **Kód 2026-12-17** (náhled `nahledy/a3d`, přepínač `a3d` – zapnuto 2026-12-17), ukázka `?ukazka=a3d` (pult recepce).
   Formát dat (`Cabinet.bentBoards`, `Cabinet.slatClads`, dráha `follow`) → SCHEMA 116 → 117 bez převodu.
   Příkazy `cabinet.addBentBoard`, `setBentBoard`, `deleteBentBoard`, `editBentPath`, `applyBentPath`,
   `addSlats`, `setSlats`, `deleteSlats`; dotazy `cabinet.bentBoards`, `cabinet.slats`; šablony profilů
@@ -25,7 +28,7 @@ zaoblená pracovní deska, **zakřivená přední stěna** a **lamelový obklad*
   `cabinet/atyp-a3d.test.ts`, `geometry/slat-layout.test.ts`, scénář `ai/scenario-atyp-a3d.test.ts`,
   ukázka `samples/atyp-a3d-sample.test.ts`, e2e `apps/web/e2e/atyp-a3d.spec.ts`.
 
-### A3d – Rozhodl Code (k potvrzení; návrh kap. 8 platí, tady jen to, co návrh neřešil)
+### A3d – Rozhodl Code (potvrzeno 2026-12-17; návrh kap. 8 platí, tady jen to, co návrh neřešil)
 
 1. **Formát desky:** bez `maxPiece` se kus nedělí, jen hláška „delší než formát desky 2 800“ (akceptační
    bod 2 chce celý pás jako jeden kus 4 121); zadaný `maxPiece` rozdělí kus na stejné díly bez hlášky.

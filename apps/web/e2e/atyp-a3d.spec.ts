@@ -1,4 +1,4 @@
-// Atyp A3d (navrh-atyp-a3d kap. 7, ukázka a3d, přepínač a3d): pult recepce – panel Ohýbané desky a lamely
+// Atyp A3d (navrh-atyp-a3d kap. 7, ukázka a3d): pult recepce – panel Ohýbané desky a lamely
 // v editoru skříně ukáže kusy čela (rovný / ohýbaný s R) a lamely; Celý pás ohýbaný, pevný počet lamel
 // a Nakreslit dráhu… (okno Editoru 2D s dráhou, Hotovo ji uloží).
 import { expect, test, type Page } from './base.ts';
@@ -7,7 +7,7 @@ import { openFlag } from './nabytek-helpers.ts';
 const T = 'navrh-atyp-a3d 7';
 
 async function open(page: Page) {
-  await openFlag(page, '&flags=a3d&ukazka=a3d');
+  await openFlag(page, '&ukazka=a3d');
   const at = await page.evaluate(() => {
     const c = Object.values(window.__bim!.model().cabinets ?? {}).find((x) => x.mark === 'P1')!;
     return { id: c.id, page: window.__bim!.toPage(c.position.x + 2000, c.position.y + 300) };

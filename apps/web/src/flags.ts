@@ -27,12 +27,6 @@ export const MAX_FLAGS = 5;
 
 export const FLAGS: readonly FeatureFlag[] = [
   {
-    name: 'a3d',
-    description: 'atyp A3d: ohýbaná deska a lamely po dráze (panel v editoru skříně)',
-    owner: 'nabytek-atyp',
-    until: '2026-12-31',
-  },
-  {
     name: 'nabytek-atyp',
     description: 'výkres atypu skříně N2a: pohledy atypu z editoru, kóty skříní po dílcích',
     owner: 'nabytek',

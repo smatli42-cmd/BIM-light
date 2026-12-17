@@ -320,7 +320,7 @@ Ukázka [atyp A3b](ukazka:a3b).
 
 ## Atyp: ohýbaná deska a lamely
 
-Ukázka [pult recepce](ukazka:a3d) (zatím za přepínačem `?flags=a3d`).
+Ukázka [pult recepce](ukazka:a3d).
 
 - **Ohýbaná deska** – svislý pás po dráze v půdorysu (rovné úseky i oblouky), např. zaoblené čelo pultu.
   Bez výběru dílce v panelu *Ohýbané desky a lamely* zvol **Podle dílce** (pracovní deska), úsek hran
