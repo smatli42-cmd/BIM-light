@@ -2,6 +2,9 @@
 // bez změny nechá vazbu na obrys, počet lamel má horní mez.
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
+import { sequentialIds } from '../ids/index.ts';
+import { buildSample, findSample } from '../samples/index.ts';
+import { drawView } from '../view/draw-view.ts';
 import { fixture } from '../testing/fixture.ts';
 import type { Cabinet } from './types.ts';
 
@@ -49,5 +52,25 @@ describe(`${P} – hranice A3d`, () => {
     });
     expect(many.ok).toBe(false);
     expect(c().slatClads).toBeUndefined();
+  });
+});
+
+describe('navrh-atyp-a3d 5 / připomínka uživatele 2026-12-17: lamely v půdorysu', () => {
+  const m = buildSample(findSample('a3d')!, sequentialIds());
+  const v = Object.values(m.views).find((x) => x.storeyId)!;
+  const roles = (styleName: string) => {
+    const st = Object.values(m.display.styles).find((x) => x.name === styleName)!;
+    const d = drawView({ ...m, views: { ...m.views, [v.id]: { ...v, styleId: st.id } } }, v.id);
+    return d.primitives.map((p) => p.source.role ?? '').filter((r) => r.startsWith('lamely'));
+  };
+
+  it('navrh-atyp-a3d 5: Studie (dílce jednotlivě) kreslí každou lamelu a podklad, jako dílce skříně', () => {
+    const r = roles('Studie');
+    expect(r.filter((x) => x === 'lamely l1')).toHaveLength(103);
+    expect(r).toContain('lamely l1:podklad');
+  });
+
+  it('navrh-atyp-a3d 5: Projekt (skříň obrysem) kreslí obklad obalem s čarou líce lamel', () => {
+    expect(roles('Projekt')).toEqual(['lamely l1']);
   });
 });

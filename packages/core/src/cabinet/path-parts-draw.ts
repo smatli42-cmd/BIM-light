@@ -1,6 +1,6 @@
 // Ohýbané desky a lamely v půdorysu (atyp A3d, navrh-atyp-a3d kap. 5, Rozhodl Code 8): deska pásem mezi líci
-// po kusech (spoj kusů v tečném bodě = hranice pásů), lamelový obklad v hrubé a střední kresbě obalovou čarou
-// (podklad + hloubka lamel), v podrobné (1:20 a víc) každá lamela průřezem a podklad pásem. Pera z položek
+// po kusech (spoj kusů v tečném bodě = hranice pásů), lamelový obklad jako dílce: kde se kreslí dílce jednotlivě
+// (Studie, podrobná) každá lamela průřezem a podklad pásem, kde skříň obrysem (střední) obal s lícem lamel. Pera z položek
 // kresby `cabinet.boards`, `cabinet.slatsOutline`, `cabinet.slats` (funkce grafiky, žádné pevné pero).
 import type { Primitive } from '../drawing/primitives.ts';
 import { offsetBulgePath } from '../geometry/bulge-path.ts';
@@ -31,7 +31,7 @@ export function drawPathPartsPlan(m: Model, c: Cabinet, f: CabinetFrame, gx: Ele
           line(bandRing(x.outer, x.inner), `ohýbaná deska ${b.id}:${x.piece.index}`, boards),
         ),
       );
-  // Položky kresby: obal obkladu (hrubá, střední) a jednotlivé lamely (jemná) – rozhoduje styl, ne generátor.
+  // Položky kresby: obal obkladu a jednotlivé lamely – rozhoduje styl, ne generátor.
   const outline = gx.item('cabinet.slatsOutline')?.stroke;
   const each = gx.item('cabinet.slats')?.stroke;
   const slats = (c.slatClads ?? []).flatMap((s) => {

@@ -41,8 +41,9 @@ zaoblená pracovní deska, **zakřivená přední stěna** a **lamelový obklad*
    Změna druhu rozmístění bez čísla vezme 40 mm (rozteč) / 50 ks (počet).
 7. **Dráha desky v Editoru 2D** = týž blok Dráha lišty jako A3b; okno ukáže živou dráhu (i podle obrysu),
    Hotovo ji uloží a vazbu na obrys zruší – jen když se kresba změnila (Hotovo bez úpravy vazbu nechá).
-8. **Půdorys:** pás desky po kusech (hranice kusů = tečné body), lamely v hrubé a střední kresbě obalem
-   (podklad + hloubka lamely), v podrobné průřezem každé lamely a pás podkladu. Pohled, řez a 3D z těles
+8. **Půdorys:** pás desky po kusech (hranice kusů = tečné body), lamely jako dílce skříně (připomínka
+   uživatele 2026-12-17 „nejsou vidět“): kde se kreslí dílce jednotlivě (Studie, podrobná) průřezem každé
+   lamely a pás podkladu, kde skříň obrysem (Projekt, Elektro) obalem s čarou líce lamel. Pohled, řez a 3D z těles
    (tětivy po 3°) – lamely za ohybem skryje průmět. Kóta poloměru v půdorysu a editoru v A3d není
    (navazující práce).
 9. **IFC:** tělesa ohýbané desky a lamel jdou se skříní jako dosud (IfcFurniture); samostatné

@@ -340,7 +340,9 @@ Ukázka [pult recepce](ukazka:a3d) (zatím za přepínačem `?flags=a3d`).
   rozteč* (rovnoměrně, nejvýš zadaná). Rozteč se měří po líci filcu.
 - **Výpis** – lamely jedním řádkem „počet × délka, rozteč, celkem bm“, filc pás s plochou v m²; s nákupem
   i počet panelů nebo prutů. Na vyduté ploše hlídá, zda se lamely vpředu nedotknou.
-- V půdorysu je lamelový obklad v hrubé a střední podrobnosti obalovou čarou, v podrobné (1:20) každá lamela.
+- V půdorysu se lamely kreslí jako dílce skříně: v sadě Studie a v podrobné kresbě každá lamela, v sadě Projekt
+  (skříň obrysem) obal s čarou líce lamel. Lamely pod přesahem pracovní desky jsou těsně u její hrany –
+  přibliž si je.
 - AI: `cabinet.addBentBoard` (path + arcs / follow), `cabinet.setBentBoard`, `cabinet.editBentPath`,
   `cabinet.addSlats`, `cabinet.setSlats`; dotazy `cabinet.bentBoards`, `cabinet.slats`.
 
