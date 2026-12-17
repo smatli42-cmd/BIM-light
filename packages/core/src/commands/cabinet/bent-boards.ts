@@ -118,7 +118,7 @@ export const cabinetAddBentBoard = defineCommand<BentIn & { cabinetId: string }>
   name: 'cabinet.addBentBoard',
   label: 'Ohýbaná deska',
   description:
-    'Ohýbaná deska po dráze v půdorysu (A3d): svislý pás z..z+height, tloušťka thickness; dráha path + arcs, ' +
+    'Nábytek: ohýbaná deska (pult recepce, zaoblené čelo, obklad pultu) po dráze v půdorysu (A3d): svislý pás z..z+height, tloušťka thickness; dráha path + arcs, ' +
     'blockId (Editor 2D), nebo follow = podle obrysu vodorovného dílce s odsazením (sleduje jeho změny). Kusy ' +
     'v tečných bodech: rovné z desky role, oblouky z materiálu ohybu (bend). Poloměr pod mezí materiálu = jen ' +
     'hláška. Výpis: kusy s délkou po líci dráhy, R, úhel, oba líce. Vrátí id (o1…). Dotaz cabinet.bentBoards.',

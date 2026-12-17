@@ -55,6 +55,12 @@ describe(`${P}: command.find`, () => {
     expect(r.areas.find((a) => a.area === 'wall')?.commands).toBeGreaterThan(10);
   });
 
+  it(`${P}: „pult recepce“ najde jako první příkazy nábytku, ne střechu`, () => {
+    const r = findCommands(registry, { query: 'pult recepce' }) as { results: { name: string }[] };
+    const top = r.results.slice(0, 4).map((x) => x.name);
+    expect(top.every((n) => n.startsWith('cabinet.') || n.startsWith('worktop.'))).toBe(true);
+  });
+
   it(`${P}: česky „posun stěny“ najde wall.move; přesné jméno vrátí úplné schéma`, () => {
     const r = findCommands(registry, { query: 'posun stěny' }) as { results: { name: string }[] };
     expect(r.results.slice(0, 5).map((x) => x.name)).toContain('wall.move');

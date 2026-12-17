@@ -48,7 +48,7 @@ export const worktopCreate = defineCommand<Fields & { cabinetIds: Id[] }>({
   name: 'worktop.create',
   label: 'Pracovní deska',
   description:
-    'Založí pracovní desku přes skříňky cabinetIds (jedna deska přes celou řadu i přes mezery, kuchyň do L ' +
+    'Nábytek: založí pracovní desku (deska pultu recepce, kuchyňská) přes skříňky cabinetIds (jedna deska přes celou řadu i přes mezery, kuchyň do L ' +
     'z řad různého natočení). Obrys a výška se berou ze skříněk a jdou za nimi; přesah vpředu výchozí 20 mm, ' +
     'tloušťka 38 mm, materiál LTD dub dekor. joints = spoje mezi kusy. Vrací id desky.',
   group: GROUP,

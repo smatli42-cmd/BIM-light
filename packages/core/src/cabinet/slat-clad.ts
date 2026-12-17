@@ -212,8 +212,14 @@ export function slatSupply(r: SlatResult, s: SlatClad): string {
   const pieces = Math.ceil(r.backingLength / sup.width - 1e-9);
   const per = Math.floor(sup.length / s.height);
   if (per < 1 || pieces < 1) return '';
-  return `panely ${sup.width} × ${sup.length}: ${Math.ceil(pieces / per)} ks (${pieces} dílů ${sup.width} × ${s.height}, ${per} díly z panelu)`;
+  const rest = sup.length - per * s.height;
+  const warn =
+    rest >= 300 && rest >= sup.length * 0.2 ? `; zbytek panelu ${rest} mm (velký, zvaž jinou délku)` : '';
+  return `panely ${sup.width} × ${sup.length}: ${Math.ceil(pieces / per)} ks (${dily(pieces)} ${sup.width} × ${s.height}, ${dily(per)} z panelu${warn})`;
 }
+
+/** Česky „1 díl“, „2–4 díly“, „5 dílů“. */
+export const dily = (n: number): string => `${n} ${n === 1 ? 'díl' : n >= 2 && n <= 4 ? 'díly' : 'dílů'}`;
 
 /** Hlášky lamelových obkladů skříně. */
 export function slatWarnings(m: Model, c: Cabinet): string[] {

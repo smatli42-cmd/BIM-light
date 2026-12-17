@@ -1,9 +1,11 @@
 // Ohýbané desky a lamely ve výpisu dílců (atyp A3d, navrh-atyp-a3d kap. 6): každý kus ohýbané desky řádek
 // (rovný z desky role, ohýbaný z materiálu ohybu s poznámkou R / úhel / líce, „tvar dle výkresu“); lamely
 // po typech (profil × délka × počet, rozteč, běžné metry, nákup); podklad pás s plochou v m².
+import { catalogInProject, catalogMaterial } from '../material/catalog.ts';
 import type { Model } from '../model/types.ts';
 import { profileSize } from '../profile/profile.ts';
 import { BEND_NAMES, bentPieces, bentSolidId, type BentBoard } from './bent-board.ts';
+import { CABINET_PALETTE } from './palette.ts';
 import type { PartRow } from './parts.ts';
 import { slatLayoutOf, slatSolidId, slatSupply, type SlatClad } from './slat-clad.ts';
 import type { Cabinet } from './types.ts';
@@ -46,6 +48,17 @@ function bentRows(m: Model, c: Cabinet, b: BentBoard, next: () => number): PartR
   });
 }
 
+/** Dekor lamel: vlastní materiál lamel (dřevo, dýha…) se jmenuje podle materiálu, jinak dekor role. */
+function slatDecor(m: Model, c: Cabinet, s: SlatClad, materialId: string | null): string {
+  const roleDecor = c.roles[s.role]?.decor ?? '';
+  if (s.materialId === undefined || !materialId) return roleDecor;
+  const hit = CABINET_PALETTE.find((p) => {
+    const e = catalogMaterial(p.key);
+    return e && catalogInProject(m, e)?.id === materialId;
+  });
+  return hit?.decor ?? m.materials[materialId]?.name ?? roleDecor;
+}
+
 function slatRows(m: Model, c: Cabinet, s: SlatClad, next: () => number): PartRow[] {
   const r = slatLayoutOf(m, c, s);
   const prof = m.profiles[s.profileId];
@@ -60,7 +73,7 @@ function slatRows(m: Model, c: Cabinet, s: SlatClad, next: () => number): PartRo
     role: s.role,
     materialId,
     material: matName(m, materialId),
-    decor: c.roles[s.role]?.decor ?? '',
+    decor: slatDecor(m, c, s, materialId),
     edge: '',
     length: s.height,
     width: size.width,

@@ -283,3 +283,12 @@ dotaz `cabinet.boardEdges`; šablony profilů `hrana-r3`, `sokl-tvarovany`.
 13. **Výpis**: délka kusu rozvinutá po dráze na dlouhé straně profilu; kus s obloukem „tvar dle výkresu“.
     Půdorys: lišta v půdorysné rovině pásem mezi krajními čarami (tvar oblouku), ve svislé obalem kusu.
     Profil hrany zůstává jen na přímých hranách; hranu po oblouku řeší lišta po stejné dráze (nákližek).
+
+### Rozhodl Code – drobnosti z testů nábytku přes MCP (2026-12-17)
+
+- **Výšky korpusů zásuvek** (148 / 166 / 132 / 150 při čelech 206,3) jsou záměr: korpus = výška čela − 40 mm
+  (10 dole, 30 nahoře; 166), ale ořízne se světlostí přihrádky (dno korpusu skříně, police). Čela jsou celá,
+  korpus jen v dosahu výsuvu.
+- Hrana ABS dílce následuje dekor (přebarvení čel změní „ABS 2 mm dub“ na „… bílá“); dekor lamel s vlastním
+  materiálem se jmenuje podle materiálu. Společná pracovní deska je ve výpisu `cabinet.parts › worktops`
+  u každé její skříně (ne jako řádek dílců).

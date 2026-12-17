@@ -40,7 +40,7 @@ export const cabinetCreate = defineCommand<CreateParams>({
   name: 'cabinet.create',
   label: 'Skříň',
   description:
-    'Vloží skříň na míru z pomůcky korpus: šířka × výška × hloubka (hloubka včetně dvířek), sokl, počet ' +
+    'Nábytek: vloží skříň na míru (také základ pultu recepce, nízká skříňka) z pomůcky korpus: šířka × výška × hloubka (hloubka včetně dvířek), sokl, počet ' +
     'polic a dvířek (0 / 1 / 2 – dvoukřídlá se otevírají od krajů ke středu). Bez wallId je point levý ' +
     'přední dolní roh a angle natočení šířky (°); s wallId se skříň postaví zády na líc stěny na straně ' +
     'bodu point (bod = střed šířky, natočení podle stěny). Dílce (boky, dno, strop, záda, sokl, police, ' +

@@ -1,7 +1,13 @@
 // Dekor skříně z palety (připomínka uživatele 2026-12-11 / 7, E3): jeden příkaz = jeden krok Zpět. Materiál
 // se načte z knihovny, když v projektu chybí. Celá skříň / čela / role nastaví materiál a dekor rolí
 // a zruší vlastní materiál jejich dílců (Rozhodl Code); dílce dostanou vlastní materiál.
-import { CABINET_PALETTE, FRONT_ROLES, PAINT_TARGETS, type PaintTarget } from '../../cabinet/palette.ts';
+import {
+  CABINET_PALETTE,
+  edgeForDecor,
+  FRONT_ROLES,
+  PAINT_TARGETS,
+  type PaintTarget,
+} from '../../cabinet/palette.ts';
 import { ROLE_DEFAULTS } from '../../cabinet/roles.ts';
 import { BOARD_ROLES, type BoardRole, type Cabinet } from '../../cabinet/types.ts';
 import type { Id } from '../../ids/index.ts';
@@ -19,8 +25,10 @@ interface PaintParams {
 
 function paintRoles(c: Cabinet, roles: readonly BoardRole[], materialId: Id | null, decor: string): Cabinet {
   const next = { ...c.roles };
-  for (const r of roles)
-    next[r] = { ...(c.roles[r] ?? { ...ROLE_DEFAULTS[r], materialId: null }), materialId, decor };
+  for (const r of roles) {
+    const old = c.roles[r] ?? { ...ROLE_DEFAULTS[r], materialId: null };
+    next[r] = { ...old, materialId, decor, edge: edgeForDecor(old.edge, old.decor, decor) };
+  }
   const boards = c.boards.map((b) => {
     if (!roles.includes(b.role) || b.materialId === undefined) return b;
     const { materialId: _m, ...rest } = b;

@@ -5,6 +5,7 @@ import { cabinetFittings, cabinetHandles } from '../cabinet/handles.ts';
 import { cabinetParts } from '../cabinet/parts.ts';
 import { S } from '../commands/schema.ts';
 import type { Model } from '../model/types.ts';
+import { allWorktops, worktopGeometry } from '../worktop/geometry.ts';
 import { defineQuery } from './types.ts';
 
 export const cabinetPartsQuery = defineQuery<{ cabinetId?: string; storeyId?: string }, unknown>({
@@ -14,7 +15,7 @@ export const cabinetPartsQuery = defineQuery<{ cabinetId?: string; storeyId?: st
     'Seznam dílců skříní pro výrobu: pro každou skříň (id, mark, name) řádky position, name, role, ' +
     'material, decor, edge, length × width × thickness (přířez, mm), count (stejné dílce sečtené), clipped ' +
     '(dílec seříznutý šikminou střechy) a boardIds; fittings = kování (úchytky: name, kind, length, count); ' +
-    'handles = úchytky po čelech (frontId, kind, box = kvádr v lokální soustavě skříně: x, y, z, dx, dy, dz).',
+    'worktops = pracovní desky přes skříň (id, mark, name, material, thickness, shared = skříně desky, pieces = kusy přířezu; společná deska je u každé její skříně); handles = úchytky po čelech (frontId, kind, box = kvádr v lokální soustavě skříně: x, y, z, dx, dy, dz).',
   group: 'Nábytek',
   params: S.object({ cabinetId: S.id, storeyId: S.id }, []),
   run: (m: Model, p) =>
@@ -26,6 +27,17 @@ export const cabinetPartsQuery = defineQuery<{ cabinetId?: string; storeyId?: st
         name: c.name,
         parts: cabinetParts(m, c),
         fittings: cabinetFittings(c, m),
+        worktops: allWorktops(m)
+          .filter((w) => w.cabinetIds.includes(c.id))
+          .map((w) => ({
+            id: w.id,
+            mark: w.mark,
+            name: w.name,
+            material: (w.materialId && m.materials[w.materialId]?.name) || '',
+            thickness: w.thickness,
+            shared: w.cabinetIds,
+            pieces: worktopGeometry(m, w)?.pieces.map((pc) => ({ length: pc.length, width: pc.width })) ?? [],
+          })),
         handles: cabinetHandles(c).map((h) => ({ frontId: h.frontId, kind: h.kind, box: h.box })),
       })),
 });

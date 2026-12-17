@@ -6,7 +6,7 @@ import { boardMaterialId } from './materials.ts';
 import { edgeProfileNote } from './edge-profile.ts';
 import { profilePartRows } from './profile-part-rows.ts';
 import { pathPartRows } from './path-parts-rows.ts';
-import { boardDecor } from './palette.ts';
+import { boardDecor, boardEdge } from './palette.ts';
 import { frontStyleOf } from './front-style.ts';
 import { frontParts, type FrontPartPiece } from './front-style-pieces.ts';
 import { ROLE_NAMES } from './roles.ts';
@@ -55,7 +55,6 @@ export function clippedBoards(model: Model, c: Cabinet, cut?: CabinetCut): Set<s
 }
 
 function keyOf(model: Model, c: Cabinet, { b, note }: FrontPartPiece, clipped: boolean): string {
-  const spec = c.roles[b.role];
   return [
     b.role,
     boardMaterialId(c, b),
@@ -63,7 +62,7 @@ function keyOf(model: Model, c: Cabinet, { b, note }: FrontPartPiece, clipped: b
     r1(b.width),
     r1(b.thickness),
     boardDecor(model, c, b),
-    spec?.edge,
+    boardEdge(model, c, b),
     clipped,
     noteOf(model, b, note),
   ].join('|');
@@ -92,7 +91,6 @@ export function cabinetParts(model: Model, c: Cabinet): PartRow[] {
   }
   const boards = [...rows.values()].map(({ b, note, ids }, i) => {
     const materialId = boardMaterialId(c, b);
-    const spec = c.roles[b.role];
     return {
       position: i + 1,
       // Vlysy a sklo dvířek si název nechají (vlys svislý ×2), ostatní stejné dílce se jmenují rolí.
@@ -101,7 +99,7 @@ export function cabinetParts(model: Model, c: Cabinet): PartRow[] {
       materialId,
       material: (materialId && model.materials[materialId]?.name) || '',
       decor: boardDecor(model, c, b),
-      edge: spec?.edge ?? '',
+      edge: boardEdge(model, c, b),
       length: r1(b.length),
       width: r1(b.width),
       thickness: r1(b.thickness),

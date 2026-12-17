@@ -76,4 +76,14 @@ describe('E3 – dekor z palety', () => {
     expect(() => f.run('cabinet.paint', { cabinetId: id, decor: 'ltd-oak', target: 'role' })).toThrow();
     expect(() => f.run('cabinet.paint', { cabinetId: id, decor: 'ltd-oak', target: 'boards' })).toThrow();
   });
+
+  it(`${P}: hrana ABS následuje dekor (dvířka bílá → ABS … bílá, dílec s vlastním dekorem také)`, () => {
+    const { f, id, c } = cab();
+    f.run('cabinet.paint', { cabinetId: id, decor: 'ltd-white', target: 'fronts' });
+    const rows = () => cabinetParts(f.model, c());
+    expect(rows().find((r) => r.role === 'door')?.edge).toBe('ABS 2 mm bílá');
+    const door = c().boards.find((b) => b.role === 'door')!;
+    f.run('cabinet.paint', { cabinetId: id, decor: 'ltd-black', target: 'boards', boardIds: [door.id] });
+    expect(rows().find((r) => r.boardIds.includes(door.id))?.edge).toBe('ABS 2 mm černá');
+  });
 });

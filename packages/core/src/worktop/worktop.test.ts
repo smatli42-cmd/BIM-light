@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { polygonsArea } from '../covering/polygon.ts';
 import { checkIntegrity } from '../integrity/check.ts';
+import { cabinetPartsQuery } from '../queries/cabinet-parts.ts';
 import { CABINET_PARTS_SOURCE } from '../schedule/source-cabinets.ts';
 import { WORKTOP_GROUP } from '../schedule/source-worktops.ts';
 import { DEFAULT_FILTER, type ScheduleDef } from '../schedule/types.ts';
@@ -23,6 +24,16 @@ function kitchen(xs: number[] = [0, 600, 1200]) {
 const geo = (f: Fixture, id: string) => worktopGeometry(f.model, f.model.worktops[id]!)!;
 const create = (f: Fixture, cabinetIds: string[], extra: Record<string, unknown> = {}) =>
   f.run('worktop.create', { cabinetIds, ...extra })[0]!;
+
+describe(`${N}: výpis dílců`, () => {
+  it(`${N}: cabinet.parts nese společnou pracovní desku u každé její skříně`, () => {
+    const { f, cabs } = kitchen();
+    const id = create(f, cabs);
+    const out = cabinetPartsQuery.run(f.model, {}) as { worktops: { id: string; shared: string[] }[] }[];
+    expect(out.map((c) => c.worktops.map((w) => w.id))).toEqual([[id], [id], [id]]);
+    expect(out[0]!.worktops[0]!.shared).toEqual(cabs);
+  });
+});
 
 describe(`${N}: obrys a výška ze skříněk`, () => {
   it(`${N} 1: deska přes tři skříňky v řadě = obálka + přesah 20 vpředu, 38 mm na horním líci skříněk`, () => {

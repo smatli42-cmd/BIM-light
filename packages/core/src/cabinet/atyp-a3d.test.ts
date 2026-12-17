@@ -142,6 +142,30 @@ describe(`${P} – ohýbaná deska (A3d-1)`, () => {
   });
 });
 
+describe(`${P} – drobnosti výpisu z testů nábytku`, () => {
+  it(`${P}: lamely z vlastního materiálu (Dřevo) mají ve výpisu dekor Dřevo, ne dekor role`, () => {
+    const { f, id, c } = counter(false);
+    const wood =
+      Object.values(f.model.materials).find((m) => m.name === 'Dřevo')?.id ??
+      f.run('material.addFromLibrary', { key: 'drevo' })[0];
+    f.run('cabinet.addSlats', {
+      cabinetId: id,
+      host: { kind: 'bent', id: 'o1' },
+      materialId: wood as string,
+    });
+    const row = cabinetParts(f.model, c()).find((r) => r.name === 'lamely – lamela')!;
+    expect(row.decor).toBe('Dřevo');
+  });
+  it(`${P}: nákup panelů – gramatika dílů a upozornění na velký zbytek panelu`, () => {
+    const s = { kind: 'panels', width: 600, length: 2750 } as const;
+    const { f, id, c } = counter(false);
+    f.run('cabinet.addSlats', { cabinetId: id, host: { kind: 'bent', id: 'o1' }, height: 1880, supply: s });
+    const note = cabinetParts(f.model, c()).find((r) => r.name === 'lamely – lamela')!.note;
+    expect(note).toContain('1 díl z panelu');
+    expect(note).toContain('zbytek panelu 870');
+  });
+});
+
 describe(`${P} – lamely po dráze (A3d-2)`, () => {
   it(`${P} bod 5: lamely 27 × 13 po 40 na střed, filc 9 – 103 lamel délky 585, bm, m², panely`, () => {
     const { f, c } = counter();

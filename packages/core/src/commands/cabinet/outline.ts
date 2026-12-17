@@ -85,8 +85,9 @@ export const cabinetSetBoardOutline = defineCommand<{
   description:
     'Tvar desky dílce (A3b): contour = obrys v rovině dílce (x po délce, y po šířce dílce od jeho rohu, mm; ' +
     'bulges = vyboulení úseků, oblouk R200 přes 90° = 0,4142; holes = otvory), null = zpět obdélník. Dílec ' +
-    'dostane obalový rozměr (výpis „tvar dle výkresu“), roh se posune o začátek obalu. Hrany vypíše ' +
-    'cabinet.boardEdges. V okně Editoru 2D: cabinet.editBoardOutline a cabinet.applyBoardOutline.',
+    'dostane obalový rozměr (výpis „tvar dle výkresu“), roh se posune o začátek obalu. Přeorientuje obrys ' +
+    'a přečísluje hrany, proto po něm vždy zavolej cabinet.boardEdges (indexy hran, profily a odsazení se ' +
+    'vážou na nová čísla). V okně Editoru 2D: cabinet.editBoardOutline a cabinet.applyBoardOutline.',
   group: GROUP,
   params: S.object(
     {

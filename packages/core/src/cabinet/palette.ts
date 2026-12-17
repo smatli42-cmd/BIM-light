@@ -41,3 +41,15 @@ export function boardDecor(model: Model, c: Cabinet, b: Board): string {
     });
   return hit ? hit.decor : (c.roles[b.role]?.decor ?? '');
 }
+
+/** Hrana po změně dekoru: ABS ve shodném dekoru (poslední slovo hrany = dekor), jiná hrana (sklo, zrcadlo) zůstane. */
+export function edgeForDecor(edge: string, oldDecor: string, decor: string): string {
+  if (!edge.startsWith('ABS')) return edge;
+  return oldDecor && edge.endsWith(` ${oldDecor}`) ? `${edge.slice(0, -oldDecor.length)}${decor}` : edge;
+}
+
+/** Hrana dílce: u dílce s vlastním dekorem z palety ABS v jeho dekoru, jinak hrana role. */
+export function boardEdge(model: Model, c: Cabinet, b: Board): string {
+  const spec = c.roles[b.role];
+  return edgeForDecor(spec?.edge ?? '', spec?.decor ?? '', boardDecor(model, c, b));
+}

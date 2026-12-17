@@ -110,7 +110,7 @@ export const cabinetAddSlats = defineCommand<SlatsIn & { cabinetId: string }>({
   name: 'cabinet.addSlats',
   label: 'Lamely',
   description:
-    'Lamelový obklad (A3d): lamely z profilu (výchozí šablona lamela-27x13) svisle, kolmo na dráhu hostitele – ' +
+    'Nábytek: lamelový obklad (lamely, obklad čela pultu recepce, žaluzie) (A3d): lamely z profilu (výchozí šablona lamela-27x13) svisle, kolmo na dráhu hostitele – ' +
     'host bent = vnější líc ohýbané desky, board = líc svislého dílce (face), path = vlastní dráha vpravo od směru. ' +
     'Rozteč po líci podkladu; layout pitch / count / maxPitch + justify (jako mřížka v Revitu); podklad výchozí ' +
     'filc 9 mm. Výpis: lamely počet × délka, rozteč, bm, podklad m², nákup (supply). Vrátí id (l1…). Dotaz ' +
