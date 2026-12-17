@@ -8,6 +8,7 @@ import {
 import { displayImport, displaySetPenWidth, styleSaveFromView, styleSetHatchScale } from './display.ts';
 import { displaySetPaperSizes } from './paper-sizes.ts';
 import { DISPLAY_ITEM_COMMANDS } from './items.ts';
+import { displaySetHiddenEdges } from './hidden-edges.ts';
 import { STYLE_PART_COMMANDS } from './parts.ts';
 import { STYLE_MANAGE_COMMANDS } from './style-manage.ts';
 import { LAYER_COMBINATION_COMMANDS } from './layer-combinations.ts';
@@ -62,6 +63,7 @@ export const VIEW_COMMANDS = [
   displaySetPenWidth,
   displaySetPaperSizes,
   ...DISPLAY_ITEM_COMMANDS,
+  displaySetHiddenEdges,
   ...VIEW_OVERRIDE_COMMANDS,
   ...VIEW_FOLDER_COMMANDS,
 ];

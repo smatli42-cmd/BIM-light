@@ -95,6 +95,7 @@ export * as scenes_schodiste_zabihave from './scenes-schodiste-zabihave.ts';
 export * as scenes_schodiste from './scenes-schodiste.ts';
 export * as scenes_schranka_koty from './scenes-schranka-koty.ts';
 export * as scenes_skladba_uprava from './scenes-skladba-uprava.ts';
+export * as scenes_skryte_hrany from './scenes-skryte-hrany.ts';
 export * as scenes_skupiny_schodiste from './scenes-skupiny-schodiste.ts';
 export * as scenes_skupiny from './scenes-skupiny.ts';
 export * as scenes_sparorez_3d from './scenes-sparorez-3d.ts';

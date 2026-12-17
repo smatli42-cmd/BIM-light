@@ -30,6 +30,7 @@ import { viewDiffQuery, viewList } from './view-list.ts';
 import { styleParts } from './style-parts.ts';
 import { styleSummaryQuery } from './style-summary.ts';
 import { displayCompare, displayItems } from './display-items.ts';
+import { displayHiddenEdges } from './hidden-edges.ts';
 import { displayPreviewQuery } from './display-preview.ts';
 import { styleDimensionSettings } from './style-dimension.ts';
 import { styleStairSymbol } from './style-stair-symbol.ts';
@@ -261,6 +262,7 @@ export const CORE_QUERIES = [
   styleSummaryQuery,
   displayItems,
   displayCompare,
+  displayHiddenEdges,
   displayPreviewQuery,
   styleDimensionSettings,
   styleStairSymbol,
