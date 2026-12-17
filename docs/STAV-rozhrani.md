@@ -380,7 +380,9 @@ Kód `ui/kit/EditorHead.tsx` (`EditorHead`, `EditorFoot`), `ui/cabinet-panel/`, 
   - rodina nástrojů v paletě se klikem jen otevře, skříň změní až volba (nástroje jsou okamžité úpravy); *Kóta* se
     zapne rovnou;
   - velké 3D zůstává skutečný otočný model s materiály a otevíráním dvířek, maketa tu měla ilustraci;
-  - v půdorysu je navíc čára řezu k tažení; řez jde vybranou přihrádkou (2/5 šířky, mimo spáru dvířek);
+  - v půdorysu je navíc čára řezu k tažení; řez jde vybranou přihrádkou (2/5 šířky, mimo spáru dvířek),
+    bez výběru první zleva; řez dotažený přesně do středu skříně se bere jako neposunutý;
+  - políčka dekorů z dřívější lišty jsou v panelu vybraného dílce (celé skupiny dílců řeší *Materiály*);
   - řez a půdorys ukazují i čela, zásuvky a lišty dolištování, které skříň opravdu má;
   - *Další* má navíc *Ukázat ve 3D otevřenou* a *Seznam dílců* (seznam proto není trvale dole);
   - čela s výřezem nebo vlastním tvarem, profily, ohýbané desky a lamely kreslí dosavadní kresba jádra; šikminu

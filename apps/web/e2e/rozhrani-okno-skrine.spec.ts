@@ -185,6 +185,38 @@ test(`${T}: ve dvou oknech vedle sebe zůstane velká kresba, ustoupí malé poh
   expect((await page.getByTestId('cab-stage').boundingBox())!.width).toBeGreaterThan(140);
 });
 
+test(`${T}: lišta přiblíží aktivní okno, i když obě ukazují tutéž skříň`, async ({ page }) => {
+  await openEditor(page);
+  await page.getByTestId('layout-2').click();
+  // Druhé okno dostane tutéž skříň, aktivní zůstane první.
+  await page.locator('[data-testid="window-passive"]').click({ position: { x: 40, y: 300 } });
+  await page.evaluate(() => window.__bim!.setView(0.1, 100, 400));
+  await clickAt(page, 900, 300);
+  await page.getByTestId('cabinet-open-editor').click();
+  await expect(page.getByTestId('cab-stage')).toHaveCount(2);
+  await page
+    .getByTestId('cab-stage')
+    .first()
+    .click({ position: { x: 4, y: 4 } });
+  const width = (n: number) => page.getByTestId('cab-editor-pic').nth(n).locator('.d-out').boundingBox();
+  const [a, b] = [(await width(0))!.width, (await width(1))!.width];
+  await page.getByTestId('bottombar').getByLabel('Přiblížit').click();
+  await expect.poll(async () => (await width(0))!.width).toBeGreaterThan(a * 1.2);
+  expect((await width(1))!.width).toBeCloseTo(b, 0);
+});
+
+test(`${T}: vybranému dílci jde v panelu dát dekor (dřív lišta editoru)`, async ({ page }) => {
+  await openEditor(page);
+  await clickFront(page, 400, 1000);
+  await clickFront(page, 400, 1000);
+  await expect(page.getByTestId('cp-back')).toBeVisible();
+  const decors = () =>
+    page.evaluate(() => JSON.stringify(Object.values(window.__bim!.model().cabinets)[0]!.boards));
+  const before = await decors();
+  await page.getByTestId('tb-palette').locator('.cab-swatch').first().click();
+  expect(await decors()).not.toBe(before);
+});
+
 test(`${T}: bez přepínače zůstává dosavadní editor`, async ({ page }) => {
   await page.goto('./');
   await page.waitForFunction(() => !!window.__bim);

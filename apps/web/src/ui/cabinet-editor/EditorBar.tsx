@@ -21,9 +21,9 @@ import { cursorAt, mainView } from './main-view.ts';
 /** Od jaké šířky okna (body makety) jsou F-klávesy v liště; v užším jsou v Zobrazení. */
 const WIDE = 1500;
 
-function Zoom({ s, id }: { s: Session; id: string }) {
+function Zoom({ s }: { s: Session }) {
   useCursor(s);
-  const v = mainView(id);
+  const v = mainView(s.active);
   const p = v?.percent() ?? null;
   const sections = [
     {
@@ -103,7 +103,7 @@ export function EditorBar(p: {
   return (
     <footer class="bottombar cab-bar" data-testid="bottombar">
       <span class="bar-entry">
-        <Zoom s={s} id={c.id} />
+        <Zoom s={s} />
       </span>
       <span class="bar-entry">
         <WindowsGroup s={s} />

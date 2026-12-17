@@ -103,7 +103,8 @@ function Picture({ s, c, kind, st }: { s: Session; c: Cabinet; kind: EditorViewK
 
 const same = (a: Stage | null, b: Stage) => !!a && JSON.stringify(a) === JSON.stringify(b);
 
-export function EditorStage({ s, c, kind }: { s: Session; c: Cabinet; kind: EditorViewKind }) {
+export function EditorStage(p: { s: Session; c: Cabinet; kind: EditorViewKind; win: number }) {
+  const { s, c, kind, win } = p;
   const [st, setSt] = useState<Stage | null>(null);
   const last = useRef<Stage | null>(null);
   const look = useMemo(
@@ -116,11 +117,11 @@ export function EditorStage({ s, c, kind }: { s: Session; c: Cabinet; kind: Edit
       }),
     [s, c.id, kind],
   );
-  if (drawnByCore(c, kind)) return <EditorCanvas s={s} id={c.id} kind={kind} main />;
+  if (drawnByCore(c, kind)) return <EditorCanvas s={s} id={c.id} kind={kind} main win={win} />;
   return (
     <>
       {st && <Picture s={s} c={c} kind={kind} st={st} />}
-      <EditorCanvas key={kind} s={s} id={c.id} kind={kind} main look={look} />
+      <EditorCanvas key={kind} s={s} id={c.id} kind={kind} main look={look} win={win} />
     </>
   );
 }

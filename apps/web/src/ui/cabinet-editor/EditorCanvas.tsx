@@ -10,6 +10,7 @@ import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
 import { resetAutoDimPick } from '../../session/cabinet-auto-dims.ts';
 import { resetDimTool } from '../../session/cabinet-dim-tool.ts';
 import { resetFaceTool } from '../../session/cabinet-face-tool.ts';
+import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import type { DimMove } from './dim-drive.ts';
 import { DimInput } from './DimInput.tsx';
@@ -50,8 +51,8 @@ function fitCanvas(canvas: HTMLCanvasElement, v: Viewport) {
 }
 
 /** Ohlásí velký pohled spodní liště: přiblížení a celá skříň (R7). */
-const announce = (id: string, v: Viewport, redraw: () => void, refit: () => void) =>
-  setMainView(id, {
+const announce = (win: number, v: Viewport, redraw: () => void, refit: () => void) =>
+  setMainView(win, {
     zoom: (k) => (v.zoomAt({ x: v.width / 2, y: v.height / 2 }, k), redraw()),
     fit: () => (refit(), redraw()),
     percent: () => (v.s * EDITOR_SCALE) / PX_PER_PAPER_MM,
@@ -65,6 +66,7 @@ function attach(
   main: boolean,
   ui: Ui,
   look: Look,
+  win?: number,
 ) {
   const v = look.viewport();
   let frame = 0;
@@ -82,12 +84,13 @@ function attach(
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   resize();
-  // Pohyb kurzoru kresbu podle makety nemění (číslo polohy ukazuje jen spodní lišta).
-  const off = s.subscribe((what) => !(look.stale && what === 'cursor') && schedule());
+  // Pohyb kurzoru kresbu nemění (R7: číslo polohy ukazuje jen spodní lišta).
+  const still = flag('rozhrani-editory');
+  const off = s.subscribe((what) => !(still && what === 'cursor') && schedule());
   const offFont = onDrawingFontLoaded(schedule);
   const offKeys = main ? attachEditorKeys(canvas, s, id) : () => undefined;
   const offMouse = attachEditorInput(canvas, s, id, kind, main, v, ui, schedule);
-  const offView = main ? announce(id, v, schedule, () => (fitted = false)) : () => undefined;
+  const offView = win !== undefined ? announce(win, v, schedule, () => (fitted = false)) : () => undefined;
   return () => {
     offView();
     cancelAnimationFrame(frame);
@@ -113,6 +116,8 @@ export function EditorCanvas(p: {
   onSwap?: () => void;
   /** Jiné vykreslení téhož pohledu (velká kresba podle makety – stage-look.ts); chybí = kresba z jádra. */
   look?: Look;
+  /** Pořadí okna, kterému spodní lišta řídí přiblížení (jen velká kresba podle makety, R7). */
+  win?: number;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [dim, setDim] = useState<DimLabel | null>(null);
@@ -121,9 +126,18 @@ export function EditorCanvas(p: {
   useEffect(
     () =>
       ref.current
-        ? attach(ref.current, p.s, p.id, p.kind, p.main, ui.current, p.look ?? coreLook(p.s, p.id, p.kind))
+        ? attach(
+            ref.current,
+            p.s,
+            p.id,
+            p.kind,
+            p.main,
+            ui.current,
+            p.look ?? coreLook(p.s, p.id, p.kind),
+            p.win,
+          )
         : undefined,
-    [p.s, p.id, p.kind, p.main, p.look],
+    [p.s, p.id, p.kind, p.main, p.look, p.win],
   );
   const canvas = (
     <canvas

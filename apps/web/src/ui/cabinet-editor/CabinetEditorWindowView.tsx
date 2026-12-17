@@ -142,7 +142,11 @@ function StageViews(p: { s: Session; index: number; c: Cabinet; main: Kind; set:
   return (
     <main class="cab-stage-row" onMouseDown={() => activate(s, p.index)}>
       <div class="cab-stage" data-testid="cab-stage">
-        {main === '3d' ? <Editor3D s={s} c={c} main /> : <EditorStage s={s} c={c} kind={main} />}
+        {main === '3d' ? (
+          <Editor3D s={s} c={c} main win={p.index} />
+        ) : (
+          <EditorStage s={s} c={c} kind={main} win={p.index} />
+        )}
       </div>
       <div class="cab-thumbs">
         {ALL.filter((k) => k !== main).map((k) => (

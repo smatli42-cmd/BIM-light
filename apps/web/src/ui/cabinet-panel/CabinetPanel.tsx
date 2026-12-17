@@ -10,6 +10,7 @@ import { svgToPng } from '../../ai/svg-png.ts';
 import { pickBoard, pickedBoardsOf, pickedSpacesOf, pickSpaces } from '../../session/cabinet-board.ts';
 import type { Session } from '../../session/session.ts';
 import { EditorProps } from '../cabinet-editor/EditorProps.tsx';
+import { PaletteBar } from '../cabinet-editor/PaletteBar.tsx';
 import { Thumb } from '../cabinet-editor/TemplatePick.tsx';
 import { Dropdown } from '../kit/Dropdown.tsx';
 import { MenuItem } from '../kit/Menu.tsx';
@@ -227,6 +228,10 @@ export function CabinetPanel({ s, c }: { s: Session; c: Cabinet }) {
           >
             ‹ Zpět na skříň
           </button>
+          <div class="cp-decor">
+            <span>Dekor</span>
+            <PaletteBar s={s} c={c} />
+          </div>
           <EditorProps s={s} c={c} />
         </div>
       ) : (

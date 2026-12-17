@@ -5,7 +5,6 @@
 import { cabinetFrame, type Cabinet, type Model } from '@bim-light/core';
 import { Vector3 } from 'three';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { attachEditorKeys } from './editor-keys.ts';
 import { setMainView } from './main-view.ts';
@@ -94,7 +93,14 @@ function useClickSwap(onSwap?: () => void) {
   };
 }
 
-export function Editor3D(p: { s: Session; c: Cabinet; main: boolean; onSwap?: () => void }) {
+export function Editor3D(p: {
+  s: Session;
+  c: Cabinet;
+  main: boolean;
+  onSwap?: () => void;
+  /** Pořadí okna, kterému spodní lišta řídí přiblížení (R7). */
+  win?: number;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   const swap = useClickSwap(p.main ? undefined : p.onSwap);
   const { viewer, error } = useEditorViewer(ref);
@@ -123,15 +129,15 @@ export function Editor3D(p: { s: Session; c: Cabinet; main: boolean; onSwap?: ()
   useEffect(() => void (per && viewer?.setSelection(sel)), [viewer, model, p.c, open, per, sel.join()]);
   // Spodní lišta podle makety okna (R7): přiblížení a celá skříň i ve velkém 3D.
   useEffect(() => {
-    if (!viewer || !p.main || !flag('rozhrani-editory')) return;
-    const off = setMainView(p.c.id, {
+    if (!viewer || p.win === undefined) return;
+    const off = setMainView(p.win, {
       zoom: (k) => dolly(viewer, k),
       fit: () => frontView(viewer, p.s.model, p.s.model.cabinets[p.c.id] ?? p.c),
       percent: () => null,
     });
     p.s.changed('cursor');
     return off;
-  }, [viewer, p.main, p.s, p.c.id]);
+  }, [viewer, p.win, p.s, p.c.id]);
   // Kamera na čelo skříně (zepředu zleva, mírně shora) při otevření a po prohození velikosti okna.
   useEffect(() => void (viewer && frontView(viewer, model, p.c)), [viewer, p.main]);
   if (error) return <p class="hint">{error}</p>;
