@@ -31,3 +31,13 @@ export function electroAt(m: Model, view: View, p: Vec2, tol: number): Id[] {
   }
   return hits.sort((a, b) => a.d - b.d).map((h) => h.id);
 }
+
+/** Obrys značky pro zvýraznění výběru (kruh jako oblast kliku, 16 bodů); hostitel chybí = []. */
+export function electroOutline(m: Model, el: ElectroElement, scale: number): Vec2[] {
+  const disc = electroSymbolDisc(m, el, scale);
+  if (!disc) return [];
+  return Array.from({ length: 16 }, (_, i) => {
+    const a = (i / 16) * 2 * Math.PI;
+    return { x: disc.center.x + disc.radius * Math.cos(a), y: disc.center.y + disc.radius * Math.sin(a) };
+  });
+}

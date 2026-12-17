@@ -13,9 +13,9 @@ import { fracAt } from '../wall/taper.ts';
 import type { Wall } from '../wall/types.ts';
 
 /** Jak daleko od líce stěny se klik ještě nabídne na stěnu (mm, pravidlo jako u otvoru). */
-export const WALL_REACH = 300;
+export const ELECTRO_WALL_REACH = 300;
 /** Do jaké vzdálenosti od středu místnosti se stropní prvek přichytí ke středu (mm). */
-export const ROOM_CENTER_REACH = 300;
+export const ELECTRO_ROOM_REACH = 300;
 
 export type ElectroPlacement =
   | {
@@ -30,9 +30,9 @@ export type ElectroPlacement =
 
 export interface PlaceOptions {
   /** Přehodit stranu stěny (mezerník, dvojitá šipka). */
-  readonly flip?: boolean;
+  readonly flip?: boolean | undefined;
   /** Stropní prvek bez přichycení ke středu místnosti (Shift). */
-  readonly free?: boolean;
+  readonly free?: boolean | undefined;
 }
 
 const r10 = (v: number) => Math.round(v / 10) * 10;
@@ -54,7 +54,7 @@ function onWall(m: Model, storeyId: Id, p: Vec2, flip: boolean): ElectroPlacemen
   for (const w of allWalls(m)) {
     if (w.storeyId !== storeyId || w.outline || w.status === 'demolished') continue;
     const d = faceNear(m, w, p).gap + nearestOnPath(w.path, p).distance * 1e-6;
-    if (d <= WALL_REACH && (!best || d < best.d)) best = { w, d };
+    if (d <= ELECTRO_WALL_REACH && (!best || d < best.d)) best = { w, d };
   }
   if (!best) return { ok: false, hint: 'Klikni na stěnu' };
   const near = faceNear(m, best.w, p);
@@ -106,7 +106,7 @@ function onCeiling(m: Model, storeyId: Id, p: Vec2, free: boolean): ElectroPlace
   if (free) return at(raw, 'free');
   for (const { outline, center: c } of roomCenters(m, storeyId)) {
     if (!pointInPolygon(p, outline)) continue;
-    if (Math.hypot(c.x - p.x, c.y - p.y) <= ROOM_CENTER_REACH) return at(c, 'roomCenter');
+    if (Math.hypot(c.x - p.x, c.y - p.y) <= ELECTRO_ROOM_REACH) return at(c, 'roomCenter');
   }
   return at(raw, 'free');
 }
