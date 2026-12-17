@@ -51,3 +51,22 @@ Pořadí určuje koordinátor s uživatelem; hotovou položku smaž (commit „f
   a štítu zvlášť (zapnout, materiál, tloušťka, okap rovnoběžně / vodorovně). Uživatel schválil 2026-12-10
   („strechy jsou ok“); sloučeno do `main` s P4, SCHEMA_VERSION 85 → 86.
 - 3D oříznutí bez výplně řezu u vrstev střechy a vršku stěny pod střechou: drobnost v `main` (`c29e7347`).
+
+## PR1217 – Připomínky ke grafice (2026-12-17), snímky mimo repo `D:\Claude\podklady\pripominky-2026-12-17\`
+
+Rozdělení koordinátora: body 1, 2 (vzhled tlačítek), 6, 7 → R1 (náhled `nahledy/revize-r1`); bod 2 (návrh
+panelu skříně) → grafický návrh modelem Fable, pak R7; body 3 a 5 → drobnosti; bod 4 → R2.
+
+- **Bod 4 – záložky otevřených pohledů (R2).** Uživatel doslova: „nepochopitelně má každý název v rámečku
+  k sobě ještě jeden rámeček s křížkem na zavření; ikonky jsou hrozně daleko od názvu a stačí otevřít jen pár
+  výkresů a už se nedá přečíst, co je co“. Chce: každá záložka jeden rámeček (ikona těsně u názvu, × uvnitř),
+  čitelné názvy i při mnoha záložkách, výrazně označený otevřený pohled (dnes jen „nevýrazný modrý proužek“).
+  Vzor Ardit (5.webp) – princip, ne kopie.
+- **Bod 4 – záhlaví pohledu (R2).** Zrušit přepínač výškových kót („kóty si vložím, jaké chci já“), zrušit
+  přepínání stylů v záhlaví (je o kousek výš v horní liště) a rozbalovač „Okótovat…“ (terén, parapety
+  a nadpraží) – uživatel neví, co to je. Příkazy v registru zůstávají pro AI, mizí jen z lišty.
+- **Bod 3 – sekce „Položky kresby“ ve Vlastnostech (drobnost):** „ani nevím, na co to tam je … já bych to
+  zrušil úplně“. Zrušit sekci; „proč“ (základ 11) zůstává v Nastavení zobrazení (buňka tabulky).
+- **Bod 5 – Ukázky (drobnost):** „zruš tu strašnou spoustu ukázek, už dávno nejsou potřeba“. Rozhodl Code:
+  tlačítko a seznam Ukázky z lišty pryč; odkazy `?ukazka=` zůstávají (testy a odkazy ke schválení).
+- **Později:** vlastnosti jednotlivých objektů („pro každý objekt jiné, složité, zatím necháme“).
