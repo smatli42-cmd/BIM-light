@@ -25,6 +25,9 @@ describe('návrh revize rozhraní 5.2: vzhled ovládání jen z proměnných v t
       barva: 1,
       pismo: 1,
     });
+    expect(countTsx(`<i style={{ border: '1px solid #f00', fontSize: 'var(--fs)' }} />`)).toEqual({
+      barva: 1,
+    });
   });
 
   it('návrh revize rozhraní 5.2: počty sedí se seznamem výjimek (víc = chyba, míň = sniž čísla)', () => {
