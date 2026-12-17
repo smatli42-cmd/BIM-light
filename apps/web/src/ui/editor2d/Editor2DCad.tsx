@@ -4,6 +4,10 @@
 // Plátno a klávesy řídí stejný hostitel jako ED2 (interaction/editor2d/).
 import { SurfaceFields } from '../Overlays.tsx';
 import type { Block2D } from '@bim-light/core';
+import { liveProfileCheck } from '../../session/profile-check.ts';
+import { flag } from '../../flags.ts';
+import { Button } from '../kit/Button.tsx';
+import { EditorHead } from '../kit/EditorHead.tsx';
 import { useState } from 'preact/hooks';
 import { closeEditor2D } from '../../session/editor2d.ts';
 import type { Session } from '../../session/session.ts';
@@ -29,9 +33,45 @@ function Side({ s, b }: { s: Session; b: Block2D }) {
         <PropertiesPanel s={s} />
       </Guard>
       <Guard name="Panel bloku">
-        <BlockPanel s={s} b={b} done={(ok, skip) => closeEditor2D(s, ok, skip ? 'skip' : 'apply')} />
+        <BlockPanel s={s} b={b} done={(ok, skip) => close(s, ok, skip)} />
       </Guard>
     </aside>
+  );
+}
+
+const close = (s: Session, ok: boolean, skip = false) => closeEditor2D(s, ok, skip ? 'skip' : 'apply');
+
+/** Záhlaví: s přepínačem rozhrani-editory společný rámeček R7 (Zahodit / Hotovo nahoře), jinak název. */
+function Head({ s, b }: { s: Session; b: Block2D }) {
+  if (!flag('rozhrani-editory'))
+    return (
+      <div class="ed2-head">
+        <strong data-testid="editor2d-title">Editor 2D · {b.name}</strong>
+      </div>
+    );
+  const bad = liveProfileCheck(s.model, b.id)?.ok === false;
+  return (
+    <EditorHead
+      icon="draft-polyline"
+      title={`Editor 2D · ${b.name}`}
+      titleTestid="editor2d-title"
+      actions={
+        bad && (
+          <Button
+            small
+            testid="editor2d-close-unused"
+            title="Uloží kresbu, profil zůstane v předchozím tvaru"
+            onClick={() => close(s, true, true)}
+          >
+            Zavřít bez použití
+          </Button>
+        )
+      }
+      onDiscard={() => close(s, false)}
+      discardTestid="editor2d-discard"
+      onDone={() => close(s, true)}
+      doneTestid="editor2d-done"
+    />
   );
 }
 
@@ -43,9 +83,7 @@ export function Editor2DCad({ s, blockId }: { s: Session; blockId: string }) {
   if (!b) return null;
   return (
     <div class="ed2 ed2b" data-testid="editor2d">
-      <div class="ed2-head">
-        <strong data-testid="editor2d-title">Editor 2D · {b.name}</strong>
-      </div>
+      <Head s={s} b={b} />
       <div class="ed2-body">
         <Guard name="Paleta Editoru 2D">
           <Palette s={s} h={h} />

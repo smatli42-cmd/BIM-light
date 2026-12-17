@@ -1,6 +1,7 @@
 // Panel bloku vpravo v okně Editoru 2D (ED2): název, účel (zatím jen Symbol – ostatní přijdou s dalšími
 // etapami), jednotky, bod vložení číslem, počet položek a Hotovo / Zahodit. Každá změna = jeden příkaz.
 // Obrys dílce skříně (A3b): jen název, kontrola obrysu a Hotovo (bod vložení = roh dílce, mm modelu).
+import { flag } from '../../flags.ts';
 import {
   BLOCK_PURPOSE_NAMES,
   BLOCK_PURPOSES_READY,
@@ -137,7 +138,7 @@ export function BlockPanel(p: { s: Session; b: Block2D; done: (ok: boolean, skip
         Položek kresby: {items}. Kóty jsou jen pomůcka okna (netisknou se).
       </p>
       <ProfileCheck s={s} b={b} />
-      <Done s={s} b={b} done={p.done} />
+      {!flag('rozhrani-editory') && <Done s={s} b={b} done={p.done} />}
     </aside>
   );
 }

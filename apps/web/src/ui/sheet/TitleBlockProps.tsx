@@ -13,6 +13,9 @@ import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { NewBlockButton, SheetPreviewRow } from './BlockV3b.tsx';
 import { Button } from '../kit/Button.tsx';
+import { EditorHead } from '../kit/EditorHead.tsx';
+import { MenuItem } from '../kit/Menu.tsx';
+import { flag } from '../../flags.ts';
 
 /** Řádek Razítko v panelu výkresu: výběr a tlačítko Upravit. */
 export function SheetBlockRow(p: { s: Session; sh: Sheet; onEdit: (id: string) => void }) {
@@ -103,7 +106,7 @@ function BlockOffset({ b, upd }: { b: TitleBlock; upd: Upd }) {
 }
 
 /** Duplikovat, Smazat, Hotovo. */
-function BlockActions({ s, blockId, done }: { s: Session; blockId: string; done: () => void }) {
+function actions(s: Session, blockId: string, done: () => void) {
   const dup = () => {
     const r = s.run('titleBlock.duplicate', { sourceId: blockId });
     if (r.ok) s.toast('Kopie razítka je v seznamu razítek.');
@@ -112,6 +115,32 @@ function BlockActions({ s, blockId, done }: { s: Session; blockId: string; done:
     done();
     s.run('titleBlock.delete', { titleBlockId: blockId });
   };
+  return { dup, del };
+}
+
+/** Záhlaví editoru razítka v rámečku R7 (přepínač rozhrani-editory): Další ▾ (duplikovat, smazat), Hotovo. */
+export function TitleBlockHead({ s, blockId, done }: { s: Session; blockId: string; done: () => void }) {
+  const { dup, del } = actions(s, blockId, done);
+  return (
+    <EditorHead
+      icon="paper"
+      title={`Razítko · ${s.model.titleBlocks[blockId]?.name ?? ''}`}
+      titleTestid="title-block-label"
+      more={(close) => (
+        <>
+          <MenuItem label="Duplikovat" testid="title-block-duplicate" onClick={() => (close(), dup())} />
+          <MenuItem label="Smazat razítko" testid="title-block-delete" onClick={() => (close(), del())} />
+        </>
+      )}
+      onDone={done}
+      doneTestid="title-block-done"
+    />
+  );
+}
+
+function BlockActions({ s, blockId, done }: { s: Session; blockId: string; done: () => void }) {
+  if (flag('rozhrani-editory')) return null;
+  const { dup, del } = actions(s, blockId, done);
   return (
     <footer class="elev-props-section dlg-foot">
       <div class="dlg-foot-start">

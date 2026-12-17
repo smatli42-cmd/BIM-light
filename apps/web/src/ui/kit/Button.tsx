@@ -15,7 +15,7 @@ export function btnClass(kind: ButtonKind = 'normal', small = false): string {
 export function Button(p: {
   kind?: ButtonKind;
   small?: boolean;
-  testid?: string;
+  testid?: string | undefined;
   title?: string;
   disabled?: boolean;
   class?: string;

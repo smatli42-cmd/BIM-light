@@ -13,7 +13,8 @@ import type { IconName } from '../icons/paths.ts';
 import { attachBlockCanvas } from './block-canvas.ts';
 import { BlockInput, type BlockMode } from './block-input.ts';
 import { BlockDimEdit, BlockTracker, type DimEdit } from './BlockOverlays.tsx';
-import { TitleBlockPanel } from './TitleBlockProps.tsx';
+import { TitleBlockHead, TitleBlockPanel } from './TitleBlockProps.tsx';
+import { flag } from '../../flags.ts';
 import { DraftEditButtons } from '../draft-edit/DraftEditButtons.tsx';
 
 interface ToolDef {
@@ -171,6 +172,15 @@ function useSheetPreview(s: Session, input: BlockInput | null, sheet: Sheet | nu
   return [preview, on] as const;
 }
 
+/** Nástroj z lišty: režim vstupu razítka a nástroj výkresu. */
+function pickTool(s: Session, input: BlockInput | null, t: ToolDef, setMenu: (m: Menu) => void) {
+  if (!input) return;
+  input.mode = t.mode;
+  input.dims.picks = [];
+  s.setTool(t.tool ?? 'select');
+  setMenu(null);
+}
+
 /** Editor razítka v okně výkresu; `sheet` dává hodnoty polí výkresu. */
 export function TitleBlockEditor(p: { s: Session; blockId: string; sheet: Sheet | null; done: () => void }) {
   const { s, blockId } = p;
@@ -179,50 +189,50 @@ export function TitleBlockEditor(p: { s: Session; blockId: string; sheet: Sheet 
   const { ref, input } = useBlockInput(s, blockId, p.sheet, setMenu, setDim);
   const [preview, onPreview] = useSheetPreview(s, input, p.sheet);
   const [names, toggleNames] = useNames(s, input);
-  const pick = (t: ToolDef) => {
-    if (!input) return;
-    input.mode = t.mode;
-    input.dims.picks = [];
-    s.setTool(t.tool ?? 'select');
-    setMenu(null);
-  };
+  const pick = (t: ToolDef) => pickTool(s, input, t, setMenu);
   const addField = (key: string) => {
     if (menu) s.run('titleBlock.addField', { titleBlockId: blockId, field: key, at: menu.at });
     setMenu(null);
   };
+  const r7 = flag('rozhrani-editory');
   return (
-    <div class="elev-body" data-testid="title-block-editor">
-      <main class="workspace">
-        <Tools s={s} input={input} pick={pick} />
-        <span class="view-label" data-testid="title-block-label">
-          Razítko · {s.model.titleBlocks[blockId]?.name ?? ''}
-        </span>
-        <canvas
-          ref={ref}
-          tabIndex={0}
-          class="drawing section-canvas"
-          data-testid="title-block-canvas"
-          onContextMenu={(e) => e.preventDefault()}
-        />
-        {menu && <FieldMenu s={s} at={menu.screen} pick={addField} close={() => setMenu(null)} />}
-        <BlockTracker input={input} />
-        <SurfaceFields s={s} surface={`titleBlock:${blockId}`} />
-        <BlockDimEdit
+    <>
+      {r7 && <TitleBlockHead s={s} blockId={blockId} done={p.done} />}
+      <div class="elev-body" data-testid="title-block-editor">
+        <main class="workspace">
+          <Tools s={s} input={input} pick={pick} />
+          {!r7 && (
+            <span class="view-label" data-testid="title-block-label">
+              Razítko · {s.model.titleBlocks[blockId]?.name ?? ''}
+            </span>
+          )}
+          <canvas
+            ref={ref}
+            tabIndex={0}
+            class="drawing section-canvas"
+            data-testid="title-block-canvas"
+            onContextMenu={(e) => e.preventDefault()}
+          />
+          {menu && <FieldMenu s={s} at={menu.screen} pick={addField} close={() => setMenu(null)} />}
+          <BlockTracker input={input} />
+          <SurfaceFields s={s} surface={`titleBlock:${blockId}`} />
+          <BlockDimEdit
+            s={s}
+            frame={{ kind: 'titleBlock', id: blockId }}
+            edit={dim}
+            close={() => setDim(null)}
+          />
+        </main>
+        <TitleBlockPanel
           s={s}
-          frame={{ kind: 'titleBlock', id: blockId }}
-          edit={dim}
-          close={() => setDim(null)}
+          blockId={blockId}
+          names={names}
+          onNames={toggleNames}
+          preview={preview}
+          onPreview={onPreview}
+          done={p.done}
         />
-      </main>
-      <TitleBlockPanel
-        s={s}
-        blockId={blockId}
-        names={names}
-        onNames={toggleNames}
-        preview={preview}
-        onPreview={onPreview}
-        done={p.done}
-      />
-    </div>
+      </div>
+    </>
   );
 }

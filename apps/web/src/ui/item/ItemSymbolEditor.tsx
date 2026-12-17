@@ -2,6 +2,8 @@
 // a Archicad 2D symbol objektu): podrobnost, nástroje Vybrat / Čára / Obdélník / Oblouk / Výplň, role čáry,
 // Smazat, Obnovit generovanou. Každá změna je jeden příkaz itemType.setSymbol; Ctrl+Z / Ctrl+Y v okně ji vrátí /
 // zopakuje (klávesy z okna nejdou do výkresu, jako v editoru okna).
+import { flag } from '../../flags.ts';
+import { EditorFoot } from '../kit/EditorHead.tsx';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { Seg } from '../stair/StairFields.tsx';
@@ -142,10 +144,11 @@ function Dialog({ s, st }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   // Hned po vykreslení (ne až po malbě): Esc stisknutý těsně po otevření už jde do okna.
   useLayoutEffect(() => ref.current?.focus(), [st.typeId]);
+  const r7 = flag('rozhrani-editory');
   return (
     <div class="dialog-back" onMouseDown={(e) => e.target === e.currentTarget && closeSymbolEditor(s)}>
       <div
-        class="dialog item-symbol-editor panel"
+        class={`dialog item-symbol-editor panel${r7 ? ' dlg-md' : ''}`}
         role="dialog"
         aria-label="Značka typu předmětu"
         data-testid="item-symbol-editor"
@@ -157,6 +160,7 @@ function Dialog({ s, st }: Props) {
         <Tools s={s} st={st} />
         <SymbolCanvas s={s} st={st} />
         <Actions s={s} st={st} />
+        {r7 && <EditorFoot onDone={() => closeSymbolEditor(s)} doneTestid="item-symbol-done" />}
       </div>
     </div>
   );
