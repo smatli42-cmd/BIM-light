@@ -6,6 +6,7 @@ import { TEMPLATES } from '../item/templates/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { WallLayer } from '../wall-type/types.ts';
 import { req } from './check-elements.ts';
+import { frontStyleUses } from './check-hosted.ts';
 import { each, who, type Owner, type Report } from './report.ts';
 
 function checkLayers(r: Report, o: Owner, field: string, layers: readonly WallLayer[]): void {
@@ -113,6 +114,11 @@ export function checkTypes(r: Report): void {
       if (!symbolSound(sym))
         r.add('malformed', o, `planSymbols.${d}`, `${who(o)}: poškozená značka typu (${d})`);
   });
+  checkCabinetTypes(r);
+}
+
+/** Materiály, profily a styly čel těla typů skříní. */
+function checkCabinetTypes(r: Report): void {
   each(r, 'cabinetTypes', (t, o) => {
     Object.entries(t.body.roles).forEach(([role, spec]) =>
       r.ref(o, `body.roles.${role}.materialId`, 'materials', spec.materialId ?? undefined),
@@ -127,5 +133,6 @@ export function checkTypes(r: Report): void {
       r.ref(o, `body.profileParts[${i}].profileId`, 'profiles', p.profileId);
       r.ref(o, `body.profileParts[${i}].materialId`, 'materials', p.materialId ?? undefined);
     });
+    frontStyleUses(r, o, t.body, 'body.');
   });
 }

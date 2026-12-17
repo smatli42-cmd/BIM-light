@@ -72,7 +72,7 @@ export function frontCellRef(b: Pick<Board, 'gen'>): { grid: 'spaces' | 'fronts'
 }
 
 /** Obsah čela dílce (přihrádka, nebo pole nezávislých čel); jiný dílec = null. */
-export function frontCellOf(c: Cabinet, b: Pick<Board, 'gen'>): FrontCell | null {
+export function frontCellOf(c: Pick<Cabinet, 'fronts' | 'spaces'>, b: Pick<Board, 'gen'>): FrontCell | null {
   const ref = frontCellRef(b);
   const root: GridNode<FrontCell> | undefined = ref?.grid === 'fronts' ? c.fronts : c.spaces;
   if (!ref || !root) return null;

@@ -156,6 +156,18 @@ describe(`${P} (A3c) – knihovna a přiřazení`, () => {
     expect(checkIntegrity(x.f.model)).toEqual([]);
   });
 
+  it(`${P}: typ skříně se stylem – celistvost hlídá styleId v těle typu, úprava stylu hlídá i čela typu`, () => {
+    const x = door();
+    const s = x.style({ template: 'ramove-dub' });
+    x.assign(s);
+    const [t] = x.f.run('cabinetType.save', { cabinetId: x.id, name: 'Dvířka dub' });
+    x.assign(null);
+    expect(() => x.f.run('frontStyle.update', { styleId: s, stile: 295 })).toThrow(/typu Dvířka dub/);
+    const broken = { ...x.f.model, frontStyles: {} };
+    const issues = checkIntegrity(broken).filter((i) => i.field.startsWith('body.'));
+    expect(issues.map((i) => i.id)).toEqual([t]);
+  });
+
   it(`${P}: 3D – pokosové vlysy jako 4 hranoly + výplň; materiály stylu v materiálech skříně`, () => {
     const x = door();
     x.assign(x.style({ template: 'ramove-dub' }));

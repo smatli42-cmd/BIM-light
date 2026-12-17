@@ -13,6 +13,7 @@ import {
 import { frontCellOf } from '../../cabinet/front-grid.ts';
 import { frameFitsBox } from '../../cabinet/front-style-pieces.ts';
 import { isFront } from '../../cabinet/roles.ts';
+import type { CabinetBody } from '../../cabinet/types.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
@@ -152,23 +153,30 @@ export function styleMaterial(
   return { model: r.model, id: r.id };
 }
 
-/** Vlysy rámového stylu se musí vejít do všech čel, která ho mají (světlost aspoň 20 mm). */
+/** Vlysy rámového stylu se musí vejít do všech čel skříní i typů skříní, která ho mají (světlost aspoň 20 mm). */
 export function checkStyleFits(model: Model, styleId: Id, cabinetIds?: readonly Id[]): void {
   const s = model.frontStyles[styleId];
   if (s?.kind !== 'frame') return;
-  for (const c of Object.values(model.cabinets)) {
-    if (cabinetIds && !cabinetIds.includes(c.id)) continue;
-    const thin = c.boards.find(
+  const bodies: { name: string; body: CabinetBody }[] = [
+    ...Object.values(model.cabinets)
+      .filter((c) => !cabinetIds || cabinetIds.includes(c.id))
+      .map((c) => ({ name: `skříně ${c.name}`, body: c })),
+    ...(cabinetIds
+      ? []
+      : Object.values(model.cabinetTypes).map((t) => ({ name: `typu ${t.name}`, body: t.body }))),
+  ];
+  for (const { name, body } of bodies) {
+    const thin = body.boards.find(
       (b) =>
         isFront(b) &&
-        frontCellOf(c, b)?.styleId === styleId &&
+        frontCellOf(body, b)?.styleId === styleId &&
         !frameFitsBox({ dx: b.length, dz: b.width }, s),
     );
     if (thin)
       fail(
         'invalid',
         `Vlysy ${s.stile} / ${s.rail} mm stylu „${s.name}“ se do čela ${Math.round(thin.length)} × ` +
-          `${Math.round(thin.width)} mm skříně ${c.name} nevejdou`,
+          `${Math.round(thin.width)} mm ${name} nevejdou`,
       );
   }
 }

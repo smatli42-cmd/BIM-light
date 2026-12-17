@@ -56,6 +56,6 @@ export const shownCabinets = (model: Model, view: GraphicView): Cabinet[] =>
         (c) =>
           c.variant.kind === 'main' &&
           viewShows(model, view, c.id) &&
-          resolveGraphics(model.display, view, cabinetFacts(c)).effect.visible,
+          resolveGraphics(model.display, view, cabinetFacts(c, model)).effect.visible,
       )
     : [];

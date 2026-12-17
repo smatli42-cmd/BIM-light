@@ -302,3 +302,11 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 43-1 | nízký | D | Testovací klient AI předává kopii parametrů přes JSON – žádný test nespustí příkaz s živým objektem (`testing/ai-client.ts`, viz 01-3). |
 | 44-1 | nízký | D | Test úplnosti schémat kontroluje jen nejvyšší úroveň – vnořené „objekt“ bez vlastností projde (`ai/tools.test.ts`). |
 | 44-2 | nízký | B | Jádro exportuje všechno včetně pomocníků „jen pro příkazy“ (`putElements`…) (`index.ts`). |
+
+## Atyp A3c (kontrola rozdílu 2026-12-17)
+
+| ID | Dopad | Kat. | Co a kde |
+|---|---|---|---|
+| A3c-1 | ~~střední~~ | A | **Opraveno 2026-12-17**: 3D (`view3d/cabinet-solids.ts`) předává model do `cabinetFacts` – grafika podle materiálu vidí materiály stylu čela. |
+| A3c-2 | ~~nízký~~ | A | **Opraveno 2026-12-17**: celistvost i `checkStyleFits` procházejí `styleId` i v těle typu skříně (`integrity/check-types.ts`, `commands/cabinet/front-style-fields.ts`). |
+| A3c-3 | nízký | A | Pokosové vlysy (`cabinet/front-style-solids.ts`) se pod šikminou střechy neořezávají (`cut: false`, jako dílec z obrysu E4e 9) – pokosový rám pod šikminou přečnívá oproti tupému. |

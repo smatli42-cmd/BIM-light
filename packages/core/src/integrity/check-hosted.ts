@@ -178,15 +178,15 @@ function cabinetRefs(r: Report, o: Owner, c: Cabinet): void {
   frontStyleUses(r, o, c);
 }
 
-/** Styl čela pole čel (A3c) musí existovat. */
-function frontStyleUses(r: Report, o: Owner, c: Cabinet): void {
+/** Styl čela pole čel (A3c) musí existovat – u skříně i u těla typu skříně. */
+export function frontStyleUses(r: Report, o: Owner, c: Pick<Cabinet, 'spaces' | 'fronts'>, at = ''): void {
   const walk = (n: unknown, at: string): void => {
     const x = n as { kind?: string; styleId?: string; children?: readonly unknown[] };
     if (x.kind === 'panel' && x.styleId) r.ref(o, `${at}.styleId`, 'frontStyles', x.styleId);
     x.children?.forEach((ch, i) => walk(ch, `${at}.children[${i}]`));
   };
-  if (c.spaces) walk(c.spaces, 'spaces');
-  if (c.fronts) walk(c.fronts, 'fronts');
+  if (c.spaces) walk(c.spaces, `${at}spaces`);
+  if (c.fronts) walk(c.fronts, `${at}fronts`);
 }
 
 /** Materiály a profil stylů čel (A3c). */
