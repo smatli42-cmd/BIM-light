@@ -39,6 +39,8 @@ export interface AiState {
   /** Běžící dotaz: kolo a začátek (ms) pro „kolo 3 / 12 · 25 s“. */
   round: number;
   startedAt: number;
+  /** Žádost o otevření okna AI v pravém panelu (pole „Změnit slovy“ v editoru skříně); roste o 1. */
+  request: number;
 }
 
 const states = new WeakMap<Session, AiState>();
@@ -68,6 +70,7 @@ export function aiState(s: Session): AiState {
       abort: null,
       round: 0,
       startedAt: 0,
+      request: 0,
     };
     states.set(s, st);
   }

@@ -1,0 +1,241 @@
+/* Panel editoru skříně R7 A (přepínač rozhrani-editory; příručka vzhledu 5–6): akordeon skupin bez rámečků
+   kolem všeho – řádek skupiny je oddělený jen čarou, otevřená skupina má podklad --surface-2. Dlaždice
+   a obrázky kreslí čarou --ink / --muted, výplně z --surface a --accent-soft. Jen proměnné z theme.css. */
+.cab-editor-props.cab-r7-panel {
+  width: 28rem;
+  flex: none;
+  padding: 0;
+  border-left: 0;
+  border-right: 1px solid var(--line);
+}
+.cp-head {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  min-height: var(--h-lg);
+  padding: 0 var(--gap-2) 0 var(--gap-3);
+}
+.cp-head strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--heading);
+}
+.cp-ask {
+  display: flex;
+  gap: var(--gap-1);
+  padding: 0 var(--gap-2) var(--gap-2) var(--gap-3);
+  border-bottom: 1px solid var(--line);
+}
+.cp-ask input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--h-sm);
+}
+.cp-group {
+  border-bottom: 1px solid var(--line);
+}
+.cp-group.open {
+  background: var(--surface-2);
+}
+.cp-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  width: 100%;
+  min-height: 4.4rem;
+  padding: var(--gap-1) var(--gap-2) var(--gap-1) var(--gap-3);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.cp-row:hover {
+  background: var(--hover);
+}
+.cp-gicon {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+}
+.cp-row-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.cp-row-text strong {
+  color: var(--heading);
+}
+.cp-sum {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cp-arrow {
+  color: var(--muted);
+}
+.cp-body-wrap,
+.cp-board {
+  display: grid;
+  gap: var(--gap-2);
+  padding: var(--gap-1) var(--gap-2) var(--gap-3) var(--gap-3);
+}
+.cp-board {
+  padding-top: var(--gap-2);
+}
+.cp-body-wrap .hint,
+.cp-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.cp-label {
+  margin-top: var(--gap-1);
+  color: var(--ink);
+  font-weight: 600;
+}
+.cp-pic-box {
+  display: flex;
+  justify-content: center;
+}
+.cp-pic {
+  max-width: 100%;
+  height: auto;
+}
+/* Obrázky: čára, plocha korpusu, sokl a lišty, sklo, kóta. */
+.cp-body,
+.cp-face-top,
+.cp-face-side,
+.cp-plinth,
+.cp-glass,
+.cp-space rect {
+  stroke: var(--ink);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.cp-body,
+.cp-space rect {
+  fill: var(--paper);
+}
+.cp-face-top {
+  fill: var(--surface-2);
+}
+.cp-face-side,
+.cp-plinth {
+  fill: var(--line-strong);
+}
+.cp-glass {
+  fill: var(--accent-soft);
+}
+.cp-mark,
+.cp-bars,
+.cp-ground {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.cp-bars {
+  fill: var(--line-strong);
+  stroke: var(--ink);
+}
+.cp-fill {
+  fill: var(--ink);
+}
+.cp-dim {
+  fill: var(--muted);
+  font-size: var(--fs-xs);
+}
+.cp-space {
+  cursor: pointer;
+}
+.cp-space:hover rect {
+  fill: var(--hover);
+}
+.cp-space.sel rect {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+/* Dlaždice voleb: obrázek nad názvem, srovnané ve 2 nebo 3 sloupcích. */
+.cp-tiles {
+  display: grid;
+  gap: var(--gap-1);
+}
+.cp-tiles.c3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.cp-tiles.c2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cp-tile {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: var(--gap-1) 0.2rem;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.cp-tile span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cp-tile:hover {
+  background: var(--hover);
+}
+.cp-tile[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.cp-tpic {
+  width: 4.8rem;
+  height: auto;
+}
+.cp-step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-1);
+}
+.cp-step output {
+  min-width: 2.4rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.cp-unit {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.cp-body-wrap .field-row {
+  --label-w: 11rem;
+}
+.cp-mat {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--gap-1);
+}
+.cp-swatch {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+.cp-more-body {
+  margin-top: var(--gap-1);
+}
+.cp-details {
+  display: grid;
+  gap: var(--gap-1);
+}

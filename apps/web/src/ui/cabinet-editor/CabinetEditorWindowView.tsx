@@ -2,13 +2,14 @@
 // uprostřed velký pohled (výchozí čelo), vpravo od něj malý svislý řez a půdorys – klik je prohodí s velkým;
 // vpravo vlastnosti skříně a zvoleného dílce, dole seznam dílců. Editor je jen jiný pohled na tentýž model:
 // změny jdou příkazy cabinet.* a jsou hned v půdorysu, 3D i seznamu. Výkres atypu až s výkresovými listy.
-import { cabinetLegendDef, type Cabinet, type Id } from '@bim-light/core';
+import type { Cabinet, Id } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
 import { boardCutoutPlacing, startBoardCutoutPlacing } from '../../session/board-cutout-place.ts';
 import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
-import { open3DView, view3d } from '../../view3d/state.ts';
-import { openSchedule, openSection } from '../../session/section-windows.ts';
+import { openAtyp, openLegend, show3d } from './head-actions.ts';
+import { CabinetEditorHead } from './CabinetEditorHead.tsx';
+import { CabinetPanel } from '../cabinet-panel/CabinetPanel.tsx';
 import { flag } from '../../flags.ts';
 import { prunePicks } from '../../session/cabinet-board.ts';
 import { Icon } from '../icons/Icon.tsx';
@@ -28,23 +29,6 @@ import '../../styles/cabinet-atyp.css';
 type Kind = EditorViewKind | '3d';
 const LABEL: Record<Kind, string> = { front: 'Čelo', section: 'Řez', plan: 'Půdorys', '3d': '3D' };
 const ALL: readonly Kind[] = ['front', 'section', 'plan', '3d'];
-
-/** 3D pohled projektu; open = skříně s otevřenými dvířky (návrat tlačítkem 3D). */
-function show3d(s: Session, open: boolean) {
-  const v = Object.keys(s.model.views3d)[0];
-  view3d(s).openCabinets = open;
-  if (v) open3DView(s, v);
-  s.changed();
-}
-
-/** Legenda dílců je jedna na projekt: existující se otevře, jinak se založí (schedule.create, jako AI). */
-function openLegend(s: Session) {
-  const def = cabinetLegendDef();
-  const old = Object.values(s.model.schedules).find((x) => x.source === def.source && x.name === def.name);
-  const r = old ? null : s.run('schedule.create', def);
-  const id = old?.id ?? (r?.ok ? r.created[0] : undefined);
-  if (id) openSchedule(s, id);
-}
 
 /**
  * Záložky velkého okna (připomínka uživatele 2026-12-11 – 6): kterýkoli pohled (čelo, řez, půdorys, 3D) jde
@@ -115,16 +99,6 @@ function EditorHead(p: { s: Session; index: number; c: Cabinet; suffix: string }
   );
 }
 
-/** Výkres atypu (N2a): založí pohledy (jednou) a otevře pohled A; chybějící doplní. */
-function openAtyp(s: Session, c: Cabinet) {
-  const r = s.run('cabinet.createDrawingViews', { cabinetId: c.id });
-  const id = s.model.cabinets[c.id]?.drawing?.frontId;
-  if (r.ok && id) {
-    s.toast(`Výkres atypu ${c.mark}: půdorys, pohled A, řez B a legenda jsou ve složce Atypy`);
-    openSection(s, id);
-  }
-}
-
 /** Malé pohledy vpravo od velkého – klik je dá do velkého okna. */
 function EditorSide(p: { s: Session; c: Cabinet; main: Kind; set: (k: Kind) => void }) {
   return (
@@ -143,6 +117,22 @@ function EditorSide(p: { s: Session; c: Cabinet; main: Kind; set: (k: Kind) => v
   );
 }
 
+/** Panel vlastností: úvod nové skříně, s přepínačem rozhrani-editory panel var. A (vlevo), jinak dosavadní. */
+function PropsAside({ s, c, r7 }: { s: Session; c: Cabinet; r7: boolean }) {
+  const intro = cabinetIntro(s, c.id);
+  return (
+    <aside class={`cab-editor-props panel${r7 ? ' cab-r7-panel' : ''}`} data-testid="cab-editor-props">
+      {intro ? (
+        <CabinetIntro s={s} f={intro} />
+      ) : r7 ? (
+        <CabinetPanel s={s} c={c} />
+      ) : (
+        <EditorProps s={s} c={c} />
+      )}
+    </aside>
+  );
+}
+
 export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; cls: string }) {
   const { s, index, id } = p;
   const [main, setMain] = useState<Kind>('front');
@@ -156,11 +146,17 @@ export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; 
   const suffix = index === s.active ? '' : '-passive';
   if (!c) return null;
   prunePicks(c);
-  const intro = cabinetIntro(s, id);
+  const r7 = flag('rozhrani-editory');
+  const props = !suffix && <PropsAside s={s} c={c} r7={r7} />;
   return (
     <section class={p.cls} data-testid={`window${suffix}`}>
-      <EditorHead s={s} index={index} c={c} suffix={suffix} />
-      <div class="cab-editor">
+      {r7 ? (
+        <CabinetEditorHead s={s} index={index} c={c} suffix={suffix} />
+      ) : (
+        <EditorHead s={s} index={index} c={c} suffix={suffix} />
+      )}
+      <div class={`cab-editor${r7 ? ' cab-r7' : ''}`}>
+        {r7 && props}
         <main class="cab-editor-views" onMouseDown={() => activate(s, index)}>
           <div class="cab-editor-big">
             {!suffix && <EditorToolbar s={s} c={c} />}
@@ -179,11 +175,7 @@ export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; 
           </div>
           <EditorSide s={s} c={c} main={main} set={setMain} />
         </main>
-        {!suffix && (
-          <aside class="cab-editor-props panel" data-testid="cab-editor-props">
-            {intro ? <CabinetIntro s={s} f={intro} /> : <EditorProps s={s} c={c} />}
-          </aside>
-        )}
+        {!r7 && props}
       </div>
       {!suffix && <PartsBar s={s} c={c} />}
       {!suffix && <Toasts s={s} />}

@@ -15,7 +15,7 @@ import { IconButton } from '../icons/Icon.tsx';
 const H = 64;
 
 /** Značka obsahu přihrádky v obrázku (souřadnice obrázku: y dolů). */
-function marks(r: GridRect, p: CabinetSpace, y: (z: number) => number, k: number): string[] {
+export function marks(r: GridRect, p: CabinetSpace, y: (z: number) => number, k: number): string[] {
   const [x0, x1, y0, y1] = [r.x0 * k, r.x1 * k, y(r.z1), y(r.z0)];
   const ym = (y0 + y1) / 2;
   const out: string[] = [];

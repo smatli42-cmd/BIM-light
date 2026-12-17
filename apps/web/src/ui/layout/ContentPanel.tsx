@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { helpState } from '../../help/help-state.ts';
 import { AiPanel } from '../ai/AiPanel.tsx';
-import { aiFromUrl } from '../../ai/ai-state.ts';
+import { aiFromUrl, aiState } from '../../ai/ai-state.ts';
 import { Guard } from '../guard/Guard.tsx';
 import { HelpPanel } from '../help/HelpPanel.tsx';
 import type { Session } from '../../session/session.ts';
@@ -58,6 +58,10 @@ export function ContentPanel({ s }: { s: Session }) {
   useEffect(() => {
     if (help > 0) setOpen('help');
   }, [help]);
+  const aiRequest = aiState(s).request;
+  useEffect(() => {
+    if (aiRequest > 0) setOpen('ai');
+  }, [aiRequest]);
   // ✎ u kombinace vrstev stylu (okno Nastavení zobrazení) otevře panel Vrstvy v režimu úpravy kombinace.
   const layersRequest = layerEdit(s)?.request ?? 0;
   useEffect(() => {
