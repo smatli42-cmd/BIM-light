@@ -70,4 +70,23 @@ describe(`AI scénář: ${P} / nabídka Nábytek`, () => {
       true,
     );
   });
+
+  it('průzkum pult recepce MCP (2026-12-17): drawing.render nakreslí pohledy výkresu atypu podle id', () => {
+    const c = start();
+    const [id] = c.ai.call<string[]>('cabinet.create', {
+      storeyId: c.storeyId,
+      point: { x: 0, y: 0 },
+      ...{ width: 820, height: 1500, depth: 280, doors: 2 },
+    });
+    c.ai.call('cabinet.createDrawingViews', { cabinetId: id });
+    const d = c.ai.call<{ planViewId: string; front: { id: string }; legendId: string }>('cabinet.drawing', {
+      cabinetId: id,
+    });
+    const kinds = [d.planViewId, d.front.id, d.legendId].map((viewId) => {
+      const r = c.ai.call<{ kind: string; svg: string; caption: string }>('drawing.render', { viewId });
+      expect(r.svg).toMatch(/^<svg[\s\S]*<polyline/);
+      return r.kind;
+    });
+    expect(kinds).toEqual(['view', 'section', 'schedule']);
+  });
 });

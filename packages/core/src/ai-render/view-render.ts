@@ -1,0 +1,70 @@
+// Obrázek libovolného pohledu projektu pro AI (dotaz drawing.render › viewId, průzkum pult recepce přes MCP
+// 2026-12-17): půdorys podlaží, řez / pohled, výkres místnosti nebo výkaz / legenda podle id. Kresba je táž
+// jako na výkresovém listu a na webu (sheet/source → drawView / drawSection / drawScheduleTable, funkce
+// grafiky); tady se jen převede na SVG. Výřez = výřez pohledu, jinak obálka kresby s okrajem.
+import { drawingToSvg } from '../drawing/svg.ts';
+import type { Id } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
+import { envelope, SOURCE_KIND_LABEL, sourceDrawing } from '../sheet/source.ts';
+import type { SheetSourceKind } from '../sheet/types.ts';
+import { drawView } from '../view/draw-view.ts';
+
+export interface ViewRenderInput {
+  readonly viewId: Id;
+  /** Okraj kolem kresby v mm na papíře (u pohledu s výřezem se nepřidává). */
+  readonly marginMm: number;
+  readonly widthPx: number;
+}
+
+export interface ViewRenderResult {
+  readonly kind: SheetSourceKind;
+  readonly svg: string;
+  readonly width: number;
+  readonly height: number;
+  readonly scale: number;
+  readonly caption: string;
+}
+
+/** Druh pohledu podle id (pohled podlaží, řez / pohled, výkres místnosti, výkaz / legenda); null = není. */
+export function sourceKindOf(m: Model, id: Id): SheetSourceKind | null {
+  if (m.views[id]) return 'view';
+  if (m.sections[id]) return 'section';
+  if (m.roomElevations[id]) return 'roomElevation';
+  if (m.schedules[id]) return 'schedule';
+  return null;
+}
+
+const nameOf = (m: Model, kind: SheetSourceKind, id: Id): string =>
+  (kind === 'view'
+    ? m.views[id]?.name
+    : kind === 'section'
+      ? m.sections[id]?.name
+      : kind === 'roomElevation'
+        ? m.roomElevations[id]?.name
+        : m.schedules[id]?.name) ?? id;
+
+/** Obrázek pohledu jako SVG; při chybě text chyby. */
+export function renderSource(
+  m: Model,
+  p: ViewRenderInput,
+  pens = m.display.penTable,
+): ViewRenderResult | string {
+  const kind = sourceKindOf(m, p.viewId);
+  if (!kind) return `Pohled ${p.viewId} neexistuje (půdorys, řez, výkres místnosti ani výkaz)`;
+  // Pracovní (neuložený) pohled podlaží list nekreslí; pro AI ho nakreslíme stejnou funkcí.
+  const d = kind === 'view' ? drawView(m, p.viewId) : sourceDrawing(m, { kind, id: p.viewId });
+  if (!d) return `Pohled ${p.viewId} nejde nakreslit`;
+  const crop = kind === 'view' ? m.views[p.viewId]?.crop : null;
+  const env = crop ?? envelope(d);
+  if (!env) return `Pohled „${nameOf(m, kind, p.viewId)}“ je prázdný`;
+  const pad = crop ? 0 : p.marginMm * d.scale;
+  const box = {
+    min: { x: env.min.x - pad, y: env.min.y - pad },
+    max: { x: env.max.x + pad, y: env.max.y + pad },
+  };
+  const out = drawingToSvg(d, { pens, box, widthPx: p.widthPx });
+  const scale = kind === 'schedule' ? '' : ` (1:${d.scale})`;
+  const skipped = d.skipped?.length ? `, vynecháno vadných prvků: ${d.skipped.length}` : '';
+  const caption = `${SOURCE_KIND_LABEL[kind]} „${nameOf(m, kind, p.viewId)}“${scale}; ${d.primitives.length} prvků kresby${skipped}`;
+  return { kind, ...out, scale: d.scale, caption };
+}

@@ -31,4 +31,7 @@ export const INSTRUCTIONS = [
   'project_applyStandards {templateId | path, parts} – nejdřív dryRun a řekni, co přibude a co se přepíše',
   '(přepsaný typ mění prvky). project_templateStatus = co se změnilo v šabloně, template_update = uložit',
   'nastavení do šablony (jen se souborem).',
+  'Obrázek bez programu: drawing_render {viewId} nakreslí libovolný pohled – půdorys podlaží, řez / pohled,',
+  'výkres místnosti, výkaz / legenda; u nábytku pohledy z cabinet.createDrawingViews (id vrátí cabinet.drawing);',
+  'path = úplná cesta .png / .svg pro uložení. Obrázkem zkontroluj tvar, čísla ber z dotazů.',
 ].join(' ');

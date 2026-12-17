@@ -16,6 +16,7 @@ import {
   type ToolDescription,
 } from '@bim-light/core';
 import { baseName, checkNewPath, FileError, openProject, saveTarget, writeProject } from './files.ts';
+import { saveImage } from './image-file.ts';
 import { svgToPng } from './png.ts';
 import { PROJECT_TOOLS } from './project-tools.ts';
 import { CLIP_CORE_TOOLS, CLIP_TOOLS, clipPaste, clipSave } from './clip-tools.ts';
@@ -51,6 +52,12 @@ const DESTRUCTIVE = new Set(['stair.delete', 'project.open', 'project.save', 'co
 /** Jméno pro podobu výsledku: command.run s drawing.render vrátí obrázek jako drawing_render. */
 export const replyName = (name: string, args: Record<string, unknown>): string =>
   name === 'command.run' && typeof args['name'] === 'string' ? args['name'] : name;
+
+/** Parametry nástroje (u command.run vnořené v args). */
+const toolArgs = (name: string, args: Record<string, unknown>): Record<string, unknown> =>
+  name === 'command.run' && typeof args['args'] === 'object' && args['args']
+    ? (args['args'] as Record<string, unknown>)
+    : args;
 
 /** Nástroje šablon běží asynchronně (složka šablon přes Platform) – volá je Router přes templateTool. */
 export const TEMPLATE_TOOL_NAMES = new Set(TEMPLATE_TOOLS.map((t) => t.name));
@@ -104,8 +111,8 @@ export class Bridge {
   }
 
   /** Výsledek nástroje pro klienta MCP: kresba jako obrázek PNG, jinak JSON s doplněným `tool` u oprav. */
-  reply(name: string, data: unknown): McpResult {
-    if (name === 'drawing.render') return this.image(data);
+  reply(name: string, data: unknown, args: Record<string, unknown> = {}): McpResult {
+    if (replyName(name, args) === 'drawing.render') return this.image(data, toolArgs(name, args)['path']);
     if (name === 'app.capture') return captureReply(data as LiveCapture);
     return { content: [text(withToolNames(data, this.known))] };
   }
@@ -138,16 +145,31 @@ export class Bridge {
     }
     const r = this.session.call(t.name, args);
     if (!r.ok) return error(r.error?.code ?? 'error', r.error?.message ?? 'Chyba');
-    return this.reply(replyName(t.name, args), r.data);
+    return this.reply(t.name, r.data, args);
   }
 
-  private image(data: unknown): McpResult {
+  private image(data: unknown, path: unknown): McpResult {
     const d = data as { svg: string; width: number; height: number; caption: string; kind: string };
     const png = svgToPng(d.svg);
+    let saved: string | null = null;
+    if (typeof path === 'string' && path) {
+      try {
+        saved = saveImage(path, d.svg, png);
+      } catch (e) {
+        if (e instanceof FileError) return error('file', e.message);
+        throw e;
+      }
+    }
     return {
       content: [
         { type: 'image', data: png.toString('base64'), mimeType: 'image/png' },
-        text({ kind: d.kind, width: d.width, height: d.height, caption: d.caption }),
+        text({
+          kind: d.kind,
+          width: d.width,
+          height: d.height,
+          caption: d.caption,
+          ...(saved ? { saved } : {}),
+        }),
       ],
     };
   }

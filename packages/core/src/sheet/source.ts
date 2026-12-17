@@ -50,7 +50,8 @@ export function sourceBox(m: Model, s: SheetSource): Box | null {
   return crop ?? boxMemo(m, s.kind, s.id);
 }
 
-function envelope(d: Drawing): Box | null {
+/** Obálka primitiv kresby (bez okraje); prázdná kresba = null. */
+export function envelope(d: Drawing): Box | null {
   let min = { x: Infinity, y: Infinity };
   let max = { x: -Infinity, y: -Infinity };
   for (const p of d.primitives)
