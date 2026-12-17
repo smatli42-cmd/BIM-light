@@ -330,6 +330,8 @@ Etapa SP3 (šablony; body 9–12, 17 návrhu platí):
 
 - NZ3: plochy rámu a skla v pohledu / fasádě (výplně) a nadpraží / ostění zatím nejsou položky; šrafy
   rámu v řezu jdou přes šrafy materiálu (skupina Šrafy). Ukázkový dům styl s volbami dveří nemá (zlaté snímky).
+- NZ3: dveřní pole v typu okna (balkonové dveře) kreslí oblouk 90° pevně – nejde skrýt ani změnit úhel
+  (dřív `window.planSwing`); případně položka `window.planDoorSwing` v NZ4+.
 
 - SP4: zkratka „Uložit do šablony…“ přímo u stylu nebo typu (okno Nastavení zobrazení, Editor typů) – dnes
   jen Soubor › Uložit do šablony… s výběrem položky; smazání položky šablony z projektu (stav „v projektu

@@ -69,17 +69,28 @@ describe(`${N}: dveře v půdorysu`, () => {
     expect(byRole(none, 'křídlo dveří')).toHaveLength(1);
   });
 
-  it(`${N}: úhel otevření 45° – konec oblouku i křídlo pootočené, poloměr = šířka křídla`, () => {
-    const at = (angle: number) => {
-      const prims = draw('dvere-1k', { 'door.planSwing': { options: { angle } } });
-      const arc = pts(byRole(prims, 'oblouk otvírání')[0]!);
-      return { open: arc[0]!, closed: arc[12]! };
+  it(`${N}: úhel otevření 45° – oblouk 45° kolem závěsu, poloměr = šířka křídla, konec na křídle`, () => {
+    const at = (angle: number, swing = 'arc') => {
+      const prims = draw('dvere-1k', { 'door.planSwing': { options: { angle, swing } } });
+      return { arc: pts(byRole(prims, 'oblouk otvírání')[0]!), leaf: pts(byRole(prims, 'křídlo dveří')[0]!) };
     };
-    const a90 = at(90);
-    const a45 = at(45);
-    expect(a45.closed.x).toBeCloseTo(a90.closed.x, 6);
-    expect(a45.closed.y).toBeCloseTo(a90.closed.y, 6);
-    expect(Math.hypot(a45.open.x - a90.open.x, a45.open.y - a90.open.y)).toBeGreaterThan(100);
+    const { arc, leaf } = at(45);
+    const [o, m, c] = [arc[0]!, arc[6]!, arc[12]!];
+    // Střed kružnice třemi body = závěs.
+    const d = 2 * (o.x * (m.y - c.y) + m.x * (c.y - o.y) + c.x * (o.y - m.y));
+    const q = (p: typeof o) => p.x * p.x + p.y * p.y;
+    const h = {
+      x: (q(o) * (m.y - c.y) + q(m) * (c.y - o.y) + q(c) * (o.y - m.y)) / d,
+      y: (q(o) * (c.x - m.x) + q(m) * (o.x - c.x) + q(c) * (m.x - o.x)) / d,
+    };
+    const r90 = Math.hypot(at(90).arc[0]!.x - h.x, at(90).arc[0]!.y - h.y);
+    const ang = (p: typeof o) => Math.atan2(p.y - h.y, p.x - h.x);
+    for (const p of arc) expect(Math.hypot(p.x - h.x, p.y - h.y)).toBeCloseTo(r90, 6);
+    const sweep = Math.abs(((ang(o) - ang(c) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI);
+    expect((sweep * 180) / Math.PI).toBeCloseTo(45, 6);
+    expect(leaf.some((p) => Math.hypot(p.x - o.x, p.y - o.y) < 1e-6)).toBe(true);
+    // Přímka = tětiva téhož oblouku.
+    expect(at(45, 'line').arc).toEqual([o, c]);
   });
 
   it(`${N}: úhel mimo 15–180° se ořízne`, () => {
