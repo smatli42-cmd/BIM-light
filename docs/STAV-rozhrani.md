@@ -14,7 +14,8 @@ v `parts.tsx`), `sheet/sheet-ui.ts` (stav výkresu a editoru razítka mimo okno)
 `e2e/rozhrani-infobox.spec.ts`, `keep-inside.test.ts`, `infopanel/summaries.test.ts`; ukázka
 `?ukazka=rozhrani-infobox`. Příkazy a testid beze změny; bez přepínače staré rozložení.
 - Rozhodl Code: navíc proti maketě řádek Nastavení kót (zadání R5), pero a ořez rámu, Nečíslovat, skupina
-  vybrané kresby a panel editoru razítka (maketa je nemá, funkce existují). Orientace listu štítky.
+  vybrané kresby a panel editoru razítka (maketa je nemá, funkce existují). Orientace listu štítky. Okno
+  výkresu bez záhlaví (výkres se volí záložkou nebo v Obsahu); výška řezu s „mm“; editor razítka patří oknu.
 - Rozhodl Code: výkaz – sloupce a filtr dál v okně výkazu (široká tabulka), info box ukáže souhrn.
 - Rozhodl Code: mřížka (zapnutí, rozteč) z panelu nástroje do nabídky ▾ u F3 – patří k přichytávání.
 - Rozhodl Code: lišta uloženého pohledu skrytá, návrat do pracovního okna je v hlavičce info boxu

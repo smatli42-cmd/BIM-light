@@ -174,3 +174,9 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 | A3d-2 | nízký | A | Pás podkladu (`cabinet/slat-clad.ts` `backingBand`, `backingLength`) měří `from` / `to` po líci hostitele, lamely po líci podkladu – na oblouku s odsazením se filc a krajní lamely o pár mm rozcházejí, m² a panely z hostitele. |
 | A3d-3 | nízký | A | `integrity/check-types.ts` u těla typu skříně ověřuje jen `profileParts`, ne `bentBoards` / `slatClads` (materiál, profil). |
 | A3d-4 | nízký | B | `bentWarnings` / `slatWarnings` volá jen výpis a dotazy, ne kontrola modelu; ztráta dílce u `follow` se ukáže jen „dílec chybí“, lamely s `host: path` ji neohlásí vůbec. |
+
+## Rozhraní R5 (kontrola rozdílu 2026-12-18)
+
+| ID | Dopad | Kat. | Co a kde |
+|---|---|---|---|
+| R5-1 | nízký | B | Karta prvku (`ui/hover-avoid.ts` `selectionAvoid`) se vyhýbá jen vybraným stěnám; okna, dveře, desky a kóty ve výběru zatím ne. Test chybí (Rozhodl Code R5). |
