@@ -65,7 +65,8 @@ je pak kresba čistší. Obdoba v Revitu je parametr pohledu *Show Hidden Lines*
 
 1. V liště okna nahoře zvol **Skryté hrany: Kreslit čárkovaně**, nebo **Nekreslit**.
 2. Volba platí ve **všech stylech** najednou, tedy ve všech pohledech, řezech i v pohledech **editoru skříně**.
-   **Ctrl+Z** ji vrátí.
+   Místní úpravu těchto dvou položek v jednotlivých pohledech volba smaže, takže kresba odpovídá přepínači.
+   **Ctrl+Z** (po zavření okna) ji vrátí.
 3. Když se styly liší (položky upravené jednotlivě), není zvolené ani jedno tlačítko. Kliknutím je srovnáš.
 
 Volba přepíná dvě položky kresby: *Skryté hrany nábytku* (skupina Nábytek) a *Zakryté hrany za rovinou řezu*

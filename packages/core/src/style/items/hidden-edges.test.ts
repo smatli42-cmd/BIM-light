@@ -77,6 +77,14 @@ describe(K, () => {
     expect(hidden().length).toBeGreaterThanOrEqual(2);
   });
 
+  it(`${K} 4b (kontrola rozdílu): přepínač pro všechny styly smaže i místní úpravy pohledů – okno = kresba`, () => {
+    const { f, sectionId, hidden } = scene();
+    f.run('display.setHiddenEdges', { viewId: sectionId, mode: 'dashed' });
+    f.run('display.setHiddenEdges', { allStyles: true, mode: 'off' });
+    expect(viewHiddenEdges(f.model.display, f.model.sections[sectionId]!)).toBe('off');
+    expect(hidden()).toHaveLength(0);
+  });
+
   it(`${K} 5: všechny styly najednou platí i pro pohled editoru skříně (jeden krok Zpět)`, () => {
     const { f, cabinetId } = scene();
     const editorHidden = () =>

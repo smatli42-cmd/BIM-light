@@ -308,7 +308,8 @@ Praxe: Revit má u pohledu parametr *Show Hidden Lines* (All / By Discipline / N
     se nemění, volba je přenositelná se stylem a jde i po stylu, místně v pohledu nebo položku po položce.
     Značka otevírání od pozorovatele (`window.viewOpeningBack`) není zakrytá hrana tělesa a volba ji nemění.
 67. **Přepínač v okně platí pro všechny styly najednou** (`allStyles`, jeden krok Zpět): editor skříně kreslí
-    podle stylu prvního půdorysu, takže volba jen v jednom stylu by v editoru často „nefungovala“. Po stylu
+    podle stylu prvního půdorysu, takže volba jen v jednom stylu by v editoru často „nefungovala“. Zároveň smaže
+    místní úpravy obou položek v pohledech a řezech (jinak by okno ukazovalo Nekreslit a pohled kreslil dál). Po stylu
     a pohledu ji nastaví příkaz `display.setHiddenEdges` nebo tabulka; liší-li se styly, přepínač ukáže „různě“.
 68. **Výchozí zůstává čárkovaně** (dnešní kresba, vzor výkresu kap. 3a); ukázkový dům se nemění.
 
