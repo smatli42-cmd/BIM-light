@@ -17,7 +17,7 @@ import { cabinetCut } from './solids.ts';
 import type { Cabinet } from './types.ts';
 
 /** Fakta o skříni pro funkci grafiky. */
-export function cabinetFacts(c: Cabinet): ElementFacts {
+export function cabinetFacts(c: Cabinet, model?: Model): ElementFacts {
   return {
     id: c.id,
     category: c.category,
@@ -25,7 +25,7 @@ export function cabinetFacts(c: Cabinet): ElementFacts {
     status: c.status,
     variant: variantKey(c.variant),
     typeId: '',
-    materialIds: cabinetMaterialIds(c),
+    materialIds: cabinetMaterialIds(c, model),
     layer: { kind: 'cabinet', category: c.category },
   };
 }
@@ -38,7 +38,7 @@ export function drawCabinets(model: Model, view: View, log?: SkipLog): Primitive
     .filter((c) => c.storeyId === view.storeyId && c.variant.kind === 'main' && viewShows(model, view, c.id))
     .flatMap(
       each(log, 'cabinet', (c) => {
-        const gx = resolveGraphics(model.display, view, cabinetFacts(c));
+        const gx = resolveGraphics(model.display, view, cabinetFacts(c, model));
         // Zaklopení šikminy jen u kresby dílců (výpočet pod střechou není zadarmo).
         const cover = gx.item('cabinet.boards') ? cabinetCut(model, c).cover : [];
         const f = cabinetFrame(model, c);

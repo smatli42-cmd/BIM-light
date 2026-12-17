@@ -25,7 +25,7 @@ export const cabinetPartsQuery = defineQuery<{ cabinetId?: string; storeyId?: st
         mark: c.mark,
         name: c.name,
         parts: cabinetParts(m, c),
-        fittings: cabinetFittings(c),
+        fittings: cabinetFittings(c, m),
         handles: cabinetHandles(c).map((h) => ({ frontId: h.frontId, kind: h.kind, box: h.box })),
       })),
 });

@@ -3,6 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { checkIntegrity } from '../integrity/check.ts';
+import { materialUsage } from '../material/usage.ts';
+import { cabinetPartsQuery } from '../queries/cabinet-parts.ts';
 import { fixture } from '../testing/fixture.ts';
 import { cabinetFittings } from './handles.ts';
 import { cabinetMaterialIds } from './materials.ts';
@@ -172,5 +174,18 @@ describe(`${P} (A3c) – knihovna a přiřazení`, () => {
       thickness: 6,
     });
     expect(cabinetFittings(x.c(), x.f.model).find((r) => r.kind === 'glassHinge')?.count).toBe(3);
+  });
+
+  it(`${P}: dotaz cabinet.parts (kování) a použití materiálu počítají se stylem`, () => {
+    const x = door();
+    x.assign(x.style({ template: 'celosklenene' }));
+    const q = cabinetPartsQuery.run(x.f.model, { cabinetId: x.id }) as {
+      fittings: { kind: string }[];
+    }[];
+    expect(q[0]!.fittings.map((r) => r.kind)).toContain('glassHinge');
+    const y = door();
+    y.assign(y.style({ template: 'ramove-dub' }));
+    const oak = Object.values(y.f.model.materials).find((m) => m.name === 'Dub masiv')!.id;
+    expect(materialUsage(y.f.model, oak).elements).toBe(1);
   });
 });

@@ -46,7 +46,7 @@ const FACTS: { readonly [K in ElementKind]: FactsOf<K> } = {
   beam: elementFacts,
   stair: stairFacts,
   railing: railingFacts,
-  cabinet: (_m, c) => cabinetFacts(c),
+  cabinet: (m, c) => cabinetFacts(c, m),
   item: (m, it) => itemFacts(m, it),
   worktop: (_m, w) => worktopFacts(w),
   roofFrame: null,

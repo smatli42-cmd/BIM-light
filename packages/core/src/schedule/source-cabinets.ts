@@ -65,7 +65,7 @@ function rows(m: Model, c: Cabinet): ScheduleRow[] {
     count: p.count,
     area: (p.length * p.width * p.count) / 1e6,
   }));
-  const fittings = cabinetFittings(c).map((x): ScheduleRow => ({
+  const fittings = cabinetFittings(c, m).map((x): ScheduleRow => ({
     ...common(m, c),
     group: FITTINGS,
     name: x.name,

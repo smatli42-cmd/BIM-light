@@ -36,7 +36,7 @@ export function sectionCabinets(model: Model, s: Section): { c: Cabinet; g: Elem
   if (!subjectState(model.display, s, { kind: 'cabinet', category: 'furniture' }).visible) return [];
   return allCabinets(model).flatMap((c) => {
     if (c.variant.kind !== 'main' || !viewShows(model, s, c.id)) return [];
-    const g = resolveGraphics(model.display, s, cabinetFacts(c));
+    const g = resolveGraphics(model.display, s, cabinetFacts(c, model));
     return g.effect.visible ? [{ c, g }] : [];
   });
 }

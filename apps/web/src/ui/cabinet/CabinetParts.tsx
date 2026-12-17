@@ -37,7 +37,7 @@ export function PartsTable({ s, c }: { s: Session; c: Cabinet }) {
             </td>
           </tr>
         ))}
-        {cabinetFittings(c).map((r, i) => (
+        {cabinetFittings(c, s.model).map((r, i) => (
           <tr key={`f${i}`} class="ib-fitting" data-testid={`cabinet-fitting-${i + 1}`}>
             <td>K{i + 1}</td>
             <td>{r.name}</td>
