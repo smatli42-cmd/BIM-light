@@ -42,6 +42,8 @@ const OWN_ICONS = {
   cabinet: ['M4 3h16v16H4z', 'M12 3v16', 'M5 19v2', 'M19 19v2', 'M10 10v2', 'M14 10v2'],
   // Předmět (volný nábytek P1): židle z boku – opěradlo, sedák, nohy.
   item: ['M7 3v18', 'M7 12h11v9', 'M7 15h11'],
+  // Elektro (E2a, zatím): značka zásuvky na líci stěny – půlkruh, líc a přívod; podobu dodá Fable.
+  electro: ['M3 20h18', 'M6 20a6 6 0 0 1 12 0', 'M12 14V4', 'M9 4h6'],
   // Spojit prvky: dva trámy dotažené do rohu s pokosem (vlastní kresba).
   'beam-join': ['M3 20V9l5-5', 'M8 4h13', 'M3 9l5-5', 'M8 4v5H3', 'M14 9l3 3-3 3'],
   // Trám krovu: příčná vazba – krokve přesahují kleštinu, sloupek pod vrcholem.

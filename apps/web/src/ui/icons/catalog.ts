@@ -41,6 +41,7 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   railing: ['prvky', 'Paleta C – Zábradlí'],
   cabinet: ['prvky', 'Paleta C – Skříň (nábytek)'],
   item: ['prvky', 'Paleta C – Předmět (volný nábytek)'],
+  electro: ['prvky', 'Paleta C – Elektro (E2a, přepínač elektro-e2a)'],
   // Editor skříně – lišta ikon nad pohledem (připomínka uživatele 2026-12-11 / 6)
   'cab-split-cols': ['upravy', 'Editor skříně – rozdělit svisle (příčky)'],
   'cab-split-rows': ['upravy', 'Editor skříně – rozdělit vodorovně (pevné police)'],

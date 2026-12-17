@@ -58,6 +58,7 @@ export type ToolId =
   | 'railing'
   | 'cabinet'
   | 'item'
+  | 'electro'
   | 'beam'
   | 'join'
   | 'room'

@@ -32,6 +32,8 @@ import { SelectedSlabsInfo } from './SlabInfo.tsx';
 import { SelectedSlabOpenings } from './SlabOpeningInfo.tsx';
 import { SelectedWallsInfo } from './WallInfo.tsx';
 import { BrokenWalls } from './BrokenWalls.tsx';
+import { SelectedElectroInfo } from '../electro/ElectroInfo.tsx';
+import { flag } from '../../flags.ts';
 
 type Panel = (p: { s: Session }) => JSX.Element | null;
 
@@ -78,6 +80,12 @@ function ItemsPanel({ s }: { s: Session }) {
   const items = s.selection.of('itemIds').flatMap((id) => s.model.items[id] ?? []);
   if (!items.length) return null;
   return <SelectedItemsInfo key={items.map((x) => x.id).join()} s={s} items={items} />;
+}
+
+function ElectroPanel({ s }: { s: Session }) {
+  const els = s.selection.of('electroIds').flatMap((id) => s.model.electroElements[id] ?? []);
+  if (!els.length) return null;
+  return <SelectedElectroInfo key={els.map((x) => x.id).join()} s={s} elements={els} />;
 }
 
 function WorktopsPanel({ s }: { s: Session }) {
@@ -176,8 +184,8 @@ export const INFO_ROWS: Readonly<Record<PickKey, InfoRow>> = {
   draftIds: { Panel: DraftSelection, title: ['2D kresba', '2D kresba'] },
   slabIds: { Panel: SlabsPanel, title: ['Deska', 'Desky'] },
   dimensionIds: { Panel: DimsPanel, title: ['Kóta', 'Kóty'] },
-  // Elektro značky rozhraní nevybírá (rozhodnutí 5b-3, `NOT_PICKED`), panel proto nemají.
-  electroIds: { Panel: null, title: ['Elektro prvek', 'Elektro prvky'] },
+  // Bez přepínače elektro-e2a rozhraní elektro nevybírá (rozhodnutí 5b-3, `NOT_PICKED`), panel pak nemá.
+  electroIds: { Panel: flag('elektro-e2a') ? ElectroPanel : null, title: ['Elektro prvek', 'Elektro prvky'] },
 };
 
 /** Panely nad výběrem v pořadí tabulky (panel sdílený více klíči jen jednou). */

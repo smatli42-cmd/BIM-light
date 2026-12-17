@@ -9,6 +9,7 @@ import {
   itemOutline,
   worktopOutlines,
   cabinetFrame,
+  electroOutline,
   ELEMENT_KINDS,
   itemOf,
   openingOutline,
@@ -33,7 +34,12 @@ import type { Selection } from '../session/selection.ts';
 export type OutlineLoop = [readonly Vec2[], boolean];
 
 type WallGeoms = ReturnType<typeof allWallGeometry>;
-type Outliner<K extends ElementKind> = (m: Model, rec: KindRecords[K], walls: WallGeoms) => OutlineLoop[];
+type Outliner<K extends ElementKind> = (
+  m: Model,
+  rec: KindRecords[K],
+  walls: WallGeoms,
+  scale: number,
+) => OutlineLoop[];
 
 const closed = (loops: readonly (readonly Vec2[])[]): OutlineLoop[] =>
   loops.filter((l) => l.length).map((l) => [l, true]);
@@ -63,6 +69,8 @@ export const OUTLINES: { readonly [K in ElementKind]?: Outliner<K> } = {
   item: (m, it) => [[itemOutline(m, it), true]],
   // Pracovní deska (E4e) = obrys desky s přesahy.
   worktop: (m, w) => worktopOutlines(m, w).map((r) => [r, true]),
+  // Elektro prvek = kruh kolem značky (velikost značky na papíře × měřítko; E2a).
+  electro: (m, el, _w, scale) => closed([electroOutline(m, el, scale)]),
   opening: (m, o) => [[openingOutline(m, o), true]],
   slabOpening: (_m, o) => [[o.outline, true]],
   room: (m, room) => {
@@ -71,11 +79,11 @@ export const OUTLINES: { readonly [K in ElementKind]?: Outliner<K> } = {
   },
 };
 
-/** Obrysy prvku pro zvýraznění; neznámé id nebo druh bez obrysu = []. */
-export function outlinesOf(model: Model, id: Id, walls: WallGeoms): OutlineLoop[] {
+/** Obrysy prvku pro zvýraznění; neznámé id nebo druh bez obrysu = []. `scale` = měřítko okna (značky). */
+export function outlinesOf(model: Model, id: Id, walls: WallGeoms, scale = 100): OutlineLoop[] {
   const it = itemOf(model, id);
   const fn = it && (OUTLINES[it.kind] as Outliner<ElementKind> | undefined);
-  return it && fn ? fn(model, it.record, walls) : [];
+  return it && fn ? fn(model, it.record, walls, scale) : [];
 }
 
 /** Klíče výběru, které se zvýrazňují obrysem: druhy z registru, které nejsou anotace. */

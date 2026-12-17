@@ -2,6 +2,7 @@
 // výběr → vlastnosti vybraných prvků; nástroj Stěna → výchozí nastavení nových stěn; Otvor → rozměry
 // nového otvoru; Deska → výchozí nastavení nové desky; Výběr bez výběru → metoda výběru.
 import { NewItemInfo } from '../item/NewItemInfo.tsx';
+import { NewElectroInfo } from '../electro/NewElectroInfo.tsx';
 import { NewDormerInfo } from '../dormer/DormerInfo.tsx';
 import { NewRoofWindowInfo } from '../roof-window/RoofWindowInfo.tsx';
 import { NewStairInfo } from '../stair/StairInfo.tsx';
@@ -59,6 +60,7 @@ export const CREATE_TOOLS: readonly ToolId[] = [
   'railing',
   'cabinet',
   'item',
+  'electro',
   'beam',
   'room',
   'section',
@@ -88,6 +90,7 @@ export function InfoContent({ s }: { s: Session }) {
   if (id === 'railing') return <NewRailingInfo s={s} />;
   if (id === 'cabinet') return <NewCabinetInfo s={s} />;
   if (id === 'item') return <NewItemInfo s={s} />;
+  if (id === 'electro') return <NewElectroInfo s={s} />;
   if (id === 'beam') return <NewBeamInfo s={s} />;
   if (id === 'room') return <NewRoomPanel s={s} />;
   if (id === 'section') return <NewSectionInfo s={s} />;

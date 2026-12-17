@@ -52,7 +52,7 @@ export function drawWallOutlines(
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
   for (const id of ids)
-    for (const [loop, closed] of outlinesOf(model, id, geoms)) {
+    for (const [loop, closed] of outlinesOf(model, id, geoms, s.view.scale)) {
       poly(ctx, s, loop, closed);
       ctx.stroke();
     }

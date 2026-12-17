@@ -70,6 +70,8 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
     { tool: 'cabinet', icon: 'cabinet', command: 'cabinet.create' },
     // Volný nábytek – předměty (schváleno uživatelem 2026-12-12).
     { tool: 'item', icon: 'item', command: 'item.place' },
+    // Elektro E2a: vkládání elektro prvků (za přepínačem).
+    { tool: 'electro', icon: 'electro', command: 'electro.create', flag: 'elektro-e2a' },
     { tool: 'beam', icon: 'beam', command: 'beam.create' },
     { tool: 'room', icon: 'room', command: 'room.create' },
   ],

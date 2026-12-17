@@ -2,6 +2,7 @@
 // Jeden záznam „klíč výběru → id“ (revize 04-3, 52-2): klíče jsou z registru druhů jádra (`PICK_KEYS` = klíče
 // přesunu a kopie + anotace okna řezu), stejné jako parametry selection.move / copy / delete. Nový druh
 // v registru se tu objeví sám.
+import { flag } from '../flags.ts';
 import {
   divisionAt,
   PICK_KEYS,
@@ -52,10 +53,10 @@ function flatExists(model: Model, f: FlatPick): boolean {
 }
 
 /**
- * Klíče, které rozhraní zatím neumí vybrat klikem ani zvýraznit (elektro nemá v aplikaci nástroj ani info
- * box): rámeček, Ctrl+A a výběr podle id je vynechají. Výběr sám je umí (příkazy je berou).
+ * Klíče, které rozhraní zatím neumí vybrat klikem ani zvýraznit (elektro bez přepínače elektro-e2a):
+ * rámeček, Ctrl+A a výběr podle id je vynechají. Výběr sám je umí (příkazy je berou).
  */
-export const NOT_PICKED: readonly PickKey[] = ['electroIds'];
+export const NOT_PICKED: readonly PickKey[] = flag('elektro-e2a') ? [] : ['electroIds'];
 
 /** Výběr po klíčích bez druhů, které rozhraní vybrat neumí. */
 export const uiPick = (sel: PickIds): PickIds =>

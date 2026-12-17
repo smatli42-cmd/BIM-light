@@ -3,6 +3,7 @@
 // uzel a líc vybrané stěny se táhnou hned, kóty se táhnou a čísla se mění kliknutím.
 import { pickFace, selectableWallGeometry, type Id } from '@bim-light/core';
 import { rotateFurniture } from './item-ops.ts';
+import { electroUnder, flipElectro } from './electro-ops.ts';
 import { openingUnder, wallsUnder } from './under.ts';
 import { afterPick, selectedIds, withGroupOrigin } from '../../../session/groups.ts';
 import { editOnDouble } from '../../../session/group-actions.ts';
@@ -99,6 +100,7 @@ export class SelectTool implements Tool {
     if (this.faceOfSelected(p, onFace)) return;
     if (hit) return this.onHit(hit, p);
     if (hold && (this.mode = holdSelected(this.s, p, (up) => this.clickAt(p, up)))) return;
+    if (this.pressElectro(p)) return;
     const op = openingUnder(this.s, p);
     const roof = pressRoofLine(this.s, p);
     if (roof !== undefined) return void (this.mode = roof);
@@ -119,6 +121,15 @@ export class SelectTool implements Tool {
     }
     if (this.pressSlab(p)) return;
     this.mode = pressDraft(this.s, p, true) ?? new BoxMode(this.s, p.screen, boxOpOf(p.shift, p.ctrl));
+  }
+
+  /** Značka elektra leží nad stěnou (malý cíl) – zkouší se před otvorem a stěnou (E2a). */
+  private pressElectro(p: PointerInfo): boolean {
+    const id = electroUnder(this.s, p);
+    if (!id) return false;
+    pickOutline(this.s, 'electro', id, p.shift);
+    if (!p.shift) this.mode = new PressOutlineMode(this.s, 'electro', id, p);
+    return true;
   }
 
   /** Puštění bez tahu nad vybraným prvkem: obyčejný klik v místě stisku. */
@@ -206,6 +217,7 @@ export class SelectTool implements Tool {
     this.cycle.update(allUnder(this.s, p));
     this.hover =
       dimUnder(this.s, p) ??
+      electroUnder(this.s, p) ??
       openingUnder(this.s, p) ??
       roofUnder(this.s, p, true) ??
       beamUnder(this.s, p) ??
@@ -252,7 +264,7 @@ export class SelectTool implements Tool {
       s.run('wall.flipSide', { wallIds: s.selection.walls });
       return true;
     }
-    return k.key === ' ' && rotateFurniture(s);
+    return k.key === ' ' && (flipElectro(s) || rotateFurniture(s));
   }
 
   escape(): boolean {
