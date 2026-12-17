@@ -7,6 +7,19 @@ Scény `?ukazka=nastaveni-zobrazeni` a `?ukazka=nastaveni-zobrazeni-okno`, nápo
 
 ## Hotovo
 
+### NZ3 – okna a dveře řízené stylem (2026-12-17, náhled `nahledy/nz3`) – scéna `?ukazka=nz3-okna-dvere`
+
+- Okna a dveře mají **každé svou skupinu položek** (`window.*` Okna, `door.*` Dveře); otvor bez výplně
+  (`opening.above` / `below`) se ukazuje v obou. Nové položky: rám a sklo okna v půdorysu, rám dveří
+  (obrys / profily), profily křídel dveří, okno / dveře v řezu (tvar obrys / profily, sklo osa / tabule),
+  rozeta a zámek v pohledu; kování, parapety, zábradlí a značky pohledu zvlášť pro okna a dveře.
+- **Volby:** otevírání dveří oblouk / přímka / bez a úhel 15–180° (výchozí oblouk 90°).
+- Generátory (`window/plan-draw.ts`, `plan-marks.ts`, `plan-symbol.ts`, `view-marks.ts`, `section/fill-cut.ts`,
+  `draw-fills.ts`, `roof-windows.ts`) se už neptají na podrobnost ani nemají pevné čáry – ráčna 38 → 30.
+- „Proč“ (`element.graphics`) u dveří ukazuje jen položky dveří, u okna jen okna.
+- Bez úprav stylu je kresba beze změny (zlaté snímky shodné); `SCHEMA_VERSION` +1, `DISPLAY_SCHEMA_VERSION` 16.
+- Testy `window/nz3-items.test.ts`, scénář `ai/scenario-display-doors.test.ts`, nápověda `prvky/okna-dvere.md`.
+
 ### Ovládání uložených pohledů jako v Revitu (2026-12-12, zapnuto natrvalo) – scéna `?ukazka=pohledy-ovladani`
 
 - Návrh `docs/navrh-pohledy-ovladani.md`, schválen uživatelem 2026-12-12; **rozhodnutí uživatele: jeden klik
@@ -302,7 +315,21 @@ Etapa SP3 (šablony; body 9–12, 17 návrhu platí):
     nábytek. Tak tu volbu zruš.“ Platí: zakryté hrany se nastavují ve stylu položkami *Skryté hrany nábytku*
     (`cabinet.viewHidden`) a *Zakryté hrany za rovinou řezu* (`section.hiddenEdge`). Kód odstraněn revertem.
 
+69. **NZ3: okna a dveře zvlášť (`window.*` / `door.*`)** jako kategorie Okna a Dveře v Revitu – akceptační
+    list 5. Typ okna s dveřním polem (balkonové dveře jako okno) bere položky oken. Rozdělení klíčů je změna
+    uložených dat; ve vývojové fázi bez migrace (pokyn 2026-12-09), takže dřívější úpravy `window.planSwing`,
+    `doorLabel`, `doorTag` ve stylech se zahodí – proto náhled `nahledy/nz3`, ne přepínač.
+70. **Úhel otevření dveří** jen v půdorysu; oblouk od otevřeného křídla do zavřené polohy, „přímka“ = tětiva
+    téhož oblouku (Archicad „2D symbol – čára otvírání“). 90° dává přesně dřívější kresbu.
+71. **Rám dveří „obrys“** = jeden obdélník hloubky rámu tenkou čarou (Studie), „profily“ = ostění a sloupky
+    čarou řezu. Skryté otevírání dveří = dveřní křídla se nekreslí (jako dřív vypnutý podprvek).
+72. **Okno / dveře v řezu skryté** = výplň se v řezu nekreslí vůbec (otvor zůstane).
+73. **Rozeta a zámek** v pohledu jsou dvě položky: rozeta od střední, zámek od jemné podrobnosti (dřív pevně).
+
 ## Otevřené
+
+- NZ3: plochy rámu a skla v pohledu / fasádě (výplně) a nadpraží / ostění zatím nejsou položky; šrafy
+  rámu v řezu jdou přes šrafy materiálu (skupina Šrafy). Ukázkový dům styl s volbami dveří nemá (zlaté snímky).
 
 - SP4: zkratka „Uložit do šablony…“ přímo u stylu nebo typu (okno Nastavení zobrazení, Editor typů) – dnes
   jen Soubor › Uložit do šablony… s výběrem položky; smazání položky šablony z projektu (stav „v projektu
@@ -321,7 +348,7 @@ Etapa SP3 (šablony; body 9–12, 17 návrhu platí):
   vynutil `editableViewOf`, zatím není (fronta SP2-1).
 - Sloupec „Tento pohled“ = půdorys nebo řez v aktivním okně; ve 3D okně je to podkladový půdorys (3D pohled
   položky kresby nemá). Pohled z listu výkresu zatím vybrat nejde (seznam pohledů je hotový, listy až s výkresy).
-- Ráčna: 40 míst v 26 souborech čeká na NZ3–NZ6 (`tools/display-ratchet.json` je seznam práce).
+- Ráčna: 30 míst čeká na NZ4–NZ6 (`tools/display-ratchet.json` je seznam práce).
 - Podmínku „zakryté stupně jen když je schodiště pod deskou“ nechává `stair.hidden` v generátoru (NZ5).
 
 ## Návod pro NZ2–NZ8
