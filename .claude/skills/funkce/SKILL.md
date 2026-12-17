@@ -15,6 +15,12 @@ description: Postup pro funkci v BIM-light – nová schopnost v jedné oblasti,
    formátu dat ani výchozího vzhledu kresby přepínač neschová – pak náhled `nahledy/<jméno>` (krok 8) nebo
    velká věc. `SCHEMA_VERSION` jen o +1 v jednom commitu.
 5. Ve stejné změně ukázková scéna a odstavec nápovědy (skill `/ukazka-a-napoveda`).
+5a. **Rozhraní podle schválené makety (pokyn uživatele 2026-12-17):** maketa je zadání, ne inspirace – stejné
+   kresby, popisky, velikosti a rozvržení, nic nezjednodušovat (ikonky místo obrázků s popiskem = chyba).
+   Před kódem projdi zdroje makety a sepiš tabulku „maketa × program“ prvek po prvku (záhlaví, palety,
+   panely, dlaždice, náhledy, lišty, co se při tom skryje). Před odevzdáním ji doplň o shodu a přilož
+   snímky maketa / program vedle sebe. Odchylka jen technicky nutná, s důvodem v „Rozhodl Code“ a ve
+   zprávě. Bez tabulky a snímků se funkce neodevzdává.
 6. Místně jen dotčené testy (`npx vitest related <soubory> --run`, e2e spec oblasti). Celé sady pouští CI.
 7. Spusť pomocníka `kontrola-rozdilu` jednou: výchozí commit + akceptační list. Chyby oprav hned (nejdřív test),
    rizika do `docs/fronta-nalezu*.md`, opakovatelný nález dostane hlídač.
