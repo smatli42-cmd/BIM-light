@@ -143,7 +143,7 @@ export function TitleBlockPanel(p: {
   if (!b) return null;
   const upd: Upd = (patch) => s.run('titleBlock.update', { titleBlockId: blockId, ...patch });
   return (
-    <aside class="elev-props infobox" data-testid="title-block-props">
+    <aside class="elev-props infobox tb-props" data-testid="title-block-props">
       <div class="elev-props-head">Razítko</div>
       <section class="elev-props-section">
         <BlockSize b={b} upd={upd} />

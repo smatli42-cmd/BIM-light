@@ -6,7 +6,7 @@
 // vrátí a výkres i náhled se hned překreslí.
 import { windowSection } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
-import { IconButton } from '../icons/Icon.tsx';
+import { Dialog } from '../kit/Dialog.tsx';
 import { useSession } from '../use-session.ts';
 import { CellDetail } from './CellDetail.tsx';
 import { ItemTable } from './ItemTable.tsx';
@@ -129,37 +129,24 @@ export function DisplaySettingsDialog({ s }: { s: Session }) {
   const table = displayTable(s.model, view, ui.mode, ui.group);
   const rows = filterRows(table.rows, ui.query, ui.onlyModified);
   return (
-    <div class="dialog-back" onMouseDown={(e) => e.target === e.currentTarget && closeDisplaySettings(s)}>
-      <div
-        class="dialog ds-dialog panel"
-        role="dialog"
-        aria-label="Nastavení zobrazení"
-        data-testid="display-settings-dialog"
-        onKeyDown={(e) => {
-          e.stopPropagation();
-          if (e.key === 'Escape') closeDisplaySettings(s);
-        }}
-      >
-        <div class="find-head">
-          <strong>Nastavení zobrazení</strong>
-          <span class="muted">Změna se hned projeví na výkrese; Ctrl+Z ji vrátí.</span>
-          <IconButton
-            icon="close"
-            label="Zavřít"
-            testid="display-settings-close"
-            onClick={() => closeDisplaySettings(s)}
-          />
+    <Dialog
+      title="Nastavení zobrazení"
+      testid="display-settings-dialog"
+      size="lg"
+      class="ds-dialog"
+      note="Změna se hned projeví na výkrese; Ctrl+Z ji vrátí."
+      closeTestid="display-settings-close"
+      onClose={() => closeDisplaySettings(s)}
+    >
+      <Toolbar s={s} />
+      <div class="ds-body">
+        <Groups s={s} groups={table.groups} />
+        <div class="ds-center">
+          <ItemTable s={s} group={ui.group} columns={table.columns} rows={rows} />
+          <PreviewPanel s={s} columns={table.columns} view={view} group={ui.group} />
         </div>
-        <Toolbar s={s} />
-        <div class="ds-body">
-          <Groups s={s} groups={table.groups} />
-          <div class="ds-center">
-            <ItemTable s={s} group={ui.group} columns={table.columns} rows={rows} />
-            <PreviewPanel s={s} columns={table.columns} view={view} group={ui.group} />
-          </div>
-          <Detail s={s} table={table} />
-        </div>
+        <Detail s={s} table={table} />
       </div>
-    </div>
+    </Dialog>
   );
 }

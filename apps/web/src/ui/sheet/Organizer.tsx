@@ -212,6 +212,11 @@ function Actions({ s }: { s: Session }) {
   );
 }
 
+/** Nápověda v jednom řádku hlavičky (připomínka uživatele 2026-12-17: okno co největší, text nahoře krátce). */
+const HINT =
+  'Táhni Projekt → Pohledy (uloží pohled), Projekt nebo Pohled → Výkresy (umístí, do prázdna nový výkres). ' +
+  'Dvojklik výkres otevře, F2 přejmenuje.';
+
 export function Organizer({ s }: { s: Session }) {
   useSession(s);
   const st = organizerState(s);
@@ -228,8 +233,9 @@ export function Organizer({ s }: { s: Session }) {
     <Dialog
       title="Organizátor"
       testid="organizer"
-      size="md"
+      size="lg"
       class="organizer"
+      note={<span title={HINT}>{HINT}</span>}
       closeTestid="org-close"
       onClose={() => closeOrganizer(s)}
       footStart={<Actions s={s} />}
@@ -239,10 +245,6 @@ export function Organizer({ s }: { s: Session }) {
         </Button>
       }
     >
-      <p class="muted">
-        Tažení: Projekt → Pohledy (podlaží se uloží jako pohled); Projekt nebo Pohled → Výkresy umístí na
-        výkres (do prázdna nový výkres). Dvojklik na výkres ho otevře, F2 přejmenuje.
-      </p>
       <div class="org-cols">
         {col('Projekt', <ProjectColumn s={s} />)}
         {col('Pohledy', <ViewsColumn s={s} />, 'měř.')}

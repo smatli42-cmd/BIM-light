@@ -14,6 +14,12 @@ a další krok jsou v `docs/STAV.md`.
   Nastavení, Nábytek, Zobrazení ⋯, nabídka vrstvy a okna Soubor (šablony, nový projekt, verze), Organizátor,
   Editor typů, výkres, razítko, vrstvy a kombinace, Měřítko, lekce. Příkazy a `data-testid` beze změny.
 - Tmavý motiv: `var(--panel,#fff)` a `var(--panel-bg,#fff)` → `var(--surface)`. Výjimky hlídače 82 → 15.
+- **Připomínky uživatele 2026-12-17 (ve stejném náhledu):** Nastavení zobrazení ve velkém okně, řádky
+  pruhované (`--surface` / `--surface-2`, funguje i v tmavém motivu), první sloupec i hlavička zamrzlé, vybraná
+  buňka se po kliku posune do viditelné části (`ui/display-settings/keep-visible.ts`). Segmentový přepínač
+  `.seg` vypadá stejně i mimo `.panel` (editor skříně: sokl, dvířka) – jen CSS, rozložení editoru beze změny
+  (R7). Razítko: popisek 60 % šířky panelu bez zalomení, Smazat razítko nebezpečné v patičce. Organizátor ve
+  velkém okně, nápověda o tažení v jednom řádku hlavičky (celá v bublině). Test `e2e/revize-r1-pripominky`.
 - Rozhodl Code: nabídka nápovědy `? ▾` zůstává do R2 (přesouvá se s horní lištou); šířka popisku pole
   `min(11rem, 42 %)`; zapnutý přepínač = světle modré pozadí `--accent-soft`; v Editoru typů na kartě Okna
   není patička Hotovo (okno má být stejně vysoké jako editor okna, Rozhodl Code 34); okno po otevření dostane

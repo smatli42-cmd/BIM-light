@@ -179,3 +179,21 @@
 .scale-custom input {
   width: 64px;
 }
+
+/* Připomínka uživatele 2026-12-17 (R1): řádky střídavě podbarvené jako v Excelu, první sloupec s názvem
+   položky ukotvený vlevo (nezajede pod skupiny), hlavička nahoře. Barvy z proměnných, platí i tmavý motiv. */
+.ds-table tbody th[scope='row'] {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--surface);
+  box-shadow: 1px 0 0 var(--line);
+}
+.ds-table tbody tr:nth-child(even) > * {
+  background: var(--surface-2);
+}
+.ds-table thead th:first-child {
+  left: 0;
+  z-index: 6;
+  box-shadow: 1px 0 0 var(--line);
+}

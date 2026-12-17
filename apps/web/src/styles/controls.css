@@ -159,6 +159,27 @@ kbd {
   border: 1px solid var(--field-line);
   border-radius: var(--r-lg);
 }
+/* Segmentový přepínač i mimo .panel (pravý panel editoru skříně – připomínka uživatele 2026-12-17, R1):
+   tlačítka bez vlastního rámečku uvnitř oválu, vybrané modře. */
+.seg > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--r);
+  font-weight: 600;
+  cursor: pointer;
+}
+.seg > button:hover:not(.active):not([aria-pressed='true']) {
+  background: var(--hover);
+}
+.seg > button[aria-pressed='true'],
+.seg > button.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.seg > button,
 .appbar .seg > button,
 .panel .seg > button {
   min-height: 2.6rem;

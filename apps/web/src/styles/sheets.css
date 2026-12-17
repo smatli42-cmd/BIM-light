@@ -1,9 +1,7 @@
-/* Výkresy V2: Organizátor (4 sloupce, návrh výkresových listů 3.3) a záložka Obsah › Výkresy. */
-.organizer {
-  height: min(40rem, 90vh);
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
+/* Výkresy V2: Organizátor (4 sloupce, návrh výkresových listů 3.3) a záložka Obsah › Výkresy. Velká kostra
+   okna (R1, připomínka 2026-12-17): sloupce se roztáhnou na výšku, ať je vidět co nejvíc výkresů. */
+.organizer .dlg-body {
+  overflow: hidden;
 }
 .org-cols {
   flex: 1;
@@ -38,4 +36,17 @@
 }
 .sheets-tab .storey-actions {
   margin-top: 0.5rem;
+}
+
+/* Panel razítka (připomínka uživatele 2026-12-17, R1): popisek polí v jednom řádku, čísla stačí užší pole;
+   šířka panelu zůstává (plátno editoru razítka se nemění). */
+.elev-props.tb-props {
+  --label-w: 60%;
+}
+.tb-props .pi-label {
+  white-space: nowrap;
+}
+.tb-props .dlg-foot {
+  padding: var(--gap-3) 0 0;
+  flex-wrap: wrap;
 }

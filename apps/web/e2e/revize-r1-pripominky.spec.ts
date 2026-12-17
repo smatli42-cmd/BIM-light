@@ -1,0 +1,62 @@
+// Etapa R1 revize rozhraní – připomínky uživatele 2026-12-17: Nastavení zobrazení jako tabulka v Excelu
+// (pruhované řádky, zamrzlý první sloupec), Organizátor ve velkém okně, popisky razítka v jednom řádku.
+import { expect, test, type Page } from './base.ts';
+
+const bg = (page: Page, sel: string) =>
+  page
+    .locator(sel)
+    .first()
+    .evaluate((e) => getComputedStyle(e).backgroundColor);
+
+test('připomínka uživatele 2026-12-17 / 1: Nastavení zobrazení – pruhované řádky a první sloupec zůstane vlevo', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('./?ukazka=nastaveni-zobrazeni');
+  await page.waitForFunction(() => Object.keys(window.__bim?.model().elements ?? {}).length > 0);
+  await page.getByTestId('view-more').click();
+  await page.getByTestId('display-settings-open').click();
+  const dlg = page.getByTestId('display-settings-dialog');
+  await expect(dlg).toBeVisible();
+  const odd = await bg(page, '.ds-table tbody tr:nth-child(odd) > td');
+  const even = await bg(page, '.ds-table tbody tr:nth-child(even) > td');
+  expect(odd).not.toBe(even);
+  const head = page.locator('.ds-table tbody th[scope="row"]').first();
+  const x0 = (await head.boundingBox())!.x;
+  await page.locator('.ds-center').evaluate((e) => (e.scrollLeft = 400));
+  await expect.poll(async () => Math.round((await head.boundingBox())!.x - x0)).toBe(0);
+  const box = (await dlg.boundingBox())!;
+  expect(box.width).toBeGreaterThan(1200);
+});
+
+test('připomínka uživatele 2026-12-17 / 4: Organizátor ve velkém okně, sloupce na výšku okna', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('./');
+  await page.waitForFunction(() => !!window.__bim);
+  await page.getByTestId('ct-sheets').click();
+  await page.getByTestId('open-organizer').click();
+  const org = page.getByTestId('organizer');
+  await expect(org).toBeVisible();
+  expect((await org.boundingBox())!.height).toBeGreaterThan(640);
+  expect((await page.getByTestId('org-project').locator('..').boundingBox())!.height).toBeGreaterThan(400);
+});
+
+test('připomínka uživatele 2026-12-17 / 3: razítko – popisky polí v jednom řádku, Smazat razítko nebezpečné', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1700, height: 1000 });
+  await page.goto('./?ukazka=vykresy');
+  await page.waitForFunction(() => !!window.__bim);
+  await page.getByTestId('ct-sheets').click();
+  await page.getByTestId('sheet-row-S.01').dblclick();
+  await page.getByTestId('sheet-title-block-edit').click();
+  const props = page.getByTestId('title-block-props');
+  await expect(props).toBeVisible();
+  const heights = await props
+    .locator('.pi-label')
+    .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
+  expect(Math.max(...heights)).toBeLessThan(30);
+  await expect(props.locator('.dlg-foot .btn-danger')).toHaveCount(1);
+});

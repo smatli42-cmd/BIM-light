@@ -6,6 +6,7 @@ import type { Session } from '../../session/session.ts';
 import { LineTypeSwatch } from '../LineTypeSwatch.tsx';
 import { penText } from './CellDetail.tsx';
 import { ColumnHead } from './ColumnHead.tsx';
+import { useKeepCellVisible } from './keep-visible.ts';
 import { displayUi, setDisplayUi, type Look } from './state.ts';
 import type { Cell, Column, Row } from './table-model.ts';
 
@@ -59,8 +60,10 @@ export function ItemTable(p: {
   rows: readonly Row[];
 }) {
   const { s, columns, rows } = p;
+  const sel = displayUi(s).cell;
+  const ref = useKeepCellVisible(sel ? `${sel.row}|${sel.column}` : '');
   return (
-    <table class="ds-table" data-testid="ds-table">
+    <table class="ds-table" data-testid="ds-table" ref={ref}>
       <thead>
         <tr>
           <th>{p.group}</th>

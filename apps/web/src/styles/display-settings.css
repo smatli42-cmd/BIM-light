@@ -1,15 +1,5 @@
-/* Okno Nastavení zobrazení (ui/display-settings): u pravého okraje, aby byla změna na výkrese vidět. */
-.dialog-back:has(.ds-dialog) {
-  justify-content: flex-end;
-  background: transparent;
-}
-.ds-dialog {
-  width: min(124rem, 80vw);
-  max-height: 90vh;
-  margin-right: 1.6rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
+/* Okno Nastavení zobrazení (ui/display-settings): velká kostra okna (R1), tabulka se roztáhne do šířky. */
+.ds-dialog .dlg-body {
   overflow: hidden;
 }
 .ds-toolbar {
@@ -31,6 +21,7 @@
   flex: 0 1 20rem;
 }
 .ds-body {
+  flex: 1;
   display: grid;
   grid-template-columns: 15rem minmax(0, 1fr) 27rem;
   gap: 1.2rem;
