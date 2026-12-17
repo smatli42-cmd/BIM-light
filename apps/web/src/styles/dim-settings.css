@@ -83,3 +83,22 @@
   opacity: 0.6;
   margin-left: 0.6rem;
 }
+/* Barva kót: výběr barvy vidět hned a větší (připomínka uživatele 2026-12-17). */
+.dim-color-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.dim-row.dim-color-row input[type='color'] {
+  width: 3rem;
+  height: var(--h);
+  margin-left: 0;
+  cursor: pointer;
+}
+.dim-color-row > :nth-child(1) {
+  margin-left: auto;
+}
+.dim-color-note {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}

@@ -70,4 +70,24 @@ test.describe('STAV-koty-nastaveni: okno Nastavení kót', () => {
     );
     expect(back.fontFamily).toBeNull();
   });
+
+  test('STAV-interier 4 (připomínka uživatele 2026-12-17): volba barvy kót je vidět hned a je dost velká', async ({
+    page,
+  }) => {
+    await open(page);
+    const pick = page.getByTestId('dim-color');
+    await expect(pick).toBeVisible();
+    const box = await pick.boundingBox();
+    expect(box!.width).toBeGreaterThanOrEqual(36);
+    await pick.fill('#0055ff');
+    const color = () =>
+      page.evaluate(
+        () =>
+          (window.__bim!.query('style.dimensionSettings', {}) as { settings: { color: string | null } })
+            .settings.color,
+      );
+    expect(await color()).toBe('#0055ff');
+    await page.getByTestId('dim-color-style').click();
+    expect(await color()).toBeNull();
+  });
 });

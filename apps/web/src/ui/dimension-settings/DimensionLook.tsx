@@ -29,24 +29,28 @@ function LineTypeRow({ dim, labels, onSet }: P) {
 export function DimensionLook({ dim, labels, onSet }: P) {
   return (
     <>
-      <label class="dim-row">
+      <div class="dim-row dim-color-row">
         {labels.color}
-        <input
-          type="checkbox"
-          data-testid="dim-color-own"
-          title="Vlastní barva kót (jinak podle grafiky stylu)"
-          checked={dim.color != null}
-          onChange={(e) => onSet({ color: e.currentTarget.checked ? '#000000' : null })}
-        />
-        {dim.color != null && (
-          <input
-            type="color"
-            data-testid="dim-color"
-            value={dim.color}
-            onChange={(e) => onSet({ color: e.currentTarget.value })}
-          />
+        {dim.color == null ? (
+          <span class="dim-color-note">podle stylu</span>
+        ) : (
+          <button
+            type="button"
+            data-testid="dim-color-style"
+            title="Zrušit vlastní barvu – kóty podle grafiky stylu"
+            onClick={() => onSet({ color: null })}
+          >
+            Podle stylu
+          </button>
         )}
-      </label>
+        <input
+          type="color"
+          data-testid="dim-color"
+          title="Barva kót v tomto stylu"
+          value={dim.color ?? '#000000'}
+          onChange={(e) => onSet({ color: e.currentTarget.value })}
+        />
+      </div>
       <LineTypeRow dim={dim} labels={labels} onSet={onSet} />
     </>
   );
