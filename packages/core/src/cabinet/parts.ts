@@ -7,7 +7,8 @@ import { edgeProfileNote } from './edge-profile.ts';
 import { profilePartRows } from './profile-part-rows.ts';
 import { pathPartRows } from './path-parts-rows.ts';
 import { boardDecor } from './palette.ts';
-import { glazedParts, glazingOf } from './glazing.ts';
+import { frontStyleOf } from './front-style.ts';
+import { frontParts, type FrontPartPiece } from './front-style-pieces.ts';
 import { ROLE_NAMES } from './roles.ts';
 import { cabinetCut, cabinetSolids, hasVolume, type CabinetCut } from './solids.ts';
 import type { Board, BoardRole, Cabinet } from './types.ts';
@@ -39,8 +40,8 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
  * Poznámka dílce: výřezy (navrh-editor-skrine 7.2 bod 4 – poznámka k dílci v legendě), dílec z obrysu
  * „tvar dle výkresu“ (rozměry = obalový obdélník) a profily hran „hrana: R3 (přední)“ (atyp A3b).
  */
-const noteOf = (m: Model, b: Board) =>
-  [b.outline ? 'tvar dle výkresu' : '', ...(b.cutouts ?? []).map(cutoutLabel), edgeProfileNote(m, b)]
+const noteOf = (m: Model, b: Board, extra = '') =>
+  [b.outline ? 'tvar dle výkresu' : '', ...(b.cutouts ?? []).map(cutoutLabel), edgeProfileNote(m, b), extra]
     .filter(Boolean)
     .join('; ');
 
@@ -53,7 +54,7 @@ export function clippedBoards(model: Model, c: Cabinet, cut?: CabinetCut): Set<s
   );
 }
 
-function keyOf(model: Model, c: Cabinet, b: Board, clipped: boolean): string {
+function keyOf(model: Model, c: Cabinet, { b, note }: FrontPartPiece, clipped: boolean): string {
   const spec = c.roles[b.role];
   return [
     b.role,
@@ -64,7 +65,7 @@ function keyOf(model: Model, c: Cabinet, b: Board, clipped: boolean): string {
     boardDecor(model, c, b),
     spec?.edge,
     clipped,
-    noteOf(model, b),
+    noteOf(model, b, note),
   ].join('|');
 }
 
@@ -72,23 +73,24 @@ function keyOf(model: Model, c: Cabinet, b: Board, clipped: boolean): string {
 export function cabinetParts(model: Model, c: Cabinet): PartRow[] {
   const cc = cabinetCut(model, c);
   const cut = clippedBoards(model, c, cc);
-  const rows = new Map<string, { b: Board; ids: string[] }>();
-  // Prosklená dvířka (E4c): v legendě vlysy a sklo zvlášť (truhlářský kusovník).
+  const rows = new Map<string, { b: Board; note: string; ids: string[] }>();
+  // Čelo se stylem (A3c) a prosklená dvířka (E4c): v legendě vlysy a výplň zvlášť (truhlářský kusovník).
   const named = new WeakSet<Board>();
-  const pieces = c.boards.flatMap((b) => {
-    const g = glazingOf(c, b);
-    if (!g) return [b];
-    const parts = glazedParts(b, g);
-    for (const x of parts) named.add(x);
+  const pieces = c.boards.flatMap((b): FrontPartPiece[] => {
+    const s = frontStyleOf(model, c, b);
+    if (!s) return [{ b, note: '' }];
+    const profile = s.kind === 'frame' && s.profileId ? model.profiles[s.profileId]?.name : '';
+    const parts = frontParts(b, s, profile);
+    for (const x of parts) if (x.b !== b) named.add(x.b);
     return parts;
   });
-  for (const b of pieces) {
-    const k = keyOf(model, c, b, cut.has(b.id));
+  for (const x of pieces) {
+    const k = keyOf(model, c, x, cut.has(x.b.id));
     const row = rows.get(k);
-    if (row) row.ids.push(b.id);
-    else rows.set(k, { b, ids: [b.id] });
+    if (row) row.ids.push(x.b.id);
+    else rows.set(k, { b: x.b, note: x.note, ids: [x.b.id] });
   }
-  const boards = [...rows.values()].map(({ b, ids }, i) => {
+  const boards = [...rows.values()].map(({ b, note, ids }, i) => {
     const materialId = boardMaterialId(c, b);
     const spec = c.roles[b.role];
     return {
@@ -106,7 +108,7 @@ export function cabinetParts(model: Model, c: Cabinet): PartRow[] {
       count: ids.length,
       clipped: cut.has(b.id),
       boardIds: ids,
-      note: noteOf(model, b),
+      note: noteOf(model, b, note),
     };
   });
   const cover = coverRows(model, c, cc, boards.length);

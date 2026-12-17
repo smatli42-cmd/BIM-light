@@ -41,13 +41,14 @@ import type { Railing, RailingRules, RailingType } from '../railing/types.ts';
 import type { ProjectInfo } from '../project-info/types.ts';
 import type { Sheet, SheetFolder, TitleBlock } from '../sheet/types.ts';
 import type { ProfileDef } from '../profile/types.ts';
+import type { FrontStyle } from '../cabinet/front-style-types.ts';
 import type { Block2D } from '../block/types.ts';
 import type { Cabinet, CabinetType } from '../cabinet/types.ts';
 import type { Worktop } from '../worktop/types.ts';
 import type { ShelfSpanRule } from '../cabinet/spans.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 119;
+export const SCHEMA_VERSION = 120;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -283,4 +284,6 @@ export interface Model {
   readonly blocks: Readonly<Record<Id, Block2D>>;
   /** Profily (průřezy) – knihovna projektu sdílená programem (navrh-atyp-nabytek-2 3.2; Editor 2D ED5). */
   readonly profiles: Readonly<Record<Id, ProfileDef>>;
+  /** Styly čel nábytku (atyp A3c, front-style-types.ts). */
+  readonly frontStyles: Readonly<Record<Id, FrontStyle>>;
 }

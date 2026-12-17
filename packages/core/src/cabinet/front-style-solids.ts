@@ -1,0 +1,49 @@
+// Tělesa čela se stylem (atyp A3c): vlysy a výplň zvlášť, každý kus svým materiálem; pokosové vlysy jako
+// lichoběžníkové hranoly přes tloušťku (šikminou se neořezávají, jako dílec z obrysu – E4e 9). Klíče
+// `board:<id>`, `board:<id>:2`…
+import type { Vec3 } from '../covering/frame.ts';
+import type { RoofFace } from '../wall-roof/underside.ts';
+import { prism } from '../stair/prism.ts';
+import { clipBoxByRoof } from './clip.ts';
+import { boxOutline, toPlan, type CabinetFrame } from './frame.ts';
+import { frontPieces, type FrontPiece } from './front-style-pieces.ts';
+import type { ResolvedFrontStyle } from './front-style.ts';
+import { boardMaterialId } from './materials.ts';
+import type { CabinetSolid } from './solids.ts';
+import type { Board, Cabinet } from './types.ts';
+
+function pieceFaces(f: CabinetFrame, p: FrontPiece, roof: readonly RoofFace[]) {
+  const { box } = p;
+  const poly = p.poly;
+  if (poly) {
+    const at = (x: number, y: number, z: number): Vec3 => ({ ...toPlan(f, x, y), z: f.z0 + z });
+    const face = (y: number) => poly.map((q) => at(q.x, y, q.y));
+    return { pieces: [prism(face(box.y), face(box.y + box.dy))], cut: false };
+  }
+  const z0 = f.z0 + box.z;
+  return clipBoxByRoof(boxOutline(f, box), z0, z0 + box.dz, roof);
+}
+
+/** Tělesa čela se stylem; materiál kusu, jinak dílce čela (sklo: role sklo). */
+export function styledSolids(
+  f: CabinetFrame,
+  c: Cabinet,
+  b: Board,
+  s: ResolvedFrontStyle,
+  roof: readonly RoofFace[],
+): CabinetSolid[] {
+  const own = boardMaterialId(c, b);
+  const glass = c.roles.glass?.materialId ?? null;
+  let n = 0;
+  return frontPieces(b, s).flatMap((p) => {
+    const r = pieceFaces(f, p, roof);
+    const materialId = p.materialId ?? (p.part === 'glass' ? glass : own);
+    return r.pieces.map((faces) => ({
+      faces,
+      key: n++ ? `board:${b.id}:${n}` : `board:${b.id}`,
+      boardId: b.id,
+      materialId,
+      clipped: r.cut,
+    }));
+  });
+}

@@ -129,24 +129,8 @@ export function checkHosted(r: Report): void {
       if (s.kind === 'slab-edge') r.element(o, `segments[${i}].slabId`, req(s.slabId), 'slab');
     });
   });
-  each(r, 'cabinets', (c, o) => {
-    checkPlaced(r, o, c);
-    Object.entries(c.roles).forEach(([role, spec]) =>
-      r.ref(o, `roles.${role}.materialId`, 'materials', spec.materialId ?? undefined),
-    );
-    c.boards.forEach((b, i) => {
-      r.ref(o, `boards[${i}].materialId`, 'materials', b.materialId ?? undefined);
-      b.cutouts?.forEach((x, j) => r.ref(o, `boards[${i}].cutouts[${j}].source`, 'items', x.source));
-      // Profil hrany (A3b); blok obrysu ne – je jen pracovní kresba, chybějící se založí znovu.
-      for (const [k, id] of Object.entries(b.edgeProfiles ?? {}))
-        r.ref(o, `boards[${i}].edgeProfiles.${k}`, 'profiles', id);
-    });
-    c.profileParts?.forEach((p, i) => {
-      r.ref(o, `profileParts[${i}].profileId`, 'profiles', p.profileId);
-      r.ref(o, `profileParts[${i}].materialId`, 'materials', p.materialId ?? undefined);
-    });
-    pathPartRefs(r, o, c);
-  });
+  each(r, 'cabinets', (c, o) => cabinetRefs(r, o, c));
+  checkFrontStyles(r);
   each(r, 'worktops', (w, o) => {
     checkPlaced(r, o, w);
     r.ref(o, 'materialId', 'materials', w.materialId ?? undefined);
@@ -171,6 +155,48 @@ export function checkHosted(r: Report): void {
   });
   checkGenerators(r);
   checkGroups(r);
+}
+
+/** Odkazy skříně: materiály rolí a dílců, výřezy, profily, dílce dráhy, styly čel. */
+function cabinetRefs(r: Report, o: Owner, c: Cabinet): void {
+  checkPlaced(r, o, c);
+  Object.entries(c.roles).forEach(([role, spec]) =>
+    r.ref(o, `roles.${role}.materialId`, 'materials', spec.materialId ?? undefined),
+  );
+  c.boards.forEach((b, i) => {
+    r.ref(o, `boards[${i}].materialId`, 'materials', b.materialId ?? undefined);
+    b.cutouts?.forEach((x, j) => r.ref(o, `boards[${i}].cutouts[${j}].source`, 'items', x.source));
+    // Profil hrany (A3b); blok obrysu ne – je jen pracovní kresba, chybějící se založí znovu.
+    for (const [k, id] of Object.entries(b.edgeProfiles ?? {}))
+      r.ref(o, `boards[${i}].edgeProfiles.${k}`, 'profiles', id);
+  });
+  c.profileParts?.forEach((p, i) => {
+    r.ref(o, `profileParts[${i}].profileId`, 'profiles', p.profileId);
+    r.ref(o, `profileParts[${i}].materialId`, 'materials', p.materialId ?? undefined);
+  });
+  pathPartRefs(r, o, c);
+  frontStyleUses(r, o, c);
+}
+
+/** Styl čela pole čel (A3c) musí existovat. */
+function frontStyleUses(r: Report, o: Owner, c: Cabinet): void {
+  const walk = (n: unknown, at: string): void => {
+    const x = n as { kind?: string; styleId?: string; children?: readonly unknown[] };
+    if (x.kind === 'panel' && x.styleId) r.ref(o, `${at}.styleId`, 'frontStyles', x.styleId);
+    x.children?.forEach((ch, i) => walk(ch, `${at}.children[${i}]`));
+  };
+  if (c.spaces) walk(c.spaces, 'spaces');
+  if (c.fronts) walk(c.fronts, 'fronts');
+}
+
+/** Materiály a profil stylů čel (A3c). */
+function checkFrontStyles(r: Report): void {
+  each(r, 'frontStyles', (s, o) => {
+    r.ref(o, 'materialId', 'materials', s.materialId ?? undefined);
+    if (s.kind !== 'frame') return;
+    r.ref(o, 'profileId', 'profiles', s.profileId ?? undefined);
+    r.ref(o, 'infill.materialId', 'materials', s.infill.materialId ?? undefined);
+  });
 }
 
 /** Ohýbané desky a lamely skříně (A3d); dílec dráhy (follow) a hostitel hlásí výpis, ne celistvost. */

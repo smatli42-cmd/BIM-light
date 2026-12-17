@@ -8,7 +8,16 @@ import { roleThickness } from './roles.ts';
 import { spaceFronts, spacesOf } from './spaces.ts';
 import type { Cabinet, CabinetSpace, SpaceNode } from './types.ts';
 
-const CELL_KEYS = ['front', 'hinge', 'overlay', 'drawers', 'drawerDepth', 'handle', 'glazing'] as const;
+const CELL_KEYS = [
+  'front',
+  'hinge',
+  'overlay',
+  'drawers',
+  'drawerDepth',
+  'handle',
+  'glazing',
+  'styleId',
+] as const;
 
 /** Obsah čela přihrádky jako pole mřížky čel. */
 export function cellOf(sp: CabinetSpace): FrontCell {

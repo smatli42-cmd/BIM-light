@@ -162,6 +162,8 @@ export interface CabinetSpace {
   readonly handle?: CabinetHandleSpec;
   /** Prosklená dvířka (E4c): rámová nebo celoskleněná; chybí = plná dvířka. */
   readonly glazing?: CabinetGlazing;
+  /** Styl čela z `model.frontStyles` (atyp A3c; dvířka i čela zásuvek); má přednost před `glazing`. */
+  readonly styleId?: string;
 }
 
 export type SpaceNode = GridNode<CabinetSpace>;

@@ -33,6 +33,7 @@ type Part =
   | 'windowTypes'
   | 'cabinets'
   | 'cabinetTypes'
+  | 'frontStyles'
   | 'itemTypes'
   | 'elements';
 type Rec<K extends Part> = Model[K][Id];
@@ -67,6 +68,8 @@ const HOLDERS: Holders = {
   // Skříň a typ skříně drží materiál samy (role a dílce, nábytek N1).
   cabinets: (c, f) => cabinetMaterials(c, f),
   cabinetTypes: (t, f) => keep(t, { body: cabinetMaterials(t.body, f) }),
+  // Styl čela (atyp A3c): materiál vlysů / čela a výplně.
+  frontStyles: (s, f) => (s.kind === 'frame' ? keep(one(s, f), { infill: one(s.infill, f) }) : one(s, f)),
   // Typ předmětu drží materiály rolí šablony (volný nábytek P1); null = role bez materiálu.
   itemTypes: (t, f) => {
     const entries = Object.entries(t.materials).map(([k, id]) => [k, id && (f(id) || null)] as const);

@@ -3,13 +3,13 @@
 import {
   FRAME_DEFAULTS,
   FRAMELESS_THICKNESS,
-  frameFits,
   GLASS_KINDS,
   GLASS_MATERIAL_KEYS,
   GLAZING_KINDS,
   type CabinetGlazing,
   type GlassKind,
 } from '../../cabinet/glazing.ts';
+import { frameFitsBox } from '../../cabinet/front-style-pieces.ts';
 import type { FrontCell } from '../../cabinet/front-grid.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
@@ -138,7 +138,7 @@ function checkFits(model: Model, p: Params): void {
   if (g?.kind !== 'frame') return;
   const pre = `${p.fronts ? 'face' : 'front'}:${key || 'r'}:`;
   const doors = c.boards.filter((b) => b.role === 'door' && b.gen?.startsWith(pre));
-  const thin = doors.find((b) => !frameFits({ dx: b.length, dz: b.width }, g));
+  const thin = doors.find((b) => !frameFitsBox({ dx: b.length, dz: b.width }, g));
   if (thin)
     fail(
       'invalid',

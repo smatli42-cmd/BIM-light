@@ -7,7 +7,9 @@ import { frontCellOf } from './front-grid.ts';
 import { cabinetRails } from './rails.ts';
 import { boardBox, type LocalBox } from './frame.ts';
 import { fittingRows, type FittingKind } from './fittings.ts';
-import { glazingOf, hingeCount } from './glazing.ts';
+import { frontStyleOf } from './front-style.ts';
+import { hingeCount } from './glazing.ts';
+import type { Model } from '../model/types.ts';
 import { hingeEdges, isFront } from './roles.ts';
 import type { Board, Cabinet } from './types.ts';
 
@@ -132,7 +134,8 @@ export interface FittingRow {
 }
 
 /** Kování skříně do seznamu: stejné úchytky sečtené. */
-export function cabinetFittings(c: Cabinet): FittingRow[] {
+/** `model` = i celoskleněná čela ze stylů (A3c); bez něj jen prosklení E4c. */
+export function cabinetFittings(c: Cabinet, model?: Model): FittingRow[] {
   const rows = new Map<string, FittingRow>();
   for (const h of cabinetHandles(c)) {
     const key = `${h.kind}|${h.length}`;
@@ -164,7 +167,8 @@ export function cabinetFittings(c: Cabinet): FittingRow[] {
   // Kování na dílcích a závěsy celoskleněných dvířek (E4b, E4c).
   for (const f of fittingRows(c)) rows.set(`fit|${f.kind}|${f.length}`, f);
   const glassHinges = c.boards.reduce(
-    (n, b) => n + (glazingOf(c, b)?.kind === 'frameless' ? hingeCount(boardBox(b).dz) : 0),
+    (n, b) =>
+      n + (b.role === 'door' && frontStyleOf(model, c, b)?.kind === 'glass' ? hingeCount(boardBox(b).dz) : 0),
     0,
   );
   if (glassHinges)

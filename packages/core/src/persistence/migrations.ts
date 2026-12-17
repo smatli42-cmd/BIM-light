@@ -338,6 +338,8 @@ const STEPS: Migrations = {
   // 118 → 119 (vývojová fáze, bez převodu): plochá střecha P4 – `WallLayer.variable` je 'slope' | 'level'
   // (spádová / vyrovnávací vrstva) místo ano/ne; deska má volitelný kačírkový pás `Slab.edgeStrip`.
   118: (data) => data,
+  // 119 → 120: atyp A3c – styly čel `frontStyles` (prázdné) a volitelné `styleId` pole čela.
+  119: (data) => ({ ...data, frontStyles: data['frontStyles'] ?? {} }),
 };
 
 /**

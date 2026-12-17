@@ -89,6 +89,7 @@ type BaseModel = Omit<
   | 'titleBlocks'
   | 'blocks'
   | 'profiles'
+  | 'frontStyles'
   | keyof ReturnType<typeof emptySectionData>
   | keyof ReturnType<typeof emptyElectroData>
 >;
@@ -217,6 +218,7 @@ const emptyParts = () => ({
   titleBlocks: {},
   blocks: {},
   profiles: {},
+  frontStyles: {},
   ...emptySectionData(),
   ...emptyElectroData(),
 });

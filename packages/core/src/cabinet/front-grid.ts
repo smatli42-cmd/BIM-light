@@ -14,7 +14,7 @@ import type { Board, Cabinet, CabinetSpace, CorpusParams, SpaceNode } from './ty
 /** Pole mřížky čel: obsah čela přihrádky bez polic a tyčí. */
 export type FrontCell = Pick<
   CabinetSpace,
-  'kind' | 'front' | 'hinge' | 'overlay' | 'drawers' | 'drawerDepth' | 'handle' | 'glazing'
+  'kind' | 'front' | 'hinge' | 'overlay' | 'drawers' | 'drawerDepth' | 'handle' | 'glazing' | 'styleId'
 >;
 export type FrontNode = GridNode<FrontCell>;
 

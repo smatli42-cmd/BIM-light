@@ -6,17 +6,18 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { SectionFrame } from '../section/frame.ts';
 import { boardBox, cabinetFrame, toPlan, type LocalBox } from './frame.ts';
-import { glazedPieces, glazingOf } from './glazing.ts';
+import { frontStyleOf } from './front-style.ts';
+import { frontPieces } from './front-style-pieces.ts';
 import type { Cabinet } from './types.ts';
 
 type Kind = 'glass' | 'mirror';
 
 /** Svislé skleněné plochy skříně (sklo dvířek, dílce role sklo a zrcadlo na výšku). */
-function panes(c: Cabinet): { kind: Kind; id: string; box: LocalBox }[] {
+function panes(model: Model, c: Cabinet): { kind: Kind; id: string; box: LocalBox }[] {
   return c.boards.flatMap((b) => {
-    const g = glazingOf(c, b);
-    if (g)
-      return glazedPieces(b, g).flatMap((p) =>
+    const s = frontStyleOf(model, c, b);
+    if (s)
+      return frontPieces(b, s).flatMap((p) =>
         p.part === 'glass' ? [{ kind: 'glass' as const, id: b.id, box: p.box }] : [],
       );
     if ((b.role === 'glass' || b.role === 'mirror') && b.orientation !== 'flat')
@@ -49,7 +50,7 @@ export function glassMarks(
   at: (f: SectionFrame, p: Vec2) => { u: number; d: number },
 ): Primitive[] {
   const cf = cabinetFrame(model, c);
-  return panes(c).flatMap(({ kind, id, box: k }) => {
+  return panes(model, c).flatMap(({ kind, id, box: k }) => {
     const stroke = strokes[kind];
     if (!stroke) return [];
     const front = at(f, toPlan(cf, k.x + k.dx / 2, k.y)).d;
