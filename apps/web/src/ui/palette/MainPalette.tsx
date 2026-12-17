@@ -1,0 +1,55 @@
+// Paleta C v okně programu podle schválené makety (revize rozhraní R3, varianta B; přepínač rozhrani-paleta):
+// v půdorysu, řezu a 3D Modelovat / Dokumentovat / Kreslit 2D, na výkrese Na výkres / Kreslit 2D. Nábytek
+// přešel z horní lišty sem; Knihovna nábytku… otevře seznam nábytku vedle palety (do F' Knihovna, R6).
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { windowSheet } from '../../session/section-windows.ts';
+import type { Session } from '../../session/session.ts';
+import { FurnitureList } from '../furniture/FurnitureMenu.tsx';
+import { openOrganizer, pick } from '../sheet/organizer-actions.ts';
+import { WallTypePick } from '../layout/QuickPick.tsx';
+import { useSession } from '../use-session.ts';
+import { GroupPalette, type PalEntry } from './GroupPalette.tsx';
+import { setEntries } from './main-entries.ts';
+import { MODEL_SET, SHEET_SET } from './main-sets.ts';
+
+/** Seznam nábytku vedle palety; klik mimo nebo Esc ho zavře. */
+function FurnitureLib({ s, close }: { s: Session; close: () => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const out = (e: MouseEvent) => !box.current?.contains(e.target as Node) && close();
+    window.addEventListener('mousedown', out);
+    return () => window.removeEventListener('mousedown', out);
+  }, []);
+  return (
+    <div class="cpal-lib" ref={box}>
+      <FurnitureList s={s} close={close} />
+    </div>
+  );
+}
+
+export function MainPalette({ s }: { s: Session }) {
+  useSession(s);
+  const [lib, setLib] = useState(false);
+  const sheet = windowSheet(s, s.active);
+  const set = sheet ? SHEET_SET : MODEL_SET;
+  // Umístit pohled / výkaz: Organizátor s otevřeným výkresem, pohled nebo výkaz se tam přetáhne.
+  const organizer: Omit<PalEntry, 'icon'> = {
+    hint: 'Otevře Organizátor; pohled nebo výkaz přetáhněte na výkres',
+    run: () => {
+      openOrganizer(s);
+      if (sheet) pick(s, { sheetId: sheet.id });
+    },
+  };
+  const tools = setEntries(s, set, {
+    'furniture-lib': { hint: 'Nová skříň nebo nábytek z knihovny po kategoriích', run: () => setLib(true) },
+    'place-view': organizer,
+    'place-table': organizer,
+  });
+  const wall = tools.get('tool-wall');
+  if (wall) tools.set('tool-wall', { ...wall, wrap: (b) => <WallTypePick s={s}>{b}</WallTypePick> });
+  return (
+    <GroupPalette label="Nástroje" testid="palette" select={set.select} groups={set.groups} tools={tools}>
+      {lib && <FurnitureLib s={s} close={() => setLib(false)} />}
+    </GroupPalette>
+  );
+}

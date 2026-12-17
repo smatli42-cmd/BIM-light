@@ -83,46 +83,47 @@ function Catalog({ s, q, done }: { s: Session; q: string; done: (id: Id | null) 
   );
 }
 
+/** Seznam nábytku: hledání, nová skříň a katalog po kategoriích (nabídka v liště i knihovna v paletě). */
+export function FurnitureList({ s, close }: { s: Session; close: () => void }) {
+  const [q, setQ] = useState('');
+  const done = (id: Id | null) => {
+    close();
+    if (id) openCabinetEditor(s, id);
+  };
+  return (
+    <div class="furniture-menu menu" role="menu" data-testid="furniture-menu-list">
+      <input
+        data-testid="furniture-search"
+        placeholder="Hledat nábytek…"
+        value={q}
+        autoFocus
+        onInput={(e) => setQ(e.currentTarget.value)}
+        onKeyDown={(e) => e.key === 'Escape' && close()}
+      />
+      <Button kind="primary" testid="furniture-new-cabinet" onClick={() => (close(), startNewCabinet(s))}>
+        Vytvořit novou skříň
+      </Button>
+      <MenuSep />
+      <Catalog s={s} q={q} done={done} />
+    </div>
+  );
+}
+
 /** Tlačítko Nábytek s rozbalovací nabídkou. */
 export function FurnitureMenu({ s }: { s: Session }) {
   useSession(s);
   const [open, setOpen] = useState(false);
-  const [q, setQ] = useState('');
-  const done = (id: Id | null) => {
-    setOpen(false);
-    if (id) openCabinetEditor(s, id);
-  };
   return (
     <span class="furniture-menu-wrap">
       <button
         data-testid="furniture-menu"
         aria-expanded={open}
         title="Nábytek: vytvořit novou skříň nebo vložit z knihovny po kategoriích"
-        onClick={() => (setQ(''), setOpen(!open))}
+        onClick={() => setOpen(!open)}
       >
         Nábytek
       </button>
-      {open && (
-        <div class="furniture-menu menu" role="menu" data-testid="furniture-menu-list">
-          <input
-            data-testid="furniture-search"
-            placeholder="Hledat nábytek…"
-            value={q}
-            autoFocus
-            onInput={(e) => setQ(e.currentTarget.value)}
-            onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
-          />
-          <Button
-            kind="primary"
-            testid="furniture-new-cabinet"
-            onClick={() => (setOpen(false), startNewCabinet(s))}
-          >
-            Vytvořit novou skříň
-          </Button>
-          <MenuSep />
-          <Catalog s={s} q={q} done={done} />
-        </div>
-      )}
+      {open && <FurnitureList s={s} close={() => setOpen(false)} />}
     </span>
   );
 }

@@ -7,55 +7,15 @@ import { SurfaceFields } from '../Overlays.tsx';
 import { fieldCatalog, type Sheet, type SheetFormat, type Vec2 } from '@bim-light/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
-import type { ToolId } from '../../interaction/types.ts';
 import { Icon } from '../icons/Icon.tsx';
-import type { IconName } from '../icons/paths.ts';
 import { attachBlockCanvas } from './block-canvas.ts';
-import { BlockInput, type BlockMode } from './block-input.ts';
+import { BlockInput } from './block-input.ts';
 import { BlockDimEdit, BlockTracker, type DimEdit } from './BlockOverlays.tsx';
 import { TitleBlockHead, TitleBlockPanel } from './TitleBlockProps.tsx';
 import { DraftEditButtons } from '../draft-edit/DraftEditButtons.tsx';
-
-interface ToolDef {
-  readonly key: string;
-  readonly icon: IconName;
-  readonly label: string;
-  readonly tool?: ToolId;
-  readonly mode: BlockMode;
-}
-
-const TOOLS: readonly ToolDef[] = [
-  {
-    key: 'select',
-    icon: 'select',
-    label: 'Výběr (klik vybere, tah úchytu posune bod)',
-    tool: 'select',
-    mode: 'draft',
-  },
-  { key: 'line', icon: 'draft-line', label: 'Čára', tool: 'draftLine', mode: 'draft' },
-  { key: 'rect', icon: 'rect', label: 'Obdélník', tool: 'draftRect', mode: 'draft' },
-  { key: 'hatch', icon: 'hatch', label: 'Šrafa / výplň', tool: 'draftHatch', mode: 'draft' },
-  {
-    key: 'text',
-    icon: 'draft-text',
-    label: 'Text (pole piš {Název pole})',
-    tool: 'draftText',
-    mode: 'draft',
-  },
-  {
-    key: 'dim',
-    icon: 'dimension',
-    label: 'Kóta: klik na bod nebo okraj, na druhý, třetí klik umístí (jen pomůcka, netiskne se)',
-    mode: 'dim',
-  },
-  { key: 'field', icon: 'card', label: 'Pole: klik = Vložit pole', mode: 'field' },
-  { key: 'logo', icon: 'paper', label: 'Logo: tah = obdélník loga', mode: 'logo' },
-];
-
-function active(s: Session, input: BlockInput | null): string {
-  if (input && input.mode !== 'draft') return input.mode;
-  return TOOLS.find((t) => t.tool === s.tool.id)?.key ?? 'select';
-}
+import { flag } from '../../flags.ts';
+import { StampPalette } from './StampPalette.tsx';
+import { active, TOOLS, type ToolDef } from './title-block-tools.ts';
 
 function Tools({ s, input, pick }: { s: Session; input: BlockInput | null; pick: (t: ToolDef) => void }) {
   const on = active(s, input);
@@ -197,8 +157,10 @@ export function TitleBlockEditor(p: { s: Session; blockId: string; sheet: Sheet 
     <>
       <TitleBlockHead s={s} blockId={blockId} done={p.done} />
       <div class="elev-body" data-testid="title-block-editor">
+        {/* R3: paleta C podle makety vlevo od papíru místo lišty v papíru. */}
+        {flag('rozhrani-paleta') && <StampPalette s={s} input={input} pick={pick} />}
         <main class="workspace">
-          <Tools s={s} input={input} pick={pick} />
+          {!flag('rozhrani-paleta') && <Tools s={s} input={input} pick={pick} />}
           <canvas
             ref={ref}
             tabIndex={0}

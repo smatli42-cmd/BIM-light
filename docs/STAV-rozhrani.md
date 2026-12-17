@@ -398,3 +398,12 @@ Kód `ui/kit/EditorHead.tsx` (`EditorHead`, `EditorFoot`), `ui/cabinet-panel/`, 
 - Rozhodl Code: Editor 2D a razítko mají záhlaví `EditorHead` nad kresbou; editor okna (velký dialog) a značka
   předmětu (střední) mají *Hotovo* v patičce `EditorFoot` – původní klávesy a fokus zůstaly; editor typů
   (patička s Hotovo) už vyhovoval.
+
+### Revize rozhraní R3: paleta C ve skupinách (2026-12-18, za přepínačem `rozhrani-paleta`)
+
+- Jedna komponenta `ui/palette/GroupPalette` v hlavním okně, na výkrese, v razítku, Editoru 2D i editoru skříně;
+  sbalení zespodu podle výšky jako maketa. Nábytek z horní lišty do palety. Ukázka `?ukazka=paleta-c`.
+- Rozhodl Code – odchylky od makety: Elektro v rodině Nábytek (v maketě chybí); Předmět a Kóta jsou tlačítka
+  s nabídkou (Knihovna nábytku, kóty 2D – maketa je v plné výšce nenabízí); Knihovna nábytku jako seznam vedle
+  palety do R6; Umístit pohled / výkaz otevře Organizér; Kóta na výkrese = zarovnaná 2D; Editor 2D a razítko
+  mají skupinu Upravit do R7, razítko navíc Razítko (Pole, Logo).

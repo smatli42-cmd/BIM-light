@@ -3,6 +3,8 @@
 // nevejde na výšku okna, přejde do dvou sloupců (Archicad Toolbox) – okno 1080 px se nemusí rolovat (připomínka
 // uživatele 2026-12-16: „v levo se musí rolovat hodně dolů“); jen v nízkém okně (notebook) se roluje.
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { flag } from '../../flags.ts';
+import { MainPalette } from '../palette/MainPalette.tsx';
 import type { Session } from '../../session/session.ts';
 import { useSession } from '../use-session.ts';
 import { ToolGroups } from './ToolButtons.tsx';
@@ -28,7 +30,12 @@ function columnsFor(nav: HTMLElement): number {
   return 2;
 }
 
+/** Paleta C: podle makety (R3, přepínač rozhrani-paleta), jinak dosavadní sloupec ikon. */
 export function ToolPalette({ s }: { s: Session }) {
+  return flag('rozhrani-paleta') ? <MainPalette s={s} /> : <OldPalette s={s} />;
+}
+
+function OldPalette({ s }: { s: Session }) {
   useSession(s);
   const nav = useRef<HTMLElement>(null);
   const [cols, setCols] = useState(1);

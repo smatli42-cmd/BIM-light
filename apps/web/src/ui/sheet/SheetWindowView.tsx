@@ -10,6 +10,7 @@ import { Icon } from '../icons/Icon.tsx';
 import { SheetCanvas, type TitleEdit } from './SheetCanvas.tsx';
 import { TitleEditor } from './SheetTitleProps.tsx';
 import { SheetProps } from './SheetProps.tsx';
+import { flag } from '../../flags.ts';
 import { SheetTools } from './SheetTools.tsx';
 import { TitleBlockEditor } from './TitleBlockEditor.tsx';
 import '../../styles/elevation-tools.css';
@@ -96,7 +97,8 @@ export function SheetWindowView(p: { s: Session; index: number; sh: Sheet; cls: 
       ) : (
         <div class="elev-body">
           <main class="workspace">
-            {!suffix && <SheetTools s={s} />}
+            {/* R3: nástroje výkresu jsou v paletě C, úpravy v Upravit 2D ▾ – papír zůstane volný. */}
+            {!suffix && !flag('rozhrani-paleta') && <SheetTools s={s} />}
             <span class="view-label" data-testid={`sheet-label${suffix}`}>
               Výkres · {label(s, sh)}
             </span>

@@ -6,16 +6,10 @@ import type { Editor2DInput } from '../../interaction/editor2d/host.ts';
 import { runTarget } from '../../interaction/editor2d/keys.ts';
 import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
+import { flag } from '../../flags.ts';
 import { EDITOR_PALETTE, type PaletteGroup, type PaletteItem } from './palette.ts';
-
-/** Je položka právě zapnutá (nástroj plochy, nebo režim okna)? */
-function isOn(s: Session, h: Editor2DInput | null, it: PaletteItem): boolean {
-  if (!h) return false;
-  const t = it.target;
-  if (t.kind === 'tool') return h.mode === 'draft' && s.tool.id === t.tool;
-  if (t.action === 'select') return h.mode === 'draft' && s.tool.id === 'select';
-  return h.mode === t.action;
-}
+import { isOn } from './palette-on.ts';
+import { PaletteB } from './PaletteB.tsx';
 
 function Group(p: {
   g: PaletteGroup;
@@ -61,6 +55,11 @@ function Group(p: {
 }
 
 export function Palette({ s, h }: { s: Session; h: Editor2DInput | null }) {
+  // R3: paleta C podle makety (stejná komponenta jako hlavní paleta).
+  return flag('rozhrani-paleta') ? <PaletteB s={s} h={h} /> : <OldPalette s={s} h={h} />;
+}
+
+function OldPalette({ s, h }: { s: Session; h: Editor2DInput | null }) {
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
   const go = (t: AliasTarget) => {
     if (!h) return;
