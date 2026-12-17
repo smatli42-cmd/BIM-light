@@ -246,14 +246,14 @@
   gap: 0.3rem;
   padding: 0.4rem;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--r-sm);
 }
 
 /* Vybraná hrana střechy (klik na řádek nebo na hranu v půdorysu). */
 .ib-row.active {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
-  border-radius: 4px;
+  border-radius: var(--r-sm);
 }
 
 .ib-group {
@@ -262,7 +262,7 @@
   margin-top: 6px;
   padding: 6px;
   border: 1px solid var(--accent-ring);
-  border-radius: 6px;
+  border-radius: var(--r-sm);
 }
 
 /* Kontrola ČSN 73 4130 u schodiště (Ardit: zelené fajfky, výstrahy oranžově). */
@@ -343,7 +343,7 @@ fieldset.plain {
 .ib-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.85em;
+  font-size: var(--fs-xs);
 }
 .ib-table th,
 .ib-table td {
@@ -354,6 +354,6 @@ fieldset.plain {
 /* Hláška u pole (duplicitní označení řezu): upozornění, ne zákaz. */
 .ib-warn {
   margin: 2px 0 6px;
-  font-size: 0.9em;
+  font-size: var(--fs-sm);
   color: var(--warn);
 }

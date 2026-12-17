@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { countCss, countTokens, countTsx } from './css-tokeny.mjs';
 
 /** Strop celkového počtu výjimek – SMÍ SE JEN SNIŽOVAT. */
-const MAX_TOTAL = 82;
+const MAX_TOTAL = 15;
 const stored = JSON.parse(readFileSync('tools/css-tokeny.json', 'utf8'));
 const flat = (o) =>
   Object.entries(o).flatMap(([f, kinds]) => Object.entries(kinds).map(([k, n]) => [`${f} › ${k}`, n]));

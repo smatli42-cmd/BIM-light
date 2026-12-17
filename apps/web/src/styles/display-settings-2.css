@@ -10,14 +10,14 @@
 }
 .ds-col-info {
   font-weight: 400;
-  font-size: 0.85em;
+  font-size: var(--fs-xs);
   white-space: normal;
 }
 .ds-changed {
   display: block;
   color: var(--accent);
   font-weight: 400;
-  font-size: 0.85em;
+  font-size: var(--fs-xs);
 }
 .ds-menu {
   position: absolute;
@@ -26,7 +26,7 @@
   flex-direction: column;
   min-width: 18rem;
   padding: 0.3rem;
-  background: var(--panel, #fff);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
   box-shadow: var(--shadow-1);
@@ -45,7 +45,7 @@
   display: inline-block;
   width: 1rem;
   height: 1rem;
-  border-radius: 2px;
+  border-radius: var(--r-sm);
   border: 1px solid var(--border);
 }
 .panel .ds-color-row {
@@ -93,7 +93,7 @@
   border-color: var(--accent);
 }
 .ds-sample figcaption {
-  font-size: 0.85em;
+  font-size: var(--fs-xs);
   text-align: center;
 }
 .ds-svg svg {
@@ -111,7 +111,7 @@
   padding: 0;
   color: var(--accent);
   text-decoration: underline;
-  font-size: 0.9em;
+  font-size: var(--fs-sm);
 }
 /* Nabídka stylu jako sady (návrh šablon a pohledů 2.3, SP1). */
 .panel .ds-style-name {

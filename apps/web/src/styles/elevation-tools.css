@@ -261,13 +261,13 @@
 .cab-view-tabs button {
   border: 1px solid transparent;
   border-bottom: none;
-  border-radius: 4px 4px 0 0;
+  border-radius: var(--r-sm) var(--r-sm) 0 0;
   padding: 2px 12px;
   background: none;
 }
 .cab-view-tabs button[aria-selected='true'] {
   border-color: var(--line);
-  background: var(--panel-bg, #fff);
+  background: var(--surface);
   font-weight: 600;
 }
 

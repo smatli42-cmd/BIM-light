@@ -127,7 +127,7 @@
   gap: 0.4rem;
 }
 .type-layer-head {
-  font-size: 1.15rem;
+  font-size: var(--fs-xs);
 }
 .type-layer-row input,
 .type-layer-row select {
@@ -143,7 +143,7 @@
   padding: 0.2rem 0.7rem;
 }
 .type-layer-more summary {
-  font-size: 1.15rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
   cursor: pointer;
 }
@@ -174,7 +174,7 @@
 }
 .te-group {
   margin: 0.8rem 0 0.2rem;
-  font-size: 1.15rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   text-transform: uppercase;
 }

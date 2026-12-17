@@ -28,7 +28,7 @@
   gap: 0.2rem;
 }
 .lesson-text strong {
-  font-size: 1.4rem;
+  font-size: var(--fs);
 }
 .lesson-frame {
   position: fixed;

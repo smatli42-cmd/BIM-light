@@ -25,7 +25,7 @@
 .schedule-table {
   border-collapse: collapse;
   width: 100%;
-  font-size: 1.25rem;
+  font-size: var(--fs-sm);
 }
 .schedule-table th,
 .schedule-table td {

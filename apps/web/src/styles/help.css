@@ -30,7 +30,7 @@
 }
 .help-page .help-title {
   margin-top: 0;
-  font-size: 1.8rem;
+  font-size: var(--fs-xl);
 }
 .help-page p,
 .help-page ul,
@@ -60,7 +60,7 @@
 }
 .help kbd {
   border: 1px solid var(--line);
-  border-radius: 3px;
+  border-radius: var(--r-sm);
   padding: 0 0.4rem;
   margin: 0 0.4rem;
   font-family: inherit;

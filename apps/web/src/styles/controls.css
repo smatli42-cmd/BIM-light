@@ -157,7 +157,7 @@ kbd {
   padding: 0.3rem;
   background: var(--field);
   border: 1px solid var(--field-line);
-  border-radius: calc(var(--r) + 3px);
+  border-radius: var(--r-lg);
 }
 .appbar .seg > button,
 .panel .seg > button {

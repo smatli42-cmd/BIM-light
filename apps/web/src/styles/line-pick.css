@@ -78,7 +78,7 @@
   width: 1.4rem;
   height: 1.4rem;
   border: 1px solid var(--line-strong);
-  border-radius: 0.3rem;
+  border-radius: var(--r-sm);
 }
 .pv-color.none {
   background: linear-gradient(135deg, transparent 45%, var(--muted) 45%, var(--muted) 55%, transparent 55%);

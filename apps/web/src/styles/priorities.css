@@ -83,7 +83,7 @@
   max-width: 9rem;
 }
 .jp-cats {
-  font-size: 0.9em;
+  font-size: var(--fs-sm);
   padding-left: 2.6rem;
 }
 .jp-materials {

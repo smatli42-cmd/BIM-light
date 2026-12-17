@@ -74,7 +74,7 @@
 .ds-table thead th {
   position: sticky;
   top: 0;
-  background: var(--panel, #fff);
+  background: var(--surface);
   font-weight: 600;
 }
 .panel .ds-reset {
@@ -133,7 +133,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
-  font-size: 0.92em;
+  font-size: var(--fs-sm);
 }
 .ds-why-row {
   display: grid;

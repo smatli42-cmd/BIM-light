@@ -1,107 +1,24 @@
 {
-  "apps/web/src/styles/ai.css": {
-    "pismo": 2
-  },
   "apps/web/src/styles/beam-schema.css": {
-    "pismo": 6
+    "pismo": 3
   },
   "apps/web/src/styles/cabinet-atyp.css": {
-    "pismo": 1
-  },
-  "apps/web/src/styles/controls.css": {
-    "zaobleni": 1
-  },
-  "apps/web/src/styles/dim-settings.css": {
-    "pismo": 1,
-    "zaobleni": 1
-  },
-  "apps/web/src/styles/display-settings-2.css": {
-    "barva": 1,
-    "pismo": 4,
-    "zaobleni": 1
-  },
-  "apps/web/src/styles/display-settings.css": {
-    "barva": 1,
     "pismo": 1
   },
   "apps/web/src/styles/editor2d.css": {
     "pismo": 2
   },
   "apps/web/src/styles/elevation-tools.css": {
-    "barva": 1,
     "pismo": 4,
-    "zaobleni": 2
-  },
-  "apps/web/src/styles/elevation-zones.css": {
-    "barva": 1,
     "zaobleni": 1
   },
   "apps/web/src/styles/find-bar.css": {
     "zaobleni": 1
   },
-  "apps/web/src/styles/floating.css": {
-    "pismo": 4
-  },
-  "apps/web/src/styles/help.css": {
-    "pismo": 1,
-    "zaobleni": 1
-  },
-  "apps/web/src/styles/icon-gallery.css": {
-    "pismo": 3
-  },
-  "apps/web/src/styles/infobox-content.css": {
-    "pismo": 2,
-    "zaobleni": 3
-  },
-  "apps/web/src/styles/layout.css": {
-    "pismo": 3
-  },
-  "apps/web/src/styles/lessons.css": {
-    "pismo": 1
-  },
-  "apps/web/src/styles/line-pick.css": {
-    "zaobleni": 1
-  },
-  "apps/web/src/styles/panels.css": {
-    "pismo": 6
-  },
-  "apps/web/src/styles/priorities.css": {
-    "pismo": 1
-  },
-  "apps/web/src/styles/profile2d.css": {
-    "zaobleni": 1
-  },
-  "apps/web/src/styles/project.css": {
-    "barva": 1,
-    "pismo": 2
-  },
   "apps/web/src/styles/roof-frame.css": {
     "pismo": 1
   },
-  "apps/web/src/styles/sheets.css": {
-    "zaobleni": 1
-  },
-  "apps/web/src/styles/schedule.css": {
-    "pismo": 1
-  },
-  "apps/web/src/styles/temp-frame.css": {
-    "pismo": 1
-  },
-  "apps/web/src/styles/type-editor.css": {
-    "pismo": 3
-  },
-  "apps/web/src/styles/type-picture.css": {
-    "pismo": 1
-  },
-  "apps/web/src/styles/views-list.css": {
-    "pismo": 5,
-    "zaobleni": 2
-  },
   "apps/web/src/styles/window-editor.css": {
-    "pismo": 3
-  },
-  "apps/web/src/view3d/view3d.css": {
-    "barva": 1,
-    "pismo": 1
+    "pismo": 2
   }
 }

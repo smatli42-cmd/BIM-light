@@ -23,7 +23,7 @@
   justify-items: center;
 }
 .bp-caption {
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--accent);
   font-weight: 600;
 }
@@ -120,13 +120,13 @@
 /* Výsledek zadání pásku a upozornění, když pásek vaznici nezasáhne (pokyn uživatele 2026-11-30). */
 .brace-result {
   margin: 0.2rem 0 0;
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 .brace-warn {
   margin: 0.2rem 0 0;
   padding: 0.3rem 0.4rem;
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--danger);
   background: var(--danger-soft);
   border: 1px solid var(--danger);
