@@ -45,6 +45,7 @@ export * as scenes_mistnosti from './scenes-mistnosti.ts';
 export * as scenes_nabytek from './scenes-nabytek.ts';
 export * as scenes_napojeni from './scenes-napojeni.ts';
 export * as scenes_nastaveni_kot from './scenes-nastaveni-kot.ts';
+export * as scenes_nastaveni_zobrazeni_okna from './scenes-nastaveni-zobrazeni-okna.ts';
 export * as scenes_nastaveni_zobrazeni from './scenes-nastaveni-zobrazeni.ts';
 export * as scenes_nastroj_3d from './scenes-nastroj-3d.ts';
 export * as scenes_obklad_pripominky from './scenes-obklad-pripominky.ts';

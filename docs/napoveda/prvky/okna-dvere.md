@@ -27,7 +27,7 @@ ostění, parapety). Půdorysná značka, řez, pohled, 3D i výpis oken se poč
 
 - **Značka** podle vzoru: rám (čtverce 50 × 50), křídlo posunuté dovnitř, sklo, klička a otevírání drobně
   čárkovaně – od závěsu k otevřenému rohu a obloučkem zpět; pevné okno jen rám a sklo. Ve Studii jen rám
-  a sklo. Typ čáry otevírání změníš v *Nastavení zobrazení › Okna a dveře*.
+  a sklo. Typ čáry otevírání změníš v *Nastavení zobrazení › Okna*.
 - **Vyklápění:** sklopné a otvíravě-sklopné křídlo má navíc drobně čárkovaný obdélník přes šířku křídla
   (u otvíravě-sklopného obojí zároveň). Hloubku obdélníku nastavíš v *Nastavení zobrazení › Naznačení
   vyklápění okna v půdorysu* (0 = jako pootevřené křídlo z boku), tam ho i skryješ.
@@ -71,7 +71,18 @@ ostění, parapety). Půdorysná značka, řez, pohled, 3D i výpis oken se poč
 
 ## Co je vidět – směr otevírání, kování, parapety, popis
 
-Co se u oken a dveří kreslí, určuje **styl** pohledu (sada zobrazení), ne program natvrdo:
+Co se u oken a dveří kreslí, určuje **styl** pohledu (sada zobrazení), ne program natvrdo. Okna a dveře
+mají v *Nastavení zobrazení* každé **svou skupinu** (Okna, Dveře) jako kategorie v Revitu – skrytí kování
+oken neskryje kování dveří. Položky s volbami:
+
+- **Otevírání dveří v půdorysu:** *Čára otevírání* oblouk / přímka (tětiva) / bez (jen křídlo) a *Úhel
+  otevření* 15–180° (výchozí oblouk 90°).
+- **Rám dveří v půdorysu:** *Tvar* obrys (jedna tenká čára kolem hloubky rámu, Studie) nebo profily (ostění
+  a sloupky čarou řezu, Projekt).
+- **Rám a Sklo okna v půdorysu:** každé zvlášť – skrýt, jiné pero nebo barva.
+- **Okno / dveře v řezu:** *Tvar* obrys / profily a *Sklo* osa / tabule (jemná podrobnost).
+
+Výchozí hodnoty dává podrobnost stylu:
 
 | Položka | Kde | Studie | Projekt |
 |---|---|---|---|
@@ -90,14 +101,14 @@ i zvenku **drobně čárkovaně** (obě položky – k pozorovateli i od něj �
 Ve Studii i v Projektu se kreslí všechny značky; volba stylu **Jen hlavní směr** (u položky Směr otevírání
 v pohledu) nechá u otvíravě-sklopného okna jen značku z boku.
 
-- **Ručně:** panel **Vrstvy** → **Nastavení zobrazení…** › skupina Okna a dveře – zaškrtni, co chceš vidět.
+- **Ručně:** panel **Vrstvy** → **Nastavení zobrazení…** › skupina Okna nebo Dveře – zaškrtni, co chceš vidět.
   Sloupec *Tento pohled* platí jen v pohledu (styl je „upraveno“), sloupec stylu ve všech jeho pohledech;
   **Uložit jako nový styl…** (⋯ u sloupce *Tento pohled*) z úpravy udělá nový styl.
 - **Slovně přes AI:** popiš, co má být vidět (např. „styl pro stavební povolení: okna s otevíráním, bez
   kování“). AI najde položky dotazem `style.parts`, založí styl `style.create` a nastaví je `style.setParts`.
   Vznikne běžný styl, který dál upravíš ručně.
 
-Vyzkoušej na [ukázce otevírání oken](ukazka:okna-otevirani).
+Vyzkoušej na [ukázce otevírání oken](ukazka:okna-otevirani) a [voleb dveří ve stylu](ukazka:nz3-okna-dvere).
 
 ## Kóty
 

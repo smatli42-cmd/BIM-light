@@ -86,7 +86,7 @@ test.describe('návrh nastavení zobrazení 4: okno Nastavení zobrazení (NZ2)'
   }) => {
     await open(page);
     await openDialog(page);
-    await page.getByTestId('ds-group-Okna a dveře').click();
+    await page.getByTestId('ds-group-Okna').click();
     await page.getByTestId('ds-mode-view').check();
     await expect(page.getByTestId('ds-view-changed')).toHaveText('● upraveno oproti stylu (1)');
     await page.getByTestId('ds-col-more-Tento pohled').click();
@@ -114,5 +114,25 @@ test.describe('návrh nastavení zobrazení 4: okno Nastavení zobrazení (NZ2)'
     await expect(page.getByTestId('ds-row-wall.refLine')).toBeVisible();
     await expect(page.getByTestId('ds-detail')).toContainText('Značka referenční čáry');
     await expect(page.getByTestId('ds-detail')).toContainText('Studie');
+  });
+
+  test('navrh-nastaveni-zobrazeni / NZ3: skupina Dveře – volba otevírání přímkou a úhel se zapíší do stylu', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1700, height: 1000 });
+    await page.goto('./?ukazka=nz3-okna-dvere');
+    await page.waitForFunction(() => Object.keys(window.__bim?.model().elements ?? {}).length > 0);
+    await openDialog(page);
+    await page.getByTestId('ds-group-Dveře').click();
+    await page.getByTestId('ds-mode-styles').check();
+    await page.getByTestId('ds-cell-door.planSwing-Projekt').click();
+    await page.getByTestId('ds-option-swing').selectOption('line');
+    await page.getByTestId('ds-option-angle').fill('60');
+    await page.getByTestId('ds-option-angle').press('Enter');
+    const row = (await item(page, 'Projekt', 'door.planSwing')) as unknown as {
+      options: Record<string, { value: unknown }>;
+    };
+    expect(row.options.swing?.value).toBe('line');
+    expect(row.options.angle?.value).toBe(60);
   });
 });
