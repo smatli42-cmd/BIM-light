@@ -257,6 +257,32 @@ Krov (S4) je v `docs/STAV-krov.md`.
   6. Střecha napojená na jinou střechu (vikýř) zatím přesah po zónách nemá (souběh se session vikýř).
   7. Úžlabí (vnitřní roh obrysu) se jako hranice přesahu nebere; v konvexních rozích valby hranici dělají
      obě sousední zdi.
+- **P3 přesahu – výkaz střech, klempíř, čelní prkno a žlab (2026-12-17, zadání koordinátora; přepínač
+  `strechy-p3`, scéna `?ukazka=strechy-p3`).** Praxe: Revit vykazuje šikmou plochu střechy, Fascia / Gutter
+  jsou profily tažené po hraně s délkou; Archicad plochy rovin; české systémy žlabů Ø 100 / 125 / 150 (svod
+  75 / 87 / 100), háky na čelní prkno nebo krokve, čelní prkno 24–32 × 150–250. Akceptační list:
+  1. Výkaz zdroj *Roviny střech* (předvolba „Výkaz střech“): řádek = rovina, plochy šikmé v referenční
+     rovině (spodní líc krokví) = půdorys / cos sklonu; sedlová 10 × 6 m, 40°, přesah 500 → rovina 50,26 m²,
+     nad stavbou 39,16, přesah 11,10; podbití okapu a štítu roviny v m² (spodní líc podbití).
+  2. Součet rovin valbové střechy se stejným sklonem = půdorys obrysu okapu / cos sklonu.
+  3. Výkaz zdroj *Hrany střech* (předvolba „Klempířské prvky“, součty podle druhu): sedlová 10 × 6, přesah
+     500 → hřeben 11,0 m, okap 2 × 11,0 m, štít 4 × 3,5 / cos 40° = 4,57 m; prvek klempíře podle druhu
+     (žlab / okapnice, závětrná lišta, hřebenáč, nárožní lišta, úžlabní plech).
+  4. Valba má nároží, L-střecha úžlabí; délky jsou 3D délky hran v referenční rovině.
+  5. Typ střechy *čelní prkno* (materiál, tloušťka, výška; okap, okap + štít) a *žlab* (půlkruhový /
+     hranatý, Ø 100 / 125 / 150, materiál): 3D, řez, půdorys, IFC. Bez
+     nastavení se nic nového nekreslí.
+  6. Žlab sousedních okapů valby se v rohu potká na pokos (konec = začátek, bez mezery).
+  7. AI: příkaz `roofType.setEdgeProfiles`, dotaz `roof.edges` (hrany s délkou, prvkem, profily); krok scénáře.
+  Rozhodl Code: prkno svislé, vnitřní líc ve svislé rovině čela (hrana referenční roviny), spodní hrana
+  o tloušťku podbití pod spodním lícem krokví; žlab plech 1 mm vně prkna (bez prkna u čela), horní okraj
+  ve výšce horního líce krokví (nosné vrstvy) na čele – voda z krytiny do žlabu padá; hranatý hloubka
+  0,7 × šířka; výchozí prkno Dřevo 24 × 200 na okapy, žlab plech půlkruhový 125. Půdorys bez nové položky
+  grafiky: obrys profilů položkami hran střechy (nad rovinou řezu čárkovaně). Předvolby výkazů nejsou ve výchozím
+  projektu, dokud přepínač neschválíš (v okně výkazů přibudou zdroje). Pole v editoru typů dělá session
+  editorů (souběh) – zatím příkaz a AI. Prvky klempíře: Okapnice / žlab „Žlab půlkruhový 125“, Závětrná
+  lišta, Hřebenáč, Nárožní hřebenáč, Úžlabní plech; háky, kotlíky a svody nemodeluji (svody
+  v Otevřené). IFC: žlab `IfcPipeSegment` GUTTER, prkno `IfcCovering` CLADDING, obojí část `IfcRoof`.
 - **Krokve v přesahu P4 (2026-12-10, fronta PR1209-2):** auto „jen krokve“ má jen nosná vrstva kategorie
   Dřevo nebo Izolace (krokve s TI), nad kterou je další vrstva; jinak nosná končí jako dřív a jednovrstvá
   skladba se neořezává. Materiál pásu = materiál vrstvy, Dřevo projektu jen u vrstvy kategorie Izolace.
