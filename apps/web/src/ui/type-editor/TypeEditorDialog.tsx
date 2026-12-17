@@ -9,10 +9,12 @@ import {
   type BeamType,
   type RoofType,
   type SlabType,
+  type WallType,
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
+import { Button } from '../kit/Button.tsx';
 import { TypePropsSection } from '../infobox/WallProps.tsx';
 import { useSession } from '../use-session.ts';
 import { RefLineSelect } from '../WallFields.tsx';
@@ -98,8 +100,8 @@ function Preview({ s, typeId, pick }: { s: Session; typeId: string; pick: Pick }
 
 function Head({ s, kind }: { s: Session; kind: Kind }) {
   return (
-    <div class="find-head">
-      <strong>Editor typů</strong>
+    <header class="dlg-head">
+      <strong class="dlg-title">Editor typů</strong>
       <span class="te-kinds" role="tablist">
         {KINDS.map(([id, label, on]) => (
           <button
@@ -118,8 +120,10 @@ function Head({ s, kind }: { s: Session; kind: Kind }) {
           </button>
         ))}
       </span>
-      <IconButton icon="close" label="Zavřít" testid="type-editor-close" onClick={() => close(s)} />
-    </div>
+      <span class="dlg-close">
+        <IconButton icon="close" label="Zavřít" testid="type-editor-close" onClick={() => close(s)} />
+      </span>
+    </header>
   );
 }
 
@@ -170,6 +174,35 @@ function OwnBody({ s, kind }: { s: Session; kind: OwnKind }) {
   return kind === 'openings' ? <WindowTypesBody s={s} /> : <DormerTypesBody s={s} />;
 }
 
+/** Záložka Stěny: seznam, náhled skladby, vlastnosti typu. */
+function WallBody({ s, type, pick }: { s: Session; type: WallType | undefined; pick: Pick }) {
+  return (
+    <div class="te-body">
+      <TypeList s={s} />
+      {type ? <Preview s={s} typeId={type.id} pick={pick} /> : <div />}
+      <div class="te-props">
+        {type && <WallTypeEditor key={type.id} s={s} type={type} {...pick} />}
+        {type && <TypePropsSection s={s} type={type} />}
+      </div>
+    </div>
+  );
+}
+
+/** Patička kostry okna: Hotovo vpravo. */
+function DoneFoot({ s }: { s: Session }) {
+  return (
+    <footer class="dlg-foot">
+      <div class="dlg-foot-end">
+        <Button kind="primary" testid="type-editor-done" onClick={() => close(s)}>
+          Hotovo
+        </Button>
+      </div>
+    </footer>
+  );
+}
+
+/* Záložka oken má v patičce přepínač ⇄ grafického editoru na stejném místě jako grafický editor
+   (Rozhodl Code 34), proto tam patička kostry s Hotovo není. */
 export function TypeEditorDialog({ s }: { s: Session }) {
   useSession(s);
   const [sel, setSel] = useState<{ typeId: string; layer: number | null } | null>(null);
@@ -189,7 +222,7 @@ export function TypeEditorDialog({ s }: { s: Session }) {
   return (
     <div class="dialog-back" onMouseDown={(e) => e.target === e.currentTarget && close(s)}>
       <div
-        class={`dialog type-editor-dialog panel${kind === 'openings' ? ' te-openings' : ''}`}
+        class={`dialog dlg type-editor-dialog panel${kind === 'openings' ? ' te-openings' : ''}`}
         role="dialog"
         aria-label="Editor typů"
         data-testid="type-editor-dialog"
@@ -197,24 +230,20 @@ export function TypeEditorDialog({ s }: { s: Session }) {
         onKeyDown={(e) => onKey(s, e)}
       >
         <Head s={s} kind={kind} />
-        {OWN.includes(kind) ? (
-          <OwnBody s={s} kind={kind as OwnKind} />
-        ) : beam ? (
-          <BeamBody s={s} type={beam} />
-        ) : roof ? (
-          <RoofBody s={s} type={roof} pick={pick} />
-        ) : slab ? (
-          <SlabBody s={s} type={slab} pick={pick} />
-        ) : (
-          <div class="te-body">
-            <TypeList s={s} />
-            {type ? <Preview s={s} typeId={type.id} pick={pick} /> : <div />}
-            <div class="te-props">
-              {type && <WallTypeEditor key={type.id} s={s} type={type} {...pick} />}
-              {type && <TypePropsSection s={s} type={type} />}
-            </div>
-          </div>
-        )}
+        <div class="dlg-body te-wrap">
+          {OWN.includes(kind) ? (
+            <OwnBody s={s} kind={kind as OwnKind} />
+          ) : beam ? (
+            <BeamBody s={s} type={beam} />
+          ) : roof ? (
+            <RoofBody s={s} type={roof} pick={pick} />
+          ) : slab ? (
+            <SlabBody s={s} type={slab} pick={pick} />
+          ) : (
+            <WallBody s={s} type={type} pick={pick} />
+          )}
+        </div>
+        {kind !== 'openings' && <DoneFoot s={s} />}
       </div>
     </div>
   );

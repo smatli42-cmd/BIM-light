@@ -2,12 +2,14 @@
 .type-editor-dialog {
   width: min(124rem, 96vw);
   height: min(76rem, 90vh);
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
 }
-.type-editor-dialog .find-head {
-  gap: 1.2rem;
+/* Stejná nejvyšší výška jako grafický editor okna, ať přepínač ⇄ zůstane na místě (Rozhodl Code 34). */
+.dialog.dlg.type-editor-dialog {
+  max-height: 80vh;
+}
+/* Obsah Editoru typů se posouvá po sloupcích (seznam, vlastnosti), ne celý. */
+.type-editor-dialog .te-wrap {
+  overflow: hidden;
 }
 .te-kinds {
   display: flex;

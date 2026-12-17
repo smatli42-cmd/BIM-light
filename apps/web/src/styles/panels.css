@@ -299,12 +299,6 @@
   min-width: 0;
   width: 100%;
 }
-.layer-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem 0.8rem;
-}
-.panel .layer-links button,
 .panel .layers-h1b .layer-tree-tools button,
 .panel .layers-h1b [data-testid='layers-reset'] {
   box-shadow: none;
@@ -316,8 +310,5 @@
   color: var(--accent);
 }
 .panel .layers-h1b .layer-tree-tools button {
-  color: var(--muted);
-}
-.panel .layer-links button:disabled {
   color: var(--muted);
 }

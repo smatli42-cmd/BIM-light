@@ -6,6 +6,7 @@ import type { StandardsPreview } from '@bim-light/core';
 import { useMemo, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { TemplateDialog } from '../templates/TemplateDialog.tsx';
+import { Button } from '../kit/Button.tsx';
 import { summaryText } from './selection.ts';
 import { saveIntoTemplate } from './sources.ts';
 import {
@@ -114,6 +115,14 @@ export function StandardsDialog(p: { s: Session; direction: Direction; onClose: 
       }
       testid="standards-dialog"
       onClose={p.onClose}
+      footEnd={
+        <>
+          <Button onClick={p.onClose}>Zrušit</Button>
+          <Button kind="primary" testid="standards-confirm" disabled={!ready} onClick={confirm}>
+            {from ? 'Převzít' : 'Uložit do šablony'}
+          </Button>
+        </>
+      }
     >
       <SourceRow
         direction={direction}
@@ -138,12 +147,6 @@ export function StandardsDialog(p: { s: Session; direction: Direction; onClose: 
           linked={link.linked}
         />
       )}
-      <div class="dialog-buttons">
-        <button onClick={p.onClose}>Zrušit</button>
-        <button class="primary" data-testid="standards-confirm" disabled={!ready} onClick={confirm}>
-          {from ? 'Převzít' : 'Uložit do šablony'}
-        </button>
-      </div>
     </TemplateDialog>
   );
 }

@@ -5,6 +5,7 @@ import type { Sheet, SheetFormat } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
+import { Button } from '../kit/Button.tsx';
 
 /** *Nové razítko*: klik otevře šířku a výšku, *Vytvořit* založí razítko na výkres a otevře editor. */
 export function NewBlockButton(p: { s: Session; sh: Sheet; onEdit: (id: string) => void }) {
@@ -18,9 +19,9 @@ export function NewBlockButton(p: { s: Session; sh: Sheet; onEdit: (id: string) 
   };
   if (!open)
     return (
-      <button type="button" data-testid="sheet-title-block-new" onClick={() => setOpen(true)}>
+      <Button testid="sheet-title-block-new" onClick={() => setOpen(true)}>
         Nové razítko
-      </button>
+      </Button>
     );
   return (
     <div class="pi-subform" data-testid="title-block-new-form">
@@ -32,12 +33,12 @@ export function NewBlockButton(p: { s: Session; sh: Sheet; onEdit: (id: string) 
         <span class="pi-label">Výška (mm)</span>
         <NumberInput value={size.h} testid="title-block-new-h" onSet={(h) => setSize({ ...size, h })} />
       </label>
-      <button type="button" class="primary" data-testid="title-block-new-create" onClick={create}>
-        Vytvořit
-      </button>
-      <button type="button" onClick={() => setOpen(false)}>
-        Zrušit
-      </button>
+      <div class="btn-row">
+        <Button onClick={() => setOpen(false)}>Zrušit</Button>
+        <Button kind="primary" testid="title-block-new-create" onClick={create}>
+          Vytvořit
+        </Button>
+      </div>
     </div>
   );
 }

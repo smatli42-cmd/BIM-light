@@ -24,6 +24,7 @@ import { openDisplaySettings } from './display-settings/state.ts';
 import { layerEdit, stopLayerEdit } from './layers-edit.ts';
 import { LayerCombos } from './LayerCombos.tsx';
 import { LayerTree, type TreeTarget } from './LayerTree.tsx';
+import { Button } from './kit/Button.tsx';
 
 /** Pohled, který panel řídí, a příkazy pro něj. */
 interface Target extends TreeTarget {
@@ -120,17 +121,18 @@ function PlanTools({ s }: { s: Session }) {
   return (
     <>
       <LayerCombos s={s} />
-      <div class="layer-links">
-        <button
-          data-testid="layers-display-settings"
+      <div class="btn-row">
+        <Button
+          kind="link"
+          testid="layers-display-settings"
           title="Všechny položky kresby (i co je vidět u oken a dveří) a významy čar, styly vedle sebe"
           onClick={() => openDisplaySettings(s)}
         >
           Nastavení zobrazení…
-        </button>
-        <button data-testid="layers-dim-settings" onClick={() => openDimensionSettings(s)}>
+        </Button>
+        <Button kind="link" testid="layers-dim-settings" onClick={() => openDimensionSettings(s)}>
           Nastavení kót…
-        </button>
+        </Button>
       </div>
     </>
   );

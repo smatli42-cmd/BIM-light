@@ -12,6 +12,7 @@ import {
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { NewBlockButton, SheetPreviewRow } from './BlockV3b.tsx';
+import { Button } from '../kit/Button.tsx';
 
 /** Řádek Razítko v panelu výkresu: výběr a tlačítko Upravit. */
 export function SheetBlockRow(p: { s: Session; sh: Sheet; onEdit: (id: string) => void }) {
@@ -38,14 +39,13 @@ export function SheetBlockRow(p: { s: Session; sh: Sheet; onEdit: (id: string) =
             </option>
           ))}
         </select>
-        <button
-          type="button"
-          data-testid="sheet-title-block-edit"
+        <Button
+          testid="sheet-title-block-edit"
           title="Vestavěné razítko se nejdřív zkopíruje do vlastního razítka projektu"
           onClick={edit}
         >
           Upravit
-        </button>
+        </Button>
       </div>
       <NewBlockButton s={s} sh={sh} onEdit={p.onEdit} />
     </>
@@ -110,17 +110,21 @@ function BlockActions({ s, blockId, done }: { s: Session; blockId: string; done:
     s.run('titleBlock.delete', { titleBlockId: blockId });
   };
   return (
-    <section class="elev-props-section">
-      <button type="button" data-testid="title-block-duplicate" onClick={dup}>
-        Duplikovat
-      </button>
-      <button type="button" data-testid="title-block-delete" onClick={del}>
-        Smazat razítko
-      </button>
-      <button type="button" class="primary" data-testid="title-block-done" onClick={done}>
-        Hotovo
-      </button>
-    </section>
+    <footer class="elev-props-section panel-foot">
+      <div class="dlg-foot-start">
+        <Button testid="title-block-duplicate" onClick={dup}>
+          Duplikovat
+        </Button>
+        <Button kind="danger" testid="title-block-delete" onClick={del}>
+          Smazat razítko
+        </Button>
+      </div>
+      <div class="dlg-foot-end">
+        <Button kind="primary" testid="title-block-done" onClick={done}>
+          Hotovo
+        </Button>
+      </div>
+    </footer>
   );
 }
 
@@ -158,9 +162,9 @@ export function TitleBlockPanel(p: {
           Logo: nástroj Logo nakreslí obdélník, obrázek se bere z ⌂ Informace o projektu › Zpracovatel › Logo.
         </p>
         {b.logo && (
-          <button type="button" data-testid="title-block-logo-remove" onClick={() => upd({ logo: null })}>
+          <Button kind="danger" small testid="title-block-logo-remove" onClick={() => upd({ logo: null })}>
             Bez loga
-          </button>
+          </Button>
         )}
         <p class="muted">
           Pole: nástroj Pole, nebo v textu napiš {'{Název pole}'}. Žlutě = pole bez hodnoty (jen na

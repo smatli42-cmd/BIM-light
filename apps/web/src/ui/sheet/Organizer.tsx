@@ -6,6 +6,8 @@ import { organizerViews, SHEET_FOLDER_PRESETS, type Id } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
+import { Button } from '../kit/Button.tsx';
+import { Dialog } from '../kit/Dialog.tsx';
 import { useSession } from '../use-session.ts';
 import {
   closeOrganizer,
@@ -180,7 +182,7 @@ function Actions({ s }: { s: Session }) {
   };
   const src = st?.source;
   return (
-    <div class="storey-actions">
+    <>
       <select
         data-testid="org-new-folder"
         value=""
@@ -195,22 +197,18 @@ function Actions({ s }: { s: Session }) {
           </option>
         ))}
       </select>
-      <button data-testid="org-new-sheet" onClick={newSheet}>
+      <Button testid="org-new-sheet" onClick={newSheet}>
         Nový výkres
-      </button>
-      <button
-        data-testid="org-place"
+      </Button>
+      <Button
+        testid="org-place"
         disabled={!src}
         title="Vybraný pohled nebo místo na vybraný výkres (bez výběru do nového výkresu)"
         onClick={() => src && place(s, src, st?.sheetId ? { sheetId: st.sheetId } : { folderId })}
       >
         Umístit na výkres
-      </button>
-      <span class="spacer" />
-      <button data-testid="org-done" onClick={() => closeOrganizer(s)}>
-        Hotovo
-      </button>
-    </div>
+      </Button>
+    </>
   );
 }
 
@@ -227,40 +225,40 @@ export function Organizer({ s }: { s: Session }) {
     </section>
   );
   return (
-    <div class="dialog-back" onMouseDown={(e) => e.target === e.currentTarget && closeOrganizer(s)}>
-      <div
-        class="dialog organizer panel"
-        role="dialog"
-        aria-label="Organizátor"
-        data-testid="organizer"
-        onKeyDown={(e) => (e.stopPropagation(), e.key === 'Escape' && closeOrganizer(s))}
-      >
-        <div class="find-head">
-          <strong>Organizátor</strong>
-          <IconButton icon="close" label="Zavřít" testid="org-close" onClick={() => closeOrganizer(s)} />
-        </div>
-        <p class="muted">
-          Tažení: Projekt → Pohledy (podlaží se uloží jako pohled); Projekt nebo Pohled → Výkresy umístí na
-          výkres (do prázdna nový výkres). Dvojklik na výkres ho otevře, F2 přejmenuje.
-        </p>
-        <div class="org-cols">
-          {col('Projekt', <ProjectColumn s={s} />)}
-          {col('Pohledy', <ViewsColumn s={s} />, 'měř.')}
-          {col(
-            'Výkresy',
-            <SheetTree
-              s={s}
-              selected={st.sheetId}
-              onPick={(sheetId, folderId) => pick(s, { sheetId, folderId })}
-              onPickFolder={(folderId) => pick(s, { folderId, sheetId: null })}
-              onOpen={(id) => openFromOrganizer(s, id)}
-            />,
-            'kreseb',
-          )}
-          {col('Export', <p class="muted">(připravujeme)</p>)}
-        </div>
-        <Actions s={s} />
+    <Dialog
+      title="Organizátor"
+      testid="organizer"
+      size="md"
+      class="organizer"
+      closeTestid="org-close"
+      onClose={() => closeOrganizer(s)}
+      footStart={<Actions s={s} />}
+      footEnd={
+        <Button kind="primary" testid="org-done" onClick={() => closeOrganizer(s)}>
+          Hotovo
+        </Button>
+      }
+    >
+      <p class="muted">
+        Tažení: Projekt → Pohledy (podlaží se uloží jako pohled); Projekt nebo Pohled → Výkresy umístí na
+        výkres (do prázdna nový výkres). Dvojklik na výkres ho otevře, F2 přejmenuje.
+      </p>
+      <div class="org-cols">
+        {col('Projekt', <ProjectColumn s={s} />)}
+        {col('Pohledy', <ViewsColumn s={s} />, 'měř.')}
+        {col(
+          'Výkresy',
+          <SheetTree
+            s={s}
+            selected={st.sheetId}
+            onPick={(sheetId, folderId) => pick(s, { sheetId, folderId })}
+            onPickFolder={(folderId) => pick(s, { folderId, sheetId: null })}
+            onOpen={(id) => openFromOrganizer(s, id)}
+          />,
+          'kreseb',
+        )}
+        {col('Export', <p class="muted">(připravujeme)</p>)}
       </div>
-    </div>
+    </Dialog>
   );
 }

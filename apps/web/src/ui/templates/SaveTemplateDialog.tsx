@@ -6,6 +6,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { saveAsTemplate, templateRows, type TemplateRow } from './actions.ts';
 import { TemplateDialog } from './TemplateDialog.tsx';
+import { Button } from '../kit/Button.tsx';
 
 const PARTS: readonly (readonly [keyof TemplateParts, string])[] = [
   ['storeys', 'Budova a všechna podlaží (jinak jen podlaží ±0,000)'],
@@ -93,6 +94,14 @@ export function SaveTemplateDialog({ s, onClose }: { s: Session; onClose: () => 
       note="nastavení projektu pro všechny budoucí projekty"
       testid="save-template-dialog"
       onClose={onClose}
+      footEnd={
+        <>
+          <Button onClick={onClose}>Zrušit</Button>
+          <Button kind="primary" testid="template-save" disabled={!form.name.trim()} onClick={save}>
+            Uložit šablonu
+          </Button>
+        </>
+      }
     >
       <ReplaceSelect saved={saved} value={form.replaceId} pick={pickReplace} />
       <label class="template-field">
@@ -116,12 +125,6 @@ export function SaveTemplateDialog({ s, onClose }: { s: Session; onClose: () => 
         />{' '}
         Nastavit jako výchozí šablonu (Soubor › Nový ji předvybere)
       </label>
-      <div class="dialog-buttons">
-        <button onClick={onClose}>Zrušit</button>
-        <button class="primary" data-testid="template-save" disabled={!form.name.trim()} onClick={save}>
-          Uložit šablonu
-        </button>
-      </div>
     </TemplateDialog>
   );
 }

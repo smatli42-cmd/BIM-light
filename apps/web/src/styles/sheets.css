@@ -1,6 +1,5 @@
 /* Výkresy V2: Organizátor (4 sloupce, návrh výkresových listů 3.3) a záložka Obsah › Výkresy. */
 .organizer {
-  width: min(72rem, 96vw);
   height: min(40rem, 90vh);
   display: flex;
   flex-direction: column;

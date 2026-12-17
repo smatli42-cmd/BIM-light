@@ -4,6 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { defaultTemplateId, newFromTemplate, templateRows, type TemplateRow } from './actions.ts';
 import { TemplateDialog } from './TemplateDialog.tsx';
+import { Button } from '../kit/Button.tsx';
 import { TemplatePreview } from './TemplatePreview.tsx';
 
 /** Výchozí šablona první, pak ostatní v pořadí seznamu; poškozené se nenabízejí. */
@@ -55,7 +56,20 @@ export function NewProjectDialog({ s, onClose }: { s: Session; onClose: () => vo
   useEffect(() => void templateRows().then((r) => setRows(ordered(r, def))), []);
   const create = (id = picked) => (onClose(), void newFromTemplate(s, id, name));
   return (
-    <TemplateDialog title="Nový projekt" note="ze šablony" testid="new-project-dialog" onClose={onClose}>
+    <TemplateDialog
+      title="Nový projekt"
+      note="ze šablony"
+      testid="new-project-dialog"
+      onClose={onClose}
+      footEnd={
+        <>
+          <Button onClick={onClose}>Zrušit</Button>
+          <Button kind="primary" testid="new-project-create" onClick={() => create()}>
+            Vytvořit
+          </Button>
+        </>
+      }
+    >
       <label class="template-field">
         Název projektu{' '}
         <input
@@ -67,12 +81,6 @@ export function NewProjectDialog({ s, onClose }: { s: Session; onClose: () => vo
       </label>
       <TemplateList rows={rows} def={def} picked={picked} pick={setPicked} create={create} />
       <TemplatePreview id={picked} />
-      <div class="dialog-buttons">
-        <button onClick={onClose}>Zrušit</button>
-        <button class="primary" data-testid="new-project-create" onClick={() => create()}>
-          Vytvořit
-        </button>
-      </div>
     </TemplateDialog>
   );
 }

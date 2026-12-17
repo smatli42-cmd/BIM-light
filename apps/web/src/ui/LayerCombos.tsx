@@ -6,6 +6,7 @@
 import { layerCombinationOf, styleOfView, type GraphicView, type Id } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
+import { Button } from './kit/Button.tsx';
 
 type Naming = { kind: 'new' | 'rename'; name: string } | null;
 
@@ -50,12 +51,18 @@ function NameField(p: { naming: NonNullable<Naming>; set: (n: Naming) => void; c
         onInput={(e) => p.set({ ...p.naming, name: e.currentTarget.value })}
         onKeyDown={(e) => (e.key === 'Enter' ? p.confirm() : e.key === 'Escape' && p.set(null))}
       />
-      <button data-testid="layer-combo-ok" disabled={!p.naming.name.trim()} onClick={p.confirm}>
+      <Button
+        small
+        kind="primary"
+        testid="layer-combo-ok"
+        disabled={!p.naming.name.trim()}
+        onClick={p.confirm}
+      >
         OK
-      </button>
-      <button data-testid="layer-combo-cancel" onClick={() => p.set(null)}>
+      </Button>
+      <Button small testid="layer-combo-cancel" onClick={() => p.set(null)}>
         Zrušit
-      </button>
+      </Button>
     </div>
   );
 }
@@ -71,34 +78,38 @@ function ComboActions(p: {
 }) {
   const { s, id } = p;
   return (
-    <div class="layer-combos-row layer-links">
-      <button
-        data-testid="layer-combo-save-as"
+    <div class="layer-combos-row btn-row">
+      <Button
+        small
+        testid="layer-combo-save-as"
         title="Uloží stavy vrstev tohoto pohledu jako novou kombinaci a pohled ji začne používat"
         onClick={() => p.ask({ kind: 'new', name: '' })}
       >
         Uložit jako…
-      </button>
+      </Button>
       {id && (
         <>
-          <button data-testid="layer-combo-rename" onClick={() => p.ask({ kind: 'rename', name: p.name })}>
+          <Button small testid="layer-combo-rename" onClick={() => p.ask({ kind: 'rename', name: p.name })}>
             Přejmenovat
-          </button>
-          <button
-            data-testid="layer-combo-overwrite"
+          </Button>
+          <Button
+            small
+            testid="layer-combo-overwrite"
             disabled={!p.modified}
             title={`Zapíše úpravy tohoto pohledu do kombinace ${p.name} (platí ve všech pohledech s ní)`}
             onClick={() => s.run('layerCombination.save', { combinationId: id, viewId: p.v.id })}
           >
             Přepsat
-          </button>
-          <button
-            data-testid="layer-combo-delete"
+          </Button>
+          <Button
+            small
+            kind="danger"
+            testid="layer-combo-delete"
             title={`Smaže kombinaci ${p.name}; výchozí kombinaci stylu smazat nejde`}
             onClick={() => s.run('layerCombination.delete', { combinationId: id })}
           >
             Smazat
-          </button>
+          </Button>
         </>
       )}
     </div>

@@ -18,6 +18,7 @@ import type { Session } from '../../session/session.ts';
 import { ScaleSelect } from '../ViewControls.tsx';
 import { TitleTemplateRow, TitleRows } from './SheetTitleProps.tsx';
 import { SheetBlockRow } from './TitleBlockProps.tsx';
+import { Button } from '../kit/Button.tsx';
 
 const DATA_LABELS: readonly [keyof SheetData, string, 'text' | 'date'][] = [
   ['drawnBy', 'Vypracoval', 'text'],
@@ -133,13 +134,12 @@ function CropRow({ s, sheetId, d }: { s: Session; sheetId: string; d: SheetDrawi
     <>
       <p class="muted">Ořez: táhni hranu nebo roh rámečku vybrané kresby.</p>
       {d.crop && (
-        <button
-          type="button"
-          data-testid="sheet-drawing-uncrop"
+        <Button
+          testid="sheet-drawing-uncrop"
           onClick={() => s.run('sheet.cropDrawing', { sheetId, drawingId: d.id, crop: null })}
         >
           Zrušit ořez
-        </button>
+        </Button>
       )}
     </>
   );
@@ -173,13 +173,13 @@ function DrawingSection({ s, sh, d }: { s: Session; sh: Sheet; d: SheetDrawing }
       </label>
       <TitleRows s={s} sh={sh} d={d} />
       <CropRow s={s} sheetId={sh.id} d={d} />
-      <button
-        type="button"
-        data-testid="sheet-drawing-remove"
+      <Button
+        kind="danger"
+        testid="sheet-drawing-remove"
         onClick={() => s.run('sheet.removeDrawing', { sheetId: sh.id, drawingId: d.id })}
       >
         Odebrat z výkresu
-      </button>
+      </Button>
     </section>
   );
 }

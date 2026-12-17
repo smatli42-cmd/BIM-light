@@ -14,6 +14,7 @@ import {
   type TemplateRow,
 } from './actions.ts';
 import { TemplateDialog } from './TemplateDialog.tsx';
+import { Button } from '../kit/Button.tsx';
 
 const when = (iso: string) =>
   iso ? new Date(iso).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric' }) : '';
@@ -92,6 +93,17 @@ export function TemplatesDialog({ s, onClose }: { s: Session; onClose: () => voi
       note="uložené v tomto prohlížeči"
       testid="templates-dialog"
       onClose={onClose}
+      footEnd={
+        <>
+          <Button
+            testid="template-upload"
+            onClick={() => void uploadTemplate(s).then((ok) => ok && reload())}
+          >
+            Nahrát ze souboru…
+          </Button>
+          <Button onClick={onClose}>Zavřít</Button>
+        </>
+      }
     >
       {rows === null && <p class="muted">Načítám…</p>}
       <ul class="samples">
@@ -99,15 +111,6 @@ export function TemplatesDialog({ s, onClose }: { s: Session; onClose: () => voi
           <Row key={r.id} s={s} row={r} def={r.id === def} reload={reload} />
         ))}
       </ul>
-      <div class="dialog-buttons">
-        <button
-          data-testid="template-upload"
-          onClick={() => void uploadTemplate(s).then((ok) => ok && reload())}
-        >
-          Nahrát ze souboru…
-        </button>
-        <button onClick={onClose}>Zavřít</button>
-      </div>
     </TemplateDialog>
   );
 }
