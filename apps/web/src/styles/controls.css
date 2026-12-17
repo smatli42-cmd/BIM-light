@@ -130,7 +130,7 @@ button:focus-visible {
   outline-offset: 1px;
 }
 kbd {
-  font-size: 1.1rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
   font-family: ui-monospace, monospace;
 }

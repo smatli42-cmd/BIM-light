@@ -123,7 +123,7 @@
 }
 .ed2-status button {
   padding: 0.1rem 0.6rem;
-  font-size: 1.2rem;
+  font-size: var(--fs-sm);
 }
 .ed2-status button.on {
   background: var(--accent-soft);
@@ -158,7 +158,7 @@
 }
 .fkeys .fkey {
   padding: 0 0.35rem;
-  font-size: 1.1rem;
+  font-size: var(--fs-xs);
 }
 .fkey.on {
   background: var(--accent-soft);
@@ -233,7 +233,7 @@
   gap: 0.5rem;
   align-items: center;
   margin: 0 0 0.4rem;
-  font-size: 1.3rem;
+  font-size: var(--fs);
   color: var(--heading);
 }
 .ed2-ly-new {
@@ -282,9 +282,9 @@
   white-space: nowrap;
 }
 .ed2-ly-w {
-  font-size: 1.1rem;
+  font-size: var(--fs-xs);
 }
 .ed2-ly-hint {
   margin: 0.5rem 0 0.2rem;
-  font-size: 1.1rem;
+  font-size: var(--fs-xs);
 }

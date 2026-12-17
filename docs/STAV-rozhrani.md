@@ -6,6 +6,31 @@ a další krok jsou v `docs/STAV.md`.
 
 ## Hotovo (rozhraní)
 
+### Revize rozhraní – schválení návrhu a etapa R0 (2026-12-17)
+
+- **Schváleno uživatelem:** návrh `docs/navrh-revize-rozhrani.md` odpovědí „Po etapách“ – revize poběží jako
+  etapy R0 → R1 → … R8, každá schvalovaná zvlášť. Koncepce (`docs/koncepce-rozhrani.md`) se nemění, upraví se
+  až na pokyn uživatele.
+- **Schválené body „Rozhodl Code“ (návrh kap. 8):** 1. sady jako jeden seznam „Sada ▾“ místo segmentů
+  (rozhodnutí 11.3 platí, mění se jen podoba); 2. Nábytek z horní lišty do palety C a do F' Knihovna;
+  3. výkres a razítko bez vlastní palety a pruhu vlastností v okně, vlastnosti v info boxu; 4. F' sloučit na
+  6 sekcí s Knihovnou, Editor typů zůstává oknem; 5. paleta jeden sloupec se sbalováním skupin; 6. popisky
+  v liště B volitelné v nastavení, výchozí jen ikony; 7. rozměry, písmo a zaoblení jen z proměnných
+  v `theme.css`, hlídané testem.
+- **R0 hotovo (beze změny vzhledu):** `apps/web/src/styles/theme.css` má výšky `--h-sm/--h/--h-lg`, ikony
+  `--icon/--icon-lg`, mezery `--gap-1…4`, písmo `--fs-xs…--fs-xl`, stíny `--shadow-1/2` a barvy `--overlay`,
+  `--preview-bg/-ink` (náhled kresby na bílém papíře), `--danger-strong`, `--temp-frame`, `--reveal…` aj.
+  Vše v rem, takže volba „Aa“ (`--ui-scale`) mění i nové proměnné. Převedeno 93 pevných hodnot
+  (náhradní hodnoty `var(--x, #…)` u definovaných proměnných, velikosti písma 11/12/13/15 px, pevné barvy).
+- **Hlídač** `tools/css-tokeny.test.mjs` (běží v `npm run test`): mimo `theme.css` žádná pevná barva ani
+  velikost písma, zaoblení jen `--r-*`, 0, 50 %; v `ui/` totéž ve `style={{…}}`. Zbylých 82 míst je
+  v `tools/css-tokeny.json` (60 písmo mimo stupnici, 16 zaoblení v px, 6 barev) a smí jen ubývat.
+- Rozhodl Code: hodnota, jejíž převod na token by změnil vzhled (písmo 1,15 rem, 0,85 em, zaoblení 4 px,
+  tři různé stíny), zůstává ve výjimkách a sjednotí se v R1. `var(--panel, #fff)` a `var(--panel-bg, #fff)`
+  odkazují na neexistující proměnnou, takže v tmavém motivu svítí bíle (Nastavení zobrazení, pohledy na
+  stěny). Je to chyba pro R1, v R0 zůstává kvůli stejnému vzhledu. Barvy dat (paleta barev čar, barvy
+  materiálů ve `style`) nejsou vzhled ovládání a hlídač je nepočítá.
+
 ### Oprava: malinké ikony v tlačítkách info boxu (hlášení uživatele 2026-12-01, podruhé)
 - Příčina: obecné pravidlo `.panel button` dává tlačítkům vodorovný okraj 1,2 rem; v tlačítku 3,8 rem zbylo na
   ikonu jen ~1,2 rem šířky a SVG se zúžilo (kresba se zmenší podle užší strany) – ikona měla 15 px místo 29 px.

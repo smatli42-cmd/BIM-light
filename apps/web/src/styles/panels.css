@@ -57,7 +57,7 @@
 }
 .material-row .muted {
   margin-left: auto;
-  font-size: 1.1rem;
+  font-size: var(--fs-xs);
 }
 .material-detail,
 .layers {
@@ -106,7 +106,7 @@
   display: block;
   margin: 0.4rem 0;
   border: 1px solid var(--line);
-  background: #ffffff;
+  background: var(--preview-bg);
 }
 .type-layer {
   border-top: 1px solid var(--line);
@@ -160,7 +160,7 @@
   background: var(--surface);
 }
 .gallery .topbar h1 {
-  font-size: 1.3rem;
+  font-size: var(--fs);
   margin: 0;
 }
 
@@ -182,17 +182,17 @@
 }
 .layer-empty .layer-name,
 .layer-empty .layer-count {
-  color: var(--muted, #888);
+  color: var(--muted);
 }
 .layer-count {
   font-size: 0.85em;
-  color: var(--muted, #888);
+  color: var(--muted);
 }
 .layer-local {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: #1f6fd1;
+  background: var(--layer-local);
   flex: none;
 }
 .layer-groups-head {
@@ -203,7 +203,7 @@
 }
 .content-subgroup {
   font-size: 0.85em;
-  color: var(--muted, #888);
+  color: var(--muted);
   margin-top: 0.3rem;
 }
 
@@ -230,11 +230,11 @@
   opacity: 1;
 }
 .layer-thin .layer-item[data-mode='halftone'] .layer-name {
-  color: var(--muted, #888);
+  color: var(--muted);
 }
 .layer-thin .layer-item[data-mode='hidden'] .layer-name,
 .layer-thin .layer-item[data-mode='hidden'] .layer-eye {
-  color: #a3abb8;
+  color: var(--layer-hidden);
 }
 .layer-eye-box {
   position: relative;
@@ -301,7 +301,7 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  color: var(--muted, #888);
+  color: var(--muted);
   font-size: 0.9em;
 }
 .layer-combos-row {
@@ -330,11 +330,11 @@
   padding: 0 0.2rem;
   border: 0;
   background: none;
-  color: var(--accent, #1f6fd1);
+  color: var(--accent);
 }
 .panel .layers-h1b .layer-tree-tools button {
-  color: var(--muted, #888);
+  color: var(--muted);
 }
 .panel .layer-links button:disabled {
-  color: var(--muted, #888);
+  color: var(--muted);
 }

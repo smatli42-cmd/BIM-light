@@ -14,7 +14,7 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.4rem 0.6rem;
-  font-size: 1.1rem;
+  font-size: var(--fs-xs);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
@@ -60,7 +60,7 @@
   flex-direction: column;
   min-width: 16rem;
   padding: 0.3rem;
-  font-size: 1.2rem;
+  font-size: var(--fs-sm);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-sm);

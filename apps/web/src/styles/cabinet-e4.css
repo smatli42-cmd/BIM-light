@@ -1,7 +1,7 @@
 /* Editor skříně E4a–c (za přepínačem e4abc): hláška průhybu polic a nabídka Přidat kování na levý klik. */
 .cab-warn {
   margin: 0.2rem 0 0.4rem;
-  color: var(--warn, #c25e00);
+  color: var(--warn);
 }
 .cab-warn p {
   margin: 0.1rem 0;

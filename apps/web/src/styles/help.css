@@ -44,7 +44,7 @@
 .help-page blockquote {
   margin: 0.6rem 0;
   padding: 0.4rem 0.8rem;
-  border-left: 3px solid var(--accent, #4aa3df);
+  border-left: 3px solid var(--accent);
 }
 .help-table {
   border-collapse: collapse;

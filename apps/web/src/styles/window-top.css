@@ -2,7 +2,7 @@
    jako Archicad – záložky a údaje pohledu v jednom pruhu). Záložky se zúží a posouvají, vpravo zůstane
    výběr pohledu, Nový pohled a měřítko. */
 .window-head {
-  background: var(--surface-2, var(--surface));
+  background: var(--surface-2);
 }
 .window-head > .window-tabs {
   flex: 0 1 auto;

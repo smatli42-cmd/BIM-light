@@ -76,7 +76,7 @@
 }
 .appbar .brand {
   font-weight: 700;
-  font-size: 1.5rem;
+  font-size: var(--fs-lg);
   color: var(--heading);
 }
 .appbar .project {

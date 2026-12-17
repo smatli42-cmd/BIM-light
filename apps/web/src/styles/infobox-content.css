@@ -100,7 +100,7 @@
 }
 .content-group {
   color: var(--muted);
-  font-size: 1.2rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   margin: 0.6rem 0 0.2rem;
 }
@@ -115,7 +115,7 @@
   box-shadow: none;
   color: var(--muted);
   padding: 0 0.6rem;
-  font-size: 1.5rem;
+  font-size: var(--fs-lg);
   line-height: 1.6;
 }
 .panel .content-add:hover {
@@ -181,7 +181,7 @@
 /* „Proč“ grafiky stěny (plán stěn Z6, základ 11). */
 .why {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: var(--fs-sm);
 }
 .why > div {
   display: flex;
@@ -272,10 +272,10 @@
   padding: 0;
 }
 .stair-checks li.ok {
-  color: var(--ok, #2e7d32);
+  color: var(--ok);
 }
 .stair-checks li.warn {
-  color: var(--warn, #c25e00);
+  color: var(--warn);
 }
 /* Nabídnutá oprava nálezu (hotové volání příkazu z jádra). */
 .stair-checks .stair-fix {
@@ -293,7 +293,7 @@ fieldset.plain {
 }
 /* Upozornění skladba × úprava povrchu (omítka nebo dlažba zadaná dvakrát) – není chyba, jen upozornění. */
 .covering-warnings p {
-  color: var(--warn, #c25e00);
+  color: var(--warn);
   margin: 2px 0;
 }
 /* Informace o projektu (výkresy V1): popisek vlevo, pole vpravo jako panel Arditu; širší písmo zalomí popisek. */
@@ -361,5 +361,5 @@ fieldset.plain {
 .ib-warn {
   margin: 2px 0 6px;
   font-size: 0.9em;
-  color: var(--warn, #c25e00);
+  color: var(--warn);
 }

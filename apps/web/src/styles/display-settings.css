@@ -49,10 +49,10 @@
   border: 0;
   background: none;
   padding: 0.5rem 0.8rem;
-  border-radius: var(--r-sm, 4px);
+  border-radius: var(--r-sm);
 }
 .panel .ds-groups button.on {
-  background: var(--accent-soft, rgba(0, 0, 0, 0.08));
+  background: var(--accent-soft);
   font-weight: 600;
 }
 .ds-center {
@@ -67,7 +67,7 @@
 .ds-table td {
   padding: 0.2rem 0.4rem;
   text-align: left;
-  border-bottom: 1px solid var(--border, #ccc);
+  border-bottom: 1px solid var(--border);
   font-weight: 400;
   white-space: nowrap;
 }
@@ -99,10 +99,10 @@
   background: none;
   box-shadow: none;
   padding: 0.3rem 0.5rem;
-  border-radius: var(--r-sm, 4px);
+  border-radius: var(--r-sm);
 }
 .panel .ds-cell:hover {
-  background: var(--hover, rgba(0, 0, 0, 0.06));
+  background: var(--hover);
 }
 .panel .ds-cell.on {
   border-color: var(--accent);

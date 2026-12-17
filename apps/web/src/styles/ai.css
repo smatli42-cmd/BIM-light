@@ -114,12 +114,12 @@
 }
 .ai-preview h3 {
   margin: 0;
-  font-size: 1.3rem;
+  font-size: var(--fs);
   color: var(--heading);
 }
 .ai-drawing {
   width: 100%;
-  background: #fff;
+  background: var(--preview-bg);
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
 }
@@ -175,7 +175,7 @@
   background: var(--accent-soft);
   color: var(--ink);
   border-bottom: 1px solid var(--accent);
-  font-size: 1.3rem;
+  font-size: var(--fs);
 }
 
 .live-banner span {

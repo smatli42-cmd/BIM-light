@@ -77,7 +77,7 @@
 }
 .schedule-settings legend {
   color: var(--muted);
-  font-size: 1.2rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   margin-bottom: 0.2rem;
 }

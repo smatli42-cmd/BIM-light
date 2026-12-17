@@ -80,7 +80,7 @@
 }
 .jp-grip {
   cursor: grab;
-  color: var(--muted, #888);
+  color: var(--muted);
 }
 .jp-rank {
   min-width: 2rem;

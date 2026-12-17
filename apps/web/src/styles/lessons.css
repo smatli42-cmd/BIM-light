@@ -56,7 +56,7 @@
   box-shadow: var(--shadow);
 }
 .lesson-title {
-  font-size: 1.5rem;
+  font-size: var(--fs-lg);
   color: var(--heading);
 }
 .lesson-bubble p {

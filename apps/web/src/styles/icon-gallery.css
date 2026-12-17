@@ -30,12 +30,12 @@
   color: var(--accent-ink);
 }
 .ig-section h2 {
-  font-size: 1.5rem;
+  font-size: var(--fs-lg);
   color: var(--heading);
   margin: 1.6rem 0 0.8rem;
 }
 .ig-proposal h3 {
-  font-size: 1.3rem;
+  font-size: var(--fs);
   margin: 1rem 0 0.6rem;
 }
 .ig-grid {

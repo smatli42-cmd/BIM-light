@@ -38,6 +38,36 @@
   --r-sm: 0.6rem;
   --r: 0.9rem;
   --r-lg: 1.4rem;
+  /* Revize rozhraní R0 (návrh 5.2): rozměry ovládání v rem, takže je volba „Aa“ (--ui-scale) mění
+     spolu s písmem. Výšky prvků, ikony, mezery 4/8/12/16 px, písmo 11/12/13/15/17 px (při --ui-k 1). */
+  --h-sm: 2.6rem;
+  --h: 3.2rem;
+  --h-lg: 3.6rem;
+  --icon: 2rem;
+  --icon-lg: 2.4rem;
+  --gap-1: 0.4rem;
+  --gap-2: 0.8rem;
+  --gap-3: 1.2rem;
+  --gap-4: 1.6rem;
+  --fs-xs: 1.1rem;
+  --fs-sm: 1.2rem;
+  --fs: 1.3rem;
+  --fs-lg: 1.5rem;
+  --fs-xl: 1.7rem;
+  /* Stíny: nabídka (--shadow-1), okno (--shadow-2 = dnešní --shadow). */
+  --shadow-1: 0 4px 12px rgba(0, 0, 0, 0.18);
+  --shadow-2: var(--shadow);
+  /* Barvy stejné v obou motivech: ztmavení pod oknem, náhled kresby na bílém papíře, pomocné značky. */
+  --overlay: rgba(0, 0, 0, 0.25);
+  --preview-bg: #ffffff;
+  --preview-ink: #666666;
+  --danger-strong: #c62828;
+  --temp-frame: #12a4b4;
+  --symbol-underlay: #2f7dd1;
+  --layer-local: #1f6fd1;
+  --layer-hidden: #a3abb8;
+  --reveal: #d62828;
+  --reveal-ghost: #b4b4b4;
   --ui-scale: 1;
   --ui-k: calc(1.2 * var(--ui-scale));
   color-scheme: light;
@@ -82,7 +112,7 @@
 }
 
 body {
-  font-size: 1.3rem;
+  font-size: var(--fs);
 }
 
 /* Tenké zaoblené posuvníky v obou motivech. */

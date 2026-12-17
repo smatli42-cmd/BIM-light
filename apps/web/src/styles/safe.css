@@ -8,7 +8,7 @@
   background: var(--danger-soft);
   color: var(--ink);
   border-bottom: 1px solid var(--danger);
-  font-size: 1.3rem;
+  font-size: var(--fs);
 }
 
 /* Přepínače funkcí zapnuté adresou ?flags= (docs/postup-ci-prepinace.md). */
@@ -20,7 +20,7 @@
   background: var(--accent-soft);
   color: var(--ink);
   border-bottom: 1px solid var(--line-strong);
-  font-size: 1.2rem;
+  font-size: var(--fs-sm);
 }
 
 .safe-banner span,
@@ -38,7 +38,7 @@
   background: var(--surface);
   color: var(--ink);
   border: 1px dashed var(--danger);
-  font-size: 1.2rem;
+  font-size: var(--fs-sm);
 }
 
 .guard-error.floating {

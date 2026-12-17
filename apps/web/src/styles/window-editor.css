@@ -59,7 +59,7 @@
   padding: 0.4rem 0.8rem;
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
-  background: #ffffff;
+  background: var(--preview-bg);
   overflow: hidden;
 }
 .we-plan-svg {
@@ -74,8 +74,8 @@
   height: auto;
 }
 .we-plan-side {
-  color: #666666;
-  font-size: 1.1rem;
+  color: var(--preview-ink);
+  font-size: var(--fs-xs);
 }
 .we-elevation,
 .we-3d {
@@ -88,7 +88,7 @@
   left: 0.8rem;
   bottom: 0.6rem;
   color: var(--muted);
-  font-size: 1.2rem;
+  font-size: var(--fs-sm);
 }
 .we-panel-side {
   display: flex;

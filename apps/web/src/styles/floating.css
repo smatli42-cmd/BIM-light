@@ -12,7 +12,7 @@
   border: 1px solid var(--line-strong);
   border-radius: var(--r);
   box-shadow: var(--shadow);
-  font-size: 1.2rem;
+  font-size: var(--fs-sm);
 }
 .tracker .field {
   display: flex;
@@ -146,7 +146,7 @@
 .quick-pick-title {
   padding: 0.4rem 0.8rem;
   color: var(--muted);
-  font-size: 1.2rem;
+  font-size: var(--fs-sm);
 }
 .quick-pick button {
   text-align: left;
@@ -206,7 +206,7 @@
   border: 1px solid var(--line-strong);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow);
-  font-size: 1.2rem;
+  font-size: var(--fs-sm);
 }
 .hc-title {
   display: flex;
@@ -216,11 +216,11 @@
   border-bottom: 1px solid var(--line);
 }
 .hc-title strong {
-  font-size: 1.3rem;
+  font-size: var(--fs);
 }
 .hc-sub {
   color: var(--muted);
-  font-size: 1.1rem;
+  font-size: var(--fs-xs);
 }
 .hc-head {
   padding: 0.8rem 0;
@@ -250,7 +250,7 @@
   position: absolute;
   min-width: 2.4rem;
   padding: 0 0.4rem;
-  font-size: 1.3rem;
+  font-size: var(--fs);
   line-height: 1.8rem;
   color: var(--ink);
   background: var(--surface);

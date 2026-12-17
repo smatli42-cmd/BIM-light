@@ -2,7 +2,7 @@
 .temp-frame {
   position: absolute;
   inset: 0;
-  border: 3px solid #12a4b4;
+  border: 3px solid var(--temp-frame);
   pointer-events: none;
   z-index: 2;
 }
@@ -14,10 +14,10 @@
   gap: 0.6rem;
   align-items: center;
   padding: 0.2rem 0.4rem 0.2rem 0.8rem;
-  font-size: 1.1rem;
+  font-size: var(--fs-xs);
   color: var(--ink);
   background: var(--surface);
-  border: 1px solid #12a4b4;
+  border: 1px solid var(--temp-frame);
   border-radius: var(--r-sm);
   pointer-events: auto;
 }

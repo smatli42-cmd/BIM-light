@@ -109,5 +109,5 @@
 }
 .osnap-alias {
   margin-left: auto;
-  font-size: 1.1rem;
+  font-size: var(--fs-xs);
 }

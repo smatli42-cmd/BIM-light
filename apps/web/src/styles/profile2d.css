@@ -40,10 +40,10 @@
   border: 1px solid var(--line);
 }
 .ed5-check.bad {
-  border-color: #c62828;
+  border-color: var(--danger-strong);
 }
 .ed5-check.bad strong {
-  color: #c62828;
+  color: var(--danger-strong);
 }
 
 /* Profilové dílce v editoru skříně (atyp A3b): strany lišty vedle sebe. */

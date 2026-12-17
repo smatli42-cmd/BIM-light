@@ -24,7 +24,7 @@ body,
 }
 .muted {
   color: var(--muted);
-  font-size: 1.2rem;
+  font-size: var(--fs-sm);
 }
 .spacer {
   flex: 1;
@@ -52,7 +52,7 @@ body,
 }
 .bottombar {
   min-height: 3.8rem;
-  font-size: 1.2rem;
+  font-size: var(--fs-sm);
 }
 .bottombar .hint {
   flex: 1 1 16rem;
@@ -232,7 +232,7 @@ body,
   left: 0.8rem;
   top: 0.6rem;
   padding: 0.2rem 0.8rem;
-  font-size: 1.1rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
   background: var(--surface);
   border: 1px solid var(--line);
@@ -272,7 +272,7 @@ body,
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: thin;
-  background: var(--surface-2, var(--surface));
+  background: var(--surface-2);
   border-bottom: 1px solid var(--line);
 }
 .view-tab {
@@ -303,7 +303,7 @@ body,
   align-items: center;
   gap: 0.4rem;
   padding: 0 0.6rem;
-  font-size: 1.2rem;
+  font-size: var(--fs-sm);
 }
 .view-tab > button[role='tab'] > span {
   overflow: hidden;

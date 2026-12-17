@@ -51,8 +51,8 @@
 }
 
 .recovery-banner {
-  background: var(--accent-soft, var(--surface));
-  border-bottom-color: var(--accent, var(--line));
+  background: var(--accent-soft);
+  border-bottom-color: var(--accent);
 }
 
 /* Šablony projektu (návrh šablon a pohledů 4.2, SP3): Nový ze šablony, Uložit jako šablonu, Šablony…. */
