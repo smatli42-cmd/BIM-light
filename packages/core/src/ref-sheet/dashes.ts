@@ -18,7 +18,7 @@ export interface DashedLine {
   readonly pieces: number;
 }
 
-const median = (xs: number[]) => {
+export const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b);
   return s[Math.floor(s.length / 2)] ?? 0;
 };
@@ -26,7 +26,7 @@ const median = (xs: number[]) => {
 const similar = (x: number, ref: number, tol: number) => Math.abs(x - ref) <= ref * SPREAD + tol;
 
 /** Index posledního úseku pravidelné řady od úseku i (−1 = řada nevzniká). */
-function runEnd(p: readonly RowPiece[], i: number, tol: number): number {
+export function runEnd(p: readonly RowPiece[], i: number, tol: number): number {
   const second = p[i + 1];
   const first = p[i];
   if (!first || !second) return -1;

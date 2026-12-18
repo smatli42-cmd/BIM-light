@@ -4,6 +4,7 @@ import type { Vec2 } from '../geometry/vec.ts';
 import { bulgeOf } from './arcs.ts';
 import { shapeOfChain, type Shape } from './chain.ts';
 import { collinearRows, rowPoint, type Row } from './collinear.ts';
+import { findDashedArcs, type ArcPrim } from './dash-arcs.ts';
 import { findDashes } from './dashes.ts';
 import { PointGrid } from './grid.ts';
 import { chains, type JoinSeg } from './join.ts';
@@ -89,22 +90,22 @@ function lineStage(prims: readonly Prim[], tol: number, opt: CleanOptions) {
   const others = dd.prims.filter((p) => p.kind !== 'line');
   const cr =
     opt.merge === false ? { rows: lines.map((l) => toRow(l)), merged: 0 } : collinearRows(lines, tol);
-  const ds =
-    opt.dashes === false
-      ? { dashed: [], rows: cr.rows, pieces: 0 }
-      : findDashes(cr.rows, endGrid(cr.rows, others, tol), tol);
+  const grid = endGrid(cr.rows, others, tol);
+  const ds = opt.dashes === false ? { dashed: [], rows: cr.rows, pieces: 0 } : findDashes(cr.rows, grid, tol);
+  const arcs = others.filter((p): p is ArcPrim => p.kind === 'arc');
+  const da = opt.dashes === false ? { dashed: [], rest: arcs, pieces: 0 } : findDashedArcs(arcs, grid, tol);
   const segs = [
     ...rowLines(ds.rows).map((l) => ({ s: l.s, seg: { a: l.a, b: l.b, bulge: 0 } })),
     ...ds.dashed.map((l) => ({ s: l.s, seg: { a: l.a, b: l.b, bulge: 0 } })),
-    ...others.flatMap((p) =>
-      p.kind === 'arc' ? [{ s: p.s, seg: { a: p.a, b: p.b, bulge: bulgeOf(p.sweep) } }] : [],
-    ),
+    ...[...da.rest, ...da.dashed].map((p) => ({ s: p.s, seg: { a: p.a, b: p.b, bulge: bulgeOf(p.sweep) } })),
   ];
   const counts = {
     duplicates: dd.duplicates,
     merged: cr.merged,
     dashed: ds.dashed.length,
     dashPieces: ds.pieces,
+    dashedArcs: da.dashed.length,
+    dashArcPieces: da.pieces,
   };
   return { segs, others, counts };
 }

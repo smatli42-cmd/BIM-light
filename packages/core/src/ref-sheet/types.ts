@@ -93,6 +93,9 @@ export interface CleanReport {
   readonly merged: number;
   readonly dashed: number;
   readonly dashPieces: number;
+  /** Čárkované oblouky složené z kousků (PM2) a počet těch kousků. */
+  readonly dashedArcs: number;
+  readonly dashArcPieces: number;
   readonly arcs: number;
   readonly arcsFromLines: number;
   readonly circles: number;
