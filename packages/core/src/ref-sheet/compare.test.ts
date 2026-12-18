@@ -47,7 +47,8 @@ describe(`${P}: compareOutlines`, () => {
     expect(r.shift).toEqual([0, 0]);
     expect(r.match).toBe(false);
     expect(r.worst).toMatch(/^bok levý vlevo 40 mm \(hrana \d\)$/);
-    expect(r.pairs.find((p) => p.partId === 'bok levý')?.maxDev).toBe(40);
+    expect(r.pairs.find((p) => p.partId === 'bok levý')).toMatchObject({ maxDev: 40, move: [40, 0] });
+    expect(r.pairs.filter((p) => 'move' in p)).toHaveLength(1);
   });
 
   it(`${P}: výkres posunutý celý (jiný počátek rámce) – align auto ho srovná, frame ne`, () => {
@@ -61,7 +62,7 @@ describe(`${P}: compareOutlines`, () => {
 
   it(`${P}: chybějící díl v modelu je missing, díl navíc je extra; oblouk výkresu se porovná po křivce`, () => {
     const r = compareOutlines(MODEL.slice(0, 2), DRAWING, { view: 'front' });
-    expect(r.missing).toEqual([{ outlineId: 3, size: '18 × 725' }]);
+    expect(r.missing).toEqual([{ outlineId: 3, size: '18 × 725', at: [2991, 362.5] }]);
     const arc: CmpDrawingOutline = {
       id: 9,
       points: [
@@ -85,6 +86,6 @@ describe(`${P}: compareOutlines`, () => {
     expect(tri.pairs[0]?.maxDev).toBeGreaterThan(10);
     expect(
       compareOutlines([...MODEL, part('police', rect(18, 300, 2982, 318))], DRAWING, { view: 'front' }).extra,
-    ).toEqual([{ partId: 'police', name: 'police', size: '2964 × 18' }]);
+    ).toEqual([{ partId: 'police', name: 'police', size: '2964 × 18', at: [1500, 309] }]);
   });
 });

@@ -1,6 +1,6 @@
 // Porovnání model × výkres (navrh-pdf-podklad 6.2, PM4): obrysy dílů z dotazu element.outline2d proti obrysům
 // oblasti výkresu v rámci pohledu (skutečné mm). Spárování podle polohy a velikosti, pro pár největší
-// odchylka hran a rozdíl obalu, chybějící obrysy výkresu a přebývající díly modelu, nejhorší pár slovy.
+// odchylka hran a rozdíl obalu (u nesedícího páru i hrana a move = posun středu dílu na výkres), chybějící obrysy výkresu a přebývající díly modelu (at = střed v souřadnicích modelu), nejhorší pár slovy.
 import { cmpShape, maxDeviation, moveShape, type CmpShape, type CmpShapeIn } from './compare-shape.ts';
 import type { RefRect } from './types.ts';
 
@@ -92,6 +92,28 @@ function worstText(name: string, m: RefRect, d: RefRect, dev: number, edge: numb
   return `${name} ${text}${edge ? ` (hrana ${edge})` : ''}`;
 }
 
+/** Obrysy výkresu bez dílu (missing) a viditelné díly bez obrysu (extra), se středem v souřadnicích modelu. */
+function unpaired(
+  pairs: readonly { partId: string; outlineId: number }[],
+  visible: readonly CmpModelPart[],
+  model: readonly CmpShape[],
+  outlines: readonly CmpDrawingOutline[],
+  drawing: readonly CmpShape[],
+) {
+  const pairedD = new Set(pairs.map((p) => p.outlineId));
+  const pairedM = new Set(pairs.map((p) => p.partId));
+  const at = (b: RefRect) => [r1(cx(b)), r1(cy(b))];
+  const missing = drawing.flatMap((d, j) => {
+    const id = (outlines[j] as CmpDrawingOutline).id;
+    return pairedD.has(id) ? [] : [{ outlineId: id, size: size(d.box), at: at(d.box) }];
+  });
+  const extra = visible.flatMap((p, i) => {
+    const b = (model[i] as CmpShape).box;
+    return pairedM.has(p.partId) ? [] : [{ partId: p.partId, name: p.name, size: size(b), at: at(b) }];
+  });
+  return { missing, extra };
+}
+
 /** Porovnání obrysů modelu a výkresu (čistá funkce). */
 export function compareOutlines(
   parts: readonly CmpModelPart[],
@@ -114,14 +136,7 @@ export function compareOutlines(
     const dims = { width: [r1(w(mb)), r1(w(db))], [second]: [r1(h(mb)), r1(h(db))] };
     return { ...base, maxDev: r1(dev.dev), ...dims, ok: dev.dev <= tol, edge: dev.edge, mb, db };
   });
-  const pairedD = new Set(pairs.map((p) => p.outlineId));
-  const pairedM = new Set(pairs.map((p) => p.partId));
-  const missing = outlines
-    .filter((d, j) => !pairedD.has(d.id) && drawing[j])
-    .map((d) => ({ outlineId: d.id, size: size(cmpShape(d).box) }));
-  const extra = visible
-    .filter((p) => !pairedM.has(p.partId))
-    .map((p) => ({ partId: p.partId, name: p.name, size: size(cmpShape(p).box) }));
+  const { missing, extra } = unpaired(pairs, visible, model, outlines, drawing);
   const worstPair = [...pairs].sort((a, b) => b.maxDev - a.maxDev)[0];
   const worst =
     worstPair && worstPair.maxDev > tol
@@ -133,7 +148,9 @@ export function compareOutlines(
     shift: [r1(sx), r1(sy)],
     match: pairs.every((p) => p.ok) && !missing.length && !extra.length,
     maxDev: r1(Math.max(0, ...pairs.map((p) => p.maxDev))),
-    pairs: pairs.map(({ mb: _m, db: _d, edge, ...p }) => (p.ok ? p : { ...p, edge })),
+    pairs: pairs.map(({ mb, db, edge, ...p }) =>
+      p.ok ? p : { ...p, edge, move: [r1(cx(db) - cx(mb)), r1(cy(db) - cy(mb))] },
+    ),
     missing,
     extra,
     worst,

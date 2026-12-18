@@ -57,7 +57,8 @@ describe(`${P}: seznam nástrojů`, () => {
     // 47: pdf_open, pdf_query, pdf_render (čtení výkresu PDF, navrh-pdf-podklad PM1).
     // 48: pdf_dims (kóty a měřítko výkresu PDF, navrh-pdf-podklad PM2).
     // 50: pdf_outlines, pdf_facts (obrysy a fakta výkresu PDF, navrh-pdf-podklad PM3).
-    expect(tools.length).toBeLessThanOrEqual(50);
+    // 51: pdf_compare (porovnání model × výkres, navrh-pdf-podklad PM4).
+    expect(tools.length).toBeLessThanOrEqual(51);
     for (const t of tools) {
       expect(t.name).toMatch(/^[a-zA-Z0-9_-]{1,64}$/);
       expect(t.inputSchema['type']).toBe('object');

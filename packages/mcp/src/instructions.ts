@@ -44,5 +44,8 @@ export const INSTRUCTIONS = [
   'Tvar z výkresu: pdf_outlines {region, at | id} vrátí uzavřené obrysy (body, bulges, oblouky R); pdf_facts',
   'najde tloušťky (rovnoběžky), řady (lamely: počet, rozteč), legendu a vazby pohled ↔ půdorys ↔ řez. Obrys',
   'do příkazu dej odkazem: contour = { "$sheet": {sheet, region, outline | at, frame} } – most ho nahradí body',
-  'a v odpovědi vrátí resolved.',
+  'a v odpovědi vrátí resolved. Po stavbě kontrola: pdf_compare {sheet, region, elementIds, view} (view',
+  'plan / front / left… podle oblasti) – pairs s maxDev v mm, worst slovy, move = o kolik díl posunout,',
+  'missing / extra s at; opravuj příkazy (např. cabinet.setBoard), nejvýš tři kola, cíl ≤ 5 mm, pak stav a',
+  'zbylé odchylky předej uživateli.',
 ].join(' ');
