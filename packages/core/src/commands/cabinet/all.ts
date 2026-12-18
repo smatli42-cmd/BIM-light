@@ -4,6 +4,7 @@ import { cabinetTypeDelete, cabinetTypePlace, cabinetTypeSave } from './types-li
 import { cabinetAddBoard, cabinetDeleteBoards, cabinetRestoreBoards, cabinetSetBoard } from './boards.ts';
 import { cabinetCreateDrawingViews, cabinetSetViewChains } from './drawing.ts';
 import { cabinetFitFillers } from './fillers.ts';
+import { cabinetSetSliding } from './sliding.ts';
 import { cabinetDoubleBar } from './spaces-double.ts';
 import { cabinetSetHandle } from './handle.ts';
 import { cabinetSetGlazing } from './glazing.ts';
@@ -127,4 +128,5 @@ export const CABINET_COMMANDS = [
   cabinetAddSlats,
   cabinetSetSlats,
   cabinetDeleteSlats,
+  cabinetSetSliding,
 ] as const;

@@ -74,3 +74,4 @@ export type { PartPathFollow } from './path-follow.ts';
 export * from './table.ts';
 export * from './table-templates.ts';
 export * from './accessories.ts';
+export { SLIDING_DEFAULTS, MIN_LEAVES, MAX_LEAVES, isSlideWing } from './sliding.ts';

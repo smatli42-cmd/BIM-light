@@ -15,9 +15,19 @@ import { roleThickness } from './roles.ts';
 import { frontRect, fronts, innerRect } from './fronts.ts';
 import { pulloutProblem, shelves } from './shelves-gen.ts';
 import { toAxis } from './grid-axis.ts';
+import { behindSliding, slideZone, slidingWings } from './sliding.ts';
 
 export { innerRect };
-import type { Board, BoardRole, Cabinet, CabinetSpace, CorpusParams, RoleSpec, SpaceNode } from './types.ts';
+import type {
+  Board,
+  BoardRole,
+  Cabinet,
+  CabinetSpace,
+  CorpusParams,
+  RoleSpec,
+  SlidingDoors,
+  SpaceNode,
+} from './types.ts';
 
 export type Gen = Omit<Board, 'id'>;
 type Roles = Readonly<Record<BoardRole, RoleSpec>>;
@@ -47,7 +57,8 @@ function doubled(n: SpaceNode, path: readonly number[]): boolean {
 
 /**
  * Vygenerované dílce. `noBack` = záda smazaná (korpus bez zad, E4a): dno, strop, police a zásuvky jdou
- * do plné hloubky, bez mezery po zádech.
+ * do plné hloubky, bez mezery po zádech. `sliding` = posuvné dveře (sliding.ts): vnitřek ustoupí za zónu
+ * kolejí, přihrádky ztratí vlastní dvířka, nezávislá čela se nepoužijí.
  */
 export function generateBoards(
   p: CorpusParams,
@@ -55,28 +66,36 @@ export function generateBoards(
   roles: Roles,
   noBack = false,
   faces?: FrontNode,
+  sliding?: SlidingDoors,
 ): Gen[] {
   const t: Thick = (r) => (noBack && r === 'back' ? 0 : roleThickness(roles, r));
-  const base: Ctx = { p, t, y0: hasFront(faces ?? spaces) ? t('door') : 0, D: p.depth };
-  const { lay, fr } = spaceFronts(base, spaces);
-  const face = faces && faceFronts(base, faces);
+  const sl = sliding;
+  const zone = sl ? slideZone(sl, t('door')) : 0;
+  const y0 = sl ? (sl.mount === 'front' ? zone : 0) : hasFront(faces ?? spaces) ? t('door') : 0;
+  const base: Ctx = { p, t, y0, D: p.depth };
+  const inner: Ctx = sl ? { ...base, y0: zone } : base;
+  const own = sl ? behindSliding(spaces) : spaces;
+  const { lay, fr } = spaceFronts(inner, own);
+  const face = !sl && faces ? faceFronts(base, faces) : undefined;
   const inside = face
     ? faceInside(base, lay.panels, face.cells)
     : lay.panels.flatMap((x) =>
         x.panel.front === 'drawers'
-          ? drawerBoxes(base, key(x.path), x.panel, x.rect, fr(x))
-          : shelves(base, x.path, x.rect, x.panel),
+          ? drawerBoxes(inner, key(x.path), x.panel, x.rect, fr(x))
+          : shelves(inner, x.path, x.rect, x.panel),
       );
-  const front = face ? face.boards : lay.panels.flatMap((x) => fronts(base, x.path, x.panel, fr(x)));
+  const wings = sl ? slidingWings(base, sl) : [];
+  const front = face ? face.boards : lay.panels.flatMap((x) => fronts(inner, x.path, x.panel, fr(x)));
   // Předsazený sokl: líc podle čel nad soklem (STAV-nabytek 83); boky pak případně stojí na soklu.
   const ctx: Ctx = p.plinthStyle === 'flush' ? { ...base, plinthY: plinthFace(base, front) } : base;
   return [
     ...carcass(ctx),
     ...plinth(ctx),
     ...fillerBoards(ctx),
-    ...bars(ctx, lay.bars, (path) => doubled(spaces, path)),
+    ...bars(inner, lay.bars, (path) => doubled(spaces, path)),
     ...inside,
     ...front,
+    ...wings,
   ];
 }
 
@@ -155,12 +174,12 @@ export function rebuildCabinet(
   // Zamčené dílce se při změně rozměrů nebo tloušťky korpusu posunou a natáhnou s ním (follow.ts).
   const noBack = (c.removed ?? []).includes('back');
   const gen = {
-    from: (p: CorpusParams, s: SpaceNode) => generateBoards(p, s, fromRoles, noBack, c.fronts),
-    to: (p: CorpusParams, s: SpaceNode) => generateBoards(p, s, c.roles, noBack, c.fronts),
+    from: (p: CorpusParams, s: SpaceNode) => generateBoards(p, s, fromRoles, noBack, c.fronts, c.sliding),
+    to: (p: CorpusParams, s: SpaceNode) => generateBoards(p, s, c.roles, noBack, c.fronts, c.sliding),
     rolesChanged: fromRoles !== c.roles,
   };
   const old = c.spaces ? followCorpus(was, c.corpus, corpus, spaces, gen) : was;
-  const boards = buildBoards(corpus, spaces, c.roles, old, new Set(c.removed ?? []), c.fronts);
+  const boards = buildBoards(corpus, spaces, c.roles, old, new Set(c.removed ?? []), c.fronts, c.sliding);
   return { ...c, corpus, spaces, boards };
 }
 
@@ -182,10 +201,11 @@ export function buildBoards(
   old: readonly Board[],
   removed: ReadonlySet<string> = new Set(),
   faces?: FrontNode,
+  sliding?: SlidingDoors,
 ): Board[] {
   const byGen = new Map(old.filter((b) => b.gen).map((b) => [b.gen as string, b]));
   const out: Board[] = [];
-  const fresh = generateBoards(p, spaces, roles, removed.has('back'), faces).filter(
+  const fresh = generateBoards(p, spaces, roles, removed.has('back'), faces, sliding).filter(
     (g) => !removed.has(g.gen as string),
   );
   const taken = [...old];

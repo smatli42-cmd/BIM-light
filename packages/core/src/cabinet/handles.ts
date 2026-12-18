@@ -139,7 +139,11 @@ export interface FittingRow {
     | 'railPullout'
     | 'glassHinge'
     | 'hinge'
-    | 'runner';
+    | 'runner'
+    | 'track'
+    | 'roller'
+    | 'guide'
+    | 'frame';
   readonly length: number;
   readonly count: number;
 }

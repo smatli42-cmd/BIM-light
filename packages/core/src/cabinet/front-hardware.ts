@@ -1,16 +1,18 @@
 // Kování pohyblivých čel do výpisu (mezery z testu pult recepce přes MCP, 2026-12-18): nábytkové závěsy
 // dvířek (počet podle výšky jako u skla, glazing.ts › hingeCount) a výsuvy zásuvek po párech podle délky
-// výsuvu (korpus zásuvky = bočnice dlouhé jako výsuv). Celoskleněná dvířka mají vlastní závěs na sklo.
+// výsuvu (korpus zásuvky = bočnice dlouhé jako výsuv). Celoskleněná dvířka mají vlastní závěs na sklo;
+// posuvná křídla místo závěsů kolejnice, vozíky a vodítka.
 import type { Model } from '../model/types.ts';
 import { boardBox } from './frame.ts';
 import { frontStyleOf } from './front-style.ts';
 import { hingeCount } from './glazing.ts';
 import { isPullout } from './shelves-gen.ts';
-import type { Cabinet } from './types.ts';
+import { isSlideWing } from './sliding.ts';
+import type { Board, Cabinet } from './types.ts';
 
 export interface HardwareRow {
   readonly name: string;
-  readonly kind: 'hinge' | 'runner';
+  readonly kind: 'hinge' | 'runner' | 'track' | 'roller' | 'guide' | 'frame';
   readonly length: number;
   readonly count: number;
 }
@@ -31,12 +33,40 @@ function runnerRows(lengths: readonly number[], what: string): HardwareRow[] {
 export function frontHardware(c: Cabinet, model?: Model): HardwareRow[] {
   const hinges = c.boards.reduce(
     (n, b) =>
-      n + (b.role === 'door' && frontStyleOf(model, c, b)?.kind !== 'glass' ? hingeCount(boardBox(b).dz) : 0),
+      n +
+      (b.role === 'door' && !isSlideWing(b) && frontStyleOf(model, c, b)?.kind !== 'glass' ? hingeCount(boardBox(b).dz) : 0),
     0,
   );
   const rows: HardwareRow[] = [];
   if (hinges) rows.push({ name: 'Závěs nábytkový 110° s tlumením', kind: 'hinge', length: 0, count: hinges });
   const drawers = c.boards.filter((b) => b.role === 'drawerBox' && isDrawerSide(b.gen)).map((b) => b.length);
   const pulls = c.boards.filter(isPullout).map((b) => b.width);
-  return [...rows, ...runnerRows(drawers, 'zásuvky'), ...runnerRows(pulls, 'police')];
+  return [...rows, ...runnerRows(drawers, 'zásuvky'), ...runnerRows(pulls, 'police'), ...slidingRows(c)];
+}
+
+/**
+ * Kování posuvných dveří (STAV-nabytek-atyp „Posuvné dveře“): nosná a vodicí kolejnice n-kolejná v šířce
+ * otvoru, na křídlo pár vozíků a pár vodítek, u zrcadla a skla Al rám křídla.
+ */
+function slidingRows(c: Cabinet): HardwareRow[] {
+  const sl = c.sliding;
+  const wings = c.boards.filter(isSlideWing);
+  if (!sl || wings.length === 0) return [];
+  const x0 = Math.min(...wings.map((b) => b.x));
+  const L = Math.round(Math.max(...wings.map((b) => b.x + b.length)) - x0);
+  const [carry, guide] = sl.carrier === 'bottom' ? ['spodní', 'horní'] : ['horní', 'spodní'];
+  const n = wings.length;
+  const rows: HardwareRow[] = [
+    { name: `Kolejnice ${carry} nosná ${sl.tracks}kolejná, délka ${L} mm`, kind: 'track', length: L, count: 1 },
+    { name: `Profil ${guide} vodicí ${sl.tracks}kolejný, délka ${L} mm`, kind: 'track', length: L, count: 1 },
+    { name: 'Vozík posuvných dveří (pár na křídlo)', kind: 'roller', length: 0, count: n },
+    { name: `Vodítko ${guide} (pár na křídlo)`, kind: 'guide', length: 0, count: n },
+  ];
+  if (sl.fill !== 'board') {
+    const w = wings[0] as Board;
+    const what = sl.fill === 'mirror' ? 'zrcadlo' : 'sklo';
+    const name = `Rám Al křídla pro ${what} ${Math.round(w.length)} × ${Math.round(w.width)} mm`;
+    rows.push({ name, kind: 'frame', length: Math.round(w.width), count: n });
+  }
+  return rows;
 }

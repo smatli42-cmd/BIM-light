@@ -1,11 +1,13 @@
 // Skříň s otevřenými dvířky a povysunutými zásuvkami (navrh-editor-skrine 5, E3 – 3D s otevřenými dvířky):
 // jen zobrazení ve 3D, model se nemění. Dvířka se otočí o 90° ven kolem svislé osy v zadním rohu na straně
-// pantu (hingeEdges), zásuvka i s korpusem a úchytkou vyjede o polovinu délky výsuvu.
+// pantu (hingeEdges), zásuvka i s korpusem a úchytkou vyjede o polovinu délky výsuvu. Posuvné křídlo na
+// přední koleji přejede přes zadní (STAV-nabytek-atyp „Posuvné dveře“).
 import type { Vec3 } from '../covering/frame.ts';
 import { mul, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { boardBox, cabinetFrame, toPlan } from './frame.ts';
 import { hingeEdges } from './roles.ts';
+import { isSlideWing, slideDir, wingIndex, wingTrack } from './sliding.ts';
 import { cabinetSolids, type CabinetSolid } from './solids.ts';
 import type { Board, Cabinet } from './types.ts';
 
@@ -24,6 +26,14 @@ const shift =
   (v: Vec2): Move =>
   (p) => ({ x: p.x + v.x, y: p.y + v.y, z: p.z });
 
+/** Posun křídla na přední koleji o šířku bez překryvu ke středu (prostřední doleva); zadní stojí. */
+function slideOpen(c: Cabinet, b: Board): number {
+  const sl = c.sliding;
+  const i = wingIndex(b);
+  if (!sl || wingTrack(sl, i) !== sl.tracks - 1) return 0;
+  return (slideDir(sl, i) || -1) * (b.length - sl.overlap);
+}
+
 /** Pohyb dílců podle id (dvířka, čela zásuvek a jejich korpusy, úchytky čel). */
 function moves(model: Model, c: Cabinet): Map<string, Move> {
   const f = cabinetFrame(model, c);
@@ -35,6 +45,11 @@ function moves(model: Model, c: Cabinet): Map<string, Move> {
   };
   for (const b of c.boards) {
     const k = boardBox(b);
+    if (isSlideWing(b)) {
+      const v = slideOpen(c, b);
+      if (v) out.set(b.id, shift(mul(f.ex, v)));
+      continue;
+    }
     if (b.role === 'door') {
       const h = hingeEdges(b);
       const m = turn(toPlan(f, h.hinge, k.y + k.dy), h.left ? -90 : 90);
