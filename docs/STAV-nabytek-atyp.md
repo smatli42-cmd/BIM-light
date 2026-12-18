@@ -11,6 +11,10 @@ potvrzeny, přepínač `atyp-stoly` zapnut natrvalo, náhled `nahledy/atyp-stoly
 **Budoucí rozšíření (poznámka uživatele, ne práce teď):** podrobnější nastavování samotných stolů i doplňků
 na ně (např. tvar a rozměry výřezů, vlastnosti doplňků, detaily podnože).
 
+**Pokyn uživatele pro A5 – sestavy (2026-12-18):** „až se budou dělat sestavy, tak do toho zapracovat i
+stoly, protože u těch budou sestavy stolu a kontejneru a paravanu“. Sestava stolu = stůl + kontejner
+(pojízdný nebo stojící zásuvkový kontejner pod deskou) + paravan (dělicí nebo čelní stěna na desce).
+
 
 - **Kód 2026-12-18** (náhled `nahledy/atyp-stoly`, přepínač `atyp-stoly` – zapnuto 2026-12-18), ukázka `?ukazka=atyp-stoly`
   (kancelář: pracovní stůl S1 s rámem z jeklu a doplňky, kulatý stůl S2 s centrální nohou). Formát dat
