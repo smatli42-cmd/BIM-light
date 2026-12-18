@@ -2,6 +2,7 @@
 // příkazů – nástroj schovaný pod ▾ se vybere z nabídky svého tlačítka.
 import type { Page } from '@playwright/test';
 import { ROW_GROUPS } from '../src/ui/layout/command-row-defs.ts';
+import { MODEL_SET } from '../src/ui/palette/main-sets.ts';
 
 /** Sada ▾ › sada zobrazení (dřív segment přepínače sad v horní liště). */
 export async function pickSet(page: Page, name: string) {
@@ -37,4 +38,45 @@ export async function uiSizeNow(page: Page): Promise<string> {
   const id = await page.locator('[data-testid^="ui-size-"][aria-checked="true"]').getAttribute('data-testid');
   await page.keyboard.press('Escape');
   return (id ?? '').replace('ui-size-', '');
+}
+
+/** Rodina palety C, ve které je nástroj razítka (StampPalette.tsx, DRAW_FAMILIES); ostatní stojí samostatně. */
+const STAMP_FAMILY: Record<string, string> = { line: 'line', rect: 'rect', hatch: 'hatch' };
+
+/**
+ * Nástroj palety razítka (R3, paleta C): v nižším okně je sloučený do rodiny (Čára, Obdélník, Šrafa) nebo
+ * celá skupina Kreslit pod jedním tlačítkem – pak se nejdřív otevře nabídka.
+ */
+export async function stampTool(page: Page, key: string) {
+  const button = page.getByTestId(`title-block-tool-${key}`);
+  const fam = STAMP_FAMILY[key];
+  if (fam && !(await button.isVisible())) {
+    const menu = page.getByTestId(`pal-${fam}`);
+    await ((await menu.isVisible()) ? menu : page.getByTestId('pal-draw')).click();
+  }
+  await button.click();
+}
+
+/**
+ * Nástroj hlavní palety C (R3): tlačítko, a když je schované v nabídce nástroje (Kóta, Předmět), v rodině
+ * nebo ve sbalené skupině, nejdřív se otevře nejbližší viditelná nabídka, která ho obsahuje.
+ */
+export async function palTool(page: Page, tool: string) {
+  const pal = page.getByTestId('palette');
+  const id = `tool-${tool}`;
+  const direct = pal.getByTestId(id);
+  if (await direct.isVisible()) return direct.click();
+  for (const g of MODEL_SET.groups)
+    for (const x of g.tools) {
+      const members = x.family ?? [x];
+      const withMenu = members.filter((m) => m.menu?.some((y) => y.id === id));
+      if (!withMenu.length && !members.some((m) => m.id === id)) continue;
+      for (const o of [...withMenu.map((m) => m.id), x.id, g.id]) {
+        const opener = pal.getByTestId(`pal-${o}`);
+        if (!(await opener.isVisible())) continue;
+        await opener.click();
+        return page.getByRole('menu').getByTestId(id).click();
+      }
+    }
+  throw new Error(`nástroj ${tool} není v paletě`);
 }

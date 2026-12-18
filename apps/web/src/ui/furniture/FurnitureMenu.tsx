@@ -1,6 +1,6 @@
-// Nabídka Nábytek v horní liště (připomínky uživatele 2026-12-11 / 1–3, po vzoru Revitu): klik rozbalí
-// nabídku – nahoře hledání a Vytvořit novou skříň, pod tím druhy nábytku po kategoriích (šablony a typy
-// z knihovny skříní, furniture.catalog). Položka se vloží do počátku aktivního podlaží a otevře se editor.
+// Knihovna nábytku (připomínky uživatele 2026-12-11 / 1–3, po vzoru Revitu; od R3 v paletě C › Předmět ›
+// Knihovna nábytku…): nahoře hledání a Vytvořit novou skříň, pod tím druhy nábytku po kategoriích (šablony
+// a typy z knihovny skříní, furniture.catalog). Položka se vloží do počátku aktivního podlaží a otevře se editor.
 import { cabinetTemplate, furnitureCatalog, type FurnitureItem, type Id } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { CABINET_START, createCabinet, startNewCabinet } from '../../session/cabinet-intro.ts';
@@ -8,7 +8,6 @@ import { openCabinetEditor } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { Thumb } from '../cabinet-editor/TemplatePick.tsx';
 import { IconButton } from '../icons/Icon.tsx';
-import { useSession } from '../use-session.ts';
 import { Button } from '../kit/Button.tsx';
 import { MenuHead, MenuItem, MenuSep } from '../kit/Menu.tsx';
 
@@ -106,24 +105,5 @@ export function FurnitureList({ s, close }: { s: Session; close: () => void }) {
       <MenuSep />
       <Catalog s={s} q={q} done={done} />
     </div>
-  );
-}
-
-/** Tlačítko Nábytek s rozbalovací nabídkou. */
-export function FurnitureMenu({ s }: { s: Session }) {
-  useSession(s);
-  const [open, setOpen] = useState(false);
-  return (
-    <span class="furniture-menu-wrap">
-      <button
-        data-testid="furniture-menu"
-        aria-expanded={open}
-        title="Nábytek: vytvořit novou skříň nebo vložit z knihovny po kategoriích"
-        onClick={() => setOpen(!open)}
-      >
-        Nábytek
-      </button>
-      {open && <FurnitureList s={s} close={() => setOpen(false)} />}
-    </span>
   );
 }

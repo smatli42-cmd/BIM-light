@@ -2,6 +2,7 @@
 // rovnou na výkres, náhled razítka na listu A3, vodítko zarovnání textu a posun o zadaný rozměr (tlačítka v info boxu, šipky).
 // Ukázková data jsou vymyšlená.
 import { expect, test, type Page } from './base.ts';
+import { stampTool } from './rozhrani-helpers.ts';
 
 const T = 'připomínka uživatele 2026-12-13 / V3b';
 
@@ -68,7 +69,7 @@ test(`${T}: Nové razítko 150 × 30, celý list, čára drží směr, vodítko 
     Object.values((await model(page)).drafts).filter(
       (d) => d.owner.titleBlockId === blockId && d.shape.kind === 'line',
     ) as unknown as { shape: { a: { y: number }; b: { y: number } } }[];
-  await page.getByTestId('title-block-tool-line').click();
+  await stampTool(page, 'line');
   const la = await blockPoint(page, 40, 20);
   await page.mouse.click(la.x, la.y);
   const lb = await blockPoint(page, 100, 21);
@@ -120,7 +121,8 @@ test(`${T}: Nové razítko 150 × 30, celý list, čára drží směr, vodítko 
 test(`${T}: tah za tělo textu, výběr oknem, Shift+Z zámek, tah za obrys posune razítko, rámeček výkresu`, async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1700, height: 1000 });
+  // Paleta C stojí vedle papíru (R3): v širším okně má tah o 10 mm dost pixelů na práh tahu.
+  await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('./?ukazka=vykresy');
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('ct-sheets').click();
@@ -172,12 +174,10 @@ test(`${T}: tah za tělo textu, výběr oknem, Shift+Z zámek, tah za obrys posu
   await page.mouse.down();
   await page.mouse.move(o1.x, o1.y, { steps: 6 });
   await page.mouse.up();
-  await expect
-    .poll(
-      async () =>
-        ((await model(page)).titleBlocks[blockId] as unknown as { offset?: { x: number } }).offset?.x,
-    )
-    .toBeCloseTo(-10, 6);
+  // Myš jde po celých pixelech a posun se zaokrouhlí po 0,5 mm – stačí ±0,5 mm od 10 mm doleva.
+  const offsetX = async () =>
+    ((await model(page)).titleBlocks[blockId] as unknown as { offset?: { x: number } }).offset?.x ?? 0;
+  await expect.poll(async () => Math.abs((await offsetX()) + 10) <= 0.5).toBe(true);
   await page.getByTestId('title-block-done').click();
 
   // Rámeček výkresu: okraj vlevo 25 mm, ořez vypnout.

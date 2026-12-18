@@ -27,9 +27,8 @@
     "apps/web/src/ui/sheet/paper-draft.ts": "papír – výkres i editor razítka"
   },
   "sada-2d-lista": {
-    "apps/web/src/ui/layout/tool-defs.ts": "lišta příkazů B (půdorys, okno řezu)",
-    "apps/web/src/ui/sheet/SheetTools.tsx": "lišta okna výkresu",
-    "apps/web/src/ui/sheet/TitleBlockEditor.tsx": "lišta editoru razítka",
+    "apps/web/src/ui/layout/tool-defs.ts": "lišta příkazů B (půdorys, okno řezu, výkres – od R3 bez vlastní lišty v papíru)",
+    "apps/web/src/ui/sheet/StampPalette.tsx": "paleta editoru razítka (R3)",
     "apps/web/src/ui/editor2d/palette.ts": "paleta okna Editoru 2D (ED2b)"
   },
   "sada-2d-jiny-ucel": {

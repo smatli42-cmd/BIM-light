@@ -44,13 +44,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     owner: 'postup-ci',
     until: '2026-12-31',
   },
-  {
-    name: 'rozhrani-paleta',
-    description:
-      'revize rozhraní R3: paleta C podle makety (skupiny, sbalení), Nábytek v paletě, výkres a razítko',
-    owner: 'rozhrani-r3',
-    until: '2026-12-31',
-  },
 ];
 
 export const FLAGS_PARAM = 'flags';

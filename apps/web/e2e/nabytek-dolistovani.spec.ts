@@ -1,7 +1,7 @@
 // Dolištování a sokl (připomínky uživatele 2026-12-11 / 5, 6): šířka lišty ve vlastnostech skříně v editoru,
 // ikona Dolištování dotáhne lištu ke stěně; u soklu není volba natočení.
 import { expect, test, type Page } from './base.ts';
-import { frontPoint, group, openFlag, tool } from './nabytek-helpers.ts';
+import { frontPoint, group, openFlag, openFurniture, tool } from './nabytek-helpers.ts';
 
 const P = 'připomínka uživatele (skříně 2026-12-11)';
 
@@ -21,7 +21,7 @@ async function editor(page: Page) {
   await page.getByTestId('project-menu').click();
   await page.getByTestId('project-new').click();
   await page.getByTestId('new-project-create').click();
-  await page.getByTestId('furniture-menu').click();
+  await openFurniture(page);
   await page.getByTestId('furniture-new-cabinet').click();
   await page.getByTestId('cab-intro-create').click();
   await expect(page.getByTestId('cab-editor-props')).toBeVisible();

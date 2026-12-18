@@ -8,6 +8,16 @@ export async function openFlag(page: Page, query = '') {
   await page.waitForFunction(() => !!window.__bim);
 }
 
+/** Knihovna nábytku z palety C (R3: Nábytek přešel z horní lišty do palety, Předmět › Knihovna nábytku…). */
+export async function openFurniture(page: Page) {
+  const item = page.getByTestId('pal-tool-item');
+  // Paleta Nábytek je v okně půdorysu; z editoru skříně se nejdřív přepne na záložku podlaží.
+  if (!(await item.isVisible())) await page.getByRole('tab', { name: '1.NP' }).click();
+  await item.click();
+  await page.getByTestId('pal-furniture-lib').click();
+  await expect(page.getByTestId('furniture-menu-list')).toBeVisible();
+}
+
 /** Bod lokální soustavy čela skříně (x po čele, z od spodku, mm) na stránce – podle data-local plátna čela. */
 export async function frontPoint(page: Page, x: number, z: number) {
   const main = page.getByTestId('cab-editor-main');

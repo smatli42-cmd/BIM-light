@@ -14,8 +14,6 @@ import { UI_SIZES } from '../../session/ui-scale.ts';
 import { openDimensionSettings } from '../dimension-settings/DimensionSettingsDialog.tsx';
 import { openDisplaySettings } from '../display-settings/state.ts';
 import { editedCabinet } from '../cabinet-editor/in-front.ts';
-import { flag } from '../../flags.ts';
-import { FurnitureMenu } from '../furniture/FurnitureMenu.tsx';
 import { IconButton } from '../icons/Icon.tsx';
 import { Dropdown } from '../kit/Dropdown.tsx';
 import { MenuHead, MenuItem, MenuSep } from '../kit/Menu.tsx';
@@ -241,7 +239,6 @@ export function TopBar({ s }: { s: Session }) {
         />
       </div>
       {/* R3: Nábytek je v paletě (rodina Nábytek, Knihovna nábytku…). */}
-      {!flag('rozhrani-paleta') && <FurnitureMenu s={s} />}
       <IconButton icon="help" label="Průvodní lekce" testid="lessons-open" onClick={() => setLessons(true)} />
       {lessons && <LessonsDialog s={s} onClose={() => setLessons(false)} />}
       <SettingsMenu s={s} />

@@ -3,6 +3,7 @@
 // Připomínky 2026-12-14: Duplikovat typ dá kusu kopii typu; nástroj Předmět se spotřebičem vloží do skříňky;
 // trouba vložená v editoru skříně je vidět v jeho kresbě a klik na ni vybere přihrádku s panelem Spotřebič.
 import { expect, test, type Page } from './base.ts';
+import { palTool } from './rozhrani-helpers.ts';
 import { clickAt, run } from './helpers.ts';
 import { expand, frontPoint, group, openFlag } from './nabytek-helpers.ts';
 
@@ -49,7 +50,7 @@ test('STAV-nabytek-spotrebice P1, P2: Duplikovat typ dá kusu T2; mikrovlnka kli
   await expect(page.getByTestId('appliance-maker')).toHaveValue('Výrobce A');
   await page.keyboard.press('Escape');
 
-  await page.getByTestId('tool-item').click();
+  await palTool(page, 'item');
   await page.getByTestId('item-new-template').selectOption('microwave');
   // Skříňka se zásuvkami vpravo (střed šířky x 2436, záda u stěny y 2900, hloubka 600).
   const at = await page.evaluate(() => window.__bim!.toPage(2436, 2600));

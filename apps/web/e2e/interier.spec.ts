@@ -2,6 +2,7 @@
 // přidávat popisky, texty, značky rovnou v pohledu“): ukázka šatny, v pohledu S1 výšková kóta klikem na horní
 // hranu skříně, nástroj Text a Popiska (popiska u dílce předvyplní jeho roli a dekor).
 import { expect, test, type Page } from './base.ts';
+import { palTool } from './rozhrani-helpers.ts';
 
 const SECTION = 'Šatna – pohled S1';
 
@@ -138,7 +139,7 @@ test('pokyn uživatele 2026-12-12: řetězová kóta v pohledu po osách polic �
     .sort((a, b) => a.z - b.z);
   expect(axes.length).toBe(4);
   const before = await page.evaluate(() => Object.keys(window.__bim!.model().sectionDims).length);
-  await page.getByTestId('tool-dimension').click();
+  await palTool(page, 'dimension');
   const u = axes[0]!.u0 + (axes[0]!.u1 - axes[0]!.u0) * 0.3;
   // Přiblížit kolečkem nad skříní (police 18 mm musí mít víc než pár px, jako by to udělal uživatel).
   const c = await sectionAt(page, u, (axes[0]!.z + axes[3]!.z) / 2);

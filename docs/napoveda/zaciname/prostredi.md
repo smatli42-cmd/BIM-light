@@ -58,9 +58,9 @@ Pod řádkem příkazů je jeden pruh **záložek** všech otevřených pohledů
 najdeš v seznamu vpravo (+počet ▾, tam i Zavřít ostatní). Vpravo je i Nový pohled z okna a měřítko okna;
 záhlaví nad výkresem odpadá. Zkus [ukázkový dům](ukazka:dum).
 
-## Paleta nástrojů ve skupinách (zkouška)
+## Paleta nástrojů ve skupinách
 
-S přepínačem `rozhrani-paleta` má paleta vlevo jeden sloupec a skupiny **Modelovat** (Stěna … Místnost,
+Paleta vlevo má jeden sloupec a skupiny **Modelovat** (Stěna … Místnost,
 Nábytek), **Dokumentovat** (Řez, Kóta, Popis) a **Kreslit 2D** (Čára, Oblouk a kružnice, Obdélník, Šrafa).
 Když se do výšky okna nevejde, zespodu se příbuzné nástroje sloučí pod jednu ikonu s trojúhelníčkem
 a v nízkém okně celá skupina pod jedno tlačítko; klik zapne první nástroj a ukáže nabídku ostatních.

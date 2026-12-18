@@ -13,7 +13,8 @@ export interface Pt {
 
 /** Otevře aplikaci; 0,1 px na mm, počátek modelu 300 px zleva a 500 px shora v plátně. */
 export async function open(page: Page) {
-  await page.setViewportSize({ width: 1700, height: 1000 });
+  // Paleta C (R3) je o 3,3 rem širší než stará paleta; okno se rozšíří o totéž, ať plátno zůstane stejně velké.
+  await page.setViewportSize({ width: 1740, height: 1000 });
   await page.goto('./');
   await page.waitForFunction(() => !!window.__bim);
   // Rozměry rozhraní jsou v rem, plátno tak může začínat na zlomku px; počátek modelu se posune na celý px

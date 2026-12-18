@@ -60,17 +60,18 @@ test('koncepce-rozhrani / G 10: ořezový kvádr – zapnout, stáhnout horní s
   await page.getByTestId('view3d-box').click();
   await expect.poll(() => page.evaluate(() => window.__bim3d!.box())).not.toBeNull();
   const top0 = (await page.evaluate(() => window.__bim3d!.box()))!.max.z;
-  // Tažení horního úchytu dolů, dokud řez není pod úrovní 2.NP (3000).
-  for (let i = 0; i < 8; i++) {
+  // Tažení horního úchytu dolů, dokud řez není pod deskou 2.NP (úroveň 3000, spodní líc desky ≈ 2600; krok
+  // tahu v mm závisí na šířce plátna).
+  for (let i = 0; i < 10; i++) {
     const h = (await page.evaluate(() => window.__bim3d!.handleOf('z', 'max')))!;
     await page.mouse.move(h.x, h.y);
     await page.mouse.down();
     await page.mouse.move(h.x, h.y + 40, { steps: 5 });
     await page.mouse.up();
-    if ((await page.evaluate(() => window.__bim3d!.box()))!.max.z < 2800) break;
+    if ((await page.evaluate(() => window.__bim3d!.box()))!.max.z < 2400) break;
   }
   const top1 = (await page.evaluate(() => window.__bim3d!.box()))!.max.z;
-  expect(top1).toBeLessThan(Math.min(top0, 2800));
+  expect(top1).toBeLessThan(Math.min(top0, 2400));
   // Řez pod 2.NP: z 2.NP nic nezůstane.
   await expect.poll(() => storeysIn3d(page)).not.toContain('2.NP');
   await page.getByTestId('view3d-box').click();

@@ -1,4 +1,4 @@
-// Paleta editoru razítka podle schválené makety (revize rozhraní R3; přepínač rozhrani-paleta): stejná komponenta
+// Paleta editoru razítka podle schválené makety (revize rozhraní R3): stejná komponenta
 // jako hlavní paleta – Výběr, Kreslit (rodiny Kreslit 2D), Popsat (Kóta, Text), Razítko (Pole, Logo) a Upravit.
 // Stojí vlevo od papíru (lišta v papíru zmizí); dokud editor razítka není samostatné okno s lištou B (R7),
 // jsou úpravy ve skupině Upravit (Rozhodl Code R3). Klíče tlačítek zůstávají: title-block-tool-<klíč>

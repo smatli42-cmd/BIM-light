@@ -90,7 +90,7 @@ test.describe('pokyn uživatele 2026-11-26: pracovní plocha', () => {
   test('pokyn uživatele 2026-11-26: panely bez mezer, šířka info boxu a Obsahu tažením dělítka, dvojklik vrátí výchozí', async ({
     page,
   }) => {
-    const palette = (await page.locator('.palette').boundingBox())!;
+    const palette = (await page.getByTestId('palette').boundingBox())!;
     const info = page.getByTestId('infobox');
     expect(Math.abs((await info.boundingBox())!.x - (palette.x + palette.width))).toBeLessThan(1);
     const w0 = Math.round((await info.boundingBox())!.width);

@@ -2,7 +2,10 @@
 // i info box (po Střeše klik na Trám ukazoval dál vybranou střechu), Typy trámů otevře editor typů na
 // záložce Trámy, nástroj Výběr má kurzor šipku (v řezu byla ručička), kreslení kříž.
 import { expect, test, type Page } from './base.ts';
+import { MODEL_SET } from '../src/ui/palette/main-sets.ts';
+import { menuTools } from '../src/ui/palette/pal-model.ts';
 import { clickAt, open } from './helpers.ts';
+import { palTool } from './rozhrani-helpers.ts';
 
 const TOOLS = [
   'select',
@@ -17,8 +20,17 @@ const TOOLS = [
   'levelDim',
 ];
 
-const label = (page: Page, tool: string) =>
-  page.getByTestId(`tool-${tool}`).getAttribute('aria-label') as Promise<string>;
+/** Název nástroje v paletě C (R3); kde maketa paletu pojmenovala jinak, info box nese název nástroje. */
+const INFO_NAME: Record<string, string> = { section: 'Řez' };
+const label = (tool: string) =>
+  INFO_NAME[tool] ?? MODEL_SET.groups.flatMap(menuTools).find((x) => x.id === `tool-${tool}`)!.label;
+
+/** Zapnutý nástroj: tlačítko, nebo ikona nástroje s nabídkou (Kóta) v paletě C. */
+const pressed = async (page: Page, tool: string) => {
+  const pal = page.getByTestId('palette');
+  const b = pal.getByTestId(`tool-${tool}`);
+  return (await b.count()) ? b : pal.getByTestId(`pal-tool-${tool}`);
+};
 
 test('hlášení uživatele 2026-11-28 / paleta: klik na ikonu přepne nástroj i info box pro všechny dvojice', async ({
   page,
@@ -29,13 +41,13 @@ test('hlášení uživatele 2026-11-28 / paleta: klik na ikonu přepne nástroj 
   for (const from of TOOLS)
     for (const to of TOOLS) {
       if (from === to) continue;
-      await page.getByTestId(`tool-${from}`).click();
-      await page.getByTestId(`tool-${to}`).click();
+      await palTool(page, from);
+      await palTool(page, to);
       await expect
         .poll(() => page.evaluate(() => window.__bim!.tool()), { message: `${from} → ${to}` })
         .toBe(to);
-      await expect(page.getByTestId(`tool-${to}`)).toHaveAttribute('aria-pressed', 'true');
-      if (to !== 'select') await expect(page.getByTestId('infobox-title')).toHaveText(await label(page, to));
+      await expect(await pressed(page, to)).toHaveAttribute('aria-pressed', 'true');
+      if (to !== 'select') await expect(page.getByTestId('infobox-title')).toHaveText(label(to));
     }
 });
 

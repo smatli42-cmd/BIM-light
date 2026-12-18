@@ -4,6 +4,7 @@
 import { expect, test, type Page } from './base.ts';
 import type { Model } from '@bim-light/core';
 import { model } from './helpers.ts';
+import { palTool } from './rozhrani-helpers.ts';
 
 const T = 'standard ručního kreslení 2.19 / úchopy F3';
 
@@ -118,19 +119,17 @@ test('připomínka uživatele 2026-12-16 / paleta: okno 1080 px se nemusí rolov
   const pal = page.getByTestId('palette');
   const fits = () => pal.evaluate((el) => el.scrollHeight <= el.clientHeight + 1);
   expect(await fits()).toBe(true);
-  for (const t of ['draftEllipse', 'draftDimRadius', 'draftHatchPick', 'draftOffset', 'draftTrim'])
+  // Paleta C (R3): v nižším okně se Kreslit 2D sbalí do rodin nebo jednoho tlačítka, nástroje jsou v nabídce.
+  for (const t of ['draftEllipse', 'draftHatchPick'])
     await expect(pal.getByTestId(`tool-${t}`)).toHaveCount(0);
-  await page.getByTestId('palette-group-draw').click();
-  await page.getByTestId('tool-draftEllipse').click();
-  await expect(page.getByTestId('palette-group-draw')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('palette-group-draw')).toHaveAttribute('title', /Elipsa/);
-  await expect(pal).not.toHaveAttribute('data-columns', '1');
-  // Okno 1920 × 1200 (≈ 1070 px stránky): dva sloupce, pořád bez rolování.
-  await page.setViewportSize({ width: 1920, height: 1070 });
-  expect(await fits()).toBe(true);
-  // Nízké okno (pod 800 px, notebook): jeden sloupec a rolování – víc sloupců by ubralo moc kresby.
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await expect(pal).toHaveAttribute('data-columns', '1');
+  await palTool(page, 'draftEllipse');
+  await expect.poll(() => page.evaluate(() => window.__bim!.tool())).toBe('draftEllipse');
+  await expect(pal.locator('[aria-pressed="true"][title*="Elipsa"]')).toHaveCount(1);
+  // Okno 1920 × 1200 (≈ 1070 px stránky) i notebook 1280 × 720: pořád bez rolování.
+  for (const height of [1070, 720]) {
+    await page.setViewportSize({ width: 1920, height });
+    expect(await fits()).toBe(true);
+  }
 });
 
 test('navrh-editor-2d-2 / 4.2: Oříznout (TR) v Editoru 2D – klik na kus čáry za průsečíkem ho odřízne', async ({

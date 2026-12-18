@@ -29,15 +29,12 @@ async function clickMm(page: Page, x: number, y: number) {
 
 const blockItems = (m: Model) => Object.values(m.drafts).filter((d) => d.owner.kind === 'block');
 
-test(`${T} 6: paleta Kreslit / Šrafy / Blok / Upravit / Text / Kóta, vpravo Hladiny a Vlastnosti, lišta bez x, y`, async ({
+test(`${T} 6 (R3 paleta C): paleta Kreslit / Popsat / Upravit, vpravo Hladiny a Vlastnosti, lišta bez x, y`, async ({
   page,
 }) => {
   await openNewSymbol(page);
-  for (const g of ['draw', 'hatch', 'block', 'edit', 'text', 'dim'])
-    await expect(page.getByTestId(`editor2d-pal-${g}`)).toBeVisible();
-  await page.getByTestId('editor2d-pal-head-edit').click();
-  await expect(page.getByTestId('editor2d-tool-draftFillet')).toHaveCount(0);
-  await page.getByTestId('editor2d-pal-head-edit').click();
+  const pal = page.getByTestId('editor2d-palette');
+  for (const g of ['draw', 'note', 'edit']) await expect(pal.getByTestId(`pal-group-${g}`)).toBeVisible();
   await expect(page.getByTestId('editor2d-tool-draftFillet')).toBeVisible();
   await expect(page.getByTestId('editor2d-layers')).toBeVisible();
   await expect(page.getByTestId('editor2d-properties')).toBeVisible();

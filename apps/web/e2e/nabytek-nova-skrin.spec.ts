@@ -2,7 +2,7 @@
 // stěn Nábytek › Vytvořit novou skříň otevře editor s úvodním formulářem; knihovna po kategoriích
 // s hledáním; smazaná dvířka se po rozdělení nevrátí, Obnovit smazané dílce je vrátí.
 import { expect, test, type Page } from './base.ts';
-import { more, openFlag } from './nabytek-helpers.ts';
+import { more, openFlag, openFurniture } from './nabytek-helpers.ts';
 
 const P = 'připomínka uživatele (skříně 2026-12-11)';
 
@@ -24,7 +24,7 @@ async function emptyProject(page: Page) {
 
 /** Nábytek › Vytvořit novou skříň › (pole formuláře) › Vytvořit. */
 async function newCabinet(page: Page, fill: Record<string, string> = {}) {
-  await page.getByTestId('furniture-menu').click();
+  await openFurniture(page);
   await page.getByTestId('furniture-new-cabinet').click();
   const intro = page.getByTestId('cab-intro');
   await expect(intro).toBeVisible();
@@ -39,7 +39,7 @@ test(`${P} 1–3: Nábytek › Vytvořit novou skříň – editor s úvodním f
   page,
 }) => {
   await emptyProject(page);
-  await expect(page.getByTestId('furniture-menu')).toHaveText('Nábytek');
+  await expect(page.getByTestId('tool-cabinet')).toBeVisible();
   const intro = await newCabinet(page, { 'new-cab-width': '1200', 'new-cab-thickness': '25' });
   await intro.getByTestId('new-cab-back').uncheck();
   await expect.poll(async () => (await cabinets(page))[0]!.boards.some((b) => b.role === 'back')).toBe(false);
@@ -91,7 +91,7 @@ test(`${P} 2: Uložit do knihovny s kategorií – v nabídce Nábytek v kategor
   await page.getByTestId('cab-save-type-name').fill('Botník 110');
   await page.getByTestId('cab-save-type-category').selectOption('chest');
   await page.getByTestId('cab-save-type-ok').click();
-  await page.getByTestId('furniture-menu').click();
+  await openFurniture(page);
   await expect(page.getByTestId('furniture-cat-chest')).toContainText('Botník 110');
   await page.getByTestId('furniture-search').fill('botnik');
   const items = page.getByTestId('furniture-item');
@@ -100,7 +100,7 @@ test(`${P} 2: Uložit do knihovny s kategorií – v nabídce Nábytek v kategor
   await expect(page.getByTestId('furniture-menu-list')).toHaveCount(0);
   await expect.poll(async () => (await cabinets(page)).length).toBe(2);
   // Šablona z nabídky = nová skříň ze šablony (komoda se zásuvkami).
-  await page.getByTestId('furniture-menu').click();
+  await openFurniture(page);
   await page.locator('[data-testid="furniture-item"][data-key="chest"]').click();
   await expect.poll(async () => (await cabinets(page)).length).toBe(3);
   const last = (await cabinets(page))[2]!;

@@ -1,6 +1,7 @@
 // Prohlížečové testy 2D kresby (základ 22, docs/STAV-kresba-2d.md): nástroje Čára, Řetězová čára, Kružnice,
 // Šrafa; výběr čáry, info box (pero), úchyt, Prodloužit k jiné čáře, scéna ?ukazka=kresba-2d.
 import { expect, test, type Page } from './base.ts';
+import { palTool } from './rozhrani-helpers.ts';
 import type { DraftItem } from '@bim-light/core';
 import { clickAt, model, moveTo, open, px } from './helpers.ts';
 
@@ -241,8 +242,7 @@ test('standard-rucni-kresleni 2.20: Kóta 2D – klik na dvě rovnoběžné čá
 }) => {
   await line(page, { x: 0, y: 0 }, { x: 6000, y: 0 });
   await line(page, { x: 2000, y: -3000 }, { x: 8000, y: -3000 });
-  await page.getByTestId('palette-group-dim').click();
-  await page.getByTestId('tool-draftDimAligned').click();
+  await palTool(page, 'draftDimAligned');
   await clickAt(page, 2000, 0);
   await clickAt(page, 2100, -3000);
   await clickAt(page, 4000, -1500);
@@ -258,8 +258,7 @@ test('standard-rucni-kresleni 2.20: Kóta 2D – klik na dvě rovnoběžné čá
 
 test('standard-rucni-kresleni 2.20: Kóta 2D – klik na čáru a do volna = délka čáry', async ({ page }) => {
   await line(page, { x: 0, y: 0 }, { x: 6000, y: 0 });
-  await page.getByTestId('palette-group-dim').click();
-  await page.getByTestId('tool-draftDimAligned').click();
+  await palTool(page, 'draftDimAligned');
   await clickAt(page, 1000, 0);
   await clickAt(page, 3000, 800);
   const dim = async () => (await drafts(page)).find((d) => d.shape.kind === 'dim')?.shape;

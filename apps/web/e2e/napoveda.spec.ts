@@ -41,6 +41,12 @@ test(`${T}: samostatné okno nápovědy bez projektu (?napoveda=klavesy&okno)`, 
 
 test(`${T}: bublina nástroje bere klávesu z tabulky kláves`, async ({ page }) => {
   await open(page);
-  await expect(page.locator('.palette [aria-label="Okno"]')).toHaveAttribute('title', 'Okno – Shift+O');
-  await expect(page.locator('.palette [aria-label="Výběr"]')).toHaveAttribute('title', 'Výběr – Esc');
+  await expect(page.locator('[data-testid="palette"] [aria-label="Okno"]')).toHaveAttribute(
+    'title',
+    'Okno – Shift+O',
+  );
+  await expect(page.locator('[data-testid="palette"] [aria-label="Výběr"]')).toHaveAttribute(
+    'title',
+    'Výběr – Esc',
+  );
 });

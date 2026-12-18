@@ -1,4 +1,4 @@
-// Paleta C v okně programu podle schválené makety (revize rozhraní R3, varianta B; přepínač rozhrani-paleta):
+// Paleta C v okně programu podle schválené makety (revize rozhraní R3, varianta B):
 // v půdorysu, řezu a 3D Modelovat / Dokumentovat / Kreslit 2D, na výkrese Na výkres / Kreslit 2D. Nábytek
 // přešel z horní lišty sem; Knihovna nábytku… otevře seznam nábytku vedle palety (do F' Knihovna, R6).
 import { useEffect, useRef, useState } from 'preact/hooks';

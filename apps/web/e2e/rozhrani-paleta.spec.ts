@@ -1,4 +1,4 @@
-// Prohlížečový test: revize rozhraní R3 (přepínač rozhrani-paleta) – paleta C podle schválené makety: skupiny,
+// Prohlížečový test: revize rozhraní R3 – paleta C podle schválené makety: skupiny,
 // sbalení zespodu v nízkém okně, Nábytek v paletě, stejná paleta na výkrese, v razítku a v Editoru 2D.
 import { expect, test, type Page } from './base.ts';
 
@@ -6,10 +6,8 @@ const T = 'navrh-revize-rozhrani R3';
 
 async function start(page: Page, width: number, height: number) {
   await page.setViewportSize({ width, height });
-  await page.goto('./?flags=rozhrani-paleta&ukazka=paleta-c');
+  await page.goto('./?ukazka=paleta-c');
   await page.waitForFunction(() => !!window.__bim);
-  // Pruh se zapnutými přepínači zabírá výšku; maketa ho nemá.
-  await page.getByRole('status').getByRole('button', { name: 'Zavřít' }).click();
 }
 
 const levels = (page: Page) => page.getByTestId('palette').getAttribute('data-levels');

@@ -1,6 +1,7 @@
 // Prohlížečový test: výkresy V3 – razítko (návrh výkresových listů 3.6, STAV-vykresy V3 body 1–5): výběr razítka,
 // Upravit (duplikát vestavěného), editor razítka – nástroj Pole, Čára, Logo, Zpět. Ukázková data jsou vymyšlená.
 import { expect, test, type Page } from './base.ts';
+import { stampTool } from './rozhrani-helpers.ts';
 
 const T = 'navrh-vykresove-listy / V3';
 
@@ -71,7 +72,7 @@ test(`${T}: studijní razítko v ukázce, Upravit vestavěné = vlastní razítk
   expect(Object.values(m.drafts).some((d) => d.shape.text === '{jobNumber}')).toBe(true);
 
   // Čára dvěma kliky.
-  await page.getByTestId('title-block-tool-line').click();
+  await stampTool(page, 'line');
   const a = await blockPoint(page, 40, 2);
   const b = await blockPoint(page, 120, 2);
   await page.mouse.click(a.x, a.y);
@@ -124,8 +125,7 @@ test(`${T}: text na výkrese nástrojem Text, Delete a Zpět; legenda na půdory
     );
   expect(await sheetTexts()).toEqual(['Rozměry ověřit na stavbě.']);
 
-  await page.getByTestId('sheet-tool-draftText').click();
-  // Bod vpravo od svislé lišty nástrojů (s kreslením a kótami ED3 / ED4 přeteče do druhého sloupce).
+  await page.getByTestId('tool-draftText').click();
   const p = await paperPoint(page, 90, 30);
   await page.mouse.click(p.x, p.y);
   await page.getByTestId('value-edit').fill('Poznámka V3');
@@ -134,7 +134,7 @@ test(`${T}: text na výkrese nástrojem Text, Delete a Zpět; legenda na půdory
   await page.keyboard.press('Escape');
 
   // Výběr textu klikem, Delete smaže, Ctrl+Z vrátí.
-  await page.getByTestId('sheet-tool-select').click();
+  await page.getByTestId('tool-select').click();
   // Klik do textu (vložný bod je vlevo na středu velkých písmen; výška písma 2,5 mm).
   const q = await paperPoint(page, 93, 30);
   await page.mouse.click(q.x, q.y);
@@ -158,6 +158,8 @@ test(`pokyn uživatele 2026-12-13 / kóty v razítku: délka číslem, tracker, 
   page,
 }) => {
   await openSheet(page, 'S.01');
+  // Paleta C stojí vedle papíru (R3): v širším okně je razítko dost velké na přesné klikání.
+  await page.setViewportSize({ width: 1920, height: 1080 });
   await page.getByTestId('sheet-title-block-edit').click();
   await expect(page.getByTestId('title-block-editor')).toBeVisible();
   const blockId = (await model(page)).sheets[
@@ -171,7 +173,7 @@ test(`pokyn uživatele 2026-12-13 / kóty v razítku: délka číslem, tracker, 
 
   // Čára: první bod, směr myší, délka 12 z klávesnice; tracker ukazuje délku a úhel, souřadnice x, y ne
   // (připomínka uživatele 2026-12-13).
-  await page.getByTestId('title-block-tool-line').click();
+  await stampTool(page, 'line');
   const a = await blockPoint(page, 150, 3);
   await page.mouse.click(a.x, a.y);
   const dir = await blockPoint(page, 158, 3);

@@ -3,6 +3,7 @@
 // skříně (boky a příčky), klik do volna usadí řetěz tří kót; výběr kóty klikem na kótovací čáru.
 import { expect, test } from './base.ts';
 import { clickAt, dims, open, run } from './helpers.ts';
+import { palTool } from './rozhrani-helpers.ts';
 
 test('pokyn uživatele 2026-12-12: řetězová kóta v půdorysu po osách boků a příček skříně', async ({
   page,
@@ -30,7 +31,7 @@ test('pokyn uživatele 2026-12-12: řetězová kóta v půdorysu po osách boků
     id!,
   );
   expect(ups).toHaveLength(4);
-  await page.getByTestId('tool-dimension').click();
+  await palTool(page, 'dimension');
   for (const x of ups) await clickAt(page, x, 100);
   await clickAt(page, 600, -150);
   await expect.poll(async () => (await dims(page)).length).toBe(3);

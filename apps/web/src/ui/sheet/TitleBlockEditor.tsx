@@ -1,5 +1,5 @@
-// Editor razítka (návrh výkresových listů 3.6, V3) = okno jako výkres, jen bez papíru: vlevo nástroje (Výběr,
-// Čára, Obdélník, Šrafa, Text z jádra 2D kresby, Kóta, Pole, Logo), uprostřed razítko s vyplněnými poli, vpravo
+// Editor razítka (návrh výkresových listů 3.6, V3) = okno jako výkres, jen bez papíru: vlevo paleta C (R3: Výběr,
+// Kreslit 2D, Kóta, Text, Pole, Logo, Upravit), uprostřed razítko s vyplněnými poli, vpravo
 // panel. Kóty jsou jen pomůcka editoru (tracker a pole čísla kóty: BlockOverlays.tsx).
 // Nástroj Pole otevře nabídku *Vložit pole* po skupinách (titleBlock.addField); vlastnosti vybrané kresby
 // (text, výška, pero) ukazuje info box vlevo jako u každé 2D kresby. Revize rozhraní R5 (přepínač
@@ -9,39 +9,13 @@ import { fieldCatalog, type Sheet, type Vec2 } from '@bim-light/core';
 import { flag } from '../../flags.ts';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
-import { Icon } from '../icons/Icon.tsx';
 import { attachBlockCanvas } from './block-canvas.ts';
 import { BlockInput } from './block-input.ts';
 import { BlockDimEdit, BlockTracker, type DimEdit } from './BlockOverlays.tsx';
 import { TitleBlockHead, TitleBlockPanel } from './TitleBlockProps.tsx';
 import { attachBlockInput, openBlock, setBlockNames, setBlockPreview } from './sheet-ui.ts';
-import { DraftEditButtons } from '../draft-edit/DraftEditButtons.tsx';
 import { StampPalette } from './StampPalette.tsx';
-import { active, TOOLS, type ToolDef } from './title-block-tools.ts';
-
-function Tools({ s, input, pick }: { s: Session; input: BlockInput | null; pick: (t: ToolDef) => void }) {
-  const on = active(s, input);
-  return (
-    <div class="elev-tools" data-testid="title-block-tools">
-      {TOOLS.map((t) => (
-        <button
-          key={t.key}
-          class={on === t.key ? 'on' : ''}
-          data-testid={`title-block-tool-${t.key}`}
-          aria-pressed={on === t.key}
-          title={t.label}
-          onClick={() => pick(t)}
-        >
-          <Icon name={t.icon} size={20} />
-        </button>
-      ))}
-      <DraftEditButtons
-        s={s}
-        pick={(tool) => pick({ key: tool, icon: 'select', label: '', tool, mode: 'draft' })}
-      />
-    </div>
-  );
-}
+import type { ToolDef } from './title-block-tools.ts';
 
 /** Nabídka *Vložit pole* po skupinách u místa kliku. */
 function FieldMenu(p: { s: Session; at: Vec2; pick: (key: string) => void; close: () => void }) {
@@ -125,10 +99,9 @@ export function TitleBlockEditor(p: { s: Session; blockId: string; sheet: Sheet 
     <>
       <TitleBlockHead s={s} blockId={blockId} done={p.done} />
       <div class="elev-body" data-testid="title-block-editor">
-        {/* R3: paleta C podle makety vlevo od papíru místo lišty v papíru. */}
-        {flag('rozhrani-paleta') && <StampPalette s={s} input={input} pick={pick} />}
+        {/* R3: paleta C podle makety vlevo od papíru. */}
+        <StampPalette s={s} input={input} pick={pick} />
         <main class="workspace">
-          {!flag('rozhrani-paleta') && <Tools s={s} input={input} pick={pick} />}
           <canvas
             ref={ref}
             tabIndex={0}

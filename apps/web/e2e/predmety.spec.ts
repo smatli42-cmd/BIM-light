@@ -1,6 +1,7 @@
 // Volný nábytek P1 + P2 (STAV-predmety): nástroj Předmět (přepínač zapnut natrvalo 2026-12-12); klik vloží židli, klik do ní ji
 // vybere, info box změní rozměr kusu (typ zůstane), zrcadlení zaškrtnutím; editor značky typu (P2 4).
 import { expect, test } from './base.ts';
+import { palTool } from './rozhrani-helpers.ts';
 import { clickAt } from './helpers.ts';
 import { openFlag } from './nabytek-helpers.ts';
 
@@ -22,7 +23,7 @@ test('STAV-predmety P1 1, 2, 7: nástroj Předmět vloží židli, info box měn
 }) => {
   await openFlag(page);
   await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
-  await page.getByTestId('tool-item').click();
+  await palTool(page, 'item');
   await page.getByTestId('item-new-template').selectOption('chair');
   await clickAt(page, 0, 0);
   await expect.poll(async () => (await list(page)).items.length).toBe(1);
@@ -49,7 +50,7 @@ test('STAV-predmety P2 4: editor značky – obdélník klikem přidá tvar, Ctr
 }) => {
   await openFlag(page);
   await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
-  await page.getByTestId('tool-item').click();
+  await palTool(page, 'item');
   await page.getByTestId('item-new-template').selectOption('chair');
   await clickAt(page, 0, 0);
   await expect.poll(async () => (await list(page)).items.length).toBe(1);
@@ -95,7 +96,7 @@ test('STAV-predmety P3 2, 3: mezerník otočí vkládaný i vybraný předmět o
 }) => {
   await openFlag(page);
   await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
-  await page.getByTestId('tool-item').click();
+  await palTool(page, 'item');
   await page.getByTestId('item-new-template').selectOption('chair');
   await clickAt(page, 0, 0);
   await page.keyboard.press('Space');

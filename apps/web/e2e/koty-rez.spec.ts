@@ -2,7 +2,7 @@
 // v okně řezu nástroj Kóta nic nedělal, e2e dosud kótovaly jen v půdorysu). Kóta mezi úrovněmi 1.NP a 2.NP:
 // dva kliky na úrovně, třetí umístí kótovací čáru; výběr klikem na čáru, posun, Del; Esc ukončí nástroj.
 import { expect, test, type Page } from './base.ts';
-import { pickSet } from './rozhrani-helpers.ts';
+import { pickSet, palTool } from './rozhrani-helpers.ts';
 
 async function at(page: Page, u: number, z: number) {
   const c = page.getByTestId('section-canvas');
@@ -40,7 +40,7 @@ for (const style of ['Studie', 'Projekt'])
     page,
   }) => {
     await pickSet(page, style);
-    await page.getByTestId('tool-dimension').click();
+    await palTool(page, 'dimension');
     await click(page, 1000, 0);
     await click(page, 1000, 3000);
     await click(page, 600, 1500);

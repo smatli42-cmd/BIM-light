@@ -1,7 +1,7 @@
-// Paleta okna Editoru 2D podle schválené makety (revize rozhraní R3, sada d2; přepínač rozhrani-paleta):
+// Paleta okna Editoru 2D podle schválené makety (revize rozhraní R3, sada d2):
 // stejná komponenta jako hlavní paleta – Výběr, Kreslit (rodiny Kreslit 2D), Popsat (Kóta, Text, Bod vložení).
 // Úpravy 2D jsou v maketě v liště B (Upravit 2D ▾); dokud Editor 2D nemá lištu B (R7), zůstávají ve skupině
-// Upravit (Rozhodl Code R3). Akce a zvýraznění jsou z dosavadní palety (palette.ts, testid editor2d-tool-<id>).
+// Upravit (Rozhodl Code R3). Akce a zvýraznění jsou z popisu palety (palette.ts, testid editor2d-tool-<id>).
 import type { Editor2DInput } from '../../interaction/editor2d/host.ts';
 import { runTarget } from '../../interaction/editor2d/keys.ts';
 import type { Session } from '../../session/session.ts';
