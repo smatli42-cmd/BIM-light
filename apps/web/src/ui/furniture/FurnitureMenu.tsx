@@ -1,7 +1,14 @@
 // Knihovna nábytku (připomínky uživatele 2026-12-11 / 1–3, po vzoru Revitu; od R3 v paletě C › Předmět ›
 // Knihovna nábytku…): nahoře hledání a Vytvořit novou skříň, pod tím druhy nábytku po kategoriích (šablony
 // a typy z knihovny skříní, furniture.catalog). Položka se vloží do počátku aktivního podlaží a otevře se editor.
-import { cabinetTemplate, furnitureCatalog, type FurnitureItem, type Id } from '@bim-light/core';
+import {
+  cabinetTemplate,
+  furnitureCatalog,
+  tableTemplate,
+  type FurnitureItem,
+  type Id,
+} from '@bim-light/core';
+import { flag } from '../../flags.ts';
 import { useState } from 'preact/hooks';
 import { CABINET_START, createCabinet, startNewCabinet } from '../../session/cabinet-intro.ts';
 import { openCabinetEditor } from '../../session/section-windows.ts';
@@ -13,6 +20,17 @@ import { MenuHead, MenuItem, MenuSep } from '../kit/Menu.tsx';
 
 /** Vloží položku: šablona = nová skříň ze šablony (jeden krok Zpět), typ = cabinetType.place. */
 function insert(s: Session, i: FurnitureItem): Id | null {
+  const t = i.source === 'table' ? tableTemplate(i.key) : undefined;
+  if (t) {
+    const { key: _k, category: _c, ...p } = t;
+    const r = s.run('cabinet.createTable', {
+      ...p,
+      storeyId: s.storeyId,
+      point: { x: 0, y: 0 },
+      status: s.options.newStatus,
+    });
+    return r.ok ? (r.created[0] ?? null) : null;
+  }
   if (i.source === 'type') {
     const r = s.run('cabinetType.place', {
       typeId: i.key,
@@ -39,7 +57,7 @@ function Item({ s, i, done }: { s: Session; i: FurnitureItem; done: (id: Id | nu
         dataKey={i.key}
         icon={t ? <Thumb t={t} /> : undefined}
         label={i.name}
-        shortcut={i.source === 'template' ? 'šablona' : 'knihovna'}
+        shortcut={i.source === 'type' ? 'knihovna' : 'šablona'}
         title={i.size ? `${i.size.width} × ${i.size.height} × ${i.size.depth} mm` : undefined}
         onClick={() => done(insert(s, i))}
       />
@@ -57,27 +75,30 @@ function Item({ s, i, done }: { s: Session; i: FurnitureItem; done: (id: Id | nu
 function Catalog({ s, q, done }: { s: Session; q: string; done: (id: Id | null) => void }) {
   return (
     <>
-      {furnitureCatalog(s.model, q).map((g) => (
-        <section key={g.kind} class="furniture-kind" data-testid={`furniture-kind-${g.kind}`}>
-          <MenuHead>{g.name}</MenuHead>
-          {!g.categories.length && <p class="muted">Zatím nic – přijde později.</p>}
-          {g.categories
-            .filter((c) => c.items.length || !q)
-            .map((c) => (
-              <div key={c.key} class="furniture-cat" data-testid={`furniture-cat-${c.key}`}>
-                <span class="furniture-cat-name">{c.name}</span>
-                {!c.items.length && (
-                  <p class="muted">Prázdná – skříň sem uložíš v editoru (Uložit do knihovny).</p>
-                )}
-                <ul>
-                  {c.items.map((i) => (
-                    <Item key={i.key} s={s} i={i} done={done} />
-                  ))}
-                </ul>
-              </div>
-            ))}
-        </section>
-      ))}
+      {furnitureCatalog(s.model, q)
+        // Stoly na míru (atyp A4) jen se zapnutým přepínačem atyp-stoly.
+        .map((g) => (g.kind === 'table' && !flag('atyp-stoly') ? { ...g, categories: [] } : g))
+        .map((g) => (
+          <section key={g.kind} class="furniture-kind" data-testid={`furniture-kind-${g.kind}`}>
+            <MenuHead>{g.name}</MenuHead>
+            {!g.categories.length && <p class="muted">Zatím nic – přijde později.</p>}
+            {g.categories
+              .filter((c) => c.items.length || !q)
+              .map((c) => (
+                <div key={c.key} class="furniture-cat" data-testid={`furniture-cat-${c.key}`}>
+                  <span class="furniture-cat-name">{c.name}</span>
+                  {!c.items.length && (
+                    <p class="muted">Prázdná – skříň sem uložíš v editoru (Uložit do knihovny).</p>
+                  )}
+                  <ul>
+                    {c.items.map((i) => (
+                      <Item key={i.key} s={s} i={i} done={done} />
+                    ))}
+                  </ul>
+                </div>
+              ))}
+          </section>
+        ))}
     </>
   );
 }

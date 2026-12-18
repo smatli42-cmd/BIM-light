@@ -33,6 +33,12 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
+    name: 'atyp-stoly',
+    description: 'atyp nábytku A4: stoly na míru (deska, podnož z profilu) a doplňky v Nábytek › Stoly',
+    owner: 'nabytek',
+    until: '2027-01-08',
+  },
+  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',

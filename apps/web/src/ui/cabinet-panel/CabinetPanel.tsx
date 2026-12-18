@@ -11,6 +11,7 @@ import { pickBoard, pickedBoardsOf, pickedSpacesOf, pickSpaces } from '../../ses
 import type { Session } from '../../session/session.ts';
 import { EditorProps, Warnings } from '../cabinet-editor/EditorProps.tsx';
 import { PaletteBar } from '../cabinet-editor/PaletteBar.tsx';
+import { TableProps } from '../cabinet-editor/TableProps.tsx';
 import { Thumb } from '../cabinet-editor/TemplatePick.tsx';
 import { Dropdown } from '../kit/Dropdown.tsx';
 import { MenuItem } from '../kit/Menu.tsx';
@@ -215,7 +216,7 @@ export function CabinetPanel({ s, c }: { s: Session; c: Cabinet }) {
     <div class={`cp${wide ? ' wide' : ''}`} data-testid="cabinet-panel" ref={ref}>
       <header class="cp-ph">
         <h4 data-testid="cp-title">{`${c.mark} ${c.name}`}</h4>
-        <Templates s={s} c={c} />
+        {c.kind !== 'table' && <Templates s={s} c={c} />}
       </header>
       <AskWords s={s} c={c} />
       <Warnings s={s} c={c} />
@@ -235,6 +236,8 @@ export function CabinetPanel({ s, c }: { s: Session; c: Cabinet }) {
           </div>
           <EditorProps s={s} c={c} />
         </div>
+      ) : c.kind === 'table' ? (
+        <TableProps s={s} c={c} />
       ) : (
         <Groups ctx={ctx} open={open} set={(g) => setOpenGroup(s, c, g)} />
       )}

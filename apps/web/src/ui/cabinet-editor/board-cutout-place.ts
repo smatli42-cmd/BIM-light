@@ -72,6 +72,8 @@ export function placeBoardCutout(
     return true;
   }
   startBoardCutoutPlacing(s, null);
+  if (p.accessory)
+    return (s.run('cabinet.addAccessory', { cabinetId: id, kind: p.accessory, point: g.uv }), true);
   s.run('cutout.add', {
     cabinetId: id,
     boardId: p.boardId,
