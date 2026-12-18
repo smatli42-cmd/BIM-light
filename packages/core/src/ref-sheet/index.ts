@@ -64,3 +64,9 @@ export {
   type RefRow,
 } from './facts.ts';
 export { legendRows, regionLinks, titleCode, type RefLink } from './facts-links.ts';
+export {
+  compareOutlines,
+  type CmpModelPart,
+  type CmpDrawingOutline,
+  type CompareOptions,
+} from './compare.ts';
