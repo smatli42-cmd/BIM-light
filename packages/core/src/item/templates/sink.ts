@@ -1,7 +1,6 @@
 // Šablona Dřez / umyvadlo do desky (E4e, navrh-editor-skrine 7.2 bod 4 – zatím provizorní, plné zařizovací
-// předměty přijdou po nábytku): lem na horním líci desky a vana pod ním. Typ nese výřez menší než lem
-// (rozměr výřezu = údaj typu, Rozhodl Code 7.5 / 4); předmět ho udělá v desce, na které leží.
-import type { CutoutSpec } from '../../cutout/types.ts';
+// předměty přijdou po nábytku): lem na horním líci desky a vana pod ním. Díl výřez (navrh-jednotny-predmet J2)
+// je o lem menší než obrys a sahá od líce desky po dno vany; předmět ho udělá v ploše, na které leží.
 import type { ItemParams, ItemShape, SymbolShape } from '../types.ts';
 import { box, num, rect, type ItemTemplate } from './spec.ts';
 
@@ -26,19 +25,6 @@ function plan(p: ItemParams): ItemShape['plan'] {
   return { coarse: outline, medium: [...outline, bowl], fine: [...outline, bowl, drain] };
 }
 
-/** Výchozí výřez typu podle rozměrů: obdélník o lem menší, zaoblení 10, střed v půli hloubky. */
-export function sinkCutout(p: ItemParams): CutoutSpec {
-  const [w, d] = [num(p, 'width'), num(p, 'depth')];
-  return {
-    shape: 'rect',
-    width: w - 2 * LIP,
-    depth: d - 2 * LIP,
-    radius: 10,
-    offset: d / 2,
-    below: num(p, 'bowl'),
-  };
-}
-
 export const SINK: ItemTemplate = {
   id: 'sink',
   name: 'Dřez / umyvadlo do desky',
@@ -52,7 +38,6 @@ export const SINK: ItemTemplate = {
   ],
   roles: [{ key: 'body', label: 'tělo' }],
   check: () => null,
-  cutout: sinkCutout,
   build: (p): ItemShape => {
     const [w, d, b] = [num(p, 'width'), num(p, 'depth'), num(p, 'bowl')];
     const iw = w - 2 * BOWL_INSET;
@@ -62,6 +47,8 @@ export const SINK: ItemTemplate = {
       depth: d,
       height: b + RIM,
       boxes: [box(0, 0, b, w, d, RIM, 'body'), box(BOWL_INSET, BOWL_INSET, 0, iw, id, b, 'body')],
+      // Výřez o lem menší, zaoblení 10; horní podstava na líci desky (spodek lemu).
+      cuts: [{ shape: 'rect', x: LIP, y: LIP, z: 0, dx: w - 2 * LIP, dy: d - 2 * LIP, dz: b, radius: 10 }],
       plan: plan(p),
     };
   },

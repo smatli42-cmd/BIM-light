@@ -1,8 +1,7 @@
 // Šablony Varná deska a Digestoř (navrh-editor-skrine 7.2 bod 6, STAV-nabytek-spotrebice S1, S3). Varná deska
-// = černá skleněná deska na těle pod pracovní deskou, kruhy podle počtu zón; typ nese výřez 560 × 490 (údaj
-// typu, menší než sklo – sklo leží na desce). Digestoř = vana a komín nebo vestavná skříňka; v půdorysu
+// = černá skleněná deska na těle pod pracovní deskou, kruhy podle počtu zón; díl výřez o 15 mm na stranu
+// menší než sklo (navrh-jednotny-predmet J2) – sklo leží na desce, tělo je ve výřezu. Digestoř = vana a komín nebo vestavná skříňka; v půdorysu
 // čárkovaně (je nad rovinou řezu). Nová digestoř stojí spodkem 1 500 mm nad podlahou.
-import type { CutoutSpec } from '../../cutout/types.ts';
 import type { ItemParams, ItemShape, SymbolShape } from '../types.ts';
 import { box, num, rect, type ItemTemplate } from './spec.ts';
 
@@ -41,12 +40,6 @@ function hobPlan(p: ItemParams): ItemShape['plan'] {
   return { coarse: [outline, ...zones], medium: [outline, ...zones], fine: [outline, ...zones] };
 }
 
-/** Výřez varné desky: o 15 mm na stranu menší než sklo, střed v půli hloubky. */
-export function hobCutout(p: ItemParams): CutoutSpec {
-  const [w, d] = [num(p, 'width'), num(p, 'depth')];
-  return { shape: 'rect', width: w - 30, depth: d - 30, radius: 0, offset: d / 2, below: BODY };
-}
-
 export const HOB: ItemTemplate = {
   id: 'hob',
   name: 'Varná deska',
@@ -64,7 +57,6 @@ export const HOB: ItemTemplate = {
   ],
   appliance: { label: '', front: 'own', maker: '', code: '', connections: ['400V'] },
   check: () => null,
-  cutout: hobCutout,
   build: (p): ItemShape => {
     const [w, d] = [num(p, 'width'), num(p, 'depth')];
     const inset = BODY_INSET;
@@ -76,6 +68,7 @@ export const HOB: ItemTemplate = {
         box(inset, inset, 0, w - 2 * inset, d - 2 * inset, BODY, 'casing'),
         box(0, 0, BODY, w, d, GLASS, 'glass'),
       ],
+      cuts: [{ shape: 'rect', x: 15, y: 15, z: 0, dx: w - 30, dy: d - 30, dz: BODY, radius: 0 }],
       plan: hobPlan(p),
     };
   },

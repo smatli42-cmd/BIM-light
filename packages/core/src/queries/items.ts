@@ -2,6 +2,7 @@
 // a kusů. AI vidí totéž co info box (základ 15).
 import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
+import { itemCutouts } from '../cutout/follow.ts';
 import { itemShape } from '../item/frame.ts';
 import { typeSymbol } from '../item/symbol.ts';
 import { TEMPLATES, templateIfcClass } from '../item/templates/index.ts';
@@ -41,7 +42,8 @@ export const itemList = defineQuery<{ storeyId?: string; itemId?: string }, unkn
     'size = šířka × hloubka × výška podle šablony, mount = uložení: { kind: "free" } volně, { kind: "slot", ' +
     'cabinetId, path } v přihrádce skříně, { kind: "face", host, side, u, v, angle } na ploše pracovní ' +
     'desky (host.worktop, host.cabinet = skříňka pod kusem) nebo dílce (host.board = [skříň, dílec]) – u, v ' +
-    'střed kusu v soustavě plochy).',
+    'střed kusu v soustavě plochy; cutout = výřez, který kus dělá v hostiteli (dřez, varná deska): host, id, ' +
+    'shape, width, depth, radius, x, y, angle v rovině hostitele; chybí = kus výřez nedělá).',
   group: 'Nábytek',
   params: S.object({ storeyId: S.id, itemId: S.id }, []),
   run: (m: Model, p) => ({
@@ -61,10 +63,12 @@ export const itemList = defineQuery<{ storeyId?: string; itemId?: string }, unkn
       .filter((it) => (!p.storeyId || it.storeyId === p.storeyId) && (!p.itemId || it.id === p.itemId))
       .map((it) => {
         const s = itemShape(m, it);
+        const cut = itemCutouts(m, it);
         return {
           ...it,
           mount: it.mount ?? { kind: 'free' },
           size: s && { width: s.width, depth: s.depth, height: s.height },
+          ...(cut && { cutout: { host: cut.host, ...cut.cutouts[0] } }),
         };
       }),
   }),

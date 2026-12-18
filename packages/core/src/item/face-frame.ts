@@ -7,7 +7,6 @@ import { boardOutlinePolygon } from '../cabinet/board-outline.ts';
 import { cabinetBox, cabinetFrame, toLocal, toPlan, type CabinetFrame } from '../cabinet/frame.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import { insideRing } from '../covering/clip-line.ts';
-import { cutoutSpecOf } from '../cutout/follow.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -66,11 +65,16 @@ function centreOf(m: Model, it: Item): Vec2 {
   return { x: it.point.x + Math.sin(a) * d, y: it.point.y - Math.cos(a) * d };
 }
 
-/** Výška spodku kusu na ploše nad podlažím: na líci (dřez o zapuštění níž), pod lícem o výšku kusu níž. */
+/**
+ * Výška spodku kusu na ploše nad podlažím: na horním líci leží spodek, má-li model díl výřez, leží na líci
+ * horní podstava výřezu (dřez o vanu níž, J2); pod spodním lícem visí o výšku kusu níž.
+ */
 function faceElevation(m: Model, it: Item, f: FaceFrame, side: MountSide): number {
   const floor = m.storeys[f.storeyId]?.elevation ?? 0;
-  if (side === 'bottom') return f.z0 - (itemShape(m, it)?.height ?? 0) - floor;
-  return f.z0 - (cutoutSpecOf(m, it)?.below ?? 0) - floor;
+  const s = itemShape(m, it);
+  if (side === 'bottom') return f.z0 - (s?.height ?? 0) - floor;
+  const sunk = Math.max(0, ...(s?.cuts ?? []).map((c) => c.z + c.dz));
+  return f.z0 - sunk - floor;
 }
 
 /** Poloha kusu z uložení na ploše; null = hostitel zanikl nebo střed kusu už na ploše neleží. */

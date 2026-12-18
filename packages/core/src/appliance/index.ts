@@ -10,5 +10,4 @@ export {
   type HostSlot,
 } from './host.ts';
 export { freeSpaces, pickSpace, type SpacePick } from './fit.ts';
-export { hoodElevation, HOOD_CLEARANCE } from './hood.ts';
 export { allApplianceFacts, isAppliance, nicheText, type ApplianceFacts } from './facts.ts';

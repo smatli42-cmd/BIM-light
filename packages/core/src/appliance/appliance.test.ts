@@ -49,7 +49,9 @@ describe(`${N}: spotřebič jako předmět`, () => {
       'hood',
     ]);
     const f = fixture();
-    ids.forEach((template, i) => f.run('item.place', { template, ...at(f, i * 1000) }));
+    // Varná deska bez plochy jen volně (J2, Rozhodl Code J2 2).
+    const free = (t: string) => (t === 'hob' ? { mount: { kind: 'free' } } : {});
+    ids.forEach((template, i) => f.run('item.place', { template, ...at(f, i * 1000), ...free(template) }));
     for (const it of Object.values(f.model.items)) {
       expect(itemSolids(f.model, it).length).toBeGreaterThan(0);
       expect(itemPlanShapes(f.model, it, 'medium').length).toBeGreaterThan(0);
@@ -59,7 +61,7 @@ describe(`${N}: spotřebič jako předmět`, () => {
   it(`${N} 3: půdorys – zkratka uprostřed, varná deska 4 kruhy, digestoř čárkovaně, zkratka jde přepsat`, () => {
     const f = fixture();
     const [oven] = f.run('item.place', { template: 'oven', ...at(f, 0) });
-    const [hob] = f.run('item.place', { template: 'hob', ...at(f, 2000) });
+    const [hob] = f.run('item.place', { template: 'hob', ...at(f, 2000), mount: { kind: 'free' } });
     const [hood] = f.run('item.place', { template: 'hood', ...at(f, 4000) });
     const prims = (id: string) =>
       drawView(f.model, f.viewId).primitives.filter((p) => p.source.elementId === id);

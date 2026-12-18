@@ -6,9 +6,9 @@ import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Item, ItemParams, ItemTemplateId } from '../../item/types.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
-import { hoodElevation } from '../../appliance/hood.ts';
 import { nicheProblem } from '../../appliance/host.ts';
-import { faceFrame } from '../../item/face-frame.ts';
+import { faceFrame, faceUnder, itemCentre } from '../../item/face-frame.ts';
+import { defaultFaceSide, hoodElevation } from '../../item/place-default.ts';
 import { faceOf } from '../../item/mount-types.ts';
 import { cabinetOf } from '../cabinet/shared.ts';
 import { storeyOf } from '../lookup.ts';
@@ -63,8 +63,10 @@ export const itemPlace = defineCommand<PlaceParams>({
     'mount = { kind: "face", side, host } položí kus na plochu (dřez a mikrovlnka na pracovní desku, ' +
     'předmět na desku stolu, digestoř pod horní skříňku s side bottom): střed kusu v point musí ležet ' +
     'na ploše, výšku dá plocha (elevation se nezadává), kus pak jde s deskou; host chybí = plocha pod ' +
-    'point. Digestoř (hood) bez elevation: spodek 650 mm nad pracovní deskou pod ní, jinak 1 500 mm; ' +
-    'radiátor 150 mm. Vrací id předmětu.',
+    'point. Bez mount: dřez a varná deska (model s dílem výřez) se samy položí na plochu pod sebou a vyříznou ' +
+    'v ní výřez (bez plochy = chyba; volně jen s mount free – pak bez výřezu); vestavná digestoř pod horní ' +
+    'skříňkou visí na jejím spodním líci. Komínová digestoř bez elevation: spodek 650 mm nad pracovní ' +
+    'deskou pod ní, jinak 1 500 mm; radiátor 150 mm. Vrací id předmětu.',
   group: GROUP,
   examples: [{ template: 'chair', storeyId: 'STOREY_ID', point: { x: 1000, y: 2000 }, rotation: 180 }],
   params: S.object(
@@ -107,8 +109,9 @@ export const itemPlace = defineCommand<PlaceParams>({
       params: checkedParams(r.type.source.template, r.type.params, p.params),
     };
     const placed = p.elevation === undefined ? { ...it, elevation: defaultElevation(r.model, it) } : it;
-    const out = p.mount
-      ? withMount(r.model, placed, p.mount, ctx, notes, { at: p.point })
+    const mount = p.mount ?? autoMount(r.model, placed, p.elevation !== undefined);
+    const out = mount
+      ? withMount(r.model, placed, mount, ctx, notes, { at: p.point })
       : putItem(r.model, placed);
     const niche = nicheProblem(out, out.items[it.id] as Item);
     if (niche) notes.push(niche);
@@ -125,14 +128,22 @@ function placeStorey(m: Model, p: PlaceParams): Id | undefined {
   return undefined;
 }
 
-/** Výška nového kusu bez zadané výšky: digestoř nad pracovní deskou, jinak výška šablony (0 = podlaha). */
+/** Výška nového kusu bez zadané výšky: komínová digestoř nad pracovní deskou, jinak výška šablony. */
 function defaultElevation(m: Model, it: Item): number {
-  const t = m.itemTypes[it.typeId];
-  const template = t?.source.template ?? 'chair';
-  const own = templateOf(template).elevation ?? 0;
-  if (template !== 'hood') return own;
-  const depth = Number(it.params['depth'] ?? 0);
-  return hoodElevation(m, it.storeyId, it.point, it.rotation, depth) ?? own;
+  const own = templateOf(m.itemTypes[it.typeId]?.source.template ?? 'chair').elevation ?? 0;
+  return hoodElevation(m, it) ?? own;
+}
+
+/** Uložení kusu bez `mount` (Rozhodl Code J2 2, 5): dřez a varná deska na ploše pod sebou, jinak volně. */
+function autoMount(m: Model, it: Item, height: boolean): MountParam | undefined {
+  const side = defaultFaceSide(m, it, height);
+  if (side !== 'top' || faceUnder(m, it.storeyId, itemCentre(m, it), 'top'))
+    return side ? { kind: 'face', side } : undefined;
+  return fail(
+    'invalid',
+    'Pod předmětem není žádná plocha (pracovní deska nebo strop skříňky) – dřez a varná deska na ní leží ' +
+      'a vyříznou v ní výřez; volně jen s mount { kind: "free" } (bez výřezu)',
+  );
 }
 
 interface UpdateParams {

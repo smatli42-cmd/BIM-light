@@ -60,9 +60,13 @@ export class ItemTool implements Tool {
     return niche ? cabinetsAt(this.s.model, this.s.view, at)[0] : undefined;
   }
 
-  /** Plocha pod středem kusu (navrh-jednotny-predmet J1): pracovní deska, deska stolu, horní dílec skříně. */
+  /**
+   * Plocha pod středem kusu (navrh-jednotny-predmet J1): pracovní deska, deska stolu, horní dílec skříně.
+   * Digestoř na horní líc nejde – uložení jí dá jádro (pod horní skříňku / 650 nad deskou, Rozhodl Code J2 5).
+   */
   private faceAt(at: Vec2): FaceHost | null {
     const { d, template, params } = this.spec();
+    if (template === 'hood') return null;
     const half = templateOf(template).build(params).depth / 2;
     const a = (d.rotation * Math.PI) / 180;
     const c = { x: at.x + Math.sin(a) * half, y: at.y - Math.cos(a) * half };

@@ -4,7 +4,7 @@
 // stát a příkaz vrátí upozornění (Rozhodl Code 5, nikdy potichu).
 import { followSlots } from '../appliance/host.ts';
 import type { Model } from '../model/types.ts';
-import { faceFrame, faceMountAt, facePose } from './face-frame.ts';
+import { faceFrame, faceMountAt, facePose, faceUnder, itemCentre } from './face-frame.ts';
 import { faceOf, type FaceHost, type FaceMount } from './mount-types.ts';
 import type { Item } from './types.ts';
 
@@ -58,11 +58,22 @@ function untouched(before: Model, m: Model, it: Item, h: FaceHost): boolean {
   );
 }
 
+/**
+ * Kus posunutý mimo svou plochu nad jinou plochou se k ní převáže (Rozhodl Code J2 3, jako gravitace
+ * v Archicadu); jinak null. Zaniklý hostitel kus nepřeváže – zůstane volně (RC5).
+ */
+function rehosted(m: Model, it: Item, side: FaceMount['side']): FaceMount | null {
+  const h = faceUnder(m, it.storeyId, itemCentre(m, it), side);
+  return h && faceMountAt(m, it, h, side);
+}
+
 /** Kus na ploše po příkazu: nová poloha z hostitele, nebo nové uložení z polohy; null = kus se uvolní. */
 function followFace(before: Model, m: Model, it: Item, mount: FaceMount): Item | null {
   if (untouched(before, m, it, mount.host)) return it;
-  const again = movedItself(before, it, mount) || newBase(before, m, mount.host);
-  const next = again ? faceMountAt(m, it, mount.host, mount.side) : mount;
+  const moved = movedItself(before, it, mount);
+  const again = moved || newBase(before, m, mount.host);
+  const here = again ? faceMountAt(m, it, mount.host, mount.side) : mount;
+  const next = here ?? (moved ? rehosted(m, it, mount.side) : null);
   const pose = next && facePose(m, it, next);
   if (!next || !pose) return null;
   const changed = JSON.stringify(next) !== JSON.stringify(mount);

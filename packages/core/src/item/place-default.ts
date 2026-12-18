@@ -1,0 +1,29 @@
+// Výchozí uložení nového kusu bez `mount` a výšky (navrh-jednotny-predmet J2, Rozhodl Code J2 2 a 5; dříve
+// výška digestoře podle bodu): model s dílem výřez (dřez, varná deska) leží na horním líci plochy pod sebou;
+// vestavná digestoř pod horní skříňkou visí na jejím spodním líci; komínová stojí volně se spodkem 650 mm nad
+// pracovní deskou pod středem, jinde ve výšce šablony (1 500 mm).
+import { faceFrame, faceUnder, itemCentre } from './face-frame.ts';
+import { itemShape } from './frame.ts';
+import type { MountSide } from './mount-types.ts';
+import type { Item } from './types.ts';
+import type { Model } from '../model/types.ts';
+
+/** Odstup spodku digestoře nad pracovní / varnou deskou (mm). */
+export const HOOD_CLEARANCE = 650;
+
+const isHood = (m: Model, it: Item) => m.itemTypes?.[it.typeId]?.source.template === 'hood';
+
+/** Líc, na který se nový kus sám uloží (`height` = výška zadaná příkazem); null = stojí volně. */
+export function defaultFaceSide(m: Model, it: Item, height: boolean): MountSide | null {
+  if (itemShape(m, it)?.cuts?.length) return 'top';
+  if (height || !isHood(m, it) || it.params['style'] !== 'built-in') return null;
+  return faceUnder(m, it.storeyId, itemCentre(m, it), 'bottom') ? 'bottom' : null;
+}
+
+/** Výška spodku komínové digestoře nad pracovní deskou pod středem; null = platí výška šablony. */
+export function hoodElevation(m: Model, it: Item): number | null {
+  if (!isHood(m, it)) return null;
+  const h = faceUnder(m, it.storeyId, itemCentre(m, it), 'top');
+  const f = h && 'worktop' in h ? faceFrame(m, h, 'top') : null;
+  return f ? f.z0 + HOOD_CLEARANCE - (m.storeys[it.storeyId]?.elevation ?? 0) : null;
+}

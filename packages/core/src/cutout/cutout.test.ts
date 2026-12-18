@@ -75,17 +75,6 @@ describe(`${N}: výřez svázaný s předmětem`, () => {
     expect(cut()).toHaveLength(0);
   });
 
-  it(`${N} 2: itemType.setCutout změní výřez všech kusů typu; null výřez odebere`, () => {
-    const { f, wt } = kitchen();
-    const it = sink(f, 900);
-    const typeId = f.model.items[it]!.typeId;
-    const spec = { shape: 'rect', width: 500, depth: 400, radius: 0, offset: 250, below: 150 };
-    f.run('itemType.setCutout', { typeId, cutout: spec });
-    expect(f.model.worktops[wt]!.cutouts?.[0]).toMatchObject({ width: 500, depth: 400 });
-    f.run('itemType.setCutout', { typeId, cutout: null });
-    expect(f.model.worktops[wt]!.cutouts).toBeUndefined();
-  });
-
   it(`${N} 2: větší dřez u kusu dá větší výřez; zbouraný dřez výřez nedělá`, () => {
     const { f, wt } = kitchen();
     const it = sink(f, 900);
@@ -99,7 +88,13 @@ describe(`${N}: výřez svázaný s předmětem`, () => {
     const f = fixture();
     const [c] = f.run('cabinet.create', { storeyId: f.storeyId, point: { x: 0, y: 0 }, ...BASE });
     f.run('cabinet.fromTemplate', { cabinetId: c, template: 'kitchen-sink' });
-    sink(f, 300);
+    // J2 (Rozhodl Code J2 2): mezi lištami není plocha – vložení dřezu je chyba, výřez nikde.
+    const r = f.editor.execute('item.place', {
+      template: 'sink',
+      storeyId: f.storeyId,
+      point: { x: 300, y: 540 },
+    });
+    expect(r.ok ? '' : r.error.message).toMatch(/Pod předmětem není žádná plocha/);
     expect(f.model.cabinets[c!]!.boards.filter((b) => b.cutouts?.some((x) => x.source))).toHaveLength(0);
   });
 

@@ -8,7 +8,7 @@ import {
   type ApplianceNiche,
   type ApplianceSpec,
 } from '../../appliance/types.ts';
-import { HOOD_CLEARANCE } from '../../appliance/hood.ts';
+import { HOOD_CLEARANCE } from '../../item/place-default.ts';
 import type { Id } from '../../ids/index.ts';
 import { itemShape } from '../../item/frame.ts';
 import { TEMPLATES } from '../../item/templates/index.ts';

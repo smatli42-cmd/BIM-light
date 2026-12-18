@@ -5,7 +5,6 @@
 // předměty (I3) se symbolem.
 import type { ApplianceSpec } from '../appliance/types.ts';
 import type { ItemMount } from './mount-types.ts';
-import type { CutoutSpec } from '../cutout/types.ts';
 import type { GraphicEffect } from '../style/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -66,11 +65,9 @@ export interface ItemType {
   readonly params: ItemParams;
   /** Role materiálu šablony → materiál projektu (null = bez materiálu). */
   readonly materials: Readonly<Record<string, Id | null>>;
-  /** Vlastní půdorysná značka podle podrobnosti (STAV-predmety P2 2, Rozhodl Code 8); chybí = generovaná. */
-  /** Výřez, který předmět udělá v desce, na které leží (dřez, umyvadlo, varná deska); chybí = žádný. */
-  readonly cutout?: CutoutSpec;
   /** Údaje vestavného spotřebiče (druh `appliance`): zkratka, nika, čelo, výrobce, kód, přípojky. */
   readonly appliance?: ApplianceSpec;
+  /** Vlastní půdorysná značka podle podrobnosti (STAV-predmety P2 2, Rozhodl Code 8); chybí = generovaná. */
   readonly planSymbols?: Partial<Readonly<Record<SymbolDetail, CustomSymbol>>>;
 }
 
@@ -154,6 +151,23 @@ export interface ItemBox {
   readonly role: string;
 }
 
+/**
+ * Díl výřez (navrh-jednotny-predmet J2, Rozhodl Code J2 1): kvádr nebo válec v soustavě předmětu, který
+ * předmět vyřízne v ploše, na které leží (dřez, varná deska). Horní podstava (z + dz) = líc plochy; válec má
+ * průměr dx. Tělesa (`boxes`) se kreslí, díl výřez ne.
+ */
+export interface ItemCut {
+  readonly shape: 'rect' | 'circle';
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly dx: number;
+  readonly dy: number;
+  readonly dz: number;
+  /** Zaoblení rohů obdélníku (mm). */
+  readonly radius: number;
+}
+
 export type SymbolDetail = 'coarse' | 'medium' | 'fine';
 /** Značka ve třech podrobnostech. */
 export type ItemSymbol = Readonly<Record<SymbolDetail, readonly SymbolShape[]>>;
@@ -167,5 +181,7 @@ export interface ItemShape {
   readonly depth: number;
   readonly height: number;
   readonly boxes: readonly ItemBox[];
+  /** Díly výřez; chybí = předmět nic nevyřízne. */
+  readonly cuts?: readonly ItemCut[];
   readonly plan: ItemSymbol;
 }

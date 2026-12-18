@@ -16,7 +16,7 @@ Návrh: `docs/navrh-jednotny-predmet.md`. Navazuje P2b vlastní šablony (`docs/
 | Etapa | Obsah | Stav |
 |---|---|---|
 | J1 | uložení jako data (`Item.mount`, `followMounts`, `faceFrame`) | **schváleno 2026-12-18**, zapnuto natrvalo |
-| J2 | výřez z modelu (role dílu výřez, dřez a varná deska) | – |
+| J2 | výřez z modelu (role dílu výřez, dřez a varná deska) | rozpracováno – náhled `nahledy/predmet-j2` |
 | J3 | doplňky stolu jako předměty | – |
 | J4 | funkce jako data (IFC, výkaz, elektro značka) | – |
 | J5 | úchytky z modelu | – |
@@ -76,6 +76,43 @@ na plochu nástrojem Předmět. Data (`Item.mount` místo `Item.host`) platí i 
    Vypadne-li skříňka z desky (smazaná), uložení se přepočte z dnešní polohy – kus zůstane na místě, nebo
    volně s hláškou, když už pod ním deska není. Bez `cabinet` (parametr příkazu) se skříňka najde pod kusem.
    Posun samotného kusu na jinou skříňku ho převáže k ní.
+
+## J2 – akceptační list (testy `cutout/item-cut.test.ts`, scénář `ai/scenario-predmet.test.ts`)
+
+Výchozí commit `369395bf`. Návrh: etapa J2, kap. 3.1, 4 ř. 2–3, Rozhodl Code 2–6 a 13.
+
+1. Dřez a varná deska bez `mount` nad pracovní deskou → `item.place` je uloží na horní líc desky (`mount face`);
+   výřez v desce dává díl výřez modelu (dřez 600 × 500 → 560 × 460 R10, varná deska 590 × 520 → 560 × 490),
+   střed výřezu = střed kusu, lem / sklo na horním líci – rozměry a výšky jako před J2.
+2. Posun skříňky, na které dřez leží (`selection.move`), posune dřez i výřez; posun jiné skříňky pod deskou
+   je nechá stát (chyba z J1 nesmí vzniknout znovu). Posun skříní s deskou posune vše.
+3. Dřez mimo desku: `item.place` bez plochy pod kusem = chyba příkazu; `item.update` bodem mimo plochu = chyba;
+   tah kusu mimo plochy → volně s hláškou a výřez zmizí; tah na jinou pracovní desku → převáže se k ní a výřez
+   je v ní.
+4. Smazaná pracovní deska → dřez volně na místě s hláškou, výřez nikde (ani ve stropu skříňky pod ním).
+   Volně stojící dřez (`mount free`) výřez nedělá; zbouraný také ne.
+5. Umyvadlo na skříňce bez pracovní desky → výřez ve stropu skříňky (hostitel = dílec).
+6. Digestoř: komínová bez `elevation` nad pracovní deskou stojí volně se spodkem 650 nad deskou, jinde 1 500;
+   vestavná pod horní skříňkou se uloží na její spodní líc; `appliance.placeHood` beze změny.
+7. Výřez v řezu a 3D jako dnes (zlaté snímky beze změny). `itemType.setCutout` a výřez v datech typu zanikly
+   (rozměr výřezu = parametry modelu); `SCHEMA_VERSION` 126.
+8. `item.list` vrací u kusu `cutout` (hostitel, id, tvar a rozměr výřezu) – AI výřez vidí.
+
+## Rozhodl Code (k potvrzení) – J2
+
+1. Díl výřez = `ItemShape.cuts` (kvádr nebo válec v soustavě kusu) vedle těles `boxes` – kresba, řez a 3D těla
+   se nemění. Horní podstava dílu = líc plochy (návrh 3.1: díly pod lícem); výška kusu na horním líci =
+   líc − horní podstava výřezu. Výřez se dělá jen v hostiteli z uložení (RC4), nikdy podle bodu.
+2. Šablona s dílem výřez bez `mount` se položí na horní líc pod středem kusu (jako hostovaný prvek v Revitu);
+   výslovně `mount { kind: "free" }` = stojí volně bez výřezu. Skříňka pod dřez s lištami bez desky plochu
+   nemá → chyba příkazu (dřív tam výřez také nevznikl).
+3. Tah kusu na ploše mimo jeho plochu (rozšíření J1 RC7): leží-li střed nad jinou plochou, kus se k ní převáže
+   (jako gravitace v Archicadu); jinak volně s hláškou. Smazaný hostitel kus nepřeváže – zůstane volně (RC5).
+4. Velikost výřezu jen z parametrů modelu; úprava dílu výřez přijde s editorem šablon (P2b PS6 / J6).
+5. Digestoř (RC13): komínová = volně, spodek 650 nad pracovní deskou pod středem, jinak 1 500 (šablona);
+   vestavná = spodní líc horní skříňky nad ní, jinak volně 1 500. Nástroj Předmět digestoř na horní líc
+   desky nepokládá (o uložení rozhodne jádro).
+6. Výřez od kusu má id kusu (další díly výřez `id-2`, `id-3` …) a `source` = id kusu jako dosud.
 
 ## Předávka J2
 
