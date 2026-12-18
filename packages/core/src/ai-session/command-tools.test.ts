@@ -61,6 +61,16 @@ describe(`${P}: command.find`, () => {
     expect(top.every((n) => n.startsWith('cabinet.') || n.startsWith('worktop.'))).toBe(true);
   });
 
+  it(`mezery recepce 3, bod 5: „recepční pult“ najde horní desku pultu cabinet.addLedge`, () => {
+    for (const query of ['recepční pult', 'horní deska pultu']) {
+      const r = findCommands(registry, { query }) as { results: { name: string }[] };
+      expect(
+        r.results.slice(0, 3).map((x) => x.name),
+        query,
+      ).toContain('cabinet.addLedge');
+    }
+  });
+
   it(`${P}: česky „posun stěny“ najde wall.move; přesné jméno vrátí úplné schéma`, () => {
     const r = findCommands(registry, { query: 'posun stěny' }) as { results: { name: string }[] };
     expect(r.results.slice(0, 5).map((x) => x.name)).toContain('wall.move');

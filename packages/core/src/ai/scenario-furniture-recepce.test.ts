@@ -70,6 +70,8 @@ describe(`AI scénář: ${P}`, () => {
     const w = run<Write>('cabinet.addLedge', {
       cabinetId: id,
       follow: { boardId: top.id, from: front, to: front },
+      overhangStart: 50,
+      overhangEnd: 50,
     });
     expect(w.created).toHaveLength(1);
     const parts = run<{ boards: { name: string }[] }[]>('cabinet.parts', { cabinetId: id });

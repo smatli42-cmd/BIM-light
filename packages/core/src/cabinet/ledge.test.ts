@@ -57,3 +57,23 @@ it(`${P}: výška pod pracovní deskou – příkaz selže, deska se do korpusu 
     /nad pracovní deskou/,
   );
 });
+
+it('mezery recepce 3, bod 4: přesah horní desky do strany – overhangStart / overhangEnd prodlouží pás za konce hran', () => {
+  const f = fixture();
+  const [id] = f.run('cabinet.create', {
+    storeyId: f.storeyId,
+    point: { x: 0, y: 0 },
+    ...{ width: 2000, height: 750, depth: 700 },
+  });
+  const c = () => f.model.cabinets?.[id as string] as Cabinet;
+  const top = [...c().boards].filter((b) => b.orientation === 'flat').sort((a, b) => b.z - a.z)[0]!;
+  const front = boardOutlineEdges(top).find((e) => e.name === 'přední')!;
+  const follow = { boardId: top.id, from: front.index, to: front.index };
+  const [lid] = f.run('cabinet.addLedge', { cabinetId: id, follow, overhangStart: 100, overhangEnd: 40 });
+  const k = boardBox(c().boards.find((b) => b.id === lid)!);
+  expect(k.dx).toBeCloseTo(top.length + 140, 6);
+  expect([top.x - 100, top.x + top.length + 40]).toContain(k.x);
+  // Záporný přesah desku zkrátí (ustoupí od boku).
+  const [lid2] = f.run('cabinet.addLedge', { cabinetId: id, follow, overhangStart: -200, overhangEnd: -200 });
+  expect(boardBox(c().boards.find((b) => b.id === lid2)!).dx).toBeCloseTo(top.length - 400, 6);
+});
