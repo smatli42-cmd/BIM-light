@@ -23,7 +23,7 @@ import { GridPathError, mergeAt, nodeAt, replaceAt, setSplit } from '../../panel
 import type { GridPath, GridSplit, SplitDir } from '../../panel-grid/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail, type CommandResult } from '../types.ts';
-import { cabinetOf, GROUP, putCabinet, withAttached } from './shared.ts';
+import { cabinetOf, corpusOf, GROUP, putCabinet, withAttached } from './shared.ts';
 
 const PATH: JsonSchema = {
   type: 'array',
@@ -45,7 +45,7 @@ export function change(
   fn: (n: SpaceNode, c: Cabinet) => SpaceNode,
   removed?: (r: readonly string[] | undefined) => readonly string[] | undefined,
 ): CommandResult {
-  const c = cabinetOf(model, id);
+  const c = corpusOf(model, id);
   try {
     const base = removed ? { ...c, removed: removed(c.removed) ?? [] } : c;
     return { model: putCabinet(model, withSpaces(base, fn(spacesOf(c), c))) };
@@ -227,7 +227,7 @@ export const cabinetSetSpace = defineCommand<{
   run(model, { cabinetId, path, ...patch }) {
     // Nový obsah přihrádky vrátí dílce téhož druhu, které v ní uživatel dřív smazal (nové čelo vrátí čelo,
     // nový počet polic police); ostatní smazané dílce zůstanou smazané (připomínka uživatele 2026-12-11 – 3).
-    const c0 = cabinetOf(model, cabinetId);
+    const c0 = corpusOf(model, cabinetId);
     const k = `:${spaceKey(path)}:`;
     const kinds = [
       ...(patch.shelves !== undefined ? ['shelf:'] : []),

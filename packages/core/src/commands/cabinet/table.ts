@@ -4,6 +4,7 @@
 // cabinet.setProfilePart); ručně upravený dílec je zamčený a přestavba ho nepřepíše.
 import { nextFurnitureMark } from '../../furniture/marks.ts';
 import { checkedFurnitureMark } from '../furniture/marks.ts';
+import { accessoryOutside } from '../../cabinet/accessories.ts';
 import { rebuildTable } from '../../cabinet/table-build.ts';
 import {
   isTable,
@@ -90,7 +91,10 @@ function built(m: Model, c: Cabinet, t: TableParams, topThickness: number | unde
     cab = { ...cab, roles: { ...cab.roles, tableTop: { ...cab.roles.tableTop, thickness: topThickness } } };
   const why = tableProblem(r.model, cab.roles, t);
   if (why) fail('invalid', why);
-  return { model: r.model, cabinet: rebuildTable(r.model, cab, t) };
+  const out = rebuildTable(r.model, cab, t);
+  const bad = accessoryOutside(out);
+  if (bad) fail('invalid', `Doplněk ${bad.id} by vyšel mimo desku stolu – nejdřív ho posuň nebo odeber`);
+  return { model: r.model, cabinet: out };
 }
 
 interface CreateIn extends TableIn {

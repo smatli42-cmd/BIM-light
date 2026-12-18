@@ -5,7 +5,7 @@ import { rebuildCabinet, spacesProblem } from '../../cabinet/spaces.ts';
 import type { Id } from '../../ids/index.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { cabinetOf, checkCorpus, GROUP, putCabinet, withRoleMaterial } from './shared.ts';
+import { checkCorpus, corpusOf, GROUP, putCabinet, withRoleMaterial } from './shared.ts';
 import { siphonCutout } from '../cutout/cutout.ts';
 import type { Cabinet } from '../../cabinet/types.ts';
 import type { CabinetTemplate } from '../../cabinet/templates.ts';
@@ -58,7 +58,7 @@ export const cabinetFromTemplate = defineCommand<{ cabinetId: Id; template: stri
     ['cabinetId', 'template'],
   ),
   run(model, { cabinetId, template }, ctx) {
-    const c = cabinetOf(model, cabinetId);
+    const c = corpusOf(model, cabinetId);
     const t = cabinetTemplate(template) ?? fail('not-found', `Šablona ${template} není`);
     if (t.parts) return fromParts(model, c, t, ctx.newId);
     const corpus = templateCorpus(t);

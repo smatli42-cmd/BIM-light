@@ -2,6 +2,8 @@
 // přegenerují) a nastavení role (materiál, tloušťka, dekor, hrana); dílce v boards.ts. Každý příkaz = jeden
 // krok Zpět.
 import { ROLE_DEFAULTS } from '../../cabinet/roles.ts';
+import { rebuildTable } from '../../cabinet/table-build.ts';
+import { tableProblem } from '../../cabinet/table.ts';
 import { rebuildCabinet, spacesFromCorpus, spacesProblem } from '../../cabinet/spaces.ts';
 import type { BoardRole, Cabinet } from '../../cabinet/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
@@ -14,6 +16,7 @@ import { defineCommand, fail } from '../types.ts';
 import {
   cabinetOf,
   checkCorpus,
+  corpusOf,
   checkMaterial,
   corpusFrom,
   CORPUS_FIELDS,
@@ -96,7 +99,7 @@ export const cabinetSetCorpus = defineCommand<SetCorpus>({
     ['cabinetId'],
   ),
   run(model, { cabinetId, thickness, back, ...p }) {
-    const was = cabinetOf(model, cabinetId);
+    const was = corpusOf(model, cabinetId);
     const c = withBack(withThickness(was, thickness), back);
     const box = c.corpus ?? {
       width: 600,
@@ -160,6 +163,13 @@ export const cabinetSetRole = defineCommand<RoleParams>({
     const boards = p.thickness
       ? c.boards.map((b) => (b.role === role ? { ...b, thickness: p.thickness as number } : b))
       : c.boards;
-    return { model: putCabinet(model, { ...c, roles: { ...c.roles, [role]: spec }, boards }) };
+    const next = { ...c, roles: { ...c.roles, [role]: spec }, boards };
+    // Stůl (atyp A4): nová tloušťka desky nebo podnože přestaví stůl, výška stolu zůstane.
+    if (next.kind === 'table' && next.table) {
+      const why = tableProblem(model, next.roles, next.table);
+      if (why) fail('invalid', why);
+      return { model: putCabinet(model, rebuildTable(model, next, next.table)) };
+    }
+    return { model: putCabinet(model, next) };
   },
 });

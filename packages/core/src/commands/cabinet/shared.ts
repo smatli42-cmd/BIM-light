@@ -93,6 +93,14 @@ export const ROLE_ENUM = S.enumOf(BOARD_ROLES, 'role dílce');
 export const cabinetOf = (m: Model, id: Id): Cabinet =>
   m.cabinets?.[id] ?? fail('not-found', `Skříň ${id} neexistuje`);
 
+/** Skříň s korpusem; stůl (atyp A4) příkazy korpusu a přihrádek odmítne. */
+export function corpusOf(m: Model, id: Id): Cabinet {
+  const c = cabinetOf(m, id);
+  if (c.kind === 'table')
+    fail('invalid', `${c.name} je stůl – nemá korpus; rozměry a podnož mění cabinet.setTable`);
+  return c;
+}
+
 export const putCabinet = (m: Model, c: Cabinet): Model => ({ ...m, cabinets: { ...m.cabinets, [c.id]: c } });
 
 /** Materiál z knihovny v projektu (načte ho, když chybí); vrací model a id. */

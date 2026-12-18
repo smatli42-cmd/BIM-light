@@ -148,3 +148,33 @@ describe(`${P} – výkres atypu stolu`, () => {
     expect(front.filter((p) => p.source.elementId === id).length).toBeGreaterThan(4);
   });
 });
+
+describe(`${P} – kontrola rozdílu`, () => {
+  it(`${P} 3: tah levé hrany posune počátek stolu, zamčená noha zůstane v půdorysu`, () => {
+    const { f, id, c, top, parts } = table();
+    const fl = parts().find((p) => p.gen === 'table:leg:fl')!;
+    const moved = fl.path.map((q) => ({ ...q, x: q.x + 30 }));
+    f.run('cabinet.setProfilePart', { cabinetId: id, partId: fl.id, path: moved });
+    f.run('cabinet.setBoardEdge', { cabinetId: id, boardId: top().id, edge: 'x0', value: -200 });
+    expect([c().position.x, top().length]).toEqual([-200, 1800]);
+    const leg = parts().find((p) => p.gen === 'table:leg:fl')!;
+    expect(leg.locked).toBe(true);
+    expect(leg.path[0]!.x).toBe(300);
+  });
+
+  it(`${P} 4: zmenšení stolu, po kterém by doplněk vyšel mimo desku, se odmítne`, () => {
+    const { f, id, c } = table();
+    f.run('cabinet.addAccessory', { cabinetId: id, kind: 'grommet', point: vec(1400, 650) });
+    expect(() => f.run('cabinet.setTable', { cabinetId: id, width: 1200 })).toThrow(/mimo desku/);
+    expect(c().table?.width).toBe(1600);
+  });
+
+  it(`${P} 1: příkazy korpusu skříně stůl odmítnou; nová tloušťka desky přestaví stůl`, () => {
+    const { f, id, c, top } = table();
+    expect(() => f.run('cabinet.setCorpus', { cabinetId: id, width: 900 })).toThrow(/cabinet.setTable/);
+    expect(() => f.run('cabinet.fitFillers', { cabinetId: id })).toThrow(/cabinet.setTable/);
+    f.run('cabinet.setRole', { cabinetId: id, role: 'tableTop', thickness: 30 });
+    expect([top().thickness, top().z + top().thickness]).toEqual([30, 750]);
+    expect(c().table?.height).toBe(750);
+  });
+});

@@ -11,7 +11,7 @@ import type { Model } from '../../model/types.ts';
 import { GridPathError } from '../../panel-grid/edit.ts';
 import type { JsonSchema } from '../schema.ts';
 import { fail, type CommandResult } from '../types.ts';
-import { cabinetOf, putCabinet } from './shared.ts';
+import { cabinetOf, corpusOf, putCabinet } from './shared.ts';
 
 export const FRONT_PATH: JsonSchema = {
   type: 'array',
@@ -73,7 +73,7 @@ export function changeFronts(
   id: Id,
   fn: (n: FrontNode, c: Cabinet) => FrontNode,
 ): CommandResult {
-  const c = cabinetOf(model, id);
+  const c = corpusOf(model, id);
   if (!c.fronts)
     fail('invalid', 'Skříň má čela podle přihrádek – zapni nezávislá čela (cabinet.setFrontsIndependent)');
   try {

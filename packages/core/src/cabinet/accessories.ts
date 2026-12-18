@@ -118,6 +118,13 @@ export function accessoryFits(top: Board, a: TableAccessory, round: boolean): bo
   );
 }
 
+/** První doplněk, který na desce stolu `c` nevyjde (po změně stolu), nebo undefined. */
+export function accessoryOutside(c: Cabinet): TableAccessory | undefined {
+  const top = tableTop(c);
+  if (!top) return undefined;
+  return (c.accessories ?? []).find((a) => !accessoryFits(top, a, c.table?.shape === 'round'));
+}
+
 /** Řádky kování za doplňky (stejný druh a rozměr sečtený). */
 export function accessoryRows(c: Pick<Cabinet, 'accessories'>) {
   const rows = new Map<string, { name: string; kind: AccessoryKind; length: number; count: number }>();

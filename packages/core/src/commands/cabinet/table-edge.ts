@@ -1,11 +1,10 @@
 // Tah hrany desky stolu (atyp A4, příklad 3): změna desky přes cabinet.setBoard / setBoardEdge nezamkne
 // desku, ale změní rozměry stolu – podnož se přizpůsobí (vygenerovaná), zamčená noha zůstane. Tah levé
 // nebo přední hrany posune počátek stolu; doplňky zůstanou na svém místě v půdorysu.
-import { accessoryFits } from '../../cabinet/accessories.ts';
+import { accessoryOutside } from '../../cabinet/accessories.ts';
 import { cabinetFrame, toPlan } from '../../cabinet/frame.ts';
 import { rebuildTable } from '../../cabinet/table-build.ts';
 import { isTable, TABLE_TOP, tableProblem } from '../../cabinet/table.ts';
-import type { Board } from '../../cabinet/types.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { fail } from '../types.ts';
@@ -43,15 +42,21 @@ export function resizeTableTop(model: Model, p: TopIn): Model | null {
   if (why) fail('invalid', why);
   const f = cabinetFrame(model, c);
   const accessories = (c.accessories ?? []).map((a) => ({ ...a, x: a.x - dx, y: a.y - dy }));
+  // Posun počátku: zamčené a ruční dílce drží polohu v půdorysu (přestavba přepíše jen generované).
   const moved = {
     ...c,
     position: toPlan(f, dx, dy),
+    boards: c.boards.map((b) => ({ ...b, x: b.x - dx, y: b.y - dy })),
+    ...(c.profileParts && {
+      profileParts: c.profileParts.map((q) => ({
+        ...q,
+        path: q.path.map((v) => ({ ...v, x: v.x - dx, y: v.y - dy })),
+      })),
+    }),
     ...(accessories.length && { accessories }),
   };
   const out = rebuildTable(model, moved, table);
-  const top = out.boards.find((x) => x.gen === TABLE_TOP) as Board;
-  for (const a of accessories)
-    if (!accessoryFits(top, a, table.shape === 'round'))
-      fail('invalid', `Doplněk ${a.id} by po zmenšení desky vyšel mimo desku – nejdřív ho posuň`);
+  const bad = accessoryOutside(out);
+  if (bad) fail('invalid', `Doplněk ${bad.id} by po zmenšení desky vyšel mimo desku – nejdřív ho posuň`);
   return putCabinet(model, out);
 }
