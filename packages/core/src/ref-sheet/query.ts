@@ -73,7 +73,32 @@ export function itemOut(it: RefItem): Record<string, unknown> {
   return { id: it.id, kind: it.kind, layer: it.layer, color: it.color, ...style, ...shapeOut(it) };
 }
 
+/** Obdélník v mm papíru: čtyři konečná čísla, jinak chyba dotazu (ne tichý prázdný výsledek). */
+export function checkRect(rect: unknown, what = 'bbox'): RefRect {
+  const o = (rect ?? {}) as Record<string, unknown>;
+  const keys = ['x0', 'y0', 'x1', 'y1'];
+  if (!keys.every((k) => typeof o[k] === 'number' && Number.isFinite(o[k])))
+    throw new RefQueryError(`${what} musí mít čísla x0, y0, x1, y1 v mm papíru.`);
+  return rect as RefRect;
+}
+
+/** Tvar vstupů: seznamy řetězců, konečný limit, cursor jen číslice. */
+function checkShape(q: RefQuery): void {
+  for (const [name, list] of [
+    ['layers', q.layers],
+    ['colors', q.colors],
+    ['kinds', q.kinds],
+  ] as const)
+    if (list !== undefined && !(Array.isArray(list) && list.every((x) => typeof x === 'string')))
+      throw new RefQueryError(`${name} musí být seznam textů.`);
+  if (q.bbox !== undefined) checkRect(q.bbox);
+  if (q.limit !== undefined && !Number.isFinite(q.limit)) throw new RefQueryError('limit musí být číslo.');
+  if (q.cursor !== undefined && !/^\d+$/.test(q.cursor))
+    throw new RefQueryError(`Neplatný cursor ${q.cursor}.`);
+}
+
 function check(q: RefQuery, sheet: RefSheet, regions: readonly RefRegion[]) {
+  checkShape(q);
   const region = q.region === undefined ? null : regions.find((x) => x.id === q.region);
   if (region === undefined)
     throw new RefQueryError(

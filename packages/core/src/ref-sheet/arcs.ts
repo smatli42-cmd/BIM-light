@@ -90,6 +90,8 @@ interface Run {
 function runFrom(pts: readonly Vec2[], bulges: readonly number[], i: number, tol: number): Run | null {
   const MIN_SEGS = 4;
   let best: Run | null = null;
+  // Už nalezený oblouk uvnitř řady se nepohltí (kontrola PM1).
+  if (bulges.slice(i, i + MIN_SEGS).some((k) => k !== 0)) return null;
   for (let j = i + MIN_SEGS; j < pts.length; j++) {
     if (bulges[j - 1] !== 0) break;
     const a = pts[i] as Vec2;

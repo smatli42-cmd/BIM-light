@@ -27,14 +27,26 @@ export interface Row {
 const ANGLE_STEP = 1e-3;
 
 /** Směr úsečky jednoznačně (doprava, svislá nahoru) a vzdálenost přímky od počátku. */
-function lineKey(l: LinePrim, tol: number) {
+function lineKey(l: LinePrim) {
   const L = Math.hypot(l.b.x - l.a.x, l.b.y - l.a.y);
   let d = { x: (l.b.x - l.a.x) / L, y: (l.b.y - l.a.y) / L };
   if (d.x < -1e-9 || (Math.abs(d.x) <= 1e-9 && d.y < 0)) d = { x: -d.x, y: -d.y };
   const n = { x: -d.y, y: d.x };
   const off = n.x * l.a.x + n.y * l.a.y;
-  const key = `${styleKey(l.s)}#${Math.round(Math.atan2(d.y, d.x) / ANGLE_STEP)}#${Math.round(off / tol)}`;
+  const key = `${styleKey(l.s)}#${Math.round(Math.atan2(d.y, d.x) / ANGLE_STEP)}`;
   return { key, d, off };
+}
+
+/** Úsečky jednoho směru roztřídí podle posunu přímky: řada drží, dokud je posun do tol od prvního. */
+function byOffset<T extends { off: number }>(lines: T[], tol: number): T[][] {
+  const sorted = [...lines].sort((p, q) => p.off - q.off);
+  const out: T[][] = [];
+  for (const l of sorted) {
+    const cur = out[out.length - 1];
+    if (cur && l.off - (cur[0] as T).off <= tol) cur.push(l);
+    else out.push([l]);
+  }
+  return out;
 }
 
 /** Sloučí překrývající se nebo dotýkající se úseky (mezera ≤ tol). */
@@ -51,23 +63,27 @@ function mergePieces(pieces: RowPiece[], tol: number): RowPiece[] {
 
 /** Roztřídí úsečky do řad podle přímky a vzhledu a úseky každé řady sloučí. */
 export function collinearRows(lines: readonly LinePrim[], tol: number): { rows: Row[]; merged: number } {
-  const groups = new Map<string, { s: RefStyle; d: Vec2; offs: number[]; pieces: RowPiece[] }>();
+  const groups = new Map<string, { s: RefStyle; d: Vec2; lines: { l: LinePrim; off: number }[] }>();
   for (const l of lines) {
-    const { key, d, off } = lineKey(l, tol);
+    const { key, d, off } = lineKey(l);
     let g = groups.get(key);
-    if (!g) groups.set(key, (g = { s: l.s, d, offs: [], pieces: [] }));
-    const ta = g.d.x * l.a.x + g.d.y * l.a.y;
-    const tb = g.d.x * l.b.x + g.d.y * l.b.y;
-    g.offs.push(off);
-    g.pieces.push({ t0: Math.min(ta, tb), t1: Math.max(ta, tb) });
+    if (!g) groups.set(key, (g = { s: l.s, d, lines: [] }));
+    g.lines.push({ l, off });
   }
   const rows: Row[] = [];
   let count = 0;
   for (const g of groups.values()) {
-    const off = g.offs.reduce((x, y) => x + y, 0) / g.offs.length;
-    const pieces = mergePieces(g.pieces, tol);
-    count += pieces.length;
-    rows.push({ s: g.s, base: { x: -g.d.y * off, y: g.d.x * off }, d: g.d, pieces });
+    for (const row of byOffset(g.lines, tol)) {
+      const off = row.reduce((x, y) => x + y.off, 0) / row.length;
+      const raw = row.map(({ l }) => {
+        const ta = g.d.x * l.a.x + g.d.y * l.a.y;
+        const tb = g.d.x * l.b.x + g.d.y * l.b.y;
+        return { t0: Math.min(ta, tb), t1: Math.max(ta, tb) };
+      });
+      const pieces = mergePieces(raw, tol);
+      count += pieces.length;
+      rows.push({ s: g.s, base: { x: -g.d.y * off, y: g.d.x * off }, d: g.d, pieces });
+    }
   }
   return { rows, merged: lines.length - count };
 }

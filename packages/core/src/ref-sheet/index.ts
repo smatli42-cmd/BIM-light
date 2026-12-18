@@ -13,6 +13,7 @@ export {
 export { findRegions, inRegion, REGION_GAP, type RefRegion, type RefRegionKind } from './regions.ts';
 export {
   queryItems,
+  checkRect,
   filterItems,
   itemOut,
   RefQueryError,

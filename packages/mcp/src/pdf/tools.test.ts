@@ -162,3 +162,29 @@ describe(`${P}: pokyny pro AI`, () => {
     expect(INSTRUCTIONS).toMatch(/co jsem přečetl/);
   });
 });
+
+describe(`${P}: odolnost (kontrola rozdílu PM1)`, () => {
+  it(`${P}: page jako necelé číslo, složka místo souboru a bbox bez čísel vrátí chybu, ne výjimku`, async () => {
+    const r = router();
+    const path = await write('pult-chyby.pdf', { layers: true });
+    expect(json(await r.callTool('pdf_open', { path, page: 1.5 }))['error']).toMatchObject({ code: 'file' });
+    expect(json(await r.callTool('pdf_open', { path: dir }))['error']).toMatchObject({ code: 'file' });
+    const sheet = json(await r.callTool('pdf_open', { path }))['sheet'];
+    const bbox = { x0: 0, y0: 0, x1: 'x', y1: 10 };
+    expect(json(await r.callTool('pdf_render', { sheet, bbox }))['error']).toMatchObject({ code: 'query' });
+  });
+
+  it(`${P}: naposledy použitý list zůstane v paměti i po otevření devátého`, async () => {
+    const r = router();
+    const path = await write('pult-lru.pdf', { layers: false });
+    const ids: unknown[] = [];
+    for (let k = 0; k < 8; k++)
+      ids.push(json(await r.callTool('pdf_open', { path, clean: { tol: 0.01 + k / 100 } }))['sheet']);
+    expect(json(await r.callTool('pdf_query', { sheet: ids[0], limit: 1 }))['ok']).toBe(true);
+    await r.callTool('pdf_open', { path, clean: { tol: 0.2 } });
+    expect(json(await r.callTool('pdf_query', { sheet: ids[0], limit: 1 }))['ok']).toBe(true);
+    expect(json(await r.callTool('pdf_query', { sheet: ids[1], limit: 1 }))['error']).toMatchObject({
+      code: 'no-sheet',
+    });
+  });
+});

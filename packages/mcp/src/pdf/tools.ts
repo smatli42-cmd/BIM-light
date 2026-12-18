@@ -2,6 +2,7 @@
 // model ani soubor nemění; běží v mostu (pdf.js je knihovna pro Node), čištění a oblasti počítá jádro
 // (ref-sheet). Bez přepínače ?flags= – jsou to nástroje mostu, ne funkce programu (Rozhodl Code 12).
 import {
+  checkRect,
   queryItems,
   refItemBox,
   RefQueryError,
@@ -150,7 +151,7 @@ export async function pdfTool(
 }
 
 async function open(sheets: Sheets, args: Record<string, unknown>): Promise<McpResult> {
-  const page = typeof args['page'] === 'number' ? args['page'] : 1;
+  const page = args['page'] === undefined ? 1 : Number(args['page']);
   const s = await sheets.load(
     String(args['path'] ?? ''),
     page,
@@ -170,7 +171,7 @@ function query(s: OpenSheet, args: Record<string, unknown>): McpResult {
     ...(Array.isArray(args['layers']) ? { layers: args['layers'] as string[] } : {}),
     ...(Array.isArray(args['colors']) ? { colors: args['colors'] as string[] } : {}),
     ...(Array.isArray(args['kinds']) ? { kinds: args['kinds'] as RefItemKind[] } : {}),
-    ...(args['bbox'] ? { bbox: args['bbox'] as RefRect } : {}),
+    ...(args['bbox'] !== undefined ? { bbox: args['bbox'] as RefRect } : {}),
     ...(typeof args['limit'] === 'number' ? { limit: args['limit'] } : {}),
     ...(typeof args['cursor'] === 'string' ? { cursor: args['cursor'] } : {}),
   });
@@ -186,7 +187,7 @@ async function render(s: OpenSheet, args: Record<string, unknown>): Promise<McpR
     );
   const ids = new Set(Array.isArray(args['highlight']) ? (args['highlight'] as number[]) : []);
   const highlight = s.sheet.items.filter((it) => ids.has(it.id)).map(refItemBox);
-  const rect = region?.rect ?? (args['bbox'] as RefRect | undefined);
+  const rect = region?.rect ?? (args['bbox'] === undefined ? undefined : checkRect(args['bbox']));
   const img = await renderRegion(s.doc, {
     page: s.page,
     ...(rect ? { rect } : {}),
