@@ -8,6 +8,7 @@ import { houseDormer } from './house-dormer.ts';
 import { houseStair, houseStairDrawing } from './house-stair.ts';
 import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { atBack } from './scenes-predmet.ts';
 import type { Sample, SampleContext } from './types.ts';
 import { tiledFloor } from './scene-helpers.ts';
 import { coverings } from './house-coverings.ts';
@@ -241,8 +242,18 @@ export const HOUSE: Sample = {
       name: 'Řez skříní A1',
     });
     houseAtypAll(c);
+    houseMicrowave(c);
   },
 };
+
+/** Jednotný předmět J1: mikrovlnka na pracovní desce kuchyně (uložení na ploše) – na konci receptu. */
+function houseMicrowave(c: SampleContext) {
+  const k3 = Object.values(c.model.cabinets).find((x) => x.mark === 'K3');
+  const worktop = Object.values(c.model.worktops)[0]?.id;
+  if (!k3 || !worktop) return;
+  const mount = { kind: 'face', host: { worktop } };
+  c.run('item.place', { template: 'microwave', storeyId: k3.storeyId, ...atBack(c, k3.id), mount });
+}
 
 /** Atyp A1–A2 ve skříni A1 a pracovní stůl na míru A4 – na konci receptu, ať id ostatních stojí. */
 function houseAtypAll(c: SampleContext) {

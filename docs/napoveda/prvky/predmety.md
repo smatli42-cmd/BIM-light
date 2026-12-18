@@ -33,6 +33,17 @@ Vyzkoušej ve scéně [Volný nábytek](ukazka:predmety): obývák s pohovkou, k
 - **Výška nad podlahou** (mm) v info boxu zvedne předmět i skříň (nástěnná polička, závěsná skříňka); projeví
   se ve 3D, v řezu i v pohledu.
 
+## Předmět na ploše
+
+**Uložení** (zkušebně za přepínačem `?flags=predmet`): předmět může ležet na ploše jiného prvku – mikrovlnka
+na pracovní desce, tiskárna na desce stolu, digestoř pod horní skříňkou (spodní líc). Pak jde s hostitelem
+jako v Revitu prvek na hostitelské ploše: posun, otočení i změna výšky stolu ho vezmou s sebou a výšku mu dává
+plocha. Vyzkoušej ve scéně [Jednotný předmět](ukazka:predmet).
+
+- Nástroj **Předmět**: klik nad pracovní desku nebo stůl položí kus na plochu (náhled hlásí *Na ploše*).
+- V info boxu řádek **Uložení** řekne, na čem kus leží; **Uvolnit** ho odpojí – zůstane stát, kde je.
+- Posuneš-li kus mimo plochu, zůstane volně s upozorněním; stejně když hostitele smažeš nebo zmenšíš.
+
 ## Jak se kreslí
 
 - **Půdorys** ve třech podrobnostech: hrubá = obrys, střední = zjednodušená značka (sedák a opěradlo, deska se
@@ -64,7 +75,8 @@ boxu u typu klikni **Upravit značku…**.
 ## Pro AI
 
 Dotaz `item.templates` vypíše šablony s parametry, rozsahy a výchozími hodnotami; `item.list` typy a kusy;
-`item.symbol` platnou značku typu pro podrobnost. Příkazy `item.place`, `item.update`, `item.rotate90`
+`item.symbol` platnou značku typu pro podrobnost. Příkazy `item.place`, `item.update` (oba s `mount`: `{ kind: 'face', host?, side? }` = na ploše,
+`{ kind: 'slot', cabinetId, path? }` = v přihrádce, `{ kind: 'free' }` = volně), `item.rotate90`
 (otočit předměty a skříně o 90°), `item.delete`,
 `itemType.create`, `itemType.update`, `itemType.duplicate`, `itemType.delete`, `itemType.setSymbol`,
 `itemType.resetSymbol`.

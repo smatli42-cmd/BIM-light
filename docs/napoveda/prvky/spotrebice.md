@@ -71,6 +71,7 @@ podlaží, místnost a skříň s přihrádkou.
 ## Pro AI
 
 Dotaz `appliance.list` vypíše spotřebiče s nikou, skříní a hláškou niky; `item.templates` šablony. Příkazy
-`item.place` (s `host` do přihrádky; bez `path` vybere přihrádku sama), `item.update` (`host: null` uvolní),
+`item.place` (s `mount: { kind: 'slot', cabinetId }` do přihrádky; bez `path` vybere přihrádku sama),
+`item.update` (`mount: { kind: 'free' }` uvolní),
 `itemType.duplicate` (`itemIds` přepne kusy na kopii), `appliance.setType`, `appliance.library` (obecné typy
 60 cm) a `appliance.placeHood` (pomůcka: digestoř jednou nad varnou desku, bez vazby).

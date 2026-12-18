@@ -45,8 +45,8 @@ export function applianceKitchen(c: SampleContext) {
   c.run('cabinet.splitSpace', { cabinetId: oven, path: [], dir: 'rows' });
   c.run('cabinet.setSpaceSize', { cabinetId: oven, path: [0], size: 590 });
   c.run('cabinet.setSpace', { cabinetId: oven, path: [1], front: 'drawers', drawers: 1 });
-  c.run('item.place', { template: 'oven', host: { cabinetId: oven } });
-  c.run('item.place', { template: 'dishwasher', host: { cabinetId: dish, path: [] } });
+  c.run('item.place', { template: 'oven', mount: { kind: 'slot', cabinetId: oven } });
+  c.run('item.place', { template: 'dishwasher', mount: { kind: 'slot', cabinetId: dish, path: [] } });
   c.run('cabinet.setSpace', { cabinetId: hobBase, path: [], front: 'drawers', drawers: 3 });
   c.run('cabinet.setSpace', { cabinetId: drawers, path: [], front: 'drawers', drawers: 3 });
   const [worktop] = c.run('worktop.create', { cabinetIds: [oven, hobBase, dish, drawers] });
