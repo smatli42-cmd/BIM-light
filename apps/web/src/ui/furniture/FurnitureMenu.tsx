@@ -74,28 +74,27 @@ function Item({ s, i, done }: { s: Session; i: FurnitureItem; done: (id: Id | nu
 function Catalog({ s, q, done }: { s: Session; q: string; done: (id: Id | null) => void }) {
   return (
     <>
-      {furnitureCatalog(s.model, q)
-        .map((g) => (
-          <section key={g.kind} class="furniture-kind" data-testid={`furniture-kind-${g.kind}`}>
-            <MenuHead>{g.name}</MenuHead>
-            {!g.categories.length && <p class="muted">Zatím nic – přijde později.</p>}
-            {g.categories
-              .filter((c) => c.items.length || !q)
-              .map((c) => (
-                <div key={c.key} class="furniture-cat" data-testid={`furniture-cat-${c.key}`}>
-                  <span class="furniture-cat-name">{c.name}</span>
-                  {!c.items.length && (
-                    <p class="muted">Prázdná – skříň sem uložíš v editoru (Uložit do knihovny).</p>
-                  )}
-                  <ul>
-                    {c.items.map((i) => (
-                      <Item key={i.key} s={s} i={i} done={done} />
-                    ))}
-                  </ul>
-                </div>
-              ))}
-          </section>
-        ))}
+      {furnitureCatalog(s.model, q).map((g) => (
+        <section key={g.kind} class="furniture-kind" data-testid={`furniture-kind-${g.kind}`}>
+          <MenuHead>{g.name}</MenuHead>
+          {!g.categories.length && <p class="muted">Zatím nic – přijde později.</p>}
+          {g.categories
+            .filter((c) => c.items.length || !q)
+            .map((c) => (
+              <div key={c.key} class="furniture-cat" data-testid={`furniture-cat-${c.key}`}>
+                <span class="furniture-cat-name">{c.name}</span>
+                {!c.items.length && (
+                  <p class="muted">Prázdná – skříň sem uložíš v editoru (Uložit do knihovny).</p>
+                )}
+                <ul>
+                  {c.items.map((i) => (
+                    <Item key={i.key} s={s} i={i} done={done} />
+                  ))}
+                </ul>
+              </div>
+            ))}
+        </section>
+      ))}
     </>
   );
 }
