@@ -3,7 +3,7 @@
 // predmet J3): „Přidat“ čeká na klik do desky v půdorysu (item.place na desce), × předmět smaže (item.delete).
 // Logika je v jádře, panel jen volá příkazy.
 import {
-  itemsOnCabinet,
+  tableAccessories,
   TABLE_BASE_NAMES,
   TABLE_BASES,
   tableTop,
@@ -60,7 +60,7 @@ function Accessories({ s, c }: { s: Session; c: Cabinet }) {
     <div data-testid="table-accessories">
       <h3>Doplňky desky</h3>
       <ul class="table-acc">
-        {itemsOnCabinet(s.model, c.id).map((it) => {
+        {tableAccessories(s.model, c.id).map((it) => {
           const t = s.model.itemTypes[it.typeId];
           const p = { ...t?.params, ...it.params };
           const size = p.diameter !== undefined ? `ø ${p.diameter}` : `${p.width} × ${p.depth}`;

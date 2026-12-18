@@ -16,6 +16,10 @@ export const itemsOnCabinet = (m: Model, cabinetId: Id): Item[] =>
     return !!h && 'board' in h && h.board[0] === cabinetId;
   });
 
+/** Doplňky stolu / skříně: kování a el. přístroje na jejích dílcích (panel Doplňky desky, výpis kování). */
+export const tableAccessories = (m: Model, cabinetId: Id): Item[] =>
+  itemsOnCabinet(m, cabinetId).filter((it) => FITTING_CLASSES.has(it.ifcClass));
+
 export interface ItemFittingRow {
   readonly name: string;
   readonly kind: 'accessory';
@@ -27,9 +31,9 @@ export interface ItemFittingRow {
 export function itemFittingRows(m: Model | undefined, cabinetId: Id): ItemFittingRow[] {
   if (!m) return [];
   const rows = new Map<string, ItemFittingRow>();
-  for (const it of itemsOnCabinet(m, cabinetId)) {
+  for (const it of tableAccessories(m, cabinetId)) {
     const t = m.itemTypes[it.typeId];
-    if (!t || !FITTING_CLASSES.has(it.ifcClass)) continue;
+    if (!t) continue;
     const p = { ...t.params, ...it.params };
     const d = typeof p.diameter === 'number' ? p.diameter : undefined;
     const size = d !== undefined ? `ø ${d}` : `${p.width} × ${p.depth}`;

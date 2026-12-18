@@ -174,6 +174,9 @@ Výchozí commit `835b25d9` (J1 + J2). Návrh: etapa J3, kap. 3.2, 3.4, 4 ř. 4,
    v řezu A domu zmizela čárkovaná hrana lubu za zásuvkou. Pohledy stolu jsou beze změny.
 8. Testy J2 a spotřebičů měly dřez a varnou desku přes přední hranu desky o 80 mm; podle bodu 2 je to chyba,
    kusy v testech posunuté o 120–160 mm ke stěně (kontroly beze změny).
+9. Seznam Doplňky desky ukazuje jen kování a el. přístroje na stole (jako výpis kování) – tiskárna nebo lampa
+   na stole v něm není. Smazaný stůl nechá doplňky volně na místě s hláškou (J1 bod 5); kopie samotného stolu
+   doplňky nekopíruje, kopie stolu s doplňky je položí na kopii (Revit: prvky na ploše hostitele).
 
 ## Předávka J2
 

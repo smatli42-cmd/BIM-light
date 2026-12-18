@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Cabinet } from '../cabinet/types.ts';
 import { cabinetFittings } from '../cabinet/handles.ts';
 import { editorElementIds } from '../cabinet/editor-view.ts';
+import { tableAccessories } from '../cabinet/item-fittings.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 
 const query = <T>(f: Fixture, name: string, p: object): T => {
@@ -124,6 +125,23 @@ describe(`${N} – výřez v ploše`, () => {
     expect(faceOf(f.model.items[g]!)).toBeUndefined();
     expect(top().cutouts ?? []).toHaveLength(0);
   });
+
+  // Kontrola rozdílu J3: doplňky už nejsou součástí skříně – smazání a kopie stolu jdou přes uložení (J1 bod 5).
+  it(`${N} 4: smazaný stůl – doplňky zůstanou volně s hláškou; kopie stolu s doplňky leží na kopii`, () => {
+    const f = fixture();
+    const { id } = desk(f);
+    const g = put(f, 'grommet', 1400, 650);
+    f.run('selection.copy', { cabinetIds: [id], itemIds: [g], vectors: [{ x: 0, y: 2000, z: 0 }] });
+    const copy = Object.values(f.model.items).find((x) => x.id !== g)!;
+    const host = faceOf(copy)!.host as { board: [string, string] };
+    expect(host.board[0]).not.toBe(id);
+    const cTop = f.model.cabinets[host.board[0]]!.boards.find((b) => b.id === host.board[1])!;
+    expect(cTop.cutouts?.find((c) => c.source === copy.id)).toMatchObject({ x: 1400, y: 650 });
+    const r = f.editor.execute('selection.delete', { cabinetIds: [id] });
+    expect(r.ok && r.notes?.join(' ')).toMatch(/zůstal volně na místě/);
+    expect(faceOf(f.model.items[g]!)).toBeUndefined();
+    expect(f.model.items[g]!.point.x).toBeCloseTo(1400);
+  });
 });
 
 describe(`${N} – výpis, editor, AI`, () => {
@@ -145,6 +163,23 @@ describe(`${N} – výpis, editor, AI`, () => {
     expect(rows.map((r) => r.name)).toContain('Výklopný blok zásuvek 3× 230 V + 2× USB 420 × 130 mm');
     expect(rows.map((r) => r.name)).toContain('Zásuvka pod deskou 500 × 400 mm');
     expect(rows.some((r) => r.name.startsWith('Tiskárna'))).toBe(false);
+  });
+
+  it(`${N} 6: seznam Doplňky desky = kování a el. přístroje na stole (tiskárna ne); × smaže kus i výřez`, () => {
+    const f = fixture();
+    const { id, top } = desk(f);
+    const g = put(f, 'grommet', 1400, 650);
+    const pb = put(f, 'powerBlock', 800, 650);
+    f.run('item.place', {
+      template: 'printer',
+      storeyId: f.storeyId,
+      point: { x: 300, y: 400 },
+      mount: { kind: 'face' },
+    });
+    expect(tableAccessories(f.model, id).map((x) => x.id)).toEqual([g, pb]);
+    f.run('item.delete', { itemIds: [g] });
+    expect(tableAccessories(f.model, id).map((x) => x.id)).toEqual([pb]);
+    expect(top().cutouts?.map((c) => c.source)).toEqual([pb]);
   });
 
   it(`${N} 6: editor stolu kreslí kusy uložené na jeho dílcích`, () => {
