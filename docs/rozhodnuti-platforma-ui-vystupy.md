@@ -108,5 +108,7 @@ Podnět: Ardit Designer se uživateli 2026-11-29 v Chromu zasekl (nenačetl vzor
 - **[R] Zkratky + příkazový řádek jako v AutoCADu** (L, PL, O, TR, EX, CO, M…), i v modelu, kde to dává smysl. Realizace přes registr příkazů (základ 15) s AutoCAD aliasy.
 - Přichytávání, tracker a zadávání čísel stejné jako v modelu (základ 20). (já)
 - Na výkresovém listu se 2D výkres vkládá vedle pohledů z modelu – jeden projekt, jedno PDF, jedno razítko. (já)
-- **[R] Import: DXF** (upravitelná kresba) **a PDF jako podklad** (obrázek pod kresbu, např. staré výkresy). DWG ne (uzavřený formát). Export DXF.
+- **[R] Import: DXF** (upravitelná kresba) **a PDF jako podklad**: **vektory, kde jsou** (čáry, oblouky, texty a hladiny
+  z PDF jako 2D kresba podkladu, z níž AI staví prvky), **jinak obrázek** pod kresbu (sken, staré výkresy). Změna
+  na pokyn uživatele 2026-12-18 (dřív jen obrázek); návrh `navrh-pdf-podklad.md`. DWG ne (uzavřený formát). Export DXF.
 - Bonus (já): stejné 2D jádro i pro anotace v modelových pohledech (základ 22); 2D výkres/DXF lze vložit jako podklad pod model a obkreslit stěny (nebo nechat převést AI).
