@@ -343,6 +343,8 @@ Hranice P2b („atyp = výroba, šablona = zařízení“, P2b RC 9) platí dál
 - **„Uložit sestavu do knihovny“** uloží i předměty hostované na členech (s uložením vůči hostiteli), takže
   vložená sestava je přijde s průchodkou i blokem el. zásuvek.
 - Odhad A5 se nemění; A5 má začít **až po J3**, aby sestava nepracovala se starými doplňky stolu.
+- **Fronta po PS6 a A5 (pokyn 2026-12-18):** kuchyňská linka jako sestava v editoru nábytku; pak znovu
+  posoudit uložení kusů na pracovní desce (`docs/STAV-predmet.md`).
 
 ### 5.3 I2 doplňky, I3 / P4 zařizovací předměty, P5 import
 
@@ -380,7 +382,7 @@ a nejdou schovat přepínačem → jeden náhled `nahledy/predmet` po J3, uživa
 | **J5 Úchytky z modelu** | vestavěné šablony madlo, knoflík, lišta; pravidlo pole čel `{typeId, …}`; smazat kvádry úchytek v kódu | skříň s madly vypadá a vypisuje se jako dnes; jiné madlo = jiný typ | 1 den |
 | **J6 Do P2b PS2** | funkce + povolená uložení + díl výřez ve vlastní šabloně (5.1) | vlastní šablona AI „el. zásuvka do boku skříňky“ udělá výřez | +0,5 dne k PS2 |
 | J7 (později) | kování na dílci (`Cabinet.fittings`) jako předmět na ploše s řadou | – | 1 den |
-| **J8 Značky po pohledech, štafáž a zařizovací předměty** (po P2b PS4) | `planSymbols` → značka typu po směru (shora / zepředu / z boku) × podrobnost; pořadí zdrojů 3.5; vestavěná knihovna: postava muž / žena / dítě, strom, auto, ramínko, boty, umyvadlo, WC, vana; vrstva Doplňky | postava v půdorysu i pohledu siluetou, v Projektu skrytá; umyvadlo s výškou osy v pohledu; nahrazuje I2 ruční doplňky a P4 | 1–1,5 dne |
+| **J8 Značky po pohledech, štafáž a zařizovací předměty** (po P2b PS4) | `planSymbols` → značka typu po směru (shora / zepředu / z boku) × podrobnost; pořadí zdrojů 3.5; vestavěná knihovna: postava muž / žena / dítě, strom, auto, ramínko, boty, umyvadlo, WC, vana; vrstva Doplňky | postava v půdorysu i pohledu siluetou, v Projektu skrytá; umyvadlo s výškou osy v pohledu; nahrazuje I2 ruční doplňky a P4; **značka typu = blok účelu „Značka“ v okně Editoru 2D** (ED2), malý editor značek zanikne (pokyn 2026-12-18) | 1–1,5 dne |
 | P5 (později) | import GLB jako díl `mesh` | – | podle P5 |
 
 **Celkem J1–J5 ≈ 5–5,5 dne**, pak P2b PS2–PS8 jako dosud (+0,5 dne J6), J8 po PS4. Každá etapa: test, který starou
