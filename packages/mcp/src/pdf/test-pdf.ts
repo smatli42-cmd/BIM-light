@@ -25,7 +25,8 @@ export interface Shape {
   dash?: number[];
   fill?: boolean;
   path?: PathOp[];
-  text?: { str: string; at: Pt; size: number };
+  /** Text; angle = natočení ve stupních (výchozí 0). */
+  text?: { str: string; at: Pt; size: number; angle?: number };
 }
 
 const K = 4 / 3;
@@ -165,11 +166,12 @@ function shapeOps(s: Shape, font: { name: string; f: PDFFont }, op: Op): PDFOper
   const c = rgb(s.color);
   if (s.text) {
     const { str, at, size } = s.text;
+    const t = ((s.text.angle ?? 0) * Math.PI) / 180;
     return [
       op('rg', ...c),
       op('BT'),
       op('Tf', PDFName.of(font.name), size),
-      op('Tm', 1, 0, 0, 1, ...at),
+      op('Tm', Math.cos(t), Math.sin(t), -Math.sin(t), Math.cos(t), ...at),
       op('Tj', font.f.encodeText(str)),
       op('ET'),
     ];

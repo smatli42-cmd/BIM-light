@@ -1,4 +1,4 @@
-// Nástroje čtení výkresu PDF (navrh-pdf-podklad 5, etapa PM1): pdf_open, pdf_query, pdf_render. Jen čtou –
+// Nástroje čtení výkresu PDF (navrh-pdf-podklad 5, PM1–PM2): pdf_open, pdf_query, pdf_dims, pdf_render. Jen čtou –
 // model ani soubor nemění; běží v mostu (pdf.js je knihovna pro Node), čištění a oblasti počítá jádro
 // (ref-sheet). Bez přepínače ?flags= – jsou to nástroje mostu, ne funkce programu (Rozhodl Code 12).
 import {
@@ -7,11 +7,13 @@ import {
   refItemBox,
   RefQueryError,
   sheetSummary,
+  type RefFrame,
   type RefItemKind,
   type RefRect,
 } from '@bim-light/core';
 import { FileError } from '../files.ts';
 import { error, text, type McpResult } from '../result.ts';
+import { dimsTool, regionArg } from './dims-tool.ts';
 import { renderRegion } from './render.ts';
 import { Sheets, type OpenSheet } from './sheets.ts';
 
@@ -32,6 +34,7 @@ export async function pdfTool(
         `List ${String(args['sheet'])} není otevřený – nejdřív pdf_open s cestou k PDF.`,
       );
     if (name === 'pdf.query') return query(s, args);
+    if (name === 'pdf.dims') return dimsTool(s, args);
     if (name === 'pdf.render') return await render(s, args);
     return error('unknown-tool', `Nástroj ${name} neexistuje`);
   } catch (e) {
@@ -48,10 +51,23 @@ async function open(sheets: Sheets, args: Record<string, unknown>): Promise<McpR
     page,
     (args['clean'] ?? {}) as Record<string, never>,
   );
-  const summary = sheetSummary(s.sheet, s.regions);
+  const summary = sheetSummary(s.sheet, s.layout);
+  // Měřítko oblasti stručně (PM2): číslo, zdroj a souhrn kót; kóty samotné vrací pdf_dims.
+  const regions = summary.regions.map((r) => {
+    const d = s.dims.find((x) => x.region === r.id);
+    return d ? { ...r, scale: { scale: d.scale, source: d.source, summary: d.summary } } : r;
+  });
   return {
     content: [
-      text({ ok: true, sheet: s.id, page: s.page, pages: s.pages, producer: s.producer, ...summary }),
+      text({
+        ok: true,
+        sheet: s.id,
+        page: s.page,
+        pages: s.pages,
+        producer: s.producer,
+        ...summary,
+        regions,
+      }),
     ],
   };
 }
@@ -63,6 +79,7 @@ function query(s: OpenSheet, args: Record<string, unknown>): McpResult {
     ...(Array.isArray(args['colors']) ? { colors: args['colors'] as string[] } : {}),
     ...(Array.isArray(args['kinds']) ? { kinds: args['kinds'] as RefItemKind[] } : {}),
     ...(args['bbox'] !== undefined ? { bbox: args['bbox'] as RefRect } : {}),
+    ...(args['frame'] !== undefined ? { frame: args['frame'] as RefFrame } : {}),
     ...(typeof args['limit'] === 'number' ? { limit: args['limit'] } : {}),
     ...(typeof args['cursor'] === 'string' ? { cursor: args['cursor'] } : {}),
   });
@@ -70,12 +87,7 @@ function query(s: OpenSheet, args: Record<string, unknown>): McpResult {
 }
 
 async function render(s: OpenSheet, args: Record<string, unknown>): Promise<McpResult> {
-  const region =
-    typeof args['region'] === 'string' ? s.regions.find((r) => r.id === args['region']) : undefined;
-  if (args['region'] !== undefined && !region)
-    throw new RefQueryError(
-      `Oblast ${String(args['region'])} neexistuje, list má ${s.regions.map((r) => r.id).join(', ') || 'žádné oblasti'}.`,
-    );
+  const region = regionArg(s, args);
   const ids = new Set(Array.isArray(args['highlight']) ? (args['highlight'] as number[]) : []);
   const highlight = s.sheet.items.filter((it) => ids.has(it.id)).map(refItemBox);
   const rect = region?.rect ?? (args['bbox'] === undefined ? undefined : checkRect(args['bbox']));

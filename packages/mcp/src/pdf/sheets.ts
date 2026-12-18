@@ -4,7 +4,16 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
-import { cleanSheet, findRegions, type CleanOptions, type RefRegion, type RefSheet } from '@bim-light/core';
+import {
+  cleanSheet,
+  sheetDims,
+  sheetLayout,
+  type CleanOptions,
+  type RefLayout,
+  type RefRegion,
+  type RefScaleReport,
+  type RefSheet,
+} from '@bim-light/core';
 import { FileError } from '../files.ts';
 import { openPdf, readLayers, readPage, type PdfDoc } from './read.ts';
 
@@ -18,7 +27,11 @@ export interface OpenSheet {
   producer: string | null;
   doc: PdfDoc;
   sheet: RefSheet;
-  regions: RefRegion[];
+  regions: readonly RefRegion[];
+  /** Oblasti a texty listu mimo oblasti (titul listu). */
+  layout: RefLayout;
+  /** Kóty a měřítko každé oblasti s pohledem (PM2), spočtené jednou při otevření. */
+  dims: readonly RefScaleReport[];
 }
 
 /** Id listu z otisku souboru a voleb (sha1, prvních 10 znaků). */
@@ -84,7 +97,20 @@ export class Sheets {
     const meta = (await doc.getMetadata().catch(() => null))?.info as
       { Producer?: string; Creator?: string } | undefined;
     const producer = meta?.Producer ?? meta?.Creator ?? null;
-    return { id, path, page, pages: doc.numPages, producer, doc, sheet, regions: findRegions(sheet) };
+    const layout = sheetLayout(sheet);
+    const dims = sheetDims(sheet, layout);
+    return {
+      id,
+      path,
+      page,
+      pages: doc.numPages,
+      producer,
+      doc,
+      sheet,
+      regions: layout.regions,
+      layout,
+      dims,
+    };
   }
 
   private keep(entry: OpenSheet): void {
