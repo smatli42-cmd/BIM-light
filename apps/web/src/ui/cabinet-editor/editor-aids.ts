@@ -1,6 +1,7 @@
 // Pomůcky velkého pohledu editoru skříně (standard-rucni-kresleni RK2): obrysy výřezů dílců v rovině výkresu,
 // náhled vkládaného výřezu, značka a popisek přichycení, vodítka a rozepsané číslo běžícího tahu.
 import {
+  aidCutouts,
   boardPlaneMap,
   boardPlaneView,
   cutoutPolygon,
@@ -29,7 +30,7 @@ function ring(ctx: CanvasRenderingContext2D, v: Viewport, pts: readonly { x: num
   ctx.stroke();
 }
 
-/** Výřezy dílců, které v tomto pohledu leží v rovině výkresu (dílec v pohledu výřez zatím nekreslí). */
+/** Ruční výřezy dílců v rovině výkresu (výřez doplňku kreslí doplněk sám, aidCutouts). */
 function paintCutouts(
   ctx: CanvasRenderingContext2D,
   v: Viewport,
@@ -40,9 +41,10 @@ function paintCutouts(
   ctx.strokeStyle = AUX;
   ctx.lineWidth = 1.25;
   for (const b of c.boards) {
-    if (boardPlaneView(b) !== kind || !b.cutouts?.length) continue;
+    const cuts = aidCutouts(b);
+    if (boardPlaneView(b) !== kind || !cuts.length) continue;
     const map = boardPlaneMap(m, c, b);
-    for (const cut of b.cutouts)
+    for (const cut of cuts)
       ring(
         ctx,
         v,

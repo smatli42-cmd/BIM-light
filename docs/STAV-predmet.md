@@ -177,6 +177,12 @@ Výchozí commit `835b25d9` (J1 + J2). Návrh: etapa J3, kap. 3.2, 3.4, 4 ř. 4,
 9. Seznam Doplňky desky ukazuje jen kování a el. přístroje na stole (jako výpis kování) – tiskárna nebo lampa
    na stole v něm není. Smazaný stůl nechá doplňky volně na místě s hláškou (J1 bod 5); kopie samotného stolu
    doplňky nekopíruje, kopie stolu s doplňky je položí na kopii (Revit: prvky na ploše hostitele).
+10. Připomínka 2026-12-18: doplňky ve 3D jako šedá tělesa (průchodka plochým kruhovým víčkem bez límce,
+   blok a žlab skříní); editor stolu 3D bere i kusy na desce. Podnož a luby pod deskou v půdorysu skrytou
+   čarou `cabinet.hidden` (zakrývá je deska); svislá noha v půdorysu průřezem 40 × 40. Modrý obrys průchodky
+   a bloku byl pomocný obrys výřezu v editoru, ne výběr – výřez doplňku obtahuje doplněk sám (černě).
+   Ukázková zásuvka posunuta za přední lub (v 300); kontrola kolize kusu pod deskou s podnoží jde jako
+   samostatná věc později.
 
 ## Předávka J2
 

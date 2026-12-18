@@ -1,7 +1,7 @@
 // Připomínka uživatele 2026-12-18 k náhledu J3 (ukázka atyp-stoly): „ve 3D nejsou vidět žádné doplňky,
 // v půdorysu nejsou vidět všechny čáry podnože a kovové konstrukce a k tomu nejsou čárkované“.
 import { describe, expect, it } from 'vitest';
-import { editorItems, drawCabinetEditorView } from '../cabinet/editor-view.ts';
+import { aidCutouts, editorItems, drawCabinetEditorView } from '../cabinet/editor-view.ts';
 import { cabinetSolids, cabinetTriangles } from '../cabinet/solids.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import type { Vec3 } from '../covering/frame.ts';
@@ -114,5 +114,15 @@ describe(`${P} – půdorys editoru stolu`, () => {
       ) / 2;
     const legs = parts.filter((p) => /p[1-4]:/.test(p.source.role ?? ''));
     for (const l of legs) expect(l.kind === 'line' && area(l.points)).toBeCloseTo(1600, 0);
+  });
+
+  it(`${P} 6: modrá pomůcka editoru obtahuje jen ruční výřezy – výřez doplňku kreslí doplněk (černě)`, () => {
+    const { c } = scene();
+    const top = c.boards.find((b) => b.gen === 'table:top')!;
+    expect(top.cutouts?.filter((x) => x.source)).toHaveLength(2);
+    expect(aidCutouts(top)).toEqual([]);
+    const { source: _, ...hand } = top.cutouts![0]!;
+    const manual = { ...top, cutouts: [...(top.cutouts ?? []), { ...hand, id: 'v9' }] };
+    expect(aidCutouts(manual).map((x) => x.id)).toEqual(['v9']);
   });
 });
