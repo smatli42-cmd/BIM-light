@@ -1,6 +1,7 @@
 # STAV – P2b vlastní parametrické šablony nábytku
 
 Návrh: `docs/navrh-p2b-sablony.md` (pojetí z `docs/navrh-volny-nabytek.md` 4.10, uživatel 2026-12-12).
+Jednotný předmět (model + uložení + funkce, ke schválení, mění PS2–PS8): `docs/navrh-jednotny-predmet.md`.
 
 ## Stav
 

@@ -3,6 +3,7 @@
 Stav: **návrh ke schválení** (2026-12-18). Jen dokument, žádný kód. Pojetí rozhodnuté v
 `docs/navrh-volny-nabytek.md` kap. 4.10 (uživatel 2026-12-12) zde rozpracováno do dat, příkazů a etap.
 Stav práce: `docs/STAV-p2b.md`.
+Jednotný předmět (model + uložení + funkce, mění PS2–PS8): `docs/navrh-jednotny-predmet.md`.
 
 ## 0. Zadání a jedna věta
 
