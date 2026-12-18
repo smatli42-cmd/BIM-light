@@ -5,8 +5,9 @@
 // přes boky, korpus stojí za zónou kolejí. Křídlo = dílec s klíčem `slide:<i>` (deska čel, nebo zrcadlo /
 // sklo v hliníkovém rámu – rám je kování). Kování do výpisu: kolejnice, vozíky, vodítka, rámy.
 import type { Ctx } from './corpus.ts';
+import { roleThickness } from './roles.ts';
 import type { Gen } from './spaces.ts';
-import type { BoardRole, CabinetSpace, CorpusParams, SlidingDoors, SpaceNode } from './types.ts';
+import type { BoardRole, Cabinet, CabinetSpace, CorpusParams, SlidingDoors, SpaceNode } from './types.ts';
 
 export const SLIDING_DEFAULTS: SlidingDoors = {
   leaves: 2,
@@ -36,7 +37,8 @@ export const wingIndex = (b: { readonly gen?: string | undefined }) => Number(b.
 /** Rozteč kolejí: tloušťka čela + vůle. */
 export const trackPitch = (thick: number) => thick + TRACK_CLEAR;
 /** Hloubka zóny kolejí od čela skříně (mm). */
-export const slideZone = (sl: SlidingDoors, thick: number) => 2 * TRACK_MARGIN + sl.tracks * trackPitch(thick);
+export const slideZone = (sl: SlidingDoors, thick: number) =>
+  2 * TRACK_MARGIN + sl.tracks * trackPitch(thick);
 /** Kolej křídla (0 = zadní): křídla střídají koleje zleva, prostřední ze tří je vpředu. */
 export const wingTrack = (sl: SlidingDoors, i: number) => i % sl.tracks;
 /** Osa koleje k (lokální y od čela skříně, 0 = zadní kolej). */
@@ -56,7 +58,8 @@ export function slideOpening(p: CorpusParams, s: number, sl: SlidingDoors) {
 }
 
 /** Šířka křídla: (šířka otvoru + (n − 1) · překryv) / n. */
-export const wingWidth = (open: number, sl: SlidingDoors) => (open + (sl.leaves - 1) * sl.overlap) / sl.leaves;
+export const wingWidth = (open: number, sl: SlidingDoors) =>
+  (open + (sl.leaves - 1) * sl.overlap) / sl.leaves;
 
 const FILL_NAME: Record<SlidingDoors['fill'], string> = {
   board: '',
@@ -70,6 +73,8 @@ export function slidingWings(base: Ctx, sl: SlidingDoors): Gen[] {
   const o = slideOpening(p, t('carcass'), sl);
   const w = wingWidth(o.width, sl);
   const thick = t('door');
+  // Pojistka: vadné rozměry (skříň zmenšená mimo příkaz) nedají křídla s nulovou nebo zápornou délkou.
+  if (w <= 0 || o.height <= 0) return [];
   const role: BoardRole = sl.fill === 'board' ? 'door' : sl.fill;
   const tw = t(role);
   return Array.from({ length: sl.leaves }, (_, i) => ({
@@ -97,12 +102,19 @@ export function behindSliding(n: SpaceNode): SpaceNode {
 }
 
 /** Proč posuvné dveře do skříně nejdou; null = v pořádku. */
-export function slidingProblem(p: CorpusParams, t: (r: BoardRole) => number, sl: SlidingDoors): string | null {
+export function slidingProblem(
+  p: CorpusParams,
+  t: (r: BoardRole) => number,
+  sl: SlidingDoors,
+): string | null {
   if (!Number.isInteger(sl.leaves) || sl.leaves < MIN_LEAVES || sl.leaves > MAX_LEAVES)
     return `Počet křídel ${sl.leaves} – posuvné dveře mají ${MIN_LEAVES} až ${MAX_LEAVES} křídel`;
+  if (sl.tracks > sl.leaves)
+    return `Kolejí ${sl.tracks} je víc než křídel ${sl.leaves} – kolej by zůstala prázdná`;
   const o = slideOpening(p, t('carcass'), sl);
   const w = wingWidth(o.width, sl);
-  if (sl.overlap >= w / 2) return `Překryv ${sl.overlap} mm je moc velký na křídlo široké ${Math.round(w)} mm`;
+  if (sl.overlap >= w / 2)
+    return `Překryv ${sl.overlap} mm je moc velký na křídlo široké ${Math.round(w)} mm`;
   if (w < MIN_WING) return `Křídlo by mělo ${Math.round(w)} mm – nejužší posuvné křídlo je ${MIN_WING} mm`;
   if (o.height < MIN_WING) return `Na posuvné dveře chybí výška (křídlo ${Math.round(o.height)} mm)`;
   const zone = slideZone(sl, t('door'));
@@ -110,3 +122,7 @@ export function slidingProblem(p: CorpusParams, t: (r: BoardRole) => number, sl:
     return `Hloubka ${p.depth} mm nestačí: zóna kolejí ${zone} mm, za ní aspoň 100 mm vnitřku`;
   return null;
 }
+
+/** Kontrola posuvných dveří skříně po změně korpusu (rozměry, šablona); bez posuvných dveří null. */
+export const cabinetSlidingProblem = (c: Pick<Cabinet, 'corpus' | 'roles' | 'sliding'>): string | null =>
+  c.sliding && c.corpus ? slidingProblem(c.corpus, (r) => roleThickness(c.roles, r), c.sliding) : null;

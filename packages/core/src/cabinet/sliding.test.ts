@@ -18,7 +18,10 @@ function scene(sliding: Record<string, unknown> = {}) {
   const cid = id as string;
   f.run('cabinet.setSliding', { cabinetId: cid, sliding });
   const c = () => f.model.cabinets[cid] as Cabinet;
-  const wings = () => c().boards.filter(isSlideWing).sort((a, b) => wingIndex(a) - wingIndex(b));
+  const wings = () =>
+    c()
+      .boards.filter(isSlideWing)
+      .sort((a, b) => wingIndex(a) - wingIndex(b));
   return { f, id: cid, c, wings };
 }
 
@@ -78,5 +81,14 @@ describe(`${P}`, () => {
     const { f, id } = scene();
     f.run('cabinet.setCorpus', { cabinetId: id, width: 1000 });
     expect(() => f.run('cabinet.setSliding', { cabinetId: id, sliding: { leaves: 6 } })).toThrow(/křídl/);
+  });
+  it(`${P}: zmenšení skříně s posuvnými dveřmi pod nejužší křídlo příkaz odmítne`, () => {
+    const { f, id, wings } = scene({ leaves: 4 });
+    expect(() => f.run('cabinet.setCorpus', { cabinetId: id, width: 900 })).toThrow(/křídl/);
+    expect(wings().every((b) => b.length >= 300)).toBe(true);
+  });
+  it(`${P}: víc kolejí než křídel příkaz odmítne (zadní kolej by zůstala prázdná)`, () => {
+    const { f, id } = scene();
+    expect(() => f.run('cabinet.setSliding', { cabinetId: id, sliding: { tracks: 3 } })).toThrow(/kolej/);
   });
 });

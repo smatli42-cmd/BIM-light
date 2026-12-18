@@ -22,7 +22,8 @@ výpis kování. Formát dat `Cabinet.sliding` (SCHEMA 123 → 124), proto náhl
 ### Rozhodl Code (k potvrzení)
 
 1. Výchozí montáž *mezi boky* (vložené), 2 koleje (lze 3), 2 – 6 křídel stejné šířky, překryv 30 mm; křídlo
-   užší než 300 mm program odmítne.
+   užší než 300 mm program odmítne, i když skříň potom zmenšíte (šířka, výška, hloubka, šablona); kolejí nejvýš
+   tolik, kolik je křídel.
 2. Rozměry podle běžného kování šatních skříní: hloubka koleje 12 + 5 mm okraj na každou kolej (2 koleje
    = 70 mm zóna před policemi), odpočet výšky křídla 10 mm dole (vozík) a 30 mm nahoře (vodítko).
 3. Křídla střídají koleje od zadní (0 = zadní); u lichého počtu jsou krajní vzadu a prostřední vpředu.

@@ -1,6 +1,7 @@
 // Skříň ze šablony (navrh-editor-skrine 2.6, E3): rozměry, sokl a přihrádky šablony na existující skříni
 // (poloha a natočení zůstanou). Jeden krok Zpět; ruční a zamčené dílce zůstanou jako u cabinet.setCorpus.
 import { CABINET_TEMPLATES, cabinetTemplate, templateCorpus } from '../../cabinet/templates.ts';
+import { cabinetSlidingProblem } from '../../cabinet/sliding.ts';
 import { rebuildCabinet, spacesProblem } from '../../cabinet/spaces.ts';
 import type { Id } from '../../ids/index.ts';
 import { S } from '../schema.ts';
@@ -63,7 +64,7 @@ export const cabinetFromTemplate = defineCommand<{ cabinetId: Id; template: stri
     if (t.parts) return fromParts(model, c, t, ctx.newId);
     const corpus = templateCorpus(t);
     checkCorpus(corpus, c.roles);
-    const why = spacesProblem(corpus, t.spaces, c.roles);
+    const why = spacesProblem(corpus, t.spaces, c.roles) ?? cabinetSlidingProblem({ ...c, corpus });
     if (why) fail('invalid', why);
     // Nová šablona = nové dílce: výřezy vygenerovaných dílců (sifon staré šablony) nezůstanou, ruční dílce ano.
     const boards = c.boards.map((b) => (b.gen ? (({ cutouts: _, ...x }) => x)(b) : b));

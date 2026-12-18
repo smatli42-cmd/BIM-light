@@ -4,6 +4,7 @@
 import { ROLE_DEFAULTS } from '../../cabinet/roles.ts';
 import { rebuildTable } from '../../cabinet/table-build.ts';
 import { tableProblem } from '../../cabinet/table.ts';
+import { cabinetSlidingProblem } from '../../cabinet/sliding.ts';
 import { rebuildCabinet, spacesFromCorpus, spacesProblem } from '../../cabinet/spaces.ts';
 import type { BoardRole, Cabinet } from '../../cabinet/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
@@ -118,7 +119,9 @@ export const cabinetSetCorpus = defineCommand<SetCorpus>({
     const reset = differs('shelves') || differs('doors') || differs('hinge');
     const spaces = reset || !c.spaces ? spacesFromCorpus(corpus) : c.spaces;
     const why =
-      spacesProblem(corpus, spaces, c.roles) ?? (c.fronts ? facesProblem({ ...c, corpus }, c.fronts) : null);
+      spacesProblem(corpus, spaces, c.roles) ??
+      (c.fronts ? facesProblem({ ...c, corpus }, c.fronts) : null) ??
+      cabinetSlidingProblem({ ...c, corpus });
     if (why) fail('invalid', why);
     // Stará tloušťka desek pro zamčené dílce (follow.ts – police drží vazbu k boku).
     const next = putCabinet(model, rebuildCabinet(c, corpus, spaces, was.roles));
