@@ -180,3 +180,10 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
 | R5-1 | nízký | B | Karta prvku (`ui/hover-avoid.ts` `selectionAvoid`) se vyhýbá jen vybraným stěnám; okna, dveře, desky a kóty ve výběru zatím ne. Test chybí (Rozhodl Code R5). |
+
+## Posuvné dveře skříně (kontrola rozdílu 2026-12-18)
+
+| ID | Dopad | Kat. | Co a kde |
+|---|---|---|---|
+| PD-1 | nízký | B | Bez přepínače `posuvne-dvere` je panel posuvných dveří skrytý, takže skříň, která je už má (z ukázky nebo od AI), v UI nejde vrátit na dvířka (`ui/cabinet-panel/sliding.tsx`). Zmizí se zapnutím přepínače. |
+| PD-2 | nízký | D | Šipka posunu v pohledu ze zadní strany nebo při opačném směru řezu: směr hrotu po zrcadlení pohledu není otestovaný, test hlídá jen pohled zepředu (`cabinet/section.ts`, `sliding-draw.test.ts`). |
