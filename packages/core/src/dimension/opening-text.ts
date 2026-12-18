@@ -3,7 +3,7 @@
 // čarou ukazuje, řídí styl – položky katalogu kresby (style/parts.ts, základ 27; Rozhodl Code okna 20–23).
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { openingLevels } from '../opening/geometry.ts';
+import { openingLevels, sillAboveStorey } from '../opening/geometry.ts';
 import type { Opening } from '../opening/types.ts';
 import { DEFAULT_DIMENSION_FORMAT, type DimensionFormat } from '../style/dimension-settings.ts';
 import { partVisible } from '../style/parts.ts';
@@ -55,8 +55,7 @@ export const openingClearHeight = (model: Model, o: Opening): number =>
 
 /** Parapet od úrovně podlaží (čistá podlaha = ±0 podlaží, ČSN 01 3420). */
 export function openingSillHeight(model: Model, o: Opening): number {
-  const bottom = openingLevels(model, o, getWall(model, o.hostId)).bottom;
-  return bottom - (model.storeys[o.storeyId]?.elevation ?? 0);
+  return sillAboveStorey(model, o, getWall(model, o.hostId));
 }
 
 /**

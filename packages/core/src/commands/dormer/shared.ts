@@ -5,6 +5,7 @@ import { dormerPart } from '../../dormer/generate.ts';
 import { DORMER_LIMITS, type Dormer, type DormerSettings } from '../../dormer/types.ts';
 import { wallTypeThickness } from '../../dormer/geometry.ts';
 import { pathLength } from '../../geometry/index.ts';
+import { wallBaseLift } from '../../opening/geometry.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { CommandFailure, fail, type CommandContext } from '../types.ts';
 import { windowPlace } from '../window/fill.ts';
@@ -77,7 +78,11 @@ export function placeWindows(
         ? { typeId: w.typeId }
         : { template: w.template ?? (facade ? 'okno-francouzske' : 'okno-2k') };
       const width = resolveType(model, type, ctx.newId).type.width;
-      const r = windowPlace.run(model, { wallId: front.id, ...type, offset: center - width / 2, sill }, ctx);
+      const r = windowPlace.run(
+        model,
+        { wallId: front.id, ...type, offset: center - width / 2, sill: sill + wallBaseLift(model, front) },
+        ctx,
+      );
       model = r.model;
       ids.push(...(r.created ?? []));
     } catch (e) {

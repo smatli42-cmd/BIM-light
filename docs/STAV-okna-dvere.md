@@ -389,6 +389,9 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     krytinou viditelné jen 50 mm kolem rámu (`roof.flashingWidth`), zbytek je pod krytinou.
 51. Chyba od uživatele 2026-12-18 (kóty oken): řada 600 / 800 mm vedla v 1 : 100 přes kroužek popisky, výška
     (parapet) ležela v něm. Okótovat otvory i celou stěnu s pohledem dávají řadu za kroužek (`tag-clear.ts`).
+52. Parapet se navenek měří od úrovně podlaží (Sill Height v Revitu) – kóta, info box, karta, příkazy
+    a dotazy. Uloží se dál od spodku stěny; převod `sillAboveStorey` / `storedSill`. Parapet vikýře zůstává
+    od spodku čela.
 
 ## Další krok (čeká na uživatele)
 

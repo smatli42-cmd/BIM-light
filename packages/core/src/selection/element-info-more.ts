@@ -8,7 +8,7 @@ import { BEAM_ROLE_NAMES, type BeamRole } from '../beam/types.ts';
 import { electroHeight, electroTypeOf } from '../electro/place.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { openingLevels } from '../opening/geometry.ts';
+import { openingLevels, sillAboveStorey } from '../opening/geometry.ts';
 import type { Opening } from '../opening/types.ts';
 import { polygonArea } from '../slab/geometry.ts';
 import { layerForCategory } from '../view/effective.ts';
@@ -100,7 +100,7 @@ export function windowInfo(m: Model, o: Opening): WindowInfo | null {
     typeName: t.name,
     width: o.width,
     height: o.height,
-    sill: o.sill,
+    sill: r1(sillAboveStorey(m, o, host)),
     bottom: r1(openingLevels(m, o, host).bottom),
     frameWidth: r1(frame.width),
     frameHeight: r1(frame.height),

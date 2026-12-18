@@ -45,9 +45,8 @@ export const elementSetEdgeLevel = defineCommand<{ elementId: Id; edge: Edge; z:
       return fail('invalid', (e as Error).message);
     }
     if (call.command === 'opening.update') {
-      const { sill, height } = call.params as { sill: number; height: number };
+      const { height } = call.params as { height: number };
       if (height <= 0) fail('invalid', 'Horní hrana otvoru musí být nad spodní');
-      if (sill < 0) fail('invalid', 'Parapet nemůže být pod spodkem stěny');
     }
     const run = RUNNERS[call.command] as CommandDef<never>['run'];
     return run(model, call.params as never, ctx);

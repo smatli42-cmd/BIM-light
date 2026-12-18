@@ -2,7 +2,7 @@
 // a upozornění (otvor těsně u rohu).
 import { S } from '../commands/schema.ts';
 import type { Model } from '../model/types.ts';
-import { openingLevels } from '../opening/geometry.ts';
+import { openingLevels, sillAboveStorey } from '../opening/geometry.ts';
 import { openingPlanCut } from '../opening/plan-cut.ts';
 import type { Opening } from '../opening/types.ts';
 import { openingName } from '../opening/name.ts';
@@ -39,7 +39,7 @@ function summary(m: Model, o: Opening, cutPlane: number) {
     offset: r1(o.offset),
     width: o.width,
     height: o.height,
-    sill: o.sill,
+    sill: r1(sillAboveStorey(m, o, host)),
     ...(o.kind === 'niche' ? { depth: o.depth, side: o.side } : {}),
     // Podlaha v otvoru až k podlaze (split / ref / opp / none).
     ...(o.kind === 'through' && o.sill <= 1 ? { floorSplit: o.floorSplit ?? 'split' } : {}),

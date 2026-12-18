@@ -5,7 +5,7 @@ import { pathLength, pointAt, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { storeyStack } from '../model/storeys.ts';
 import type { Model, Storey } from '../model/types.ts';
-import { openingLevels } from '../opening/geometry.ts';
+import { openingLevels, sillAboveStorey } from '../opening/geometry.ts';
 import { openingName } from '../opening/name.ts';
 import { allRoomGeometry } from '../room/queries.ts';
 import { slabLevels } from '../slab/geometry.ts';
@@ -127,7 +127,7 @@ function openingsIn(m: Model, wallIds: ReadonlySet<Id>, box: Box) {
           center: pt(center),
           width: o.width,
           height: o.height,
-          sill: o.sill,
+          sill: r1(sillAboveStorey(m, o, host)),
           bottom: r1(lv.bottom),
           top: r1(lv.top),
         },

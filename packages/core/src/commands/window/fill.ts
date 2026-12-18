@@ -10,6 +10,7 @@ import type { Opening, OpeningSide } from '../../opening/types.ts';
 import { allWalls, wallSection } from '../../wall/queries.ts';
 import type { Wall } from '../../wall/types.ts';
 import type { OpeningFill, WindowType } from '../../window/types.ts';
+import { storedSill } from '../../opening/geometry.ts';
 import { wallOf } from '../lookup.ts';
 import { assertOpenings, OPENING_IDS, openingOf } from '../opening/shared.ts';
 import { S } from '../schema.ts';
@@ -82,7 +83,7 @@ export const windowPlace = defineCommand<PlaceParams>({
       ...FILL_PROPS,
       offset: S.number('mm od začátku stěny'),
       center: S.point,
-      sill: S.number('parapet nad spodkem stěny (mm)', { minimum: 0 }),
+      sill: S.number('parapet: spodní hrana nad úrovní podlaží (mm)'),
       status: S.enumOf(STATUSES, 'stav'),
     },
     ['wallId'],
@@ -114,7 +115,7 @@ export const windowPlace = defineCommand<PlaceParams>({
       offset,
       width: t.width,
       height: t.height,
-      sill: p.sill ?? t.sill,
+      sill: storedSill(model, wall, p.sill ?? t.sill),
       kind: 'through',
       depth: 150,
       side: 'ref',

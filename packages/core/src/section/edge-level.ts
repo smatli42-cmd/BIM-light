@@ -138,11 +138,10 @@ export function edgeCall(m: Model, id: Id, edge: Edge, z: number): EdgeCall {
   const o = m.openings[t.id];
   if (!o) throw new Error(`Otvor ${t.id} neexistuje`);
   const lv = openingLevels(m, o, t.host);
-  const base = lv.bottom - o.sill;
   const bottom = edge === 'bottom' ? z : lv.bottom;
   const top = edge === 'top' ? z : lv.top;
   return {
     command: 'opening.update',
-    params: { openingIds: [id], sill: bottom - base, height: top - bottom },
+    params: { openingIds: [id], sill: bottom - elevation(m, o.storeyId), height: top - bottom },
   };
 }

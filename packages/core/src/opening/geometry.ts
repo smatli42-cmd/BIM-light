@@ -29,3 +29,20 @@ export type CutRelation = 'cut' | 'above' | 'below';
 
 /** Délka referenční čáry hostitele. */
 export const hostLength = (wall: Wall): number => pathLength(wall.path);
+
+/** O kolik leží spodek stěny nad úrovní jejího podlaží (odsazení spodku, mm). */
+export function wallBaseLift(model: Model, wall: Wall): number {
+  return resolveHeight(model, wall.height).bottom - (model.storeys[wall.storeyId]?.elevation ?? 0);
+}
+
+/**
+ * Parapet od úrovně podlaží jako Sill Height v Revitu (Rozhodl Code okna 52). Uložený `sill` se měří od spodku
+ * stěny; navenek (příkazy, dotazy, info box) se ukazuje a zadává tento údaj.
+ */
+export function sillAboveStorey(model: Model, o: Opening, host: Wall): number {
+  return openingLevels(model, o, host).bottom - (model.storeys[o.storeyId]?.elevation ?? 0);
+}
+
+/** Uložený parapet (od spodku stěny) z parapetu zadaného od úrovně podlaží. */
+export const storedSill = (model: Model, host: Wall, fromStorey: number): number =>
+  fromStorey - wallBaseLift(model, host);

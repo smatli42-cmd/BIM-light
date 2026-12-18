@@ -58,7 +58,7 @@ const UPDATE_PROPS: Record<string, JsonSchema> = {
   width: S.number('šířka stavebního otvoru (mm)', { exclusiveMinimum: 0 }),
   height: S.number('výška stavebního otvoru (mm)', { exclusiveMinimum: 0 }),
   joint: num('připojovací spára (mm)'),
-  sill: num('výchozí parapet nových instancí (mm)'),
+  sill: num('výchozí parapet nových instancí od úrovně podlaží (mm)'),
   shape: S.object(
     {
       kind: S.enumOf(SHAPE_KINDS, 'tvar horní hrany'),

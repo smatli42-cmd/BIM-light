@@ -8,7 +8,7 @@ import { findWall } from '../wall/queries.ts';
 import { pathLength } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { openingLevels } from '../opening/geometry.ts';
+import { openingLevels, sillAboveStorey } from '../opening/geometry.ts';
 import { layerForCategory } from '../view/effective.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import { getWall, wallSection } from '../wall/queries.ts';
@@ -217,7 +217,7 @@ function baseInfo(m: Model, id: Id) {
       name: openingName(m, o),
       width: o.width,
       height: o.height,
-      sill: o.sill,
+      sill: r1(sillAboveStorey(m, o, host)),
       bottom: r1(openingLevels(m, o, host).bottom),
       hostTypeName: m.wallTypes[host.typeId]?.name ?? '',
       layerName: layerForCategory(m.display, 'opening')?.name ?? '',

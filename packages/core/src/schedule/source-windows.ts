@@ -2,6 +2,7 @@
 // (otvor s výplní), i střešní okno (source-roof-windows.ts). Výpis oken a dveří = tento zdroj seskupený
 // podle značky typu.
 import type { Model } from '../model/types.ts';
+import { openingSillHeight } from '../dimension/opening-text.ts';
 import type { Opening } from '../opening/types.ts';
 import { hardwareText } from '../window/hardware.ts';
 import { frameSize, handOf, KIND_NAMES, operationText, SHAPE_NAMES } from '../window/describe.ts';
@@ -80,7 +81,7 @@ function wallRows(m: Model, def: ScheduleDef) {
       frame: `${Math.round(fr.width)} × ${Math.round(fr.height)}`,
       width: o.width,
       height: o.height,
-      sill: o.sill,
+      sill: Math.round(openingSillHeight(m, o) * 10) / 10,
       shape: SHAPE_NAMES[t.shape.kind],
       operation: operationText(t),
       hand: handOf(t, fill),

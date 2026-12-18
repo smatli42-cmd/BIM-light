@@ -7,6 +7,7 @@ import { putOpenings } from '../../model/update.ts';
 import { lengthAt } from '../../opening/along.ts';
 import { JAMB_MODES, type JambMode } from '../../opening/jamb-map.ts';
 import { DEFAULT_OPENING, type Opening, type OpeningKind, type OpeningSide } from '../../opening/types.ts';
+import { storedSill } from '../../opening/geometry.ts';
 import { wallOf } from '../lookup.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -27,7 +28,7 @@ export interface OpeningSize {
 export const OPENING_SIZE_PROPS: Record<string, JsonSchema> = {
   width: S.number('šířka otvoru (mm)', { exclusiveMinimum: 0 }),
   height: S.number('výška otvoru (mm)', { exclusiveMinimum: 0 }),
-  sill: S.number('parapet: spodní hrana nad spodkem stěny (mm)', { minimum: 0 }),
+  sill: S.number('parapet: spodní hrana nad úrovní podlaží (mm, jako Sill Height)'),
   kind: S.enumOf(['through', 'niche'], 'průchozí otvor, nebo nika'),
   depth: S.number('hloubka niky od líce (mm)', { exclusiveMinimum: 0 }),
   side: S.enumOf(['ref', 'opp'], 'strana niky: referenční, nebo protilehlý líc'),
@@ -76,7 +77,7 @@ export const openingCreate = defineCommand<OpeningCreateParams>({
       offset,
       width,
       height: p.height ?? DEFAULT_OPENING.height,
-      sill: p.sill ?? DEFAULT_OPENING.sill,
+      sill: storedSill(model, wall, p.sill ?? DEFAULT_OPENING.sill),
       kind: p.kind ?? 'through',
       depth: p.depth ?? DEFAULT_OPENING.depth,
       side: p.side ?? 'ref',

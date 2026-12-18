@@ -6,6 +6,7 @@ import { putOpenings } from '../../model/update.ts';
 import { stationAt } from '../../opening/along.ts';
 import { hostAt } from '../../opening/host-at.ts';
 import { rehostOpenings } from '../../opening/rehost.ts';
+import { storedSill } from '../../opening/geometry.ts';
 import type { Opening } from '../../opening/types.ts';
 import { deleteOpenings } from '../../rules/delete.ts';
 import { wallOf } from '../lookup.ts';
@@ -49,7 +50,7 @@ export interface OpeningUpdateParams extends OpeningSize {
   anchor?: 'start' | 'center' | 'end';
 }
 
-function resized(o: Opening, p: OpeningUpdateParams): Opening {
+function resized(model: Model, o: Opening, p: OpeningUpdateParams): Opening {
   if (
     o.fill &&
     ((p.width !== undefined && p.width !== o.width) || (p.height !== undefined && p.height !== o.height))
@@ -58,6 +59,8 @@ function resized(o: Opening, p: OpeningUpdateParams): Opening {
   const width = p.width ?? o.width;
   const shift = p.anchor === 'start' ? 0 : p.anchor === 'end' ? o.width - width : (o.width - width) / 2;
   const { openingIds: _ids, anchor: _a, ...props } = p;
+  // Parapet se zadává od úrovně podlaží (Rozhodl Code okna 52), ukládá od spodku stěny.
+  if (p.sill !== undefined) props.sill = storedSill(model, wallOf(model, o.hostId), p.sill);
   return { ...o, ...props, width, offset: o.offset + shift };
 }
 
@@ -77,7 +80,7 @@ export const openingUpdate = defineCommand<OpeningUpdateParams>({
     ['openingIds'],
   ),
   run(model, p) {
-    const ops = p.openingIds.map((id) => resized(openingOf(model, id), p));
+    const ops = p.openingIds.map((id) => resized(model, openingOf(model, id), p));
     return { model: assertOpenings(putOpenings(model, ops), p.openingIds) };
   },
 });

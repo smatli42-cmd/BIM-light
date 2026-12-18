@@ -1,6 +1,6 @@
 // Info box vybraného okna / dveří (Ardit přepínač Instance / Typ, katalog okna-dveře 22): instance =
 // typ, parapet, označení v popisce, zateplení přes rám, strana otvírání, levé / pravé, stav; typ = parametry typu (WindowTypeFields).
-import { handOf, KIND_NAMES, type Opening, type WindowType } from '@bim-light/core';
+import { handOf, KIND_NAMES, openingSillHeight, type Opening, type WindowType } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { windowUi } from '../../session/window-state.ts';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
@@ -63,7 +63,7 @@ function Instance({ s, ops, t }: { s: Session; ops: Opening[]; t: WindowType }) 
         <input
           type="number"
           data-testid="window-sill"
-          value={first.sill}
+          value={Math.round(openingSillHeight(s.model, first) * 10) / 10}
           onChange={(e) => update('sill', Number(e.currentTarget.value))}
         />
       </label>

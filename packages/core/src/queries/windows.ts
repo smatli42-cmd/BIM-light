@@ -14,6 +14,7 @@ import {
 import { ROOF_WINDOW_TEMPLATES, WINDOW_TEMPLATES } from '../window/library.ts';
 import { hardwareText } from '../window/hardware.ts';
 import { fillPlace } from '../window/place.ts';
+import { sillAboveStorey } from '../opening/geometry.ts';
 import { sillShapeOf, sillSideOf } from '../window/sill.ts';
 import { allTags } from '../window/tags.ts';
 import { insulationOverlapSetting } from '../opening/insulation-overlap.ts';
@@ -155,7 +156,7 @@ export const windowList = defineQuery<{ storeyId?: string; typeId?: string }, un
             offset: Math.round(o.offset * 10) / 10,
             width: o.width,
             height: o.height,
-            sill: o.sill,
+            sill: Math.round(sillAboveStorey(m, o, pl.wall) * 10) / 10,
             openSide: pl.fill.openSide,
             mirror: pl.fill.mirror,
             hand: handOf(pl.type, pl.fill),

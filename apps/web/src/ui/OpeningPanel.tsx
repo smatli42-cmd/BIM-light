@@ -1,6 +1,12 @@
 // Panel otvoru (plán stěn Z4): rozměry nového otvoru (nástroj Otvor) a vlastnosti vybraných otvorů.
 // Pole vznikají z popisu parametrů příkazu (základ 15b); změna jde přes příkaz jádra (základ 6).
-import { openingsTitle, openingWarnings, type JsonSchema, type Opening } from '@bim-light/core';
+import {
+  openingSillHeight,
+  openingsTitle,
+  openingWarnings,
+  type JsonSchema,
+  type Opening,
+} from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import type { OpeningDefaults } from '../session/opening-defaults.ts';
 import { SchemaForm } from './SchemaForm.tsx';
@@ -168,7 +174,8 @@ function SelectedOpenings({ s }: { s: Session }) {
           fields={fieldsOf(s, 'opening.update', [...SIZE, 'status'], first.kind === 'niche')}
           labels={LABELS}
           options={OPTIONS}
-          value={first as unknown as Record<string, unknown>}
+          // Parapet od úrovně podlaží (Rozhodl Code okna 52).
+          value={{ ...first, sill: Math.round(openingSillHeight(s.model, first) * 10) / 10 }}
           onChange={(k, v) => s.run('opening.update', { openingIds: ids, [k]: v })}
         />
       )}
