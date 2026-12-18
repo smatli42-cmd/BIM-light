@@ -33,6 +33,9 @@ export default tseslint.config(
     // Jádro: bez DOM a bez API prohlížeče či disku (základy 9, 13).
     files: ['packages/core/**/*.ts', 'packages/ifc/src/**/*.ts'],
     rules: {
+      // Vzorce šablon i jiná data od AI se nikdy nespouští jako program (navrh-p2b-sablony 5).
+      'no-eval': 'error',
+      'no-new-func': 'error',
       'no-restricted-globals': [
         'error',
         ...['window', 'document', 'navigator', 'localStorage', 'sessionStorage', 'indexedDB', 'fetch'].map(
