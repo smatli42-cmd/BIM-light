@@ -15,9 +15,9 @@ import { annotationFacts } from './facts.ts';
 import { sectionFrame } from './frame.ts';
 import type { Section } from './types.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
+import { MARK_SIZES, placeEnd, type MarkRect } from './mark-place.ts';
 
-/** Násobky výšky popisu: délka tlusté úsečky, délka šipky, hrot, výška písmene. */
-export const MARK_SIZES = { end: 3, arrow: 2.4, head: 0.8, letter: 2 } as const;
+export { MARK_SIZES };
 
 /** Protíná řez podlaží pohledu? */
 export function sectionOnStorey(model: Model, s: Section, storeyId: string): boolean {
@@ -41,12 +41,32 @@ function arrow(at: Vec2, look: Vec2, h: number, g: ResolvedEffect, stroke: Strok
   ];
 }
 
+/** Tlusté úsečky na koncích a u každého zalomení (do obou směrů), česky „zalomení vyznačit tlustě“. */
+function endTicks(
+  pts: readonly Vec2[],
+  len: number,
+  stroke: Stroke,
+  source: { elementId: string; role: string },
+): Primitive[] {
+  const out: Primitive[] = [];
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i] as Vec2;
+    for (const q of [pts[i - 1], pts[i + 1]]) {
+      if (!q) continue;
+      const l = Math.min(len * (i === 0 || i === pts.length - 1 ? 1 : 0.5), dist(p, q) / 3);
+      out.push({ kind: 'line', points: [p, add(p, mul(norm(sub(q, p)), l))], closed: false, stroke, source });
+    }
+  }
+  return out;
+}
+
 /** Značka jednoho řezu v měřítku pohledu. */
 export function drawSectionMark(
   s: Section,
   gx: ElementGraphics,
   scale: number,
   labelText: number,
+  taken: MarkRect[] = [],
 ): Primitive[] {
   const g = gx.effect;
   if (!g.visible) return [];
@@ -59,24 +79,25 @@ export function drawSectionMark(
   const out: Primitive[] = trace
     ? [{ kind: 'line', points: pts, closed: false, stroke: trace.stroke, source: src }]
     : [];
-  // Tlusté úsečky na koncích a u každého zalomení (do obou směrů), česky „zalomení vyznačit tlustě“.
-  for (let i = 0; i < pts.length; i++) {
-    const p = pts[i] as Vec2;
-    for (const q of [pts[i - 1], pts[i + 1]]) {
-      if (!q) continue;
-      const len = Math.min(MARK_SIZES.end * h * (i === 0 || i === pts.length - 1 ? 1 : 0.5), dist(p, q) / 3);
+  out.push(...endTicks(pts, MARK_SIZES.end * h, thick, src));
+  const n = pts.length;
+  const ends: [Vec2, Vec2][] = [
+    [pts[0] as Vec2, norm(sub(pts[0] as Vec2, pts[1] as Vec2))],
+    [pts[n - 1] as Vec2, norm(sub(pts[n - 1] as Vec2, pts[n - 2] as Vec2))],
+  ];
+  const thin: Stroke = { pen: g.projectionPen, color: g.lineColor, lineType: 'solid' };
+  for (const [end, dir] of ends) {
+    // Překryv s jinou značkou: ozdoba konce se posune po přímce řezu ven a k řezu ji vede odkazová čára.
+    const p = placeEnd(end, dir, f.look, h, s.mark, taken);
+    if (dist(p, end) > 1e-6)
       out.push({
         kind: 'line',
-        points: [p, add(p, mul(norm(sub(q, p)), len))],
+        points: [end, p],
         closed: false,
-        stroke: thick,
-        source: src,
+        stroke: thin,
+        source: { ...src, role: 'odkaz značky řezu' },
       });
-    }
-  }
-  const ends = [pts[0] as Vec2, pts[pts.length - 1] as Vec2];
-  for (const p of ends) {
-    out.push(...arrow(p, f.look, h, g, { pen: g.projectionPen, color: g.lineColor, lineType: 'solid' }));
+    out.push(...arrow(p, f.look, h, g, thin));
     const at = add(p, mul(f.look, (MARK_SIZES.arrow + MARK_SIZES.letter * 0.7) * h));
     out.push({
       kind: 'text',
@@ -94,6 +115,7 @@ export function drawSectionMark(
 
 /** Značky všech řezů viditelných v půdorysu pohledu. */
 export function drawSectionMarks(model: Model, view: View, log?: SkipLog): Primitive[] {
+  const taken: MarkRect[] = [];
   return Object.values(model.sections ?? {}).flatMap(
     each(log, 'section', (s) => {
       if (s.kind !== 'section' || !sectionOnStorey(model, s, view.storeyId)) return [];
@@ -103,7 +125,7 @@ export function drawSectionMarks(model: Model, view: View, log?: SkipLog): Primi
         view,
         annotationFacts(s.id, 'symbol', sectionSubject(s), s.annotationLayerId),
       );
-      return drawSectionMark(s, g, view.scale, model.display.paperSizes.labelText);
+      return drawSectionMark(s, g, view.scale, model.display.paperSizes.labelText, taken);
     }),
   );
 }
