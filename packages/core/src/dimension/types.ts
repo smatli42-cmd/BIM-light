@@ -73,10 +73,16 @@ export interface LinearDimension extends DimensionBase {
   /** Index odkazu, jehož stěna se hýbe, když není nic vybráno (ta, z níž kóta vznikla). */
   readonly ownerRef: 0 | 1;
   /**
-   * Poloha kótovací čáry: vzdálenost od středu prvního líce podél líce (mm). U kóty po oblouku
+   * Poloha kótovací čáry: vzdálenost od středu (nebo konce `anchor`) prvního líce podél líce (mm). U kóty po oblouku
    * (`arc`) vzdálenost kótovací čáry od měřeného líce (+ = od středu oblouku).
    */
   readonly offset: number;
+  /**
+   * Konec prvního líce, od kterého se `offset` měří (ten bližší kótovací čáře při usazení). Kóta tak drží
+   * polohu vůči stěně u toho konce (stěna, ke které patří) a neujede, když se líc prodlouží (oprava
+   * 2026-12-18). Chybí = od středu líce (kóty z dřívějška, roh obrysu, kóta bez usazení).
+   */
+  readonly anchor?: 'start' | 'end';
   /**
    * Kóta po oblouku (Z5): hrany přes obloukovou stěnu (čelo, hrana otvoru, líc napojené stěny) se měří
    * délkou oblouku na líci `face` stěny `wallId`.

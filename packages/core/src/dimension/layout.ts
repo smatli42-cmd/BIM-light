@@ -25,6 +25,7 @@ import { withTextShift } from './text-shift.ts';
 import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import type { DimensionSettings } from '../style/dimension-settings.ts';
+import { lineAnchor } from './align.ts';
 import { arcLine, measuredFace } from './arc-dim.ts';
 import { readableAngle, textOffset, textPlace } from './layout-text.ts';
 import { angleGeometry, dimensionProblem, facePath, isArcPath } from './measure.ts';
@@ -116,7 +117,7 @@ function anchors(model: Model, d: LinearDimension) {
   const fa = facePath(model, d.refs[0]);
   const fb = facePath(model, d.refs[1]);
   const radial = radialPoints(fa, fb, d.offset);
-  const base = radial?.base ?? add(pointAt(fa, 0.5), mul(tangentAt(fa, 'start'), d.offset));
+  const base = radial?.base ?? add(lineAnchor(fa, d), mul(tangentAt(fa, 'start'), d.offset));
   const pB = radial?.pB ?? projectOnCarrier(base, carrierOf(fb));
   // Odkazová čára začíná v bodě líce nejblíž kótovací čáře (u konce líce), ne uprostřed líce – jinak by
   // kóta k líci kolmé stěny (kóta celé stěny) táhla čáru přes celý dům (oprava 2026-11-26).

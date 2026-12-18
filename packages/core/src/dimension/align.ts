@@ -14,13 +14,14 @@ import {
   pointAt,
   sub,
   tangentAt,
+  type Path,
   type Vec2,
 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { measuredFace } from './arc-dim.ts';
 import { dimensionProblem, facePath } from './measure.ts';
-import { isRadial, type Dimension } from './types.ts';
+import { isOutlineRef, isRadial, type Dimension, type DimRef, type LinearDimension } from './types.ts';
 
 export interface DimensionLine {
   /** Směr kótovací čáry (jednotkový). */
@@ -64,8 +65,7 @@ export function dimensionLine(model: Model, d: Dimension): DimensionLine | null 
   const fb = facePath(model, d.refs[1]);
   const radial = radialPoints(fa, fb, d.offset);
   if (radial) return lineFrom(radial.base, radial.pB);
-  const t = tangentAt(fa, 'start');
-  const base = { x: pointAt(fa, 0.5).x + t.x * d.offset, y: pointAt(fa, 0.5).y + t.y * d.offset };
+  const base = add(lineAnchor(fa, d), mul(tangentAt(fa, 'start'), d.offset));
   const db = tangentAt(fb, 'start');
   const pB = {
     x: fb.start.x + db.x * dot(sub(base, fb.start), db),
@@ -101,7 +101,24 @@ export function withLineThrough(model: Model, d: Dimension, p: Vec2): Dimension 
   const radial = radialOffset(fa, facePath(model, d.refs[1]), p);
   if (radial !== null) return { ...d, offset: radial };
   const k = dot(tangentAt(fa, 'start'), line.normal);
-  return Math.abs(k) < 1e-9 ? d : { ...d, offset: (c - dot(pointAt(fa, 0.5), line.normal)) / k };
+  if (Math.abs(k) < 1e-9) return d;
+  const from = (t: number) => (c - dot(pointAt(fa, t), line.normal)) / k;
+  if (isCorner(d.refs[0])) return { ...d, offset: from(0.5) };
+  const [s, e] = [from(0), from(1)];
+  return Math.abs(s) <= Math.abs(e)
+    ? { ...d, anchor: 'start', offset: s }
+    : { ...d, anchor: 'end', offset: e };
+}
+
+const isCorner = (r: DimRef) => isOutlineRef(r) && r.vertex !== undefined;
+
+/**
+ * Bod prvního líce, od kterého se měří poloha kótovací čáry: bližší konec uložený při usazení (kóta drží
+ * odsazení od stěny u toho konce), u starších kót a rohu obrysu střed líce.
+ */
+export function lineAnchor(fa: Path, d: LinearDimension): Vec2 {
+  if (isCorner(d.refs[0])) return pointAt(fa, 0.5);
+  return pointAt(fa, d.anchor === 'start' ? 0 : d.anchor === 'end' ? 1 : 0.5);
 }
 
 export interface LineSnap {

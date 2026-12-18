@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './base.ts';
-import { clickAt, dims, moveTo, open, perms, room, temps, wallById } from './helpers.ts';
+import { clickAt, dims, moveTo, open, perms, px, room, temps, wallById } from './helpers.ts';
 import { clickLock } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {
@@ -189,4 +189,25 @@ test('katalog 4 [R]: u odmítnuté změny se zvýrazní kóta a nabídne její o
   await page.keyboard.press('ArrowRight');
   await page.getByTestId('toast-action').click();
   expect((await dims(page))[0]?.locked).toBe(false);
+});
+
+test('základ 25 a pravidla-interakce / kóty 4: posun stěny dočasnou kótou nepohne protější stěnou a kóta drží odstup od své stěny', async ({
+  page,
+}) => {
+  const [left, top, , bottom] = await room(page);
+  await page.keyboard.press('d');
+  await clickAt(page, 0, 1500);
+  await clickAt(page, 4000, 1500);
+  await clickAt(page, 2000, 3800);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  const before = (await perms(page))[0]!.text.y;
+  await clickAt(page, 2000, 3150);
+  const t = (await temps(page)).find((x) => x.key.startsWith('x-'))!;
+  await typeInto(page, t.text, String(Math.round(t.value) + 500));
+  expect((await wallById(page, top)).path.start.y).toBeCloseTo(3500, 6);
+  expect((await wallById(page, bottom)).path.start.y).toBeCloseTo(0, 6);
+  expect((await wallById(page, left)).path.start.y).toBeCloseTo(0, 6);
+  const shift = (await px(page, 2000, 4300)).y - (await px(page, 2000, 3800)).y;
+  expect((await perms(page))[0]!.text.y - before).toBeCloseTo(shift, 0);
 });
