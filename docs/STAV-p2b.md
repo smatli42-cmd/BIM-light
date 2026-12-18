@@ -7,15 +7,16 @@ Jednotný předmět (model + uložení + funkce, ke schválení, mění PS2–PS
 
 - 2026-12-18: **návrh schválen** uživatelem („Schvaluji, sdílení“). Rozhodl Code 1–15 potvrzené.
 - Pořadí etap: **PS1–PS5, pak PS8 sdílení, pak PS6–PS7 editor.**
-- Další krok: PS1 Jazyk vzorců (jen jádro, bez formátu dat), pak PS2 Šablona jako data
-  (`SCHEMA_VERSION` +1, náhled `nahledy/sablony`, přepínač `?flags=sablony`).
+- 2026-12-18: **PS1 hotovo** (jazyk vzorců v jádře `packages/core/src/item-template/`, bez formátu dat
+  a bez viditelné části; kontrola rozdílu proběhla, nálezy opraveny s testy).
+- Další krok: PS2 Šablona jako data (`SCHEMA_VERSION` +1, náhled `nahledy/sablony`, přepínač `?flags=sablony`).
 
 ## Etapy
 
 | Etapa | Obsah | Odhad | Stav |
 |---|---|---|---|
-| PS1 | jazyk vzorců (parser bez `eval`, české chyby, limity) | 1 den | na řadě |
-| PS2 | šablona jako data, kvádr / zaoblený kvádr, příkazy, evaluate, přepočet kusů | 1–1,5 dne | – |
+| PS1 | jazyk vzorců (parser bez `eval`, české chyby, limity) | 1 den | hotovo 2026-12-18 |
+| PS2 | šablona jako data, kvádr / zaoblený kvádr, příkazy, evaluate, přepočet kusů | 1–1,5 dne | na řadě |
 | PS3 | válec, vytažený obrys, profil po dráze, zkouška rozsahů (flex) | 1 den | – |
 | PS4 | půdorys z dílů ve 3 podrobnostech, pohled a řez z těles | 1 den | – |
 | PS5 | AI cesta (language, pokyny AI, scénář, `$sheet` z PDF) | 1 den | – |
@@ -33,3 +34,33 @@ Seznam 1–15 v `docs/navrh-p2b-sablony.md` kap. 11 (šablona jako JSON s adapt�
 bez referenčních rovin, česká jména měr, obálka z dílů, přepočet kusů po změně šablony, parser bez `eval`
 s limity, povinná zkouška rozsahů, půdorys z dílů, atyp = výroba / šablona = zařízení, `cabinet/` jen
 importem, natočení dílu až po P2b).
+
+## Rozhodl Code – PS1 (2026-12-18)
+
+1. `a` není vyhrazené slovo: spojka „a“ platí jen mezi dvěma výrazy, takže míra nebo vztah smí jmenovat `a`.
+   Vyhrazená: jména funkcí, `pi`, `and`, `nebo`, `or`, `ne`, `not`, `i`, `n`.
+2. Aliasy operátorů: `==` `!=` `≤` `≥` `≠` a typografické minus `−`; uvozovky `"…"`, `'…'`, `„…“`.
+3. Porovnání se neřetězí (`1 < x < 3` je chyba s radou „použijte a“); v závorce je porovnání hodnota 0/1.
+4. Rovnost čísel s tolerancí 1e-9 (`0.1 + 0.2 = 0.3` platí).
+5. Text jen pro volby; porovnání míry s textem, který není mezi volbami, je chyba už při kontrole
+   s návrhem („kulaty“ → „kulatý“). Výchozí hodnota volby musí být text.
+6. `step` = násobky kroku od nuly, pak ořez na rozsah; každá úprava se hlásí (`adjusted`).
+7. Hloubka 32 se měří na stromu (i řetěz `1+1+…`), délka 500 znaků v textu.
+8. Hlídač „žádný eval“ = pravidla ESLint `no-eval` a `no-new-func` pro celé jádro (test se soubory jádro mít nesmí).
+9. Limity dílů (200), opakování (100) a těles (500) jsou jen konstanty v `formula/limits.ts`; hlídá je až PS2.
+10. Přepínač `sablony` v PS1 nezaveden – nic se neukazuje; přijde s PS2 i s ukázkou a nápovědou.
+11. Pozor pro PS3: příklad zkoušky rozsahů v návrhu („výška 300, z_police 150 → padá kontrola“) při desce 40
+    nepadá (150 < 260); v PS3 vzít příklad, který skutečně padá.
+
+## Předávka pro PS2
+
+Vše z `@bim-light/core` (soubor `packages/core/src/item-template/index.ts`):
+- `parseFormula(text | číslo)` → strom nebo `FormulaError` (nikdy nevyhodí, mezipaměť podle textu).
+- `evaluateNumber(vzorec, scope)` → číslo nebo `FormulaError`; `scope` je `Map` jméno → hodnota. Pro `repeat`
+  přidej do scope `i` (0…n−1) a `n`; jména jsou vyhrazená, takže nekolidují s mírami.
+- `validateParams(params)` kontroluje definici měr (cesty `params[i].pole`), `resolveMeasures(params, hodnoty)`
+  vrací `{values, issues, adjusted}`; `evaluateRelations(params, derived, checks, hodnoty)` vrací
+  `{values, issues, failed}` (vztahy v pořadí závislostí, kruh hlášen jako `a → b → a`).
+- Chyby: `FormulaIssue {path, message, at?}`, `issueOf(path, chyba)`, `formatIssue` → text pro AI i UI
+  (`parts[2].dx: neznámá míra „šířkaa“ – myslel jste „šířka“? (znak 5)`).
+- Limity `MAX_*` v `formula/limits.ts`; díly / repeat / tělesa hlídá PS2 v evaluate šablony.
