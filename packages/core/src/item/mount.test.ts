@@ -174,4 +174,16 @@ describe(`${N}: uložení předmětu jako data`, () => {
     expect(f.model.cabinets[host.board[0]]).toBeDefined();
     expect(copy.point.y).toBeCloseTo(2000 + f.model.items[id!]!.point.y, 3);
   });
+
+  it(`${N} 10: smazaná první skříňka pod deskou – mikrovlnka na druhé skříňce zůstane na místě a na desce`, () => {
+    const f = fixture();
+    const { cabs, wt } = kitchen(f);
+    const id = microwave(f);
+    const at = f.model.items[id]!.point;
+    f.run('selection.delete', { cabinetIds: [cabs[0]] });
+    expect(f.model.worktops[wt]?.cabinetIds).toEqual([cabs[1]]);
+    expect(f.model.items[id]!.point.x).toBeCloseTo(at.x, 3);
+    expect(f.model.items[id]!.point.y).toBeCloseTo(at.y, 3);
+    expect(faceOf(f.model.items[id]!)?.host).toEqual({ worktop: wt });
+  });
 });

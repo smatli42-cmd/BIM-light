@@ -33,9 +33,31 @@ const samePose = (it: Item, p: NonNullable<ReturnType<typeof facePose>>) =>
   close(p.rotation, it.rotation) &&
   close(p.elevation, it.elevation);
 
+/** Pracovní deska dostala jinou první skříňku = jinou soustavu (u, v): uložení se přepočte z dnešní polohy. */
+function newBase(before: Model, m: Model, h: FaceHost): boolean {
+  if (!('worktop' in h)) return false;
+  const was = before.worktops?.[h.worktop]?.cabinetIds[0];
+  return was !== undefined && was !== m.worktops?.[h.worktop]?.cabinetIds[0];
+}
+
+/** Hostitel, kus ani podlaží se příkazem nezměnily (porovnání odkazem) – nic se nepočítá. */
+function untouched(before: Model, m: Model, it: Item, h: FaceHost): boolean {
+  if (before.items?.[it.id] !== it || before.storeys !== m.storeys || before.itemTypes !== m.itemTypes)
+    return false;
+  if (!('worktop' in h)) return before.cabinets?.[h.board[0]] === m.cabinets?.[h.board[0]];
+  const w = m.worktops?.[h.worktop];
+  return (
+    !!w &&
+    before.worktops?.[h.worktop] === w &&
+    w.cabinetIds.every((c) => before.cabinets?.[c] === m.cabinets?.[c])
+  );
+}
+
 /** Kus na ploše po příkazu: nová poloha z hostitele, nebo nové uložení z polohy; null = kus se uvolní. */
 function followFace(before: Model, m: Model, it: Item, mount: FaceMount): Item | null {
-  const next = movedItself(before, it, mount) ? faceMountAt(m, it, mount.host, mount.side) : mount;
+  if (untouched(before, m, it, mount.host)) return it;
+  const again = movedItself(before, it, mount) || newBase(before, m, mount.host);
+  const next = again ? faceMountAt(m, it, mount.host, mount.side) : mount;
   const pose = next && facePose(m, it, next);
   if (!next || !pose) return null;
   const changed = JSON.stringify(next) !== JSON.stringify(mount);
