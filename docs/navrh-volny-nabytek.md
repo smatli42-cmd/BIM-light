@@ -265,6 +265,8 @@ kreslení rovin myší:
 - Šablona je **data** (ne kód), uložená v projektu a přenositelná jako ostatní typy; vestavěné šablony
   P1 / P2 zůstávají.
 
+Rozpracování (data, vzorce, příkazy, editor, etapy PS1–PS8): `docs/navrh-p2b-sablony.md`.
+
 ### 4.11 Požadavky na importované 3D modely (P5, rozhodnutí uživatele 2026-12-12)
 
 Zadání pro modely z 3ds Max. Upraví se, kdyby při zkoušce něco nefungovalo. Cíl: čistý obrys v půdorysu,
