@@ -44,7 +44,11 @@ export function faceInside(ctx: Ctx, spaces: Spaces, cells: Cells): Gen[] {
       });
     const lead = cells[mostOverlap(cells, sp.rect)]?.panel;
     const front = lead ? { front: lead.front, overlay: overlayOf(lead) } : { front: 'none' as const };
-    return shelves(ctx, sp.path, sp.rect, { shelves: sp.panel.shelves, ...front });
+    return shelves(ctx, sp.path, sp.rect, {
+      shelves: sp.panel.shelves,
+      ...(sp.panel.pullOuts && { pullOuts: sp.panel.pullOuts }),
+      ...front,
+    });
   });
 }
 

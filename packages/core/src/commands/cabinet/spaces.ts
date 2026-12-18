@@ -71,6 +71,7 @@ function copies(sp: CabinetSpace, dir: SplitDir, n: number, frontOnly = false): 
     return Array.from({ length: n }, (_, i) => ({
       ...(i > 0 ? withRail(sp, false) : sp),
       shelves: frontOnly ? share(sp.shelves, i) : 0,
+      ...(sp.pullOuts !== undefined && { pullOuts: frontOnly ? share(sp.pullOuts, i) : 0 }),
       ...(sp.drawers !== undefined && { drawers: Math.max(1, Math.floor(sp.drawers / n)) }),
     }));
   return Array.from({ length: n }, (_, i): CabinetSpace => {
@@ -93,8 +94,8 @@ export const cabinetSplitSpace = defineCommand<{
   label: 'Rozdělit přihrádku',
   description:
     'Rozdělí přihrádku path skříně cabinetId na count stejných dílů (výchozí 2): dir cols = svisle ' +
-    '(příčky), rows = vodorovně (pevné police). frontOnly = true dělí jen čelo bez desky (dvoje dvířka ' +
-    'nad sebou). Díly převezmou obsah přihrádky (vodorovně bez polic, zásuvky se rozdělí); pár dvířek ' +
+    '(příčky), rows = vodorovně (pevné police). frontOnly = true dělí bez desky, jen obsah a čelo (dvoje ' +
+    'dvířka nad sebou, zásuvky nad otevřenou policí – bez pevné police). Díly převezmou obsah přihrádky (vodorovně bez polic, zásuvky se rozdělí); pár dvířek ' +
     'rozdělený svisle dá jedna dvířka do každého dílu. double = true dělí dvojitou deskou (dvě desky vedle ' +
     'sebe – dvě skříně v jednom korpusu), gap = mezera mezi nimi (mm, výchozí 0).',
   group: GROUP,
@@ -171,6 +172,7 @@ export const cabinetSetSpace = defineCommand<{
   cabinetId: Id;
   path: GridPath;
   shelves?: number;
+  pullOuts?: number;
   front?: SpaceFront;
   hinge?: DoorHinge;
   drawers?: number;
@@ -182,7 +184,7 @@ export const cabinetSetSpace = defineCommand<{
   name: 'cabinet.setSpace',
   label: 'Obsah přihrádky',
   description:
-    'Obsah přihrádky path: počet nastavitelných polic shelves, čelo front (none = otevřená, door = dvířka, ' +
+    'Obsah přihrádky path: počet nastavitelných polic shelves, z toho navíc výsuvné police pullOuts (na výsuvech, dole; bez pevné police), čelo front (none = otevřená, door = dvířka, ' +
     'doors = pár dvířek, filler = výplň bez otevírání, drawers = zásuvky), u jedněch dvířek závěs hinge, ' +
     'u zásuvek jejich počet drawers (výchozí 3), délka výsuvu drawerDepth (250–650 po 50, null = podle hloubky) a druh pantu čela overlay (full = naložený přes bok, half = ' +
     'polonaložený – sousední čela sdílí příčku napůl, inset = vložený mezi boky). handle = úchytka čel ' +
@@ -195,6 +197,7 @@ export const cabinetSetSpace = defineCommand<{
       cabinetId: S.id,
       path: PATH,
       shelves: S.number('počet nastavitelných polic', { minimum: 0, maximum: 30 }),
+      pullOuts: S.number('počet výsuvných polic (pod stavitelnými)', { minimum: 0, maximum: 8 }),
       front: S.enumOf(SPACE_FRONTS, 'čelo: none / door / doors / filler / drawers'),
       drawers: S.number('počet zásuvek nad sebou', { minimum: 1, maximum: MAX_DRAWERS }),
       drawerDepth: {
@@ -228,6 +231,7 @@ export const cabinetSetSpace = defineCommand<{
     const k = `:${spaceKey(path)}:`;
     const kinds = [
       ...(patch.shelves !== undefined ? ['shelf:'] : []),
+      ...(patch.pullOuts !== undefined ? ['pullout:'] : []),
       ...(patch.front !== undefined || patch.drawers !== undefined ? ['front:', 'drawer:'] : []),
     ];
     const back = (g: string) => g.includes(k) && kinds.some((x) => g.startsWith(x));
@@ -246,6 +250,7 @@ export const cabinetSetSpace = defineCommand<{
           ...rest,
           ...(handle && { handle: keepPlace(sp.handle, handle) }),
           ...(patch.shelves !== undefined && { shelves: Math.round(patch.shelves) }),
+          ...(patch.pullOuts !== undefined && { pullOuts: Math.round(patch.pullOuts) }),
           ...(patch.drawers !== undefined && { drawers: Math.round(patch.drawers) }),
           ...(typeof drawerDepth === 'number' && {
             drawerDepth: Math.round(drawerDepth / RUNNER_STEP) * RUNNER_STEP,

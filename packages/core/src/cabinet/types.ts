@@ -147,6 +147,8 @@ export interface CabinetSpace {
   readonly id?: string;
   /** Počet nastavitelných polic rozložených v přihrádce. */
   readonly shelves: number;
+  /** Výsuvné police (spodní z polic přihrádky, na výsuvech; shelves-gen.ts); chybí = žádná. */
+  readonly pullOuts?: number;
   readonly front: SpaceFront;
   /** Jedna dvířka: strana závěsu. */
   readonly hinge?: DoorHinge;

@@ -12,6 +12,7 @@ import { frontStyleOf } from './front-style.ts';
 import { hingeCount } from './glazing.ts';
 import type { Model } from '../model/types.ts';
 import { hingeEdges, isFront } from './roles.ts';
+import { isPullout } from './shelves-gen.ts';
 import type { Board, Cabinet } from './types.ts';
 
 /** Druh úchytky: madlo (rozteč), knoflík, úchytková lišta po hraně, bez úchytky (tlačný otvírač). */
@@ -161,8 +162,8 @@ export function cabinetFittings(c: Cabinet, model?: Model): FittingRow[] {
     const kind = r.kind === 'fixed' ? 'rail' : 'railPullout';
     rows.set(key, { name, kind, length: r.length, count: (rows.get(key)?.count ?? 0) + 1 });
   }
-  // Nastavitelná police leží na 4 kolících v řadě děr po 32 mm (připomínka uživatele – police 2).
-  const pins = 4 * c.boards.filter((b) => b.role === 'shelfAdjustable').length;
+  // Nastavitelná police leží na 4 kolících v řadě děr po 32 mm (připomínka uživatele – police 2); výsuvná na výsuvech.
+  const pins = 4 * c.boards.filter((b) => b.role === 'shelfAdjustable' && !isPullout(b)).length;
   if (pins)
     rows.set('pin', { name: 'Kolík police Ø 5 mm (řada děr po 32 mm)', kind: 'pin', length: 5, count: pins });
   // Kování na dílcích a závěsy celoskleněných dvířek (E4b, E4c).
@@ -175,6 +176,6 @@ export function cabinetFittings(c: Cabinet, model?: Model): FittingRow[] {
   if (glassHinges)
     rows.set('glassHinge', { name: 'Závěs na sklo', kind: 'glassHinge', length: 0, count: glassHinges });
   // Závěsy dvířek a výsuvy zásuvek (test pult recepce přes MCP).
-  for (const h of frontHardware(c, model)) rows.set(`hw|${h.kind}|${h.length}`, h);
+  for (const h of frontHardware(c, model)) rows.set(`hw|${h.name}`, h);
   return [...rows.values()];
 }

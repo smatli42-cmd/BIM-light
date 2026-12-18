@@ -1,5 +1,6 @@
 // AI scénář – mezery z testu pult recepce přes MCP (2026-12-17): AI vše dělá přes command.run jako v MCP.
-// 1 kování čel (závěsy, výsuvy) ve výpisu, 2 kolize nábytku ve findings zápisu a oprava z cabinet.check.
+// 1 kování čel (závěsy, výsuvy) ve výpisu, 2 kolize nábytku ve findings zápisu a oprava z cabinet.check,
+// 4 pult o dvou výškách jedním prvkem (cabinet.addLedge podle hran z cabinet.boardEdges).
 import { describe, expect, it } from 'vitest';
 import { AiSession } from '../ai-session/session.ts';
 import { sequentialIds } from '../ids/index.ts';
@@ -53,5 +54,43 @@ describe(`AI scénář: ${P}`, () => {
     const fixed = run<Write>(clash!.fix.command, clash!.fix.args);
     expect(fixed.findings.open).toBe(0);
     expect(run<Clash[]>('cabinet.check', {})).toEqual([]);
+  });
+
+  it(`${P} 4: pult o dvou výškách – návštěvnická deska podle přední hrany pracovní desky v téže skříni`, () => {
+    const { run, storeyId } = session();
+    const [id] = run<Write>('cabinet.create', {
+      storeyId,
+      point: { x: 0, y: 0 },
+      ...{ width: 2000, height: 750, depth: 700, shelves: 0, doors: 0 },
+    }).created;
+    type Row = { id: string; orientation: string; edges: { index: number; name: string }[] };
+    const rows = run<{ boards: Row[] }>('cabinet.boardEdges', { cabinetId: id }).boards;
+    const top = rows.filter((b) => b.orientation === 'flat').at(-1)!;
+    const front = top.edges.find((e) => e.name === 'přední')!.index;
+    const w = run<Write>('cabinet.addLedge', {
+      cabinetId: id,
+      follow: { boardId: top.id, from: front, to: front },
+    });
+    expect(w.created).toHaveLength(1);
+    const parts = run<{ boards: { name: string }[] }[]>('cabinet.parts', { cabinetId: id });
+    expect(JSON.stringify(parts)).toContain('návštěvnická deska');
+  });
+
+  it(`${P} 5: výsuvné police a zásuvka v jedné přihrádce bez pevné police (dělení jen čela)`, () => {
+    const { run, storeyId } = session();
+    const [id] = run<Write>('cabinet.create', {
+      storeyId,
+      point: { x: 0, y: 0 },
+      ...{ width: 450, height: 725, depth: 560, shelves: 0, doors: 1 },
+    }).created;
+    run('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'rows', frontOnly: true });
+    run('cabinet.setSpace', { cabinetId: id, path: [0], front: 'drawers', drawers: 1 });
+    run('cabinet.setSpace', { cabinetId: id, path: [1], front: 'door', pullOuts: 2 });
+    const parts = JSON.stringify(run('cabinet.parts', { cabinetId: id }));
+    expect(parts).toContain('police výsuvná');
+    expect(parts).not.toContain('Kolík police');
+    expect(parts).toContain('Výsuv police');
+    expect(parts).toContain('Výsuv zásuvky');
+    expect(parts).not.toContain('pevná police');
   });
 });

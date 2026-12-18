@@ -10,7 +10,7 @@ import type { Sample, SampleContext } from './types.ts';
 const Q = Math.tan(Math.PI / 8);
 
 /** Pult 3 025 × 1 575 × 750 jen s pracovní deskou; vrátí id skříně a desky. */
-function counter(c: SampleContext): { id: Id; top: string } {
+export function counter(c: SampleContext): { id: Id; top: string } {
   const [id] = c.run('cabinet.create', {
     storeyId: c.storeyId,
     point: vec(400, 400),

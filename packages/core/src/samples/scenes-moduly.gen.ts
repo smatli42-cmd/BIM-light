@@ -71,6 +71,7 @@ export * as scenes_presah_strechy from './scenes-presah-strechy.ts';
 export * as scenes_presun from './scenes-presun.ts';
 export * as scenes_prevzit from './scenes-prevzit.ts';
 export * as scenes_priority from './scenes-priority.ts';
+export * as scenes_pult_dve_vysky from './scenes-pult-dve-vysky.ts';
 export * as scenes_registr_druhu from './scenes-registr-druhu.ts';
 export * as scenes_rez_okna from './scenes-rez-okna.ts';
 export * as scenes_rezy_dal from './scenes-rezy-dal.ts';

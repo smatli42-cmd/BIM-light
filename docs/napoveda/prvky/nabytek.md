@@ -350,6 +350,19 @@ Ukázka [pult recepce](ukazka:a3d).
 - AI: `cabinet.addBentBoard` (path + arcs / follow), `cabinet.setBentBoard`, `cabinet.editBentPath`,
   `cabinet.addSlats`, `cabinet.setSlats`; dotazy `cabinet.bentBoards`, `cabinet.slats`.
 
+## Pult o dvou výškách, výsuvné police, kolize
+
+Ukázka [pult recepce o dvou výškách](ukazka:pult-2v).
+
+- **Návštěvnická deska** – dílec téže skříně podél vybraných hran pracovní desky i po oblouku (horní líc
+  1 100, hloubka 300, přesah 50). Čelo pod ní zvedni výškou ohýbané desky.
+- **Výsuvné police** – zatím přes AI: spodní police přihrádky na výsuvech (užší o výsuvy, bez kolíků).
+  Zásuvka nad dvířky bez pevné police: rozděl jen čelo.
+- **Kování** – výpis má i závěsy dvířek (podle výšky) a páry výsuvů zásuvek a polic (podle délky).
+- **Kolize** – skříň ve stěně nebo v jiné skříni hlásí kontrola modelu; dotyk do 2 mm a horní skříňka nad
+  spodní kolize nejsou.
+- AI: `cabinet.addLedge`, `cabinet.setSpace › pullOuts`, `cabinet.splitSpace › frontOnly`, `cabinet.check`.
+
 ## Atyp: styly čel
 
 Ukázka [kuchyňská sestava se styly čel](ukazka:a3c).

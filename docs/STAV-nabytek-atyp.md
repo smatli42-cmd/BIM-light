@@ -292,3 +292,23 @@ dotaz `cabinet.boardEdges`; šablony profilů `hrana-r3`, `sokl-tvarovany`.
 - Hrana ABS dílce následuje dekor (přebarvení čel změní „ABS 2 mm dub“ na „… bílá“); dekor lamel s vlastním
   materiálem se jmenuje podle materiálu. Společná pracovní deska je ve výpisu `cabinet.parts › worktops`
   u každé její skříně (ne jako řádek dílců).
+
+### Rozhodl Code – mezery z testu pult recepce přes MCP (2026-12-18, ukázka `?ukazka=pult-2v`)
+
+- **Kování čel ve výpisu:** závěsy dvířek podle výšky (jako u skla, `hingeCount`; celoskleněná dvířka mají
+  vlastní řádek), výsuvy po párech podle délky – „Výsuv zásuvky L mm (pár)“, „Výsuv police L mm (pár)“.
+- **Kolize nábytku** (`cabinet.check`, `model.check`, findings v zápisech AI): skříň × stěna a skříň × skříň
+  na témže podlaží s tolerancí 2 mm; horní skříň nad spodní není kolize (výškové pásy se nepřekrývají).
+  Oprava posune skříň ven o hloubku překryvu (`cabinet.update › position`).
+- **Rovina pohledu A atypu** stojí před lícem zdi před čelem: 100 mm od líce, při užší mezeře v její půlce;
+  bez zdi 900 před čelem jako dřív.
+- **Pult o dvou výškách = jeden prvek** (jako „transaction top“ pultu v Revitu / Archicadu): návštěvnická
+  deska je dílec `cover` téže skříně (`cabinet.addLedge`), obrys pás podél vybraných hran pracovní desky
+  (i oblouk); výchozí horní líc 1 100, hloubka 300, přesah 50 přes čelo, tloušťka 25. Obrys se počítá při
+  vložení, změnu pracovní desky nesleduje (smazat a vložit znovu). Čelo pod ni zvedne
+  `cabinet.setBentBoard › height`. Formát dat beze změny, přepínač není (jen příkaz AI a ukázka).
+- **Výsuvná police přímo v přihrádce:** `cabinet.setSpace › pullOuts` (0–8) – spodní police přihrádky na
+  výsuvech, bez pevné police; deska užší o 2 × 13 (výsuvy), hloubka = délka výsuvu po 50 (250–650); bez
+  kolíků. Ve výpisu „police výsuvná“. `SCHEMA_VERSION` 122.
+- **Dělení přihrádky bez pevné police** = `cabinet.splitSpace › frontOnly` (existovalo, AI ho nenašla):
+  popis příkazu teď říká, že tak vznikne zásuvka nad dvířky / otevřenou policí bez desky.

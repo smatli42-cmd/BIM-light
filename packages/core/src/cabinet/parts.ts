@@ -10,6 +10,7 @@ import { boardDecor, boardEdge } from './palette.ts';
 import { frontStyleOf } from './front-style.ts';
 import { frontParts, type FrontPartPiece } from './front-style-pieces.ts';
 import { ROLE_NAMES } from './roles.ts';
+import { isPullout } from './shelves-gen.ts';
 import { cabinetCut, cabinetSolids, hasVolume, type CabinetCut } from './solids.ts';
 import type { Board, BoardRole, Cabinet } from './types.ts';
 
@@ -68,6 +69,9 @@ function keyOf(model: Model, c: Cabinet, { b, note }: FrontPartPiece, clipped: b
   ].join('|');
 }
 
+/** Název řádku se stejnými dílci: podle role, výsuvná police (shelves-gen.ts) zvlášť. */
+const groupName = (b: Board) => (isPullout(b) ? 'police výsuvná' : ROLE_NAMES[b.role]);
+
 /** Řádky seznamu dílců jedné skříně. */
 export function cabinetParts(model: Model, c: Cabinet): PartRow[] {
   const cc = cabinetCut(model, c);
@@ -94,7 +98,7 @@ export function cabinetParts(model: Model, c: Cabinet): PartRow[] {
     return {
       position: i + 1,
       // Vlysy a sklo dvířek si název nechají (vlys svislý ×2), ostatní stejné dílce se jmenují rolí.
-      name: ids.length > 1 && !named.has(b) ? ROLE_NAMES[b.role] : b.name,
+      name: ids.length > 1 && !named.has(b) ? groupName(b) : b.name,
       role: b.role,
       materialId,
       material: (materialId && model.materials[materialId]?.name) || '',
