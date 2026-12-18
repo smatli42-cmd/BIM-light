@@ -16,12 +16,19 @@ Návrh: `docs/navrh-jednotny-predmet.md`. Navazuje P2b vlastní šablony (`docs/
 | Etapa | Obsah | Stav |
 |---|---|---|
 | J1 | uložení jako data (`Item.mount`, `followMounts`, `faceFrame`) | **schváleno 2026-12-18**, zapnuto natrvalo |
-| J2 | výřez z modelu (role dílu výřez, dřez a varná deska) | ke schválení – náhled `nahledy/predmet-j2` |
-| J3 | doplňky stolu jako předměty | – |
+| J2 | výřez z modelu (role dílu výřez, dřez a varná deska) | **schváleno 2026-12-18**, v náhledu `nahledy/predmet-j2` |
+| J3 | doplňky stolu jako předměty | rozpracováno |
 | J4 | funkce jako data (IFC, výkaz, elektro značka) | – |
 | J5 | úchytky z modelu | – |
 | J6 | do P2b PS2 | – |
 | J7, J8 | kování na dílci; značky po pohledech, štafáž, zařizovací předměty | – |
+
+## Postup řady J (pokyn uživatele 2026-12-18)
+
+Schválené etapy se staví na sobě v jedné náhledové větvi `nahledy/predmet-j2` (náhled
+`…/nahled/predmet-j2/`) a do `main` se sloučí najednou později – na web se nedávají po jedné. Uživatel:
+„všechno funguje, ale není potřeba to dávat na web, protože nedělám žádné projekty. Pokud se to může sloučit
+až později a ušetří se tím tokeny, tak to nedělej. Pokračuje J3.“
 
 ## J1 – akceptační list (testy `item/mount.test.ts`, scénář `ai/scenario-predmet.test.ts`)
 
@@ -113,6 +120,11 @@ Výchozí commit `369395bf`. Návrh: etapa J2, kap. 3.1, 4 ř. 2–3, Rozhodl Co
    vestavná = spodní líc horní skříňky nad ní, jinak volně 1 500. Nástroj Předmět digestoř na horní líc
    desky nepokládá (o uložení rozhodne jádro).
 6. Výřez od kusu má id kusu (další díly výřez `id-2`, `id-3` …) a `source` = id kusu jako dosud.
+
+## Schválení J2 (2026-12-18)
+
+- Uživatel: „všechno funguje“ → J2 schválena, Rozhodl Code J2 1–6 potvrzené. Do `main` zatím nejde (postup
+  řady J výše).
 
 ## Předávka J2
 
