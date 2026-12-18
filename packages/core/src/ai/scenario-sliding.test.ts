@@ -38,6 +38,8 @@ describe(`AI scénář: ${P}`, () => {
     expect(kit.fittings.find((f) => f.kind === 'roller')?.count).toBe(3);
     expect(kit.fittings.find((f) => f.kind === 'guide')?.count).toBe(3);
     expect(kit.fittings.find((f) => f.kind === 'frame')?.name).toMatch(/zrcadlo/);
-    expect(kit.fittings.find((f) => f.kind === 'track')?.name).toBe('Kolejnice spodní nosná 2kolejná, délka 2364 mm');
+    expect(kit.fittings.find((f) => f.kind === 'track')?.name).toBe(
+      'Kolejnice spodní nosná 2kolejná, délka 2364 mm',
+    );
   });
 });

@@ -62,7 +62,9 @@ describe(`${P}`, () => {
     const xs = (pts: readonly (readonly Vec3[])[]) => pts.flat().map((p) => p.x);
     const closed = new Map(cabinetSolids(f.model, c()).map((s) => [s.key, s.faces]));
     const open = new Map(openCabinetSolids(f.model, c()).map((s) => [s.key, s.faces]));
-    const [back, front] = c().boards.filter(isSlideWing).sort((a, b) => wingIndex(a) - wingIndex(b));
+    const [back, front] = c()
+      .boards.filter(isSlideWing)
+      .sort((a, b) => wingIndex(a) - wingIndex(b));
     const k = (b: { id: string }) => `board:${b.id}`;
     expect(open.get(k(back!))).toEqual(closed.get(k(back!)));
     const dx = Math.min(...xs(open.get(k(front!))!)) - Math.min(...xs(closed.get(k(front!))!));

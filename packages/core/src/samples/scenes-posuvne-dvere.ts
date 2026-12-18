@@ -7,7 +7,12 @@ import type { Sample, SampleContext } from './types.ts';
 
 function slidingWardrobes(c: SampleContext) {
   const size = { height: 2200, depth: 600, plinth: 0, shelves: 4, doors: 2 };
-  const [left] = cabinetAt(c, vec(600, 2500), { ...size, width: 2000, mark: 'A30', name: 'Šatní skříň posuvná' });
+  const [left] = cabinetAt(c, vec(600, 2500), {
+    ...size,
+    width: 2000,
+    mark: 'A30',
+    name: 'Šatní skříň posuvná',
+  });
   if (left) c.run('cabinet.setSliding', { cabinetId: left, sliding: {} });
   const [right] = cabinetAt(c, vec(5400, 2500), {
     ...size,

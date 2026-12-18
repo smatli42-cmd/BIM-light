@@ -34,7 +34,9 @@ export function frontHardware(c: Cabinet, model?: Model): HardwareRow[] {
   const hinges = c.boards.reduce(
     (n, b) =>
       n +
-      (b.role === 'door' && !isSlideWing(b) && frontStyleOf(model, c, b)?.kind !== 'glass' ? hingeCount(boardBox(b).dz) : 0),
+      (b.role === 'door' && !isSlideWing(b) && frontStyleOf(model, c, b)?.kind !== 'glass'
+        ? hingeCount(boardBox(b).dz)
+        : 0),
     0,
   );
   const rows: HardwareRow[] = [];
@@ -57,7 +59,12 @@ function slidingRows(c: Cabinet): HardwareRow[] {
   const [carry, guide] = sl.carrier === 'bottom' ? ['spodní', 'horní'] : ['horní', 'spodní'];
   const n = wings.length;
   const rows: HardwareRow[] = [
-    { name: `Kolejnice ${carry} nosná ${sl.tracks}kolejná, délka ${L} mm`, kind: 'track', length: L, count: 1 },
+    {
+      name: `Kolejnice ${carry} nosná ${sl.tracks}kolejná, délka ${L} mm`,
+      kind: 'track',
+      length: L,
+      count: 1,
+    },
     { name: `Profil ${guide} vodicí ${sl.tracks}kolejný, délka ${L} mm`, kind: 'track', length: L, count: 1 },
     { name: 'Vozík posuvných dveří (pár na křídlo)', kind: 'roller', length: 0, count: n },
     { name: `Vodítko ${guide} (pár na křídlo)`, kind: 'guide', length: 0, count: n },

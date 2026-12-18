@@ -54,7 +54,9 @@ export function slidePlanMarks(c: Cabinet, f: CabinetFrame, gx: ElementGraphics)
     const x0 = Math.min(...wings.map((w) => w.k.x));
     const x1 = Math.max(...wings.map((w) => w.k.x + w.k.dx));
     const axes = [...new Set(wings.map((w) => w.k.y + w.k.dy / 2))].sort((a, b) => a - b);
-    axes.forEach((y, i) => out.push(line([toPlan(f, x0, y), toPlan(f, x1, y)], track, c.id, `kolej ${i + 1}`)));
+    axes.forEach((y, i) =>
+      out.push(line([toPlan(f, x0, y), toPlan(f, x1, y)], track, c.id, `kolej ${i + 1}`)),
+    );
   }
   const arrow = gx.item('cabinet.slideArrow')?.stroke;
   if (arrow) {
@@ -62,7 +64,14 @@ export function slidePlanMarks(c: Cabinet, f: CabinetFrame, gx: ElementGraphics)
     const y = front - Math.max(40, (c.corpus?.depth ?? 600) / 10);
     for (const { b, k } of wings)
       for (const part of slideArrow(k.x, k.dx, slideDir(sl, wingIndex(b))))
-        out.push(line(part.map(([s, n]) => toPlan(f, s, y + n)), arrow, c.id, `posun ${b.id}`));
+        out.push(
+          line(
+            part.map(([s, n]) => toPlan(f, s, y + n)),
+            arrow,
+            c.id,
+            `posun ${b.id}`,
+          ),
+        );
   }
   return out;
 }
