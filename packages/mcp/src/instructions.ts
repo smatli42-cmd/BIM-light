@@ -34,4 +34,8 @@ export const INSTRUCTIONS = [
   'Obrázek bez programu: drawing_render {viewId} nakreslí libovolný pohled – půdorys podlaží, řez / pohled,',
   'výkres místnosti, výkaz / legenda; u nábytku pohledy z cabinet.createDrawingViews (id vrátí cabinet.drawing);',
   'path = úplná cesta .png / .svg pro uložení. Obrázkem zkontroluj tvar, čísla ber z dotazů.',
+  'Výkres PDF od uživatele (podklad, např. nábytek): pdf_open {path} vrátí hladiny, oblasti R1… (půdorys,',
+  'pohled, řez, razítko) a zprávu čištění; pdf_query vybere čáry, oblouky a texty (region, layers, colors,',
+  'kinds; mm papíru, převod měřítkem z nadpisu nebo razítka); pdf_render ukáže výřez (highlight = id). Než podle',
+  'výkresu stavíš, ukaž uživateli tabulku „co jsem přečetl“ (rozměry, oblouky, díly) a nejasné se zeptej.',
 ].join(' ');
