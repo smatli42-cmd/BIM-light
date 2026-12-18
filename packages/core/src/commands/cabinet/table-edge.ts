@@ -1,8 +1,11 @@
 // Tah hrany desky stolu (atyp A4, příklad 3): změna desky přes cabinet.setBoard / setBoardEdge nezamkne
 // desku, ale změní rozměry stolu – podnož se přizpůsobí (vygenerovaná), zamčená noha zůstane. Tah levé
-// nebo přední hrany posune počátek stolu; doplňky zůstanou na svém místě v půdorysu.
-import { accessoryOutside } from '../../cabinet/accessories.ts';
-import { cabinetFrame, toPlan } from '../../cabinet/frame.ts';
+// nebo přední hrany posune počátek stolu; doplňky (předměty na dílcích, J3) zůstanou na svém místě
+// v půdorysu (Rozhodl Code J3 4) – vyjde-li pak výřez mimo desku, předmět se uvolní (mount-follow.ts).
+import { itemsOnCabinet } from '../../cabinet/item-fittings.ts';
+import { cabinetFrame, toLocal, toPlan } from '../../cabinet/frame.ts';
+import { faceFrame } from '../../item/face-frame.ts';
+import { faceOf } from '../../item/mount-types.ts';
 import { rebuildTable } from '../../cabinet/table-build.ts';
 import { isTable, TABLE_TOP, tableProblem } from '../../cabinet/table.ts';
 import type { Id } from '../../ids/index.ts';
@@ -41,7 +44,6 @@ export function resizeTableTop(model: Model, p: TopIn): Model | null {
   const why = tableProblem(model, c.roles, table);
   if (why) fail('invalid', why);
   const f = cabinetFrame(model, c);
-  const accessories = (c.accessories ?? []).map((a) => ({ ...a, x: a.x - dx, y: a.y - dy }));
   // Posun počátku: zamčené a ruční dílce drží polohu v půdorysu (přestavba přepíše jen generované).
   const moved = {
     ...c,
@@ -53,10 +55,21 @@ export function resizeTableTop(model: Model, p: TopIn): Model | null {
         path: q.path.map((v) => ({ ...v, x: v.x - dx, y: v.y - dy })),
       })),
     }),
-    ...(accessories.length && { accessories }),
   };
-  const out = rebuildTable(model, moved, table);
-  const bad = accessoryOutside(out);
-  if (bad) fail('invalid', `Doplněk ${bad.id} by po zmenšení desky vyšel mimo desku – nejdřív ho posuň`);
-  return putCabinet(model, out);
+  const out = putCabinet(model, rebuildTable(model, moved, table));
+  return dx || dy ? keepItemsInPlan(model, out, c.id) : out;
+}
+
+/** Předměty na dílcích stolu drží střed v půdorysu, i když se počátek desky posunul (u, v přepočtené). */
+function keepItemsInPlan(before: Model, after: Model, cabinetId: string): Model {
+  let m = after;
+  for (const it of itemsOnCabinet(after, cabinetId)) {
+    const mount = faceOf(it);
+    if (!mount) continue;
+    const [was, now] = [faceFrame(before, mount.host, mount.side), faceFrame(after, mount.host, mount.side)];
+    if (!was || !now) continue;
+    const l = toLocal(now, toPlan(was, mount.u, mount.v));
+    m = { ...m, items: { ...m.items, [it.id]: { ...it, mount: { ...mount, u: l.x, v: l.y } } } };
+  }
+  return m;
 }

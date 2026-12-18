@@ -1,7 +1,9 @@
 // Uložení kusu z příkazu (navrh-jednotny-predmet, etapa J1): item.place a item.update s parametrem `mount` –
 // volně, v přihrádce skříně (S2), nebo na ploše pracovní desky, desky stolu či dílce. Plocha bez hostitele =
 // ta pod kusem (klik ji vybere jednou, Rozhodl Code 4); kus mimo plochu je chyba příkazu (Rozhodl Code 6).
+import { insideRing } from '../../covering/clip-line.ts';
 import { faceFrame, faceMountAt, facePose, faceUnder, itemCentre } from '../../item/face-frame.ts';
+import { hangsUnder } from '../../item/place-default.ts';
 import { MOUNT_SIDES, type FaceHost, type FaceMount, type MountSide } from '../../item/mount-types.ts';
 import type { Item } from '../../item/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
@@ -16,7 +18,15 @@ import { itemTypeOf, putItem } from './shared.ts';
 export type MountParam =
   | { readonly kind: 'free' }
   | { readonly kind: 'slot'; readonly cabinetId: Id; readonly path?: readonly number[] }
-  | { readonly kind: 'face'; readonly side?: MountSide; readonly host?: FaceHost };
+  | {
+      readonly kind: 'face';
+      readonly side?: MountSide;
+      readonly host?: FaceHost;
+      /** Střed kusu v soustavě plochy (s `host`; místo bodu point – klik v editoru stolu, AI). */
+      readonly u?: number;
+      readonly v?: number;
+      readonly angle?: number;
+    };
 
 const FACE_HOST_SCHEMA: JsonSchema = {
   description:
@@ -31,8 +41,10 @@ const FACE_HOST_SCHEMA: JsonSchema = {
 export const MOUNT_SCHEMA: JsonSchema = {
   description:
     'uložení kusu: { kind: "free" } volně; { kind: "slot", cabinetId, path? } spotřebič v přihrádce skříně; ' +
-    '{ kind: "face", side?: "top" | "bottom", host? } na ploše – top = stojí na desce (dřez, mikrovlnka), ' +
-    'bottom = visí pod dílcem (vestavná digestoř pod horní skříňkou); poloha a výška se pak řídí plochou',
+    '{ kind: "face", side?: "top" | "bottom", host?, u?, v?, angle? } na ploše – top = stojí na desce (dřez, ' +
+    'mikrovlnka, průchodka), bottom = visí pod dílcem (vestavná digestoř pod horní skříňkou, zásuvka a žlab ' +
+    'pod deskou stolu – u nich je bottom výchozí); u, v = střed kusu v soustavě plochy (mm od rohu dílce, ' +
+    'u po délce, v po šířce; s host, místo point), angle = natočení v ploše; poloha a výška se pak řídí plochou',
   oneOf: [
     S.object({ kind: S.enumOf(['free'], 'volně') }, ['kind']),
     S.object({ kind: S.enumOf(['slot'], 'v přihrádce'), cabinetId: S.id, path: HOST_PATH_SCHEMA }, [
@@ -44,6 +56,9 @@ export const MOUNT_SCHEMA: JsonSchema = {
         kind: S.enumOf(['face'], 'na ploše'),
         side: S.enumOf(MOUNT_SIDES, 'líc: top (výchozí) / bottom'),
         host: FACE_HOST_SCHEMA,
+        u: S.number('střed kusu v ploše po délce (mm), s host'),
+        v: S.number('střed kusu v ploše po šířce (mm), s host'),
+        angle: S.number('natočení kusu v ploše (°), výchozí 0'),
       },
       ['kind'],
     ),
@@ -58,16 +73,45 @@ export function faceMountFor(m: Model, it: Item, host: FaceHost, side: MountSide
     fail('invalid-params', `mount.host: ${JSON.stringify(host)} není pracovní deska ani vodorovný dílec`);
   const mount = faceMountAt(m, it, host, side);
   if (!mount) fail('invalid', `Střed předmětu leží mimo plochu (${SIDE_NAMES[side]} hostitele)`);
-  return mount;
+  return fitted(m, it, mount);
+}
+
+/** Uložení, jehož poloha jde dopočítat; výřez přes hranu plochy = chyba (Rozhodl Code J3 2). */
+function fitted(m: Model, it: Item, mount: FaceMount): FaceMount {
+  if (facePose(m, it, mount)) return mount;
+  const f = faceFrame(m, mount.host, mount.side);
+  if (f && f.rings.some((r) => insideRing({ x: mount.u, y: mount.v }, r)))
+    fail('invalid', 'Výřez předmětu by vyšel mimo plochu – posuň ho dál od hrany');
+  return fail('invalid', `Střed předmětu leží mimo plochu (${SIDE_NAMES[mount.side]} hostitele)`);
+}
+
+type FaceParam = Extract<MountParam, { kind: 'face' }>;
+
+/** Uložení ze zadaného středu v ploše (u, v). */
+function atUv(m: Model, it: Item, p: FaceParam & { u: number; v: number }, side: MountSide): FaceMount {
+  if (!p.host) fail('invalid-params', 'mount.u, v: střed v ploše potřebuje host');
+  if (!faceFrame(m, p.host, side))
+    fail('invalid-params', `mount.host: ${JSON.stringify(p.host)} není pracovní deska ani vodorovný dílec`);
+  const mount: FaceMount = { kind: 'face', host: p.host, side, u: p.u, v: p.v, angle: p.angle ?? 0 };
+  return fitted(m, it, mount);
 }
 
 /** Kus na ploše: zadaný hostitel, nebo plocha pod středem kusu. */
-function onFace(m: Model, it: Item, p: Extract<MountParam, { kind: 'face' }>): Model {
-  const side = p.side ?? 'top';
+function onFace(m: Model, it: Item, p: FaceParam): Model {
+  const under = hangsUnder(m, it);
+  const side = p.side ?? (under ? 'bottom' : 'top');
+  if (p.u !== undefined || p.v !== undefined) {
+    const { u, v } = p;
+    if (u === undefined || v === undefined) return fail('invalid-params', 'mount.u, v: zadej obě souřadnice');
+    const mount = atUv(m, it, { ...p, u, v }, side);
+    return putItem(m, { ...it, ...facePose(m, it, mount), mount });
+  }
+  // Kus pod deskou visí pod plochou, na které by stál (Rozhodl Code J3 1).
+  const look = under && side === 'bottom' ? 'top' : side;
   const host =
     p.host ??
-    faceUnder(m, it.storeyId, itemCentre(m, it), side) ??
-    fail('invalid', `Pod předmětem není žádná plocha (${SIDE_NAMES[side]} pracovní desky nebo dílce)`);
+    faceUnder(m, it.storeyId, itemCentre(m, it), look) ??
+    fail('invalid', `Pod předmětem není žádná plocha (${SIDE_NAMES[look]} pracovní desky nebo dílce)`);
   const mount = faceMountFor(m, it, host, side);
   return putItem(m, { ...it, ...facePose(m, it, mount), mount });
 }

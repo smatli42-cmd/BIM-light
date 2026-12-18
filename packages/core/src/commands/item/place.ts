@@ -8,7 +8,7 @@ import type { Item, ItemParams, ItemTemplateId } from '../../item/types.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
 import { nicheProblem } from '../../appliance/host.ts';
 import { faceFrame, faceUnder, itemCentre } from '../../item/face-frame.ts';
-import { defaultFaceSide, hoodElevation } from '../../item/place-default.ts';
+import { defaultFaceSide, hangsUnder, hoodElevation } from '../../item/place-default.ts';
 import { faceOf } from '../../item/mount-types.ts';
 import { cabinetOf } from '../cabinet/shared.ts';
 import { storeyOf } from '../lookup.ts';
@@ -53,7 +53,8 @@ export const itemPlace = defineCommand<PlaceParams>({
   label: 'Vložit předmět',
   description:
     'Vloží předmět (volný nábytek: židle, stůl, pohovka, postel; vybavení: radiátor – topení pod stolem či ' +
-    'pultem, tiskárna; spotřebiče) podle typu typeId, nebo ze šablony template ' +
+    'pultem, tiskárna; doplňky stolu: průchodka grommet, blok zásuvek powerBlock, zásuvka pod deskou ' +
+    'deskDrawer, kabelový žlab cableTray; spotřebiče) podle typu typeId, nebo ze šablony template ' +
     '(použije typ šablony v projektu, jinak ho založí). point = střed zadní hrany, rotation = natočení čela ' +
     '(0 = čelo k −y, ° proti směru hodin), mirrored = zrcadlově. params přepíšou výchozí parametry typu jen ' +
     'u tohoto kusu (typ se nemění). Spotřebič (oven, dishwasher…) jde s mount = { kind: "slot", cabinetId, ' +
@@ -63,8 +64,10 @@ export const itemPlace = defineCommand<PlaceParams>({
     'mount = { kind: "face", side, host } položí kus na plochu (dřez a mikrovlnka na pracovní desku, ' +
     'předmět na desku stolu, digestoř pod horní skříňku s side bottom): střed kusu v point musí ležet ' +
     'na ploše, výšku dá plocha (elevation se nezadává), kus pak jde s deskou; host chybí = plocha pod ' +
-    'point. Bez mount: dřez a varná deska (model s dílem výřez) se samy položí na plochu pod sebou a vyříznou ' +
-    'v ní výřez (bez plochy = chyba; volně jen s mount free – pak bez výřezu); vestavná digestoř pod horní ' +
+    'point (nebo střed u, v v ploše místo point). Bez mount: dřez, varná deska, průchodka a blok zásuvek ' +
+    '(model s dílem výřez) se samy položí na plochu pod sebou a vyříznou v ní výřez (bez plochy = chyba; ' +
+    'výřez přes hranu plochy = chyba; volně jen s mount free – pak bez výřezu); zásuvka pod deskou a kabelový ' +
+    'žlab visí pod deskou stolu pod sebou; vestavná digestoř pod horní ' +
     'skříňkou visí na jejím spodním líci. Komínová digestoř bez elevation: spodek 650 mm nad pracovní ' +
     'deskou pod ní, jinak 1 500 mm; radiátor 150 mm. Vrací id předmětu.',
   group: GROUP,
@@ -88,7 +91,7 @@ export const itemPlace = defineCommand<PlaceParams>({
     const r = typeFor(model, p, ctx);
     const notes: string[] = [];
     const storeyId = placeStorey(model, p);
-    const point = p.point ?? (p.mount?.kind === 'slot' ? { x: 0, y: 0 } : undefined);
+    const point = p.point ?? (p.mount?.kind === 'slot' || hasUv(p.mount) ? { x: 0, y: 0 } : undefined);
     if (!storeyId || !point)
       fail('invalid-params', 'storeyId a point: předmět potřebuje podlaží a bod (nebo mount slot)');
     storeyOf(model, storeyId);
@@ -121,6 +124,9 @@ export const itemPlace = defineCommand<PlaceParams>({
   },
 });
 
+/** Uložení na ploše zadané středem (u, v) – bod netřeba. */
+const hasUv = (m?: MountParam) => m?.kind === 'face' && m.u !== undefined && m.v !== undefined;
+
 /** Podlaží nového kusu: zadané, jinak podle skříně (přihrádka) nebo hostitele plochy. */
 function placeStorey(m: Model, p: PlaceParams): Id | undefined {
   if (p.storeyId) return p.storeyId;
@@ -139,12 +145,14 @@ function defaultElevation(m: Model, it: Item): number {
 /** Uložení kusu bez `mount` (Rozhodl Code J2 2, 5): dřez a varná deska na ploše pod sebou, jinak volně. */
 function autoMount(m: Model, it: Item, height: boolean): MountParam | undefined {
   const side = defaultFaceSide(m, it, height);
-  if (side !== 'top' || faceUnder(m, it.storeyId, itemCentre(m, it), 'top'))
+  const must = side === 'top' || hangsUnder(m, it);
+  if (!must || faceUnder(m, it.storeyId, itemCentre(m, it), 'top'))
     return side ? { kind: 'face', side } : undefined;
   return fail(
     'invalid',
-    'Pod předmětem není žádná plocha (pracovní deska nebo strop skříňky) – dřez a varná deska na ní leží ' +
-      'a vyříznou v ní výřez; volně jen s mount { kind: "free" } (bez výřezu)',
+    'Pod předmětem není žádná plocha (pracovní deska, deska stolu nebo strop skříňky) – dřez, varná deska, ' +
+      'průchodka a blok zásuvek na ní leží a vyříznou v ní výřez, zásuvka a žlab pod ní visí; volně jen ' +
+      's mount { kind: "free" }',
   );
 }
 

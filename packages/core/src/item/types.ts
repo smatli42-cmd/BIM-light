@@ -12,7 +12,12 @@ import type { Status, VariantRef } from '../model/types.ts';
 
 /** IFC třída kusu (šablona může mít vlastní: radiátor IfcSpaceHeater, tiskárna IfcCommunicationsAppliance). */
 export type ItemIfcClass =
-  'IfcFurniture' | 'IfcElectricAppliance' | 'IfcSpaceHeater' | 'IfcCommunicationsAppliance';
+  | 'IfcFurniture'
+  | 'IfcElectricAppliance'
+  | 'IfcSpaceHeater'
+  | 'IfcCommunicationsAppliance'
+  | 'IfcDiscreteAccessory'
+  | 'IfcOutlet';
 
 /** Druh předmětu: nábytek, doplněk (I2), zařizovací předmět (I3), vestavný spotřebič (S1). */
 export type ItemKind = 'furniture' | 'accessory' | 'fixture' | 'appliance';
@@ -42,6 +47,10 @@ export const ITEM_TEMPLATES = [
   'hood',
   'radiator',
   'printer',
+  'grommet',
+  'powerBlock',
+  'deskDrawer',
+  'cableTray',
 ] as const;
 export type ItemTemplateId = (typeof ITEM_TEMPLATES)[number];
 

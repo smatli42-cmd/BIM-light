@@ -52,16 +52,12 @@ import { cabinetSetEditorCut } from './editor.ts';
 import { cabinetSetCorpus, cabinetSetRole, cabinetUpdate } from './edit.ts';
 import { cabinetSetSlope } from './slope.ts';
 import { cabinetCreateTable, cabinetSetTable } from './table.ts';
-import { cabinetAddAccessory, cabinetRemoveAccessory, cabinetUpdateAccessory } from './accessories.ts';
 import { cabinetMergeSpace, cabinetSetSpace, cabinetSetSpaceSize, cabinetSplitSpace } from './spaces.ts';
 
 export const CABINET_COMMANDS = [
   cabinetCreate,
   cabinetCreateTable,
   cabinetSetTable,
-  cabinetAddAccessory,
-  cabinetUpdateAccessory,
-  cabinetRemoveAccessory,
   cabinetUpdate,
   cabinetSetCorpus,
   cabinetSetRole,

@@ -6,7 +6,7 @@ import { fixture } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
 import { cabinetFittings } from './handles.ts';
 import { cabinetParts } from './parts.ts';
-import { cabinetSolids } from './solids.ts';
+import { itemSolids } from '../item/solids.ts';
 import type { Cabinet } from './types.ts';
 
 const P = 'navrh-atyp-nabytek-2 / A4';
@@ -21,8 +21,11 @@ function table(extra: Record<string, unknown> = {}) {
   });
   const c = () => f.model.cabinets[id as string] as Cabinet;
   const top = () => c().boards.find((b) => b.gen === 'table:top')!;
+  /** Doplněk = předmět na desce (J3): střed (u, v) v soustavě desky. */
+  const add = (template: string, u: number, v: number) =>
+    f.run('item.place', { template, mount: { kind: 'face', host: { board: [id, top().id] }, u, v } })[0]!;
   const parts = () => c().profileParts ?? [];
-  return { f, id: id as string, c, top, parts };
+  return { f, id: id as string, c, top, parts, add };
 }
 
 const profName = (f: ReturnType<typeof fixture>, id: string) => f.model.profiles[id]?.name;
@@ -98,15 +101,15 @@ describe(`${P} – deska a podnož`, () => {
 
 describe(`${P} – doplňky`, () => {
   it(`${P} 4: průchodka ø 60 klikem na desku, blok zásuvek 3× 230 V + 2× USB, zásuvka 500 × 400`, () => {
-    const { f, id, c, top } = table();
-    f.run('cabinet.addAccessory', { cabinetId: id, kind: 'grommet', point: vec(1400, 650) });
-    f.run('cabinet.addAccessory', { cabinetId: id, kind: 'powerBlock', point: vec(800, 650) });
-    f.run('cabinet.addAccessory', { cabinetId: id, kind: 'drawer', point: vec(400, 260) });
+    const { f, c, top, add } = table();
+    add('grommet', 1400, 650);
+    const pb = add('powerBlock', 800, 650);
+    const dr = add('deskDrawer', 400, 260);
     const cuts = top().cutouts ?? [];
     expect(cuts.find((x) => x.shape === 'circle')).toMatchObject({ x: 1400, y: 650, width: 60 });
     expect(cuts.filter((x) => x.shape === 'rect')).toHaveLength(1);
-    const solids = cabinetSolids(f.model, c());
-    expect(solids.filter((s) => s.boardId.startsWith('acc:'))).toHaveLength(2);
+    // Tělesa bloku a zásuvky dává předmět (J3), ne skříň.
+    expect([pb, dr].every((i) => itemSolids(f.model, f.model.items[i]!).length > 0)).toBe(true);
     const rows = cabinetFittings(c(), f.model).map((r) => r.name);
     expect(rows).toContain('Průchodka kabelů ø 60 mm');
     expect(rows.some((r) => r.includes('3× 230 V + 2× USB'))).toBe(true);
@@ -114,11 +117,9 @@ describe(`${P} – doplňky`, () => {
   });
 
   it(`${P} 4: doplněk mimo desku hlásí chybu; výřez drží i po změně stolu`, () => {
-    const { f, id, top } = table();
-    expect(() =>
-      f.run('cabinet.addAccessory', { cabinetId: id, kind: 'grommet', point: vec(1590, 400) }),
-    ).toThrow(/nevejde/);
-    f.run('cabinet.addAccessory', { cabinetId: id, kind: 'grommet', point: vec(1400, 650) });
+    const { f, id, top, add } = table();
+    expect(() => add('grommet', 1590, 400)).toThrow(/mimo plochu/);
+    add('grommet', 1400, 650);
     f.run('cabinet.setTable', { cabinetId: id, template: 'rhs-60x30' });
     expect(top().cutouts?.length).toBe(1);
   });
@@ -162,11 +163,15 @@ describe(`${P} – kontrola rozdílu`, () => {
     expect(leg.path[0]!.x).toBe(300);
   });
 
-  it(`${P} 4: zmenšení stolu, po kterém by doplněk vyšel mimo desku, se odmítne`, () => {
-    const { f, id, c } = table();
-    f.run('cabinet.addAccessory', { cabinetId: id, kind: 'grommet', point: vec(1400, 650) });
-    expect(() => f.run('cabinet.setTable', { cabinetId: id, width: 1200 })).toThrow(/mimo desku/);
-    expect(c().table?.width).toBe(1600);
+  // Změněno v J3 (Rozhodl Code J3 3, J1 bod 5): zmenšení stolu se neodmítne, doplněk se uvolní s hláškou.
+  it(`${P} 4 (J3): zmenšení stolu, po kterém by doplněk vyšel mimo desku, ho uvolní s hláškou`, () => {
+    const { f, id, c, top, add } = table();
+    const g = add('grommet', 1400, 650);
+    const r = f.editor.execute('cabinet.setTable', { cabinetId: id, width: 1200 });
+    expect(r.ok && r.notes?.join(' ')).toMatch(/zůstal volně/);
+    expect(c().table?.width).toBe(1200);
+    expect(f.model.items[g]!.mount?.kind ?? 'free').toBe('free');
+    expect(top().cutouts ?? []).toHaveLength(0);
   });
 
   it(`${P} 1: příkazy korpusu skříně stůl odmítnou; nová tloušťka desky přestaví stůl`, () => {

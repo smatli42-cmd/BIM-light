@@ -6,6 +6,7 @@ import { followSlots } from '../appliance/host.ts';
 import type { Model } from '../model/types.ts';
 import { faceFrame, faceMountAt, facePose, faceUnder, itemCentre } from './face-frame.ts';
 import { faceOf, type FaceHost, type FaceMount } from './mount-types.ts';
+import { hangsUnder } from './place-default.ts';
 import type { Item } from './types.ts';
 
 const close = (a: number, b: number) => Math.abs(a - b) < 0.01;
@@ -63,7 +64,8 @@ function untouched(before: Model, m: Model, it: Item, h: FaceHost): boolean {
  * v Archicadu); jinak null. Zaniklý hostitel kus nepřeváže – zůstane volně (RC5).
  */
 function rehosted(m: Model, it: Item, side: FaceMount['side']): FaceMount | null {
-  const h = faceUnder(m, it.storeyId, itemCentre(m, it), side);
+  const look = side === 'bottom' && hangsUnder(m, it) ? 'top' : side;
+  const h = faceUnder(m, it.storeyId, itemCentre(m, it), look);
   return h && faceMountAt(m, it, h, side);
 }
 

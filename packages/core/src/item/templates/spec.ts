@@ -41,6 +41,8 @@ export interface ItemTemplate {
   readonly kind?: ItemKind;
   /** Výchozí údaje spotřebiče nového typu (druh `appliance`). */
   readonly appliance?: ApplianceSpec;
+  /** Kus visí pod spodním lícem plochy, na které by stál (zásuvka a žlab pod deskou stolu, J3). */
+  readonly under?: boolean;
   /** Výchozí výška spodku nového kusu nad podlahou (digestoř); chybí = 0. */
   readonly elevation?: number;
   check(p: ItemParams): string | null;

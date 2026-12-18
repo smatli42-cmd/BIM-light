@@ -2,7 +2,7 @@
 // jen JSON voláními postaví kuchyňskou linku s pracovní deskou a stůl, položí mikrovlnku na desku a tiskárnu
 // na stůl s uložením na ploše, dotazem item.list zjistí uložení, posune stůl (tiskárna jde s ním), posune
 // mikrovlnku po desce, posune skříňku pod ní (mikrovlnka jde s ní), mimo desku dostane chybu a nakonec ji uvolní.
-// Etapa J2: dřez a varná deska bez mount leží na desce, výřez z modelu jde se skříňkou pod nimi (item.list cutout).
+// Etapa J2: dřez a varná deska bez mount leží na desce, výřez z modelu jde se skříňkou pod nimi (item.list cutouts, od J3 všechny výřezy kusu).
 import { describe, expect, it } from 'vitest';
 import { must, room, start } from './scenario-helpers.ts';
 
@@ -12,7 +12,7 @@ interface ItemRow {
   id: string;
   point: { x: number; y: number };
   mount: { kind: string; host?: { worktop?: string; board?: string[] }; u?: number; v?: number };
-  cutout?: { host: { worktop?: string }; id: string; x: number; y: number; width: number };
+  cutouts?: { host: { worktop?: string }; id: string; x: number; y: number; width: number }[];
 }
 const items = (c: ReturnType<typeof start>) => c.ai.call<{ items: ItemRow[] }>('item.list', {}).items;
 const row = (c: ReturnType<typeof start>, id: string) => must(items(c).find((r) => r.id === id));
@@ -72,10 +72,11 @@ describe(`AI scénář: ${P} / uložení předmětu`, () => {
       (y) => c.ai.call<string[]>('cabinet.create', { wallId: left, point: { x: 200, y }, ...box })[0]!,
     );
     const [wt] = c.ai.call<string[]>('worktop.create', { cabinetIds: k });
-    const at = (y: number) => ({ storeyId: c.storeyId, point: { x: 200, y }, rotation: 90 });
+    // Zadní hrana 80 mm od stěny: výřez celý v desce hloubky 620 (Rozhodl Code J3 2 – přesah výřezu je chyba).
+    const at = (y: number) => ({ storeyId: c.storeyId, point: { x: 80, y }, rotation: 90 });
     const [sink] = c.ai.call<string[]>('item.place', { template: 'sink', ...at(700) });
     const [hob] = c.ai.call<string[]>('item.place', { template: 'hob', ...at(1300) });
-    const cut = (id: string) => must(row(c, id).cutout);
+    const cut = (id: string) => must(row(c, id).cutouts?.[0]);
     expect(cut(must(sink))).toMatchObject({ host: { worktop: wt }, id: sink, width: 560 });
     const [s0, h0] = [cut(must(sink)).y, cut(must(hob)).y];
 
@@ -84,6 +85,6 @@ describe(`AI scénář: ${P} / uložení předmětu`, () => {
     expect(cut(must(hob)).y).toBeCloseTo(h0, 3);
     expect(c.ai.raw('item.update', { itemId: sink, point: { x: 3000, y: 700 } }).ok).toBe(false);
     c.ai.call('item.update', { itemId: hob, mount: { kind: 'free' } });
-    expect(row(c, must(hob)).cutout).toBeUndefined();
+    expect(row(c, must(hob)).cutouts).toBeUndefined();
   });
 });

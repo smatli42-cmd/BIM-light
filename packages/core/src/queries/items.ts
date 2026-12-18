@@ -42,8 +42,9 @@ export const itemList = defineQuery<{ storeyId?: string; itemId?: string }, unkn
     'size = šířka × hloubka × výška podle šablony, mount = uložení: { kind: "free" } volně, { kind: "slot", ' +
     'cabinetId, path } v přihrádce skříně, { kind: "face", host, side, u, v, angle } na ploše pracovní ' +
     'desky (host.worktop, host.cabinet = skříňka pod kusem) nebo dílce (host.board = [skříň, dílec]) – u, v ' +
-    'střed kusu v soustavě plochy; cutout = výřez, který kus dělá v hostiteli (dřez, varná deska): host, id, ' +
-    'shape, width, depth, radius, x, y, angle v rovině hostitele; chybí = kus výřez nedělá).',
+    'střed kusu v soustavě plochy; cutouts = všechny výřezy, které kus dělá v hostiteli (dřez, varná deska, ' +
+    'průchodka, blok zásuvek): host, id, shape, width, depth, radius, x, y, angle v rovině hostitele; chybí = ' +
+    'kus výřez nedělá).',
   group: 'Nábytek',
   params: S.object({ storeyId: S.id, itemId: S.id }, []),
   run: (m: Model, p) => ({
@@ -68,7 +69,7 @@ export const itemList = defineQuery<{ storeyId?: string; itemId?: string }, unkn
           ...it,
           mount: it.mount ?? { kind: 'free' },
           size: s && { width: s.width, depth: s.depth, height: s.height },
-          ...(cut && { cutout: { host: cut.host, ...cut.cutouts[0] } }),
+          ...(cut && { cutouts: cut.cutouts.map((c) => ({ host: cut.host, ...c })) }),
         };
       }),
   }),

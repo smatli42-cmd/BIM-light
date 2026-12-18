@@ -11,6 +11,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { allWorktops, worktopCabinets, worktopGeometry } from '../worktop/geometry.ts';
+import { cutsInside } from './face-cuts.ts';
 import { itemShape } from './frame.ts';
 import type { FaceHost, FaceMount, MountSide } from './mount-types.ts';
 import type { Item } from './types.ts';
@@ -77,7 +78,10 @@ function faceElevation(m: Model, it: Item, f: FaceFrame, side: MountSide): numbe
   return f.z0 - sunk - floor;
 }
 
-/** Poloha kusu z uložení na ploše; null = hostitel zanikl nebo střed kusu už na ploše neleží. */
+/**
+ * Poloha kusu z uložení na ploše; null = hostitel zanikl, střed kusu už na ploše neleží, nebo jeho výřez
+ * přesahuje plochu (J3).
+ */
 export function facePose(m: Model, it: Item, mount: FaceMount) {
   const f = faceFrame(m, mount.host, mount.side);
   if (!f || !inside(f, { x: mount.u, y: mount.v })) return null;
@@ -86,7 +90,9 @@ export function facePose(m: Model, it: Item, mount: FaceMount) {
   const c = toPlan(f, mount.u, mount.v);
   const back = centreOf(m, { ...at, point: { x: 0, y: 0 } });
   const point = { x: c.x - back.x, y: c.y - back.y };
-  return { storeyId: f.storeyId, point, rotation, elevation: faceElevation(m, at, f, mount.side) };
+  const elevation = faceElevation(m, at, f, mount.side);
+  if (mount.side === 'top' && !cutsInside(m, { ...at, point, elevation }, f)) return null;
+  return { storeyId: f.storeyId, point, rotation, elevation };
 }
 
 /** Skříňka pracovní desky pod bodem (v jejím půdorysu); žádná = dosavadní, jinak první skříňka desky. */

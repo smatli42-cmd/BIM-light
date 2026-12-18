@@ -80,7 +80,7 @@ describe(`AI scénář: ${P} / spotřebiče v kuchyni`, () => {
     const [hob] = c.ai.call<string[]>('item.place', {
       template: 'hob',
       storeyId: c.storeyId,
-      point: { x: 240, y: 1000 },
+      point: { x: 80, y: 1000 }, // výřez celý v desce (Rozhodl Code J3 2)
       rotation: 90,
     });
     const wts = c.ai.call<{ id: string; cutouts?: { source?: string }[] }[]>('worktop.list', {

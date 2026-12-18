@@ -21,6 +21,7 @@ import type { ItemTemplate } from './spec.ts';
 import { PRINTER, RADIATOR } from './room-equipment.ts';
 import { SINK } from './sink.ts';
 import { TABLE } from './table.ts';
+import { CABLE_TRAY, DESK_DRAWER, GROMMET, POWER_BLOCK } from './table-accessories.ts';
 
 export const TEMPLATES: Readonly<Record<ItemTemplateId, ItemTemplate>> = {
   chair: CHAIR,
@@ -46,6 +47,10 @@ export const TEMPLATES: Readonly<Record<ItemTemplateId, ItemTemplate>> = {
   hood: HOOD,
   radiator: RADIATOR,
   printer: PRINTER,
+  grommet: GROMMET,
+  powerBlock: POWER_BLOCK,
+  deskDrawer: DESK_DRAWER,
+  cableTray: CABLE_TRAY,
 };
 
 export const templateOf = (id: ItemTemplateId): ItemTemplate => TEMPLATES[id];

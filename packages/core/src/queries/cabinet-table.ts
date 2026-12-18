@@ -1,8 +1,8 @@
 // Stoly na míru (atyp A4): parametry stolu, deska, podnož (profilové dílce se zámkem), doplňky a šablony
 // stolů – AI vidí totéž co panel stolu (základ 15) a z bodů doplňků ví, kam klikl uživatel.
-import { accessorySize, tableTop } from '../cabinet/accessories.ts';
+import { itemsOnCabinet } from '../cabinet/item-fittings.ts';
 import { allCabinets } from '../cabinet/draw-view.ts';
-import { isTable, TABLE_BASE_NAMES } from '../cabinet/table.ts';
+import { isTable, TABLE_BASE_NAMES, tableTop } from '../cabinet/table.ts';
 import { TABLE_TEMPLATES } from '../cabinet/table-templates.ts';
 import { S } from '../commands/schema.ts';
 import type { Model } from '../model/types.ts';
@@ -14,7 +14,7 @@ export const cabinetTableQuery = defineQuery<{ cabinetId?: string }, unknown>({
   description:
     'Stoly (cabinet.createTable): pro každý id, mark, name, table = tvar, podnož, šířka, hloubka, výška, ' +
     'profileId a profile (název profilu), top = deska (boardId, tloušťka, výřezy), base = nohy, luby, sloup ' +
-    '(partId, gen, locked = ručně upravené), accessories = doplňky (id, kind, x, y, rozměry). templates = ' +
+    '(partId, gen, locked = ručně upravené), items = předměty na dílcích stolu (průchodka, blok zásuvek, zásuvka pod deskou, žlab, tiskárna: id, template, name, mount = hostitel, líc, střed u, v v ploše; výřezy viz top.cutouts se source = id předmětu; nový doplněk = item.place s mount face, host board [stůl, deska], u, v). templates = ' +
     'šablony stolů z nabídky Nábytek › Stoly (parametry pro cabinet.createTable).',
   group: 'Nábytek',
   params: S.object({ cabinetId: S.id }, []),
@@ -40,7 +40,10 @@ export const cabinetTableQuery = defineQuery<{ cabinetId?: string }, unknown>({
           base: (c.profileParts ?? [])
             .filter((x) => x.gen)
             .map((x) => ({ partId: x.id, gen: x.gen, name: x.name, locked: !!x.locked })),
-          accessories: (c.accessories ?? []).map((a) => ({ ...a, size: accessorySize(a) })),
+          items: itemsOnCabinet(m, c.id).map((it) => {
+            const t = m.itemTypes[it.typeId];
+            return { id: it.id, template: t?.source.template ?? null, name: t?.name ?? '', mount: it.mount };
+          }),
         };
       }),
   }),

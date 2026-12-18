@@ -1,11 +1,10 @@
 // Přestavba stolu (atyp A4): dílce z generátoru table.ts dostanou id dílce se stejným klíčem `table:…`,
 // zamčené (ručně upravené) zůstanou, jak jsou, smazané (`removed`) nevzniknou, ruční dílce zůstanou.
-// Deska dostane výřezy doplňků i tehdy, když je zamčená (accessories.ts).
+// Výřezy doplňků (předmětů na desce, J3) do desky dopisuje cutout/follow.ts.
 import type { Model } from '../model/types.ts';
-import { tableTop, withAccessoryCutouts } from './accessories.ts';
 import type { CabinetProfilePart } from './profile-part.ts';
 import { nextBoardId } from './spaces.ts';
-import { isTableGen, TABLE_TOP, tableShapes, type TableParams } from './table.ts';
+import { isTableGen, tableShapes, type TableParams } from './table.ts';
 import type { Board, Cabinet } from './types.ts';
 
 interface Keyed {
@@ -46,15 +45,12 @@ const nextPartId = (taken: readonly Keyed[]) => {
   return `p${i}`;
 };
 
-/** Stůl s parametry `p` a přestavěnou deskou, podnoží a výřezy doplňků. */
+/** Stůl s parametry `p` a přestavěnou deskou a podnoží. */
 export function rebuildTable(model: Model, c: Cabinet, p: TableParams): Cabinet {
   const shapes = tableShapes(model, c.roles, p);
   const removed = new Set(c.removed ?? []);
   const boards = merge<Board>(c.boards, shapes.boards, removed, nextBoardId);
   const parts = merge<CabinetProfilePart>(c.profileParts ?? [], shapes.parts, removed, nextPartId);
-  const acc = c.accessories ?? [];
-  const top = tableTop({ boards });
-  const withCuts = top ? boards.map((b) => (b.gen === TABLE_TOP ? withAccessoryCutouts(b, acc) : b)) : boards;
   const { profileParts: _p, ...rest } = c;
-  return { ...rest, kind: 'table', table: p, boards: withCuts, ...(parts.length && { profileParts: parts }) };
+  return { ...rest, kind: 'table', table: p, boards, ...(parts.length && { profileParts: parts }) };
 }

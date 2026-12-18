@@ -178,13 +178,14 @@ describe(`${N}: výřez z modelu`, () => {
     expect(f.model.items[built!]!.elevation + 200).toBeCloseTo(1500, 3);
   });
 
-  it(`${N} 8: item.list vrací výřez kusu (hostitel a rozměr)`, () => {
+  it(`${N} 8: item.list vrací výřezy kusu (hostitel a rozměr)`, () => {
     const f = fixture();
     const { wt } = kitchen(f);
     const s = sink(f);
     const r = f.editor.query('item.list', { itemId: s });
-    const list = (r.ok ? r.data : null) as { items: { cutout?: unknown }[] };
-    expect(list.items[0]!.cutout).toMatchObject({
+    const list = (r.ok ? r.data : null) as { items: { cutouts?: unknown[] }[] };
+    expect(list.items[0]!.cutouts).toHaveLength(1);
+    expect(list.items[0]!.cutouts![0]).toMatchObject({
       host: { worktop: wt },
       id: s,
       shape: 'rect',

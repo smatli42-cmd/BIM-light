@@ -4,7 +4,6 @@
 // cabinet.setProfilePart); ručně upravený dílec je zamčený a přestavba ho nepřepíše.
 import { nextFurnitureMark } from '../../furniture/marks.ts';
 import { checkedFurnitureMark } from '../furniture/marks.ts';
-import { accessoryOutside } from '../../cabinet/accessories.ts';
 import { rebuildTable } from '../../cabinet/table-build.ts';
 import {
   isTable,
@@ -91,10 +90,7 @@ function built(m: Model, c: Cabinet, t: TableParams, topThickness: number | unde
     cab = { ...cab, roles: { ...cab.roles, tableTop: { ...cab.roles.tableTop, thickness: topThickness } } };
   const why = tableProblem(r.model, cab.roles, t);
   if (why) fail('invalid', why);
-  const out = rebuildTable(r.model, cab, t);
-  const bad = accessoryOutside(out);
-  if (bad) fail('invalid', `Doplněk ${bad.id} by vyšel mimo desku stolu – nejdřív ho posuň nebo odeber`);
-  return { model: r.model, cabinet: out };
+  return { model: r.model, cabinet: rebuildTable(r.model, cab, t) };
 }
 
 interface CreateIn extends TableIn {
@@ -114,7 +110,9 @@ export const cabinetCreateTable = defineCommand<CreateIn>({
     'Nábytek: vloží stůl na míru (atyp druhu stůl): deska šířka × hloubka (kulatá: průměr) ve výšce height ' +
     'a podnož z profilu knihovny – rám z jeklu (4 nohy a luby), 4 nohy, nebo centrální noha s patkou. point = ' +
     'levý přední roh desky, angle natočení šířky (°). Profil celé podnože mění cabinet.setTable, doplňky ' +
-    '(průchodka, blok zásuvek, zásuvka pod deskou, kabelový žlab) cabinet.addAccessory; vrací id stolu.',
+    '(průchodka grommet, blok zásuvek powerBlock, zásuvka pod deskou deskDrawer, kabelový žlab cableTray) ' +
+    'jsou předměty: item.place s template a mount { kind: "face", host: { board: [id stolu, id desky] }, u, v } ' +
+    '(id desky v dotazu cabinet.table); vrací id stolu.',
   group: GROUP,
   examples: [
     {

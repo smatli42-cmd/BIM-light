@@ -28,7 +28,8 @@ describe(`${N}: šablony`, () => {
       expect(paramsProblem(t, {}), t.id).toBeNull();
       const s = t.build(fullParams(t));
       expect(s.width * s.depth * s.height, t.id).toBeGreaterThan(0);
-      expect(s.boxes.length, t.id).toBeGreaterThan(0);
+      // Průchodka (J3) je jen díra v desce – místo tělesa má díl výřez.
+      expect(s.boxes.length + (s.cuts?.length ?? 0), t.id).toBeGreaterThan(0);
       for (const d of ['coarse', 'medium', 'fine'] as const) {
         expect(s.plan[d].length, `${t.id} ${d}`).toBeGreaterThan(0);
       }

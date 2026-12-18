@@ -44,6 +44,9 @@ export const TABLE_GEN = 'table:';
 export const TABLE_TOP = 'table:top';
 export const isTableGen = (gen?: string): boolean => !!gen?.startsWith(TABLE_GEN);
 export const isTable = (c: Pick<Cabinet, 'kind' | 'table'>): boolean => c.kind === 'table' && !!c.table;
+/** Deska stolu (dílec `table:top`). */
+export const tableTop = (c: Pick<Cabinet, 'boards'>): Board | undefined =>
+  c.boards.find((b) => b.gen === TABLE_TOP);
 
 /** Průměr patky: zadaný, jinak 55 % menšího rozměru desky po 10 mm v mezích 400–800. */
 export const footOf = (p: TableParams): number =>
