@@ -4,7 +4,7 @@
 import { nextFurnitureMark } from '../../furniture/marks.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
-import type { Item, ItemParams, ItemTemplateId } from '../../item/types.ts';
+import type { Item, ItemParams } from '../../item/types.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
 import { nicheProblem } from '../../appliance/host.ts';
 import { faceFrame, faceUnder, itemCentre } from '../../item/face-frame.ts';
@@ -25,11 +25,12 @@ import {
 } from './shared.ts';
 import { faceMountFor, MOUNT_SCHEMA, withMount, type MountParam } from './mount.ts';
 import { newItemType } from './types.ts';
-import { templateIfcClass, templateOf } from '../../item/templates/index.ts';
+import { templateIfcClass } from '../../item/templates/index.ts';
+import { sourceKey, sourceOf, typeTemplate } from '../../item/template-for.ts';
 
 interface PlaceParams {
   typeId?: Id;
-  template?: ItemTemplateId;
+  template?: string;
   storeyId?: Id;
   point?: Vec2;
   mount?: MountParam;
@@ -44,7 +45,8 @@ interface PlaceParams {
 function typeFor(model: Model, p: PlaceParams, ctx: CommandContext) {
   if (p.typeId) return { model, type: itemTypeOf(model, p.typeId) };
   if (!p.template) return fail('invalid-params', 'typeId nebo template: předmět potřebuje typ nebo šablonu');
-  const have = Object.values(model.itemTypes).find((t) => t.source.template === p.template);
+  const src = sourceOf(model, p.template);
+  const have = src && Object.values(model.itemTypes).find((t) => sourceKey(t.source) === sourceKey(src));
   return have ? { model, type: have } : newItemType(model, ctx, p.template, {});
 }
 
@@ -97,7 +99,7 @@ export const itemPlace = defineCommand<PlaceParams>({
     storeyOf(model, storeyId);
     const it: Item = {
       id: ctx.newId(),
-      ifcClass: templateIfcClass(templateOf(r.type.source.template)),
+      ifcClass: templateIfcClass(typeTemplate(r.model, r.type)),
       category: 'furniture',
       discipline: 'architecture',
       status: p.status ?? 'new',
@@ -109,7 +111,7 @@ export const itemPlace = defineCommand<PlaceParams>({
       rotation: p.rotation ?? 0,
       mirrored: p.mirrored ?? false,
       elevation: p.elevation ?? 0,
-      params: checkedParams(r.type.source.template, r.type.params, p.params),
+      params: checkedParams(typeTemplate(r.model, r.type), r.type.params, p.params),
     };
     const placed = p.elevation === undefined ? { ...it, elevation: defaultElevation(r.model, it) } : it;
     const mount = p.mount ?? autoMount(r.model, placed, p.elevation !== undefined);
@@ -138,7 +140,8 @@ function placeStorey(m: Model, p: PlaceParams): Id | undefined {
 
 /** Výška nového kusu bez zadané výšky: komínová digestoř nad pracovní deskou, jinak výška šablony. */
 function defaultElevation(m: Model, it: Item): number {
-  const own = templateOf(m.itemTypes[it.typeId]?.source.template ?? 'chair').elevation ?? 0;
+  const t = m.itemTypes[it.typeId];
+  const own = (t && typeTemplate(m, t).elevation) ?? 0;
   return hoodElevation(m, it) ?? own;
 }
 
@@ -196,12 +199,14 @@ export const itemUpdate = defineCommand<UpdateParams>({
   ),
   run(model, p, ctx) {
     const it = itemOf(model, p.itemId);
-    const template = itemTypeOf(model, it.typeId).source.template;
-    if (p.typeId && itemTypeOf(model, p.typeId).source.template !== template)
+    const type = itemTypeOf(model, it.typeId);
+    if (p.typeId && sourceKey(itemTypeOf(model, p.typeId).source) !== sourceKey(type.source))
       fail('invalid-params', 'typeId: jiný typ musí být ze stejné šablony');
+    // Nové míry nebo typ prošly kontrolou šablony → chyba po změně šablony (stale) mizí (navrh-p2b 4.4).
+    const { stale: _stale, ...fresh } = it;
     const next: Item = {
-      ...it,
-      ...(p.params && { params: checkedParams(template, it.params, p.params) }),
+      ...(p.params || p.typeId ? fresh : it),
+      ...(p.params && { params: checkedParams(typeTemplate(model, type), it.params, p.params) }),
       ...(p.point && { point: { x: p.point.x, y: p.point.y } }),
       ...(p.rotation !== undefined && { rotation: p.rotation }),
       ...(p.mirrored !== undefined && { mirrored: p.mirrored }),

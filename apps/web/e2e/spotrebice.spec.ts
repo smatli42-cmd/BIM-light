@@ -11,7 +11,9 @@ import { expand, frontPoint, group, openFlag } from './nabytek-helpers.ts';
 async function selectOven(page: Page) {
   const oven = await page.evaluate(() => {
     const m = window.__bim!.model();
-    const it = Object.values(m.items).find((x) => m.itemTypes[x.typeId]?.source.template === 'oven')!;
+    const it = Object.values(m.items).find(
+      (x) => (m.itemTypes[x.typeId]?.source as { template?: string })?.template === 'oven',
+    )!;
     const a = (it.rotation * Math.PI) / 180;
     // Střed trouby: od zadní hrany půl hloubky ve směru čela.
     const c = { x: it.point.x + Math.sin(a) * 285, y: it.point.y - Math.cos(a) * 285 };
@@ -63,7 +65,9 @@ test('STAV-nabytek-spotrebice P1, P2: Duplikovat typ dá kusu T2; mikrovlnka kli
   const hosted = () =>
     page.evaluate(() => {
       const m = window.__bim!.model();
-      const it = Object.values(m.items).find((x) => m.itemTypes[x.typeId]?.source.template === 'microwave');
+      const it = Object.values(m.items).find(
+        (x) => (m.itemTypes[x.typeId]?.source as { template?: string })?.template === 'microwave',
+      );
       return it?.mount?.kind === 'slot' ? it.mount.path : null;
     });
   await expect.poll(hosted).toEqual([]);

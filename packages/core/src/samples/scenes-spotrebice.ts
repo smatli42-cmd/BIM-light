@@ -3,6 +3,7 @@
 // a skříňka se zásuvkami; pracovní deska přes všechny, varná deska s výřezem a samostatná digestoř (bez vazby
 // na desku, výška 650 nad pracovní deskou). Trouba jde do skříňky bez cesty – přihrádku vybere jádro. Pohled Linka
 // a výkaz Spotřebiče. Jen příkazy z registru, data vymyšlená (výrobce „Výrobce A“).
+import { builtinOf } from '../item/template-for.ts';
 import { wallNear } from '../cabinet/place.ts';
 import { vec, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -39,7 +40,7 @@ export function applianceKitchen(c: SampleContext) {
   const drawers = base(c, vec(2436, 2800), 600);
   c.run('appliance.library', {});
   const types = Object.values(c.model.itemTypes);
-  const ovenType = types.find((t) => t.source.template === 'oven');
+  const ovenType = types.find((t) => builtinOf(t.source) === 'oven');
   if (ovenType) c.run('appliance.setType', { typeId: ovenType.id, maker: 'Výrobce A', code: 'BO-600' });
   // Trouba nad zásuvkou (nika 564 × 590), myčka do celé skříňky bez soklu (nika 600 × 834).
   c.run('cabinet.splitSpace', { cabinetId: oven, path: [], dir: 'rows' });

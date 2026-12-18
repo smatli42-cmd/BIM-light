@@ -69,9 +69,9 @@ export function setHover(s: Session, p: Vec2 | null) {
 export function currentSymbol(s: Session, st: SymbolEditorState) {
   const t = s.model.itemTypes[st.typeId];
   if (!t) return null;
-  const sym = typeSymbol(t, st.detail);
+  const sym = typeSymbol(t, st.detail, s.model);
   // Podklad: průmět 3D geometrie typu (P3 1) – jen k přichycení a kreslení, neukládá se.
-  return { ...sym, guides: symbolUnderlay(t, sym.width, sym.depth) };
+  return { ...sym, guides: symbolUnderlay(t, sym.width, sym.depth, s.model) };
 }
 
 export function setEditor(s: Session, change: Partial<SymbolEditorState>) {

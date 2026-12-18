@@ -1,6 +1,7 @@
 // Popis šablony předmětu (návrh volného nábytku 4.1): parametry s rozsahem a výchozí hodnotou (pro UI i AI,
 // základ 15), role materiálů, IFC a funkce „parametry → tvar“. Pomocné tvary značek v mm skutečné velikosti.
 import type { ApplianceSpec } from '../../appliance/types.ts';
+import type { ItemMountKind } from '../../item-template/custom-types.ts';
 import type {
   ItemBox,
   ItemIfcClass,
@@ -10,7 +11,6 @@ import type {
   ItemParams,
   ItemParamValue,
   ItemShape,
-  ItemTemplateId,
 } from '../types.ts';
 
 export interface ParamSpec {
@@ -22,11 +22,12 @@ export interface ParamSpec {
   readonly max?: number;
   /** Volba: přípustné hodnoty. */
   readonly options?: readonly string[];
-  readonly unit?: 'mm' | 'ks';
+  readonly unit?: 'mm' | 'ks' | '°' | 'ano/ne';
 }
 
 export interface ItemTemplate {
-  readonly id: ItemTemplateId;
+  /** Klíč vestavěné šablony (ItemTemplateId), nebo id vlastní šablony projektu (PS2). */
+  readonly id: string;
   readonly name: string;
   /** Předpona označení typu (Ž → Ž1). */
   readonly markPrefix: string;
@@ -45,6 +46,12 @@ export interface ItemTemplate {
   readonly under?: boolean;
   /** Výchozí výška spodku nového kusu nad podlahou (digestoř); chybí = 0. */
   readonly elevation?: number;
+  /** Povolená uložení kusu, první výchozí (J6); chybí = vestavěná šablona, uložení jako dosud. */
+  readonly mounts?: readonly ItemMountKind[];
+  /** Vlastní šablona projektu (PS2): id šablony v `model.itemTemplates`. */
+  readonly custom?: boolean;
+  /** Úprava zadaných hodnot před kontrolou (ano/ne → 1/0, krok míry); chybí = beze změny. */
+  normalize?(p: ItemParams): ItemParams;
   check(p: ItemParams): string | null;
   build(p: ItemParams): ItemShape;
 }
@@ -52,6 +59,8 @@ export interface ItemTemplate {
 /** IFC třída kusů šablony. */
 export const templateIfcClass = (t: ItemTemplate): ItemIfcClass =>
   t.ifcClass ?? (t.kind === 'appliance' ? 'IfcElectricAppliance' : 'IfcFurniture');
+
+const UNIT_TEXT = { mm: ' mm', ks: ' ks', '°': '°', 'ano/ne': '' } as const;
 
 export const num = (p: ItemParams, k: string): number => Number(p[k] ?? 0);
 
@@ -123,7 +132,7 @@ export function paramsProblem(t: ItemTemplate, p: ItemParams): string | null {
       if (!Number.isFinite(v)) return `${t.name}: ${s.label} – není číslo`;
       if (s.unit === 'ks' && !Number.isInteger(v)) return `${t.name}: ${s.label} – celý počet kusů`;
       if ((s.min !== undefined && v < s.min) || (s.max !== undefined && v > s.max))
-        return `${t.name}: ${s.label} ${v} mimo rozsah ${s.min} – ${s.max}${s.unit === 'ks' ? ' ks' : ' mm'}`;
+        return `${t.name}: ${s.label} ${v} mimo rozsah ${s.min} – ${s.max}${UNIT_TEXT[s.unit ?? 'mm']}`;
     }
     if (s.options && !s.options.includes(String(v)))
       return `${t.name}: ${s.label} – povolené hodnoty ${s.options.join(', ')}`;

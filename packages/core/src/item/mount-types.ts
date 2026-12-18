@@ -11,9 +11,12 @@ import type { Id } from '../ids/index.ts';
 export type FaceHost =
   { readonly worktop: Id; readonly cabinet?: Id } | { readonly board: readonly [Id, string] };
 
-/** Líc plochy: horní (kus stojí na ní), spodní (kus visí pod ní). Svislý líc přijde později. */
-export type MountSide = 'top' | 'bottom';
-export const MOUNT_SIDES: readonly MountSide[] = ['top', 'bottom'];
+/**
+ * Líc plochy: horní (kus stojí na ní), spodní (kus visí pod ní), svislý vnější líc dílce skříně (J6 – kus
+ * zády k dílci, item/side-face.ts).
+ */
+export type MountSide = 'top' | 'bottom' | 'side';
+export const MOUNT_SIDES: readonly MountSide[] = ['top', 'bottom', 'side'];
 
 /** Kus na ploše: střed kusu (u, v) v soustavě plochy a natočení v ploše (°). */
 export interface FaceMount {

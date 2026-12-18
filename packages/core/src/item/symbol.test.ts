@@ -1,4 +1,5 @@
 // Vlastní půdorysná značka typu předmětu (STAV-predmety P2, akceptační list 2, 3, 6; Rozhodl Code 8).
+import { typeTemplate } from './template-for.ts';
 import { describe, expect, it } from 'vitest';
 import { checkIntegrity } from '../integrity/check.ts';
 import { itemSymbol } from '../queries/items.ts';
@@ -7,7 +8,7 @@ import type { Detail } from '../style/types.ts';
 import { fixture } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
 import { symbolUnderlay, typeSymbol } from './symbol.ts';
-import { fullParams, templateOf } from './templates/index.ts';
+import { fullParams } from './templates/index.ts';
 
 const N = 'STAV-predmety P2';
 const withDetail = (m: Model, viewId: string, detail: Detail): Model => {
@@ -185,9 +186,7 @@ describe('STAV-predmety P3 1: podklad editoru = průmět 3D geometrie typu', () 
     f.run('item.place', { template: 'table', storeyId: f.storeyId, point: { x: 0, y: 0 } });
     const t = Object.values(f.model.itemTypes)[0]!;
     const own = typeSymbol(t, 'medium');
-    const boxes = templateOf(t.source.template).build(
-      fullParams(templateOf(t.source.template), t.params),
-    ).boxes;
+    const boxes = typeTemplate({}, t).build(fullParams(typeTemplate({}, t), t.params)).boxes;
     const rings = symbolUnderlay(t, own.width, own.depth);
     expect(rings).toHaveLength(boxes.length);
     // Víc než jen obrys: deska i nohy.

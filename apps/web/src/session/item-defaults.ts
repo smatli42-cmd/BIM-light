@@ -1,10 +1,11 @@
 // Výchozí nastavení nového předmětu (nástroj Předmět, volný nábytek P1): šablona, typ (null = typ šablony
 // v projektu, jinak nový) a natočení čela. Stav rozhraní mimo model, jeden na session.
-import type { Id, ItemTemplateId } from '@bim-light/core';
+import type { Id } from '@bim-light/core';
 import type { Session } from './session.ts';
 
 export interface ItemDefaults {
-  template: ItemTemplateId;
+  /** Klíč vestavěné šablony, nebo id vlastní šablony projektu (PS2). */
+  template: string;
   typeId: Id | null;
   rotation: number;
 }

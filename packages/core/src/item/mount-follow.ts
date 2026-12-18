@@ -50,6 +50,8 @@ function newBase(before: Model, m: Model, h: FaceHost): boolean {
 function untouched(before: Model, m: Model, it: Item, h: FaceHost): boolean {
   if (before.items?.[it.id] !== it || before.storeys !== m.storeys || before.itemTypes !== m.itemTypes)
     return false;
+  // Změna vlastní šablony (PS2) mění tvar kusů – plocha je musí znovu usadit.
+  if (before.itemTemplates !== m.itemTemplates) return false;
   if (!('worktop' in h)) return before.cabinets?.[h.board[0]] === m.cabinets?.[h.board[0]];
   const w = m.worktops?.[h.worktop];
   return (

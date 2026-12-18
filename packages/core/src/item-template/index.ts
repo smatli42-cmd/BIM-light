@@ -6,3 +6,9 @@ export { didYouMean, nameProblem, similarName } from './formula/names.ts';
 export { parseFormula } from './formula/parser.ts';
 export * from './measures.ts';
 export * from './relations.ts';
+// PS2: šablona jako data – definice, díly, kontrola a napojení na šablony předmětů.
+export * from './custom-types.ts';
+export * from './parts.ts';
+export * from './validate.ts';
+export * from './evaluate-template.ts';
+export { customItemTemplate } from './adapter.ts';

@@ -107,7 +107,8 @@ export function checkTypes(r: Report): void {
   });
   each(r, 'electroTypes', (t, o) => r.ref(o, 'groupId', 'electroGroups', req(t.groupId)));
   each(r, 'itemTypes', (t, o) => {
-    if (!(t.source.template in TEMPLATES))
+    if ('custom' in t.source) r.ref(o, 'source.custom', 'itemTemplates', t.source.custom);
+    else if (!(t.source.template in TEMPLATES))
       r.add('malformed', o, 'source.template', `${who(o)}: neznámá šablona ${t.source.template}`);
     Object.entries(t.materials).forEach(([role, id]) =>
       r.ref(o, `materials.${role}`, 'materials', id ?? undefined),

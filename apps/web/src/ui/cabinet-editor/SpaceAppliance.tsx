@@ -5,6 +5,7 @@ import {
   allApplianceFacts,
   ITEM_TEMPLATES,
   slotOf,
+  sourceKey,
   templateOf,
   type Cabinet,
   type GridPath,
@@ -21,7 +22,7 @@ const same = (a: readonly number[], b: readonly number[]) =>
 /** Volby vložení: typy spotřebičů s nikou v projektu, pak šablony bez typu v projektu. */
 function choices(s: Session): (readonly [string, string])[] {
   const types = Object.values(s.model.itemTypes).filter((t) => t.kind === 'appliance' && t.appliance?.niche);
-  const used = new Set(types.map((t) => t.source.template));
+  const used = new Set<string>(types.map((t) => sourceKey(t.source)));
   const tpls = ITEM_TEMPLATES.filter((k) => templateOf(k).appliance?.niche && !used.has(k));
   return [
     ...types.map((t) => [`type:${t.id}`, `${t.mark} ${t.name}`] as const),

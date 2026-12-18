@@ -1,0 +1,65 @@
+// Kontrola definice vlastní šablony (navrh-p2b-sablony 6.1, PS2): tvar dat, míry, role, díly, funkce
+// a uložení (J6). Výpočet při výchozích mírách dělá evaluate.ts; tady jen to, co se dá zjistit bez čísel.
+import type { FormulaIssue } from './formula/ast.ts';
+import { didYouMean } from './formula/names.ts';
+import { validateParams } from './measures.ts';
+import {
+  CUT_ROLE,
+  ITEM_FUNCTIONS,
+  ITEM_MOUNT_KINDS,
+  type CustomTemplateDef,
+  type PartDef,
+} from './custom-types.ts';
+
+const isFormula = (v: unknown): boolean =>
+  typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v));
+
+function partIssues(p: PartDef, path: string, roles: readonly string[]): FormulaIssue[] {
+  const out: FormulaIssue[] = [];
+  if (!p.id) out.push({ path: `${path}.id`, message: 'díl potřebuje id' });
+  if (!roles.includes(p.role) && p.role !== CUT_ROLE) {
+    const known = [...roles, CUT_ROLE];
+    out.push({ path: `${path}.role`, message: `neznámá role „${p.role}“${didYouMean(p.role, known)}` });
+  }
+  const kind = p.shape?.kind;
+  if (kind !== 'box' && kind !== 'roundedBox')
+    out.push({ path: `${path}.shape.kind`, message: `tvar „${String(kind)}“ – PS2 umí box a roundedBox` });
+  for (const k of ['x', 'y', 'z', 'dx', 'dy', 'dz'] as const)
+    if (!isFormula(p[k])) out.push({ path: `${path}.${k}`, message: 'chybí vzorec nebo číslo' });
+  if (p.mirror !== undefined && p.mirror !== 'x' && p.mirror !== 'y')
+    out.push({ path: `${path}.mirror`, message: 'zrcadlení je „x“ nebo „y“' });
+  if (p.repeat && !isFormula(p.repeat.count))
+    out.push({ path: `${path}.repeat.count`, message: 'chybí počet kopií' });
+  return out;
+}
+
+function headIssues(d: CustomTemplateDef): FormulaIssue[] {
+  const out: FormulaIssue[] = [];
+  if (!d.name?.trim()) out.push({ path: 'name', message: 'šablona potřebuje název' });
+  if (!d.markPrefix?.trim())
+    out.push({ path: 'markPrefix', message: 'šablona potřebuje předponu označení (ST)' });
+  if (d.function !== undefined && !ITEM_FUNCTIONS.includes(d.function))
+    out.push({ path: 'function', message: `neznámá funkce „${d.function}“ (${ITEM_FUNCTIONS.join(', ')})` });
+  const mounts = d.mounts ?? [];
+  if (d.mounts && !mounts.length) out.push({ path: 'mounts', message: 'aspoň jedno uložení' });
+  mounts.forEach((m, i) => {
+    if (!ITEM_MOUNT_KINDS.includes(m))
+      out.push({ path: `mounts[${i}]`, message: `neznámé uložení „${m}“ (${ITEM_MOUNT_KINDS.join(', ')})` });
+  });
+  if (new Set(mounts).size !== mounts.length) out.push({ path: 'mounts', message: 'uložení se opakuje' });
+  return out;
+}
+
+/** Chyby tvaru definice s cestou; prázdné = lze počítat. */
+export function definitionIssues(d: CustomTemplateDef): FormulaIssue[] {
+  const out = [...headIssues(d), ...validateParams(d.params ?? [])];
+  const roles = (d.roles ?? []).map((r) => r.key);
+  if (new Set(roles).size !== roles.length) out.push({ path: 'roles', message: 'klíč role se opakuje' });
+  if (roles.includes(CUT_ROLE)) out.push({ path: 'roles', message: `„${CUT_ROLE}“ je vyhrazená role dílu` });
+  const parts = d.parts ?? [];
+  if (!parts.length) out.push({ path: 'parts', message: 'šablona potřebuje aspoň jeden díl' });
+  const ids = parts.map((p) => p.id);
+  if (new Set(ids).size !== ids.length) out.push({ path: 'parts', message: 'id dílu se opakuje' });
+  parts.forEach((p, i) => out.push(...partIssues(p, `parts[${i}]`, roles)));
+  return out;
+}

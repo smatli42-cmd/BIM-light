@@ -79,6 +79,7 @@ type BaseModel = Omit<
   | 'cabinetTypes'
   | 'items'
   | 'itemTypes'
+  | 'itemTemplates'
   | 'worktops'
   | 'drainTypes'
   | 'groups'
@@ -128,6 +129,7 @@ export function createEmptyProject(newId: IdGenerator, name = 'Nový projekt'): 
   // Šedá sad Elektro a Nábytek až po stromu (Anotace, Značky řezů – H1b).
   return ensureCompositions({
     ...m2,
+    itemTemplates: {},
     display: withSetHalftone(withJointLayers(withFinishLayer(withLayerTree(m2.display)))),
   });
 }
@@ -152,6 +154,7 @@ type CoreProject = Omit<
   | 'cabinetTypes'
   | 'items'
   | 'itemTypes'
+  | 'itemTemplates'
   | 'worktops'
 >;
 

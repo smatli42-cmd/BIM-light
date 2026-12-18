@@ -12,6 +12,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { allWorktops, worktopCabinets, worktopGeometry } from '../worktop/geometry.ts';
 import { cutsInside } from './face-cuts.ts';
+import { sideFrame, sideMountAt, sidePose } from './side-face.ts';
 import { itemShape } from './frame.ts';
 import type { FaceHost, FaceMount, MountSide } from './mount-types.ts';
 import type { Item } from './types.ts';
@@ -52,6 +53,7 @@ function boardFrame(m: Model, cabinetId: Id, boardId: string, side: MountSide): 
 
 /** Soustava plochy hostitele; null = hostitel zanikl (smazaná deska nebo dílec, dílec už není vodorovný). */
 export function faceFrame(m: Model, host: FaceHost, side: MountSide): FaceFrame | null {
+  if (side === 'side') return 'board' in host ? sideFrame(m, host.board[0], host.board[1]) : null;
   return 'worktop' in host
     ? worktopFrame(m, host.worktop, side, host.cabinet)
     : boardFrame(m, host.board[0], host.board[1], side);
@@ -83,6 +85,7 @@ function faceElevation(m: Model, it: Item, f: FaceFrame, side: MountSide): numbe
  * přesahuje plochu (J3).
  */
 export function facePose(m: Model, it: Item, mount: FaceMount) {
+  if (mount.side === 'side') return sidePose(m, it, mount);
   const f = faceFrame(m, mount.host, mount.side);
   if (!f || !inside(f, { x: mount.u, y: mount.v })) return null;
   const rotation = norm(f.angle + mount.angle);
@@ -110,6 +113,7 @@ function anchorUnder(m: Model, h: { worktop: Id; cabinet?: Id }, p: Vec2): FaceH
 
 /** Uložení na ploše z dnešní polohy kusu; null = hostitel neexistuje nebo střed kusu leží mimo plochu. */
 export function faceMountAt(m: Model, it: Item, host: FaceHost, side: MountSide): FaceMount | null {
+  if (side === 'side') return 'board' in host ? sideMountAt(m, it, host) : null;
   const centre = centreOf(m, it);
   const h = 'worktop' in host ? anchorUnder(m, host, centre) : host;
   const f = faceFrame(m, h, side);
@@ -153,6 +157,7 @@ function boardHits(m: Model, storeyId: Id, p: Vec2, side: MountSide): Hit[] {
  * (digestoř pod horní skříňkou). null = pod bodem žádná plocha.
  */
 export function faceUnder(m: Model, storeyId: Id, p: Vec2, side: MountSide): FaceHost | null {
+  if (side === 'side') return null; // svislý líc jen se zadaným dílcem (J6)
   if (side === 'top')
     for (const w of allWorktops(m)) {
       const f = w.storeyId === storeyId ? worktopFrame(m, w.id, side) : null;

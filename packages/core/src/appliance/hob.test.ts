@@ -1,4 +1,5 @@
 // Varná deska na pracovní desce a digestoř nad ní (STAV-nabytek-spotrebice S3, akceptační list 1–3).
+import { builtinOf } from '../item/template-for.ts';
 import { describe, expect, it } from 'vitest';
 import { itemShape } from '../item/frame.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
@@ -56,7 +57,7 @@ describe(`${N}: varná deska a digestoř`, () => {
     const [hood] = f.run('appliance.placeHood', { hobId: hob });
     const h = f.model.items[hood!]!;
     const b = f.model.items[hob]!;
-    expect(f.model.itemTypes[h.typeId]!.source.template).toBe('hood');
+    expect(builtinOf(f.model.itemTypes[h.typeId]!.source)).toBe('hood');
     // Střed varné desky y = 560 − 260 = 300; digestoř hloubky 500 má zadní hranu na 300 + 250.
     expect(h.point).toEqual({ x: 900, y: 550 });
     expect(h.rotation).toBe(b.rotation);

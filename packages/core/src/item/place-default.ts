@@ -3,22 +3,22 @@
 // vestavná digestoř pod horní skříňkou visí na jejím spodním líci; komínová stojí volně se spodkem 650 mm nad
 // pracovní deskou pod středem, jinde ve výšce šablony (1 500 mm). Zásuvka a žlab pod deskou stolu (J3) visí
 // pod spodním lícem plochy, na které by stály.
+import { builtinOf, typeTemplate } from './template-for.ts';
 import { faceFrame, faceUnder, itemCentre } from './face-frame.ts';
 import { itemShape } from './frame.ts';
 import type { MountSide } from './mount-types.ts';
-import { TEMPLATES } from './templates/index.ts';
 import type { Item } from './types.ts';
 import type { Model } from '../model/types.ts';
 
 /** Odstup spodku digestoře nad pracovní / varnou deskou (mm). */
 export const HOOD_CLEARANCE = 650;
 
-const isHood = (m: Model, it: Item) => m.itemTypes?.[it.typeId]?.source.template === 'hood';
+const isHood = (m: Model, it: Item) => builtinOf(m.itemTypes?.[it.typeId]?.source) === 'hood';
 
 /** Kus visí pod plochou (zásuvka a žlab pod deskou stolu, šablona `under`, J3). */
 export function hangsUnder(m: Model, it: Item): boolean {
-  const t = m.itemTypes?.[it.typeId]?.source.template;
-  return !!t && !!TEMPLATES[t]?.under;
+  const t = m.itemTypes?.[it.typeId];
+  return !!t && !!typeTemplate(m, t).under;
 }
 
 /** Líc, na který se nový kus sám uloží (`height` = výška zadaná příkazem); null = stojí volně. */

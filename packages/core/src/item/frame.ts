@@ -2,7 +2,8 @@
 // míří čelo k −y projektu), zrcadlení obrátí osu x. Tvar ze šablony podle parametrů kusu.
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import { templateOf, type ItemTemplate } from './templates/index.ts';
+import { typeTemplate } from './template-for.ts';
+import { TEMPLATES } from './templates/index.ts';
 import type { Item, ItemShape, ItemType } from './types.ts';
 
 export interface ItemFrame {
@@ -18,11 +19,15 @@ export interface ItemFrame {
 
 export const itemTypeOf = (m: Model, it: Item): ItemType | undefined => m.itemTypes?.[it.typeId];
 
-/** Tvar kusu ze šablony typu a parametrů kusu; null = typ chybí. */
+/**
+ * Tvar kusu ze šablony typu a parametrů kusu; null = typ chybí. Kus, který po změně vlastní šablony neprošel
+ * kontrolou (`stale`), drží stará tělesa (navrh-p2b-sablony 4.4).
+ */
 export function itemShape(m: Model, it: Item): ItemShape | null {
+  if (it.stale) return it.stale.shape;
   const t = itemTypeOf(m, it);
   // Neznámá šablona (poškozený soubor) = bez tvaru; celistvost ji ohlásí.
-  const tpl = t ? (templateOf(t.source.template) as ItemTemplate | undefined) : undefined;
+  const tpl = t && ('custom' in t.source || TEMPLATES[t.source.template]) ? typeTemplate(m, t) : undefined;
   return tpl ? tpl.build(it.params) : null;
 }
 

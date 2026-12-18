@@ -350,8 +350,9 @@ const STEPS: Migrations = {
   123: (data) => data,
   // 124 → 125 (vývojová fáze, bez převodu): jednotný předmět J1 – `Item.mount` místo `Item.host`.
   124: (data) => data,
-  // 125 → 126 (vývojová fáze, bez převodu): předmět J2 – díl výřez `ItemShape.cuts`, zrušen `ItemType.cutout`.
-  125: (data) => data,
+  // 125 → 126 (vývojová fáze, jedna otevřená změna řady J v náhledu): předmět J2 – díl výřez `ItemShape.cuts`,
+  // zrušen `ItemType.cutout`; P2b PS2 – prázdné `itemTemplates`, typ smí mít `source.custom`, kus `stale`.
+  125: (data) => ({ ...data, itemTemplates: data['itemTemplates'] ?? {} }),
 };
 
 /**

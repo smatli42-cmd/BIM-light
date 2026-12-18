@@ -14,7 +14,9 @@ import {
   nicheProblem,
   slotOf,
   spaceLabel,
-  templateOf,
+  sourceKey,
+  sourceOf,
+  templateFor,
   type FaceHost,
   type Item,
   type Model,
@@ -46,17 +48,19 @@ export class ItemTool implements Tool {
   /** Šablona, parametry a typ podle info boxu. */
   private spec() {
     const d = itemDefaults(this.s);
-    const type = d.typeId ? this.s.model.itemTypes[d.typeId] : undefined;
-    const template = type?.source.template ?? d.template;
-    const t = templateOf(template);
-    const own = Object.values(this.s.model.itemTypes).find((x) => x.source.template === template);
-    return { d, type, template, params: fullParams(t, (type ?? own)?.params ?? {}) };
+    const m = this.s.model;
+    const type = d.typeId ? m.itemTypes[d.typeId] : undefined;
+    const source = type?.source ?? sourceOf(m, d.template) ?? { template: 'chair' as const };
+    const template = sourceKey(source);
+    const t = templateFor(m, source);
+    const own = Object.values(m.itemTypes).find((x) => sourceKey(x.source) === template);
+    return { d, type, template, t, params: fullParams(t, (type ?? own)?.params ?? {}) };
   }
 
   /** Skříň pod bodem, když nástroj vkládá spotřebič s vestavnou nikou (jinak undefined). */
   private cabinetAt(at: Vec2): string | undefined {
-    const { type, template } = this.spec();
-    const niche = (type?.appliance ?? templateOf(template).appliance)?.niche;
+    const { type, t } = this.spec();
+    const niche = (type?.appliance ?? t.appliance)?.niche;
     return niche ? cabinetsAt(this.s.model, this.s.view, at)[0] : undefined;
   }
 
@@ -65,9 +69,9 @@ export class ItemTool implements Tool {
    * Digestoř na horní líc nejde – uložení jí dá jádro (pod horní skříňku / 650 nad deskou, Rozhodl Code J2 5).
    */
   private faceAt(at: Vec2): FaceHost | null {
-    const { d, template, params } = this.spec();
+    const { d, template, t, params } = this.spec();
     if (template === 'hood') return null;
-    const half = templateOf(template).build(params).depth / 2;
+    const half = t.build(params).depth / 2;
     const a = (d.rotation * Math.PI) / 180;
     const c = { x: at.x + Math.sin(a) * half, y: at.y - Math.cos(a) * half };
     return faceUnder(this.s.model, this.s.storeyId, c, 'top');
@@ -144,8 +148,8 @@ export class ItemTool implements Tool {
     if (!this.at) return {};
     const into = this.intoPreview(this.at);
     if (into?.ghost.length) return { ghosts: [into.ghost], snap: { point: this.at, label: into.label } };
-    const { d, template, params } = this.spec();
-    const shape = templateOf(template).build(params);
+    const { d, t, params } = this.spec();
+    const shape = t.build(params);
     const ghost = {
       point: this.at,
       rotation: d.rotation,
@@ -162,10 +166,8 @@ export class ItemTool implements Tool {
   }
 
   tracker(): readonly TrackerField[] | null {
-    const { template, params } = this.spec();
-    const s = templateOf(template).build(params);
-    return [
-      { label: templateOf(template).name, value: `${s.width} × ${s.depth} × ${s.height}`, active: true },
-    ];
+    const { t, params } = this.spec();
+    const s = t.build(params);
+    return [{ label: t.name, value: `${s.width} × ${s.depth} × ${s.height}`, active: true }];
   }
 }

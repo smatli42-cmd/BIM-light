@@ -3,12 +3,12 @@
 // Nika = světlost přihrádky (šířka, výška) a hloubka od líce korpusu k zádům; kontrola proti nice typu je
 // hláška, ne chyba (Rozhodl Code 5). Smazaná skříň nebo zaniklá přihrádka: spotřebič zůstane volně stát
 // a příkaz vrátí upozornění (nikdy potichu).
+import { typeTemplate } from '../item/template-for.ts';
 import { cabinetFrame, toPlan } from '../cabinet/frame.ts';
 import { roleThickness } from '../cabinet/roles.ts';
 import { laidSpaces } from '../cabinet/spaces.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import { itemShape } from '../item/frame.ts';
-import { templateOf } from '../item/templates/index.ts';
 import { slotOf, type SlotMount } from '../item/mount-types.ts';
 import type { Item } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
@@ -105,7 +105,7 @@ export function nicheProblem(m: Model, it: Item): string | null {
   const slot = hostSlot(m, host);
   if (!slot) return null;
   const miss = nicheMiss(n, slot);
-  const what = templateOf(t.source.template).name.toLowerCase();
+  const what = typeTemplate(m, t).name.toLowerCase();
   return miss && `Přihrádka ${spaceLabel(hostPath(m, host) ?? host.path)}: ${what} ${miss}`;
 }
 

@@ -45,6 +45,7 @@ import type { FrontStyle } from '../cabinet/front-style-types.ts';
 import type { Block2D } from '../block/types.ts';
 import type { Cabinet, CabinetType } from '../cabinet/types.ts';
 import type { Worktop } from '../worktop/types.ts';
+import type { CustomTemplate } from '../item-template/custom-types.ts';
 import type { ShelfSpanRule } from '../cabinet/spans.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
@@ -214,6 +215,8 @@ export interface Model {
   readonly items: Readonly<Record<Id, Item>>;
   /** Typy předmětů: šablona, výchozí parametry nových kusů, materiály podle role. */
   readonly itemTypes: Readonly<Record<Id, ItemType>>;
+  /** Vlastní šablony předmětů jako data (navrh-p2b-sablony PS2): míry, vztahy, díly; typy na ně odkazují. */
+  readonly itemTemplates: Readonly<Record<Id, CustomTemplate>>;
   /** Pracovní desky (navrh-editor-skrine 7.2 bod 4, E4e): deska přes víc skříněk, obrys ze skříněk. */
   readonly worktops: Readonly<Record<Id, Worktop>>;
   /** Skladby společné pro stěny, desky a střechy (koncepce rozhraní 11a); pásy typů na ně odkazují. */

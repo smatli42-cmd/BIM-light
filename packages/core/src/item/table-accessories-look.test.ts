@@ -1,5 +1,6 @@
 // Připomínka uživatele 2026-12-18 k náhledu J3 (ukázka atyp-stoly): „ve 3D nejsou vidět žádné doplňky,
 // v půdorysu nejsou vidět všechny čáry podnože a kovové konstrukce a k tomu nejsou čárkované“.
+import { builtinOf } from './template-for.ts';
 import { describe, expect, it } from 'vitest';
 import { aidCutouts, editorItems, drawCabinetEditorView } from '../cabinet/editor-view.ts';
 import { cabinetSolids, cabinetTriangles } from '../cabinet/solids.ts';
@@ -20,7 +21,7 @@ function scene() {
   const m = buildSample(ATYP_A4_SCENE, sequentialIds());
   const c = Object.values(m.cabinets).find((x) => x.table?.shape === 'rect') as Cabinet;
   const on = editorItems(m, c.id);
-  const byTemplate = (t: string) => on.find((it) => m.itemTypes[it.typeId]?.source.template === t) as Item;
+  const byTemplate = (t: string) => on.find((it) => builtinOf(m.itemTypes[it.typeId]?.source) === t) as Item;
   return { m, c, on, byTemplate };
 }
 
@@ -37,7 +38,7 @@ const overlap = (a: Box, b: Box, e = 0.5) =>
 describe(`${P} – 3D`, () => {
   it(`${P} 1: editor stolu ukáže ve 3D i předměty na desce (průchodka, blok, zásuvka)`, () => {
     const { m, on } = scene();
-    const names = on.map((it) => m.itemTypes[it.typeId]?.source.template).sort();
+    const names = on.map((it) => builtinOf(m.itemTypes[it.typeId]?.source)).sort();
     expect(names).toEqual(['deskDrawer', 'grommet', 'powerBlock']);
   });
 

@@ -1,7 +1,7 @@
 // Předmět v info boxu (volný nábytek P1): typ (označení, název, přepnutí na jiný typ téže šablony), parametry
 // kusu generované z popisu šablony (základ 15 – rozsahy a volby z jádra), natočení, zrcadlení a výška.
 // Změna parametru mění jen tento kus (rozhodnutí uživatele 2026-12-12); hodnoty jdou do item.update.
-import { templateOf, type Item, type ItemType, type ParamSpec } from '@bim-light/core';
+import { sourceKey, typeTemplate, type Item, type ItemType, type ParamSpec } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num, Seg } from '../stair/StairFields.tsx';
@@ -29,14 +29,16 @@ function ParamField({
   on: (v: unknown) => void;
   testid: string;
 }) {
-  if (typeof spec.default === 'boolean')
+  // Ano/ne vlastní šablony (PS2) se ukládá jako 1 / 0.
+  const flag = spec.unit === 'ano/ne';
+  if (typeof spec.default === 'boolean' || flag)
     return (
       <label class="check">
         <input
           type="checkbox"
           data-testid={testid}
           checked={!!value}
-          onChange={(e) => on(e.currentTarget.checked)}
+          onChange={(e) => on(flag ? (e.currentTarget.checked ? 1 : 0) : e.currentTarget.checked)}
         />
         {spec.label}
       </label>
@@ -67,9 +69,9 @@ type Update = (p: Record<string, unknown>) => void;
 
 function TypeSection(props: { s: Session; type: ItemType; itemId: string; update: Update }) {
   const { s, type, update } = props;
-  const t = templateOf(type.source.template);
+  const t = typeTemplate(s.model, type);
   const sameTemplate = Object.values(s.model.itemTypes).filter(
-    (x) => x.source.template === type.source.template,
+    (x) => sourceKey(x.source) === sourceKey(type.source),
   );
   const setType = (p: Record<string, unknown>) => s.run('itemType.update', { typeId: type.id, ...p });
   return (
@@ -142,7 +144,7 @@ function PlaceSection({ it, update }: { it: Item; update: Update }) {
 function OneItem({ s, it }: { s: Session; it: Item }) {
   const type = s.model.itemTypes[it.typeId];
   if (!type) return null;
-  const t = templateOf(type.source.template);
+  const t = typeTemplate(s.model, type);
   const update: Update = (p) => s.run('item.update', { itemId: it.id, ...p });
   // Spotřebič (S1, S2): vlastní údaje místo označení N01.
   const appliance = type.kind === 'appliance';

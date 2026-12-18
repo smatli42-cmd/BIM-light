@@ -4,6 +4,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { itemShape, itemTypeOf } from './frame.ts';
+import { typeTemplate, type TemplateHolder } from './template-for.ts';
 import type {
   CustomSymbol,
   Item,
@@ -13,7 +14,7 @@ import type {
   SymbolLineRole,
   SymbolShape,
 } from './types.ts';
-import { fullParams, templateOf } from './templates/index.ts';
+import { fullParams } from './templates/index.ts';
 
 const SEGMENTS = 32;
 
@@ -28,10 +29,10 @@ export function arcPoints(c: Vec2, r: number, from: number, to: number): Vec2[] 
 }
 
 /** Značka typu v jeho výchozích parametrech: vlastní, nebo generovaná ze šablony. */
-export function typeSymbol(t: ItemType, detail: SymbolDetail) {
+export function typeSymbol(t: ItemType, detail: SymbolDetail, m: TemplateHolder = {}) {
   const own = t.planSymbols?.[detail];
   if (own) return { custom: true, ...own };
-  const tpl = templateOf(t.source.template);
+  const tpl = typeTemplate(m, t);
   const s = tpl.build(fullParams(tpl, t.params));
   // Čáry šablony nesou `kind: 'line'` jako uložené tvary – editor i AI je pak pošlou zpět beze změny.
   const shapes = s.plan[detail].map((x): SymbolShape => (x.kind ? x : { ...x, kind: 'line' }));
@@ -43,8 +44,8 @@ export function typeSymbol(t: ItemType, detail: SymbolDetail) {
  * natažený na rozměr značky `width` × `depth`. Tělesa jsou kvádry v osách předmětu, takže průmět všech hran
  * = obdélník každého tělesa (svislé hrany padnou do rohů). Jen pro kreslení – neukládá se ani nekreslí.
  */
-export function symbolUnderlay(t: ItemType, width: number, depth: number): Vec2[][] {
-  const tpl = templateOf(t.source.template);
+export function symbolUnderlay(t: ItemType, width: number, depth: number, m: TemplateHolder = {}): Vec2[][] {
+  const tpl = typeTemplate(m, t);
   const s = tpl.build(fullParams(tpl, t.params));
   const [sx, sy] = [width / s.width, depth / s.depth];
   return s.boxes

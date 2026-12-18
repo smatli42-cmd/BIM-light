@@ -1,0 +1,113 @@
+// Přepočet typů a kusů po změně vlastní šablony (navrh-p2b-sablony 4.4): nová míra dostane výchozí hodnotu,
+// odebraná míra z kusu zmizí, hodnota mimo nový rozsah se upraví a ohlásí (kus, míra, stará → nová). Kus,
+// který po změně neprojde kontrolou šablony, drží stará tělesa a nese chybu (`Item.stale`).
+import { furnitureMarks } from '../../furniture/marks.ts';
+import type { Id } from '../../ids/index.ts';
+import { customItemTemplate } from '../../item-template/adapter.ts';
+import { templateIfcClass } from '../../item/templates/spec.ts';
+import type { CustomTemplate } from '../../item-template/custom-types.ts';
+import { resolveMeasures, type MeasureAdjust } from '../../item-template/measures.ts';
+import { itemShape } from '../../item/frame.ts';
+import type { Item, ItemParams, ItemType } from '../../item/types.ts';
+import type { Model } from '../../model/types.ts';
+import { fail } from '../types.ts';
+import type { ItemMountKind } from '../../item-template/custom-types.ts';
+
+/** Uložení, které kus právě má (bez `mount` = volně). */
+function storedMount(it: Item): ItemMountKind {
+  const m = it.mount;
+  if (!m) return 'free';
+  if (m.kind === 'slot') return 'slot';
+  return m.side === 'side' ? 'faceSide' : m.side === 'bottom' ? 'faceBottom' : 'faceTop';
+}
+
+/**
+ * Nová definice musí dovolit každé uložení, které kusy šablony mají – odebrat ho nejde, dokud ho kus používá
+ * (jako u vložené rodiny v Revitu; Rozhodl Code PS2 12).
+ */
+export function checkMountsKept(m: Model, t: CustomTemplate): void {
+  const allowed: readonly ItemMountKind[] = customItemTemplate(t).mounts ?? ['free'];
+  const typeIds = new Set(typesUsing(m, t.id).map((x) => x.id));
+  const used = new Map<ItemMountKind, number>();
+  for (const it of Object.values(m.items).filter((i) => typeIds.has(i.typeId))) {
+    const k = storedMount(it);
+    if (!allowed.includes(k)) used.set(k, (used.get(k) ?? 0) + 1);
+  }
+  if (used.size)
+    fail(
+      'invalid-params',
+      `definition.mounts: uložení ${[...used].map(([k, n]) => `${k} (${n} ks)`).join(', ')} používají kusy – ` +
+        'nejdřív je přesuň nebo smaž',
+    );
+}
+
+interface Refitted {
+  readonly params: ItemParams;
+  readonly adjusted: readonly MeasureAdjust[];
+  readonly dropped: readonly string[];
+}
+
+/** Míry podle nové definice: nové = výchozí, odebrané pryč, mimo rozsah / krok upravené. */
+export function refitParams(t: CustomTemplate, old: ItemParams): Refitted {
+  const keys = new Set(t.params.map((p) => p.key));
+  const kept = Object.fromEntries(Object.entries(old).filter(([k]) => keys.has(k)));
+  const r = resolveMeasures(t.params, kept);
+  return {
+    params: Object.fromEntries(r.values) as ItemParams,
+    adjusted: r.adjusted,
+    dropped: Object.keys(old).filter((k) => !keys.has(k)),
+  };
+}
+
+const usesTemplate = (t: ItemType, id: Id) => 'custom' in t.source && t.source.custom === id;
+
+/** Kus s mírami nové šablony; neprojde-li kontrolou, drží starý tvar s chybou. */
+function refitItem(
+  before: Model,
+  t: CustomTemplate,
+  it: Item,
+  r: Refitted,
+): { item: Item; problem: string | null } {
+  const tpl = customItemTemplate(t);
+  const problem = tpl.check(r.params);
+  const { stale: _old, ...base } = it;
+  const rest = { ...base, ifcClass: templateIfcClass(tpl) };
+  if (!problem) return { item: { ...rest, params: r.params }, problem: null };
+  const shape = it.stale?.shape ?? itemShape(before, it);
+  return {
+    item: { ...rest, params: r.params, ...(shape && { stale: { message: problem, shape } }) },
+    problem,
+  };
+}
+
+/**
+ * Model se šablonou `t` (už uloženou v `m`) a přepočtenými typy a kusy; `before` = model před změnou (starý
+ * tvar kusů). Vrací hlášky pro uživatele i AI.
+ */
+export function refitTemplate(before: Model, m: Model, t: CustomTemplate): { model: Model; notes: string[] } {
+  const types = Object.values(m.itemTypes).filter((x) => usesTemplate(x, t.id));
+  if (!types.length) return { model: m, notes: [] };
+  const typeIds = new Set(types.map((x) => x.id));
+  const itemTypes = { ...m.itemTypes };
+  const kind = customItemTemplate(t).kind ?? 'furniture';
+  for (const x of types) itemTypes[x.id] = { ...x, kind, params: refitParams(t, x.params).params };
+  const marks = furnitureMarks(before);
+  const items = { ...m.items };
+  const notes: string[] = [];
+  const dropped = new Map<string, number>();
+  for (const it of Object.values(m.items).filter((i) => typeIds.has(i.typeId))) {
+    const r = refitParams(t, it.params);
+    const out = refitItem(before, t, it, r);
+    items[it.id] = out.item;
+    const who = marks.get(it.id) ?? it.id;
+    for (const a of r.adjusted) notes.push(`${who}: ${a.key} ${a.from} → ${a.to} (mimo rozsah šablony)`);
+    for (const k of r.dropped) dropped.set(k, (dropped.get(k) ?? 0) + 1);
+    if (out.problem) notes.push(`${who}: ${out.problem} – kus drží starý tvar, oprav míry nebo šablonu`);
+  }
+  for (const [k, n] of dropped) notes.push(`Míra ${k} odebrána ze šablony – zmizela z ${n} ks`);
+  return { model: { ...m, itemTypes, items }, notes };
+}
+
+/** Typy, které šablonu používají (smazat ji nejde). */
+export const typesUsing = (m: Model, id: Id): ItemType[] =>
+  Object.values(m.itemTypes).filter((x) => usesTemplate(x, id));

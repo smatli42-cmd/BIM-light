@@ -6,6 +6,7 @@ import { cabinetFrame, toLocal } from '../cabinet/frame.ts';
 import type { Board, Cabinet } from '../cabinet/types.ts';
 import { itemFrame, itemShape, itemToPlan } from '../item/frame.ts';
 import { faceOf, type FaceHost } from '../item/mount-types.ts';
+import { sideCutouts } from '../item/side-face.ts';
 import type { Item, ItemCut } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import { allWorktops } from '../worktop/geometry.ts';
@@ -36,7 +37,11 @@ function cutoutOf(m: Model, it: Item, host: FaceHost, cut: ItemCut, n: number, w
 /** Výřezy kusu a klíč hostitele; žádné = volný, zbouraný nebo bez dílu výřez. */
 export function itemCutouts(m: Model, it: Item): { host: FaceHost; key: string; cutouts: Cutout[] } | null {
   const face = faceOf(it);
-  if (!face || face.side !== 'top' || it.status === 'demolished') return null;
+  if (!face || face.side === 'bottom' || it.status === 'demolished') return null;
+  if (face.side === 'side') {
+    const cutouts = sideCutouts(m, it, face);
+    return cutouts.length ? { host: face.host, key: keyOf(face.host), cutouts } : null;
+  }
   const s = itemShape(m, it);
   if (!s?.cuts?.length) return null;
   const cutouts = s.cuts.flatMap((c, n) => cutoutOf(m, it, face.host, c, n, s.width) ?? []);

@@ -27,6 +27,8 @@ export const DEFINITION_PARTS = [
   'electroTypes',
   'cabinetTypes',
   'itemTypes',
+  // vlastní šablony předmětů jako data (P2b PS2)
+  'itemTemplates',
   'drainTypes',
   // knihovna profilů (atyp A3a)
   'profiles',

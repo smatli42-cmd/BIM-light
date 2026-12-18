@@ -20,7 +20,7 @@ Návrh: `docs/navrh-jednotny-predmet.md`. Navazuje P2b vlastní šablony (`docs/
 | J3 | doplňky stolu jako předměty | **ke schválení** v náhledu `nahledy/predmet-j2` (akceptační list níže) |
 | J4 | funkce jako data (IFC, výkaz, elektro značka) | – |
 | J5 | úchytky z modelu | – |
-| J6 | do P2b PS2 | – |
+| J6 | do P2b PS2 (funkce, povolená uložení, díl výřez, svislý líc) | **v náhledu ke schválení** `nahledy/predmet-j2` s PS2 (2026-12-19) |
 | J7, J8 | kování na dílci; značky po pohledech, štafáž, zařizovací předměty | – |
 
 ## Postup řady J (pokyn uživatele 2026-12-18)
@@ -223,3 +223,30 @@ Výchozí commit `835b25d9` (J1 + J2). Návrh: etapa J3, kap. 3.2, 3.4, 4 ř. 4,
 - Panel stolu (`apps/web/src/ui/cabinet-editor/TableProps.tsx`) má výčet čtyř šablon natvrdo; s PS2 ho
   nahradí šablony druhu doplněk z knihovny.
 - Nezměněno (J5): úchytky v `cabinet/handles.ts` – soubor jen přidává řádky kování z předmětů.
+
+## Rozhodl Code (k potvrzení) – PS2 + J6
+
+Akceptace: scénář `ai/scenario-sablony.test.ts`, scéna `?ukazka=sablony` (`samples/sablony-sample.test.ts`).
+
+1. Vlastní šablona je v modelu `Model.itemTemplates` (`SCHEMA_VERSION` 126 společně s J2 – na větvi náhledu smí být jen jedno zvýšení); typ odkazuje `source: { custom: id }`
+   místo `{ template }`. `item.place { template }` bere klíč vestavěné šablony i id vlastní.
+2. Funkce šablony (6 hodnot) dává druh kusu a třídu IFC; když chybí `ifcClass`, platí výchozí třída funkce.
+3. Povolená uložení: vlastní šablona dovolí jen svá (výchozí `['free']`), první je výchozí; `faceBottom` bez
+   `faceTop` = visí pod plochou. Vestavěné šablony se nehlídají (jako dosud).
+4. Svislý líc (J6): hostitel = svislý dílec skříně (bok, čelo), vnější líc (od středu skříně). `u` = podél dílce
+   od jeho rohu, `v` = výška středu kusu nad spodní hranou dílce; kus hledí ven, úhel v rovině líce není.
+   Díly výřez za lícem (y < 0) = obdélníkový výřez `dx × dz` v dílci; výřez mimo dílec = chyba. Bez `host`
+   svislý líc nejde (plochu nelze odhadnout z bodu).
+5. Změna šablony přepočítá kusy jako změna rodiny v Revitu: odebraná míra zmizí (hláška), hodnota mimo nový
+   rozsah se posune na mez (hláška). Kus, který neprojde kontrolou, dostane `Item.stale` (chyba) a drží starý
+   tvar, dokud se neopraví – nic se nemaže.
+6. Definice je platná, když se při výchozích mírách spočítá bez chyb a projde kontrolami; jinak create /
+   update vrátí chybu s cestou (`derived[0].formula …`).
+7. Míra ano/ne je 0 / 1 (v info boxu zaškrtávátko). Mimo rozsah při vložení či změně kusu = chyba.
+8. Chybějící šablona (rozbitý soubor) = zástupný kvádr a chyba kontroly celistvosti.
+9. Názvy šablon jsou jedinečné: kopie a stejné jméno = „Název (2)“; přejmenování na obsazené jméno = chyba.
+10. Smazání šablony, kterou používá typ, se odmítne s výčtem typů (jako Revit: rodina v projektu).
+11. Bez přepínače `?flags=`: změna formátu dat jde jen do náhledu `nahledy/predmet-j2` (postup řady J).
+12. Úprava šablony, která odebere uložení používané kusy (např. `faceSide`, když zásuvka sedí v boku), se
+    odmítne s počtem kusů – nejdřív je přesuň nebo smaž (jako Revit: rodina hostovaná plochou nejde změnit na
+    jiného hostitele, dokud v projektu stojí kusy). Chybějící `params` / `roles` / `parts` v definici = prázdné.

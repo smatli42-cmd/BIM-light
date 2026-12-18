@@ -1,6 +1,7 @@
 // Vazby na prvky mimo výběr při kopii mezi projekty (docs/STAV-kopie-mezi-projekty.md, Rozhodl Code; stejná
 // pravidla jako vložení na jiné podlaží, revize 50-1): vršek k desce mimo výběr = pevná výška, kóta bez svých
 // prvků se vynechá, celá skupina přejde jako skupina.
+import { builtinOf } from '../item/template-for.ts';
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -84,7 +85,7 @@ describe('kopie mezi projekty – vazby mimo výběr', () => {
     const [copy] = t.run('clipboard.paste', { package: pack(p, { ids: [oven] }), storeyId: t.storeyId });
     const it = Object.values(t.model.items)[0];
     expect(copy).toBeDefined();
-    expect(t.model.itemTypes[it?.typeId as Id]?.source.template).toBe('oven');
+    expect(builtinOf(t.model.itemTypes[it?.typeId as Id]?.source)).toBe('oven');
     expect(it?.mount).toBeUndefined();
     expect(errors(t.model)).toEqual([]);
   });

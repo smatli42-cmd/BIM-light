@@ -1,19 +1,23 @@
 // Nástroj Předmět v info boxu (volný nábytek P1, P2): šablona ze seznamu (židle, křeslo, pohovky, stoly, postel,
 // noční stolek, komoda, TV stolek), typ šablony v projektu (nebo nový) a natočení čela. Rozměry kusu se mění po vložení u kusu (item.update).
-import { ITEM_TEMPLATES, templateOf } from '@bim-light/core';
+import { ITEM_TEMPLATES, sourceKey, templateOf, type Model } from '@bim-light/core';
 import { itemDefaults } from '../../session/item-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num } from '../stair/StairFields.tsx';
 
-const templateItems = () => ITEM_TEMPLATES.map((t) => [t, templateOf(t).name] as const);
+/** Vestavěné šablony, pak vlastní šablony projektu (navrh-p2b-sablony PS2). */
+const templateItems = (m: Model) => [
+  ...ITEM_TEMPLATES.map((t) => [t, templateOf(t).name] as const),
+  ...Object.values(m.itemTemplates).map((t) => [t.id, `${t.name} (vlastní)`] as const),
+];
 
-function TemplatePick({ value, on }: { value: string; on: (v: string) => void }) {
+function TemplatePick({ m, value, on }: { m: Model; value: string; on: (v: string) => void }) {
   return (
     <label>
       Šablona
       <select data-testid="item-new-template" value={value} onChange={(e) => on(e.currentTarget.value)}>
-        {templateItems().map(([id, name]) => (
+        {templateItems(m).map(([id, name]) => (
           <option key={id} value={id}>
             {name}
           </option>
@@ -29,14 +33,14 @@ export function NewItemInfo({ s }: { s: Session }) {
     Object.assign(d, { [k]: v });
     s.changed();
   };
-  const types = Object.values(s.model.itemTypes).filter((t) => t.source.template === d.template);
+  const types = Object.values(s.model.itemTypes).filter((t) => sourceKey(t.source) === d.template);
   return (
     <div data-testid="item-new">
       <Section
         title="Předmět"
         info="Klik vloží předmět zadní hranou do bodu; čelo míří podle natočení (0 = dolů)."
       >
-        <TemplatePick value={d.template} on={(v) => (set('typeId', null), set('template', v))} />
+        <TemplatePick m={s.model} value={d.template} on={(v) => (set('typeId', null), set('template', v))} />
         {types.length > 0 && (
           <label>
             Typ

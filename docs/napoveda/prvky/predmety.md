@@ -89,6 +89,26 @@ boxu u typu klikni **Upravit značku…**.
 - **Obnovit generovanou** vrátí značku ze šablony (pak se zase mění s parametry). Každá úprava jde vrátit Ctrl+Z.
 - Barvu výplně nastavíš v Nastavení zobrazení › Předmět – výplň.
 
+## Vlastní šablona (zadaná daty)
+
+**Vlastní šablona** je šablona předmětu popsaná daty místo kódu – jako parametrická rodina v Revitu: míry
+s rozsahy (šířka 600–2000), odvozené hodnoty a kontroly vzorcem („Police musí být pod deskou.“) a díly (kvádr,
+zaoblený kvádr, válec…) s polohou a rozměry ze vzorců, se zrcadlením, opakováním a podmínkou (police jen když
+je zapnutá). Zakládá ji hlavně AI přes MCP; v nástroji **Předmět** je pak v seznamu s označením „(vlastní)“
+a kusy se vkládají a mění jako u vestavěných šablon (míra ano/ne je zaškrtávátko).
+
+- **Funkce** šablony (nábytek, spotřebič, zařizovací předmět, elektro, osvětlení, ostatní) určí druh kusu
+  a třídu IFC; **uložení** říká, kam kus smí (volně, na horní nebo spodní líc, na svislý líc dílce, do přihrádky).
+- **Díl s rolí výřez** se nekreslí, ale vyřízne otvor do plochy hostitele – tak se dělá dřez nebo zásuvka.
+- **Zásuvka do boku skříňky:** šablona s uložením na svislý líc se položí na vnější líc boku (nebo čela)
+  skříňky a krabice za ní vyřízne otvor v dílci. Výřez musí celý ležet v dílci, jinak program kus nevloží.
+- **Změna šablony** přepočítá všechny kusy: odebraná míra z kusů zmizí, hodnota mimo nový rozsah se posune
+  na mez – obojí program ohlásí. Kus, který po změně neprojde kontrolou, drží starý tvar a nese chybu, dokud
+  ho neopravíš. Šablonu, kterou používá nějaký typ, smazat nejde.
+
+Vyzkoušej ve scéně [Vlastní šablona předmětu](ukazka:sablony): dva konferenční stolky ze šablony (s policí
+a bez) a zásuvka v boku komody.
+
 ## Pro AI
 
 Dotaz `item.templates` vypíše šablony s parametry, rozsahy a výchozími hodnotami; `item.list` typy a kusy;
@@ -98,3 +118,7 @@ Dotaz `item.templates` vypíše šablony s parametry, rozsahy a výchozími hodn
 `itemType.create`, `itemType.update`, `itemType.duplicate`, `itemType.delete`, `itemType.setSymbol`,
 `itemType.resetSymbol`. Dřez a varná deska bez `mount` leží na ploše pod sebou; `item.list` u nich vrátí
 `cutout` (hostitel a výřez v jeho rovině).
+Vlastní šablony: `itemTemplate.create`, `itemTemplate.update`, `itemTemplate.rename`, `itemTemplate.duplicate`,
+`itemTemplate.delete`; dotazy `itemTemplate.get`, `itemTemplate.evaluate` (spočítá definici předem – díly,
+obálka, chyby) a `itemTemplate.usage`. Svislý líc: `mount: { kind: 'face', side: 'side', host: { board:
+[skříň, dílec] }, u, v }`.

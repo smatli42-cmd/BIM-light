@@ -1,5 +1,6 @@
 // Scéna jednotný předmět J1 (navrh-jednotny-predmet J1, akceptační list docs/STAV-predmet.md): mikrovlnka na
 // pracovní desce, digestoř pod horní skříňkou, tiskárna na stole – všechny s uložením na ploše.
+import { builtinOf } from '../item/template-for.ts';
 import { describe, expect, it } from 'vitest';
 import { createCoreRegistry } from '../commands/all.ts';
 import { Editor } from '../commands/editor.ts';
@@ -13,7 +14,7 @@ describe('navrh-jednotny-predmet J1: scéna předmět', () => {
   it('navrh-jednotny-predmet J1: mikrovlnka na desce, digestoř pod skříňkou, tiskárna na stole', () => {
     const m = buildSample(findSample('predmet')!, sequentialIds());
     const by = (t: string) =>
-      Object.values(m.items).find((i) => m.itemTypes[i.typeId]?.source.template === t)!;
+      Object.values(m.items).find((i) => builtinOf(m.itemTypes[i.typeId]?.source) === t)!;
     const [w] = Object.values(m.worktops);
     const mw = by('microwave');
     expect(faceOf(mw)).toMatchObject({ host: { worktop: w!.id }, side: 'top' });
@@ -30,7 +31,7 @@ describe('navrh-jednotny-predmet J1: scéna předmět', () => {
     const newId = sequentialIds();
     const m = buildSample(findSample('predmet')!, newId);
     const by = (t: string) =>
-      Object.values(m.items).find((i) => m.itemTypes[i.typeId]?.source.template === t)!;
+      Object.values(m.items).find((i) => builtinOf(m.itemTypes[i.typeId]?.source) === t)!;
     const [w] = Object.values(m.worktops);
     const [sink, hob] = [by('sink'), by('hob')];
     expect(faceOf(sink)?.host).toMatchObject({ worktop: w!.id });

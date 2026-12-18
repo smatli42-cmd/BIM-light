@@ -1,12 +1,12 @@
 // Údaje spotřebičů pro výkaz Spotřebiče, dotaz appliance.list a info box (STAV-nabytek-spotrebice S1 6–7):
 // druh, označení a název typu, výrobce, kód, rozměr, nika, přípojky, podlaží, místnost a skříň (S2) s hláškou
 // niky. Místnost podle středu půdorysu jako u nábytku (furniture/facts.ts).
+import { sourceKey, typeTemplate } from '../item/template-for.ts';
 import { furnitureMarks } from '../furniture/marks.ts';
 import { roomAt, roomLabel } from '../furniture/facts.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { itemOutline, itemShape } from '../item/frame.ts';
-import { templateOf } from '../item/templates/index.ts';
 import type { Item } from '../item/types.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
@@ -65,8 +65,8 @@ function factsOf(m: Model, it: Item, roomId: Id | null): ApplianceFacts {
   const cabMark = c ? (furnitureMarks(m).get(c.id) ?? c.mark) : '';
   return {
     id: it.id,
-    kind: t ? templateOf(t.source.template).name : '',
-    template: t?.source.template ?? '',
+    kind: t ? typeTemplate(m, t).name : '',
+    template: t ? sourceKey(t.source) : '',
     mark: t?.mark ?? '',
     name: t?.name ?? '',
     maker: a?.maker ?? '',

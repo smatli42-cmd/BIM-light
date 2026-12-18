@@ -58,10 +58,8 @@ export type ItemTemplateId = (typeof ITEM_TEMPLATES)[number];
 export type ItemParamValue = number | string | boolean;
 export type ItemParams = Readonly<Record<string, ItemParamValue>>;
 
-/** Zdroj tvaru: šablona (P1); později symbol knihovny (I2, I3) a import (P5). */
-export interface ItemSource {
-  readonly template: ItemTemplateId;
-}
+/** Zdroj tvaru: vestavěná šablona (P1), nebo vlastní šablona projektu (PS2, `model.itemTemplates`). */
+export type ItemSource = { readonly template: ItemTemplateId } | { readonly custom: Id };
 
 /** Typ předmětu – položka projektu: šablona, výchozí parametry nových kusů, materiály podle role. */
 export interface ItemType {
@@ -116,6 +114,11 @@ export interface Item {
   /** Parametry kusu (úplná sada šablony – rozhodnutí uživatele 2026-12-12). */
   readonly params: ItemParams;
   readonly graphicOverride?: GraphicEffect;
+  /**
+   * Kus po změně vlastní šablony neprošel kontrolou (navrh-p2b-sablony 4.4): drží stará tělesa a nese chybu;
+   * zmizí při další úspěšné změně. Chybí = v pořádku.
+   */
+  readonly stale?: { readonly message: string; readonly shape: ItemShape };
 }
 
 /** Role čáry značky (pero a typ čáry z funkce grafiky – položky kresby item.*). */

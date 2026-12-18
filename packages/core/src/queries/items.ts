@@ -5,6 +5,7 @@ import { fail } from '../commands/types.ts';
 import { itemCutouts } from '../cutout/follow.ts';
 import { itemShape } from '../item/frame.ts';
 import { typeSymbol } from '../item/symbol.ts';
+import { sourceKey, templateFor } from '../item/template-for.ts';
 import { TEMPLATES, templateIfcClass } from '../item/templates/index.ts';
 import type { SymbolDetail } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
@@ -16,12 +17,16 @@ export const itemTemplates = defineQuery<Record<string, never>, unknown>({
   name: 'item.templates',
   label: 'Šablony předmětů',
   description:
-    'Šablony volného nábytku: id (pro itemType.create / item.place template), název, předpona označení, ' +
-    'parametry (key, label, default, min, max, options, unit) a role materiálů.',
+    'Šablony předmětů – vestavěné a vlastní šablony projektu (custom: true, definici ukáže itemTemplate.get): ' +
+    'id (pro itemType.create / item.place template), název, předpona označení, parametry (key, label, ' +
+    'default, min, max, options, unit), role materiálů a u vlastních mounts (povolená uložení).',
   group: 'Nábytek',
   params: S.object({}, []),
-  run: () =>
-    Object.values(TEMPLATES).map((t) => ({
+  run: (m: Model) =>
+    [
+      ...Object.values(TEMPLATES),
+      ...Object.values(m.itemTemplates ?? {}).map((c) => templateFor(m, { custom: c.id })),
+    ].map((t) => ({
       id: t.id,
       name: t.name,
       markPrefix: t.markPrefix,
@@ -30,6 +35,7 @@ export const itemTemplates = defineQuery<Record<string, never>, unknown>({
       ...(t.appliance && { appliance: t.appliance }),
       params: t.params,
       roles: t.roles.map((r) => ({ key: r.key, label: r.label })),
+      ...(t.custom && { custom: true, mounts: t.mounts ?? ['free'] }),
     })),
 });
 
@@ -37,14 +43,17 @@ export const itemList = defineQuery<{ storeyId?: string; itemId?: string }, unkn
   name: 'item.list',
   label: 'Předměty',
   description:
-    'Typy předmětů (id, name, mark, template, params = výchozí pro nové kusy, materials role → materiál) a ' +
+    'Typy předmětů (id, name, mark, template = klíč vestavěné šablony nebo id vlastní, params = výchozí ' +
+    'pro nové kusy, materials role → materiál) a ' +
     'kusy (id, typeId, storeyId, point = střed zadní hrany, rotation, mirrored, elevation, params kusu, ' +
     'size = šířka × hloubka × výška podle šablony, mount = uložení: { kind: "free" } volně, { kind: "slot", ' +
     'cabinetId, path } v přihrádce skříně, { kind: "face", host, side, u, v, angle } na ploše pracovní ' +
-    'desky (host.worktop, host.cabinet = skříňka pod kusem) nebo dílce (host.board = [skříň, dílec]) – u, v ' +
+    'desky (host.worktop, host.cabinet = skříňka pod kusem) nebo dílce (host.board = [skříň, dílec]; side = ' +
+    'top / bottom / side = svislý vnější líc boku či čela) – u, v ' +
     'střed kusu v soustavě plochy; cutouts = všechny výřezy, které kus dělá v hostiteli (dřez, varná deska, ' +
     'průchodka, blok zásuvek): host, id, shape, width, depth, radius, x, y, angle v rovině hostitele; chybí = ' +
-    'kus výřez nedělá).',
+    'kus výřez nedělá); stale = kus po změně vlastní šablony neprošel kontrolou: message a starý tvar, ' +
+    'který drží, dokud se míry nebo šablona neopraví).',
   group: 'Nábytek',
   params: S.object({ storeyId: S.id, itemId: S.id }, []),
   run: (m: Model, p) => ({
@@ -52,7 +61,7 @@ export const itemList = defineQuery<{ storeyId?: string; itemId?: string }, unkn
       id: t.id,
       name: t.name,
       mark: t.mark,
-      template: t.source.template,
+      template: sourceKey(t.source),
       kind: t.kind,
       params: t.params,
       ...(t.appliance && { appliance: t.appliance }),
@@ -89,6 +98,6 @@ export const itemSymbol = defineQuery<{ typeId: string; detail: SymbolDetail }, 
   ]),
   run: (m: Model, p) => {
     const t = m.itemTypes[p.typeId] ?? fail('not-found', `Typ předmětu ${p.typeId} neexistuje`);
-    return typeSymbol(t, p.detail);
+    return typeSymbol(t, p.detail, m);
   },
 });

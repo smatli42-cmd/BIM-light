@@ -1,10 +1,9 @@
 // Společné pro příkazy předmětů (návrh volného nábytku 5): vyhledání, kontrola parametrů šablony, označení.
 import type { Id } from '../../ids/index.ts';
-import { paramsProblem, templateOf, fullParams } from '../../item/templates/index.ts';
-import type { Item, ItemParams, ItemTemplateId, ItemType } from '../../item/types.ts';
-import { ITEM_TEMPLATES } from '../../item/types.ts';
+import { paramsProblem, fullParams, type ItemTemplate } from '../../item/templates/index.ts';
+import type { Item, ItemParams, ItemType } from '../../item/types.ts';
 import type { Model } from '../../model/types.ts';
-import { S, type JsonSchema } from '../schema.ts';
+import type { JsonSchema } from '../schema.ts';
 import { fail } from '../types.ts';
 
 export const GROUP = 'Nábytek';
@@ -24,24 +23,21 @@ export const PARAMS_SCHEMA: JsonSchema = {
   type: 'object',
   description: 'parametry šablony (klíče a rozsahy vypíše dotaz item.templates); chybějící = výchozí',
 };
-export const TEMPLATE_SCHEMA = S.enumOf(
-  ITEM_TEMPLATES,
-  'šablona: chair = židle, armchair = křeslo, sofa = pohovka rovná, cornerSofa = pohovka rohová s lehátkem, ' +
+export const TEMPLATE_SCHEMA: JsonSchema = {
+  type: 'string',
+  description:
+    'šablona: id vlastní šablony projektu (itemTemplate.create, seznam item.templates), nebo vestavěná: chair = židle, armchair = křeslo, sofa = pohovka rovná, cornerSofa = pohovka rohová s lehátkem, ' +
     'table = stůl, coffeeTable = konferenční stolek, desk = psací stůl, bed = postel, nightstand = noční stolek, ' +
     'dresser = komoda, tvStand = TV stolek, sink = dřez do desky; spotřebiče: oven = trouba, ' +
     'microwave = mikrovlnka, compactOven = kompaktní trouba, dishwasher = myčka, fridge = lednice, ' +
     'coffeeMachine = kávovar, warmingDrawer = zásuvka na ohřev, hob = varná deska, hood = digestoř; ' +
     'vybavení: radiator = radiátor deskový (topení pod stolem / pultem), printer = tiskárna kancelářská',
-);
+};
 
-/** Úplné a zkontrolované parametry šablony; česká chyba při rozporu. */
-export function checkedParams(
-  template: ItemTemplateId,
-  base: ItemParams,
-  change: ItemParams = {},
-): ItemParams {
-  const t = templateOf(template);
-  const p = { ...fullParams(t, base), ...change };
+/** Úplné a zkontrolované parametry šablony; česká chyba při rozporu. Vlastní šablona převede ano/ne na 1/0. */
+export function checkedParams(t: ItemTemplate, base: ItemParams, change: ItemParams = {}): ItemParams {
+  const raw = { ...fullParams(t, base), ...change };
+  const p = t.normalize ? t.normalize(raw) : raw;
   const err = paramsProblem(t, p);
   if (err) fail('invalid-params', err);
   return p;
@@ -57,8 +53,8 @@ export function checkedMark(m: Model, mark: string, own?: Id): string {
 }
 
 /** Další volné označení typu (Ž1, Ž2…). */
-export function nextMark(m: Model, template: ItemTemplateId): string {
-  const prefix = templateOf(template).markPrefix;
+export function nextMark(m: Model, t: ItemTemplate): string {
+  const prefix = t.markPrefix;
   const used = new Set(Object.values(m.itemTypes).map((t) => t.mark));
   let n = 1;
   while (used.has(`${prefix}${n}`)) n++;

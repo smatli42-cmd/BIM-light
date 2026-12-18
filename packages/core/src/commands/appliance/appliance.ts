@@ -1,5 +1,6 @@
 // Příkazy spotřebičů (STAV-nabytek-spotrebice S1, S3): údaje typu (zkratka, nika, čelo, výrobce, kód,
 // přípojky), knihovna obecných typů 60 cm a digestoř nad varnou deskou. Vložení kusu je item.place.
+import { builtinOf } from '../../item/template-for.ts';
 import {
   APPLIANCE_CONNECTIONS,
   APPLIANCE_FRONTS,
@@ -106,7 +107,7 @@ export const applianceLibrary = defineCommand<Record<string, never>>({
     let m = model;
     const created: Id[] = [];
     for (const k of APPLIANCE_TEMPLATES) {
-      if (Object.values(m.itemTypes).some((t) => t.source.template === k)) continue;
+      if (Object.values(m.itemTypes).some((t) => builtinOf(t.source) === k)) continue;
       const r = newItemType(m, ctx, k, {});
       m = r.model;
       created.push(r.type.id);
@@ -135,14 +136,14 @@ export const appliancePlaceHood = defineCommand<{ hobId: Id; typeId?: Id; cleara
   ),
   run(model, p, ctx) {
     const hob = itemOf(model, p.hobId);
-    if (itemTypeOf(model, hob.typeId).source.template !== 'hob')
+    if (builtinOf(itemTypeOf(model, hob.typeId).source) !== 'hob')
       fail('invalid-params', 'hobId: předmět není varná deska');
-    if (p.typeId && itemTypeOf(model, p.typeId).source.template !== 'hood')
+    if (p.typeId && builtinOf(itemTypeOf(model, p.typeId).source) !== 'hood')
       fail('invalid-params', 'typeId: typ není digestoř');
     const s = itemShape(model, hob);
     const hood =
       (p.typeId && model.itemTypes[p.typeId]) ||
-      Object.values(model.itemTypes).find((t) => t.source.template === 'hood');
+      Object.values(model.itemTypes).find((t) => builtinOf(t.source) === 'hood');
     const hd = Number(hood?.params['depth'] ?? TEMPLATES.hood.params.find((x) => x.key === 'depth')?.default);
     const a = (hob.rotation * Math.PI) / 180;
     // Střed digestoře nad středem desky: zadní hrana o půl hloubky digestoře za středem desky.

@@ -1,8 +1,8 @@
 // Typy předmětů (návrh volného nábytku 5, základ 21): typ = šablona, výchozí parametry nových kusů, materiály
 // podle role a označení. Změna rozměru kusu typ nemění (rozhodnutí uživatele 2026-12-12 „Ano, u kusu“).
 import type { Id } from '../../ids/index.ts';
-import { templateOf } from '../../item/templates/index.ts';
-import type { ItemParams, ItemTemplateId, ItemType } from '../../item/types.ts';
+import { sourceKey, sourceOf, templateFor, typeTemplate } from '../../item/template-for.ts';
+import type { ItemParams, ItemType } from '../../item/types.ts';
 import type { Model } from '../../model/types.ts';
 import { ensureMaterial } from '../cabinet/shared.ts';
 import { S } from '../schema.ts';
@@ -23,10 +23,13 @@ import {
 export function newItemType(
   model: Model,
   ctx: CommandContext,
-  template: ItemTemplateId,
+  template: string,
   o: { name?: string; mark?: string; params?: ItemParams },
 ): { model: Model; type: ItemType } {
-  const t = templateOf(template);
+  const source =
+    sourceOf(model, template) ??
+    fail('invalid-params', `template: šablona ${template} neexistuje (seznam vypíše item.templates)`);
+  const t = templateFor(model, source);
   let m = model;
   const materials: Record<string, Id | null> = {};
   for (const r of t.roles) {
@@ -34,13 +37,13 @@ export function newItemType(
     m = got.model;
     materials[r.key] = got.id;
   }
-  const params = checkedParams(template, o.params ?? {});
+  const params = checkedParams(t, o.params ?? {});
   const type: ItemType = {
     id: ctx.newId(),
     name: o.name?.trim() || t.name,
-    mark: o.mark !== undefined ? checkedMark(m, o.mark) : nextMark(m, template),
+    mark: o.mark !== undefined ? checkedMark(m, o.mark) : nextMark(m, t),
     kind: t.kind ?? 'furniture',
-    source: { template },
+    source,
     params,
     materials,
     ...(t.appliance && { appliance: t.appliance }),
@@ -49,7 +52,7 @@ export function newItemType(
 }
 
 export const itemTypeCreate = defineCommand<{
-  template: ItemTemplateId;
+  template: string;
   name?: string;
   mark?: string;
   params?: ItemParams;
@@ -101,7 +104,7 @@ export const itemTypeUpdate = defineCommand<{
   ),
   run(model, p) {
     const t = itemTypeOf(model, p.typeId);
-    const roles = templateOf(t.source.template).roles.map((r) => r.key);
+    const roles = typeTemplate(model, t).roles.map((r) => r.key);
     for (const [k, v] of Object.entries(p.materials ?? {})) {
       if (!roles.includes(k))
         fail('invalid-params', `materials: šablona nemá roli ${k} (má ${roles.join(', ')})`);
@@ -113,7 +116,7 @@ export const itemTypeUpdate = defineCommand<{
       ...t,
       ...(name && { name }),
       ...(p.mark !== undefined && { mark: checkedMark(model, p.mark, t.id) }),
-      ...(p.params && { params: checkedParams(t.source.template, t.params, p.params) }),
+      ...(p.params && { params: checkedParams(typeTemplate(model, t), t.params, p.params) }),
       ...(p.materials && { materials: { ...t.materials, ...p.materials } }),
     };
     return { model: putItemType(model, next) };
@@ -138,13 +141,13 @@ export const itemTypeDuplicate = defineCommand<{ typeId: Id; name?: string; item
   run(model, p, ctx) {
     const t = itemTypeOf(model, p.typeId);
     const moved = (p.itemIds ?? []).map((id) => itemOf(model, id));
-    if (moved.some((it) => itemTypeOf(model, it.typeId).source.template !== t.source.template))
+    if (moved.some((it) => sourceKey(itemTypeOf(model, it.typeId).source) !== sourceKey(t.source)))
       fail('invalid-params', 'itemIds: kus jiné šablony nemůže dostat kopii tohoto typu');
     const copy: ItemType = {
       ...t,
       id: ctx.newId(),
       name: p.name?.trim() || `${t.name} (kopie)`,
-      mark: nextMark(model, t.source.template),
+      mark: nextMark(model, typeTemplate(model, t)),
     };
     const withType = putItemType(model, copy);
     const items = Object.fromEntries(moved.map((it) => [it.id, { ...it, typeId: copy.id }]));

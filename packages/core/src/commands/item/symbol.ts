@@ -112,7 +112,7 @@ export const itemTypeSetSymbol = defineCommand<{
       const err = shapeProblem(s, i);
       if (err) fail('invalid-params', err);
     });
-    const now = typeSymbol(t, p.detail);
+    const now = typeSymbol(t, p.detail, model);
     const sym = { width: p.width ?? now.width, depth: p.depth ?? now.depth, shapes: p.shapes };
     const next: ItemType = { ...t, planSymbols: { ...t.planSymbols, [p.detail]: sym } };
     return { model: putItemType(model, next) };

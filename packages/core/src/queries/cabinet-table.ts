@@ -1,5 +1,6 @@
 // Stoly na míru (atyp A4): parametry stolu, deska, podnož (profilové dílce se zámkem), doplňky a šablony
 // stolů – AI vidí totéž co panel stolu (základ 15) a z bodů doplňků ví, kam klikl uživatel.
+import { sourceKey } from '../item/template-for.ts';
 import { itemsOnCabinet } from '../cabinet/item-fittings.ts';
 import { allCabinets } from '../cabinet/draw-view.ts';
 import { isTable, TABLE_BASE_NAMES, tableTop } from '../cabinet/table.ts';
@@ -42,7 +43,12 @@ export const cabinetTableQuery = defineQuery<{ cabinetId?: string }, unknown>({
             .map((x) => ({ partId: x.id, gen: x.gen, name: x.name, locked: !!x.locked })),
           items: itemsOnCabinet(m, c.id).map((it) => {
             const t = m.itemTypes[it.typeId];
-            return { id: it.id, template: t?.source.template ?? null, name: t?.name ?? '', mount: it.mount };
+            return {
+              id: it.id,
+              template: t ? sourceKey(t.source) : null,
+              name: t?.name ?? '',
+              mount: it.mount,
+            };
           }),
         };
       }),

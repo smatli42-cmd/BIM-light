@@ -105,6 +105,8 @@ export const NOT_STANDARDS: readonly RecordPart[] = [
   'profiles',
   // Styly čel (A3c) odkazují na profily a materiály projektu – převzetí spolu s profily až s ED6 / A5.
   'frontStyles',
+  // Vlastní šablony předmětů (P2b PS2) – převzetí a sdílení mezi projekty až s PS8 (JSON, schránka, šablony).
+  'itemTemplates',
 ];
 
 export const STANDARDS_SLOTS: readonly string[] = STANDARDS_PARTS.flatMap((p) => (p.slot ? [p.slot] : []));

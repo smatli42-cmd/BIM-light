@@ -116,6 +116,7 @@ import { cabinetSpaces } from './cabinet-spaces.ts';
 import { cabinetFronts } from './cabinet-fronts.ts';
 import { cabinetDimsQuery } from './cabinet-dims.ts';
 import { itemList, itemSymbol, itemTemplates } from './items.ts';
+import { itemTemplateEvaluate, itemTemplateGet, itemTemplateUsage } from './item-templates.ts';
 import { applianceList } from './appliances.ts';
 import { worktopList } from './worktops.ts';
 import { cutoutGapsQuery } from './cutout-gaps.ts';
@@ -224,6 +225,9 @@ export const CORE_QUERIES = [
   cabinetTableQuery,
   cabinetCheckQuery,
   itemTemplates,
+  itemTemplateGet,
+  itemTemplateEvaluate,
+  itemTemplateUsage,
   itemList,
   itemSymbol,
   applianceList,
