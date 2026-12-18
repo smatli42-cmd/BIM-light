@@ -32,10 +32,12 @@ export const GROMMET: ItemTemplate = {
   ifcClass: 'IfcDiscreteAccessory',
   kind: 'accessory',
   params: [{ key: 'diameter', label: 'Průměr', default: 60, min: 40, max: 120, unit: 'mm' }],
-  roles: [{ key: 'body', label: 'krytka' }],
+  roles: [{ key: 'casing', label: 'krytka' }],
   check: () => null,
   build: (p): ItemShape => {
     const d = num(p, 'diameter');
+    // Krytka: šedá vložka v otvoru, víko v líci desky (Rozhodl Code J3 10).
+    const insert = { ...box(0, 0, 0, d, d, GROMMET_H, 'casing'), round: true };
     const ring: SymbolShape = {
       kind: 'arc',
       center: { x: d / 2, y: d / 2 },
@@ -48,7 +50,7 @@ export const GROMMET: ItemTemplate = {
       width: d,
       depth: d,
       height: GROMMET_H,
-      boxes: [],
+      boxes: [insert],
       cuts: [{ shape: 'circle', x: 0, y: 0, z: 0, dx: d, dy: d, dz: GROMMET_H, radius: d / 2 }],
       plan: { coarse: [ring], medium: [ring], fine: [ring] },
     };
@@ -63,7 +65,7 @@ export const POWER_BLOCK: ItemTemplate = {
   ifcClass: 'IfcOutlet',
   kind: 'accessory',
   params: sizeParams(420, 130, 100, 1000),
-  roles: [{ key: 'body', label: 'těleso' }],
+  roles: [{ key: 'casing', label: 'těleso' }],
   check: () => null,
   build: (p): ItemShape => {
     const [w, d, h] = size(p);
@@ -71,24 +73,26 @@ export const POWER_BLOCK: ItemTemplate = {
       width: w,
       depth: d,
       height: h,
-      boxes: [box(0, 0, 0, w, d, h, 'body')],
+      boxes: [box(0, 0, 0, w, d, h, 'casing')],
       cuts: [{ shape: 'rect', x: 0, y: 0, z: 0, dx: w, dy: d, dz: h, radius: BLOCK_R }],
       plan: outlinePlan(w, d, 'outline'),
     };
   },
 };
 
-/** Kus pod deskou: kvádr, ve značce skrytou čarou. */
-function underBox(p: ItemParams): ItemShape {
-  const [w, d, h] = size(p);
-  return {
-    width: w,
-    depth: d,
-    height: h,
-    boxes: [box(0, 0, 0, w, d, h, 'body')],
-    plan: outlinePlan(w, d, 'hidden'),
+/** Kus pod deskou: kvádr role `role`, ve značce skrytou čarou. */
+const underBox =
+  (role: string) =>
+  (p: ItemParams): ItemShape => {
+    const [w, d, h] = size(p);
+    return {
+      width: w,
+      depth: d,
+      height: h,
+      boxes: [box(0, 0, 0, w, d, h, role)],
+      plan: outlinePlan(w, d, 'hidden'),
+    };
   };
-}
 
 export const DESK_DRAWER: ItemTemplate = {
   id: 'deskDrawer',
@@ -101,7 +105,7 @@ export const DESK_DRAWER: ItemTemplate = {
   params: sizeParams(500, 400, 90),
   roles: [{ key: 'body', label: 'těleso' }],
   check: () => null,
-  build: underBox,
+  build: underBox('body'),
 };
 
 export const CABLE_TRAY: ItemTemplate = {
@@ -113,7 +117,7 @@ export const CABLE_TRAY: ItemTemplate = {
   kind: 'accessory',
   under: true,
   params: sizeParams(800, 130, 100, 3000),
-  roles: [{ key: 'body', label: 'těleso' }],
+  roles: [{ key: 'casing', label: 'žlab' }],
   check: () => null,
-  build: underBox,
+  build: underBox('casing'),
 };

@@ -158,6 +158,8 @@ export interface ItemBox {
   readonly dz: number;
   /** Role materiálu šablony. */
   readonly role: string;
+  /** Válec vepsaný do kvádru (průměr dx, J3: krytka průchodky); chybí = kvádr. */
+  readonly round?: boolean;
 }
 
 /**

@@ -1,10 +1,12 @@
 // Tvarované dílce v půdorysu (atyp A3b): vodorovný dílec z obrysu se kreslí obrysem (oblouky rozložené),
 // ostatní dílce obdélníkem kvádru; profilový dílec v půdorysné rovině pásem mezi krajními čarami (po oblouku tvarem, pokos v rohu),
-// ve svislé rovině obalem kusu při pohledu shora.
-// Pero z položky kresby `cabinet.boards` (funkce grafiky).
+// ve svislé rovině obalem kusu při pohledu shora; pás bez plochy (svislá noha) obalem kusu = průřez.
+// Pero z položky kresby `cabinet.boards`, kus zakrytý shora dílcem (podnož pod deskou) `cabinet.hidden`
+// (připomínka uživatele 2026-12-18 k J3).
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
+import type { Vec3 } from '../covering/frame.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
 import { boardOutlinePolygon } from './board-outline.ts';
 import { boardBox, boxOutline, toPlan, type CabinetFrame } from './frame.ts';
@@ -25,28 +27,59 @@ export function drawProfilePartsPlan(
   f: CabinetFrame,
   gx: ElementGraphics,
 ): Primitive[] {
-  const stroke = gx.item('cabinet.boards')?.stroke;
-  if (!stroke) return [];
+  const seen = gx.item('cabinet.boards')?.stroke;
+  const hidden = gx.item('cabinet.hidden')?.stroke;
   return (c.profileParts ?? []).flatMap((part) => {
     const p = m.profiles[part.profileId];
     if (!p) return [];
     const plan = (part.plane ?? 'plan') === 'plan';
     return partSegments(part, p).flatMap((s) => {
       const role = `profilový dílec ${part.id}:${s.index}`;
-      const at = (pts: readonly { x: number; y: number }[]) => pts.map((q) => toPlan(f, q.x, q.y));
+      const pts = s.pieces.flatMap((pc) => [...pc.start, ...pc.end]);
+      const stroke = coveredByBoard(c.boards, pts) ? hidden : seen;
+      if (!stroke) return [];
+      const at = (q: readonly { x: number; y: number }[]) => q.map((v) => toPlan(f, v.x, v.y));
+      const hull = () => convexHull(at(pts));
       // Půdorysná dráha: pás mezi krajními čarami (po oblouku tvarem); jinak obal kusu shora.
       const rings = !plan
-        ? [convexHull(at(s.pieces.flatMap((pc) => [...pc.start, ...pc.end])))]
+        ? [hull()]
         : s.ring
           ? s.rails.map((r) => at(r.slice(0, -1)))
           : [at([...s.rails[0], ...[...s.rails[1]].reverse()])];
-      return rings.map((points) => ({
+      return rings.map((ring) => ({
         kind: 'line' as const,
-        points,
+        points: flatRing(ring) ? hull() : ring,
         closed: true,
         stroke,
         source: { elementId: c.id, role },
       }));
     });
+  });
+}
+
+/** Pás bez plochy (svislá noha v půdorysné dráze má krajní čáry splývající v bodě). */
+const flatRing = (r: readonly Vec2[]): boolean => {
+  const area = r.reduce((a, q, i) => {
+    const n = r[(i + 1) % r.length] as Vec2;
+    return a + q.x * n.y - n.x * q.y;
+  }, 0);
+  return Math.abs(area) < 2;
+};
+
+/** Kus profilu (body v soustavě skříně) leží celý pod některým dílcem a v jeho obrysu shora. */
+function coveredByBoard(boards: readonly Board[], pts: readonly Vec3[]): boolean {
+  if (!pts.length) return false;
+  const lo = (k: 'x' | 'y' | 'z') => Math.min(...pts.map((q) => q[k]));
+  const hi = (k: 'x' | 'y' | 'z') => Math.max(...pts.map((q) => q[k]));
+  const e = 0.5;
+  return boards.some((b) => {
+    const o = boardBox(b);
+    return (
+      o.z >= hi('z') - e &&
+      o.x <= lo('x') + e &&
+      o.x + o.dx >= hi('x') - e &&
+      o.y <= lo('y') + e &&
+      o.y + o.dy >= hi('y') - e
+    );
   });
 }

@@ -24,7 +24,7 @@ export function officeDesk(c: SampleContext, at = vec(400, 400), mark = 'S1'): I
   for (const [template, u, v] of [
     ['grommet', 1400, 650],
     ['powerBlock', 800, 650],
-    ['deskDrawer', 400, 260],
+    ['deskDrawer', 400, 300],
   ] as const)
     c.run('item.place', { template, mount: { kind: 'face', host: { board: [cabinetId, top.id] }, u, v } });
   return cabinetId;

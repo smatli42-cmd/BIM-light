@@ -20,6 +20,7 @@ import { cabinetBox, cabinetFrame, toPlan } from './frame.ts';
 import type { Cabinet } from './types.ts';
 import { slotOf } from '../item/mount-types.ts';
 import { itemsOnCabinet } from './item-fittings.ts';
+import type { Item } from '../item/types.ts';
 
 export type CabinetEditorView = 'front' | 'section';
 export const CABINET_EDITOR_VIEWS: readonly CabinetEditorView[] = ['front', 'section'];
@@ -87,10 +88,13 @@ export function cabinetEditorSection(m: Model, c: Cabinet, view: CabinetEditorVi
  */
 export const editorElementIds = (m: Model, cabinetId: Id): Id[] => [
   cabinetId,
-  ...Object.values(m.items ?? {})
-    .filter((it) => slotOf(it)?.cabinetId === cabinetId)
-    .map((it) => it.id),
-  ...itemsOnCabinet(m, cabinetId).map((it) => it.id),
+  ...editorItems(m, cabinetId).map((it) => it.id),
+];
+
+/** Předměty, které editor ukáže se skříní (kresba i 3D): spotřebiče v přihrádkách a kusy na dílcích (J3). */
+export const editorItems = (m: Model, cabinetId: Id): Item[] => [
+  ...Object.values(m.items ?? {}).filter((it) => slotOf(it)?.cabinetId === cabinetId),
+  ...itemsOnCabinet(m, cabinetId),
 ];
 
 /** Pohled editoru i s půdorysem (malý pohled vedle čela a řezu). */

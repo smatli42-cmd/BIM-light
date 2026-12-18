@@ -6,10 +6,10 @@ import {
   cabinetEdges,
   cabinetFacts,
   cabinetSolids,
+  cabinetTriangles,
   openCabinetSolids,
   subjectState,
   resolveGraphics,
-  stairTriangles,
   viewShows,
   type Cabinet,
   type CabinetSolid,
@@ -42,7 +42,8 @@ export function cabinetSolids3d(model: Model, c: Cabinet, open = false, perBoard
       color: mat?.color ?? FALLBACK_COLOR,
       opacity: materialOpacity(mat),
       slabs: [],
-      mesh: list.flatMap((x) => stairTriangles(x).flatMap(flat)),
+      // Bez stěn mezi kusy dílce s výřezem (prosvítaly jako šikmé čáry, připomínka 2026-12-18).
+      mesh: cabinetTriangles(list).flatMap((t) => flat(t)),
       // Hrany každého dílce zvlášť (spáry mezi deskami vidět, švy kusů dílce s výřezem ne).
       edges: cabinetEdges(list),
     };

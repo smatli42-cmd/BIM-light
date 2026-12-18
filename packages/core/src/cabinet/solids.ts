@@ -25,6 +25,8 @@ import { lowered, slopeFaces, slopeOf } from './slope.ts';
 import type { Board, Cabinet } from './types.ts';
 import { solidEdges } from '../stair/solid-edges.ts';
 
+export { cabinetTriangles } from './solid-mesh.ts';
+
 export interface CabinetSolid extends StairSolid {
   readonly materialId: string | null;
   /** Dílec, ze kterého těleso je; zaklopení `cover`. */
