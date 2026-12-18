@@ -17,7 +17,7 @@ Návrh: `docs/navrh-jednotny-predmet.md`. Navazuje P2b vlastní šablony (`docs/
 |---|---|---|
 | J1 | uložení jako data (`Item.mount`, `followMounts`, `faceFrame`) | **schváleno 2026-12-18**, zapnuto natrvalo |
 | J2 | výřez z modelu (role dílu výřez, dřez a varná deska) | **schváleno 2026-12-18**, v náhledu `nahledy/predmet-j2` |
-| J3 | doplňky stolu jako předměty | rozpracováno (akceptační list níže) |
+| J3 | doplňky stolu jako předměty | **ke schválení** v náhledu `nahledy/predmet-j2` (akceptační list níže) |
 | J4 | funkce jako data (IFC, výkaz, elektro značka) | – |
 | J5 | úchytky z modelu | – |
 | J6 | do P2b PS2 | – |
@@ -169,6 +169,11 @@ Výchozí commit `835b25d9` (J1 + J2). Návrh: etapa J3, kap. 3.2, 3.4, 4 ř. 4,
 5. Do kování atypu patří kusy s IFC kování (`IfcDiscreteAccessory`) a el. přístroj (`IfcOutlet`) uložené na
    jeho dílcích; funkce jako data (J4) to později nahradí, název řádku = název šablony + rozměr.
 6. `mount.u, v, angle` (nepovinné) = střed a natočení kusu v soustavě plochy; s nimi není třeba `point`.
+7. Doplňky se v půdorysu kreslí jako předměty (průchodka a blok obrysem, zásuvka a žlab pod deskou
+   čárkovaně) – dřív v půdorysu stolu nebyly. V řezu předmět nezakrývá dílce stolu (jako mikrovlnka na desce):
+   v řezu A domu zmizela čárkovaná hrana lubu za zásuvkou. Pohledy stolu jsou beze změny.
+8. Testy J2 a spotřebičů měly dřez a varnou desku přes přední hranu desky o 80 mm; podle bodu 2 je to chyba,
+   kusy v testech posunuté o 120–160 mm ke stěně (kontroly beze změny).
 
 ## Předávka J2
 
@@ -192,3 +197,20 @@ Výchozí commit `835b25d9` (J1 + J2). Návrh: etapa J3, kap. 3.2, 3.4, 4 ř. 4,
 - Zrušené: `itemType.setCutout`, `ItemType.cutout`, `appliance/hood.ts` (přesunuto do `item/place-default.ts`).
 - Nezměněno (patří J3 / J5): `cabinet/accessories.ts`, `cabinet/handles.ts`.
 - `item.list` vrací u kusu jen první díl výřez (`cutout`); kdyby šablona J3 měla dílů víc, vrátit seznam.
+
+## Předávka P2b PS2 (s J6)
+
+- J3 je v náhledu `nahledy/predmet-j2` nad J2 (`SCHEMA_VERSION` 126 beze změny). Doplněk = vestavěná šablona
+  (`item/templates/table-accessories.ts`) s dílem výřez (`ItemShape.cuts`) a příznakem `under` v
+  `TemplateSpec` (visí pod plochou). PS2 + J6: vlastní šablona převezme `kind`, povolená uložení (`mounts`)
+  a díl výřez; adaptér na `ItemTemplate` pak `under` nahradí povoleným uložením `faceBottom`.
+- Uložení na ploše: `item.place` / `item.update` s `mount { kind: 'face', host, side?, u?, v?, angle? }`
+  (`commands/item/mount.ts`); výchozí strana `defaultFaceSide` a `hangsUnder` v `item/place-default.ts`.
+  Výřez musí celý ležet v ploše (`item/face-cuts.ts`, volá ho `facePose`) – vlastní šablona s výřezem to má
+  zadarmo.
+- Kování atypu z předmětů: `cabinet/item-fittings.ts` (`itemsOnCabinet`, `itemFittingRows` podle IFC
+  `IfcDiscreteAccessory` / `IfcOutlet`); J4 „funkce jako data“ to nahradí funkcí šablony.
+- `item.list` vrací `cutouts` (všechny výřezy kusu). `cabinet.table` vrací `items` místo `accessories`.
+- Panel stolu (`apps/web/src/ui/cabinet-editor/TableProps.tsx`) má výčet čtyř šablon natvrdo; s PS2 ho
+  nahradí šablony druhu doplněk z knihovny.
+- Nezměněno (J5): úchytky v `cabinet/handles.ts` – soubor jen přidává řádky kování z předmětů.
