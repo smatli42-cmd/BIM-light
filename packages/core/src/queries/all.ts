@@ -103,6 +103,7 @@ import { cabinetFittingsQuery } from './cabinet-fittings.ts';
 import { cabinetTableQuery } from './cabinet-table.ts';
 import { cabinetPartsQuery } from './cabinet-parts.ts';
 import { cabinetBoardEdges } from './cabinet-board-edges.ts';
+import { elementOutline2d } from './element-outline2d.ts';
 import { cabinetBentBoards, cabinetSlats } from './cabinet-path-parts.ts';
 import { furnitureList } from './furniture.ts';
 import {
@@ -218,6 +219,7 @@ export const CORE_QUERIES = [
   cabinetDimsQuery,
   cabinetPartsQuery,
   cabinetBoardEdges,
+  elementOutline2d,
   cabinetBentBoards,
   cabinetSlats,
   furnitureList,

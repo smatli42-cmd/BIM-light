@@ -17,6 +17,8 @@ import {
 } from '@bim-light/core';
 import { baseName, checkNewPath, FileError, openProject, saveTarget, writeProject } from './files.ts';
 import { imageReply } from './image-file.ts';
+import type { ModelOutlines } from './pdf/compare-tool.ts';
+import { resolveSheetRefs } from './pdf/sheet-ref.ts';
 import { PDF_TOOL_NAMES, PDF_TOOLS, pdfTool } from './pdf/tools.ts';
 import { Sheets } from './pdf/sheets.ts';
 import { PROJECT_TOOLS } from './project-tools.ts';
@@ -186,9 +188,12 @@ export class Bridge {
   }
 
   /** Čtení výkresu PDF (pdf_open, pdf_query, pdf_render) – stejně v souboru i v programu. */
-  pdfTool(name: string, args: Record<string, unknown>): Promise<McpResult> {
-    return pdfTool(this.sheets, name, args);
+  pdfTool(name: string, args: Record<string, unknown>, model?: ModelOutlines): Promise<McpResult> {
+    return pdfTool(this.sheets, name, args, model);
   }
+
+  /** Odkazy $sheet v argumentech příkazu nahradí obrysy otevřených listů PDF (PM3); chyba = RefQueryError. */
+  sheetRefs = (args: Record<string, unknown>) => resolveSheetRefs(this.sheets, args);
 
   /** Nástroje šablon (template_list, template_saveAs, project_newFromTemplate). */
   async templateTool(name: string, args: Record<string, unknown>): Promise<McpResult> {

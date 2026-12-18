@@ -25,3 +25,19 @@ klient MCP. Projde-li, nástroje na zadání stačí. Totéž běží v testech 
 4. Výsledek zapsat do `docs/STAV-schodiste.md` (část K0, tabulka běhů s AI): datum, model, kolik zadání
    prošlo napoprvé, co AI pokazila. Opakující se chyba = změna popisu nástroje nebo pokynů (`src/instructions.ts`),
    ne jen poznámka.
+
+## Výkres PDF → pult (PM4)
+
+`cases-pdf.ts` + `pdf-read.ts`, test `src/eval-pdf.test.ts` (běží v CI). Vymyšlený list `src/pdf/test-pdf-pm4.ts`
+(pult 3000 × 700 × 750, roh R 100, boky 18, 14 lamel; jedna přepsaná kóta „2 000“, odměřeno 1 950). Hráč
+volá nástroje přes Router (PDF nástroje jsou asynchronní):
+
+1. přečte list (`pdf_open`, `pdf_outlines`, `pdf_query` legenda, `pdf_dims`) → tabulka „co jsem přečetl“:
+   pohledy s měřítkem, díly z legendy, rozměry obrysů, otázky (přepsaná kóta, hloubka boků);
+2. postaví pult příkazy přes `command_run` – lamely nejdřív rovnoměrně (typický první odhad);
+3. opravuje podle `pdf_compare` (move u párů, přebývající díl na chybějící obrys) – nejvýš tři kola, cíl
+   ≤ 5 mm v půdorysu i pohledu.
+
+S AI ručně: soubor PDF vyrobit (`makePdf(pultPm4Shapes())`), v novém rozhovoru věta `PDF_PROMPT`; čekáme
+tabulku se stejnými pohledy a díly, otázku na kótu 2 000 a `pdf_compare` ≤ 5 mm do tří kol. Výsledek do
+`docs/STAV-podklad.md` (PM4, běhy s AI).

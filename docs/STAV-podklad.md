@@ -16,7 +16,9 @@ PM1 čtení listu v mostu · PM2 měřítko a kóty · PM3 obrysy, fakta, odkaz 
 postup AI, eval · PM5 třetí pokus pult recepce (jen lokálně) · PM6 import jako podklad (volitelné, později).
 PM1 hotovo (2026-12-18): `pdf_open`, `pdf_query`, `pdf_render` v mostu (bez přepínače, RC 12), rozbor
 v jádře `ref-sheet/`. PM2 hotovo (2026-12-18): `pdf_dims`, měřítko u oblastí v `pdf_open`, rámec `frame`
-v `pdf_query`, oblasti listu (popisky, značky, titul listu), čárkovaný oblouk. Další: PM3 (obrysy, `$sheet`).
+v `pdf_query`, oblasti listu (popisky, značky, titul listu), čárkovaný oblouk. PM3 hotovo (2026-12-18): `pdf_outlines`, `pdf_facts` a odkaz `$sheet` v libovolném příkazu
+mostu (testy `packages/mcp/src/pdf/pm3.test.ts`, jádro `ref-sheet/outlines.test.ts`). PM4 hotovo
+(2026-12-19): dotaz `element.outline2d`, `pdf_compare`, eval pultu z výkresu, pokyny AI. Další: PM5.
 
 ### PM1 – akceptační list (testy `packages/mcp/src/pdf/tools.test.ts`, `read.test.ts`, jádro `ref-sheet/*.test.ts`)
 
@@ -44,6 +46,17 @@ v `pdf_query`, oblasti listu (popisky, značky, titul listu), čárkovaný oblou
 7. Oblasti: popisek s odkazovou čarou mezi pohledy je nespojí; značka pohledu patří oblasti; titul listu je
    text listu; SPECIFIKACE = legenda; druhy ze slovníku dat; samotný nadpis dál od kresby patří kresbě.
 8. Rozsekaný čárkovaný oblouk → jeden čárkovaný oblouk (i přes úhel 0); kousky dotčené čarami zůstanou.
+
+### PM4 – akceptační list (testy `packages/mcp/src/pdf/pm4.test.ts`, `src/eval-pdf.test.ts`, jádro
+`ref-sheet/compare.test.ts`, `outline2d/outline2d.test.ts`, scénář `ai/scenario-pdf-pm4.test.ts`; vymyšlený
+pult 1:25 `test-pdf-pm4.ts`)
+
+1. Postavený pult → `pdf_compare` v půdorysu i pohledu zepředu: každý díl ≤ 1 mm, nic nechybí ani nepřebývá.
+2. Bok posunutý o 40 mm → „bok levý vlevo 40 mm (hrana 1)“, `move` [40, 0]; po opravě odchylka 0.
+3. Smazané lamely → `missing` drží 14 obrysů lamel (20 × 40 v půdorysu, 20 × 650 v pohledu).
+4. Eval: tabulka „co jsem přečetl“ (2 pohledy 1:25, díly Deska / Bok / Lamela z legendy, přepsaná kóta
+   2 000 jako otázka); pult postavený přes `command_run`, `pdf_compare` ≤ 5 mm nejvýš ve třech kolech.
+5. Krok scénáře AI pro `element.outline2d`, nápověda „AI a PDF výkres“ (`most-k-ai.md`), pokyny pro AI.
 
 ## Rozhodl Code (PM1, 2026-12-18)
 
@@ -79,6 +92,39 @@ v `pdf_query`, oblasti listu (popisky, značky, titul listu), čárkovaný oblou
     nejméně 3, pravidelné čárky a mezery jako u čárkované čáry a volné vnitřní konce → jeden oblouk
     s čárkováním; zpráva čištění `dashedArcs`, `dashArcPieces`.
 26. Pokyny AI a popis nástrojů zatím `pdf_compare` nezmiňují – přibude v PM4 i s pokynem.
+
+## Rozhodl Code (PM3, 2026-12-18)
+
+27. Obrysy se skládají z čar, oblouků a křivek oblasti kromě hladin s rolí razítko, kóty, text, šrafy,
+    elektro a osy a kromě čárkovaných čar (zadané `layers` filtr nahradí); úsečky se rozdělí v průsečících
+    a T-stycích (tolerance 0,05 mm papíru) a z rovinného grafu se vezmou nejmenší uzavřené plochy.
+28. Obrysy oblasti jsou číslované 1…n podle plochy sestupně; otvor = vnější hranice jiné skupiny čar uvnitř
+    obrysu; obrys je zjednodušený (navazující rovné úseky a oblouky jedné kružnice spojené) a začíná
+    vrcholem s nejmenším x, pak y. `at` vybere nejmenší obrys, který bod obsahuje (ne v otvoru).
+29. `pdf_facts`: tloušťky = dvojice rovnoběžek do 100 mm skutečných, skupiny po 0,5 mm (nad 3 000 čar se
+    nehledají); řada = nejméně 3 shodné obrysy (plocha do 2 %) s roztečí; legenda = texty po řádcích podle
+    účaří; vazba pohled ↔ půdorys = shoda šířky kresby (do 1 %, nejméně 5 mm) v ose x nebo y, řez ↔ půdorys
+    = písmeno z nadpisu řezu („REZ A-A“) jako značka nebo samostatný text v oblasti.
+30. Odkaz `{ "$sheet": {sheet, region, outline | at, frame} }` nahradí most v argumentech kteréhokoli
+    nástroje před spuštěním (soubory skříně se neměnily); výchozí měřítko = měřítko oblasti z kót, výchozí
+    počátek = levý dolní roh obrysu (deska tak zůstane na místě). Chybný odkaz = chyba `sheet-ref`
+    s rozsahem čísel a příkaz se nespustí; úspěch přidá do odpovědi `resolved`.
+
+## Rozhodl Code (PM4, 2026-12-19)
+
+31. `element.outline2d {elementIds, view}`: obrysy dílů skříně, předmětu a pracovní desky v pohledu plan /
+    front / back / left / right v osách prvního prvku (pracovní deska v osách světa). Obrys dílu = sjednocení
+    konvexních obalů jeho kusů; díl celý zakrytý bližšími = `hidden` (částečné zakrytí se neořezává). Druhy
+    prvků větví `if` v `outline2d/element-parts.ts` – výjimka z registru, dokud nemá registr obrysy dílů.
+32. `compareOutlines` páruje díl a obrys podle polohy a velikosti (každý rozměr do max(50 mm, 25 %), středy
+    do max(60 mm, 25 % největšího rozměru), hladově od nejlevnějšího), ne podle překryvu – posunutý tenký bok
+    se tak spáruje a nahlásí. Odchylka páru = největší vzdálenost hran oběma směry (vzorky po 10 mm, oblouky
+    po křivce); tolerance páru výchozí 3 mm; hrany číslované od 1 (hrana 1 = bod 1 → 2), otvory hrana 0.
+33. Zarovnání `align: auto` (výchozí): výkres posunutý na model podle největšího obrysu, pak medián posunů
+    spárovaných středů; `frame` = věř rámci. Nesedící pár má `move` (posun středu na výkres v souřadnicích
+    pohledu), `missing` a `extra` mají `at` (střed v souřadnicích modelu) – AI z nich spočítá opravu.
+34. `pdf_compare` volá dotaz modelu Router mostu (funguje v programu i nad souborem); zakryté díly se
+    nepočítají. Přednost kóty před kresbou při jejich rozporu zatím ne – PM5.
 
 ## Otázky
 

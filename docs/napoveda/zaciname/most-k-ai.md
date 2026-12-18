@@ -101,6 +101,29 @@ nová verze – [Převzít nastavení](napoveda:prevzit-nastaveni)).
 - **Mimo schodiště:** `command_find` bez dotazu ukáže oblasti (wall, slab, storey, room…) s počty, s dotazem
   („posun stěny“) příkazy a jejich zkrácené parametry; `command_run {name, args}` příkaz spustí. Soubor `.bim`
   AI nikdy nepřepisuje jako text – každá změna jde přes příkazy programu.
+- **Tvar z výkresu PDF:** napiš „postav desku podle D:/podklady/pult.pdf“. AI výkres otevře (`pdf_open`),
+  najde uzavřené obrysy (`pdf_outlines` – body a oblouky přepočtené měřítkem) a fakta (`pdf_facts` – tloušťky,
+  řady lamel s roztečí, legendu, který pohled patří ke kterému půdorysu). Obrys předá příkazu odkazem
+  `{ "$sheet": … }`, takže čísla nepřepisuje ručně; v odpovědi uvidí, který obrys použila (`resolved`).
+
+## AI a PDF výkres
+
+Pošli AI výkres nábytku v PDF a napiš např. „Tady je výkres pultu D:/podklady/pult.pdf, postav ho.“ AI:
+
+1. **Přečte list** – oblasti (půdorys, pohledy, legenda, razítko) s měřítkem z kót, obrysy dílů, legendu
+   a kóty. Výsledek ukáže v tabulce **„co jsem přečetl“**: pohledy a měřítko, díly s rozměry a materiálem
+   a **otázky** – např. „kóta 2 000 měří 1 950 při 1:25“ (přepsaná kóta) nebo rozměr, který výkres
+   neukazuje. Nejasnost ti řekne, ale stavět kvůli ní nečeká.
+2. **Postaví** prvek příkazy programu (skříň, desky, lamely…); obrys desky převezme rovnou z výkresu.
+3. **Porovná** model s výkresem nástrojem `pdf_compare`: obrysy dílů v pohledu (půdorys, pohled zepředu…)
+   proti obrysům výkresu ve skutečných mm. Odpověď říká, který díl kolik nesedí a kterým směrem –
+   „bok levý vlevo 40 mm (hrana 1)“ –, co ve výkrese chybí v modelu (`missing`) a co v modelu přebývá
+   (`extra`). Díly zakryté jinými (bok pod deskou v půdorysu) se nepočítají.
+4. **Opraví** nesedící díly a porovná znovu – nejvýš tři kola, cíl do 5 mm. Co ani pak nesedí, ti předá
+   s odchylkami.
+
+Odchylky se počítají po hranách (oblouky po křivce), hrana 1 je od prvního bodu obrysu k druhému. Výkres
+posunutý jinam na listu nevadí – porovnání ho srovná na model podle největšího dílu.
 
 ## Přenos schodiště do jiného projektu
 

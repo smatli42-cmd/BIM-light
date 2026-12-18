@@ -10,6 +10,7 @@ import {
   sheetLayout,
   type CleanOptions,
   type RefLayout,
+  type RefOutline,
   type RefRegion,
   type RefScaleReport,
   type RefSheet,
@@ -32,6 +33,8 @@ export interface OpenSheet {
   layout: RefLayout;
   /** Kóty a měřítko každé oblasti s pohledem (PM2), spočtené jednou při otevření. */
   dims: readonly RefScaleReport[];
+  /** Obrysy oblastí (PM3), spočtené při prvním dotazu; klíč = oblast a hladiny. */
+  outlines: Map<string, readonly RefOutline[]>;
 }
 
 /** Id listu z otisku souboru a voleb (sha1, prvních 10 znaků). */
@@ -110,6 +113,7 @@ export class Sheets {
       regions: layout.regions,
       layout,
       dims,
+      outlines: new Map(),
     };
   }
 
