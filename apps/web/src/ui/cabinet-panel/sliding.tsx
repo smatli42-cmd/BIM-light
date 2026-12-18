@@ -1,7 +1,6 @@
 // Posuvné dveře skříně ve skupině Čela (STAV-nabytek-atyp „Posuvné dveře“): zapnout / vypnout, počet křídel,
 // montáž, výplň a počet kolejí. Vše volá příkaz jádra cabinet.setSliding (jeden krok Zpět).
 import { MAX_LEAVES, MIN_LEAVES } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import { Seg } from '../stair/StairFields.tsx';
 import { Cap, Step, Sub } from './fields.tsx';
 import type { PanelCtx } from './CabinetPanel.tsx';
@@ -26,7 +25,7 @@ const TRACKS = [
 
 export function SlidingDoors({ ctx }: { ctx: PanelCtx }) {
   const { c, s } = ctx;
-  if (!flag('posuvne-dvere') || !c.corpus) return null;
+  if (!c.corpus) return null;
   const sl = c.sliding;
   const set = (sliding: Record<string, unknown> | null) =>
     s.run('cabinet.setSliding', { cabinetId: c.id, sliding });

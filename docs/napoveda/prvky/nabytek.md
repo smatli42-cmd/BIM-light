@@ -457,8 +457,7 @@ Vyzkoušej ve scéně [Předsíň s policemi](ukazka:police).
 
 ## Posuvné dveře skříně
 
-Šatní skříň s posuvnými dveřmi (zatím za přepínačem `?flags=posuvne-dvere`): v editoru skříně ve skupině
-**Čela › Dveře skříně** přepni *Otvíravá dvířka* na **Posuvné dveře**.
+Šatní skříň s posuvnými dveřmi: v editoru skříně ve skupině **Čela › Dveře skříně** přepni *Otvíravá dvířka* na **Posuvné dveře**.
 
 - **Křídla:** 2 – 6, stejně široká, každé přesahuje sousední o 30 mm. Střídají se na zadní a přední koleji,
   u lichého počtu je prostřední vpředu. Úzké křídlo (pod 300 mm) program odmítne.

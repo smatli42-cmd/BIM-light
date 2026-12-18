@@ -33,12 +33,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
-    name: 'posuvne-dvere',
-    description: 'posuvné dveře skříně: editor › Čela › Dveře skříně (křídla, montáž, výplň, koleje)',
-    owner: 'nabytek',
-    until: '2027-01-08',
-  },
-  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',

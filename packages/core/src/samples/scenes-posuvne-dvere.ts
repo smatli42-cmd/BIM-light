@@ -1,4 +1,4 @@
-// Posuvné dveře skříně (STAV-nabytek-atyp „Posuvné dveře“, přepínač ?flags=posuvne-dvere): podkrovní pokoj
+// Posuvné dveře skříně (STAV-nabytek-atyp „Posuvné dveře“): podkrovní pokoj
 // se dvěma šatními skříněmi – vlevo dvě deskové křídla mezi boky, vpravo tři zrcadlová křídla před korpusem.
 // Jen příkazy z registru, data vymyšlená.
 import { vec } from '../geometry/index.ts';
@@ -35,7 +35,7 @@ function slidingWardrobes(c: SampleContext) {
 
 export const SLIDING_DOORS_SCENE: Sample = {
   key: 'posuvne-dvere',
-  title: 'Posuvné dveře skříně – koleje, křídla, kování (přepínač posuvne-dvere)',
+  title: 'Posuvné dveře skříně – koleje, křídla, kování',
   kind: 'scena',
   date: '2026-12-18',
   description:

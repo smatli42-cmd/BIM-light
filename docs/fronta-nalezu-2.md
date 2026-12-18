@@ -185,5 +185,5 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| PD-1 | nízký | B | Bez přepínače `posuvne-dvere` je panel posuvných dveří skrytý, takže skříň, která je už má (z ukázky nebo od AI), v UI nejde vrátit na dvířka (`ui/cabinet-panel/sliding.tsx`). Zmizí se zapnutím přepínače. |
+| PD-1 | ~~nízký~~ | B | **Vyřešeno 2026-12-18** zapnutím přepínače. Bez přepínače `posuvne-dvere` je panel posuvných dveří skrytý, takže skříň, která je už má (z ukázky nebo od AI), v UI nejde vrátit na dvířka (`ui/cabinet-panel/sliding.tsx`). Zmizí se zapnutím přepínače. |
 | PD-2 | nízký | D | Šipka posunu v pohledu ze zadní strany nebo při opačném směru řezu: směr hrotu po zrcadlení pohledu není otestovaný, test hlídá jen pohled zepředu (`cabinet/section.ts`, `sliding-draw.test.ts`). |

@@ -3,7 +3,10 @@
 Zadání: `docs/navrh-atyp-nabytek-2.md` (schváleno uživatelem 2026-12-15, Rozhodl Code 1–15 potvrzeny, A0
 zrušena, pořadí A1 → A2 → A3 → A4 → A5 → A6). Stabilní verze s PDF výkresu atypu po A1 + A2.
 
-## Posuvné dveře skříně (náhled `nahledy/posuvne-dvere`, přepínač `posuvne-dvere`, ukázka `?ukazka=posuvne-dvere`)
+## Posuvné dveře skříně (schváleno 2026-12-18, zapnuto, ukázka `?ukazka=posuvne-dvere`)
+
+Schváleno uživatelem 2026-12-18 na náhledu („dveře fungují, jenom jim chybí pojezdy“): pojezdy doplněny
+(Rozhodl Code 9), přepínač `posuvne-dvere` zapnut natrvalo a náhled smazán; SCHEMA 124 jde do main s touto změnou.
 
 Zadání koordinátora 2026-12-18 (po druhém testu recepce): posuvné dveře šatní skříně, příkaz pro AI,
 výpis kování. Formát dat `Cabinet.sliding` (SCHEMA 123 → 124), proto náhled.
@@ -19,7 +22,7 @@ výpis kování. Formát dat `Cabinet.sliding` (SCHEMA 123 → 124), proto náhl
 7. `sliding: null` vrátí otvíravá dvířka.
 8. AI najde příkaz `cabinet.setSliding` přes command.find; scénář kování zrcadlové skříně.
 
-### Rozhodl Code (k potvrzení)
+### Rozhodl Code (potvrzeno 2026-12-18)
 
 1. Výchozí montáž *mezi boky* (vložené), 2 koleje (lze 3), 2 – 6 křídel stejné šířky, překryv 30 mm; křídlo
    užší než 300 mm program odmítne, i když skříň potom zmenšíte (šířka, výška, hloubka, šablona); kolejí nejvýš
