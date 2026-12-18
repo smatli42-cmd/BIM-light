@@ -3,6 +3,7 @@
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putDimensions, removeDimensions } from '../../model/update.ts';
+import { withMidOffset } from '../../dimension/align.ts';
 import { measureDimension } from '../../dimension/measure.ts';
 import type { Dimension } from '../../dimension/types.ts';
 import { dimensionOf } from '../lookup.ts';
@@ -50,7 +51,7 @@ export const dimensionSetOffset = defineCommand<{ dimensionIds: Id[]; offset: nu
   params: S.object({ dimensionIds: IDS, offset: S.number('mm') }, ['dimensionIds', 'offset']),
   run: (model, p) => ({
     model: updateAll(model, p.dimensionIds, (d) =>
-      d.kind === 'angular' ? { ...d, radius: Math.abs(p.offset) } : { ...d, offset: p.offset },
+      d.kind === 'angular' ? { ...d, radius: Math.abs(p.offset) } : withMidOffset(model, d, () => p.offset),
     ),
   }),
 });

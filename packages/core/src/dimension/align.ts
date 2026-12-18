@@ -116,6 +116,21 @@ const isCorner = (r: DimRef) => isOutlineRef(r) && r.vertex !== undefined;
  * Bod prvního líce, od kterého se měří poloha kótovací čáry: bližší konec uložený při usazení (kóta drží
  * odsazení od stěny u toho konce), u starších kót a rohu obrysu střed líce.
  */
+/**
+ * Kóta s odsazením `offset` čteným od středu měřeného místa (jako před kotvou u konce líce):
+ * příkazy „Posunout kótovací čáru“ a „Přepnout stranu“ tak dál měří od středu (oprava 2026-12-18).
+ */
+export function withMidOffset(model: Model, d: Dimension, offset: (mid: number) => number): Dimension {
+  if (d.kind !== 'linear' || d.anchor === undefined || dimensionProblem(model, d)) {
+    return d.kind === 'angular' ? d : { ...d, offset: offset(d.offset) };
+  }
+  const fa = facePath(model, d.refs[0]);
+  const t = tangentAt(fa, 'start');
+  const mid = pointAt(fa, 0.5);
+  const now = d.offset + dot(sub(lineAnchor(fa, d), mid), t);
+  return withLineThrough(model, d, add(mid, mul(t, offset(now))));
+}
+
 export function lineAnchor(fa: Path, d: LinearDimension): Vec2 {
   if (isCorner(d.refs[0])) return pointAt(fa, 0.5);
   return pointAt(fa, d.anchor === 'start' ? 0 : d.anchor === 'end' ? 1 : 0.5);

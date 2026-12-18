@@ -91,9 +91,10 @@ test.describe('pravidla-interakce / kóty 7: řetězová kóta jako v Revitu', (
     const [p1] = await perms(page);
     await dragPx(page, p1!.line, { x: p1!.line.x, y: p1!.line.y - 50 });
     const moved = await dims(page);
-    expect(moved.every((d) => d.kind === 'linear' && Math.abs(d.offset - 3600 - 500 + 1500) < 0.6)).toBe(
-      true,
-    );
+    // Poloha čáry = kotva líce (konec y 3000 / začátek 0 / střed 1500) + odsazení; má být 3600 + 500.
+    const lineY = (d: (typeof moved)[number]) =>
+      d.kind === 'linear' ? d.offset + (d.anchor === 'end' ? 3000 : d.anchor === 'start' ? 0 : 1500) : NaN;
+    expect(moved.every((d) => Math.abs(lineY(d) - 3600 - 500) < 0.6)).toBe(true);
     const [q1] = await perms(page);
     await dragPx(page, q1!.line, { x: q1!.line.x, y: q1!.line.y - 50 }, 'Alt');
     const after = await dims(page);

@@ -4,7 +4,7 @@ import type { Vec2 } from '../../geometry/index.ts';
 import type { Id, IdGenerator } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putDimensions } from '../../model/update.ts';
-import { withLineThrough } from '../../dimension/align.ts';
+import { withLineThrough, withMidOffset } from '../../dimension/align.ts';
 import { measureDimension } from '../../dimension/measure.ts';
 import type {
   ArcMeasure,
@@ -141,7 +141,7 @@ export const dimensionFlipSide = defineCommand<{ dimensionIds: Id[] }>({
       model,
       p.dimensionIds.map((id) => {
         const d = dimensionOf(model, id);
-        return d.kind === 'angular' ? d : { ...d, offset: -d.offset, alignGroupId: null };
+        return d.kind === 'angular' ? d : { ...withMidOffset(model, d, (o) => -o), alignGroupId: null };
       }),
     ),
   }),
