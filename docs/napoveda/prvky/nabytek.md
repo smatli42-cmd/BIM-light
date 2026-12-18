@@ -455,6 +455,24 @@ Vyzkoušej ve scéně [Kuchyň do L](ukazka:kuchyn) – dřez nad skříňkou K2
 
 Vyzkoušej ve scéně [Předsíň s policemi](ukazka:police).
 
+## Posuvné dveře skříně
+
+Šatní skříň s posuvnými dveřmi (zatím za přepínačem `?flags=posuvne-dvere`): v editoru skříně ve skupině
+**Čela › Dveře skříně** přepni *Otvíravá dvířka* na **Posuvné dveře**.
+
+- **Křídla:** 2 – 6, stejně široká, každé přesahuje sousední o 30 mm. Střídají se na zadní a přední koleji,
+  u lichého počtu je prostřední vpředu. Úzké křídlo (pod 300 mm) program odmítne.
+- **Montáž:** *Mezi boky* (křídla jsou v korpusu, mezi bočnicemi) nebo *Před korpusem* (přes celou šířku,
+  korpus ustoupí o šířku kolejí). Koleje 2 nebo 3.
+- **Výplň:** deska, zrcadlo nebo sklo; zrcadlo a sklo jsou v hliníkovém rámu (ve výpisu kování).
+- Přihrádky jsou za dveřmi: vlastní dvířka nemají, police a zásuvky ustoupí za koleje.
+- **Kresba:** v půdorysu osy kolejí a šipky posunu místo oblouků otevírání, v pohledu vodorovná šipka na
+  křídle. *Ukázat ve 3D otevřenou* přední křídla odsune přes zadní.
+- **Kování:** spodní nosná kolejnice a horní vodicí profil v délce skříně, vozík a vodítko (pár na křídlo).
+- AI: příkaz *cabinet.setSliding* (`sliding: null` vrátí otvíravá dvířka).
+
+Vyzkoušej ve scéně [Posuvné dveře skříně](ukazka:posuvne-dvere).
+
 ## Označení a výpis nábytku
 
 - **Označení:** každá skříň na míru dostane při vložení označení atypu **A01, A02…**, volný předmět

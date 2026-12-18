@@ -13,6 +13,7 @@ import { Cap, Num, Step, Sub, Tiles } from './fields.tsx';
 import { ElevationPic, FillersPic } from './pics-cabinet.tsx';
 import { FrontKindPic, HingePic, type FrontKind } from './pics-tiles.tsx';
 import { leavesOf } from './summary.ts';
+import { SlidingDoors } from './sliding.tsx';
 import type { PanelCtx } from './CabinetPanel.tsx';
 
 const KINDS: readonly (readonly [FrontKind, string])[] = [
@@ -107,6 +108,7 @@ export function Fronts({ ctx }: { ctx: PanelCtx }) {
           />
         </>
       )}
+      <SlidingDoors ctx={ctx} />
     </>
   );
 }

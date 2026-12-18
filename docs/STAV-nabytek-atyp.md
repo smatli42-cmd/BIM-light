@@ -3,6 +3,38 @@
 Zadání: `docs/navrh-atyp-nabytek-2.md` (schváleno uživatelem 2026-12-15, Rozhodl Code 1–15 potvrzeny, A0
 zrušena, pořadí A1 → A2 → A3 → A4 → A5 → A6). Stabilní verze s PDF výkresu atypu po A1 + A2.
 
+## Posuvné dveře skříně (náhled `nahledy/posuvne-dvere`, přepínač `posuvne-dvere`, ukázka `?ukazka=posuvne-dvere`)
+
+Zadání koordinátora 2026-12-18 (po druhém testu recepce): posuvné dveře šatní skříně, příkaz pro AI,
+výpis kování. Formát dat `Cabinet.sliding` (SCHEMA 123 → 124), proto náhled.
+
+### Akceptační list
+
+1. Skříň 2000 × 2400 × 600, 2 křídla mezi boky: každé 997 mm (překryv 30), různé koleje, police za zónou kolejí.
+2. 3 křídla: prostřední na přední koleji, krajní vzadu.
+3. Montáž před korpusem: křídla přes celou šířku, korpus ustoupí o hloubku kolejí (70 mm).
+4. Kování: spodní kolejnice a horní profil v délce skříně, vozík a vodítko (pár na křídlo), bez závěsů.
+5. Půdorys: osy kolejí a šipky posunu, žádné oblouky otevírání; pohled: vodorovná šipka na křídle.
+6. 3D otevřená skříň: přední křídla přejedou přes zadní (o šířku křídla − překryv), zadní stojí.
+7. `sliding: null` vrátí otvíravá dvířka.
+8. AI najde příkaz `cabinet.setSliding` přes command.find; scénář kování zrcadlové skříně.
+
+### Rozhodl Code (k potvrzení)
+
+1. Výchozí montáž *mezi boky* (vložené), 2 koleje (lze 3), 2 – 6 křídel stejné šířky, překryv 30 mm; křídlo
+   užší než 300 mm program odmítne.
+2. Rozměry podle běžného kování šatních skříní: hloubka koleje 12 + 5 mm okraj na každou kolej (2 koleje
+   = 70 mm zóna před policemi), odpočet výšky křídla 10 mm dole (vozík) a 30 mm nahoře (vodítko).
+3. Křídla střídají koleje od zadní (0 = zadní); u lichého počtu jsou krajní vzadu a prostřední vpředu.
+4. Výplň zrcadlo / sklo = role dílce mirror / glass, hliníkový rám je řádek kování (W × H křídla); posuvná
+   křídla nemají úchytky (mušle se dělají frézou, přijdou s A6).
+5. Přihrádky za posuvnými dveřmi vlastní čela nemají (nastavení se ignoruje, ne maže); zásuvky zůstanou
+   jako vnitřní.
+6. Kresba: v půdorysu osy kolejí (význam čáry osa) a šipky posunu před křídly, v pohledu vodorovná šipka
+   uprostřed výšky křídla (vlastní položky grafiky *Osy kolejí posuvných dveří*, *Šipka posunu křídla*).
+7. 3D otevřená: křídla na přední koleji se odsunou doleva přes sousední zadní (o šířku − překryv).
+8. Nosná kolejnice nahoře (*carrier: top*, závěsný systém) mění jen texty kování, rozměry stejné.
+
 ## A4 – stoly a doplňky (schváleno 2026-12-18, zapnuto)
 
 Schváleno uživatelem 2026-12-18 („stoly základ je dobrý … v tento okamžik OK“): Rozhodl Code A4 1–11
