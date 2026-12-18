@@ -10,7 +10,16 @@ export {
   type RefLayerInfo,
   type RefColorInfo,
 } from './layers.ts';
-export { findRegions, inRegion, REGION_GAP, type RefRegion, type RefRegionKind } from './regions.ts';
+export {
+  findRegions,
+  sheetLayout,
+  inRegion,
+  regionHas,
+  REGION_GAP,
+  type RefRegion,
+  type RefLayout,
+} from './regions.ts';
+export { REF_REGION_WORDS, kindOfText, isMarkText, markCode, type RefRegionKind } from './region-words.ts';
 export {
   queryItems,
   checkRect,

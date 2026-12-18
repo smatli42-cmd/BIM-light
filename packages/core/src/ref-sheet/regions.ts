@@ -1,12 +1,14 @@
-// Oblasti pohledů (navrh-pdf-podklad 4.4): shluky kresby oddělené mezerou. Rámeček listu se vynechá, titulek
-// je nejvýraznější text s klíčovým slovem, druh se odhadne z titulku, razítko z hladiny nebo z polohy a textů.
-// Rozbor jen navrhuje – oblast, druh i měřítko volí AI.
-import { inRect, itemBox, overlaps, rectCenter, rectGap, unionRect } from './bbox.ts';
-import { UnionFind } from './grid.ts';
+// Oblasti pohledů (navrh-pdf-podklad 4.4, PM2): shluky kresby oddělené mezerou, popisky se jen přidávají.
+// Drobné shluky značek (šipka pohledu „02“, kroužek s číslem) patří k nejbližší oblasti; největší osamělý
+// text listu je titul listu, ne oblast. Druh z titulku podle slovníku (region-words.ts); oblast bez titulku,
+// ve které leží značky jiných pohledů, je půdorys. Rozbor jen navrhuje – oblast, druh i měřítko volí AI.
+import { inRect, itemBox, rectCenter, rectGap } from './bbox.ts';
 import { layerRole } from './layers.ts';
+import { groupItems, groupRect, type Group } from './region-groups.ts';
+import { isMarkText, kindOfText, markCode, type RefRegionKind } from './region-words.ts';
 import type { RefItem, RefSheet, RefRect } from './types.ts';
 
-export type RefRegionKind = 'plan' | 'elevation' | 'section' | 'detail' | 'legend' | 'title' | 'unknown';
+export type { RefRegionKind } from './region-words.ts';
 
 export interface RefRegion {
   readonly id: string;
@@ -15,105 +17,180 @@ export interface RefRegion {
   readonly title: string | null;
   readonly items: number;
   readonly texts: number;
+  /** Značky v oblasti („01“, „A“) – u půdorysu odkazy na pohledy a řezy. */
+  readonly marks: readonly string[];
+  /** Id položek oblasti (pro dotaz; do přehledu se nevypisují). */
+  readonly members: readonly number[];
+}
+
+/** Rozvržení listu: oblasti a texty listu mimo oblasti (titul listu). */
+export interface RefLayout {
+  readonly regions: RefRegion[];
+  readonly sheetTexts: string[];
 }
 
 /** Mezera mezi pohledy (mm papíru) a podíl stránky, nad který je položka rámeček. */
 export const REGION_GAP = 6;
 const FRAME_SHARE = 0.6;
-const MIN_ITEMS = 3;
+/** Značka: položky nejvýš 10 mm, shluk nejvýš 20 mm na šířku nebo výšku, nejvýš 3 texty. */
+const MARK_ITEM = 10;
+const MARK_SPAN = 20;
+const MARK_TEXTS = 3;
+const MARK_REACH = 5;
+/** O kolik je titul listu vyšší než titulky pohledů. */
+const SHEET_TITLE = 1.15;
 
-const KIND_WORDS: readonly { kind: RefRegionKind; roots: readonly string[] }[] = [
-  { kind: 'plan', roots: ['pudorys', 'plan'] },
-  { kind: 'elevation', roots: ['pohled', 'elevation', 'view'] },
-  { kind: 'section', roots: ['rez', 'section'] },
-  { kind: 'detail', roots: ['detail'] },
-  { kind: 'legend', roots: ['legend', 'vysvetliv'] },
-  { kind: 'title', roots: ['razitk', 'investor', 'zakazk', 'vypracoval'] },
-];
+type Text = Extract<RefItem, { kind: 'text' }>;
+type Draft = { members: number[]; rect: RefRect; its: RefItem[]; texts: Text[]; marks: string[] };
 
-const plain = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
-const kindOfText = (s: string): RefRegionKind | null =>
-  KIND_WORDS.find((k) => k.roots.some((r) => plain(s).includes(r)))?.kind ?? null;
-
-/** Shluky položek (index do pole) podle překryvu obalů zvětšených o mezeru; mřížka buněk šetří porovnání. */
-function cluster(boxes: readonly RefRect[], gap: number): number[][] {
-  const uf = new UnionFind(boxes.length);
-  const cells = new Map<string, number[]>();
-  boxes.forEach((b, i) => {
-    for (let x = Math.floor((b.x0 - gap) / gap); x <= Math.floor((b.x1 + gap) / gap); x++)
-      for (let y = Math.floor((b.y0 - gap) / gap); y <= Math.floor((b.y1 + gap) / gap); y++) {
-        const k = `${x},${y}`;
-        const list = cells.get(k) ?? [];
-        for (const j of list)
-          if (uf.find(i) !== uf.find(j) && overlaps(b, boxes[j] as RefRect, gap)) uf.union(i, j);
-        list.push(i);
-        cells.set(k, list);
-      }
-  });
-  const groups = new Map<number, number[]>();
-  boxes.forEach((_, i) => groups.set(uf.find(i), [...(groups.get(uf.find(i)) ?? []), i]));
-  return [...groups.values()];
+function draftOf(g: readonly number[], items: readonly RefItem[], boxes: readonly RefRect[]): Draft {
+  const its = g.map((i) => items[i] as RefItem);
+  const texts = its.filter((i): i is Text => i.kind === 'text');
+  return { members: [...g], rect: groupRect(g, boxes), its, texts, marks: [] };
 }
 
-/** Malé shluky (pár položek) přidá k nejbližšímu velkému do 3 mezer, jinak je zahodí. */
-function absorbSmall(groups: number[][], boxes: readonly RefRect[], gap: number): number[][] {
-  const big = groups.filter((g) => g.length >= MIN_ITEMS);
-  const rects = big.map((g) => g.map((i) => boxes[i] as RefRect).reduce(unionRect));
-  for (const g of groups) {
-    if (g.length >= MIN_ITEMS) continue;
-    const r = g.map((i) => boxes[i] as RefRect).reduce(unionRect);
-    let best = -1;
-    rects.forEach((q, k) => {
-      if (rectGap(r, q) <= gap * 3 && (best < 0 || rectGap(r, q) < rectGap(r, rects[best] as RefRect)))
-        best = k;
-    });
-    if (best >= 0) big[best]?.push(...g);
-  }
-  return big;
-}
-
-/** Titulek a druh oblasti z textů. */
-function titleOf(texts: readonly Extract<RefItem, { kind: 'text' }>[]) {
+/** Titulek a druh oblasti z textů; bez klíčového slova nejvyšší text, který není značka ani číslo kóty. */
+function titleOf(texts: readonly Text[]) {
   const keyed = texts.filter((t) => kindOfText(t.str) !== null);
-  const pool = keyed.length ? keyed : texts;
+  const pool = keyed.length
+    ? keyed
+    : texts.filter((t) => !isMarkText(t.str) && !/^[\d\s.,±+-]+$/.test(t.str));
   const best = [...pool].sort((a, b) => b.height - a.height)[0];
-  return { title: best?.str ?? null, kind: best ? kindOfText(best.str) : null };
+  return { title: best?.str ?? null, kind: best ? kindOfText(best.str) : null, height: best?.height ?? 0 };
 }
 
 /** Razítko: většina položek na hladině s rolí „title“, nebo hodně textů v pravém dolním rohu. */
-function looksLikeTitle(items: readonly RefItem[], rect: RefRect, sheet: RefSheet): boolean {
-  const titled = items.filter((i) => layerRole(i.layer) === 'title').length;
-  if (sheet.sourceLayers && titled > items.length / 2) return true;
-  const texts = items.filter((i) => i.kind === 'text').length;
-  const c = rectCenter(rect);
-  return texts >= 5 && texts > items.length * 0.3 && c.x > sheet.size.w * 0.6 && c.y < sheet.size.h * 0.35;
+function looksLikeTitle(d: Draft, sheet: RefSheet): boolean {
+  const titled = d.its.filter((i) => layerRole(i.layer) === 'title').length;
+  if (sheet.sourceLayers && titled > d.its.length / 2) return true;
+  const c = rectCenter(d.rect);
+  const n = d.texts.length;
+  return n >= 5 && n > d.its.length * 0.3 && c.x > sheet.size.w * 0.6 && c.y < sheet.size.h * 0.35;
 }
 
-/** Navrhne oblasti listu (R1, R2 … po řádcích shora zleva). */
-export function findRegions(sheet: RefSheet, gap = REGION_GAP): RefRegion[] {
-  const frameW = sheet.size.w * FRAME_SHARE;
-  const frameH = sheet.size.h * FRAME_SHARE;
+/** Drobný shluk značky nebo osamělý krátký text (ne specifikace ani poznámky). */
+function isMarkGroup(g: Group, d: Draft): boolean {
+  if (d.texts.length > MARK_TEXTS) return false;
+  if (g.textOnly) return !d.texts.some((t) => kindOfText(t.str) !== null);
+  const small = d.its.every((it) => {
+    const b = itemBox(it);
+    return it.kind === 'text' || Math.max(b.x1 - b.x0, b.y1 - b.y0) <= MARK_ITEM;
+  });
+  return small && Math.min(d.rect.x1 - d.rect.x0, d.rect.y1 - d.rect.y0) <= MARK_SPAN;
+}
+
+/** Značky přidá k nejbližší oblasti; vyšší text než titulky pohledů je titul listu. */
+function placeMarks(drafts: Draft[], marks: readonly Draft[], sheet: RefSheet, gap: number): string[] {
+  const views = drafts.filter((d) => !looksLikeTitle(d, sheet));
+  const viewTitle = Math.max(0, ...views.map((d) => titleOf(d.texts).height));
+  const sheetTexts: string[] = [];
+  for (const m of marks) {
+    const tall = Math.max(0, ...m.texts.map((t) => t.height));
+    const near = drafts
+      .map((d) => ({ d, g: rectGap(m.rect, d.rect) }))
+      .filter((x) => x.g <= gap * MARK_REACH)
+      .sort((a, b) => a.g - b.g)[0]?.d;
+    if (m.texts.length && (tall > viewTitle * SHEET_TITLE || !near)) {
+      sheetTexts.push(...[...m.texts].sort((a, b) => a.at.x - b.at.x).map((t) => t.str));
+    } else if (near) {
+      absorb(near, m);
+      near.marks.push(...m.texts.filter((t) => isMarkText(t.str)).map((t) => t.str.trim()));
+    }
+  }
+  return sheetTexts;
+}
+
+function absorb(into: Draft, d: Draft) {
+  into.members.push(...d.members);
+  into.its.push(...d.its);
+  into.texts.push(...d.texts);
+  into.marks.push(...d.marks);
+  into.rect = grow(into.rect, d.rect);
+}
+
+/** Shluk celý uvnitř obdélníku jiné oblasti (logo, výplň v pohledu) patří k ní. */
+function absorbInner(drafts: Draft[]): Draft[] {
+  const inside = (a: RefRect, b: RefRect) => a.x0 >= b.x0 && a.x1 <= b.x1 && a.y0 >= b.y0 && a.y1 <= b.y1;
+  const big = [...drafts].sort((a, b) => area(b.rect) - area(a.rect));
+  const out: Draft[] = [];
+  for (const d of big) {
+    const host = out.find((o) => inside(d.rect, o.rect));
+    if (host) absorb(host, d);
+    else out.push(d);
+  }
+  return out;
+}
+
+const area = (r: RefRect) => (r.x1 - r.x0) * (r.y1 - r.y0);
+
+/** Značky oblasti: z připojených shluků značek a texty v kroužku (číslo dílu nebo pohledu). */
+function marksOf(d: Draft): string[] {
+  const circles = d.its.filter((i): i is Extract<RefItem, { kind: 'circle' }> => i.kind === 'circle');
+  const ringed = d.texts.filter((t) => {
+    const c = rectCenter(itemBox(t));
+    return isMarkText(t.str) && circles.some((k) => Math.hypot(c.x - k.c.x, c.y - k.c.y) < k.r);
+  });
+  return [...new Set([...d.marks, ...ringed.map((t) => t.str.trim())])].sort();
+}
+
+const grow = (a: RefRect, b: RefRect): RefRect => ({
+  x0: Math.min(a.x0, b.x0),
+  y0: Math.min(a.y0, b.y0),
+  x1: Math.max(a.x1, b.x1),
+  y1: Math.max(a.y1, b.y1),
+});
+
+/** Oblast z návrhu: druh z titulku, razítka nebo ze značek jiných pohledů. */
+function regionOf(d: Draft, sheet: RefSheet, codes: ReadonlySet<string>): Omit<RefRegion, 'id'> {
+  const t = titleOf(d.texts);
+  const marks = marksOf(d);
+  let kind: RefRegionKind = looksLikeTitle(d, sheet) ? 'title' : (t.kind ?? 'unknown');
+  if (kind === 'unknown' && marks.some((m) => codes.has(m))) kind = 'plan';
+  const members = d.its.map((i) => i.id);
+  return { rect: d.rect, kind, title: t.title, items: d.its.length, texts: d.texts.length, marks, members };
+}
+
+/** Navrhne oblasti listu (R1, R2 … po řádcích shora zleva) a texty listu mimo ně. */
+export function sheetLayout(sheet: RefSheet, gap = REGION_GAP): RefLayout {
   const items = sheet.items.filter((it) => {
     const b = itemBox(it);
-    return b.x1 - b.x0 < frameW && b.y1 - b.y0 < frameH;
+    return b.x1 - b.x0 < sheet.size.w * FRAME_SHARE && b.y1 - b.y0 < sheet.size.h * FRAME_SHARE;
   });
   const boxes = items.map(itemBox);
-  const groups = absorbSmall(cluster(boxes, gap), boxes, gap);
-  const raw = groups.map((g) => {
-    const its = g.map((i) => items[i] as RefItem);
-    const rect = g.map((i) => boxes[i] as RefRect).reduce(unionRect);
-    const texts = its.filter((i): i is Extract<RefItem, { kind: 'text' }> => i.kind === 'text');
-    const t = titleOf(texts);
-    const kind: RefRegionKind = looksLikeTitle(its, rect, sheet) ? 'title' : (t.kind ?? 'unknown');
-    return { rect, kind, title: t.title, items: its.length, texts: texts.length };
-  });
+  const groups = groupItems(items, gap).filter((g) => g.members.length > 0);
+  let drafts: Draft[] = [];
+  const marks: Draft[] = [];
+  for (const g of groups) {
+    const d = draftOf(g.members, items, boxes);
+    (isMarkGroup(g, d) ? marks : drafts).push(d);
+  }
+  const sheetTexts = placeMarks(drafts, marks, sheet, gap);
+  drafts = absorbInner(drafts);
+  const codes = new Set(
+    drafts.flatMap((d) => {
+      const t = titleOf(d.texts);
+      const code = t.kind && t.kind !== 'plan' && t.title ? markCode(t.title) : null;
+      return code ? [code] : [];
+    }),
+  );
+  const raw = drafts.map((d) => regionOf(d, sheet, codes));
   raw.sort((a, b) => b.rect.y1 - a.rect.y1 || a.rect.x0 - b.rect.x0);
-  return raw.map((r, i) => ({ id: `R${i + 1}`, ...r }));
+  return { regions: raw.map((r, i) => ({ id: `R${i + 1}`, ...r })), sheetTexts };
 }
+
+/** Oblasti listu (bez textů listu). */
+export const findRegions = (sheet: RefSheet, gap = REGION_GAP): RefRegion[] =>
+  sheetLayout(sheet, gap).regions;
 
 /** Leží položka v oblasti (střed obalu uvnitř)? */
 export const inRegion = (it: RefItem, r: RefRect): boolean => inRect(rectCenter(itemBox(it)), r);
+
+const memberSets = new WeakMap<RefRegion, Set<number>>();
+
+/** Patří položka do oblasti? Podle seznamu položek oblasti, jinak podle obdélníku. */
+export function regionHas(r: RefRegion, it: RefItem): boolean {
+  if (!r.members.length) return inRegion(it, r.rect);
+  let set = memberSets.get(r);
+  if (!set) memberSets.set(r, (set = new Set(r.members)));
+  return set.has(it.id);
+}

@@ -3,7 +3,7 @@
 import { segOf } from '../geometry/bulge-path.ts';
 import type { Vec2 } from '../geometry/vec.ts';
 import { itemBox, overlaps } from './bbox.ts';
-import { inRegion, type RefRegion } from './regions.ts';
+import { regionHas, type RefRegion } from './regions.ts';
 import type { RefItem, RefItemKind, RefSheet, RefRect } from './types.ts';
 
 export interface RefQuery {
@@ -125,7 +125,7 @@ export function filterItems(sheet: RefSheet, regions: readonly RefRegion[], q: R
       (!layers || layers.has(it.layer)) &&
       (!colors || colors.has(it.color.toLowerCase())) &&
       (!kinds || kinds.has(it.kind)) &&
-      (!region || inRegion(it, region.rect)) &&
+      (!region || regionHas(region, it)) &&
       (!q.bbox || overlaps(itemBox(it), q.bbox)),
   );
 }
