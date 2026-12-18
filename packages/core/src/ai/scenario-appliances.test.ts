@@ -49,7 +49,10 @@ describe(`AI scénář: ${P} / spotřebiče v kuchyni`, () => {
     c.ai.call('cabinet.splitSpace', { cabinetId: k1, path: [], dir: 'rows' });
     c.ai.call('cabinet.setSpaceSize', { cabinetId: k1, path: [0], size: 590 });
     c.ai.call('cabinet.setSpace', { cabinetId: k1, path: [1], front: 'drawers', drawers: 1 });
-    const [t] = c.ai.call<string[]>('item.place', { typeId: oven.id, mount: { kind: 'slot', cabinetId: k1, path: [0] } });
+    const [t] = c.ai.call<string[]>('item.place', {
+      typeId: oven.id,
+      mount: { kind: 'slot', cabinetId: k1, path: [0] },
+    });
     const [my] = c.ai.call<string[]>('item.place', {
       template: 'dishwasher',
       mount: { kind: 'slot', cabinetId: k2, path: [] },
@@ -61,7 +64,11 @@ describe(`AI scénář: ${P} / spotřebiče v kuchyni`, () => {
       ['dishwasher', null],
     ]);
     expect(must(list.find((r) => r.id === t)).maker).toBe('Výrobce A');
-    expect(must(list.find((r) => r.id === my)).mount).toMatchObject({ kind: 'slot', cabinetId: k2, path: [] });
+    expect(must(list.find((r) => r.id === my)).mount).toMatchObject({
+      kind: 'slot',
+      cabinetId: k2,
+      path: [],
+    });
 
     // Užší nika: skříň K1 o 30 mm širší → trouba hlásí niku.
     c.ai.call('cabinet.setCorpus', { cabinetId: k1, width: 630 });

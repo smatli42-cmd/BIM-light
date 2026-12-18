@@ -15,7 +15,11 @@ async function selectOven(page: Page) {
     const a = (it.rotation * Math.PI) / 180;
     // Střed trouby: od zadní hrany půl hloubky ve směru čela.
     const c = { x: it.point.x + Math.sin(a) * 285, y: it.point.y - Math.cos(a) * 285 };
-    return { id: it.id, cabinetId: (it.mount as { cabinetId: string }).cabinetId, at: window.__bim!.toPage(c.x, c.y) };
+    return {
+      id: it.id,
+      cabinetId: (it.mount as { cabinetId: string }).cabinetId,
+      at: window.__bim!.toPage(c.x, c.y),
+    };
   });
   await page.mouse.move(oven.at.x, oven.at.y);
   await page.keyboard.press('Tab');
