@@ -184,6 +184,27 @@ describe(`${N}: uložení předmětu jako data`, () => {
     expect(f.model.worktops[wt]?.cabinetIds).toEqual([cabs[1]]);
     expect(f.model.items[id]!.point.x).toBeCloseTo(at.x, 3);
     expect(f.model.items[id]!.point.y).toBeCloseTo(at.y, 3);
-    expect(faceOf(f.model.items[id]!)?.host).toEqual({ worktop: wt });
+    expect(faceOf(f.model.items[id]!)?.host).toEqual({ worktop: wt, cabinet: cabs[1] });
+  });
+
+  // Připomínka uživatele 2026-12-18: „když pohnu skříní a deska … odjede, tak mikrovlnka je na místě“.
+  it(`${N} 11: posun jen skříňky, na které mikrovlnka leží – mikrovlnka jde s ní (myš i příkaz = selection.move)`, () => {
+    const f = fixture();
+    const { cabs } = kitchen(f);
+    const id = microwave(f);
+    f.run('selection.move', { cabinetIds: [cabs[1]], vector: { x: 300, y: 200, z: 0 } });
+    expect(f.model.items[id]!.point.x).toBeCloseTo(1200, 3);
+    expect(f.model.items[id]!.point.y).toBeCloseTo(700, 3);
+    expect(faceOf(f.model.items[id]!)?.kind).toBe('face');
+  });
+
+  it(`${N} 12: posun jiné skříňky pod deskou – mikrovlnka zůstane na své skříňce`, () => {
+    const f = fixture();
+    const { cabs } = kitchen(f);
+    const id = microwave(f);
+    f.run('selection.move', { cabinetIds: [cabs[0]], vector: { x: -500, y: 0, z: 0 } });
+    expect(f.model.items[id]!.point).toEqual({ x: 900, y: 500 });
+    f.run('selection.move', { cabinetIds: cabs, vector: { x: 0, y: 400, z: 0 } });
+    expect(f.model.items[id]!.point.y).toBeCloseTo(900, 3);
   });
 });

@@ -33,11 +33,16 @@ const samePose = (it: Item, p: NonNullable<ReturnType<typeof facePose>>) =>
   close(p.rotation, it.rotation) &&
   close(p.elevation, it.elevation);
 
-/** Pracovní deska dostala jinou první skříňku = jinou soustavu (u, v): uložení se přepočte z dnešní polohy. */
+/**
+ * Skříňka, ke které je kus na desce vázaný, z desky vypadla (smazaná) = jiná soustava (u, v): uložení se
+ * přepočte z dnešní polohy, kus zůstane na místě. Bez `cabinet` (starší zápis) rozhoduje první skříňka.
+ */
 function newBase(before: Model, m: Model, h: FaceHost): boolean {
   if (!('worktop' in h)) return false;
+  const now = m.worktops?.[h.worktop]?.cabinetIds;
+  if (h.cabinet) return !!now && !now.includes(h.cabinet);
   const was = before.worktops?.[h.worktop]?.cabinetIds[0];
-  return was !== undefined && was !== m.worktops?.[h.worktop]?.cabinetIds[0];
+  return was !== undefined && was !== now?.[0];
 }
 
 /** Hostitel, kus ani podlaží se příkazem nezměnily (porovnání odkazem) – nic se nepočítá. */

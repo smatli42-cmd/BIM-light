@@ -40,7 +40,8 @@ export const itemList = defineQuery<{ storeyId?: string; itemId?: string }, unkn
     'kusy (id, typeId, storeyId, point = střed zadní hrany, rotation, mirrored, elevation, params kusu, ' +
     'size = šířka × hloubka × výška podle šablony, mount = uložení: { kind: "free" } volně, { kind: "slot", ' +
     'cabinetId, path } v přihrádce skříně, { kind: "face", host, side, u, v, angle } na ploše pracovní ' +
-    'desky (host.worktop) nebo dílce (host.board = [skříň, dílec]) – u, v střed kusu v soustavě plochy).',
+    'desky (host.worktop, host.cabinet = skříňka pod kusem) nebo dílce (host.board = [skříň, dílec]) – u, v ' +
+    'střed kusu v soustavě plochy).',
   group: 'Nábytek',
   params: S.object({ storeyId: S.id, itemId: S.id }, []),
   run: (m: Model, p) => ({

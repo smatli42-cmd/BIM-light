@@ -36,6 +36,9 @@ export function shapedItem(c: Item, t: Similarity): Item {
  * stojí volně tam, kam ho kopie posunula; kus na ploše zůstane na téže ploše (followMounts ho uvolní, když
  * kopie na plochu nedopadne).
  */
+const anchorCopy = (id: Id | undefined, map: Map<Id, Id> | undefined) =>
+  id ? { cabinet: map?.get(id) ?? id } : {};
+
 function rehosted(c: Item, map: Map<Id, Id> | undefined): Item {
   const m = c.mount;
   if (!m) return c;
@@ -43,7 +46,7 @@ function rehosted(c: Item, map: Map<Id, Id> | undefined): Item {
     const h = m.host;
     const host =
       'worktop' in h
-        ? { worktop: map?.get(h.worktop) ?? h.worktop }
+        ? { worktop: map?.get(h.worktop) ?? h.worktop, ...anchorCopy(h.cabinet, map) }
         : { board: [map?.get(h.board[0]) ?? h.board[0], h.board[1]] as const };
     return { ...c, mount: { ...m, host } };
   }

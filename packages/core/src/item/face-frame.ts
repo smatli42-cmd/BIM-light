@@ -1,10 +1,10 @@
 // Soustava plochy hostitele (navrh-jednotny-predmet 3.2, etapa J1): jedna funkce pro pracovní desku, desku
 // stolu a vodorovný dílec skříně, horní i spodní líc. Soustava = soustava skříně (x po čele doprava, y dozadu),
 // u dílce posunutá do jeho rohu (u po délce, v po šířce jako výřez v rovině dílce), u pracovní desky soustava
-// její první skříňky. Kus na ploše: (u, v) = střed kusu, angle = natočení v ploše; poloha v půdorysu a výška
+// skříňky, na které kus leží (`host.cabinet`; chybí = první skříňka desky). Kus na ploše: (u, v) = střed kusu, angle = natočení v ploše; poloha v půdorysu a výška
 // se z toho dopočítají (základ 4: geometrie k hostiteli).
 import { boardOutlinePolygon } from '../cabinet/board-outline.ts';
-import { cabinetFrame, toLocal, toPlan, type CabinetFrame } from '../cabinet/frame.ts';
+import { cabinetBox, cabinetFrame, toLocal, toPlan, type CabinetFrame } from '../cabinet/frame.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import { insideRing } from '../covering/clip-line.ts';
 import { cutoutSpecOf } from '../cutout/follow.ts';
@@ -29,10 +29,11 @@ const norm = (a: number) => {
   return Math.abs(r - 360) < 1e-9 ? 0 : r;
 };
 
-function worktopFrame(m: Model, id: Id, side: MountSide): FaceFrame | null {
+function worktopFrame(m: Model, id: Id, side: MountSide, anchor?: Id): FaceFrame | null {
   const w = m.worktops?.[id];
   const g = w && worktopGeometry(m, w);
-  const c = w && worktopCabinets(m, w)[0];
+  const cabs = w ? worktopCabinets(m, w) : [];
+  const c = cabs.find((x) => x.id === anchor) ?? cabs[0];
   if (!w || !g || !c) return null;
   const f = cabinetFrame(m, c);
   const rings = g.outline.map((o) => o.outer.map((p) => toLocal(f, p)));
@@ -52,7 +53,7 @@ function boardFrame(m: Model, cabinetId: Id, boardId: string, side: MountSide): 
 /** Soustava plochy hostitele; null = hostitel zanikl (smazaná deska nebo dílec, dílec už není vodorovný). */
 export function faceFrame(m: Model, host: FaceHost, side: MountSide): FaceFrame | null {
   return 'worktop' in host
-    ? worktopFrame(m, host.worktop, side)
+    ? worktopFrame(m, host.worktop, side, host.cabinet)
     : boardFrame(m, host.board[0], host.board[1], side);
 }
 
@@ -84,13 +85,28 @@ export function facePose(m: Model, it: Item, mount: FaceMount) {
   return { storeyId: f.storeyId, point, rotation, elevation: faceElevation(m, at, f, mount.side) };
 }
 
+/** Skříňka pracovní desky pod bodem (v jejím půdorysu); žádná = dosavadní, jinak první skříňka desky. */
+function anchorUnder(m: Model, h: { worktop: Id; cabinet?: Id }, p: Vec2): FaceHost {
+  const w = m.worktops?.[h.worktop];
+  const cabs = w ? worktopCabinets(m, w) : [];
+  const under = cabs.find((c) => {
+    const k = cabinetBox(c);
+    const l = toLocal(cabinetFrame(m, c), p);
+    return l.x >= k.x && l.x <= k.x + k.dx && l.y >= k.y && l.y <= k.y + k.dy;
+  });
+  const c = under ?? cabs.find((x) => x.id === h.cabinet) ?? cabs[0];
+  return c ? { worktop: h.worktop, cabinet: c.id } : { worktop: h.worktop };
+}
+
 /** Uložení na ploše z dnešní polohy kusu; null = hostitel neexistuje nebo střed kusu leží mimo plochu. */
 export function faceMountAt(m: Model, it: Item, host: FaceHost, side: MountSide): FaceMount | null {
-  const f = faceFrame(m, host, side);
+  const centre = centreOf(m, it);
+  const h = 'worktop' in host ? anchorUnder(m, host, centre) : host;
+  const f = faceFrame(m, h, side);
   if (!f) return null;
-  const l = toLocal(f, centreOf(m, it));
+  const l = toLocal(f, centre);
   if (!inside(f, l)) return null;
-  return { kind: 'face', host, side, u: l.x, v: l.y, angle: norm(it.rotation - f.angle) };
+  return { kind: 'face', host: h, side, u: l.x, v: l.y, angle: norm(it.rotation - f.angle) };
 }
 
 /** Kandidát plochy pod bodem: hostitel a výška líce. */

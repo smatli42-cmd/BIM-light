@@ -1,7 +1,7 @@
 // AI scénář – jednotný předmět, etapa J1 (docs/navrh-jednotny-predmet.md, akceptační list docs/STAV-predmet.md):
 // jen JSON voláními postaví kuchyňskou linku s pracovní deskou a stůl, položí mikrovlnku na desku a tiskárnu
 // na stůl s uložením na ploše, dotazem item.list zjistí uložení, posune stůl (tiskárna jde s ním), posune
-// mikrovlnku po desce, mimo desku dostane chybu a nakonec ji uvolní.
+// mikrovlnku po desce, posune skříňku pod ní (mikrovlnka jde s ní), mimo desku dostane chybu a nakonec ji uvolní.
 import { describe, expect, it } from 'vitest';
 import { must, room, start } from './scenario-helpers.ts';
 
@@ -52,6 +52,10 @@ describe(`AI scénář: ${P} / uložení předmětu`, () => {
 
     c.ai.call('item.update', { itemId: mw, point: { x: 200, y: 1500 } });
     expect(row(c, must(mw)).mount.kind).toBe('face');
+    // Posun jen skříňky, na které mikrovlnka leží (připomínka 2026-12-18): mikrovlnka jde s ní.
+    const at = row(c, must(mw)).point;
+    c.ai.call('selection.move', { cabinetIds: [k[1]], vector: { x: 0, y: 150, z: 0 } });
+    expect(row(c, must(mw)).point.y).toBeCloseTo(at.y + 150, 3);
     const out = c.ai.raw('item.update', { itemId: mw, point: { x: 3000, y: 1500 } });
     expect(out.ok).toBe(false);
     c.ai.call('item.update', { itemId: mw, mount: { kind: 'free' } });

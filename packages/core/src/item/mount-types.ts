@@ -4,8 +4,12 @@
 import type { ApplianceHost } from '../appliance/types.ts';
 import type { Id } from '../ids/index.ts';
 
-/** Hostitel plochy: pracovní deska, nebo dílec skříně / stolu [skříň, dílec]. */
-export type FaceHost = { readonly worktop: Id } | { readonly board: readonly [Id, string] };
+/**
+ * Hostitel plochy: pracovní deska, nebo dílec skříně / stolu [skříň, dílec]. U desky `cabinet` = její skříňka,
+ * na které kus leží – soustava plochy jde s ní (posun jiné skříňky pod deskou kus nechá na místě).
+ */
+export type FaceHost =
+  { readonly worktop: Id; readonly cabinet?: Id } | { readonly board: readonly [Id, string] };
 
 /** Líc plochy: horní (kus stojí na ní), spodní (kus visí pod ní). Svislý líc přijde později. */
 export type MountSide = 'top' | 'bottom';
