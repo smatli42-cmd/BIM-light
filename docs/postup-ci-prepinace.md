@@ -10,7 +10,7 @@ Uživatel schválil zavedení bez dalšího potvrzování. Dokument popisuje mec
 | --- | --- | --- |
 | `main` | vše | nasazení na web (kořen) |
 | `auto/<jméno>` | vše včetně e2e | **samo do `main`** (fast-forward), nasazení, větev se smaže |
-| `nahledy/<jméno>` | vše včetně e2e | náhled `…/BIM-light/nahled/<jméno>/`, do `main` jen po schválení |
+| `nahledy/<jméno>` | vše kromě e2e (od 2026-12-18; e2e při sloučení přes `auto/`) | náhled `…/BIM-light/nahled/<jméno>/`, do `main` jen po schválení |
 | `nahled` (stará) | bez e2e | náhled `…/BIM-light/nahled/` – funguje do úklidu |
 
 Jiné větve (`claude/…` z pracovních kopií) CI nespouští.

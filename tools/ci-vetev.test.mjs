@@ -39,12 +39,18 @@ describe(`${T}: co CI udělá s větví`, () => {
 });
 
 describe(`${T}: workflowy`, () => {
-  it(`${T} 4: CI běží na auto/ a nahledy/ i s testy v prohlížeči; přeskočit je smí jen stará nahled`, () => {
+  it(`${T} 4 (pokyn uživatele 2026-12-18): testy v prohlížeči přeskakují jen náhledy (nahled, nahledy/), auto/ a main je mají vždy`, () => {
     expect(ci).toContain("branches: [main, nahled, 'auto/**', 'nahledy/**']");
-    expect(job('e2e')).toContain(
-      "if: github.ref != 'refs/heads/nahled' || github.event_name == 'workflow_dispatch'",
+    const e2e = job('e2e');
+    expect(e2e).toContain(
+      "(github.ref != 'refs/heads/nahled' && !startsWith(github.ref, 'refs/heads/nahledy/'))",
     );
-    expect(job('web')).toContain("(needs.e2e.result == 'skipped' && github.ref == 'refs/heads/nahled')");
+    expect(e2e).toContain("github.event_name == 'workflow_dispatch'");
+    expect(e2e).not.toContain('auto/');
+    expect(job('web')).toContain(
+      "(github.ref == 'refs/heads/nahled' || startsWith(github.ref, 'refs/heads/nahledy/'))",
+    );
+    expect(job('merge')).toContain("needs.e2e.result == 'success'");
   });
 
   it(`${T} 5: sloučení jen fast-forward po všech kontrolách, pak nasazení; nic nepřepisuje main násilím`, () => {
