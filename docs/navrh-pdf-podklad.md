@@ -1,6 +1,7 @@
-# Návrh – AI čte PDF výkres a podle něj postaví nábytek (k odsouhlasení)
+# Návrh – AI čte PDF výkres a podle něj postaví nábytek (schváleno)
 
-Stupeň **Velká věc – návrh** (2026-12-18, přepracováno týž den podle upřesnění uživatele). Zatím bez kódu.
+Stupeň **Velká věc – návrh** (2026-12-18, přepracováno týž den podle upřesnění uživatele). **[R] 2026-12-18
+schváleno celé** („PDF schvaluji“) včetně Rozhodl Code 1–14 (část 10); otázka z části 12 zodpovězena.
 Navazuje na základy 6, 9, 13, 15, 22, 28, 32, na most MCP (`packages/mcp`), na „ukázat místo popsat“ u
 schodiště (`input.shapes`, `stair.setStep › shapeId`), na atyp nábytku (A1–A3d, `navrh-atyp-nabytek-2.md`)
 a na Editor 2D (`navrh-editor-2d-1.md`, `-2.md`). Značení: **[R]** rozhodl uživatel, **(Code)** podle
@@ -218,7 +219,8 @@ Jádro nic „nevykládá“, dá fakta s čísly; rozhodnutí dělá AI (Code 1
 5. Kontrola: `pdf_compare` (čísla) + `app_capture` / `drawing_render` vedle `pdf_render` (oči).
    Nejvýš tři kola oprav, pak stav a zbylé odchylky uživateli.
 
-Zda AI po bodu 3 čeká na potvrzení, nebo staví rovnou a ptá se jen při nejasnostech, je otázka v části 12.
+**[R] 2026-12-18:** AI po bodu 3 nečeká – staví rovnou; tabulku ukáže spolu s výsledkem a `pdf_compare`,
+na potvrzení čeká jen při nejasnosti (část 12).
 
 ### 6.2 Kontrolní dotaz `pdf_compare` – model a výkres číselně
 - **Model:** nový dotaz jádra `element.outline2d { elementIds, view: plan | front | back | left | right }`
@@ -328,7 +330,7 @@ oblastmi se kryje jen v `instructions.ts`.
 
 ---
 
-## 10. Rozhodl Code (k potvrzení; vše nastavitelné)
+## 10. Rozhodl Code (potvrzeno uživatelem 2026-12-18; vše nastavitelné)
 
 1. **Knihovna pdf.js** (Apache-2.0); MuPDF ne kvůli AGPL. Verze zamčená, čtení operací v jednom souboru.
 2. **Čtečka jen v mostu MCP**, rozbor jako čisté funkce jádra (`packages/core/src/sheet/`) nad listem
@@ -368,12 +370,15 @@ oblastmi se kryje jen v `instructions.ts`.
 
 ---
 
-## 12. Otázka pro uživatele
+## 12. Otázka pro uživatele (zodpovězeno)
 
 **Má AI po přečtení výkresu ukázat tabulku „co jsem přečetl“ a čekat na potvrzení, nebo stavět rovnou
 a ptát se jen, když něco nesedí (nesouhlasící kóta, chybějící pohled)?** Doporučení: stavět rovnou
 a tabulku ukázat spolu s výsledkem a `pdf_compare`; čekat jen při nejasnosti. Šetří to otázky; nastavitelné
 v instrukcích.
+
+**[R] 2026-12-18 – odpověď:** podle doporučení. AI staví rovnou, tabulku „co jsem přečetl“ ukáže spolu
+s výsledkem a `pdf_compare`; čeká jen při nejasnosti (nesouhlasící kóta, chybějící pohled, nečitelný text).
 
 ---
 
