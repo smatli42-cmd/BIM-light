@@ -1,10 +1,7 @@
-// Panel vlastností okna výkresu (návrh výkresových listů 3.5): výkres (číslo, název, složka, údaje výkresu
-// s výchozí hodnotou z informací o projektu) a vybraná kresba (pohled, měřítko, titulek, odebrat).
+// Části vlastností výkresu pro info box (revize rozhraní R5): popisky údajů výkresu, pole s výchozí
+// hodnotou z informací o projektu a řádky vybrané kresby (pohled, měřítko, titulek, odebrat).
 // Každá změna = jeden příkaz (sheet.update, sheet.setDrawingTitle…) = jeden krok Zpět.
-import { SheetFrameSection } from './SheetFrameSection.tsx';
 import {
-  autoNumber,
-  sheetDataValue,
   sheetName,
   sheetNumber,
   SOURCE_KIND_LABEL,
@@ -16,8 +13,7 @@ import {
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { ScaleSelect } from '../ViewControls.tsx';
-import { TitleTemplateRow, TitleRows } from './SheetTitleProps.tsx';
-import { SheetBlockRow } from './TitleBlockProps.tsx';
+import { TitleRows } from './SheetTitleProps.tsx';
 import { Button } from '../kit/Button.tsx';
 
 export const DATA_LABELS: readonly [keyof SheetData, string, 'text' | 'date'][] = [
@@ -55,53 +51,6 @@ export function Field(p: {
   );
 }
 
-function SheetSection({ s, sh, onEditBlock }: { s: Session; sh: Sheet; onEditBlock: (id: string) => void }) {
-  const m = s.model;
-  const upd = (patch: Record<string, unknown>) => s.run('sheet.update', { sheetId: sh.id, ...patch });
-  return (
-    <section class="elev-props-section" data-testid="sheet-props-sheet">
-      <h4>Výkres</h4>
-      <SheetBlockRow s={s} sh={sh} onEdit={onEditBlock} />
-      <Field
-        label="Číslo"
-        testid="sheet-number"
-        value={sh.number ?? ''}
-        hint={`${autoNumber(m, sh) || '—'} (auto)`}
-        onSet={(v) => upd({ number: v.trim() ? v : null })}
-      />
-      <Field
-        label="Název"
-        testid="sheet-name"
-        value={sh.name ?? ''}
-        hint={sheetName(m, sh)}
-        onSet={(name) => upd({ name })}
-      />
-      <label class="pi-row">
-        <span class="pi-label">Nečíslovat</span>
-        <input
-          type="checkbox"
-          data-testid="sheet-unnumbered"
-          checked={!!sh.unnumbered}
-          onChange={(e) => upd({ unnumbered: e.currentTarget.checked })}
-        />
-      </label>
-      {DATA_LABELS.map(([key, label, type]) => (
-        <Field
-          key={key}
-          label={label}
-          type={type}
-          testid={`sheet-data-${key}`}
-          value={sh.data[key] ?? ''}
-          hint={sheetDataValue({ ...m }, { ...sh, data: {} }, key)}
-          onSet={(v) => upd({ data: { [key]: v.trim() ? v : null } })}
-        />
-      ))}
-      <TitleTemplateRow s={s} sh={sh} />
-    </section>
-  );
-}
-
-/** Na kterých dalších výkresech je stejný pohled (Rozhodl Code 2: „také na D.1.1.05“). */
 function alsoOn(m: Model, sh: Sheet, d: SheetDrawing): string[] {
   return Object.values(m.sheets)
     .filter(
@@ -181,32 +130,5 @@ export function DrawingRows({ s, sh, d }: { s: Session; sh: Sheet; d: SheetDrawi
         Odebrat z výkresu
       </Button>
     </>
-  );
-}
-
-function DrawingSection({ s, sh, d }: { s: Session; sh: Sheet; d: SheetDrawing }) {
-  return (
-    <section class="elev-props-section" data-testid="sheet-props-drawing">
-      <h4>Kresba</h4>
-      <DrawingRows s={s} sh={sh} d={d} />
-    </section>
-  );
-}
-
-export function SheetProps(p: {
-  s: Session;
-  sh: Sheet;
-  selected: string | null;
-  onEditBlock: (id: string) => void;
-}) {
-  const { s, sh, selected } = p;
-  const d = sh.drawings.find((x) => x.id === selected);
-  return (
-    <aside class="elev-props infobox pi-props" data-testid="sheet-props">
-      <div class="elev-props-head">{d ? 'Kresba na výkrese' : 'Výkres'}</div>
-      {d && <DrawingSection s={s} sh={sh} d={d} />}
-      <SheetSection s={s} sh={sh} onEditBlock={p.onEditBlock} />
-      <SheetFrameSection s={s} sh={sh} />
-    </aside>
   );
 }

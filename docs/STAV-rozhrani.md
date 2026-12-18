@@ -6,7 +6,7 @@ a další krok jsou v `docs/STAV.md`.
 
 ## Hotovo (rozhraní)
 
-### Revize rozhraní R5: info box pohledu, výkresu a razítka (2026-12-18, za `?flags=rozhrani-infobox`)
+### Revize rozhraní R5: info box pohledu, výkresu a razítka (2026-12-18, schváleno a zapnuto natrvalo)
 
 Maketa Schváleno, vlastnosti A. Kód `ui/infopanel/` (ViewInfo, SheetInfo, BlockInfo, ScheduleInfo, skupiny
 v `parts.tsx`), `sheet/sheet-ui.ts` (stav výkresu a editoru razítka mimo okno), `hover-avoid.ts` +

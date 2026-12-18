@@ -1,6 +1,6 @@
 // Pomocníci e2e pro horní lištu a řádek příkazů (revize rozhraní R2 + R4): sada, nastavení a nástroj z řádku
 // příkazů – nástroj schovaný pod ▾ se vybere z nabídky svého tlačítka.
-import type { Page } from '@playwright/test';
+import { expect, type Page } from './base.ts';
 import { ROW_GROUPS } from '../src/ui/layout/command-row-defs.ts';
 import { MODEL_SET } from '../src/ui/palette/main-sets.ts';
 
@@ -79,4 +79,22 @@ export async function palTool(page: Page, tool: string) {
       }
     }
   throw new Error(`nástroj ${tool} není v paletě`);
+}
+
+/** Info box (revize rozhraní R5): rozbalí skupinu klikem na hlavičku, když je sbalená. */
+export async function openGroup(page: Page, key: string) {
+  const g = page.getByTestId(`ib-group-${key}`);
+  if (!/\bopen\b/.test((await g.getAttribute('class')) ?? ''))
+    await page.getByTestId(`ib-group-${key}-head`).click();
+  await expect(g).toHaveClass(/\bopen\b/);
+}
+
+/** Nabídka ▾ u F3 ve spodní liště; v úzkém okně F-klávesy ustoupí do Zobrazení ⋯. */
+export async function openOsnapMenu(page: Page) {
+  const arrow = page.getByTestId('bar-osnap');
+  if (!(await arrow.isVisible())) {
+    await page.getByTestId('view-more').click();
+    await page.getByTestId('view-more-menu').getByTestId('bar-osnap').click();
+  } else await arrow.click();
+  await expect(page.getByTestId('bar-osnap-menu')).toBeVisible();
 }

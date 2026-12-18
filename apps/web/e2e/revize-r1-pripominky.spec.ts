@@ -3,6 +3,7 @@
 import { expect, test, type Page } from './base.ts';
 import { clickAt, run } from './helpers.ts';
 import { group, openFlag } from './nabytek-helpers.ts';
+import { openGroup } from './rozhrani-helpers.ts';
 
 const bg = (page: Page, sel: string) =>
   page
@@ -53,11 +54,12 @@ test('připomínka uživatele 2026-12-17 / 3: razítko – popisky polí v jedno
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('ct-sheets').click();
   await page.getByTestId('sheet-row-S.01').dblclick();
+  await openGroup(page, 'raz');
   await page.getByTestId('sheet-title-block-edit').click();
   const props = page.getByTestId('title-block-props');
   await expect(props).toBeVisible();
   const heights = await props
-    .locator('.pi-label')
+    .locator(':is(.ib5-row, .pi-row) > span')
     .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
   expect(Math.max(...heights)).toBeLessThan(30);
   // R7 A: Smazat razítko je v nabídce Další ▾ záhlaví, pořád nebezpečná (červená).
@@ -103,14 +105,22 @@ test('připomínka uživatele 2026-12-17 / 10: výkres – výběr razítka pře
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('ct-sheets').click();
   await page.getByTestId('sheet-row-S.01').dblclick();
-  const props = page.getByTestId('sheet-props');
-  const pw = (await props.boundingBox())!.width;
-  expect((await page.getByTestId('sheet-title-block').boundingBox())!.width).toBeGreaterThan(pw * 0.8);
-  const labels = await props
-    .locator('.pi-label')
+  // Vlastnosti výkresu jsou v info boxu (revize rozhraní R5): popisek vlevo, výběr razítka vyplní celý zbytek
+  // řádku od popisku až k pravé hraně skupiny Razítko; popisky skupin Razítko i Okraje v jednom řádku.
+  await openGroup(page, 'raz');
+  const g = (await page.getByTestId('ib-group-raz').boundingBox())!;
+  const pick = (await page.getByTestId('sheet-title-block').boundingBox())!;
+  const label = (await page.getByTestId('ib-group-raz').locator('.ib5-row > span').first().boundingBox())!;
+  expect(pick.x - (label.x + label.width)).toBeLessThan(16);
+  expect(g.x + g.width - (pick.x + pick.width)).toBeLessThan(24);
+  await expect(page.getByTestId('ib-group-okr')).toHaveClass(/\bopen\b/);
+  const labels = await page
+    .getByTestId('infobox')
+    .locator(':is(.ib5-row, .pi-row) > span')
     .evaluateAll((els) =>
       els.map((e) => [Math.round(e.getBoundingClientRect().height), e.scrollWidth - e.clientWidth]),
     );
+  expect(labels.length).toBeGreaterThan(5);
   for (const [h, over] of labels) {
     expect(h).toBeLessThan(30);
     expect(over).toBeLessThanOrEqual(1);

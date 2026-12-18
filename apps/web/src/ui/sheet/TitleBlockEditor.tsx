@@ -2,18 +2,17 @@
 // Kreslit 2D, Kóta, Text, Pole, Logo, Upravit), uprostřed razítko s vyplněnými poli, vpravo
 // panel. Kóty jsou jen pomůcka editoru (tracker a pole čísla kóty: BlockOverlays.tsx).
 // Nástroj Pole otevře nabídku *Vložit pole* po skupinách (titleBlock.addField); vlastnosti vybrané kresby
-// (text, výška, pero) ukazuje info box vlevo jako u každé 2D kresby. Revize rozhraní R5 (přepínač
-// rozhrani-infobox): panel vpravo zmizí, vlastnosti razítka ukáže info box, když nic není vybráno.
+// (text, výška, pero) ukazuje info box vlevo jako u každé 2D kresby. Revize rozhraní R5: panel
+// vpravo není, vlastnosti razítka ukáže info box, když nic není vybráno.
 import { SurfaceFields } from '../Overlays.tsx';
 import { fieldCatalog, type Sheet, type Vec2 } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { attachBlockCanvas } from './block-canvas.ts';
 import { BlockInput } from './block-input.ts';
 import { BlockDimEdit, BlockTracker, type DimEdit } from './BlockOverlays.tsx';
-import { TitleBlockHead, TitleBlockPanel } from './TitleBlockProps.tsx';
-import { attachBlockInput, openBlock, setBlockNames, setBlockPreview } from './sheet-ui.ts';
+import { TitleBlockHead } from './TitleBlockProps.tsx';
+import { attachBlockInput } from './sheet-ui.ts';
 import { StampPalette } from './StampPalette.tsx';
 import type { ToolDef } from './title-block-tools.ts';
 
@@ -89,7 +88,6 @@ export function TitleBlockEditor(p: { s: Session; blockId: string; sheet: Sheet 
   const [menu, setMenu] = useState<Menu>(null);
   const [dim, setDim] = useState<DimEdit>(null);
   const { ref, input } = useBlockInput(s, blockId, p.sheet, setMenu, setDim);
-  const ui = openBlock(s);
   const pick = (t: ToolDef) => pickTool(s, input, t, setMenu);
   const addField = (key: string) => {
     if (menu) s.run('titleBlock.addField', { titleBlockId: blockId, field: key, at: menu.at });
@@ -119,16 +117,6 @@ export function TitleBlockEditor(p: { s: Session; blockId: string; sheet: Sheet 
             close={() => setDim(null)}
           />
         </main>
-        {!flag('rozhrani-infobox') && (
-          <TitleBlockPanel
-            s={s}
-            blockId={blockId}
-            names={ui?.names ?? false}
-            onNames={(v) => setBlockNames(s, v)}
-            preview={ui?.preview ?? null}
-            onPreview={(f) => setBlockPreview(s, f)}
-          />
-        )}
       </div>
     </>
   );

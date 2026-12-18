@@ -1,4 +1,4 @@
-// Prohlížečový test: revize rozhraní R5 (?flags=rozhrani-infobox) – info box bez výběru ukáže nastavení
+// Prohlížečový test: revize rozhraní R5 (schválena 2026-12-18) – info box bez výběru ukáže nastavení
 // pohledu nebo výkresu (maketa vlastnosti A), výkres bez vlastního pruhu vlastností, mřížka v nabídce F3.
 // Ukázková data jsou vymyšlená.
 import { expect, test, type Page } from './base.ts';
@@ -8,14 +8,14 @@ const T = 'navrh-revize-rozhrani R5';
 
 async function openPlan(page: Page) {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('./?flags=rozhrani-infobox');
+  await page.goto('./');
   await page.waitForFunction(() => !!window.__bim);
   await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
 }
 
 async function openSheet(page: Page) {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('./?flags=rozhrani-infobox&ukazka=vykresy');
+  await page.goto('./?ukazka=vykresy');
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('ct-sheets').click();
   await page.getByTestId('sheet-row-S.01').dblclick();
@@ -115,7 +115,7 @@ test(`${T}: mřížka je v nabídce úchopů F3 (z panelu nástroje zmizela)`, a
 
 test(`${T}: v editoru skříně info box pohledu není (editory mají vlastní panel, R7)`, async ({ page }) => {
   await page.setViewportSize({ width: 1700, height: 1000 });
-  await page.goto('./?flags=rozhrani-infobox&ukazka=editor-skrine');
+  await page.goto('./?ukazka=editor-skrine');
   await page.waitForFunction(() => !!window.__bim);
   await page.mouse.click(1110, 500);
   await page.getByTestId('cabinet-open-editor').click();

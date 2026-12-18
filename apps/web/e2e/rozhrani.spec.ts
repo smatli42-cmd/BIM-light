@@ -100,7 +100,8 @@ test.describe('pokyn uživatele 2026-11-26: pracovní plocha', () => {
     await page.mouse.down();
     await page.mouse.move(split.x + 102, y, { steps: 5 });
     await page.mouse.up();
-    expect(Math.round((await info.boundingBox())!.width)).toBe(w0 + 100);
+    // Šířka se ukládá v celých px původní velikosti (× 1,2 při Střední) – zaokrouhlení nejvýš o 1 px.
+    expect(Math.abs(Math.round((await info.boundingBox())!.width) - (w0 + 100))).toBeLessThanOrEqual(1);
     const content = page.getByTestId('panel');
     const c0 = Math.round((await content.boundingBox())!.width);
     const cs = (await page.getByTestId('splitter-content').boundingBox())!;
@@ -110,7 +111,9 @@ test.describe('pokyn uživatele 2026-11-26: pracovní plocha', () => {
     await page.mouse.up();
     expect(Math.round((await content.boundingBox())!.width)).toBe(c0 + 50);
     await page.reload();
-    expect(Math.round((await page.getByTestId('infobox').boundingBox())!.width)).toBe(w0 + 100);
+    expect(
+      Math.abs(Math.round((await page.getByTestId('infobox').boundingBox())!.width) - (w0 + 100)),
+    ).toBeLessThanOrEqual(1);
     await page.getByTestId('splitter-infobox').dblclick();
     expect(Math.round((await page.getByTestId('infobox').boundingBox())!.width)).toBe(w0);
   });

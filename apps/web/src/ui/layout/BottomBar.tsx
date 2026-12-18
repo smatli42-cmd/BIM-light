@@ -19,8 +19,7 @@ import { PensDialog } from '../bottom/PensDialog.tsx';
 import { useCursor, useSession } from '../use-session.ts';
 import { cycleStatus } from '../../session/pick-cycle.ts';
 import { view3dToggles } from '../../view3d/BottomGroup.tsx';
-import { AnnotationGroup, CutPlane, HatchScale } from '../ViewControls.tsx';
-import { flag } from '../../flags.ts';
+import { CutPlane, HatchScale } from '../ViewControls.tsx';
 
 /** Položky lišty zleva doprava (popisek = řádek v „Zobrazení ⋯“, když se nevejdou). */
 function barEntries(s: Session): MoreRow[] {
@@ -39,16 +38,12 @@ function barEntries(s: Session): MoreRow[] {
       ),
     },
     { id: 'layers', label: 'Vrstvy', node: <LayerGroup s={s} /> },
-    { id: 'annotation', label: '', node: <AnnotationGroup s={s} /> },
-  ].filter((e) => e.id !== 'annotation' || !R5_HIDES_ANNOTATION());
+  ];
 }
 
-/** R5: „Kóty do“ je v info boxu (Vrstvy a kóty), ve spodní liště ne (maketa Schváleno). */
-const R5_HIDES_ANNOTATION = () => flag('rozhrani-infobox');
-
 /** Pořadí, v jakém položky ustupují do „Zobrazení ⋯“ (poslední ustoupí první). */
-const PRIORITY = ['zoom', 'snap', 'annotation', 'layers', 'trace', 'windows', 'fkeys'] as const;
-const priority = () => (R5_HIDES_ANNOTATION() ? PRIORITY.filter((id) => id !== 'annotation') : PRIORITY);
+// „Kóty do“ je v info boxu (Vrstvy a kóty, revize rozhraní R5), ve spodní liště ne.
+const PRIORITY = ['zoom', 'snap', 'layers', 'trace', 'windows', 'fkeys'] as const;
 
 /** Volby jen v nabídce (méně používané; připomínka uživatele 2026-11-30). */
 function menuRows(s: Session): MoreRow[] {
@@ -103,7 +98,7 @@ function CabinetBar({ s, c }: { s: Session; c: Cabinet }) {
 function DrawingBar({ s }: { s: Session }) {
   const bar = useRef<HTMLElement>(null);
   const [pens, setPens] = useState(false);
-  const { hidden, measure } = useOverflow(bar, priority());
+  const { hidden, measure } = useOverflow(bar, PRIORITY);
   const entries = barEntries(s);
   return (
     <footer class="bottombar" data-testid="bottombar" ref={bar}>

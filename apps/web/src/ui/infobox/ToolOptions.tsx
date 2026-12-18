@@ -2,8 +2,6 @@
 // kopie a pole u příkazů nad výběrem.
 import { GroupCopyChoice } from './GroupCopyChoice.tsx';
 import type { Session } from '../../session/session.ts';
-import { flag } from '../../flags.ts';
-import { gridMemo } from './grid-step.ts';
 import { Section } from './Section.tsx';
 
 function Check(props: { label: string; testid?: string; checked: boolean; onSet: (v: boolean) => void }) {
@@ -17,36 +15,6 @@ function Check(props: { label: string; testid?: string; checked: boolean; onSet:
       />
       {props.label}
     </label>
-  );
-}
-
-/** Mřížka: zapnutí a rozteč (katalog kreslení 2.6). */
-function GridOption({ s }: { s: Session }) {
-  const set = (fn: () => void) => (fn(), s.changed());
-  return (
-    <>
-      <Check
-        label="Mřížka"
-        testid="opt-grid"
-        checked={s.options.grid > 0}
-        onSet={(v) => set(() => (s.options.grid = v ? gridMemo.step : 0))}
-      />
-      {s.options.grid > 0 && (
-        <label>
-          Rozteč mřížky (mm)
-          <input
-            data-testid="opt-grid-step"
-            type="number"
-            min={10}
-            step={10}
-            value={s.options.grid}
-            onChange={(e) =>
-              set(() => (s.options.grid = gridMemo.step = Number(e.currentTarget.value) || 100))
-            }
-          />
-        </label>
-      )}
-    </>
   );
 }
 
@@ -79,7 +47,6 @@ export function SelectOptions({ s }: { s: Session }) {
         checked={s.filter.rooms}
         onSet={(v) => set(() => (s.filter = { ...s.filter, rooms: v }))}
       />
-      {!flag('rozhrani-infobox') && <GridOption s={s} />}
     </Section>
   );
 }

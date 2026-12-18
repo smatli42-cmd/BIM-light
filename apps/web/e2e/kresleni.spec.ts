@@ -1,5 +1,6 @@
 import { expect, test } from './base.ts';
 import { clickAt, model, moveTo, open, px, selection, wall, walls } from './helpers.ts';
+import { openOsnapMenu } from './rozhrani-helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -176,12 +177,17 @@ test.describe('pravidla-interakce / kontrolní seznam: vybrat čáru → stěna'
 });
 
 test.describe('katalog-kresleni 2.6: mřížka', () => {
-  test('mřížka je vypnutá; po zapnutí v Volbách a kroku rastru F9 (standard 2.10) se body stěny přichytí k uzlům', async ({
+  test('mřížka je vypnutá; po zapnutí v nabídce ▾ u F3 a kroku rastru F9 (standard 2.10) se body stěny přichytí k uzlům', async ({
     page,
   }) => {
-    await expect(page.getByTestId('opt-grid')).not.toBeChecked();
-    await page.getByTestId('opt-grid').check();
+    // Mřížka je v nabídce ▾ u F3 (revize rozhraní R5).
+    await openOsnapMenu(page);
+    await expect(page.getByTestId('opt-grid')).toHaveAttribute('aria-checked', 'false');
+    await page.getByTestId('opt-grid').click();
+    await expect(page.getByTestId('opt-grid')).toHaveAttribute('aria-checked', 'true');
     await page.getByTestId('opt-grid-step').fill('500');
+    await page.getByTestId('opt-grid-step').press('Enter');
+    await page.keyboard.press('Escape');
     await moveTo(page, 0, 0);
     await page.keyboard.press('F9');
     await moveTo(page, 0, 0);

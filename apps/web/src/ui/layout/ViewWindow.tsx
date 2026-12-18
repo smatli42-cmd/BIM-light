@@ -1,7 +1,5 @@
 // E – okno pohledu (koncepce rozhraní, část 2): výkres bez záhlaví (záložky, sada a měřítko jsou v liště
 // přes celé okno, revize rozhraní R2); nebo řez / pohled (fasáda) otevřený do okna (section-windows.ts). Oken může být víc vedle sebe; aktivní má modrý rámeček (UI4).
-import { flag } from '../../flags.ts';
-import { SavedViewBar } from './SavedViewBar.tsx';
 import { DrawingCanvas } from '../../canvas/DrawingCanvas.tsx';
 import type { Controller } from '../../interaction/controller.ts';
 import type { Session } from '../../session/session.ts';
@@ -54,7 +52,6 @@ function PlanWindow(p: { s: Session; controller: Controller; index: number; cls:
   const v = s.model.views[s.windows[index]?.viewId ?? ''] ?? s.view;
   return (
     <section class={cls} data-testid={active ? 'window' : 'window-passive'}>
-      {v.saved && !flag('rozhrani-infobox') && <SavedViewBar s={s} v={v} index={index} />}
       <main class="workspace">
         <span class="view-label">{storeyLabel(s, v.storeyId)}</span>
         <DrawingCanvas session={s} controller={controller} index={index} />

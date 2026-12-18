@@ -2,7 +2,7 @@
 // rovnou na výkres, náhled razítka na listu A3, vodítko zarovnání textu a posun o zadaný rozměr (tlačítka v info boxu, šipky).
 // Ukázková data jsou vymyšlená.
 import { expect, test, type Page } from './base.ts';
-import { stampTool } from './rozhrani-helpers.ts';
+import { openGroup, stampTool } from './rozhrani-helpers.ts';
 
 const T = 'připomínka uživatele 2026-12-13 / V3b';
 
@@ -35,6 +35,7 @@ test(`${T}: Nové razítko 150 × 30, celý list, čára drží směr, vodítko 
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('ct-sheets').click();
   await page.getByTestId('sheet-row-S.01').dblclick();
+  await openGroup(page, 'raz');
 
   // Nové razítko: levý klik otevře šířku a výšku.
   await page.getByTestId('sheet-title-block-new').click();
@@ -61,6 +62,8 @@ test(`${T}: Nové razítko 150 × 30, celý list, čára drží směr, vodítko 
   const s0 = (await view()).s;
   expect(s0 * Math.min(paper.w, paper.h)).toBeLessThanOrEqual(Math.max(box.width, box.height));
   expect(s0 * 150).toBeLessThan(box.width * 0.75);
+  // Náhled na papíru je ve skupině Náhled info boxu razítka (revize rozhraní R5).
+  await openGroup(page, 'raz-nahl');
   await page.getByTestId('title-block-preview').selectOption('A4');
   await expect.poll(async () => (await view()).s).toBeGreaterThan(s0);
 
@@ -127,6 +130,7 @@ test(`${T}: tah za tělo textu, výběr oknem, Shift+Z zámek, tah za obrys posu
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('ct-sheets').click();
   await page.getByTestId('sheet-row-S.01').dblclick();
+  await openGroup(page, 'raz');
   await page.getByTestId('sheet-title-block-new').click();
   await page.getByTestId('title-block-new-create').click();
   await expect(page.getByTestId('title-block-editor')).toBeVisible();

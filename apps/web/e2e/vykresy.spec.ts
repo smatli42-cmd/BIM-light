@@ -2,6 +2,7 @@
 // okno výkresu (tah kresby s přichycením, Zpět, údaje výkresu) a Organizátor (tažení podlaží → Pohledy →
 // Výkresy). Ukázková data jsou vymyšlená.
 import { expect, test, type Page } from './base.ts';
+import { openGroup } from './rozhrani-helpers.ts';
 
 const T = 'navrh-vykresove-listy / V2';
 
@@ -33,6 +34,7 @@ test(`${T}: výkres z ukázky – otevřít, posunout kresbu tahem, Zpět, vypra
   await openSheets(page, '?ukazka=vykresy');
   await page.getByTestId('sheet-row-D.1.1.01').dblclick();
   await expect(page.getByTestId('sheet-label')).toContainText('D.1.1.01');
+  await openGroup(page, 'raz');
   await expect(page.getByTestId('sheet-data-drawnBy')).toHaveAttribute('placeholder', 'J. Vzorný');
 
   const before = (await model(page)).sheets[await sheetIdOf(page, 'D.1.1.01')]!;

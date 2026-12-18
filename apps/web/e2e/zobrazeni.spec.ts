@@ -1,7 +1,7 @@
 // Prohlížečové testy kroku 4 (katalog pohledů, „První pískoviště“: testy; jednoduché ovládání).
 import { expect, test, type Page } from './base.ts';
 import { clickAt, dims, model, open, selection, wall } from './helpers.ts';
-import { pickSet } from './rozhrani-helpers.ts';
+import { openGroup, pickSet } from './rozhrani-helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -131,7 +131,9 @@ test.describe('katalog-pohledy / krok 4: zobrazení v aplikaci', () => {
     const m = await model(page);
     expect(Object.values(m.views)[0]?.scale).toBe(200);
     const dsp = Object.values(m.display.layers).find((l) => l.name === 'Kóty a popisky – DSP a PPS')!;
-    await page.getByTestId('annotation-group').selectOption(dsp.id);
+    // „Kóty do“ je v info boxu, skupina Vrstvy a kóty (revize rozhraní R5).
+    await openGroup(page, 'vrst');
+    await page.getByTestId('ib-annotation-group').selectOption(dsp.id);
     await dimension(page);
     expect((await dims(page))[0]?.annotationLayerId).toBe(dsp.id);
   });

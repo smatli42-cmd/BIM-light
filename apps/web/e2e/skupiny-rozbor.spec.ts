@@ -223,6 +223,11 @@ test('rozbor 19: Tab ve 3D okně střídá kandidáty pod kurzorem, klik vybere 
   expect((await sel(page)).beams.length).toBeGreaterThan(1);
   await page.keyboard.press('Tab');
   await expect(page.getByTestId('hint')).toContainText('Tab 2/');
+  // Pořadí kandidátů závisí na tom, co pod pixelem leží (zkřížené trámy = víc skupin i trámů):
+  // Tab dál, dokud není zvýrazněný trám, pak klik vybere právě ten jeden.
+  for (let i = 0; i < 6 && !/: Trám/.test((await page.getByTestId('hint').textContent()) ?? ''); i++)
+    await page.keyboard.press('Tab');
+  await expect(page.getByTestId('hint')).toContainText(': Trám');
   await page.mouse.click(at!.x, at!.y);
   const s = await sel(page);
   expect(s.beams.length + s.slabs.length).toBe(1);

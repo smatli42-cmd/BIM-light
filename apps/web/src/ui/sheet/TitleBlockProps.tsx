@@ -1,18 +1,9 @@
-// Razítko výkresu v panelu výkresu a panel editoru razítka (návrh výkresových listů 3.6, V3): výběr razítka
-// (vestavěná + vlastní), *Upravit razítko* (vestavěné se nejdřív duplikuje – jeden krok Zpět), v editoru
-// název, rozměr, *ukázat názvy polí*, logo, Duplikovat, Smazat, Hotovo. Každá změna = jeden příkaz.
-import {
-  isBuiltinBlock,
-  titleBlockChoices,
-  titleBlockName,
-  type Sheet,
-  type SheetFormat,
-  type TitleBlock,
-} from '@bim-light/core';
+// Části razítka výkresu (návrh výkresových listů 3.6, V3): *Upravit razítko* (vestavěné se nejdřív duplikuje –
+// jeden krok Zpět), název, rozměr a odsazení (info box razítka, R5), záhlaví editoru s Duplikovat, Smazat,
+// Hotovo. Každá změna = jeden příkaz.
+import { isBuiltinBlock, titleBlockName, type Sheet, type TitleBlock } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
-import { NewBlockButton, SheetPreviewRow } from './BlockV3b.tsx';
-import { Button } from '../kit/Button.tsx';
 import { EditorHead } from '../kit/EditorHead.tsx';
 import { MenuItem } from '../kit/Menu.tsx';
 
@@ -23,41 +14,6 @@ export function editSheetBlock(s: Session, sh: Sheet, onEdit: (id: string) => vo
   const r = s.run('titleBlock.duplicate', { sourceId: sh.titleBlockId, name, sheetId: sh.id });
   const id = r.ok ? r.created?.[0] : undefined;
   if (id) onEdit(id);
-}
-
-/** Řádek Razítko v panelu výkresu: výběr a tlačítko Upravit. */
-export function SheetBlockRow(p: { s: Session; sh: Sheet; onEdit: (id: string) => void }) {
-  const { s, sh } = p;
-  const edit = () => editSheetBlock(s, sh, p.onEdit);
-  return (
-    <div class="pi-block-pick">
-      <label class="pi-label" for={`sheet-block-${sh.id}`}>
-        Razítko
-      </label>
-      <select
-        id={`sheet-block-${sh.id}`}
-        data-testid="sheet-title-block"
-        value={sh.titleBlockId}
-        onChange={(e) => s.run('sheet.update', { sheetId: sh.id, titleBlockId: e.currentTarget.value })}
-      >
-        {titleBlockChoices(s.model).map((b) => (
-          <option key={b.id} value={b.id}>
-            {b.name}
-          </option>
-        ))}
-      </select>
-      <div class="btn-row">
-        <Button
-          testid="sheet-title-block-edit"
-          title="Vestavěné razítko se nejdřív zkopíruje do vlastního razítka projektu"
-          onClick={edit}
-        >
-          Upravit
-        </Button>
-        <NewBlockButton s={s} sh={sh} onEdit={p.onEdit} />
-      </div>
-    </div>
-  );
 }
 
 export type Upd = (patch: Record<string, unknown>) => void;
@@ -87,20 +43,21 @@ export function BlockSize({ b, upd }: { b: TitleBlock; upd: Upd }) {
   );
 }
 
-/** Posun celého razítka od pravého dolního rohu rámečku (V3b; také tah za obrys razítka v editoru). */
+/** Posun celého razítka od pravého dolního rohu rámečku (V3b; také tah za obrys razítka v editoru).
+ *  Krátké popisky ↔ / ↕ (jednotka mm v bublině), ať se v info boxu R5 vejdou na jeden řádek. */
 export function BlockOffset({ b, upd }: { b: TitleBlock; upd: Upd }) {
   const o = b.offset ?? { x: 0, y: 0 };
   return (
     <>
       <label
         class="pi-row"
-        title="Od pravého dolního rohu rámečku; záporné = doleva. Také tah za obrys razítka."
+        title="Od pravého dolního rohu rámečku vodorovně (mm); záporné = doleva. Také tah za obrys razítka."
       >
-        <span class="pi-label">Od rohu vodorovně (mm)</span>
+        <span class="pi-label">Od rohu ↔</span>
         <NumberInput value={o.x} testid="title-block-offset-x" onSet={(x) => upd({ offset: { ...o, x } })} />
       </label>
-      <label class="pi-row">
-        <span class="pi-label">Od rohu svisle (mm)</span>
+      <label class="pi-row" title="Od pravého dolního rohu rámečku svisle (mm). Také tah za obrys razítka.">
+        <span class="pi-label">Od rohu ↕</span>
         <NumberInput value={o.y} testid="title-block-offset-y" onSet={(y) => upd({ offset: { ...o, y } })} />
       </label>
     </>
@@ -142,51 +99,5 @@ export function TitleBlockHead({ s, blockId, done }: { s: Session; blockId: stri
       onDone={done}
       doneTestid="title-block-done"
     />
-  );
-}
-
-/** Panel editoru razítka. */
-export function TitleBlockPanel(p: {
-  s: Session;
-  blockId: string;
-  names: boolean;
-  onNames: (v: boolean) => void;
-  preview: SheetFormat | null;
-  onPreview: (f: SheetFormat | null) => void;
-}) {
-  const { s, blockId } = p;
-  const b = s.model.titleBlocks[blockId];
-  if (!b) return null;
-  const upd: Upd = (patch) => s.run('titleBlock.update', { titleBlockId: blockId, ...patch });
-  return (
-    <aside class="elev-props infobox pi-props" data-testid="title-block-props">
-      <div class="elev-props-head">Razítko</div>
-      <section class="elev-props-section">
-        <BlockSize b={b} upd={upd} />
-        <BlockOffset b={b} upd={upd} />
-        <SheetPreviewRow value={p.preview} on={p.onPreview} />
-        <label class="pi-row">
-          <span class="pi-label">Ukázat názvy polí</span>
-          <input
-            type="checkbox"
-            data-testid="title-block-names"
-            checked={p.names}
-            onChange={(e) => p.onNames(e.currentTarget.checked)}
-          />
-        </label>
-        <p class="muted">
-          Logo: nástroj Logo nakreslí obdélník, obrázek se bere z ⌂ Informace o projektu › Zpracovatel › Logo.
-        </p>
-        {b.logo && (
-          <Button kind="danger" small testid="title-block-logo-remove" onClick={() => upd({ logo: null })}>
-            Bez loga
-          </Button>
-        )}
-        <p class="muted">
-          Pole: nástroj Pole, nebo v textu napiš {'{Název pole}'}. Žlutě = pole bez hodnoty (jen na
-          obrazovce).
-        </p>
-      </section>
-    </aside>
   );
 }

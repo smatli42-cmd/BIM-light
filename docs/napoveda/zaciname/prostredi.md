@@ -17,9 +17,9 @@ vpravo obsah projektu a další panely, dole zobrazení.
 | Info box | vedle palety | nastavení aktivního nástroje, nebo vlastnosti vybraných prvků; přepínač **Instance / Typ** |
 | Okno pohledu | uprostřed | výkres (půdorys podlaží, řez, pohled, 3D); víc oken vedle sebe, bez záhlaví |
 | Pravý panel | vpravo | Obsah projektu (podlaží, pohledy, řezy, výkazy), Vrstvy, Materiály, Šrafy, **Nápověda** |
-| Spodní lišta | dole | jeden řádek: přiblížení, rozvržení oken, trasování podlaží, přichytávání, vrstvy, Kóty do, **Zobrazení ⋯**, nápověda nástroje, souřadnice |
+| Spodní lišta | dole | jeden řádek: přiblížení, rozvržení oken, trasování podlaží, přichytávání, vrstvy, **Zobrazení ⋯**, nápověda nástroje, souřadnice |
 
-## Info box bez výběru (zkouška, ?flags=rozhrani-infobox)
+## Info box bez výběru
 
 Když nic nevybereš a máš nástroj Výběr, info box ukáže **nastavení pohledu** ve skupinách: Pohled (sada,
 měřítko, výška řezu, fáze, Uložit jako pohled), Vrstvy a kóty (i Nastavení kót), Co jde vybrat, Popsat

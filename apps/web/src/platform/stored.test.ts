@@ -135,7 +135,7 @@ describe(`${T}: skutečné uložené hodnoty rozhraní`, () => {
     const st = memory({ 'bim-light.panels': JSON.stringify({ v: 1, data: { infobox: 1e9, content: 'x' } }) });
     expect(readStored(PANELS_STORED, st)).toEqual({ infobox: 600, content: 300, cabinet: 234 });
     expect(readStored(PANELS_STORED, memory({ 'bim-light.panels': '[1,2]' }))).toEqual({
-      infobox: 270,
+      infobox: 233,
       content: 300,
       cabinet: 234,
     });

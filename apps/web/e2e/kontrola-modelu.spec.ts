@@ -3,6 +3,7 @@
 // Ukázková data jsou vymyšlená.
 import { expect, test, type Page } from './base.ts';
 import { model, open, room } from './helpers.ts';
+import { openGroup } from './rozhrani-helpers.ts';
 
 const T = 'revize 02-1 / kontrola modelu při otevření';
 
@@ -47,7 +48,8 @@ test(`${T}: soubor s otvorem bez stěny se otevře a pruh řekne, co je poškoze
   const m = await model(page);
   expect(Object.keys(m.openings)).toHaveLength(1);
   expect(Object.keys(m.elements)).toHaveLength(3);
-  // Stejný seznam dá kontrola v info boxu.
+  // Stejný seznam dá kontrola v info boxu (skupina Kontrola).
+  await openGroup(page, 'kontr');
   await page.getByTestId('integrity-run').click();
   await expect(page.getByTestId('integrity-count')).toContainText('Porušení:');
   await expect(page.getByTestId('integrity-issue').first()).toContainText('neexistuje');
@@ -60,6 +62,7 @@ test(`${T}: zdravý soubor se otevře bez pruhu a kontrola hlásí model v poř�
   await openFile(page, 'zdravy.bim', data);
   await expect(page.getByTestId('toast').last()).toContainText('Otevřeno: zdravy.bim');
   await expect(page.getByTestId('integrity-banner')).toHaveCount(0);
+  await openGroup(page, 'kontr');
   await page.getByTestId('integrity-run').click();
   await expect(page.getByTestId('integrity-count')).toHaveText('Model je v pořádku.');
 });

@@ -1,6 +1,7 @@
 // Prohlížečový test: revize rozhraní R3 – paleta C podle schválené makety: skupiny,
 // sbalení zespodu v nízkém okně, Nábytek v paletě, stejná paleta na výkrese, v razítku a v Editoru 2D.
 import { expect, test, type Page } from './base.ts';
+import { openGroup } from './rozhrani-helpers.ts';
 
 const T = 'navrh-revize-rozhrani R3';
 
@@ -49,6 +50,7 @@ test(`${T}: výkres a razítko mají tutéž paletu, lišty v papíru zmizí`, a
   await expect(page.getByTestId('sheet-label')).toContainText('S.01');
   await expect(page.getByTestId('pal-group-sheet')).toBeVisible();
   await expect(page.getByTestId('sheet-tools')).toHaveCount(0);
+  await openGroup(page, 'raz');
   await page.getByTestId('sheet-title-block-edit').click();
   await expect(page.getByTestId('title-block-editor')).toBeVisible();
   const tools = page.getByTestId('title-block-tools');

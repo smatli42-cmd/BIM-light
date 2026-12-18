@@ -72,7 +72,12 @@ test(`${T}: ▾ u F3 otevře seznam; vypnutý Střed se nenabízí, MID ho vrát
   await page.getByTestId('editor2d-osnap').click();
   const mid = page.getByTestId('editor2d-osnap-midpoint');
   await expect(mid).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByTestId('editor2d-osnap-menu').getByRole('menuitemcheckbox')).toHaveCount(11);
+  // 11 druhů úchopu; „Přichytávat k mřížce“ je pod nimi zvlášť (revize rozhraní R5).
+  await expect(
+    page
+      .getByTestId('editor2d-osnap-menu')
+      .locator('[role=menuitemcheckbox][data-testid^="editor2d-osnap-"]'),
+  ).toHaveCount(11);
   await mid.click();
   await expect(mid).toHaveAttribute('aria-checked', 'false');
   await page.keyboard.press('Escape');

@@ -33,12 +33,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
-    name: 'rozhrani-infobox',
-    description: 'revize rozhraní R5: info box pro pohled, výkres a razítko, karta prvku mimo výběr',
-    owner: 'rozhrani',
-    until: '2026-12-31',
-  },
-  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',

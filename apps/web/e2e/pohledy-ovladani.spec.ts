@@ -1,6 +1,6 @@
 // Prohlížečové testy: ovládání uložených pohledů jako v Revitu (návrh ovládání pohledů, body 1–5;
 // scéna ?ukazka=pohledy-ovladani). Klikem jako uživatel: nový pohled z okna se otevře
-// a úpravy jdou do něj, pruh v okně vrátí do pracovního okna, klik otevře, ⋯ / pravé tlačítko Duplikovat,
+// a úpravy jdou do něj, info box ukáže uložený pohled a vrátí do pracovního okna, klik otevře, ⋯ / pravé tlačítko Duplikovat,
 // Přejmenovat, Smazat (u pohledu na výkresu se zeptá).
 import { expect, test, type Page } from './base.ts';
 
@@ -32,7 +32,7 @@ test.describe('navrh-pohledy-ovladani: ovládání uložených pohledů', () => 
     await open(page);
     // Filtr je „Všechny sady“: oba pohledy scény (Projekt i Studie) jsou vidět.
     await expect(page.getByTestId('saved-view')).toHaveCount(2);
-    await expect(page.getByTestId('saved-view-bar')).toHaveCount(0);
+    await expect(page.getByTestId('infobox-sub')).not.toContainText('uložený pohled');
     // Pracovní okno poznáš v bublině otevřené záložky (revize rozhraní R2: „pracovní“ jen v bublině).
     await expect(
       page.getByTestId('window-tabs').locator('.lt-tab:has([aria-selected="true"])'),
@@ -49,7 +49,7 @@ test.describe('navrh-pohledy-ovladani: ovládání uložených pohledů', () => 
       'Pro statika',
     );
     await expect(page.getByTestId('view-open-tag')).toHaveCount(1);
-    await expect(page.getByTestId('saved-view-bar')).toContainText('Pro statika');
+    await expect(page.getByTestId('infobox-sub')).toContainText('uložený pohled „Pro statika“');
 
     // Úprava zobrazení (skrýt Nábytek) jde do otevřeného pohledu, pracovní okno zůstane.
     const before = await workingLocal(page);
@@ -59,14 +59,14 @@ test.describe('navrh-pohledy-ovladani: ovládání uložených pohledů', () => 
     expect(await overrides(page, 'Pro statika')).toBe(1);
     expect(await workingLocal(page)).toBe(before);
 
-    // 4–5. ← Pracovní okno: pruh zmizí, záložka pracovního okna; klik v seznamu pohled zase otevře.
+    // 4–5. ← Pracovní okno (v info boxu): uložený pohled zmizí z hlavičky, záložka pracovního okna; klik v seznamu pohled zase otevře.
     await page.getByTestId('back-to-working').click();
-    await expect(page.getByTestId('saved-view-bar')).toHaveCount(0);
+    await expect(page.getByTestId('infobox-sub')).not.toContainText('uložený pohled');
     await page.getByTestId('tab-contents').click();
     await page.getByTestId('ct-views').click();
     await expect(page.getByTestId('view-row-open')).toHaveCount(0);
     await row(page, 'Pro statika').click();
-    await expect(page.getByTestId('saved-view-bar')).toContainText('Pro statika');
+    await expect(page.getByTestId('infobox-sub')).toContainText('uložený pohled „Pro statika“');
     await expect(page.getByTestId('view-row-open')).toHaveCount(1);
   });
 
@@ -78,7 +78,7 @@ test.describe('navrh-pohledy-ovladani: ovládání uložených pohledů', () => 
     await row(page, 'Studie 1.NP').click({ button: 'right' });
     await page.getByTestId('vm-duplicate').click();
     await page.getByTestId('rename-view').press('Escape');
-    await expect(page.getByTestId('saved-view-bar')).toContainText('Studie 1.NP (2)');
+    await expect(page.getByTestId('infobox-sub')).toContainText('uložený pohled „Studie 1.NP (2)“');
 
     // ⋯ › Přejmenovat.
     const more = (name: string) =>
@@ -96,7 +96,7 @@ test.describe('navrh-pohledy-ovladani: ovládání uložených pohledů', () => 
     await more('Kopie').click();
     await page.getByTestId('vm-delete').click();
     expect(await names(page)).not.toContain('Kopie');
-    await expect(page.getByTestId('saved-view-bar')).toHaveCount(0);
+    await expect(page.getByTestId('infobox-sub')).not.toContainText('uložený pohled');
 
     // Delete na pohledu, který je na výkresu: zeptá se; Zrušit ho nechá, OK smaže.
     await row(page, 'Výkres 1.NP').click();

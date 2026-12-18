@@ -22,14 +22,14 @@ export const UI_NOTES_SCENE: Sample = {
   },
 };
 
-/** Revize rozhraní R5 (?flags=rozhrani-infobox): info box pro pohled, výkres a razítko. */
+/** Revize rozhraní R5: info box pro pohled, výkres a razítko. */
 export const INFOBOX_SCENE: Sample = {
   key: 'rozhrani-infobox',
   title: 'Rozhraní R5 – info box pohledu, výkresu a razítka',
   kind: 'scena',
   date: '2026-12-18',
   description:
-    'Dům s výkresy (vymyšlené údaje). S ?flags=rozhrani-infobox: bez výběru ukáže info box vlevo nastavení ' +
+    'Dům s výkresy (vymyšlené údaje). Bez výběru ukáže info box vlevo nastavení ' +
     'pohledu ve skupinách – Pohled (sada, měřítko, výška řezu, fáze, Uložit jako pohled), Vrstvy a kóty ' +
     '(i Nastavení kót), Co jde vybrat, Popsat najednou a Kontrola; skupina se rozbalí klikem na hlavičku. ' +
     'Vyber stěnu – info box ukáže její vlastnosti a karta prvku po najetí myší se odsune mimo ni. Obsah › ' +

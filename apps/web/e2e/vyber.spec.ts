@@ -96,7 +96,9 @@ test.describe('pravidla-interakce / Výběr', () => {
   test('filtr výběru podle kategorie: bez kót rámeček vybere jen stěny', async ({ page }) => {
     const [left, , right] = await room(page);
     await linear(page, left, right);
-    await page.getByTestId('filter-dims').uncheck();
+    // Co jde vybrat: štítek Kóty v info boxu (revize rozhraní R5).
+    await page.getByTestId('filter-dims').click();
+    await expect(page.getByTestId('filter-dims')).toHaveAttribute('aria-pressed', 'false');
     await dragPx(page, await px(page, -2000, -2000), await px(page, 6000, 5000));
     const sel = await selection(page);
     expect(sel.walls.length).toBe(4);

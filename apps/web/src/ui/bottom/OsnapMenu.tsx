@@ -7,7 +7,6 @@ import type { Session } from '../../session/session.ts';
 import { setOsnap } from '../../session/osnap.ts';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
-import { flag } from '../../flags.ts';
 import { GridItems } from './GridItems.tsx';
 
 function change(s: Session, c: Parameters<typeof setOsnap>[1]) {
@@ -50,7 +49,7 @@ export function OsnapList({ s, prefix }: { s: Session; prefix: string }) {
           Zrušit vše
         </button>
       </div>
-      {flag('rozhrani-infobox') && <GridItems s={s} />}
+      <GridItems s={s} />
     </div>
   );
 }

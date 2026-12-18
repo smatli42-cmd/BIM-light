@@ -1,20 +1,21 @@
-// Co ukáže info box podle revize rozhraní R5 (přepínač rozhrani-infobox): okno výkresu → výkres (nebo
+// Co ukáže info box podle revize rozhraní R5 (schválena 2026-12-18): okno výkresu → výkres (nebo
 // otevřené razítko), okno výkazu → výkaz, půdorys / řez / 3D bez výběru s nástrojem Vybrat → nastavení
-// pohledu. Jinak null a info box zůstává jako dosud (nástroj, výběr).
+// pohledu. Jinak null a info box zůstává jako dosud (nástroj, výběr) – i v otevřeném razítku, když
+// je v něm něco vybrané nebo běží kreslicí nástroj (posun o rozměr, vlastnosti čáry).
 import type { VNode } from 'preact';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { currentTab } from '../../session/tabs.ts';
 import { is3DFocused } from '../../view3d/state.ts';
+import { blockOn } from '../sheet/sheet-ui.ts';
 import { ScheduleInfo } from './ScheduleInfo.tsx';
 import { SheetInfo } from './SheetInfo.tsx';
 import { ViewInfo } from './ViewInfo.tsx';
 
 export function r5Panel(s: Session): VNode | null {
-  if (!flag('rozhrani-infobox')) return null;
   const w = s.windows[s.active];
   const t = w && !is3DFocused(s) ? currentTab(s, w) : null;
   if (t?.kind === 'sheet') {
+    if (blockOn(s, t.id) && (s.tool.id !== 'select' || !s.selection.empty)) return null;
     const sh = s.model.sheets[t.id];
     return sh ? <SheetInfo s={s} sh={sh} /> : null;
   }

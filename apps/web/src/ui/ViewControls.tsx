@@ -1,6 +1,6 @@
 // Ovládání pohledu (katalog pohledů, úroveň 1): nový pohled, měřítko, šrafy, rovina řezu, skupina anotací.
 // Vše přes příkazy. Rozmístění v okně: koncepce rozhraní, část 2 (A, E, G).
-import { activeAnnotationLayer, orderedStyles, styleOfView } from '@bim-light/core';
+import { orderedStyles, styleOfView } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { ScaleSelect } from './ScaleSelect.tsx';
 import type { Session } from '../session/session.ts';
@@ -104,30 +104,6 @@ export function CutPlane({ s, label = 'Řez' }: { s: Session; label?: string }) 
           if (v >= 0) s.run('view.setCutPlane', { viewId: s.view.id, height: v });
         }}
       />
-    </label>
-  );
-}
-
-/** Skupina anotací, do které jdou nové kóty (základ 28). */
-export function AnnotationGroup({ s }: { s: Session }) {
-  const v = s.view;
-  const groups = Object.values(s.model.display.layers).filter((l) => l.kind === 'annotation');
-  return (
-    <label class="muted" title="Skupina anotací pro nové kóty">
-      Kóty do
-      <select
-        data-testid="annotation-group"
-        value={activeAnnotationLayer(s.model, v)}
-        onChange={(e) =>
-          s.run('view.setActiveAnnotationLayer', { viewId: v.id, layerId: e.currentTarget.value })
-        }
-      >
-        {groups.map((g) => (
-          <option key={g.id} value={g.id}>
-            {g.name}
-          </option>
-        ))}
-      </select>
     </label>
   );
 }

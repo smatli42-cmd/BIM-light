@@ -2,6 +2,7 @@
 // Označit všechny stěny a kresba kroužku se značkou.
 import { expect, test } from './base.ts';
 import { clickAt, model, open, room } from './helpers.ts';
+import { openGroup } from './rozhrani-helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -23,6 +24,7 @@ test.describe('plan-steny / Z8: značky typu v aplikaci', () => {
   test('plan-steny / Z8: Označit všechny stěny a kresba se značkou typu', async ({ page }) => {
     await room(page);
     await page.keyboard.press('Escape');
+    await openGroup(page, 'popis');
     await page.getByTestId('tag-all').click();
     expect(Object.keys((await model(page)).wallTags)).toHaveLength(4);
     const marks = await page.evaluate(() => {

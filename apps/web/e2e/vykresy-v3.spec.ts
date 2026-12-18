@@ -1,7 +1,7 @@
 // Prohlížečový test: výkresy V3 – razítko (návrh výkresových listů 3.6, STAV-vykresy V3 body 1–5): výběr razítka,
 // Upravit (duplikát vestavěného), editor razítka – nástroj Pole, Čára, Logo, Zpět. Ukázková data jsou vymyšlená.
 import { expect, test, type Page } from './base.ts';
-import { stampTool } from './rozhrani-helpers.ts';
+import { openGroup, stampTool } from './rozhrani-helpers.ts';
 
 const T = 'navrh-vykresove-listy / V3';
 
@@ -25,6 +25,7 @@ async function openSheet(page: Page, row: string) {
   await page.getByTestId('ct-sheets').click();
   await page.getByTestId(`sheet-row-${row}`).dblclick();
   await expect(page.getByTestId('sheet-label')).toContainText(row);
+  await openGroup(page, 'raz');
 }
 
 /** Bod papíru výkresu (mm) na obrazovce z výřezu plátna výkresu. */
@@ -145,7 +146,7 @@ test(`${T}: text na výkrese nástrojem Text, Delete a Zpět; legenda na půdory
   await expect.poll(sheetTexts).toContain('Poznámka V3');
 
   // Titulní list (ukázka už je zmenšená na A4): A3 → Nejmenší = zase A4.
-  await page.getByTestId('sheet-select').selectOption({ label: 'Titulní list' });
+  await page.getByTestId('sheet-row-Titulní list').dblclick();
   await expect(page.getByTestId('sheet-label')).toContainText('Titulní list');
   await page.getByTestId('sheet-format').selectOption('A3');
   await page.getByTestId('sheet-fit-format').click();

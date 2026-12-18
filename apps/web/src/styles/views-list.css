@@ -174,20 +174,6 @@
 .view-menu button.danger {
   color: var(--danger);
 }
-.saved-view-bar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.2rem 0.6rem;
-  padding: 0.2rem 0.6rem;
-  font-size: var(--fs-xs);
-  background: var(--accent-soft);
-  border-bottom: 1px solid var(--accent-ring);
-}
-.saved-view-bar-text {
-  flex: 1 1 14rem;
-  min-width: 0;
-}
 .tab-working {
   /* Zúží se dřív než název podlaží (lišta záložek se při víc záložkách zužuje). */
   flex: 0 100 auto;

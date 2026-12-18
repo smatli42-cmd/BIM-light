@@ -1,4 +1,4 @@
-// Mřížka v nabídce úchopů F3 (revize rozhraní R5, přepínač rozhrani-infobox): zapnutí a rozteč patří
+// Mřížka v nabídce úchopů F3 (revize rozhraní R5): zapnutí a rozteč patří
 // k přichytávání, ne do info boxu (katalog kreslení 2.6; Rozhodl Code R5).
 import type { Session } from '../../session/session.ts';
 import { gridMemo } from '../infobox/grid-step.ts';

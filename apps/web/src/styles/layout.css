@@ -1,4 +1,4 @@
-/* Rozložení okna aplikace (koncepce rozhraní, části 2 a 8): A 44 px, B 36 px, C 44 px, D 270 px,
+/* Rozložení okna aplikace (koncepce rozhraní, části 2 a 8): A 44 px, B 36 px, C 44 px, D 280 px (R5),
    E zbytek, F 300 px (lze skrýt), F' 40 px, G 36 px. Panely těsně vedle sebe bez mezer
    (každý milimetr pracovní plochy), oddělené čarou; šířku D a F lze měnit tažením dělítka. */
 * {
@@ -104,11 +104,11 @@ body,
 }
 .infobox {
   /* V úzkém okně nejvýš čtvrtina šířky, aby výkresu zbylo místo. */
-  width: min(var(--infobox-w, 27rem), 25vw);
+  width: min(var(--infobox-w, 23.3rem), 25vw);
 }
 /* Druhý sloupec palety si bere z info boxu vedle ní, ne z výkresu (ToolPalette.tsx). */
 .main > .infobox {
-  width: calc(min(var(--infobox-w, 27rem), 25vw) - var(--palette-extra, 0px));
+  width: calc(min(var(--infobox-w, 23.3rem), 25vw) - var(--palette-extra, 0px));
 }
 .infobox-head {
   display: flex;

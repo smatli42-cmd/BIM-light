@@ -1,4 +1,4 @@
-/* Info box revize rozhraní R5 (schválená maketa var. A, přepínač rozhrani-infobox): hlavička s ikonou a skupiny
+/* Info box revize rozhraní R5 (schválená maketa var. A, zapnuto 2026-12-18): hlavička s ikonou a skupiny
    s řádkem jako v panelu skříně (R7). Rozměry makety v px / 12 = rem; barvy a písmo jen z theme.css. */
 .panel.infobox.ib5 {
   --pad: 1.25rem;
