@@ -84,4 +84,28 @@ describe('podkladový list – oblasti listu (PM2)', () => {
     expect(markCode('ŘEZ A-A')).toBe('A');
     expect(markCode('PŮDORYS 1:25')).toBeNull();
   });
+
+  it('navrh-pdf-podklad 4.4 / PM2: nadpis pohledu dál než mezera oblastí patří nejbližšímu pohledu bez nadpisu', () => {
+    const s = cleanSheet(
+      sheet(
+        [
+          path([box(40, 40, 80, 40)], { layer: 'NABYTEK' }),
+          path([box(200, 40, 80, 40)], { layer: 'NABYTEK' }),
+        ],
+        [
+          text('PŮDORYS', v(40, 88), 4, POPIS),
+          text('POHLED A', v(200, 30), 4, POPIS),
+          text('SPECIFIKACE', v(300, 70), 3.5, POPIS),
+          text('1 deska', v(300, 66), 2.5, POPIS),
+        ],
+        ['NABYTEK', 'POPIS'],
+      ),
+    );
+    const { regions } = sheetLayout(s);
+    expect(regions.map((r) => [r.kind, r.title, r.items])).toEqual([
+      ['plan', 'PŮDORYS', 2],
+      ['elevation', 'POHLED A', 2],
+      ['legend', 'SPECIFIKACE', 2],
+    ]);
+  });
 });

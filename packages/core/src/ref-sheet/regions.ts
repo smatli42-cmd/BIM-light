@@ -1,6 +1,6 @@
 // Oblasti pohledů (navrh-pdf-podklad 4.4, PM2): shluky kresby oddělené mezerou, popisky se jen přidávají.
 // Drobné shluky značek (šipka pohledu „02“, kroužek s číslem) patří k nejbližší oblasti; největší osamělý
-// text listu je titul listu, ne oblast. Druh z titulku podle slovníku (region-words.ts); oblast bez titulku,
+// text listu je titul listu, ne oblast; samotný nadpis pohledu dál od kresby patří nejbližšímu pohledu. Druh z titulku podle slovníku (region-words.ts); oblast bez titulku,
 // ve které leží značky jiných pohledů, je půdorys. Rozbor jen navrhuje – oblast, druh i měřítko volí AI.
 import { inRect, itemBox, rectCenter, rectGap } from './bbox.ts';
 import { layerRole } from './layers.ts';
@@ -121,6 +121,27 @@ function absorbInner(drafts: Draft[]): Draft[] {
   return out;
 }
 
+/** Druhy oblastí, jejichž nadpis se hledá u kresby (legenda a razítko stojí samy). */
+const VIEW_KINDS: ReadonlySet<RefRegionKind> = new Set(['plan', 'elevation', 'section', 'detail']);
+const viewKind = (d: Draft) => d.texts.some((t) => VIEW_KINDS.has(kindOfText(t.str) ?? 'unknown'));
+
+/** Samotný nadpis pohledu dál než mezera oblastí patří nejbližšímu pohledu bez nadpisu (do mezery × 5). */
+function attachTitles(drafts: Draft[], sheet: RefSheet, gap: number): Draft[] {
+  const textOnly = (d: Draft) => d.its.every((i) => i.kind === 'text');
+  const lone = drafts.filter((d) => textOnly(d) && viewKind(d));
+  const out = drafts.filter((d) => !lone.includes(d));
+  for (const t of lone) {
+    const host = out
+      .filter((d) => !textOnly(d) && !viewKind(d) && !looksLikeTitle(d, sheet))
+      .map((d) => ({ d, g: rectGap(t.rect, d.rect) }))
+      .filter((x) => x.g <= gap * MARK_REACH)
+      .sort((a, b) => a.g - b.g)[0]?.d;
+    if (host) absorb(host, t);
+    else out.push(t);
+  }
+  return out;
+}
+
 const area = (r: RefRect) => (r.x1 - r.x0) * (r.y1 - r.y0);
 
 /** Značky oblasti: z připojených shluků značek a texty v kroužku (číslo dílu nebo pohledu). */
@@ -165,7 +186,7 @@ export function sheetLayout(sheet: RefSheet, gap = REGION_GAP): RefLayout {
     (isMarkGroup(g, d) ? marks : drafts).push(d);
   }
   const sheetTexts = placeMarks(drafts, marks, sheet, gap);
-  drafts = absorbInner(drafts);
+  drafts = attachTitles(absorbInner(drafts), sheet, gap);
   const codes = new Set(
     drafts.flatMap((d) => {
       const t = titleOf(d.texts);
