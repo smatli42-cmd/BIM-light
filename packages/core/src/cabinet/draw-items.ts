@@ -3,6 +3,7 @@
 // – obrys; jemná = dílce. Korpus a dvířka jen na zapnutí ve stylu. Značka otevírání dvířek vždy, drobně
 // čárkovaně tenkým perem. Pero a typ čáry z významů čar (funkce grafiky).
 import { sameIn, type DrawItem, type ItemDetail, type ItemValue } from '../style/items/types.ts';
+import { SLIDING_ITEMS } from './items-sliding.ts';
 
 const IN = (...ds: ItemDetail[]): Readonly<Record<ItemDetail, ItemValue>> => ({
   coarse: { visible: ds.includes('coarse') },
@@ -253,4 +254,5 @@ export const CABINET_ITEMS = [
     line: 'cut',
     defaults: IN('coarse', 'medium', 'fine'),
   },
+  ...SLIDING_ITEMS,
 ] as const satisfies readonly DrawItem[];

@@ -5,6 +5,8 @@
 // v půdorysu neřeže). Pera a typy čar jen z položek kresby (funkce grafiky, základ 11).
 import { hingeEdges, isFront } from './roles.ts';
 import { drawerMarks } from './draw-drawer.ts';
+import { slidePlanMarks } from './draw-sliding.ts';
+import { isSlideWing } from './sliding.ts';
 import { tiltFront } from './front-grid.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { mul, type Vec2 } from '../geometry/index.ts';
@@ -40,6 +42,21 @@ export function doorSwing(f: CabinetFrame, b: Board): Vec2[] {
 
 function rect(f: CabinetFrame, k: LocalBox, stroke: Stroke, id: string, role: string): Primitive {
   return { kind: 'line', points: boxOutline(f, k), closed: true, stroke, source: { elementId: id, role } };
+}
+
+/** Oblouky otevírání dvířek. Čelo spotřebiče bez strany závěsu (sklopné, S2) ani posuvné křídlo oblouk nemá. */
+function swingMarks(c: Cabinet, f: CabinetFrame, gx: ElementGraphics, doors: readonly Board[]): Primitive[] {
+  const swing = gx.item('cabinet.opening')?.stroke;
+  if (!swing) return [];
+  return doors
+    .filter((x) => x.role === 'door' && !tiltFront(c, x) && !isSlideWing(x))
+    .map((d) => ({
+      kind: 'line',
+      points: doorSwing(f, d),
+      closed: false,
+      stroke: swing,
+      source: { elementId: c.id, role: `otevírání ${d.id}` },
+    }));
 }
 
 /** Primitiva skříně v půdorysu (položky, které styl skryl, se nekreslí); `cover` = kusy zaklopení šikminy. */
@@ -83,17 +100,7 @@ export function drawCabinetPlan(
         source: { elementId: c.id, role: `zaklopení ${i + 1}` },
       }),
     );
-  const swing = gx.item('cabinet.opening')?.stroke;
-  // Čelo spotřebiče bez strany závěsu (sklopné, S2) v půdorysu oblouk nemá; zásuvka má vlastní značku.
-  if (swing)
-    for (const d of doors.filter((x) => x.role === 'door' && !tiltFront(c, x)))
-      out.push({
-        kind: 'line',
-        points: doorSwing(f, d),
-        closed: false,
-        stroke: swing,
-        source: { elementId: c.id, role: `otevírání ${d.id}` },
-      });
-  out.push(...drawerMarks(c, f, gx));
+  out.push(...swingMarks(c, f, gx, doors));
+  out.push(...drawerMarks(c, f, gx), ...slidePlanMarks(c, f, gx));
   return out;
 }

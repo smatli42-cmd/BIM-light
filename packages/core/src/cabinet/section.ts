@@ -5,6 +5,8 @@
 // schované za dvířky čárkovaně. Pera a typy čar z položek kresby (funkce grafiky).
 import { hingeEdges, isFront } from './roles.ts';
 import { tiltFront } from './front-grid.ts';
+import { slideArrow } from './draw-sliding.ts';
+import { isSlideWing, slideDir, wingIndex } from './sliding.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
@@ -136,7 +138,8 @@ function doorMarks(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): P
   const u = (p: Vec3) => at(f, p).u;
   const solids = cabinetSolids(model, c);
   return c.boards.flatMap((b) => {
-    if (b.role !== 'door' && b.role !== 'drawerFront') return [];
+    const wing = isSlideWing(b);
+    if (!wing && b.role !== 'door' && b.role !== 'drawerFront') return [];
     const k = boardBox(b);
     const front = at(f, toPlan(cf, k.x + k.dx / 2, k.y)).d;
     const back = at(f, toPlan(cf, k.x + k.dx / 2, k.y + k.dy)).d;
@@ -151,6 +154,14 @@ function doorMarks(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): P
     const zAt = (x: number) => (hull.length >= 3 ? zRangeAt(hull, x) : null) ?? box;
     const pt = (x: number, y: number) => ({ x, y });
     const mark = (pts: Vec2[]) => line(pts, stroke, c.id, `otevírání ${b.id}`);
+    // Posuvné křídlo: vodorovná šipka posunu uprostřed výšky (STAV-nabytek-atyp „Posuvné dveře“).
+    if (wing && c.sliding) {
+      const zm = (box[0] + box[1]) / 2;
+      const ux = (x: number) => at(f, toPlan(cf, x, k.y)).u;
+      return slideArrow(k.x, k.dx, slideDir(c.sliding, wingIndex(b))).map((ps) =>
+        mark(ps.map(([s, n]) => pt(ux(s), zm + n))),
+      );
+    }
     // Zásuvka: úhlopříčky do kříže (zvyklost truhlářských výkresů, Rozhodl Code).
     if (b.role === 'drawerFront') {
       const [l, r] = [zAt(ul), zAt(ur)];
