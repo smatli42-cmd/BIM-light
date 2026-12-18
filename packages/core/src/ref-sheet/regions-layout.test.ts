@@ -118,6 +118,9 @@ describe('podkladový list – oblasti listu (PM2)', () => {
       ),
     );
     const { regions } = sheetLayout(s);
-    expect(regions.map((r) => [r.title, r.texts])).toEqual([[null, 0], ['provedení viz řez A-A', 1]]);
+    expect(regions.map((r) => [r.title, r.texts])).toEqual([
+      [null, 0],
+      ['provedení viz řez A-A', 1],
+    ]);
   });
 });
