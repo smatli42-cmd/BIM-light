@@ -18,6 +18,7 @@ import { CORNER_SOFA } from './corner-sofa.ts';
 import { COFFEE_TABLE, DESK } from './low-tables.ts';
 import { SOFA } from './sofa.ts';
 import type { ItemTemplate } from './spec.ts';
+import { PRINTER, RADIATOR } from './room-equipment.ts';
 import { SINK } from './sink.ts';
 import { TABLE } from './table.ts';
 
@@ -43,6 +44,8 @@ export const TEMPLATES: Readonly<Record<ItemTemplateId, ItemTemplate>> = {
   warmingDrawer: WARMING_DRAWER,
   hob: HOB,
   hood: HOOD,
+  radiator: RADIATOR,
+  printer: PRINTER,
 };
 
 export const templateOf = (id: ItemTemplateId): ItemTemplate => TEMPLATES[id];

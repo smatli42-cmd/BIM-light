@@ -4,6 +4,7 @@ import type { ApplianceSpec } from '../../appliance/types.ts';
 import type { CutoutSpec } from '../../cutout/types.ts';
 import type {
   ItemBox,
+  ItemIfcClass,
   ItemKind,
   SymbolLine,
   SymbolLineRole,
@@ -31,6 +32,8 @@ export interface ItemTemplate {
   /** Předpona označení typu (Ž → Ž1). */
   readonly markPrefix: string;
   readonly ifcPredefined: string;
+  /** Vlastní IFC třída; chybí = spotřebič IfcElectricAppliance, jinak IfcFurniture. */
+  readonly ifcClass?: ItemIfcClass;
   readonly params: readonly ParamSpec[];
   /** Role materiálu; `material` = klíč knihovny materiálů pro nový typ (bez = bez materiálu, barva role). */
   readonly roles: readonly { readonly key: string; readonly label: string; readonly material?: string }[];
@@ -46,6 +49,10 @@ export interface ItemTemplate {
   check(p: ItemParams): string | null;
   build(p: ItemParams): ItemShape;
 }
+
+/** IFC třída kusů šablony. */
+export const templateIfcClass = (t: ItemTemplate): ItemIfcClass =>
+  t.ifcClass ?? (t.kind === 'appliance' ? 'IfcElectricAppliance' : 'IfcFurniture');
 
 export const num = (p: ItemParams, k: string): number => Number(p[k] ?? 0);
 

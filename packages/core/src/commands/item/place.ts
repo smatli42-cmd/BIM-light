@@ -23,7 +23,7 @@ import {
   TEMPLATE_SCHEMA,
 } from './shared.ts';
 import { newItemType } from './types.ts';
-import { templateOf } from '../../item/templates/index.ts';
+import { templateIfcClass, templateOf } from '../../item/templates/index.ts';
 
 interface PlaceParams {
   typeId?: Id;
@@ -50,14 +50,15 @@ export const itemPlace = defineCommand<PlaceParams>({
   name: 'item.place',
   label: 'Vložit předmět',
   description:
-    'Vloží předmět (volný nábytek: židle, stůl, pohovka, postel) podle typu typeId, nebo ze šablony template ' +
+    'Vloží předmět (volný nábytek: židle, stůl, pohovka, postel; vybavení: radiátor – topení pod stolem či ' +
+    'pultem, tiskárna; spotřebiče) podle typu typeId, nebo ze šablony template ' +
     '(použije typ šablony v projektu, jinak ho založí). point = střed zadní hrany, rotation = natočení čela ' +
     '(0 = čelo k −y, ° proti směru hodin), mirrored = zrcadlově. params přepíšou výchozí parametry typu jen ' +
     'u tohoto kusu (typ se nemění). Spotřebič (oven, dishwasher…) jde s host = { cabinetId, path } do ' +
     'přihrádky skříně: poloha a podlaží z přihrádky (storeyId a point netřeba), přihrádka bez polic s čelem ' +
     'none, u integrovaného spotřebiče (myčka, lednice) integrated. host bez path = klik do skříňky: nejnižší ' +
     'volná přihrádka, kam se vejde; bez volné přihrádky stojí volně v point (s hláškou). Digestoř (hood) bez ' +
-    'elevation: spodek 650 mm nad pracovní deskou pod ní, jinak 1 500 mm. Vrací id předmětu.',
+    'elevation: spodek 650 mm nad pracovní deskou pod ní, jinak 1 500 mm; radiátor 150 mm. Vrací id předmětu.',
   group: GROUP,
   examples: [{ template: 'chair', storeyId: 'STOREY_ID', point: { x: 1000, y: 2000 }, rotation: 180 }],
   params: S.object(
@@ -86,7 +87,7 @@ export const itemPlace = defineCommand<PlaceParams>({
     storeyOf(model, storeyId);
     const it: Item = {
       id: ctx.newId(),
-      ifcClass: r.type.kind === 'appliance' ? 'IfcElectricAppliance' : 'IfcFurniture',
+      ifcClass: templateIfcClass(templateOf(r.type.source.template)),
       category: 'furniture',
       discipline: 'architecture',
       status: p.status ?? 'new',

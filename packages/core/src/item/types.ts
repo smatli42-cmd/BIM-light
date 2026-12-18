@@ -10,6 +10,10 @@ import type { Id } from '../ids/index.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Status, VariantRef } from '../model/types.ts';
 
+/** IFC třída kusu (šablona může mít vlastní: radiátor IfcSpaceHeater, tiskárna IfcCommunicationsAppliance). */
+export type ItemIfcClass =
+  'IfcFurniture' | 'IfcElectricAppliance' | 'IfcSpaceHeater' | 'IfcCommunicationsAppliance';
+
 /** Druh předmětu: nábytek, doplněk (I2), zařizovací předmět (I3), vestavný spotřebič (S1). */
 export type ItemKind = 'furniture' | 'accessory' | 'fixture' | 'appliance';
 
@@ -36,6 +40,8 @@ export const ITEM_TEMPLATES = [
   'warmingDrawer',
   'hob',
   'hood',
+  'radiator',
+  'printer',
 ] as const;
 export type ItemTemplateId = (typeof ITEM_TEMPLATES)[number];
 
@@ -77,8 +83,8 @@ export interface CustomSymbol {
 /** Předmět – jeden kus. */
 export interface Item {
   readonly id: Id;
-  /** IFC třída: nábytek a zařizovací předmět IfcFurniture, spotřebič IfcElectricAppliance. */
-  readonly ifcClass: 'IfcFurniture' | 'IfcElectricAppliance';
+  /** IFC třída: nábytek a zařizovací předmět IfcFurniture, spotřebič IfcElectricAppliance, jinak podle šablony. */
+  readonly ifcClass: ItemIfcClass;
   readonly category: 'furniture';
   readonly discipline: string;
   readonly status: Status;

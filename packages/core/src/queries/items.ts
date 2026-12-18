@@ -4,7 +4,7 @@ import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
 import { itemShape } from '../item/frame.ts';
 import { typeSymbol } from '../item/symbol.ts';
-import { TEMPLATES } from '../item/templates/index.ts';
+import { TEMPLATES, templateIfcClass } from '../item/templates/index.ts';
 import type { SymbolDetail } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import { defineQuery } from './types.ts';
@@ -24,7 +24,7 @@ export const itemTemplates = defineQuery<Record<string, never>, unknown>({
       id: t.id,
       name: t.name,
       markPrefix: t.markPrefix,
-      ifc: `${t.kind === 'appliance' ? 'IfcElectricAppliance' : 'IfcFurniture'}.${t.ifcPredefined}`,
+      ifc: `${templateIfcClass(t)}.${t.ifcPredefined}`,
       kind: t.kind ?? 'furniture',
       ...(t.appliance && { appliance: t.appliance }),
       params: t.params,
