@@ -35,7 +35,8 @@ function optionProblems(p: ParamDef, opts: readonly string[]): Problem[] {
   if (opts.length === 0 || opts.some((o) => typeof o !== 'string' || !o)) {
     return [['options', 'volby musí být neprázdné texty']];
   }
-  if (!opts.includes(String(p.default))) return [['default', `„${p.default}“ není mezi volbami`]];
+  if (typeof p.default !== 'string' || !opts.includes(p.default))
+    return [['default', `„${p.default}“ není mezi volbami`]];
   return [];
 }
 
@@ -97,7 +98,7 @@ function numberValue(p: ParamDef, raw: unknown, issues: FormulaIssue[], adj: Mea
   const from = given;
   let v = given;
   if (p.unit === 'ano/ne') v = v !== 0 ? 1 : 0;
-  if (p.step) v = Math.round(v / p.step) * p.step;
+  if (p.step) v = Number((Math.round(v / p.step) * p.step).toFixed(9)); // bez 0.30000000000000004
   if (p.unit === 'ks') v = Math.round(v);
   if (p.min !== undefined && v < p.min) v = p.min;
   if (p.max !== undefined && v > p.max) v = p.max;

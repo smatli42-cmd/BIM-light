@@ -66,12 +66,14 @@ class Parser {
       throw new FormulaError(`vzorec je příliš vnořený (nejvýš ${MAX_FORMULA_DEPTH} úrovní)`, this.peek());
     }
     let left = this.prefix();
+    let compared = false; // porovnání v této smyčce (závorka sem nepatří, ta je z prefix)
     for (let op = this.infix(); op && POWER[op] > rbp; op = this.infix()) {
       const t = this.next();
       const right = this.parse(op === '^' ? POWER[op] - 1 : POWER[op]);
-      if (POWER[op] === COMPARE && left.kind === 'bin' && POWER[left.op] === COMPARE) {
+      if (POWER[op] === COMPARE && compared) {
         throw new FormulaError('porovnání nelze řetězit – použijte „a“ (and)', t);
       }
+      compared = POWER[op] === COMPARE;
       left = { kind: 'bin', op, left, right, start: left.start, end: right.end };
     }
     this.depth--;
@@ -108,7 +110,7 @@ class Parser {
   }
 
   private call(t: Token, fn: string): FormulaNode {
-    const arity = ARITY[fn];
+    const arity = Object.hasOwn(ARITY, fn) ? ARITY[fn] : undefined;
     if (!arity) {
       throw new FormulaError(`neznámá funkce „${t.value}“${didYouMean(fn, FUNCTION_NAMES)}`, t);
     }
@@ -129,8 +131,19 @@ class Parser {
   finish(node: FormulaNode): FormulaNode {
     const t = this.peek();
     if (t.kind !== 'end') throw new FormulaError(`nečekané „${t.value}“ za koncem výrazu`, t);
+    if (treeDepth(node) > MAX_FORMULA_DEPTH) {
+      throw new FormulaError(`vzorec je příliš vnořený (nejvýš ${MAX_FORMULA_DEPTH} úrovní)`, node);
+    }
     return node;
   }
+}
+
+/** Hloubka stromu (návrh 5.2 bod 4); řetěz `1+1+…` je hluboký i bez závorek. */
+function treeDepth(node: FormulaNode): number {
+  if (node.kind === 'bin') return 1 + Math.max(treeDepth(node.left), treeDepth(node.right));
+  if (node.kind === 'neg' || node.kind === 'not') return 1 + treeDepth(node.arg);
+  if (node.kind === 'call') return 1 + Math.max(0, ...node.args.map(treeDepth));
+  return 1;
 }
 
 const CACHE_SIZE = 2000;

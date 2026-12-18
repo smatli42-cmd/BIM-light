@@ -49,6 +49,7 @@ describe(`${S} / 4.1 míry`, () => {
       { key: 'e', label: 'e', unit: 'ks', default: 2.5 },
       { key: 'f', label: 'f', unit: 'mm', default: 'kulatý', options: ['hranatý'] },
       { key: 'g', label: '', unit: 'm' as never, default: 1 },
+      { key: 'h', label: 'h', unit: 'mm', default: 5, options: ['5'] },
     ]);
     expect(bad.map((i) => i.path)).toEqual([
       'params[0].default',
@@ -60,6 +61,7 @@ describe(`${S} / 4.1 míry`, () => {
       'params[5].default',
       'params[6].label',
       'params[6].unit',
+      'params[7].default',
     ]);
     const many = Array.from({ length: MAX_PARAMS + 1 }, (_, i) => mm(`m${i}`, 1));
     expect(validateParams(many)[0]!.message).toBe('šablona má 61 měr, nejvýš 60');
@@ -77,6 +79,12 @@ describe(`${S} / 4.1 míry`, () => {
     ]);
     expect(resolveMeasures(STOLEK, { šířka: 1234 }).values.get('šířka')).toBe(1230);
     expect(r.issues).toEqual([]);
+  });
+
+  it(`${S} / 4.1: desetinný krok nehlásí úpravu hodnoty, která na kroku leží`, () => {
+    const r = resolveMeasures([mm('t', 0.2, 0, 1, 0.1)], { t: 0.3 });
+    expect(r.values.get('t')).toBe(0.3);
+    expect(r.adjusted).toEqual([]);
   });
 
   it(`${S} / 4.1: neznámá míra a neplatná volba v hodnotách se nahlásí s návrhem`, () => {

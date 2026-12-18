@@ -49,6 +49,9 @@ function arithmetic(op: string, a: number, b: number, node: FormulaNode): number
   }
 }
 
+/** Tolerance rovnosti čísel (`0.1 + 0.2 = 0.3` platí); v mm zanedbatelná. */
+const EPSILON = 1e-9;
+
 function binary(node: FormulaNode & { kind: 'bin' }, scope: FormulaScope): FormulaValue {
   const left = value(node.left, scope);
   if (node.op === 'and') return num(left, node.left) !== 0 && truth(node.right, scope) ? 1 : 0;
@@ -58,7 +61,8 @@ function binary(node: FormulaNode & { kind: 'bin' }, scope: FormulaScope): Formu
     if (typeof left !== typeof right) {
       throw new FormulaError('nelze porovnat číslo s textem', node);
     }
-    return (left === right) === (node.op === '=') ? 1 : 0;
+    const same = typeof left === 'number' ? Math.abs(left - (right as number)) <= EPSILON : left === right;
+    return same === (node.op === '=') ? 1 : 0;
   }
   return finite(arithmetic(node.op, num(left, node.left), num(right, node.right), node), node);
 }
@@ -73,7 +77,7 @@ function call(node: FormulaNode & { kind: 'call' }, scope: FormulaScope): Formul
     return truth(cond, scope) ? value(yes, scope) : value(no, scope);
   }
   const args = node.args.map((a) => num(value(a, scope), a));
-  const fn = FUNCTIONS[node.fn];
+  const fn = Object.hasOwn(FUNCTIONS, node.fn) ? FUNCTIONS[node.fn] : undefined;
   if (!fn) throw new FormulaError(`neznámá funkce „${node.fn}“`, node);
   try {
     return finite(fn(...args), node);

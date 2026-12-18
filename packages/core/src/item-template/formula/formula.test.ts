@@ -95,7 +95,7 @@ describe(`${S} / 5.2 chyby a limity`, () => {
   });
 
   it(`${S} / 10 PS1: vzorec delší než 500 znaků → chyba`, () => {
-    const ok = '1' + '+1'.repeat((MAX_FORMULA_LENGTH - 1) / 2 - 1);
+    const ok = 'min(' + Array(247).fill(1).join(',') + ')';
     expect(ok.length).toBeLessThanOrEqual(MAX_FORMULA_LENGTH);
     expect(typeof val(ok)).toBe('number');
     const long = '1'.repeat(MAX_FORMULA_LENGTH + 1);
@@ -106,6 +106,20 @@ describe(`${S} / 5.2 chyby a limity`, () => {
     const nest = (n: number) => '('.repeat(n) + '1' + ')'.repeat(n);
     expect(val(nest(MAX_FORMULA_DEPTH - 1))).toBe(1);
     expect(err(nest(MAX_FORMULA_DEPTH + 1)).message).toContain('příliš vnořený');
+    const chain = (n: number) => '1' + '+1'.repeat(n - 1);
+    expect(val(chain(MAX_FORMULA_DEPTH))).toBe(MAX_FORMULA_DEPTH);
+    expect(err(chain(MAX_FORMULA_DEPTH + 2)).message).toContain('příliš vnořený');
+  });
+
+  it(`${S} / 5.1: porovnání v závorce řetězením není`, () => {
+    expect(val('(1 < 2) = 1')).toBe(1);
+    expect(val('(3 > 0) <> (2 > 0)')).toBe(0);
+    expect(val('1 < 2 a 2 < 3')).toBe(1);
+  });
+
+  it(`${S} / 5.1: rovnost čísel s tolerancí (0.1 + 0.2 = 0.3)`, () => {
+    expect(val('0.1 + 0.2 = 0.3')).toBe(1);
+    expect(val('0.1 + 0.2 <> 0.3')).toBe(0);
   });
 
   it(`${S} / 5.2: syntaktické chyby česky s místem`, () => {
@@ -130,6 +144,9 @@ describe(`${S} / 5.2 chyby a limity`, () => {
     );
     expect(parseFormula('constructor')).toMatchObject({ kind: 'name' });
     expect(err('constructor').message).toBe('neznámá míra „constructor“');
+    for (const f of ['__proto__(1)', 'constructor(1)', 'toString(1)', 'hasOwnProperty(1)']) {
+      expect((parseFormula(f) as FormulaError).message).toContain('neznámá funkce');
+    }
   });
 
   it(`${S} / 5.2: strom v mezipaměti podle textu, číslo je vzorec`, () => {
