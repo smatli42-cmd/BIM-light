@@ -355,3 +355,23 @@ dotaz `cabinet.boardEdges`; šablony profilů `hrana-r3`, `sokl-tvarovany`.
   kolíků. Ve výpisu „police výsuvná“. `SCHEMA_VERSION` 122.
 - **Dělení přihrádky bez pevné police** = `cabinet.splitSpace › frontOnly` (existovalo, AI ho nenašla):
   popis příkazu teď říká, že tak vznikne zásuvka nad dvířky / otevřenou policí bez desky.
+
+### Rozhodl Code – mezery z druhého testu recepce (2026-12-18)
+
+- **Kolize skříň × skříň po tělesech dílců:** dvě skříně kolidují, jen když se protnou tělesa jejich dílců
+  (ne obalové kvádry); skříňka pod deskou stolu nebo pultu kolize není. Oprava = nejmenší posun ze čtyř
+  směrů, po kterém se dílce nedotýkají.
+- **Ohýbaná deska ve výpisu:** dekor a hrana podle jejího vlastního materiálu (jako rovný dílec), ne podle
+  korpusu.
+- **Značky řezů:** velikost dál podle měřítka (výška popisu × měřítko, základ 29). Překrývají-li se
+  písmena značek řezů skoro na jedné přímce, posune se ozdoba konce po přímce řezu ven a k řezu ji vede
+  tenká odkazová čára (jako v Revitu / Archicadu).
+- **Přesah horní desky pultu do strany:** `cabinet.addLedge › overhangStart / overhangEnd` (mm, výchozí 0)
+  prodlouží pás na začátku / konci po tečně; záporná hodnota pás zkrátí (ustoupí). Popis příkazu má slova
+  „recepční pult, horní deska pultu“.
+- **Zaoblená bočnice = obrys svislého dílce** (`cabinet.setBoardOutline`, x po hloubce, y po výšce); jádro to
+  umělo, chyběl jen popis pro AI.
+- **Radiátor a tiskárna** jsou šablony předmětů (knihovna volného nábytku, ne skříň): radiátor deskový =
+  zařizovací předmět IfcSpaceHeater.RADIATOR (odstup od stěny 40, spodek 150 mm), tiskárna kancelářská =
+  doplněk IfcCommunicationsAppliance.PRINTER (450 × 420 × 380). Do přihrádky skříně se nevkládají
+  (to jen spotřebiče s nikou); na výsuvnou polici ji AI postaví zadáním `elevation`.
