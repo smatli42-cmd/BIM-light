@@ -35,6 +35,12 @@ výpis kování. Formát dat `Cabinet.sliding` (SCHEMA 123 → 124), proto náhl
    uprostřed výšky křídla (vlastní položky grafiky *Osy kolejí posuvných dveří*, *Šipka posunu křídla*).
 7. 3D otevřená: křídla na přední koleji se odsunou doleva přes sousední zadní (o šířku − překryv).
 8. Nosná kolejnice nahoře (*carrier: top*, závěsný systém) mění jen texty kování, rozměry stejné.
+9. Pojezdy (připomínka uživatele 2026-12-18 „dveře fungují, jenom jim chybí pojezdy“): spodní kolejnice
+   v pásu 10 mm pod křídly a horní profil v pásu 30 mm nad nimi, přes šířku otvoru a v hloubce zóny kolejí;
+   tělesa kování `track:bottom` / `track:top` (3D, řez, pohled; nosná podle montáže, druhá vodicí). Pohled
+   a řez podle podrobnosti položkou „Pojezdy posuvných dveří“ (Studie bez nich, Projekt a jemná s nimi), 3D
+   vždy. Půdorys beze změny – osy kolejí ukazují koleje, kolejnice leží pod a nad rovinou řezu. Dotaz
+   `cabinet.parts` vrací `tracks`.
 
 ## A4 – stoly a doplňky (schváleno 2026-12-18, zapnuto)
 

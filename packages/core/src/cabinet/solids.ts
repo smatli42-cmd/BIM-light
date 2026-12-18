@@ -15,6 +15,7 @@ import { clipBoxByRoof } from './clip.ts';
 import { coverPieces, type CoverPiece } from './cover.ts';
 import { cabinetHandles } from './handles.ts';
 import { cabinetRails } from './rails.ts';
+import { slidingTracks } from './sliding-tracks.ts';
 import { boardBox, boxOutline, cabinetFrame } from './frame.ts';
 import { FITTING_PREFIX, fittingItems } from './fittings.ts';
 import { ACCESSORY_PREFIX, accessoryBox } from './accessories.ts';
@@ -131,12 +132,16 @@ function computeSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[
   ];
 }
 
-/** Tělesa kování: úchytky `handle:<čelo>`, šatní tyče `rail:<přihrádka>:<tyč>` (materiál zatím bez – šedá). */
+/**
+ * Tělesa kování: úchytky `handle:<čelo>`, šatní tyče `rail:<přihrádka>:<tyč>`, pojezdy posuvných dveří
+ * `track:bottom` / `track:top` (materiál zatím bez – šedá).
+ */
 function handleSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[] {
   const f = cabinetFrame(model, c);
   const items = [
     ...cabinetHandles(c).map((h) => ({ id: `handle:${h.frontId}`, box: h.box })),
     ...cabinetRails(c).map((r) => ({ id: r.id, box: r.box })),
+    ...slidingTracks(c).map((r) => ({ id: r.id, box: r.box })),
     // Kování na dílcích (E4b): každý kvádr položky zvlášť, klíč `fit:<id>:<položka>` (výběr v editoru).
     ...fittingItems(c).flatMap((it) =>
       it.boxes.map((box, j) => ({

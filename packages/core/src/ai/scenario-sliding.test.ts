@@ -1,6 +1,6 @@
 // AI scénář – posuvné dveře šatní skříně (STAV-nabytek-atyp „Posuvné dveře“, příklady 4 a 8): AI najde příkaz
 // v registru slovy „posuvné dveře“, nastaví tři zrcadlová křídla a ve výpisu kování jsou kolejnice, vozíky,
-// vodítka a rámy, žádné závěsy. Jen JSON voláními.
+// vodítka a rámy, žádné závěsy; dotaz cabinet.parts vrací i pojezdy (tracks). Jen JSON voláními.
 import { describe, expect, it } from 'vitest';
 import { AiSession } from '../ai-session/session.ts';
 import { sequentialIds } from '../ids/index.ts';
@@ -11,6 +11,7 @@ const P = 'STAV-nabytek-atyp / posuvné dveře';
 
 interface Kit {
   fittings: { name: string; kind: string; count: number }[];
+  tracks: { id: string; carrier: boolean; box: { dx: number; dy: number; dz: number } }[];
 }
 
 describe(`AI scénář: ${P}`, () => {
@@ -41,5 +42,10 @@ describe(`AI scénář: ${P}`, () => {
     expect(kit.fittings.find((f) => f.kind === 'track')?.name).toBe(
       'Kolejnice spodní nosná 2kolejná, délka 2364 mm',
     );
+    // Pojezdy jako tělesa (posuvné dveře 9): spodní nosná kolejnice a horní vodicí profil přes otvor.
+    expect(kit.tracks.map((t) => [t.id, t.carrier, t.box.dx, t.box.dz])).toEqual([
+      ['track:bottom', true, 2364, 10],
+      ['track:top', false, 2364, 30],
+    ]);
   });
 });

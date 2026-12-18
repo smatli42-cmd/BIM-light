@@ -469,6 +469,7 @@ Vyzkoušej ve scéně [Předsíň s policemi](ukazka:police).
 - **Kresba:** v půdorysu osy kolejí a šipky posunu místo oblouků otevírání, v pohledu vodorovná šipka na
   křídle. *Ukázat ve 3D otevřenou* přední křídla odsune přes zadní.
 - **Kování:** spodní nosná kolejnice a horní vodicí profil v délce skříně, vozík a vodítko (pár na křídlo).
+  Kolejnice i profil jsou vidět ve 3D, v řezu a v pohledu (ve Studii ne; položka *Pojezdy posuvných dveří*).
 - AI: příkaz *cabinet.setSliding* (`sliding: null` vrátí otvíravá dvířka).
 
 Vyzkoušej ve scéně [Posuvné dveře skříně](ukazka:posuvne-dvere).

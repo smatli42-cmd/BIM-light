@@ -138,7 +138,11 @@ const furnitureCuts = (
   cabs: ReturnType<typeof sectionCabinets>,
   items: ReturnType<typeof sectionItems>,
 ) => [
-  ...cabs.map(({ c }) => ({ elementId: c.id, cat: 'furniture', pieces: cabinetSectionCut(m, c, f, s) })),
+  ...cabs.map(({ c, g }) => ({
+    elementId: c.id,
+    cat: 'furniture',
+    pieces: cabinetSectionCut(m, c, f, s, g),
+  })),
   ...items.map(({ it }) => ({ elementId: it.id, cat: 'furniture', pieces: itemSectionCut(m, it, f, s) })),
   ...sectionWorktops(m, s).map(({ w }) => ({
     elementId: w.id,
@@ -188,7 +192,7 @@ export function sectionContent(
     ...els.slabs.flatMap(({ slab }) => seenRow('slab', slabProjection(m, slab, f, s.range))),
     ...els.roofs.flatMap(({ roof }) => merged('roof', roof.id, roofProjection(m, roof, f, s.range))),
     ...els.beams.flatMap(({ beam }) => merged('beam', beam.id, beamProjection(m, beam, f, s.range))),
-    ...cabs.flatMap(({ c }) => merged('furniture', c.id, cabinetSectionProjection(m, c, f, s))),
+    ...cabs.flatMap(({ c, g }) => merged('furniture', c.id, cabinetSectionProjection(m, c, f, s, g))),
     ...items.flatMap(({ it }) => merged('furniture', it.id, itemSectionProjection(m, it, f, s))),
     ...sectionWorktops(m, s).flatMap(({ w }) =>
       merged('furniture', w.id, worktopSectionProjection(m, w, f, s)),

@@ -40,8 +40,8 @@ function cabinets(model: Model, s: Section, f: SectionFrame, cut: Cut[], proj: P
     // Řez nábytkem tlustou čarou (STAV-interier 7): vypnutá položka = obrys řezu perem pohledu.
     const eff = g.item('cabinet.cutBold') ? g.effect : { ...g.effect, cutPen: g.effect.projectionPen };
     if (s.kind === 'section')
-      cut.push({ elementId: c.id, g: eff, pieces: cabinetSectionCut(model, c, f, s) });
-    for (const p of cabinetSectionProjection(model, c, f, s)) proj.push({ ...p, g });
+      cut.push({ elementId: c.id, g: eff, pieces: cabinetSectionCut(model, c, f, s, g) });
+    for (const p of cabinetSectionProjection(model, c, f, s, g)) proj.push({ ...p, g });
   }
   for (const { it, g } of sectionItems(model, s)) {
     if (s.kind === 'section')

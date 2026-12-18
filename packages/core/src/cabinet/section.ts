@@ -7,6 +7,7 @@ import { hingeEdges, isFront } from './roles.ts';
 import { tiltFront } from './front-grid.ts';
 import { slideArrow } from './draw-sliding.ts';
 import { isSlideWing, slideDir, wingIndex } from './sliding.ts';
+import { isTrackId } from './sliding-tracks.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
@@ -47,7 +48,9 @@ export function sectionCabinets(model: Model, s: Section): { c: Cabinet; g: Elem
  * Konvexní kusy po dílcích: dílec s výřezem (víc kusů) se kreslí jedním obrysem s otvorem, bez švů; ostatní
  * kusy (šikmina, vlysy a sklo dvířek) zůstávají zvlášť jako dřív.
  */
-function perBoard(model: Model, c: Cabinet): CabinetSolid[][] {
+function perBoard(model: Model, c: Cabinet, g?: ElementGraphics): CabinetSolid[][] {
+  // Pojezdy posuvných dveří podle podrobnosti (položka „Pojezdy posuvných dveří“; 3D je kreslí vždy).
+  const tracks = !g || !!g.item('cabinet.viewTrack');
   const holed = new Set(
     c.boards
       .filter((b) => (b.cutouts?.length || isShapedBoard(b)) && !frontStyleOf(model, c, b))
@@ -55,6 +58,7 @@ function perBoard(model: Model, c: Cabinet): CabinetSolid[][] {
   );
   const by = new Map<string, CabinetSolid[]>();
   for (const x of cabinetSolids(model, c)) {
+    if (!tracks && isTrackId(x.boardId)) continue;
     // Profilový dílec (A3b), ohýbaná deska a lamely (A3d): tětivy jednoho kusu jedním obrysem.
     const grouped = isProfilePartId(x.boardId) || isPathPartId(x.boardId);
     const k = holed.has(x.boardId) || grouped ? x.boardId : x.key;
@@ -64,13 +68,25 @@ function perBoard(model: Model, c: Cabinet): CabinetSolid[][] {
 }
 
 /** Řezané kusy dílců (jen řez; každý dílec zvlášť, kusy jednoho dílce sjednocené). */
-export function cabinetSectionCut(model: Model, c: Cabinet, f: SectionFrame, s: Section): CutPiece[] {
-  return perBoard(model, c).flatMap((g) => convexCut(c.id, g[0]?.materialId ?? '', g, f, s.range));
+export function cabinetSectionCut(
+  model: Model,
+  c: Cabinet,
+  f: SectionFrame,
+  s: Section,
+  g?: ElementGraphics,
+): CutPiece[] {
+  return perBoard(model, c, g).flatMap((g) => convexCut(c.id, g[0]?.materialId ?? '', g, f, s.range));
 }
 
 /** Pohledové plochy dílců; kusy jednoho dílce (otvor, výřez) sjednocené do jedné plochy s dírou. */
-export function cabinetSectionProjection(model: Model, c: Cabinet, f: SectionFrame, s: Section): Projected[] {
-  return perBoard(model, c).flatMap((g) => {
+export function cabinetSectionProjection(
+  model: Model,
+  c: Cabinet,
+  f: SectionFrame,
+  s: Section,
+  g?: ElementGraphics,
+): Projected[] {
+  return perBoard(model, c, g).flatMap((g) => {
     const ps = convexProjection(c.id, g, f, s.range);
     const [first, ...rest] = ps;
     if (!first || !rest.length || f.parts.length > 1) return ps;
