@@ -17,7 +17,7 @@ Návrh: `docs/navrh-jednotny-predmet.md`. Navazuje P2b vlastní šablony (`docs/
 |---|---|---|
 | J1 | uložení jako data (`Item.mount`, `followMounts`, `faceFrame`) | **schváleno 2026-12-18**, zapnuto natrvalo |
 | J2 | výřez z modelu (role dílu výřez, dřez a varná deska) | **schváleno 2026-12-18**, v náhledu `nahledy/predmet-j2` |
-| J3 | doplňky stolu jako předměty | rozpracováno |
+| J3 | doplňky stolu jako předměty | rozpracováno (akceptační list níže) |
 | J4 | funkce jako data (IFC, výkaz, elektro značka) | – |
 | J5 | úchytky z modelu | – |
 | J6 | do P2b PS2 | – |
@@ -125,6 +125,50 @@ Výchozí commit `369395bf`. Návrh: etapa J2, kap. 3.1, 4 ř. 2–3, Rozhodl Co
 
 - Uživatel: „všechno funguje“ → J2 schválena, Rozhodl Code J2 1–6 potvrzené. Do `main` zatím nejde (postup
   řady J výše).
+
+## J3 – akceptační list (testy `cabinet/atyp-a4-table.test.ts`, `item/table-accessories.test.ts`, scénář `ai/scenario-atyp-a4.test.ts`)
+
+Výchozí commit `835b25d9` (J1 + J2). Návrh: etapa J3, kap. 3.2, 3.4, 4 ř. 4, 5.2.
+
+1. Čtyři vestavěné šablony předmětů (druh doplněk) s rozměry z A4 RC 8: průchodka kabelů `grommet` ø 60,
+   výklopný blok zásuvek 3× 230 V + 2× USB `powerBlock` 420 × 130 × 100, zásuvka pod deskou `deskDrawer`
+   500 × 400 × 90, kabelový žlab `cableTray` 800 × 130 × 100. IFC: průchodka, zásuvka a žlab
+   `IfcDiscreteAccessory` (kování), blok `IfcOutlet.POWEROUTLET` (el. přístroj).
+2. `item.place` bez `mount` nad deskou stolu: průchodka a blok se položí na horní líc desky a vyříznou výřez
+   z dílu výřez modelu (kruh ø 60; obdélník 420 × 130 R5 přes celou tloušťku), víko bloku v líci desky;
+   zásuvka a žlab visí pod spodním lícem desky. Bez desky pod bodem = chyba příkazu. `mount.u, v` položí kus
+   na plochu bodem v soustavě plochy (klik v editoru stolu, AI „200 mm od levé hrany“).
+3. Výřez je v `board.cutouts` desky stolu se `source` = id kusu. Výřez, který by přesáhl plochu (průchodka na
+   hraně desky), je chyba příkazu `item.place` / `item.update` – platí i pro dřez na pracovní desce.
+4. Posun stolu posune doplňky i výřezy, změna výšky stolu je zvedne. Tah levé nebo přední hrany desky nechá
+   doplňky stát v půdorysu (jako A4). Zmenšení stolu, po kterém doplněk nebo jeho výřez vyjde z desky → kus
+   zůstane volně na místě s hláškou, výřez zmizí (J1 bod 5).
+5. Výpis kování stolu (`cabinet.parts`, výkaz atypů, panel Dílce) čte předměty-kování a el. přístroje uložené
+   na dílcích stolu; řádky jako dnes („Průchodka kabelů ø 60 mm“, „Výklopný blok zásuvek 3× 230 V + 2× USB
+   420 × 130 mm“, „Zásuvka pod deskou 500 × 400 mm“). Tiskárna na stole v kování není.
+6. Editor stolu: panel Stůl › Doplňky desky – tlačítko čeká na klik do desky v půdorysu editoru
+   (`item.place`), seznam ukazuje kusy na desce, × kus smaže (`item.delete`). Pohledy editoru doplňky kreslí.
+7. Zrušeno: `Cabinet.accessories`, `TableAccessory`, `cabinet/accessories.ts`, příkazy
+   `cabinet.addAccessory / updateAccessory / removeAccessory`, výřezy `acc-*`. `cabinet.table` vrací místo
+   doplňků `items` (kusy na desce stolu). `SCHEMA_VERSION` 126 beze změny (vývojová fáze).
+8. `item.list` vrací `cutouts` (všechny výřezy kusu, ne jen první). Ukázka `atyp-stoly` staví doplňky
+   předměty a vypadá jako dřív.
+
+## Rozhodl Code (k potvrzení) – J3
+
+1. Šuplík a žlab pod deskou: šablona nese `under` – bez `mount` (a s `mount face` bez `side`) visí na
+   spodním líci plochy, na které by stál (deska stolu, pracovní deska), ne na nejnižším dílci skříně.
+2. Kus na ploše leží celý výřezem v ploše (dřív A4 RC 6 „doplněk mimo desku = chyba“): výřez přes hranu je
+   chyba příkazu; tah kusu nebo zmenšení plochy, po kterém výřez přesáhne, kus uvolní s hláškou (J1 RC5).
+   Tělo kusu bez výřezu smí přes hranu přesahovat (lampa, tiskárna – rozhoduje střed jako v J1).
+3. Zmenšení stolu s doplňkem mimo desku už příkaz neodmítne (dřív A4 RC 6): doplněk zůstane volně s hláškou
+   – schválené J1 bod 5 má přednost před návrhem kap. 3.2 („mimo plochu = chyba“).
+4. Tah levé / přední hrany desky stolu posune počátek stolu; kusy na desce se přepočtou tak, aby stály
+   v půdorysu na místě (jako dřív doplňky A4 a hostované prvky v Revitu při protažení hostitele). Změna
+   šířky panelem / `cabinet.setTable` drží kus vůči rohu desky (návrh 3.2).
+5. Do kování atypu patří kusy s IFC kování (`IfcDiscreteAccessory`) a el. přístroj (`IfcOutlet`) uložené na
+   jeho dílcích; funkce jako data (J4) to později nahradí, název řádku = název šablony + rozměr.
+6. `mount.u, v, angle` (nepovinné) = střed a natočení kusu v soustavě plochy; s nimi není třeba `point`.
 
 ## Předávka J2
 
