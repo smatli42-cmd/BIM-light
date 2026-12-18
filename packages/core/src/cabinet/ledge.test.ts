@@ -42,3 +42,18 @@ it(`${P}: ukázka pult-2v – deska po oblouku čela je dílec téže skříně 
   expect(l!.outline!.bulges.filter((b) => b !== 0)).toHaveLength(2);
   expect(boardBox(l!).z + boardBox(l!).dz).toBe(1100);
 });
+
+it(`${P}: výška pod pracovní deskou – příkaz selže, deska se do korpusu nevloží`, () => {
+  const f = fixture();
+  const [id] = f.run('cabinet.create', {
+    storeyId: f.storeyId,
+    point: { x: 0, y: 0 },
+    ...{ width: 2000, height: 750, depth: 700 },
+  });
+  const c = f.model.cabinets?.[id as string] as Cabinet;
+  const top = [...c.boards].filter((b) => b.orientation === 'flat').sort((a, b) => b.z - a.z)[0]!;
+  const follow = { boardId: top.id, from: 0, to: 0 };
+  expect(() => f.run('cabinet.addLedge', { cabinetId: id, follow, height: 600 })).toThrow(
+    /nad pracovní deskou/,
+  );
+});

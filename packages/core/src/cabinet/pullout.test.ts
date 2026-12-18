@@ -40,3 +40,15 @@ it(`${P}: pullOuts 0 výsuvné police odebere; jeden krok příkazu`, () => {
   f.run('cabinet.setSpace', { cabinetId: id, path: [], pullOuts: 0 });
   expect(c().boards.some((b) => b.gen?.startsWith('pullout:'))).toBe(false);
 });
+
+it(`${P}: výsuvná police v mělké skříni se nevejde – příkaz selže nahlas, žádná police „-1“`, () => {
+  const f = fixture();
+  const [id] = f.run('cabinet.create', {
+    storeyId: f.storeyId,
+    point: { x: 0, y: 0 },
+    ...{ width: 600, height: 720, depth: 250, shelves: 1, doors: 0 },
+  });
+  expect(() => f.run('cabinet.setSpace', { cabinetId: id, path: [], pullOuts: 1 })).toThrow(/výsuvná police/);
+  const c = f.model.cabinets?.[id as string] as Cabinet;
+  expect(c.boards.every((b) => !b.gen?.includes(':-'))).toBe(true);
+});

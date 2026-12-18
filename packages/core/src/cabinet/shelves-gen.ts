@@ -13,28 +13,40 @@ const key = (path: readonly number[]) => path.join('.') || 'r';
 /** Výsuvná police (generovaná `pullout:`). */
 export const isPullout = (b: { readonly gen?: string | undefined }) => !!b.gen?.startsWith('pullout:');
 
-export function shelves(
-  ctx: Ctx,
-  path: readonly number[],
-  r: GridRect,
-  sp: Pick<CabinetSpace, 'shelves' | 'pullOuts' | 'front' | 'overlay'>,
-): Gen[] {
-  const { t, D } = ctx;
-  const pull = sp.pullOuts ?? 0;
+type ShelfSpace = Pick<CabinetSpace, 'shelves' | 'pullOuts' | 'front' | 'overlay'>;
+
+/** Hloubka police: za vloženým čelem ustoupí o tloušťku čela (čelo stojí v otvoru korpusu). */
+function shelfDepth({ t, D, ...ctx }: Ctx, sp: ShelfSpace) {
+  const inset = sp.front !== 'none' && overlayOf(sp) === 'inset';
+  const y0 = ctx.y0 + (inset ? t(sp.front === 'filler' ? 'filler' : 'door') : 0);
+  return { y0, width: D - t('back') - y0 - SHELF_SETBACK };
+}
+
+/** Délka výsuvu výsuvné police (po 50, nejvýš 650). */
+const pullRun = (width: number) => Math.min(MAX_RUNNER, Math.floor(width / RUNNER_STEP) * RUNNER_STEP);
+
+/** Proč se výsuvná police do přihrádky nevejde (spacesProblem); null = vejde nebo žádná není. */
+export function pulloutProblem(ctx: Ctx, r: GridRect, sp: ShelfSpace): string | null {
+  if (!sp.pullOuts) return null;
+  if (r.x1 - r.x0 - 2 * RUNNER < 100) return 'výsuvná police se do šířky nevejde';
+  if (pullRun(shelfDepth(ctx, sp).width) < MIN_RUNNER)
+    return `výsuvná police se do hloubky nevejde (výsuv aspoň ${MIN_RUNNER} mm)`;
+  return null;
+}
+
+export function shelves(ctx: Ctx, path: readonly number[], r: GridRect, sp: ShelfSpace): Gen[] {
+  // Nevejde-li se výsuvná police, hlásí to spacesProblem (příkaz selže); tady se jen vynechá.
+  const pull = pulloutProblem(ctx, r, sp) ? 0 : (sp.pullOuts ?? 0);
   const n = sp.shelves + pull;
-  // Za vloženým čelem police ustoupí o tloušťku čela (čelo stojí v otvoru korpusu).
-  const y0 =
-    ctx.y0 +
-    (sp.front !== 'none' && overlayOf(sp) === 'inset' ? t(sp.front === 'filler' ? 'filler' : 'door') : 0);
-  const st = t('shelfAdjustable');
+  const { y0, width } = shelfDepth(ctx, sp);
+  const st = ctx.t('shelfAdjustable');
   const gap = (r.z1 - r.z0 - n * st) / (n + 1);
   if (n <= 0 || gap <= 0) return [];
-  const width = D - t('back') - y0 - SHELF_SETBACK;
-  const run = Math.min(MAX_RUNNER, Math.floor(width / RUNNER_STEP) * RUNNER_STEP);
+  const run = pullRun(width);
   return Array.from({ length: n }, (_, i) => {
     const z = r.z0 + gap * (i + 1) + st * i;
     const common = { role: 'shelfAdjustable' as const, orientation: 'flat' as const, z, thickness: st };
-    if (i < pull && run >= MIN_RUNNER)
+    if (i < pull)
       return {
         ...common,
         name: `výsuvná police ${i + 1}`,

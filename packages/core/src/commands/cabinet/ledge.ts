@@ -72,6 +72,12 @@ export const cabinetAddLedge = defineCommand<LedgeIn>({
     const { height = 1100, depth = 300, overhang = 50, thickness = 25 } = p;
     const edge = followPath(c, { ...p.follow, offset: 0 });
     if (!edge) fail('invalid', 'follow: dílec není plochá deska nebo hrany neexistují (cabinet.boardEdges)');
+    const work = c.boards.find((b) => b.id === p.follow.boardId);
+    if (work && height - thickness < work.z + work.thickness)
+      fail(
+        'invalid',
+        `height ${height}: návštěvnická deska musí ležet nad pracovní deskou (${work.z + work.thickness})`,
+      );
     const contour = bandContour(offsetBulgePath(edge, -overhang), offsetBulgePath(edge, depth - overhang));
     const base: Board = {
       id: nextBoardId(c.boards),

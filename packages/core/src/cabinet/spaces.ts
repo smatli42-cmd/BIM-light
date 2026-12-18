@@ -13,7 +13,7 @@ import { hasFront, type FrontNode } from './front-grid.ts';
 import { faceFronts, faceInside } from './front-inside.ts';
 import { roleThickness } from './roles.ts';
 import { frontRect, fronts, innerRect } from './fronts.ts';
-import { shelves } from './shelves-gen.ts';
+import { pulloutProblem, shelves } from './shelves-gen.ts';
 import { toAxis } from './grid-axis.ts';
 
 export { innerRect };
@@ -129,6 +129,9 @@ export function spacesProblem(p: CorpusParams, spaces: SpaceNode, roles: Roles):
   const noBox = layoutSpaces(p, spaces, t).panels.find(
     (x) => x.panel.front === 'drawers' && drawerBoxProblem(ctx, x.rect, x.panel),
   );
+  const pulls = layoutSpaces(p, spaces, t).panels.find((x) => pulloutProblem(ctx, x.rect, x.panel));
+  if (pulls && !small)
+    return `Přihrádka ${pulls.path.map((i) => i + 1).join('.') || '1'}: ${pulloutProblem(ctx, pulls.rect, pulls.panel)}`;
   if (noBox && !small)
     return `Přihrádka ${noBox.path.map((i) => i + 1).join('.') || '1'}: ${drawerBoxProblem(ctx, noBox.rect, noBox.panel)}`;
   if (drawers && !small)
