@@ -7,6 +7,7 @@ import { frontCellOf } from './front-grid.ts';
 import { cabinetRails } from './rails.ts';
 import { boardBox, type LocalBox } from './frame.ts';
 import { fittingRows, type FittingKind } from './fittings.ts';
+import { frontHardware } from './front-hardware.ts';
 import { frontStyleOf } from './front-style.ts';
 import { hingeCount } from './glazing.ts';
 import type { Model } from '../model/types.ts';
@@ -128,7 +129,7 @@ export function cabinetHandles(c: Cabinet): CabinetHandle[] {
 
 export interface FittingRow {
   readonly name: string;
-  readonly kind: CabinetHandleKind | FittingKind | 'rail' | 'railPullout' | 'glassHinge';
+  readonly kind: CabinetHandleKind | FittingKind | 'rail' | 'railPullout' | 'glassHinge' | 'hinge' | 'runner';
   readonly length: number;
   readonly count: number;
 }
@@ -173,5 +174,7 @@ export function cabinetFittings(c: Cabinet, model?: Model): FittingRow[] {
   );
   if (glassHinges)
     rows.set('glassHinge', { name: 'Závěs na sklo', kind: 'glassHinge', length: 0, count: glassHinges });
+  // Závěsy dvířek a výsuvy zásuvek (test pult recepce přes MCP).
+  for (const h of frontHardware(c, model)) rows.set(`hw|${h.kind}|${h.length}`, h);
   return [...rows.values()];
 }
