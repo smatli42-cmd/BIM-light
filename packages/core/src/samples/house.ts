@@ -3,6 +3,7 @@
 // 2.NP nová nástavba; oblouková příčka, otvory, kóty celé stěny a značky typů. Jen příkazy z registru.
 import { wallNear } from '../cabinet/place.ts';
 import { houseAtyp } from './scenes-atyp-a2.ts';
+import { officeDesk } from './scenes-atyp-a4.ts';
 import { houseDormer } from './house-dormer.ts';
 import { houseStair, houseStairDrawing } from './house-stair.ts';
 import { vec } from '../geometry/index.ts';
@@ -239,9 +240,15 @@ export const HOUSE: Sample = {
       purpose: 'furniture',
       name: 'Řez skříní A1',
     });
-    houseAtyp(c);
+    houseAtypAll(c);
   },
 };
+
+/** Atyp A1–A2 ve skříni A1 a pracovní stůl na míru A4 – na konci receptu, ať id ostatních stojí. */
+function houseAtypAll(c: SampleContext) {
+  houseAtyp(c);
+  officeDesk(c, vec(1200, 1200), 'S1');
+}
 
 /** Kuchyňská linka (E4e): tři spodní skříňky u horní obvodové zdi kuchyně a pracovní deska přes ně. */
 function houseKitchen(c: SampleContext) {
