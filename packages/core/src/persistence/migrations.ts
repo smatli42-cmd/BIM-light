@@ -348,6 +348,8 @@ const STEPS: Migrations = {
   122: (data) => data,
   // 123 → 124 (vývojová fáze, bez převodu): posuvné dveře skříně – volitelné `Cabinet.sliding`.
   123: (data) => data,
+  // 124 → 125 (vývojová fáze, bez převodu): jednotný předmět J1 – `Item.mount` místo `Item.host`.
+  124: (data) => data,
 };
 
 /**
