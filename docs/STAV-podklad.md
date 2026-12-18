@@ -16,7 +16,8 @@ PM1 čtení listu v mostu · PM2 měřítko a kóty · PM3 obrysy, fakta, odkaz 
 postup AI, eval · PM5 třetí pokus pult recepce (jen lokálně) · PM6 import jako podklad (volitelné, později).
 PM1 hotovo (2026-12-18): `pdf_open`, `pdf_query`, `pdf_render` v mostu (bez přepínače, RC 12), rozbor
 v jádře `ref-sheet/`. PM2 hotovo (2026-12-18): `pdf_dims`, měřítko u oblastí v `pdf_open`, rámec `frame`
-v `pdf_query`, oblasti listu (popisky, značky, titul listu), čárkovaný oblouk. Další: PM3 (obrysy, `$sheet`).
+v `pdf_query`, oblasti listu (popisky, značky, titul listu), čárkovaný oblouk. PM3 hotovo (2026-12-18): `pdf_outlines`, `pdf_facts` a odkaz `$sheet` v libovolném příkazu
+mostu (testy `packages/mcp/src/pdf/pm3.test.ts`, jádro `ref-sheet/outlines.test.ts`). Další: PM4.
 
 ### PM1 – akceptační list (testy `packages/mcp/src/pdf/tools.test.ts`, `read.test.ts`, jádro `ref-sheet/*.test.ts`)
 
@@ -79,6 +80,23 @@ v `pdf_query`, oblasti listu (popisky, značky, titul listu), čárkovaný oblou
     nejméně 3, pravidelné čárky a mezery jako u čárkované čáry a volné vnitřní konce → jeden oblouk
     s čárkováním; zpráva čištění `dashedArcs`, `dashArcPieces`.
 26. Pokyny AI a popis nástrojů zatím `pdf_compare` nezmiňují – přibude v PM4 i s pokynem.
+
+## Rozhodl Code (PM3, 2026-12-18)
+
+27. Obrysy se skládají z čar, oblouků a křivek oblasti kromě hladin s rolí razítko, kóty, text, šrafy,
+    elektro a osy a kromě čárkovaných čar (zadané `layers` filtr nahradí); úsečky se rozdělí v průsečících
+    a T-stycích (tolerance 0,05 mm papíru) a z rovinného grafu se vezmou nejmenší uzavřené plochy.
+28. Obrysy oblasti jsou číslované 1…n podle plochy sestupně; otvor = vnější hranice jiné skupiny čar uvnitř
+    obrysu; obrys je zjednodušený (navazující rovné úseky a oblouky jedné kružnice spojené) a začíná
+    vrcholem s nejmenším x, pak y. `at` vybere nejmenší obrys, který bod obsahuje (ne v otvoru).
+29. `pdf_facts`: tloušťky = dvojice rovnoběžek do 100 mm skutečných, skupiny po 0,5 mm (nad 3 000 čar se
+    nehledají); řada = nejméně 3 shodné obrysy (plocha do 2 %) s roztečí; legenda = texty po řádcích podle
+    účaří; vazba pohled ↔ půdorys = shoda šířky kresby (do 1 %, nejméně 5 mm) v ose x nebo y, řez ↔ půdorys
+    = písmeno z nadpisu řezu („REZ A-A“) jako značka nebo samostatný text v oblasti.
+30. Odkaz `{ "$sheet": {sheet, region, outline | at, frame} }` nahradí most v argumentech kteréhokoli
+    nástroje před spuštěním (soubory skříně se neměnily); výchozí měřítko = měřítko oblasti z kót, výchozí
+    počátek = levý dolní roh obrysu (deska tak zůstane na místě). Chybný odkaz = chyba `sheet-ref`
+    s rozsahem čísel a příkaz se nespustí; úspěch přidá do odpovědi `resolved`.
 
 ## Otázky
 

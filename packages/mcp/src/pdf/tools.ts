@@ -1,4 +1,5 @@
-// Nástroje čtení výkresu PDF (navrh-pdf-podklad 5, PM1–PM2): pdf_open, pdf_query, pdf_dims, pdf_render. Jen čtou –
+// Nástroje čtení výkresu PDF (navrh-pdf-podklad 5, PM1–PM3): pdf_open, pdf_query, pdf_dims, pdf_render,
+// pdf_outlines, pdf_facts. Jen čtou –
 // model ani soubor nemění; běží v mostu (pdf.js je knihovna pro Node), čištění a oblasti počítá jádro
 // (ref-sheet). Bez přepínače ?flags= – jsou to nástroje mostu, ne funkce programu (Rozhodl Code 12).
 import {
@@ -14,6 +15,8 @@ import {
 import { FileError } from '../files.ts';
 import { error, text, type McpResult } from '../result.ts';
 import { dimsTool, regionArg } from './dims-tool.ts';
+import { factsTool } from './facts-tool.ts';
+import { outlinesTool } from './outlines-tool.ts';
 import { renderRegion } from './render.ts';
 import { Sheets, type OpenSheet } from './sheets.ts';
 
@@ -35,6 +38,8 @@ export async function pdfTool(
       );
     if (name === 'pdf.query') return query(s, args);
     if (name === 'pdf.dims') return dimsTool(s, args);
+    if (name === 'pdf.outlines') return outlinesTool(s, args);
+    if (name === 'pdf.facts') return factsTool(s, args);
     if (name === 'pdf.render') return await render(s, args);
     return error('unknown-tool', `Nástroj ${name} neexistuje`);
   } catch (e) {

@@ -101,6 +101,10 @@ nová verze – [Převzít nastavení](napoveda:prevzit-nastaveni)).
 - **Mimo schodiště:** `command_find` bez dotazu ukáže oblasti (wall, slab, storey, room…) s počty, s dotazem
   („posun stěny“) příkazy a jejich zkrácené parametry; `command_run {name, args}` příkaz spustí. Soubor `.bim`
   AI nikdy nepřepisuje jako text – každá změna jde přes příkazy programu.
+- **Tvar z výkresu PDF:** napiš „postav desku podle D:/podklady/pult.pdf“. AI výkres otevře (`pdf_open`),
+  najde uzavřené obrysy (`pdf_outlines` – body a oblouky přepočtené měřítkem) a fakta (`pdf_facts` – tloušťky,
+  řady lamel s roztečí, legendu, který pohled patří ke kterému půdorysu). Obrys předá příkazu odkazem
+  `{ "$sheet": … }`, takže čísla nepřepisuje ručně; v odpovědi uvidí, který obrys použila (`resolved`).
 
 ## Přenos schodiště do jiného projektu
 

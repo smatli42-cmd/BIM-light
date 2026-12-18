@@ -44,3 +44,23 @@ export {
   type RefScaleCandidate,
 } from './scale.ts';
 export { sheetDims, dimReport, type RefScaleReport, type RefDimOut } from './dim-report.ts';
+export {
+  findOutlines,
+  outlineAt,
+  outlineItems,
+  insidePoly,
+  OUTLINE_SKIP_ROLES,
+  type RefOutline,
+  type RefOutlineOptions,
+  type RefRing,
+} from './outlines.ts';
+export { outlineOut, outlineContour, frameRing, type RefContour } from './outline-out.ts';
+export {
+  findParallels,
+  findRows,
+  FACTS_MAX_LINES,
+  PARALLEL_MAX,
+  type RefParallel,
+  type RefRow,
+} from './facts.ts';
+export { legendRows, regionLinks, titleCode, type RefLink } from './facts-links.ts';

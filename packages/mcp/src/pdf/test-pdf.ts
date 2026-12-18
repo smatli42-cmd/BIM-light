@@ -73,7 +73,7 @@ export const PULT_LAYERS = [
   'POHLEDY',
 ];
 
-function planShapes(): Shape[] {
+export function planShapes(): Shape[] {
   const outline: PathOp[] = [
     ...poly([30, 180], [110, 180]),
     ...arcOps([110, 220], 40, -90, 0),
@@ -121,7 +121,7 @@ function sectionShapes(): Shape[] {
   ];
 }
 
-function titleShapes(): Shape[] {
+export function titleShapes(): Shape[] {
   const t = (str: string, y: number): Shape => ({
     layer: 'RAZITKO',
     color: '#000000',

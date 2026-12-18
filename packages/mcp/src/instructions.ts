@@ -41,4 +41,8 @@ export const INSTRUCTIONS = [
   'oblouky a texty (region, layers, colors, kinds); pdf_render ukáže výřez (highlight = id). Stav rovnou a',
   'tabulku „co jsem přečetl“ (měřítko, rozměry, oblouky, díly) ukaž s výsledkem; ptej se jen na nejasné:',
   'kóta nesouhlasí, chybí pohled, nečitelný text.',
+  'Tvar z výkresu: pdf_outlines {region, at | id} vrátí uzavřené obrysy (body, bulges, oblouky R); pdf_facts',
+  'najde tloušťky (rovnoběžky), řady (lamely: počet, rozteč), legendu a vazby pohled ↔ půdorys ↔ řez. Obrys',
+  'do příkazu dej odkazem: contour = { "$sheet": {sheet, region, outline | at, frame} } – most ho nahradí body',
+  'a v odpovědi vrátí resolved.',
 ].join(' ');
