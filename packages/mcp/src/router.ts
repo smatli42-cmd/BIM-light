@@ -4,6 +4,7 @@
 // stav programu; project_open s cestou přepne zpět na soubor; project_save v programu jen poradí (RC 4).
 import { error, TEMPLATE_TOOL_NAMES, type Bridge, type McpResult, type McpTool } from './bridge.ts';
 import type { LivePages } from './live-pages.ts';
+import { PDF_TOOL_NAMES } from './pdf/tools.ts';
 import { LIVE_WARNING, reloadPages, withField } from './live-reload.ts';
 import { STANDARDS_TOOL_NAMES, type CoreCall } from './standards-tools.ts';
 
@@ -48,6 +49,8 @@ export class Router {
   async callTool(mcpName: string, args: Record<string, unknown> = {}): Promise<McpResult> {
     const t = this.bridge.tool(mcpName);
     if (!t) return this.bridge.callTool(mcpName, args);
+    // Výkres PDF čte most sám, ať je připojený program, nebo soubor (navrh-pdf-podklad 5).
+    if (PDF_TOOL_NAMES.has(t.name)) return this.bridge.pdfTool(t.name, args);
     // Nástroj programu otevře port mostu naživo (jen okno, které program potřebuje, drží port).
     if (t.name.startsWith('app.')) await this.live?.open();
     if (t.name === 'app.list') return text(this.listing());

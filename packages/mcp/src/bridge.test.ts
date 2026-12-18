@@ -54,7 +54,8 @@ describe(`${P}: seznam nástrojů`, () => {
     // 42: command_find, command_run (celý registr, 2026-12-09).
     // 43: app_editor (přepnutí editorů typu okna, připomínka uživatele 2026-12-10).
     // 44: app_osnap (nastavení úchopů F3, standard ručního kreslení 2.19).
-    expect(tools.length).toBeLessThanOrEqual(44);
+    // 47: pdf_open, pdf_query, pdf_render (čtení výkresu PDF, navrh-pdf-podklad PM1).
+    expect(tools.length).toBeLessThanOrEqual(47);
     for (const t of tools) {
       expect(t.name).toMatch(/^[a-zA-Z0-9_-]{1,64}$/);
       expect(t.inputSchema['type']).toBe('object');

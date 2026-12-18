@@ -17,6 +17,8 @@ import {
 } from '@bim-light/core';
 import { baseName, checkNewPath, FileError, openProject, saveTarget, writeProject } from './files.ts';
 import { imageReply } from './image-file.ts';
+import { PDF_TOOL_NAMES, PDF_TOOLS, pdfTool } from './pdf/tools.ts';
+import { Sheets } from './pdf/sheets.ts';
 import { PROJECT_TOOLS } from './project-tools.ts';
 import { CLIP_CORE_TOOLS, CLIP_TOOLS, clipPaste, clipSave } from './clip-tools.ts';
 import { error, text, type McpResult } from './result.ts';
@@ -69,6 +71,8 @@ export class Bridge {
   /** Jméno MCP → jméno v registru / sezení. */
   private readonly byMcp = new Map<string, ToolDescription>();
   private readonly known: Set<string>;
+  /** Otevřené listy PDF (pdf_open); s projektem nesouvisí. */
+  private readonly sheets = new Sheets();
 
   constructor() {
     const tools = [
@@ -77,6 +81,7 @@ export class Bridge {
       ...STANDARDS_TOOLS,
       ...CLIP_TOOLS,
       ...LIVE_TOOLS,
+      ...PDF_TOOLS,
       ...aiTools(),
     ];
     for (const t of tools) this.byMcp.set(toToolName(t.name), t);
@@ -126,8 +131,8 @@ export class Bridge {
       if (e instanceof FileError) return error('file', e.message);
       throw e;
     }
-    if (TEMPLATE_TOOL_NAMES.has(t.name) || STANDARDS_TOOL_NAMES.has(t.name))
-      return error('async', `${mcpName} běží přes Router (templateTool, standardsTool)`);
+    if (TEMPLATE_TOOL_NAMES.has(t.name) || STANDARDS_TOOL_NAMES.has(t.name) || PDF_TOOL_NAMES.has(t.name))
+      return error('async', `${mcpName} běží přes Router (templateTool, standardsTool, pdfTool)`);
     if (t.name.startsWith('app.'))
       return error('no-app', 'Žádná stránka BIM-light není připojená (app_list)');
     if (!this.session)
@@ -178,6 +183,11 @@ export class Bridge {
     const run: CoreCall = call ?? ((n, a) => Promise.resolve((session as AiSession).call(n, a)));
     const r = await standardsTool(name, args, run);
     return r.ok ? { content: [text(r.data)] } : error(r.code, r.message);
+  }
+
+  /** Čtení výkresu PDF (pdf_open, pdf_query, pdf_render) – stejně v souboru i v programu. */
+  pdfTool(name: string, args: Record<string, unknown>): Promise<McpResult> {
+    return pdfTool(this.sheets, name, args);
   }
 
   /** Nástroje šablon (template_list, template_saveAs, project_newFromTemplate). */
