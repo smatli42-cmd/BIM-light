@@ -110,6 +110,34 @@ describe('výkres atypu – pohledy', () => {
   });
 });
 
+describe('výkres atypu – rovina pohledu A', () => {
+  it('pruzkum pult recepce 5: zeď 650 před čelem – rovina pohledu A před lícem zdi, ne ve zdi', () => {
+    const f = fixture();
+    f.line(vec(-1000, -500), vec(2000, -500));
+    const [id] = f.run('cabinet.create', {
+      storeyId: f.storeyId,
+      point: vec(0, 300),
+      width: 800,
+      height: 900,
+      depth: 500,
+    });
+    f.run('cabinet.createDrawingViews', { cabinetId: id });
+    const a = f.model.sections[(f.model.cabinets?.[id as string] as Cabinet).drawing!.frontId!]!;
+    const y = a.points[0]!.y;
+    expect(a.points[1]!.y).toBe(y);
+    expect(y).toBeGreaterThan(-350);
+    expect(y).toBeLessThan(300);
+    expect(a.depth).toBeGreaterThan(300 - y + 500);
+  });
+
+  it('pruzkum pult recepce 5: bez zdi před čelem zůstává rovina 900 před čelem', () => {
+    const { f, id, c } = setup();
+    f.run('cabinet.createDrawingViews', { cabinetId: id });
+    const a = f.model.sections[c().drawing!.frontId!]!;
+    expect(a.points[0]!.y).toBe(300 - 900);
+  });
+});
+
 describe('výkres atypu – řetězové kóty (volba pohledu)', () => {
   const dims = (f: ReturnType<typeof setup>['f'], c: Cabinet, sid: string) => {
     const s = f.model.sections[sid]!;

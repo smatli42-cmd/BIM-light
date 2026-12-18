@@ -7,7 +7,10 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { SectionRange } from '../section/types.ts';
 import { sectionFrame, toFrame } from '../section/frame.ts';
-import { cabinetBox, cabinetFrame, toPlan } from './frame.ts';
+import { dot, sub } from '../geometry/index.ts';
+import { area, clipConvex, wallPlan } from '../stair/clash-geom.ts';
+import { allWalls } from '../wall/queries.ts';
+import { boxOutline, cabinetBox, cabinetFrame, toPlan } from './frame.ts';
 import type { Cabinet } from './types.ts';
 
 export const ATYP_SCALE = 25;
@@ -62,14 +65,31 @@ export interface AtypShape {
   readonly range: SectionRange;
 }
 
+/** Odstup roviny A od čela: AHEAD, ale stojí-li před čelem blíž zeď, rovina zůstane před jejím lícem
+ *  (100 mm, u úzké mezery v polovině) – jinak by řez vedl zdí a zbytek zdi zakryl skříň (pult recepce 5). */
+function frontAhead(m: Model, c: Cabinet): number {
+  const f = cabinetFrame(m, c);
+  const k = cabinetBox(c);
+  const strip = boxOutline(f, { ...k, y: k.y - AHEAD, dy: AHEAD });
+  let gap = Infinity;
+  for (const w of allWalls(m)) {
+    if (w.storeyId !== c.storeyId) continue;
+    const inter = clipConvex(wallPlan(m, w).outline, strip);
+    if (inter.length < 3 || area(inter) < 1) continue;
+    for (const p of inter) gap = Math.min(gap, k.y - dot(sub(p, f.origin), f.ey));
+  }
+  return gap > AHEAD ? AHEAD : Math.max(gap / 2, gap - 100);
+}
+
 /** Pohled A: rovina před čelem, díváme se na čelo; hloubka až za záda ke stěně. */
 export function atypFrontShape(m: Model, c: Cabinet): AtypShape {
   const f = cabinetFrame(m, c);
   const k = cabinetBox(c);
+  const ahead = frontAhead(m, c);
   return {
-    start: toPlan(f, k.x - ATYP_MARGIN, k.y - AHEAD),
-    end: toPlan(f, k.x + k.dx + ATYP_MARGIN, k.y - AHEAD),
-    depth: AHEAD + k.dy + ATYP_MARGIN,
+    start: toPlan(f, k.x - ATYP_MARGIN, k.y - ahead),
+    end: toPlan(f, k.x + k.dx + ATYP_MARGIN, k.y - ahead),
+    depth: ahead + k.dy + ATYP_MARGIN,
     direction: 'left',
     range: rangeOf(m, c),
   };
