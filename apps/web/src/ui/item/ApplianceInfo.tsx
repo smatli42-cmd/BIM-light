@@ -7,6 +7,7 @@ import {
   APPLIANCE_FRONTS,
   allApplianceFacts,
   CONNECTION_NAMES,
+  slotOf,
   type ApplianceConnection,
   type Item,
   type ItemType,
@@ -32,11 +33,11 @@ export function ApplianceFactsSection({ s, it }: { s: Session; it: Item }) {
         Skříň: {f.cabinet || 'stojí volně'}
       </div>
       {f.nicheMessage && <p data-testid="appliance-niche-message">⚠{f.nicheMessage}</p>}
-      {it.host && (
+      {slotOf(it) && (
         <button
           data-testid="appliance-free"
           title="Spotřebič zůstane stát na místě, ale přestane jít s přihrádkou"
-          onClick={() => s.run('item.update', { itemId: it.id, host: null })}
+          onClick={() => s.run('item.update', { itemId: it.id, mount: { kind: 'free' } })}
         >
           Uvolnit z přihrádky
         </button>

@@ -15,7 +15,7 @@ async function selectOven(page: Page) {
     const a = (it.rotation * Math.PI) / 180;
     // Střed trouby: od zadní hrany půl hloubky ve směru čela.
     const c = { x: it.point.x + Math.sin(a) * 285, y: it.point.y - Math.cos(a) * 285 };
-    return { id: it.id, cabinetId: it.host!.cabinetId, at: window.__bim!.toPage(c.x, c.y) };
+    return { id: it.id, cabinetId: (it.mount as { cabinetId: string }).cabinetId, at: window.__bim!.toPage(c.x, c.y) };
   });
   await page.mouse.move(oven.at.x, oven.at.y);
   await page.keyboard.press('Tab');
@@ -60,7 +60,7 @@ test('STAV-nabytek-spotrebice P1, P2: Duplikovat typ dá kusu T2; mikrovlnka kli
     page.evaluate(() => {
       const m = window.__bim!.model();
       const it = Object.values(m.items).find((x) => m.itemTypes[x.typeId]?.source.template === 'microwave');
-      return it?.host ? it.host.path : null;
+      return it?.mount?.kind === 'slot' ? it.mount.path : null;
     });
   await expect.poll(hosted).toEqual([]);
 });

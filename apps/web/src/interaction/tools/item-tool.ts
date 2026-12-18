@@ -1,20 +1,26 @@
 // Nástroj Předmět (volný nábytek P1): kurzor ukazuje obrys předmětu podle šablony a typu z info boxu, bod =
 // střed zadní hrany (záda ke stěně, čelo do místnosti), natočení z info boxu. Klik vloží kus příkazem
 // item.place (typ šablony se použije, nebo založí). Spotřebič s nikou kliknutý do skříňky (přepínač
-// spotrebice) jde do přihrádky, kterou vybere jádro; náhled ukáže kterou (spočítá se jednou na skříňku).
+// spotrebice) jde do přihrádky, kterou vybere jádro; náhled ukáže kterou (spočítá se jednou na skříňku). S přepínačem
+// predmet (navrh-jednotny-predmet J1) kus kliknutý nad pracovní desku nebo stůl dostane uložení na ploše.
 import {
   cabinetsAt,
+  faceUnder,
   fullParams,
   itemFrame,
   itemOutline,
   itemToPlan,
+  mountHostName,
   nicheProblem,
+  slotOf,
   spaceLabel,
   templateOf,
+  type FaceHost,
   type Item,
   type Model,
   type Vec2,
 } from '@bim-light/core';
+import { flag } from '../../flags.ts';
 import { itemDefaults } from '../../session/item-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
@@ -55,16 +61,28 @@ export class ItemTool implements Tool {
     return niche ? cabinetsAt(this.s.model, this.s.view, at)[0] : undefined;
   }
 
+  /** Plocha pod středem kusu (přepínač predmet): pracovní deska, deska stolu, horní dílec skříně. */
+  private faceAt(at: Vec2): FaceHost | null {
+    if (!flag('predmet')) return null;
+    const { d, template, params } = this.spec();
+    const half = templateOf(template).build(params).depth / 2;
+    const a = (d.rotation * Math.PI) / 180;
+    const c = { x: at.x + Math.sin(a) * half, y: at.y - Math.cos(a) * half };
+    return faceUnder(this.s.model, this.s.storeyId, c, 'top');
+  }
+
   private params(at: Vec2) {
     const { d, type, template } = this.spec();
     const cabinetId = this.cabinetAt(at);
+    const face = cabinetId ? null : this.faceAt(at);
     return {
       ...(type ? { typeId: type.id } : { template }),
       storeyId: this.s.storeyId,
       point: at,
       rotation: d.rotation,
       status: this.s.options.newStatus,
-      ...(cabinetId && { host: { cabinetId } }),
+      ...(cabinetId && { mount: { kind: 'slot', cabinetId } }),
+      ...(face && { mount: { kind: 'face', host: face } }),
     };
   }
 
@@ -88,8 +106,8 @@ export class ItemTool implements Tool {
       return c.label ? c : null;
     const m = this.s.editor.preview('item.place', this.params(at));
     const made = m && Object.values(m.items).find((it) => !this.s.model.items[it.id]);
-    const hosted = m && made?.host ? made : null;
-    const path = hosted?.host?.path;
+    const hosted = m && made && slotOf(made) ? made : null;
+    const path = hosted && slotOf(hosted)?.path;
     const label = !made
       ? ''
       : path
@@ -136,7 +154,9 @@ export class ItemTool implements Tool {
     const f = itemFrame(this.s.model, ghost, shape.width);
     const at = (x: number, y: number) => itemToPlan(f, x, y);
     const box = [at(0, 0), at(shape.width, 0), at(shape.width, shape.depth), at(0, shape.depth)];
-    return { ghosts: [box], ...(into && { snap: { point: this.at, label: into.label } }) };
+    const face = into ? null : this.faceAt(this.at);
+    const label = into?.label ?? (face && `Na ploše: ${mountHostName(this.s.model, face)}`);
+    return { ghosts: [box], ...(label && { snap: { point: this.at, label } }) };
   }
 
   tracker(): readonly TrackerField[] | null {

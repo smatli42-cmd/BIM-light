@@ -9,6 +9,7 @@ import { Txt } from '../cabinet/fields.tsx';
 import { openSymbolEditor } from './symbol-editor-state.ts';
 import { FurnitureFacts } from '../furniture/FurnitureFacts.tsx';
 import { ApplianceFactsSection, ApplianceTypeSection } from './ApplianceInfo.tsx';
+import { MountSection } from './MountInfo.tsx';
 
 const OPTION_NAMES: Readonly<Record<string, string>> = {
   four: '4 nohy',
@@ -167,6 +168,7 @@ function OneItem({ s, it }: { s: Session; it: Item }) {
           />
         ))}
       </Section>
+      <MountSection s={s} it={it} />
       <PlaceSection it={it} update={update} />
     </div>
   );

@@ -2,7 +2,7 @@
 // myší (prohlížeč 3D okna projektu), přepínač otevřených dvířek. Malý se klikem na štítek prohodí s velkým.
 // Režim zobrazení (Materiály, Bílý model, Čárový, Skryté hrany, Skica) je režim aktivního 3D pohledu projektu
 // – týž přepínač a příkaz view3d.setRenderMode jako v liště 3D (připomínka uživatele 2026-12-11 / 11).
-import { cabinetFrame, type Cabinet, type Model } from '@bim-light/core';
+import { cabinetFrame, slotOf, type Cabinet, type Model } from '@bim-light/core';
 import { Vector3 } from 'three';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
@@ -99,7 +99,7 @@ export function Editor3D(p: {
   useEffect(() => {
     if (!viewer) return;
     // Spotřebiče v přihrádkách skříně (připomínka uživatele 2026-12-14) s tělesy jako ve 3D modelu.
-    const hosted = Object.values(model.items ?? {}).filter((it) => it.host?.cabinetId === p.c.id);
+    const hosted = Object.values(model.items ?? {}).filter((it) => slotOf(it)?.cabinetId === p.c.id);
     viewer.setSolids([
       ...cabinetSolids3d(model, p.c, open, true),
       ...hosted.flatMap((it) => itemSolids3d(model, it)),

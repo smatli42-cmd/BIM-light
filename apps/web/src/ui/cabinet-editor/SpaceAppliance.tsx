@@ -1,9 +1,19 @@
 // Spotřebič v přihrádce v editoru skříně (STAV-nabytek-spotrebice S2): který
-// spotřebič v přihrádce stojí, hláška niky a vložení spotřebiče (item.place s host – stejně jako AI).
+// spotřebič v přihrádce stojí, hláška niky a vložení spotřebiče (item.place s mount slot – stejně jako AI).
 // Nabídka = typy spotřebičů s nikou v projektu, jinak šablony (typ se založí).
-import { allApplianceFacts, ITEM_TEMPLATES, templateOf, type Cabinet, type GridPath } from '@bim-light/core';
+import {
+  allApplianceFacts,
+  ITEM_TEMPLATES,
+  slotOf,
+  templateOf,
+  type Cabinet,
+  type GridPath,
+  type Item,
+} from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Select, Sub } from '../cabinet-panel/fields.tsx';
+
+const slotPath = (it: Item | undefined) => (it ? slotOf(it)?.path : undefined);
 
 const same = (a: readonly number[], b: readonly number[]) =>
   a.length === b.length && a.every((v, i) => v === b[i]);
@@ -21,12 +31,12 @@ function choices(s: Session): (readonly [string, string])[] {
 
 export function SpaceAppliance({ s, c, path }: { s: Session; c: Cabinet; path: GridPath }) {
   const here = allApplianceFacts(s.model).filter(
-    (f) => f.cabinetId === c.id && same(s.model.items[f.id]?.host?.path ?? [-1], path),
+    (f) => f.cabinetId === c.id && same(slotPath(s.model.items[f.id]) ?? [-1], path),
   );
   const place = (v: string) => {
-    const host = { cabinetId: c.id, path };
+    const mount = { kind: 'slot', cabinetId: c.id, path };
     const [kind, id] = v.split(':') as [string, string];
-    s.run('item.place', kind === 'type' ? { typeId: id, host } : { template: id, host });
+    s.run('item.place', kind === 'type' ? { typeId: id, mount } : { template: id, mount });
   };
   return (
     <>
