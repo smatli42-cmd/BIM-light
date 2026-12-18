@@ -82,7 +82,7 @@ pravidlem ESLint nebo hookem; do tohoto souboru jen to, co jinak nejde – a za 
 ## Dokumenty
 
 - `CLAUDE.md` krátký; pravidla oblastí v `.claude/rules/` (načtou se při práci v oblasti), postupy
-  v `.claude/skills/` (`/drobnost`, `/funkce`, `/ukazka-a-napoveda`, `/zapnout-flag`, `/davka-ke-schvaleni`).
+  v `.claude/skills/` (`/ladeni`, `/drobnost`, `/funkce`, `/ukazka-a-napoveda`, `/zapnout-flag`, `/davka-ke-schvaleni`).
 - **Už se nedělá u každého kroku:** zápis do `docs/STAV.md` (jen koordinátor denně), řádek do
   `docs/modely-chybovost.md` (nahrazeno měřením), soupis 5 největších souborů (hlídá `check:size`), STAV oblasti
   bez nového rozhodnutí, čtení tří dokumentů na začátku session.
@@ -106,6 +106,10 @@ po krocích 1–2 neklesne pod ~25 min, hledat příčinu v datech, ne přidáva
   do ~100 řádků bez `kontrola-rozdilu`, test na chybu zůstává; (4) etapy jedné řady se staví na jedné
   náhledové větvi a do `main` jdou najednou, nápověda a ukázky se doladí při sloučení; (5) když jedna věc
   čeká na uživatele, běží vedle druhá oblast.
+- **Ladicí režim (2026-12-18, výchozí pro práci, kterou uživatel kontroluje):** jedna věc = jedna nová session
+  (skill `/ladeni`); uživatel s ní mluví přímo a vidí živý náhled (dev server v panelu prohlížeče aplikace),
+  úprava je vidět za pár sekund. Během ladění bez commitů, testů a CI; po „funguje“ hlavní testy, jeden commit
+  a jedno CI. Koordinátor drží frontu: napíše zadání, spustí session, po „hotovo“ ověří, zapíše a spustí další.
 - Repo je veřejné: žádná hesla, klíče ani reálná data klientů; ukázková data i v náhledech vymyšlená.
 - Rozhraní podle principu Ardit Designeru (`docs/koncepce-rozhrani.md`), ne kopie: vlastní ikony a názvy.
 - Testy v CI běží na Linuxu (jiné písmo): rozvržení musí snést širší text.
