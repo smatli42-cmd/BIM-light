@@ -12,6 +12,7 @@ import { openingsOf } from '../../opening/geometry.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import { annotationLayerFor } from './create.ts';
+import { rowClearOfTags } from './tag-clear.ts';
 import { arcMeasure, row } from './whole-wall.ts';
 
 export interface OpeningsDimParams {
@@ -42,7 +43,7 @@ function wallRow(
   ctx: CommandContext,
 ) {
   const side = p.side ?? exteriorSide(model, wallId);
-  const distance = p.distance ?? 600;
+  const distance = p.distance ?? rowClearOfTags(model, wallId, side, 600, p.viewId);
   const layer = annotationLayerFor(model, p);
   const arc = arcMeasure(model, wallId, side);
   if (ids) {
@@ -62,7 +63,8 @@ export const dimensionOpenings = defineCommand<OpeningsDimParams>({
     'Okótuje okna a dveře podle ČSN 01 3420: openingIds = kóta šířky každého otvoru (otvory jedné stěny ' +
     'v jedné řadě), wallId = řetěz líc – otvory a pilíře – líc stěny. Nad kótovací čarou šířka, pod ní ' +
     'výška otvoru a podle stylu v závorce parapet „1 980 (850)“, dveře jen šířka; u bezrámového okna nejužší místo, u oblouku ' +
-    'po oblouku. side = líc (výchozí vnější líc okna), distance = vzdálenost řady od líce (mm, výchozí 600).',
+    'po oblouku. side = líc (výchozí vnější líc okna), distance = vzdálenost řady od líce (mm, výchozí 600, ' +
+    's pohledem za kroužky popisek oken).',
   group: 'Kóta',
   params: S.object(
     {

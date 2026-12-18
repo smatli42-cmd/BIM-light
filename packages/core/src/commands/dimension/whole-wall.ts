@@ -13,6 +13,7 @@ import { wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import { annotationLayerFor, buildDimension } from './create.ts';
+import { rowClearOfTags } from './tag-clear.ts';
 
 /** Řada kót mezi dvojicemi hran (víc kót = jedna skupina zarovnání). */
 export function row(
@@ -55,7 +56,7 @@ export const dimensionWholeWall = defineCommand<WholeWallParams>({
   label: 'Okótovat celou stěnu',
   description:
     'Okótuje stěnu podél líce (side: ref / opp, výchozí opp): řetěz líc – hrany otvorů – líc a pod ním ' +
-    'celkovou délku. distance = vzdálenost první řady od líce (mm, výchozí 800). walls: true přidá do ' +
+    'celkovou délku. distance = vzdálenost první řady od líce (mm, výchozí 800, s pohledem za kroužky popisek oken). walls: true přidá do ' +
     'řetězu i šířky všech stěn – tloušťky rohových stěn a líce napojených příček a křížících stěn ' +
     '(jen přímá stěna). Kóty jdou do aktivní skupiny anotací pohledu.',
   group: 'Kóta',
@@ -72,11 +73,12 @@ export const dimensionWholeWall = defineCommand<WholeWallParams>({
   ),
   run(model, p, ctx) {
     const layer = annotationLayerFor(model, p);
-    const distance = p.distance ?? 800;
+    const side = p.side ?? 'opp';
+    const distance = p.distance ?? rowClearOfTags(model, p.wallId, side, 800, p.viewId);
     const rows =
-      wholeWallRows(model, p.wallId, p.side ?? 'opp', distance, distance / 2, { walls: p.walls ?? false }) ??
+      wholeWallRows(model, p.wallId, side, distance, distance / 2, { walls: p.walls ?? false }) ??
       fail('invalid', 'Konce stěny nejsou kolmé na stěnu; okótujte je ručně');
-    const arc = arcMeasure(model, p.wallId, p.side ?? 'opp');
+    const arc = arcMeasure(model, p.wallId, side);
     const dims = [
       ...row(model, rows.chain, rows.chainPoint, layer, ctx, arc),
       ...(rows.total ? row(model, [rows.total], rows.totalPoint, layer, ctx, arc) : []),

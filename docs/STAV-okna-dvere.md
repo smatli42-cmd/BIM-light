@@ -387,6 +387,8 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     nechávají (změna jen pro nové projekty a ukázky). Připomínky 2026-12-12: značka otevírání střešního okna
     (úhlopříčky) jemnou čárkovanou (význam „Zakryté“, `dashed-fine`), obrys dál nad řezem; lemování nad
     krytinou viditelné jen 50 mm kolem rámu (`roof.flashingWidth`), zbytek je pod krytinou.
+51. Chyba od uživatele 2026-12-18 (kóty oken): řada 600 / 800 mm vedla v 1 : 100 přes kroužek popisky, výška
+    (parapet) ležela v něm. Okótovat otvory i celou stěnu s pohledem dávají řadu za kroužek (`tag-clear.ts`).
 
 ## Další krok (čeká na uživatele)
 
