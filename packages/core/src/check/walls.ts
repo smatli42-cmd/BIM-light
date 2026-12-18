@@ -14,6 +14,7 @@ import {
   leftNormal,
 } from '../geometry/index.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import type { CabinetClashKind } from '../cabinet/clash.ts';
 import type { DrainageCheckKind } from '../flat-roof/check.ts';
 import type { Id } from '../ids/index.ts';
 import { endNode } from '../junction/nodes.ts';
@@ -27,10 +28,18 @@ import { wallHeight } from '../wall-height/resolve.ts';
  * odvodnění plochých střech (flat-roof/check.ts).
  */
 export type CheckKind =
-  'overlap' | 'unconnected' | 'short' | 'parapet' | 'fallGuard' | 'dimText' | DrainageCheckKind;
+  | 'overlap'
+  | 'unconnected'
+  | 'short'
+  | 'parapet'
+  | 'fallGuard'
+  | 'dimText'
+  | DrainageCheckKind
+  | CabinetClashKind;
 
 export interface CheckIssue {
   readonly kind: CheckKind;
+  /** Dotčené prvky (klik vybere): stěny, desky; u kolize nábytku skříň a stěna / druhá skříň. */
   readonly wallIds: readonly Id[];
   /** Kresba 2D, které se nález týká (kóta s přepsaným textem). */
   readonly draftIds?: readonly Id[];

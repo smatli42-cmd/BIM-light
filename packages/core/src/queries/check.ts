@@ -4,6 +4,7 @@ import { checkWalls, DEFAULT_MIN_LENGTH, type CheckIssue } from '../check/walls.
 import { checkParapets } from '../parapet/check.ts';
 import { checkDrainage } from '../flat-roof/check.ts';
 import { checkDimTexts } from '../check/dim-text.ts';
+import { cabinetClashes } from '../cabinet/clash.ts';
 import { S } from '../commands/schema.ts';
 import type { Id } from '../ids/index.ts';
 import { defineQuery } from './types.ts';
@@ -16,7 +17,9 @@ export const modelCheck = defineQuery<{ storeyId?: Id; minLength?: number }, Che
     `short (stěna kratší než minLength, výchozí ${DEFAULT_MIN_LENGTH} mm), parapet (atika ploché střechy nižší ` +
     'než vytažení hydroizolace), fallGuard (pochozí střecha bez atiky nebo zábradlí 1000 mm), odvodnění ' +
     'plochých střech jako roof.drainageCheck (drainCount, drainEdge, drainArea, slope, valley, scupper), dimText ' +
-    '(kóta 2D s přepsaným textem, draftIds; vrátit = draft.setDimText text null). Každé má ' +
+    '(kóta 2D s přepsaným textem, draftIds; vrátit = draft.setDimText text null), furnitureWall / ' +
+    'furnitureClash (skříň zasahuje do stěny / překrývá jinou skříň; wallIds = [skříň, stěna nebo skříň], ' +
+    'oprava cabinet.check › fix). Každé má ' +
     'stěny, místo (mm) a text. ' +
     'Volitelně jen podlaží storeyId.',
   group: 'Kontrola',
@@ -26,5 +29,11 @@ export const modelCheck = defineQuery<{ storeyId?: Id; minLength?: number }, Che
     ...checkParapets(m, p.storeyId),
     ...checkDrainage(m, p.storeyId),
     ...checkDimTexts(m, p.storeyId),
+    ...cabinetClashes(m, { storeyId: p.storeyId }).map((x) => ({
+      kind: x.kind,
+      wallIds: [x.cabinetId, x.otherId],
+      at: x.at,
+      message: x.message,
+    })),
   ],
 });

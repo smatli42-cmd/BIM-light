@@ -22,6 +22,8 @@ export const ICON: Readonly<Record<CheckIssue['kind'], string>> = {
   scupper: '⤳',
   levelShort: '⇅',
   dimText: '✎',
+  furnitureWall: '▣',
+  furnitureClash: '▣',
 };
 
 export interface IntegrityResult {

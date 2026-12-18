@@ -3,6 +3,7 @@
 // odkazy; u různých objektů rozhodne obsah (navázané přepočty můžou záznam vytvořit znovu beze změny).
 import { RECORD_PARTS, type RecordPart } from '../integrity/names.ts';
 import type { Model } from '../model/types.ts';
+import { cabinetClashes } from '../cabinet/clash.ts';
 import { stairFindings } from '../stair/checks.ts';
 import { allStairs, stairGeometry } from '../stair/geometry.ts';
 
@@ -39,20 +40,24 @@ export function modelDiff(before: Model, after: Model): ModelDiff {
 }
 
 export interface FindingRow {
-  readonly stairId: string;
+  /** Schodiště, kterého se nález týká (nebo skříň `cabinetId` – kolize nábytku). */
+  readonly stairId?: string;
+  readonly cabinetId?: string;
   readonly key: string;
   readonly text: string;
 }
 
-const rowKey = (f: FindingRow) => `${f.stairId}|${f.key}|${f.text}`;
+const rowKey = (f: FindingRow) => `${f.stairId ?? f.cabinetId}|${f.key}|${f.text}`;
 
-/** Nálezy kontroly všech schodišť (bez oprav – ty vrací stair.check). */
+/** Nálezy kontroly všech schodišť a kolize nábytku (bez oprav – ty vrací stair.check a cabinet.check). */
 export function findingRows(m: Model): FindingRow[] {
-  return allStairs(m).flatMap((s) => {
+  const stairs = allStairs(m).flatMap((s): FindingRow[] => {
     const g = stairGeometry(m, s);
     if (typeof g === 'string') return [{ stairId: s.id, key: 'error', text: g }];
     return stairFindings(m, s, g).map((f) => ({ stairId: s.id, key: f.key, text: f.text }));
   });
+  const cabinets = cabinetClashes(m).map((x) => ({ cabinetId: x.cabinetId, key: x.kind, text: x.message }));
+  return [...stairs, ...cabinets];
 }
 
 /** Co v nálezech přibylo a co zmizelo (oprava často rozbije něco jiného – AI to musí vidět). */

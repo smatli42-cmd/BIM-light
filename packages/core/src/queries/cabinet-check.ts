@@ -1,0 +1,21 @@
+// Kontrola kolizí nábytku pro AI (vzor stair.check): skříň zasahující do stěny nebo překrývající jinou
+// skříň, hloubka průniku a oprava (cabinet.update › position = posun ven). Stejné nálezy vrací každý zápis
+// v findings a panel Kontrola (model.check). Nic nemění.
+import { cabinetClashes } from '../cabinet/clash.ts';
+import { S } from '../commands/schema.ts';
+import type { Id } from '../ids/index.ts';
+import { defineQuery } from './types.ts';
+
+export const cabinetCheckQuery = defineQuery<{ cabinetId?: Id; storeyId?: Id }, unknown>({
+  name: 'cabinet.check',
+  label: 'Kolize nábytku',
+  description:
+    'Kolize skříní: kind furnitureWall (skříň zasahuje do stěny) / furnitureClash (dvě skříně se překrývají ' +
+    've stejné výšce; horní skříňka nad spodní není kolize), cabinetId, otherId (stěna / skříň), depth = ' +
+    'hloubka průniku (mm), at, message a fix = oprava {command: cabinet.update, args: {cabinetId, position}} ' +
+    '(posun ven o hloubku průniku; spusť command_run se stejným name a args). Volitelně jen skříň cabinetId ' +
+    '(i jako druhá strana) nebo podlaží storeyId. Prázdné = bez kolizí.',
+  group: 'Nábytek',
+  params: S.object({ cabinetId: S.id, storeyId: S.id }, []),
+  run: (m, p) => cabinetClashes(m, p),
+});
