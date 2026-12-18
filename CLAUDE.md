@@ -22,7 +22,7 @@ odborný pojem vysvětli jednou větou. Jak spolu pracujeme (role, tři stupně 
 ## Pravidla, která hlídají testy (dodržuj, ať CI projde)
 
 - Každé pravidlo z dokumentů = test; název začíná odkazem na zdroj („pravidla-interakce / kóty 5: …“).
-  Oprava chyby = nejdřív test, který ji chytí. Hlídač změn v CI: ubývá-li test, patří do zprávy commitu
+  Oprava chyby = nejdřív test, který ji chytí (v ladicím režimu `/ladeni` až na konci, na celé chování). Hlídač změn v CI: ubývá-li test, patří do zprávy commitu
   řádek `Testy: <důvod>`; mění-li se zlatý snímek, `Snímky: <důvod>`.
 - **Vše ovladatelné přes AI (základy 6, 15):** co jde myší, jde jedním příkazem z registru se stejným výsledkem;
   logika patří do jádra. K nové funkci: příkaz, dotaz v `queries/` (když ho AI potřebuje) a krok ve scénáři
@@ -64,7 +64,7 @@ automaticky. 34 šrafa samostatná položka knihovny, barva u materiálu. 35 odo
 
 ## Příkazy
 
-- `npm install`; `npm run dev` → http://localhost:5173/BIM-light/ (uživateli lokální náhled nespouštěj).
+- `npm install`; `npm run dev` → http://localhost:5173/BIM-light/ (živý náhled jen v ladicím režimu `/ladeni`).
 - Dotčené testy: `npx vitest related <soubory> --run`; jeden soubor: `npx vitest run <cesta>`.
 - Jedna e2e: `npx playwright test -c apps/web/playwright.config.ts <spec>`; celé `npm run test:e2e`
   (poprvé `npx playwright install chromium`). Celé sady pouští CI – místně jen při podezření.

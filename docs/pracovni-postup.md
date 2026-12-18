@@ -52,8 +52,9 @@ pravidlem ESLint nebo hookem; do tohoto souboru jen to, co jinak nejde – a za 
   kroky bez konce) koordinátor hlásí sám s návrhem řešení.
 - Chyba nalezená uživatelem v práci, která se právě slučuje: sloučení přerušit, opravit ve své větvi, sloučit
   vše najednou; jiná oblast mezitím běží dál.
-- Větev žije nejvýš ~2 dny. Přerušenou session nechat pokračovat, nezakládat novou; po dvou neúspěšných
-  opravách raději začít znovu s lepším zadáním.
+- Větev žije nejvýš ~2 dny. **Každý úkol i každé kolo oprav připomínek = nová krátká session** (pokyn
+  uživatele 2026-12-18): stručné zadání (popis chyby, snímek, soubory, větev), effort medium, po dokončení
+  archivovat. Do dlouhé session se další práce neposílá – každý krok v ní znovu čte celou historii.
 
 ## Testy
 
@@ -81,7 +82,7 @@ pravidlem ESLint nebo hookem; do tohoto souboru jen to, co jinak nejde – a za 
 ## Dokumenty
 
 - `CLAUDE.md` krátký; pravidla oblastí v `.claude/rules/` (načtou se při práci v oblasti), postupy
-  v `.claude/skills/` (`/drobnost`, `/funkce`, `/ukazka-a-napoveda`, `/zapnout-flag`, `/davka-ke-schvaleni`).
+  v `.claude/skills/` (`/ladeni`, `/drobnost`, `/funkce`, `/ukazka-a-napoveda`, `/zapnout-flag`, `/davka-ke-schvaleni`).
 - **Už se nedělá u každého kroku:** zápis do `docs/STAV.md` (jen koordinátor denně), řádek do
   `docs/modely-chybovost.md` (nahrazeno měřením), soupis 5 největších souborů (hlídá `check:size`), STAV oblasti
   bez nového rozhodnutí, čtení tří dokumentů na začátku session.
@@ -99,6 +100,16 @@ po krocích 1–2 neklesne pod ~25 min, hledat příčinu v datech, ne přidáva
 - **Vývojová fáze (2026-12-09):** kompatibilita se staršími projekty se nehlídá – změna formátu projektu,
   stylů nebo šablon bez migrace a bez nových vzorů, jen zvýšit `SCHEMA_VERSION`; starší migrace a vzory, které
   překážejí, se smějí smazat. Platí, dokud uživatel neohlásí ostrou práci; pak se migrace vrací (základ 9).
+- **Zrychlený režim (2026-12-18, platí po celou vývojovou fázi):** uživatel v programu nepracuje, jen ho
+  zkouší. Proto: (1) před předáním session sama zkontroluje obraz ukázky – snímek 3D, půdorysu a řezu
+  porovná se zadáním; (2) místně jen dotčené testy, celé sady jen CI; (3) opravy připomínek effort medium,
+  do ~100 řádků bez `kontrola-rozdilu`, test na chybu zůstává; (4) etapy jedné řady se staví na jedné
+  náhledové větvi a do `main` jdou najednou, nápověda a ukázky se doladí při sloučení; (5) když jedna věc
+  čeká na uživatele, běží vedle druhá oblast.
+- **Ladicí režim (2026-12-18, výchozí pro práci, kterou uživatel kontroluje):** jedna věc = jedna nová session
+  (skill `/ladeni`); uživatel s ní mluví přímo a vidí živý náhled (dev server v panelu prohlížeče aplikace),
+  úprava je vidět za pár sekund. Během ladění bez commitů, testů a CI; po „funguje“ hlavní testy, jeden commit
+  a jedno CI. Koordinátor drží frontu: napíše zadání, spustí session, po „hotovo“ ověří, zapíše a spustí další.
 - Repo je veřejné: žádná hesla, klíče ani reálná data klientů; ukázková data i v náhledech vymyšlená.
 - Rozhraní podle principu Ardit Designeru (`docs/koncepce-rozhrani.md`), ne kopie: vlastní ikony a názvy.
 - Testy v CI běží na Linuxu (jiné písmo): rozvržení musí snést širší text.
