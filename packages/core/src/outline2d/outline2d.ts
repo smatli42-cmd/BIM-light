@@ -72,6 +72,15 @@ function partOutline(a: ElementAxes, view: OutlineView, elementId: string, part:
 }
 
 /** Leží bod uvnitř mnohoúhelníku nebo na jeho hraně (tolerance TOL)? */
+function onEdge(poly: readonly Vec2[], p: Vec2): boolean {
+  return poly.some((a, i) => {
+    const b = nth(poly, (i + 1) % poly.length);
+    const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const t = ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / (l * l);
+    return t >= 0 && t <= 1 && Math.hypot(p.x - a.x - (b.x - a.x) * t, p.y - a.y - (b.y - a.y) * t) <= TOL;
+  });
+}
+
 function covers(poly: readonly Vec2[], p: Vec2): boolean {
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -87,8 +96,12 @@ function covers(poly: readonly Vec2[], p: Vec2): boolean {
 }
 
 type Raw = Omit<PartOutline, 'hidden'>;
-const hiddenBy = (p: Raw, all: readonly Raw[]) =>
-  all.some((q) => q !== p && q.near < p.near - TOL && p.points.every((v) => covers(q.points, v)));
+/** Bod zakrytý dílem q: uvnitř vnějšího obrysu a ne uvnitř jeho otvoru (hrana otvoru ještě zakrývá). */
+const coveredBy = (q: Raw, v: Vec2) =>
+  covers(q.points, v) && !q.holes.some((h) => covers(h, v) && !onEdge(h, v));
+/** Díl celý zakrytý bližším dílem (navrh-pdf-podklad 6.2). */
+export const hiddenBy = (p: Raw, all: readonly Raw[]) =>
+  all.some((q) => q !== p && q.near < p.near - TOL && p.points.every((v) => coveredBy(q, v)));
 
 /** Obrysy dílů prvků v pohledu (soustava prvního prvku). */
 export function elementOutlines(m: Model, ids: readonly string[], view: OutlineView) {

@@ -51,6 +51,22 @@ describe(`${P}: compareOutlines`, () => {
     expect(r.pairs.filter((p) => 'move' in p)).toHaveLength(1);
   });
 
+  it(`${P}: v půdorysu je druhá osa hloubka – posun slovy vzadu / vpředu, ne nahoru / dolů`, () => {
+    const plan = [part('deska', rect(0, 0, 3000, 800)), part('lamela', rect(100, 100, 120, 140))];
+    const dwg = [
+      { id: 1, points: rect(0, 0, 3000, 800) },
+      { id: 2, points: rect(100, 140, 120, 180) },
+    ];
+    expect(compareOutlines(plan, dwg, { view: 'plan' }).worst).toMatch(/^lamela vpředu 40 mm/);
+    expect(compareOutlines(plan, dwg, { view: 'front' }).worst).toMatch(/^lamela dolů 40 mm/);
+  });
+
+  it(`${P}: obrys výkresu bez bodů se nepáruje a nerozbije výsledek (žádné NaN)`, () => {
+    const r = compareOutlines(MODEL, [...DRAWING, { id: 9, points: [] }], { view: 'front' });
+    expect(r.match).toBe(true);
+    expect(JSON.stringify(r)).not.toMatch(/NaN|null,null|Infinity/);
+  });
+
   it(`${P}: výkres posunutý celý (jiný počátek rámce) – align auto ho srovná, frame ne`, () => {
     const off = DRAWING.map((d) => ({
       ...d,

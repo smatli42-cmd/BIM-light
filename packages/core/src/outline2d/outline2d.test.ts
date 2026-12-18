@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { fixture } from '../testing/fixture.ts';
 import { elementOutline2d } from '../queries/element-outline2d.ts';
 import { pm4Counter } from './test-counter.ts';
+import { hiddenBy } from './outline2d.ts';
 import { unionConvex } from './union.ts';
 
 const P = 'navrh-pdf-podklad 6.2 / PM4';
@@ -69,6 +70,29 @@ describe(`${P}: element.outline2d`, () => {
         [2, 1],
       ].sort(),
     );
+  });
+
+  it(`${P}: díl pod otvorem bližšího dílu (dřez ve výřezu desky) zůstane viditelný`, () => {
+    const sq = (a: number, b: number) => [
+      { x: a, y: a },
+      { x: b, y: a },
+      { x: b, y: b },
+      { x: a, y: b },
+    ];
+    const base = { elementId: 'e', area: 0, box: { x0: 0, y0: 0, x1: 0, y1: 0 } };
+    const deska = {
+      ...base,
+      partId: 'deska',
+      name: 'deska',
+      points: sq(0, 1000),
+      holes: [sq(200, 800)],
+      near: 0,
+    };
+    const drez = { ...base, partId: 'drez', name: 'dřez', points: sq(300, 700), holes: [], near: 50 };
+    const bok = { ...base, partId: 'bok', name: 'bok', points: sq(0, 100), holes: [], near: 50 };
+    const all = [deska, drez, bok];
+    expect(hiddenBy(drez, all)).toBe(false);
+    expect(hiddenBy(bok, all)).toBe(true);
   });
 
   it(`${P}: neznámý prvek a druh bez dílů = chyba s vysvětlením`, () => {

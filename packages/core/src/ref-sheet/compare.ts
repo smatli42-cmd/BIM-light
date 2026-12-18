@@ -80,13 +80,14 @@ function alignShift(model: readonly CmpShape[], drawing: readonly CmpShape[]): [
 }
 
 /** Slovní popis nejhoršího páru: „bok levý vlevo 40 mm (hrana 3)“. */
-function worstText(name: string, m: RefRect, d: RefRect, dev: number, edge: number): string {
+function worstText(view: string, name: string, m: RefRect, d: RefRect, dev: number, edge: number): string {
   const dx = cx(m) - cx(d);
   const dy = cy(m) - cy(d);
+  const [down, up] = view === 'plan' ? ['vpředu', 'vzadu'] : ['dolů', 'nahoru'];
   const where =
     Math.abs(dx) >= Math.abs(dy)
       ? `${dx < 0 ? 'vlevo' : 'vpravo'} ${r1(Math.abs(dx))} mm`
-      : `${dy < 0 ? 'dolů' : 'nahoru'} ${r1(Math.abs(dy))} mm`;
+      : `${dy < 0 ? down : up} ${r1(Math.abs(dy))} mm`;
   const shifted = Math.max(Math.abs(dx), Math.abs(dy)) >= dev / 2;
   const text = shifted ? where : `odchylka ${r1(dev)} mm`;
   return `${name} ${text}${edge ? ` (hrana ${edge})` : ''}`;
@@ -117,9 +118,10 @@ function unpaired(
 /** Porovnání obrysů modelu a výkresu (čistá funkce). */
 export function compareOutlines(
   parts: readonly CmpModelPart[],
-  outlines: readonly CmpDrawingOutline[],
+  input: readonly CmpDrawingOutline[],
   o: CompareOptions,
 ) {
+  const outlines = input.filter((d) => d.points.length >= 2);
   const tol = o.tol ?? 3;
   const visible = parts.filter((p) => !p.hidden);
   const model = visible.map(cmpShape);
@@ -140,7 +142,7 @@ export function compareOutlines(
   const worstPair = [...pairs].sort((a, b) => b.maxDev - a.maxDev)[0];
   const worst =
     worstPair && worstPair.maxDev > tol
-      ? worstText(worstPair.name, worstPair.mb, worstPair.db, worstPair.maxDev, worstPair.edge)
+      ? worstText(o.view, worstPair.name, worstPair.mb, worstPair.db, worstPair.maxDev, worstPair.edge)
       : null;
   return {
     view: o.view,
