@@ -33,13 +33,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
-    name: 'predmet',
-    description:
-      'jednotný předmět J1: nástroj Předmět položí kus na pracovní desku nebo stůl (uložení na ploše)',
-    owner: 'predmet',
-    until: '2027-01-08',
-  },
-  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',

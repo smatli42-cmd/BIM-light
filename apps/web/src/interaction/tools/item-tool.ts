@@ -1,8 +1,8 @@
 // Nástroj Předmět (volný nábytek P1): kurzor ukazuje obrys předmětu podle šablony a typu z info boxu, bod =
 // střed zadní hrany (záda ke stěně, čelo do místnosti), natočení z info boxu. Klik vloží kus příkazem
 // item.place (typ šablony se použije, nebo založí). Spotřebič s nikou kliknutý do skříňky (přepínač
-// spotrebice) jde do přihrádky, kterou vybere jádro; náhled ukáže kterou (spočítá se jednou na skříňku). S přepínačem
-// predmet (navrh-jednotny-predmet J1) kus kliknutý nad pracovní desku nebo stůl dostane uložení na ploše.
+// spotrebice) jde do přihrádky, kterou vybere jádro; náhled ukáže kterou (spočítá se jednou na skříňku). Kus
+// kliknutý nad pracovní desku nebo stůl dostane uložení na ploše (navrh-jednotny-predmet J1).
 import {
   cabinetsAt,
   faceUnder,
@@ -20,7 +20,6 @@ import {
   type Model,
   type Vec2,
 } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import { itemDefaults } from '../../session/item-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
@@ -61,9 +60,8 @@ export class ItemTool implements Tool {
     return niche ? cabinetsAt(this.s.model, this.s.view, at)[0] : undefined;
   }
 
-  /** Plocha pod středem kusu (přepínač predmet): pracovní deska, deska stolu, horní dílec skříně. */
+  /** Plocha pod středem kusu (navrh-jednotny-predmet J1): pracovní deska, deska stolu, horní dílec skříně. */
   private faceAt(at: Vec2): FaceHost | null {
-    if (!flag('predmet')) return null;
     const { d, template, params } = this.spec();
     const half = templateOf(template).build(params).depth / 2;
     const a = (d.rotation * Math.PI) / 180;

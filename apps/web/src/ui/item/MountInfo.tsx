@@ -1,13 +1,12 @@
-// Uložení předmětu v info boxu (navrh-jednotny-predmet J1, přepínač predmet): na čem kus leží a tlačítko
+// Uložení předmětu v info boxu (navrh-jednotny-predmet J1): na čem kus leží a tlačítko
 // Uvolnit – příkaz item.update { mount: { kind: 'free' } }, stejně jako AI.
 import { faceOf, mountHostName, type Item } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 
 export function MountSection({ s, it }: { s: Session; it: Item }) {
   const face = faceOf(it);
-  if (!flag('predmet') || !face) return null;
+  if (!face) return null;
   const side = face.side === 'top' ? 'na ploše' : 'pod plochou';
   return (
     <Section

@@ -35,7 +35,7 @@ Návrh: `docs/navrh-jednotny-predmet.md`. Navazuje P2b vlastní šablony (`docs/
 7. Kopie stolu s tiskárnou → kopie tiskárny leží na kopii stolu.
 8. `item.list` / `appliance.list` vrací `mount` (volný = `{ kind: 'free' }`); vestavný spotřebič = `kind: 'slot'`.
 
-Ukázka `?flags=predmet&ukazka=predmet`; přepínač `predmet` ukáže řádek Uložení v info boxu a pokládání
+Ukázka `?ukazka=predmet` (přepínač `predmet` zapnut natrvalo 2026-12-18): řádek Uložení v info boxu a pokládání
 na plochu nástrojem Předmět. Data (`Item.mount` místo `Item.host`) platí i bez přepínače.
 
 ## Schválení J1 a připomínky (2026-12-18)

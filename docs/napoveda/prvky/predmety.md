@@ -35,7 +35,7 @@ Vyzkoušej ve scéně [Volný nábytek](ukazka:predmety): obývák s pohovkou, k
 
 ## Předmět na ploše
 
-**Uložení** (zkušebně za přepínačem `?flags=predmet`): předmět může ležet na ploše jiného prvku – mikrovlnka
+**Uložení**: předmět může ležet na ploše jiného prvku – mikrovlnka
 na pracovní desce, tiskárna na desce stolu, digestoř pod horní skříňkou (spodní líc). Pak jde s hostitelem
 jako v Revitu prvek na hostitelské ploše: posun, otočení i změna výšky stolu ho vezmou s sebou a výšku mu dává
 plocha. Vyzkoušej ve scéně [Jednotný předmět](ukazka:predmet).
