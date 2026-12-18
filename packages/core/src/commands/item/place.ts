@@ -110,6 +110,8 @@ export const itemPlace = defineCommand<PlaceParams>({
     };
     const placed = p.elevation === undefined ? { ...it, elevation: defaultElevation(r.model, it) } : it;
     const mount = p.mount ?? autoMount(r.model, placed, p.elevation !== undefined);
+    if (!p.mount && mount?.kind === 'face' && p.elevation !== undefined)
+      notes.push('Předmět leží na ploše, výšku dává plocha; zadaná výška platí jen s mount { kind: "free" }');
     const out = mount
       ? withMount(r.model, placed, mount, ctx, notes, { at: p.point })
       : putItem(r.model, placed);

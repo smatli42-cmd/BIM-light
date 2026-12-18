@@ -133,6 +133,19 @@ describe(`${N}: výřez z modelu`, () => {
     expect(cuts(f, wt)).toEqual([]);
   });
 
+  it(`${N} 2: zadaná výška u dřezu bez mount – leží na desce a hláška řekne, že výška platí jen volně`, () => {
+    const f = fixture();
+    const { wt } = kitchen(f);
+    const r = f.editor.execute('item.place', {
+      template: 'sink',
+      storeyId: f.storeyId,
+      point: { x: 300, y: 540 },
+      elevation: 500,
+    });
+    expect(r.ok && r.notes?.join()).toContain('mount { kind: "free" }');
+    expect(cuts(f, wt)).toHaveLength(1);
+  });
+
   it(`${N} 5: umyvadlo na skříňce bez pracovní desky – výřez ve stropu skříňky (hostitel dílec)`, () => {
     const f = fixture();
     const [c] = f.run('cabinet.create', { storeyId: f.storeyId, point: { x: 0, y: 0 }, ...BASE });

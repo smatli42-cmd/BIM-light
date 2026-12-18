@@ -16,7 +16,7 @@ Návrh: `docs/navrh-jednotny-predmet.md`. Navazuje P2b vlastní šablony (`docs/
 | Etapa | Obsah | Stav |
 |---|---|---|
 | J1 | uložení jako data (`Item.mount`, `followMounts`, `faceFrame`) | **schváleno 2026-12-18**, zapnuto natrvalo |
-| J2 | výřez z modelu (role dílu výřez, dřez a varná deska) | rozpracováno – náhled `nahledy/predmet-j2` |
+| J2 | výřez z modelu (role dílu výřez, dřez a varná deska) | ke schválení – náhled `nahledy/predmet-j2` |
 | J3 | doplňky stolu jako předměty | – |
 | J4 | funkce jako data (IFC, výkaz, elektro značka) | – |
 | J5 | úchytky z modelu | – |
@@ -124,3 +124,15 @@ Výchozí commit `369395bf`. Návrh: etapa J2, kap. 3.1, 4 ř. 2–3, Rozhodl Co
   (varná deska a dřez s `mount face` na desce). `cutoutSpecOf` je už exportovaný (používá `face-frame.ts`).
 - `appliance.placeHood` a výška digestoře nad deskou → digestoř s `mount face bottom` pod skříňkou nebo volně.
 - Varná deska se dnes ještě pokládá bez `mount` (scéna `spotrebice`); J2 ji převede.
+
+## Předávka J3
+
+- J2 je v náhledu `nahledy/predmet-j2` (`SCHEMA_VERSION` 126). Výřez od kusu počítá `itemCutouts` v
+  `cutout/follow.ts` z `ItemShape.cuts` a `mount face top`; nová šablona s dílem výřez nepotřebuje nic dalšího.
+- Hostitel plochy dílce skříně je `{ board: [cabinetId, boardId] }` – doplněk stolu (průchodka, blok zásuvek)
+  může ležet na desce stolu stejně a díl výřez mu vyřízne otvor v dílci (výřez se uloží do `board.cutouts`).
+- Výchozí uložení při vložení: `defaultFaceSide` v `item/place-default.ts` (díl výřez → horní líc); J3 tam
+  přidá doplňky stolu, ať se položí na desku stolu samy.
+- Zrušené: `itemType.setCutout`, `ItemType.cutout`, `appliance/hood.ts` (přesunuto do `item/place-default.ts`).
+- Nezměněno (patří J3 / J5): `cabinet/accessories.ts`, `cabinet/handles.ts`.
+- `item.list` vrací u kusu jen první díl výřez (`cutout`); kdyby šablona J3 měla dílů víc, vrátit seznam.
