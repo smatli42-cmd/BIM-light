@@ -79,13 +79,13 @@ describe('kopie mezi projekty – vazby mimo výběr', () => {
       height: 870,
       depth: 600,
     });
-    const [oven] = p.run('item.place', { template: 'oven', host: { cabinetId: c, path: [] } });
+    const [oven] = p.run('item.place', { template: 'oven', mount: { kind: 'slot', cabinetId: c, path: [] } });
     const t = project(2);
     const [copy] = t.run('clipboard.paste', { package: pack(p, { ids: [oven] }), storeyId: t.storeyId });
     const it = Object.values(t.model.items)[0];
     expect(copy).toBeDefined();
     expect(t.model.itemTypes[it?.typeId as Id]?.source.template).toBe('oven');
-    expect(it?.host).toBeUndefined();
+    expect(it?.mount).toBeUndefined();
     expect(errors(t.model)).toEqual([]);
   });
 });

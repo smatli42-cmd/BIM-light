@@ -149,7 +149,7 @@ export const MAX_DRAWERS = 8;
  */
 export interface CabinetSpace {
   readonly kind: 'panel';
-  /** Stálé id přihrádky pro vazbu spotřebiče (`Item.host.space`); chybí = nic se na ni neváže. */
+  /** Stálé id přihrádky pro vazbu spotřebiče (`Item.mount.space`); chybí = nic se na ni neváže. */
   readonly id?: string;
   /** Počet nastavitelných polic rozložených v přihrádce. */
   readonly shelves: number;

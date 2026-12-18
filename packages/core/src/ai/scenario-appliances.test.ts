@@ -15,7 +15,7 @@ interface Row {
   maker: string;
   cabinet: string;
   nicheMessage: string | null;
-  host: { cabinetId: string; path: number[] } | null;
+  mount: { kind: string; cabinetId?: string; path?: number[] };
 }
 interface Table {
   rows: { kind: string; cells: Record<string, unknown> }[];
@@ -49,10 +49,10 @@ describe(`AI scénář: ${P} / spotřebiče v kuchyni`, () => {
     c.ai.call('cabinet.splitSpace', { cabinetId: k1, path: [], dir: 'rows' });
     c.ai.call('cabinet.setSpaceSize', { cabinetId: k1, path: [0], size: 590 });
     c.ai.call('cabinet.setSpace', { cabinetId: k1, path: [1], front: 'drawers', drawers: 1 });
-    const [t] = c.ai.call<string[]>('item.place', { typeId: oven.id, host: { cabinetId: k1, path: [0] } });
+    const [t] = c.ai.call<string[]>('item.place', { typeId: oven.id, mount: { kind: 'slot', cabinetId: k1, path: [0] } });
     const [my] = c.ai.call<string[]>('item.place', {
       template: 'dishwasher',
-      host: { cabinetId: k2, path: [] },
+      mount: { kind: 'slot', cabinetId: k2, path: [] },
     });
 
     let list = c.ai.call<Row[]>('appliance.list', { storeyId: c.storeyId });
@@ -61,7 +61,7 @@ describe(`AI scénář: ${P} / spotřebiče v kuchyni`, () => {
       ['dishwasher', null],
     ]);
     expect(must(list.find((r) => r.id === t)).maker).toBe('Výrobce A');
-    expect(must(list.find((r) => r.id === my)).host).toMatchObject({ cabinetId: k2, path: [] });
+    expect(must(list.find((r) => r.id === my)).mount).toMatchObject({ kind: 'slot', cabinetId: k2, path: [] });
 
     // Užší nika: skříň K1 o 30 mm širší → trouba hlásí niku.
     c.ai.call('cabinet.setCorpus', { cabinetId: k1, width: 630 });
@@ -95,7 +95,7 @@ describe(`AI scénář: ${P} / spotřebiče v kuchyni`, () => {
     const r = c.ai.raw('selection.delete', { cabinetIds: [k1] });
     expect(r.ok).toBe(true);
     list = c.ai.call<Row[]>('appliance.list', {});
-    expect(must(list.find((x) => x.id === t)).host).toBeNull();
+    expect(must(list.find((x) => x.id === t)).mount).toEqual({ kind: 'free' });
 
     // Připomínky 2026-12-14: vlastní typ trouby pro tento kus, pak klik do skříňky (přihrádku vybere jádro).
     c.ai.call('itemType.duplicate', { typeId: oven.id, itemIds: [t], name: 'Trouba B' });
@@ -107,8 +107,8 @@ describe(`AI scénář: ${P} / spotřebiče v kuchyni`, () => {
     });
     c.ai.call('cabinet.splitSpace', { cabinetId: k3, path: [], dir: 'rows' });
     c.ai.call('cabinet.setSpaceSize', { cabinetId: k3, path: [0], size: 590 });
-    c.ai.call('item.update', { itemId: t, host: { cabinetId: k3 } });
+    c.ai.call('item.update', { itemId: t, mount: { kind: 'slot', cabinetId: k3 } });
     list = c.ai.call<Row[]>('appliance.list', { cabinetId: k3 });
-    expect(list.map((x) => [x.mark, x.host?.path])).toEqual([['T2', [0]]]);
+    expect(list.map((x) => [x.mark, x.mount.path])).toEqual([['T2', [0]]]);
   });
 });

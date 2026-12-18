@@ -8,26 +8,21 @@ import type { CabinetSpace, SpaceFront } from '../../cabinet/types.ts';
 import { replaceAt } from '../../panel-grid/edit.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
+import { slotOf } from '../../item/mount-types.ts';
 import type { Item, ItemType } from '../../item/types.ts';
 import type { Model } from '../../model/types.ts';
 import { cabinetSetSpace } from '../cabinet/spaces.ts';
 import { cabinetOf } from '../cabinet/shared.ts';
-import { S, type JsonSchema } from '../schema.ts';
+import type { JsonSchema } from '../schema.ts';
 import { fail, type CommandContext } from '../types.ts';
 
-export const HOST_SCHEMA: JsonSchema = S.object(
-  {
-    cabinetId: S.id,
-    path: {
-      type: 'array',
-      items: { type: 'integer', minimum: 0 },
-      description:
-        'cesta k přihrádce (cabinet.spaces ukáže cesty; [] = celá skříň); chybí = vybere se sama nejnižší ' +
-        'volná přihrádka, do které se spotřebič vejde (jinak nejbližší volná k bodu point)',
-    },
-  },
-  ['cabinetId'],
-);
+export const HOST_PATH_SCHEMA: JsonSchema = {
+  type: 'array',
+  items: { type: 'integer', minimum: 0 },
+  description:
+    'cesta k přihrádce (cabinet.spaces ukáže cesty; [] = celá skříň); chybí = vybere se sama nejnižší ' +
+    'volná přihrádka, do které se spotřebič vejde (jinak nejbližší volná k bodu point)',
+};
 
 /** Hostitel z parametrů příkazu: cesta chybí = přihrádka se vybere sama (klik do skříňky). */
 export interface HostParam {
@@ -50,7 +45,7 @@ export function resolveHost(
   if (h.path) return checkedHost(m, { cabinetId: h.cabinetId, path: h.path });
   const c = cabinetOf(m, h.cabinetId);
   if (t.kind !== 'appliance' || !t.appliance?.niche)
-    fail('invalid-params', `host: ${t.name} se do přihrádky nevkládá (nemá vestavnou niku)`);
+    fail('invalid-params', `mount: ${t.name} se do přihrádky nevkládá (nemá vestavnou niku)`);
   const pick = pickSpace(m, t, c.id, at, except);
   if (pick) return checkedHost(m, { cabinetId: c.id, path: pick.path });
   if (!at) fail('invalid', `Skříň ${c.mark} nemá volnou přihrádku`);
@@ -66,19 +61,21 @@ export function checkedHost(m: Model, host: ApplianceHost): ApplianceHost {
   const ok = laidSpaces(c).spaces.some(
     (s) => s.path.length === host.path.length && s.path.every((v, i) => v === host.path[i]),
   );
-  if (!ok) fail('invalid-params', `host.path: skříň ${c.mark} nemá přihrádku ${JSON.stringify(host.path)}`);
+  if (!ok) fail('invalid-params', `mount.path: skříň ${c.mark} nemá přihrádku ${JSON.stringify(host.path)}`);
   return { cabinetId: host.cabinetId, path: [...host.path] };
 }
 
 /** Přihrádka už obsazená jiným spotřebičem se odmítne (jedna přihrádka = jeden spotřebič). */
 function checkFree(m: Model, it: Item, h: ApplianceHost): void {
   const same = (o: Item) =>
-    o.id !== it.id && o.host?.cabinetId === h.cabinetId && hostPath(m, o.host)?.join() === h.path.join();
+    o.id !== it.id &&
+    slotOf(o)?.cabinetId === h.cabinetId &&
+    hostPath(m, slotOf(o) as ApplianceHost)?.join() === h.path.join();
   const other = Object.values(m.items).find(same);
   if (!other) return;
   const mark = m.itemTypes[other.typeId]?.mark ?? '';
   const cab = m.cabinets[h.cabinetId]?.mark ?? '';
-  fail('invalid', `host: v přihrádce ${spaceLabel(h.path)} skříně ${cab} už je spotřebič ${mark}`);
+  fail('invalid', `mount: v přihrádce ${spaceLabel(h.path)} skříně ${cab} už je spotřebič ${mark}`);
 }
 
 /**
@@ -107,9 +104,9 @@ const TALL = 1000;
 /** Kus v přihrádce: přihrádka bez polic s čelem podle typu, kus na místě přihrádky. */
 export function putInHost(m: Model, it: Item, host: ApplianceHost, ctx: CommandContext): Model {
   const t = m.itemTypes[it.typeId];
-  if (t?.kind !== 'appliance') fail('invalid-params', 'host: do přihrádky skříně jde jen spotřebič');
+  if (t?.kind !== 'appliance') fail('invalid-params', 'mount: do přihrádky skříně jde jen spotřebič');
   if (!t.appliance?.niche)
-    fail('invalid-params', `host: ${t.name} se do přihrádky nevkládá (nemá vestavnou niku)`);
+    fail('invalid-params', `mount: ${t.name} se do přihrádky nevkládá (nemá vestavnou niku)`);
   const h = checkedHost(m, host);
   checkFree(m, it, h);
   const front: SpaceFront = t.appliance.front === 'integrated' ? 'integrated' : 'none';
@@ -123,7 +120,7 @@ export function putInHost(m: Model, it: Item, host: ApplianceHost, ctx: CommandC
     ...(tall && { hinge: 'left' as const }),
   };
   const { model: spaced, host: held } = withSpaceId(cabinetSetSpace.run(m, patch, ctx).model, h);
-  const placed: Item = { ...it, host: held };
+  const placed: Item = { ...it, mount: { kind: 'slot', ...held } };
   const pose = hostedPose(spaced, placed, held);
   return { ...spaced, items: { ...spaced.items, [it.id]: { ...placed, ...pose } } };
 }

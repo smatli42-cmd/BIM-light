@@ -11,6 +11,7 @@ import { effectiveFrame, toFrame } from '../section/frame.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { cabinetEditorSection, type CabinetEditorDrawing } from './editor-view.ts';
 import type { Cabinet } from './types.ts';
+import { slotOf } from '../item/mount-types.ts';
 
 /** Přihrádka spotřebiče pod bodem `w` pohledu editoru; null = žádný spotřebič. */
 export function editorApplianceAt(
@@ -20,7 +21,7 @@ export function editorApplianceAt(
   w: Vec2,
   at?: number,
 ): GridPath | null {
-  const hosted = Object.values(m.items ?? {}).filter((it) => it.host?.cabinetId === c.id);
+  const hosted = Object.values(m.items ?? {}).filter((it) => slotOf(it)?.cabinetId === c.id);
   if (!hosted.length) return null;
   const f = view === 'plan' ? null : effectiveFrame(m.sectionPresets, cabinetEditorSection(m, c, view, at));
   for (const it of hosted) {
@@ -38,7 +39,8 @@ export function editorApplianceAt(
           );
         })()
       : pointInPolygon(w, itemOutline(m, it));
-    const path = hit && it.host ? hostPath(m, it.host) : null;
+    const host = slotOf(it);
+    const path = hit && host ? hostPath(m, host) : null;
     if (path) return [...path];
   }
   return null;

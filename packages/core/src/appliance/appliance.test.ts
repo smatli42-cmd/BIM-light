@@ -149,7 +149,7 @@ describe(`${N}: spotřebič jako předmět`, () => {
         mark: 'LED1',
         width: 556,
         nicheMessage: null,
-        host: null,
+        mount: { kind: 'free' },
       }),
     ]);
   });

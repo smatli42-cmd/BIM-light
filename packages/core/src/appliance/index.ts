@@ -6,7 +6,7 @@ export {
   hostedPose,
   nicheProblem,
   spaceLabel,
-  followAppliances,
+  followSlots,
   type HostSlot,
 } from './host.ts';
 export { freeSpaces, pickSpace, type SpacePick } from './fit.ts';

@@ -22,7 +22,7 @@ export const OPTIONAL = new Set([
   'joinRoof',
   'link',
   'wallId',
-  'host',
+  'mount',
 ]);
 
 type Rec = Record<string, unknown>;

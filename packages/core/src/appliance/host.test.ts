@@ -4,6 +4,7 @@ import { cabinetFrame, toLocal } from '../cabinet/frame.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 import { drawSection } from '../section/draw.ts';
 import { hostSlot, nicheProblem } from './host.ts';
+import { slotOf } from '../item/mount-types.ts';
 
 const N = 'STAV-nabytek-spotrebice S2';
 
@@ -42,11 +43,11 @@ describe(`${N}: spotřebič v přihrádce`, () => {
     const f = fixture();
     const c = ovenCabinet(f);
     f.run('cabinet.setSpace', { cabinetId: c, path: [0], shelves: 2, front: 'door' });
-    const [id] = f.run('item.place', { template: 'oven', host: { cabinetId: c, path: [0] } });
+    const [id] = f.run('item.place', { template: 'oven', mount: { kind: 'slot', cabinetId: c, path: [0] } });
     const it = f.model.items[id!]!;
     const cab = f.model.cabinets[c]!;
-    const slot = hostSlot(f.model, it.host!)!;
-    expect(it.host).toEqual({ cabinetId: c, path: [0], space: 'p1' });
+    const slot = hostSlot(f.model, slotOf(it)!)!;
+    expect(it.mount).toEqual({ kind: 'slot', cabinetId: c, path: [0], space: 'p1' });
     expect(it.storeyId).toBe(cab.storeyId);
     const local = toLocal(cabinetFrame(f.model, cab), it.point);
     expect(local.x).toBeCloseTo(300, 3);
@@ -62,7 +63,7 @@ describe(`${N}: spotřebič v přihrádce`, () => {
   it(`${N} 2: myčka dostane čelo integrované – dvířka bez pantů, značka sklopení vrcholem nahoru`, () => {
     const f = fixture();
     const c = dishwasherCabinet(f, 0);
-    f.run('item.place', { template: 'dishwasher', host: { cabinetId: c, path: [] } });
+    f.run('item.place', { template: 'dishwasher', mount: { kind: 'slot', cabinetId: c, path: [] } });
     const cab = f.model.cabinets[c]!;
     expect(cab.spaces).toMatchObject({ kind: 'panel', front: 'integrated', shelves: 0 });
     const front = cab.boards.find((b) => b.gen === 'front:r:0')!;
@@ -89,7 +90,7 @@ describe(`${N}: spotřebič v přihrádce`, () => {
       point: { x: 0, y: 0 },
       ...{ width: 600, height: 1900, depth: 600, plinth: 100 },
     });
-    f.run('item.place', { template: 'fridge', host: { cabinetId: c, path: [] } });
+    f.run('item.place', { template: 'fridge', mount: { kind: 'slot', cabinetId: c, path: [] } });
     const cab = f.model.cabinets[c!]!;
     expect(cab.spaces).toMatchObject({ front: 'integrated', hinge: 'left' });
     expect(cab.boards.find((b) => b.gen === 'front:r:0')!.hinge).toBe('left');
@@ -99,8 +100,11 @@ describe(`${N}: spotřebič v přihrádce`, () => {
     const f = fixture();
     const wide = ovenCabinet(f, 618);
     const ok = ovenCabinet(f, 600, 1000);
-    const [a] = f.run('item.place', { template: 'oven', host: { cabinetId: wide, path: [0] } });
-    const [b] = f.run('item.place', { template: 'oven', host: { cabinetId: ok, path: [0] } });
+    const [a] = f.run('item.place', {
+      template: 'oven',
+      mount: { kind: 'slot', cabinetId: wide, path: [0] },
+    });
+    const [b] = f.run('item.place', { template: 'oven', mount: { kind: 'slot', cabinetId: ok, path: [0] } });
     expect(nicheProblem(f.model, f.model.items[a!]!)).toBe(
       'Přihrádka 1: trouba vestavná potřebuje niku š 560–568 mm, má 582 mm',
     );
@@ -117,7 +121,7 @@ describe(`${N}: spotřebič v přihrádce`, () => {
   it(`${N} 4: posun a změna skříně posunou spotřebič s přihrádkou`, () => {
     const f = fixture();
     const c = ovenCabinet(f);
-    const [id] = f.run('item.place', { template: 'oven', host: { cabinetId: c, path: [0] } });
+    const [id] = f.run('item.place', { template: 'oven', mount: { kind: 'slot', cabinetId: c, path: [0] } });
     const before = f.model.items[id!]!;
     f.run('selection.move', { cabinetIds: [c], vector: { x: 500, y: 200, z: 0 } });
     const moved = f.model.items[id!]!;
@@ -130,24 +134,30 @@ describe(`${N}: spotřebič v přihrádce`, () => {
   it(`${N} 5: smazaná skříň – spotřebič zůstane volně na místě s upozorněním; zaniklá přihrádka totéž`, () => {
     const f = fixture();
     const c = ovenCabinet(f);
-    const [id] = f.run('item.place', { template: 'oven', host: { cabinetId: c, path: [0] } });
+    const [id] = f.run('item.place', { template: 'oven', mount: { kind: 'slot', cabinetId: c, path: [0] } });
     const at = f.model.items[id!]!.point;
     const r = f.editor.execute('selection.delete', { cabinetIds: [c] });
     expect(r.ok && r.notes).toEqual(['Spotřebič T1 zůstal volně na místě – skříň A01 byla smazána.']);
-    expect(f.model.items[id!]!.host).toBeUndefined();
+    expect(f.model.items[id!]!.mount).toBeUndefined();
     expect(f.model.items[id!]!.point).toEqual(at);
 
     const c2 = ovenCabinet(f, 600, 2000);
-    const [id2] = f.run('item.place', { template: 'oven', host: { cabinetId: c2, path: [1] } });
+    const [id2] = f.run('item.place', {
+      template: 'oven',
+      mount: { kind: 'slot', cabinetId: c2, path: [1] },
+    });
     const m = f.editor.execute('cabinet.mergeSpace', { cabinetId: c2, path: [] });
     expect(m.ok && m.notes?.[0]).toContain('přihrádka 2 skříně');
-    expect(f.model.items[id2!]!.host).toBeUndefined();
+    expect(f.model.items[id2!]!.mount).toBeUndefined();
   });
 
   it(`${N} 6: pohled – za integrovaným čelem je myčka čárkovaně jako zakryté dílce`, () => {
     const f = fixture();
     const c = dishwasherCabinet(f, 0);
-    const [id] = f.run('item.place', { template: 'dishwasher', host: { cabinetId: c, path: [] } });
+    const [id] = f.run('item.place', {
+      template: 'dishwasher',
+      mount: { kind: 'slot', cabinetId: c, path: [] },
+    });
     const [s] = f.run('section.create', {
       start: { x: -200, y: -800 },
       end: { x: 900, y: -800 },
@@ -162,7 +172,7 @@ describe(`${N}: spotřebič v přihrádce`, () => {
   it(`${N}: kopie skříně se spotřebičem – kopie spotřebiče jde do kopie přihrádky`, () => {
     const f = fixture();
     const c = ovenCabinet(f);
-    const [id] = f.run('item.place', { template: 'oven', host: { cabinetId: c, path: [0] } });
+    const [id] = f.run('item.place', { template: 'oven', mount: { kind: 'slot', cabinetId: c, path: [0] } });
     const made = f.run('selection.copy', {
       cabinetIds: [c],
       itemIds: [id],
@@ -170,41 +180,50 @@ describe(`${N}: spotřebič v přihrádce`, () => {
     });
     const copy = Object.values(f.model.items).find((it) => it.id !== id)!;
     expect(made).toContain(copy.id);
-    expect(copy.host?.cabinetId).not.toBe(c);
-    expect(f.model.cabinets[copy.host!.cabinetId]).toBeDefined();
+    expect(slotOf(copy)?.cabinetId).not.toBe(c);
+    expect(f.model.cabinets[slotOf(copy)!.cabinetId]).toBeDefined();
   });
   it(`${N} (kontrola kroku): obsazená přihrádka – druhý spotřebič příkaz odmítne, stejný kus znovu projde`, () => {
     const f = fixture();
     const c = ovenCabinet(f);
-    const [id] = f.run('item.place', { template: 'oven', host: { cabinetId: c, path: [0] } });
-    const r = f.editor.execute('item.place', { template: 'microwave', host: { cabinetId: c, path: [0] } });
-    expect(!r.ok && r.error.message).toBe('host: v přihrádce 1 skříně A01 už je spotřebič T1');
+    const [id] = f.run('item.place', { template: 'oven', mount: { kind: 'slot', cabinetId: c, path: [0] } });
+    const r = f.editor.execute('item.place', {
+      template: 'microwave',
+      mount: { kind: 'slot', cabinetId: c, path: [0] },
+    });
+    expect(!r.ok && r.error.message).toBe('mount: v přihrádce 1 skříně A01 už je spotřebič T1');
     const [mv] = f.run('item.place', {
       template: 'microwave',
       storeyId: f.storeyId,
       point: { x: 2000, y: 0 },
     });
-    const u = f.editor.execute('item.update', { itemId: mv, host: { cabinetId: c, path: [0] } });
+    const u = f.editor.execute('item.update', {
+      itemId: mv,
+      mount: { kind: 'slot', cabinetId: c, path: [0] },
+    });
     expect(u.ok).toBe(false);
-    f.run('item.update', { itemId: id, host: { cabinetId: c, path: [0] } });
+    f.run('item.update', { itemId: id, mount: { kind: 'slot', cabinetId: c, path: [0] } });
   });
 
   it(`${N} (SP-1): nové rozdělení ze šablony – spotřebič se nepřesune potichu do cizí přihrádky`, () => {
     const f = fixture();
     const c = ovenCabinet(f);
-    const [id] = f.run('item.place', { template: 'oven', host: { cabinetId: c, path: [0] } });
+    const [id] = f.run('item.place', { template: 'oven', mount: { kind: 'slot', cabinetId: c, path: [0] } });
     const r = f.editor.execute('cabinet.fromTemplate', { cabinetId: c, template: 'kitchen-base' });
     expect(r.ok && r.notes?.[0]).toContain('Spotřebič T1 zůstal volně na místě');
-    expect(f.model.items[id!]!.host).toBeUndefined();
+    expect(f.model.items[id!]!.mount).toBeUndefined();
   });
 
   it(`${N} (SP-1): sloučení přihrádek – spotřebič v přihrádce, která zůstala, jde s ní`, () => {
     const f = fixture();
     const c = ovenCabinet(f);
     f.run('cabinet.splitSpace', { cabinetId: c, path: [1], dir: 'cols' });
-    const [id] = f.run('item.place', { template: 'warmingDrawer', host: { cabinetId: c, path: [1, 0] } });
+    const [id] = f.run('item.place', {
+      template: 'warmingDrawer',
+      mount: { kind: 'slot', cabinetId: c, path: [1, 0] },
+    });
     const r = f.editor.execute('cabinet.mergeSpace', { cabinetId: c, path: [1, 0] });
     expect(r.ok && r.notes).toBeUndefined();
-    expect(f.model.items[id!]!.host?.path).toEqual([1]);
+    expect(slotOf(f.model.items[id!]!)?.path).toEqual([1]);
   });
 });

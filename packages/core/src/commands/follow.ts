@@ -1,7 +1,6 @@
 // Navázané přepočty po příkazu (základ 4: nic se neukládá jako kresba, vše jde za svým hostitelem):
 // vikýře, schodiště, zábradlí, otvory, desky, elektro, trámy, krov, automatické pohledy, skupiny.
 // Vyčleněno z editor.ts (základ 33).
-import { followAppliances } from '../appliance/host.ts';
 import { followBeamCuts, followBeamPlaces } from '../beam/follow.ts';
 import { followCabinetAnnotations } from '../cabinet/follow-annotations.ts';
 import { followCutouts } from '../cutout/follow.ts';
@@ -10,6 +9,7 @@ import { followWorktops } from '../worktop/follow.ts';
 import { followDormers } from '../dormer/follow.ts';
 import { followElectro } from '../electro/follow.ts';
 import { followGroups } from '../group/follow.ts';
+import { followMounts } from '../item/mount-follow.ts';
 import type { Model } from '../model/types.ts';
 import { followOpenings } from '../opening/follow.ts';
 import { followRailings } from '../railing/follow.ts';
@@ -49,8 +49,8 @@ export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: s
     id,
   );
   // Zakončení trámů ke zmizelým prvkům se ruší až po krovu (ten maže své trámy).
-  // Spotřebiče v přihrádkách jdou za skříní (S2); smazaná skříň je nechá volně stát s upozorněním.
-  const cabs = followAppliances(b, followWorktops(b, followCabinetAnnotations(b, m), notes), notes);
+  // Uložené předměty jdou za přihrádkou, deskou nebo dílcem (S2, J1); zaniklý hostitel je nechá volně stát.
+  const cabs = followMounts(b, followWorktops(b, followCabinetAnnotations(b, m), notes), notes);
   const cut = followBeamCuts(b, cabs);
   const grouped = followGroups(b, followElevations(b, followTerrainLevels(b, cut), id), ctx, notes);
   // Přenos mezi instancemi skupin maže a kopíruje prvky – zakončení se zkontrolují ještě jednou.

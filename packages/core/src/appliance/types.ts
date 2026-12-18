@@ -1,7 +1,7 @@
 // Vestavný spotřebič (navrh-editor-skrine 7.2 bod 6, STAV-nabytek-spotrebice): předmět volného nábytku
 // druhu `appliance` (IFC IfcElectricAppliance). Údaje spotřebiče nese typ předmětu: zkratka v půdorysu,
 // vestavná nika (min a max), druh čela, výrobce, kód a přípojky (jen údaj pro pozdější Elektro a ZTI).
-// Kus může stát v přihrádce skříně (`Item.host`) – pak jde s ní (host.ts).
+// Kus může stát v přihrádce skříně (`Item.mount` kind slot) – pak jde s ní (host.ts).
 import type { Id } from '../ids/index.ts';
 
 /** Čelo spotřebiče: vlastní (trouba), nebo integrované čelo nábytku (myčka, lednice). */

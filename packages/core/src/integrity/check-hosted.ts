@@ -8,6 +8,7 @@ import type { Room } from '../room/types.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import { checkHeight, checkPlaced, checkTop, checkVariant, req } from './check-elements.ts';
 import { each, who, type Owner, type Report } from './report.ts';
+import { faceHostIds, faceOf, slotOf } from '../item/mount-types.ts';
 
 function checkZones(
   r: Report,
@@ -140,8 +141,13 @@ export function checkHosted(r: Report): void {
   each(r, 'items', (it, o) => {
     checkPlaced(r, o, it);
     r.ref(o, 'typeId', 'itemTypes', req(it.typeId));
-    // Spotřebič v přihrádce (S2): skříň musí existovat (smazání skříně vazbu zruší, follow).
-    if (it.host) r.ref(o, 'host.cabinetId', 'cabinets', it.host.cabinetId);
+    // Uložení (S2, J1): skříň nebo deska hostitele musí existovat (smazání vazbu zruší, followMounts).
+    const slot = slotOf(it);
+    if (slot) r.ref(o, 'mount.cabinetId', 'cabinets', slot.cabinetId);
+    const face = faceOf(it);
+    const ids = face && faceHostIds(face.host);
+    if (ids?.worktop) r.ref(o, 'mount.host.worktop', 'worktops', ids.worktop);
+    if (ids?.cabinet) r.ref(o, 'mount.host.board[0]', 'cabinets', ids.cabinet);
   });
   each(r, 'electroElements', (e, o) => {
     checkPlaced(r, o, e);

@@ -3,7 +3,8 @@
 // Archicad); typ předmětu dává výchozí parametry nových kusů a materiály podle role. Tvar bere ze šablony
 // (parametry → 3D tělesa + 2D značky); `kind` a `source` nechávají místo pro doplňky (I2) a zařizovací
 // předměty (I3) se symbolem.
-import type { ApplianceHost, ApplianceSpec } from '../appliance/types.ts';
+import type { ApplianceSpec } from '../appliance/types.ts';
+import type { ItemMount } from './mount-types.ts';
 import type { CutoutSpec } from '../cutout/types.ts';
 import type { GraphicEffect } from '../style/types.ts';
 import type { Id } from '../ids/index.ts';
@@ -90,8 +91,11 @@ export interface Item {
   readonly status: Status;
   readonly variant: VariantRef;
   readonly typeId: Id;
-  /** Spotřebič v přihrádce skříně (S2): poloha se počítá z přihrádky; chybí = stojí volně. */
-  readonly host?: ApplianceHost;
+  /**
+   * Uložení kusu (navrh-jednotny-predmet 3.2, J1): na ploše hostitele, nebo v přihrádce skříně; poloha
+   * a výška se pak počítají z hostitele (point, rotation, elevation jsou odvozená kopie). Chybí = volně.
+   */
+  readonly mount?: ItemMount;
   readonly storeyId: Id;
   /** Označení kusu (N01, I1c); chybí = automaticky podle pořadí přidání (furniture/marks.ts). */
   readonly mark?: string;

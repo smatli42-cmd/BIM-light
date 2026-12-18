@@ -8,6 +8,7 @@ import type { Id } from '../ids/index.ts';
 import type { ItemType } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import { hostPath, hostSlot, nicheMiss } from './host.ts';
+import { slotOf } from '../item/mount-types.ts';
 
 export interface SpacePick {
   readonly path: readonly number[];
@@ -21,8 +22,8 @@ export function freeSpaces(m: Model, cabinetId: Id, except?: Id) {
   if (!c) return [];
   const taken = new Set(
     Object.values(m.items ?? {})
-      .filter((it) => it.id !== except && it.host?.cabinetId === cabinetId)
-      .map((it) => (it.host ? hostPath(m, it.host)?.join() : undefined)),
+      .map((it) => (it.id === except ? undefined : slotOf(it)))
+      .map((h) => (h?.cabinetId === cabinetId ? hostPath(m, h)?.join() : undefined)),
   );
   return laidSpaces(c).spaces.filter((s) => !taken.has(s.path.join()));
 }

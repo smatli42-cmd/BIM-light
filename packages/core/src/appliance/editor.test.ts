@@ -30,7 +30,10 @@ describe(`${N}: spotřebič v kresbě editoru skříně`, () => {
   it(`${N}1: čelo i řez editoru kreslí troubu v přihrádce (čelo, ovládací pás), půdorys editoru také`, () => {
     const f = fixture();
     const c = ovenCabinet(f);
-    const [oven] = f.run('item.place', { template: 'oven', host: { cabinetId: c, path: [0] } });
+    const [oven] = f.run('item.place', {
+      template: 'oven',
+      mount: { kind: 'slot', cabinetId: c, path: [0] },
+    });
     for (const view of ['front', 'section', 'plan'] as const)
       expect(of(drawCabinetEditorView(f.model, c, view), oven!).length, view).toBeGreaterThan(0);
   });
@@ -45,7 +48,10 @@ describe(`${N}: spotřebič v kresbě editoru skříně`, () => {
       depth: 600,
       plinth: 0,
     });
-    const [dw] = f.run('item.place', { template: 'dishwasher', host: { cabinetId: c, path: [] } });
+    const [dw] = f.run('item.place', {
+      template: 'dishwasher',
+      mount: { kind: 'slot', cabinetId: c, path: [] },
+    });
     const roles = of(drawCabinetEditorView(f.model, c!, 'front'), dw!).map((p) => p.source.role);
     expect(roles).toContain('skrytý spotřebič');
   });
@@ -53,7 +59,10 @@ describe(`${N}: spotřebič v kresbě editoru skříně`, () => {
   it(`${N}4: nesedící nika – přihrádka v editoru orámovaná položkou grafiky, ve výkresu projektu ne`, () => {
     const f = fixture();
     const c = ovenCabinet(f, 640);
-    const [oven] = f.run('item.place', { template: 'oven', host: { cabinetId: c, path: [0] } });
+    const [oven] = f.run('item.place', {
+      template: 'oven',
+      mount: { kind: 'slot', cabinetId: c, path: [0] },
+    });
     const frame = (d: ReturnType<typeof drawSection>) =>
       d.primitives.filter((p) => p.source.role === 'nika spotřebiče');
     const shown = frame(drawCabinetEditorView(f.model, c, 'front'));
@@ -73,7 +82,10 @@ describe(`${N}: spotřebič v kresbě editoru skříně`, () => {
   it(`${N}3: klik na troubu v řezu a půdorysu editoru najde její přihrádku, vedle ní nic`, () => {
     const f = fixture();
     const c = ovenCabinet(f);
-    const [oven] = f.run('item.place', { template: 'oven', host: { cabinetId: c, path: [0] } });
+    const [oven] = f.run('item.place', {
+      template: 'oven',
+      mount: { kind: 'slot', cabinetId: c, path: [0] },
+    });
     const cab = f.model.cabinets[c]!;
     for (const view of ['section', 'plan'] as const) {
       const pts = of(drawCabinetEditorView(f.model, c, view), oven!).flatMap((p) =>

@@ -22,3 +22,6 @@ export {
   snapSymbolPoint,
   type SymbolTool,
 } from './symbol-edit.ts';
+export * from './mount-types.ts';
+export { faceFrame, faceUnder, type FaceFrame } from './face-frame.ts';
+export { hostName as mountHostName } from './mount-follow.ts';

@@ -9,12 +9,14 @@ import type { SectionFrame } from '../section/frame.ts';
 import { toFrame } from '../section/frame.ts';
 import { cabinetFrame, toPlan } from './frame.ts';
 import type { Cabinet } from './types.ts';
+import { slotOf } from '../item/mount-types.ts';
 
 export function nicheFrames(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): Primitive[] {
-  const hosted = Object.values(model.items ?? {}).filter((it) => it.host?.cabinetId === c.id);
+  const hosted = Object.values(model.items ?? {}).filter((it) => slotOf(it)?.cabinetId === c.id);
   const cf = cabinetFrame(model, c);
   return hosted.flatMap((it) => {
-    const path = it.host && hostPath(model, it.host);
+    const host = slotOf(it);
+    const path = host && hostPath(model, host);
     const slot = path && hostSlot(model, { cabinetId: c.id, path });
     if (!slot || !nicheProblem(model, it)) return [];
     const { rect: r, y0, depth } = slot;

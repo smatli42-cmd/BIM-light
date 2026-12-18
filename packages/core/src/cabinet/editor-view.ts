@@ -18,6 +18,7 @@ import { fittingPickId, isFittingId } from './fittings.ts';
 import type { Section } from '../section/types.ts';
 import { cabinetBox, cabinetFrame, toPlan } from './frame.ts';
 import type { Cabinet } from './types.ts';
+import { slotOf } from '../item/mount-types.ts';
 
 export type CabinetEditorView = 'front' | 'section';
 export const CABINET_EDITOR_VIEWS: readonly CabinetEditorView[] = ['front', 'section'];
@@ -86,7 +87,7 @@ export function cabinetEditorSection(m: Model, c: Cabinet, view: CabinetEditorVi
 export const editorElementIds = (m: Model, cabinetId: Id): Id[] => [
   cabinetId,
   ...Object.values(m.items ?? {})
-    .filter((it) => it.host?.cabinetId === cabinetId)
+    .filter((it) => slotOf(it)?.cabinetId === cabinetId)
     .map((it) => it.id),
 ];
 

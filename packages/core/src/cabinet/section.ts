@@ -33,6 +33,7 @@ import type { Vec3 } from '../covering/frame.ts';
 import type { Cabinet } from './types.ts';
 import { itemSolids } from '../item/solids.ts';
 import { nicheFrames } from './niche-marks.ts';
+import { slotOf } from '../item/mount-types.ts';
 
 /** Skříně, které řez / pohled ukáže, s grafikou. */
 export function sectionCabinets(model: Model, s: Section): { c: Cabinet; g: ElementGraphics }[] {
@@ -229,7 +230,7 @@ function hiddenBoards(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke)
  * čely skříně čárkovaně jako zakryté dílce (integrované čelo myčky, dvířka před troubou).
  */
 function hiddenAppliances(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): Primitive[] {
-  const hosted = Object.values(model.items ?? {}).filter((it) => it.host?.cabinetId === c.id);
+  const hosted = Object.values(model.items ?? {}).filter((it) => slotOf(it)?.cabinetId === c.id);
   if (!hosted.length) return [];
   const u = (p: Vec3) => at(f, p).u;
   const fronts = cabinetSolids(model, c)

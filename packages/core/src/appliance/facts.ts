@@ -13,6 +13,7 @@ import type { Model } from '../model/types.ts';
 import { allRoomGeometry } from '../room/queries.ts';
 import { nicheProblem, spaceLabel } from './host.ts';
 import { APPLIANCE_FRONT_NAMES, CONNECTION_NAMES, type ApplianceNiche } from './types.ts';
+import { slotOf } from '../item/mount-types.ts';
 
 export interface ApplianceFacts {
   readonly id: Id;
@@ -59,7 +60,8 @@ function factsOf(m: Model, it: Item, roomId: Id | null): ApplianceFacts {
   const t = m.itemTypes[it.typeId];
   const s = itemShape(m, it);
   const a = t?.appliance;
-  const c = it.host ? m.cabinets?.[it.host.cabinetId] : undefined;
+  const host = slotOf(it);
+  const c = host ? m.cabinets?.[host.cabinetId] : undefined;
   const cabMark = c ? (furnitureMarks(m).get(c.id) ?? c.mark) : '';
   return {
     id: it.id,
@@ -80,7 +82,7 @@ function factsOf(m: Model, it: Item, roomId: Id | null): ApplianceFacts {
     storey: m.storeys[it.storeyId]?.name ?? '',
     roomId,
     room: roomLabel(m, roomId),
-    cabinet: c && it.host ? `${cabMark}, přihrádka ${spaceLabel(it.host.path)}` : '',
+    cabinet: c && host ? `${cabMark}, přihrádka ${spaceLabel(host.path)}` : '',
     cabinetId: c?.id ?? null,
     nicheMessage: nicheProblem(m, it),
   };

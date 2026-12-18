@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 import { worktopGeometry } from '../worktop/geometry.ts';
+import { slotOf } from '../item/mount-types.ts';
 
 const N = 'STAV-nabytek-spotrebice P';
 
@@ -45,13 +46,13 @@ describe(`${N}: připomínky uživatele 2026-12-14`, () => {
         template: 'oven',
         storeyId: f.storeyId,
         point: at,
-        host: { cabinetId: c },
+        mount: { kind: 'slot', cabinetId: c },
       });
     const a = place();
-    expect(a.ok && f.model.items[a.created[0]!]!.host?.path).toEqual([1]);
+    expect(a.ok && slotOf(f.model.items[a.created[0]!]!)?.path).toEqual([1]);
     expect(a.ok && a.notes).toBeUndefined();
     const b = place();
-    expect(b.ok && f.model.items[b.created[0]!]!.host?.path).toEqual([0]);
+    expect(b.ok && slotOf(f.model.items[b.created[0]!]!)?.path).toEqual([0]);
   });
 
   it(`${N}2: žádná přihrádka nesedí – nejbližší volná a hláška niky; žádná volná – stojí volně s hláškou`, () => {
@@ -62,16 +63,16 @@ describe(`${N}: připomínky uživatele 2026-12-14`, () => {
         template: 'oven',
         storeyId: f.storeyId,
         point: at,
-        host: { cabinetId: c },
+        mount: { kind: 'slot', cabinetId: c },
       });
     place();
     place();
     const third = place();
-    expect(third.ok && f.model.items[third.created[0]!]!.host?.path).toEqual([2]);
+    expect(third.ok && slotOf(f.model.items[third.created[0]!]!)?.path).toEqual([2]);
     expect(third.ok && third.notes?.[0]).toMatch(/^Přihrádka 3: trouba vestavná potřebuje niku v 585–595 mm/);
     const fourth = place();
     const free = fourth.ok ? f.model.items[fourth.created[0]!]! : null;
-    expect(free?.host).toBeUndefined();
+    expect(free?.mount).toBeUndefined();
     expect(free?.point).toEqual(at);
     expect(fourth.ok && fourth.notes).toEqual([
       'Skříň A01 nemá volnou přihrádku – spotřebič T1 stojí volně.',
@@ -119,12 +120,12 @@ describe(`${N}: připomínky uživatele 2026-12-14`, () => {
       height: 870,
       depth: 600,
     });
-    const [t1] = f.run('item.place', { template: 'oven', host: { cabinetId: a, path: [1] } });
-    f.run('item.place', { template: 'oven', host: { cabinetId: b } });
-    const r = f.editor.execute('item.update', { itemId: t1, host: { cabinetId: b } });
+    const [t1] = f.run('item.place', { template: 'oven', mount: { kind: 'slot', cabinetId: a, path: [1] } });
+    f.run('item.place', { template: 'oven', mount: { kind: 'slot', cabinetId: b } });
+    const r = f.editor.execute('item.update', { itemId: t1, mount: { kind: 'slot', cabinetId: b } });
     expect(r.ok ? r.notes : r.error.message).toEqual([
       'Skříň A02 nemá volnou přihrádku – spotřebič T1 stojí volně.',
     ]);
-    expect(f.model.items[t1!]!.host).toBeUndefined();
+    expect(f.model.items[t1!]!.mount).toBeUndefined();
   });
 });

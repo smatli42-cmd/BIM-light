@@ -8,7 +8,8 @@ import type { Item, ItemParams, ItemTemplateId } from '../../item/types.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
 import { hoodElevation } from '../../appliance/hood.ts';
 import { nicheProblem } from '../../appliance/host.ts';
-import { HOST_SCHEMA, putInHost, resolveHost, type HostParam } from '../appliance/host.ts';
+import { faceFrame } from '../../item/face-frame.ts';
+import { faceOf } from '../../item/mount-types.ts';
 import { cabinetOf } from '../cabinet/shared.ts';
 import { storeyOf } from '../lookup.ts';
 import { S } from '../schema.ts';
@@ -22,6 +23,7 @@ import {
   putItem,
   TEMPLATE_SCHEMA,
 } from './shared.ts';
+import { faceMountFor, MOUNT_SCHEMA, withMount, type MountParam } from './mount.ts';
 import { newItemType } from './types.ts';
 import { templateIfcClass, templateOf } from '../../item/templates/index.ts';
 
@@ -30,7 +32,7 @@ interface PlaceParams {
   template?: ItemTemplateId;
   storeyId?: Id;
   point?: Vec2;
-  host?: HostParam;
+  mount?: MountParam;
   rotation?: number;
   mirrored?: boolean;
   elevation?: number;
@@ -54,11 +56,15 @@ export const itemPlace = defineCommand<PlaceParams>({
     'pultem, tiskárna; spotřebiče) podle typu typeId, nebo ze šablony template ' +
     '(použije typ šablony v projektu, jinak ho založí). point = střed zadní hrany, rotation = natočení čela ' +
     '(0 = čelo k −y, ° proti směru hodin), mirrored = zrcadlově. params přepíšou výchozí parametry typu jen ' +
-    'u tohoto kusu (typ se nemění). Spotřebič (oven, dishwasher…) jde s host = { cabinetId, path } do ' +
-    'přihrádky skříně: poloha a podlaží z přihrádky (storeyId a point netřeba), přihrádka bez polic s čelem ' +
-    'none, u integrovaného spotřebiče (myčka, lednice) integrated. host bez path = klik do skříňky: nejnižší ' +
-    'volná přihrádka, kam se vejde; bez volné přihrádky stojí volně v point (s hláškou). Digestoř (hood) bez ' +
-    'elevation: spodek 650 mm nad pracovní deskou pod ní, jinak 1 500 mm; radiátor 150 mm. Vrací id předmětu.',
+    'u tohoto kusu (typ se nemění). Spotřebič (oven, dishwasher…) jde s mount = { kind: "slot", cabinetId, ' +
+    'path } do přihrádky skříně: poloha a podlaží z přihrádky (storeyId a point netřeba), přihrádka bez polic ' +
+    's čelem none, u integrovaného spotřebiče (myčka, lednice) integrated. Bez path = klik do skříňky: ' +
+    'nejnižší volná přihrádka, kam se vejde; bez volné přihrádky stojí volně v point (s hláškou). ' +
+    'mount = { kind: "face", side, host } položí kus na plochu (dřez a mikrovlnka na pracovní desku, ' +
+    'předmět na desku stolu, digestoř pod horní skříňku s side bottom): střed kusu v point musí ležet ' +
+    'na ploše, výšku dá plocha (elevation se nezadává), kus pak jde s deskou; host chybí = plocha pod ' +
+    'point. Digestoř (hood) bez elevation: spodek 650 mm nad pracovní deskou pod ní, jinak 1 500 mm; ' +
+    'radiátor 150 mm. Vrací id předmětu.',
   group: GROUP,
   examples: [{ template: 'chair', storeyId: 'STOREY_ID', point: { x: 1000, y: 2000 }, rotation: 180 }],
   params: S.object(
@@ -72,18 +78,17 @@ export const itemPlace = defineCommand<PlaceParams>({
       elevation: S.number('spodek nad podlahou (mm), výchozí 0'),
       params: PARAMS_SCHEMA,
       status: S.enumOf(STATUSES, 'stav: existing / demolished / new; výchozí new'),
-      host: HOST_SCHEMA,
+      mount: MOUNT_SCHEMA,
     },
     [],
   ),
   run(model, p, ctx) {
     const r = typeFor(model, p, ctx);
     const notes: string[] = [];
-    const host = p.host ? resolveHost(r.model, r.type, p.host, p.point, notes) : null;
-    const storeyId = p.host ? cabinetOf(model, p.host.cabinetId).storeyId : p.storeyId;
-    const point = host ? { x: 0, y: 0 } : p.point;
+    const storeyId = placeStorey(model, p);
+    const point = p.point ?? (p.mount?.kind === 'slot' ? { x: 0, y: 0 } : undefined);
     if (!storeyId || !point)
-      fail('invalid-params', 'storeyId a point: předmět potřebuje podlaží a bod (nebo host)');
+      fail('invalid-params', 'storeyId a point: předmět potřebuje podlaží a bod (nebo mount slot)');
     storeyOf(model, storeyId);
     const it: Item = {
       id: ctx.newId(),
@@ -102,12 +107,23 @@ export const itemPlace = defineCommand<PlaceParams>({
       params: checkedParams(r.type.source.template, r.type.params, p.params),
     };
     const placed = p.elevation === undefined ? { ...it, elevation: defaultElevation(r.model, it) } : it;
-    const out = host ? putInHost(r.model, placed, host, ctx) : putItem(r.model, placed);
-    const niche = host && nicheProblem(out, out.items[it.id] as Item);
+    const out = p.mount
+      ? withMount(r.model, placed, p.mount, ctx, notes, { at: p.point })
+      : putItem(r.model, placed);
+    const niche = nicheProblem(out, out.items[it.id] as Item);
     if (niche) notes.push(niche);
     return { model: out, created: [it.id], ...(notes.length && { notes }) };
   },
 });
+
+/** Podlaží nového kusu: zadané, jinak podle skříně (přihrádka) nebo hostitele plochy. */
+function placeStorey(m: Model, p: PlaceParams): Id | undefined {
+  if (p.storeyId) return p.storeyId;
+  if (p.mount?.kind === 'slot') return cabinetOf(m, p.mount.cabinetId).storeyId;
+  if (p.mount?.kind === 'face' && p.mount.host)
+    return faceFrame(m, p.mount.host, p.mount.side ?? 'top')?.storeyId;
+  return undefined;
+}
 
 /** Výška nového kusu bez zadané výšky: digestoř nad pracovní deskou, jinak výška šablony (0 = podlaha). */
 function defaultElevation(m: Model, it: Item): number {
@@ -128,7 +144,7 @@ interface UpdateParams {
   elevation?: number;
   typeId?: Id;
   status?: Status;
-  host?: HostParam | null;
+  mount?: MountParam;
 }
 
 export const itemUpdate = defineCommand<UpdateParams>({
@@ -137,9 +153,11 @@ export const itemUpdate = defineCommand<UpdateParams>({
   description:
     'Změní parametry kusu předmětu (rozměry, počet židlí…; jen tento kus, typ zůstává), polohu, natočení, ' +
     'zrcadlení, výšku nebo stav. typeId přepne kus na jiný typ téže šablony (parametry kusu se ponechají). ' +
-    'host = { cabinetId, path } přesune spotřebič do přihrádky skříně (bez path vybere přihrádku sama), ' +
-    'null ho z přihrádky uvolní (stojí dál ' +
-    'na místě); poloha kusu v přihrádce se řídí přihrádkou.',
+    'mount = { kind: "slot", cabinetId, path } přesune spotřebič do přihrádky skříně (bez path vybere ' +
+    'přihrádku sama), { kind: "face", side, host } položí kus na plochu (host chybí = plocha pod kusem), ' +
+    '{ kind: "free" } kus uvolní (stojí dál na místě). Kus na ploše: point a rotation ho posunou po ploše ' +
+    '(střed mimo plochu = chyba), výšku dává plocha (elevation jen po uvolnění); v přihrádce řídí polohu ' +
+    'přihrádka.',
   group: GROUP,
   params: S.object(
     {
@@ -151,7 +169,7 @@ export const itemUpdate = defineCommand<UpdateParams>({
       elevation: S.number('spodek nad podlahou (mm)'),
       typeId: S.id,
       status: S.enumOf(STATUSES, 'stav: existing / demolished / new'),
-      host: { oneOf: [HOST_SCHEMA, { type: 'null' }] },
+      mount: MOUNT_SCHEMA,
     },
     ['itemId'],
   ),
@@ -170,19 +188,19 @@ export const itemUpdate = defineCommand<UpdateParams>({
       ...(p.typeId && { typeId: p.typeId }),
       ...(p.status && { status: p.status }),
     };
-    if (p.host) {
+    if (p.mount) {
       const notes: string[] = [];
-      const type = itemTypeOf(model, next.typeId);
-      const h = resolveHost(model, type, p.host, next.point, notes, it.id);
-      const { host: _old, ...free } = next;
-      const out = h ? putInHost(model, next, h, ctx) : putItem(model, free);
+      const out = withMount(model, next, p.mount, ctx, notes, { at: next.point, except: it.id });
       return { model: out, ...(notes.length && { notes }) };
     }
-    if (p.host === null) {
-      const { host: _h, ...free } = next;
-      return { model: putItem(model, free) };
-    }
-    return { model: putItem(model, next) };
+    const face = faceOf(it);
+    if (!face) return { model: putItem(model, next) };
+    if (p.elevation !== undefined)
+      fail('invalid', 'elevation: předmět leží na ploše – výšku dává plocha; nejdřív mount { kind: "free" }');
+    // Posun po ploše (Rozhodl Code 6): střed mimo plochu je chyba, ne tiché uvolnění.
+    const moved = p.point || p.rotation !== undefined || p.params;
+    const mount = moved ? faceMountFor(model, next, face.host, face.side) : face;
+    return { model: putItem(model, { ...next, mount }) };
   },
 });
 

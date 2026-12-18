@@ -38,7 +38,9 @@ export const itemList = defineQuery<{ storeyId?: string; itemId?: string }, unkn
   description:
     'Typy předmětů (id, name, mark, template, params = výchozí pro nové kusy, materials role → materiál) a ' +
     'kusy (id, typeId, storeyId, point = střed zadní hrany, rotation, mirrored, elevation, params kusu, ' +
-    'size = šířka × hloubka × výška podle šablony).',
+    'size = šířka × hloubka × výška podle šablony, mount = uložení: { kind: "free" } volně, { kind: "slot", ' +
+    'cabinetId, path } v přihrádce skříně, { kind: "face", host, side, u, v, angle } na ploše pracovní ' +
+    'desky (host.worktop) nebo dílce (host.board = [skříň, dílec]) – u, v střed kusu v soustavě plochy).',
   group: 'Nábytek',
   params: S.object({ storeyId: S.id, itemId: S.id }, []),
   run: (m: Model, p) => ({
@@ -60,6 +62,7 @@ export const itemList = defineQuery<{ storeyId?: string; itemId?: string }, unkn
         const s = itemShape(m, it);
         return {
           ...it,
+          mount: it.mount ?? { kind: 'free' },
           size: s && { width: s.width, depth: s.depth, height: s.height },
         };
       }),

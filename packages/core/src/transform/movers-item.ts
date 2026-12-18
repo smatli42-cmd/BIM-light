@@ -32,14 +32,24 @@ export function shapedItem(c: Item, t: Similarity): Item {
 }
 
 /**
- * Kopie spotřebiče v přihrádce (S2): s kopií skříně jde do kopie její přihrádky, bez ní stojí volně tam,
- * kam ho kopie posunula.
+ * Kopie uloženého kusu (S2, J1): s kopií skříně nebo desky jde na kopii hostitele. Spotřebič bez kopie skříně
+ * stojí volně tam, kam ho kopie posunula; kus na ploše zůstane na téže ploše (followMounts ho uvolní, když
+ * kopie na plochu nedopadne).
  */
 function rehosted(c: Item, map: Map<Id, Id> | undefined): Item {
-  if (!c.host) return c;
-  const cabinetId = map?.get(c.host.cabinetId);
-  if (cabinetId) return { ...c, host: { ...c.host, cabinetId } };
-  const { host: _h, ...free } = c;
+  const m = c.mount;
+  if (!m) return c;
+  if (m.kind === 'face') {
+    const h = m.host;
+    const host =
+      'worktop' in h
+        ? { worktop: map?.get(h.worktop) ?? h.worktop }
+        : { board: [map?.get(h.board[0]) ?? h.board[0], h.board[1]] as const };
+    return { ...c, mount: { ...m, host } };
+  }
+  const cabinetId = map?.get(m.cabinetId);
+  if (cabinetId) return { ...c, mount: { ...m, cabinetId } };
+  const { mount: _h, ...free } = c;
   return free;
 }
 

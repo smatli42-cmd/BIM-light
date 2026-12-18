@@ -9,6 +9,7 @@ import { laidSpaces } from '../cabinet/spaces.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import { itemShape } from '../item/frame.ts';
 import { templateOf } from '../item/templates/index.ts';
+import { slotOf, type SlotMount } from '../item/mount-types.ts';
 import type { Item } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import type { GridRect } from '../panel-grid/types.ts';
@@ -99,12 +100,13 @@ const range = (lo: number, hi: number) => (lo === hi ? mm(lo) : `${mm(lo)}–${m
 export function nicheProblem(m: Model, it: Item): string | null {
   const t = m.itemTypes?.[it.typeId];
   const n = t?.appliance?.niche;
-  if (!it.host || !t || !n) return null;
-  const slot = hostSlot(m, it.host);
+  const host = slotOf(it);
+  if (!host || !t || !n) return null;
+  const slot = hostSlot(m, host);
   if (!slot) return null;
   const miss = nicheMiss(n, slot);
   const what = templateOf(t.source.template).name.toLowerCase();
-  return miss && `Přihrádka ${spaceLabel(hostPath(m, it.host) ?? it.host.path)}: ${what} ${miss}`;
+  return miss && `Přihrádka ${spaceLabel(hostPath(m, host) ?? host.path)}: ${what} ${miss}`;
 }
 
 /** Co niše přihrádky chybí („potřebuje niku š … mm, má … mm“); null = spotřebič se vejde. */
@@ -121,18 +123,18 @@ export function nicheMiss(n: ApplianceNiche, slot: HostSlot): string | null {
 
 const close = (a: number, b: number) => Math.abs(a - b) < 0.01;
 
-/** Spotřebiče po příkazu: v přihrádce jdou s ní, bez hostitele zůstanou volně (s upozorněním). */
-export function followAppliances(before: Model, m: Model, notes?: string[]): Model {
-  const hosted = Object.values(m.items ?? {}).filter((it) => it.host);
+/** Spotřebiče v přihrádce po příkazu: jdou s ní, bez hostitele zůstanou volně (s upozorněním). */
+export function followSlots(before: Model, m: Model, notes?: string[]): Model {
+  const hosted = Object.values(m.items ?? {}).filter((it) => slotOf(it));
   if (!hosted.length) return m;
   let items = m.items;
   for (const it of hosted) {
-    const host = it.host as ApplianceHost;
+    const host = slotOf(it) as SlotMount;
     const path = hostPath(m, host);
     const pose = path && hostedPose(m, it, host);
     const mark = m.itemTypes?.[it.typeId]?.mark ?? '';
     if (!pose) {
-      const { host: _h, ...free } = it;
+      const { mount: _h, ...free } = it;
       items = { ...items, [it.id]: free };
       const gone = !m.cabinets?.[host.cabinetId];
       const cab = (before.cabinets?.[host.cabinetId] ?? m.cabinets?.[host.cabinetId])?.mark ?? '';
@@ -152,7 +154,7 @@ export function followAppliances(before: Model, m: Model, notes?: string[]): Mod
       close(pose.rotation, it.rotation) &&
       close(pose.elevation, it.elevation) &&
       !it.mirrored;
-    const h = moved ? { host: { ...host, path: path ?? [] } } : {};
+    const h = moved ? { mount: { ...host, path: path ?? [] } } : {};
     if (!same) items = { ...items, [it.id]: { ...it, ...pose, ...h } };
   }
   return items === m.items ? m : { ...m, items };

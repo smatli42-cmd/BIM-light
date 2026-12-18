@@ -20,5 +20,5 @@ export const applianceList = defineQuery<{ storeyId?: string; cabinetId?: string
       .filter(
         (f) => (!p.storeyId || f.storeyId === p.storeyId) && (!p.cabinetId || f.cabinetId === p.cabinetId),
       )
-      .map((f) => ({ ...f, host: m.items[f.id]?.host ?? null })),
+      .map((f) => ({ ...f, mount: m.items[f.id]?.mount ?? { kind: 'free' } })),
 });

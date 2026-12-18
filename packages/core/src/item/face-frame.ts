@@ -1,0 +1,140 @@
+// Soustava plochy hostitele (navrh-jednotny-predmet 3.2, etapa J1): jedna funkce pro pracovní desku, desku
+// stolu a vodorovný dílec skříně, horní i spodní líc. Soustava = soustava skříně (x po čele doprava, y dozadu),
+// u dílce posunutá do jeho rohu (u po délce, v po šířce jako výřez v rovině dílce), u pracovní desky soustava
+// její první skříňky. Kus na ploše: (u, v) = střed kusu, angle = natočení v ploše; poloha v půdorysu a výška
+// se z toho dopočítají (základ 4: geometrie k hostiteli).
+import { boardOutlinePolygon } from '../cabinet/board-outline.ts';
+import { cabinetFrame, toLocal, toPlan, type CabinetFrame } from '../cabinet/frame.ts';
+import type { Cabinet } from '../cabinet/types.ts';
+import { insideRing } from '../covering/clip-line.ts';
+import { cutoutSpecOf } from '../cutout/follow.ts';
+import type { Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
+import { allWorktops, worktopCabinets, worktopGeometry } from '../worktop/geometry.ts';
+import { itemShape } from './frame.ts';
+import type { FaceHost, FaceMount, MountSide } from './mount-types.ts';
+import type { Item } from './types.ts';
+
+/** Soustava plochy: počátek a osy v půdorysu, z0 = výška líce nad ±0, obrys plochy v (u, v). */
+export interface FaceFrame extends CabinetFrame {
+  readonly storeyId: Id;
+  /** Natočení osy u (°), = natočení skříně. */
+  readonly angle: number;
+  readonly rings: readonly (readonly Vec2[])[];
+}
+
+const norm = (a: number) => {
+  const r = ((a % 360) + 360) % 360;
+  return Math.abs(r - 360) < 1e-9 ? 0 : r;
+};
+
+function worktopFrame(m: Model, id: Id, side: MountSide): FaceFrame | null {
+  const w = m.worktops?.[id];
+  const g = w && worktopGeometry(m, w);
+  const c = w && worktopCabinets(m, w)[0];
+  if (!w || !g || !c) return null;
+  const f = cabinetFrame(m, c);
+  const rings = g.outline.map((o) => o.outer.map((p) => toLocal(f, p)));
+  return { ...f, z0: side === 'top' ? g.z1 : g.z0, storeyId: w.storeyId, angle: c.angle, rings };
+}
+
+function boardFrame(m: Model, cabinetId: Id, boardId: string, side: MountSide): FaceFrame | null {
+  const c = m.cabinets?.[cabinetId];
+  const b = c?.boards.find((x) => x.id === boardId);
+  if (!c || !b || b.orientation !== 'flat') return null;
+  const f = cabinetFrame(m, c);
+  const z0 = f.z0 + b.z + (side === 'top' ? b.thickness : 0);
+  const origin = toPlan(f, b.x, b.y);
+  return { ...f, origin, z0, storeyId: c.storeyId, angle: c.angle, rings: [boardOutlinePolygon(b)] };
+}
+
+/** Soustava plochy hostitele; null = hostitel zanikl (smazaná deska nebo dílec, dílec už není vodorovný). */
+export function faceFrame(m: Model, host: FaceHost, side: MountSide): FaceFrame | null {
+  return 'worktop' in host
+    ? worktopFrame(m, host.worktop, side)
+    : boardFrame(m, host.board[0], host.board[1], side);
+}
+
+const inside = (f: FaceFrame, l: Vec2) => f.rings.some((r) => insideRing(l, r));
+
+/** Střed kusu v půdorysu (bod je střed zadní hrany, čelo ve směru natočení). */
+function centreOf(m: Model, it: Item): Vec2 {
+  const d = (itemShape(m, it)?.depth ?? 0) / 2;
+  const a = (it.rotation * Math.PI) / 180;
+  return { x: it.point.x + Math.sin(a) * d, y: it.point.y - Math.cos(a) * d };
+}
+
+/** Výška spodku kusu na ploše nad podlažím: na líci (dřez o zapuštění níž), pod lícem o výšku kusu níž. */
+function faceElevation(m: Model, it: Item, f: FaceFrame, side: MountSide): number {
+  const floor = m.storeys[f.storeyId]?.elevation ?? 0;
+  if (side === 'bottom') return f.z0 - (itemShape(m, it)?.height ?? 0) - floor;
+  return f.z0 - (cutoutSpecOf(m, it)?.below ?? 0) - floor;
+}
+
+/** Poloha kusu z uložení na ploše; null = hostitel zanikl nebo střed kusu už na ploše neleží. */
+export function facePose(m: Model, it: Item, mount: FaceMount) {
+  const f = faceFrame(m, mount.host, mount.side);
+  if (!f || !inside(f, { x: mount.u, y: mount.v })) return null;
+  const rotation = norm(f.angle + mount.angle);
+  const at = { ...it, rotation };
+  const c = toPlan(f, mount.u, mount.v);
+  const back = centreOf(m, { ...at, point: { x: 0, y: 0 } });
+  const point = { x: c.x - back.x, y: c.y - back.y };
+  return { storeyId: f.storeyId, point, rotation, elevation: faceElevation(m, at, f, mount.side) };
+}
+
+/** Uložení na ploše z dnešní polohy kusu; null = hostitel neexistuje nebo střed kusu leží mimo plochu. */
+export function faceMountAt(m: Model, it: Item, host: FaceHost, side: MountSide): FaceMount | null {
+  const f = faceFrame(m, host, side);
+  if (!f) return null;
+  const l = toLocal(f, centreOf(m, it));
+  if (!inside(f, l)) return null;
+  return { kind: 'face', host, side, u: l.x, v: l.y, angle: norm(it.rotation - f.angle) };
+}
+
+/** Kandidát plochy pod bodem: hostitel a výška líce. */
+interface Hit {
+  readonly host: FaceHost;
+  readonly z: number;
+}
+
+/** Vodorovné dílce skříně pro líc: horní = nejvyšší dílce skříně, spodní = nejnižší. */
+function edgeBoards(c: Cabinet, side: MountSide) {
+  const flat = c.boards.filter((b) => b.orientation === 'flat');
+  if (side === 'top') {
+    const top = Math.max(...flat.map((b) => b.z + b.thickness));
+    return flat.filter((b) => b.z + b.thickness >= top - 1);
+  }
+  const low = Math.min(...flat.map((b) => b.z));
+  return flat.filter((b) => b.z <= low + 1);
+}
+
+function boardHits(m: Model, storeyId: Id, p: Vec2, side: MountSide): Hit[] {
+  return Object.values(m.cabinets ?? {})
+    .filter((c) => c.storeyId === storeyId)
+    .flatMap((c) =>
+      edgeBoards(c, side).flatMap((b): Hit[] => {
+        const f = boardFrame(m, c.id, b.id, side);
+        return f && inside(f, toLocal(f, p)) ? [{ host: { board: [c.id, b.id] }, z: f.z0 }] : [];
+      }),
+    );
+}
+
+/**
+ * Plocha pod bodem při vkládání (klik vybere plochu, Rozhodl Code 4 – jen jednou): horní líc = pracovní
+ * deska, jinak nejvyšší horní dílec skříně nebo deska stolu; spodní líc = nejvyšší spodní dílec skříně
+ * (digestoř pod horní skříňkou). null = pod bodem žádná plocha.
+ */
+export function faceUnder(m: Model, storeyId: Id, p: Vec2, side: MountSide): FaceHost | null {
+  if (side === 'top')
+    for (const w of allWorktops(m)) {
+      const f = w.storeyId === storeyId ? worktopFrame(m, w.id, side) : null;
+      if (f && inside(f, toLocal(f, p))) return { worktop: w.id };
+    }
+  const hits = boardHits(m, storeyId, p, side).sort((a, b) => b.z - a.z);
+  return hits[0]?.host ?? null;
+}
+
+/** Střed kusu v půdorysu (pro výběr plochy pod kusem). */
+export const itemCentre = centreOf;

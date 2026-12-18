@@ -30,7 +30,7 @@ interface Hit {
  * Výřez kusu: údaj typu (Rozhodl Code 7.5 / 4). Když typ nese výchozí výřez šablony (nezměněný
  * itemType.setCutout), počítá se z parametrů kusu – větší dřez u kusu dá větší výřez.
  */
-function specOf(m: Model, item: Item): CutoutSpec | undefined {
+export function cutoutSpecOf(m: Model, item: Item): CutoutSpec | undefined {
   const t = m.itemTypes?.[item.typeId];
   if (!t?.cutout) return undefined;
   const tpl = TEMPLATES[t.source.template] as ItemTemplate | undefined;
@@ -41,7 +41,7 @@ function specOf(m: Model, item: Item): CutoutSpec | undefined {
 function placed(m: Model): Placed[] {
   return Object.values(m.items ?? {}).flatMap((item) => {
     // Zbouraný předmět výřez nedělá (stav jako u kresby a výkazů).
-    const spec = item.status === 'demolished' ? undefined : specOf(m, item);
+    const spec = item.status === 'demolished' ? undefined : cutoutSpecOf(m, item);
     if (!spec) return [];
     const a = (item.rotation * Math.PI) / 180;
     const center = {
