@@ -76,6 +76,7 @@ export * from './template/index.ts';
 export * from './standards/index.ts';
 export * from './project-info/index.ts';
 export * from './sheet/index.ts';
+export * from './ref-sheet/index.ts';
 export * from './block/index.ts';
 export * from './profile/index.ts';
 export * from './composition/index.ts';

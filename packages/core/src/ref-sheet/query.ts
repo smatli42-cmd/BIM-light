@@ -1,0 +1,127 @@
+// Dotaz na položky listu (navrh-pdf-podklad 5, pdf_query): filtr podle oblasti, hladin, barev, druhů a obdélníku,
+// odpověď v mm papíru zaokrouhlená na 0,001 mm, stránkovaná (cursor) a držená pod ~30 kB.
+import { segOf } from '../geometry/bulge-path.ts';
+import type { Vec2 } from '../geometry/vec.ts';
+import { itemBox, overlaps } from './bbox.ts';
+import { inRegion, type RefRegion } from './regions.ts';
+import type { RefItem, RefItemKind, RefSheet, RefRect } from './types.ts';
+
+export interface RefQuery {
+  readonly region?: string;
+  readonly layers?: readonly string[];
+  readonly colors?: readonly string[];
+  readonly kinds?: readonly RefItemKind[];
+  readonly bbox?: RefRect;
+  readonly limit?: number;
+  readonly cursor?: string;
+}
+
+export interface RefQueryResult {
+  readonly total: number;
+  readonly from: number;
+  readonly items: readonly Record<string, unknown>[];
+  /** Další stránka; chybí = konec. */
+  readonly cursor?: string;
+}
+
+/** Chyba dotazu s nápovědou (neznámá oblast, hladina, druh). */
+export class RefQueryError extends Error {}
+
+export const QUERY_LIMIT = 200;
+/** Rozpočet znaků položek jedné odpovědi (celá odpověď < 30 kB). */
+export const QUERY_BUDGET = 24_000;
+
+const KINDS: readonly RefItemKind[] = ['line', 'arc', 'circle', 'polyline', 'curve', 'fill', 'text'];
+const r = (x: number) => Math.round(x * 1000) / 1000;
+const p = (v: Vec2) => [r(v.x), r(v.y)];
+
+/** Tvar položky do odpovědi: body jako [x, y], krátké klíče. */
+function shapeOut(it: RefItem): Record<string, unknown> {
+  switch (it.kind) {
+    case 'line':
+      return { a: p(it.a), b: p(it.b) };
+    case 'arc':
+      return { c: p(it.c), r: r(it.r), a: p(it.a), b: p(it.b), sweep: r(it.sweep) };
+    case 'circle':
+      return { c: p(it.c), r: r(it.r) };
+    case 'polyline': {
+      const n = it.points.length;
+      const arcs = it.bulges.flatMap((k, i) => {
+        const s = segOf(it.points[i] as Vec2, it.points[(i + 1) % n] as Vec2, k);
+        return s.arc ? [{ seg: i, c: p(s.arc.center), r: r(s.arc.radius) }] : [];
+      });
+      return {
+        points: it.points.map(p),
+        bulges: it.bulges.map((k) => Math.round(k * 1e6) / 1e6),
+        closed: it.closed,
+        ...(arcs.length ? { arcs } : {}),
+      };
+    }
+    case 'curve':
+      return { a: p(it.a), c1: p(it.c1), c2: p(it.c2), b: p(it.b) };
+    case 'fill':
+      return { points: it.points.map(p) };
+    case 'text':
+      return { str: it.str, at: p(it.at), angle: r(it.angle), height: r(it.height), length: r(it.textWidth) };
+  }
+}
+
+/** Položka do odpovědi. */
+export function itemOut(it: RefItem): Record<string, unknown> {
+  const style =
+    it.kind === 'text' ? {} : { width: r(it.width), ...(it.dash ? { dash: it.dash.map(r) } : {}) };
+  return { id: it.id, kind: it.kind, layer: it.layer, color: it.color, ...style, ...shapeOut(it) };
+}
+
+function check(q: RefQuery, sheet: RefSheet, regions: readonly RefRegion[]) {
+  const region = q.region === undefined ? null : regions.find((x) => x.id === q.region);
+  if (region === undefined)
+    throw new RefQueryError(
+      `Oblast ${q.region} neexistuje, list má ${regions.map((x) => x.id).join(', ') || 'žádné oblasti'}.`,
+    );
+  const names = new Set(sheet.layers.map((l) => l.name));
+  const bad = (q.layers ?? []).filter((l) => !names.has(l));
+  if (bad.length)
+    throw new RefQueryError(`Hladina ${bad.join(', ')} neexistuje; hladiny: ${[...names].join(', ')}.`);
+  const badKind = (q.kinds ?? []).filter((k) => !KINDS.includes(k));
+  if (badKind.length)
+    throw new RefQueryError(`Druh ${badKind.join(', ')} neexistuje; druhy: ${KINDS.join(', ')}.`);
+  return region;
+}
+
+/** Položky listu podle filtru. */
+export function filterItems(sheet: RefSheet, regions: readonly RefRegion[], q: RefQuery): RefItem[] {
+  const region = check(q, sheet, regions);
+  const layers = q.layers?.length ? new Set(q.layers) : null;
+  const colors = q.colors?.length ? new Set(q.colors.map((c) => c.toLowerCase())) : null;
+  const kinds = q.kinds?.length ? new Set(q.kinds) : null;
+  return sheet.items.filter(
+    (it) =>
+      (!layers || layers.has(it.layer)) &&
+      (!colors || colors.has(it.color.toLowerCase())) &&
+      (!kinds || kinds.has(it.kind)) &&
+      (!region || inRegion(it, region.rect)) &&
+      (!q.bbox || overlaps(itemBox(it), q.bbox)),
+  );
+}
+
+/** Dotaz se stránkováním: nejvýš limit položek a rozpočet znaků; cursor = pořadí první položky další stránky. */
+export function queryItems(sheet: RefSheet, regions: readonly RefRegion[], q: RefQuery): RefQueryResult {
+  const all = filterItems(sheet, regions, q);
+  const from = q.cursor ? Number.parseInt(q.cursor, 10) : 0;
+  if (!Number.isInteger(from) || from < 0 || from > all.length)
+    throw new RefQueryError(`Neplatný cursor ${q.cursor}.`);
+  const limit = Math.max(1, Math.min(q.limit ?? QUERY_LIMIT, QUERY_LIMIT));
+  const items: Record<string, unknown>[] = [];
+  let size = 0;
+  let i = from;
+  while (i < all.length && items.length < limit) {
+    const out = itemOut(all[i] as RefItem);
+    const len = JSON.stringify(out).length + 1;
+    if (items.length > 0 && size + len > QUERY_BUDGET) break;
+    items.push(out);
+    size += len;
+    i++;
+  }
+  return { total: all.length, from, items, ...(i < all.length ? { cursor: String(i) } : {}) };
+}
