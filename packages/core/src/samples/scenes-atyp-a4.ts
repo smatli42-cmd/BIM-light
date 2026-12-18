@@ -41,7 +41,7 @@ export const ATYP_A4_SCENE: Sample = {
   description:
     'Kancelář (vymyšlené rozměry): pracovní stůl S1 1 600 × 800 × 750 s rámem z jeklu 40 × 40, průchodkou ' +
     'ø 60, výklopným blokem zásuvek 3× 230 V + 2× USB a zásuvkou pod deskou 500 × 400; kulatý stůl S2 ø 1 200 ' +
-    's centrální nohou z trubky ø 80 a patkou. Zkus (s ?flags=atyp-stoly): vyber stůl › Upravit v editoru › ' +
+    's centrální nohou z trubky ø 80 a patkou. Zkus: vyber stůl › Upravit v editoru › ' +
     'panel Stůl – změň profil podnože na Jekl 60 × 30, přidej průchodku klikem do desky v půdorysu; táhni ' +
     'hranu desky – podnož jde s ní. Nábytek › Stoly vloží další stůl ze šablony.',
   build(c) {

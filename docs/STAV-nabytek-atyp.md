@@ -3,16 +3,23 @@
 Zadání: `docs/navrh-atyp-nabytek-2.md` (schváleno uživatelem 2026-12-15, Rozhodl Code 1–15 potvrzeny, A0
 zrušena, pořadí A1 → A2 → A3 → A4 → A5 → A6). Stabilní verze s PDF výkresu atypu po A1 + A2.
 
-## A4 – stoly a doplňky (kód 2026-12-18, čeká na schválení)
+## A4 – stoly a doplňky (schváleno 2026-12-18, zapnuto)
 
-- **Kód 2026-12-18** (náhled `nahledy/atyp-stoly`, přepínač `atyp-stoly`), ukázka `?ukazka=atyp-stoly`
+Schváleno uživatelem 2026-12-18 („stoly základ je dobrý … v tento okamžik OK“): Rozhodl Code A4 1–11
+potvrzeny, přepínač `atyp-stoly` zapnut natrvalo, náhled `nahledy/atyp-stoly` smazán.
+
+**Budoucí rozšíření (poznámka uživatele, ne práce teď):** podrobnější nastavování samotných stolů i doplňků
+na ně (např. tvar a rozměry výřezů, vlastnosti doplňků, detaily podnože).
+
+
+- **Kód 2026-12-18** (náhled `nahledy/atyp-stoly`, přepínač `atyp-stoly` – zapnuto 2026-12-18), ukázka `?ukazka=atyp-stoly`
   (kancelář: pracovní stůl S1 s rámem z jeklu a doplňky, kulatý stůl S2 s centrální nohou). Formát dat
   (`Cabinet.kind / table / accessories`, role `tableTop` a `base`, `gen` a `locked` u profilového dílce)
   → SCHEMA 122 → 123 bez převodu. Příkazy `cabinet.createTable`, `setTable`, `addAccessory`,
   `updateAccessory`, `removeAccessory`; dotaz `cabinet.table`; šablony stolů v Nábytek › Stoly; šablona
   profilu `tube-80x3`. Testy `cabinet/atyp-a4-table.test.ts`, scénář `ai/scenario-atyp-a4.test.ts`.
 
-### A4 – Rozhodl Code (k potvrzení)
+### A4 – Rozhodl Code (potvrzeno 2026-12-18)
 
 1. **Stůl = skříň druhu `table`** s vlastním generátorem (`cabinet/table.ts`): deska a patka jsou dílce,
    nohy, luby a sloup profilové dílce; bez korpusu a přihrádek. Panel editoru místo skupin skříně ukáže

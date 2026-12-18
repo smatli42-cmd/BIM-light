@@ -8,7 +8,7 @@ skupiny: []
 ---
 **Stůl na míru** je atyp nábytku druhu *stůl*: **deska** (obdélník nebo kruh, LTD dub 25 mm s ABS hranou) a
 **podnož** z profilu – rám z jeklu (4 nohy a luby pod deskou), 4 nohy nebo centrální noha (trubka a patka
-z obrysu). Zatím za přepínačem `?flags=atyp-stoly`.
+z obrysu).
 
 Vyzkoušej ve scéně [Stoly na míru](ukazka:atyp-stoly): pracovní stůl 1 600 × 800 s rámem z jeklu 40 × 40,
 průchodkou, blokem zásuvek a zásuvkou pod deskou a kulatý stůl ø 1 200 s centrální nohou.

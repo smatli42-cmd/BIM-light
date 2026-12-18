@@ -8,7 +8,6 @@ import {
   type FurnitureItem,
   type Id,
 } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import { useState } from 'preact/hooks';
 import { CABINET_START, createCabinet, startNewCabinet } from '../../session/cabinet-intro.ts';
 import { openCabinetEditor } from '../../session/section-windows.ts';
@@ -76,8 +75,6 @@ function Catalog({ s, q, done }: { s: Session; q: string; done: (id: Id | null) 
   return (
     <>
       {furnitureCatalog(s.model, q)
-        // Stoly na míru (atyp A4) jen se zapnutým přepínačem atyp-stoly.
-        .map((g) => (g.kind === 'table' && !flag('atyp-stoly') ? { ...g, categories: [] } : g))
         .map((g) => (
           <section key={g.kind} class="furniture-kind" data-testid={`furniture-kind-${g.kind}`}>
             <MenuHead>{g.name}</MenuHead>
