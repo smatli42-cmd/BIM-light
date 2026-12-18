@@ -52,8 +52,9 @@ pravidlem ESLint nebo hookem; do tohoto souboru jen to, co jinak nejde – a za 
   kroky bez konce) koordinátor hlásí sám s návrhem řešení.
 - Chyba nalezená uživatelem v práci, která se právě slučuje: sloučení přerušit, opravit ve své větvi, sloučit
   vše najednou; jiná oblast mezitím běží dál.
-- Větev žije nejvýš ~2 dny. Přerušenou session nechat pokračovat, nezakládat novou; po dvou neúspěšných
-  opravách raději začít znovu s lepším zadáním.
+- Větev žije nejvýš ~2 dny. **Každý úkol i každé kolo oprav připomínek = nová krátká session** (pokyn
+  uživatele 2026-12-18): stručné zadání (popis chyby, snímek, soubory, větev), effort medium, po dokončení
+  archivovat. Do dlouhé session se další práce neposílá – každý krok v ní znovu čte celou historii.
 
 ## Testy
 
