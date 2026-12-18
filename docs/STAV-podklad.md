@@ -15,7 +15,8 @@ přepínače…).
 PM1 čtení listu v mostu · PM2 měřítko a kóty · PM3 obrysy, fakta, odkaz `$sheet` · PM4 porovnání,
 postup AI, eval · PM5 třetí pokus pult recepce (jen lokálně) · PM6 import jako podklad (volitelné, později).
 PM1 hotovo (2026-12-18): `pdf_open`, `pdf_query`, `pdf_render` v mostu (bez přepínače, RC 12), rozbor
-v jádře `ref-sheet/`. Další: PM2 (měřítko a kóty) v nové session.
+v jádře `ref-sheet/`. PM2 hotovo (2026-12-18): `pdf_dims`, měřítko u oblastí v `pdf_open`, rámec `frame`
+v `pdf_query`, oblasti listu (popisky, značky, titul listu), čárkovaný oblouk. Další: PM3 (obrysy, `$sheet`).
 
 ### PM1 – akceptační list (testy `packages/mcp/src/pdf/tools.test.ts`, `read.test.ts`, jádro `ref-sheet/*.test.ts`)
 
@@ -26,6 +27,23 @@ v jádře `ref-sheet/`. Další: PM2 (měřítko a kóty) v nové session.
 3. `pdf_query` oblast půdorysu + hladina NABYTEK → jen modré položky, odpověď < 30 kB, další stránka `cursor`.
 4. PDF bez hladin → hladiny „barva …“; PDF jen obrázek → varování „PDF bez vektorů“, `pdf_render` funguje.
 5. Týž soubor = totéž id listu, změněný soubor = nové id.
+
+### PM2 – akceptační list (testy `packages/mcp/src/pdf/dims.test.ts`, jádro `ref-sheet/dims.test.ts`,
+`regions-layout.test.ts`, `dash-arcs.test.ts`; vymyšlený stůl 1:20 `test-pdf-pm2.ts` a pult 1:25 z PM1)
+
+1. `pdf_open` stolu → půdorys „1:20 z kót · 3 souhlasí, 1 nesouhlasí (D3 o 50 mm)“, pohled „1:20 z kót ·
+   2 souhlasí“, razítko bez měřítka; kóty patří k pohledu, ne do vlastní oblasti.
+2. `pdf_dims` půdorysu → kandidát 1:20 s důkazy „kóty 3/4 souhlasí“ a „text „Meritko 1:20“ na listu“; kóta
+   měří vzdálenost značek (přesahy čáry se nepočítají); nesouhlasící kóta je otázka „kóta 1 050 měří 1 000
+   při 1:20 (rozdíl 50 mm)“ s polohou; u kóty hrana kresby, kterou měří.
+3. `pdf_dims` s rámcem 1:25 → zdroj „rámec“, ověření tímto měřítkem (4 otázky), polohy v mm rámce.
+4. `pdf_query` s rámcem → obrys desky 0 0 / 1600 0 / 1600 800 / 0 800 ve skutečných mm od rohu.
+5. Stránkování kót (limit, cursor jen s oblastí) a chyby vstupu (špatný rámec, neznámá oblast) jako chyba
+   dotazu, ne výjimka.
+6. Pult z PM1 → půdorys 1:25 z kót, pohled a řez 1:25 z textu.
+7. Oblasti: popisek s odkazovou čarou mezi pohledy je nespojí; značka pohledu patří oblasti; titul listu je
+   text listu; SPECIFIKACE = legenda; druhy ze slovníku dat; samotný nadpis dál od kresby patří kresbě.
+8. Rozsekaný čárkovaný oblouk → jeden čárkovaný oblouk (i přes úhel 0); kousky dotčené čarami zůstanou.
 
 ## Rozhodl Code (PM1, 2026-12-18)
 
@@ -40,6 +58,27 @@ v jádře `ref-sheet/`. Další: PM2 (měřítko a kóty) v nové session.
 18. `pdf_render` kreslí pdf.js na plátno `@napi-rs/canvas` (volitelná závislost pdf.js, v Node bez prohlížeče),
     delší strana výchozí 1600 px; `highlight` = červený rámeček kolem položek.
 19. Id listu = otisk cesty, času změny, velikosti, stránky a voleb čištění; most drží nejvýš 8 listů.
+
+## Rozhodl Code (PM2, 2026-12-18)
+
+20. Kóty se čtou v mm (číslo bez jednotky); „R“ = poloměr, „Ø“ = průměr; značky pohledů („01“), výšky
+    („+0,450“), měřítka („1:25“) a věty kótou nejsou. Tolerance ověření 1 % čísla, nejméně 5 mm.
+21. Měří se vzdálenost značek (vynášecí čára, čárka, šipka, tečka), ne délka kótovací čáry. Čárka =
+    samostatná úsečka 0,4–2,5 × výška textu, šikmá 30–60° nebo kolmá, a nedotýká se jiné čáry (hrana
+    šipky nebo trojúhelníku výškové kóty čárkou není).
+22. Text malé kóty bývá posunutý za značku: když hlavní úsek nesouhlasí, zkusí se sousední (příznak
+    `shifted`); text mimo značky = `outside`, bez značek = `noMarks` (délka čáry). Text kóty nad čarou
+    i svislý; pod textem se vybírá nejbližší rovnoběžná čára.
+23. Kandidáti měřítka: z kót (číslo ÷ vzdálenost značek, zaokrouhleno na řadu 1:1 … 1:1000) a z textu
+    „1:xx“ v oblasti nebo na listu; pořadí podle počtu souhlasících kót. Měřítko volí AI (rámec `frame`).
+24. Oblasti listu: odkazová čára popisku oblasti nespojuje (popisek patří, kam čára ukazuje); drobný shluk
+    značky (≤ 3 texty, položky ≤ 10 mm, rozpětí ≤ 20 mm) patří nejbližší oblasti do 5 × mezera; největší
+    osamělý text je titul listu; samotný nadpis pohledu patří nejbližší kresbě bez nadpisu (do 5 × mezera).
+    Druhy oblastí ze slovníku `region-words.ts` (data).
+25. Čárkovaný oblouk: kousky stejného vzhledu na jedné kružnici (střed a poloměr do 2 × tolerance),
+    nejméně 3, pravidelné čárky a mezery jako u čárkované čáry a volné vnitřní konce → jeden oblouk
+    s čárkováním; zpráva čištění `dashedArcs`, `dashArcPieces`.
+26. Pokyny AI a popis nástrojů zatím `pdf_compare` nezmiňují – přibude v PM4 i s pokynem.
 
 ## Otázky
 
