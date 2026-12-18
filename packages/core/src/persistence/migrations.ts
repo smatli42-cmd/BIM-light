@@ -342,6 +342,8 @@ const STEPS: Migrations = {
   119: (data) => ({ ...data, frontStyles: data['frontStyles'] ?? {} }),
   // 120 → 121 (vývojová fáze, bez převodu): střechy P3 – volitelné `RoofType.edgeProfiles` (prkno, žlab).
   120: (data) => data,
+  // 121 → 122 (vývojová fáze, bez převodu): nábytek – volitelné `CabinetSpace.pullOuts` (výsuvné police).
+  121: (data) => data,
 };
 
 /**

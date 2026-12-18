@@ -29,7 +29,8 @@ test('navrh-editor-skrine E3: šatní tyč a dekor z palety – čela ořech, ce
         )[0]!.fittings.map((f) => f.kind),
       id,
     );
-  await expect.poll(fittings).toEqual(['rail']);
+  // Dvířka mají i závěsy (výpis kování, mezery z testu pult recepce 2026-12-18).
+  await expect.poll(fittings).toEqual(['rail', 'hinge']);
   const decor = (role: string) =>
     page.evaluate(
       ([cid, r]) => window.__bim!.model().cabinets[cid as string]!.roles[r as 'door']?.decor,

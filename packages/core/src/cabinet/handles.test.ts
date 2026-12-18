@@ -109,7 +109,9 @@ describe('E3 – úchytky', () => {
     const { f, id, c } = cab();
     f.run('cabinet.setSpace', { cabinetId: id, path: [0], handle: { kind: 'push' } });
     expect(cabinetSolids(f.model, c()).some((s) => s.boardId.startsWith('handle:'))).toBe(false);
-    expect(noFrontHw(cabinetFittings(c()))).toEqual([{ name: 'Tlačný otvírač', kind: 'push', length: 0, count: 1 }]);
+    expect(noFrontHw(cabinetFittings(c()))).toEqual([
+      { name: 'Tlačný otvírač', kind: 'push', length: 0, count: 1 },
+    ]);
   });
 });
 
