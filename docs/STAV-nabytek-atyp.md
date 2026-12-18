@@ -3,6 +3,38 @@
 Zadání: `docs/navrh-atyp-nabytek-2.md` (schváleno uživatelem 2026-12-15, Rozhodl Code 1–15 potvrzeny, A0
 zrušena, pořadí A1 → A2 → A3 → A4 → A5 → A6). Stabilní verze s PDF výkresu atypu po A1 + A2.
 
+## A4 – stoly a doplňky (kód 2026-12-18, čeká na schválení)
+
+- **Kód 2026-12-18** (náhled `nahledy/atyp-stoly`, přepínač `atyp-stoly`), ukázka `?ukazka=atyp-stoly`
+  (kancelář: pracovní stůl S1 s rámem z jeklu a doplňky, kulatý stůl S2 s centrální nohou). Formát dat
+  (`Cabinet.kind / table / accessories`, role `tableTop` a `base`, `gen` a `locked` u profilového dílce)
+  → SCHEMA 122 → 123 bez převodu. Příkazy `cabinet.createTable`, `setTable`, `addAccessory`,
+  `updateAccessory`, `removeAccessory`; dotaz `cabinet.table`; šablony stolů v Nábytek › Stoly; šablona
+  profilu `tube-80x3`. Testy `cabinet/atyp-a4-table.test.ts`, scénář `ai/scenario-atyp-a4.test.ts`.
+
+### A4 – Rozhodl Code (k potvrzení)
+
+1. **Stůl = skříň druhu `table`** s vlastním generátorem (`cabinet/table.ts`): deska a patka jsou dílce,
+   nohy, luby a sloup profilové dílce; bez korpusu a přihrádek. Panel editoru místo skupin skříně ukáže
+   panel Stůl (tvar, rozměry, podnož, profil, doplňky).
+2. **Role a materiály:** deska stolu LTD dub 25 mm, hrana ABS 2 mm; podnož ocel, práškový lak černý mat,
+   patka tl. 10 mm.
+3. **Nohy 50 mm od hrany desky** (osa nohy = 50 + polovina profilu). Kulatý stůl: nohy na vepsaném čtverci.
+4. **Rám:** 4 nohy + 4 luby na tupo mezi nohami, horní líc lubu pod deskou; u obdélníkového profilu
+   vyšší strana svisle (jekl 60 × 30 na výšku).
+5. **Centrální noha:** trubka ø 80 × 3 a kruhová patka ø 0,55 × menší rozměr desky (zaokrouhleno na 10,
+   400–800 mm).
+6. **Tah hrany desky mění velikost stolu** (ne zámek desky); tah levé / přední hrany posune počátek stolu,
+   doplňky drží polohu v půdorysu. Doplněk mimo novou desku = chyba, změna se neprovede.
+7. **Ručně upravená noha nebo lub se zamkne** a přestavba ho nechá; smazaná noha se znovu nevytvoří.
+8. **Doplňky (výchozí rozměry):** průchodka ø 60 (výřez), výklopný blok zásuvek 3× 230 V + 2× USB výřez
+   420 × 130 a těleso 100 pod deskou, zásuvka pod deskou 500 × 400 × 90, kabelový žlab 800 × 130 × 100.
+   Ve výpisu jsou v kování; zásuvka zatím jako koupený díl (ne skříňka z dílců).
+9. **Výpis:** stejné nohy a luby jsou v jednom řádku s počtem; poznámka nese profil.
+10. **Šablony stolů:** pracovní 1 600 × 800 × 750 (rám jekl 40 × 40), jídelní 1 800 × 900 (4 nohy jekl
+    60 × 30), kulatý ø 1 200 (centrální noha), konferenční 1 200 × 600 × 450.
+11. **Nápověda** na nové stránce `napoveda/prvky/stoly.md` – stránka Nábytek má 40 KB.
+
 ## A3d – ohýbaná deska a lamely po dráze (schváleno 2026-12-17, zapnuto)
 
 **Schváleno uživatelem 2026-12-17** („Schvaluji A3d“; zobrazení lamel v půdorysu po opravě v pořádku):
