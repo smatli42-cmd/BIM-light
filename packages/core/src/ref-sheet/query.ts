@@ -1,8 +1,10 @@
 // Dotaz na položky listu (navrh-pdf-podklad 5, pdf_query): filtr podle oblasti, hladin, barev, druhů a obdélníku,
-// odpověď v mm papíru zaokrouhlená na 0,001 mm, stránkovaná (cursor) a držená pod ~30 kB.
+// odpověď v mm papíru zaokrouhlená na 0,001 mm, stránkovaná (cursor) a držená pod ~30 kB. S rámcem (frame, PM2)
+// jsou souřadnice odpovědi ve skutečných mm pohledu nebo podlaží; filtry zůstávají v mm papíru.
 import { segOf } from '../geometry/bulge-path.ts';
 import type { Vec2 } from '../geometry/vec.ts';
 import { itemBox, overlaps } from './bbox.ts';
+import { frameError, frameItem, type RefFrame } from './frame.ts';
 import { regionHas, type RefRegion } from './regions.ts';
 import type { RefItem, RefItemKind, RefSheet, RefRect } from './types.ts';
 
@@ -14,6 +16,8 @@ export interface RefQuery {
   readonly bbox?: RefRect;
   readonly limit?: number;
   readonly cursor?: string;
+  /** Rámec pohledu: odpověď ve skutečných mm (měřítko, počátek, natočení, umístění). */
+  readonly frame?: RefFrame;
 }
 
 export interface RefQueryResult {
@@ -95,6 +99,8 @@ function checkShape(q: RefQuery): void {
   if (q.limit !== undefined && !Number.isFinite(q.limit)) throw new RefQueryError('limit musí být číslo.');
   if (q.cursor !== undefined && !/^\d+$/.test(q.cursor))
     throw new RefQueryError(`Neplatný cursor ${q.cursor}.`);
+  const fe = q.frame === undefined ? null : frameError(q.frame);
+  if (fe) throw new RefQueryError(fe);
 }
 
 function check(q: RefQuery, sheet: RefSheet, regions: readonly RefRegion[]) {
@@ -141,7 +147,8 @@ export function queryItems(sheet: RefSheet, regions: readonly RefRegion[], q: Re
   let size = 0;
   let i = from;
   while (i < all.length && items.length < limit) {
-    const out = itemOut(all[i] as RefItem);
+    const it = all[i] as RefItem;
+    const out = itemOut(q.frame ? frameItem(q.frame, it) : it);
     const len = JSON.stringify(out).length + 1;
     if (items.length > 0 && size + len > QUERY_BUDGET) break;
     items.push(out);

@@ -32,3 +32,15 @@ export {
   type RefQueryResult,
 } from './query.ts';
 export { sheetSummary, sheetWarnings, kindCounts, WARN_NO_VECTORS, WARN_TEXT_AS_LINES } from './summary.ts';
+export { parseDimNumber, type RefDimKind } from './dim-number.ts';
+export { frameError, framePoint, frameItem, type RefFrame } from './frame.ts';
+export { findDims, type RefDimRaw, type RefDimFlag } from './dims.ts';
+export {
+  SCALE_SERIES,
+  snapScale,
+  dimCheck,
+  scaleTexts,
+  scaleCandidates,
+  type RefScaleCandidate,
+} from './scale.ts';
+export { sheetDims, dimReport, type RefScaleReport, type RefDimOut } from './dim-report.ts';
