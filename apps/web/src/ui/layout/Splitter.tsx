@@ -2,7 +2,7 @@
 // Šířka je volba obrazovky, ne data modelu, proto nejde přes příkaz.
 import { useState } from 'preact/hooks';
 import { uiK } from '../../session/ui-scale.ts';
-import { PANEL_DEFAULT, setPanelWidth, type PanelName } from '../panel-sizes.ts';
+import { panelDefault, setPanelWidth, type PanelName } from '../panel-sizes.ts';
 
 /** Šířka, kterou info boxu ubírá druhý sloupec palety (CSS `--palette-extra` v px, ToolPalette.tsx). */
 function paletteExtraPx(el: Element): number {
@@ -20,7 +20,7 @@ export function Splitter({ panel, dir }: { panel: PanelName; dir: 1 | -1 }) {
     // Uložená šířka je bez ubrání paletou – jinak by panel po prvním tahu poskočil o sloupec palety.
     const start = target
       ? (target.getBoundingClientRect().width + (panel === 'infobox' ? paletteExtraPx(target) : 0)) / k
-      : PANEL_DEFAULT[panel];
+      : panelDefault(panel);
     const x0 = e.clientX;
     el.setPointerCapture(e.pointerId);
     setDragging(true);
@@ -42,7 +42,7 @@ export function Splitter({ panel, dir }: { panel: PanelName; dir: 1 | -1 }) {
       title="Tažením změníte šířku panelu, dvojklikem vrátíte výchozí"
       data-testid={`splitter-${panel}`}
       onPointerDown={onDown}
-      onDblClick={() => setPanelWidth(panel, PANEL_DEFAULT[panel])}
+      onDblClick={() => setPanelWidth(panel, panelDefault(panel))}
     />
   );
 }

@@ -2,11 +2,20 @@
 // Pamatují se v prohlížeči (pohodlí jednoho uživatele, ne data projektu) a platí přes proměnné CSS.
 // Šířka je v px při původní velikosti rozhraní; v CSS jde v rem, takže roste s velikostí rozhraní.
 // Čtení a zápis jen přes platform/stored.ts (základ 35a: verze a kontrola tvaru).
+import { flag } from '../flags.ts';
 import { finiteNumber, plainObject, readStored, writeStored, type StoredSpec } from '../platform/stored.ts';
 
 export type PanelName = 'infobox' | 'content' | 'cabinet';
 
 export const PANEL_DEFAULT: Record<PanelName, number> = { infobox: 270, content: 300, cabinet: 234 };
+
+/** R5 (maketa Schváleno): info box 280 px při Střední velikosti (1 rem = 12 px) → 233. */
+export const INFOBOX_R5 = 233;
+
+/** Výchozí šířka panelu; info box pod přepínačem rozhrani-infobox podle makety. */
+export const panelDefault = (name: PanelName): number =>
+  name === 'infobox' && flag('rozhrani-infobox') ? INFOBOX_R5 : PANEL_DEFAULT[name];
+
 export const PANEL_MIN = 200;
 export const PANEL_MAX = 600;
 
@@ -19,12 +28,16 @@ export function clampPanel(w: number): number {
 export const PANELS_STORED: StoredSpec<Record<PanelName, number>> = {
   key: 'bim-light.panels',
   version: 1,
-  fallback: () => ({ ...PANEL_DEFAULT }),
+  fallback: () => ({
+    infobox: panelDefault('infobox'),
+    content: PANEL_DEFAULT.content,
+    cabinet: PANEL_DEFAULT.cabinet,
+  }),
   parse: (data) => {
     const o = plainObject(data);
     if (!o) return undefined;
     return {
-      infobox: clampPanel(finiteNumber(o['infobox']) ?? PANEL_DEFAULT.infobox),
+      infobox: clampPanel(finiteNumber(o['infobox']) ?? panelDefault('infobox')),
       content: clampPanel(finiteNumber(o['content']) ?? PANEL_DEFAULT.content),
       cabinet: clampPanel(finiteNumber(o['cabinet']) ?? PANEL_DEFAULT.cabinet),
     };

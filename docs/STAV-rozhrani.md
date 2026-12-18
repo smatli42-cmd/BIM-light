@@ -20,6 +20,9 @@ v `parts.tsx`), `sheet/sheet-ui.ts` (stav výkresu a editoru razítka mimo okno)
 - Rozhodl Code: mřížka (zapnutí, rozteč) z panelu nástroje do nabídky ▾ u F3 – patří k přichytávání.
 - Rozhodl Code: lišta uloženého pohledu skrytá, návrat do pracovního okna je v hlavičce info boxu
   (s vybraným prvkem v uloženém pohledu chybí – vrátí se Esc). Karta prvku se zatím vyhýbá jen stěnám.
+- Rozhodl Code: obsah info boxu vybraného prvku (kostra Tahle stěna / Celý typ z makety) přijde později podle
+  předání návrhu; R5 nechává dosavadní vlastnosti prvku. „Kóty do“ jen v info boxu, ne ve spodní liště; info box
+  pod přepínačem výchozí šířka podle makety (280 px při Střední), tažení dělítka beze změny.
 
 ### Revize rozhraní – etapy R2 + R4: horní lišta, záložky, záhlaví a řádek příkazů (2026-12-17, schváleno a zapnuto natrvalo 2026-12-17)
 

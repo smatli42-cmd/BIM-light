@@ -123,3 +123,20 @@ test(`${T}: v editoru skříně info box pohledu není (editory mají vlastní p
   await expect(page.getByTestId('ib-view-scale')).toHaveCount(0);
   await expect(page.locator('.infobox.ib5')).toHaveCount(0);
 });
+
+test(`${T}: „Kóty do“ jen v info boxu (Vrstvy a kóty), ne ve spodní liště`, async ({ page }) => {
+  await openPlan(page);
+  await page.getByTestId('infobox').getByTestId('ib-group-vrst-head').click();
+  await expect(page.getByTestId('ib-annotation-group')).toBeVisible();
+  await expect(page.getByTestId('annotation-group')).toHaveCount(0);
+  await page.getByTestId('view-more').click();
+  await expect(page.getByTestId('view-more-menu').getByTestId('annotation-group')).toHaveCount(0);
+});
+
+test(`${T}: info box má výchozí šířku podle makety (~280 px při 1366 px a Střední velikosti)`, async ({
+  page,
+}) => {
+  await openPlan(page);
+  const w = await page.getByTestId('infobox').evaluate((el) => el.getBoundingClientRect().width);
+  expect(Math.abs(w - 280)).toBeLessThanOrEqual(4);
+});
