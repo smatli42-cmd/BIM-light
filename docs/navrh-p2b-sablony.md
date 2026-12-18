@@ -1,6 +1,6 @@
 # Návrh P2b – vlastní parametrické šablony volného nábytku
 
-Stav: **návrh ke schválení** (2026-12-18). Jen dokument, žádný kód. Pojetí rozhodnuté v
+Stav: **schváleno** uživatelem 2026-12-18 („Schvaluji, sdílení“); Rozhodl Code 1–15 potvrzené. Pojetí rozhodnuté v
 `docs/navrh-volny-nabytek.md` kap. 4.10 (uživatel 2026-12-12) zde rozpracováno do dat, příkazů a etap.
 Stav práce: `docs/STAV-p2b.md`.
 Jednotný předmět (model + uložení + funkce, mění PS2–PS8): `docs/navrh-jednotny-predmet.md`.
@@ -374,7 +374,7 @@ a sdílení. **Pozdější (mimo P2b):** natočení dílu kolem osy (šikmé op�
 vestavěných šablon do dat (`fromBuiltin`), sestavy (stůl + židle jako jedna šablona), výkaz nábytku a IFC
 (P3), knihovna programu (A5).
 
-## 11. Rozhodl Code (k potvrzení)
+## 11. Rozhodl Code (potvrzeno uživatelem 2026-12-18)
 
 1. **Šablona je JSON v modelu** (`itemTemplates`), typ na ni odkazuje `source.custom`; adaptér ji přeloží
    na dnešní `ItemTemplate`, takže vkládání, kresba, 3D, řezy a symbol typu mají jednu cestu.
@@ -410,12 +410,15 @@ vestavěných šablon do dat (`fromBuiltin`), sestavy (stůl + židle jako jedna
 | Editor PS6–PS7 se protáhne | ruční cesta později | AI cesta je hotová po PS5; editor podle makety Fable |
 | Bezpečnost cizího souboru | spuštění kódu | jazyk bez proměnných, volání ven a cyklů; jen čtení měr |
 
-## 13. Otázka pro uživatele (jediná)
+## 13. Otázka pro uživatele (rozhodnuto)
 
 **Má být po AI cestě (PS1–PS5) nejdřív ruční editor (PS6–PS7), nebo sdílení šablon mezi projekty
 (PS8)?** Doporučuji **sdílení dřív** – šablony bude stavět hlavně AI a hotový kus chcete přenést do dalších
 zakázek; ruční editor potřebujete až ve chvíli, kdy budete šablony ladit sám víc než čísly měr ve
 vlastnostech kusu.
+
+**Rozhodnutí uživatele 2026-12-18: sdílení dřív.** Pořadí etap: PS1–PS5, pak PS8 sdílení, pak PS6–PS7
+editor.
 
 ## Zdroje
 
