@@ -1,7 +1,8 @@
 # STAV – P2b vlastní parametrické šablony nábytku
 
 Návrh: `docs/navrh-p2b-sablony.md` (pojetí z `docs/navrh-volny-nabytek.md` 4.10, uživatel 2026-12-12).
-Jednotný předmět (model + uložení + funkce, ke schválení, mění PS2–PS8): `docs/navrh-jednotny-predmet.md`.
+Jednotný předmět (model + uložení + funkce, **schválen 2026-12-18**, mění PS2–PS8): `docs/navrh-jednotny-predmet.md`,
+stav `docs/STAV-predmet.md`.
 
 ## Stav
 
@@ -9,14 +10,15 @@ Jednotný předmět (model + uložení + funkce, ke schválení, mění PS2–PS
 - Pořadí etap: **PS1–PS5, pak PS8 sdílení, pak PS6–PS7 editor.**
 - 2026-12-18: **PS1 hotovo** (jazyk vzorců v jádře `packages/core/src/item-template/`, bez formátu dat
   a bez viditelné části; kontrola rozdílu proběhla, nálezy opraveny s testy).
-- Další krok: PS2 Šablona jako data (`SCHEMA_VERSION` +1, náhled `nahledy/sablony`, přepínač `?flags=sablony`).
+- Další krok: **nejdřív J1–J3 jednotného předmětu** (pokyn uživatele 2026-12-18), pak PS2 Šablona jako data
+  s J6 (funkce, povolená uložení, díl výřez), náhled `nahledy/sablony`, přepínač `?flags=sablony`.
 
 ## Etapy
 
 | Etapa | Obsah | Odhad | Stav |
 |---|---|---|---|
 | PS1 | jazyk vzorců (parser bez `eval`, české chyby, limity) | 1 den | hotovo 2026-12-18 |
-| PS2 | šablona jako data, kvádr / zaoblený kvádr, příkazy, evaluate, přepočet kusů | 1–1,5 dne | na řadě |
+| PS2 | šablona jako data, kvádr / zaoblený kvádr, příkazy, evaluate, přepočet kusů (+ J6) | 1,5–2 dny | po J1–J3 |
 | PS3 | válec, vytažený obrys, profil po dráze, zkouška rozsahů (flex) | 1 den | – |
 | PS4 | půdorys z dílů ve 3 podrobnostech, pohled a řez z těles | 1 den | – |
 | PS5 | AI cesta (language, pokyny AI, scénář, `$sheet` z PDF) | 1 den | – |

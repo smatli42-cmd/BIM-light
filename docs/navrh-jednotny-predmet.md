@@ -1,7 +1,8 @@
 # Návrh – jednotný předmět: model + uložení + funkce
 
-Stav: **návrh ke schválení** (2026-12-18). Jen dokument, žádný kód. Zadání: pokyn uživatele 2026-12-18
-(koordinátor). Navazuje na schválený `docs/navrh-p2b-sablony.md` (model předmětu) a mění jeho etapy PS2–PS8.
+Stav: **schváleno uživatelem 2026-12-18** („souhlasím, je to velký krok, že se to sjednotí“); Rozhodl Code
+1–18 potvrzené, pořadí J1–J3, pak P2b PS2, pak zbytek. Práce: `docs/STAV-predmet.md`. Zadání: pokyn
+uživatele 2026-12-18 (koordinátor). Navazuje na schválený `docs/navrh-p2b-sablony.md` (model předmětu) a mění jeho etapy PS2–PS8.
 
 ## 0. Zadání a jedna věta
 
@@ -175,7 +176,8 @@ Všechny modely – volný nábytek (P1 / P2), doplňky, spotřebiče, zařizova
 štafáž (lidé, stromy, auta), kování a doplňky nábytku i cokoli dalšího (radiátor, tiskárna). Modelování je
 **společné** (jeden formát, jeden editor, jedna AI cesta); uložení a funkce se volí u každého zvlášť.
 Mimo rozsah zůstávají prvky s vlastním jádrem: stěny, desky, okna a dveře, schodiště, skříně a atypy
-(výroba, dílce), elektro na stěnách.
+(výroba, dílce), elektro na stěnách. **Okna, dveře a otvory ve stěnách, deskách a střechách se touto
+koncepcí nemění** – zůstávají svým mechanismem (základ 19); v soupisu (kap. 1) a v 3.2 jsou jen pro srovnání.
 
 ### 3.1 Model
 
@@ -385,7 +387,7 @@ a nejdou schovat přepínačem → jeden náhled `nahledy/predmet` po J3, uživa
 cestu nahradí, smazání staré cesty ve stejné změně, příkaz + dotaz + krok scénáře AI (základy 6, 15),
 `kontrola-rozdilu` jednou.
 
-## 8. Rozhodl Code (k potvrzení)
+## 8. Rozhodl Code (potvrzeno uživatelem 2026-12-18)
 
 1. **4 uložení** (volně, na ploše ve 3 směrech, v přihrádce, na čele) – nic dalšího; nový případ = nový
    hostitel, ne nové chování.
@@ -425,12 +427,10 @@ cestu nahradí, smazání staré cesty ve stejné změně, příkaz + dotaz + kr
 | Elektro legenda počítá el. přístroj dvakrát (prvek i předmět) | předmět nese jen odkaz na typ; legenda sčítá podle typu z obou zdrojů jedním dotazem (test v J4) |
 | Uživatel v uložení nenajde, co čeká (pojmy „plocha“, „na čele“) | v nabídce vkládání česky po praxi: „Na desku“, „Pod desku“, „Na bok“, „Do přihrádky“, „Na čela“; výběr podle šablony jen z povolených |
 
-## 10. Otázka pro uživatele (jediná)
+## 10. Otázka pro uživatele (rozhodnuto 2026-12-18)
 
-**Nejdřív převést dnešní věci na jednotný předmět (J1–J3, ~3 dny) a teprve potom P2b PS2 (vlastní
-šablony jako data)?** Doporučuji ano: PS2 pak rovnou staví na uložení a výřezu z modelu a nic se nepíše
-dvakrát. Druhá možnost (PS2 hned, převod potom) dá vlastní šablony o ~3 dny dřív, ale jejich data se v J1–J3
-budou měnit.
+Nejdřív převést dnešní věci (J1–J3), nebo nejdřív P2b PS2? Uživatel: **„Nejdřív převést dnešní věci na
+jednotný předmět, pak ostatní“** – pořadí J1–J3, pak PS2 (s J6), pak zbytek.
 
 ## Zdroje
 
