@@ -5,7 +5,14 @@
 import { inRect, itemBox, rectCenter, rectGap } from './bbox.ts';
 import { layerRole } from './layers.ts';
 import { groupItems, groupRect, type Group } from './region-groups.ts';
-import { isMarkText, kindOfText, markCode, type RefRegionKind } from './region-words.ts';
+import {
+  isMarkText,
+  kindOfText,
+  markCode,
+  plainText,
+  REF_REGION_WORDS,
+  type RefRegionKind,
+} from './region-words.ts';
 import type { RefItem, RefSheet, RefRect } from './types.ts';
 
 export type { RefRegionKind } from './region-words.ts';
@@ -124,11 +131,16 @@ function absorbInner(drafts: Draft[]): Draft[] {
 /** Druhy oblastí, jejichž nadpis se hledá u kresby (legenda a razítko stojí samy). */
 const VIEW_KINDS: ReadonlySet<RefRegionKind> = new Set(['plan', 'elevation', 'section', 'detail']);
 const viewKind = (d: Draft) => d.texts.some((t) => VIEW_KINDS.has(kindOfText(t.str) ?? 'unknown'));
+const VIEW_ROOTS = REF_REGION_WORDS.filter((w) => VIEW_KINDS.has(w.kind)).flatMap((w) => w.roots);
+/** Nadpis pohledu slovem druhu začíná („POHLED 01“); věta poznámky („viz řez A-A“) nadpisem není. */
+const isViewTitle = (s: string) => VIEW_ROOTS.some((r) => plainText(s).trim().startsWith(r));
 
 /** Samotný nadpis pohledu dál než mezera oblastí patří nejbližšímu pohledu bez nadpisu (do mezery × 5). */
 function attachTitles(drafts: Draft[], sheet: RefSheet, gap: number): Draft[] {
   const textOnly = (d: Draft) => d.its.every((i) => i.kind === 'text');
-  const lone = drafts.filter((d) => textOnly(d) && viewKind(d));
+  const lone = drafts.filter(
+    (d) => textOnly(d) && d.texts.length <= 2 && d.texts.some((t) => isViewTitle(t.str)),
+  );
   const out = drafts.filter((d) => !lone.includes(d));
   for (const t of lone) {
     const host = out

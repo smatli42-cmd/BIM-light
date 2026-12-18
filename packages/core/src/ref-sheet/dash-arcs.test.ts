@@ -35,4 +35,13 @@ describe('podkladový list – čárkovaný oblouk (PM2)', () => {
     expect(fan.report.dashedArcs).toBe(0);
     expect(fan.items.filter((i) => i.kind === 'arc' && i.dash)).toHaveLength(0);
   });
+
+  it('navrh-pdf-podklad 4.3 krok 4 / PM2 (kontrola rozdílu): kousky kreslené po směru hodin se složí stejně', () => {
+    const cw = Array.from({ length: 10 }, (_, i) => [
+      bezierArc(C, R, 10 + (i * 4 + 3) * DEG, 10 + i * 4 * DEG),
+    ]);
+    const s = cleanSheet(sheet([path(cw)]));
+    expect(s.report.dashedArcs).toBe(1);
+    expect(s.items.filter((i) => i.kind === 'arc')[0]).toMatchObject({ sweep: expect.closeTo(39 * DEG, 1) });
+  });
 });

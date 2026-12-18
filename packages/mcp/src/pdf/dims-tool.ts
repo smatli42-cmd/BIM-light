@@ -38,7 +38,8 @@ function pageArgs(args: Record<string, unknown>, region: RefRegion | undefined) 
     throw new RefQueryError(`limit musí být celé číslo 1–${LIMIT}.`);
   if (args['cursor'] === undefined) return { limit, start: 0 };
   if (!region) throw new RefQueryError('cursor platí jen s region (stránkují se kóty jedné oblasti).');
-  const start = Number(args['cursor']);
+  const c = args['cursor'];
+  const start = typeof c === 'string' && /^\d+$/.test(c) ? Number(c) : NaN;
   if (!Number.isInteger(start) || start < 0) throw new RefQueryError('cursor je číslo z minulé odpovědi.');
   return { limit, start };
 }

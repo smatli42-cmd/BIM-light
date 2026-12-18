@@ -31,10 +31,10 @@ export function resolveMeasured(d: RefDimRaw & { measured: number }, scale: numb
 /** Měřítka zapsaná v textech („M 1:25“, „1 : 20“). */
 export function scaleTexts(strs: readonly string[]): { scale: number; str: string }[] {
   return strs.flatMap((str) =>
-    [...str.matchAll(/(?:^|[^\d.,])1\s*:\s*(\d+(?:[.,]\d+)?)(?![\d])/g)].map((m) => ({
-      scale: Number((m[1] as string).replace(',', '.')),
-      str: str.trim(),
-    })),
+    [...str.matchAll(/(?:^|[^\d.,])1\s*:\s*(\d+(?:[.,]\d+)?)(?![\d])/g)].flatMap((m) => {
+      const scale = Number((m[1] as string).replace(',', '.'));
+      return scale > 0 ? [{ scale, str: str.trim() }] : [];
+    }),
   );
 }
 

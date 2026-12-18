@@ -136,6 +136,7 @@ describe('podkladový list – kóty a měřítko (PM2)', () => {
     expect(snapScale(24.6)).toBe(25);
     expect(snapScale(19.8)).toBe(20);
     expect(snapScale(33.2)).toBe(33);
+    expect(scaleTexts(['M 1:0', 'měřítko 1:0,0'])).toEqual([]);
     expect(scaleTexts(['PŮDORYS M 1:25', 'měřítko 1 : 20', 'kóta 11:25'])).toEqual([
       { scale: 25, str: 'PŮDORYS M 1:25' },
       { scale: 20, str: 'měřítko 1 : 20' },

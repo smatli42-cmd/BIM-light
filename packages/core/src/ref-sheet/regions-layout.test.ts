@@ -108,4 +108,16 @@ describe('podkladový list – oblasti listu (PM2)', () => {
       ['legend', 'SPECIFIKACE', 2],
     ]);
   });
+
+  it('navrh-pdf-podklad 4.4 / PM2 (kontrola rozdílu): poznámka se slovem „řez“ uprostřed věty není nadpis pohledu', () => {
+    const s = cleanSheet(
+      sheet(
+        [path([box(40, 40, 80, 40)], { layer: 'NABYTEK' })],
+        [text('provedení viz řez A-A', v(40, 20), 2.5, POPIS)],
+        ['NABYTEK', 'POPIS'],
+      ),
+    );
+    const { regions } = sheetLayout(s);
+    expect(regions.map((r) => [r.title, r.texts])).toEqual([[null, 0], ['provedení viz řez A-A', 1]]);
+  });
 });

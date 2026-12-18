@@ -120,6 +120,8 @@ describe(`${P}: měřítko a kóty`, () => {
     expect(p2?.dims.map((d) => d.id)).toEqual(['D3', 'D4']);
     expect(p2?.cursor).toBeUndefined();
     expect((await dims({ cursor: '2' }))['error']).toMatchObject({ code: 'query' });
+    expect((await dims({ region: 'R1', cursor: '' }))['error']).toMatchObject({ code: 'query' });
+    expect((await dims({ region: 'R1', cursor: null }))['error']).toMatchObject({ code: 'query' });
     expect((await dims({ frame: { scale: -1 } }))['error']).toMatchObject({ code: 'query' });
     expect((await dims({ region: 'R9' }))['error']).toMatchObject({ code: 'query' });
   });
