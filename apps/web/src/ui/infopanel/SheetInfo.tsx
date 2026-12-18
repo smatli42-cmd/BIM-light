@@ -100,7 +100,7 @@ function FrameGroup({ s, sh }: { s: Session; sh: Sheet }) {
         {num('right', 'Vpravo')}
         {num('bottom', 'Dole', 'ar-t')}
       </div>
-      <Row label="Pero rámečku">
+      <Row label="Pero rámu">
         <select
           data-testid="sheet-frame-pen"
           value={fr.pen ?? ''}

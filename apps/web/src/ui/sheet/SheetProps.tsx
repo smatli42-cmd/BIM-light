@@ -19,7 +19,7 @@ import { Button } from '../kit/Button.tsx';
 export const DATA_LABELS: readonly [keyof SheetData, string, 'text' | 'date'][] = [
   ['drawnBy', 'Vypracoval', 'text'],
   ['checkedBy', 'Kontroloval', 'text'],
-  ['issueDate', 'Datum vydání', 'date'],
+  ['issueDate', 'Datum', 'date'], // datum vydání; krátce jako v razítku, ať se vejde do sloupce popisků (92 px)
   ['revision', 'Změna', 'text'],
   ['status', 'Status', 'text'],
 ];
