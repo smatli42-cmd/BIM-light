@@ -55,6 +55,12 @@ nejde (chyba); tažením mimo plochy zůstane volně s upozorněním a bez výř
 dřez zůstane volně. **Digestoř** se na desku nepokládá: vestavná visí pod horní skříňkou, komínová stojí volně
 650 mm nad deskou. Vyzkoušej ve scéně [Jednotný předmět](ukazka:predmet) – posuň skříňky linky.
 
+**Doplňky stolu** (průchodka kabelů, výklopný blok zásuvek, zásuvka pod deskou, kabelový žlab) jsou také
+předměty na ploše: průchodka a blok leží na desce stolu a vyříznou v ní otvor, zásuvka a žlab visí pod
+deskou. Výřez musí celý ležet v desce – u hrany se kus nevloží; zmenšíš-li stůl, kus zůstane volně a výřez
+zmizí. Přidávají se v editoru stolu (panel Stůl › Doplňky desky) nebo nástrojem Předmět nad stolem; v seznamu
+dílců stolu jsou v kování. Vyzkoušej ve scéně [Stoly na míru](ukazka:atyp-stoly).
+
 ## Jak se kreslí
 
 - **Půdorys** ve třech podrobnostech: hrubá = obrys, střední = zjednodušená značka (sedák a opěradlo, deska se

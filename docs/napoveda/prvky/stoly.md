@@ -20,12 +20,16 @@ průchodkou, blokem zásuvek a zásuvkou pod deskou a kulatý stůl ø 1 200 s c
 - **Tah hrany desky** mění velikost stolu, podnož jde s ní (nohy 50 mm od hrany). Ručně posunutá nebo
   upravená noha je **zamčená** a zůstane, smazaná noha se znovu nevytvoří.
 - **Doplňky desky** – průchodka kabelů ø 60, výklopný blok zásuvek 3× 230 V + 2× USB, zásuvka pod deskou
-  500 × 400 a kabelový žlab. Tlačítko „+ …“ a klik do desky v půdorysu; × doplněk odebere. Průchodka a
-  blok zásuvek udělají v desce výřez.
+  500 × 400 a kabelový žlab. Tlačítko „+ …“ a klik do desky v půdorysu; × doplněk odebere. Doplněk je
+  **předmět** uložený na desce: jde vybrat, posunout i otočit v půdorysu modelu a posun stolu ho vezme
+  s sebou. Průchodka a blok zásuvek udělají v desce výřez, zásuvka a žlab visí pod deskou.
+- **Výřez u hrany** – průchodka nebo blok, jehož výřez by přesáhl hranu desky, se nevloží (hláška). Zmenší-li
+  se stůl tak, že by výřez vyšel mimo desku, doplněk zůstane volně na místě a výřez zmizí (hláška).
 - **Výpis** – deska, nohy a luby s profilem, délkou a počtem (stejné kusy v jednom řádku); doplňky jsou
   v kování. Výkres atypu (pohled, bok, půdorys) jako u skříně.
-- AI: `cabinet.createTable`, `cabinet.setTable`, `cabinet.addAccessory` (kind grommet / powerBlock /
-  drawer / cableTray, point), `cabinet.updateAccessory`, `cabinet.removeAccessory`; dotaz `cabinet.table`.
+- AI: `cabinet.createTable`, `cabinet.setTable`; doplněk `item.place` (template grommet / powerBlock /
+  deskDrawer / cableTray, mount `{ kind: "face", host: { board: [stůl, deska] }, u, v }`), `item.update`,
+  `item.delete`; dotazy `cabinet.table` (items = doplňky na desce) a `item.list` (cutouts).
 
 ## Související
 
