@@ -32,7 +32,7 @@ export function outlinesOf(s: OpenSheet, region: RefRegion | undefined, layers?:
 export const outlineRange = (list: readonly RefOutline[]) =>
   list.length === 0 ? 'žádný obrys' : list.length === 1 ? 'obrys 1' : `obrysy 1–${list.length}`;
 
-function frameArg(args: Record<string, unknown>): RefFrame | undefined {
+export function frameArg(args: Record<string, unknown>): RefFrame | undefined {
   if (args['frame'] === undefined) return undefined;
   const e = frameError(args['frame']);
   if (e) throw new RefQueryError(e);

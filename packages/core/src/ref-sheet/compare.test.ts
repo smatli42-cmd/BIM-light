@@ -29,7 +29,7 @@ const DRAWING: CmpDrawingOutline[] = [
 describe(`${P}: compareOutlines`, () => {
   it(`${P}: shodné obrysy – odchylka 0, nic nechybí, zakrytý díl se nepočítá`, () => {
     const r = compareOutlines(MODEL, DRAWING, { view: 'front' });
-    expect(r.ok).toBe(true);
+    expect(r.match).toBe(true);
     expect(r.maxDev).toBe(0);
     expect(r.pairs.map((p) => [p.partId, p.outlineId])).toEqual(
       expect.arrayContaining([
@@ -45,7 +45,7 @@ describe(`${P}: compareOutlines`, () => {
     const moved = MODEL.map((p) => (p.partId === 'bok levý' ? part('bok levý', rect(-40, 0, -22, 725)) : p));
     const r = compareOutlines(moved, DRAWING, { view: 'front' });
     expect(r.shift).toEqual([0, 0]);
-    expect(r.ok).toBe(false);
+    expect(r.match).toBe(false);
     expect(r.worst).toMatch(/^bok levý vlevo 40 mm \(hrana \d\)$/);
     expect(r.pairs.find((p) => p.partId === 'bok levý')?.maxDev).toBe(40);
   });
@@ -55,8 +55,8 @@ describe(`${P}: compareOutlines`, () => {
       ...d,
       points: d.points.map(([x, y]) => [(x ?? 0) + 500, (y ?? 0) - 100]),
     }));
-    expect(compareOutlines(MODEL, off, { view: 'front' })).toMatchObject({ ok: true, shift: [-500, 100] });
-    expect(compareOutlines(MODEL, off, { view: 'front', align: 'frame' }).ok).toBe(false);
+    expect(compareOutlines(MODEL, off, { view: 'front' })).toMatchObject({ match: true, shift: [-500, 100] });
+    expect(compareOutlines(MODEL, off, { view: 'front', align: 'frame' }).match).toBe(false);
   });
 
   it(`${P}: chybějící díl v modelu je missing, díl navíc je extra; oblouk výkresu se porovná po křivce`, () => {

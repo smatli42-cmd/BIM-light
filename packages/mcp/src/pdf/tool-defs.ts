@@ -2,6 +2,7 @@
 // Běh nástrojů je v tools.ts.
 import type { ToolDescription } from '@bim-light/core';
 import { PM3_TOOLS } from './tool-defs-pm3.ts';
+import { PM4_TOOLS } from './tool-defs-pm4.ts';
 import { FRAME, RECT, REGION, SHEET, STR_LIST } from './tool-schemas.ts';
 
 export const PDF_TOOLS: readonly ToolDescription[] = [
@@ -132,6 +133,7 @@ export const PDF_TOOLS: readonly ToolDescription[] = [
     ],
   },
   ...PM3_TOOLS,
+  ...PM4_TOOLS,
 ];
 
 export const PDF_TOOL_NAMES: ReadonlySet<string> = new Set(PDF_TOOLS.map((t) => t.name));

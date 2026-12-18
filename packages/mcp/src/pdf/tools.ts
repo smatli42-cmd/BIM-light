@@ -1,5 +1,5 @@
 // Nástroje čtení výkresu PDF (navrh-pdf-podklad 5, PM1–PM3): pdf_open, pdf_query, pdf_dims, pdf_render,
-// pdf_outlines, pdf_facts. Jen čtou –
+// pdf_outlines, pdf_facts, pdf_compare (PM4). Jen čtou –
 // model ani soubor nemění; běží v mostu (pdf.js je knihovna pro Node), čištění a oblasti počítá jádro
 // (ref-sheet). Bez přepínače ?flags= – jsou to nástroje mostu, ne funkce programu (Rozhodl Code 12).
 import {
@@ -14,6 +14,7 @@ import {
 } from '@bim-light/core';
 import { FileError } from '../files.ts';
 import { error, text, type McpResult } from '../result.ts';
+import { compareTool, type ModelOutlines } from './compare-tool.ts';
 import { dimsTool, regionArg } from './dims-tool.ts';
 import { factsTool } from './facts-tool.ts';
 import { outlinesTool } from './outlines-tool.ts';
@@ -27,6 +28,7 @@ export async function pdfTool(
   sheets: Sheets,
   name: string,
   args: Record<string, unknown>,
+  model?: ModelOutlines,
 ): Promise<McpResult> {
   try {
     if (name === 'pdf.open') return await open(sheets, args);
@@ -41,6 +43,7 @@ export async function pdfTool(
     if (name === 'pdf.outlines') return outlinesTool(s, args);
     if (name === 'pdf.facts') return factsTool(s, args);
     if (name === 'pdf.render') return await render(s, args);
+    if (name === 'pdf.compare' && model) return compareTool(s, args, model);
     return error('unknown-tool', `Nástroj ${name} neexistuje`);
   } catch (e) {
     if (e instanceof FileError) return error('file', e.message);

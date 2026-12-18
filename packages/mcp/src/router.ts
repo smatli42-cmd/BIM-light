@@ -6,6 +6,7 @@ import { error, TEMPLATE_TOOL_NAMES, type Bridge, type McpResult, type McpTool }
 import type { LivePages } from './live-pages.ts';
 import { RefQueryError } from '@bim-light/core';
 import { hasSheetRef } from './pdf/sheet-ref.ts';
+import type { ModelOutlines } from './pdf/compare-tool.ts';
 import { PDF_TOOL_NAMES } from './pdf/tools.ts';
 import { LIVE_WARNING, reloadPages, withField } from './live-reload.ts';
 import { STANDARDS_TOOL_NAMES, type CoreCall } from './standards-tools.ts';
@@ -65,6 +66,7 @@ export class Router {
   private async run(mcpName: string, args: Record<string, unknown>): Promise<McpResult> {
     const t = this.bridge.tool(mcpName);
     if (!t) return this.bridge.callTool(mcpName, args);
+    if (t.name === 'pdf.compare') return this.compare(args);
     // Výkres PDF čte most sám, ať je připojený program, nebo soubor (navrh-pdf-podklad 5).
     if (PDF_TOOL_NAMES.has(t.name)) return this.bridge.pdfTool(t.name, args);
     // Nástroj programu otevře port mostu naživo (jen okno, které program potřebuje, drží port).
@@ -95,6 +97,15 @@ export class Router {
     // Převzetí nastavení v programu: zdroj přečte most z disku, sloučení udělá jádro ve stránce.
     if (STANDARDS_TOOL_NAMES.has(t.name)) return this.bridge.standardsTool(t.name, args, this.liveCall());
     return this.forward(t.name, args);
+  }
+
+  /** pdf_compare (PM4): obrysy modelu dotazem element.outline2d (v programu i v souboru), pak porovnání mostem. */
+  private async compare(args: Record<string, unknown>): Promise<McpResult> {
+    const query = { elementIds: args['elementIds'], view: args['view'] };
+    const m = await this.run('command_run', { name: 'element.outline2d', args: query });
+    const t = m.content.find((c) => c.type === 'text');
+    if (m.isError || !t || t.type !== 'text') return m;
+    return this.bridge.pdfTool('pdf.compare', args, JSON.parse(t.text) as ModelOutlines);
   }
 
   /** Uložení souboru; stránka s týmž projektem ho pak načte (výsledek `program`). */

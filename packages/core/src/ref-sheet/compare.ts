@@ -131,7 +131,7 @@ export function compareOutlines(
     view: o.view,
     tol,
     shift: [r1(sx), r1(sy)],
-    ok: pairs.every((p) => p.ok) && !missing.length && !extra.length,
+    match: pairs.every((p) => p.ok) && !missing.length && !extra.length,
     maxDev: r1(Math.max(0, ...pairs.map((p) => p.maxDev))),
     pairs: pairs.map(({ mb: _m, db: _d, edge, ...p }) => (p.ok ? p : { ...p, edge })),
     missing,
