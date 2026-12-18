@@ -1,7 +1,8 @@
-// Testovací scéna jednotného předmětu J1 (docs/navrh-jednotny-predmet.md, akceptační list docs/STAV-predmet.md):
+// Testovací scéna jednotného předmětu J1–J2 (docs/navrh-jednotny-predmet.md, akceptační list docs/STAV-predmet.md):
 // kuchyňská linka u horní stěny s pracovní deskou, horní skříňka nad prostřední skříňkou, stůl v místnosti.
 // Mikrovlnka leží na pracovní desce, digestoř visí pod horní skříňkou (spodní líc), tiskárna stojí na stole –
-// všechny tři s uložením na ploše (mount face). Jen příkazy z registru, data vymyšlená.
+// s uložením na ploše (mount face). Dřez a varná deska (J2) se na desku položí samy a vyříznou v ní výřez
+// z dílu výřez modelu. Jen příkazy z registru, data vymyšlená.
 import { cabinetBox, cabinetFrame, toPlan } from '../cabinet/frame.ts';
 import { wallNear } from '../cabinet/place.ts';
 import { vec, type Vec2 } from '../geometry/index.ts';
@@ -25,7 +26,7 @@ export function atBack(c: SampleContext, id: Id) {
   return { point, rotation: cab.angle };
 }
 
-/** Linka, horní skříňka a stůl; mikrovlnka, digestoř a tiskárna uložené na ploše. */
+/** Linka, horní skříňka a stůl; dřez, varná deska, mikrovlnka, digestoř a tiskárna uložené na ploše. */
 export function predmetKitchen(c: SampleContext) {
   c.run('wall.chain', {
     storeyId: c.storeyId,
@@ -47,6 +48,9 @@ export function predmetKitchen(c: SampleContext) {
     ...atBack(c, b3 as Id),
     mount: { kind: 'face', host: { worktop } },
   });
+  // J2: bez mount – dřez a varná deska se samy položí na desku pod sebou a vyříznou v ní výřez.
+  const [sink] = c.run('item.place', { template: 'sink', storeyId: c.storeyId, ...atBack(c, b1 as Id) });
+  const [hob] = c.run('item.place', { template: 'hob', storeyId: c.storeyId, ...atBack(c, b2 as Id) });
   const [hood] = c.run('item.place', {
     template: 'hood',
     storeyId: c.storeyId,
@@ -64,16 +68,19 @@ export function predmetKitchen(c: SampleContext) {
     point: vec(2900, 1300),
     mount: { kind: 'face' },
   });
-  return { base, upper, worktop, table, microwave, hood, printer };
+  return { base, upper, worktop, table, microwave, hood, printer, sink, hob };
 }
 
 export const PREDMET_SCENE: Sample = {
   key: 'predmet',
-  title: 'Jednotný předmět J1 – mikrovlnka na pracovní desce, digestoř pod skříňkou, tiskárna na stole',
+  title: 'Jednotný předmět J1–J2 – dřez a varná deska s výřezem, mikrovlnka na desce, digestoř, tiskárna',
   kind: 'scena',
   date: '2026-12-18',
   description:
-    'Předměty uložené na ploše hostitele (zapni přepínač predmet). Zkus: klikni na mikrovlnku – info box ' +
+    'Předměty uložené na ploše hostitele. J2: dřez a varná deska leží na pracovní desce a vyříznou v ní ' +
+    'výřez z dílu výřez modelu. Zkus: posuň levou skříňku pod dřezem – dřez i výřez jdou s ní, varná deska ' +
+    'stojí; posuň prostřední – jde varná deska; přetáhni dřez mimo linku – zůstane volně bez výřezu; ' +
+    'smaž pracovní desku – výřezy zmizí. Klikni na mikrovlnku – info box ' +
     'ukáže Uložení „na ploše: pracovní deska“; posuň skříňky linky – mikrovlnka jde s nimi; posuň nebo otoč ' +
     'stůl – tiskárna jde s ním; změň výšku stolu – tiskárna stoupne; zmenši stůl, až tiskárna spadne mimo – ' +
     'zůstane volně s upozorněním. Uvolnit v info boxu kus odpojí. Nástrojem Předmět (mikrovlnka) klikni nad ' +

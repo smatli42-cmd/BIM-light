@@ -43,6 +43,17 @@ plocha. Vyzkoušej ve scéně [Jednotný předmět](ukazka:predmet).
 - Nástroj **Předmět**: klik nad pracovní desku nebo stůl položí kus na plochu (náhled hlásí *Na ploše*).
 - V info boxu řádek **Uložení** řekne, na čem kus leží; **Uvolnit** ho odpojí – zůstane stát, kde je.
 - Posuneš-li kus mimo plochu, zůstane volně s upozorněním; stejně když hostitele smažeš nebo zmenšíš.
+  Přetáhneš-li ho nad jinou plochu (druhá pracovní deska), položí se na ni.
+
+### Výřez z modelu (dřez, varná deska)
+
+**Díl výřez** je část modelu předmětu, která se nekreslí, ale vyřízne otvor v ploše, na které kus leží – dřez
+o lem menší než obrys, varná deska o 15 mm na stranu menší než sklo. Dřez a varná deska se při vložení samy
+položí na pracovní desku (nebo strop skříňky bez desky) a výřez udělají jen v ní. Posuneš-li skříňku pod dřezem,
+jde s ní dřez i výřez; posun sousední skříňky je nechá stát. Mimo plochu dřez vložit ani posunout příkazem
+nejde (chyba); tažením mimo plochy zůstane volně s upozorněním a bez výřezu. Smazaná deska výřez odnese –
+dřez zůstane volně. **Digestoř** se na desku nepokládá: vestavná visí pod horní skříňkou, komínová stojí volně
+650 mm nad deskou. Vyzkoušej ve scéně [Jednotný předmět](ukazka:predmet) – posuň skříňky linky.
 
 ## Jak se kreslí
 
@@ -79,4 +90,5 @@ Dotaz `item.templates` vypíše šablony s parametry, rozsahy a výchozími hodn
 `{ kind: 'slot', cabinetId, path? }` = v přihrádce, `{ kind: 'free' }` = volně), `item.rotate90`
 (otočit předměty a skříně o 90°), `item.delete`,
 `itemType.create`, `itemType.update`, `itemType.duplicate`, `itemType.delete`, `itemType.setSymbol`,
-`itemType.resetSymbol`.
+`itemType.resetSymbol`. Dřez a varná deska bez `mount` leží na ploše pod sebou; `item.list` u nich vrátí
+`cutout` (hostitel a výřez v jeho rovině).

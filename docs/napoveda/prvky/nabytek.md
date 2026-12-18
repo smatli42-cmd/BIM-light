@@ -403,9 +403,10 @@ Vyzkoušej ve scéně [Kuchyň do L](ukazka:kuchyn).
 **Výřez** je průchozí otvor v pracovní desce nebo v dílci skříně (obdélník se zaoblenými rohy nebo kruh).
 Kreslí se v půdorysu, ve 3D je v desce otvor a v legendě dílců je u dílce poznámka („výřez 560 × 460, R10“).
 
-1. **Od předmětu:** dřez nebo umyvadlo (předmět *Dřez / umyvadlo do desky*) položený na pracovní desku udělá
-   výřez sám podle svého typu a sedne vanou do desky. Posuneš-li ho, výřez jde s ním; smažeš-li ho, výřez
-   zmizí. Rozměr výřezu je údaj typu (menší než obrys – lem leží na desce).
+1. **Od předmětu:** dřez nebo umyvadlo (předmět *Dřez / umyvadlo do desky*) leží na pracovní desce (nebo
+   na stropu skříňky bez desky) a výřez udělá sám podle dílu výřez svého modelu; vanou sedne do desky.
+   Posuneš-li dřez nebo skříňku pod ním, výřez jde s ním; smažeš-li ho, výřez zmizí. Rozměr výřezu dává
+   model (menší než obrys – lem leží na desce), viz [Výřez z modelu](napoveda:predmety).
 2. **Ručně:** v info boxu desky nebo u dílce skříně **Přidat výřez** (obdélník uprostřed), u dílce také
    **Výřez pro sifon** (záda, police nebo dno). *Přidat výřez* u desky: klikni pak do desky (náhled u kurzoru
    se přichytí, klik mimo desku nic nepoloží, Esc zruší). U dílce se otevře editor skříně v pohledu, kde dílec

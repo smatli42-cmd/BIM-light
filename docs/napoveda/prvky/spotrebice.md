@@ -21,11 +21,11 @@ myčkou s integrovaným čelem, varnou deskou na pracovní desce a samostatnou d
 - **Do vybrané přihrádky**: v editoru skříně vyber přihrádku, v panelu *Spotřebič* zvol typ. Spotřebič se postaví
   doprostřed přihrádky na její desku, čelem v líci korpusu. Přihrádka ztratí police a dostane čelo *žádné*,
   u myčky a lednice čelo *integrované* (dvířka nábytku na spotřebiči, materiál dvířek).
-- **Varná deska** položená na pracovní desku si sama udělá výřez (rozměr výřezu je údaj typu, menší než sklo).
-  Posuň ji – výřez jde s ní; smaž ji – výřez zmizí.
-- **Digestoř** je samostatný předmět (nástroj Předmět, šablona digestoř), s varnou deskou se neváže. Nad
-  pracovní deskou dostane spodek 650 mm nad ní, jinde 1 500 mm nad podlahou; výšku změníš v info boxu
-  (*Výška nad podlahou*).
+- **Varná deska** leží na pracovní desce a sama si udělá výřez (díl výřez modelu, o 15 mm na stranu menší
+  než sklo). Posuň ji nebo skříňku pod ní – výřez jde s ní; smaž ji – výřez zmizí.
+- **Digestoř** je samostatný předmět (nástroj Předmět, šablona digestoř), s varnou deskou se neváže.
+  Vestavná se pod horní skříňkou zavěsí na její spodní líc; komínová stojí volně, nad pracovní deskou se
+  spodkem 650 mm nad ní, jinde 1 500 mm nad podlahou; výšku změníš v info boxu (*Výška nad podlahou*).
 
 ## Údaje typu
 
