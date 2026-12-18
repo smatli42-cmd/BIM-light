@@ -27,6 +27,9 @@ export const CABINET_PART_GROUPS: Readonly<Record<BoardRole, string>> = {
   panel: '1 korpus a záda',
   glass: '2b sklo a zrcadla',
   mirror: '2b sklo a zrcadla',
+  // Stůl (A4): deska a podnož (patka, nohy a luby z profilu).
+  tableTop: '6 deska stolu',
+  base: '7 podnož',
 };
 const FITTINGS = '6 kování';
 

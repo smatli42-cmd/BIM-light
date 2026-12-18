@@ -119,7 +119,8 @@ export const furnitureCatalogQuery = defineQuery<{ search?: string }, unknown>({
   description:
     'Nabídka Nábytek (po vzoru Revitu): druhy nábytku (cabinet, chair, table) → kategorie → položky ' +
     '(source template = vestavěná šablona, vložení cabinet.create + cabinet.fromTemplate; source type = typ ' +
-    'z knihovny skříní, vložení cabinetType.place). search filtruje podle názvu (bez diakritiky).',
+    'z knihovny skříní, vložení cabinetType.place; source table = šablona stolu – parametry v cabinet.table › ' +
+    'templates, vložení cabinet.createTable). search filtruje podle názvu (bez diakritiky).',
   group: 'Nábytek',
   params: S.object({ search: { type: 'string', description: 'hledaný text' } }, []),
   run: (m: Model, p) => furnitureCatalog(m, p.search ?? ''),

@@ -7,6 +7,7 @@ import { frontCellOf } from './front-grid.ts';
 import { cabinetRails } from './rails.ts';
 import { boardBox, type LocalBox } from './frame.ts';
 import { fittingRows, type FittingKind } from './fittings.ts';
+import { accessoryRows, type AccessoryKind } from './accessories.ts';
 import { frontHardware } from './front-hardware.ts';
 import { frontStyleOf } from './front-style.ts';
 import { hingeCount } from './glazing.ts';
@@ -130,7 +131,15 @@ export function cabinetHandles(c: Cabinet): CabinetHandle[] {
 
 export interface FittingRow {
   readonly name: string;
-  readonly kind: CabinetHandleKind | FittingKind | 'rail' | 'railPullout' | 'glassHinge' | 'hinge' | 'runner';
+  readonly kind:
+    | CabinetHandleKind
+    | FittingKind
+    | AccessoryKind
+    | 'rail'
+    | 'railPullout'
+    | 'glassHinge'
+    | 'hinge'
+    | 'runner';
   readonly length: number;
   readonly count: number;
 }
@@ -168,6 +177,8 @@ export function cabinetFittings(c: Cabinet, model?: Model): FittingRow[] {
     rows.set('pin', { name: 'Kolík police Ø 5 mm (řada děr po 32 mm)', kind: 'pin', length: 5, count: pins });
   // Kování na dílcích a závěsy celoskleněných dvířek (E4b, E4c).
   for (const f of fittingRows(c)) rows.set(`fit|${f.kind}|${f.length}`, f);
+  // Doplňky stolu (A4): průchodky, blok zásuvek, zásuvka pod deskou, kabelový žlab.
+  for (const a of accessoryRows(c)) rows.set(`acc|${a.name}`, a);
   const glassHinges = c.boards.reduce(
     (n, b) =>
       n + (b.role === 'door' && frontStyleOf(model, c, b)?.kind === 'glass' ? hingeCount(boardBox(b).dz) : 0),

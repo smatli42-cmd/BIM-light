@@ -3,6 +3,7 @@
 // a položky = vestavěné šablony a typy skříní z knihovny projektu. Hledání bez ohledu na diakritiku.
 import type { Model } from '../model/types.ts';
 import { CABINET_TEMPLATES } from './templates.ts';
+import { TABLE_CATEGORIES, TABLE_TEMPLATES } from './table-templates.ts';
 
 export type FurnitureKind = 'cabinet' | 'chair' | 'table';
 
@@ -23,7 +24,7 @@ export const CABINET_CATEGORIES: readonly FurnitureCategory[] = [
 export const CABINET_CATEGORY_KEYS = CABINET_CATEGORIES.map((c) => c.key);
 export const DEFAULT_CABINET_CATEGORY = 'custom';
 
-/** Druhy nábytku v nabídce; kategorie jen u skříní (židle a stoly přijdou později). */
+/** Druhy nábytku v nabídce; kategorie u skříní a stolů (A4; židle přijdou později). */
 export const FURNITURE_KINDS: readonly {
   kind: FurnitureKind;
   name: string;
@@ -31,12 +32,12 @@ export const FURNITURE_KINDS: readonly {
 }[] = [
   { kind: 'cabinet', name: 'Skříně', categories: CABINET_CATEGORIES },
   { kind: 'chair', name: 'Židle', categories: [] },
-  { kind: 'table', name: 'Stoly', categories: [] },
+  { kind: 'table', name: 'Stoly', categories: TABLE_CATEGORIES },
 ];
 
 export interface FurnitureItem {
-  /** template = vestavěná šablona (key), type = typ skříně z knihovny projektu (id). */
-  readonly source: 'template' | 'type';
+  /** template = šablona skříně (key), type = typ skříně z knihovny (id), table = šablona stolu (A4, key). */
+  readonly source: 'template' | 'type' | 'table';
   readonly key: string;
   readonly name: string;
   readonly size: { width: number; height: number; depth: number } | null;
@@ -73,6 +74,15 @@ function items(m: Model): (FurnitureItem & { category: string })[] {
   return [...types, ...templates];
 }
 
+const tables = (): (FurnitureItem & { category: string })[] =>
+  TABLE_TEMPLATES.map((t) => ({
+    source: 'table' as const,
+    key: t.key,
+    name: t.name,
+    category: t.category,
+    size: { width: t.width, height: t.height, depth: t.depth },
+  }));
+
 /** Nabídka Nábytek: druhy → kategorie → položky; `search` filtruje název položky i kategorie. */
 export function furnitureCatalog(m: Model, search = ''): FurnitureGroup[] {
   const q = plain(search.trim());
@@ -82,7 +92,8 @@ export function furnitureCatalog(m: Model, search = ''): FurnitureGroup[] {
     name: k.name,
     categories: k.categories.map((cat) => {
       const hit = (i: FurnitureItem) => !q || plain(`${i.name} ${cat.name} ${k.name}`).includes(q);
-      const list = k.kind === 'cabinet' ? all.filter((i) => i.category === cat.key) : [];
+      const from = k.kind === 'cabinet' ? all : k.kind === 'table' ? tables() : [];
+      const list = from.filter((i) => i.category === cat.key);
       return { ...cat, items: list.filter(hit).map(({ category: _c, ...i }) => i) };
     }),
   }));

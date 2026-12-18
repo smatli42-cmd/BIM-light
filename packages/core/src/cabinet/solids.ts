@@ -17,6 +17,7 @@ import { cabinetHandles } from './handles.ts';
 import { cabinetRails } from './rails.ts';
 import { boardBox, boxOutline, cabinetFrame } from './frame.ts';
 import { FITTING_PREFIX, fittingItems } from './fittings.ts';
+import { ACCESSORY_PREFIX, accessoryBox } from './accessories.ts';
 import { frontStyleOf } from './front-style.ts';
 import { styledSolids } from './front-style-solids.ts';
 import { boardMaterialId } from './materials.ts';
@@ -143,6 +144,8 @@ function handleSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[]
         box,
       })),
     ),
+    // Doplňky stolu (A4): blok zásuvek, zásuvka a žlab pod deskou, klíč `acc:<id>`.
+    ...(c.accessories ?? []).map((a) => ({ id: `${ACCESSORY_PREFIX}${a.id}`, box: accessoryBox(c, a) })),
   ];
   return items.flatMap((h) => {
     if (!h.box) return [];

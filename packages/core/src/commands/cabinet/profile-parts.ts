@@ -85,14 +85,25 @@ export const cabinetAddProfilePart = defineCommand<PartIn & { cabinetId: string 
 
 const partOf = partIn;
 
-export const cabinetSetProfilePart = defineCommand<PartIn & { cabinetId: string; partId: string }>({
+export const cabinetSetProfilePart = defineCommand<
+  PartIn & { cabinetId: string; partId: string; locked?: boolean }
+>({
   name: 'cabinet.setProfilePart',
   label: 'Upravit profilový dílec',
   description:
     'Změní profil, dráhu (path + arcs / blockId / sides + z; jen plane = výchozí dráha v nové rovině), název, ' +
-    'roli, natočení nebo materiál profilového dílce.',
+    'roli, natočení nebo materiál profilového dílce. Noha nebo lub stolu se úpravou zamkne (přestavba stolu ' +
+    'ho nepřepíše); locked: false zámek zruší.',
   group: GROUP,
-  params: S.object({ cabinetId: S.id, partId: { type: 'string' }, ...FIELDS }, ['cabinetId', 'partId']),
+  params: S.object(
+    {
+      cabinetId: S.id,
+      partId: { type: 'string' },
+      ...FIELDS,
+      locked: { type: 'boolean', description: 'zámek vygenerovaného dílce stolu (výchozí true při úpravě)' },
+    },
+    ['cabinetId', 'partId'],
+  ),
   run(model0, p, ctx) {
     const c = cabinetOf(model0, p.cabinetId);
     const old = partOf(c, p.partId);
@@ -109,7 +120,10 @@ export const cabinetSetProfilePart = defineCommand<PartIn & { cabinetId: string;
       ...(p.roll !== undefined && { roll: p.roll }),
       ...(mat && { materialId: mat }),
     });
-    const list = (c.profileParts ?? []).map((x) => (x.id === old.id ? part : x));
+    const { locked: _l, ...open } = part;
+    const lock = p.locked ?? true;
+    const done = old.gen ? (lock ? { ...open, locked: true } : open) : part;
+    const list = (c.profileParts ?? []).map((x) => (x.id === old.id ? done : x));
     return { model: putCabinet(model, withParts(c, list)) };
   },
 });
@@ -123,15 +137,10 @@ export const cabinetDeleteProfilePart = defineCommand<{ cabinetId: string; partI
   run(model, p) {
     const c = cabinetOf(model, p.cabinetId);
     const old = partOf(c, p.partId);
-    return {
-      model: putCabinet(
-        model,
-        withParts(
-          c,
-          (c.profileParts ?? []).filter((x) => x.id !== old.id),
-        ),
-      ),
-    };
+    // Smazaná noha nebo lub stolu (A4) při přestavbě znovu nevznikne.
+    const gone = old.gen ? { ...c, removed: [...(c.removed ?? []), old.gen] } : c;
+    const list = (c.profileParts ?? []).filter((x) => x.id !== old.id);
+    return { model: putCabinet(model, withParts(gone, list)) };
   },
 });
 

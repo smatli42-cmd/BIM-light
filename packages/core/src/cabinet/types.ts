@@ -13,6 +13,8 @@ import type { SpaceRail } from './rails.ts';
 import type { CabinetProfilePart } from './profile-part.ts';
 import type { BentBoard } from './bent-board.ts';
 import type { SlatClad } from './slat-clad.ts';
+import type { TableParams } from './table.ts';
+import type { TableAccessory } from './accessories.ts';
 import type { Contour } from '../profile/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -34,7 +36,9 @@ export type BoardRole =
   | 'drawerBox'
   | 'panel'
   | 'mirror'
-  | 'glass';
+  | 'glass'
+  | 'tableTop'
+  | 'base';
 export const BOARD_ROLES: readonly BoardRole[] = [
   'carcass',
   'back',
@@ -49,6 +53,8 @@ export const BOARD_ROLES: readonly BoardRole[] = [
   'panel',
   'mirror',
   'glass',
+  'tableTop',
+  'base',
 ];
 
 /**
@@ -323,6 +329,12 @@ export interface Cabinet {
   readonly bentBoards?: readonly BentBoard[];
   /** Lamelové obklady (A3d, slat-clad.ts); chybí = žádné. */
   readonly slatClads?: readonly SlatClad[];
+  /** Druh atypu (A4): stůl má vlastní generátor (table.ts) místo korpusu; chybí = skříň. */
+  readonly kind?: 'cabinet' | 'table';
+  /** Parametry stolu (deska, podnož z profilu); jen u druhu table. */
+  readonly table?: TableParams;
+  /** Doplňky stolu (A4, accessories.ts): průchodka, blok zásuvek, zásuvka pod deskou, kabelový žlab. */
+  readonly accessories?: readonly TableAccessory[];
 }
 
 /** Odkazy skříně na pohledy výkresu atypu (N2a, STAV-nabytek 82). */

@@ -30,8 +30,10 @@ export function boardFromBox(b: Board, k: LocalBox): Board {
   return { ...base, length: k.dx, width: k.dy, thickness: k.dz };
 }
 
-/** Obálka všech dílců (rozměry skříně); prázdná skříň = nulový kvádr v počátku. */
+/** Obálka všech dílců (rozměry skříně); prázdná skříň = nulový kvádr v počátku. Stůl (A4) = deska × výška. */
 export function cabinetBox(c: Cabinet, boards: readonly Board[] = c.boards): LocalBox {
+  if (c.kind === 'table' && c.table && boards === c.boards)
+    return { x: 0, y: 0, z: 0, dx: c.table.width, dy: c.table.depth, dz: c.table.height };
   if (!boards.length) return { x: 0, y: 0, z: 0, dx: 0, dy: 0, dz: 0 };
   const bs = boards.map(boardBox);
   const lo = (f: (k: LocalBox) => number) => Math.min(...bs.map(f));

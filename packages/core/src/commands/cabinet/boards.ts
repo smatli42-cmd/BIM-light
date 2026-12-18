@@ -8,6 +8,7 @@ import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import type { Model } from '../../model/types.ts';
 import { followLockedDims } from '../../cabinet/dim-follow.ts';
+import { resizeTableTop } from './table-edge.ts';
 import {
   cabinetOf,
   checkMaterial,
@@ -57,6 +58,9 @@ export const cabinetSetBoard = defineCommand<SetBoardParams>({
     ['cabinetId', 'boardId'],
   ),
   run(model, p, ctx) {
+    // Deska stolu (A4): tah hrany změní rozměr stolu a podnož se přestaví.
+    const table = resizeTableTop(model, p);
+    if (table) return { model: table };
     const before = cabinetOf(model, p.cabinetId);
     const next = cabinetSetBoardRaw(model, p, ctx);
     // Zamčené řídicí kóty (A1a) posunou s dílcem i dílec druhého konce; cyklus = nic se nezmění.

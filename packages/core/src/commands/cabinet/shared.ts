@@ -125,7 +125,7 @@ export function defaultRoles(
   return { model: m, roles };
 }
 
-const LAZY_ROLES: ReadonlySet<BoardRole> = new Set(['mirror', 'glass']);
+const LAZY_ROLES: ReadonlySet<BoardRole> = new Set(['mirror', 'glass', 'tableTop', 'base']);
 
 /** Skříň s nastavením role a jejím materiálem z knihovny (role chybí nebo nemá materiál – E4b, E4c). */
 export function withRoleMaterial(

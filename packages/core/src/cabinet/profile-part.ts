@@ -31,6 +31,10 @@ export interface CabinetProfilePart {
   readonly roll?: number;
   /** Jiný materiál než materiál role; chybí = podle role. */
   readonly materialId?: Id | null;
+  /** Klíč dílce z generátoru stolu (table:leg:fl…, A4); chybí = ruční dílec. */
+  readonly gen?: string;
+  /** Ručně upravený vygenerovaný dílec (zámek, základ 16): přestavba stolu ho nepřepíše. */
+  readonly locked?: boolean;
 }
 
 /** Strany skříně pro dráhu kolem skříně (zleva zezadu přes čelo doprava dozadu). */

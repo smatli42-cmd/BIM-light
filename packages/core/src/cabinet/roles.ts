@@ -16,6 +16,8 @@ export const ROLE_NAMES: Readonly<Record<BoardRole, string>> = {
   panel: 'obkladová deska',
   mirror: 'zrcadlo',
   glass: 'sklo',
+  tableTop: 'deska stolu',
+  base: 'podnož',
 };
 
 /** Klíč materiálu v knihovně (material.library) pro výchozí roli. */
@@ -33,6 +35,8 @@ export const ROLE_MATERIAL_KEYS: Readonly<Record<BoardRole, string>> = {
   panel: 'ltd-oak',
   mirror: 'mirror',
   glass: 'glass',
+  tableTop: 'ltd-oak',
+  base: 'steel',
 };
 
 const WHITE = { thickness: 18, decor: 'bílá', edge: 'ABS 1 mm bílá' } as const;
@@ -52,6 +56,9 @@ export const ROLE_DEFAULTS: Readonly<Record<BoardRole, Omit<RoleSpec, 'materialI
   panel: { thickness: 18, decor: 'dub', edge: 'ABS 2 mm dub' },
   mirror: { thickness: 4, decor: 'zrcadlo stříbrné', edge: 'broušená hrana' },
   glass: { thickness: 8, decor: 'čiré kalené', edge: 'leštěná hrana' },
+  // Stůl (A4, Rozhodl Code): deska LTD dub 25 s hranou ABS 2 mm, podnož ocel práškově lakovaná (patka tl. 10).
+  tableTop: { thickness: 25, decor: 'dub', edge: 'ABS 2 mm dub' },
+  base: { thickness: 10, decor: 'práškový lak černý mat', edge: '' },
 };
 
 /** Tloušťka role; skříň uložená před přidáním role vezme výchozí (vývojová fáze bez migrace). */

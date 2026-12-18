@@ -12,8 +12,23 @@ const cutsLabel = (cuts: readonly [number, number]) => {
   return list.length ? `pokos ${list.join(' / ')}` : '';
 };
 
+/** Řádky profilových dílců; stejné nohy a luby stolu (A4, klíč `table:`) sečtené do jednoho řádku. */
 export function profilePartRows(model: Model, c: Cabinet, from: number): PartRow[] {
-  let n = from;
+  const rows = new Map<string, PartRow>();
+  for (const r of partRows(model, c)) {
+    const key = r.same
+      ? `${r.row.name}|${r.row.length}|${r.row.materialId}|${r.row.note}`
+      : r.row.boardIds[0];
+    const was = rows.get(key as string);
+    rows.set(
+      key as string,
+      was ? { ...was, count: was.count + 1, boardIds: [...was.boardIds, ...r.row.boardIds] } : r.row,
+    );
+  }
+  return [...rows.values()].map((r, i) => ({ ...r, position: from + i + 1 }));
+}
+
+function partRows(model: Model, c: Cabinet): { row: PartRow; same: boolean }[] {
   return (c.profileParts ?? []).flatMap((part) => {
     const p = model.profiles[part.profileId];
     if (!p) return [];
@@ -21,23 +36,27 @@ export function profilePartRows(model: Model, c: Cabinet, from: number): PartRow
     const spec = c.roles[part.role];
     const materialId = part.materialId ?? spec?.materialId ?? null;
     const segs = partSegments(part, p);
+    const same = !!part.gen?.startsWith('table:') && segs.length === 1;
     return segs.map((s) => ({
-      position: ++n,
-      name: segs.length > 1 ? `${part.name} ${s.index + 1}` : part.name,
-      role: part.role,
-      materialId,
-      material: (materialId && model.materials[materialId]?.name) || '',
-      decor: spec?.decor ?? '',
-      edge: '',
-      length: s.length,
-      width: size.height,
-      thickness: size.width,
-      count: 1,
-      clipped: false,
-      boardIds: [profilePartSolidId(part.id, s.index)],
-      note: [`profil ${p.name}`, cutsLabel(s.cuts), s.ring && 'uzavřená', s.curved && 'tvar dle výkresu']
-        .filter(Boolean)
-        .join('; '),
+      same,
+      row: {
+        position: 0,
+        name: segs.length > 1 ? `${part.name} ${s.index + 1}` : part.name,
+        role: part.role,
+        materialId,
+        material: (materialId && model.materials[materialId]?.name) || '',
+        decor: spec?.decor ?? '',
+        edge: '',
+        length: s.length,
+        width: size.height,
+        thickness: size.width,
+        count: 1,
+        clipped: false,
+        boardIds: [profilePartSolidId(part.id, s.index)],
+        note: [`profil ${p.name}`, cutsLabel(s.cuts), s.ring && 'uzavřená', s.curved && 'tvar dle výkresu']
+          .filter(Boolean)
+          .join('; '),
+      },
     }));
   });
 }

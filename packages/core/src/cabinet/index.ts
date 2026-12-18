@@ -71,3 +71,6 @@ export * from './profile-part.ts';
 export * from './bent-board.ts';
 export * from './slat-clad.ts';
 export type { PartPathFollow } from './path-follow.ts';
+export * from './table.ts';
+export * from './table-templates.ts';
+export * from './accessories.ts';

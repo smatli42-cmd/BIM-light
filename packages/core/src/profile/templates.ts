@@ -41,6 +41,12 @@ export const PROFILE_TEMPLATES: readonly ProfileTemplate[] = [
     shape: { kind: 'param', form: 'tube', dims: { d: 25, t: 1.5 } },
   },
   {
+    // Centrální noha stolu (A4): trubka ø 80 × 3 na patce z plechu.
+    key: 'tube-80x3',
+    name: 'Trubka ø 80 × 3',
+    shape: { kind: 'param', form: 'tube', dims: { d: 80, t: 3 } },
+  },
+  {
     key: 'rhs-40x40',
     name: 'Jekl 40 × 40 × 2',
     shape: { kind: 'param', form: 'rhs', dims: { b: 40, h: 40, t: 2 } },

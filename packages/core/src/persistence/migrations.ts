@@ -344,6 +344,8 @@ const STEPS: Migrations = {
   120: (data) => data,
   // 121 → 122 (vývojová fáze, bez převodu): nábytek – volitelné `CabinetSpace.pullOuts` (výsuvné police).
   121: (data) => data,
+  // 122 → 123 (vývojová fáze, bez převodu): stoly na míru A4 – volitelné `Cabinet.kind / table / accessories`.
+  122: (data) => data,
 };
 
 /**
