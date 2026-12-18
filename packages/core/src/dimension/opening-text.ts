@@ -3,7 +3,7 @@
 // čarou ukazuje, řídí styl – položky katalogu kresby (style/parts.ts, základ 27; Rozhodl Code okna 20–23).
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { openingLevels, sillAboveStorey } from '../opening/geometry.ts';
+import { sillAboveStorey } from '../opening/geometry.ts';
 import type { Opening } from '../opening/types.ts';
 import { DEFAULT_DIMENSION_FORMAT, type DimensionFormat } from '../style/dimension-settings.ts';
 import { partVisible } from '../style/parts.ts';
