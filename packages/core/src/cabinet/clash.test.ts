@@ -66,3 +66,34 @@ describe('kolize nábytku', () => {
     expect(cabinetCheckQuery.run(f.model, { cabinetId: id })).toHaveLength(1);
   });
 });
+
+describe('kolize nábytku – skříňka pod deskou (mezery recepce 3, bod 1)', () => {
+  const R = 'STAV-nabytek-atyp / mezery recepce 3';
+  const table = (f: ReturnType<typeof scene>['f']) =>
+    f.run('cabinet.createTable', {
+      storeyId: f.storeyId,
+      point: vec(0, 0),
+      ...{ width: 1600, depth: 800, height: 750, base: 'frame', template: 'rhs-40x40' },
+    })[0] as string;
+
+  it(`${R} 1: skříňka pod deskou stolu (mezi nohama) není kolize`, () => {
+    const { f, cab } = scene();
+    table(f);
+    cab(400, 150, { width: 500, depth: 500, height: 600 });
+    expect(cabinetClashes(f.model)).toEqual([]);
+  });
+
+  it(`${R} 1: skříňka zasahující do nohy stolu – kolize jen o přesah, oprava ji nevysune zpod desky`, () => {
+    const { f, cab } = scene();
+    table(f);
+    const id = cab(60, 60, { width: 500, depth: 500, height: 600 });
+    const [hit, ...rest] = cabinetClashes(f.model);
+    expect(rest).toEqual([]);
+    expect(hit).toMatchObject({ kind: 'furnitureClash', cabinetId: id });
+    expect(hit!.depth).toBeLessThan(60);
+    fix(f, hit!);
+    expect(cabinetClashes(f.model)).toEqual([]);
+    const p = f.model.cabinets[id]!.position;
+    expect(Math.abs(p.x - 60) + Math.abs(p.y - 60)).toBeLessThan(60);
+  });
+});
