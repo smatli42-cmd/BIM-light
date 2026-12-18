@@ -5,7 +5,7 @@ import { catalogInProject, catalogMaterial } from '../material/catalog.ts';
 import type { Model } from '../model/types.ts';
 import { profileSize } from '../profile/profile.ts';
 import { BEND_NAMES, bentPieces, bentSolidId, type BentBoard } from './bent-board.ts';
-import { CABINET_PALETTE } from './palette.ts';
+import { boardDecor, boardEdge, CABINET_PALETTE } from './palette.ts';
 import type { PartRow } from './parts.ts';
 import { slatLayoutOf, slatSolidId, slatSupply, type SlatClad } from './slat-clad.ts';
 import type { Cabinet } from './types.ts';
@@ -15,7 +15,10 @@ const matName = (m: Model, id: string | null) => (id && m.materials[id]?.name) |
 
 function bentRows(m: Model, c: Cabinet, b: BentBoard, next: () => number): PartRow[] {
   const pieces = bentPieces(c, b);
-  const spec = c.roles[b.role];
+  // Dekor a hrana podle vlastního materiálu desky (bílá deska s rolí v dubu = bílá); ohýbaný kus se
+  // povrchově upraví stejně jako rovné (mezery recepce 3, bod 2).
+  const face = { role: b.role, materialId: b.materialId ?? null };
+  const [decor, edge] = [boardDecor(m, c, face), boardEdge(m, c, face)];
   return pieces.map((p) => {
     const bent = p.kind === 'bent';
     const layers =
@@ -35,8 +38,8 @@ function bentRows(m: Model, c: Cabinet, b: BentBoard, next: () => number): PartR
       role: b.role,
       materialId: p.materialId,
       material: matName(m, p.materialId),
-      decor: bent ? '' : (spec?.decor ?? ''),
-      edge: '',
+      decor,
+      edge,
       length: p.length,
       width: b.height,
       thickness: b.thickness,

@@ -166,6 +166,17 @@ describe(`${P} – drobnosti výpisu z testů nábytku`, () => {
   });
 });
 
+describe('STAV-nabytek-atyp / mezery recepce 3, bod 2 – dekor ohýbané desky', () => {
+  it('STAV-nabytek-atyp / mezery recepce 3 2: bílá ohýbaná deska má ve výpisu dekor bílá a hranu, ne dub role', () => {
+    const { f, id, c } = counter(false);
+    const white = c().roles.carcass!.materialId!;
+    f.run('cabinet.setBentBoard', { cabinetId: id, id: 'o1', materialId: white });
+    const rows = cabinetParts(f.model, c()).filter((r) => r.boardIds[0]?.startsWith('bent:'));
+    expect(rows).toHaveLength(3);
+    expect(rows.map((r) => [r.decor, r.edge])).toEqual(Array(3).fill(['bílá', 'ABS 2 mm bílá']));
+  });
+});
+
 describe(`${P} – lamely po dráze (A3d-2)`, () => {
   it(`${P} bod 5: lamely 27 × 13 po 40 na střed, filc 9 – 103 lamel délky 585, bm, m², panely`, () => {
     const { f, c } = counter();

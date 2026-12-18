@@ -30,8 +30,9 @@ export const PAINT_TARGETS: readonly PaintTarget[] = ['cabinet', 'fronts', 'role
 
 export const FRONT_ROLES: readonly BoardRole[] = ['door', 'drawerFront'];
 
-/** Dekor dílce: vlastní materiál dílce z palety (cabinet.paint › boards) má svůj dekor, jinak dekor role. */
-export function boardDecor(model: Model, c: Cabinet, b: Board): string {
+/** Dekor dílce: vlastní materiál dílce z palety (cabinet.paint › boards) má svůj dekor, jinak dekor role
+ * (i ohýbaná deska, mezery recepce 3, bod 2). */
+export function boardDecor(model: Model, c: Cabinet, b: Pick<Board, 'role' | 'materialId'>): string {
   const own = b.materialId && model.materials[b.materialId];
   const hit =
     own &&
@@ -49,7 +50,7 @@ export function edgeForDecor(edge: string, oldDecor: string, decor: string): str
 }
 
 /** Hrana dílce: u dílce s vlastním dekorem z palety ABS v jeho dekoru, jinak hrana role. */
-export function boardEdge(model: Model, c: Cabinet, b: Board): string {
+export function boardEdge(model: Model, c: Cabinet, b: Pick<Board, 'role' | 'materialId'>): string {
   const spec = c.roles[b.role];
   return edgeForDecor(spec?.edge ?? '', spec?.decor ?? '', boardDecor(model, c, b));
 }
