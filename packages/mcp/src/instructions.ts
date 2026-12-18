@@ -35,7 +35,10 @@ export const INSTRUCTIONS = [
   'výkres místnosti, výkaz / legenda; u nábytku pohledy z cabinet.createDrawingViews (id vrátí cabinet.drawing);',
   'path = úplná cesta .png / .svg pro uložení. Obrázkem zkontroluj tvar, čísla ber z dotazů.',
   'Výkres PDF od uživatele (podklad, např. nábytek): pdf_open {path} vrátí hladiny, oblasti R1… (půdorys,',
-  'pohled, řez, razítko) a zprávu čištění; pdf_query vybere čáry, oblouky a texty (region, layers, colors,',
-  'kinds; mm papíru, převod měřítkem z nadpisu nebo razítka); pdf_render ukáže výřez (highlight = id). Než podle',
-  'výkresu stavíš, ukaž uživateli tabulku „co jsem přečetl“ (rozměry, oblouky, díly) a nejasné se zeptej.',
+  'pohled, řez, razítko) s měřítkem („1:25 z kót · 12 souhlasí“) a zprávu čištění; pdf_dims {region} ukáže',
+  'kóty, ověření měřítkem (odchylka do 1 % nebo 5 mm), kandidáty měřítka s důkazy a otázky; měřítko volíš ty',
+  '(frame {scale, origin} v pdf_dims i pdf_query převede mm papíru na skutečné mm). pdf_query vybere čáry,',
+  'oblouky a texty (region, layers, colors, kinds); pdf_render ukáže výřez (highlight = id). Stav rovnou a',
+  'tabulku „co jsem přečetl“ (měřítko, rozměry, oblouky, díly) ukaž s výsledkem; ptej se jen na nejasné:',
+  'kóta nesouhlasí, chybí pohled, nečitelný text.',
 ].join(' ');

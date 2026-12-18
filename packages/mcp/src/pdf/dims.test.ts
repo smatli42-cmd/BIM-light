@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { Bridge, type McpResult } from '../bridge.ts';
 import { LivePages } from '../live-pages.ts';
+import { INSTRUCTIONS } from '../instructions.ts';
 import { Router } from '../router.ts';
 import { makePdf, pultShapes, type Shape } from './test-pdf.ts';
 import { stulShapes } from './test-pdf-pm2.ts';
@@ -132,5 +133,12 @@ describe(`${P}: měřítko a kóty`, () => {
       '1:25 z textu · 0 souhlasí',
     ]);
     expect(reports[0]?.candidates[0]?.evidence).toContain('text „PUDORYS 1:25“ v oblasti');
+  });
+
+  it(`${P} přejímka 7: pokyny mostu – pdf_dims a frame, stav rovnou, ptej se jen na nejasné`, () => {
+    expect(INSTRUCTIONS).toMatch(/pdf_dims \{region\}/);
+    expect(INSTRUCTIONS).toMatch(/frame \{scale, origin\}/);
+    expect(INSTRUCTIONS).toMatch(/Stav rovnou/);
+    expect(INSTRUCTIONS).toMatch(/ptej se jen na nejasné: kóta nesouhlasí, chybí pohled, nečitelný text/);
   });
 });
