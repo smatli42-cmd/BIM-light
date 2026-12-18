@@ -93,15 +93,26 @@ export interface RefRow {
 
 const center = (o: RefOutline) => ({ x: (o.box.x0 + o.box.x1) / 2, y: (o.box.y0 + o.box.y1) / 2 });
 
+/** Skupiny obrysů se stejným obalem (porovnání s prvním členem, ne zaokrouhlení – bez hrany buňky). */
+function sameSize(outlines: readonly RefOutline[], tol: number): RefOutline[][] {
+  const size = (o: RefOutline) => [o.box.x1 - o.box.x0, o.box.y1 - o.box.y0] as const;
+  const groups: RefOutline[][] = [];
+  for (const o of outlines) {
+    const [w, h] = size(o);
+    const g = groups.find((x) => {
+      const [gw, gh] = size(x[0] as RefOutline);
+      return Math.abs(gw - w) <= tol && Math.abs(gh - h) <= tol;
+    });
+    if (g) g.push(o);
+    else groups.push([o]);
+  }
+  return groups;
+}
+
 /** Řady shodných obrysů (aspoň 3 stejného obalu a obsahu), seřazené podle počtu. */
 export function findRows(outlines: readonly RefOutline[], scale: number, tol: number): RefRow[] {
-  const groups = new Map<string, RefOutline[]>();
-  for (const o of outlines) {
-    const key = [o.box.x1 - o.box.x0, o.box.y1 - o.box.y0].map((x) => Math.round(x / (4 * tol))).join(',');
-    groups.set(key, [...(groups.get(key) ?? []), o]);
-  }
   const rows: RefRow[] = [];
-  for (const g of groups.values()) {
+  for (const g of sameSize(outlines, 2 * tol)) {
     if (g.length < 3 || g.some((o) => Math.abs(o.area - (g[0] as RefOutline).area) > 0.02 * o.area)) continue;
     const cs = g.map(center);
     const spread = (k: 'x' | 'y') => Math.max(...cs.map((c) => c[k])) - Math.min(...cs.map((c) => c[k]));

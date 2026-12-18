@@ -34,7 +34,7 @@ export interface RefLink {
   readonly axis?: 'x' | 'y';
   /** Shodná šířka (skutečné mm). */
   readonly width?: number;
-  /** Oblasti jsou nad sebou (x) / vedle sebe (y) se stejným začátkem kresby. */
+  /** Jen u osy x: pohled stojí pod / nad půdorysem se stejným začátkem kresby. */
   readonly aligned?: boolean;
   readonly mark?: string;
   readonly why: string;
@@ -72,7 +72,8 @@ function widthLink(
     const pw = axis === 'x' ? (pb.x1 - pb.x0) * ps : (pb.y1 - pb.y0) * ps;
     if (!same(pw, w)) continue;
     const tol = 0.01 * (vb.x1 - vb.x0) + 0.5;
-    const aligned = axis === 'x' ? Math.abs(pb.x0 - vb.x0) <= tol : false;
+    // Souosost má smysl jen v ose x (pohled pod / nad půdorysem); u osy y se neuvádí.
+    const aligned = axis === 'x' ? Math.abs(pb.x0 - vb.x0) <= tol : undefined;
     const width = Math.round(w);
     return {
       from: v.id,
@@ -80,7 +81,7 @@ function widthLink(
       by: 'width',
       axis,
       width,
-      aligned,
+      ...(aligned !== undefined && { aligned }),
       why: `šířka kresby ${width} mm souhlasí v ose ${axis}`,
     };
   }
