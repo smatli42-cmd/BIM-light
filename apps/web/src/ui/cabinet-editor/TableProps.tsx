@@ -1,21 +1,32 @@
 // Panel stolu na míru (atyp A4, navrh-atyp-nabytek-2): tvar, rozměry, podnož a její profil (cabinet.setTable)
-// a doplňky desky – průchodka, blok zásuvek, zásuvka, kabelový žlab. „Přidat“ čeká na klik do desky
-// v půdorysu (cabinet.addAccessory), × doplněk odebere. Logika je v jádře, panel jen volá příkazy.
+// a doplňky desky – průchodka, blok zásuvek, zásuvka, kabelový žlab. Doplňky jsou předměty (navrh-jednotny-
+// predmet J3): „Přidat“ čeká na klik do desky v půdorysu (item.place na desce), × předmět smaže (item.delete).
+// Logika je v jádře, panel jen volá příkazy.
 import {
-  ACCESSORY_KINDS,
-  ACCESSORY_NAMES,
-  accessorySize,
+  itemsOnCabinet,
   TABLE_BASE_NAMES,
   TABLE_BASES,
   tableTop,
-  type AccessoryKind,
+  TEMPLATES,
   type Cabinet,
+  type ItemTemplateId,
 } from '@bim-light/core';
 import { boardCutoutPlacing, startBoardCutoutPlacing } from '../../session/board-cutout-place.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { Button } from '../kit/Button.tsx';
 import { Num, Pick } from '../stair/StairFields.tsx';
+
+/** Doplňky desky v nabídce (šablony předmětů, J3). */
+const ACCESSORIES = ['grommet', 'powerBlock', 'deskDrawer', 'cableTray'] as const;
+
+/** Výchozí rozměr šablony (průchodka = průměr). */
+function sizeOf(t: ItemTemplateId) {
+  const d = (k: string) => Number(TEMPLATES[t].params.find((p) => p.key === k)?.default ?? 0);
+  return t === 'grommet'
+    ? { width: d('diameter'), depth: d('diameter') }
+    : { width: d('width'), depth: d('depth') };
+}
 
 /** Profily podnože v nabídce (šablony profile/templates.ts). */
 const BASE_PROFILES = [
@@ -29,45 +40,45 @@ const SHAPES = [
   ['round', 'kruh'],
 ] as const;
 
-function place(s: Session, c: Cabinet, kind: AccessoryKind) {
+function place(s: Session, c: Cabinet, template: ItemTemplateId) {
   const top = tableTop(c);
   if (!top) return;
-  const size = accessorySize({ id: '', kind, x: 0, y: 0 });
-  const round = kind === 'grommet';
+  const size = sizeOf(template);
   startBoardCutoutPlacing(s, {
     cabinetId: c.id,
     boardId: top.id,
-    width: size.width,
-    depth: size.depth,
-    radius: round ? size.width / 2 : 5,
+    ...size,
+    radius: template === 'grommet' ? size.width / 2 : 5,
     view: 'plan',
-    accessory: kind,
+    template,
   });
 }
 
 function Accessories({ s, c }: { s: Session; c: Cabinet }) {
-  const waiting = boardCutoutPlacing(c.id)?.accessory;
+  const waiting = boardCutoutPlacing(c.id)?.template;
   return (
     <div data-testid="table-accessories">
       <h3>Doplňky desky</h3>
       <ul class="table-acc">
-        {(c.accessories ?? []).map((a) => {
-          const z = accessorySize(a);
+        {itemsOnCabinet(s.model, c.id).map((it) => {
+          const t = s.model.itemTypes[it.typeId];
+          const p = { ...t?.params, ...it.params };
+          const size = p.diameter !== undefined ? `ø ${p.diameter}` : `${p.width} × ${p.depth}`;
           return (
-            <li key={a.id} data-testid={`table-acc-${a.id}`}>
-              {ACCESSORY_NAMES[a.kind]} {a.kind === 'grommet' ? `ø ${z.width}` : `${z.width} × ${z.depth}`}
+            <li key={it.id} data-testid={`table-acc-${it.id}`}>
+              {t?.name} {size}
               <IconButton
                 icon="close"
                 label="Odebrat doplněk"
-                onClick={() => s.run('cabinet.removeAccessory', { cabinetId: c.id, accessoryId: a.id })}
+                onClick={() => s.run('item.delete', { itemIds: [it.id] })}
               />
             </li>
           );
         })}
       </ul>
-      {ACCESSORY_KINDS.map((k) => (
+      {ACCESSORIES.map((k) => (
         <Button key={k} testid={`table-add-${k}`} onClick={() => place(s, c, k)}>
-          {waiting === k ? 'Klikni do desky…' : `+ ${ACCESSORY_NAMES[k]}`}
+          {waiting === k ? 'Klikni do desky…' : `+ ${TEMPLATES[k].name}`}
         </Button>
       ))}
     </div>

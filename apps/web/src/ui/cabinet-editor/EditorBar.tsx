@@ -49,7 +49,7 @@ function Zoom({ s }: { s: Session }) {
 
 /** Co teď dělá klik do kresby. */
 function hintOf(id: string): string {
-  if (boardCutoutPlacing(id)?.accessory) return 'Klikni do desky stolu, kam doplněk patří. Esc ukončí.';
+  if (boardCutoutPlacing(id)?.template) return 'Klikni do desky stolu, kam doplněk patří. Esc ukončí.';
   if (boardCutoutPlacing(id)) return 'Klikni do dílce, kam výřez patří. Esc ukončí.';
   if (dimToolOn(id)) return 'Klikni na body kóty, klik mimo skříň ji usadí. Esc ukončí.';
   const face = faceToolOf(id);
