@@ -10,10 +10,15 @@ druhý udělá díru do desky –, ale **možností chování není mnoho**. Chc
 AI vytvoří model (třeba šuplík nebo el. zásuvku do desky) a modelu se **přiřadí funkce a chování**. Dnes
 každá věc dělá něco jinak a jednotná koncepce chybí. Co nejjednodušší; rozdělaná práce smí počkat.
 
-**Doporučení v jedné větě:** každá vkládaná věc v nábytku je **Předmět** složený ze tří nezávislých částí –
+Doplnění uživatele 2026-12-18: s editorem se má „svézt všechno“ – zařizovací předměty, štafáž (lidé,
+stromy, auta) i ostatní modely; **modelování společné**, chování a určení se volí u každého zvlášť.
+
+**Doporučení v jedné větě:** každý model v programu (nábytek, doplněk, spotřebič, zařizovací předmět,
+štafáž, kování…) je **Předmět** složený ze tří nezávislých částí –
 **model** (šablona P2b: míry, vzorce, díly; díl s rolí „výřez“ vyřízne hostitele), **uložení** (jedno ze
 4 chování k hostiteli: volně, na ploše, v přihrádce, na čele) a **funkce** (nábytek, spotřebič, el. přístroj,
-zařizovací předmět, kování, doplněk – určuje výkaz, IFC, značku ve výkresu a napojení na elektro).
+zařizovací předmět, kování, doplněk a štafáž – určuje výkaz, IFC, značku ve výkresu a napojení na elektro).
+Geometrie modelu má tři zdroje (díly šablony, import GLB, vlastní 2D značka po pohledech) – editor je jeden.
 
 > Pozor na slovo „zásuvka“: v nábytku je to **šuplík** (výsuvná zásuvka), v elektru **el. zásuvka**.
 > V tomto dokumentu píšu vždy „šuplík“ nebo „el. zásuvka“.
@@ -64,15 +69,25 @@ ani elektro nezapisuje – `ifcClass` je u nich zatím jen údaj.
    v `electro/follow.ts`. (Mimo rozsah tohoto návrhu – patří k elektru, kap. 9.)
 7. **Mapování druh → IFC třída** na třech místech (`commands/item/place.ts`, `queries/items.ts`,
    `model/categories.ts`).
-8. **Dvě různé `SymbolShape`** (předmět v mm modelu, elektro v mm papíru) – správně, jsou to dvě věci (kresba
-   modelu × značka); v návrhu zůstávají obě (3.3).
-9. Šablona předmětu dnes nese chování k hostiteli jen dvěma háčky (`cutout()`, `appliance.niche`); samotnou
+8. Šablona předmětu dnes nese chování k hostiteli jen dvěma háčky (`cutout()`, `appliance.niche`); samotnou
    vazbu dělá kód mimo šablonu. **P2b šablony výřez ani hostitele vůbec neznají.**
+
+### 1.3 Zařizovací předměty, štafáž a ostatní modely
+
+| Věc | V kódu | Plán v dokumentech |
+|---|---|---|
+| Zařizovací předměty | jen jako předmět: dřez a radiátor (`kind: 'fixture'`, radiátor `IfcSpaceHeater`), tiskárna jako doplněk – **bez duplicity**, už jdou cestou `Item` | I3 (`navrh-vykres-interieru.md` 4.6): umyvadlo, WC, vana… jako symbol se 3 pohledy + kvádrová obálka; P4 sloučí I2 / I3 do předmětu |
+| Štafáž (postava, strom, auto), ruční doplňky (ramínko, boty, kufr) | **nic** (slova „silueta“ v kódu jsou jen obrys střechy) | I2 4.5: prvek Doplněk se symbolem shora / zepředu / z boku v mm skutečné velikosti, postava černá silueta v sadě Nábytek; P2 `navrh-volny-nabytek.md` 4.6: doplněk = předmět `kind: 'accessory'` se zdrojem `symbol` |
+| Vlastní značka | P2: `ItemType.planSymbols` – **jen půdorys**, po podrobnostech, natahuje se na rozměr kusu | I2 chce i pohled zepředu a z boku |
+| Import modelu | nic | P5 4.11: GLB (glTF 2.0) v metrech, jeden soubor = jeden typ, obrys se vygeneruje |
+| Automatický obsah skříně (ramínka z tyče, boty na polici) | nic | I2 4.5: kreslí se ze skříně, neukládá se |
+
+Duplicita zde zatím nevznikla – **hrozí**: I2 plánuje vlastní „symbol“ jako druhý zdroj tvaru vedle šablony
+a P5 třetí. Koncepce je proto zařadí jako zdroje geometrie jednoho modelu (3.5), ne jako další druhy prvků.
 
 ## 2. Průzkum praxe
 
-Stránky buildingSMART a IEC robotovi nevrací obsah (ověřeno z výpisů hledání, v prohlížeči fungují); kde je
-zdrojem jen fórum, je to u bodu napsané.
+Kde je zdrojem jen fórum, je to u bodu napsané.
 
 ### 2.1 Revit – hostitel se volí šablonou rodiny
 
@@ -134,14 +149,9 @@ zdrojem jen fórum, je to u bodu napsané.
 
 ### 2.6 Co z toho plyne
 
-| Praxe | Pro BIM-light |
-|---|---|
-| Revit, SketchUp: chování k hostiteli je **pár voleb** (na jakou plochu, vyřízne-li) | 4 uložení (3.2), výřez jako díl modelu |
-| Revit void, SketchUp Cut Opening: **tvar výřezu nese model** | díl s rolí `výřez` (3.1) |
-| Revit face-based: smazaný hostitel → kus zůstane | „na ploše“ zůstane volně stát + hláška (jako dnes spotřebič) |
-| IFC Voids + Fills | výřez je otvor hostitele (základ 19), předmět ho vyplňuje |
-| Archicad SEO: křehké, ruční | u nás výřez automaticky z modelu, ne operace, kterou kreslí uživatel |
-| Revit: značka el. zásuvky v hrubé / střední, 3D v jemné | elektro styl kreslí značku ČSN z elektro typu (3.3) |
+Chování k hostiteli je v praxi **pár voleb modelu** (na jakou plochu, vyřízne-li – Revit, SketchUp), tvar
+výřezu nese model (void, Cut Opening), smazaný hostitel kus nechá stát (face-based), výřez je otvor hostitele
+vyplněný předmětem (IFC), elektro kreslí značku a nábytek tvar. Z toho kap. 3.
 
 ## 3. Koncepce: předmět = model + uložení + funkce
 
@@ -159,10 +169,20 @@ stolu i krabička na stole; stejné uložení „na ploše“ má lampa na stole
 „el. přístroj“ má blok v desce i el. zásuvka v boku skříňky. Editor (ruční i AI) proto řeší jen model;
 uložení se volí při vkládání (kus) a funkce v typu.
 
+### 3.0 Rozsah
+
+Všechny modely – volný nábytek (P1 / P2), doplňky, spotřebiče, zařizovací předměty (I3, P4),
+štafáž (lidé, stromy, auta), kování a doplňky nábytku i cokoli dalšího (radiátor, tiskárna). Modelování je
+**společné** (jeden formát, jeden editor, jedna AI cesta); uložení a funkce se volí u každého zvlášť.
+Mimo rozsah zůstávají prvky s vlastním jádrem: stěny, desky, okna a dveře, schodiště, skříně a atypy
+(výroba, dílce), elektro na stěnách.
+
 ### 3.1 Model
 
 - **Jeden formát:** rozhraní `ItemTemplate` (dnes `item/templates`) – vestavěné šablony v kódu a vlastní
   šablony P2b jako data přes adaptér (P2b Rozhodl Code 1). Nic jiného tvar vkládané věci nepočítá.
+- **Importovaný model (P5, GLB) je díl tvaru `mesh`** (odkaz na soubor v projektu, rozměry v mm). Import tedy
+  není jiný druh předmětu: v editoru se k importovanému dřezu přidá díl výřez nebo míra, jako k šabloně.
 - **Nová role dílu `výřez`** (obdoba prázdného tělesa v Revitu a „Cut opening“ ve SketchUpu): díl, který se
   nekreslí jako těleso, ale **vyřízne se z hostitele**, když kus leží na ploše. Tvar výřezu tedy dává model
   (kvádr = obdélník se zaoblením, válec = kruh, vytažený obrys = libovolný tvar). Dnešní `CutoutSpec` v typu
@@ -221,7 +241,7 @@ Funkce je **řádek v tabulce pravidel** (data, základ 30 – pravidla grafiky 
 | **El. přístroj** | blok el. zásuvek v desce, el. zásuvka v boku skříňky, USB nabíječka | IfcOutlet (POWEROUTLET, DATAOUTLET) | **legenda elektro** + kování výpisu atypu | nábytek: model; **elektro styl: značka ČSN z elektro typu** | odkaz na elektro typ (`electroTypeId`) |
 | **Zařizovací předmět** | dřez, umyvadlo, WC | IfcSanitaryTerminal | výkaz ZTI předmětů | model | voda, odpad |
 | **Kování** | madlo, knoflík, průchodka, kabelový žlab, šuplík pod deskou (koupený) | IfcDiscreteAccessory | řádek kování ve výpisu atypu | model jen od jemné / ve výkresu atypu | – |
-| **Doplněk** | váza, lampa, postava | IfcFurniture (bez výkazu) | žádný | model / symbol | – |
+| **Doplněk a štafáž** | váza, lampa, ramínko, boty; postava, strom, auto | neexportuje se | žádný | silueta / značka (3.5), vrstva Doplňky | – |
 
 - **Výkaz bere předmět podle funkce**, ne podle toho, kde je uložený: blok el. zásuvek v desce stolu je
   v legendě elektro i ve výpisu kování stolu (atyp), protože je hostovaný na atypu.
@@ -230,6 +250,8 @@ Funkce je **řádek v tabulce pravidel** (data, základ 30 – pravidla grafiky 
   plochy), legenda elektro ho počítá; ve stylu Studie / Projekt a ve výkresu nábytku se kreslí model.
   Elektro se tak nezdvojí: značky, legenda a sloty jsou dál jen v `electro/`.
 - **Přípojky** spotřebiče (dnes údaj typu) jsou vlastnost funkce – elektro (K2) a ZTI je jednou převezmou.
+- **IFC třída je výchozí z funkce, typ ji smí upřesnit** (radiátor = zařizovací předmět s `IfcSpaceHeater`,
+  tiskárna = doplněk s `IfcCommunicationsAppliance`) – jak je to dnes v šablonách.
 
 ### 3.4 Kresba ve 3 podrobnostech a v elektro stylu
 
@@ -243,6 +265,27 @@ Funkce je **řádek v tabulce pravidel** (data, základ 30 – pravidla grafiky 
 
 Viditelnost podle funkce a podrobnosti je **položka kresby ve stylu** (data, základy 11, 26–27), ne podmínka
 v generátoru; pera, typy čar a barvy jen z funkce grafiky (základy 11, 32).
+
+### 3.5 Zdroje geometrie a štafáž
+
+Jeden předmět má **jeden model** (obálka, 3D, výřez, kolize) a kresbu bere z prvního zdroje, který pro daný
+**směr × podrobnost** existuje:
+
+| Pořadí | Zdroj | Co dává | Příklad |
+|---|---|---|---|
+| 1 | **vlastní značka typu** – 2D kresba v mm skutečné velikosti pro směr **shora / zepředu / z boku** a podrobnost (rozšíření P2 `planSymbols` o pohledy podle I2) | kresbu jen toho pohledu; natahuje se na rozměr kusu | silueta postavy zepředu, korunka stromu shora, umyvadlo podle zvyklosti ČSN |
+| 2 | **díly modelu** (šablona P2b nebo vestavěná) | obrys / hrany z dílů (P2b 4.5), pohled a řez z těles | stůl, šuplík, blok el. zásuvek |
+| 3 | **díl `mesh`** (import GLB, P5) | vygenerovaný obrys shora, pohled z průmětu sítě | katalogové křeslo výrobce |
+
+**Štafáž s jedním modelem:** model postavy je jednoduchá obálka (válec ø500 × 1750 nebo GLB), kresba je
+značka. Hrubá podrobnost = obálka (kruh), střední = silueta obrysem, jemná = silueta s výplní (sada Nábytek
+černou výplní podle I2). Ve 3D se kreslí model; plochá silueta natočená k pohledu (SketchUp „Always face
+camera“) je pozdější možnost. Zezadu = zrcadlo zepředu, druhý bok = zrcadlo boku (jako I2). Štafáž má
+uložení volně (auto, strom, postava) nebo na ploše (váza na stole, boty na polici) – žádné vlastní chování.
+
+Vlastní značka je tak **přepis kresby u typu**, ne jiný druh předmětu: smazáním se vrátí kresba z dílů.
+Automatický obsah skříně z I2 (ramínka z tyče, boty na polici) zůstává kresbou skříně, ale bere značky
+stejných typů předmětů z knihovny.
 
 ## 4. Co se převede a co se smaže
 
@@ -272,7 +315,7 @@ vedle sebe (jinak by duplicita z kap. 1.2 jen přibyla).
 
 ### 5.1 P2b (vlastní šablony)
 
-P2b zůstává **jediným modelem** a jediným editorem. Přidá se mu to, co dnes chybí (kap. 1.2 bod 9):
+P2b zůstává **jediným modelem** a jediným editorem. Přidá se mu to, co dnes chybí (kap. 1.2 bod 8):
 
 | Etapa P2b | Změna |
 |---|---|
@@ -281,7 +324,7 @@ P2b zůstává **jediným modelem** a jediným editorem. Přidá se mu to, co dn
 | PS3 tvary | válec a vytažený obrys platí i pro díl výřez (kruh, libovolný obrys) – beze změny práce |
 | PS4 půdorys z dílů | díl výřez se nekreslí jako těleso; obrys výřezu čárkovaně podle 3.4 |
 | PS5 AI cesta | AI zakládá šablonu s funkcí a uložením a vkládá `item.place {mount}`; krok scénáře „blok el. zásuvek do desky stolu“ |
-| PS6 editor | dvě pole navíc: **Funkce** (seznam) a **Uložení** (zaškrtnout povolená); náhled ukáže výřez v kousku desky. Tím je to „jeden univerzální editor“ ze zadání |
+| PS6 editor | dvě pole navíc: **Funkce** (seznam) a **Uložení** (zaškrtnout povolená); náhled ukáže výřez v kousku desky; záložka **Značka** (shora / zepředu / z boku, 3.5). Tím je to „jeden univerzální editor“ pro všechny modely |
 | PS7 kóty v editoru | beze změny |
 | PS8 sdílení | sdílí se i funkce a uložení (jsou v šabloně) |
 
@@ -299,6 +342,15 @@ Hranice P2b („atyp = výroba, šablona = zařízení“, P2b RC 9) platí dál
   vložená sestava je přijde s průchodkou i blokem el. zásuvek.
 - Odhad A5 se nemění; A5 má začít **až po J3**, aby sestava nepracovala se starými doplňky stolu.
 
+### 5.3 I2 doplňky, I3 / P4 zařizovací předměty, P5 import
+
+| Plán | Dnes v dokumentech | Nově |
+|---|---|---|
+| I2 ruční doplňky | nový lehký prvek Doplněk se symbolem | **žádný nový prvek**: předmět s funkcí „doplněk a štafáž“ a značkou po pohledech (3.5) – etapa J8 |
+| I2 automatický obsah skříně | kresba skříně | beze změny, jen značky bere z knihovny předmětů |
+| I3 / P4 zařizovací předměty | symbol + kvádrová obálka; P4 sloučí s předmětem | vestavěné šablony (umyvadlo, WC, vana…) s funkcí zařizovací předmět; výšky os a vývodů = míry šablony; P4 jako samostatná etapa **odpadá** (zbude knihovna šablon v J8) |
+| P5 import GLB | typ předmětu ze souboru | díl `mesh` v modelu; editor, uložení a funkce stejné jako u šablony; požadavky na modely 4.11 platí |
+
 ## 6. Rozdělaná práce: co zastavit, co nechat
 
 | Práce | Rozhodnutí | Proč |
@@ -309,6 +361,7 @@ Hranice P2b („atyp = výroba, šablona = zařízení“, P2b RC 9) platí dál
 | P2b PS2 šablona jako data | **počkat** na schválení tohoto návrhu (otázka kap. 10) | mění `item/types.ts` stejně jako J1–J3; jinak by se data šablony psala dvakrát |
 | A5 sestavy | **nezačínat** před J3 | viz 5.2 |
 | „Budoucí rozšíření stolů (výřezy, doplňky)“ z A4 | **ruší se jako samostatná práce** | vznikne samo: nový doplněk = nová šablona předmětu |
+| I2 ruční doplňky, P4 sloučení I2 / I3 (nezačaté) | **nezačínat samostatně**, přejdou do J8 | jinak by vznikl druhý prvek se symbolem |
 | Elektro, stěny, střechy, schodiště | beze změny | mimo rozsah |
 
 ## 7. Etapy
@@ -325,8 +378,10 @@ a nejdou schovat přepínačem → jeden náhled `nahledy/predmet` po J3, uživa
 | **J5 Úchytky z modelu** | vestavěné šablony madlo, knoflík, lišta; pravidlo pole čel `{typeId, …}`; smazat kvádry úchytek v kódu | skříň s madly vypadá a vypisuje se jako dnes; jiné madlo = jiný typ | 1 den |
 | **J6 Do P2b PS2** | funkce + povolená uložení + díl výřez ve vlastní šabloně (5.1) | vlastní šablona AI „el. zásuvka do boku skříňky“ udělá výřez | +0,5 dne k PS2 |
 | J7 (později) | kování na dílci (`Cabinet.fittings`) jako předmět na ploše s řadou | – | 1 den |
+| **J8 Značky po pohledech, štafáž a zařizovací předměty** (po P2b PS4) | `planSymbols` → značka typu po směru (shora / zepředu / z boku) × podrobnost; pořadí zdrojů 3.5; vestavěná knihovna: postava muž / žena / dítě, strom, auto, ramínko, boty, umyvadlo, WC, vana; vrstva Doplňky | postava v půdorysu i pohledu siluetou, v Projektu skrytá; umyvadlo s výškou osy v pohledu; nahrazuje I2 ruční doplňky a P4 | 1–1,5 dne |
+| P5 (později) | import GLB jako díl `mesh` | – | podle P5 |
 
-**Celkem J1–J5 ≈ 5–5,5 dne**, pak P2b PS2–PS8 jako dosud (+0,5 dne J6). Každá etapa: test, který starou
+**Celkem J1–J5 ≈ 5–5,5 dne**, pak P2b PS2–PS8 jako dosud (+0,5 dne J6), J8 po PS4. Každá etapa: test, který starou
 cestu nahradí, smazání staré cesty ve stejné změně, příkaz + dotaz + krok scénáře AI (základy 6, 15),
 `kontrola-rozdilu` jednou.
 
@@ -350,6 +405,12 @@ cestu nahradí, smazání staré cesty ve stejné změně, příkaz + dotaz + kr
 14. **J1–J3 jedním náhledem** `nahledy/predmet`, `SCHEMA_VERSION` +1 jednou v J1.
 15. **IFC export předmětů a výřezů** (Voids + Fills) není v J1–J7 – funkce dává třídu, zápis je samostatná
     práce IFC (dnes export předměty nezapisuje vůbec).
+16. **Společné modelování pro všechny modely** (3.0); prvky s vlastním jádrem (stěny, okna, schodiště,
+    skříně a atypy, elektro na stěnách) do předmětu nepřecházejí.
+17. **Tři zdroje geometrie jednoho modelu** v pořadí vlastní značka → díly → mesh (3.5); vlastní značka je
+    přepis kresby typu po směru × podrobnosti, ne zvláštní druh předmětu.
+18. **Štafáž = funkce „doplněk a štafáž“** (bez výkazu a IFC, vrstva Doplňky), uložení volně nebo na ploše;
+    I2 nový prvek Doplněk a P4 jako samostatná etapa odpadají.
 
 ## 9. Rizika
 
@@ -359,6 +420,7 @@ cestu nahradí, smazání staré cesty ve stejné změně, příkaz + dotaz + kr
 | Kolize s rozdělanou prací v `cabinet/` | J3 a J5 až po sloučení oprav skříní a posuvných dveří (kap. 6) |
 | `faceFrame` pro všechny hostitele je nové jádro | J1 začne testy soustav (deska, dílec nahoře / dole / bok, otočená skříň) dřív než kód |
 | Výkon: přepočet uložení po každém příkazu | `followMounts` jen pro kusy, jejichž hostitel se změnil (jako dnes výřezy) |
+| Silueta v jemné podrobnosti s výplní zakryje kóty a popisky | výplň štafáže je pozadí (patro grafiky pod anotacemi); test v J8 |
 | P2b PS2 se o 3–4 dny posune | PS1 běží dál souběžně; PS2 pak píše data šablony jen jednou |
 | Elektro legenda počítá el. přístroj dvakrát (prvek i předmět) | předmět nese jen odkaz na typ; legenda sčítá podle typu z obou zdrojů jedním dotazem (test v J4) |
 | Uživatel v uložení nenajde, co čeká (pojmy „plocha“, „na čele“) | v nabídce vkládání česky po praxi: „Na desku“, „Pod desku“, „Na bok“, „Do přihrádky“, „Na čela“; výběr podle šablony jen z povolených |
