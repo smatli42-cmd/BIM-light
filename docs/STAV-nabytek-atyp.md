@@ -30,13 +30,13 @@ createDrawingViews`, dotaz `assembly.list`; scénář `ai/scenario-atyp-a5.test.
 7. **Výkres atypu sestavy:** půdorys výřezem kolem všech členů + 600, pohled A na celou sestavu podél osy
    prvního člena, řez B… přes každého člena, legenda členů; ve složce Atypy, opakované volání nic nezdvojí.
 
-## A5c – společné díly sestavy (přepínač `spolecne-dily`, ukázka `?ukazka=spolecne-dily`, náhled `nahledy/spolecne-dily`)
+## A5c – společné díly sestavy (schváleno 2026-12-19, v main, ukázka `?ukazka=spolecne-dily`)
 
 Pokyn uživatele 2026-12-19: „nechtěl jsem jenom krycí desku, ale ty společné díly mohou být různé“. Akceptační
 list schválen 2026-12-19 (krycí deska, sokl, krycí bok, záda, lišta, čalouněná lavice, od–do, info box s ×,
 Přidat kus, Přidat do sestavy). SCHEMA 130.
 
-### A5c – Rozhodl Code (k potvrzení)
+### A5c – Rozhodl Code (potvrzeno 2026-12-19)
 1. Společný díl = atyp s vazbou `shared` na sestavu (druh, plocha, řada, od–do, odsazení, parametry); poloha
    a délka se přepočítají z kusů po každém příkazu. Krycí deska jako pracovní deska sestavy zrušena (nahrazuje A5a-3).
 2. Výchozí hodnoty podle druhu (tabulka `SHARED_DEFAULTS`): deska 18 / přesah 20, sokl 16 zapuštěný 50 (výška
@@ -47,6 +47,9 @@ Přidat kus, Přidat do sestavy). SCHEMA 130.
 6. Potah čalounění = horní líc + obvodové boky.
 7. Osa sestavy = rámec prvního kusu; řady do L zatím ne. Editor celé sestavy (dílce všech kusů v jednom
    editoru) zatím ne – dvojklik otevře editor kusu nebo dílu; celé = další etapa (A5d).
+
+**Další: A5d** – editor celé sestavy (dílce všech kusů v jednom editoru, společné díly jako dílce) a tažení
+konce společného dílu myší v půdorysu (mění odsazení). Pak A5b (sestava do knihovny) a A6.
 
 ## Posuvné dveře skříně (schváleno 2026-12-18, zapnuto, ukázka `?ukazka=posuvne-dvere`)
 

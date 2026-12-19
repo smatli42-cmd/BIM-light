@@ -1,7 +1,6 @@
 // Přidat kus do sestavy myší (A5c akceptační list 8): režim „+ Přidat kus“ – každý klik na atyp mimo sestavu
 // ho přidá příkazem assembly.addMember (stejně jako AI), výběr pak drží celou sestavu; Esc režim ukončí.
 import { assemblyOfPart, assemblyPickIds, type Id } from '@bim-light/core';
-import { flag } from '../flags.ts';
 import { openCabinetEditor } from './section-windows.ts';
 import type { Session } from './session.ts';
 
@@ -43,7 +42,7 @@ export function addPicked(s: Session, before: readonly Id[], now: readonly Id[])
 
 /** Dvojklik na kus vybrané sestavy otevře editor toho kusu – člena i společného dílu (A5c bod 9). */
 export function openPieceOnDouble(s: Session, id: Id | null): boolean {
-  if (!id || !flag('spolecne-dily') || !s.model.cabinets[id] || !assemblyOfPart(s.model, id)) return false;
+  if (!id || !s.model.cabinets[id] || !assemblyOfPart(s.model, id)) return false;
   openCabinetEditor(s, id);
   return true;
 }

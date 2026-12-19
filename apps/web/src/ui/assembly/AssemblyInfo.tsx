@@ -1,15 +1,13 @@
 // Sestava nábytku v info boxu (A5): vybraná celá sestava ukáže označení, název, členy
-// a společné díly s tlačítky (krycí deska, výkres atypu sestavy, rozpustit); vybrané skříně mimo sestavu
+// a společné díly s × (vyjmout / smazat), + Přidat kus, + Společný díl ▾, výkres atypu sestavy, rozpustit; vybrané skříně mimo sestavu
 // nabídnou Vytvořit sestavu, člen vybraný Tabem Vyjmout ze sestavy. Vše jsou příkazy assembly.* (jeden krok Zpět).
 import {
   assemblyOfMember,
   assemblyPickIds,
   nearestAssemblies,
-  sharedParts,
   type Cabinet,
   type FurnitureAssembly,
 } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import { selectIds } from '../../session/groups.ts';
 import { openSection } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
@@ -35,15 +33,7 @@ function openDrawing(s: Session, a: FurnitureAssembly) {
   }
 }
 
-/** Přidá krycí desku a vybere celou sestavu i s ní (bez přepínače spolecne-dily). */
-function addCover(s: Session, a: FurnitureAssembly) {
-  if (s.run('assembly.addSharedPart', { assemblyId: a.id, kind: 'topCover' }).ok)
-    selectIds(s, assemblyPickIds(s.model, a));
-}
-
 export function AssemblyInfo({ s, a }: { s: Session; a: FurnitureAssembly }) {
-  const edit = flag('spolecne-dily');
-  const cover = sharedParts(s.model, a.id).some((c) => c.shared?.kind === 'topCover');
   return (
     <section data-testid="assembly-info">
       <p>
@@ -55,17 +45,8 @@ export function AssemblyInfo({ s, a }: { s: Session; a: FurnitureAssembly }) {
         value={a.name}
         on={(name) => s.run('assembly.setName', { assemblyId: a.id, name })}
       />
-      <AssemblyPartList s={s} a={a} edit={edit} />
-      {edit && <AssemblyAddButtons s={s} a={a} />}
-      {!edit && !cover && (
-        <button
-          data-testid="assembly-top-cover"
-          title="Horní krycí deska přes nejvyšší členy sestavy (18 mm, přesah vpředu 20 mm)"
-          onClick={() => addCover(s, a)}
-        >
-          + Horní krycí deska
-        </button>
-      )}
+      <AssemblyPartList s={s} a={a} />
+      <AssemblyAddButtons s={s} a={a} />
       <button data-testid="assembly-drawing" onClick={() => openDrawing(s, a)}>
         Výkres atypu sestavy
       </button>
@@ -113,7 +94,7 @@ export function AssemblyButtons({ s, cabinets }: { s: Session; cabinets: readonl
       >
         Vytvořit sestavu
       </button>
-      {flag('spolecne-dily') && <JoinMenu s={s} cabinets={cabinets} />}
+      <JoinMenu s={s} cabinets={cabinets} />
     </>
   );
 }

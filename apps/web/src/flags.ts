@@ -33,13 +33,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
-    name: 'spolecne-dily',
-    description:
-      'sestavy A5c: společné díly (sokl, krycí deska, bok, záda, lišta, čalounění), přidat kus myší',
-    owner: 'nabytek',
-    until: '2027-01-31',
-  },
-  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',

@@ -18,7 +18,7 @@ interface RowProps {
   label: string;
   testid: string;
   pick: () => void;
-  drop: (() => void) | null;
+  drop: () => void;
   dropTitle: string;
 }
 
@@ -26,17 +26,15 @@ function Row(p: RowProps) {
   return (
     <li class="ib-row">
       <button onClick={p.pick}>{p.label}</button>
-      {p.drop && (
-        <button class="ib-x" data-testid={p.testid} title={p.dropTitle} onClick={p.drop}>
-          ×
-        </button>
-      )}
+      <button class="ib-x" data-testid={p.testid} title={p.dropTitle} onClick={p.drop}>
+        ×
+      </button>
     </li>
   );
 }
 
-/** Seznam kusů a společných dílů; s `edit` i × (vyjmout / smazat). */
-export function AssemblyPartList({ s, a, edit }: { s: Session; a: FurnitureAssembly; edit: boolean }) {
+/** Seznam kusů a společných dílů s × (vyjmout / smazat). */
+export function AssemblyPartList({ s, a }: { s: Session; a: FurnitureAssembly }) {
   const marks = memberMarks(s.model, a);
   const members = [...marks.entries()].sort((p, q) => p[1].localeCompare(q[1], 'cs', { numeric: true }));
   const pick = (id: string) => selectIds(s, [id]);
@@ -59,7 +57,7 @@ export function AssemblyPartList({ s, a, edit }: { s: Session; a: FurnitureAssem
           testid={`assembly-out-${mark}`}
           dropTitle="Vyjmout ze sestavy – kus zůstane jako samostatný atyp"
           pick={() => pick(id)}
-          drop={edit ? () => out(id) : null}
+          drop={() => out(id)}
         />
       ))}
       {sharedParts(s.model, a.id).map((c) => (
@@ -69,7 +67,7 @@ export function AssemblyPartList({ s, a, edit }: { s: Session; a: FurnitureAssem
           testid={`assembly-del-${c.mark}`}
           dropTitle="Smazat společný díl"
           pick={() => pick(c.id)}
-          drop={edit ? () => del(c.id) : null}
+          drop={() => del(c.id)}
         />
       ))}
     </ul>

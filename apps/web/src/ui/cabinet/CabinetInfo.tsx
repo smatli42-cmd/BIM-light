@@ -10,7 +10,6 @@ import { Section } from '../infobox/Section.tsx';
 import { WorktopButton } from '../worktop/WorktopButton.tsx';
 import { AssemblyButtons } from '../assembly/AssemblyInfo.tsx';
 import { SharedPartInfo } from '../assembly/SharedPartInfo.tsx';
-import { flag } from '../../flags.ts';
 import { Num, Seg } from '../stair/StairFields.tsx';
 import { CabinetBoards, CabinetRoles } from './CabinetBoards.tsx';
 import { CabinetParts } from './CabinetParts.tsx';
@@ -166,8 +165,7 @@ export function SelectedCabinetInfo({ s, cabinets }: { s: Session; cabinets: Cab
   const one = cabinets[0];
   // Otevřený editor má vlastnosti ve svém panelu; info box jen odkáže (jako box místnosti u výkresu obkladu).
   if (cabinets.length === 1 && one && editorOpenFor(s, one.id)) return <EditorLink s={s} c={one} />;
-  if (cabinets.length === 1 && one?.shared && flag('spolecne-dily'))
-    return <SharedPartInfo s={s} c={one} b={one.shared} />;
+  if (cabinets.length === 1 && one?.shared) return <SharedPartInfo s={s} c={one} b={one.shared} />;
   if (cabinets.length === 1 && one)
     return (
       <>
