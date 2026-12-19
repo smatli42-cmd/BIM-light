@@ -123,3 +123,22 @@ test(`${T} 6 + připomínka (úchop klikem): klik na úchop, pustit, posunout, �
   const off = () => page.evaluate((x) => window.__bim!.model().cabinets![x]!.shared!.startOffset, id);
   await expect.poll(off).toBe(120);
 });
+
+test(`${T} + připomínka (zoom): kolečko v okně editoru přiblíží, prostřední tlačítko posune`, async ({
+  page,
+}) => {
+  const { mark } = await open(page);
+  await page.getByTestId(`asm-row-${mark}.S1`).click();
+  await page.getByTestId('asm-small-plan').click();
+  const grip = page.getByTestId('asm-grip-start');
+  const b0 = (await grip.boundingBox())!;
+  const st = (await page.getByTestId('asm-stage-plan').boundingBox())!;
+  await page.mouse.move(st.x + st.width / 2, st.y + st.height / 2);
+  await page.mouse.wheel(0, -300);
+  await expect.poll(async () => (await grip.boundingBox())!.x).not.toBeCloseTo(b0.x, 0);
+  const b1 = (await grip.boundingBox())!;
+  await page.mouse.down({ button: 'middle' });
+  await page.mouse.move(st.x + st.width / 2 + 60, st.y + st.height / 2, { steps: 3 });
+  await page.mouse.up({ button: 'middle' });
+  await expect.poll(async () => (await grip.boundingBox())!.x - b1.x).toBeGreaterThan(40);
+});

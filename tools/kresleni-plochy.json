@@ -12,7 +12,8 @@
     "apps/web/src/view3d/use-hover-3d.ts": "karta prvku pod kurzorem ve 3D",
     "apps/web/src/view3d/use-viewer.ts": "navigace kamery ve 3D",
     "apps/web/src/view3d/walk.ts": "procházka ve 3D",
-    "apps/web/src/view3d/handles.ts": "úchyty ořezového kvádru a roviny řezu ve 3D (posun po jedné ose, ne kresba v rovině)"
+    "apps/web/src/view3d/handles.ts": "úchyty ořezového kvádru a roviny řezu ve 3D (posun po jedné ose, ne kresba v rovině)",
+    "apps/web/src/ui/assembly-editor/stage-zoom.ts": "posun pohledu editoru sestavy prostředním tlačítkem, ne kresba"
   },
   "prevod": {
     "apps/web/src/ui/sheet/": "etapa RK1 – výkres a editor razítka (převádí session V3)",

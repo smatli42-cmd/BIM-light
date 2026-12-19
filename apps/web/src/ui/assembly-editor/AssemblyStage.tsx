@@ -27,6 +27,7 @@ import {
 } from './assembly-pics.tsx';
 import { EndDragView, Tracker } from './EndDragView.tsx';
 import { startEndDrag, useDragEvents, type EndDragState, type Mm } from './shared-end-drag.ts';
+import { useStageZoom, zoomed } from './stage-zoom.ts';
 import { usePicBox } from './use-pic-box.ts';
 
 /** Okraje velkého pohledu z makety (nahoře, vpravo, dole, vlevo) v bodech. */
@@ -150,7 +151,9 @@ export function AssemblyStage(p: { s: Session; a: FurnitureAssembly; kind: Assem
   const v = assemblyView(s.model, a);
   const sel = assemblyPick(a.id);
   const cut = kind === 'section' ? cutOf(v, sel) : null;
-  const at = box && fitPlace(v, kind, cut, box.w, box.h, true);
+  const zoom = useStageZoom(ref.current, scale, kind);
+  const fit = box && fitPlace(v, kind, cut, box.w, box.h, true);
+  const at = fit && zoomed(fit, zoom);
   const grips = kind === 'plan' && sel ? sharedEndGrips(s.model, sel) : [];
   const gripY = midY(v, sel);
   const toMm = (e: MouseEvent) => mmAt(ref.current, at, scale, e);
