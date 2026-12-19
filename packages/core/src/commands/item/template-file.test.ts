@@ -43,6 +43,14 @@ describe(`${P}: export a import šablony`, () => {
     expect(errors(t.model)).toEqual([]);
   });
 
+  it(`${P}: odkaz na profil, který v souboru není, je česká chyba (nenaváže se na cizí profil se stejným id)`, () => {
+    const p = project(1);
+    const [tube] = p.run('profile.create', { template: 'tube-25' });
+    const ex = exported(tubeTable(String(tube)), p);
+    const msg = importError({ ...ex.file, profiles: [] });
+    expect(msg).toMatch(/odkazuje na profil .*, který v souboru není/);
+  });
+
   it(`${P}: soubor nese parametrický profil; import ho založí, opakovaně použije`, () => {
     const p = project(1);
     const [tube] = p.run('profile.create', { template: 'tube-25' });

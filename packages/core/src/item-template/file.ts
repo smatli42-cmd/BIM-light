@@ -6,7 +6,7 @@ import { SCHEMA_VERSION } from '../model/types.ts';
 import { PROFILE_FORM_DIMS, PROFILE_FORMS } from '../profile/param.ts';
 import type { ProfileDef, ProfileForm } from '../profile/types.ts';
 import type { CustomTemplate, CustomTemplateDef } from './custom-types.ts';
-import { templateProfileIds } from './profiles-used.ts';
+import { templateProfileIds, templateProfileRefs } from './profiles-used.ts';
 
 export const TEMPLATE_FILE_FORMAT = 'bim-light/item-template';
 export const TEMPLATE_FILE_EXTENSION = '.json';
@@ -162,6 +162,9 @@ export function readTemplateFile(text: string): Read<TemplateFile> {
     if (!p.ok) return p;
     profiles.push(p.value);
   }
+  const missing = templateProfileRefs(template.value).find((r) => !profiles.some((p) => p.id === r.id));
+  if (missing)
+    return bad(`template.${missing.field}: odkazuje na profil ${missing.id}, který v souboru není`);
   return {
     ok: true,
     value: { format: TEMPLATE_FILE_FORMAT, version, template: template.value, profiles },

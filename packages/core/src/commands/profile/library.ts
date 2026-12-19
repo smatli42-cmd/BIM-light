@@ -212,10 +212,14 @@ export const profileDelete = defineCommand<{ profileId: string }>({
     const old = profileOf(model, p.profileId);
     const users = profileUsers(model, old.id);
     const where = users.map(
-      (id) => model.cabinets[id]?.name ?? model.cabinetTypes[id]?.name ?? model.frontStyles[id]?.name ?? model.itemTemplates[id]?.name ?? id,
+      (id) =>
+        model.cabinets[id]?.name ??
+        model.cabinetTypes[id]?.name ??
+        model.frontStyles[id]?.name ??
+        model.itemTemplates[id]?.name ??
+        id,
     );
-    if (users.length)
-      fail('invalid', `Profil „${old.name}“ používá ${where.join(', ')} – nejde smazat`);
+    if (users.length) fail('invalid', `Profil „${old.name}“ používá ${where.join(', ')} – nejde smazat`);
     const { [old.id]: _gone, ...profiles } = model.profiles;
     const m = { ...model, profiles };
     return { model: old.shape.kind === 'drawn' ? removeBlock(m, old.shape.blockId) : m };
