@@ -126,6 +126,25 @@ pult 1:25 `test-pdf-pm4.ts`)
 34. `pdf_compare` volá dotaz modelu Router mostu (funguje v programu i nad souborem); zakryté díly se
     nepočítají. Přednost kóty před kresbou při jejich rozporu zatím ne – PM5.
 
+## Rozhodl Code (oprava po testu pultu knihovny, PK, 2026-12-19)
+
+35. `pdf_compare`: otvory dílu smí být i pole bodů `[x,y]` (PK-1). `axes: world` (výchozí v půdoryse) =
+    souřadnice podlaží, `element` = osy prvního prvku (PK-2). Posun `auto` podle kandidáta s největší plochou
+    modelu, medián jen z velkých párů (PM5-11). Částečně zakrytý díl se porovná po viditelných kusech
+    „díl (část k)“ (PM5-12). Jména dílů ze záznamu a šablony; `cabinet.addBoard` vrací `created` (PK-10).
+36. `missing` jen v obalu prvku + okraj, nejvýš `limit` (30), zbytek `missingMore`, mimo prvek `outside`.
+37. Texty rozložené na znaky se slepí podél svého směru; měřítko z kót jen v rozsahu 1:1–1:500, jinak se
+    nehlásí; text měřítka v oblasti / razítku jiný než z kót = `conflict` (PK-3).
+38. Rozpadlá diakritika: samostatný znak akcentu se složí s písmenem před ním, jinak za ním, a jen do
+    českého / slovenského písmene; akcent jako samostatný text patří znaku pod ním; počet `accentsFixed`.
+39. `lineRows` v `pdf_facts`: aspoň 6 rovnoběžných čar stejného rozsahu se stálým nebo střídavým rozestupem
+    (lamela + mezera); uzavřené obrysy hlásí dál `rows`. Jen fakta – co je lamela, rozhoduje AI (PM5-8).
+40. Oblast se dvěma a více nadpisy pohledů (půdorys, pohled, řez, detail; aspoň 0,8 výšky největšího) se
+    rozdělí: čáry delší než 0,6 skupiny (podlaha, osa) se vynechají, zbytek se shlukne s mezerou 1/4 mezery
+    oblastí a shluky připadnou nejbližšímu nadpisu; dlouhá spojovací čára nepatří žádné oblasti (PK-4).
+41. `pdf_outlines` › `outer` (i v `$sheet`): obálka každé souvislé skupiny čar proti směru hodin bez
+    trčících čar; skupina uvnitř jiné je otvor (PK-4).
+
 ## Otázky
 
 - **Zodpovězeno 2026-12-18 (část 12 návrhu):** AI staví rovnou; tabulku „co jsem přečetl“ ukáže spolu
