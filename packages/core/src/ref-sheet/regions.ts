@@ -5,6 +5,7 @@
 import { inRect, itemBox, rectCenter, rectGap } from './bbox.ts';
 import { layerRole } from './layers.ts';
 import { groupItems, groupRect, type Group } from './region-groups.ts';
+import { splitByTitles } from './region-split.ts';
 import {
   isMarkText,
   kindOfText,
@@ -190,7 +191,7 @@ export function sheetLayout(sheet: RefSheet, gap = REGION_GAP): RefLayout {
     return b.x1 - b.x0 < sheet.size.w * FRAME_SHARE && b.y1 - b.y0 < sheet.size.h * FRAME_SHARE;
   });
   const boxes = items.map(itemBox);
-  const groups = groupItems(items, gap).filter((g) => g.members.length > 0);
+  const groups = splitByTitles(groupItems(items, gap), items, gap).filter((g) => g.members.length > 0);
   let drafts: Draft[] = [];
   const marks: Draft[] = [];
   for (const g of groups) {
