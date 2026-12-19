@@ -15,3 +15,7 @@ export { customItemTemplate } from './adapter.ts';
 // PS3: tvary dílů (válec, vytažený obrys, profil po dráze) a zkouška rozsahů.
 export * from './shapes.ts';
 export * from './flex.ts';
+// PS5: AI cesta – popis jazyka, vzorová šablona, obrys z výkresu PDF.
+export { COFFEE_TABLE } from './example.ts';
+export { FUNCTION_HELP, templateLanguage } from './language.ts';
+export { sheetContours } from './sheet-contour.ts';

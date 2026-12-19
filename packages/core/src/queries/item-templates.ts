@@ -6,11 +6,25 @@ import { furnitureMarks } from '../furniture/marks.ts';
 import type { CustomTemplate, CustomTemplateDef } from '../item-template/custom-types.ts';
 import { evaluateTemplate } from '../item-template/evaluate-template.ts';
 import { flexTemplate } from '../item-template/flex.ts';
+import { templateLanguage } from '../item-template/language.ts';
+import { sheetContours } from '../item-template/sheet-contour.ts';
 import type { Model } from '../model/types.ts';
 import { defineQuery } from './types.ts';
 
 const templateIn = (m: Model, id: string): CustomTemplate =>
   m.itemTemplates?.[id] ?? fail('not-found', `Šablona předmětu ${id} neexistuje`);
+
+export const itemTemplateLanguage = defineQuery<Record<string, never>, unknown>({
+  name: 'itemTemplate.language',
+  label: 'Jazyk šablon předmětů (pro AI)',
+  description:
+    'Popis jazyka vlastních šablon předmětů: vzorce a funkce, míry, vztahy, kontroly, díly a tvary, osy, ' +
+    'obrys z výkresu PDF ($sheet), uložení, limity, postup a vzorová šablona (konferenční stolek s policí). ' +
+    'Zavolej jako první, než složíš definici pro itemTemplate.evaluate / create.',
+  group: 'Nábytek',
+  params: S.object({}, []),
+  run: () => templateLanguage(),
+});
 
 export const itemTemplateGet = defineQuery<{ id: string }, unknown>({
   name: 'itemTemplate.get',
@@ -32,7 +46,7 @@ export const itemTemplateEvaluate = defineQuery<
     'Spočítá vlastní šablonu (uloženou id, nebo neuloženou definition) pro míry params (chybějící = ' +
     'výchozí): values (míry a odvozené hodnoty), parts (díly na čísla: part, name, role, x, y, z, dx, dy, ' +
     'dz, r, cut = výřez), envelope (w × d × h), adjusted (míry upravené na rozsah), issues (chyby s cestou ' +
-    'a znakem), failed (nesplněné kontroly). Nic neukládá.',
+    'a znakem), failed (nesplněné kontroly), notes (otvory obrysu z výkresu). Nic neukládá.',
   group: 'Nábytek',
   params: S.object(
     {
@@ -43,9 +57,11 @@ export const itemTemplateEvaluate = defineQuery<
     [],
   ),
   run: (m, p) => {
-    const d = p.definition ?? (p.id ? templateIn(m, p.id) : fail('invalid-params', 'id nebo definition'));
+    const raw = p.definition ?? (p.id ? templateIn(m, p.id) : fail('invalid-params', 'id nebo definition'));
+    const { def: d, notes } = sheetContours(raw);
     const e = evaluateTemplate(d, p.params ?? {}, m.profiles);
     return {
+      ...(notes.length && { notes }),
       values: e.values,
       parts: e.solids,
       envelope: e.envelope,
@@ -74,7 +90,7 @@ export const itemTemplateFlex = defineQuery<{ id?: string; definition?: CustomTe
   ),
   run: (m, p) => {
     const d = p.definition ?? (p.id ? templateIn(m, p.id) : fail('invalid-params', 'id nebo definition'));
-    return flexTemplate(d, m.profiles);
+    return flexTemplate(sheetContours(d).def, m.profiles);
   },
 });
 

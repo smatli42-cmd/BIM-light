@@ -121,6 +121,7 @@ import {
   itemTemplateEvaluate,
   itemTemplateFlex,
   itemTemplateGet,
+  itemTemplateLanguage,
   itemTemplateUsage,
 } from './item-templates.ts';
 import { applianceList } from './appliances.ts';
@@ -237,6 +238,7 @@ export const CORE_QUERIES = [
   itemTemplateEvaluate,
   itemTemplateUsage,
   itemTemplateFlex,
+  itemTemplateLanguage,
   itemList,
   itemSymbol,
   applianceList,
