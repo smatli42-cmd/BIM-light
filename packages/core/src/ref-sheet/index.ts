@@ -64,6 +64,7 @@ export {
   type RefParallel,
   type RefRow,
 } from './facts.ts';
+export { findLineRows, LINE_ROW_MIN, type RefLineRow } from './facts-line-rows.ts';
 export { legendRows, regionLinks, titleCode, type RefLink } from './facts-links.ts';
 export {
   compareOutlines,

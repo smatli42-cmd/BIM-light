@@ -42,6 +42,8 @@ export const PM3_TOOLS: readonly ToolDescription[] = [
       'Změřená fakta oblastí listu (skutečné mm podle měřítka oblasti; bez měřítka mm papíru, scale: null): ' +
       'parallels = dvojice rovnoběžek do 100 mm podle vzdálenosti (tloušťka desky, boku – distance, count, ' +
       'length), rows = řady shodných obrysů (lamely: count, pitch = rozteč, size, axis, ids z pdf_outlines), ' +
+      'lineRows = řady rovnoběžných čar stejné délky (lamely kreslené jen čarami: lines, pitch, steps = ' +
+      '[rozteč] nebo [lamela, mezera] při střídání, length, axis, ids položek listu), ' +
       'u legendy rows = řádky textů zleva doprava. links = vazby oblastí: pohled / řez ↔ půdorys podle shodné ' +
       'šířky kresby (axis x / y, aligned = nad sebou) a řez ↔ značka řezu v jiné oblasti. Jsou to nálezy, ne ' +
       'výklad – co je deska a co lamela, rozhodni sám a nejasné ukaž uživateli.',

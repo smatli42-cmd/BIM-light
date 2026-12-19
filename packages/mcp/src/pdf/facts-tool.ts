@@ -2,6 +2,7 @@
 // obrysů (lamely), legenda jako řádky a vazby oblastí (pohled ↔ půdorys, řez ↔ značka). Rozměry ve
 // skutečných mm podle měřítka oblasti z pdf_open; oblast bez měřítka je v mm papíru (scale: null).
 import {
+  findLineRows,
   findParallels,
   findRows,
   legendRows,
@@ -25,7 +26,9 @@ function regionFacts(s: OpenSheet, r: RefRegion) {
   if (r.kind === 'legend')
     return { region: r.id, kind: r.kind, title: r.title, rows: legendRows(s.sheet, r) };
   if (!DRAWN.has(r.kind)) return null;
-  const parallels = findParallels(outlineItems(s.sheet, r), k, REF_TOL);
+  const items = outlineItems(s.sheet, r);
+  const parallels = findParallels(items, k, REF_TOL);
+  const lineRows = findLineRows(items, k, REF_TOL).slice(0, 8);
   return {
     region: r.id,
     kind: r.kind,
@@ -35,6 +38,7 @@ function regionFacts(s: OpenSheet, r: RefRegion) {
       ? { parallels: parallels.slice(0, 12) }
       : { note: 'příliš mnoho čar – parallels vynechány' }),
     rows: findRows(outlinesOf(s, r), k, REF_TOL),
+    ...(lineRows.length && { lineRows }),
   };
 }
 
