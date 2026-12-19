@@ -186,8 +186,8 @@ export const electroTypeDelete = defineCommand<{ typeId: Id }>({
     const t = electroTypeOf(model, p.typeId);
     const used = Object.values(model.electroElements).filter((e) => e.typeId === t.id).length;
     if (used) fail('invalid', `Typ „${t.name}“ používá ${used} prvků`);
-    const items = Object.values(model.itemTypes).filter((x) => x.electroTypeId === t.id);
-    if (items.length) fail('invalid', `Typ „${t.name}“ používá typ předmětu ${items[0]!.name}`);
+    const item = Object.values(model.itemTypes).find((x) => x.electroTypeId === t.id);
+    if (item) fail('invalid', `Typ „${t.name}“ používá typ předmětu ${item.name}`);
     const { [t.id]: _gone, ...electroTypes } = model.electroTypes;
     return { model: { ...model, electroTypes } };
   },

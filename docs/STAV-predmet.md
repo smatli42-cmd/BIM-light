@@ -18,7 +18,7 @@ Návrh: `docs/navrh-jednotny-predmet.md`. Navazuje P2b vlastní šablony (`docs/
 | J1 | uložení jako data (`Item.mount`, `followMounts`, `faceFrame`) | **schváleno 2026-12-18**, zapnuto natrvalo |
 | J2 | výřez z modelu (role dílu výřez, dřez a varná deska) | **schváleno 2026-12-18**, v `main` 2026-12-19 |
 | J3 | doplňky stolu jako předměty | **schváleno 2026-12-19** se zbytkem náhledu `nahledy/predmet-j2`, v `main` |
-| J4 | funkce jako data (IFC, výkaz, elektro značka) | náhled `nahledy/predmet-j4` (SCHEMA 135), čeká na schválení |
+| J4 | funkce jako data (IFC, výkaz, elektro značka) | náhled `nahledy/predmet-j4` (SCHEMA 134; A5b má na náhledu také 134 – kdo se slučuje druhý, přečísluje), čeká na schválení |
 | J5 | úchytky z modelu | – |
 | J6 | do P2b PS2 (funkce, povolená uložení, díl výřez, svislý líc) | **schváleno 2026-12-19** s PS2, v `main` |
 | J7, J8 | kování na dílci; značky po pohledech, štafáž, zařizovací předměty | – |
@@ -298,7 +298,7 @@ Výchozí commit `edf96099`. Návrh: kap. 3.3, J4. Ukázka `?ukazka=predmet-funk
 ## Rozhodl Code – J4 (body 1–7 schváleny 2026-12-19, 8–14 k potvrzení)
 
 1.–7. viz akceptační list v poznámkách koordinátora: tabulka funkcí v `item/functions.ts`; `ItemType.function`
-   místo `kind`, `ifcClass?`, `electroTypeId?`, SCHEMA 135 bez migrace; zdroj výkazu `electro-legend` (sloupec
+   místo `kind`, `ifcClass?`, `electroTypeId?`, SCHEMA 134 (hlídač pustí jen +1 proti main) bez migrace; zdroj výkazu `electro-legend` (sloupec
    Značka až s úkolem Legenda elektro); 1 kus = 1 kus elektro typu; blok má výchozí El. zásuvku; značku kreslí
    `electro/draw-view.ts`; doplněk bez IFC a výkazu.
 8. **Filtr přístrojů v nábytku = položka zobrazení `electro.inFurniture` „Přístroje v nábytku“** (skupina

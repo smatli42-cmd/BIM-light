@@ -143,9 +143,8 @@ export function legendRows(m: Model, devices: readonly LegendDevice[]): LegendRo
   for (const d of devices) {
     by.set(d.typeId, [...(by.get(d.typeId) ?? []), d]);
   }
-  return [...by.values()]
-    .map((ds): LegendRow => {
-      const typeId = ds[0]!.typeId;
+  return [...by.entries()]
+    .map(([typeId, ds]): LegendRow => {
       const t = m.electroTypes[typeId];
       const g = m.electroGroups[t?.groupId ?? ''];
       const locations = LOCATION_ORDER.filter((l) => ds.some((d) => d.location === l));
