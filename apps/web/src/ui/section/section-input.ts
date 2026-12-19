@@ -234,6 +234,8 @@ export class SectionInput {
 
   /** Náhled: zvýrazněná hrana pod kurzorem, praporek na myši, tažená kóta. */
   overlay(r: RenderContext) {
+    // Modré úrovně podlaží jsou vidět vždy, i před prvním pohybem myši.
+    this.levels.overlay(r);
     const sec = this.s.model.sections[this.sectionId];
     const m = this.mouse;
     if (!sec || !m) return;
@@ -245,7 +247,6 @@ export class SectionInput {
     this.tags.overlay(r);
     this.sel.overlay(r);
     this.grips.overlay(r);
-    this.levels.overlay(r);
     this.beam.overlay(r);
     this.transform.overlay(r);
     this.drafts.overlay(r);

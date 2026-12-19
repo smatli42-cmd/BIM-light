@@ -67,38 +67,57 @@ test('správa podlaží 5: v Obsahu dvojklik přejmenuje podlaží, pravý klik 
   await expect(page.getByTestId('open-storey-Půda')).toBeVisible();
 });
 
-test('správa podlaží 7: v řezu tažení praporku úrovně posune podlaží, dvojklik ho přejmenuje', async ({
+test('správa podlaží 7 / úrovně 2026-12-19: modrá značka – název táhne úroveň, šipka konec, klik na výšku, dvojklik přejmenuje', async ({
   page,
 }) => {
   await page.getByTestId('tab-contents').click();
   await page.getByTestId('open-section-Řez A').click();
   const c = page.getByTestId('section-canvas');
   await expect(c).toHaveAttribute('data-view', /"s"/);
-  const lv = await page.evaluate(() => {
-    const m = window.__bim!.model();
-    const sec = Object.values(m.sections).find((s) => s.name === 'Řez A')!;
-    const attic = Object.values(m.storeys).find((s) => s.name === 'Podkroví')!;
-    const rows = window.__bim!.query('section.storeyLevels', { sectionId: sec.id }) as {
-      storeyId: string;
-      z: number;
-      x0: number;
-    }[];
-    return { ...rows.find((r) => r.storeyId === attic.id)!, scale: sec.scale };
-  });
+  const level = () =>
+    page.evaluate(() => {
+      const m = window.__bim!.model();
+      const sec = Object.values(m.sections).find((s) => s.name === 'Řez A')!;
+      const attic = Object.values(m.storeys).find((s) => s.name === 'Podkroví' || s.name === 'Půda')!;
+      const rows = window.__bim!.query('section.storeyLevels', { sectionId: sec.id }) as {
+        storeyId: string;
+        z: number;
+        x0: number;
+      }[];
+      return rows.find((r) => r.storeyId === attic.id)!;
+    });
   const box = (await c.boundingBox())!;
   const v = JSON.parse((await c.getAttribute('data-view')) ?? '{}') as { s: number; ox: number; oy: number };
-  const sx = box.x + v.ox + (lv.x0 + 9 * lv.scale) * v.s;
-  const sy = box.y + v.oy - lv.z * v.s;
-  await page.mouse.move(sx, sy);
-  await page.mouse.down();
-  await page.mouse.move(sx, sy - 100, { steps: 5 });
-  await page.mouse.up();
-  const z = await page.evaluate((id) => window.__bim!.model().storeys[id]!.elevation, lv.storeyId);
+  // Levá značka: hrot šipky na konci čáry, odkazová čára 12 px šikmo vlevo nahoru, nad ní výška a název.
+  const tip = (l: { x0: number; z: number }) => ({
+    x: box.x + v.ox + l.x0 * v.s,
+    y: box.y + v.oy - l.z * v.s,
+  });
+  const drag = async (from: { x: number; y: number }, dx: number, dy: number) => {
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(from.x + dx, from.y + dy, { steps: 5 });
+    await page.mouse.up();
+  };
+  const lv = await level();
+  let t = tip(lv);
+  await drag({ x: t.x - 20, y: t.y - 34 }, 0, -100);
+  const z = (await level()).z;
   expect(z).toBeGreaterThan(3000);
   expect(z % 10).toBe(0);
+  t = tip(await level());
+  await drag(t, -80, 0);
+  const x0 = (await level()).x0;
+  expect(x0).toBeLessThan(lv.x0);
+  expect(Math.abs(x0 % 10)).toBe(0);
+  expect((await model(page)).storeys[lv.storeyId]!.elevation).toBe(z);
+  t = tip(await level());
+  page.once('dialog', (d) => void d.accept('3300'));
+  await page.mouse.click(t.x - 20, t.y - 19);
+  await expect.poll(async () => (await model(page)).storeys[lv.storeyId]!.elevation).toBe(3300);
+  t = tip(await level());
   page.once('dialog', (d) => void d.accept('Půda'));
-  const y2 = box.y + v.oy - z * v.s;
-  await page.mouse.dblclick(sx, y2);
+  await page.mouse.dblclick(t.x - 20, t.y - 34);
   await expect.poll(async () => (await model(page)).storeys[lv.storeyId]!.name).toBe('Půda');
   await run(page, 'storey.update', { storeyId: lv.storeyId, elevation: 3000 });
 });
