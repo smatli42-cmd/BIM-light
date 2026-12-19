@@ -1,6 +1,6 @@
 // Vkládání po jedné (připomínka uživatele 2026-12-12: „nastavitelné police se vkládají rovnou dvě“):
 // jeden klik = právě jedna entita, Shift + klik jednu ubere. Řádky tabulky STAV-nabytek, Rozhodl Code 80.
-import type { Id } from '@bim-light/core';
+import { handleTemplateOf, handleTypeIds, type Id } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { pickSpaces } from '../../session/cabinet-board.ts';
 import { Session } from '../../session/session.ts';
@@ -98,7 +98,8 @@ describe('vkládání po jedné – klik jedna, Shift + klik jedna pryč', () =>
     const { s, c } = cab();
     doorLeaf(s, c());
     handleOne(s, c(), 'knob');
-    const handle = () => JSON.stringify(c().spaces).includes('"knob"');
+    const handle = () =>
+      handleTypeIds(c().spaces).some((id) => handleTemplateOf(s.model.itemTypes[id]) === 'handleKnob');
     expect(handle()).toBe(true);
     handleOne(s, c(), 'knob', true);
     expect(handle()).toBe(false);
