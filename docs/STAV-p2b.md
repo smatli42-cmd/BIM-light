@@ -96,6 +96,10 @@ Body 1–9 **potvrzené** schválením PS3 (2026-12-19). Další na řadě: **PS
 7. Kování uložené na bok nebo spodní líc se kreslí jen v jemné (obrys) – jako dosavadní kování skříní.
 8. Pohled a řez zůstávají z těles dílů jako u ostatních předmětů (P2): podrobnost se v nich nerozlišuje.
 9. Pera jen rolí (obrys / vnitřní / zakryté) → položky grafiky `item.*` (základy 11, 32); test to hlídá.
+10. Půdorys se počítá z prvního povoleného uložení šablony (tvar je na šablonu a míry, ne na kus); šablona
+    s více uloženími kreslí díly pod lícem podle prvního. Rozlišení podle uložení kusu jen na pokyn.
+11. Překrývající se díly stejné výšky: hrana jednoho uvnitř druhého se ve střední kreslí (nelze říct, který
+    je nahoře); obrys sjednocení zůstává správný.
 
 ## Předávka pro PS2
 

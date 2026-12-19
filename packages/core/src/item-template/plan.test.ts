@@ -5,6 +5,7 @@ import type { ProfileDef } from '../profile/types.ts';
 import type { ItemShape, SymbolLine, SymbolShape } from '../item/types.ts';
 import { ARMCHAIR, GROMMET, OCTAGON_TRAY, ROUND_TABLE, tubeTable } from '../samples/item-template-shapes.ts';
 import { customShape } from './adapter.ts';
+import { templatePlan } from './plan.ts';
 import type { CustomTemplate, CustomTemplateDef } from './custom-types.ts';
 
 const P = 'navrh-p2b-sablony 4.5 / PS4';
@@ -113,5 +114,45 @@ describe(`${P}: půdorys z dílů`, () => {
     for (const d of [ROUND_TABLE, ARMCHAIR, tubeTable('tr'), GROMMET, OCTAGON_TRAY])
       for (const s of Object.values(shapeOf(d).plan).flat())
         expect(Object.keys(s).sort()).toEqual(['closed', 'points', 'role']);
+  });
+});
+
+describe(`${P}: díl s nulovou plochou průmětu`, () => {
+  it(`${P} / kontrola rozdílu: plochý díl (dy = 0) kresbu neshodí a do obrysu nepatří`, () => {
+    const base = { name: 'd', role: 'korpus', z: 0, dz: 100, r: 0, cut: false } as const;
+    const plan = templatePlan(
+      [
+        { ...base, part: 'a', x: 0, y: 0, dx: 500, dy: 400 },
+        { ...base, part: 'b', x: 100, y: 200, dx: 300, dy: 0 },
+        { ...base, part: 'c', x: 600, y: 200, dx: 0, dy: 0 },
+        {
+          ...base,
+          part: 'e',
+          x: 0,
+          y: 0,
+          dx: 0,
+          dy: 0,
+          kind: 'extrusion',
+          pieces: [
+            {
+              a: [
+                { x: 9, y: 9, z: 0 },
+                { x: 20, y: 9, z: 0 },
+                { x: 30, y: 9, z: 0 },
+              ],
+              b: [
+                { x: 9, y: 9, z: 50 },
+                { x: 20, y: 9, z: 50 },
+                { x: 30, y: 9, z: 50 },
+              ],
+            },
+          ],
+        },
+      ],
+      'free',
+      false,
+    );
+    expect(plan.coarse).toHaveLength(1);
+    expect(plan.fine.every((l) => !('points' in l) || l.points.length >= 2)).toBe(true);
   });
 });
