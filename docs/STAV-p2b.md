@@ -18,7 +18,7 @@ stav `docs/STAV-predmet.md`.
 | Etapa | Obsah | Odhad | Stav |
 |---|---|---|---|
 | PS1 | jazyk vzorců (parser bez `eval`, české chyby, limity) | 1 den | hotovo 2026-12-18 |
-| PS2 | šablona jako data, kvádr / zaoblený kvádr, příkazy, evaluate, přepočet kusů (+ J6) | 1,5–2 dny | **v náhledu ke schválení** 2026-12-19 `nahledy/predmet-j2` (rozhodnutí v `STAV-predmet.md` PS2 + J6) |
+| PS2 | šablona jako data, kvádr / zaoblený kvádr, příkazy, evaluate, přepočet kusů (+ J6) | 1,5–2 dny | **schváleno 2026-12-19**, v `main` (rozhodnutí v `STAV-predmet.md` PS2 + J6) |
 | PS3 | válec, vytažený obrys, profil po dráze, zkouška rozsahů (flex) | 1 den | – |
 | PS4 | půdorys z dílů ve 3 podrobnostech, pohled a řez z těles | 1 den | – |
 | PS5 | AI cesta (language, pokyny AI, scénář, `$sheet` z PDF) | 1 den | – |

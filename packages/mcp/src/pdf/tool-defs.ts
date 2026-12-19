@@ -86,7 +86,8 @@ export const PDF_TOOLS: readonly ToolDescription[] = [
       'Kóty a měřítko oblastí listu: číslo kóty, kótovací čára a vzdálenost jejích značek (čárka, šipka, ' +
       'vynášecí čára) – ne délka čáry. scale + source (kóty / text / rámec) + summary („1:25 z kót · 12 souhlasí, ' +
       '1 nesouhlasí (D7 o 50 mm)“); candidates = měřítka s důkazy (kolik kót souhlasí, text 1:xx v oblasti nebo ' +
-      'na listu) – vyber jedno. dims: D1… shora dolů s value, measured (mm papíru), real a diff (mm), ok = souhlas ' +
+      'na listu) – vyber jedno. refined = kóty soustavně jedním směrem (např. +0,6 %): upřesněné měřítko ' +
+      '(scale, share v %), použij ho ve frame.scale. dims: D1… shora dolů s value, measured (mm papíru), real a diff (mm), ok = souhlas ' +
       's tolerancí 1 % nebo 5 mm, edge = přilehlá hrana kresby, flags (outside = text mimo značky, shifted = ' +
       'text posunutý k sousednímu úseku, noMarks = značky nenalezené). questions = nesouhlasící kóty – na ty se ' +
       'zeptej uživatele. Bez region všechny oblasti s pohledem; frame = ověřit zvoleným měřítkem, at v jeho mm.',

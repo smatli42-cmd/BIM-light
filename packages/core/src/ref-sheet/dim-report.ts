@@ -33,6 +33,8 @@ export interface RefScaleReport {
   readonly total: number;
   readonly summary: string;
   readonly candidates: readonly RefScaleCandidate[];
+  /** Soustavná odchylka kót jedním směrem (PM5-2): upřesněné měřítko = medián číslo ÷ změřeno, share v %. */
+  readonly refined?: { readonly scale: number; readonly share: number; readonly of: number };
   readonly dims: readonly RefDimOut[];
   readonly questions: readonly {
     readonly id: string;
@@ -71,6 +73,27 @@ function dimOut(raw: RefDimRaw, id: string, scale: number | null, frame?: RefFra
   };
 }
 
+/** Kóty ≥ 200 mm, nejméně 3, medián poměru číslo ÷ skutečnost aspoň 0,2 % a 80 % kót týmž směrem. */
+export function refineScale(scale: number | null, dims: readonly RefDimOut[]): RefScaleReport['refined'] {
+  const ratios = dims
+    .filter((d) => d.ok === true && d.value >= 200 && d.real !== undefined && d.real > 0)
+    .map((d) => d.value / (d.real as number))
+    .sort((a, b) => a - b);
+  if (!scale || ratios.length < 3) return undefined;
+  const mid = ratios.length / 2;
+  const med =
+    ratios.length % 2
+      ? (ratios[Math.floor(mid)] as number)
+      : ((ratios[mid - 1] as number) + (ratios[mid] as number)) / 2;
+  const dir = Math.sign(med - 1);
+  const same = ratios.filter((r) => Math.sign(r - 1) === dir && Math.abs(r - 1) >= 0.001).length;
+  if (Math.abs(med - 1) < 0.002 || same < ratios.length * 0.8) return undefined;
+  return { scale: r2(scale * med), share: r1((med - 1) * 100), of: ratios.length };
+}
+
+const pct = (x: number) => `${x > 0 ? '+' : ''}${String(x).replace('.', ',')}`;
+const decimal = (x: number) => String(x).replace('.', ',');
+
 function summaryOf(scale: number | null, source: RefScaleReport['source'], dims: readonly RefDimOut[]) {
   if (!scale)
     return dims.length
@@ -82,7 +105,11 @@ function summaryOf(scale: number | null, source: RefScaleReport['source'], dims:
   const tail = bad.length
     ? `, ${bad.length} nesouhlasí (${worst.join(', ')}${bad.length > 3 ? ', …' : ''})`
     : '';
-  return `1:${scale} z ${source === 'kóty' ? 'kót' : source === 'text' ? 'textu' : 'rámce'} · ${ok} souhlasí${tail}`;
+  const ref = refineScale(scale, dims);
+  const refTail = ref
+    ? ` · kóty soustavně ${pct(ref.share)} % → upřesněné měřítko 1:${decimal(ref.scale)} (rámec scale ${ref.scale})`
+    : '';
+  return `1:${scale} z ${source === 'kóty' ? 'kót' : source === 'text' ? 'textu' : 'rámce'} · ${ok} souhlasí${tail}${refTail}`;
 }
 
 /** Kóty a měřítko jedné skupiny kót (oblast nebo celý list). */
@@ -103,10 +130,12 @@ export function dimReport(
       text: `kóta ${mm(d.value)} měří ${mm(d.real ?? 0)} při 1:${scale} (rozdíl ${mm(d.diff ?? 0)} mm)`,
       at: d.at,
     }));
+  const refined = refineScale(scale, dims);
   return {
     region: ctx.region,
     scale,
     source,
+    ...(refined ? { refined } : {}),
     agree: dims.filter((d) => d.ok === true).length,
     total: checkable(sorted).length,
     summary: summaryOf(scale, source, dims),

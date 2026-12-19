@@ -16,11 +16,11 @@ Návrh: `docs/navrh-jednotny-predmet.md`. Navazuje P2b vlastní šablony (`docs/
 | Etapa | Obsah | Stav |
 |---|---|---|
 | J1 | uložení jako data (`Item.mount`, `followMounts`, `faceFrame`) | **schváleno 2026-12-18**, zapnuto natrvalo |
-| J2 | výřez z modelu (role dílu výřez, dřez a varná deska) | **schváleno 2026-12-18**, v náhledu `nahledy/predmet-j2` |
-| J3 | doplňky stolu jako předměty | **ke schválení** v náhledu `nahledy/predmet-j2` (akceptační list níže) |
+| J2 | výřez z modelu (role dílu výřez, dřez a varná deska) | **schváleno 2026-12-18**, v `main` 2026-12-19 |
+| J3 | doplňky stolu jako předměty | **schváleno 2026-12-19** se zbytkem náhledu `nahledy/predmet-j2`, v `main` |
 | J4 | funkce jako data (IFC, výkaz, elektro značka) | – |
 | J5 | úchytky z modelu | – |
-| J6 | do P2b PS2 (funkce, povolená uložení, díl výřez, svislý líc) | **v náhledu ke schválení** `nahledy/predmet-j2` s PS2 (2026-12-19) |
+| J6 | do P2b PS2 (funkce, povolená uložení, díl výřez, svislý líc) | **schváleno 2026-12-19** s PS2, v `main` |
 | J7, J8 | kování na dílci; značky po pohledech, štafáž, zařizovací předměty | – |
 
 ## Postup řady J (pokyn uživatele 2026-12-18)
@@ -102,7 +102,7 @@ Výchozí commit `369395bf`. Návrh: etapa J2, kap. 3.1, 4 ř. 2–3, Rozhodl Co
 6. Digestoř: komínová bez `elevation` nad pracovní deskou stojí volně se spodkem 650 nad deskou, jinde 1 500;
    vestavná pod horní skříňkou se uloží na její spodní líc; `appliance.placeHood` beze změny.
 7. Výřez v řezu a 3D jako dnes (zlaté snímky beze změny). `itemType.setCutout` a výřez v datech typu zanikly
-   (rozměr výřezu = parametry modelu); `SCHEMA_VERSION` 126.
+   (rozměr výřezu = parametry modelu); `SCHEMA_VERSION` 127 (po sloučení do main, kde byla 126 pracovní deska).
 8. `item.list` vrací u kusu `cutout` (hostitel, id, tvar a rozměr výřezu) – AI výřez vidí.
 
 ## Rozhodl Code (k potvrzení) – J2
@@ -150,7 +150,7 @@ Výchozí commit `835b25d9` (J1 + J2). Návrh: etapa J3, kap. 3.2, 3.4, 4 ř. 4,
    (`item.place`), seznam ukazuje kusy na desce, × kus smaže (`item.delete`). Pohledy editoru doplňky kreslí.
 7. Zrušeno: `Cabinet.accessories`, `TableAccessory`, `cabinet/accessories.ts`, příkazy
    `cabinet.addAccessory / updateAccessory / removeAccessory`, výřezy `acc-*`. `cabinet.table` vrací místo
-   doplňků `items` (kusy na desce stolu). `SCHEMA_VERSION` 126 beze změny (vývojová fáze).
+   doplňků `items` (kusy na desce stolu). `SCHEMA_VERSION` beze změny (vývojová fáze).
 8. `item.list` vrací `cutouts` (všechny výřezy kusu, ne jen první). Ukázka `atyp-stoly` staví doplňky
    předměty a vypadá jako dřív.
 
@@ -197,7 +197,7 @@ Výchozí commit `835b25d9` (J1 + J2). Návrh: etapa J3, kap. 3.2, 3.4, 4 ř. 4,
 
 ## Předávka J3
 
-- J2 je v náhledu `nahledy/predmet-j2` (`SCHEMA_VERSION` 126). Výřez od kusu počítá `itemCutouts` v
+- J2 je v náhledu `nahledy/predmet-j2` (`SCHEMA_VERSION` 127 po sloučení do main). Výřez od kusu počítá `itemCutouts` v
   `cutout/follow.ts` z `ItemShape.cuts` a `mount face top`; nová šablona s dílem výřez nepotřebuje nic dalšího.
 - Hostitel plochy dílce skříně je `{ board: [cabinetId, boardId] }` – doplněk stolu (průchodka, blok zásuvek)
   může ležet na desce stolu stejně a díl výřez mu vyřízne otvor v dílci (výřez se uloží do `board.cutouts`).
@@ -228,7 +228,7 @@ Výchozí commit `835b25d9` (J1 + J2). Návrh: etapa J3, kap. 3.2, 3.4, 4 ř. 4,
 
 Akceptace: scénář `ai/scenario-sablony.test.ts`, scéna `?ukazka=sablony` (`samples/sablony-sample.test.ts`).
 
-1. Vlastní šablona je v modelu `Model.itemTemplates` (`SCHEMA_VERSION` 126 společně s J2 – na větvi náhledu smí být jen jedno zvýšení); typ odkazuje `source: { custom: id }`
+1. Vlastní šablona je v modelu `Model.itemTemplates` (`SCHEMA_VERSION` 127 společně s J2, J3 a J6 – v `main` už byla 126 pracovní deska); typ odkazuje `source: { custom: id }`
    místo `{ template }`. `item.place { template }` bere klíč vestavěné šablony i id vlastní.
 2. Funkce šablony (6 hodnot) dává druh kusu a třídu IFC; když chybí `ifcClass`, platí výchozí třída funkce.
 3. Povolená uložení: vlastní šablona dovolí jen svá (výchozí `['free']`), první je výchozí; `faceBottom` bez

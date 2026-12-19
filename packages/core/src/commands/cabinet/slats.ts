@@ -97,8 +97,20 @@ const withSlats = (c: Cabinet, list: readonly SlatClad[]): Cabinet => {
   return list.length ? { ...rest, slatClads: list } : rest;
 };
 
-const slatIn = (c: Cabinet, id: string): SlatClad =>
-  c.slatClads?.find((x) => x.id === id) ?? fail('not-found', `Lamelový obklad ${id} ve skříni není`);
+/** Sada lamel podle id nebo aliasu slatsId (fronta-nalezu-2 PM5-13). */
+function slatIn(c: Cabinet, p: SlatRef): SlatClad {
+  const id = p.id ?? p.slatsId ?? fail('invalid-params', 'Zadej id (nebo slatsId) lamelového obkladu.');
+  return c.slatClads?.find((x) => x.id === id) ?? fail('not-found', `Lamelový obklad ${id} ve skříni není`);
+}
+
+interface SlatRef {
+  readonly id?: string;
+  readonly slatsId?: string;
+}
+const SLAT_REF = {
+  id: { type: 'string', description: 'id lamelového obkladu' },
+  slatsId: { type: 'string', description: 'totéž co id (alias)' },
+} as const;
 
 const layoutOf = (old: SlatLayout | undefined, p: Partial<SlatLayout> | undefined): SlatLayout => ({
   kind: p?.kind ?? old?.kind ?? 'pitch',
@@ -159,17 +171,17 @@ export const cabinetAddSlats = defineCommand<SlatsIn & { cabinetId: string }>({
   },
 });
 
-export const cabinetSetSlats = defineCommand<SlatsIn & { cabinetId: string; id: string }>({
+export const cabinetSetSlats = defineCommand<SlatsIn & SlatRef & { cabinetId: string }>({
   name: 'cabinet.setSlats',
   label: 'Upravit lamely',
   description:
     'Změní hostitele, profil, výšku, odsazení from / to, rozmístění (layout), podklad (null = bez), nákup ' +
     '(supply, null = bez), materiál nebo název lamelového obkladu.',
   group: GROUP,
-  params: S.object({ cabinetId: S.id, id: { type: 'string' }, ...FIELDS }, ['cabinetId', 'id']),
+  params: S.object({ cabinetId: S.id, ...SLAT_REF, ...FIELDS }, ['cabinetId']),
   run(model0, p, ctx) {
     const c = cabinetOf(model0, p.cabinetId);
-    const old = slatIn(c, p.id);
+    const old = slatIn(c, p);
     const picked =
       p.profileId || p.template ? pickProfile(model0, p, ctx) : { model: model0, id: old.profileId };
     const { model, backing } = backingOf(picked.model, old.backing, p.backing, ctx);
@@ -197,15 +209,15 @@ export const cabinetSetSlats = defineCommand<SlatsIn & { cabinetId: string; id: 
   },
 });
 
-export const cabinetDeleteSlats = defineCommand<{ cabinetId: string; id: string }>({
+export const cabinetDeleteSlats = defineCommand<SlatRef & { cabinetId: string }>({
   name: 'cabinet.deleteSlats',
   label: 'Smazat lamely',
   description: 'Smaže lamelový obklad skříně (lamely i podklad); ohýbaná deska zůstane.',
   group: GROUP,
-  params: S.object({ cabinetId: S.id, id: { type: 'string' } }, ['cabinetId', 'id']),
+  params: S.object({ cabinetId: S.id, ...SLAT_REF }, ['cabinetId']),
   run(model, p) {
     const c = cabinetOf(model, p.cabinetId);
-    const old = slatIn(c, p.id);
+    const old = slatIn(c, p);
     return {
       model: putCabinet(
         model,

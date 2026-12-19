@@ -8,6 +8,7 @@ import type { Cabinet } from '../cabinet/types.ts';
 import { intersectPolys, union, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
+import { roundRing } from './corners.ts';
 import type { Worktop } from './types.ts';
 
 const BIG = 1e6;
@@ -178,17 +179,22 @@ function compute(m: Model, w: Worktop): WorktopGeometry | null {
   const cabs = worktopCabinets(m, w);
   if (!cabs.length) return null;
   const rs = runs(m, cabs);
-  const outline = union(
+  const axis = cabinetFrame(m, cabs[0] as Cabinet);
+  const sharp = union(
     [],
     rs.map((r) => withOverhang(r, rs, w)),
   );
+  // Zaoblené rohy (PM5-10): uložené v soustavě první skříňky, jdou se skříňkami.
+  const corners = (w.corners ?? []).map((c) => ({ at: toPlan(axis, c.x, c.y), radius: c.radius }));
+  const outline = corners.length
+    ? sharp.map((p) => ({ outer: roundRing(p.outer, corners), holes: p.holes }))
+    : sharp;
   const z0 = Math.max(
     ...cabs.map((c) => {
       const k = cabinetBox(c);
       return cabinetFrame(m, c).z0 + k.z + k.dz;
     }),
   );
-  const axis = cabinetFrame(m, cabs[0] as Cabinet);
   return {
     axis,
     outline,

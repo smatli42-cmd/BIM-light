@@ -13,6 +13,7 @@ import { validate } from './schema.ts';
 import { History, type HistoryMark, type HistoryState } from './history.ts';
 import { CommandFailure, type CommandError, type CommandResult } from './types.ts';
 import { copyParams } from './params-copy.ts';
+import { coercePoints } from './schema-points.ts';
 import { nonFiniteChange, nonFiniteMessage } from '../model/non-finite.ts';
 
 export type QueryResult =
@@ -87,9 +88,9 @@ export class Editor {
 
   /** Spustí příkaz podle jména s parametry v JSON. Při chybě se model nezmění. */
   execute(name: string, input: unknown): ExecuteResult {
-    const params = copyParams(input);
     const def = this.options.registry.get(name);
     if (!def) return { ok: false, error: { code: 'unknown-command', message: `Neznámý příkaz ${name}` } };
+    const params = coercePoints(def.params, copyParams(input));
     const problems = validate(def.params, params);
     if (problems.length)
       return { ok: false, error: { code: 'invalid-params', message: problems.join('; ') } };
@@ -165,9 +166,10 @@ export class Editor {
   }
 
   /** Spustí dotaz (jen čtení, bez Undo) podle jména s parametry v JSON. */
-  query(name: string, params: unknown): QueryResult {
+  query(name: string, input: unknown): QueryResult {
     const def = this.options.registry.getQuery(name);
     if (!def) return { ok: false, error: { code: 'unknown-command', message: `Neznámý dotaz ${name}` } };
+    const params = coercePoints(def.params, input);
     const problems = validate(def.params, params);
     if (problems.length)
       return { ok: false, error: { code: 'invalid-params', message: problems.join('; ') } };

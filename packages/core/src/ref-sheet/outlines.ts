@@ -1,6 +1,6 @@
 // Obrysy oblasti listu (navrh-pdf-podklad 4.5, PM3 – pdf_outlines): z čar kresby se složí uzavřené plochy
 // i přes T-styky (lamela přiražená k hraně desky hranu nerozdělí na dva obrysy). Bere se kresba, ne kóty,
-// popisy, šrafy, osy, elektro a razítko, ani čárkované čáry (skryté hrany); AI to přepíše seznamem hladin.
+// popisy, šrafy, osy, elektro a razítko, ani čárkované čáry (skryté hrany, na přání hidden); AI to přepíše seznamem hladin.
 // Obrys = body + vyboulení (jako BulgePath), plocha v jiné souvislé skupině čar uvnitř je otvor. Čísla 1…n
 // v oblasti podle obsahu (největší první). Jen fakta – „tohle je deska“ rozhoduje AI (Rozhodl Code 11).
 import { pathPolyline, segOf } from '../geometry/bulge-path.ts';
@@ -8,6 +8,7 @@ import type { Vec2 } from '../geometry/vec.ts';
 import { boxOf } from './bbox.ts';
 import { REF_TOL } from './clean.ts';
 import { layerRole, type RefLayerRole } from './layers.ts';
+import { outlineLayers } from './outline-layers.ts';
 import { itemEdges, splitEdges } from './outline-edges.ts';
 import { findCycles, ringArea, type RefCycle, type RefRing } from './outline-faces.ts';
 import { regionHas, type RefRegion } from './regions.ts';
@@ -25,11 +26,16 @@ export interface RefOutline {
   readonly box: RefRect;
   /** Id položek listu, ze kterých obrys vznikl. */
   readonly src: readonly number[];
+  /** Obrys z čárkovaných čar (skrytý díl, jen s volbou hidden). */
+  readonly hidden?: true;
 }
 
 export interface RefOutlineOptions {
-  /** Jen tyto hladiny (i jinak vynechané role); výchozí = hladiny kresby. */
+  /** Jen tyto hladiny (i jinak vynechané role); výchozí = outlineLayers (nábytek, jinak hladiny kresby).
+   *  Čárkované čáry jen s hidden, a to jako samostatné obrysy (s plnými se nespojí). */
   readonly layers?: readonly string[];
+  /** Přidat obrysy z čárkovaných čar (skryté díly) za ostatní, s příznakem hidden. */
+  readonly hidden?: boolean;
   /** Tolerance styků v mm papíru (výchozí jako čištění). */
   readonly tol?: number;
 }
@@ -46,14 +52,22 @@ export const OUTLINE_SKIP_ROLES: readonly RefLayerRole[] = [
 
 const GEOMETRY = new Set(['line', 'arc', 'circle', 'polyline', 'curve']);
 
-/** Položky kresby oblasti pro obrysy a fakta. */
-export function outlineItems(sheet: RefSheet, region: RefRegion | null, layers?: readonly string[]) {
+/** Čáry kresby oblasti (všech hladin). */
+export const outlineGeometry = (sheet: RefSheet, region: RefRegion | null) =>
+  sheet.items.filter((it) => GEOMETRY.has(it.kind) && (!region || regionHas(region, it)));
+
+/** Položky kresby oblasti pro obrysy a fakta; dashed = jen čárkované místo plných. */
+export function outlineItems(
+  sheet: RefSheet,
+  region: RefRegion | null,
+  layers?: readonly string[],
+  dashed = false,
+) {
   const only = layers?.length ? new Set(layers) : null;
-  return sheet.items.filter(
+  return outlineGeometry(sheet, region).filter(
     (it) =>
-      GEOMETRY.has(it.kind) &&
-      (!region || regionHas(region, it)) &&
-      (only ? only.has(it.layer) : !OUTLINE_SKIP_ROLES.includes(layerRole(it.layer)) && !itemDashed(it)),
+      (only ? only.has(it.layer) : !OUTLINE_SKIP_ROLES.includes(layerRole(it.layer))) &&
+      itemDashed(it) === dashed,
   );
 }
 
@@ -141,14 +155,25 @@ function holesOf(faces: readonly RefCycle[], outers: readonly RefCycle[]): Map<R
   return holes;
 }
 
-/** Obrysy oblasti (nebo celého listu), největší první. */
+/** Obrysy oblasti (nebo celého listu), největší první; skryté (hidden) až za plnými. */
 export function findOutlines(
   sheet: RefSheet,
   region: RefRegion | null,
   opt: RefOutlineOptions = {},
 ): RefOutline[] {
   const tol = opt.tol ?? REF_TOL;
-  const edges = splitEdges(outlineItems(sheet, region, opt.layers).flatMap(itemEdges), tol);
+  const layers = outlineLayers(sheet, region, opt.layers).used;
+  const solid = facesOf(outlineItems(sheet, region, layers), tol);
+  const hidden = opt.hidden ? facesOf(outlineItems(sheet, region, layers, true), tol) : [];
+  return [...solid, ...hidden.map((o) => ({ ...o, hidden: true as const }))].map((o, i) => ({
+    ...o,
+    id: i + 1,
+  }));
+}
+
+/** Plochy z položek, největší první (id doplní volající). */
+function facesOf(items: readonly RefItem[], tol: number): Omit<RefOutline, 'id'>[] {
+  const edges = splitEdges(items.flatMap(itemEdges), tol);
   const cycles = findCycles(edges, tol);
   const faces = cycles.filter((c) => c.area > tol * tol);
   const holes = holesOf(
@@ -157,11 +182,10 @@ export function findOutlines(
   );
   return [...faces]
     .sort((a, b) => b.area - a.area)
-    .map((f, i) => {
+    .map((f) => {
       const ring = simplifyRing(f.ring, tol);
       const hs = (holes.get(f) ?? []).map((h) => simplifyRing(h, tol));
       return {
-        id: i + 1,
         ring,
         holes: hs,
         area: ringArea(ring),

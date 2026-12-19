@@ -17,6 +17,13 @@ function partOut(p: PartOutline) {
     points: pts(p.points),
     ...(p.holes.length ? { holes: p.holes.map(pts) } : {}),
     near: p.near,
+    ...(p.visible && {
+      visible: {
+        points: pts(p.visible.points),
+        ...(p.visible.holes.length ? { holes: p.visible.holes.map(pts) } : {}),
+        area: p.visible.area,
+      },
+    }),
   };
 }
 
@@ -27,7 +34,8 @@ export const elementOutline2d = defineQuery<{ elementIds: string[]; view?: Outli
     'Obrysy dílů prvků (skříň / atyp / stůl, předmět, pracovní deska) v pohledu view: plan (x, y), front ' +
     '(x, z od čela), back, left, right; mm v soustavě prvního prvku (x po čele doprava, y dozadu, z od spodku). ' +
     'Každý díl zvlášť (partId = id dílce, name), points = vnější obrys, holes, box, area mm², near = hloubka ' +
-    'od pozorovatele; hidden = díl celý zakrytý bližším (bok pod deskou v půdorysu). Pro porovnání s PDF: pdf_compare.',
+    'od pozorovatele; hidden = díl celý zakrytý bližším (bok pod deskou v půdorysu); visible = viditelná část dílu zakrytého ' +
+    'jen zčásti (points, holes, area – tak ho kreslí výkres; pdf_compare porovnává ji). Pro porovnání s PDF: pdf_compare.',
   group: 'Nábytek',
   params: S.object(
     {

@@ -48,7 +48,7 @@ export function compareTool(s: OpenSheet, args: Record<string, unknown>, model: 
   const frame = frameOf(s, args, region.id);
   const layers = Array.isArray(args['layers']) ? (args['layers'] as string[]) : undefined;
   const only = Array.isArray(args['outlines']) ? new Set(args['outlines'] as number[]) : null;
-  const drawing = outlinesOf(s, region, layers)
+  const drawing = outlinesOf(s, region, layers, args['hidden'] === true)
     .filter((o) => !only || only.has(o.id))
     .map((o) => outlineOut(o, frame));
   const align = args['align'] === 'frame' ? 'frame' : 'auto';

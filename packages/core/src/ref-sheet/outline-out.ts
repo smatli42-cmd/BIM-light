@@ -58,5 +58,6 @@ export function outlineOut(o: RefOutline, f?: RefFrame) {
       ? { holes: c.holes.map((h) => ({ points: h.points.map((p) => [p.x, p.y]), bulges: h.bulges })) }
       : {}),
     src: o.src,
+    ...(o.hidden ? { hidden: true } : {}),
   };
 }

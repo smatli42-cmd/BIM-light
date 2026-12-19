@@ -7,7 +7,9 @@ export const PM3_TOOLS: readonly ToolDescription[] = [
     name: 'pdf.outlines',
     description:
       'Uzavřené obrysy oblasti listu složené z čar kresby (i přes T-styky a dvojité čáry; bez kót, popisů, šraf, ' +
-      'os, elektra, razítka a čárkovaných čar – layers to přepíše). Obrysy jsou číslované 1…n od největšího ' +
+      'os, elektra, razítka a čárkovaných čar – layers to přepíše; má-li oblast hladinu nábytku, jen z ní, ' +
+      'layers v odpovědi = used / others). hidden: true přidá obrysy z čárkovaných čar (skryté díly, např. ' +
+      'skříňky pod deskou) za ostatní s příznakem hidden. Obrysy jsou číslované 1…n od největšího ' +
       '(total = počet); obrys = points, bulges (vyboulení úseku, 0 = úsečka), arcs (střed c, poloměr r, ' +
       'úhel sweep), holes (otvory), src = id položek pro pdf_render highlight. at = obrys pod bodem (mm papíru), ' +
       'id = jeden obrys, frame = ve skutečných mm. Obrys rovnou předej příkazu odkazem ' +
@@ -20,7 +22,8 @@ export const PM3_TOOLS: readonly ToolDescription[] = [
         region: REGION,
         at: { ...POINT, description: 'bod v mm papíru – vrátí nejmenší obrys, ve kterém leží' },
         id: { type: 'integer', minimum: 1, description: 'číslo obrysu v oblasti' },
-        layers: STR_LIST('jen tyto hladiny (výchozí hladiny kresby)'),
+        layers: STR_LIST('jen tyto hladiny (výchozí hladina nábytku, jinak hladiny kresby)'),
+        hidden: { type: 'boolean', description: 'přidat skryté díly z čárkovaných čar (false)' },
         frame: FRAME,
         limit: { type: 'integer', minimum: 1, maximum: 200, description: 'nejvýš obrysů (50)' },
       },

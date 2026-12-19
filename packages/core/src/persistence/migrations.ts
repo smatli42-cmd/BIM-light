@@ -350,9 +350,12 @@ const STEPS: Migrations = {
   123: (data) => data,
   // 124 → 125 (vývojová fáze, bez převodu): jednotný předmět J1 – `Item.mount` místo `Item.host`.
   124: (data) => data,
-  // 125 → 126 (vývojová fáze, jedna otevřená změna řady J v náhledu): předmět J2 – díl výřez `ItemShape.cuts`,
-  // zrušen `ItemType.cutout`; P2b PS2 – prázdné `itemTemplates`, typ smí mít `source.custom`, kus `stale`.
-  125: (data) => ({ ...data, itemTemplates: data['itemTemplates'] ?? {} }),
+  // 125 → 126 (vývojová fáze, bez převodu): zaoblené rohy pracovní desky – volitelné `Worktop.corners`.
+  125: (data) => data,
+  // 126 → 127 (vývojová fáze, bez převodu): jednotný předmět J2, J3 – díl výřez `ItemShape.cuts`, zrušen
+  // `ItemType.cutout`; P2b PS2 + J6 – `source.custom`, `Item.stale`. Jediné doplnění: prázdné `itemTemplates`
+  // (obecný kód prochází všechny sbírky modelu – starý soubor bez ní by spadl).
+  126: (data) => ({ ...data, itemTemplates: data['itemTemplates'] ?? {} }),
 };
 
 /**
