@@ -47,6 +47,11 @@ Akceptační list a maketa Fable schváleny uživatelem 2026-12-19. Bez změny f
 5. **Půdorys** je řez ve výšce 1 100 mm nad podlahou (výchozí Archicadu): horní skříňky čárkovaně nad řezem.
 6. **Odchylky od makety:** úchytky se nekreslí (J5), zásuvky A08.2 jsou police, Kóta jen automatické
    kóty, posun kusu tahem v editoru není (posun v půdorysu), popisek „hrana A08.1“ jen při přichycení.
+7. **Zapuštění soklu** (připomínka): úchop na čele, přichytí se k líci korpusu a čel, jinak krok 10 mm;
+   čelo blíž než 50 mm k zádům se odmítne. Úchopy konců i zapuštění jdou zvednout klikem a vést bez držení.
+8. **Hloubka vratek** `depth` volitelná (0 / chybí = k zádům kusů), bez zvýšení SCHEMA_VERSION.
+9. **Dočasné kóty dílu** (Revit): konec k nejbližší jiné hraně kusu / líci stěny, u soklu zapuštění od líce
+   korpusu; klik na číslo + Enter díl posune, strana se zachová.
 
 ## A5c – společné díly sestavy (schváleno 2026-12-19, v main, ukázka `?ukazka=spolecne-dily`)
 

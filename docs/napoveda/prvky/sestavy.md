@@ -33,8 +33,11 @@ nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
   sestavy › **Upravit sestavu** (nebo dvojklik na sestavu) otevře záložku se všemi dílci kusů i společných dílů: **čelo**, **řez**
   vybraným kusem, **půdorys** a **3D** (malé náhledy vpravo prohodíš klikem). Klik na kus nebo díl ho vybere
   v panelu, **dvojklik** otevře editor kusu (Zpět do sestavy se vrátí). V půdorysu vybraného dílu **táhni
-  úchop konce**: přichytí se k hranám kusů, číslo + Enter zadá odsazení, Esc zruší; celý tah je jeden krok
-  Zpět (Ctrl+Z). Stejné úchopy má vybraný díl i v hlavním půdorysu. AI: `app_editor` › `open: assembly`.
+  úchop konce** (nebo na něj klikni, pusť a veď myší): přichytí se k hranám kusů, číslo + Enter zadá
+  odsazení, Esc zruší; celý tah je jeden krok Zpět (Ctrl+Z). Sokl má úchop i na čele – **zapuštění** pod
+  skříňky (přichytí se k líci korpusu a čel); **hloubku vratek** zadáš v panelu. Vybraný díl ukáže
+  **dočasné kóty** – klik na číslo, nová hodnota a Enter díl přesně posune. Kolečko přibližuje, prostřední
+  tlačítko posouvá. Stejné úchopy má vybraný díl i v hlavním půdorysu. AI: `app_editor` › `open: assembly`.
 - **Výpis nábytku** – sestava je nadpis, pod ní její kusy a společné díly.
 - **Výkres atypu sestavy** – půdorys kolem celé sestavy, pohled A na celou sestavu, řez přes každý kus
   a legenda; ve složce Atypy.
