@@ -231,6 +231,10 @@
   font-size: var(--fs-sm);
   cursor: text;
 }
+.asm-tdim button.is-sel {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
 .asm-tdim-in {
   width: 64px;
   border-color: var(--accent);

@@ -272,3 +272,34 @@ test(`${T} + připomínka 2 (3D): malé 3D je prohlížeč s materiály, velké 
   await page.getByTestId(`asm-row-${mark}.2`).dblclick();
   await expect(page.getByTestId('cab-editor-small-3d').getByTestId('cab-mini-3d')).toBeVisible();
 });
+
+test(`${T} + připomínka 3 (nástroj Kóta): kóta po délce soklu, číslo + Enter posune konec, Delete ji smaže`, async ({
+  page,
+}) => {
+  const { mark, shared } = await open(page);
+  await page.getByTestId(`asm-row-${mark}.S1`).click();
+  await expect(page.getByTestId('asm-stage-front')).toBeVisible();
+  const c = async (id: string) => {
+    const b = (await page.getByTestId(id).boundingBox())!;
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  };
+  const [a, b] = [await c('asm-grip-start'), await c('asm-grip-end')];
+  await page.getByTestId('asm-dim').click();
+  await page.mouse.click(a.x, a.y);
+  await page.mouse.click(b.x, b.y);
+  await page.mouse.click((a.x + b.x) / 2, a.y + 60);
+  const dim = page.getByTestId('asm-udim-k1');
+  await expect(dim).toBeVisible();
+  const len = Number((await dim.textContent())!.replace(/\s/g, ''));
+  expect(len).toBeGreaterThan(500);
+  await dim.click(); // výběr
+  await dim.click(); // přepsání
+  await page.getByTestId('asm-udim-in-k1').fill(String(len - 100));
+  await page.getByTestId('asm-udim-in-k1').press('Enter');
+  await expect(dim).toHaveText(String(len - 100));
+  // Kóta vede ke koncům soklu (ne ke krycí desce horní řady ani krycímu boku): zkrátil se sokl.
+  expect((await shared()).endOffset).toBe(-100);
+  await page.getByTestId('asm-udim-k1').click();
+  await page.keyboard.press('Delete');
+  await expect(page.getByTestId('asm-udim-k1')).toHaveCount(0);
+});

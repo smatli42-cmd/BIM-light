@@ -56,6 +56,9 @@ Akceptační list a maketa Fable schváleny uživatelem 2026-12-19. Bez změny f
    = týž prohlížeč s materiály; 3D sestavy má režim zobrazení, „otevřít dvířka“ a klik vybere kus / díl.
 11. **Připomínka 3** (mění 9): kóta konce dílu od vnějšího okraje sestavy, k hranám kusů jen přichycení
    úchopu; v půdorysu kóty u desky dílu.
+12. **Nástroj Kóta sestavy** (`assembly.dims`, volitelné, bez SCHEMA): 2 body v půdorysu / čele + klik usadí
+   čáru; bod drží odkaz na hranu dílu, na kterém leží (konec dílu má přednost). Přepsané číslo posune konec
+   společného dílu (`assembly.setDimValue`); bez živého náhledu (jen body).
 
 ## A5c – společné díly sestavy (schváleno 2026-12-19, v main, ukázka `?ukazka=spolecne-dily`)
 

@@ -4,6 +4,7 @@
 import { assemblyView, type AssemblyView, type FurnitureAssembly, type Id } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { assemblyPick, openAssemblyPiece, setAssemblyPick } from '../../session/assembly-editor.ts';
+import { asmDimClick, asmDimToolOn, pickAsmDim } from '../../session/assembly-dim-tool.ts';
 import type { Session } from '../../session/session.ts';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
 import { FrontDims, FrontTags, PlanDims } from './assembly-dims.tsx';
@@ -16,6 +17,7 @@ import {
   viewRect,
   type AssemblyViewKind,
 } from './assembly-pics.tsx';
+import { UserDimLines, UserDimValues, dimView, snapDimPoint } from './assembly-user-dims.tsx';
 import { TempDimValues } from './shared-temp-dims.tsx';
 import { useDragEvents, type Mm } from './shared-end-drag.ts';
 import { StageGrips, Trackers, gripDrag, stageGrips, type Drag, type Grips } from './stage-grips.tsx';
@@ -84,6 +86,7 @@ function hit(v: AssemblyView, kind: AssemblyViewKind, cut: number | null, x: num
 /** Kresba velkého pohledu: obrys podlahy, kus, kóty, štítky, úchopy a náhled tahu. */
 function StagePic(p: {
   s: Session;
+  a: FurnitureAssembly;
   v: AssemblyView;
   kind: AssemblyViewKind;
   at: Place;
@@ -102,6 +105,7 @@ function StagePic(p: {
       {kind === 'front' && <FrontTags v={v} at={at} sel={sel} />}
       {kind === 'front' && <FrontDims v={v} at={at} />}
       {kind === 'plan' && <PlanDims v={v} at={at} />}
+      <UserDimLines s={p.s} a={p.a} kind={kind} at={at} />
       <StageGrips at={at} g={p.g} drag={p.drag} />
     </svg>
   );
@@ -133,6 +137,9 @@ export function AssemblyStage(p: { s: Session; a: FurnitureAssembly; kind: Assem
     const m = toMm(e);
     // Zvednutý úchop (klik bez tahu): druhý klik dokončí puštění tlačítka v tahu, ne výběr.
     if (drag || !m || !at || e.button !== 0) return;
+    const view = dimView(kind);
+    if (asmDimToolOn(a.id)) return view && asmDimClick(s, a.id, view, snapDimPoint(v, kind, m, at));
+    pickAsmDim(s, a.id, null);
     const d = sel && gripDrag({ s, sel, at, m, g, e, end: () => setDrag(null) });
     if (!d) return setAssemblyPick(s, a.id, pieceAt(m));
     e.preventDefault();
@@ -145,11 +152,12 @@ export function AssemblyStage(p: { s: Session; a: FurnitureAssembly; kind: Assem
   return (
     <div class="asm-stage" ref={ref} data-testid={`asm-stage-${kind}`} onPointerDown={down} onDblClick={dbl}>
       {box && at && (
-        <StagePic s={s} v={v} kind={kind} at={at} box={box} sel={sel} cut={cut} g={g} drag={drag} />
+        <StagePic s={s} a={a} v={v} kind={kind} at={at} box={box} sel={sel} cut={cut} g={g} drag={drag} />
       )}
       {at && sel && g.tdims && (
         <TempDimValues s={s} id={sel} dims={g.tdims.dims} at={at} box={g.tdims.box} scale={scale} />
       )}
+      {at && <UserDimValues s={s} a={a} kind={kind} at={at} scale={scale} />}
       {at && <Trackers drag={drag} at={at} y={g.gripY} scale={scale} />}
     </div>
   );

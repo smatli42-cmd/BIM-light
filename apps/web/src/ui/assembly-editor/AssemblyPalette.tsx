@@ -8,6 +8,7 @@ import {
   type FurnitureAssembly,
 } from '@bim-light/core';
 import { addingTo, startAdding, stopAdding } from '../../session/assembly-add.ts';
+import { asmDimToolOn, toggleAsmDimTool } from '../../session/assembly-dim-tool.ts';
 import { setAssemblyPick } from '../../session/assembly-editor.ts';
 import type { Session } from '../../session/session.ts';
 import { GroupPalette, type PalEntry } from '../palette/GroupPalette.tsx';
@@ -34,6 +35,7 @@ const GROUPS: readonly PalGroup[] = [
 
 function tools(s: Session, a: FurnitureAssembly): Map<string, PalEntry> {
   const adding = addingTo(s) === a.id;
+  const dimOn = asmDimToolOn(a.id);
   const add = (kind: (typeof SHARED_PART_KINDS)[number]) => {
     const before = new Set(assemblyPickIds(s.model, a));
     if (!s.run('assembly.addSharedPart', { assemblyId: a.id, kind }).ok) return;
@@ -48,8 +50,8 @@ function tools(s: Session, a: FurnitureAssembly): Map<string, PalEntry> {
         icon: 'select',
         key: 'Esc',
         hint: 'Klik vybere kus nebo společný díl, dvojklik kus otevře',
-        pressed: !adding,
-        run: () => (stopAdding(s), setAssemblyPick(s, a.id, null)),
+        pressed: !adding && !dimOn,
+        run: () => (stopAdding(s), dimOn && toggleAsmDimTool(s, a.id), setAssemblyPick(s, a.id, null)),
       },
     ],
     [
@@ -58,7 +60,7 @@ function tools(s: Session, a: FurnitureAssembly): Map<string, PalEntry> {
         icon: 'addPiece',
         hint: 'Klikej v půdorysu nebo ve 3D na atypy, které přidat; Esc ukončí',
         pressed: adding,
-        run: () => (adding ? stopAdding(s) : startAdding(s, a.id)),
+        run: () => (adding ? stopAdding(s) : (dimOn && toggleAsmDimTool(s, a.id), startAdding(s, a.id))),
       },
     ],
     ['asm-shared', { icon: 'sharedPart', hint: 'Díl přes víc kusů: sokl, krycí deska, bok…', run: () => {} }],
@@ -70,9 +72,9 @@ function tools(s: Session, a: FurnitureAssembly): Map<string, PalEntry> {
       'asm-dim',
       {
         icon: 'dimension',
-        disabled: true,
-        hint: 'Kóty sestavy jsou zatím automatické (celková délka, šířky kusů, výšky); vlastní kóta v další etapě',
-        run: () => {},
+        hint: 'V půdorysu nebo čele klik na hranu, klik na druhou, třetí klik usadí kótu; číslo kóty k dílu posune díl',
+        pressed: dimOn,
+        run: () => (stopAdding(s), toggleAsmDimTool(s, a.id)),
       },
     ],
   ]);

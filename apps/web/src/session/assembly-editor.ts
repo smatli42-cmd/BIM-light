@@ -2,6 +2,7 @@
 // jsou čelo, řez kusem, půdorys a 3D všech kusů i společných dílů. Dvojklik na kus otevře jeho editor ve stejné
 // záložce („Sestava A05 › A05.2“, tlačítko „← Sestava A05“ vrátí celou sestavu). Okno drží jen odkazy.
 import { assemblyOfMember, assemblyPickIds, type FurnitureAssembly, type Id } from '@bim-light/core';
+import { asmDimHint } from './assembly-dim-tool.ts';
 import type { Session } from './session.ts';
 import { currentTab, showPlanTab } from './tabs.ts';
 import { is3DFocused } from '../view3d/state.ts';
@@ -77,6 +78,8 @@ export function setEndLive(s: Session, v: EndLive | null): void {
 
 /** Nápověda spodní lišty v editoru sestavy podle výběru (stavy s1–s3 makety A5d). */
 export function assemblyHint(s: Session, a: FurnitureAssembly): string {
+  const dim = asmDimHint(a.id);
+  if (dim) return dim;
   if (endDragging) return 'Táhni konec dílu. Číslo + Enter zadá odsazení, Tab přepne pole, Esc zruší.';
   const id = assemblyPick(a.id);
   const c = id ? s.model.cabinets?.[id] : null;
