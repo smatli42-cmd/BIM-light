@@ -62,13 +62,21 @@ kóty spolu s kótovanými prvky, 2D kresbu i celé skupiny (nová instance na c
 
 Vyzkoušej to na scéně [Vložení na jiné podlaží](ukazka:schranka-podlazi).
 
-## Úrovně v řezu
+## Úrovně v řezu a pohledu
 
-V řezu a pohledu je každé podlaží čárkovaná čára s praporkem a textem „2.NP +3,000“ vlevo.
+V řezu a pohledu je každé podlaží **modrá** čárkovaná čára přes celou kresbu (vzor Revit *Levels*). Na obou
+koncích má šipku s odkazovou čarou a nad ní název a výšku („2.NP / +3,000“). Je to **pomocná značka jen na
+obrazovce** – na výkres, do PDF ani do tisku nejde. Výšku, kterou chceš mít na výkrese, si okótuj výškovou
+kótou.
 
-- **Tažení** čáry za praporek (vlevo mimo budovu) posune úroveň podlaží po 10 mm. Podlaží nad ním
-  se posunou s ním, podlaží pod ním změní výšku.
-- **Dvojklik** na praporek podlaží přejmenuje.
+- **Šipku na konci** táhni do strany: konec čáry jde s ní, každý konec zvlášť a jen v tomto pohledu.
+- **Název** táhni nahoru / dolů: posune úroveň podlaží po 10 mm. Podlaží nad ním se posunou s ním, podlaží
+  pod ním změní výšku.
+- **Klik na výšku** ji dá přepsat v mm nad ±0,000, **dvojklik na název** podlaží přejmenuje.
+- Vypnutá položka grafiky *Úrovně podlaží v řezu* značky skryje. AI dělá totéž příkazy `storey.update`
+  a `section.setStoreyLevelExtent`, úrovně čte dotazem `section.storeyLevels`.
+
+Vyzkoušej to na scéně [Úrovně podlaží v pohledech a řezech](ukazka:urovne).
 
 ## Trasování
 
