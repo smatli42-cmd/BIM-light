@@ -34,7 +34,7 @@ createDrawingViews`, dotaz `assembly.list`; scénář `ai/scenario-atyp-a5.test.
 
 Pokyn uživatele 2026-12-19: „nechtěl jsem jenom krycí desku, ale ty společné díly mohou být různé“. Akceptační
 list schválen 2026-12-19 (krycí deska, sokl, krycí bok, záda, lišta, čalouněná lavice, od–do, info box s ×,
-Přidat kus, Přidat do sestavy). SCHEMA 129.
+Přidat kus, Přidat do sestavy). SCHEMA 130.
 
 ### A5c – Rozhodl Code (k potvrzení)
 1. Společný díl = atyp s vazbou `shared` na sestavu (druh, plocha, řada, od–do, odsazení, parametry); poloha
