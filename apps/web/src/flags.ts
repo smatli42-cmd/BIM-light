@@ -34,7 +34,8 @@ export const FLAGS: readonly FeatureFlag[] = [
   },
   {
     name: 'spolecne-dily',
-    description: 'sestavy A5c: společné díly (sokl, krycí deska, bok, záda, lišta, čalounění), přidat kus myší',
+    description:
+      'sestavy A5c: společné díly (sokl, krycí deska, bok, záda, lišta, čalounění), přidat kus myší',
     owner: 'nabytek',
     until: '2027-01-31',
   },
