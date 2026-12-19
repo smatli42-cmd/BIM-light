@@ -18,7 +18,7 @@ Návrh: `docs/navrh-jednotny-predmet.md`. Navazuje P2b vlastní šablony (`docs/
 | J1 | uložení jako data (`Item.mount`, `followMounts`, `faceFrame`) | **schváleno 2026-12-18**, zapnuto natrvalo |
 | J2 | výřez z modelu (role dílu výřez, dřez a varná deska) | **schváleno 2026-12-18**, v `main` 2026-12-19 |
 | J3 | doplňky stolu jako předměty | **schváleno 2026-12-19** se zbytkem náhledu `nahledy/predmet-j2`, v `main` |
-| J4 | funkce jako data (IFC, výkaz, elektro značka) | náhled `nahledy/predmet-j4` (SCHEMA 134; A5b má na náhledu také 134 – kdo se slučuje druhý, přečísluje), čeká na schválení |
+| J4 | funkce jako data (IFC, výkaz, elektro značka) | **schváleno 2026-12-20**, v `main` (SCHEMA 134) |
 | J5 | úchytky z modelu | – |
 | J6 | do P2b PS2 (funkce, povolená uložení, díl výřez, svislý líc) | **schváleno 2026-12-19** s PS2, v `main` |
 | J7, J8 | kování na dílci; značky po pohledech, štafáž, zařizovací předměty | – |
@@ -295,7 +295,7 @@ Výchozí commit `edf96099`. Návrh: kap. 3.3, J4. Ukázka `?ukazka=predmet-funk
    kusu); přístroje v nábytku jdou ve stylu Elektro odfiltrovat; AI totéž (`display.setItems`,
    `electro.legend { withoutFurniture }`).
 
-## Rozhodl Code – J4 (body 1–7 schváleny 2026-12-19, 8–14 k potvrzení)
+## Rozhodl Code – J4 (body 1–7 schváleny 2026-12-19; J4 schváleno 2026-12-20; body 8–14 potvrzeno jako základ, elektro upřesní uživatel později)
 
 1.–7. viz akceptační list v poznámkách koordinátora: tabulka funkcí v `item/functions.ts`; `ItemType.function`
    místo `kind`, `ifcClass?`, `electroTypeId?`, SCHEMA 134 (hlídač pustí jen +1 proti main) bez migrace; zdroj výkazu `electro-legend` (sloupec
