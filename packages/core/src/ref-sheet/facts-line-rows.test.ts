@@ -80,11 +80,7 @@ describe(`${P}: findLineRows`, () => {
       ),
     ).toEqual([]);
     const zig = Array.from({ length: 8 }, (_, i) => line(i * 4, 0, i * 4, 20));
-    const rows = findLineRows(
-      [...zig, { ...(zig[0] as RefItem), a: { x: 0, y: 0 }, b: { x: 0, y: 20 } }],
-      1,
-      0.05,
-    );
+    const rows = findLineRows([...zig, { ...line(0, 0, 0, 20), id: (zig[0] as RefItem).id }], 1, 0.05);
     expect(new Set(rows[0]?.ids).size).toBe(rows[0]?.ids.length);
   });
 });

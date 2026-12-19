@@ -77,4 +77,17 @@ describe(`${P}: srovnání a výpis pdf_compare`, () => {
     expect(r.missingMore).toBe(4);
     expect(r.outside).toBe(30);
   });
+  it(`${P} PM5-11: 300 stejných lamel – kandidáti posunu se sloučí, porovnání nezamrzne`, () => {
+    // Kontrola rozdílu: každá lamela výkresu byla kandidátem pro 3 největší díly = 900 plných párování.
+    const many = Array.from({ length: 300 }, (_, i) => [i * 40, 0, i * 40 + 20, 600]);
+    const t0 = Date.now();
+    const r = compareOutlines(
+      many.map((s, i) => part(`lamela ${i + 1}`, s)),
+      many.map((s, i) => outline(i + 1, s)),
+      { view: 'front' },
+    );
+    expect(Date.now() - t0).toBeLessThan(1500);
+    expect(r.shift).toEqual([0, 0]);
+    expect(r.match).toBe(true);
+  });
 });

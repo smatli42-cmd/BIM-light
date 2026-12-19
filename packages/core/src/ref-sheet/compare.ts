@@ -75,7 +75,10 @@ const area = (s: CmpShape) => w(s.box) * h(s.box);
 type Shift = [number, number];
 const centreShift = (m: RefRect, d: RefRect): Shift => [cx(m) - cx(d), cy(m) - cy(d)];
 
-/** Kandidáti posunu: 3 největší díly modelu na obrysy výkresu podobné velikosti; jinak největší na největší. */
+/**
+ * Kandidáti posunu: 3 největší díly modelu na obrysy výkresu podobné velikosti; jinak největší na největší.
+ * Stejné posuny se sloučí; je-li jich víc než 5, plně se zkusí jen 5 nejlepších z rychlého předvýběru.
+ */
 function candidates(model: readonly CmpShape[], drawing: readonly CmpShape[]): Shift[] {
   const big = (xs: readonly CmpShape[]) => [...xs].sort((a, b) => area(b) - area(a));
   const top = big(model).slice(0, 3);
@@ -83,7 +86,26 @@ function candidates(model: readonly CmpShape[], drawing: readonly CmpShape[]): S
     drawing.flatMap((d) => (sameSize(m.box, d.box) ? [centreShift(m.box, d.box)] : [])),
   );
   const [bm, bd] = [big(model)[0], big(drawing)[0]];
-  return out.length || !bm || !bd ? out : [centreShift(bm.box, bd.box)];
+  if (!out.length) return !bm || !bd ? [] : [centreShift(bm.box, bd.box)];
+  const uniq = [...new Map(out.map((s) => [s.map(Math.round).join(), s])).values()];
+  return uniq.length <= FULL_TRIES ? uniq : preselect(model, drawing, uniq);
+}
+
+const FULL_TRIES = 5;
+const GRID = 10;
+const cell = (x: number, y: number) => `${Math.round(x / GRID)},${Math.round(y / GRID)}`;
+
+/** Rychlý předvýběr: plocha modelu, jehož střed po posunu padne na střed obrysu výkresu (mřížka 10 mm). */
+function preselect(model: readonly CmpShape[], drawing: readonly CmpShape[], shifts: Shift[]): Shift[] {
+  const at = new Map<string, number>();
+  for (const m of model)
+    at.set(cell(cx(m.box), cy(m.box)), (at.get(cell(cx(m.box), cy(m.box))) ?? 0) + area(m));
+  const quick = (s: Shift) => {
+    const keys = new Set(drawing.map((d) => cell(cx(d.box) + s[0], cy(d.box) + s[1])));
+    return [...keys].reduce((t, k) => t + (at.get(k) ?? 0), 0);
+  };
+  const ranked = shifts.map((s) => ({ s, q: quick(s) })).sort((a, b) => b.q - a.q);
+  return ranked.slice(0, FULL_TRIES).map((r) => r.s);
 }
 
 /** Páry po posunu a jejich váha: plocha dílu modelu / (1 + zbytková odchylka středů v mm). */
