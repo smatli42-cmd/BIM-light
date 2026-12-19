@@ -1,0 +1,181 @@
+// Panel editoru sestavy podle schválené makety A5d: název sestavy, skupina Kusy a skupina Společné díly (řádek
+// s × = vyjmout / smazat, pod ním + Přidat kus / + Společný díl ▾), pod nimi detail výběru: nic = nápověda, kus =
+// rozměry a „Otevřít kus“, společný díl = jeho vlastnosti (stejná pole jako v info boxu). Vše příkazy assembly.*.
+import { memberMarks, sharedParts, type Cabinet, type FurnitureAssembly, type Id } from '@bim-light/core';
+import type { ComponentChildren } from 'preact';
+import { assemblyPick, openAssemblyPiece, setAssemblyPick } from '../../session/assembly-editor.ts';
+import type { Session } from '../../session/session.ts';
+import { AssemblyAddButtons } from '../assembly/AssemblyParts.tsx';
+import { SharedPartInfo } from '../assembly/SharedPartInfo.tsx';
+import { Txt } from '../cabinet/fields.tsx';
+import { Chevron } from '../cabinet-panel/fields.tsx';
+import { groupSummary } from '../cabinet-panel/summary.ts';
+import { Icon } from '../icons/Icon.tsx';
+import type { IconName } from '../icons/paths.ts';
+
+const plural = (n: number, one: string, few: string, many: string) =>
+  `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
+
+function Group(p: {
+  k: string;
+  icon: IconName;
+  name: string;
+  sum: string;
+  open: boolean;
+  children: ComponentChildren;
+}) {
+  return (
+    <section class={p.open ? 'open' : ''} data-testid={`asm-group-${p.k}`}>
+      <div class="cp-gh asm-gh" aria-expanded={p.open}>
+        <span class="asm-gi">
+          <Icon name={p.icon} size={24} />
+        </span>
+        <span class="cp-gt">
+          <b>{p.name}</b>
+          <small>{p.sum}</small>
+        </span>
+        <Chevron />
+      </div>
+      {p.open && <div class="cp-gb asm-gb">{p.children}</div>}
+    </section>
+  );
+}
+
+function Row(p: { s: Session; a: FurnitureAssembly; c: Cabinet; mark: string; shared: boolean }) {
+  const { s, a, c } = p;
+  const on = assemblyPick(a.id) === c.id;
+  const drop = () =>
+    p.shared
+      ? s.run('assembly.removeSharedPart', { ids: [c.id] })
+      : s.run('assembly.removeMember', { assemblyId: a.id, memberIds: [c.id] });
+  return (
+    <li class={`ib-row asm-row${on ? ' active' : ''}`}>
+      <button
+        data-testid={`asm-row-${p.mark}`}
+        onClick={() => setAssemblyPick(s, a.id, on ? null : c.id)}
+        onDblClick={() => !p.shared && openAssemblyPiece(s, c.id)}
+      >
+        <b>{p.mark}</b> {c.name}
+      </button>
+      <button
+        class="ib-x"
+        data-testid={`asm-x-${p.mark}`}
+        title={p.shared ? 'Smazat společný díl' : 'Vyjmout ze sestavy'}
+        onClick={drop}
+      >
+        ×
+      </button>
+    </li>
+  );
+}
+
+function PieceDetail({ s, c }: { s: Session; c: Cabinet }) {
+  const sum = (g: 'rozmery' | 'sokl' | 'cela') => groupSummary(s.model, c, g);
+  return (
+    <div class="asm-det" data-testid="asm-detail-piece">
+      <div class="asm-det-h">
+        <b>
+          {c.mark} {c.name}
+        </b>
+      </div>
+      <dl>
+        <dt>Rozměry</dt>
+        <dd>{sum('rozmery')} mm</dd>
+        <dt>Sokl</dt>
+        <dd>{sum('sokl')}</dd>
+        <dt>Čela</dt>
+        <dd>{sum('cela')}</dd>
+      </dl>
+      <button
+        class="btn btn-sm btn-primary"
+        data-testid="asm-open-piece"
+        onClick={() => openAssemblyPiece(s, c.id)}
+      >
+        <Icon name="cabinet" size={16} />
+        Otevřít kus
+      </button>
+    </div>
+  );
+}
+
+function Detail({ s, a, id }: { s: Session; a: FurnitureAssembly; id: Id | null }) {
+  const c = id ? s.model.cabinets?.[id] : null;
+  if (!c)
+    return (
+      <div class="asm-det" data-testid="asm-detail-none">
+        <p>Klik vybere kus nebo společný díl, dvojklik kus otevře v editoru kusu.</p>
+      </div>
+    );
+  if (c.shared?.assemblyId === a.id)
+    return (
+      <div class="asm-det asm-det-shared" data-testid="asm-detail-shared">
+        <SharedPartInfo s={s} c={c} b={c.shared} />
+      </div>
+    );
+  return <PieceDetail s={s} c={c} />;
+}
+
+/** Označení a název sestavy (název jde přepsat). */
+function PanelHead({ s, a }: { s: Session; a: FurnitureAssembly }) {
+  return (
+    <>
+      <header class="cp-ph">
+        <h4 data-testid="asm-title">{`${a.mark} ${a.name}`}</h4>
+      </header>
+      <div class="asm-name">
+        <Txt
+          label="Název"
+          testid="asm-name"
+          value={a.name}
+          on={(name) => s.run('assembly.setName', { assemblyId: a.id, name })}
+        />
+      </div>
+    </>
+  );
+}
+
+export function AssemblyPanel({ s, a }: { s: Session; a: FurnitureAssembly }) {
+  const marks = memberMarks(s.model, a);
+  const members = [...marks.entries()].sort((p, q) => p[1].localeCompare(q[1], 'cs', { numeric: true }));
+  const shared = sharedParts(s.model, a.id);
+  const pick = assemblyPick(a.id);
+  const pickShared = !!pick && shared.some((c) => c.id === pick);
+  const pickPiece = !!pick && marks.has(pick);
+  return (
+    <div class="cp asm-panel" data-testid="assembly-panel">
+      <PanelHead s={s} a={a} />
+      <div class="cp-acc">
+        <Group
+          k="pieces"
+          icon="pieces"
+          name="Kusy"
+          sum={plural(members.length, 'kus', 'kusy', 'kusů')}
+          open={!pickShared}
+        >
+          <ul class="ib-list">
+            {members.map(([id, mark]) => {
+              const c = s.model.cabinets[id];
+              return c && <Row key={id} s={s} a={a} c={c} mark={mark} shared={false} />;
+            })}
+          </ul>
+          <AssemblyAddButtons s={s} a={a} only="piece" />
+        </Group>
+        <Group
+          k="shared"
+          icon="sharedG"
+          name="Společné díly"
+          sum={plural(shared.length, 'díl', 'díly', 'dílů')}
+          open={!pickPiece}
+        >
+          <ul class="ib-list">
+            {shared.map((c) => (
+              <Row key={c.id} s={s} a={a} c={c} mark={c.mark} shared />
+            ))}
+          </ul>
+          <AssemblyAddButtons s={s} a={a} only="shared" />
+        </Group>
+      </div>
+      <Detail s={s} a={a} id={pick} />
+    </div>
+  );
+}

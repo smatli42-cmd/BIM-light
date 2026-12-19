@@ -1,0 +1,184 @@
+/* Editor celé sestavy (A5d, přepínač editor-sestavy) podle schválené makety: vybraný kus, štítky kusů, úchopy
+   konců společného dílu, přichycení, dočasná kóta, duch původního konce a okénko s čísly tahu. */
+.asm-stage {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+.asm-pic {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.cp-dr .d-selp {
+  stroke: var(--accent);
+  stroke-width: 2;
+  fill: color-mix(in srgb, var(--accent) 13%, transparent);
+}
+.cp-dr .d-hidf {
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+  fill: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.cp-dr .d-tagb {
+  fill: var(--surface-2);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  cursor: pointer;
+}
+.cp-dr .d-tagb.on {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.cp-dr .d-tagt {
+  fill: var(--ink);
+  stroke: none;
+  font-weight: 600;
+  font-size: 11px;
+  pointer-events: none;
+}
+.cp-dr .d-tagt.on {
+  fill: var(--accent-ink, #fff);
+}
+.cp-dr .d-tagt.up {
+  fill: var(--ds);
+  font-weight: 400;
+}
+.cp-dr .d-grip {
+  fill: var(--paper);
+  stroke: var(--aux);
+  stroke-width: 1.5;
+  cursor: ew-resize;
+}
+.cp-dr .d-grip.on {
+  fill: var(--aux);
+}
+.cp-dr .d-snap {
+  fill: none;
+  stroke: var(--aux);
+  stroke-width: 1.5;
+}
+.cp-dr .d-snapt {
+  fill: var(--aux);
+  stroke: none;
+  font-size: 12px;
+}
+.cp-dr .d-tdim {
+  stroke: var(--aux);
+  stroke-width: 1;
+}
+.cp-dr .d-tdt {
+  fill: var(--aux);
+  stroke: none;
+  font-weight: 700;
+  font-size: 12.5px;
+  text-anchor: middle;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+.cp-dr .d-ghost {
+  stroke: var(--aux);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.asm-tracker {
+  position: absolute;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r, 11px);
+  box-shadow: var(--shadow);
+  font-size: var(--fs-sm);
+  pointer-events: none;
+}
+.asm-tracker .field {
+  display: flex;
+  justify-content: space-between;
+  gap: 19px;
+  color: var(--muted);
+}
+.asm-tracker .field b {
+  color: var(--ink);
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-weight: 600;
+}
+.asm-tracker .field.on,
+.asm-tracker .field.on b {
+  color: var(--accent);
+  font-weight: 700;
+}
+.asm-tracker .field.on b {
+  border-bottom: 1.5px solid var(--accent);
+  padding: 0 3px;
+}
+.asm-tracker .field.err {
+  color: var(--danger, #c0392b);
+}
+.asm-cutpick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.asm-cutpick select {
+  font-weight: 700;
+}
+/* Panel sestavy: řádky kusů a dílů (značka tučně, název, ×). */
+.asm-gi {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 8px;
+  border-radius: var(--r-sm, 7px);
+  cursor: pointer;
+}
+.asm-gi:hover {
+  background: var(--hover);
+}
+.asm-gi.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.asm-gi > span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.asm-det {
+  padding: 8px 10px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.asm-det-h {
+  font-weight: 700;
+  color: var(--ink);
+}
+.asm-name {
+  margin: 4px 10px 8px;
+}
+
+/* Náhled prodloužení / zkrácení dílu během tahu konce (Rozhodl Code A5d-4: příkaz až po puštění). */
+.cp-dr .d-prev {
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-opacity: 0.55;
+}
+/* Řádky seznamu kusů a dílů na jednom řádku zleva jako v maketě („A08.1 Skříňka pod dřez“). */
+.asm-row > button:first-child {
+  justify-content: flex-start;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1;
+}
+.asm-row > button:first-child b {
+  margin-right: 6px;
+}

@@ -12,6 +12,8 @@ import '../../styles/editor-head.css';
 
 export interface EditorHeadProps {
   icon?: IconName;
+  /** Prvek před názvem (tlačítko „← Sestava A05“ u kusu otevřeného ze sestavy). */
+  lead?: ComponentChildren;
   title: ComponentChildren;
   titleTestid?: string | undefined;
   /** Krátký vedlejší text za názvem (šedě). */
@@ -34,6 +36,7 @@ export function EditorHead(p: EditorHeadProps) {
   return (
     <div class="edh" data-testid="editor-head" onMouseDown={p.onMouseDown}>
       <span class="edh-title">
+        {p.lead}
         {p.icon && <Icon name={p.icon} size={16} />}
         <strong data-testid={p.titleTestid}>{p.title}</strong>
         {p.note && <span class="edh-note">{p.note}</span>}

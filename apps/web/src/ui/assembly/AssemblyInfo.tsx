@@ -8,6 +8,8 @@ import {
   type Cabinet,
   type FurnitureAssembly,
 } from '@bim-light/core';
+import { flag } from '../../flags.ts';
+import { openAssemblyEditor } from '../../session/assembly-editor.ts';
 import { selectIds } from '../../session/groups.ts';
 import { openSection } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
@@ -15,16 +17,9 @@ import { Txt } from '../cabinet/fields.tsx';
 import { MenuButton } from './MenuButton.tsx';
 import { AssemblyAddButtons, AssemblyPartList } from './AssemblyParts.tsx';
 
-/** Celá vybraná sestava (členové + společné díly, nic jiného); jinak null. */
-export function selectedAssembly(s: Session): FurnitureAssembly | null {
-  const ids = s.selection.ids();
-  const first = ids.flatMap((id) => assemblyOfMember(s.model, id) ?? [])[0];
-  if (!first) return null;
-  const whole = assemblyPickIds(s.model, first);
-  return whole.length === ids.length && whole.every((id) => ids.includes(id)) ? first : null;
-}
+export { selectedAssembly } from '../../session/assembly-editor.ts';
 
-function openDrawing(s: Session, a: FurnitureAssembly) {
+export function openDrawing(s: Session, a: FurnitureAssembly) {
   const r = s.run('assembly.createDrawingViews', { assemblyId: a.id });
   const id = s.model.furnitureAssemblies[a.id]?.drawing?.frontId;
   if (r.ok && id) {
@@ -47,6 +42,15 @@ export function AssemblyInfo({ s, a }: { s: Session; a: FurnitureAssembly }) {
       />
       <AssemblyPartList s={s} a={a} />
       <AssemblyAddButtons s={s} a={a} />
+      {flag('editor-sestavy') && (
+        <button
+          data-testid="assembly-editor-open"
+          title="Editor celé sestavy (i dvojklik na sestavu)"
+          onClick={() => openAssemblyEditor(s, a.id)}
+        >
+          Upravit sestavu
+        </button>
+      )}
       <button data-testid="assembly-drawing" onClick={() => openDrawing(s, a)}>
         Výkres atypu sestavy
       </button>

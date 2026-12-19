@@ -1,0 +1,97 @@
+// Editor celé sestavy nábytku v pracovním okně (A5d, přepínač editor-sestavy): záložka „Sestava A05“, ve které
+// jsou čelo, řez kusem, půdorys a 3D všech kusů i společných dílů. Dvojklik na kus otevře jeho editor ve stejné
+// záložce („Sestava A05 › A05.2“, tlačítko „← Sestava A05“ vrátí celou sestavu). Okno drží jen odkazy.
+import { assemblyOfMember, assemblyPickIds, type FurnitureAssembly, type Id } from '@bim-light/core';
+import type { Session } from './session.ts';
+import { currentTab, showPlanTab } from './tabs.ts';
+import { is3DFocused } from '../view3d/state.ts';
+import { leave3D } from './windows.ts';
+
+/** Kus nebo společný díl vybraný v editoru sestavy (podle sestavy; null = nic). */
+const picked = new Map<Id, Id | null>();
+
+export const assemblyPick = (aId: Id): Id | null => picked.get(aId) ?? null;
+
+/** Celá vybraná sestava (členové + společné díly, nic jiného); jinak null. */
+export function selectedAssembly(s: Session): FurnitureAssembly | null {
+  const ids = s.selection.ids();
+  const first = ids.flatMap((id) => assemblyOfMember(s.model, id) ?? [])[0];
+  if (!first) return null;
+  const whole = assemblyPickIds(s.model, first);
+  return whole.length === ids.length && whole.every((id) => ids.includes(id)) ? first : null;
+}
+
+/** Vybere kus / společný díl v editoru sestavy (výběr v modelu zůstane celá sestava – vlastnosti sestavy). */
+export function setAssemblyPick(s: Session, aId: Id, id: Id | null) {
+  picked.set(aId, id);
+  s.changed();
+}
+
+/** Otevře editor sestavy v okně, ve kterém se pracuje. */
+export function openAssemblyEditor(s: Session, id: Id) {
+  const a = s.model.furnitureAssemblies[id];
+  if (!a) return;
+  leave3D(s, s.viewId);
+  s.menu = null;
+  s.selection.only('cabinetIds', assemblyPickIds(s.model, a));
+  showPlanTab(s, s.active, { kind: 'assembly', id });
+}
+
+/** Sestava, jejíž editor okno ukazuje (i s otevřeným kusem); smazaná sestava = zase půdorys. */
+export function windowAssembly(s: Session, index: number): FurnitureAssembly | null {
+  const w = s.windows[index];
+  const t = w && currentTab(s, w);
+  return (t?.kind === 'assembly' && s.model.furnitureAssemblies[t.id]) || null;
+}
+
+/** Sestava v aktivním okně bez otevřeného kusu (mění se podle ní paleta, info box a spodní lišta); jinak null. */
+export function editedAssembly(s: Session): FurnitureAssembly | null {
+  const w = s.windows[s.active];
+  return w && !w.cabinetEditorId && !is3DFocused(s) ? windowAssembly(s, s.active) : null;
+}
+
+/** Právě se táhne konec společného dílu (nápověda spodní lišty, stav s3 makety). */
+let endDragging = false;
+export function setEndDragging(s: Session, on: boolean): void {
+  if (endDragging === on) return;
+  endDragging = on;
+  s.changed(); // spodní lišta přepne nápovědu i po puštění myši
+}
+
+/** Nápověda spodní lišty v editoru sestavy podle výběru (stavy s1–s3 makety A5d). */
+export function assemblyHint(s: Session, a: FurnitureAssembly): string {
+  if (endDragging) return 'Táhni konec dílu. Číslo + Enter zadá odsazení, Tab přepne pole, Esc zruší.';
+  const id = assemblyPick(a.id);
+  const c = id ? s.model.cabinets?.[id] : null;
+  if (!c) return 'Klik vybere kus nebo společný díl, dvojklik kus otevře.';
+  if (c.shared) return `Vybrán díl ${c.mark} – v půdorysu táhni úchop konce; Esc zruší výběr.`;
+  return `Vybrán kus ${c.mark} – dvojklik nebo „Otevřít kus“ otevře editor kusu; Esc zruší výběr.`;
+}
+
+/** Dvojklik na kus: jeho editor ve stejné záložce sestavy. */
+export function openAssemblyPiece(s: Session, cabId: Id) {
+  const w = s.windows[s.active];
+  if (!w || !s.model.cabinets?.[cabId]) return;
+  w.cabinetEditorId = cabId;
+  s.selection.only('cabinetIds', [cabId]);
+  s.changed();
+}
+
+/** „← Sestava A05“: zpět na celou sestavu. */
+export function backToAssembly(s: Session, index = s.active) {
+  const w = s.windows[index];
+  const a = windowAssembly(s, index);
+  if (!w || !a) return;
+  const was = w.cabinetEditorId;
+  w.cabinetEditorId = null;
+  if (was) picked.set(a.id, was);
+  s.selection.only('cabinetIds', assemblyPickIds(s.model, a));
+  s.changed();
+}
+
+/** Štítek záložky: „Sestava A05“, s otevřeným kusem „Sestava A05 › A05.2“. */
+export function assemblyTabLabel(s: Session, id: Id, cabId?: Id | null): string {
+  const a = s.model.furnitureAssemblies[id];
+  const c = cabId ? s.model.cabinets?.[cabId] : null;
+  return `Sestava ${a?.mark ?? ''}${c ? ` › ${c.mark}` : ''}`;
+}

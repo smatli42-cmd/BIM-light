@@ -5,7 +5,10 @@ import { pickedBoardsOf, pickedSpacesOf } from '../../session/cabinet-board.ts';
 import { pickedDimOf } from '../../session/cabinet-dim-tool.ts';
 import { pickedAutoDimsOf } from '../../session/cabinet-auto-dims.ts';
 import { remove } from './editor-actions.ts';
-import { escapeEditorTool } from '../../session/cabinet-tools.ts';
+import { editorToolOn, escapeEditorTool } from '../../session/cabinet-tools.ts';
+import { backToAssembly, windowAssembly } from '../../session/assembly-editor.ts';
+import { boardCutoutPlacing } from '../../session/board-cutout-place.ts';
+import { faceToolOf } from '../../session/cabinet-face-tool.ts';
 
 const hasPick = (id: string) =>
   !!pickedDimOf(id) ||
@@ -36,6 +39,20 @@ export function attachEditorKeys(canvas: HTMLCanvasElement, s: Session, id: stri
     e.preventDefault();
     s.changed();
   };
+  // A5d: kus otevřený ze sestavy – Esc bez výběru a bez nástroje vrátí celou sestavu (zachytí se dřív než
+  // Esc plátna, které výběr ruší, aby první Esc jen zrušil výběr).
+  const onBack = (e: KeyboardEvent) => {
+    if (e.key !== 'Escape' || isField(e.target) || !canvas.closest('[data-testid="window"]')) return;
+    if (hasPick(id) || editorToolOn(id) || boardCutoutPlacing(id) || faceToolOf(id)) return;
+    if (!windowAssembly(s, s.active)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    backToAssembly(s);
+  };
+  window.addEventListener('keydown', onBack, true);
   window.addEventListener('keydown', onKey);
-  return () => window.removeEventListener('keydown', onKey);
+  return () => {
+    window.removeEventListener('keydown', onBack, true);
+    window.removeEventListener('keydown', onKey);
+  };
 }

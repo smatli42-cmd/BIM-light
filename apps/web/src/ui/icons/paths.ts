@@ -38,6 +38,13 @@ const OWN_ICONS = {
   stair: ['M3 21h4v-4h4v-4h4V9h4V5h2', 'M3 21L21 5'],
   // Zábradlí: madlo nahoře, sloupky a svislé pruty výplně (vlastní kresba ve stylu palety).
   railing: ['M2 6h20', 'M3 6v15', 'M21 6v15', 'M2 21h20', 'M7.5 9v12', 'M12 9v12', 'M16.5 9v12'],
+  // Sestava nábytku (A5d, schválená maketa): kusy vedle sebe a sokl; přidat kus, společný díl, zpět.
+  assembly: ['M3 5h8v9H3zM13 5h8v9h-8zM3 16h18v4H3z'],
+  addPiece: ['M4 7h11v13H4zM9.5 7v13M19 2v6M16 5h6'],
+  sharedPart: ['M4 4h7v10H4zM13 4h7v10h-7zM3 17h18v3H3z'],
+  back: ['M10 6l-6 6 6 6M4 12h16'],
+  pieces: ['M3 5h8v14H3zM13 5h8v14h-8z'],
+  sharedG: ['M3 6h18v4H3zM3 14h18v4H3z'],
   // Skříň (nábytek N1): dvoukřídlá skříň na soklu, úchytky u středu.
   cabinet: ['M4 3h16v16H4z', 'M12 3v16', 'M5 19v2', 'M19 19v2', 'M10 10v2', 'M14 10v2'],
   // Předmět (volný nábytek P1): židle z boku – opěradlo, sedák, nohy.

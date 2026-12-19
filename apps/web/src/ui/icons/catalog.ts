@@ -218,6 +218,12 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   'chevron-down': ['panely', 'Sekce info boxu – otevřená'],
   'chevron-right': ['panely', 'Sekce info boxu – zavřená'],
   info: ['panely', 'Sekce info boxu – (i)'],
+  assembly: ['panely', 'Editor sestavy – záložka okna, Rozpustit sestavu (A5d)'],
+  addPiece: ['upravy', 'Editor sestavy – paleta Přidat kus (A5d)'],
+  sharedPart: ['upravy', 'Editor sestavy – paleta Společný díl (A5d)'],
+  back: ['panely', 'Editor kusu – zpět do sestavy (A5d)'],
+  pieces: ['panely', 'Editor sestavy – skupina Kusy (A5d)'],
+  sharedG: ['panely', 'Editor sestavy – skupina Společné díly (A5d)'],
   ...CAD_ICON_CATALOG,
   ...OSNAP_ICON_CATALOG,
 };

@@ -3,12 +3,13 @@
 // strana patří jen jemu (schválená maketa). Pracuje-li se vedle ve 3D okně, info box je vidět.
 import type { Session } from '../../session/session.ts';
 import { editedCabinet } from '../cabinet-editor/in-front.ts';
+import { editedAssembly } from '../../session/assembly-editor.ts';
 import { useSession } from '../use-session.ts';
 import { InfoBox } from './InfoBox.tsx';
 import { Splitter } from './Splitter.tsx';
 
 /** Editor skříně v aktivním okně nahrazuje info box svým panelem. */
-export const infoBoxHidden = (s: Session): boolean => !!editedCabinet(s);
+export const infoBoxHidden = (s: Session): boolean => !!editedCabinet(s) || !!editedAssembly(s);
 
 export function LeftPanel({ s }: { s: Session }) {
   useSession(s);

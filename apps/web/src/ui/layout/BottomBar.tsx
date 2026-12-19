@@ -15,6 +15,7 @@ import { MoreMenu, type MoreRow } from '../bottom/MoreMenu.tsx';
 import { useOverflow } from '../bottom/overflow.ts';
 import { EditorBar } from '../cabinet-editor/EditorBar.tsx';
 import { editedCabinet } from '../cabinet-editor/in-front.ts';
+import { assemblyHint, editedAssembly } from '../../session/assembly-editor.ts';
 import { PensDialog } from '../bottom/PensDialog.tsx';
 import { useCursor, useSession } from '../use-session.ts';
 import { cycleStatus } from '../../session/pick-cycle.ts';
@@ -65,7 +66,8 @@ function Status({ s }: { s: Session }) {
   const w = s.cursor.world;
   // Kandidát Tabu (pravidla-interakce: Výběr – Tab) má přednost před nápovědou nástroje; nad oknem výkresu
   // obkladu jeho nápověda (počátek spárořezu, zóny).
-  const hint = s.elevationEdit.status ?? cycleStatus(s) ?? s.tool.hint();
+  const asm = editedAssembly(s);
+  const hint = asm ? assemblyHint(s, asm) : (s.elevationEdit.status ?? cycleStatus(s) ?? s.tool.hint());
   return (
     <>
       <span class="hint" data-testid="hint" data-flex title={hint}>

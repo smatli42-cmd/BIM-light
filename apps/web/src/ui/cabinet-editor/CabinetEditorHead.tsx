@@ -7,6 +7,7 @@ import { useState } from 'preact/hooks';
 import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
+import { backToAssembly, windowAssembly } from '../../session/assembly-editor.ts';
 import { Button } from '../kit/Button.tsx';
 import { EditorHead } from '../kit/EditorHead.tsx';
 import { MenuItem, MenuSep } from '../kit/Menu.tsx';
@@ -65,6 +66,21 @@ function More(p: { s: Session; c: Cabinet; close: () => void; save: () => void; 
   );
 }
 
+/** „← Sestava A05“ u kusu otevřeného z editoru sestavy (A5d). */
+function BackButton({ s, index, mark }: { s: Session; index: number; mark: string }) {
+  return (
+    <Button
+      small
+      testid="cab-editor-back"
+      title="Zpět na celou sestavu (Esc bez výběru)"
+      onClick={() => backToAssembly(s, index)}
+    >
+      <Icon name="back" size={15} />
+      Sestava {mark}
+    </Button>
+  );
+}
+
 export function CabinetEditorHead(p: {
   s: Session;
   index: number;
@@ -77,9 +93,11 @@ export function CabinetEditorHead(p: {
 }) {
   const { s, index, c, suffix, view } = p;
   const [saving, setSaving] = useState(false);
+  const asm = windowAssembly(s, index);
   return (
     <>
       <EditorHead
+        lead={asm && <BackButton s={s} index={index} mark={asm.mark} />}
         {...(!view && { icon: 'cabinet' as const, note: 'Editor skříně' })}
         title={view ?? `${c.mark} ${c.name}`}
         titleTestid={`cab-editor-title${suffix}`}

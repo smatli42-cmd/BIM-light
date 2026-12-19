@@ -14,6 +14,8 @@ import {
   windowSheet,
 } from '../../session/section-windows.ts';
 import { CabinetEditorWindowView } from '../cabinet-editor/CabinetEditorWindowView.tsx';
+import { windowAssembly } from '../../session/assembly-editor.ts';
+import { AssemblyEditorWindowView } from '../assembly-editor/AssemblyEditorWindowView.tsx';
 import { SheetWindowView } from '../sheet/SheetWindowView.tsx';
 import { RoomElevationWindowView } from '../room-elevation/RoomElevationWindowView.tsx';
 import { ScheduleWindowView } from '../schedule/ScheduleWindowView.tsx';
@@ -39,6 +41,8 @@ export function ViewWindow(p: { s: Session; controller: Controller; index: numbe
   if (schedule) return <ScheduleWindowView s={p.s} index={p.index} scheduleId={schedule} cls={cls} />;
   const cab = windowCabinet(p.s, p.index);
   if (cab) return <CabinetEditorWindowView s={p.s} index={p.index} id={cab} cls={cls} />;
+  const asm = windowAssembly(p.s, p.index);
+  if (asm) return <AssemblyEditorWindowView s={p.s} index={p.index} id={asm.id} cls={cls} />;
   const re = windowRoomElevation(p.s, p.index);
   if (re) return <RoomElevationWindowView s={p.s} index={p.index} e={re} cls={cls} />;
   const sec = windowSection(p.s, p.index);

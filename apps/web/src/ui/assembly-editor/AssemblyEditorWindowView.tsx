@@ -1,0 +1,193 @@
+// Editor celé sestavy v pracovním okně (A5d, přepínač editor-sestavy) podle schválené makety: vlevo panel
+// sestavy (kusy, společné díly, detail výběru), záhlaví s názvem velkého pohledu, výběrem kusu pro řez, Výkresem
+// atypu sestavy a nabídkou Další, uprostřed velký pohled a vpravo tři malé (Čelo / Řez · kus / Půdorys / 3D) –
+// klik je prohodí. Dílce všech kusů a společné díly jako desky; změny jdou příkazy jako jinde.
+import type { FurnitureAssembly, Id } from '@bim-light/core';
+import { assemblyView, memberMarks } from '@bim-light/core';
+import { useRef, useState } from 'preact/hooks';
+import { assemblyPick, setAssemblyPick } from '../../session/assembly-editor.ts';
+import type { Session } from '../../session/session.ts';
+import { activate } from '../../session/windows.ts';
+import { openDrawing } from '../assembly/AssemblyInfo.tsx';
+import { openLegend, show3d } from '../cabinet-editor/head-actions.ts';
+import { Button } from '../kit/Button.tsx';
+import { EditorHead } from '../kit/EditorHead.tsx';
+import { MenuItem } from '../kit/Menu.tsx';
+import { Icon } from '../icons/Icon.tsx';
+import { Splitter } from '../layout/Splitter.tsx';
+import { Toasts } from '../Overlays.tsx';
+import { AxonPic } from './assembly-axon.tsx';
+import type { AssemblyViewKind } from './assembly-pics.tsx';
+import { AssemblyEditor3D } from './AssemblyEditor3D.tsx';
+import { AssemblyPanel } from './AssemblyPanel.tsx';
+import { AssemblyStage, ViewPic, cutOf, fitPlace } from './AssemblyStage.tsx';
+import { usePicBox } from './use-pic-box.ts';
+import '../../styles/cabinet-atyp.css';
+import '../../styles/cabinet-window.css';
+import '../../styles/assembly-editor.css';
+
+type Kind = AssemblyViewKind | '3d';
+const ALL: readonly Kind[] = ['front', 'section', 'plan', '3d'];
+const LABEL: Record<Kind, string> = { front: 'Čelo', section: 'Řez', plan: 'Půdorys', '3d': '3D' };
+
+/** Kus, kterým vede řez: vybraný kus, jinak první v řadě. */
+function cutPiece(s: Session, a: FurnitureAssembly): Id | null {
+  const sel = assemblyPick(a.id);
+  const cab = sel ? s.model.cabinets?.[sel] : undefined;
+  return cab && !cab.shared ? sel : (a.memberIds[0] ?? null);
+}
+
+function Thumb(p: { s: Session; a: FurnitureAssembly; kind: Kind; onSwap: () => void }) {
+  const { s, a, kind } = p;
+  const { ref, box } = usePicBox<HTMLSpanElement>();
+  const down = useRef<{ x: number; y: number } | null>(null);
+  const v = assemblyView(s.model, a);
+  const sel = assemblyPick(a.id);
+  const cut = kind === 'section' ? cutOf(v, sel) : null;
+  const at = box && kind !== '3d' ? fitPlace(v, kind, cut, box.w, box.h, false) : null;
+  const mark = memberMarks(s.model, a).get(cutPiece(s, a) ?? '');
+  const click = (e: MouseEvent) => {
+    const d = down.current;
+    if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) <= 4) p.onSwap();
+  };
+  return (
+    <button
+      type="button"
+      class="cab-thumb"
+      data-testid={`asm-small-${kind}`}
+      title={`${LABEL[kind]} do velkého okna`}
+      onPointerDown={(e) => (down.current = { x: e.clientX, y: e.clientY })}
+      onClick={click}
+    >
+      <span class="cab-thumb-name">
+        {LABEL[kind]}
+        {kind === 'section' && mark && (
+          <>
+            {' · '}
+            <b>{mark}</b>
+          </>
+        )}
+      </span>
+      <span class="cab-thumb-pic" ref={ref}>
+        {box && (
+          <svg class="cp-dr" viewBox={`0 0 ${box.w} ${box.h}`} aria-hidden="true">
+            {kind === '3d' ? (
+              <AxonPic v={v} w={box.w} h={box.h} sel={sel} />
+            ) : (
+              at && <ViewPic s={s} v={v} kind={kind} at={at} sel={sel} main={false} cut={cut} />
+            )}
+          </svg>
+        )}
+      </span>
+    </button>
+  );
+}
+
+/** Výběr kusu, kterým vede řez („Řez kusem: A05.1 ▾“). */
+function CutPick({ s, a }: { s: Session; a: FurnitureAssembly }) {
+  const marks = memberMarks(s.model, a);
+  const cur = cutPiece(s, a);
+  return (
+    <label class="asm-cutpick" title="Kus, kterým vede řez">
+      Řez kusem:
+      <select
+        data-testid="asm-cut-piece"
+        value={cur ?? ''}
+        onChange={(e) => setAssemblyPick(s, a.id, e.currentTarget.value || null)}
+      >
+        {a.memberIds.map((id) => (
+          <option key={id} value={id}>
+            {marks.get(id) ?? id}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function More({ s, a, close }: { s: Session; a: FurnitureAssembly; close: () => void }) {
+  const go = (f: () => void) => () => {
+    close();
+    f();
+  };
+  return (
+    <>
+      <MenuItem
+        icon="assembly"
+        label="Rozpustit sestavu"
+        testid="asm-dissolve"
+        onClick={go(() => s.run('assembly.dissolve', { assemblyId: a.id }))}
+      />
+      <MenuItem icon="table" label="Legenda dílců" testid="asm-legend" onClick={go(() => openLegend(s))} />
+      <MenuItem
+        icon="cube"
+        label="Ukázat ve 3D projektu"
+        testid="asm-3d"
+        onClick={go(() => show3d(s, false))}
+      />
+    </>
+  );
+}
+
+function Head(p: { s: Session; a: FurnitureAssembly; index: number; main: Kind; suffix: string }) {
+  const { s, a, main } = p;
+  return (
+    <EditorHead
+      title={LABEL[main]}
+      titleTestid={`asm-editor-title${p.suffix}`}
+      onMouseDown={() => activate(s, p.index)}
+      actions={
+        <>
+          {main !== '3d' && <CutPick s={s} a={a} />}
+          <Button
+            small
+            testid="asm-editor-atyp"
+            title="Výkres atypu sestavy: půdorys, pohled A, řezy členů a legenda (složka Atypy)"
+            onClick={() => openDrawing(s, a)}
+          >
+            <Icon name="sheet" size={16} />
+            Výkres atypu sestavy
+          </Button>
+        </>
+      }
+      moreTestid="asm-editor-more"
+      more={(close) => <More s={s} a={a} close={close} />}
+    />
+  );
+}
+
+export function AssemblyEditorWindowView(p: { s: Session; index: number; id: Id; cls: string }) {
+  const { s, index, id } = p;
+  const [main, setMain] = useState<Kind>('front');
+  const a = s.model.furnitureAssemblies?.[id];
+  if (!a) return null;
+  const suffix = index === s.active ? '' : '-passive';
+  return (
+    <section class={`${p.cls} cab-r7 asm-editor`} data-testid={`window${suffix}`}>
+      {!suffix && (
+        <aside class="cab-editor-props panel cab-r7-panel" data-testid="asm-editor-props">
+          <AssemblyPanel s={s} a={a} />
+        </aside>
+      )}
+      {!suffix && <Splitter panel="cabinet" dir={1} />}
+      <div class="cab-r7-main">
+        <Head s={s} a={a} index={index} main={main} suffix={suffix} />
+        <main class="cab-stage-row" onMouseDown={() => activate(s, index)}>
+          <div class="cab-stage" data-testid="asm-stage">
+            {main === '3d' ? (
+              <AssemblyEditor3D s={s} a={a} win={index} />
+            ) : (
+              <AssemblyStage s={s} a={a} kind={main} />
+            )}
+          </div>
+          <div class="cab-thumbs">
+            {ALL.filter((k) => k !== main).map((k) => (
+              <Thumb key={k} s={s} a={a} kind={k} onSwap={() => setMain(k)} />
+            ))}
+          </div>
+        </main>
+        {!suffix && <Toasts s={s} />}
+      </div>
+    </section>
+  );
+}

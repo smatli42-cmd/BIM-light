@@ -21,7 +21,7 @@ const SUN = { x: -0.3, y: -0.6, z: 0.75 };
 const has3d = (s: Session) => Object.keys(s.model.views3d).length > 0;
 
 /** Vzhled jako 3D okno projektu: režim aktivního 3D pohledu, barvy papíru a čar. */
-function useLook(s: Session, viewer: Viewer | null) {
+export function useLook(s: Session, viewer: Viewer | null) {
   const mode = has3d(s) ? active3d(s).renderMode : 'materials';
   const background = cssVar('--paper') || '#ffffff';
   const ink = cssVar('--ink') || '#1e1e1e';
@@ -50,7 +50,7 @@ function dolly(v: Viewer, k: number) {
 }
 
 /** Prohlížeč na plátně: vznik, velikost podle okna, úklid. */
-function useEditorViewer(canvas: { current: HTMLCanvasElement | null }) {
+export function useEditorViewer(canvas: { current: HTMLCanvasElement | null }) {
   const [viewer, setViewer] = useState<Viewer | null>(null);
   const [error, setError] = useState('');
   useEffect(() => {

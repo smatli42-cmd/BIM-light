@@ -23,7 +23,7 @@ export function r5Panel(s: Session): VNode | null {
     const d = s.model.schedules[t.id];
     return d ? <ScheduleInfo s={s} d={d} /> : null;
   }
-  if (t?.kind === 'cabinet' || t?.kind === 'roomElevation') return null;
+  if (t?.kind === 'cabinet' || t?.kind === 'assembly' || t?.kind === 'roomElevation') return null;
   if (s.tool.id !== 'select' || !s.selection.empty) return null;
   return <ViewInfo s={s} />;
 }

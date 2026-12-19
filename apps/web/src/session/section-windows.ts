@@ -62,10 +62,12 @@ export function openCabinetEditor(s: Session, id: Id) {
   showPlanTab(s, s.active, { kind: 'cabinet', id });
 }
 
-/** Skříň, jejíž editor okno ukazuje (smazaná skříň = zase půdorys / řez). */
+/** Skříň, jejíž editor okno ukazuje (smazaná skříň = zase půdorys / řez); v sestavě její otevřený kus. */
 export function windowCabinet(s: Session, index: number): Id | null {
   const w = s.windows[index];
   const t = w && currentTab(s, w);
+  if (t?.kind === 'assembly')
+    return w?.cabinetEditorId && s.model.cabinets?.[w.cabinetEditorId] ? w.cabinetEditorId : null;
   return t?.kind === 'cabinet' && s.model.cabinets?.[t.id] ? t.id : null;
 }
 

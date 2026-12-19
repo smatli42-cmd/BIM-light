@@ -18,6 +18,8 @@ import { ContentPanel } from '../ui/layout/ContentPanel.tsx';
 import { LeftPanel } from '../ui/layout/LeftPanel.tsx';
 import { ToolPalette } from '../ui/layout/ToolPalette.tsx';
 import { EditorPalette } from '../ui/cabinet-editor/EditorPalette.tsx';
+import { AssemblyPalette } from '../ui/assembly-editor/AssemblyPalette.tsx';
+import { editedAssembly } from '../session/assembly-editor.ts';
 import { editedCabinet } from '../ui/cabinet-editor/in-front.ts';
 import { ViewWindow } from '../ui/layout/ViewWindow.tsx';
 import { LessonGuide } from '../ui/lessons/LessonGuide.tsx';
@@ -69,6 +71,8 @@ function Windows({ s, controller }: { s: Session; controller: Controller }) {
 function Palette({ s }: { s: Session }) {
   useSession(s);
   const c = editedCabinet(s);
+  const a = editedAssembly(s);
+  if (a) return <AssemblyPalette key={a.id} s={s} a={a} />;
   return c ? <EditorPalette key={c.id} s={s} c={c} /> : <ToolPalette s={s} />;
 }
 
