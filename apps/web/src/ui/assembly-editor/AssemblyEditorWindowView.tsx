@@ -19,6 +19,7 @@ import { Toasts } from '../Overlays.tsx';
 import { AxonPic } from './assembly-axon.tsx';
 import type { AssemblyViewKind } from './assembly-pics.tsx';
 import { AssemblyEditor3D } from './AssemblyEditor3D.tsx';
+import { useAssemblyKeys } from './assembly-keys.ts';
 import { AssemblyPanel } from './AssemblyPanel.tsx';
 import { AssemblyStage, ViewPic, cutOf, fitPlace } from './AssemblyStage.tsx';
 import { usePicBox } from './use-pic-box.ts';
@@ -159,6 +160,7 @@ function Head(p: { s: Session; a: FurnitureAssembly; index: number; main: Kind; 
 export function AssemblyEditorWindowView(p: { s: Session; index: number; id: Id; cls: string }) {
   const { s, index, id } = p;
   const [main, setMain] = useState<Kind>('front');
+  useAssemblyKeys(s, index, id);
   const a = s.model.furnitureAssemblies?.[id];
   if (!a) return null;
   const suffix = index === s.active ? '' : '-passive';

@@ -1,0 +1,27 @@
+// Klávesy okna editoru sestavy (A5d): okno nemá plátno půdorysu, takže Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) vrátí
+// a zopakuje krok jako v půdorysu a v editoru skříně, Esc zruší výběr kusu / dílu (nápověda spodní lišty).
+// Jen v aktivním okně a mimo pole; tah konce dílu má vlastní klávesy (zachytí je dřív).
+import type { Id } from '@bim-light/core';
+import { useEffect } from 'preact/hooks';
+import { assemblyPick, setAssemblyPick } from '../../session/assembly-editor.ts';
+import type { Session } from '../../session/session.ts';
+
+const isField = (t: EventTarget | null) =>
+  t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement;
+
+export function useAssemblyKeys(s: Session, index: number, aId: Id) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || isField(e.target) || s.active !== index) return;
+      const ctrl = e.ctrlKey || e.metaKey;
+      if (ctrl && /^[zy]$/i.test(e.key)) {
+        if (e.key.toLowerCase() === 'z' && !e.shiftKey) s.undo();
+        else s.redo();
+      } else if (e.key === 'Escape' && !ctrl && assemblyPick(aId)) setAssemblyPick(s, aId, null);
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [s, index, aId]);
+}

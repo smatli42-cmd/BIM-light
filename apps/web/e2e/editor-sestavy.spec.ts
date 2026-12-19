@@ -1,0 +1,66 @@
+// Editor celé sestavy A5d (akceptační list A5d, ukázka editor-sestavy, přepínač editor-sestavy): otevření
+// z info boxu sestavy, výběr dílu v panelu, tah konce soklu v půdorysu s číslem z klávesnice (jeden krok Zpět)
+// a dvojklik na kus → editor kusu s návratem do sestavy.
+import { expect, test, type Page } from './base.ts';
+import { openFlag } from './nabytek-helpers.ts';
+
+const T = 'A5d akceptační list';
+
+async function open(page: Page) {
+  await openFlag(page, '&flags=editor-sestavy&ukazka=editor-sestavy');
+  const at = await page.evaluate(() => {
+    const m = window.__bim!.model();
+    const a = Object.values(m.furnitureAssemblies).find((x) => x.name === 'Kuchyňská linka')!;
+    const c = m.cabinets![a.memberIds[0]!]!;
+    const plinth = Object.values(m.cabinets!).find(
+      (x) => x.shared?.assemblyId === a.id && x.name === 'Sokl',
+    )!;
+    return {
+      mark: a.mark,
+      plinth: plinth.id,
+      page: window.__bim!.toPage(c.position.x + 150, c.position.y + 150),
+    };
+  });
+  await page.mouse.click(at.page.x, at.page.y);
+  await page.getByTestId('assembly-editor-open').click();
+  await expect(page.getByTestId('asm-title')).toContainText(`${at.mark} Kuchyňská linka`);
+  const shared = () => page.evaluate((id) => window.__bim!.model().cabinets![id]!.shared!, at.plinth);
+  return { ...at, shared };
+}
+
+test(`${T} 1, 2: info box › Upravit v editoru otevře záložku sestavy s čelem a kótami`, async ({ page }) => {
+  const { mark } = await open(page);
+  await expect(page.getByRole('tab', { name: `Sestava ${mark}` })).toBeVisible();
+  await expect(page.getByTestId('asm-stage-front')).toContainText('2 418');
+  await expect(page.getByTestId('asm-stage-front')).toContainText(`${mark}.1`);
+  await expect(page.getByTestId('asm-small-plan')).toBeVisible();
+});
+
+test(`${T} 6: tah konce soklu v půdorysu, číslo + Enter = odsazení, jeden krok Zpět`, async ({ page }) => {
+  const { mark, shared } = await open(page);
+  await page.getByTestId(`asm-row-${mark}.S1`).click();
+  await expect(page.getByTestId('asm-detail-shared')).toBeVisible();
+  await page.getByTestId('asm-small-plan').click();
+  const grip = page.getByTestId('asm-grip-start');
+  const b = (await grip.boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b.x - 20, b.y + b.height / 2, { steps: 4 });
+  await expect(page.getByTestId('asm-tracker')).toBeVisible();
+  await expect(page.getByTestId('asm-drag-preview')).toHaveCount(1); // vodorovná čára = nulová výška
+  await page.keyboard.type('120');
+  await page.keyboard.press('Enter');
+  await page.mouse.up();
+  await expect.poll(async () => (await shared()).startOffset).toBe(120);
+  await expect(page.getByTestId('asm-tracker')).toBeHidden();
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await shared()).startOffset).toBe(0);
+});
+
+test(`${T} 4: dvojklik na kus otevře jeho editor, Zpět do sestavy vrátí editor sestavy`, async ({ page }) => {
+  const { mark } = await open(page);
+  await page.getByTestId(`asm-row-${mark}.2`).dblclick();
+  await expect(page.getByTestId('cab-editor-back')).toBeVisible();
+  await page.getByTestId('cab-editor-back').click();
+  await expect(page.getByTestId('asm-title')).toBeVisible();
+});
