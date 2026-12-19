@@ -125,6 +125,19 @@ Pošli AI výkres nábytku v PDF a napiš např. „Tady je výkres pultu D:/pod
 Odchylky se počítají po hranách (oblouky po křivce), hrana 1 je od prvního bodu obrysu k druhému. Výkres
 posunutý jinam na listu nevadí – porovnání ho srovná na model podle největšího dílu.
 
+Co dál AI z výkresu umí:
+
+- **Upřesněné měřítko:** když všechny kóty měří o kousek víc (nebo míň) stejným směrem, `pdf_dims` nabídne
+  měřítko spočtené z kót (`refined`) – výkres vytištěný „skoro“ v 1:25 se tím srovná.
+- **Hladiny obrysů:** má-li výkres hladinu nábytku, obrysy se berou jen z ní, takže židle ani zařízení desku
+  nerozbijí; odpověď řekne, které hladiny použila a které vynechala. Čárkované (skryté) díly, např. skříňky
+  pod deskou, přidá volba `hidden: true`.
+- **Zakryté díly:** deska částečně schovaná pod jinou se v `pdf_compare` porovná jen viditelnou částí, jako
+  ji ukazuje výkres.
+- **Zaoblené rohy pracovní desky:** příkaz `worktop.setCorners` zaoblí roh poloměrem, nebo převezme oblouky
+  z obrysu výkresu (`contour` s odkazem `$sheet`).
+- Body obrysu příkazy přijmou jako `[x, y]` i `{x, y}`; při chybném tvaru chyba řekne, co čekala.
+
 ## Přenos schodiště do jiného projektu
 
 Schodiště vyladěné ve zkušebním souboru přeneseš do skutečného projektu i s typy, skladbou a materiály
