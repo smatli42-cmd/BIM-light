@@ -32,6 +32,8 @@ export interface PasteResult {
   readonly model: Model;
   readonly created: Id[];
   readonly uses: readonly DefinitionUse[];
+  /** Id prvku v balíčku → id jeho kopie v projektu (knihovna Moje atypy přepojí sestavu). */
+  readonly copies: ReadonlyMap<Id, Id>;
 }
 
 /** Cílový model s dočasně vloženými prvky balíčku (nová id, vlastní budova a podlaží). */
@@ -46,7 +48,7 @@ function withTemporary(m: Model, pkg: Model, defMap: ReadonlyMap<Id, Id>, ctx: C
     const recs = remapIds(pkg[part] as Recs, map);
     out = { ...out, [part]: { ...(out[part] as Recs), ...recs } };
   }
-  return { model: out, map, temp: new Set(fresh.values()) };
+  return { model: out, map, fresh, temp: new Set(fresh.values()) };
 }
 
 /** Model bez dočasných prvků, podlaží, budovy a napojení stěn, které na ně vedou. */
@@ -97,7 +99,7 @@ export function pastePackage(
   );
   const created = r.created.filter((id) => !t.temp.has(id));
   const fresh = Object.keys(r.model.groups).filter((id) => !t.model.groups[id]);
-  const back = withoutTemporary(relinked(r.model, [...created, ...fresh], r.maps[0] ?? new Map()), t.temp);
+  const back = withoutTemporary(relinked(r.model, [...created, ...fresh], r.maps[0] ?? new Map<Id, Id>()), t.temp);
   // Označení nábytku podle cílového projektu (dočasné kusy zdroje už v modelu nejsou; I1c).
   const model = renumberCopies(back, created);
   const watch = new Set([...created, ...fresh, ...defs.added]);
@@ -106,5 +108,12 @@ export function pastePackage(
   );
   if (bad.length)
     fail('invalid', `Výběr nejde vložit, porušil by celistvost modelu: ${bad[0]?.message ?? ''}`);
-  return { model, created: [...created, ...fresh.filter((id) => !created.includes(id))], uses: defs.uses };
+  const copyMap = r.maps[0] ?? new Map<Id, Id>();
+  const copies = new Map<Id, Id>();
+  for (const [from, temp] of t.fresh) {
+    const to = copyMap.get(temp);
+    if (to) copies.set(from, to);
+  }
+  const all = [...created, ...fresh.filter((id) => !created.includes(id))];
+  return { model, created: all, uses: defs.uses, copies };
 }
