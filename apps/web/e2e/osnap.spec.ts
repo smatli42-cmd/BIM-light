@@ -133,7 +133,8 @@ test('připomínka uživatele 2026-12-16 / paleta: okno 1080 px se nemusí rolov
   // Okno 1920 × 1200 (≈ 1070 px stránky) i notebook 1280 × 720: pořád bez rolování.
   for (const height of [1070, 720]) {
     await page.setViewportSize({ width: 1920, height });
-    expect(await fits()).toBe(true);
+    // Po změně okna se paleta přeskládá až po překreslení – počkat, ne číst hned.
+    await expect.poll(fits).toBe(true);
   }
 });
 
