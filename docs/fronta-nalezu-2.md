@@ -241,3 +241,19 @@ zůstala u výkresu; sem jen nálezy bez obsahu výkresu.
 | PK-10 | nízký | D | Díly šablony předmětu se ve výpisech (`pdf_compare` › `extra`) jmenují podle role („korpus:N“), ne podle jména dílu ze šablony – nejde poznat, který díl nesedí. `cabinet.addBoard` nevrací id nového dílce (`created: []`). |
 | PK-11 | nízký | A | Podezření: ve vlastním pohledu skříně (`cabinet.createDrawingViews`) se jiný prvek za obkladem (kontejner) kreslí plnou čarou přes lamely – zákryt mezi prvky se zřejmě neodečítá. Ověřit testem. |
 | PK-12 | nízký | D | Diakritika v názvech oblastí z PDF se rozpadá; `pdf_facts` nenajde řady lamel ani vazby půdorys ↔ pohled (jako PM5-8). Program nebyl připojen, kontrola jen přes `drawing_render` (PM5-1 trvá). |
+
+## Test obslužný pult knihovny 2 (2026-12-19)
+
+Druhý pokus téhož pultu s připomínkami uživatele. První pokus hlásil „tvar odpovídá“, ale většina dílů byla
+špatně (obklad, pultík, polička, nohy, žlab). Příčiny: hlavně čtení výkresu (díl z jednoho pohledu, chybný
+detail dostal přednost před řezem a celkem) a kontrola okem bez srovnání po dílech; méně chybějící funkce.
+Výkres, model a snímky zůstaly mimo repo.
+
+| ID | Dopad | Kat. | Co a kde |
+|---|---|---|---|
+| PK2-1 | střední | D | Kontrola mostu: když `pdf_compare` spadne nebo vrátí 0 párů, AI to snadno přejde a ohlásí shodu podle celkového snímku. Návrh: výsledek „neověřeno“ jako samostatný stav ve výstupu i v pokynech mostu; nástroj na překryv výřezu PDF a `drawing_render` ve stejném měřítku (půdorys, řez, pohled) po dílech. |
+| PK2-2 | střední | D | Pokyny mostu pro čtení výkresu: každý díl ověřit ze dvou pohledů (půdorys + řez / pohled); při rozporu detailu s celkem (např. jiný počet přihrádek) rozpor nahlásit a dát přednost řezu a celkovému výkresu, ne mlčky vybrat. |
+| PK2-3 | střední | A | `cabinet.addProfilePart`: vlastní profil se na dráhu klade středem své obálky, ne počátkem (0,0) obrysu – v řezu vyšel o polovinu šířky a výšky jinde. Popis příkazu ani `profile.create` neříká, kde je bod vložení; chybí volba zarovnání (počátek / střed / roh). Ověřit testem. |
+| PK2-4 | nízký | B | `cabinet.addBentBoard` › `follow` (hrany from / to) končí jen na celé hraně; konec uprostřed oblouku (obklad do poloviny půlkruhu) jde jen vlastní `path` s ručně spočtenými body a `arcs`. Návrh: konec jako podíl / délka na hraně. |
+| PK2-5 | nízký | B | `cabinet.createDrawingViews` dělá svislý řez jen středem skříně; řez jinde (přes nástavbu na desce) jde jen samostatným `section.create`, který se ke skříni nepřiřadí (`cabinet.drawing` ho nevrací). Návrh: poloha řezu / více řezů ve výkresu skříně. |
+| PK2-6 | nízký | B | Plechové díly (trojúhelníková noha z plechu, zahnutý kryt) jdou jen jako deska s obrysem nebo profil s dekorem lamina – v paletě chybí kov (ocel lakovaná, nerez) a některé dekory dřeva (černý dub). Kabelový žlab po oblouku dál jen profilem (PK-6). |
