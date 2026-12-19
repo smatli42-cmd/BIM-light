@@ -21,7 +21,13 @@ function kitchen(c: SampleContext) {
   ];
   const [aid] = c.run('assembly.create', { memberIds: low, name: 'Kuchyňská linka' });
   c.run('assembly.addSharedPart', { assemblyId: aid, kind: 'plinth' });
-  const w = piece(c, 3000, 2100, { width: 1000, height: 2200, depth: 600, doors: 2, shelves: 4 }, 'Šatní skříň');
+  const w = piece(
+    c,
+    3000,
+    2100,
+    { width: 1000, height: 2200, depth: 600, doors: 2, shelves: 4 },
+    'Šatní skříň',
+  );
   c.run('cabinet.update', { cabinetId: w, mark: 'Š01' });
 }
 

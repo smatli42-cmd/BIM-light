@@ -99,7 +99,10 @@ export function pastePackage(
   );
   const created = r.created.filter((id) => !t.temp.has(id));
   const fresh = Object.keys(r.model.groups).filter((id) => !t.model.groups[id]);
-  const back = withoutTemporary(relinked(r.model, [...created, ...fresh], r.maps[0] ?? new Map<Id, Id>()), t.temp);
+  const back = withoutTemporary(
+    relinked(r.model, [...created, ...fresh], r.maps[0] ?? new Map<Id, Id>()),
+    t.temp,
+  );
   // Označení nábytku podle cílového projektu (dočasné kusy zdroje už v modelu nejsou; I1c).
   const model = renumberCopies(back, created);
   const watch = new Set([...created, ...fresh, ...defs.added]);
