@@ -101,14 +101,14 @@ test('správa podlaží 7 / úrovně 2026-12-19: modrá značka – název táhn
   };
   const lv = await level();
   let t = tip(lv);
-  await drag({ x: t.x - 20, y: t.y - 34 }, 0, -100);
+  await drag({ x: t.x - 20, y: t.y - 34 }, 0, -30);
   const z = (await level()).z;
   expect(z).toBeGreaterThan(3000);
   expect(z % 10).toBe(0);
   t = tip(await level());
-  await drag(t, -80, 0);
+  await drag(t, 40, 0);
   const x0 = (await level()).x0;
-  expect(x0).toBeLessThan(lv.x0);
+  expect(x0).toBeGreaterThan(lv.x0);
   expect(Math.abs(x0 % 10)).toBe(0);
   expect((await model(page)).storeys[lv.storeyId]!.elevation).toBe(z);
   t = tip(await level());

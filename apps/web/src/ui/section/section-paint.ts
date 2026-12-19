@@ -5,7 +5,6 @@ import type { Drawing, Vec2 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { DRAFT_TOOLS } from '../../interaction/tools/draft/draft-kinds.ts';
 import { PAPER_BG } from '../../render/paper.ts';
-import { uiPx } from '../../session/ui-scale.ts';
 import { sectionDrawing } from '../../render/drawings.ts';
 import { drawDrawing, type RenderContext } from '../../render/primitives.ts';
 import { drawEdited } from '../../render/screen-layers.ts';
@@ -21,19 +20,13 @@ function pointsOf(d: Drawing): Vec2[] {
   );
 }
 
-/** Přiblíží výřez na celou kresbu i s modrými úrovněmi podlaží (jejich značky mají místo po stranách). */
+/** Přiblíží výřez na celou kresbu i s modrými úrovněmi podlaží (konce čar jako dřív úrovně v kresbě). */
 function fit(v: Viewport, d: Drawing, levels: readonly Vec2[]) {
   const pts = [...pointsOf(d), ...levels];
   if (!pts.length) return;
   const xs = pts.map((p) => p.x);
   const ys = pts.map((p) => p.y);
-  v.zoomToBox(
-    Math.min(...xs),
-    Math.min(...ys),
-    Math.max(...xs),
-    Math.max(...ys),
-    levels.length ? uiPx(90) : 40,
-  );
+  v.zoomToBox(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), 40);
 }
 
 /** Co potřebuje plátno řezu: sezení, výřez, vstup myši a oznámení ven. */
