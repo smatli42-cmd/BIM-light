@@ -3,7 +3,9 @@
 // dílcem. Hodnoty jdou do příkazů cabinet.* (jeden krok Zpět).
 import { PlinthStyle } from './PlinthStyle.tsx';
 import { CabinetFillers } from './CabinetFillers.tsx';
-import { cabinetBox, type Cabinet } from '@bim-light/core';
+import { atypKindOf, cabinetBox, type Cabinet } from '@bim-light/core';
+import { LibraryLink } from '../atyp-library/LibraryLink.tsx';
+import { SaveAtypButton } from '../atyp-library/SaveAtypButton.tsx';
 import { cabinetDefaults } from '../../session/cabinet-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
@@ -121,6 +123,14 @@ function OneCabinet({ s, c }: { s: Session; c: Cabinet }) {
         <button data-testid="cabinet-open-editor" onClick={() => openCabinetEditor(s, c.id)}>
           Upravit v editoru
         </button>
+        <SaveAtypButton
+          s={s}
+          id={c.id}
+          kind={atypKindOf(c)}
+          link={c.library}
+          suggest={[c.mark, c.name].filter(Boolean).join(' ') || 'Atyp'}
+        />
+        <LibraryLink s={s} id={c.id} link={c.library} />
         <Txt label="Označení atypu" testid="cabinet-mark" value={c.mark} on={(v) => upd('mark', v)} />
         <Txt label="Název" testid="cabinet-name" value={c.name} on={(v) => upd('name', v)} />
         <FurnitureFacts s={s} id={c.id} mark={false} />

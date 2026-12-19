@@ -28,6 +28,7 @@ import { DrainageLineTool } from './drainage-line-tool.ts';
 import { ScupperTool } from './scupper-tool.ts';
 import { StairTool } from './stair-tool.ts';
 import { RailingTool } from './railing-tool.ts';
+import { AtypTool } from './atyp-tool.ts';
 import { CabinetTool } from './cabinet-tool.ts';
 import { ItemTool } from './item-tool.ts';
 import { ElectroTool } from './electro-tool.ts';
@@ -77,6 +78,7 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
   blockFromSelection: (s) => new BlockFromSelectionTool(s),
   floorDivide: (s) => new FloorDivideTool(s),
   cutoutPlace: (s) => new CutoutPlaceTool(s),
+  atyp: (s) => new AtypTool(s),
   wallOutline: (s) => new OutlineWallTool(s),
   wallWand: (s) => new WandWallTool(s),
   window: (s) => new WindowTool(s, 'window'),

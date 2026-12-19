@@ -12,6 +12,7 @@ import { useState } from 'preact/hooks';
 import { CABINET_START, createCabinet, startNewCabinet } from '../../session/cabinet-intro.ts';
 import { openCabinetEditor } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
+import { MyAtyps } from '../atyp-library/MyAtyps.tsx';
 import { Thumb } from '../cabinet-editor/TemplatePick.tsx';
 import { IconButton } from '../icons/Icon.tsx';
 import { Button } from '../kit/Button.tsx';
@@ -121,6 +122,8 @@ export function FurnitureList({ s, close }: { s: Session; close: () => void }) {
       </Button>
       <MenuSep />
       <Catalog s={s} q={q} done={done} />
+      <MenuSep />
+      <MyAtyps s={s} q={q} close={close} />
     </div>
   );
 }

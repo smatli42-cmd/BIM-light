@@ -2,7 +2,7 @@
 // panel vedle; bez panelu název skříně), vpravo Výkres atypu
 // a Další ▾ (Uložit do knihovny, Legenda dílců, Ukázat ve 3D projektu, Obnovit smazané dílce). Bez Hotovo –
 // změny platí hned. Záložky oken jsou v pruhu záložek nad oknem (revize R2).
-import type { Cabinet } from '@bim-light/core';
+import { atypKindOf, type Cabinet } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
@@ -14,6 +14,7 @@ import { MenuItem, MenuSep } from '../kit/Menu.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import { openAtyp, openLegend, show3d } from './head-actions.ts';
 import { SaveTypeForm } from './SaveTypeForm.tsx';
+import { SaveAtypButton } from '../atyp-library/SaveAtypButton.tsx';
 
 function More(p: { s: Session; c: Cabinet; close: () => void; save: () => void; parts: () => void }) {
   const { s, c, close } = p;
@@ -105,6 +106,16 @@ export function CabinetEditorHead(p: {
         actions={
           <>
             {saving && <SaveTypeForm s={s} c={c} onClose={() => setSaving(false)} />}
+            {!c.shared && (
+              <SaveAtypButton
+                s={s}
+                id={c.id}
+                kind={atypKindOf(c)}
+                link={c.library}
+                suggest={[c.mark, c.name].filter(Boolean).join(' ') || 'Atyp'}
+                testid="cab-editor-save-atyp"
+              />
+            )}
             <Button
               small
               testid="cab-editor-atyp"

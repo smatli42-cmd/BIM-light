@@ -3,6 +3,17 @@
 Zadání: `docs/navrh-atyp-nabytek-2.md` (schváleno uživatelem 2026-12-15, Rozhodl Code 1–15 potvrzeny, A0
 zrušena, pořadí A1 → A2 → A3 → A4 → A5 → A6). Stabilní verze s PDF výkresu atypu po A1 + A2.
 
+## A5b – Moje atypy (náhled `nahledy/moje-atypy`, ukázka `?ukazka=moje-atypy`)
+
+Zadání: návrh 3.13, A5 bod 5, kap. 6 body 1–5, P10. Akceptační list 1–8 a Rozhodl Code A5b-1 až A5b-8 schváleny
+uživatelem 2026-12-19 („Schvaluji A5b“). Položka = `ClipPackage` (párování, „(2)“, kopie sestavy), úložiště
+`atypy/` přes Platform (prohlížeč IndexedDB), bez sad; odkaz `library {itemId, version, name}` na atypu
+a sestavě → SCHEMA 132 → 133 bez převodu. Příkazy `atypLibrary.save / place / update`, dotazy
+`atypLibrary.pack / list`, scénář `ai/scenario-atyp-library.test.ts`, e2e `moje-atypy.spec.ts`.
+Web: Uložit atyp… / Uložit sestavu… (info box, editor skříně, panel editoru sestavy), Nábytek › Moje atypy
+(záložky Skříně / Stoly / Sestavy, nástroj `atyp`: obrys, mezerník 90°, atyp u zdi zády ke stěně, sestava
+středem), Z knihovny + Aktualizovat, Spravovat… (přejmenovat, smazat, soubor položky i knihovny, nahrát).
+
 ## A5a – sestavy nábytku (hotovo, ukázka `?ukazka=sestavy`)
 
 Zadání koordinátora 2026-12-19: návrh kap. 3.11, kap. 5 A5 body 1–4 a 6, kap. 6 bod 4; ukládání sestavy do

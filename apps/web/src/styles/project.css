@@ -208,6 +208,10 @@
   font-size: var(--fs-xs);
   color: var(--muted);
 }
+.furniture-menu .seg > button.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
 .furniture-menu ul {
   list-style: none;
   margin: 0;
