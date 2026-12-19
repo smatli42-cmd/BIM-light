@@ -11,6 +11,15 @@ export const ITEM_TEMPLATE_GUIDE =
   'app_capture → commit. Tvar desky z výkresu: contour = { "$sheet": … } v dílu extrusion (osa z, fit exact). ' +
   'Nejvýš tři kola oprav, pak stav předej uživateli. Z fotky míry nevymýšlej – zeptej se na ně.';
 
+/** Vlastní madlo ze šablony (STAV-p2b KOV, pokyn uživatele 2026-12-19) – hlídá ho handle-guide.test.ts. */
+export const HANDLE_GUIDE =
+  'Vlastní madlo (oblé třmenové, profil, knopek podle popisu): šablona s mounts ["front"] a function ' +
+  '"hardware" (vzor itemTemplate.language › frontHandle; osy x = šířka, y = délka po čele, z = odstup od ' +
+  'čela) → itemTemplate.evaluate → ai_batch begin → itemTemplate.create → cabinet.setSpace (nebo ' +
+  'cabinet.setFront) { handle: { template: id šablony } } – typ se najde nebo založí sám → poloha ' +
+  'cabinet.setHandle (orient, place, side, edge) → app_capture → commit. Poznámku „větší než čelo“ ' +
+  'řekni uživateli. Madlo se nevkládá přes item.place.';
+
 /** Obecný přístup k registru – hlídá ho test mostu (command-tools.test.ts). */
 export const REGISTRY_GUIDE =
   'Na cokoli mimo schodiště (stěny, desky, podlaží, místnosti, okna a dveře, střechy, kóty, pohledy…) použij ' +
@@ -21,6 +30,7 @@ export const INSTRUCTIONS = [
   STAIR_GUIDE,
   REGISTRY_GUIDE,
   ITEM_TEMPLATE_GUIDE,
+  HANDLE_GUIDE,
   'Kde pracuješ: je-li program připojený (app_list › apps), pracuj v něm (app_use; při jedné stránce bez appId).',
   'Soubor otevírej jen na výslovný pokyn (project_open pak vrátí liveWarning; po project_save se program s týmž',
   'projektem sám načte – program › reloaded, jinak ať uživatel dá Soubor › Otevřít). Když app_list nic nenajde,',
