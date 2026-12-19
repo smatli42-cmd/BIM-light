@@ -34,8 +34,8 @@ export const DEFINITION_SCHEMA: JsonSchema = {
     'zkoušku v mezích měr itemTemplate.flex.',
 };
 
-/** Definice bez id (id dává příkaz), zkontrolovaná výpočtem ve výchozích mírách (profily projektu, PS3). */
-/** Obrys z výkresu (most PS5) se převede na body [u, v]; upozornění (otvory) jdou do notes. */
+/** Definice bez id (id dává příkaz), zkontrolovaná výpočtem ve výchozích mírách (profily projektu, PS3).
+ * Obrys z výkresu (most PS5) se převede na body [u, v]; upozornění (otvory) jdou do notes. */
 function checkedDefinition(raw: unknown, m: Model, notes: string[]): CustomTemplateDef {
   if (!raw || typeof raw !== 'object') fail('invalid-params', 'definition: šablona potřebuje definici');
   const sheet = sheetContours(raw as CustomTemplateDef);
