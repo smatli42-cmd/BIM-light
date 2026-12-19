@@ -65,4 +65,6 @@ nebyl, rozhraní je podle Archicadu (Nastavení podlaží) a Revitu (Levels). Sc
   na další podlaží, výška se nezmění).
 - Řez: přichytávání úrovně k hranám prvků, číslo v trackeru při tažení, Tab / výběr úrovně jako prvku,
   přepnutí konců značek v okně stylu (zatím jen příkazem `style.setStoreyLevelEnds`).
+- Úrovně „jen vpravo“: značka nejvyššího bodu konstrukcí zůstává vlevo; kóta terénu vytvořená dřív se po
+  změně konců neposune (odsazení se počítá při vytvoření).
 - Více budov: okno ukazuje podlaží budovy aktivního podlaží; přepínač budov chybí (zatím jedna budova).
