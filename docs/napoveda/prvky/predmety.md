@@ -147,6 +147,15 @@ soubor, třeba s `eval(…)` ve vzorci, skončí českou chybou s cestou a nic n
 parametrické profily převezmeš i přes **Soubor › Převzít nastavení…** (přepsaná šablona přepočítá kusy).
 Vyzkoušej ve scéně [Sdílení šablon předmětů](ukazka:sablony-sdileni).
 
+**Vlastní madlo:** šablona s uložením **na čelo** se dá použít jako úchytka dvířek a zásuvek – jako vestavěné
+madlo, knoflík nebo lišta. Osy šablony: šířka = napříč madlem, délka = podél čela, výška = odstup od čela.
+V panelu skříně (Vzhled čel › Úchytka) a v editoru skříně se vlastní madla projektu objeví jako další
+dlaždice s kresbou zepředu; poloha (svisle / vodorovně, nahoře / uprostřed / dole, strana, odsazení) se
+nastavuje stejně jako u vestavěného madla. Změna šablony (např. rozteče) se projeví na všech čelech. Madlo
+větší než čelo program nezkrátí, jen ohlásí. Výpis kování počítá madla po typech. AI udělá madlo z popisu
+(„oblé třmenové madlo, rozteč 128, a dej ho na dvířka“) jedním krokem Zpět.
+Vyzkoušej ve scéně [Vlastní madla](ukazka:vlastni-madla): třmen, plochý profil a knopek na kuchyňské lince.
+
 ## Pro AI
 
 Dotaz `item.templates` vypíše šablony s parametry, rozsahy a výchozími hodnotami; `item.list` typy a kusy;
