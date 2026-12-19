@@ -1,6 +1,7 @@
 // Klávesy, které platí ve všech nástrojích (pravidla-interakce: Výběr, Příkazy; katalog kreslení 2.3).
 // Nástroj dostane klávesu první (psaní čísel, Tab, Enter); tady je zbytek.
 import { allWallGeometry, boundsOf, type Vec2 } from '@bim-light/core';
+import { stopAdding } from '../session/assembly-add.ts';
 import type { Session } from '../session/session.ts';
 import { saveTrace } from '../session/screen-stored.ts';
 import { show3D } from '../view3d/state.ts';
@@ -111,7 +112,7 @@ function toggleTrace(s: Session): boolean {
 /** Zpracuje klávesu; vrací true, když ji použil (prohlížeč pak nedělá nic svého). */
 export function handleKey(s: Session, k: KeyInfo): boolean {
   if (k.key === 'Escape') {
-    if (endReveal(s)) return true;
+    if (endReveal(s) || stopAdding(s)) return true;
     s.menu = null;
     if (!s.tool.escape() && s.tool.id !== 'select') s.setTool('select');
     return true;

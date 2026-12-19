@@ -4,14 +4,18 @@
 import {
   assemblyOfMember,
   assemblyPickIds,
-  memberMarks,
+  nearestAssemblies,
+  sharedParts,
   type Cabinet,
   type FurnitureAssembly,
 } from '@bim-light/core';
+import { flag } from '../../flags.ts';
 import { selectIds } from '../../session/groups.ts';
 import { openSection } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { Txt } from '../cabinet/fields.tsx';
+import { MenuButton } from './MenuButton.tsx';
+import { AssemblyAddButtons, AssemblyPartList } from './AssemblyParts.tsx';
 
 /** Celá vybraná sestava (členové + společné díly, nic jiného); jinak null. */
 export function selectedAssembly(s: Session): FurnitureAssembly | null {
@@ -31,40 +35,15 @@ function openDrawing(s: Session, a: FurnitureAssembly) {
   }
 }
 
-/** Přidá krycí desku a vybere celou sestavu i s ní. */
+/** Přidá krycí desku a vybere celou sestavu i s ní (bez přepínače spolecne-dily). */
 function addCover(s: Session, a: FurnitureAssembly) {
   if (s.run('assembly.addSharedPart', { assemblyId: a.id, kind: 'topCover' }).ok)
     selectIds(s, assemblyPickIds(s.model, a));
 }
 
-/** Seznam kusů (podle označení) a společných dílů; klik vybere jeden kus. */
-function AssemblyParts({ s, a }: { s: Session; a: FurnitureAssembly }) {
-  const marks = memberMarks(s.model, a);
-  const parts = Object.values(s.model.worktops).filter((w) => w.assemblyId === a.id);
-  const members = [...marks.entries()].sort((p, q) => p[1].localeCompare(q[1], 'cs', { numeric: true }));
-  const pick = (id: string) => selectIds(s, [id]);
-  return (
-    <ul class="ib-list" data-testid="assembly-members">
-      {members.map(([id, mark]) => (
-        <li key={id}>
-          <button onClick={() => pick(id)}>
-            {mark} {s.model.cabinets[id]?.name}
-          </button>
-        </li>
-      ))}
-      {parts.map((w) => (
-        <li key={w.id}>
-          <button onClick={() => pick(w.id)}>
-            {w.mark} {w.name}
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 export function AssemblyInfo({ s, a }: { s: Session; a: FurnitureAssembly }) {
-  const parts = Object.values(s.model.worktops).filter((w) => w.assemblyId === a.id);
+  const edit = flag('spolecne-dily');
+  const cover = sharedParts(s.model, a.id).some((c) => c.shared?.kind === 'topCover');
   return (
     <section data-testid="assembly-info">
       <p>
@@ -76,8 +55,9 @@ export function AssemblyInfo({ s, a }: { s: Session; a: FurnitureAssembly }) {
         value={a.name}
         on={(name) => s.run('assembly.setName', { assemblyId: a.id, name })}
       />
-      <AssemblyParts s={s} a={a} />
-      {!parts.length && (
+      <AssemblyPartList s={s} a={a} edit={edit} />
+      {edit && <AssemblyAddButtons s={s} a={a} />}
+      {!edit && !cover && (
         <button
           data-testid="assembly-top-cover"
           title="Horní krycí deska přes nejvyšší členy sestavy (18 mm, přesah vpředu 20 mm)"
@@ -117,7 +97,7 @@ export function AssemblyButtons({ s, cabinets }: { s: Session; cabinets: readonl
         Vyjmout ze sestavy {own.mark}
       </button>
     );
-  if (owners.some(Boolean)) return null;
+  if (owners.some(Boolean) || cabinets.some((c) => c.shared)) return null;
   const create = () => {
     const r = s.run('assembly.create', { memberIds: cabinets.map((c) => c.id), name: 'Sestava' });
     const id = r.ok ? r.created[0] : undefined;
@@ -125,12 +105,30 @@ export function AssemblyButtons({ s, cabinets }: { s: Session; cabinets: readonl
     if (a) selectIds(s, assemblyPickIds(s.model, a));
   };
   return (
-    <button
-      data-testid="assembly-create"
-      title="Vybrané atypy jako jeden celek (kuchyňská linka, pracovní místo): označení A.., členové A...1, A...2"
-      onClick={create}
-    >
-      Vytvořit sestavu
-    </button>
+    <>
+      <button
+        data-testid="assembly-create"
+        title="Vybrané atypy jako jeden celek (kuchyňská linka, pracovní místo): označení A.., členové A...1, A...2"
+        onClick={create}
+      >
+        Vytvořit sestavu
+      </button>
+      {flag('spolecne-dily') && <JoinMenu s={s} cabinets={cabinets} />}
+    </>
   );
+}
+
+/** Přidat do sestavy ▾ – sestavy podlaží od nejbližší (A5c bod 8). */
+function JoinMenu({ s, cabinets }: { s: Session; cabinets: readonly Cabinet[] }) {
+  const first = cabinets[0];
+  if (!first) return null;
+  const join = (a: FurnitureAssembly) => {
+    const r = s.run('assembly.addMember', { assemblyId: a.id, memberIds: cabinets.map((c) => c.id) });
+    const now = r.ok ? s.model.furnitureAssemblies[a.id] : undefined;
+    if (now) selectIds(s, assemblyPickIds(s.model, now));
+  };
+  const items = nearestAssemblies(s.model, first).map(
+    (a) => [a.id, `${a.mark} ${a.name}`, () => join(a)] as const,
+  );
+  return <MenuButton label="Přidat do sestavy" testid="assembly-join" items={items} />;
 }

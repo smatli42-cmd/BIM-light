@@ -11,6 +11,7 @@ import {
   type Id,
   type Model,
 } from '@bim-light/core';
+import { addPicked } from './assembly-add.ts';
 import { assemblyWhole } from './assembly-pick.ts';
 import { historyChanged, openUndoScope } from './history.ts';
 import { blockedByLock } from './edit-lock.ts';
@@ -72,6 +73,8 @@ export function selectedGroups(s: Session): Id[] {
  * se vybírají jednotlivé prvky.
  */
 export function afterPick(s: Session, before: readonly Id[], toggle: boolean) {
+  const whole = addPicked(s, before, selectedIds(s));
+  if (whole) return selectIds(s, whole);
   if (groupUi(s).edit || groupUi(s).suspended) return;
   const now = selectedIds(s);
   const was = new Set(before);
@@ -80,13 +83,13 @@ export function afterPick(s: Session, before: readonly Id[], toggle: boolean) {
   if (!added.length && !removed.length) return;
   const m = s.model;
   // Skupina, nebo sestava nábytku (A5) – obojí se vybírá celé.
-  const whole = (ids: readonly Id[]) =>
+  const wholeOf = (ids: readonly Id[]) =>
     ids.flatMap((id) => {
       const g = topGroupOf(m, id);
       return g ? pickable(m, g) : (assemblyWhole(m, id) ?? []);
     });
-  const drop = new Set(toggle ? whole(removed) : []);
-  const add = whole(toggle ? added : now).filter((id) => !drop.has(id) && !now.includes(id));
+  const drop = new Set(toggle ? wholeOf(removed) : []);
+  const add = wholeOf(toggle ? added : now).filter((id) => !drop.has(id) && !now.includes(id));
   if (!drop.size && !add.length) return;
   selectIds(s, [...now.filter((id) => !drop.has(id)), ...add], true);
 }

@@ -357,3 +357,13 @@ fieldset.plain {
   font-size: var(--fs-sm);
   color: var(--warn);
 }
+
+/* Seznam kusů sestavy (A5c): název vlevo, × vpravo (vyjmout člena / smazat společný díl). */
+.ib-list li.ib-row > button:first-child {
+  flex: 1;
+  text-align: left;
+}
+.ib-list li.ib-row > .ib-x {
+  flex: none;
+  min-width: 2.4rem;
+}

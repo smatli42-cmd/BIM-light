@@ -7,6 +7,7 @@ import { electroUnder, flipElectro } from './electro-ops.ts';
 import { openingUnder, wallsUnder } from './under.ts';
 import { afterPick, selectedIds, withGroupOrigin } from '../../../session/groups.ts';
 import { editOnDouble } from '../../../session/group-actions.ts';
+import { openPieceOnDouble } from '../../../session/assembly-add.ts';
 import type { Session } from '../../../session/session.ts';
 import { hitAt, type Hit } from '../../hits.ts';
 import type { Mode } from '../../mode.ts';
@@ -246,7 +247,7 @@ export class SelectTool implements Tool {
     // Kóta 2D: pole s číslem u textu, Enter = Hodnota kóty (standard ručního kreslení 2.21).
     const dim = draftDimEdit(this.s, this.hover);
     if (dim) return openDimValueEdit(this.s, dim, (q) => this.s.viewport.toScreen(q));
-    if (editOnDouble(this.s, this.hover)) return;
+    if (editOnDouble(this.s, this.hover) || openPieceOnDouble(this.s, this.hover)) return;
     if (!openSectionAt(this.s, p)) openSelectedSettings(this.s);
   }
 
