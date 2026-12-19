@@ -103,11 +103,15 @@ function Inside({ e, at, sel, hl }: { e: Elevation; at: Place; sel: Picked; hl: 
   );
 }
 
-/** S čely: otevřená přihrádka ukáže police, vybraná přihrádka je modře. */
+/** S čely: otevřená přihrádka ukáže desky korpusu (hrany tloušťky boků, dna a stropu) a police, čela je
+ *  zakryjí (plné výplně); vybraná přihrádka je modře. */
 function Fronts(p: { e: Elevation; at: Place; sel: Picked; hl: boolean; mark: boolean }) {
   const { e, at, sel, hl } = p;
   return (
     <>
+      {e.body.map((b, i) => (
+        <R key={`b${i}`} {...toPx(at, b)} c="d-bd" />
+      ))}
       <Shelves e={e} at={at} c="d-bd" />
       <Rails e={e} at={at} />
       {e.fronts.map((f) => {

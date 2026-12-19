@@ -214,3 +214,24 @@ test(`${T} + připomínka (zoom): kolečko v okně editoru přiblíží, prostř
   await page.mouse.up({ button: 'middle' });
   await expect.poll(async () => (await grip.boundingBox())!.x - b1.x).toBeGreaterThan(40);
 });
+
+/** Úzké vysoké desky (boky) v kresbě zepředu – hrany tloušťky desek korpusu. */
+const sideBoards = (pic: ReturnType<Page['getByTestId']>) =>
+  pic.locator('rect.d-bd').evaluateAll(
+    (rs) =>
+      rs.filter((r) => {
+        const b = (r as SVGRectElement).getBBox();
+        return b.height > 60 && b.width > 0 && b.width < b.height / 15;
+      }).length,
+  );
+
+test(`${T} + připomínka 2 (čelo): skříňka bez dvířek ukáže zepředu hrany boků v sestavě i v editoru kusu`, async ({
+  page,
+}) => {
+  const { mark } = await open(page);
+  // Sestava: 4 spodní skříně a 3 horní; jen prostřední spodní (zásuvková, bez čel) ukáže boky.
+  await expect.poll(() => sideBoards(page.getByTestId('asm-stage-front'))).toBeGreaterThanOrEqual(2);
+  await page.getByTestId(`asm-row-${mark}.2`).dblclick();
+  await expect(page.getByTestId('cab-editor-back')).toBeVisible();
+  await expect.poll(() => sideBoards(page.getByTestId('cab-editor-pic'))).toBeGreaterThanOrEqual(2);
+});
