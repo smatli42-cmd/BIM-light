@@ -88,3 +88,43 @@ describe(`${N}: tah v rovině plochy (společná služba)`, () => {
     expect(h.log.at(-1)).toBe('commit');
   });
 });
+
+describe(`${N} + připomínka A5d (úchop klikem): klik zvedne úchop, číslo jde psát bez držení myši`, () => {
+  const picker = () => Object.assign(host('x'), { pickUp: true });
+
+  it(`${N}: klik úchop zvedne, myš ho vede bez tlačítka, druhý klik potvrdí`, () => {
+    const h = picker();
+    const t = new PlaneDrag(h, { x: 0, y: 0 }, px(0));
+    t.up();
+    expect(t.active).toBe(true);
+    expect(h.log).toEqual([]);
+    t.move({ x: 2, y: 0 }, px(1), false); // i malý pohyb už vede úchop
+    expect(h.value()).toEqual({ x: 0, y: 0 });
+    t.move({ x: 250, y: 9 }, px(50), false);
+    expect(h.value()).toEqual({ x: 250, y: 0 });
+    t.up();
+    expect(t.active).toBe(false);
+    expect(h.log.at(-1)).toBe('commit');
+  });
+
+  it(`${N}: po kliku číslo + Enter posune o přesnou délku ve směru myši`, () => {
+    const h = picker();
+    const t = new PlaneDrag(h, { x: 0, y: 0 }, px(0));
+    t.up();
+    t.move({ x: -40, y: 0 }, px(-20), false);
+    for (const k of ['1', '2', '0']) expect(t.key(k)).toBe(true);
+    expect(t.view().typed).toBe('120');
+    t.key('Enter');
+    expect(h.value()).toEqual({ x: -120, y: 0 });
+    expect(h.log.at(-1)).toBe('commit');
+  });
+
+  it(`${N}: zvednutý úchop bez pohybu – druhý klik i Esc nic nezmění`, () => {
+    const h = picker();
+    const t = new PlaneDrag(h, { x: 0, y: 0 }, px(0));
+    t.up();
+    t.up();
+    expect(t.active).toBe(false);
+    expect(h.log).toEqual(['cancel']);
+  });
+});

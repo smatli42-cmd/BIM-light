@@ -35,6 +35,7 @@ export function startEndDrag(
   };
   const host: PlaneDragHost = {
     axis: 'x',
+    pickUp: true,
     begin: () => undefined,
     rollback: () => undefined,
     apply(d, free) {

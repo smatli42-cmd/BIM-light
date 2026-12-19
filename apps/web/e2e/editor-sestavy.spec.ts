@@ -88,3 +88,38 @@ test(`${T} 6: tah konce soklu i v hlavním půdorysu (úchop, číslo + Enter, j
   await page.keyboard.press('Control+z');
   await expect.poll(async () => (await shared()).startOffset).toBe(0);
 });
+
+test(`${T} 6 + připomínka (úchop klikem): klik na úchop, pustit, posunout, číslo + Enter – editor`, async ({
+  page,
+}) => {
+  const { mark, shared } = await open(page);
+  await page.getByTestId(`asm-row-${mark}.S1`).click();
+  await page.getByTestId('asm-small-plan').click();
+  const b = (await page.getByTestId('asm-grip-start').boundingBox())!;
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.move(b.x - 20, b.y + b.height / 2, { steps: 4 });
+  await expect(page.getByTestId('asm-tracker')).toBeVisible();
+  await page.keyboard.type('120');
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await shared()).startOffset).toBe(120);
+  await expect(page.getByTestId('asm-tracker')).toBeHidden();
+});
+
+test(`${T} 6 + připomínka (úchop klikem): klik na úchop, pustit, posunout, číslo + Enter – hlavní půdorys`, async ({
+  page,
+}) => {
+  await openFlag(page, '&flags=editor-sestavy&ukazka=editor-sestavy');
+  const id = await page.evaluate(() => {
+    const c = Object.values(window.__bim!.model().cabinets!).find((x) => x.shared && x.name === 'Sokl')!;
+    window.__bim!.pickCabinets([c.id]);
+    return c.id;
+  });
+  await expect.poll(() => page.evaluate(() => window.__bim!.slabGrips().length)).toBe(2);
+  const g = await page.evaluate(() => window.__bim!.slabGrips().find((x) => x.kind === 'sharedEnd')!.at);
+  await page.mouse.click(g.x, g.y);
+  await page.mouse.move(g.x - 30, g.y, { steps: 4 });
+  await page.keyboard.type('120');
+  await page.keyboard.press('Enter');
+  const off = () => page.evaluate((x) => window.__bim!.model().cabinets![x]!.shared!.startOffset, id);
+  await expect.poll(off).toBe(120);
+});

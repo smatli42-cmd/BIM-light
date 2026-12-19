@@ -157,7 +157,8 @@ export function AssemblyStage(p: { s: Session; a: FurnitureAssembly; kind: Assem
   useDragEvents(s, drag, toMm, gripY, () => setDrag(null));
   const down = (e: PointerEvent) => {
     const m = toMm(e);
-    if (!m || !at || e.button !== 0) return;
+    // Zvednutý úchop (klik bez tahu): druhý klik dokončí puštění tlačítka v tahu, ne výběr.
+    if (drag || !m || !at || e.button !== 0) return;
     const g = grips.find((x) => Math.hypot(at.x + x.x * at.k - m.px, at.y - gripY * at.k - m.py) <= GRIP_PT);
     if (!g || !sel) return setAssemblyPick(s, a.id, hit(v, kind, cut, m.x, m.y));
     e.preventDefault();

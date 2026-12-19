@@ -26,6 +26,9 @@ export interface PlaneDragHost {
   cancel?(): void;
   /** Tah jen po jedné ose plochy (police nahoru / dolů, bok do stran). */
   readonly axis?: 'x' | 'y' | null;
+  /** Klik bez tahu úchop „zvedne“ (AutoCAD hot grip): bod sleduje myš bez držení tlačítka, číslo + Enter
+   * nebo druhý klik potvrdí, Esc zruší. Bez volby je klik bez tahu výběr (`click`). */
+  readonly pickUp?: boolean;
 }
 
 export interface PlaneDragView {
@@ -45,6 +48,8 @@ export class PlaneDrag {
   private typed = '';
   /** Myš puštěná během psaní čísla: tah čeká na Enter / Esc a myš už nesleduje. */
   private released = false;
+  /** Úchop zvednutý klikem (pickUp): myš se sleduje bez držení tlačítka. */
+  private picked = false;
 
   constructor(
     private readonly host: PlaneDragHost,
@@ -72,7 +77,8 @@ export class PlaneDrag {
   /** Pohyb myši: bod plochy (mm) a v px; `alt` = bez přichycení. */
   move(at: Vec2, px: Vec2, alt: boolean) {
     if (this.done || this.typed || this.released) return;
-    if (!this.dragging && Math.hypot(px.x - this.startPx.x, px.y - this.startPx.y) < DRAG_PX) return;
+    const near = Math.hypot(px.x - this.startPx.x, px.y - this.startPx.y) < DRAG_PX;
+    if (!this.dragging && !this.picked && near) return;
     const d = this.axisOnly({ x: at.x - this.start.x, y: at.y - this.start.y });
     const len = Math.hypot(d.x, d.y);
     if (len > 1e-9) this.dir = { x: d.x / len, y: d.y / len };
@@ -82,14 +88,16 @@ export class PlaneDrag {
   up() {
     if (this.done) return;
     if (this.typed) return void (this.released = true);
+    if (this.host.pickUp && !this.dragging && !this.picked) return void (this.picked = true);
     this.done = true;
+    if (this.picked && !this.dragging) return void this.host.cancel?.();
     if (this.dragging) this.host.commit();
     else this.host.click();
   }
 
   /** Klávesa během tahu; true = zpracovaná. */
   key(k: string): boolean {
-    if (this.done || !this.dragging) return false;
+    if (this.done || !(this.dragging || this.picked)) return false;
     if (NUM.test(k)) this.typed += k === ',' ? '.' : k;
     else if (k === 'Backspace') this.typed = this.typed.slice(0, -1);
     else if (k === 'Escape') {
@@ -103,9 +111,10 @@ export class PlaneDrag {
 
   private enter(): boolean {
     const v = Number(this.typed);
-    if (!this.typed && this.released) {
+    if (!this.typed && (this.released || this.picked)) {
       this.done = true;
-      this.host.commit();
+      if (this.dragging) this.host.commit();
+      else this.host.cancel?.();
       return true;
     }
     if (!this.typed || !Number.isFinite(v)) return true;
@@ -120,7 +129,7 @@ export class PlaneDrag {
     return {
       snap: s && this.dragging && !this.done ? { point: s.at, label: s.label } : null,
       guides: (this.dragging && !this.done && s?.guides) || [],
-      typed: this.dragging && !this.done && this.typed ? this.typed : null,
+      typed: (this.dragging || this.picked) && !this.done && this.typed ? this.typed : null,
     };
   }
 }

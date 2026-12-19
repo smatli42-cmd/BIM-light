@@ -34,7 +34,8 @@ export function sharedEndGripViews(s: Session): SlabGripView[] | null {
 }
 
 export class SharedEndMode extends ClickOrDrag {
-  readonly hint = 'Táhni konec dílu. Číslo + Enter zadá odsazení, Esc zruší; Alt vypne přichytávání.';
+  readonly hint =
+    'Táhni konec dílu, nebo na úchop klikni a veď ho myší. Číslo + Enter zadá odsazení, Esc zruší; Alt vypne přichytávání.';
   private r: SharedEndDrag | null = null;
   private preview: Model | null = null;
 
@@ -55,7 +56,8 @@ export class SharedEndMode extends ClickOrDrag {
     const tol = this.s.viewport.px(SNAP_PX);
     this.r =
       x === null ? null : dragSharedEnd(this.s.model, this.id, this.end, x, { tol, free: p.alt, ...exact });
-    const ok = this.r && !this.r.error && (this.moved || typed !== null);
+    // Úchop zvednutý klikem (tlačítko puštěné bez tahu) vede náhled i bez držení myši.
+    const ok = this.r && !this.r.error && (this.moved || !this.dragging || typed !== null);
     this.preview = ok && this.r ? this.s.editor.preview('assembly.updateSharedPart', this.r.params) : null;
   }
 
