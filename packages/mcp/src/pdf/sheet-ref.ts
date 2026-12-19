@@ -36,6 +36,32 @@ export function hasSheetRef(x: unknown): boolean {
   return isObj(x) && ('$sheet' in x || Object.values(x).some(hasSheetRef));
 }
 
+/** Bod odkazu: {x, y} i [x, y] (PM5-9); jiný tvar = chyba s příkladem. */
+function refPoint(x: unknown, name: string): { x: number; y: number } | undefined {
+  if (x === undefined) return undefined;
+  const num = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
+  if (Array.isArray(x) && x.length === 2 && num(x[0]) && num(x[1])) return { x: x[0], y: x[1] };
+  if (isObj(x) && num(x['x']) && num(x['y'])) return { x: x['x'], y: x['y'] };
+  throw new RefQueryError(
+    `$sheet.${name} musí být bod {x, y} nebo [x, y] v mm papíru, je ${JSON.stringify(x)}.`,
+  );
+}
+
+/** Odkaz s body převedenými na {x, y} (at, frame.origin, frame.at). */
+function normRef(ref: Record<string, unknown>): Record<string, unknown> {
+  const f = isObj(ref['frame']) ? ref['frame'] : undefined;
+  const frame = f && {
+    ...f,
+    ...(f['origin'] !== undefined ? { origin: refPoint(f['origin'], 'frame.origin') } : {}),
+    ...(f['at'] !== undefined ? { at: refPoint(f['at'], 'frame.at') } : {}),
+  };
+  return {
+    ...ref,
+    ...(ref['at'] !== undefined ? { at: refPoint(ref['at'], 'at') } : {}),
+    ...(frame ? { frame } : {}),
+  };
+}
+
 function pickOutline(list: readonly RefOutline[], ref: Record<string, unknown>, where: string): RefOutline {
   if (ref['outline'] !== undefined) {
     const o = list.find((x) => x.id === ref['outline']);
@@ -47,7 +73,9 @@ function pickOutline(list: readonly RefOutline[], ref: Record<string, unknown>, 
   }
   const at = ref['at'] as { x?: unknown; y?: unknown } | undefined;
   if (typeof at?.x !== 'number' || typeof at.y !== 'number')
-    throw new RefQueryError('$sheet potřebuje outline (číslo z pdf_outlines) nebo at {x, y} v mm papíru.');
+    throw new RefQueryError(
+      '$sheet potřebuje outline (číslo z pdf_outlines) nebo at {x, y} / [x, y] v mm papíru.',
+    );
   const o = outlineAt(list, { x: at.x, y: at.y });
   if (!o) throw new RefQueryError(`V bodě [${at.x}; ${at.y}] žádný obrys není (${where}, pdf_outlines).`);
   return o;
@@ -64,8 +92,9 @@ function frameOf(ref: Record<string, unknown>, scale: number | null, o: RefOutli
 }
 
 /** Jeden odkaz → obrys pro příkaz a záznam „resolved“. */
-function resolveOne(sheets: Sheets, ref: unknown, path: string) {
-  if (!isObj(ref)) throw new RefQueryError('$sheet musí být objekt {sheet, region, outline | at, frame}.');
+function resolveOne(sheets: Sheets, raw: unknown, path: string) {
+  if (!isObj(raw)) throw new RefQueryError('$sheet musí být objekt {sheet, region, outline | at, frame}.');
+  const ref = normRef(raw);
   const s = sheets.get(String(ref['sheet'] ?? ''));
   if (!s)
     throw new RefQueryError(`List ${String(ref['sheet'])} není otevřený – nejdřív pdf_open s cestou k PDF.`);

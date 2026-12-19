@@ -130,4 +130,15 @@ describe(`${P}: odkaz $sheet`, () => {
     expect(JSON.stringify(r.content)).toMatch(/Obrys 99 neexistuje, oblast R1 má obrysy 1–\d+/);
     expect(await edges()).toEqual(before);
   });
+
+  it('fronta-nalezu-2 PM5-9: $sheet přijme at a frame.origin i jako [x, y]; chybný bod řekne proč', async () => {
+    const { run, cabinetId, boardId } = await cabinetTop();
+    const ref = { $sheet: { sheet, region: 'R1', at: [100, 230], frame: { scale: 25, origin: [0, 0] } } };
+    const r = await run('cabinet.setBoardOutline', { cabinetId, boardId, contour: ref });
+    expect(r.isError).toBeFalsy();
+    const bad = { $sheet: { sheet, region: 'R1', at: [100] } };
+    const e = await run('cabinet.setBoardOutline', { cabinetId, boardId, contour: bad });
+    expect(e.isError).toBe(true);
+    expect(JSON.stringify(e.content)).toMatch(/\$sheet\.at musí být bod \{x, y\} nebo \[x, y\] v mm papíru/);
+  });
 });

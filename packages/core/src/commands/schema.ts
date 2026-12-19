@@ -54,16 +54,32 @@ function checkArray(s: JsonSchema, v: unknown[], at: string, out: string[]) {
   if (s.items) v.forEach((item, i) => validate(s.items as JsonSchema, item, `${at}[${i}]`, out));
 }
 
+/** Schéma bodu: objekt s povinnými x a y (PM5-9 – bod jde zapsat i jako [x, y]). */
+export const isPointSchema = (s: JsonSchema) =>
+  s.type === 'object' && !!s.properties?.['x'] && !!s.properties['y'] && !!s.required?.includes('x');
+
+/** Chyby nejbližší podoby z oneOf (stejný typ, nejméně chyb) – ať chyba řekne proč. */
+function nearestOneOf(s: JsonSchema, v: unknown, at: string): string {
+  const t = typeOf(v);
+  const tries = (s.oneOf ?? [])
+    .filter((alt) => !alt.type || typeMatches(alt.type, t))
+    .map((alt) => validate(alt, v, at, []))
+    .sort((a, b) => a.length - b.length);
+  const best = tries[0];
+  return best?.length ? ` (nejblíž: ${best.slice(0, 3).join('; ')})` : '';
+}
+
 /** Zkontroluje hodnotu podle schématu; vrací seznam chyb (prázdný = v pořádku). */
 export function validate(s: JsonSchema, v: unknown, at = 'params', out: string[] = []): string[] {
   if (s.oneOf) {
     const ok = s.oneOf.some((alt) => validate(alt, v, at, []).length === 0);
-    if (!ok) out.push(`${at}: neodpovídá žádné z povolených podob`);
+    if (!ok) out.push(`${at}: neodpovídá žádné z povolených podob${nearestOneOf(s, v, at)}`);
     return out;
   }
   const t = typeOf(v);
   if (s.type && !typeMatches(s.type, t)) {
-    out.push(`${at}: má být ${s.type}, je ${t}`);
+    const hint = isPointSchema(s) && t === 'array' ? ' (bod zapiš {x, y} nebo [x, y])' : '';
+    out.push(`${at}: má být ${s.type}, je ${t}${hint}`);
     return out;
   }
   if (s.enum && !s.enum.includes(v as string)) out.push(`${at}: povoleno ${s.enum.join(' / ')}`);
