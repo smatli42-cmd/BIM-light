@@ -215,3 +215,4 @@ zůstala u výkresu; sem jen nálezy bez obsahu výkresu.
 | PM5-12 | nízký | A | `pdf_compare` v čelním pohledu bere panel zakrytý lamelami a plsť jako „navíc“; zákryt v pohledu se neodečítá (souvisí s PM5-7). |
 | PM5-13 | ~~nízký~~ | B | **Opraveno 2026-12-19** (alias `slatsId`): `cabinet.deleteSlats` má parametr `id`, ostatní příkazy dílců `boardId` / `slatsId`-like názvy; agent zkusil `slatsId` a dočasně nechal v modelu dvě sady lamel. Sjednotit název nebo přijmout alias. |
 | PM5-14 | nízký | B | Chybí výsuvná police / výsuv pod tiskárnu (náhrada nastavitelnou policí) a `cabinet.setCorpus` přestaví dvířka zpět na plnou šířku (ruční zúžení podle výkresu nepřežije). |
+| PS3-1 | nízký | A | Tělesa šablony předmětu jiného tvaru než kvádr (válec, obrys, profil po dráze; `item/solids.ts` `pieceSolids`) se pod šikmou střechou neořezávají (`clipped: false`, bez `clipBoxByRoof`), kvádry ano. Ořez konvexních hranolů střechou doplnit s PS4. |

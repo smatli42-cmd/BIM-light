@@ -49,6 +49,20 @@ describe(`AI scénář: ${P} – tvary dílů a zkouška rozsahů`, () => {
     const [tid] = c.ai.call<string[]>('itemTemplate.create', { definition: tubeTable(must(tube)) });
     const st = place(c, must(tid));
     expect(row(c, st).size).toMatchObject({ width: 600, depth: 500, height: 450 });
+    // Kontrola rozdílu PS3: přepočet kusů po změně šablony zná profily projektu (jinak kus „zastará“).
+    const higher = tubeTable(must(tube));
+    const up = c.ai.raw('itemTemplate.update', {
+      id: tid,
+      definition: {
+        ...higher,
+        params: higher.params.map((q) => (q.key === 'výška' ? { ...q, default: 500 } : q)),
+      },
+    });
+    expect(up.ok).toBe(true);
+    expect(
+      c.ai.call<{ items: { id: string; stale?: unknown }[] }>('item.list', {}).items.find((r) => r.id === st)
+        ?.stale,
+    ).toBeUndefined();
     const bad = c.ai.raw('itemTemplate.create', { definition: tubeTable('nic') });
     expect(bad.ok).toBe(false);
     expect(bad.error?.message).toMatch(/parts\[1\]\.shape\.profileId: profil nic/);

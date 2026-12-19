@@ -68,7 +68,7 @@ function refitItem(
   it: Item,
   r: Refitted,
 ): { item: Item; problem: string | null } {
-  const tpl = customItemTemplate(t);
+  const tpl = customItemTemplate(t, before.profiles);
   const problem = tpl.check(r.params);
   const { stale: _old, ...base } = it;
   const rest = { ...base, ifcClass: templateIfcClass(tpl) };

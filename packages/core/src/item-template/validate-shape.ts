@@ -50,7 +50,9 @@ function pathIssues(s: Extract<PartShape, { kind: 'pathProfile' }>, path: string
       if (!isFormula(q?.[k]))
         out.push({ path: `${path}.path[${i}].${k}`, message: 'chybí vzorec nebo číslo' });
   });
-  if (s.roll !== undefined && typeof s.roll !== 'number')
+  if (s.closed !== undefined && typeof s.closed !== 'boolean')
+    out.push({ path: `${path}.closed`, message: 'uzavřená dráha je true / false' });
+  if (s.roll !== undefined && !Number.isFinite(s.roll))
     out.push({ path: `${path}.roll`, message: 'natočení je číslo (°)' });
 }
 

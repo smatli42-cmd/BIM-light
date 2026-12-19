@@ -141,6 +141,14 @@ describe(`${P}: tvary dílů`, () => {
       6,
     );
     expect(messages(tubeTable('nic')).join()).toMatch(/parts\[1\]\.shape\.profileId: profil nic/);
+    const odd = tubeTable('tr');
+    const bad = {
+      ...odd,
+      parts: odd.parts.map((p) =>
+        p.id === 'n' ? { ...p, shape: { ...p.shape, closed: 'ano', roll: null } } : p,
+      ),
+    } as never;
+    expect(messages(bad).join()).toMatch(/shape\.closed: uzavřená dráha.*shape\.roll: natočení/);
   });
 
   it(`${P} / 5: výřez válcem = kruh, obrysem = mnohoúhelník; jiná osa u výřezu je chyba`, () => {
