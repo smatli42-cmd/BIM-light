@@ -2,6 +2,7 @@
 // knihovnu). Knihovna není v modelu: příkazy dostanou položku jako parametr (obsah souboru .json, jako balíček
 // u clipboard.paste); zapsat ji do knihovny umí aplikace a most k AI (dotaz atypLibrary.pack + úložiště).
 import { parseAtypEntry } from '../../atyp-library/file.ts';
+import { atypKindOf } from '../../atyp-library/pack.ts';
 import { placeAssembly, updateAssembly } from '../../atyp-library/place-assembly.ts';
 import { libraryLink, placeAtyp, updateAtyp } from '../../atyp-library/place-atyp.ts';
 import { ATYP_ENTRY_FORMAT, type AtypEntry } from '../../atyp-library/types.ts';
@@ -141,7 +142,9 @@ export const atypLibraryUpdate = defineCommand<{ id: Id; entry: unknown }>({
   run(model, p, ctx) {
     const target = targetOf(model, p.id);
     const e = entryOf(p.entry);
-    if ((e.kind === 'assembly') !== (target === 'sestava'))
+    const c = model.cabinets[p.id];
+    const kind = target === 'sestava' ? 'assembly' : c && atypKindOf(c);
+    if (e.kind !== kind)
       fail('invalid-params', `entry: položka „${e.name}“ je jiného druhu než prvek ${p.id}`);
     if (target === 'sestava') return updateAssembly(model, p.id, e.package, e, ctx);
     return updateAtyp(model, p.id, e.package, e, ctx);
