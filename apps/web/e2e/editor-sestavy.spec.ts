@@ -303,3 +303,41 @@ test(`${T} + připomínka 3 (nástroj Kóta): kóta po délce soklu, číslo + E
   await page.keyboard.press('Delete');
   await expect(page.getByTestId('asm-udim-k1')).toHaveCount(0);
 });
+
+test(`${T} + připomínka 4 (přichycení kóty): bod se přichytí ke konci dílu i hraně skříňky se značkou, náhled za myší, číslo posune vybraný díl`, async ({
+  page,
+}) => {
+  const { mark, shared } = await open(page);
+  await page.getByTestId(`asm-row-${mark}.S1`).click();
+  const c = async (id: string) => {
+    const b = (await page.getByTestId(id).boundingBox())!;
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  };
+  const [a, b] = [await c('asm-grip-start'), await c('asm-grip-end')];
+  await page.getByTestId('asm-dim').click();
+  const snap = page.getByTestId('asm-udims').locator('text.d-snapt');
+  // Hrana skříňky nad soklem (mimo roh): značka s popiskem „hrana – A08…“.
+  await page.mouse.move(a.x + 5, a.y - 70);
+  await expect(page.getByTestId('asm-udim-snap')).toBeVisible();
+  await expect(snap).toHaveText(new RegExp(`^hrana – ${mark}`));
+  // Kousek vedle konce soklu: přichytí se ke konci soklu.
+  await page.mouse.move(a.x + 6, a.y + 3);
+  await expect(snap).toHaveText('konec – Sokl');
+  await page.mouse.click(a.x + 6, a.y + 3);
+  await page.mouse.move(b.x - 5, b.y - 4);
+  await expect(snap).toHaveText('konec – Sokl');
+  await page.mouse.click(b.x - 5, b.y - 4);
+  // Živý náhled kóty s číslem za myší, třetí klik ji usadí.
+  await page.mouse.move((a.x + b.x) / 2, a.y + 60);
+  await expect(page.getByTestId('asm-udim-live')).toBeVisible();
+  await page.mouse.click((a.x + b.x) / 2, a.y + 60);
+  const dim = page.getByTestId('asm-udim-k1');
+  const len = Number((await dim.textContent())!.replace(/\s/g, ''));
+  await expect(page.getByTestId('asm-udim-live')).toHaveCount(0);
+  await dim.click();
+  await dim.click();
+  await page.getByTestId('asm-udim-in-k1').fill(String(len - 100));
+  await page.getByTestId('asm-udim-in-k1').press('Enter');
+  await expect(dim).toHaveText(String(len - 100));
+  expect((await shared()).endOffset).toBe(-100);
+});

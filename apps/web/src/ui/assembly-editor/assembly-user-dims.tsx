@@ -5,55 +5,24 @@
 import {
   assemblyDims,
   dimEnds,
+  dimHorizontal,
   type AssemblyDimShown,
   type AssemblyDimView,
-  type AssemblyView,
   type FurnitureAssembly,
   type Vec2,
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
-import { asmDimPoints, pickAsmDim, pickedAsmDim } from '../../session/assembly-dim-tool.ts';
+import { asmDimPoints, dimOffset, pickAsmDim, pickedAsmDim } from '../../session/assembly-dim-tool.ts';
+import type { PlaneDragStep } from '../../interaction/plane-drag.ts';
+import { assemblyPick } from '../../session/assembly-editor.ts';
 import type { Session } from '../../session/session.ts';
 import { DimH, DimV } from '../cabinet-panel/draw.tsx';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
-import { flat, type AssemblyViewKind } from './assembly-pics.tsx';
-
-/** Vzdálenost přichycení k hraně v bodech plochy. */
-const SNAP_PX = 10;
+import type { AssemblyViewKind } from './assembly-pics.tsx';
 
 /** Pohled, ve kterém jde kótovat (řez ne). */
 export const dimView = (kind: AssemblyViewKind): AssemblyDimView | null =>
   kind === 'plan' || kind === 'front' ? kind : null;
-
-/** Nejbližší hodnota ze seznamu do `tol`, jinak bod sám. */
-function nearest(v: number, list: readonly number[], tol: number): number {
-  let best = v;
-  let d = tol;
-  for (const x of list)
-    if (Math.abs(x - v) <= d) {
-      d = Math.abs(x - v);
-      best = x;
-    }
-  return best;
-}
-
-/** Bod nástroje Kóta přichycený k hranám kusů a dílů (každá souřadnice zvlášť – roh i hrana). */
-export function snapDimPoint(v: AssemblyView, kind: AssemblyViewKind, w: Vec2, at: Place): Vec2 {
-  const rs = v.pieces.map((q) => flat(q.box, kind));
-  const tol = SNAP_PX / at.k;
-  return {
-    x: nearest(
-      w.x,
-      rs.flatMap((r) => [r.x0, r.x1]),
-      tol,
-    ),
-    y: nearest(
-      w.y,
-      rs.flatMap((r) => [r.z0, r.z1]),
-      tol,
-    ),
-  };
-}
 
 /** Kótovací čára v bodech plochy: konce a místo čísla. */
 function line(d: { horizontal: boolean; points: readonly Vec2[]; offset: number }, at: Place) {
@@ -73,8 +42,14 @@ const shownDims = (s: Session, a: FurnitureAssembly, kind: AssemblyViewKind): As
   return view ? assemblyDims(s.model, a, view) : [];
 };
 
-/** Kresba vlastních kót a rozdělané kóty (body a spojnice). */
-export function UserDimLines(p: { s: Session; a: FurnitureAssembly; kind: AssemblyViewKind; at: Place }) {
+/** Kresba vlastních kót a rozdělané kóty: body, živý náhled za myší a značka přichycení. */
+export function UserDimLines(p: {
+  s: Session;
+  a: FurnitureAssembly;
+  kind: AssemblyViewKind;
+  at: Place;
+  hover: PlaneDragStep | null;
+}) {
   const view = dimView(p.kind);
   const pts = view ? asmDimPoints(p.a.id, view) : [];
   const sel = pickedAsmDim(p.s, p.a.id);
@@ -91,8 +66,44 @@ export function UserDimLines(p: { s: Session; a: FurnitureAssembly; kind: Assemb
       {pts.map((q) => (
         <circle key={`${q.x},${q.y}`} cx={X(q.x)} cy={Y(q.y)} r={4} class="d-snap" />
       ))}
-      {pts.length === 2 && pts[0] && pts[1] && (
-        <line x1={X(pts[0].x)} y1={Y(pts[0].y)} x2={X(pts[1].x)} y2={Y(pts[1].y)} class="d-tdim" />
+      <DimPreview pts={pts} hover={p.hover} at={p.at} />
+    </g>
+  );
+}
+
+/** Živý náhled: spojnice k myši po prvním bodu, kótovací čára s odsazením po druhém; značka přichycení. */
+function DimPreview(p: { pts: readonly Vec2[]; hover: PlaneDragStep | null; at: Place }) {
+  const h = p.hover;
+  if (!h) return null;
+  const X = (x: number) => p.at.x + x * p.at.k;
+  const Y = (y: number) => p.at.y - y * p.at.k;
+  const [a, b] = p.pts;
+  const two = a && b && { horizontal: dimHorizontal(p.pts), points: p.pts, offset: dimOffset(p.pts, h.at) };
+  const l = two && line(two, p.at);
+  const D = l?.h ? DimH : DimV;
+  return (
+    <g data-testid="asm-udim-preview">
+      {a && !b && <line x1={X(a.x)} y1={Y(a.y)} x2={X(h.at.x)} y2={Y(h.at.y)} class="d-tdim" />}
+      {l && <D a={l.a} b={l.b} at={l.at} from={l.from} c="d-dt d-tdim" />}
+      {l && a && b && (
+        <text x={l.tx} y={l.ty} class="d-tdt" data-testid="asm-udim-live">
+          {Math.round(Math.abs(two.horizontal ? b.x - a.x : b.y - a.y))}
+        </text>
+      )}
+      {h.label && (
+        <>
+          <rect
+            x={X(h.at.x) - 5}
+            y={Y(h.at.y) - 5}
+            width={10}
+            height={10}
+            class="d-snap"
+            data-testid="asm-udim-snap"
+          />
+          <text x={X(h.at.x) + 9} y={Y(h.at.y) + 20} class="d-snapt">
+            {h.label}
+          </text>
+        </>
       )}
     </g>
   );
@@ -112,7 +123,10 @@ export function UserDimValues(p: ValuesProps) {
   const sel = pickedAsmDim(p.s, p.a.id);
   const write = (id: string, text: string) => {
     const value = Number(text.replace(',', '.'));
-    if (p.s.run('assembly.setDimValue', { assemblyId: p.a.id, dimId: id, value }).ok) setEdit(null);
+    // Hýbe se vybraný společný díl, vede-li k němu kóta (Revit); jinak díl na druhém bodě kóty.
+    const move = assemblyPick(p.a.id);
+    const params = { assemblyId: p.a.id, dimId: id, value, ...(move && { move }) };
+    if (p.s.run('assembly.setDimValue', params).ok) setEdit(null);
   };
   return (
     <>

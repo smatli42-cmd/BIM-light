@@ -82,7 +82,7 @@ describe(`AI scénář: ${P}`, () => {
       offset: -300,
     });
     expect(must(list().dims[0]).value).toBe(120);
-    c.ai.call('assembly.setDimValue', { assemblyId: aid, dimId: k, value: 50 });
+    c.ai.call('assembly.setDimValue', { assemblyId: aid, dimId: k, value: 50, move: plinth });
     expect(must(list().sharedParts[0]).axis.x0).toBe(x0 - 50);
     expect(must(list().dims[0]).value).toBe(50);
     c.ai.call('assembly.deleteDims', { assemblyId: aid, dimIds: [k] });

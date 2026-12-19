@@ -123,25 +123,36 @@ function sharedEndAt(
   return g ? { id: r.piece, end: g.end } : null;
 }
 
+/** Který bod kóty se hýbe: konec dílu `prefer` (vybraný díl – Revit: hýbe se vybraný prvek), jinak druhý bod,
+ *  jinak první (první bod = odkud se měří). */
+function movingIndex(m: Model, d: AssemblyDim, pts: readonly Vec2[], prefer?: Id): number | null {
+  const last = d.points.length - 1;
+  const ok = (i: number) => !!sharedEndAt(m, d.refs?.[i], pts[i]?.x ?? NaN);
+  const order = [last, 0];
+  const mine = order.filter((i) => prefer && d.refs?.[i]?.piece === prefer && ok(i));
+  return mine[0] ?? order.find(ok) ?? null;
+}
+
 /** Přepsané číslo kóty: parametry assembly.updateSharedPart, nebo důvod, proč kóta dílem nehýbe. */
 export function assemblyDimMove(
   m: Model,
   a: FurnitureAssembly,
   dimId: string,
   value: number,
+  prefer?: Id,
 ): { params: Readonly<Record<string, unknown>> } | { error: string } {
   const d = a.dims?.find((x) => x.id === dimId);
   const shown = assemblyDims(m, a).find((x) => x.id === dimId);
   if (!d || !shown) return { error: `Kóta ${dimId} v sestavě není` };
   if (!shown.horizontal) return { error: 'Svislá kóta dílem nehýbe – jen kóta po délce sestavy' };
-  const [p, q] = dimEnds(shown.points);
-  // Hýbe se díl na druhém bodě, jinak na prvním (první bod = odkud se měří).
-  const last = d.points.length - 1;
-  const moving = sharedEndAt(m, d.refs?.[last], q.x) ? { at: q, from: p, i: last } : { at: p, from: q, i: 0 };
-  const end = sharedEndAt(m, d.refs?.[moving.i], moving.at.x);
-  if (!end) return { error: 'Kóta nevede ke konci společného dílu – číslo jde změnit jen u kóty k dílu' };
-  const side = Math.sign(moving.at.x - moving.from.x) || 1;
-  const r = dragSharedEnd(m, end.id, end.end, moving.from.x + side * value, { tol: 0, free: true });
+  const i = movingIndex(m, d, shown.points, prefer);
+  const at = i === null ? undefined : shown.points[i];
+  const from = i === 0 ? shown.points[shown.points.length - 1] : shown.points[0];
+  const end = i === null || !at ? null : sharedEndAt(m, d.refs?.[i], at.x);
+  if (!end || !at || !from)
+    return { error: 'Kóta nevede ke konci společného dílu – číslo jde změnit jen u kóty k dílu' };
+  const side = Math.sign(at.x - from.x) || 1;
+  const r = dragSharedEnd(m, end.id, end.end, from.x + side * value, { tol: 0, free: true });
   if (!r || r.error) return { error: r?.error ?? 'Díl nejde posunout' };
   return { params: r.params };
 }

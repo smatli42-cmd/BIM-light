@@ -59,6 +59,10 @@ Akceptační list a maketa Fable schváleny uživatelem 2026-12-19. Bez změny f
 12. **Nástroj Kóta sestavy** (`assembly.dims`, volitelné, bez SCHEMA): 2 body v půdorysu / čele + klik usadí
    čáru; bod drží odkaz na hranu dílu, na kterém leží (konec dílu má přednost). Přepsané číslo posune konec
    společného dílu (`assembly.setDimValue`); bez živého náhledu (jen body).
+13. **Připomínka 4** (mění 12): přichycení bodu kóty přes službu `interaction` (`plane-pick.ts`, jádro
+   `assemblyDimSnap`): roh skříňky / konec dílu > nejbližší bod hrany, 10 px, značka s popiskem, Alt bez
+   přichycení; živý náhled spojnice a kóty s číslem za myší. Celá čelní hrana konce dílu = „konec“. Číslo
+   hýbe vybraným dílem, vede-li k němu kóta (Revit, `move`), jinak dílem na 2. bodě, jinak na 1.
 
 ## A5c – společné díly sestavy (schváleno 2026-12-19, v main, ukázka `?ukazka=spolecne-dily`)
 

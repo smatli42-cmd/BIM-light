@@ -38,8 +38,9 @@ nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
   skříňky (přichytí se k líci korpusu a čel); **hloubku vratek** zadáš v panelu. Vybraný díl ukáže
   **dočasné kóty** – klik na číslo, nová hodnota a Enter díl přesně posune. Kolečko přibližuje, prostřední
   tlačítko posouvá. **Kóta** v paletě: v půdorysu nebo čele klikni na hranu, na druhou hranu a třetím
-  klikem usaď kótu; kóta jde s dílem. Klik na její číslo ji vybere (Delete smaže), druhý klik číslo otevře –
-  nová hodnota a Enter posune konec společného dílu, ke kterému kóta vede. Stejné úchopy má vybraný díl i v hlavním půdorysu. AI: `app_editor` › `open: assembly`.
+  klikem usaď kótu; bod se přichytí k rohu skříňky, konci dílu nebo hraně (čtvereček s popiskem, Alt
+  přichycení vypne) a kóta s číslem jde za myší; kóta jde s dílem. Klik na její číslo ji vybere (Delete smaže), druhý klik číslo otevře –
+  nová hodnota a Enter posune konec společného dílu, ke kterému kóta vede (vybraný díl má přednost). Stejné úchopy má vybraný díl i v hlavním půdorysu. AI: `app_editor` › `open: assembly`.
 - **Výpis nábytku** – sestava je nadpis, pod ní její kusy a společné díly.
 - **Výkres atypu sestavy** – půdorys kolem celé sestavy, pohled A na celou sestavu, řez přes každý kus
   a legenda; ve složce Atypy.

@@ -22,6 +22,8 @@ export {
   sharedEndGrips,
 } from './shared-ends.ts';
 export { setSharedTempDim, sharedTempDims } from './shared-dims.ts';
+export { assemblyDimSnap } from './dim-snap.ts';
+export type { AssemblyDimSnap } from './dim-snap.ts';
 export { assemblyDimMove, assemblyDimRefs, assemblyDims, dimEnds, dimHorizontal } from './user-dims.ts';
 export type { AssemblyDimShown } from './user-dims.ts';
 export type { SharedDimKey, SharedDimSet, SharedTempDim } from './shared-dims.ts';

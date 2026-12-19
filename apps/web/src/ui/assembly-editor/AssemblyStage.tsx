@@ -17,7 +17,10 @@ import {
   viewRect,
   type AssemblyViewKind,
 } from './assembly-pics.tsx';
-import { UserDimLines, UserDimValues, dimView, snapDimPoint } from './assembly-user-dims.tsx';
+import { UserDimLines, UserDimValues, dimView } from './assembly-user-dims.tsx';
+import { useDimPick } from './assembly-dim-hover.ts';
+import type { PlaneDragStep } from '../../interaction/plane-drag.ts';
+import type { PlanePick } from '../../interaction/plane-pick.ts';
 import { TempDimValues } from './shared-temp-dims.tsx';
 import { useDragEvents, type Mm } from './shared-end-drag.ts';
 import { StageGrips, Trackers, gripDrag, stageGrips, type Drag, type Grips } from './stage-grips.tsx';
@@ -95,6 +98,7 @@ function StagePic(p: {
   cut: number | null;
   g: Grips;
   drag: Drag | null;
+  hover: PlaneDragStep | null;
 }) {
   const { v, kind, at, sel } = p;
   const floor = at.y - (v.box?.z0 ?? 0) * at.k;
@@ -105,7 +109,7 @@ function StagePic(p: {
       {kind === 'front' && <FrontTags v={v} at={at} sel={sel} />}
       {kind === 'front' && <FrontDims v={v} at={at} />}
       {kind === 'plan' && <PlanDims v={v} at={at} />}
-      <UserDimLines s={p.s} a={p.a} kind={kind} at={at} />
+      <UserDimLines s={p.s} a={p.a} kind={kind} at={at} hover={p.hover} />
       <StageGrips at={at} g={p.g} drag={p.drag} />
     </svg>
   );
@@ -119,8 +123,25 @@ function mmAt(el: HTMLElement | null, at: Place | null, scale: number, e: MouseE
   return { x: (px - at.x) / at.k, y: (at.y - py) / at.k, px, py };
 }
 
-export function AssemblyStage(p: { s: Session; a: FurnitureAssembly; kind: AssemblyViewKind }) {
-  const { s, a, kind } = p;
+/** Klik nástroje Kóta: bod přichycený službou PlanePick. */
+function dimClick(
+  s: Session,
+  id: string,
+  kind: AssemblyViewKind,
+  pick: PlanePick | null,
+  m: Mm,
+  alt: boolean,
+) {
+  const view = dimView(kind);
+  if (pick && view) asmDimClick(s, id, view, pick.click(m, alt));
+}
+
+/** Dvojklik na kus otevře jeho editor (společný díl ne). */
+function openPiece(s: Session, id: string | null) {
+  if (id && !s.model.cabinets?.[id]?.shared) openAssemblyPiece(s, id);
+}
+
+export function AssemblyStage({ s, a, kind }: { s: Session; a: FurnitureAssembly; kind: AssemblyViewKind }) {
   const { ref, box, scale } = usePicBox();
   const [drag, setDrag] = useState<Drag | null>(null);
   const v = assemblyView(s.model, a);
@@ -133,26 +154,34 @@ export function AssemblyStage(p: { s: Session; a: FurnitureAssembly; kind: Assem
   const toMm = (e: MouseEvent) => mmAt(ref.current, at, scale, e);
   const pieceAt = (m: Mm | null) => m && hit(v, kind, cut, m.x, m.y);
   useDragEvents(s, drag, toMm, () => setDrag(null));
+  const pick = useDimPick(s, a, kind, ref.current, toMm, at);
   const down = (e: PointerEvent) => {
     const m = toMm(e);
-    // Zvednutý úchop (klik bez tahu): druhý klik dokončí puštění tlačítka v tahu, ne výběr.
-    if (drag || !m || !at || e.button !== 0) return;
-    const view = dimView(kind);
-    if (asmDimToolOn(a.id)) return view && asmDimClick(s, a.id, view, snapDimPoint(v, kind, m, at));
+    if (drag || !m || !at || e.button !== 0) return; // zvednutý úchop: druhý klik jen dokončí tah
+    if (asmDimToolOn(a.id)) return dimClick(s, a.id, kind, pick, m, e.altKey);
     pickAsmDim(s, a.id, null);
     const d = sel && gripDrag({ s, sel, at, m, g, e, end: () => setDrag(null) });
     if (!d) return setAssemblyPick(s, a.id, pieceAt(m));
     e.preventDefault();
     setDrag(d);
   };
-  const dbl = (e: MouseEvent) => {
-    const id = pieceAt(toMm(e));
-    if (id && !s.model.cabinets?.[id]?.shared) openAssemblyPiece(s, id);
-  };
+  const dbl = (e: MouseEvent) => openPiece(s, pieceAt(toMm(e)));
   return (
     <div class="asm-stage" ref={ref} data-testid={`asm-stage-${kind}`} onPointerDown={down} onDblClick={dbl}>
       {box && at && (
-        <StagePic s={s} a={a} v={v} kind={kind} at={at} box={box} sel={sel} cut={cut} g={g} drag={drag} />
+        <StagePic
+          s={s}
+          a={a}
+          v={v}
+          kind={kind}
+          at={at}
+          box={box}
+          sel={sel}
+          cut={cut}
+          g={g}
+          drag={drag}
+          hover={pick?.view() ?? null}
+        />
       )}
       {at && sel && g.tdims && (
         <TempDimValues s={s} id={sel} dims={g.tdims.dims} at={at} box={g.tdims.box} scale={scale} />

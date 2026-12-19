@@ -3,7 +3,8 @@
   "sluzba": {
     "apps/web/src/canvas/DrawingCanvas.tsx": "půdorys – události jdou do Controlleru (interaction/controller.ts)",
     "apps/web/src/ui/cabinet-editor/editor-host.ts": "editor skříně (RK2) – tahy jdou do interaction/plane-drag.ts, pomůcky kreslí interaction/plane-drag-paint.ts",
-    "apps/web/src/ui/assembly-editor/shared-end-drag.ts": "editor sestavy (A5d) – tah konce společného dílu jde do interaction/plane-drag.ts"
+    "apps/web/src/ui/assembly-editor/shared-end-drag.ts": "editor sestavy (A5d) – tah konce společného dílu jde do interaction/plane-drag.ts",
+    "apps/web/src/ui/assembly-editor/assembly-dim-hover.ts": "editor sestavy (A5d 4) – body nástroje Kóta jdou do interaction/plane-pick.ts, přichycení jádro assemblyDimSnap"
   },
   "neni-kresleni": {
     "apps/web/src/ui/layout/Splitter.tsx": "tažení dělítka panelů, ne kresba",

@@ -40,3 +40,46 @@ describe(`${N}: bod kóty se přichytí k dílu, na kterém leží`, () => {
     ]);
   });
 });
+
+describe(`připomínka A5d 4 (ovládání kótou): číslo kóty posune díl jako v Revitu`, () => {
+  it(`připomínka A5d 4: kóta od hrany skříňky ke konci soklu – číslo posune konec soklu`, () => {
+    const { f, a, plinth } = line();
+    const cab = assemblyView(f.model, a()).pieces.find((q) => !q.shared)!.box;
+    const box = assemblyView(f.model, a()).pieces.find((q) => q.id === plinth)!.box;
+    const z = (box.z0 + box.z1) / 2;
+    const [k] = f.run('assembly.addDim', {
+      assemblyId: a().id,
+      view: 'front',
+      points: [
+        { x: cab.x0, y: cab.z1 },
+        { x: box.x1, y: z },
+      ],
+      offset: -200,
+    });
+    f.run('assembly.setDimValue', { assemblyId: a().id, dimId: k!, value: box.x1 - cab.x0 - 150 });
+    expect(f.model.cabinets[plinth]?.shared?.endOffset).toBe(-150);
+  });
+
+  it(`připomínka A5d 4: kóta mezi konci dvou dílů – move = vybraný díl se hýbe, druhý stojí (základ 25)`, () => {
+    const { f, a, plinth } = line();
+    const box = assemblyView(f.model, a()).pieces.find((q) => q.id === plinth)!.box;
+    const z = (box.z0 + box.z1) / 2;
+    const [k] = f.run('assembly.addDim', {
+      assemblyId: a().id,
+      view: 'front',
+      points: [
+        { x: box.x0, y: z },
+        { x: box.x1, y: z },
+      ],
+      offset: -200,
+    });
+    f.run('assembly.setDimValue', {
+      assemblyId: a().id,
+      dimId: k!,
+      value: box.x1 - box.x0 - 100,
+      move: plinth,
+    });
+    const p = f.model.cabinets[plinth]?.shared;
+    expect([p?.startOffset ?? 0, p?.endOffset ?? 0]).toEqual([0, -100]);
+  });
+});

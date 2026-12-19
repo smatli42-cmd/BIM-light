@@ -79,22 +79,22 @@ export const assemblyDeleteDims = defineCommand<{ assemblyId: Id; dimIds: string
   },
 });
 
-export const assemblySetDimValue = defineCommand<{ assemblyId: Id; dimId: string; value: number }>({
+export const assemblySetDimValue = defineCommand<{ assemblyId: Id; dimId: string; value: number; move?: Id }>({
   name: 'assembly.setDimValue',
   label: 'Číslo kóty sestavy',
   description:
     'Přepíše číslo vlastní kóty sestavy: konec společného dílu, ke kterému kóta vede (druhý bod, jinak první), ' +
-    'se posune tak, aby kóta měla hodnotu value (mm); odkud se měří, zůstane. Jen vodorovná kóta ke konci dílu.',
+    'se posune tak, aby kóta měla hodnotu value (mm); odkud se měří, zůstane. Jen vodorovná kóta ke konci dílu. ' +
+    'move = id společného dílu, který se má hýbat (vybraný díl, Revit), když kóta vede k víc dílům.',
   group: GROUP,
-  params: S.object({ assemblyId: S.id, dimId: { type: 'string' }, value: S.number('nová hodnota (mm)') }, [
-    'assemblyId',
-    'dimId',
-    'value',
-  ]),
-  run(model, { assemblyId, dimId, value }, ctx) {
+  params: S.object(
+    { assemblyId: S.id, dimId: { type: 'string' }, value: S.number('nová hodnota (mm)'), move: S.id },
+    ['assemblyId', 'dimId', 'value'],
+  ),
+  run(model, { assemblyId, dimId, value, move }, ctx) {
     const a = assemblyOf(model, assemblyId);
     if (!Number.isFinite(value) || value < 0) fail('invalid-params', 'value: nezáporné číslo (mm)');
-    const r = assemblyDimMove(model, a, dimId, value);
+    const r = assemblyDimMove(model, a, dimId, value, move);
     if ('error' in r) fail('invalid', r.error);
     return assemblyUpdateSharedPart.run(model, r.params as never, ctx);
   },
