@@ -374,6 +374,9 @@ const STEPS: Migrations = {
   // 132 → 133 (vývojová fáze, bez převodu): úrovně podlaží jako modré značky okna – konce čar úrovní u pohledu
   // `Section.storeyLevelExtents` (nepovinné, chybí = výchozí konce).
   132: (data) => data,
+  // 133 → 134 (vývojová fáze, bez převodu): Moje atypy A5b – volitelný odkaz na knihovnu `library`
+  // u skříně a sestavy.
+  133: (data) => data,
 };
 
 /**
