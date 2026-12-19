@@ -21,7 +21,7 @@ export const cabinetList = defineQuery<{ cabinetId?: string; storeyId?: string }
   name: 'cabinet.list',
   label: 'Skříně',
   description:
-    'Skříně na míru: id, podlaží, označení atypu mark, název, position (levý přední dolní roh), angle (°), ' +
+    'Skříně na míru: id, podlaží, označení atypu mark, název, library (odkaz na Moje atypy {itemId, version, name} nebo null), position (levý přední dolní roh), angle (°), ' +
     'elevation, size (šířka, výška, hloubka obálky dílců, mm), corpus (poslední parametry pomůcky), roles ' +
     '(role → materiál, dekor, hrana, tloušťka) a boards (dílce: id, role, název, natočení, roh x / y / z ' +
     'v lokální soustavě, length / width / thickness, materiál, závěs dvířek), slope (šikmina: offset od ' +
@@ -41,6 +41,7 @@ export const cabinetList = defineQuery<{ cabinetId?: string; storeyId?: string }
           mark: c.mark,
           name: c.name,
           status: c.status,
+          library: c.library ?? null,
           position: { x: r1(c.position.x), y: r1(c.position.y) },
           angle: r1(c.angle),
           elevation: c.elevation,

@@ -36,7 +36,7 @@ export const assemblyList = defineQuery<{ storeyId?: string; assemblyId?: string
   name: 'assembly.list',
   label: 'Sestavy nábytku',
   description:
-    'Sestavy nábytku: id, mark (A10), name, storeyId; members = členové v pořadí označení (id, mark A10.1, ' +
+    'Sestavy nábytku: id, mark (A10), name, storeyId, library (odkaz na Moje atypy {itemId, version, name} nebo null); members = členové v pořadí označení (id, mark A10.1, ' +
     'name, outline v půdorysu); sharedParts = společné díly (atypy – id, mark A10.S1, name, kind, face, row, ' +
     'from, to, startOffset, endOffset, params, memberIds = kusy pod dílem, size š × h × v, outline; dílce ' +
     'cabinet.get). Celou sestavu posuneš / otočíš selection.move / transform s cabinetIds = memberIds + id ' +
@@ -53,6 +53,7 @@ export const assemblyList = defineQuery<{ storeyId?: string; assemblyId?: string
         mark: a.mark,
         name: a.name,
         storeyId: a.storeyId,
+        library: a.library ?? null,
         memberIds: a.memberIds,
         members: orderedMembers(m, a).map((c) => ({
           id: c.id,
