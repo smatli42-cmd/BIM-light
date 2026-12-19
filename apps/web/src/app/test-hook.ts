@@ -1,7 +1,7 @@
 // Okno do aplikace pro prohlížečové testy (Playwright): čtení modelu, převod mm → px
 // a příprava scény příkazy z registru. Data mění zase jen příkazy (základ 6).
 import type { Model, Vec2 } from '@bim-light/core';
-import { gripViews, permDimViews } from '../interaction/hits.ts';
+import { gripViews, permDimViews, slabGripViews } from '../interaction/hits.ts';
 import { joinMarkers } from '../interaction/join-markers.ts';
 import { tempDimViews } from '../interaction/temp-layout.ts';
 import { windowFlipGrips } from '../interaction/tools/select/window-flip.ts';
@@ -26,6 +26,10 @@ export interface TestHook {
   /** Trvalé kóty: číslo, zámek a bod na čáře v px stránky. */
   perms(): { id: string; text: Px; lock: Px; line: Px }[];
   grips(): { end: string; at: Px }[];
+  /** Úchopy obrysů a konců (desky, schodiště, nábytek, konce společných dílů) v px stránky. */
+  slabGrips(): { kind: string; index: number; at: Px }[];
+  /** Vybere skříně (jako klik; výběr není data modelu). */
+  pickCabinets(ids: string[]): void;
   /** Šipky přehození vybraného okna (vně / uvnitř = side, levé / pravé = hand) v px stránky. */
   flips(): { what: string; at: Px }[];
   joinMarkers(): { wallId: string; end: string; style: string; at: Px }[];
@@ -129,6 +133,8 @@ export function installTestHook(s: Session) {
     temps: () => tempsOf(s, page),
     perms: () => permsOf(s, page),
     grips: () => gripViews(s).map((g) => ({ end: g.end, at: page(g.at) })),
+    slabGrips: () => slabGripViews(s).map((g) => ({ kind: g.kind, index: g.index, at: page(g.at) })),
+    pickCabinets: (ids) => s.selection.only('cabinetIds', ids),
     flips: () => windowFlipGrips(s).map((g) => ({ what: g.what, at: page(g.at) })),
     joinMarkers: () =>
       joinMarkers(s).map((m) => ({ wallId: m.wallId, end: m.end, style: m.style, at: page(m.at) })),

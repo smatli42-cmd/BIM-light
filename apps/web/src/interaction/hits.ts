@@ -28,6 +28,7 @@ import { tempDimViews, type TempDimView } from './temp-layout.ts';
 import { taperGrips, type TaperGrip } from './tools/select/taper-mode.ts';
 import { wallOutlineGrips } from './tools/select/outline-vertex-mode.ts';
 import { cabinetGripViews } from './tools/select/cabinet-ops.ts';
+import { sharedEndGripViews } from './tools/select/shared-end-mode.ts';
 import { selectedDormerGrips } from './dormer-grips.ts';
 import { railingGripViews } from './tools/select/railing-ops.ts';
 import { stairGripPoints } from './tools/select/stair-grips.ts';
@@ -64,7 +65,8 @@ type SlabGripKind =
   | 'wallOutline'
   | 'stair'
   | 'railing'
-  | 'cabinet';
+  | 'cabinet'
+  | 'sharedEnd';
 
 /** Uzel obrysu jediné vybrané desky (D2), otvoru v desce (D3), střechy, nebo konec osy trámu (S4a). */
 export interface SlabGripView {
@@ -185,7 +187,7 @@ export function slabGripViews(s: Session): SlabGripView[] {
       end: 'vertex' as const,
       at: s.viewport.toScreen(q),
     }));
-  const rail = railingGripViews(s) ?? cabinetGripViews(s);
+  const rail = railingGripViews(s) ?? sharedEndGripViews(s) ?? cabinetGripViews(s);
   if (rail) return rail;
   const stair = s.selection.singleStair;
   // Schodiště: úchopy = body zadané čáry (S2) nebo hranice zón (K1b), za nimi sloupky pod podestou (S5a).

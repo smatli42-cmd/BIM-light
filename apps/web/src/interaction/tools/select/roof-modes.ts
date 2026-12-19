@@ -16,6 +16,7 @@ import { RoomLeaderMode } from './room-leader-mode.ts';
 export { roomLeaderMenu } from './room-leader-mode.ts';
 import { DormerGripMode, dormerGeo } from './dormer-modes.ts';
 import { WallOutlineVertexMode } from './outline-vertex-mode.ts';
+import { SharedEndMode } from './shared-end-mode.ts';
 
 export class RoofEdgeMode extends ClickOrDrag {
   readonly hint =
@@ -86,6 +87,7 @@ export function outlineGripMode(s: Session, g: SlabGripView, p: PointerInfo): Mo
     if (d && geo) return new DormerGripMode(s, d, geo, g.index, p);
   }
   if (g.kind === 'roomLeader') return new RoomLeaderMode(s, g.id, g, p);
+  if (g.kind === 'sharedEnd') return new SharedEndMode(s, g.id, g.index === 0 ? 'start' : 'end', p);
   if (g.kind === 'wallOutline') return new WallOutlineVertexMode(s, g.id, g.index, p);
   if (g.kind === 'roof' && g.end === 'mid') return new RoofEdgeMode(s, g.id, g.index, p);
   if (g.kind === 'beam') return new BeamEndMode(s, g.id, g.index === 0 ? 'start' : 'end', p);

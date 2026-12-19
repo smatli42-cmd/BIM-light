@@ -64,3 +64,27 @@ test(`${T} 4: dvojklik na kus otevře jeho editor, Zpět do sestavy vrátí edit
   await page.getByTestId('cab-editor-back').click();
   await expect(page.getByTestId('asm-title')).toBeVisible();
 });
+
+test(`${T} 6: tah konce soklu i v hlavním půdorysu (úchop, číslo + Enter, jeden krok Zpět)`, async ({
+  page,
+}) => {
+  await openFlag(page, '&flags=editor-sestavy&ukazka=editor-sestavy');
+  const id = await page.evaluate(() => {
+    const m = window.__bim!.model();
+    const c = Object.values(m.cabinets!).find((x) => x.shared && x.name === 'Sokl')!;
+    window.__bim!.pickCabinets([c.id]);
+    return c.id;
+  });
+  const shared = () => page.evaluate((x) => window.__bim!.model().cabinets![x]!.shared!, id);
+  await expect.poll(() => page.evaluate(() => window.__bim!.slabGrips().length)).toBe(2);
+  const g = await page.evaluate(() => window.__bim!.slabGrips().find((x) => x.kind === 'sharedEnd')!.at);
+  await page.mouse.move(g.x, g.y);
+  await page.mouse.down();
+  await page.mouse.move(g.x - 30, g.y, { steps: 4 });
+  await page.keyboard.type('120');
+  await page.keyboard.press('Enter');
+  await page.mouse.up();
+  await expect.poll(async () => (await shared()).startOffset).toBe(120);
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await shared()).startOffset).toBe(0);
+});
