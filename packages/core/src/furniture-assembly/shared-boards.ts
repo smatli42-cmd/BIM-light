@@ -8,7 +8,7 @@ import { PLINTH_FALLBACK, SHARED_DEFAULTS, type SharedBinding, type SharedParams
 export type GenBoard = Omit<Board, 'id'>;
 
 /** Rozměry dílu s doplněnými výchozími hodnotami druhu. */
-export const paramsOf = (s: SharedBinding): Required<Omit<SharedParams, 'returns'>> & SharedParams => ({
+export const paramsOf = (s: SharedBinding): Required<Omit<SharedParams, 'returns' | 'depth'>> & SharedParams => ({
   ...SHARED_DEFAULTS[s.kind],
   ...s.params,
 });
@@ -80,10 +80,11 @@ function plinthBoards(s: SharedBinding, b: SharedBox, ends: PlinthEnds): GenBoar
   const h = p.height || (b.gap > 1 ? b.gap : PLINTH_FALLBACK);
   const [xs, xe, t] = [b.x0 - s.startOffset, b.x1 + s.endOffset, p.thickness];
   const y = b.yc + p.overhang;
+  // Vratka jde od čela dozadu o zadanou délku, nejvýš k zádům kusů (připomínka A5d).
+  const y1 = p.depth ? Math.min(b.y1, y + Math.max(p.depth, 2 * t)) : b.y1;
   const out = [front(span('plinth', 'sokl', 'plinth'), xs, xe, y, 0, h, t)];
-  if (ends.left) out.push(side(span('plinth', 'sokl boční levý', 'plinth-l'), xs, y + t, b.y1, 0, h, t));
-  if (ends.right)
-    out.push(side(span('plinth', 'sokl boční pravý', 'plinth-r'), xe - t, y + t, b.y1, 0, h, t));
+  if (ends.left) out.push(side(span('plinth', 'sokl boční levý', 'plinth-l'), xs, y + t, y1, 0, h, t));
+  if (ends.right) out.push(side(span('plinth', 'sokl boční pravý', 'plinth-r'), xe - t, y + t, y1, 0, h, t));
   return out;
 }
 

@@ -124,6 +124,30 @@ test(`${T} 6 + připomínka (úchop klikem): klik na úchop, pustit, posunout, �
   await expect.poll(off).toBe(120);
 });
 
+test(`${T} + připomínka (sokl): úchop na čele soklu – klik, posunout, 0 + Enter = sokl pod líc korpusu`, async ({
+  page,
+}) => {
+  const { mark, shared } = await open(page);
+  await page.getByTestId(`asm-row-${mark}.S1`).click();
+  await page.getByTestId('asm-small-plan').click();
+  const b = (await page.getByTestId('asm-grip-setback').boundingBox())!;
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.move(b.x + b.width / 2, b.y - 20, { steps: 4 });
+  await expect(page.getByTestId('asm-tracker-setback')).toBeVisible();
+  await page.keyboard.type('0');
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await shared()).params?.overhang).toBe(0);
+});
+
+test(`${T} + připomínka (sokl): hloubka vratek v panelu zkrátí boční vratky`, async ({ page }) => {
+  const { mark, shared } = await open(page);
+  await page.getByTestId(`asm-row-${mark}.S1`).click();
+  const f = page.getByTestId('shared-depth');
+  await f.fill('300');
+  await f.press('Enter');
+  await expect.poll(async () => (await shared()).params?.depth).toBe(300);
+});
+
 test(`${T} + připomínka (zoom): kolečko v okně editoru přiblíží, prostřední tlačítko posune`, async ({
   page,
 }) => {

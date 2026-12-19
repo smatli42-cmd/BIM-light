@@ -58,13 +58,17 @@ function Sizes({ b, upd }: { b: SharedBinding; upd: (k: string, v: unknown) => v
         </div>
       )}
       {b.kind === 'plinth' && (
-        <Select
-          label="Vratky"
-          testid="shared-returns"
-          value={v.returns ?? 'auto'}
-          items={RETURNS}
-          on={(x) => upd('returns', x)}
-        />
+        <div class="cp-row2">
+          <Select
+            label="Vratky"
+            testid="shared-returns"
+            value={v.returns ?? 'auto'}
+            items={RETURNS}
+            on={(x) => upd('returns', x)}
+          />
+          {/* 0 = vratky až k zádům kusů (připomínka A5d: vratky nešly zkrátit). */}
+          <Num label="Hloubka vratek" testid="shared-depth" value={v.depth ?? 0} on={(x) => upd('depth', x)} />
+        </div>
       )}
     </>
   );

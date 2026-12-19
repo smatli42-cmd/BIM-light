@@ -9,7 +9,8 @@ import { setEndDragging, setEndLive } from '../../session/assembly-editor.ts';
 import type { Session } from '../../session/session.ts';
 
 /** Stav tahu, který kreslí velký pohled (náhled, přichycení, okénko s čísly). */
-export interface EndDragState {
+export interface EndDragState extends StageDrag {
+  readonly kind: 'end';
   readonly id: Id;
   readonly end: SharedEnd;
   /** Původní poloha konce po ose (duch). */
@@ -17,6 +18,7 @@ export interface EndDragState {
   field: 'offset' | 'length';
   last: SharedEndDrag | null;
   drag: PlaneDrag;
+  key?(k: string): boolean;
 }
 
 /** Začne tah konce dílu `id`; souřadnice jsou v soustavě sestavy (x po ose, y dozadu, mm). */
@@ -30,7 +32,7 @@ export function startEndDrag(
   tolMm: number,
   click: () => void,
 ): EndDragState {
-  const st = { id, end, x0, field: 'offset', last: null } as Omit<EndDragState, 'drag'> & {
+  const st = { kind: 'end', id, end, x0, field: 'offset', last: null } as Omit<EndDragState, 'drag'> & {
     drag?: PlaneDrag;
   };
   const host: PlaneDragHost = {
@@ -62,7 +64,9 @@ export function startEndDrag(
     click,
   };
   st.drag = new PlaneDrag(host, at, px);
-  return st as EndDragState;
+  const done = st as EndDragState;
+  done.key = (k) => endDragKey(done, k);
+  return done;
 }
 
 /** Klávesa během tahu: Tab přepne pole (odsazení / délka), ostatní jde službě tahu. */
@@ -83,12 +87,17 @@ export interface Mm {
   py: number;
 }
 
-/** Tah konce: pohyb a puštění myši a klávesy (čísla, Tab, Enter, Esc) jdou do tahu, dokud běží. */
+/** Tah v půdorysu editoru (konec dílu nebo zapuštění soklu): služba tahu a klávesy navíc (Tab). */
+export interface StageDrag {
+  readonly drag: PlaneDrag;
+  key?(k: string): boolean;
+}
+
+/** Tah: pohyb a puštění myši a klávesy (čísla, Tab, Enter, Esc) jdou do tahu, dokud běží. */
 export function useDragEvents(
   s: Session,
-  drag: EndDragState | null,
+  drag: StageDrag | null,
   toMm: (e: MouseEvent) => Mm | null,
-  y: number,
   end: () => void,
 ) {
   const [, tick] = useState(0);
@@ -97,7 +106,7 @@ export function useDragEvents(
     setEndDragging(s, true);
     const move = (e: PointerEvent) => {
       const m = toMm(e);
-      if (m) drag.drag.move({ x: m.x, y }, { x: e.clientX, y: e.clientY }, e.altKey);
+      if (m) drag.drag.move({ x: m.x, y: m.y }, { x: e.clientX, y: e.clientY }, e.altKey);
       tick((n) => n + 1);
     };
     const up = () => {
@@ -105,7 +114,7 @@ export function useDragEvents(
       if (!drag.drag.active) end();
     };
     const key = (e: KeyboardEvent) => {
-      if (!endDragKey(drag, e.key)) return;
+      if (!(drag.key ? drag.key(e.key) : drag.drag.key(e.key))) return;
       e.preventDefault();
       e.stopPropagation();
       if (!drag.drag.active) end();

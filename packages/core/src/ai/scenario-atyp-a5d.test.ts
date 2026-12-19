@@ -39,5 +39,11 @@ describe(`AI scénář: ${P}`, () => {
     const after = must(list().sharedParts[0]).axis;
     expect(before.x0 - after.x0).toBe(120);
     expect(after.x1).toBe(before.x1);
+
+    // Připomínka A5d (sokl): zapuštění a délka vratek stejným příkazem jako úchop čela a pole v panelu.
+    c.ai.call('assembly.updateSharedPart', { id: plinth, overhang: 0, depth: 300 });
+    type P = { params: { overhang?: number; depth?: number } };
+    const sp = must(c.ai.call<{ sharedParts: P[] }[]>('assembly.list', { assemblyId: aid })[0]).sharedParts;
+    expect(must(sp[0]).params).toMatchObject({ overhang: 0, depth: 300 });
   });
 });

@@ -21,6 +21,8 @@ export {
   MIN_SHARED_LENGTH,
   sharedEndGrips,
 } from './shared-ends.ts';
+export { dragPlinthSetback, plinthSetbackGrip } from './shared-setback.ts';
+export type { PlinthSetbackDrag, PlinthSetbackGrip } from './shared-setback.ts';
 export type { AxisSpan, SharedEnd, SharedEndDrag, SharedEndGrip, SharedEndInput } from './shared-ends.ts';
 export {
   MAX_BOARD_LENGTH,

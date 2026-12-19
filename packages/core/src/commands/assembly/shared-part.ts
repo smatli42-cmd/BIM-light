@@ -56,11 +56,12 @@ const FIELDS: Record<string, JsonSchema> = {
     PLINTH_RETURNS,
     'vratky soklu: auto = na volném konci (ne u stěny), none, left, right, both',
   ),
+  depth: mm('délka vratek soklu od čela dozadu (mm); 0 = až k zádům kusů'),
   materialId: S.id,
   name: { type: 'string', description: 'název dílu (výchozí podle druhu)' },
 };
 
-const PARAM_KEYS = ['thickness', 'overhang', 'height', 'foam', 'radius', 'returns'] as const;
+const PARAM_KEYS = ['thickness', 'overhang', 'height', 'foam', 'radius', 'returns', 'depth'] as const;
 
 interface Fields extends SharedParams {
   face?: SharedFace;
