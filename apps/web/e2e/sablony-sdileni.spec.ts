@@ -2,6 +2,7 @@
 // šablonu… stáhne .json, Importovat šablonu… ho v jiném projektu načte a šablonu vybere.
 import { expect, test, type Page } from './base.ts';
 import { palTool } from './rozhrani-helpers.ts';
+import { clickAt } from './helpers.ts';
 import { openFlag } from './nabytek-helpers.ts';
 
 const P = 'navrh-p2b-sablony / PS8';
@@ -40,6 +41,21 @@ test(`${P}: export šablony do .json a import v jiném projektu`, async ({ page,
   expect(await templates(b)).toEqual([...before, 'Konferenční stolek s policí']);
   await expect(b.getByTestId('item-new-template')).toHaveValue(/.+/);
   await expect(b.getByTestId('item-template-export')).toBeEnabled();
+});
+
+test(`${P}: připomínka 2026-12-19 – vybraný stolek má export a import šablony přímo v panelu Předmět`, async ({
+  page,
+}) => {
+  await open(page, '&flags=sablony-sdileni&ukazka=sablony-sdileni');
+  await palTool(page, 'select');
+  // Stolek sahá od bodu (zadní hrana, y 1100) k −y: klik do jeho středu ho vybere.
+  await clickAt(page, 1300, 800);
+  await expect(page.getByTestId('item-info')).toBeVisible();
+  await expect(page.getByTestId('item-template-name')).toContainText('Konferenční stolek s policí');
+  const download = page.waitForEvent('download');
+  await page.getByTestId('item-template-export').click();
+  expect((await download).suggestedFilename()).toBe('Konferenční stolek s policí.json');
+  await expect(page.getByTestId('item-template-import')).toBeVisible();
 });
 
 test(`${P}: bez přepínače tlačítka nejsou`, async ({ page }) => {

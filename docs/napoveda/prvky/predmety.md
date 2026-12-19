@@ -138,8 +138,9 @@ jste „tloušťka“?“) a nic se nezapíše. Tvar desky může AI převzít z
 jako body (oblouky zůstanou oblouky, čelo je vpředu); otvor v obrysu se nevynechá – AI to ohlásí.
 Vyzkoušej ve scéně [Vlastní kus nábytku přes AI](ukazka:sablony-ai): stolek s policí a stůl s deskou z výkresu.
 
-**Sdílení šablony** (zkušebně, adresa s `?flags=sablony-sdileni`): v nástroji **Předmět** vyber vlastní šablonu
-a **Exportovat šablonu…** ji uloží jako `.json`; v jiném projektu ji **Importovat šablonu…** načte a vybere.
+**Sdílení šablony** (zkušebně, adresa s `?flags=sablony-sdileni`): klikni na umístěný kus – v panelu Předmět
+je část **Šablona** s tlačítkem **Exportovat šablonu…**, které ji uloží jako `.json` (totéž v nástroji Předmět
+pro šablonu vybranou v seznamu); v jiném projektu ji **Importovat šablonu…** načte a vybere.
 Stejná šablona podruhé se použije stávající, jiný obsah se stejným názvem dostane „Název (2)“. Parametrický
 profil (trubka, hranol) jede v souboru se šablonou; šablonu s kresleným profilem přenes schránkou – zkopíruj kus
 (Ctrl+C) a vlož ho v jiném projektu (Ctrl+V), přijde i šablona a profil. Soubor se jen čte jako data: upravený

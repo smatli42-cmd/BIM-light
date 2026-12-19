@@ -37,7 +37,7 @@ async function importTemplate(s: Session) {
 export function TemplateShare({ s, template }: { s: Session; template: string }) {
   const custom = s.model.itemTemplates[template] !== undefined;
   return (
-    <div class="row">
+    <>
       <button
         data-testid="item-template-export"
         disabled={!custom}
@@ -53,6 +53,6 @@ export function TemplateShare({ s, template }: { s: Session; template: string })
       >
         Importovat šablonu…
       </button>
-    </div>
+    </>
   );
 }
