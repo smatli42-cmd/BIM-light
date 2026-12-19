@@ -84,6 +84,7 @@ export * as scenes_rezy_starsi from './scenes-rezy-starsi.ts';
 export * as scenes_rovina_rezu from './scenes-rovina-rezu.ts';
 export * as scenes_rozhrani_paleta from './scenes-rozhrani-paleta.ts';
 export * as scenes_sablona from './scenes-sablona.ts';
+export * as scenes_sablony_ai from './scenes-sablony-ai.ts';
 export * as scenes_sablony_tvary from './scenes-sablony-tvary.ts';
 export * as scenes_sablony from './scenes-sablony.ts';
 export * as scenes_schodiste_ai from './scenes-schodiste-ai.ts';
