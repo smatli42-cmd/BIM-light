@@ -9,6 +9,7 @@ import { findDashes } from './dashes.ts';
 import { PointGrid } from './grid.ts';
 import { chains, type JoinSeg } from './join.ts';
 import { dedupe, explode, styleKey, type Prim } from './prims.ts';
+import { fixAccents } from './text-accents.ts';
 import { joinTexts } from './text-join.ts';
 import type { CleanOptions, RawLayer, RawSheet, RefItem, RefSheet, RefStyle } from './types.ts';
 
@@ -140,7 +141,8 @@ export function cleanSheet(raw: RawSheet, opt: CleanOptions = {}): RefSheet {
     p.kind === 'curve' ? [{ s: p.s, shape: { kind: 'curve', a: p.a, c1: p.c1, c2: p.c2, b: p.b } }] : [],
   );
   const tj = joinTexts(raw.texts.map(restyle));
-  const items = buildItems([...jn.drafts, ...curves], ex.fills, tj.texts);
+  const ta = fixAccents(tj.texts);
+  const items = buildItems([...jn.drafts, ...curves], ex.fills, ta.texts);
   const report = {
     segments: ex.segments,
     ...ls.counts,
@@ -149,6 +151,7 @@ export function cleanSheet(raw: RawSheet, opt: CleanOptions = {}): RefSheet {
     circles: jn.circles,
     joined: opt.join === false ? 0 : jn.joined,
     ...(tj.joined && { textsJoined: tj.joined }),
+    ...(ta.fixed && { accentsFixed: ta.fixed }),
   };
   const layers = layerList(raw, new Set(items.map((i) => i.layer)));
   return { size: raw.size, layers, sourceLayers, items, images: raw.images, report };

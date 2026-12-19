@@ -102,6 +102,8 @@ export interface CleanReport {
   readonly joined: number;
   /** Kolik textů rozložených na znaky se slepilo (fronta-nalezu-2 PK-3). */
   readonly textsJoined?: number;
+  /** Kolik textů dostalo složenou diakritiku (fronta-nalezu-2 PK-12). */
+  readonly accentsFixed?: number;
 }
 
 /** Vyčištěný list. */
