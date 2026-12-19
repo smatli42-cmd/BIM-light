@@ -250,3 +250,29 @@ Akceptace: scénář `ai/scenario-sablony.test.ts`, scéna `?ukazka=sablony` (`s
 12. Úprava šablony, která odebere uložení používané kusy (např. `faceSide`, když zásuvka sedí v boku), se
     odmítne s počtem kusů – nejdřív je přesuň nebo smaž (jako Revit: rodina hostovaná plochou nejde změnit na
     jiného hostitele, dokud v projektu stojí kusy). Chybějící `params` / `roles` / `parts` v definici = prázdné.
+
+## J5 – akceptační list (testy `cabinet/handle-type.test.ts`, scénář `ai/scenario-cabinet.test.ts`; schváleno 2026-12-19)
+
+1. Madlo ze šablony skříně vypadá stejně – tělesa, pohled na čelo, zlaté snímky beze změny.
+2. Výpis kování má stejné texty („Madlo rozteč 160 mm“, „Knoflík Ø 30 mm“, „Úchytková lišta 564 mm“).
+3. Madlo 160 na dvou přihrádkách = jeden typ U1; madlo 320 = typ U2 s vlastním řádkem kování.
+4. Kopie typu U1 přejmenovaná na „Madlo nerez“ s roztečí 192 na jedné přihrádce = vlastní řádek kování.
+5. `itemType.update` rozteče U1 změní všechna madla U1 (tělesa i kování).
+6. Tlačný otvírač = bez typu, bez tělesa, řádek „Tlačný otvírač“.
+7. Typ použitý jako úchytka nejde smazat; `item.place` šablony úchytky je chyba s radou.
+8. Kopie skříně do jiného projektu nese typ úchytky; `cabinet.parts` vrací `typeId`; krok ve scénáři AI.
+
+## Rozhodl Code (schváleno 2026-12-19) – J5
+
+1. Vestavěné šablony `handleBar` (Madlo, rozteč 32–1200), `handleKnob` (Knoflík, Ø 10–100), `handleEdge`
+   (Úchytková lišta, délka 0 = celá hrana); předpona U, IFC `IfcDiscreteAccessory`.
+2. Úchytky nejsou v katalogu Předmět (šablona `front: true`); `item.place` úchytky = chyba.
+3. Uložené pravidlo `{typeId?, orient, place, side, edge}`; druh (madlo / knoflík / lišta / tlačný) se odvodí
+   ze šablony typu.
+4. `cabinet.setSpace` / `setFront` › `handle` přijme `{typeId}` nebo `{template, params}`: najde typ se stejnou
+   šablonou a parametry, jinak založí nový (U1, U2…); `{template: 'push'}` = tlačný otvírač.
+5. Úprava parametrů typu změní všechna čela, která ho používají (jako typ v Revitu).
+6. Řádek kování = název typu (lišta + délka, je-li „celá hrana“).
+7. Typy úchytek jsou v seznamu typů předmětů (přejmenovat, kopírovat, upravit).
+8. Změna formátu = náhled `nahledy/predmet-j5`, `SCHEMA_VERSION` 131 (vývojová fáze bez převodu).
+9. Pevné kvádry úchytek v `cabinet/handles.ts` jsou smazané ve stejné změně.
