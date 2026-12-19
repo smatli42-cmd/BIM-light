@@ -204,18 +204,18 @@ export const profileDelete = defineCommand<{ profileId: string }>({
   name: 'profile.delete',
   label: 'Smazat profil',
   description:
-    'Smaže profil z knihovny projektu i s blokem kresby. Profil použitý u šatní tyče smazat nejde (nejdřív jiný ' +
-    'profil).',
+    'Smaže profil z knihovny projektu i s blokem kresby. Profil použitý u šatní tyče, dílce nebo ' +
+    'vlastní šablony předmětu smazat nejde (nejdřív jiný profil).',
   group: GROUP,
   params: S.object({ profileId: S.id }, ['profileId']),
   run(model, p) {
     const old = profileOf(model, p.profileId);
     const users = profileUsers(model, old.id);
     const where = users.map(
-      (id) => model.cabinets[id]?.name ?? model.cabinetTypes[id]?.name ?? model.frontStyles[id]?.name ?? id,
+      (id) => model.cabinets[id]?.name ?? model.cabinetTypes[id]?.name ?? model.frontStyles[id]?.name ?? model.itemTemplates[id]?.name ?? id,
     );
     if (users.length)
-      fail('invalid', `Profil „${old.name}“ používá šatní tyč (${where.join(', ')}) – nejde smazat`);
+      fail('invalid', `Profil „${old.name}“ používá ${where.join(', ')} – nejde smazat`);
     const { [old.id]: _gone, ...profiles } = model.profiles;
     const m = { ...model, profiles };
     return { model: old.shape.kind === 'drawn' ? removeBlock(m, old.shape.blockId) : m };

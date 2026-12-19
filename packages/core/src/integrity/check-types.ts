@@ -3,6 +3,7 @@ import { findAppearance } from '../appearance/project.ts';
 import { hatchExists } from '../hatch/project.ts';
 import { symbolSound } from '../item/symbol.ts';
 import { TEMPLATES } from '../item/templates/index.ts';
+import { templateProfileRefs } from '../item-template/profiles-used.ts';
 import type { Id } from '../ids/index.ts';
 import type { WallLayer } from '../wall-type/types.ts';
 import { req } from './check-elements.ts';
@@ -116,6 +117,10 @@ export function checkTypes(r: Report): void {
     for (const [d, sym] of Object.entries(t.planSymbols ?? {}))
       if (!symbolSound(sym))
         r.add('malformed', o, `planSymbols.${d}`, `${who(o)}: poškozená značka typu (${d})`);
+  });
+  // Profily dílů vlastních šablon (PS8: schránka i převzetí je přinesou s šablonou).
+  each(r, 'itemTemplates', (t, o) => {
+    for (const ref of templateProfileRefs(t)) r.ref(o, ref.field, 'profiles', ref.id);
   });
   checkCabinetTypes(r);
 }

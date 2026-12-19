@@ -3,6 +3,7 @@
 // Profily hran a profilové dílce (A3b) odkazují na profil přímo (tvar se čte živě); smazat používaný nejde.
 import type { HangerProfile } from '../cabinet/rails.ts';
 import type { Cabinet, CabinetSpace, SpaceNode } from '../cabinet/types.ts';
+import { templateProfileIds } from '../item-template/profiles-used.ts';
 import type { Model } from '../model/types.ts';
 import { profileSize } from './profile.ts';
 import type { ProfileDef } from './types.ts';
@@ -32,12 +33,13 @@ const bodyUses = (
   !!b.profileParts?.some((x) => x.profileId === id) ||
   !!b.slatClads?.some((x) => x.profileId === id);
 
-/** Skříně, typy skříní a styly čel (A3c), které profil `id` používají (hláška při mazání, dotaz profile.list › usedBy). */
+/** Skříně, typy skříní, styly čel (A3c) a vlastní šablony předmětů (PS8), které profil `id` používají (hláška při mazání, dotaz profile.list › usedBy). */
 export function profileUsers(m: Model, id: string): string[] {
   return [
     ...Object.values(m.cabinets).filter((c) => bodyUses(c, id)),
     ...Object.values(m.cabinetTypes).filter((t) => bodyUses(t.body, id)),
     ...Object.values(m.frontStyles).filter((s) => s.kind === 'frame' && s.profileId === id),
+    ...Object.values(m.itemTemplates).filter((t) => templateProfileIds(t).includes(id)),
   ].map((c) => c.id);
 }
 

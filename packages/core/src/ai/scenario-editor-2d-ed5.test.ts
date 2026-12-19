@@ -146,7 +146,7 @@ describe(`AI scénář: ${E}`, () => {
         ).spaces[0]?.rails[0],
       );
     expect(rail().profile).toMatchObject({ name: 'Trubka', width: 30 });
-    expect(c.error('profile.delete', { profileId: tube })).toMatch(/používá šatní tyč \(Šatna\)/);
+    expect(c.error('profile.delete', { profileId: tube })).toMatch(/používá Šatna – nejde smazat/);
     expect(c.error('block.delete', { blockId: draw })).toMatch(/kresba profilu „Trubka“/);
     c.ai.call('profile.update', { profileId: tube, name: 'Tyč 30' });
     expect(rail().profile?.name).toBe('Tyč 30');
