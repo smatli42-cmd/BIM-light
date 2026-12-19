@@ -1,14 +1,13 @@
 // Adaptér vlastní šablony na `ItemTemplate` (navrh-p2b-sablony PS2): ostatní kód (tělesa, značka, výkaz,
 // příkazy) nerozlišuje vestavěnou a vlastní šablonu. Tělesa z dílů, výřezy z dílů role `výřez` (J6),
-// jednoduchý půdorys z dílů (4.5: hrubá obrys obálky, střední viditelné díly, jemná + skryté čárkovaně).
-// PS3: válec a obrys s osou z kreslí v půdorysu svůj obrys, ostatní tvary obdélník obálky dílu (PS4 dokreslí).
-import type { ItemBox, ItemCut, ItemParams, ItemShape, SymbolShape } from '../item/types.ts';
+// půdorys z dílů ve 3 podrobnostech (4.5, PS4 – plan.ts).
+import type { ItemBox, ItemCut, ItemParams, ItemShape } from '../item/types.ts';
 import type { ItemTemplate, ParamSpec } from '../item/templates/spec.ts';
-import { rect } from '../item/templates/spec.ts';
 import { FUNCTION_INFO, type CustomTemplate } from './custom-types.ts';
 import { evaluateTemplate, evaluationProblem } from './evaluate-template.ts';
 import type { ParamDef } from './measures.ts';
 import type { PartSolid } from './parts.ts';
+import { templatePlan } from './plan.ts';
 import type { TemplateProfiles } from './shapes.ts';
 
 const specOf = (p: ParamDef): ParamSpec => ({
@@ -21,33 +20,6 @@ const specOf = (p: ParamDef): ParamSpec => ({
   ...(p.unit !== 'ano/ne' && p.max !== undefined && { max: p.max }),
   ...(p.options && { options: p.options }),
 });
-
-/** Díl je shora celý zakrytý vyšším dílem (noha pod deskou). */
-function covered(s: PartSolid, all: readonly PartSolid[]): boolean {
-  const top = s.z + s.dz;
-  return all.some(
-    (o) =>
-      o !== s &&
-      !o.cut &&
-      o.z + o.dz > top &&
-      o.x <= s.x &&
-      o.y <= s.y &&
-      o.x + o.dx >= s.x + s.dx &&
-      o.y + o.dy >= s.y + s.dy,
-  );
-}
-
-/** Půdorys dílu: obrys tvaru (válec, obrys s osou z), jinak obdélník. */
-const footprint = (s: PartSolid, role: 'inner' | 'hidden'): SymbolShape =>
-  s.outline ? { points: s.outline, closed: true, role } : rect(s.x, s.y, s.dx, s.dy, role);
-
-function planOf(solids: readonly PartSolid[], w: number, d: number): ItemShape['plan'] {
-  const body = solids.filter((s) => !s.cut);
-  const outline: SymbolShape = rect(0, 0, w, d, 'outline');
-  const seen = body.filter((s) => !covered(s, body)).map((s) => footprint(s, 'inner'));
-  const hidden = body.filter((s) => covered(s, body)).map((s) => footprint(s, 'hidden'));
-  return { coarse: [outline], medium: [outline, ...seen], fine: [outline, ...seen, ...hidden] };
-}
 
 const boxOf = (s: PartSolid): ItemBox => ({
   x: s.x,
@@ -85,7 +57,7 @@ export function customShape(t: CustomTemplate, p: ItemParams, profiles: Template
     height: h,
     boxes: e.solids.filter((s) => !s.cut).map(boxOf),
     ...(cuts.length && { cuts }),
-    plan: planOf(e.solids, w, d),
+    plan: templatePlan(e.solids, t.mounts?.[0] ?? 'free', t.function === 'hardware'),
   };
 }
 
