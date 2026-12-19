@@ -5,12 +5,21 @@
 // čekají klik na prvek (Trám – pásek, kleština, výměna, sloupek; připomínka uživatele 2026-11-29: sloupek pod
 // vaznicí v půdorysu): jen jednotlivé prvky, klik použije zvýrazněného kandidáta. Karta prvku ukazuje vždy
 // kandidáta Tabu i s pořadím, Shift+Tab jde zpět (připomínka uživatele 2026-11-30, jako tooltip v Revitu).
-import { BEAM_ROLE_NAMES, leafMembers, openingName, topGroupOf, type Id, type Model } from '@bim-light/core';
+import {
+  assemblyPickIds,
+  BEAM_ROLE_NAMES,
+  leafMembers,
+  openingName,
+  topGroupOf,
+  type Id,
+  type Model,
+} from '@bim-light/core';
+import { pickAssemblyOf } from './assembly-pick.ts';
 import { groupUi, selectedIds, selectIds } from './groups.ts';
 import type { Session } from './session.ts';
 
 export interface Candidate {
-  readonly kind: 'group' | 'element';
+  readonly kind: 'group' | 'assembly' | 'element';
   /** Id skupiny nebo prvku. */
   readonly id: Id;
   /** Co se vybere (u skupiny všichni její členové). */
@@ -35,14 +44,19 @@ export function candidates(m: Model, under: readonly Id[], single = false): Cand
   const seen = new Set<Id>();
   for (const id of ids) {
     const g = single ? undefined : topGroupOf(m, id);
-    if (!g) out.push({ kind: 'element', id, ids: [id], rep: id });
+    const a = single || g ? null : pickAssemblyOf(m, id);
+    if (a) {
+      if (!seen.has(a.id)) out.push({ kind: 'assembly', id: a.id, ids: assemblyPickIds(m, a), rep: id });
+      seen.add(a.id);
+    } else if (!g) out.push({ kind: 'element', id, ids: [id], rep: id });
     else if (!seen.has(g)) {
       seen.add(g);
       out.push({ kind: 'group', id: g, ids: leafMembers(m, g), rep: id });
     }
   }
   for (const id of ids)
-    if (!single && topGroupOf(m, id)) out.push({ kind: 'element', id, ids: [id], rep: id });
+    if (!single && (topGroupOf(m, id) || pickAssemblyOf(m, id)))
+      out.push({ kind: 'element', id, ids: [id], rep: id });
   return out;
 }
 
@@ -55,6 +69,10 @@ const CATEGORY: Readonly<Record<string, string>> = {
 
 /** Název kandidáta pro stavový řádek. */
 export function candidateLabel(m: Model, c: Candidate): string {
+  if (c.kind === 'assembly') {
+    const a = m.furnitureAssemblies[c.id];
+    return `Sestava „${a ? `${a.mark} ${a.name}` : ''}“ (${c.ids.length} prvků)`;
+  }
   if (c.kind === 'group') {
     const g = m.groups[c.id];
     const name = (g && m.groupTypes[g.typeId]?.name) ?? 'Skupina';

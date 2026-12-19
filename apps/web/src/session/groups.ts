@@ -11,6 +11,7 @@ import {
   type Id,
   type Model,
 } from '@bim-light/core';
+import { assemblyWhole } from './assembly-pick.ts';
 import { historyChanged, openUndoScope } from './history.ts';
 import { blockedByLock } from './edit-lock.ts';
 import { uiPick } from './selection.ts';
@@ -74,8 +75,12 @@ export function afterPick(s: Session, before: readonly Id[], toggle: boolean) {
   const removed = before.filter((id) => !now.includes(id));
   if (!added.length && !removed.length) return;
   const m = s.model;
+  // Skupina, nebo sestava nábytku (A5) – obojí se vybírá celé.
   const whole = (ids: readonly Id[]) =>
-    ids.flatMap((id) => topGroupOf(m, id) ?? []).flatMap((g) => pickable(m, g));
+    ids.flatMap((id) => {
+      const g = topGroupOf(m, id);
+      return g ? pickable(m, g) : (assemblyWhole(m, id) ?? []);
+    });
   const drop = new Set(toggle ? whole(removed) : []);
   const add = whole(toggle ? added : now).filter((id) => !drop.has(id) && !now.includes(id));
   if (!drop.size && !add.length) return;

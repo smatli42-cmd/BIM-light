@@ -8,6 +8,7 @@ import { cabinetDefaults } from '../../session/cabinet-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { WorktopButton } from '../worktop/WorktopButton.tsx';
+import { AssemblyButtons } from '../assembly/AssemblyInfo.tsx';
 import { Num, Seg } from '../stair/StairFields.tsx';
 import { CabinetBoards, CabinetRoles } from './CabinetBoards.tsx';
 import { CabinetParts } from './CabinetParts.tsx';
@@ -168,12 +169,14 @@ export function SelectedCabinetInfo({ s, cabinets }: { s: Session; cabinets: Cab
       <>
         <OneCabinet s={s} c={one} />
         <WorktopButton s={s} cabinets={cabinets} />
+        <AssemblyButtons s={s} cabinets={cabinets} />
       </>
     );
   return (
     <section data-testid="cabinet-many">
       <p>Vybráno skříní: {cabinets.length}. Vlastnosti se upravují po jedné skříni.</p>
       <WorktopButton s={s} cabinets={cabinets} />
+      <AssemblyButtons s={s} cabinets={cabinets} />
     </section>
   );
 }

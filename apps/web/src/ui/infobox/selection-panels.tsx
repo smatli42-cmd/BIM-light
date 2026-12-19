@@ -17,6 +17,7 @@ import { openDimensionSettings } from '../dimension-settings/DimensionSettingsDi
 import { SelectedDormerInfo } from '../dormer/DormerInfo.tsx';
 import { OpeningPanel } from '../OpeningPanel.tsx';
 import { SelectedRailingInfo } from '../railing/RailingInfo.tsx';
+import { AssemblyInfo, selectedAssembly } from '../assembly/AssemblyInfo.tsx';
 import { SelectedCabinetInfo } from '../cabinet/CabinetInfo.tsx';
 import { SelectedItemsInfo } from '../item/ItemInfo.tsx';
 import { SelectedWorktopsInfo } from '../worktop/WorktopInfo.tsx';
@@ -70,6 +71,8 @@ function StairsPanel({ s }: { s: Session }) {
 }
 
 function CabinetsPanel({ s }: { s: Session }) {
+  const a = selectedAssembly(s);
+  if (a) return <AssemblyInfo key={a.id} s={s} a={a} />;
   const cabinets = s.selection.of('cabinetIds').flatMap((id) => s.model.cabinets[id] ?? []);
   if (!cabinets.length) return null;
   return <SelectedCabinetInfo key={cabinets.map((x) => x.id).join()} s={s} cabinets={cabinets} />;
@@ -88,6 +91,7 @@ function ElectroPanel({ s }: { s: Session }) {
 }
 
 function WorktopsPanel({ s }: { s: Session }) {
+  if (selectedAssembly(s)) return null;
   const worktops = s.selection.of('worktopIds').flatMap((id) => s.model.worktops[id] ?? []);
   if (!worktops.length) return null;
   return <SelectedWorktopsInfo key={worktops.map((x) => x.id).join()} s={s} worktops={worktops} />;
@@ -196,6 +200,8 @@ export function selectionHeading(s: Session): { title: string; sub: string } | n
   const keys = Object.keys(s.selection.byKind()) as PickKey[];
   const n = s.selection.ids().length;
   if (!n) return null;
+  const a = selectedAssembly(s);
+  if (a) return { title: 'Sestava nábytku', sub: `${a.mark} ${a.name}` };
   const rows = [...new Set(keys.map((k) => INFO_ROWS[k]))];
   const row = rows[0];
   if (rows.length !== 1 || !row) return { title: 'Výběr', sub: `vybráno: ${n}` };

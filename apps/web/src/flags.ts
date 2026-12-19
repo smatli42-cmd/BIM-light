@@ -33,6 +33,12 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
+    name: 'sestavy',
+    description: 'sestavy nábytku A5a: kuchyňská linka a pracovní místo jako jeden celek s krycí deskou',
+    owner: 'nabytek-atyp',
+    until: '2027-01-02',
+  },
+  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',
