@@ -18,6 +18,23 @@ test.describe('plan-steny / Z3: výška stěny, podlaží a export IFC v aplikac
     await expect(page.getByTestId('h-result')).toContainText('Výška 3100 mm');
   });
 
+  test('STAV-podlazi (připomínka 2026-12-19): výška 1.NP napsaná bez Enteru se zapíše kliknutím na Hotovo', async ({
+    page,
+  }) => {
+    await wall(page, { x: 0, y: 0 }, { x: 4000, y: 0 });
+    await page.getByTestId('tab-contents').click();
+    await page.getByTestId('storeys-settings').click();
+    await page.getByTestId('storey-insert-above').click();
+    await page.getByTestId('storey-height-0').fill('3300');
+    await page.getByTestId('storey-settings-done').click();
+    const m = await model(page);
+    const byName = Object.fromEntries(Object.values(m.storeys).map((s) => [s.name, s]));
+    expect(byName['1.NP']!.height).toBe(3300);
+    expect(byName['2.NP']!.elevation).toBe(3300);
+    await clickAt(page, 2000, 150);
+    await expect(page.getByTestId('h-result')).toContainText('Výška 3300 mm');
+  });
+
   test('plan-steny / Z3: vršek přes dvě podlaží a odsazení v panelu Vlastnosti', async ({ page }) => {
     await page.getByTestId('tab-contents').click();
     await page.getByTestId('storeys-settings').click();

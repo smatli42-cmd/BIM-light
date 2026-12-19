@@ -102,7 +102,7 @@ export function StoreySettingsDialog({ s }: { s: Session }) {
         <div class="find-head">
           <strong>Nastavení podlaží ({rows.length})</strong>
           <span class="muted">
-            Hodnoty v mm, Enter zapíše; Ctrl+Z vrátí. Změna výšky posune podlaží nad ním.
+            Hodnoty v mm, zapíše Enter i opuštění pole; Ctrl+Z vrátí. Změna výšky posune podlaží nad ním.
           </span>
           <IconButton
             icon="close"
