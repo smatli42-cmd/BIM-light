@@ -1,15 +1,34 @@
 // 3D pohled editoru sestavy (A5d): všechny kusy a společné díly sestavy v prohlížeči jako editor skříně (vzhled
-// podle aktivního 3D pohledu projektu, otáčení myší, režim zobrazení a otevřená dvířka – připomínka uživatele
+// podle aktivního 3D pohledu projektu, otáčení myší, klik vybere kus nebo společný díl, režim zobrazení a otevřená dvířka – připomínka uživatele
 // 2026-12-19); vybraný kus / díl zvýrazněný. Malé 3D v dlaždici je týž prohlížeč bez myši (Mini3D).
 import { assemblyPickIds, cabinetFrame, type FurnitureAssembly, type Model } from '@bim-light/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { assemblyPick } from '../../session/assembly-editor.ts';
+import { assemblyPick, setAssemblyPick } from '../../session/assembly-editor.ts';
 import type { Session } from '../../session/session.ts';
 import { useEditorViewer, useLook } from '../cabinet-editor/Editor3D.tsx';
 import { setMainView } from '../cabinet-editor/main-view.ts';
 import { frontAlong, Mini3D } from '../cabinet-editor/Mini3D.tsx';
 import { cabinetSolids3d } from '../../view3d/cabinet-solids.ts';
 import { RenderMode } from '../../view3d/Toolbar3D.tsx';
+import type { Viewer } from '../../view3d/viewer.ts';
+
+/** Krátký klik (do 4 px, jinak otáčení) vybere kus nebo společný díl pod kurzorem, klik mimo výběr zruší. */
+function usePickPiece(s: Session, a: FurnitureAssembly, viewer: Viewer | null) {
+  const at = useRef<{ x: number; y: number } | null>(null);
+  return {
+    onPointerDown: (e: PointerEvent) =>
+      void (at.current = e.button === 0 ? { x: e.clientX, y: e.clientY } : null),
+    onPointerUp: (e: PointerEvent) => {
+      const p = at.current;
+      at.current = null;
+      if (!p || !viewer || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 4) return;
+      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      const ids = new Set(assemblyPickIds(s.model, a));
+      const hit = viewer.pickAll(e.clientX - r.left, e.clientY - r.top).find((id) => ids.has(id));
+      setAssemblyPick(s, a.id, hit ?? null);
+    },
+  };
+}
 
 /** Tělesa všech kusů a společných dílů s materiály; `open` = dvířka otevřená, zásuvky povysunuté. */
 function assemblySolids(model: Model, a: FurnitureAssembly, open = false) {
@@ -48,6 +67,7 @@ export function AssemblyEditor3D(p: { s: Session; a: FurnitureAssembly; win: num
   const model = s.model;
   const sel = assemblyPick(a.id);
   useLook(s, viewer);
+  const pick = usePickPiece(s, a, viewer);
   useEffect(() => void viewer?.setSolids(assemblySolids(model, a, open)), [viewer, model, a, open]);
   useEffect(() => void viewer?.setSelection(sel ? [sel] : []), [viewer, model, sel, open]);
   const fit = () => {
@@ -69,6 +89,7 @@ export function AssemblyEditor3D(p: { s: Session; a: FurnitureAssembly; win: num
         ref={ref}
         class="cab-editor-main"
         data-testid="asm-stage-3d"
+        {...pick}
         onContextMenu={(e) => e.preventDefault()}
       />
       <div class="cab-editor-open">

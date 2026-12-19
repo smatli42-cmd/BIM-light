@@ -236,7 +236,7 @@ test(`${T} + připomínka 2 (čelo): skříňka bez dvířek ukáže zepředu hr
   await expect.poll(() => sideBoards(page.getByTestId('cab-editor-pic'))).toBeGreaterThanOrEqual(2);
 });
 
-test(`${T} + připomínka 2 (3D): malé 3D je prohlížeč s materiály, velké 3D umí otevřít dvířka`, async ({
+test(`${T} + připomínka 2 (3D): malé 3D je prohlížeč s materiály, velké 3D umí otevřít dvířka a vybrat kus klikem`, async ({
   page,
 }) => {
   const { mark } = await open(page);
@@ -245,6 +245,15 @@ test(`${T} + připomínka 2 (3D): malé 3D je prohlížeč s materiály, velké 
   await page.getByTestId('asm-small-3d').click();
   await expect(page.getByTestId('asm-stage-3d')).toBeVisible();
   await expect(page.getByTestId('asm-3d-open')).not.toBeChecked();
+  // Klik do 3D vybere kus pod kurzorem (řádek v panelu se zvýrazní), klik do prázdna výběr zruší.
+  const stage = page.getByTestId('asm-stage-3d');
+  const box = (await stage.boundingBox())!;
+  const active = page.locator('li.asm-row.active');
+  await expect(active).toHaveCount(0);
+  await page.mouse.click(box.x + box.width * 0.45, box.y + box.height * 0.75);
+  await expect(active).toHaveCount(1);
+  await page.mouse.click(box.x + 8, box.y + box.height - 8);
+  await expect(active).toHaveCount(0);
   await page.getByTestId('asm-3d-open').check();
   await expect(page.getByTestId('asm-3d-open')).toBeChecked();
   await page.getByTestId('asm-small-front').click();

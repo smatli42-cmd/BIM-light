@@ -52,6 +52,8 @@ Akceptační list a maketa Fable schváleny uživatelem 2026-12-19. Bez změny f
 8. **Hloubka vratek** `depth` volitelná (0 / chybí = k zádům kusů), bez zvýšení SCHEMA_VERSION.
 9. **Dočasné kóty dílu** (Revit): konec k nejbližší jiné hraně kusu / líci stěny, u soklu zapuštění od líce
    korpusu; klik na číslo + Enter díl posune, strana se zachová.
+10. **Připomínka 2:** dočasné kóty dílu i na čele; čelo skříňky bez dvířek ukáže hrany desek korpusu; malé 3D
+   = týž prohlížeč s materiály; 3D sestavy má režim zobrazení, „otevřít dvířka“ a klik vybere kus / díl.
 
 ## A5c – společné díly sestavy (schváleno 2026-12-19, v main, ukázka `?ukazka=spolecne-dily`)
 

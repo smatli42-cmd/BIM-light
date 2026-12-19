@@ -31,8 +31,8 @@ nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
   sestavu má **Přidat do sestavy ▾** (nejbližší sestava první). Dvojklik na kus sestavy otevře jeho editor.
 - **Editor sestavy** (zkušebně, přepínač `?flags=editor-sestavy`, ukázka `?ukazka=editor-sestavy`) – info box
   sestavy › **Upravit sestavu** (nebo dvojklik na sestavu) otevře záložku se všemi dílci kusů i společných dílů: **čelo**, **řez**
-  vybraným kusem, **půdorys** a **3D** (malé náhledy vpravo prohodíš klikem). Klik na kus nebo díl ho vybere
-  v panelu, **dvojklik** otevře editor kusu (Zpět do sestavy se vrátí). V půdorysu vybraného dílu **táhni
+  vybraným kusem, **půdorys** a **3D** (malé náhledy vpravo prohodíš klikem; ve 3D režim zobrazení a **otevřít
+  dvířka**). Klik na kus nebo díl (i ve 3D) ho vybere v panelu, **dvojklik** otevře editor kusu (Zpět do sestavy se vrátí). V půdorysu vybraného dílu **táhni
   úchop konce** (nebo na něj klikni, pusť a veď myší): přichytí se k hranám kusů, číslo + Enter zadá
   odsazení, Esc zruší; celý tah je jeden krok Zpět (Ctrl+Z). Sokl má úchop i na čele – **zapuštění** pod
   skříňky (přichytí se k líci korpusu a čel); **hloubku vratek** zadáš v panelu. Vybraný díl ukáže
