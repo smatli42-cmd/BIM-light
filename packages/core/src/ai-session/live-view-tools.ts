@@ -85,7 +85,7 @@ export const LIVE_VIEW_TOOLS: readonly ToolDescription[] = [
       '(čelo, řez, půdorys, vlastnosti a dílce) v pracovním okně pro cabinetId (cabinet_list) a skříň vybere. ' +
       'editor2d = okno Editoru 2D přes celou pracovní plochu pro blockId (block_list; ED2, jen se zapnutým ' +
       'přepínačem ed2), editor2d-close = zavřít ho (Hotovo). assembly = editor celé sestavy nábytku pro ' +
-      'assemblyId (assembly_list; A5d, jen se zapnutým přepínačem editor-sestavy). Model ani Zpět nemění.',
+      'assemblyId (assembly_list; A5d). Model ani Zpět nemění.',
     inputSchema: {
       type: 'object',
       properties: {

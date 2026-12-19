@@ -10,7 +10,6 @@ import {
   type Model,
   type SharedEndDrag,
 } from '@bim-light/core';
-import { flag } from '../../../flags.ts';
 import type { Session } from '../../../session/session.ts';
 import type { SlabGripView } from '../../hits.ts';
 import { trackerMm } from '../../tracker-fields.ts';
@@ -18,10 +17,10 @@ import type { Overlay, PointerInfo, TrackerField } from '../../types.ts';
 import { ClickOrDrag } from './click-or-drag.ts';
 import { SNAP_PX } from './cabinet-ops.ts';
 
-/** Úchopy konců jediného vybraného společného dílu (jen s přepínačem editor-sestavy). */
+/** Úchopy konců jediného vybraného společného dílu (A5d). */
 export function sharedEndGripViews(s: Session): SlabGripView[] | null {
   const ids = s.selection.of('cabinetIds');
-  if (!flag('editor-sestavy') || ids.length !== 1) return null;
+  if (ids.length !== 1) return null;
   const grips = sharedEndGrips(s.model, ids[0] as Id);
   if (!grips.length) return null;
   return grips.map((g, index) => ({

@@ -1,4 +1,4 @@
-// Editor celé sestavy nábytku v pracovním okně (A5d, přepínač editor-sestavy): záložka „Sestava A05“, ve které
+// Editor celé sestavy nábytku v pracovním okně (A5d): záložka „Sestava A05“, ve které
 // jsou čelo, řez kusem, půdorys a 3D všech kusů i společných dílů. Dvojklik na kus otevře jeho editor ve stejné
 // záložce („Sestava A05 › A05.2“, tlačítko „← Sestava A05“ vrátí celou sestavu). Okno drží jen odkazy.
 import { assemblyOfMember, assemblyPickIds, type FurnitureAssembly, type Id } from '@bim-light/core';

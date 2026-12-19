@@ -1,4 +1,4 @@
-// Editor celé sestavy A5d (akceptační list A5d, ukázka editor-sestavy, přepínač editor-sestavy): otevření
+// Editor celé sestavy A5d (akceptační list A5d, ukázka editor-sestavy): otevření
 // z info boxu sestavy, výběr dílu v panelu, tah konce soklu v půdorysu s číslem z klávesnice (jeden krok Zpět)
 // a dvojklik na kus → editor kusu s návratem do sestavy.
 import { expect, test, type Page } from './base.ts';
@@ -7,7 +7,7 @@ import { openFlag } from './nabytek-helpers.ts';
 const T = 'A5d akceptační list';
 
 async function open(page: Page) {
-  await openFlag(page, '&flags=editor-sestavy&ukazka=editor-sestavy');
+  await openFlag(page, '&ukazka=editor-sestavy');
   const at = await page.evaluate(() => {
     const m = window.__bim!.model();
     const a = Object.values(m.furnitureAssemblies).find((x) => x.name === 'Kuchyňská linka')!;
@@ -68,7 +68,7 @@ test(`${T} 4: dvojklik na kus otevře jeho editor, Zpět do sestavy vrátí edit
 test(`${T} 6: tah konce soklu i v hlavním půdorysu (úchop, číslo + Enter, jeden krok Zpět)`, async ({
   page,
 }) => {
-  await openFlag(page, '&flags=editor-sestavy&ukazka=editor-sestavy');
+  await openFlag(page, '&ukazka=editor-sestavy');
   const id = await page.evaluate(() => {
     const m = window.__bim!.model();
     const c = Object.values(m.cabinets!).find((x) => x.shared && x.name === 'Sokl')!;
@@ -108,7 +108,7 @@ test(`${T} 6 + připomínka (úchop klikem): klik na úchop, pustit, posunout, �
 test(`${T} 6 + připomínka (úchop klikem): klik na úchop, pustit, posunout, číslo + Enter – hlavní půdorys`, async ({
   page,
 }) => {
-  await openFlag(page, '&flags=editor-sestavy&ukazka=editor-sestavy');
+  await openFlag(page, '&ukazka=editor-sestavy');
   const id = await page.evaluate(() => {
     const c = Object.values(window.__bim!.model().cabinets!).find((x) => x.shared && x.name === 'Sokl')!;
     window.__bim!.pickCabinets([c.id]);

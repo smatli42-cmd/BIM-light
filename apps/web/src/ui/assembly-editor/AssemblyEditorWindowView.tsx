@@ -1,4 +1,4 @@
-// Editor celé sestavy v pracovním okně (A5d, přepínač editor-sestavy) podle schválené makety: vlevo panel
+// Editor celé sestavy v pracovním okně (A5d) podle schválené makety: vlevo panel
 // sestavy (kusy, společné díly, detail výběru), záhlaví s názvem velkého pohledu, výběrem kusu pro řez, Výkresem
 // atypu sestavy a nabídkou Další, uprostřed velký pohled a vpravo tři malé (Čelo / Řez · kus / Půdorys / 3D) –
 // klik je prohodí. Dílce všech kusů a společné díly jako desky; změny jdou příkazy jako jinde.

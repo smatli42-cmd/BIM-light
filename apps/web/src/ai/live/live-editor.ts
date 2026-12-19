@@ -2,7 +2,6 @@
 // tlačítka ⇄ v grafickém editoru a v editoru typů; okno Editoru 2D nad blokem (ED2). Mění jen to, co
 // program ukazuje, model ani Zpět ne.
 import type { ToolReply } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { openAssemblyEditor, windowAssembly } from '../../session/assembly-editor.ts';
 import { closeEditor2D, editor2dBlock, openEditor2D } from '../../session/editor2d.ts';
@@ -20,10 +19,8 @@ function cabinetEditor(s: Session, id: unknown): ToolReply {
   return { ok: true, data: { cabinetId: windowCabinet(s, s.active) } };
 }
 
-/** Editor celé sestavy nábytku (A5d akceptační list 8); jen se zapnutým přepínačem editor-sestavy. */
+/** Editor celé sestavy nábytku (A5d akceptační list 8). */
 function assemblyEditor(s: Session, id: unknown): ToolReply {
-  if (!flag('editor-sestavy'))
-    return fail('flag-off', 'Editor sestavy je za přepínačem ?flags=editor-sestavy.');
   if (typeof id !== 'string' || !s.model.furnitureAssemblies[id])
     return fail('unknown-assembly', 'Sestava nenalezena – zadej assemblyId (assembly_list).');
   openAssemblyEditor(s, id);

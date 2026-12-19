@@ -4,7 +4,6 @@ import { findRoof, type Id } from '@bim-light/core';
 import type { Session } from './session.ts';
 import { openWindowEditor, selectedWindowType } from './window-state.ts';
 import { openCabinetEditor } from './section-windows.ts';
-import { flag } from '../flags.ts';
 import { openAssemblyEditor, selectedAssembly } from './assembly-editor.ts';
 
 const open = new WeakMap<Session, Id>();
@@ -36,8 +35,8 @@ export function openSelectedSettings(s: Session): boolean {
   // Okno / dveře: editor okna (katalog okna-dveře 23).
   const windowType = selectedWindowType(s);
   if (windowType) return (openWindowEditor(s, windowType), true);
-  // Celá sestava: editor sestavy (A5d, přepínač editor-sestavy).
-  const asm = flag('editor-sestavy') ? selectedAssembly(s) : null;
+  // Celá sestava: editor sestavy (A5d).
+  const asm = selectedAssembly(s);
   if (asm) return (openAssemblyEditor(s, asm.id), true);
   // Skříň: editor skříně (navrh-editor-skrine 2.1 – dvojklik na skříň).
   const cab = s.selection.sole('cabinetIds');

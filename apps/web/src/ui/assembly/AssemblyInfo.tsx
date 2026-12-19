@@ -8,7 +8,6 @@ import {
   type Cabinet,
   type FurnitureAssembly,
 } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import { openAssemblyEditor } from '../../session/assembly-editor.ts';
 import { selectIds } from '../../session/groups.ts';
 import { openSection } from '../../session/section-windows.ts';
@@ -42,15 +41,13 @@ export function AssemblyInfo({ s, a }: { s: Session; a: FurnitureAssembly }) {
       />
       <AssemblyPartList s={s} a={a} />
       <AssemblyAddButtons s={s} a={a} />
-      {flag('editor-sestavy') && (
-        <button
-          data-testid="assembly-editor-open"
-          title="Editor celé sestavy (i dvojklik na sestavu)"
-          onClick={() => openAssemblyEditor(s, a.id)}
-        >
-          Upravit sestavu
-        </button>
-      )}
+      <button
+        data-testid="assembly-editor-open"
+        title="Editor celé sestavy (i dvojklik na sestavu)"
+        onClick={() => openAssemblyEditor(s, a.id)}
+      >
+        Upravit sestavu
+      </button>
       <button data-testid="assembly-drawing" onClick={() => openDrawing(s, a)}>
         Výkres atypu sestavy
       </button>

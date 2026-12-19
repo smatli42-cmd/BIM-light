@@ -29,7 +29,7 @@ nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
 - **Přidat a odebrat kus** – v seznamu kusů info boxu **×** vyjme kus ze sestavy, u
   společného dílu ho smaže. **+ Přidat kus** a klik na volné atypy je přidá (Esc ukončí). Vybraný atyp mimo
   sestavu má **Přidat do sestavy ▾** (nejbližší sestava první). Dvojklik na kus sestavy otevře jeho editor.
-- **Editor sestavy** (zkušebně, přepínač `?flags=editor-sestavy`, ukázka `?ukazka=editor-sestavy`) – info box
+- **Editor sestavy** (ukázka `?ukazka=editor-sestavy`) – info box
   sestavy › **Upravit sestavu** (nebo dvojklik na sestavu) otevře záložku se všemi dílci kusů i společných dílů: **čelo**, **řez**
   vybraným kusem, **půdorys** a **3D** (malé náhledy vpravo prohodíš klikem; ve 3D režim zobrazení a **otevřít
   dvířka**). Klik na kus nebo díl (i ve 3D) ho vybere v panelu, **dvojklik** otevře editor kusu (Zpět do sestavy se vrátí). V půdorysu vybraného dílu **táhni

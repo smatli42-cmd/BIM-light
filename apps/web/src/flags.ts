@@ -33,12 +33,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
-    name: 'editor-sestavy',
-    description: 'editor sestavy nábytku A5d: celá sestava v jednom okně, tažení konců společných dílů',
-    owner: 'nabytek',
-    until: '2027-01-05',
-  },
-  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',
