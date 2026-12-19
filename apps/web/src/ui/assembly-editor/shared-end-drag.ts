@@ -4,7 +4,8 @@
 // jen náhled, jediný příkaz assembly.updateSharedPart až po puštění (Rozhodl Code A5d-4, riziko A5c-1). Číslo psané během tahu = odsazení (Tab přepne na délku dílu), Enter potvrdí.
 import { dragSharedEnd, type Id, type SharedEnd, type SharedEndDrag } from '@bim-light/core';
 import { PlaneDrag, type PlaneDragHost } from '../../interaction/plane-drag.ts';
-import { setEndLive } from '../../session/assembly-editor.ts';
+import { useEffect, useState } from 'preact/hooks';
+import { setEndDragging, setEndLive } from '../../session/assembly-editor.ts';
 import type { Session } from '../../session/session.ts';
 
 /** Stav tahu, který kreslí velký pohled (náhled, přichycení, okénko s čísly). */
@@ -71,4 +72,52 @@ export function endDragKey(st: EndDragState, k: string): boolean {
     return true;
   }
   return st.drag.key(k);
+}
+
+/** Bod pod myší v mm pohledu sestavy a v px stránky. */
+export interface Mm {
+  x: number;
+  y: number;
+  px: number;
+  py: number;
+}
+
+/** Tah konce: pohyb a puštění myši a klávesy (čísla, Tab, Enter, Esc) jdou do tahu, dokud běží. */
+export function useDragEvents(
+  s: Session,
+  drag: EndDragState | null,
+  toMm: (e: MouseEvent) => Mm | null,
+  y: number,
+  end: () => void,
+) {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!drag) return;
+    setEndDragging(s, true);
+    const move = (e: PointerEvent) => {
+      const m = toMm(e);
+      if (m) drag.drag.move({ x: m.x, y }, { x: e.clientX, y: e.clientY }, e.altKey);
+      tick((n) => n + 1);
+    };
+    const up = () => {
+      drag.drag.up();
+      if (!drag.drag.active) end();
+    };
+    const key = (e: KeyboardEvent) => {
+      if (!endDragKey(drag, e.key)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!drag.drag.active) end();
+      else tick((n) => n + 1);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('keydown', key, true);
+    return () => {
+      setEndDragging(s, false);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('keydown', key, true);
+    };
+  }, [drag]);
 }

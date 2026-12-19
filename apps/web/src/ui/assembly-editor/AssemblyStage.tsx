@@ -11,13 +11,8 @@ import {
   type Id,
   type SharedEndGrip,
 } from '@bim-light/core';
-import { useEffect, useState } from 'preact/hooks';
-import {
-  assemblyPick,
-  setEndDragging,
-  openAssemblyPiece,
-  setAssemblyPick,
-} from '../../session/assembly-editor.ts';
+import { useState } from 'preact/hooks';
+import { assemblyPick, openAssemblyPiece, setAssemblyPick } from '../../session/assembly-editor.ts';
 import type { Session } from '../../session/session.ts';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
 import { FrontDims, FrontTags, PlanDims } from './assembly-dims.tsx';
@@ -31,7 +26,7 @@ import {
   type AssemblyViewKind,
 } from './assembly-pics.tsx';
 import { EndDragView, Tracker } from './EndDragView.tsx';
-import { endDragKey, startEndDrag, type EndDragState } from './shared-end-drag.ts';
+import { startEndDrag, useDragEvents, type EndDragState, type Mm } from './shared-end-drag.ts';
 import { usePicBox } from './use-pic-box.ts';
 
 /** Okraje velkého pohledu z makety (nahoře, vpravo, dole, vlevo) v bodech. */
@@ -91,53 +86,6 @@ function hit(v: AssemblyView, kind: AssemblyViewKind, cut: number | null, x: num
     if (!best || area < best.area) best = { id: q.id, area };
   }
   return best?.id ?? null;
-}
-
-/** Tah konce: pohyb a puštění myši a klávesy (čísla, Tab, Enter, Esc) jdou do tahu, dokud běží. */
-function useDragEvents(
-  s: Session,
-  drag: EndDragState | null,
-  toMm: (e: MouseEvent) => Mm | null,
-  y: number,
-  end: () => void,
-) {
-  const [, tick] = useState(0);
-  useEffect(() => {
-    if (!drag) return;
-    setEndDragging(s, true);
-    const move = (e: PointerEvent) => {
-      const m = toMm(e);
-      if (m) drag.drag.move({ x: m.x, y }, { x: e.clientX, y: e.clientY }, e.altKey);
-      tick((n) => n + 1);
-    };
-    const up = () => {
-      drag.drag.up();
-      if (!drag.drag.active) end();
-    };
-    const key = (e: KeyboardEvent) => {
-      if (!endDragKey(drag, e.key)) return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (!drag.drag.active) end();
-      else tick((n) => n + 1);
-    };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-    window.addEventListener('keydown', key, true);
-    return () => {
-      setEndDragging(s, false);
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      window.removeEventListener('keydown', key, true);
-    };
-  }, [drag]);
-}
-
-interface Mm {
-  x: number;
-  y: number;
-  px: number;
-  py: number;
 }
 
 /** Kresba velkého pohledu: obrys podlahy, kus, kóty, štítky, úchopy a náhled tahu. */

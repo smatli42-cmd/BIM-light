@@ -2,7 +2,8 @@
   "_popis": "Plochy, kde se myší kreslí nebo umisťuje (docs/standard-rucni-kresleni.md, část 5). Hlídač: tools/kresleni-plochy.test.mjs. Soubor nebo složka (končí /) s posluchačem pohybu myši mimo apps/web/src/interaction/ musí být v jedné ze skupin. prevod = výjimka, která ještě obchází společnou službu; nová výjimka jen se souhlasem uživatele a se záznamem v plánu převodu ve standardu.",
   "sluzba": {
     "apps/web/src/canvas/DrawingCanvas.tsx": "půdorys – události jdou do Controlleru (interaction/controller.ts)",
-    "apps/web/src/ui/cabinet-editor/editor-host.ts": "editor skříně (RK2) – tahy jdou do interaction/plane-drag.ts, pomůcky kreslí interaction/plane-drag-paint.ts"
+    "apps/web/src/ui/cabinet-editor/editor-host.ts": "editor skříně (RK2) – tahy jdou do interaction/plane-drag.ts, pomůcky kreslí interaction/plane-drag-paint.ts",
+    "apps/web/src/ui/assembly-editor/shared-end-drag.ts": "editor sestavy (A5d) – tah konce společného dílu jde do interaction/plane-drag.ts"
   },
   "neni-kresleni": {
     "apps/web/src/ui/layout/Splitter.tsx": "tažení dělítka panelů, ne kresba",
