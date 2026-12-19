@@ -125,6 +125,7 @@ import {
   itemTemplateUsage,
 } from './item-templates.ts';
 import { itemTemplateExport } from './item-template-file.ts';
+import { itemSchedule } from './item-schedule.ts';
 import { applianceList } from './appliances.ts';
 import { worktopList } from './worktops.ts';
 import { assemblyList } from './assemblies.ts';
@@ -240,6 +241,7 @@ export const CORE_QUERIES = [
   itemTemplateUsage,
   itemTemplateFlex,
   itemTemplateExport,
+  itemSchedule,
   itemTemplateLanguage,
   itemList,
   itemSymbol,
