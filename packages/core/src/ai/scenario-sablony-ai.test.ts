@@ -55,7 +55,10 @@ const TABLE: CustomTemplateDef = {
 
 function live() {
   const registry = createCoreRegistry();
-  const app = new Editor(createEmptyProject(sequentialIds(), 'Ukázkový dům'), { registry, newId: createGlobalId });
+  const app = new Editor(createEmptyProject(sequentialIds(), 'Ukázkový dům'), {
+    registry,
+    newId: createGlobalId,
+  });
   const ai = new AiSession(app.model, { registry, editor: app, stepPrefix: 'AI: ' });
   const run = (name: string, args: object = {}) => ai.call('command.run', { name, args });
   const storeyId = must(Object.keys(app.model.storeys)[0]);

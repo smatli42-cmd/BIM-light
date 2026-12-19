@@ -49,7 +49,14 @@ describe(`${P}: obrys z výkresu`, () => {
 
   it(`${P} / 4: osa y (pohled) – body beze změny, jen jako [u, v]`, () => {
     const r = sheetContours(desk('y', SHEET));
-    expect(shapeOf(r.def).contour).toMatchObject({ points: [[0, 0], [1000, 0], [1000, 500], [0, 500]] });
+    expect(shapeOf(r.def).contour).toMatchObject({
+      points: [
+        [0, 0],
+        [1000, 0],
+        [1000, 500],
+        [0, 500],
+      ],
+    });
     expect(shapeOf(r.def).contour).toMatchObject({ bulges: [0.2, 0, 0, 0] });
   });
 

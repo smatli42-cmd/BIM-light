@@ -70,7 +70,10 @@ describe(`${P}: obrys z výkresu PDF ($sheet)`, () => {
       1000, 500, 750,
     ]);
     const t = json(await run('itemTemplate.get', { id }));
-    const c = ((t['parts'] as Obj[])[0]!['shape'] as Obj)['contour'] as { points: number[][]; bulges: number[] };
+    const c = ((t['parts'] as Obj[])[0]!['shape'] as Obj)['contour'] as {
+      points: number[][];
+      bulges: number[];
+    };
     const arcs = c.bulges.flatMap((b, i) => (b !== 0 ? [i] : []));
     expect(arcs).toHaveLength(2);
     // Čelo bylo dole na listu: v šabloně jsou oblouky u přední hrany (y = hloubka), záda u y = 0.

@@ -36,9 +36,7 @@ function fromSheet(
     : undefined;
   const holes = Array.isArray(c.holes) ? c.holes.length : 0;
   if (holes)
-    notes.push(
-      `${path}: obrys z výkresu má ${holes} otvor(y) – vytažený díl je plný, otvor se nevynechává`,
-    );
+    notes.push(`${path}: obrys z výkresu má ${holes} otvor(y) – vytažený díl je plný, otvor se nevynechává`);
   return { ...shape, contour: { points, ...(bulges && { bulges }) } };
 }
 
