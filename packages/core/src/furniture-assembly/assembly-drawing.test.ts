@@ -52,4 +52,18 @@ describe(`${N}: výkres atypu sestavy`, () => {
     f.run('assembly.createDrawingViews', { assemblyId: aid });
     expect(Object.keys(f.model.sections)).toHaveLength(count);
   });
+
+  it(`${N} 6: po vyjmutí a přidání člena opakovaný výkres srovná legendu, řezy a ořez půdorysu`, () => {
+    const { f, aid, members, lone } = line();
+    f.run('assembly.createDrawingViews', { assemblyId: aid });
+    const crop0 = f.model.views[f.model.furnitureAssemblies[aid]!.drawing!.planViewId!]!.crop;
+    f.run('assembly.removeMember', { assemblyId: aid, memberIds: [members[0]] });
+    f.run('assembly.addMember', { assemblyId: aid, memberIds: [lone] });
+    f.run('assembly.createDrawingViews', { assemblyId: aid });
+    const d = f.model.furnitureAssemblies[aid]!.drawing!;
+    const want = [members[1]!, lone].sort();
+    expect([...f.model.schedules[d.legendId!]!.filter.cabinetIds!].sort()).toEqual(want);
+    expect(Object.keys(d.sectionIds!).sort()).toEqual(want);
+    expect(f.model.views[d.planViewId!]!.crop).not.toEqual(crop0);
+  });
 });

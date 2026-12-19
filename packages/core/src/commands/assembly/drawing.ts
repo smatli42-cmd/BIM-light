@@ -1,6 +1,7 @@
 // Výkres atypu sestavy (A5, navrh-atyp-nabytek-2 kap. 5 bod 6): půdorys celé sestavy, pohled A na celé čelo se
-// siluetou, řez každým členem a legenda dílců všech členů i společných dílů; 1 : 25, složka Atypy. Jeden krok
-// Zpět; opakované volání nic nezdvojí, chybějící pohledy (i řez nového člena) doplní.
+// siluetou, řez každým členem a legenda dílců členů (krycí deska je ve výpisu nábytku); 1 : 25, složka Atypy.
+// Jeden krok Zpět; opakované volání nic nezdvojí, chybějící pohledy (i řez nového člena) doplní a ořez půdorysu,
+// legendu i seznam řezů srovná s aktuálními členy.
 import { ATYP_FOLDER, ATYP_SCALE, atypSectionShape, type AtypShape } from '../../cabinet/atyp.ts';
 import type { Cabinet } from '../../cabinet/types.ts';
 import { DRAFT_DEFAULTS } from '../../drafting/types.ts';
@@ -89,12 +90,27 @@ function legend(m: Model, k: Ctx): { m: Model; id: Id } {
   return { m: { ...m, schedules: { ...m.schedules, [def.id]: def } }, id: def.id };
 }
 
+/** Ořez půdorysu a legenda podle aktuálních členů (po přidání / vyjmutí člena). */
+function refreshed(m: Model, k: Ctx, r: AssemblyDrawingRefs): Model {
+  const ids = k.members.map((c) => c.id);
+  const view = r.planViewId ? m.views[r.planViewId] : undefined;
+  const def = r.legendId ? m.schedules[r.legendId] : undefined;
+  let out = view ? putView(m, { ...view, crop: assemblyPlanCrop(m, k.members) }) : m;
+  if (def)
+    out = {
+      ...out,
+      schedules: { ...out.schedules, [def.id]: { ...def, filter: { ...def.filter, cabinetIds: ids } } },
+    };
+  return out;
+}
+
 /** Doplní chybějící pohledy; vrátí model a nové odkazy. */
 function withViews(model: Model, k: Ctx): { m: Model; refs: AssemblyDrawingRefs } {
   const r = k.a.drawing ?? {};
   const has = (id: Id | undefined, rec: Readonly<Record<Id, unknown>>) => !!id && !!rec[id];
   let m = model;
-  const out = { ...r, sectionIds: { ...(r.sectionIds ?? {}) } };
+  const live = Object.entries(r.sectionIds ?? {}).filter(([id]) => k.members.some((c) => c.id === id));
+  const out = { ...r, sectionIds: Object.fromEntries(live) };
   if (!has(r.planViewId, m.views)) ({ m, id: out.planViewId } = planView(m, k));
   if (!has(r.frontId, m.sections)) ({ m, id: out.frontId } = front(m, k));
   const marks = memberMarks(m, k.a);
@@ -105,7 +121,7 @@ function withViews(model: Model, k: Ctx): { m: Model; refs: AssemblyDrawingRefs 
     out.sectionIds[c.id] = s.id;
   }
   if (!has(r.legendId, m.schedules)) ({ m, id: out.legendId } = legend(m, k));
-  return { m, refs: out };
+  return { m: refreshed(m, k, out), refs: out };
 }
 
 export const assemblyCreateDrawingViews = defineCommand<{ assemblyId: Id }>({
@@ -113,8 +129,9 @@ export const assemblyCreateDrawingViews = defineCommand<{ assemblyId: Id }>({
   label: 'Výkres atypu sestavy',
   description:
     'Pohledy výkresu atypu sestavy nábytku: půdorys oříznutý kolem celé sestavy (okraj 600 mm), pohled A na ' +
-    'čelo celé sestavy se siluetou člověka, svislý řez středem každého člena a legenda dílců všech členů ' +
-    'i společných dílů; 1 : 25, složka Atypy. Existující pohledy nezdvojí (chybějící doplní).',
+    'čelo celé sestavy se siluetou člověka, svislý řez středem každého člena a legenda dílců členů (krycí deska ' +
+    'je ve výpisu nábytku); 1 : 25, složka Atypy. Existující pohledy nezdvojí: chybějící doplní, ořez půdorysu ' +
+    'a legendu srovná s aktuálními členy (po přidání / vyjmutí člena zavolej znovu).',
   group: GROUP,
   params: S.object({ assemblyId: S.id }, ['assemblyId']),
   run(model, { assemblyId }, ctx) {
@@ -122,7 +139,6 @@ export const assemblyCreateDrawingViews = defineCommand<{ assemblyId: Id }>({
     const k: Ctx = { a, members: orderedMembers(model, a), newId: ctx.newId, created: [] };
     if (!k.members.length) fail('invalid', 'Sestava nemá členy');
     const { m, refs } = withViews(model, k);
-    if (!k.created.length) return { model };
     return { model: putAssembly(m, { ...assemblyOf(m, assemblyId), drawing: refs }), created: k.created };
   },
 });
