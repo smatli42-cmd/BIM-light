@@ -34,7 +34,7 @@ nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
   vybraným kusem, **půdorys** a **3D** (malé náhledy vpravo prohodíš klikem). Klik na kus nebo díl ho vybere
   v panelu, **dvojklik** otevře editor kusu (Zpět do sestavy se vrátí). V půdorysu vybraného dílu **táhni
   úchop konce**: přichytí se k hranám kusů, číslo + Enter zadá odsazení, Esc zruší; celý tah je jeden krok
-  Zpět (Ctrl+Z). AI: `app_editor` › `open: assembly`.
+  Zpět (Ctrl+Z). Stejné úchopy má vybraný díl i v hlavním půdorysu. AI: `app_editor` › `open: assembly`.
 - **Výpis nábytku** – sestava je nadpis, pod ní její kusy a společné díly.
 - **Výkres atypu sestavy** – půdorys kolem celé sestavy, pohled A na celou sestavu, řez přes každý kus
   a legenda; ve složce Atypy.
