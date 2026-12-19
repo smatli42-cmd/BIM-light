@@ -181,9 +181,10 @@ test(`${T} + připomínka 2 (kóta dílu): přidaný díl má dočasné kóty a 
   await expect(page.getByTestId('asm-stage-front')).toBeVisible();
   await expect(page.getByTestId('asm-grip-start')).toBeVisible();
   const start = page.getByTestId('asm-tdim-start');
-  const before = Number(await start.textContent()); // 600: začátek leží na hraně 0, kóta k další hraně
+  // Připomínka 3: kóta měří od vnějšího okraje sestavy – začátek leží na okraji, kóta 0.
+  await expect(start).toHaveText('0');
   await start.click();
-  await page.getByTestId('asm-tdim-in-start').fill(String(before + 100));
+  await page.getByTestId('asm-tdim-in-start').fill('100');
   await page.getByTestId('asm-tdim-in-start').press('Enter');
   await expect
     .poll(() =>
@@ -192,8 +193,19 @@ test(`${T} + připomínka 2 (kóta dílu): přidaný díl má dočasné kóty a 
         return cs.find((c) => c.mark.endsWith('.S4'))?.shared?.startOffset;
       }),
     )
-    .toBe(100); // + = díl delší (začátek vyjede o 100 před hranu 0)
+    .toBe(-100); // 100 od levého okraje sestavy = díl kratší o 100
   await expect(page.getByTestId('asm-tdim-setback')).toHaveCount(0);
+});
+
+test(`${T} + připomínka 3 (kóta dílu): v půdorysu leží dočasné kóty soklu u jeho čela, ne za celou sestavou`, async ({
+  page,
+}) => {
+  const { mark } = await open(page);
+  await page.getByTestId(`asm-row-${mark}.S1`).click();
+  await page.getByTestId('asm-small-plan').click();
+  const g = (await page.getByTestId('asm-grip-start').boundingBox())!;
+  const d = (await page.getByTestId('asm-tdim-start').boundingBox())!;
+  expect(Math.abs(d.y + d.height / 2 - (g.y + g.height / 2))).toBeLessThan(60);
 });
 
 test(`${T} + připomínka (zoom): kolečko v okně editoru přiblíží, prostřední tlačítko posune`, async ({

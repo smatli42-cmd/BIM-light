@@ -110,10 +110,13 @@ function edges(m: Model, p: Part): Edge[] {
   return e;
 }
 
-/** Hrany kusů a líce stěn po ose dílu – k nim měří dočasné kóty dílu (shared-dims.ts). */
-export function sharedEdges(m: Model, id: Id): readonly { readonly x: number; readonly label: string }[] {
+/** Vnější okraje sestavy po ose dílu (krajní hrany všech kusů) – od nich měří dočasné kóty konců dílu
+ *  (připomínka uživatele k A5d 3: kóta se nemá přepínat k bližší hraně skříňky). */
+export function sharedOuter(m: Model, id: Id): { readonly x0: number; readonly x1: number } | null {
   const p = partOf(m, id);
-  return p ? edges(m, p) : [];
+  const boxes = p ? orderedMembers(m, p.a).map((c) => memberBox(m, p.axis, c)) : [];
+  if (!boxes.length) return null;
+  return { x0: Math.min(...boxes.map((b) => b.x0)), x1: Math.max(...boxes.map((b) => b.x1)) };
 }
 
 /** Hrany kusů sestavy a líce stěn, které protínají osu dílu (v soustavě sestavy). */

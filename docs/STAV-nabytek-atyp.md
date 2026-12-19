@@ -54,6 +54,8 @@ Akceptační list a maketa Fable schváleny uživatelem 2026-12-19. Bez změny f
    korpusu; klik na číslo + Enter díl posune, strana se zachová.
 10. **Připomínka 2:** dočasné kóty dílu i na čele; čelo skříňky bez dvířek ukáže hrany desek korpusu; malé 3D
    = týž prohlížeč s materiály; 3D sestavy má režim zobrazení, „otevřít dvířka“ a klik vybere kus / díl.
+11. **Připomínka 3** (mění 9): kóta konce dílu od vnějšího okraje sestavy, k hranám kusů jen přichycení
+   úchopu; v půdorysu kóty u desky dílu.
 
 ## A5c – společné díly sestavy (schváleno 2026-12-19, v main, ukázka `?ukazka=spolecne-dily`)
 

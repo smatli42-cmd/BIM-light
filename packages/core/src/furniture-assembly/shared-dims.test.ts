@@ -29,17 +29,29 @@ describe(`${N}: kóty od konců dílu k hranám kusů a zapuštění soklu`, () 
     const d = sharedTempDims(f.model, plinth);
     expect(d.map((x) => x.key)).toEqual(['start', 'end', 'setback']);
     expect(d[2]).toMatchObject({ dir: 'y', value: 50, ref: 'líc korpusu' });
-    // Konec leží na hraně krajního kusu → kóta měří k nejbližší další hraně (spoj kusů, 600 mm).
-    expect(d[0]!.value).toBe(600);
+    // Konce leží na vnějších okrajích sestavy → kóty 0, ne skok k bližší hraně kusu (připomínka 3).
+    expect(d.slice(0, 2).map((x) => [x.value, x.ref])).toEqual([
+      [0, 'levý okraj sestavy'],
+      [0, 'pravý okraj sestavy'],
+    ]);
+  });
+
+  it(`${N} 3: kóta konce se drží vnějšího okraje sestavy, i když se konec přiblíží k hraně kusu`, () => {
+    const { f, plinth } = line();
+    for (const v of [230, 590, 610]) {
+      f.run('assembly.updateSharedPart', setSharedTempDim(f.model, plinth, 'start', v)!.params);
+      const d = sharedTempDims(f.model, plinth)[0]!;
+      expect([d.value, d.ref]).toEqual([v, 'levý okraj sestavy']);
+    }
   });
 
   it(`${N}: přepsaná kóta posune konec dílu; zapuštění přepíše overhang`, () => {
     const { f, plinth } = line();
     const [g0] = sharedEndGrips(f.model, plinth);
-    const set = setSharedTempDim(f.model, plinth, 'start', 650)!;
+    const set = setSharedTempDim(f.model, plinth, 'start', 230)!;
     expect(set.error).toBeNull();
     f.run('assembly.updateSharedPart', set.params);
-    expect(Math.round(g0!.x - sharedEndGrips(f.model, plinth)[0]!.x)).toBe(50);
+    expect(Math.round(sharedEndGrips(f.model, plinth)[0]!.x - g0!.x)).toBe(230);
     const sb = setSharedTempDim(f.model, plinth, 'setback', 20)!;
     expect(sb.params).toEqual({ id: plinth, overhang: 20 });
   });
