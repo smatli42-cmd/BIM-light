@@ -11,7 +11,6 @@ import { FurnitureFacts } from '../furniture/FurnitureFacts.tsx';
 import { ApplianceFactsSection, ApplianceTypeSection } from './ApplianceInfo.tsx';
 import { MountSection } from './MountInfo.tsx';
 import { TemplateShare } from './TemplateShare.tsx';
-import { flag } from '../../flags.ts';
 
 const OPTION_NAMES: Readonly<Record<string, string>> = {
   four: '4 nohy',
@@ -160,15 +159,10 @@ function OneItem({ s, it }: { s: Session; it: Item }) {
         </Section>
       )}
       <TypeSection s={s} type={type} itemId={it.id} update={update} />
-      {flag('sablony-sdileni') && (
-        <Section title="Šablona" info="Šablonu kusu jde uložit jako .json a načíst v jiném projektu (PS8).">
-          <div data-testid="item-template-name">{t.name}</div>
-          <TemplateShare
-            s={s}
-            template={'custom' in type.source ? type.source.custom : type.source.template}
-          />
-        </Section>
-      )}
+      <Section title="Šablona" info="Šablonu kusu jde uložit jako .json a načíst v jiném projektu (PS8).">
+        <div data-testid="item-template-name">{t.name}</div>
+        <TemplateShare s={s} template={'custom' in type.source ? type.source.custom : type.source.template} />
+      </Section>
       {appliance && <ApplianceTypeSection s={s} type={type} />}
       <Section title="Rozměry kusu" info="Mění jen tento kus; typ a ostatní kusy zůstanou.">
         {t.params.map((spec) => (

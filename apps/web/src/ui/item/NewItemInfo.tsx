@@ -5,7 +5,6 @@ import { itemDefaults } from '../../session/item-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num } from '../stair/StairFields.tsx';
-import { flag } from '../../flags.ts';
 import { TemplateShare } from './TemplateShare.tsx';
 
 /** Vestavěné šablony, pak vlastní šablony projektu (navrh-p2b-sablony PS2). */
@@ -64,7 +63,7 @@ export function NewItemInfo({ s }: { s: Session }) {
           value={d.rotation}
           on={(v) => set('rotation', v)}
         />
-        {flag('sablony-sdileni') && <TemplateShare s={s} template={d.template} />}
+        <TemplateShare s={s} template={d.template} />
       </Section>
     </div>
   );

@@ -18,7 +18,8 @@ stav `docs/STAV-predmet.md`.
 - 2026-12-19: **PS5 k ověření** v náhledu `nahledy/sablony-ai` (…/nahled/sablony-ai/?ukazka=sablony-ai);
   bez změny formátu dat. Po schválení: `git push origin nahledy/sablony-ai:auto/sablony-ai`, náhled smazat.
 - 2026-12-19: **PS8 akceptační list schválen** („Schvaluji PS8“); tabulka výkazu až s P3, PS8 jen data.
-  Kód za přepínačem `?flags=sablony-sdileni`, bez změny formátu dat.
+  Kód za přepínačem `?flags=sablony-sdileni`, bez změny formátu dat. **PS8 schváleno** („Schvaluji PS8“),
+  přepínač zapnut natrvalo.
 - 2026-12-19: **KOV vlastní madla** – pokyn uživatele 2026-12-19 („Spustit KOV“, plán doplněn o uložení na
   čelo); akceptační list a Rozhodl Code schválené („Schvaluji KOV“); náhled schválen („Schvaluji KOV“), sloučeno do main.
 
@@ -33,7 +34,7 @@ stav `docs/STAV-predmet.md`.
 | PS5 | AI cesta (language, pokyny AI, scénář, `$sheet` z PDF) | 1 den | **k ověření v náhledu** |
 | PS6 | editor šablony (strom, vlastnosti, náhled; maketa Fable) | 1,5 dne | – |
 | PS7 | kóty měr v náhledu, obrys dílu v Editoru 2D | 1 den | – |
-| PS8 | sdílení (JSON, schránka, šablony projektu), pole pro výkaz | 0,5–1 den | **rozpracováno** (`?flags=sablony-sdileni`) |
+| PS8 | sdílení (JSON, schránka, šablony projektu), pole pro výkaz | 0,5–1 den | **hotovo** (schváleno 2026-12-19, v main) |
 | KOV | vlastní madla: šablona s uložením „na čelo“ jako úchytka čela (pokyn uživatele 2026-12-19) | 1 den | **hotovo** (schváleno 2026-12-19) |
 
 ## Otázka pro uživatele (rozhodnuto 2026-12-18)

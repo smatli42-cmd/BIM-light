@@ -1,4 +1,4 @@
-// Sdílení vlastní šablony předmětu souborem .json (navrh-p2b-sablony PS8, za přepínačem sablony-sdileni):
+// Sdílení vlastní šablony předmětu souborem .json (navrh-p2b-sablony PS8):
 // Exportovat uloží vybranou šablonu (dotaz itemTemplate.export), Importovat ji načte (příkaz itemTemplate.import).
 import { itemDefaults } from '../../session/item-defaults.ts';
 import type { Session } from '../../session/session.ts';

@@ -1,4 +1,4 @@
-// Sdílení šablon předmětů PS8 (navrh-p2b-sablony 9, za přepínačem sablony-sdileni): Předmět › Exportovat
+// Sdílení šablon předmětů PS8 (navrh-p2b-sablony 9): Předmět › Exportovat
 // šablonu… stáhne .json, Importovat šablonu… ho v jiném projektu načte a šablonu vybere.
 import { expect, test, type Page } from './base.ts';
 import { palTool } from './rozhrani-helpers.ts';
@@ -21,7 +21,7 @@ const templates = (page: Page) =>
   page.evaluate(() => Object.values(window.__bim!.model().itemTemplates).map((t) => t.name));
 
 test(`${P}: export šablony do .json a import v jiném projektu`, async ({ page, context }) => {
-  await open(page, '&flags=sablony-sdileni&ukazka=sablony-sdileni');
+  await open(page, '&ukazka=sablony-sdileni');
   const pick = page.getByTestId('item-new-template');
   await pick.selectOption({ label: 'Konferenční stolek s policí (vlastní)' });
   const download = page.waitForEvent('download');
@@ -32,7 +32,7 @@ test(`${P}: export šablony do .json a import v jiném projektu`, async ({ page,
   await d.saveAs(file);
 
   const b = await context.newPage();
-  await open(b, '&flags=sablony-sdileni');
+  await open(b, '');
   const before = await templates(b);
   const chooser = b.waitForEvent('filechooser');
   await b.getByTestId('item-template-import').click();
@@ -46,7 +46,7 @@ test(`${P}: export šablony do .json a import v jiném projektu`, async ({ page,
 test(`${P}: připomínka 2026-12-19 – vybraný stolek má export a import šablony přímo v panelu Předmět`, async ({
   page,
 }) => {
-  await open(page, '&flags=sablony-sdileni&ukazka=sablony-sdileni');
+  await open(page, '&ukazka=sablony-sdileni');
   await palTool(page, 'select');
   // Stolek sahá od bodu (zadní hrana, y 1100) k −y: klik do jeho středu ho vybere.
   await clickAt(page, 1300, 800);
@@ -56,10 +56,4 @@ test(`${P}: připomínka 2026-12-19 – vybraný stolek má export a import šab
   await page.getByTestId('item-template-export').click();
   expect((await download).suggestedFilename()).toBe('Konferenční stolek s policí.json');
   await expect(page.getByTestId('item-template-import')).toBeVisible();
-});
-
-test(`${P}: bez přepínače tlačítka nejsou`, async ({ page }) => {
-  await open(page, '&ukazka=sablony-sdileni');
-  await expect(page.getByTestId('item-new')).toBeVisible();
-  await expect(page.getByTestId('item-template-import')).toHaveCount(0);
 });
