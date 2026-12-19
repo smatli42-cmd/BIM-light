@@ -154,6 +154,12 @@ klik** jednu ubere. Ikona *Dvířka* přidá křídlo – bez čela → dvířka
 40 mm od hrany na straně úchytky – u spodní skříňky nahoře, u horní dole, u vysoké ve výšce 1050 mm; na
 zásuvce vodorovně uprostřed. Úchytky jsou v pohledu i ve 3D a v seznamu dílců jako řádky kování (K1, K2…).
 
+Každá úchytka je **typ předmětu** (značka U1, U2…, šablony *Madlo*, *Knoflík*, *Úchytková lišta*): stejné
+madlo na více skříních je jeden typ, jiná rozteč nebo kopie typu („Madlo nerez“) je jiný typ a v kování má
+vlastní řádek. Změníš-li v seznamu typů předmětů rozteč typu, změní se madla na všech čelech, která ho
+používají. Typ úchytky nejde smazat, dokud ho má nějaké čelo, a samostatně se do půdorysu nevkládá.
+Ukázka: `?ukazka=uchytky`.
+
 **Šatní tyč** (ikona s ramínkem) je kování přihrádky: oválná tyč 30 × 15 mm přes celou světlou šířku,
 osa 60 mm pod horní deskou, uprostřed hloubky. Shift + klik ji odebere; v seznamu dílců je délka tyče.
 Tyč jde vybrat klikem v čele, řezu i půdorysu (opakovaný klik projde části pod kurzorem), Delete ji
