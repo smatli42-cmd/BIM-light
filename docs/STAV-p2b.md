@@ -13,8 +13,8 @@ stav `docs/STAV-predmet.md`.
 - Další krok: **nejdřív J1–J3 jednotného předmětu** (pokyn uživatele 2026-12-18), pak PS2 Šablona jako data
   s J6 (funkce, povolená uložení, díl výřez), náhled `nahledy/sablony`, přepínač `?flags=sablony`.
 - 2026-12-19: **PS3 schváleno**, v `main`. Další krok: **PS4**.
-- 2026-12-19: **PS4 hotovo, čeká na schválení** v náhledu `nahledy/sablony-kresba`
-  (…/nahled/sablony-kresba/?ukazka=sablony-tvary). Bez změny formátu dat; mění se výchozí kresba šablon.
+- 2026-12-19: **PS4 schváleno 2026-12-19, v main** (kresba předmětu z dílů šablony; bez změny formátu dat).
+  Další krok: **PS5** (AI cesta).
 
 ## Etapy
 
@@ -23,7 +23,7 @@ stav `docs/STAV-predmet.md`.
 | PS1 | jazyk vzorců (parser bez `eval`, české chyby, limity) | 1 den | hotovo 2026-12-18 |
 | PS2 | šablona jako data, kvádr / zaoblený kvádr, příkazy, evaluate, přepočet kusů (+ J6) | 1,5–2 dny | **schváleno 2026-12-19**, v `main` (rozhodnutí v `STAV-predmet.md` PS2 + J6) |
 | PS3 | válec, vytažený obrys, profil po dráze, zkouška rozsahů (flex) | 1 den | **schváleno 2026-12-19**, v `main` (`SCHEMA_VERSION` 129) |
-| PS4 | půdorys z dílů ve 3 podrobnostech, pohled a řez z těles | 1 den | **čeká na schválení** (náhled `nahledy/sablony-kresba`) |
+| PS4 | půdorys z dílů ve 3 podrobnostech, pohled a řez z těles | 1 den | **schváleno 2026-12-19, v main** |
 | PS5 | AI cesta (language, pokyny AI, scénář, `$sheet` z PDF) | 1 den | – |
 | PS6 | editor šablony (strom, vlastnosti, náhled; maketa Fable) | 1,5 dne | – |
 | PS7 | kóty měr v náhledu, obrys dílu v Editoru 2D | 1 den | – |
@@ -82,6 +82,8 @@ Body 1–9 **potvrzené** schválením PS3 (2026-12-19). Další na řadě: **PS
 9. Příklad z návrhu (bod 11 PS1) nahrazen: stolek s kontrolou „police + 100 mm pod deskou“ padá jen při výšce 300.
 
 ## Rozhodl Code – PS4 (2026-12-19)
+
+Body 1–11 **potvrzené** schválením PS4 (2026-12-19). Další na řadě: **PS5** (AI cesta).
 
 1. Bez změny formátu dat: viditelnost dílu v podrobnostech (`plan.show` z návrhu 4.5) se určuje sama;
    ruční přepis na díl až s editorem (PS6) – pak `SCHEMA_VERSION` +1. Mění se výchozí kresba → náhled.
