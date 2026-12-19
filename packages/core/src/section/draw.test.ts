@@ -127,7 +127,7 @@ describe('rozhodnutí 19: kresba řezu z modelu', () => {
     expect(byRole(ps, 'pohledová hrana').length).toBeGreaterThan(0);
   });
 
-  it('rozhodnutí 19 / Ardit: úroveň podlaží tence čárkovaně, vlevo mimo budovu „1.NP ±0,000“ nad praporkem', () => {
+  it('rozhodnutí 19 / úrovně 2026-12-19: úroveň podlaží tence čárkovaně, na obou koncích mimo budovu „1.NP“ / „±0,000“ nad praporkem', () => {
     const f = fixture();
     const { id } = across(f);
     const ps = prims(f, id);
@@ -137,12 +137,16 @@ describe('rozhodnutí 19: kresba řezu z modelu', () => {
       },
     );
     const texts = ps.flatMap((p) => (p.kind === 'text' ? [p.text] : []));
-    expect(texts).toContain('1.NP ±0,000');
-    // Praporek a text jsou vlevo mimo budovu (stěna v řezu začíná v u > 0), text drobný (paperSizes.levelText).
-    const label = ps.find((p) => p.kind === 'text' && p.text === '1.NP ±0,000');
-    const wallLeft = Math.min(...ps.flatMap((p) => (p.kind === 'hatch' ? p.polygon.map((q) => q.x) : [])));
-    expect(label?.kind === 'text' && label.at.x).toBeLessThan(wallLeft);
-    expect(label?.kind === 'text' && label.heightMm).toBe(f.model.display.paperSizes.levelText);
+    expect(texts.filter((t) => t === '1.NP')).toHaveLength(2);
+    expect(texts.filter((t) => t === '±0,000')).toHaveLength(2);
+    // Značky jsou vlevo i vpravo mimo budovu, text 2,5 mm (paperSizes.storeyLevelText), název nad výškou.
+    const labels = ps.flatMap((p) => (p.kind === 'text' && p.text === '1.NP' ? [p] : []));
+    const value = ps.find((p) => p.kind === 'text' && p.text === '±0,000');
+    const xs = ps.flatMap((p) => (p.kind === 'hatch' ? p.polygon.map((q) => q.x) : []));
+    expect(Math.min(...labels.map((l) => l.at.x))).toBeLessThan(Math.min(...xs));
+    expect(Math.max(...labels.map((l) => l.at.x))).toBeGreaterThan(Math.max(...xs));
+    expect(labels[0]?.heightMm).toBe(2.5);
+    expect(labels[0] && value?.kind === 'text' && labels[0].at.y > value.at.y).toBe(true);
     expect(elevationText(-150)).toBe('-0,150');
     expect(elevationText(3000)).toBe('+3,000');
   });

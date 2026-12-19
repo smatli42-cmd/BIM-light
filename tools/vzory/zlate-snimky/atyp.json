@@ -1,8 +1,8 @@
 {
-  "atyp | pohled Jižní": "319:8a18b85fa0ddb8a2",
-  "atyp | pohled Severní": "319:b28852f6e652cb11",
-  "atyp | pohled Východní": "29:165e30154ca31062",
-  "atyp | pohled Západní": "29:0935d4fd73a48c42",
+  "atyp | pohled Jižní": "324:924ccfc5dad7be99",
+  "atyp | pohled Severní": "324:d1b46d2466917962",
+  "atyp | pohled Východní": "34:151d3686b32df7ea",
+  "atyp | pohled Západní": "34:93926cbe7e4fbbca",
   "atyp | půdorys 1.NP – Studie": "46:a555dde9cafe754a",
   "atyp | půdorys 1.NP – Studie | styl Elektro": "37:482d61c068c9c4fe",
   "atyp | půdorys 1.NP – Studie | styl Nábytek": "42:32c6735f54858f6f",
@@ -11,6 +11,6 @@
   "atyp | půdorys A14 – půdorys | styl Elektro": "36:e32742eb55d8ec1a",
   "atyp | půdorys A14 – půdorys | styl Nábytek": "41:77481ea4218be2c2",
   "atyp | půdorys A14 – půdorys | styl Projekt": "46:1e0d324c3aac1ba2",
-  "atyp | řez A14 – pohled A": "160:34bf93a07327e3de",
-  "atyp | řez A14 – řez B": "65:e1d5de0c046d3ae3"
+  "atyp | řez A14 – pohled A": "165:a5771aa0600239eb",
+  "atyp | řez A14 – řez B": "70:eaa1da4aa797cecb"
 }

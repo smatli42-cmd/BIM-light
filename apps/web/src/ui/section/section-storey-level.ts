@@ -1,7 +1,8 @@
-// Úrovně podlaží v okně řezu (správa podlaží 2026-12-01, vzor Revit Levels): stisk na čáře úrovně u praporku
-// vlevo a tažení změní úroveň podlaží (po 10 mm; podlaží nad se posunou, podlaží pod změní výšku – storey.update),
-// dvojklik na praporek podlaží přejmenuje. Hledání čáry je v jádře (sectionStoreyLevelAt).
-import { sectionStoreyLevelAt, type Id, type StoreyLevelHit, type Vec2 } from '@bim-light/core';
+// Úrovně podlaží v okně řezu (správa podlaží 2026-12-01, vzor Revit Levels): stisk u značky na kterémkoli konci
+// čáry a tažení změní úroveň podlaží (po 10 mm; podlaží nad se posunou, podlaží pod změní výšku – storey.update),
+// klik na výšku ji dá přepsat v mm, dvojklik na název podlaží přejmenuje. Hledání značky je v jádře
+// (sectionStoreyLevelAt).
+import { parseNumber, sectionStoreyLevelAt, type Id, type StoreyLevelHit, type Vec2 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { AUX } from '../../render/overlay.ts';
 import { drawPrimitive, type RenderContext } from '../../render/primitives.ts';
@@ -56,13 +57,24 @@ export class SectionStoreyLevel {
     this.drag = null;
     if (d?.moved && d.z !== d.hit.z)
       this.s.run('storey.update', { storeyId: d.hit.storeyId, elevation: d.z });
+    else if (d && !d.moved && d.hit.part === 'value') this.askElevation(d.hit);
   }
 
-  /** Dvojklik na praporek podlaží: přejmenovat; true = zpracováno. */
+  /** Klik na výšku ve značce: nová úroveň podlaží v mm nad ±0,000 (jako okno Nastavení podlaží). */
+  private askElevation(hit: StoreyLevelHit) {
+    const st = this.s.model.storeys[hit.storeyId];
+    const text = st && window.prompt(`Úroveň podlaží ${st.name} v mm nad ±0,000`, String(st.elevation));
+    const z = text ? parseNumber(text) : Number.NaN;
+    if (st && Number.isFinite(z) && z !== st.elevation)
+      this.s.run('storey.update', { storeyId: st.id, elevation: z });
+  }
+
+  /** Dvojklik na název nebo praporek podlaží: přejmenovat (výšku řeší klik); true = zpracováno. */
   dbl(p: Vec2): boolean {
     const hit = this.hit(p);
     const st = hit && this.s.model.storeys[hit.storeyId];
     if (!st) return false;
+    if (hit.part === 'value') return true;
     const name = window.prompt('Název podlaží', st.name);
     if (name !== null) renameStorey(this.s, st.id, name);
     return true;

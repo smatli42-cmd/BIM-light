@@ -67,5 +67,6 @@ export const PAPER_SIZES: PaperSizes = {
   extensionOvershoot: 1.5,
   levelMark: 2.5,
   levelText: 1.8,
+  storeyLevelText: 2.5,
   ...ROOM_PAPER_SIZES,
 };

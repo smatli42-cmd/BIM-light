@@ -44,8 +44,8 @@ describe('ČSN 01 3420 / terén v řezu: výškové kóty terénu z kót u náro
     expect(rows.map((r) => r.text).sort()).toEqual(['RT=-0,350', 'RT=-0,400', 'UT=-0,200', 'UT=-0,250']);
     expect(rows.filter((r) => r.ref.which === 'rt').every((r) => r.below)).toBe(true);
     // Roh x = 0 je na výkrese v u = 3000, praporek vlevo za značkami podlaží (18 + 6 mm × 100); roh x = 6000
-    // v u = 9000, praporek 6 mm × 100 vpravo.
-    expect(rows.map((r) => Math.round(r.at)).sort((a, b) => a - b)).toEqual([600, 600, 9600, 9600]);
+    // v u = 9000, praporek vpravo také za značkami podlaží (úrovně 2026-12-19: značky na obou koncích).
+    expect(rows.map((r) => Math.round(r.at)).sort((a, b) => a - b)).toEqual([600, 600, 11400, 11400]);
     expect(texts(f, sec)).toEqual(expect.arrayContaining(['UT=-0,200', 'RT=-0,400']));
     // Druhé spuštění nic neopakuje.
     expect(f.editor.execute('levelDim.terrain', { sectionId: sec }).ok).toBe(false);

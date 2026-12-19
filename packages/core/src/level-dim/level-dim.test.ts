@@ -163,8 +163,13 @@ describe('ČSN 01 3420: výškové kóty v řezu', () => {
   it('rozhodnutí 19: automatické kóty úrovní podlaží v řezu jsou praporky ČSN (nevyplněné)', () => {
     const f = fixture();
     const { sec } = scene(f);
-    const ps = drawSection(f.model, sec).primitives.filter((p) => p.source.role === 'výšková kóta');
-    expect(ps.some((p) => p.kind === 'text' && p.text === '1.NP ±0,000')).toBe(true);
+    const all = drawSection(f.model, sec).primitives;
+    const ps = all.filter((p) => p.source.role === 'výšková kóta');
+    // Úrovně 2026-12-19: název a výška na dvou řádcích (role textů section/storey-mark.ts).
+    expect(all.some((p) => p.kind === 'text' && p.text === '1.NP' && p.source.role === 'název úrovně')).toBe(
+      true,
+    );
+    expect(ps.some((p) => p.kind === 'line')).toBe(true);
     expect(ps.some((p) => p.kind === 'fill')).toBe(false);
   });
 

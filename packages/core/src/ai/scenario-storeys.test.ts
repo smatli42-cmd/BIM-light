@@ -44,13 +44,25 @@ describe('AI scénář: správa podlaží', () => {
       start: { x: 0, y: -2000 },
       end: { x: 0, y: 5000 },
     });
-    const levels = c.ai.call<{ storeyId: string; z: number }[]>('section.storeyLevels', { sectionId: sec });
-    expect(levels.map((l) => [l.storeyId, l.z])).toEqual([
+    type Mark = { side: string; name: string; value: string };
+    type Level = { storeyId: string; z: number; marks: Mark[] };
+    const levels = () => c.ai.call<Level[]>('section.storeyLevels', { sectionId: sec });
+    expect(levels().map((l) => [l.storeyId, l.z])).toEqual([
       [c.storeyId, 0],
       [np2, 3000],
     ]);
+    // Úrovně 2026-12-19: značky na obou koncích, dva řádky, u ±0,000 Bpv; styl je dá jen na jednu stranu.
+    expect(must(levels()[0]).marks.map((m) => [m.side, m.name, m.value])).toEqual([
+      ['left', '1.NP', '±0,000 = 245,500 Bpv'],
+      ['right', '1.NP', '±0,000 = 245,500 Bpv'],
+    ]);
     c.ai.call('storey.update', { storeyId: np2, elevation: 3200 });
     expect(must(list().find((r) => r.id === np2)).elevation).toBe(3200);
+    expect(must(levels()[1]).marks[0]).toMatchObject({ name: 'Podkroví', value: '+3,200' });
+    const sections = c.ai.call<{ id: string; styleId: string }[]>('section.list');
+    const styleId = must(sections.find((x) => x.id === sec)).styleId;
+    c.ai.call('style.setStoreyLevelEnds', { styleId, ends: 'left' });
+    expect(must(levels()[1]).marks.map((m) => m.side)).toEqual(['left']);
   });
 
   it('správa podlaží 6: duplikovat 1.NP s místností – kopie stěn na novém 2.NP, staré 2.NP je 3.NP', () => {

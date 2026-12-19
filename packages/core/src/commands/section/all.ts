@@ -6,7 +6,7 @@ import { sectionSetMark, sectionSetPurpose } from './purpose.ts';
 import { sectionCreate, sectionDelete, sectionMove, sectionRename, sectionUpdate } from './section.ts';
 import { sectionPresetCreate, sectionPresetDelete, sectionPresetUpdate } from './preset.ts';
 import { levelDimCreate, levelDimDelete, levelDimMove, levelDimUpdate } from '../level-dim/level-dim.ts';
-import { styleSetLevelMarkFill } from '../level-dim/style.ts';
+import { styleSetLevelMarkFill, styleSetStoreyLevelEnds } from '../level-dim/style.ts';
 import { levelDimOpenings } from '../level-dim/openings.ts';
 import { levelDimTerrain } from '../level-dim/terrain.ts';
 import { styleSetTerrainLabels } from '../level-dim/terrain-style.ts';
@@ -32,6 +32,7 @@ export const SECTION_COMMANDS = [
   levelDimUpdate,
   levelDimDelete,
   styleSetLevelMarkFill,
+  styleSetStoreyLevelEnds,
   levelDimOpenings,
   levelDimTerrain,
   planLevelDimCreate,

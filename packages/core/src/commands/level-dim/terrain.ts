@@ -14,8 +14,8 @@ import { defineCommand, fail } from '../types.ts';
 import { LEVEL_LEFT } from '../../section/levels.ts';
 
 /**
- * Praporek terénu od rohu ven od budovy (mm na papíře, násobí se měřítkem řezu): vpravo 6 mm, vlevo navíc za
- * značky úrovní podlaží (LEVEL_LEFT), aby se texty nepřekryly.
+ * Praporek terénu od rohu ven od budovy (mm na papíře, násobí se měřítkem řezu): 6 mm a na straně se značkami
+ * úrovní podlaží navíc za ně (LEVEL_LEFT, styl `storeyLevelEnds`), aby se texty nepřekryly.
  */
 export const TERRAIN_GAP = 6;
 
@@ -52,6 +52,9 @@ export const levelDimTerrain = defineCommand<{ sectionId: Id; planLevelDimIds?: 
         d.sectionId === s.id && d.ref.kind === 'terrainMark' ? `${d.ref.planLevelDimId}:${d.ref.which}` : '',
       ),
     );
+    const ends = styleOfView(model.display, s).storeyLevelEnds ?? 'both';
+    const outL = -(LEVEL_LEFT * (ends === 'right' ? 0 : 1) + TERRAIN_GAP);
+    const outR = LEVEL_LEFT * (ends === 'left' ? 0 : 1) + TERRAIN_GAP;
     const mid = (Math.min(...marks.map((m) => m.u)) + Math.max(...marks.map((m) => m.u))) / 2;
     const dims: LevelDimension[] = marks.flatMap(({ id, u }) =>
       kinds
@@ -60,7 +63,7 @@ export const levelDimTerrain = defineCommand<{ sectionId: Id; planLevelDimIds?: 
           id: ctx.newId(),
           sectionId: s.id,
           ref: { kind: 'terrainMark' as const, planLevelDimId: id, which },
-          at: (u < mid ? -(LEVEL_LEFT + TERRAIN_GAP) : TERRAIN_GAP) * s.scale,
+          at: (u < mid ? outL : outR) * s.scale,
           below: which === 'rt',
           absolute: false,
           annotationLayerId: SECTION_LAYER.id,

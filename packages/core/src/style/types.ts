@@ -208,6 +208,8 @@ export interface Style {
    * nevyplněná, absolutní (Bpv) plná.
    */
   readonly levelMarkFilled?: boolean;
+  /** Konce čáry úrovně podlaží v řezu / pohledu se značkou (section/storey-mark.ts); chybí = oba (Revit). */
+  readonly storeyLevelEnds?: 'left' | 'right' | 'both';
   /** Půdorysná značka schodiště (stair/symbol.ts); chybí položka = výchozí podle ČSN 01 3420. */
   readonly stairSymbol?: Partial<StairSymbol>;
   /** Kóta terénu v půdorysu: popisky rostlého / upraveného terénu a co se zobrazí; chybí = RT, UT, obojí. */

@@ -216,6 +216,13 @@ const underlay = (
  * Kresba řezu / pohledu. Vadný prvek kresbu nezruší (revize 34-1): přeskočí se a je v `skipped`; stěny, které
  * nejde nakreslit, se z výpočtu vyřadí předem (draw-guard/drawable.ts).
  */
+/** Vzhled úrovní podlaží ze stylu pohledu: velikosti, plné praporky, konce se značkou. */
+function levelStyle(model: Model, s: Section) {
+  const st = styleOfView(model.display, s);
+  const filled = st.levelMarkFilled === true;
+  return { sizes: model.display.paperSizes, filled, ends: st.storeyLevelEnds ?? ('both' as const) };
+}
+
 export function drawSection(input: Model, sectionId: Id): Drawing {
   const s = input.sections[sectionId];
   if (!s) throw new Error(`Řez ${sectionId} neexistuje`);
@@ -250,14 +257,7 @@ export function drawSection(input: Model, sectionId: Id): Drawing {
         ...drawFillCuts(fills),
         ...beamCutCrosses(model, joined, detailOf(model.display, s)),
         ...stairSteelFills(model, joined, detailOf(model.display, s)),
-        ...drawLevels(model, {
-          ...ext,
-          range: s.range,
-          scale: s.scale,
-          sizes: model.display.paperSizes,
-          g,
-          filled: styleOfView(model.display, s).levelMarkFilled === true,
-        }),
+        ...drawLevels(model, { ...ext, ...levelStyle(model, s), range: s.range, scale: s.scale, g }),
         ...drawSectionAnnotations(model, s, log),
         ...elementMarks(m, s, f, log, { cut: cutItems, proj }),
         ...group(log, 'beam', () =>

@@ -102,3 +102,39 @@ test('správa podlaží 7: v řezu tažení praporku úrovně posune podlaží, 
   await expect.poll(async () => (await model(page)).storeys[lv.storeyId]!.name).toBe('Půda');
   await run(page, 'storey.update', { storeyId: lv.storeyId, elevation: 3000 });
 });
+
+test('úrovně 2026-12-19: v řezu značka i vpravo – klik na výšku dá přepsat úroveň podlaží', async ({
+  page,
+}) => {
+  await page.getByTestId('tab-contents').click();
+  await page.getByTestId('open-section-Řez A').click();
+  const c = page.getByTestId('section-canvas');
+  await expect(c).toHaveAttribute('data-view', /"s"/);
+  const mk = await page.evaluate(() => {
+    const m = window.__bim!.model();
+    const sec = Object.values(m.sections).find((s) => s.name === 'Řez A')!;
+    const attic = Object.values(m.storeys).find((s) => s.name === 'Podkroví')!;
+    type Mark = { side: string; x: number; valueY: number; name: string; value: string };
+    const rows = window.__bim!.query('section.storeyLevels', { sectionId: sec.id }) as {
+      storeyId: string;
+      marks: Mark[];
+    }[];
+    const row = rows.find((r) => r.storeyId === attic.id)!;
+    return {
+      id: attic.id,
+      sides: row.marks.map((x) => x.side),
+      right: row.marks.find((x) => x.side === 'right')!,
+    };
+  });
+  expect(mk.sides).toEqual(['left', 'right']);
+  expect([mk.right.name, mk.right.value]).toEqual(['Podkroví', '+3,000']);
+  const box = (await c.boundingBox())!;
+  const v = JSON.parse((await c.getAttribute('data-view')) ?? '{}') as { s: number; ox: number; oy: number };
+  // Text vpravo roste od praporku doprava: klik kousek za jeho začátek na řádku výšky.
+  const sx = box.x + v.ox + mk.right.x * v.s + 8;
+  const sy = box.y + v.oy - mk.right.valueY * v.s;
+  page.once('dialog', (d) => void d.accept('3300'));
+  await page.mouse.click(sx, sy);
+  await expect.poll(async () => (await model(page)).storeys[mk.id]!.elevation).toBe(3300);
+  await run(page, 'storey.update', { storeyId: mk.id, elevation: 3000 });
+});

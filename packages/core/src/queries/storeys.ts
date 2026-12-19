@@ -78,7 +78,9 @@ export const sectionStoreyLevelsQuery = defineQuery<{ sectionId: Id }, unknown>(
   label: 'Úrovně podlaží v řezu',
   description:
     'Čáry úrovní podlaží, které řez sectionId kreslí: storeyId, z (úroveň nad ±0,000 v mm) a x0, x1 (začátek a ' +
-    'konec čáry po výkrese řezu v mm; praporek s názvem je vlevo u x0). Úroveň se mění příkazem storey.update.',
+    'konec čáry po výkrese řezu v mm) a marks – značky na koncích (side left / right, x, name a value = texty ' +
+    'dvou řádků „2.NP“ / „+3,000“, u ±0,000 i „= … Bpv“, nameY a valueY). Úroveň a název se mění příkazem ' +
+    'storey.update, konce se značkou ve stylu style.setStoreyLevelEnds.',
   group: 'Projekt',
   params: S.object({ sectionId: S.id }, ['sectionId']),
   run: (m, p) =>
