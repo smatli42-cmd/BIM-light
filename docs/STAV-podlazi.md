@@ -45,11 +45,24 @@ nebyl, rozhraní je podle Archicadu (Nastavení podlaží) a Revitu (Levels). Sc
 6. **Řez:** čára úrovně se chytá jen v pásu praporku vlevo (mimo budovu), aby nekolidovala s výběrem prvků;
    krok 10 mm, Alt / přichytávání zatím ne. Přejmenování dvojklikem otevře jednoduchý dotaz prohlížeče.
 7. **Nabídka:** okno je v Nastavení (Návrh ▸ v liště zatím není); hlavička Podlaží v Obsahu má ⚙ místo „+“.
+8. **Číselná pole (2026-12-19, připomínka „změna výšky 1.NP nic neudělá“):** hodnota se zapíše Enterem i
+   opuštěním pole (Tab, klik na Hotovo) – jako Revit a Archicad; dřív jen Enter a Hotovo napsané zahodilo.
+9. **Úrovně v pohledech a řezech (2026-12-19, akceptační list schválen „Schvaluji úrovně“, vzor Revit Levels,
+   ČSN 01 3420):** značka na obou koncích čáry (styl `storeyLevelEnds` left / right / both, příkaz
+   `style.setStoreyLevelEnds`), praporek a nad ním dva řádky – název a výška, písmo 2,5 mm (nová velikost
+   `paperSizes.storeyLevelText`, ostatní výškové kóty beze změny), u ±0,000 „= 285,450 Bpv“, když je zadaná
+   poloha projektu. Texty rostou od praporku ven z kresby. Vypnutá položka *Úrovně podlaží v řezu* skryje
+   čáru i značky. Tažení u kterékoli značky, klik na výšku = nová úroveň v mm, dvojklik na název = název.
+   Kóta terénu jde i vpravo za značky. Rozvinutí místností a 3D úrovně nekreslí.
+   **Náhled místo přepínače:** kresba řezu je v jádře (`drawSection`) a volá ji vyrovnávací paměť, výkresy,
+   AI i náhledy bez nastavení prohlížeče; přepínač `?flags=` by musel vést všemi cestami, a výchozí vzhled
+   kresby podle pravidel funkce stejně jde do náhledu `nahledy/urovne-pohledy`.
 
 ## Otevřené
 
 - Smazat podlaží, ke kterému vedou vršky stěn z podlaží pod ním, nejde (pravidlo Z3). Archicad by stěny
   převázal na další podlaží; navrhuji to po potvrzení uživatelem (vršek „končí na mazaném“ → stejné N míří
   na další podlaží, výška se nezmění).
-- Řez: přichytávání úrovně k hranám prvků, číslo v trackeru při tažení, Tab / výběr úrovně jako prvku.
+- Řez: přichytávání úrovně k hranám prvků, číslo v trackeru při tažení, Tab / výběr úrovně jako prvku,
+  přepnutí konců značek v okně stylu (zatím jen příkazem `style.setStoreyLevelEnds`).
 - Více budov: okno ukazuje podlaží budovy aktivního podlaží; přepínač budov chybí (zatím jedna budova).

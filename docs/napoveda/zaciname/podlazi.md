@@ -64,11 +64,18 @@ Vyzkoušej to na scéně [Vložení na jiné podlaží](ukazka:schranka-podlazi)
 
 ## Úrovně v řezu
 
-V řezu a pohledu je každé podlaží čárkovaná čára s praporkem a textem „2.NP +3,000“ vlevo.
+V řezu a pohledu je každé podlaží čárkovaná čára přes celou kresbu (jako *Levels* v Revitu). Na obou koncích
+mimo budovu má praporek a nad ním dva řádky: název („2.NP“) a výšku („+3,000“). U ±0,000 je navíc nadmořská
+výška („= 245,500 Bpv“), když je zadaná poloha projektu. Změníš-li výšku podlaží, čáry se hned posunou.
 
-- **Tažení** čáry za praporek (vlevo mimo budovu) posune úroveň podlaží po 10 mm. Podlaží nad ním
+- **Tažení** za praporek vlevo nebo vpravo posune úroveň podlaží po 10 mm. Podlaží nad ním
   se posunou s ním, podlaží pod ním změní výšku.
-- **Dvojklik** na praporek podlaží přejmenuje.
+- **Klik na výšku** ve značce otevře pole pro novou úroveň v mm nad ±0,000.
+- **Dvojklik na název** podlaží přejmenuje.
+- Čáru i značky skryješ položkou kresby *Úrovně podlaží v řezu*; jen jednu stranu značek nastaví AI
+  příkazem `style.setStoreyLevelEnds`.
+
+Vyzkoušej to na scéně [Úrovně podlaží v pohledech a řezech](ukazka:urovne).
 
 ## Trasování
 
