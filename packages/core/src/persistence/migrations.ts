@@ -368,6 +368,9 @@ const STEPS: Migrations = {
   // 130 → 131 (vývojová fáze, bez převodu): J5 úchytky z modelu – pravidlo úchytky čel `{typeId?, …}` místo
   // `{kind, length}`; staré úchytky se nepřevádějí (zůstanou bez typu = tlačný otvírač).
   130: (data) => data,
+  // 131 → 132 (vývojová fáze, bez převodu): KOV vlastní madla – uložení šablony `front` (úchytka čela),
+  // pravidlo úchytky čel přijímá typ vlastní šablony.
+  131: (data) => data,
 };
 
 /**
