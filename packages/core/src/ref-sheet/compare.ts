@@ -8,6 +8,8 @@ export interface CmpModelPart extends CmpShapeIn {
   readonly partId: string;
   readonly name: string;
   readonly hidden?: boolean;
+  /** Viditelná část částečně zakrytého dílu (PM5-7) – porovnává se místo celého obrysu. */
+  readonly visible?: CmpShapeIn;
 }
 export interface CmpDrawingOutline extends CmpShapeIn {
   readonly id: number;
@@ -124,7 +126,7 @@ export function compareOutlines(
   const outlines = input.filter((d) => d.points.length >= 2);
   const tol = o.tol ?? 3;
   const visible = parts.filter((p) => !p.hidden);
-  const model = visible.map(cmpShape);
+  const model = visible.map((p) => cmpShape(p.visible ?? p));
   const raw = outlines.map(cmpShape);
   const [sx, sy] = o.align === 'frame' ? [0, 0] : alignShift(model, raw);
   const drawing = raw.map((d) => moveShape(d, sx, sy));

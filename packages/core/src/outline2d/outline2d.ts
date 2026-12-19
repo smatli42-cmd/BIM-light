@@ -7,6 +7,7 @@ import type { Vec2 } from '../geometry/vec.ts';
 import type { Model } from '../model/types.ts';
 import { elementParts, type ElementAxes, type ElementPart } from './element-parts.ts';
 import { convexHull, nth, ringArea, unionConvex } from './union.ts';
+import { visiblePart, type VisiblePart } from './visible.ts';
 
 export const OUTLINE_VIEWS = ['plan', 'front', 'back', 'left', 'right'] as const;
 export type OutlineView = (typeof OUTLINE_VIEWS)[number];
@@ -23,6 +24,8 @@ export interface PartOutline {
   /** Vzdálenost nejbližšího bodu dílu od pozorovatele (menší = blíž), mm. */
   readonly near: number;
   readonly hidden: boolean;
+  /** Viditelná část dílu zakrytého jen zčásti (PM5-7); celý viditelný / celý zakrytý díl ji nemá. */
+  readonly visible?: VisiblePart;
 }
 
 const TOL = 0.05;
@@ -103,6 +106,12 @@ const coveredBy = (q: Raw, v: Vec2) =>
 export const hiddenBy = (p: Raw, all: readonly Raw[]) =>
   all.some((q) => q !== p && q.near < p.near - TOL && p.points.every((v) => coveredBy(q, v)));
 
+function withVisibility(p: Raw, all: readonly Raw[]): PartOutline {
+  if (hiddenBy(p, all)) return { ...p, hidden: true };
+  const v = visiblePart(p, all);
+  return v ? { ...p, hidden: false, visible: v } : { ...p, hidden: false };
+}
+
 /** Obrysy dílů prvků v pohledu (soustava prvního prvku). */
 export function elementOutlines(m: Model, ids: readonly string[], view: OutlineView) {
   const els = ids.map((id) => elementParts(m, id));
@@ -119,7 +128,7 @@ export function elementOutlines(m: Model, ids: readonly string[], view: OutlineV
       elementId: e.elementId,
       kind: e.kind,
       name: e.name,
-      parts: parts.map((p) => ({ ...p, hidden: hiddenBy(p, all) })),
+      parts: parts.map((p) => withVisibility(p, all)),
     })),
   };
 }
