@@ -10,14 +10,30 @@ import { sideCutouts } from '../item/side-face.ts';
 import type { Item, ItemCut } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import { allWorktops } from '../worktop/geometry.ts';
+import type { Vec2 } from '../geometry/index.ts';
+import { signedArea } from '../slab/geometry.ts';
 import type { Cutout } from './types.ts';
 
 /** Klíč hostitele výřezu: `w:<deska>` nebo `b:<skříň>:<dílec>`. */
 const keyOf = (h: FaceHost) => ('worktop' in h ? `w:${h.worktop}` : `b:${h.board[0]}:${h.board[1]}`);
 
+/** Body obrysu výřezu vůči středu v rovině hostitele před natočením o `angle` (°); zrcadlení kusu se projeví. */
+function polygonPoints(cut: ItemCut, at: (x: number, y: number) => Vec2, angle: number): Vec2[] | undefined {
+  if (cut.shape !== 'polygon' || !cut.points) return undefined;
+  const c = at(cut.x + cut.dx / 2, cut.y + cut.dy / 2);
+  const t = (-angle * Math.PI) / 180;
+  const pts = cut.points.map((q) => {
+    const p = at(q.x, q.y);
+    const [dx, dy] = [p.x - c.x, p.y - c.y];
+    return { x: dx * Math.cos(t) - dy * Math.sin(t), y: dx * Math.sin(t) + dy * Math.cos(t) };
+  });
+  return signedArea(pts) < 0 ? pts.reverse() : pts;
+}
+
 /** Výřez dílu `cut` kusu v rovině hostitele (deska = půdorys, dílec = rovina dílce od jeho rohu). */
 function cutoutOf(m: Model, it: Item, host: FaceHost, cut: ItemCut, n: number, width: number): Cutout | null {
-  const c = itemToPlan(itemFrame(m, it, width), cut.x + cut.dx / 2, cut.y + cut.dy / 2);
+  const fr = itemFrame(m, it, width);
+  const c = itemToPlan(fr, cut.x + cut.dx / 2, cut.y + cut.dy / 2);
   const own = {
     id: n ? `${it.id}-${n + 1}` : it.id,
     shape: cut.shape,
@@ -26,12 +42,19 @@ function cutoutOf(m: Model, it: Item, host: FaceHost, cut: ItemCut, n: number, w
     radius: cut.radius,
     source: it.id,
   };
-  if ('worktop' in host) return { ...own, x: c.x, y: c.y, angle: it.rotation };
+  const plan = (x: number, y: number) => itemToPlan(fr, x, y);
+  if ('worktop' in host) {
+    const points = polygonPoints(cut, plan, it.rotation);
+    return { ...own, x: c.x, y: c.y, angle: it.rotation, ...(points && { points }) };
+  }
   const cab = m.cabinets?.[host.board[0]];
   const b = cab?.boards.find((x) => x.id === host.board[1]);
   if (!cab || !b) return null;
-  const l = toLocal(cabinetFrame(m, cab), c);
-  return { ...own, x: l.x - b.x, y: l.y - b.y, angle: it.rotation - cab.angle };
+  const cf = cabinetFrame(m, cab);
+  const l = toLocal(cf, c);
+  const angle = it.rotation - cab.angle;
+  const points = polygonPoints(cut, (x, y) => toLocal(cf, plan(x, y)), angle);
+  return { ...own, x: l.x - b.x, y: l.y - b.y, angle, ...(points && { points }) };
 }
 
 /** Výřezy kusu a klíč hostitele; žádné = volný, zbouraný nebo bez dílu výřez. */

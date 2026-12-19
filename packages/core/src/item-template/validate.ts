@@ -10,9 +10,8 @@ import {
   type CustomTemplateDef,
   type PartDef,
 } from './custom-types.ts';
-
-const isFormula = (v: unknown): boolean =>
-  typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v));
+import { neededSizes } from './parts.ts';
+import { isFormula, shapeIssues } from './validate-shape.ts';
 
 function partIssues(p: PartDef, path: string, roles: readonly string[]): FormulaIssue[] {
   const out: FormulaIssue[] = [];
@@ -21,11 +20,12 @@ function partIssues(p: PartDef, path: string, roles: readonly string[]): Formula
     const known = [...roles, CUT_ROLE];
     out.push({ path: `${path}.role`, message: `neznámá role „${p.role}“${didYouMean(p.role, known)}` });
   }
-  const kind = p.shape?.kind;
-  if (kind !== 'box' && kind !== 'roundedBox')
-    out.push({ path: `${path}.shape.kind`, message: `tvar „${String(kind)}“ – PS2 umí box a roundedBox` });
+  const shape = shapeIssues(p, path);
+  out.push(...shape);
+  const need: readonly string[] = shape.length ? ['dx', 'dy', 'dz'] : neededSizes(p);
   for (const k of ['x', 'y', 'z', 'dx', 'dy', 'dz'] as const)
-    if (!isFormula(p[k])) out.push({ path: `${path}.${k}`, message: 'chybí vzorec nebo číslo' });
+    if ((k.length === 1 || need.includes(k) || p[k] !== undefined) && !isFormula(p[k]))
+      out.push({ path: `${path}.${k}`, message: 'chybí vzorec nebo číslo' });
   if (p.mirror !== undefined && p.mirror !== 'x' && p.mirror !== 'y')
     out.push({ path: `${path}.mirror`, message: 'zrcadlení je „x“ nebo „y“' });
   if (p.repeat && !isFormula(p.repeat.count))

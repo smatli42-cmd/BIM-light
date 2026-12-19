@@ -3,6 +3,7 @@
 // (poškozený soubor) dá náhradní kvádr s chybou – program se nezastaví (základ 35).
 import { customItemTemplate } from '../item-template/adapter.ts';
 import type { CustomTemplate } from '../item-template/custom-types.ts';
+import type { TemplateProfiles } from '../item-template/shapes.ts';
 import type { Id } from '../ids/index.ts';
 import { rect, type ItemTemplate } from './templates/spec.ts';
 import { TEMPLATES } from './templates/index.ts';
@@ -11,6 +12,8 @@ import { ITEM_TEMPLATES, type ItemSource, type ItemTemplateId, type ItemType } f
 /** Model, ze kterého stačí vlastní šablony (dotazy a kresba dostávají celý model). */
 export interface TemplateHolder {
   readonly itemTemplates?: Readonly<Record<Id, CustomTemplate>>;
+  /** Profily projektu (obrys a profil po dráze vlastní šablony, PS3). */
+  readonly profiles?: TemplateProfiles;
 }
 
 /** Klíč vestavěné šablony, nebo undefined u vlastní. */
@@ -48,7 +51,7 @@ const missing = (id: string): ItemTemplate => ({
 export function templateFor(m: TemplateHolder, s: ItemSource): ItemTemplate {
   if ('template' in s) return TEMPLATES[s.template];
   const c = m.itemTemplates?.[s.custom];
-  return c ? customItemTemplate(c) : missing(s.custom);
+  return c ? customItemTemplate(c, m.profiles) : missing(s.custom);
 }
 
 /** Šablona typu předmětu. */

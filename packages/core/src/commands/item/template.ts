@@ -3,6 +3,7 @@
 import type { Id } from '../../ids/index.ts';
 import type { CustomTemplate, CustomTemplateDef } from '../../item-template/custom-types.ts';
 import { evaluateTemplate } from '../../item-template/evaluate-template.ts';
+import { flexNotes, flexTemplate } from '../../item-template/flex.ts';
 import { formatIssue } from '../../item-template/formula/ast.ts';
 import type { Model } from '../../model/types.ts';
 import { uniqueName } from '../../model/unique-name.ts';
@@ -19,14 +20,21 @@ export const DEFINITION_SCHEMA: JsonSchema = {
     'faceSide / slot; první = výchozí), params [{ key, label, unit mm|ks|°|ano/ne, default, min, max, step, ' +
     'options }], derived [{ key, formula }], checks [{ formula, message }], roles [{ key, label }] a parts ' +
     '[{ id, name, role (klíč role, nebo „výřez“ = díl se nekreslí a vyřízne otvor v hostiteli; leží pod ' +
-    'předmětem, y < 0 u faceSide, z < 0 u faceTop), shape { kind: box | roundedBox, r }, x, y, z, dx, dy, ' +
-    'dz (vzorce v mm, počátek = levý zadní dolní roh, y od zad k čelu), when (vzorec, 0 = díl skrytý), ' +
+    'předmětem, y < 0 u faceSide, z < 0 u faceTop), shape, x, y, z, dx, dy, dz (vzorce v mm, počátek = ' +
+    'levý zadní dolní roh dílu, y od zad k čelu). shape: { kind: box } | { kind: roundedBox, r } | { kind: ' +
+    'cylinder, axis x|y|z, sides 8–64 } (válec vepsaný do dx × dy × dz) | { kind: extrusion, axis, fit ' +
+    'stretch|exact, contour { profileId } nebo { points [[u, v]…], bulges } } (obrys v rovině kolmé na osu: ' +
+    'z → u = x, v = y; y → u = x, v = z; x → u = y, v = z; stretch natáhne obrys do dílu, exact ho položí ' +
+    'v mm a stačí míra v ose) | { kind: pathProfile, profileId, path [{ x, y, z }…], closed } (profil ' +
+    'projektu po dráze od počátku dílu, rozměry se nezadávají). Výřez umí box, válec a obrys s osou z. ' +
+    'when (vzorec, 0 = díl skrytý), ' +
     'repeat { count, dx, dy, dz } (kopie i = 0…n−1 posunuté o i·krok), mirror x|y (zrcadlová kopie) }]. ' +
-    'Vzorce znají míry, odvozené hodnoty a v opakování i, n. Výpočet předem ukáže itemTemplate.evaluate.',
+    'Vzorce znají míry, odvozené hodnoty a v opakování i, n. Výpočet předem ukáže itemTemplate.evaluate, ' +
+    'zkoušku v mezích měr itemTemplate.flex.',
 };
 
-/** Definice bez id (id dává příkaz), zkontrolovaná výpočtem ve výchozích mírách. */
-function checkedDefinition(raw: unknown): CustomTemplateDef {
+/** Definice bez id (id dává příkaz), zkontrolovaná výpočtem ve výchozích mírách (profily projektu, PS3). */
+function checkedDefinition(raw: unknown, m: Model): CustomTemplateDef {
   if (!raw || typeof raw !== 'object') fail('invalid-params', 'definition: šablona potřebuje definici');
   const { id: _ignored, ...given } = raw as CustomTemplate;
   // Chybějící seznamy = prázdné (kus i kresba s nimi počítají).
@@ -36,7 +44,7 @@ function checkedDefinition(raw: unknown): CustomTemplateDef {
     roles: given.roles ?? [],
     parts: given.parts ?? [],
   };
-  const e = evaluateTemplate(d, {});
+  const e = evaluateTemplate(d, {}, m.profiles);
   const errors = [...e.issues.map(formatIssue), ...e.failed.map((f) => `checks[${f.index}]: ${f.message}`)];
   if (errors.length) fail('invalid-params', `definition: ${errors.slice(0, 5).join('; ')}`);
   return d;
@@ -60,14 +68,16 @@ export const itemTemplateCreate = defineCommand<{ definition: CustomTemplateDef 
   label: 'Nová šablona předmětu',
   description:
     'Založí vlastní šablonu předmětu z definice (míry, vztahy, kontroly, díly). Kus pak vloží item.place ' +
-    's template = id šablony (typ se založí sám). Obsazený název dostane „ (2)“. Vrací id šablony.',
+    's template = id šablony (typ se založí sám). Obsazený název dostane „ (2)“. Selhání v mezích měr ' +
+    '(zkouška rozsahů) jen ohlásí v notes. Vrací id šablony.',
   group: GROUP,
   params: S.object({ definition: DEFINITION_SCHEMA }, ['definition']),
   run(model, p, ctx) {
-    const d = checkedDefinition(p.definition);
+    const d = checkedDefinition(p.definition, model);
     const name = uniqueName(takenNames(model), d.name.trim());
     const t: CustomTemplate = { ...d, name, id: ctx.newId() };
     const notes = name !== d.name.trim() ? [`Název ${d.name} už má jiná šablona – nová je ${name}`] : [];
+    notes.push(...flexNotes(flexTemplate(d, model.profiles)));
     return { model: putTemplate(model, t), created: [t.id], ...(notes.length && { notes }) };
   },
 });
@@ -83,12 +93,13 @@ export const itemTemplateUpdate = defineCommand<{ id: Id; definition: CustomTemp
   params: S.object({ id: S.id, definition: DEFINITION_SCHEMA }, ['id', 'definition']),
   run(model, p) {
     templateOfModel(model, p.id);
-    const d = checkedDefinition(p.definition);
+    const d = checkedDefinition(p.definition, model);
     const name = uniqueName(takenNames(model, p.id), d.name.trim());
     const t: CustomTemplate = { ...d, name, id: p.id };
     checkMountsKept(model, t);
     const r = refitTemplate(model, putTemplate(model, t), t);
-    return { model: r.model, ...(r.notes.length && { notes: r.notes }) };
+    const notes = [...r.notes, ...flexNotes(flexTemplate(d, model.profiles))];
+    return { model: r.model, ...(notes.length && { notes }) };
   },
 });
 

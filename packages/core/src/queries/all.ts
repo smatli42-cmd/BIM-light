@@ -117,7 +117,7 @@ import { cabinetSpaces } from './cabinet-spaces.ts';
 import { cabinetFronts } from './cabinet-fronts.ts';
 import { cabinetDimsQuery } from './cabinet-dims.ts';
 import { itemList, itemSymbol, itemTemplates } from './items.ts';
-import { itemTemplateEvaluate, itemTemplateGet, itemTemplateUsage } from './item-templates.ts';
+import { itemTemplateEvaluate, itemTemplateFlex, itemTemplateGet, itemTemplateUsage } from './item-templates.ts';
 import { applianceList } from './appliances.ts';
 import { worktopList } from './worktops.ts';
 import { assemblyList } from './assemblies.ts';
@@ -231,6 +231,7 @@ export const CORE_QUERIES = [
   itemTemplateGet,
   itemTemplateEvaluate,
   itemTemplateUsage,
+  itemTemplateFlex,
   itemList,
   itemSymbol,
   applianceList,

@@ -359,6 +359,9 @@ const STEPS: Migrations = {
   // 127 → 128 (vývojová fáze, bez převodu): sestavy nábytku A5 – prázdné `furnitureAssemblies`, volitelné
   // `Worktop.assemblyId / role` (horní krycí deska sestavy).
   127: (data) => ({ ...data, furnitureAssemblies: data['furnitureAssemblies'] ?? {} }),
+  // 128 → 129 (vývojová fáze, bez převodu): P2b PS3 – tvary dílů šablony (válec, vytažený obrys, profil po
+  // dráze), výřez `ItemCut.shape: 'polygon'`, `ItemBox.pieces`.
+  128: (data) => data,
 };
 
 /**

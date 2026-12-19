@@ -5,8 +5,10 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { signedArea } from '../slab/geometry.ts';
 import { clipBoxByRoof } from '../cabinet/clip.ts';
+import type { Vec3 } from '../covering/frame.ts';
+import { prism } from '../stair/prism.ts';
 import type { CabinetSolid } from '../cabinet/solids.ts';
-import { itemFrame, itemShape, itemToPlan } from './frame.ts';
+import { itemFrame, itemShape, itemToPlan, type ItemFrame } from './frame.ts';
 import type { Item, ItemBox } from './types.ts';
 
 export interface ItemSolid extends CabinetSolid {
@@ -29,12 +31,26 @@ const roundRing = (b: ItemBox): Vec2[] =>
     return { x: b.x + (b.dx / 2) * (1 + Math.cos(t)), y: b.y + (b.dy / 2) * (1 + Math.sin(t)) };
   });
 
+/** Hranoly tělesa jiného tvaru (PS3) v modelu; klíč prvního kusu bez přípony, další `#2`… */
+function pieceSolids(f: ItemFrame, it: Item, b: ItemBox, i: number, materialId: string | null): ItemSolid[] {
+  const toModel = (q: Vec3): Vec3 => ({ ...itemToPlan(f, q.x, q.y), z: f.z0 + q.z });
+  return (b.pieces ?? []).map((pc, k) => ({
+    faces: prism(pc.a.map(toModel), pc.b.map(toModel)),
+    key: k ? `item:${it.id}:${i}#${k + 1}` : `item:${it.id}:${i}`,
+    boardId: `${b.role}:${i}`,
+    materialId,
+    clipped: false,
+    role: b.role,
+  }));
+}
+
 export function itemSolids(m: Model, it: Item): ItemSolid[] {
   const s = itemShape(m, it);
   if (!s) return [];
   const f = itemFrame(m, it, s.width);
   const mats = m.itemTypes[it.typeId]?.materials ?? {};
   return s.boxes.flatMap((b, i) => {
+    if (b.pieces) return pieceSolids(f, it, b, i, mats[b.role] ?? null);
     if (b.dx <= 0 || b.dy <= 0 || b.dz <= 0) return [];
     const ring: Vec2[] = (b.round ? roundRing(b) : rectRing(b)).map((q) => itemToPlan(f, q.x, q.y));
     const ccw = signedArea(ring) > 0 ? ring : [...ring].reverse();

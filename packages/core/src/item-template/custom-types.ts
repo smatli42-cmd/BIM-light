@@ -9,8 +9,55 @@ import type { CheckDef, DerivedDef } from './relations.ts';
 /** Vzorec (text) nebo číslo. */
 export type Formula = string | number;
 
-/** Tvar dílu PS2: kvádr, nebo kvádr se zaoblenými svislými hranami (r = vzorec). */
-export type PartShape = { readonly kind: 'box' } | { readonly kind: 'roundedBox'; readonly r: Formula };
+/** Osa válce a vytažení (soustava kusu: x po šířce, y od zad dopředu, z nahoru). */
+export type PartAxis = 'x' | 'y' | 'z';
+export const PART_AXES: readonly PartAxis[] = ['x', 'y', 'z'];
+
+/**
+ * Obrys vytažení (navrh-p2b-sablony 4.2, PS3): profil knihovny, nebo body [u, v] ve vzorcích v rovině kolmé
+ * k ose (osa z → [x, y], osa y → [x, z], osa x → [y, z]); `bulges` = vyboulení hran jako u obrysu profilu.
+ */
+export type ContourSrc =
+  | { readonly profileId: Id }
+  | { readonly points: readonly (readonly [Formula, Formula])[]; readonly bulges?: readonly number[] };
+
+/** Bod dráhy profilu ve vzorcích, od počátku dílu. */
+export interface PathPoint {
+  readonly x: Formula;
+  readonly y: Formula;
+  readonly z: Formula;
+}
+
+/**
+ * Tvar dílu: kvádr, zaoblený kvádr (PS2); válec vepsaný do kvádru dílu, vytažený obrys a profil po dráze (PS3).
+ * Vytažení `stretch` natáhne obrys do obdélníku dílu, `exact` drží míry obrysu (rozměry kolmo k ose se neberou).
+ */
+export type PartShape =
+  | { readonly kind: 'box' }
+  | { readonly kind: 'roundedBox'; readonly r: Formula }
+  | { readonly kind: 'cylinder'; readonly axis: PartAxis; readonly sides?: number }
+  | {
+      readonly kind: 'extrusion';
+      readonly axis: PartAxis;
+      readonly contour: ContourSrc;
+      readonly fit: 'stretch' | 'exact';
+    }
+  | {
+      readonly kind: 'pathProfile';
+      readonly profileId: Id;
+      readonly path: readonly PathPoint[];
+      readonly closed?: boolean;
+      /** Natočení průřezu kolem dráhy (°). */
+      readonly roll?: number;
+    };
+export type PartShapeKind = PartShape['kind'];
+export const PART_SHAPE_KINDS: readonly PartShapeKind[] = [
+  'box',
+  'roundedBox',
+  'cylinder',
+  'extrusion',
+  'pathProfile',
+];
 
 /** Role dílu, který se nekreslí jako těleso, ale vyřízne otvor v hostiteli (J6). */
 export const CUT_ROLE = 'výřez';
@@ -25,9 +72,10 @@ export interface PartDef {
   readonly x: Formula;
   readonly y: Formula;
   readonly z: Formula;
-  readonly dx: Formula;
-  readonly dy: Formula;
-  readonly dz: Formula;
+  /** Rozměry dílu; u vytažení `exact` kolmo k ose a u profilu po dráze se neberou (smí chybět). */
+  readonly dx?: Formula;
+  readonly dy?: Formula;
+  readonly dz?: Formula;
   /** Vzorec ano/ne – díl jen někdy (Visible v Revitu). */
   readonly when?: Formula;
   /** Kopie: počet a posun mezi kopiemi; ve vzorcích dílu je `i` (0…n−1) a `n`. */

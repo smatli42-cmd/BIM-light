@@ -1,6 +1,7 @@
 // Adaptér vlastní šablony na `ItemTemplate` (navrh-p2b-sablony PS2): ostatní kód (tělesa, značka, výkaz,
 // příkazy) nerozlišuje vestavěnou a vlastní šablonu. Tělesa z dílů, výřezy z dílů role `výřez` (J6),
 // jednoduchý půdorys z dílů (4.5: hrubá obrys obálky, střední viditelné díly, jemná + skryté čárkovaně).
+// PS3: válec a obrys s osou z kreslí v půdorysu svůj obrys, ostatní tvary obdélník obálky dílu (PS4 dokreslí).
 import type { ItemBox, ItemCut, ItemParams, ItemShape, SymbolShape } from '../item/types.ts';
 import type { ItemTemplate, ParamSpec } from '../item/templates/spec.ts';
 import { rect } from '../item/templates/spec.ts';
@@ -8,6 +9,7 @@ import { FUNCTION_INFO, type CustomTemplate } from './custom-types.ts';
 import { evaluateTemplate, evaluationProblem } from './evaluate-template.ts';
 import type { ParamDef } from './measures.ts';
 import type { PartSolid } from './parts.ts';
+import type { TemplateProfiles } from './shapes.ts';
 
 const specOf = (p: ParamDef): ParamSpec => ({
   key: p.key,
@@ -35,11 +37,15 @@ function covered(s: PartSolid, all: readonly PartSolid[]): boolean {
   );
 }
 
+/** Půdorys dílu: obrys tvaru (válec, obrys s osou z), jinak obdélník. */
+const footprint = (s: PartSolid, role: 'inner' | 'hidden'): SymbolShape =>
+  s.outline ? { points: s.outline, closed: true, role } : rect(s.x, s.y, s.dx, s.dy, role);
+
 function planOf(solids: readonly PartSolid[], w: number, d: number): ItemShape['plan'] {
   const body = solids.filter((s) => !s.cut);
   const outline: SymbolShape = rect(0, 0, w, d, 'outline');
-  const seen = body.filter((s) => !covered(s, body)).map((s) => rect(s.x, s.y, s.dx, s.dy, 'inner'));
-  const hidden = body.filter((s) => covered(s, body)).map((s) => rect(s.x, s.y, s.dx, s.dy, 'hidden'));
+  const seen = body.filter((s) => !covered(s, body)).map((s) => footprint(s, 'inner'));
+  const hidden = body.filter((s) => covered(s, body)).map((s) => footprint(s, 'hidden'));
   return { coarse: [outline], medium: [outline, ...seen], fine: [outline, ...seen, ...hidden] };
 }
 
@@ -51,21 +57,26 @@ const boxOf = (s: PartSolid): ItemBox => ({
   dy: s.dy,
   dz: s.dz,
   role: s.role,
-});
-const cutOf = (s: PartSolid): ItemCut => ({
-  shape: 'rect',
-  x: s.x,
-  y: s.y,
-  z: s.z,
-  dx: s.dx,
-  dy: s.dy,
-  dz: s.dz,
-  radius: s.r,
+  ...(s.pieces && { pieces: s.pieces }),
 });
 
+/** Výřez: kvádr, válec s osou z = kruh (průměr = kratší strana, na středu), obrys s osou z = mnohoúhelník. */
+function cutOf(s: PartSolid): ItemCut {
+  const base = { z: s.z, dz: s.dz, radius: s.r };
+  if (s.kind === 'cylinder') {
+    const dia = Math.min(s.dx, s.dy);
+    const [x, y] = [s.x + (s.dx - dia) / 2, s.y + (s.dy - dia) / 2];
+    return { ...base, shape: 'circle', x, y, dx: dia, dy: dia, radius: 0 };
+  }
+  const box = { ...base, x: s.x, y: s.y, dx: s.dx, dy: s.dy };
+  return s.kind === 'extrusion' && s.outline
+    ? { ...box, shape: 'polygon', points: s.outline, radius: 0 }
+    : { ...box, shape: 'rect' };
+}
+
 /** Tvar kusu z vlastní šablony; chybné díly se vynechají (kontrolu hlásí `check`). */
-export function customShape(t: CustomTemplate, p: ItemParams): ItemShape {
-  const e = evaluateTemplate(t, p);
+export function customShape(t: CustomTemplate, p: ItemParams, profiles: TemplateProfiles = {}): ItemShape {
+  const e = evaluateTemplate(t, p, profiles);
   const { w, d, h } = e.envelope;
   const cuts = e.solids.filter((s) => s.cut).map(cutOf);
   return {
@@ -90,11 +101,17 @@ function normalize(t: CustomTemplate, p: ItemParams): ItemParams {
   );
 }
 
-const CACHE = new WeakMap<CustomTemplate, ItemTemplate>();
+const CACHE = new WeakMap<CustomTemplate, WeakMap<TemplateProfiles, ItemTemplate>>();
+const NO_PROFILES: TemplateProfiles = {};
 
-/** Vlastní šablona jako `ItemTemplate` (jedna instance na objekt šablony). */
-export function customItemTemplate(t: CustomTemplate): ItemTemplate {
-  const hit = CACHE.get(t);
+/** Vlastní šablona jako `ItemTemplate` (jedna instance na objekt šablony a profilů projektu). */
+export function customItemTemplate(
+  t: CustomTemplate,
+  profiles: TemplateProfiles = NO_PROFILES,
+): ItemTemplate {
+  const byProfiles = CACHE.get(t) ?? new WeakMap<TemplateProfiles, ItemTemplate>();
+  CACHE.set(t, byProfiles);
+  const hit = byProfiles.get(profiles);
   if (hit) return hit;
   const info = FUNCTION_INFO[t.function ?? 'furniture'];
   const mounts = t.mounts?.length ? t.mounts : (['free'] as const);
@@ -112,17 +129,17 @@ export function customItemTemplate(t: CustomTemplate): ItemTemplate {
     under: mounts.includes('faceBottom') && !mounts.includes('faceTop'),
     custom: true,
     normalize: (p) => normalize(t, p),
-    check: (p) => evaluationProblem(t.name, evaluateTemplate(t, p)),
+    check: (p) => evaluationProblem(t.name, evaluateTemplate(t, p, profiles)),
     build: (p) => {
       const key = JSON.stringify(p);
       const old = shapes.get(key);
       if (old) return old;
-      const s = customShape(t, p);
+      const s = customShape(t, p, profiles);
       if (shapes.size > 50) shapes.clear();
       shapes.set(key, s);
       return s;
     },
   };
-  CACHE.set(t, out);
+  byProfiles.set(profiles, out);
   return out;
 }

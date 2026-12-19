@@ -8,6 +8,7 @@ import type { ItemMount } from './mount-types.ts';
 import type { GraphicEffect } from '../style/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import type { Vec3 } from '../covering/frame.ts';
 import type { Status, VariantRef } from '../model/types.ts';
 
 /** IFC třída kusu (šablona může mít vlastní: radiátor IfcSpaceHeater, tiskárna IfcCommunicationsAppliance). */
@@ -163,6 +164,11 @@ export interface ItemBox {
   readonly role: string;
   /** Válec vepsaný do kvádru (průměr dx, J3: krytka průchodky); chybí = kvádr. */
   readonly round?: boolean;
+  /**
+   * Těleso jiného tvaru (vlastní šablona PS3: válec v ose, vytažený obrys, profil po dráze): konvexní hranoly
+   * v soustavě kusu (podstavy a, b); kvádr x…dz je pak jen obálka.
+   */
+  readonly pieces?: readonly { readonly a: readonly Vec3[]; readonly b: readonly Vec3[] }[];
 }
 
 /**
@@ -171,7 +177,8 @@ export interface ItemBox {
  * průměr dx. Tělesa (`boxes`) se kreslí, díl výřez ne.
  */
 export interface ItemCut {
-  readonly shape: 'rect' | 'circle';
+  /** Obdélník, kruh (průměr dx), nebo obrys `points` (PS3: vytažený obrys s osou z). */
+  readonly shape: 'rect' | 'circle' | 'polygon';
   readonly x: number;
   readonly y: number;
   readonly z: number;
@@ -180,6 +187,8 @@ export interface ItemCut {
   readonly dz: number;
   /** Zaoblení rohů obdélníku (mm). */
   readonly radius: number;
+  /** Obrys v soustavě kusu (jen `polygon`). */
+  readonly points?: readonly Vec2[];
 }
 
 export type SymbolDetail = 'coarse' | 'medium' | 'fine';

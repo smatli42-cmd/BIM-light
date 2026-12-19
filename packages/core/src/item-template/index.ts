@@ -12,3 +12,6 @@ export * from './parts.ts';
 export * from './validate.ts';
 export * from './evaluate-template.ts';
 export { customItemTemplate } from './adapter.ts';
+// PS3: tvary dílů (válec, vytažený obrys, profil po dráze) a zkouška rozsahů.
+export * from './shapes.ts';
+export * from './flex.ts';

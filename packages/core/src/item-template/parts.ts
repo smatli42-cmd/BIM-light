@@ -1,9 +1,12 @@
 // Díly vlastní šablony na čísla (navrh-p2b-sablony 4.2, PS2): `when`, `repeat` (i, n), `mirror` podle osy
-// kusu (střed obálky dílů bez zrcadlení), kvádr / zaoblený kvádr. Chyby s cestou (`parts[1].dz: …`).
+// kusu (střed obálky dílů bez zrcadlení), kvádr / zaoblený kvádr; PS3 válec, vytažený obrys a profil po
+// dráze (shapes.ts, tělesa v `pieces`). Chyby s cestou (`parts[1].dz: …`).
+import type { Vec2 } from '../geometry/index.ts';
 import { FormulaError, issueOf, type FormulaIssue, type FormulaValue } from './formula/ast.ts';
 import { evaluateNumber, type FormulaScope } from './formula/evaluate.ts';
 import { MAX_PARTS, MAX_REPEAT, MAX_SOLIDS } from './formula/limits.ts';
-import { CUT_ROLE, type Formula, type PartDef } from './custom-types.ts';
+import { CUT_ROLE, type Formula, type PartAxis, type PartDef } from './custom-types.ts';
+import { shapeGeometry, type SolidPiece, type TemplateProfiles } from './shapes.ts';
 
 /** Díl na číslech: jedna kopie jednoho dílu. */
 export interface PartSolid {
@@ -20,6 +23,14 @@ export interface PartSolid {
   readonly r: number;
   /** Díl výřez (J6): nekreslí se, vyřízne otvor v hostiteli. */
   readonly cut: boolean;
+  /** Tvar dílu (PS3); chybí = kvádr. */
+  readonly kind?: 'cylinder' | 'extrusion' | 'pathProfile';
+  /** Osa válce a vytažení. */
+  readonly axis?: PartAxis;
+  /** Tělesa jiného tvaru než kvádr (konvexní hranoly v soustavě kusu). */
+  readonly pieces?: readonly SolidPiece[];
+  /** Obrys v půdorysu (válec a obrys s osou z). */
+  readonly outline?: readonly Vec2[];
 }
 
 export interface PartsResult {
@@ -28,6 +39,15 @@ export interface PartsResult {
 }
 
 const DIMS = ['x', 'y', 'z', 'dx', 'dy', 'dz'] as const;
+type Size = 'dx' | 'dy' | 'dz';
+const ALONG: Readonly<Record<PartAxis, Size>> = { x: 'dx', y: 'dy', z: 'dz' };
+
+/** Rozměry, které tvar potřebuje (vytažení exact jen po ose, profil po dráze žádný). */
+export function neededSizes(p: PartDef): readonly Size[] {
+  if (p.shape?.kind === 'pathProfile') return [];
+  if (p.shape?.kind === 'extrusion' && p.shape.fit === 'exact') return [ALONG[p.shape.axis]];
+  return ['dx', 'dy', 'dz'];
+}
 
 function num(f: Formula, scope: FormulaScope, path: string, issues: FormulaIssue[]): number | null {
   const v = evaluateNumber(f, scope);
@@ -59,12 +79,16 @@ function solidOf(
   scope: FormulaScope,
   i: number,
   issues: FormulaIssue[],
+  profiles: TemplateProfiles,
 ): PartSolid | null {
   const before = issues.length;
-  const v = Object.fromEntries(DIMS.map((k) => [k, num(p[k], scope, `${path}.${k}`, issues) ?? 0])) as Record<
-    (typeof DIMS)[number],
-    number
-  >;
+  const need = neededSizes(p);
+  const value = (k: (typeof DIMS)[number]) => {
+    const f = p[k];
+    if (f === undefined || (k.startsWith('d') && !need.includes(k as Size))) return 0;
+    return num(f, scope, `${path}.${k}`, issues) ?? 0;
+  };
+  const v = Object.fromEntries(DIMS.map((k) => [k, value(k)])) as Record<(typeof DIMS)[number], number>;
   const step = (k: 'dx' | 'dy' | 'dz'): number => {
     const f = p.repeat?.[k];
     return f === undefined ? 0 : i * (num(f, scope, `${path}.repeat.${k}`, issues) ?? 0);
@@ -72,13 +96,25 @@ function solidOf(
   const r = p.shape.kind === 'roundedBox' ? (num(p.shape.r, scope, `${path}.shape.r`, issues) ?? 0) : 0;
   if (issues.length > before) return null;
   const s = { x: v.x + step('dx'), y: v.y + step('dy'), z: v.z + step('dz'), dx: v.dx, dy: v.dy, dz: v.dz };
-  for (const k of ['dx', 'dy', 'dz'] as const)
+  for (const k of need)
     if (!(s[k] > 0))
       issues.push({ path: `${path}.${k}`, message: `rozměr ${round(s[k])} – musí být kladný` });
-  if (r < 0 || 2 * r > Math.min(s.dx, s.dy))
+  if (r < 0 || (r > 0 && 2 * r > Math.min(s.dx, s.dy)))
     issues.push({ path: `${path}.shape.r`, message: `zaoblení ${round(r)} – nejvýš polovina kratší strany` });
   if (issues.length > before) return null;
-  return { part: p.id, name: p.name, role: p.role, ...s, r, cut: p.role === CUT_ROLE };
+  const base = { part: p.id, name: p.name, role: p.role, r, cut: p.role === CUT_ROLE };
+  if (p.shape.kind === 'box' || p.shape.kind === 'roundedBox') return { ...base, ...s };
+  const g = shapeGeometry(p.shape, s, { path, scope, profiles, issues });
+  if (!g) return null;
+  const axis = 'axis' in p.shape ? { axis: p.shape.axis } : {};
+  return {
+    ...base,
+    ...g.box,
+    kind: p.shape.kind,
+    ...axis,
+    pieces: g.pieces,
+    ...(g.outline && { outline: g.outline }),
+  };
 }
 
 const round = (x: number): number => Math.round(x * 10) / 10;
@@ -92,7 +128,14 @@ function shown(p: PartDef, path: string, scope: FormulaScope, issues: FormulaIss
 
 /** Zrcadlová kopie podle osy kusu (x = šířka / 2, y = hloubka / 2 obálky dílů bez zrcadlení). */
 function mirrored(s: PartSolid, axis: 'x' | 'y', box: { w: number; d: number }): PartSolid {
-  return axis === 'x' ? { ...s, x: box.w - s.x - s.dx } : { ...s, y: box.d - s.y - s.dy };
+  const flip = <T extends { x: number; y: number }>(q: T): T =>
+    axis === 'x' ? { ...q, x: box.w - q.x } : { ...q, y: box.d - q.y };
+  const moved = axis === 'x' ? { ...s, x: box.w - s.x - s.dx } : { ...s, y: box.d - s.y - s.dy };
+  return {
+    ...moved,
+    ...(s.pieces && { pieces: s.pieces.map((p) => ({ a: p.a.map(flip), b: p.b.map(flip) })) }),
+    ...(s.outline && { outline: s.outline.map(flip).reverse() }),
+  };
 }
 
 /** Obálka těles (bez výřezů) od počátku kusu: šířka, hloubka, výška. */
@@ -103,7 +146,11 @@ export function envelopeOf(solids: readonly PartSolid[]): { w: number; d: number
 }
 
 /** Všechny díly šablony na čísla v rozsahu hodnot `scope` (míry a vztahy). */
-export function evaluateParts(parts: readonly PartDef[], scope: FormulaScope): PartsResult {
+export function evaluateParts(
+  parts: readonly PartDef[],
+  scope: FormulaScope,
+  profiles: TemplateProfiles = {},
+): PartsResult {
   const issues: FormulaIssue[] = [];
   if (parts.length > MAX_PARTS)
     return {
@@ -117,7 +164,7 @@ export function evaluateParts(parts: readonly PartDef[], scope: FormulaScope): P
     if (!shown(p, path, scope, issues)) return;
     const n = copyCount(p, path, scope, issues);
     for (let i = 0; i < n; i++) {
-      const s = solidOf(p, path, withRepeat(scope, i, n), i, issues);
+      const s = solidOf(p, path, withRepeat(scope, i, n), i, issues, profiles);
       if (!s) break;
       plain.push(s);
       if (p.mirror) mirrors.push({ solid: s, axis: p.mirror });
