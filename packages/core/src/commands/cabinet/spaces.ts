@@ -7,6 +7,7 @@ import {
   HANDLE_SCHEMA,
   handleTypeFor,
   withHandleType,
+  withOversizeNotes,
   type HandleParam,
 } from './handle-type.ts';
 import { rebuildCabinet, spaceKey, spacesOf, spacesProblem } from '../../cabinet/spaces.ts';
@@ -228,7 +229,7 @@ export const cabinetSetSpace = defineCommand<{
     const back = (g: string) => g.includes(k) && kinds.some((x) => g.startsWith(x));
     if (c0.removed?.some(back))
       model = putCabinet(model, { ...c0, removed: c0.removed.filter((g) => !back(g)) });
-    return change(model, cabinetId, (root) =>
+    const r = change(model, cabinetId, (root) =>
       replaceAt(root, path, (n) => {
         if (n.kind !== 'panel') throw new GridPathError('Obsah má jen přihrádka, ne dělení');
         const sp = n as CabinetSpace;
@@ -250,6 +251,7 @@ export const cabinetSetSpace = defineCommand<{
         return next.front === 'door' && !next.hinge ? { ...next, hinge: 'left' } : next;
       }),
     );
+    return got ? withOversizeNotes(r, cabinetId) : r;
   },
 });
 

@@ -33,6 +33,17 @@ function partIssues(p: PartDef, path: string, roles: readonly string[]): Formula
   return out;
 }
 
+/** Úchytka čela (KOV, Rozhodl Code KOV 2): jediné uložení `front` a funkce kování. */
+function frontIssues(d: CustomTemplateDef, mounts: readonly string[]): FormulaIssue[] {
+  if (!mounts.includes('front')) return [];
+  const out: FormulaIssue[] = [];
+  if (mounts.length > 1)
+    out.push({ path: 'mounts', message: 'úchytka čela má jen uložení „front“ – ostatní uložení odeber' });
+  if (d.function !== 'hardware')
+    out.push({ path: 'function', message: 'úchytka čela (uložení „front“) má funkci „hardware“ (kování)' });
+  return out;
+}
+
 function headIssues(d: CustomTemplateDef): FormulaIssue[] {
   const out: FormulaIssue[] = [];
   if (!d.name?.trim()) out.push({ path: 'name', message: 'šablona potřebuje název' });
@@ -47,6 +58,7 @@ function headIssues(d: CustomTemplateDef): FormulaIssue[] {
       out.push({ path: `mounts[${i}]`, message: `neznámé uložení „${m}“ (${ITEM_MOUNT_KINDS.join(', ')})` });
   });
   if (new Set(mounts).size !== mounts.length) out.push({ path: 'mounts', message: 'uložení se opakuje' });
+  out.push(...frontIssues(d, mounts));
   return out;
 }
 

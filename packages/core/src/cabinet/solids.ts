@@ -14,6 +14,7 @@ import type { RoofFace } from '../wall-roof/underside.ts';
 import { clipBoxByRoof } from './clip.ts';
 import { coverPieces, type CoverPiece } from './cover.ts';
 import { cabinetHandles } from './handles.ts';
+import { customHandleSolids } from './handle-custom.ts';
 import { cabinetRails } from './rails.ts';
 import { slidingTracks } from './sliding-tracks.ts';
 import { boardBox, boxOutline, cabinetFrame } from './frame.ts';
@@ -139,8 +140,9 @@ function computeSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[
  */
 function handleSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[] {
   const f = cabinetFrame(model, c);
+  const handles = cabinetHandles(c, model);
   const items = [
-    ...cabinetHandles(c, model).map((h) => ({ id: `handle:${h.frontId}`, box: h.box })),
+    ...handles.filter((h) => !h.pieces).map((h) => ({ id: `handle:${h.frontId}`, box: h.box })),
     ...cabinetRails(c).map((r) => ({ id: r.id, box: r.box })),
     ...slidingTracks(c).map((r) => ({ id: r.id, box: r.box })),
     // Kování na dílcích (E4b): každý kvádr položky zvlášť, klíč `fit:<id>:<položka>` (výběr v editoru).
@@ -151,19 +153,22 @@ function handleSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[]
       })),
     ),
   ];
-  return items.flatMap((h) => {
-    if (!h.box) return [];
-    const z0 = f.z0 + h.box.z;
-    const r = clipBoxByRoof(boxOutline(f, h.box), z0, z0 + h.box.dz, cut.faces);
-    const id = h.id;
-    return r.pieces.map((faces, i) => ({
-      faces,
-      key: i ? `${id}:${i + 1}` : id,
-      boardId: id,
-      materialId: null,
-      clipped: r.cut,
-    }));
-  });
+  const custom = handles.flatMap((h) => (h.pieces ? customHandleSolids(model, f, h) : []));
+  return custom.concat(
+    items.flatMap((h) => {
+      if (!h.box) return [];
+      const z0 = f.z0 + h.box.z;
+      const r = clipBoxByRoof(boxOutline(f, h.box), z0, z0 + h.box.dz, cut.faces);
+      const id = h.id;
+      return r.pieces.map((faces, i) => ({
+        faces,
+        key: i ? `${id}:${i + 1}` : id,
+        boardId: id,
+        materialId: null,
+        clipped: r.cut,
+      }));
+    }),
+  );
 }
 
 /** Hrany 3D po dílcích: kusy jednoho dílce (výřez, šikmina) spolu, takže švy mezi nimi nejsou vidět,

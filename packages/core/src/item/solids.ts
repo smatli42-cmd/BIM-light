@@ -18,14 +18,14 @@ export interface ItemSolid extends CabinetSolid {
 /** Počet stran válce (krytka průchodky). */
 const ROUND_SIDES = 24;
 
-const rectRing = (b: ItemBox): Vec2[] => [
+export const rectRing = (b: ItemBox): Vec2[] => [
   { x: b.x, y: b.y },
   { x: b.x + b.dx, y: b.y },
   { x: b.x + b.dx, y: b.y + b.dy },
   { x: b.x, y: b.y + b.dy },
 ];
 
-const roundRing = (b: ItemBox): Vec2[] =>
+export const roundRing = (b: ItemBox): Vec2[] =>
   Array.from({ length: ROUND_SIDES }, (_, i) => {
     const t = (2 * Math.PI * i) / ROUND_SIDES;
     return { x: b.x + (b.dx / 2) * (1 + Math.cos(t)), y: b.y + (b.dy / 2) * (1 + Math.sin(t)) };

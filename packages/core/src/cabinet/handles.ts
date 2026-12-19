@@ -18,6 +18,7 @@ import type { Board, Cabinet } from './types.ts';
 import type { Id } from '../ids/index.ts';
 import type { ItemShape } from '../item/types.ts';
 import { typeTemplate } from '../item/template-for.ts';
+import { customHandlePieces, type HandlePiece } from './handle-custom.ts';
 import {
   handleInfo,
   type CabinetHandleKind,
@@ -32,8 +33,10 @@ export interface CabinetHandle {
   readonly typeId: Id | null;
   /** Délka do seznamu kování (rozteč madla, délka lišty; knoflík Ø). */
   readonly length: number;
-  /** Kvádr před čelem v lokální soustavě skříně; tlačný otvírač žádný. */
+  /** Kvádr před čelem v lokální soustavě skříně; tlačný otvírač žádný. U vlastního madla obálka těles. */
   readonly box: LocalBox | null;
+  /** Tělesa vlastního madla (STAV-p2b KOV); vestavěné úchytky kreslí kvádr `box`. */
+  readonly pieces?: readonly HandlePiece[];
 }
 
 const EDGE_OFFSET = 40;
@@ -62,8 +65,10 @@ function handleBox(c: Cabinet, b: Board, spec: CabinetHandleSpec, info: HandleIn
   }
   const drawer = b.role === 'drawerFront';
   const [size, len, depth] = [shape.width, shape.depth, shape.height];
-  const flat = info.kind === 'bar' && (spec.orient ?? (drawer ? 'horizontal' : 'vertical')) === 'horizontal';
-  const [w, h] = flat ? [Math.min(len, k.dx - 20), size] : [size, Math.min(len, k.dz - 20)];
+  const flat = isFlat(b, spec, info);
+  // Vlastní madlo se nezkracuje (Rozhodl Code KOV 5) – větší než čelo hlásí příkaz.
+  const fit = (room: number) => (info.custom ? len : Math.min(len, room - 20));
+  const [w, h] = flat ? [fit(k.dx), size] : [size, fit(k.dz)];
   // Vodorovné madlo a zásuvka na střed šířky, svislé u hrany dvířek na straně úchytky.
   let xc = k.x + k.dx / 2;
   if (!drawer && !flat) {
@@ -74,6 +79,11 @@ function handleBox(c: Cabinet, b: Board, spec: CabinetHandleSpec, info: HandleIn
   const z = handleZ(c, k, h, spec, drawer) - h / 2;
   return { x: xc - w / 2, y: k.y - depth, z, dx: w, dy: depth, dz: h };
 }
+
+/** Madlo vodorovně: zásuvka výchozí, dvířka svisle, knoflík nikdy. */
+const isFlat = (b: Board, spec: CabinetHandleSpec, info: HandleInfo) =>
+  info.kind === 'bar' &&
+  (spec.orient ?? (b.role === 'drawerFront' ? 'horizontal' : 'vertical')) === 'horizontal';
 
 /** Střed úchytky na výšku (lokální z): nahoře / dole s odsazením od hrany, uprostřed, nebo podle pravidla. */
 function handleZ(c: Cabinet, k: LocalBox, h: number, spec: CabinetHandleSpec, drawer: boolean): number {
@@ -120,7 +130,9 @@ export function cabinetHandles(c: Cabinet, model: Model | undefined): CabinetHan
     if (!spec || !info) return [];
     const box = handleBox(c, b, spec, info);
     const length = info.kind === 'edge' ? Math.round(box?.dx ?? 0) : info.size;
-    return [{ frontId: b.id, kind: info.kind, typeId: info.type?.id ?? null, length, box }];
+    const pieces = info.custom && box && customHandlePieces(info.shape, box, isFlat(b, spec, info));
+    const h = { frontId: b.id, kind: info.kind, typeId: info.type?.id ?? null, length, box };
+    return [pieces ? { ...h, pieces } : h];
   });
 }
 

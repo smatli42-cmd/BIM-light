@@ -176,7 +176,7 @@ export const itemTypeDelete = defineCommand<{ typeId: Id }>({
 });
 
 /** Počet skříní a typů skříní, jejichž pravidlo čel používá typ jako úchytku (J5). */
-function handleUses(model: Model, typeId: Id): number {
+export function handleUses(model: Model, typeId: Id): number {
   const bodies = [
     ...Object.values(model.cabinets ?? {}),
     ...Object.values(model.cabinetTypes ?? {}).map((t) => t.body),

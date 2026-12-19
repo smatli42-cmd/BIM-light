@@ -1,9 +1,14 @@
 // Úchytka čela jako typ předmětu (navrh-jednotny-predmet J5): pravidlo pole čel nese `typeId` typu šablony
 // madlo / knoflík / úchytková lišta (item/templates/handles.ts) a polohu; bez typu = tlačný otvírač.
 // Druh úchytky (bar / knob / edge / push) se neukládá – odvodí se ze šablony typu pro polohu a kresbu.
+// Vlastní šablona s uložením na čelo (KOV, Rozhodl Code KOV 1–4) je druh madlo s tvarem z těles šablony.
 import type { Id } from '../ids/index.ts';
+import { typeTemplate, type TemplateHolder } from '../item/template-for.ts';
 import type { ItemType } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
+
+/** Model, ze kterého se čte typ úchytky (typy a vlastní šablony). */
+export type HandleModel = Pick<Model, 'itemTypes'> & TemplateHolder;
 
 /** Odvozený druh úchytky: madlo (rozteč), knoflík, úchytková lišta po hraně, bez úchytky (tlačný otvírač). */
 export type CabinetHandleKind = 'bar' | 'knob' | 'edge' | 'push';
@@ -64,6 +69,8 @@ export interface HandleTypeInfo {
   readonly kind: CabinetHandleKind;
   readonly type: ItemType | null;
   readonly size: number;
+  /** Vlastní šablona s uložením na čelo (KOV): poloha jako madlo, tvar z těles šablony. */
+  readonly custom?: boolean;
 }
 
 /** Šablona úchytky typu, nebo null (vlastní šablona, jiný předmět). */
@@ -72,13 +79,19 @@ export function handleTemplateOf(t: ItemType | undefined): HandleTemplateId | nu
   return key && key in KIND_OF ? (key as HandleTemplateId) : null;
 }
 
+/** Typ je vlastní úchytka čela: vlastní šablona s uložením na čelo (KOV). */
+export const isCustomHandle = (model: TemplateHolder | undefined, t: ItemType | undefined): boolean =>
+  !!model && !!t && 'custom' in t.source && !!typeTemplate(model, t).front;
+
+/** Typ jde použít jako úchytku čela (vestavěná šablona J5 nebo vlastní na čelo). */
+export const isHandleType = (model: TemplateHolder | undefined, t: ItemType | undefined): boolean =>
+  !!handleTemplateOf(t) || isCustomHandle(model, t);
+
 /** Druh a typ úchytky pravidla; chybějící typ (poškozený soubor) = null, úchytka se nekreslí. */
-export function handleInfo(
-  model: Pick<Model, 'itemTypes'> | undefined,
-  spec: CabinetHandleSpec,
-): HandleTypeInfo | null {
+export function handleInfo(model: HandleModel | undefined, spec: CabinetHandleSpec): HandleTypeInfo | null {
   if (!spec.typeId) return { kind: 'push', type: null, size: 0 };
   const type = model?.itemTypes[spec.typeId];
+  if (type && isCustomHandle(model, type)) return { kind: 'bar', type, size: 0, custom: true };
   const tpl = handleTemplateOf(type);
   if (!type || !tpl) return null;
   const v = type.params[HANDLE_SIZE_KEY[tpl]];
@@ -87,7 +100,7 @@ export function handleInfo(
 
 /** Odvozený druh úchytky pravidla (null = bez úchytky nebo chybějící typ). */
 export const handleKindOf = (
-  model: Pick<Model, 'itemTypes'> | undefined,
+  model: HandleModel | undefined,
   spec: CabinetHandleSpec | undefined,
 ): CabinetHandleKind | null => (spec ? (handleInfo(model, spec)?.kind ?? null) : null);
 

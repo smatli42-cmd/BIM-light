@@ -99,6 +99,7 @@ export function customItemTemplate(
     roles: t.roles,
     mounts,
     under: mounts.includes('faceBottom') && !mounts.includes('faceTop'),
+    ...(mounts.includes('front') && { front: true }),
     custom: true,
     normalize: (p) => normalize(t, p),
     check: (p) => evaluationProblem(t.name, evaluateTemplate(t, p, profiles)),

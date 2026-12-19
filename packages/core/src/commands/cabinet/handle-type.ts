@@ -7,6 +7,7 @@ import {
   HANDLE_TEMPLATES,
   handleKindOf,
   handleTemplateOf,
+  isHandleType,
   type CabinetHandleSpec,
   type HandleTemplateId,
 } from '../../cabinet/handle-type.ts';
@@ -14,17 +15,21 @@ import { TEMPLATE_BAR } from '../../cabinet/templates.ts';
 import type { SpaceNode } from '../../cabinet/types.ts';
 import type { Id } from '../../ids/index.ts';
 import { TEMPLATES } from '../../item/templates/index.ts';
+import { templateFor } from '../../item/template-for.ts';
 import type { ItemParams } from '../../item/types.ts';
 import type { Model } from '../../model/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
-import { fail, type CommandContext } from '../types.ts';
+import { fail, type CommandContext, type CommandResult } from '../types.ts';
+import { cabinetHandles } from '../../cabinet/handles.ts';
+import { boardBox } from '../../cabinet/frame.ts';
 import { checkedParams, PARAMS_SCHEMA } from '../item/shared.ts';
 import { newItemType } from '../item/types.ts';
 
 /** Úchytka v parametru příkazu. */
 export interface HandleParam {
   readonly typeId?: Id;
-  readonly template?: HandleTemplateId | 'push';
+  /** Vestavěná šablona, push, nebo id vlastní šablony s uložením „front“ (STAV-p2b KOV). */
+  readonly template?: HandleTemplateId | 'push' | (string & {});
   readonly params?: ItemParams;
 }
 
@@ -32,7 +37,8 @@ export const HANDLE_PARAM_DOC =
   'handle = úchytka čel: {typeId} = typ předmětu úchytky (itemType.create se šablonou handleBar / ' +
   'handleKnob / handleEdge), nebo {template, params}: handleBar = madlo (params.length = rozteč, výchozí ' +
   '160), handleKnob = knoflík (params.diameter, výchozí 30), handleEdge = úchytková lišta po horní hraně ' +
-  '(params.length, 0 = celá hrana), push = tlačný otvírač; použije typ téže šablony se stejnými ' +
+  '(params.length, 0 = celá hrana), push = tlačný otvírač, nebo id vlastní šablony s uložením front ' +
+  '(vlastní madlo, itemTemplate.language › frontHandle); použije typ téže šablony se stejnými ' +
   'parametry, jinak ho založí. null = bez úchytky. Poloha úchytky zůstane (cabinet.setHandle).';
 
 export const HANDLE_SCHEMA: JsonSchema = {
@@ -40,7 +46,10 @@ export const HANDLE_SCHEMA: JsonSchema = {
     S.object(
       {
         typeId: S.id,
-        template: S.enumOf([...HANDLE_TEMPLATES, 'push'], 'šablona úchytky nebo push = tlačný otvírač'),
+        template: {
+          type: 'string',
+          description: `šablona úchytky (${HANDLE_TEMPLATES.join(' / ')}), push = tlačný otvírač, nebo id vlastní šablony s uložením front`,
+        },
         params: PARAMS_SCHEMA,
       },
       [],
@@ -59,6 +68,26 @@ function autoName(tpl: HandleTemplateId, p: ItemParams): string {
   return v ? `Úchytková lišta ${v} mm` : 'Úchytková lišta';
 }
 
+const isHandleTemplateId = (s: string): s is HandleTemplateId =>
+  (HANDLE_TEMPLATES as readonly string[]).includes(s);
+
+/** Typ vlastního madla (KOV): šablona s uložením front; typ se stejnými parametry, jinak nový. */
+function customHandleType(model: Model, ctx: CommandContext, id: string, raw: ItemParams | undefined) {
+  const c = model.itemTemplates?.[id];
+  if (!c)
+    return fail('not-found', `handle.template: šablona ${id} neexistuje (seznam vypíše item.templates)`);
+  const tpl = templateFor(model, { custom: id });
+  if (!tpl.front)
+    fail('invalid-params', `handle.template: šablona ${tpl.name} nemá uložení front (úchytka čela)`);
+  const params = checkedParams(tpl, {}, raw ?? {});
+  const have = Object.values(model.itemTypes).find(
+    (t) => 'custom' in t.source && t.source.custom === id && sameParams(t.params, params),
+  );
+  if (have) return { model, typeId: have.id };
+  const got = newItemType(model, ctx, id, { params });
+  return { model: got.model, typeId: got.type.id };
+}
+
 /** Typ úchytky parametru: zadaný, nalezený nebo nový (model s ním); push = bez typu. */
 export function handleTypeFor(
   model: Model,
@@ -68,19 +97,23 @@ export function handleTypeFor(
   if (h.typeId) {
     const t = model.itemTypes[h.typeId];
     if (!t) fail('not-found', `handle.typeId: typ ${h.typeId} neexistuje`);
-    if (!handleTemplateOf(t))
-      fail('invalid-params', `handle.typeId: typ ${t.name} není úchytka (šablona madlo, knoflík nebo lišta)`);
+    if (!isHandleType(model, t))
+      fail(
+        'invalid-params',
+        `handle.typeId: typ ${t.name} není úchytka (šablona madlo, knoflík, lišta, nebo vlastní s uložením front)`,
+      );
     return { model, typeId: t.id };
   }
   if (h.template === 'push') return { model, typeId: undefined };
-  if (!h.template)
-    return fail('invalid-params', 'handle: zadej typeId, nebo template (handleBar / … / push)');
-  const params = checkedParams(TEMPLATES[h.template], {}, h.params ?? {});
+  const tpl = h.template;
+  if (!tpl) return fail('invalid-params', 'handle: zadej typeId, nebo template (handleBar / … / push)');
+  if (!isHandleTemplateId(tpl)) return customHandleType(model, ctx, tpl, h.params);
+  const params = checkedParams(TEMPLATES[tpl], {}, h.params ?? {});
   const have = Object.values(model.itemTypes).find(
-    (t) => handleTemplateOf(t) === h.template && sameParams(t.params, params),
+    (t) => handleTemplateOf(t) === tpl && sameParams(t.params, params),
   );
   if (have) return { model, typeId: have.id };
-  const got = newItemType(model, ctx, h.template, { name: autoName(h.template, params), params });
+  const got = newItemType(model, ctx, tpl, { name: autoName(tpl, params), params });
   return { model: got.model, typeId: got.type.id };
 }
 
@@ -114,4 +147,19 @@ export function withTemplateHandles(
   };
   const out = walk(spaces);
   return { model: m, spaces: out };
+}
+
+/** Upozornění (Rozhodl Code KOV 5): vlastní madlo větší než čelo se kreslí celé, příkaz to oznámí. */
+export function withOversizeNotes(r: CommandResult, cabinetId: Id): CommandResult {
+  const c = r.model.cabinets[cabinetId];
+  if (!c) return r;
+  const notes = cabinetHandles(c, r.model).flatMap((h) => {
+    const b = c.boards.find((x) => x.id === h.frontId);
+    if (!h.pieces || !h.box || !b) return [];
+    const k = boardBox(b);
+    if (h.box.dx <= k.dx && h.box.dz <= k.dz) return [];
+    const name = (h.typeId && r.model.itemTypes[h.typeId]?.name) || 'Úchytka';
+    return [`${name} je větší než čelo ${b.name} – kreslí se celá, zvol menší rozměr nebo jiné natočení`];
+  });
+  return notes.length ? { ...r, notes: [...(r.notes ?? []), ...new Set(notes)] } : r;
 }

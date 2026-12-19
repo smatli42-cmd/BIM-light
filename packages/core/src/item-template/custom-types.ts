@@ -112,8 +112,11 @@ export const FUNCTION_INFO: Readonly<
   accessory: { label: 'doplněk', kind: 'accessory', ifc: 'IfcFurniture' },
 };
 
-/** Povolená uložení kusu (navrh-jednotny-predmet 3.2); `slot` = v přihrádce skříně. */
-export const ITEM_MOUNT_KINDS = ['free', 'faceTop', 'faceBottom', 'faceSide', 'slot'] as const;
+/**
+ * Povolená uložení kusu (navrh-jednotny-predmet 3.2); `slot` = v přihrádce skříně; `front` = úchytka čela
+ * skříně (KOV): kus se nevkládá, typ vybírá pravidlo pole čel (cabinet.setSpace › handle).
+ */
+export const ITEM_MOUNT_KINDS = ['free', 'faceTop', 'faceBottom', 'faceSide', 'slot', 'front'] as const;
 export type ItemMountKind = (typeof ITEM_MOUNT_KINDS)[number];
 
 /** Vlastní šablona předmětu (návrh 4.1). */

@@ -3,6 +3,7 @@
 // uložení, limity) se berou z kódu jádra, ať se popis nerozejde s tím, co jádro umí (Rozhodl Code PS5 7).
 import { CUT_ROLE, ITEM_FUNCTIONS, ITEM_MOUNT_KINDS, PART_AXES, PART_SHAPE_KINDS } from './custom-types.ts';
 import { COFFEE_TABLE } from './example.ts';
+import { ROUND_STIRRUP } from './example-handles.ts';
 import * as L from './formula/limits.ts';
 import { AND_WORDS, FUNCTION_NAMES, NOT_WORDS, OR_WORDS, REPEAT_NAMES } from './formula/names.ts';
 import { MEASURE_UNITS } from './measures.ts';
@@ -80,6 +81,19 @@ function definitionPart() {
   };
 }
 
+/** Vlastní úchytka čela skříně (KOV): uložení, osy a postup. */
+const FRONT_HANDLE = {
+  mounts: 'mounts ["front"] (jediné uložení) a function "hardware"; kus se nevkládá (item.place = chyba)',
+  axes:
+    'x = šířka úchytky, y = délka po čele (u svislého madla nahoru), z = odstup od líce čela ven (z = 0 ' +
+    'leží na čele); střed obálky x / y sedí na místě úchytky; vodorovné madlo program otočí o 90°',
+  workflow:
+    'ai_batch begin → itemTemplate.create { definition } → itemType.create { template: id } → ' +
+    'cabinet.setSpace { handle: { typeId } } (nebo cabinet.setFront) → poloha cabinet.setHandle ' +
+    '(orient, place, side, edge) → commit; tvar madla změní itemTemplate.update u všech čel',
+  example: ROUND_STIRRUP,
+};
+
 /** Popis jazyka pro AI – výsledek dotazu itemTemplate.language. */
 export function templateLanguage() {
   return {
@@ -115,5 +129,6 @@ export function templateLanguage() {
       'nejvýš tři kola oprav, pak stav předej uživateli; z fotky míry nevymýšlej – zeptej se',
     ],
     example: COFFEE_TABLE,
+    frontHandle: FRONT_HANDLE,
   };
 }

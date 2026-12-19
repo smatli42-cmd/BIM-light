@@ -8,6 +8,7 @@ import {
   HANDLE_SCHEMA,
   handleTypeFor,
   withHandleType,
+  withOversizeNotes,
   type HandleParam,
 } from './handle-type.ts';
 import {
@@ -89,11 +90,12 @@ export const cabinetSetFront = defineCommand<Params>({
   run(model, p, ctx) {
     const got = p.handle ? handleTypeFor(model, ctx, p.handle) : null;
     if (got) model = got.model;
-    return changeFronts(model, p.cabinetId, (root) =>
+    const r = changeFronts(model, p.cabinetId, (root) =>
       replaceAt(root, p.path, (n) => {
         if (n.kind !== 'panel') throw new GridPathError('Obsah má jen pole čel, ne dělení');
         return patched(model, n as FrontCell, p, got?.typeId);
       }),
     );
+    return got ? withOversizeNotes(r, p.cabinetId) : r;
   },
 });

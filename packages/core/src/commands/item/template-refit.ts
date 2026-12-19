@@ -12,6 +12,7 @@ import type { Item, ItemParams, ItemType } from '../../item/types.ts';
 import type { Model } from '../../model/types.ts';
 import { fail } from '../types.ts';
 import type { ItemMountKind } from '../../item-template/custom-types.ts';
+import { handleUses } from './types.ts';
 
 /** Uložení, které kus právě má (bez `mount` = volně). */
 function storedMount(it: Item): ItemMountKind {
@@ -38,6 +39,13 @@ export function checkMountsKept(m: Model, t: CustomTemplate): void {
       'invalid-params',
       `definition.mounts: uložení ${[...used].map(([k, n]) => `${k} (${n} ks)`).join(', ')} používají kusy – ` +
         'nejdřív je přesuň nebo smaž',
+    );
+  // Vlastní madlo (STAV-p2b KOV 5): uložení front nejde odebrat, dokud typ šablony je úchytkou skříní.
+  const fronts = allowed.includes('front') ? 0 : [...typeIds].reduce((n, id) => n + handleUses(m, id), 0);
+  if (fronts)
+    fail(
+      'invalid-params',
+      `definition.mounts: uložení front používají úchytky ${fronts} skříní – nejdřív jim nastav jinou úchytku`,
     );
 }
 
