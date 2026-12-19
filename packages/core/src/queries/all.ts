@@ -124,6 +124,7 @@ import {
   itemTemplateLanguage,
   itemTemplateUsage,
 } from './item-templates.ts';
+import { itemTemplateExport } from './item-template-file.ts';
 import { applianceList } from './appliances.ts';
 import { worktopList } from './worktops.ts';
 import { assemblyList } from './assemblies.ts';
@@ -238,6 +239,7 @@ export const CORE_QUERIES = [
   itemTemplateEvaluate,
   itemTemplateUsage,
   itemTemplateFlex,
+  itemTemplateExport,
   itemTemplateLanguage,
   itemList,
   itemSymbol,

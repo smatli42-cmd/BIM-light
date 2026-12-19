@@ -4,6 +4,7 @@ import { itemDelete, itemPlace, itemUpdate } from './place.ts';
 import { itemRotate90 } from './rotate.ts';
 import { itemTypeResetSymbol, itemTypeSetSymbol } from './symbol.ts';
 import { ITEM_TEMPLATE_COMMANDS } from './template.ts';
+import { itemTemplateImport } from './template-file.ts';
 import { itemTypeCreate, itemTypeDelete, itemTypeDuplicate, itemTypeUpdate } from './types.ts';
 
 export const ITEM_COMMANDS = [
@@ -21,4 +22,5 @@ export const ITEM_COMMANDS = [
   applianceLibrary,
   appliancePlaceHood,
   ...ITEM_TEMPLATE_COMMANDS,
+  itemTemplateImport,
 ];

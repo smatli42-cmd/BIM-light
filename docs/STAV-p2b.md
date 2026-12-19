@@ -17,6 +17,8 @@ stav `docs/STAV-predmet.md`.
   Další krok: **PS5** (AI cesta).
 - 2026-12-19: **PS5 k ověření** v náhledu `nahledy/sablony-ai` (…/nahled/sablony-ai/?ukazka=sablony-ai);
   bez změny formátu dat. Po schválení: `git push origin nahledy/sablony-ai:auto/sablony-ai`, náhled smazat.
+- 2026-12-19: **PS8 akceptační list schválen** („Schvaluji PS8“); tabulka výkazu až s P3, PS8 jen data.
+  Kód za přepínačem `?flags=sablony-sdileni`, bez změny formátu dat.
 
 ## Etapy
 
@@ -29,7 +31,7 @@ stav `docs/STAV-predmet.md`.
 | PS5 | AI cesta (language, pokyny AI, scénář, `$sheet` z PDF) | 1 den | **k ověření v náhledu** |
 | PS6 | editor šablony (strom, vlastnosti, náhled; maketa Fable) | 1,5 dne | – |
 | PS7 | kóty měr v náhledu, obrys dílu v Editoru 2D | 1 den | – |
-| PS8 | sdílení (JSON, schránka, šablony projektu), pole pro výkaz | 0,5–1 den | – |
+| PS8 | sdílení (JSON, schránka, šablony projektu), pole pro výkaz | 0,5–1 den | **rozpracováno** (`?flags=sablony-sdileni`) |
 
 ## Otázka pro uživatele (rozhodnuto 2026-12-18)
 
@@ -120,6 +122,19 @@ Body 1–7 odsouhlasené s akceptačním listem (2026-12-19); potvrdí je schvá
    `git push origin nahledy/sablony-ai:auto/sablony-ai` a smazání náhledové větve.
 7. Popis jazyka (`itemTemplate.language`) se skládá z kódu (funkce, slova, tvary, uložení, meze), takže se
    nerozejde s tím, co jádro umí; test hlídá, že každá funkce vzorce má popis.
+
+## Rozhodl Code – PS8 (potvrzeno uživatelem 2026-12-19)
+
+1. Jedna šablona = jeden soubor `.json`: `{format: "bim-light/item-template", version, template (bez id),
+   profiles}`; materiály se nepřenášejí (role nesou jen název, materiál přiřadí projekt).
+2. Kreslený profil (blok Editoru 2D) do souboru nejde – export odmítne s radou „přeneste kus schránkou“;
+   parametrické profily jsou v souboru, import založí nový nebo použije shodný (název + tvar).
+3. Import data jen čte: parser bez `eval`, neznámá pole souboru, šablony i dílu se odmítnou česky s cestou.
+4. Oprava schránky (šablona přinese i svůj profil, použitý profil nejde smazat) platí hned; přepínač schová
+   jen tlačítka exportu a importu.
+5. Šablony projektu (standardy) dostanou část „Šablony předmětů“ hned, dá se odškrtnout; šablona
+   s kresleným profilem se přeskočí s hláškou.
+6. `item.schedule` je jen dotaz (data pro výkaz); tabulka výkazu přijde s P3.
 
 ## Předávka pro PS2
 

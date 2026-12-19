@@ -77,15 +77,21 @@ export const itemTemplateCreate = defineCommand<{ definition: CustomTemplateDef 
   group: GROUP,
   params: S.object({ definition: DEFINITION_SCHEMA }, ['definition']),
   run(model, p, ctx) {
-    const notes: string[] = [];
-    const d = checkedDefinition(p.definition, model, notes);
-    const name = uniqueName(takenNames(model), d.name.trim());
-    const t: CustomTemplate = { ...d, name, id: ctx.newId() };
-    if (name !== d.name.trim()) notes.push(`Název ${d.name} už má jiná šablona – nová je ${name}`);
-    notes.push(...flexNotes(flexTemplate(d, model.profiles)));
-    return { model: putTemplate(model, t), created: [t.id], ...(notes.length && { notes }) };
+    const r = addTemplate(model, p.definition, ctx.newId());
+    return { model: r.model, created: [r.id], ...(r.notes.length && { notes: r.notes }) };
   },
 });
+
+/** Nová šablona z definice (create i import souboru): kontrola, volný název, zkouška rozsahů do notes. */
+export function addTemplate(model: Model, raw: unknown, id: Id): { model: Model; id: Id; notes: string[] } {
+  const notes: string[] = [];
+  const d = checkedDefinition(raw, model, notes);
+  const name = uniqueName(takenNames(model), d.name.trim());
+  const t: CustomTemplate = { ...d, name, id };
+  if (name !== d.name.trim()) notes.push(`Název ${d.name} už má jiná šablona – nová je ${name}`);
+  notes.push(...flexNotes(flexTemplate(d, model.profiles)));
+  return { model: putTemplate(model, t), id, notes };
+}
 
 export const itemTemplateUpdate = defineCommand<{ id: Id; definition: CustomTemplateDef }>({
   name: 'itemTemplate.update',

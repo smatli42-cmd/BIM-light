@@ -23,3 +23,16 @@ export function templateProfileRefs(t: CustomTemplateDef): { field: string; id: 
 export const templateProfileIds = (t: CustomTemplateDef): Id[] => [
   ...new Set(templateProfileRefs(t).map((r) => r.id)),
 ];
+
+function remapShape(s: PartShape, map: ReadonlyMap<Id, Id>): PartShape {
+  const to = (id: Id) => map.get(id) ?? id;
+  if (s.kind === 'pathProfile') return { ...s, profileId: to(s.profileId) };
+  if (s.kind === 'extrusion' && 'profileId' in s.contour)
+    return { ...s, contour: { profileId: to(s.contour.profileId) } };
+  return s;
+}
+
+/** Šablona s odkazy na profily přepsanými podle `map` (import souboru: id ze souboru → id v projektu). */
+export function withProfileIds<T extends CustomTemplateDef>(t: T, map: ReadonlyMap<Id, Id>): T {
+  return { ...t, parts: t.parts.map((p) => ({ ...p, shape: remapShape(p.shape, map) })) };
+}
