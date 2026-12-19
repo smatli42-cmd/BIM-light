@@ -10,6 +10,8 @@ import { drawElectroElement, type ElectroDrawOptions } from './draw.ts';
 import type { ElectroElement } from './types.ts';
 import { SLOT_GROUP } from './groups.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
+import { itemVisibleInView } from '../style/items/view-items.ts';
+import { furnitureDevices } from './draw-furniture.ts';
 
 /**
  * Fakta o elektro prvku pro funkci grafiky (podmínky pravidel: kategorie, profese, skupina…). `groupId`
@@ -49,7 +51,11 @@ export function drawElectro(m: Model, view: View, log?: SkipLog): Primitive[] {
   };
   const effect = (el: ElectroElement, groupId?: string) =>
     resolveGraphics(m.display, view, electroFacts(m, el, groupId)).effect;
-  return Object.values(m.electroElements ?? {}).flatMap(
+  // Přístroje v nábytku (J4): dočasné prvky jen pro kresbu; položka kresby je skryje (Rozhodl Code 8).
+  const inFurniture = itemVisibleInView(m.display, view, 'electro.inFurniture')
+    ? furnitureDevices(m, view.storeyId)
+    : [];
+  return [...Object.values(m.electroElements ?? {}), ...inFurniture].flatMap(
     each(log, 'electro', (el) => {
       if (el.storeyId !== view.storeyId || el.variant.kind !== 'main') return [];
       const own = m.electroTypes[el.typeId]?.groupId;

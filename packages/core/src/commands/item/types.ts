@@ -2,9 +2,16 @@
 // podle role a označení. Změna rozměru kusu typ nemění (rozhodnutí uživatele 2026-12-12 „Ano, u kusu“).
 import { handleTypeIds } from '../../cabinet/handle-type.ts';
 import type { Id } from '../../ids/index.ts';
-import { typeFunctionFields } from '../../item/functions.ts';
+import { electroTypeId } from '../../electro/library-item.ts';
+import {
+  FUNCTION_RULES,
+  ITEM_FUNCTIONS,
+  typeFunction,
+  typeFunctionFields,
+  type ItemFunction,
+} from '../../item/functions.ts';
 import { sourceKey, sourceOf, templateFor, typeTemplate } from '../../item/template-for.ts';
-import type { ItemParams, ItemType } from '../../item/types.ts';
+import { ITEM_IFC_CLASSES, type ItemIfcClass, type ItemParams, type ItemType } from '../../item/types.ts';
 import type { Model } from '../../model/types.ts';
 import { ensureMaterial } from '../cabinet/shared.ts';
 import { S } from '../schema.ts';
@@ -20,6 +27,12 @@ import {
   putItemType,
   TEMPLATE_SCHEMA,
 } from './shared.ts';
+
+/** Výchozí elektro typ nového typu: typ knihovny `et-<klíč>`, pokud ho projekt má (J4, Rozhodl Code 5). */
+function defaultElectro(m: Model, key: string | undefined): Pick<ItemType, 'electroTypeId'> {
+  const id = key && electroTypeId(key);
+  return id && m.electroTypes[id] ? { electroTypeId: id } : {};
+}
 
 /** Nový typ ze šablony: materiály rolí z knihovny (načtou se do projektu). */
 export function newItemType(
@@ -45,6 +58,7 @@ export function newItemType(
     name: o.name?.trim() || t.name,
     mark: o.mark !== undefined ? checkedMark(m, o.mark) : nextMark(m, t),
     ...typeFunctionFields(t),
+    ...defaultElectro(m, t.electroKey),
     source,
     params,
     materials,
@@ -81,19 +95,50 @@ export const itemTypeCreate = defineCommand<{
   },
 });
 
+/** Funkce, elektro typ a upřesnění IFC typu (J4); elektro typ jen u funkce se značkou elektro. */
+function withFunction(
+  m: Model,
+  t: ItemType,
+  p: { function?: ItemFunction; electroTypeId?: Id | null; ifcClass?: ItemIfcClass | null },
+): ItemType {
+  const { electroTypeId: oldElectro, ifcClass: oldIfc, ...rest } = t;
+  const fn = p.function ?? typeFunction(t);
+  const electro = p.electroTypeId === undefined ? oldElectro : (p.electroTypeId ?? undefined);
+  const ifc = p.ifcClass === undefined ? oldIfc : (p.ifcClass ?? undefined);
+  if (electro && !m.electroTypes[electro])
+    fail('not-found', `Elektro typ ${electro} neexistuje (electroType.list)`);
+  if (p.electroTypeId && !FUNCTION_RULES[fn].electro)
+    fail(
+      'invalid-params',
+      `electroTypeId: funkce ${FUNCTION_RULES[fn].label} nemá elektro značku (jen el. přístroj)`,
+    );
+  return {
+    ...rest,
+    function: fn,
+    ...(ifc && { ifcClass: ifc }),
+    ...(electro && FUNCTION_RULES[fn].electro && { electroTypeId: electro }),
+  };
+}
+
 export const itemTypeUpdate = defineCommand<{
   typeId: Id;
   name?: string;
   mark?: string;
   params?: ItemParams;
   materials?: Record<string, Id | null>;
+  function?: ItemFunction;
+  electroTypeId?: Id | null;
+  ifcClass?: ItemIfcClass | null;
 }>({
   name: 'itemType.update',
   label: 'Upravit typ předmětu',
   description:
     'Změní název, označení, výchozí parametry (jen pro nové kusy – vložené kusy si nesou vlastní) nebo ' +
     'materiály rolí typu předmětu (role vypíše item.templates; null = bez materiálu). Úchytka čel skříně bere ' +
-    'míry z typu – změna params platí pro všechna čela s tímto typem.',
+    'míry z typu – změna params platí pro všechna čela s tímto typem. J4: function (nábytek, spotřebič, el. ' +
+    'přístroj, zařizovací předmět, kování, doplněk – určuje IFC třídu a výkaz, item.functions), electroTypeId ' +
+    '(el. přístroj: typ z electroType.list → značka ve stylu Elektro a řádek legendy; null = bez) a ifcClass ' +
+    '(upřesnění IFC třídy; null = podle funkce). Funkce bez elektro značky elektro typ zruší.',
   group: GROUP,
   params: S.object(
     {
@@ -102,6 +147,15 @@ export const itemTypeUpdate = defineCommand<{
       mark: { type: 'string', description: 'označení typu' },
       params: PARAMS_SCHEMA,
       materials: { type: 'object', description: 'role → id materiálu nebo null' },
+      function: S.enumOf(ITEM_FUNCTIONS, 'funkce typu (item.functions)'),
+      electroTypeId: {
+        oneOf: [S.id, { type: 'null' }],
+        description: 'elektro typ (el. přístroj); null = bez',
+      },
+      ifcClass: {
+        oneOf: [S.enumOf(ITEM_IFC_CLASSES, 'třída IFC'), { type: 'null' }],
+        description: 'upřesnění IFC',
+      },
     },
     ['typeId'],
   ),
@@ -122,7 +176,7 @@ export const itemTypeUpdate = defineCommand<{
       ...(p.params && { params: checkedParams(typeTemplate(model, t), t.params, p.params) }),
       ...(p.materials && { materials: { ...t.materials, ...p.materials } }),
     };
-    return { model: putItemType(model, next) };
+    return { model: putItemType(model, withFunction(model, next, p)) };
   },
 });
 

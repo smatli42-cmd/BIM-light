@@ -29,7 +29,8 @@ export type ScheduleSource =
   | 'drains'
   | 'roof-planes'
   | 'roof-lines'
-  | 'sheets';
+  | 'sheets'
+  | 'electro-legend';
 export const SCHEDULE_SOURCES: readonly ScheduleSource[] = [
   'walls',
   'wall-layers',
@@ -51,6 +52,7 @@ export const SCHEDULE_SOURCES: readonly ScheduleSource[] = [
   'roof-planes',
   'roof-lines',
   'sheets',
+  'electro-legend',
 ];
 
 /** Ostění ve výkazu povrchů: přičíst jen u odečtených otvorů (rozpočtová praxe), u všech, u žádných. */

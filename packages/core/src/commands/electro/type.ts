@@ -179,13 +179,15 @@ export const electroTypeUpdate = defineCommand<TypeProps & { typeId: Id }>({
 export const electroTypeDelete = defineCommand<{ typeId: Id }>({
   name: 'electroType.delete',
   label: 'Smazat elektro typ',
-  description: 'Smaže elektro typ; typ použitý některým prvkem se odmítne.',
+  description: 'Smaže elektro typ; typ použitý některým prvkem nebo typem předmětu (J4) se odmítne.',
   group: GROUP,
   params: S.object({ typeId: S.id }, ['typeId']),
   run(model, p) {
     const t = electroTypeOf(model, p.typeId);
     const used = Object.values(model.electroElements).filter((e) => e.typeId === t.id).length;
     if (used) fail('invalid', `Typ „${t.name}“ používá ${used} prvků`);
+    const items = Object.values(model.itemTypes).filter((x) => x.electroTypeId === t.id);
+    if (items.length) fail('invalid', `Typ „${t.name}“ používá typ předmětu ${items[0]!.name}`);
     const { [t.id]: _gone, ...electroTypes } = model.electroTypes;
     return { model: { ...model, electroTypes } };
   },

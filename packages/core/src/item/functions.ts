@@ -86,6 +86,18 @@ export const typeIfcClass = (t: WithFunction | undefined): ItemIfcClass | null =
 export const isFitting = (t: WithFunction | undefined): boolean =>
   !!t && FUNCTION_RULES[typeFunction(t)].schedule === 'fittings';
 
+/**
+ * Elektro typ kusu (J4): jen u funkce se značkou elektro a jen typ, který v projektu je; jinak null (kus je
+ * jen ve výpisu kování, info box hlásí „bez elektro typu“).
+ */
+export function typeElectroTypeId(
+  t: (WithFunction & { readonly electroTypeId?: string | undefined }) | undefined,
+  electroTypes: Readonly<Record<string, unknown>>,
+): string | null {
+  if (!t?.electroTypeId || !FUNCTION_RULES[typeFunction(t)].electro) return null;
+  return electroTypes[t.electroTypeId] ? t.electroTypeId : null;
+}
+
 /** Funkce a upřesnění IFC nového typu ze šablony (vestavěné i vlastní). */
 export const typeFunctionFields = (t: {
   readonly function?: ItemFunction;

@@ -3,7 +3,7 @@
 // Archicad); typ předmětu dává výchozí parametry nových kusů a materiály podle role. Tvar bere ze šablony
 // (parametry → 3D tělesa + 2D značky); funkce typu (`function`, J4: tabulka
 // item/functions.ts) určuje IFC třídu, výkaz a značku elektro; `source` drží šablonu doplňků (I2) a zařizovacích
-// předměty (I3) se symbolem.
+// předmětů (I3) se symbolem.
 import type { ApplianceSpec } from '../appliance/types.ts';
 import type { ItemFunction } from './functions.ts';
 import type { ItemMount } from './mount-types.ts';
@@ -14,14 +14,16 @@ import type { Vec3 } from '../covering/frame.ts';
 import type { Status, VariantRef } from '../model/types.ts';
 
 /** IFC třída kusu (šablona může mít vlastní: radiátor IfcSpaceHeater, tiskárna IfcCommunicationsAppliance). */
-export type ItemIfcClass =
-  | 'IfcFurniture'
-  | 'IfcElectricAppliance'
-  | 'IfcSpaceHeater'
-  | 'IfcCommunicationsAppliance'
-  | 'IfcDiscreteAccessory'
-  | 'IfcOutlet'
-  | 'IfcSanitaryTerminal';
+export const ITEM_IFC_CLASSES = [
+  'IfcFurniture',
+  'IfcElectricAppliance',
+  'IfcSpaceHeater',
+  'IfcCommunicationsAppliance',
+  'IfcDiscreteAccessory',
+  'IfcOutlet',
+  'IfcSanitaryTerminal',
+] as const;
+export type ItemIfcClass = (typeof ITEM_IFC_CLASSES)[number];
 
 /** Šablony etap P1 a P2 (návrh volného nábytku 4.3). */
 export const ITEM_TEMPLATES = [

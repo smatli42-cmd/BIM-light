@@ -85,6 +85,7 @@ import { coveringOriginPoints } from './covering-origin-points.ts';
 import { coveringJoints, coveringTiles } from './covering-tiles.ts';
 import { roomElevationList, roomElevationViewports } from './room-elevations.ts';
 import { electroList, electroPlaceAtQuery, electroTypeList } from './electro.ts';
+import { electroLegendQuery } from './electro-legend.ts';
 import { roofList, roofPlanes, roofTypeList } from './roofs.ts';
 import { beamList, beamTypeList, sectionModelPoint, sectionSnapPoint, beamEndsQuery } from './beams.ts';
 import { roofFrameList, roofFramePreview, roofFrameTrusses } from './roof-frames.ts';
@@ -117,6 +118,7 @@ import { cabinetSpaces } from './cabinet-spaces.ts';
 import { cabinetFronts } from './cabinet-fronts.ts';
 import { cabinetDimsQuery } from './cabinet-dims.ts';
 import { itemList, itemSymbol, itemTemplates } from './items.ts';
+import { itemFunctionsQuery } from './item-functions.ts';
 import {
   itemTemplateEvaluate,
   itemTemplateFlex,
@@ -170,6 +172,7 @@ export const CORE_QUERIES = [
   electroList,
   electroTypeList,
   electroPlaceAtQuery,
+  electroLegendQuery,
   wallList,
   wallJoinStyles,
   wallFindSame,
@@ -243,6 +246,7 @@ export const CORE_QUERIES = [
   itemTemplateExport,
   itemSchedule,
   itemTemplateLanguage,
+  itemFunctionsQuery,
   itemList,
   itemSymbol,
   applianceList,

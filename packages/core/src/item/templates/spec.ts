@@ -40,6 +40,8 @@ export interface ItemTemplate {
   /** Česká chyba vzájemně nesouhlasících parametrů; null = v pořádku. */
   /** Funkce nového typu (J4); chybí = nábytek. */
   readonly function?: ItemFunction;
+  /** El. přístroj: klíč elektro knihovny výchozího elektro typu nového typu (J4, Rozhodl Code 5). */
+  readonly electroKey?: string;
   /** Výchozí údaje spotřebiče nového typu (druh `appliance`). */
   readonly appliance?: ApplianceSpec;
   /** Kus visí pod spodním lícem plochy, na které by stál (zásuvka a žlab pod deskou stolu, J3). */

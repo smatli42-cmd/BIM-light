@@ -81,12 +81,16 @@ export const electroTypeList = defineQuery<
   description:
     'Typy elektro značek projektu (knihovna ČSN EN 60617 + vlastní): id, název, popis, druh (device / equipment / ' +
     'light / board), skupina legendy a její barva (groupColor), třída IFC, osazení, výchozí výška (null = strop), značka, rozměry rozvaděče ' +
-    'a počet prvků daného typu.',
+    'a počet použití (elektro prvky + předměty s tímto elektro typem, J4).',
   group: 'Elektro',
   params: S.object({}, []),
   run(m) {
     const used = new Map<Id, number>();
     for (const e of Object.values(m.electroElements)) used.set(e.typeId, (used.get(e.typeId) ?? 0) + 1);
+    for (const it of Object.values(m.items ?? {})) {
+      const id = m.itemTypes[it.typeId]?.electroTypeId;
+      if (id) used.set(id, (used.get(id) ?? 0) + 1);
+    }
     return Object.values(m.electroTypes).map((t) => ({
       ...t,
       used: used.get(t.id) ?? 0,

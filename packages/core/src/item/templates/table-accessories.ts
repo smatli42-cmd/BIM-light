@@ -62,6 +62,7 @@ export const POWER_BLOCK: ItemTemplate = {
   markPrefix: 'BZ',
   ifcPredefined: 'POWEROUTLET',
   function: 'electrical',
+  electroKey: 'socket',
   params: sizeParams(420, 130, 100, 1000),
   roles: [{ key: 'casing', label: 'těleso' }],
   check: () => null,
