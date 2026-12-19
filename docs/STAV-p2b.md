@@ -20,7 +20,7 @@ stav `docs/STAV-predmet.md`.
 - 2026-12-19: **PS8 akceptační list schválen** („Schvaluji PS8“); tabulka výkazu až s P3, PS8 jen data.
   Kód za přepínačem `?flags=sablony-sdileni`, bez změny formátu dat.
 - 2026-12-19: **KOV vlastní madla** – pokyn uživatele 2026-12-19 („Spustit KOV“, plán doplněn o uložení na
-  čelo); akceptační list a Rozhodl Code schválené („Schvaluji KOV“). Náhled `nahledy/vlastni-madla`.
+  čelo); akceptační list a Rozhodl Code schválené („Schvaluji KOV“); náhled schválen („Schvaluji KOV“), sloučeno do main.
 
 ## Etapy
 
@@ -34,7 +34,7 @@ stav `docs/STAV-predmet.md`.
 | PS6 | editor šablony (strom, vlastnosti, náhled; maketa Fable) | 1,5 dne | – |
 | PS7 | kóty měr v náhledu, obrys dílu v Editoru 2D | 1 den | – |
 | PS8 | sdílení (JSON, schránka, šablony projektu), pole pro výkaz | 0,5–1 den | **rozpracováno** (`?flags=sablony-sdileni`) |
-| KOV | vlastní madla: šablona s uložením „na čelo“ jako úchytka čela (pokyn uživatele 2026-12-19) | 1 den | **náhled `nahledy/vlastni-madla`, čeká na schválení** |
+| KOV | vlastní madla: šablona s uložením „na čelo“ jako úchytka čela (pokyn uživatele 2026-12-19) | 1 den | **hotovo** (schváleno 2026-12-19) |
 
 ## Otázka pro uživatele (rozhodnuto 2026-12-18)
 
