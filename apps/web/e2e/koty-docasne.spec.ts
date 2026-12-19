@@ -10,7 +10,8 @@ async function typeInto(page: Page, at: { x: number; y: number }, value: string)
   await page.mouse.click(at.x, at.y);
   const input = page.getByTestId('value-edit');
   await expect(input).toBeVisible();
-  await input.fill(value);
+  // Standard ručního kreslení 2.6: číslo je po otevření označené – psaní ho rovnou přepíše (bez mazání).
+  await page.keyboard.type(value);
   await input.press('Enter');
 }
 

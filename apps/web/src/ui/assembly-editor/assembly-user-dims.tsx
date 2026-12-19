@@ -19,6 +19,7 @@ import type { Session } from '../../session/session.ts';
 import { DimH, DimV } from '../cabinet-panel/draw.tsx';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
 import type { AssemblyViewKind } from './assembly-pics.tsx';
+import { selectOnOpen } from '../kit/select-on-open.ts';
 
 /** Pohled, ve kterém jde kótovat (řez ne). */
 export const dimView = (kind: AssemblyViewKind): AssemblyDimView | null =>
@@ -140,7 +141,7 @@ export function UserDimValues(p: ValuesProps) {
                 class="asm-tdim-in"
                 data-testid={`asm-udim-in-${d.id}`}
                 defaultValue={String(d.value)}
-                ref={(el) => el?.focus()}
+                ref={selectOnOpen}
                 onKeyDown={(e) => {
                   e.stopPropagation();
                   if (e.key === 'Enter') write(d.id, e.currentTarget.value);

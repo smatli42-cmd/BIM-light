@@ -5,6 +5,7 @@ import { autoDimEdit } from '@bim-light/core';
 import type { EditorViewKind } from './editor-drawing.ts';
 import type { DimLabel } from './front-overlay.ts';
 import { chooseDimMove, takeDimMove } from './dim-drive.ts';
+import { selectOnOpen } from '../kit/select-on-open.ts';
 
 /** Zápis čísla z kóty: šířka, výška nebo hloubka skříně; automatická kóta přes jádro. */
 function commitDim(s: Session, id: string, view: EditorViewKind, l: DimLabel, text: string) {
@@ -41,12 +42,7 @@ export function DimInput(p: { s: Session; id: string; view: EditorViewKind; l: D
   const { l } = p;
   const ref = useRef<HTMLInputElement>(null);
   // Hned v zápisu, číslo označené: první klávesa ho přepíše (připomínka uživatele 2026-12-11 / 5).
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    el.focus();
-    el.select();
-  }, [l]);
+  useLayoutEffect(() => selectOnOpen(ref.current), [l]);
   // Zavřené políčko bez zápisu zahodí volbu, co posunout (jinak by ji použilo příští číslo).
   useEffect(() => () => chooseDimMove(null), []);
   return (

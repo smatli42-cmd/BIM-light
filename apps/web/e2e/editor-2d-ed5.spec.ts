@@ -87,7 +87,7 @@ test(`${T}: chyba uživatele 2026-12-17 – kóta nakreslená v profilu, dvojkli
   await page.keyboard.press('Escape');
   await page.mouse.dblclick(...(await atMm(page, 30, -15)));
   await expect(page.getByTestId('value-edit')).toHaveValue('60');
-  await page.getByTestId('value-edit').fill('70');
+  await page.keyboard.type('70'); // číslo označené: psaní ho přepíše (standard 2.6)
   await page.getByTestId('value-edit').press('Enter');
   await expect(page.getByTestId('profile-check')).toContainText('70 × 20 mm');
 });

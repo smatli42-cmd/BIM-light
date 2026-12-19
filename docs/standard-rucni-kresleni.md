@@ -90,6 +90,8 @@ výchozí a jdou změnit v nastavení (jedna hodnota pro celý program, ne pro p
 - Při kreslení: kóta délky právě kresleného úseku (a vzdálenost k nejbližší rovnoběžné hraně).
 - Po výběru jednoho prvku: vzdálenosti k nejbližším hranám na obou stranách a jeho délka / velikost
   (katalog kreslení 3). Klik na číslo otevře přepis; nová hodnota posune **vybraný** prvek (základ 25).
+- Pole hodnoty kóty (každá kóta v programu: dočasné, trvalé, výškové, Editor 2D, editory nábytku) se otevře
+  s **celým číslem označeným** – první napsaná číslice ho přepíše (Revit, Archicad; pokyn uživatele 2026-12-19).
 - Kolečko u dočasné kóty z ní udělá trvalou kótu (kde má plocha trvalé kóty).
 - Při výběru více prvků se dočasné kóty nezobrazují.
 

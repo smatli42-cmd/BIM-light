@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { TrackerField } from '../../interaction/types.ts';
 import type { Session } from '../../session/session.ts';
 import { runFrameDim, type FrameRef } from './block-dims-input.ts';
+import { selectOnOpen } from '../kit/select-on-open.ts';
 
 /** Plocha s trackerem (editor razítka, okno Editoru 2D). */
 interface TrackerHost {
@@ -62,10 +63,7 @@ export function BlockDimEdit(p: {
   prefix?: string;
 }) {
   const ref = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    ref.current?.focus();
-    ref.current?.select();
-  }, [p.edit]);
+  useEffect(() => selectOnOpen(ref.current), [p.edit]);
   const ed = p.edit;
   if (!ed) return null;
   const commit = (text: string) => {

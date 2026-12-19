@@ -184,7 +184,7 @@ test(`${T} + připomínka 2 (kóta dílu): přidaný díl má dočasné kóty a 
   // Připomínka 3: kóta měří od vnějšího okraje sestavy – začátek leží na okraji, kóta 0.
   await expect(start).toHaveText('0');
   await start.click();
-  await page.getByTestId('asm-tdim-in-start').fill('100');
+  await page.keyboard.type('100'); // číslo označené: psaní přepíše (standard 2.6)
   await page.getByTestId('asm-tdim-in-start').press('Enter');
   await expect
     .poll(() =>
@@ -294,7 +294,7 @@ test(`${T} + připomínka 3 (nástroj Kóta): kóta po délce soklu, číslo + E
   expect(len).toBeGreaterThan(500);
   await dim.click(); // výběr
   await dim.click(); // přepsání
-  await page.getByTestId('asm-udim-in-k1').fill(String(len - 100));
+  await page.keyboard.type(String(len - 100)); // číslo označené: psaní přepíše (standard 2.6)
   await page.getByTestId('asm-udim-in-k1').press('Enter');
   await expect(dim).toHaveText(String(len - 100));
   // Kóta vede ke koncům soklu (ne ke krycí desce horní řady ani krycímu boku): zkrátil se sokl.

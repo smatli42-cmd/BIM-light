@@ -11,6 +11,7 @@ import { DimActions } from './DimActions.tsx';
 import { ownWindow } from '../interaction/tools/draft-edit/dim-surfaces.ts';
 import { useCursor } from './use-session.ts';
 import { is3DFocused } from '../view3d/state.ts';
+import { selectOnOpen } from './kit/select-on-open.ts';
 
 /** Patří pole / nabídka této ploše? Hlavní okno (surface chybí) kreslí vše kromě ploch s vlastním oknem. */
 const mine = (st: { surface?: string } | null, surface?: string) =>
@@ -19,10 +20,7 @@ const mine = (st: { surface?: string } | null, surface?: string) =>
 function ValueEditor({ s, surface }: { s: Session; surface?: string | undefined }) {
   const ref = useRef<HTMLInputElement>(null);
   const ed = s.valueEdit;
-  useEffect(() => {
-    ref.current?.focus();
-    ref.current?.select();
-  }, [ed]);
+  useEffect(() => selectOnOpen(ref.current), [ed]);
   if (!ed || !mine(ed, surface)) return null;
   const close = () => {
     s.valueEdit = null;

@@ -6,6 +6,7 @@ import { setSharedTempDim, type AxisBox, type Id, type SharedTempDim } from '@bi
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
+import { selectOnOpen } from '../kit/select-on-open.ts';
 
 /** Odstup kót od dílu v bodech plochy. */
 const OFF = 26;
@@ -68,7 +69,7 @@ export function TempDimValues(p: ValuesProps) {
                 class="asm-tdim-in"
                 data-testid={`asm-tdim-in-${d.key}`}
                 defaultValue={String(d.value)}
-                ref={(el) => el?.focus()}
+                ref={selectOnOpen}
                 onKeyDown={(e) => {
                   e.stopPropagation();
                   if (e.key === 'Enter') write(d, e.currentTarget.value);
