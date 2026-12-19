@@ -3,6 +3,14 @@
 // programu (most naživo, M1) s ověřením snímkem (M2) a postup se souborem. Drž je krátké.
 import { STAIR_GUIDE } from '@bim-light/core';
 
+/** Vlastní kus nábytku ze šablony (navrh-p2b-sablony 6.3, PS5) – hlídá ho ps5.test.ts. */
+export const ITEM_TEMPLATE_GUIDE =
+  'Vlastní kus nábytku (stolek, police, doplněk podle popisu): command_run itemTemplate.language (jazyk ' +
+  'šablon a vzor) → itemTemplate.evaluate {definition} (issues s cestou a návrhem opravy) → itemTemplate.flex ' +
+  '(zkouška rozsahů) → ai_batch begin → itemTemplate.create → item.place {template, storeyId, point} → ' +
+  'app_capture → commit. Tvar desky z výkresu: contour = { "$sheet": … } v dílu extrusion (osa z, fit exact). ' +
+  'Nejvýš tři kola oprav, pak stav předej uživateli. Z fotky míry nevymýšlej – zeptej se na ně.';
+
 /** Obecný přístup k registru – hlídá ho test mostu (command-tools.test.ts). */
 export const REGISTRY_GUIDE =
   'Na cokoli mimo schodiště (stěny, desky, podlaží, místnosti, okna a dveře, střechy, kóty, pohledy…) použij ' +
@@ -12,6 +20,7 @@ export const REGISTRY_GUIDE =
 export const INSTRUCTIONS = [
   STAIR_GUIDE,
   REGISTRY_GUIDE,
+  ITEM_TEMPLATE_GUIDE,
   'Kde pracuješ: je-li program připojený (app_list › apps), pracuj v něm (app_use; při jedné stránce bez appId).',
   'Soubor otevírej jen na výslovný pokyn (project_open pak vrátí liveWarning; po project_save se program s týmž',
   'projektem sám načte – program › reloaded, jinak ať uživatel dá Soubor › Otevřít). Když app_list nic nenajde,',
