@@ -138,6 +138,15 @@ jste „tloušťka“?“) a nic se nezapíše. Tvar desky může AI převzít z
 jako body (oblouky zůstanou oblouky, čelo je vpředu); otvor v obrysu se nevynechá – AI to ohlásí.
 Vyzkoušej ve scéně [Vlastní kus nábytku přes AI](ukazka:sablony-ai): stolek s policí a stůl s deskou z výkresu.
 
+**Sdílení šablony** (zkušebně, adresa s `?flags=sablony-sdileni`): v nástroji **Předmět** vyber vlastní šablonu
+a **Exportovat šablonu…** ji uloží jako `.json`; v jiném projektu ji **Importovat šablonu…** načte a vybere.
+Stejná šablona podruhé se použije stávající, jiný obsah se stejným názvem dostane „Název (2)“. Parametrický
+profil (trubka, hranol) jede v souboru se šablonou; šablonu s kresleným profilem přenes schránkou – zkopíruj kus
+(Ctrl+C) a vlož ho v jiném projektu (Ctrl+V), přijde i šablona a profil. Soubor se jen čte jako data: upravený
+soubor, třeba s `eval(…)` ve vzorci, skončí českou chybou s cestou a nic nezaloží. Šablony předmětů a
+parametrické profily převezmeš i přes **Soubor › Převzít nastavení…** (přepsaná šablona přepočítá kusy).
+Vyzkoušej ve scéně [Sdílení šablon předmětů](ukazka:sablony-sdileni).
+
 ## Pro AI
 
 Dotaz `item.templates` vypíše šablony s parametry, rozsahy a výchozími hodnotami; `item.list` typy a kusy;
@@ -148,7 +157,8 @@ Dotaz `item.templates` vypíše šablony s parametry, rozsahy a výchozími hodn
 `itemType.resetSymbol`. Dřez a varná deska bez `mount` leží na ploše pod sebou; `item.list` u nich vrátí
 `cutout` (hostitel a výřez v jeho rovině).
 Vlastní šablony: `itemTemplate.create`, `itemTemplate.update`, `itemTemplate.rename`, `itemTemplate.duplicate`,
-`itemTemplate.delete`; dotazy `itemTemplate.get`, `itemTemplate.evaluate` (spočítá definici předem – díly,
+`itemTemplate.delete`, `itemTemplate.import` (šablona ze souboru); dotazy `itemTemplate.get`, `itemTemplate.export`
+(soubor šablony), `item.schedule` (řádky pro výkaz nábytku: značka, rozměry, parametry, materiály rolí), `itemTemplate.evaluate` (spočítá definici předem – díly,
 obálka, chyby), `itemTemplate.flex` (zkouška rozsahů: případy a co v nich selže), `itemTemplate.usage` a `itemTemplate.language`
 (popis jazyka šablon: vzorce, funkce, osy, tvary, meze, postup a vzorový stolek). Obrys dílu vytaženého s osou z
 smí být odkaz na výkres `{"$sheet": {sheet, region, at, frame}}` – most ho převede na body. Svislý líc: `mount: { kind: 'face', side: 'side', host: { board:
