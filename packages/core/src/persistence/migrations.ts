@@ -371,6 +371,9 @@ const STEPS: Migrations = {
   // 131 → 132 (vývojová fáze, bez převodu): KOV vlastní madla – uložení šablony `front` (úchytka čela),
   // pravidlo úchytky čel přijímá typ vlastní šablony.
   131: (data) => data,
+  // 132 → 133 (vývojová fáze, bez převodu): úrovně podlaží jako modré značky okna – konce čar úrovní u pohledu
+  // `Section.storeyLevelExtents` (nepovinné, chybí = výchozí konce).
+  132: (data) => data,
 };
 
 /**
