@@ -3,6 +3,32 @@
 Zadání: `docs/navrh-atyp-nabytek-2.md` (schváleno uživatelem 2026-12-15, Rozhodl Code 1–15 potvrzeny, A0
 zrušena, pořadí A1 → A2 → A3 → A4 → A5 → A6). Stabilní verze s PDF výkresu atypu po A1 + A2.
 
+## A5a – sestavy nábytku (náhled `nahledy/sestavy`, přepínač `sestavy`, ukázka `?ukazka=sestavy`)
+
+Zadání koordinátora 2026-12-19: návrh kap. 3.11, kap. 5 A5 body 1–4 a 6, kap. 6 bod 4; ukládání sestavy do
+knihovny je A5b. Akceptační list schválen uživatelem 2026-12-19 (paravan = jedna deska, v sestavě jich může
+být víc). Formát `Model.furnitureAssemblies`, `Worktop.assemblyId / role` → SCHEMA 127 → 128 bez převodu.
+Příkazy `assembly.create / setName / addMember / removeMember / dissolve / addSharedPart /
+createDrawingViews`, dotaz `assembly.list`; scénář `ai/scenario-atyp-a5.test.ts`.
+
+### A5a – Rozhodl Code (k potvrzení)
+
+1. **Výběr a pohyb (Revit skupina):** sestava nemá vlastní polohu; klik na člena vybere celou sestavu
+   (členy + společné díly), Tab jeden kus. Posun, otočení, kopie a smazání jdou stávajícími příkazy výběru;
+   kopie všech členů = nová sestava, kopie jen společného dílu = obyčejná deska.
+2. **Označení:** sestava dostane další volné A (obsazená označení členů se počítají – 4 skříňky A01–A04 →
+   sestava A05), členové `A05.1…` po řadách zdola (pásy 300 mm), v řadě zleva podél osy prvního člena.
+   Vyjmutý člen dostane vlastní volné označení.
+3. **Horní krycí deska** = pracovní deska s rolí `topCover` (18 mm, přesah vpředu 20 mm, LTD dub) přes
+   členy, jejichž horní hrana je do 50 mm od nejvyšší. Vyjmutý člen ji zkrátí.
+4. **Zánik:** smazaný člen vypadne; prázdná sestava zanikne i se společnými díly (hláška). Rozpustit
+   (Revit Ungroup) uvolní členy a smaže společné díly.
+5. **Členové** jen skříně a stoly (atypy) na jednom podlaží; skříň nejvýš v jedné sestavě.
+6. **Výpis:** řádek sestavy (druh „sestava“, bez rozměrů a počtu) jako nadpis, pod ním členové podle
+   označení a společné díly (druh „společný díl“); řazení skrytým polem Pořadí.
+7. **Výkres atypu sestavy:** půdorys výřezem kolem všech členů + 600, pohled A na celou sestavu podél osy
+   prvního člena, řez B… přes každého člena, legenda členů; ve složce Atypy, opakované volání nic nezdvojí.
+
 ## Posuvné dveře skříně (schváleno 2026-12-18, zapnuto, ukázka `?ukazka=posuvne-dvere`)
 
 Schváleno uživatelem 2026-12-18 na náhledu („dveře fungují, jenom jim chybí pojezdy“): pojezdy doplněny

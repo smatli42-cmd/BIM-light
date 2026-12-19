@@ -104,6 +104,7 @@ export * as scenes_schodiste_tenke from './scenes-schodiste-tenke.ts';
 export * as scenes_schodiste_zabihave from './scenes-schodiste-zabihave.ts';
 export * as scenes_schodiste from './scenes-schodiste.ts';
 export * as scenes_schranka_koty from './scenes-schranka-koty.ts';
+export * as scenes_sestavy from './scenes-sestavy.ts';
 export * as scenes_skladba_uprava from './scenes-skladba-uprava.ts';
 export * as scenes_skupiny_schodiste from './scenes-skupiny-schodiste.ts';
 export * as scenes_skupiny from './scenes-skupiny.ts';
