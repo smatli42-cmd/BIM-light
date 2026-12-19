@@ -2,6 +2,8 @@
 // (vlysy s kótami v obrázku, spoj, výplň) a úchytka. Styl je společný pro projekt, proto varování předem.
 import {
   CABINET_HANDLE_KINDS,
+  customHandleTemplateId,
+  frontHandleTemplates,
   handleKindOf,
   handleRequest,
   FRONT_STYLE_TEMPLATES,
@@ -15,6 +17,7 @@ import {
 } from '@bim-light/core';
 import { Cap, More, Num, Select, Sub, Tiles, type TileItem } from './fields.tsx';
 import { useLeaf } from './groups-fronts.tsx';
+import { CustomHandlePic } from './handle-custom-pic.tsx';
 import { HandlePic, JointPic, StilesPic, StylePic } from './pics-tiles.tsx';
 import { hasFronts, leavesOf } from './summary.ts';
 import { LookMore } from './space-more.tsx';
@@ -177,21 +180,40 @@ function StyleEdit({ ctx, style }: { ctx: PanelCtx; style: FrontStyle | undefine
 
 const SWINGS = ['door', 'doors', 'drawers'];
 
+/** Hodnota dlaždice úchytky: druh, nebo `tpl:<id>` u vlastního madla (KOV). */
+function handleValue(m: Model, sp: CabinetSpace): string {
+  const tpl = customHandleTemplateId(m, sp.handle);
+  return tpl ? `${TPL}${tpl}` : (handleKindOf(m, sp.handle) ?? 'none');
+}
+
 function Handles({ m, sp, set }: { m: Model; sp: CabinetSpace; set: Set }) {
   const handles = (['none', ...CABINET_HANDLE_KINDS] as const).map((v) => ({
-    v,
+    v: v as string,
     name: HANDLES[v],
     pic: <HandlePic kind={v} />,
   }));
+  const own = frontHandleTemplates(m).map((t) => ({
+    v: `${TPL}${t.id}`,
+    name: t.name,
+    pic: <CustomHandlePic m={m} templateId={t.id} />,
+  }));
+  const pick = (k: string) =>
+    set({
+      handle: k.startsWith(TPL)
+        ? { template: k.slice(TPL.length) }
+        : k === 'none'
+          ? null
+          : handleRequest(k as CabinetHandleKind),
+    });
   return (
     <>
       <Sub>Úchytka</Sub>
       <Tiles
         testid="cp-handle"
         label="Úchytka"
-        value={handleKindOf(m, sp.handle) ?? 'none'}
-        items={handles}
-        on={(k) => set({ handle: k === 'none' ? null : handleRequest(k) })}
+        value={handleValue(m, sp)}
+        items={[...handles, ...own]}
+        on={pick}
       />
     </>
   );

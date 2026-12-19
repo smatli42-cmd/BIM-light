@@ -3,6 +3,8 @@
 // z mřížky čel: obsah, pant, druh pantu, zásuvky, úchytka, prosklení, velikost, rozdělit / sloučit, hlášky.
 import { useState } from 'preact/hooks';
 import {
+  customHandleTemplateId,
+  frontHandleTemplates,
   frontProblems,
   handleKindOf,
   handleRequest,
@@ -126,6 +128,15 @@ function Size({ s, c, path }: { s: Session; c: Cabinet; path: GridPath }) {
   );
 }
 
+/** Vlastní madlo (KOV) má v nabídce hodnotu `tpl:<id šablony>`. */
+const TPL = 'tpl:';
+const handleValue = (s: Session, cell: FrontCell) => {
+  const tpl = customHandleTemplateId(s.model, cell.handle);
+  return tpl ? `${TPL}${tpl}` : (handleKindOf(s.model, cell.handle) ?? '');
+};
+const handleParam = (k: string) =>
+  k.startsWith(TPL) ? { template: k.slice(TPL.length) } : k ? handleRequest(k as CabinetHandleKind) : null;
+
 /** Dokončení čela: úchytka a prosklení. */
 function Finish({ s, c, path, cell }: { s: Session; c: Cabinet; path: GridPath; cell: FrontCell }) {
   const base = { cabinetId: c.id, path };
@@ -137,9 +148,12 @@ function Finish({ s, c, path, cell }: { s: Session; c: Cabinet; path: GridPath; 
         <Pick
           label="Úchytka"
           testid="front-handle"
-          value={handleKindOf(s.model, cell.handle) ?? ''}
-          items={HANDLES}
-          on={(k) => set({ handle: k ? handleRequest(k as CabinetHandleKind) : null })}
+          value={handleValue(s, cell)}
+          items={[
+            ...HANDLES,
+            ...frontHandleTemplates(s.model).map((t) => [`${TPL}${t.id}`, t.name] as const),
+          ]}
+          on={(k) => set({ handle: handleParam(k) })}
         />
       )}
       {(cell.front === 'door' || cell.front === 'doors') && (
