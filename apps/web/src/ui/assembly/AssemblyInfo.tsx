@@ -1,4 +1,4 @@
-// Sestava nábytku v info boxu (A5, za přepínačem sestavy): vybraná celá sestava ukáže označení, název, členy
+// Sestava nábytku v info boxu (A5): vybraná celá sestava ukáže označení, název, členy
 // a společné díly s tlačítky (krycí deska, výkres atypu sestavy, rozpustit); vybrané skříně mimo sestavu
 // nabídnou Vytvořit sestavu, člen vybraný Tabem Vyjmout ze sestavy. Vše jsou příkazy assembly.* (jeden krok Zpět).
 import {
@@ -8,7 +8,6 @@ import {
   type Cabinet,
   type FurnitureAssembly,
 } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import { selectIds } from '../../session/groups.ts';
 import { openSection } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
@@ -16,7 +15,6 @@ import { Txt } from '../cabinet/fields.tsx';
 
 /** Celá vybraná sestava (členové + společné díly, nic jiného); jinak null. */
 export function selectedAssembly(s: Session): FurnitureAssembly | null {
-  if (!flag('sestavy')) return null;
   const ids = s.selection.ids();
   const first = ids.flatMap((id) => assemblyOfMember(s.model, id) ?? [])[0];
   if (!first) return null;
@@ -104,7 +102,7 @@ export function AssemblyInfo({ s, a }: { s: Session; a: FurnitureAssembly }) {
 
 /** Vybrané skříně: Vytvořit sestavu (žádná není v sestavě), nebo Vyjmout ze sestavy (jeden člen). */
 export function AssemblyButtons({ s, cabinets }: { s: Session; cabinets: readonly Cabinet[] }) {
-  if (!flag('sestavy') || !cabinets.length) return null;
+  if (!cabinets.length) return null;
   const owners = cabinets.map((c) => assemblyOfMember(s.model, c.id));
   const own = owners[0];
   if (own && owners.every((a) => a?.id === own.id))

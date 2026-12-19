@@ -8,7 +8,7 @@ skupiny: []
 ---
 **Sestava** spojí několik atypů nábytku do jednoho celku – kuchyňská linka ze skříněk, pracovní místo ze
 stolu, kontejneru a paravanů. Sestava má označení (např. **A05**), její kusy **A05.1, A05.2…** (zdola
-nahoru, v řadě zleva). Zatím za přepínačem `?flags=sestavy`; ukázka `?ukazka=sestavy`.
+nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
 
 - **Vytvořit sestavu** – vyber skříně nebo stoly (žádný nesmí být v jiné sestavě) › info box › Vytvořit
   sestavu. Všechny kusy musí být na jednom podlaží.

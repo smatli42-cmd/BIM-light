@@ -3,15 +3,16 @@
 Zadání: `docs/navrh-atyp-nabytek-2.md` (schváleno uživatelem 2026-12-15, Rozhodl Code 1–15 potvrzeny, A0
 zrušena, pořadí A1 → A2 → A3 → A4 → A5 → A6). Stabilní verze s PDF výkresu atypu po A1 + A2.
 
-## A5a – sestavy nábytku (náhled `nahledy/sestavy`, přepínač `sestavy`, ukázka `?ukazka=sestavy`)
+## A5a – sestavy nábytku (hotovo, ukázka `?ukazka=sestavy`)
 
 Zadání koordinátora 2026-12-19: návrh kap. 3.11, kap. 5 A5 body 1–4 a 6, kap. 6 bod 4; ukládání sestavy do
 knihovny je A5b. Akceptační list schválen uživatelem 2026-12-19 (paravan = jedna deska, v sestavě jich může
 být víc). Formát `Model.furnitureAssemblies`, `Worktop.assemblyId / role` → SCHEMA 127 → 128 bez převodu.
 Příkazy `assembly.create / setName / addMember / removeMember / dissolve / addSharedPart /
-createDrawingViews`, dotaz `assembly.list`; scénář `ai/scenario-atyp-a5.test.ts`.
+createDrawingViews`, dotaz `assembly.list`; scénář `ai/scenario-atyp-a5.test.ts`. **Schváleno 2026-12-19**
+(náhled), přepínač `sestavy` zapnut natrvalo, SCHEMA 128 jde do main s touto změnou.
 
-### A5a – Rozhodl Code (k potvrzení)
+### A5a – Rozhodl Code (potvrzeno 2026-12-19 kromě bodu 3)
 
 1. **Výběr a pohyb (Revit skupina):** sestava nemá vlastní polohu; klik na člena vybere celou sestavu
    (členy + společné díly), Tab jeden kus. Posun, otočení, kopie a smazání jdou stávajícími příkazy výběru;
@@ -20,7 +21,7 @@ createDrawingViews`, dotaz `assembly.list`; scénář `ai/scenario-atyp-a5.test.
    sestava A05), členové `A05.1…` po řadách zdola (pásy 300 mm), v řadě zleva podél osy prvního člena.
    Vyjmutý člen dostane vlastní volné označení.
 3. **Horní krycí deska** = pracovní deska s rolí `topCover` (18 mm, přesah vpředu 20 mm, LTD dub) přes
-   členy, jejichž horní hrana je do 50 mm od nejvyšší. Vyjmutý člen ji zkrátí.
+   členy, jejichž horní hrana je do 50 mm od nejvyšší. Vyjmutý člen ji zkrátí. *Nepotvrzeno – nahradí A5c.*
 4. **Zánik:** smazaný člen vypadne; prázdná sestava zanikne i se společnými díly (hláška). Rozpustit
    (Revit Ungroup) uvolní členy a smaže společné díly.
 5. **Členové** jen skříně a stoly (atypy) na jednom podlaží; skříň nejvýš v jedné sestavě.
@@ -28,6 +29,13 @@ createDrawingViews`, dotaz `assembly.list`; scénář `ai/scenario-atyp-a5.test.
    označení a společné díly (druh „společný díl“); řazení skrytým polem Pořadí.
 7. **Výkres atypu sestavy:** půdorys výřezem kolem všech členů + 600, pohled A na celou sestavu podél osy
    prvního člena, řez B… přes každého člena, legenda členů; ve složce Atypy, opakované volání nic nezdvojí.
+
+**Další: A5c – společné díly** (pojetí schválené uživatelem 2026-12-19; nahradí bod 3): „nechtěl jsem jenom
+krycí desku, ale ty společné díly mohou být různé“ – společný díl = dílec atypu patřící sestavě, vázaný na
+plochu kusů (horní líc / spodek / čelo / záda / bok, od kusu do kusu); druhy krycí deska, sokl, krycí bok,
+krycí záda, lišta, čalouněný sedák / opěrák (podklad + pěna + potah, výpis pro čalouníka), vlastní dílec.
+Ovládání: „+ Společný díl ▾“ v info boxu, nástroj Na plochu v editoru sestavy, Přidat kus do sestavy myší,
+editor sestavy.
 
 ## Posuvné dveře skříně (schváleno 2026-12-18, zapnuto, ukázka `?ukazka=posuvne-dvere`)
 

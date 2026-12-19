@@ -65,7 +65,7 @@ export const SESTAVY_SCENE: Sample = {
   description:
     'Místnost (vymyšlené rozměry): kuchyňská linka A ze čtyř skříněk – dvě spodní s pracovní deskou, dvě ' +
     'horní s horní krycí deskou (společný díl sestavy); pracovní místo = stůl, zásuvkový kontejner pod deskou ' +
-    'a dva paravany na desce. Zkus (?flags=sestavy): klik na skříňku vybere celou sestavu, Tab jeden kus; ' +
+    'a dva paravany na desce. Zkus: klik na skříňku vybere celou sestavu, Tab jeden kus; ' +
     'posuň a otoč sestavu; vyjmi kus ze sestavy (dostane vlastní označení); Výkres atypu sestavy; vyber ' +
     'dvě samostatné skříně › Vytvořit sestavu.',
   build(c) {

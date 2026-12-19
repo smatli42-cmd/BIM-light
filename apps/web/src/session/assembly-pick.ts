@@ -1,5 +1,5 @@
 // Výběr sestavy nábytku (A5, Rozhodl Code A5-1): klik na člena nebo společný díl vybere celou sestavu (členy
-// + krycí desku) jako skupinu v Revitu; Tab nabídne jednotlivý kus. Za přepínačem ?flags=sestavy.
+// + krycí desku) jako skupinu v Revitu; Tab nabídne jednotlivý kus.
 import {
   assemblyOfPart,
   assemblyPickIds,
@@ -7,11 +7,9 @@ import {
   type Id,
   type Model,
 } from '@bim-light/core';
-import { flag } from '../flags.ts';
 
-/** Sestava prvku (člen nebo společný díl), když je přepínač zapnutý. */
-export const pickAssemblyOf = (m: Model, id: Id): FurnitureAssembly | null =>
-  flag('sestavy') ? assemblyOfPart(m, id) : null;
+/** Sestava prvku (člen nebo společný díl). */
+export const pickAssemblyOf = (m: Model, id: Id): FurnitureAssembly | null => assemblyOfPart(m, id);
 
 /** Všechno, co se vybere s prvkem sestavy; prvek mimo sestavu → null. */
 export function assemblyWhole(m: Model, id: Id): Id[] | null {
