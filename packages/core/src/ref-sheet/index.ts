@@ -54,6 +54,7 @@ export {
   type RefOutlineOptions,
   type RefRing,
 } from './outlines.ts';
+export { outlineLayers, type RefOutlineLayers } from './outline-layers.ts';
 export { outlineOut, outlineContour, frameRing, type RefContour } from './outline-out.ts';
 export {
   findParallels,

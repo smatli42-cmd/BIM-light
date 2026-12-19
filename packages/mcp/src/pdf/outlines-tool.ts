@@ -1,10 +1,12 @@
 // pdf_outlines (navrh-pdf-podklad 5, PM3): uzavřené obrysy oblasti listu složené z čar kresby (jádro
 // findOutlines), číslované 1…n od největšího. at = obrys pod bodem, id = jeden obrys; frame = ve skutečných mm.
-// Obrysy oblasti se počítají jednou a drží u otevřeného listu.
+// Obrysy oblasti se počítají jednou a drží u otevřeného listu. layers = použité / vynechané hladiny (PM5-5),
+// hidden = i čárkované skryté díly (PM5-6).
 import {
   findOutlines,
   frameError,
   outlineAt,
+  outlineLayers,
   outlineOut,
   RefQueryError,
   type RefFrame,
@@ -18,11 +20,16 @@ import type { OpenSheet } from './sheets.ts';
 const LIMIT = 50;
 
 /** Obrysy oblasti (nebo listu) z paměti listu. */
-export function outlinesOf(s: OpenSheet, region: RefRegion | undefined, layers?: readonly string[]) {
-  const key = JSON.stringify([region?.id ?? null, layers ?? null]);
+export function outlinesOf(
+  s: OpenSheet,
+  region: RefRegion | undefined,
+  layers?: readonly string[],
+  hidden = false,
+) {
+  const key = JSON.stringify([region?.id ?? null, layers ?? null, hidden]);
   let list = s.outlines.get(key);
   if (!list) {
-    list = findOutlines(s.sheet, region ?? null, layers ? { layers } : {});
+    list = findOutlines(s.sheet, region ?? null, { ...(layers ? { layers } : {}), hidden });
     s.outlines.set(key, list);
   }
   return list;
@@ -66,10 +73,13 @@ export function outlinesTool(s: OpenSheet, args: Record<string, unknown>): McpRe
   const region = regionArg(s, args);
   const frame = frameArg(args);
   const layers = Array.isArray(args['layers']) ? (args['layers'] as string[]) : undefined;
-  const list = outlinesOf(s, region, layers);
+  const list = outlinesOf(s, region, layers, args['hidden'] === true);
+  const used = outlineLayers(s.sheet, region ?? null, layers);
   const where = region ? `oblast ${region.id}` : 'list';
   const outlines = pick(list, args, where).map((o) => outlineOut(o, frame));
   return {
-    content: [text({ ok: true, sheet: s.id, region: region?.id ?? null, total: list.length, outlines })],
+    content: [
+      text({ ok: true, sheet: s.id, region: region?.id ?? null, total: list.length, layers: used, outlines }),
+    ],
   };
 }

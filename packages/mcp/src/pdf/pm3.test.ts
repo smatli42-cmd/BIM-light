@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Bridge, type McpResult } from '../bridge.ts';
 import { LivePages } from '../live-pages.ts';
 import { Router } from '../router.ts';
-import { makePdf } from './test-pdf.ts';
+import { makePdf, rect } from './test-pdf.ts';
 import { pultPm3Shapes } from './test-pdf-pm3.ts';
 
 const P = 'navrh-pdf-podklad 5 / PM3';
@@ -140,5 +140,23 @@ describe(`${P}: odkaz $sheet`, () => {
     const e = await run('cabinet.setBoardOutline', { cabinetId, boardId, contour: bad });
     expect(e.isError).toBe(true);
     expect(JSON.stringify(e.content)).toMatch(/\$sheet\.at musí být bod \{x, y\} nebo \[x, y\] v mm papíru/);
+  });
+
+  it('fronta-nalezu-2 PM5-5 / PM5-6: odpověď říká hladiny obrysů; hidden přidá čárkované díly s příznakem', async () => {
+    const r = await outlines({ limit: 1 });
+    expect(r['layers']).toEqual({ used: ['NABYTEK'], others: [] });
+    const path = join(dir, 'pult-pm5-skryte.pdf');
+    const dashed = { layer: 'NABYTEK', color: '#0000ff', dash: [2, 1], path: rect(40, 200, 40, 40) };
+    writeFileSync(path, await makePdf([...pultPm3Shapes(), dashed], { layers: true }));
+    const s2 = json(await router.callTool('pdf_open', { path }))['sheet'] as string;
+    const call = async (a: Obj) =>
+      json(await router.callTool('pdf_outlines', { sheet: s2, region: 'R1', limit: 200, ...a }));
+    const plain = await call({});
+    const h = await call({ hidden: true });
+    expect(h['total']).toBe((plain['total'] as number) + 1);
+    const hid = (h['outlines'] as (Outline & { hidden?: boolean })[]).filter((o) => o.hidden);
+    expect(hid).toHaveLength(1);
+    expect(hid[0]?.id).toBe(h['total']);
+    expect(hid[0]?.box).toMatchObject({ x0: 40, x1: 80 });
   });
 });
