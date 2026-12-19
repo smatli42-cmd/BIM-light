@@ -1,3 +1,30 @@
 // Sestavy nábytku (A5) – veřejné rozhraní jádra pro web.
-export { allAssemblies, assemblyOfMember, assemblyOfPart, assemblyPickIds, memberMarks } from './members.ts';
-export type { AssemblyDrawingRefs, FurnitureAssembly, SharedPartKind } from './types.ts';
+export {
+  allAssemblies,
+  assemblyOfMember,
+  assemblyOfPart,
+  assemblyPickIds,
+  memberMarks,
+  nearestAssemblies,
+  orderedMembers,
+} from './members.ts';
+export { paramsOf as sharedParamsOf } from './shared-boards.ts';
+export { sharedParts } from './shared-follow.ts';
+export { rangeMembers, rowMembers } from './shared-range.ts';
+export {
+  MAX_BOARD_LENGTH,
+  PLINTH_RETURNS,
+  SHARED_FACES,
+  SHARED_PART_KINDS,
+  SHARED_PART_NAMES,
+  SHARED_ROWS,
+} from './types.ts';
+export type {
+  AssemblyDrawingRefs,
+  FurnitureAssembly,
+  PlinthReturns,
+  SharedBinding,
+  SharedFace,
+  SharedPartKind,
+  SharedRow,
+} from './types.ts';

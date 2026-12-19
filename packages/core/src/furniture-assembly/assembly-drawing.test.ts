@@ -29,7 +29,7 @@ describe(`${N}: výpis nábytku`, () => {
       ['A04', 'Kuchyňská linka'],
       ['A04.1', expect.any(String)],
       ['A04.2', expect.any(String)],
-      [expect.any(String), 'Horní krycí deska'],
+      [expect.any(String), 'Krycí deska'],
     ]);
   });
 });

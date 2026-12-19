@@ -2,20 +2,42 @@
 // box a výpis (základ 15). Výběr sestavy pro selection.move / transform / copy = memberIds + sharedPartIds.
 import { S } from '../commands/schema.ts';
 import { allAssemblies, orderedMembers } from '../furniture-assembly/members.ts';
+import { sharedParts } from '../furniture-assembly/shared-follow.ts';
+import { rangeMembers } from '../furniture-assembly/shared-range.ts';
+import type { Cabinet } from '../cabinet/types.ts';
 import { cabinetBox, cabinetFrame, boxOutline } from '../cabinet/frame.ts';
 import type { Model } from '../model/types.ts';
 import { defineQuery } from './types.ts';
 
 const r = (v: number) => Math.round(v);
 
+const outline = (m: Model, c: Cabinet) =>
+  boxOutline(cabinetFrame(m, c), cabinetBox(c)).map((q) => ({ x: r(q.x), y: r(q.y) }));
+
+function sharedFacts(m: Model, c: Cabinet) {
+  const s = c.shared;
+  const a = s && m.furnitureAssemblies[s.assemblyId];
+  const k = cabinetBox(c);
+  return {
+    id: c.id,
+    mark: c.mark,
+    name: c.name,
+    ...s,
+    memberIds: a && s ? rangeMembers(m, a, s).map((x) => x.id) : [],
+    size: `${r(k.dx)} × ${r(k.dy)} × ${r(k.dz)}`,
+    outline: outline(m, c),
+  };
+}
+
 export const assemblyList = defineQuery<{ storeyId?: string; assemblyId?: string }, unknown>({
   name: 'assembly.list',
   label: 'Sestavy nábytku',
   description:
     'Sestavy nábytku: id, mark (A10), name, storeyId; members = členové v pořadí označení (id, mark A10.1, ' +
-    'name, outline v půdorysu); sharedParts = společné díly (id, role topCover, name, mark, cabinetIds – podrobně ' +
-    'worktop.list). Celou sestavu posuneš / otočíš selection.move / transform s cabinetIds = memberIds a ' +
-    'worktopIds = id společných dílů.',
+    'name, outline v půdorysu); sharedParts = společné díly (atypy – id, mark A10.S1, name, kind, face, row, ' +
+    'from, to, startOffset, endOffset, params, memberIds = kusy pod dílem, size š × h × v, outline; dílce ' +
+    'cabinet.get). Celou sestavu posuneš / otočíš selection.move / transform s cabinetIds = memberIds + id ' +
+    'společných dílů (díly se ale vždy přepočtou z kusů).',
   group: 'Nábytek',
   params: S.object({ storeyId: S.id, assemblyId: S.id }, []),
   run: (m: Model, p) =>
@@ -31,16 +53,8 @@ export const assemblyList = defineQuery<{ storeyId?: string; assemblyId?: string
           id: c.id,
           mark: c.mark,
           name: c.name,
-          outline: boxOutline(cabinetFrame(m, c), cabinetBox(c)).map((q) => ({ x: r(q.x), y: r(q.y) })),
+          outline: outline(m, c),
         })),
-        sharedParts: Object.values(m.worktops)
-          .filter((w) => w.assemblyId === a.id)
-          .map((w) => ({
-            id: w.id,
-            role: w.role ?? 'topCover',
-            name: w.name,
-            mark: w.mark,
-            cabinetIds: w.cabinetIds,
-          })),
+        sharedParts: sharedParts(m, a.id).map((c) => sharedFacts(m, c)),
       })),
 });

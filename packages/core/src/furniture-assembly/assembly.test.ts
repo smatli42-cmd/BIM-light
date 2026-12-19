@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { checkIntegrity } from '../integrity/check.ts';
 import { assemblyList } from '../queries/assemblies.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
-import { worktopGeometry } from '../worktop/geometry.ts';
+import { cabinetBox } from '../cabinet/frame.ts';
 
 const N = 'navrh-atyp-nabytek-2 A5';
 const LOW = { width: 600, height: 870, depth: 560, plinth: 100 };
@@ -52,15 +52,13 @@ describe(`${N}: společný díl – horní krycí deska`, () => {
     const { f, low, high } = kitchen();
     const [aid] = f.run('assembly.create', { memberIds: [...low, ...high] });
     const [wid] = f.run('assembly.addSharedPart', { assemblyId: aid, kind: 'topCover' });
-    const w = f.model.worktops[wid!]!;
-    expect(w.name).toBe('Horní krycí deska');
-    expect([...w.cabinetIds].sort()).toEqual([...high].sort());
-    const g = worktopGeometry(f.model, w)!;
-    expect(g.z0).toBeCloseTo(2200, 6);
-    expect(g.z1).toBeCloseTo(2218, 6);
+    const w = f.model.cabinets[wid!]!;
+    expect(w.name).toBe('Krycí deska');
+    expect(w.elevation).toBeCloseTo(2200, 6);
+    expect(cabinetBox(w).dz).toBeCloseTo(18, 6);
     const [c] = f.run('cabinet.create', { storeyId: f.storeyId, point: { x: 1200, y: 0 }, ...HIGH });
     f.run('assembly.addMember', { assemblyId: aid, memberIds: [c] });
-    expect(worktopGeometry(f.model, f.model.worktops[wid!]!)!.pieces[0]!.length).toBeCloseTo(1800, 6);
+    expect(cabinetBox(f.model.cabinets[wid!]!).dx).toBeCloseTo(1800, 6);
   });
 });
 
@@ -71,8 +69,7 @@ describe(`${N}: posun, otočení, vyjmutí`, () => {
     const [wid] = f.run('assembly.addSharedPart', { assemblyId: aid });
     const before = marks(f, [...low, ...high]);
     f.run('selection.move', {
-      cabinetIds: [...low, ...high],
-      worktopIds: [wid],
+      cabinetIds: [...low, ...high, wid],
       vector: { x: 1000, y: 500 },
     });
     expect(f.model.cabinets[low[1]!]!.position).toEqual({ x: 1000, y: 500 });
@@ -97,7 +94,7 @@ describe(`${N}: posun, otočení, vyjmutí`, () => {
     const [wid] = f.run('assembly.addSharedPart', { assemblyId: aid });
     f.run('assembly.removeMember', { assemblyId: aid, memberIds: [high[0]] });
     expect(f.model.cabinets[high[0]!]!.mark).toMatch(/^A\d\d$/);
-    expect(f.model.worktops[wid!]!.cabinetIds).toEqual([high[1]]);
+    expect(cabinetBox(f.model.cabinets[wid!]!).dx).toBeCloseTo(600, 6);
     expect(f.model.cabinets[high[1]!]!.mark).toBe('A06.3');
   });
 
@@ -110,7 +107,7 @@ describe(`${N}: posun, otočení, vyjmutí`, () => {
     const r = f.editor.execute('selection.delete', { cabinetIds: [high[1]] });
     expect(r.ok).toBe(true);
     expect(f.model.furnitureAssemblies).toEqual({});
-    expect(Object.values(f.model.worktops)).toEqual([]);
+    expect(Object.values(f.model.cabinets).filter((c) => c.shared)).toEqual([]);
     expect(JSON.stringify(r)).toContain('Sestava A06 zanikla');
     expect(low).toHaveLength(2);
   });
@@ -121,7 +118,7 @@ describe(`${N}: posun, otočení, vyjmutí`, () => {
     f.run('assembly.addSharedPart', { assemblyId: aid });
     f.run('assembly.dissolve', { assemblyId: aid });
     expect(f.model.furnitureAssemblies).toEqual({});
-    expect(Object.values(f.model.worktops)).toEqual([]);
+    expect(Object.values(f.model.cabinets).filter((c) => c.shared)).toEqual([]);
     expect(marks(f, high).every((m) => /^A\d\d$/.test(m))).toBe(true);
   });
 
@@ -129,11 +126,12 @@ describe(`${N}: posun, otočení, vyjmutí`, () => {
     const { f, high } = kitchen();
     const [aid] = f.run('assembly.create', { memberIds: high });
     const [wid] = f.run('assembly.addSharedPart', { assemblyId: aid });
-    f.run('selection.copy', { cabinetIds: high, worktopIds: [wid], vectors: [{ x: 0, y: 2000 }] });
+    f.run('selection.copy', { cabinetIds: [...high, wid], vectors: [{ x: 0, y: 2000 }] });
     const all = Object.values(f.model.furnitureAssemblies);
     expect(all.map((a) => a.mark).sort()).toEqual(['A06', 'A07']);
     const copy = all.find((a) => a.id !== aid)!;
-    expect(Object.values(f.model.worktops).filter((w) => w.assemblyId === copy.id)).toHaveLength(1);
+    const parts = Object.values(f.model.cabinets).filter((c) => c.shared?.assemblyId === copy.id);
+    expect(parts.map((c) => c.mark)).toEqual(['A07.S1']);
     expect(copy.memberIds.map((id) => f.model.cabinets[id]!.mark).sort()).toEqual(['A07.1', 'A07.2']);
   });
 });

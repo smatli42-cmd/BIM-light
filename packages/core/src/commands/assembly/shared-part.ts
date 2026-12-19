@@ -1,94 +1,154 @@
-// Společný díl sestavy (A5, navrh-atyp-nabytek-2 kap. 5 bod 3): horní krycí deska přes horní hrany členů.
-// Je to pracovní deska s `assemblyId` – obrys a výška se počítají ze členů, deska jde za nimi (výpis, 3D,
-// řez, výkres zdarma). Výchozí členové = ti s nejvyšší horní hranou (horní skříňky linky; Rozhodl Code A5-3).
-import { assemblyMembers, cabinetHeights } from '../../furniture-assembly/members.ts';
-import { SHARED_PART_NAMES, TOP_COVER_THICKNESS } from '../../furniture-assembly/types.ts';
+// Společné díly sestavy (A5c, akceptační list 1–8, Rozhodl Code A5c-1): krycí deska, sokl, krycí bok a záda,
+// lišta, čalouněný sedák a opěrák, vlastní dílec. Díl je atyp s vazbou `shared` – dílce, poloha a délka se
+// počítají z kusů sestavy (furniture-assembly/shared-*.ts), v editoru atypu se upravuje jako každý jiný.
+import type { Cabinet } from '../../cabinet/types.ts';
+import { placeShared } from '../../furniture-assembly/shared-place.ts';
+import { rowMembers } from '../../furniture-assembly/shared-range.ts';
+import {
+  PLINTH_RETURNS,
+  SHARED_DEFAULTS,
+  SHARED_FACES,
+  SHARED_PART_KINDS,
+  SHARED_PART_NAMES,
+  SHARED_ROWS,
+  type FurnitureAssembly,
+  type SharedBinding,
+  type SharedFace,
+  type SharedParams,
+  type SharedPartKind,
+  type SharedRow,
+} from '../../furniture-assembly/types.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
-import { DEFAULT_OVERHANG, type Worktop, type WorktopOverhang } from '../../worktop/types.ts';
-import { ensureMaterial } from '../cabinet/shared.ts';
+import { omitIds } from '../../model/update.ts';
+import { cabinetOf, defaultRoles, ensureMaterial, putCabinet } from '../cabinet/shared.ts';
 import { S, type JsonSchema } from '../schema.ts';
-import { defineCommand, fail } from '../types.ts';
-import {
-  checkedCabinets,
-  checkedThickness,
-  FIELDS,
-  nextWorktopMark,
-  overhangOf,
-  putWorktop,
-} from '../worktop/shared.ts';
+import { defineCommand, fail, type CommandContext } from '../types.ts';
 import { assemblyOf, GROUP } from './shared.ts';
 
-/** Tolerance „stejně vysoko“ pro výchozí členy krycí desky (mm). */
-const TOP_TOLERANCE = 50;
+const mm = (d: string, min = 0) => S.number(d, { minimum: min });
 
-function coveredMembers(m: Model, assemblyId: Id, explicit: readonly Id[] | undefined): Id[] {
-  const a = assemblyOf(m, assemblyId);
-  if (explicit) {
-    const bad = explicit.find((id) => !a.memberIds.includes(id));
-    if (bad) fail('invalid-params', `memberIds: ${bad} není členem sestavy ${a.mark}`);
-    return [...explicit];
-  }
-  const cabs = assemblyMembers(m, a);
-  const top = Math.max(...cabs.map((c) => cabinetHeights(m, c).z1));
-  return cabs.filter((c) => cabinetHeights(m, c).z1 >= top - TOP_TOLERANCE).map((c) => c.id);
-}
+const FIELDS: Record<string, JsonSchema> = {
+  face: S.enumOf(
+    SHARED_FACES,
+    'strana kusů: top / bottom / front / back / left / right (výchozí podle druhu)',
+  ),
+  row: S.enumOf(
+    SHARED_ROWS,
+    'řada kusů: lower = na zemi, upper = horní skříňky, all = všechny (výchozí podle druhu)',
+  ),
+  from: {
+    oneOf: [{ type: 'string' }, { type: 'null' }],
+    description: 'první kus pod dílem (id člena); chybí / null = od prvního v řadě',
+  },
+  to: {
+    oneOf: [{ type: 'string' }, { type: 'null' }],
+    description: 'poslední kus pod dílem; chybí / null = do posledního (díl se s přidaným kusem prodlouží)',
+  },
+  startOffset: S.number('odsazení začátku (mm, + = díl delší, − = kratší); u boku vpředu'),
+  endOffset: S.number('odsazení konce (mm, + = delší); u boku vzadu'),
+  thickness: mm('tloušťka desky / podkladu čalounění (mm)', 1),
+  overhang: mm('přesah vpředu (krycí deska 20, sedák) nebo zapuštění soklu za líc korpusu (50) v mm'),
+  height: mm('výška soklu (0 = podle nožek / soklu kusů), lišty (40), opěráku (400) v mm'),
+  foam: mm('pěna čalounění (sedák 60, opěrák 40) v mm'),
+  radius: mm('zaoblení hran čalounění R (mm)'),
+  returns: S.enumOf(
+    PLINTH_RETURNS,
+    'vratky soklu: auto = na volném konci (ne u stěny), none, left, right, both',
+  ),
+  materialId: S.id,
+  name: { type: 'string', description: 'název dílu (výchozí podle druhu)' },
+};
 
-/** Přidaní členové stejně vysocí jako skříně pod krycí deskou se k ní přidají – deska jde za šířkou sestavy. */
-export function extendCovers(m: Model, assemblyId: Id, added: readonly Id[]): Model {
-  const top = (id: Id) => {
-    const c = m.cabinets[id];
-    return c ? cabinetHeights(m, c).z1 : Number.NaN;
-  };
-  const worktops = Object.fromEntries(
-    Object.values(m.worktops).map((w) => {
-      if (w.assemblyId !== assemblyId || w.role !== 'topCover') return [w.id, w];
-      const z = Math.max(...w.cabinetIds.map(top));
-      const more = added.filter((id) => !w.cabinetIds.includes(id) && Math.abs(top(id) - z) <= TOP_TOLERANCE);
-      return [w.id, more.length ? { ...w, cabinetIds: [...w.cabinetIds, ...more] } : w];
-    }),
-  );
-  return { ...m, worktops };
-}
+const PARAM_KEYS = ['thickness', 'overhang', 'height', 'foam', 'radius', 'returns'] as const;
 
-interface Params {
-  assemblyId: Id;
-  kind?: 'topCover';
-  memberIds?: Id[];
-  thickness?: number;
-  overhang?: Partial<WorktopOverhang>;
+interface Fields extends SharedParams {
+  face?: SharedFace;
+  row?: SharedRow;
+  from?: Id | null;
+  to?: Id | null;
+  startOffset?: number;
+  endOffset?: number;
   materialId?: Id | null;
+  name?: string;
 }
 
-const pick = (r: Record<string, JsonSchema>, keys: readonly string[]) =>
-  Object.fromEntries(keys.flatMap((k) => (r[k] ? [[k, r[k]]] : [])));
+function checkEnd(a: FurnitureAssembly, id: Id | null | undefined, key: string) {
+  if (id && !a.memberIds.includes(id)) fail('invalid-params', `${key}: ${id} není kusem sestavy ${a.mark}`);
+}
 
-export const assemblyAddSharedPart = defineCommand<Params>({
+/** Vazba po změně polí; konec u krajního kusu řady se neuloží (díl pak roste s přidanými kusy). */
+function bound(m: Model, a: FurnitureAssembly, s: SharedBinding, p: Fields): SharedBinding {
+  checkEnd(a, p.from, 'from');
+  checkEnd(a, p.to, 'to');
+  const params = Object.fromEntries(PARAM_KEYS.flatMap((k) => (p[k] === undefined ? [] : [[k, p[k]]])));
+  const next: SharedBinding = {
+    ...s,
+    ...(p.face && { face: p.face }),
+    ...(p.row && { row: p.row }),
+    ...(p.startOffset !== undefined && { startOffset: p.startOffset }),
+    ...(p.endOffset !== undefined && { endOffset: p.endOffset }),
+    params: { ...s.params, ...params },
+  };
+  const row = rowMembers(m, a, next.row).map((c) => c.id);
+  const from = p.from === undefined ? s.from : p.from;
+  const to = p.to === undefined ? s.to : p.to;
+  const { from: _f, to: _t, ...rest } = next;
+  return {
+    ...rest,
+    ...(from && from !== row[0] && { from }),
+    ...(to && to !== row[row.length - 1] && { to }),
+  };
+}
+
+/** Díl přepočtený z kusů; materiál (zadaný) dostanou všechny dílce kromě pěny. */
+function placed(m: Model, c: Cabinet, foamId: Id | null, materialId?: Id | null): Cabinet {
+  const out =
+    placeShared(m, c, { foamId }) ?? fail('invalid', 'Společný díl nemá pod sebou žádný kus sestavy');
+  if (materialId === undefined) return out;
+  if (materialId && !m.materials[materialId]) fail('not-found', `Materiál ${materialId} neexistuje`);
+  const boards = out.boards.map((b) => (b.gen?.endsWith('-foam') ? b : { ...b, materialId }));
+  return { ...out, boards };
+}
+
+function foam(m: Model, kind: SharedPartKind, ctx: CommandContext): { model: Model; id: Id | null } {
+  return kind === 'seat' || kind === 'backrest'
+    ? ensureMaterial(m, 'foam-pu', ctx.newId)
+    : { model: m, id: null };
+}
+
+export const assemblyAddSharedPart = defineCommand<Fields & { assemblyId: Id; kind?: SharedPartKind }>({
   name: 'assembly.addSharedPart',
   label: 'Společný díl sestavy',
   description:
-    'Přidá sestavě assemblyId společný díl kind (topCover = horní krycí deska přes horní hrany členů). ' +
-    'Bez memberIds deska kryje členy s nejvyšší horní hranou (horní skříňky linky). Tloušťka výchozí 18 mm, ' +
-    'přesah vpředu 20 mm; deska jde za členy a mění se worktop.update. Vrací id dílu.',
+    'Přidá sestavě assemblyId společný díl přes víc kusů: kind topCover = krycí deska (18, přesah 20), plinth = ' +
+    'sokl (16, zapuštěný 50 za líc korpusu, výška podle nožek; vlastní sokly kusů se skryjí, vratka na volném ' +
+    'konci), sideCover = krycí bok, backCover = krycí záda (od podlahy), strip = lišta pod horními skříňkami ' +
+    '(40 × 18), seat = čalouněný sedák (podklad 18 + pěna 60, R20), backrest = opěrák (400, pěna 40), custom = ' +
+    'deska po straně face. Rozsah from – to (výchozí celá řada) a odsazení konců; díl je atyp – dílce upravíš ' +
+    'příkazy cabinet.* (cabinet.get). Vrací id dílu.',
   group: GROUP,
+  examples: [{ assemblyId: 'ASSEMBLY_1', kind: 'plinth' }],
   params: S.object(
-    {
-      assemblyId: S.id,
-      kind: S.enumOf(['topCover'], 'druh dílu, zatím topCover'),
-      memberIds: { type: 'array', items: S.id, minItems: 1, description: 'členové pod deskou' },
-      ...pick(FIELDS, ['thickness', 'overhang', 'materialId']),
-    },
+    { assemblyId: S.id, kind: S.enumOf(SHARED_PART_KINDS, 'druh dílu (výchozí topCover)'), ...FIELDS },
     ['assemblyId'],
   ),
   run(model, p, ctx) {
     const a = assemblyOf(model, p.assemblyId);
-    const { ids } = checkedCabinets(model, coveredMembers(model, a.id, p.memberIds));
-    if (p.materialId && !model.materials[p.materialId])
-      fail('not-found', `Materiál ${p.materialId} neexistuje`);
-    const mat = p.materialId === undefined ? ensureMaterial(model, 'ltd-oak', ctx.newId) : null;
-    const m = mat?.model ?? model;
     const kind = p.kind ?? 'topCover';
-    const w: Worktop = {
+    const d = SHARED_DEFAULTS[kind];
+    const base = {
+      assemblyId: a.id,
+      kind,
+      face: d.face,
+      row: d.row,
+      startOffset: 0,
+      endOffset: 0,
+      params: {},
+    };
+    const r = defaultRoles(model, ctx.newId);
+    const f = foam(r.model, kind, ctx);
+    const c: Cabinet = {
       id: ctx.newId(),
       ifcClass: 'IfcFurniture',
       category: 'furniture',
@@ -96,16 +156,54 @@ export const assemblyAddSharedPart = defineCommand<Params>({
       status: a.status,
       variant: a.variant,
       storeyId: a.storeyId,
-      mark: nextWorktopMark(m),
-      name: SHARED_PART_NAMES[kind],
-      cabinetIds: ids,
-      thickness: checkedThickness(p.thickness ?? TOP_COVER_THICKNESS),
-      overhang: overhangOf(DEFAULT_OVERHANG, p.overhang),
-      joints: [],
-      materialId: mat ? mat.id : (p.materialId ?? null),
-      assemblyId: a.id,
-      role: kind,
+      position: { x: 0, y: 0 },
+      angle: 0,
+      elevation: 0,
+      mark: '',
+      name: p.name?.trim() || SHARED_PART_NAMES[kind],
+      roles: r.roles,
+      boards: [],
+      shared: bound(f.model, a, base, p),
     };
-    return { model: putWorktop(m, w), created: [w.id] };
+    return { model: putCabinet(f.model, placed(f.model, c, f.id, p.materialId)), created: [c.id] };
+  },
+});
+
+const sharedOf = (m: Model, id: Id): Cabinet & { shared: SharedBinding } => {
+  const c = cabinetOf(m, id);
+  return c.shared
+    ? (c as Cabinet & { shared: SharedBinding })
+    : fail('invalid', `${c.name} není společný díl sestavy`);
+};
+
+export const assemblyUpdateSharedPart = defineCommand<Fields & { id: Id }>({
+  name: 'assembly.updateSharedPart',
+  label: 'Upravit společný díl',
+  description:
+    'Změní společný díl id (assembly.list › sharedParts): rozsah from / to (null = celá řada), odsazení konců, ' +
+    'stranu, řadu a rozměry druhu; díl se přepočte z kusů. Zamčené dílce (ručně změněné v editoru) zůstanou.',
+  group: GROUP,
+  params: S.object({ id: S.id, ...FIELDS }, ['id']),
+  run(model, p) {
+    const c = sharedOf(model, p.id);
+    const a = assemblyOf(model, c.shared.assemblyId);
+    const next = {
+      ...c,
+      ...(p.name?.trim() && { name: p.name.trim() }),
+      shared: bound(model, a, c.shared, p),
+    };
+    return { model: putCabinet(model, placed(model, next, null, p.materialId)) };
+  },
+});
+
+export const assemblyRemoveSharedPart = defineCommand<{ ids: Id[] }>({
+  name: 'assembly.removeSharedPart',
+  label: 'Smazat společný díl',
+  description: 'Smaže společné díly ids; kusům pod smazaným soklem se vrátí vlastní sokl.',
+  group: GROUP,
+  params: S.object({ ids: { type: 'array', items: S.id, minItems: 1, description: 'id dílů' } }, ['ids']),
+  run(model, p) {
+    for (const id of p.ids) sharedOf(model, id);
+    return { model: { ...model, cabinets: omitIds(model.cabinets, p.ids) } };
   },
 });

@@ -7,13 +7,15 @@ import {
   assemblySetName,
 } from './edit.ts';
 import { assemblyCreateDrawingViews } from './drawing.ts';
-import { assemblyAddSharedPart } from './shared-part.ts';
+import { assemblyAddSharedPart, assemblyRemoveSharedPart, assemblyUpdateSharedPart } from './shared-part.ts';
 
 export const ASSEMBLY_COMMANDS = [
   assemblyCreate,
   assemblyAddMember,
   assemblyRemoveMember,
   assemblyAddSharedPart,
+  assemblyUpdateSharedPart,
+  assemblyRemoveSharedPart,
   assemblySetName,
   assemblyDissolve,
   assemblyCreateDrawingViews,

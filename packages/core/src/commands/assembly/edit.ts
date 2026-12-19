@@ -7,26 +7,21 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { extendCovers } from './shared-part.ts';
 import { assemblyOf, checkedMembers, freeMarks, GROUP, MEMBER_IDS, putAssembly } from './shared.ts';
 
 const NAME = { type: 'string', description: 'název sestavy (Kuchyňská linka, Pracovní místo)' } as const;
 
-/** Vyjme členy; ze společných dílů vypadnou také (deska se zkrátí, bez skříněk zanikne). */
+/** Vyjme členy; společné díly se přepočtou z ostatních (zkrátí se), sestava bez členů zanikne i s nimi. */
 function withoutMembers(m: Model, a: FurnitureAssembly, ids: readonly Id[]): Model {
   const rest = a.memberIds.filter((id) => !ids.includes(id));
-  const worktops = Object.fromEntries(
-    Object.values(m.worktops).flatMap((w) => {
-      if (w.assemblyId !== a.id) return [[w.id, w]];
-      const cabinetIds = w.cabinetIds.filter((id) => !ids.includes(id));
-      return cabinetIds.length && rest.length ? [[w.id, { ...w, cabinetIds }]] : [];
-    }),
-  );
+  const cabinets = rest.length
+    ? m.cabinets
+    : Object.fromEntries(Object.entries(m.cabinets).filter(([, c]) => c.shared?.assemblyId !== a.id));
   const others = Object.entries(m.furnitureAssemblies).filter(([id]) => id !== a.id);
   const assemblies = Object.fromEntries(
     rest.length ? [...others, [a.id, { ...a, memberIds: rest }]] : others,
   );
-  return withMemberMarks(freeMarks({ ...m, worktops, furnitureAssemblies: assemblies }, ids));
+  return withMemberMarks(freeMarks({ ...m, cabinets, furnitureAssemblies: assemblies }, ids));
 }
 
 export const assemblyCreate = defineCommand<{ memberIds: Id[]; name?: string }>({
@@ -61,15 +56,15 @@ export const assemblyAddMember = defineCommand<{ assemblyId: Id; memberIds: Id[]
   name: 'assembly.addMember',
   label: 'Přidat do sestavy',
   description:
-    'Přidá atypy memberIds do sestavy assemblyId; označení členů se přečíslují podle polohy. Krycí deska se ' +
-    'prodlouží přes přidané skříně se stejnou horní hranou.',
+    'Přidá atypy memberIds do sestavy assemblyId; označení členů se přečíslují podle polohy. Společné díly ' +
+    'řady bez pevného konce (from / to) se prodlouží přes přidané kusy.',
   group: GROUP,
   params: S.object({ assemblyId: S.id, memberIds: MEMBER_IDS }, ['assemblyId', 'memberIds']),
   run(model, p) {
     const a = assemblyOf(model, p.assemblyId);
     const { ids } = checkedMembers(model, p.memberIds, a.storeyId);
     const m = putAssembly(model, { ...a, memberIds: [...a.memberIds, ...ids] });
-    return { model: withMemberMarks(extendCovers(m, a.id, ids)) };
+    return { model: withMemberMarks(m) };
   },
 });
 

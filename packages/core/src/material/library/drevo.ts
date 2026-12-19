@@ -56,6 +56,8 @@ export const DREVO: readonly LibraryMaterial[] = [
       appearanceId: 'povrch.filc-cerny',
     },
   ),
+  // Čalounění (A5c): pěna sedáku a opěráku; potah se vypisuje v m² (výpis nábytku).
+  lib('foam-pu', 'Pěna PUR čalounická', 'Ostatní', 'hatch.tepelna-izolace', '#e9dfb8', [0.04, 35, 1400, 5]),
   // Povrchová šrafa (navrh-povrchove-srafy 4.2): obklad a terasa – vzor prken v mm skutečnosti.
   lib('cladding-wood', 'Obklad dřevěný fasádní', 'Dřevo', 'hatch.drevo', '#b48a55', [0.18, 450, 2510, 157], {
     appearanceId: 'povrch.modrin-prkna-svisle',

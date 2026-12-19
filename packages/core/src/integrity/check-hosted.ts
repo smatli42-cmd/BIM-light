@@ -182,6 +182,12 @@ function cabinetRefs(r: Report, o: Owner, c: Cabinet): void {
   });
   pathPartRefs(r, o, c);
   frontStyleUses(r, o, c);
+  // Společný díl sestavy (A5c): sestava a krajní kusy rozsahu.
+  if (c.shared) {
+    r.ref(o, 'shared.assemblyId', 'furnitureAssemblies', c.shared.assemblyId);
+    r.ref(o, 'shared.from', 'cabinets', c.shared.from);
+    r.ref(o, 'shared.to', 'cabinets', c.shared.to);
+  }
 }
 
 /** Styl čela pole čel (A3c) musí existovat – u skříně i u těla typu skříně. */

@@ -22,12 +22,15 @@ export interface FurniturePiece {
 
 /** Všechny kusy nábytku (předměty jen druhu nábytek – doplňky a zařizovací předměty mají vlastní výkazy). */
 export function furniturePieces(m: Model): FurniturePiece[] {
-  const cabs = Object.values(m.cabinets ?? {}).map((c): FurniturePiece => ({
-    id: c.id,
-    kind: 'cabinet',
-    mark: c.mark.trim(),
-    storeyId: c.storeyId,
-  }));
+  // Společný díl sestavy (A5c) má označení sestavy A10.S1, které mu dá krok po příkazu – z řady atypů nebere.
+  const cabs = Object.values(m.cabinets ?? {})
+    .filter((c) => !c.shared || c.mark)
+    .map((c): FurniturePiece => ({
+      id: c.id,
+      kind: 'cabinet',
+      mark: c.mark.trim(),
+      storeyId: c.storeyId,
+    }));
   const items = Object.values(m.items ?? {})
     .filter((it) => (m.itemTypes?.[it.typeId]?.kind ?? 'furniture') === 'furniture')
     .map((it): FurniturePiece => ({

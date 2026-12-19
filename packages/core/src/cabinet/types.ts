@@ -18,6 +18,7 @@ import type { Contour } from '../profile/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { LibraryRef, Status, VariantRef } from '../model/types.ts';
+import type { SharedBinding } from '../furniture-assembly/types.ts';
 import type { GridNode } from '../panel-grid/types.ts';
 import type { GraphicEffect } from '../style/types.ts';
 
@@ -334,6 +335,10 @@ export interface Cabinet {
   readonly kind?: 'cabinet' | 'table';
   /** Parametry stolu (deska, podnož z profilu); jen u druhu table. */
   readonly table?: TableParams;
+  /** Společný díl sestavy (A5c): poloha a dílce se počítají z kusů sestavy; chybí = samostatný atyp. */
+  readonly shared?: SharedBinding;
+  /** Vlastní sokl skříně skrytý společným soklem sestavy (A5c) – po zrušení soklu se vrátí. */
+  readonly plinthShared?: boolean;
 }
 
 /** Montáž posuvných dveří: mezi boky (kolejnice pod stropem a na dně) / před korpusem (přes boky). */

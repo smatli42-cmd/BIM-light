@@ -47,17 +47,33 @@ export function orderedMembers(m: Model, a: FurnitureAssembly): Cabinet[] {
 export const memberMarks = (m: Model, a: FurnitureAssembly): Map<Id, string> =>
   new Map(orderedMembers(m, a).map((c, i) => [c.id, `${a.mark}.${i + 1}`]));
 
-/** Sestava, jíž je prvek členem nebo společným dílem (krycí deska). */
+/** Sestava, jíž je prvek členem nebo společným dílem (krycí deska, sokl… – A5c). */
 export function assemblyOfPart(m: Model, id: Id): FurnitureAssembly | null {
-  const w = m.worktops?.[id];
-  if (w?.assemblyId) return m.furnitureAssemblies?.[w.assemblyId] ?? null;
+  const shared = m.cabinets?.[id]?.shared;
+  if (shared) return m.furnitureAssemblies?.[shared.assemblyId] ?? null;
   return assemblyOfMember(m, id);
 }
 
 /** Co výběr sestavy obsahuje: členové a společné díly (Rozhodl Code A5-1 – sestava nemá vlastní polohu). */
 export const assemblyPickIds = (m: Model, a: FurnitureAssembly): Id[] => [
   ...a.memberIds,
-  ...Object.values(m.worktops ?? {})
-    .filter((w) => w.assemblyId === a.id)
-    .map((w) => w.id),
+  ...Object.values(m.cabinets ?? {})
+    .filter((c) => c.shared?.assemblyId === a.id)
+    .map((c) => c.id),
 ];
+
+/** Sestavy na stejném podlaží seřazené od nejbližší ke kusu c (nabídka Přidat do sestavy, A5c bod 8). */
+export function nearestAssemblies(m: Model, c: Cabinet): FurnitureAssembly[] {
+  const far = (a: FurnitureAssembly) =>
+    Math.min(
+      ...a.memberIds.map((id) => {
+        const o = m.cabinets[id];
+        return o ? Math.hypot(o.position.x - c.position.x, o.position.y - c.position.y) : Infinity;
+      }),
+    );
+  return allAssemblies(m)
+    .filter((a) => a.storeyId === c.storeyId)
+    .map((a) => ({ a, d: far(a) }))
+    .sort((p, q) => p.d - q.d)
+    .map((p) => p.a);
+}

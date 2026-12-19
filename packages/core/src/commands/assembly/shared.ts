@@ -35,6 +35,7 @@ export function checkedMembers(m: Model, ids: readonly Id[], storeyId?: Id): { i
   if (cabs.some((c) => c.storeyId !== sid))
     fail('invalid-params', 'memberIds: členové sestavy musí být na jednom podlaží');
   for (const c of cabs) {
+    if (c.shared) fail('invalid', `${c.name} ${c.mark} je společný díl sestavy – členem být nemůže`);
     const other = assemblyOfMember(m, c.id);
     if (other) fail('invalid', `Atyp ${c.mark || c.id} už je v sestavě ${other.mark}`);
   }

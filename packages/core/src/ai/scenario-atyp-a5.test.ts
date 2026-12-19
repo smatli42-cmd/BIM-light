@@ -29,9 +29,9 @@ describe(`AI scénář: ${P}`, () => {
     const list = () => must(c.ai.call<Assembly[]>('assembly.list', {})[0]);
     expect(list().mark).toBe('A05');
     expect(list().members.map((m) => m.mark)).toEqual(['A05.1', 'A05.2', 'A05.3', 'A05.4']);
-    expect(list().sharedParts.map((p) => p.name)).toEqual(['Horní krycí deska']);
+    expect(list().sharedParts.map((p) => p.name)).toEqual(['Krycí deska']);
 
-    c.ai.call('selection.move', { cabinetIds: ids, worktopIds: [cover], vector: { x: 200, y: 0 } });
+    c.ai.call('selection.move', { cabinetIds: [...ids, cover], vector: { x: 200, y: 0 } });
     expect(list().members.map((m) => m.mark)).toEqual(['A05.1', 'A05.2', 'A05.3', 'A05.4']);
 
     c.ai.call('assembly.removeMember', { assemblyId: aid, memberIds: [ids[3]] });

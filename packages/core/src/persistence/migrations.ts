@@ -362,6 +362,9 @@ const STEPS: Migrations = {
   // 128 → 129 (vývojová fáze, bez převodu): P2b PS3 – tvary dílů šablony (válec, vytažený obrys, profil po
   // dráze), výřez `ItemCut.shape: 'polygon'`, `ItemBox.pieces`.
   128: (data) => data,
+  // 129 → 130 (vývojová fáze, bez převodu): společné díly sestavy A5c – volitelné `Cabinet.shared`,
+  // `Cabinet.plinthShared`; zrušeny `Worktop.assemblyId / role`.
+  129: (data) => data,
 };
 
 /**
