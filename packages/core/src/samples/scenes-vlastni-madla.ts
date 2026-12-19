@@ -29,9 +29,9 @@ export const CUSTOM_HANDLES_SCENE: Sample = {
         width,
         height: 720,
         depth: 560,
-      })[0]!;
+      })[0];
     const [a, b, k] = [cab(300, 600), cab(900, 800), cab(1700, 450)];
-    const tpl = (definition: object) => c.run('itemTemplate.create', { definition })[0]!;
+    const tpl = (definition: object) => c.run('itemTemplate.create', { definition })[0];
     const [stirrup, profile, knob] = [tpl(ROUND_STIRRUP), tpl(FLAT_PROFILE), tpl(ROUND_KNOB)];
     c.run('cabinet.setSpace', { cabinetId: a, path: [], front: 'door', handle: { template: stirrup } });
     c.run('cabinet.setSpace', {
