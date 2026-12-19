@@ -42,6 +42,7 @@ export const MATERIALY: readonly Appearance[] = [
   m('ohybana-preklizka', 'Ohýbaná překližka', '#d6b98c', null),
   m('flexi-mdf', 'Flexi MDF', '#b89c7a', null),
   m('filc-cerny', 'Filc akustický černý', '#26272a', null),
+  m('pena-pur', 'Pěna PUR čalounická', '#e9dfb8', null),
   m('omitka', 'Omítka', '#d8cfc0', null),
   m('omitka-vapenna', 'Omítka vápenná', '#e6dfd0', null),
   m('sadrokarton', 'Sádrokarton', '#cfcfc8', null),
