@@ -154,14 +154,17 @@ function removeAssembly(m: Model, a: FurnitureAssembly): Model {
   ]);
   const tops = new Set(
     Object.values(m.worktops)
-      .filter((w) => w.cabinetIds.every((id) => pieces.has(id)))
+      .filter((w) => w.cabinetIds.length > 0 && w.cabinetIds.every((id) => pieces.has(id)))
       .map((w) => w.id),
   );
   const keep = <T extends { id: Id }>(rec: Record<Id, T>, gone: (x: T) => boolean) =>
     Object.fromEntries(Object.entries(rec).filter(([, x]) => !gone(x)));
   const { [a.id]: _a, ...furnitureAssemblies } = m.furnitureAssemblies;
+  // Řezy starých kusů (výkres sestavy) zaniknou s nimi; kóty v nich smaže followAll jako u smazání.
+  const cuts = new Set(Object.values(a.drawing?.sectionIds ?? {}));
   return {
     ...m,
+    sections: keep(m.sections, (s) => cuts.has(s.id)),
     cabinets: keep(m.cabinets, (c) => pieces.has(c.id)),
     items: keep(m.items, (it) => {
       const h = itemHostId(it) ?? '';
