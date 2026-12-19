@@ -163,3 +163,10 @@
 .cab-stage .cab-editor-open :is(button, label, select) {
   font-size: var(--fs-sm);
 }
+
+/* Malé 3D v dlaždici (Mini3D): plátno přes celé místo obrázku. */
+.cab-thumb-pic > .cab-mini-3d {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

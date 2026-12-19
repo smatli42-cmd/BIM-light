@@ -235,3 +235,19 @@ test(`${T} + připomínka 2 (čelo): skříňka bez dvířek ukáže zepředu hr
   await expect(page.getByTestId('cab-editor-back')).toBeVisible();
   await expect.poll(() => sideBoards(page.getByTestId('cab-editor-pic'))).toBeGreaterThanOrEqual(2);
 });
+
+test(`${T} + připomínka 2 (3D): malé 3D je prohlížeč s materiály, velké 3D umí otevřít dvířka`, async ({
+  page,
+}) => {
+  const { mark } = await open(page);
+  // Malé 3D sestavy i editoru kusu kreslí tělesa (plátno WebGL), ne zjednodušené obálky.
+  await expect(page.getByTestId('asm-small-3d').getByTestId('asm-mini-3d')).toBeVisible();
+  await page.getByTestId('asm-small-3d').click();
+  await expect(page.getByTestId('asm-stage-3d')).toBeVisible();
+  await expect(page.getByTestId('asm-3d-open')).not.toBeChecked();
+  await page.getByTestId('asm-3d-open').check();
+  await expect(page.getByTestId('asm-3d-open')).toBeChecked();
+  await page.getByTestId('asm-small-front').click();
+  await page.getByTestId(`asm-row-${mark}.2`).dblclick();
+  await expect(page.getByTestId('cab-editor-small-3d').getByTestId('cab-mini-3d')).toBeVisible();
+});

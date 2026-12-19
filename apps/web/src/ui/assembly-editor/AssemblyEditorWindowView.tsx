@@ -16,9 +16,8 @@ import { MenuItem } from '../kit/Menu.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import { Splitter } from '../layout/Splitter.tsx';
 import { Toasts } from '../Overlays.tsx';
-import { AxonPic } from './assembly-axon.tsx';
 import type { AssemblyViewKind } from './assembly-pics.tsx';
-import { AssemblyEditor3D } from './AssemblyEditor3D.tsx';
+import { AssemblyEditor3D, AssemblySmall3D } from './AssemblyEditor3D.tsx';
 import { useAssemblyKeys } from './assembly-keys.ts';
 import { AssemblyPanel } from './AssemblyPanel.tsx';
 import { AssemblyStage, ViewPic, cutOf, fitPlace } from './AssemblyStage.tsx';
@@ -70,14 +69,15 @@ function Thumb(p: { s: Session; a: FurnitureAssembly; kind: Kind; onSwap: () => 
         )}
       </span>
       <span class="cab-thumb-pic" ref={ref}>
-        {box && (
-          <svg class="cp-dr" viewBox={`0 0 ${box.w} ${box.h}`} aria-hidden="true">
-            {kind === '3d' ? (
-              <AxonPic v={v} w={box.w} h={box.h} sel={sel} />
-            ) : (
-              at && <ViewPic s={s} v={v} kind={kind} at={at} sel={sel} main={false} cut={cut} />
-            )}
-          </svg>
+        {kind === '3d' ? (
+          <AssemblySmall3D s={s} a={a} />
+        ) : (
+          box &&
+          at && (
+            <svg class="cp-dr" viewBox={`0 0 ${box.w} ${box.h}`} aria-hidden="true">
+              <ViewPic s={s} v={v} kind={kind} at={at} sel={sel} main={false} cut={cut} />
+            </svg>
+          )
         )}
       </span>
     </button>

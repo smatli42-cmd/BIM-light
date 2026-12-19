@@ -1,43 +1,59 @@
 // 3D pohled editoru sestavy (A5d): všechny kusy a společné díly sestavy v prohlížeči jako editor skříně (vzhled
-// podle aktivního 3D pohledu projektu, otáčení myší); vybraný kus / díl zvýrazněný, klik vybere.
-import { assemblyPickIds, cabinetFrame, type FurnitureAssembly } from '@bim-light/core';
-import { useEffect, useRef } from 'preact/hooks';
-import { Vector3 } from 'three';
+// podle aktivního 3D pohledu projektu, otáčení myší, režim zobrazení a otevřená dvířka – připomínka uživatele
+// 2026-12-19); vybraný kus / díl zvýrazněný. Malé 3D v dlaždici je týž prohlížeč bez myši (Mini3D).
+import { assemblyPickIds, cabinetFrame, type FurnitureAssembly, type Model } from '@bim-light/core';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { assemblyPick } from '../../session/assembly-editor.ts';
 import type { Session } from '../../session/session.ts';
 import { useEditorViewer, useLook } from '../cabinet-editor/Editor3D.tsx';
 import { setMainView } from '../cabinet-editor/main-view.ts';
+import { frontAlong, Mini3D } from '../cabinet-editor/Mini3D.tsx';
 import { cabinetSolids3d } from '../../view3d/cabinet-solids.ts';
-import type { Viewer } from '../../view3d/viewer.ts';
+import { RenderMode } from '../../view3d/Toolbar3D.tsx';
 
-/** Kamera zepředu zleva, mírně shora (jako editor skříně). */
-function frontView(v: Viewer, ex: { x: number; y: number }, ey: { x: number; y: number }) {
-  v.fit();
-  v.rig.lookAlong(new Vector3(ey.x + 0.5 * ex.x, ey.y + 0.5 * ex.y, 0));
-  const cam = v.rig.camera;
-  cam.position.z += cam.position.distanceTo(v.rig.controls.target) * 0.35;
-  v.rig.controls.update();
-  v.render();
+/** Tělesa všech kusů a společných dílů s materiály; `open` = dvířka otevřená, zásuvky povysunuté. */
+function assemblySolids(model: Model, a: FurnitureAssembly, open = false) {
+  const cabs = assemblyPickIds(model, a).flatMap((id) => model.cabinets?.[id] ?? []);
+  return cabs.flatMap((c) => cabinetSolids3d(model, c, open));
+}
+
+/** Osy sestavy pro kameru zepředu: podle prvního kusu. */
+function axes(model: Model, a: FurnitureAssembly) {
+  const first = model.cabinets?.[a.memberIds[0] ?? ''];
+  return first ? cabinetFrame(model, first) : { ex: { x: 1, y: 0 }, ey: { x: 0, y: 1 } };
+}
+
+/** Malé 3D v dlaždici: tytéž tělesa s materiály jako velké. */
+export function AssemblySmall3D({ s, a }: { s: Session; a: FurnitureAssembly }) {
+  const f = axes(s.model, a);
+  const sel = assemblyPick(a.id);
+  return (
+    <Mini3D
+      s={s}
+      solids={() => assemblySolids(s.model, a)}
+      id={a.id}
+      ex={f.ex}
+      ey={f.ey}
+      sel={sel ? [sel] : []}
+      testid="asm-mini-3d"
+    />
+  );
 }
 
 export function AssemblyEditor3D(p: { s: Session; a: FurnitureAssembly; win: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const { viewer, error } = useEditorViewer(ref);
+  const [open, setOpen] = useState(false);
   const { s, a } = p;
   const model = s.model;
   const sel = assemblyPick(a.id);
   useLook(s, viewer);
-  useEffect(() => {
-    if (!viewer) return;
-    const cabs = assemblyPickIds(model, a).flatMap((id) => model.cabinets?.[id] ?? []);
-    viewer.setSolids(cabs.flatMap((c) => cabinetSolids3d(model, c)));
-  }, [viewer, model, a]);
-  useEffect(() => void viewer?.setSelection(sel ? [sel] : []), [viewer, model, sel]);
-  const first = model.cabinets?.[a.memberIds[0] ?? ''];
+  useEffect(() => void viewer?.setSolids(assemblySolids(model, a, open)), [viewer, model, a, open]);
+  useEffect(() => void viewer?.setSelection(sel ? [sel] : []), [viewer, model, sel, open]);
   const fit = () => {
-    if (!viewer || !first) return;
-    const f = cabinetFrame(model, first);
-    frontView(viewer, f.ex, f.ey);
+    if (!viewer) return;
+    const f = axes(s.model, a);
+    frontAlong(viewer, f.ex, f.ey);
   };
   useEffect(() => {
     if (!viewer) return;
@@ -48,11 +64,25 @@ export function AssemblyEditor3D(p: { s: Session; a: FurnitureAssembly; win: num
   useEffect(fit, [viewer]);
   if (error) return <p class="hint">{error}</p>;
   return (
-    <canvas
-      ref={ref}
-      class="cab-editor-main"
-      data-testid="asm-stage-3d"
-      onContextMenu={(e) => e.preventDefault()}
-    />
+    <>
+      <canvas
+        ref={ref}
+        class="cab-editor-main"
+        data-testid="asm-stage-3d"
+        onContextMenu={(e) => e.preventDefault()}
+      />
+      <div class="cab-editor-open">
+        {Object.keys(model.views3d).length > 0 && <RenderMode s={s} />}
+        <label class="check" title="Dvířka otevřená o 90° na straně pantu, zásuvky povysunuté">
+          <input
+            type="checkbox"
+            data-testid="asm-3d-open"
+            checked={open}
+            onChange={(e) => setOpen(e.currentTarget.checked)}
+          />
+          otevřít dvířka
+        </label>
+      </div>
+    </>
   );
 }
