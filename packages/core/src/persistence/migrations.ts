@@ -356,6 +356,9 @@ const STEPS: Migrations = {
   // `ItemType.cutout`; P2b PS2 + J6 – `source.custom`, `Item.stale`. Jediné doplnění: prázdné `itemTemplates`
   // (obecný kód prochází všechny sbírky modelu – starý soubor bez ní by spadl).
   126: (data) => ({ ...data, itemTemplates: data['itemTemplates'] ?? {} }),
+  // 127 → 128 (vývojová fáze, bez převodu): sestavy nábytku A5 – prázdné `furnitureAssemblies`, volitelné
+  // `Worktop.assemblyId / role` (horní krycí deska sestavy).
+  127: (data) => ({ ...data, furnitureAssemblies: data['furnitureAssemblies'] ?? {} }),
 };
 
 /**

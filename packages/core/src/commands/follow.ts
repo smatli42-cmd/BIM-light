@@ -6,6 +6,7 @@ import { followCabinetAnnotations } from '../cabinet/follow-annotations.ts';
 import { followCutouts } from '../cutout/follow.ts';
 import { followDims } from '../drafting/dim2d-follow.ts';
 import { followWorktops } from '../worktop/follow.ts';
+import { followAssemblies } from '../furniture-assembly/follow.ts';
 import { followDormers } from '../dormer/follow.ts';
 import { followElectro } from '../electro/follow.ts';
 import { followGroups } from '../group/follow.ts';
@@ -50,7 +51,11 @@ export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: s
   );
   // Zakončení trámů ke zmizelým prvkům se ruší až po krovu (ten maže své trámy).
   // Uložené předměty jdou za přihrádkou, deskou nebo dílcem (S2, J1); zaniklý hostitel je nechá volně stát.
-  const cabs = followMounts(b, followWorktops(b, followCabinetAnnotations(b, m), notes), notes);
+  const cabs = followMounts(
+    b,
+    followWorktops(b, followAssemblies(b, followCabinetAnnotations(b, m), notes), notes),
+    notes,
+  );
   const cut = followBeamCuts(b, cabs);
   const grouped = followGroups(b, followElevations(b, followTerrainLevels(b, cut), id), ctx, notes);
   // Přenos mezi instancemi skupin maže a kopíruje prvky – zakončení se zkontrolují ještě jednou.

@@ -28,7 +28,7 @@ export const ATYP_NOTES: readonly string[] = [
 ];
 
 /** Rohy skříně v půdorysu. */
-function corners(m: Model, c: Cabinet): Vec2[] {
+export function corners(m: Model, c: Cabinet): Vec2[] {
   const f = cabinetFrame(m, c);
   const k = cabinetBox(c);
   return [
@@ -51,7 +51,7 @@ export function atypPlanCrop(m: Model, c: Cabinet): { min: Vec2; max: Vec2 } {
 }
 
 /** Výškový rozsah pohledu a řezu: podlaží od −300 do stropu podlaží + 300. */
-function rangeOf(m: Model, c: Cabinet): SectionRange {
+export function rangeOf(m: Model, c: Cabinet): SectionRange {
   const st = m.storeys[c.storeyId];
   const z0 = st?.elevation ?? 0;
   return { bottom: z0 - 300, top: z0 + (st?.height ?? 3000) + 300 };
@@ -67,7 +67,7 @@ export interface AtypShape {
 
 /** Odstup roviny A od čela: AHEAD, ale stojí-li před čelem blíž zeď, rovina zůstane před jejím lícem
  *  (100 mm, u úzké mezery v polovině) – jinak by řez vedl zdí a zbytek zdi zakryl skříň (pult recepce 5). */
-function frontAhead(m: Model, c: Cabinet): number {
+export function frontAhead(m: Model, c: Cabinet): number {
   const f = cabinetFrame(m, c);
   const k = cabinetBox(c);
   const strip = boxOutline(f, { ...k, y: k.y - AHEAD, dy: AHEAD });

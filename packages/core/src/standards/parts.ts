@@ -107,6 +107,8 @@ export const NOT_STANDARDS: readonly RecordPart[] = [
   'frontStyles',
   // Vlastní šablony předmětů (P2b PS2) – převzetí a sdílení mezi projekty až s PS8 (JSON, schránka, šablony).
   'itemTemplates',
+  // Sestavy nábytku (A5a) jsou obsah projektu (vztah mezi skříněmi); uložená sestava do knihovny až s A5b.
+  'furnitureAssemblies',
 ];
 
 export const STANDARDS_SLOTS: readonly string[] = STANDARDS_PARTS.flatMap((p) => (p.slot ? [p.slot] : []));

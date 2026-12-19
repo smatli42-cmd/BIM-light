@@ -42,7 +42,7 @@ export function furniturePieces(m: Model): FurniturePiece[] {
 /** Označení všech kusů: uložené, jinak automaticky (nejmenší volné číslo řady v pořadí přidání). */
 export function furnitureMarks(m: Model): Map<Id, string> {
   const pieces = furniturePieces(m);
-  const used = new Set(pieces.flatMap((p) => (p.mark ? [p.mark] : [])));
+  const used = new Set([...pieces.flatMap((p) => (p.mark ? [p.mark] : [])), ...assemblyMarks(m)]);
   const next: Record<PieceKind, number> = { cabinet: 1, item: 1 };
   const out = new Map<Id, string>();
   for (const p of pieces) {
@@ -60,9 +60,12 @@ export function furnitureMarks(m: Model): Map<Id, string> {
 
 export const furnitureMarkOf = (m: Model, id: Id): string | null => furnitureMarks(m).get(id) ?? null;
 
-/** Nejmenší volné označení řady (nový kus). */
+/** Označení sestav nábytku (A10) – patří do řady atypů, kus je nedostane (A5). */
+const assemblyMarks = (m: Model): string[] => Object.values(m.furnitureAssemblies ?? {}).map((a) => a.mark);
+
+/** Nejmenší volné označení řady (nový kus, sestava). */
 export function nextFurnitureMark(m: Model, kind: PieceKind): string {
-  const used = new Set(furnitureMarks(m).values());
+  const used = new Set([...furnitureMarks(m).values(), ...assemblyMarks(m)]);
   let n = 1;
   while (used.has(formatMark(kind, n))) n++;
   return formatMark(kind, n);
@@ -97,7 +100,10 @@ export function renumberCopies(m: Model, created: readonly Id[]): Model {
   const fresh = new Set(created);
   const pieces = furniturePieces(m).filter((p) => fresh.has(p.id));
   if (!pieces.length) return m;
-  const used = new Set([...furnitureMarks(m)].flatMap(([id, v]) => (fresh.has(id) ? [] : [v])));
+  const used = new Set([
+    ...[...furnitureMarks(m)].flatMap(([id, v]) => (fresh.has(id) ? [] : [v])),
+    ...assemblyMarks(m),
+  ]);
   const next: Record<PieceKind, number> = { cabinet: 1, item: 1 };
   const out = new Map<Id, string>();
   for (const p of pieces) {

@@ -3,6 +3,7 @@
 // polohy). Pořadí jako u posunovačů: konstrukce, prvky v hostitelích, nakonec kóty (přepojí se na kopie).
 import type { CommandContext } from '../commands/types.ts';
 import { fail } from '../commands/types.ts';
+import { copyAssemblies } from '../furniture-assembly/copy.ts';
 import { isTranslation } from '../group/placement.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -82,5 +83,5 @@ export function copySelectionBy(
     created.push(...r.created);
   }
   if (!created.length) fail('invalid', 'Vybrané prvky se kopírovat nedají (řez se jen otáčí na místě).');
-  return { model: m, created, maps };
+  return { model: copyAssemblies(m, maps, ctx), created, maps };
 }

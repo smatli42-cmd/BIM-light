@@ -25,6 +25,7 @@ export * from './cabinet/index.ts';
 export * from './item/index.ts';
 export * from './item-template/index.ts';
 export * from './furniture/index.ts';
+export * from './furniture-assembly/index.ts';
 export * from './worktop/index.ts';
 export * from './appliance/index.ts';
 export * from './cutout/index.ts';

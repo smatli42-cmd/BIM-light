@@ -2,6 +2,8 @@
 // míru i volný předmět) s označením, názvem, rozměry, materiálem, podlažím a místností (podle polohy kusu).
 // Filtr podlaží a místností; bez rozpisu se stejné kusy sečtou do počtu (Revit Furniture Schedule).
 import { allFurnitureFacts } from '../furniture/facts.ts';
+import { withAssemblyRows } from '../furniture-assembly/schedule.ts';
+import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { STATUS_LABELS, variantLabel } from './source-walls.ts';
@@ -11,7 +13,7 @@ const KIND = { cabinet: 'atyp', item: 'předmět' } as const;
 
 function rows(m: Model, def: ScheduleDef): ScheduleRow[] {
   const f = def.filter;
-  return allFurnitureFacts(m).flatMap((x): ScheduleRow[] => {
+  const pieces = allFurnitureFacts(m).flatMap((x): [Id, ScheduleRow][] => {
     const el = x.kind === 'cabinet' ? m.cabinets?.[x.id] : m.items?.[x.id];
     if (!el) return [];
     if (f.storeyIds.length && !f.storeyIds.includes(x.storeyId)) return [];
@@ -19,23 +21,28 @@ function rows(m: Model, def: ScheduleDef): ScheduleRow[] {
     if (f.statuses.length && !f.statuses.includes(el.status)) return [];
     if (f.variants !== 'all' && el.variant.kind !== 'main') return [];
     return [
-      {
-        mark: x.mark,
-        name: x.name,
-        kind: KIND[x.kind],
-        size: x.size,
-        width: x.width,
-        depth: x.depth,
-        height: x.height,
-        material: x.material,
-        storey: x.storey,
-        room: x.room,
-        count: 1,
-        status: STATUS_LABELS[el.status],
-        variant: variantLabel(m, el),
-      },
+      [
+        x.id,
+        {
+          mark: x.mark,
+          name: x.name,
+          kind: KIND[x.kind],
+          size: x.size,
+          width: x.width,
+          depth: x.depth,
+          height: x.height,
+          material: x.material,
+          storey: x.storey,
+          room: x.room,
+          count: 1,
+          status: STATUS_LABELS[el.status],
+          variant: variantLabel(m, el),
+        },
+      ],
     ];
   });
+  // Sestavy (A5): nadpis sestavy, pod ním členové a společné díly; pořadí v poli `order`.
+  return withAssemblyRows(m, new Map(pieces));
 }
 
 export const FURNITURE_SOURCE: ScheduleSourceDef = {
@@ -54,9 +61,10 @@ export const FURNITURE_SOURCE: ScheduleSourceDef = {
     num('count', 'Počet', 'ks', 0),
     text('status', 'Stav'),
     text('variant', 'Varianta'),
+    num('order', 'Pořadí', '', 0, false),
   ],
   defaultFields: ['mark', 'name', 'size', 'material', 'storey', 'room', 'count'],
-  defaultSortBy: 'mark',
+  defaultSortBy: 'order',
   rows,
 };
 
@@ -67,5 +75,5 @@ export const furnitureScheduleDef = (name = 'Výpis nábytku') => ({
   fields: ['mark', 'name', 'size', 'material', 'storey', 'room', 'count'],
   groupBy: [],
   itemize: true,
-  sortBy: 'mark',
+  sortBy: 'order',
 });

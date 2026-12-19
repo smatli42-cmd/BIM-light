@@ -45,11 +45,12 @@ import type { FrontStyle } from '../cabinet/front-style-types.ts';
 import type { Block2D } from '../block/types.ts';
 import type { Cabinet, CabinetType } from '../cabinet/types.ts';
 import type { Worktop } from '../worktop/types.ts';
+import type { FurnitureAssembly } from '../furniture-assembly/types.ts';
 import type { CustomTemplate } from '../item-template/custom-types.ts';
 import type { ShelfSpanRule } from '../cabinet/spans.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 127;
+export const SCHEMA_VERSION = 128;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -219,6 +220,8 @@ export interface Model {
   readonly itemTemplates: Readonly<Record<Id, CustomTemplate>>;
   /** Pracovní desky (navrh-editor-skrine 7.2 bod 4, E4e): deska přes víc skříněk, obrys ze skříněk. */
   readonly worktops: Readonly<Record<Id, Worktop>>;
+  /** Sestavy nábytku (A5, IfcElementAssembly): kuchyňská linka, pracovní místo; členové = atypy. */
+  readonly furnitureAssemblies: Readonly<Record<Id, FurnitureAssembly>>;
   /** Skladby společné pro stěny, desky a střechy (koncepce rozhraní 11a); pásy typů na ně odkazují. */
   readonly compositions: Readonly<Record<Id, Composition>>;
   readonly elements: Readonly<Record<Id, Element>>;

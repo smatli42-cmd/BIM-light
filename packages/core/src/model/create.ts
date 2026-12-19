@@ -81,6 +81,7 @@ type BaseModel = Omit<
   | 'itemTypes'
   | 'itemTemplates'
   | 'worktops'
+  | 'furnitureAssemblies'
   | 'drainTypes'
   | 'groups'
   | 'groupTypes'
@@ -130,6 +131,7 @@ export function createEmptyProject(newId: IdGenerator, name = 'Nový projekt'): 
   return ensureCompositions({
     ...m2,
     itemTemplates: {},
+    furnitureAssemblies: {},
     display: withSetHalftone(withJointLayers(withFinishLayer(withLayerTree(m2.display)))),
   });
 }
@@ -156,6 +158,7 @@ type CoreProject = Omit<
   | 'itemTypes'
   | 'itemTemplates'
   | 'worktops'
+  | 'furnitureAssemblies'
 >;
 
 function emptyProject(newId: IdGenerator, name: string): CoreProject {

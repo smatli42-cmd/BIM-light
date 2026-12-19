@@ -120,6 +120,7 @@ import { itemList, itemSymbol, itemTemplates } from './items.ts';
 import { itemTemplateEvaluate, itemTemplateGet, itemTemplateUsage } from './item-templates.ts';
 import { applianceList } from './appliances.ts';
 import { worktopList } from './worktops.ts';
+import { assemblyList } from './assemblies.ts';
 import { cutoutGapsQuery } from './cutout-gaps.ts';
 
 import { sectionMoveVectorQuery, selectionGripsQuery } from './move-copy.ts';
@@ -234,6 +235,7 @@ export const CORE_QUERIES = [
   itemSymbol,
   applianceList,
   worktopList,
+  assemblyList,
   cutoutGapsQuery,
   roofFramePreview,
   roofFrameTrusses,

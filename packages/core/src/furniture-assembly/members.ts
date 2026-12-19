@@ -1,0 +1,63 @@
+// Členové sestavy (A5, Rozhodl Code 12 a A5-2): podřízené označení A10.1, A10.2… zleva doprava po čele prvního
+// člena, spodní řada před horní (pásy výšky po 300 mm: skříňky na zemi, pak paravan na stole, horní skříňky).
+// Označení se ukládá u člena (čtou ho výkres, výpis i popisky) a přepočítá se po každém příkazu (follow.ts).
+import { cabinetBox, cabinetFrame, toLocal, toPlan } from '../cabinet/frame.ts';
+import type { Cabinet } from '../cabinet/types.ts';
+import type { Id } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
+import type { FurnitureAssembly } from './types.ts';
+
+const ROW = 300;
+
+export const allAssemblies = (m: Model): FurnitureAssembly[] => Object.values(m.furnitureAssemblies ?? {});
+
+export const assemblyMembers = (m: Model, a: FurnitureAssembly): Cabinet[] =>
+  a.memberIds.map((id) => m.cabinets?.[id]).filter((c): c is Cabinet => !!c);
+
+/** Sestava, do které skříň patří (skříň je nejvýš v jedné sestavě). */
+export const assemblyOfMember = (m: Model, cabinetId: Id): FurnitureAssembly | null =>
+  allAssemblies(m).find((a) => a.memberIds.includes(cabinetId)) ?? null;
+
+/** Spodní a horní líc skříně nad ±0 (mm). */
+export function cabinetHeights(m: Model, c: Cabinet): { z0: number; z1: number } {
+  const k = cabinetBox(c);
+  const z = cabinetFrame(m, c).z0 + k.z;
+  return { z0: z, z1: z + k.dz };
+}
+
+/** Členové v pořadí označení (spodní řada dřív, pak zleva doprava po čele prvního člena). */
+export function orderedMembers(m: Model, a: FurnitureAssembly): Cabinet[] {
+  const cabs = assemblyMembers(m, a);
+  const first = cabs[0];
+  if (!first) return [];
+  const axis = cabinetFrame(m, first);
+  const key = (c: Cabinet) => {
+    const k = cabinetBox(c);
+    const mid = toPlan(cabinetFrame(m, c), k.x + k.dx / 2, k.y + k.dy / 2);
+    return { row: Math.round(cabinetHeights(m, c).z0 / ROW), x: toLocal(axis, mid).x };
+  };
+  const keys = new Map(cabs.map((c) => [c.id, key(c)]));
+  return [...cabs].sort((p, q) => {
+    const [a1, b1] = [keys.get(p.id), keys.get(q.id)];
+    return (a1?.row ?? 0) - (b1?.row ?? 0) || (a1?.x ?? 0) - (b1?.x ?? 0);
+  });
+}
+
+/** Podřízená označení členů (id → A10.1…). */
+export const memberMarks = (m: Model, a: FurnitureAssembly): Map<Id, string> =>
+  new Map(orderedMembers(m, a).map((c, i) => [c.id, `${a.mark}.${i + 1}`]));
+
+/** Sestava, jíž je prvek členem nebo společným dílem (krycí deska). */
+export function assemblyOfPart(m: Model, id: Id): FurnitureAssembly | null {
+  const w = m.worktops?.[id];
+  if (w?.assemblyId) return m.furnitureAssemblies?.[w.assemblyId] ?? null;
+  return assemblyOfMember(m, id);
+}
+
+/** Co výběr sestavy obsahuje: členové a společné díly (Rozhodl Code A5-1 – sestava nemá vlastní polohu). */
+export const assemblyPickIds = (m: Model, a: FurnitureAssembly): Id[] => [
+  ...a.memberIds,
+  ...Object.values(m.worktops ?? {})
+    .filter((w) => w.assemblyId === a.id)
+    .map((w) => w.id),
+];

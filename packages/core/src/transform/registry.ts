@@ -1,6 +1,7 @@
 // Registr posunovačů a společná služba přesunu a kopie výběru (pravidla-interakce: Přesun a kopie s pomocnou
 // čarou). Pořadí registru je pořadí zpracování: nejdřív konstrukce (stěny s otvory, desky, střechy, trámy),
 // pak prvky v hostitelích a nakonec kóty – ty se přepojí na kopie prvků z mapy původní → kopie.
+import { copyAssemblies } from '../furniture-assembly/copy.ts';
 import { renumberCopies } from '../furniture/marks.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -82,7 +83,7 @@ export function copySelection(
         : 'Vybrané prvky se kopírovat nedají (řez se jen posouvá).',
     );
   // Kopie skříně a předmětu dostane nové označení (I1c, STAV-celistvost 8).
-  return { model: renumberCopies(m, created), created, maps };
+  return { model: copyAssemblies(renumberCopies(m, created), maps, ctx), created, maps };
 }
 
 export interface SelectionGrip {

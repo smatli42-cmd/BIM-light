@@ -62,5 +62,9 @@ export interface Worktop {
   readonly cutouts?: readonly Cutout[];
   /** Zaoblené rohy obrysu; chybí = ostré rohy. */
   readonly corners?: readonly WorktopCorner[];
+  /** Společný díl sestavy (A5): sestava, které deska patří; chybí = samostatná pracovní deska. */
+  readonly assemblyId?: Id;
+  /** Druh společného dílu sestavy (horní krycí deska). */
+  readonly role?: 'topCover';
   readonly graphicOverride?: GraphicEffect;
 }
