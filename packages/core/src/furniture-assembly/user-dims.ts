@@ -5,7 +5,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { assemblyView, type AxisBox } from './assembly-view.ts';
+import { assemblyView, type AssemblyPiece, type AxisBox } from './assembly-view.ts';
 import { dragSharedEnd, sharedEndGrips, type SharedEnd } from './shared-ends.ts';
 import type {
   AssemblyDim,
@@ -36,7 +36,25 @@ function edgesFor(view: AssemblyDimView, horizontal: boolean): readonly Assembly
   return view === 'plan' ? ['y0', 'y1'] : ['z0', 'z1'];
 }
 
-/** Odkazy bodů na hrany kusů a dílů (do 1 mm, nejmenší kus vyhrává – díl přes kusy). */
+/** Pořadí kandidátů bodu: díl, na kterém bod leží (i druhou souřadnicí), konec společného dílu, společný díl,
+ *  nejmenší kus (krycí bok přes sokl nesmí vyhrát jen tím, že je tenký – připomínka A5d 3). */
+function rank(m: Model, view: AssemblyDimView, h: boolean, p: Vec2, q: AssemblyPiece): number[] {
+  const k = second(view);
+  const at = h ? p.y : p.x;
+  const lo = h ? q.box[`${k}0`] : q.box.x0;
+  const hi = h ? q.box[`${k}1`] : q.box.x1;
+  const on = at > lo - 1 && at < hi + 1;
+  const end = h && !!q.shared && sharedEndGrips(m, q.id).some((g) => Math.abs(g.x - p.x) < 1);
+  const size = (q.box.x1 - q.box.x0) * (q.box[`${k}1`] - q.box[`${k}0`]);
+  return [Number(!on), Number(!end), Number(!q.shared), size];
+}
+
+const before = (a: readonly number[], b: readonly number[]) => {
+  const i = a.findIndex((x, n) => x !== b[n]);
+  return i >= 0 && (a[i] ?? 0) < (b[i] ?? 0);
+};
+
+/** Odkazy bodů na hrany kusů a dílů (hrana do 1 mm; pořadí kandidátů `rank`). */
 export function assemblyDimRefs(
   m: Model,
   a: FurnitureAssembly,
@@ -45,16 +63,16 @@ export function assemblyDimRefs(
 ): (AssemblyDimRef | null)[] {
   const v = assemblyView(m, a);
   const h = dimHorizontal(pts);
-  const size = (b: AxisBox) => (b.x1 - b.x0) * (b[`${second(view)}1`] - b[`${second(view)}0`]);
-  const pieces = [...v.pieces].sort(
-    (p, q) => Number(q.shared) - Number(p.shared) || size(p.box) - size(q.box),
-  );
   return pts.map((p) => {
     const at = h ? p.x : p.y;
-    for (const q of pieces)
-      for (const e of edgesFor(view, h))
-        if (Math.abs(edgeValue(q.box, e) - at) < 1) return { piece: q.id, edge: e };
-    return null;
+    let best: { ref: AssemblyDimRef; r: number[] } | null = null;
+    for (const q of v.pieces)
+      for (const e of edgesFor(view, h)) {
+        if (Math.abs(edgeValue(q.box, e) - at) >= 1) continue;
+        const r = rank(m, view, h, p, q);
+        if (!best || before(r, best.r)) best = { ref: { piece: q.id, edge: e }, r };
+      }
+    return best?.ref ?? null;
   });
 }
 
