@@ -19,6 +19,8 @@ stav `docs/STAV-predmet.md`.
   bez změny formátu dat. Po schválení: `git push origin nahledy/sablony-ai:auto/sablony-ai`, náhled smazat.
 - 2026-12-19: **PS8 akceptační list schválen** („Schvaluji PS8“); tabulka výkazu až s P3, PS8 jen data.
   Kód za přepínačem `?flags=sablony-sdileni`, bez změny formátu dat.
+- 2026-12-19: **KOV vlastní madla** – pokyn uživatele 2026-12-19 („Spustit KOV“, plán doplněn o uložení na
+  čelo); akceptační list a Rozhodl Code schválené („Schvaluji KOV“). Náhled `nahledy/vlastni-madla`.
 
 ## Etapy
 
@@ -32,6 +34,7 @@ stav `docs/STAV-predmet.md`.
 | PS6 | editor šablony (strom, vlastnosti, náhled; maketa Fable) | 1,5 dne | – |
 | PS7 | kóty měr v náhledu, obrys dílu v Editoru 2D | 1 den | – |
 | PS8 | sdílení (JSON, schránka, šablony projektu), pole pro výkaz | 0,5–1 den | **rozpracováno** (`?flags=sablony-sdileni`) |
+| KOV | vlastní madla: šablona s uložením „na čelo“ jako úchytka čela (pokyn uživatele 2026-12-19) | 1 den | **rozpracováno** |
 
 ## Otázka pro uživatele (rozhodnuto 2026-12-18)
 
@@ -135,6 +138,37 @@ Body 1–7 odsouhlasené s akceptačním listem (2026-12-19); potvrdí je schvá
 5. Šablony projektu (standardy) dostanou část „Šablony předmětů“ hned, dá se odškrtnout; šablona
    s kresleným profilem se přeskočí s hláškou.
 6. `item.schedule` je jen dotaz (data pro výkaz); tabulka výkazu přijde s P3.
+
+## KOV – akceptační list (testy `cabinet/handle-custom.test.ts`, scénář `ai/scenario-cabinet.test.ts`; schváleno 2026-12-19)
+
+1. Vlastní šablona s `mounts: ["front"]` a funkcí `hardware` projde `itemTemplate.evaluate` i `create`;
+   `front` s jiným uložením nebo s jinou funkcí = chyba s radou.
+2. `cabinet.setSpace {handle: {typeId}}` s oblým třmenovým madlem → všechna dvířka přihrádky ho mají v 3D,
+   pohledu i řezu podle těles šablony (oblouk zůstane obloukem), poloha jako madlo J5.
+3. Poloha jako J5: `orient: horizontal` madlo otočí o 90°, `place` + `edge`, `side`; tah myší v editoru skříně.
+4. Výpis kování po typu („Třmen oblý 128“ vedle „Madlo rozteč 160 mm“); `cabinet.parts` vrací `typeId`.
+5. Úprava šablony změní všechna madla typu; odebrání `front` u používané šablony a smazání typu / šablony
+   použité jako úchytka se odmítne s počtem skříní.
+6. `item.place` šablony s uložením na čelo = chyba s radou.
+7. AI: `itemTemplate.language` popisuje `front` a osy úchytky; pokyny AI odstavec „Vlastní madlo“; krok
+   scénáře „AI udělá oblé madlo z popisu a dá ho na dvířka“ = jeden krok Zpět.
+8. Panel skříně nabídne i vlastní madla projektu; ukázka `?ukazka=vlastni-madla`, nápověda v `prvky/predmety.md`.
+
+## Rozhodl Code – KOV (schváleno 2026-12-19)
+
+1. Nové uložení `front` („na čelo“) – obdoba vnořené sdílené rodiny kování v Revitu / objektu kování
+   v Archicadu: typ šablony se vybírá v pravidle čela skříně, kus se neukládá.
+2. `front` je jediné uložení šablony a vyžaduje funkci `hardware` (IFC IfcDiscreteAccessory, výpis kování).
+3. Osy jako u vestavěných úchytek J5: x = šířka, y = délka po čele, z = odstup od líce ven; střed obálky
+   x / y sedí na místě úchytky. Svisle = y nahoru, vodorovně = otočeno o 90°.
+4. Vlastní úchytka se umisťuje jako madlo (natočení, nahoře / uprostřed / dole, od hrany); lišta po celé
+   hraně z vlastní šablony až později (fronta).
+5. Je-li vlastní úchytka větší než čelo, kreslí se celá (tvar se neořezává) a příkaz vrátí upozornění.
+6. Řádek kování = jméno typu (J5 bod 6), sčítá se po typu.
+7. Panel nabídne vlastní typy úchytek, jen když v projektu jsou; volba „na čelo“ v editoru šablon až s PS6.
+8. Přenos skříně s vlastním madlem do jiného projektu dělá PS8 (šablony projektu); KOV do něj nesahá.
+9. Mění se formát dat (nová hodnota `mounts`) a AI cestu přepínač neschová → náhled `nahledy/vlastni-madla`,
+   `SCHEMA_VERSION` +1, bez přepínače `?flags=`.
 
 ## Předávka pro PS2
 
