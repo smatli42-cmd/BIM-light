@@ -12,6 +12,7 @@ import {
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
+import type { AssemblyViewKind } from './assembly-pics.tsx';
 import { EndDragView, Tracker } from './EndDragView.tsx';
 import { TempDimLines } from './shared-temp-dims.tsx';
 import { SetbackTracker, SetbackView, startSetbackDrag, type SetbackDragState } from './setback-drag.tsx';
@@ -22,7 +23,8 @@ export type Drag = EndDragState | SetbackDragState;
 export type SetbackGrip = { x: number; y: number; x0: number; x1: number };
 const GRIP_PT = 9;
 
-/** Úchopy a kóty vybraného dílu ve velkém pohledu (jen v půdorysu, jinak prázdné). */
+/** Úchopy a kóty vybraného dílu ve velkém pohledu (půdorys a čelo; v řezu prázdné). Svislá souřadnice
+ *  plochy je v půdorysu y (dozadu), v čele z (nahoru). */
 export interface Grips {
   readonly grips: readonly SharedEndGrip[];
   readonly gripY: number;
@@ -30,23 +32,31 @@ export interface Grips {
   readonly tdims: TempDims | null;
 }
 
-/** `sel` = vybraný díl v půdorysu (v jiném pohledu null). Kóty se během tahu skryjí. */
-export function stageGrips(s: Session, v: AssemblyView, sel: Id | null, drag: Drag | null): Grips {
+/** `sel` = vybraný díl. Kóty se během tahu skryjí. Zapuštění soklu jen v půdorysu (v čele není vidět). */
+export function stageGrips(
+  s: Session,
+  v: AssemblyView,
+  kind: AssemblyViewKind,
+  sel: Id | null,
+  drag: Drag | null,
+): Grips {
+  const id = kind === 'section' ? null : sel;
+  const plan = kind === 'plan';
   return {
-    grips: sel ? sharedEndGrips(s.model, sel) : [],
-    gripY: midY(v, sel),
-    setback: sel ? setbackGrip(v, s, sel) : null,
-    tdims: drag ? null : tempDims(s, v, sel),
+    grips: id ? sharedEndGrips(s.model, id) : [],
+    gripY: midY(v, id, plan),
+    setback: id && plan ? setbackGrip(v, s, id) : null,
+    tdims: drag ? null : tempDims(s, v, id, plan),
   };
 }
 
-export const midY = (v: AssemblyView, id: Id | null) => {
+export const midY = (v: AssemblyView, id: Id | null, plan = true) => {
   // Úchop leží na desce dílu (u soklu na čelní desce, maketa s3), ne uprostřed jeho obálky.
   const q = v.pieces.find((x) => x.id === id);
   if (!q) return 0;
   // Nejdelší deska po ose (u soklu čelní, ne boční vratky).
   const b = q.boards.reduce<AxisBox>((w, x) => (x.x1 - x.x0 > w.x1 - w.x0 ? x : w), q.boards[0] ?? q.box);
-  return (b.y0 + b.y1) / 2;
+  return plan ? (b.y0 + b.y1) / 2 : (b.z0 + b.z1) / 2;
 };
 
 /** Úchop zapuštění vybraného soklu: střed čela soklu, rozsah čela podle nejdelší desky (čelní). */
@@ -78,12 +88,15 @@ export function gripDrag(c: {
 
 export type TempDims = { dims: ReturnType<typeof sharedTempDims>; box: AxisBox };
 
-/** Dočasné kóty vybraného společného dílu v půdorysu (mimo tah). */
-export function tempDims(s: Session, v: AssemblyView, sel: Id | null): TempDims | null {
+/** Dočasné kóty vybraného společného dílu (mimo tah). `box` je v souřadnicích plochy: kóty po ose leží
+ *  nad `box.y1` – v půdorysu za zády celé sestavy, v čele nad horní hranou dílu. */
+export function tempDims(s: Session, v: AssemblyView, sel: Id | null, plan = true): TempDims | null {
   const q = sel ? v.pieces.find((x) => x.id === sel) : null;
-  const dims = q ? sharedTempDims(s.model, q.id) : [];
-  // Obálka dílu, ale zadní líc celé sestavy – kóty po ose jdou za její záda.
-  return q && dims.length ? { dims, box: { ...q.box, y1: v.box?.y1 ?? q.box.y1 } } : null;
+  const all = q ? sharedTempDims(s.model, q.id) : [];
+  const dims = plan ? all : all.filter((d) => d.dir === 'x');
+  if (!q || !dims.length) return null;
+  const b = q.box;
+  return { dims, box: plan ? { ...b, y1: v.box?.y1 ?? b.y1 } : { ...b, y0: b.z0, y1: b.z1 } };
 }
 
 /** Okénko k běžícímu tahu (konec dílu, nebo zapuštění soklu). */

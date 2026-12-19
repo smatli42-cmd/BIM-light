@@ -125,7 +125,7 @@ export function AssemblyStage(p: { s: Session; a: FurnitureAssembly; kind: Assem
   const zoom = useStageZoom(ref.current, scale, kind);
   const fit = box && fitPlace(v, kind, cut, box.w, box.h, true);
   const at = fit && zoomed(fit, zoom);
-  const g = stageGrips(s, v, kind === 'plan' ? sel : null, drag);
+  const g = stageGrips(s, v, kind, sel, drag);
   const toMm = (e: MouseEvent) => mmAt(ref.current, at, scale, e);
   const pieceAt = (m: Mm | null) => m && hit(v, kind, cut, m.x, m.y);
   useDragEvents(s, drag, toMm, () => setDrag(null));

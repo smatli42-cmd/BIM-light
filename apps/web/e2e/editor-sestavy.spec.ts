@@ -169,6 +169,33 @@ test(`${T} + připomínka (kóta dílu): klik na číslo dočasné kóty, nová 
   await expect.poll(async () => (await shared()).params?.overhang).toBe(0);
 });
 
+test(`${T} + připomínka 2 (kóta dílu): přidaný díl má dočasné kóty a úchopy i v pohledu zepředu`, async ({
+  page,
+}) => {
+  const { mark } = await open(page);
+  await page.evaluate(() => {
+    const a = Object.values(window.__bim!.model().furnitureAssemblies)[0]!;
+    window.__bim!.run('assembly.addSharedPart', { assemblyId: a.id, kind: 'topCover', row: 'lower' });
+  });
+  await page.getByTestId(`asm-row-${mark}.S4`).click();
+  await expect(page.getByTestId('asm-stage-front')).toBeVisible();
+  await expect(page.getByTestId('asm-grip-start')).toBeVisible();
+  const start = page.getByTestId('asm-tdim-start');
+  const before = Number(await start.textContent()); // 600: začátek leží na hraně 0, kóta k další hraně
+  await start.click();
+  await page.getByTestId('asm-tdim-in-start').fill(String(before + 100));
+  await page.getByTestId('asm-tdim-in-start').press('Enter');
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const cs = Object.values(window.__bim!.model().cabinets!);
+        return cs.find((c) => c.mark.endsWith('.S4'))?.shared?.startOffset;
+      }),
+    )
+    .toBe(100); // + = díl delší (začátek vyjede o 100 před hranu 0)
+  await expect(page.getByTestId('asm-tdim-setback')).toHaveCount(0);
+});
+
 test(`${T} + připomínka (zoom): kolečko v okně editoru přiblíží, prostřední tlačítko posune`, async ({
   page,
 }) => {
