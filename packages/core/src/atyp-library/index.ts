@@ -1,5 +1,6 @@
 // Knihovna Moje atypy (A5b) – veřejné rozhraní jádra pro web a most k AI.
 export {
+  entryObject as atypEntryObject,
   parseAtypEntry,
   parseAtypLibrary,
   peekAtypEntry,
@@ -10,7 +11,7 @@ export type { AtypEntryLoad, AtypLibraryLoad } from './file.ts';
 export { assemblyPackage, atypKindOf, atypPackage } from './pack.ts';
 export { AtypLibraryStore, atypLibraryFileName } from './store.ts';
 export type { AtypImportResult, SaveAtypInput, StoredAtypEntry } from './store.ts';
-export { entryOutlines, entryPieces, summarizeAtypEntry } from './summary.ts';
+export { entryOutlines, entryPieces, placedOutlines, summarizeAtypEntry } from './summary.ts';
 export {
   ATYP_ENTRY_FORMAT,
   ATYP_FILE_EXTENSION,

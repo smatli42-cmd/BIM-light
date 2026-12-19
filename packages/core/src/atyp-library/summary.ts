@@ -56,3 +56,23 @@ export function summarizeAtypEntry(e: AtypEntry): AtypEntrySummary {
   const pieces = entryPieces(e);
   return { ...meta, size: sizeOf(pieces), pieces: pieces.length, appliances: appliancesOf(pkg) };
 }
+
+/**
+ * Obrysy položky po vložení (náhled nástroje Moje atypy): atyp levým předním rohem v `point` natočený o `rotation`
+ * (jako příkaz atypLibrary.place), sestava středem balíčku v `point` otočená kolem něj.
+ */
+export function placedOutlines(e: AtypEntry, w: { point: Vec2; rotation: number }): Vec2[][] {
+  const first = entryPieces(e)[0];
+  if (e.kind !== 'assembly' && first) {
+    const c = { ...first, position: w.point, angle: w.rotation };
+    return [boxOutline(cabinetFrame(NO_STOREYS, c), cabinetBox(c))];
+  }
+  const a = (w.rotation * Math.PI) / 180;
+  const [cos, sin] = [Math.cos(a), Math.sin(a)];
+  const b = e.package.base;
+  const at = (p: Vec2) => {
+    const [x, y] = [p.x - b.x, p.y - b.y];
+    return { x: w.point.x + x * cos - y * sin, y: w.point.y + x * sin + y * cos };
+  };
+  return entryOutlines(e).map((o) => o.map(at));
+}
