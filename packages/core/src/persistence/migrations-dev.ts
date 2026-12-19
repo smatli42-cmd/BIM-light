@@ -86,4 +86,6 @@ export const DEV_STEPS: Migrations = {
   }),
   // 136 → 137 (bez převodu): spoje pracovní desky v rohu a v T – `Worktop.junctions?` (E4f / 2).
   136: (data) => data,
+  // 137 → 138 (bez převodu): knihovna nábytku A5b-1 – volitelný odkaz `library` u skříně a sestavy.
+  137: (data) => data,
 };
