@@ -1,5 +1,5 @@
 // Odkaz na obrys listu (navrh-pdf-podklad 5, PM3): místo opisování bodů pošle AI v argumentech příkazu
-// { "$sheet": { sheet, region, outline | at, frame?, layers?, hidden? } } a most ho před spuštěním nahradí obrysem
+// { "$sheet": { sheet, region, outline | at, frame?, layers?, hidden?, outer? } } a most ho před spuštěním nahradí obrysem
 // { points, bulges, holes } ve skutečných mm. Rámec bez měřítka bere měřítko oblasti, bez origin levý dolní
 // roh obrysu (obrys začne v [0; 0] – dílec zůstane na místě). Chybný odkaz = chyba, příkaz se nespustí.
 import {
@@ -105,7 +105,11 @@ function resolveOne(sheets: Sheets, raw: unknown, path: string) {
     );
   const layers = Array.isArray(ref['layers']) ? (ref['layers'] as string[]) : undefined;
   const where = region ? `oblast ${region.id}` : 'list';
-  const o = pickOutline(outlinesOf(s, region, layers, ref['hidden'] === true), ref, where);
+  const o = pickOutline(
+    outlinesOf(s, region, layers, ref['hidden'] === true, ref['outer'] === true),
+    ref,
+    where,
+  );
   const scale = region ? (s.dims.find((d) => d.region === region.id)?.scale ?? null) : null;
   const frame = frameOf(ref, scale, o);
   const contour = outlineContour(o, frame);

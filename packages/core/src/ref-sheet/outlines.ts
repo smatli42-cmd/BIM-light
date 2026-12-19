@@ -10,6 +10,7 @@ import { REF_TOL } from './clean.ts';
 import { layerRole, type RefLayerRole } from './layers.ts';
 import { outlineLayers } from './outline-layers.ts';
 import { itemEdges, splitEdges } from './outline-edges.ts';
+import { envelopeOf } from './outline-envelope.ts';
 import { findCycles, ringArea, type RefCycle, type RefRing } from './outline-faces.ts';
 import { regionHas, type RefRegion } from './regions.ts';
 import type { RefItem, RefRect, RefSheet } from './types.ts';
@@ -36,6 +37,9 @@ export interface RefOutlineOptions {
   readonly layers?: readonly string[];
   /** Přidat obrysy z čárkovaných čar (skryté díly) za ostatní, s příznakem hidden. */
   readonly hidden?: boolean;
+  /** Jen vnější hranice souvislých skupin čar (deska se zuby lamel a židlí jako jeden obrys); skupina
+   *  uvnitř jiné je otvor (fronta-nalezu-2 PK-4). */
+  readonly outer?: boolean;
   /** Tolerance styků v mm papíru (výchozí jako čištění). */
   readonly tol?: number;
 }
@@ -163,23 +167,24 @@ export function findOutlines(
 ): RefOutline[] {
   const tol = opt.tol ?? REF_TOL;
   const layers = outlineLayers(sheet, region, opt.layers).used;
-  const solid = facesOf(outlineItems(sheet, region, layers), tol);
-  const hidden = opt.hidden ? facesOf(outlineItems(sheet, region, layers, true), tol) : [];
+  const outer = opt.outer === true;
+  const solid = facesOf(outlineItems(sheet, region, layers), tol, outer);
+  const hidden = opt.hidden ? facesOf(outlineItems(sheet, region, layers, true), tol, outer) : [];
   return [...solid, ...hidden.map((o) => ({ ...o, hidden: true as const }))].map((o, i) => ({
     ...o,
     id: i + 1,
   }));
 }
 
-/** Plochy z položek, největší první (id doplní volající). */
-function facesOf(items: readonly RefItem[], tol: number): Omit<RefOutline, 'id'>[] {
+/** Plochy z položek (outer = obálky skupin), největší první (id doplní volající). */
+function facesOf(items: readonly RefItem[], tol: number, outer: boolean): Omit<RefOutline, 'id'>[] {
   const edges = splitEdges(items.flatMap(itemEdges), tol);
   const cycles = findCycles(edges, tol);
-  const faces = cycles.filter((c) => c.area > tol * tol);
-  const holes = holesOf(
-    faces,
-    cycles.filter((c) => c.area < -tol * tol),
-  );
+  const outers = cycles.filter((c) => c.area < -tol * tol);
+  const all = outer ? outers.map((c) => envelopeOf(c, tol)) : cycles.filter((c) => c.area > tol * tol);
+  const holes = holesOf(all, outers);
+  const inner = new Set([...holes.values()].flat());
+  const faces = outer ? all.filter((_, i) => !inner.has((outers[i] as RefCycle).ring)) : all;
   return [...faces]
     .sort((a, b) => b.area - a.area)
     .map((f) => {

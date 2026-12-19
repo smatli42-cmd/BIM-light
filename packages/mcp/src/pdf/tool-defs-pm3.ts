@@ -9,11 +9,12 @@ export const PM3_TOOLS: readonly ToolDescription[] = [
       'Uzavřené obrysy oblasti listu složené z čar kresby (i přes T-styky a dvojité čáry; bez kót, popisů, šraf, ' +
       'os, elektra, razítka a čárkovaných čar – layers to přepíše; má-li oblast hladinu nábytku, jen z ní, ' +
       'layers v odpovědi = used / others). hidden: true přidá obrysy z čárkovaných čar (skryté díly, např. ' +
-      'skříňky pod deskou) za ostatní s příznakem hidden. Obrysy jsou číslované 1…n od největšího ' +
+      'skříňky pod deskou) za ostatní s příznakem hidden. outer: true = jen vnější obálka každé souvislé skupiny ' +
+      'čar (deska se zuby lamel a přiraženou židlí jako jeden obrys, skupina uvnitř je otvor). Obrysy jsou číslované 1…n od největšího ' +
       '(total = počet); obrys = points, bulges (vyboulení úseku, 0 = úsečka), arcs (střed c, poloměr r, ' +
       'úhel sweep), holes (otvory), src = id položek pro pdf_render highlight. at = obrys pod bodem (mm papíru), ' +
       'id = jeden obrys, frame = ve skutečných mm. Obrys rovnou předej příkazu odkazem ' +
-      '{"$sheet": {sheet, region, outline | at, frame?}} místo opisování bodů (např. cabinet.setBoardOutline ' +
+      '{"$sheet": {sheet, region, outline | at, frame?, outer?}} místo opisování bodů (např. cabinet.setBoardOutline ' +
       'contour) – příkaz vrátí resolved; frame bez origin = počátek v levém dolním rohu obrysu.',
     inputSchema: {
       type: 'object',
@@ -24,6 +25,7 @@ export const PM3_TOOLS: readonly ToolDescription[] = [
         id: { type: 'integer', minimum: 1, description: 'číslo obrysu v oblasti' },
         layers: STR_LIST('jen tyto hladiny (výchozí hladina nábytku, jinak hladiny kresby)'),
         hidden: { type: 'boolean', description: 'přidat skryté díly z čárkovaných čar (false)' },
+        outer: { type: 'boolean', description: 'jen vnější obálky souvislých skupin čar (false)' },
         frame: FRAME,
         limit: { type: 'integer', minimum: 1, maximum: 200, description: 'nejvýš obrysů (50)' },
       },

@@ -1,7 +1,7 @@
 // pdf_outlines (navrh-pdf-podklad 5, PM3): uzavřené obrysy oblasti listu složené z čar kresby (jádro
 // findOutlines), číslované 1…n od největšího. at = obrys pod bodem, id = jeden obrys; frame = ve skutečných mm.
 // Obrysy oblasti se počítají jednou a drží u otevřeného listu. layers = použité / vynechané hladiny (PM5-5),
-// hidden = i čárkované skryté díly (PM5-6).
+// hidden = i čárkované skryté díly (PM5-6), outer = jen vnější obálky skupin čar (fronta-nalezu-2 PK-4).
 import {
   findOutlines,
   frameError,
@@ -25,11 +25,12 @@ export function outlinesOf(
   region: RefRegion | undefined,
   layers?: readonly string[],
   hidden = false,
+  outer = false,
 ) {
-  const key = JSON.stringify([region?.id ?? null, layers ?? null, hidden]);
+  const key = JSON.stringify([region?.id ?? null, layers ?? null, hidden, outer]);
   let list = s.outlines.get(key);
   if (!list) {
-    list = findOutlines(s.sheet, region ?? null, { ...(layers ? { layers } : {}), hidden });
+    list = findOutlines(s.sheet, region ?? null, { ...(layers ? { layers } : {}), hidden, outer });
     s.outlines.set(key, list);
   }
   return list;
@@ -73,7 +74,7 @@ export function outlinesTool(s: OpenSheet, args: Record<string, unknown>): McpRe
   const region = regionArg(s, args);
   const frame = frameArg(args);
   const layers = Array.isArray(args['layers']) ? (args['layers'] as string[]) : undefined;
-  const list = outlinesOf(s, region, layers, args['hidden'] === true);
+  const list = outlinesOf(s, region, layers, args['hidden'] === true, args['outer'] === true);
   const used = outlineLayers(s.sheet, region ?? null, layers);
   const where = region ? `oblast ${region.id}` : 'list';
   const outlines = pick(list, args, where).map((o) => outlineOut(o, frame));
