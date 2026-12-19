@@ -29,6 +29,7 @@ const boxOf = (s: PartSolid): ItemBox => ({
   dy: s.dy,
   dz: s.dz,
   role: s.role,
+  ...(s.name && { name: s.name }),
   ...(s.pieces && { pieces: s.pieces }),
 });
 

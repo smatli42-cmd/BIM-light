@@ -108,7 +108,7 @@ export const cabinetAddBoard = defineCommand<NewBoard>({
   description:
     'Přidá do skříně cabinetId nový dílec (deska s rolí): natočení, roh x / y / z v lokální soustavě skříně ' +
     '(x po šířce zleva, y do hloubky od čela, z od spodku), rozměry length / width a tloušťka (výchozí ' +
-    'tloušťka role). Tak vznikne i nepravidelná konstrukce (příčka, police navíc, dolištování). Nový dílec je v cabinet.list poslední.',
+    'tloušťka role). Tak vznikne i nepravidelná konstrukce (příčka, police navíc, dolištování). Vrátí id nového dílce (created).',
   group: GROUP,
   params: S.object({ cabinetId: S.id, ...BOARD_FIELDS }, [
     'cabinetId',
@@ -150,7 +150,8 @@ export const cabinetAddBoard = defineCommand<NewBoard>({
       ...(p.materialId !== undefined ? { materialId: p.materialId } : {}),
       ...(p.hinge ? { hinge: p.hinge } : {}),
     };
-    return { model: putCabinet(got.model, { ...c, boards: [...c.boards, board] }) };
+    // Id nového dílce vrací jako created (fronta-nalezu-2 PK-10), ať na něj AI může navázat.
+    return { model: putCabinet(got.model, { ...c, boards: [...c.boards, board] }), created: [id] };
   },
 });
 

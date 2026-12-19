@@ -165,6 +165,8 @@ export interface ItemBox {
   readonly dz: number;
   /** Role materiálu šablony. */
   readonly role: string;
+  /** Jméno dílu vlastní šablony (PK-10: díly v pdf_compare podle šablony). */
+  readonly name?: string;
   /** Válec vepsaný do kvádru (průměr dx, J3: krytka průchodky); chybí = kvádr. */
   readonly round?: boolean;
   /**

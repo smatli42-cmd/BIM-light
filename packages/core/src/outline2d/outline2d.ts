@@ -1,7 +1,8 @@
 // Obrysy dílů v pohledu (navrh-pdf-podklad 6.2, PM4; dotaz element.outline2d): každé konvexní těleso dílu
 // se promítne do roviny pohledu (konvexní obal promítnutých vrcholů), kusy dílu se sjednotí (union.ts).
 // Pohledy v soustavě prvního prvku: plan = (x, y), front = (x, z) od čela, back = (−x, z), left = (−y, z),
-// right = (y, z); z od spodku prvku. Díl celý zakrytý bližším dílem je `hidden` (bok pod deskou v půdorysu).
+// right = (y, z); z od spodku prvku. Soustava světa (axes world, PK-2): osy x, y podlaží, z od spodku prvního
+// prvku – výchozí pro půdorys, výkres i model jsou pak ve stejných souřadnicích (frame.at). Díl celý zakrytý bližším dílem je `hidden` (bok pod deskou v půdorysu).
 import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/vec.ts';
 import type { Model } from '../model/types.ts';
@@ -11,6 +12,8 @@ import { visiblePart, type VisiblePart } from './visible.ts';
 
 export const OUTLINE_VIEWS = ['plan', 'front', 'back', 'left', 'right'] as const;
 export type OutlineView = (typeof OUTLINE_VIEWS)[number];
+export const OUTLINE_AXES = ['world', 'element'] as const;
+export type OutlineAxes = (typeof OUTLINE_AXES)[number];
 
 export interface PartOutline {
   readonly elementId: string;
@@ -112,11 +115,19 @@ function withVisibility(p: Raw, all: readonly Raw[]): PartOutline {
   return v ? { ...p, hidden: false, visible: v } : { ...p, hidden: false };
 }
 
-/** Obrysy dílů prvků v pohledu (soustava prvního prvku). */
-export function elementOutlines(m: Model, ids: readonly string[], view: OutlineView) {
+/** Soustava pohledu: prvního prvku, nebo světa (výchozí v půdorysu, fronta-nalezu-2 PK-2). */
+function axesOf(first: ElementAxes, view: OutlineView, mode?: OutlineAxes): [OutlineAxes, ElementAxes] {
+  const m = mode ?? (view === 'plan' ? 'world' : 'element');
+  if (m === 'element') return [m, first];
+  return [m, { origin: { x: 0, y: 0 }, ex: { x: 1, y: 0 }, ey: { x: 0, y: 1 }, z0: first.z0 }];
+}
+
+/** Obrysy dílů prvků v pohledu (soustava světa, nebo prvního prvku). */
+export function elementOutlines(m: Model, ids: readonly string[], view: OutlineView, mode?: OutlineAxes) {
   const els = ids.map((id) => elementParts(m, id));
-  const axes = els[0]?.axes;
-  if (!axes) return { view, elements: [] };
+  const first = els[0]?.axes;
+  if (!first) return { view, axes: mode ?? 'element', elements: [] };
+  const [used, axes] = axesOf(first, view, mode);
   const raw = els.map((e) => ({
     e,
     parts: e.parts.flatMap((p) => partOutline(axes, view, e.elementId, p) ?? []),
@@ -124,6 +135,7 @@ export function elementOutlines(m: Model, ids: readonly string[], view: OutlineV
   const all = raw.flatMap((r) => r.parts);
   return {
     view,
+    axes: used,
     elements: raw.map(({ e, parts }) => ({
       elementId: e.elementId,
       kind: e.kind,

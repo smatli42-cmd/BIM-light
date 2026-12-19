@@ -1,7 +1,11 @@
 // Díly prvku pro obrysy pohledů (navrh-pdf-podklad 6.2, PM4): tatáž tělesa jako 3D a kresba (cabinetSolids,
 // itemSolids, worktopSolids) seskupená po dílech, s lokální soustavou prvku (osa x po čele doprava, osa y
 // dozadu, z od spodku prvku). Umí skříň (i atyp a stůl), předmět a pracovní desku – ostatní druhy hlásí chybu.
+import { BENT_PREFIX } from '../cabinet/bent-board.ts';
+import { PROFILE_PART_PREFIX } from '../cabinet/profile-part.ts';
+import { SLAT_PREFIX } from '../cabinet/slat-clad.ts';
 import { cabinetSolids } from '../cabinet/solids.ts';
+import type { Cabinet } from '../cabinet/types.ts';
 import { cabinetFrame } from '../cabinet/frame.ts';
 import { fail } from '../commands/types.ts';
 import type { Vec3 } from '../covering/frame.ts';
@@ -46,14 +50,40 @@ function group(solids: readonly Solid[], name: (id: string) => string): ElementP
   return [...by].map(([partId, faces]) => ({ partId, name: name(partId), faces }));
 }
 
+type Named = readonly { readonly id: string; readonly name: string }[] | undefined;
+
+/**
+ * Jména dílů skříně (fronta-nalezu-2 PK-10): dílec podle desky, kusy ohýbané desky, lamely a profilového
+ * dílce podle jeho záznamu – víc kusů s pořadím („lamely 3“), podkladová plsť „… – podklad“.
+ */
+function cabinetNames(c: Cabinet, ids: readonly string[]): Map<string, string> {
+  const names = new Map(c.boards.map((b) => [b.id, b.name]));
+  const recs: [string, Named][] = [
+    [BENT_PREFIX, c.bentBoards],
+    [SLAT_PREFIX, c.slatClads],
+    [PROFILE_PART_PREFIX, c.profileParts],
+  ];
+  for (const [pre, list] of recs)
+    for (const r of list ?? []) {
+      const mine = ids.filter((id) => id.startsWith(`${pre}${r.id}:`));
+      const pieces = mine.filter((id) => !id.endsWith(':felt'));
+      for (const id of mine) {
+        const k = pieces.indexOf(id);
+        names.set(id, k < 0 ? `${r.name} – podklad` : pieces.length > 1 ? `${r.name} ${k + 1}` : r.name);
+      }
+    }
+  return names;
+}
+
 function cabinetParts(
   m: Model,
   it: Extract<ModelItem, { kind: 'cabinet' }>,
 ): Omit<ElementParts, 'elementId'> {
   const c = it.record;
   const f = cabinetFrame(m, c);
-  const names = new Map(c.boards.map((b) => [b.id, b.name]));
-  const parts = group(cabinetSolids(m, c), (id) => names.get(id) ?? id);
+  const solids = cabinetSolids(m, c);
+  const names = cabinetNames(c, [...new Set(solids.map((s) => s.boardId))]);
+  const parts = group(solids, (id) => names.get(id) ?? id);
   return { kind: 'cabinet', name: c.name, axes: f, parts };
 }
 
@@ -68,7 +98,10 @@ function itemParts(m: Model, it: Extract<ModelItem, { kind: 'item' }>): Omit<Ele
     ey: { x: -f.ey.x, y: -f.ey.y },
     z0: f.z0,
   };
-  const parts = group(itemSolids(m, r), (id) => id.split(':')[0] ?? id);
+  // Jméno dílu ze šablony (PK-10), vestavěná šablona jména nemá – pak role.
+  const boxes = itemShape(m, r)?.boxes ?? [];
+  const name = (id: string) => boxes[Number(id.split(':')[1])]?.name ?? id.split(':')[0] ?? id;
+  const parts = group(itemSolids(m, r), name);
   return { kind: 'item', name: m.itemTypes[r.typeId]?.name ?? 'předmět', axes, parts };
 }
 
