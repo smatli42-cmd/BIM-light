@@ -17,7 +17,7 @@ import { Section } from '../infobox/Section.tsx';
 import { Txt } from '../cabinet/fields.tsx';
 import { Num, Pick } from '../stair/StairFields.tsx';
 
-const RETURNS = [
+export const RETURNS = [
   ['auto', 'U volného konce'],
   ['none', 'Žádné'],
   ['left', 'Vlevo'],
@@ -25,13 +25,19 @@ const RETURNS = [
   ['both', 'Obě strany'],
 ] as const;
 
-const ROWS = [
+export const ROWS = [
   ['lower', 'Spodní řada'],
   ['upper', 'Horní řada'],
   ['all', 'Všechny kusy'],
 ] as const;
 
-/** Volba kusu konce rozsahu: '' = okraj řady (díl se s přidaným kusem prodlouží). */
+/** Volby kusu konce rozsahu: '' = okraj řady (díl se s přidaným kusem prodlouží). */
+export function endItems(s: Session, a: FurnitureAssembly, b: SharedBinding, end: 'from' | 'to') {
+  const marks = memberMarks(s.model, a);
+  const items = rowMembers(s.model, a, b.row).map((c) => [c.id, marks.get(c.id) ?? c.mark] as const);
+  return [['', end === 'from' ? 'První kus řady' : 'Poslední kus řady'] as const, ...items];
+}
+
 function EndPick(p: {
   s: Session;
   a: FurnitureAssembly;
@@ -39,15 +45,12 @@ function EndPick(p: {
   end: 'from' | 'to';
   on: (v: string) => void;
 }) {
-  const marks = memberMarks(p.s.model, p.a);
-  const items = rowMembers(p.s.model, p.a, p.b.row).map((c) => [c.id, marks.get(c.id) ?? c.mark] as const);
-  const edge = p.end === 'from' ? 'První kus řady' : 'Poslední kus řady';
   return (
     <Pick
       label={p.end === 'from' ? 'Od kusu' : 'Do kusu'}
       testid={`shared-${p.end}`}
       value={p.b[p.end] ?? ''}
-      items={[['', edge], ...items]}
+      items={endItems(p.s, p.a, p.b, p.end)}
       on={p.on}
     />
   );

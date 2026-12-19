@@ -4,6 +4,7 @@
 // jen náhled, jediný příkaz assembly.updateSharedPart až po puštění (Rozhodl Code A5d-4, riziko A5c-1). Číslo psané během tahu = odsazení (Tab přepne na délku dílu), Enter potvrdí.
 import { dragSharedEnd, type Id, type SharedEnd, type SharedEndDrag } from '@bim-light/core';
 import { PlaneDrag, type PlaneDragHost } from '../../interaction/plane-drag.ts';
+import { setEndLive } from '../../session/assembly-editor.ts';
 import type { Session } from '../../session/session.ts';
 
 /** Stav tahu, který kreslí velký pohled (náhled, přichycení, okénko s čísly). */
@@ -41,6 +42,8 @@ export function startEndDrag(
       const exact = Number.isFinite(value) ? { field: st.field, value } : undefined;
       const r = dragSharedEnd(s.model, id, end, x0 + d.x, { tol: tolMm, free, ...(exact && { exact }) });
       st.last = r;
+      const ok = r && !r.error;
+      setEndLive(s, ok ? { id, end, offset: Math.round(r.offset), length: Math.round(r.length) } : null);
       if (!r || r.error) return null;
       return { at: { x: r.x, y: at.y }, label: r.snap?.label ?? null };
     },

@@ -1,17 +1,17 @@
 // Panel editoru sestavy podle schválené makety A5d: název sestavy, skupina Kusy a skupina Společné díly (řádek
 // s × = vyjmout / smazat, pod ním + Přidat kus / + Společný díl ▾), pod nimi detail výběru: nic = nápověda, kus =
-// rozměry a „Otevřít kus“, společný díl = jeho vlastnosti (stejná pole jako v info boxu). Vše příkazy assembly.*.
+// rozměry a „Otevřít kus“, společný díl = jeho vlastnosti (SharedDetail, pole po dvou jako v maketě). Vše příkazy assembly.*.
 import { memberMarks, sharedParts, type Cabinet, type FurnitureAssembly, type Id } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
 import { assemblyPick, openAssemblyPiece, setAssemblyPick } from '../../session/assembly-editor.ts';
 import type { Session } from '../../session/session.ts';
 import { AssemblyAddButtons } from '../assembly/AssemblyParts.tsx';
-import { SharedPartInfo } from '../assembly/SharedPartInfo.tsx';
 import { Txt } from '../cabinet/fields.tsx';
 import { Chevron } from '../cabinet-panel/fields.tsx';
 import { groupSummary } from '../cabinet-panel/summary.ts';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
+import { SharedDetail } from './SharedDetail.tsx';
 
 const plural = (n: number, one: string, few: string, many: string) =>
   `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
@@ -106,12 +106,7 @@ function Detail({ s, a, id }: { s: Session; a: FurnitureAssembly; id: Id | null 
         <p>Klik vybere kus nebo společný díl, dvojklik kus otevře v editoru kusu.</p>
       </div>
     );
-  if (c.shared?.assemblyId === a.id)
-    return (
-      <div class="asm-det asm-det-shared" data-testid="asm-detail-shared">
-        <SharedPartInfo s={s} c={c} b={c.shared} />
-      </div>
-    );
+  if (c.shared?.assemblyId === a.id) return <SharedDetail s={s} a={a} c={c} b={c.shared} />;
   return <PieceDetail s={s} c={c} />;
 }
 

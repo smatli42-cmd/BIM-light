@@ -55,7 +55,24 @@ let endDragging = false;
 export function setEndDragging(s: Session, on: boolean): void {
   if (endDragging === on) return;
   endDragging = on;
+  if (!on) live = null;
   s.changed(); // spodní lišta přepne nápovědu i po puštění myši
+}
+
+/** Živé hodnoty tahu konce pro panel (maketa s3: pole Odsazení se mění během tahu, záhlaví ukáže délku). */
+export interface EndLive {
+  readonly id: Id;
+  readonly end: 'start' | 'end';
+  readonly offset: number;
+  readonly length: number;
+}
+let live: EndLive | null = null;
+export const endLive = (): EndLive | null => live;
+/** Překreslí jen při změně zaokrouhlených čísel (riziko A5c-1: tah nesmí přepočítávat sestavu). */
+export function setEndLive(s: Session, v: EndLive | null): void {
+  if (live?.offset === v?.offset && live?.length === v?.length && live?.end === v?.end) return;
+  live = v;
+  s.changed();
 }
 
 /** Nápověda spodní lišty v editoru sestavy podle výběru (stavy s1–s3 makety A5d). */

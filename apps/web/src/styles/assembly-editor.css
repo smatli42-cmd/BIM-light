@@ -182,3 +182,35 @@
 .asm-row > button:first-child b {
   margin-right: 6px;
 }
+/* Vybraný řádek seznamu plně modrý jako v maketě (stav s2, s3). */
+.asm-row.active {
+  outline: none;
+}
+.asm-row.active > button:first-child {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+/* Detail společného dílu (maketa s3): záhlaví s délkou vpravo, pole po dvou / třech; živé pole během tahu. */
+.asm-det-shared {
+  display: grid;
+  gap: 0.5rem;
+  color: var(--ink);
+}
+.asm-det-shared .asm-det-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.asm-det-shared .asm-det-h span {
+  color: var(--muted);
+  font-weight: 400;
+}
+.asm-det-shared .cp-num > span:first-child {
+  color: var(--muted);
+}
+.asm-live .cp-i {
+  border-color: var(--accent);
+  color: var(--accent);
+}
