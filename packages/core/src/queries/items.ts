@@ -6,12 +6,14 @@ import { itemCutouts } from '../cutout/follow.ts';
 import { itemShape } from '../item/frame.ts';
 import { typeSymbol } from '../item/symbol.ts';
 import { sourceKey, templateFor } from '../item/template-for.ts';
-import { TEMPLATES, templateIfcClass } from '../item/templates/index.ts';
+import { typeIfcClass } from '../item/functions.ts';
+import { TEMPLATES } from '../item/templates/index.ts';
 import type { SymbolDetail } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import { defineQuery } from './types.ts';
 
 const matName = (m: Model, id: string | null) => (id ? (m.materials[id]?.name ?? null) : null);
+const ifcOf = (c: string | null, p: string) => (c ? `${c}.${p}` : null);
 
 export const itemTemplates = defineQuery<Record<string, never>, unknown>({
   name: 'item.templates',
@@ -30,8 +32,8 @@ export const itemTemplates = defineQuery<Record<string, never>, unknown>({
       id: t.id,
       name: t.name,
       markPrefix: t.markPrefix,
-      ifc: `${templateIfcClass(t)}.${t.ifcPredefined}`,
-      kind: t.kind ?? 'furniture',
+      ifc: ifcOf(typeIfcClass(t), t.ifcPredefined),
+      function: t.function ?? 'furniture',
       ...(t.appliance && { appliance: t.appliance }),
       params: t.params,
       roles: t.roles.map((r) => ({ key: r.key, label: r.label })),
@@ -63,7 +65,11 @@ export const itemList = defineQuery<{ storeyId?: string; itemId?: string }, unkn
       name: t.name,
       mark: t.mark,
       template: sourceKey(t.source),
-      kind: t.kind,
+      function: t.function,
+
+      ifc: typeIfcClass(t),
+
+      ...(t.electroTypeId && { electroTypeId: t.electroTypeId }),
       params: t.params,
       ...(t.appliance && { appliance: t.appliance }),
       materials: Object.fromEntries(

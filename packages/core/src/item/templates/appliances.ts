@@ -50,7 +50,7 @@ function template(d: Def): ItemTemplate {
     name: d.name,
     markPrefix: d.mark,
     ifcPredefined: d.ifc,
-    kind: 'appliance',
+    function: 'appliance',
     params: [
       { key: 'width', label: 'Šířka', default: w, min: 300, max: 1200, unit: 'mm' },
       { key: 'depth', label: 'Hloubka', default: dp, min: 250, max: 800, unit: 'mm' },

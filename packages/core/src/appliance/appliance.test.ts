@@ -1,6 +1,7 @@
 // Spotřebič jako předmět (STAV-nabytek-spotrebice S1, akceptační list 1–7).
 import { describe, expect, it } from 'vitest';
 import { allFurnitureFacts } from '../furniture/facts.ts';
+import { typeIfcClass } from '../item/functions.ts';
 import { itemSolids } from '../item/solids.ts';
 import { TEMPLATES } from '../item/templates/index.ts';
 import { itemPlanShapes } from '../item/symbol.ts';
@@ -19,9 +20,9 @@ describe(`${N}: spotřebič jako předmět`, () => {
     const [id] = f.run('item.place', { template: 'oven', ...at(f, 0) });
     const it = f.model.items[id!]!;
     const t = f.model.itemTypes[it.typeId]!;
-    expect(it.ifcClass).toBe('IfcElectricAppliance');
+    expect(typeIfcClass(t)).toBe('IfcElectricAppliance');
     expect(it.mark).toBeUndefined();
-    expect(t).toMatchObject({ mark: 'T1', kind: 'appliance', name: 'Trouba vestavná' });
+    expect(t).toMatchObject({ mark: 'T1', function: 'appliance', name: 'Trouba vestavná' });
     expect(t.appliance).toEqual({
       label: 'T',
       niche: { width: { min: 560, max: 568 }, height: { min: 585, max: 595 }, depth: 550 },
@@ -35,7 +36,7 @@ describe(`${N}: spotřebič jako předmět`, () => {
 
   it(`${N} 2: devět šablon spotřebičů – každá má 3D tělesa a půdorysnou značku`, () => {
     const ids = Object.values(TEMPLATES)
-      .filter((t) => t.kind === 'appliance')
+      .filter((t) => t.function === 'appliance')
       .map((t) => t.id);
     expect(ids).toEqual([
       'oven',

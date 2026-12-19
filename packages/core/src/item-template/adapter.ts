@@ -3,7 +3,7 @@
 // půdorys z dílů ve 3 podrobnostech (4.5, PS4 – plan.ts).
 import type { ItemBox, ItemCut, ItemParams, ItemShape } from '../item/types.ts';
 import type { ItemTemplate, ParamSpec } from '../item/templates/spec.ts';
-import { FUNCTION_INFO, type CustomTemplate } from './custom-types.ts';
+import type { CustomTemplate } from './custom-types.ts';
 import { evaluateTemplate, evaluationProblem } from './evaluate-template.ts';
 import type { ParamDef } from './measures.ts';
 import type { PartSolid } from './parts.ts';
@@ -86,7 +86,6 @@ export function customItemTemplate(
   CACHE.set(t, byProfiles);
   const hit = byProfiles.get(profiles);
   if (hit) return hit;
-  const info = FUNCTION_INFO[t.function ?? 'furniture'];
   const mounts = t.mounts?.length ? t.mounts : (['free'] as const);
   const shapes = new Map<string, ItemShape>();
   const out: ItemTemplate = {
@@ -94,8 +93,8 @@ export function customItemTemplate(
     name: t.name,
     markPrefix: t.markPrefix,
     ifcPredefined: t.ifcPredefined ?? 'USERDEFINED',
-    ifcClass: t.ifcClass ?? info.ifc,
-    kind: info.kind,
+    ...(t.ifcClass && { ifcClass: t.ifcClass }),
+    function: t.function ?? 'furniture',
     params: t.params.map(specOf),
     roles: t.roles,
     mounts,

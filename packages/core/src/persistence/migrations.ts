@@ -374,6 +374,9 @@ const STEPS: Migrations = {
   // 132 → 133 (vývojová fáze, bez převodu): úrovně podlaží jako modré značky okna – konce čar úrovní u pohledu
   // `Section.storeyLevelExtents` (nepovinné, chybí = výchozí konce).
   132: (data) => data,
+  // 133 → 134 (vývojová fáze, bez převodu): funkce předmětu jako data (J4) – `ItemType.function` místo `kind`,
+  // `ItemType.ifcClass?` a `electroTypeId?`, kus IFC třídu nenese. Starší typy bez funkce = nábytek.
+  133: (data) => data,
 };
 
 /**

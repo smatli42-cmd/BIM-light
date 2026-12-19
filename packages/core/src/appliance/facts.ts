@@ -48,8 +48,8 @@ const span = (a: number, b: number) => (a === b ? `${r(a)}` : `${r(a)}–${r(b)}
 export const nicheText = (n: ApplianceNiche | undefined) =>
   n ? `${span(n.width.min, n.width.max)} × ${span(n.height.min, n.height.max)} × ${r(n.depth)}` : '';
 
-/** Je předmět spotřebič (druh typu appliance)? */
-export const isAppliance = (m: Model, it: Item) => m.itemTypes?.[it.typeId]?.kind === 'appliance';
+/** Je předmět spotřebič (funkce typu appliance)? */
+export const isAppliance = (m: Model, it: Item) => m.itemTypes?.[it.typeId]?.function === 'appliance';
 
 const center = (pts: readonly Vec2[], at: Vec2): Vec2 =>
   pts.length

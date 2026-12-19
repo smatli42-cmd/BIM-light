@@ -21,7 +21,9 @@ const same = (a: readonly number[], b: readonly number[]) =>
 
 /** Volby vložení: typy spotřebičů s nikou v projektu, pak šablony bez typu v projektu. */
 function choices(s: Session): (readonly [string, string])[] {
-  const types = Object.values(s.model.itemTypes).filter((t) => t.kind === 'appliance' && t.appliance?.niche);
+  const types = Object.values(s.model.itemTypes).filter(
+    (t) => t.function === 'appliance' && t.appliance?.niche,
+  );
   const used = new Set<string>(types.map((t) => sourceKey(t.source)));
   const tpls = ITEM_TEMPLATES.filter((k) => templateOf(k).appliance?.niche && !used.has(k));
   return [

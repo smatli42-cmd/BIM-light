@@ -30,7 +30,7 @@ export const SINK: ItemTemplate = {
   name: 'Dřez / umyvadlo do desky',
   markPrefix: 'DŘ',
   ifcPredefined: 'SINK',
-  kind: 'fixture',
+  function: 'fixture',
   params: [
     { key: 'width', label: 'Šířka', default: 600, min: 300, max: 1200, unit: 'mm' },
     { key: 'depth', label: 'Hloubka', default: 500, min: 300, max: 650, unit: 'mm' },

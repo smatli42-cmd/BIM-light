@@ -11,6 +11,7 @@ const query = <T>(f: Fixture, name: string, p: object): T => {
   if (!r.ok) throw new Error(name);
   return r.data as T;
 };
+import { typeIfcClass } from './functions.ts';
 import { faceOf } from './mount-types.ts';
 import { TEMPLATES } from './templates/index.ts';
 
@@ -42,14 +43,17 @@ function put(f: Fixture, template: string, x: number, y: number, extra: Record<s
 describe(`${N} – šablony a uložení`, () => {
   it(`${N} 1: čtyři šablony doplňků s rozměry z A4 a IFC kování / el. přístroj`, () => {
     const t = TEMPLATES;
-    expect([t.grommet, t.powerBlock, t.deskDrawer, t.cableTray].map((x) => x.kind)).toEqual(
-      Array(4).fill('accessory'),
-    );
+    expect([t.grommet, t.powerBlock, t.deskDrawer, t.cableTray].map((x) => x.function)).toEqual([
+      'hardware',
+      'electrical',
+      'hardware',
+      'hardware',
+    ]);
     expect(t.grommet.build({ diameter: 60 }).cuts?.[0]).toMatchObject({ shape: 'circle', dx: 60 });
     const pb = t.powerBlock.build({ width: 420, depth: 130, height: 100 });
     expect([pb.width, pb.depth, pb.height]).toEqual([420, 130, 100]);
-    expect(t.powerBlock.ifcClass).toBe('IfcOutlet');
-    expect(t.cableTray.ifcClass).toBe('IfcDiscreteAccessory');
+    expect(typeIfcClass(t.powerBlock)).toBe('IfcOutlet');
+    expect(typeIfcClass(t.cableTray)).toBe('IfcDiscreteAccessory');
   });
 
   it(`${N} 2: průchodka a blok bez mount leží na horním líci desky stolu, výřez z modelu`, () => {

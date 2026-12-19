@@ -2,7 +2,8 @@
 // 3.2–3.3, J6). Šablona je položka projektu `model.itemTemplates`; typ předmětu na ni odkazuje
 // `source.custom`. Adaptér (adapter.ts) z ní udělá stejné `ItemTemplate` jako vestavěné šablony.
 import type { Id } from '../ids/index.ts';
-import type { ItemIfcClass, ItemKind } from '../item/types.ts';
+import type { ItemFunction } from '../item/functions.ts';
+import type { ItemIfcClass } from '../item/types.ts';
 import type { ParamDef } from './measures.ts';
 import type { CheckDef, DerivedDef } from './relations.ts';
 
@@ -89,28 +90,7 @@ export interface PartDef {
   readonly mirror?: 'x' | 'y';
 }
 
-/** Funkce předmětu (navrh-jednotny-predmet 3.3): 6 hodnot. */
-export const ITEM_FUNCTIONS = [
-  'furniture',
-  'appliance',
-  'electrical',
-  'fixture',
-  'hardware',
-  'accessory',
-] as const;
-export type ItemFunction = (typeof ITEM_FUNCTIONS)[number];
-
-/** Funkce → druh předmětu (ItemKind) a výchozí IFC třída; typ ji smí upřesnit `ifcClass`. */
-export const FUNCTION_INFO: Readonly<
-  Record<ItemFunction, { readonly label: string; readonly kind: ItemKind; readonly ifc: ItemIfcClass }>
-> = {
-  furniture: { label: 'nábytek', kind: 'furniture', ifc: 'IfcFurniture' },
-  appliance: { label: 'spotřebič', kind: 'appliance', ifc: 'IfcElectricAppliance' },
-  electrical: { label: 'el. přístroj', kind: 'accessory', ifc: 'IfcOutlet' },
-  fixture: { label: 'zařizovací předmět', kind: 'fixture', ifc: 'IfcFurniture' },
-  hardware: { label: 'kování', kind: 'accessory', ifc: 'IfcDiscreteAccessory' },
-  accessory: { label: 'doplněk', kind: 'accessory', ifc: 'IfcFurniture' },
-};
+export { ITEM_FUNCTIONS, type ItemFunction } from '../item/functions.ts';
 
 /**
  * Povolená uložení kusu (navrh-jednotny-predmet 3.2); `slot` = v přihrádce skříně; `front` = úchytka čela

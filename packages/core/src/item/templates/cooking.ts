@@ -45,7 +45,7 @@ export const HOB: ItemTemplate = {
   name: 'Varná deska',
   markPrefix: 'VD',
   ifcPredefined: 'ELECTRICCOOKER',
-  kind: 'appliance',
+  function: 'appliance',
   params: [
     { key: 'width', label: 'Šířka', default: 590, min: 280, max: 1000, unit: 'mm' },
     { key: 'depth', label: 'Hloubka', default: 520, min: 400, max: 600, unit: 'mm' },
@@ -91,7 +91,7 @@ export const HOOD: ItemTemplate = {
   name: 'Digestoř',
   markPrefix: 'DG',
   ifcPredefined: 'USERDEFINED',
-  kind: 'appliance',
+  function: 'appliance',
   elevation: 1500,
   params: [
     { key: 'width', label: 'Šířka', default: 600, min: 400, max: 1200, unit: 'mm' },

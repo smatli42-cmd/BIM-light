@@ -148,7 +148,7 @@ function OneItem({ s, it }: { s: Session; it: Item }) {
   const t = typeTemplate(s.model, type);
   const update: Update = (p) => s.run('item.update', { itemId: it.id, ...p });
   // Spotřebič (S1, S2): vlastní údaje místo označení N01.
-  const appliance = type.kind === 'appliance';
+  const appliance = type.function === 'appliance';
   return (
     <div data-testid="item-info">
       {appliance ? (

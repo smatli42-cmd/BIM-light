@@ -73,7 +73,7 @@ export const applianceSetType = defineCommand<{
   ),
   run(model, { typeId, niche, ...p }) {
     const t = itemTypeOf(model, typeId);
-    if (t.kind !== 'appliance' || !t.appliance) fail('invalid-params', `Typ ${t.mark} není spotřebič`);
+    if (t.function !== 'appliance' || !t.appliance) fail('invalid-params', `Typ ${t.mark} není spotřebič`);
     const base: ApplianceSpec = t.appliance;
     const { niche: _n, ...rest } = base;
     const next: ApplianceSpec = {
@@ -91,7 +91,7 @@ export const applianceSetType = defineCommand<{
 
 /** Šablony spotřebičů v pořadí knihovny. */
 export const APPLIANCE_TEMPLATES = (Object.keys(TEMPLATES) as ItemTemplateId[]).filter(
-  (k) => TEMPLATES[k].kind === 'appliance',
+  (k) => TEMPLATES[k].function === 'appliance',
 );
 
 export const applianceLibrary = defineCommand<Record<string, never>>({

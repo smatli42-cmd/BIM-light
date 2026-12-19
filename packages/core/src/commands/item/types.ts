@@ -2,6 +2,7 @@
 // podle role a označení. Změna rozměru kusu typ nemění (rozhodnutí uživatele 2026-12-12 „Ano, u kusu“).
 import { handleTypeIds } from '../../cabinet/handle-type.ts';
 import type { Id } from '../../ids/index.ts';
+import { typeFunctionFields } from '../../item/functions.ts';
 import { sourceKey, sourceOf, templateFor, typeTemplate } from '../../item/template-for.ts';
 import type { ItemParams, ItemType } from '../../item/types.ts';
 import type { Model } from '../../model/types.ts';
@@ -43,7 +44,7 @@ export function newItemType(
     id: ctx.newId(),
     name: o.name?.trim() || t.name,
     mark: o.mark !== undefined ? checkedMark(m, o.mark) : nextMark(m, t),
-    kind: t.kind ?? 'furniture',
+    ...typeFunctionFields(t),
     source,
     params,
     materials,

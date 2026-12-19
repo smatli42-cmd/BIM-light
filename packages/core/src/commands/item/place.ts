@@ -25,7 +25,7 @@ import {
 } from './shared.ts';
 import { faceMountFor, MOUNT_SCHEMA, withMount, type MountParam } from './mount.ts';
 import { newItemType } from './types.ts';
-import { templateIfcClass } from '../../item/templates/index.ts';
+import { typeFunction } from '../../item/functions.ts';
 import { sourceKey, sourceOf, typeTemplate } from '../../item/template-for.ts';
 
 interface PlaceParams {
@@ -110,14 +110,13 @@ export const itemPlace = defineCommand<PlaceParams>({
     storeyOf(model, storeyId);
     const it: Item = {
       id: ctx.newId(),
-      ifcClass: templateIfcClass(typeTemplate(r.model, r.type)),
       category: 'furniture',
       discipline: 'architecture',
       status: p.status ?? 'new',
       variant: ctx.variant,
       typeId: r.type.id,
       storeyId,
-      ...(r.type.kind === 'furniture' && { mark: nextFurnitureMark(r.model, 'item') }),
+      ...(typeFunction(r.type) === 'furniture' && { mark: nextFurnitureMark(r.model, 'item') }),
       point: { x: point.x, y: point.y },
       rotation: p.rotation ?? 0,
       mirrored: p.mirrored ?? false,

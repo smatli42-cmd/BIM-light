@@ -1,9 +1,11 @@
 // Předmět – volný nábytek (návrh docs/navrh-volny-nabytek.md, etapa P1): jeden kus v půdorysu (bod, natočení,
 // zrcadlení, podlaží). Rozměry a parametry jsou u kusu (rozhodnutí uživatele 2026-12-12 „Ano, u kusu“, jako
 // Archicad); typ předmětu dává výchozí parametry nových kusů a materiály podle role. Tvar bere ze šablony
-// (parametry → 3D tělesa + 2D značky); `kind` a `source` nechávají místo pro doplňky (I2) a zařizovací
+// (parametry → 3D tělesa + 2D značky); funkce typu (`function`, J4: tabulka
+// item/functions.ts) určuje IFC třídu, výkaz a značku elektro; `source` drží šablonu doplňků (I2) a zařizovacích
 // předměty (I3) se symbolem.
 import type { ApplianceSpec } from '../appliance/types.ts';
+import type { ItemFunction } from './functions.ts';
 import type { ItemMount } from './mount-types.ts';
 import type { GraphicEffect } from '../style/types.ts';
 import type { Id } from '../ids/index.ts';
@@ -18,10 +20,8 @@ export type ItemIfcClass =
   | 'IfcSpaceHeater'
   | 'IfcCommunicationsAppliance'
   | 'IfcDiscreteAccessory'
-  | 'IfcOutlet';
-
-/** Druh předmětu: nábytek, doplněk (I2), zařizovací předmět (I3), vestavný spotřebič (S1). */
-export type ItemKind = 'furniture' | 'accessory' | 'fixture' | 'appliance';
+  | 'IfcOutlet'
+  | 'IfcSanitaryTerminal';
 
 /** Šablony etap P1 a P2 (návrh volného nábytku 4.3). */
 export const ITEM_TEMPLATES = [
@@ -71,7 +71,12 @@ export interface ItemType {
   readonly name: string;
   /** Označení do výkazu a popisky (Ž1, S1…). */
   readonly mark: string;
-  readonly kind: ItemKind;
+  /** Funkce (navrh-jednotny-predmet 3.3, J4): IFC třída, výkaz a kresba z tabulky `item/functions.ts`. */
+  readonly function: ItemFunction;
+  /** Upřesnění IFC třídy funkce (radiátor IfcSpaceHeater); chybí = výchozí třída funkce. */
+  readonly ifcClass?: ItemIfcClass;
+  /** El. přístroj: typ z elektro knihovny projektu – značka ČSN ve stylu Elektro a řádek legendy (J4). */
+  readonly electroTypeId?: Id;
   readonly source: ItemSource;
   readonly params: ItemParams;
   /** Role materiálu šablony → materiál projektu (null = bez materiálu). */
@@ -92,8 +97,6 @@ export interface CustomSymbol {
 /** Předmět – jeden kus. */
 export interface Item {
   readonly id: Id;
-  /** IFC třída: nábytek a zařizovací předmět IfcFurniture, spotřebič IfcElectricAppliance, jinak podle šablony. */
-  readonly ifcClass: ItemIfcClass;
   readonly category: 'furniture';
   readonly discipline: string;
   readonly status: Status;

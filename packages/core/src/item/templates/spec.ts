@@ -1,11 +1,11 @@
 // Popis šablony předmětu (návrh volného nábytku 4.1): parametry s rozsahem a výchozí hodnotou (pro UI i AI,
 // základ 15), role materiálů, IFC a funkce „parametry → tvar“. Pomocné tvary značek v mm skutečné velikosti.
 import type { ApplianceSpec } from '../../appliance/types.ts';
+import type { ItemFunction } from '../functions.ts';
 import type { ItemMountKind } from '../../item-template/custom-types.ts';
 import type {
   ItemBox,
   ItemIfcClass,
-  ItemKind,
   SymbolLine,
   SymbolLineRole,
   ItemParams,
@@ -32,14 +32,14 @@ export interface ItemTemplate {
   /** Předpona označení typu (Ž → Ž1). */
   readonly markPrefix: string;
   readonly ifcPredefined: string;
-  /** Vlastní IFC třída; chybí = spotřebič IfcElectricAppliance, jinak IfcFurniture. */
+  /** Upřesnění IFC třídy funkce (radiátor IfcSpaceHeater); chybí = výchozí třída funkce (item/functions.ts). */
   readonly ifcClass?: ItemIfcClass;
   readonly params: readonly ParamSpec[];
   /** Role materiálu; `material` = klíč knihovny materiálů pro nový typ (bez = bez materiálu, barva role). */
   readonly roles: readonly { readonly key: string; readonly label: string; readonly material?: string }[];
   /** Česká chyba vzájemně nesouhlasících parametrů; null = v pořádku. */
-  /** Druh předmětu nového typu; chybí = nábytek. */
-  readonly kind?: ItemKind;
+  /** Funkce nového typu (J4); chybí = nábytek. */
+  readonly function?: ItemFunction;
   /** Výchozí údaje spotřebiče nového typu (druh `appliance`). */
   readonly appliance?: ApplianceSpec;
   /** Kus visí pod spodním lícem plochy, na které by stál (zásuvka a žlab pod deskou stolu, J3). */
@@ -57,10 +57,6 @@ export interface ItemTemplate {
   check(p: ItemParams): string | null;
   build(p: ItemParams): ItemShape;
 }
-
-/** IFC třída kusů šablony. */
-export const templateIfcClass = (t: ItemTemplate): ItemIfcClass =>
-  t.ifcClass ?? (t.kind === 'appliance' ? 'IfcElectricAppliance' : 'IfcFurniture');
 
 const UNIT_TEXT = { mm: ' mm', ks: ' ks', '°': '°', 'ano/ne': '' } as const;
 

@@ -4,7 +4,7 @@
 import { furnitureMarks } from '../../furniture/marks.ts';
 import type { Id } from '../../ids/index.ts';
 import { customItemTemplate } from '../../item-template/adapter.ts';
-import { templateIfcClass } from '../../item/templates/spec.ts';
+import { typeFunctionFields } from '../../item/functions.ts';
 import type { CustomTemplate } from '../../item-template/custom-types.ts';
 import { resolveMeasures, type MeasureAdjust } from '../../item-template/measures.ts';
 import { itemShape } from '../../item/frame.ts';
@@ -79,7 +79,7 @@ function refitItem(
   const tpl = customItemTemplate(t, before.profiles);
   const problem = tpl.check(r.params);
   const { stale: _old, ...base } = it;
-  const rest = { ...base, ifcClass: templateIfcClass(tpl) };
+  const rest = base;
   if (!problem) return { item: { ...rest, params: r.params }, problem: null };
   const shape = it.stale?.shape ?? itemShape(before, it);
   return {
@@ -97,8 +97,11 @@ export function refitTemplate(before: Model, m: Model, t: CustomTemplate): { mod
   if (!types.length) return { model: m, notes: [] };
   const typeIds = new Set(types.map((x) => x.id));
   const itemTypes = { ...m.itemTypes };
-  const kind = customItemTemplate(t).kind ?? 'furniture';
-  for (const x of types) itemTypes[x.id] = { ...x, kind, params: refitParams(t, x.params).params };
+  const fn = typeFunctionFields(customItemTemplate(t));
+  for (const x of types) {
+    const { ifcClass: _was, ...rest } = x;
+    itemTypes[x.id] = { ...rest, ...fn, params: refitParams(t, x.params).params };
+  }
   const marks = furnitureMarks(before);
   const items = { ...m.items };
   const notes: string[] = [];

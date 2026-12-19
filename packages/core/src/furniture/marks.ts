@@ -32,7 +32,7 @@ export function furniturePieces(m: Model): FurniturePiece[] {
       storeyId: c.storeyId,
     }));
   const items = Object.values(m.items ?? {})
-    .filter((it) => (m.itemTypes?.[it.typeId]?.kind ?? 'furniture') === 'furniture')
+    .filter((it) => (m.itemTypes?.[it.typeId]?.function ?? 'furniture') === 'furniture')
     .map((it): FurniturePiece => ({
       id: it.id,
       kind: 'item',

@@ -44,7 +44,7 @@ export function resolveHost(
 ): ApplianceHost | null {
   if (h.path) return checkedHost(m, { cabinetId: h.cabinetId, path: h.path });
   const c = cabinetOf(m, h.cabinetId);
-  if (t.kind !== 'appliance' || !t.appliance?.niche)
+  if (t.function !== 'appliance' || !t.appliance?.niche)
     fail('invalid-params', `mount: ${t.name} se do přihrádky nevkládá (nemá vestavnou niku)`);
   const pick = pickSpace(m, t, c.id, at, except);
   if (pick) return checkedHost(m, { cabinetId: c.id, path: pick.path });
@@ -104,7 +104,7 @@ const TALL = 1000;
 /** Kus v přihrádce: přihrádka bez polic s čelem podle typu, kus na místě přihrádky. */
 export function putInHost(m: Model, it: Item, host: ApplianceHost, ctx: CommandContext): Model {
   const t = m.itemTypes[it.typeId];
-  if (t?.kind !== 'appliance') fail('invalid-params', 'mount: do přihrádky skříně jde jen spotřebič');
+  if (t?.function !== 'appliance') fail('invalid-params', 'mount: do přihrádky skříně jde jen spotřebič');
   if (!t.appliance?.niche)
     fail('invalid-params', `mount: ${t.name} se do přihrádky nevkládá (nemá vestavnou niku)`);
   const h = checkedHost(m, host);

@@ -18,7 +18,7 @@ export const RADIATOR: ItemTemplate = {
   markPrefix: 'RA',
   ifcPredefined: 'RADIATOR',
   ifcClass: 'IfcSpaceHeater',
-  kind: 'fixture',
+  function: 'fixture',
   elevation: 150,
   params: [
     { key: 'width', label: 'Délka', default: 1000, min: 400, max: 3000, unit: 'mm' },
@@ -49,7 +49,7 @@ export const PRINTER: ItemTemplate = {
   markPrefix: 'TI',
   ifcPredefined: 'PRINTER',
   ifcClass: 'IfcCommunicationsAppliance',
-  kind: 'accessory',
+  function: 'accessory',
   params: [
     { key: 'width', label: 'Šířka', default: 450, min: 250, max: 800, unit: 'mm' },
     { key: 'depth', label: 'Hloubka', default: 420, min: 250, max: 800, unit: 'mm' },
