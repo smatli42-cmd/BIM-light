@@ -33,6 +33,8 @@ export interface RefScaleReport {
   readonly total: number;
   readonly summary: string;
   readonly candidates: readonly RefScaleCandidate[];
+  /** Text měřítka v oblasti (nebo v razítku) jiný než měřítko z kót (fronta-nalezu-2 PK-3). */
+  readonly conflict?: string;
   /** Soustavná odchylka kót jedním směrem (PM5-2): upřesněné měřítko = medián číslo ÷ změřeno, share v %. */
   readonly refined?: { readonly scale: number; readonly share: number; readonly of: number };
   readonly dims: readonly RefDimOut[];
@@ -112,6 +114,18 @@ function summaryOf(scale: number | null, source: RefScaleReport['source'], dims:
   return `1:${scale} z ${source === 'kóty' ? 'kót' : source === 'text' ? 'textu' : 'rámce'} · ${ok} souhlasí${tail}${refTail}`;
 }
 
+/** Rozpor kót s textem: jiný text v oblasti, nebo jiný text razítka, když žádný text měřítko kót nepotvrdí. */
+function conflictOf(scale: number | null, cands: readonly RefScaleCandidate[]): string | undefined {
+  if (!scale) return undefined;
+  const textOf = (c: RefScaleCandidate, tag: string) =>
+    c.evidence.find((e) => e.startsWith('text') && e.endsWith(tag));
+  const other = (tag: string) => cands.find((c) => c.scale !== scale && textOf(c, tag));
+  const confirmed = cands.some((c) => c.scale === scale && (textOf(c, 'oblasti') || textOf(c, 'listu')));
+  const c = other('oblasti') ?? (confirmed ? undefined : other('listu'));
+  if (!c) return undefined;
+  return `rozpor: kóty 1:${scale}, ${textOf(c, 'oblasti') ?? textOf(c, 'listu')} → ověř rámcem (pdf_dims frame)`;
+}
+
 /** Kóty a měřítko jedné skupiny kót (oblast nebo celý list). */
 export function dimReport(
   raw: readonly RefDimRaw[],
@@ -131,6 +145,8 @@ export function dimReport(
       at: d.at,
     }));
   const refined = refineScale(scale, dims);
+  const conflict = source === 'kóty' ? conflictOf(scale, candidates) : undefined;
+  const summary = summaryOf(scale, source, dims) + (conflict ? ` · ${conflict}` : '');
   return {
     region: ctx.region,
     scale,
@@ -138,8 +154,9 @@ export function dimReport(
     ...(refined ? { refined } : {}),
     agree: dims.filter((d) => d.ok === true).length,
     total: checkable(sorted).length,
-    summary: summaryOf(scale, source, dims),
+    summary,
     candidates,
+    ...(conflict ? { conflict } : {}),
     dims,
     questions,
   };

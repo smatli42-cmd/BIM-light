@@ -5,6 +5,9 @@ import type { RefDimRaw } from './dims.ts';
 
 /** Řada měřítek výkresů (1:x). */
 export const SCALE_SERIES = [1, 2, 2.5, 5, 10, 15, 20, 25, 50, 75, 100, 125, 200, 250, 500, 1000] as const;
+/** Rozumné měřítko z kót (fronta-nalezu-2 PK-3); text „1:1000“ u situace platí dál. */
+export const DIM_SCALE_MIN = 1;
+export const DIM_SCALE_MAX = 500;
 /** Tolerance kóty: 1 % čísla, nejméně 5 mm. */
 export const DIM_TOL_SHARE = 0.01;
 export const DIM_TOL_MIN = 5;
@@ -59,7 +62,9 @@ export function scaleCandidates(
   sheetTexts: readonly string[],
 ): RefScaleCandidate[] {
   const ok = checkable(dims).filter((d) => d.measured > 0);
-  const fromDims = new Set(ok.map((d) => snapScale(d.value / d.measured)));
+  const fromDims = new Set(
+    ok.map((d) => snapScale(d.value / d.measured)).filter((s) => s >= DIM_SCALE_MIN && s <= DIM_SCALE_MAX),
+  );
   const inRegion = scaleTexts(regionTexts);
   const onSheet = scaleTexts(sheetTexts);
   const all = new Set([...fromDims, ...inRegion.map((t) => t.scale), ...onSheet.map((t) => t.scale)]);

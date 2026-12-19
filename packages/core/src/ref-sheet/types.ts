@@ -100,6 +100,8 @@ export interface CleanReport {
   readonly arcsFromLines: number;
   readonly circles: number;
   readonly joined: number;
+  /** Kolik textů rozložených na znaky se slepilo (fronta-nalezu-2 PK-3). */
+  readonly textsJoined?: number;
 }
 
 /** Vyčištěný list. */
