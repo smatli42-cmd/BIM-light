@@ -46,17 +46,17 @@ function AssemblyParts({ s, a }: { s: Session; a: FurnitureAssembly }) {
   const members = [...marks.entries()].sort((p, q) => p[1].localeCompare(q[1], 'cs', { numeric: true }));
   const pick = (id: string) => selectIds(s, [id]);
   return (
-    <ul data-testid="assembly-members">
+    <ul class="ib-list" data-testid="assembly-members">
       {members.map(([id, mark]) => (
         <li key={id}>
-          <button class="link" onClick={() => pick(id)}>
+          <button onClick={() => pick(id)}>
             {mark} {s.model.cabinets[id]?.name}
           </button>
         </li>
       ))}
       {parts.map((w) => (
         <li key={w.id}>
-          <button class="link" onClick={() => pick(w.id)}>
+          <button onClick={() => pick(w.id)}>
             {w.mark} {w.name}
           </button>
         </li>

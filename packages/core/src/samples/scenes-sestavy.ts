@@ -28,9 +28,14 @@ export function screen(c: SampleContext, at: Vec2, angle: number, width: number,
   return id;
 }
 
+const named = (c: SampleContext, id: Id, name: string): Id => (
+  c.run('cabinet.update', { cabinetId: id, name }),
+  id
+);
+
 function kitchen(c: SampleContext) {
-  const low = [cabinet(c, vec(0, 2290), LOW), cabinet(c, vec(600, 2290), LOW)];
-  const high = [cabinet(c, vec(0, 2500), HIGH), cabinet(c, vec(600, 2500), HIGH)];
+  const low = [0, 600].map((x) => named(c, cabinet(c, vec(x, 2290), LOW), 'Spodní skříňka'));
+  const high = [0, 600].map((x) => named(c, cabinet(c, vec(x, 2500), HIGH), 'Horní skříňka'));
   const [aid] = c.run('assembly.create', { memberIds: [...low, ...high], name: 'Kuchyňská linka' });
   c.run('worktop.create', { cabinetIds: low });
   c.run('assembly.addSharedPart', { assemblyId: aid, kind: 'topCover' });

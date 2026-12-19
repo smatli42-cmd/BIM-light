@@ -38,6 +38,8 @@ export const DEFINITION_PARTS = [
   'sectionPresets',
   // vztahy mezi prvky (základ 1, 24)
   'relations',
+  // sestavy nábytku (A5a) – vztah mezi skříněmi, ne prvek
+  'furnitureAssemblies',
   // pohledy a výkazy
   'views',
   'views3d',

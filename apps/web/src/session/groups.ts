@@ -48,8 +48,12 @@ export const selectedIds = (s: Session): Id[] => s.selection.ids(UNGROUPED);
  */
 export function selectIds(s: Session, ids: readonly Id[], keep = false) {
   const now = s.selection.byKind();
-  const kept = keep ? Object.fromEntries(UNGROUPED.map((k) => [k, now[k] ?? []])) : {};
-  s.selection.setKinds({ ...uiPick(pickIdsOf(s.model, ids)), ...kept });
+  const picked = uiPick(pickIdsOf(s.model, ids));
+  // Podržené druhy se slučují: krycí deska sestavy (A5) je pracovní deska, kterou skupiny neznají.
+  const kept = keep
+    ? Object.fromEntries(UNGROUPED.map((k) => [k, [...(now[k] ?? []), ...(picked[k] ?? [])]]))
+    : {};
+  s.selection.setKinds({ ...picked, ...kept });
 }
 
 /** Členové skupiny, které jde vybrat (otvory se vyberou se svou stěnou). */

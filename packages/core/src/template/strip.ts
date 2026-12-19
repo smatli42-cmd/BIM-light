@@ -11,10 +11,10 @@ import type { View3d } from '../view-3d/types.ts';
 import { DEFAULT_TEMPLATE_PARTS, type TemplateParts } from './types.ts';
 
 /**
- * Definice, které přesto patří prvkům: napojení stěn, rozvinuté pohledy místností a výkresy (kreslí pohledy
+ * Definice, které přesto patří prvkům: napojení stěn, sestavy nábytku, rozvinuté pohledy místností a výkresy (kreslí pohledy
  * projektu). Složky výkresů v šabloně zůstanou (struktura dokumentace kanceláře).
  */
-const ELEMENT_BOUND: readonly RecordPart[] = ['relations', 'roomElevations', 'sheets'];
+const ELEMENT_BOUND: readonly RecordPart[] = ['relations', 'furnitureAssemblies', 'roomElevations', 'sheets'];
 
 /** Části modelu, které šablona bez prvků vyprázdní. */
 export const TEMPLATE_ELEMENT_PARTS: readonly RecordPart[] = RECORD_PARTS.filter(
