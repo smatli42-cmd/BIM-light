@@ -34,6 +34,23 @@ function coveredMembers(m: Model, assemblyId: Id, explicit: readonly Id[] | unde
   return cabs.filter((c) => cabinetHeights(m, c).z1 >= top - TOP_TOLERANCE).map((c) => c.id);
 }
 
+/** Přidaní členové stejně vysocí jako skříně pod krycí deskou se k ní přidají – deska jde za šířkou sestavy. */
+export function extendCovers(m: Model, assemblyId: Id, added: readonly Id[]): Model {
+  const top = (id: Id) => {
+    const c = m.cabinets[id];
+    return c ? cabinetHeights(m, c).z1 : Number.NaN;
+  };
+  const worktops = Object.fromEntries(
+    Object.values(m.worktops).map((w) => {
+      if (w.assemblyId !== assemblyId || w.role !== 'topCover') return [w.id, w];
+      const z = Math.max(...w.cabinetIds.map(top));
+      const more = added.filter((id) => !w.cabinetIds.includes(id) && Math.abs(top(id) - z) <= TOP_TOLERANCE);
+      return [w.id, more.length ? { ...w, cabinetIds: [...w.cabinetIds, ...more] } : w];
+    }),
+  );
+  return { ...m, worktops };
+}
+
 interface Params {
   assemblyId: Id;
   kind?: 'topCover';

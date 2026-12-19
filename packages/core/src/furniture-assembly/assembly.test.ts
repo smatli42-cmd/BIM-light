@@ -48,7 +48,7 @@ describe(`${N}: vytvoření a označení`, () => {
 });
 
 describe(`${N}: společný díl – horní krycí deska`, () => {
-  it(`${N} 2: krycí deska kryje horní skříňky, 18 mm na jejich horní hraně, jde za šířkou sestavy`, () => {
+  it(`${N} 2: krycí deska kryje horní skříňky, 18 mm na jejich horní hraně, přidaná horní skříňka ji sama prodlouží`, () => {
     const { f, low, high } = kitchen();
     const [aid] = f.run('assembly.create', { memberIds: [...low, ...high] });
     const [wid] = f.run('assembly.addSharedPart', { assemblyId: aid, kind: 'topCover' });
@@ -60,7 +60,6 @@ describe(`${N}: společný díl – horní krycí deska`, () => {
     expect(g.z1).toBeCloseTo(2218, 6);
     const [c] = f.run('cabinet.create', { storeyId: f.storeyId, point: { x: 1200, y: 0 }, ...HIGH });
     f.run('assembly.addMember', { assemblyId: aid, memberIds: [c] });
-    f.run('worktop.update', { worktopId: wid, cabinetIds: [...high, c] });
     expect(worktopGeometry(f.model, f.model.worktops[wid!]!)!.pieces[0]!.length).toBeCloseTo(1800, 6);
   });
 });

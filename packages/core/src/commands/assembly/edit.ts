@@ -7,6 +7,7 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { extendCovers } from './shared-part.ts';
 import { assemblyOf, checkedMembers, freeMarks, GROUP, MEMBER_IDS, putAssembly } from './shared.ts';
 
 const NAME = { type: 'string', description: 'název sestavy (Kuchyňská linka, Pracovní místo)' } as const;
@@ -59,13 +60,16 @@ export const assemblyCreate = defineCommand<{ memberIds: Id[]; name?: string }>(
 export const assemblyAddMember = defineCommand<{ assemblyId: Id; memberIds: Id[] }>({
   name: 'assembly.addMember',
   label: 'Přidat do sestavy',
-  description: 'Přidá atypy memberIds do sestavy assemblyId; označení členů se přečíslují podle polohy.',
+  description:
+    'Přidá atypy memberIds do sestavy assemblyId; označení členů se přečíslují podle polohy. Krycí deska se ' +
+    'prodlouží přes přidané skříně se stejnou horní hranou.',
   group: GROUP,
   params: S.object({ assemblyId: S.id, memberIds: MEMBER_IDS }, ['assemblyId', 'memberIds']),
   run(model, p) {
     const a = assemblyOf(model, p.assemblyId);
     const { ids } = checkedMembers(model, p.memberIds, a.storeyId);
-    return { model: withMemberMarks(putAssembly(model, { ...a, memberIds: [...a.memberIds, ...ids] })) };
+    const m = putAssembly(model, { ...a, memberIds: [...a.memberIds, ...ids] });
+    return { model: withMemberMarks(extendCovers(m, a.id, ids)) };
   },
 });
 
