@@ -109,6 +109,19 @@ a kusy se vkládají a mění jako u vestavěných šablon (míra ano/ne je zaš
 Vyzkoušej ve scéně [Vlastní šablona předmětu](ukazka:sablony): dva konferenční stolky ze šablony (s policí
 a bez) a zásuvka v boku komody.
 
+**Tvary dílů:** kromě kvádru a zaobleného kvádru umí díl **válec** (vepsaný do svého kvádru, osa x / y / z,
+8–64 stěn), **vytažený obrys** (obrys z bodů nebo z profilu knihovny, vytažený podél osy; „natažený“ obrys
+se roztáhne do rozměrů dílu, „přesný“ bere body v mm) a **profil po dráze** (trubka nebo jekl z knihovny
+profilů vedený body, které mohou být vzorce – noha stolu se prodlouží s výškou). Díl výřez umí kvádr, válec
+(kruhový otvor) a obrys s osou z (otvor libovolného tvaru).
+
+**Zkouška rozsahů:** program při uložení šablonu přepočítá na krajích rozsahů (každá míra na min, výchozí
+a max, pak vše na min a vše na max) a ohlásí, kde selže kontrola, rozměr vyjde nekladný nebo díl volně
+stojícího předmětu skončí pod podlahou. Šablona se uloží i tak – chyba se týká jen krajních hodnot.
+
+Tvary vyzkoušej ve scéně [Tvary dílů šablony](ukazka:sablony-tvary): kulatý stůl, křeslo s boky z obrysu,
+stolek s nohami z trubky a průchodka a vanička v pracovní desce.
+
 ## Pro AI
 
 Dotaz `item.templates` vypíše šablony s parametry, rozsahy a výchozími hodnotami; `item.list` typy a kusy;
@@ -120,5 +133,5 @@ Dotaz `item.templates` vypíše šablony s parametry, rozsahy a výchozími hodn
 `cutout` (hostitel a výřez v jeho rovině).
 Vlastní šablony: `itemTemplate.create`, `itemTemplate.update`, `itemTemplate.rename`, `itemTemplate.duplicate`,
 `itemTemplate.delete`; dotazy `itemTemplate.get`, `itemTemplate.evaluate` (spočítá definici předem – díly,
-obálka, chyby) a `itemTemplate.usage`. Svislý líc: `mount: { kind: 'face', side: 'side', host: { board:
+obálka, chyby), `itemTemplate.flex` (zkouška rozsahů: případy a co v nich selže) a `itemTemplate.usage`. Svislý líc: `mount: { kind: 'face', side: 'side', host: { board:
 [skříň, dílec] }, u, v }`.

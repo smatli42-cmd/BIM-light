@@ -19,7 +19,7 @@ stav `docs/STAV-predmet.md`.
 |---|---|---|---|
 | PS1 | jazyk vzorců (parser bez `eval`, české chyby, limity) | 1 den | hotovo 2026-12-18 |
 | PS2 | šablona jako data, kvádr / zaoblený kvádr, příkazy, evaluate, přepočet kusů (+ J6) | 1,5–2 dny | **schváleno 2026-12-19**, v `main` (rozhodnutí v `STAV-predmet.md` PS2 + J6) |
-| PS3 | válec, vytažený obrys, profil po dráze, zkouška rozsahů (flex) | 1 den | – |
+| PS3 | válec, vytažený obrys, profil po dráze, zkouška rozsahů (flex) | 1 den | náhled `nahledy/sablony-tvary` (formát +1), čeká na schválení |
 | PS4 | půdorys z dílů ve 3 podrobnostech, pohled a řez z těles | 1 den | – |
 | PS5 | AI cesta (language, pokyny AI, scénář, `$sheet` z PDF) | 1 den | – |
 | PS6 | editor šablony (strom, vlastnosti, náhled; maketa Fable) | 1,5 dne | – |
@@ -53,6 +53,28 @@ importem, natočení dílu až po P2b).
 10. Přepínač `sablony` v PS1 nezaveden – nic se neukazuje; přijde s PS2 i s ukázkou a nápovědou.
 11. Pozor pro PS3: příklad zkoušky rozsahů v návrhu („výška 300, z_police 150 → padá kontrola“) při desce 40
     nepadá (150 < 260); v PS3 vzít příklad, který skutečně padá.
+
+## Rozhodl Code – PS3 (2026-12-19)
+
+1. Formát dat se mění (tvary dílů, `ItemCut.shape: 'polygon'`, `ItemBox.pieces`) → náhled `nahledy/sablony-tvary`,
+   `SCHEMA_VERSION` 128 bez převodu. Ukázka `?ukazka=sablony-tvary`.
+2. Válec je vepsaný do kvádru dílu (průměr = kratší ze dvou příčných rozměrů, jako Revit extruze kruhu v referenčních
+   rovinách); výchozí 24 stěn, rozsah 8–64.
+3. Vytažený obrys: `fit: 'stretch'` roztáhne obálku obrysu do dílu (proporce obrysu se mění s mírami), `'exact'`
+   bere body v mm od rohu dílu a rozměry dílu podél obrysu se z něj dopočítají. Nekonvexní obrys se pro 3D dělí
+   na konvexní kusy. Chyby: < 3 body, křížení hran, nulová plocha, neznámý profil – vždy s cestou.
+4. Obrys z profilu bere vnější obrys profilu; otvory (stěna trubky) se ve vytažení nevynechávají – plná tyč.
+   Duté profily jen přes profil po dráze.
+5. Profil po dráze počítá stejná funkce jako profilový dílec skříně (`partSegments`); body dráhy jsou vzorce
+   relativně k počátku dílu, rozměry dílu = obálka těles.
+6. Výřez: válec s osou z = kruh (průměr = min(dx, dy)), obrys s osou z = mnohoúhelník; jiná osa nebo profil po
+   dráze u výřezu je chyba. Výřez na svislém líci (`faceSide`) zůstává obdélník (rozšíření jen na pokyn).
+7. Půdorys kusu: válec osy z kruh, obrys osy z mnohoúhelník, ostatní obálka dílu (obdélník) – lepší kresba PS4.
+8. Zkouška rozsahů: každá míra na min / výchozí / max (ano/ne 0 a 1, volby všechny), ostatní výchozí; pak vše
+   na min a vše na max. Selhání = chyba výpočtu, nesplněná kontrola, nekladný rozměr, díl volně stojícího
+   předmětu pod podlahou (z < 0; výřezy se nepočítají). `itemTemplate.create / update` šablonu uloží
+   a nejvýš 3 případy připíše do upozornění; plný výpis dotaz `itemTemplate.flex`. Výchozí hodnoty dál blokují.
+9. Příklad z návrhu (bod 11 PS1) nahrazen: stolek s kontrolou „police + 100 mm pod deskou“ padá jen při výšce 300.
 
 ## Předávka pro PS2
 
