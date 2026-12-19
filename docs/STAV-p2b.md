@@ -34,7 +34,7 @@ stav `docs/STAV-predmet.md`.
 | PS6 | editor šablony (strom, vlastnosti, náhled; maketa Fable) | 1,5 dne | – |
 | PS7 | kóty měr v náhledu, obrys dílu v Editoru 2D | 1 den | – |
 | PS8 | sdílení (JSON, schránka, šablony projektu), pole pro výkaz | 0,5–1 den | **rozpracováno** (`?flags=sablony-sdileni`) |
-| KOV | vlastní madla: šablona s uložením „na čelo“ jako úchytka čela (pokyn uživatele 2026-12-19) | 1 den | **rozpracováno** |
+| KOV | vlastní madla: šablona s uložením „na čelo“ jako úchytka čela (pokyn uživatele 2026-12-19) | 1 den | **náhled `nahledy/vlastni-madla`, čeká na schválení** |
 
 ## Otázka pro uživatele (rozhodnuto 2026-12-18)
 
@@ -139,7 +139,7 @@ Body 1–7 odsouhlasené s akceptačním listem (2026-12-19); potvrdí je schvá
    s kresleným profilem se přeskočí s hláškou.
 6. `item.schedule` je jen dotaz (data pro výkaz); tabulka výkazu přijde s P3.
 
-## KOV – akceptační list (testy `cabinet/handle-custom.test.ts`, scénář `ai/scenario-cabinet.test.ts`; schváleno 2026-12-19)
+## KOV – akceptační list (testy `cabinet/handle-custom.test.ts`, scénář `ai/scenario-handle-custom.test.ts`, scéna `samples/vlastni-madla-sample.test.ts`; schváleno 2026-12-19)
 
 1. Vlastní šablona s `mounts: ["front"]` a funkcí `hardware` projde `itemTemplate.evaluate` i `create`;
    `front` s jiným uložením nebo s jinou funkcí = chyba s radou.
