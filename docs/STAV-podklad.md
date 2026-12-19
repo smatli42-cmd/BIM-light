@@ -144,6 +144,14 @@ pult 1:25 `test-pdf-pm4.ts`)
     oblastí a shluky připadnou nejbližšímu nadpisu; dlouhá spojovací čára nepatří žádné oblasti (PK-4).
 41. `pdf_outlines` › `outer` (i v `$sheet`): obálka každé souvislé skupiny čar proti směru hodin bez
     trčících čar; skupina uvnitř jiné je otvor (PK-4).
+42. `pdf_compare` vrací `verdict`: `ok`, `differs`, nebo `unverified` s `reason` (model nemá viditelný díl,
+    výkres nemá obrys, žádný pár); chyba dotazu `element.outline2d` nebo porovnání = `unverified` s chybou.
+    `pdf_overlay` se stejnými parametry kreslí přes výřez oblasti obrysy dílů ve stejném posunu (`shift`)
+    a rámci (`framePaper` = opak `framePoint`): zelená sedí, červená odchylka, oranžová bez obrysu, modrá
+    zakrytý; číslo `n` odpovídá legendě `parts`. Překryv s `drawing_render` (kresba pohledu programu)
+    nedělá – porovnává tytéž obrysy dílů, ze kterých kresba vzniká, a neplete se kótami (PK2-1).
+43. Pokyny mostu: `unverified` není shoda; každý díl ověřit ze dvou pohledů (půdorys + řez / pohled); rozpor
+    detailu s celkem nahlásit, přednost má řez a celkový výkres (PK2-2).
 
 ## Otázky
 
