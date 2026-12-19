@@ -9,6 +9,8 @@ import { closure, skeleton } from '../clipboard/pack.ts';
 import { stringsIn } from '../clipboard/remap.ts';
 import { fail } from '../commands/types.ts';
 import type { Id } from '../ids/index.ts';
+import type { CustomTemplate } from '../item-template/custom-types.ts';
+import { templateProfileIds } from '../item-template/profiles-used.ts';
 import type { Model } from '../model/types.ts';
 import { cleanView } from '../template/strip.ts';
 import { GLOBAL_ITEMS, globalItem } from './globals.ts';
@@ -27,11 +29,22 @@ export interface StandardsPackage {
   readonly skipped: readonly StandardsSkipped[];
 }
 
-/** Položky části, které zdroj nabízí (pohledy: jen uložené – pracovní okno podlaží se nepřebírá). */
+/** Položky části, které zdroj nabízí (pohledy: jen uložené – pracovní okno podlaží se nepřebírá; profily jen
+ * parametrické – kreslený odkazuje na blok Editoru 2D). */
 export function offered(source: Model, part: StandardsPart): Def[] {
   if (!part.slot) return [];
   const recs = Object.values(recordsOf(source, part.slot));
-  return part.key === 'views' ? recs.filter((r) => r['saved'] === true) : recs;
+  if (part.key === 'views') return recs.filter((r) => r['saved'] === true);
+  if (part.key === 'profiles') return recs.filter((r) => (r['shape'] as { kind?: string }).kind === 'param');
+  return recs;
+}
+
+/** Proč položku nejde převzít (šablona předmětu s kresleným profilem – navrh-p2b-sablony PS8), jinak nic. */
+function refused(source: Model, slot: string, rec: Def): string | undefined {
+  if (slot !== 'itemTemplates') return undefined;
+  const ids = templateProfileIds(rec as unknown as CustomTemplate);
+  const drawn = ids.map((id) => source.profiles[id]).find((p) => p?.shape.kind === 'drawn');
+  return drawn && `používá kreslený profil „${drawn.name}“ – přeneste ji schránkou`;
 }
 
 const ALL: StandardsSelection = Object.fromEntries(STANDARDS_PARTS.map((p) => [p.key, true]));
@@ -152,6 +165,11 @@ export function packStandards(source: Model, target: Model, parts?: StandardsSel
       if (storey && !storeys.has(storey)) {
         const name = source.storeys[storey]?.name ?? storey;
         skipped.push({ part: key, name: String(raw.name), reason: `podlaží „${name}“ v projektu není` });
+        continue;
+      }
+      const why = refused(source, slot, raw);
+      if (why) {
+        skipped.push({ part: key, name: String(raw.name), reason: why });
         continue;
       }
       const view = slot === 'views' || slot === 'views3d';

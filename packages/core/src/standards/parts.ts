@@ -72,9 +72,13 @@ export const STANDARDS_PARTS: readonly StandardsPart[] = [
   type('electroTypes', 'Typy elektro prvků'),
   type('cabinetTypes', 'Typy skříní (knihovna skříní)'),
   type('itemTypes', 'Typy předmětů (volný nábytek)'),
+  // Vlastní šablony předmětů (navrh-p2b-sablony PS8); přepsání přepočítá kusy jako itemTemplate.update.
+  type('itemTemplates', 'Šablony předmětů'),
   type('drainTypes', 'Typy vpustí'),
   lib('electroGroups', 'Skupiny elektro'),
   lib('roomCategories', 'Kategorie místností'),
+  // Jen parametrické profily (PS8: závislost šablon předmětů); kreslené odkazují na blok – až s ED6.
+  lib('profiles', 'Profily (parametrické)'),
   lib('stairRules', 'Pravidla schodišť'),
   lib('railingRules', 'Pravidla zábradlí'),
   plain('sectionPresets', 'Styly řezu', 'library'),
@@ -101,12 +105,8 @@ export const NOT_STANDARDS: readonly RecordPart[] = [
   'titleBlocks',
   // Bloky Editoru 2D (ED2) mají kresbu ve 2D kresbě projektu – knihovna symbolů do šablony až s ED6.
   'blocks',
-  // Kreslené profily (ED5) odkazují na blok Editoru 2D – převzetí spolu s bloky až s ED6.
-  'profiles',
   // Styly čel (A3c) odkazují na profily a materiály projektu – převzetí spolu s profily až s ED6 / A5.
   'frontStyles',
-  // Vlastní šablony předmětů (P2b PS2) – převzetí a sdílení mezi projekty až s PS8 (JSON, schránka, šablony).
-  'itemTemplates',
   // Sestavy nábytku (A5a) jsou obsah projektu (vztah mezi skříněmi); uložená sestava do knihovny až s A5b.
   'furnitureAssemblies',
 ];

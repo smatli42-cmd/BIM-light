@@ -5,6 +5,7 @@
 import type { DefinitionUse } from '../clipboard/types.ts';
 import { importDefinitions } from '../clipboard/definitions.ts';
 import { remapIds, sameContent } from '../clipboard/remap.ts';
+import { refitTemplate } from '../commands/item/template-refit.ts';
 import { fail } from '../commands/types.ts';
 import type { Id, IdGenerator } from '../ids/index.ts';
 import { checkIntegrity } from '../integrity/check.ts';
@@ -95,6 +96,17 @@ function applyGlobal(m: Model, g: GlobalItem, value: unknown, base: string | und
   return { model: same ? m : g.set(m, value), item, print: theirs };
 }
 
+/** Přepsaná šablona předmětu přepočítá své typy a kusy jako itemTemplate.update (navrh-p2b-sablony PS8). */
+function refitOverwritten(before: Model, m: Model, uses: readonly DefinitionUse[]): Model {
+  let out = m;
+  for (const u of uses) {
+    const t =
+      u.part === 'itemTemplates' && u.action === 'overwrite' ? out.itemTemplates[u.targetId] : undefined;
+    if (t) out = refitTemplate(before, out, t).model;
+  }
+  return out;
+}
+
 const actionOf = (u: DefinitionUse): StandardsAction =>
   u.action === 'reuse' ? (u.theirs === u.ours ? 'same' : 'skip') : u.action;
 
@@ -160,7 +172,7 @@ export function transferStandards(
     linked: o.linked,
     fingerprint,
   });
-  m = withStyleOrder(r.model, target, r.added);
+  m = refitOverwritten(m, withStyleOrder(r.model, target, r.added), r.uses);
   // Ostatní obecná nastavení až po definicích: efekty v nich odkazují šrafy už s id cíle.
   const ids = { exact: new Map<Id, Id>([...r.map].filter(([a, b]) => a !== b)), inner: new Map<Id, Id>() };
   for (const g of globals.filter((x) => x.key !== JOIN_PRIORITIES)) {
