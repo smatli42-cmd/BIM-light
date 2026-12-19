@@ -122,6 +122,15 @@ stojícího předmětu skončí pod podlahou. Šablona se uloží i tak – chyb
 Tvary vyzkoušej ve scéně [Tvary dílů šablony](ukazka:sablony-tvary): kulatý stůl, křeslo s boky z obrysu,
 stolek s nohami z trubky a průchodka a vanička v pracovní desce.
 
+**Kresba vlastní šablony** se skládá ze skutečných dílů (jako rodina v Revitu nebo objekt v Archicadu):
+hrubá podrobnost = jeden obrys celého předmětu (sjednocení dílů), střední = navíc viditelné hrany dílů
+shora (kruh desky, boky a opěradlo křesla, schod boku), jemná = navíc čárkovaně zakryté díly (nohy a patka
+pod deskou, nohy z trubky). Obrys výřezu (průchodka, vanička) je čárkovaný od střední podrobnosti; kování
+na boku nebo zespodu desky se kreslí jen v jemné. Díl zapuštěný pod líc desky se kreslí jen čárkovaně
+v jemné. Vlastní značka typu dál přebíjí kresbu z dílů. V řezu se díly proříznou (obrys řezu a šrafa),
+co je za řezem, kreslí se jako dohled; ve scéně je **Řez předměty ze šablon** a **Pohled na předměty ze
+šablon**.
+
 ## Pro AI
 
 Dotaz `item.templates` vypíše šablony s parametry, rozsahy a výchozími hodnotami; `item.list` typy a kusy;

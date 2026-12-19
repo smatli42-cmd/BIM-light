@@ -1,7 +1,7 @@
 // AI scénář – tvary dílů šablony a zkouška rozsahů (docs/navrh-p2b-sablony.md PS3): AI jen JSON voláními
 // vyzkouší kulatý stůl v mezích měr (itemTemplate.flex), uloží ho a vloží; stolek s nohami z trubky knihovny
 // po dráze; šablona, která na krajní míře selže, se uloží s hláškou; průchodka a vanička vyříznou do pracovní
-// desky kruh a osmiboký obrys.
+// desky kruh a osmiboký obrys. PS4: značka z dílů (item.symbol) a řez stolem jako obrázek (drawing.render).
 import { describe, expect, it } from 'vitest';
 import {
   FLEX_TABLE,
@@ -96,5 +96,31 @@ describe(`AI scénář: ${P} – tvary dílů a zkouška rozsahů`, () => {
     const cut = must(row(c, va).cutouts?.[0]);
     expect(cut).toMatchObject({ shape: 'polygon', width: 360, depth: 260 });
     expect(cut.points).toHaveLength(8);
+  });
+
+  it(`navrh-p2b-sablony / PS4: značka stolu z dílů ve 3 podrobnostech a řez stolem jako obrázek`, () => {
+    const c = start();
+    const [tid] = c.ai.call<string[]>('itemTemplate.create', { definition: ROUND_TABLE });
+    const st = place(c, must(tid));
+    const typeId = must(
+      c.ai.call<{ items: { id: string; typeId: string }[] }>('item.list', {}).items.find((r) => r.id === st),
+    ).typeId;
+    type Sym = { shapes: { kind: string; role?: string; closed?: boolean; points?: unknown[] }[] };
+    const sym = (detail: string) => c.ai.call<Sym>('item.symbol', { typeId, detail }).shapes;
+    const coarse = sym('coarse');
+    expect(coarse).toHaveLength(1);
+    expect(coarse[0]).toMatchObject({ kind: 'line', role: 'outline', closed: true });
+    expect(must(coarse[0]!.points).length).toBeGreaterThanOrEqual(48);
+    expect(sym('medium').map((x) => x.role)).toEqual(['outline']);
+    expect(sym('fine').filter((x) => x.role === 'hidden')).toHaveLength(2);
+    const [sid] = c.ai.call<string[]>('section.create', {
+      start: { x: -1000, y: -450 },
+      end: { x: 1000, y: -450 },
+      direction: 'left',
+      kind: 'section',
+    });
+    const img = c.ai.call<{ svg: string; width: number }>('drawing.render', { viewId: sid });
+    expect(img.svg).toMatch(/^<svg/);
+    expect(img.width).toBeGreaterThan(0);
   });
 });

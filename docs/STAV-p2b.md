@@ -13,6 +13,8 @@ stav `docs/STAV-predmet.md`.
 - Další krok: **nejdřív J1–J3 jednotného předmětu** (pokyn uživatele 2026-12-18), pak PS2 Šablona jako data
   s J6 (funkce, povolená uložení, díl výřez), náhled `nahledy/sablony`, přepínač `?flags=sablony`.
 - 2026-12-19: **PS3 schváleno**, v `main`. Další krok: **PS4**.
+- 2026-12-19: **PS4 hotovo, čeká na schválení** v náhledu `nahledy/sablony-kresba`
+  (…/nahled/sablony-kresba/?ukazka=sablony-tvary). Bez změny formátu dat; mění se výchozí kresba šablon.
 
 ## Etapy
 
@@ -21,7 +23,7 @@ stav `docs/STAV-predmet.md`.
 | PS1 | jazyk vzorců (parser bez `eval`, české chyby, limity) | 1 den | hotovo 2026-12-18 |
 | PS2 | šablona jako data, kvádr / zaoblený kvádr, příkazy, evaluate, přepočet kusů (+ J6) | 1,5–2 dny | **schváleno 2026-12-19**, v `main` (rozhodnutí v `STAV-predmet.md` PS2 + J6) |
 | PS3 | válec, vytažený obrys, profil po dráze, zkouška rozsahů (flex) | 1 den | **schváleno 2026-12-19**, v `main` (`SCHEMA_VERSION` 129) |
-| PS4 | půdorys z dílů ve 3 podrobnostech, pohled a řez z těles | 1 den | – |
+| PS4 | půdorys z dílů ve 3 podrobnostech, pohled a řez z těles | 1 den | **čeká na schválení** (náhled `nahledy/sablony-kresba`) |
 | PS5 | AI cesta (language, pokyny AI, scénář, `$sheet` z PDF) | 1 den | – |
 | PS6 | editor šablony (strom, vlastnosti, náhled; maketa Fable) | 1,5 dne | – |
 | PS7 | kóty měr v náhledu, obrys dílu v Editoru 2D | 1 den | – |
@@ -72,12 +74,28 @@ Body 1–9 **potvrzené** schválením PS3 (2026-12-19). Další na řadě: **PS
    relativně k počátku dílu, rozměry dílu = obálka těles.
 6. Výřez: válec s osou z = kruh (průměr = min(dx, dy)), obrys s osou z = mnohoúhelník; jiná osa nebo profil po
    dráze u výřezu je chyba. Výřez na svislém líci (`faceSide`) zůstává obdélník (rozšíření jen na pokyn).
-7. Půdorys kusu: válec osy z kruh, obrys osy z mnohoúhelník, ostatní obálka dílu (obdélník) – lepší kresba PS4.
+7. Půdorys kusu: válec osy z kruh, obrys osy z mnohoúhelník, ostatní obálka dílu (obdélník) – nahrazeno v PS4.
 8. Zkouška rozsahů: každá míra na min / výchozí / max (ano/ne 0 a 1, volby všechny), ostatní výchozí; pak vše
    na min a vše na max. Selhání = chyba výpočtu, nesplněná kontrola, nekladný rozměr, díl volně stojícího
    předmětu pod podlahou (z < 0; výřezy se nepočítají). `itemTemplate.create / update` šablonu uloží
    a nejvýš 3 případy připíše do upozornění; plný výpis dotaz `itemTemplate.flex`. Výchozí hodnoty dál blokují.
 9. Příklad z návrhu (bod 11 PS1) nahrazen: stolek s kontrolou „police + 100 mm pod deskou“ padá jen při výšce 300.
+
+## Rozhodl Code – PS4 (2026-12-19)
+
+1. Bez změny formátu dat: viditelnost dílu v podrobnostech (`plan.show` z návrhu 4.5) se určuje sama;
+   ruční přepis na díl až s editorem (PS6) – pak `SCHEMA_VERSION` +1. Mění se výchozí kresba → náhled.
+2. Hrubá = sjednocený obrys všech dílů kromě výřezů a dílů pod lícem hostitele (Revit „Coarse“ = obálka).
+3. Střední = obrys + viditelné hrany dílů shora; hrana na obrysu nebo na hraně vyššího dílu se nekreslí
+   dvakrát. Jemná = navíc hrany zakryté vyšším dílem čárkovaně (Archicad: skryté nohy pod deskou).
+4. Vytažený obrys s osou x / y se kreslí po konvexních kusech (vidět je schod boku křesla); profil po dráze
+   jako sjednocení průmětů kusů; zaoblený kvádr se zaoblenými rohy; válec osy x / y jako obdélník.
+5. Obrys výřezu čárkovaně od střední vždy (zjednodušení „je-li těleso pod plochou“ z jednotného předmětu 3.4).
+6. Díl předmětu na horním líci, který leží celý pod lícem (z ≤ 0), se kreslí jen čárkovaně v jemné a do obrysu
+   nepatří (dřez pod deskou je vidět, miska průchodky ne).
+7. Kování uložené na bok nebo spodní líc se kreslí jen v jemné (obrys) – jako dosavadní kování skříní.
+8. Pohled a řez zůstávají z těles dílů jako u ostatních předmětů (P2): podrobnost se v nich nerozlišuje.
+9. Pera jen rolí (obrys / vnitřní / zakryté) → položky grafiky `item.*` (základy 11, 32); test to hlídá.
 
 ## Předávka pro PS2
 
