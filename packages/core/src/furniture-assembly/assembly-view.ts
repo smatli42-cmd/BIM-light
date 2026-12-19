@@ -1,0 +1,102 @@
+// Editor sestavy (A5d, akceptační list 2, 3, 7): dílce všech kusů a společných dílů v soustavě sestavy (osa x po
+// čele prvního člena, y dozadu, z od podlaží) – z nich web kreslí čelo, půdorys a řez celé sestavy. Kusy mimo
+// osu (roh L) se vezmou obálkou dílce v soustavě sestavy.
+import { boardBox, cabinetFrame, toLocal, toPlan, type CabinetFrame, type LocalBox } from '../cabinet/frame.ts';
+import type { BoardRole, Cabinet } from '../cabinet/types.ts';
+import type { Id } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
+import { orderedMembers } from './members.ts';
+import { sharedParts } from './shared-follow.ts';
+import { assemblyAxis } from './shared-range.ts';
+import type { FurnitureAssembly } from './types.ts';
+
+/** Kvádr v soustavě sestavy (mm). */
+export interface AxisBox {
+  readonly x0: number;
+  readonly x1: number;
+  readonly y0: number;
+  readonly y1: number;
+  readonly z0: number;
+  readonly z1: number;
+}
+
+export interface AxisBoard extends AxisBox {
+  readonly id: string;
+  readonly role: BoardRole;
+}
+
+/** Kus nebo společný díl sestavy v její soustavě. */
+export interface AssemblyPiece {
+  readonly id: Id;
+  readonly mark: string;
+  readonly name: string;
+  readonly shared: boolean;
+  /** Lokální počátek skříně po ose sestavy a výška spodku nad podlažím. */
+  readonly x: number;
+  readonly z: number;
+  /** Osa x skříně jde po ose sestavy (rovná řada); jinak je kus natočený. */
+  readonly along: boolean;
+  /** Obálka kusu. */
+  readonly box: AxisBox;
+  readonly boards: readonly AxisBoard[];
+}
+
+export interface AssemblyView {
+  readonly pieces: readonly AssemblyPiece[];
+  /** Obálka všech kusů a dílů; prázdná sestava = null. */
+  readonly box: AxisBox | null;
+}
+
+function axisBox(m: Model, axis: CabinetFrame, c: Cabinet, k: LocalBox): AxisBox {
+  const f = cabinetFrame(m, c);
+  const pts = [
+    [k.x, k.y],
+    [k.x + k.dx, k.y],
+    [k.x + k.dx, k.y + k.dy],
+    [k.x, k.y + k.dy],
+  ].map(([x, y]) => toLocal(axis, toPlan(f, x as number, y as number)));
+  const xs = pts.map((p) => p.x);
+  const ys = pts.map((p) => p.y);
+  const z0 = c.elevation + k.z;
+  return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), z0, z1: z0 + k.dz };
+}
+
+/** Obálka kvádrů; žádný = null. */
+export function boxUnion(list: readonly AxisBox[]): AxisBox | null {
+  if (!list.length) return null;
+  const lo = (f: (b: AxisBox) => number) => Math.min(...list.map(f));
+  const hi = (f: (b: AxisBox) => number) => Math.max(...list.map(f));
+  return {
+    x0: lo((b) => b.x0),
+    x1: hi((b) => b.x1),
+    y0: lo((b) => b.y0),
+    y1: hi((b) => b.y1),
+    z0: lo((b) => b.z0),
+    z1: hi((b) => b.z1),
+  };
+}
+
+function piece(m: Model, axis: CabinetFrame, c: Cabinet, shared: boolean): AssemblyPiece | null {
+  const boards = c.boards.map((b) => ({ id: b.id, role: b.role, ...axisBox(m, axis, c, boardBox(b)) }));
+  const box = boxUnion(boards);
+  if (!box) return null;
+  const f = cabinetFrame(m, c);
+  const along = f.ex.x * axis.ex.x + f.ex.y * axis.ex.y > 0.999;
+  const x = toLocal(axis, f.origin).x;
+  return { id: c.id, mark: c.mark, name: c.name, shared, x, z: c.elevation, along, box, boards };
+}
+
+/** Kusy (pořadí zleva doprava) a společné díly sestavy v její soustavě. */
+export function assemblyView(m: Model, a: FurnitureAssembly): AssemblyView {
+  const axis = assemblyAxis(m, a);
+  if (!axis) return { pieces: [], box: null };
+  const pieces = [
+    ...orderedMembers(m, a).map((c) => piece(m, axis, c, false)),
+    ...sharedParts(m, a.id).map((c) => piece(m, axis, c, true)),
+  ].filter((p): p is AssemblyPiece => !!p);
+  return { pieces, box: boxUnion(pieces.map((p) => p.box)) };
+}
+
+/** Kusy a díly, které protíná svislý řez kolmo na osu v místě `x`. */
+export const piecesAt = (v: AssemblyView, x: number): AssemblyPiece[] =>
+  v.pieces.filter((p) => p.box.x0 < x && p.box.x1 > x);
