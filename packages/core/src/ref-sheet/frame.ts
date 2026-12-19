@@ -40,6 +40,19 @@ export function framePoint(f: RefFrame, p: Vec2): Vec2 {
   return { x: at.x + x * Math.cos(t) - y * Math.sin(t), y: at.y + x * Math.sin(t) + y * Math.cos(t) };
 }
 
+/** Opak framePoint: skutečný bod zpět na papír (překryv modelu na výřez PDF, PK2-1). */
+export function framePaper(f: RefFrame, p: Vec2): Vec2 {
+  const at = f.at ?? { x: 0, y: 0 };
+  const o = f.origin ?? { x: 0, y: 0 };
+  const t = (-(f.rotation ?? 0) * Math.PI) / 180;
+  const x = p.x - at.x;
+  const y = p.y - at.y;
+  return {
+    x: o.x + (x * Math.cos(t) - y * Math.sin(t)) / f.scale,
+    y: o.y + (x * Math.sin(t) + y * Math.cos(t)) / f.scale,
+  };
+}
+
 /** Položka v rámci: body otočené a zvětšené, poloměry a výšky textu krát měřítko, úhly + natočení. */
 export function frameItem(f: RefFrame, it: RefItem): RefItem {
   const P = (p: Vec2) => framePoint(f, p);

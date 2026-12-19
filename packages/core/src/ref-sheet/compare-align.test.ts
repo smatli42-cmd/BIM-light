@@ -90,4 +90,15 @@ describe(`${P}: srovnání a výpis pdf_compare`, () => {
     expect(r.shift).toEqual([0, 0]);
     expect(r.match).toBe(true);
   });
+  it(`${P} PK2-1: bez obrysů výkresu nebo bez párů – verdict unverified s důvodem, ne shoda`, () => {
+    const none = compareOutlines(model, [], { view: 'plan' });
+    expect(none).toMatchObject({ match: false, verdict: 'unverified' });
+    expect(none.reason).toMatch(/obrys/);
+    const far = compareOutlines(model, [outline(1, [0, 0, 50, 50])], { view: 'plan', align: 'frame' });
+    expect(far.verdict).toBe('unverified');
+    const ok = compareOutlines(model, [outline(1, DESK), ...SLATS.map((s, i) => outline(i + 2, s))], {
+      view: 'plan',
+    });
+    expect(ok).toMatchObject({ match: true, verdict: 'ok' });
+  });
 });

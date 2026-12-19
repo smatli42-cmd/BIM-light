@@ -4,6 +4,7 @@
 // Srovnání podle největších dílů (fronta-nalezu-2 PM5-11), viditelné kusy dílu zvlášť (PM5-12), chybějící
 // obrysy jen v ploše prvku a nejvýš limit (PK-4).
 import { cmpShape, maxDeviation, moveShape, type CmpShape, type CmpShapeIn } from './compare-shape.ts';
+import { verdictOf } from './compare-verdict.ts';
 import type { RefRect } from './types.ts';
 
 export interface CmpModelPart extends CmpShapeIn {
@@ -228,7 +229,7 @@ export function compareOutlines(
     view: o.view,
     tol,
     shift: [r1(sx), r1(sy)],
-    match: pairs.every((p) => p.ok) && !missing.length && !extra.length,
+    ...verdictOf(visible.length, outlines.length, pairs, missing.length + extra.length),
     maxDev: r1(Math.max(0, ...pairs.map((p) => p.maxDev))),
     pairs: pairs.map(({ mb, db, edge, ...p }) =>
       p.ok ? p : { ...p, edge, move: [r1(cx(db) - cx(mb)), r1(cy(db) - cy(mb))] },

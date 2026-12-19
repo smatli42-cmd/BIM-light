@@ -15,6 +15,7 @@ import {
 import { FileError } from '../files.ts';
 import { error, text, type McpResult } from '../result.ts';
 import { compareTool, type ModelOutlines } from './compare-tool.ts';
+import { overlayTool } from './overlay-tool.ts';
 import { dimsTool, regionArg } from './dims-tool.ts';
 import { factsTool } from './facts-tool.ts';
 import { outlinesTool } from './outlines-tool.ts';
@@ -44,6 +45,7 @@ export async function pdfTool(
     if (name === 'pdf.facts') return factsTool(s, args);
     if (name === 'pdf.render') return await render(s, args);
     if (name === 'pdf.compare' && model) return compareTool(s, args, model);
+    if (name === 'pdf.overlay' && model) return await overlayTool(s, args, model);
     return error('unknown-tool', `Nástroj ${name} neexistuje`);
   } catch (e) {
     if (e instanceof FileError) return error('file', e.message);

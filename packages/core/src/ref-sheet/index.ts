@@ -33,7 +33,7 @@ export {
 } from './query.ts';
 export { sheetSummary, sheetWarnings, kindCounts, WARN_NO_VECTORS, WARN_TEXT_AS_LINES } from './summary.ts';
 export { parseDimNumber, type RefDimKind } from './dim-number.ts';
-export { frameError, framePoint, frameItem, type RefFrame } from './frame.ts';
+export { frameError, framePoint, framePaper, frameItem, type RefFrame } from './frame.ts';
 export { findDims, type RefDimRaw, type RefDimFlag } from './dims.ts';
 export {
   SCALE_SERIES,
@@ -72,3 +72,4 @@ export {
   type CmpDrawingOutline,
   type CompareOptions,
 } from './compare.ts';
+export { cmpShape, type CmpShape, type CmpShapeIn } from './compare-shape.ts';

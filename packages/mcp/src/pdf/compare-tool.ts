@@ -43,8 +43,8 @@ function modelParts(m: ModelOutlines): CmpModelPart[] {
   );
 }
 
-/** Spustí pdf_compare nad otevřeným listem s obrysy modelu. */
-export function compareTool(s: OpenSheet, args: Record<string, unknown>, model: ModelOutlines): McpResult {
+/** Porovnání nad otevřeným listem: oblast, rámec, díly modelu a výsledek jádra (pro compare i overlay). */
+export function compareRun(s: OpenSheet, args: Record<string, unknown>, model: ModelOutlines) {
   const region = regionArg(s, args);
   if (!region) throw new RefQueryError('pdf_compare potřebuje region (oblast pohledu z pdf_open).');
   const frame = frameOf(s, args, region.id);
@@ -57,6 +57,29 @@ export function compareTool(s: OpenSheet, args: Record<string, unknown>, model: 
   const tol = typeof args['tol'] === 'number' ? args['tol'] : undefined;
   const limit = typeof args['limit'] === 'number' ? args['limit'] : undefined;
   const opts = { view: model.view, align, ...(tol ? { tol } : {}), ...(limit ? { limit } : {}) } as const;
-  const r = compareOutlines(modelParts(model), drawing, opts);
-  return { content: [text({ ok: true, sheet: s.id, region: region.id, axes: model.axes, ...r })] };
+  const parts = modelParts(model);
+  return { region, frame, parts, result: compareOutlines(parts, drawing, opts) };
+}
+
+/** Spustí pdf_compare nad otevřeným listem s obrysy modelu. */
+export function compareTool(s: OpenSheet, args: Record<string, unknown>, model: ModelOutlines): McpResult {
+  const { region, result } = compareRun(s, args, model);
+  return { content: [text({ ok: true, sheet: s.id, region: region.id, axes: model.axes, ...result })] };
+}
+
+/**
+ * Selhání kontroly (fronta-nalezu-2 PK2-1): chyba dotazu modelu nebo porovnání = „neověřeno“ s důvodem,
+ * aby ho AI nepřešla jako shodu.
+ */
+export function unverified(cause: McpResult | unknown): McpResult {
+  const r = cause as McpResult;
+  const t = Array.isArray(r?.content) ? r.content.find((c) => c.type === 'text') : undefined;
+  const body = t && t.type === 'text' ? (JSON.parse(t.text) as Record<string, unknown>) : {};
+  const err = body['error'] as { message?: string } | undefined;
+  const reason = err?.message ?? (cause instanceof Error ? cause.message : 'kontrola selhala');
+  const error = err ?? { code: 'compare', message: reason };
+  return {
+    content: [text({ ok: false, verdict: 'unverified', match: false, reason, error })],
+    isError: true,
+  };
 }

@@ -1,7 +1,7 @@
 // Obrázek výřezu PDF (navrh-pdf-podklad 5, pdf_render): stránku vykreslí pdf.js přes @napi-rs/canvas (plátno
 // bez prohlížeče) jen v obdélníku oblasti, delší strana nejvýš maxPx. Zvýraznění = červený obdélník kolem
 // vybraných položek, ať AI vidí, co čte. Jde i u PDF bez vektorů (sken).
-import type { RefRect } from '@bim-light/core';
+import type { RefRect, Vec2 } from '@bim-light/core';
 import type { PdfDoc } from './read.ts';
 
 const MM = 25.4 / 72;
@@ -9,8 +9,15 @@ export const RENDER_MAX_PX = 1600;
 
 interface Canvas2D {
   strokeStyle: string;
+  fillStyle: string;
   lineWidth: number;
+  font: string;
   strokeRect(x: number, y: number, w: number, h: number): void;
+  beginPath(): void;
+  moveTo(x: number, y: number): void;
+  lineTo(x: number, y: number): void;
+  stroke(): void;
+  fillText(t: string, x: number, y: number): void;
 }
 interface CanvasEntry {
   canvas: { toBuffer(mime: 'image/png'): Uint8Array };
@@ -26,7 +33,16 @@ export interface RenderInput {
   /** Výřez v mm papíru (y nahoru); bez výřezu celá stránka. */
   rect?: RefRect;
   highlight?: readonly RefRect[];
+  /** Překryv (pdf_overlay): úsečky v mm papíru s barvou a číslem dílu u bodu at. */
+  overlay?: readonly OverlayShape[];
   maxPx?: number;
+}
+
+export interface OverlayShape {
+  readonly segs: readonly (readonly [Vec2, Vec2])[];
+  readonly color: string;
+  readonly label?: string;
+  readonly at?: Vec2;
 }
 
 export interface RenderOutput {
@@ -60,16 +76,36 @@ export async function renderRegion(doc: PdfDoc, input: RenderInput): Promise<Ren
       background: '#ffffff',
     }).promise;
     const px = (x: number, y: number): [number, number] => [((x - r.x0) / MM) * s, ((r.y1 - y) / MM) * s];
-    for (const h of input.highlight ?? []) {
-      entry.context.strokeStyle = '#ff0000';
-      entry.context.lineWidth = 2;
-      const [x0, y0] = px(h.x0 - 1, h.y1 + 1);
-      const [x1, y1] = px(h.x1 + 1, h.y0 - 1);
-      entry.context.strokeRect(x0, y0, x1 - x0, y1 - y0);
-    }
+    drawMarks(entry.context, px, input);
     return { png: entry.canvas.toBuffer('image/png'), width, height, pxPerMm: s / MM, rect: r };
   } finally {
     factory.destroy(entry);
+  }
+}
+
+type Px = (x: number, y: number) => [number, number];
+
+/** Zvýraznění (červené obdélníky) a překryv dílů (barevné úsečky s číslem). */
+function drawMarks(c: Canvas2D, px: Px, input: RenderInput): void {
+  c.lineWidth = 2;
+  for (const h of input.highlight ?? []) {
+    c.strokeStyle = '#ff0000';
+    const [x0, y0] = px(h.x0 - 1, h.y1 + 1);
+    const [x1, y1] = px(h.x1 + 1, h.y0 - 1);
+    c.strokeRect(x0, y0, x1 - x0, y1 - y0);
+  }
+  c.font = 'bold 14px sans-serif';
+  for (const o of input.overlay ?? []) {
+    c.strokeStyle = o.color;
+    c.beginPath();
+    for (const [a, b] of o.segs) {
+      c.moveTo(...px(a.x, a.y));
+      c.lineTo(...px(b.x, b.y));
+    }
+    c.stroke();
+    if (!o.label || !o.at) continue;
+    c.fillStyle = o.color;
+    c.fillText(o.label, ...px(o.at.x, o.at.y));
   }
 }
 
