@@ -81,7 +81,7 @@ const isInside = (b: Board) =>
 const isFace = (b: Board) => isFront(b) || (b.role === 'filler' && /^(front|face):/.test(b.gen ?? ''));
 
 function frontsOf(model: Model, c: Cabinet, keys: readonly string[]): ElevFront[] {
-  const handles = new Map(cabinetHandles(c).map((h) => [h.frontId, h]));
+  const handles = new Map(cabinetHandles(c, model).map((h) => [h.frontId, h]));
   return c.boards.filter(isFace).map((b) => {
     const path = frontSpacePath(b);
     const h = handles.get(b.id);

@@ -4,11 +4,14 @@
 import { useState } from 'preact/hooks';
 import {
   frontProblems,
+  handleKindOf,
+  handleRequest,
   laidFronts,
   nodeAt,
   OVERLAY_NAMES,
   roleThickness,
   type Cabinet,
+  type CabinetHandleKind,
   type FrontCell,
   type GridPath,
   type GridSplit,
@@ -134,9 +137,9 @@ function Finish({ s, c, path, cell }: { s: Session; c: Cabinet; path: GridPath; 
         <Pick
           label="Úchytka"
           testid="front-handle"
-          value={cell.handle?.kind ?? ''}
+          value={handleKindOf(s.model, cell.handle) ?? ''}
           items={HANDLES}
-          on={(k) => set({ handle: k ? { kind: k } : null })}
+          on={(k) => set({ handle: k ? handleRequest(k as CabinetHandleKind) : null })}
         />
       )}
       {(cell.front === 'door' || cell.front === 'doors') && (

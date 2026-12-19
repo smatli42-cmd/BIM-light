@@ -35,8 +35,12 @@ function cab(height = 2000) {
 describe('E3 – úchytky', () => {
   it(`${P}: madlo dvířek u strany úchytky (pant vpravo → madlo vlevo), vysoká skříň ve výšce 1050`, () => {
     const { f, id, c } = cab();
-    f.run('cabinet.setSpace', { cabinetId: id, path: [0], handle: { kind: 'bar', length: 160 } });
-    const [h] = cabinetHandles(c());
+    f.run('cabinet.setSpace', {
+      cabinetId: id,
+      path: [0],
+      handle: { template: 'handleBar', params: { length: 160 } },
+    });
+    const [h] = cabinetHandles(c(), f.model);
     const door = boardBox(c().boards.find((b) => b.id === h!.frontId)!);
     expect(h!.box!.x + h!.box!.dx / 2).toBe(door.x + 40);
     expect(h!.box!.z + h!.box!.dz / 2).toBe(1050);
@@ -46,9 +50,9 @@ describe('E3 – úchytky', () => {
 
   it(`${P}: spodní skříňka – madlo u horního okraje; zásuvky – knoflík uprostřed každého čela`, () => {
     const { f, id, c } = cab(800);
-    f.run('cabinet.setSpace', { cabinetId: id, path: [0], handle: { kind: 'bar' } });
-    f.run('cabinet.setSpace', { cabinetId: id, path: [1], handle: { kind: 'knob' } });
-    const hs = cabinetHandles(c());
+    f.run('cabinet.setSpace', { cabinetId: id, path: [0], handle: { template: 'handleBar' } });
+    f.run('cabinet.setSpace', { cabinetId: id, path: [1], handle: { template: 'handleKnob' } });
+    const hs = cabinetHandles(c(), f.model);
     const bar = hs.find((h) => h.kind === 'bar')!;
     const door = boardBox(c().boards.find((b) => b.id === bar.frontId)!);
     expect(door.z + door.dz - (bar.box!.z + bar.box!.dz)).toBe(60);
@@ -58,7 +62,7 @@ describe('E3 – úchytky', () => {
       const fr = boardBox(c().boards.find((b) => b.id === k.frontId)!);
       expect(k.box!.z + k.box!.dz / 2).toBeCloseTo(fr.z + fr.dz / 2, 6);
     }
-    expect(noFrontHw(cabinetFittings(c()))).toEqual([
+    expect(noFrontHw(cabinetFittings(c(), f.model))).toEqual([
       { name: 'Madlo rozteč 160 mm', kind: 'bar', length: 160, count: 1 },
       { name: 'Knoflík Ø 30 mm', kind: 'knob', length: 30, count: 3 },
     ]);
@@ -67,13 +71,13 @@ describe('E3 – úchytky', () => {
   it(`${P}: tělesa úchytek ve 3D a v pohledu na čelo; null úchytku zruší; Zpět`, () => {
     const { f, id, c } = cab();
     const before = drawCabinetEditorView(f.model, id, 'front').primitives.length;
-    f.run('cabinet.setSpace', { cabinetId: id, path: [1], handle: { kind: 'edge' } });
+    f.run('cabinet.setSpace', { cabinetId: id, path: [1], handle: { template: 'handleEdge' } });
     expect(cabinetSolids(f.model, c()).filter((s) => s.boardId.startsWith('handle:'))).toHaveLength(3);
     expect(drawCabinetEditorView(f.model, id, 'front').primitives.length).toBeGreaterThan(before);
     f.run('cabinet.setSpace', { cabinetId: id, path: [1], handle: null });
-    expect(cabinetHandles(c())).toEqual([]);
+    expect(cabinetHandles(c(), f.model)).toEqual([]);
     f.editor.undo();
-    expect(cabinetHandles(c())).toHaveLength(3);
+    expect(cabinetHandles(c(), f.model)).toHaveLength(3);
   });
 
   it(`E3 šatní tyč: přes světlost přihrádky 60 mm pod horní deskou, uprostřed hloubky, kování, za dvířky čárkovaně`, () => {
@@ -83,7 +87,7 @@ describe('E3 – úchytky', () => {
     const sp = laidSpaces(c()).spaces[0]!.rect;
     expect(r!.box.x).toBe(sp.x0 + 2);
     expect(r!.box.z + r!.box.dz / 2).toBe(sp.z1 - 60);
-    expect(noFrontHw(cabinetFittings(c()))).toEqual([
+    expect(noFrontHw(cabinetFittings(c(), f.model))).toEqual([
       {
         name: `Šatní tyč ovál 30 × 15, délka ${r!.length} mm (2 držáky)`,
         kind: 'rail',
@@ -102,14 +106,14 @@ describe('E3 – úchytky', () => {
     f.run('cabinet.setSpaceSize', { cabinetId: id, path: [0], size: 80 });
     f.run('cabinet.setSpace', { cabinetId: id, path: [0], rail: true, front: 'none' });
     expect(cabinetRails(c())).toEqual([]);
-    expect(cabinetFittings(c()).filter((x) => x.kind === 'rail')).toEqual([]);
+    expect(cabinetFittings(c(), f.model).filter((x) => x.kind === 'rail')).toEqual([]);
   });
 
   it(`${P}: tlačný otvírač – v seznamu kování, bez tělesa`, () => {
     const { f, id, c } = cab();
-    f.run('cabinet.setSpace', { cabinetId: id, path: [0], handle: { kind: 'push' } });
+    f.run('cabinet.setSpace', { cabinetId: id, path: [0], handle: { template: 'push' } });
     expect(cabinetSolids(f.model, c()).some((s) => s.boardId.startsWith('handle:'))).toBe(false);
-    expect(noFrontHw(cabinetFittings(c()))).toEqual([
+    expect(noFrontHw(cabinetFittings(c(), f.model))).toEqual([
       { name: 'Tlačný otvírač', kind: 'push', length: 0, count: 1 },
     ]);
   });
@@ -118,8 +122,8 @@ describe('E3 – úchytky', () => {
 describe('kování čel – závěsy a výsuvy (test pult recepce přes MCP 2026-12-17)', () => {
   const Q = 'STAV-nabytek-atyp / mezery recepce 1';
   it(`${Q}: dvířka 2000 mm = 4 závěsy, 3 zásuvky = 3 páry výsuvů jedné délky`, () => {
-    const { c } = cab();
-    const rows = cabinetFittings(c());
+    const { f, c } = cab();
+    const rows = cabinetFittings(c(), f.model);
     expect(rows.find((r) => r.kind === 'hinge')?.count).toBe(4);
     const runners = rows.filter((r) => r.kind === 'runner');
     expect(runners).toHaveLength(1);
@@ -130,7 +134,7 @@ describe('kování čel – závěsy a výsuvy (test pult recepce přes MCP 2026
   it(`${Q}: nízká skříňka – dvířka 800 mm mají 2 závěsy; kratší zásuvka má vlastní řádek výsuvu`, () => {
     const { f, id, c } = cab(800);
     f.run('cabinet.setSpace', { cabinetId: id, path: [1], drawerDepth: 300 });
-    const rows = cabinetFittings(c());
+    const rows = cabinetFittings(c(), f.model);
     expect(rows.find((r) => r.kind === 'hinge')?.count).toBe(2);
     expect(rows.filter((r) => r.kind === 'runner').map((r) => r.length)).toEqual([300]);
   });

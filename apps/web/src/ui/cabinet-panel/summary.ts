@@ -2,6 +2,7 @@
 // (příručka vzhledu 5 – řádek sekce: název a pod ním souhrn). Čisté funkce nad skříní – testuje je vitest.
 import {
   CABINET_HANDLE_NAMES,
+  handleKindOf,
   cabinetBox,
   drawerCount,
   laidSpaces,
@@ -117,7 +118,8 @@ function look(m: Model, c: Cabinet): string {
   if (!first) return 'skříň nemá čela';
   const sp = first.panel;
   const style = (sp.styleId && m.frontStyles[sp.styleId]?.name) || (sp.glazing ? 'Prosklená' : 'Hladké');
-  const handle = sp.handle ? CABINET_HANDLE_NAMES[sp.handle.kind] : 'bez úchytky';
+  const kind = handleKindOf(m, sp.handle);
+  const handle = kind ? CABINET_HANDLE_NAMES[kind] : 'bez úchytky';
   return `${style}, ${handle}`;
 }
 

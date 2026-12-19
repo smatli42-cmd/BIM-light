@@ -367,17 +367,20 @@ test('navrh-editor-skrine E3: úchytky z lišty – madlo, další klik další 
   await run(page, 'cabinet.setSpace', { cabinetId: id, path: [], front: 'door', hinge: 'left' });
   await clickAt(page, 500, 300);
   await page.getByTestId('cabinet-open-editor').click();
+  // J5: úchytka je typ předmětu – název typu ukáže rozteč.
   const handle = () =>
-    page.evaluate(
-      (cid) =>
-        (window.__bim!.query('cabinet.spaces', { cabinetId: cid }) as { spaces: { handle: unknown }[] })
-          .spaces[0]?.handle,
-      id,
-    );
+    page.evaluate((cid) => {
+      const b = window.__bim!;
+      const sp = (
+        b.query('cabinet.spaces', { cabinetId: cid }) as { spaces: { handle: { typeId?: string } | null }[] }
+      ).spaces[0]?.handle;
+      if (!sp) return null;
+      return sp.typeId ? b.model().itemTypes[sp.typeId]?.name : 'push';
+    }, id);
   await tool(page, 'tb-handle-bar');
-  await expect.poll(handle).toEqual({ kind: 'bar', length: 160 });
+  await expect.poll(handle).toBe('Madlo rozteč 160 mm');
   await tool(page, 'tb-handle-bar');
-  await expect.poll(handle).toEqual({ kind: 'bar', length: 192 });
+  await expect.poll(handle).toBe('Madlo rozteč 192 mm');
   await more(page, 'cab-editor-parts-open');
   await expect(page.getByTestId('cabinet-fitting-1')).toContainText('Madlo rozteč 192 mm');
   await tool(page, 'tb-handle-none');

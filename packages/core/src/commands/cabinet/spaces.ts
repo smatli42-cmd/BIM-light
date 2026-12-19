@@ -2,7 +2,13 @@
 // čelo), sloučit, obsah (police, čelo), velikost (světlost; null = rovnoměrná, equal = srovnat na stejné).
 // Dílce se přestaví z přihrádek; zamčené a ruční dílce zůstanou. Každý příkaz = jeden krok Zpět.
 import { MAX_RUNNER, MIN_RUNNER, RUNNER_STEP } from '../../cabinet/drawers.ts';
-import { CABINET_HANDLE_KINDS, type CabinetHandleSpec } from '../../cabinet/handles.ts';
+import {
+  HANDLE_PARAM_DOC,
+  HANDLE_SCHEMA,
+  handleTypeFor,
+  withHandleType,
+  type HandleParam,
+} from './handle-type.ts';
 import { rebuildCabinet, spaceKey, spacesOf, spacesProblem } from '../../cabinet/spaces.ts';
 import {
   DOOR_HINGES,
@@ -162,12 +168,6 @@ export const cabinetMergeSpace = defineCommand<{ cabinetId: Id; path: GridPath }
 });
 
 /** Nová úchytka přihrádky; poloha (cabinet.setHandle) zůstane u madla a knoflíku. */
-function keepPlace(old: CabinetHandleSpec | undefined, h: CabinetHandleSpec): CabinetHandleSpec {
-  const { kind: _k, length: _l, ...place } = old ?? { kind: h.kind };
-  const keep = h.kind === 'bar' || h.kind === 'knob';
-  return { kind: h.kind, ...(h.length && { length: Math.round(h.length) }), ...(keep && place) };
-}
-
 export const cabinetSetSpace = defineCommand<{
   cabinetId: Id;
   path: GridPath;
@@ -178,7 +178,7 @@ export const cabinetSetSpace = defineCommand<{
   drawers?: number;
   drawerDepth?: number | null;
   overlay?: DoorOverlay;
-  handle?: CabinetHandleSpec | null;
+  handle?: HandleParam | null;
   rail?: boolean;
 }>({
   name: 'cabinet.setSpace',
@@ -187,9 +187,9 @@ export const cabinetSetSpace = defineCommand<{
     'Obsah přihrádky path: počet nastavitelných polic shelves, z toho navíc výsuvné police pullOuts (na výsuvech, dole; bez pevné police), čelo front (none = otevřená, door = dvířka, ' +
     'doors = pár dvířek, filler = výplň bez otevírání, drawers = zásuvky), u jedněch dvířek závěs hinge, ' +
     'u zásuvek jejich počet drawers (výchozí 3), délka výsuvu drawerDepth (250–650 po 50, null = podle hloubky) a druh pantu čela overlay (full = naložený přes bok, half = ' +
-    'polonaložený – sousední čela sdílí příčku napůl, inset = vložený mezi boky). handle = úchytka čel ' +
-    '(kind bar = madlo s roztečí length, knob = knoflík, edge = úchytková lišta po horní hraně, length chybí = ' +
-    'celá; push = tlačný otvírač), null = bez úchytky. rail = šatní tyč (true přidá pevnou pod horní deskou, false odebere všechny; víc tyčí cabinet.setRails). Dílce se vytvoří ' +
+    'polonaložený – sousední čela sdílí příčku napůl, inset = vložený mezi boky). ' +
+    HANDLE_PARAM_DOC +
+    ' rail = šatní tyč (true přidá pevnou pod horní deskou, false odebere všechny; víc tyčí cabinet.setRails). Dílce se vytvoří ' +
     'samy.',
   group: GROUP,
   params: S.object(
@@ -209,22 +209,13 @@ export const cabinetSetSpace = defineCommand<{
       overlay: S.enumOf(DOOR_OVERLAYS, 'druh pantu čela: full naložený / half polonaložený / inset vložený'),
       hinge: S.enumOf(DOOR_HINGES, 'jedna dvířka: závěs left / right'),
       rail: { type: 'boolean', description: 'šatní tyč pod horní deskou přihrádky' },
-      handle: {
-        oneOf: [
-          S.object(
-            {
-              kind: S.enumOf(CABINET_HANDLE_KINDS, 'úchytka: bar / knob / edge / push'),
-              length: S.number('rozteč madla / délka lišty (mm)', { minimum: 16, maximum: 3000 }),
-            },
-            ['kind'],
-          ),
-          { type: 'null' },
-        ],
-      },
+      handle: HANDLE_SCHEMA,
     },
     ['cabinetId', 'path'],
   ),
-  run(model, { cabinetId, path, ...patch }) {
+  run(model, { cabinetId, path, ...patch }, ctx) {
+    const got = patch.handle ? handleTypeFor(model, ctx, patch.handle) : null;
+    if (got) model = got.model;
     // Nový obsah přihrádky vrátí dílce téhož druhu, které v ní uživatel dřív smazal (nové čelo vrátí čelo,
     // nový počet polic police); ostatní smazané dílce zůstanou smazané (připomínka uživatele 2026-12-11 – 3).
     const c0 = corpusOf(model, cabinetId);
@@ -248,7 +239,7 @@ export const cabinetSetSpace = defineCommand<{
         const next = {
           ...base,
           ...rest,
-          ...(handle && { handle: keepPlace(sp.handle, handle) }),
+          ...(got && { handle: withHandleType(sp.handle, got.typeId) }),
           ...(patch.shelves !== undefined && { shelves: Math.round(patch.shelves) }),
           ...(patch.pullOuts !== undefined && { pullOuts: Math.round(patch.pullOuts) }),
           ...(patch.drawers !== undefined && { drawers: Math.round(patch.drawers) }),

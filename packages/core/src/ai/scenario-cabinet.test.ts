@@ -262,7 +262,11 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
     });
     expect(placed).toHaveLength(1);
     // E3: madlo na dvířka pravé přihrádky – AI ho najde v seznamu kování.
-    c.ai.call('cabinet.setSpace', { cabinetId: id, path: [1], handle: { kind: 'bar', length: 128 } });
+    c.ai.call('cabinet.setSpace', {
+      cabinetId: id,
+      path: [1],
+      handle: { template: 'handleBar', params: { length: 128 } },
+    });
     const [parts] = c.ai.call<{ fittings: { name: string; count: number }[] }[]>('cabinet.parts', {
       cabinetId: id,
     });
@@ -272,6 +276,17 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
       length: 128,
       count: 1,
     });
+    // J5 (navrh-jednotny-predmet): úchytka je typ předmětu – AI ho přečte z cabinet.parts, zkopíruje jako
+    // „Madlo nerez“ s jinou roztečí a nastaví ho přihrádce; kování má pak vlastní řádek.
+    const [withType] = c.ai.call<{ handles: { typeId: string | null }[] }[]>('cabinet.parts', {
+      cabinetId: id,
+    });
+    const barType = withType?.handles[0]?.typeId as string;
+    const [steel] = c.ai.call<string[]>('itemType.duplicate', { typeId: barType, name: 'Madlo nerez' });
+    c.ai.call('itemType.update', { typeId: steel, params: { length: 192 } });
+    c.ai.call('cabinet.setSpace', { cabinetId: id, path: [1], handle: { typeId: steel } });
+    const [steelParts] = c.ai.call<{ fittings: { name: string }[] }[]>('cabinet.parts', { cabinetId: id });
+    expect(steelParts?.fittings.map((x) => x.name)).toContain('Madlo nerez');
     // Připomínka uživatele (police 2): nastavitelné police leží na kolících – kování je vypíše.
     expect(parts?.fittings.some((x) => x.name.startsWith('Kolík police'))).toBe(true);
     // E3: šatní tyč v levé přihrádce – v přihrádkách i v kování.

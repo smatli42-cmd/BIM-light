@@ -8,7 +8,7 @@ import { Num } from '../stair/StairFields.tsx';
 
 /** Vestavěné šablony, pak vlastní šablony projektu (navrh-p2b-sablony PS2). */
 const templateItems = (m: Model) => [
-  ...ITEM_TEMPLATES.map((t) => [t, templateOf(t).name] as const),
+  ...ITEM_TEMPLATES.filter((t) => !templateOf(t).front).map((t) => [t, templateOf(t).name] as const),
   ...Object.values(m.itemTemplates).map((t) => [t.id, `${t.name} (vlastní)`] as const),
 ];
 

@@ -44,6 +44,8 @@ export interface ItemTemplate {
   readonly appliance?: ApplianceSpec;
   /** Kus visí pod spodním lícem plochy, na které by stál (zásuvka a žlab pod deskou stolu, J3). */
   readonly under?: boolean;
+  /** Úchytka čela (J5): kus se nevkládá, drží ho pravidlo pole čel skříně (cabinet.setSpace › handle). */
+  readonly front?: boolean;
   /** Výchozí výška spodku nového kusu nad podlahou (digestoř); chybí = 0. */
   readonly elevation?: number;
   /** Povolená uložení kusu, první výchozí (J6); chybí = vestavěná šablona, uložení jako dosud. */

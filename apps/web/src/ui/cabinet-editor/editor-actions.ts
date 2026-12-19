@@ -3,6 +3,8 @@
 // z registru (cabinet.splitSpace / setSpace / mergeSpace / setSpaceSize / deleteBoards / setBoard).
 import {
   BAR_LENGTHS,
+  handleInfo,
+  handleRequest,
   drawerCount,
   isRailId,
   isFittingId,
@@ -100,11 +102,11 @@ export function handle(s: Session, c: Cabinet, kind: CabinetHandleKind | null) {
   const cur = paths.length ? spaceAt(c, paths[0] as GridPath)?.handle : undefined;
   let length: number | undefined;
   if (kind === 'bar') {
-    const i =
-      cur?.kind === 'bar' ? BAR_LENGTHS.indexOf((cur.length ?? 160) as (typeof BAR_LENGTHS)[number]) : -1;
+    const info = cur && handleInfo(s.model, cur);
+    const i = info?.kind === 'bar' ? BAR_LENGTHS.indexOf(info.size as (typeof BAR_LENGTHS)[number]) : -1;
     length = i < 0 ? 160 : BAR_LENGTHS[(i + 1) % BAR_LENGTHS.length];
   }
-  const spec = kind ? { kind, ...(length && { length }) } : null;
+  const spec = kind ? handleRequest(kind, length) : null;
   each(s, 'Úchytka', paths, (path) => s.run('cabinet.setSpace', { cabinetId: c.id, path, handle: spec }));
 }
 

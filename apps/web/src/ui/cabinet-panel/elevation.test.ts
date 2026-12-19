@@ -20,7 +20,7 @@ function mock() {
   const r = s.run('cabinet.create', { storeyId, point: { x: 0, y: 0 }, ...size, mark: 'K1' });
   const id = (r.ok ? r.created[0] : '') as Id;
   const run = (name: string, p: Record<string, unknown>) => s.run(name, { cabinetId: id, ...p });
-  const handle = { kind: 'bar' };
+  const handle = { template: 'handleBar' };
   run('cabinet.splitSpace', { path: [], dir: 'cols', count: 2 });
   run('cabinet.setSpace', { path: [0], front: 'doors', shelves: 3, handle });
   run('cabinet.setSpace', { path: [1], front: 'drawers', drawers: 3, handle });
@@ -43,7 +43,7 @@ describe('obrázky panelu skříně R7', () => {
       const k = boardBox(c().boards.find((b) => b.id === f.id)!);
       expect([f.x0, f.x1, f.z0, f.z1]).toEqual([k.x, k.x + k.dx, k.z, k.z + k.dz]);
     }
-    expect(e.fronts.filter((f) => f.handle?.box).length).toBe(cabinetHandles(c()).length);
+    expect(e.fronts.filter((f) => f.handle?.box).length).toBe(cabinetHandles(c(), s.model).length);
     expect(e.plinth!.z1 - e.plinth!.z0).toBe(80);
   });
 

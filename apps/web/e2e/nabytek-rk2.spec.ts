@@ -89,7 +89,12 @@ test(`${N}: tah police – číslo při tahu posune o přesnou délku (Alt = bez
 
 test(`${N}: tah úchytky na čele – u středu čela „uprostřed“, výš „nahoře“ s odsazením`, async ({ page }) => {
   const id = await editor(page, (cid) =>
-    run(page, 'cabinet.setSpace', { cabinetId: cid, path: [], front: 'door', handle: { kind: 'bar' } }),
+    run(page, 'cabinet.setSpace', {
+      cabinetId: cid,
+      path: [],
+      front: 'door',
+      handle: { template: 'handleBar' },
+    }),
   );
   const spec = () => cab(page, id).then((c) => (c.spaces?.kind === 'panel' ? c.spaces.handle : null));
   type Box = { x: number; z: number; dx: number; dz: number };

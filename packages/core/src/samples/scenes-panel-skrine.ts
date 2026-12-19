@@ -14,7 +14,7 @@ function mockCabinet(c: SampleContext) {
   });
   if (!id) return;
   const run = (name: string, p: Record<string, unknown>) => c.run(name, { cabinetId: id, ...p });
-  const handle = { kind: 'bar' };
+  const handle = { template: 'handleBar' };
   run('cabinet.splitSpace', { path: [], dir: 'cols', count: 2 });
   run('cabinet.setSpace', { path: [0], front: 'doors', shelves: 3, handle });
   run('cabinet.setSpace', { path: [1], front: 'drawers', drawers: 3, handle });

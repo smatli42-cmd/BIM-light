@@ -60,7 +60,11 @@ function fronts(c: SampleContext) {
   c.run('cabinet.splitFront', { cabinetId: cid, path: [0], dir: 'cols', count: 3 });
   c.run('cabinet.setFront', { cabinetId: cid, path: [0, 2], hinge: 'right' });
   c.run('cabinet.setFront', { cabinetId: cid, path: [1], front: 'drawers', drawers: 3 });
-  c.run('cabinet.setFront', { cabinetId: cid, path: [1], handle: { kind: 'bar', length: 320 } });
+  c.run('cabinet.setFront', {
+    cabinetId: cid,
+    path: [1],
+    handle: { template: 'handleBar', params: { length: 320 } },
+  });
 }
 
 export const ATYP_A2_SCENE: Sample = {

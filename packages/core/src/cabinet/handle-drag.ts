@@ -7,6 +7,7 @@ import { boardBox } from './frame.ts';
 import { frontCellRef } from './front-grid.ts';
 import { cabinetHandles } from './handles.ts';
 import { hingeEdges } from './roles.ts';
+import type { Model } from '../model/types.ts';
 import type { Cabinet } from './types.ts';
 
 export interface HandleDrag {
@@ -27,6 +28,7 @@ const step = (v: number, free: boolean, def: number, tol: number) =>
 
 /** Úchytka čela `frontId` se středem v bodě `p` (lokální x, z). */
 export function handleDrag(
+  model: Model,
   c: Cabinet,
   frontId: string,
   p: Vec2,
@@ -34,7 +36,7 @@ export function handleDrag(
   tol: number,
 ): HandleDrag | null {
   const b = c.boards.find((x) => x.id === frontId);
-  const h = cabinetHandles(c).find((x) => x.frontId === frontId);
+  const h = cabinetHandles(c, model).find((x) => x.frontId === frontId);
   const ref = b && frontCellRef(b);
   const path = ref?.path;
   if (!b || !h?.box || !path || h.kind === 'edge') return null;
@@ -69,8 +71,8 @@ export function handleDrag(
 }
 
 /** Úchytka pod bodem (lokální x, z) do `tol`. */
-export function handleAt(c: Cabinet, p: Vec2, tol: number): string | null {
-  const h = cabinetHandles(c).find(
+export function handleAt(model: Model, c: Cabinet, p: Vec2, tol: number): string | null {
+  const h = cabinetHandles(c, model).find(
     (x) =>
       x.box &&
       x.kind !== 'edge' &&

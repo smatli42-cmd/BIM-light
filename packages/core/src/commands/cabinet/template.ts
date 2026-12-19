@@ -7,6 +7,7 @@ import type { Id } from '../../ids/index.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { checkCorpus, corpusOf, GROUP, putCabinet, withRoleMaterial } from './shared.ts';
+import { withTemplateHandles } from './handle-type.ts';
 import { siphonCutout } from '../cutout/cutout.ts';
 import type { Cabinet } from '../../cabinet/types.ts';
 import type { CabinetTemplate } from '../../cabinet/templates.ts';
@@ -75,7 +76,8 @@ export const cabinetFromTemplate = defineCommand<{ cabinetId: Id; template: stri
       elevation: t.elevation ?? 0,
       fittings: [],
     };
-    const built = rebuildCabinet(base, corpus, t.spaces);
-    return { model: putCabinet(model, t.siphon ? withSiphon(built) : built) };
+    const own = withTemplateHandles(model, ctx, t.spaces);
+    const built = rebuildCabinet(base, corpus, own.spaces);
+    return { model: putCabinet(own.model, t.siphon ? withSiphon(built) : built) };
   },
 });

@@ -52,6 +52,9 @@ export const ITEM_TEMPLATES = [
   'powerBlock',
   'deskDrawer',
   'cableTray',
+  'handleBar',
+  'handleKnob',
+  'handleEdge',
 ] as const;
 export type ItemTemplateId = (typeof ITEM_TEMPLATES)[number];
 

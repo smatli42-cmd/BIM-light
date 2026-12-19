@@ -1,5 +1,6 @@
 // Typy předmětů (návrh volného nábytku 5, základ 21): typ = šablona, výchozí parametry nových kusů, materiály
 // podle role a označení. Změna rozměru kusu typ nemění (rozhodnutí uživatele 2026-12-12 „Ano, u kusu“).
+import { handleTypeIds } from '../../cabinet/handle-type.ts';
 import type { Id } from '../../ids/index.ts';
 import { sourceKey, sourceOf, templateFor, typeTemplate } from '../../item/template-for.ts';
 import type { ItemParams, ItemType } from '../../item/types.ts';
@@ -90,7 +91,8 @@ export const itemTypeUpdate = defineCommand<{
   label: 'Upravit typ předmětu',
   description:
     'Změní název, označení, výchozí parametry (jen pro nové kusy – vložené kusy si nesou vlastní) nebo ' +
-    'materiály rolí typu předmětu (role vypíše item.templates; null = bez materiálu).',
+    'materiály rolí typu předmětu (role vypíše item.templates; null = bez materiálu). Úchytka čel skříně bere ' +
+    'míry z typu – změna params platí pro všechna čela s tímto typem.',
   group: GROUP,
   params: S.object(
     {
@@ -165,7 +167,20 @@ export const itemTypeDelete = defineCommand<{ typeId: Id }>({
     itemTypeOf(model, typeId);
     const used = Object.values(model.items).filter((i) => i.typeId === typeId).length;
     if (used) fail('invalid-params', `Typ předmětu je použitý (${used} ks) – nejdřív smaž nebo přepni kusy`);
+    const fronts = handleUses(model, typeId);
+    if (fronts)
+      fail('invalid-params', `Typ je úchytka čel ${fronts} skříní – nejdřív jim nastav jinou úchytku`);
     const { [typeId]: _gone, ...rest } = model.itemTypes;
     return { model: { ...model, itemTypes: rest } };
   },
 });
+
+/** Počet skříní a typů skříní, jejichž pravidlo čel používá typ jako úchytku (J5). */
+function handleUses(model: Model, typeId: Id): number {
+  const bodies = [
+    ...Object.values(model.cabinets ?? {}),
+    ...Object.values(model.cabinetTypes ?? {}).map((t) => t.body),
+  ];
+  return bodies.filter((c) => [...handleTypeIds(c.spaces), ...handleTypeIds(c.fronts)].includes(typeId))
+    .length;
+}

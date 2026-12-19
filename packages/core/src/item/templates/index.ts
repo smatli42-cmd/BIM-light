@@ -21,6 +21,7 @@ import type { ItemTemplate } from './spec.ts';
 import { PRINTER, RADIATOR } from './room-equipment.ts';
 import { SINK } from './sink.ts';
 import { TABLE } from './table.ts';
+import { HANDLE_BAR, HANDLE_EDGE, HANDLE_KNOB } from './handles.ts';
 import { CABLE_TRAY, DESK_DRAWER, GROMMET, POWER_BLOCK } from './table-accessories.ts';
 
 export const TEMPLATES: Readonly<Record<ItemTemplateId, ItemTemplate>> = {
@@ -51,6 +52,9 @@ export const TEMPLATES: Readonly<Record<ItemTemplateId, ItemTemplate>> = {
   powerBlock: POWER_BLOCK,
   deskDrawer: DESK_DRAWER,
   cableTray: CABLE_TRAY,
+  handleBar: HANDLE_BAR,
+  handleKnob: HANDLE_KNOB,
+  handleEdge: HANDLE_EDGE,
 };
 
 export const templateOf = (id: ItemTemplateId): ItemTemplate => TEMPLATES[id];

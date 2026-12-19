@@ -20,7 +20,11 @@ function scene() {
     shelves: 3,
     doors: 2,
   });
-  f.run('cabinet.setSpace', { cabinetId: id as string, path: [], handle: { kind: 'bar', length: 160 } });
+  f.run('cabinet.setSpace', {
+    cabinetId: id as string,
+    path: [],
+    handle: { template: 'handleBar', params: { length: 160 } },
+  });
   return { f, id: id as string };
 }
 

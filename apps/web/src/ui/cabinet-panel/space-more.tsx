@@ -1,6 +1,7 @@
 // Méně časté volby vybrané přihrádky (R7 A): rozbalovač ve skupině Vnitřek – přesná světlost, délka výsuvu
 // zásuvek, šatní tyče a vestavný spotřebič – a ve skupině Vzhled čel poloha úchytky a prosklení dvířek.
 import {
+  handleKindOf,
   laidSpaces,
   nodeAt,
   RAIL_KIND_NAMES,
@@ -117,7 +118,8 @@ export function SpaceMore(p: Props) {
 /** Rozbalovač skupiny Vzhled čel; bez úchytky s polohou a bez dvířek k prosklení se neukáže. */
 export function LookMore({ ctx, path, sp }: Props) {
   const { s, c } = ctx;
-  const placed = sp.handle?.kind === 'bar' || sp.handle?.kind === 'knob';
+  const kind = handleKindOf(s.model, sp.handle);
+  const placed = kind === 'bar' || kind === 'knob';
   const glass = (sp.front === 'door' || sp.front === 'doors') && !sp.styleId;
   if (!placed && !glass) return null;
   return (

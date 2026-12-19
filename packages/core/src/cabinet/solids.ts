@@ -140,7 +140,7 @@ function computeSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[
 function handleSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[] {
   const f = cabinetFrame(model, c);
   const items = [
-    ...cabinetHandles(c).map((h) => ({ id: `handle:${h.frontId}`, box: h.box })),
+    ...cabinetHandles(c, model).map((h) => ({ id: `handle:${h.frontId}`, box: h.box })),
     ...cabinetRails(c).map((r) => ({ id: r.id, box: r.box })),
     ...slidingTracks(c).map((r) => ({ id: r.id, box: r.box })),
     // Kování na dílcích (E4b): každý kvádr položky zvlášť, klíč `fit:<id>:<položka>` (výběr v editoru).

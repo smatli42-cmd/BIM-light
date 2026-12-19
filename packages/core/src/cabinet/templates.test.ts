@@ -39,7 +39,7 @@ describe('E3 – šablony', () => {
     const { f, id, c } = cab();
     f.run('cabinet.fromTemplate', { cabinetId: id, template: 'wardrobe' });
     expect(
-      cabinetFittings(c())
+      cabinetFittings(c(), f.model)
         .map((r) => r.kind)
         .sort(),
     ).toEqual(['bar', 'hinge', 'pin', 'rail']);

@@ -28,7 +28,7 @@ describe('E3 – 3D s otevřenými dvířky', () => {
       path: [0],
       front: 'door',
       hinge: 'left',
-      handle: { kind: 'bar' },
+      handle: { template: 'handleBar' },
     });
     f.run('cabinet.setSpace', { cabinetId: cid, path: [1], front: 'drawers', drawers: 2 });
     const c = f.model.cabinets[cid] as Cabinet;

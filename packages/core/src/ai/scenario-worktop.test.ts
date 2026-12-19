@@ -78,7 +78,7 @@ describe(`AI scénář: ${P} / pracovní deska`, () => {
       [200, 200],
       [560, 460],
     ]);
-    c.ai.call('cabinet.setSpace', { cabinetId: must(cabs[0]), path: [], handle: { kind: 'bar' } });
+    c.ai.call('cabinet.setSpace', { cabinetId: must(cabs[0]), path: [], handle: { template: 'handleBar' } });
     c.ai.call('cabinet.setHandle', {
       cabinetId: must(cabs[0]),
       path: [],

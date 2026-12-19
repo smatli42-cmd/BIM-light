@@ -3,6 +3,7 @@
 // vkládá se po jedné – klik přidá jednu entitu, Shift + klik jednu ubere (one-actions.ts).
 import {
   DOOR_OVERLAYS,
+  handleInfo,
   laidSpaces,
   OVERLAY_NAMES,
   type Cabinet,
@@ -107,7 +108,8 @@ function hinges(s: Session, c: Cabinet): Tool[] {
 
 function handles(s: Session, c: Cabinet): Tool[] {
   const [first] = act.targets(c);
-  const cur = first && laidSpaces(c).spaces.find((x) => x.path.join() === first.join())?.panel.handle;
+  const spec = first && laidSpaces(c).spaces.find((x) => x.path.join() === first.join())?.panel.handle;
+  const cur = spec ? handleInfo(s.model, spec) : null;
   const h = (kind: CabinetHandleKind, label: string) =>
     t(
       `cab-handle-${kind}`,
@@ -117,7 +119,7 @@ function handles(s: Session, c: Cabinet): Tool[] {
       cur?.kind === kind,
     );
   return [
-    h('bar', `Madlo${cur?.kind === 'bar' ? ` ${cur.length ?? 160} mm` : ''} (další klik = další rozteč)`),
+    h('bar', `Madlo${cur?.kind === 'bar' ? ` ${cur.size} mm` : ''} (další klik = další rozteč)`),
     h('knob', 'Knoflík'),
     h('edge', 'Úchytková lišta po horní hraně čela'),
     h('push', 'Tlačný otvírač (bez úchytky)'),

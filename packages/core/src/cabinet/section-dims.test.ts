@@ -32,7 +32,7 @@ function cab() {
 describe('E3 – automatické kóty skříně', () => {
   it(`rozhodnutí uživatele 2026-12-11 – 5: jen hlavní kóty – čelo v editoru žádné (šířka a výška jsou kóty-políčka), řez jen celková hloubka; bez řetězů, spár a úchytek`, () => {
     const { f, id } = cab();
-    f.run('cabinet.setSpace', { cabinetId: id, path: [], handle: { kind: 'knob' } });
+    f.run('cabinet.setSpace', { cabinetId: id, path: [], handle: { template: 'handleKnob' } });
     const front = drawCabinetEditorView(f.model, id, 'front').primitives;
     expect(front.filter((p) => String(p.source.dimensionId ?? '').startsWith(`cabinet:${id}/`))).toEqual([]);
     const d = drawCabinetEditorView(f.model, id, 'section').primitives;

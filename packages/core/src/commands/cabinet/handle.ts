@@ -4,10 +4,11 @@
 import {
   HANDLE_ORIENTS,
   HANDLE_PLACES,
+  handleKindOf,
   type CabinetHandleSpec,
   type HandleOrient,
   type HandlePlace,
-} from '../../cabinet/handles.ts';
+} from '../../cabinet/handle-type.ts';
 import type { FrontCell } from '../../cabinet/front-grid.ts';
 import type { Id } from '../../ids/index.ts';
 import { GridPathError, replaceAt } from '../../panel-grid/edit.ts';
@@ -37,7 +38,7 @@ function placed(h: CabinetHandleSpec, p: Params): CabinetHandleSpec {
     const v = p[k] === undefined ? h[k] : p[k];
     return v === null || v === undefined ? [] : [[k, typeof v === 'number' ? Math.round(v) : v]];
   };
-  return { kind: h.kind, ...(h.length && { length: h.length }), ...Object.fromEntries(KEYS.flatMap(pick)) };
+  return { ...(h.typeId && { typeId: h.typeId }), ...Object.fromEntries(KEYS.flatMap(pick)) };
 }
 
 export const cabinetSetHandle = defineCommand<Params>({
@@ -73,7 +74,8 @@ export const cabinetSetHandle = defineCommand<Params>({
       replaceAt(root, p.path, (n) => {
         if (n.kind !== 'panel') throw new GridPathError('Úchytku má přihrádka, ne dělení');
         const sp = n as FrontCell;
-        if (!sp.handle || sp.handle.kind === 'push' || sp.handle.kind === 'edge')
+        const kind = handleKindOf(model, sp.handle);
+        if (!sp.handle || kind === 'push' || kind === 'edge')
           throw new GridPathError(
             'Přihrádka nemá madlo ani knoflík – nastav úchytku (cabinet.setSpace › handle)',
           );

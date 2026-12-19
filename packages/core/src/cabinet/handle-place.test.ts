@@ -25,18 +25,18 @@ function cab() {
     path: [0],
     front: 'door',
     hinge: 'right',
-    handle: { kind: 'bar' },
+    handle: { template: 'handleBar' },
   });
   f.run('cabinet.setSpace', {
     cabinetId: cid,
     path: [1],
     front: 'drawers',
     drawers: 2,
-    handle: { kind: 'bar' },
+    handle: { template: 'handleBar' },
   });
   const c = () => f.model.cabinets[cid] as Cabinet;
   const door = () => {
-    const h = cabinetHandles(c()).find(
+    const h = cabinetHandles(c(), f.model).find(
       (x) => c().boards.find((b) => b.id === x.frontId)?.role !== 'drawerFront',
     )!;
     return { h: h.box!, k: boardBox(c().boards.find((b) => b.id === h.frontId)!) };
@@ -52,7 +52,11 @@ describe(P, () => {
     expect(h.dx).toBeGreaterThan(h.dz);
     expect(h.z + h.dz).toBe(k.z + k.dz - 50);
     expect(h.x + h.dx / 2).toBeCloseTo(k.x + k.dx / 2, 6); // Jiná rozteč (cabinet.setSpace) polohu nechá.
-    f.run('cabinet.setSpace', { cabinetId: id, path: [0], handle: { kind: 'bar', length: 256 } });
+    f.run('cabinet.setSpace', {
+      cabinetId: id,
+      path: [0],
+      handle: { template: 'handleBar', params: { length: 256 } },
+    });
     expect(door().h.z + door().h.dz).toBe(k.z + k.dz - 50);
   });
 
@@ -72,12 +76,12 @@ describe(P, () => {
     const { f, id, c } = cab();
     f.run('cabinet.setHandle', { cabinetId: id, path: [1], orient: 'vertical' });
     const fronts = c().boards.filter((b) => b.role === 'drawerFront');
-    for (const h of cabinetHandles(c()).filter((x) => fronts.some((b) => b.id === x.frontId))) {
+    for (const h of cabinetHandles(c(), f.model).filter((x) => fronts.some((b) => b.id === x.frontId))) {
       const k = boardBox(fronts.find((b) => b.id === h.frontId)!);
       expect(h.box!.dz).toBeGreaterThan(h.box!.dx);
       expect(h.box!.z + h.box!.dz / 2).toBeCloseTo(k.z + k.dz / 2, 6);
     }
-    f.run('cabinet.setSpace', { cabinetId: id, path: [1], handle: { kind: 'push' } });
+    f.run('cabinet.setSpace', { cabinetId: id, path: [1], handle: { template: 'push' } });
     const r = f.editor.execute('cabinet.setHandle', { cabinetId: id, path: [1], place: 'top' });
     expect(r.ok ? '' : r.error.message).toMatch(/nemá madlo ani knoflík/);
   });

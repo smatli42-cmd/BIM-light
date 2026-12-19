@@ -2,6 +2,8 @@
 // (vlysy s kótami v obrázku, spoj, výplň) a úchytka. Styl je společný pro projekt, proto varování předem.
 import {
   CABINET_HANDLE_KINDS,
+  handleKindOf,
+  handleRequest,
   FRONT_STYLE_TEMPLATES,
   GLASS_KINDS,
   GLASS_NAMES,
@@ -175,7 +177,7 @@ function StyleEdit({ ctx, style }: { ctx: PanelCtx; style: FrontStyle | undefine
 
 const SWINGS = ['door', 'doors', 'drawers'];
 
-function Handles({ sp, set }: { sp: CabinetSpace; set: Set }) {
+function Handles({ m, sp, set }: { m: Model; sp: CabinetSpace; set: Set }) {
   const handles = (['none', ...CABINET_HANDLE_KINDS] as const).map((v) => ({
     v,
     name: HANDLES[v],
@@ -187,9 +189,9 @@ function Handles({ sp, set }: { sp: CabinetSpace; set: Set }) {
       <Tiles
         testid="cp-handle"
         label="Úchytka"
-        value={sp.handle?.kind ?? 'none'}
+        value={handleKindOf(m, sp.handle) ?? 'none'}
         items={handles}
-        on={(k) => set({ handle: k === 'none' ? null : { kind: k } })}
+        on={(k) => set({ handle: k === 'none' ? null : handleRequest(k) })}
       />
     </>
   );
@@ -229,7 +231,7 @@ export function Look({ ctx }: { ctx: PanelCtx }) {
       <More label="Upravit styl: vlysy, spoj, výplň" testid="cp-style-more">
         <StyleEdit ctx={ctx} style={sp.styleId ? s.model.frontStyles[sp.styleId] : undefined} />
       </More>
-      <Handles sp={sp} set={set} />
+      <Handles m={s.model} sp={sp} set={set} />
       <LookMore ctx={ctx} path={leaf.path} sp={sp} />
       {n > 1 && (
         <Cap>

@@ -36,7 +36,13 @@ export interface CabinetTemplate {
 
 export type TemplatePart = Omit<Board, 'id' | 'gen' | 'locked' | 'hold'>;
 
-const bar160 = { kind: 'bar', length: 160 } as const;
+/**
+ * Madlo šablony (J5): šablona je data bez modelu, proto zástupné `typeId` „@handleBar:<rozteč>“ –
+ * cabinet.fromTemplate ho nahradí typem madla projektu (najde, nebo založí).
+ */
+export const TEMPLATE_BAR = '@handleBar:';
+const bar = (length: number) => ({ typeId: `${TEMPLATE_BAR}${length}` });
+const bar160 = bar(160);
 const sp = (front: SpaceFront, more: Partial<CabinetSpace> = {}): CabinetSpace => ({
   kind: 'panel',
   shelves: 0,
@@ -122,7 +128,7 @@ export const CABINET_TEMPLATES: readonly CabinetTemplate[] = [
     category: 'chest',
     name: 'Komoda se zásuvkami',
     ...{ width: 800, height: 900, depth: 450, plinth: 80 },
-    spaces: sp('drawers', { drawers: 4, handle: { kind: 'bar', length: 128 } }),
+    spaces: sp('drawers', { drawers: 4, handle: bar(128) }),
   },
   ...SHELF_TEMPLATES,
 ];

@@ -35,6 +35,7 @@ export * from './face-tool.ts';
 export * from './face-tool-view.ts';
 export * from './edge-drag.ts';
 export * from './handles.ts';
+export * from './handle-type.ts';
 export * from './rails.ts';
 export * from './rail-drag.ts';
 export { faceEdgeTree, isFaceBoard } from './front-edge.ts';

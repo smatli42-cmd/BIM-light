@@ -43,6 +43,17 @@ interface PlaceParams {
 
 /** Typ pro vložení: zadaný, první typ šablony v projektu, nebo nový ze šablony. */
 function typeFor(model: Model, p: PlaceParams, ctx: CommandContext) {
+  const got = anyTypeFor(model, p, ctx);
+  // Úchytka čela (J5) se samostatně nevkládá – drží ji pravidlo pole čel skříně.
+  if (typeTemplate(got.model, got.type).front)
+    fail(
+      'invalid-params',
+      'Úchytka se nevkládá samostatně – nastav ji čelům skříně (cabinet.setSpace › handle)',
+    );
+  return got;
+}
+
+function anyTypeFor(model: Model, p: PlaceParams, ctx: CommandContext) {
   if (p.typeId) return { model, type: itemTypeOf(model, p.typeId) };
   if (!p.template) return fail('invalid-params', 'typeId nebo template: předmět potřebuje typ nebo šablonu');
   const src = sourceOf(model, p.template);

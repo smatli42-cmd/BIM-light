@@ -23,21 +23,23 @@ describe(`${P}: tah úchytky`, () => {
   it(`${P}: úchytka pod bodem; tah nahoru = nahoře s odsazením po 10 mm, u středu čela „uprostřed“`, () => {
     const f = fixture();
     const [id] = f.run('cabinet.create', { storeyId: f.storeyId, point: vec(0, 0), ...BASE });
-    f.run('cabinet.setSpace', { cabinetId: id, path: [], front: 'door', handle: { kind: 'bar' } });
+    f.run('cabinet.setSpace', { cabinetId: id, path: [], front: 'door', handle: { template: 'handleBar' } });
     const c = f.model.cabinets[id!] as Cabinet;
-    const h = cabinetHandles(c).find((x) => x.box)!;
+    const h = cabinetHandles(c, f.model).find((x) => x.box)!;
     const box = h.box!;
     const centre = vec(box.x + box.dx / 2, box.z + box.dz / 2);
-    expect(handleAt(c, centre, 2)).toBe(h.frontId);
+    expect(handleAt(f.model, c, centre, 2)).toBe(h.frontId);
     const front = boardBox(c.boards.find((b) => b.id === h.frontId)!);
     const top = front.z + front.dz;
-    const up = handleDrag(c, h.frontId, vec(centre.x, top - 93 - box.dz / 2), false, 5)!;
+    const up = handleDrag(f.model, c, h.frontId, vec(centre.x, top - 93 - box.dz / 2), false, 5)!;
     expect(up.params).toMatchObject({ place: 'top', edge: 90 });
-    const mid = handleDrag(c, h.frontId, vec(centre.x, front.z + front.dz / 2 + 3), false, 5)!;
+    const mid = handleDrag(f.model, c, h.frontId, vec(centre.x, front.z + front.dz / 2 + 3), false, 5)!;
     expect(mid.params.place).toBe('middle');
     expect(mid.label).toContain('střed čela');
     f.run('cabinet.setHandle', up.params);
-    const moved = cabinetHandles(f.model.cabinets[id!] as Cabinet).find((x) => x.frontId === h.frontId)!.box!;
+    const moved = cabinetHandles(f.model.cabinets[id!] as Cabinet, f.model).find(
+      (x) => x.frontId === h.frontId,
+    )!.box!;
     expect(top - (moved.z + moved.dz)).toBeCloseTo(90, 6);
   });
 });

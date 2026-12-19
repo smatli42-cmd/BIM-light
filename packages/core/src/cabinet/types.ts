@@ -8,7 +8,7 @@ import type { DimAnchor } from './dim-anchors.ts';
 import type { CabinetFitting } from './fittings.ts';
 import type { FrontNode } from './front-grid.ts';
 import type { CabinetGlazing } from './glazing.ts';
-import type { CabinetHandleSpec } from './handles.ts';
+import type { CabinetHandleSpec } from './handle-type.ts';
 import type { SpaceRail } from './rails.ts';
 import type { CabinetProfilePart } from './profile-part.ts';
 import type { BentBoard } from './bent-board.ts';

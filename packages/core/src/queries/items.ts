@@ -19,7 +19,7 @@ export const itemTemplates = defineQuery<Record<string, never>, unknown>({
   description:
     'Šablony předmětů – vestavěné a vlastní šablony projektu (custom: true, definici ukáže itemTemplate.get): ' +
     'id (pro itemType.create / item.place template), název, předpona označení, parametry (key, label, ' +
-    'default, min, max, options, unit), role materiálů a u vlastních mounts (povolená uložení).',
+    'default, min, max, options, unit), role materiálů, u vlastních mounts (povolená uložení); front: true = úchytka čela skříně (madlo, knoflík, lišta – nevkládá se, nastaví ji cabinet.setSpace › handle).',
   group: 'Nábytek',
   params: S.object({}, []),
   run: (m: Model) =>
@@ -36,6 +36,7 @@ export const itemTemplates = defineQuery<Record<string, never>, unknown>({
       params: t.params,
       roles: t.roles.map((r) => ({ key: r.key, label: r.label })),
       ...(t.custom && { custom: true, mounts: t.mounts ?? ['free'] }),
+      ...(t.front && { front: true }),
     })),
 });
 

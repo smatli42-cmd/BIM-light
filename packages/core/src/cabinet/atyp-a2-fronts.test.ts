@@ -121,12 +121,12 @@ describe(`${P} – nezávislá čela`, () => {
       cabinetId: id,
       path: [0],
       overlay: 'inset',
-      handle: { kind: 'bar', length: 128 },
+      handle: { template: 'handleBar', params: { length: 128 } },
     });
     const d = doors()[0] as Board;
     expect(d.x).toBe(18 + 3);
     expect(d.overlay).toBe('inset');
-    expect(cabinetHandles(c()).some((h) => h.frontId === d.id)).toBe(true);
+    expect(cabinetHandles(c(), f.model).some((h) => h.frontId === d.id)).toBe(true);
     f.run('cabinet.setHandle', { cabinetId: id, path: [0], fronts: true, place: 'top' });
     f.run('cabinet.setGlazing', { cabinetId: id, path: [1], fronts: true, kind: 'frame' });
     expect(glazingOf(c(), doors()[1] as Board)?.kind).toBe('frame');

@@ -129,8 +129,8 @@ export function handleDragHost(
   if (!c) return null;
   const map = viewMap(s.model, c, 'front');
   const w0 = v.toWorld(q);
-  const frontId = handleAt(c, map.from(w0), 3 / v.s);
-  const box = frontId && cabinetHandles(c).find((h) => h.frontId === frontId)?.box;
+  const frontId = handleAt(s.model, c, map.from(w0), 3 / v.s);
+  const box = frontId && cabinetHandles(c, s.model).find((h) => h.frontId === frontId)?.box;
   if (!frontId || !box) return null;
   const centre = { x: box.x + box.dx / 2, y: box.z + box.dz / 2 };
   return {
@@ -139,7 +139,7 @@ export function handleDragHost(
       const [a, b] = [map.from(w0), map.from(add(w0, d))];
       const p = { x: centre.x + b.x - a.x, y: centre.y + b.y - a.y };
       const cc = s.model.cabinets?.[id];
-      const h = cc && handleDrag(cc, frontId, p, free, 8 / v.s);
+      const h = cc && handleDrag(s.model, cc, frontId, p, free, 8 / v.s);
       if (!h) return null;
       s.run('cabinet.setHandle', h.params);
       return { at: map.to(p), label: h.label };
