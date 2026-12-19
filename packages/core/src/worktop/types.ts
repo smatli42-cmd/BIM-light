@@ -23,6 +23,19 @@ export const WORKTOP_THICKNESS_MAX = 100;
 /** Největší přesah (mm) – víc už je barová deska na konzolích. */
 export const OVERHANG_MAX = 400;
 
+/**
+ * Zaoblený roh obrysu (PM5-10): vrchol obrysu v soustavě první skříňky (x po čele, y dozadu, mm) a poloměr.
+ * Roh jde se skříňkami; vrchol, který po změně skříněk v obrysu už není, se přeskočí.
+ */
+export interface WorktopCorner {
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+}
+
+/** Největší poloměr rohu (mm). */
+export const CORNER_RADIUS_MAX = 2000;
+
 export interface Worktop {
   readonly id: Id;
   readonly ifcClass: 'IfcFurniture';
@@ -47,5 +60,7 @@ export interface Worktop {
   readonly materialId: Id | null;
   /** Výřezy (souřadnice půdorysu): ruční a od předmětů (dřez, varná deska); chybí = žádné. */
   readonly cutouts?: readonly Cutout[];
+  /** Zaoblené rohy obrysu; chybí = ostré rohy. */
+  readonly corners?: readonly WorktopCorner[];
   readonly graphicOverride?: GraphicEffect;
 }

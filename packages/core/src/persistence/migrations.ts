@@ -350,6 +350,8 @@ const STEPS: Migrations = {
   123: (data) => data,
   // 124 → 125 (vývojová fáze, bez převodu): jednotný předmět J1 – `Item.mount` místo `Item.host`.
   124: (data) => data,
+  // 125 → 126 (vývojová fáze, bez převodu): zaoblené rohy pracovní desky – volitelné `Worktop.corners`.
+  125: (data) => data,
 };
 
 /**
