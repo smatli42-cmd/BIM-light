@@ -35,3 +35,21 @@ AI vkládá stejně: dotaz `electro.placeAt` vrátí místo jako klik myší, p�
 - V info boxu: typ (jen typy na stejné místo – stěna / strop), označení, poloha podél stěny, strana, výška
   a velikost značky. **Delete** smaže, Ctrl+Z vrátí.
 - Přesun na jinou stěnu, úchopy značky a vazby vypínač → svítidlo přijdou v dalších krocích.
+
+## Přístroje v nábytku a legenda
+
+Blok zásuvek v desce stolu nebo zásuvka ve skříňce je **předmět**, ne elektro prvek – jde s nábytkem. Jeho typ
+má **Funkci** (nábytek, spotřebič, el. přístroj, zařizovací předmět, kování, doplněk) a u el. přístroje
+**Elektro typ** (blok zásuvek dostane El. zásuvku sám). Obojí nastavíš v info boxu předmětu v části Typ.
+
+- Ve stylu **Elektro** má takový předmět ČSN značku svého elektro typu v barvě skupiny a výšku horního líce
+  (+750 u stolu). Ve Studii a Projektu zůstane jen obrys předmětu.
+- **Výkaz Legenda elektro** sečte zásuvky na stěně i v nábytku do jednoho řádku na symbol: Ks, výšky
+  (300 / 750) a **Umístění** – stěna, strop, volně, nábytek se značkou kusu (S01…). Sloupec „Z toho v nábytku“
+  přidáš v nastavení výkazu.
+- **Odfiltrovat přístroje v nábytku:** Nastavení zobrazení stylu Elektro (nebo jen pohledu) → položka
+  **Přístroje v nábytku** vypnout. Značky v nábytku zmizí, zásuvky na stěně zůstanou – jako podkategorie
+  ve Viditelnosti v Revitu.
+- Funkce **kování** nebo elektro typ „bez elektro typu“ vyřadí kus z legendy; ve výpisu kování zůstane.
+
+Vyzkoušej ve scéně [Jednotný předmět J4](ukazka:predmet-funkce).

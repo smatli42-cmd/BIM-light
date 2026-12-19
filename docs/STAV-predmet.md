@@ -18,7 +18,7 @@ Návrh: `docs/navrh-jednotny-predmet.md`. Navazuje P2b vlastní šablony (`docs/
 | J1 | uložení jako data (`Item.mount`, `followMounts`, `faceFrame`) | **schváleno 2026-12-18**, zapnuto natrvalo |
 | J2 | výřez z modelu (role dílu výřez, dřez a varná deska) | **schváleno 2026-12-18**, v `main` 2026-12-19 |
 | J3 | doplňky stolu jako předměty | **schváleno 2026-12-19** se zbytkem náhledu `nahledy/predmet-j2`, v `main` |
-| J4 | funkce jako data (IFC, výkaz, elektro značka) | – |
+| J4 | funkce jako data (IFC, výkaz, elektro značka) | náhled `nahledy/predmet-j4` (SCHEMA 135), čeká na schválení |
 | J5 | úchytky z modelu | – |
 | J6 | do P2b PS2 (funkce, povolená uložení, díl výřez, svislý líc) | **schváleno 2026-12-19** s PS2, v `main` |
 | J7, J8 | kování na dílci; značky po pohledech, štafáž, zařizovací předměty | – |
@@ -276,3 +276,38 @@ Akceptace: scénář `ai/scenario-sablony.test.ts`, scéna `?ukazka=sablony` (`s
 7. Typy úchytek jsou v seznamu typů předmětů (přejmenovat, kopírovat, upravit).
 8. Změna formátu = náhled `nahledy/predmet-j5`, `SCHEMA_VERSION` 131 (vývojová fáze bez převodu).
 9. Pevné kvádry úchytek v `cabinet/handles.ts` jsou smazané ve stejné změně.
+
+## J4 – akceptační list (testy `electro/legend-rows.test.ts`, `electro/draw-furniture.test.ts`, scénář `ai/scenario-predmet-j4.test.ts`; schváleno 2026-12-19)
+
+Výchozí commit `edf96099`. Návrh: kap. 3.3, J4. Ukázka `?ukazka=predmet-funkce`, nápověda `prvky/elektro.md`.
+
+1. Blok el. zásuvek v desce stolu (el. přístroj, `electroTypeId` = El. zásuvka) je v legendě elektro (Ks +1,
+   výška 750 = horní líc desky) i ve výpisu kování stolu.
+2. Nepočítá dvakrát: 2 zásuvky na stěně + 1 blok → Ks 3, výšky „300 / 750“; blok nevytvoří prvek Elektro.
+3. Styl Elektro: blok = ČSN značka zásuvky v barvě skupiny s popiskem +750; Projekt / Studie bez značky.
+4. IFC jedním mapováním (`item/functions.ts`): madlo IfcDiscreteAccessory, blok IfcOutlet, typ smí upřesnit.
+5. `itemType.update { function: 'hardware' }` → blok zmizí z legendy, v kování zůstane; Zpět vrátí. Doplněk
+   (tiskárna) není v kování ani v legendě.
+6. Výkazy podle funkce, ne podle místa.
+7. AI: `itemType.update { function, electroTypeId, ifcClass }`, dotazy `item.functions`, `electro.legend`.
+8. Ukázka a nápověda.
+9. (doplnění uživatele 2026-12-19) Legenda má sloupec **Umístění** (stěna / strop / volně / nábytek se značkou
+   kusu); přístroje v nábytku jdou ve stylu Elektro odfiltrovat; AI totéž (`display.setItems`,
+   `electro.legend { withoutFurniture }`).
+
+## Rozhodl Code – J4 (body 1–7 schváleny 2026-12-19, 8–12 k potvrzení)
+
+1.–7. viz akceptační list v poznámkách koordinátora: tabulka funkcí v `item/functions.ts`; `ItemType.function`
+   místo `kind`, `ifcClass?`, `electroTypeId?`, SCHEMA 135 bez migrace; zdroj výkazu `electro-legend` (sloupec
+   Značka až s úkolem Legenda elektro); 1 kus = 1 kus elektro typu; blok má výchozí El. zásuvku; značku kreslí
+   `electro/draw-view.ts`; doplněk bez IFC a výkazu.
+8. **Filtr přístrojů v nábytku = položka zobrazení `electro.inFurniture` „Přístroje v nábytku“** (skupina
+   Elektro, jen půdorys) – jako podkategorie ve Viditelnosti/Grafice Revitu. Vypíná se ve stylu i v pohledu
+   (`display.setItems`); filtr podle parametru by vyžadoval nový mechanismus filtrů pohledu.
+9. **Legenda: jeden řádek na symbol**, Umístění = spojený text („stěna, nábytek (S01)“), počet v nábytku
+   v poli „Z toho v nábytku“ (skrytý sloupec). Dotaz `electro.legend` umí `location` a `withoutFurniture`.
+10. Změna funkce na neelektrickou zahodí `electroTypeId`; neznámý elektro typ je chyba; `electroType.delete`
+    odmítne typ použitý typem předmětu.
+11. Značka v nábytku je **virtuální volný elektro prvek** ve středu kusu s natočením kusu (žádný ElectroElement
+    se nevytváří); výška = horní líc plochy uložení nad podlažím, popisek jen když se liší od výchozí výšky typu.
+12. Info box typu předmětu má volby **Funkce** a **Elektro typ** („bez elektro typu – není v legendě“).

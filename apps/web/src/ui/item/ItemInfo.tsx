@@ -11,6 +11,7 @@ import { FurnitureFacts } from '../furniture/FurnitureFacts.tsx';
 import { ApplianceFactsSection, ApplianceTypeSection } from './ApplianceInfo.tsx';
 import { MountSection } from './MountInfo.tsx';
 import { TemplateShare } from './TemplateShare.tsx';
+import { ItemFunctionFields } from './ItemFunctionInfo.tsx';
 
 const OPTION_NAMES: Readonly<Record<string, string>> = {
   four: '4 nohy',
@@ -82,6 +83,7 @@ function TypeSection(props: { s: Session; type: ItemType; itemId: string; update
     >
       <Txt label="Označení" testid="item-type-mark" value={type.mark} on={(v) => setType({ mark: v })} />
       <Txt label="Název" testid="item-type-name" value={type.name} on={(v) => setType({ name: v })} />
+      <ItemFunctionFields s={s} type={type} />
       <button
         data-testid="item-symbol-edit"
         title="Půdorysná značka typu (čáry, oblouky, výplně) pro každou podrobnost – platí pro všechny kusy typu"

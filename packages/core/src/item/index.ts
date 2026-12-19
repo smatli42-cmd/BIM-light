@@ -26,3 +26,4 @@ export {
 export * from './mount-types.ts';
 export { faceFrame, faceUnder, type FaceFrame } from './face-frame.ts';
 export { hostName as mountHostName } from './mount-follow.ts';
+export { FUNCTION_RULES, ITEM_FUNCTIONS, typeFunction, type ItemFunction } from './functions.ts';
