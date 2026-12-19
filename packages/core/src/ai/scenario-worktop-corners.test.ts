@@ -58,6 +58,14 @@ describe(`AI scénář: ${P} / zaoblené rohy pracovní desky`, () => {
     expect(w.corners?.map((x) => x.radius)).toEqual([100]);
     expect(must(w.outline[0])).toContainEqual(corner);
 
+    // $sheet bez frame.origin dá obrys s počátkem v [0; 0] – příkaz ho srovná na desku (kontrola rozdílu).
+    const atZero = { ...contour, points: contour.points.map((q) => ({ x: q.x - k.x0, y: q.y - k.y0 })) };
+    c.ai.call('worktop.setCorners', { worktopId: id, contour: atZero });
+    expect(list().corners).toEqual(w.corners);
+    expect(() =>
+      c.ai.call('worktop.setCorners', { worktopId: id, contour, corners: [{ at: corner, radius: 50 }] }),
+    ).toThrow(/corners, nebo contour/);
+
     const pos = c.ai.call<{ id: string; position: { x: number; y: number } }[]>('cabinet.list', {});
     for (const k of pos.filter((x) => cabs.includes(x.id)))
       c.ai.call('cabinet.update', { cabinetId: k.id, position: { x: k.position.x, y: k.position.y + 500 } });

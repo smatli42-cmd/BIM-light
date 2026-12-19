@@ -31,7 +31,8 @@ export interface RefOutline {
 }
 
 export interface RefOutlineOptions {
-  /** Jen tyto hladiny (i jinak vynechané role); výchozí = outlineLayers (nábytek, jinak hladiny kresby). */
+  /** Jen tyto hladiny (i jinak vynechané role); výchozí = outlineLayers (nábytek, jinak hladiny kresby).
+   *  Čárkované čáry jen s hidden, a to jako samostatné obrysy (s plnými se nespojí). */
   readonly layers?: readonly string[];
   /** Přidat obrysy z čárkovaných čar (skryté díly) za ostatní, s příznakem hidden. */
   readonly hidden?: boolean;

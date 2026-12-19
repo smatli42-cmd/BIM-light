@@ -30,9 +30,25 @@ function snapped(vertices: readonly Vec2[], c: PlanCorner, i: number): Vec2 {
       'invalid-params',
       `corners[${i}]: bod [${Math.round(c.at.x)}, ${Math.round(c.at.y)}] neleží u rohu obrysu desky ` +
         `(nejbližší roh ${best ? Math.round(dist(best, c.at)) : '–'} mm, povoleno ${Math.round(tol)} mm); ` +
-        'obrys bez zaoblení vrací worktop.list › outline (bez corners)',
+        'zadej ostrý vrchol obrysu (průsečík rovných hran; worktop.list › outline po corners: null)',
     );
   return best;
+}
+
+const minOf = (pts: readonly Vec2[]) => ({
+  x: Math.min(...pts.map((p) => p.x)),
+  y: Math.min(...pts.map((p) => p.y)),
+});
+const near = (vertices: readonly Vec2[], c: PlanCorner) =>
+  vertices.some((v) => dist(v, c.at) <= Math.max(20, c.radius / 2));
+
+/** Rohy z obrysu výkresu; neleží-li u desky (obrys z $sheet bez frame.origin), posunou se na ni. */
+function contourCorners(contour: ContourIn, vertices: readonly Vec2[]): PlanCorner[] {
+  const input = cornersFromContour(contour);
+  if (!input.length) fail('invalid-params', 'contour: obrys nemá žádný oblouk (bulges)');
+  if (input.every((c) => near(vertices, c))) return input;
+  const [a, b] = [minOf(vertices), minOf(contour.points)];
+  return input.map((c) => ({ ...c, at: { x: c.at.x + a.x - b.x, y: c.at.y + a.y - b.y } }));
 }
 
 function cornersOf(w: Worktop, input: PlanCorner[], vertices: readonly Vec2[], axis: CabinetFrame) {
@@ -56,7 +72,8 @@ export const worktopSetCorners = defineCommand<Params>({
     'Nábytek: zaoblené rohy pracovní desky. corners = [{at: bod u rohu obrysu (mm půdorysu), radius (mm, ' +
     '0 = ostrý)}], doplní / změní rohy; null = všechny ostré. contour = obrys desky z výkresu (např. ' +
     '{"$sheet": …} z PDF): oblouky v něm dají rohy (vrchol = průsečík tečen, poloměr oblouku) a nahradí ' +
-    'dosavadní. Roh musí ležet u vrcholu obrysu desky (worktop.list › outline); jde se skříňkami.',
+    'dosavadní; obrys mimo desku (frame bez origin) se posune na ni podle levého dolního rohu. Buď ' +
+    'corners, nebo contour. Roh musí ležet u ostrého vrcholu obrysu desky; jde se skříňkami.',
   group: GROUP,
   examples: [{ worktopId: 'WORKTOP_1', corners: [{ at: { x: 2400, y: 0 }, radius: 100 }] }],
   params: S.object(
@@ -81,14 +98,14 @@ export const worktopSetCorners = defineCommand<Params>({
   ),
   run(model, p) {
     const w = worktopOf(model, p.worktopId);
-    if (p.corners === undefined && !p.contour) fail('invalid-params', 'zadej corners nebo contour');
+    if ((p.corners === undefined) === !p.contour)
+      fail('invalid-params', 'zadej buď corners, nebo contour (ne obojí)');
     const { corners: _old, ...plain } = w;
     if (p.corners === null) return { model: putWorktop(model, plain) };
     const g =
       worktopGeometry(model, plain) ?? fail('invalid-params', 'deska nemá skříňky, obrys nelze zaoblit');
     const vertices = g.outline.flatMap((o) => o.outer);
-    const input = p.contour ? cornersFromContour(p.contour) : (p.corners ?? []);
-    if (p.contour && !input.length) fail('invalid-params', 'contour: obrys nemá žádný oblouk (bulges)');
+    const input = p.contour ? contourCorners(p.contour, vertices) : (p.corners ?? []);
     const corners = cornersOf(p.contour ? plain : w, input, vertices, g.axis);
     return { model: putWorktop(model, corners.length ? { ...plain, corners } : plain) };
   },
