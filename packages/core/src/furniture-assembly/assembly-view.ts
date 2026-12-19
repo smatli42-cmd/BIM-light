@@ -1,7 +1,14 @@
 // Editor sestavy (A5d, akceptační list 2, 3, 7): dílce všech kusů a společných dílů v soustavě sestavy (osa x po
 // čele prvního člena, y dozadu, z od podlaží) – z nich web kreslí čelo, půdorys a řez celé sestavy. Kusy mimo
 // osu (roh L) se vezmou obálkou dílce v soustavě sestavy.
-import { boardBox, cabinetFrame, toLocal, toPlan, type CabinetFrame, type LocalBox } from '../cabinet/frame.ts';
+import {
+  boardBox,
+  cabinetFrame,
+  toLocal,
+  toPlan,
+  type CabinetFrame,
+  type LocalBox,
+} from '../cabinet/frame.ts';
 import type { BoardRole, Cabinet } from '../cabinet/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -58,7 +65,14 @@ function axisBox(m: Model, axis: CabinetFrame, c: Cabinet, k: LocalBox): AxisBox
   const xs = pts.map((p) => p.x);
   const ys = pts.map((p) => p.y);
   const z0 = c.elevation + k.z;
-  return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), z0, z1: z0 + k.dz };
+  return {
+    x0: Math.min(...xs),
+    x1: Math.max(...xs),
+    y0: Math.min(...ys),
+    y1: Math.max(...ys),
+    z0,
+    z1: z0 + k.dz,
+  };
 }
 
 /** Obálka kvádrů; žádný = null. */
@@ -87,7 +101,18 @@ function piece(m: Model, axis: CabinetFrame, c: Cabinet, shared: boolean): Assem
 }
 
 /** Kusy (pořadí zleva doprava) a společné díly sestavy v její soustavě. */
+/** Zobrazení se počítá jednou na model a sestavu (tah konce překresluje okno, riziko A5c-1). */
+const viewMemo = new WeakMap<Model, Map<FurnitureAssembly, AssemblyView>>();
+
 export function assemblyView(m: Model, a: FurnitureAssembly): AssemblyView {
+  let byA = viewMemo.get(m);
+  if (!byA) viewMemo.set(m, (byA = new Map()));
+  let v = byA.get(a);
+  if (!v) byA.set(a, (v = computeView(m, a)));
+  return v;
+}
+
+function computeView(m: Model, a: FurnitureAssembly): AssemblyView {
   const axis = assemblyAxis(m, a);
   if (!axis) return { pieces: [], box: null };
   const pieces = [

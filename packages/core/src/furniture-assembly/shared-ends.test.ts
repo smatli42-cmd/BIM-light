@@ -74,4 +74,33 @@ describe(`${N} 6: tažení konce společného dílu`, () => {
     expect(dragSharedEnd(f.model, plinth, 'end', g1!.x + 57, { tol: 0 })!.offset).toBe(60);
     expect(dragSharedEnd(f.model, plinth, 'end', g1!.x + 57, { tol: 0, free: true })!.offset).toBe(57);
   });
+
+  it(`Rozhodl Code A5d-3: konec na kraji řady vazbu smaže (null = celá řada, díl se s kusem prodlouží)`, () => {
+    const { f, ids, aid, plinth } = line();
+    f.run('assembly.updateSharedPart', { id: plinth, to: ids[1] });
+    const s = assemblySpans(f.model, f.model.furnitureAssemblies[aid]!);
+    const d = dragSharedEnd(f.model, plinth, 'end', s.members[2]!.x1 + 3, { tol: 10 })!;
+    expect(d.params).toEqual({ id: plinth, to: null, endOffset: 0 });
+  });
+
+  it(`Rozhodl Code A5d-3: začátek přes konec rozsahu se na kus nenaváže (rozsah by se obrátil)`, () => {
+    const { f, ids, aid, plinth } = line();
+    f.run('assembly.updateSharedPart', { id: plinth, to: ids[0] });
+    const s = assemblySpans(f.model, f.model.furnitureAssemblies[aid]!);
+    const d = dragSharedEnd(f.model, plinth, 'start', s.members[2]!.x0 + 2, { tol: 10 })!;
+    expect(d.params).not.toHaveProperty('from');
+    expect(d.error).toMatch(/50 mm/);
+  });
+
+  it(`Rozhodl Code A5d-3: Tab = zadaná délka dílu i u začátku (odsazení se dopočte)`, () => {
+    const { f, plinth } = line();
+    const [g0, g1] = sharedEndGrips(f.model, plinth);
+    const len = Math.round(g1!.x - g0!.x);
+    const d = dragSharedEnd(f.model, plinth, 'start', 0, {
+      tol: 5,
+      exact: { field: 'length', value: len + 150 },
+    })!;
+    expect(d.length).toBe(len + 150);
+    expect(d.params).toEqual({ id: plinth, startOffset: 150 });
+  });
 });

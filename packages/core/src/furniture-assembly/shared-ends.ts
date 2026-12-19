@@ -99,8 +99,19 @@ interface Edge {
   readonly side?: SharedEnd;
 }
 
-/** Hrany kusů sestavy a líce stěn, které protínají osu dílu (v soustavě sestavy). */
+/** Hrany se počítají jednou na model a díl, ne při každém pohybu myši (riziko A5c-1). */
+const edgeMemo = new WeakMap<Model, Map<Id, Edge[]>>();
+
 function edges(m: Model, p: Part): Edge[] {
+  let byId = edgeMemo.get(m);
+  if (!byId) edgeMemo.set(m, (byId = new Map()));
+  let e = byId.get(p.c.id);
+  if (!e) byId.set(p.c.id, (e = computeEdges(m, p)));
+  return e;
+}
+
+/** Hrany kusů sestavy a líce stěn, které protínají osu dílu (v soustavě sestavy). */
+function computeEdges(m: Model, p: Part): Edge[] {
   const own = orderedMembers(m, p.a).flatMap((c): Edge[] => {
     const b = memberBox(m, p.axis, c);
     const label = `hrana ${c.mark}`;

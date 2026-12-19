@@ -45,4 +45,15 @@ describe(`${N} 2: editor sestavy – kusy v soustavě sestavy`, () => {
     expect(hit.filter((p) => !p.shared).map((p) => p.id)).toEqual([second.id]);
     expect(hit.some((p) => p.shared)).toBe(true);
   });
+
+  it(`fronta nálezů A5c-1: zobrazení se počítá jednou na model, po změně modelu znovu`, () => {
+    const { f, a } = line();
+    const v = assemblyView(f.model, a);
+    expect(assemblyView(f.model, a)).toBe(v);
+    const plinth = v.pieces.find((p) => p.shared)!;
+    f.run('assembly.updateSharedPart', { id: plinth.id, startOffset: 100 });
+    const w = assemblyView(f.model, f.model.furnitureAssemblies[a.id]!);
+    expect(w).not.toBe(v);
+    expect(Math.round(w.box!.x1 - w.box!.x0)).toBe(Math.round(v.box!.x1 - v.box!.x0) + 100);
+  });
 });
