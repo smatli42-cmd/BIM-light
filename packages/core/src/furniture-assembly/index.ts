@@ -12,6 +12,15 @@ export { paramsOf as sharedParamsOf } from './shared-boards.ts';
 export { sharedParts } from './shared-follow.ts';
 export { rangeMembers, rowMembers } from './shared-range.ts';
 export {
+  alongShared,
+  assemblySpans,
+  dragSharedEnd,
+  lengthwise,
+  MIN_SHARED_LENGTH,
+  sharedEndGrips,
+} from './shared-ends.ts';
+export type { AxisSpan, SharedEnd, SharedEndDrag, SharedEndGrip, SharedEndInput } from './shared-ends.ts';
+export {
   MAX_BOARD_LENGTH,
   PLINTH_RETURNS,
   SHARED_FACES,

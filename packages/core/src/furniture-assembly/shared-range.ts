@@ -51,7 +51,8 @@ export function rangeMembers(m: Model, a: FurnitureAssembly, s: SharedBinding): 
   return row.slice(lo, (hi ?? 0) + 1);
 }
 
-function memberBox(m: Model, axis: CabinetFrame, c: Cabinet): SharedBox {
+/** Obálka jedné skříně v soustavě sestavy. */
+export function memberBox(m: Model, axis: CabinetFrame, c: Cabinet): SharedBox {
   const f = cabinetFrame(m, c);
   const k = cabinetBox(c);
   const pts = [

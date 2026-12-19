@@ -30,6 +30,21 @@ createDrawingViews`, dotaz `assembly.list`; scénář `ai/scenario-atyp-a5.test.
 7. **Výkres atypu sestavy:** půdorys výřezem kolem všech členů + 600, pohled A na celou sestavu podél osy
    prvního člena, řez B… přes každého člena, legenda členů; ve složce Atypy, opakované volání nic nezdvojí.
 
+## A5d – editor sestavy (přepínač `editor-sestavy`, ukázka `?ukazka=editor-sestavy`)
+
+Akceptační list a maketa Fable schváleny uživatelem 2026-12-19. Bez změny formátu dat. Jádro
+`furniture-assembly/shared-ends.ts` (polohy po ose, úchopy a tah konce dílu), `assembly.list` vrací `axis`.
+
+### A5d – Rozhodl Code (k potvrzení)
+
+1. **Editor je jen pohled** (Revit Edit Group): sestava nemá vlastní data ani Hotovo.
+2. **Paleta** jen Výběr, Přidat kus, Společný díl ▸, Kóta; Rozpustit sestavu v Další ▾. Výběr rozbalí
+   jeho skupinu panelu a druhou sbalí. Desky kusu se upravují v editoru kusu.
+3. **Tah konce dílu** jen po ose; přichycení k hranám kusů a stěn má přednost před krokem 10 mm (Alt bez
+   kroku). Konec na vlastní hraně kusu řady díl naváže (Od / Do kusu, odsazení 0). Díl kratší než 50 mm se
+   odmítne hláškou. Krycí bok vlevo / vpravo úchopy nemá (nemá délku po ose).
+4. **Výkon (riziko A5c-1):** při tahu jen náhled, příkaz a přepočet sestavy až po puštění.
+
 ## A5c – společné díly sestavy (schváleno 2026-12-19, v main, ukázka `?ukazka=spolecne-dily`)
 
 Pokyn uživatele 2026-12-19: „nechtěl jsem jenom krycí desku, ale ty společné díly mohou být různé“. Akceptační
