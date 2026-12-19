@@ -8,7 +8,9 @@ import { PLINTH_FALLBACK, SHARED_DEFAULTS, type SharedBinding, type SharedParams
 export type GenBoard = Omit<Board, 'id'>;
 
 /** Rozměry dílu s doplněnými výchozími hodnotami druhu. */
-export const paramsOf = (s: SharedBinding): Required<Omit<SharedParams, 'returns' | 'depth'>> & SharedParams => ({
+export const paramsOf = (
+  s: SharedBinding,
+): Required<Omit<SharedParams, 'returns' | 'depth'>> & SharedParams => ({
   ...SHARED_DEFAULTS[s.kind],
   ...s.params,
 });

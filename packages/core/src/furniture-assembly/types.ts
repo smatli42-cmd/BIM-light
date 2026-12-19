@@ -106,7 +106,10 @@ export interface SharedBinding {
 
 /** Výchozí strana a rozměry druhů (Rozhodl Code A5c-2). */
 export const SHARED_DEFAULTS: Readonly<
-  Record<SharedPartKind, { face: SharedFace; row: SharedRow } & Required<Omit<SharedParams, 'returns' | 'depth'>>>
+  Record<
+    SharedPartKind,
+    { face: SharedFace; row: SharedRow } & Required<Omit<SharedParams, 'returns' | 'depth'>>
+  >
 > = {
   topCover: { row: 'upper', face: 'top', thickness: 18, overhang: 20, height: 0, foam: 0, radius: 0 },
   plinth: { row: 'lower', face: 'bottom', thickness: 16, overhang: 50, height: 0, foam: 0, radius: 0 },

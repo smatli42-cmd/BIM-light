@@ -69,6 +69,8 @@ export function dragPlinthSetback(
   const overhang = hit || o.free || o.exact !== undefined ? Math.round(raw) : Math.round(raw / STEP) * STEP;
   const at = p.b.yc + overhang;
   const error =
-    p.b.y1 - at < MIN_BEHIND ? `Sokl by byl hlouběji než ${MIN_BEHIND} mm před zády kusů – nezapíše se.` : null;
+    p.b.y1 - at < MIN_BEHIND
+      ? `Sokl by byl hlouběji než ${MIN_BEHIND} mm před zády kusů – nezapíše se.`
+      : null;
   return { params: { id, overhang }, y: at, overhang, snap: hit ?? null, error };
 }
