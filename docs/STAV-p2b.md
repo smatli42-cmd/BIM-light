@@ -12,6 +12,7 @@ stav `docs/STAV-predmet.md`.
   a bez viditelné části; kontrola rozdílu proběhla, nálezy opraveny s testy).
 - Další krok: **nejdřív J1–J3 jednotného předmětu** (pokyn uživatele 2026-12-18), pak PS2 Šablona jako data
   s J6 (funkce, povolená uložení, díl výřez), náhled `nahledy/sablony`, přepínač `?flags=sablony`.
+- 2026-12-19: **PS3 schváleno**, v `main`. Další krok: **PS4**.
 
 ## Etapy
 
@@ -19,7 +20,7 @@ stav `docs/STAV-predmet.md`.
 |---|---|---|---|
 | PS1 | jazyk vzorců (parser bez `eval`, české chyby, limity) | 1 den | hotovo 2026-12-18 |
 | PS2 | šablona jako data, kvádr / zaoblený kvádr, příkazy, evaluate, přepočet kusů (+ J6) | 1,5–2 dny | **schváleno 2026-12-19**, v `main` (rozhodnutí v `STAV-predmet.md` PS2 + J6) |
-| PS3 | válec, vytažený obrys, profil po dráze, zkouška rozsahů (flex) | 1 den | náhled `nahledy/sablony-tvary` (formát +1), čeká na schválení |
+| PS3 | válec, vytažený obrys, profil po dráze, zkouška rozsahů (flex) | 1 den | **schváleno 2026-12-19**, v `main` (`SCHEMA_VERSION` 129) |
 | PS4 | půdorys z dílů ve 3 podrobnostech, pohled a řez z těles | 1 den | – |
 | PS5 | AI cesta (language, pokyny AI, scénář, `$sheet` z PDF) | 1 den | – |
 | PS6 | editor šablony (strom, vlastnosti, náhled; maketa Fable) | 1,5 dne | – |
@@ -55,6 +56,8 @@ importem, natočení dílu až po P2b).
     nepadá (150 < 260); v PS3 vzít příklad, který skutečně padá.
 
 ## Rozhodl Code – PS3 (2026-12-19)
+
+Body 1–9 **potvrzené** schválením PS3 (2026-12-19). Další na řadě: **PS4** (půdorys z dílů ve 3 podrobnostech, pohled a řez z těles).
 
 1. Formát dat se mění (tvary dílů, `ItemCut.shape: 'polygon'`, `ItemBox.pieces`) → náhled `nahledy/sablony-tvary`,
    `SCHEMA_VERSION` 128 bez převodu. Ukázka `?ukazka=sablony-tvary`.
