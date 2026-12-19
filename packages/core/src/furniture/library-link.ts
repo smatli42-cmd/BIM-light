@@ -1,0 +1,11 @@
+// Odkaz atypu nebo sestavy na položku knihovny Moje atypy (navrh-atyp-nabytek-2 3.13, A5b Rozhodl Code 4):
+// info box ukáže „Z knihovny: název (verze N)“ a pozná novější verzi; kopie odkaz nese dál, rozpuštění sestavy
+// ho zahodí (Rozhodl Code 5). Čistá data v mm světě bez geometrie.
+export interface AtypLibraryLink {
+  /** Trvalé id položky v knihovně. */
+  readonly itemId: string;
+  /** Verze položky, ze které atyp nebo sestava vznikla. */
+  readonly version: number;
+  /** Název položky v době vložení (zobrazení, když položka v knihovně už není). */
+  readonly name: string;
+}

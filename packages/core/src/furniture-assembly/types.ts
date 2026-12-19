@@ -4,6 +4,7 @@
 // atypy s vazbou `Cabinet.shared` (A5c) – poloha a délka se počítají z členů. Vše v mm, čistá JSON data.
 import type { Id } from '../ids/index.ts';
 import type { Status, VariantRef } from '../model/types.ts';
+import type { AtypLibraryLink } from '../furniture/library-link.ts';
 
 export interface FurnitureAssembly {
   readonly id: Id;
@@ -22,6 +23,8 @@ export interface FurnitureAssembly {
   readonly drawing?: AssemblyDrawingRefs;
   /** Vlastní kóty editoru sestavy (připomínka k A5d 3, user-dims.ts); volitelné, bez SCHEMA_VERSION. */
   readonly dims?: readonly AssemblyDim[];
+  /** Odkaz na položku knihovny Moje atypy (A5b); chybí = sestava vznikla v projektu. */
+  readonly library?: AtypLibraryLink;
 }
 
 export const ASSEMBLY_DIM_VIEWS = ['plan', 'front'] as const;

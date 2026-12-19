@@ -4,6 +4,7 @@
 // Lokální soustava (Rozhodl Code 1): počátek = levý přední dolní roh při pohledu zepředu, x doprava po čele,
 // y dozadu (hloubka, ke stěně), z nahoru od spodku skříně. Vše v mm, čistá JSON data.
 import type { Cutout } from '../cutout/types.ts';
+import type { AtypLibraryLink } from '../furniture/library-link.ts';
 import type { DimAnchor } from './dim-anchors.ts';
 import type { CabinetFitting } from './fittings.ts';
 import type { FrontNode } from './front-grid.ts';
@@ -339,6 +340,8 @@ export interface Cabinet {
   readonly shared?: SharedBinding;
   /** Vlastní sokl skříně skrytý společným soklem sestavy (A5c) – po zrušení soklu se vrátí. */
   readonly plinthShared?: boolean;
+  /** Odkaz na položku knihovny Moje atypy (A5b); chybí = atyp vznikl v projektu. */
+  readonly library?: AtypLibraryLink;
 }
 
 /** Montáž posuvných dveří: mezi boky (kolejnice pod stropem a na dně) / před korpusem (přes boky). */
