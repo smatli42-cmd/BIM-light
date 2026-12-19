@@ -3,6 +3,7 @@
 // přečte legendu (electro.legend – Ks, výšky, Umístění), odfiltruje přístroje v nábytku (dotaz i položka
 // kresby stylu Elektro), přepne funkci typu na kování (blok z legendy zmizí) a vrátí ji.
 import { describe, expect, it } from 'vitest';
+import { SIDE_SOCKET } from '../samples/item-template-defs.ts';
 import { must, room, start } from './scenario-helpers.ts';
 
 const P = 'navrh-jednotny-predmet J4';
@@ -73,5 +74,25 @@ describe(`AI scénář: ${P} / funkce jako data a legenda elektro`, () => {
       electroTypeId: 'et-socket',
     });
     expect(legend()).toMatchObject({ count: 3 });
+  });
+
+  it(`${P} Rozhodl Code 10 / úprava vlastní šablony na kování zahodí elektro typ jejích typů`, () => {
+    const c = start();
+    const def = { ...SIDE_SOCKET, mounts: ['free'] };
+    const [tid] = c.ai.call<string[]>('itemTemplate.create', { definition: def });
+    c.ai.call('item.place', {
+      template: tid,
+      storeyId: c.storeyId,
+      point: { x: 0, y: 0 },
+      mount: { kind: 'free' },
+    });
+    type T = { id: string; function: string; electroTypeId?: string };
+    const types = () => c.ai.call<{ types: T[] }>('item.list', {}).types;
+    const typeId = must(types()[0]).id;
+    c.ai.call('itemType.update', { typeId, electroTypeId: 'et-socket' });
+    expect(must(types()[0]).electroTypeId).toBe('et-socket');
+    c.ai.call('itemTemplate.update', { id: tid, definition: { ...def, function: 'hardware' } });
+    expect(must(types()[0])).toMatchObject({ function: 'hardware' });
+    expect(must(types()[0]).electroTypeId).toBeUndefined();
   });
 });

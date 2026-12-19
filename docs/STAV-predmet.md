@@ -295,7 +295,7 @@ Výchozí commit `edf96099`. Návrh: kap. 3.3, J4. Ukázka `?ukazka=predmet-funk
    kusu); přístroje v nábytku jdou ve stylu Elektro odfiltrovat; AI totéž (`display.setItems`,
    `electro.legend { withoutFurniture }`).
 
-## Rozhodl Code – J4 (body 1–7 schváleny 2026-12-19, 8–12 k potvrzení)
+## Rozhodl Code – J4 (body 1–7 schváleny 2026-12-19, 8–14 k potvrzení)
 
 1.–7. viz akceptační list v poznámkách koordinátora: tabulka funkcí v `item/functions.ts`; `ItemType.function`
    místo `kind`, `ifcClass?`, `electroTypeId?`, SCHEMA 135 bez migrace; zdroj výkazu `electro-legend` (sloupec
@@ -307,7 +307,12 @@ Výchozí commit `edf96099`. Návrh: kap. 3.3, J4. Ukázka `?ukazka=predmet-funk
 9. **Legenda: jeden řádek na symbol**, Umístění = spojený text („stěna, nábytek (S01)“), počet v nábytku
    v poli „Z toho v nábytku“ (skrytý sloupec). Dotaz `electro.legend` umí `location` a `withoutFurniture`.
 10. Změna funkce na neelektrickou zahodí `electroTypeId`; neznámý elektro typ je chyba; `electroType.delete`
-    odmítne typ použitý typem předmětu.
+    odmítne typ použitý typem předmětu. Úprava vlastní šablony přepíše funkci a IFC jejích typů (typ = kopie
+    šablony, ruční `ifcClass` typu se tím ztratí) a neelektrická funkce zahodí i `electroTypeId`.
 11. Značka v nábytku je **virtuální volný elektro prvek** ve středu kusu s natočením kusu (žádný ElectroElement
     se nevytváří); výška = horní líc plochy uložení nad podlažím, popisek jen když se liší od výchozí výšky typu.
 12. Info box typu předmětu má volby **Funkce** a **Elektro typ** („bez elektro typu – není v legendě“).
+13. `minDetail` v tabulce funkcí je zatím u všech funkcí „hrubá“ a kresba ho nečte; kování „od jemné“ přijde
+    s vrstvou Doplňky (J8), ať se teď nemění vzhled výkresů.
+14. `item.list` vrací u typu `ifc` jen třídu (IfcOutlet), `item.templates` třídu s PredefinedType
+    (IfcOutlet.POWEROUTLET); sjednotit při exportu IFC.

@@ -4,7 +4,7 @@
 import { furnitureMarks } from '../../furniture/marks.ts';
 import type { Id } from '../../ids/index.ts';
 import { customItemTemplate } from '../../item-template/adapter.ts';
-import { typeFunctionFields } from '../../item/functions.ts';
+import { FUNCTION_RULES, typeFunctionFields } from '../../item/functions.ts';
 import type { CustomTemplate } from '../../item-template/custom-types.ts';
 import { resolveMeasures, type MeasureAdjust } from '../../item-template/measures.ts';
 import { itemShape } from '../../item/frame.ts';
@@ -99,8 +99,10 @@ export function refitTemplate(before: Model, m: Model, t: CustomTemplate): { mod
   const itemTypes = { ...m.itemTypes };
   const fn = typeFunctionFields(customItemTemplate(t));
   for (const x of types) {
-    const { ifcClass: _was, ...rest } = x;
-    itemTypes[x.id] = { ...rest, ...fn, params: refitParams(t, x.params).params };
+    // Typ = kopie šablony: funkce i IFC jdou ze šablony; neelektrická funkce zahodí elektro typ (Rozhodl Code J4 10).
+    const { ifcClass: _was, electroTypeId, ...rest } = x;
+    const keep = electroTypeId && FUNCTION_RULES[fn.function].electro ? { electroTypeId } : {};
+    itemTypes[x.id] = { ...rest, ...fn, ...keep, params: refitParams(t, x.params).params };
   }
   const marks = furnitureMarks(before);
   const items = { ...m.items };
