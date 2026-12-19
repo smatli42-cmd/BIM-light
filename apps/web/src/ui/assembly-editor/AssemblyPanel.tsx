@@ -6,6 +6,7 @@ import type { ComponentChildren } from 'preact';
 import { assemblyPick, openAssemblyPiece, setAssemblyPick } from '../../session/assembly-editor.ts';
 import type { Session } from '../../session/session.ts';
 import { AssemblyAddButtons } from '../assembly/AssemblyParts.tsx';
+import { SaveAtypButton } from '../atyp-library/SaveAtypButton.tsx';
 import { Txt } from '../cabinet/fields.tsx';
 import { Chevron } from '../cabinet-panel/fields.tsx';
 import { groupSummary } from '../cabinet-panel/summary.ts';
@@ -171,6 +172,14 @@ export function AssemblyPanel({ s, a }: { s: Session; a: FurnitureAssembly }) {
         </Group>
       </div>
       <Detail s={s} a={a} id={pick} />
+      <SaveAtypButton
+        s={s}
+        id={a.id}
+        kind="assembly"
+        link={a.library}
+        suggest={[a.mark, a.name].filter(Boolean).join(' ') || 'Sestava'}
+        testid="asm-save-library"
+      />
     </div>
   );
 }

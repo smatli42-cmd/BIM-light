@@ -111,7 +111,8 @@ export type ToolId =
   // Vytvořit blok z výběru 2D kresby (ED2).
   | 'blockFromSelection'
   | 'floorDivide'
-  | 'cutoutPlace';
+  | 'cutoutPlace'
+  | 'atyp';
 
 /** Co nástroj kreslí přes výkres (světle modré pomocné značky, katalog kreslení 2). */
 export interface Overlay {

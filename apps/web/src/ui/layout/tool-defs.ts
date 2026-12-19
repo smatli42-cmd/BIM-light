@@ -137,5 +137,11 @@ export function toolLabel(s: Session): string {
   if (sub) return sub.label;
   for (const d of [...PALETTE, ...EDITS].flat())
     if (d.tool === s.tool.id || d.also?.includes(s.tool.id)) return describeTool(s, d).label;
-  return s.tool.id === 'zoomwin' ? 'Přiblížit oknem' : s.tool.id;
+  return OTHER_LABELS[s.tool.id] ?? s.tool.id;
 }
+
+/** Nástroje mimo palety (spouští je jiné ovládání). */
+const OTHER_LABELS: Partial<Record<string, string>> = {
+  zoomwin: 'Přiblížit oknem',
+  atyp: 'Vložit z Moje atypy',
+};

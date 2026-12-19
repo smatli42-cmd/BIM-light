@@ -13,6 +13,8 @@ import { selectIds } from '../../session/groups.ts';
 import { openSection } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { Txt } from '../cabinet/fields.tsx';
+import { LibraryLink } from '../atyp-library/LibraryLink.tsx';
+import { SaveAtypButton } from '../atyp-library/SaveAtypButton.tsx';
 import { MenuButton } from './MenuButton.tsx';
 import { AssemblyAddButtons, AssemblyPartList } from './AssemblyParts.tsx';
 
@@ -39,6 +41,7 @@ export function AssemblyInfo({ s, a }: { s: Session; a: FurnitureAssembly }) {
         value={a.name}
         on={(name) => s.run('assembly.setName', { assemblyId: a.id, name })}
       />
+      <LibraryLink s={s} id={a.id} link={a.library} />
       <AssemblyPartList s={s} a={a} />
       <AssemblyAddButtons s={s} a={a} />
       <button
@@ -58,6 +61,13 @@ export function AssemblyInfo({ s, a }: { s: Session; a: FurnitureAssembly }) {
       >
         Rozpustit sestavu
       </button>
+      <SaveAtypButton
+        s={s}
+        id={a.id}
+        kind="assembly"
+        link={a.library}
+        suggest={[a.mark, a.name].filter(Boolean).join(' ') || 'Sestava'}
+      />
     </section>
   );
 }
