@@ -365,6 +365,9 @@ const STEPS: Migrations = {
   // 129 → 130 (vývojová fáze, bez převodu): společné díly sestavy A5c – volitelné `Cabinet.shared`,
   // `Cabinet.plinthShared`; zrušeny `Worktop.assemblyId / role`.
   129: (data) => data,
+  // 130 → 131 (vývojová fáze, bez převodu): J5 úchytky z modelu – pravidlo úchytky čel `{typeId?, …}` místo
+  // `{kind, length}`; staré úchytky se nepřevádějí (zůstanou bez typu = tlačný otvírač).
+  130: (data) => data,
 };
 
 /**
