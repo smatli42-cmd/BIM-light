@@ -1,6 +1,8 @@
 // Porovnání model × výkres (navrh-pdf-podklad 6.2, PM4): obrysy dílů z dotazu element.outline2d proti obrysům
 // oblasti výkresu v rámci pohledu (skutečné mm). Spárování podle polohy a velikosti, pro pár největší
 // odchylka hran a rozdíl obalu (u nesedícího páru i hrana a move = posun středu dílu na výkres), chybějící obrysy výkresu a přebývající díly modelu (at = střed v souřadnicích modelu), nejhorší pár slovy.
+// Srovnání podle největších dílů (fronta-nalezu-2 PM5-11), viditelné kusy dílu zvlášť (PM5-12), chybějící
+// obrysy jen v ploše prvku a nejvýš limit (PK-4).
 import { cmpShape, maxDeviation, moveShape, type CmpShape, type CmpShapeIn } from './compare-shape.ts';
 import type { RefRect } from './types.ts';
 
@@ -8,8 +10,8 @@ export interface CmpModelPart extends CmpShapeIn {
   readonly partId: string;
   readonly name: string;
   readonly hidden?: boolean;
-  /** Viditelná část částečně zakrytého dílu (PM5-7) – porovnává se místo celého obrysu. */
-  readonly visible?: CmpShapeIn;
+  /** Viditelná část částečně zakrytého dílu (PM5-7) – porovnává se místo celého obrysu; kusy zvlášť (PM5-12). */
+  readonly visible?: CmpShapeIn & { readonly pieces?: readonly CmpShapeIn[] };
 }
 export interface CmpDrawingOutline extends CmpShapeIn {
   readonly id: number;
@@ -21,6 +23,8 @@ export interface CompareOptions {
   readonly tol?: number;
   /** 'auto' = výkres posunout na model (výchozí), 'frame' = věřit rámci. */
   readonly align?: 'auto' | 'frame';
+  /** Nejvýš tolik chybějících obrysů ve výpisu (výchozí 30, PK-4). */
+  readonly limit?: number;
 }
 
 const r1 = (x: number) => Math.round(x * 10) / 10;
@@ -36,13 +40,15 @@ interface Pair {
 }
 
 /** Cena páru (posun středů + rozdíl rozměrů), nebo null, když díl a obrys k sobě nepatří. */
+const fits = (a: number, b: number) => Math.abs(a - b) <= Math.max(50, 0.25 * Math.max(a, b));
+/** Díl a obrys podobné velikosti (bez ohledu na polohu). */
+const sameSize = (m: RefRect, d: RefRect) => fits(w(m), w(d)) && fits(h(m), h(d));
+
 function cost(m: RefRect, d: RefRect): number | null {
-  const dw = Math.abs(w(m) - w(d));
-  const dh = Math.abs(h(m) - h(d));
+  if (!sameSize(m, d)) return null;
   const near = Math.hypot(cx(m) - cx(d), cy(m) - cy(d));
-  const ok = (a: number, b: number, diff: number) => diff <= Math.max(50, 0.25 * Math.max(a, b));
-  if (!ok(w(m), w(d), dw) || !ok(h(m), h(d), dh)) return null;
-  return near <= Math.max(60, 0.25 * Math.max(w(m), h(m), w(d), h(d))) ? near + dw + dh : null;
+  const dims = Math.abs(w(m) - w(d)) + Math.abs(h(m) - h(d));
+  return near <= Math.max(60, 0.25 * Math.max(w(m), h(m), w(d), h(d))) ? near + dims : null;
 }
 
 /** Spárování hladově od nejlevnějšího páru; každý díl i obrys nejvýš jednou. */
@@ -66,19 +72,41 @@ function match(model: readonly CmpShape[], drawing: readonly CmpShape[]): Pair[]
 
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? 0;
 const area = (s: CmpShape) => w(s.box) * h(s.box);
+type Shift = [number, number];
+const centreShift = (m: RefRect, d: RefRect): Shift => [cx(m) - cx(d), cy(m) - cy(d)];
 
-/** Posun výkresu na model: největší obrysy na sebe, pak medián posunů spárovaných středů. */
-function alignShift(model: readonly CmpShape[], drawing: readonly CmpShape[]): [number, number] {
-  const big = (xs: readonly CmpShape[]) => [...xs].sort((a, b) => area(b) - area(a))[0];
-  const bm = big(model);
-  const bd = big(drawing);
-  if (!bm || !bd) return [0, 0];
-  const first: [number, number] = [cx(bm.box) - cx(bd.box), cy(bm.box) - cy(bd.box)];
-  const moved = drawing.map((d) => moveShape(d, first[0], first[1]));
+/** Kandidáti posunu: 3 největší díly modelu na obrysy výkresu podobné velikosti; jinak největší na největší. */
+function candidates(model: readonly CmpShape[], drawing: readonly CmpShape[]): Shift[] {
+  const big = (xs: readonly CmpShape[]) => [...xs].sort((a, b) => area(b) - area(a));
+  const top = big(model).slice(0, 3);
+  const out = top.flatMap((m) =>
+    drawing.flatMap((d) => (sameSize(m.box, d.box) ? [centreShift(m.box, d.box)] : [])),
+  );
+  const [bm, bd] = [big(model)[0], big(drawing)[0]];
+  return out.length || !bm || !bd ? out : [centreShift(bm.box, bd.box)];
+}
+
+/** Páry po posunu a jejich váha: plocha dílu modelu / (1 + zbytková odchylka středů v mm). */
+function scored(model: readonly CmpShape[], drawing: readonly CmpShape[], s: Shift) {
+  const moved = drawing.map((d) => moveShape(d, s[0], s[1]));
   const pairs = match(model, moved);
-  const at = (p: Pair, f: (b: RefRect) => number) =>
-    f(model[p.m]?.box ?? bm.box) - f(drawing[p.d]?.box ?? bd.box);
-  return pairs.length ? [median(pairs.map((p) => at(p, cx))), median(pairs.map((p) => at(p, cy)))] : first;
+  const rest = (p: Pair) =>
+    Math.hypot(...centreShift((model[p.m] as CmpShape).box, (moved[p.d] as CmpShape).box));
+  return { pairs, score: pairs.reduce((t, p) => t + area(model[p.m] as CmpShape) / (1 + rest(p)), 0) };
+}
+
+/**
+ * Posun výkresu na model (PM5-11): z kandidátů ten, při kterém sedí nejvíc plochy modelu; pak medián posunů
+ * jen u velkých párů (aspoň 1/4 plochy největšího) – množství lamel nepřehlasuje desku.
+ */
+function alignShift(model: readonly CmpShape[], drawing: readonly CmpShape[]): Shift {
+  const all = candidates(model, drawing).map((s) => ({ s, ...scored(model, drawing, s) }));
+  const best = all.sort((a, b) => b.score - a.score)[0];
+  if (!best?.pairs.length) return best?.s ?? [0, 0];
+  const big = Math.max(...best.pairs.map((p) => area(model[p.m] as CmpShape)));
+  const used = best.pairs.filter((p) => area(model[p.m] as CmpShape) >= big / 4);
+  const at = (p: Pair) => centreShift((model[p.m] as CmpShape).box, (drawing[p.d] as CmpShape).box);
+  return [median(used.map((p) => at(p)[0])), median(used.map((p) => at(p)[1]))];
 }
 
 /** Slovní popis nejhoršího páru: „bok levý vlevo 40 mm (hrana 3)“. */
@@ -95,6 +123,30 @@ function worstText(view: string, name: string, m: RefRect, d: RefRect, dev: numb
   return `${name} ${text}${edge ? ` (hrana ${edge})` : ''}`;
 }
 
+/** Viditelné díly; díl rozdělený zakrytím na víc kusů = každý kus zvlášť „jméno (část k)“ (PM5-12). */
+function visibleParts(parts: readonly CmpModelPart[]): CmpModelPart[] {
+  return parts
+    .filter((p) => !p.hidden)
+    .flatMap((p) =>
+      (p.visible?.pieces ?? [p.visible ?? p]).map((v, k, all) =>
+        all.length > 1
+          ? { ...p, partId: `${p.partId}#${k + 1}`, name: `${p.name} (část ${k + 1})`, visible: v }
+          : p,
+      ),
+    );
+}
+
+/** Obal modelu s okrajem (10 %, aspoň 100 mm): obrys výkresu mimo něj nepatří k prvku (PK-4). */
+function areaOf(model: readonly CmpShape[]): (b: RefRect) => boolean {
+  if (!model.length) return () => true;
+  const x0 = Math.min(...model.map((s) => s.box.x0));
+  const y0 = Math.min(...model.map((s) => s.box.y0));
+  const x1 = Math.max(...model.map((s) => s.box.x1));
+  const y1 = Math.max(...model.map((s) => s.box.y1));
+  const e = Math.max(100, 0.1 * Math.max(x1 - x0, y1 - y0));
+  return (b) => cx(b) >= x0 - e && cx(b) <= x1 + e && cy(b) >= y0 - e && cy(b) <= y1 + e;
+}
+
 /** Obrysy výkresu bez dílu (missing) a viditelné díly bez obrysu (extra), se středem v souřadnicích modelu. */
 function unpaired(
   pairs: readonly { partId: string; outlineId: number }[],
@@ -106,15 +158,18 @@ function unpaired(
   const pairedD = new Set(pairs.map((p) => p.outlineId));
   const pairedM = new Set(pairs.map((p) => p.partId));
   const at = (b: RefRect) => [r1(cx(b)), r1(cy(b))];
-  const missing = drawing.flatMap((d, j) => {
+  const inArea = areaOf(model);
+  const loose = drawing.flatMap((d, j) => {
     const id = (outlines[j] as CmpDrawingOutline).id;
-    return pairedD.has(id) ? [] : [{ outlineId: id, size: size(d.box), at: at(d.box) }];
+    return pairedD.has(id) ? [] : [{ outlineId: id, size: size(d.box), at: at(d.box), box: d.box }];
   });
+  const missing = loose.filter((d) => inArea(d.box)).map(({ box: _b, ...d }) => d);
+  const outside = loose.length - missing.length;
   const extra = visible.flatMap((p, i) => {
     const b = (model[i] as CmpShape).box;
     return pairedM.has(p.partId) ? [] : [{ partId: p.partId, name: p.name, size: size(b), at: at(b) }];
   });
-  return { missing, extra };
+  return { missing, extra, outside };
 }
 
 /** Porovnání obrysů modelu a výkresu (čistá funkce). */
@@ -125,7 +180,7 @@ export function compareOutlines(
 ) {
   const outlines = input.filter((d) => d.points.length >= 2);
   const tol = o.tol ?? 3;
-  const visible = parts.filter((p) => !p.hidden);
+  const visible = visibleParts(parts);
   const model = visible.map((p) => cmpShape(p.visible ?? p));
   const raw = outlines.map(cmpShape);
   const [sx, sy] = o.align === 'frame' ? [0, 0] : alignShift(model, raw);
@@ -140,7 +195,8 @@ export function compareOutlines(
     const dims = { width: [r1(w(mb)), r1(w(db))], [second]: [r1(h(mb)), r1(h(db))] };
     return { ...base, maxDev: r1(dev.dev), ...dims, ok: dev.dev <= tol, edge: dev.edge, mb, db };
   });
-  const { missing, extra } = unpaired(pairs, visible, model, outlines, drawing);
+  const { missing, extra, outside } = unpaired(pairs, visible, model, outlines, drawing);
+  const limit = o.limit ?? 30;
   const worstPair = [...pairs].sort((a, b) => b.maxDev - a.maxDev)[0];
   const worst =
     worstPair && worstPair.maxDev > tol
@@ -155,7 +211,9 @@ export function compareOutlines(
     pairs: pairs.map(({ mb, db, edge, ...p }) =>
       p.ok ? p : { ...p, edge, move: [r1(cx(db) - cx(mb)), r1(cy(db) - cy(mb))] },
     ),
-    missing,
+    missing: missing.slice(0, limit),
+    ...(missing.length > limit && { missingMore: missing.length - limit }),
+    ...(outside && { outside }),
     extra,
     worst,
   };

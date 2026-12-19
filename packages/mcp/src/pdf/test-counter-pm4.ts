@@ -16,12 +16,16 @@ interface Board {
 export const pm4Slats = () =>
   Array.from({ length: 14 }, (_, i) => ({ name: `lamela ${i + 1}`, x: 160 + i * 200 }));
 
-/** Postaví pult; vrací id skříně. */
-export async function buildPm4Counter(run: RunFn, opts: { leftX?: number } = {}) {
+/** Postaví pult (výchozí v bodě 0 / 0, nenatočený); vrací id skříně. */
+export async function buildPm4Counter(
+  run: RunFn,
+  opts: { leftX?: number; point?: Obj; angle?: number } = {},
+) {
   const storeys = (await run('storey.list', {})) as unknown as { id: string }[];
   const made = await run('cabinet.create', {
     storeyId: storeys[0]?.id,
-    point: { x: 0, y: 0 },
+    point: opts.point ?? { x: 0, y: 0 },
+    ...(opts.angle && { angle: opts.angle }),
     ...{ width: 3000, height: 750, depth: 700, plinth: 0, shelves: 0, doors: 0 },
   });
   const cabinetId = (made['created'] as string[])[0] as string;

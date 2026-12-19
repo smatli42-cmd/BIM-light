@@ -15,6 +15,8 @@ import type { OpenSheet } from './sheets.ts';
 /** Výsledek dotazu element.outline2d (jen to, co porovnání potřebuje). */
 export interface ModelOutlines {
   readonly view: string;
+  /** Soustava modelu: world = podlaží, element = osy prvního prvku (PK-2). */
+  readonly axes?: string;
   readonly elements: readonly {
     readonly elementId: string;
     readonly name: string;
@@ -53,6 +55,8 @@ export function compareTool(s: OpenSheet, args: Record<string, unknown>, model: 
     .map((o) => outlineOut(o, frame));
   const align = args['align'] === 'frame' ? 'frame' : 'auto';
   const tol = typeof args['tol'] === 'number' ? args['tol'] : undefined;
-  const r = compareOutlines(modelParts(model), drawing, { view: model.view, align, ...(tol ? { tol } : {}) });
-  return { content: [text({ ok: true, sheet: s.id, region: region.id, ...r })] };
+  const limit = typeof args['limit'] === 'number' ? args['limit'] : undefined;
+  const opts = { view: model.view, align, ...(tol ? { tol } : {}), ...(limit ? { limit } : {}) } as const;
+  const r = compareOutlines(modelParts(model), drawing, opts);
+  return { content: [text({ ok: true, sheet: s.id, region: region.id, axes: model.axes, ...r })] };
 }

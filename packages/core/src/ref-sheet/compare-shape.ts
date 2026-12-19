@@ -9,9 +9,13 @@ export interface CmpRing {
   readonly points: readonly (readonly number[])[];
   readonly bulges?: readonly number[];
 }
+/** Otvor: obrys, nebo jen body (tak je vrací dotaz element.outline2d – fronta-nalezu-2 PK-1). */
+export type CmpHole = CmpRing | readonly (readonly number[])[];
 export interface CmpShapeIn extends CmpRing {
-  readonly holes?: readonly CmpRing[];
+  readonly holes?: readonly CmpHole[];
 }
+
+const ringOf = (h: CmpHole): CmpRing => ('points' in h ? h : { points: h });
 
 /** Úsek hranice: krajní body a číslo hrany vnějšího obrysu (1 = z bodu 1 do bodu 2), u otvoru 0. */
 export interface CmpSeg {
@@ -39,7 +43,7 @@ function ringSegs(r: CmpRing, numbered: boolean): CmpSeg[] {
 
 /** Obrys jako úseky s číslem hrany a obal. */
 export function cmpShape(s: CmpShapeIn): CmpShape {
-  const segs = [...ringSegs(s, true), ...(s.holes ?? []).flatMap((h) => ringSegs(h, false))];
+  const segs = [...ringSegs(s, true), ...(s.holes ?? []).flatMap((h) => ringSegs(ringOf(h), false))];
   const xs = segs.flatMap((g) => [g.a.x, g.b.x]);
   const ys = segs.flatMap((g) => [g.a.y, g.b.y]);
   const box = { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };

@@ -101,7 +101,11 @@ export class Router {
 
   /** pdf_compare (PM4): obrysy modelu dotazem element.outline2d (v programu i v souboru), pak porovnání mostem. */
   private async compare(args: Record<string, unknown>): Promise<McpResult> {
-    const query = { elementIds: args['elementIds'], view: args['view'] };
+    const query = {
+      elementIds: args['elementIds'],
+      view: args['view'],
+      ...(args['axes'] ? { axes: args['axes'] } : {}),
+    };
     const m = await this.run('command_run', { name: 'element.outline2d', args: query });
     const t = m.content.find((c) => c.type === 'text');
     if (m.isError || !t || t.type !== 'text') return m;
