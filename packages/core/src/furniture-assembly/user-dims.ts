@@ -1,0 +1,129 @@
+// Vlastní kóty editoru sestavy (připomínka uživatele k A5d 3: „nejde vůbec aktivovat nástroj Kóta“). Kóta
+// mezi dvěma body pohledu (půdorys: x po ose / y dozadu, čelo: x po ose / z nahoru, mm); bod u hrany kusu nebo
+// dílu se k ní přichytí odkazem, takže kóta jde s posunutým dílem. Přepsané číslo posune konec společného
+// dílu, ke kterému kóta vede (Rozhodl Code A5d-12) – tak jde díl přesně napozicovat od čehokoli.
+import type { Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
+import { assemblyView, type AxisBox } from './assembly-view.ts';
+import { dragSharedEnd, sharedEndGrips, type SharedEnd } from './shared-ends.ts';
+import type {
+  AssemblyDim,
+  AssemblyDimEdge,
+  AssemblyDimRef,
+  AssemblyDimView,
+  FurnitureAssembly,
+} from './types.ts';
+
+/** Kóta je vodorovná (měří x), když body leží víc vedle sebe než nad sebou. */
+export const dimHorizontal = (pts: readonly Vec2[]): boolean => {
+  const [a, b] = [pts[0], pts[pts.length - 1]];
+  return !a || !b || Math.abs(b.x - a.x) >= Math.abs(b.y - a.y);
+};
+
+const O = { x: 0, y: 0 };
+/** První a poslední bod kóty. */
+export const dimEnds = (pts: readonly Vec2[]): [Vec2, Vec2] => [pts[0] ?? O, pts[pts.length - 1] ?? O];
+
+/** Druhá souřadnice pohledu: y (dozadu) v půdorysu, z (nahoru) v čele. */
+const second = (view: AssemblyDimView) => (view === 'plan' ? 'y' : 'z');
+
+const edgeValue = (b: AxisBox, e: AssemblyDimEdge) => b[e];
+
+/** Hrany, ke kterým se bod přichytí (vodorovná kóta x0 / x1, svislá y nebo z). */
+function edgesFor(view: AssemblyDimView, horizontal: boolean): readonly AssemblyDimEdge[] {
+  if (horizontal) return ['x0', 'x1'];
+  return view === 'plan' ? ['y0', 'y1'] : ['z0', 'z1'];
+}
+
+/** Odkazy bodů na hrany kusů a dílů (do 1 mm, nejmenší kus vyhrává – díl přes kusy). */
+export function assemblyDimRefs(
+  m: Model,
+  a: FurnitureAssembly,
+  view: AssemblyDimView,
+  pts: readonly Vec2[],
+): (AssemblyDimRef | null)[] {
+  const v = assemblyView(m, a);
+  const h = dimHorizontal(pts);
+  const size = (b: AxisBox) => (b.x1 - b.x0) * (b[`${second(view)}1`] - b[`${second(view)}0`]);
+  const pieces = [...v.pieces].sort(
+    (p, q) => Number(q.shared) - Number(p.shared) || size(p.box) - size(q.box),
+  );
+  return pts.map((p) => {
+    const at = h ? p.x : p.y;
+    for (const q of pieces)
+      for (const e of edgesFor(view, h))
+        if (Math.abs(edgeValue(q.box, e) - at) < 1) return { piece: q.id, edge: e };
+    return null;
+  });
+}
+
+export interface AssemblyDimShown {
+  readonly id: string;
+  readonly view: AssemblyDimView;
+  readonly horizontal: boolean;
+  /** Body po přepočtu odkazů (soustava pohledu). */
+  readonly points: readonly Vec2[];
+  readonly offset: number;
+  readonly value: number;
+}
+
+/** Bod kóty: s odkazem na hranu kusu se jeho souřadnice podél kóty vezme z kusu (kóta jde s dílem). */
+function resolved(m: Model, a: FurnitureAssembly, d: AssemblyDim): Vec2[] {
+  const v = assemblyView(m, a);
+  const h = dimHorizontal(d.points);
+  return d.points.map((p, i) => {
+    const r = d.refs?.[i];
+    const q = r && v.pieces.find((x) => x.id === r.piece);
+    if (!r || !q) return p;
+    const val = edgeValue(q.box, r.edge);
+    return h ? { x: val, y: p.y } : { x: p.x, y: val };
+  });
+}
+
+/** Vlastní kóty sestavy s hodnotami (pro kresbu a pro AI). */
+export function assemblyDims(m: Model, a: FurnitureAssembly, view?: AssemblyDimView): AssemblyDimShown[] {
+  return (a.dims ?? [])
+    .filter((d) => !view || d.view === view)
+    .map((d) => {
+      const pts = resolved(m, a, d);
+      const h = dimHorizontal(d.points);
+      const [p, q] = dimEnds(pts);
+      const value = Math.round(Math.abs(h ? q.x - p.x : q.y - p.y));
+      return { id: d.id, view: d.view, horizontal: h, points: pts, offset: d.offset, value };
+    });
+}
+
+/** Konec společného dílu, ke kterému vede bod kóty (vodorovná kóta, hrana x0 / x1 dílu po ose). */
+function sharedEndAt(
+  m: Model,
+  r: AssemblyDimRef | null | undefined,
+  x: number,
+): { id: Id; end: SharedEnd } | null {
+  if (!r || !m.cabinets?.[r.piece]?.shared) return null;
+  const g = sharedEndGrips(m, r.piece).find((e) => Math.abs(e.x - x) < 1);
+  return g ? { id: r.piece, end: g.end } : null;
+}
+
+/** Přepsané číslo kóty: parametry assembly.updateSharedPart, nebo důvod, proč kóta dílem nehýbe. */
+export function assemblyDimMove(
+  m: Model,
+  a: FurnitureAssembly,
+  dimId: string,
+  value: number,
+): { params: Readonly<Record<string, unknown>> } | { error: string } {
+  const d = a.dims?.find((x) => x.id === dimId);
+  const shown = assemblyDims(m, a).find((x) => x.id === dimId);
+  if (!d || !shown) return { error: `Kóta ${dimId} v sestavě není` };
+  if (!shown.horizontal) return { error: 'Svislá kóta dílem nehýbe – jen kóta po délce sestavy' };
+  const [p, q] = dimEnds(shown.points);
+  // Hýbe se díl na druhém bodě, jinak na prvním (první bod = odkud se měří).
+  const last = d.points.length - 1;
+  const moving = sharedEndAt(m, d.refs?.[last], q.x) ? { at: q, from: p, i: last } : { at: p, from: q, i: 0 };
+  const end = sharedEndAt(m, d.refs?.[moving.i], moving.at.x);
+  if (!end) return { error: 'Kóta nevede ke konci společného dílu – číslo jde změnit jen u kóty k dílu' };
+  const side = Math.sign(moving.at.x - moving.from.x) || 1;
+  const r = dragSharedEnd(m, end.id, end.end, moving.from.x + side * value, { tol: 0, free: true });
+  if (!r || r.error) return { error: r?.error ?? 'Díl nejde posunout' };
+  return { params: r.params };
+}

@@ -5,6 +5,7 @@ import { allAssemblies, orderedMembers } from '../furniture-assembly/members.ts'
 import { sharedParts } from '../furniture-assembly/shared-follow.ts';
 import { rangeMembers } from '../furniture-assembly/shared-range.ts';
 import { axisOf } from '../furniture-assembly/shared-ends.ts';
+import { assemblyDims } from '../furniture-assembly/user-dims.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import { cabinetBox, cabinetFrame, boxOutline } from '../cabinet/frame.ts';
 import type { Model } from '../model/types.ts';
@@ -40,7 +41,8 @@ export const assemblyList = defineQuery<{ storeyId?: string; assemblyId?: string
     'from, to, startOffset, endOffset, params, memberIds = kusy pod dílem, size š × h × v, outline; dílce ' +
     'cabinet.get). Celou sestavu posuneš / otočíš selection.move / transform s cabinetIds = memberIds + id ' +
     'společných dílů (díly se ale vždy přepočtou z kusů). axis = poloha po ose sestavy {x0, x1} v mm (osa ' +
-    'po čele prvního člena) – konec dílu posuneš assembly.updateSharedPart startOffset / endOffset (+ = delší).',
+    'po čele prvního člena) – konec dílu posuneš assembly.updateSharedPart startOffset / endOffset (+ = delší). ' +
+    'dims = vlastní kóty editoru (id, view, points, value; assembly.addDim / setDimValue / deleteDims).',
   group: 'Nábytek',
   params: S.object({ storeyId: S.id, assemblyId: S.id }, []),
   run: (m: Model, p) =>
@@ -60,5 +62,6 @@ export const assemblyList = defineQuery<{ storeyId?: string; assemblyId?: string
           axis: axisOf(m, c),
         })),
         sharedParts: sharedParts(m, a.id).map((c) => sharedFacts(m, c)),
+        dims: assemblyDims(m, a),
       })),
 });

@@ -20,6 +20,28 @@ export interface FurnitureAssembly {
   readonly memberIds: readonly Id[];
   /** Pohledy výkresu atypu sestavy (příkaz assembly.createDrawingViews). */
   readonly drawing?: AssemblyDrawingRefs;
+  /** Vlastní kóty editoru sestavy (připomínka k A5d 3, user-dims.ts); volitelné, bez SCHEMA_VERSION. */
+  readonly dims?: readonly AssemblyDim[];
+}
+
+export const ASSEMBLY_DIM_VIEWS = ['plan', 'front'] as const;
+export type AssemblyDimView = (typeof ASSEMBLY_DIM_VIEWS)[number];
+export const ASSEMBLY_DIM_EDGES = ['x0', 'x1', 'y0', 'y1', 'z0', 'z1'] as const;
+export type AssemblyDimEdge = (typeof ASSEMBLY_DIM_EDGES)[number];
+
+/** Odkaz bodu kóty na hranu obálky kusu / dílu v soustavě sestavy. */
+export interface AssemblyDimRef {
+  readonly piece: Id;
+  readonly edge: AssemblyDimEdge;
+}
+
+/** Vlastní kóta sestavy: body v soustavě pohledu (plan x / y, front x / z), odsazení čáry od prvního bodu. */
+export interface AssemblyDim {
+  readonly id: string;
+  readonly view: AssemblyDimView;
+  readonly points: readonly { readonly x: number; readonly y: number }[];
+  readonly offset: number;
+  readonly refs?: readonly (AssemblyDimRef | null)[];
 }
 
 export interface AssemblyDrawingRefs {

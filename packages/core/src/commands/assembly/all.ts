@@ -6,6 +6,7 @@ import {
   assemblyRemoveMember,
   assemblySetName,
 } from './edit.ts';
+import { assemblyAddDim, assemblyDeleteDims, assemblySetDimValue } from './dims.ts';
 import { assemblyCreateDrawingViews } from './drawing.ts';
 import { assemblyAddSharedPart, assemblyRemoveSharedPart, assemblyUpdateSharedPart } from './shared-part.ts';
 
@@ -19,4 +20,7 @@ export const ASSEMBLY_COMMANDS = [
   assemblySetName,
   assemblyDissolve,
   assemblyCreateDrawingViews,
+  assemblyAddDim,
+  assemblyDeleteDims,
+  assemblySetDimValue,
 ];

@@ -22,11 +22,14 @@ export {
   sharedEndGrips,
 } from './shared-ends.ts';
 export { setSharedTempDim, sharedTempDims } from './shared-dims.ts';
+export { assemblyDimMove, assemblyDimRefs, assemblyDims, dimEnds, dimHorizontal } from './user-dims.ts';
+export type { AssemblyDimShown } from './user-dims.ts';
 export type { SharedDimKey, SharedDimSet, SharedTempDim } from './shared-dims.ts';
 export { dragPlinthSetback, plinthSetbackGrip } from './shared-setback.ts';
 export type { PlinthSetbackDrag, PlinthSetbackGrip } from './shared-setback.ts';
 export type { AxisSpan, SharedEnd, SharedEndDrag, SharedEndGrip, SharedEndInput } from './shared-ends.ts';
 export {
+  ASSEMBLY_DIM_VIEWS,
   MAX_BOARD_LENGTH,
   PLINTH_RETURNS,
   SHARED_FACES,
@@ -35,6 +38,9 @@ export {
   SHARED_ROWS,
 } from './types.ts';
 export type {
+  AssemblyDim,
+  AssemblyDimRef,
+  AssemblyDimView,
   AssemblyDrawingRefs,
   FurnitureAssembly,
   PlinthReturns,
