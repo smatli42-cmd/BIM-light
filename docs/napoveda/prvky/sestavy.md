@@ -29,6 +29,12 @@ nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
 - **Přidat a odebrat kus** – v seznamu kusů info boxu **×** vyjme kus ze sestavy, u
   společného dílu ho smaže. **+ Přidat kus** a klik na volné atypy je přidá (Esc ukončí). Vybraný atyp mimo
   sestavu má **Přidat do sestavy ▾** (nejbližší sestava první). Dvojklik na kus sestavy otevře jeho editor.
+- **Editor sestavy** (zkušebně, přepínač `?flags=editor-sestavy`, ukázka `?ukazka=editor-sestavy`) – info box
+  sestavy › **Upravit sestavu** (nebo dvojklik na sestavu) otevře záložku se všemi dílci kusů i společných dílů: **čelo**, **řez**
+  vybraným kusem, **půdorys** a **3D** (malé náhledy vpravo prohodíš klikem). Klik na kus nebo díl ho vybere
+  v panelu, **dvojklik** otevře editor kusu (Zpět do sestavy se vrátí). V půdorysu vybraného dílu **táhni
+  úchop konce**: přichytí se k hranám kusů, číslo + Enter zadá odsazení, Esc zruší; celý tah je jeden krok
+  Zpět (Ctrl+Z). AI: `app_editor` › `open: assembly`.
 - **Výpis nábytku** – sestava je nadpis, pod ní její kusy a společné díly.
 - **Výkres atypu sestavy** – půdorys kolem celé sestavy, pohled A na celou sestavu, řez přes každý kus
   a legenda; ve složce Atypy.

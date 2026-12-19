@@ -44,6 +44,9 @@ Akceptační list a maketa Fable schváleny uživatelem 2026-12-19. Bez změny f
    kroku). Konec na vlastní hraně kusu řady díl naváže (Od / Do kusu, odsazení 0). Díl kratší než 50 mm se
    odmítne hláškou. Krycí bok vlevo / vpravo úchopy nemá (nemá délku po ose).
 4. **Výkon (riziko A5c-1):** při tahu jen náhled, příkaz a přepočet sestavy až po puštění.
+5. **Půdorys** je řez ve výšce 1 100 mm nad podlahou (výchozí Archicadu): horní skříňky čárkovaně nad řezem.
+6. **Odchylky od makety:** úchytky se nekreslí (J5), zásuvky A08.2 jsou police, Kóta jen automatické
+   kóty, posun kusu tahem v editoru není (posun v půdorysu), popisek „hrana A08.1“ jen při přichycení.
 
 ## A5c – společné díly sestavy (schváleno 2026-12-19, v main, ukázka `?ukazka=spolecne-dily`)
 
