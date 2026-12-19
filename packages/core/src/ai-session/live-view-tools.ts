@@ -84,14 +84,19 @@ export const LIVE_VIEW_TOOLS: readonly ToolDescription[] = [
       'zavřít. typeId chybí = typ otevřeného editoru, jinak typ vybraného okna. cabinet = editor skříně ' +
       '(čelo, řez, půdorys, vlastnosti a dílce) v pracovním okně pro cabinetId (cabinet_list) a skříň vybere. ' +
       'editor2d = okno Editoru 2D přes celou pracovní plochu pro blockId (block_list; ED2, jen se zapnutým ' +
-      'přepínačem ed2), editor2d-close = zavřít ho (Hotovo). Model ani Zpět nemění.',
+      'přepínačem ed2), editor2d-close = zavřít ho (Hotovo). assembly = editor celé sestavy nábytku pro ' +
+      'assemblyId (assembly_list; A5d, jen se zapnutým přepínačem editor-sestavy). Model ani Zpět nemění.',
     inputSchema: {
       type: 'object',
       properties: {
-        open: { type: 'string', enum: ['types', 'graphic', 'none', 'cabinet', 'editor2d', 'editor2d-close'] },
+        open: {
+          type: 'string',
+          enum: ['types', 'graphic', 'none', 'cabinet', 'editor2d', 'editor2d-close', 'assembly'],
+        },
         typeId: { type: 'string', description: 'id typu okna / dveří (windowType_list)' },
         cabinetId: { type: 'string', description: 'id skříně pro open: cabinet (cabinet_list)' },
         blockId: { type: 'string', description: 'id bloku pro open: editor2d (block_list)' },
+        assemblyId: { type: 'string', description: 'id sestavy pro open: assembly (assembly_list)' },
       },
       required: ['open'],
       additionalProperties: false,
@@ -103,6 +108,7 @@ export const LIVE_VIEW_TOOLS: readonly ToolDescription[] = [
       { open: 'none' },
       { open: 'cabinet', cabinetId: 'cab-1' },
       { open: 'editor2d', blockId: 'blk-1' },
+      { open: 'assembly', assemblyId: 'asm-1' },
     ],
   },
   {

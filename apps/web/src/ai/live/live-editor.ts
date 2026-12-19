@@ -2,7 +2,9 @@
 // tlačítka ⇄ v grafickém editoru a v editoru typů; okno Editoru 2D nad blokem (ED2). Mění jen to, co
 // program ukazuje, model ani Zpět ne.
 import type { ToolReply } from '@bim-light/core';
+import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
+import { openAssemblyEditor, windowAssembly } from '../../session/assembly-editor.ts';
 import { closeEditor2D, editor2dBlock, openEditor2D } from '../../session/editor2d.ts';
 import { openCabinetEditor, windowCabinet } from '../../session/section-windows.ts';
 import { openWindowEditorKind, selectedWindowType, switchWindowEditor } from '../../session/window-state.ts';
@@ -16,6 +18,16 @@ function cabinetEditor(s: Session, id: unknown): ToolReply {
     return fail('unknown-cabinet', 'Skříň nenalezena – zadej cabinetId (cabinet_list).');
   openCabinetEditor(s, id);
   return { ok: true, data: { cabinetId: windowCabinet(s, s.active) } };
+}
+
+/** Editor celé sestavy nábytku (A5d akceptační list 8); jen se zapnutým přepínačem editor-sestavy. */
+function assemblyEditor(s: Session, id: unknown): ToolReply {
+  if (!flag('editor-sestavy'))
+    return fail('flag-off', 'Editor sestavy je za přepínačem ?flags=editor-sestavy.');
+  if (typeof id !== 'string' || !s.model.furnitureAssemblies[id])
+    return fail('unknown-assembly', 'Sestava nenalezena – zadej assemblyId (assembly_list).');
+  openAssemblyEditor(s, id);
+  return { ok: true, data: { assemblyId: windowAssembly(s, s.active)?.id ?? null } };
 }
 
 /** Okno Editoru 2D nad blokem (ED2); editor2d-close = Hotovo. */
@@ -34,6 +46,7 @@ function editor2d(s: Session, open: unknown, id: unknown): ToolReply {
 
 export function liveEditor(s: Session, args: Record<string, unknown>): ToolReply {
   if (args['open'] === 'cabinet') return cabinetEditor(s, args['cabinetId']);
+  if (args['open'] === 'assembly') return assemblyEditor(s, args['assemblyId']);
   if (args['open'] === 'editor2d' || args['open'] === 'editor2d-close')
     return editor2d(s, args['open'], args['blockId']);
   const to = TARGETS.find((t) => t === args['open']);
