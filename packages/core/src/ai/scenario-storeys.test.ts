@@ -44,13 +44,18 @@ describe('AI scénář: správa podlaží', () => {
       start: { x: 0, y: -2000 },
       end: { x: 0, y: 5000 },
     });
-    const levels = c.ai.call<{ storeyId: string; z: number }[]>('section.storeyLevels', { sectionId: sec });
-    expect(levels.map((l) => [l.storeyId, l.z])).toEqual([
+    type Level = { storeyId: string; z: number; name: string; value: string; x0: number; x1: number };
+    const levels = () => c.ai.call<Level[]>('section.storeyLevels', { sectionId: sec });
+    expect(levels().map((l) => [l.storeyId, l.z])).toEqual([
       [c.storeyId, 0],
       [np2, 3000],
     ]);
     c.ai.call('storey.update', { storeyId: np2, elevation: 3200 });
     expect(must(list().find((r) => r.id === np2)).elevation).toBe(3200);
+    // Úrovně 2026-12-19: modré značky s názvem a výškou; konec čáry jde posunout do strany jen v tomto pohledu.
+    expect(must(levels()[1])).toMatchObject({ value: '+3,200' });
+    c.ai.call('section.setStoreyLevelExtent', { sectionId: sec, storeyId: np2, end: 'left', x: -500 });
+    expect(must(levels()[1]).x0).toBe(-500);
   });
 
   it('správa podlaží 6: duplikovat 1.NP s místností – kopie stěn na novém 2.NP, staré 2.NP je 3.NP', () => {

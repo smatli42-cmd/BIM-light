@@ -1,48 +1,64 @@
-// Úrovně podlaží v řezu jako ovladatelné čáry (správa podlaží 2026-12-01, vzor Revit Levels): čára úrovně
-// se chytá vlevo u praporku a textu „2.NP +3,000“ (mimo budovu, kde nic jiného není). Tažení mění úroveň
-// podlaží (storey.update elevation), dvojklik přejmenuje (storey.update name) – jen příkazy, stejně jako AI.
+// Úrovně podlaží v řezu a pohledu jako pomocné značky (pokyn uživatele 2026-12-19, vzor Revit Levels): modrá
+// čárkovaná čára přes kresbu a na obou koncích šipka s odkazovou čarou, název a výška. Do kresby (tisk, PDF,
+// výkresy) nepatří – kreslí je jen okno řezu podle této geometrie. Konce jdou táhnout do stran (každý zvlášť,
+// section.setStoreyLevelExtent), tažení výšky a přepsání výšky = storey.update, stejně jako AI.
 import type { Id } from '../ids/index.ts';
-import type { Vec2 } from '../geometry/index.ts';
+import { elevationText } from '../level-dim/value.ts';
 import type { Model } from '../model/types.ts';
-import { levelMarkSize } from '../level-dim/symbol.ts';
+import { resolveGraphics } from '../style/graphics.ts';
 import { drawSection } from './draw.ts';
-import { LEVEL_LEFT, STOREY_LEVEL_ROLE } from './levels.ts';
+import { annotationFacts } from './facts.ts';
 
-export interface StoreyLevelHit {
+/** Přesah automatické čáry úrovně za kresbu na každé straně (mm na papíře). */
+export const LEVEL_OVERHANG = 6;
+
+export interface StoreyLevel {
   readonly storeyId: Id;
+  readonly name: string;
   /** Úroveň podlaží (mm nad ±0,000) = výška čáry na výkrese. */
   readonly z: number;
-  /** Začátek čáry vlevo (mm výkresu) – kreslení náhledu při tažení. */
+  /** Výška jako text u značky („+3,000“, „±0,000“). */
+  readonly value: string;
+  /** Začátek a konec čáry po výkrese (mm modelu); u obou je značka. */
   readonly x0: number;
   readonly x1: number;
+  /** Konec posunutý ručně (true) nebo automaticky kousek za kresbou (false). */
+  readonly custom: { readonly left: boolean; readonly right: boolean };
 }
 
-/** Úrovně podlaží, které řez kreslí (čáry přes celý výkres). */
-export function sectionStoreyLevels(model: Model, sectionId: Id): StoreyLevelHit[] {
-  const out: StoreyLevelHit[] = [];
-  for (const p of drawSection(model, sectionId).primitives) {
-    if (p.kind !== 'line' || p.source.role !== STOREY_LEVEL_ROLE || !p.source.elementId) continue;
-    const [a, b] = p.points;
-    if (a && b) out.push({ storeyId: p.source.elementId, z: a.y, x0: a.x, x1: b.x });
-  }
-  return out;
+/** Vodorovný rozsah kresby řezu (mm modelu) bez textů; null = prázdná kresba. */
+function drawingSpan(model: Model, sectionId: Id): { u0: number; u1: number } | null {
+  const xs = drawSection(model, sectionId).primitives.flatMap((p) =>
+    p.kind === 'line' ? p.points.map((q) => q.x) : p.kind === 'text' ? [] : p.polygon.map((q) => q.x),
+  );
+  return xs.length ? { u0: Math.min(...xs), u1: Math.max(...xs) } : null;
 }
 
-/** Čára úrovně podlaží pod bodem `p` v pásu praporku vlevo (tolerance `tol` v mm výkresu), nebo null. */
-export function sectionStoreyLevelAt(
-  model: Model,
-  sectionId: Id,
-  p: Vec2,
-  tol: number,
-): StoreyLevelHit | null {
-  const scale = model.sections[sectionId]?.scale ?? 100;
-  const above = Math.max(3 * tol, levelMarkSize(model.display.paperSizes) * scale * 2);
-  let best: StoreyLevelHit | null = null;
-  for (const l of sectionStoreyLevels(model, sectionId)) {
-    const inX = p.x >= l.x0 - tol && p.x <= l.x0 + LEVEL_LEFT * scale;
-    // Praporek a text leží nad čarou: pás sahá i kousek nad ni.
-    const inZ = p.y >= l.z - tol && p.y <= l.z + above;
-    if (inX && inZ && (!best || Math.abs(p.y - l.z) < Math.abs(p.y - best.z))) best = l;
-  }
-  return best;
+/**
+ * Úrovně podlaží, které okno řezu ukazuje (v rozsahu výšky řezu, od nejnižší). Prázdné, když je položka
+ * kresby „Úrovně podlaží v řezu“ (section.levelLine) ve stylu pohledu vypnutá.
+ */
+export function sectionStoreyLevels(model: Model, sectionId: Id): StoreyLevel[] {
+  const s = model.sections[sectionId];
+  if (!s) return [];
+  const g = resolveGraphics(model.display, s, annotationFacts(s.id, 'dimension'));
+  if (!g.item('section.levelLine')) return [];
+  const span = drawingSpan(model, sectionId) ?? { u0: 0, u1: 0 };
+  const over = LEVEL_OVERHANG * s.scale;
+  const r = s.range;
+  return Object.values(model.storeys)
+    .filter((st) => !r || (st.elevation >= r.bottom - 1e-6 && st.elevation <= r.top + 1e-6))
+    .sort((a, b) => a.elevation - b.elevation)
+    .map((st) => {
+      const e = s.storeyLevelExtents?.[st.id];
+      return {
+        storeyId: st.id,
+        name: st.name,
+        z: st.elevation,
+        value: elevationText(st.elevation),
+        x0: e?.left ?? span.u0 - over,
+        x1: e?.right ?? span.u1 + over,
+        custom: { left: e?.left !== undefined, right: e?.right !== undefined },
+      };
+    });
 }

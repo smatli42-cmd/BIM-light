@@ -250,7 +250,7 @@ export function drawSection(input: Model, sectionId: Id): Drawing {
         ...drawFillCuts(fills),
         ...beamCutCrosses(model, joined, detailOf(model.display, s)),
         ...stairSteelFills(model, joined, detailOf(model.display, s)),
-        ...drawLevels(model, {
+        ...drawLevels({
           ...ext,
           range: s.range,
           scale: s.scale,

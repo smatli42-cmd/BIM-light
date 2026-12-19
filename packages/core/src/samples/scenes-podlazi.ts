@@ -15,8 +15,8 @@ export const STOREYS_SCENE: Sample = {
     'Vložit pod u 1.PP přidá 2.PP dolů. Duplikovat u 1.NP zkopíruje stěny, okno a místnost na nové podlaží. ' +
     'Smazat prázdné podlaží: podlaží nad ním sjedou dolů a čísla se přečíslují. Název, úroveň a výška se ' +
     'píšou do tabulky (Enter), sloupec Bpv ukáže nadmořskou výšku. V Obsahu dvojklik na podlaží přejmenuje. ' +
-    'Řez A: chyť čáru úrovně u praporku vlevo nebo vpravo a táhni (úroveň podlaží), dvojklik na název ' +
-    'přejmenuje. Ctrl+Z vrátí.',
+    'Řez A: modré úrovně – táhni název nahoru / dolů (úroveň podlaží), dvojklik na název přejmenuje. ' +
+    'Ctrl+Z vrátí.',
   build: (c) => storeyHouse(c),
 };
 
@@ -61,11 +61,11 @@ export const LEVELS_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-19',
   description:
-    'Domek s 1.PP, 1.NP a Podkrovím, řez A a čtyři pohledy. Na obou koncích každé čáry úrovně je praporek ' +
-    'a nad ním dva řádky – název a výška (u ±0,000 i nadmořská výška Bpv). Zkus: otevři Jižní pohled; ' +
-    'v Nastavení podlaží změň výšku 1.NP na 3300 – čáry Podkroví hned vyjedou výš. V pohledu chyť praporek ' +
-    'vlevo nebo vpravo a táhni (po 10 mm), klik na výšku ji dá přepsat, dvojklik na název přejmenuje. ' +
-    'Ctrl+Z vrátí.',
+    'Domek s 1.PP, 1.NP a Podkrovím, řez A a čtyři pohledy. Úrovně podlaží jsou modré pomocné značky jen ' +
+    'na obrazovce (do tisku nejdou): čárkovaná čára a na obou koncích šipka s odkazovou čarou, název a výška. ' +
+    'Zkus: otevři Jižní pohled; chyť šipku na konci a táhni do strany – konec čáry jde s ní (každý zvlášť). ' +
+    'Název táhni nahoru / dolů = úroveň podlaží po 10 mm, klik na výšku ji dá přepsat, dvojklik na název ' +
+    'přejmenuje. V Nastavení podlaží změň výšku 1.NP na 3300 – Podkroví vyjede výš. Ctrl+Z vrátí.',
   build(c) {
     storeyHouse(c);
     c.run('elevation.create', {});

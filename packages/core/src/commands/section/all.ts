@@ -3,6 +3,7 @@ import { sectionDimSetValue } from '../section-dim/set-value.ts';
 import { elevationCreate } from './elevation.ts';
 import { sectionDuplicate } from './duplicate.ts';
 import { sectionSetMark, sectionSetPurpose } from './purpose.ts';
+import { sectionSetStoreyLevelExtent } from './storey-level-extent.ts';
 import { sectionCreate, sectionDelete, sectionMove, sectionRename, sectionUpdate } from './section.ts';
 import { sectionPresetCreate, sectionPresetDelete, sectionPresetUpdate } from './preset.ts';
 import { levelDimCreate, levelDimDelete, levelDimMove, levelDimUpdate } from '../level-dim/level-dim.ts';
@@ -23,6 +24,7 @@ export const SECTION_COMMANDS = [
   sectionDuplicate,
   sectionSetPurpose,
   sectionSetMark,
+  sectionSetStoreyLevelExtent,
   elevationCreate,
   sectionPresetCreate,
   sectionPresetUpdate,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fixture } from '../testing/fixture.ts';
-import { sectionStoreyLevelAt, sectionStoreyLevels } from './storey-levels.ts';
-import { LEVEL_LEFT } from './levels.ts';
+import { drawSection } from './draw.ts';
+import { LEVEL_OVERHANG, sectionStoreyLevels } from './storey-levels.ts';
 
 const v = (x: number, y: number) => ({ x, y });
 
@@ -23,16 +23,46 @@ describe('správa podlaží 7: úrovně podlaží v řezu (Revit Levels)', () =>
     ]);
   });
 
-  it('správa podlaží 7: čára se chytá u praporku vlevo, ne uprostřed budovy', () => {
+  it('úrovně 2026-12-19: pomocné značky – do kresby řezu (tisk, PDF) se úrovně podlaží nekreslí', () => {
     const { f, s2, sectionId } = scene();
+    const ps = drawSection(f.model, sectionId).primitives;
+    expect(ps.some((p) => p.source.elementId === s2 || p.source.elementId === f.storeyId)).toBe(false);
+    expect(ps.some((p) => p.kind === 'text' && p.text.includes('2.NP'))).toBe(false);
     const l = sectionStoreyLevels(f.model, sectionId).find((x) => x.storeyId === s2);
-    if (!l) throw new Error('úroveň 2.NP');
-    const scale = f.model.sections[sectionId]?.scale ?? 100;
-    const atFlag = v(l.x0 + (LEVEL_LEFT / 2) * scale, 3010);
-    expect(sectionStoreyLevelAt(f.model, sectionId, atFlag, 50)?.storeyId).toBe(s2);
-    expect(
-      sectionStoreyLevelAt(f.model, sectionId, v(l.x0 + LEVEL_LEFT * scale + 1000, 3000), 50),
-    ).toBeNull();
+    expect(l).toMatchObject({ name: '2.NP', value: '+3,000', custom: { left: false, right: false } });
+  });
+
+  it('úrovně 2026-12-19: čára přesahuje kresbu na obou stranách (značka na obou koncích)', () => {
+    const { f, sectionId } = scene();
+    const [l] = sectionStoreyLevels(f.model, sectionId);
+    if (!l) throw new Error('úroveň 1.NP');
+    const xs = drawSection(f.model, sectionId).primitives.flatMap((p) =>
+      p.kind === 'line' ? p.points.map((q) => q.x) : [],
+    );
+    const over = LEVEL_OVERHANG * (f.model.sections[sectionId]?.scale ?? 100);
+    expect(l.x0).toBeCloseTo(Math.min(...xs) - over);
+    expect(l.x1).toBeCloseTo(Math.max(...xs) + over);
+  });
+
+  it('úrovně 2026-12-19: konec se táhne do strany jen v tomto pohledu, každý zvlášť; null vrátí automatiku', () => {
+    const { f, s2, sectionId } = scene();
+    const before = sectionStoreyLevels(f.model, sectionId).find((x) => x.storeyId === s2)!;
+    f.run('section.setStoreyLevelExtent', { sectionId, storeyId: s2, end: 'right', x: 1500 });
+    const after = sectionStoreyLevels(f.model, sectionId);
+    expect(after.find((x) => x.storeyId === s2)).toMatchObject({
+      x0: before.x0,
+      x1: 1500,
+      custom: { left: false, right: true },
+    });
+    expect(after.find((x) => x.storeyId === f.storeyId)?.x1).toBe(before.x1);
+    f.run('section.setStoreyLevelExtent', { sectionId, storeyId: s2, end: 'right', x: null });
+    expect(f.model.sections[sectionId]?.storeyLevelExtents).toBeUndefined();
+  });
+
+  it('úrovně 2026-12-19: vypnutá položka kresby „Úrovně podlaží v řezu“ skryje i značky', () => {
+    const { f, sectionId } = scene();
+    f.run('display.setItems', { viewId: sectionId, items: { 'section.levelLine': { visible: false } } });
+    expect(sectionStoreyLevels(f.model, sectionId)).toEqual([]);
   });
 
   it('správa podlaží 7: tažení = storey.update elevation, podlaží nad se posunou', () => {

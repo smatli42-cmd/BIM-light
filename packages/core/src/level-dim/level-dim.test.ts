@@ -160,11 +160,12 @@ describe('ČSN 01 3420: výškové kóty v řezu', () => {
     expect(f.model.levelDims).toEqual({});
   });
 
-  it('rozhodnutí 19: automatické kóty úrovní podlaží v řezu jsou praporky ČSN (nevyplněné)', () => {
+  it('rozhodnutí 19 / úrovně 2026-12-19: automatická kóta vrcholu je praporek ČSN (nevyplněný), podlaží v ní nejsou', () => {
     const f = fixture();
     const { sec } = scene(f);
     const ps = drawSection(f.model, sec).primitives.filter((p) => p.source.role === 'výšková kóta');
-    expect(ps.some((p) => p.kind === 'text' && p.text === '1.NP ±0,000')).toBe(true);
+    expect(ps.some((p) => p.kind === 'text')).toBe(true);
+    expect(ps.some((p) => p.kind === 'text' && p.text.includes('1.NP'))).toBe(false);
     expect(ps.some((p) => p.kind === 'fill')).toBe(false);
   });
 

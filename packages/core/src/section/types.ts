@@ -61,6 +61,17 @@ export interface Section extends GraphicView {
    * cabinet.setViewChains); chybí = jen hlavní kóty (rozhodnutí uživatele 2026-12-11 – 5).
    */
   readonly cabinetChains?: boolean;
+  /**
+   * Konce modrých úrovní podlaží v tomto pohledu (Revit 2D extents, pokyn uživatele 2026-12-19): x začátku
+   * a konce čáry po výkrese (mm modelu) podle id podlaží; chybí = kousek za kresbou (section/storey-levels.ts).
+   */
+  readonly storeyLevelExtents?: Readonly<Record<Id, StoreyLevelExtent>>;
+}
+
+/** Ručně posunuté konce úrovně podlaží v jednom pohledu (mm výkresu); chybí = automaticky. */
+export interface StoreyLevelExtent {
+  readonly left?: number;
+  readonly right?: number;
 }
 
 /** Automatické pohledy kolem budovy (Revit: 4 pohledy v šabloně projektu). */
