@@ -39,6 +39,12 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-05',
   },
   {
+    name: 'sablony-sdileni',
+    description: 'sdílení šablon předmětů PS8: export a import šablony jako .json v panelu Předmět',
+    owner: 'nabytek-sablony',
+    until: '2027-01-05',
+  },
+  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',
