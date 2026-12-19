@@ -20,6 +20,7 @@ import {
   type SpaceFront,
 } from '../../cabinet/types.ts';
 import type { Id } from '../../ids/index.ts';
+import type { Model } from '../../model/types.ts';
 import { GridPathError, replaceAt } from '../../panel-grid/edit.ts';
 import type { GridPath } from '../../panel-grid/types.ts';
 import { S } from '../schema.ts';
@@ -39,14 +40,14 @@ interface Params {
 }
 
 /** Pole s novým obsahem: null odebere (úchytku, výsuv), čísla zaokrouhlí. */
-function patched(cell: FrontCell, p: Params, typeId: Id | undefined): FrontCell {
+function patched(model: Model, cell: FrontCell, p: Params, typeId: Id | undefined): FrontCell {
   const { handle, drawerDepth, cabinetId: _c, path: _p, ...rest } = p;
   const h0 = handle === null ? (({ handle: _h, ...x }) => x)(cell) : cell;
   const base = drawerDepth === null ? (({ drawerDepth: _d, ...x }) => x)(h0) : h0;
   const next: FrontCell = {
     ...base,
     ...rest,
-    ...(handle && { handle: withHandleType(cell.handle, typeId) }),
+    ...(handle && { handle: withHandleType(model, cell.handle, typeId) }),
     ...(p.drawers !== undefined && { drawers: Math.round(p.drawers) }),
     ...(typeof drawerDepth === 'number' && {
       drawerDepth: Math.round(drawerDepth / RUNNER_STEP) * RUNNER_STEP,
@@ -91,7 +92,7 @@ export const cabinetSetFront = defineCommand<Params>({
     return changeFronts(model, p.cabinetId, (root) =>
       replaceAt(root, p.path, (n) => {
         if (n.kind !== 'panel') throw new GridPathError('Obsah má jen pole čel, ne dělení');
-        return patched(n as FrontCell, p, got?.typeId);
+        return patched(model, n as FrontCell, p, got?.typeId);
       }),
     );
   },

@@ -76,7 +76,8 @@ describe(`${P}: úchytka čela = typ předmětu`, () => {
   it(`${P} / 6: tlačný otvírač = bez typu, bez tělesa, řádek „Tlačný otvírač“`, () => {
     const { f, id, c } = cab();
     f.run('cabinet.setSpace', { cabinetId: id, path: [0], handle: { template: 'push' } });
-    expect(c().spaces.kind === 'split' && c().spaces.children[0]).toMatchObject({ handle: {} });
+    const root = c().spaces;
+    expect(root?.kind === 'split' && root.children[0]).toMatchObject({ handle: {} });
     expect(types(f)).toEqual([]);
     expect(cabinetSolids(f.model, c()).some((s) => s.boardId.startsWith('handle:'))).toBe(false);
     expect(handleRows(f, c())).toEqual(['Tlačný otvírač × 1']);
@@ -112,7 +113,8 @@ describe(`${P}: úchytka čela = typ předmětu`, () => {
     const b = project(2);
     const [copy] = b.run('clipboard.paste', { package: pack(a, { ids: [cid] }), storeyId: b.storeyId });
     const c = b.model.cabinets[copy as Id] as Cabinet;
-    const typeId = c.spaces.kind === 'panel' ? c.spaces.handle?.typeId : undefined;
+    const root = c.spaces;
+    const typeId = root?.kind === 'panel' ? root.handle?.typeId : undefined;
     expect(b.model.itemTypes[typeId as Id]?.name).toBe('Madlo rozteč 160 mm');
     expect(errors(b.model)).toEqual([]);
     const [parts] = b.query<{ handles: { typeId: string | null }[] }[]>('cabinet.parts', { cabinetId: copy });

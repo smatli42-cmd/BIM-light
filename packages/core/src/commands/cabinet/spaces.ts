@@ -239,7 +239,7 @@ export const cabinetSetSpace = defineCommand<{
         const next = {
           ...base,
           ...rest,
-          ...(got && { handle: withHandleType(sp.handle, got.typeId) }),
+          ...(got && { handle: withHandleType(model, sp.handle, got.typeId) }),
           ...(patch.shelves !== undefined && { shelves: Math.round(patch.shelves) }),
           ...(patch.pullOuts !== undefined && { pullOuts: Math.round(patch.pullOuts) }),
           ...(patch.drawers !== undefined && { drawers: Math.round(patch.drawers) }),

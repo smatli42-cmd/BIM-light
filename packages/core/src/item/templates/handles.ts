@@ -32,7 +32,7 @@ export const HANDLE_BAR: ItemTemplate = {
   ifcClass: 'IfcDiscreteAccessory',
   kind: 'accessory',
   front: true,
-  params: [{ key: 'length', label: 'Rozteč', default: 160, min: 32, max: 1200, unit: 'mm' }],
+  params: [{ key: 'length', label: 'Rozteč', default: 160, min: 16, max: 3000, unit: 'mm' }],
   roles: [{ key: 'body', label: 'madlo' }],
   check: () => null,
   // Délka madla = rozteč + 2 průřezy (konce za šrouby).

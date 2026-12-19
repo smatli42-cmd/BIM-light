@@ -5,6 +5,7 @@
 import {
   HANDLE_SIZE_KEY,
   HANDLE_TEMPLATES,
+  handleKindOf,
   handleTemplateOf,
   type CabinetHandleSpec,
   type HandleTemplateId,
@@ -83,13 +84,16 @@ export function handleTypeFor(
   return { model: got.model, typeId: got.type.id };
 }
 
-/** Nové pravidlo úchytky: typ z parametru, poloha z dosavadní úchytky. */
+/** Nové pravidlo úchytky: typ z parametru, poloha z dosavadní úchytky (jen madlo a knoflík ji mají). */
 export function withHandleType(
+  model: Model,
   old: CabinetHandleSpec | undefined,
   typeId: Id | undefined,
 ): CabinetHandleSpec {
   const { typeId: _t, ...place } = old ?? {};
-  return { ...(typeId && { typeId }), ...place };
+  const kind = handleKindOf(model, typeId ? { typeId } : {});
+  const keep = kind === 'bar' || kind === 'knob';
+  return { ...(typeId && { typeId }), ...(keep && place) };
 }
 
 /** Přihrádky šablony skříně se zástupnými madly nahrazenými typy projektu (cabinet.fromTemplate). */
@@ -106,7 +110,7 @@ export function withTemplateHandles(
     const length = Number(id.slice(TEMPLATE_BAR.length));
     const got = handleTypeFor(m, ctx, { template: 'handleBar', params: { length } });
     m = got.model;
-    return { ...n, handle: withHandleType(n.handle, got.typeId) };
+    return { ...n, handle: withHandleType(m, n.handle, got.typeId) };
   };
   const out = walk(spaces);
   return { model: m, spaces: out };
