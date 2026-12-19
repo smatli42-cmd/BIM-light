@@ -131,6 +131,13 @@ v jemné. Vlastní značka typu dál přebíjí kresbu z dílů. V řezu se díl
 co je za řezem, kreslí se jako dohled; ve scéně je **Řez předměty ze šablon** a **Pohled na předměty ze
 šablon**.
 
+**Kus nábytku přes AI:** stačí AI napsat, co chceš („konferenční stolek 1200×600, deska 40, 4 nohy 50×50,
+police 150 nad podlahou“). AI si přečte popis jazyka šablon, šablonu spočítá a vyzkouší na krajích rozsahů,
+pak ji uloží a kus vloží – celé jedním krokem Zpět „AI: …“. Překlep ve vzorci AI vrátí s návrhem („myslel
+jste „tloušťka“?“) a nic se nezapíše. Tvar desky může AI převzít z výkresu PDF: obrys z půdorysu se uloží
+jako body (oblouky zůstanou oblouky, čelo je vpředu); otvor v obrysu se nevynechá – AI to ohlásí.
+Vyzkoušej ve scéně [Vlastní kus nábytku přes AI](ukazka:sablony-ai): stolek s policí a stůl s deskou z výkresu.
+
 ## Pro AI
 
 Dotaz `item.templates` vypíše šablony s parametry, rozsahy a výchozími hodnotami; `item.list` typy a kusy;
@@ -142,5 +149,7 @@ Dotaz `item.templates` vypíše šablony s parametry, rozsahy a výchozími hodn
 `cutout` (hostitel a výřez v jeho rovině).
 Vlastní šablony: `itemTemplate.create`, `itemTemplate.update`, `itemTemplate.rename`, `itemTemplate.duplicate`,
 `itemTemplate.delete`; dotazy `itemTemplate.get`, `itemTemplate.evaluate` (spočítá definici předem – díly,
-obálka, chyby), `itemTemplate.flex` (zkouška rozsahů: případy a co v nich selže) a `itemTemplate.usage`. Svislý líc: `mount: { kind: 'face', side: 'side', host: { board:
+obálka, chyby), `itemTemplate.flex` (zkouška rozsahů: případy a co v nich selže), `itemTemplate.usage` a `itemTemplate.language`
+(popis jazyka šablon: vzorce, funkce, osy, tvary, meze, postup a vzorový stolek). Obrys dílu vytaženého s osou z
+smí být odkaz na výkres `{"$sheet": {sheet, region, at, frame}}` – most ho převede na body. Svislý líc: `mount: { kind: 'face', side: 'side', host: { board:
 [skříň, dílec] }, u, v }`.

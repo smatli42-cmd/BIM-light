@@ -15,6 +15,8 @@ stav `docs/STAV-predmet.md`.
 - 2026-12-19: **PS3 schváleno**, v `main`. Další krok: **PS4**.
 - 2026-12-19: **PS4 schváleno 2026-12-19, v main** (kresba předmětu z dílů šablony; bez změny formátu dat).
   Další krok: **PS5** (AI cesta).
+- 2026-12-19: **PS5 k ověření** v náhledu `nahledy/sablony-ai` (…/nahled/sablony-ai/?ukazka=sablony-ai);
+  bez změny formátu dat. Po schválení: `git push origin nahledy/sablony-ai:auto/sablony-ai`, náhled smazat.
 
 ## Etapy
 
@@ -24,7 +26,7 @@ stav `docs/STAV-predmet.md`.
 | PS2 | šablona jako data, kvádr / zaoblený kvádr, příkazy, evaluate, přepočet kusů (+ J6) | 1,5–2 dny | **schváleno 2026-12-19**, v `main` (rozhodnutí v `STAV-predmet.md` PS2 + J6) |
 | PS3 | válec, vytažený obrys, profil po dráze, zkouška rozsahů (flex) | 1 den | **schváleno 2026-12-19**, v `main` (`SCHEMA_VERSION` 129) |
 | PS4 | půdorys z dílů ve 3 podrobnostech, pohled a řez z těles | 1 den | **schváleno 2026-12-19, v main** |
-| PS5 | AI cesta (language, pokyny AI, scénář, `$sheet` z PDF) | 1 den | – |
+| PS5 | AI cesta (language, pokyny AI, scénář, `$sheet` z PDF) | 1 den | **k ověření v náhledu** |
 | PS6 | editor šablony (strom, vlastnosti, náhled; maketa Fable) | 1,5 dne | – |
 | PS7 | kóty měr v náhledu, obrys dílu v Editoru 2D | 1 den | – |
 | PS8 | sdílení (JSON, schránka, šablony projektu), pole pro výkaz | 0,5–1 den | – |
@@ -102,6 +104,22 @@ Body 1–11 **potvrzené** schválením PS4 (2026-12-19). Další na řadě: **P
     s více uloženími kreslí díly pod lícem podle prvního. Rozlišení podle uložení kusu jen na pokyn.
 11. Překrývající se díly stejné výšky: hrana jednoho uvnitř druhého se ve střední kreslí (nelze říct, který
     je nahoře); obrys sjednocení zůstává správný.
+
+## Rozhodl Code – PS5 (2026-12-19)
+
+Body 1–7 odsouhlasené s akceptačním listem (2026-12-19); potvrdí je schválení náhledu.
+
+1. Bez změny formátu dat: obrys z výkresu PDF se při zápisu převede na čísla `[u, v]` – šablona na PDF
+   nezávisí (`item-template/sheet-contour.ts`).
+2. Odkaz má dosavadní tvar mostu `{"$sheet": {sheet, region, outline | at, frame}}` (jako u stěn a desek).
+3. Osa z (půdorys): výkres má čelo dole, kus měří y od zad k čelu → v' = maxY − y a vyboulení oblouků
+   změní znaménko; osy x a y beze změny.
+4. Otvory obrysu z výkresu se ve vytaženém dílu nevynechávají (PS3 bod 4) – díl se uloží a přijde upozornění.
+5. „Snímek“ ve scénáři jádra je `drawing.render`; `app_capture` zůstává v pokynech AI (běží jen v programu).
+6. Náhled `nahledy/sablony-ai` místo přepínače (dotaz a pokyny AI přepínač neschová). Po schválení
+   `git push origin nahledy/sablony-ai:auto/sablony-ai` a smazání náhledové větve.
+7. Popis jazyka (`itemTemplate.language`) se skládá z kódu (funkce, slova, tvary, uložení, meze), takže se
+   nerozejde s tím, co jádro umí; test hlídá, že každá funkce vzorce má popis.
 
 ## Předávka pro PS2
 
