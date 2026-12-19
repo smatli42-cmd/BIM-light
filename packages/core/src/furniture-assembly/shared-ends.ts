@@ -110,6 +110,12 @@ function edges(m: Model, p: Part): Edge[] {
   return e;
 }
 
+/** Hrany kusů a líce stěn po ose dílu – k nim měří dočasné kóty dílu (shared-dims.ts). */
+export function sharedEdges(m: Model, id: Id): readonly { readonly x: number; readonly label: string }[] {
+  const p = partOf(m, id);
+  return p ? edges(m, p) : [];
+}
+
 /** Hrany kusů sestavy a líce stěn, které protínají osu dílu (v soustavě sestavy). */
 function computeEdges(m: Model, p: Part): Edge[] {
   const own = orderedMembers(m, p.a).flatMap((c): Edge[] => {

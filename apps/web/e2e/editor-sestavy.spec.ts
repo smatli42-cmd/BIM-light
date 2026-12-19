@@ -148,6 +148,27 @@ test(`${T} + připomínka (sokl): hloubka vratek v panelu zkrátí boční vratk
   await expect.poll(async () => (await shared()).params?.depth).toBe(300);
 });
 
+test(`${T} + připomínka (kóta dílu): klik na číslo dočasné kóty, nová hodnota + Enter posune konec`, async ({
+  page,
+}) => {
+  const { mark, shared } = await open(page);
+  await page.getByTestId(`asm-row-${mark}.S1`).click();
+  await page.getByTestId('asm-small-plan').click();
+  await expect(page.getByTestId('asm-tdim-setback')).toHaveText('50');
+  const start = page.getByTestId('asm-tdim-start');
+  const before = Number(await start.textContent());
+  const off0 = (await shared()).startOffset;
+  await start.click();
+  const f = page.getByTestId('asm-tdim-in-start');
+  await f.fill(String(before + 40));
+  await f.press('Enter');
+  await expect.poll(async () => Math.abs((await shared()).startOffset - off0)).toBe(40);
+  await page.getByTestId('asm-tdim-setback').click();
+  await page.getByTestId('asm-tdim-in-setback').fill('0');
+  await page.getByTestId('asm-tdim-in-setback').press('Enter');
+  await expect.poll(async () => (await shared()).params?.overhang).toBe(0);
+});
+
 test(`${T} + připomínka (zoom): kolečko v okně editoru přiblíží, prostřední tlačítko posune`, async ({
   page,
 }) => {

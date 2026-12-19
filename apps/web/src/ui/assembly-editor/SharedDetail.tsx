@@ -67,7 +67,12 @@ function Sizes({ b, upd }: { b: SharedBinding; upd: (k: string, v: unknown) => v
             on={(x) => upd('returns', x)}
           />
           {/* 0 = vratky až k zádům kusů (připomínka A5d: vratky nešly zkrátit). */}
-          <Num label="Hloubka vratek" testid="shared-depth" value={v.depth ?? 0} on={(x) => upd('depth', x)} />
+          <Num
+            label="Hloubka vratek"
+            testid="shared-depth"
+            value={v.depth ?? 0}
+            on={(x) => upd('depth', x)}
+          />
         </div>
       )}
     </>

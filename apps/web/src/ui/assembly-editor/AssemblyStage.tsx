@@ -1,17 +1,7 @@
 // Velký pohled editoru sestavy podle schválené makety A5d: kresba (čelo / řez / půdorys) vepsaná do okna s okraji
 // makety, kóty a štítky; klik vybere kus nebo společný díl, dvojklik kus otevře v jeho editoru. V půdorysu má
-// vybraný společný díl úchopy konců; tah jde službou tahu (shared-end-drag.ts) a ukáže ducha původního konce,
-// dočasnou kótu odsazení, přichycení s popiskem a okénko s čísly (Odsazení / Délka).
-import {
-  assemblyView,
-  plinthSetbackGrip,
-  sharedEndGrips,
-  type AssemblyView,
-  type AxisBox,
-  type FurnitureAssembly,
-  type Id,
-  type SharedEndGrip,
-} from '@bim-light/core';
+// vybraný společný díl úchopy konců (u soklu i zapuštění) a dočasné kóty – vše v stage-grips.tsx.
+import { assemblyView, type AssemblyView, type FurnitureAssembly, type Id } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { assemblyPick, openAssemblyPiece, setAssemblyPick } from '../../session/assembly-editor.ts';
 import type { Session } from '../../session/session.ts';
@@ -26,20 +16,16 @@ import {
   viewRect,
   type AssemblyViewKind,
 } from './assembly-pics.tsx';
-import { EndDragView, Tracker } from './EndDragView.tsx';
-import { SetbackTracker, SetbackView, startSetbackDrag, type SetbackDragState } from './setback-drag.tsx';
-import { startEndDrag, useDragEvents, type EndDragState, type Mm } from './shared-end-drag.ts';
+import { TempDimValues } from './shared-temp-dims.tsx';
+import { useDragEvents, type Mm } from './shared-end-drag.ts';
+import { StageGrips, Trackers, gripDrag, stageGrips, type Drag, type Grips } from './stage-grips.tsx';
 
-type Drag = EndDragState | SetbackDragState;
-/** Úchop zapuštění na čele soklu (soustava sestavy) s rozsahem čela po ose. */
-type SetbackGrip = { x: number; y: number; x0: number; x1: number };
 import { useStageZoom, zoomed } from './stage-zoom.ts';
 import { usePicBox } from './use-pic-box.ts';
 
 /** Okraje velkého pohledu z makety (nahoře, vpravo, dole, vlevo) v bodech. */
 const PAD_MAIN = [44, 36, 72, 92] as const;
 const PAD_THUMB = [10, 10, 10, 10] as const;
-const GRIP_PT = 9;
 
 /** Místo kresby: obálka pohledu vepsaná do okna. */
 export function fitPlace(
@@ -104,13 +90,10 @@ function StagePic(p: {
   box: { w: number; h: number };
   sel: Id | null;
   cut: number | null;
-  grips: readonly SharedEndGrip[];
-  gripY: number;
-  setback: SetbackGrip | null;
+  g: Grips;
   drag: Drag | null;
 }) {
-  const { v, kind, at, sel, gripY, drag, setback } = p;
-  const endDrag = drag?.kind === 'end' ? drag : null;
+  const { v, kind, at, sel } = p;
   const floor = at.y - (v.box?.z0 ?? 0) * at.k;
   return (
     <svg class="cp-dr cab-pic asm-pic" viewBox={`0 0 ${p.box.w} ${p.box.h}`} aria-hidden="true">
@@ -119,29 +102,7 @@ function StagePic(p: {
       {kind === 'front' && <FrontTags v={v} at={at} sel={sel} />}
       {kind === 'front' && <FrontDims v={v} at={at} />}
       {kind === 'plan' && <PlanDims v={v} at={at} />}
-      {p.grips.map((g) => (
-        <rect
-          key={g.end}
-          x={at.x + g.x * at.k - GRIP_PT / 2}
-          y={at.y - gripY * at.k - GRIP_PT / 2}
-          width={GRIP_PT}
-          height={GRIP_PT}
-          class={endDrag?.end === g.end ? 'd-grip on' : 'd-grip'}
-          data-testid={`asm-grip-${g.end}`}
-        />
-      ))}
-      {setback && (
-        <rect
-          x={at.x + setback.x * at.k - GRIP_PT / 2}
-          y={at.y - setback.y * at.k - GRIP_PT / 2}
-          width={GRIP_PT}
-          height={GRIP_PT}
-          class={drag?.kind === 'setback' ? 'd-grip on' : 'd-grip'}
-          data-testid="asm-grip-setback"
-        />
-      )}
-      {endDrag && <EndDragView st={endDrag} at={at} y={gripY} />}
-      {drag?.kind === 'setback' && <SetbackView st={drag} at={at} />}
+      <StageGrips at={at} g={p.g} drag={p.drag} />
     </svg>
   );
 }
@@ -154,50 +115,6 @@ function mmAt(el: HTMLElement | null, at: Place | null, scale: number, e: MouseE
   return { x: (px - at.x) / at.k, y: (at.y - py) / at.k, px, py };
 }
 
-const midY = (v: AssemblyView, id: Id | null) => {
-  // Úchop leží na desce dílu (u soklu na čelní desce, maketa s3), ne uprostřed jeho obálky.
-  const q = v.pieces.find((x) => x.id === id);
-  if (!q) return 0;
-  // Nejdelší deska po ose (u soklu čelní, ne boční vratky).
-  const b = q.boards.reduce<AxisBox>((w, x) => (x.x1 - x.x0 > w.x1 - w.x0 ? x : w), q.boards[0] ?? q.box);
-  return (b.y0 + b.y1) / 2;
-};
-
-/** Úchop zapuštění vybraného soklu: střed čela soklu, rozsah čela podle nejdelší desky (čelní). */
-function setbackGrip(v: AssemblyView, s: Session, id: Id): SetbackGrip | null {
-  const g = plinthSetbackGrip(s.model, id);
-  const q = v.pieces.find((x) => x.id === id);
-  return g && q ? { x: g.x, y: g.y, x0: q.box.x0, x1: q.box.x1 } : null;
-}
-
-/** Tah z úchopu pod myší (konec dílu, nebo zapuštění soklu); mimo úchop nic. */
-function gripDrag(c: {
-  s: Session;
-  sel: Id;
-  at: Place;
-  m: Mm;
-  grips: readonly SharedEndGrip[];
-  gripY: number;
-  setback: SetbackGrip | null;
-  e: PointerEvent;
-  end: () => void;
-}): Drag | null {
-  const { at, m } = c;
-  const near = (x: number, y: number) => Math.hypot(at.x + x * at.k - m.px, at.y - y * at.k - m.py) <= GRIP_PT;
-  const g = c.grips.find((x) => near(x.x, c.gripY));
-  const px = { x: c.e.clientX, y: c.e.clientY };
-  if (g) return startEndDrag(c.s, c.sel, g.end, g.x, { x: g.x, y: c.gripY }, px, 8 / at.k, c.end);
-  const sb = c.setback;
-  return sb && near(sb.x, sb.y) ? startSetbackDrag(c.s, c.sel, sb, px, 8 / at.k) : null;
-}
-
-/** Okénko k běžícímu tahu (konec dílu, nebo zapuštění soklu). */
-function Trackers(p: { drag: Drag | null; at: Place; y: number; scale: number }) {
-  const { drag, at, scale } = p;
-  if (drag?.kind === 'end') return <Tracker st={drag} at={at} y={p.y} scale={scale} />;
-  return drag ? <SetbackTracker st={drag} at={at} scale={scale} /> : null;
-}
-
 export function AssemblyStage(p: { s: Session; a: FurnitureAssembly; kind: AssemblyViewKind }) {
   const { s, a, kind } = p;
   const { ref, box, scale } = usePicBox();
@@ -208,9 +125,7 @@ export function AssemblyStage(p: { s: Session; a: FurnitureAssembly; kind: Assem
   const zoom = useStageZoom(ref.current, scale, kind);
   const fit = box && fitPlace(v, kind, cut, box.w, box.h, true);
   const at = fit && zoomed(fit, zoom);
-  const grips = kind === 'plan' && sel ? sharedEndGrips(s.model, sel) : [];
-  const gripY = midY(v, sel);
-  const setback = kind === 'plan' && sel ? setbackGrip(v, s, sel) : null;
+  const g = stageGrips(s, v, kind === 'plan' ? sel : null, drag);
   const toMm = (e: MouseEvent) => mmAt(ref.current, at, scale, e);
   const pieceAt = (m: Mm | null) => m && hit(v, kind, cut, m.x, m.y);
   useDragEvents(s, drag, toMm, () => setDrag(null));
@@ -218,7 +133,7 @@ export function AssemblyStage(p: { s: Session; a: FurnitureAssembly; kind: Assem
     const m = toMm(e);
     // Zvednutý úchop (klik bez tahu): druhý klik dokončí puštění tlačítka v tahu, ne výběr.
     if (drag || !m || !at || e.button !== 0) return;
-    const d = sel && gripDrag({ s, sel, at, m, grips, gripY, setback, e, end: () => setDrag(null) });
+    const d = sel && gripDrag({ s, sel, at, m, g, e, end: () => setDrag(null) });
     if (!d) return setAssemblyPick(s, a.id, pieceAt(m));
     e.preventDefault();
     setDrag(d);
@@ -230,21 +145,12 @@ export function AssemblyStage(p: { s: Session; a: FurnitureAssembly; kind: Assem
   return (
     <div class="asm-stage" ref={ref} data-testid={`asm-stage-${kind}`} onPointerDown={down} onDblClick={dbl}>
       {box && at && (
-        <StagePic
-          s={s}
-          v={v}
-          kind={kind}
-          at={at}
-          box={box}
-          sel={sel}
-          cut={cut}
-          grips={grips}
-          gripY={gripY}
-          setback={setback}
-          drag={drag}
-        />
+        <StagePic s={s} v={v} kind={kind} at={at} box={box} sel={sel} cut={cut} g={g} drag={drag} />
       )}
-      {at && <Trackers drag={drag} at={at} y={gripY} scale={scale} />}
+      {at && sel && g.tdims && (
+        <TempDimValues s={s} id={sel} dims={g.tdims.dims} at={at} box={g.tdims.box} scale={scale} />
+      )}
+      {at && <Trackers drag={drag} at={at} y={g.gripY} scale={scale} />}
     </div>
   );
 }

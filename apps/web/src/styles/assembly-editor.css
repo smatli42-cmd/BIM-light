@@ -215,3 +215,30 @@
   border-color: var(--accent);
   color: var(--accent);
 }
+/* Dočasné kóty společného dílu (připomínka A5d): číslo kóty je tlačítko, klik ho otevře k přepsání. */
+.asm-tdim {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.asm-tdim button,
+.asm-tdim-in {
+  padding: 0 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  color: var(--accent);
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: var(--fs-sm);
+  cursor: text;
+}
+.asm-tdim-in {
+  width: 64px;
+  border-color: var(--accent);
+}
+.asm-tdim-err {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  color: var(--danger);
+  font-size: var(--fs-sm);
+}
