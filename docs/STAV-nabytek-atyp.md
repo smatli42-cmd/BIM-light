@@ -30,12 +30,23 @@ createDrawingViews`, dotaz `assembly.list`; scénář `ai/scenario-atyp-a5.test.
 7. **Výkres atypu sestavy:** půdorys výřezem kolem všech členů + 600, pohled A na celou sestavu podél osy
    prvního člena, řez B… přes každého člena, legenda členů; ve složce Atypy, opakované volání nic nezdvojí.
 
-**Další: A5c – společné díly** (pojetí schválené uživatelem 2026-12-19; nahradí bod 3): „nechtěl jsem jenom
-krycí desku, ale ty společné díly mohou být různé“ – společný díl = dílec atypu patřící sestavě, vázaný na
-plochu kusů (horní líc / spodek / čelo / záda / bok, od kusu do kusu); druhy krycí deska, sokl, krycí bok,
-krycí záda, lišta, čalouněný sedák / opěrák (podklad + pěna + potah, výpis pro čalouníka), vlastní dílec.
-Ovládání: „+ Společný díl ▾“ v info boxu, nástroj Na plochu v editoru sestavy, Přidat kus do sestavy myší,
-editor sestavy.
+## A5c – společné díly sestavy (přepínač `spolecne-dily`, ukázka `?ukazka=spolecne-dily`, náhled `nahledy/spolecne-dily`)
+
+Pokyn uživatele 2026-12-19: „nechtěl jsem jenom krycí desku, ale ty společné díly mohou být různé“. Akceptační
+list schválen 2026-12-19 (krycí deska, sokl, krycí bok, záda, lišta, čalouněná lavice, od–do, info box s ×,
+Přidat kus, Přidat do sestavy). SCHEMA 129.
+
+### A5c – Rozhodl Code (k potvrzení)
+1. Společný díl = atyp s vazbou `shared` na sestavu (druh, plocha, řada, od–do, odsazení, parametry); poloha
+   a délka se přepočítají z kusů po každém příkazu. Krycí deska jako pracovní deska sestavy zrušena (nahrazuje A5a-3).
+2. Výchozí hodnoty podle druhu (tabulka `SHARED_DEFAULTS`): deska 18 / přesah 20, sokl 16 zapuštěný 50 (výška
+   ze soklu kusů, jinak 100), lišta 40 × 18, sedák podklad 18 + pěna 60, R20.
+3. Výchozí rozsah = celá řada (spodní / horní / vše); od–do vybírá krajní kusy, odsazení zkracuje či prodlužuje.
+4. Označení společného dílu `A05.S1`, `A05.S2`; ve výpisu pod sestavou jako 1 kus.
+5. Díl delší než 2800 mm dostane varování (deska se musí nastavit).
+6. Potah čalounění = horní líc + obvodové boky.
+7. Osa sestavy = rámec prvního kusu; řady do L zatím ne. Editor celé sestavy (dílce všech kusů v jednom
+   editoru) zatím ne – dvojklik otevře editor kusu nebo dílu; celé = další etapa (A5d).
 
 ## Posuvné dveře skříně (schváleno 2026-12-18, zapnuto, ukázka `?ukazka=posuvne-dvere`)
 
