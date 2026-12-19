@@ -5,6 +5,7 @@ import type { CustomTemplate, CustomTemplateDef } from '../../item-template/cust
 import { evaluateTemplate } from '../../item-template/evaluate-template.ts';
 import { flexNotes, flexTemplate } from '../../item-template/flex.ts';
 import { formatIssue } from '../../item-template/formula/ast.ts';
+import { sheetContours } from '../../item-template/sheet-contour.ts';
 import type { Model } from '../../model/types.ts';
 import { uniqueName } from '../../model/unique-name.ts';
 import { S, type JsonSchema } from '../schema.ts';
@@ -34,9 +35,12 @@ export const DEFINITION_SCHEMA: JsonSchema = {
 };
 
 /** Definice bez id (id dává příkaz), zkontrolovaná výpočtem ve výchozích mírách (profily projektu, PS3). */
-function checkedDefinition(raw: unknown, m: Model): CustomTemplateDef {
+/** Obrys z výkresu (most PS5) se převede na body [u, v]; upozornění (otvory) jdou do notes. */
+function checkedDefinition(raw: unknown, m: Model, notes: string[]): CustomTemplateDef {
   if (!raw || typeof raw !== 'object') fail('invalid-params', 'definition: šablona potřebuje definici');
-  const { id: _ignored, ...given } = raw as CustomTemplate;
+  const sheet = sheetContours(raw as CustomTemplateDef);
+  notes.push(...sheet.notes);
+  const { id: _ignored, ...given } = sheet.def as CustomTemplate;
   // Chybějící seznamy = prázdné (kus i kresba s nimi počítají).
   const d: CustomTemplateDef = {
     ...given,
@@ -73,10 +77,11 @@ export const itemTemplateCreate = defineCommand<{ definition: CustomTemplateDef 
   group: GROUP,
   params: S.object({ definition: DEFINITION_SCHEMA }, ['definition']),
   run(model, p, ctx) {
-    const d = checkedDefinition(p.definition, model);
+    const notes: string[] = [];
+    const d = checkedDefinition(p.definition, model, notes);
     const name = uniqueName(takenNames(model), d.name.trim());
     const t: CustomTemplate = { ...d, name, id: ctx.newId() };
-    const notes = name !== d.name.trim() ? [`Název ${d.name} už má jiná šablona – nová je ${name}`] : [];
+    if (name !== d.name.trim()) notes.push(`Název ${d.name} už má jiná šablona – nová je ${name}`);
     notes.push(...flexNotes(flexTemplate(d, model.profiles)));
     return { model: putTemplate(model, t), created: [t.id], ...(notes.length && { notes }) };
   },
@@ -93,12 +98,13 @@ export const itemTemplateUpdate = defineCommand<{ id: Id; definition: CustomTemp
   params: S.object({ id: S.id, definition: DEFINITION_SCHEMA }, ['id', 'definition']),
   run(model, p) {
     templateOfModel(model, p.id);
-    const d = checkedDefinition(p.definition, model);
+    const sheet: string[] = [];
+    const d = checkedDefinition(p.definition, model, sheet);
     const name = uniqueName(takenNames(model, p.id), d.name.trim());
     const t: CustomTemplate = { ...d, name, id: p.id };
     checkMountsKept(model, t);
     const r = refitTemplate(model, putTemplate(model, t), t);
-    const notes = [...r.notes, ...flexNotes(flexTemplate(d, model.profiles))];
+    const notes = [...sheet, ...r.notes, ...flexNotes(flexTemplate(d, model.profiles))];
     return { model: r.model, ...(notes.length && { notes }) };
   },
 });
