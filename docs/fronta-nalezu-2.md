@@ -257,3 +257,18 @@ Výkres, model a snímky zůstaly mimo repo.
 | PK2-4 | nízký | B | `cabinet.addBentBoard` › `follow` (hrany from / to) končí jen na celé hraně; konec uprostřed oblouku (obklad do poloviny půlkruhu) jde jen vlastní `path` s ručně spočtenými body a `arcs`. Návrh: konec jako podíl / délka na hraně. |
 | PK2-5 | nízký | B | `cabinet.createDrawingViews` dělá svislý řez jen středem skříně; řez jinde (přes nástavbu na desce) jde jen samostatným `section.create`, který se ke skříni nepřiřadí (`cabinet.drawing` ho nevrací). Návrh: poloha řezu / více řezů ve výkresu skříně. |
 | PK2-6 | nízký | B | Plechové díly (trojúhelníková noha z plechu, zahnutý kryt) jdou jen jako deska s obrysem nebo profil s dekorem lamina – v paletě chybí kov (ocel lakovaná, nerez) a některé dekory dřeva (černý dub). Kabelový žlab po oblouku dál jen profilem (PK-6). |
+
+## Test pult knihovny 3 (2026-12-19)
+
+Třetí pokus: oprava poličky na kabelky podle připomínky uživatele („oblouček je jen bočnice, ne přes celou délku“).
+Příčina chyby ve 2. pokusu: čtení výkresu – zaoblení se modelovalo jako profil po dráze, který se táhne po celé
+délce; jen díly ze tří pohledů ukázaly, že zaoblené jsou pouze boční plechy. Zbytek pultu zůstal z pokusu 2.
+Výkres, model a snímky zůstaly mimo repo.
+
+| ID | Dopad | Kat. | Co a kde |
+|---|---|---|---|
+| PK3-1 | nízký | D | Pokyny mostu pro čtení výkresu: tvar, který je v jednom pohledu zaoblený a v jiném rovný (zaoblení jen na koncích), je soubor samostatných dílů (bočnice + rovný plech), ne jeden profil po dráze. Dodat k PK2-2 jako příklad. |
+| PK3-2 | nízký | B | `cabinet.addBoard` vrací prázdné `created` – id nového dílce (d17…) se zjistí až z `cabinet.parts`; při `setBoardOutline` hned potřebuji id. Návrh: vracet `boardId`. |
+| PK3-3 | nízký | B | Plechová skříňka bez čela (bočnice + horní plech) nemá jednoduchý prvek: skládá se z desek s obrysem. Souvisí s PK2-6 (kov v paletě); návrh: šablona „plechový kryt“ (bočnice se zaobleným rohem + víko). |
+| PK3-4 | střední | D | Bez připojeného programu (`app_list` prázdný) nejde 3D snímek (`app_capture`, `app_view`); `drawing_render` umí jen 2D pohledy a řezy. Návrh: 3D vykreslení v režimu souboru, nebo jasná zpráva „3D vyžaduje připojený program“ už v odpovědi `project_open`. |
+| PK3-5 | nízký | B | Po `setBoardOutline` se v `cabinet.parts` dva stejné černé plechy sloučí pod názvem role („podnož“) místo vlastního názvu dílu („polička bočnice L / P“). Návrh: seskupovat jen díly se shodným názvem. |
