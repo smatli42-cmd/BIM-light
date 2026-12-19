@@ -96,7 +96,8 @@ export function tempDims(s: Session, v: AssemblyView, sel: Id | null, plan = tru
   const dims = plan ? all : all.filter((d) => d.dir === 'x');
   if (!q || !dims.length) return null;
   const b = q.box;
-  return { dims, box: plan ? { ...b, y1: v.box?.y1 ?? b.y1 } : { ...b, y0: b.z0, y1: b.z1 } };
+  // Připomínka 3: v půdorysu kóty hned za deskou dílu (u soklu za čelem), ne až za celou sestavou.
+  return { dims, box: plan ? { ...b, y1: midY(v, q.id, true) } : { ...b, y0: b.z0, y1: b.z1 } };
 }
 
 /** Okénko k běžícímu tahu (konec dílu, nebo zapuštění soklu). */
