@@ -221,3 +221,23 @@ zůstala u výkresu; sem jen nálezy bez obsahu výkresu.
 | A5d-1 | nízký | B | Editor sestavy: popisek záložky okna hledá sestavu podle id, ne podle okna – stejná sestava otevřená ve dvou oknech by mohla ukázat popisek z jiného okna (nález kontroly rozdílu A5d, drobnost). Tah konce: `assemblyView` a hrany přichycení jsou od A5d v paměti podle modelu (A5c-1 pro editor sestavy vyřešeno). |
 | J5-1 | nízký | B | Úchytky z modelu (`cabinet/handles.ts`): `cabinetFittings(c)` bez modelu nevypíše řádky úchytek a úchytka s chybějícím `typeId` se tiše nekreslí (hlásí jen celistvost). Dnešní volající model předávají; při novém volání model nevynechat, případně parametr `model` udělat povinný. |
 | PS8-1 | nízký | B | Převzít nastavení (`standards/transfer.ts` `refitOverwritten`): přepsaný parametrický profil (část Profily) mění díly kusů vlastních šablon, ale kusy se přepočítají jen při přepsání šablony – jako dnes u profilů skříní. Doplnit refit kusů šablon, které přepsaný profil používají. |
+
+## Test obslužný pult knihovny (2026-12-19)
+
+Čtvrtý pokus přes most z vektorového PDF: tvarovaný pult s obkladem z lamel, pultíkem na vracení knih (vlastní
+šablona předmětu) a pojízdným kontejnerem. Výkres a zpráva zůstaly mimo repo; sem jen obecné nálezy.
+
+| ID | Dopad | Kat. | Co a kde |
+|---|---|---|---|
+| PK-1 | střední | A | `pdf_compare` spadne s „Cannot read properties of undefined (reading 'map')“ na skříni s ohýbanou deskou (`cabinet.addBentBoard`), lamelami a profilovými díly (`addProfilePart`); stejně i se skříní mezi více prvky. Porovnání hlavního prvku pak nejde vůbec. Podezření: díl bez obrysu v půdoryse – ověřit testem. |
+| PK-2 | střední | A | `pdf_compare` u předmětu (item) a otočené skříně porovnává v místních osách prvku (díly šablony vyjdou v záporném y) a `frame.at` ani `align: frame` je do soustavy půdorysu nepřevedou → 0 párů i u správného modelu. Navazuje na PM5-11: volba „soustava světa“. |
+| PK-3 | střední | A | `pdf_dims`: otočené texty kót se rozpadnou na jednotlivé číslice, z nich vyjde nesmyslné měřítko (řádově 1:0,x) hlášené jako shoda; chybí kontrola rozumnosti (1:1–1:500) a nabídka měřítka z rámce / razítka. Text razítka s jiným měřítkem než kresba se nehlásí jako rozpor. |
+| PK-4 | střední | A | `pdf_open` u PDF bez hladin: jedna oblast obsáhne celý list (všechny pohledy), `pdf_outlines` slije desku se židlí, technikou a zuby lamel; `$sheet` z toho nejde použít. Chybí volba „vnější obálka“ / sloučení podle uzavřené vnější hranice. Výpis `pdf_compare` pak vrací stovky obrysů (`missing`) – chybí omezení na oblast prvku a `limit`. |
+| PK-5 | nízký | B | Volná pracovní deska jiného tvaru (L s oblouky, bez skříněk pod ní) nejde přes `worktop.create` (jen nad skříněmi); obejito prázdnou skříní a `cabinet.setBoardOutline`. Návrh: deska samostatně s obrysem (navazuje na PM5-10). |
+| PK-6 | nízký | B | Předmět kabelového žlabu (`cableTray`) je jen rovný – v oblouku desky obejito profilem. Chybí žlab po dráze (oblouk / lomená čára). Výčet šablon v `item.place` (popis parametru) `cableTray` neuvádí. |
+| PK-7 | nízký | B | Chybí kolečka / nožky jako díl nebo položka knihovny (`command_find` „kolečka“ nic) – u kontejneru obejito válcovými profily. `cabinet.setSpace` drawers dělí výšku rovnoměrně; nestejné zásuvky (n malých + 1 velká) jedním příkazem nejdou zadat. |
+| PK-8 | nízký | B | Chybí trojúhelníková noha / konzola pod desku (obejito uzavřenou cestou profilu) a lamela 20 × 20 v knihovně profilů. |
+| PK-9 | nízký | A | `itemTemplate.flex` hlásí rozměr 0 jako chybu, i když parametr s min 0 znamená „díl vynechat“ (hák pultíku); chybí `when` / vynechání dílu při nule nebo jasná hláška, jak to zapsat. |
+| PK-10 | nízký | D | Díly šablony předmětu se ve výpisech (`pdf_compare` › `extra`) jmenují podle role („korpus:N“), ne podle jména dílu ze šablony – nejde poznat, který díl nesedí. `cabinet.addBoard` nevrací id nového dílce (`created: []`). |
+| PK-11 | nízký | A | Podezření: ve vlastním pohledu skříně (`cabinet.createDrawingViews`) se jiný prvek za obkladem (kontejner) kreslí plnou čarou přes lamely – zákryt mezi prvky se zřejmě neodečítá. Ověřit testem. |
+| PK-12 | nízký | D | Diakritika v názvech oblastí z PDF se rozpadá; `pdf_facts` nenajde řady lamel ani vazby půdorys ↔ pohled (jako PM5-8). Program nebyl připojen, kontrola jen přes `drawing_render` (PM5-1 trvá). |
