@@ -1,12 +1,9 @@
-# BIM-light – Značky 2D: průzkum praxe a návrh systému (k schválení)
+# BIM-light – Značky 2D: průzkum praxe a návrh systému
 
-Stupeň **Velká věc – návrh** (2026-12-20). Zatím bez kódu. Upřesňuje a nahrazuje část 6 „Symboly do
-pohledů“ a etapu ED6 v `navrh-editor-2d-2.md` a mění etapu J8 v `navrh-jednotny-predmet.md` (pokyn
-uživatele 2026-12-20, kap. 13). Značení: **[R]** rozhodl uživatel, **(Code)** podle praxe, k potvrzení v kap. 15.
-
-**Obsah:** 0 zadání · 1 průzkum praxe · 2 systém v jedné větě · 3 dva druhy značek · 4 kam se vkládá a komu
-patří · 5 předměty × značky · 6 nástroj Značka · 7 knihovna · 8 Editor 2D · 9 import · 10 grafika · 11 data ·
-12 příkazy pro AI · 13 co z J8 převzít a co zahodit · 14 etapy · 15 Rozhodl Code · 16 otázka.
+Stav: **schváleno uživatelem 2026-12-20 s úpravami** (kap. 0.1, zapracováno). Stupeň **Velká věc**, bez kódu.
+Upřesňuje a nahrazuje část 6 „Symboly do pohledů“ a etapu ED6 v `navrh-editor-2d-2.md` a mění etapu J8
+v `navrh-jednotny-predmet.md` (pokyn uživatele 2026-12-20, kap. 13). Značení: **[R]** rozhodl uživatel,
+**(Code)** podle praxe, kap. 15.
 
 ---
 
@@ -20,6 +17,18 @@ výkrese. **Značka nemá půdorys i pohled zároveň** (J8: vložím do půdory
 Co uživatel odmítl: princip J8 „typ předmětu má značky po směrech (shora / zepředu / z boku) a každý pohled
 si sám vezme tu svou“. Postava vložená do půdorysu se tak v J8 sama objevila v pohledu.
 
+### 0.1 Schválení s úpravami (uživatel 2026-12-20, shrnuto) [R]
+1. **2D značky jsou hlavně pro doplňky** (ramínka ve skříni, boty a další věci) a štafáž – **nic, co se
+   vykazuje**: nejsou ve výkazech ani v IFC.
+2. **3D modely** (nábytek, zařizovací předměty) mají v půdorysu svou půdorysnou značku, v pohledu a řezu
+   **stačí pohled na ně** (z těles). Tím je rozhodnuta otázka z kap. 16.
+3. **Výkresové a modelové značky jsou v menu 2D značek oddělené** a dál se dělí **podle kategorií**. Okno
+   musí být **dost velké a přehledné** – dobře vidět značku i kategorie.
+4. **Při importu jde změnit velikost** značky, když nevyhovuje, a **upravit čáry a barvy čar**.
+
+Co z toho plyne (koordinátor): kategorie je vlastnost definice a je ve formátu od Z1; úprava čar a barev jde
+i později u hotové značky; grafiku okna knihovny navrhne Fable maketou (podmínka Z2).
+
 ---
 
 ## 1. Průzkum praxe
@@ -29,28 +38,22 @@ si sám vezme tu svou“. Postava vložená do půdorysu se tak v J8 sama objevi
   Components* (rodina 2D kresby **ve skutečné velikosti** – mění se s měřítkem pohledu) a *Generic Annotation*
   / *Symbol* (rodina **ve velikosti na papíře** – šipka severu, značka sklonu; v každém měřítku stejně velká).
   Detail Items se podle nápovědy Autodesku vkládají do pohledů a **jsou vidět jen v pohledu, kam se vložily**.
-- **Kreslicí pohled** (Drafting View) – pohled bez modelu jen z 2D prvků (u nás Detail 2D, ED6b).
 - **Štafáž v praxi:** vestavěné rodiny *Entourage* / *Planting* jsou 3D (RPC) a kreslí se ve všech pohledech;
   v pohledech skrytých hran ale vypadají špatně (obdélník nebo hrubý obrys), proto kanceláře běžně vkládají
   **2D postavy, stromy a auta jako Detail Items přímo do pohledu fasády** – každou zvlášť do každého pohledu.
 - **Rodina 3D prvku** (umyvadlo, WC) má v sobě *symbolické čáry* pro půdorys a zbytek kreslí z těles. Půdorysná
   značka je tak součást **3D prvku**, ne samostatná značka.
-- **Import CAD:** volba *Current View Only* – zaškrtnuto = kresba jen v aktivním pohledu, chová se jako
-  anotace (detailní čáry); nezaškrtnuto = modelová kresba ve všech pohledech. Knihovny výrobců: DWG vložený
-  do rodiny Detail Item, nebo rovnou rodiny RFA.
-- **Texty uvnitř detailní komponenty** neumí pevnou velikost; obchází se vnořenou Generic Annotation.
+- **Import CAD:** *Current View Only* = kresba jen v aktivním pohledu (anotace); jinak modelová ve všech.
+  Texty v detailní komponentě neumí pevnou velikost (obchází se vnořenou Generic Annotation).
 
 ### 1.2 Archicad
 - **2D kresba v okně řezu / pohledu patří jen tomu řezu / pohledu**; 2D kresba v půdorysu patří **podlaží**
   a vidí ji každý pohled podlaží, který ukazuje její vrstvu (jako náš základ 28).
 - **Knihovna 2D Elements** – postavy, stromy a auta nakreslené **v pohledu**, určené pro vkládání do oken
   řezu, pohledu a interiérového pohledu (nápověda Graphisoft). Do půdorysu se vkládá jiný objekt (pohled
-  shora). Pracovníci Graphisoftu to popisují jako 2D „záplaty“ na řez, které nejsou součástí modelu.
-- **3D štafáž** (složka Visualization) je samostatný objekt pro 3D a vizualizace; v pohledech skrytých hran
-  dává často jen obdélník (billboard). Uživatelé fóra si stěžují, že auto musí volbou přepínat shora / zepředu.
-- **Velikost:** texty, značky a typy čar mají volbu *pevná velikost na papíře* nebo *podle měřítka*; značky
-  (výškové, řezové) se zadávají v mm papíru. GDL objekt umí škálovat jen skriptem – kancelářské 2D objekty
-  jsou proto většinou ve skutečné velikosti.
+  shora); 2D „záplaty“ na řez, ne součást modelu. **3D štafáž** (Visualization) je zvlášť; v pohledech
+  skrytých hran dává často jen obdélník.
+- **Velikost:** texty a značky mají volbu *pevná velikost na papíře* nebo *podle měřítka*.
 - **Vlastní 2D objekt:** nakreslit nebo importovat DWG, vybrat a *Uložit výběr jako objekt* – vznikne položka
   knihovny se 2D symbolem; knihovny se sdílí jako složky / balíky LCF.
 
@@ -62,55 +65,54 @@ si sám vezme tu svou“. Postava vložená do půdorysu se tak v J8 sama objevi
   vlastnost **definice bloku**.
 - **Knihovny v praxi:** výrobci zařizovacích předmětů a nábytku dodávají DWG s **oddělenými bloky po
   pohledech** – „WC půdorys“, „WC pohled“, „WC bok“. Projektant vloží do půdorysu jeden blok a do pohledu
-  druhý; nic je nespojuje. Přesně to uživatel popsal. Sdílení: Design Center, palety nástrojů, složka DWG
-  na serveru kanceláře.
+  druhý; nic je nespojuje. Přesně to uživatel popsal. Sdílení: Design Center, palety nástrojů.
 
 ### 1.4 Formáty knihoven a import
-- **DWG / DXF** jsou standard knihoven značek (výrobci, kanceláře, volné sbírky). DWG je uzavřený binární
-  formát; DXF je textový a popsaný – proto ho čteme sami (ED8). DWG uživatel převede zdarma (ODA File
-  Converter, LibreCAD, export z AutoCADu) na DXF.
-- **SVG** je běžné u siluet postav a stromů pro prezentační výkresy (webové sbírky); Revit ani Archicad ho
-  přímo nečtou (přes PDF / převod). Pro nás snadný: čáry, křivky a výplně se převedou na 2D kresbu.
-- **PNG / JPG siluety** (bitmapy) se v CAD výkresech nepoužívají kvůli tisku a měřítku – zatím ne.
+- **DWG / DXF** jsou standard knihoven značek. DWG je uzavřený binární formát; DXF je textový a popsaný –
+  čteme ho sami (ED8); DWG se zdarma převede na DXF (ODA File Converter, LibreCAD).
+- **SVG** je běžné u siluet pro prezentační výkresy; Revit ani Archicad ho přímo nečtou. Bitmapy ne.
 
 ### 1.5 Co z toho plyne
-1. Všechny tři programy mají **samostatnou 2D značku vázanou na jeden pohled** a rozlišují **skutečnou
-   velikost** a **velikost na papíře** jako vlastnost definice.
-2. Půdorys a pohled téže věci jsou **dvě různé značky**, vložené zvlášť (Archicad 2D Elements, AutoCAD bloky
-   výrobců, Revit Detail Items). Automatický půdorys i pohled dává jen **3D prvek** (rodina, GDL objekt).
-3. Štafáž v pohledech skrytých hran praxe dělá **2D**; 3D štafáž je pro 3D a vizualizace.
-4. Import knihoven = DXF / DWG; vlastní značka = výběr kresby uložený jako značka.
+Všechny tři programy mají **2D značku vázanou na jeden pohled**, druh (skutečná / papírová velikost) je
+vlastnost definice; půdorys a pohled téže věci jsou **dvě značky**. Automatický půdorys i pohled dává jen
+**3D prvek**. Štafáž v pohledech praxe dělá 2D. Import = DXF / DWG; vlastní značka = uložený výběr kresby.
 
 ---
 
 ## 2. Systém v jedné větě
 
-**Značka 2D je položka knihovny (blok účelu Značka) ve skutečné velikosti nebo s pevnou velikostí na papíře;
-vkládá se nástrojem Značka do jednoho místa – podlaží (půdorys), jednoho řezu / pohledu, interiérového
-pohledu, detailu 2D nebo výkresového listu – a jinde se nikdy neukáže.** 3D předmět (nábytek, zařizovací
-předmět, spotřebič) zůstává modelem: v půdorysu má svou půdorysnou značku typu, v řezu a pohledu se kreslí
-z těles. Mezi značkou a předmětem ani mezi dvěma značkami není žádná vazba.
+**Značka 2D je položka knihovny (blok účelu Značka) – modelová (skutečná velikost) nebo výkresová (pevná
+velikost na papíře), zařazená do kategorie; vkládá se nástrojem Značka do jednoho místa – podlaží
+(půdorys), jednoho řezu / pohledu, interiérového pohledu, detailu 2D nebo výkresového listu – a jinde se
+nikdy neukáže.** Slouží hlavně pro doplňky a štafáž a **nikdy se nevykazuje** (výkazy, IFC). 3D předmět
+(nábytek, zařizovací předmět, spotřebič) zůstává modelem: v půdorysu má svou půdorysnou značku typu, v řezu
+a pohledu se kreslí z těles. Mezi značkou a předmětem ani mezi dvěma značkami není žádná vazba.
 
 ```
- KNIHOVNA 2D › Značky                    VLOŽENÍ (nástroj Značka)              KDE JE VIDĚT
+ MENU 2D ZNAČEK                          VLOŽENÍ (nástroj Značka)              KDE JE VIDĚT
  ┌──────────────────────────┐            ┌────────────────────────┐
- │ Strom – shora  (skut.)   │──vložit──▶ │ podlaží 1NP (+ skupina │──▶ všechny půdorysy 1NP
- │ Strom – pohled (skut.)   │            │ anotací)               │    (filtr stylem a skupinou)
- │ Muž – pohled   (skut.)   │──vložit──▶ │ řez / pohled „Jih“     │──▶ jen pohled „Jih“
- │ Sever          (papír)   │──vložit──▶ │ výkres A01             │──▶ jen list A01
+ │ MODELOVÉ › Štafáž        │            │                        │
+ │   Strom – shora          │──vložit──▶ │ podlaží 1NP (+ skupina │──▶ všechny půdorysy 1NP
+ │   Muž – pohled           │──vložit──▶ │ řez / pohled „Jih“     │──▶ jen pohled „Jih“
+ │ MODELOVÉ › Doplňky       │            │                        │
+ │   Ramínko – pohled       │──vložit──▶ │ řez skříní / detail    │──▶ jen tam
+ │ VÝKRESOVÉ › Orientace    │            │                        │
+ │   Sever                  │──vložit──▶ │ výkres A01             │──▶ jen list A01
  └──────────────────────────┘            └────────────────────────┘
-        ▲ upravit v Editoru 2D (změní všechny výskyty) · import DXF / SVG · sdílení souborem
+        ▲ Editor 2D, čáry a barvy, velikost (změní všechny výskyty) · import DXF / SVG · sdílení
 ```
 
 ---
 
 ## 3. Dva druhy značek
 
-| | **Ve skutečné velikosti** | **S pevnou velikostí na papíře** |
+V menu a v programu se jmenují **modelové** a **výkresové** značky (slova uživatele). [R]
+
+| | **Modelová** (ve skutečné velikosti) | **Výkresová** (pevná velikost na papíře) |
 |---|---|---|
 | Co to je | kresba v mm skutečnosti | kresba v mm výkresu |
 | S měřítkem | mění se (1 : 50 dvakrát větší než 1 : 100) | stejně velká v každém měřítku |
-| Příklad | postava 1 750, strom ø 4 000, auto 4 500, umyvadlo zepředu podle výrobce, detail kotvy | šipka severu 20 mm, šipka sklonu, značka výškového bodu, značka detailu, razítko výrobce |
+| Příklad | ramínko, boty, váza, postava 1 750, strom ø 4 000, auto 4 500, detail kotvy | šipka severu 20 mm, šipka sklonu, značka výškového bodu, značka detailu, razítko výrobce |
 | Vzor | Revit Detail Item, AutoCAD blok, Archicad 2D objekt | Revit Generic Annotation, AutoCAD anotativní blok, Archicad značka |
 | Na výkresovém listu | vloží se v měřítku 1 : 1 (mm = mm papíru), poměrem jde zmenšit | přirozené místo (mm papíru) |
 
@@ -152,20 +154,20 @@ z těles. Mezi značkou a předmětem ani mezi dvěma značkami není žádná v
 
 ## 5. Předměty × značky: co je 3D prvek a co 2D značka
 
-Pravidlo: **co má výkaz, IFC, kolize nebo výšku, kterou je potřeba kótovat, je 3D předmět**; co je jen kresba
-pro čitelnost výkresu, je **2D značka**.
+Pravidlo [R 2026-12-20]: **co má výkaz, IFC, kolize nebo výšku, kterou je potřeba kótovat, je 3D předmět**;
+**2D značky jsou hlavně doplňky (ramínka, boty a další věci) a štafáž – nic, co se vykazuje**.
 
 | Věc | Dnes / J8 | Návrh | Půdorys | Řez / pohled |
 |---|---|---|---|---|
 | Nábytek, skříně, spotřebiče | 3D předmět | **3D předmět** (beze změny) | půdorysná značka typu nebo z dílů | z těles |
-| Zařizovací předměty (umyvadlo, WC, vana) | J8: šablona + značky po směrech | **3D předmět** se šablonou z J8, výkaz zařizovacích předmětů, IfcSanitaryTerminal | půdorysná značka typu (ČSN zvyklost) | z těles + čerchovaná osa odpadu z parametru; hezčí kresbu lze **navíc** vložit 2D značkou „WC – pohled“ |
+| Zařizovací předměty (umyvadlo, WC, vana) | J8: šablona + značky po směrech | **3D předmět** se šablonou z J8, výkaz zařizovacích předmětů, IfcSanitaryTerminal | půdorysná značka typu (ČSN zvyklost) | z těles + čerchovaná osa odpadu z parametru [R] |
 | Postava muž / žena / dítě | J8: předmět s obálkou ø 500 | **2D značky**: „Muž – pohled“, „Muž – shora“… | značka shora, vložená zvlášť | značka v pohledu, vložená zvlášť |
 | Strom (2 velikosti), keř | J8: předmět | **2D značky** shora / pohled | značka shora | značka pohled |
 | Auto | J8: předmět | **2D značky** shora / zepředu / z boku | značka shora | značka podle pohledu |
 | Ramínko, boty v obsahu skříně | I2: kresba skříně | **beze změny** – generuje skříň (je to její obsah) | – | kresba skříně |
-| Ramínko, boty, váza vložené ručně do výkresu atypu | J8: předmět | **2D značka** v pohledu / řezu atypu | – | značka |
+| Ramínko, boty, váza a další doplňky vložené ručně (řez skříní, pohled atypu, detail) | J8: předmět | **modelová 2D značka**, kategorie Doplňky [R] | značka shora, je-li potřeba | značka pohled |
 | Doplněk s výkazem nebo 3D (tiskárna, lampa, radiátor) | předmět, funkce doplněk | **3D předmět** (funkce doplněk / spotřebič) | jako nábytek | z těles |
-| Šipka severu, sklonu, výškový bod | – | **2D značka papír** | ano | ano (výškový bod) |
+| Šipka severu, sklonu, výškový bod | – | **výkresová 2D značka** | ano | ano (výškový bod) |
 | Elektro značky ČSN | `electro/` (papír) | **beze změny** – patří elektro prvku (katalog elektro) | – | – |
 
 - **Půdorysná značka typu předmětu** (`ItemType.planSymbols`, P2) **zůstává**: je to půdorys 3D prvku (Revit
@@ -174,9 +176,10 @@ pro čitelnost výkresu, je **2D značka**.
   u typu **nebudou** – pohled a řez předmětu vždy z těles. [R 2026-12-20]
 - **3D štafáž** (postava, strom pro 3D pohled a vizualizaci) je pozdější samostatná věc (import GLB, P5) a
   s 2D značkami není spojená (Archicad Visualization × 2D Elements).
-- **Hezčí pohled 3D předmětu značkou** (Revit: skrýt prvek v pohledu a vložit Detail Item): v pohledu se
-  vloží značka „Umyvadlo – pohled“ přes předmět; volba značky **Zakrýt podklad** (maskovací plocha) kresbu
-  těles pod ní zakryje. Předmět dál existuje pro výkaz a ostatní pohledy.
+- **Pohled a řez 3D modelu stačí z těles** [R]: náhradní pohledové značky přes předmět (Revit: skrýt prvek
+  a vložit Detail Item) program nenabízí; maska značky slouží jen štafáži a doplňkům.
+- **2D značka se nikdy nevykazuje** [R]: není ve výkazech, legendách ani v exportu IFC; dotaz pro AI ji vrátí
+  zvlášť (`symbol.list`), nikdy mezi předměty.
 
 ---
 
@@ -187,12 +190,13 @@ nástrojů všude (hlídač `tools/kresleni-plochy.test.mjs`, `DRAFT_TOOLSET`). 
 nemá, AutoCAD INSERT = I; I je u nás obsazené). Ikona: šipka severu v kroužku (návrh -2, 3.4).
 
 **Postup (AutoCAD INSERT, Archicad Objekt):**
-1. Info box nástroje: **výběr značky** – rozbalovací náhledy ze Knihovny 2D, nahoře naposledy použité,
-   hledání podle názvu, **filtr podle okna**: v půdorysu nejdřív značky „shora“, v pohledu „pohled“, na listu
-   značky na papíře (jen řazení, ne zákaz – kap. 7). Pod tím poměr, zrcadlit, skupina anotací.
+1. Info box nástroje: **výběr značky** – malý seznam naposledy použitých a tlačítko **Menu 2D značek…**, které
+   otevře velké okno knihovny (kap. 7) s předvybraným oddílem podle okna: v půdorysu a pohledu Modelové
+   (nejdřív směr „shora“, resp. „pohled“), na listu Výkresové (jen řazení, ne zákaz). Pod tím poměr,
+   zrcadlit, skupina anotací.
 2. Klik = bod vložení (přichycení, tracker, číslo – standard 2.4); **druhý klik nebo číslo = natočení**
    (Enter = 0°). Mezerník / písmeno Z zrcadlí před vložením. Nástroj zůstává aktivní (další kus), Esc končí.
-3. **Přetažení** značky z Knihovny 2D do okna = totéž bez výběru v info boxu.
+3. **Přetažení** značky z menu 2D značek do okna = totéž bez výběru v info boxu.
 
 **V řezu a pohledu:** bod vložení postavy, stromu a auta je **dole uprostřed** (pata), takže se přichytí na
 čáru terénu, úroveň podlaží nebo podlahu v řezu; výška se dá napsat jako kóta nad ±0,000.
@@ -210,27 +214,50 @@ přichycení značky (hotspoty bloku).
 
 ## 7. Knihovna značek
 
-**Místo:** sekce **Knihovna 2D › Značky** (dnes záložky Symboly · Profily…; „Symboly“ se přejmenují na
-**Značky**, slovo uživatele). Stromeček složek s náhledy, hledání, filtr Shora / Pohled / Papír.
+**Menu 2D značek** [R 2026-12-20] = samostatné **velké okno** (otevře se z nástroje Značka, z Knihovny 2D
+a zkratkou; dnešní záložka Symboly v Knihovně 2D se přejmenuje na Značky a odkazuje sem):
+
+```
+┌ Menu 2D značek ─────────────────────────────────────────────────────────────┐
+│ [ Modelové ]  [ Výkresové ]        hledat: [________]   směr: Vše ▾        │
+│ ┌ Kategorie ───┐ ┌ náhledy (velké dlaždice, kresba v pravé velikosti) ────┐ │
+│ │ Doplňky  12  │ │ ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐                    │ │
+│ │ Štafáž   18  │ │ │  ⟆   │ │  ⟆   │ │  ⟆   │ │  ⟆   │                    │ │
+│ │ Vegetace  8  │ │ └──────┘ └──────┘ └──────┘ └──────┘                    │ │
+│ │ Vozidla   6  │ │ Ramínko  Boty     Kabelka  Váza                        │ │
+│ │ Vlastní   3  │ │                                                         │ │
+│ └──────────────┘ └─────────────────────────────────────────────────────────┘ │
+│ vybráno: Ramínko – pohled · modelová · 450 × 230 mm · použito 14×  [Vložit] │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+- **Dva oddíly oddělené** (Modelové / Výkresové), uvnitř **kategorie** se počty; velké náhledy, které se
+  dají zvětšit (posuvník velikosti dlaždic), u vybrané značky údaje a tlačítka Vložit, Upravit v Editoru 2D,
+  Čáry a barvy…, Změnit velikost…, Duplikovat, Smazat. Je to náčrt – **grafiku okna navrhne Fable maketou**
+  (zadaná koordinátorem); Z2 začne až podle schválené makety.
+- **Kategorie** jsou pevný výchozí seznam + vlastní: Modelové – Doplňky, Štafáž (postavy), Vegetace, Vozidla,
+  Zařizovací 2D, Detaily, Vlastní; Výkresové – Orientace, Výškové, Výkres, Vlastní (elektro později).
+  Kategorie je **vlastnost definice** (formát od Z1); kategorie jde přidat, přejmenovat a značky přesunout.
 
 **Tři zdroje:**
 
 | Zdroj | Co to je | Úpravy |
 |---|---|---|
 | **Vestavěné** | dodané s programem, vlastní kresba (ne převzaté cizí) | jen ke čtení; Duplikovat a upravit |
-| **Projektu** | značky uložené v projektu (vytvořené, importované, zkopírované z vestavěných) | Editor 2D, přejmenovat, složka, smazat (jen nepoužitou, jinak hláška s počtem) |
+| **Projektu** | značky uložené v projektu (vytvořené, importované, zkopírované z vestavěných) | Editor 2D, čáry a barvy, velikost, přejmenovat, kategorie, smazat (jen nepoužitou, jinak hláška s počtem) |
 | **Kanceláře** | sada značek v šabloně projektu nebo v souboru sady | přenese se do projektu při použití |
 
 - **Vložení vestavěné značky zkopíruje její definici do projektu** s odkazem na zdroj (základ 21 – typ =
   kopie s odkazem na knihovnu; Archicad knihovna projektu). Projekt tak jde otevřít kdekoli a značky se
   nezmění samy, když se změní program. „Aktualizovat z knihovny“ jen na pokyn.
-- **Metadata značky** (jen pro hledání a řazení, nic se podle nich samo nevkládá): název, složka, **směr
-  kresby** (shora / pohled / papír – výchozí odhad z druhu), rozměr (šířka × výška obálky), klíčová slova.
-- **Vestavěná sada** (vlastní kresba): Štafáž – muž, žena, dítě (pohled, shora), strom listnatý a jehličnatý
-  ve dvou velikostech (pohled, shora), keř, osobní auto (shora, zepředu, z boku), kolo; Orientace – šipka
-  severu (2 varianty), šipka sklonu, značka výškového bodu terénu; Výkres – značka detailu, značka „viz
-  řez“, logo místo. Siluety postav a aut se převezmou z J8 (kap. 13).
-- **Sdílení:** Knihovna 2D › Exportovat sadu… = soubor **`.bimznacky.json`** (definice bloků, složky,
+- **Metadata značky** (pro hledání a řazení, nic se podle nich samo nevkládá): název, druh (oddíl),
+  **kategorie**, **směr kresby** (shora / pohled), rozměr (šířka × výška obálky), klíčová slova.
+- **Vestavěná sada** (vlastní kresba): Doplňky – ramínko, ramínko s oděvem, boty, kabelka, váza, knihy
+  (pohled, shora); Štafáž – muž, žena, dítě (pohled, shora); Vegetace – strom listnatý a jehličnatý ve dvou
+  velikostech, keř (pohled, shora); Vozidla – osobní auto (shora, zepředu, z boku), kolo; Orientace – šipka
+  severu (2 varianty), šipka sklonu; Výškové – výškový bod terénu; Výkres – značka detailu, „viz řez“.
+  Siluety postav, aut, ramínek a bot se převezmou z J8 (kap. 13).
+- **Sdílení:** Knihovna 2D › Exportovat sadu… = soubor **`.bimznacky.json`** (definice bloků, kategorie,
   metadata; JSON jako nastavení zobrazení, základ 31); Importovat sadu… je přidá (stejné jméno → dotaz
   Nahradit / Ponechat obojí). Kancelářská knihovna = značky uložené do **šablony projektu** (dnes
   `template_saveAs`), nový projekt je má. Export jedné značky do DXF = ED9.
@@ -241,9 +268,14 @@ přichycení značky (hotspoty bloku).
 
 - Značka je **blok účelu Značka** (`purpose: 'symbol'`, ED2 – už existuje). Editor 2D má všechny nástroje
   (ED1–ED5), tloušťky v mm a barvy (4.5), bod vložení, kóty k němu.
-- Pravý panel okna: název, složka, **druh** (Skutečná velikost / Na papíře), směr kresby, náhled **v měřítku**
+- Pravý panel okna: název, kategorie, **druh** (Modelová / Výkresová), směr kresby, náhled **v měřítku**
   (1 : 50, 1 : 100, 1 : 200 vedle sebe – uvidí se, jestli je kresba čitelná), body přichycení, **maskovací
   plocha** (uzavřená šrafa s výplní barvou pozadí = Zakrýt podklad), počet použití.
+- **Čáry a barvy…** [R 2026-12-20] – stejný panel jako při importu (9.3), jde kdykoli u hotové značky
+  (z menu 2D značek i z Editoru 2D): seznam použitých dvojic tloušťka × barva s počtem čar → každé nastavit
+  jiné pero a barvu, nebo vše jedním perem / barvou; jednotlivé čáry v Editoru 2D jako dosud.
+- **Změnit velikost…** [R] – celá definice poměrem nebo na cílový rozměr (šířka / výška obálky, zámek
+  poměru stran); změní všechny výskyty (upozornění s počtem), jinak Duplikovat a změnit kopii.
 - **Vytvořit značku z výběru** (AutoCAD BLOCK, Archicad Uložit výběr jako objekt): v půdorysu, řezu, detailu
   vybrat kresbu → bod vložení → název a druh → nová značka; volba „nahradit výběr značkou“.
 - **Vnořená značka** (značka ve značce) zatím ne – při importu se vnořené bloky rozloží (ED8).
@@ -256,11 +288,12 @@ přichycení značky (hotspoty bloku).
 - **Kam:** Knihovna 2D › Importovat DXF… nebo v Editoru 2D. Čtečka podle ED8 (`navrh-editor-2d-1.md`, část 7):
   LINE, LWPOLYLINE s oblouky, ARC, CIRCLE, ELLIPSE, SPLINE, TEXT / MTEXT, HATCH, INSERT (rozložený),
   kódování 1250 i UTF-8.
-- **Dialog:** jednotky (`$INSUNITS`, jinak odhad z rozměru – postava 1 750 = mm, 175 = cm), **druh značky**
-  (odhad: kresba větší než 300 mm v mm → skutečná velikost; jinak dotaz), bod vložení (počátek DXF / dole
-  uprostřed / střed / levý dolní roh), hladiny → tloušťky a barvy (ED8), vypnuté hladiny se nenačtou.
+- **Dialog** s velkým náhledem (mění se hned s volbami): jednotky (`$INSUNITS`, jinak odhad z rozměru –
+  postava 1 750 = mm, 175 = cm), **druh** (odhad: kresba větší než 300 mm → modelová; jinak dotaz),
+  **kategorie**, bod vložení (počátek DXF / dole uprostřed / střed / levý dolní roh), **velikost** a **čáry
+  a barvy** (9.3); vypnuté hladiny se nenačtou.
 - **Soubor s více bloky** (knihovny výrobců: „WC_pudorys“, „WC_pohled“, „WC_bok“): dialog nabídne seznam
-  bloků s náhledem a zaškrtnutím → **každý blok = samostatná značka** v jedné složce (název = jméno bloku),
+  bloků s náhledem a zaškrtnutím → **každý blok = samostatná značka** v jedné kategorii (název = jméno bloku),
   směr kresby se odhadne z názvu (pudorys / plan / top → shora; pohled / front / side / elev → pohled).
 - **DWG** se nečte (uzavřený binární formát); hláška poradí převod na DXF (ODA File Converter, LibreCAD).
 - Testovací soubory jen vlastní (repo je veřejné).
@@ -269,8 +302,18 @@ přichycení značky (hotspoty bloku).
 - Prvky `path` (M, L, H, V, C, Q, A, Z), `line`, `polyline`, `polygon`, `rect`, `circle`, `ellipse`; křivky
   Bézier převedené na oblouky / krátké úseky; `fill` → šrafa s výplní, `stroke` → čára (tloušťka na nejbližší
   ISO), transformace `transform` a `viewBox`.
-- **Velikost:** SVG nemá skutečné jednotky – dialog chce **cílovou výšku nebo šířku** (postava 1 750 mm) a druh.
+- **Velikost:** SVG nemá skutečné jednotky – dialog chce **cílovou výšku nebo šířku** (postava 1 750 mm) a druh;
+  jinak stejný dialog jako DXF (kategorie, čáry a barvy).
 - Bitmapy, gradienty a text v SVG se vynechají s hlášením.
+
+### 9.3 Velikost, čáry a barvy při importu [R 2026-12-20]
+- **Změnit velikost:** poměr (např. 0,8) nebo **cílový rozměr** (šířka / výška, zámek poměru stran); náhled
+  ukáže výsledný rozměr v mm a u modelové značky i velikost na papíře v 1 : 50 / 1 : 100.
+- **Čáry a barvy:** tabulka zdrojových hladin a barev (DXF: hladina × barva ACI / RGB; SVG: `stroke`
+  × šířka) → **pero** (tloušťka ISO 128, základ 32), **barva čáry** a typ čáry; volby „vše jedním perem“,
+  „vše černě“, „barva podle zdroje“. Výchozí: pero 0,25 (1) a barva podle zdroje.
+- Výsledek se uloží jako čáry značky (pero + barva u čáry, Editor 2D 4.5) – **ne do generátoru**; stejný
+  panel jde otevřít později u hotové značky (kap. 8).
 
 ---
 
@@ -278,17 +321,18 @@ přichycení značky (hotspoty bloku).
 
 - **Čáry značky kreslí tloušťkou a barvou, jak byly nakresleny** (Editor 2D 4.5, číslo pera = tloušťka ISO,
   základ 32). Role čar z ED2b: Pomocná se netiskne, **Podle vložení** (AutoCAD ByBlock) vezme tloušťku
-  a barvu z kusu / kategorie.
-- **Kategorie grafiky „Značky 2D“** s podkategoriemi podle složky knihovny (Štafáž, Orientace, Výkres, Vlastní)
+  a barvu z kusu / kategorie. Barva je uložená **u čáry značky** (z importu nebo úpravy), nikdy napevno
+  v generátoru (základ 11).
+- **Kategorie grafiky „Značky 2D“** s podkategoriemi podle kategorií značek (Doplňky, Štafáž, Vegetace…)
   – položky kresby ve stylu (základy 11, 26–27, 30). Styl smí značky **jen přepsat** (Studie vše šedě,
   Projekt štafáž skrytá) a funkce grafiky umí říct proč. Žádné pevné milimetry v generátorech.
-- **Výchozí předvolby (Code, nastavitelné ve stylu):** Studie – štafáž vidět, šedě 50 %; Projekt – štafáž
-  skrytá, Orientace a Výkres vidět; Elektro – štafáž skrytá.
+- **Výchozí předvolby (Code, nastavitelné ve stylu):** Studie – vše vidět, štafáž šedě 50 %; Projekt –
+  Štafáž, Vegetace a Vozidla skryté, Doplňky, Orientace a Výkres vidět; Elektro – modelové značky skryté.
 - **Pořadí kreslení:** model → **značky** (maskovací plocha zakryje model pod sebou) → kóty, popisky, texty.
   Výplň značky nikdy nezakryje anotace (riziko z J8, test). V Z1 se značka kreslí jen **před modelem**
   s volitelnou maskou; volba **Za modelem** (strom za budovou, Archicad pořadí zobrazení) až s ořezem podle
   hloubky (kap. 15 bod 11).
-- **Měřítko:** značka papír stejná na papíře; značka skutečná násobená měřítkem; tloušťky vždy z tabulky per.
+- **Měřítko:** výkresová značka stejná na papíře; modelová násobená měřítkem; tloušťky vždy z tabulky per.
   Podrobnost pohledu (hrubá / střední / jemná) značky **neřídí** (Revit Detail Item má volbu, Code: zatím ne).
 
 ---
@@ -297,10 +341,12 @@ přichycení značky (hotspoty bloku).
 
 Ve vývojové fázi bez migrací, jen `SCHEMA_VERSION` +1 v etapě, která formát mění.
 
-- **Definice** = dnešní `Block2D` (`purpose: 'symbol'`, `units: 'model' | 'paper'`, `base`, `dims`) + nová
-  pole `folder?`, `direction?: 'top' | 'elevation' | 'paper'`, `tags?`, `source?` (odkaz na vestavěnou /
-  kancelářskou knihovnu, základ 21), `hotspots?`. Kresba = `DraftItem` s vlastníkem `{ kind: 'block' }`.
-- **Kus** = nový prvek `SymbolInstance` v `model.symbols` (IFC: IfcAnnotation s odkazem na typ):
+- **Definice** = dnešní `Block2D` (`purpose: 'symbol'`, `units: 'model' | 'paper'` = modelová / výkresová,
+  `base`, `dims`) + nová pole **`category`** (povinné, id kategorie; **ve formátu od Z1** [R]),
+  `direction?: 'top' | 'elevation'`, `tags?`, `source?` (odkaz na vestavěnou / kancelářskou knihovnu, základ
+  21), `hotspots?`. Seznam kategorií `model.symbolCategories` (id, název, druh, pořadí; výchozí z kap. 7),
+  také od Z1. Kresba = `DraftItem` s vlastníkem `{ kind: 'block' }`; čára nese pero a barvu (Editor 2D 4.5).
+- **Kus** = nový prvek `SymbolInstance` v `model.symbols` (anotace – **neexportuje se do IFC ani výkazů** [R]):
   `id`, `blockId`, `owner` (stejný `DraftOwner` jako 2D kresba: `storey | section | sheet | block`; přibude
   `roomElevation` pro 2D kresbu i značky v Z5), `at`, `angleDeg`, `mirror`, `scale`, `annotationLayerId`,
   `mask?` (přepis masky bloku), `locked?`, `fields?` (hodnoty textových polí, později).
@@ -322,12 +368,15 @@ Co jde myší, jde jedním příkazem se stejným výsledkem; dotazy v `queries/
 | `symbol.replace` | `ids`, `blockId` | Nahradit jinou značkou |
 | `symbol.explode` | `ids` | Rozložit na 2D kresbu |
 | `symbol.copyTo` | `ids`, `owners` | Kopírovat do jiných podlaží / pohledů (nové nezávislé kusy) |
-| `block.create` / `block.fromSelection` | `purpose: 'symbol'`, `units`, `folder`, `direction` | nová značka (ED2 rozšířené) |
-| `block.update` | `name`, `folder`, `direction`, `tags`, `units` | vlastnosti značky |
-| `dxf.import` | `content`, `target: 'symbols'`, `blocks?`, `units`, `kind`, `base` | import DXF (ED8) |
-| `svg.import` | `content`, `height` nebo `width`, `kind` | import SVG (Z7) |
+| `block.create` / `block.fromSelection` | `purpose: 'symbol'`, `units`, `category`, `direction` | nová značka (ED2 rozšířené) |
+| `block.update` | `name`, `category`, `direction`, `tags`, `units` | vlastnosti značky |
+| `block.restyleLines` | `blockId`, `map: [{ from: {pen?, color?}, pen?, color?, lineType? }]` nebo `all` | Čáry a barvy… |
+| `block.resize` | `blockId`, `factor` nebo `width` / `height` | Změnit velikost… |
+| `symbolCategory.create` / `.update` / `.delete` | `name`, `kind`, `order` | kategorie (smazat jen prázdnou) |
+| `dxf.import` | `content`, `target: 'symbols'`, `blocks?`, `units`, `kind`, `category`, `base`, `factor` nebo `width` / `height`, `lineMap` | import DXF (ED8 + 9.3) |
+| `svg.import` | `content`, `height` nebo `width`, `kind`, `category`, `lineMap` | import SVG (Z7) |
 | `symbolLibrary.export` / `.import` | sada | sdílení souborem |
-| dotaz `symbolLibrary.list` | `direction?`, `folder?`, `query?` | značky vestavěné + projektu s rozměrem a obálkou |
+| dotaz `symbolLibrary.list` | `kind?`, `category?`, `direction?`, `query?` | značky vestavěné + projektu s rozměrem, kategorií a použitými pery / barvami |
 | dotaz `symbol.list` | `owner?` | vložené značky (kde, natočení, obálka v souřadnicích vlastníka) |
 
 Výsledek zápisu má `diff` a `findings` jako ostatní příkazy; chyba „značka na papíře do 3D“ / „vlastník
@@ -343,8 +392,8 @@ nad `main`; náhled se po Z3 smaže.
 | Část J8 | Osud | Proč |
 |---|---|---|
 | `ItemType.symbols { top, front, side }`, zdroj kresby pohledu ze značky (`section/item-symbols.ts`, `item/symbol-view*.ts`), pravidla zrcadlení zezadu / druhý bok, kolmý pohled 5° | **zahodit** | odmítnutý princip „jedna značka typu ve všech pohledech“ |
-| Štafáž jako 3D předmět (obálka ø 500, šablony `staffage*.ts` jako předměty), postava v půdorysu kružnice / elipsa podle podrobnosti | **zahodit jako předmět**; **siluety převzít** jako kresbu vestavěných značek (Z2) | štafáž = 2D značky |
-| Vrstva Nábytek › Předměty › **Doplňky** a RC J8 10 (tiskárna v Projektu skrytá) | **zahodit** | štafáž řídí kategorie Značky 2D; tiskárna zůstane, jak je v `main` |
+| Štafáž jako 3D předmět (obálka ø 500, šablony `staffage*.ts` jako předměty), postava v půdorysu kružnice / elipsa podle podrobnosti | **zahodit jako předmět**; **siluety převzít** (postavy, auta, ramínka, boty) jako kresbu vestavěných značek kategorií Štafáž a Doplňky (Z2) | doplňky a štafáž = 2D značky [R] |
+| Vrstva Nábytek › Předměty › **Doplňky** a RC J8 10 (tiskárna v Projektu skrytá) | **zahodit** | doplňky a štafáž řídí kategorie Značky 2D; tiskárna zůstane, jak je v `main` |
 | Šablony **umyvadlo, WC, vana** (`templates/sanitary.ts`), funkce zařizovací předmět, výkaz, IfcSanitaryTerminal | **převzít** (Z3) | 3D předmět, kap. 5 |
 | **Osa odpadu** (role `axis`, položka kresby `item.axis`, výška z parametru) | **převzít**, ale kreslí se **z parametru předmětu** v pohledu / řezu, ne ze značky zepředu | výška osy je údaj modelu |
 | Úprava značky typu v Editoru 2D (`commands/item/symbol-block.ts`, blok `itemSymbol`, Hotovo / Obnovit generovanou), zrušení malého editoru značek | **převzít jen pro směr shora** (Z3 = ED7 pro předměty) | půdorysná značka typu zůstává |
@@ -367,21 +416,22 @@ kontrolou rozdílu, příkazy pro AI a krokem scénáře. Odhady = dny práce Co
 
 | Etapa | Obsah | Formát | Odhad |
 |---|---|---|---|
-| **Z1 Značka v pohledu** (= ED6 upravená) | `SymbolInstance`, vlastník podlaží / řez / list / detail, druh papír × skutečná, nástroj Značka (vložit, natočit, zrcadlit, přetáhnout z knihovny), úpravy výběrem, úchyty, Nahradit, Rozložit, maskovací plocha, pořadí kreslení, Kopírovat do…, kategorie Značky 2D ve stylech, AI `symbol.*` | ano | 3 dny |
-| **Z2 Knihovna** | Knihovna 2D › Značky (složky, náhledy, filtr shora / pohled / papír, hledání), metadata, vestavěná sada (siluety z J8 + orientace), kopie do projektu s odkazem, Vytvořit značku z výběru, pravý panel Editoru 2D (druh, náhled v měřítkách), dotaz `symbolLibrary.list` | ano | 2 dny |
+| **Z1 Značka v pohledu** (= ED6 upravená) | `SymbolInstance`, vlastník podlaží / řez / list / detail, druh modelová × výkresová, **kategorie definice a seznam kategorií ve formátu**, nástroj Značka (vložit, natočit, zrcadlit, prostý výběr značky), úpravy výběrem, úchyty, Nahradit, Rozložit, maskovací plocha, pořadí kreslení, Kopírovat do…, kategorie Značky 2D ve stylech, bez výkazů a IFC (test), AI `symbol.*` | ano | 3 dny |
+| **Z2 Menu 2D značek** | **podmínka: schválená maketa Fable**; velké okno (oddíly Modelové / Výkresové, kategorie, velké náhledy, hledání, filtr směru), správa kategorií, vestavěná sada (Doplňky + Štafáž ze siluet J8, Vegetace, Vozidla, Orientace, Výkres), kopie do projektu s odkazem, **Čáry a barvy…** a **Změnit velikost…** u hotové značky, Vytvořit značku z výběru, pravý panel Editoru 2D, dotaz `symbolLibrary.list` | ne (Z1 stačí) | 3 dny |
 | **Z3 Předměty po J8** | zařizovací předměty z J8 (šablony, výkaz, osa odpadu z parametru), půdorysná značka typu v Editoru 2D jen shora (ED7 pro předměty), zrušení malého editoru značek, seskupení šablon; zavřít větev J8 | ano | 1,5 dne |
-| **Z4 Import DXF** (= ED8 + značky) | čtečka, dialog (jednotky, druh, bod vložení, hladiny → tloušťky), více bloků → více značek, odhad směru z názvu, hlášení | ne (Z1–Z2 stačí) | 3,5 dne |
+| **Z4 Import DXF** (= ED8 + značky) | čtečka, dialog s náhledem (jednotky, druh, kategorie, bod vložení, **velikost**, **čáry a barvy** – panel ze Z2 + barvy ACI), více bloků → více značek, odhad směru z názvu, hlášení | ne | 4 dny |
 | **Z5 Interiérový pohled** | vlastník `roomElevation` pro 2D kresbu a značky, nástroje v okně interiérového pohledu (hlídač celé sady) | ano | 1 den |
 | **Z6 Sdílení** | export / import sady `.bimznacky.json`, značky v šabloně projektu, Aktualizovat z knihovny | ne | 1 den |
-| **Z7 SVG** | import SVG do značky (kap. 9.2) | ne | 1 den |
+| **Z7 SVG** | import SVG do značky stejným dialogem (kap. 9.2) | ne | 1 den |
 
-**Celkem asi 13 dní.** Pořadí podle užitku: Z1 → Z2 (uživatel hned vloží strom a postavu) → Z3 → Z4 → Z5 → Z6
-→ Z7. Souběžně jde Z3 se Z2 (jiné soubory: `item/` × `symbol/` a Knihovna 2D). Detail 2D (ED6b) zůstává
-samostatnou etapou Editoru 2D; jakmile existuje, značky do něj jdou bez další práce.
+**Celkem asi 14,5 dne.** Pořadí podle užitku: Z1 → Z2 (uživatel hned vloží ramínko, postavu, strom) → Z3 → Z4
+→ Z5 → Z6 → Z7. Na maketu Fable se nečeká se Z1 ani Z3; souběžně jde Z3 se Z2 (jiné soubory: `item/`
+× `symbol/` a menu značek). Detail 2D (ED6b) zůstává samostatnou etapou Editoru 2D; jakmile existuje,
+značky do něj jdou bez další práce.
 
 **Akceptační příklady Z1 (na ukázku):**
-1. Půdorys 1NP 1 : 100: značka „Sever“ (papír, 20 mm) má na papíře 20 mm, v 1 : 50 také 20 mm.
-2. „Strom – shora“ (skutečná, ø 4 000) v 1 : 100 má na papíře 40 mm, v 1 : 200 20 mm; čára 0,25 mm v obou.
+1. Půdorys 1NP 1 : 100: výkresová značka „Sever“ (20 mm) má na papíře 20 mm, v 1 : 50 také 20 mm.
+2. Modelová „Strom – shora“ (ø 4 000) v 1 : 100 má na papíře 40 mm, v 1 : 200 20 mm; čára 0,25 mm v obou.
 3. Strom vložený v půdorysu 1NP **není** v řezu A-A, ve fasádě ani ve 3D; je v druhém půdorysu 1NP se
    stylem Studie, ne v půdorysu 2NP.
 4. „Muž – pohled“ ve fasádě Jih, pata přichycená na úroveň ±0,000 → jen ve fasádě Jih; posun postavy ve
@@ -390,45 +440,46 @@ samostatnou etapou Editoru 2D; jakmile existuje, značky do něj jdou bez dalš�
 6. Úprava „Strom – shora“ v Editoru 2D změní všech 12 stromů; Rozložit jeden → 2D kresba, ostatní zůstanou.
 7. Styl Projekt: štafáž skrytá, Sever vidět; funkce grafiky řekne „skryto stylem Projekt – kategorie Štafáž“.
 8. AI `symbol.place` se stejnými parametry dá stejný výsledek jako myš (scénář).
+9. Pět „Ramínko – pohled“ (kategorie Doplňky) v řezu skříně: ve výkazu předmětů ani v exportu IFC nejsou.
 
 ---
 
-## 15. Rozhodl Code (k potvrzení)
+## 15. Rozhodl Code (schváleno s návrhem 2026-12-20)
 
 1. **Značka = blok účelu Značka + kus `SymbolInstance`**; v rozhraní slovo **Značka** (uživatel), v kódu
    `symbol`. Sekce Knihovna 2D › Symboly se přejmenuje na Značky.
-2. **Druh (skutečná / papír) je vlastnost definice**, kus má jen poměr (AutoCAD, Revit). Tloušťky čar vždy na
+2. **Druh (modelová / výkresová) je vlastnost definice** [R: názvy a oddělení v menu], kus má jen poměr (AutoCAD, Revit). Tloušťky čar vždy na
    papíře; texty ve značce ve skutečné velikosti mají výšku na papíře, volba „měnit s kresbou“.
 3. **Vlastník = jedno místo** (podlaží, řez / pohled, interiérový pohled, detail, list); jinde se značka
    nekreslí. Půdorysná značka patří **podlaží** (základ 28, Archicad), ne jednomu půdorysnému pohledu
    (Revit); omezit ji na jeden pohled jde skupinou anotací.
 4. **Žádná vazba mezi značkami ani se 3D předmětem**; „Kopírovat do…“ vytvoří nezávislé kopie.
-5. **Štafáž (postavy, stromy, auta) je jen 2D**; 3D štafáž pro 3D pohled a vizualizace později (P5), oddělená.
-6. **Předmět zůstává 3D** s půdorysnou značkou typu **jen shora** (3 podrobnosti, natahovací); pohled a řez
-   z těles. Směry zepředu / z boku u typu nebudou.
+5. **Doplňky a štafáž jsou 2D značky, nikdy se nevykazují** [R]; 3D štafáž později (P5), oddělená.
+6. **3D modely zůstávají 3D** s půdorysnou značkou typu **jen shora** (3 podrobnosti, natahovací); pohled
+   a řez z těles [R]. Směry zepředu / z boku u typu nebudou.
 7. **Vestavěná značka se při použití kopíruje do projektu** s odkazem na zdroj (základ 21); aktualizace jen
    na pokyn.
-8. **Metadata směru (shora / pohled / papír) jen řadí nabídku**, nic nezakazují ani samy nevkládají.
+8. **Kategorie je vlastnost definice, ve formátu od Z1** [R]; výchozí seznam kategorií z kap. 7 a směr
+   kresby (shora / pohled) jen řadí nabídku, nic nezakazují ani samy nevkládají.
 9. **Bod vložení štafáže v pohledu je dole uprostřed** (pata), přichytí se na úrovně a terén.
 10. **Značka nemá hostitele** (Revit Detail Item stojí); připnutí k prvku později.
 11. **Pořadí kreslení:** model → značky (s volitelnou maskou) → anotace. Volba „za modelem“ až později.
 12. **Podrobnost pohledu značku neřídí** (jedna kresba); varianty podrobností později, jsou-li potřeba.
-13. **Import:** DXF (každý blok = značka, odhad směru z názvu), DWG ne (převod na DXF), SVG v Z7 s cílovou
-    velikostí, bitmapy ne.
+13. **Import:** DXF (každý blok = značka, odhad směru z názvu), DWG ne (převod na DXF), SVG v Z7, bitmapy ne.
+    Při importu i později **velikost, čáry a barvy** [R]; barva se ukládá u čáry značky, tloušťka perem.
 14. **Sdílení** souborem `.bimznacky.json` a šablonou projektu; kancelářská knihovna na serveru až s desktopem.
-15. **Výchozí viditelnost:** Studie štafáž šedě, Projekt a Elektro štafáž skrytá; vše nastavitelné ve stylu.
+15. **Výchozí viditelnost:** Studie štafáž šedě; Projekt Štafáž, Vegetace a Vozidla skryté, Doplňky vidět;
+    Elektro modelové značky skryté; vše nastavitelné ve stylu.
 16. **Elektro značky ČSN** zůstávají v `electro/` (patří elektro prvku); převod jejich kresby na bloky knihovny
     je pozdější úklid.
 17. **J8 se nesloučí**; převezme se kap. 13, větev se po Z3 smaže.
 
 ---
 
-## 16. Otázka pro uživatele (jediná rozhodující)
+## 16. Otázka pro uživatele – rozhodnuto
 
-**Zařizovací předměty (umyvadlo, WC, vana):** nechat je **3D předmětem** – v půdorysu se kreslí svou
-značkou, v řezu a pohledu se kreslí samy z těles, mají výkaz a IFC a hezčí kresbu do pohledu jde vložit
-2D značkou navíc *(doporučuji; Revit, Archicad)* – nebo je dělat **jen 2D značkami** jako v AutoCADu
-(půdorysná a pohledová značka zvlášť, bez výkazu a bez kresby v řezu)?
+Zařizovací předměty (umyvadlo, WC, vana) zůstávají **3D předmětem**: v půdorysu jejich půdorysná značka,
+v pohledu a řezu tělesa, výkaz a IFC. Rozhodl uživatel 2026-12-20 (kap. 0.1 bod 2). Otevřená otázka není.
 
 ---
 
@@ -438,9 +489,6 @@ značkou, v řezu a pohledu se kreslí samy z těles, mají výkaz a IFC a hezč
   https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-40A09EB9-C28D-43D0-815D-18519042845D.htm
 - Revit – import CAD, volba Current View Only:
   https://help.autodesk.com/cloudhelp/2025/ENU/Revit-Model/files/GUID-D184A004-D0BF-44D1-9C02-99480B129CAD.htm
-- Revit – kreslicí pohled: https://help.autodesk.com/cloudhelp/2018/ENU/Revit-DocumentPresent/files/GUID-34B3A4F2-8D79-4475-8AFD-D8C108F30130.htm
-- Revit – texty v detailní komponentě přes vnořenou anotaci:
-  https://novedge.com/blogs/design-news/revit-tip-annotatable-detail-components-for-scalable-taggable-revit-details
 - Archicad – 2D a 3D reprezentace objektů, složka 2D Elements pro okna řezu a pohledu:
   https://help.graphisoft.com/AC/23/INT/_AC23_Help/040_ElementsVB/040_ElementsVB-279.htm
 - Archicad – postavy a stromy v pohledech, 2D „záplaty“ na řez:
