@@ -26,6 +26,8 @@ export interface CommandResult {
   readonly created?: readonly Id[];
   /** Upozornění příkazu (zobrazí se jako hlášky po provedení, spolu s upozorněními přepočtů). */
   readonly notes?: readonly string[];
+  /** Pojmenované výstupy pro AI (např. boardId nového dílce); most je přidá k odpovědi zápisu. */
+  readonly output?: Readonly<Record<string, unknown>>;
 }
 
 export interface CommandDef<P = never> {

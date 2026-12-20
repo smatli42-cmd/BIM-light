@@ -25,6 +25,8 @@ export type ExecuteResult =
       readonly created: readonly string[];
       /** Upozornění navázaných přepočtů: co příkaz cestou smazal (elektro se stěnou…). Jen když nějaké je. */
       readonly notes?: readonly string[];
+      /** Pojmenované výstupy příkazu pro AI (CommandResult.output). */
+      readonly output?: Readonly<Record<string, unknown>>;
     }
   | { readonly ok: false; readonly error: CommandError };
 
@@ -119,7 +121,8 @@ export class Editor {
     const nan = nonFiniteChange(this.current, model);
     if (nan) return { ok: false, error: { code: 'invalid', message: nonFiniteMessage(nan) } };
     this.commit(def.label, model);
-    return { ok: true, created: result.created ?? [], ...(notes.length ? { notes } : {}) };
+    const out = result.output ? { output: result.output } : {};
+    return { ok: true, created: result.created ?? [], ...(notes.length ? { notes } : {}), ...out };
   }
 
   /**

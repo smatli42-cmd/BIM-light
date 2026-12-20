@@ -190,6 +190,7 @@ export class AiSession {
       ok: true,
       data: {
         created: r.created,
+        ...r.output,
         ...(mark ? { dryRun: true } : {}),
         ...this.changes(before, after),
         ...(r.notes ? { notes: r.notes } : {}),

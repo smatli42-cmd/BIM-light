@@ -75,6 +75,26 @@ export function boardWithOutline(b: Board, raw: Contour | null): Board {
   };
 }
 
+export const TRIANGLE_CORNERS = ['bottom-left', 'bottom-right', 'top-left', 'top-right'] as const;
+export type TriangleCorner = (typeof TRIANGLE_CORNERS)[number];
+
+/**
+ * Pravoúhlý trojúhelník v obdélníku dílce (fronta-nalezu-2 PK-8: konzola, trojúhelníková noha): pravý úhel
+ * v rohu corner (bottom = y 0, left = x 0), odvěsny = délka a šířka dílce.
+ */
+export function triangleContour(length: number, width: number, corner: TriangleCorner): Contour {
+  const all = {
+    'bottom-left': [0, 0],
+    'bottom-right': [length, 0],
+    'top-right': [length, width],
+    'top-left': [0, width],
+  };
+  const order = ['bottom-left', 'bottom-right', 'top-right', 'top-left'] as const;
+  const opposite = order[(order.indexOf(corner) + 2) % 4];
+  const points = order.filter((k) => k !== opposite).map((k) => ({ x: all[k][0] ?? 0, y: all[k][1] ?? 0 }));
+  return { points, bulges: [0, 0, 0] };
+}
+
 export const cabinetSetBoardOutline = defineCommand<{
   cabinetId: string;
   boardId: string;

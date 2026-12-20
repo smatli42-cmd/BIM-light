@@ -20,6 +20,8 @@ import {
 } from './shared.ts';
 import { LOCKING_FIELDS, nextBoardId, rebuildCabinet, spacesOf } from '../../cabinet/spaces.ts';
 import { withSpaces } from './spaces.ts';
+import { CONTOUR, contourIn, type ContourIn } from '../profile/shared.ts';
+import { boardWithOutline, TRIANGLE_CORNERS, triangleContour, type TriangleCorner } from './outline.ts';
 
 export type BoardFields = Partial<Omit<Board, 'id'>>;
 
@@ -100,7 +102,12 @@ export function cabinetSetBoardRaw(
   return putCabinet(model, unlocked ? withSpaces({ ...c, boards }, spacesOf(c)) : { ...c, boards });
 }
 
-type NewBoard = BoardFields & { cabinetId: Id; role: BoardRole };
+type NewBoard = BoardFields & {
+  cabinetId: Id;
+  role: BoardRole;
+  contour?: ContourIn;
+  triangle?: TriangleCorner;
+};
 
 export const cabinetAddBoard = defineCommand<NewBoard>({
   name: 'cabinet.addBoard',
@@ -108,15 +115,21 @@ export const cabinetAddBoard = defineCommand<NewBoard>({
   description:
     'Přidá do skříně cabinetId nový dílec (deska s rolí): natočení, roh x / y / z v lokální soustavě skříně ' +
     '(x po šířce zleva, y do hloubky od čela, z od spodku), rozměry length / width a tloušťka (výchozí ' +
-    'tloušťka role). Tak vznikne i nepravidelná konstrukce (příčka, police navíc, dolištování). Vrátí id nového dílce (created).',
+    'tloušťka role). Tak vznikne i nepravidelná konstrukce (příčka, police navíc, dolištování). Vrátí id nového dílce ' +
+    '(created i boardId), na který hned navážou cabinet.setBoardOutline a další úpravy dílce. Tvar rovnou: ' +
+    'contour = obrys jako u cabinet.setBoardOutline, triangle = pravoúhlý trojúhelník s pravým úhlem v rohu ' +
+    '(konzola pod desku, trojúhelníková noha z plechu; odvěsny = length × width). Plech z kovu: ' +
+    'cabinet.paint { decor: steel-painted / stainless, target: boards, boardIds: [boardId] }.',
   group: GROUP,
-  params: S.object({ cabinetId: S.id, ...BOARD_FIELDS }, [
-    'cabinetId',
-    'role',
-    'orientation',
-    'length',
-    'width',
-  ]),
+  params: S.object(
+    {
+      cabinetId: S.id,
+      ...BOARD_FIELDS,
+      contour: CONTOUR,
+      triangle: S.enumOf(TRIANGLE_CORNERS, 'trojúhelník: roh s pravým úhlem (x po délce, y po šířce)'),
+    },
+    ['cabinetId', 'role', 'orientation', 'length', 'width'],
+  ),
   examples: [
     {
       cabinetId: '<id skříně>',
@@ -129,6 +142,18 @@ export const cabinetAddBoard = defineCommand<NewBoard>({
       length: 262,
       width: 1384,
     },
+    {
+      cabinetId: '<id skříně>',
+      role: 'base',
+      name: 'konzola',
+      orientation: 'side',
+      y: 50,
+      z: 400,
+      length: 300,
+      width: 300,
+      thickness: 4,
+      triangle: 'top-left',
+    },
   ],
   run(model, { cabinetId, ...p }, ctx) {
     // Obkladová deska, zrcadlo a sklo načtou materiál role z knihovny při prvním dílci (E4b).
@@ -136,7 +161,7 @@ export const cabinetAddBoard = defineCommand<NewBoard>({
     const c = got.cabinet;
     checkMaterial(got.model, p.materialId);
     const id = nextBoardId(c.boards);
-    const board: Board = {
+    const rect: Board = {
       id,
       role: p.role,
       name: p.name ?? ROLE_NAMES[p.role],
@@ -150,8 +175,14 @@ export const cabinetAddBoard = defineCommand<NewBoard>({
       ...(p.materialId !== undefined ? { materialId: p.materialId } : {}),
       ...(p.hinge ? { hinge: p.hinge } : {}),
     };
-    // Id nového dílce vrací jako created (fronta-nalezu-2 PK-10), ať na něj AI může navázat.
-    return { model: putCabinet(got.model, { ...c, boards: [...c.boards, board] }), created: [id] };
+    if (p.contour && p.triangle) fail('invalid', 'Zadej jen contour, nebo triangle');
+    const shape = p.triangle
+      ? triangleContour(rect.length, rect.width, p.triangle)
+      : p.contour && contourIn(p.contour);
+    const board = shape ? boardWithOutline(rect, shape) : rect;
+    // Id nového dílce vrací jako created i boardId (fronta-nalezu-2 PK-10, PK3-2), ať na něj AI může navázat.
+    const next = putCabinet(got.model, { ...c, boards: [...c.boards, board] });
+    return { model: next, created: [id], output: { boardId: id } };
   },
 });
 
