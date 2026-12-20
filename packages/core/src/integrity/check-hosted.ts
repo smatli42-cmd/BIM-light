@@ -137,6 +137,7 @@ export function checkHosted(r: Report): void {
     r.ref(o, 'materialId', 'materials', w.materialId ?? undefined);
     w.cabinetIds.forEach((id, i) => r.ref(o, `cabinetIds[${i}]`, 'cabinets', id));
     w.cutouts?.forEach((c, i) => r.ref(o, `cutouts[${i}].source`, 'items', c.source));
+    w.junctions?.forEach((j, i) => r.ref(o, `junctions[${i}].cabinetId`, 'cabinets', j.cabinetId));
   });
   each(r, 'items', (it, o) => {
     checkPlaced(r, o, it);

@@ -84,4 +84,6 @@ export const DEV_STEPS: Migrations = {
     symbols: data['symbols'] ?? {},
     symbolCategories: data['symbolCategories'] ?? defaultSymbolCategories(),
   }),
+  // 136 → 137 (bez převodu): spoje pracovní desky v rohu a v T – `Worktop.junctions?` (E4f / 2).
+  136: (data) => data,
 };

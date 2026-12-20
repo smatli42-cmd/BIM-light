@@ -13,6 +13,8 @@ export interface Run {
   readonly x1: number;
   readonly y0: number;
   readonly y1: number;
+  /** Skříňky řady (pro spoj rohu, E4f / 2). */
+  readonly ids: readonly string[];
 }
 
 const angleKey = (a: number) => (((Math.round(a * 100) / 100) % 360) + 360) % 360;
@@ -34,7 +36,7 @@ export function runs(m: Model, cabs: readonly Cabinet[]): Run[] {
   for (const c of cabs) byAngle.set(angleKey(c.angle), [...(byAngle.get(angleKey(c.angle)) ?? []), c]);
   return [...byAngle.values()].flatMap((list) => {
     const frame = cabinetFrame(m, list[0] as Cabinet);
-    const boxes = list.map((c) => boxIn(m, c, frame)).sort((a, b) => a.y0 - b.y0);
+    const boxes = list.map((c) => ({ ...boxIn(m, c, frame), ids: [c.id] })).sort((a, b) => a.y0 - b.y0);
     const out: Run[] = [];
     for (const k of boxes) {
       const last = out[out.length - 1];
@@ -45,6 +47,7 @@ export function runs(m: Model, cabs: readonly Cabinet[]): Run[] {
           x1: Math.max(last.x1, k.x1),
           y0: Math.min(last.y0, k.y0),
           y1: Math.max(last.y1, k.y1),
+          ids: [...last.ids, ...k.ids],
         };
       else out.push({ frame, ...k });
     }
@@ -77,8 +80,15 @@ export function freeEnd(r: Run, others: readonly Run[], at: number): boolean {
  * O kolik prodloužit konec řady v rohu (konec v pásu jiné řady), aby zadní přesah obešel roh bez zubu: až
  * k zadní hraně druhé řady včetně jejího přesahu vzadu (připomínka uživatele 2026-12-13). Bez přesahu vzadu 0.
  */
-export function cornerReach(r: Run, others: readonly Run[], at: number, dir: 1 | -1, back: number): number {
-  if (back <= 0) return 0;
+export function cornerReach(
+  r: Run,
+  others: readonly Run[],
+  at: number,
+  dir: 1 | -1,
+  back: number,
+  force = false,
+): number {
+  if (back <= 0 && !force) return 0;
   const p = toPlan(r.frame, at, r.y1);
   let reach = 0;
   for (const o of others) {

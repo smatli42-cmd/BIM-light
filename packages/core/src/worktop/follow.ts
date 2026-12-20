@@ -14,7 +14,9 @@ export function followWorktops(before: Model, m: Model, notes?: string[]): Model
       continue;
     }
     changed = true;
-    if (ids.length) out[w.id] = { ...w, cabinetIds: ids };
+    // Spoj u smazané skříňky zaniká s ní (E4f / 2).
+    const junctions = w.junctions?.filter((j) => m.cabinets[j.cabinetId]);
+    if (ids.length) out[w.id] = { ...w, cabinetIds: ids, ...(junctions && { junctions }) };
     else notes?.push(`Pracovní deska ${w.mark} zanikla – pod ní už není žádná skříňka.`);
   }
   return changed ? { ...m, worktops: out } : m;

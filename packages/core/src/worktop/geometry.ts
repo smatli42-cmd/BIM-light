@@ -9,7 +9,8 @@ import { intersectPolys, union, type PlanePolygon } from '../covering/polygon.ts
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { roundRing } from './corners.ts';
-import { runs, withOverhang } from './runs.ts';
+import { junctionRegions } from './junctions.ts';
+import { runs, withOverhang, type Run } from './runs.ts';
 import type { Worktop } from './types.ts';
 
 const BIG = 1e6;
@@ -106,8 +107,25 @@ function compute(m: Model, w: Worktop): WorktopGeometry | null {
     outline,
     z0,
     z1: z0 + w.thickness,
-    pieces: pieces(outline, axis, w.joints),
-    joints: jointLines(outline, axis, w.joints),
+    ...split(rs, outline, axis, w),
+  };
+}
+
+const parallel = (a: CabinetFrame, b: CabinetFrame) => Math.abs(a.ex.x * b.ey.x + a.ex.y * b.ey.y) < 1e-6;
+
+/**
+ * Kusy a spáry: bez spoje v rohu dělí desku jen spoje kolmo na osu. Se spojem (E4f / 2) je každá část mezi
+ * spoji rohu zvlášť; spoje po ose dělí jen části rovnoběžné s osou, ostatní jsou jeden kus (rozměr po své řadě).
+ */
+function split(rs: readonly Run[], outline: readonly PlanePolygon[], axis: CabinetFrame, w: Worktop) {
+  const parts = junctionRegions(rs, w);
+  if (!parts) return { pieces: pieces(outline, axis, w.joints), joints: jointLines(outline, axis, w.joints) };
+  const areas = parts.regions.map((g) => ({ ...g, area: intersectPolys(outline, g.area) }));
+  const along = (g: { frame: CabinetFrame }) => parallel(g.frame, axis);
+  const all = areas.flatMap((g) => (along(g) ? pieces(g.area, axis, w.joints) : pieces(g.area, g.frame, [])));
+  return {
+    pieces: all.map((pc, i) => ({ ...pc, index: i + 1 })),
+    joints: [...areas.filter(along).flatMap((g) => jointLines(g.area, axis, w.joints)), ...parts.seams],
   };
 }
 
