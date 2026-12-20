@@ -84,6 +84,8 @@ export const blockUpdate = defineCommand<{
     const b = blockOf2D(model, p.blockId);
     if (p.purpose && p.purpose !== b.purpose) notProfile(model, b, 'účel nejde změnit');
     if (p.units && p.units !== b.units) notProfile(model, b, 'kreslí se v mm modelu');
+    if (p.purpose && p.purpose !== b.purpose && symbolUses(model, b.id))
+      fail('invalid', `Značka „${b.name}“ je vložená – účel nejde změnit, dokud ji něco používá`);
     if (p.name !== undefined && p.name.trim() !== b.name)
       notProfile(model, b, 'přejmenuj profil (profile.update)');
     const name = p.name?.trim();
@@ -172,7 +174,8 @@ export const blockDelete = defineCommand<{ blockId: Id }>({
     const b = blockOf2D(model, p.blockId);
     notProfile(model, b, 'smaže se s profilem (profile.delete)');
     const uses = symbolUses(model, b.id);
-    if (uses) fail('invalid', `Značka „${b.name}“ je vložená ${uses}× – nejdřív smaž nebo rozlož její výskyty`);
+    if (uses)
+      fail('invalid', `Značka „${b.name}“ je vložená ${uses}× – nejdřív smaž nebo rozlož její výskyty`);
     return { model: removeBlock(model, b.id) };
   },
 });

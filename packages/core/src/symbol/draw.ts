@@ -70,9 +70,15 @@ export function symbolDrafts(m: Model, s: SymbolInstance, scale: number): DraftI
   return paperDrafts(m, 'block', b.id).map((d) => ({ ...d, shape: symbolShape(d.shape, f, k, s.mirror) }));
 }
 
-/** Obálka kusu v souřadnicích vlastníka (výběr, maska, dotaz symbol.list). */
-export function symbolBounds(m: Model, s: SymbolInstance, scale: number): { min: Vec2; max: Vec2 } | null {
-  const pts = symbolDrafts(m, s, scale).flatMap((d) =>
+type Box = { min: Vec2; max: Vec2 };
+/** Mezipaměť obálek: model je neměnný, obálka platí pro tentýž kus, kresby, bloky a měřítko (výběr při pohybu myši). */
+const BOXES = new WeakMap<
+  SymbolInstance,
+  { drafts: unknown; blocks: unknown; scale: number; box: Box | null }
+>();
+
+function boxOf(ds: readonly DraftItem[], s: SymbolInstance): Box | null {
+  const pts = ds.flatMap((d) =>
     d.shape.kind === 'text'
       ? [d.shape.at]
       : d.shape.kind === 'label'
@@ -80,6 +86,15 @@ export function symbolBounds(m: Model, s: SymbolInstance, scale: number): { min:
         : segmentsPoints(shapeSegments(d.shape)),
   );
   return boundsOf(pts.length ? pts : [s.at]);
+}
+
+/** Obálka kusu v souřadnicích vlastníka (výběr, maska, dotaz symbol.list). */
+export function symbolBounds(m: Model, s: SymbolInstance, scale: number): Box | null {
+  const hit = BOXES.get(s);
+  if (hit && hit.drafts === m.drafts && hit.blocks === m.blocks && hit.scale === scale) return hit.box;
+  const box = boxOf(symbolDrafts(m, s, scale), s);
+  BOXES.set(s, { drafts: m.drafts, blocks: m.blocks, scale, box });
+  return box;
 }
 
 /** Primitiva jednoho kusu s danou grafikou čar (pohled i list). */
@@ -93,7 +108,7 @@ export function drawSymbol(
 ): Primitive[] {
   const ds = symbolDrafts(m, s, scale);
   const out: Primitive[] = [];
-  const box = s.mask ? symbolBounds(m, s, scale) : null;
+  const box = s.mask ? boxOf(ds, s) : null;
   if (box)
     out.push({
       kind: 'fill',

@@ -107,6 +107,15 @@ export function checkAnnotations(r: Report): void {
     else r.ref(o, 'owner.titleBlockId', 'titleBlocks', req(w.titleBlockId));
     r.display(o, 'annotationLayerId', 'layers', req(d.annotationLayerId));
   });
+  // Značky 2D (Z1): blok, vlastník a skupina anotací.
+  each(r, 'symbols', (s, o) => {
+    r.ref(o, 'blockId', 'blocks', req(s.blockId));
+    const w = s.owner;
+    if (w.kind === 'storey') r.ref(o, 'owner.storeyId', 'storeys', req(w.storeyId));
+    else if (w.kind === 'section') r.ref(o, 'owner.sectionId', 'sections', req(w.sectionId));
+    else r.ref(o, 'owner.sheetId', 'sheets', req(w.sheetId));
+    r.display(o, 'annotationLayerId', 'layers', req(s.annotationLayerId));
+  });
   each(r, 'sheets', (s, o) => {
     if (!isBuiltinBlock(s.titleBlockId)) r.ref(o, 'titleBlockId', 'titleBlocks', s.titleBlockId);
   });

@@ -156,7 +156,7 @@ export const sheetMove = defineCommand<{ sheetId: string; folderId?: string | nu
 export const sheetDelete = defineCommand<{ sheetId: string }>({
   name: 'sheet.delete',
   label: 'Smazat výkres',
-  description: 'Smaže výkres i jeho texty a 2D kresbu; pohledy na něm zůstanou v projektu.',
+  description: 'Smaže výkres i jeho texty, 2D kresbu a značky; pohledy na něm zůstanou v projektu.',
   group: 'Výkresy',
   params: S.object({ sheetId: S.id }, ['sheetId']),
   run(model, p) {
@@ -165,7 +165,12 @@ export const sheetDelete = defineCommand<{ sheetId: string }>({
     const drafts = Object.fromEntries(
       Object.entries(model.drafts).filter(([, d]) => !(d.owner.kind === 'sheet' && d.owner.sheetId === s.id)),
     );
-    return { model: { ...model, sheets, drafts } };
+    const symbols = Object.fromEntries(
+      Object.entries(model.symbols).filter(
+        ([, x]) => !(x.owner.kind === 'sheet' && x.owner.sheetId === s.id),
+      ),
+    );
+    return { model: { ...model, sheets, drafts, symbols } };
   },
 });
 

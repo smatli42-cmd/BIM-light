@@ -126,6 +126,12 @@ export const sectionDelete = defineCommand<{ sectionId: Id }>({
             ([, d]) => d.owner.kind !== 'section' || d.owner.sectionId !== p.sectionId,
           ),
         ),
+        // Značky 2D řezu zanikají s ním (navrh-znacky-2d, vlastník řez).
+        symbols: Object.fromEntries(
+          Object.entries(m.symbols).filter(
+            ([, s]) => s.owner.kind !== 'section' || s.owner.sectionId !== p.sectionId,
+          ),
+        ),
       },
     };
   },
