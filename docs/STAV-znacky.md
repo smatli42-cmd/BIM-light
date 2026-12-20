@@ -31,3 +31,5 @@ přepínače, ukázka `?ukazka=znacky`, nápověda `docs/napoveda/anotace/znacky
     obrací jen `mirrorH`, svislé zůstává.
 15. Vybraná značka (a každá vybíratelná anotace z registru, i značka řezu) se kreslí barvou výběru a tlustší
     (`render/marks.ts`); hlídá obecný test `marks.test.ts` přes druhy z registru, ne jen přes značky.
+16. Nástroj Značka 2D je v paletě na konci skupiny Kreslit 2D (jen v hlavním okně), ne v Popisu: Popis má sudý počet
+    nástrojů a další by přidal řádek a sbalil paletu (v 1000 px by zmizela Čára). Kreslit 2D má lichý počet.

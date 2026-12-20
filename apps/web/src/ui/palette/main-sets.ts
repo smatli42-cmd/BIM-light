@@ -117,14 +117,16 @@ const DOC_GROUP: PalGroup = {
       t('compositionTag', 'Popis skladby', 'comp-tag'),
       t('draftLabel', 'Popiska', 'draft-label'),
       t('draftText', 'Text', 'draft-text'),
-      // Značky 2D Z1: za přepínačem `znacky` (návrh Značky 2D).
-      t('symbol', 'Značka 2D', 'item'),
     ]),
   ],
 };
 
 /** Půdorys, řez a 3D: Modelovat, Dokumentovat, Kreslit 2D. */
-export const MODEL_SET: PalSet = { select: SELECT, groups: [MODEL_GROUP, DOC_GROUP, DRAW] };
+// Značka 2D (Z1) je poslední nástroj Kreslit 2D v hlavním okně: skupina má 13 nástrojů, lichý počet nechává
+// ve dvousloupcové mřížce volné místo, takže paleta zůstává ve výškách makety a nic se nesbalí navíc.
+const DRAW_WITH_SYMBOL: PalGroup = { ...DRAW, tools: [...DRAW.tools, t('symbol', 'Značka 2D', 'item')] };
+
+export const MODEL_SET: PalSet = { select: SELECT, groups: [MODEL_GROUP, DOC_GROUP, DRAW_WITH_SYMBOL] };
 
 /** Výkres: Na výkres (pohled, výkaz, kóta, popis) a Kreslit 2D; palety uvnitř papíru zmizí. */
 export const SHEET_SET: PalSet = {
