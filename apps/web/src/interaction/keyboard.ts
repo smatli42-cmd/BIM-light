@@ -153,7 +153,7 @@ export function handleKey(s: Session, k: KeyInfo): boolean {
     zoomTo(s, false);
     return true;
   }
-  if (lower === 'z' && k.shift) return symbolKey(s);
+  if (lower === 'z' && k.shift && flag('znacky-menu')) return symbolKey(s);
   if (lower === 'z') {
     zoomTo(s, true);
     return true;
@@ -168,7 +168,6 @@ export function handleKey(s: Session, k: KeyInfo): boolean {
 
 /** Shift+Z (Z2, za přepínačem znacky-menu): nástroj Značka; je-li už zapnutý, otevře Knihovna › Značky 2D. */
 function symbolKey(s: Session): boolean {
-  if (!flag('znacky-menu')) return false;
   if (s.tool.id === 'symbol') openLibrary(s, 'symbols');
   else s.setTool('symbol');
   return true;

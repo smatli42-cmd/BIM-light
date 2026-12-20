@@ -57,6 +57,8 @@ export class SymbolTool implements Tool {
 
   down(p: PointerInfo) {
     if (p.button !== 0) return;
+    // Klik ve výkresu ruší nepuštěné tažení z okna Knihovna (puštěné mimo plátno).
+    if (libraryUi(this.s).drop) setLibraryUi(this.s, { drop: false });
     if (!this.block()) return this.s.toast('Projekt nemá žádný symbol', 'bad');
     if (!this.base) this.base = p.world;
     else this.place(this.angle(p.world));

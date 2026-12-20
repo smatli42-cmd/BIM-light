@@ -59,3 +59,11 @@ test(`${T}: ⋯ na levý klik nabídne Duplikovat; tažení dlaždice vloží zn
   await page.mouse.up();
   expect(await symbolCount(page)).toBe(before + 1);
 });
+
+test(`${T}: bez přepínače Shift+Z nemění nástroj (zůstává přiblížení)`, async ({ page }) => {
+  await page.goto('./?ukazka=znacky');
+  await page.waitForFunction(() => !!window.__bim);
+  await page.getByTestId('drawing-canvas').hover();
+  await page.keyboard.press('Shift+Z');
+  expect(await page.evaluate(() => window.__bim!.tool())).not.toBe('symbol');
+});
