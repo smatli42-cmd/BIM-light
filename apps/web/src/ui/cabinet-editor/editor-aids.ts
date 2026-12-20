@@ -1,14 +1,6 @@
-// Pomůcky velkého pohledu editoru skříně (standard-rucni-kresleni RK2): obrysy výřezů dílců v rovině výkresu,
-// náhled vkládaného výřezu, značka a popisek přichycení, vodítka a rozepsané číslo běžícího tahu.
-import {
-  aidCutouts,
-  boardPlaneMap,
-  boardPlaneView,
-  cutoutPolygon,
-  type Cabinet,
-  type EditorSnapHit,
-  type Model,
-} from '@bim-light/core';
+// Pomůcky velkého pohledu editoru skříně (standard-rucni-kresleni RK2): výřezy dílců kreslí jádro jako díry
+// v dílci (E4f / 1), tady jen náhled vkládaného výřezu, značka a popisek přichycení, vodítka a rozepsané číslo běžícího tahu.
+import type { Cabinet, EditorSnapHit } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { paintPlaneDrag } from '../../interaction/plane-drag-paint.ts';
 import { AUX, AUX_LIGHT, drawSnapMarker, seg } from '../../render/overlay.ts';
@@ -28,29 +20,6 @@ function ring(ctx: CanvasRenderingContext2D, v: Viewport, pts: readonly { x: num
   });
   ctx.closePath();
   ctx.stroke();
-}
-
-/** Ruční výřezy dílců v rovině výkresu (výřez doplňku kreslí doplněk sám, aidCutouts). */
-function paintCutouts(
-  ctx: CanvasRenderingContext2D,
-  v: Viewport,
-  m: Model,
-  c: Cabinet,
-  kind: EditorViewKind,
-) {
-  ctx.strokeStyle = AUX;
-  ctx.lineWidth = 1.25;
-  for (const b of c.boards) {
-    const cuts = aidCutouts(b);
-    if (boardPlaneView(b) !== kind || !cuts.length) continue;
-    const map = boardPlaneMap(m, c, b);
-    for (const cut of cuts)
-      ring(
-        ctx,
-        v,
-        cutoutPolygon(cut).map((p) => map.to(p)),
-      );
-  }
 }
 
 /**
@@ -81,7 +50,6 @@ export function paintEditorAids(
   ui: Ui,
 ) {
   ctx.save();
-  paintCutouts(ctx, v, s.model, c, kind);
   const g = ui.place ? placeGhost(s, c.id, kind, v, ui.place, ui.placeAlt) : null;
   if (g) {
     ctx.setLineDash([6, 3]);

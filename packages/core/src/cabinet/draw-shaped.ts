@@ -8,7 +8,9 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
-import { boardOutlinePolygon } from './board-outline.ts';
+import { boardOutlineHoles, boardOutlinePolygon } from './board-outline.ts';
+import { cutoutHoles } from '../cutout/outline.ts';
+import { difference } from '../covering/polygon.ts';
 import { boardBox, boxOutline, toPlan, type CabinetFrame } from './frame.ts';
 import { partSegments } from './profile-part-solids.ts';
 import { convexHull } from './sheet-hull.ts';
@@ -18,6 +20,21 @@ import type { Board, Cabinet } from './types.ts';
 export function boardPlanRing(f: CabinetFrame, b: Board): Vec2[] {
   if (b.orientation !== 'flat' || !b.outline) return boxOutline(f, boardBox(b));
   return boardOutlinePolygon(b).map((p) => toPlan(f, b.x + p.x, b.y + p.y));
+}
+
+/**
+ * Obrysy dílce v půdorysu včetně děr (E4f / 1): vodorovný dílec s výřezy nebo otvory obrysu se kreslí jako
+ * obrys bez materiálu – vnější obrysy a obrysy děr (výřez u hrany je zářez ve vnějším obrysu).
+ */
+export function boardPlanRings(f: CabinetFrame, b: Board): Vec2[][] {
+  const holes = b.orientation === 'flat' ? boardOutlineHoles(b) : [];
+  const cuts = b.orientation === 'flat' ? cutoutHoles(b.cutouts) : [];
+  if (!holes.length && !cuts.length) return [boardPlanRing(f, b)];
+  const at = (p: Vec2) => toPlan(f, b.x + p.x, b.y + p.y);
+  return difference([{ outer: boardOutlinePolygon(b), holes }], cuts).flatMap((pl) => [
+    pl.outer.map(at),
+    ...pl.holes.map((h) => h.map(at)),
+  ]);
 }
 
 /** Profilové dílce v půdorysu: obal úseku shora. */

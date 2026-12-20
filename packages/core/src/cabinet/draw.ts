@@ -13,7 +13,7 @@ import { mul, type Vec2 } from '../geometry/index.ts';
 import { swingMark } from '../geometry/swing.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
 import type { CoverPiece } from './cover.ts';
-import { boardPlanRing } from './draw-shaped.ts';
+import { boardPlanRings } from './draw-shaped.ts';
 import { boardBox, boxOutline, cabinetBox, toPlan, type CabinetFrame, type LocalBox } from './frame.ts';
 import type { Board, Cabinet } from './types.ts';
 
@@ -82,13 +82,14 @@ export function drawCabinetPlan(
   for (const b of c.boards) {
     const st = hiddenFromAbove(c.boards, b) ? hidden : seen;
     if (st)
-      out.push({
-        kind: 'line',
-        points: boardPlanRing(f, b),
-        closed: true,
-        stroke: st,
-        source: { elementId: c.id, role: `dílec ${b.id}` },
-      });
+      for (const points of boardPlanRings(f, b))
+        out.push({
+          kind: 'line',
+          points,
+          closed: true,
+          stroke: st,
+          source: { elementId: c.id, role: `dílec ${b.id}` },
+        });
   }
   if (seen)
     cover.forEach((p, i) =>
