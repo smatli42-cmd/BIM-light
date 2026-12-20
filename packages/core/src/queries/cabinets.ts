@@ -131,7 +131,7 @@ export const cabinetDrawingQuery = defineQuery<{ cabinetId: string }, unknown>({
   label: 'Výkres atypu skříně',
   description:
     'Pohledy výkresu atypu (cabinet.createDrawingViews): půdorys (planViewId), pohled A (frontId), řez B ' +
-    '(sectionId), legenda (legendId, výkaz – schedule.table), řetězové kóty pohledů (chains) a ustálené ' +
+    '(sectionId; sectionAt = poloha od levého konce, null = střed), další řezy sections [{id, name, mark, at}], legenda (legendId, výkaz – schedule.table), řetězové kóty pohledů (chains) a ustálené ' +
     'poznámky (notes). Chybějící pohled = null.',
   group: 'Nábytek',
   params: S.object({ cabinetId: S.id }, ['cabinetId']),
@@ -150,6 +150,11 @@ export const cabinetDrawingQuery = defineQuery<{ cabinetId: string }, unknown>({
       planViewId: ok(r.planViewId, m.views),
       front: sec(r.frontId),
       section: sec(r.sectionId),
+      sectionAt: r.sectionAt ?? null,
+      sections: (r.sections ?? []).flatMap((x) => {
+        const s = sec(x.id);
+        return s ? [{ ...s, at: x.at }] : [];
+      }),
       legendId: ok(r.legendId, m.schedules),
       notes: ATYP_NOTES,
     };

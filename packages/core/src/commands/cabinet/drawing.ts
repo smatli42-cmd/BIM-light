@@ -8,6 +8,7 @@ import {
   atypSectionShape,
   atypSilhouette,
 } from '../../cabinet/atyp.ts';
+import { cabinetBox } from '../../cabinet/frame.ts';
 import type { Cabinet, CabinetDrawingRefs } from '../../cabinet/types.ts';
 import { DRAFT_DEFAULTS } from '../../drafting/types.ts';
 import type { Id, IdGenerator } from '../../ids/index.ts';
@@ -50,13 +51,14 @@ function planView(m: Model, k: Ctx): { m: Model; id: Id } {
   return { m: putView(m, view), id: view.id };
 }
 
-function section(m: Model, k: Ctx, front: boolean): { m: Model; id: Id } {
-  const shape = front ? atypFrontShape(m, k.c) : atypSectionShape(m, k.c);
+function section(m: Model, k: Ctx, front: boolean, at?: number, extra = false): { m: Model; id: Id } {
+  const shape = front ? atypFrontShape(m, k.c) : atypSectionShape(m, k.c, at);
   const id = k.newId();
   // Pohled A je řez s rovinou před čelem (pohledy budovy značku v půdorysu nemají; vzor 3a má u A šipku).
   // Vzor má A / B; je-li písmeno už obsazené (jiná skříň, řez budovy), další volné – značky se neopakují.
+  // Další řezy (PK2-5) berou první volné písmeno.
   const want = front ? 'A' : 'B';
-  const taken = Object.values(m.sections).some((x) => x.kind === 'section' && x.mark === want);
+  const taken = extra || Object.values(m.sections).some((x) => x.kind === 'section' && x.mark === want);
   const raw = newSection(m, id, 'section', { ...shape, scale: ATYP_SCALE, ...(taken ? {} : { mark: want }) });
   const s: Section = { ...raw, name: `${label(k.c)} – ${front ? 'pohled' : 'řez'} ${raw.mark}` };
   k.created.push(id);
@@ -91,17 +93,66 @@ function legend(m: Model, k: Ctx): { m: Model; id: Id } {
   return { m: { ...m, schedules: { ...m.schedules, [def.id]: def } }, id: def.id };
 }
 
-export const cabinetCreateDrawingViews = defineCommand<{ cabinetId: Id }>({
+/** Přesune existující řez B na polohu at (od levého konce atypu); značka, název a vlastnosti zůstanou. */
+function movedSection(m: Model, c: Cabinet, id: Id, at: number): Model {
+  const old = m.sections[id] as Section;
+  const fresh = newSection(m, id, 'section', { ...atypSectionShape(m, c, at), mark: old.mark });
+  return putSection(m, { ...old, points: fresh.points, depth: fresh.depth, range: fresh.range });
+}
+
+interface DrawingIn {
+  cabinetId: Id;
+  sectionAt?: number;
+  sections?: number[];
+}
+
+/** Poloha řezu musí ležet uvnitř šířky atypu. */
+function checkAt(c: Cabinet, at: number | undefined): void {
+  const w = cabinetBox(c).dx;
+  if (at !== undefined && (at <= 0 || at >= w))
+    fail('invalid', `Řez ${at} mm leží mimo atyp (šířka ${Math.round(w)} mm)`);
+}
+
+/** Další řezy na polohách, které ještě nemají řez (C, D …); smazané řezy se z odkazů vypustí. */
+function extraSections(m: Model, k: Ctx, refs: CabinetDrawingRefs, want: readonly number[]) {
+  const kept = (refs.sections ?? []).filter((x) => !!m.sections[x.id]);
+  let out = m;
+  const list = [...kept];
+  for (const at of want) {
+    if (list.some((x) => Math.abs(x.at - at) < 0.5)) continue;
+    const s = section(out, k, false, at, true);
+    out = s.m;
+    list.push({ id: s.id, at });
+  }
+  return { m: out, sections: list };
+}
+
+export const cabinetCreateDrawingViews = defineCommand<DrawingIn>({
   name: 'cabinet.createDrawingViews',
   label: 'Výkres atypu',
   description:
     'Pohledy výkresu atypu skříně: půdorys oříznutý kolem skříně (okraj 600 mm), pohled A na čelo se siluetou ' +
     'člověka a svislý řez B středem skříně (okolí z modelu), legenda dílců jen této skříně; 1 : 25, složka ' +
-    'Atypy. Existující pohledy nezdvojí (chybějící doplní). Seznam: dotaz cabinet.drawing.',
+    'Atypy. Existující pohledy nezdvojí (chybějící doplní). sectionAt = poloha řezu B od levého konce atypu ' +
+    '(mm; existující řez B se přesune), sections = polohy dalších řezů C, D … (např. přes zúžení pultu nebo ' +
+    'přes konzolu). Seznam: dotaz cabinet.drawing.',
   group: GROUP,
-  params: S.object({ cabinetId: S.id }, ['cabinetId']),
-  run(model, { cabinetId }, ctx) {
+  params: S.object(
+    {
+      cabinetId: S.id,
+      sectionAt: S.number('poloha řezu B od levého konce atypu (mm), výchozí střed šířky'),
+      sections: {
+        type: 'array',
+        items: { type: 'number' },
+        maxItems: 8,
+        description: 'polohy dalších řezů od levého konce atypu (mm)',
+      },
+    },
+    ['cabinetId'],
+  ),
+  run(model, { cabinetId, sectionAt, sections }, ctx) {
     const c = cabinetOf(model, cabinetId);
+    for (const at of [sectionAt, ...(sections ?? [])]) checkAt(c, at);
     const k: Ctx = { c, newId: ctx.newId, created: [] };
     const r = c.drawing ?? {};
     let m = model;
@@ -115,16 +166,32 @@ export const cabinetCreateDrawingViews = defineCommand<{ cabinetId: Id }>({
     for (const front of [true, false]) {
       const key = front ? 'frontId' : 'sectionId';
       if (has(r[key], m.sections)) continue;
-      const s = section(m, k, front);
+      const s = section(m, k, front, front ? undefined : (sectionAt ?? r.sectionAt));
       m = s.m;
       refs[key] = s.id;
+    }
+    let moved = false;
+    if (
+      sectionAt !== undefined &&
+      refs.sectionId &&
+      sectionAt !== r.sectionAt &&
+      !k.created.includes(refs.sectionId)
+    ) {
+      m = movedSection(m, c, refs.sectionId, sectionAt);
+      moved = true;
+    }
+    if (sectionAt !== undefined) refs.sectionAt = sectionAt;
+    if (sections?.length) {
+      const x = extraSections(m, k, refs, sections);
+      m = x.m;
+      refs.sections = x.sections;
     }
     if (!has(r.legendId, m.schedules)) {
       const l = legend(m, k);
       m = l.m;
       refs.legendId = l.id;
     }
-    if (!k.created.length) return { model };
+    if (!k.created.length && !moved) return { model };
     return { model: putCabinet(m, { ...cabinetOf(m, cabinetId), drawing: refs }), created: k.created };
   },
 });

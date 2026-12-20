@@ -96,14 +96,15 @@ export function atypFrontShape(m: Model, c: Cabinet): AtypShape {
 }
 
 /** Řez B: svisle středem šířky skříně, díváme se doprava (na pravou polovinu skříně). */
-export function atypSectionShape(m: Model, c: Cabinet): AtypShape {
+export function atypSectionShape(m: Model, c: Cabinet, at?: number): AtypShape {
   const f = cabinetFrame(m, c);
   const k = cabinetBox(c);
-  const x = k.x + k.dx / 2;
+  // at = poloha řezu od levého konce atypu (fronta-nalezu-2 PK2-5); chybí = střed šířky.
+  const x = k.x + (at ?? k.dx / 2);
   return {
     start: toPlan(f, x, k.y + k.dy + ATYP_MARGIN),
     end: toPlan(f, x, k.y - ATYP_MARGIN),
-    depth: k.dx / 2 + 300,
+    depth: x - k.x + 300,
     direction: 'left',
     range: rangeOf(m, c),
   };
