@@ -3,6 +3,7 @@ import { withWorktops } from '../worktop/project.ts';
 import { withItems } from '../item/project.ts';
 import { withCabinets } from '../cabinet/project.ts';
 import type { DisplaySettings } from '../style/types.ts';
+import { DEV_STEPS } from './migrations-dev.ts';
 import { withFurnitureDisplayV97 } from './furniture-v97.ts';
 import { withFinishLayer } from '../style/presets/finish-layer.ts';
 import { view3dJointStates, withJointLayers } from '../style/presets/joint-layers.ts';
@@ -306,79 +307,7 @@ const STEPS: Migrations = {
   // 109 → 110 (vývojová fáze, bez převodu): atyp A2 – šatní tyče `CabinetSpace.rails` místo `rail` (stará
   // tyč se ztratí) a nezávislá čela `Cabinet.fronts`; obojí volitelné.
   109: (data) => data,
-  // 110 → 111 (vývojová fáze, bez převodu): Editor 2D ED2 – bloky `blocks` (prázdné), vlastník kresby `block`,
-  // `DraftItem.pen` smí být null (Podle stylu) a volitelná `role`.
-  110: (data) => ({ ...data, blocks: data['blocks'] ?? {} }),
-  // 111 → 112 (vývojová fáze, bez převodu): Editor 2D ED2b – vlastnosti čáry hladiny `Layer.line`
-  // (volitelné) a „Dle hladiny“ u kresby: `DraftItem.lineType` smí být null, pen / color null = Dle hladiny.
-  111: (data) => data,
-  // 112 → 113 (vývojová fáze, bez převodu): Editor 2D ED3/ED4 – kóta 2D jako druh kresby
-  // (`DraftShape.kind: 'dim'` s body a volitelnými vazbami `refs`); vše nové.
-  112: (data) => data,
-  // 113 → 114 (vývojová fáze, bez převodu): Editor 2D ED5 – knihovna profilů `profiles` (prázdná, kreslený profil
-  // = blok účelu Profil) a vlastní profil šatní tyče `SpaceRail.profile` (volitelný).
-  113: (data) => ({ ...data, profiles: data['profiles'] ?? {} }),
-  // 114 → 115 (vývojová fáze, bez převodu): kóta 2D druhu `linear` (vodorovná / svislá podle polohy, standard
-  // ručního kreslení 2.20); zarovnaná kóta smí být navázaná na úseky čar (`refs` s `edge`).
-  114: (data) => data,
-  // 115 → 116 (vývojová fáze, bez převodu): atyp A3b – obrys dílce `Board.outline` a blok jeho kresby
-  // `Board.outlineBlockId`, profily hran `Board.edgeProfiles`, profilové dílce `Cabinet.profileParts`,
-  // dráha s oblouky `arcs`, `closed`, `plane`, `pathBlockId`; účely bloku `boardOutline`, `profilePath`; vše
-  // volitelné.
-  115: (data) => data,
-  // 116 → 117 (vývojová fáze, bez převodu): atyp A3d – ohýbané desky `Cabinet.bentBoards` a lamelové obklady
-  // `Cabinet.slatClads` (dráha podle obrysu `follow`); vše volitelné.
-  116: (data) => data,
-  // 117 → 118 (vývojová fáze, bez převodu – jen verze nastavení zobrazení 16): NZ3 – položky oken a dveří
-  // zvlášť (`window.*` / `door.*`); úpravy `window.planSwing`, `doorLabel`, `doorTag` přestanou působit.
-  117: (data) => {
-    const display = data['display'] as DisplaySettings | undefined;
-    return display ? { ...data, display: { ...display, schemaVersion: 16 } } : data;
-  },
-  // 118 → 119 (vývojová fáze, bez převodu): plochá střecha P4 – `WallLayer.variable` je 'slope' | 'level'
-  // (spádová / vyrovnávací vrstva) místo ano/ne; deska má volitelný kačírkový pás `Slab.edgeStrip`.
-  118: (data) => data,
-  // 119 → 120: atyp A3c – styly čel `frontStyles` (prázdné) a volitelné `styleId` pole čela.
-  119: (data) => ({ ...data, frontStyles: data['frontStyles'] ?? {} }),
-  // 120 → 121 (vývojová fáze, bez převodu): střechy P3 – volitelné `RoofType.edgeProfiles` (prkno, žlab).
-  120: (data) => data,
-  // 121 → 122 (vývojová fáze, bez převodu): nábytek – volitelné `CabinetSpace.pullOuts` (výsuvné police).
-  121: (data) => data,
-  // 122 → 123 (vývojová fáze, bez převodu): stoly na míru A4 – volitelné `Cabinet.kind / table / accessories`.
-  122: (data) => data,
-  // 123 → 124 (vývojová fáze, bez převodu): posuvné dveře skříně – volitelné `Cabinet.sliding`.
-  123: (data) => data,
-  // 124 → 125 (vývojová fáze, bez převodu): jednotný předmět J1 – `Item.mount` místo `Item.host`.
-  124: (data) => data,
-  // 125 → 126 (vývojová fáze, bez převodu): zaoblené rohy pracovní desky – volitelné `Worktop.corners`.
-  125: (data) => data,
-  // 126 → 127 (vývojová fáze, bez převodu): jednotný předmět J2, J3 – díl výřez `ItemShape.cuts`, zrušen
-  // `ItemType.cutout`; P2b PS2 + J6 – `source.custom`, `Item.stale`. Jediné doplnění: prázdné `itemTemplates`
-  // (obecný kód prochází všechny sbírky modelu – starý soubor bez ní by spadl).
-  126: (data) => ({ ...data, itemTemplates: data['itemTemplates'] ?? {} }),
-  // 127 → 128 (vývojová fáze, bez převodu): sestavy nábytku A5 – prázdné `furnitureAssemblies`, volitelné
-  // `Worktop.assemblyId / role` (horní krycí deska sestavy).
-  127: (data) => ({ ...data, furnitureAssemblies: data['furnitureAssemblies'] ?? {} }),
-  // 128 → 129 (vývojová fáze, bez převodu): P2b PS3 – tvary dílů šablony (válec, vytažený obrys, profil po
-  // dráze), výřez `ItemCut.shape: 'polygon'`, `ItemBox.pieces`.
-  128: (data) => data,
-  // 129 → 130 (vývojová fáze, bez převodu): společné díly sestavy A5c – volitelné `Cabinet.shared`,
-  // `Cabinet.plinthShared`; zrušeny `Worktop.assemblyId / role`.
-  129: (data) => data,
-  // 130 → 131 (vývojová fáze, bez převodu): J5 úchytky z modelu – pravidlo úchytky čel `{typeId?, …}` místo
-  // `{kind, length}`; staré úchytky se nepřevádějí (zůstanou bez typu = tlačný otvírač).
-  130: (data) => data,
-  // 131 → 132 (vývojová fáze, bez převodu): KOV vlastní madla – uložení šablony `front` (úchytka čela),
-  // pravidlo úchytky čel přijímá typ vlastní šablony.
-  131: (data) => data,
-  // 132 → 133 (vývojová fáze, bez převodu): úrovně podlaží jako modré značky okna – konce čar úrovní u pohledu
-  // `Section.storeyLevelExtents` (nepovinné, chybí = výchozí konce).
-  132: (data) => data,
-  // 133 → 134 (vývojová fáze, bez převodu): funkce předmětu jako data (J4) – `ItemType.function` místo `kind`,
-  // `ItemType.ifcClass?` a `electroTypeId?`, kus IFC třídu nenese. Starší typy bez funkce = nábytek.
-  133: (data) => data,
-  // 134 → 135 (bez převodu): `drawerHeights`, kolečka / nožky, konec follow uvnitř hrany, řezy výkresu atypu.
-  134: (data) => data,
+  ...DEV_STEPS,
 };
 
 /**
