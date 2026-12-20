@@ -40,7 +40,11 @@ export function houseDrafts(c: SampleContext, W: number) {
     category: 'sc-vegetation',
     direction: 'top',
   });
-  c.run('draft.create', { blockId: strom, shape: { kind: 'circle', center: vec(0, 0), radius: 550 }, pen: 1 });
+  c.run('draft.create', {
+    blockId: strom,
+    shape: { kind: 'circle', center: vec(0, 0), radius: 550 },
+    pen: 1,
+  });
   c.run('symbol.place', { ...st, blockId: strom, at: vec(4600, -1700) });
   // Osa vstupu (čerchovaná) přes celou šířku domu.
   c.run('draft.create', {

@@ -10,7 +10,8 @@ import { defineQuery } from './types.ts';
 function ownerScale(m: Model, s: SymbolInstance): number {
   const o = s.owner;
   if (o.kind === 'section') return viewScale(m.sections[o.sectionId] ?? {});
-  if (o.kind === 'storey') return viewScale(Object.values(m.views).find((v) => v.storeyId === o.storeyId) ?? {});
+  if (o.kind === 'storey')
+    return viewScale(Object.values(m.views).find((v) => v.storeyId === o.storeyId) ?? {});
   return 1;
 }
 

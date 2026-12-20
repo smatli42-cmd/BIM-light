@@ -42,7 +42,11 @@ export function shapedSymbol(s: SymbolInstance, t: Similarity): SymbolInstance {
 export const symbolMover: Mover = {
   key: 'symbolIds',
   label: 'Značka 2D',
-  move: (model, ids, v) => put(model, ids.map((id) => moved(model, unlocked(symbolOf(model, id)), v))),
+  move: (model, ids, v) =>
+    put(
+      model,
+      ids.map((id) => moved(model, unlocked(symbolOf(model, id)), v)),
+    ),
   copy(model, ids, vs, ctx, maps) {
     const copies = vs.flatMap((v, i) =>
       ids.map((id) => {

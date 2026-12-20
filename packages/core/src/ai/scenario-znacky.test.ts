@@ -16,7 +16,10 @@ describe('AI scénář: značky 2D (navrh-znacky-2d / Z1 8)', () => {
   it('navrh-znacky-2d / Z1 8: symbol.place, update, replace, copyTo, explode a symbol.list', () => {
     const c = start();
     const [sever] = c.ai.call<string[]>('block.create', { name: 'Sever', purpose: 'symbol', units: 'paper' });
-    c.ai.call('draft.create', { blockId: sever, shape: { kind: 'line', a: { x: 0, y: 0 }, b: { x: 0, y: 20 } } });
+    c.ai.call('draft.create', {
+      blockId: sever,
+      shape: { kind: 'line', a: { x: 0, y: 0 }, b: { x: 0, y: 20 } },
+    });
     const [strom] = c.ai.call<string[]>('block.create', {
       name: 'Strom – shora',
       purpose: 'symbol',
@@ -24,11 +27,20 @@ describe('AI scénář: značky 2D (navrh-znacky-2d / Z1 8)', () => {
       category: 'sc-vegetation',
       direction: 'top',
     });
-    c.ai.call('draft.create', { blockId: strom, shape: { kind: 'circle', center: { x: 0, y: 0 }, radius: 2000 } });
-    const blocks = c.ai.call<{ blocks: { id: string; category?: string; uses?: number }[] }>('block.list').blocks;
+    c.ai.call('draft.create', {
+      blockId: strom,
+      shape: { kind: 'circle', center: { x: 0, y: 0 }, radius: 2000 },
+    });
+    const blocks = c.ai.call<{ blocks: { id: string; category?: string; uses?: number }[] }>(
+      'block.list',
+    ).blocks;
     expect(blocks.find((b) => b.id === strom)?.category).toBe('sc-vegetation');
 
-    const [id] = c.ai.call<string[]>('symbol.place', { storeyId: c.storeyId, blockId: sever, at: { x: 1000, y: 0 } });
+    const [id] = c.ai.call<string[]>('symbol.place', {
+      storeyId: c.storeyId,
+      blockId: sever,
+      at: { x: 1000, y: 0 },
+    });
     const list = () => c.ai.call<{ symbols: Row[] }>('symbol.list', { storeyId: c.storeyId }).symbols;
     expect(list()).toHaveLength(1);
     expect(must(list()[0]).name).toBe('Sever');
@@ -39,7 +51,10 @@ describe('AI scénář: značky 2D (navrh-znacky-2d / Z1 8)', () => {
     expect(must(list()[0]).category).toBe('sc-vegetation');
     expect(c.ai.raw('block.delete', { blockId: strom }).ok).toBe(false);
 
-    const [sec] = c.ai.call<string[]>('section.create', { start: { x: -5000, y: 0 }, end: { x: 5000, y: 0 } });
+    const [sec] = c.ai.call<string[]>('section.create', {
+      start: { x: -5000, y: 0 },
+      end: { x: 5000, y: 0 },
+    });
     c.ai.call('symbol.copyTo', { ids: [id], owners: [{ sectionId: sec }] });
     expect(c.ai.call<{ symbols: Row[] }>('symbol.list', { sectionId: sec }).symbols).toHaveLength(1);
 

@@ -51,7 +51,8 @@ const FOUND: Record<DeleteKey, (m: Model, id: Id) => unknown> = {
 };
 
 /** Druhy bez vlastních vazeb při mazání: záznam se jen vypustí ze své části modelu. */
-type PlainPart = 'symbols' | 'stairs' | 'railings' | 'cabinets' | 'items' | 'worktops' | 'electroElements' | 'sections';
+type PlainPart =
+  'symbols' | 'stairs' | 'railings' | 'cabinets' | 'items' | 'worktops' | 'electroElements' | 'sections';
 const PLAIN: readonly (readonly [PlainPart, DeleteKey])[] = [
   ['stairs', 'stairIds'],
   ['railings', 'railingIds'],

@@ -137,7 +137,10 @@ export const BOX_PICKERS: Readonly<Record<SelectionKey, BoxPicker>> = {
   // Značka 2D: obálka kresby kusu, jen značky půdorysu tohoto podlaží.
   symbolIds: (c) =>
     pickKind(c, 'symbol', (s) => {
-      const b = s.owner.kind === 'storey' && s.owner.storeyId === c.view.storeyId && symbolBounds(c.model, s, viewScale(c.view));
+      const b =
+        s.owner.kind === 'storey' &&
+        s.owner.storeyId === c.view.storeyId &&
+        symbolBounds(c.model, s, viewScale(c.view));
       return b ? [[b.min, { x: b.max.x, y: b.min.y }, b.max, { x: b.min.x, y: b.max.y }]] : [[]];
     }),
 };

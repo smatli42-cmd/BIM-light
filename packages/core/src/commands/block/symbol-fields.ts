@@ -8,7 +8,10 @@ import { S, type JsonSchema } from '../schema.ts';
 import { fail } from '../types.ts';
 
 export const CATEGORY: JsonSchema = { ...S.id, description: 'kategorie značek (model.symbolCategories)' };
-export const DIRECTION: JsonSchema = S.enumOf(SYMBOL_DIRECTIONS, 'směr kresby značky: top = shora, elevation = pohled');
+export const DIRECTION: JsonSchema = S.enumOf(
+  SYMBOL_DIRECTIONS,
+  'směr kresby značky: top = shora, elevation = pohled',
+);
 
 /**
  * Kategorie a směr pro blok `b` (už s novým účelem a jednotkami). Značka má kategorii vždy (výchozí Vlastní

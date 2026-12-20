@@ -17,9 +17,15 @@ import {
 
 const IDS: JsonSchema = { type: 'array', items: S.id, description: 'id značek' };
 const ANGLE = S.number('natočení (°, proti směru hodin)');
-const MIRROR: JsonSchema = { type: 'boolean', description: 'zrcadlit podle svislé osy bloku (před natočením)' };
+const MIRROR: JsonSchema = {
+  type: 'boolean',
+  description: 'zrcadlit podle svislé osy bloku (před natočením)',
+};
 const SCALE = S.number('poměr kusu (1 = jak je blok nakreslen)', { exclusiveMinimum: 0 });
-const MASK: JsonSchema = { type: 'boolean', description: 'maskovací plocha: zakryje model pod značkou, ne anotace' };
+const MASK: JsonSchema = {
+  type: 'boolean',
+  description: 'maskovací plocha: zakryje model pod značkou, ne anotace',
+};
 
 const ids = (p: { ids: Id[] }): Id[] => (p.ids.length ? p.ids : fail('invalid', 'Nic není vybráno'));
 
@@ -91,7 +97,15 @@ export const symbolUpdate = defineCommand<{
     'Kresbu značky mění Editor 2D (blok) – pro všechny výskyty.',
   group: 'Anotace',
   params: S.object(
-    { ids: IDS, angleDeg: ANGLE, mirror: MIRROR, scale: SCALE, annotationLayerId: S.id, mask: MASK, locked: { type: 'boolean' } },
+    {
+      ids: IDS,
+      angleDeg: ANGLE,
+      mirror: MIRROR,
+      scale: SCALE,
+      annotationLayerId: S.id,
+      mask: MASK,
+      locked: { type: 'boolean' },
+    },
     ['ids'],
   ),
   run(model, p) {
@@ -111,21 +125,32 @@ export const symbolUpdate = defineCommand<{
     const onlyUnlock = Object.keys(change).every((k) => k === 'locked');
     if (!onlyUnlock && list.some((s) => s.locked && p.locked !== false))
       fail('lock-violation', 'Značka je zamčená');
-    return { model: putSymbols(model, list.map((s) => ({ ...s, ...change }))) };
+    return {
+      model: putSymbols(
+        model,
+        list.map((s) => ({ ...s, ...change })),
+      ),
+    };
   },
 });
 
 export const symbolReplace = defineCommand<{ ids: Id[]; blockId: Id }>({
   name: 'symbol.replace',
   label: 'Nahradit značku',
-  description: 'Nahradí vložené značky jinou značkou (blokem); poloha, natočení, poměr a skupina anotací zůstanou.',
+  description:
+    'Nahradí vložené značky jinou značkou (blokem); poloha, natočení, poměr a skupina anotací zůstanou.',
   group: 'Anotace',
   params: S.object({ ids: IDS, blockId: S.id }, ['ids', 'blockId']),
   run(model, p) {
     const b = symbolBlock(model, p.blockId);
     const list = ids(p).map((id) => symbolOf(model, id));
     if (list.some((s) => s.locked)) fail('lock-violation', 'Značka je zamčená');
-    return { model: putSymbols(model, list.map((s) => ({ ...s, blockId: b.id }))) };
+    return {
+      model: putSymbols(
+        model,
+        list.map((s) => ({ ...s, blockId: b.id })),
+      ),
+    };
   },
 });
 

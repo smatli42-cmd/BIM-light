@@ -54,7 +54,11 @@ export const blockList = defineQuery<Record<string, never>, unknown>({
       purpose: b.purpose,
       units: b.units,
       base: b.base,
-      ...(b.purpose === 'symbol' && { category: b.category, direction: b.direction, uses: symbolUses(m, b.id) }),
+      ...(b.purpose === 'symbol' && {
+        category: b.category,
+        direction: b.direction,
+        uses: symbolUses(m, b.id),
+      }),
       items: paperDrafts(m, 'block', b.id).length,
       bounds: blockBounds(m, b),
       ...(b.purpose === 'profile' && { profileId: profileOfBlock(m, b.id)?.id }),

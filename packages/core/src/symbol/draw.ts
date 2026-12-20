@@ -21,15 +21,14 @@ import { annotationState } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
 import type { GraphicView } from '../view/types.ts';
 import { boundsOf, symbolFactor, symbolPointMap, symbolShape } from './geometry.ts';
-import type { SymbolInstance, SymbolOwner } from './types.ts';
+import { MASK_COLOR, type SymbolInstance, type SymbolOwner } from './types.ts';
 
 export const SYMBOL_CATEGORY = 'symbol' as const;
 export const SYMBOL_SUBJECT = { kind: 'symbol', category: SYMBOL_CATEGORY } as const;
 
 /** Role výplně masky: plátno ji kreslí až po všem, co je v kresbě před ní (i po čarách). */
 export const SYMBOL_MASK_ROLE = 'maska značky';
-/** Barva masky = barva papíru (Archicad Zakrýt pozadí, Revit Masking Region). */
-export const MASK_COLOR = '#ffffff';
+export { MASK_COLOR };
 
 const sameOwner = (a: SymbolOwner, b: SymbolOwner): boolean =>
   a.kind === b.kind && JSON.stringify(a) === JSON.stringify(b);

@@ -23,7 +23,8 @@ export interface SymbolOwnerParams {
 /** Vlastník značky (právě jedno z podlaží / řez / výkres); neexistující vlastník = chyba příkazu. */
 export function symbolOwner(m: Model, p: SymbolOwnerParams): SymbolOwner {
   const given = [p.storeyId, p.sectionId, p.sheetId].filter(Boolean).length;
-  if (given !== 1) fail('invalid-params', 'Zadej právě jedno z storeyId (půdorys), sectionId (řez), sheetId (výkres)');
+  if (given !== 1)
+    fail('invalid-params', 'Zadej právě jedno z storeyId (půdorys), sectionId (řez), sheetId (výkres)');
   if (p.storeyId) {
     if (!m.storeys[p.storeyId]) fail('not-found', `Podlaží ${p.storeyId} neexistuje`);
     return { kind: 'storey', storeyId: p.storeyId };
@@ -56,7 +57,9 @@ export function symbolLayer(m: Model, b: Block2D, owner: SymbolOwner, given?: Id
     return given;
   }
   if (b.category && STAFFAGE_CATEGORIES.includes(b.category)) {
-    const l = Object.values(m.display.layers).find((x) => x.kind === 'annotation' && x.name === STAFFAGE_LAYER);
+    const l = Object.values(m.display.layers).find(
+      (x) => x.kind === 'annotation' && x.name === STAFFAGE_LAYER,
+    );
     if (l) return l.id;
   }
   return draftLayer(m, owner);

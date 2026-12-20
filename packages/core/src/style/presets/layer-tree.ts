@@ -102,7 +102,9 @@ const v98Node = (p: TreeNodePreset): TreeNodePreset =>
   p.key === 'ann' && p.match?.kinds
     ? { ...p, match: { ...p.match, kinds: p.match.kinds.filter((k) => !AFTER_V98.includes(k)) } }
     : p;
-export const TREE_PRESETS_V98: readonly TreeNodePreset[] = ALL_PRESETS.filter((p) => !isHatchNode(p)).map(v98Node);
+export const TREE_PRESETS_V98: readonly TreeNodePreset[] = ALL_PRESETS.filter((p) => !isHatchNode(p)).map(
+  v98Node,
+);
 /** Uzly Šraf (H1c) – doplní je krok 100 → 101. */
 export const HATCH_TREE_PRESETS: readonly TreeNodePreset[] = ALL_PRESETS.filter(isHatchNode);
 

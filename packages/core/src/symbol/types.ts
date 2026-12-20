@@ -66,3 +66,6 @@ export const customCategory = (kind: BlockUnits): Id =>
 
 export const defaultSymbolCategories = (): Record<Id, SymbolCategory> =>
   Object.fromEntries(DEFAULT_SYMBOL_CATEGORIES.map((c) => [c.id, c]));
+
+/** Barva maskovací plochy = barva papíru (tovární hodnota, ne volba generátoru; návrh Značky 2D). */
+export const MASK_COLOR = '#ffffff';
