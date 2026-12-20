@@ -415,6 +415,7 @@ skříněk pod sebou: jde přes celou řadu i přes mezeru na myčku a posune se
 4. Smazaná skříňka z desky vypadne; deska bez skříněk zanikne.
 
 Vyzkoušej ve scéně [Kuchyň do L](ukazka:kuchyn).
+Spoj v rohu na pokos nebo do T, deska ve skupině: [Spoje desky](napoveda:nabytek-deska-spoje).
 
 ## Výřezy a skříňka pod dřez
 
