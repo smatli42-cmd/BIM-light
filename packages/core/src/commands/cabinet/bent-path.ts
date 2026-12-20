@@ -19,6 +19,18 @@ export const FOLLOW_FIELD: JsonSchema = S.object(
     from: S.number('první hrana úseku obrysu (index z cabinet.boardEdges)'),
     to: S.number('poslední hrana úseku (včetně; menší než from = přes začátek obrysu)'),
     offset: S.number('odsazení dovnitř dílce (mm), např. 25 = čelo za hranou desky'),
+    fromAt: S.number('začátek uvnitř hrany from: poměr její délky 0–1 (výchozí 0)', {
+      minimum: 0,
+      maximum: 1,
+    }),
+    toAt: S.number('konec uvnitř hrany to: poměr její délky 0–1 (výchozí 1 = celá hrana)', {
+      minimum: 0,
+      maximum: 1,
+    }),
+    fromLength: S.number('začátek uvnitř hrany from v mm od jejího začátku (přednost před fromAt)', {
+      minimum: 0,
+    }),
+    toLength: S.number('konec uvnitř hrany to v mm od jejího začátku (přednost před toAt)', { minimum: 0 }),
   },
   ['boardId', 'from', 'to', 'offset'],
 );

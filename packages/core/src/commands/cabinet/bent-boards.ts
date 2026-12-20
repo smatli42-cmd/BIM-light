@@ -119,13 +119,20 @@ export const cabinetAddBentBoard = defineCommand<BentIn & { cabinetId: string }>
   label: 'Ohýbaná deska',
   description:
     'Nábytek: ohýbaná deska (pult recepce, zaoblené čelo, obklad pultu) po dráze v půdorysu (A3d): svislý pás z..z+height, tloušťka thickness; dráha path + arcs, ' +
-    'blockId (Editor 2D), nebo follow = podle obrysu vodorovného dílce s odsazením (sleduje jeho změny). Kusy ' +
+    'blockId (Editor 2D), nebo follow = podle obrysu vodorovného dílce s odsazením (sleduje jeho změny; konec ' +
+    'uprostřed hrany: fromAt / toAt poměr délky hrany, fromLength / toLength mm). Kusy ' +
     'v tečných bodech: rovné z desky role, oblouky z materiálu ohybu (bend). Poloměr pod mezí materiálu = jen ' +
     'hláška. Výpis: kusy s délkou po líci dráhy, R, úhel, oba líce. Vrátí id (o1…). Dotaz cabinet.bentBoards.',
   group: GROUP,
   params: S.object({ cabinetId: S.id, ...FIELDS }, ['cabinetId']),
   examples: [
     { cabinetId: 'cab1', follow: { boardId: 'd2', from: 0, to: 2, offset: 25 }, z: 140, height: 585 },
+    {
+      cabinetId: 'cab1',
+      follow: { boardId: 'd2', from: 0, to: 1, toAt: 0.5, offset: 25 },
+      z: 140,
+      height: 585,
+    },
     {
       cabinetId: 'cab1',
       path: [
