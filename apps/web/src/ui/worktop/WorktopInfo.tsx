@@ -7,6 +7,7 @@ import { WorktopCutouts } from '../cutout/CutoutList.tsx';
 import { Section } from '../infobox/Section.tsx';
 import { MaterialPicker } from '../materials/MaterialPicker.tsx';
 import { Num } from '../stair/StairFields.tsx';
+import { WorktopJunctions } from './WorktopJunctions.tsx';
 
 const SIDES = [
   ['front', 'Přesah vpředu'],
@@ -66,6 +67,7 @@ function WorktopFields({ s, w }: { s: Session; w: Worktop }) {
         value={jointsText(w)}
         on={(v) => update({ joints: parseJoints(v) })}
       />
+      <WorktopJunctions s={s} w={w} />
       <label>
         Materiál
         <MaterialPicker

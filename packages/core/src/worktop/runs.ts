@@ -15,6 +15,9 @@ export interface Run {
   readonly y1: number;
   /** Skříňky řady (pro spoj rohu, E4f / 2). */
   readonly ids: readonly string[];
+  /** Skříňka na levém / pravém konci řady (nabídka spojů v info boxu). */
+  readonly startId: string;
+  readonly endId: string;
 }
 
 const angleKey = (a: number) => (((Math.round(a * 100) / 100) % 360) + 360) % 360;
@@ -36,7 +39,9 @@ export function runs(m: Model, cabs: readonly Cabinet[]): Run[] {
   for (const c of cabs) byAngle.set(angleKey(c.angle), [...(byAngle.get(angleKey(c.angle)) ?? []), c]);
   return [...byAngle.values()].flatMap((list) => {
     const frame = cabinetFrame(m, list[0] as Cabinet);
-    const boxes = list.map((c) => ({ ...boxIn(m, c, frame), ids: [c.id] })).sort((a, b) => a.y0 - b.y0);
+    const boxes = list
+      .map((c) => ({ ...boxIn(m, c, frame), ids: [c.id], startId: c.id, endId: c.id }))
+      .sort((a, b) => a.y0 - b.y0);
     const out: Run[] = [];
     for (const k of boxes) {
       const last = out[out.length - 1];
@@ -48,6 +53,8 @@ export function runs(m: Model, cabs: readonly Cabinet[]): Run[] {
           y0: Math.min(last.y0, k.y0),
           y1: Math.max(last.y1, k.y1),
           ids: [...last.ids, ...k.ids],
+          startId: k.x0 < last.x0 ? k.startId : last.startId,
+          endId: k.x1 > last.x1 ? k.endId : last.endId,
         };
       else out.push({ frame, ...k });
     }

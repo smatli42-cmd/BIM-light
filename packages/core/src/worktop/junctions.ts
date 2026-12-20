@@ -10,6 +10,27 @@ import type { Worktop, WorktopJunction } from './types.ts';
 
 const BIG = 1e6;
 
+/** Konec řady, který naráží na jinou řadu (lze ho spojit); `kind` = uložený spoj, jinak none. */
+export interface JunctionEnd {
+  readonly cabinetId: string;
+  readonly end: WorktopJunction['end'];
+  readonly shape: 'L' | 'T';
+  readonly kind: WorktopJunction['kind'] | 'none';
+}
+
+/** Konce řad desky, které jde spojit (info box, dotaz AI). */
+export function junctionEnds(all: readonly Run[], w: Worktop): JunctionEnd[] {
+  return all.flatMap((r) =>
+    (['start', 'end'] as const).flatMap((end) => {
+      const cabinetId = end === 'start' ? r.startId : r.endId;
+      const j = resolveJunction(all, { cabinetId, end, kind: 'butt' });
+      if (!j || j.run !== r) return [];
+      const kept = (w.junctions ?? []).find((x) => x.cabinetId === cabinetId && x.end === end);
+      return [{ cabinetId, end, shape: j.shape, kind: kept?.kind ?? 'none' }];
+    }),
+  );
+}
+
 export interface ResolvedJunction {
   readonly run: Run;
   /** Řada, na kterou konec `run` naráží (u na tupo jde rohem celá). */
