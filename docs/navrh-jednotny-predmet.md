@@ -385,6 +385,9 @@ a nejdou schovat přepínačem → jeden náhled `nahledy/predmet` po J3, uživa
 | **J8 Značky po pohledech, štafáž a zařizovací předměty** (po P2b PS4) | `planSymbols` → značka typu po směru (shora / zepředu / z boku) × podrobnost; pořadí zdrojů 3.5; vestavěná knihovna: postava muž / žena / dítě, strom, auto, ramínko, boty, umyvadlo, WC, vana; vrstva Doplňky | postava v půdorysu i pohledu siluetou, v Projektu skrytá; umyvadlo s výškou osy v pohledu; nahrazuje I2 ruční doplňky a P4; **značka typu = blok účelu „Značka“ v okně Editoru 2D** (ED2), malý editor značek zanikne (pokyn 2026-12-18) | 1–1,5 dne |
 | P5 (později) | import GLB jako díl `mesh` | – | podle P5 |
 
+**J8, 3.5, 5.3 (I2) a RC 17–18 mění pokyn uživatele 2026-12-20** (značka vždy jen z jednoho pohledu,
+štafáž = 2D značky): platí návrh `navrh-znacky-2d.md` (kap. 13, etapy Z1–Z7).
+
 **Celkem J1–J5 ≈ 5–5,5 dne**, pak P2b PS2–PS8 jako dosud (+0,5 dne J6), J8 po PS4. Každá etapa: test, který starou
 cestu nahradí, smazání staré cesty ve stejné změně, příkaz + dotaz + krok scénáře AI (základy 6, 15),
 `kontrola-rozdilu` jednou.
