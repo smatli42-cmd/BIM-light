@@ -2,6 +2,7 @@
 // Jen příkazy symbol.* z registru (stejné jako AI).
 import type { SymbolInstance } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { Section } from './Section.tsx';
 
 export function SelectedSymbolsInfo({ s, symbols }: { s: Session; symbols: readonly SymbolInstance[] }) {
   const ids = symbols.map((x) => x.id);
@@ -10,8 +11,7 @@ export function SelectedSymbolsInfo({ s, symbols }: { s: Session; symbols: reado
   const blocks = Object.values(s.model.blocks).filter((b) => b.purpose === 'symbol');
   const update = (p: Record<string, unknown>) => s.run('symbol.update', { ids, ...p });
   return (
-    <section data-testid="symbol-info">
-      <h2>Značka – {s.model.blocks[first.blockId]?.name ?? '?'}</h2>
+    <Section title={`Značka – ${s.model.blocks[first.blockId]?.name ?? '?'}`} testid="symbol-info">
       <label>
         Natočení °{' '}
         <input
@@ -21,31 +21,31 @@ export function SelectedSymbolsInfo({ s, symbols }: { s: Session; symbols: reado
           onChange={(e) => update({ angleDeg: Number(e.currentTarget.value) })}
         />
       </label>
-      <label>
+      <label class="check">
         <input
           data-testid="symbol-mirror-h"
           type="checkbox"
           checked={first.mirrorH}
           onChange={() => update({ mirrorH: !first.mirrorH })}
-        />{' '}
+        />
         Zrcadlit vodorovně
       </label>
-      <label>
+      <label class="check">
         <input
           data-testid="symbol-mirror-v"
           type="checkbox"
           checked={first.mirrorV}
           onChange={() => update({ mirrorV: !first.mirrorV })}
-        />{' '}
+        />
         Zrcadlit svisle
       </label>
-      <label>
+      <label class="check">
         <input
           data-testid="symbol-mask"
           type="checkbox"
           checked={!!first.mask}
           onChange={() => update({ mask: !first.mask })}
-        />{' '}
+        />
         Maskovací plocha
       </label>
       <label>
@@ -65,6 +65,6 @@ export function SelectedSymbolsInfo({ s, symbols }: { s: Session; symbols: reado
       <button onClick={() => s.run('selection.delete', { symbolIds: ids })}>
         Smazat <kbd>Del</kbd>
       </button>
-    </section>
+    </Section>
   );
 }

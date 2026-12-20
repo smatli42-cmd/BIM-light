@@ -74,7 +74,7 @@ function Status({ s }: { s: Session }) {
         {hint}
       </span>
       <span class="muted status-info" data-fixed>
-        X {Math.round(w.x)} Y {Math.round(w.y)} · výběr {s.selection.walls.length}
+        X {Math.round(w.x)} Y {Math.round(w.y)} · výběr {s.selection.ids().length}
       </span>
     </>
   );
