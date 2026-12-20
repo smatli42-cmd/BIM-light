@@ -3,8 +3,8 @@
 // rohem celá). Jeden roh = jeden spoj; nový spoj téhož rohu nahradí starý, kind none ho zruší (roh jeden kus).
 import type { Id } from '../../ids/index.ts';
 import { worktopCabinets } from '../../worktop/geometry.ts';
-import { resolveJunction } from '../../worktop/junctions.ts';
-import { runs, type Run } from '../../worktop/runs.ts';
+import { resolveJunction, samePair } from '../../worktop/junctions.ts';
+import { runs } from '../../worktop/runs.ts';
 import type { WorktopJunction } from '../../worktop/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -16,9 +16,6 @@ interface Params {
   end: WorktopJunction['end'];
   kind: WorktopJunction['kind'] | 'none';
 }
-
-const samePair = (a: { run: Run; other: Run }, b: { run: Run; other: Run }) =>
-  (a.run === b.run && a.other === b.other) || (a.run === b.other && a.other === b.run);
 
 export const worktopSetJunction = defineCommand<Params>({
   name: 'worktop.setJunction',

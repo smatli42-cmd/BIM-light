@@ -57,24 +57,23 @@ export const groupSetMembers = defineCommand<{ groupId: Id; add?: Id[]; remove?:
   ),
   run(model, p) {
     const g = groupRec(model, p.groupId);
-    const add = withWorktops(model, p.add ?? []);
     const gone = new Set(p.remove ?? []);
     const remove = new Set([...gone, ...worktopsOf(model, gone)]);
+    // Deska přibude i tehdy, když přidaná skříňka doplní ty, které už ve skupině jsou (E4f / 3).
+    const kept = g.memberIds.filter((id) => !remove.has(id));
+    const add = withWorktops(model, [...kept, ...(p.add ?? [])]).filter((id) => !kept.includes(id));
     for (const id of add) {
       if (!memberKind(model, id)) fail('not-found', `Prvek ${id} neexistuje`);
       const owner = model.groups[id] ? groupOf(model, id) : topGroupOf(model, id);
       if (owner && owner !== g.id) fail('invalid', 'Prvek je v jiné skupině');
       if (id === g.id) fail('invalid', 'Skupina nemůže být sama v sobě');
     }
-    const memberIds = [
-      ...g.memberIds.filter((id) => !remove.has(id)),
-      ...add.filter((id) => !g.memberIds.includes(id)),
-    ];
+    const memberIds = [...kept, ...add];
     // Kóta, která by po změně vedla i ven ze skupiny, ze skupiny vypadne (skupiny-rozbor chyba 3).
     const outside = new Set(outsideDims(model, memberIds));
-    const kept = memberIds.filter((id) => !outside.has(id));
-    if (!kept.length) fail('invalid', 'Skupina musí mít aspoň jeden prvek (zrušte ji)');
-    return { model: putGroups(model, [{ ...g, memberIds: kept }]) };
+    const inside = memberIds.filter((id) => !outside.has(id));
+    if (!inside.length) fail('invalid', 'Skupina musí mít aspoň jeden prvek (zrušte ji)');
+    return { model: putGroups(model, [{ ...g, memberIds: inside }]) };
   },
 });
 

@@ -49,3 +49,27 @@ describe('E4f / 1: výřez dílce v půdorysu skříně', () => {
     expect(rs[0]!.points.length).toBeGreaterThanOrEqual(8);
   });
 });
+
+describe('E4f / 1: výřez svislého dílce v pohledu editoru', () => {
+  it('E4f / 1: výřez zad je v pohledu čela vidět jako obrys otvoru (kreslí ho jádro, ne pomůcka editoru)', () => {
+    const f = fixture();
+    const [id] = f.run('cabinet.create', {
+      storeyId: f.storeyId,
+      point: vec(0, 0),
+      ...{ width: 1000, height: 800, depth: 600 },
+    });
+    const back = (f.model.cabinets[id as string] as Cabinet).boards.find((b) => b.gen === 'back')!;
+    const before = drawCabinetEditorView(f.model, id as string, 'front').primitives.length;
+    f.run('cutout.add', {
+      cabinetId: id,
+      boardId: back.id,
+      x: 400,
+      y: 300,
+      width: 150,
+      depth: 90,
+      radius: 0,
+    });
+    const after = drawCabinetEditorView(f.model, id as string, 'front').primitives.length;
+    expect(after - before).toBe(4);
+  });
+});

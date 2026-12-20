@@ -46,3 +46,7 @@ Testy `cabinet/board-cutout-plan.test.ts`, `worktop/junctions.test.ts`, `worktop
 7. Spoj, jehož skříňka chybí nebo konec už nenaráží na jinou řadu (posun), se ignoruje (roh jeden kus);
    smazání skříňky spoj odstraní, kontrola celistvosti hlídá odkaz na skříňku.
 8. Ukázkový dům beze změny – vše ve scéně `deska-spoje` (dům by změnil zlaté snímky).
+9. Info box ukazuje spoj rohu z obou konců: pokos u obou, na tupo uložené na druhém konci jako „na tupo
+   (druhá řada končí)“. Otočení / zrcadlení skupiny bere desku s sebou; zrcadlení prohodí levý a pravý
+   konec spoje. Zaoblené rohy a rovné spoje desky se při zrcadlení nepřepočítávají (zrcadlená kuchyň je
+   v praxi vzácná; rovné spoje i rohy jdou upravit v info boxu).

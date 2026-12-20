@@ -7,7 +7,12 @@ const KINDS = [
   ['none', 'bez spoje (jeden kus)'],
   ['miter', 'pokos'],
   ['butt', 'na tupo (tato řada končí)'],
+  ['through', 'na tupo (druhá řada končí)'],
 ] as const;
+
+/** Volby konce: pokos jen v rohu do L; „druhá řada končí“ jen jako stav (mění se na druhém konci). */
+const shown = (e: JunctionEnd, k: string) =>
+  (k !== 'miter' || e.shape === 'L') && (k !== 'through' || e.kind === 'through');
 
 const endLabel = (s: Session, e: JunctionEnd) => {
   const c = s.model.cabinets[e.cabinetId];
@@ -35,7 +40,7 @@ export function WorktopJunctions({ s, w }: { s: Session; w: Worktop }) {
               })
             }
           >
-            {KINDS.filter(([k]) => k !== 'miter' || e.shape === 'L').map(([k, label]) => (
+            {KINDS.filter(([k]) => shown(e, k)).map(([k, label]) => (
               <option key={k} value={k}>
                 {label}
               </option>
