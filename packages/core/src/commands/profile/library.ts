@@ -4,6 +4,7 @@
 // v Editoru 2D; kresbu v něm mění příkazy draft.* a block.*, obrys profilu uloží profile.apply.
 import { contourBox, normalizeContour, EMPTY_CONTOUR } from '../../profile/contour.ts';
 import { PROFILE_FORM_DIMS, PROFILE_FORMS } from '../../profile/param.ts';
+import { insertPoint, PROFILE_INSERTS, type ProfileInsert } from '../../profile/insert.ts';
 import { profileOrigin, shapeContour } from '../../profile/profile.ts';
 import { profileUsers } from '../../profile/rail.ts';
 import { PROFILE_TEMPLATES, profileTemplate, templateRef } from '../../profile/templates.ts';
@@ -43,12 +44,20 @@ function dimsOf(form: ProfileForm, dims: Readonly<Record<string, number>>): Reco
   return out;
 }
 
+const INSERT = {
+  description:
+    'bod vložení (kterým bodem průřezu se profil položí na dráhu): origin = počátek 0,0 obrysu (výchozí u ' +
+    'contour), center = střed obalového obdélníku (výchozí u form), bottom-left / bottom-center / bottom-right / ' +
+    'top-left / top-center / top-right = roh nebo střed hrany, nebo bod { x, y } v mm',
+  oneOf: [{ type: 'string', enum: [...PROFILE_INSERTS] }, S.point],
+} as const;
+
 const center = (c: Contour) => {
   const b = contourBox(c);
   return { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 };
 };
 
-/** Kreslený profil: blok s obrysem nakresleným do něj (bod vložení = střed obrysu, prázdný = 0, 0). */
+/** Kreslený profil: blok s obrysem nakresleným do něj (bod vložení podle base.origin, jinak střed; prázdný = 0, 0). */
 function drawnProfile(m: Model, base: Omit<ProfileDef, 'shape'>, c: Contour, ctx: CommandContext) {
   const empty = c.points.length < 2;
   const nb = newProfileBlock(m, base.name, empty ? { x: 0, y: 0 } : (base.origin ?? center(c)), ctx);
@@ -69,6 +78,7 @@ interface CreateIn {
   form?: ProfileForm;
   dims?: Record<string, number>;
   contour?: ContourIn;
+  insert?: ProfileInsert;
 }
 
 export const profileCreate = defineCommand<CreateIn>({
@@ -79,7 +89,7 @@ export const profileCreate = defineCommand<CreateIn>({
     PROFILE_TEMPLATES.map((t) => t.key).join(', ') +
     '), nebo form + dims = parametrický tvar (' +
     PROFILE_FORMS.join(', ') +
-    '), nebo contour = kreslený obrys (body mm, x doprava, y nahoru; holes = otvory); nic = prázdný kreslený ' +
+    '), nebo contour = kreslený obrys (body mm, x doprava, y nahoru; holes = otvory; bod vložení = počátek 0,0 obrysu, jinak insert); nic = prázdný kreslený ' +
     'profil. Kreslený profil = blok účelu Profil (Editor 2D, app.editor {open: "editor2d", blockId}); kresbu ' +
     'mění draft.* s blockId, kóty block.addDim / draft.createDim, obrys uloží profile.apply. Vrátí [id profilu, ' +
     'id bloku]. Profil použije šatní tyč (cabinet.setRails › profileId).',
@@ -94,6 +104,7 @@ export const profileCreate = defineCommand<CreateIn>({
       form: S.enumOf(PROFILE_FORMS, 'parametrický tvar'),
       dims: DIMS,
       contour: CONTOUR,
+      insert: INSERT,
     },
     [],
   ),
@@ -112,12 +123,15 @@ export const profileCreate = defineCommand<CreateIn>({
       t?.shape ??
       (p.form ? { kind: 'param' as const, form: p.form, dims: dimsOf(p.form, p.dims ?? {}) } : null);
     if (shape?.kind === 'param') {
-      const prof: ProfileDef = { id, name, shape, ...source };
+      const at = p.insert ? { origin: insertPoint(shapeContour(shape), p.insert) } : {};
+      const prof: ProfileDef = { id, name, shape, ...source, ...at };
       return { model: putProfile(model, prof), created: [id] };
     }
-    const c = shape ? shape.contour : p.contour ? contourIn(p.contour) : EMPTY_CONTOUR;
-    const origin = t?.origin ? { origin: t.origin } : {};
-    return drawnProfile(model, { id, name, ...source, ...origin }, normalizeContour(c), ctx);
+    const c = normalizeContour(shape ? shape.contour : p.contour ? contourIn(p.contour) : EMPTY_CONTOUR);
+    // Vlastní obrys se klade počátkem 0,0 (fronta-nalezu-2 PK2-3), šablona svým bodem vložení.
+    const insert = p.insert ?? (t ? null : 'origin');
+    const at = insert ? insertPoint(c, insert) : t?.origin;
+    return drawnProfile(model, { id, name, ...source, ...(at && { origin: at }) }, c, ctx);
   },
 });
 
@@ -126,17 +140,19 @@ export const profileUpdate = defineCommand<{
   name?: string;
   dims?: Record<string, number>;
   contour?: ContourIn;
+  insert?: ProfileInsert;
 }>({
   name: 'profile.update',
   label: 'Upravit profil',
   description:
     'Změní název profilu (i jeho bloku), rozměry parametrického (dims) nebo celý obrys kresleného (contour s ' +
     'otvory – kresba bloku se nahradí, kóty bloku odpadnou, obrys se rovnou použije). Šatní tyče z profilu ' +
-    'dostanou nový rozměr.',
+    'dostanou nový rozměr. insert = nový bod vložení (jako u profile.create).',
   group: GROUP,
-  params: S.object({ profileId: S.id, name: { type: 'string' }, dims: DIMS, contour: CONTOUR }, [
-    'profileId',
-  ]),
+  params: S.object(
+    { profileId: S.id, name: { type: 'string' }, dims: DIMS, contour: CONTOUR, insert: INSERT },
+    ['profileId'],
+  ),
   run(model, p, ctx) {
     const old = profileOf(model, p.profileId);
     const name = p.name === undefined ? old.name : p.name.trim();
@@ -161,6 +177,13 @@ export const profileUpdate = defineCommand<{
         next = { ...next, shape: { kind: 'drawn', blockId, contour: c }, origin: b.base };
       }
     } else if (p.contour) fail('invalid', 'Obrys má jen kreslený profil (profile.toDrawn)');
+    if (p.insert) {
+      const origin = insertPoint(shapeContour(next.shape), p.insert);
+      next = { ...next, origin };
+      // Kreslený profil: bod vložení je základní bod bloku (profile.apply ho odtud čte).
+      if (next.shape.kind === 'drawn')
+        m = putBlock2D(m, { ...blockOf2D(m, next.shape.blockId), base: origin });
+    }
     return { model: putProfile(m, next) };
   },
 });

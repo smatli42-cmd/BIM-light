@@ -58,6 +58,8 @@ export const cabinetAddProfilePart = defineCommand<PartIn & { cabinetId: string 
   description:
     'Lišta z profilu po dráze (A3b): path = body v lokální soustavě skříně, nebo sides = kolem skříně ' +
     '(left, front, right) ve výšce z; profil leží vpravo od směru dráhy (kolem skříně vně), v rozích pokos. ' +
+    'Na dráhu se klade bodem vložení profilu (origin z profile.list; vlastní obrys = jeho počátek 0,0, ' +
+    'změna profile.update › insert). ' +
     'Po oblouku a křivce plynule, kusy jen v ostrých lomech. Výpis: každý kus řádek s rozvinutou délkou ' +
     'na dlouhé straně, pokosy, po křivce „tvar dle výkresu“. Vrátí id dílce (p1…).',
   group: GROUP,
