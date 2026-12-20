@@ -1,0 +1,112 @@
+// Nástroj Značka (návrh Značky 2D, Z1; za přepínačem `znacky`): vloží značku 2D do půdorysu aktivního
+// podlaží. Klik = bod vložení, druhý klik = natočení (Archicad Objekt / Revit Detail Component); Tab vybere
+// další symbol. Kreslí jen příkaz symbol.place – stejný, jaký má AI.
+import { symbolBounds, type Block2D, type SymbolInstance, type Vec2 } from '@bim-light/core';
+import type { Session } from '../../session/session.ts';
+import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
+
+const DEG = 180 / Math.PI;
+
+export class SymbolTool implements Tool {
+  readonly id = 'symbol';
+  private at: Vec2 | null = null;
+  private base: Vec2 | null = null;
+  private pick = 0;
+
+  constructor(private readonly s: Session) {}
+
+  private blocks(): Block2D[] {
+    return Object.values(this.s.model.blocks)
+      .filter((b) => b.purpose === 'symbol')
+      .sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+  }
+
+  private block(): Block2D | null {
+    const all = this.blocks();
+    return all.length ? (all[this.pick % all.length] ?? null) : null;
+  }
+
+  hint(): string {
+    const b = this.block();
+    if (!b) return 'Projekt nemá žádný symbol – nakresli ho v Editoru 2D (Blok ze 2D kresby, účel Značka).';
+    return `Značka „${b.name}“: klik = bod vložení, druhý klik = natočení, Enter = bez natočení, Tab = další symbol, Esc ukončí.`;
+  }
+
+  private angle(p: Vec2): number {
+    if (!this.base) return 0;
+    return Math.round(Math.atan2(p.y - this.base.y, p.x - this.base.x) * DEG * 100) / 100;
+  }
+
+  private place(angleDeg: number) {
+    const b = this.block();
+    if (!b || !this.base) return;
+    this.s.run('symbol.place', { storeyId: this.s.storeyId, blockId: b.id, at: this.base, angleDeg });
+    this.base = null;
+  }
+
+  down(p: PointerInfo) {
+    if (p.button !== 0) return;
+    if (!this.block()) return this.s.toast('Projekt nemá žádný symbol', 'bad');
+    if (!this.base) this.base = p.world;
+    else this.place(this.angle(p.world));
+  }
+
+  move(p: PointerInfo) {
+    this.at = p.world;
+  }
+
+  up() {}
+
+  key(k: KeyInfo): boolean {
+    if (k.key === 'Tab') {
+      this.pick++;
+      return true;
+    }
+    if (k.key === 'Enter' && this.base) {
+      this.place(0);
+      return true;
+    }
+    return false;
+  }
+
+  escape(): boolean {
+    if (!this.base) return false;
+    this.base = null;
+    return true;
+  }
+
+  overlay(): Overlay {
+    const b = this.block();
+    const at = this.base ?? this.at;
+    if (!b || !at) return {};
+    const angleDeg = this.base && this.at ? this.angle(this.at) : 0;
+    const ghost = [...this.ghost(b, at, angleDeg)];
+    return this.base && this.at ? { ghosts: ghost, lines: [[this.base, this.at]] } : { ghosts: ghost };
+  }
+
+  /** Obrys náhledu = obdélník kolem kresby symbolu (levné: jen kresba jednoho bloku). */
+  private ghost(b: Block2D, at: Vec2, angleDeg: number): Vec2[][] {
+    const probe: SymbolInstance = {
+      id: 'nahled',
+      blockId: b.id,
+      owner: { kind: 'storey', storeyId: this.s.storeyId },
+      at,
+      angleDeg,
+      mirror: false,
+      scale: 1,
+      annotationLayerId: '',
+    };
+    const box = symbolBounds(this.s.model, probe, this.s.model.views[this.s.viewId]?.scale ?? 100);
+    if (!box) return [];
+    const { min, max } = box;
+    return [[min, { x: max.x, y: min.y }, max, { x: min.x, y: max.y }, min]];
+  }
+
+  tracker(): readonly TrackerField[] | null {
+    const b = this.block();
+    if (!b || !this.at) return null;
+    const out: TrackerField[] = [{ label: 'Značka', value: b.name, active: !this.base }];
+    if (this.base) out.push({ label: 'Úhel', value: `${this.angle(this.at)}°`, active: true });
+    return out;
+  }
+}

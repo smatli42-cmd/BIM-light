@@ -24,6 +24,7 @@ import { RoomTool } from './room-tool.ts';
 import { DormerTool } from './dormer-tool.ts';
 import { RoofWindowTool } from './roof-window-tool.ts';
 import { DrainTool } from './drain-tool.ts';
+import { SymbolTool } from './symbol-tool.ts';
 import { DrainageLineTool } from './drainage-line-tool.ts';
 import { ScupperTool } from './scupper-tool.ts';
 import { StairTool } from './stair-tool.ts';
@@ -106,6 +107,7 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
   section: (s) => new SectionTool(s),
   levelDim: (s) => new LevelDimTool(s),
   compositionTag: () => new CompositionTagTool(),
+  symbol: (s) => new SymbolTool(s),
   draftLine: (s) => new DraftTool(s, 'draftLine'),
   draftPolyline: (s) => new DraftTool(s, 'draftPolyline'),
   draftArc: (s) => new DraftTool(s, 'draftArc'),

@@ -12,6 +12,7 @@ import {
   type Wall,
 } from '@bim-light/core';
 import type { JSX } from 'preact';
+import { SelectedSymbolsInfo } from './SymbolInfo.tsx';
 import type { Session } from '../../session/session.ts';
 import { openDimensionSettings } from '../dimension-settings/DimensionSettingsDialog.tsx';
 import { SelectedDormerInfo } from '../dormer/DormerInfo.tsx';
@@ -82,6 +83,12 @@ function ItemsPanel({ s }: { s: Session }) {
   const items = s.selection.of('itemIds').flatMap((id) => s.model.items[id] ?? []);
   if (!items.length) return null;
   return <SelectedItemsInfo key={items.map((x) => x.id).join()} s={s} items={items} />;
+}
+
+function SymbolsPanel({ s }: { s: Session }) {
+  const symbols = s.selection.of('symbolIds').flatMap((id) => s.model.symbols[id] ?? []);
+  if (!symbols.length) return null;
+  return <SelectedSymbolsInfo key={symbols.map((x) => x.id).join()} s={s} symbols={symbols} />;
 }
 
 function ElectroPanel({ s }: { s: Session }) {
@@ -188,6 +195,7 @@ export const INFO_ROWS: Readonly<Record<PickKey, InfoRow>> = {
   slabIds: { Panel: SlabsPanel, title: ['Deska', 'Desky'] },
   dimensionIds: { Panel: DimsPanel, title: ['Kóta', 'Kóty'] },
   electroIds: { Panel: ElectroPanel, title: ['Elektro prvek', 'Elektro prvky'] },
+  symbolIds: { Panel: SymbolsPanel, title: ['Značka', 'Značky'] },
 };
 
 /** Panely nad výběrem v pořadí tabulky (panel sdílený více klíči jen jednou). */

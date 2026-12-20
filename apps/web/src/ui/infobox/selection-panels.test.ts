@@ -42,6 +42,7 @@ describe('revize 59-3: rozcestník info boxu podle klíčů výběru', () => {
       'SlabsPanel',
       'DimsPanel',
       'ElectroPanel',
+      'SymbolsPanel',
     ]);
   });
 

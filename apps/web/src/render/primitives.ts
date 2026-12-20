@@ -5,6 +5,7 @@ import {
   DIM_TEXT_OVERRIDDEN,
   joinLinePrimitives,
   penWidthMm,
+  SYMBOL_MASK_ROLE,
   type Drawing,
   type PenTable,
   type Primitive,
@@ -133,8 +134,21 @@ export function drawDrawing(r: RenderContext, d: Drawing) {
   const paper = r.paper ?? 'light';
   const prims = paper === 'light' ? d.primitives : d.primitives.map((p) => forPaper(p, paper));
   // Navazující samostatné čáry 2D kresby jako jedna lomená čára (pokyn uživatele 2026-12-15, standard 2.17).
-  d = { ...d, primitives: joinLinePrimitives(prims) };
-  for (const p of d.primitives) if (p.kind === 'fill') drawPrimitive(r, p);
-  for (const p of d.primitives) if (p.kind === 'hatch') drawPrimitive(r, p);
-  for (const p of d.primitives) if (p.kind === 'line' || p.kind === 'text') drawPrimitive(r, p);
+  const all = joinLinePrimitives(prims);
+  // Maska značky 2D (Z1) zakryje vše nakreslené před ní, i čáry: kresba se kreslí po úsecích mezi maskami.
+  let from = 0;
+  all.forEach((p, i) => {
+    if (p.kind !== 'fill' || p.source.role !== SYMBOL_MASK_ROLE) return;
+    drawPasses(r, all.slice(from, i));
+    drawPrimitive(r, p);
+    from = i + 1;
+  });
+  drawPasses(r, from ? all.slice(from) : all);
+}
+
+/** Výplně, pak šrafy, pak čáry a texty (čára nikdy pod výplní téhož úseku). */
+function drawPasses(r: RenderContext, prims: readonly Primitive[]) {
+  for (const p of prims) if (p.kind === 'fill') drawPrimitive(r, p);
+  for (const p of prims) if (p.kind === 'hatch') drawPrimitive(r, p);
+  for (const p of prims) if (p.kind === 'line' || p.kind === 'text') drawPrimitive(r, p);
 }

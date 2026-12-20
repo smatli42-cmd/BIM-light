@@ -8,6 +8,7 @@ import {
   slabOpeningsAt,
   slabsAt,
   stairsAt,
+  symbolsAt,
   worktopsAt,
   type Id,
 } from '@bim-light/core';
@@ -25,6 +26,9 @@ export function roofUnder(s: Session, p: PointerInfo, lines: boolean): Id | null
 export function outlineUnder(s: Session, p: PointerInfo): { kind: OutlineKind; id: Id } | null {
   if (s.screen.isolate || !s.filter.slabs) return null;
   const tol = s.viewport.px(2);
+  // Značka 2D (Z1) leží nad modelem – zkouší se první.
+  const symbol = symbolsAt(s.model, s.view, p.world)[0];
+  if (symbol) return { kind: 'symbol', id: symbol };
   const railing = railingsAt(s.model, s.view, p.world, s.viewport.px(3))[0];
   if (railing) return { kind: 'railing', id: railing };
   const stair = stairsAt(s.model, s.view, p.world)[0];

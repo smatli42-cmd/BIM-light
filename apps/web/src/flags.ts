@@ -33,6 +33,12 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
+    name: 'znacky',
+    description: 'Značky 2D Z1: nástroj Značka (Sever, strom, postava) v paletě Dokumentovat › Popis',
+    owner: 'znacky',
+    until: '2027-01-03',
+  },
+  {
     name: 'ukazka-prepinace',
     description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
     owner: 'postup-ci',
