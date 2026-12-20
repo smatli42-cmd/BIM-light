@@ -235,6 +235,7 @@ a zkratkou; dnešní záložka Symboly v Knihovně 2D se přejmenuje na Značky 
   dají zvětšit (posuvník velikosti dlaždic), u vybrané značky údaje a tlačítka Vložit, Upravit v Editoru 2D,
   Čáry a barvy…, Změnit velikost…, Duplikovat, Smazat. Je to náčrt – **grafiku okna navrhne Fable maketou**
   (zadaná koordinátorem); Z2 začne až podle schválené makety.
+- **Maketa schválena 2026-12-20 – varianta A, viz `docs/maketa-znacky-2d.md`.**
 - **Kategorie** jsou pevný výchozí seznam + vlastní: Modelové – Doplňky, Štafáž (postavy), Vegetace, Vozidla,
   Zařizovací 2D, Detaily, Vlastní; Výkresové – Orientace, Výškové, Výkres, Vlastní (elektro později).
   Kategorie je **vlastnost definice** (formát od Z1); kategorie jde přidat, přejmenovat a značky přesunout.
