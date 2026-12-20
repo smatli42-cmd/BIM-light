@@ -57,4 +57,28 @@ describe(`${P}: deska ve skupinách`, () => {
     expect(Object.keys(f.model.worktops)).toEqual([wt]);
     expect(Object.keys(f.model.cabinets)).toEqual(expect.arrayContaining([...k, top]));
   });
+
+  it(`${P}: otočená kopie skupiny vezme desku na kopie skříněk (tvarovač desky)`, () => {
+    const { f, k, wt, top } = kitchen();
+    const [g] = f.run('group.create', { memberIds: [...k, top] });
+    const [g2] = f.run('group.transform', {
+      groupIds: [g],
+      rotate: { center: { x: 0, y: -2000 }, angleDeg: 90 },
+      copy: true,
+    });
+    const w2 = Object.values(f.model.worktops).find((w) => w.id !== wt)!;
+    expect(w2).toBeDefined();
+    expect(f.model.groups[g2!]!.memberIds).toContain(w2.id);
+    expect(w2.cabinetIds.every((id) => f.model.cabinets[id]!.angle === 90)).toBe(true);
+  });
+
+  it(`${P}: skupina přibere desku, když přidaná skříňka doplní ostatní skříňky pod ní`, () => {
+    const { f, k, wt, top } = kitchen();
+    const [g] = f.run('group.create', { memberIds: [k[0]!, top] });
+    expect(f.model.groups[g!]!.memberIds).not.toContain(wt);
+    f.run('group.setMembers', { groupId: g, add: [k[1]] });
+    expect(f.model.groups[g!]!.memberIds).toEqual(expect.arrayContaining([...k, wt, top]));
+    f.run('group.setMembers', { groupId: g, remove: [k[1]] });
+    expect(f.model.groups[g!]!.memberIds).not.toContain(wt);
+  });
 });

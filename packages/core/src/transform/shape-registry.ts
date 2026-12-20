@@ -22,6 +22,7 @@ import type { Shaper, Similarity } from './similar.ts';
 import { stairShaper } from './movers-stair.ts';
 import { railingShaper } from './movers-railing.ts';
 import { cabinetShaper } from './movers-cabinet.ts';
+import { worktopShaper } from './movers-worktop.ts';
 import { itemShaper } from './movers-item.ts';
 import { draftShaper } from './movers-draft.ts';
 import { symbolShaper } from './movers-symbol.ts';
@@ -35,6 +36,7 @@ export const SHAPERS: readonly Shaper[] = [
   stairShaper,
   railingShaper,
   cabinetShaper,
+  worktopShaper,
   itemShaper,
   openingShaper,
   slabOpeningShaper,

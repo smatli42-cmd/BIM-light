@@ -10,12 +10,29 @@ import type { Worktop, WorktopJunction } from './types.ts';
 
 const BIG = 1e6;
 
-/** Konec řady, který naráží na jinou řadu (lze ho spojit); `kind` = uložený spoj, jinak none. */
+/**
+ * Konec řady, který naráží na jinou řadu (lze ho spojit); `kind` = spoj rohu viděný z tohoto konce: pokos
+ * platí pro oba konce, na tupo uložené na druhém konci = through (tato řada jde rohem celá), jinak none.
+ */
 export interface JunctionEnd {
   readonly cabinetId: string;
   readonly end: WorktopJunction['end'];
   readonly shape: 'L' | 'T';
-  readonly kind: WorktopJunction['kind'] | 'none';
+  readonly kind: WorktopJunction['kind'] | 'through' | 'none';
+}
+
+/** Dva spoje téhož rohu (stejná dvojice řad). */
+export const samePair = (a: { run: Run; other: Run }, b: { run: Run; other: Run }) =>
+  (a.run === b.run && a.other === b.other) || (a.run === b.other && a.other === b.run);
+
+function endKind(all: readonly Run[], w: Worktop, j: ResolvedJunction, cabinetId: string, end: string) {
+  const kept = (w.junctions ?? []).find((x) => {
+    const r = resolveJunction(all, x);
+    return r && samePair(r, j);
+  });
+  if (!kept) return 'none';
+  if (kept.cabinetId === cabinetId && kept.end === end) return kept.kind;
+  return kept.kind === 'miter' ? 'miter' : 'through';
 }
 
 /** Konce řad desky, které jde spojit (info box, dotaz AI). */
@@ -25,8 +42,7 @@ export function junctionEnds(all: readonly Run[], w: Worktop): JunctionEnd[] {
       const cabinetId = end === 'start' ? r.startId : r.endId;
       const j = resolveJunction(all, { cabinetId, end, kind: 'butt' });
       if (!j || j.run !== r) return [];
-      const kept = (w.junctions ?? []).find((x) => x.cabinetId === cabinetId && x.end === end);
-      return [{ cabinetId, end, shape: j.shape, kind: kept?.kind ?? 'none' }];
+      return [{ cabinetId, end, shape: j.shape, kind: endKind(all, w, j, cabinetId, end) }];
     }),
   );
 }

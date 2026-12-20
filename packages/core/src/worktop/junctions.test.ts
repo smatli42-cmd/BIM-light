@@ -117,14 +117,36 @@ describe(`${N}: spoj desky v rohu a v T`, () => {
     const endsL = worktopJunctionEnds(L.f.model, L.f.model.worktops[L.id]!);
     expect(endsL).toEqual(
       expect.arrayContaining([
-        { cabinetId: L.a[2], end: 'end', shape: 'L', kind: 'none' },
+        { cabinetId: L.a[2], end: 'end', shape: 'L', kind: 'miter' },
         { cabinetId: L.b[0], end: 'start', shape: 'L', kind: 'miter' },
       ]),
     );
     expect(endsL).toHaveLength(2);
+    // Na tupo uložené na konci B: konec A ukáže, že jeho řada jde rohem celá (ne „bez spoje“).
+    L.f.run('worktop.setJunction', { worktopId: L.id, cabinetId: L.b[0], end: 'start', kind: 'butt' });
+    expect(worktopJunctionEnds(L.f.model, L.f.model.worktops[L.id]!)).toEqual(
+      expect.arrayContaining([
+        { cabinetId: L.a[2], end: 'end', shape: 'L', kind: 'through' },
+        { cabinetId: L.b[0], end: 'start', shape: 'L', kind: 'butt' },
+      ]),
+    );
     const T = kitchenT();
     expect(worktopJunctionEnds(T.f.model, T.f.model.worktops[T.id]!)).toEqual([
       { cabinetId: T.b[0], end: 'start', shape: 'T', kind: 'none' },
     ]);
+  });
+
+  it(`${N}: zrcadlená kopie prohodí konec spoje (levý ↔ pravý), roh zůstane spojený`, () => {
+    const { f, a, b, id } = kitchenL();
+    f.run('worktop.setJunction', { worktopId: id, cabinetId: b[0], end: 'start', kind: 'miter' });
+    const [g] = f.run('group.create', { memberIds: [...a, ...b] });
+    f.run('group.transform', {
+      groupIds: [g],
+      mirror: { a: { x: 3000, y: 0 }, b: { x: 3000, y: 1 } },
+      copy: true,
+    });
+    const w2 = Object.values(f.model.worktops).find((w) => w.id !== id)!;
+    expect(w2.junctions).toEqual([expect.objectContaining({ end: 'end', kind: 'miter' })]);
+    expect(worktopGeometry(f.model, w2)!.pieces).toHaveLength(2);
   });
 });
