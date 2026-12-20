@@ -47,5 +47,5 @@ export function aiClient() {
   }
   // Po testu se u každého klienta ověří celistvost modelu (revize 43-2).
   watchIntegrity({ raw });
-  return { tools, raw, call };
+  return { tools, raw, call, model: () => editor.model };
 }

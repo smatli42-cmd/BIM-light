@@ -69,4 +69,22 @@ describe('AI scénář: značky 2D (navrh-znacky-2d / Z1 8)', () => {
     c.ai.call('symbol.explode', { ids: [id] });
     expect(list()).toHaveLength(0);
   });
+
+  it('maketa-znacky-2d 1 (Z2): menu značek – kategorie, přesun, kopie a smazání stejnými příkazy jako okno Knihovna', () => {
+    const c = start();
+    const [sever] = c.ai.call<string[]>('block.create', { name: 'Sever', purpose: 'symbol', units: 'paper' });
+    const [cat] = c.ai.call<string[]>('symbolCategory.create', { name: 'Orientace', kind: 'paper' });
+    c.ai.call('block.update', { blockId: sever, category: cat });
+    type Lib = {
+      sections: { kind: string; categories: { id: string; count: number }[] }[];
+      symbols: { id: string }[];
+    };
+    const lib = () => c.ai.call<Lib>('symbolLibrary.list');
+    expect(must(lib().sections[0]).categories.find((k) => k.id === cat)?.count).toBe(1);
+    c.ai.call('block.duplicate', { blockId: sever });
+    expect(lib().symbols).toHaveLength(2);
+    c.ai.call('symbolCategory.update', { categoryId: cat, name: 'Sever a měřítka' });
+    c.ai.call('block.delete', { blockId: sever });
+    expect(lib().symbols).toHaveLength(1);
+  });
 });
