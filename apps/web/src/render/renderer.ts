@@ -26,6 +26,7 @@ import { AUX, drawGrips, drawJoinMarkers, drawOverlay, drawWallOutlines, SELECT 
 import { drawLock, drawTempDim } from './overlay-dims.ts';
 import { outlined } from './outlines.ts';
 import { drawMarked, type Mark } from './highlight.ts';
+import { markedSelection, markOf, markOwner } from './marks.ts';
 import { draftGripViews } from '../interaction/tools/select/draft-modes.ts';
 
 function drawModel(
@@ -36,18 +37,18 @@ function drawModel(
   hover: ReadonlySet<string>,
 ) {
   const drawing = viewDrawing(s, model, s.viewId);
-  const sel = new Set([...s.selection.dims, ...s.selection.levelDims, ...s.selection.drafts]);
-  const flash = new Set(s.flashDims);
+  const marks = {
+    selected: new Set(markedSelection(s.selection)),
+    hover,
+    flash: new Set(s.flashDims),
+  };
   const plain: Primitive[] = [];
   const marked: [Primitive, Mark][] = [];
   for (const p of drawing.primitives) {
-    // 2D kresba podle id v modelu (i text a zakončení popisky, které mají vlastní roli).
-    const el = p.source.elementId;
-    const dim = p.source.dimensionId ?? (el && model.drafts[el] ? el : undefined);
-    if (dim && hidden.includes(dim)) continue;
-    if (dim && flash.has(dim)) marked.push([p, 'flash']);
-    else if (dim && sel.has(dim)) marked.push([p, 'select']);
-    else if (dim && hover.has(dim)) marked.push([p, 'hover']);
+    const id = markOwner(model, p);
+    if (id && hidden.includes(id)) continue;
+    const mark = markOf(model, p, marks);
+    if (mark) marked.push([p, mark]);
     else plain.push(p);
   }
   drawMain(r, s, { scale: drawing.scale, primitives: plain });
