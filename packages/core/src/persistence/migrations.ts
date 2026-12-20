@@ -377,6 +377,8 @@ const STEPS: Migrations = {
   // 133 → 134 (vývojová fáze, bez převodu): funkce předmětu jako data (J4) – `ItemType.function` místo `kind`,
   // `ItemType.ifcClass?` a `electroTypeId?`, kus IFC třídu nenese. Starší typy bez funkce = nábytek.
   133: (data) => data,
+  // 134 → 135 (bez převodu): `drawerHeights`, kolečka / nožky, konec follow uvnitř hrany, řezy výkresu atypu.
+  134: (data) => data,
 };
 
 /**
