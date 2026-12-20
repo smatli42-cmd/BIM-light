@@ -12,7 +12,7 @@ function session() {
   const s = new AiSession(createEmptyProject(newId, 'Pult'), { newId });
   const run = (name: string, args: Record<string, unknown> = {}) => s.call('command.run', { name, args });
   const info = run('project.info').data as { storeys: { id: string }[] };
-  return { run, storeyId: info.storeys[0]?.id ?? '' };
+  return { s, run, storeyId: info.storeys[0]?.id ?? '' };
 }
 
 describe(`AI scénář: ${P} (pult knihovny)`, () => {
@@ -115,7 +115,13 @@ describe(`AI scénář: ${P} (pult knihovny)`, () => {
 
   it(`${P} PK-8 + PK2-6: trojúhelníková konzola z plechu, lakovaná ocel z palety, lamela 20 × 20`, () => {
     const { run, storeyId } = session();
-    const made = run('cabinet.create', { storeyId, point: { x: 0, y: 0 }, width: 600, depth: 500, height: 800 });
+    const made = run('cabinet.create', {
+      storeyId,
+      point: { x: 0, y: 0 },
+      width: 600,
+      depth: 500,
+      height: 800,
+    });
     const cabinetId = (made.data as { created: string[] }).created[0];
     const r = run('cabinet.addBoard', {
       cabinetId,
@@ -130,9 +136,9 @@ describe(`AI scénář: ${P} (pult knihovny)`, () => {
     });
     expect(r.ok, JSON.stringify(r)).toBe(true);
     const boardId = (r.data as { boardId: string }).boardId;
-    expect(run('cabinet.paint', { cabinetId, decor: 'steel-painted', target: 'boards', boardIds: [boardId] }).ok).toBe(
-      true,
-    );
+    expect(
+      run('cabinet.paint', { cabinetId, decor: 'steel-painted', target: 'boards', boardIds: [boardId] }).ok,
+    ).toBe(true);
     type Row = { name: string; material: string; length: number; width: number; note: string };
     const got = run('cabinet.parts', { cabinetId }).data as { parts: Row[] }[];
     const row = got[0]?.parts.find((x) => x.name === 'konzola');
@@ -141,5 +147,139 @@ describe(`AI scénář: ${P} (pult knihovny)`, () => {
     const lib = run('profile.list').data as { templates: { key: string }[] };
     expect(lib.templates.map((t) => t.key)).toContain('lamela-20x20');
     expect(run('cabinet.paint', { cabinetId, decor: 'ltd-oak-black', target: 'cabinet' }).ok).toBe(true);
+  });
+
+  it(`${P} PK-7: kontejner – nestejné zásuvky jedním příkazem a kolečka pod dnem`, () => {
+    const { s, run, storeyId } = session();
+    const made = run('cabinet.create', {
+      storeyId,
+      point: { x: 0, y: 0 },
+      width: 400,
+      depth: 500,
+      height: 600,
+    });
+    const cabinetId = (made.data as { created: string[] }).created[0] ?? '';
+    const r = run('cabinet.setSpace', { cabinetId, path: [], front: 'drawers', drawerHeights: [2, 1, 1] });
+    expect(r.ok, JSON.stringify(r)).toBe(true);
+    const boards = () => s.model.cabinets?.[cabinetId]?.boards ?? [];
+    const h = (n: number) => boards().find((b) => b.name === `čelo zásuvky ${n}`)?.width ?? 0;
+    expect(h(1)).toBeCloseTo(2 * h(2), 0);
+    expect(h(3)).toBeCloseTo(h(2), 0);
+    const spaces = run('cabinet.spaces', { cabinetId }).data as { spaces: { drawers: number }[] };
+    expect(spaces.spaces[0]?.drawers).toBe(3);
+    // Nový počet bez poměrů = zase stejné zásuvky.
+    expect(run('cabinet.setSpace', { cabinetId, path: [], drawers: 2 }).ok).toBe(true);
+    expect(h(1)).toBeCloseTo(h(2), 0);
+    const bottom = boards().find((b) => b.gen === 'bottom')?.id;
+    const c = run('cabinet.addFitting', { cabinetId, kind: 'caster', host: bottom, height: 75 });
+    expect(c.ok, JSON.stringify(c)).toBe(true);
+    const parts = run('cabinet.parts', { cabinetId }).data as {
+      fittings: { name: string; count: number }[];
+    }[];
+    expect(parts[0]?.fittings).toContainEqual(expect.objectContaining({ name: 'Kolečko otočné', count: 4 }));
+  });
+
+  it(`${P} PK-5: volná deska pultu s vlastním obrysem bez skříní pod ní`, () => {
+    const { s, run, storeyId } = session();
+    const L = [
+      { x: 0, y: 0 },
+      { x: 2400, y: 0 },
+      { x: 2400, y: 1200 },
+      { x: 1800, y: 1200 },
+      { x: 1800, y: 600 },
+      { x: 0, y: 600 },
+    ];
+    const r = run('cabinet.createTop', {
+      storeyId,
+      point: { x: 1000, y: 500 },
+      elevation: 875,
+      contour: { points: L },
+    });
+    expect(r.ok, JSON.stringify(r)).toBe(true);
+    const d = r.data as { created: string[]; boardId: string };
+    const c = s.model.cabinets?.[d.created[0] ?? ''];
+    expect(c?.corpus).toBeUndefined();
+    expect(c?.boards).toHaveLength(1);
+    const top = c?.boards[0];
+    expect(top?.id).toBe(d.boardId);
+    expect([top?.role, top?.length, top?.width, top?.thickness]).toEqual(['tableTop', 2400, 1200, 25]);
+    expect(top?.outline?.points).toHaveLength(6);
+    // Konzola pod desku jde jako na každý atyp; seznam dílců desku vypíše.
+    const k = run('cabinet.addBoard', {
+      cabinetId: c?.id,
+      role: 'carcass',
+      orientation: 'side',
+      length: 400,
+      width: 300,
+      x: 100,
+      y: 50,
+      z: -300,
+      triangle: 'top-left',
+    });
+    expect(k.ok, JSON.stringify(k)).toBe(true);
+    const parts = run('cabinet.parts', { cabinetId: c?.id }).data as { parts: { count: number }[] }[];
+    expect(parts[0]?.parts.length).toBeGreaterThanOrEqual(2);
+    expect(run('cabinet.list').ok).toBe(true);
+  });
+
+  it(`${P} PK2-5: výkres atypu s polohou řezu B a dalším řezem přes zúžení`, () => {
+    const { s, run, storeyId } = session();
+    const made = run('cabinet.create', {
+      storeyId,
+      point: { x: 0, y: 0 },
+      width: 2400,
+      depth: 600,
+      height: 1000,
+    });
+    const cabinetId = (made.data as { created: string[] }).created[0] ?? '';
+    expect(run('cabinet.createDrawingViews', { cabinetId, sectionAt: 400, sections: [1900] }).ok).toBe(true);
+    type Sec = { id: string; mark: string; at?: number } | null;
+    const q = () =>
+      run('cabinet.drawing', { cabinetId }).data as {
+        section: Sec;
+        sectionAt: number | null;
+        sections: { id: string; mark: string; at: number }[];
+      };
+    const d = q();
+    expect(d.sectionAt).toBe(400);
+    expect(d.sections).toHaveLength(1);
+    expect(d.sections[0]?.at).toBe(1900);
+    expect(d.sections[0]?.mark).not.toBe(d.section?.mark);
+    const xOf = (id: string) => s.model.sections[id]?.points[0]?.x ?? NaN;
+    expect(xOf(d.section?.id ?? '')).toBeCloseTo(400, 0);
+    expect(xOf(d.sections[0]?.id ?? '')).toBeCloseTo(1900, 0);
+    // Posun řezu B a opakované volání: nic se nezdvojí.
+    expect(run('cabinet.createDrawingViews', { cabinetId, sectionAt: 600, sections: [1900] }).ok).toBe(true);
+    const e = q();
+    expect(e.section?.id).toBe(d.section?.id);
+    expect(xOf(e.section?.id ?? '')).toBeCloseTo(600, 0);
+    expect(e.sections).toHaveLength(1);
+    expect(run('cabinet.createDrawingViews', { cabinetId, sections: [3000] }).ok).toBe(false);
+  });
+
+  it(`${P} PK2-4: ohýbaná deska po obrysu desky končí v polovině hrany (poměr i mm)`, () => {
+    const { s, run, storeyId } = session();
+    const t = run('cabinet.createTop', {
+      storeyId,
+      point: { x: 0, y: 0 },
+      elevation: 875,
+      width: 2000,
+      depth: 800,
+    });
+    const d = t.data as { created: string[]; boardId: string };
+    const cabinetId = d.created[0] ?? '';
+    const follow = { boardId: d.boardId, from: 0, to: 1, offset: 25 };
+    const len = (f: Record<string, unknown>) => {
+      const r = run('cabinet.addBentBoard', { cabinetId, follow: { ...follow, ...f }, z: -600, height: 585 });
+      expect(r.ok, JSON.stringify(r)).toBe(true);
+      const b = s.model.cabinets?.[cabinetId]?.bentBoards?.at(-1);
+      const p = b?.path ?? [];
+      return p
+        .slice(1)
+        .reduce((acc, q, i) => acc + Math.hypot(q.x - (p[i]?.x ?? 0), q.y - (p[i]?.y ?? 0)), 0);
+    };
+    const full = len({});
+    expect(len({ toAt: 0.5 })).toBeCloseTo(full - 400, 0);
+    expect(len({ fromLength: 500, toLength: 400 })).toBeCloseTo(full - 900, 0);
   });
 });

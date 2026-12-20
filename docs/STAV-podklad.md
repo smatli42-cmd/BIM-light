@@ -153,6 +153,18 @@ pult 1:25 `test-pdf-pm4.ts`)
 43. Pokyny mostu: `unverified` není shoda; každý díl ověřit ze dvou pohledů (půdorys + řez / pohled); rozpor
     detailu s celkem nahlásit, přednost má řez a celkový výkres (PK2-2).
 
+## Rozhodl Code (k potvrzení; nástroje nábytku po testu pultu knihovny, 2026-12-20)
+
+44. Volná deska (PK-5) = atyp bez korpusu s jedním vodorovným dílcem role deska stolu (`cabinet.createTop`);
+    konzoly a nohy jsou další dílce téhož atypu, ne samostatné prvky.
+45. Nestejné zásuvky (PK-7): `drawerHeights` = poměry výšek čel zdola; nový počet zásuvek bez poměrů vrátí
+    stejné výšky. Kolečka (výška 75) a nožky (100) jsou kování pod vodorovným dílcem: 4 = rohy 40 mm od hran,
+    6 = navíc středy předku a zadku; kolečko je otočné, ve výpisu kování.
+46. Konec ohýbané desky uvnitř hrany (PK2-4): poměr hrany (`fromAt` / `toAt`) se ukládá a sleduje změnu
+    obrysu; mm (`fromLength` / `toLength`) mají přednost a ukládají se jako mm od začátku hrany.
+47. Řezy výkresu atypu (PK2-5): poloha od levého konce atypu; nová `sectionAt` přesune existující řez B (značka
+    zůstane), `sections` doplní řezy na polohách, které ještě řez nemají (C, D …, první volné písmeno).
+
 ## Otázky
 
 - **Zodpovězeno 2026-12-18 (část 12 návrhu):** AI staví rovnou; tabulku „co jsem přečetl“ ukáže spolu

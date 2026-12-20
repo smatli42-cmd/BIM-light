@@ -369,6 +369,18 @@ Ukázka [pult recepce o dvou výškách](ukazka:pult-2v).
   spodní kolize nejsou.
 - AI: `cabinet.addLedge`, `cabinet.setSpace › pullOuts`, `cabinet.splitSpace › frontOnly`, `cabinet.check`.
 
+## Pult knihovny: volná deska, konzoly, kolečka
+
+Ukázka [pult knihovny](ukazka:pult-knihovna). Zatím přes AI:
+
+- **Volná deska** – pracovní deska s vlastním obrysem bez skříní pod ní; konzoly a nohy se přidají jako dílce.
+- **Konzola** – dílec s tvarem trojúhelník; materiál ocel lakovaná, nerez nebo dub černý z palety.
+- **Nestejné zásuvky** – výšky čel v poměru (např. 2 : 1 : 1) jedním příkazem; kolečka a nožky pod dnem.
+- **Ohýbaná deska po části hrany** – začátek a konec v poměru nebo v mm od začátku hrany.
+- **Řezy výkresu** – poloha řezu B a další řezy (C, D …) přes zúžení nebo konzolu.
+- AI: `cabinet.createTop`, `cabinet.addBoard › triangle`, `cabinet.setSpace › drawerHeights`,
+  `cabinet.addFitting › caster / foot`, `follow › fromAt / toAt`, `cabinet.createDrawingViews › sections`.
+
 ## Atyp: styly čel
 
 Ukázka [kuchyňská sestava se styly čel](ukazka:a3c).
