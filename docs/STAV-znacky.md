@@ -24,3 +24,9 @@ přepínačem `?flags=znacky`, ukázka `?ukazka=znacky`, nápověda `docs/napove
 11. Značka zatím není členem skupiny anotací; `symbolCategories` se nepřenáší se standardy (až knihovna, Z3).
 12. Výběr klikem i oknem podle obálky značky.
 13. Ukázkový dům dostal strom na terase (kontrola, že značky projdou celou sadou ukázek).
+14. Zrcadlení značky jsou dvě nezávislé volby podle místních os (před natočením): **vodorovně** (podle svislé osy
+    značky, `mirrorH`) a **svisle** (podle vodorovné osy, `mirrorV`); spolu dají otočení o 180°. Původní jeden
+    příznak `mirror` zanikl bez převodu – Z1 není v main, SCHEMA_VERSION 136 zůstává. Zrcadlení výběru osou
+    obrací jen `mirrorH`, svislé zůstává.
+15. Vybraná značka (a každá vybíratelná anotace z registru, i značka řezu) se kreslí barvou výběru a tlustší
+    (`render/marks.ts`); hlídá obecný test `marks.test.ts` přes druhy z registru, ne jen přes značky.

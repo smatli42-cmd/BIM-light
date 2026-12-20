@@ -7,7 +7,7 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { omitIds } from '../../model/update.ts';
 import { paperDrafts } from '../../sheet/paper-drafts.ts';
-import { symbolFactor, symbolPointMap, symbolShape } from '../../symbol/geometry.ts';
+import { symbolFactor, symbolMirrored, symbolPointMap, symbolShape } from '../../symbol/geometry.ts';
 import type { SymbolInstance } from '../../symbol/types.ts';
 import { detachedShape } from '../block/shared.ts';
 import { S, type JsonSchema } from '../schema.ts';
@@ -36,7 +36,7 @@ function exploded(m: Model, s: SymbolInstance, scale: number, newId: () => strin
       id: newId(),
       owner: s.owner,
       annotationLayerId: s.annotationLayerId,
-      shape: symbolShape(detachedShape(d.shape), f, k, s.mirror),
+      shape: symbolShape(detachedShape(d.shape), f, k, symbolMirrored(s)),
       locked: false,
     };
   });

@@ -22,8 +22,22 @@ export function SelectedSymbolsInfo({ s, symbols }: { s: Session; symbols: reado
         />
       </label>
       <label>
-        <input type="checkbox" checked={first.mirror} onChange={() => update({ mirror: !first.mirror })} />{' '}
-        Zrcadlit
+        <input
+          data-testid="symbol-mirror-h"
+          type="checkbox"
+          checked={first.mirrorH}
+          onChange={() => update({ mirrorH: !first.mirrorH })}
+        />{' '}
+        Zrcadlit vodorovně
+      </label>
+      <label>
+        <input
+          data-testid="symbol-mirror-v"
+          type="checkbox"
+          checked={first.mirrorV}
+          onChange={() => update({ mirrorV: !first.mirrorV })}
+        />{' '}
+        Zrcadlit svisle
       </label>
       <label>
         <input

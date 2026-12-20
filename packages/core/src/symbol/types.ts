@@ -18,8 +18,10 @@ export interface SymbolInstance {
   readonly at: Vec2;
   /** Natočení ve stupních proti směru hodin. */
   readonly angleDeg: number;
-  /** Zrcadleno podle svislé osy bloku (před natočením). */
-  readonly mirror: boolean;
+  /** Zrcadleno vodorovně = podle svislé osy bloku (místní x se obrátí; před natočením). */
+  readonly mirrorH: boolean;
+  /** Zrcadleno svisle = podle vodorovné osy bloku (místní y se obrátí; před natočením); jde s vodorovným. */
+  readonly mirrorV: boolean;
   /** Poměr kusu (výchozí 1); druh značky (modelová / výkresová) je vlastnost definice. */
   readonly scale: number;
   /** Skupina anotací (základ 28). */

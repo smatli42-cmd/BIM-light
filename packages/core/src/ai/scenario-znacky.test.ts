@@ -9,6 +9,8 @@ interface Row {
   name: string | null;
   category: string | null;
   angleDeg: number;
+  mirrorH: boolean;
+  mirrorV: boolean;
   bounds: { min: { x: number; y: number }; max: { x: number; y: number } } | null;
 }
 
@@ -47,6 +49,12 @@ describe('AI scénář: značky 2D (navrh-znacky-2d / Z1 8)', () => {
 
     c.ai.call('symbol.update', { ids: [id], angleDeg: 90 });
     expect(must(list()[0]).angleDeg).toBe(90);
+    // Zrcadlení podle obou os zvlášť a nezávisle (info box: Zrcadlit vodorovně / svisle).
+    c.ai.call('symbol.update', { ids: [id], mirrorH: true });
+    expect(must(list()[0])).toMatchObject({ mirrorH: true, mirrorV: false });
+    c.ai.call('symbol.update', { ids: [id], mirrorV: true });
+    expect(must(list()[0])).toMatchObject({ mirrorH: true, mirrorV: true });
+    c.ai.call('symbol.update', { ids: [id], mirrorH: false, mirrorV: false });
     c.ai.call('symbol.replace', { ids: [id], blockId: strom });
     expect(must(list()[0]).category).toBe('sc-vegetation');
     expect(c.ai.raw('block.delete', { blockId: strom }).ok).toBe(false);

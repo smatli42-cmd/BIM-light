@@ -92,7 +92,8 @@ export class SymbolTool implements Tool {
       owner: { kind: 'storey', storeyId: this.s.storeyId },
       at,
       angleDeg,
-      mirror: false,
+      mirrorH: false,
+      mirrorV: false,
       scale: 1,
       annotationLayerId: '',
     };

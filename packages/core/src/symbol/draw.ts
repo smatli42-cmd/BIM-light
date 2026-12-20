@@ -20,7 +20,7 @@ import type { ResolvedEffect } from '../style/types.ts';
 import { annotationState } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
 import type { GraphicView } from '../view/types.ts';
-import { boundsOf, symbolFactor, symbolPointMap, symbolShape } from './geometry.ts';
+import { boundsOf, symbolFactor, symbolMirrored, symbolPointMap, symbolShape } from './geometry.ts';
 import { MASK_COLOR, type SymbolInstance, type SymbolOwner } from './types.ts';
 
 export const SYMBOL_CATEGORY = 'symbol' as const;
@@ -66,7 +66,10 @@ export function symbolDrafts(m: Model, s: SymbolInstance, scale: number): DraftI
   if (!b) return [];
   const k = symbolFactor(b, s, scale);
   const f = symbolPointMap(b, s, k);
-  return paperDrafts(m, 'block', b.id).map((d) => ({ ...d, shape: symbolShape(d.shape, f, k, s.mirror) }));
+  return paperDrafts(m, 'block', b.id).map((d) => ({
+    ...d,
+    shape: symbolShape(d.shape, f, k, symbolMirrored(s)),
+  }));
 }
 
 type Box = { min: Vec2; max: Vec2 };

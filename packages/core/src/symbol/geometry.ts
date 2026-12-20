@@ -1,5 +1,5 @@
 // Geometrie kusu značky (Z1): kresba bloku → souřadnice vlastníka. Bod vložení bloku jde na `at`, kresba se
-// zrcadlí podle svislé osy, zvětší (druh × poměr) a natočí. Výkresová značka (mm papíru) se v pohledu násobí
+// zrcadlí podle místních os (vodorovně, svisle), zvětší (druh × poměr) a natočí. Výkresová značka (mm papíru) se v pohledu násobí
 // měřítkem, aby měla na papíře stále stejnou velikost (kap. 3); modelová je v mm skutečnosti.
 import type { Block2D } from '../block/types.ts';
 import { mapShape } from '../drafting/transform.ts';
@@ -21,13 +21,17 @@ export function symbolPointMap(b: Block2D, s: SymbolInstance, k: number): (p: Ve
   const a = (s.angleDeg * Math.PI) / 180;
   const c = Math.cos(a);
   const sn = Math.sin(a);
-  const m = s.mirror ? -1 : 1;
+  const mx = s.mirrorH ? -1 : 1;
+  const my = s.mirrorV ? -1 : 1;
   return (p) => {
-    const x = (p.x - b.base.x) * k * m;
-    const y = (p.y - b.base.y) * k;
+    const x = (p.x - b.base.x) * k * mx;
+    const y = (p.y - b.base.y) * k * my;
     return { x: s.at.x + x * c - y * sn, y: s.at.y + x * sn + y * c };
   };
 }
+
+/** Orientace kresby se obrátí jen při jednom zrcadlení z dvou (oblouky a výdutě se obrátí jen při jednom zrcadlení z dvou). */
+export const symbolMirrored = (s: SymbolInstance): boolean => s.mirrorH !== s.mirrorV;
 
 /** Tvar kresby bloku v souřadnicích vlastníka (poloměry kružnic a oblouků se zvětší také). */
 export function symbolShape(shape: DraftShape, f: (p: Vec2) => Vec2, k: number, mirror: boolean): DraftShape {

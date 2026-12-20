@@ -31,12 +31,15 @@ const moved = (m: Model, s: SymbolInstance, v: Vec3): SymbolInstance => {
   return { ...s, at: { x: s.at.x + d.x, y: s.at.y + d.y } };
 };
 
-/** Kus po shodnosti: bod vložení, směr osy x kusu (zrcadlený kus má osu obrácenou) a příznak zrcadlení. */
+/**
+ * Kus po shodnosti: bod vložení, směr osy x kusu (vodorovně zrcadlený kus má osu obrácenou) a příznak
+ * vodorovného zrcadlení; svislé zrcadlení zůstává (obraz osy x a otáčení orientace určují zbytek).
+ */
 export function shapedSymbol(s: SymbolInstance, t: Similarity): SymbolInstance {
-  const mirror = s.mirror !== t.mirrored;
-  const axis = mapAngle(t, s.angleDeg + (s.mirror ? 180 : 0));
-  const angleDeg = (((axis - (mirror ? 180 : 0)) % 360) + 360) % 360;
-  return { ...s, at: mapPt(t, s.at), angleDeg, mirror };
+  const mirrorH = s.mirrorH !== t.mirrored;
+  const axis = mapAngle(t, s.angleDeg + (s.mirrorH ? 180 : 0));
+  const angleDeg = (((axis - (mirrorH ? 180 : 0)) % 360) + 360) % 360;
+  return { ...s, at: mapPt(t, s.at), angleDeg, mirrorH };
 }
 
 export const symbolMover: Mover = {

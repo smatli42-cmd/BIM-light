@@ -17,9 +17,14 @@ import {
 
 const IDS: JsonSchema = { type: 'array', items: S.id, description: 'id značek' };
 const ANGLE = S.number('natočení (°, proti směru hodin)');
-const MIRROR: JsonSchema = {
+const MIRROR_H: JsonSchema = {
   type: 'boolean',
-  description: 'zrcadlit podle svislé osy bloku (před natočením)',
+  description: 'zrcadlit vodorovně = podle svislé osy značky (místní x se obrátí; před natočením)',
+};
+const MIRROR_V: JsonSchema = {
+  type: 'boolean',
+  description:
+    'zrcadlit svisle = podle vodorovné osy značky (místní y se obrátí; před natočením); jde s mirrorH',
 };
 const SCALE = S.number('poměr kusu (1 = jak je blok nakreslen)', { exclusiveMinimum: 0 });
 const MASK: JsonSchema = {
@@ -34,7 +39,8 @@ export const symbolPlace = defineCommand<
     blockId: Id;
     at: Vec2;
     angleDeg?: number;
-    mirror?: boolean;
+    mirrorH?: boolean;
+    mirrorV?: boolean;
     scale?: number;
     annotationLayerId?: Id;
     mask?: boolean;
@@ -45,7 +51,7 @@ export const symbolPlace = defineCommand<
   description:
     'Vloží značku 2D (blok účelu Značka, dotaz block.list) do půdorysu podlaží (storeyId), řezu / pohledu ' +
     '(sectionId) nebo na výkres (sheetId); jinde se nekreslí, ani ve 3D. at = bod vložení (mm vlastníka), ' +
-    'angleDeg, mirror, scale (poměr), annotationLayerId (výchozí: štafáž, vegetace a vozidla do skupiny ' +
+    'angleDeg, mirrorH / mirrorV (zrcadlení podle svislé / vodorovné osy značky), scale (poměr), annotationLayerId (výchozí: štafáž, vegetace a vozidla do skupiny ' +
     'Štafáž, ostatní jako 2D kresba), mask = maskovací plocha. Výkresová značka má stejnou velikost na papíře ' +
     'v každém měřítku, modelová je ve skutečné velikosti. Není ve výkazech ani v IFC. Vrátí id značky.',
   group: 'Anotace',
@@ -55,7 +61,8 @@ export const symbolPlace = defineCommand<
       blockId: S.id,
       at: S.point,
       angleDeg: ANGLE,
-      mirror: MIRROR,
+      mirrorH: MIRROR_H,
+      mirrorV: MIRROR_V,
       scale: SCALE,
       annotationLayerId: S.id,
       mask: MASK,
@@ -72,7 +79,8 @@ export const symbolPlace = defineCommand<
       owner,
       at: { x: p.at.x, y: p.at.y },
       angleDeg: p.angleDeg ?? 0,
-      mirror: p.mirror ?? false,
+      mirrorH: p.mirrorH ?? false,
+      mirrorV: p.mirrorV ?? false,
       scale: p.scale ?? 1,
       annotationLayerId: symbolLayer(model, b, owner, p.annotationLayerId),
       ...(p.mask && { mask: true }),
@@ -84,7 +92,8 @@ export const symbolPlace = defineCommand<
 export const symbolUpdate = defineCommand<{
   ids: Id[];
   angleDeg?: number;
-  mirror?: boolean;
+  mirrorH?: boolean;
+  mirrorV?: boolean;
   scale?: number;
   annotationLayerId?: Id;
   mask?: boolean;
@@ -93,14 +102,15 @@ export const symbolUpdate = defineCommand<{
   name: 'symbol.update',
   label: 'Upravit značku',
   description:
-    'Upraví vložené značky: angleDeg, mirror, scale (poměr), annotationLayerId, mask (maskovací plocha), locked. ' +
+    'Upraví vložené značky: angleDeg, mirrorH / mirrorV (zrcadlení podle svislé / vodorovné osy značky, nezávislé), scale (poměr), annotationLayerId, mask (maskovací plocha), locked. ' +
     'Kresbu značky mění Editor 2D (blok) – pro všechny výskyty.',
   group: 'Anotace',
   params: S.object(
     {
       ids: IDS,
       angleDeg: ANGLE,
-      mirror: MIRROR,
+      mirrorH: MIRROR_H,
+      mirrorV: MIRROR_V,
       scale: SCALE,
       annotationLayerId: S.id,
       mask: MASK,
@@ -115,7 +125,8 @@ export const symbolUpdate = defineCommand<{
     const change = Object.fromEntries(
       Object.entries({
         angleDeg: p.angleDeg,
-        mirror: p.mirror,
+        mirrorH: p.mirrorH,
+        mirrorV: p.mirrorV,
         scale: p.scale,
         annotationLayerId: p.annotationLayerId,
         mask: p.mask,

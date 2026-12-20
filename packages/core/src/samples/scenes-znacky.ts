@@ -46,7 +46,23 @@ function blocks(c: SampleContext) {
       line(-250, 1250, 250, 1250),
     ],
   );
-  return { north, tree, man };
+  // Výrazně nesouměrné: auto z boku (příď vpravo, kabina vzadu) – zrcadlení je na něm poznat.
+  const car = symbolBlock(
+    c,
+    { name: 'Auto – z boku', units: 'model', category: 'sc-vehicles', direction: 'top' },
+    [
+      line(-2200, 0, 2200, 0),
+      line(2200, 0, 2200, 500),
+      line(2200, 500, 1000, 650),
+      line(1000, 650, 300, 1300),
+      line(300, 1300, -1100, 1300),
+      line(-1100, 1300, -2200, 650),
+      line(-2200, 650, -2200, 0),
+      circle(-1300, 0, 300),
+      circle(1300, 0, 300),
+    ],
+  );
+  return { north, tree, man, car };
 }
 
 export const ZNACKY_SCENE: Sample = {
@@ -56,7 +72,7 @@ export const ZNACKY_SCENE: Sample = {
   date: '2026-12-20',
   description:
     'Značky 2D Z1 (?flags=znacky): Sever je výkresová značka (20 mm na papíře v každém měřítku), čtyři ' +
-    'stromy ø 4 000 jsou modelové (v 1 : 100 40 mm), jeden s maskovací plochou přes roh domu. Postava stojí ' +
+    'stromy ø 4 000 jsou modelové (v 1 : 100 40 mm), jeden s maskovací plochou přes roh domu. Nesouměrné auto z boku je vložené třikrát: původně, zrcadlené vodorovně (podle svislé osy) a zrcadlené svisle (podle vodorovné osy). Postava stojí ' +
     've fasádě Jih na ±0,000 a v půdorysu není. Druhý půdorys „1NP – Projekt“ má styl Projekt: štafáž a ' +
     'vegetace (skupina anotací Štafáž) jsou skryté, Sever zůstane. Úprava bloku Strom v Editoru 2D změní ' +
     'všechny stromy; Rozložit udělá z jednoho 2D kresbu.',
@@ -72,6 +88,11 @@ export const ZNACKY_SCENE: Sample = {
     for (const at of [vec(-3500, 8500), vec(3000, 9500), vec(12500, 2000)])
       c.run('symbol.place', { storeyId: c.storeyId, blockId: b.tree, at });
     c.run('symbol.place', { storeyId: c.storeyId, blockId: b.tree, at: vec(9300, -300), mask: true });
+    // Auto z boku: první stojí přídí doprava, druhé je zrcadlené vodorovně (příď vlevo), třetí svisle
+    // (střechou dolů) – ať je zrcadlení podle každé osy vidět.
+    c.run('symbol.place', { storeyId: c.storeyId, blockId: b.car, at: vec(1500, -2500) });
+    c.run('symbol.place', { storeyId: c.storeyId, blockId: b.car, at: vec(7500, -2500), mirrorH: true });
+    c.run('symbol.place', { storeyId: c.storeyId, blockId: b.car, at: vec(4500, -5500), mirrorV: true });
     const [south] = c.run('section.create', {
       name: 'Jih',
       kind: 'elevation',
