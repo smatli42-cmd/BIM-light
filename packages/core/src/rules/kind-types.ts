@@ -29,6 +29,7 @@ export type ElementKind =
   | 'planLevelDim'
   | 'tag'
   | 'draft'
+  | 'symbol'
   | 'section'
   | 'levelDim'
   | 'sectionDim'

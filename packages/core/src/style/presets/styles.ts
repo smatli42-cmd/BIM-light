@@ -25,7 +25,7 @@ export const STYLE_PRESETS: readonly StylePreset[] = [
     name: 'Studie',
     detail: 'coarse',
     defaultScale: 100,
-    visibleAnnotations: ['drawing-2d', 'dims-study'],
+    visibleAnnotations: ['drawing-2d', 'dims-study', 'staffage'],
     defaultAnnotationKey: 'dims-study',
     comboKey: 'none',
     categoryGraphics: { wall: { fillColor: WALL_FILL, lineColor: '#000000', hatch: 'none' } },

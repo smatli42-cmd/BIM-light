@@ -33,4 +33,6 @@ export const LAYER_PRESETS: readonly LayerPreset[] = [
   ann('dims-study', 'Kóty a popisky – studie'),
   ann('dims-dsp', 'Kóty a popisky – DSP a PPS'),
   ann('dims-pps', 'Kóty a popisky – PPS'),
+  // Štafáž, vegetace a vozidla – značky 2D (návrh Značky 2D, kap. 10): Projekt je skrývá.
+  ann('staffage', 'Štafáž'),
 ];

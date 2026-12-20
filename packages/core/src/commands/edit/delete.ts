@@ -47,10 +47,11 @@ const FOUND: Record<DeleteKey, (m: Model, id: Id) => unknown> = {
   planLevelDimIds: anyLevelDimOf,
   levelDimIds: anyLevelDimOf,
   draftIds: draftOf,
+  symbolIds: (m, id) => m.symbols?.[id] ?? fail('not-found', `Značka ${id} neexistuje`),
 };
 
 /** Druhy bez vlastních vazeb při mazání: záznam se jen vypustí ze své části modelu. */
-type PlainPart = 'stairs' | 'railings' | 'cabinets' | 'items' | 'worktops' | 'electroElements' | 'sections';
+type PlainPart = 'symbols' | 'stairs' | 'railings' | 'cabinets' | 'items' | 'worktops' | 'electroElements' | 'sections';
 const PLAIN: readonly (readonly [PlainPart, DeleteKey])[] = [
   ['stairs', 'stairIds'],
   ['railings', 'railingIds'],
@@ -59,6 +60,7 @@ const PLAIN: readonly (readonly [PlainPart, DeleteKey])[] = [
   ['worktops', 'worktopIds'],
   ['electroElements', 'electroIds'],
   ['sections', 'sectionIds'],
+  ['symbols', 'symbolIds'],
 ];
 
 export const selectionDelete = defineCommand<Params>({

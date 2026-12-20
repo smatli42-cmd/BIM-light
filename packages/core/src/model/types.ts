@@ -36,6 +36,7 @@ import type { Group, GroupType } from '../group/types.ts';
 import type { WindowType } from '../window/types.ts';
 import type { ElectroElement, ElectroGroup, ElectroType } from '../electro/types.ts';
 import type { DraftItem } from '../drafting/types.ts';
+import type { SymbolCategory, SymbolInstance } from '../symbol/types.ts';
 import type { Stair, StairRules, StairType } from '../stair/types.ts';
 import type { Railing, RailingRules, RailingType } from '../railing/types.ts';
 import type { ProjectInfo } from '../project-info/types.ts';
@@ -50,7 +51,7 @@ import type { CustomTemplate } from '../item-template/custom-types.ts';
 import type { ShelfSpanRule } from '../cabinet/spans.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 135;
+export const SCHEMA_VERSION = 136;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -288,6 +289,10 @@ export interface Model {
   readonly titleBlocks: Readonly<Record<Id, TitleBlock>>;
   /** Bloky Editoru 2D (ED2): symboly, později profily, značky, detaily; kresba = 2D kresba s vlastníkem blok. */
   readonly blocks: Readonly<Record<Id, Block2D>>;
+  /** Značky 2D (návrh Značky 2D, Z1): kusy bloků účelu Značka v jednom místě; nevykazují se, nejsou v IFC. */
+  readonly symbols: Readonly<Record<Id, SymbolInstance>>;
+  /** Kategorie značek (Doplňky, Štafáž… / Orientace, Výkres…); výchozí `DEFAULT_SYMBOL_CATEGORIES`. */
+  readonly symbolCategories: Readonly<Record<Id, SymbolCategory>>;
   /** Profily (průřezy) – knihovna projektu sdílená programem (navrh-atyp-nabytek-2 3.2; Editor 2D ED5). */
   readonly profiles: Readonly<Record<Id, ProfileDef>>;
   /** Styly čel nábytku (atyp A3c, front-style-types.ts). */

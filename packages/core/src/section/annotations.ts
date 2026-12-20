@@ -4,12 +4,14 @@ import { group, type SkipLog } from '../draw-guard/skip-log.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import { drawCompositionTags } from '../composition-tag/draw.ts';
 import { drawDrafts } from '../drafting/draw.ts';
+import { drawSymbols } from '../symbol/draw.ts';
 import { drawLevelDims } from '../level-dim/draw.ts';
 import type { Model } from '../model/types.ts';
 import { drawSectionDims } from '../section-dim/draw.ts';
 import type { Section } from './types.ts';
 
 export const drawSectionAnnotations = (model: Model, s: Section, log?: SkipLog): Primitive[] => [
+  ...group(log, 'symbol', () => drawSymbols(model, s, { kind: 'section', sectionId: s.id }, log)),
   ...group(log, 'levelDim', () => drawLevelDims(model, s, log)),
   ...group(log, 'sectionDim', () => drawSectionDims(model, s, log)),
   ...group(log, 'draft', () => drawDrafts(model, s, { kind: 'section', sectionId: s.id }, log)),

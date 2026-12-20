@@ -10,6 +10,7 @@ import { blockDimValue, validBlockDims } from '../sheet/block-dims.ts';
 import { paperDrafts } from '../sheet/paper-drafts.ts';
 import { fail } from '../commands/types.ts';
 import { defineQuery } from './types.ts';
+import { symbolUses } from '../commands/symbol/shared.ts';
 
 /** Obálka kresby bloku (mm bloku); null = prázdný blok. */
 export function blockBounds(m: Model, b: Block2D): { x0: number; y0: number; x1: number; y1: number } | null {
@@ -53,6 +54,7 @@ export const blockList = defineQuery<Record<string, never>, unknown>({
       purpose: b.purpose,
       units: b.units,
       base: b.base,
+      ...(b.purpose === 'symbol' && { category: b.category, direction: b.direction, uses: symbolUses(m, b.id) }),
       items: paperDrafts(m, 'block', b.id).length,
       bounds: blockBounds(m, b),
       ...(b.purpose === 'profile' && { profileId: profileOfBlock(m, b.id)?.id }),

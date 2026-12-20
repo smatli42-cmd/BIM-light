@@ -103,6 +103,8 @@ export const NOT_STANDARDS: readonly RecordPart[] = [
   'sheetFolders',
   // Vlastní razítka mají kresbu ve 2D kresbě projektu – přenos do šablony / standardu až s V3+ (STAV-vykresy).
   'titleBlocks',
+  // Kategorie značek 2D (Z1) patří k blokům projektu – do šablony s knihovnou značek (Z3).
+  'symbolCategories',
   // Bloky Editoru 2D (ED2) mají kresbu ve 2D kresbě projektu – knihovna symbolů do šablony až s ED6.
   'blocks',
   // Styly čel (A3c) odkazují na profily a materiály projektu – převzetí spolu s profily až s ED6 / A5.

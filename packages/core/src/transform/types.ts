@@ -30,6 +30,7 @@ export const SELECTION_KEYS = [
   'planLevelDimIds',
   'sectionIds',
   'draftIds',
+  'symbolIds',
 ] as const;
 export type SelectionKey = (typeof SELECTION_KEYS)[number];
 export type SelectionIds = Partial<Record<SelectionKey, readonly Id[]>>;

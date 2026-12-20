@@ -61,7 +61,10 @@ describe('revize 01-10, 06-4: registr druhů prvků (rozšíření tabulky zákl
 
   it('revize 06-4: sloupce registru odpovídají záznamům – podlaží, řez, kategorie, typ (Rodinný dům)', () => {
     const m = house();
-    for (const it of allItems(m)) {
+    // Kresba definice bloku (značka Z1 v ukázce) nepatří podlaží ani řezu – je to obsah knihovny, ne prvek.
+    const definition = (it: { record: unknown }) =>
+      (it.record as { owner?: { kind?: string } }).owner?.kind === 'block';
+    for (const it of allItems(m).filter((x) => !definition(x))) {
       const r = rulesFor(it.kind);
       const rec = it.record as {
         category?: string;

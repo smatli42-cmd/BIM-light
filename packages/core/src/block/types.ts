@@ -21,7 +21,7 @@ export type BlockPurpose =
 export const BLOCK_PURPOSES_READY: readonly BlockPurpose[] = ['symbol'];
 
 export const BLOCK_PURPOSE_NAMES: Readonly<Record<BlockPurpose, string>> = {
-  symbol: 'Symbol',
+  symbol: 'Značka',
   profile: 'Profil',
   boardOutline: 'Obrys dílce',
   profilePath: 'Dráha lišty',
@@ -47,4 +47,14 @@ export interface Block2D {
   readonly base: Vec2;
   /** Kóty bloku (k bodům kresby a k bodu vložení); chybí = žádné. */
   readonly dims?: Readonly<Record<Id, BlockDim>>;
+  /**
+   * Kategorie značky (účel `symbol`; návrh Značky 2D kap. 11, `model.symbolCategories`). Příkazy ji u značky
+   * vždy zapíšou; chybí jen u bloků jiných účelů – `blockCategory` pak vrátí Vlastní podle druhu.
+   */
+  readonly category?: Id;
+  /** Směr kresby značky (jen řadí nabídku): shora / pohled. */
+  readonly direction?: SymbolDirection;
 }
+
+export type SymbolDirection = 'top' | 'elevation';
+export const SYMBOL_DIRECTIONS: readonly SymbolDirection[] = ['top', 'elevation'];

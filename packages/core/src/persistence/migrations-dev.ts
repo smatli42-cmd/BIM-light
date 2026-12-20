@@ -1,5 +1,6 @@
 // Kroky migrace projektu 110 → 135 (vývojová fáze, většinou bez převodu): oddělené z migrations.ts kvůli
 // limitu velikosti souboru (základ 33). Pořadí a obsah kroků beze změny.
+import { defaultSymbolCategories } from '../symbol/types.ts';
 import type { DisplaySettings } from '../style/types.ts';
 import type { Migrations } from './migrate.ts';
 
@@ -77,4 +78,10 @@ export const DEV_STEPS: Migrations = {
   133: (data) => data,
   // 134 → 135 (bez převodu): `drawerHeights`, kolečka / nožky, konec follow uvnitř hrany, řezy výkresu atypu.
   134: (data) => data,
+  // 135 → 136 (vývojová fáze): Značky 2D Z1 – prázdné `symbols` a výchozí `symbolCategories` (jako 110 bloky).
+  135: (data) => ({
+    ...data,
+    symbols: data['symbols'] ?? {},
+    symbolCategories: data['symbolCategories'] ?? defaultSymbolCategories(),
+  }),
 };

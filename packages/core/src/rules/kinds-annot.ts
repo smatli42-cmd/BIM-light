@@ -46,6 +46,15 @@ export const ANNOTATION_KINDS = {
     viewHide: 'stay',
     snaps: ['endpoint', 'intersection', 'midpoint', 'center', 'quadrant', 'face'],
   },
+  /** Značka 2D (návrh Značky 2D, Z1): kus bloku účelu Značka; patří podlaží, řezu nebo listu, nevykazuje se. */
+  symbol: {
+    ...ANNOTATION,
+    part: 'symbols',
+    category: 'symbol',
+    home: 'owner',
+    selectionKey: 'symbolIds',
+    viewHide: 'stay',
+  },
   /** Řez / pohled (rozhodnutí 19): v půdorysu je to značka řezu; posouvá se, nekopíruje. */
   section: {
     ...ANNOTATION,

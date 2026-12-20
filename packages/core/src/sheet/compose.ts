@@ -10,7 +10,8 @@ import { sheetsOf } from './folders.ts';
 import { frameRect, paperSize, sheetFrame, type Rect, type Size } from './formats.ts';
 import { drawingRect } from './layout.ts';
 import { sheetLook, type SheetLook } from './look.ts';
-import { drawPaperDraft, paperDrafts } from './paper-drafts.ts';
+import { drawPaperDraft, paperDrafts, paperEffect } from './paper-drafts.ts';
+import { drawSheetSymbols } from '../symbol/draw.ts';
 import { sourceDrawing, sourceInfo } from './source.ts';
 import {
   drawTitleBlock,
@@ -134,6 +135,7 @@ export function composeSheet(m: Model, sheetId: Id): ComposedSheet | null {
     ...(fr.trimMarks ? [rectLine({ x: 0, y: 0, w: size.width, h: size.height }, look.trim, 'trim')] : []),
     rectLine(frame, fr.pen ? { ...look.frame, pen: fr.pen } : look.frame, 'frame'),
     ...drawTitleBlock(m, sheet, frame, look),
+    ...drawSheetSymbols(m, sheetId, (d) => paperEffect(m, d, look)),
     ...paperDrafts(m, 'sheet', sheetId).flatMap((d) => drawPaperDraft(m, d, look, { x: 0, y: 0 })),
   ];
   for (const p of drawings) {

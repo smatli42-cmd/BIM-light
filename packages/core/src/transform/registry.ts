@@ -17,6 +17,7 @@ import { worktopMover } from './movers-worktop.ts';
 import { electroMover, openingMover, roomMover, slabOpeningMover } from './movers-hosted.ts';
 import { dimensionMover, planLevelDimMover, sectionMover } from './movers-annot.ts';
 import { draftMover } from './movers-draft.ts';
+import { symbolMover } from './movers-symbol.ts';
 import type { CopyMaps, Mover, SelectionIds, SelectionKey, Vec3 } from './types.ts';
 
 export const MOVERS: readonly Mover[] = [
@@ -37,6 +38,7 @@ export const MOVERS: readonly Mover[] = [
   planLevelDimMover,
   sectionMover,
   draftMover,
+  symbolMover,
 ];
 
 const idsOf = (sel: SelectionIds, key: SelectionKey): readonly Id[] => [...new Set(sel[key] ?? [])];

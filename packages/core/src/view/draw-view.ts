@@ -44,6 +44,7 @@ import { drawFloorFills } from '../covering/draw-floor-fill.ts';
 import { drawTileJoints } from '../covering/draw-joints.ts';
 import { drawSectionMarks } from '../section/mark.ts';
 import { drawPlanLevels } from '../level-dim/plan.ts';
+import { drawSymbols } from '../symbol/draw.ts';
 import { drawDrafts } from '../drafting/draw.ts';
 import { drawElectro } from '../electro/draw-view.ts';
 import { viewDimensionSettings } from '../style/dimension-settings.ts';
@@ -214,6 +215,8 @@ export function drawView(input: Model, viewId: Id, options: DrawOptions = {}): D
     ...part('roof', () => drawRoofs(model, view, log)),
     ...part('beam', () => drawBeams(model, view, drawLookup(model, view), log)),
     ...part('electro', () => drawElectro(model, view, log)),
+    // Značky 2D pod anotacemi (maska značky nezakryje kóty ani popisy).
+    ...part('symbol', () => drawSymbols(model, view, { kind: 'storey', storeyId: view.storeyId }, log)),
     ...part('dimension', () => drawDimensions(model, view, log)),
     ...part('tag', () => drawTags(model, view, log)),
     ...part('section', () => drawSectionMarks(model, view, log)),

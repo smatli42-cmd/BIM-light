@@ -1,0 +1,137 @@
+// Kresba značek 2D (návrh Značky 2D kap. 10–11, Z1): kreslí je jen kreslič jejich vlastníka (půdorys podlaží,
+// řez / pohled, list) – jinde, ani ve 3D, se nečtou. Čáry mají pero, typ a barvu, jak byly v bloku nakresleny
+// (patro „vlastní grafika prvku“), nad tím kategorie Značky a styl (základy 11, 30). Volitelná maska
+// (výplň barvou papíru pod obálkou) zakryje model pod značkou; anotace se kreslí až po značkách.
+import { paperDrafts } from '../sheet/paper-drafts.ts';
+import { draftOwnEffect, draftLayerOf, layerLineEffect } from '../drafting/layer-line.ts';
+import { drawDraft } from '../drafting/draw.ts';
+import { segmentsPoints, shapeSegments } from '../drafting/path.ts';
+import { viewScale } from '../drafting/text.ts';
+import type { DraftItem } from '../drafting/types.ts';
+import type { Primitive } from '../drawing/primitives.ts';
+import type { Vec2 } from '../geometry/index.ts';
+import type { Model } from '../model/types.ts';
+import { annotationFacts } from '../section/facts.ts';
+import { each, type SkipLog } from '../draw-guard/skip-log.ts';
+import type { ElementFacts } from '../style/conditions.ts';
+import { resolveGraphics } from '../style/graphics.ts';
+import { styleTextSettings, TEXT_DEFAULTS } from '../style/text-settings.ts';
+import type { ResolvedEffect } from '../style/types.ts';
+import { annotationState } from '../view/effective.ts';
+import { viewShows } from '../view/hidden.ts';
+import type { GraphicView } from '../view/types.ts';
+import { boundsOf, symbolFactor, symbolPointMap, symbolShape } from './geometry.ts';
+import type { SymbolInstance, SymbolOwner } from './types.ts';
+
+export const SYMBOL_CATEGORY = 'symbol' as const;
+export const SYMBOL_SUBJECT = { kind: 'symbol', category: SYMBOL_CATEGORY } as const;
+
+/** Role výplně masky: plátno ji kreslí až po všem, co je v kresbě před ní (i po čarách). */
+export const SYMBOL_MASK_ROLE = 'maska značky';
+/** Barva masky = barva papíru (Archicad Zakrýt pozadí, Revit Masking Region). */
+export const MASK_COLOR = '#ffffff';
+
+const sameOwner = (a: SymbolOwner, b: SymbolOwner): boolean =>
+  a.kind === b.kind && JSON.stringify(a) === JSON.stringify(b);
+
+/** Značky vlastníka (bez ohledu na viditelnost). */
+export const symbolsOf = (m: Model, owner: SymbolOwner): SymbolInstance[] =>
+  Object.values(m.symbols ?? {}).filter((s) => sameOwner(s.owner, owner));
+
+/** Značky vlastníka viditelné v pohledu (skupina anotací zapnutá, kus v pohledu neskrytý). */
+export function visibleSymbols(m: Model, view: GraphicView, owner: SymbolOwner): SymbolInstance[] {
+  return symbolsOf(m, owner).filter(
+    (s) =>
+      annotationState(m.display, view, SYMBOL_SUBJECT, s.annotationLayerId).visible &&
+      viewShows(m, view, s.id),
+  );
+}
+
+/** Fakta čáry značky pro funkci grafiky: kategorie Značky, nad ní hladina a vlastní grafika čáry bloku. */
+export function symbolFacts(m: Model, s: SymbolInstance, d: DraftItem): ElementFacts {
+  const layer = draftLayerOf(m, d.annotationLayerId);
+  return {
+    ...annotationFacts(s.id, SYMBOL_CATEGORY, SYMBOL_SUBJECT, s.annotationLayerId),
+    ...(layer?.line && {
+      layerDefault: layerLineEffect(layer.line),
+      layerDefaultSource: `hladina ${layer.name}`,
+    }),
+    ownDefault: draftOwnEffect(d),
+    ownDefaultSource: 'čára značky',
+  };
+}
+
+/** Kresba bloku kusu v souřadnicích vlastníka (šrafy pod čarami). */
+export function symbolDrafts(m: Model, s: SymbolInstance, scale: number): DraftItem[] {
+  const b = m.blocks?.[s.blockId];
+  if (!b) return [];
+  const k = symbolFactor(b, s, scale);
+  const f = symbolPointMap(b, s, k);
+  return paperDrafts(m, 'block', b.id).map((d) => ({ ...d, shape: symbolShape(d.shape, f, k, s.mirror) }));
+}
+
+/** Obálka kusu v souřadnicích vlastníka (výběr, maska, dotaz symbol.list). */
+export function symbolBounds(m: Model, s: SymbolInstance, scale: number): { min: Vec2; max: Vec2 } | null {
+  const pts = symbolDrafts(m, s, scale).flatMap((d) =>
+    d.shape.kind === 'text'
+      ? [d.shape.at]
+      : d.shape.kind === 'label'
+        ? [d.shape.tip]
+        : segmentsPoints(shapeSegments(d.shape)),
+  );
+  return boundsOf(pts.length ? pts : [s.at]);
+}
+
+/** Primitiva jednoho kusu s danou grafikou čar (pohled i list). */
+export function drawSymbol(
+  m: Model,
+  s: SymbolInstance,
+  scale: number,
+  effect: (d: DraftItem) => ResolvedEffect,
+  textScale: number,
+  ts = TEXT_DEFAULTS,
+): Primitive[] {
+  const ds = symbolDrafts(m, s, scale);
+  const out: Primitive[] = [];
+  const box = s.mask ? symbolBounds(m, s, scale) : null;
+  if (box)
+    out.push({
+      kind: 'fill',
+      polygon: [box.min, { x: box.max.x, y: box.min.y }, box.max, { x: box.min.x, y: box.max.y }],
+      color: MASK_COLOR,
+      transparency: 0,
+      source: { elementId: s.id, role: SYMBOL_MASK_ROLE },
+    });
+  for (const d of ds) {
+    const g = effect(d);
+    if (g.visible) out.push(...drawDraft(m, { ...d, id: s.id }, g, textScale, ts));
+  }
+  return out.map((p) => ({ ...p, source: { ...p.source, elementId: s.id } }));
+}
+
+/** Značky vlastníka v pohledu (půdorys, řez). */
+export function drawSymbols(m: Model, view: GraphicView, owner: SymbolOwner, log?: SkipLog): Primitive[] {
+  const scale = viewScale(view);
+  const ts = styleTextSettings(m.display.styles[view.styleId]);
+  return visibleSymbols(m, view, owner).flatMap(
+    each(log, 'symbol', (s) =>
+      drawSymbol(
+        m,
+        s,
+        scale,
+        (d) => resolveGraphics(m.display, view, symbolFacts(m, s, d)).effect,
+        scale,
+        ts,
+      ),
+    ),
+  );
+}
+
+/** Značky listu (mm papíru, 1 : 1); grafika jako 2D kresba listu – papír styl nemá. */
+export function drawSheetSymbols(
+  m: Model,
+  sheetId: string,
+  effect: (d: DraftItem) => ResolvedEffect,
+): Primitive[] {
+  return symbolsOf(m, { kind: 'sheet', sheetId }).flatMap((s) => drawSymbol(m, s, 1, effect, 1));
+}

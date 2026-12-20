@@ -1,5 +1,6 @@
 // Nový prázdný projekt: budova, podlaží 1.NP, knihovní materiály, výchozí typy stěn,
 // nastavení zobrazení (Studie, Projekt) s kopiemi použitých šraf a pohled. Ukázková data jsou vymyšlená.
+import { defaultSymbolCategories } from '../symbol/types.ts';
 import { withCabinets } from '../cabinet/project.ts';
 import { withItems } from '../item/project.ts';
 import { withWorktops } from '../worktop/project.ts';
@@ -90,6 +91,8 @@ type BaseModel = Omit<
   | 'sheetFolders'
   | 'titleBlocks'
   | 'blocks'
+  | 'symbols'
+  | 'symbolCategories'
   | 'profiles'
   | 'frontStyles'
   | keyof ReturnType<typeof emptySectionData>
@@ -223,6 +226,8 @@ const emptyParts = () => ({
   sheetFolders: {},
   titleBlocks: {},
   blocks: {},
+  symbols: {},
+  symbolCategories: defaultSymbolCategories(),
   profiles: {},
   frontStyles: {},
   ...emptySectionData(),

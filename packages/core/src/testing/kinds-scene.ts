@@ -44,6 +44,9 @@ export function kindsScene() {
   f.run('dimension.create', { kind: 'length', ref: { wallId: wall, face: 'ref' }, viewId: f.viewId });
   f.run('planLevelDim.create', { storeyId, point: vec(2000, 4500) });
   f.run('draft.create', { storeyId, shape: { kind: 'line', a: vec(500, 5000), b: vec(2500, 5000) } });
+  const [sym] = f.run('block.create', { name: 'Značka', purpose: 'symbol', units: 'model' });
+  f.run('draft.create', { blockId: sym, shape: { kind: 'circle', center: vec(0, 0), radius: 300 } });
+  f.run('symbol.place', { storeyId, blockId: sym, at: vec(7000, 5000) });
   const [section] = f.run('section.create', { start: vec(-1000, 2000), end: vec(10000, 2000) });
   const [cabinet] = f.run('cabinet.create', {
     storeyId,

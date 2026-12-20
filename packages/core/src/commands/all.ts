@@ -113,6 +113,7 @@ import { DRAFT_SHAPE_COMMANDS } from './draft/draw-shapes.ts';
 import { DRAFT_TANGENT_COMMANDS } from './draft/draw-tangent.ts';
 import { DRAFT_DIM_COMMANDS } from './draft/dims.ts';
 import { BLOCK_COMMANDS } from './block/all.ts';
+import { SYMBOL_COMMANDS } from './symbol/all.ts';
 import { PROFILE_COMMANDS } from './profile/all.ts';
 import { ANNOTATION_LAYER_COMMANDS } from './view/annotation-layers.ts';
 import { SHEET_COMMANDS } from './sheet/all.ts';
@@ -205,6 +206,7 @@ export const CORE_COMMANDS = [
   ...DRAFT_TANGENT_COMMANDS,
   ...DRAFT_DIM_COMMANDS,
   ...BLOCK_COMMANDS,
+  ...SYMBOL_COMMANDS,
   ...PROFILE_COMMANDS,
   ...ANNOTATION_LAYER_COMMANDS,
   ...OPENING_COMMANDS,

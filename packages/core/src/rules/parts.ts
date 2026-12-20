@@ -51,4 +51,6 @@ export const DEFINITION_PARTS = [
   'titleBlocks',
   // bloky Editoru 2D (ED2)
   'blocks',
+  // kategorie značek 2D (Z1)
+  'symbolCategories',
 ] as const satisfies readonly RecordPart[];

@@ -1,6 +1,8 @@
 // Vytvořit blok z výběru (ED2; AutoCAD BLOCK, návrh Editor 2D -2, 3.2): vybraná 2D kresba (půdorys, řez,
 // výkres, razítko i jiný blok) se zkopíruje do nového bloku tak, že bod vložení je počátek bloku. Původní
 // kresba zůstane, kde byla (vložení symbolu až ED6).
+import { CATEGORY, DIRECTION, symbolFields } from './symbol-fields.ts';
+import type { SymbolDirection } from '../../block/types.ts';
 import type { Block2D, BlockPurpose, BlockUnits } from '../../block/types.ts';
 import { bakeDim, relinkCopies } from '../../drafting/dim2d-live.ts';
 import { translateShape } from '../../drafting/transform.ts';
@@ -25,13 +27,15 @@ export const blockFromSelection = defineCommand<{
   name?: string;
   purpose?: BlockPurpose;
   units?: BlockUnits;
+  category?: Id;
+  direction?: SymbolDirection;
 }>({
   name: 'block.fromSelection',
   label: 'Blok z výběru',
   description:
     'Vytvoří blok Editoru 2D z vybrané 2D kresby (AutoCAD BLOCK): draftIds, base = bod vložení v souřadnicích ' +
     'kresby (stane se počátkem bloku), name (výchozí „Symbol“), purpose (symbol), units (výchozí podle ' +
-    'kresby: půdorys a řez model, výkres a razítko papír). Kresba zůstane, kde byla. Vrátí id bloku.',
+    'kresby: půdorys a řez model, výkres a razítko papír), u značky category a direction. Kresba zůstane, kde byla. Vrátí id bloku.',
   group: 'Editor 2D',
   params: S.object(
     {
@@ -40,6 +44,8 @@ export const blockFromSelection = defineCommand<{
       name: NAME,
       purpose: PURPOSE,
       units: UNITS,
+      category: CATEGORY,
+      direction: DIRECTION,
     },
     ['draftIds', 'base'],
   ),
@@ -52,6 +58,7 @@ export const blockFromSelection = defineCommand<{
       units: p.units ?? unitsOf(model, src[0] as DraftItem),
       base: { x: 0, y: 0 },
     };
+    Object.assign(b, symbolFields(model, b, p));
     const by = { x: -p.base.x, y: -p.base.y };
     const drafts = { ...model.drafts };
     const created = [b.id];

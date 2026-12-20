@@ -27,6 +27,7 @@ import type { Section } from '../section/types.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
 import type { Slab } from '../slab/types.ts';
 import type { Stair } from '../stair/types.ts';
+import type { SymbolInstance } from '../symbol/types.ts';
 import type { WallTag } from '../tag/types.ts';
 import type { SelectionIds, SelectionKey } from '../transform/types.ts';
 import type { Wall } from '../wall/types.ts';
@@ -59,6 +60,7 @@ export interface KindRecords {
   levelDim: LevelDimension;
   sectionDim: SectionDimension;
   compositionTag: CompositionTag;
+  symbol: SymbolInstance;
 }
 
 export interface ItemOf<K extends ElementKind> {

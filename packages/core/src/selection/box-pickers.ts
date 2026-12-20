@@ -21,6 +21,8 @@ import { itemsOfKind, type KindRecords } from '../rules/items.ts';
 import { selectableSlabOpenings } from '../slab-opening/pick.ts';
 import { selectableSlabs } from '../slab/pick.ts';
 import { stairPlanLoops } from '../stair/pick.ts';
+import { symbolBounds } from '../symbol/draw.ts';
+import { viewScale } from '../drafting/text.ts';
 import { viewDimensionSettings } from '../style/dimension-settings.ts';
 import type { SelectionKey } from '../transform/types.ts';
 import { isDimensionVisible } from '../view/draw-view.ts';
@@ -132,4 +134,10 @@ export const BOX_PICKERS: Readonly<Record<SelectionKey, BoxPicker>> = {
     draftsInRect(c.model, c.view, { kind: 'storey', storeyId: c.view.storeyId }, c.rect, c.crossing).filter(
       (id) => isSelectable(c.model, c.view, id),
     ),
+  // Značka 2D: obálka kresby kusu, jen značky půdorysu tohoto podlaží.
+  symbolIds: (c) =>
+    pickKind(c, 'symbol', (s) => {
+      const b = s.owner.kind === 'storey' && s.owner.storeyId === c.view.storeyId && symbolBounds(c.model, s, viewScale(c.view));
+      return b ? [[b.min, { x: b.max.x, y: b.min.y }, b.max, { x: b.min.x, y: b.max.y }]] : [[]];
+    }),
 };

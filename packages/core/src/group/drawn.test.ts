@@ -88,7 +88,8 @@ describe('revize 04-3: prvky nakreslené v úpravách skupiny podle registru dru
 
   it('revize 04-3: klíče výběru, které skupiny neznají, jsou z registru – značka řezu a 2D kresba', () => {
     // Pracovní deska (E4e) patří svým skříňkám, členem skupiny zatím není (STAV-nabytek E4e, Rozhodl Code).
-    expect(UNGROUPED_KEYS).toEqual(['worktopIds', 'sectionIds', 'draftIds']);
+    // Značka 2D (Z1) členem skupiny zatím není (STAV-kresba-2d, Rozhodl Code Z1).
+    expect(UNGROUPED_KEYS).toEqual(['worktopIds', 'sectionIds', 'draftIds', 'symbolIds']);
     // Zábradlí členem samo není, ale jde se schodištěm (sloupec `hosts`), takže ho skupiny znají.
     expect(rulesFor('railing').groupMember).toBeNull();
     expect(UNGROUPED_KEYS).not.toContain('railingIds');

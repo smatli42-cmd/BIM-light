@@ -1,6 +1,6 @@
 // Příkazy bloku Editoru 2D (ED2; návrh Editor 2D -2, části 3 a 5): nový blok, vlastnosti, kopie, smazání
 // a bod vložení. Kresba bloku se kreslí obyčejnými příkazy 2D kresby (draft.create › blockId) – jedno jádro.
-import type { Block2D, BlockPurpose, BlockUnits } from '../../block/types.ts';
+import type { Block2D, BlockPurpose, BlockUnits, SymbolDirection } from '../../block/types.ts';
 import { bakeDim, relinkCopies } from '../../drafting/dim2d-live.ts';
 import { translateShape } from '../../drafting/transform.ts';
 import type { Vec2 } from '../../geometry/index.ts';
@@ -16,6 +16,8 @@ import { outlineBlockUses } from '../../cabinet/board-outline-block.ts';
 import { pathBlockUses } from '../../cabinet/part-path-block.ts';
 import { fail } from '../types.ts';
 import { blockOf2D, detachedShape, freeBlockName, NAME, PURPOSE, putBlock2D, UNITS } from './shared.ts';
+import { CATEGORY, DIRECTION, symbolFields } from './symbol-fields.ts';
+import { symbolUses } from '../symbol/shared.ts';
 
 /** Blok profilu mění jen příkazy profile.* (ED5, Rozhodl Code 52): kopie a smazání jdou s profilem. */
 function notProfile(m: Model, b: Block2D, what: string) {
@@ -33,15 +35,21 @@ export const blockCreate = defineCommand<{
   purpose?: BlockPurpose;
   units?: BlockUnits;
   base?: Vec2;
+  category?: Id;
+  direction?: SymbolDirection;
 }>({
   name: 'block.create',
   label: 'Nový blok 2D',
   description:
     'Založí prázdný blok Editoru 2D (AutoCAD BLOCK): name (výchozí „Symbol“), purpose (symbol), units ' +
     '(paper = mm na papíře, výchozí; model = mm skutečnosti), base = bod vložení (výchozí 0, 0). Kresbu do něj ' +
-    'přidá draft.create › blockId, kóty block.addDim. Vrátí id bloku.',
+    'přidá draft.create › blockId, kóty block.addDim. Značka: category (kategorie značek, výchozí Vlastní ' +
+    'podle units), direction (top = shora, elevation = pohled). Vrátí id bloku.',
   group: 'Editor 2D',
-  params: S.object({ name: NAME, purpose: PURPOSE, units: UNITS, base: S.point }, []),
+  params: S.object(
+    { name: NAME, purpose: PURPOSE, units: UNITS, base: S.point, category: CATEGORY, direction: DIRECTION },
+    [],
+  ),
   examples: [{ name: 'Šipka severu', purpose: 'symbol', units: 'paper' }],
   run(model, p, ctx) {
     const b: Block2D = {
@@ -51,7 +59,7 @@ export const blockCreate = defineCommand<{
       units: p.units ?? 'paper',
       base: p.base ?? { x: 0, y: 0 },
     };
-    return { model: putBlock2D(model, b), created: [b.id] };
+    return { model: putBlock2D(model, { ...b, ...symbolFields(model, b, p) }), created: [b.id] };
   },
 });
 
@@ -60,12 +68,18 @@ export const blockUpdate = defineCommand<{
   name?: string;
   purpose?: BlockPurpose;
   units?: BlockUnits;
+  category?: Id;
+  direction?: SymbolDirection;
 }>({
   name: 'block.update',
   label: 'Upravit blok 2D',
-  description: 'Změní název, účel nebo jednotky bloku Editoru 2D. Kresba bloku zůstane.',
+  description:
+    'Změní název, účel, jednotky, u značky kategorii (category) a směr (direction) bloku Editoru 2D. Kresba zůstane.',
   group: 'Editor 2D',
-  params: S.object({ blockId: S.id, name: NAME, purpose: PURPOSE, units: UNITS }, ['blockId']),
+  params: S.object(
+    { blockId: S.id, name: NAME, purpose: PURPOSE, units: UNITS, category: CATEGORY, direction: DIRECTION },
+    ['blockId'],
+  ),
   run(model, p) {
     const b = blockOf2D(model, p.blockId);
     if (p.purpose && p.purpose !== b.purpose) notProfile(model, b, 'účel nejde změnit');
@@ -77,7 +91,8 @@ export const blockUpdate = defineCommand<{
     const rest = Object.fromEntries(
       Object.entries({ purpose: p.purpose, units: p.units }).filter(([, v]) => v !== undefined),
     );
-    return { model: putBlock2D(model, { ...b, ...rest, ...renamed }) };
+    const next = { ...b, ...rest, ...renamed };
+    return { model: putBlock2D(model, { ...next, ...symbolFields(model, next, p, b) }) };
   },
 });
 
@@ -156,6 +171,8 @@ export const blockDelete = defineCommand<{ blockId: Id }>({
   run(model, p) {
     const b = blockOf2D(model, p.blockId);
     notProfile(model, b, 'smaže se s profilem (profile.delete)');
+    const uses = symbolUses(model, b.id);
+    if (uses) fail('invalid', `Značka „${b.name}“ je vložená ${uses}× – nejdřív smaž nebo rozlož její výskyty`);
     return { model: removeBlock(model, b.id) };
   },
 });

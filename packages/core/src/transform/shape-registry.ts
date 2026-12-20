@@ -24,6 +24,7 @@ import { railingShaper } from './movers-railing.ts';
 import { cabinetShaper } from './movers-cabinet.ts';
 import { itemShaper } from './movers-item.ts';
 import { draftShaper } from './movers-draft.ts';
+import { symbolShaper } from './movers-symbol.ts';
 import type { CopyMaps, SelectionIds, SelectionKey } from './types.ts';
 
 export const SHAPERS: readonly Shaper[] = [
@@ -43,6 +44,7 @@ export const SHAPERS: readonly Shaper[] = [
   planLevelDimShaper,
   sectionShaper,
   draftShaper,
+  symbolShaper,
 ];
 
 const idsOf = (sel: SelectionIds, key: SelectionKey): readonly Id[] => [...new Set(sel[key] ?? [])];

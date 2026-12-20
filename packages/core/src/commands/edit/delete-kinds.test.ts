@@ -26,7 +26,16 @@ describe('revize 06-4: selection.delete bere klíče výběru z registru', () =>
     expect(left.map((it) => it.kind)).toEqual([]);
     expect(Object.keys(f.model.sections)).toEqual([]);
     for (const kind of ELEMENT_KINDS)
-      if (rulesFor(kind).selectionKey) expect(Object.keys(f.model[rulesFor(kind).part]), kind).toEqual([]);
+      if (rulesFor(kind).selectionKey) {
+        // Kresba definice bloku (značka Z1) zůstává – je v knihovně, ne v podlaží.
+        const rest = Object.values(
+          f.model[rulesFor(kind).part] as Record<string, { owner?: { kind?: string } }>,
+        );
+        expect(
+          rest.filter((x) => x.owner?.kind !== 'block'),
+          kind,
+        ).toEqual([]);
+      }
     f.editor.undo();
     expect(Object.keys(f.model.electroElements)).toHaveLength(1);
     expect(Object.keys(f.model.stairs)).toHaveLength(1);

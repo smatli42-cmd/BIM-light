@@ -69,6 +69,7 @@ const FACTS: { readonly [K in ElementKind]: FactsOf<K> } = {
   levelDim: byCategory('levelDim'),
   sectionDim: byCategory('sectionDim'),
   compositionTag: byCategory('compositionTag'),
+  symbol: byCategory('symbol'),
 };
 
 function factsOf(m: Model, it: ModelItem): ElementFacts {

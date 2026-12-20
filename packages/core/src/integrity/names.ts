@@ -66,6 +66,8 @@ export const PART_NAMES: Readonly<Record<RecordPart, readonly [string, string]>>
   sheetFolders: ['Složka výkresů', 'složka výkresů'],
   titleBlocks: ['Razítko', 'razítko'],
   blocks: ['Blok 2D', 'blok 2D'],
+  symbols: ['Značka 2D', 'značka 2D'],
+  symbolCategories: ['Kategorie značek', 'kategorie značek'],
   profiles: ['Profil', 'profil'],
   frontStyles: ['Styl čela', 'styl čela'],
 };
