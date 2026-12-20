@@ -21,12 +21,63 @@ const MIN_BOX = 50;
 
 export const drawerCount = (sp: FrontCell) => sp.drawers ?? 3;
 
+/**
+ * Výšky čel zásuvek odspodu (fronta-nalezu-2 PK-7): podle poměrů `drawerHeights` (n malých + 1 velká),
+ * jinak stejné; mezi čely spára jako mezi dvířky. Vrací spodní hranu a výšku každého čela.
+ */
+export function drawerSlots(sp: FrontCell, z0: number, z1: number): { z: number; h: number }[] {
+  const n = drawerCount(sp);
+  const w = sp.drawerHeights?.length === n ? sp.drawerHeights : Array<number>(n).fill(1);
+  const sum = w.reduce((a, b) => a + b, 0);
+  const free = z1 - z0 - (n - 1) * DOOR_GAP;
+  let z = z0;
+  return w.map((k) => {
+    const slot = { z, h: (free * k) / sum };
+    z += slot.h + DOOR_GAP;
+    return slot;
+  });
+}
+
+/** Nejnižší čelo zásuvky přihrádky (kontrola nejmenší zásuvky). */
+export const lowestDrawer = (sp: FrontCell, z0: number, z1: number) =>
+  Math.min(...drawerSlots(sp, z0, z1).map((s) => s.h));
+
+/**
+ * Zásuvky z příkazu (setSpace, setFront): drawerHeights určí i počet; nový počet bez poměrů nebo null
+ * poměry zruší (zásuvky zase stejné).
+ */
+export function withDrawers<T extends FrontCell>(
+  cell: T,
+  drawers?: number,
+  heights?: readonly number[] | null,
+): T {
+  if (heights)
+    return { ...cell, drawers: heights.length, drawerHeights: heights.map((h) => Math.max(0.1, h)) };
+  if (heights === undefined && drawers === undefined) return cell;
+  const { drawerHeights: _h, ...rest } = cell;
+  return (drawers !== undefined ? { ...rest, drawers: Math.round(drawers) } : rest) as T;
+}
+
+/** Parametr příkazů setSpace / setFront: poměry výšek čel zásuvek. */
+export const DRAWER_HEIGHTS_SCHEMA = {
+  oneOf: [
+    {
+      type: 'array',
+      items: { type: 'number', exclusiveMinimum: 0 },
+      minItems: 1,
+      maxItems: 8,
+      description:
+        'nestejné zásuvky: poměry výšek čel odspodu, např. [2, 1, 1] = spodní dvojnásobná; počet zásuvek = délka pole',
+    },
+    { type: 'null', description: 'zásuvky zase stejně vysoké' },
+  ],
+} as const;
+
 /** Čela zásuvek odspodu nahoru, mezi nimi spára jako mezi dvířky. */
 export function drawerFronts(ctx: Ctx, gen: (i: number) => string, sp: FrontCell, fr: GridRect): Gen[] {
-  const n = drawerCount(sp);
-  const h = (fr.z1 - fr.z0 - (n - 1) * DOOR_GAP) / n;
+  const slots = drawerSlots(sp, fr.z0, fr.z1);
   const tf = ctx.t('drawerFront');
-  return Array.from({ length: n }, (_, i) => ({
+  return slots.map(({ z, h }, i) => ({
     role: 'drawerFront' as const,
     name: `čelo zásuvky ${i + 1}`,
     gen: gen(i),
@@ -34,7 +85,7 @@ export function drawerFronts(ctx: Ctx, gen: (i: number) => string, sp: FrontCell
     x: fr.x0,
     y: frontY(ctx, sp, tf),
     overlay: overlayOf(sp),
-    z: fr.z0 + i * (h + DOOR_GAP),
+    z,
     length: fr.x1 - fr.x0,
     width: h,
     thickness: tf,
@@ -66,46 +117,46 @@ const runnerLength = (ctx: Ctx, sp: FrontCell) => Math.min(sp.drawerDepth ?? Inf
 export function drawerBoxes(ctx: Ctx, key: string, sp: FrontCell, r: GridRect, fr: GridRect): Gen[] {
   const { t } = ctx;
   const y0 = ctx.y0 + (overlayOf(sp) === 'inset' ? t('drawerFront') : 0);
-  const n = drawerCount(sp);
   const tb = t('drawerBox');
-  const h = (fr.z1 - fr.z0 - (n - 1) * DOOR_GAP) / n;
   const wb = r.x1 - r.x0 - 2 * RUNNER;
   const L = runnerLength(ctx, sp);
   if (drawerBoxProblem(ctx, r)) return [];
   const x = r.x0 + RUNNER;
-  return Array.from({ length: n }, (_, i) => {
-    const lo = Math.max(r.z0, fr.z0 + i * (h + DOOR_GAP));
-    const hi = Math.min(r.z1, fr.z0 + i * (h + DOOR_GAP) + h);
-    const z = lo + BOX_BELOW;
-    const hb = hi - lo - BOX_BELOW - BOX_ABOVE;
-    if (hb < MIN_BOX) return [];
-    const g = (part: string) => `drawer:${key}:${i}:${part}`;
-    const name = (part: string) => `zásuvka ${i + 1} – ${part}`;
-    const base = { role: 'drawerBox' as const, z, thickness: tb };
-    const side = (part: string, at: number): Gen => ({
-      ...base,
-      name: name(part),
-      gen: g(part),
-      orientation: 'side',
-      ...{ x: at, y: y0, length: L, width: hb },
-    });
-    return [
-      side('bočnice levá', x),
-      side('bočnice pravá', x + wb - tb),
-      {
+  return drawerSlots(sp, fr.z0, fr.z1)
+    .map((s, i) => {
+      const lo = Math.max(r.z0, s.z);
+      const hi = Math.min(r.z1, s.z + s.h);
+      const z = lo + BOX_BELOW;
+      const hb = hi - lo - BOX_BELOW - BOX_ABOVE;
+      if (hb < MIN_BOX) return [];
+      const g = (part: string) => `drawer:${key}:${i}:${part}`;
+      const name = (part: string) => `zásuvka ${i + 1} – ${part}`;
+      const base = { role: 'drawerBox' as const, z, thickness: tb };
+      const side = (part: string, at: number): Gen => ({
         ...base,
-        name: name('dno'),
-        gen: g('dno'),
-        orientation: 'flat',
-        ...{ x: x + tb, y: y0, length: wb - 2 * tb, width: L - tb },
-      },
-      {
-        ...base,
-        name: name('záda'),
-        gen: g('záda'),
-        orientation: 'front',
-        ...{ x: x + tb, y: y0 + L - tb, z: z + tb, length: wb - 2 * tb, width: hb - tb },
-      },
-    ] as Gen[];
-  }).flat();
+        name: name(part),
+        gen: g(part),
+        orientation: 'side',
+        ...{ x: at, y: y0, length: L, width: hb },
+      });
+      return [
+        side('bočnice levá', x),
+        side('bočnice pravá', x + wb - tb),
+        {
+          ...base,
+          name: name('dno'),
+          gen: g('dno'),
+          orientation: 'flat',
+          ...{ x: x + tb, y: y0, length: wb - 2 * tb, width: L - tb },
+        },
+        {
+          ...base,
+          name: name('záda'),
+          gen: g('záda'),
+          orientation: 'front',
+          ...{ x: x + tb, y: y0 + L - tb, z: z + tb, length: wb - 2 * tb, width: hb - tb },
+        },
+      ] as Gen[];
+    })
+    .flat();
 }

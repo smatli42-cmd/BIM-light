@@ -13,6 +13,7 @@ const CELL_KEYS = [
   'hinge',
   'overlay',
   'drawers',
+  'drawerHeights',
   'drawerDepth',
   'handle',
   'glazing',

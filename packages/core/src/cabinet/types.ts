@@ -162,6 +162,8 @@ export interface CabinetSpace {
   readonly overlay?: DoorOverlay;
   /** Zásuvky: počet nad sebou (chybí = 3). */
   readonly drawers?: number;
+  /** Poměry výšek čel zásuvek odspodu (fronta-nalezu-2 PK-7); platí, jen když jich je `drawers`. */
+  readonly drawerHeights?: readonly number[];
   /** Délka výsuvu zásuvek (250–650 po 50 mm, kratší zásuvka kolem sifonu); chybí = podle hloubky. */
   readonly drawerDepth?: number;
   /** Šatní tyče přihrádky (pevné a výsuvné, rails.ts; atyp A2); chybí = žádná. */
@@ -369,5 +371,9 @@ export interface CabinetDrawingRefs {
   readonly planViewId?: Id;
   readonly frontId?: Id;
   readonly sectionId?: Id;
+  /** Poloha řezu B od levého konce atypu (mm); chybí = střed šířky. */
+  readonly sectionAt?: number;
+  /** Další řezy (C, D …) s polohou od levého konce atypu (fronta-nalezu-2 PK2-5). */
+  readonly sections?: readonly { readonly id: Id; readonly at: number }[];
   readonly legendId?: Id;
 }

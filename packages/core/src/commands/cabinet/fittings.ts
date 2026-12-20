@@ -34,8 +34,14 @@ const FIELDS: Record<string, JsonSchema> = {
   z: orNull(S.number('háček, lišta: výška osy od spodku skříně (null = ve ¾ výšky dílce)')),
   spacing: orNull(S.number('háčky: rozteč os (mm, výchozí 150)', { minimum: 20, maximum: 2000 })),
   length: orNull(S.number('věšáková lišta: délka (mm, výchozí 600)', { minimum: 50, maximum: 5000 })),
+  height: orNull(
+    S.number('kolečka, nožky: výška pod dnem (mm, výchozí kolečko 75, nožka 100)', {
+      minimum: 10,
+      maximum: 1000,
+    }),
+  ),
 };
-const KEYS = ['count', 'x', 'z', 'spacing', 'length'] as const;
+const KEYS = ['count', 'x', 'z', 'spacing', 'length', 'height'] as const;
 
 /** Kování s novými hodnotami: null pole odebere (výchozí), čísla zaokrouhlí na mm. */
 function merged(f: CabinetFitting, p: Fields & Record<string, unknown>): CabinetFitting {
@@ -53,6 +59,8 @@ const HOSTS: Record<FittingKind, [(b: Board) => boolean, string]> = {
   hook: [(b) => b.orientation === 'front', 'svislou desku po čele (obkladová deska, záda)'],
   hangerRail: [(b) => b.orientation === 'front', 'svislou desku po čele (obkladová deska, záda)'],
   mirrorClip: [(b) => b.role === 'mirror', 'zrcadlo'],
+  caster: [(b) => b.orientation === 'flat', 'vodorovnou desku (dno)'],
+  foot: [(b) => b.orientation === 'flat', 'vodorovnou desku (dno)'],
 };
 
 /** Hostitel musí existovat a sedět k druhu kování (konzole na polici, háček na desku, úchyt na zrcadlo). */
@@ -70,12 +78,14 @@ export const cabinetAddFitting = defineCommand<Fields & { cabinetId: Id; kind: F
     'Přidá kování na dílec host skříně cabinetId: kind bracket = konzole police (2 ks, další od rozpětí ' +
     '800 mm, 100 mm od konců), pin = skryté kování plovoucí police (trny), hook = háčky v řadě (count, ' +
     'spacing, x, z), hangerRail = věšáková lišta (length, x, z), mirrorClip = úchyty zrcadla (host = ' +
-    'zrcadlo, count 2 / 4 / 6). Kování se kreslí jako malá tělesa a v legendě je řádek kování; vrací id ' +
+    'zrcadlo, count 2 / 4 / 6), caster = kolečka (pojízdný kontejner) a foot = nožky pod dno (host = dno, ' +
+    'count 4 v rozích / 6, height výška). Kování se kreslí jako malá tělesa a v legendě je řádek kování; vrací id ' +
     'kování v cabinet.parts › fittings.',
   group: GROUP,
   examples: [
     { cabinetId: '<id skříně>', kind: 'hook', host: 'd1', count: 4, spacing: 150, z: 1300 },
     { cabinetId: '<id skříně>', kind: 'bracket', host: 'd3' },
+    { cabinetId: '<id skříně>', kind: 'caster', host: '<id dna>', count: 4, height: 75 },
   ],
   params: S.object({ cabinetId: S.id, kind: S.enumOf(FITTING_KINDS, 'druh kování'), ...FIELDS }, [
     'cabinetId',

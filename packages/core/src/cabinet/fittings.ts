@@ -5,14 +5,34 @@
 import { boardBox, type LocalBox } from './frame.ts';
 import type { Cabinet } from './types.ts';
 
-export type FittingKind = 'bracket' | 'pin' | 'hook' | 'hangerRail' | 'mirrorClip';
-export const FITTING_KINDS: readonly FittingKind[] = ['bracket', 'pin', 'hook', 'hangerRail', 'mirrorClip'];
+export type FittingKind = 'bracket' | 'pin' | 'hook' | 'hangerRail' | 'mirrorClip' | 'caster' | 'foot';
+export const FITTING_KINDS: readonly FittingKind[] = [
+  'bracket',
+  'pin',
+  'hook',
+  'hangerRail',
+  'mirrorClip',
+  'caster',
+  'foot',
+];
 export const FITTING_NAMES: Readonly<Record<FittingKind, string>> = {
   bracket: 'konzole police',
   pin: 'skryté kování police (trny)',
   hook: 'háček',
   hangerRail: 'věšáková lišta',
   mirrorClip: 'úchyt zrcadla',
+  caster: 'kolečko',
+  foot: 'nožka',
+};
+/** Řádek legendy (věšáková lišta s délkou zvlášť). */
+const ROW_NAMES: Readonly<Record<FittingKind, string>> = {
+  bracket: 'Konzole police',
+  pin: 'Skryté kování police (trn Ø 12)',
+  hook: 'Háček',
+  hangerRail: 'Věšáková lišta',
+  mirrorClip: 'Úchyt zrcadla',
+  caster: 'Kolečko otočné',
+  foot: 'Nožka',
 };
 
 /** Kování na dílci `host`; poloha (x, z) v lokální soustavě skříně – x první položky / začátku, z osa. */
@@ -32,6 +52,8 @@ export interface CabinetFitting {
   readonly spacing?: number;
   /** Věšáková lišta: délka (mm, výchozí 600). */
   readonly length?: number;
+  /** Kolečka, nožky (fronta-nalezu-2 PK-7): výška pod dnem (výchozí kolečko 75, nožka 100). */
+  readonly height?: number;
 }
 
 /** Odsazení krajní konzole od konce police a největší rozpětí mezi konzolemi bez další konzole. */
@@ -122,6 +144,33 @@ function clipBoxes(f: CabinetFitting, k: LocalBox): LocalBox[][] {
   return pts.slice(0, Math.min(n, pts.length)).map(([x, z]) => at(x, z));
 }
 
+/** Kolečka / nožky pod deskou (dno kontejneru): 4 v rozích 40 mm od hran, 6 = i uprostřed předku a zadku. */
+function underBoxes(f: CabinetFitting, k: LocalBox): LocalBox[][] {
+  const n = Math.max(1, Math.round(f.count ?? 4));
+  const h = f.height ?? (f.kind === 'caster' ? 75 : 100);
+  const e = 40;
+  const xs = [k.x + e, k.x + k.dx - e, k.x + k.dx / 2];
+  const ys = [k.y + e, k.y + k.dy - e];
+  const pts: [number, number][] = [
+    [xs[0] ?? 0, ys[0] ?? 0],
+    [xs[1] ?? 0, ys[0] ?? 0],
+    [xs[0] ?? 0, ys[1] ?? 0],
+    [xs[1] ?? 0, ys[1] ?? 0],
+    [xs[2] ?? 0, ys[0] ?? 0],
+    [xs[2] ?? 0, ys[1] ?? 0],
+  ];
+  const box = (x: number, y: number, w: number, d: number, z: number, dz: number): LocalBox => ({
+    ...{ x: x - w / 2, y: y - d / 2, z, dx: w, dy: d, dz },
+  });
+  return pts
+    .slice(0, Math.min(n, pts.length))
+    .map(([x, y]) =>
+      f.kind === 'foot'
+        ? [box(x, y, 40, 40, k.z - h, h)]
+        : [box(x, y, 60, 60, k.z - 5, 5), box(x, y, 25, 50, k.z - h, h - 5)],
+    );
+}
+
 /** Položky jednoho kování (prázdné, když hostitel chybí). */
 export function fittingBoxes(c: Cabinet, f: CabinetFitting): LocalBox[][] {
   const host = c.boards.find((b) => b.id === f.host);
@@ -130,6 +179,7 @@ export function fittingBoxes(c: Cabinet, f: CabinetFitting): LocalBox[][] {
   if (f.kind === 'bracket' || f.kind === 'pin') return supportBoxes(f, k);
   if (f.kind === 'hook') return hookBoxes(f, k);
   if (f.kind === 'hangerRail') return railBoxes(f, k);
+  if (f.kind === 'caster' || f.kind === 'foot') return underBoxes(f, k);
   return clipBoxes(f, k);
 }
 
@@ -167,16 +217,7 @@ export function fittingRows(
     if (!n) continue;
     const length = f.kind === 'hangerRail' ? Math.round(items[0]?.[0]?.dx ?? 0) : 0;
     const key = `${f.kind}|${length}`;
-    const name =
-      f.kind === 'hangerRail'
-        ? `Věšáková lišta ${length} mm`
-        : f.kind === 'bracket'
-          ? 'Konzole police'
-          : f.kind === 'pin'
-            ? 'Skryté kování police (trn Ø 12)'
-            : f.kind === 'hook'
-              ? 'Háček'
-              : 'Úchyt zrcadla';
+    const name = f.kind === 'hangerRail' ? `Věšáková lišta ${length} mm` : ROW_NAMES[f.kind];
     rows.set(key, { name, kind: f.kind, length, count: (rows.get(key)?.count ?? 0) + n });
   }
   return [...rows.values()];

@@ -1,7 +1,7 @@
 // Mřížka nezávislých čel v příkazech (atyp A2, Rozhodl Code 7): změna stromu čel a přestavba dílců.
 // Pole menší než 50 mm a zásuvky nižší než 80 mm příkaz odmítne; nesoulad s vnitřkem jen ohlásí (notes).
 import { MIN_DRAWER, MIN_SPACE, rebuildCabinet, spacesOf } from '../../cabinet/spaces.ts';
-import { drawerCount } from '../../cabinet/drawers.ts';
+import { drawerCount, lowestDrawer } from '../../cabinet/drawers.ts';
 import { frontProblems } from '../../cabinet/front-checks.ts';
 import { laidFronts, type FrontNode } from '../../cabinet/front-grid.ts';
 import { roleThickness } from '../../cabinet/roles.ts';
@@ -27,7 +27,7 @@ export function facesProblem(c: Cabinet, faces: FrontNode): string | null {
   const small = cells.find((x) => x.rect.x1 - x.rect.x0 < MIN_SPACE || x.rect.z1 - x.rect.z0 < MIN_SPACE);
   if (small) return `${name(small.path)} by bylo menší než ${MIN_SPACE} mm – čela se nevejdou`;
   const low = cells.find(
-    (x) => x.panel.front === 'drawers' && (x.rect.z1 - x.rect.z0) / drawerCount(x.panel) < MIN_DRAWER,
+    (x) => x.panel.front === 'drawers' && lowestDrawer(x.panel, x.rect.z0, x.rect.z1) < MIN_DRAWER,
   );
   if (low)
     return `${name(low.path)}: ${drawerCount(low.panel)} zásuvek se do výšky nevejde (aspoň ${MIN_DRAWER} mm)`;

@@ -1,7 +1,13 @@
 // Příkazy přihrádek skříně (navrh-editor-skrine 2.3, E2): rozdělit přihrádku (příčka, pevná police, jen
 // čelo), sloučit, obsah (police, čelo), velikost (světlost; null = rovnoměrná, equal = srovnat na stejné).
 // Dílce se přestaví z přihrádek; zamčené a ruční dílce zůstanou. Každý příkaz = jeden krok Zpět.
-import { MAX_RUNNER, MIN_RUNNER, RUNNER_STEP } from '../../cabinet/drawers.ts';
+import {
+  DRAWER_HEIGHTS_SCHEMA,
+  MAX_RUNNER,
+  MIN_RUNNER,
+  RUNNER_STEP,
+  withDrawers,
+} from '../../cabinet/drawers.ts';
 import {
   HANDLE_PARAM_DOC,
   HANDLE_SCHEMA,
@@ -177,6 +183,7 @@ export const cabinetSetSpace = defineCommand<{
   front?: SpaceFront;
   hinge?: DoorHinge;
   drawers?: number;
+  drawerHeights?: number[] | null;
   drawerDepth?: number | null;
   overlay?: DoorOverlay;
   handle?: HandleParam | null;
@@ -187,7 +194,8 @@ export const cabinetSetSpace = defineCommand<{
   description:
     'Obsah přihrádky path: počet nastavitelných polic shelves, z toho navíc výsuvné police pullOuts (na výsuvech, dole; bez pevné police), čelo front (none = otevřená, door = dvířka, ' +
     'doors = pár dvířek, filler = výplň bez otevírání, drawers = zásuvky), u jedněch dvířek závěs hinge, ' +
-    'u zásuvek jejich počet drawers (výchozí 3), délka výsuvu drawerDepth (250–650 po 50, null = podle hloubky) a druh pantu čela overlay (full = naložený přes bok, half = ' +
+    'u zásuvek jejich počet drawers (výchozí 3), nestejné zásuvky drawerHeights = poměry výšek čel odspodu ' +
+    '([2, 1, 1] = spodní dvojnásobná, počet z délky pole; null = zase stejné), délka výsuvu drawerDepth (250–650 po 50, null = podle hloubky) a druh pantu čela overlay (full = naložený přes bok, half = ' +
     'polonaložený – sousední čela sdílí příčku napůl, inset = vložený mezi boky). ' +
     HANDLE_PARAM_DOC +
     ' rail = šatní tyč (true přidá pevnou pod horní deskou, false odebere všechny; víc tyčí cabinet.setRails). Dílce se vytvoří ' +
@@ -201,6 +209,7 @@ export const cabinetSetSpace = defineCommand<{
       pullOuts: S.number('počet výsuvných polic (pod stavitelnými)', { minimum: 0, maximum: 8 }),
       front: S.enumOf(SPACE_FRONTS, 'čelo: none / door / doors / filler / drawers'),
       drawers: S.number('počet zásuvek nad sebou', { minimum: 1, maximum: MAX_DRAWERS }),
+      drawerHeights: DRAWER_HEIGHTS_SCHEMA,
       drawerDepth: {
         oneOf: [
           S.number('délka výsuvu zásuvek (mm, po 50)', { minimum: MIN_RUNNER, maximum: MAX_RUNNER }),
@@ -224,7 +233,9 @@ export const cabinetSetSpace = defineCommand<{
     const kinds = [
       ...(patch.shelves !== undefined ? ['shelf:'] : []),
       ...(patch.pullOuts !== undefined ? ['pullout:'] : []),
-      ...(patch.front !== undefined || patch.drawers !== undefined ? ['front:', 'drawer:'] : []),
+      ...(patch.front !== undefined || patch.drawers !== undefined || patch.drawerHeights !== undefined
+        ? ['front:', 'drawer:']
+        : []),
     ];
     const back = (g: string) => g.includes(k) && kinds.some((x) => g.startsWith(x));
     if (c0.removed?.some(back))
@@ -233,8 +244,9 @@ export const cabinetSetSpace = defineCommand<{
       replaceAt(root, path, (n) => {
         if (n.kind !== 'panel') throw new GridPathError('Obsah má jen přihrádka, ne dělení');
         const sp = n as CabinetSpace;
-        const { handle, drawerDepth, rail, ...rest } = patch;
-        const h0 = handle === null ? (({ handle: _h, ...x }) => x)(sp) : sp;
+        const { handle, drawerDepth, rail, drawers, drawerHeights, ...rest } = patch;
+        const s0 = withDrawers(sp, drawers, drawerHeights);
+        const h0 = handle === null ? (({ handle: _h, ...x }) => x)(s0) : s0;
         const d0 = drawerDepth === null ? (({ drawerDepth: _d, ...x }) => x)(h0) : h0;
         const base = rail === undefined ? d0 : withRail(d0, rail);
         const next = {
@@ -243,7 +255,6 @@ export const cabinetSetSpace = defineCommand<{
           ...(got && { handle: withHandleType(model, sp.handle, got.typeId) }),
           ...(patch.shelves !== undefined && { shelves: Math.round(patch.shelves) }),
           ...(patch.pullOuts !== undefined && { pullOuts: Math.round(patch.pullOuts) }),
-          ...(patch.drawers !== undefined && { drawers: Math.round(patch.drawers) }),
           ...(typeof drawerDepth === 'number' && {
             drawerDepth: Math.round(drawerDepth / RUNNER_STEP) * RUNNER_STEP,
           }),

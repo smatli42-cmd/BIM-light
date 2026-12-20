@@ -1,7 +1,13 @@
 // Obsah pole nezávislých čel (atyp A2): čelo, pant, druh pantu, zásuvky, výsuv a úchytka – stejné volby
 // jako čelo přihrádky (cabinet.setSpace), jen v mřížce čel. Prosklení cabinet.setGlazing a poloha úchytky
 // cabinet.setHandle s `fronts: true`.
-import { MAX_RUNNER, MIN_RUNNER, RUNNER_STEP } from '../../cabinet/drawers.ts';
+import {
+  DRAWER_HEIGHTS_SCHEMA,
+  MAX_RUNNER,
+  MIN_RUNNER,
+  RUNNER_STEP,
+  withDrawers,
+} from '../../cabinet/drawers.ts';
 import type { FrontCell } from '../../cabinet/front-grid.ts';
 import {
   HANDLE_PARAM_DOC,
@@ -36,20 +42,21 @@ interface Params {
   hinge?: DoorHinge;
   overlay?: DoorOverlay;
   drawers?: number;
+  drawerHeights?: number[] | null;
   drawerDepth?: number | null;
   handle?: HandleParam | null;
 }
 
 /** Pole s novým obsahem: null odebere (úchytku, výsuv), čísla zaokrouhlí. */
 function patched(model: Model, cell: FrontCell, p: Params, typeId: Id | undefined): FrontCell {
-  const { handle, drawerDepth, cabinetId: _c, path: _p, ...rest } = p;
-  const h0 = handle === null ? (({ handle: _h, ...x }) => x)(cell) : cell;
+  const { handle, drawerDepth, drawers, drawerHeights, cabinetId: _c, path: _p, ...rest } = p;
+  const c0 = withDrawers(cell, drawers, drawerHeights);
+  const h0 = handle === null ? (({ handle: _h, ...x }) => x)(c0) : c0;
   const base = drawerDepth === null ? (({ drawerDepth: _d, ...x }) => x)(h0) : h0;
   const next: FrontCell = {
     ...base,
     ...rest,
     ...(handle && { handle: withHandleType(model, cell.handle, typeId) }),
-    ...(p.drawers !== undefined && { drawers: Math.round(p.drawers) }),
     ...(typeof drawerDepth === 'number' && {
       drawerDepth: Math.round(drawerDepth / RUNNER_STEP) * RUNNER_STEP,
     }),
@@ -64,7 +71,7 @@ export const cabinetSetFront = defineCommand<Params>({
     'Obsah pole nezávislých čel path skříně cabinetId: front (none = otevřené, door = dvířka, doors = pár, ' +
     'filler = výplň, drawers = zásuvky, integrated = čelo spotřebiče), hinge = závěs jedněch dvířek left / ' +
     'right, overlay = druh pantu (full naložený / half polonaložený / inset vložený), drawers = počet ' +
-    'zásuvek, drawerDepth = délka výsuvu (null = podle přihrádky za čelem). ' +
+    'zásuvek, drawerHeights = poměry výšek čel odspodu (nestejné zásuvky), drawerDepth = délka výsuvu (null = podle přihrádky za čelem). ' +
     HANDLE_PARAM_DOC +
     ' Pant mimo bok / příčku a zásuvky přes dvě přihrádky se nezakazují, vrátí hlášku.',
   group: GROUP,
@@ -76,6 +83,7 @@ export const cabinetSetFront = defineCommand<Params>({
       hinge: S.enumOf(DOOR_HINGES, 'jedna dvířka: závěs left / right'),
       overlay: S.enumOf(DOOR_OVERLAYS, 'druh pantu: full / half / inset'),
       drawers: S.number('počet zásuvek nad sebou', { minimum: 1, maximum: MAX_DRAWERS }),
+      drawerHeights: DRAWER_HEIGHTS_SCHEMA,
       drawerDepth: {
         oneOf: [
           S.number('délka výsuvu zásuvek (mm, po 50)', { minimum: MIN_RUNNER, maximum: MAX_RUNNER }),

@@ -8,7 +8,7 @@ import { layoutGrid, type GridLayout } from '../panel-grid/layout.ts';
 import { bars, twin } from './bars.ts';
 import type { GridRect } from '../panel-grid/types.ts';
 import { carcass, plinth, plinthFace, type Ctx, type Thick } from './corpus.ts';
-import { drawerBoxes, drawerBoxProblem, drawerCount } from './drawers.ts';
+import { drawerBoxes, drawerBoxProblem, drawerCount, lowestDrawer } from './drawers.ts';
 import { hasFront, type FrontNode } from './front-grid.ts';
 import { faceFronts, faceInside } from './front-inside.ts';
 import { roleThickness } from './roles.ts';
@@ -142,7 +142,7 @@ export function spacesProblem(p: CorpusParams, spaces: SpaceNode, roles: Roles):
     (x) => x.rect.x1 - x.rect.x0 < MIN_SPACE || x.rect.z1 - x.rect.z0 < MIN_SPACE,
   );
   const drawers = layoutSpaces(p, spaces, t).panels.find(
-    (x) => x.panel.front === 'drawers' && (x.rect.z1 - x.rect.z0) / drawerCount(x.panel) < MIN_DRAWER,
+    (x) => x.panel.front === 'drawers' && lowestDrawer(x.panel, x.rect.z0, x.rect.z1) < MIN_DRAWER,
   );
   const ctx: Ctx = { p, t, y0: hasFront(spaces) ? t('door') : 0, D: p.depth };
   const noBox = layoutSpaces(p, spaces, t).panels.find(

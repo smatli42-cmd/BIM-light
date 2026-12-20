@@ -42,6 +42,7 @@ export const cabinetFronts = defineQuery<{ cabinetId: string }, unknown>({
         hinge: panel.hinge ?? null,
         overlay: panel.overlay ?? 'full',
         drawers: panel.front === 'drawers' ? (panel.drawers ?? 3) : 0,
+        drawerHeights: panel.drawerHeights ?? null,
         handle: panel.handle ?? null,
         glazing: panel.glazing?.kind ?? null,
         fixed: fixed(path),
