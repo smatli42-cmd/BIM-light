@@ -45,7 +45,8 @@ Testy `cabinet/board-cutout-plan.test.ts`, `worktop/junctions.test.ts`, `worktop
    části mezi spoji v rohu jsou jeden kus měřený ve vlastní soustavě.
 7. Spoj, jehož skříňka chybí nebo konec už nenaráží na jinou řadu (posun), se ignoruje (roh jeden kus);
    smazání skříňky spoj odstraní, kontrola celistvosti hlídá odkaz na skříňku.
-8. Ukázkový dům beze změny – vše ve scéně `deska-spoje` (dům by změnil zlaté snímky).
+8. Ukázkový dům se nedoplňuje – vše ve scéně `deska-spoje`. Výřez jako otvor ale mění půdorysy ukázek, kde
+   už vodorovný dílec s výřezem je (dům, sestavy, atyp-stoly…): o obrys otvoru víc, zlaté snímky přepsány.
 9. Info box ukazuje spoj rohu z obou konců: pokos u obou, na tupo uložené na druhém konci jako „na tupo
    (druhá řada končí)“. Otočení / zrcadlení skupiny bere desku s sebou; zrcadlení prohodí levý a pravý
    konec spoje. Zaoblené rohy a rovné spoje desky se při zrcadlení nepřepočítávají (zrcadlená kuchyň je
