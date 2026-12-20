@@ -177,7 +177,7 @@
   padding: 0.9rem 1.3rem 0.6rem;
 }
 .lib-main-title {
-  font-size: var(--fs-xl, 1.15rem);
+  font-size: var(--fs-xl);
   color: var(--accent);
 }
 .lib-main-tools {
@@ -199,7 +199,7 @@
   height: 1.9rem;
   padding: 0 0.7rem;
   border: 0;
-  border-radius: calc(var(--r) - 2px);
+  border-radius: var(--r-sm);
   background: none;
   color: inherit;
   font: inherit;
@@ -207,7 +207,7 @@
 }
 .lib-seg button[aria-pressed='true'] {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
   font-weight: 600;
 }
 .lib-scroll {
@@ -220,7 +220,7 @@
   letter-spacing: normal;
   color: var(--ink);
   margin: 0.9rem 0 0.5rem;
-  font-size: var(--fs-sm, 0.9rem);
+  font-size: var(--fs-sm);
   font-weight: 700;
 }
 .lib-grid {
@@ -258,7 +258,7 @@
 }
 .lib-prev {
   aspect-ratio: 4 / 3;
-  background: var(--preview-bg, #fff);
+  background: var(--paper);
   border-bottom: 1px solid var(--btn-line);
 }
 .lib-canvas {
@@ -337,7 +337,7 @@
   width: 4rem;
   height: 3rem;
   flex: none;
-  background: var(--preview-bg, #fff);
+  background: var(--paper);
   border-radius: var(--r);
   overflow: hidden;
 }
@@ -370,7 +370,7 @@
   padding: 0;
   border: 1px solid var(--btn-line);
   border-radius: var(--r);
-  background: var(--preview-bg, #fff);
+  background: var(--paper);
   overflow: hidden;
   cursor: pointer;
 }
