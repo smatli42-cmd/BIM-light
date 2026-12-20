@@ -33,3 +33,41 @@ přepínače, ukázka `?ukazka=znacky`, nápověda `docs/napoveda/anotace/znacky
     (`render/marks.ts`); hlídá obecný test `marks.test.ts` přes druhy z registru, ne jen přes značky.
 16. Nástroj Značka 2D je v paletě na konci skupiny Kreslit 2D (jen v hlavním okně), ne v Popisu: Popis má sudý počet
     nástrojů a další by přidal řádek a sbalil paletu (v 1000 px by zmizela Čára). Kreslit 2D má lichý počet.
+
+## Z2 – okno Knihovna › Značky 2D (`?flags=znacky-menu`, 2026-12-21)
+
+Rozhodl Code (k potvrzení):
+
+17. Zkratka **Shift+Z** (Shift+S zůstává Schodišti); druhé Shift+Z při aktivní Značce otevře okno.
+18. Rám okna je společná **Knihovna** s kartami Nábytek | Značky 2D (zadání); maketa A má hlavičku „Značky 2D“.
+    Nábytek je zatím prázdný text, přijde v další etapě.
+19. Naposledy použité jsou jen v paměti relace (nejvýš 8), neukládají se do projektu.
+20. Zdroje Vestavěné a Kancelář jsou zatím prázdné (sada programu a kanceláře přijde se Z3); vše je „Projekt“.
+21. „Upravit čáry a barvy…“ a „Importovat DXF…“ jsou zatím neaktivní (Z3 / Z4); přejmenování kategorie
+    přes jednoduché zadání textu prohlížeče.
+22. Nástroj zůstává na konci Kreslit 2D (shoda s maketou); ikona palety zůstává dosavadní.
+23. Poměr / natočení / skupina v info boxu nástroje odloženy; info box má vzor ▾, naposledy použité a
+    „Všechny značky…“.
+
+### Maketa × program
+
+| Prvek makety A | Kde v kódu | Shoda |
+| --- | --- | --- |
+| Hlavička s názvem, nápověda kliku, ✕ | `ui/library/LibraryDialog.tsx` | ano (název „Knihovna“ + karty, viz 18) |
+| Hledání značek | `kit.tsx › SearchBox` | ano |
+| Naposledy použité s počtem | `SymbolsTab.tsx › Side` | ano |
+| Oddíl Výkresové / Modelové s ikonou, popisem a počtem | `kit.tsx › SideSection` | ano |
+| Kategorie s počty, výběr zvýrazněný | `kit.tsx › CategoryRow`, `library.css` | ano |
+| + Nová kategorie | `SymbolsTab.tsx › NewCategory` (`symbolCategory.create`) | ano |
+| Záhlaví „Výkresové značky · N značek · pevná velikost“ | `SymbolGrid.tsx` | ano |
+| Segment Vše / Vestavěné / Projekt / Kancelář | `SymbolGrid.tsx` | ano (obsah jen Projekt, viz 20) |
+| Malé / velké dlaždice | `SymbolGrid.tsx`, `library.css` (velké 4 sloupce při ≥ 1600 px) | ano |
+| Skupiny po kategoriích s počtem | `SymbolGrid.tsx › groups` | ano |
+| Dlaždice: náhled 4 : 3, název, rozměr, zdroj, ⋯ | `kit.tsx › Tile`, `SymbolPreview.tsx`, `SymbolMenus.tsx` | ano |
+| Kresby náhledů (plné šipky, texty) | ukázková data | ne – ukázka má jednodušší vymyšlené značky |
+| Patička: Importovat DXF…, Nová značka…, nápověda ⋯, Zavřít | `LibraryDialog.tsx › Foot` | ano (DXF neaktivní) |
+| Tmavý vzhled | téma programu | podle nastavení motivu |
+| Info box nástroje (maketa kap. 2) | `ui/infobox/NewSymbolInfo.tsx` | částečně (viz 23) |
+
+Snímky programu: `docs/znacky-z2-snimky/Z2-okno-1920.png`, `Z2-okno-1366.png`, `Z2-menu-*.png`,
+`Z2-nastroj-*.png`; maketa: `A-1920.png` ve složce makety.

@@ -13,7 +13,7 @@ import { Icon } from '../icons/Icon.tsx';
 import { Segment, Tile, TileGrid } from './kit.tsx';
 import { SymbolPreview } from './SymbolPreview.tsx';
 import { TileMenu } from './SymbolMenus.tsx';
-import { KIND_NAME } from './SymbolsTab.tsx';
+import { KIND_NAME, KIND_NOTE } from './SymbolsTab.tsx';
 
 const SOURCE: Record<SymbolSource, string> = { builtin: 'Vestavěná', project: 'Projekt', office: 'Kancelář' };
 const SOURCES: readonly (readonly [SourceFilter, string, string])[] = [
@@ -27,14 +27,16 @@ const SIZES: readonly (readonly [TileSize, preact.ComponentChildren, string])[] 
   ['large', <Icon name="tiles-large" size={16} />, 'Velké dlaždice'],
 ];
 
+/** „1 značka“, „3 značky“, „5 značek“. */
+const count = (n: number) => `${n} ${n === 1 ? 'značka' : n >= 2 && n <= 4 ? 'značky' : 'značek'}`;
 const mm = (n: number) => n.toLocaleString('cs-CZ');
 /** Tah o víc než tolik px = přetažení do výkresu (ne klik). */
 const DRAG_PX = 6;
 
 /** Klik, nebo tažení: po pohybu za práh se okno zavře a značka se vloží puštěním ve výkresu. */
 function startPick(s: Session, id: string, e: PointerEvent) {
+  // Bez preventDefault: potlačil by navazující mouseup, kterým plátno značku při tažení vloží.
   if (e.button !== 0) return;
-  e.preventDefault();
   const x0 = e.clientX;
   const y0 = e.clientY;
   const end = () => {
@@ -58,7 +60,9 @@ function title(s: Session, ui: LibraryUi): [string, string] {
   if (ui.query.trim()) return ['Hledání', `„${ui.query.trim()}“`];
   if (ui.kind === null) return ['Naposledy použité', ''];
   const cat = ui.category ? s.model.symbolCategories?.[ui.category] : undefined;
-  return cat ? [cat.name, KIND_NAME[ui.kind]] : [KIND_NAME[ui.kind], 'všechny kategorie'];
+  return cat
+    ? [cat.name, `${KIND_NAME[ui.kind]} značky`]
+    : [`${KIND_NAME[ui.kind]} značky`, KIND_NOTE[ui.kind]];
 }
 
 function SymbolTile({ s, it, ui }: { s: Session; it: SymbolLibraryItem; ui: LibraryUi }) {
@@ -100,7 +104,7 @@ export function SymbolGrid({ s, ui, items }: { s: Session; ui: LibraryUi; items:
     <main class="lib-main">
       <header class="lib-main-head">
         <strong class="lib-main-title">{name}</strong>
-        <span class="muted">{[note, `${items.length} značek`].filter(Boolean).join(' · ')}</span>
+        <span class="muted">{[count(items.length), note].filter(Boolean).join(' · ')}</span>
         <span class="lib-main-tools">
           <Segment
             value={ui.source}
@@ -122,7 +126,12 @@ export function SymbolGrid({ s, ui, items }: { s: Session; ui: LibraryUi; items:
         )}
         {groups(s, ui, items).map(([head, xs]) => (
           <section key={head}>
-            {head && <h4 class="lib-group">{head}</h4>}
+            {head && (
+              <h4 class="lib-group">
+                {head}
+                <span class="muted">{count(xs.length)}</span>
+              </h4>
+            )}
             <TileGrid large={ui.size === 'large'} testid="lib-grid">
               {xs.map((it) => (
                 <SymbolTile key={it.id} s={s} it={it} ui={ui} />

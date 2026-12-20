@@ -32,6 +32,11 @@ function Tabs({ s, tab }: { s: Session; tab: LibraryTab }) {
           {label}
         </button>
       ))}
+      {tab === 'symbols' && (
+        <span class="muted lib-head-hint">
+          Klikni na značku a pak do výkresu, nebo ji do výkresu přetáhni.
+        </span>
+      )}
     </span>
   );
 }
@@ -53,10 +58,7 @@ function Foot({ s }: { s: Session }) {
       >
         + Nová značka…
       </button>
-      <span class="muted lib-foot-hint">
-        Klikni na značku a pak do výkresu, nebo ji do výkresu přetáhni. Úpravy čar a barev: tlačítko ⋯ na
-        značce.
-      </span>
+      <span class="muted lib-foot-hint">Úpravy čar a barev: tlačítko ⋯ na značce.</span>
     </>
   );
 }

@@ -10,7 +10,7 @@ import { CategoryMenu } from './SymbolMenus.tsx';
 import { SymbolGrid } from './SymbolGrid.tsx';
 
 export const KIND_NAME: Record<BlockUnits, string> = { paper: 'Výkresové', model: 'Modelové' };
-const KIND_NOTE: Record<BlockUnits, string> = {
+export const KIND_NOTE: Record<BlockUnits, string> = {
   paper: 'pevná velikost na papíře',
   model: 'skutečná velikost',
 };

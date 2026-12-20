@@ -33,7 +33,7 @@ const INITIAL: LibraryUi = {
   kind: 'paper',
   category: null,
   query: '',
-  size: 'small',
+  size: 'large',
   source: 'all',
   chosen: null,
   recent: [],
