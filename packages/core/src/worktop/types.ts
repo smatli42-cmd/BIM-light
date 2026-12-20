@@ -36,6 +36,18 @@ export interface WorktopCorner {
 /** Největší poloměr rohu (mm). */
 export const CORNER_RADIUS_MAX = 2000;
 
+/**
+ * Spoj desky v rohu nebo v T (E4f / 2, jako napojení stěn – základ 24): konec řady skříňky `cabinetId`
+ * (start = levý konec při pohledu zepředu, end = pravý) se napojí na jinou řadu. miter = pokos (šikmý řez
+ * od vnitřního k vnějšímu rohu, jen v rohu do L); butt = na tupo: tato řada končí na přední hraně druhé,
+ * ta jde rohem celá. Bez spoje je roh jeden kus (dosavadní chování).
+ */
+export interface WorktopJunction {
+  readonly cabinetId: Id;
+  readonly end: 'start' | 'end';
+  readonly kind: 'miter' | 'butt';
+}
+
 export interface Worktop {
   readonly id: Id;
   readonly ifcClass: 'IfcFurniture';
@@ -62,5 +74,7 @@ export interface Worktop {
   readonly cutouts?: readonly Cutout[];
   /** Zaoblené rohy obrysu; chybí = ostré rohy. */
   readonly corners?: readonly WorktopCorner[];
+  /** Spoje v rozích a v T (E4f / 2); chybí = rohy bez spáry. */
+  readonly junctions?: readonly WorktopJunction[];
   readonly graphicOverride?: GraphicEffect;
 }

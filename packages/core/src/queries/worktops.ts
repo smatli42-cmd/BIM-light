@@ -14,7 +14,8 @@ export const worktopList = defineQuery<{ storeyId?: string; worktopId?: string }
     'Pracovní desky: id, mark, name, cabinetIds, thickness, overhang, joints, materiál; outline = obrys ' +
     'v půdorysu (počítaný ze skříněk, s přesahy), bottom / top = spodní a horní líc nad podlažím (mm), ' +
     'pieces = kusy mezi spoji (index, length × width × thickness – přířez), cutouts = výřezy (střed x, y, ' +
-    'rozměr, zaoblení; shape polygon = libovolný tvar s points vůči středu; source = předmět, např. dřez).',
+    'rozměr, zaoblení; shape polygon = libovolný tvar s points vůči středu; source = předmět, např. dřez); ' +
+    'junctions = spoje v rohu / T (cabinetId, end, kind miter / butt – worktop.setJunction).',
   group: 'Nábytek',
   params: S.object({ storeyId: S.id, worktopId: S.id }, []),
   run: (m: Model, p) =>

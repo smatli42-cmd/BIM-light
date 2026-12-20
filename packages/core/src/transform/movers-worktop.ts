@@ -35,7 +35,18 @@ export const worktopMover: Mover = {
           fail('invalid-params', `Pracovní deska ${w.mark} jde kopírovat jen se skříňkami pod ní`);
         const taken = { ...model.worktops, ...Object.fromEntries(out.map((o) => [o.id, o])) };
         const mark = nextWorktopMark({ ...model, worktops: taken });
-        const copy = { ...w, id: ctx.newId(), mark, cabinetIds: cabinetIds as Id[] };
+        // Spoje rohů jdou na kopie svých skříněk (E4f / 2).
+        const junctions = w.junctions?.map((j) => ({
+          ...j,
+          cabinetId: map?.get(j.cabinetId) ?? j.cabinetId,
+        }));
+        const copy = {
+          ...w,
+          id: ctx.newId(),
+          mark,
+          cabinetIds: cabinetIds as Id[],
+          ...(junctions && { junctions }),
+        };
         map?.set(id, copy.id);
         out.push(copy);
       }
