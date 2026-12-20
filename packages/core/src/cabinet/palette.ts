@@ -18,6 +18,10 @@ export const CABINET_PALETTE: readonly PaletteDecor[] = [
   { key: 'ltd-beech', decor: 'buk' },
   { key: 'ltd-oak', decor: 'dub' },
   { key: 'ltd-walnut', decor: 'ořech' },
+  // Černý dub a kov pro plechové díly (fronta-nalezu-2 PK2-6).
+  { key: 'ltd-oak-black', decor: 'dub černý' },
+  { key: 'steel-painted', decor: 'ocel černá' },
+  { key: 'stainless', decor: 'nerez' },
 ];
 
 /** Barva dekoru (z knihovny materiálů) pro políčko palety. */

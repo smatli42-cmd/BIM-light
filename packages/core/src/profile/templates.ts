@@ -127,6 +127,12 @@ export const PROFILE_TEMPLATES: readonly ProfileTemplate[] = [
     name: 'Lamela 40 × 20',
     shape: { kind: 'param', form: 'rect', dims: { b: 40, h: 20 } },
   },
+  // Čtvercová lamela (fronta-nalezu-2 PK-8).
+  {
+    key: 'lamela-20x20',
+    name: 'Lamela 20 × 20',
+    shape: { kind: 'param', form: 'rect', dims: { b: 20, h: 20 } },
+  },
   {
     key: 'pulkulata-30',
     name: 'Půlkulatá lamela 30',

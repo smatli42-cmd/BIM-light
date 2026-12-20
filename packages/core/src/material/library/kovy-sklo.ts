@@ -5,6 +5,13 @@ export const KOVY_SKLO: readonly LibraryMaterial[] = [
   lib('steel', 'Ocel', 'Kov', 'hatch.kovy', '#6f7c87', [50, 7850, 440, null], {
     appearanceId: 'povrch.ocel',
   }),
+  // Plechové díly nábytku (fronta-nalezu-2 PK2-6): ocel s práškovou barvou a nerez (orientační hodnoty).
+  lib('steel-painted', 'Ocel lakovaná černá', 'Kov', 'hatch.kovy', '#2b2d30', [50, 7850, 440, null], {
+    appearanceId: 'povrch.ocel-lakovana',
+  }),
+  lib('stainless', 'Nerez', 'Kov', 'hatch.kovy', '#b9bec2', [15, 7900, 500, null], {
+    appearanceId: 'povrch.nerez',
+  }),
   lib('aluminium', 'Hliník', 'Kov', 'hatch.kovy', '#a7adb3', [160, 2700, 880, null], {
     appearanceId: 'povrch.hlinik',
   }),

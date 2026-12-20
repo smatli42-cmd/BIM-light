@@ -31,6 +31,10 @@ export const DREVO: readonly LibraryMaterial[] = [
   lib('ltd-walnut', 'LTD ořech dekor', 'Dřevo', 'hatch.drevo', '#7b5538', [0.14, 650, 1700, 50], {
     appearanceId: 'povrch.ltd-orech',
   }),
+  // Dekor černý dub (fronta-nalezu-2 PK2-6).
+  lib('ltd-oak-black', 'LTD dub černý dekor', 'Dřevo', 'hatch.drevo', '#2f2a26', [0.14, 650, 1700, 50], {
+    appearanceId: 'povrch.ltd-dub-cerny',
+  }),
   // Ohýbané desky a podklad lamel (atyp A3d, průzkum navrh-atyp-a3d 1.2–1.3; obecné druhy, orientační hodnoty).
   lib('bending-ply', 'Ohýbaná překližka', 'Dřevo', 'hatch.drevo', '#d6b98c', [0.13, 450, 1600, 70], {
     appearanceId: 'povrch.ohybana-preklizka',
