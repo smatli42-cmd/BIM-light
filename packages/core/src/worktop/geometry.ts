@@ -9,7 +9,7 @@ import { intersectPolys, union, type PlanePolygon } from '../covering/polygon.ts
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { roundRing } from './corners.ts';
-import { junctionRegions } from './junctions.ts';
+import { junctionEnds, junctionRegions, type JunctionEnd } from './junctions.ts';
 import { runs, withOverhang, type Run } from './runs.ts';
 import type { Worktop } from './types.ts';
 
@@ -141,3 +141,7 @@ export function worktopGeometry(m: Model, w: Worktop): WorktopGeometry | null {
 }
 
 export const allWorktops = (m: Model): Worktop[] => Object.values(m.worktops ?? {});
+
+/** Konce řad desky, které jde spojit (pokos / na tupo), s uloženým druhem spoje. */
+export const worktopJunctionEnds = (m: Model, w: Worktop): JunctionEnd[] =>
+  junctionEnds(runs(m, worktopCabinets(m, w)), w);

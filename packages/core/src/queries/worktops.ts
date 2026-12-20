@@ -2,7 +2,7 @@
 // a výpis (základ 15).
 import { S } from '../commands/schema.ts';
 import type { Model } from '../model/types.ts';
-import { allWorktops, worktopGeometry } from '../worktop/geometry.ts';
+import { allWorktops, worktopGeometry, worktopJunctionEnds } from '../worktop/geometry.ts';
 import { defineQuery } from './types.ts';
 
 const r = (v: number) => Math.round(v);
@@ -15,7 +15,8 @@ export const worktopList = defineQuery<{ storeyId?: string; worktopId?: string }
     'v půdorysu (počítaný ze skříněk, s přesahy), bottom / top = spodní a horní líc nad podlažím (mm), ' +
     'pieces = kusy mezi spoji (index, length × width × thickness – přířez), cutouts = výřezy (střed x, y, ' +
     'rozměr, zaoblení; shape polygon = libovolný tvar s points vůči středu; source = předmět, např. dřez); ' +
-    'junctions = spoje v rohu / T (cabinetId, end, kind miter / butt – worktop.setJunction).',
+    'junctions = spoje v rohu / T (cabinetId, end, kind miter / butt – worktop.setJunction); junctionEnds = konce řad, ' +
+    'které jde spojit (cabinetId, end, shape L / T, kind včetně none).',
   group: 'Nábytek',
   params: S.object({ storeyId: S.id, worktopId: S.id }, []),
   run: (m: Model, p) =>
@@ -30,6 +31,7 @@ export const worktopList = defineQuery<{ storeyId?: string; worktopId?: string }
           outline: g?.outline.map((o) => o.outer.map((q) => ({ x: r(q.x), y: r(q.y) }))) ?? [],
           bottom: g ? r(g.z0 - base) : null,
           top: g ? r(g.z1 - base) : null,
+          junctionEnds: worktopJunctionEnds(m, w),
           pieces: g?.pieces.map((pc) => ({
             index: pc.index,
             length: pc.length,

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { polygonsArea } from '../covering/polygon.ts';
 import { checkIntegrity } from '../integrity/check.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
-import { worktopGeometry } from './geometry.ts';
+import { worktopGeometry, worktopJunctionEnds } from './geometry.ts';
 
 const N = 'E4f / 2';
 const BASE = { width: 600, height: 870, depth: 560, plinth: 100 };
@@ -110,5 +110,21 @@ describe(`${N}: spoj desky v rohu a v T`, () => {
     expect(w2.cabinetIds).toContain(j.cabinetId);
     expect(j.cabinetId).not.toBe(b[0]);
     expect(worktopGeometry(f.model, w2)!.pieces).toHaveLength(2);
+  });
+  it(`${N}: nabídka spojů – v rohu do L oba konce (pokos i na tupo), v T jen konec poloostrova`, () => {
+    const L = kitchenL();
+    L.f.run('worktop.setJunction', { worktopId: L.id, cabinetId: L.b[0], end: 'start', kind: 'miter' });
+    const endsL = worktopJunctionEnds(L.f.model, L.f.model.worktops[L.id]!);
+    expect(endsL).toEqual(
+      expect.arrayContaining([
+        { cabinetId: L.a[2], end: 'end', shape: 'L', kind: 'none' },
+        { cabinetId: L.b[0], end: 'start', shape: 'L', kind: 'miter' },
+      ]),
+    );
+    expect(endsL).toHaveLength(2);
+    const T = kitchenT();
+    expect(worktopJunctionEnds(T.f.model, T.f.model.worktops[T.id]!)).toEqual([
+      { cabinetId: T.b[0], end: 'start', shape: 'T', kind: 'none' },
+    ]);
   });
 });
