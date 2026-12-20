@@ -4,7 +4,6 @@
 import type { ToolId } from '../../interaction/types.ts';
 import type { Session } from '../../session/session.ts';
 import type { IconName } from '../icons/paths.ts';
-import { flag } from '../../flags.ts';
 import { keyLabel, toolShortcut } from '../../keys/key-table.ts';
 import { DRAFT_EDIT_TOOLS } from '../../interaction/tools/draft-edit/toolset.ts';
 import { DRAFT_GROUPS } from '../draft-edit/DraftEditButtons.tsx';
@@ -66,7 +65,7 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
     // Plochá střecha P1: vpusť do desky s funkcí Střecha.
     { tool: 'drain', icon: 'drain', command: 'drain.place' },
     // Značky 2D Z1 (za přepínačem `znacky`).
-    ...(flag('znacky') ? [{ tool: 'symbol', icon: 'item', command: 'symbol.place' } as const] : []),
+    { tool: 'symbol', icon: 'item', command: 'symbol.place' },
     { tool: 'stair', icon: 'stair', command: 'stair.create' },
     { tool: 'railing', icon: 'railing', command: 'railing.create' },
     // Nábytek na míru N1 (schváleno uživatelem 2026-12-12).

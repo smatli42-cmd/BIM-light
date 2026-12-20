@@ -7,7 +7,7 @@ const T = 'navrh-znacky-2d / Z1 info box';
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1740, height: 1000 });
-  await page.goto('./?flags=znacky&ukazka=znacky');
+  await page.goto('./?ukazka=znacky');
   await page.waitForFunction(() => !!window.__bim);
   await page.evaluate(() => window.__bim!.setView(0.03, 600, 700));
 });

@@ -16,7 +16,8 @@ describe('paleta C', () => {
     // Výška palety v rem (1 rem = 12 px) pod lištami: 1366 × 768 ≈ 48, 1366 × 650 ≈ 38, 1920 × 1000 ≈ 67 (lišty 189 px).
     expect(paletteLevels(MODEL_SET.groups, 48)).toEqual([0, 1, 1]);
     expect(paletteLevels(MODEL_SET.groups, 38)).toEqual([1, 1, 1]);
-    expect(paletteLevels(MODEL_SET.groups, 67)).toEqual([0, 0, 0]);
+    // Značka 2D (Z1, zapnuto natrvalo) přidala do Popisu řádek: v 1920 × 1000 se sbalí jen poslední skupina.
+    expect(paletteLevels(MODEL_SET.groups, 67)).toEqual([0, 0, 1]);
   });
 
   it(`${P}: hlavní paleta má všechny nástroje dosavadní palety včetně rodin kreslení 2D`, () => {

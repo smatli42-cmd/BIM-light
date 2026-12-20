@@ -1,8 +1,9 @@
 # Stav – Značky 2D
 
-Návrh `docs/navrh-znacky-2d.md` (schváleno s úpravami 2026-12-20). Etapa Z1 v náhledu `nahledy/znacky-z1`
-(formát dat: `SCHEMA_VERSION` 136, `Block2D.category`, `model.symbolCategories`, `model.symbols`); rozhraní za
-přepínačem `?flags=znacky`, ukázka `?ukazka=znacky`, nápověda `docs/napoveda/anotace/znacky.md`.
+Návrh `docs/navrh-znacky-2d.md` (schváleno s úpravami 2026-12-20). Etapa Z1 **schválena 2026-12-20** („Schvaluji Z1“),
+sloučena do `main`, přepínač `znacky` zapnut natrvalo, náhledová větev smazána
+(formát dat: `SCHEMA_VERSION` 136, `Block2D.category`, `model.symbolCategories`, `model.symbols`); rozhraní bez
+přepínače, ukázka `?ukazka=znacky`, nápověda `docs/napoveda/anotace/znacky.md`.
 
 ## Rozhodl Code (k potvrzení)
 

@@ -8,7 +8,7 @@ skupiny: [Anotace]
 ---
 **Značka 2D** je vložený kus [symbolu z Editoru 2D](napoveda:editor-2d): šipka severu, strom, postava,
 auto, ramínko. Definici nakreslíš jednou, vložíš ji kolikrát chceš a úprava definice změní všechny kusy.
-Značka není stavební prvek – nevykazuje se a do IFC nejde. Zatím za přepínačem `?flags=znacky`;
+Značka není stavební prvek – nevykazuje se a do IFC nejde. Je vidět rovnou;
 zkus [scénu značek](ukazka:znacky).
 
 ## Dva druhy
