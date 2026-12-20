@@ -63,6 +63,7 @@ export type MemberKind =
   | 'beam'
   | 'stair'
   | 'cabinet'
+  | 'worktop'
   | 'item'
   | 'opening'
   | 'slabOpening'

@@ -5,6 +5,7 @@ import { anchors } from '../../group/follow.ts';
 import { outsideDims } from '../../group/dims.ts';
 import { leafMembers, memberKind, topGroupOf } from '../../group/members.ts';
 import { ownedByStairs } from '../../group/stairs.ts';
+import { withWorktops } from '../../group/worktops.ts';
 import { ORIGIN_PLACEMENT, type Group } from '../../group/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -17,7 +18,7 @@ import { assertFreeName, cleanName, defaultGroupName, groupRec, IDS, putGroups }
 function normalize(m: Model, input: readonly Id[]): Id[] {
   // Zábradlí na vybraných schodištích a otvor ve stropě, který schodiště vyřízlo, patří schodišti (revize 08-1).
   const owned = ownedByStairs(m, new Set(input.filter((id) => m.stairs[id])));
-  const ids = input.filter((id) => !owned.has(id));
+  const ids = withWorktops(m, input).filter((id) => !owned.has(id));
   const out: Id[] = [];
   for (const id of ids) {
     if (m.railings[id]) fail('invalid', 'Zábradlí jde do skupiny jen se schodištěm, na kterém je');
@@ -65,7 +66,8 @@ export const groupCreate = defineCommand<{ memberIds: Id[]; name?: string }>({
   description:
     'Seskupí prvky (stěny, desky, střechy, trámy, schodiště, otvory, kóty, místnosti i jiné skupiny) do nové ' +
     'skupiny s názvem (např. „Plná vazba V1“). Vznikne typ skupiny a jeho první instance. Zábradlí na ' +
-    'schodišti a otvor ve stropě, který schodiště vyřízlo, jdou se schodištěm samy. Prvek, který už je ve ' +
+    'schodišti a otvor ve stropě, který schodiště vyřízlo, jdou se schodištěm samy; pracovní deska jde se ' +
+    'svými skříňkami (vybraná deska přibere skříňky, všechny skříňky pod deskou přiberou desku). Prvek, který už je ve ' +
     'skupině, se vezme celou skupinou (vnořená skupina). Kóta, která vede i na prvek mimo skupinu, se do ' +
     'skupiny nevezme. Prvky si nechají stav, typ i zámek generátoru. ' +
     'Vrací [id skupiny, id typu].',

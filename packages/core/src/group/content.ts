@@ -13,6 +13,7 @@ export const recordOf = (m: Model, id: Id): unknown =>
   m.stairs[id] ??
   m.railings[id] ??
   m.cabinets[id] ??
+  m.worktops[id] ??
   m.items[id] ??
   m.openings[id] ??
   m.rooms[id] ??

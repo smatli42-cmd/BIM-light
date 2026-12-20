@@ -6,6 +6,7 @@ import { outsideDims } from '../../group/dims.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { assertFreeName, cleanName, groupRec, groupTypeOf, IDS, nextGroupName, putGroups } from './shared.ts';
+import { withWorktops, worktopsOf } from '../../group/worktops.ts';
 
 export const groupRename = defineCommand<{ groupId: Id; name: string }>({
   name: 'group.rename',
@@ -56,8 +57,9 @@ export const groupSetMembers = defineCommand<{ groupId: Id; add?: Id[]; remove?:
   ),
   run(model, p) {
     const g = groupRec(model, p.groupId);
-    const add = p.add ?? [];
-    const remove = new Set(p.remove ?? []);
+    const add = withWorktops(model, p.add ?? []);
+    const gone = new Set(p.remove ?? []);
+    const remove = new Set([...gone, ...worktopsOf(model, gone)]);
     for (const id of add) {
       if (!memberKind(model, id)) fail('not-found', `Prvek ${id} neexistuje`);
       const owner = model.groups[id] ? groupOf(model, id) : topGroupOf(model, id);
