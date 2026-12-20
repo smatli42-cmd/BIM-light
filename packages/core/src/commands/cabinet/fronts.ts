@@ -33,7 +33,7 @@ export const cabinetSetFrontsIndependent = defineCommand<{ cabinetId: Id; on: bo
 function copies(cell: FrontCell, dir: SplitDir, n: number): FrontCell[] {
   return Array.from({ length: n }, (_, i): FrontCell => {
     if (dir === 'rows' && cell.drawers !== undefined)
-      return { ...cell, drawers: Math.max(1, Math.floor(cell.drawers / n)) };
+      return { ...cell, drawers: Math.max(1, Math.floor(cell.drawers / n)), drawerHeights: undefined };
     if (dir === 'cols' && cell.front === 'doors')
       return { ...cell, front: 'door', hinge: i < n / 2 ? 'left' : 'right' };
     return cell;

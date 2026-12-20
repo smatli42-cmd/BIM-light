@@ -82,7 +82,7 @@ export function bentPathOf(m: Model, c: Cabinet, p: BentPathIn): StoredPath | un
     if (!f)
       fail(
         'invalid',
-        `Dílec ${p.follow.boardId} není vodorovný dílec skříně, nebo hrany ${p.follow.from}–${p.follow.to} nemá`,
+        `Dílec ${p.follow.boardId} není vodorovný dílec skříně, nebo hrany ${p.follow.from}–${p.follow.to} nemá, nebo začátek (fromAt / fromLength) není před koncem`,
       );
     return storedOf(f, p.follow);
   }

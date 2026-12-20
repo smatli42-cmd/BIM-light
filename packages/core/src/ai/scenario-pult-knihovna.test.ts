@@ -170,6 +170,11 @@ describe(`AI scénář: ${P} (pult knihovny)`, () => {
     // Nový počet bez poměrů = zase stejné zásuvky.
     expect(run('cabinet.setSpace', { cabinetId, path: [], drawers: 2 }).ok).toBe(true);
     expect(h(1)).toBeCloseTo(h(2), 0);
+    // Dělení přihrádky zásuvek poměry zahodí (počet zásuvek se dělí).
+    run('cabinet.setSpace', { cabinetId, path: [], drawers: 4, drawerHeights: [2, 1, 1, 1] });
+    expect(run('cabinet.splitSpace', { cabinetId, path: [], dir: 'rows', count: 2 }).ok).toBe(true);
+    const split = run('cabinet.spaces', { cabinetId }).data as { spaces: { drawerHeights: unknown }[] };
+    expect(split.spaces.map((x) => x.drawerHeights)).toEqual(split.spaces.map(() => null));
     const bottom = boards().find((b) => b.gen === 'bottom')?.id;
     const c = run('cabinet.addFitting', { cabinetId, kind: 'caster', host: bottom, height: 75 });
     expect(c.ok, JSON.stringify(c)).toBe(true);
@@ -281,5 +286,9 @@ describe(`AI scénář: ${P} (pult knihovny)`, () => {
     const full = len({});
     expect(len({ toAt: 0.5 })).toBeCloseTo(full - 400, 0);
     expect(len({ fromLength: 500, toLength: 400 })).toBeCloseTo(full - 900, 0);
+    // Na jedné hraně musí začátek ležet před koncem, jinak příkaz odmítne.
+    const back = { ...follow, to: 0, fromAt: 0.6, toAt: 0.4 };
+    const bad = run('cabinet.addBentBoard', { cabinetId, follow: back, z: -600, height: 585 });
+    expect(bad.ok).toBe(false);
   });
 });

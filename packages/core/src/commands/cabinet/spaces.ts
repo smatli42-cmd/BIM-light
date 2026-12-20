@@ -83,6 +83,7 @@ function copies(sp: CabinetSpace, dir: SplitDir, n: number, frontOnly = false): 
   if (dir === 'rows')
     return Array.from({ length: n }, (_, i) => ({
       ...(i > 0 ? withRail(sp, false) : sp),
+      drawerHeights: undefined,
       shelves: frontOnly ? share(sp.shelves, i) : 0,
       ...(sp.pullOuts !== undefined && { pullOuts: frontOnly ? share(sp.pullOuts, i) : 0 }),
       ...(sp.drawers !== undefined && { drawers: Math.max(1, Math.floor(sp.drawers / n)) }),
