@@ -38,6 +38,13 @@ export const FLAGS: readonly FeatureFlag[] = [
     owner: 'postup-ci',
     until: '2026-12-31',
   },
+  {
+    name: 'znacky-menu',
+    description:
+      'okno Knihovna › Značky 2D (Z2): menu značek s kategoriemi, náhledy a vložením klikem či tažením',
+    owner: 'znacky',
+    until: '2027-01-03',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';

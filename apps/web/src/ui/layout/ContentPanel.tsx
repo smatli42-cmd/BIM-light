@@ -21,6 +21,8 @@ import { useSession } from '../use-session.ts';
 import { Splitter } from './Splitter.tsx';
 import { ProjectInfoPanel } from '../project-info/ProjectInfoPanel.tsx';
 import { Library2D } from '../editor2d/Library2D.tsx';
+import { flag } from '../../flags.ts';
+import { libraryUi, openLibrary } from '../../session/library-state.ts';
 
 type Section =
   | 'contents'
@@ -91,6 +93,15 @@ export function ContentPanel({ s }: { s: Session }) {
             onClick={() => (id === 'types' ? openTypeEditor(s) : setOpen(id))}
           />
         ))}
+        {flag('znacky-menu') && (
+          <IconButton
+            icon="library"
+            label="Knihovna (nábytek a značky 2D)"
+            testid="tab-library"
+            pressed={libraryUi(s).open}
+            onClick={() => openLibrary(s)}
+          />
+        )}
       </nav>
     </>
   );

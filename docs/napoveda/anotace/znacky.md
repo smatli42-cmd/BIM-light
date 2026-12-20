@@ -35,6 +35,13 @@ ve 3D), do **řezu nebo fasády**, nebo na **výkresový list**. Postava ve fas�
 - **Kopírovat do…:** stejná značka do jiného podlaží, řezu nebo listu.
 - **Styl pohledu:** štafáž, vegetace a vozidla jdou do skupiny anotací **Štafáž** – styl Studie ji ukazuje,
   styl Projekt skrývá. Funkce grafiky řekne proč.
+- **Okno Knihovna › Značky 2D** (zatím `?flags=znacky-menu`): **Shift+Z** zvolí Značku, druhé Shift+Z (nebo
+  tlačítko Knihovna v pravé liště, „Všechny značky…“ v info boxu) otevře okno. Vlevo hledání, Naposledy
+  použité a oddíly **Výkresové** (velikost na papíře) a **Modelové** (skutečná velikost) s kategoriemi a počty;
+  vpravo dlaždice s náhledem (malé / velké). **Klik** na dlaždici zavře okno a značka visí na kurzoru;
+  **přetažením** ji pustíš rovnou do výkresu. Tlačítko **⋯** na dlaždici (i pravé tlačítko): upravit kresbu
+  v Editoru 2D, duplikovat, přesunout do kategorie, smazat (jen nepoužitou). **+ Nová kategorie** dole
+  v oddílu, ⋯ u kategorie ji přejmenuje nebo smaže (jen prázdnou).
 
 ## Příkazy
 

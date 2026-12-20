@@ -62,7 +62,35 @@ function blocks(c: SampleContext) {
       circle(1300, 0, 300),
     ],
   );
+  menuExtras(c);
   return { north, tree, man, car };
+}
+
+/** Z2: další značky do okna Knihovna › Značky 2D (výškové, výkres, vegetace, zařizovací), nevložené. */
+function menuExtras(c: SampleContext) {
+  symbolBlock(c, { name: 'Výšková kóta', units: 'paper', category: 'sc-levels' }, [
+    line(-4, 0, 4, 0),
+    line(-4, 0, 0, -4),
+    line(4, 0, 0, -4),
+    line(0, 0, 14, 0),
+  ]);
+  symbolBlock(c, { name: 'Značka řezu', units: 'paper', category: 'sc-drawing' }, [
+    circle(0, 0, 5),
+    line(-5, 0, 5, 0),
+    line(0, 5, 0, 12),
+  ]);
+  symbolBlock(c, { name: 'Keř', units: 'model', category: 'sc-vegetation', direction: 'top' }, [
+    circle(0, 0, 600),
+    circle(250, 150, 300),
+    circle(-200, -200, 250),
+  ]);
+  symbolBlock(c, { name: 'Umyvadlo 2D', units: 'model', category: 'sc-sanitary-2d', direction: 'top' }, [
+    line(-300, 0, 300, 0),
+    line(300, 0, 300, 450),
+    line(300, 450, -300, 450),
+    line(-300, 450, -300, 0),
+    circle(0, 250, 150),
+  ]);
 }
 
 export const ZNACKY_SCENE: Sample = {
@@ -75,7 +103,8 @@ export const ZNACKY_SCENE: Sample = {
     'stromy ø 4 000 jsou modelové (v 1 : 100 40 mm), jeden s maskovací plochou přes roh domu. Nesouměrné auto z boku je vložené třikrát: původně, zrcadlené vodorovně (podle svislé osy) a zrcadlené svisle (podle vodorovné osy). Postava stojí ' +
     've fasádě Jih na ±0,000 a v půdorysu není. Druhý půdorys „1NP – Projekt“ má styl Projekt: štafáž a ' +
     'vegetace (skupina anotací Štafáž) jsou skryté, Sever zůstane. Úprava bloku Strom v Editoru 2D změní ' +
-    'všechny stromy; Rozložit udělá z jednoho 2D kresbu.',
+    'všechny stromy; Rozložit udělá z jednoho 2D kresbu. Z2 (?flags=znacky-menu): Shift+Z dvakrát otevře okno ' +
+    'Knihovna › Značky 2D s dalšími značkami v kategoriích (výšková kóta, značka řezu, keř, umyvadlo).',
   build(c) {
     c.run('wall.chain', {
       storeyId: c.storeyId,

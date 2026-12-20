@@ -16,6 +16,8 @@ import { SHIFT_TOOL_KEYS, TOOL_KEYS } from '../keys/key-table.ts';
 import { hasMovable, moveSelectionParams } from '../session/move-selection.ts';
 import { boxPick } from './tools/select/box-pick.ts';
 import { fKey } from '../session/fkeys.ts';
+import { flag } from '../flags.ts';
+import { openLibrary } from '../session/library-state.ts';
 
 /** Ctrl+C (do schránky) a Ctrl+D (rovnou vložit) – výběr všech druhů (skupiny-rozbor chyba 4). */
 function copyKey(s: Session, paste: boolean): boolean {
@@ -151,6 +153,7 @@ export function handleKey(s: Session, k: KeyInfo): boolean {
     zoomTo(s, false);
     return true;
   }
+  if (lower === 'z' && k.shift) return symbolKey(s);
   if (lower === 'z') {
     zoomTo(s, true);
     return true;
@@ -161,4 +164,12 @@ export function handleKey(s: Session, k: KeyInfo): boolean {
     return true;
   }
   return false;
+}
+
+/** Shift+Z (Z2, za přepínačem znacky-menu): nástroj Značka; je-li už zapnutý, otevře Knihovna › Značky 2D. */
+function symbolKey(s: Session): boolean {
+  if (!flag('znacky-menu')) return false;
+  if (s.tool.id === 'symbol') openLibrary(s, 'symbols');
+  else s.setTool('symbol');
+  return true;
 }

@@ -140,6 +140,7 @@ const OTHER: readonly KeyEntry[] = [
   k('Home', V, 'Přiblížit na celý výkres'),
   k('Z', V, 'Přiblížit na výběr'),
   k('C', V, 'Další možnost přichycení'),
+  k('Shift+Z', V, 'Značka 2D; znovu = okno Knihovna › Značky 2D (?flags=znacky-menu)'),
   k('Arrows', V, 'Posunout výběr o 10 mm (Shift 100 mm, Ctrl 1 m)'),
   k('Arrows', 'Editor razítka', 'Posunout vybranou kresbu o 0,5 mm (Shift o hodnotu Posun o v info boxu)'),
   k(

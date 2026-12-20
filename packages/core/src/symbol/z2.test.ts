@@ -36,7 +36,7 @@ describe('Z2 knihovna značek', () => {
   });
   it('maketa-znacky-2d 1: náhled dlaždice má kresbu a obálku', () => {
     const { c, sever } = setup();
-    const p = symbolPreview(c.ai.model(), sever);
+    const p = symbolPreview(c.ai.model(), sever!);
     expect(p.primitives.length).toBeGreaterThan(0);
     expect(p.box?.max.x).toBeCloseTo(5);
   });

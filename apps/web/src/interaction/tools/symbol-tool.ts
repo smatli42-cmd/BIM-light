@@ -2,6 +2,7 @@
 // podlaží. Klik = bod vložení, druhý klik = natočení (Archicad Objekt / Revit Detail Component); Tab vybere
 // další symbol. Kreslí jen příkaz symbol.place – stejný, jaký má AI.
 import { symbolBounds, type Block2D, type SymbolInstance, type Vec2 } from '@bim-light/core';
+import { libraryUi, rememberSymbol, setLibraryUi } from '../../session/library-state.ts';
 import type { Session } from '../../session/session.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 
@@ -21,7 +22,11 @@ export class SymbolTool implements Tool {
       .sort((a, b) => a.name.localeCompare(b.name, 'cs'));
   }
 
+  /** Zvolená značka z okna Knihovna (Z2), jinak první podle názvu; Tab = další. */
   private block(): Block2D | null {
+    const chosen = libraryUi(this.s).chosen;
+    const b = chosen ? this.s.model.blocks[chosen] : undefined;
+    if (b?.purpose === 'symbol') return b;
     const all = this.blocks();
     return all.length ? (all[this.pick % all.length] ?? null) : null;
   }
@@ -40,8 +45,14 @@ export class SymbolTool implements Tool {
   private place(angleDeg: number) {
     const b = this.block();
     if (!b || !this.base) return;
-    this.s.run('symbol.place', { storeyId: this.s.storeyId, blockId: b.id, at: this.base, angleDeg });
+    const r = this.s.run('symbol.place', {
+      storeyId: this.s.storeyId,
+      blockId: b.id,
+      at: this.base,
+      angleDeg,
+    });
     this.base = null;
+    if (r.ok) rememberSymbol(this.s, b.id);
   }
 
   down(p: PointerInfo) {
@@ -55,11 +66,21 @@ export class SymbolTool implements Tool {
     this.at = p.world;
   }
 
-  up() {}
+  /** Puštění značky přetažené z okna Knihovna (Z2): vloží ji bez natočení. */
+  up(p: PointerInfo) {
+    if (!libraryUi(this.s).drop) return;
+    setLibraryUi(this.s, { drop: false });
+    this.base = p.world;
+    this.place(0);
+  }
 
   key(k: KeyInfo): boolean {
     if (k.key === 'Tab') {
-      this.pick++;
+      const all = this.blocks();
+      const i = all.findIndex((b) => b.id === this.block()?.id);
+      this.pick = i + 1;
+      const next = all.length ? all[this.pick % all.length] : undefined;
+      if (next) setLibraryUi(this.s, { chosen: next.id });
       return true;
     }
     if (k.key === 'Enter' && this.base) {

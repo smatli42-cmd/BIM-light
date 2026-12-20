@@ -15,6 +15,7 @@ import { useSession } from './use-session.ts';
 import { WindowEditor } from './window-editor/WindowEditor.tsx';
 import { Organizer } from './sheet/Organizer.tsx';
 import { ItemSymbolEditor } from './item/ItemSymbolEditor.tsx';
+import { LibraryDialog } from './library/LibraryDialog.tsx';
 
 export function FloatingDialogs({ s }: { s: Session }) {
   useSession(s);
@@ -22,6 +23,9 @@ export function FloatingDialogs({ s }: { s: Session }) {
     <>
       <Guard name="Měřítko" floating>
         <ScaleDialog s={s} />
+      </Guard>
+      <Guard name="Knihovna" floating>
+        <LibraryDialog s={s} />
       </Guard>
       <Guard name="Skupiny" floating>
         <GroupDialogs s={s} />
