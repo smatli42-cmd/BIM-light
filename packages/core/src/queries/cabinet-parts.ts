@@ -14,7 +14,7 @@ export const cabinetPartsQuery = defineQuery<{ cabinetId?: string; storeyId?: st
   label: 'Seznam dílců skříně',
   description:
     'Seznam dílců skříní pro výrobu: pro každou skříň (id, mark, name) řádky position, name, role, ' +
-    'material, decor, edge, length × width × thickness (přířez, mm), count (stejné dílce sečtené), clipped ' +
+    'material, decor, edge, length × width × thickness (přířez, mm), count (stejné dílce sečtené; ruční dílce jen se shodným názvem), clipped ' +
     '(dílec seříznutý šikminou střechy) a boardIds; fittings = kování (úchytky, závěsy, výsuvy, kolejnice a vozíky posuvných dveří: name, kind, length, count); ' +
     'worktops = pracovní desky přes skříň (id, mark, name, material, thickness, shared = skříně desky, pieces = kusy přířezu; společná deska je u každé její skříně); handles = úchytky po čelech (frontId, kind, typeId = typ předmětu úchytky – null u tlačného otvírače, box = kvádr v lokální soustavě skříně: x, y, z, dx, dy, dz); ' +
     'tracks = pojezdy posuvných dveří (id track:bottom / track:top, where, carrier = nosná, box jako u úchytek).',

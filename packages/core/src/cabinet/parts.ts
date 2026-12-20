@@ -66,6 +66,8 @@ function keyOf(model: Model, c: Cabinet, { b, note }: FrontPartPiece, clipped: b
     boardEdge(model, c, b),
     clipped,
     noteOf(model, b, note),
+    // Ruční dílce se sečtou jen při shodném názvu (fronta-nalezu-2 PK3-5: bočnice L / P zvlášť).
+    b.gen ? '' : b.name,
   ].join('|');
 }
 
@@ -97,8 +99,8 @@ export function cabinetParts(model: Model, c: Cabinet): PartRow[] {
     const materialId = boardMaterialId(c, b);
     return {
       position: i + 1,
-      // Vlysy a sklo dvířek si název nechají (vlys svislý ×2), ostatní stejné dílce se jmenují rolí.
-      name: ids.length > 1 && !named.has(b) ? groupName(b) : b.name,
+      // Vlysy, sklo dvířek a ruční dílce si název nechají, stejné vygenerované dílce se jmenují rolí.
+      name: ids.length > 1 && !named.has(b) && b.gen ? groupName(b) : b.name,
       role: b.role,
       materialId,
       material: (materialId && model.materials[materialId]?.name) || '',
