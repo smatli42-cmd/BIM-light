@@ -8,9 +8,9 @@ test(`${T}: bez ?flags= žádná hláška; přepínač s ukázkou ohlásí zapnu
   await expect(page.locator('.app')).toBeVisible();
   await expect(page.getByTestId('flags-banner')).toHaveCount(0);
 
-  await page.goto('./?ukazka=dum&flags=nabytek-atyp,preklep');
+  await page.goto('./?ukazka=dum&flags=znacky-menu,preklep');
   const banner = page.getByTestId('flags-banner');
-  await expect(banner).toContainText('Zapnuté přepínače funkcí: nabytek-atyp');
+  await expect(banner).toContainText('Zapnuté přepínače funkcí: znacky-menu');
   await expect(banner).toContainText('Neznámý přepínač: preklep');
   await page.getByTestId('flags-close').click();
   await expect(banner).toHaveCount(0);
