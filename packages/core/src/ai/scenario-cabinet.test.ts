@@ -316,4 +316,31 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
     });
     expect(table.rows.some((r) => r.cells['group'] === '2 dvířka a čela')).toBe(true);
   });
+
+  it('SK-1 / závěs z cabinet.create dojde do dvířek a cabinet.list i cabinet.get říkají totéž', () => {
+    const c = start();
+    const [left] = room(c);
+    const [id] = c.ai.call<string[]>('cabinet.create', {
+      wallId: left,
+      point: { x: 200, y: 2000 },
+      width: 450,
+      height: 720,
+      depth: 300,
+      doors: 1,
+      hinge: 'right',
+    });
+    const hingeOf = (row: CabRow | undefined) =>
+      row?.boards.filter((b) => b.role === 'door').map((b) => b.hinge);
+    const [a] = c.ai.call<CabRow[]>('cabinet.list', { cabinetId: id });
+    expect(hingeOf(a)).toEqual(['right']);
+    c.ai.call('cabinet.setSpace', { cabinetId: id, path: [], front: 'door', hinge: 'left' });
+    const [b] = c.ai.call<(CabRow & { corpus: { hinge?: string } | null })[]>('cabinet.list', {
+      cabinetId: id,
+    });
+    expect(hingeOf(b)).toEqual(['left']);
+    expect(b?.corpus?.hinge).toBe('left');
+    // SK-3: cabinet.get = jedna skříň podle id, tvar jako položka cabinet.list.
+    const got = c.ai.call<CabRow & { corpus: { hinge?: string } | null }>('cabinet.get', { cabinetId: id });
+    expect(got).toEqual(b);
+  });
 });

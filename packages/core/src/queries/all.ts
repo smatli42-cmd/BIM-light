@@ -112,6 +112,7 @@ import {
   cabinetAutoDimsQuery,
   cabinetDrawingQuery,
   cabinetList,
+  cabinetGet,
   cabinetTypeList,
   furnitureCatalogQuery,
 } from './cabinets.ts';
@@ -229,6 +230,7 @@ export const CORE_QUERIES = [
   railingRulesList,
   railingProfileList,
   cabinetList,
+  cabinetGet,
   cabinetTypeList,
   furnitureCatalogQuery,
   cabinetDrawingQuery,

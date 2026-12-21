@@ -11,6 +11,7 @@ import { autoDimLength, editorAutoDims } from '../cabinet/editor-auto-dims.ts';
 import { CABINET_EDITOR_VIEWS } from '../cabinet/editor-view.ts';
 import { slopeFromRoof, slopeOf } from '../cabinet/slope.ts';
 import { S } from '../commands/schema.ts';
+import type { Cabinet } from '../cabinet/types.ts';
 import type { Model } from '../model/types.ts';
 import { defineQuery } from './types.ts';
 
@@ -33,42 +34,66 @@ export const cabinetList = defineQuery<{ cabinetId?: string; storeyId?: string }
   run: (m: Model, p) =>
     allCabinets(m)
       .filter((c) => (!p.cabinetId || c.id === p.cabinetId) && (!p.storeyId || c.storeyId === p.storeyId))
-      .map((c) => {
-        const box = cabinetBox(c);
-        return {
-          id: c.id,
-          storeyId: c.storeyId,
-          mark: c.mark,
-          name: c.name,
-          status: c.status,
-          library: c.library ?? null,
-          position: { x: r1(c.position.x), y: r1(c.position.y) },
-          angle: r1(c.angle),
-          elevation: c.elevation,
-          size: { width: r1(box.dx), height: r1(box.dz), depth: r1(box.dy) },
-          corpus: c.corpus ?? null,
-          slope: { ...slopeOf(c), roof: slopeFromRoof(m, c) },
-          editorCut: editorCutOf(c),
-          dims: c.dims ?? [],
-          hiddenDims: c.hiddenDims ?? [],
-          roles: Object.fromEntries(
-            Object.entries(c.roles).map(([role, r]) => [
-              role,
-              {
-                ...r,
-                roleName: ROLE_NAMES[role as keyof typeof ROLE_NAMES],
-                material: matName(m, r.materialId),
-              },
-            ]),
-          ),
-          boards: c.boards.map((b) => ({
-            ...b,
-            roleName: ROLE_NAMES[b.role],
-            material: matName(m, boardMaterialId(c, b)),
-          })),
-        };
-      }),
+      .map((c) => cabinetRow(m, c)),
 });
+
+export const cabinetGet = defineQuery<{ cabinetId: string }, unknown>({
+  name: 'cabinet.get',
+  label: 'Skříň podle id',
+  description:
+    'Jedna skříň podle id – stejné údaje jako položka cabinet.list (poloha, rozměry, corpus, role, dílce, šikmina, kóty).',
+  group: 'Nábytek',
+  params: S.object({ cabinetId: S.id }, ['cabinetId']),
+  run: (m: Model, p) => {
+    const c = allCabinets(m).find((x) => x.id === p.cabinetId);
+    if (!c) throw new Error(`Skříň ${p.cabinetId} neexistuje`);
+    return cabinetRow(m, c);
+  },
+});
+
+/** Strana závěsu je uložená v dvířkách; corpus.hinge (zadání při vytvoření) se z nich dopočte. */
+function corpusView(c: Cabinet) {
+  const corpus = c.corpus;
+  if (!corpus || corpus.doors !== 1) return corpus ?? null;
+  const hinge = c.boards.find((b) => b.role === 'door')?.hinge;
+  return hinge ? { ...corpus, hinge } : corpus;
+}
+
+function cabinetRow(m: Model, c: Cabinet) {
+  const box = cabinetBox(c);
+  return {
+    id: c.id,
+    storeyId: c.storeyId,
+    mark: c.mark,
+    name: c.name,
+    status: c.status,
+    library: c.library ?? null,
+    position: { x: r1(c.position.x), y: r1(c.position.y) },
+    angle: r1(c.angle),
+    elevation: c.elevation,
+    size: { width: r1(box.dx), height: r1(box.dz), depth: r1(box.dy) },
+    corpus: corpusView(c),
+    slope: { ...slopeOf(c), roof: slopeFromRoof(m, c) },
+    editorCut: editorCutOf(c),
+    dims: c.dims ?? [],
+    hiddenDims: c.hiddenDims ?? [],
+    roles: Object.fromEntries(
+      Object.entries(c.roles).map(([role, r]) => [
+        role,
+        {
+          ...r,
+          roleName: ROLE_NAMES[role as keyof typeof ROLE_NAMES],
+          material: matName(m, r.materialId),
+        },
+      ]),
+    ),
+    boards: c.boards.map((b) => ({
+      ...b,
+      roleName: ROLE_NAMES[b.role],
+      material: matName(m, boardMaterialId(c, b)),
+    })),
+  };
+}
 
 export const cabinetAutoDimsQuery = defineQuery<{ cabinetId: string; view: 'front' | 'section' }, unknown>({
   name: 'cabinet.autoDims',
