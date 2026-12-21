@@ -85,11 +85,11 @@ s opravou „posunout nožky“.
 | # | Pravidlo | zapuštěný | předsazený | na nožkách |
 |---|---|---|---|---|
 | S1 | Co nese korpus | boky na podlaze | sokl (boky na soklu) nebo boky | nožky |
-| S2 | Líc soklu | **50 mm za lícem čel** (dnes líc korpusu – viz pozn.) | v líci čel | 50 mm za lícem čel |
+| S2 | Líc soklu | v líci korpusu (dnešní poloha) | v líci čel | 50 mm za lícem čel (kuchyňský sokl) |
 | S3 | Délka | mezi boky | přes celou šířku | přes celou šířku skříně |
 | S4 | Výška výchozí | 100 | 100 | 100 |
 | S5 | Tloušťka výchozí | 16 (role sokl) | 16 | 16 |
-| S6 | V sestavě | společný sokl, zapuštění 50 | společný sokl v líci čel (zapuštění 0 od čel) | společný sokl, zapuštění 50 |
+| S6 | V sestavě | společný sokl v líci korpusů | společný sokl v líci čel (zapuštění 0 od čel) | společný sokl, zapuštění 50 |
 | S7 | Vnitřní roh linky | rohy na pokos | na pokos | na pokos |
 | S8 | Volný konec linky | sokl končí v líci boku | zalomí se kolem boku (boční sokl) | zalomí se kolem boku, stejné odsazení |
 | S9 | Konec u stěny | končí na stěně | končí na stěně | končí na stěně |
@@ -97,10 +97,9 @@ s opravou „posunout nožky“.
 | S11 | Vysoká skříň | jako spodní, stejná výška soklu v řadě | dtto | 4 nožky vždy, nad 600 mm šířky 6 |
 | S12 | Ostrůvek | sokl ze všech 4 stran | dtto | dtto, nožky od okraje o odsazení + 20 |
 
-Pozn. k S2: dnešní zapuštěný sokl sedí v líci korpusu (hned za dvířky, tj. zapuštění = tloušťka dvířek
-~18 mm). Praxe je 50–75 mm. Návrh: výchozí zapuštění 50 mm od líce čel pro nové skříně, existující
-skříně v ukázkách se přegenerují (vývojová fáze, bez migrací). Odsazení je nastavitelné číslem i tahem.
-Na opravu výchozí polohy společného soklu (souběžná session) navazuje S6 – číslo 50 je totéž.
+Pozn. k S2 (rozhodl uživatel 2026-12-21): kuchyňská linka má sokl zapuštěný 50 mm – to je sokl na nožkách.
+Atypické skříně mají sokl buď v líci korpusu (zapuštěný, beze změny), nebo v líci dvířek (předsazený).
+Společný sokl sestavy se řídí druhem soklu: zapuštěný → líc korpusů, předsazený → líc čel, nožky → 50 mm.
 
 S8 (zalomení) a S12 (ostrůvek) potřebují řady sestavy do L / obvod; dnes sestava zná jen jednu osu
 (A5c, Rozhodl Code 7). Proto **etapa 2**; etapa 1 dělá S1–S6, S9–S11 a pokos jen u rohu dvou sestav.
@@ -161,7 +160,7 @@ pevné čáry v generátoru.
 6. Řada s myčkou (spotřebič bez soklu) → společná lišta přerušená v šířce myčky, dva díly.
 7. Nožka posunutá tahem před lištu → varování „nožka před soklem“ s opravou; `assembly.setPlinthStyle
    {style: 'legs', height: 120}` přepne celou sestavu jedním krokem Zpět.
-8. Zapuštěný sokl nové skříně má výchozí líc 50 mm za lícem čel (S2); předsazený beze změny.
+8. Zapuštěný sokl zůstává v líci korpusu, předsazený v líci čel; 50 mm za čely jen u soklu na nožkách (S2).
 
 ## 5. Formát dat a rozsah
 
@@ -178,14 +177,14 @@ pevné čáry v generátoru.
    pro volný nábytek.
 2. Výchozí výška 100 (česká praxe 100–120), řada nožek a rozsahy jsou data (tabulka), ne kód.
 3. Počet nožek podle šířky 4 / 5 / 6 (hranice 600 / 1000), ruční číslo má přednost.
-4. Zapuštění lišty 50 mm za lícem čel pro zapuštěný i nožkový sokl a pro společný sokl – jedno číslo.
+4. Zapuštění lišty 50 mm za lícem čel jen u soklu na nožkách (kuchyňský); zapuštěný a předsazený beze změny (rozhodl uživatel).
 5. Klipy se jen počítají do výpisu, kreslí se až v podrobné kresbě.
 6. Zalomení soklu a ostrůvek až s řadami sestavy do L (etapa 2).
 
-## Otázka na uživatele (jediná)
+## Odpověď uživatele (2026-12-21)
 
-**Má mít zapuštěný sokl (dnes hned za dvířky) nově výchozí zapuštění 50 mm jako sokl na nožkách**, nebo
-nechat dnešní polohu a 50 mm jen u nožek a společného soklu?
+U kuchyňské linky je sokl zapuštěný 50 mm (kuchyňský), u atypických skříní je buď v líci korpusu
+(zapuštěný), nebo v líci dvířek (předsazený). Zapracováno do S2, S6 a bodu 8.
 
 ## Zdroje
 
