@@ -25,7 +25,9 @@ export function editWorktop(s: Session, id: Id) {
   const w = s.model.worktops[id];
   if (!w) return;
   let a = ownerOf(s, w);
+  if (!a && !w.cabinetIds.length) return s.toast('Deska nemá skříňky – sestavu z ní nejde založit.', 'bad');
   if (!a) {
+    // chyba assembly.create (skříňky ve dvou sestavách) se ukáže sama hláškou příkazu
     const r = s.run('assembly.create', { memberIds: w.cabinetIds });
     const aid = r.ok ? r.created[0] : undefined;
     a = (aid && s.model.furnitureAssemblies[aid]) || null;
