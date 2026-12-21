@@ -10,7 +10,7 @@ import type { Model } from '../model/types.ts';
 import { moveSelection, selectionSize } from '../transform/registry.ts';
 import { copyGroupContent, translation } from './copy.ts';
 import { compose, placed, type Similarity } from './placement.ts';
-import { leafMembers } from './members.ts';
+import { expandMember, leafMembers } from './members.ts';
 import { railingsOnStairs } from './stairs.ts';
 import { rulesFor } from '../rules/cross-rules.ts';
 import { selectionByKind, updateItems } from '../rules/items.ts';
@@ -62,6 +62,17 @@ export function retarget(m: Model, ids: ReadonlySet<Id>, map: ReadonlyMap<Id, Id
   });
 }
 
+/** Sestavy, jejichž členové jsou mezi kopiemi, patří cílovému podlaží (S2 – sestava ve skupině). */
+function withAssemblyStorey(m: Model, copies: ReadonlySet<Id>, storeyId: Id): Model {
+  const moved = Object.values(m.furnitureAssemblies ?? {}).filter((a) =>
+    a.memberIds.some((id) => copies.has(id)),
+  );
+  if (!moved.length) return m;
+  const furnitureAssemblies = { ...m.furnitureAssemblies };
+  for (const a of moved) furnitureAssemblies[a.id] = { ...a, storeyId };
+  return { ...m, furnitureAssemblies };
+}
+
 /**
  * Obsah skupiny `groupId` zkopírovaný shodností `t` na podlaží `storeyId` (i přenos do propojené instance
  * na jiném podlaží). Vrací model a členy nové instance (vnořené skupiny jsou už v modelu).
@@ -76,9 +87,15 @@ export function copyContentToStorey(
   const before = new Set(Object.keys(m.groups));
   const r = copyGroupContent(m, groupId, compose(translation(FAR), t), ctx);
   const fresh = Object.values(r.model.groups).filter((g) => !before.has(g.id));
-  const leaves = r.memberIds.flatMap((id) => (r.model.groups[id] ? leafMembers(r.model, id) : [id]));
+  const leaves = r.memberIds.flatMap((id) =>
+    r.model.groups[id] ? leafMembers(r.model, id) : expandMember(r.model, id),
+  );
   const copies = new Set(leaves);
-  const out = returnFromFar(retarget(r.model, copies, new Map(), storeyId), leaves, ctx);
+  const out = returnFromFar(
+    withAssemblyStorey(retarget(r.model, copies, new Map(), storeyId), copies, storeyId),
+    leaves,
+    ctx,
+  );
   const back = translation(BACK);
   const groups = { ...out.groups };
   for (const g of fresh) groups[g.id] = { ...g, storeyId, placement: placed(back, g.placement) };

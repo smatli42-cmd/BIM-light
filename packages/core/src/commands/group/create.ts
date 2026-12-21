@@ -3,7 +3,8 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { anchors } from '../../group/follow.ts';
 import { outsideDims } from '../../group/dims.ts';
-import { leafMembers, memberKind, topGroupOf } from '../../group/members.ts';
+import { expandMember, isMemberId, leafMembers, topGroupOf } from '../../group/members.ts';
+import { pieceAssembly } from '../../furniture-assembly/members.ts';
 import { ownedByStairs } from '../../group/stairs.ts';
 import { withWorktops } from '../../group/worktops.ts';
 import { ORIGIN_PLACEMENT, type Group } from '../../group/types.ts';
@@ -12,9 +13,16 @@ import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { assertFreeName, cleanName, defaultGroupName, groupRec, IDS, putGroups } from './shared.ts';
 
+/** Co za prvek do skupiny jde: nejvyšší skupina nad ním, jinak sestava, jejímž je kusem (S2), jinak on sám. */
+function pickOf(m: Model, id: Id): Id {
+  if (m.groups[id]) return topGroupOf(m, id) ?? id;
+  const unit = m.furnitureAssemblies[id] ? id : (pieceAssembly(m, id)?.id ?? id);
+  return topGroupOf(m, unit) ?? unit;
+}
+
 /**
- * Prvek ve skupině se do nové skupiny vezme celou skupinou (vnořená); otvor patří své stěně; kóta vedoucí
- * i na prvek mimo skupinu se nevezme (skupiny-rozbor chyba 3).
+ * Prvek ve skupině se do nové skupiny vezme celou skupinou (vnořená); kus sestavy celou sestavou (S2); otvor
+ * patří své stěně; kóta vedoucí i na prvek mimo skupinu se nevezme (skupiny-rozbor chyba 3).
  */
 function normalize(m: Model, input: readonly Id[]): Id[] {
   // Zábradlí na vybraných schodištích a otvor ve stropě, který schodiště vyřízlo, patří schodišti (revize 08-1).
@@ -23,9 +31,8 @@ function normalize(m: Model, input: readonly Id[]): Id[] {
   const out: Id[] = [];
   for (const id of ids) {
     if (m.railings[id]) fail('invalid', 'Zábradlí jde do skupiny jen se schodištěm, na kterém je');
-    if (!memberKind(m, id)) fail('not-found', `Prvek ${id} neexistuje`);
-    const top = m.groups[id] ? (topGroupOf(m, id) ?? id) : topGroupOf(m, id);
-    const pick = top ?? id;
+    if (!isMemberId(m, id)) fail('not-found', `Prvek ${id} neexistuje`);
+    const pick = pickOf(m, id);
     if (!out.includes(pick)) out.push(pick);
   }
   const hosts = new Set(out);
@@ -41,6 +48,7 @@ function storeyOf(m: Model, ids: readonly Id[]): Id {
       m.stairs[id] ??
       m.rooms[id] ??
       m.dimensions[id] ??
+      m.furnitureAssemblies[id] ??
       m.openings[id]) as { storeyId?: Id } | undefined;
     if (rec?.storeyId) return rec.storeyId;
   }
@@ -49,7 +57,9 @@ function storeyOf(m: Model, ids: readonly Id[]): Id {
 
 /** Počátek skupiny = střed obálky prvků (jako Revit); otáčení ve fázi B jde kolem něj. */
 function center(m: Model, ids: readonly Id[]) {
-  const pts = ids.flatMap((id) => (m.groups[id] ? leafMembers(m, id) : [id])).flatMap((id) => anchors(m, id));
+  const pts = ids
+    .flatMap((id) => (m.groups[id] ? leafMembers(m, id) : expandMember(m, id)))
+    .flatMap((id) => anchors(m, id));
   if (!pts.length) return ORIGIN_PLACEMENT;
   const xs = pts.map((p) => p.x);
   const ys = pts.map((p) => p.y);
@@ -79,7 +89,8 @@ export const groupCreate = defineCommand<{ memberIds: Id[]; name?: string }>({
     'skupiny s názvem (např. „Plná vazba V1“). Vznikne typ skupiny a jeho první instance. Zábradlí na ' +
     'schodišti a otvor ve stropě, který schodiště vyřízlo, jdou se schodištěm samy; pracovní deska jde se ' +
     'svými skříňkami (vybraná deska přibere skříňky, všechny skříňky pod deskou přiberou desku). Prvek, který už je ve ' +
-    'skupině, se vezme celou skupinou (vnořená skupina). Kóta, která vede i na prvek mimo skupinu, se do ' +
+    'skupině, se vezme celou skupinou (vnořená skupina); kus sestavy nábytku celou sestavou (id sestavy jde ' +
+    'i přímo, sestava je pak členem skupiny). Kóta, která vede i na prvek mimo skupinu, se do ' +
     'skupiny nevezme. Prvky si nechají stav, typ i zámek generátoru. ' +
     'Výběr jen z nábytku odmítne s návodem na assembly.create (nábytek se seskupuje sestavou). ' +
     'Vrací [id skupiny, id typu].',

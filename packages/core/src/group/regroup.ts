@@ -4,7 +4,7 @@ import type { CommandContext } from '../commands/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { CopyMaps } from '../transform/types.ts';
-import { rebuildMembers } from './copy.ts';
+import { rebuildMembers, withAssemblyCopies } from './copy.ts';
 import { groupOf, leafMembers } from './members.ts';
 import { placed, type Similarity } from './placement.ts';
 import type { Group, GroupType } from './types.ts';
@@ -39,7 +39,7 @@ export function regroupCopies(
   const groups: Record<Id, Group> = { ...after.groups };
   const types: Record<Id, GroupType> = { ...after.groupTypes };
   ts.forEach((t, i) => {
-    const map = maps[i] ?? new Map<Id, Id>();
+    const map = withAssemblyCopies(before, after, maps[i] ?? new Map<Id, Id>());
     for (const g of whole) {
       const nested: Group[] = [];
       const memberIds = rebuildMembers(before, g, map, t, ctx, nested);

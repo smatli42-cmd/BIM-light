@@ -11,7 +11,16 @@ import { deleteMembers } from './delete.ts';
 import { anchors, contentIds, recordOf } from './content.ts';
 import { copyContentToStorey } from './storeys.ts';
 import { lostAnnotations, lostAnnotationsNote } from './follow-notes.ts';
-import { instancesOf, leafMembers, memberKind, nestedGroups } from './members.ts';
+import { withMemberMarks } from '../furniture-assembly/follow.ts';
+import { followSharedParts } from '../furniture-assembly/shared-follow.ts';
+import {
+  groupAssemblies,
+  instancesOf,
+  isMemberId,
+  leafMembers,
+  memberKind,
+  nestedGroups,
+} from './members.ts';
 import { relative } from './placement.ts';
 import type { Group } from './types.ts';
 
@@ -24,7 +33,7 @@ export function pruneGroups(m: Model): Model {
     let again = false;
     const next: Record<Id, Group> = {};
     for (const g of Object.values(groups)) {
-      const memberIds = g.memberIds.filter((id) => groups[id] || memberKind(m, id) !== null);
+      const memberIds = g.memberIds.filter((id) => groups[id] || isMemberId(m, id));
       if (!memberIds.length) {
         again = true;
         continue;
@@ -112,13 +121,48 @@ function detached(m: Model, target: Group, ctx: CommandContext): Model {
   };
 }
 
+const omit = <T>(rec: Readonly<Record<Id, T>>, ids: readonly Id[]): Record<Id, T> =>
+  Object.fromEntries(Object.entries(rec).filter(([id]) => !ids.includes(id)));
+
+/** Sestava `from` dostane id `to` (záznam, společné díly, členství ve skupinách). */
+function renameAssembly(m: Model, from: Id, to: Id, mark: string): Model {
+  const a = m.furnitureAssemblies[from];
+  if (!a || from === to)
+    return a && mark
+      ? { ...m, furnitureAssemblies: { ...m.furnitureAssemblies, [from]: { ...a, mark } } }
+      : m;
+  const cabinets = { ...m.cabinets };
+  for (const c of Object.values(m.cabinets))
+    if (c.shared?.assemblyId === from) cabinets[c.id] = { ...c, shared: { ...c.shared, assemblyId: to } };
+  const groups = { ...m.groups };
+  for (const g of Object.values(m.groups))
+    if (g.memberIds.includes(from))
+      groups[g.id] = { ...g, memberIds: g.memberIds.map((x) => (x === from ? to : x)) };
+  const furnitureAssemblies = {
+    ...omit(m.furnitureAssemblies, [from]),
+    [to]: { ...a, id: to, ...(mark && { mark }) },
+  };
+  return { ...m, cabinets, groups, furnitureAssemblies };
+}
+
+/** Sestavy cílové instance dostanou zpět svá id a značky (Rozhodl Code S2 bod 4), kusy se přečíslují. */
+function keepAssemblies(m: Model, groupId: Id, old: readonly { id: Id; mark: string }[]): Model {
+  const ids = groupAssemblies(m, groupId);
+  if (!ids.length) return m;
+  const out = ids.reduce((acc, id, i) => (old[i] ? renameAssembly(acc, id, old[i].id, old[i].mark) : acc), m);
+  return followSharedParts(withMemberMarks(out));
+}
+
 /** Přenese obsah zdrojové instance do cílové (transformace = rozdíl jejich umístění). */
 export function propagate(m: Model, source: Group, target: Group, ctx: CommandContext): Model {
   const nested = nestedGroups(m, target.id);
+  const assemblies = groupAssemblies(m, target.id);
+  const old = assemblies.map((id) => ({ id, mark: m.furnitureAssemblies[id]?.mark ?? '' }));
   const cleared = deleteMembers(m, leafMembers(m, target.id));
   const base = {
     ...cleared,
-    groups: Object.fromEntries(Object.entries(cleared.groups).filter(([id]) => !nested.includes(id))),
+    groups: omit(cleared.groups, nested),
+    furnitureAssemblies: omit(cleared.furnitureAssemblies, assemblies),
   };
   // Vyloučené prvky cíle podle pořadí členů (obsah instancí je ve stejném pořadí jako typ).
   const order = leafMembers(m, target.id);
@@ -130,10 +174,11 @@ export function propagate(m: Model, source: Group, target: Group, ctx: CommandCo
       target.storeyId === source.storeyId
         ? copyGroupContent(base, source.id, rel, ctx)
         : copyContentToStorey(base, source.id, rel, target.storeyId, ctx);
-    const placed = {
-      ...r.model,
-      groups: { ...r.model.groups, [target.id]: { ...target, memberIds: r.memberIds } },
-    };
+    const placed = keepAssemblies(
+      { ...r.model, groups: { ...r.model.groups, [target.id]: { ...target, memberIds: r.memberIds } } },
+      target.id,
+      old,
+    );
     if (!slots.length) return placed;
     const leaves = leafMembers(placed, target.id);
     const excluded = slots.flatMap((i) => (leaves[i] ? [leaves[i]] : []));

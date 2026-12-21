@@ -54,6 +54,14 @@ export function assemblyOfPart(m: Model, id: Id): FurnitureAssembly | null {
   return assemblyOfMember(m, id);
 }
 
+/** Sestava kusu: člen, společný díl, nebo deska ležící jen na členech jedné sestavy (S2). */
+export function pieceAssembly(m: Model, id: Id): FurnitureAssembly | null {
+  const w = m.worktops?.[id];
+  if (!w) return assemblyOfPart(m, id);
+  const a = w.cabinetIds[0] === undefined ? null : assemblyOfMember(m, w.cabinetIds[0]);
+  return a && w.cabinetIds.every((c) => a.memberIds.includes(c)) ? a : null;
+}
+
 /** Co výběr sestavy obsahuje: členové a společné díly (Rozhodl Code A5-1 – sestava nemá vlastní polohu). */
 export const assemblyPickIds = (m: Model, a: FurnitureAssembly): Id[] => [
   ...a.memberIds,

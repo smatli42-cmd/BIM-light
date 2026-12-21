@@ -23,6 +23,7 @@ function describe(m: Model, id: Id) {
     parentId: groupOf(m, g.id),
     memberIds: g.memberIds,
     members: Object.fromEntries(Object.entries(idsByKind(m, g.memberIds)).filter(([, v]) => v.length)),
+    assemblyIds: g.memberIds.filter((id) => m.furnitureAssemblies[id]),
     elementCount: leafMembers(m, g.id).length,
     excluded: g.excluded ?? [],
   };
@@ -34,8 +35,8 @@ export const groupList = defineQuery<{ storeyId?: Id; typeId?: Id }, unknown>({
   description:
     'Skupiny prvků: název (patří typu), typ, linked (typ má víc instancí = propojené), id všech instancí ' +
     'typu, umístění {x, y, z, rotationDeg, mirrored}, nadřazená skupina (parentId, vnořené skupiny), členové ' +
-    '(memberIds a po druzích: wall, slab, roof, beam, stair, opening, room, dimension, group…) a počet prvků ' +
-    'včetně vnořených. Filtr storeyId, typeId.',
+    '(memberIds a po druzích: wall, slab, roof, beam, stair, opening, room, dimension, group…), assemblyIds = ' +
+    'sestavy nábytku, které jsou členem celé (kusy se nevypisují zvlášť), a počet prvků včetně vnořených a kusů sestav. Filtr storeyId, typeId.',
   group: 'Skupiny',
   params: S.object({ storeyId: S.id, typeId: S.id }, []),
   run: (m, p) =>
@@ -73,14 +74,23 @@ export const groupMembersQuery = defineQuery<{ groupId: Id }, unknown>({
   },
 });
 
-export const selectionWholeKindQuery = defineQuery<{ ids: Id[] }, unknown>({
+export const selectionWholeKindQuery = defineQuery<{ ids: Id[]; withinGroupId?: Id }, unknown>({
   name: 'selection.wholeKind',
   label: 'Co vytvoří Seskupit',
   description:
     'Co by Seskupit (Ctrl+G) z prvků ids vytvořilo: kind "assembly" (jen nábytek – skříně, stoly, volné a ' +
     'pracovní desky → assembly.create s memberIds; mark = označení sestavy) nebo "group" (cokoli jiného → group.create) a reason ' +
-    '(proč). Pracovní deska přibere své skříňky. Nic nemění.',
+    '(proč). Pracovní deska přibere své skříňky. Kusy víc sestav (nebo sestava a volné kusy) = "assembly" ' +
+    'se sloučením do první sestavy (assemblyIds, mark první); jedna celá sestava sama nebo s jinými prvky = ' +
+    '"group" a sestava jde do skupiny celá; prvky jiné skupiny = "group" (vnořená). withinGroupId = skupina, ' +
+    'uvnitř které se seskupuje (její prvky se berou jako volné). Nic nemění.',
   group: 'Skupiny',
-  params: S.object({ ids: { type: 'array', items: S.id } }, ['ids']),
-  run: (m, p) => wholeKind(m, p.ids),
+  params: S.object(
+    {
+      ids: { type: 'array', items: S.id },
+      withinGroupId: { ...S.id, description: 'skupina v režimu úprav' },
+    },
+    ['ids'],
+  ),
+  run: (m, p) => wholeKind(m, p.ids, p.withinGroupId),
 });

@@ -41,6 +41,28 @@ export const copyableMembers = (m: Model, groupId: Id): Id[] => leafMembers(m, g
 
 export const shifted = (p: GroupPlacement, v: Vec3): GroupPlacement => placed(translation(v), p);
 
+/**
+ * Mapa kopie doplněná o sestavy ve skupině (S2): sestava → kopie, kterou při kopii všech jejích kusů založil
+ * copyAssemblies (pozná se podle kopie prvního člena).
+ */
+export function withAssemblyCopies(
+  before: Model,
+  after: Model,
+  map: ReadonlyMap<Id, Id>,
+): ReadonlyMap<Id, Id> {
+  const copies = Object.values(after.furnitureAssemblies ?? {});
+  if (!copies.length) return map;
+  const byFirst = new Map(copies.map((a) => [a.memberIds[0], a.id]));
+  const out = new Map(map);
+  for (const a of Object.values(before.furnitureAssemblies ?? {})) {
+    const first = a.memberIds[0];
+    const to = first === undefined ? undefined : map.get(first);
+    const id = to === undefined ? undefined : byFirst.get(to);
+    if (id && id !== a.id) out.set(a.id, id);
+  }
+  return out;
+}
+
 /** Nové záznamy skupin pro kopii: členové přes mapu, vnořené skupiny jako nové instance téhož typu. */
 export function rebuildMembers(
   m: Model,
@@ -78,7 +100,8 @@ export function copyGroupContent(
   const r = copier(model, copyableMembers(model, groupId), t, ctx);
   const groups: Group[] = [];
   const src = model.groups[groupId];
-  const memberIds = src ? rebuildMembers(model, src, r.map, t, ctx, groups) : [];
+  const map = withAssemblyCopies(model, r.model, r.map);
+  const memberIds = src ? rebuildMembers(model, src, map, t, ctx, groups) : [];
   const out = { ...r.model.groups };
   for (const g of groups) out[g.id] = g;
   return { model: { ...r.model, groups: out }, memberIds };

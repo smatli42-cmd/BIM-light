@@ -96,3 +96,36 @@ Provedeno při zapnutí:
    pole desky v info boxu projektu (zůstává souhrn a Upravit v editoru) a seznam kusů sestavy v info boxu.
 3. Seznam Prvky skupiny ukazuje zeď jako „Stěna <typ stěny>“ (dřív jen „Prvek“).
 4. Doplněn test: převod propojené kopie skupiny na sestavu zachová typ skupiny pro další kopie.
+
+## S2 – Sestava ve skupině a sloučení sestav (náhled `nahledy/sestava-ve-skupine`, návrh kap. 3.5, 3.7, 3.9, 4)
+
+Mění formát dat (`Group.memberIds` smí obsahovat id sestavy, `SCHEMA_VERSION` +1), proto náhled, ne přepínač.
+Ukázka `?ukazka=sestava-ve-skupine`.
+
+Akceptační list:
+
+1. Zeď + kus sestavy A05 › Ctrl+G → skupina obsahuje zeď a celou sestavu; v seznamu Prvky skupiny řádek
+   „Sestava A05 …“ (navrh-skupina-sestava 3.5).
+2. Klik vybere celou skupinu (zvýrazněno vše), Tab → sestava, Tab → kus. Řádek sestavy v seznamu vybere sestavu,
+   dvojklik na vybranou sestavu otevře editor sestavy (3.5, 3.7).
+3. Propojená kopie skupiny má vlastní kopii sestavy se svou značkou; kus přidaný v editoru v jedné kopii se
+   objeví i v druhé (3.5, Rozhodl Code 6).
+4. Ctrl+G nad dvěma sestavami (nebo sestavou a volnými skříňkami) → dialog „Sloučí sestavy …“ → jedna sestava se
+   značkou první, kusy přečíslované (A05.1…), společné díly a desky zůstanou (3.9, Rozhodl Code 7).
+5. Deska přes skříňky ze dvou sestav → tlačítko „Sloučit sestavy A05 + A06 a upravit v editoru“ (Rozhodl Code 5).
+6. Skupina ani kus jiné skupiny do sestavy nejde – hláška (kap. 4).
+7. AI: `selection.wholeKind` vrátí druh a důvod pro sloučení, sestavu se zdí, sestavu ve skupině.
+8. Rozpustit sestavu ve skupině → kusy zůstanou ve skupině.
+
+Rozhodl Code (S2, podle Revitu – Assembly v Group):
+
+1. Sloučení ponechá první vybranou sestavu (id, značku, název); vlastní kóty a odkazy výkresu druhé sestavy
+   zaniknou s ní, její společné díly přejdou do výsledné sestavy s pevným rozsahem (geometrie se nehne).
+2. Slučovat jde jen sestavy ve stejné skupině nebo mimo skupiny; kusy z různých skupin se odmítnou.
+3. Skříňky ležící přímo ve skupině, ze kterých vznikne sestava: sestava je ve skupině nahradí. Skříňky z různých
+   skupin sestavu neudělají.
+4. Při propisu do propojených kopií si každá kopie nechá značku své sestavy; kusy se přečíslují.
+5. Pořadí Tab: skupina → sestava → kus (Revit: Tab prochází od vnějšího celku dovnitř).
+6. Rozpuštění sestavy ve skupině nechá kusy ve skupině; rozpuštění skupiny nechá sestavu celou.
+7. Jediná sestava + Ctrl+G = skupina se sestavou (sestava se sama se sebou neslučuje).
+8. Skupina v sestavě se odmítne (Revit: Assembly nesmí obsahovat Group).

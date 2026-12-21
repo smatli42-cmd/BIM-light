@@ -8,7 +8,6 @@ import { itemOf } from '../rules/items.ts';
 import { cabinetBox } from '../cabinet/frame.ts';
 import { worktopJunctionMarks } from '../worktop/marks.ts';
 import { orderedMembers } from '../furniture-assembly/members.ts';
-import { leafMembers } from './members.ts';
 
 export interface MemberRow {
   readonly id: Id;
@@ -52,9 +51,26 @@ export function memberRow(m: Model, id: Id): MemberRow | null {
   return { id, kind: it.kind, label: mark ? `${noun} ${mark}` : noun, detail: detailOf(m, id, rec) };
 }
 
-/** Prvky skupiny (i vnořených) jako řádky seznamu. */
-export const memberRows = (m: Model, groupId: Id): MemberRow[] =>
-  leafMembers(m, groupId).flatMap((id) => memberRow(m, id) ?? []);
+/** Řádek sestavy ve skupině (navrh-skupina-sestava 3.5): „Sestava A05 Linka“, údaj = počet kusů. */
+export function assemblyRow(m: Model, assemblyId: Id): MemberRow | null {
+  const a = m.furnitureAssemblies?.[assemblyId];
+  if (!a) return null;
+  return {
+    id: a.id,
+    kind: 'furnitureAssembly',
+    label: `Sestava ${a.mark} ${a.name}`,
+    detail: `${a.memberIds.length} ks`,
+  };
+}
+
+/** Prvky skupiny (i vnořených) jako řádky seznamu; sestava je jeden řádek (klik vybere celou sestavu). */
+export function memberRows(m: Model, groupId: Id): MemberRow[] {
+  const g = m.groups[groupId];
+  if (!g) return [];
+  return g.memberIds.flatMap((id) =>
+    m.groups[id] ? memberRows(m, id) : (assemblyRow(m, id) ?? memberRow(m, id) ?? []),
+  );
+}
 
 /** Členové sestavy jako řádky seznamu (navrh-skupina-sestava 3.4): kusy, společné díly a pracovní desky. */
 export function assemblyRows(m: Model, assemblyId: Id): MemberRow[] {

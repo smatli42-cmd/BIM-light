@@ -2,7 +2,7 @@
 import type { CoveringZone } from '../covering/types.ts';
 import { dividerError, partError } from '../division/data.ts';
 import type { SurfaceDivision } from '../division/types.ts';
-import { memberKind } from '../group/members.ts';
+import { isMemberId, memberKind } from '../group/members.ts';
 import type { Id } from '../ids/index.ts';
 import type { Room } from '../room/types.ts';
 import type { Cabinet } from '../cabinet/types.ts';
@@ -97,7 +97,7 @@ function checkGroups(r: Report): void {
         id,
       });
     g.memberIds.forEach((id, i) => {
-      if (memberKind(r.model, id) === null) missing(`memberIds[${i}]`, id);
+      if (!isMemberId(r.model, id)) missing(`memberIds[${i}]`, id);
       const other = owner.get(id);
       if (other && other !== g.id)
         r.add('duplicate-member', o, `memberIds[${i}]`, `${who(o)}: prvek ${id} je i ve skupině ${other}`, {

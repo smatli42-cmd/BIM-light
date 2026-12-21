@@ -3,6 +3,8 @@
 import { withMemberMarks } from '../../furniture-assembly/follow.ts';
 import type { FurnitureAssembly } from '../../furniture-assembly/types.ts';
 import { nextFurnitureMark } from '../../furniture/marks.ts';
+import { absorbInGroup, commonGroup, mergeInto, unitsOf } from './merge.ts';
+import { keepInGroup } from '../../group/assembly-slot.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
@@ -30,12 +32,26 @@ export const assemblyCreate = defineCommand<{ memberIds: Id[]; name?: string }>(
   description:
     'Nábytek: z vybraných atypů memberIds (skříně, stoly, paravany) udělá sestavu (kuchyňská linka, pracovní ' +
     'místo). Sestava dostane označení z řady atypů (A10), členové podřízená A10.1, A10.2… (zleva doprava, ' +
-    'spodní řada dřív). Sestava se posouvá a otáčí celá (selection.move/transform s memberIds). Vrací id sestavy.',
+    'spodní řada dřív). Sestava se posouvá a otáčí celá (selection.move/transform s memberIds). Vrací id sestavy. ' +
+    'memberIds může obsahovat sestavy nebo jejich kusy: víc sestav se sloučí do první (zůstane její označení, ' +
+    'členové se přečíslují, volné kusy přibudou). Kusy ve skupině: sestava je nahradí ve stejné skupině; kusy ' +
+    'z různých skupin ani skupina v sestavě nejdou (selection.wholeKind).',
   group: GROUP,
   examples: [{ memberIds: ['CABINET_1', 'CABINET_2'], name: 'Kuchyňská linka' }],
   params: S.object({ memberIds: MEMBER_IDS, name: NAME }, ['memberIds']),
   run(model, p, ctx) {
-    const { ids, storeyId } = checkedMembers(model, p.memberIds);
+    const { owners, loose } = unitsOf(model, p.memberIds);
+    const [target, ...others] = owners;
+    if (target && !others.length && !loose.length)
+      fail('invalid', `Vybrané kusy už jsou sestava ${target.mark} – nová sestava z nich nevznikne`);
+    if (target) {
+      const note = others.length
+        ? [`Sestavy ${owners.map((a) => a.mark).join(', ')} sloučeny do ${target.mark}`]
+        : [];
+      return { model: mergeInto(model, target, others, loose, p.name), created: [target.id], notes: note };
+    }
+    const parent = commonGroup(model, loose);
+    const { ids, storeyId } = checkedMembers(model, loose);
     const a: FurnitureAssembly = {
       id: ctx.newId(),
       ifcClass: 'IfcElementAssembly',
@@ -48,7 +64,8 @@ export const assemblyCreate = defineCommand<{ memberIds: Id[]; name?: string }>(
       name: p.name?.trim() || 'Sestava',
       memberIds: ids,
     };
-    return { model: withMemberMarks(putAssembly(model, a)), created: [a.id] };
+    const m = withMemberMarks(putAssembly(model, a));
+    return { model: absorbInGroup(m, parent, a.id, ids), created: [a.id] };
   },
 });
 
@@ -63,8 +80,9 @@ export const assemblyAddMember = defineCommand<{ assemblyId: Id; memberIds: Id[]
   run(model, p) {
     const a = assemblyOf(model, p.assemblyId);
     const { ids } = checkedMembers(model, p.memberIds, a.storeyId);
+    const parent = commonGroup(model, [a.id, ...ids]);
     const m = putAssembly(model, { ...a, memberIds: [...a.memberIds, ...ids] });
-    return { model: withMemberMarks(m) };
+    return { model: absorbInGroup(withMemberMarks(m), parent, a.id, ids) };
   },
 });
 
@@ -80,7 +98,7 @@ export const assemblyRemoveMember = defineCommand<{ assemblyId: Id; memberIds: I
     const a = assemblyOf(model, p.assemblyId);
     const bad = p.memberIds.find((id) => !a.memberIds.includes(id));
     if (bad) fail('invalid-params', `memberIds: ${bad} není členem sestavy ${a.mark}`);
-    return { model: withoutMembers(model, a, p.memberIds) };
+    return { model: keepInGroup(model, withoutMembers(model, a, p.memberIds), a.id) };
   },
 });
 
@@ -103,11 +121,11 @@ export const assemblyDissolve = defineCommand<{ assemblyId: Id }>({
   label: 'Rozpustit sestavu',
   description:
     'Zruší sestavu assemblyId: členové zůstanou jako samostatné atypy s vlastním označením, společné díly ' +
-    'se smažou (Revit Disassemble).',
+    'se smažou (Revit Disassemble). Sestava ve skupině: kusy v ní zůstanou.',
   group: GROUP,
   params: S.object({ assemblyId: S.id }, ['assemblyId']),
   run(model, p) {
     const a = assemblyOf(model, p.assemblyId);
-    return { model: withoutMembers(model, a, a.memberIds) };
+    return { model: keepInGroup(model, withoutMembers(model, a, a.memberIds), a.id) };
   },
 });

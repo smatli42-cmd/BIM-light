@@ -28,6 +28,8 @@ export const putAssembly = (m: Model, a: FurnitureAssembly): Model => ({
 export function checkedMembers(m: Model, ids: readonly Id[], storeyId?: Id): { ids: Id[]; storeyId: Id } {
   const list = [...new Set(ids)];
   if (!list.length) fail('invalid-params', 'memberIds: sestava potřebuje aspoň jednoho člena');
+  if (list.some((id) => m.groups[id]))
+    fail('invalid', 'Skupina nejde do sestavy (sestava nesmí obsahovat skupinu)');
   const cabs = list.map(
     (id) => m.cabinets?.[id] ?? fail('not-found', `Atyp ${id} neexistuje (jen skříně a stoly)`),
   );
