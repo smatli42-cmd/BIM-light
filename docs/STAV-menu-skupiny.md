@@ -71,4 +71,11 @@ Rozhodl Code (S3):
 1. Se zapnutým přepínačem se v projektu skryjí značky spojů a menu desky; úpravy desky jsou jen v editoru.
 2. Deska mimo sestavu (skříňky v žádné sestavě): tlačítko „Seskupit a upravit v editoru“ založí sestavu ze
    skříněk pod deskou a otevře editor – jako Upravit skupinu v Revitu / Archicadu, které chtějí skupinu.
-3. V editoru Ctrl / Shift + klik přidá kus do výběru (víc skříněk pro desku); prostý klik vybere jeden.
+3. V editoru Ctrl / Shift + klik přidá nebo ubere kus (i ve 3D), Ctrl+A vybere vše, Esc zruší; prostý klik vybere
+   jeden. Zvýrazněné jsou všechny vybrané kusy (kresba, štítky, 3D, náhled okna, stavový řádek „Vybráno N“).
+4. Výběr oknem v pohledech editoru jako v projektu (standard-rucni-kresleni 2.7a): zleva celé kusy, zprava
+   i protnuté, Shift přidá, Ctrl ubere. Okno bere kusy a společné díly, ne desky; s víc vybranými nejsou úchopy.
+5. V půdorysu s Ctrl / Shift vyhraje kus pod deskou (deska jde vybrat bez klávesy); v čele vyhraje kus kreslený
+   čelem před obrysem kusu za ním (rameno T viděné z boku).
+6. Deska jde přes souvislou řadu: je-li mezi vybranými nevybraná skříňka, deska nevznikne a hláška ji jmenuje
+   (Archicad / Revit také nedělají desku přes mezeru potichu).
