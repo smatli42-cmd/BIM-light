@@ -21,7 +21,7 @@ import type { ModelOutlines } from './pdf/compare-tool.ts';
 import { resolveSheetRefs } from './pdf/sheet-ref.ts';
 import { PDF_TOOL_NAMES, PDF_TOOLS, pdfTool } from './pdf/tools.ts';
 import { Sheets } from './pdf/sheets.ts';
-import { PROJECT_TOOLS } from './project-tools.ts';
+import { NO_3D_HINT, PROJECT_TOOLS } from './project-tools.ts';
 import { CLIP_CORE_TOOLS, CLIP_TOOLS, clipPaste, clipSave } from './clip-tools.ts';
 import { error, text, type McpResult } from './result.ts';
 import {
@@ -61,11 +61,6 @@ const toolArgs = (name: string, args: Record<string, unknown>): Record<string, u
   name === 'command.run' && typeof args['args'] === 'object' && args['args']
     ? (args['args'] as Record<string, unknown>)
     : args;
-
-/** V úvodní odpovědi souboru (fronta PK3-4): bez programu 3D obraz není. */
-export const NO_3D_HINT =
-  '3D vyžaduje připojený program: snímek 3D (app_view, app_capture) jde jen po app_list → app_use; ' +
-  'drawing_render kreslí jen 2D pohledy a řezy.';
 
 /** Nástroje šablon běží asynchronně (složka šablon přes Platform) – volá je Router přes templateTool. */
 export const TEMPLATE_TOOL_NAMES = new Set(TEMPLATE_TOOLS.map((t) => t.name));

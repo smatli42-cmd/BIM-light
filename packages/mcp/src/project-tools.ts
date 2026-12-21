@@ -49,3 +49,8 @@ export const PROJECT_TOOLS: readonly ToolDescription[] = [
     examples: [{}, { path: 'D:/projekty/dum-schodiste.bim' }],
   },
 ];
+
+/** V úvodní odpovědi souboru (fronta PK3-4): bez programu 3D obraz není. */
+export const NO_3D_HINT =
+  '3D vyžaduje připojený program: snímek 3D (app_view, app_capture) jde jen po app_list → app_use; ' +
+  'drawing_render kreslí jen 2D pohledy a řezy.';
