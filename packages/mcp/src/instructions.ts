@@ -71,5 +71,7 @@ export const INSTRUCTIONS = [
   'řekni „neověřeno“ s důvodem, nikdy „odpovídá“ jen podle celkového snímku.',
   'Čtení výkresu: každý díl ověř ze dvou pohledů (půdorys + řez nebo pohled) – tvar, polohu i počet. Když',
   'detail nesouhlasí s celkem (jiný počet přihrádek, rozměr), rozpor uživateli nahlas a přednost má řez',
-  'a celkový výkres, ne detail; nikdy nevybírej mlčky.',
+  'a celkový výkres, ne detail; nikdy nevybírej mlčky. Tvar zaoblený v jednom pohledu a rovný v jiném',
+  '(zaoblení jen na koncích) je soubor samostatných dílů (bočnice se zaoblením + rovný plech), ne jeden',
+  'profil po dráze.',
 ].join(' ');
