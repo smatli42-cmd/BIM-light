@@ -284,6 +284,28 @@ PR: https://github.com/smatli42-cmd/BIM-light/pull/1 – sloučen do `main` 2026
   Spáry nejdou vybrat kliknutím (klik trefí stěnu, jako u povrchů). Plocha bez spár (úzké ostění menší než
   dlaždice) nemá síť.
 
+## Přírůstková scéna (2026-12-22, nálezy 55-1 a 56-1) – návrh
+
+Po změně modelu se přepočítají a do grafické karty pošlou jen změněné prvky; vzhled zůstává.
+
+- **Řetěz:** záznam prvku → *vstupy* (vše, co výpočet přečetl) → tělesa → sítě. Každý stupeň pracuje, jen když se
+  jeho vstup liší. Model je neměnný, takže stejný objekt = stejná data; po Zpět / Znovu sedí totéž pravidlo.
+- **Tělesa (`SolidScene`, jedna na okno):** klíč je id prvku. Střecha, trám, schodiště, zábradlí, skříň, předmět,
+  pracovní deska a výplň otvoru mají vstupy **zapsané automaticky**: výpočet dostane model, který si pamatuje
+  přečtené záznamy. Nová závislost v jádře se tak neztratí. Stěna a deska mají vstupy z jádra (výškové pásy napojení,
+  výška, výřezy desek, otvory) porovnané hodnotou, protože jádro je počítá pro celý model najednou.
+- **Co se šíří na sousedy:** stěna → napojené stěny, desky, do kterých zasahuje, a její okna; otvor → hostitel;
+  deska → stěny, které prořízne, a schodiště s podlahou; střecha → připojené stěny, stropy a skříně pod šikminou;
+  skříň → předměty v ní a pracovní deska. Skupina a sestava samy tělesa nemají, mění své členy.
+- **Celek se přepočítá** při změně typů, skladeb, materiálů, podlaží, stylu, vrstev, pravidel a fáze. Do grafické karty
+  i pak jde jen to, co vyjde jinak (změna barvy vymění materiál, geometrie zůstane).
+- **Bez přepočtu těles:** slunce, mřížka, projekce, režim zobrazení, kamera, dočasné skrytí a izolace.
+- **Ořezový kvádr, řez, barva povrchu, úprava skupiny a Zobrazit skryté** jsou převody těleso → těleso s pamětí:
+  nezměněné těleso dá tentýž výsledek. Povrchy a spáry se drží po místnostech, vzory po prvku a materiálu.
+- **Grafická karta (`GpuScene`):** prvek → skupina sítí; síť se vymění, jen když se liší tvar tělesa. Hrany prvku závisí
+  i na tělesech, která se ho dotýkají (skrývají se uvnitř nich), proto mají vlastní klíč. Co zmizí, hned se uvolní.
+- **Pojistka:** testy porovnávají scénu po každém kroku (i Zpět / Znovu) se scénou od nuly a počítají vytvořené objekty.
+
 ## Potřebuji od hlavní session (změny jádra)
 
 1. **Exportovat `visibleWalls`** z `view/index.ts` (teď je jen interní). 3D si filtr skládá sám
