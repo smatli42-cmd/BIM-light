@@ -34,9 +34,11 @@ export function CategoryRow(p: {
   icon?: IconName;
   onClick: () => void;
   menu?: ComponentChildren;
+  /** Kategorie, na kterou jde přetáhnout dlaždici (přesun položky, A5b-2). */
+  drop?: string;
 }) {
   return (
-    <div class={`lib-cat${p.selected ? ' sel' : ''}`}>
+    <div class={`lib-cat${p.selected ? ' sel' : ''}`} data-drop-cat={p.drop}>
       <button
         type="button"
         class="lib-cat-btn"

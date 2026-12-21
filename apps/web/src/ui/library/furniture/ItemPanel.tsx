@@ -1,19 +1,14 @@
 // Panel Položka vpravo v kartě Nábytek (maketa docs/maketa-moje-atypy.md bod 5, obrazovka Sprava): náhled,
 // Název a Kategorie (zápis po Enter / opuštění pole), druh a rozměry, verze a datum uložení, ve výkresu N×,
 // Vložit do výkresu, Duplikovat, Exportovat…, Smazat. Otevře ho ⋯ › Přejmenovat a údaje…
-import {
-  ATYP_KIND_NAMES,
-  atypUsage,
-  libraryCategories,
-  summarizeAtypEntry,
-  type AtypEntry,
-} from '@bim-light/core';
+import { ATYP_KIND_NAMES, libraryCategories, summarizeAtypEntry, type AtypEntry } from '@bim-light/core';
 import { atypLibraryState, exportAtypLibrary, manageAtyp } from '../../../session/atyp-library.ts';
 import {
   chooseFurniture,
   setFurnitureUi,
   type FurnitureUi,
 } from '../../../session/furniture-library-state.ts';
+import { ItemCopies } from './ItemCopies.tsx';
 import type { Session } from '../../../session/session.ts';
 import { Icon, IconButton } from '../../icons/Icon.tsx';
 import { deleteFurniture, duplicateFurniture } from './FurnitureMenus.tsx';
@@ -111,7 +106,6 @@ export function ItemPanel({ s, ui }: { s: Session; ui: FurnitureUi }) {
   const e = ui.item ? st.entries.get(ui.item) : undefined;
   if (!e) return null;
   const sz = summarizeAtypEntry(e).size;
-  const used = atypUsage(s.model, e.id);
   const cats = libraryCategories(st.categories, [...st.entries.values()]);
   return (
     <aside class="lib-item" data-testid="lib-item">
@@ -135,7 +129,7 @@ export function ItemPanel({ s, ui }: { s: Session; ui: FurnitureUi }) {
       <p data-testid="lib-item-version">
         Verze {e.version} · uloženo {new Date(e.savedAt).toLocaleDateString('cs-CZ')}
       </p>
-      <p data-testid="lib-item-used">Ve výkresu {used}×</p>
+      <ItemCopies s={s} e={e} />
       <Actions s={s} e={e} />
     </aside>
   );

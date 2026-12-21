@@ -68,10 +68,10 @@ function Front({ p, oblique }: { p: PreviewPiece; oblique: boolean }) {
   return <>{out}</>;
 }
 
-function Piece({ p, oblique }: { p: PreviewPiece; oblique: boolean }) {
+function Piece({ p, oblique, hot }: { p: PreviewPiece; oblique: boolean; hot?: boolean }) {
   const q = (x: number, y: number, z: number) => pt(p.x + x, p.y + y, p.z + z, oblique);
   return (
-    <g>
+    <g class={hot ? 'fp-changed' : undefined}>
       {oblique && (
         <>
           <polygon
@@ -105,9 +105,17 @@ function box(ps: readonly PreviewPiece[], oblique: boolean): string {
 /** Malířovo pořadí: odzadu dopředu, zleva doprava, zdola nahoru (sokl za čely se nepřekreslí přes skříňky). */
 const paintOrder = (a: PreviewPiece, b: PreviewPiece) => b.y - a.y || a.x - b.x || a.z - b.z;
 
-export function FurniturePreview({ entry, view }: { entry: AtypEntry; view: FurnitureView }) {
+interface PreviewProps {
+  entry: AtypEntry;
+  view: FurnitureView;
+  /** Indexy kusů (pořadí atypEntryPreview) zvýrazněné oranžově – dialog Co se změní (A5b-2). */
+  changed?: readonly number[];
+}
+
+export function FurniturePreview({ entry, view, changed = [] }: PreviewProps) {
   const oblique = view === '3d';
   const ps = atypEntryPreview(entry);
+  const hot = new Set(changed.map((i) => ps[i]));
   if (!ps.length) return null;
   return (
     <svg
@@ -117,7 +125,7 @@ export function FurniturePreview({ entry, view }: { entry: AtypEntry; view: Furn
       data-testid="lib-furniture-preview"
     >
       {[...ps].sort(paintOrder).map((p, i) => (
-        <Piece key={i} p={p} oblique={oblique} />
+        <Piece key={i} p={p} oblique={oblique} hot={hot.has(p)} />
       ))}
     </svg>
   );

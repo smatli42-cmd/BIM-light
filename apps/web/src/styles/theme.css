@@ -29,6 +29,7 @@
   --danger-soft: #fdeceb;
   --ok: #2e7d32;
   --warn: #c25e00;
+  --link-both: #8e44ad;
   --border: var(--line-strong);
   --aux: #2b8cff;
   --shadow: 0 10px 30px rgba(16, 24, 40, 0.14), 0 2px 6px rgba(16, 24, 40, 0.06);
@@ -109,6 +110,7 @@
   --danger-soft: #3a1d20;
   --ok: #66bb6a;
   --warn: #f0a040;
+  --link-both: #b77fd6;
   --border: var(--line-strong);
   --aux: #4aa3ff;
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.3);

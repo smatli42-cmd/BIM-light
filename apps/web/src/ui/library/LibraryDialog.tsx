@@ -12,7 +12,10 @@ import { Dialog } from '../kit/Dialog.tsx';
 import { useSession } from '../use-session.ts';
 import { FurnitureTab } from './furniture/FurnitureTab.tsx';
 import { SymbolsTab } from './SymbolsTab.tsx';
-import { exportAtypLibrary, importAtypLibrary } from '../../session/atyp-library.ts';
+import type { ImportRow } from '@bim-light/core';
+import { useState } from 'preact/hooks';
+import { exportAtypLibrary, planAtypImport } from '../../session/atyp-library.ts';
+import { ImportDialog } from './furniture/ImportDialog.tsx';
 
 const TABS: readonly (readonly [LibraryTab, string, IconName])[] = [
   ['furniture', 'Nábytek', 'book'],
@@ -47,13 +50,15 @@ function Tabs({ s, tab }: { s: Session; tab: LibraryTab }) {
 
 /** Patička karty Nábytek (maketa obrazovka Main): Importovat…, Exportovat…, nápověda. */
 function FurnitureFoot({ s }: { s: Session }) {
+  const [plan, setPlan] = useState<{ text: string; rows: ImportRow[] } | null>(null);
   return (
     <>
+      {plan && <ImportDialog s={s} text={plan.text} rows={plan.rows} onClose={() => setPlan(null)} />}
       <button
         type="button"
         class="btn"
         data-testid="lib-furn-import"
-        onClick={() => void importAtypLibrary(s)}
+        onClick={() => void planAtypImport(s).then(setPlan)}
       >
         <Icon name="import" size={16} /> Importovat…
       </button>

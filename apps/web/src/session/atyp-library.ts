@@ -11,6 +11,8 @@ import {
   type AtypLibraryStore,
   type ClipPackage,
   type Id,
+  type ImportPick,
+  type ImportRow,
   type StoredAtypEntry,
 } from '@bim-light/core';
 import {
@@ -166,19 +168,32 @@ export async function exportAtypLibrary(s: Session, id?: string) {
   }
 }
 
-/** Import knihovny nebo položky ze souboru; poškozené položky se jen ohlásí. */
-export async function importAtypLibrary(s: Session) {
+/** Import ze souboru, krok 1: přečte soubor a vrátí plán (řádky se stavem a výchozí volbou); null = zrušeno. */
+export async function planAtypImport(s: Session): Promise<{ text: string; rows: ImportRow[] } | null> {
   try {
     const text = await openAtypLibraryFile();
-    if (text === null) return;
-    const r = await store.importText(text);
+    if (text === null) return null;
+    const plan = await store.importPlan(text);
+    for (const x of plan.broken) s.toast(x, 'bad');
+    if (!plan.rows.length) return (s.toast('V souboru není žádná položka knihovny.', 'bad'), null);
+    return { text, rows: plan.rows };
+  } catch (e) {
+    s.toast(`Knihovnu se nepodařilo nahrát: ${why(e)}`, 'bad');
+    return null;
+  }
+}
+
+/** Import ze souboru, krok 2: podle voleb Nahradit / Ponechat obě / Přeskočit (maketa bod 6). */
+export async function importAtypLibrary(s: Session, text: string, picks: Record<string, ImportPick>) {
+  try {
+    const r = await store.importText(text, picks);
     await refreshAtypLibrary();
     const parts = [
       r.added.length ? `přidáno ${r.added.length}` : '',
-      r.updated.length ? `aktualizováno ${r.updated.length}` : '',
+      r.updated.length ? `nahrazeno ${r.updated.length}` : '',
+      r.skipped.length ? `přeskočeno ${r.skipped.length}` : '',
     ].filter(Boolean);
-    s.toast(`Moje atypy nahrány: ${parts.join(', ') || 'nic nového'}.`, 'ok');
-    for (const x of [...r.skipped, ...r.broken]) s.toast(x, 'bad');
+    s.toast(`Import do knihovny: ${parts.join(', ') || 'nic nového'}.`, 'ok');
   } catch (e) {
     s.toast(`Knihovnu se nepodařilo nahrát: ${why(e)}`, 'bad');
   }

@@ -134,6 +134,7 @@ function Side({ s, ui, all }: { s: Session; ui: FurnitureUi; all: readonly AtypE
             count={all.filter((e) => e.category === c).length}
             selected={ui.cat === c}
             testid={`lib-furn-cat-${c}`}
+            drop={c}
             onClick={() => setFurnitureUi(s, { cat: c, query: '' })}
             menu={isDefaultCategory(c) ? undefined : <FurnitureCategoryMenu s={s} name={c} />}
           />

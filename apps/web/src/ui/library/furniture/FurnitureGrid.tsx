@@ -1,15 +1,8 @@
 // Pravá část karty Nábytek (maketa docs/maketa-moje-atypy.md bod 1, obrazovka Main): záhlaví (kategorie,
 // „Moje atypy · N položek“), přepínač 3D / Pohled, velikost dlaždic a dlaždice s náhledem, odznakem „ve výkresu
 // N×“, rozměry a verzí. Klik = kus na kurzor (okno se zavře), tažení = vložit puštěním; ⋯ = správa.
+import { cabinetTemplate, summarizeAtypEntry, type AtypEntry, type FurnitureItem } from '@bim-light/core';
 import {
-  atypUsage,
-  cabinetTemplate,
-  summarizeAtypEntry,
-  type AtypEntry,
-  type FurnitureItem,
-} from '@bim-light/core';
-import {
-  chooseFurniture,
   setFurnitureUi,
   type FurnitureUi,
   type FurnitureView,
@@ -23,6 +16,9 @@ import { Icon } from '../../icons/Icon.tsx';
 import { Segment, Tile, TileGrid } from '../kit.tsx';
 import { FurnitureTileMenu } from './FurnitureMenus.tsx';
 import { FurniturePreview } from './FurniturePreview.tsx';
+import { startTileDrag } from './tile-drag.ts';
+import { usageBadge } from './ItemCopies.tsx';
+import { linkCopies } from '../../../session/atyp-link.ts';
 
 const VIEWS: readonly (readonly [FurnitureView, preact.ComponentChildren, string])[] = [
   ['3d', '3D', 'Náhled ve 3D (kosoúhle)'],
@@ -32,37 +28,14 @@ const SIZES: readonly (readonly [TileSize, preact.ComponentChildren, string])[] 
   ['small', <Icon name="tiles-small" size={16} />, 'Malé dlaždice'],
   ['large', <Icon name="tiles-large" size={16} />, 'Velké dlaždice'],
 ];
-const DRAG_PX = 6;
 
 /** „1 položka“, „3 položky“, „5 položek“. */
 export const items = (n: number) => `${n} ${n === 1 ? 'položka' : n >= 2 && n <= 4 ? 'položky' : 'položek'}`;
 const mm = (n: number) => Math.round(n).toLocaleString('cs-CZ');
 
-/** Klik, nebo tažení přes práh: okno se zavře a kus se vloží puštěním ve výkresu (jako u značek). */
-function startPick(s: Session, id: string, e: PointerEvent) {
-  if (e.button !== 0) return;
-  const x0 = e.clientX;
-  const y0 = e.clientY;
-  const end = () => {
-    window.removeEventListener('pointermove', move);
-    window.removeEventListener('pointerup', up);
-  };
-  const move = (m: PointerEvent) => {
-    if (Math.hypot(m.clientX - x0, m.clientY - y0) < DRAG_PX) return;
-    end();
-    chooseFurniture(s, id, true);
-  };
-  const up = () => {
-    end();
-    chooseFurniture(s, id);
-  };
-  window.addEventListener('pointermove', move);
-  window.addEventListener('pointerup', up);
-}
-
 function EntryTile({ s, e, ui }: { s: Session; e: AtypEntry; ui: FurnitureUi }) {
   const sz = summarizeAtypEntry(e).size;
-  const used = atypUsage(s.model, e.id);
+  const badge = usageBadge(linkCopies(s, e.id), e);
   return (
     <Tile
       name={e.name}
@@ -72,16 +45,16 @@ function EntryTile({ s, e, ui }: { s: Session; e: AtypEntry; ui: FurnitureUi }) 
       testid={`lib-furn-tile-${e.id}`}
       preview={
         <>
-          {used > 0 && (
+          {badge && (
             <span class="lib-badge" data-testid="lib-furn-used">
-              ve výkresu {used}×
+              {badge}
             </span>
           )}
           <FurniturePreview entry={e} view={ui.view} />
         </>
       }
       menu={<FurnitureTileMenu s={s} e={e} />}
-      onPointerDown={(ev) => startPick(s, e.id, ev)}
+      onPointerDown={(ev) => startTileDrag(s, e.id, ev)}
       onContextMenu={(ev) => {
         ev.preventDefault();
         (ev.currentTarget as HTMLElement).querySelector<HTMLButtonElement>('.lib-dots')?.click();

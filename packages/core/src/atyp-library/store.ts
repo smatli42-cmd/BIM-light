@@ -14,6 +14,7 @@ import {
   serializeAtypLibrary,
   type AtypEntryLoad,
 } from './file.ts';
+import { applyImport, importPlan, type ImportPick, type ImportRow } from './import.ts';
 import { duplicateEntry, manageAtypLibrary, type AtypLibraryOp } from './manage.ts';
 import {
   ATYP_FILE_EXTENSION,
@@ -44,7 +45,7 @@ export interface SaveAtypInput {
 export interface AtypImportResult {
   readonly added: readonly string[];
   readonly updated: readonly string[];
-  /** Přeskočené (v knihovně je novější verze) s důvodem. */
+  /** Přeskočené položky (volba Přeskočit nebo výchozí u stejné a starší verze). */
   readonly skipped: readonly string[];
   readonly broken: readonly string[];
 }
@@ -187,30 +188,23 @@ export class AtypLibraryStore {
   }
 
   /** Nahraje export (nebo jednu položku); stejné id přepíše jen novější nebo stejnou verzi. */
-  async importText(text: string): Promise<AtypImportResult> {
-    const lib = parseAtypLibrary(text);
-    const added: string[] = [];
-    const updated: string[] = [];
-    const skipped: string[] = [];
-    const broken = [...lib.broken];
-    for (const e of lib.entries) {
-      const old = (await this.platform.exists(this.path(e.id))) ? await this.read(e.id) : null;
-      if (old && !old.ok) {
-        broken.push(`${old.error} – poškozený soubor se stejným id nejdřív smaž`);
-        continue;
-      }
-      if (old?.ok && old.entry.version > e.version) {
-        skipped.push(`„${old.entry.name}“: v knihovně je novější verze (${old.entry.version})`);
-        continue;
-      }
-      await this.write(e);
-      (old ? updated : added).push(e.name);
-    }
-    const custom = await this.categories();
-    const more = lib.categories.filter((c) => !custom.includes(c));
-    if (more.length) await this.writeCategories([...custom, ...more]);
-    return { added, updated, skipped, broken };
+  /** Plán importu: řádky se stavem nová / novější / stejná / starší a výchozí volbou (maketa bod 6). */
+  async importPlan(text: string): Promise<{ rows: ImportRow[]; broken: readonly string[] }> {
+    const file = parseAtypLibrary(text);
+    const lib = { entries: await this.all(), categories: await this.categories() };
+    return { rows: importPlan(lib, file.entries), broken: file.broken };
   }
+
+  /** Import podle voleb Nahradit / Ponechat obě / Přeskočit (chybí = výchozí volba plánu). */
+  async importText(text: string, picks: Readonly<Record<string, ImportPick>> = {}): Promise<AtypImportResult> {
+    const file = parseAtypLibrary(text);
+    const lib = { entries: await this.all(), categories: await this.categories() };
+    const r = applyImport(lib, file.entries, picks, this.newId);
+    for (const e of r.written) await this.write(e);
+    if (r.library.categories.length !== lib.categories.length) await this.writeCategories(r.library.categories);
+    return { added: r.added, updated: r.replaced, skipped: r.skipped, broken: file.broken };
+  }
+
 }
 
 /** Název souboru exportu („Moje atypy.json“). */

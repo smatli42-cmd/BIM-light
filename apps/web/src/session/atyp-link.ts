@@ -1,0 +1,55 @@
+// Stav vložené kopie a její aktualizace (maketa docs/maketa-moje-atypy.md body 7–9, A5b-2): rozhraní jen volá
+// dotazy atypLibrary.linkState / diff / copies a příkazy atypLibrary.update / unlink / save.
+import type { AtypCopy, AtypDiff, AtypLinkInfo, Id } from '@bim-light/core';
+import { atypLibraryState, entryParam } from './atyp-library.ts';
+import type { Session } from './session.ts';
+
+function ask<T>(s: Session, name: string, params: unknown): T | null {
+  const q = s.editor.query(name, params);
+  return q.ok ? (q.data as T) : null;
+}
+
+/** Stav kopie proti knihovně (null = kopie nemá odkaz). */
+export function linkState(s: Session, id: Id): AtypLinkInfo | null {
+  const st = atypLibraryState();
+  const info = ask<AtypLinkInfo>(s, 'atypLibrary.linkState', { id });
+  if (!info) return null;
+  const e = st.entries.get(info.link.itemId);
+  return ask<AtypLinkInfo>(s, 'atypLibrary.linkState', { id, ...(e && { version: e.version }) });
+}
+
+/** Co se změní aktualizací kopie `id` na verzi z knihovny. */
+export function linkDiff(s: Session, id: Id, itemId: string): AtypDiff | null {
+  const entry = entryParam(itemId);
+  return entry ? ask<AtypDiff>(s, 'atypLibrary.diff', { id, entry }) : null;
+}
+
+/** Kopie položky ve výkresu (označení, verze, upravená). */
+export const linkCopies = (s: Session, itemId: string): AtypCopy[] =>
+  ask<AtypCopy[]>(s, 'atypLibrary.copies', { itemId }) ?? [];
+
+/** Aktualizuje kopie `ids` na verzi z knihovny jedním krokem Zpět. */
+export function updateCopies(s: Session, ids: readonly Id[], itemId: string): boolean {
+  const entry = entryParam(itemId);
+  if (!entry || !ids.length) return (s.toast('Položka v knihovně už není.', 'bad'), false);
+  const r = s.run('atypLibrary.update', { ids, entry });
+  if (r.ok) s.toast(`Aktualizováno ${ids.length}× na verzi ${String(entry['version'])}.`, 'ok');
+  return r.ok;
+}
+
+/** Odpojí kopii od knihovny (zůstane obyčejný kus). */
+export function unlinkCopy(s: Session, id: Id): boolean {
+  const r = s.run('atypLibrary.unlink', { id });
+  if (r.ok) s.toast('Kopie odpojena od knihovny.', 'ok');
+  return r.ok;
+}
+
+/** Vybere ve výkresu kopie položky (skříně i sestavy). */
+export function selectCopies(s: Session, itemId: string) {
+  const ids = linkCopies(s, itemId).map((c) => c.id);
+  const m = s.model;
+  // Sestava se vybírá svými kusy (jako klik na ni ve výkresu).
+  const cabinetIds = ids.flatMap((i) => m.furnitureAssemblies[i]?.memberIds ?? (m.cabinets[i] ? [i] : []));
+  s.selection.setKinds({ cabinetIds });
+  s.toast(ids.length ? `Vybráno ve výkresu: ${ids.length}×` : 'Ve výkresu žádná kopie není.');
+}
