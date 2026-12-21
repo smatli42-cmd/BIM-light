@@ -29,7 +29,8 @@ describe('navrh-skupina-sestava', () => {
     const before = c.ai.call<{ id: string; typeId: string; instances: string[] }[]>('group.list');
     expect(before.filter((x) => x.typeId === typeId)).toHaveLength(2);
     c.ai.call('group.toAssembly', { groupId: g });
-    const after = c.ai.call<{ id: string; typeId: string; name: string; instances: string[] }[]>('group.list');
+    const after =
+      c.ai.call<{ id: string; typeId: string; name: string; instances: string[] }[]>('group.list');
     // Typ zůstal (jeho druhá instance se bez něj nesmí rozbít) a patří už jen kopii.
     expect(after).toHaveLength(1);
     expect(after[0]).toMatchObject({ typeId, name: 'Pult' });
