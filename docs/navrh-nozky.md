@@ -1,0 +1,211 @@
+# Návrh: kuchyňské skříňky na nožkách a pravidla soklu (k odsouhlasení)
+
+Stav: **návrh, čeká na uživatele** (2026-12-21). Kód zatím žádný. Podnět: dotaz uživatele 21. 12., zda jdou
+kuchyňské skříňky dělat na nožkách. Souvisí: oprava výchozího odsazení společného soklu (běží souběžně
+v jiné session – sokl přes celou délku byl posunutý dozadu); tento návrh na ni jen odkazuje.
+
+## 1. Průzkum praxe (krátce)
+
+**Jak se to dělá:** spodní skříňka nestojí boky na podlaze, ale na **rektifikačních nožkách** (výškově
+stavitelná plastová noha přišroubovaná nebo nasunutá do dna). Výška se srovná na nerovnou podlahu.
+Sokl už nenese – je to **lišta na klipech** (plastová spona nacvaknutá na nožku), sundá se kvůli úklidu
+nebo opravě. Boky končí u dna, korpus je o výšku soklu kratší.
+
+| Věc | Praxe | Zdroj |
+|---|---|---|
+| Výška nožky | IKEA METOD 8 cm: 75–95 mm; nízká 50–65 mm. Häfele AXILO 78: řady 60 / 80 / 100 / 125 mm, rozsahy 53–80, 70–100, 90–120, 115–145 mm. Hettich Korrekt: sokl 70 → 62–86, sokl 130 → 119–155 | [IKEA][ikea], [Häfele][axilo], [Hettich][korrekt] |
+| Výška soklu | nejčastěji 100–150 mm (IKEA 80, Häfele/UK 150, kontinent 100–120); zásuvka v soklu až od 150 | [Hettich][korrekt], [Screwfix][sfx] |
+| Počet nožek | běžně 4 (2 vpředu, 2 vzadu); IKEA: zadní lze vynechat, skříň visí na stěně; široké skříně (od ~900–1000 mm) nožka navíc vpředu uprostřed; nosnost 125–150 kg na nožku | [IKEA][ikea-kb], [WOODWEB][woodweb], [Screwfix][sfx] |
+| Poloha nožek | Cabinet Vision (systém AXILO): vzdálenost osy nožky od čela, zad, a konců skříně – 4 nastavitelná čísla; nožky „za soklem“ | [Cabinet Vision][cv-axilo] |
+| Klipy | ne na každé nožce, jen kolik drží lištu (typicky 2 na díl soklu, u dlouhého dílu víc) | [Weatherstrong][ws], [Howdens][howdens] |
+| Odsazení soklu za lícem čel | 50–75 mm (min. 50 kvůli špičkám); Revit katalogy 3″ ≈ 75 mm | [Wikipedia][kick], [Noble][noble] |
+| Materiál, tloušťka | lamino / MDF 16–18 mm v barvě korpusu, nebo hliníkový profil (u výšky 140–150 mm); v rohu na pokos nebo rohovou spojkou 90° | [DIY-kitchens][diyk], [B&Q][bq] |
+| Konce | u myčky se sokl zkracuje / vyřezává podle návodu spotřebiče; u volného konce linky se sokl zalomí kolem (boční sokl) nebo končí krycím bokem; u stěny končí na stěně | [Howdens][howdens], [Miele][miele] |
+| Vysoké skříně | stejné nožky a společný sokl; zatížení větší → nožky navíc (pravidlo nedohledáno, návrh Code) | [WOODWEB][woodweb] |
+| Ostrůvek | sokl ze všech stran (4 díly, rohy na pokos), nožky dál od okraje, ať je sokl zakryje | běžná praxe, zdroj s čísly nedohledán |
+
+**Výrobci:** Blum nožky nedělá (panty, výsuvy) – v praxi Häfele (AXILO), Hettich (Korrekt), Camar
+(Camar nabízí v ČR rektifikační a soklové nožky; katalog s rozsahy nedohledán). České truhlárny a e-shopy
+uvádějí jen „stavitelné nožky“ – číselná pravidla (zapuštění, počet) zveřejněná nemají.
+
+**Programy:**
+- **Cabinet Vision** – sokl („Toe“) jako vlastnost skříně (výška, hloubka), nožky AXILO jako systém
+  s polohou od čela / zad / konců; sokl a nožky jdou do výpisu.
+- **Revit** (katalogové rodiny) – volba „toe kick base / legs“, výška a hloubka zapuštění v typu; sokl
+  mezi sousedními skříněmi není spojitý (každá rodina svůj) – známá slabina.
+- **Archicad** – kuchyňské objekty mají sokl jako parametr skříně; společný sokl přes linku jen ruční
+  objekt nebo lišta (komunita radí „nožky + sokl vpředu“).
+- **imos / Woodwork for Inventor** – dokumentace k nožkám nedohledána; imos má sokl jako konstrukční
+  prvek sestavy (podle obecného popisu, neověřeno).
+
+Závěr praxe: **sokl je vlastnost linky, nožky vlastnost skříně**; truhlářské programy (Cabinet Vision) to
+mají správně, Revit / Archicad ne. BIM-light už má společný sokl sestavy (A5c) – na to navážeme.
+
+## 2. Dnešní stav v programu
+
+- **Sokl skříně** (`cabinet/corpus.ts`, `PLINTH_STYLES = ['recessed', 'flush']`):
+  - *zapuštěný* (`recessed`) – deska mezi boky v rovině líce korpusu (hned za dvířky), boky na podlahu;
+  - *předsazený* (`flush`) – přes celou šířku v líci čel (STAV-nabytek 61, 83).
+  - Výška `corpus.plinth`; dno a záda začínají nad soklem.
+- **Společný sokl sestavy** (A5c, `furniture-assembly/`, `SHARED_DEFAULTS.plinth`): tloušťka 16, zapuštění
+  50, výška ze soklu kusů (jinak 100); vlastní sokly kusů se skryjí (`plinthShared`). Zapuštění jde táhnout
+  (`shared-setback.ts`, přichytí se k líci korpusu / čel). Výchozí poloha se teď opravuje v jiné session.
+- **Kování `foot`** (`cabinet/fittings.ts`): nožka 40 × 40 pod dnem, jen přes `cabinet.addFitting`; korpus
+  **nezvedne** (boky dál na podlaze) – je to jen značka do výpisu kování.
+
+Chybí tedy: korpus zvednutý na nožky, sokl jako lišta na klipech, nožky z pravidla podle šířky.
+
+## 3. Návrh
+
+### 3.1 Třetí druh soklu „na nožkách“ (`legs`)
+
+`PLINTH_STYLES = ['recessed', 'flush', 'legs']`. U druhu `legs`:
+- **Korpus** stojí na nožkách: boky začínají ve výšce soklu (jako u předsazeného soklu na boky), dno ve
+  výšce soklu, záda od dna. Výška skříně zůstává celková (podlaha → vršek).
+- **Nožky** se vygenerují samy (ne ruční kování): válec Ø 40 mm (nastavitelné) od podlahy ke dnu.
+- **Sokl** = soklová lišta přes šířku skříně, odsazená za líc čel; drží na klipech. U skříně v sestavě
+  s jinými ji nahradí společný sokl (jako dnes).
+
+| Nastavení | Výchozí | Rozsah / poznámka |
+|---|---|---|
+| Výška soklu (= výška nožky) | 100 | 50–200; hlásí, když je mimo rozsah zvolené řady nožek |
+| Řada nožek (rozsah nastavení) | 100 → 90–120 | tabulka řad 60 / 80 / 100 / 125 / 150 podle Häfele; data, ne kód |
+| Počet nožek | podle šířky: do 600 → 4, 601–1000 → 5 (+ vpředu uprostřed), nad 1000 → 6 | ruční číslo přepíše pravidlo |
+| Zadní nožky | ano | vypnout = skříň visí na stěně (IKEA); jen přední řada |
+| Poloha os nožek | od čela 60, od zad 50, od boku 50 | čtyři čísla jako Cabinet Vision |
+| Odsazení lišty za lícem čel | 50 | 0–150; stejné číslo jako společný sokl |
+| Tloušťka lišty | 16 | role „sokl“ (materiál, hrana) |
+| Klipy | 2 na lištu, nad 1000 mm 3 | jen do výpisu, kreslí se jen v podrobné kresbě |
+
+Nožky leží vždy za lištou: kontrola „nožka před soklem“ (osa nožky blíž líci než lišta + 20 mm) = varování
+s opravou „posunout nožky“.
+
+### 3.2 Pravidla soklu – všechny tři druhy (návrh k potvrzení)
+
+| # | Pravidlo | zapuštěný | předsazený | na nožkách |
+|---|---|---|---|---|
+| S1 | Co nese korpus | boky na podlaze | sokl (boky na soklu) nebo boky | nožky |
+| S2 | Líc soklu | **50 mm za lícem čel** (dnes líc korpusu – viz pozn.) | v líci čel | 50 mm za lícem čel |
+| S3 | Délka | mezi boky | přes celou šířku | přes celou šířku skříně |
+| S4 | Výška výchozí | 100 | 100 | 100 |
+| S5 | Tloušťka výchozí | 16 (role sokl) | 16 | 16 |
+| S6 | V sestavě | společný sokl, zapuštění 50 | společný sokl v líci čel (zapuštění 0 od čel) | společný sokl, zapuštění 50 |
+| S7 | Vnitřní roh linky | rohy na pokos | na pokos | na pokos |
+| S8 | Volný konec linky | sokl končí v líci boku | zalomí se kolem boku (boční sokl) | zalomí se kolem boku, stejné odsazení |
+| S9 | Konec u stěny | končí na stěně | končí na stěně | končí na stěně |
+| S10 | U spotřebiče (myčka, pod. troubu) | sokl se přeruší v šířce spotřebiče (čelo k podlaze) | dtto | dtto; spotřebič má vlastní nožky |
+| S11 | Vysoká skříň | jako spodní, stejná výška soklu v řadě | dtto | 4 nožky vždy, nad 600 mm šířky 6 |
+| S12 | Ostrůvek | sokl ze všech 4 stran | dtto | dtto, nožky od okraje o odsazení + 20 |
+
+Pozn. k S2: dnešní zapuštěný sokl sedí v líci korpusu (hned za dvířky, tj. zapuštění = tloušťka dvířek
+~18 mm). Praxe je 50–75 mm. Návrh: výchozí zapuštění 50 mm od líce čel pro nové skříně, existující
+skříně v ukázkách se přegenerují (vývojová fáze, bez migrací). Odsazení je nastavitelné číslem i tahem.
+Na opravu výchozí polohy společného soklu (souběžná session) navazuje S6 – číslo 50 je totéž.
+
+S8 (zalomení) a S12 (ostrůvek) potřebují řady sestavy do L / obvod; dnes sestava zná jen jednu osu
+(A5c, Rozhodl Code 7). Proto **etapa 2**; etapa 1 dělá S1–S6, S9–S11 a pokos jen u rohu dvou sestav.
+
+### 3.3 Kresba
+
+| Kde | Hrubá | Střední | Podrobná |
+|---|---|---|---|
+| Půdorys | nožky ne, lišta ne | lišta čárkovaně (skrytá pod korpusem) | + nožky čárkovaně kroužkem |
+| Pohled | lišta (plocha soklu) | lišta | + nožky za lištou skrytě, klipy ne |
+| Řez | lišta + mezera pod dnem | lišta, nožka v řezu | + klip, rozsah nastavení kótou (např. 90–120) |
+| 3D | korpus nad podlahou, lišta | + nožky | + klipy |
+
+Grafika přes funkci grafiky (základy 11, 32) – nové kategorie „nožka“ a „klip“ v tabulce pravidel, žádné
+pevné čáry v generátoru.
+
+### 3.4 Výkaz
+
+- Dílce: soklová lišta jako dílec (délka × výška × tloušťka), u společného soklu jeden kus sestavy.
+- Kování: „Nožka rektifikační 90–120 … n ks“, „Klip soklu … n ks“ (sčítá se po typu, jako madla J5).
+- Souhrn sestavy: „Soklová lišta … bm“ (běžné metry, součet délek).
+
+### 3.5 Sestava a společný sokl
+
+- Společný sokl nad kusy na nožkách = soklová lišta přes celou řadu (dnes stejné, jen klipy do výpisu).
+- Smíšená řada (některé kusy na nožkách, jiné se zapuštěným soklem): společný sokl jede po všech, výška
+  podle prvního kusu; kus s jinou výškou soklu = varování „různé výšky soklu v řadě“ s opravou „sjednotit“.
+- Druh soklu jde nastavit pro celou sestavu najednou (`assembly.setPlinthStyle`).
+
+### 3.6 Příkazy pro AI (registr)
+
+- `cabinet.setCorpus { plinthStyle: 'legs', plinth, legs: { series, count, back, inset: {front, back, side} } }`
+  – rozšíření stávajícího příkazu, `count: 'auto'` = pravidlo podle šířky.
+- `cabinet.setPlinth { setback, thickness, clips }` – lišta skříně.
+- `assembly.setPlinthStyle { id, style, height }` – celá sestava.
+- Dotaz `cabinet.legs` (polohy nožek, rozsah, kontrola „nožka před soklem“) v `queries/`.
+- Krok scénáře AI: „dej celou kuchyňskou linku na nožky 120“ = jeden krok Zpět.
+- Stávající kování `foot` zůstane pro volný nábytek (komoda, stolek); u skříně s `legs` ho panel nenabízí.
+
+### 3.7 Editor skříně myší
+
+- Volba druhu soklu ve vlastnostech korpusu: tři ikony (zapuštěný / předsazený / na nožkách).
+- Klik na nožku → vlastnosti nožek (řada, počet, odsazení); tah nožky mění odsazení od boku / čela pro
+  všechny nožky souměrně (jako tah police), přichytí se k pravidlu.
+- Tah čela lišty = zapuštění (stejné jako `shared-setback.ts` u společného soklu).
+- Dočasné kóty: osa nožky od boku a od čela, zapuštění lišty od líce čel.
+
+## 4. Akceptační list (co má vyjít)
+
+1. Skříň 600 × 720 × 560, sokl na nožkách 100 → boky začínají ve 100, 4 nožky Ø 40 (osy 50 od boků,
+   60 od čela, 50 od zad), lišta 600 × 100 × 16 s lícem 50 mm za lícem dvířek; výpis: 4 nožky 90–120, 2 klipy.
+2. Skříň 900 → 5 nožek (pátá vpředu uprostřed); 1200 → 6; ruční `count: 4` u 1200 platí.
+3. Zadní nožky vypnuté → 2 nožky (u šířky 900 → 3), výpis se změní.
+4. Řez skříní na podrobnou kresbu: nožka v řezu, klip, kóta rozsahu „90–120“; v hrubé kresbě jen lišta
+   a mezera pod dnem.
+5. Sestava 4 spodních skříní na nožkách (2400 mm) se společným soklem → jedna lišta 2400 × 100 × 16,
+   zapuštění 50, v souhrnu „Soklová lišta 2,40 bm“, nožky 16 ks, klipy podle dílů.
+6. Řada s myčkou (spotřebič bez soklu) → společná lišta přerušená v šířce myčky, dva díly.
+7. Nožka posunutá tahem před lištu → varování „nožka před soklem“ s opravou; `assembly.setPlinthStyle
+   {style: 'legs', height: 120}` přepne celou sestavu jedním krokem Zpět.
+8. Zapuštěný sokl nové skříně má výchozí líc 50 mm za lícem čel (S2); předsazený beze změny.
+
+## 5. Formát dat a rozsah
+
+- **Mění formát dat:** nová hodnota `plinthStyle: 'legs'`, nová pole `corpus.legs` a parametry lišty
+  (zapuštění, klipy) → `SCHEMA_VERSION` +1, bez migrací (vývojová fáze). Výchozí vzhled zapuštěného soklu
+  (S2) přepínač neschová → **náhled** `nahledy/nozky`, ne jen `?flags=`.
+- Odhad: etapa 1 (druh `legs`, nožky z pravidla, lišta, kresba, výkaz, příkazy, editor, S2, S6, S9–S11)
+  = jedna funkce ~1–1,5 dne. Etapa 2 (zalomení kolem volného konce, ostrůvek ze 4 stran, řady do L) až
+  s řadami sestavy do L.
+
+## Rozhodl Code (návrh)
+
+1. Nožky jsou součást druhu soklu, ne ruční kování – stejně jako Cabinet Vision; kování `foot` zůstává
+   pro volný nábytek.
+2. Výchozí výška 100 (česká praxe 100–120), řada nožek a rozsahy jsou data (tabulka), ne kód.
+3. Počet nožek podle šířky 4 / 5 / 6 (hranice 600 / 1000), ruční číslo má přednost.
+4. Zapuštění lišty 50 mm za lícem čel pro zapuštěný i nožkový sokl a pro společný sokl – jedno číslo.
+5. Klipy se jen počítají do výpisu, kreslí se až v podrobné kresbě.
+6. Zalomení soklu a ostrůvek až s řadami sestavy do L (etapa 2).
+
+## Otázka na uživatele (jediná)
+
+**Má mít zapuštěný sokl (dnes hned za dvířky) nově výchozí zapuštění 50 mm jako sokl na nožkách**, nebo
+nechat dnešní polohu a 50 mm jen u nožek a společného soklu?
+
+## Zdroje
+
+[ikea]: https://www.ikea.com/cz/en/p/metod-leg-for-cabinet-70556067/
+[ikea-kb]: https://www.ikea.com/nl/en/customer-service/knowledge/articles/f5b1e698-1b8b-403c-gf9e-2294cf419252.html
+[axilo]: https://hafele.co.uk/en/product/foot-and-shaft-section-for-haefele-axilo-78-plinth-system/P-00870010
+[korrekt]: https://shop.hettich.com/gb_EN/Further-products/Plinth-adjustment-fittings/Korrekt-height-adjustable-leg%2C-450-kg-each/Korrekt-levelling-foot%2C-Plinth-height-70/p/9306015
+[sfx]: https://www.screwfix.com/p/hafele-kitchen-plinth-feet-black-150mm-30-pack/36145
+[woodweb]: https://woodweb.com/knowledge_base/Working_With_Leg_Levelers.html
+[cv-axilo]: https://cabinetvision.screenstepslive.com/s/cvappstore/m/84776/l/1022470-hafele-axilo-plinth-system-user-guide
+[ws]: https://cdn.shopify.com/s/files/1/0763/2702/6972/files/WS_Adjustable_Legs.pdf
+[howdens]: https://www.howdens.com/-/media/howdens/assets/clh_asset_products/clh_asset_levela_108973/clh_asset_levelb_110531/clh_asset_levelc_25474853/ass_25476503.pdf
+[kick]: https://en.wikipedia.org/wiki/Kick_space
+[noble]: https://www.nobledesktop.com/learn/revit/creating-a-toe-kick-void-in-revit-adding-dimensions-and-parameters
+[diyk]: https://advice.diy-kitchens.com/?p=2468
+[bq]: https://www.diy.com/ideas-advice/how-to-fit-a-plinth-cornice-and-pelmet/PROD_npcart_100915.art
+[miele]: https://www.manualslib.com/manual/528192/Miele-G-673.html?page=76
+
+- IKEA METOD noha 8 cm – [ikea]; IKEA počet nožek – [ikea-kb]; Häfele AXILO 78 – [axilo]; Hettich Korrekt –
+  [korrekt]; Häfele nožky 150 – [sfx]; WOODWEB – [woodweb]; Cabinet Vision AXILO – [cv-axilo];
+  Weatherstrong – [ws]; Howdens – [howdens]; Kick space – [kick]; Revit toe kick – [noble];
+  DIY Kitchens – [diyk]; B&Q sokl – [bq]; Miele myčka – [miele]. Archicad: vlákno Graphisoft Community
+  „Ci cabinet tool“ (https://community.graphisoft.com/t5/Libraries-objects/Ci-cabinet-tool/m-p/644841).
