@@ -23,7 +23,7 @@ export interface Run {
 const angleKey = (a: number) => (((Math.round(a * 100) / 100) % 360) + 360) % 360;
 
 /** Obálka skříně v soustavě `f` (x0..x1 po čele, y0..y1 do hloubky). */
-function boxIn(m: Model, c: Cabinet, f: CabinetFrame) {
+export function boxIn(m: Model, c: Cabinet, f: CabinetFrame) {
   const own = cabinetFrame(m, c);
   const k = cabinetBox(c);
   const [a, b] = [toPlan(own, k.x, k.y), toPlan(own, k.x + k.dx, k.y + k.dy)].map((p) => toLocal(f, p)) as [

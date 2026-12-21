@@ -52,5 +52,10 @@ export type {
   SharedRow,
 } from './types.ts';
 export { wholeKind, type WholeKind } from './whole-kind.ts';
-export { assemblyWorktops, worktopCabinetsFor, worktopsOfAssembly } from './assembly-worktops.ts';
+export {
+  assemblyWorktops,
+  worktopCabinetsFor,
+  worktopSkipped,
+  worktopsOfAssembly,
+} from './assembly-worktops.ts';
 export type { AssemblyWorktop, AxisWorktopPiece } from './assembly-worktops.ts';

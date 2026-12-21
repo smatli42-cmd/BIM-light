@@ -1,12 +1,14 @@
 // Pracovní desky v editoru sestavy (navrh-skupina-sestava 3.6, S3): deska patří sestavě, leží-li všechny její
 // skříňky v sestavě. Pro kresbu editoru se kusy desky a značky spojů převedou do soustavy sestavy (osa x po
 // čele prvního člena, y dozadu); tlačítko Pracovní deska bere vybrané kusy, bez výběru spodní řadu.
-import { toLocal } from '../cabinet/frame.ts';
+import { cabinetFrame, toLocal } from '../cabinet/frame.ts';
+import type { Cabinet } from '../cabinet/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { worktopGeometry } from '../worktop/geometry.ts';
 import { worktopJunctionMarks, type JunctionMark } from '../worktop/marks.ts';
+import { boxIn, runs } from '../worktop/runs.ts';
 import type { Worktop } from '../worktop/types.ts';
 import { boxUnion, type AxisBox } from './assembly-view.ts';
 import { assemblyAxis, rowMembers } from './shared-range.ts';
@@ -67,8 +69,36 @@ export function assemblyWorktops(m: Model, a: FurnitureAssembly): AssemblyWorkto
   });
 }
 
-/** Skříňky pro novou desku v editoru: vybrané kusy, jinak spodní řada sestavy. */
+/**
+ * Skříňky pro novou desku v editoru: vybrané kusy (z nich jen spodní řada, je-li vybraná i horní – Ctrl+A),
+ * jinak spodní řada sestavy.
+ */
 export function worktopCabinetsFor(m: Model, a: FurnitureAssembly, picked: readonly Id[]): Id[] {
+  const lower = rowMembers(m, a, 'lower').map((c) => c.id);
   const own = picked.filter((id) => a.memberIds.includes(id));
-  return own.length ? own : rowMembers(m, a, 'lower').map((c) => c.id);
+  const low = own.filter((id) => lower.includes(id));
+  return low.length ? low : own.length ? own : lower;
+}
+
+/**
+ * Nevybrané skříňky spodní řady, které by deska přes `ids` přikryla: deska jde v řadě od krajní skříňky ke
+ * krajní (E4e), takže výběr s „dírou“ by desku položil i na nevybraný kus. Editor pak desku nezaloží a řekne proč.
+ */
+export function worktopSkipped(m: Model, a: FurnitureAssembly, ids: readonly Id[]): Cabinet[] {
+  const lower = rowMembers(m, a, 'lower');
+  // Deska nad horními skříňkami (bez spodní ve výběru) řadu spodních nepřikrývá.
+  if (!ids.some((id) => lower.some((c) => c.id === id))) return [];
+  const rs = runs(
+    m,
+    ids.flatMap((id) => m.cabinets?.[id] ?? []),
+  );
+  return lower.filter((c) => {
+    if (ids.includes(c.id)) return false;
+    const f = cabinetFrame(m, c);
+    return rs.some((r) => {
+      if (f.ex.x * r.frame.ex.x + f.ex.y * r.frame.ex.y < 0.999) return false;
+      const b = boxIn(m, c, r.frame);
+      return b.y0 < r.y1 - 1 && b.y1 > r.y0 + 1 && b.x0 > r.x0 - 1 && b.x1 < r.x1 + 1;
+    });
+  });
 }
