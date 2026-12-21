@@ -16,7 +16,21 @@ export type WorkKind =
   /** Zkušební běh příkazu pro náhled (celý příkaz včetně následných úprav). */
   | 'preview'
   /** Výpočet tabulky výkazu (průchod všemi prvky zdroje včetně výměr). */
-  | 'schedule';
+  | 'schedule'
+  /** Dvojice stěn, u které přichytávání hledá průsečíky lících (fronta 38-1). */
+  | 'snapPair'
+  /** Geometrie jedné stěny (líce, vrstvy, obrys) sestavená z modelu (fronta 01-7, 31-1). */
+  | 'wallBuild'
+  /** Sestavení rejstříku napojení stěn z celého seznamu vztahů (fronta 10-1). */
+  | 'connectionIndex'
+  /** Dvojice stěna × deska, u které se počítá překryv v půdorysu (fronta 12-1). */
+  | 'slabWallPair'
+  /** Dvojice hran obrysů stěn zkoušená při hledání místností (fronta 26-1). */
+  | 'roomEdgePair'
+  /** Geometrie všech místností podlaží (fronta 26-2). */
+  | 'roomSet'
+  /** Sestavení kresby řezu (fronta 31-1). */
+  | 'sectionDrawing';
 
 const counts: Record<WorkKind, number> = {
   wallGeometry: 0,
@@ -25,6 +39,13 @@ const counts: Record<WorkKind, number> = {
   dimensionLayout: 0,
   preview: 0,
   schedule: 0,
+  snapPair: 0,
+  wallBuild: 0,
+  connectionIndex: 0,
+  slabWallPair: 0,
+  roomEdgePair: 0,
+  roomSet: 0,
+  sectionDrawing: 0,
 };
 
 /** Zapíše jednu vykonanou práci. */

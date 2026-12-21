@@ -15,6 +15,7 @@ import {
   type Vec2,
 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { countWork } from '../memo/work-counts.ts';
 import { rulesFor } from '../rules/cross-rules.ts';
 import type { WallGeometry } from '../wall/geometry.ts';
 import type { WallFace } from '../wall/types.ts';
@@ -80,12 +81,21 @@ function wallCandidates(g: WallGeometry, raw: Vec2, tol: number, from: Vec2 | nu
   return out;
 }
 
-function intersections(geoms: readonly WallGeometry[], raw: Vec2, tol: number): SnapCandidate[] {
+/**
+ * Stěny, na jejichž líci může průsečík v dosahu ležet (fronta 38-1): průsečík leží na lících obou stěn (konec
+ * líce smí přesáhnout o 1 mm), takže líc dál než dosah + 1 mm od kurzoru žádný nedá a dvojice se nepočítá.
+ */
+const reachable = (geoms: readonly WallGeometry[], raw: Vec2, tol: number) =>
+  geoms.filter((g) => OUTER.some((f) => nearestOnPath(g.faces[f], raw).distance <= tol + 2));
+
+function intersections(all: readonly WallGeometry[], raw: Vec2, tol: number): SnapCandidate[] {
   const out: SnapCandidate[] = [];
+  const geoms = reachable(all, raw, tol);
   for (let i = 0; i < geoms.length; i++) {
     for (let j = i + 1; j < geoms.length; j++) {
       const a = geoms[i] as WallGeometry;
       const b = geoms[j] as WallGeometry;
+      countWork('snapPair');
       for (const fa of OUTER)
         for (const fb of OUTER)
           for (const p of pathIntersections(a.faces[fa], b.faces[fb], 1)) {

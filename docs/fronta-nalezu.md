@@ -275,7 +275,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| 38-1 | střední | C | Při každém pohybu myši se počítají průsečíky lící každé stěny s každou (`snap/candidates.ts`). |
 | 38-2 | nízký | A | Barva 2D čáry a šrafy je ve schématu jen „řetězec“ (jako 13-2) (`commands/draft/draft.ts`). |
 
 ## Elektro
