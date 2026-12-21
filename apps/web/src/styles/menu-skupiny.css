@@ -30,7 +30,7 @@
   font-weight: 700;
 }
 .cxl b {
-  font-size: var(--fs-md, 1.35rem);
+  font-size: var(--fs-lg);
   color: var(--ink);
   font-weight: 600;
   max-width: 11.8rem;
@@ -110,7 +110,7 @@
   border-bottom: 1px solid var(--line);
   border-radius: 0;
   background: var(--surface-2);
-  font-size: var(--fs-md, 1.35rem);
+  font-size: var(--fs-lg);
   font-weight: 600;
   color: var(--accent);
   text-align: left;
@@ -230,7 +230,7 @@
   width: 1.4rem;
   height: 1rem;
   border: 1.5px solid var(--muted);
-  border-radius: 2px;
+  border-radius: var(--r-sm);
 }
 .mr-worktop {
   height: 0.5rem;
@@ -248,7 +248,7 @@
   border: 1px solid var(--line);
   border-radius: var(--r);
   background: var(--surface);
-  box-shadow: var(--shadow, 0 4px 16px rgb(0 0 0 / 0.18));
+  box-shadow: var(--shadow);
 }
 .mk-menu p {
   margin: 0 0 0.4rem;
