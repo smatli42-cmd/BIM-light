@@ -185,6 +185,8 @@ pevné čáry v generátoru.
 
 U kuchyňské linky je sokl zapuštěný 50 mm (kuchyňský), u atypických skříní je buď v líci korpusu
 (zapuštěný), nebo v líci dvířek (předsazený). Zapracováno do S2, S6 a bodu 8.
+Nožky u kuchyňské linky jsou kulaté (válec Ø 40, nastavitelné) – ve 3D válec, v půdorysu a podhledu kruh,
+v řezu obdélník; hranaté kování `foot` 40 × 40 se pro sokl na nožkách nepoužije.
 
 ## Zdroje
 
