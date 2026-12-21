@@ -12,3 +12,4 @@ export type { JunctionEnd } from './junctions.ts';
 export { worktopFacts, drawWorktopPlan } from './draw-view.ts';
 export { worktopSolids, type WorktopSolid } from './solids.ts';
 export { worktopsAt, worktopOutlines } from './pick.ts';
+export { worktopJunctionMarks, type JunctionMark } from './marks.ts';

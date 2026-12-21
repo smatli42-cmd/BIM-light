@@ -9,7 +9,7 @@ import { wallRoofTop } from './wall-roof.ts';
 import { draftList, draftMeasure } from './drafts.ts';
 import { inputShapes } from './input-shapes.ts';
 import { lineTypeList } from './line-types.ts';
-import { groupList, groupOfQuery } from './groups.ts';
+import { groupList, groupMembersQuery, groupOfQuery } from './groups.ts';
 import { view3dList } from './views-3d.ts';
 import { dimensionList } from './dimensions.ts';
 import { elementGraphics } from './element-graphics.ts';
@@ -331,6 +331,7 @@ export const CORE_QUERIES = [
   elementTrimTarget,
   groupList,
   groupOfQuery,
+  groupMembersQuery,
   draftList,
   draftMeasure,
   inputShapes,

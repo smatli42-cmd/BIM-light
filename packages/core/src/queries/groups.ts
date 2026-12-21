@@ -2,6 +2,7 @@
 // umístěním a členy po druzích; ve které skupině je prvek.
 import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
+import { memberRows } from '../group/member-labels.ts';
 import { groupOf, idsByKind, instancesOf, leafMembers, memberKind, topGroupOf } from '../group/members.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -53,5 +54,20 @@ export const groupOfQuery = defineQuery<{ id: Id }, unknown>({
   run: (m, p) => {
     const kind = memberKind(m, p.id) ?? fail('not-found', `Prvek ${p.id} neexistuje`);
     return { id: p.id, kind, groupId: groupOf(m, p.id), topGroupId: topGroupOf(m, p.id) };
+  },
+});
+
+export const groupMembersQuery = defineQuery<{ groupId: Id }, unknown>({
+  name: 'group.members',
+  label: 'Prvky skupiny',
+  description:
+    'Prvky skupiny (i vnořených) jako seznam v info boxu: id, kind, label (druh a označení, např. ' +
+    '„Pracovní deska PD2“) a detail (rozměr, u desky spoje „v rohu“ / „do T“). Vybrat prvek ve skupině ' +
+    'jde výběrem jeho id; přidat / odebrat člena group.setMembers.',
+  group: 'Skupiny',
+  params: S.object({ groupId: S.id }, ['groupId']),
+  run: (m, p) => {
+    if (!m.groups[p.groupId]) fail('not-found', `Skupina ${p.groupId} neexistuje`);
+    return memberRows(m, p.groupId);
   },
 });

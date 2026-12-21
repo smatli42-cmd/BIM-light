@@ -1,0 +1,49 @@
+// Řádek seznamu „Prvky skupiny“ (maketa menu skupiny, varianta A1): druh a označení prvku („Pracovní deska PD2“)
+// a krátký údaj („do T“, „600“). Druh se jmenuje podle části modelu z registru (integrity/names.ts).
+import type { Id } from '../ids/index.ts';
+import { PART_NAMES } from '../integrity/names.ts';
+import type { Model } from '../model/types.ts';
+import { CROSS_RULES } from '../rules/cross-rules.ts';
+import { itemOf } from '../rules/items.ts';
+import { cabinetBox } from '../cabinet/frame.ts';
+import { worktopJunctionMarks } from '../worktop/marks.ts';
+import { leafMembers } from './members.ts';
+
+export interface MemberRow {
+  readonly id: Id;
+  readonly kind: string;
+  readonly label: string;
+  readonly detail: string;
+}
+
+const SHAPE = { L: 'v rohu', T: 'do T' } as const;
+
+function detailOf(m: Model, id: Id, rec: Record<string, unknown>): string {
+  const w = m.worktops?.[id];
+  if (w) {
+    const marks = worktopJunctionMarks(m, w);
+    return marks.length ? [...new Set(marks.map((k) => SHAPE[k.shape]))].join(', ') : `${w.thickness} mm`;
+  }
+  const c = m.cabinets?.[id];
+  if (c) {
+    const b = cabinetBox(c);
+    return `${Math.round(b.dx)} × ${Math.round(b.dy)}`;
+  }
+  if (typeof rec.width === 'number' && typeof rec.depth === 'number') return `${rec.width} × ${rec.depth}`;
+  return typeof rec.width === 'number' ? String(rec.width) : '';
+}
+
+/** Řádek prvku do seznamu skupiny; neznámé id = null. */
+export function memberRow(m: Model, id: Id): MemberRow | null {
+  const it = itemOf(m, id);
+  if (!it) return null;
+  const rec = it.record as unknown as Record<string, unknown>;
+  const noun = PART_NAMES[CROSS_RULES[it.kind].part]?.[0] ?? it.kind;
+  const mark =
+    typeof rec.mark === 'string' && rec.mark ? rec.mark : typeof rec.name === 'string' ? rec.name : '';
+  return { id, kind: it.kind, label: mark ? `${noun} ${mark}` : noun, detail: detailOf(m, id, rec) };
+}
+
+/** Prvky skupiny (i vnořených) jako řádky seznamu. */
+export const memberRows = (m: Model, groupId: Id): MemberRow[] =>
+  leafMembers(m, groupId).flatMap((id) => memberRow(m, id) ?? []);
