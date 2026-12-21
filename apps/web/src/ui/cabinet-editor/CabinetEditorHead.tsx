@@ -4,7 +4,6 @@
 // změny platí hned. Záložky oken jsou v pruhu záložek nad oknem (revize R2).
 import { atypKindOf, type Cabinet } from '@bim-light/core';
 import { useState } from 'preact/hooks';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
 import { backToAssembly, windowAssembly } from '../../session/assembly-editor.ts';
@@ -12,7 +11,7 @@ import { Button } from '../kit/Button.tsx';
 import { EditorHead } from '../kit/EditorHead.tsx';
 import { MenuItem, MenuSep } from '../kit/Menu.tsx';
 import { Icon } from '../icons/Icon.tsx';
-import { openAtyp, openLegend, show3d } from './head-actions.ts';
+import { openLegend, show3d } from './head-actions.ts';
 import { SaveTypeForm } from './SaveTypeForm.tsx';
 import { SaveAtypButton } from '../atyp-library/SaveAtypButton.tsx';
 
@@ -116,16 +115,6 @@ export function CabinetEditorHead(p: {
                 testid="cab-editor-save-atyp"
               />
             )}
-            <Button
-              small
-              testid="cab-editor-atyp"
-              disabled={!flag('nabytek-atyp')}
-              title="Výkres atypu: půdorys s výřezem, pohled A na čelo a řez B (1 : 25, složka Atypy)"
-              onClick={() => openAtyp(s, c)}
-            >
-              <Icon name="sheet" size={16} />
-              Výkres atypu
-            </Button>
           </>
         }
         moreTestid="cab-editor-more"

@@ -351,7 +351,8 @@ Pořadí: 1 (ověřit), pak 5, 7, 2, 6, 3, 4, pak E3 (úchytky, materiály 3D, t
     (výslovně pojmenované „naráz“).
 81. Schváleno uživatelem 2026-12-12 („jinak vse funguje“): N1 (skříň z pomůcky korpus, kresba, legenda)
     a editor E1–E3 v náhledu nahledy/nabytek; po opravě bodu 80 sloučit do main a přepínač nabytek zapnout.
-82. N2 rozdělena (koordinátor 2026-12-12): **N2a** teď – pohledy atypu bez listu; **N2b** list atypu až po
+82. **N2a ZRUŠENO 2026-12-21** (uživatel k otázce, zda tlačítko Výkres atypu zapnout natrvalo: „Smazat“; dřív 12. 12.: „Nepotřebuješ – řezy a pohledy si děláš sám.“). Smazán přepínač `nabytek-atyp`, tlačítko *Výkres atypu* v editoru skříně, volba *Kóty skříní po dílcích* v info boxu řezu a e2e `nabytek-atyp.spec.ts`. Jádro (`cabinet.createDrawingViews`, `cabinet.setViewChains`, dotaz `cabinet.drawing`) zůstává – používá je AI, MCP, sestavy a výkresy V2. Níže původní zadání (historie).
+82a. N2 rozdělena (koordinátor 2026-12-12): **N2a** teď – pohledy atypu bez listu; **N2b** list atypu až po
     výkresech V2 (navrh-vykresove-listy 5). Akceptační list N2a:
     1. `cabinet.createDrawingViews {cabinetId}` (tlačítko *Výkres atypu* v editoru) založí uložený půdorys
        oříznutý kolem skříně (okraj 600 mm, 1 : 25, složka „Atypy“), pohled A na čelo a svislý řez B

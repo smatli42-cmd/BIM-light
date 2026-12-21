@@ -12,8 +12,7 @@ export const ATYP_SCENE: Sample = {
   description:
     'Skříň A14 (820 × 1500 × 280, sokl 80, dvě police, dvoukřídlá dvířka) u štítové zdi podkroví a její výkres ' +
     'atypu ve složce Atypy: „A14 – půdorys“ (výřez 1 : 25 se značkami A a B), „A14 – pohled A“ (čelo se ' +
-    'siluetou člověka, kóty po dílcích a „1/2“ u dvířek), „A14 – řez B“ a „A14 – legenda“. Zkus (?flags=' +
-    'nabytek-atyp): vyber řez A – v info boxu Kóty skříní po dílcích; v editoru skříně tlačítko Výkres atypu.',
+    'siluetou člověka, kóty po dílcích a „1/2“ u dvířek), „A14 – řez B“ a „A14 – legenda“.',
   build(c) {
     attic(c);
     const [id] = cabinetAt(c, vec(600, 2500), {

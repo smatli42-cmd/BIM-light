@@ -1,9 +1,9 @@
-// Akce záhlaví editoru skříně: 3D projektu (i s otevřenými dvířky), Legenda dílců, Výkres atypu. Sdílí je
+// Akce záhlaví editoru skříně: 3D projektu (i s otevřenými dvířky), Legenda dílců. Sdílí je
 // dnešní záhlaví i záhlaví R7 (CabinetEditorHead.tsx).
-import { cabinetLegendDef, type Cabinet } from '@bim-light/core';
+import { cabinetLegendDef } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { open3DView, view3d } from '../../view3d/state.ts';
-import { openSchedule, openSection } from '../../session/section-windows.ts';
+import { openSchedule } from '../../session/section-windows.ts';
 
 /** 3D pohled projektu; open = skříně s otevřenými dvířky (návrat tlačítkem 3D). */
 export function show3d(s: Session, open: boolean) {
@@ -20,14 +20,4 @@ export function openLegend(s: Session) {
   const r = old ? null : s.run('schedule.create', def);
   const id = old?.id ?? (r?.ok ? r.created[0] : undefined);
   if (id) openSchedule(s, id);
-}
-
-/** Výkres atypu (N2a): založí pohledy (jednou) a otevře pohled A; chybějící doplní. */
-export function openAtyp(s: Session, c: Cabinet) {
-  const r = s.run('cabinet.createDrawingViews', { cabinetId: c.id });
-  const id = s.model.cabinets[c.id]?.drawing?.frontId;
-  if (r.ok && id) {
-    s.toast(`Výkres atypu ${c.mark}: půdorys, pohled A, řez B a legenda jsou ve složce Atypy`);
-    openSection(s, id);
-  }
 }

@@ -98,13 +98,12 @@
   pointer-events: none;
 }
 
-/* Úzké okno (dvě okna vedle sebe): přednost má velká kresba a Další, malé pohledy a Výkres atypu ustoupí. */
+/* Úzké okno (dvě okna vedle sebe): přednost má velká kresba a Další, malé pohledy ustoupí. */
 .cab-r7-main {
   container-type: inline-size;
 }
 @container (max-width: 34rem) {
-  .cab-thumbs,
-  .cab-r7 [data-testid^='cab-editor-atyp'] {
+  .cab-thumbs {
     display: none;
   }
 }
