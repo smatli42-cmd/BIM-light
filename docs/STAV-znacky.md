@@ -71,3 +71,5 @@ Rozhodl Code (k potvrzení):
 
 Snímky programu: `docs/znacky-z2-snimky/Z2-okno-1920.png`, `Z2-okno-1366.png`, `Z2-menu-*.png`,
 `Z2-nastroj-*.png`; maketa: `A-1920.png` ve složce makety.
+
+**Schváleno 2026-12-21 („Z2 OK“):** přepínač `znacky-menu` je výchozně zapnutý (`defaultOn` ve `flags.ts`); kód přepínače se odstraní později.

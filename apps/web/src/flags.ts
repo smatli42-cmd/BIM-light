@@ -20,6 +20,8 @@ export interface FeatureFlag {
   readonly owner: string;
   /** Poslední den platnosti RRRR-MM-DD; den poté test spadne – přepínač zapnout natrvalo, nebo smazat. */
   readonly until: string;
+  /** Schváleno: zapnuto výchozně i bez adresy (kód přepínače se smaže později). */
+  readonly defaultOn?: boolean;
 }
 
 /** Nejvýš tolik přepínačů najednou (průzkum 4.4, Fowler: přepínače jsou dluh). */
@@ -44,6 +46,7 @@ export const FLAGS: readonly FeatureFlag[] = [
       'okno Knihovna › Značky 2D (Z2): menu značek s kategoriemi, náhledy a vložením klikem či tažením',
     owner: 'znacky',
     until: '2027-01-03',
+    defaultOn: true,
   },
 ];
 
@@ -76,7 +79,7 @@ const current: FlagsFromUrl =
 /** Je přepínač zapnutý v této stránce? Jméno mimo FLAGS je chyba programu (překlep v kódu). */
 export function flag(name: string): boolean {
   if (!FLAGS.some((f) => f.name === name)) throw new Error(`Přepínač „${name}“ není v FLAGS (flags.ts).`);
-  return current.on.has(name);
+  return current.on.has(name) || FLAGS.some((f) => f.name === name && f.defaultOn === true);
 }
 
 /** Přepínače zapnuté adresou a neznámá jména (pro hlášku nahoře). */
