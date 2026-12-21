@@ -207,12 +207,7 @@ export function AssemblyPanel({ s, a }: { s: Session; a: FurnitureAssembly }) {
           </ul>
           <AssemblyAddButtons s={s} a={a} only="shared" />
         </Group>
-        <Worktops
-          s={s}
-          a={a}
-          pick={pick}
-          open={(!pickShared && !pickPiece) || !!s.model.worktops?.[pick ?? '']}
-        />
+        <Worktops s={s} a={a} pick={pick} open={!pickShared} />
       </div>
       <Detail s={s} a={a} id={pick} />
       <SaveAtypButton

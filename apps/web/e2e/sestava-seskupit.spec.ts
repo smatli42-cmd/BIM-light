@@ -76,3 +76,25 @@ test(`${S3}: Pracovní deska v editoru – deska vidět v editoru i v projektu`,
   await page.getByTestId('worktop-editor-open').click();
   await expect(page.getByTestId('asm-detail-worktop')).toBeVisible();
 });
+
+test(`${S3}: po Smazat desku jde Ctrl+klik vybrat dvě skříňky a + Pracovní deska vznikne jen nad nimi`, async ({
+  page,
+}) => {
+  const before = await worktops(page);
+  await clickModel(page, 5300, 2580);
+  await page.getByTestId('assembly-editor-open').click();
+  await page.locator('[data-testid^="asm-worktop-PD"]:not([data-testid*="-x-"])').first().click();
+  await page.getByTestId('asm-worktop-delete').click();
+  await expect.poll(() => worktops(page)).toBe(before - 1);
+  await page.getByTestId('asm-small-plan').click();
+  const tags = page.getByTestId('asm-stage-plan').locator('text.d-tagt');
+  await tags.nth(0).click({ modifiers: ['Control'], force: true });
+  await tags.nth(1).click({ modifiers: ['Control'], force: true });
+  await page.getByTestId('asm-worktop-create').click();
+  await expect.poll(() => worktops(page)).toBe(before);
+  const n = await page.evaluate(() => {
+    const w = Object.values(window.__bim!.model().worktops).at(-1)!;
+    return w.cabinetIds.length;
+  });
+  expect(n).toBe(2);
+});
