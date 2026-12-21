@@ -9,6 +9,8 @@ import { useEditorViewer, useLook } from '../cabinet-editor/Editor3D.tsx';
 import { setMainView } from '../cabinet-editor/main-view.ts';
 import { frontAlong, Mini3D } from '../cabinet-editor/Mini3D.tsx';
 import { cabinetSolids3d } from '../../view3d/cabinet-solids.ts';
+import { worktopSolids3d } from '../../view3d/worktop-solids.ts';
+import { editorWorktops } from './worktop-pics.tsx';
 import { RenderMode } from '../../view3d/Toolbar3D.tsx';
 import type { Viewer } from '../../view3d/viewer.ts';
 
@@ -23,7 +25,10 @@ function usePickPiece(s: Session, a: FurnitureAssembly, viewer: Viewer | null) {
       at.current = null;
       if (!p || !viewer || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 4) return;
       const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-      const ids = new Set(assemblyPickIds(s.model, a));
+      const ids = new Set([
+        ...assemblyPickIds(s.model, a),
+        ...editorWorktops(s.model, a).map((d) => d.worktop.id),
+      ]);
       const hit = viewer.pickAll(e.clientX - r.left, e.clientY - r.top).find((id) => ids.has(id));
       setAssemblyPick(s, a.id, hit ?? null);
     },
@@ -33,7 +38,8 @@ function usePickPiece(s: Session, a: FurnitureAssembly, viewer: Viewer | null) {
 /** Tělesa všech kusů a společných dílů s materiály; `open` = dvířka otevřená, zásuvky povysunuté. */
 function assemblySolids(model: Model, a: FurnitureAssembly, open = false) {
   const cabs = assemblyPickIds(model, a).flatMap((id) => model.cabinets?.[id] ?? []);
-  return cabs.flatMap((c) => cabinetSolids3d(model, c, open));
+  const tops = editorWorktops(model, a).flatMap((d) => worktopSolids3d(model, d.worktop));
+  return [...cabs.flatMap((c) => cabinetSolids3d(model, c, open)), ...tops];
 }
 
 /** Osy sestavy pro kameru zepředu: podle prvního kusu. */

@@ -7,7 +7,7 @@ import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { kindLabel, markTitle } from './worktop-summary.ts';
 
-interface Choice {
+export interface Choice {
   label: string;
   kind: 'none' | 'miter' | 'butt';
   other?: boolean;
@@ -21,19 +21,27 @@ const CHOICES: readonly Choice[] = [
   { label: 'Na tupo – končí druhá řada', kind: 'butt', other: true, on: (m) => m.kind === 'through' },
 ];
 
-const cabinetMark = (s: Session, id: string) => s.model.cabinets[id]?.mark ?? '';
+export const cabinetMark = (s: Session, id: string) => s.model.cabinets[id]?.mark ?? '';
+
+/** Volba druhu spoje = jeden příkaz worktop.setJunction (jeden krok Zpět). */
+export function setChoice(s: Session, w: Worktop, m: JunctionMark, c: Choice) {
+  const end = c.other && m.other ? m.other : { cabinetId: m.cabinetId, end: m.end };
+  s.run('worktop.setJunction', { worktopId: w.id, ...end, kind: c.kind });
+}
+
+/** Pokos a „druhá řada“ mají smysl jen v rohu (T má jen jednu řadu, která končí). */
+export const choicesFor = (m: JunctionMark) =>
+  CHOICES.filter((c) => m.shape === 'L' || (c.kind !== 'miter' && !c.other));
 
 function MarkMenu({ s, w, m, close }: { s: Session; w: Worktop; m: JunctionMark; close: () => void }) {
   const at = s.viewport.toScreen(m.point);
   // U pravého okraje výřezu se nabídka otevře doleva, ať ji nezakryje panel.
   const left = at.x + 280 > s.viewport.width;
   const set = (c: Choice) => {
-    const end = c.other && m.other ? m.other : { cabinetId: m.cabinetId, end: m.end };
-    s.run('worktop.setJunction', { worktopId: w.id, ...end, kind: c.kind });
+    setChoice(s, w, m, c);
     close();
   };
-  // Pokos a „druhá řada“ mají smysl jen v rohu (T má jen jednu řadu, která končí).
-  const list = CHOICES.filter((c) => m.shape === 'L' || (c.kind !== 'miter' && !c.other));
+  const list = choicesFor(m);
   return (
     <div
       class="mk-menu"
@@ -59,7 +67,8 @@ function MarkMenu({ s, w, m, close }: { s: Session; w: Worktop; m: JunctionMark;
 
 export function JunctionMarks({ s }: { s: Session }) {
   const [open, setOpen] = useState<string | null>(null);
-  if (!flag('menu-skupiny')) return null;
+  // S3: se sestava-seskupit se spoje mění v editoru sestavy (pokyn uživatele 2026-12-21).
+  if (!flag('menu-skupiny') || flag('sestava-seskupit')) return null;
   const ws = (s.selection.byKind().worktopIds ?? []).flatMap((id) =>
     s.model.worktops[id] ? [s.model.worktops[id]] : [],
   );

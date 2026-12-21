@@ -30,6 +30,8 @@ export interface TestHook {
   slabGrips(): { kind: string; index: number; at: Px }[];
   /** Vybere skříně (jako klik; výběr není data modelu). */
   pickCabinets(ids: string[]): void;
+  /** Vybere pracovní desky (jako klik). */
+  pickWorktops(ids: string[]): void;
   /** Šipky přehození vybraného okna (vně / uvnitř = side, levé / pravé = hand) v px stránky. */
   flips(): { what: string; at: Px }[];
   joinMarkers(): { wallId: string; end: string; style: string; at: Px }[];
@@ -135,6 +137,7 @@ export function installTestHook(s: Session) {
     grips: () => gripViews(s).map((g) => ({ end: g.end, at: page(g.at) })),
     slabGrips: () => slabGripViews(s).map((g) => ({ kind: g.kind, index: g.index, at: page(g.at) })),
     pickCabinets: (ids) => s.selection.only('cabinetIds', ids),
+    pickWorktops: (ids) => s.selection.only('worktopIds', ids),
     flips: () => windowFlipGrips(s).map((g) => ({ what: g.what, at: page(g.at) })),
     joinMarkers: () =>
       joinMarkers(s).map((m) => ({ wallId: m.wallId, end: m.end, style: m.style, at: page(m.at) })),

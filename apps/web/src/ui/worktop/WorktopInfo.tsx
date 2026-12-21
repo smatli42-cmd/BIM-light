@@ -9,6 +9,7 @@ import { MaterialPicker } from '../materials/MaterialPicker.tsx';
 import { Num } from '../stair/StairFields.tsx';
 import { WorktopJunctions } from './WorktopJunctions.tsx';
 import { WorktopMenu } from './WorktopMenu.tsx';
+import { WorktopEditLink, worktopInEditor } from './WorktopEditLink.tsx';
 import { flag } from '../../flags.ts';
 
 const SIDES = [
@@ -91,7 +92,9 @@ export function SelectedWorktopsInfo({ s, worktops }: { s: Session; worktops: re
   return (
     <>
       {worktops.map((w) =>
-        flag('menu-skupiny') ? (
+        worktopInEditor() ? (
+          <WorktopEditLink key={w.id} s={s} w={w} />
+        ) : flag('menu-skupiny') ? (
           <WorktopMenu key={w.id} s={s} w={w} />
         ) : (
           <WorktopFields key={w.id} s={s} w={w} />

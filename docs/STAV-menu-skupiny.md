@@ -53,3 +53,22 @@ Rozhodl Code (S1):
 5. Výběr s kusem, který už je v sestavě, nebo se společným dílem, nebo nábytek na víc podlažích → skupina
    (sloučení sestav je až další etapa).
 6. Převod propojené kopie skupiny ji odpojí (poznámka ve výsledku); typ skupiny zmizí, jen když nemá jiné kopie.
+
+## S3 – Pracovní deska v editoru sestavy (`?flags=sestava-seskupit`, pokyn uživatele 2026-12-21)
+
+Akceptační list:
+
+1. Ukázka menu-skupiny: poloostrov › Upravit v editoru › Ctrl+klik vyberu skříňky › + Pracovní deska → deska
+   je v půdorysu, pohledu i 3D editoru a po zavření editoru v projektu.
+2. Bez výběru skříněk + Pracovní deska → deska nad spodní řadou sestavy.
+3. Klik na desku v editoru → detail s menu desky (pět sekcí) a Smazat desku; v půdorysu editoru značky spojů,
+   klik na značku nabídne volbu spoje (jeden krok Zpět).
+4. V projektu klik na desku → info box se souhrnem a nahoře Upravit v editoru → editor s vybranou deskou.
+5. AI: `assembly.list` vrací `worktopIds` sestavy; desku dělá `worktop.create` jako dřív.
+
+Rozhodl Code (S3):
+
+1. Se zapnutým přepínačem se v projektu skryjí značky spojů a menu desky; úpravy desky jsou jen v editoru.
+2. Deska mimo sestavu (skříňky v žádné sestavě): tlačítko „Seskupit a upravit v editoru“ založí sestavu ze
+   skříněk pod deskou a otevře editor – jako Upravit skupinu v Revitu / Archicadu, které chtějí skupinu.
+3. V editoru Ctrl / Shift + klik přidá kus do výběru (víc skříněk pro desku); prostý klik vybere jeden.

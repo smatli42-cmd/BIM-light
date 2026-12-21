@@ -36,7 +36,7 @@ export function viewRect(v: AssemblyView, kind: AssemblyViewKind, cutX: number |
   };
 }
 
-const sharedCls = (on: boolean, hidden: boolean) =>
+export const sharedCls = (on: boolean, hidden: boolean) =>
   on ? (hidden ? 'd-hl d-hidf' : 'd-hl') : hidden ? 'd-hid' : 'd-bd';
 
 /** Kus zepředu: v rovné řadě kresba skříně (dvířka, zásuvky, úchytky), natočený kus obálkou. */

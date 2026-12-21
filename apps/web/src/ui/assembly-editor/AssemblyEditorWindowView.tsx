@@ -75,7 +75,7 @@ function Thumb(p: { s: Session; a: FurnitureAssembly; kind: Kind; onSwap: () => 
           box &&
           at && (
             <svg class="cp-dr" viewBox={`0 0 ${box.w} ${box.h}`} aria-hidden="true">
-              <ViewPic s={s} v={v} kind={kind} at={at} sel={sel} main={false} cut={cut} />
+              <ViewPic s={s} a={a} v={v} kind={kind} at={at} sel={sel} main={false} cut={cut} />
             </svg>
           )
         )}

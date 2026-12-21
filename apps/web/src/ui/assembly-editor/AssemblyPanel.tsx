@@ -1,9 +1,23 @@
 // Panel editoru sestavy podle schválené makety A5d: název sestavy, skupina Kusy a skupina Společné díly (řádek
 // s × = vyjmout / smazat, pod ním + Přidat kus / + Společný díl ▾), pod nimi detail výběru: nic = nápověda, kus =
 // rozměry a „Otevřít kus“, společný díl = jeho vlastnosti (SharedDetail, pole po dvou jako v maketě). Vše příkazy assembly.*.
-import { memberMarks, sharedParts, type Cabinet, type FurnitureAssembly, type Id } from '@bim-light/core';
+import {
+  memberMarks,
+  sharedParts,
+  worktopsOfAssembly,
+  type Cabinet,
+  type FurnitureAssembly,
+  type Id,
+} from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
-import { assemblyPick, openAssemblyPiece, setAssemblyPick } from '../../session/assembly-editor.ts';
+import {
+  assemblyPick,
+  assemblyPicks,
+  openAssemblyPiece,
+  setAssemblyPick,
+  toggleAssemblyPick,
+} from '../../session/assembly-editor.ts';
+import { AssemblyWorktopDetail, AssemblyWorktopRows, worktopsShown } from './AssemblyWorktops.tsx';
 import type { Session } from '../../session/session.ts';
 import { AssemblyAddButtons } from '../assembly/AssemblyParts.tsx';
 import { SaveAtypButton } from '../atyp-library/SaveAtypButton.tsx';
@@ -44,7 +58,7 @@ function Group(p: {
 
 function Row(p: { s: Session; a: FurnitureAssembly; c: Cabinet; mark: string; shared: boolean }) {
   const { s, a, c } = p;
-  const on = assemblyPick(a.id) === c.id;
+  const on = assemblyPicks(a.id).includes(c.id);
   const drop = () =>
     p.shared
       ? s.run('assembly.removeSharedPart', { ids: [c.id] })
@@ -53,7 +67,11 @@ function Row(p: { s: Session; a: FurnitureAssembly; c: Cabinet; mark: string; sh
     <li class={`ib-row asm-row${on ? ' active' : ''}`}>
       <button
         data-testid={`asm-row-${p.mark}`}
-        onClick={() => setAssemblyPick(s, a.id, on ? null : c.id)}
+        onClick={(e) =>
+          e.ctrlKey || e.shiftKey
+            ? toggleAssemblyPick(s, a.id, c.id)
+            : setAssemblyPick(s, a.id, on ? null : c.id)
+        }
         onDblClick={() => !p.shared && openAssemblyPiece(s, c.id)}
       >
         <b>{p.mark}</b> {c.name}
@@ -100,6 +118,8 @@ function PieceDetail({ s, c }: { s: Session; c: Cabinet }) {
 }
 
 function Detail({ s, a, id }: { s: Session; a: FurnitureAssembly; id: Id | null }) {
+  const w = id ? s.model.worktops?.[id] : null;
+  if (w) return <AssemblyWorktopDetail s={s} a={a} w={w} />;
   const c = id ? s.model.cabinets?.[id] : null;
   if (!c)
     return (
@@ -127,6 +147,23 @@ function PanelHead({ s, a }: { s: Session; a: FurnitureAssembly }) {
         />
       </div>
     </>
+  );
+}
+
+/** Skupina Pracovní desky (S3, za přepínačem sestava-seskupit). */
+function Worktops(p: { s: Session; a: FurnitureAssembly; pick: Id | null; open: boolean }) {
+  const { s, a } = p;
+  if (!worktopsShown()) return null;
+  return (
+    <Group
+      k="worktops"
+      icon="slab"
+      name="Pracovní desky"
+      sum={plural(worktopsOfAssembly(s.model, a).length, 'deska', 'desky', 'desek')}
+      open={p.open}
+    >
+      <AssemblyWorktopRows s={s} a={a} />
+    </Group>
   );
 }
 
@@ -170,6 +207,12 @@ export function AssemblyPanel({ s, a }: { s: Session; a: FurnitureAssembly }) {
           </ul>
           <AssemblyAddButtons s={s} a={a} only="shared" />
         </Group>
+        <Worktops
+          s={s}
+          a={a}
+          pick={pick}
+          open={(!pickShared && !pickPiece) || !!s.model.worktops?.[pick ?? '']}
+        />
       </div>
       <Detail s={s} a={a} id={pick} />
       <SaveAtypButton

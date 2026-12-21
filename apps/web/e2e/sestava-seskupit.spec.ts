@@ -54,3 +54,25 @@ test(`${T}: skupinu ze samého nábytku převede Převést na sestavu`, async ({
   await expect.poll(() => assemblies(page)).toBe(2);
   await expect(page.getByTestId('assembly-editor-open')).toBeVisible();
 });
+
+const S3 = 'navrh-skupina-sestava S3';
+const worktops = (page: Page) => page.evaluate(() => Object.keys(window.__bim!.model().worktops).length);
+
+test(`${S3}: Pracovní deska v editoru – deska vidět v editoru i v projektu`, async ({ page }) => {
+  const before = await worktops(page);
+  await clickModel(page, 5300, 2580);
+  await page.getByTestId('assembly-editor-open').click();
+  await expect(page.getByTestId('asm-worktop-plan').first()).toBeVisible();
+  await page.locator('[data-testid^="asm-worktop-x-"]').first().click();
+  await expect.poll(() => worktops(page)).toBe(before - 1);
+  await page.getByTestId('asm-worktop-create').click();
+  await expect.poll(() => worktops(page)).toBe(before);
+  await expect(page.getByTestId('asm-worktop-plan').first()).toBeVisible();
+  await expect(page.getByTestId('asm-detail-worktop')).toBeVisible();
+  await page.getByRole('button', { name: /^Zavřít Sestava/ }).click();
+  const wt = await page.evaluate(() => Object.keys(window.__bim!.model().worktops).at(-1)!);
+  await page.evaluate((id) => window.__bim!.pickWorktops([id]), wt);
+  await expect(page.getByTestId('worktop-editor-open')).toHaveText('Upravit v editoru');
+  await page.getByTestId('worktop-editor-open').click();
+  await expect(page.getByTestId('asm-detail-worktop')).toBeVisible();
+});

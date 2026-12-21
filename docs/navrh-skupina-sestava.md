@@ -105,6 +105,10 @@ uvnitř sestavy) ne – sestava drží jen nábytek.
   programech je to jedna řada. Uživatel buď sestavy spojí (vybrat obě › Seskupit = sloučit do jedné), nebo
   desku rozdělí spojem (E4f).
 - Volná deska (`cabinet.createTop`) je kus sestavy jako stůl.
+- **Veškerá práce s nábytkem v editoru** (pokyn uživatele 2026-12-21: „myslel jsem, že pracovní deska se bude
+  také přidávat v editoru nábytku. Prostě chci veškerou práci s nábytkem mít v editoru.“): tvorba a úpravy
+  nábytku včetně pracovní desky, jejích spojů a výřezů jsou v editoru sestavy; v projektu zůstává výběr,
+  souhrn a tlačítko Upravit v editoru.
 
 ### 3.7 AI příkazy
 
@@ -136,7 +140,7 @@ knihovny zůstává druh „sestava“.
 |---|---|---|---|
 | **S1** | Seskupit nad nábytkem → sestava; `group.create` odmítne čistý nábytek; `group.toAssembly` + tlačítko Převést na sestavu; info box sestavy: Upravit v editoru nahoře, seznam členů, „‹ Sestava“; poloostrov v ukázce = sestava; dotaz `selection.wholeKind`; scénář AI, nápověda, e2e | ~1 den | `sestava-seskupit` |
 | **S2** | Sestava jako člen skupiny (vnoření, kopie propojené skupiny), Seskupit více sestav = sloučení | ~0,5 dne | náhled `nahledy/sestava-ve-skupine` (SCHEMA +1) |
-| **S3** | Editor sestavy ukáže pracovní desku a značky spojů (menu desky i v editoru) | ~0,5 dne | `sestava-seskupit` |
+| **S3** | Pracovní deska v editoru sestavy: přidat (vybrané skříňky / spodní řada), menu desky, značky spojů, smazat; v projektu jen souhrn a Upravit v editoru (pokyn 2026-12-21, kap. 3.6) | ~0,5 dne | `sestava-seskupit` |
 
 Pořadí: S1 až po schválení `menu-skupiny` (bere z něj `MemberList` a „‹ zpět“) – jinak by se kód stejné součástky
 psal dvakrát. `moje-atypy` na S1 nečeká.

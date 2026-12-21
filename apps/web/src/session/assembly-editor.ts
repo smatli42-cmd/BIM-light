@@ -22,9 +22,29 @@ export function selectedAssembly(s: Session): FurnitureAssembly | null {
   return whole.length === ids.length && whole.every((id) => ids.includes(id)) ? first : null;
 }
 
+/** Další kusy vybrané s Ctrl / Shift (S3: Pracovní deska nad vybranými skříňkami); poslední je `picked`. */
+const more = new Map<Id, readonly Id[]>();
+
+/** Všechny vybrané kusy / díly / desky editoru sestavy. */
+export const assemblyPicks = (aId: Id): readonly Id[] => {
+  const one = picked.get(aId);
+  return one ? [...(more.get(aId) ?? []), one] : [];
+};
+
 /** Vybere kus / společný díl v editoru sestavy (výběr v modelu zůstane celá sestava – vlastnosti sestavy). */
 export function setAssemblyPick(s: Session, aId: Id, id: Id | null) {
   picked.set(aId, id);
+  more.delete(aId);
+  s.changed();
+}
+
+/** Ctrl / Shift + klik: přidá kus k výběru, nebo ho z výběru vyjme. */
+export function toggleAssemblyPick(s: Session, aId: Id, id: Id | null) {
+  const all = assemblyPicks(aId);
+  if (!id) return;
+  const next = all.includes(id) ? all.filter((x) => x !== id) : [...all, id];
+  picked.set(aId, next[next.length - 1] ?? null);
+  more.set(aId, next.slice(0, -1));
   s.changed();
 }
 
