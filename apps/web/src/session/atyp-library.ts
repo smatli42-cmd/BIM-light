@@ -7,6 +7,7 @@ import {
   atypEntryObject,
   type AtypEntry,
   type AtypKind,
+  type AtypLibraryOp,
   type AtypLibraryStore,
   type ClipPackage,
   type Id,
@@ -27,9 +28,17 @@ export interface AtypLibraryState {
   readonly entries: ReadonlyMap<string, AtypEntry>;
   /** Položky, které nejdou načíst (id → důvod). */
   readonly failed: ReadonlyMap<string, string>;
+  /** Vlastní kategorie (A5b-1). */
+  readonly categories: readonly string[];
 }
 
-const EMPTY: AtypLibraryState = { loaded: false, rows: [], entries: new Map(), failed: new Map() };
+const EMPTY: AtypLibraryState = {
+  loaded: false,
+  rows: [],
+  entries: new Map(),
+  failed: new Map(),
+  categories: [],
+};
 let store: AtypLibraryStore = browserAtypLibrary;
 let state: AtypLibraryState = EMPTY;
 let loading: Promise<void> | null = null;
@@ -61,7 +70,8 @@ async function load(): Promise<void> {
     if (e.ok) entries.set(r.id, e.entry);
     else failed.set(r.id, e.error);
   }
-  state = { loaded: true, rows, entries, failed };
+  const categories = await store.categories().catch(() => []);
+  state = { loaded: true, rows, entries, failed, categories };
   listeners.forEach((fn) => fn());
 }
 
@@ -100,7 +110,7 @@ export function packForLibrary(s: Session, id: Id): { kind: AtypKind; pkg: ClipP
 export async function saveToAtypLibrary(
   s: Session,
   id: Id,
-  o: { name: string; replaceId?: string | undefined },
+  o: { name: string; replaceId?: string | undefined; category?: string; mode?: 'version' | 'new' },
 ): Promise<AtypEntry | null> {
   const p = packForLibrary(s, id);
   if (!p) return null;
@@ -109,6 +119,8 @@ export async function saveToAtypLibrary(
       name: o.name,
       kind: p.kind,
       ...(o.replaceId && { replaceId: o.replaceId }),
+      ...(o.category && { category: o.category }),
+      ...(o.mode && { mode: o.mode }),
     });
     await refreshAtypLibrary();
     s.run('atypLibrary.save', { id, itemId: e.id, name: e.name, version: e.version });
@@ -169,6 +181,18 @@ export async function importAtypLibrary(s: Session) {
     for (const x of [...r.skipped, ...r.broken]) s.toast(x, 'bad');
   } catch (e) {
     s.toast(`Knihovnu se nepodařilo nahrát: ${why(e)}`, 'bad');
+  }
+}
+
+/** Správa knihovny (přejmenovat, přesunout, duplikovat, smazat, kategorie); vrátí novou položku duplikátu. */
+export async function manageAtyp(s: Session, op: AtypLibraryOp): Promise<AtypEntry | null> {
+  try {
+    const e = await store.manage(op);
+    await refreshAtypLibrary();
+    return e ?? null;
+  } catch (e) {
+    s.toast(why(e), 'bad');
+    return null;
   }
 }
 

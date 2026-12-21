@@ -2,6 +2,7 @@
 // výběr → vlastnosti vybraných prvků; nástroj Stěna → výchozí nastavení nových stěn; Otvor → rozměry
 // nového otvoru; Deska → výchozí nastavení nové desky; Výběr bez výběru → metoda výběru.
 import { flag } from '../../flags.ts';
+import { NewFurnitureInfo } from './NewFurnitureInfo.tsx';
 import { NewSymbolInfo } from './NewSymbolInfo.tsx';
 import { NewItemInfo } from '../item/NewItemInfo.tsx';
 import { NewElectroInfo } from '../electro/NewElectroInfo.tsx';
@@ -84,6 +85,7 @@ export function InfoContent({ s }: { s: Session }) {
   if (id === 'join') return <JoinInfo s={s} />;
   if (id === 'dimension' && !any) return <DimensionOptions s={s} />;
   if (id === 'symbol' && !any && flag('znacky-menu')) return <NewSymbolInfo s={s} />;
+  if (id === 'atyp' && flag('moje-atypy')) return <NewFurnitureInfo s={s} />;
   // Kreslicí nástroj ukáže svoje nastavení i při výběru (hlášení uživatele 2026-11-28: po Střeše klik na
   // Trám ukazoval dál vybranou střechu, takže to vypadalo, že nástroj zůstal Střecha).
   if (any && !isCreateTool(id)) return <Selection s={s} />;

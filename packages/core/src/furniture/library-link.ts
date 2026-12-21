@@ -9,3 +9,15 @@ export interface AtypLibraryLink {
   /** Název položky v době vložení (zobrazení, když položka v knihovně už není). */
   readonly name: string;
 }
+
+/** Kopie položky ve výkresu (odznak „ve výkresu N×“, panel Položka; maketa Moje atypy body 1, 5). */
+export function atypUsage(
+  m: {
+    readonly cabinets: Readonly<Record<string, { readonly library?: AtypLibraryLink }>>;
+    readonly furnitureAssemblies?: Readonly<Record<string, { readonly library?: AtypLibraryLink }>>;
+  },
+  itemId: string,
+): number {
+  const all = [...Object.values(m.cabinets), ...Object.values(m.furnitureAssemblies ?? {})];
+  return all.filter((x) => x.library?.itemId === itemId).length;
+}

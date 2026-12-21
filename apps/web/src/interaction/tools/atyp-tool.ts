@@ -10,6 +10,7 @@ import {
   type Vec2,
 } from '@bim-light/core';
 import { atypPlacing, entryParam } from '../../session/atyp-library.ts';
+import { furnitureUi, setFurnitureUi } from '../../session/furniture-library-state.ts';
 import type { Session } from '../../session/session.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 
@@ -17,13 +18,17 @@ export class AtypTool implements Tool {
   readonly id = 'atyp';
   private at: Vec2 | null = null;
   private alt = false;
-  private turn = 0;
   private size: { e: AtypEntry; width: number; depth: number } | null = null;
 
   constructor(private readonly s: Session) {}
 
   hint(): string {
     return 'Klikni: vloží se vybraná položka z Moje atypy (atyp u zdi zády ke stěně, Alt vypne). Mezerník otočí o 90°. Esc ukončí.';
+  }
+
+  /** Natočení z info boxu Nábytek (mezerník přičte 90°). */
+  private get turn() {
+    return furnitureUi(this.s).turn;
   }
 
   private dims(e: AtypEntry) {
@@ -51,14 +56,28 @@ export class AtypTool implements Tool {
     };
   }
 
-  down(p: PointerInfo) {
+  private place(p: PointerInfo) {
     const e = atypPlacing();
     const entry = e ? entryParam(e.id) : null;
-    if (p.button !== 0 || !e || !entry) return;
+    if (!e || !entry) return;
     this.alt = p.alt;
     const w = this.where(e, p.world);
     const at = w.wallId ? { wallId: w.wallId } : { storeyId: this.s.storeyId, rotation: w.rotation };
-    this.s.run('atypLibrary.place', { entry, point: w.point, ...at, status: this.s.options.newStatus });
+    const lift = furnitureUi(this.s).lift;
+    this.s.run('atypLibrary.place', {
+      entry,
+      point: w.point,
+      ...at,
+      ...(lift && { elevation: lift }),
+      status: this.s.options.newStatus,
+    });
+  }
+
+  down(p: PointerInfo) {
+    if (p.button !== 0) return;
+    // Klik ve výkresu ruší nepuštěné tažení z okna Knihovna (puštěné mimo plátno).
+    if (furnitureUi(this.s).drop) setFurnitureUi(this.s, { drop: false });
+    this.place(p);
   }
 
   move(p: PointerInfo) {
@@ -66,12 +85,16 @@ export class AtypTool implements Tool {
     this.alt = p.alt;
   }
 
-  up() {}
+  /** Puštění kusu přetaženého z okna Knihovna (maketa Moje atypy bod 3). */
+  up(p: PointerInfo) {
+    if (!furnitureUi(this.s).drop) return;
+    setFurnitureUi(this.s, { drop: false });
+    this.place(p);
+  }
 
   key(k: KeyInfo): boolean {
     if (k.key !== ' ') return false;
-    this.turn = (this.turn + 90) % 360;
-    this.s.changed();
+    setFurnitureUi(this.s, { turn: (this.turn + 90) % 360 });
     return true;
   }
 

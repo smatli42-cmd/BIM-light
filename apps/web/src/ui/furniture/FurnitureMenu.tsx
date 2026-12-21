@@ -9,6 +9,8 @@ import {
   type Id,
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
+import { flag } from '../../flags.ts';
+import { openLibrary } from '../../session/library-state.ts';
 import { CABINET_START, createCabinet, startNewCabinet } from '../../session/cabinet-intro.ts';
 import { openCabinetEditor } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
@@ -19,7 +21,7 @@ import { Button } from '../kit/Button.tsx';
 import { MenuHead, MenuItem, MenuSep } from '../kit/Menu.tsx';
 
 /** Vloží položku: šablona = nová skříň ze šablony (jeden krok Zpět), typ = cabinetType.place. */
-function insert(s: Session, i: FurnitureItem): Id | null {
+export function insertFurniture(s: Session, i: FurnitureItem): Id | null {
   const t = i.source === 'table' ? tableTemplate(i.key) : undefined;
   if (t) {
     const { key: _k, category: _c, ...p } = t;
@@ -59,7 +61,7 @@ function Item({ s, i, done }: { s: Session; i: FurnitureItem; done: (id: Id | nu
         label={i.name}
         shortcut={i.source === 'type' ? 'knihovna' : 'šablona'}
         title={i.size ? `${i.size.width} × ${i.size.height} × ${i.size.depth} mm` : undefined}
-        onClick={() => done(insert(s, i))}
+        onClick={() => done(insertFurniture(s, i))}
       />
       {i.source === 'type' && (
         <IconButton
@@ -123,7 +125,15 @@ export function FurnitureList({ s, close }: { s: Session; close: () => void }) {
       <MenuSep />
       <Catalog s={s} q={q} done={done} />
       <MenuSep />
-      <MyAtyps s={s} q={q} close={close} />
+      {flag('moje-atypy') ? (
+        <MenuItem
+          testid="furniture-open-library"
+          label="Moje atypy – okno Knihovna…"
+          onClick={() => (close(), openLibrary(s, 'furniture'))}
+        />
+      ) : (
+        <MyAtyps s={s} q={q} close={close} />
+      )}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { project } from '../clipboard/testing.ts';
 import type { Id } from '../ids/index.ts';
 import { MemoryPlatform } from '../persistence/memory-platform.ts';
+import { atypUsage } from '../furniture/library-link.ts';
 import { DEFAULT_CATEGORIES, defaultCategory, freeName } from './categories.ts';
 import { manageAtypLibrary, type AtypLibraryData } from './manage.ts';
 import { atypEntryPreview } from './preview.ts';
@@ -77,5 +78,17 @@ describe(M, () => {
     const e = await store().save(r.package, { name: 'Skříň', kind: r.kind });
     const [p] = atypEntryPreview(e);
     expect([Math.round(p!.w), Math.round(p!.d), Math.round(p!.h)]).toEqual([600, 600, 870]);
+  });
+});
+
+describe('maketa-moje-atypy / 1: odznak ve výkresu N×', () => {
+  it('počítá skříně i sestavy s odkazem na položku', () => {
+    const link = { itemId: 'a', version: 1, name: 'A' };
+    const m = {
+      cabinets: { c1: { library: link }, c2: {}, c3: { library: { ...link, itemId: 'b' } } },
+      furnitureAssemblies: { s1: { library: link } },
+    };
+    expect(atypUsage(m, 'a')).toBe(2);
+    expect(atypUsage(m, 'x')).toBe(0);
   });
 });

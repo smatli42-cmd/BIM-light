@@ -10,6 +10,8 @@ import {
   saveToAtypLibrary,
 } from '../../session/atyp-library.ts';
 import type { Session } from '../../session/session.ts';
+import { flag } from '../../flags.ts';
+import { SaveToLibraryDialog } from './SaveToLibraryDialog.tsx';
 
 interface Props {
   s: Session;
@@ -22,7 +24,32 @@ interface Props {
   testid?: string;
 }
 
-export function SaveAtypButton({ s, id, kind, link, suggest, testid = 'atyp-save' }: Props) {
+/** S přepínačem moje-atypy: jedno okno „Uložit do knihovny…“ (maketa Moje atypy bod 4). */
+function SaveToLibraryButton({ s, id, link, suggest, testid = 'atyp-save' }: Props) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => void ensureAtypLibrary(), []);
+  const own = link ? atypLibraryState().entries.get(link.itemId) : undefined;
+  return (
+    <>
+      <button
+        data-testid={testid}
+        title="Uloží kus do knihovny Nábytek (mimo projekt)"
+        onClick={() => setOpen(true)}
+      >
+        Uložit do knihovny…
+      </button>
+      {open && (
+        <SaveToLibraryDialog s={s} id={id} suggest={own?.name ?? suggest} onClose={() => setOpen(false)} />
+      )}
+    </>
+  );
+}
+
+export function SaveAtypButton(p: Props) {
+  return flag('moje-atypy') ? <SaveToLibraryButton {...p} /> : <OldSaveButton {...p} />;
+}
+
+function OldSaveButton({ s, id, kind, link, suggest, testid = 'atyp-save' }: Props) {
   const [name, setName] = useState<string | null>(null);
   useEffect(() => void ensureAtypLibrary(), []);
   const what = kind === 'assembly' ? 'sestavu' : 'atyp';

@@ -53,6 +53,9 @@ const SECTIONS: [Section, IconName, string][] = [
   ['help', 'book', 'Nápověda'],
 ];
 
+/** Okno Knihovna má kartu Značky 2D (znacky-menu) nebo Nábytek (moje-atypy). */
+const libraryOn = () => flag('znacky-menu') || flag('moje-atypy');
+
 export function ContentPanel({ s }: { s: Session }) {
   useSession(s);
   const help = helpState(s).request;
@@ -93,7 +96,7 @@ export function ContentPanel({ s }: { s: Session }) {
             onClick={() => (id === 'types' ? openTypeEditor(s) : setOpen(id))}
           />
         ))}
-        {flag('znacky-menu') && (
+        {libraryOn() && (
           <IconButton
             icon="library"
             label="Knihovna (nábytek a značky 2D)"

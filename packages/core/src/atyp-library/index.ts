@@ -22,6 +22,7 @@ export {
 } from './types.ts';
 export type { AtypEntry, AtypEntryMeta, AtypEntrySummary, AtypKind } from './types.ts';
 export type { AtypLibraryLink } from '../furniture/library-link.ts';
+export { atypUsage } from '../furniture/library-link.ts';
 export {
   DEFAULT_CATEGORIES,
   defaultCategory,

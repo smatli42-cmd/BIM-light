@@ -209,6 +209,9 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   settings: ['soubor', 'Okno AI – nastavení (klíč, model)'],
   lock: ['upravy', 'Editor skříně – zámek ruční úpravy dílce'],
   'lock-open': ['soubor', UNUSED + ' – odemčeno'],
+  star: ['panely', 'Knihovna › Nábytek – Moje atypy'],
+  folder: ['panely', 'Knihovna › Nábytek – kategorie'],
+  import: ['soubor', 'Knihovna › Nábytek – Importovat…'],
   // Panely a ovládání (F, F', dialogy)
   contents: ['panely', "Lišta F' – Obsah; nápověda obsah"],
   'project-info': ['panely', "Lišta F' – Informace o projektu (výkresy V1)"],
