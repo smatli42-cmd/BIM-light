@@ -53,8 +53,6 @@ export function FloatingDialogs({ s }: { s: Session }) {
       <Guard name="Organizátor" floating>
         <Organizer s={s} />
       </Guard>
-      <Guard name="Značka předmětu" floating>
-      </Guard>
     </>
   );
 }

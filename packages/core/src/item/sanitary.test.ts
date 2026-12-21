@@ -61,6 +61,15 @@ describe(N, () => {
     expect(axes(f.model, sid, ids.bath)).toHaveLength(1);
   });
 
+  it(`${N} 2: osa odpadu nad horní hranou umyvadla nebo nad nádržkou WC je odmítnutá (kontrola rozdílu)`, () => {
+    const { f, ids } = scene();
+    const up = (itemId: string, drain: number) =>
+      f.editor.execute('item.update', { itemId, params: { drain } });
+    expect(up(ids.wb, 900).ok).toBe(false);
+    const wc = { itemId: ids.wc, params: { drain: 550, height: 500 } };
+    expect(f.editor.execute('item.update', wc).ok).toBe(false);
+  });
+
   it(`${N} 2: osa je jen v řezu / pohledu – půdorys ji nekreslí; nábytek osu nemá`, () => {
     const { f, ids } = scene();
     const plan = drawView(f.model, f.viewId).primitives;

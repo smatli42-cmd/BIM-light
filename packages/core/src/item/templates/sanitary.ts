@@ -48,7 +48,11 @@ export const WASHBASIN: ItemTemplate = {
   ],
   roles: [{ key: 'body', label: 'keramika' }],
   check: (p) =>
-    num(p, 'bowl') >= num(p, 'rim') ? 'Umyvadlo: keramika musí být nižší než horní hrana' : null,
+    num(p, 'bowl') >= num(p, 'rim')
+      ? 'Umyvadlo: keramika musí být nižší než horní hrana'
+      : num(p, 'drain') >= num(p, 'rim')
+        ? 'Umyvadlo: osa odpadu musí být pod horní hranou'
+        : null,
   build: (p): ItemShape => {
     const [w = 0, d = 0, rim = 0, bowl = 0] = nums(p, ['width', 'depth', 'rim', 'bowl']);
     const outline = rect(0, 0, w, d, 'outline');
@@ -78,7 +82,12 @@ export const WC: ItemTemplate = {
     DRAIN(180, 600),
   ],
   roles: [{ key: 'body', label: 'keramika' }],
-  check: (p) => (num(p, 'seat') > num(p, 'height') ? 'WC: sedátko nesmí být nad nádržkou' : null),
+  check: (p) =>
+    num(p, 'seat') > num(p, 'height')
+      ? 'WC: sedátko nesmí být nad nádržkou'
+      : num(p, 'drain') >= num(p, 'height')
+        ? 'WC: osa odpadu musí být pod nádržkou'
+        : null,
   build: (p): ItemShape => {
     const [w = 0, d = 0, seat = 0, h = 0] = nums(p, ['width', 'depth', 'seat', 'height']);
     const tank = 180;
