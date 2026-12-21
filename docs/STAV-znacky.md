@@ -73,3 +73,24 @@ Snímky programu: `docs/znacky-z2-snimky/Z2-okno-1920.png`, `Z2-okno-1366.png`, 
 `Z2-nastroj-*.png`; maketa: `A-1920.png` ve složce makety.
 
 **Schváleno 2026-12-21 („Z2 OK“):** přepínač `znacky-menu` je výchozně zapnutý (`defaultOn` ve `flags.ts`); kód přepínače se odstraní později.
+
+## Z3 – předměty po J8 (náhled `nahledy/znacky-z3`, 2026-12-21)
+
+Akceptační list (`docs/navrh-znacky-2d.md` kap. 13):
+
+1. Šablony umyvadlo, WC, vana: funkce zařizovací předmět, IfcSanitaryTerminal, výkaz Zařizovací předměty.
+2. Řez přes umyvadlo kreslí čerchovanou osu odpadu ve výšce `drain` (550); změna `drain` ji posune; v půdorysu
+   ani u židle osa není.
+3. Info box typu › Upravit v Editoru 2D otevře blok značky (jen shora) s podkladem; Hotovo uloží vlastní značku,
+   Obnovit generovanou ji vrátí. Malý editor značek zrušen.
+4. Nástroj Předmět: šablony ve skupinách Nábytek / Zařizovací předměty / Doplňky a spotřebiče / Vlastní.
+5. AI: `itemType.editSymbol` → `draft.*` → `itemType.applySymbol` (scénář `scenario-znacky-z3`).
+
+Rozhodl Code (k potvrzení):
+
+24. Bez přepínače (je jich už 5 a SCHEMA 139 ho stejně neschová); bránou je náhled.
+25. Osa odpadu se počítá z parametru předmětu `drain`, ne ze značky; jen předměty s funkcí zařizovací předmět
+    a číselným `drain` (radiátor má funkci, ale osu ne).
+26. Značka typu jen pohled shora (`planSymbols` zůstává); značky po směrech, štafáž a vrstva Doplňky z J8 nepřeneseny.
+27. Skupina šablony podle její funkce; „Doplňky a spotřebiče“ = vše, co není nábytek ani zařizovací předmět.
+28. Hotovo v Editoru 2D zruší výběr ve výkresu (jako u ostatních bloků).

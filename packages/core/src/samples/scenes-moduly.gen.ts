@@ -146,5 +146,6 @@ export * as scenes_vykresy from './scenes-vykresy.ts';
 export * as scenes_vyskova_sipka from './scenes-vyskova-sipka.ts';
 export * as scenes_zabradli_upravy from './scenes-zabradli-upravy.ts';
 export * as scenes_zabradli from './scenes-zabradli.ts';
+export * as scenes_zarizovaci_predmety from './scenes-zarizovaci-predmety.ts';
 export * as scenes_znacky from './scenes-znacky.ts';
 export * as scenes_zpet_znovu from './scenes-zpet-znovu.ts';

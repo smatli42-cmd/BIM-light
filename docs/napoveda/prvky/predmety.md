@@ -74,20 +74,26 @@ dílců stolu jsou v kování. Vyzkoušej ve scéně [Stoly na míru](ukazka:aty
 
 ## Vlastní značka typu
 
-Půdorysnou značku jde upravit jako 2D symbol rodiny v Revitu nebo objektu v Archicadu: vyber předmět a v info
-boxu u typu klikni **Upravit značku…**.
+Půdorysnou značku jde upravit jako 2D symbol rodiny v Revitu nebo objektu v Archicadu: vyber předmět, v info
+boxu u typu zvol podrobnost (hrubá / střední / jemná) a klikni **Upravit v Editoru 2D**.
 
-- Značka patří **typu** – změna platí pro všechny jeho kusy. Upravuje se zvlášť pro hrubou, střední a jemnou
-  podrobnost; ostatní podrobnosti zůstanou generované.
-- Nástroje: **Vybrat** (klik vybere čáru nebo výplň, Delete ji smaže), **Čára** (body klikáním, dvojklik nebo
-  Enter dokončí, klik do prvního bodu čáru uzavře), **Obdélník** (dva rohy), **Oblouk** (začátek, bod na
-  oblouku, konec), **Výplň** (body obrysu). Role čáry: obrys, vnitřní, zakrytá (čárkovaně). Body se
-  přichytávají na body značky, na rohy a hrany podkladu a na mřížku 10 mm.
-- **Podklad:** tence modře je vidět průmět celé 3D geometrie typu (deska, nohy, sedák…), podle kterého značku
-  obkreslíš. Podklad se neukládá a ve výkresu není.
-- Značka se kreslí ve velikosti, ve které jsi ji nakreslil; kus s jinou šířkou nebo hloubkou ji **natáhne**.
-- **Obnovit generovanou** vrátí značku ze šablony (pak se zase mění s parametry). Každá úprava jde vrátit Ctrl+Z.
-- Barvu výplně nastavíš v Nastavení zobrazení › Předmět – výplň.
+- Značka patří **typu** – změna platí pro všechny jeho kusy. Upravuje se zvlášť pro každou podrobnost;
+  ostatní zůstanou generované. Kreslí se jen pohled **shora** (půdorys); pohled a řez jdou z 3D těles.
+- V Editoru 2D je kresba značky a tence pod ní **podklad** – průmět 3D geometrie typu; podklad se neukládá.
+  Kreslíš všemi nástroji Editoru 2D (čára, oblouk, obdélník, šrafa, zaoblení, oříznutí…).
+- **Hotovo** uloží značku do typu; kus s jinou šířkou nebo hloubkou ji **natáhne**.
+- **Obnovit generovanou** (v info boxu typu) vrátí značku ze šablony. Každá úprava jde vrátit Ctrl+Z.
+
+## Zařizovací předměty
+
+Šablony **umyvadlo, WC a vana** (skupina Zařizovací předměty v nástroji Předmět) mají funkci zařizovací
+předmět a v IFC se ukládají jako IfcSanitaryTerminal. Ukázka: `?ukazka=zarizovaci-predmety`.
+
+- Parametr **Odpad** = výška osy odpadu nad podlahou. V řezu a pohledu se kreslí jako čerchovaná **osa odpadu**
+  přes šířku předmětu; změna parametru osu posune. V půdorysu osa není.
+- Výkaz **Zařizovací předměty** vypíše typy, počty a výšku odpadu.
+- Šablony v nástroji Předmět jsou ve skupinách **Nábytek / Zařizovací předměty / Doplňky a spotřebiče /
+  Vlastní**.
 
 ## Vlastní šablona (zadaná daty)
 
