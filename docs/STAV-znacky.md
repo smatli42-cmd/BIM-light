@@ -118,3 +118,8 @@ Rozhodl Code (k potvrzení):
   bod chytí běžné body přichycení (osnap). Popisek u kurzoru „Přichyceno k hraně“.
 - Ukázka `zarizovaci-predmety`: předměty stály zády na ose zdi (v ní); nově stojí na vnitřním líci, vana
   zády ke stěně (natočení 270°).
+
+### Z3 schváleno (2026-12-21)
+
+Uživatel: „zařizovací předměty asi ok, jenom je potřeba, aby se přichytávaly“; po opravě přichytávání:
+„zařizovací předměty se zachytávají“. Náhled `nahledy/znacky-z3` sloučen do main (SCHEMA_VERSION 139).
