@@ -1,7 +1,8 @@
-// Co vytvoří Seskupit (navrh-skupina-sestava 3.1, Rozhodl Code 2): výběr jen z nábytku (skříně, stoly, volné
-// desky, pracovní desky) = sestava, jinak skupina. Pracovní deska přibere své skříňky (E4f 3); deska sama
-// členem sestavy není, jde se skříňkami. S2 (3.5, 3.9): nábytek z víc sestav (nebo sestava a volné kusy) =
-// sloučení do první sestavy; jedna celá sestava sama nebo s jinými prvky = skupina, sestava v ní celá.
+// Co vytvoří Seskupit (navrh-skupina-sestava 3.1, Rozhodl Code 2 a 7): výběr jen z volného nábytku (skříně,
+// stoly, volné desky, pracovní desky) = nábytková sestava, jinak skupina. Pracovní deska přibere své skříňky
+// (E4f 3). Je-li ve výběru aspoň jedna sestava (dvě sestavy, sestava a volné skříně, sestava a stěna), vznikne
+// skupina: sestavy do ní vejdou celé, volné skříně jako prvky (pokyn uživatele 2026-12-21). Sloučení sestav
+// a přidání skříně do sestavy je v editoru nábytku (assembly.create / assembly.addMember).
 import { nextFurnitureMark } from '../furniture/marks.ts';
 import { assemblyContent, topGroupOf } from '../group/members.ts';
 import { withWorktops } from '../group/worktops.ts';
@@ -17,7 +18,7 @@ export interface WholeKind {
   readonly reason: string;
   /** Označení, které sestava dostane (A05); u skupiny chybí. */
   readonly mark?: string;
-  /** Sestavy ve výběru (u sloučení první zůstane, ostatní se do ní vlijí). */
+  /** Sestavy ve výběru (u skupiny do ní vejdou celé). */
   readonly assemblyIds?: readonly Id[];
 }
 
@@ -29,6 +30,12 @@ const group = (reason: string, assemblyIds?: readonly Id[]): WholeKind => ({
 });
 
 const marks = (list: readonly FurnitureAssembly[]) => list.map((a) => a.mark).join(', ');
+
+/** „nábytková sestava A05 do ní půjde celá“ / „nábytkové sestavy A05, A06 do ní půjdou celé“. */
+const whole = (list: readonly FurnitureAssembly[]) =>
+  list.length > 1
+    ? `nábytkové sestavy ${marks(list)} do ní půjdou celé`
+    : `nábytková sestava ${marks(list)} do ní půjde celá`;
 
 /** Výběr rozdělený na sestavy (v pořadí výběru), volné skříně a ostatní prvky. */
 function split(m: Model, ids: readonly Id[]) {
@@ -62,7 +69,7 @@ export function wholeKind(m: Model, ids: readonly Id[], within?: Id): WholeKind 
   if (other.length)
     return group(
       assemblies.length
-        ? `Výběr obsahuje i jiné prvky než nábytek – vznikne skupina, sestava ${marks(assemblies)} do ní půjde celá`
+        ? `Výběr obsahuje i jiné prvky než nábytek – vznikne skupina, ${whole(assemblies)}`
         : 'Výběr obsahuje i jiné prvky než nábytek – vznikne skupina',
       aIds,
     );
@@ -73,22 +80,15 @@ export function wholeKind(m: Model, ids: readonly Id[], within?: Id): WholeKind 
     ...assemblies.map((a) => a.storeyId),
   ]);
   if (storeys.size > 1) return group('Nábytek je na víc podlažích – vznikne skupina', aIds);
-  const [first] = assemblies;
-  if (!first) {
-    const mark = nextFurnitureMark(m, 'cabinet');
-    return {
-      kind: 'assembly',
-      memberIds: cabs,
-      mark,
-      reason: `Jen nábytek (${cabs.length} kusů) – vznikne sestava ${mark}`,
-    };
+  if (assemblies.length) {
+    const more = loose.length ? `, volné skříně (${loose.length}) jako prvky` : '';
+    return group(`Výběr obsahuje nábytkovou sestavu – vznikne skupina, ${whole(assemblies)}${more}`, aIds);
   }
-  if (assemblies.length === 1 && !loose.length)
-    return group(`Celá sestava ${first.mark} – vznikne skupina se sestavou`, aIds);
-  const reason =
-    assemblies.length > 1
-      ? `Sloučí sestavy ${marks(assemblies)} do ${first.mark}` +
-        (loose.length ? ` a přidá ${loose.length} kusů` : '')
-      : `Přidá ${loose.length} kusů do sestavy ${first.mark}`;
-  return { kind: 'assembly', memberIds: cabs, mark: first.mark, reason, assemblyIds: aIds };
+  const mark = nextFurnitureMark(m, 'cabinet');
+  return {
+    kind: 'assembly',
+    memberIds: cabs,
+    mark,
+    reason: `Jen volný nábytek (${cabs.length} kusů) – vznikne nábytková sestava ${mark}`,
+  };
 }

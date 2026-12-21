@@ -45,7 +45,7 @@ function scene() {
 }
 
 describe(`${N} S2: sestava ve skupině`, () => {
-  it(`${N} 3.5: stěna + kus sestavy → skupina se stěnou a celou sestavou, řádek „Sestava A…“`, () => {
+  it(`${N} 3.5: stěna + kus sestavy → skupina se stěnou a celou sestavou, řádek „Nábytková sestava A…“ (název podle pokynu 2026-12-21)`, () => {
     const { c, cab, wall, assembly, groups } = scene();
     const pieces = [cab(0), cab(600)];
     const a = assembly(pieces, 'Linka');
@@ -53,12 +53,12 @@ describe(`${N} S2: sestava ve skupině`, () => {
     const w = wall();
     const k = c.ai.call<Kind>('selection.wholeKind', { ids: [w, pieces[0]] });
     expect(k).toMatchObject({ kind: 'group' });
-    expect(k.reason).toMatch(/sestava A\d+ do ní půjde celá/);
+    expect(k.reason).toMatch(/nábytková sestava A\d+ do ní půjde celá/);
     const [g] = c.ai.call<string[]>('group.create', { memberIds: [w, must(pieces[0])], name: 'Kuchyň' });
     expect(groups()[0]).toMatchObject({ id: g, memberIds: [w, a], assemblyIds: [a] });
     const rows = c.ai.call<{ id: string; label: string }[]>('group.members', { groupId: g });
     expect(rows.map((r) => r.id)).toEqual([w, a]);
-    expect(rows[1]?.label).toMatch(/^Sestava A\d+ Linka$/);
+    expect(rows[1]?.label).toMatch(/^Nábytková sestava A\d+ Linka$/);
     expect(c.ai.call<{ groupId: string }>('group.of', { id: must(pieces[1]) }).groupId).toBe(g);
   });
 
@@ -85,15 +85,38 @@ describe(`${N} S2: sestava ve skupině`, () => {
     expect(copied.members.map((x) => x.mark)).toEqual(copy.members.map((x) => x.mark));
   });
 
-  it(`${N} 3.9: Seskupit nad dvěma sestavami je sloučí do první, kusy se přečíslují`, () => {
-    const { c, cab, assembly, asm } = scene();
+  it(`${N} 3.1 (pokyn 2026-12-21): Seskupit nad dvěma sestavami = skupina, obě sestavy v ní celé`, () => {
+    const { c, cab, assembly, asm, groups } = scene();
     const a = assembly([cab(0), cab(600)], 'Linka');
     const b = assembly([cab(1200), cab(1800)], 'Linka 2');
     const [first, second] = asm();
     const k = c.ai.call<Kind>('selection.wholeKind', { ids: [a, b] });
-    expect(k.kind).toBe('assembly');
-    expect(k.reason).toBe(`Sloučí sestavy ${first?.mark}, ${second?.mark} do ${first?.mark}`);
-    const [id] = c.ai.call<string[]>('assembly.create', { memberIds: k.memberIds });
+    expect(k.kind).toBe('group');
+    expect(k.reason).toBe(
+      `Výběr obsahuje nábytkovou sestavu – vznikne skupina, nábytkové sestavy ${first?.mark}, ${second?.mark} do ní půjdou celé`,
+    );
+    const [g] = c.ai.call<string[]>('group.create', { memberIds: [a, b], name: 'Kuchyň' });
+    expect(groups()[0]).toMatchObject({ id: g, memberIds: [a, b], assemblyIds: [a, b] });
+    expect(asm()).toHaveLength(2);
+  });
+
+  it(`${N} 3.1 (pokyn 2026-12-21): sestava + 2 volné skříně → skupina, skříně jako prvky`, () => {
+    const { c, cab, assembly, groups } = scene();
+    const [x1, x2, x3, x4] = [cab(0), cab(600), cab(1200), cab(1800)];
+    const a = assembly([must(x1), must(x2)], 'Linka');
+    const k = c.ai.call<Kind>('selection.wholeKind', { ids: [must(x1), must(x3), must(x4)] });
+    expect(k.kind).toBe('group');
+    expect(k.reason).toMatch(/volné skříně \(2\) jako prvky/);
+    c.ai.call('group.create', { memberIds: [a, must(x3), must(x4)] });
+    expect(groups()[0]).toMatchObject({ memberIds: [a, x3, x4], assemblyIds: [a] });
+  });
+
+  it(`${N} 3.9 (editor nábytku): assembly.create nad dvěma sestavami je sloučí do první, kusy se přečíslují`, () => {
+    const { c, cab, assembly, asm } = scene();
+    const a = assembly([cab(0), cab(600)], 'Linka');
+    const b = assembly([cab(1200), cab(1800)], 'Linka 2');
+    const [first] = asm();
+    const [id] = c.ai.call<string[]>('assembly.create', { memberIds: [a, b] });
     expect(id).toBe(a);
     const [only] = asm();
     expect(asm()).toHaveLength(1);
@@ -107,7 +130,7 @@ describe(`${N} S2: sestava ve skupině`, () => {
     const b = assembly([cab(1200), cab(1800)], 'Linka 2');
     const w = wall();
     const [g] = c.ai.call<string[]>('group.create', { memberIds: [w, a, b] });
-    expect(c.ai.call<Kind>('selection.wholeKind', { ids: [a, b], withinGroupId: g }).kind).toBe('assembly');
+    expect(c.ai.call<Kind>('selection.wholeKind', { ids: [a, b], withinGroupId: g }).kind).toBe('group');
     c.ai.call('assembly.create', { memberIds: [a, b] });
     expect(groups()[0]?.memberIds).toEqual([w, a]);
   });

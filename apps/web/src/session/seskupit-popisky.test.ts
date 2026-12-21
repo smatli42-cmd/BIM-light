@@ -25,13 +25,13 @@ describe(N, () => {
     expect(label).toBe('Pracovní deska');
   });
 
-  it(`${N}: popisek Seskupit se řídí výběrem (dvě sestavy = Sloučit, sestava a kus = Přidat)`, () => {
+  it(`navrh-skupina-sestava 3.1 (pokyn 2026-12-21): popisek Seskupit říká, co vznikne – volný nábytek = N. sestava, se sestavou ve výběru skupina`, () => {
     const { f, a, b, c, asm } = scene();
-    expect(groupActionLabel(f.model, [a, b])).toBe('Seskupit');
+    expect(groupActionLabel(f.model, [a, b])).toBe('Seskupit (N. sestava)');
     const s1 = asm([a]);
     const s2 = asm([b]);
-    expect(groupActionLabel(f.model, [a, c])).toBe('Přidat do sestavy');
     expect(s1).not.toBe(s2);
-    expect(groupActionLabel(f.model, [a, b])).toBe('Sloučit sestavy');
+    expect(groupActionLabel(f.model, [a, c])).toBe('Seskupit');
+    expect(groupActionLabel(f.model, [a, b])).toBe('Seskupit');
   });
 });

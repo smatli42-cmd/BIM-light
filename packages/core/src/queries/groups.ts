@@ -78,11 +78,12 @@ export const selectionWholeKindQuery = defineQuery<{ ids: Id[]; withinGroupId?: 
   name: 'selection.wholeKind',
   label: 'Co vytvoří Seskupit',
   description:
-    'Co by Seskupit (Ctrl+G) z prvků ids vytvořilo: kind "assembly" (jen nábytek – skříně, stoly, volné a ' +
-    'pracovní desky → assembly.create s memberIds; mark = označení sestavy) nebo "group" (cokoli jiného → group.create) a reason ' +
-    '(proč). Pracovní deska přibere své skříňky. Kusy víc sestav (nebo sestava a volné kusy) = "assembly" ' +
-    'se sloučením do první sestavy (assemblyIds, mark první); jedna celá sestava sama nebo s jinými prvky = ' +
-    '"group" a sestava jde do skupiny celá; prvky jiné skupiny = "group" (vnořená). withinGroupId = skupina, ' +
+    'Co by Seskupit (Ctrl+G) z prvků ids vytvořilo: kind "assembly" (jen volný nábytek – skříně, stoly, volné a ' +
+    'pracovní desky → assembly.create s memberIds; mark = označení nábytkové sestavy) nebo "group" (cokoli jiného ' +
+    '→ group.create) a reason (proč). Pracovní deska přibere své skříňky. Aspoň jedna nábytková sestava ve výběru ' +
+    '= "group": sestavy (assemblyIds) jdou do skupiny celé, volné skříně jako prvky. Sloučení sestav a přidání ' +
+    'skříně jen v editoru nábytku (assembly.create se sestavami, assembly.addMember; kandidáti v assembly.list). ' +
+    'Prvky jiné skupiny = "group" (vnořená). withinGroupId = skupina, ' +
     'uvnitř které se seskupuje (její prvky se berou jako volné). Nic nemění.',
   group: 'Skupiny',
   params: S.object(

@@ -64,7 +64,7 @@ function CopyFields({ s, groupId }: { s: Session; groupId: Id }) {
   );
 }
 
-/** Skupina jen z nábytku: Převést na sestavu nahoře (navrh-skupina-sestava 3.2). */
+/** Skupina jen z nábytku: Převést na nábytkovou sestavu nahoře (navrh-skupina-sestava 3.2). */
 function ToAssembly({ s, groupId }: { s: Session; groupId: Id }) {
   const g = s.model.groups[groupId];
   if (!g || groupOf(s.model, groupId) || wholeKind(s.model, g.memberIds, g.id).kind !== 'assembly')
@@ -78,10 +78,10 @@ function ToAssembly({ s, groupId }: { s: Session; groupId: Id }) {
     <button
       class="primary"
       data-testid="group-to-assembly"
-      title="Skupina je jen nábytek: sestava má editor sestavy, společné díly, výkres atypu a knihovnu"
+      title="Skupina je jen nábytek: nábytková sestava má editor nábytku, společné díly, výkres atypu a knihovnu"
       onClick={run}
     >
-      Převést na sestavu
+      Převést na nábytkovou sestavu
     </button>
   );
 }
@@ -122,11 +122,13 @@ function OneGroup({ s, groupId }: { s: Session; groupId: Id }) {
   );
 }
 
-/** Viditelné Seskupit nad výběrem (Ctrl+G jen zkratka): popisek podle výběru – Sloučit sestavy, Přidat do sestavy. */
+/** Viditelné Seskupit nad výběrem (Ctrl+G jen zkratka): popisek říká, co vznikne (navrh-skupina-sestava 3.1). */
 function GroupButton({ s }: { s: Session }) {
-  const label = groupActionLabel(s.model, selectedIds(s), groupUi(s).edit?.groupId);
+  const within = groupUi(s).edit?.groupId;
+  const label = groupActionLabel(s.model, selectedIds(s), within);
+  const title = wholeKind(s.model, selectedIds(s), within).reason;
   return (
-    <button class="primary" data-testid="group-do" onClick={() => startGroup(s)}>
+    <button class="primary" data-testid="group-do" title={title} onClick={() => startGroup(s)}>
       {label} <kbd>Ctrl+G</kbd>
     </button>
   );
@@ -141,7 +143,7 @@ export function SelectedGroupsInfo({ s }: { s: Session }) {
     return (
       <Section
         title="Výběr"
-        info="Seskupit (Ctrl+G) spojí vybrané prvky do skupiny; samý nábytek do sestavy."
+        info="Seskupit (Ctrl+G) spojí vybrané prvky do skupiny; samý volný nábytek do nábytkové sestavy."
         testid="group-select-info"
       >
         <GroupButton s={s} />

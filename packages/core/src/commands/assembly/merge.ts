@@ -1,4 +1,4 @@
-// Seskupit nad víc sestavami = sloučení (navrh-skupina-sestava 3.9, Rozhodl Code S2 1–3): zůstane první
+// Sloučení sestav (editor nábytku › Sloučit s jinou sestavou; navrh-skupina-sestava 3.1, 3.9, Rozhodl Code S2 1–3): zůstane první
 // sestava (id, značka, název), ostatní se do ní vlijí i se společnými díly (pevný rozsah od – do), volné kusy
 // přibudou. Kusy musí ležet ve stejné skupině nebo mimo skupiny; skupina pak drží výslednou sestavu.
 import { withMemberMarks } from '../../furniture-assembly/follow.ts';

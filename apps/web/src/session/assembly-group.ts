@@ -1,5 +1,6 @@
-// Seskupit nábytek = sestava (navrh-skupina-sestava S1): Ctrl+G nad samotným
-// nábytkem vytvoří sestavu (assembly.create), kus vybraný uvnitř sestavy má „‹ Sestava …“ a Esc zpět,
+// Seskupit nábytek = nábytková sestava (navrh-skupina-sestava S1, 3.1): Ctrl+G nad samotným volným
+// nábytkem vytvoří sestavu (assembly.create), se sestavou ve výběru skupinu; kus vybraný uvnitř sestavy má
+// „‹ Nábytková sestava …“ a Esc zpět,
 // Ctrl+Shift+G na sestavě ji rozpustí. Model mění jen příkazy jádra (stejné jako pro AI).
 import {
   assemblyOfPart,
@@ -18,11 +19,9 @@ import type { Session } from './session.ts';
 export const kindOf = (s: Session, ids: readonly Id[], within?: Id): WholeKind =>
   wholeKind(s.model, ids, within);
 
-/** Popisek tlačítka Seskupit podle výběru: sloučení sestav, přidání kusů do sestavy, jinak Seskupit. */
+/** Popisek tlačítka Seskupit podle výběru (navrh-skupina-sestava 3.1): co vznikne – nábytková sestava, nebo skupina. */
 export function groupActionLabel(m: Model, ids: readonly Id[], within?: Id): string {
-  const k = wholeKind(m, ids, within);
-  if (k.kind !== 'assembly' || !k.assemblyIds?.length) return 'Seskupit';
-  return k.assemblyIds.length > 1 ? 'Sloučit sestavy' : 'Přidat do sestavy';
+  return wholeKind(m, ids, within).kind === 'assembly' ? 'Seskupit (N. sestava)' : 'Seskupit';
 }
 
 /** Sestava jediného vybraného kusu, společného dílu nebo pracovní desky na jejích kusech; jinak null. */

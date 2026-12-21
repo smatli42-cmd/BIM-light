@@ -5,12 +5,12 @@ import type { Session } from '../session/session.ts';
 import { IconButton } from './icons/Icon.tsx';
 import '../styles/groups.css';
 
-/** Věta pod nadpisem: vznikne sestava, sloučení sestav nebo sestava do skupiny celá (S2). */
+/** Věta pod nadpisem: vznikne nábytková sestava, nebo sestava půjde do skupiny celá (S2, 3.1). */
 function Note({ mark, note }: { mark?: string | undefined; note?: string | undefined }) {
   if (!mark && !note) return null;
   return (
     <p class="muted" data-testid="group-dialog-assembly">
-      {note ?? `Vznikne sestava nábytku ${mark}`}
+      {note ?? `Vznikne nábytková sestava ${mark}`}
     </p>
   );
 }
@@ -53,7 +53,7 @@ function NameDialog(p: {
         </div>
         <Note mark={mark} note={p.note} />
         <label>
-          {mark ? 'Název sestavy' : 'Název skupiny'}
+          {mark ? 'Název nábytkové sestavy' : 'Název skupiny'}
           <input
             ref={input}
             data-testid="group-dialog-name"

@@ -101,11 +101,11 @@ export function startGroup(s: Session): boolean {
   const ids = selectedIds(s);
   if (!ids.length) return false;
   const k = kindOf(s, ids, groupUi(s).edit?.groupId);
-  const first = k.assemblyIds?.[0] ? s.model.furnitureAssemblies[k.assemblyIds[0]] : undefined;
-  const note = first ? { note: k.reason } : {};
-  if (k?.kind === 'assembly' && k.mark) {
+  // Se sestavou ve výběru řekne okno, že sestava půjde do skupiny celá (navrh-skupina-sestava 3.1).
+  const note = k.assemblyIds?.length ? { note: k.reason } : {};
+  if (k.kind === 'assembly' && k.mark) {
     const assembly = { memberIds: [...k.memberIds], mark: k.mark };
-    groupUi(s).dialog = { ids, name: first?.name ?? 'Sestava', ...note, assembly };
+    groupUi(s).dialog = { ids, name: 'Nábytková sestava', assembly };
     s.changed();
     return true;
   }
