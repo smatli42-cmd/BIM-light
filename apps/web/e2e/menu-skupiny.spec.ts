@@ -7,6 +7,18 @@ const clickModel = async (page: Page, x: number, y: number) => {
   const p = await page.evaluate(([px, py]) => window.__bim!.toPage(px!, py!), [x, y]);
   await page.mouse.click(p.x, p.y);
 };
+/** Klik do středu skříně se značkou `mark` (poloha = levý přední roh, šířka po ose x, hloubka po y). */
+const clickCabinet = async (page: Page, mark: string) => {
+  const p = await page.evaluate((mk) => {
+    const k = Object.values(window.__bim!.model().cabinets).find((c) => c.mark === mk)!;
+    const a = (k.angle * Math.PI) / 180;
+    const [u, v] = [300, 280];
+    const x = k.position.x + u * Math.cos(a) - v * Math.sin(a);
+    const y = k.position.y + u * Math.sin(a) + v * Math.cos(a);
+    return window.__bim!.toPage(x, y);
+  }, mark);
+  await page.mouse.click(p.x, p.y);
+};
 const picked = (page: Page) => page.evaluate(() => window.__bim!.selection().kinds);
 
 test.beforeEach(async ({ page }) => {
@@ -17,12 +29,13 @@ test.beforeEach(async ({ page }) => {
 test('maketa menu skupiny A1–A2: Prvky skupiny, klik na řádek vybere prvek, ‹ Skupina a Esc vrátí skupinu', async ({
   page,
 }) => {
-  await clickModel(page, 5300, 2580);
-  const rows = page.getByTestId('group-member');
-  await expect(rows.first()).toContainText('Skříň A01');
+  await clickCabinet(page, 'K2');
+  await page.getByTestId('group-members-more').click();
+  const rows = page.getByTestId('group-member').filter({ hasText: 'Skříň' });
+  await expect(rows.first()).toBeVisible();
   await rows.first().click();
   await expect.poll(async () => (await picked(page)).cabinetIds?.length).toBe(1);
-  await expect(page.getByTestId('group-back')).toContainText('Poloostrov');
+  await expect(page.getByTestId('group-back')).toContainText('Kuchyň do L');
   // Kontrola rozdílu: Esc s rozdělaným nástrojem zruší nástroj, výběr prvku zůstane (pravidla-interakce).
   await page.getByRole('button', { name: 'Přesunout' }).click();
   await page.keyboard.press('Escape');
@@ -32,10 +45,10 @@ test('maketa menu skupiny A1–A2: Prvky skupiny, klik na řádek vybere prvek, 
 });
 
 test('maketa menu skupiny A2: karta Úprava skupiny v liště, Hotovo režim ukončí', async ({ page }) => {
-  await clickModel(page, 5300, 2580);
+  await clickCabinet(page, 'K2');
   await page.getByRole('button', { name: 'Upravit skupinu' }).click();
   await expect(page.getByTestId('group-edit-done')).toBeVisible();
-  await expect(page.getByTestId('infobox-title')).toContainText('Poloostrov');
+  await expect(page.getByTestId('infobox-title')).toContainText('Kuchyň do L');
   await page.getByTestId('group-edit-done').click();
   await expect(page.getByTestId('group-edit-done')).toHaveCount(0);
 });

@@ -161,3 +161,7 @@ psal dvakrát. `moje-atypy` na S1 nečeká.
 
 **Má Ctrl+G nad samotným nábytkem vždy vytvořit sestavu (doporučuji – jedna cesta, jako kuchyňské programy),
 nebo chcete v okně Seskupit volbu „Sestava / Skupina“ (Revit – možnost propojených kopií nábytku ve skupině)?**
+
+**Rozhodnuto (uživatel, 21. 12. 2026):** Ctrl+G nad samotným nábytkem **vždy vytvoří sestavu**, v okně Seskupit
+žádná volba Sestava / Skupina. Podnět uživatele z 21. 12.: v ukázce `menu-skupiny` se poloostrov neotevřel
+v editoru nábytku (byl to skupina, ne sestava) – S1 z něj dělá sestavu (`?flags=sestava-seskupit`).

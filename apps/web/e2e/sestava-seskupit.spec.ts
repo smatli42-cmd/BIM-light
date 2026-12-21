@@ -1,0 +1,56 @@
+// S1 sjednocení skupiny a sestavy (docs/navrh-skupina-sestava.md, přepínač sestava-seskupit): poloostrov
+// v ukázce menu-skupiny je sestava – Upravit v editoru, Členové sestavy, ‹ Sestava a Esc; Ctrl+G nad
+// samým nábytkem nabídne sestavu; skupinu ze samého nábytku převede tlačítko Převést na sestavu.
+import { expect, test, type Page } from './base.ts';
+import { openFlag } from './nabytek-helpers.ts';
+
+const T = 'navrh-skupina-sestava S1';
+const clickModel = async (page: Page, x: number, y: number) => {
+  const p = await page.evaluate(([px, py]) => window.__bim!.toPage(px!, py!), [x, y]);
+  await page.mouse.click(p.x, p.y);
+};
+const assemblies = (page: Page) =>
+  page.evaluate(() => Object.keys(window.__bim!.model().furnitureAssemblies).length);
+const k9 = (page: Page) =>
+  page.evaluate(() => Object.values(window.__bim!.model().cabinets).find((c) => c.mark === 'K9')!.id);
+
+test.beforeEach(async ({ page }) => {
+  await openFlag(page, '&flags=menu-skupiny,sestava-seskupit&ukazka=menu-skupiny');
+  await page.evaluate(() => window.__bim!.setView(0.08, -50, 500));
+});
+
+test(`${T}: klik na poloostrov › Upravit v editoru otevře editor sestavy`, async ({ page }) => {
+  await clickModel(page, 5300, 2580);
+  const open = page.getByTestId('assembly-editor-open');
+  await expect(open).toHaveText('Upravit v editoru');
+  await open.click();
+  await expect(page.getByTestId('asm-title')).toContainText('Poloostrov');
+});
+
+test(`${T}: Členové sestavy – klik vybere kus, ‹ Sestava a Esc vrátí sestavu`, async ({ page }) => {
+  await clickModel(page, 5300, 2580);
+  await page.getByTestId('group-member').first().click();
+  await expect(page.getByTestId('assembly-back')).toContainText('Poloostrov');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('assembly-editor-open')).toBeVisible();
+  await expect(page.getByTestId('assembly-back')).toHaveCount(0);
+});
+
+test(`${T}: Ctrl+G nad samým nábytkem nabídne sestavu`, async ({ page }) => {
+  const id = await k9(page);
+  await page.evaluate((x) => window.__bim!.pickCabinets([x]), id);
+  await page.keyboard.press('Control+g');
+  await expect(page.getByTestId('group-dialog-assembly')).toContainText('Vznikne sestava nábytku');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => assemblies(page)).toBe(2);
+});
+
+test(`${T}: skupinu ze samého nábytku převede Převést na sestavu`, async ({ page }) => {
+  const id = await k9(page);
+  await page.evaluate((x) => window.__bim!.run('group.create', { memberIds: [x], name: 'Stará' }), id);
+  await page.evaluate(() => window.__bim!.setView(0.08, -50, 500));
+  await clickModel(page, 9000, 2600);
+  await page.getByTestId('group-to-assembly').click();
+  await expect.poll(() => assemblies(page)).toBe(2);
+  await expect(page.getByTestId('assembly-editor-open')).toBeVisible();
+});

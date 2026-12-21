@@ -28,3 +28,28 @@ scénář AI `packages/core/src/ai/scenario-menu-skupiny.test.ts`.
    a jeho návrh maketa neřeší.
 3. Značka spoje je HTML kroužek nad plátnem (jako palety a karty u kurzoru), ne kresba v plátně – klik
    a nabídka bez zásahu do výběru na plátně. U pravého okraje výřezu se nabídka otevírá doleva.
+
+## S1 – Seskupit nad nábytkem dělá sestavu (`?flags=sestava-seskupit`, návrh `docs/navrh-skupina-sestava.md`)
+
+Akceptační list:
+
+1. V ukázce kliknu na poloostrov › Upravit v editoru → otevře se editor sestavy.
+2. Info box sestavy: nahoře Upravit v editoru, pod ním Členové sestavy; klik na řádek vybere kus a nahoře je
+   „‹ Sestava A… Poloostrov…“; ten řádek nebo Esc vrátí výběr na sestavu.
+3. Vyberu jen skříňky (K9) a Ctrl+G → okno „Vznikne sestava nábytku A…“, Enter založí sestavu (ne skupinu).
+4. Skupina ze samého nábytku má nahoře Převést na sestavu → je z ní sestava se stejným názvem, vybraná.
+5. AI: `group.create` nad samým nábytkem odmítne s návodem na `assembly.create`; `group.toAssembly`;
+   dotaz `selection.wholeKind` řekne, co Seskupit udělá.
+
+Rozhodl Code (S1):
+
+1. Ukázkový přepínač `ukazka-prepinace` smazán – limit 5 přepínačů, uvolnil místo pro `sestava-seskupit`.
+2. Jádro má výchozí staré chování; odmítnutí nábytku v `group.create` jen s parametrem
+   `furnitureAsAssembly: true`, který web posílá se zapnutým přepínačem. Při schválení se výchozí otočí.
+3. V ukázce `menu-skupiny` je poloostrov sestava (`group.toAssembly`) a skupina je „Kuchyň do L“ (zdi + skříně
+   kuchyně), aby karta Úprava skupiny měla na čem běžet.
+4. Se zapnutým přepínačem se v info boxu sestavy skryje starý seznam dílů a tlačítko Upravit sestavu
+   (nahradí je Členové sestavy a Upravit v editoru).
+5. Výběr s kusem, který už je v sestavě, nebo se společným dílem, nebo nábytek na víc podlažích → skupina
+   (sloučení sestav je až další etapa).
+6. Převod propojené kopie skupiny ji odpojí (poznámka ve výsledku); typ skupiny zmizí, jen když nemá jiné kopie.
