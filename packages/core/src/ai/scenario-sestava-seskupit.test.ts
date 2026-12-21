@@ -27,8 +27,10 @@ describe('AI scénář: Seskupit nábytek = sestava (S1)', () => {
       c.ai.call('group.create', { memberIds: line, name: 'Linka', furnitureAsAssembly: true }),
     ).toThrow(/assembly\.create/);
     const [a] = c.ai.call<string[]>('assembly.create', { memberIds: k.memberIds, name: 'Linka' });
-    const list = c.ai.call<{ id: string; name: string }[]>('assembly.list');
+    const list = c.ai.call<{ id: string; name: string; worktopIds: string[] }[]>('assembly.list');
     expect(list.find((x) => x.id === a)?.name).toBe('Linka');
+    // S3: deska, jejíž skříňky jsou všechny v sestavě, patří sestavě (editor ji kreslí a upravuje).
+    expect(list.find((x) => x.id === a)?.worktopIds).toEqual([wt]);
     // Nábytek v sestavě sestavu znovu nevytvoří (sloučení je S2).
     expect(c.ai.call<Kind>('selection.wholeKind', { ids: line }).kind).toBe('group');
 
