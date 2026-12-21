@@ -21,7 +21,6 @@ import { useSession } from '../use-session.ts';
 import { Splitter } from './Splitter.tsx';
 import { ProjectInfoPanel } from '../project-info/ProjectInfoPanel.tsx';
 import { Library2D } from '../editor2d/Library2D.tsx';
-import { flag } from '../../flags.ts';
 import { libraryUi, openLibrary } from '../../session/library-state.ts';
 
 type Section =
@@ -52,9 +51,6 @@ const SECTIONS: [Section, IconName, string][] = [
   // Nápověda (rozhodnutí 2026-11-30, návrh nápovědy 9 bod 1); otevře ji i ?napoveda=<id>.
   ['help', 'book', 'Nápověda'],
 ];
-
-/** Okno Knihovna má kartu Značky 2D (znacky-menu) nebo Nábytek (moje-atypy). */
-const libraryOn = () => flag('znacky-menu') || flag('moje-atypy');
 
 export function ContentPanel({ s }: { s: Session }) {
   useSession(s);
@@ -96,15 +92,13 @@ export function ContentPanel({ s }: { s: Session }) {
             onClick={() => (id === 'types' ? openTypeEditor(s) : setOpen(id))}
           />
         ))}
-        {libraryOn() && (
-          <IconButton
-            icon="library"
-            label="Knihovna (nábytek a značky 2D)"
-            testid="tab-library"
-            pressed={libraryUi(s).open}
-            onClick={() => openLibrary(s)}
-          />
-        )}
+        <IconButton
+          icon="library"
+          label="Knihovna (nábytek a značky 2D)"
+          testid="tab-library"
+          pressed={libraryUi(s).open}
+          onClick={() => openLibrary(s)}
+        />
       </nav>
     </>
   );

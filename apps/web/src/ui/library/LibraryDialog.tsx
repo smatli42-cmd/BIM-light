@@ -96,8 +96,7 @@ function Foot({ s }: { s: Session }) {
 export function LibraryDialog({ s }: { s: Session }) {
   useSession(s);
   const ui = libraryUi(s);
-  const furniture = flag('moje-atypy');
-  if (!(flag('znacky-menu') || furniture) || !ui.open) return null;
+  if (!ui.open) return null;
   const symbols = ui.tab === 'symbols' && flag('znacky-menu');
   return (
     <Dialog
@@ -107,22 +106,14 @@ export function LibraryDialog({ s }: { s: Session }) {
       class="lib-dialog"
       note={<Tabs s={s} tab={symbols ? 'symbols' : 'furniture'} />}
       onClose={() => closeLibrary(s)}
-      footStart={symbols ? <Foot s={s} /> : furniture && <FurnitureFoot s={s} />}
+      footStart={symbols ? <Foot s={s} /> : <FurnitureFoot s={s} />}
       footEnd={
         <button type="button" class="btn" data-testid="lib-close" onClick={() => closeLibrary(s)}>
           Zavřít
         </button>
       }
     >
-      {symbols ? (
-        <SymbolsTab s={s} />
-      ) : furniture ? (
-        <FurnitureTab s={s} />
-      ) : (
-        <p class="muted lib-empty" data-testid="lib-furniture-empty">
-          Nábytek (Moje atypy a šablony programu) se do tohoto okna přesune v další etapě.
-        </p>
-      )}
+      {symbols ? <SymbolsTab s={s} /> : <FurnitureTab s={s} />}
     </Dialog>
   );
 }

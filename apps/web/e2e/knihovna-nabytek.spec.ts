@@ -16,7 +16,7 @@ async function select(page: Page, x: number, y: number) {
 
 test(`${T} 1–5: uložit do knihovny, karta Nábytek, vložit, nová verze, ⋯ nabídka`, async ({ page }) => {
   page.on('dialog', (d) => void d.accept());
-  await openFlag(page, '&flags=moje-atypy&ukazka=moje-atypy');
+  await openFlag(page, '&ukazka=moje-atypy');
 
   // 3: Uložit do knihovny… – kategorie podle druhu, název.
   await select(page, 300, 2400);

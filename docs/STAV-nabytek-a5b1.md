@@ -25,3 +25,10 @@ knihovny (náhled, Název, Kategorie + Nová…, Druh, nová verze / nová polo�
 9. Ikony star, folder, import doplněny z lucide (stejná sada jako ostatní).
 10. Bez přepínače zůstává staré rozhraní A5b (nabídka Moje atypy, tlačítka Uložit atyp / sestavu).
 11. Info box symbolu (Z2): Poměr, Natočení, Skupina; je-li natočení ≠ 0, značka se vloží jedním klikem.
+
+## Schváleno a zapnuto natrvalo (2026-12-21)
+
+Uživatel schválil: „Zapni natrvalo“. Přepínač `moje-atypy` je smazán, okno Knihovna › Nábytek platí výchozně;
+starý způsob (nabídka Nábytek › Moje atypy, tlačítka Uložit atyp / sestavu, e2e `moje-atypy.spec.ts`) zmizel
+(bod 10 výše už neplatí). Zbytek knihovny – tažení dlaždice do kategorie, starší verze, Vybrat ve výkresu
+(body 6, 8 výše; A5b-2) – přijde v další etapě.

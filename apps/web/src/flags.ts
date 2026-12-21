@@ -55,13 +55,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     owner: 'skupiny',
     until: '2027-01-04',
   },
-  {
-    name: 'moje-atypy',
-    description:
-      'okno Knihovna › Nábytek (A5b-1): Moje atypy s kategoriemi, náhledy 3D / Pohled, uložení dialogem, správa ⋯',
-    owner: 'nabytek',
-    until: '2027-01-10',
-  },
 ];
 
 export const FLAGS_PARAM = 'flags';

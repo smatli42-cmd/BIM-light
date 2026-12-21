@@ -9,12 +9,10 @@ import {
   type Id,
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
-import { flag } from '../../flags.ts';
 import { openLibrary } from '../../session/library-state.ts';
 import { CABINET_START, createCabinet, startNewCabinet } from '../../session/cabinet-intro.ts';
 import { openCabinetEditor } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
-import { MyAtyps } from '../atyp-library/MyAtyps.tsx';
 import { Thumb } from '../cabinet-editor/TemplatePick.tsx';
 import { IconButton } from '../icons/Icon.tsx';
 import { Button } from '../kit/Button.tsx';
@@ -125,15 +123,11 @@ export function FurnitureList({ s, close }: { s: Session; close: () => void }) {
       <MenuSep />
       <Catalog s={s} q={q} done={done} />
       <MenuSep />
-      {flag('moje-atypy') ? (
-        <MenuItem
-          testid="furniture-open-library"
-          label="Moje atypy – okno Knihovna…"
-          onClick={() => (close(), openLibrary(s, 'furniture'))}
-        />
-      ) : (
-        <MyAtyps s={s} q={q} close={close} />
-      )}
+      <MenuItem
+        testid="furniture-open-library"
+        label="Moje atypy – okno Knihovna…"
+        onClick={() => (close(), openLibrary(s, 'furniture'))}
+      />
     </div>
   );
 }

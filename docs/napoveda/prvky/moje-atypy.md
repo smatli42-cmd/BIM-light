@@ -24,9 +24,9 @@ visí pod kurzorem, **mezerník** otočí o 90°, klik vloží vcelku (jeden kro
 zády ke stěně (Alt vypne), sestava stojí volně středem pod kurzorem. Vložené kusy dostanou nová označení
 a stav pro nové prvky.
 
-## Okno Knihovna › Nábytek (přepínač moje-atypy)
+## Okno Knihovna › Nábytek
 
-S přepínačem `?flags=moje-atypy` se Moje atypy otevírají v okně **Knihovna** na kartě **Nábytek**
+Moje atypy se otevírají v okně **Knihovna** na kartě **Nábytek**
 (tlačítko Knihovna v pravé liště nebo Nábytek › Knihovna…):
 
 - vlevo hledání, **Naposledy použité**, kategorie **Skříně / Stoly / Sestavy / Kuchyň spodní / Kuchyň
