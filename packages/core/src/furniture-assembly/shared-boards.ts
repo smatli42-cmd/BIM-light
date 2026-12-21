@@ -76,12 +76,15 @@ function faceBoards(s: SharedBinding, b: SharedBox, name: string, role: BoardRol
   return [side(d, x, b.y0 - s.startOffset, b.y1 + s.endOffset, b.z0, b.z1, t)];
 }
 
+/** Zapuštění čela soklu za líc korpusů: zadané, jinak jako vlastní sokl kusů (zapuštěný 0, předsazený před líc). */
+export const plinthOverhang = (s: SharedBinding, b: SharedBox): number => s.params.overhang ?? b.yp - b.yc;
+
 /** Sokl přes kusy (akceptační list 2): deska zapuštěná za líc korpusů, výška podle nožek / soklu kusů. */
 function plinthBoards(s: SharedBinding, b: SharedBox, ends: PlinthEnds): GenBoard[] {
   const p = paramsOf(s);
   const h = p.height || (b.gap > 1 ? b.gap : PLINTH_FALLBACK);
   const [xs, xe, t] = [b.x0 - s.startOffset, b.x1 + s.endOffset, p.thickness];
-  const y = b.yc + p.overhang;
+  const y = b.yc + plinthOverhang(s, b);
   // Vratka jde od čela dozadu o zadanou délku, nejvýš k zádům kusů (připomínka A5d).
   const y1 = p.depth ? Math.min(b.y1, y + Math.max(p.depth, 2 * t)) : b.y1;
   const out = [front(span('plinth', 'sokl', 'plinth'), xs, xe, y, 0, h, t)];

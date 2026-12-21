@@ -24,11 +24,11 @@ function line() {
 }
 
 describe(`${N}: kóty od konců dílu k hranám kusů a zapuštění soklu`, () => {
-  it(`${N}: sokl má kótu u obou konců a zapuštění 50 od líce korpusu`, () => {
+  it(`${N}: sokl má kótu u obou konců a zapuštění 0 (jako vlastní sokl) od líce korpusu`, () => {
     const { f, plinth } = line();
     const d = sharedTempDims(f.model, plinth);
     expect(d.map((x) => x.key)).toEqual(['start', 'end', 'setback']);
-    expect(d[2]).toMatchObject({ dir: 'y', value: 50, ref: 'líc korpusu' });
+    expect(d[2]).toMatchObject({ dir: 'y', value: 0, ref: 'líc korpusu' });
     // Konce leží na vnějších okrajích sestavy → kóty 0, ne skok k bližší hraně kusu (připomínka 3).
     expect(d.slice(0, 2).map((x) => [x.value, x.ref])).toEqual([
       [0, 'levý okraj sestavy'],

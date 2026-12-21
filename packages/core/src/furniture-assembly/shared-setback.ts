@@ -6,7 +6,7 @@ import { toPlan } from '../cabinet/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { paramsOf } from './shared-boards.ts';
+import { plinthOverhang } from './shared-boards.ts';
 import { assemblyAxis, memberBox, rangeBox, rangeMembers, type SharedBox } from './shared-range.ts';
 
 /** Nejmenší hloubka soklu za čelem až k zádům kusů (mm). */
@@ -46,7 +46,7 @@ export function plinthSetbackGrip(m: Model, id: Id): PlinthSetbackGrip | null {
   if (!p) return null;
   const box = memberBox(m, p.axis, p.c);
   const x = (box.x0 + box.x1) / 2;
-  const y = p.b.yc + paramsOf(p.s).overhang;
+  const y = p.b.yc + plinthOverhang(p.s, p.b);
   return { x, y, at: toPlan(p.axis, x, y) };
 }
 

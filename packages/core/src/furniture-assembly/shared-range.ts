@@ -18,6 +18,8 @@ export interface SharedBox {
   /** Líc korpusů (bez dvířek) – od něj se zapouští sokl. */
   readonly yc: number;
   readonly y1: number;
+  /** Líc vlastního soklu kusů (zapuštěný = líc korpusu, předsazený = líc čel) – výchozí poloha společného soklu. */
+  readonly yp: number;
   readonly z0: number;
   readonly z1: number;
   /** Nejvyšší spodek korpusu nad podlahou (nožky nebo vlastní sokl kusu). */
@@ -65,12 +67,15 @@ export function memberBox(m: Model, axis: CabinetFrame, c: Cabinet): SharedBox {
   const yc = carcass.length ? Math.min(...carcass.map((b) => b.y)) : k.y;
   const zc = carcass.length ? Math.min(...carcass.map((b) => b.z)) : k.z;
   const z0 = c.elevation + k.z;
+  const yFront = Math.min(...pts.map((p) => p.y));
+  const yCorpus = toLocal(axis, toPlan(f, k.x, yc)).y;
   return {
     x0: Math.min(...pts.map((p) => p.x)),
     x1: Math.max(...pts.map((p) => p.x)),
-    y0: Math.min(...pts.map((p) => p.y)),
-    yc: toLocal(axis, toPlan(f, k.x, yc)).y,
+    y0: yFront,
+    yc: yCorpus,
     y1: Math.max(...pts.map((p) => p.y)),
+    yp: c.corpus?.plinthStyle === 'flush' ? yFront : yCorpus,
     z0,
     z1: z0 + k.dz,
     gap: c.elevation + Math.max(zc, c.corpus?.plinth ?? 0),
@@ -89,6 +94,7 @@ export function rangeBox(m: Model, axis: CabinetFrame, cabs: readonly Cabinet[])
     y0: lo((b) => b.y0),
     yc: lo((b) => b.yc),
     y1: hi((b) => b.y1),
+    yp: lo((b) => b.yp),
     z0: lo((b) => b.z0),
     z1: hi((b) => b.z1),
     gap: hi((b) => b.gap),

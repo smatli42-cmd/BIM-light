@@ -137,7 +137,7 @@ export const SHARED_DEFAULTS: Readonly<
   >
 > = {
   topCover: { row: 'upper', face: 'top', thickness: 18, overhang: 20, height: 0, foam: 0, radius: 0 },
-  plinth: { row: 'lower', face: 'bottom', thickness: 16, overhang: 50, height: 0, foam: 0, radius: 0 },
+  plinth: { row: 'lower', face: 'bottom', thickness: 16, overhang: 0, height: 0, foam: 0, radius: 0 },
   sideCover: { row: 'all', face: 'right', thickness: 18, overhang: 0, height: 0, foam: 0, radius: 0 },
   backCover: { row: 'all', face: 'back', thickness: 18, overhang: 0, height: 0, foam: 0, radius: 0 },
   strip: { row: 'upper', face: 'bottom', thickness: 18, overhang: 0, height: 40, foam: 0, radius: 0 },

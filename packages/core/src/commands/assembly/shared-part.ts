@@ -48,7 +48,9 @@ const FIELDS: Record<string, JsonSchema> = {
   startOffset: S.number('odsazení začátku (mm, + = díl delší, − = kratší); u boku vpředu'),
   endOffset: S.number('odsazení konce (mm, + = delší); u boku vzadu'),
   thickness: mm('tloušťka desky / podkladu čalounění (mm)', 1),
-  overhang: mm('přesah vpředu (krycí deska 20, sedák) nebo zapuštění soklu za líc korpusu (50) v mm'),
+  overhang: mm(
+    'přesah vpředu (krycí deska 20, sedák) nebo zapuštění soklu za líc korpusu v mm (bez zadání jako vlastní sokl kusů)',
+  ),
   height: mm('výška soklu (0 = podle nožek / soklu kusů), lišty (40), opěráku (400) v mm'),
   foam: mm('pěna čalounění (sedák 60, opěrák 40) v mm'),
   radius: mm('zaoblení hran čalounění R (mm)'),
