@@ -56,6 +56,15 @@ nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
   sestava (okno ukáže její označení). Info box sestavy má nahoře **Upravit v editoru** a seznam **Členové
   sestavy**; klik na řádek vybere kus, „‹ Sestava“ nebo Esc vrátí sestavu. Starou skupinu ze samého nábytku
   převede tlačítko **Převést na sestavu**. AI: `group.toAssembly`, dotaz `selection.wholeKind`.
+- **Sestava ve skupině** (ukázka `?ukazka=sestava-ve-skupine`) – vyber stěnu i kus sestavy a Ctrl+G: vznikne
+  skupina a sestava do ní jde celá (okno to řekne). Klik vybere skupinu, **Tab** sestavu, další Tab jeden kus;
+  Esc vrací výběr o patro výš. V seznamu **Prvky skupiny** je sestava jeden řádek – klik ji vybere, dvojklik
+  otevře editor sestavy. Propojená kopie skupiny má vlastní sestavu s vlastním označením; změna kusu v jedné
+  kopii se přenese do ostatních. Skupina do sestavy nejde.
+- **Sloučit sestavy** – vyber dvě sestavy (nebo jejich kusy) a Ctrl+G: zůstane označení první sestavy, kusy se
+  přečíslují (A05.1, A05.2…) a společné díly druhé sestavy přejdou s ní. Deska přes dvě sestavy nabídne
+  **Sloučit sestavy … a upravit v editoru**. Sestavy z různých skupin sloučit nejde. AI: `assembly.create`
+  s víc sestavami, dotaz `selection.wholeKind` řekne, co vznikne.
 
 ## Související
 

@@ -29,7 +29,7 @@ describe('AI scénář: Seskupit nábytek = sestava (S1)', () => {
     expect(list.find((x) => x.id === a)?.name).toBe('Linka');
     // S3: deska, jejíž skříňky jsou všechny v sestavě, patří sestavě (editor ji kreslí a upravuje).
     expect(list.find((x) => x.id === a)?.worktopIds).toEqual([wt]);
-    // Nábytek v sestavě sestavu znovu nevytvoří (sloučení je S2).
+    // Celá sestava sama sestavu znovu nevytvoří – Seskupit z ní udělá skupinu (S2, Rozhodl Code S2 7).
     expect(c.ai.call<Kind>('selection.wholeKind', { ids: line }).kind).toBe('group');
 
     const isl = [3000, 3600].map(cab);
