@@ -4,6 +4,7 @@ import { buildSample, findSample, sequentialIds, type Id, type Model } from '@bi
 import { Viewport } from '../canvas/viewport.ts';
 import { Controller, type RawPointer } from '../interaction/controller.ts';
 import { planNeedsPaint, planPainter, sectionNeedsPaint } from '../render/window-paint.ts';
+import { onHistoryStep } from '../session/history.ts';
 import { Session } from '../session/session.ts';
 import { SectionInput } from '../ui/section/section-input.ts';
 import { sectionPainter } from '../ui/section/section-paint.ts';
@@ -44,11 +45,14 @@ export function attachPlan(s: Session, index = 0) {
 export function attachSection(s: Session, sectionId: Id, index = 1) {
   const ctx = fakeCtx();
   const canvas = fakeCanvas();
+  Object.assign(ctx, { canvas });
   const v = new Viewport();
   const input = new SectionInput(s, sectionId, v);
   const paint = sectionPainter({ canvas, s, v, input, index, onCard: () => undefined }, ctx, sectionId);
   paint();
-  return { ctx, canvas, v, input, paint, off: s.subscribe((kind) => sectionNeedsPaint(kind) && paint()) };
+  const offHistory = onHistoryStep(s, () => input.modelChanged());
+  const offPaint = s.subscribe((kind) => sectionNeedsPaint(kind) && paint());
+  return { ctx, canvas, v, input, paint, off: () => (offHistory(), offPaint()) };
 }
 
 /** První svislý řez ukázkového domu. */

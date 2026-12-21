@@ -4,6 +4,27 @@ Rozděleno z `docs/STAV.md` 2026-11-27 (čisté přesunutí, souhlas uživatele,
 
 ## Hotovo
 
+### Okno řezu a pohledu na společné službě interakce, 2026-12-22 (nálezy 61-1, 61-3; etapa RK3 standardu ručního kreslení)
+
+Okno řezu mělo vlastní obsluhu myši a kláves (`ui/section/section-input.ts`). Dnešní chování zachytily testy
+`apps/web/src/interaction/section/*.test.ts` (ovladač `testing/section-driver.ts`, bez prohlížeče) ještě před
+převodem. Kde se řez lišil od půdorysu:
+
+| Co | Řez před převodem | Půdorys a pravidla | Výsledek |
+|---|---|---|---|
+| Ctrl + rámeček | přidá | odebere (standard 2.7a) | jako půdorys |
+| Vzhled rámečku | jen obrys | výplň a obrys jednou funkcí (2.7a, 2.11) | jako půdorys |
+| Esc v nástroji bez rozdělaného kroku | 2D kresba a Spojit zůstaly zapnuté | vrátí Výběr (2.12) | jako půdorys |
+| F3, F8 u přesunu, kopie, pole, trámu a jeho konce | nepůsobily (jen u 2D kresby) | platí všude (2.2, 2.10, 2.19) | jako půdorys |
+| Klávesy F3–F11, C, Home, Z, šipky, Ctrl+C, Ctrl+G, Alt+G, Ctrl+T, písmena nástrojů | jen M, K, P | jedna tabulka kláves (2.12) | jako půdorys, písmena jen u nástrojů, které řez umí |
+| Kopie a pole skupiny | vždy podle výchozí volby jádra | Propojená / Samostatná z panelu (Skupiny 5) | jako půdorys |
+| Tracker přesunu, kopie, pole a trámu | jeden řádek textu | pole délka a úhel, aktivní zvýrazněné (2.4) | jako půdorys |
+| Zpět během tažení úchopu nebo 2D kresby | tah běžel dál | rozdělaná operace končí (revize 50-2) | jako půdorys |
+| Klik do výkresu při otevřené nabídce | nabídka zůstala | nabídka i pole čísla se zavřou | jako půdorys |
+| Kolečko | krok 15 % na událost | podle velikosti posunu kolečka | jako půdorys |
+| Rámeček a kóty řezu | kóty, popisy a 2D čáry nevybere | vybere vše (kóty 12) | zůstává, ve frontě |
+| Pravé tlačítko na stropu, trámu, střeše | jen vybere | půdorys má nabídku jen u stěny a otvoru | zůstává |
+
 ### Okna a dveře v řezu, překlad, 2026-12-07 (etapa 4, katalog okna-dveře 20; scéna `?ukazka=rez-okno-dvere`, Řez A domu)
 
 - **Okno / dveře v řezu napříč stěnou:** díly okna jsou hranoly v (x, z) × hloubka v (`window/prisms.ts` –
