@@ -201,7 +201,6 @@ zůstala u výkresu; sem jen nálezy bez obsahu výkresu.
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| PM5-1 | střední | D | Most připojený v Claude Code běží z hlavního checkoutu, ne z worktree: po PM3/PM4 neměl `pdf_outlines`, `pdf_facts`, `pdf_compare`. Návod v nápovědě / `packages/mcp`: jak most spustit z aktuálního kódu, a `pdf_open` by mohl hlásit verzi mostu. |
 | PM5-2 | ~~střední~~ | A | **Opraveno 2026-12-19** (`pdf_dims` › `refined`): `pdf_dims`: soustavná odchylka všech kót +0,5–0,6 % projde tolerancí 1 % jako „ok“; chybí upřesněné měřítko z kót (medián poměru) a varování „všechny kóty jedním směrem“. |
 | PM5-3 | nízký | A | `pdf_open`: titul oblasti se bere z nejbližšího textu – dvě oblasti ze čtyř dostaly titul jiného pohledu / popisky zařízení. Chybí kontrola duplicitních titulů a přednost textu pod oblastí s podtržením / měřítkem. |
 | PM5-4 | nízký | A | `pdf_dims`: text poloměru („R…“) se čte jako délková kóta bez čáry; krátká čísla bez čáry jen jako `noLine` bez nabídky, k čemu patří. |

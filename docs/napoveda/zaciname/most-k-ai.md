@@ -171,6 +171,10 @@ Typ stejného jména s jiným obsahem vznikne jako „Název (2)“ – AI ti ř
   okna spuštěná dřív drží port od startu – spusť je jednou znovu.
 - **Claude Code nástroje nevidí** – `claude mcp list` musí ukázat `bim-light` jako připojený; po přidání
   spusť Claude Code znovu. Most potřebuje Node 22+ a `npm install` v repozitáři.
+- **AI hlásí, že nástroj chybí (most je starší)** – most běží ze složky zapsané v `claude mcp add`, ne z té,
+  ve které se právě pracuje. `pdf_open` v odpovědi (`bridge`) ukáže tu složku a poslední commit. Aktualizuj ji
+  (`git pull`, `npm install`), nebo most zapoj znovu s cestou k aktuálnímu kódu (`claude mcp remove --scope user
+  bim-light`, pak `claude mcp add …` jako výše), a spusť Claude Code znovu.
 - **V nabídce mostů je jen „Claude Code · port …“ bez složky** – to je starší most; po `git pull` spusť to
   okno Claude Code znovu.
 - **Tlačítko „volá vás“ se neukáže** – okno Claude Code běží se starším mostem; po `git pull` ho spusť znovu.

@@ -14,6 +14,7 @@ import {
 } from '@bim-light/core';
 import { FileError } from '../files.ts';
 import { error, text, type McpResult } from '../result.ts';
+import { BRIDGE_VERSION } from '../version.ts';
 import { compareTool, type ModelOutlines } from './compare-tool.ts';
 import { overlayTool } from './overlay-tool.ts';
 import { dimsTool, regionArg } from './dims-tool.ts';
@@ -71,6 +72,7 @@ async function open(sheets: Sheets, args: Record<string, unknown>): Promise<McpR
     content: [
       text({
         ok: true,
+        bridge: BRIDGE_VERSION,
         sheet: s.id,
         page: s.page,
         pages: s.pages,
