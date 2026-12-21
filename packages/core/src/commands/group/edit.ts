@@ -1,6 +1,7 @@
 // Příkazy: přejmenovat, odpojit, upravit členy a smazat skupinu (pravidla-interakce: Skupiny prvků 2, 5, 6).
 import type { Id } from '../../ids/index.ts';
-import { groupOf, leafMembers, memberKind, topGroupOf } from '../../group/members.ts';
+import { groupOf, isMemberId, leafMembers, topGroupOf } from '../../group/members.ts';
+import { pieceAssembly } from '../../furniture-assembly/members.ts';
 import { deleteMembers } from '../../group/delete.ts';
 import { outsideDims } from '../../group/dims.ts';
 import { S } from '../schema.ts';
@@ -57,13 +58,16 @@ export const groupSetMembers = defineCommand<{ groupId: Id; add?: Id[]; remove?:
   ),
   run(model, p) {
     const g = groupRec(model, p.groupId);
-    const gone = new Set(p.remove ?? []);
+    // Kus sestavy se přidá i odebere celou sestavou (S2, kontrola rozdílu); sestava je ve skupině jednou.
+    const unit = (id: Id) => (model.furnitureAssemblies[id] ? id : (pieceAssembly(model, id)?.id ?? id));
+    const gone = new Set((p.remove ?? []).map(unit));
     const remove = new Set([...gone, ...worktopsOf(model, gone)]);
     // Deska přibude i tehdy, když přidaná skříňka doplní ty, které už ve skupině jsou (E4f / 3).
     const kept = g.memberIds.filter((id) => !remove.has(id));
-    const add = withWorktops(model, [...kept, ...(p.add ?? [])]).filter((id) => !kept.includes(id));
+    const wanted = withWorktops(model, [...kept, ...(p.add ?? [])]).map(unit);
+    const add = [...new Set(wanted)].filter((id) => !kept.includes(id));
     for (const id of add) {
-      if (!memberKind(model, id)) fail('not-found', `Prvek ${id} neexistuje`);
+      if (!isMemberId(model, id)) fail('not-found', `Prvek ${id} neexistuje`);
       const owner = model.groups[id] ? groupOf(model, id) : topGroupOf(model, id);
       if (owner && owner !== g.id) fail('invalid', 'Prvek je v jiné skupině');
       if (id === g.id) fail('invalid', 'Skupina nemůže být sama v sobě');

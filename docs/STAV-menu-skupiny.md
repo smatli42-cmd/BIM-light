@@ -129,3 +129,5 @@ Rozhodl Code (S2, podle Revitu – Assembly v Group):
 6. Rozpuštění sestavy ve skupině nechá kusy ve skupině; rozpuštění skupiny nechá sestavu celou.
 7. Jediná sestava + Ctrl+G = skupina se sestavou (sestava se sama se sebou neslučuje).
 8. Skupina v sestavě se odmítne (Revit: Assembly nesmí obsahovat Group).
+9. Upravit skupinu: kus sestavy se přidá i odebere celou sestavou (jako klik na kus vybere celou sestavu); volná
+   skříňka přidaná v editoru do sestavy ve skupině přibude do skupiny a propíše se do propojených kopií.

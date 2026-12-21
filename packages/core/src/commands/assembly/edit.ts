@@ -3,6 +3,7 @@
 import { withMemberMarks } from '../../furniture-assembly/follow.ts';
 import type { FurnitureAssembly } from '../../furniture-assembly/types.ts';
 import { nextFurnitureMark } from '../../furniture/marks.ts';
+import { groupOf } from '../../group/members.ts';
 import { absorbInGroup, commonGroup, mergeInto, unitsOf } from './merge.ts';
 import { keepInGroup } from '../../group/assembly-slot.ts';
 import type { Id } from '../../ids/index.ts';
@@ -80,7 +81,8 @@ export const assemblyAddMember = defineCommand<{ assemblyId: Id; memberIds: Id[]
   run(model, p) {
     const a = assemblyOf(model, p.assemblyId);
     const { ids } = checkedMembers(model, p.memberIds, a.storeyId);
-    const parent = commonGroup(model, [a.id, ...ids]);
+    // Volný kus (mimo skupiny) přibude do skupiny sestavy; kus z jiné skupiny se odmítne (kontrola S2).
+    const parent = commonGroup(model, [a.id, ...ids.filter((id) => groupOf(model, id))]);
     const m = putAssembly(model, { ...a, memberIds: [...a.memberIds, ...ids] });
     return { model: absorbInGroup(withMemberMarks(m), parent, a.id, ids) };
   },

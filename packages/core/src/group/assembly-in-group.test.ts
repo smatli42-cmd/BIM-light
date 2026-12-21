@@ -143,4 +143,30 @@ describe(`${N} S2: sestava ve skupině`, () => {
     expect(c.ai.call<unknown[]>('group.list')).toHaveLength(0);
     expect(asm().map((x) => x.id)).toEqual([a]);
   });
+
+  it(`${N} kontrola S2: Upravit skupinu – kus sestavy přidá / odebere celou sestavu, žádný kus dvakrát`, () => {
+    const { c, cab, wall, assembly, groups } = scene();
+    const pieces = [cab(0), cab(600)];
+    const a = assembly(pieces, 'Linka');
+    const b = assembly([cab(1200), cab(1800)], 'Linka 2');
+    const w = wall();
+    const [g] = c.ai.call<string[]>('group.create', { memberIds: [w, a] });
+    c.ai.call('group.setMembers', { groupId: g, add: [must(pieces[1])] });
+    expect(groups()[0]?.memberIds).toEqual([w, a]);
+    c.ai.call('group.setMembers', { groupId: g, add: [b] });
+    expect(groups()[0]?.memberIds).toEqual([w, a, b]);
+    c.ai.call('group.setMembers', { groupId: g, remove: [must(pieces[0])] });
+    expect(groups()[0]?.memberIds).toEqual([w, b]);
+    expect(c.ai.call('model.integrity')).toMatchObject({ errors: 0 });
+  });
+
+  it(`${N} 3.5: kus přidaný do sestavy v jedné propojené kopii se objeví i v druhé`, () => {
+    const { c, cab, wall, assembly, asm } = scene();
+    const a = assembly([cab(0), cab(600)], 'Linka');
+    const [g] = c.ai.call<string[]>('group.create', { memberIds: [wall(), a], name: 'Kuchyň' });
+    c.ai.call('group.copy', { groupId: g, vector: { x: 0, y: 4000 }, count: 1, linked: true });
+    c.ai.call('assembly.addMember', { assemblyId: a, memberIds: [cab(1200)] });
+    expect(asm().map((x) => x.memberIds.length)).toEqual([3, 3]);
+    expect(c.ai.call('model.integrity')).toMatchObject({ errors: 0 });
+  });
 });

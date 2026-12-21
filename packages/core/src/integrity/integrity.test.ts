@@ -97,6 +97,17 @@ describe('revize 41-1: kontrola celistvosti modelu', () => {
     expect(twice.map((i) => i.kind)).toContain('duplicate-member');
   });
 
+  it('navrh-skupina-sestava S2 (kontrola): kus sestavy ve skupině nesmí být zároveň přímým členem', () => {
+    const m = buildSample(findSample('sestava-ve-skupine')!, sequentialIds());
+    expect(checkIntegrity(m)).toEqual([]);
+    const g = first(m.groups, (x) => x.memberIds.some((id) => m.furnitureAssemblies[id]));
+    const a = m.furnitureAssemblies[g.memberIds.find((id) => m.furnitureAssemblies[id]) ?? ''];
+    const piece = a?.memberIds[0] ?? '';
+    const twice = { ...g, memberIds: [...g.memberIds, piece] };
+    const issues = checkIntegrity({ ...m, groups: { ...m.groups, [g.id]: twice } });
+    expect(issues.map((i) => i.kind)).toContain('duplicate-member');
+  });
+
   it('revize 41-1: stejné id ve dvou částech modelu a klíč odlišný od id', () => {
     const wall = first(house.elements, (e) => e.category === 'wall');
     const room = first(house.rooms);

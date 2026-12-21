@@ -2,7 +2,7 @@
 import type { CoveringZone } from '../covering/types.ts';
 import { dividerError, partError } from '../division/data.ts';
 import type { SurfaceDivision } from '../division/types.ts';
-import { isMemberId, memberKind } from '../group/members.ts';
+import { groupedAssemblyOf, isMemberId, memberKind } from '../group/members.ts';
 import type { Id } from '../ids/index.ts';
 import type { Room } from '../room/types.ts';
 import type { Cabinet } from '../cabinet/types.ts';
@@ -105,6 +105,13 @@ function checkGroups(r: Report): void {
           id: other,
         });
       owner.set(id, g.id);
+      // Kus sestavy, která je ve skupině, už ve skupině je – přímo podruhé ne (S2).
+      const unit = r.model.furnitureAssemblies?.[id] ? null : groupedAssemblyOf(r.model, id);
+      if (unit)
+        r.add('duplicate-member', o, `memberIds[${i}]`, `${who(o)}: prvek ${id} je už v sestavě ${unit}`, {
+          part: 'furnitureAssemblies',
+          id: unit,
+        });
     });
     g.excluded?.forEach((id, i) => {
       if (memberKind(r.model, id) === null) missing(`excluded[${i}]`, id);
