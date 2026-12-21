@@ -6,6 +6,7 @@ import type { Session } from '../session/session.ts';
 import { HoverCard } from './HoverCard.tsx';
 import { useKeepInside } from './keep-inside.ts';
 import { PetPalette } from './PetPalette.tsx';
+import { JunctionMarks } from './worktop/JunctionMarks.tsx';
 import { SegmentMenu } from './SegmentMenu.tsx';
 import { DimActions } from './DimActions.tsx';
 import { ownWindow } from '../interaction/tools/draft-edit/dim-surfaces.ts';
@@ -115,6 +116,7 @@ export function CanvasOverlays({ session, surface }: { session: Session; surface
       <Tracker s={s} />
       <SegmentMenu s={s} />
       <PetPalette s={s} />
+      {surface?.startsWith('storey:') && !is3DFocused(s) && <JunctionMarks s={s} />}
       <HoverCard s={s} />
       {surface && <DimActions s={s} surface={surface} />}
       <Menu s={s} />

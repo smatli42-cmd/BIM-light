@@ -6,9 +6,12 @@ import { selectionHeading } from '../infobox/selection-panels.tsx';
 import { r5Panel } from '../infopanel/r5-panel.tsx';
 import { useSession } from '../use-session.ts';
 import { toolLabel } from './tool-defs.ts';
+import { editHeading } from '../group-edit/MemberList.tsx';
 
 /** Nadpis: nástroj, nebo vybrané prvky podle tabulky druhů (selection-panels.tsx, revize 59-3). */
 function heading(s: Session): { title: string; sub: string } {
+  const edit = editHeading(s);
+  if (edit) return edit;
   const sel = selectionHeading(s);
   if ((!sel && s.tool.id !== 'select') || isCreateTool(s.tool.id))
     return { title: toolLabel(s), sub: 'Výchozí nastavení nových prvků' };

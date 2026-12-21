@@ -7,6 +7,8 @@ import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { Section } from './Section.tsx';
 import { GroupInstance } from './GroupInstance.tsx';
+import { flag } from '../../flags.ts';
+import { MemberList } from '../group-edit/MemberList.tsx';
 
 function CopyFields({ s, groupId }: { s: Session; groupId: Id }) {
   const ui = groupUi(s);
@@ -83,6 +85,7 @@ function OneGroup({ s, groupId }: { s: Session; groupId: Id }) {
           </button>
         )}
       </div>
+      {flag('menu-skupiny') && <MemberList s={s} groupId={groupId} />}
       <GroupInstance s={s} groupId={groupId} />
       <CopyFields s={s} groupId={groupId} />
     </>

@@ -4,6 +4,7 @@
 // v bublině) a souřadnice. Lišta se nezalamuje; přetečení řídí overflow.ts.
 import type { Cabinet } from '@bim-light/core';
 import { useRef, useState } from 'preact/hooks';
+import { groupHint } from '../../session/group-inner.ts';
 import type { Session } from '../../session/session.ts';
 import { LayerGroup, SnapGroup, ZoomGroup } from '../bottom/groups.tsx';
 import { TraceGroup } from '../bottom/trace.tsx';
@@ -67,7 +68,9 @@ function Status({ s }: { s: Session }) {
   // Kandidát Tabu (pravidla-interakce: Výběr – Tab) má přednost před nápovědou nástroje; nad oknem výkresu
   // obkladu jeho nápověda (počátek spárořezu, zóny).
   const asm = editedAssembly(s);
-  const hint = asm ? assemblyHint(s, asm) : (s.elevationEdit.status ?? cycleStatus(s) ?? s.tool.hint());
+  const hint = asm
+    ? assemblyHint(s, asm)
+    : (s.elevationEdit.status ?? cycleStatus(s) ?? groupHint(s) ?? s.tool.hint());
   return (
     <>
       <span class="hint" data-testid="hint" data-flex title={hint}>

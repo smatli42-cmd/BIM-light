@@ -7,7 +7,9 @@ import {
   workingViewOf,
   type Drawing,
   type Model,
+  type TraceLook,
 } from '@bim-light/core';
+import { flag } from '../flags.ts';
 import type { Session } from '../session/session.ts';
 import { TRACE_LOOK } from '../session/screen.ts';
 import { drawDrawing, type RenderContext } from './primitives.ts';
@@ -15,9 +17,21 @@ import { drawWallOutlines } from './overlay.ts';
 import { viewDrawing } from './drawings.ts';
 import { editedIds } from '../session/groups.ts';
 
-/** Režim Upravit skupinu: prvky mimo skupinu ztlumené (Revit Edit Group). */
+/** Šedé okolí při úpravě skupiny (maketa menu skupiny A): pero a výplně z theme.css, jako trasování. */
+function editLook(): TraceLook {
+  const css = typeof document === 'undefined' ? null : getComputedStyle(document.documentElement);
+  const v = (n: string, d: string) => css?.getPropertyValue(n).trim() || d;
+  return { line: v('--edit-rest-pen', '#b4bac4'), fill: v('--edit-rest-fill', '#e9ebee') };
+}
+
+/** Režim Upravit skupinu: prvky mimo skupinu ztlumené (Revit Edit Group), s přepínačem plně šedé. */
 export function drawEdited(r: RenderContext, d: Drawing, ids: ReadonlySet<string>) {
   const own = (p: Drawing['primitives'][number]) => !!p.source.elementId && ids.has(p.source.elementId);
+  if (flag('menu-skupiny')) {
+    const rest = { ...d, primitives: d.primitives.filter((p) => !own(p)) };
+    drawDrawing(r, traceDrawing(rest, editLook()));
+    return drawDrawing(r, { ...d, primitives: d.primitives.filter(own) });
+  }
   r.ctx.save();
   r.ctx.globalAlpha = 0.25;
   drawDrawing(r, { ...d, primitives: d.primitives.filter((p) => !own(p)) });

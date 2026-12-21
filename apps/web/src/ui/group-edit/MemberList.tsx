@@ -1,0 +1,89 @@
+// Seznam Prvky skupiny v info boxu (maketa menu skupiny A1): řádek = ikona druhu, popisek, údaj, šipka.
+// Klik vybere prvek sám (jako Tab+klik). Mimo režim úprav 4 řádky + „další N“, v režimu celý seznam.
+import { memberRows, type Id } from '@bim-light/core';
+import { useState } from 'preact/hooks';
+import { flag } from '../../flags.ts';
+import { groupUi, selectIds } from '../../session/groups.ts';
+import type { Session } from '../../session/session.ts';
+import { Glyph } from './glyphs.tsx';
+import { backToGroup, groupName, innerGroup } from '../../session/group-inner.ts';
+
+const SHORT = 4;
+
+export function MemberList({ s, groupId }: { s: Session; groupId: Id }) {
+  const [all, setAll] = useState(false);
+  const rows = memberRows(s.model, groupId);
+  const full = all || !!groupUi(s).edit;
+  const shown = full ? rows : rows.slice(0, SHORT);
+  return (
+    <div class="mlist" data-testid="group-members">
+      <p class="mr-head">
+        <b>Prvky skupiny</b> <small>{rows.length} prvků</small>
+      </p>
+      {shown.map((r) => (
+        <button
+          key={r.id}
+          type="button"
+          class="mr"
+          data-testid="group-member"
+          onClick={() => {
+            selectIds(s, [r.id]);
+            s.changed();
+          }}
+        >
+          <i class={`mr-ic mr-${r.kind}`} />
+          <b>{r.label}</b>
+          <small>{r.detail}</small>
+          <Glyph name="chevron" size={12} />
+        </button>
+      ))}
+      {!full && rows.length > SHORT && (
+        <button
+          type="button"
+          class="mr mr-more"
+          data-testid="group-members-more"
+          onClick={() => setAll(true)}
+        >
+          <span />
+          <b>další {rows.length - SHORT}</b>
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Řádek „‹ Skupina <název>“ nad vlastnostmi prvku vybraného uvnitř skupiny. */
+export function BackToGroup({ s }: { s: Session }) {
+  const g = innerGroup(s);
+  if (!g) return null;
+  return (
+    <button type="button" class="cr-back" data-testid="group-back" onClick={() => backToGroup(s)}>
+      <Glyph name="back" size={16} />
+      Skupina {groupName(s, g)}
+    </button>
+  );
+}
+
+/** Info box v režimu úprav bez výběru: hlavička, celý seznam a nápověda (maketa A1, Rozhodl Fable). */
+export function EditModeInfo({ s }: { s: Session }) {
+  const e = groupUi(s).edit;
+  if (!e) return null;
+  return (
+    <div data-testid="group-edit-info">
+      <div class="so">
+        <MemberList s={s} groupId={e.groupId} />
+        <p class="mr-hint">Šedé prvky ve výkresu do skupiny nepatří. Vyber je a dej Přidat.</p>
+      </div>
+    </div>
+  );
+}
+
+/** Nadpis info boxu v režimu úprav bez výběru: název skupiny a „úprava skupiny · N prvků“. */
+export function editHeading(s: Session): { title: string; sub: string } | null {
+  const e = groupUi(s).edit;
+  if (!e || !flag('menu-skupiny') || !s.selection.empty || s.tool.id !== 'select') return null;
+  return {
+    title: groupName(s, e.groupId),
+    sub: `úprava skupiny · ${memberRows(s.model, e.groupId).length} prvků`,
+  };
+}

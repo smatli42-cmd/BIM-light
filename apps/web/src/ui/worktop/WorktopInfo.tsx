@@ -8,6 +8,8 @@ import { Section } from '../infobox/Section.tsx';
 import { MaterialPicker } from '../materials/MaterialPicker.tsx';
 import { Num } from '../stair/StairFields.tsx';
 import { WorktopJunctions } from './WorktopJunctions.tsx';
+import { WorktopMenu } from './WorktopMenu.tsx';
+import { flag } from '../../flags.ts';
 
 const SIDES = [
   ['front', 'Přesah vpředu'],
@@ -88,9 +90,13 @@ function WorktopFields({ s, w }: { s: Session; w: Worktop }) {
 export function SelectedWorktopsInfo({ s, worktops }: { s: Session; worktops: readonly Worktop[] }) {
   return (
     <>
-      {worktops.map((w) => (
-        <WorktopFields key={w.id} s={s} w={w} />
-      ))}
+      {worktops.map((w) =>
+        flag('menu-skupiny') ? (
+          <WorktopMenu key={w.id} s={s} w={w} />
+        ) : (
+          <WorktopFields key={w.id} s={s} w={w} />
+        ),
+      )}
     </>
   );
 }

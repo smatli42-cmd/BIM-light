@@ -29,6 +29,8 @@ import { NewLevelDimInfo } from './LevelDimInfo.tsx';
 import { NewCompositionTagInfo } from './CompositionTagInfo.tsx';
 import { TempSection } from './TempSection.tsx';
 import { SelectedGroupsInfo } from './GroupInfo.tsx';
+import { BackToGroup, EditModeInfo } from '../group-edit/MemberList.tsx';
+import { groupUi } from '../../session/groups.ts';
 import { SELECTION_PANELS } from './selection-panels.tsx';
 import { NewDraftInfo } from './DraftInfo.tsx';
 import { SelectedFurnitureLabels } from '../furniture/FurnitureLabels.tsx';
@@ -40,6 +42,7 @@ const COMMANDS: readonly ToolId[] = ['move', 'copy', 'rotate', 'mirror', 'array'
 function Selection({ s }: { s: Session }) {
   return (
     <>
+      <BackToGroup s={s} />
       <SelectedGroupsInfo s={s} />
       {/* Seznam je pevný (pořadí řádků tabulky), klíčem je proto pořadí. */}
       {SELECTION_PANELS.map((Panel, i) => (
@@ -84,6 +87,7 @@ export function InfoContent({ s }: { s: Session }) {
   // Kreslicí nástroj ukáže svoje nastavení i při výběru (hlášení uživatele 2026-11-28: po Střeše klik na
   // Trám ukazoval dál vybranou střechu, takže to vypadalo, že nástroj zůstal Střecha).
   if (any && !isCreateTool(id)) return <Selection s={s} />;
+  if (flag('menu-skupiny') && groupUi(s).edit && id === 'select') return <EditModeInfo s={s} />;
   if (WALL_TOOLS.includes(id)) return <NewWallInfo s={s} />;
   if (id === 'slab') return <NewSlabInfo s={s} />;
   if (id === 'roof') return <NewRoofInfo s={s} />;

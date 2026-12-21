@@ -24,6 +24,10 @@ import { Toolbar3D, type CameraUi } from './Toolbar3D.tsx';
 import { useHover3D } from './use-hover-3d.ts';
 import { AppearanceDrop } from './use-appearance-drop.tsx';
 import { cssVar, useViewer } from './use-viewer.ts';
+import { flag } from '../flags.ts';
+
+/** Šedá okolí při úpravě skupiny (maketa menu skupiny A); bez přepínače průsvitné jako dosud. */
+const editGrey = () => (flag('menu-skupiny') ? cssVar('--edit-rest') || '#dcdfe4' : undefined);
 import type { Viewer } from './viewer.ts';
 import { TempFrame } from '../ui/TempFrame.tsx';
 import { editedSolids, revealSolids, unhiddenView } from './reveal.ts';
@@ -166,7 +170,7 @@ function useScene(s: Session) {
   const openCab = view3d(s).openCabinets;
   const raw = useMemo(() => {
     const storeys = v.storeyIds ? new Set(v.storeyIds) : null;
-    if (!reveal) return editedSolids(modelSolids(s.model, v, null, storeys, openCab), editedIds(s));
+    if (!reveal) return editedSolids(modelSolids(s.model, v, null, storeys, openCab), editedIds(s), editGrey());
     // Zobrazit skryté prvky: tělesa i se skrytými, skryté červeně, ostatní bledě (reveal.ts).
     const all = modelSolids(s.model, unhiddenView(v), null, storeys, openCab);
     const colors = { hidden: cssVar('--reveal') || '#d62828', ghost: cssVar('--reveal-ghost') || '#b4b4b4' };

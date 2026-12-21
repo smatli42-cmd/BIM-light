@@ -33,4 +33,6 @@ desku, posun, kopie a smazání skupiny ji vezmou s sebou.
 Výřez ve vodorovném dílci skříně (strop, dno, police) se v půdorysu kreslí jako otvor v dílci – obrys výřezu
 perem dílce. Výřez u hrany je zářez v obrysu dílce. Platí v projektu i v editoru skříně.
 
+Menu desky se sekcemi a značky spojů ve výkresu (zkušebně): [Úprava skupiny a menu desky](napoveda:menu-skupiny).
+
 AI: `worktop.setJunction`, dotaz `worktop.list` (`junctions`, `junctionEnds`), `group.create`.

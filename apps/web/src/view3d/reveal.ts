@@ -29,10 +29,15 @@ export function revealSolids(model: Model, v: View3d, solids: readonly Solid[], 
   );
 }
 
-/** Režim Upravit skupinu (skupiny-rozbor 10): tělesa mimo upravovanou skupinu průsvitná. */
-export function editedSolids(solids: readonly Solid[], ids: ReadonlySet<string> | null): Solid[] {
+/**
+ * Režim Upravit skupinu (skupiny-rozbor 10): tělesa mimo upravovanou skupinu průsvitná; s `grey` (maketa menu
+ * skupiny A, ?flags=menu-skupiny) plná jednou šedou bez materiálu – povrchy ani šrafy na ně nepadnou.
+ */
+export function editedSolids(solids: readonly Solid[], ids: ReadonlySet<string> | null, grey?: string): Solid[] {
   if (!ids) return [...solids];
-  return solids.map((x) => (ids.has(x.elementId) ? x : { ...x, opacity: GHOST_OPACITY }));
+  const rest = (x: Solid): Solid =>
+    grey ? { ...x, color: grey, opacity: 1, materialId: null } : { ...x, opacity: GHOST_OPACITY };
+  return solids.map((x) => (ids.has(x.elementId) ? x : rest(x)));
 }
 
 /** Zapne / vypne režim Zobrazit skryté prvky (druhý klik na žárovku). */

@@ -2,6 +2,9 @@
 // přes celé okno, revize rozhraní R2); nebo řez / pohled (fasáda) otevřený do okna (section-windows.ts). Oken může být víc vedle sebe; aktivní má modrý rámeček (UI4).
 import { DrawingCanvas } from '../../canvas/DrawingCanvas.tsx';
 import type { Controller } from '../../interaction/controller.ts';
+import { flag } from '../../flags.ts';
+import { groupName } from '../../session/group-inner.ts';
+import { groupUi } from '../../session/groups.ts';
 import type { Session } from '../../session/session.ts';
 import { CanvasOverlays } from '../Overlays.tsx';
 import { is3DFocused } from '../../view3d/state.ts';
@@ -54,10 +57,18 @@ function PlanWindow(p: { s: Session; controller: Controller; index: number; cls:
   const { s, controller, index, cls } = p;
   const active = index === s.active;
   const v = s.model.views[s.windows[index]?.viewId ?? ''] ?? s.view;
+  const editing = flag('menu-skupiny') ? groupUi(s).edit?.groupId : undefined;
   return (
     <section class={cls} data-testid={active ? 'window' : 'window-passive'}>
-      <main class="workspace">
-        <span class="view-label">{storeyLabel(s, v.storeyId)}</span>
+      <main class={editing ? 'workspace group-editing' : 'workspace'}>
+        <span class="view-label">
+          {storeyLabel(s, v.storeyId)}
+          {editing && (
+            <span class="vlm" data-testid="group-edit-label">
+              Úprava skupiny: {groupName(s, editing)}
+            </span>
+          )}
+        </span>
         <DrawingCanvas session={s} controller={controller} index={index} />
         <TempFrame s={s} viewId={v.id} temp={v.temporary} />
         <SkippedNotice s={s} target="view" id={v.id} />

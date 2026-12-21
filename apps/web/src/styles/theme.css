@@ -68,6 +68,10 @@
   --layer-hidden: #a3abb8;
   --reveal: #d62828;
   --reveal-ghost: #b4b4b4;
+  /* Okolí při úpravě skupiny (maketa menu skupiny A): plochy 3D, výplně a pero 2D. */
+  --edit-rest: #dcdfe4;
+  --edit-rest-fill: #e9ebee;
+  --edit-rest-pen: #b4bac4;
   --ui-scale: 1;
   --ui-k: calc(1.2 * var(--ui-scale));
   color-scheme: light;
@@ -78,6 +82,9 @@
 }
 
 :root[data-theme='dark'] {
+  --edit-rest: #333945;
+  --edit-rest-fill: #3b414c;
+  --edit-rest-pen: #555d6c;
   --bg: #0b0e13;
   --surface: #161a21;
   --surface-2: #1d222b;

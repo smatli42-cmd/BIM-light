@@ -4,6 +4,7 @@ import { useState } from 'preact/hooks';
 import { confirmGroup, editMembers, finishEdit, groupUi } from '../session/groups.ts';
 import type { Session } from '../session/session.ts';
 import { IconButton } from './icons/Icon.tsx';
+import { flag } from '../flags.ts';
 import '../styles/groups.css';
 
 function NameDialog({ s, initial }: { s: Session; initial: string }) {
@@ -79,7 +80,7 @@ export function GroupDialogs({ s }: { s: Session }) {
   return (
     <>
       {d && <NameDialog key={d.ids.join()} s={s} initial={d.name} />}
-      <EditBar s={s} />
+      {!flag('menu-skupiny') && <EditBar s={s} />}
     </>
   );
 }
