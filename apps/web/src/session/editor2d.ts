@@ -6,6 +6,7 @@ import {
   pathBlockOwner,
   bentBlockOwner,
   profileOfBlock,
+  symbolBlockOwner,
   type HistoryMark,
   type Id,
 } from '@bim-light/core';
@@ -73,7 +74,7 @@ export function closeEditor2D(s: Session, ok: boolean, profile: ProfileClose = '
   return true;
 }
 
-/** Příkaz, kterým Hotovo uloží tvar z kresby: profil (ED5), obrys dílce, dráha lišty (A3b) a ohýbané desky (A3d); null = jen kresba. */
+/** Příkaz, kterým Hotovo uloží tvar z kresby: profil (ED5), obrys dílce, dráha lišty (A3b), ohýbané desky (A3d) a značka typu předmětu (Z3); null = jen kresba. */
 function applyOf(s: Session, blockId: Id): [string, Record<string, unknown>] | null {
   const p = profileOfBlock(s.model, blockId);
   if (p) return ['profile.apply', { profileId: p.id }];
@@ -83,7 +84,10 @@ function applyOf(s: Session, blockId: Id): [string, Record<string, unknown>] | n
   if (w) return ['cabinet.applyProfilePath', { cabinetId: w.cabinet.id, partId: w.part.id }];
   // Dráha ohýbané desky (A3d).
   const b = bentBlockOwner(s.model, blockId);
-  return b ? ['cabinet.applyBentPath', { cabinetId: b.cabinet.id, id: b.board.id }] : null;
+  if (b) return ['cabinet.applyBentPath', { cabinetId: b.cabinet.id, id: b.board.id }];
+  // Značka typu předmětu (Z3).
+  const k = symbolBlockOwner(s.model, blockId);
+  return k ? ['itemType.applySymbol', { ...k }] : null;
 }
 
 /** Nový symbol z Knihovny 2D a rovnou otevřít (příklad 1); vrátí id bloku. */

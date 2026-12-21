@@ -14,7 +14,6 @@ import { TypeEditorDialog } from './type-editor/TypeEditorDialog.tsx';
 import { useSession } from './use-session.ts';
 import { WindowEditor } from './window-editor/WindowEditor.tsx';
 import { Organizer } from './sheet/Organizer.tsx';
-import { ItemSymbolEditor } from './item/ItemSymbolEditor.tsx';
 import { LibraryDialog } from './library/LibraryDialog.tsx';
 
 export function FloatingDialogs({ s }: { s: Session }) {
@@ -55,7 +54,6 @@ export function FloatingDialogs({ s }: { s: Session }) {
         <Organizer s={s} />
       </Guard>
       <Guard name="Značka předmětu" floating>
-        <ItemSymbolEditor s={s} />
       </Guard>
     </>
   );

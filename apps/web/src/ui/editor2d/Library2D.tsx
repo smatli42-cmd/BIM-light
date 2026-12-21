@@ -8,9 +8,12 @@ import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { ProfileLibrary } from './ProfileLibrary.tsx';
 
+/** Pracovní kresby (profil, obrys dílce, dráha lišty, značka typu předmětu) se v knihovně nevypisují. */
+const WORK_PURPOSES = new Set(['profile', 'boardOutline', 'profilePath', 'itemSymbol']);
+
 function Symbols({ s }: { s: Session }) {
   const blocks = Object.values(s.model.blocks ?? {})
-    .filter((b) => b.purpose !== 'profile' && b.purpose !== 'boardOutline' && b.purpose !== 'profilePath')
+    .filter((b) => !WORK_PURPOSES.has(b.purpose))
     .sort((a, b) => a.name.localeCompare(b.name, 'cs'));
   const count = (id: string) =>
     Object.values(s.model.drafts).filter((d) => d.owner.kind === 'block' && d.owner.blockId === id).length;

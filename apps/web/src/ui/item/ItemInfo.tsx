@@ -6,7 +6,7 @@ import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num, Seg } from '../stair/StairFields.tsx';
 import { Txt } from '../cabinet/fields.tsx';
-import { openSymbolEditor } from './symbol-editor-state.ts';
+import { ItemSymbolInfo } from './ItemSymbolInfo.tsx';
 import { FurnitureFacts } from '../furniture/FurnitureFacts.tsx';
 import { ApplianceFactsSection, ApplianceTypeSection } from './ApplianceInfo.tsx';
 import { MountSection } from './MountInfo.tsx';
@@ -84,13 +84,7 @@ function TypeSection(props: { s: Session; type: ItemType; itemId: string; update
       <Txt label="Označení" testid="item-type-mark" value={type.mark} on={(v) => setType({ mark: v })} />
       <Txt label="Název" testid="item-type-name" value={type.name} on={(v) => setType({ name: v })} />
       <ItemFunctionFields s={s} type={type} />
-      <button
-        data-testid="item-symbol-edit"
-        title="Půdorysná značka typu (čáry, oblouky, výplně) pro každou podrobnost – platí pro všechny kusy typu"
-        onClick={() => openSymbolEditor(s, type.id)}
-      >
-        {`Upravit značku…${type.planSymbols ? ' (vlastní)' : ''}`}
-      </button>
+      <ItemSymbolInfo s={s} type={type} />
       <button
         data-testid="item-type-duplicate"
         title="Kopie typu s dalším označením; kus ji hned dostane – pak ji přejmenuj a uprav"

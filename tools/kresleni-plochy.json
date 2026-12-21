@@ -22,7 +22,6 @@
     "apps/web/src/ui/sheet/": "etapa RK1 – výkres a editor razítka (převádí session V3)",
     "apps/web/src/ui/section/SectionCanvas.tsx": "etapa RK3 – okno řezu a pohledu",
     "apps/web/src/ui/room-elevation/RoomElevationCanvas.tsx": "etapa RK4 – výkres obkladu",
-    "apps/web/src/ui/item/SymbolCanvas.tsx": "etapa RK5 – editor značky předmětu",
     "apps/web/src/ui/window-editor/Dividers.tsx": "etapa RK6 – editor okna (tažení příček)"
   },
   "_sada-2d": "Hlídač celé sady 2D nástrojů (návrh Editor 2D -2, 4.6; ED1): každý hostitel 2D kresby (soubor s new DraftEngine) připojuje motor úprav (SurfaceEdit, v půdorysu DraftEditTool) a každá lišta ploch nabízí celý seznam DRAFT_EDIT_TOOLS. Výjimky jen se souhlasem uživatele.",

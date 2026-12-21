@@ -44,7 +44,7 @@ export const blockList = defineQuery<Record<string, never>, unknown>({
   label: 'Bloky 2D',
   description:
     'Vrátí bloky Editoru 2D (symboly, kresby profilů): id, název, účel, jednotky, bod vložení, počet položek ' +
-    'kresby, obálku kresby (mm bloku) a u profilu profileId (profile.list). Zápis: block.create / fromSelection / update / duplicate / delete, draft.create › blockId.',
+    'kresby, obálku kresby (mm bloku) a u profilu profileId (profile.list), u značky typu předmětu itemSymbol {typeId, detail} (itemType.editSymbol). Zápis: block.create / fromSelection / update / duplicate / delete, draft.create › blockId.',
   group: 'Editor 2D',
   params: S.object({}, []),
   run: (m) => ({
@@ -62,6 +62,7 @@ export const blockList = defineQuery<Record<string, never>, unknown>({
       items: paperDrafts(m, 'block', b.id).length,
       bounds: blockBounds(m, b),
       ...(b.purpose === 'profile' && { profileId: profileOfBlock(m, b.id)?.id }),
+      ...(b.itemSymbol && { itemSymbol: b.itemSymbol }),
     })),
   }),
 });

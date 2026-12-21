@@ -79,8 +79,8 @@ function rename(s: Session, b: Block2D, name: string) {
 export function BlockPanel(p: { s: Session; b: Block2D }) {
   const { s, b } = p;
   const profile = b.purpose === 'profile';
-  // Obrys dílce a dráha lišty (A3b): pracovní kresba dílce skříně – bez názvu, účelu, jednotek a bodu vložení.
-  const outline = b.purpose === 'boardOutline' || b.purpose === 'profilePath';
+  // Obrys dílce, dráha lišty (A3b) a značka typu předmětu (Z3): pracovní kresba skříně – bez názvu, účelu, jednotek a bodu vložení.
+  const outline = b.purpose === 'boardOutline' || b.purpose === 'profilePath' || b.purpose === 'itemSymbol';
   const items = Object.values(s.model.drafts).filter(
     (d) => d.owner.kind === 'block' && d.owner.blockId === b.id,
   ).length;

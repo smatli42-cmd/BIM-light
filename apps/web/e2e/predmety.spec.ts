@@ -45,7 +45,7 @@ test('STAV-predmety P1 8, P2 5: ukázka predmety se načte s 11 předměty', asy
   await expect.poll(async () => (await list(page)).items.length).toBe(11);
 });
 
-test('STAV-predmety P2 4: editor značky – obdélník klikem přidá tvar, Ctrl+Z vrátí, Obnovit generovanou', async ({
+test('navrh-znacky-2d 13 Z3: značka typu v Editoru 2D – čára přidá tvar, Hotovo uloží, Obnovit generovanou', async ({
   page,
 }) => {
   await openFlag(page);
@@ -57,7 +57,6 @@ test('STAV-predmety P2 4: editor značky – obdélník klikem přidá tvar, Ctr
   await page.keyboard.press('Escape');
   await page.getByTestId('tool-select').click();
   await clickAt(page, 0, -260);
-  await page.getByTestId('item-symbol-edit').click();
   const symbol = () =>
     page.evaluate(() => {
       const typeId = (window.__bim!.query('item.list', {}) as Listing).types[0]!.id;
@@ -67,28 +66,22 @@ test('STAV-predmety P2 4: editor značky – obdélník klikem přidá tvar, Ctr
       };
     });
   const generated = (await symbol()).shapes.length;
-  // P3 1: podklad = průmět 3D geometrie typu (židle: sedák, opěradlo, nohy), neukládá se.
-  expect(await page.getByTestId('item-symbol-underlay').locator('path').count()).toBeGreaterThan(2);
-  await page.getByTestId('item-symbol-tool-rect').click();
-  const box = (await page.getByTestId('item-symbol-canvas').boundingBox())!;
-  await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.4);
-  await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.6);
+  await page.getByTestId('item-symbol-edit').click();
+  await expect(page.getByTestId('editor2d')).toBeVisible();
+  await page.evaluate(() => {
+    const bim = window.__bim!;
+    const blocks = bim.query('block.list', {}) as { blocks: { id: string; purpose: string }[] };
+    const blockId = blocks.blocks.find((b) => b.purpose === 'itemSymbol')!.id;
+    bim.run('draft.create', { blockId, shape: { kind: 'line', a: { x: 0, y: 0 }, b: { x: 450, y: 520 } } });
+  });
+  await page.getByTestId('editor2d-done').click();
+  await expect(page.getByTestId('editor2d')).toHaveCount(0);
   await expect.poll(async () => (await symbol()).shapes.length).toBe(generated + 1);
   expect((await symbol()).custom).toBe(true);
-  await page.keyboard.press('Control+z');
-  await expect.poll(async () => (await symbol()).custom).toBe(false);
-  await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.4);
-  await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.6);
-  await expect.poll(async () => (await symbol()).custom).toBe(true);
+  // Hotovo zruší výběr (jako ostatní kresby v Editoru 2D) – předmět vybrat znovu.
+  await clickAt(page, 0, -260);
   await page.getByTestId('item-symbol-reset').click();
   await expect.poll(async () => (await symbol()).custom).toBe(false);
-  // Kontrola rozdílu: okno si po otevření vezme fokus – Escape hned zavře okno, ne výběr ve výkresu.
-  await page.getByTestId('item-symbol-close').click();
-  await page.getByTestId('item-symbol-edit').click();
-  await expect(page.getByTestId('item-symbol-editor')).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(page.getByTestId('item-symbol-editor')).toHaveCount(0);
-  await expect(page.getByTestId('item-info')).toBeVisible();
 });
 
 test('STAV-predmety P3 2, 3: mezerník otočí vkládaný i vybraný předmět o 90°, výška nad podlahou v info boxu', async ({

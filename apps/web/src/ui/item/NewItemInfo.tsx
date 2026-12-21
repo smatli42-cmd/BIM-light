@@ -1,5 +1,5 @@
 // Nástroj Předmět v info boxu (volný nábytek P1, P2): šablona ze seznamu (židle, křeslo, pohovky, stoly, postel,
-// noční stolek, komoda, TV stolek), typ šablony v projektu (nebo nový) a natočení čela. Rozměry kusu se mění po vložení u kusu (item.update).
+// noční stolek, komoda, TV stolek; zařizovací předměty umyvadlo, WC, vana – skupiny Z3), typ šablony v projektu (nebo nový) a natočení čela. Rozměry kusu se mění po vložení u kusu (item.update).
 import { ITEM_TEMPLATES, sourceKey, templateOf, type Model } from '@bim-light/core';
 import { itemDefaults } from '../../session/item-defaults.ts';
 import type { Session } from '../../session/session.ts';
@@ -7,21 +7,37 @@ import { Section } from '../infobox/Section.tsx';
 import { Num } from '../stair/StairFields.tsx';
 import { TemplateShare } from './TemplateShare.tsx';
 
-/** Vestavěné šablony, pak vlastní šablony projektu (navrh-p2b-sablony PS2). */
-const templateItems = (m: Model) => [
-  ...ITEM_TEMPLATES.filter((t) => !templateOf(t).front).map((t) => [t, templateOf(t).name] as const),
-  ...Object.values(m.itemTemplates).map((t) => [t.id, `${t.name} (vlastní)`] as const),
-];
+type Group = readonly [string, readonly (readonly [string, string])[]];
+
+/** Skupina vestavěné šablony podle funkce (návrh Značky 2D kap. 13, Z3). */
+const groupOf = (f: string | undefined) =>
+  !f || f === 'furniture' ? 'Nábytek' : f === 'fixture' ? 'Zařizovací předměty' : 'Doplňky a spotřebiče';
+
+/** Vestavěné šablony ve skupinách Nábytek / Zařizovací předměty / Doplňky a spotřebiče, pak Vlastní (PS2). */
+const templateGroups = (m: Model): Group[] => {
+  const built = ITEM_TEMPLATES.filter((t) => !templateOf(t).front);
+  const names = ['Nábytek', 'Zařizovací předměty', 'Doplňky a spotřebiče'];
+  const groups: Group[] = names.map((g) => [
+    g,
+    built.filter((t) => groupOf(templateOf(t).function) === g).map((t) => [t, templateOf(t).name] as const),
+  ]);
+  const own = Object.values(m.itemTemplates).map((t) => [t.id, `${t.name} (vlastní)`] as const);
+  return [...groups, ['Vlastní', own] as const].filter(([, xs]) => xs.length);
+};
 
 function TemplatePick({ m, value, on }: { m: Model; value: string; on: (v: string) => void }) {
   return (
     <label>
       Šablona
       <select data-testid="item-new-template" value={value} onChange={(e) => on(e.currentTarget.value)}>
-        {templateItems(m).map(([id, name]) => (
-          <option key={id} value={id}>
-            {name}
-          </option>
+        {templateGroups(m).map(([g, xs]) => (
+          <optgroup key={g} label={g}>
+            {xs.map(([id, name]) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </optgroup>
         ))}
       </select>
     </label>
