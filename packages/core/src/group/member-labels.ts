@@ -55,7 +55,9 @@ export function assemblyRows(m: Model, assemblyId: Id): MemberRow[] {
   if (!a) return [];
   const own = new Set(a.memberIds);
   const shared = Object.values(m.cabinets ?? {}).filter((c) => c.shared?.assemblyId === a.id);
-  const tops = Object.values(m.worktops ?? {}).filter((w) => w.cabinetIds.every((c) => own.has(c)));
+  const tops = Object.values(m.worktops ?? {}).filter(
+    (w) => w.cabinetIds.length > 0 && w.cabinetIds.every((c) => own.has(c)),
+  );
   return [
     ...orderedMembers(m, a).map((c) => c.id),
     ...shared.map((c) => c.id),
