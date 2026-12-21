@@ -1,11 +1,53 @@
 // Info box nástroje Značka (maketa docs/maketa-znacky-2d.md kap. 2; Z2, ?flags=znacky-menu): vzorové tlačítko
 // s náhledem, názvem a velikostí (▾ otevře Knihovna › Značky 2D), Naposledy použité (4 náhledy, klik = zvolit)
-// a „Všechny značky…“.
+// a „Všechny značky…“. Pole Poměr, Natočení a Skupina (kap. 2) platí pro další vložené značky.
 import { symbolLibrary } from '@bim-light/core';
 import { libraryUi, openLibrary, setLibraryUi } from '../../session/library-state.ts';
 import type { Session } from '../../session/session.ts';
 import { SymbolPreview } from '../library/SymbolPreview.tsx';
+import { NumberInput } from '../NumberInput.tsx';
 import { Section } from './Section.tsx';
+
+/** Poměr, Natočení (°) a Skupina anotací pro další vkládané značky. */
+function PlaceFields({ s }: { s: Session }) {
+  const ui = libraryUi(s);
+  const layers = Object.values(s.model.display.layers).filter((l) => l.kind === 'annotation');
+  return (
+    <div class="fields">
+      <label>
+        Poměr
+        <NumberInput
+          testid="symbol-scale"
+          value={ui.symScale}
+          onSet={(v) => v > 0 && setLibraryUi(s, { symScale: v })}
+        />
+      </label>
+      <label>
+        Natočení (°)
+        <NumberInput
+          testid="symbol-angle"
+          value={ui.symAngle}
+          onSet={(v) => setLibraryUi(s, { symAngle: v % 360 })}
+        />
+      </label>
+      <label>
+        Skupina
+        <select
+          data-testid="symbol-layer"
+          value={ui.symLayer ?? ''}
+          onChange={(e) => setLibraryUi(s, { symLayer: e.currentTarget.value || null })}
+        >
+          <option value="">podle značky (štafáž / 2D kresba)</option>
+          {layers.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.name}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
+}
 
 const RECENT_SHOWN = 4;
 
@@ -32,6 +74,7 @@ export function NewSymbolInfo({ s }: { s: Session }) {
         </span>
         <span aria-hidden="true">▾</span>
       </button>
+      <PlaceFields s={s} />
       {recent.length > 0 && <p class="muted sym-recent-head">Naposledy použité</p>}
       <div class="sym-recent">
         {recent.map((x) => (

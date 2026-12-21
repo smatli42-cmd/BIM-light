@@ -45,11 +45,15 @@ export class SymbolTool implements Tool {
   private place(angleDeg: number) {
     const b = this.block();
     if (!b || !this.base) return;
+    const ui = libraryUi(this.s);
+    const layer = ui.symLayer && this.s.model.display.layers[ui.symLayer] ? ui.symLayer : null;
     const r = this.s.run('symbol.place', {
       storeyId: this.s.storeyId,
       blockId: b.id,
       at: this.base,
       angleDeg,
+      ...(ui.symScale !== 1 && { scale: ui.symScale }),
+      ...(layer && { annotationLayerId: layer }),
     });
     this.base = null;
     if (r.ok) rememberSymbol(this.s, b.id);
@@ -60,8 +64,11 @@ export class SymbolTool implements Tool {
     // Klik ve výkresu ruší nepuštěné tažení z okna Knihovna (puštěné mimo plátno).
     if (libraryUi(this.s).drop) setLibraryUi(this.s, { drop: false });
     if (!this.block()) return this.s.toast('Projekt nemá žádný symbol', 'bad');
+    // Natočení zadané v info boxu: jeden klik vloží (bez druhého kliku na úhel).
+    const fixed = libraryUi(this.s).symAngle;
     if (!this.base) this.base = p.world;
-    else this.place(this.angle(p.world));
+    else return this.place(this.angle(p.world));
+    if (fixed) this.place(fixed);
   }
 
   move(p: PointerInfo) {
@@ -73,7 +80,7 @@ export class SymbolTool implements Tool {
     if (!libraryUi(this.s).drop) return;
     setLibraryUi(this.s, { drop: false });
     this.base = p.world;
-    this.place(0);
+    this.place(libraryUi(this.s).symAngle);
   }
 
   key(k: KeyInfo): boolean {
@@ -86,7 +93,7 @@ export class SymbolTool implements Tool {
       return true;
     }
     if (k.key === 'Enter' && this.base) {
-      this.place(0);
+      this.place(libraryUi(this.s).symAngle);
       return true;
     }
     return false;
@@ -102,7 +109,7 @@ export class SymbolTool implements Tool {
     const b = this.block();
     const at = this.base ?? this.at;
     if (!b || !at) return {};
-    const angleDeg = this.base && this.at ? this.angle(this.at) : 0;
+    const angleDeg = this.base && this.at ? this.angle(this.at) : libraryUi(this.s).symAngle;
     const ghost = [...this.ghost(b, at, angleDeg)];
     return this.base && this.at ? { ghosts: ghost, lines: [[this.base, this.at]] } : { ghosts: ghost };
   }

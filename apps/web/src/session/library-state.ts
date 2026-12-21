@@ -25,6 +25,10 @@ export interface LibraryUi {
   readonly recent: readonly Id[];
   /** Značka přetažená z okna: další puštění tlačítka ve výkresu ji vloží. */
   readonly drop: boolean;
+  /** Info box nástroje Značka (maketa Značky 2D kap. 2): poměr, natočení (°), skupina anotací (null = výchozí). */
+  readonly symScale: number;
+  readonly symAngle: number;
+  readonly symLayer: Id | null;
 }
 
 const INITIAL: LibraryUi = {
@@ -38,6 +42,9 @@ const INITIAL: LibraryUi = {
   chosen: null,
   recent: [],
   drop: false,
+  symScale: 1,
+  symAngle: 0,
+  symLayer: null,
 };
 
 /** Kolik naposledy použitých značek si okno pamatuje. */
