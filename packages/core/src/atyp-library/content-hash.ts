@@ -75,7 +75,8 @@ export function withContentHash(m: Model, id: Id): Model {
   const hash = contentHash(m, id);
   if (hash === undefined) return m;
   const c = m.cabinets[id];
-  if (c?.library) return { ...m, cabinets: { ...m.cabinets, [id]: { ...c, library: { ...c.library, hash } } } };
+  if (c?.library)
+    return { ...m, cabinets: { ...m.cabinets, [id]: { ...c, library: { ...c.library, hash } } } };
   const a = m.furnitureAssemblies[id];
   if (!a?.library) return m;
   const next = { ...a, library: { ...a.library, hash } };

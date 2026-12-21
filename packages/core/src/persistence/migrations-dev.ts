@@ -92,4 +92,6 @@ export const DEV_STEPS: Migrations = {
   138: (data) => data,
   // 139 → 140 (bez převodu): S2 – člen skupiny (`Group.memberIds`) smí být id sestavy nábytku.
   139: (data) => data,
+  // 140 → 141 (bez převodu): A5b-2 – `library.hash?` (otisk obsahu kopie z knihovny nábytku).
+  140: (data) => data,
 };

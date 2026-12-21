@@ -48,7 +48,9 @@ export function copyAsEntry(m: Model, id: Id): AtypEntry {
 const pieceSig = (c: Cabinet) =>
   fingerprint([c.corpus, c.spaces, c.fronts, c.sliding, c.table, c.boards.length, c.kind]);
 const previewSig = (p: PreviewPiece) =>
-  fingerprint([p.x, p.y, p.z, p.w, p.d, p.h, p.spaces, p.bars].map((x) => (typeof x === 'number' ? Math.round(x) : x)));
+  fingerprint(
+    [p.x, p.y, p.z, p.w, p.d, p.h, p.spaces, p.bars].map((x) => (typeof x === 'number' ? Math.round(x) : x)),
+  );
 
 function pieceChanges(now: Cabinet[], lib: Cabinet[]): AtypChange[] {
   const out: AtypChange[] = [];
@@ -61,8 +63,10 @@ function pieceChanges(now: Cabinet[], lib: Cabinet[]): AtypChange[] {
       continue;
     }
     const [w0, w1] = [cabinetBox(o).dx, cabinetBox(c).dx];
-    if (Math.round(w0) !== Math.round(w1)) out.push({ kind: 'edit', text: `${c.name} ${mm(w0)} → ${mm(w1)} mm` });
-    else if (pieceSig(o) !== pieceSig(c)) out.push({ kind: 'edit', text: `${c.name}: jiná čela nebo přihrádky` });
+    if (Math.round(w0) !== Math.round(w1))
+      out.push({ kind: 'edit', text: `${c.name} ${mm(w0)} → ${mm(w1)} mm` });
+    else if (pieceSig(o) !== pieceSig(c))
+      out.push({ kind: 'edit', text: `${c.name}: jiná čela nebo přihrádky` });
   }
   if (!single)
     for (const o of now)
@@ -84,7 +88,8 @@ function applianceChanges(now: readonly string[], lib: readonly string[]): AtypC
 /** Co změní aktualizace kopie `id` na položku `entry`. */
 export function atypDiff(m: Model, id: Id, entry: AtypEntry): AtypDiff {
   const now = copyAsEntry(m, id);
-  if (now.kind !== entry.kind) fail('invalid-params', `Položka „${entry.name}“ je jiného druhu než prvek ${id}`);
+  if (now.kind !== entry.kind)
+    fail('invalid-params', `Položka „${entry.name}“ je jiného druhu než prvek ${id}`);
   const [a, b] = [summarizeAtypEntry(now), summarizeAtypEntry(entry)];
   const changes = [
     ...pieceChanges(entryPieces(now), entryPieces(entry)),

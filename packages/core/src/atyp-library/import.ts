@@ -36,7 +36,8 @@ export function importPlan(lib: AtypLibraryData, incoming: readonly AtypEntry[])
     const old = match(lib, e);
     const base = { id: e.id, name: e.name, kind: e.kind, category: e.category, version: e.version };
     if (!old) return { ...base, status: 'new', choice: 'replace' };
-    const status: ImportStatus = e.version > old.version ? 'newer' : e.version === old.version ? 'same' : 'older';
+    const status: ImportStatus =
+      e.version > old.version ? 'newer' : e.version === old.version ? 'same' : 'older';
     return { ...base, status, have: old.version, choice: status === 'newer' ? 'replace' : 'skip' };
   });
 }
@@ -80,7 +81,15 @@ export function applyImport(
     let next: AtypEntry;
     if (!old) next = e;
     else if (choice === 'both')
-      next = { ...e, id: newId(), name: freeName(entries.map((x) => x.name), e.name), version: 1 };
+      next = {
+        ...e,
+        id: newId(),
+        name: freeName(
+          entries.map((x) => x.name),
+          e.name,
+        ),
+        version: 1,
+      };
     else {
       next = { ...e, id: old.id, version: Math.max(e.version, old.version + 1) };
       entries = entries.filter((x) => x.id !== old.id);

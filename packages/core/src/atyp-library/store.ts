@@ -195,15 +195,18 @@ export class AtypLibraryStore {
   }
 
   /** Import podle voleb Nahradit / Ponechat obě / Přeskočit (chybí = výchozí volba plánu). */
-  async importText(text: string, picks: Readonly<Record<string, ImportPick>> = {}): Promise<AtypImportResult> {
+  async importText(
+    text: string,
+    picks: Readonly<Record<string, ImportPick>> = {},
+  ): Promise<AtypImportResult> {
     const file = parseAtypLibrary(text);
     const lib = { entries: await this.all(), categories: await this.categories() };
     const r = applyImport(lib, file.entries, picks, this.newId);
     for (const e of r.written) await this.write(e);
-    if (r.library.categories.length !== lib.categories.length) await this.writeCategories(r.library.categories);
+    if (r.library.categories.length !== lib.categories.length)
+      await this.writeCategories(r.library.categories);
     return { added: r.added, updated: r.replaced, skipped: r.skipped, broken: file.broken };
   }
-
 }
 
 /** Název souboru exportu („Moje atypy.json“). */

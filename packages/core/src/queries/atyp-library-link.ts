@@ -11,7 +11,10 @@ import { createGlobalId, type Id } from '../ids/index.ts';
 import { defineQuery } from './types.ts';
 
 const GROUP = 'Nábytek';
-const ENTRY: JsonSchema = { type: 'object', description: 'položka knihovny Moje atypy (obsah souboru .json)' };
+const ENTRY: JsonSchema = {
+  type: 'object',
+  description: 'položka knihovny Moje atypy (obsah souboru .json)',
+};
 const LIBRARY: JsonSchema = {
   oneOf: [{ type: 'object' }, { type: 'array', items: { type: 'object' } }],
   description: 'obsah souboru knihovny Moje atypy, jedna položka nebo pole položek',
@@ -106,7 +109,12 @@ export const atypLibraryImport = defineQuery<ImportParams, unknown>({
     if (!p.apply) return { rows: importPlan(lib, inc.entries), broken: inc.broken };
     const r = applyImport(lib, inc.entries, p.picks ?? {}, () => createGlobalId());
     const { entries, categories } = r.library;
-    return { library: libraryObject(entries, categories), added: r.added, replaced: r.replaced, skipped: r.skipped };
+    return {
+      library: libraryObject(entries, categories),
+      added: r.added,
+      replaced: r.replaced,
+      skipped: r.skipped,
+    };
   },
 });
 

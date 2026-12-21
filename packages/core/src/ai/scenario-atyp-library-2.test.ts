@@ -34,7 +34,11 @@ describe(`AI scénář: ${P}`, () => {
     const b = start();
     const put = (x: number) =>
       must(
-        b.ai.call<string[]>('atypLibrary.place', { entry: entry(p1, 1), storeyId: b.storeyId, point: { x, y: 0 } })[0],
+        b.ai.call<string[]>('atypLibrary.place', {
+          entry: entry(p1, 1),
+          storeyId: b.storeyId,
+          point: { x, y: 0 },
+        })[0],
       );
     const [c1, c2] = [put(0), put(1000)];
     const state = (id: string, version?: number) =>
@@ -55,8 +59,9 @@ describe(`AI scénář: ${P}`, () => {
 
     b.ai.call('atypLibrary.update', { ids: [c1, c2], entry: entry(p2, 2) });
     expect([state(c1, 2), state(c2, 2)]).toEqual(['ok', 'ok']);
-    expect(b.ai.call<{ version: number }[]>('atypLibrary.copies', { itemId: 'spodni-600' }).map((c) => c.version))
-      .toEqual([2, 2]);
+    expect(
+      b.ai.call<{ version: number }[]>('atypLibrary.copies', { itemId: 'spodni-600' }).map((c) => c.version),
+    ).toEqual([2, 2]);
 
     expect(state(c2)).toBe('gone');
     b.ai.call('atypLibrary.unlink', { id: c2 });

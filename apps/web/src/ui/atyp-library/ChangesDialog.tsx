@@ -29,7 +29,9 @@ export function ChangesDialog({ s, id, link, onClose }: Props) {
   const lib = atypLibraryState().entries.get(link.itemId);
   const d = useMemo(() => linkDiff(s, id, link.itemId), [s, id, link]);
   const now = useCurrent(s, id, link);
-  const others = linkCopies(s, link.itemId).filter((c) => c.id !== id && !c.edited && c.version < (lib?.version ?? 0));
+  const others = linkCopies(s, link.itemId).filter(
+    (c) => c.id !== id && !c.edited && c.version < (lib?.version ?? 0),
+  );
   const [all, setAll] = useState(true);
   if (!d || !lib || !now) return null;
   const go = () => {
