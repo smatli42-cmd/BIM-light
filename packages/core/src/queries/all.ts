@@ -139,6 +139,7 @@ import { cutoutGapsQuery } from './cutout-gaps.ts';
 import { sectionMoveVectorQuery, selectionGripsQuery } from './move-copy.ts';
 import { clipboardInspect, clipboardPack } from './clipboard.ts';
 import { atypLibraryList, atypLibraryManage, atypLibraryPack } from './atyp-library.ts';
+import { ATYP_LIBRARY_LINK_QUERIES } from './atyp-library-link.ts';
 import { templateInspect, templatePack } from './template.ts';
 import { projectStandardsPreview, projectTemplateStatus, templateMerge } from './standards.ts';
 import { elementExtendTarget, elementTrimTarget } from './extend-trim.ts';
@@ -152,6 +153,7 @@ export const CORE_QUERIES = [
   atypLibraryPack,
   atypLibraryList,
   atypLibraryManage,
+  ...ATYP_LIBRARY_LINK_QUERIES,
   templatePack,
   templateInspect,
   projectStandardsPreview,

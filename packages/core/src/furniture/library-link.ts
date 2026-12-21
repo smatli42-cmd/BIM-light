@@ -8,6 +8,8 @@ export interface AtypLibraryLink {
   readonly version: number;
   /** Název položky v době vložení (zobrazení, když položka v knihovně už není). */
   readonly name: string;
+  /** Otisk obsahu při vložení / aktualizaci / uložení (A5b-2, maketa bod 9); jiný otisk = upraveno v projektu. */
+  readonly hash?: string;
 }
 
 /** Kopie položky ve výkresu (odznak „ve výkresu N×“, panel Položka; maketa Moje atypy body 1, 5). */

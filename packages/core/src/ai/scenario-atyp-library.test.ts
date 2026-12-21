@@ -59,7 +59,7 @@ describe(`AI scénář: ${P} / Moje atypy`, () => {
       rotation: 90,
     });
     const placed = must(b.ai.call<Assembly[]>('assembly.list').find((x) => x.id === aid));
-    expect(placed.library).toEqual({ itemId: 'kuchyn-novak', version: 1, name: 'Kuchyň Novák' });
+    expect(placed.library).toMatchObject({ itemId: 'kuchyn-novak', version: 1, name: 'Kuchyň Novák' });
 
     a.ai.call('cabinet.setCorpus', { cabinetId: k.ids[2], width: 800 });
     const p2 = a.ai.call<Pack>('atypLibrary.pack', { id: k.aid });

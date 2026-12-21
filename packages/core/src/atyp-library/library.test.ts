@@ -56,7 +56,7 @@ describe(N, () => {
     expect(Object.keys(r.entry.package.model.cabinets)).toEqual([k.k1]);
     expect(Object.keys(r.entry.package.model.items)).toEqual([k.oven]);
     expect(r.entry.package.model.worktops).toEqual({});
-    expect(a.model.cabinets[k.k1]!.library).toEqual({
+    expect(a.model.cabinets[k.k1]!.library).toMatchObject({
       itemId: r.entry.id,
       version: 1,
       name: 'Skříň s troubou',
