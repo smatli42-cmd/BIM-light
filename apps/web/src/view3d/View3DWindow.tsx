@@ -170,7 +170,8 @@ function useScene(s: Session) {
   const openCab = view3d(s).openCabinets;
   const raw = useMemo(() => {
     const storeys = v.storeyIds ? new Set(v.storeyIds) : null;
-    if (!reveal) return editedSolids(modelSolids(s.model, v, null, storeys, openCab), editedIds(s), editGrey());
+    if (!reveal)
+      return editedSolids(modelSolids(s.model, v, null, storeys, openCab), editedIds(s), editGrey());
     // Zobrazit skryté prvky: tělesa i se skrytými, skryté červeně, ostatní bledě (reveal.ts).
     const all = modelSolids(s.model, unhiddenView(v), null, storeys, openCab);
     const colors = { hidden: cssVar('--reveal') || '#d62828', ghost: cssVar('--reveal-ghost') || '#b4b4b4' };

@@ -35,6 +35,8 @@ describe('AI scénář: menu skupiny a značky spojů desky', () => {
     c.ai.call('worktop.setJunction', { worktopId: wt, ...other, kind: 'butt' });
     expect(must(marks()[0]).kind).toBe('through');
     c.ai.call('group.setMembers', { groupId: g, remove: [a[0]] });
-    expect(c.ai.call<{ id: string }[]>('group.members', { groupId: g }).some((r) => r.id === a[0])).toBe(false);
+    expect(c.ai.call<{ id: string }[]>('group.members', { groupId: g }).some((r) => r.id === a[0])).toBe(
+      false,
+    );
   });
 });

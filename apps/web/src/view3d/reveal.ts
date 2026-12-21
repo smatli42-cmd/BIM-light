@@ -33,7 +33,11 @@ export function revealSolids(model: Model, v: View3d, solids: readonly Solid[], 
  * Režim Upravit skupinu (skupiny-rozbor 10): tělesa mimo upravovanou skupinu průsvitná; s `grey` (maketa menu
  * skupiny A, ?flags=menu-skupiny) plná jednou šedou bez materiálu – povrchy ani šrafy na ně nepadnou.
  */
-export function editedSolids(solids: readonly Solid[], ids: ReadonlySet<string> | null, grey?: string): Solid[] {
+export function editedSolids(
+  solids: readonly Solid[],
+  ids: ReadonlySet<string> | null,
+  grey?: string,
+): Solid[] {
   if (!ids) return [...solids];
   const rest = (x: Solid): Solid =>
     grey ? { ...x, color: grey, opacity: 1, materialId: null } : { ...x, opacity: GHOST_OPACITY };

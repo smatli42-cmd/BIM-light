@@ -44,7 +44,8 @@ textarea {
   font: inherit;
   color: var(--ink);
 }
-.panel button:where(:not(.btn, .btn-link, .menu-item, .cp-b, .ib5-gh, .ib5-chip, .ib5-link, .mr, .sr, .cr-back)),
+.panel
+  button:where(:not(.btn, .btn-link, .menu-item, .cp-b, .ib5-gh, .ib5-chip, .ib5-link, .mr, .sr, .cr-back)),
 .appbar button:not(.icon-btn):where(:not(.btn, .btn-link, .menu-item)),
 .window-head button:not(.icon-btn):where(:not(.btn, .btn-link, .menu-item)),
 .bottombar button:not(.icon-btn):where(:not(.btn, .btn-link, .menu-item)) {
