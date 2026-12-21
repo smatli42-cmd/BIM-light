@@ -1,4 +1,5 @@
-// Šablony předmětů etap P1 a P2 (návrh volného nábytku 4.3), dřez (E4e) a spotřebiče (S1).
+// Šablony předmětů etap P1 a P2 (návrh volného nábytku 4.3), dřez (E4e) a spotřebiče (S1)
+// a zařizovací předměty (Značky 2D Z3).
 import type { ItemTemplateId } from '../types.ts';
 import {
   COFFEE_MACHINE,
@@ -21,6 +22,7 @@ import type { ItemTemplate } from './spec.ts';
 import { PRINTER, RADIATOR } from './room-equipment.ts';
 import { SINK } from './sink.ts';
 import { TABLE } from './table.ts';
+import { BATHTUB, WASHBASIN, WC } from './sanitary.ts';
 import { HANDLE_BAR, HANDLE_EDGE, HANDLE_KNOB } from './handles.ts';
 import { CABLE_TRAY, DESK_DRAWER, GROMMET, POWER_BLOCK } from './table-accessories.ts';
 
@@ -55,6 +57,9 @@ export const TEMPLATES: Readonly<Record<ItemTemplateId, ItemTemplate>> = {
   handleBar: HANDLE_BAR,
   handleKnob: HANDLE_KNOB,
   handleEdge: HANDLE_EDGE,
+  washbasin: WASHBASIN,
+  wc: WC,
+  bathtub: BATHTUB,
 };
 
 export const templateOf = (id: ItemTemplateId): ItemTemplate => TEMPLATES[id];

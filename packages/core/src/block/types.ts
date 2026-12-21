@@ -54,6 +54,14 @@ export interface Block2D {
   readonly category?: Id;
   /** Směr kresby značky (jen řadí nabídku): shora / pohled. */
   readonly direction?: SymbolDirection;
+  /** Blok účelu Značka typu předmětu: čí půdorysnou značku kreslí (návrh Značky 2D kap. 13, Z3). */
+  readonly itemSymbol?: BlockItemSymbol;
+}
+
+/** Vlastník pracovní kresby značky typu: typ předmětu a podrobnost (směr jen shora, Rozhodl Code 6). */
+export interface BlockItemSymbol {
+  readonly typeId: Id;
+  readonly detail: 'coarse' | 'medium' | 'fine';
 }
 
 export type SymbolDirection = 'top' | 'elevation';

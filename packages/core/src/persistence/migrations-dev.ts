@@ -88,4 +88,6 @@ export const DEV_STEPS: Migrations = {
   136: (data) => data,
   // 137 → 138 (bez převodu): knihovna nábytku A5b-1 – volitelný odkaz `library` u skříně a sestavy.
   137: (data) => data,
+  // 138 → 139 (bez převodu): Z3 – šablony washbasin / wc / bathtub a `Block2D.itemSymbol?` (značka typu předmětu).
+  138: (data) => data,
 };
