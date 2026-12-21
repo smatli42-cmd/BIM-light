@@ -29,6 +29,7 @@ test(`${T} 1–5: uložit do knihovny, karta Nábytek, vložit, nová verze, ⋯
 
   // 1: karta Nábytek – kategorie Sestavy má kus, dlaždice nese štítek ve výkresu.
   await page.getByTestId('tab-library').click();
+  await page.getByTestId('lib-tab-furniture').click();
   await expect(page.getByTestId('lib-furn-cat-Sestavy')).toContainText('1');
   await page.getByTestId('lib-furn-cat-Sestavy').click();
   const tile = page.locator('[data-testid^="lib-furn-tile-"]').filter({ hasText: 'Linka 2 m' });
