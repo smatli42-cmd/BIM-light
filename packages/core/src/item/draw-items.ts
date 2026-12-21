@@ -46,4 +46,16 @@ export const ITEM_DRAW_ITEMS = [
     line: 'projection',
     defaults: ALL({ visible: true, color: '#c8c8c8' }),
   },
+  {
+    key: 'item.axis',
+    kind: 'item',
+    group: GROUP,
+    label: 'Předmět – osa odpadu',
+    description:
+      'Řez a pohled: osa odpadu zařizovacího předmětu (umyvadlo, WC, vana) čerchovaně ve výšce parametru ' +
+      'drain (návrh Značky 2D kap. 13, Z3).',
+    views: ['section'],
+    line: 'axis',
+    defaults: ALL({ visible: true, pen: 1, lineType: 'dash-dot' }),
+  },
 ] as const;

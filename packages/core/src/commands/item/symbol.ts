@@ -62,6 +62,21 @@ function shapeProblem(s: SymbolShape, i: number): string | null {
   return s.points.every((p) => fin(p.x, p.y)) ? null : `${at}: body musí být čísla`;
 }
 
+/** Odmítne tvary s chybou (česky, s indexem tvaru); i pro kresbu z Editoru 2D (symbol-block.ts). */
+export function checkShapes(shapes: readonly SymbolShape[]): void {
+  shapes.forEach((s, i) => {
+    const err = shapeProblem(s, i);
+    if (err) fail('invalid-params', err);
+  });
+}
+
+/** Typ s vlastní půdorysnou značkou podrobnosti. */
+export const withSymbol = (
+  t: ItemType,
+  detail: SymbolDetail,
+  sym: { width: number; depth: number; shapes: readonly SymbolShape[] },
+): ItemType => ({ ...t, planSymbols: { ...t.planSymbols, [detail]: sym } });
+
 export const itemTypeSetSymbol = defineCommand<{
   typeId: Id;
   detail: SymbolDetail;
@@ -75,7 +90,7 @@ export const itemTypeSetSymbol = defineCommand<{
     'Uloží typu předmětu vlastní půdorysnou značku pro podrobnost detail (nahradí generovanou). Tvary ' +
     'v soustavě předmětu: x po šířce od levého kraje, y od zad k čelu (mm). width × depth = velikost, ve které ' +
     'je značka nakreslená (výchozí = dnešní velikost značky typu); kus s jiným rozměrem ji natáhne. ' +
-    'Platnou značku vrátí dotaz item.symbol.',
+    'Platnou značku vrátí dotaz item.symbol; kreslit ji jde i v Editoru 2D (itemType.editSymbol).',
   group: GROUP,
   examples: [
     {
@@ -108,14 +123,10 @@ export const itemTypeSetSymbol = defineCommand<{
   ),
   run(model, p) {
     const t = itemTypeOf(model, p.typeId);
-    p.shapes.forEach((s, i) => {
-      const err = shapeProblem(s, i);
-      if (err) fail('invalid-params', err);
-    });
+    checkShapes(p.shapes);
     const now = typeSymbol(t, p.detail, model);
     const sym = { width: p.width ?? now.width, depth: p.depth ?? now.depth, shapes: p.shapes };
-    const next: ItemType = { ...t, planSymbols: { ...t.planSymbols, [p.detail]: sym } };
-    return { model: putItemType(model, next) };
+    return { model: putItemType(model, withSymbol(t, p.detail, sym)) };
   },
 });
 

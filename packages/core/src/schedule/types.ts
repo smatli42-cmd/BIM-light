@@ -26,6 +26,7 @@ export type ScheduleSource =
   | 'cabinet-parts'
   | 'furniture'
   | 'appliances'
+  | 'sanitary'
   | 'drains'
   | 'roof-planes'
   | 'roof-lines'
@@ -48,6 +49,7 @@ export const SCHEDULE_SOURCES: readonly ScheduleSource[] = [
   'cabinet-parts',
   'furniture',
   'appliances',
+  'sanitary',
   'drains',
   'roof-planes',
   'roof-lines',

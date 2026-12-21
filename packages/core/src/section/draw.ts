@@ -19,6 +19,7 @@ import { effectiveFrame, type SectionFrame } from './frame.ts';
 import { drawMarks, type ProjItem } from './draw-fills.ts';
 import { drawFillCuts, fillCutOccluders } from './fill-cut.ts';
 import { sectionItems, type CutItem } from './items.ts';
+import { drawDrainAxes } from '../item/drain-axis.ts';
 import { drawableModel } from '../draw-guard/drawable.ts';
 import { group, SkipLog } from '../draw-guard/skip-log.ts';
 import { drawLevels } from './levels.ts';
@@ -248,6 +249,7 @@ export function drawSection(input: Model, sectionId: Id): Drawing {
         ...drawCut(joined, detailOf(model.display, s), lookup(model, s)),
         // Okna a dveře proříznuté rovinou (rám, křídla, sklo, parapety) – section/fill-cut.ts.
         ...drawFillCuts(fills),
+        ...group(log, 'item', () => drawDrainAxes(m, s, f)),
         ...beamCutCrosses(model, joined, detailOf(model.display, s)),
         ...stairSteelFills(model, joined, detailOf(model.display, s)),
         ...drawLevels({

@@ -18,6 +18,7 @@ import { CABINET_PARTS_SOURCE } from './source-cabinets.ts';
 import { FURNITURE_SOURCE } from './source-furniture.ts';
 import { DRAINS_SOURCE } from './source-drains.ts';
 import { APPLIANCES_SOURCE } from './source-appliances.ts';
+import { SANITARY_SOURCE } from './source-sanitary.ts';
 import { SHEETS_SOURCE } from './source-sheets.ts';
 import { ELECTRO_LEGEND_SOURCE } from './source-electro-legend.ts';
 import { ROOF_LINES_SOURCE, ROOF_PLANES_SOURCE } from './source-roofs.ts';
@@ -40,6 +41,7 @@ export const SCHEDULE_SOURCE_DEFS: Readonly<Record<ScheduleSource, ScheduleSourc
   'cabinet-parts': CABINET_PARTS_SOURCE,
   furniture: FURNITURE_SOURCE,
   appliances: APPLIANCES_SOURCE,
+  sanitary: SANITARY_SOURCE,
   drains: DRAINS_SOURCE,
   'roof-planes': ROOF_PLANES_SOURCE,
   'roof-lines': ROOF_LINES_SOURCE,
