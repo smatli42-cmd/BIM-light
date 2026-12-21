@@ -20,10 +20,11 @@ export const SANITARY_SCENE: Sample = {
       points: [vec(0, 0), vec(3000, 0), vec(3000, 2400), vec(0, 2400)],
       closed: true,
     });
+    // Body = střed zadní hrany na líci stěny (Zdivo 300 ⇒ vnitřní líc 300 od osy obrysu).
     const at = (x: number, y: number) => ({ storeyId: c.storeyId, point: vec(x, y) });
-    c.run('item.place', { template: 'washbasin', ...at(700, 2400) });
-    const [wc] = c.run('item.place', { template: 'wc', ...at(1700, 2400) });
-    c.run('item.place', { template: 'bathtub', ...at(2150, 1200), rotation: 90 });
+    c.run('item.place', { template: 'washbasin', ...at(700, 2100) });
+    const [wc] = c.run('item.place', { template: 'wc', ...at(1700, 2100) });
+    c.run('item.place', { template: 'bathtub', ...at(2700, 1200), rotation: 270 });
     const typeId = c.model.items?.[wc ?? '']?.typeId;
     if (typeId) {
       const [blockId] = c.run('itemType.editSymbol', { typeId, detail: 'medium' });

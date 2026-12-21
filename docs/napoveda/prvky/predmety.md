@@ -18,6 +18,8 @@ Vyzkoušej ve scéně [Volný nábytek](ukazka:predmety): obývák s pohovkou, k
 1. Nástroj **Předmět** v paletě vlevo; v info boxu vyber šablonu ze seznamu a natočení čela (0 = čelo dolů).
    **Mezerník** otočí vkládaný předmět o 90°.
 2. Klikni do půdorysu: bod kliku je **střed zadní hrany** – předmět stojí zády k bodu, čelem do místnosti.
+   U stěny se předmět **přichytí** zády k líci, u skříně nebo jiného předmětu bokem k boku (jen posun,
+   natočení zůstává); stejně při přesunu tažením. **Alt** přichycení vypne.
 3. První kus šablony založí **typ** (Ž1, K1, S1, P1, L1, NS1, KO1, TV1…); další kusy ho použijí.
    Rohová pohovka má lehátko vlevo; **zrcadlením** ho dáš vpravo.
 

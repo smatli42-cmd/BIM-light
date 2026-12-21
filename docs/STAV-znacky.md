@@ -94,3 +94,27 @@ Rozhodl Code (k potvrzení):
 26. Značka typu jen pohled shora (`planSymbols` zůstává); značky po směrech, štafáž a vrstva Doplňky z J8 nepřeneseny.
 27. Skupina šablony podle její funkce; „Doplňky a spotřebiče“ = vše, co není nábytek ani zařizovací předmět.
 28. Hotovo v Editoru 2D zruší výběr ve výkresu (jako u ostatních bloků).
+
+### Z3 opravy – přichytávání předmětů (připomínka uživatele 2026-12-21)
+
+Akceptační list (testy `packages/core/src/item/snap.test.ts`, e2e `apps/web/e2e/predmety-prichyceni.spec.ts`):
+
+1. WC odtažené od stěny a přetažené zpět (puštěné 30 mm před lícem) dosedne zády na líc; podél stěny jde
+   volně (e2e v ukázce `zarizovaci-predmety`, test 1).
+2. Nástroj Předmět: umyvadlo vkládané 50 mm od líce se posune zády na líc (test 2).
+3. Předmět u jiného předmětu se přichytí bokem k boku a zarovná (test 3); stejně ke skříni.
+4. Skříň se přichytí i k boku volně stojícího předmětu (hrany předmětů jsou ve společných hranách, test 4).
+5. Daleko od hran se posun nemění; Alt přichycení vypne (test 5).
+
+Rozhodl Code (k potvrzení):
+
+- Předměty používají tentýž mechanismus jako skříně (`cabinet/snap.ts`, STAV-nabytek 5 a 19): hledá se
+  rovnoběžná hrana stěny, skříně nebo volného předmětu do 12 px, přichytí se jen **posunem**. Předmět uložený
+  ve skříni nebo na ploše se nepřichytává a není hranou pro ostatní (stojí na hostiteli).
+- **Natočení se při přichycení nemění** (Archicad: objekt drží úhel z info boxu, „Magic Wand“/natočení je
+  samostatný krok; Revit natáčí jen hostované rodiny na plochu). U šikmé stěny uživatel natočí předmět
+  v info boxu nebo mezerníkem, pak se přichytí; automatické natáčení by nečekaně měnilo zadaný úhel.
+- Nástroj Předmět: přednost má přichycení k hraně (záda na líc, bok k boku); když žádná hrana blízko není,
+  bod chytí běžné body přichycení (osnap). Popisek u kurzoru „Přichyceno k hraně“.
+- Ukázka `zarizovaci-predmety`: předměty stály zády na ose zdi (v ní); nově stojí na vnitřním líci, vana
+  zády ke stěně (natočení 270°).
