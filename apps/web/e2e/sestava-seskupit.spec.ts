@@ -15,7 +15,7 @@ const k9 = (page: Page) =>
   page.evaluate(() => Object.values(window.__bim!.model().cabinets).find((c) => c.mark === 'K9')!.id);
 
 test.beforeEach(async ({ page }) => {
-  await openFlag(page, '&flags=menu-skupiny,sestava-seskupit&ukazka=menu-skupiny');
+  await openFlag(page, '&ukazka=menu-skupiny');
   await page.evaluate(() => window.__bim!.setView(0.08, -50, 500));
 });
 

@@ -1,14 +1,13 @@
 // Info box vybrané skupiny (pravidla-interakce: Skupiny prvků 2, 5, 6): název (přejmenovat), propojení,
 // kopie s volbou Propojená / Samostatná (výchozí = poslední použitá), Upravit, Odpojit, Zrušit, Smazat.
 import { groupOf, instancesOf, leafMembers, wholeKind, type Id } from '@bim-light/core';
-import { assemblyFlag, selectAssembly } from '../../session/assembly-group.ts';
+import { selectAssembly } from '../../session/assembly-group.ts';
 import { useState } from 'preact/hooks';
 import { groupUi, selectedGroups, startEdit, ungroupSelected } from '../../session/groups.ts';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { Section } from './Section.tsx';
 import { GroupInstance } from './GroupInstance.tsx';
-import { flag } from '../../flags.ts';
 import { MemberList } from '../group-edit/MemberList.tsx';
 
 function CopyFields({ s, groupId }: { s: Session; groupId: Id }) {
@@ -58,16 +57,10 @@ function CopyFields({ s, groupId }: { s: Session; groupId: Id }) {
   );
 }
 
-/** Skupina jen z nábytku: Převést na sestavu nahoře (navrh-skupina-sestava 3.2, přepínač sestava-seskupit). */
+/** Skupina jen z nábytku: Převést na sestavu nahoře (navrh-skupina-sestava 3.2). */
 function ToAssembly({ s, groupId }: { s: Session; groupId: Id }) {
   const g = s.model.groups[groupId];
-  if (
-    !g ||
-    !assemblyFlag() ||
-    groupOf(s.model, groupId) ||
-    wholeKind(s.model, g.memberIds).kind !== 'assembly'
-  )
-    return null;
+  if (!g || groupOf(s.model, groupId) || wholeKind(s.model, g.memberIds).kind !== 'assembly') return null;
   const run = () => {
     const r = s.run('group.toAssembly', { groupId });
     const a = r.ok ? s.model.furnitureAssemblies[r.created?.[0] ?? ''] : undefined;
@@ -114,7 +107,7 @@ function OneGroup({ s, groupId }: { s: Session; groupId: Id }) {
           </button>
         )}
       </div>
-      {flag('menu-skupiny') && <MemberList key={groupId} s={s} groupId={groupId} />}
+      <MemberList key={groupId} s={s} groupId={groupId} />
       <GroupInstance s={s} groupId={groupId} />
       <CopyFields s={s} groupId={groupId} />
     </>

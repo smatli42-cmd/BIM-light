@@ -24,10 +24,9 @@ import { Toolbar3D, type CameraUi } from './Toolbar3D.tsx';
 import { useHover3D } from './use-hover-3d.ts';
 import { AppearanceDrop } from './use-appearance-drop.tsx';
 import { cssVar, useViewer } from './use-viewer.ts';
-import { flag } from '../flags.ts';
 
 /** Šedá okolí při úpravě skupiny (maketa menu skupiny A); bez přepínače průsvitné jako dosud. */
-const editGrey = () => (flag('menu-skupiny') ? cssVar('--edit-rest') || '#dcdfe4' : undefined);
+const editGrey = () => cssVar('--edit-rest') || '#dcdfe4';
 import type { Viewer } from './viewer.ts';
 import { TempFrame } from '../ui/TempFrame.tsx';
 import { editedSolids, revealSolids, unhiddenView } from './reveal.ts';

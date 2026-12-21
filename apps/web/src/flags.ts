@@ -36,20 +36,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
-  {
-    name: 'menu-skupiny',
-    description:
-      'menu skupiny a pracovní desky (maketa var. A): karta Úprava skupiny v liště, Prvky skupiny, šedé okolí, značky spojů',
-    owner: 'skupiny',
-    until: '2027-01-04',
-  },
-  {
-    name: 'sestava-seskupit',
-    description:
-      'Seskupit nad nábytkem vytvoří sestavu (S1): Převést na sestavu, info box sestavy s Upravit v editoru a seznamem členů',
-    owner: 'skupiny',
-    until: '2027-01-07',
-  },
 ];
 
 export const FLAGS_PARAM = 'flags';

@@ -71,13 +71,13 @@ test.describe('pravidla-interakce / skupiny', () => {
   test('skupiny 6: Upravit skupinu – Hotovo je jeden krok Ctrl+Z, Zrušit vrátí', async ({ page }) => {
     const [, , , bottom] = await grouped(page);
     await page.getByTestId('group-edit').click();
-    await expect(page.getByTestId('group-edit-bar')).toBeVisible();
+    await expect(page.getByTestId('group-edit-card')).toBeVisible();
     await clickAt(page, 2000, -150);
     expect((await selection(page)).walls).toEqual([bottom]);
     await page.getByTestId('group-edit-add').click();
     await run(page, 'wall.setProperties', { wallIds: [bottom], status: 'existing' });
     await page.getByTestId('group-edit-done').click();
-    await expect(page.getByTestId('group-edit-bar')).toBeHidden();
+    await expect(page.getByTestId('group-edit-card')).toBeHidden();
     expect(Object.values((await model(page)).groups)[0]?.memberIds).toHaveLength(4);
     await page.keyboard.press('Control+z');
     const m = await model(page);

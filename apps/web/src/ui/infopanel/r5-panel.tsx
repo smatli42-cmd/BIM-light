@@ -3,7 +3,6 @@
 // pohledu. Jinak null a info box zůstává jako dosud (nástroj, výběr) – i v otevřeném razítku, když
 // je v něm něco vybrané nebo běží kreslicí nástroj (posun o rozměr, vlastnosti čáry).
 import type { VNode } from 'preact';
-import { flag } from '../../flags.ts';
 import { groupUi } from '../../session/groups.ts';
 import type { Session } from '../../session/session.ts';
 import { currentTab } from '../../session/tabs.ts';
@@ -28,6 +27,6 @@ export function r5Panel(s: Session): VNode | null {
   if (t?.kind === 'cabinet' || t?.kind === 'assembly' || t?.kind === 'roomElevation') return null;
   if (s.tool.id !== 'select' || !s.selection.empty) return null;
   // Úprava skupiny bez výběru: info box = seznam prvků skupiny (maketa menu skupiny A1).
-  if (flag('menu-skupiny') && groupUi(s).edit) return null;
+  if (groupUi(s).edit) return null;
   return <ViewInfo s={s} />;
 }

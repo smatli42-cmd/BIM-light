@@ -1,13 +1,11 @@
 // Prvek vybraný uvnitř skupiny (maketa menu skupiny A2): řádek „‹ Skupina <název>“ a Esc vrátí výběr na
 // skupinu. Mimo režim úprav se vybere celá skupina, v režimu úprav se výběr zruší (info box = seznam prvků).
 import { leafMembers, memberRow, topGroupOf, worktopJunctionMarks, type Id } from '@bim-light/core';
-import { flag } from '../flags.ts';
 import { groupUi, selectIds, selectedGroups, selectedIds } from './groups.ts';
 import type { Session } from './session.ts';
 
-/** Skupina, do které patří samostatně vybraný prvek (jen s přepínačem menu-skupiny), jinak null. */
+/** Skupina, do které patří samostatně vybraný prvek jinak null. */
 export function innerGroup(s: Session): Id | null {
-  if (!flag('menu-skupiny')) return null;
   const [id, ...more] = selectedIds(s);
   if (!id || more.length || selectedGroups(s).length) return null;
   const edit = groupUi(s).edit;
@@ -31,9 +29,9 @@ export function backToGroup(s: Session): boolean {
   return true;
 }
 
-/** Stavový řádek s přepínačem (maketa A): režim úprav a vybraná deska se značkami spojů; jinak null. */
+/** Stavový řádek (maketa A): režim úprav a vybraná deska se značkami spojů; jinak null. */
 export function groupHint(s: Session): string | null {
-  if (!flag('menu-skupiny') || s.tool.id !== 'select') return null;
+  if (s.tool.id !== 'select') return null;
   const [id, ...more] = selectedIds(s);
   const edit = groupUi(s).edit;
   if (edit) {

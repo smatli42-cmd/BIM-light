@@ -13,7 +13,6 @@ import { useOverflow } from '../bottom/overflow.ts';
 import { editedCabinet } from '../cabinet-editor/in-front.ts';
 import { editedAssembly } from '../../session/assembly-editor.ts';
 import { FindPanel } from '../find/FindPanel.tsx';
-import { flag } from '../../flags.ts';
 import { GroupEditCard } from '../group-edit/GroupEditCard.tsx';
 import '../../styles/menu-skupiny.css';
 import { Icon } from '../icons/Icon.tsx';
@@ -170,7 +169,7 @@ export function CommandRow({ s }: { s: Session }) {
           <More s={s} groups={rest} />
         </div>
       )}
-      {flag('menu-skupiny') && <GroupEditCard s={s} />}
+      <GroupEditCard s={s} />
       {finding && <FindPanel s={s} onClose={() => setFinding(false)} />}
     </nav>
   );

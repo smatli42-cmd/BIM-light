@@ -123,7 +123,7 @@ test.describe('skupiny-rozbor 8–12', () => {
     await clickAt(page, 2400, 3000);
     const p = await page.evaluate(() => window.__bim!.toPage(2400, 3000));
     await page.mouse.dblclick(p.x, p.y);
-    await expect(page.getByTestId('group-edit-bar')).toBeVisible();
+    await expect(page.getByTestId('group-edit-card')).toBeVisible();
     const [beam] = await page.evaluate(() =>
       window.__bim!.run('beam.create', {
         storeyId: window.__bim!.storeyId(),

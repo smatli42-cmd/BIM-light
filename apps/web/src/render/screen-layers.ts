@@ -9,7 +9,6 @@ import {
   type Model,
   type TraceLook,
 } from '@bim-light/core';
-import { flag } from '../flags.ts';
 import type { Session } from '../session/session.ts';
 import { TRACE_LOOK } from '../session/screen.ts';
 import { drawDrawing, type RenderContext } from './primitives.ts';
@@ -24,18 +23,11 @@ function editLook(): TraceLook {
   return { line: v('--edit-rest-pen', '#b4bac4'), fill: v('--edit-rest-fill', '#e9ebee') };
 }
 
-/** Režim Upravit skupinu: prvky mimo skupinu ztlumené (Revit Edit Group), s přepínačem plně šedé. */
+/** Režim Upravit skupinu: prvky mimo skupinu ztlumené (Revit Edit Group), plně šedé. */
 export function drawEdited(r: RenderContext, d: Drawing, ids: ReadonlySet<string>) {
   const own = (p: Drawing['primitives'][number]) => !!p.source.elementId && ids.has(p.source.elementId);
-  if (flag('menu-skupiny')) {
-    const rest = { ...d, primitives: d.primitives.filter((p) => !own(p)) };
-    drawDrawing(r, traceDrawing(rest, editLook()));
-    return drawDrawing(r, { ...d, primitives: d.primitives.filter(own) });
-  }
-  r.ctx.save();
-  r.ctx.globalAlpha = 0.25;
-  drawDrawing(r, { ...d, primitives: d.primitives.filter((p) => !own(p)) });
-  r.ctx.restore();
+  const rest = { ...d, primitives: d.primitives.filter((p) => !own(p)) };
+  drawDrawing(r, traceDrawing(rest, editLook()));
   drawDrawing(r, { ...d, primitives: d.primitives.filter(own) });
 }
 

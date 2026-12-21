@@ -114,7 +114,7 @@ test('revize 04-3: schodiště nakreslené v úpravách skupiny se stane členem
   const [groupId] = await run(page, 'group.create', { memberIds: walls, name: 'Obvod' });
   await box(page, [200, 5500], [-500, 5000]);
   await page.getByTestId('group-edit').click();
-  await expect(page.getByTestId('group-edit-bar')).toBeVisible();
+  await expect(page.getByTestId('group-edit-card')).toBeVisible();
   const before = await page.evaluate(() => Object.keys(window.__bim!.model().stairs));
   await page.getByTestId('tool-stair').click();
   await page.getByTestId('stair-method-preset').click();
@@ -124,7 +124,7 @@ test('revize 04-3: schodiště nakreslené v úpravách skupiny se stane členem
   await expect.poll(async () => (await stairs()).length).toBe(before.length + 1);
   const fresh = (await stairs()).find((id) => !before.includes(id))!;
   await page.getByTestId('group-edit-done').click();
-  await expect(page.getByTestId('group-edit-bar')).toBeHidden();
+  await expect(page.getByTestId('group-edit-card')).toBeHidden();
   const members = await page.evaluate((id) => window.__bim!.model().groups[id!]!.memberIds, groupId);
   expect(members).toContain(fresh);
   // Celé úpravy jsou jeden krok Zpět: schodiště zmizí a skupina má zase jen stěny.

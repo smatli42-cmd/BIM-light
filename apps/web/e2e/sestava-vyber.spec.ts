@@ -46,7 +46,7 @@ async function drag(page: Page, a: { x: number; y: number }, b: { x: number; y: 
 
 /** Poloostrov v editoru sestavy bez pracovní desky (uživatel ji smazal křížkem). */
 async function editorWithoutWorktop(page: Page) {
-  await openFlag(page, '&flags=menu-skupiny,sestava-seskupit&ukazka=menu-skupiny');
+  await openFlag(page, '&ukazka=menu-skupiny');
   await page.evaluate(() => window.__bim!.setView(0.08, -50, 500));
   const p = await page.evaluate(() => window.__bim!.toPage(5300, 2580));
   await page.mouse.click(p.x, p.y);
@@ -117,7 +117,7 @@ test(`${BOX}: okno zleva vybere celé kusy, okno zprava i protnuté, Shift přid
 test(`${S3}: klik na značku spoje vybrané desky v půdorysu editoru nabídne druh spoje a změní ho`, async ({
   page,
 }) => {
-  await openFlag(page, '&flags=menu-skupiny,sestava-seskupit&ukazka=menu-skupiny');
+  await openFlag(page, '&ukazka=menu-skupiny');
   await page.evaluate(() => window.__bim!.setView(0.08, -50, 500));
   const p = await page.evaluate(() => window.__bim!.toPage(5300, 2580));
   await page.mouse.click(p.x, p.y);
@@ -139,7 +139,7 @@ test(`${S3}: klik na značku spoje vybrané desky v půdorysu editoru nabídne d
 test(`${S3}: deska mimo sestavu – Seskupit a upravit v editoru založí sestavu a otevře editor s deskou`, async ({
   page,
 }) => {
-  await openFlag(page, '&flags=menu-skupiny,sestava-seskupit&ukazka=menu-skupiny');
+  await openFlag(page, '&ukazka=menu-skupiny');
   const count = () => page.evaluate(() => Object.keys(window.__bim!.model().furnitureAssemblies).length);
   const before = await count();
   // Deska nad samostatnou skříňkou K9 (není v sestavě ani ve skupině).

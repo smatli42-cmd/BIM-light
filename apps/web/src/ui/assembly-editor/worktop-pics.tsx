@@ -7,16 +7,14 @@ import {
   type Id,
   type Model,
 } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import { R } from '../cabinet-panel/draw.tsx';
 import { toPx, type Place } from '../cabinet-panel/elevation-pic.tsx';
 import type { Rect } from '../cabinet-panel/elevation.ts';
 import { flat, sharedCls, type AssemblyViewKind } from './assembly-pics.tsx';
 
-/** Desky sestavy pro editor; bez přepínače žádné (dosavadní editor beze změny). */
+/** Desky sestavy pro editor. */
 const memo = new WeakMap<Model, Map<FurnitureAssembly, AssemblyWorktop[]>>();
 export function editorWorktops(m: Model, a: FurnitureAssembly): AssemblyWorktop[] {
-  if (!flag('sestava-seskupit')) return [];
   let byA = memo.get(m);
   if (!byA) memo.set(m, (byA = new Map()));
   let v = byA.get(a);

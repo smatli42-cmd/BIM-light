@@ -2,7 +2,6 @@
 // Klik vybere prvek sám (jako Tab+klik). Mimo režim úprav 4 řádky + „další N“, v režimu celý seznam.
 import { memberRows, type Id, type MemberRow } from '@bim-light/core';
 import { useState } from 'preact/hooks';
-import { flag } from '../../flags.ts';
 import { groupUi, selectIds } from '../../session/groups.ts';
 import type { Session } from '../../session/session.ts';
 import { Glyph } from './glyphs.tsx';
@@ -95,7 +94,7 @@ export function EditModeInfo({ s }: { s: Session }) {
 /** Nadpis info boxu v režimu úprav bez výběru: název skupiny a „úprava skupiny · N prvků“. */
 export function editHeading(s: Session): { title: string; sub: string } | null {
   const e = groupUi(s).edit;
-  if (!e || !flag('menu-skupiny') || !s.selection.empty || s.tool.id !== 'select') return null;
+  if (!e || !s.selection.empty || s.tool.id !== 'select') return null;
   return {
     title: groupName(s, e.groupId),
     sub: `úprava skupiny · ${memberRows(s.model, e.groupId).length} prvků`,

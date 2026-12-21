@@ -10,7 +10,6 @@ import {
   type FurnitureAssembly,
   type Worktop,
 } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import { assemblyPicks, dropAssemblyPick, setAssemblyPick } from '../../session/assembly-editor.ts';
 import type { Session } from '../../session/session.ts';
 import { WorktopMenu } from '../worktop/WorktopMenu.tsx';
@@ -70,8 +69,6 @@ export function AssemblyWorktopRows({ s, a }: { s: Session; a: FurnitureAssembly
     </>
   );
 }
-
-export const worktopsShown = () => flag('sestava-seskupit');
 
 /** Detail vybrané desky: menu desky (pět sekcí) a smazání. */
 export function AssemblyWorktopDetail({ s, a, w }: { s: Session; a: FurnitureAssembly; w: Worktop }) {

@@ -9,7 +9,6 @@ import {
   type Id,
   type Worktop,
 } from '@bim-light/core';
-import { assemblyFlag } from '../../session/assembly-group.ts';
 import { openAssemblyEditor, setAssemblyPick } from '../../session/assembly-editor.ts';
 import type { Session } from '../../session/session.ts';
 import * as sum from './worktop-summary.ts';
@@ -36,8 +35,6 @@ export function editWorktop(s: Session, id: Id) {
   openAssemblyEditor(s, a.id);
   setAssemblyPick(s, a.id, id);
 }
-
-export const worktopInEditor = () => assemblyFlag();
 
 export function WorktopEditLink({ s, w }: { s: Session; w: Worktop }) {
   const a = ownerOf(s, w);

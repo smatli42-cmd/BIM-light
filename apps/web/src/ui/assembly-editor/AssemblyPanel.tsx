@@ -17,7 +17,7 @@ import {
   setAssemblyPick,
   toggleAssemblyPick,
 } from '../../session/assembly-editor.ts';
-import { AssemblyWorktopDetail, AssemblyWorktopRows, worktopsShown } from './AssemblyWorktops.tsx';
+import { AssemblyWorktopDetail, AssemblyWorktopRows } from './AssemblyWorktops.tsx';
 import type { Session } from '../../session/session.ts';
 import { AssemblyAddButtons } from '../assembly/AssemblyParts.tsx';
 import { SaveAtypButton } from '../atyp-library/SaveAtypButton.tsx';
@@ -150,10 +150,9 @@ function PanelHead({ s, a }: { s: Session; a: FurnitureAssembly }) {
   );
 }
 
-/** Skupina Pracovní desky (S3, za přepínačem sestava-seskupit). */
+/** Skupina Pracovní desky (S3). */
 function Worktops(p: { s: Session; a: FurnitureAssembly; pick: Id | null; open: boolean }) {
   const { s, a } = p;
-  if (!worktopsShown()) return null;
   return (
     <Group
       k="worktops"

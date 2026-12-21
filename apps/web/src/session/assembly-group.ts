@@ -1,4 +1,4 @@
-// Seskupit nábytek = sestava (navrh-skupina-sestava S1, přepínač sestava-seskupit): Ctrl+G nad samotným
+// Seskupit nábytek = sestava (navrh-skupina-sestava S1): Ctrl+G nad samotným
 // nábytkem vytvoří sestavu (assembly.create), kus vybraný uvnitř sestavy má „‹ Sestava …“ a Esc zpět,
 // Ctrl+Shift+G na sestavě ji rozpustí. Model mění jen příkazy jádra (stejné jako pro AI).
 import {
@@ -9,20 +9,15 @@ import {
   type Id,
   type WholeKind,
 } from '@bim-light/core';
-import { flag } from '../flags.ts';
 import { selectedAssembly } from './assembly-editor.ts';
 import { selectIds } from './groups.ts';
 import type { Session } from './session.ts';
 
-export const assemblyFlag = (): boolean => flag('sestava-seskupit');
-
-/** Co vytvoří Seskupit z výběru (s přepínačem), jinak null = vždy skupina. */
-export const kindOf = (s: Session, ids: readonly Id[]): WholeKind | null =>
-  assemblyFlag() ? wholeKind(s.model, ids) : null;
+/** Co vytvoří Seskupit z výběru (sestava, nebo skupina). */
+export const kindOf = (s: Session, ids: readonly Id[]): WholeKind => wholeKind(s.model, ids);
 
 /** Sestava jediného vybraného kusu, společného dílu nebo pracovní desky na jejích kusech; jinak null. */
 export function innerAssembly(s: Session): FurnitureAssembly | null {
-  if (!assemblyFlag()) return null;
   const [id, ...more] = s.selection.ids();
   if (!id || more.length) return null;
   const w = s.model.worktops[id];
@@ -49,7 +44,7 @@ export function backToAssembly(s: Session): boolean {
 
 /** Ctrl+Shift+G na vybrané sestavě = Rozpustit sestavu (návrh 3.1 bod 4). */
 export function dissolveSelected(s: Session): boolean {
-  const a = assemblyFlag() ? selectedAssembly(s) : null;
+  const a = selectedAssembly(s);
   if (!a) return false;
   s.run('assembly.dissolve', { assemblyId: a.id });
   s.changed();

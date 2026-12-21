@@ -1,8 +1,15 @@
 // Prohlížečový test pracovní desky E4e (docs/STAV-nabytek.md, E4e akceptační list 6) se zapnutým
 // přepínačem e4e: tlačítko u vybraných skříní založí desku, klik do přesahu ji vybere, pole v info boxu.
-import { expect, test } from './base.ts';
+import { expect, test, type Page } from './base.ts';
 import { clickAt, clickPx, dragPx, px, run, temps } from './helpers.ts';
 import { expand, frontPoint, group, openFlag } from './nabytek-helpers.ts';
+
+/** Vybraná deska → Seskupit a upravit v editoru (S3: pole desky jsou jen v menu desky editoru sestavy); otevře sekci. */
+async function worktopMenu(page: Page, section: 'size' | 'cutouts') {
+  await page.getByTestId('worktop-editor-open').click();
+  await expect(page.getByTestId('worktop-menu')).toBeVisible();
+  await page.getByTestId(`worktop-sec-${section}`).click();
+}
 
 test('STAV-nabytek E4e 6: Pracovní deska z vybraných skříní, výběr v přesahu, tloušťka v info boxu', async ({
   page,
@@ -20,6 +27,7 @@ test('STAV-nabytek E4e 6: Pracovní deska z vybraných skříní, výběr v pře
   await expect.poll(async () => (await worktops()).length).toBe(1);
   await clickAt(page, 0, 0);
   await clickAt(page, 600, -10);
+  await worktopMenu(page, 'size');
   await expect(page.getByTestId('worktop-thickness')).toBeVisible();
   await page.getByTestId('worktop-thickness').fill('40');
   await page.getByTestId('worktop-thickness').press('Enter');
@@ -41,8 +49,15 @@ test('STAV-nabytek E4e 8–9: výřez v desce z info boxu, dřez udělá výřez
   await expect.poll(async () => (await cutouts()).map((c) => Boolean(c.source))).toEqual([true]);
   await clickAt(page, 0, 0);
   await clickAt(page, 1200, -10);
-  await page.getByTestId('worktop-cutout-add').click();
-  await clickAt(page, 300, 300); // umístění kliknutím do desky (připomínka 2026-12-13, 2. kolo)
+  await worktopMenu(page, 'cutouts');
+  // umístění klikem do desky je v editoru sestavy; tady jen pole výřezu v menu desky
+  await run(page, 'cutout.add', {
+    worktopId: await page.evaluate(() => Object.keys(window.__bim!.model().worktops)[0]!),
+    x: 300,
+    y: 300,
+    width: 500,
+    depth: 400,
+  });
   await expect.poll(async () => (await cutouts()).length).toBe(2);
   const manual = (await cutouts()).find((c) => !c.source)!;
   await page.getByTestId(`cutout-remove-${manual.id}`).click();
@@ -69,8 +84,15 @@ test('STAV-nabytek E4e náhled 3: úprava výřezu v info boxu, výřez podle tv
   const cutouts = () => page.evaluate(() => Object.values(window.__bim!.model().worktops)[0]?.cutouts ?? []);
   await clickAt(page, 0, 0);
   await clickAt(page, 1200, -10);
-  await page.getByTestId('worktop-cutout-add').click();
-  await clickAt(page, 300, 300); // umístění kliknutím do desky (připomínka 2026-12-13, 2. kolo)
+  await worktopMenu(page, 'cutouts');
+  // umístění klikem do desky je v editoru sestavy; tady jen pole výřezu v menu desky
+  await run(page, 'cutout.add', {
+    worktopId: await page.evaluate(() => Object.keys(window.__bim!.model().worktops)[0]!),
+    x: 300,
+    y: 300,
+    width: 500,
+    depth: 400,
+  });
   await expect.poll(async () => (await cutouts()).length).toBe(1);
   const [v] = await cutouts();
   await page.getByTestId(`cutout-width-${v!.id}`).fill('450');
@@ -138,30 +160,11 @@ test('STAV-nabytek E4e připomínka 2026-12-13 / 2: výřez táhnout s přichyce
   await page.getByTestId('value-edit').fill('80');
   await page.getByTestId('value-edit').press('Enter');
   await expect.poll(async () => ((await gaps()) as { front: number }).front).toBe(80);
-  // Info box: odstup od levé hrany a posun šipkou o 10 mm.
+  // Menu desky v editoru: odstup od levé hrany a posun šipkou o 10 mm.
+  await worktopMenu(page, 'cutouts');
   await expect(page.getByTestId(`cutout-front-${v}`)).toHaveValue('80');
   await page.getByTestId(`cutout-nudge-→-${v}`).click();
   await expect.poll(async () => ((await gaps()) as { left: number }).left).toBe(10);
-});
-
-test('STAV-nabytek E4e připomínka 2026-12-13 / 2 (2. kolo): Přidat výřez na desce do L – klik do desky ho položí, klik mimo ne', async ({
-  page,
-}) => {
-  await openFlag(page, '&ukazka=kuchyn');
-  await page.evaluate(() => window.__bim!.setView(0.2, 100, 900));
-  const cutouts = () => page.evaluate(() => Object.values(window.__bim!.model().worktops)[0]?.cutouts ?? []);
-  const before = (await cutouts()).length;
-  // Deska do L: přední hrana dlouhé řady y = 2320, přesah 20 mm; klik do přesahu ji vybere.
-  await clickAt(page, 1500, 2328);
-  await page.getByTestId('worktop-cutout-add').click();
-  await expect.poll(() => page.evaluate(() => window.__bim!.tool())).toBe('cutoutPlace');
-  await clickAt(page, 1500, 2000); // mimo desku – nic
-  expect((await cutouts()).length).toBe(before);
-  await clickAt(page, 900, 2610);
-  await expect.poll(async () => (await cutouts()).length).toBe(before + 1);
-  expect(await page.evaluate(() => window.__bim!.tool())).toBe('select');
-  // Nový výřez je zvolený – dočasné kóty k hranám desky.
-  await expect.poll(async () => (await temps(page)).length).toBeGreaterThan(1);
 });
 
 test('STAV-nabytek E4e připomínka 2026-12-13 / 2 (2. kolo): ve scéně kuchyň jde u každého ručního výřezu změnit odstup od hran', async ({
@@ -172,6 +175,7 @@ test('STAV-nabytek E4e připomínka 2026-12-13 / 2 (2. kolo): ve scéně kuchyň
   const wt = () => page.evaluate(() => Object.values(window.__bim!.model().worktops)[0]!);
   await clickAt(page, 1500, 2328);
   const w = await wt();
+  await worktopMenu(page, 'cutouts');
   for (const c of w.cutouts!.filter((x) => !x.source)) {
     const gaps = () =>
       page.evaluate(

@@ -101,7 +101,7 @@ test.describe('revize kódu: Zpět / Znovu', () => {
     // Krok těsně před vstupem do úprav: Zpět v režimu úprav na něj nesmí dosáhnout.
     await run(page, 'wall.setProperties', { wallIds: [bottom], status: 'existing' });
     await page.getByTestId('group-edit').click();
-    await expect(page.getByTestId('group-edit-bar')).toBeVisible();
+    await expect(page.getByTestId('group-edit-card')).toBeVisible();
     await expect(page.getByTestId('undo')).toBeDisabled();
     await page.keyboard.press('Control+z');
     await page.keyboard.press('Control+z');

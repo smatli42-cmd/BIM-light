@@ -2,7 +2,6 @@
 // přes celé okno, revize rozhraní R2); nebo řez / pohled (fasáda) otevřený do okna (section-windows.ts). Oken může být víc vedle sebe; aktivní má modrý rámeček (UI4).
 import { DrawingCanvas } from '../../canvas/DrawingCanvas.tsx';
 import type { Controller } from '../../interaction/controller.ts';
-import { flag } from '../../flags.ts';
 import { groupName } from '../../session/group-inner.ts';
 import { groupUi } from '../../session/groups.ts';
 import type { Session } from '../../session/session.ts';
@@ -57,7 +56,7 @@ function PlanWindow(p: { s: Session; controller: Controller; index: number; cls:
   const { s, controller, index, cls } = p;
   const active = index === s.active;
   const v = s.model.views[s.windows[index]?.viewId ?? ''] ?? s.view;
-  const editing = flag('menu-skupiny') ? groupUi(s).edit?.groupId : undefined;
+  const editing = groupUi(s).edit?.groupId;
   return (
     <section class={cls} data-testid={active ? 'window' : 'window-passive'}>
       <main class={editing ? 'workspace group-editing' : 'workspace'}>

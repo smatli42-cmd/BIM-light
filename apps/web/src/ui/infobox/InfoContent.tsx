@@ -89,7 +89,7 @@ export function InfoContent({ s }: { s: Session }) {
   // Kreslicí nástroj ukáže svoje nastavení i při výběru (hlášení uživatele 2026-11-28: po Střeše klik na
   // Trám ukazoval dál vybranou střechu, takže to vypadalo, že nástroj zůstal Střecha).
   if (any && !isCreateTool(id)) return <Selection s={s} />;
-  if (flag('menu-skupiny') && groupUi(s).edit && id === 'select') return <EditModeInfo s={s} />;
+  if (groupUi(s).edit && id === 'select') return <EditModeInfo s={s} />;
   if (WALL_TOOLS.includes(id)) return <NewWallInfo s={s} />;
   if (id === 'slab') return <NewSlabInfo s={s} />;
   if (id === 'roof') return <NewRoofInfo s={s} />;

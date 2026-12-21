@@ -12,7 +12,7 @@ import {
   type Model,
 } from '@bim-light/core';
 import { addPicked } from './assembly-add.ts';
-import { assemblyFlag, confirmAssembly, dissolveSelected, kindOf } from './assembly-group.ts';
+import { confirmAssembly, dissolveSelected, kindOf } from './assembly-group.ts';
 import { assemblyWhole } from './assembly-pick.ts';
 import { historyChanged, openUndoScope } from './history.ts';
 import { blockedByLock } from './edit-lock.ts';
@@ -117,8 +117,7 @@ export function confirmGroup(s: Session, name: string) {
   const d = groupUi(s).dialog;
   groupUi(s).dialog = null;
   if (d?.assembly) return confirmAssembly(s, d.assembly.memberIds, name);
-  const strict = assemblyFlag() ? { furnitureAsAssembly: true } : {};
-  const r = d && s.run('group.create', { memberIds: d.ids, name, ...strict });
+  const r = d && s.run('group.create', { memberIds: d.ids, name });
   if (d && r?.ok) {
     const g = s.model.groups[r.created?.[0] ?? ''];
     const left = d.ids.filter((id) => s.model.dimensions[id] && !g?.memberIds.includes(id)).length;
