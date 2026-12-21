@@ -140,3 +140,41 @@ test(`${T}: deska přes dvě sestavy nabídne Sloučit sestavy a upravit v edito
   );
   expect(await blue(page, RIGHT)).toBeGreaterThan(0);
 });
+
+const groupCount = (page: Page) => page.evaluate(() => Object.keys(window.__bim!.model().groups).length);
+
+test(`${T}: sestava a stěna se spojí tlačítkem Seskupit v panelu výběru, Enter potvrdí okno`, async ({
+  page,
+}) => {
+  await page.evaluate(() => window.__bim!.setView(0.08, -600, 500));
+  await page.evaluate(() => {
+    const h = window.__bim!;
+    h.run('wall.create', {
+      storeyId: h.storeyId(),
+      typeId: h.typeId('Zdivo 300'),
+      path: { kind: 'line', start: { x: 8900, y: 900 }, end: { x: 10200, y: 900 } },
+    });
+  });
+  const before = await groupCount(page);
+  await clickModel(page, 9300, 280);
+  await clickModel(page, 9600, 900, 'Control');
+  const btn = page.getByTestId('group-do');
+  await expect(btn).toContainText('Seskupit');
+  await btn.click();
+  await expect(page.getByTestId('group-dialog')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('group-dialog')).toHaveCount(0);
+  await expect.poll(() => groupCount(page)).toBe(before + 1);
+});
+
+test(`${T}: dvě sestavy mají v panelu výběru tlačítko Sloučit sestavy`, async ({ page }) => {
+  await page.evaluate(() => window.__bim!.setView(0.08, -600, 500));
+  const before = await assemblies(page);
+  await clickModel(page, 9300, 280);
+  await clickModel(page, 10500, 280, 'Control');
+  const btn = page.getByTestId('group-do');
+  await expect(btn).toContainText('Sloučit sestavy');
+  await btn.click();
+  await page.getByTestId('group-dialog-ok').click();
+  await expect.poll(() => assemblies(page)).toBe(before - 1);
+});

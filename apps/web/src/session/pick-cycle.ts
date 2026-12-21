@@ -89,6 +89,9 @@ export function candidateLabel(m: Model, c: Candidate): string {
   const o = m.openings[c.id];
   if (o) return openingName(m, o);
   if (m.rooms[c.id]) return 'Místnost';
+  if (m.worktops?.[c.id]) return 'Pracovní deska';
+  const cab = m.cabinets?.[c.id];
+  if (cab) return `Skříň ${cab.mark}`;
   return 'Prvek';
 }
 

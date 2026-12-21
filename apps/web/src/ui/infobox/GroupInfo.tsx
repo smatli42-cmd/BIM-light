@@ -1,9 +1,16 @@
 // Info box vybrané skupiny (pravidla-interakce: Skupiny prvků 2, 5, 6): název (přejmenovat), propojení,
 // kopie s volbou Propojená / Samostatná (výchozí = poslední použitá), Upravit, Odpojit, Zrušit, Smazat.
 import { groupOf, instancesOf, leafMembers, wholeKind, type Id } from '@bim-light/core';
-import { selectAssembly } from '../../session/assembly-group.ts';
+import { groupActionLabel, selectAssembly } from '../../session/assembly-group.ts';
 import { useState } from 'preact/hooks';
-import { groupUi, selectedGroups, startEdit, ungroupSelected } from '../../session/groups.ts';
+import {
+  groupUi,
+  selectedGroups,
+  selectedIds,
+  startEdit,
+  startGroup,
+  ungroupSelected,
+} from '../../session/groups.ts';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { Section } from './Section.tsx';
@@ -115,10 +122,35 @@ function OneGroup({ s, groupId }: { s: Session; groupId: Id }) {
   );
 }
 
+/** Viditelné Seskupit nad výběrem (Ctrl+G jen zkratka): popisek podle výběru – Sloučit sestavy, Přidat do sestavy. */
+function GroupButton({ s }: { s: Session }) {
+  const label = groupActionLabel(s.model, selectedIds(s), groupUi(s).edit?.groupId);
+  return (
+    <button class="primary" data-testid="group-do" onClick={() => startGroup(s)}>
+      {label} <kbd>Ctrl+G</kbd>
+    </button>
+  );
+}
+
 export function SelectedGroupsInfo({ s }: { s: Session }) {
   const groups = selectedGroups(s);
   const first = groups[0];
-  if (!first) return null;
+  const ids = selectedIds(s);
+  if (!first) {
+    if (!ids.length) return null;
+    return (
+      <Section
+        title="Výběr"
+        info="Seskupit (Ctrl+G) spojí vybrané prvky do skupiny; samý nábytek do sestavy."
+        testid="group-select-info"
+      >
+        <GroupButton s={s} />
+      </Section>
+    );
+  }
+  // Skupina sama nemá co seskupovat; tlačítko je jen když je vybráno i něco dalšího.
+  const inGroups = new Set(groups.flatMap((g) => leafMembers(s.model, g)));
+  const more = ids.some((id) => !inGroups.has(id));
   return (
     <Section
       title={groups.length > 1 ? `Skupiny (${groups.length})` : 'Skupina'}
@@ -126,6 +158,7 @@ export function SelectedGroupsInfo({ s }: { s: Session }) {
       testid="group-info"
     >
       {groups.length === 1 && <OneGroup key={first} s={s} groupId={first} />}
+      {(more || groups.length > 1) && <GroupButton s={s} />}
       <div class="row">
         <button data-testid="group-ungroup" onClick={() => ungroupSelected(s)}>
           Zrušit skupinu <kbd>Ctrl+Shift+G</kbd>

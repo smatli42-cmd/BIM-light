@@ -1,5 +1,5 @@
 // Okno názvu nové skupiny (Seskupit, Ctrl+G) – pravidla-interakce: Skupiny prvků 2, 6.
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { confirmGroup, groupUi } from '../session/groups.ts';
 import type { Session } from '../session/session.ts';
 import { IconButton } from './icons/Icon.tsx';
@@ -23,6 +23,12 @@ function NameDialog(p: {
 }) {
   const { s, initial, mark } = p;
   const [name, setName] = useState(initial);
+  const input = useRef<HTMLInputElement>(null);
+  // Enter potvrdí jen z okna: pole musí mít zaostřeno (autoFocus po otevření z Ctrl+G nestačí vždy).
+  useEffect(() => {
+    input.current?.focus();
+    input.current?.select();
+  }, []);
   const cancel = () => {
     groupUi(s).dialog = null;
     s.changed();
@@ -49,7 +55,7 @@ function NameDialog(p: {
         <label>
           {mark ? 'Název sestavy' : 'Název skupiny'}
           <input
-            autoFocus
+            ref={input}
             data-testid="group-dialog-name"
             value={name}
             onInput={(e) => setName(e.currentTarget.value)}

@@ -7,6 +7,7 @@ import {
   wholeKind,
   type FurnitureAssembly,
   type Id,
+  type Model,
   type WholeKind,
 } from '@bim-light/core';
 import { selectedAssembly } from './assembly-editor.ts';
@@ -16,6 +17,13 @@ import type { Session } from './session.ts';
 /** Co vytvoří Seskupit z výběru (sestava, nebo skupina); within = skupina v režimu úprav. */
 export const kindOf = (s: Session, ids: readonly Id[], within?: Id): WholeKind =>
   wholeKind(s.model, ids, within);
+
+/** Popisek tlačítka Seskupit podle výběru: sloučení sestav, přidání kusů do sestavy, jinak Seskupit. */
+export function groupActionLabel(m: Model, ids: readonly Id[], within?: Id): string {
+  const k = wholeKind(m, ids, within);
+  if (k.kind !== 'assembly' || !k.assemblyIds?.length) return 'Seskupit';
+  return k.assemblyIds.length > 1 ? 'Sloučit sestavy' : 'Přidat do sestavy';
+}
 
 /** Sestava jediného vybraného kusu, společného dílu nebo pracovní desky na jejích kusech; jinak null. */
 export function innerAssembly(s: Session): FurnitureAssembly | null {
