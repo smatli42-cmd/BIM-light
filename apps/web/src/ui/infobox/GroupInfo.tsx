@@ -60,7 +60,8 @@ function CopyFields({ s, groupId }: { s: Session; groupId: Id }) {
 /** Skupina jen z nábytku: Převést na sestavu nahoře (navrh-skupina-sestava 3.2). */
 function ToAssembly({ s, groupId }: { s: Session; groupId: Id }) {
   const g = s.model.groups[groupId];
-  if (!g || groupOf(s.model, groupId) || wholeKind(s.model, g.memberIds, g.id).kind !== 'assembly') return null;
+  if (!g || groupOf(s.model, groupId) || wholeKind(s.model, g.memberIds, g.id).kind !== 'assembly')
+    return null;
   const run = () => {
     const r = s.run('group.toAssembly', { groupId });
     const a = r.ok ? s.model.furnitureAssemblies[r.created?.[0] ?? ''] : undefined;
