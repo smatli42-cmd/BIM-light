@@ -1,5 +1,6 @@
-// Tlačítko „Pracovní deska“ u vybraných skříní (E4e, za přepínačem e4e): založí desku přes vybrané skříňky
-// (worktop.create) a vybere ji; skříňka, která už desku má, nabídne její výběr.
+// Pracovní deska u vybraných skříní (E4e): skříňka, která už desku má, nabídne její výběr. Novou desku
+// v projektu nezakládá – deska patří nábytkové sestavě a zakládá se v editoru nábytku (pokyn uživatele
+// 2026-12-21, navrh-skupina-sestava Rozhodl Code 9); místo tlačítka je nápověda, kudy tam.
 import type { Cabinet } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 
@@ -17,18 +18,10 @@ export function WorktopButton({ s, cabinets }: { s: Session; cabinets: readonly 
         Pracovní deska {have.mark}
       </button>
     );
-  const create = () => {
-    const r = s.run('worktop.create', { cabinetIds: cabinets.map((c) => c.id) });
-    const id = r.ok ? r.created[0] : undefined;
-    if (id) s.selection.only('worktopIds', [id]);
-  };
   return (
-    <button
-      data-testid="worktop-create"
-      title="Jedna pracovní deska přes vybrané skříňky (obrys a výška ze skříněk, přesah vpředu 20 mm, 38 mm)"
-      onClick={create}
-    >
-      Pracovní deska
-    </button>
+    <p class="hint" data-testid="worktop-in-editor">
+      Pracovní deska se zakládá v editoru nábytku: Seskupit (nábytková sestava) › Upravit v editoru › Pracovní
+      desky.
+    </p>
   );
 }

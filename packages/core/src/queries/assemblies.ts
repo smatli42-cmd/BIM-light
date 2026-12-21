@@ -7,8 +7,10 @@ import { rangeMembers } from '../furniture-assembly/shared-range.ts';
 import { axisOf } from '../furniture-assembly/shared-ends.ts';
 import { worktopsOfAssembly } from '../furniture-assembly/assembly-worktops.ts';
 import { assemblyDims } from '../furniture-assembly/user-dims.ts';
+import { joinCandidates } from '../furniture-assembly/join-candidates.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import { cabinetBox, cabinetFrame, boxOutline } from '../cabinet/frame.ts';
+import type { FurnitureAssembly } from '../furniture-assembly/types.ts';
 import type { Model } from '../model/types.ts';
 import { defineQuery } from './types.ts';
 
@@ -33,6 +35,11 @@ function sharedFacts(m: Model, c: Cabinet) {
   };
 }
 
+function joinIds(m: Model, a: FurnitureAssembly) {
+  const j = joinCandidates(m, a);
+  return { joinCabinetIds: j.cabinets.map((c) => c.id), joinAssemblyIds: j.assemblies.map((o) => o.id) };
+}
+
 export const assemblyList = defineQuery<{ storeyId?: string; assemblyId?: string }, unknown>({
   name: 'assembly.list',
   label: 'Sestavy nábytku',
@@ -44,7 +51,9 @@ export const assemblyList = defineQuery<{ storeyId?: string; assemblyId?: string
     'společných dílů (díly se ale vždy přepočtou z kusů). axis = poloha po ose sestavy {x0, x1} v mm (osa ' +
     'po čele prvního člena) – konec dílu posuneš assembly.updateSharedPart startOffset / endOffset (+ = delší). ' +
     'dims = vlastní kóty editoru (id, view, points, value; assembly.addDim / setDimValue / deleteDims). ' +
-    'worktopIds = pracovní desky, jejichž všechny skříňky jsou v sestavě (nová: worktop.create {cabinetIds}).',
+    'worktopIds = pracovní desky, jejichž všechny skříňky jsou v sestavě (nová: worktop.create {cabinetIds}). ' +
+    'joinCabinetIds = volné skříně, které jde přidat (assembly.addMember), joinAssemblyIds = sestavy, které ' +
+    'jde sloučit s touto (assembly.create {memberIds: [id, druhá]}) – stejné podlaží a skupina, od nejbližší.',
   group: 'Nábytek',
   params: S.object({ storeyId: S.id, assemblyId: S.id }, []),
   run: (m: Model, p) =>
@@ -67,5 +76,6 @@ export const assemblyList = defineQuery<{ storeyId?: string; assemblyId?: string
         sharedParts: sharedParts(m, a.id).map((c) => sharedFacts(m, c)),
         dims: assemblyDims(m, a),
         worktopIds: worktopsOfAssembly(m, a).map((w) => w.id),
+        ...joinIds(m, a),
       })),
 });

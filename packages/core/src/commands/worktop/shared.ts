@@ -1,4 +1,5 @@
 // Společné části příkazů pracovní desky (E4e): vyhledání, kontrola skříněk a hodnot, označení PD1, PD2…
+import { assemblyOfMember } from '../../furniture-assembly/members.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import {
@@ -50,6 +51,21 @@ export const FIELDS: Record<string, JsonSchema> = {
   mark: { type: 'string', description: 'označení do výpisu (PD1)' },
 };
 
+/**
+ * Deska patří nejvýš jedné nábytkové sestavě (navrh-skupina-sestava 3.6, Rozhodl Code 5 a 9): skříňky ze dvou
+ * sestav nebo sestava a volné skříně se odmítnou – sloučení a přidání kusu je v editoru nábytku.
+ */
+function oneAssembly(m: Model, ids: readonly Id[]) {
+  const owners = new Set(ids.map((id) => assemblyOfMember(m, id)));
+  if (owners.size < 2) return;
+  const marks = [...owners].map((a) => a?.mark ?? 'volné skříně').join(', ');
+  fail(
+    'invalid',
+    `Pracovní deska patří jedné nábytkové sestavě – skříňky leží v ${marks}. Spoj je v editoru nábytku ` +
+      '(Sloučit s jinou sestavou / Přidat skříň do sestavy, příkazy assembly.create / assembly.addMember).',
+  );
+}
+
 /** Skříňky desky: existují, jsou na jednom podlaží a nemají jinou desku. */
 export function checkedCabinets(m: Model, ids: readonly Id[], own?: Id): { ids: Id[]; storeyId: Id } {
   const list = [...new Set(ids)];
@@ -58,6 +74,7 @@ export function checkedCabinets(m: Model, ids: readonly Id[], own?: Id): { ids: 
   const storeyId = cabs[0]?.storeyId as Id;
   if (cabs.some((c) => c.storeyId !== storeyId))
     fail('invalid-params', 'cabinetIds: skříňky pod jednou deskou musí být na stejném podlaží');
+  oneAssembly(m, list);
   for (const w of Object.values(m.worktops ?? {})) {
     if (w.id === own) continue;
     const c = cabs.find((x) => w.cabinetIds.includes(x.id));

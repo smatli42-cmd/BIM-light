@@ -20,6 +20,7 @@ import {
 import { AssemblyWorktopDetail, AssemblyWorktopRows } from './AssemblyWorktops.tsx';
 import type { Session } from '../../session/session.ts';
 import { AssemblyAddButtons } from '../assembly/AssemblyParts.tsx';
+import { AssemblyJoin } from './AssemblyJoin.tsx';
 import { SaveAtypButton } from '../atyp-library/SaveAtypButton.tsx';
 import { Txt } from '../cabinet/fields.tsx';
 import { Chevron } from '../cabinet-panel/fields.tsx';
@@ -191,6 +192,7 @@ export function AssemblyPanel({ s, a }: { s: Session; a: FurnitureAssembly }) {
             })}
           </ul>
           <AssemblyAddButtons s={s} a={a} only="piece" />
+          <AssemblyJoin s={s} a={a} />
         </Group>
         <Group
           k="shared"
@@ -214,7 +216,7 @@ export function AssemblyPanel({ s, a }: { s: Session; a: FurnitureAssembly }) {
         id={a.id}
         kind="assembly"
         link={a.library}
-        suggest={[a.mark, a.name].filter(Boolean).join(' ') || 'Sestava'}
+        suggest={[a.mark, a.name].filter(Boolean).join(' ') || 'Nábytková sestava'}
         testid="asm-save-library"
       />
     </div>
