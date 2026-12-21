@@ -1,33 +1,16 @@
 // Velký pohled editoru sestavy podle schválené makety A5d: kresba (čelo / řez / půdorys) vepsaná do okna s okraji
-// makety, kóty a štítky; klik vybere kus nebo společný díl, dvojklik kus otevře v jeho editoru. V půdorysu má
-// vybraný společný díl úchopy konců (u soklu i zapuštění) a dočasné kóty – vše v stage-grips.tsx.
-import {
-  assemblyView,
-  type AssemblyView,
-  type AssemblyWorktop,
-  type FurnitureAssembly,
-  type Id,
-} from '@bim-light/core';
+// makety, kóty a štítky; klik vybere kus nebo společný díl, Ctrl / Shift přidá, tah okno (stage-box.tsx), dvojklik
+// kus otevře v jeho editoru. V půdorysu má vybraný společný díl úchopy konců (u soklu i zapuštění) a dočasné kóty –
+// vše v stage-grips.tsx; při víc vybraných kusech se úchopy neukazují.
+import { assemblyView, type AssemblyView, type FurnitureAssembly, type Id } from '@bim-light/core';
+import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
-import {
-  assemblyPick,
-  openAssemblyPiece,
-  setAssemblyPick,
-  toggleAssemblyPick,
-} from '../../session/assembly-editor.ts';
+import { assemblyPick, assemblyPicks, openAssemblyPiece } from '../../session/assembly-editor.ts';
 import { asmDimClick, asmDimToolOn, pickAsmDim } from '../../session/assembly-dim-tool.ts';
 import type { Session } from '../../session/session.ts';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
 import { FrontDims, FrontTags, PlanDims } from './assembly-dims.tsx';
-import {
-  FrontPic,
-  PlanPic,
-  SectionPic,
-  flat,
-  shown,
-  viewRect,
-  type AssemblyViewKind,
-} from './assembly-pics.tsx';
+import { FrontPic, PlanPic, SectionPic, viewRect, type AssemblyViewKind } from './assembly-pics.tsx';
 import { UserDimLines, UserDimValues, dimView } from './assembly-user-dims.tsx';
 import { useDimPick } from './assembly-dim-hover.ts';
 import type { PlaneDragStep } from '../../interaction/plane-drag.ts';
@@ -37,10 +20,11 @@ import { useDragEvents, type Mm } from './shared-end-drag.ts';
 import { StageGrips, Trackers, gripDrag, stageGrips, type Drag, type Grips } from './stage-grips.tsx';
 
 import { EditorJunctionMarks } from './EditorJunctionMarks.tsx';
-import { editorWorktops, worktopAt, WorktopPic } from './worktop-pics.tsx';
+import { editorWorktops, WorktopPic } from './worktop-pics.tsx';
+import { hit } from './stage-hit.ts';
 import { useStageZoom, zoomed } from './stage-zoom.ts';
 import { usePicBox } from './use-pic-box.ts';
-
+import { BoxRect, useStageBox } from './stage-box.tsx';
 /** Okraje velkého pohledu z makety (nahoře, vpravo, dole, vlevo) v bodech. */
 const PAD_MAIN = [44, 36, 72, 92] as const;
 const PAD_THUMB = [10, 10, 10, 10] as const;
@@ -78,7 +62,7 @@ export function ViewPic(p: {
   v: AssemblyView;
   kind: AssemblyViewKind;
   at: Place;
-  sel: Id | null;
+  sel: readonly Id[];
   main: boolean;
   cut: number | null;
 }) {
@@ -106,27 +90,6 @@ export function ViewPic(p: {
   );
 }
 
-/** Kus / díl / deska pod bodem (mm v rovině pohledu); nejmenší obálka vyhrává (tenký díl přes kusy). */
-function hit(
-  v: AssemblyView,
-  wt: readonly AssemblyWorktop[],
-  kind: AssemblyViewKind,
-  cut: number | null,
-  x: number,
-  z: number,
-): Id | null {
-  // Půdorys: deska leží nahoře, klik na ni vybere desku (kusy pod ní z panelu nebo z čela).
-  let best: { id: Id; area: number } | null = worktopAt(wt, kind, cut, x, z);
-  if (best && kind === 'plan') return best.id;
-  for (const q of shown(v, kind, cut)) {
-    const r = flat(q.box, kind);
-    if (x < r.x0 || x > r.x1 || z < r.z0 || z > r.z1) continue;
-    const area = (r.x1 - r.x0) * (r.z1 - r.z0);
-    if (!best || area < best.area) best = { id: q.id, area };
-  }
-  return best?.id ?? null;
-}
-
 /** Kresba velkého pohledu: obrys podlahy, kus, kóty, štítky, úchopy a náhled tahu. */
 function StagePic(p: {
   s: Session;
@@ -135,11 +98,12 @@ function StagePic(p: {
   kind: AssemblyViewKind;
   at: Place;
   box: { w: number; h: number };
-  sel: Id | null;
+  sel: readonly Id[];
   cut: number | null;
   g: Grips;
   drag: Drag | null;
   hover: PlaneDragStep | null;
+  children?: ComponentChildren;
 }) {
   const { v, kind, at, sel } = p;
   const floor = at.y - (v.box?.z0 ?? 0) * at.k;
@@ -152,6 +116,7 @@ function StagePic(p: {
       {kind === 'plan' && <PlanDims v={v} at={at} />}
       <UserDimLines s={p.s} a={p.a} kind={kind} at={at} hover={p.hover} />
       <StageGrips at={at} g={p.g} drag={p.drag} />
+      {p.children}
     </svg>
   );
 }
@@ -177,6 +142,33 @@ function dimClick(
   if (pick && view) asmDimClick(s, id, view, pick.click(m, alt));
 }
 
+type DownCtx = {
+  s: Session;
+  a: FurnitureAssembly;
+  kind: AssemblyViewKind;
+  e: PointerEvent;
+  m: Mm | null;
+  at: Place | null | false;
+  drag: Drag | null;
+  one: Id | null;
+  g: ReturnType<typeof stageGrips>;
+  pick: ReturnType<typeof useDimPick>;
+  box: ReturnType<typeof useStageBox>;
+  setDrag: (d: Drag | null) => void;
+};
+
+/** Stisk v pohledu: nástroj Kóta, tah úchopu vybraného kusu, jinak klik / okno výběru. */
+function stageDown({ s, a, kind, e, m, at, drag, one, g, pick, box, setDrag }: DownCtx) {
+  if (drag || !m || !at || e.button !== 0) return; // zvednutý úchop: druhý klik jen dokončí tah
+  if (asmDimToolOn(a.id)) return dimClick(s, a.id, kind, pick, m, e.altKey);
+  pickAsmDim(s, a.id, null);
+  const d = one && gripDrag({ s, sel: one, at, m, g, e, end: () => setDrag(null) });
+  e.preventDefault(); // bez výběru textu při tahu; pole v panelu ale opustí, ať klávesy editoru (Ctrl+A, Esc) platí
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  if (!d) return box.start(m);
+  setDrag(d);
+}
+
 /** Dvojklik na kus otevře jeho editor (společný díl ne). */
 function openPiece(s: Session, id: string | null) {
   if (id && !s.model.cabinets?.[id]?.shared) openAssemblyPiece(s, id);
@@ -187,26 +179,21 @@ export function AssemblyStage({ s, a, kind }: { s: Session; a: FurnitureAssembly
   const [drag, setDrag] = useState<Drag | null>(null);
   const v = assemblyView(s.model, a);
   const sel = assemblyPick(a.id);
+  const sels = assemblyPicks(a.id);
+  const one = sels.length > 1 ? null : sel;
   const cut = kind === 'section' ? cutOf(v, sel) : null;
   const zoom = useStageZoom(ref.current, scale, kind);
   const fit = box && fitPlace(v, kind, cut, box.w, box.h, true);
   const at = fit && zoomed(fit, zoom);
-  const g = stageGrips(s, v, kind, sel, drag);
+  const g = stageGrips(s, v, kind, one, drag);
   const toMm = (e: MouseEvent) => mmAt(ref.current, at, scale, e);
-  const pieceAt = (m: Mm | null) => m && hit(v, editorWorktops(s.model, a), kind, cut, m.x, m.y);
+  const pieceAt = (m: Mm | null, many = false) =>
+    m && hit(v, editorWorktops(s.model, a), kind, cut, m.x, m.y, many);
   useDragEvents(s, drag, toMm, () => setDrag(null));
+  const pickBox = useStageBox({ s, a, v, kind, cut, toMm, pieceAt });
   const pick = useDimPick(s, a, kind, ref.current, toMm, at);
-  const down = (e: PointerEvent) => {
-    const m = toMm(e);
-    if (drag || !m || !at || e.button !== 0) return; // zvednutý úchop: druhý klik jen dokončí tah
-    if (asmDimToolOn(a.id)) return dimClick(s, a.id, kind, pick, m, e.altKey);
-    pickAsmDim(s, a.id, null);
-    const d = sel && gripDrag({ s, sel, at, m, g, e, end: () => setDrag(null) });
-    if (!d && (e.ctrlKey || e.shiftKey)) return toggleAssemblyPick(s, a.id, pieceAt(m));
-    if (!d) return setAssemblyPick(s, a.id, pieceAt(m));
-    e.preventDefault();
-    setDrag(d);
-  };
+  const down = (e: PointerEvent) =>
+    stageDown({ s, a, kind, e, m: toMm(e), at, drag, one, g, pick, box: pickBox, setDrag });
   const dbl = (e: MouseEvent) => openPiece(s, pieceAt(toMm(e)));
   return (
     <div class="asm-stage" ref={ref} data-testid={`asm-stage-${kind}`} onPointerDown={down} onDblClick={dbl}>
@@ -218,15 +205,17 @@ export function AssemblyStage({ s, a, kind }: { s: Session; a: FurnitureAssembly
           kind={kind}
           at={at}
           box={box}
-          sel={sel}
+          sel={sels}
           cut={cut}
           g={g}
           drag={drag}
           hover={pick?.view() ?? null}
-        />
+        >
+          <BoxRect box={pickBox.box} />
+        </StagePic>
       )}
-      {at && sel && g.tdims && (
-        <TempDimValues s={s} id={sel} dims={g.tdims.dims} at={at} box={g.tdims.box} scale={scale} />
+      {at && one && g.tdims && (
+        <TempDimValues s={s} id={one} dims={g.tdims.dims} at={at} box={g.tdims.box} scale={scale} />
       )}
       {at && <UserDimValues s={s} a={a} kind={kind} at={at} scale={scale} />}
       {at && kind === 'plan' && <EditorJunctionMarks s={s} a={a} sel={sel} at={at} scale={scale} />}

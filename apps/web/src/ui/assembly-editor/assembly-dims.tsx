@@ -151,7 +151,7 @@ export function PlanDims({ v, at }: { v: AssemblyView; at: Place }) {
 }
 
 /** Štítky označení nad kusy čela (42 × 16 bodů, vybraný modrý). */
-export function FrontTags({ v, at, sel }: { v: AssemblyView; at: Place; sel: string | null }) {
+export function FrontTags({ v, at, sel }: { v: AssemblyView; at: Place; sel: readonly string[] }) {
   return (
     <>
       {v.pieces
@@ -160,7 +160,7 @@ export function FrontTags({ v, at, sel }: { v: AssemblyView; at: Place; sel: str
           const x = at.x + ((q.box.x0 + q.box.x1) / 2) * at.k;
           const top = at.y - q.box.z1 * at.k;
           const y = top - 22;
-          const on = q.id === sel;
+          const on = sel.includes(q.id);
           return (
             <g key={q.id} class="asm-tag" data-piece={q.id}>
               <rect x={x - 21} y={y} width={42} height={16} rx={4} class={on ? 'd-tagb on' : 'd-tagb'} />

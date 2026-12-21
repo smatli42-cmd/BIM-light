@@ -3,6 +3,7 @@
 // záložce („Sestava A05 › A05.2“, tlačítko „← Sestava A05“ vrátí celou sestavu). Okno drží jen odkazy.
 import { assemblyOfMember, assemblyPickIds, type FurnitureAssembly, type Id } from '@bim-light/core';
 import { asmDimHint } from './assembly-dim-tool.ts';
+import type { BoxOp } from '../interaction/tools/select/box-op.ts';
 import type { Session } from './session.ts';
 import { currentTab, showPlanTab } from './tabs.ts';
 import { is3DFocused } from '../view3d/state.ts';
@@ -38,14 +39,40 @@ export function setAssemblyPick(s: Session, aId: Id, id: Id | null) {
   s.changed();
 }
 
+function setPicks(s: Session, aId: Id, next: readonly Id[]) {
+  picked.set(aId, next[next.length - 1] ?? null);
+  more.set(aId, next.slice(0, -1));
+  s.changed();
+}
+
 /** Ctrl / Shift + klik: přidá kus k výběru, nebo ho z výběru vyjme. */
 export function toggleAssemblyPick(s: Session, aId: Id, id: Id | null) {
   const all = assemblyPicks(aId);
   if (!id) return;
-  const next = all.includes(id) ? all.filter((x) => x !== id) : [...all, id];
-  picked.set(aId, next[next.length - 1] ?? null);
-  more.set(aId, next.slice(0, -1));
-  s.changed();
+  setPicks(s, aId, all.includes(id) ? all.filter((x) => x !== id) : [...all, id]);
+}
+
+/** Smazaná položka (deska, kus) z výběru zmizí, ať „Vybráno N“ a další Ctrl+klik počítají jen to, co je. */
+export function dropAssemblyPick(s: Session, aId: Id, id: Id) {
+  const all = assemblyPicks(aId);
+  if (all.includes(id))
+    setPicks(
+      s,
+      aId,
+      all.filter((x) => x !== id),
+    );
+}
+
+/** Výběr oknem (standard-rucni-kresleni 2.7a): bez klávesy nahradí, Shift přidá, Ctrl odebere. */
+export function boxAssemblyPick(s: Session, aId: Id, ids: readonly Id[], op: BoxOp) {
+  const all = assemblyPicks(aId);
+  if (op === 'replace') return setPicks(s, aId, ids);
+  if (op === 'add') return setPicks(s, aId, [...all, ...ids.filter((id) => !all.includes(id))]);
+  setPicks(
+    s,
+    aId,
+    all.filter((id) => !ids.includes(id)),
+  );
 }
 
 /** Otevře editor sestavy v okně, ve kterém se pracuje. */
@@ -101,9 +128,12 @@ export function assemblyHint(s: Session, a: FurnitureAssembly): string {
   const dim = asmDimHint(a.id);
   if (dim) return dim;
   if (endDragging) return 'Táhni konec dílu. Číslo + Enter zadá odsazení, Tab přepne pole, Esc zruší.';
+  const n = assemblyPicks(a.id).length;
+  if (n > 1)
+    return `Vybráno ${n} – „+ Pracovní deska“ dá desku přes vybrané skříňky; Ctrl / Shift + klik přidá nebo ubere, Esc zruší výběr.`;
   const id = assemblyPick(a.id);
   const c = id ? s.model.cabinets?.[id] : null;
-  if (!c) return 'Klik vybere kus nebo společný díl, dvojklik kus otevře.';
+  if (!c) return 'Klik vybere kus nebo společný díl (Ctrl / Shift přidá, tah okno), dvojklik kus otevře.';
   if (c.shared) return `Vybrán díl ${c.mark} – v půdorysu táhni úchop konce; Esc zruší výběr.`;
   return `Vybrán kus ${c.mark} – dvojklik nebo „Otevřít kus“ otevře editor kusu; Esc zruší výběr.`;
 }

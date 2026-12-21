@@ -48,7 +48,7 @@ function FrontPiece(p: { m: Model; c: Cabinet; q: AssemblyPiece; at: Place; full
 }
 
 /** Čelo celé sestavy. */
-export function FrontPic(p: { m: Model; v: AssemblyView; at: Place; sel: string | null; full: boolean }) {
+export function FrontPic(p: { m: Model; v: AssemblyView; at: Place; sel: readonly string[]; full: boolean }) {
   const { m, v, at, sel } = p;
   return (
     <>
@@ -57,7 +57,7 @@ export function FrontPic(p: { m: Model; v: AssemblyView; at: Place; sel: string 
         if (!c) return null;
         if (q.shared)
           return q.boards.map((b) => (
-            <R key={b.id} {...toPx(at, flat(b, 'front'))} c={sharedCls(q.id === sel, false)} />
+            <R key={b.id} {...toPx(at, flat(b, 'front'))} c={sharedCls(sel.includes(q.id), false)} />
           ));
         return <FrontPiece key={q.id} m={m} c={c} q={q} at={at} full={p.full} />;
       })}
@@ -66,10 +66,17 @@ export function FrontPic(p: { m: Model; v: AssemblyView; at: Place; sel: string 
   );
 }
 
-/** Modrý obrys vybraného kusu (2 px + světlá výplň). */
-function Selected(p: { v: AssemblyView; at: Place; sel: string | null; kind: AssemblyViewKind }) {
-  const q = p.v.pieces.find((x) => x.id === p.sel && !x.shared);
-  return q ? <R {...toPx(p.at, flat(q.box, p.kind))} c="d-selp" /> : null;
+/** Modrý obrys vybraných kusů (2 px + světlá výplň); s Ctrl / Shift jich je víc. */
+function Selected(p: { v: AssemblyView; at: Place; sel: readonly string[]; kind: AssemblyViewKind }) {
+  return (
+    <>
+      {p.v.pieces
+        .filter((x) => !x.shared && p.sel.includes(x.id))
+        .map((q) => (
+          <R key={q.id} {...toPx(p.at, flat(q.box, p.kind))} c="d-selp" />
+        ))}
+    </>
+  );
 }
 
 const FRONTS = new Set(['door', 'drawerFront', 'glass', 'mirror']);
@@ -113,7 +120,7 @@ function hiddenInPlan(v: AssemblyView, q: AssemblyPiece): boolean {
 }
 
 /** Půdorys celé sestavy. */
-export function PlanPic(p: { v: AssemblyView; at: Place; sel: string | null; marks: boolean }) {
+export function PlanPic(p: { v: AssemblyView; at: Place; sel: readonly string[]; marks: boolean }) {
   const { v, at, sel } = p;
   const members = v.pieces.filter((q) => !q.shared);
   return (
@@ -130,7 +137,7 @@ export function PlanPic(p: { v: AssemblyView; at: Place; sel: string | null; mar
             <R
               key={`${q.id}${i}`}
               {...toPx(at, flat(b, 'plan'))}
-              c={sharedCls(q.id === sel, hiddenInPlan(v, q))}
+              c={sharedCls(sel.includes(q.id), hiddenInPlan(v, q))}
             />
           )),
         )}
@@ -147,7 +154,7 @@ export function PlanPic(p: { v: AssemblyView; at: Place; sel: string | null; mar
             at.y -
             (up ? q.box.y0 + (q.box.y1 - q.box.y0) * 0.55 : q.box.y0 + (q.box.y1 - q.box.y0) * 0.25) * at.k;
           return (
-            <Txt key={q.id} x={x} y={y + 4} c={`d-tagt${up ? ' up' : q.id === sel ? ' on2' : ''}`}>
+            <Txt key={q.id} x={x} y={y + 4} c={`d-tagt${up ? ' up' : sel.includes(q.id) ? ' on2' : ''}`}>
               {q.mark}
             </Txt>
           );
@@ -158,7 +165,7 @@ export function PlanPic(p: { v: AssemblyView; at: Place; sel: string | null; mar
 }
 
 /** Řez sestavou v místě kusu: řezané dílce kusů a dílů, kterými řez vede. */
-export function SectionPic(p: { v: AssemblyView; at: Place; sel: string | null; cutX: number }) {
+export function SectionPic(p: { v: AssemblyView; at: Place; sel: readonly string[]; cutX: number }) {
   const { v, at, sel, cutX } = p;
   const list = shown(v, 'section', cutX);
   return (
@@ -166,7 +173,11 @@ export function SectionPic(p: { v: AssemblyView; at: Place; sel: string | null; 
       {list
         .filter((q) => !q.shared)
         .map((q) => (
-          <R key={`o${q.id}`} {...toPx(at, flat(q.box, 'section'))} c={q.id === sel ? 'd-selp' : 'd-out'} />
+          <R
+            key={`o${q.id}`}
+            {...toPx(at, flat(q.box, 'section'))}
+            c={sel.includes(q.id) ? 'd-selp' : 'd-out'}
+          />
         ))}
       {list.flatMap((q) =>
         q.boards
@@ -175,7 +186,7 @@ export function SectionPic(p: { v: AssemblyView; at: Place; sel: string | null; 
             <R
               key={`${q.id}${b.id}`}
               {...toPx(at, flat(b, 'section'))}
-              c={q.shared ? sharedCls(q.id === sel, false) : 'd-cut'}
+              c={q.shared ? sharedCls(sel.includes(q.id), false) : 'd-cut'}
             />
           )),
       )}

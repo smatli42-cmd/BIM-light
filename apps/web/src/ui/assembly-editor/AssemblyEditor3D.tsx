@@ -1,9 +1,9 @@
 // 3D pohled editoru sestavy (A5d): všechny kusy a společné díly sestavy v prohlížeči jako editor skříně (vzhled
 // podle aktivního 3D pohledu projektu, otáčení myší, klik vybere kus nebo společný díl, režim zobrazení a otevřená dvířka – připomínka uživatele
-// 2026-12-19); vybraný kus / díl zvýrazněný. Malé 3D v dlaždici je týž prohlížeč bez myši (Mini3D).
+// 2026-12-19), Ctrl / Shift + klik přidá nebo ubere; vybrané kusy / díly zvýrazněné. Malé 3D v dlaždici je týž prohlížeč bez myši (Mini3D).
 import { assemblyPickIds, cabinetFrame, type FurnitureAssembly, type Model } from '@bim-light/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { assemblyPick, setAssemblyPick } from '../../session/assembly-editor.ts';
+import { assemblyPicks, setAssemblyPick, toggleAssemblyPick } from '../../session/assembly-editor.ts';
 import type { Session } from '../../session/session.ts';
 import { useEditorViewer, useLook } from '../cabinet-editor/Editor3D.tsx';
 import { setMainView } from '../cabinet-editor/main-view.ts';
@@ -14,7 +14,8 @@ import { editorWorktops } from './worktop-pics.tsx';
 import { RenderMode } from '../../view3d/Toolbar3D.tsx';
 import type { Viewer } from '../../view3d/viewer.ts';
 
-/** Krátký klik (do 4 px, jinak otáčení) vybere kus nebo společný díl pod kurzorem, klik mimo výběr zruší. */
+/** Krátký klik (do 4 px, jinak otáčení) vybere kus nebo společný díl pod kurzorem, klik mimo výběr zruší;
+ *  s Ctrl / Shift kus přidá nebo ubere (jako v kresbách). */
 function usePickPiece(s: Session, a: FurnitureAssembly, viewer: Viewer | null) {
   const at = useRef<{ x: number; y: number } | null>(null);
   return {
@@ -30,7 +31,8 @@ function usePickPiece(s: Session, a: FurnitureAssembly, viewer: Viewer | null) {
         ...editorWorktops(s.model, a).map((d) => d.worktop.id),
       ]);
       const hit = viewer.pickAll(e.clientX - r.left, e.clientY - r.top).find((id) => ids.has(id));
-      setAssemblyPick(s, a.id, hit ?? null);
+      if (e.ctrlKey || e.shiftKey) toggleAssemblyPick(s, a.id, hit ?? null);
+      else setAssemblyPick(s, a.id, hit ?? null);
     },
   };
 }
@@ -51,7 +53,7 @@ function axes(model: Model, a: FurnitureAssembly) {
 /** Malé 3D v dlaždici: tytéž tělesa s materiály jako velké. */
 export function AssemblySmall3D({ s, a }: { s: Session; a: FurnitureAssembly }) {
   const f = axes(s.model, a);
-  const sel = assemblyPick(a.id);
+  const sel = assemblyPicks(a.id);
   return (
     <Mini3D
       s={s}
@@ -59,7 +61,7 @@ export function AssemblySmall3D({ s, a }: { s: Session; a: FurnitureAssembly }) 
       id={a.id}
       ex={f.ex}
       ey={f.ey}
-      sel={sel ? [sel] : []}
+      sel={[...sel]}
       testid="asm-mini-3d"
     />
   );
@@ -71,11 +73,12 @@ export function AssemblyEditor3D(p: { s: Session; a: FurnitureAssembly; win: num
   const [open, setOpen] = useState(false);
   const { s, a } = p;
   const model = s.model;
-  const sel = assemblyPick(a.id);
+  const sel = assemblyPicks(a.id);
+  const selKey = sel.join(' ');
   useLook(s, viewer);
   const pick = usePickPiece(s, a, viewer);
   useEffect(() => void viewer?.setSolids(assemblySolids(model, a, open)), [viewer, model, a, open]);
-  useEffect(() => void viewer?.setSelection(sel ? [sel] : []), [viewer, model, sel, open]);
+  useEffect(() => void viewer?.setSelection([...sel]), [viewer, model, selKey, open]);
   const fit = () => {
     if (!viewer) return;
     const f = axes(s.model, a);

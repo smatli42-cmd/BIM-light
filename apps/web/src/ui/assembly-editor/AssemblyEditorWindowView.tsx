@@ -5,7 +5,7 @@
 import type { FurnitureAssembly, Id } from '@bim-light/core';
 import { assemblyView, memberMarks } from '@bim-light/core';
 import { useRef, useState } from 'preact/hooks';
-import { assemblyPick, setAssemblyPick } from '../../session/assembly-editor.ts';
+import { assemblyPick, assemblyPicks, setAssemblyPick } from '../../session/assembly-editor.ts';
 import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
 import { openDrawing } from '../assembly/AssemblyInfo.tsx';
@@ -75,7 +75,16 @@ function Thumb(p: { s: Session; a: FurnitureAssembly; kind: Kind; onSwap: () => 
           box &&
           at && (
             <svg class="cp-dr" viewBox={`0 0 ${box.w} ${box.h}`} aria-hidden="true">
-              <ViewPic s={s} a={a} v={v} kind={kind} at={at} sel={sel} main={false} cut={cut} />
+              <ViewPic
+                s={s}
+                a={a}
+                v={v}
+                kind={kind}
+                at={at}
+                sel={assemblyPicks(a.id)}
+                main={false}
+                cut={cut}
+              />
             </svg>
           )
         )}

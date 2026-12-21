@@ -246,3 +246,15 @@
   color: var(--danger);
   font-size: var(--fs-sm);
 }
+/* Výběr oknem v kresbě editoru sestavy (standard-rucni-kresleni 2.7a): zleva plná, zprava čárkovaná. */
+.cp-dr .d-box {
+  stroke: var(--accent);
+  stroke-width: 1;
+  fill: color-mix(in srgb, var(--accent) 8%, transparent);
+  pointer-events: none;
+}
+.cp-dr .d-box.d-cross {
+  stroke: var(--ok);
+  stroke-dasharray: 5 3;
+  fill: color-mix(in srgb, var(--ok) 8%, transparent);
+}

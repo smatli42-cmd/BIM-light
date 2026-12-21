@@ -57,14 +57,14 @@ export function WorktopPic(p: {
   list: readonly AssemblyWorktop[];
   kind: AssemblyViewKind;
   at: Place;
-  sel: Id | null;
+  sel: readonly Id[];
   cut: number | null;
 }) {
   const { at, kind } = p;
   return (
     <>
       {p.list.flatMap((d) => {
-        const cls = sharedCls(d.worktop.id === p.sel, false);
+        const cls = sharedCls(p.sel.includes(d.worktop.id), false);
         if (kind !== 'plan')
           return (kind === 'section' ? cutHits(d, p.cut) : d.pieces).map((q, i) => (
             <R key={`${d.worktop.id}${i}`} {...toPx(at, flat(q.box, kind))} c={cls} />
