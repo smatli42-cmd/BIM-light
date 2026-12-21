@@ -1,0 +1,10 @@
+// Síť trojúhelníků jako těleso (navrh-3d-tvary, T1): data, plášť z prstenců, kontrola, řez, silueta, hloubka, 3D.
+export * from './types.ts';
+export { skin, type RingIndex, type SkinEnds } from './skin.ts';
+export { isClosedMesh, meshProblem, meshVolume, outwardMesh } from './check.ts';
+export { mapMesh, pointsBox } from './transform.ts';
+export { cutMesh } from './plane-cut.ts';
+export { meshSilhouette } from './silhouette.ts';
+export { rayDepth, type RayDepth } from './ray-depth.ts';
+export { visibleEdges } from './visible-edges.ts';
+export { CREASE_DEG, meshBuffers, type MeshBuffers, type MeshPlacement } from './shade.ts';
