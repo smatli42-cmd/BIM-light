@@ -26,13 +26,13 @@ export interface GroupType {
   readonly name: string;
 }
 
-/** Instance skupiny: odkaz na typ + umístění + členové (prvky, otvory, kóty, místnosti i jiné skupiny). */
+/** Instance skupiny: odkaz na typ + umístění + členové (prvky, otvory, kóty, místnosti, sestavy i jiné skupiny). */
 export interface Group {
   readonly id: Id;
   readonly typeId: Id;
   readonly storeyId: Id;
   readonly placement: GroupPlacement;
-  /** Id přímých členů; člen může být i jiná skupina (vnořená skupina). */
+  /** Id přímých členů; člen může být i jiná skupina (vnořená) nebo celá sestava nábytku (S2). */
   readonly memberIds: readonly Id[];
   /**
    * Prvky vyloučené z této instance (Revit Exclude, skupiny-rozbor 8): zůstanou v typu i v ostatních

@@ -90,4 +90,6 @@ export const DEV_STEPS: Migrations = {
   137: (data) => data,
   // 138 → 139 (bez převodu): Z3 – šablony washbasin / wc / bathtub a `Block2D.itemSymbol?` (značka typu předmětu).
   138: (data) => data,
+  // 139 → 140 (bez převodu): S2 – člen skupiny (`Group.memberIds`) smí být id sestavy nábytku.
+  139: (data) => data,
 };
