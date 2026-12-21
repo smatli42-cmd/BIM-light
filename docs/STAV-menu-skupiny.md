@@ -112,7 +112,7 @@ Akceptační list:
    objeví i v druhé (3.5, Rozhodl Code 6).
 4. Ctrl+G nad dvěma sestavami (nebo sestavou a volnými skříňkami) → dialog „Sloučí sestavy …“ → jedna sestava se
    značkou první, kusy přečíslované (A05.1…), společné díly a desky zůstanou (3.9, Rozhodl Code 7).
-5. Deska přes skříňky ze dvou sestav → tlačítko „Sloučit sestavy A05 + A06 a upravit v editoru“ (Rozhodl Code 5).
+5. Deska přes skříňky ze dvou sestav → deska se odmítne, sestavy se sloučí v editoru nábytku (pokyn 2026-12-21).
 6. Skupina ani kus jiné skupiny do sestavy nejde – hláška (kap. 4).
 7. AI: `selection.wholeKind` vrátí druh a důvod pro sloučení, sestavu se zdí, sestavu ve skupině.
 8. Rozpustit sestavu ve skupině → kusy zůstanou ve skupině.

@@ -1,12 +1,12 @@
 ---
 id: sestavy
-nazev: Sestavy nábytku
+nazev: Nábytkové sestavy
 oddil: Prvky stavby
 poradi: 45
 nastroje: []
 skupiny: []
 ---
-**Sestava** spojí několik atypů nábytku do jednoho celku – kuchyňská linka ze skříněk, pracovní místo ze
+**Nábytková sestava** spojí několik atypů nábytku do jednoho celku – kuchyňská linka ze skříněk, pracovní místo ze
 stolu, kontejneru a paravanů. Sestava má označení (např. **A05**), její kusy **A05.1, A05.2…** (zdola
 nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
 
@@ -29,7 +29,7 @@ nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
 - **Přidat a odebrat kus** – v seznamu kusů info boxu **×** vyjme kus ze sestavy, u
   společného dílu ho smaže. **+ Přidat kus** a klik na volné atypy je přidá (Esc ukončí). Vybraný atyp mimo
   sestavu má **Přidat do sestavy ▾** (nejbližší sestava první). Dvojklik na kus sestavy otevře jeho editor.
-- **Editor sestavy** (ukázka `?ukazka=editor-sestavy`) – info box
+- **Editor nábytku** (ukázka `?ukazka=editor-sestavy`) – info box
   sestavy › **Upravit sestavu** (nebo dvojklik na sestavu) otevře záložku se všemi dílci kusů i společných dílů: **čelo**, **řez**
   vybraným kusem, **půdorys** a **3D** (malé náhledy vpravo prohodíš klikem; ve 3D režim zobrazení a **otevřít
   dvířka**). Klik na kus nebo díl (i ve 3D) ho vybere v panelu, **dvojklik** otevře editor kusu (Zpět do sestavy se vrátí). V půdorysu vybraného dílu **táhni
@@ -46,25 +46,32 @@ nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
   a legenda; ve složce Atypy.
 - AI: `assembly.create`, `assembly.setName`, `assembly.addMember`, `assembly.removeMember`,
   `assembly.addSharedPart`, `assembly.updateSharedPart`, `assembly.removeSharedPart`, `assembly.dissolve`, `assembly.createDrawingViews`; dotaz `assembly.list`.
-- **Pracovní deska v editoru**: v editoru sestavy vyber skříňky
+- **Pracovní deska v editoru**: v editoru nábytku vyber skříňky
   (Ctrl / Shift + klik přidá nebo ubere, tah myší oknem – zleva celé kusy, zprava i protnuté; Ctrl+A vše, Esc
   zruší) a dej **+ Pracovní deska** – bez výběru vznikne nad spodní řadou. Vynecháš-li skříňku uprostřed řady,
   deska nevznikne a hláška řekne, kterou doplnit. Klik na
   desku ukáže menu desky a Smazat desku, značky spojů v půdorysu nabídnou druh spoje. V projektu deska ukáže
   souhrn a **Upravit v editoru**.
-- **Seskupit nábytek**: vyber jen skříňky a Ctrl+G – vznikne rovnou
-  sestava (okno ukáže její označení). Info box sestavy má nahoře **Upravit v editoru** a seznam **Členové
-  sestavy**; klik na řádek vybere kus, „‹ Sestava“ nebo Esc vrátí sestavu. Starou skupinu ze samého nábytku
-  převede tlačítko **Převést na sestavu**. AI: `group.toAssembly`, dotaz `selection.wholeKind`.
-- **Sestava ve skupině** (ukázka `?ukazka=sestava-ve-skupine`) – vyber stěnu i kus sestavy a Ctrl+G: vznikne
-  skupina a sestava do ní jde celá (okno to řekne). Klik vybere skupinu, **Tab** sestavu, další Tab jeden kus;
-  Esc vrací výběr o patro výš. V seznamu **Prvky skupiny** je sestava jeden řádek – klik ji vybere, dvojklik
-  otevře editor sestavy. Propojená kopie skupiny má vlastní sestavu s vlastním označením; změna kusu v jedné
-  kopii se přenese do ostatních. Skupina do sestavy nejde.
-- **Sloučit sestavy** – vyber dvě sestavy (nebo jejich kusy) a Ctrl+G: zůstane označení první sestavy, kusy se
-  přečíslují (A05.1, A05.2…) a společné díly druhé sestavy přejdou s ní. Deska přes dvě sestavy nabídne
-  **Sloučit sestavy … a upravit v editoru**. Sestavy z různých skupin sloučit nejde. AI: `assembly.create`
-  s víc sestavami, dotaz `selection.wholeKind` řekne, co vznikne.
+- **Seskupit nábytek**: vyber jen volné skříňky a Ctrl+G (tlačítko **Seskupit (N. sestava)**) – vznikne
+  rovnou nábytková sestava (okno ukáže její označení). Info box sestavy má nahoře **Upravit v editoru** a
+  seznam **Členové sestavy**; klik na řádek vybere kus, „‹ Nábytková sestava“ nebo Esc vrátí sestavu. Starou
+  skupinu ze samého nábytku převede tlačítko **Převést na nábytkovou sestavu**. AI: `group.toAssembly`,
+  dotaz `selection.wholeKind`.
+- **Nábytková sestava ve skupině** (ukázka `?ukazka=sestava-ve-skupine`) – je-li ve výběru aspoň jedna
+  nábytková sestava (dvě sestavy, sestava + volné skříně, sestava + stěna), Ctrl+G vytvoří **skupinu**:
+  sestavy do ní jdou celé, volné skříně jako prvky (okno to řekne, tlačítko ukáže důvod v bublině). Klik
+  vybere skupinu, **Tab** sestavu, další Tab jeden kus; Esc vrací výběr o patro výš. V seznamu **Prvky
+  skupiny** je sestava jeden řádek – klik ji vybere, dvojklik otevře editor nábytku. Propojená kopie skupiny
+  má vlastní sestavu s vlastním označením; změna kusu v jedné kopii se přenese do ostatních. Skupina do
+  sestavy nejde.
+- **Sloučit sestavy a přidat skříň** – jen v editoru nábytku: **Sloučit s jinou sestavou ▾** (sestavy na
+  stejném podlaží a ve stejné skupině, nejbližší první) – zůstane označení otevřené sestavy, kusy se
+  přečíslují a společné díly druhé sestavy přejdou s ní; **Přidat skříň do sestavy ▾** přidá volnou skříň.
+  AI: `assembly.create` s víc sestavami, `assembly.addMember`; dotaz `assembly.list` vrátí kandidáty
+  (`joinAssemblyIds`, `joinCabinetIds`).
+- **Pracovní deska patří sestavě** – desku zakládáš jen v editoru nábytku; v projektu vybrané volné skříňky
+  místo tlačítka ukážou cestu Seskupit › Upravit v editoru › Pracovní desky. Desku přes skříně dvou sestav
+  (nebo sestavy a volné skříně) program odmítne – nejdřív je slouč v editoru.
 
 ## Související
 

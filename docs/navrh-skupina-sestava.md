@@ -50,8 +50,14 @@ týž poloostrov.
 ### 3.1 Kdy vznikne sestava a kdy skupina
 
 1. **Seskupit (Ctrl+G, pravé tlačítko › Seskupit) nad výběrem jen z nábytku** (skříně, stoly, volné desky,
-   pracovní desky, společné díly) **vytvoří sestavu** (`assembly.create`). Okno s názvem ukáže „Vznikne sestava
-   nábytku A05“ a nabídne název.
+   pracovní desky, společné díly) **vytvoří sestavu** (`assembly.create`). Okno s názvem ukáže „Vznikne
+   nábytková sestava A05“ a nabídne název. Platí jen pro **volný** nábytek (pokyn uživatele 2026-12-21).
+   **Je-li ve výběru aspoň jedna nábytková sestava** (dvě sestavy, sestava + volné skříně, sestava + stěna),
+   **Seskupit vytvoří skupinu** (pokyn uživatele 2026-12-21): sestavy do ní jdou celé (vnoření, 3.5), volné
+   skříně jako prvky. Sloučit sestavy a přidat skříň do sestavy jde jen v editoru nábytku (**Sloučit s jinou
+   sestavou**, **Přidat skříň do sestavy**; příkazy `assembly.create` se sestavami a `assembly.addMember`).
+   V rozhraní se „Sestava“ píše **Nábytková sestava** (úzké popisky „N. sestava“); id příkazů a formát dat
+   zůstávají.
 2. **Výběr se stěnami, deskami stropu, kótami apod. vytvoří skupinu** (`group.create`) jako dnes. Nábytek, který
    už je v sestavě, do ní vejde **celou sestavou** (vnoření, 3.5). Volná skříňka mimo sestavu vejde jako prvek.
 3. **Pracovní deska ve výběru doplní své skříňky** (stejné pravidlo jako E4f 3). Deska, jejíž skříňky by byly ve
@@ -102,8 +108,9 @@ uvnitř sestavy) ne – sestava drží jen nábytek.
 - Deska patří sestavě, leží-li **všechny její skříňky** v téže sestavě; pak je v seznamu členů, jde se sestavou
   při posunu, kopii a do knihovny (`pack.ts` to už dělá).
 - Deska přes dvě sestavy (např. linka u stěny + ostrov spojené jednou deskou) se nepřipustí – v kuchyňských
-  programech je to jedna řada. Uživatel buď sestavy spojí (vybrat obě › Seskupit = sloučit do jedné), nebo
-  desku rozdělí spojem (E4f).
+  programech je to jedna řada. Uživatel buď sestavy spojí (editor nábytku › Sloučit s jinou sestavou), nebo
+  desku rozdělí spojem (E4f). Pracovní deska je vždy součást nábytkové sestavy, ve výkresu samostatně není
+  (pokyn uživatele 2026-12-21).
 - Volná deska (`cabinet.createTop`) je kus sestavy jako stůl.
 - **Veškerá práce s nábytkem v editoru** (pokyn uživatele 2026-12-21: „myslel jsem, že pracovní deska se bude
   také přidávat v editoru nábytku. Prostě chci veškerou práci s nábytkem mít v editoru.“): tvorba a úpravy
@@ -115,10 +122,11 @@ uvnitř sestavy) ne – sestava drží jen nábytek.
 | Příkaz / dotaz | Změna |
 |---|---|
 | `group.create` | výběr jen z nábytku odmítne s opravou `findings.fix = assembly.create {memberIds}` (myš i AI dojdou ke stejnému výsledku) |
-| `assembly.create` | přijme i pracovní desky (doplní skříňky) a volné desky; více sestav ve výběru = sloučení |
+| `assembly.create` | přijme i pracovní desky (doplní skříňky) a volné desky; více sestav ve výběru = sloučení (myší jen z editoru nábytku) |
 | `group.toAssembly {groupId}` | nový: převod skupiny z nábytku na sestavu |
 | `group.create` se sestavou | člen může být id sestavy (vnoření, etapa 2) |
 | dotaz `selection.wholeKind` | nový: co by Seskupit vytvořilo (`assembly` / `group`) a proč – pro AI i okno s názvem |
+| dotaz `assembly.list` | `joinAssemblyIds` / `joinCabinetIds`: co jde sloučit / přidat (stejné podlaží a skupina) |
 
 Scénář `ai/scenario-*.test.ts`: kuchyň z příkazů → Seskupit → sestava → Upravit v editoru → převod staré skupiny.
 
@@ -157,9 +165,17 @@ psal dvakrát. `moje-atypy` na S1 nečeká.
    Group jsou dva režimy).
 5. **Deska přes dvě sestavy se odmítne** s nabídkou sloučit sestavy nebo vložit spoj.
 6. **Sestava může být ve skupině, skupina v sestavě ne** (Revit: assembly ve skupině ano).
-7. **Seskupit dvě sestavy = sloučení do jedné** (označení zůstane první; členové přečíslují A05.1…).
+7. ~~Seskupit dvě sestavy = sloučení do jedné~~ – zrušeno pokynem uživatele 2026-12-21: Seskupit se sestavou
+   ve výběru dělá skupinu; sloučení (označení zůstane otevřené sestavě, členové se přečíslují) je v editoru
+   nábytku.
 8. Skupina ze smíšeného výběru, kde je volná skříňka, ji nechá jako prvek (bez nucené sestavy); hint v okně
    „Nábytek bez sestavy – pro editor sestavy ho nejdřív seskup zvlášť“.
+9. **Pracovní deska mimo sestavu** (pokyn 2026-12-21, k potvrzení): jádro odmítne `worktop.create / update`
+   nad skříněmi dvou sestav nebo sestavy a volných skříní („spoj je v editoru nábytku“). V projektu nad volnými
+   skříněmi není tlačítko Pracovní deska, jen nápověda „Seskupit › Upravit v editoru › Pracovní desky“
+   (varianta „odmítnout s nápovědou“, ne automatické seskupení – Seskupit má zůstat vědomý krok). Deska nad
+   samými volnými skříněmi příkazem AI zatím projde: vynutit to v jádře mění ~35 souborů testů a ukázek
+   (víc než 150 řádků), zůstává jako samostatný úkol.
 
 ## 6. Rozhodující otázka
 

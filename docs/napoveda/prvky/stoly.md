@@ -33,4 +33,4 @@ průchodkou, blokem zásuvek a zásuvkou pod deskou a kulatý stůl ø 1 200 s c
 
 ## Související
 
-[Nábytek na míru (skříň)](napoveda:nabytek) · [Předměty](napoveda:predmety) · [Sestavy](napoveda:sestavy)
+[Nábytek na míru (skříň)](napoveda:nabytek) · [Předměty](napoveda:predmety) · [Nábytkové sestavy](napoveda:sestavy)
