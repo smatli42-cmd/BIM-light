@@ -75,7 +75,7 @@ const CATEGORY: Readonly<Record<string, string>> = {
 export function candidateLabel(m: Model, c: Candidate): string {
   if (c.kind === 'assembly') {
     const a = m.furnitureAssemblies[c.id];
-    return `Sestava „${a ? `${a.mark} ${a.name}` : ''}“ (${c.ids.length} prvků)`;
+    return `Nábytková sestava „${a ? `${a.mark} ${a.name}` : ''}“ (${c.ids.length} prvků)`;
   }
   if (c.kind === 'group') {
     const g = m.groups[c.id];

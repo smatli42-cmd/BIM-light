@@ -34,7 +34,7 @@ function tip(s: Session, it: RowItem): string {
 
 function offReason(s: Session, g: RowGroup, tool: ToolId): string | null {
   if (editedCabinet(s)) return 'v editoru skříně jsou nástroje v paletě vlevo';
-  if (editedAssembly(s)) return 'v editoru sestavy jsou nástroje v paletě vlevo';
+  if (editedAssembly(s)) return 'v editoru nábytku jsou nástroje v paletě vlevo';
   if (is3DFocused(s) && !TOOLS_3D.has(tool)) return NOT_IN_3D;
   // Úpravy 2D kresby si vybírají samy až po spuštění, jako v AutoCADu (pokyn uživatele 2026-12-15).
   if (g.needsSelection && !tool.startsWith('draft') && s.selection.ids().length === 0)

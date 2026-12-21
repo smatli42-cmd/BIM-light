@@ -124,7 +124,7 @@ function More({ s, a, close }: { s: Session; a: FurnitureAssembly; close: () => 
     <>
       <MenuItem
         icon="assembly"
-        label="Rozpustit sestavu"
+        label="Rozpustit nábytkovou sestavu"
         testid="asm-dissolve"
         onClick={go(() => s.run('assembly.dissolve', { assemblyId: a.id }))}
       />

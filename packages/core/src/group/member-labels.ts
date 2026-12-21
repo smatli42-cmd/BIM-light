@@ -58,7 +58,7 @@ export function assemblyRow(m: Model, assemblyId: Id): MemberRow | null {
   return {
     id: a.id,
     kind: 'furnitureAssembly',
-    label: `Sestava ${a.mark} ${a.name}`,
+    label: `Nábytková sestava ${a.mark} ${a.name}`,
     detail: `${a.memberIds.length} ks`,
   };
 }

@@ -38,7 +38,7 @@ function AssemblyTop({ s, a }: { s: Session; a: FurnitureAssembly }) {
       <button
         class="primary"
         data-testid="assembly-editor-open"
-        title="Editor celé sestavy (i dvojklik na sestavu)"
+        title="Editor nábytku pro celou nábytkovou sestavu (i dvojklik na sestavu)"
         onClick={() => openAssemblyEditor(s, a.id)}
       >
         Upravit v editoru
@@ -53,7 +53,7 @@ export function AssemblyInfo({ s, a }: { s: Session; a: FurnitureAssembly }) {
     <section data-testid="assembly-info">
       <AssemblyTop s={s} a={a} />
       <p>
-        <b>{a.mark}</b> – sestava nábytku. Klik vybere celou sestavu, Tab jeden kus.
+        <b>{a.mark}</b> – nábytková sestava. Klik vybere celou sestavu, Tab jeden kus.
       </p>
       <Txt
         label="Název"
@@ -78,7 +78,7 @@ export function AssemblyInfo({ s, a }: { s: Session; a: FurnitureAssembly }) {
         id={a.id}
         kind="assembly"
         link={a.library}
-        suggest={[a.mark, a.name].filter(Boolean).join(' ') || 'Sestava'}
+        suggest={[a.mark, a.name].filter(Boolean).join(' ') || 'Nábytková sestava'}
       />
     </section>
   );
@@ -103,7 +103,7 @@ export function AssemblyButtons({ s, cabinets }: { s: Session; cabinets: readonl
     );
   if (owners.some(Boolean) || cabinets.some((c) => c.shared)) return null;
   const create = () => {
-    const r = s.run('assembly.create', { memberIds: cabinets.map((c) => c.id), name: 'Sestava' });
+    const r = s.run('assembly.create', { memberIds: cabinets.map((c) => c.id), name: 'Nábytková sestava' });
     const id = r.ok ? r.created[0] : undefined;
     const a = id ? s.model.furnitureAssemblies[id] : undefined;
     if (a) selectIds(s, assemblyPickIds(s.model, a));

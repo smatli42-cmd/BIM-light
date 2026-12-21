@@ -19,7 +19,7 @@ import { Icon, IconButton } from '../../icons/Icon.tsx';
 import { deleteFurniture, duplicateFurniture } from './FurnitureMenus.tsx';
 import { FurniturePreview } from './FurniturePreview.tsx';
 
-const KIND_ONE = { cabinet: 'Skříňka', table: 'Stůl', assembly: 'Sestava' } as const;
+const KIND_ONE = { cabinet: 'Skříňka', table: 'Stůl', assembly: 'Nábytková sestava' } as const;
 const mm = (n: number) => Math.round(n).toLocaleString('cs-CZ');
 
 function NameField({ s, e }: { s: Session; e: AtypEntry }) {

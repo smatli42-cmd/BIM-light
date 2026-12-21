@@ -20,7 +20,7 @@ const kindId = (k: string) => `asm-shared-${k}`;
 const GROUPS: readonly PalGroup[] = [
   {
     id: 'sestava',
-    name: 'Sestava',
+    name: 'N. sestava',
     tools: [
       { id: 'asm-add-piece', label: 'Přidat kus' },
       {

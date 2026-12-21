@@ -72,11 +72,11 @@ function BackButton({ s, index, mark }: { s: Session; index: number; mark: strin
     <Button
       small
       testid="cab-editor-back"
-      title="Zpět na celou sestavu (Esc bez výběru)"
+      title="Zpět na celou nábytkovou sestavu (Esc bez výběru)"
       onClick={() => backToAssembly(s, index)}
     >
       <Icon name="back" size={15} />
-      Sestava {mark}
+      N. sestava {mark}
     </Button>
   );
 }

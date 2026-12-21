@@ -20,7 +20,7 @@ function pruned(m: Model, notes?: string[]): Model {
     changed = true;
     if (ids.length) out[a.id] = { ...a, memberIds: ids };
     else {
-      notes?.push(`Sestava ${a.mark} zanikla – nemá už žádného člena.`);
+      notes?.push(`Nábytková sestava ${a.mark} zanikla – nemá už žádného člena.`);
     }
   }
   return changed ? { ...m, furnitureAssemblies: out } : m;

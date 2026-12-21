@@ -209,7 +209,7 @@ export function selectionHeading(s: Session): { title: string; sub: string } | n
   const n = s.selection.ids().length;
   if (!n) return null;
   const a = selectedAssembly(s);
-  if (a) return { title: 'Sestava nábytku', sub: `${a.mark} ${a.name}` };
+  if (a) return { title: 'Nábytková sestava', sub: `${a.mark} ${a.name}` };
   const rows = [...new Set(keys.map((k) => INFO_ROWS[k]))];
   const row = rows[0];
   if (rows.length !== 1 || !row) return { title: 'Výběr', sub: `vybráno: ${n}` };

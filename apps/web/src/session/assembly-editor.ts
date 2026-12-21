@@ -159,9 +159,9 @@ export function backToAssembly(s: Session, index = s.active) {
   s.changed();
 }
 
-/** Štítek záložky: „Sestava A05“, s otevřeným kusem „Sestava A05 › A05.2“. */
+/** Štítek záložky: „Nábytková sestava A05“, s otevřeným kusem „Nábytková sestava A05 › A05.2“. */
 export function assemblyTabLabel(s: Session, id: Id, cabId?: Id | null): string {
   const a = s.model.furnitureAssemblies[id];
   const c = cabId ? s.model.cabinets?.[cabId] : null;
-  return `Sestava ${a?.mark ?? ''}${c ? ` › ${c.mark}` : ''}`;
+  return `Nábytková sestava ${a?.mark ?? ''}${c ? ` › ${c.mark}` : ''}`;
 }

@@ -108,7 +108,7 @@ describe(`${N}: posun, otočení, vyjmutí`, () => {
     expect(r.ok).toBe(true);
     expect(f.model.furnitureAssemblies).toEqual({});
     expect(Object.values(f.model.cabinets).filter((c) => c.shared)).toEqual([]);
-    expect(JSON.stringify(r)).toContain('Sestava A06 zanikla');
+    expect(JSON.stringify(r)).toContain('Nábytková sestava A06 zanikla');
     expect(low).toHaveLength(2);
   });
 

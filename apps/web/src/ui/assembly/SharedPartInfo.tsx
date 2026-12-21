@@ -101,7 +101,7 @@ export function SharedPartInfo({ s, c, b }: { s: Session; c: Cabinet; b: SharedB
   const len = Math.round(Math.max(box.dx, box.dy, box.dz));
   return (
     <div data-testid="shared-sel">
-      <Section title={`${c.mark} ${SHARED_PART_NAMES[b.kind]} – sestava ${a.mark}`}>
+      <Section title={`${c.mark} ${SHARED_PART_NAMES[b.kind]} – nábytková sestava ${a.mark}`}>
         <Txt label="Název" testid="shared-name" value={c.name} on={(x) => upd('name', x)} />
         <p data-testid="shared-length">
           Délka {len} mm{len > MAX_BOARD_LENGTH ? ' – delší než deska, bude spoj' : ''}

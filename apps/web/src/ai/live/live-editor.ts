@@ -22,7 +22,7 @@ function cabinetEditor(s: Session, id: unknown): ToolReply {
 /** Editor celé sestavy nábytku (A5d akceptační list 8). */
 function assemblyEditor(s: Session, id: unknown): ToolReply {
   if (typeof id !== 'string' || !s.model.furnitureAssemblies[id])
-    return fail('unknown-assembly', 'Sestava nenalezena – zadej assemblyId (assembly_list).');
+    return fail('unknown-assembly', 'Nábytková sestava nenalezena – zadej assemblyId (assembly_list).');
   openAssemblyEditor(s, id);
   return { ok: true, data: { assemblyId: windowAssembly(s, s.active)?.id ?? null } };
 }

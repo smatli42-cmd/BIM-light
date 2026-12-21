@@ -73,7 +73,7 @@ export function BackToGroup({ s }: { s: Session }) {
     return (
       <button type="button" class="cr-back" data-testid="assembly-back" onClick={() => backToAssembly(s)}>
         <Glyph name="back" size={16} />
-        Sestava {a.mark} {a.name}
+        Nábytková sestava {a.mark} {a.name}
       </button>
     );
   if (!g) return null;
