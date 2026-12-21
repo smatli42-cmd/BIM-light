@@ -23,6 +23,10 @@ test('maketa menu skupiny A1–A2: Prvky skupiny, klik na řádek vybere prvek, 
   await rows.first().click();
   await expect.poll(async () => (await picked(page)).cabinetIds?.length).toBe(1);
   await expect(page.getByTestId('group-back')).toContainText('Poloostrov');
+  // Kontrola rozdílu: Esc s rozdělaným nástrojem zruší nástroj, výběr prvku zůstane (pravidla-interakce).
+  await page.getByRole('button', { name: 'Přesunout' }).click();
+  await page.keyboard.press('Escape');
+  await expect.poll(async () => (await picked(page)).cabinetIds?.length).toBe(1);
   await page.keyboard.press('Escape');
   await expect.poll(async () => (await picked(page)).cabinetIds?.length).toBeGreaterThan(1);
 });

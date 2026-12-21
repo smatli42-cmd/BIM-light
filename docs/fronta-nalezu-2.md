@@ -275,3 +275,4 @@ Výkres, model a snímky zůstaly mimo repo.
 | Z1-1 | střední | B | Značky 2D Z1 (kontrola rozdílu): akceptační list kap. 14 má testy jen částečně – chybí ověření pera čar (př. 2), kóty viditelné přes masku (př. 5), textu „proč“ grafiky (př. 7), paty u ±0 (př. 4) a pohledu / 3D (př. 3). |
 | Z1-2 | nízký | B | Maska značky (`SYMBOL_MASK_ROLE`) se řadí jen v plátně (`render/primitives.ts`); export SVG / tisk ji kreslí v pořadí výplně → čáry pod maskou mohou prosvítat. |
 | Z1-3 | nízký | B | `symbol.copyTo` kopíruje `annotationLayerId` bez kontroly cílového vlastníka a dovolí duplikát na stejný cíl. |
+| MS-1 | nízký | B | Menu skupiny (`ui/worktop/JunctionMarks.tsx`, `WorktopMenu.tsx`): značky spojů a geometrie desky se počítají při každém překreslení překryvů vybrané desky; u velkých desek mezipaměť podle desky a skříněk. |

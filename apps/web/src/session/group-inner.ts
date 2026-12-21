@@ -22,6 +22,8 @@ export const groupName = (s: Session, groupId: Id) => {
 
 /** Vrátí výběr na skupinu; true = bylo co vracet (Esc tím skončí). */
 export function backToGroup(s: Session): boolean {
+  // Esc nejdřív zavře nabídku a zruší rozdělaný nástroj (pravidla-interakce), až pak vrací výběr na skupinu.
+  if (s.menu || s.tool.id !== 'select') return false;
   const g = innerGroup(s);
   if (!g) return false;
   selectIds(s, groupUi(s).edit ? [] : leafMembers(s.model, g));

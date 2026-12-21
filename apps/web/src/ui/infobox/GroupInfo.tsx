@@ -85,7 +85,7 @@ function OneGroup({ s, groupId }: { s: Session; groupId: Id }) {
           </button>
         )}
       </div>
-      {flag('menu-skupiny') && <MemberList s={s} groupId={groupId} />}
+      {flag('menu-skupiny') && <MemberList key={groupId} s={s} groupId={groupId} />}
       <GroupInstance s={s} groupId={groupId} />
       <CopyFields s={s} groupId={groupId} />
     </>
