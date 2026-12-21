@@ -1,5 +1,6 @@
 // Příkazy sestavy nábytku (A5, navrh-atyp-nabytek-2 3.11 a kap. 5): vytvoření z vybraných atypů, přidání
 // a vyjmutí člena, název, rozpuštění. Poloha sestavy = poloha členů (posun a otočení přes selection.*).
+import { alignBareCorpus } from '../../furniture-assembly/align-corpus.ts';
 import { withMemberMarks } from '../../furniture-assembly/follow.ts';
 import type { FurnitureAssembly } from '../../furniture-assembly/types.ts';
 import { nextFurnitureMark } from '../../furniture/marks.ts';
@@ -36,7 +37,8 @@ export const assemblyCreate = defineCommand<{ memberIds: Id[]; name?: string }>(
     'spodní řada dřív). Sestava se posouvá a otáčí celá (selection.move/transform s memberIds). Vrací id sestavy. ' +
     'memberIds může obsahovat sestavy nebo jejich kusy: víc sestav se sloučí do první (zůstane její označení, ' +
     'členové se přečíslují, volné kusy přibudou). Kusy ve skupině: sestava je nahradí ve stejné skupině; kusy ' +
-    'z různých skupin ani skupina v sestavě nejdou (selection.wholeKind).',
+    'z různých skupin ani skupina v sestavě nejdou (selection.wholeKind). Skříň bez čel, stojící v rovině ' +
+    'sousedů s čely, se zarovná korpusem s jejich korpusy (kratší o tloušťku čela, záda zůstanou).',
   group: GROUP,
   examples: [{ memberIds: ['CABINET_1', 'CABINET_2'], name: 'Kuchyňská linka' }],
   params: S.object({ memberIds: MEMBER_IDS, name: NAME }, ['memberIds']),
@@ -65,7 +67,7 @@ export const assemblyCreate = defineCommand<{ memberIds: Id[]; name?: string }>(
       name: p.name?.trim() || 'Sestava',
       memberIds: ids,
     };
-    const m = withMemberMarks(putAssembly(model, a));
+    const m = withMemberMarks(alignBareCorpus(putAssembly(model, a), ids, ids));
     return { model: absorbInGroup(m, parent, a.id, ids), created: [a.id] };
   },
 });
@@ -83,7 +85,8 @@ export const assemblyAddMember = defineCommand<{ assemblyId: Id; memberIds: Id[]
     const { ids } = checkedMembers(model, p.memberIds, a.storeyId);
     // Volný kus (mimo skupiny) přibude do skupiny sestavy; kus z jiné skupiny se odmítne (kontrola S2).
     const parent = commonGroup(model, [a.id, ...ids.filter((id) => groupOf(model, id))]);
-    const m = putAssembly(model, { ...a, memberIds: [...a.memberIds, ...ids] });
+    const all = [...a.memberIds, ...ids];
+    const m = alignBareCorpus(putAssembly(model, { ...a, memberIds: all }), ids, all);
     return { model: absorbInGroup(withMemberMarks(m), parent, a.id, ids) };
   },
 });

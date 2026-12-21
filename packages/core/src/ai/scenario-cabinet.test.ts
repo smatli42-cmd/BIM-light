@@ -344,3 +344,37 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
     expect(got).toEqual(b);
   });
 });
+
+describe('AI scénář: standard-skici-nabytek SK-2 / korpus bez čel v sestavě', () => {
+  it('standard-skici-nabytek 7.2 pravidlo 2: skříň bez čel v sestavě má korpus v líci s korpusy sousedů', () => {
+    const c = start();
+    const mk = (x: number, doors: number) =>
+      c.ai.call<string[]>('cabinet.create', {
+        storeyId: c.storeyId,
+        point: { x, y: 1000 },
+        width: 600,
+        height: 720,
+        depth: 600,
+        doors,
+      })[0] as string;
+    const [a, b, d] = [mk(0, 1), mk(600, 0), mk(1200, 1)];
+    const [asm] = c.ai.call<string[]>('assembly.create', { memberIds: [a, b] });
+    const front = (id: string) => {
+      const row = c.ai.call<{
+        position: { y: number };
+        boards: { role: string; name: string; y?: number }[];
+      }>('cabinet.get', { cabinetId: id });
+      return row;
+    };
+    const depthOf = (id: string) =>
+      c.ai.call<{ size: { depth: number } }>('cabinet.get', { cabinetId: id }).size;
+    // Korpus skříně bez čel o tloušťku čela (18) kratší a posunutý dozadu: záda zůstala.
+    expect(front(b).position.y).toBe(1018);
+    expect(depthOf(b).depth).toBe(582);
+    expect(front(a).position.y).toBe(1000);
+    // Přidání další skříně bez čel: jen skříň, která stála v rovině sousedů, se zarovná; opakování nic nemění.
+    const e = mk(1800, 0);
+    c.ai.call('assembly.addMember', { assemblyId: asm, memberIds: [d, e] });
+    expect(front(e).position.y).toBe(1018);
+  });
+});
