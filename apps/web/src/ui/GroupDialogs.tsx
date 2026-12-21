@@ -5,7 +5,23 @@ import type { Session } from '../session/session.ts';
 import { IconButton } from './icons/Icon.tsx';
 import '../styles/groups.css';
 
-function NameDialog({ s, initial, mark }: { s: Session; initial: string; mark?: string | undefined }) {
+/** Věta pod nadpisem: vznikne sestava, sloučení sestav nebo sestava do skupiny celá (S2). */
+function Note({ mark, note }: { mark?: string | undefined; note?: string | undefined }) {
+  if (!mark && !note) return null;
+  return (
+    <p class="muted" data-testid="group-dialog-assembly">
+      {note ?? `Vznikne sestava nábytku ${mark}`}
+    </p>
+  );
+}
+
+function NameDialog(p: {
+  s: Session;
+  initial: string;
+  mark?: string | undefined;
+  note?: string | undefined;
+}) {
+  const { s, initial, mark } = p;
   const [name, setName] = useState(initial);
   const cancel = () => {
     groupUi(s).dialog = null;
@@ -29,11 +45,7 @@ function NameDialog({ s, initial, mark }: { s: Session; initial: string; mark?: 
           <h2 class="content-title">Seskupit</h2>
           <IconButton icon="close" label="Zavřít" onClick={cancel} />
         </div>
-        {mark && (
-          <p class="muted" data-testid="group-dialog-assembly">
-            Vznikne sestava nábytku {mark}
-          </p>
-        )}
+        <Note mark={mark} note={p.note} />
         <label>
           {mark ? 'Název sestavy' : 'Název skupiny'}
           <input
@@ -56,5 +68,7 @@ function NameDialog({ s, initial, mark }: { s: Session; initial: string; mark?: 
 
 export function GroupDialogs({ s }: { s: Session }) {
   const d = groupUi(s).dialog;
-  return <>{d && <NameDialog key={d.ids.join()} s={s} initial={d.name} mark={d.assembly?.mark} />}</>;
+  return (
+    <>{d && <NameDialog key={d.ids.join()} s={s} initial={d.name} mark={d.assembly?.mark} note={d.note} />}</>
+  );
 }

@@ -1,14 +1,23 @@
 // Seznam Prvky skupiny v info boxu (maketa menu skupiny A1): řádek = ikona druhu, popisek, údaj, šipka.
-// Klik vybere prvek sám (jako Tab+klik). Mimo režim úprav 4 řádky + „další N“, v režimu celý seznam.
+// Klik vybere prvek sám (jako Tab+klik); řádek sestavy vybere sestavu, dvojklik otevře její editor (S2). Mimo režim úprav 4 řádky + „další N“, v režimu celý seznam.
 import { memberRows, type Id, type MemberRow } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { groupUi, selectIds } from '../../session/groups.ts';
 import type { Session } from '../../session/session.ts';
 import { Glyph } from './glyphs.tsx';
 import { backToGroup, groupName, innerGroup } from '../../session/group-inner.ts';
-import { backToAssembly, innerAssembly } from '../../session/assembly-group.ts';
+import { backToAssembly, innerAssembly, selectAssembly } from '../../session/assembly-group.ts';
+import { openAssemblyEditor } from '../../session/assembly-editor.ts';
 
 const SHORT = 4;
+
+/** Klik na řádek vybere prvek sám; řádek sestavy (S2) vybere celou sestavu. */
+function pickRow(s: Session, r: MemberRow) {
+  const a = r.kind === 'furnitureAssembly' ? s.model.furnitureAssemblies[r.id] : undefined;
+  if (a) return selectAssembly(s, a);
+  selectIds(s, [r.id]);
+  s.changed();
+}
 
 export function MemberList({ s, groupId }: { s: Session; groupId: Id }) {
   return <RowList s={s} rows={memberRows(s.model, groupId)} title="Prvky skupiny" full={!!groupUi(s).edit} />;
@@ -31,10 +40,8 @@ export function RowList(p: { s: Session; rows: readonly MemberRow[]; title: stri
           type="button"
           class="mr"
           data-testid="group-member"
-          onClick={() => {
-            selectIds(s, [r.id]);
-            s.changed();
-          }}
+          onClick={() => pickRow(s, r)}
+          onDblClick={() => r.kind === 'furnitureAssembly' && openAssemblyEditor(s, r.id)}
         >
           <i class={`mr-ic mr-${r.kind}`} />
           <b>{r.label}</b>
@@ -59,8 +66,9 @@ export function RowList(p: { s: Session; rows: readonly MemberRow[]; title: stri
 
 /** Řádek „‹ Skupina <název>“ nad vlastnostmi prvku vybraného uvnitř skupiny. */
 export function BackToGroup({ s }: { s: Session }) {
-  const g = innerGroup(s);
-  const a = g ? null : innerAssembly(s);
+  // Kus sestavy ve skupině: nejdřív zpět na sestavu (S2, Rozhodl Code 5), celá sestava pak na skupinu.
+  const a = innerAssembly(s);
+  const g = a ? null : innerGroup(s);
   if (a)
     return (
       <button type="button" class="cr-back" data-testid="assembly-back" onClick={() => backToAssembly(s)}>

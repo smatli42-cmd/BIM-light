@@ -21,7 +21,8 @@ import type { Session } from './session.ts';
 
 export interface GroupUi {
   /** Okno názvu nové skupiny (Seskupit). */
-  dialog: { ids: Id[]; name: string; assembly?: { memberIds: Id[]; mark: string } } | null;
+  /** note = věta pod nadpisem okna, když jde o sestavu (sloučení, sestava do skupiny celá – S2). */
+  dialog: { ids: Id[]; name: string; note?: string; assembly?: { memberIds: Id[]; mark: string } } | null;
   /** Režim Upravit skupinu: skupina a značka v historii na začátku (Hotovo sloučí kroky do jednoho). */
   edit: { groupId: Id; start: HistoryMark; base: Model } | null;
   /** Poslední volba kopie: Propojená (true) / Samostatná (false). */
@@ -99,16 +100,19 @@ export function afterPick(s: Session, before: readonly Id[], toggle: boolean) {
 export function startGroup(s: Session): boolean {
   const ids = selectedIds(s);
   if (!ids.length) return false;
-  const k = kindOf(s, ids);
+  const k = kindOf(s, ids, groupUi(s).edit?.groupId);
+  const first = k.assemblyIds?.[0] ? s.model.furnitureAssemblies[k.assemblyIds[0]] : undefined;
+  const note = first ? { note: k.reason } : {};
   if (k?.kind === 'assembly' && k.mark) {
-    groupUi(s).dialog = { ids, name: 'Sestava', assembly: { memberIds: [...k.memberIds], mark: k.mark } };
+    const assembly = { memberIds: [...k.memberIds], mark: k.mark };
+    groupUi(s).dialog = { ids, name: first?.name ?? 'Sestava', ...note, assembly };
     s.changed();
     return true;
   }
   const used = new Set(Object.values(s.model.groupTypes).map((t) => t.name));
   let n = 1;
   while (used.has(`Skupina ${n}`)) n++;
-  groupUi(s).dialog = { ids, name: `Skupina ${n}` };
+  groupUi(s).dialog = { ids, name: `Skupina ${n}`, ...note };
   s.changed();
   return true;
 }

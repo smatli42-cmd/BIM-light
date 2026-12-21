@@ -1,6 +1,6 @@
 // Tab jako v Revitu (pravidla-interakce: Výběr – Tab, Skupiny prvků 3): kandidáti pod kurzorem ve všech oknech
 // (půdorys, řez). Prvek ve skupině nabídne nejdřív celou skupinu, pak sám sebe. Tab posune předvýběr
-// (zvýraznění) na dalšího kandidáta, klik vybere zvýrazněného (Shift / Ctrl přidá / ubere). Kandidát je
+// (zvýraznění) na dalšího kandidáta (u sestavy ve skupině: skupina → sestava → kus), klik vybere zvýrazněného (Shift / Ctrl přidá / ubere). Kandidát je
 // vidět ve stavovém řádku. Jen stav rozhraní – model se nemění. Stejný mechanismus používají nástroje, které
 // čekají klik na prvek (Trám – pásek, kleština, výměna, sloupek; připomínka uživatele 2026-11-29: sloupek pod
 // vaznicí v půdorysu): jen jednotlivé prvky, klik použije zvýrazněného kandidáta. Karta prvku ukazuje vždy
@@ -35,28 +35,32 @@ export interface CycleCard {
 }
 
 /**
- * Kandidáti z prvků pod kurzorem (v pořadí přednosti): prvek ve skupině nahradí jeho skupina, jednotlivé
- * prvky skupin jdou až za ní. V režimu Upravit skupinu jen jednotlivé prvky.
+ * Kandidáti z prvků pod kurzorem (v pořadí přednosti): prvek ve skupině nahradí jeho skupina, za ní sestava
+ * ve skupině (navrh-skupina-sestava 3.5, Rozhodl Code S2 5), jednotlivé prvky skupin a sestav až nakonec.
+ * V režimu Upravit skupinu jen jednotlivé prvky.
  */
 export function candidates(m: Model, under: readonly Id[], single = false): Candidate[] {
   const ids = [...new Set(under)];
+  if (single) return ids.map((id) => ({ kind: 'element', id, ids: [id], rep: id }));
   const out: Candidate[] = [];
   const seen = new Set<Id>();
+  const once = (c: Candidate) => {
+    if (!seen.has(c.id)) out.push(c);
+    seen.add(c.id);
+  };
+  const asm = (id: Id) => {
+    const a = pickAssemblyOf(m, id);
+    if (a) once({ kind: 'assembly', id: a.id, ids: assemblyPickIds(m, a), rep: id });
+  };
   for (const id of ids) {
-    const g = single ? undefined : topGroupOf(m, id);
-    const a = single || g ? null : pickAssemblyOf(m, id);
-    if (a) {
-      if (!seen.has(a.id)) out.push({ kind: 'assembly', id: a.id, ids: assemblyPickIds(m, a), rep: id });
-      seen.add(a.id);
-    } else if (!g) out.push({ kind: 'element', id, ids: [id], rep: id });
-    else if (!seen.has(g)) {
-      seen.add(g);
-      out.push({ kind: 'group', id: g, ids: leafMembers(m, g), rep: id });
-    }
+    const g = topGroupOf(m, id);
+    if (g) once({ kind: 'group', id: g, ids: leafMembers(m, g), rep: id });
+    else if (pickAssemblyOf(m, id)) asm(id);
+    else out.push({ kind: 'element', id, ids: [id], rep: id });
   }
+  for (const id of ids) if (topGroupOf(m, id)) asm(id);
   for (const id of ids)
-    if (!single && (topGroupOf(m, id) || pickAssemblyOf(m, id)))
-      out.push({ kind: 'element', id, ids: [id], rep: id });
+    if (topGroupOf(m, id) || pickAssemblyOf(m, id)) out.push({ kind: 'element', id, ids: [id], rep: id });
   return out;
 }
 

@@ -13,8 +13,9 @@ import { selectedAssembly } from './assembly-editor.ts';
 import { selectIds } from './groups.ts';
 import type { Session } from './session.ts';
 
-/** Co vytvoří Seskupit z výběru (sestava, nebo skupina). */
-export const kindOf = (s: Session, ids: readonly Id[]): WholeKind => wholeKind(s.model, ids);
+/** Co vytvoří Seskupit z výběru (sestava, nebo skupina); within = skupina v režimu úprav. */
+export const kindOf = (s: Session, ids: readonly Id[], within?: Id): WholeKind =>
+  wholeKind(s.model, ids, within);
 
 /** Sestava jediného vybraného kusu, společného dílu nebo pracovní desky na jejích kusech; jinak null. */
 export function innerAssembly(s: Session): FurnitureAssembly | null {
