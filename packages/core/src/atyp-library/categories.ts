@@ -1,6 +1,7 @@
 // Kategorie knihovny nábytku (maketa docs/maketa-moje-atypy.md bod 2, A5b-1): pět výchozích (Skříně, Stoly,
 // Sestavy, Kuchyň spodní, Kuchyň horní) a vlastní složky. Položka bez kategorie patří podle druhu.
 import type { AtypKind } from './types.ts';
+import { uniqueName } from '../model/unique-name.ts';
 
 export const DEFAULT_CATEGORIES = ['Skříně', 'Stoly', 'Sestavy', 'Kuchyň spodní', 'Kuchyň horní'] as const;
 
@@ -26,7 +27,5 @@ export const isDefaultCategory = (name: string) => (DEFAULT_CATEGORIES as readon
 
 /** Volný název: „Název“, jinak „Název (2)“, „Název (3)“… (jako kopie mezi projekty). */
 export function freeName(taken: readonly string[], name: string): string {
-  const base = name.trim().replace(/ \(\d+\)$/, '');
-  if (!taken.includes(name.trim())) return name.trim();
-  for (let i = 2; ; i++) if (!taken.includes(`${base} (${i})`)) return `${base} (${i})`;
+  return uniqueName(taken, name.trim(), (i) => `${name.trim().replace(/ \(\d+\)$/, '')} (${i})`);
 }

@@ -37,7 +37,7 @@
   top: var(--gap-2);
   left: var(--gap-2);
   padding: 0 var(--gap-2);
-  border-radius: 999px;
+  border-radius: var(--r-lg);
   font-size: var(--fs-xs);
   background: var(--surface-2);
   color: var(--muted);
