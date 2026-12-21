@@ -32,3 +32,16 @@ Uživatel schválil: „Zapni natrvalo“. Přepínač `moje-atypy` je smazán, 
 starý způsob (nabídka Nábytek › Moje atypy, tlačítka Uložit atyp / sestavu, e2e `moje-atypy.spec.ts`) zmizel
 (bod 10 výše už neplatí). Zbytek knihovny – tažení dlaždice do kategorie, starší verze, Vybrat ve výkresu
 (body 6, 8 výše; A5b-2) – přijde v další etapě.
+
+## A5b-2 – Rozhodl Code (k potvrzení; náhled `nahledy/knihovna-a5b2`, SCHEMA_VERSION 141)
+
+1. Knihovna drží jen poslední verzi položky (jako soubor rodiny v Revitu). „Starší verze“ v panelu Položka
+   proto = kopie ve výkresu se starší verzí a tlačítko Aktualizovat na vN.
+2. Otisk obsahu nezahrnuje polohu, natočení, podlaží, označení, název, stav, variantu ani kóty – posun kopie ji
+   neoznačí jako upravenou. Kopie bez otisku (vložené před A5b-2) platí za neupravené.
+3. Co se změní porovnává kusy sestavy podle názvu; změněné kusy se v náhledu V knihovně obtáhnou oranžově.
+4. Import páruje položku souboru s knihovnou podle id, jinak podle názvu a druhu. Výchozí volba: nová a novější
+   Nahradit (zaškrtnuté), stejná a starší nezaškrtnuté. Nahradit ponechá id knihovny, verze aspoň o 1 vyšší.
+5. Odpojit a hromadná aktualizace jsou kroky Zpět (mění model); správa knihovny dál není.
+6. Uložit jako vN (stav Upraveno) uloží novou verzi téže položky; Uložit znovu (V knihovně není) založí novou.
+7. Tažení dlaždice: uvnitř okna na kategorii = přesun, ven z okna = vložení do výkresu.

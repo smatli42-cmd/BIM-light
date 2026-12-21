@@ -39,12 +39,30 @@ Moje atypy se otevírají v okně **Knihovna** na kartě **Nábytek**
 - ukládání: vyber atyp nebo sestavu a v info boxu **Uložit do knihovny…** – název, kategorie, druh se
   pozná sám. Existuje-li název, vybereš **novou verzi** (výchozí) nebo **novou položku „… (2)“**.
 
-## Aktualizovat z knihovny
+## Stav vložené kopie
 
-Vložený kus si pamatuje, odkud je: info box ukáže „Z knihovny: název (verze N)“. Když je v knihovně
-novější verze, info box to ohlásí a **Aktualizovat z knihovny** kusy nahradí – poloha, natočení,
-podlaží, označení, stav a varianta zůstanou. Smazaná položka se jen ohlásí. Změna v knihovně sama nic
-v projektu nepřepíše.
+Kus vložený z knihovny si pamatuje položku, verzi a **otisk obsahu** (krátký kód z rozměrů a dílů; posun ani
+natočení ho nemění). Info box vybrané kopie ukáže jeden z pěti stavů:
+
+- **Shodná s knihovnou** (zelená) – nic nenabízí;
+- **Knihovna má novější verzi** (oranžová) – **Co se změní…** / **Aktualizovat na vN**;
+- **Upraveno v projektu** (modrá) – **Uložit jako vN** / **Vrátit podle knihovny**;
+- **Upraveno tady i v knihovně** (fialová) – Co se změní… / **Uložit jako novou položku** / **Přepsat podle vN**;
+- **V knihovně už není** (šedá) – **Uložit znovu** / **Odpojit** (zůstane obyčejný kus).
+
+**Co se změní** ukáže náhled Ve výkresu → V knihovně se změněnými kusy oranžově, seznam změn, varování při
+změně šířky a co zůstane (poloha, natočení, podlaží, popisek, stav a varianta). Zaškrtnutím aktualizuješ
+najednou i další starší kopie ve výkresu – vše jedním krokem Zpět. Změna v knihovně sama nic nepřepíše.
+
+V okně Knihovna › Nábytek přetáhni dlaždici na kategorii vlevo a položka se přesune. Panel **Položka** ukáže
+kopie ve výkresu, **Starší verze** (kopie se starší verzí, Aktualizovat na vN) a **Vybrat ve výkresu**.
+Knihovna drží jen poslední verzi; starší verze žijí jen jako kopie ve výkresech.
+
+## Import
+
+**Importovat…** ukáže položky souboru se zaškrtnutím, kategorií a stavem: *nová*, *máš v2 · v souboru v3*,
+*stejnou verzi už máš*. U položky, kterou už máš, vybereš **Nahradit** (nová verze téže položky – kopie ve
+výkresech ji poznají), **Ponechat obě** (vedle jako „… (2)“) nebo **Přeskočit**.
 
 ## Správa
 
@@ -52,4 +70,5 @@ v projektu nepřepíše.
 a **nahrát ze souboru**. Poškozený soubor se ukáže s důvodem a jde jen smazat.
 
 Pro AI: dotazy `atypLibrary.pack`, `atypLibrary.list`, příkazy `atypLibrary.save`, `atypLibrary.place`,
-`atypLibrary.update`, správa (kategorie, přesun, duplikát) dotazem `atypLibrary.manage`.
+`atypLibrary.update` (i více kopií `ids`), `atypLibrary.unlink`, dotazy `atypLibrary.linkState`,
+`atypLibrary.diff`, `atypLibrary.copies`, `atypLibrary.import`, správa (kategorie, přesun, duplikát) dotazem `atypLibrary.manage`.
