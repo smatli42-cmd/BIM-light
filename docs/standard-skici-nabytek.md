@@ -61,3 +61,40 @@ fotka.
 2. Uživatel tabulku potvrdí nebo opraví.
 3. AI postaví model přes MCP v jedné dávce (`ai_batch`, jeden krok Zpět) a ukáže snímek čela, půdorysu a 3D.
 4. Reálné skici klientů se do repa nikdy neukládají (repo je veřejné).
+
+## 7. Jak AI čte jednoduchou skicu (výchozí pravidla)
+
+Platí od 2026-12-21. Je to **výchozí sada**, kterou upřesňujeme po každém testu – chyba v modelu se řeší
+upřesněním pravidla a novým postavením, **ne** změnou programu. Co se nakreslí jinak, má přednost před
+výchozím pravidlem. Co pravidla nepokrývají, AI napíše do „co jsem přečetl“ jako otázku.
+
+### 7.1 Pokyny uživatele (2026-12-21, doslova)
+
+1. „otvirani se kresli tak ze cary se spojuji tam kde je madlo“
+2. „Prostredni skrinka nema byt vysunuta zaroven s dvirky ale korpusy musi byt zarovnane pokud neni urceno jinak v nakresu“
+3. „sokl … ma to byt pouze spolecny sokl zepredu“
+
+### 7.2 Pravidla a jak se splní (příkazy a parametry programu)
+
+| # | Pravidlo | Příkazy a parametry |
+|---|---|---|
+| 1 | **Otevírání dvířek.** Čáry (plná = otevřená, čárkovaná = směr křídla) se sbíhají na straně madla; **závěsy jsou na opačné straně**. Madlo vlevo → závěs vpravo. | `cabinet.setCorpus` / `cabinet.create`: `doors: 1`, `hinge: "left" \| "right"` (strana závěsu při pohledu zepředu). Madlo: `cabinet.setHandle` (`orient`, `place`, `side`, `edge`). |
+| 2 | **Korpusy v sestavě jsou zarovnané** do jedné roviny vpředu i vzadu; předstupují jen čela (dvířka, zásuvky), pokud skica neříká jinak. Skříň bez čel (police) má korpus stejně hluboký jako sousedé, ne o tloušťku čela delší. | Hloubka skříně `depth` je **včetně čel**. Čelní skříň: `depth` = hloubka korpusu + tloušťka čela (18). Otevřená skříň bez čel: `depth` o tloušťku čela menší, než je celková, a poloha `cabinet.move` / `selection.move` o stejnou míru dozadu tak, aby **zadní líc i líc korpusu** seděly se sousedy. Kontrola: půdorys a 3D, líce korpusů v jedné čáře. |
+| 3 | **Společný sokl** je jen **čelní deska** přes celou řadu. Žádné vratky ani boky, pokud nejsou nakreslené. Skříně na soklu **stojí** (boky končí nad soklem, nesahají k podlaze). | Skříním `plinth: 0` (vlastní sokly pryč) a **ne** `plinthStyle`; společný sokl `assembly.addSharedPart` `{ kind: "plinth", returns: "none", height: <výška soklu>, overhang: <zapuštění za líc čel> }`. Líc soklu s lícem čel: `overhang: 0`; zapuštěný sokl: `overhang` = zapuštění v mm. Hloubka vratek `depth` se nepoužívá (bez vratek). Bez společného dílu (jednotlivé skříně): `plinth` + `plinthStyle: "flush"`. |
+
+### 7.3 Potvrzené výchozí předpoklady (testy 1 a 2)
+
+| Předpoklad | Jak se splní |
+|---|---|
+| Svislá kóta, která sahá **pod sokl** (od podlahy), je **výška včetně soklu**. | `height` = kóta; sokl uvnitř: `plinth` / `returns`. |
+| Šířky bez kót jsou **shodné** (celek ÷ počet). | `width` každé skříně = celek ÷ počet. |
+| Police bez označení jsou **stavitelné a rozložené rovnoměrně**. | `shelves: n` (stejně rozložené), polic je o jednu méně než přihrádek. |
+| Zásuvky bez kót jsou **stejně vysoké**. | `cabinet.splitSpace` na stejné díly + `cabinet.setSpace` zásuvky; stejné výšky `cabinet.setSpaceSize` jen u jiné výšky. |
+| **Kroužek = knoflík, silná čára = madlo** (tyčové svislé). | `cabinet.setHandle` / `cabinet.setFront` `handle` (knoflík / tyčové madlo). |
+| Desky **18 mm**, **výchozí dekor programu**. | `thickness: 18` (výchozí), materiál a dekor se neurčují (`cabinet.setRole` jen při zadání). |
+
+### 7.4 Postup stavby sestavy
+
+1. Skříně: `cabinet.create` (rozměry z 7.2 a 7.3), čela a přihrádky, madla.
+2. `assembly.create` ze skříní (zleva doprava), pak společné díly `assembly.addSharedPart`.
+3. Vše v jedné dávce `ai_batch begin` … `commit`; kontrola `app_capture` 3D a `app_state` bez chyb.
