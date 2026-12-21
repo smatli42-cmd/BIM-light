@@ -4,6 +4,7 @@
 import { flag } from '../../flags.ts';
 import { newSymbol } from '../../session/editor2d.ts';
 import { closeLibrary, libraryUi, setLibraryUi, type LibraryTab } from '../../session/library-state.ts';
+import { hasDxfSample, openDxfSample, pickDxf } from '../../session/dxf-import.ts';
 import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
@@ -71,12 +72,34 @@ function FurnitureFoot({ s }: { s: Session }) {
   );
 }
 
+/** Importovat DXF… (Z4, ?flags=znacky-dxf); v ukázce importu i vymyšlený zkušební soubor. */
+function ImportDxf({ s }: { s: Session }) {
+  const on = flag('znacky-dxf');
+  return (
+    <>
+      <button
+        type="button"
+        class="btn"
+        disabled={!on}
+        title={on ? 'Načte značky ze souboru DXF (každý blok = značka)' : 'Import DXF čeká na schválení (Z4)'}
+        data-testid="lib-dxf"
+        onClick={() => void pickDxf(s)}
+      >
+        <Icon name="import" size={16} /> Importovat DXF…
+      </button>
+      {on && hasDxfSample() && (
+        <button type="button" class="btn" data-testid="lib-dxf-sample" onClick={() => openDxfSample(s)}>
+          Zkušební soubor DXF
+        </button>
+      )}
+    </>
+  );
+}
+
 function Foot({ s }: { s: Session }) {
   return (
     <>
-      <button type="button" class="btn" disabled title="Import DXF přijde v etapě Z4">
-        <Icon name="export" size={16} /> Importovat DXF…
-      </button>
+      <ImportDxf s={s} />
       <button
         type="button"
         class="btn"

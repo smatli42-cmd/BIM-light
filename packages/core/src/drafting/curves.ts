@@ -63,7 +63,7 @@ export function polygonPath(
 }
 
 /** Křivka z oblouků přes body po trojicích (lichý počet bodů; poslední oblouk může být úsečka). */
-function arcsThrough(pts: readonly Vec2[], closed: boolean): DraftPath {
+export function arcsThrough(pts: readonly Vec2[], closed: boolean): DraftPath {
   const points: Vec2[] = [];
   const bulges: number[] = [];
   for (let i = 0; i + 2 < pts.length; i += 2) {

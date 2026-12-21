@@ -83,6 +83,7 @@ export * from './sheet/index.ts';
 export * from './ref-sheet/index.ts';
 export * from './block/index.ts';
 export * from './symbol/index.ts';
+export * from './dxf/index.ts';
 export * from './profile/index.ts';
 export * from './composition/index.ts';
 export * from './check/walls.ts';

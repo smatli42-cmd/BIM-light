@@ -36,6 +36,12 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
+  {
+    name: 'znacky-dxf',
+    description: 'Knihovna › Značky 2D › Importovat DXF… (Z4): značky ze souborů výrobců s náhledem',
+    owner: 'znacky',
+    until: '2027-01-05',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';

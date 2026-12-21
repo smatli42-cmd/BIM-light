@@ -3,6 +3,8 @@
 // stránka je spustí svým AiSession nad živým editorem). app_list / app_use / app_state vybírají stránku a čtou
 // stav programu; project_open s cestou přepne zpět na soubor; project_save v programu jen poradí (RC 4).
 import { error, TEMPLATE_TOOL_NAMES, type Bridge, type McpResult, type McpTool } from './bridge.ts';
+import { DXF_TOOL, dxfRunArgs } from './dxf-tools.ts';
+import { FileError } from './files.ts';
 import type { LivePages } from './live-pages.ts';
 import { RefQueryError } from '@bim-light/core';
 import { hasSheetRef } from './pdf/sheet-ref.ts';
@@ -69,6 +71,7 @@ export class Router {
     if (t.name === 'pdf.compare' || t.name === 'pdf.overlay') return this.compare(t.name, args);
     // Výkres PDF čte most sám, ať je připojený program, nebo soubor (navrh-pdf-podklad 5).
     if (PDF_TOOL_NAMES.has(t.name)) return this.bridge.pdfTool(t.name, args);
+    if (t.name === DXF_TOOL) return this.importDxf(args);
     // Nástroj programu otevře port mostu naživo (jen okno, které program potřebuje, drží port).
     if (t.name.startsWith('app.')) await this.live?.open();
     if (t.name === 'app.list') return text(this.listing());
@@ -97,6 +100,16 @@ export class Router {
     // Převzetí nastavení v programu: zdroj přečte most z disku, sloučení udělá jádro ve stránce.
     if (STANDARDS_TOOL_NAMES.has(t.name)) return this.bridge.standardsTool(t.name, args, this.liveCall());
     return this.forward(t.name, args);
+  }
+
+  /** Import DXF: soubor čte most, značky zakládá jádro přes command_run (v programu i v souboru). */
+  private async importDxf(args: Record<string, unknown>): Promise<McpResult> {
+    try {
+      return await this.run('command_run', dxfRunArgs(args));
+    } catch (e) {
+      if (e instanceof FileError) return error('file', e.message);
+      throw e;
+    }
   }
 
   /**

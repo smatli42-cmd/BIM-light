@@ -2,6 +2,7 @@
 import { titleBlockFields, titleBlockList } from './title-block.ts';
 import { blockGet, blockList } from './blocks.ts';
 import { symbolLibraryList, symbolList } from './symbols.ts';
+import { dxfInspect } from './dxf.ts';
 import { profileList } from './profiles.ts';
 import { frontStyleList } from './front-styles.ts';
 import { annotationLayerList } from './annotation-layers.ts';
@@ -171,6 +172,7 @@ export const CORE_QUERIES = [
   blockGet,
   symbolList,
   symbolLibraryList,
+  dxfInspect,
   profileList,
   frontStyleList,
   storeyList,

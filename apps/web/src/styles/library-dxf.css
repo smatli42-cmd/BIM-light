@@ -1,0 +1,157 @@
+/* Dialog Import DXF (návrh Značky 2D 9.1, 9.3; Z4): bloky | náhled a čáry | volby. */
+.dxf-dialog .dlg-body {
+  padding: 0;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+.dxf-body {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr) 17rem;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.dxf-side,
+.dxf-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  min-height: 0;
+  overflow-y: auto;
+}
+.dxf-side {
+  border-right: 1px solid var(--line-strong);
+}
+.dxf-opts {
+  border-left: 1px solid var(--line-strong);
+}
+.dxf-side-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.dxf-side-head .muted,
+.dxf-opts .muted,
+.dxf-src-text .muted {
+  font-size: var(--fs-xs);
+}
+.dxf-list {
+  flex: 1;
+  min-height: 6rem;
+  overflow-y: auto;
+}
+.dxf-src {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem;
+  border-radius: var(--r);
+}
+.dxf-src.sel {
+  background: var(--accent-soft);
+}
+.dxf-dialog .dxf-src-btn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dxf-thumb {
+  width: 4rem;
+  height: 3rem;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--btn-line);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+}
+.dxf-src-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.dxf-src-text strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dxf-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.8rem;
+}
+.dxf-preview {
+  flex: 1 1 14rem;
+  min-height: 10rem;
+  border: 1px solid var(--btn-line);
+  border-radius: var(--r);
+  background: var(--paper);
+  overflow: hidden;
+}
+.dxf-preview p {
+  padding: 1rem;
+}
+.dxf-size,
+.dxf-skip {
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+.dxf-lines {
+  flex: 0 1 17rem;
+  min-height: 9rem;
+  overflow: auto;
+}
+.dxf-lines-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.3rem;
+}
+.dxf-lines table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.dxf-lines th {
+  text-align: left;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.dxf-lines td {
+  padding: 0.15rem 0.4rem 0.15rem 0;
+}
+.dxf-lines tr.off {
+  opacity: 0.5;
+}
+.dxf-layer {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dxf-all-pen,
+.dxf-dialog .dxf-check {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+}
+.dxf-opts h4 {
+  margin: 0.4rem 0 0;
+}
+.dxf-opts p {
+  margin: 0;
+}

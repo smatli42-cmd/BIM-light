@@ -43,6 +43,7 @@ export const INSTRUCTIONS = [
   'project_save poradí Soubor › Uložit. Chyba disconnected = stránka se odpojila a dávka se vrátila.',
   'Se souborem: project_open (cesta od uživatele; create + sample pro zkoušku), project_summary, ai_batch begin,',
   'zápisy a opravy podle findings, drawing_render, ai_batch commit, project_save; řekni, kde soubor je.',
+  'Značky 2D z DXF (ramínka, postavy, zařizovací předměty): dxf_importFile {path, inspect: true}, pak s options.',
   'Přenos prvků mezi projekty: project_open zdroj, clipboard_saveFile (ids, cesta .bimmod), project_open cíl,',
   'clipboard_pasteFile (storeyId, point; nejdřív dryRun), project_save; stejné jméno typu s jiným obsahem =',
   '„Název (2)“ – řekni to uživateli. Šablony: template_list, project_newFromTemplate {path, templateId},',
