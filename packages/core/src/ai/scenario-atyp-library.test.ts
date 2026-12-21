@@ -67,9 +67,17 @@ describe(`AI scénář: ${P} / Moje atypy`, () => {
     const after = must(b.ai.call<Assembly[]>('assembly.list').find((x) => x.id === aid));
     expect([after.mark, after.library?.version]).toEqual([placed.mark, 2]);
 
-    const list = b.ai.call<{ tabs: { name: string; entries: { name: string }[] }[] }>('atypLibrary.list', {
+    const list = b.ai.call<{ entries: { category: string }[] }>('atypLibrary.list', {
       library: [entry(p2, 2)],
+      category: 'Sestavy',
     });
-    expect(list.tabs.map((t) => t.entries.length)).toEqual([0, 0, 1]);
+    expect(list.entries.map((x) => x.category)).toEqual(['Sestavy']);
+    const moved = b.ai.call<{ entries: { category: string }[] }>('atypLibrary.manage', {
+      library: [entry(p2, 2)],
+      op: 'move',
+      id: 'kuchyn-novak',
+      category: 'Kuchyň spodní',
+    });
+    expect(moved.entries.map((x) => x.category)).toEqual(['Kuchyň spodní']);
   });
 });

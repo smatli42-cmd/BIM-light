@@ -30,9 +30,9 @@ interface Pasted {
 }
 
 /** Vloží balíček atypu na podlaží bez posunu; vrací model a nový atyp. */
-function paste(model: Model, pkg: ClipPackage, storeyId: Id, ctx: CommandContext): Pasted {
+function paste(model: Model, pkg: ClipPackage, storeyId: Id, ctx: CommandContext, lift = 0): Pasted {
   const src = entryCabinet(pkg);
-  const r = pastePackage(model, pkg, { storeyId, vector: { x: 0, y: 0, z: 0 } }, ctx);
+  const r = pastePackage(model, pkg, { storeyId, vector: { x: 0, y: 0, z: lift } }, ctx);
   const id = r.copies.get(src.id);
   const cabinet = id ? r.model.cabinets[id] : undefined;
   if (!cabinet) fail('invalid', `Atyp „${src.name}“ z knihovny nejde vložit`);
@@ -44,6 +44,8 @@ export interface PlaceWhere {
   readonly point: Vec2;
   /** Natočení ve stupních (mezerník po 90°). */
   readonly rotation?: number;
+  /** Výška navíc nad uloženou (mm, info box Nad podlahou). */
+  readonly lift?: number;
   readonly wall?: Wall;
   readonly status?: Status;
 }
@@ -66,7 +68,7 @@ export function placeAtyp(
   w: PlaceWhere,
   ctx: CommandContext,
 ): { model: Model; created: Id[] } {
-  const p = paste(model, pkg, w.storeyId, ctx);
+  const p = paste(model, pkg, w.storeyId, ctx, w.lift ?? 0);
   const free = { position: { x: w.point.x, y: w.point.y }, angle: w.rotation ?? 0 };
   const box = cabinetBox(p.cabinet);
   const pose = w.wall ? againstWall(p.model, w.wall, w.point, box.dx, box.dy) : free;

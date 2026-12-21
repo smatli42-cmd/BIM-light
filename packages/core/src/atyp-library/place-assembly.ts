@@ -38,8 +38,14 @@ function flat(pkg: ClipPackage): ClipPackage {
   return { ...pkg, model: { ...pkg.model, cabinets, furnitureAssemblies: {} } };
 }
 
-function pasteFlat(m: Model, pkg: ClipPackage, storeyId: Id, v: Vec2, ctx: CommandContext): Pasted {
-  const r = pastePackage(m, flat(pkg), { storeyId, vector: { x: v.x, y: v.y, z: 0 } }, ctx);
+function pasteFlat(
+  m: Model,
+  pkg: ClipPackage,
+  storeyId: Id,
+  v: Vec2 & { z?: number },
+  ctx: CommandContext,
+): Pasted {
+  const r = pastePackage(m, flat(pkg), { storeyId, vector: { x: v.x, y: v.y, z: v.z ?? 0 } }, ctx);
   return { model: r.model, created: r.created, copies: r.copies };
 }
 
@@ -119,6 +125,8 @@ export interface PlaceAssemblyWhere {
   /** Střed obálky sestavy v půdorysu. */
   readonly point: Vec2;
   readonly rotation?: number;
+  /** Výška navíc nad uloženou (mm, info box Nad podlahou). */
+  readonly lift?: number;
   readonly status?: Status;
 }
 
@@ -130,7 +138,7 @@ export function placeAssembly(
   w: PlaceAssemblyWhere,
   ctx: CommandContext,
 ): { model: Model; created: Id[] } {
-  const v = { x: w.point.x - pkg.base.x, y: w.point.y - pkg.base.y };
+  const v = { x: w.point.x - pkg.base.x, y: w.point.y - pkg.base.y, z: w.lift ?? 0 };
   const p = pasteFlat(model, pkg, w.storeyId, v, ctx);
   const rotated = turned(p, rotationAbout(w.point, w.rotation ?? 0), ctx);
   const id = ctx.newId();

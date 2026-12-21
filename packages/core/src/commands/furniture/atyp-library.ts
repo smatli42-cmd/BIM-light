@@ -76,6 +76,7 @@ interface PlaceParams {
   storeyId?: Id;
   point: Vec2;
   rotation?: number;
+  elevation?: number;
   wallId?: Id;
   status?: Status;
 }
@@ -96,6 +97,7 @@ export const atypLibraryPlace = defineCommand<PlaceParams>({
       storeyId: { ...S.id, description: 'podlaží (bez wallId povinné)' },
       point: S.point,
       rotation: S.number('natočení (°), výchozí 0'),
+      elevation: S.number('výška nad podlahou navíc k uložené (mm), výchozí 0'),
       wallId: { ...S.id, description: 'stěna, ke které atyp přiléhá zády (jen atyp, ne sestava)' },
       status: S.enumOf(STATUSES, 'stav: existing / demolished / new; výchozí new'),
     },
@@ -121,6 +123,7 @@ export const atypLibraryPlace = defineCommand<PlaceParams>({
       storeyId,
       point: p.point,
       ...(p.rotation !== undefined && { rotation: p.rotation }),
+      ...(p.elevation && { lift: p.elevation }),
       ...(p.status && { status: p.status }),
     };
     if (e.kind === 'assembly') return placeAssembly(model, e.package, e, where, ctx);

@@ -22,3 +22,15 @@ export {
 } from './types.ts';
 export type { AtypEntry, AtypEntryMeta, AtypEntrySummary, AtypKind } from './types.ts';
 export type { AtypLibraryLink } from '../furniture/library-link.ts';
+export {
+  DEFAULT_CATEGORIES,
+  defaultCategory,
+  freeName,
+  isDefaultCategory,
+  libraryCategories,
+} from './categories.ts';
+export { ATYP_LIBRARY_OPS, duplicateEntry, manageAtypLibrary } from './manage.ts';
+export type { AtypLibraryData, AtypLibraryOp } from './manage.ts';
+export { libraryObject as atypLibraryObject } from './file.ts';
+export { atypEntryPreview } from './preview.ts';
+export type { PreviewPiece } from './preview.ts';

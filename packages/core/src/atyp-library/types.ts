@@ -27,6 +27,8 @@ export interface AtypEntryMeta {
   readonly id: string;
   readonly name: string;
   readonly kind: AtypKind;
+  /** Kategorie okna Knihovna › Nábytek (A5b-1, maketa bod 2); starý soubor bez ní = podle druhu. */
+  readonly category: string;
   /** Zvyšuje se uložením se stejným názvem (odkaz v projektu pozná novější verzi). */
   readonly version: number;
   /** ISO čas uložení. */

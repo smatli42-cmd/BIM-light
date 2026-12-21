@@ -4,6 +4,7 @@
 import type { ClipPackage } from '../clipboard/types.ts';
 import { createGlobalId } from '../ids/index.ts';
 import type { Platform } from '../persistence/platform.ts';
+import { defaultCategory, freeName } from './categories.ts';
 import {
   checkEntryPackage,
   parseAtypEntry,
@@ -13,6 +14,7 @@ import {
   serializeAtypLibrary,
   type AtypEntryLoad,
 } from './file.ts';
+import { duplicateEntry, manageAtypLibrary, type AtypLibraryOp } from './manage.ts';
 import {
   ATYP_FILE_EXTENSION,
   ATYP_LIBRARY_DIR,
@@ -30,6 +32,13 @@ export interface SaveAtypInput {
   readonly kind: AtypKind;
   /** Přepsat položku s tímto id (nová verze); chybí = nová položka. */
   readonly replaceId?: string;
+  /** Kategorie; chybí = podle druhu (nová) / dosavadní (nová verze). */
+  readonly category?: string;
+  /**
+   * Název už v knihovně je (maketa bod 4): `version` = nová verze té položky (výchozí), `new` = nová položka
+   * „Název (2)“. Bez shody názvu se vždy založí nová položka.
+   */
+  readonly mode?: 'version' | 'new';
 }
 
 export interface AtypImportResult {
@@ -42,6 +51,8 @@ export interface AtypImportResult {
 
 const clean = (s: string | undefined) => (s ?? '').trim();
 const safe = (s: string) => s.replace(/[\\/:*?"<>|]+/g, '_');
+/** Soubor vlastních kategorií (řádek = název); nekončí .json, seznam položek ho přeskočí. */
+const CATEGORIES_FILE = 'kategorie.txt';
 
 export class AtypLibraryStore {
   constructor(
@@ -78,33 +89,89 @@ export class AtypLibraryStore {
     return parseAtypEntry(await this.platform.readText(path));
   }
 
-  /** Uloží balíček; přepsání stejného id zvýší verzi. */
+  /** Vlastní kategorie (soubor kategorie.txt; chybí = žádné). */
+  async categories(): Promise<string[]> {
+    const path = `${this.dir}/${CATEGORIES_FILE}`;
+    if (!(await this.platform.exists(path))) return [];
+    const text = await this.platform.readText(path).catch(() => '');
+    return text
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
+  }
+
+  private writeCategories(list: readonly string[]) {
+    return this.platform.writeTextAtomic(`${this.dir}/${CATEGORIES_FILE}`, list.join('\n'));
+  }
+
+  /** Čitelné položky celé (pro správu a export). */
+  private async all(): Promise<AtypEntry[]> {
+    const out: AtypEntry[] = [];
+    for (const s of await this.list()) {
+      if (s.broken !== undefined) continue;
+      const r = await this.read(s.id);
+      if (r.ok) out.push(r.entry);
+    }
+    return out;
+  }
+
+  /** Položka stejného názvu, které by uložení dalo novou verzi (maketa bod 4). */
+  async sameName(name: string): Promise<AtypEntryMeta | undefined> {
+    const rows = await this.list();
+    for (const r of rows) if (r.broken === undefined && r.name === clean(name)) return r;
+    return undefined;
+  }
+
+  /** Uloží balíček: nová položka, nebo nová verze (replaceId / stejný název v režimu `version`). */
   async save(pkg: ClipPackage, input: SaveAtypInput): Promise<AtypEntry> {
-    const name = clean(input.name);
+    let name = clean(input.name);
     if (!name) throw new Error('Atyp v knihovně musí mít název');
     let id = this.newId();
     let version = 1;
-    if (input.replaceId) {
-      const old = await this.read(input.replaceId);
+    let category = clean(input.category) || defaultCategory(input.kind);
+    const same = input.replaceId ? undefined : await this.sameName(name);
+    const replaceId = input.replaceId ?? (input.mode !== 'new' ? same?.id : undefined);
+    if (replaceId) {
+      const old = await this.read(replaceId);
       if (!old.ok) throw new Error(old.error);
       id = old.entry.id;
       version = old.entry.version + 1;
+      category = clean(input.category) || old.entry.category;
+    } else if (same) {
+      name = freeName(
+        (await this.list()).flatMap((r) => (r.broken === undefined ? [r.name] : [])),
+        name,
+      );
     }
     const savedAt = this.platform.now().toISOString();
-    const e: AtypEntry = { id, name, kind: input.kind, version, savedAt, package: pkg };
+    const e: AtypEntry = { id, name, kind: input.kind, category, version, savedAt, package: pkg };
     checkEntryPackage(e);
     await this.write(e);
     return e;
   }
 
+  /**
+   * Úprava knihovny (maketa bod 5): přejmenovat, přesunout, duplikovat, smazat, kategorie. Stejná funkce
+   * jádra jako dotaz atypLibrary.manage; zapíše jen změněné soubory. Vrací novou položku u duplikátu.
+   */
+  async manage(op: AtypLibraryOp): Promise<AtypEntry | undefined> {
+    const lib = { entries: await this.all(), categories: await this.categories() };
+    const now = this.platform.now().toISOString();
+    if (op.op === 'duplicate') {
+      const e = duplicateEntry(lib, op.id, this.newId(), now);
+      await this.write(e);
+      return e;
+    }
+    const next = manageAtypLibrary(lib, op, { newId: this.newId, now });
+    for (const e of next.entries) if (!lib.entries.includes(e)) await this.write(e);
+    if (op.op === 'delete') await this.remove(op.id);
+    if (next.categories !== lib.categories) await this.writeCategories(next.categories);
+    return undefined;
+  }
+
   /** Přejmenuje položku; verze se nemění (obsah zůstal). */
-  async rename(id: string, name: string): Promise<AtypEntry> {
-    const r = await this.read(id);
-    if (!r.ok) throw new Error(r.error);
-    if (!clean(name)) throw new Error('Atyp v knihovně musí mít název');
-    const e = { ...r.entry, name: clean(name) };
-    await this.write(e);
-    return e;
+  async rename(id: string, name: string): Promise<void> {
+    await this.manage({ op: 'rename', id, name });
   }
 
   /** Smaže položku podle id nebo názvu souboru (i poškozenou). */
@@ -113,15 +180,10 @@ export class AtypLibraryStore {
     return this.platform.remove(own ? `${this.dir}/${idOrFile}` : this.path(idOrFile));
   }
 
-  /** Text exportu: celá knihovna, nebo jen položka `id` (poškozené položky se vynechají). */
+  /** Text exportu: celá knihovna s kategoriemi, nebo jen položka `id` (poškozené se vynechají). */
   async exportText(id?: string): Promise<string> {
-    const entries: AtypEntry[] = [];
-    for (const s of await this.list()) {
-      if (s.broken !== undefined || (id !== undefined && s.id !== id)) continue;
-      const r = await this.read(s.id);
-      if (r.ok) entries.push(r.entry);
-    }
-    return serializeAtypLibrary(entries);
+    const entries = (await this.all()).filter((e) => id === undefined || e.id === id);
+    return serializeAtypLibrary(entries, id === undefined ? await this.categories() : []);
   }
 
   /** Nahraje export (nebo jednu položku); stejné id přepíše jen novější nebo stejnou verzi. */
@@ -144,6 +206,9 @@ export class AtypLibraryStore {
       await this.write(e);
       (old ? updated : added).push(e.name);
     }
+    const custom = await this.categories();
+    const more = lib.categories.filter((c) => !custom.includes(c));
+    if (more.length) await this.writeCategories([...custom, ...more]);
     return { added, updated, skipped, broken };
   }
 }

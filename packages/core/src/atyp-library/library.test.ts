@@ -172,13 +172,16 @@ describe(N, () => {
       ok: false,
       error: 'Atyp v knihovně je poškozený: neznámé pole „barva“',
     });
-    const q = a.query<{ tabs: { name: string; entries: { name: string }[] }[] }>('atypLibrary.list', {
-      library: JSON.parse(text),
-    });
-    expect(q.tabs.map((t) => [t.name, t.entries.map((x) => x.name)])).toEqual([
-      ['Skříně', ['Skříň']],
-      ['Stoly', []],
-      ['Sestavy', ['Kuchyň']],
+    type L = { categories: { name: string; count: number }[]; entries: { name: string; category: string }[] };
+    const q = a.query<L>('atypLibrary.list', { library: JSON.parse(text) });
+    expect(q.entries.map((x) => [x.name, x.category])).toEqual([
+      ['Kuchyň', 'Sestavy'],
+      ['Skříň', 'Skříně'],
+    ]);
+    expect(q.categories.slice(0, 3)).toEqual([
+      { name: 'Skříně', count: 1 },
+      { name: 'Stoly', count: 0 },
+      { name: 'Sestavy', count: 1 },
     ]);
   });
 });

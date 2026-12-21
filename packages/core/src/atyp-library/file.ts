@@ -5,6 +5,7 @@ import { serializeClipPackage } from '../clipboard/platform.ts';
 import { readClipPackage } from '../clipboard/read.ts';
 import { CommandFailure } from '../commands/types.ts';
 import { SCHEMA_VERSION } from '../model/types.ts';
+import { defaultCategory } from './categories.ts';
 import { entryAssembly, entryCabinet } from './pack.ts';
 import {
   ATYP_ENTRY_FORMAT,
@@ -21,19 +22,31 @@ export type AtypEntryLoad =
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
-const KNOWN = new Set(['format', 'id', 'name', 'kind', 'version', 'savedAt', 'schemaVersion', 'package']);
+const KNOWN = new Set([
+  'format',
+  'id',
+  'name',
+  'kind',
+  'category',
+  'version',
+  'savedAt',
+  'schemaVersion',
+  'package',
+]);
 
 /** Hlavička z objektu souboru; chybné pole = český důvod. */
 function readMeta(raw: Record<string, unknown>): AtypEntryMeta | string {
-  const { id, name, kind, version, savedAt } = raw;
+  const { id, name, kind, category, version, savedAt } = raw;
   const odd = Object.keys(raw).find((k) => !KNOWN.has(k));
   if (odd) return `neznámé pole „${odd}“`;
   if (typeof id !== 'string' || !id) return 'chybí id';
   if (typeof name !== 'string' || !name.trim()) return 'chybí název';
   if (!ATYP_KINDS.includes(kind as AtypKind)) return `neznámý druh „${String(kind)}“`;
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) return 'chybná verze';
+  if (category !== undefined && (typeof category !== 'string' || !category.trim())) return 'chybná kategorie';
   const at = typeof savedAt === 'string' ? savedAt : '';
-  return { id, name, kind: kind as AtypKind, version, savedAt: at };
+  const cat = typeof category === 'string' ? category.trim() : defaultCategory(kind as AtypKind);
+  return { id, name, kind: kind as AtypKind, category: cat, version, savedAt: at };
 }
 
 /** Kontrola, že balíček odpovídá druhu položky. */
@@ -95,14 +108,28 @@ export function peekAtypEntry(text: string): (AtypEntryMeta & { schemaVersion: n
 }
 
 /** Text exportu knihovny. */
-export function serializeAtypLibrary(entries: readonly AtypEntry[]): string {
-  return JSON.stringify({ format: ATYP_LIBRARY_FORMAT, entries: entries.map(entryObject) });
+export function serializeAtypLibrary(
+  entries: readonly AtypEntry[],
+  categories: readonly string[] = [],
+): string {
+  return JSON.stringify(libraryObject(entries, categories));
+}
+
+/** Objekt exportu knihovny (vlastní kategorie jdou s ním, i prázdné). */
+export function libraryObject(entries: readonly AtypEntry[], categories: readonly string[] = []) {
+  return {
+    format: ATYP_LIBRARY_FORMAT,
+    ...(categories.length && { categories: [...categories] }),
+    entries: entries.map(entryObject),
+  };
 }
 
 export interface AtypLibraryLoad {
   readonly entries: readonly AtypEntry[];
   /** Nečitelné položky s důvodem (ostatní se načtou). */
   readonly broken: readonly string[];
+  /** Vlastní kategorie uložené v exportu (i prázdné). */
+  readonly categories: readonly string[];
 }
 
 function entryList(raw: unknown): unknown[] | null {
@@ -131,5 +158,7 @@ export function parseAtypLibrary(input: unknown): AtypLibraryLoad {
     if (r.ok) entries.push(r.entry);
     else broken.push(r.error);
   }
-  return { entries, broken };
+  const cats = isRecord(raw) && Array.isArray(raw['categories']) ? raw['categories'] : [];
+  const categories = cats.filter((c): c is string => typeof c === 'string' && !!c.trim());
+  return { entries, broken, categories };
 }

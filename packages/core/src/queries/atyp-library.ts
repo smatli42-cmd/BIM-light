@@ -3,10 +3,13 @@
 import { parseAtypLibrary } from '../atyp-library/file.ts';
 import { assemblyPackage, atypKindOf, atypPackage } from '../atyp-library/pack.ts';
 import { summarizeAtypEntry } from '../atyp-library/summary.ts';
-import { ATYP_KIND_NAMES, ATYP_KINDS, ATYP_LIBRARY_FORMAT, type AtypKind } from '../atyp-library/types.ts';
-import { S } from '../commands/schema.ts';
+import { libraryCategories } from '../atyp-library/categories.ts';
+import { libraryObject } from '../atyp-library/file.ts';
+import { ATYP_LIBRARY_OPS, manageAtypLibrary, type AtypLibraryOp } from '../atyp-library/manage.ts';
+import { ATYP_LIBRARY_FORMAT } from '../atyp-library/types.ts';
+import { S, type JsonSchema } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
-import type { Id } from '../ids/index.ts';
+import { createGlobalId, type Id } from '../ids/index.ts';
 import { defineQuery } from './types.ts';
 
 export const atypLibraryPack = defineQuery<{ id: Id }, unknown>({
@@ -28,35 +31,107 @@ export const atypLibraryPack = defineQuery<{ id: Id }, unknown>({
   },
 });
 
-export const atypLibraryList = defineQuery<{ library: unknown }, unknown>({
+const LIBRARY_PARAM: JsonSchema = {
+  oneOf: [{ type: 'object' }, { type: 'array', items: { type: 'object' } }],
+  description: 'obsah souboru knihovny Moje atypy, jedna položka nebo pole položek',
+};
+
+const libraryOf = (input: unknown) =>
+  parseAtypLibrary(Array.isArray(input) ? { format: ATYP_LIBRARY_FORMAT, entries: input } : input);
+
+interface ListParams {
+  library: unknown;
+  text?: string;
+  category?: string;
+  recent?: string[];
+}
+
+/** Položky podle hledání, kategorie a naposledy použitých (pořadí jako `recent`). */
+export function filterAtypEntries<T extends { id: string; name: string; category: string }>(
+  all: readonly T[],
+  p: { text?: string | undefined; category?: string | undefined; recent?: readonly string[] | undefined },
+): T[] {
+  const needle = (p.text ?? '').trim().toLocaleLowerCase('cs');
+  const hit = (e: T) =>
+    (!needle || `${e.name} ${e.category}`.toLocaleLowerCase('cs').includes(needle)) &&
+    (!p.category || e.category === p.category);
+  if (p.recent) {
+    const byId = new Map(all.map((e) => [e.id, e]));
+    return p.recent.map((id) => byId.get(id)).filter((e): e is T => !!e && hit(e));
+  }
+  return all.filter(hit).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+}
+
+export const atypLibraryList = defineQuery<ListParams, unknown>({
   name: 'atypLibrary.list',
-  label: 'Moje atypy',
+  label: 'Knihovna nábytku',
   description:
-    'Souhrn knihovny Moje atypy ze souboru exportu, jedné položky nebo pole položek, po záložkách Skříně / ' +
-    'Stoly / Sestavy: id, name, version, rozměry size (mm), počet kusů pieces a spotřebiče appliances. ' +
-    'broken = poškozené položky s důvodem. Vložení: atypLibrary.place s celou položkou. Model nemění.',
+    'Souhrn knihovny nábytku Moje atypy ze souboru exportu, jedné položky nebo pole položek: categories ' +
+    '(název, počet; výchozí Skříně, Stoly, Sestavy, Kuchyň spodní, Kuchyň horní + vlastní) a entries ' +
+    '(id, name, kind, category, version, rozměry size v mm, pieces, appliances) podle hledání text, ' +
+    'kategorie category a naposledy použitých recent (pole id, v tom pořadí). broken = poškozené položky ' +
+    's důvodem. Vložení: atypLibrary.place s celou položkou. Model nemění.',
   group: 'Nábytek',
   params: S.object(
     {
-      library: {
-        oneOf: [{ type: 'object' }, { type: 'array', items: { type: 'object' } }],
-        description: 'obsah souboru knihovny Moje atypy, jedna položka nebo pole položek',
-      },
+      library: LIBRARY_PARAM,
+      text: { type: 'string', description: 'hledání v názvu a kategorii' },
+      category: { type: 'string', description: 'jen tato kategorie' },
+      recent: { type: 'array', items: { type: 'string' }, description: 'naposledy použité (id)' },
     },
     ['library'],
   ),
-  examples: [{ library: { format: 'bim-light-moje-atypy', entries: [] } }],
+  examples: [{ library: { format: 'bim-light-moje-atypy', entries: [] } }, { library: [], text: 'dřez' }],
   run(_m, p) {
-    const input = Array.isArray(p.library) ? { format: ATYP_LIBRARY_FORMAT, entries: p.library } : p.library;
-    const lib = parseAtypLibrary(input);
-    const tab = (kind: AtypKind) => ({
-      kind,
-      name: ATYP_KIND_NAMES[kind],
-      entries: lib.entries
-        .filter((e) => e.kind === kind)
-        .map(summarizeAtypEntry)
-        .sort((a, b) => a.name.localeCompare(b.name, 'cs')),
-    });
-    return { tabs: ATYP_KINDS.map(tab), broken: lib.broken };
+    const lib = libraryOf(p.library);
+    const all = lib.entries.map(summarizeAtypEntry);
+    const categories = libraryCategories(lib.categories, all).map((name) => ({
+      name,
+      count: all.filter((e) => e.category === name).length,
+    }));
+    return { categories, entries: filterAtypEntries(all, p), broken: lib.broken };
+  },
+});
+
+interface ManageParams {
+  library: unknown;
+  op: (typeof ATYP_LIBRARY_OPS)[number];
+  id?: string;
+  name?: string;
+  category?: string;
+  from?: string;
+}
+
+export const atypLibraryManage = defineQuery<ManageParams, unknown>({
+  name: 'atypLibrary.manage',
+  label: 'Upravit knihovnu nábytku',
+  description:
+    'Úprava knihovny nábytku Moje atypy (soubor mimo projekt, proto dotaz: vrací nový obsah souboru ' +
+    'knihovny, aplikace ho zapíše): op rename {id, name}, move {id, category}, duplicate {id} (nová ' +
+    'položka „Název (2)“), delete {id}, createCategory {name}, renameCategory {from, name}, deleteCategory ' +
+    '{name} (jen prázdná vlastní). Chyba = česká hláška, nic se nemění. Model nemění.',
+  group: 'Nábytek',
+  params: S.object(
+    {
+      library: LIBRARY_PARAM,
+      op: S.enumOf(ATYP_LIBRARY_OPS, 'úprava'),
+      id: { type: 'string', description: 'id položky' },
+      name: { type: 'string', description: 'nový název položky nebo kategorie' },
+      category: { type: 'string', description: 'cílová kategorie (move)' },
+      from: { type: 'string', description: 'kategorie k přejmenování' },
+    },
+    ['library', 'op'],
+  ),
+  examples: [{ library: [], op: 'createCategory', name: 'Podkroví – vestavby' }],
+  run(_m, p) {
+    const lib = libraryOf(p.library);
+    const op = { ...p, op: p.op } as unknown as AtypLibraryOp;
+    try {
+      const now = new Date(0).toISOString();
+      const next = manageAtypLibrary(lib, op, { newId: () => createGlobalId(), now });
+      return libraryObject(next.entries, next.categories);
+    } catch (e) {
+      return fail('invalid-params', e instanceof Error ? e.message : String(e));
+    }
   },
 });
