@@ -35,12 +35,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2026-12-31',
   },
   {
-    name: 'ukazka-prepinace',
-    description: 'ukázka mechaniky přepínačů (jen doplní větu do této hlášky)',
-    owner: 'postup-ci',
-    until: '2026-12-31',
-  },
-  {
     name: 'znacky-menu',
     description:
       'okno Knihovna › Značky 2D (Z2): menu značek s kategoriemi, náhledy a vložením klikem či tažením',
@@ -54,6 +48,13 @@ export const FLAGS: readonly FeatureFlag[] = [
       'menu skupiny a pracovní desky (maketa var. A): karta Úprava skupiny v liště, Prvky skupiny, šedé okolí, značky spojů',
     owner: 'skupiny',
     until: '2027-01-04',
+  },
+  {
+    name: 'sestava-seskupit',
+    description:
+      'Seskupit nad nábytkem vytvoří sestavu (S1): Převést na sestavu, info box sestavy s Upravit v editoru a seznamem členů',
+    owner: 'skupiny',
+    until: '2027-01-07',
   },
 ];
 

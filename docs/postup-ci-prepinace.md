@@ -79,7 +79,7 @@ protože commit už je venku.
   nebo funkci smaž. Najednou smí být nejvýš 5 přepínačů.
 - E2E testy běží ve výchozím stavu (vypnuto). Pro přepínač stačí test se zapnutým přepínačem na scéně,
   které se týká.
-- Ukázka: `ukazka-prepinace` (do 2026-12-31) jen doplní větu do hlášky. E2E test je `prepinace.spec.ts`.
+- Ukázkový přepínač `ukazka-prepinace` smazán 2026-12-21 (místo pro `sestava-seskupit`, limit 5). E2E test hlášky je `prepinace.spec.ts`.
   Po datu ji smaž i s testem.
 
 ## 5. Karanténa náhodně padajících testů
