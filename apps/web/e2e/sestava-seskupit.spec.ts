@@ -47,7 +47,20 @@ test(`${T}: Ctrl+G nad samým nábytkem nabídne sestavu`, async ({ page }) => {
 
 test(`${T}: skupinu ze samého nábytku převede Převést na sestavu`, async ({ page }) => {
   const id = await k9(page);
-  await page.evaluate((x) => window.__bim!.run('group.create', { memberIds: [x], name: 'Stará' }), id);
+  // group.create samý nábytek odmítá: stará skupina vznikne se stěnou, která se hned odebere.
+  await page.evaluate((x) => {
+    const h = window.__bim!;
+    const [wall] = h.run('wall.chain', {
+      storeyId: h.storeyId(),
+      typeId: Object.keys(h.model().wallTypes)[0],
+      points: [
+        { x: 20000, y: 20000 },
+        { x: 21000, y: 20000 },
+      ],
+    });
+    const [g] = h.run('group.create', { memberIds: [x, wall], name: 'Stará' });
+    h.run('group.setMembers', { groupId: g, remove: [wall] });
+  }, id);
   await page.evaluate(() => window.__bim!.setView(0.08, -50, 500));
   await clickModel(page, 9000, 2600);
   await page.getByTestId('group-to-assembly').click();
