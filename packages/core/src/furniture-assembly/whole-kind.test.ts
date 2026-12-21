@@ -22,6 +22,20 @@ describe('navrh-skupina-sestava', () => {
     expect(c.ai.call<unknown[]>('assembly.list')).toHaveLength(1);
   });
 
+  it('navrh-skupina-sestava 3.2: převod propojené kopie zachová typ skupiny, má-li další kopie', () => {
+    const { c, cabs } = kitchen();
+    const [g, typeId] = furnitureGroup(c, cabs, 'Pult');
+    c.ai.call('group.copy', { groupId: g, vector: { x: 0, y: 2000 }, count: 1, linked: true });
+    const before = c.ai.call<{ id: string; typeId: string; instances: string[] }[]>('group.list');
+    expect(before.filter((x) => x.typeId === typeId)).toHaveLength(2);
+    c.ai.call('group.toAssembly', { groupId: g });
+    const after = c.ai.call<{ id: string; typeId: string; name: string; instances: string[] }[]>('group.list');
+    // Typ zůstal (jeho druhá instance se bez něj nesmí rozbít) a patří už jen kopii.
+    expect(after).toHaveLength(1);
+    expect(after[0]).toMatchObject({ typeId, name: 'Pult' });
+    expect(after[0]!.id).not.toBe(g);
+  });
+
   it('navrh-skupina-sestava 3.2: skupinu se stěnou převést nejde, důvod je v chybě', () => {
     const { c, cabs } = kitchen();
     const [w] = c.ai.call<string[]>('wall.chain', {
