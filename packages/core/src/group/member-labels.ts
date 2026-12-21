@@ -39,9 +39,16 @@ export function memberRow(m: Model, id: Id): MemberRow | null {
   const it = itemOf(m, id);
   if (!it) return null;
   const rec = it.record as unknown as Record<string, unknown>;
-  const noun = PART_NAMES[CROSS_RULES[it.kind].part]?.[0] ?? it.kind;
-  const mark =
-    typeof rec.mark === 'string' && rec.mark ? rec.mark : typeof rec.name === 'string' ? rec.name : '';
+  const wall = m.elements?.[id]?.category === 'wall' ? m.elements[id] : undefined;
+  const noun = wall ? 'Stěna' : (PART_NAMES[CROSS_RULES[it.kind].part]?.[0] ?? it.kind);
+  // Zeď nemá označení: ukáže se název jejího typu (Zdivo 300), jako jinde v programu.
+  const mark = wall
+    ? (m.wallTypes?.[wall.typeId as Id]?.name ?? '')
+    : typeof rec.mark === 'string' && rec.mark
+      ? rec.mark
+      : typeof rec.name === 'string'
+        ? rec.name
+        : '';
   return { id, kind: it.kind, label: mark ? `${noun} ${mark}` : noun, detail: detailOf(m, id, rec) };
 }
 
