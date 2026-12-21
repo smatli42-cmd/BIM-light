@@ -1,0 +1,142 @@
+// S2 sestava ve skupině (docs/navrh-skupina-sestava.md 3.5, 3.9) v ukázce sestava-ve-skupine: klik myší
+// vybere skupinu, Tab sestavu, řádek seznamu Prvky skupiny sestavu, Ctrl+klik dvou sestav a Ctrl+G je sloučí.
+// Klikání jde přes page.mouse; test kontroluje i to, co je vidět: modré zvýraznění výběru v kresbě a info box.
+import { expect, test, type Page } from './base.ts';
+import { openFlag } from './nabytek-helpers.ts';
+
+const T = 'navrh-skupina-sestava S2';
+const at = (page: Page, x: number, y: number) =>
+  page.evaluate(([px, py]) => window.__bim!.toPage(px!, py!), [x, y]);
+
+async function clickModel(page: Page, x: number, y: number, key?: 'Control') {
+  const p = await at(page, x, y);
+  if (key) await page.keyboard.down(key);
+  await page.mouse.click(p.x, p.y);
+  if (key) await page.keyboard.up(key);
+}
+
+type Box = readonly [number, number, number, number];
+
+/** Počet modrých pixelů výběru (overlay SELECT #1565c0) na plátně půdorysu v obdélníku modelu [x0, y0, x1, y1] mm. */
+async function blue(page: Page, [x0, y0, x1, y1]: Box) {
+  const p = await at(page, x0, y1);
+  const q = await at(page, x1, y0);
+  return page.evaluate(
+    ([px0, py0, px1, py1]) => {
+      const c = document.querySelector<HTMLCanvasElement>('[data-testid="drawing-canvas"]')!;
+      const r = c.getBoundingClientRect();
+      const k = c.width / r.width;
+      const x = Math.round((px0 - r.left) * k);
+      const y = Math.round((py0 - r.top) * k);
+      const w = Math.max(1, Math.round((px1 - px0) * k));
+      const h = Math.max(1, Math.round((py1 - py0) * k));
+      const d = c.getContext('2d')!.getImageData(x, y, w, h).data;
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i + 2]! > d[i]! + 90 && d[i + 3]! > 100) n++;
+      return n;
+    },
+    [p.x, p.y, q.x, q.y] as const,
+  );
+}
+
+/** Tab nad bodem, dokud stavový řádek neukáže hledaný kandidát. */
+async function tabTo(page: Page, text: RegExp) {
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press('Tab');
+    if (text.test((await page.getByTestId('hint').textContent()) ?? '')) return;
+  }
+  throw new Error(`Tab nenašel ${text}`);
+}
+
+const assemblies = (page: Page) =>
+  page.evaluate(() => Object.keys(window.__bim!.model().furnitureAssemblies).length);
+
+// Kuchyňka: skříňky 0–1800 × 0–560, stěna y = 710; kopie o 4000 vpravo; sestavy Levá 9000–10200 a Pravá
+// 10200–11400.
+const CAB = [300, 280] as const;
+/** Obdélníky kolem kresby: skříňky Kuchyňky (bez zadní hrany u stěny), stěna (líc 860 a čela), kopie, Levá, Pravá. */
+const CABS: Box = [-100, -100, 1900, 500];
+const WALL: Box = [-400, 620, 2200, 920];
+const COPY: Box = [3600, -100, 6200, 920];
+const LEFT: Box = [8900, -100, 10150, 500];
+const RIGHT: Box = [10250, -100, 11500, 500];
+
+test.beforeEach(async ({ page }) => {
+  await openFlag(page, '&ukazka=sestava-ve-skupine');
+  await page.evaluate(() => window.__bim!.setView(0.08, 300, 500));
+});
+
+test(`${T}: klik na skříňku vybere celou Kuchyňku, v seznamu je sestava jedním řádkem`, async ({ page }) => {
+  await clickModel(page, ...CAB);
+  await expect(page.getByTestId('group-name')).toHaveValue('Kuchyňka');
+  const rows = page.getByTestId('group-member');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.filter({ hasText: /^Sestava A\d+ Linka/ })).toHaveCount(1);
+  expect(await blue(page, WALL)).toBeGreaterThan(0);
+  expect(await blue(page, CABS)).toBeGreaterThan(0);
+  expect(await blue(page, COPY)).toBe(0);
+});
+
+test(`${T}: Tab nad skříňkou vybere sestavu ve skupině, Esc vrátí skupinu`, async ({ page }) => {
+  const p = await at(page, ...CAB);
+  await page.mouse.move(p.x, p.y);
+  await tabTo(page, /Sestava „A\d+ Linka“/);
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(page.getByTestId('assembly-editor-open')).toBeVisible();
+  await expect(page.getByTestId('group-back')).toContainText('Kuchyňka');
+  expect(await blue(page, CABS)).toBeGreaterThan(0);
+  expect(await blue(page, WALL)).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('group-name')).toHaveValue('Kuchyňka');
+  expect(await blue(page, WALL)).toBeGreaterThan(0);
+});
+
+test(`${T}: řádek sestavy v Prvky skupiny vybere celou sestavu`, async ({ page }) => {
+  await clickModel(page, ...CAB);
+  await page
+    .getByTestId('group-member')
+    .filter({ hasText: /^Sestava/ })
+    .click();
+  await expect(page.getByTestId('assembly-editor-open')).toBeVisible();
+  await expect(page.getByTestId('group-back')).toContainText('Kuchyňka');
+  expect(await blue(page, CABS)).toBeGreaterThan(0);
+  expect(await blue(page, WALL)).toBe(0);
+});
+
+test(`${T}: Ctrl+klik na dvě sestavy a Ctrl+G je sloučí do první`, async ({ page }) => {
+  // Sestavy Levá a Pravá leží vpravo od Kuchyněk – pohled se posune, ať jsou na plátně.
+  await page.evaluate(() => window.__bim!.setView(0.08, -600, 500));
+  const before = await assemblies(page);
+  await clickModel(page, 9300, 280);
+  await clickModel(page, 10500, 280, 'Control');
+  expect(await blue(page, LEFT)).toBeGreaterThan(0);
+  expect(await blue(page, RIGHT)).toBeGreaterThan(0);
+  await page.keyboard.press('Control+g');
+  await expect(page.getByTestId('group-dialog-assembly')).toContainText(/^Sloučí sestavy A\d+, A\d+ do A\d+/);
+  await expect(page.getByTestId('group-dialog-name')).toHaveValue('Levá');
+  await page.getByRole('dialog', { name: 'Seskupit' }).getByRole('button', { name: 'Seskupit' }).click();
+  await expect.poll(() => assemblies(page)).toBe(before - 1);
+  await clickModel(page, 10500, 280);
+  await expect(page.getByTestId('assembly-editor-open')).toBeVisible();
+  expect(await blue(page, LEFT)).toBeGreaterThan(0);
+});
+
+test(`${T}: deska přes dvě sestavy nabídne Sloučit sestavy a upravit v editoru`, async ({ page }) => {
+  await page.evaluate(() => window.__bim!.setView(0.08, -600, 500));
+  const p = await at(page, 9300, 280);
+  // Myš nad skříňkou Levé, Tab projde sestavu, skříňku a desku PD3; klik vybere toho kandidáta, který je deska.
+  const worktop = () => page.evaluate(() => window.__bim!.selection().kinds.worktopIds?.length ?? 0);
+  for (let i = 0; i < 3 && !(await worktop()); i++) {
+    await page.mouse.move(p.x, p.y);
+    for (let t = 0; t <= i; t++) await page.keyboard.press('Tab');
+    await page.mouse.down();
+    await page.mouse.up();
+    if (!(await worktop())) await page.keyboard.press('Escape');
+  }
+  expect(await worktop()).toBe(1);
+  await expect(page.getByTestId('worktop-editor-open')).toHaveText(
+    /^Sloučit sestavy A\d+ \+ A\d+ a upravit v editoru$/,
+  );
+  expect(await blue(page, RIGHT)).toBeGreaterThan(0);
+});
