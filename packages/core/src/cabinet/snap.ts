@@ -6,6 +6,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { wallFootprint } from '../wall-roof/footprint.ts';
 import { allWalls } from '../wall/queries.ts';
+import { itemOutline } from '../item/frame.ts';
 import { boxOutline, cabinetBox, cabinetFrame, type CabinetFrame, type LocalBox } from './frame.ts';
 
 /** Hrana, ke které se nábytek přichytí (líc stěny, hrana jiné skříně). */
@@ -20,16 +21,26 @@ const PARALLEL = Math.sin(Math.PI / 180);
 const edgesOf = (ring: readonly Vec2[]): SnapEdge[] =>
   ring.map((a, i) => ({ a, b: ring[(i + 1) % ring.length] as Vec2 }));
 
-/** Hrany stěn a ostatních skříní podlaží (skříně `exclude` se vynechají – ty se právě pohybují). */
+/**
+ * Hrany stěn, ostatních skříní a volných předmětů podlaží (prvky `exclude` se vynechají – ty se právě
+ * pohybují). Předmět uložený ve skříni nebo na ploše se nepočítá (stojí na hostiteli, Z3 opravy).
+ */
 export function snapEdges(model: Model, storeyId: Id, exclude: ReadonlySet<Id> = new Set()): SnapEdge[] {
   const walls = allWalls(model).filter((w) => w.storeyId === storeyId && !exclude.has(w.id));
   const cabs = Object.values(model.cabinets ?? {}).filter(
     (c) => c.storeyId === storeyId && c.variant.kind === 'main' && !exclude.has(c.id) && c.boards.length,
   );
+  const items = Object.values(model.items ?? {}).filter(
+    (it) => it.storeyId === storeyId && it.variant.kind === 'main' && !exclude.has(it.id) && !it.mount,
+  );
   return [
-    ...walls.flatMap((w) => edgesOf(wallFootprint(model, w))),
-    ...cabs.flatMap((c) => edgesOf(boxOutline(cabinetFrame(model, c), cabinetBox(c)))),
-  ];
+    ...walls.map((w) => edgesOf(wallFootprint(model, w))),
+    ...cabs.map((c) => edgesOf(boxOutline(cabinetFrame(model, c), cabinetBox(c)))),
+    ...items
+      .map((it) => itemOutline(model, it))
+      .filter((r) => r.length)
+      .map(edgesOf),
+  ].flat();
 }
 
 interface Best {

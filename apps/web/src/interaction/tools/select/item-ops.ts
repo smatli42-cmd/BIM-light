@@ -1,9 +1,13 @@
 // Předmět nástrojem Výběr (volný nábytek P1): klik do obrysu vybere, tažení posune výběr společnou službou
-// (selection.move); úchopy jsou rohy obrysu (jen přichycení, rozměr se mění v info boxu).
-import { itemOutline, type Id, type Model, type Vec2 } from '@bim-light/core';
+// (selection.move) s přichycením ke stěnám a nábytku; úchopy jsou rohy obrysu (jen přichycení, rozměr se mění v info boxu).
+import { itemOutline, snapItemMove, type Id, type Model, type Vec2 } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
+import { edgesFor, SNAP_PX } from './cabinet-ops.ts';
 
 export const ITEM_OPS = {
+  /** Posun tažením dorovnaný přichycením ke stěnám, skříním a předmětům (Z3 opravy). */
+  snap: (s: Session, ids: Id[], v: Vec2): Vec2 =>
+    snapItemMove(s.model, ids, v, s.viewport.px(SNAP_PX), edgesFor(s, ids)),
   ids: (s: Session) => s.selection.of('itemIds'),
   select: (s: Session, id: Id) => s.selection.only('itemIds', [id]),
   toggle: (s: Session, id: Id) => s.selection.toggle('itemIds', id),

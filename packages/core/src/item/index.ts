@@ -9,6 +9,7 @@ export {
   type ParamSpec,
 } from './templates/index.ts';
 export { itemFrame, itemShape, itemOutline, itemToPlan, type ItemFrame } from './frame.ts';
+export { snapItemMove, snapItemPlace } from './snap.ts';
 export * from './template-for.ts';
 export { itemFacts, drawItemPlan } from './draw-view.ts';
 export { itemSolids, type ItemSolid } from './solids.ts';

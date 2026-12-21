@@ -13,6 +13,7 @@ import {
   mountHostName,
   nicheProblem,
   slotOf,
+  snapItemPlace,
   spaceLabel,
   sourceKey,
   sourceOf,
@@ -24,11 +25,13 @@ import {
 } from '@bim-light/core';
 import { itemDefaults } from '../../session/item-defaults.ts';
 import type { Session } from '../../session/session.ts';
+import { edgesFor, SNAP_PX } from './select/cabinet-ops.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 
 export class ItemTool implements Tool {
   readonly id = 'item';
   private at: Vec2 | null = null;
+  private label: string | null = null;
   /** Náhled vložení do skříňky: skříň, natočení a model, pro který platí. */
   private into: {
     base: string;
@@ -92,9 +95,30 @@ export class ItemTool implements Tool {
     };
   }
 
+  /**
+   * Bod kliku po přichycení (Z3 opravy): kus se posune zády k líci stěny / bokem k nábytku, jinak bod
+   * chytí body přichycení (osnap); ve skříni a na ploše bod platí, Alt přichycení vypne.
+   */
+  private snapped(p: PointerInfo): { point: Vec2; label: string | null } {
+    if (p.alt || this.cabinetAt(p.world) || this.faceAt(p.world)) return { point: p.world, label: null };
+    const { d, t, params } = this.spec();
+    const sh = t.build(params);
+    const at = { point: p.world, rotation: d.rotation, width: sh.width, depth: sh.depth };
+    const v = snapItemPlace(
+      this.s.model,
+      this.s.storeyId,
+      at,
+      this.s.viewport.px(SNAP_PX),
+      edgesFor(this.s, []),
+    );
+    if (v.x || v.y) return { point: { x: p.world.x + v.x, y: p.world.y + v.y }, label: 'Přichyceno k hraně' };
+    const r = this.s.snap(p.world, { alt: p.alt });
+    return { point: r.point, label: r.snap?.label ?? null };
+  }
+
   down(p: PointerInfo) {
     if (p.button !== 0) return;
-    this.s.run('item.place', this.params(p.world));
+    this.s.run('item.place', this.params(this.snapped(p).point));
   }
 
   /**
@@ -126,7 +150,9 @@ export class ItemTool implements Tool {
   }
 
   move(p: PointerInfo) {
-    this.at = p.world;
+    const r = this.snapped(p);
+    this.at = r.point;
+    this.label = r.label;
   }
 
   up() {}
@@ -161,7 +187,7 @@ export class ItemTool implements Tool {
     const at = (x: number, y: number) => itemToPlan(f, x, y);
     const box = [at(0, 0), at(shape.width, 0), at(shape.width, shape.depth), at(0, shape.depth)];
     const face = into ? null : this.faceAt(this.at);
-    const label = into?.label ?? (face && `Na ploše: ${mountHostName(this.s.model, face)}`);
+    const label = into?.label ?? (face ? `Na ploše: ${mountHostName(this.s.model, face)}` : this.label);
     return { ghosts: [box], ...(label && { snap: { point: this.at, label } }) };
   }
 
