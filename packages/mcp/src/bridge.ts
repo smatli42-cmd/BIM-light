@@ -62,6 +62,11 @@ const toolArgs = (name: string, args: Record<string, unknown>): Record<string, u
     ? (args['args'] as Record<string, unknown>)
     : args;
 
+/** V úvodní odpovědi souboru (fronta PK3-4): bez programu 3D obraz není. */
+export const NO_3D_HINT =
+  '3D vyžaduje připojený program: snímek 3D (app_view, app_capture) jde jen po app_list → app_use; ' +
+  'drawing_render kreslí jen 2D pohledy a řezy.';
+
 /** Nástroje šablon běží asynchronně (složka šablon přes Platform) – volá je Router přes templateTool. */
 export const TEMPLATE_TOOL_NAMES = new Set(TEMPLATE_TOOLS.map((t) => t.name));
 
@@ -172,7 +177,7 @@ export class Bridge {
     this.saved = model;
     this.path = path;
     const summary = this.session.call('project.summary').data;
-    return { content: [text({ ...info, summary })] };
+    return { content: [text({ ...info, view3d: NO_3D_HINT, summary })] };
   }
 
   /**
