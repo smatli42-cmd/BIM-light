@@ -2,6 +2,7 @@
 // kusu (střed obálky dílů bez zrcadlení), kvádr / zaoblený kvádr; PS3 válec, vytažený obrys a profil po
 // dráze (shapes.ts, tělesa v `pieces`). Chyby s cestou (`parts[1].dz: …`).
 import type { Vec2 } from '../geometry/index.ts';
+import { mapMesh, MAX_TRIANGLES, triangleCount, type TriMesh } from '../mesh/index.ts';
 import { FormulaError, issueOf, type FormulaIssue, type FormulaValue } from './formula/ast.ts';
 import { evaluateNumber, type FormulaScope } from './formula/evaluate.ts';
 import { MAX_PARTS, MAX_REPEAT, MAX_SOLIDS } from './formula/limits.ts';
@@ -31,6 +32,8 @@ export interface PartSolid {
   readonly pieces?: readonly SolidPiece[];
   /** Obrys v půdorysu (válec a obrys s osou z). */
   readonly outline?: readonly Vec2[];
+  /** Těleso ze sítě trojúhelníků v soustavě kusu (navrh-3d-tvary T1); obálka je v x…dz. */
+  readonly mesh?: TriMesh;
 }
 
 export interface PartsResult {
@@ -135,6 +138,7 @@ function mirrored(s: PartSolid, axis: 'x' | 'y', box: { w: number; d: number }):
     ...moved,
     ...(s.pieces && { pieces: s.pieces.map((p) => ({ a: p.a.map(flip), b: p.b.map(flip) })) }),
     ...(s.outline && { outline: s.outline.map(flip).reverse() }),
+    ...(s.mesh && { mesh: mapMesh(s.mesh, flip, true) }),
   };
 }
 
@@ -143,6 +147,22 @@ export function envelopeOf(solids: readonly PartSolid[]): { w: number; d: number
   const body = solids.filter((s) => !s.cut);
   const max = (f: (s: PartSolid) => number): number => Math.max(0, ...body.map(f));
   return { w: max((s) => s.x + s.dx), d: max((s) => s.y + s.dy), h: max((s) => s.z + s.dz) };
+}
+
+/** Součet trojúhelníků sítí kusu nad limit (navrh-3d-tvary 5.3): chyba u dílu, který ho překročí. */
+export function meshLimitIssue(parts: readonly PartDef[], solids: readonly PartSolid[]): FormulaIssue | null {
+  let sum = 0;
+  for (const s of solids) {
+    if (!s.mesh) continue;
+    sum += triangleCount(s.mesh);
+    if (sum <= MAX_TRIANGLES) continue;
+    const k = parts.findIndex((p) => p.id === s.part);
+    return {
+      path: `parts[${k}].shape`,
+      message: `sítě kusu mají přes ${MAX_TRIANGLES} trojúhelníků – zmenši počet dílků (segments) nebo kopií`,
+    };
+  }
+  return null;
 }
 
 /** Všechny díly šablony na čísla v rozsahu hodnot `scope` (míry a vztahy). */
@@ -177,5 +197,6 @@ export function evaluateParts(
       solids: [],
       issues: [...issues, { path: 'parts', message: `${solids.length} těles, nejvýš ${MAX_SOLIDS}` }],
     };
-  return { solids, issues };
+  const heavy = meshLimitIssue(parts, solids);
+  return heavy ? { solids: [], issues: [...issues, heavy] } : { solids, issues };
 }

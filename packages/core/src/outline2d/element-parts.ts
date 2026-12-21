@@ -12,6 +12,7 @@ import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/vec.ts';
 import { itemFrame, itemShape } from '../item/frame.ts';
 import { itemSolids } from '../item/solids.ts';
+import { mapMesh, type TriMesh } from '../mesh/index.ts';
 import type { Model } from '../model/types.ts';
 import { itemOf, type ElementKind, type ModelItem } from '../rules/index.ts';
 import { worktopSolids } from '../worktop/solids.ts';
@@ -31,6 +32,8 @@ export interface ElementPart {
   readonly partId: string;
   readonly name: string;
   readonly faces: readonly (readonly (readonly Vec3[])[])[];
+  /** Díl ze sítě trojúhelníků (navrh-3d-tvary T1) – obrys = silueta, ne obal; `faces` je pak prázdné. */
+  readonly mesh?: TriMesh;
 }
 
 export interface ElementParts {
@@ -101,7 +104,21 @@ function itemParts(m: Model, it: Extract<ModelItem, { kind: 'item' }>): Omit<Ele
   // Jméno dílu ze šablony (PK-10), vestavěná šablona jména nemá – pak role.
   const boxes = itemShape(m, r)?.boxes ?? [];
   const name = (id: string) => boxes[Number(id.split(':')[1])]?.name ?? id.split(':')[0] ?? id;
-  const parts = group(itemSolids(m, r), name);
+  const solids = itemSolids(m, r);
+  const meshes = solids.flatMap((s): ElementPart[] =>
+    s.mesh
+      ? [
+          {
+            partId: s.boardId,
+            name: name(s.boardId),
+            faces: [],
+            mesh: mapMesh(s.mesh.local, s.mesh.place.point, s.mesh.place.mirror),
+          },
+        ]
+      : [],
+  );
+  const convex = solids.filter((s) => !s.mesh);
+  const parts = [...group(convex, name), ...meshes];
   return { kind: 'item', name: m.itemTypes[r.typeId]?.name ?? 'předmět', axes, parts };
 }
 

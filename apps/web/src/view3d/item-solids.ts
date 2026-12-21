@@ -15,6 +15,7 @@ import {
   type Model,
   type Vec3,
 } from '@bim-light/core';
+import { meshPart } from './item-mesh.ts';
 import { materialOpacity, type Solid } from './solids.ts';
 
 /** Barva role bez materiálu (látka, matrace) – jen náhled ve 3D, materiál se dá zvolit v typu. */
@@ -37,18 +38,30 @@ export function itemSolids3d(model: Model, it: Item): Solid[] {
     const key = x.materialId ?? `role:${x.role}`;
     groups.set(key, [...(groups.get(key) ?? []), x]);
   }
-  return [...groups].map(([key, list]) => {
+  return [...groups].flatMap(([key, list]) => {
     const materialId = list[0]?.materialId ?? null;
     const mat = materialId ? model.materials[materialId] : undefined;
-    return {
+    const base = {
       elementId: it.id,
       materialId,
       color: mat?.color ?? ROLE_COLOR[key.slice(5)] ?? FALLBACK_COLOR,
       opacity: materialOpacity(mat),
       slabs: [],
-      mesh: list.flatMap((x) => stairTriangles(x).flatMap(flat)),
-      edges: list.flatMap((x) => solidEdges([x])),
     };
+    const flats = list.filter((x) => !x.mesh);
+    const round = meshPart(list);
+    return [
+      ...(flats.length
+        ? [
+            {
+              ...base,
+              mesh: flats.flatMap((x) => stairTriangles(x).flatMap(flat)),
+              edges: flats.flatMap((x) => solidEdges([x])),
+            },
+          ]
+        : []),
+      ...(round ? [{ ...base, ...round }] : []),
+    ];
   });
 }
 

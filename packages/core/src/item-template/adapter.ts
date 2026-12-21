@@ -31,6 +31,7 @@ const boxOf = (s: PartSolid): ItemBox => ({
   role: s.role,
   ...(s.name && { name: s.name }),
   ...(s.pieces && { pieces: s.pieces }),
+  ...(s.mesh && { mesh: s.mesh }),
 });
 
 /** Výřez: kvádr, válec s osou z = kruh (průměr = kratší strana, na středu), obrys s osou z = mnohoúhelník. */

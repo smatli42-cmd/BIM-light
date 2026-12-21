@@ -5,6 +5,7 @@
 // prvku – výchozí pro půdorys, výkres i model jsou pak ve stejných souřadnicích (frame.at). Díl celý zakrytý bližším dílem je `hidden` (bok pod deskou v půdorysu).
 import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/vec.ts';
+import { meshSilhouette } from '../mesh/index.ts';
 import type { Model } from '../model/types.ts';
 import { elementParts, type ElementAxes, type ElementPart } from './element-parts.ts';
 import { convexHull, nth, ringArea, unionConvex } from './union.ts';
@@ -68,7 +69,15 @@ function partOutline(a: ElementAxes, view: OutlineView, elementId: string, part:
     for (const q of pts) near = Math.min(near, q.d);
     return convexHull(pts.map((q) => q.p));
   });
-  const loops = unionConvex(polys, TOL / 10).map((l) => l.map((p) => ({ x: r1(p.x), y: r1(p.y) })));
+  const mesh = part.mesh;
+  if (mesh) for (const v of mesh.points) near = Math.min(near, project(a, view, v).d);
+  const rings = mesh
+    ? meshSilhouette(mesh, {
+        flat: (v) => project(a, view, v).p,
+        depth: (v) => project(a, view, v).d,
+      }).flatMap((g) => [g.outer, ...g.holes])
+    : unionConvex(polys, TOL / 10);
+  const loops = rings.map((l) => l.map((p) => ({ x: r1(p.x), y: r1(p.y) })));
   const outer = loops.filter((l) => ringArea(l) > 0).sort((x, y) => ringArea(y) - ringArea(x))[0];
   if (!outer) return null;
   const holes = loops.filter((l) => ringArea(l) < 0);

@@ -20,6 +20,7 @@ import {
 import { mixColor, type RenderMode3d } from '@bim-light/core';
 import type { MultiPolygon, Ring } from 'polygon-clipping';
 import { boxed, elementEdges, maskSegments } from './element-edges.ts';
+import { addReadyNormals } from './item-mesh.ts';
 import { hasCurve, smoothNormals } from './normals.ts';
 import type { Slab } from './slice.ts';
 import { sketchSegments } from './sketch.ts';
@@ -197,7 +198,7 @@ export function buildMeshes(solids: readonly Solid[], mats: Materials): Map<stri
           3,
         ),
       );
-      g.add(solidMesh(smoothNormals(geo), s, mats));
+      g.add(solidMesh(addReadyNormals(geo, s.mesh) ? geo : smoothNormals(geo), s, mats));
     }
     for (const slab of s.slabs) {
       const geo = new ExtrudeGeometry(shapesOf(slab.shape), {

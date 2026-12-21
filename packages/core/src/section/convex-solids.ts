@@ -2,7 +2,7 @@
 // řezu, sjednocený, se šrafou materiálu) a pohledové plochy za rovinou do hloubky pohledu (plocha na těleso
 // a úsek, zakrývání podle hloubky). Stejně jako trám (beam/section.ts).
 import type { Vec3 } from '../covering/frame.ts';
-import { clipRect, planePolygon, rect, union, type PlanePolygon } from '../covering/polygon.ts';
+import { clipRect, planePolygon, rect, union, unionAll, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { hull2 } from '../beam/geometry.ts';
 import { clipPoly } from '../beam/vec3.ts';
@@ -28,16 +28,21 @@ const clipped = (s: ConvexSolid, fns: readonly ((p: Vec3) => number)[]): Vec3[] 
     fns.reduce<Vec3[]>((poly, fn) => (poly.length ? clipPoly(poly, fn) : poly), [...face]),
   );
 
-/** Průřez těles rovinou řezu jako jeden kus na úsek řezu (jeden materiál). */
+/**
+ * Průřez těles rovinou řezu jako jeden kus na úsek řezu (jeden materiál); `extra` = plochy řezu dalších těles
+ * téhož materiálu (sítě – mesh-section.ts), které se s nimi sjednotí.
+ */
 export function convexCut(
   elementId: string,
   materialId: string,
   solids: readonly ConvexSolid[],
   f: SectionFrame,
   range: SectionRange | null,
+  extra?: (part: SectionPart) => readonly PlanePolygon[],
 ): CutPiece[] {
   return f.parts.flatMap((part) => {
     const d = depthOf(f, part);
+    const more = extra?.(part) ?? [];
     const polys = solids
       .map((x) =>
         onDrawing(
@@ -46,12 +51,14 @@ export function convexCut(
         ),
       )
       .filter((p) => p.length >= 3);
-    if (!polys.length) return [];
-    const merged: PlanePolygon[] = polys.length === 1 ? planePolygon(polys[0] as Vec2[]) : union([], polys);
+    if (!polys.length && !more.length) return [];
+    const convex: PlanePolygon[] = polys.length === 1 ? planePolygon(polys[0] as Vec2[]) : union([], polys);
+    const merged = more.length ? more.reduce((a, p) => unionAll(a, [p]), convex) : convex;
     const shapes = cropToRange(clipRect(merged, rect(part.u0, -BIG, part.u1, BIG)), range);
     if (!shapes.length) return [];
-    const zs = polys.flat().map((p) => p.y);
-    const us = polys.flat().map((p) => p.x);
+    const pts = [...polys, ...more.map((p) => p.outer)].flat();
+    const zs = pts.map((p) => p.y);
+    const us = pts.map((p) => p.x);
     const z0 = Math.min(...zs);
     return [
       {

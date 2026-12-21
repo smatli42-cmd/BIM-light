@@ -1,0 +1,107 @@
+// Síť trojúhelníků v řezu a pohledu (navrh-3d-tvary 5.3, T1): průřez rovinou úseku řezu, pohledová plocha za
+// rovinou (silueta s otvory) s hloubkou v bodě pro zakrývání a vyznačené hrany jako značky pohledu. Stejné místo
+// v kresbě jako konvexní tělesa (convex-solids.ts); obecná geometrie je ve složce mesh/.
+import { clipRect, rect, type PlanePolygon } from '../covering/polygon.ts';
+import type { Vec2 } from '../geometry/index.ts';
+import {
+  cutMesh,
+  meshSilhouette,
+  rayDepth,
+  visibleEdges,
+  type DepthRange,
+  type MeshView,
+  type TriMesh,
+} from '../mesh/index.ts';
+import { depthNear } from '../mesh/ray-depth.ts';
+import type { ViewMark } from '../window/view-marks.ts';
+import { cropToRange } from './cut.ts';
+import { toFrame, type SectionFrame, type SectionPart } from './frame.ts';
+import type { Projected } from './projection.ts';
+import type { SectionRange } from './types.ts';
+
+const BIG = 1e7;
+
+/** Pohledová plocha s vyznačenými hranami (kreslí se perem pohledu, section/draw-fills.ts). */
+export type MarkedProjection = Projected & { readonly marks?: readonly ViewMark[] };
+
+/** Rovina výkresu (u, z) úseku řezu; hloubka od jeho roviny. */
+const viewOf = (f: SectionFrame, part: SectionPart): MeshView => ({
+  flat: (p) => ({ x: toFrame(f, p).u, y: p.z }),
+  depth: (p) => toFrame(f, p).d - part.d0,
+});
+
+/** Průřez sítí rovinou úseku řezu. */
+export const meshCutAt = (meshes: readonly TriMesh[], f: SectionFrame, part: SectionPart): PlanePolygon[] =>
+  meshes.flatMap((m) => cutMesh(m, viewOf(f, part)));
+
+/** Úsečka oříznutá obdélníkem výkresu; null = celá mimo. */
+function clipSegment(a: Vec2, b: Vec2, lo: Vec2, hi: Vec2): [Vec2, Vec2] | null {
+  let [t0, t1] = [0, 1];
+  for (const k of ['x', 'y'] as const) {
+    const d = b[k] - a[k];
+    if (Math.abs(d) < 1e-12) {
+      if (a[k] < lo[k] || a[k] > hi[k]) return null;
+      continue;
+    }
+    const [p, q] = [(lo[k] - a[k]) / d, (hi[k] - a[k]) / d];
+    t0 = Math.max(t0, Math.min(p, q));
+    t1 = Math.min(t1, Math.max(p, q));
+  }
+  if (t0 >= t1) return null;
+  const at = (t: number) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+  return [t0 ? at(t0) : a, t1 < 1 ? at(t1) : b];
+}
+
+/** Lomené čáry oříznuté na úsek a svislý rozsah výkresu. */
+function cropLines(ls: readonly Vec2[][], part: SectionPart, range: SectionRange | null): Vec2[][] {
+  const lo = { x: part.u0, y: range?.bottom ?? -BIG };
+  const hi = { x: part.u1, y: range?.top ?? BIG };
+  const inside = (p: Vec2) => p.x >= lo.x && p.x <= hi.x && p.y >= lo.y && p.y <= hi.y;
+  return ls.flatMap((l) =>
+    l.every(inside)
+      ? [l]
+      : l.slice(1).flatMap((q, i) => {
+          const s = clipSegment(l[i] as Vec2, q, lo, hi);
+          return s ? [s] : [];
+        }),
+  );
+}
+
+/** Síť za rovinou řezu do hloubky pohledu: plocha na úsek, hloubka v bodě a viditelné vyznačené hrany. */
+export function meshProjection(
+  elementId: string,
+  m: TriMesh,
+  f: SectionFrame,
+  range: SectionRange | null,
+): MarkedProjection[] {
+  return f.parts.flatMap((part) => {
+    const view = viewOf(f, part);
+    const ds = m.points.map(view.depth);
+    const slice: DepthRange = { near: 0, far: f.depth };
+    if (!ds.some((d) => d > slice.near) || !ds.some((d) => d < slice.far)) return [];
+    const outline = meshSilhouette(m, view, slice);
+    const shapes = cropToRange(clipRect(outline, rect(part.u0, -BIG, part.u1, BIG)), range);
+    if (!shapes.length) return [];
+    const depth = Math.max(
+      0,
+      ds.reduce((a, d) => Math.min(a, d), Infinity),
+    );
+    const ray = rayDepth(m, view, slice.near);
+    const lines = cropLines(visibleEdges(m, view, ray, slice, outline), part, range);
+    const marks = lines.map((points): ViewMark => ({
+      role: 'hrana tvaru',
+      points,
+      closed: false,
+      dashed: false,
+    }));
+    return [
+      {
+        elementId,
+        depth,
+        shapes,
+        at: (p: Vec2) => Math.max(0, depthNear(ray, p, depth)),
+        ...(marks.length && { marks }),
+      },
+    ];
+  });
+}

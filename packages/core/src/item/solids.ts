@@ -8,11 +8,15 @@ import { clipBoxByRoof } from '../cabinet/clip.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import { prism } from '../stair/prism.ts';
 import type { CabinetSolid } from '../cabinet/solids.ts';
+import type { MeshPlacement, TriMesh } from '../mesh/index.ts';
 import { itemFrame, itemShape, itemToPlan, type ItemFrame } from './frame.ts';
+import { itemPlacement, placedFaces } from './mesh-place.ts';
 import type { Item, ItemBox } from './types.ts';
 
 export interface ItemSolid extends CabinetSolid {
   readonly role: string;
+  /** Těleso ze sítě: síť v soustavě kusu (sdílená stejnými kusy) a její umístění; `faces` = trojúhelníky. */
+  readonly mesh?: { readonly local: TriMesh; readonly place: MeshPlacement };
 }
 
 /** Počet stran válce (krytka průchodky). */
@@ -44,12 +48,34 @@ function pieceSolids(f: ItemFrame, it: Item, b: ItemBox, i: number, materialId: 
   }));
 }
 
+/** Těleso ze sítě: trojúhelníky v modelu se spočítají, až je někdo chce (řez a 3D berou síť přímo). */
+function meshSolid(f: ItemFrame, it: Item, b: ItemBox, i: number, materialId: string | null): ItemSolid[] {
+  const local = b.mesh;
+  if (!local) return [];
+  const place = itemPlacement(f);
+  let faces: Vec3[][] | null = null;
+  return [
+    {
+      get faces() {
+        return (faces ??= placedFaces(local, place));
+      },
+      key: `item:${it.id}:${i}`,
+      boardId: `${b.role}:${i}`,
+      materialId,
+      clipped: false,
+      role: b.role,
+      mesh: { local, place },
+    },
+  ];
+}
+
 export function itemSolids(m: Model, it: Item): ItemSolid[] {
   const s = itemShape(m, it);
   if (!s) return [];
   const f = itemFrame(m, it, s.width);
   const mats = m.itemTypes[it.typeId]?.materials ?? {};
   return s.boxes.flatMap((b, i) => {
+    if (b.mesh) return meshSolid(f, it, b, i, mats[b.role] ?? null);
     if (b.pieces) return pieceSolids(f, it, b, i, mats[b.role] ?? null);
     if (b.dx <= 0 || b.dy <= 0 || b.dz <= 0) return [];
     const ring: Vec2[] = (b.round ? roundRing(b) : rectRing(b)).map((q) => itemToPlan(f, q.x, q.y));

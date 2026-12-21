@@ -14,7 +14,8 @@ import type { FillBody } from './prisms.ts';
 type MarkBody = Pick<FillBody, 'type' | 'width' | 'height' | 'fill'>;
 
 export interface ViewMark {
-  readonly role: 'otvírání' | 'kování';
+  /** `hrana tvaru` = vyznačená hrana sítě předmětu (section/mesh-section.ts). */
+  readonly role: 'otvírání' | 'kování' | 'hrana tvaru';
   readonly points: readonly Vec2[];
   readonly closed: boolean;
   /** Čárkovaně (otvírání od pozorovatele). */
