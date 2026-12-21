@@ -1,5 +1,6 @@
 // S2 sestava ve skupině (docs/navrh-skupina-sestava.md 3.5, 3.9) v ukázce sestava-ve-skupine: klik myší
-// vybere skupinu, Tab sestavu, řádek seznamu Prvky skupiny sestavu, Ctrl+klik dvou sestav a Ctrl+G je sloučí.
+// vybere skupinu, Tab sestavu, řádek seznamu Prvky skupiny sestavu; Ctrl+klik dvou sestav a Ctrl+G = skupina
+// (pokyn uživatele 2026-12-21), sloučení a přidání skříně jen v editoru nábytku; případ uživatele se 4 skříněmi.
 // Klikání jde přes page.mouse; test kontroluje i to, co je vidět: modré zvýraznění výběru v kresbě a info box.
 import { expect, test, type Page } from './base.ts';
 import { openFlag } from './nabytek-helpers.ts';
@@ -71,7 +72,7 @@ test(`${T}: klik na skříňku vybere celou Kuchyňku, v seznamu je sestava jedn
   await expect(page.getByTestId('group-name')).toHaveValue('Kuchyňka');
   const rows = page.getByTestId('group-member');
   await expect(rows).toHaveCount(2);
-  await expect(rows.filter({ hasText: /^Sestava A\d+ Linka/ })).toHaveCount(1);
+  await expect(rows.filter({ hasText: /^Nábytková sestava A\d+ Linka/ })).toHaveCount(1);
   expect(await blue(page, WALL)).toBeGreaterThan(0);
   expect(await blue(page, CABS)).toBeGreaterThan(0);
   expect(await blue(page, COPY)).toBe(0);
@@ -80,7 +81,7 @@ test(`${T}: klik na skříňku vybere celou Kuchyňku, v seznamu je sestava jedn
 test(`${T}: Tab nad skříňkou vybere sestavu ve skupině, Esc vrátí skupinu`, async ({ page }) => {
   const p = await at(page, ...CAB);
   await page.mouse.move(p.x, p.y);
-  await tabTo(page, /Sestava „A\d+ Linka“/);
+  await tabTo(page, /Nábytková sestava „A\d+ Linka“/);
   await page.mouse.down();
   await page.mouse.up();
   await expect(page.getByTestId('assembly-editor-open')).toBeVisible();
@@ -96,7 +97,7 @@ test(`${T}: řádek sestavy v Prvky skupiny vybere celou sestavu`, async ({ page
   await clickModel(page, ...CAB);
   await page
     .getByTestId('group-member')
-    .filter({ hasText: /^Sestava/ })
+    .filter({ hasText: /^Nábytková sestava/ })
     .click();
   await expect(page.getByTestId('assembly-editor-open')).toBeVisible();
   await expect(page.getByTestId('group-back')).toContainText('Kuchyňka');
@@ -104,44 +105,49 @@ test(`${T}: řádek sestavy v Prvky skupiny vybere celou sestavu`, async ({ page
   expect(await blue(page, WALL)).toBe(0);
 });
 
-test(`${T}: Ctrl+klik na dvě sestavy a Ctrl+G je sloučí do první`, async ({ page }) => {
+const groupCount = (page: Page) => page.evaluate(() => Object.keys(window.__bim!.model().groups).length);
+
+test(`${T} 3.1 (pokyn 2026-12-21): Ctrl+klik na dvě sestavy a Ctrl+G = skupina, sestavy do ní jdou celé`, async ({
+  page,
+}) => {
   // Sestavy Levá a Pravá leží vpravo od Kuchyněk – pohled se posune, ať jsou na plátně.
   await page.evaluate(() => window.__bim!.setView(0.08, -600, 500));
-  const before = await assemblies(page);
+  const [na, ng] = [await assemblies(page), await groupCount(page)];
   await clickModel(page, 9300, 280);
   await clickModel(page, 10500, 280, 'Control');
   expect(await blue(page, LEFT)).toBeGreaterThan(0);
   expect(await blue(page, RIGHT)).toBeGreaterThan(0);
   await page.keyboard.press('Control+g');
-  await expect(page.getByTestId('group-dialog-assembly')).toContainText(/^Sloučí sestavy A\d+, A\d+ do A\d+/);
-  await expect(page.getByTestId('group-dialog-name')).toHaveValue('Levá');
-  await page.getByRole('dialog', { name: 'Seskupit' }).getByRole('button', { name: 'Seskupit' }).click();
-  await expect.poll(() => assemblies(page)).toBe(before - 1);
-  await clickModel(page, 10500, 280);
-  await expect(page.getByTestId('assembly-editor-open')).toBeVisible();
-  expect(await blue(page, LEFT)).toBeGreaterThan(0);
-});
-
-test(`${T}: deska přes dvě sestavy nabídne Sloučit sestavy a upravit v editoru`, async ({ page }) => {
-  await page.evaluate(() => window.__bim!.setView(0.08, -600, 500));
-  const p = await at(page, 9300, 280);
-  // Myš nad skříňkou Levé, Tab projde sestavu, skříňku a desku PD3; klik vybere toho kandidáta, který je deska.
-  const worktop = () => page.evaluate(() => window.__bim!.selection().kinds.worktopIds?.length ?? 0);
-  for (let i = 0; i < 3 && !(await worktop()); i++) {
-    await page.mouse.move(p.x, p.y);
-    for (let t = 0; t <= i; t++) await page.keyboard.press('Tab');
-    await page.mouse.down();
-    await page.mouse.up();
-    if (!(await worktop())) await page.keyboard.press('Escape');
-  }
-  expect(await worktop()).toBe(1);
-  await expect(page.getByTestId('worktop-editor-open')).toHaveText(
-    /^Sloučit sestavy A\d+ \+ A\d+ a upravit v editoru$/,
+  await expect(page.getByTestId('group-dialog-assembly')).toContainText(
+    /vznikne skupina, nábytkové sestavy A\d+, A\d+ do ní půjdou celé/,
   );
-  expect(await blue(page, RIGHT)).toBeGreaterThan(0);
+  await page.getByTestId('group-dialog-ok').click();
+  await expect.poll(() => groupCount(page)).toBe(ng + 1);
+  expect(await assemblies(page)).toBe(na);
 });
 
-const groupCount = (page: Page) => page.evaluate(() => Object.keys(window.__bim!.model().groups).length);
+test(`${T} 3.6 (pokyn 2026-12-21): v editoru nábytku Sloučit s jinou sestavou a Přidat skříň do sestavy`, async ({
+  page,
+}) => {
+  await page.evaluate(() => window.__bim!.setView(0.08, -600, 500));
+  const before = await assemblies(page);
+  await clickModel(page, 9300, 280);
+  await page.getByTestId('assembly-editor-open').click();
+  await expect(page.getByTestId('asm-title')).toContainText('Levá');
+  await page.getByTestId('asm-join-assembly').click();
+  await page.getByTestId('asm-join-assembly-menu').getByRole('menuitem', { name: /Pravá/ }).click();
+  await expect.poll(() => assemblies(page)).toBe(before - 1);
+  const members = () =>
+    page.evaluate(
+      () =>
+        Object.values(window.__bim!.model().furnitureAssemblies).find((a) => a.name === 'Levá')?.memberIds
+          .length,
+    );
+  expect(await members()).toBe(4);
+  await page.getByTestId('asm-join-cabinet').click();
+  await page.getByTestId('asm-join-cabinet-menu').getByRole('menuitem').first().click();
+  await expect.poll(members).toBe(5);
+});
 
 test(`${T}: sestava a stěna se spojí tlačítkem Seskupit v panelu výběru, Enter potvrdí okno`, async ({
   page,
@@ -167,14 +173,27 @@ test(`${T}: sestava a stěna se spojí tlačítkem Seskupit v panelu výběru, E
   await expect.poll(() => groupCount(page)).toBe(before + 1);
 });
 
-test(`${T}: dvě sestavy mají v panelu výběru tlačítko Sloučit sestavy`, async ({ page }) => {
+test(`${T} 3.1 (případ uživatele 2026-12-21): 4 volné skříně → sestava ze dvou → sestava + 2 skříně = skupina`, async ({
+  page,
+}) => {
   await page.evaluate(() => window.__bim!.setView(0.08, -600, 500));
-  const before = await assemblies(page);
-  await clickModel(page, 9300, 280);
-  await clickModel(page, 10500, 280, 'Control');
+  const [na, ng] = [await assemblies(page), await groupCount(page)];
+  await clickModel(page, 13300, 280);
+  await clickModel(page, 13900, 280, 'Control');
   const btn = page.getByTestId('group-do');
-  await expect(btn).toContainText('Sloučit sestavy');
+  await expect(btn).toContainText('Seskupit (N. sestava)');
   await btn.click();
+  await expect(page.getByTestId('group-dialog-name')).toHaveValue('Nábytková sestava');
   await page.getByTestId('group-dialog-ok').click();
-  await expect.poll(() => assemblies(page)).toBe(before - 1);
+  await expect.poll(() => assemblies(page)).toBe(na + 1);
+  await page.keyboard.press('Escape');
+  await clickModel(page, 13300, 280);
+  await clickModel(page, 14500, 280, 'Control');
+  await clickModel(page, 15100, 280, 'Control');
+  await expect(btn).toHaveText(/^Seskupit\s*Ctrl\+G$/);
+  await btn.click();
+  await expect(page.getByTestId('group-dialog-assembly')).toContainText(/volné skříně \(2\) jako prvky/);
+  await page.getByTestId('group-dialog-ok').click();
+  await expect.poll(() => groupCount(page)).toBe(ng + 1);
+  expect(await assemblies(page)).toBe(na + 1);
 });

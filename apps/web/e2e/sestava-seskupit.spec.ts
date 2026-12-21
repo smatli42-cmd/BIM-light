@@ -40,7 +40,7 @@ test(`${T}: Ctrl+G nad samým nábytkem nabídne sestavu`, async ({ page }) => {
   const id = await k9(page);
   await page.evaluate((x) => window.__bim!.pickCabinets([x]), id);
   await page.keyboard.press('Control+g');
-  await expect(page.getByTestId('group-dialog-assembly')).toContainText('Vznikne sestava nábytku');
+  await expect(page.getByTestId('group-dialog-assembly')).toContainText('Vznikne nábytková sestava');
   await page.keyboard.press('Enter');
   await expect.poll(() => assemblies(page)).toBe(2);
 });
@@ -82,7 +82,7 @@ test(`${S3}: Pracovní deska v editoru – deska vidět v editoru i v projektu`,
   await expect.poll(() => worktops(page)).toBe(before);
   await expect(page.getByTestId('asm-worktop-plan').first()).toBeVisible();
   await expect(page.getByTestId('asm-detail-worktop')).toBeVisible();
-  await page.getByRole('button', { name: /^Zavřít Sestava/ }).click();
+  await page.getByRole('button', { name: /^Zavřít Nábytková sestava/ }).click();
   const wt = await page.evaluate(() => Object.keys(window.__bim!.model().worktops).at(-1)!);
   await page.evaluate((id) => window.__bim!.pickWorktops([id]), wt);
   await expect(page.getByTestId('worktop-editor-open')).toHaveText('Upravit v editoru');

@@ -1,5 +1,5 @@
 // Prohlížečový test pracovní desky E4e (docs/STAV-nabytek.md, E4e akceptační list 6) se zapnutým
-// přepínačem e4e: tlačítko u vybraných skříní založí desku, klik do přesahu ji vybere, pole v info boxu.
+// přepínačem e4e: u vybraných skříní nápověda do editoru (deska příkazem), klik do přesahu ji vybere, pole v info boxu.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, clickPx, dragPx, px, run, temps } from './helpers.ts';
 import { expand, frontPoint, group, openFlag } from './nabytek-helpers.ts';
@@ -22,7 +22,10 @@ test('STAV-nabytek E4e 6: Pracovní deska z vybraných skříní, výběr v pře
   await run(page, 'cabinet.create', { ...base, point: { x: 600, y: 0 } });
   await clickAt(page, 300, 300);
   await clickAt(page, 900, 300, 'Shift');
-  await page.getByTestId('worktop-create').click();
+  // Rozhodl Code 9 (2026-12-21): v projektu deska nevzniká, jen nápověda do editoru; AI ji založí příkazem
+  await expect(page.getByTestId('worktop-in-editor')).toBeVisible();
+  const ids = await page.evaluate(() => Object.keys(window.__bim!.model().cabinets));
+  await run(page, 'worktop.create', { cabinetIds: ids });
   const worktops = () => page.evaluate(() => Object.values(window.__bim!.model().worktops));
   await expect.poll(async () => (await worktops()).length).toBe(1);
   await clickAt(page, 0, 0);
