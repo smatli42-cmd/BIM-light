@@ -72,7 +72,7 @@ výchozím pravidlem. Co pravidla nepokrývají, AI napíše do „co jsem pře�
 
 1. „otvirani se kresli tak ze cary se spojuji tam kde je madlo“
 2. „Prostredni skrinka nema byt vysunuta zaroven s dvirky ale korpusy musi byt zarovnane pokud neni urceno jinak v nakresu“
-3. „sokl … ma to byt pouze spolecny sokl zepredu“
+3. Sokl – pravidlo zrušeno (uživatel 2026-12-21: pravidla soklu jsou složitější, sepíše je sám).
 
 ### 7.2 Pravidla a jak se splní (příkazy a parametry programu)
 
@@ -80,13 +80,13 @@ výchozím pravidlem. Co pravidla nepokrývají, AI napíše do „co jsem pře�
 |---|---|---|
 | 1 | **Otevírání dvířek.** Čáry (plná = otevřená, čárkovaná = směr křídla) se sbíhají na straně madla; **závěsy jsou na opačné straně**. Madlo vlevo → závěs vpravo. | `cabinet.create` `doors: 1`, pak **`cabinet.setSpace` `{ path: [], front: "door", hinge: "left" \| "right" }`** (strana závěsu při pohledu zepředu; `hinge` z `cabinet.create` se do dvířek nepřenese). Příklad A04: čáry se sbíhají vpravo → madlo vpravo, `hinge: "left"`. Madlo: `cabinet.setHandle` (`orient`, `place`, `side`, `edge`). |
 | 2 | **Korpusy v sestavě jsou zarovnané** do jedné roviny vpředu i vzadu; předstupují jen čela (dvířka, zásuvky), pokud skica neříká jinak. Skříň bez čel (police) má korpus stejně hluboký jako sousedé, ne o tloušťku čela delší. | Ověřeno na A04: `depth` je **včetně čel**, korpus začíná 18 mm za přední hranou. Čelní skříň: `depth` = hloubka korpusu + tloušťka čela (18). Otevřená skříň bez čel: `cabinet.create` s `depth: 582` a `point.y: 18` (o tloušťku čela menší a o tolik dozadu), aby **zadní líc i líc korpusu** seděly se sousedy. Kontrola: půdorys a 3D, líce korpusů v jedné čáře. |
-| 3 | **Společný sokl** je jen **čelní deska** přes celou řadu. Žádné vratky ani boky, pokud nejsou nakreslené. Skříně na soklu **stojí** (boky končí nad soklem, nesahají k podlaze). | Skříním `plinth: 0` a **`elevation: <výška soklu>`** (korpus stojí na soklu, `height` = celek − sokl) a **ne** `plinthStyle`; společný sokl `assembly.addSharedPart` `{ kind: "plinth", returns: "none", height: <výška soklu>, overhang: 50 }` (ověřeno A04: deska 16 mm, 1800 × 100, 50 mm za líc korpusu; `overhang` = zapuštění v mm, 0 = líc s korpusem). Hloubka vratek `depth` se nepoužívá (bez vratek). Bez společného dílu (jednotlivé skříně): `plinth` + `plinthStyle: "flush"`. |
+| 3 | **Sokl: pravidla doplní uživatel.** Do té doby AI sokl nedomýšlí: v „co jsem přečetl“ napíše, jak sokl ze skici chápe (výška, zapuštění, boky, společný / u každé skříně), a počká na potvrzení. | – |
 
 ### 7.3 Potvrzené výchozí předpoklady (testy 1 a 2)
 
 | Předpoklad | Jak se splní |
 |---|---|
-| Svislá kóta, která sahá **pod sokl** (od podlahy), je **výška včetně soklu**. | `height` = kóta; sokl uvnitř: `plinth` / `returns`. |
+| Svislá kóta, která sahá **pod sokl** (od podlahy), je **výška včetně soklu**. | `height` = kóta (provedení soklu viz 7.2 / 3). |
 | Šířky bez kót jsou **shodné** (celek ÷ počet). | `width` každé skříně = celek ÷ počet. |
 | Police bez označení jsou **stavitelné a rozložené rovnoměrně**. | `shelves: n` (stejně rozložené), polic je o jednu méně než přihrádek. |
 | Zásuvky bez kót jsou **stejně vysoké**. | `cabinet.splitSpace` na stejné díly + `cabinet.setSpace` zásuvky; stejné výšky `cabinet.setSpaceSize` jen u jiné výšky. |
