@@ -51,3 +51,4 @@ export type {
   SharedPartKind,
   SharedRow,
 } from './types.ts';
+export { wholeKind, type WholeKind } from './whole-kind.ts';

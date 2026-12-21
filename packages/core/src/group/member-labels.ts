@@ -7,6 +7,7 @@ import { CROSS_RULES } from '../rules/cross-rules.ts';
 import { itemOf } from '../rules/items.ts';
 import { cabinetBox } from '../cabinet/frame.ts';
 import { worktopJunctionMarks } from '../worktop/marks.ts';
+import { orderedMembers } from '../furniture-assembly/members.ts';
 import { leafMembers } from './members.ts';
 
 export interface MemberRow {
@@ -47,3 +48,17 @@ export function memberRow(m: Model, id: Id): MemberRow | null {
 /** Prvky skupiny (i vnořených) jako řádky seznamu. */
 export const memberRows = (m: Model, groupId: Id): MemberRow[] =>
   leafMembers(m, groupId).flatMap((id) => memberRow(m, id) ?? []);
+
+/** Členové sestavy jako řádky seznamu (navrh-skupina-sestava 3.4): kusy, společné díly a pracovní desky. */
+export function assemblyRows(m: Model, assemblyId: Id): MemberRow[] {
+  const a = m.furnitureAssemblies?.[assemblyId];
+  if (!a) return [];
+  const own = new Set(a.memberIds);
+  const shared = Object.values(m.cabinets ?? {}).filter((c) => c.shared?.assemblyId === a.id);
+  const tops = Object.values(m.worktops ?? {}).filter((w) => w.cabinetIds.every((c) => own.has(c)));
+  return [
+    ...orderedMembers(m, a).map((c) => c.id),
+    ...shared.map((c) => c.id),
+    ...tops.map((w) => w.id),
+  ].flatMap((id) => memberRow(m, id) ?? []);
+}

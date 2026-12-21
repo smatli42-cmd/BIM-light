@@ -6,4 +6,4 @@ export * from './placement.ts';
 export { pruneGroups } from './follow.ts';
 export * from './excluded.ts';
 export { drawnSince, UNGROUPED_KEYS } from './drawn.ts';
-export { memberRow, memberRows, type MemberRow } from './member-labels.ts';
+export { assemblyRows, memberRow, memberRows, type MemberRow } from './member-labels.ts';

@@ -7,6 +7,7 @@ import { leafMembers, memberKind, topGroupOf } from '../../group/members.ts';
 import { ownedByStairs } from '../../group/stairs.ts';
 import { withWorktops } from '../../group/worktops.ts';
 import { ORIGIN_PLACEMENT, type Group } from '../../group/types.ts';
+import { wholeKind } from '../../furniture-assembly/whole-kind.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { assertFreeName, cleanName, defaultGroupName, groupRec, IDS, putGroups } from './shared.ts';
@@ -60,7 +61,17 @@ function center(m: Model, ids: readonly Id[]) {
   };
 }
 
-export const groupCreate = defineCommand<{ memberIds: Id[]; name?: string }>({
+/** Seskupit nad samotným nábytkem dělá sestavu (navrh-skupina-sestava 3.7): chyba s opravou pro AI. */
+function refuseFurniture(m: Model, ids: readonly Id[]) {
+  const k = wholeKind(m, ids);
+  if (k.kind === 'assembly')
+    fail(
+      'invalid',
+      `Výběr je jen nábytek – seskup ho sestavou: assembly.create {"memberIds": ${JSON.stringify(k.memberIds)}}`,
+    );
+}
+
+export const groupCreate = defineCommand<{ memberIds: Id[]; name?: string; furnitureAsAssembly?: boolean }>({
   name: 'group.create',
   label: 'Seskupit',
   description:
@@ -73,8 +84,20 @@ export const groupCreate = defineCommand<{ memberIds: Id[]; name?: string }>({
     'Vrací [id skupiny, id typu].',
   group: 'Skupiny',
   shortcut: 'Ctrl+G',
-  params: S.object({ memberIds: IDS, name: { type: 'string', description: 'název skupiny' } }, ['memberIds']),
+  params: S.object(
+    {
+      memberIds: IDS,
+      name: { type: 'string', description: 'název skupiny' },
+      furnitureAsAssembly: {
+        type: 'boolean',
+        description:
+          'true = výběr jen z nábytku odmítne s opravou assembly.create (přepínač sestava-seskupit)',
+      },
+    },
+    ['memberIds'],
+  ),
   run(model, p, ctx) {
+    if (p.furnitureAsAssembly) refuseFurniture(model, p.memberIds);
     const memberIds = normalize(model, p.memberIds);
     if (!memberIds.length) fail('invalid', 'Nic není vybráno');
     if (memberIds.length === 1 && model.groups[memberIds[0] as Id])

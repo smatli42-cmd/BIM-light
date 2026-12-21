@@ -6,6 +6,7 @@ import { groupDelete, groupDetach, groupRename, groupSetMembers } from './edit.t
 import { groupExclude, groupRestore } from './exclude.ts';
 import { groupSetOffset, groupSetOrigin } from './origin.ts';
 import { groupCopyToStoreys, groupSetType } from './type.ts';
+import { groupToAssembly } from './to-assembly.ts';
 
 export const GROUP_COMMANDS = [
   groupCreate,
@@ -22,4 +23,5 @@ export const GROUP_COMMANDS = [
   groupSetOffset,
   groupSetType,
   groupCopyToStoreys,
+  groupToAssembly,
 ] as const;

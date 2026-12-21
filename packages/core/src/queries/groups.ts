@@ -2,6 +2,7 @@
 // umístěním a členy po druzích; ve které skupině je prvek.
 import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
+import { wholeKind } from '../furniture-assembly/whole-kind.ts';
 import { memberRows } from '../group/member-labels.ts';
 import { groupOf, idsByKind, instancesOf, leafMembers, memberKind, topGroupOf } from '../group/members.ts';
 import type { Id } from '../ids/index.ts';
@@ -70,4 +71,16 @@ export const groupMembersQuery = defineQuery<{ groupId: Id }, unknown>({
     if (!m.groups[p.groupId]) fail('not-found', `Skupina ${p.groupId} neexistuje`);
     return memberRows(m, p.groupId);
   },
+});
+
+export const selectionWholeKindQuery = defineQuery<{ ids: Id[] }, unknown>({
+  name: 'selection.wholeKind',
+  label: 'Co vytvoří Seskupit',
+  description:
+    'Co by Seskupit (Ctrl+G) z prvků ids vytvořilo: kind "assembly" (jen nábytek – skříně, stoly, volné a ' +
+    'pracovní desky → assembly.create s memberIds; mark = označení sestavy) nebo "group" (cokoli jiného → group.create) a reason ' +
+    '(proč). Pracovní deska přibere své skříňky. Nic nemění.',
+  group: 'Skupiny',
+  params: S.object({ ids: { type: 'array', items: S.id } }, ['ids']),
+  run: (m, p) => wholeKind(m, p.ids),
 });
