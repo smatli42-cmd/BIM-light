@@ -46,13 +46,13 @@ nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
   a legenda; ve složce Atypy.
 - AI: `assembly.create`, `assembly.setName`, `assembly.addMember`, `assembly.removeMember`,
   `assembly.addSharedPart`, `assembly.updateSharedPart`, `assembly.removeSharedPart`, `assembly.dissolve`, `assembly.createDrawingViews`; dotaz `assembly.list`.
-- **Pracovní deska v editoru** (zkušebně `?flags=sestava-seskupit`): v editoru sestavy vyber skříňky
+- **Pracovní deska v editoru**: v editoru sestavy vyber skříňky
   (Ctrl / Shift + klik přidá nebo ubere, tah myší oknem – zleva celé kusy, zprava i protnuté; Ctrl+A vše, Esc
   zruší) a dej **+ Pracovní deska** – bez výběru vznikne nad spodní řadou. Vynecháš-li skříňku uprostřed řady,
   deska nevznikne a hláška řekne, kterou doplnit. Klik na
   desku ukáže menu desky a Smazat desku, značky spojů v půdorysu nabídnou druh spoje. V projektu deska ukáže
   souhrn a **Upravit v editoru**.
-- **Seskupit nábytek** (zkušebně `?flags=sestava-seskupit`): vyber jen skříňky a Ctrl+G – vznikne rovnou
+- **Seskupit nábytek**: vyber jen skříňky a Ctrl+G – vznikne rovnou
   sestava (okno ukáže její označení). Info box sestavy má nahoře **Upravit v editoru** a seznam **Členové
   sestavy**; klik na řádek vybere kus, „‹ Sestava“ nebo Esc vrátí sestavu. Starou skupinu ze samého nábytku
   převede tlačítko **Převést na sestavu**. AI: `group.toAssembly`, dotaz `selection.wholeKind`.

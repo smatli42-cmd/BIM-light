@@ -79,3 +79,20 @@ Rozhodl Code (S3):
    čelem před obrysem kusu za ním (rameno T viděné z boku).
 6. Deska jde přes souvislou řadu: je-li mezi vybranými nevybraná skříňka, deska nevznikne a hláška ji jmenuje
    (Archicad / Revit také nedělají desku přes mezeru potichu).
+
+## Schváleno 2026-12-21
+
+Uživatel (přes koordinátora, 2026-12-21): „S1 + S3 je OK“ – schvalovalo se najednou s menu skupiny na odkazu
+`?flags=menu-skupiny,sestava-seskupit&ukazka=menu-skupiny`. Oba přepínače (`menu-skupiny`, `sestava-seskupit`)
+jsou zapnuté natrvalo a z kódu smazané; `?flags=` s těmito názvy už nic nedělá.
+
+Provedeno při zapnutí:
+
+1. **Výchozí v jádře otočen** (Rozhodl Code S1 bod 2): `group.create` nad samým nábytkem vždy odmítne s návodem
+   na `assembly.create`; parametr `furnitureAsAssembly` zrušen. Testy a scény, které potřebují skupinu z nábytku,
+   ji dostanou pomocníkem `furnitureGroup` (skupina se stěnou-kotvou, kotva se odebere); ukázka deska-spoje
+   seskupuje poloostrov sestavou.
+2. Zrušeno staré ovládání: lišta úprav skupiny, značky spojů desky v projektu (spoj se mění v editoru sestavy),
+   pole desky v info boxu projektu (zůstává souhrn a Upravit v editoru) a seznam kusů sestavy v info boxu.
+3. Seznam Prvky skupiny ukazuje zeď jako „Stěna <typ stěny>“ (dřív jen „Prvek“).
+4. Doplněn test: převod propojené kopie skupiny na sestavu zachová typ skupiny pro další kopie.

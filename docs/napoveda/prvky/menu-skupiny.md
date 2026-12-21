@@ -4,7 +4,7 @@ nazev: Úprava skupiny a menu pracovní desky
 oddil: Prvky stavby
 poradi: 42
 ---
-Zkušebně za přepínačem `?flags=menu-skupiny`. Vyzkoušej ve scéně
+Vyzkoušej ve scéně
 [Menu skupiny a pracovní desky](ukazka:menu-skupiny) (kuchyně do L a poloostrov z [Spojů desky](napoveda:nabytek-deska-spoje)).
 
 ## Prvky skupiny

@@ -308,6 +308,9 @@ přepad, výřezy uvnitř předmětu (fáze B, +2 dny)?**
 
 Doporučení Code: nejdřív fáze A, fázi B až podle toho, co bude po T5 chybět.
 
+**Odpověď uživatele 2026-12-21:** „3D modelování i s odečítáním, ale až bude kompletní nábytek.“ → fáze A i B
+jsou schváleny; start po dokončení nábytku.
+
 ## 10. Zdroje
 
 - Graphisoft, GDL Reference Guide (Archicad 27): https://help.graphisoft.com/AC/27/INT/GDL.pdf
