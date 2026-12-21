@@ -18,6 +18,7 @@ import { boxPick } from './tools/select/box-pick.ts';
 import { fKey } from '../session/fkeys.ts';
 import { flag } from '../flags.ts';
 import { backToGroup } from '../session/group-inner.ts';
+import { backToAssembly } from '../session/assembly-group.ts';
 import { openLibrary } from '../session/library-state.ts';
 
 /** Ctrl+C (do schránky) a Ctrl+D (rovnou vložit) – výběr všech druhů (skupiny-rozbor chyba 4). */
@@ -115,7 +116,7 @@ function toggleTrace(s: Session): boolean {
 /** Zpracuje klávesu; vrací true, když ji použil (prohlížeč pak nedělá nic svého). */
 export function handleKey(s: Session, k: KeyInfo): boolean {
   if (k.key === 'Escape') {
-    if (endReveal(s) || stopAdding(s) || backToGroup(s)) return true;
+    if (endReveal(s) || stopAdding(s) || backToGroup(s) || backToAssembly(s)) return true;
     s.menu = null;
     if (!s.tool.escape() && s.tool.id !== 'select') s.setTool('select');
     return true;

@@ -3,6 +3,7 @@
 // nabídnou Vytvořit sestavu, člen vybraný Tabem Vyjmout ze sestavy. Vše jsou příkazy assembly.* (jeden krok Zpět).
 import {
   assemblyOfMember,
+  assemblyRows,
   assemblyPickIds,
   nearestAssemblies,
   type Cabinet,
@@ -16,6 +17,8 @@ import { Txt } from '../cabinet/fields.tsx';
 import { LibraryLink } from '../atyp-library/LibraryLink.tsx';
 import { SaveAtypButton } from '../atyp-library/SaveAtypButton.tsx';
 import { MenuButton } from './MenuButton.tsx';
+import { RowList } from '../group-edit/MemberList.tsx';
+import { assemblyFlag } from '../../session/assembly-group.ts';
 import { AssemblyAddButtons, AssemblyPartList } from './AssemblyParts.tsx';
 
 export { selectedAssembly } from '../../session/assembly-editor.ts';
@@ -29,9 +32,29 @@ export function openDrawing(s: Session, a: FurnitureAssembly) {
   }
 }
 
+/** S1 (sestava-seskupit): Upravit v editoru jako první tlačítko a seznam Členové sestavy (návrh 3.3, 3.4). */
+function AssemblyTop({ s, a }: { s: Session; a: FurnitureAssembly }) {
+  if (!assemblyFlag()) return null;
+  return (
+    <>
+      <button
+        class="primary"
+        data-testid="assembly-editor-open"
+        title="Editor celé sestavy (i dvojklik na sestavu)"
+        onClick={() => openAssemblyEditor(s, a.id)}
+      >
+        Upravit v editoru
+      </button>
+      <RowList key={a.id} s={s} rows={assemblyRows(s.model, a.id)} title="Členové sestavy" />
+    </>
+  );
+}
+
 export function AssemblyInfo({ s, a }: { s: Session; a: FurnitureAssembly }) {
+  const s1 = assemblyFlag();
   return (
     <section data-testid="assembly-info">
+      <AssemblyTop s={s} a={a} />
       <p>
         <b>{a.mark}</b> – sestava nábytku. Klik vybere celou sestavu, Tab jeden kus.
       </p>
@@ -42,15 +65,17 @@ export function AssemblyInfo({ s, a }: { s: Session; a: FurnitureAssembly }) {
         on={(name) => s.run('assembly.setName', { assemblyId: a.id, name })}
       />
       <LibraryLink s={s} id={a.id} link={a.library} />
-      <AssemblyPartList s={s} a={a} />
+      {!s1 && <AssemblyPartList s={s} a={a} />}
       <AssemblyAddButtons s={s} a={a} />
-      <button
-        data-testid="assembly-editor-open"
-        title="Editor celé sestavy (i dvojklik na sestavu)"
-        onClick={() => openAssemblyEditor(s, a.id)}
-      >
-        Upravit sestavu
-      </button>
+      {!s1 && (
+        <button
+          data-testid="assembly-editor-open"
+          title="Editor celé sestavy (i dvojklik na sestavu)"
+          onClick={() => openAssemblyEditor(s, a.id)}
+        >
+          Upravit sestavu
+        </button>
+      )}
       <button data-testid="assembly-drawing" onClick={() => openDrawing(s, a)}>
         Výkres atypu sestavy
       </button>

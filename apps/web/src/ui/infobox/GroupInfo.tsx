@@ -1,6 +1,7 @@
 // Info box vybrané skupiny (pravidla-interakce: Skupiny prvků 2, 5, 6): název (přejmenovat), propojení,
 // kopie s volbou Propojená / Samostatná (výchozí = poslední použitá), Upravit, Odpojit, Zrušit, Smazat.
-import { instancesOf, leafMembers, type Id } from '@bim-light/core';
+import { instancesOf, leafMembers, wholeKind, type Id } from '@bim-light/core';
+import { assemblyFlag, selectAssembly } from '../../session/assembly-group.ts';
 import { useState } from 'preact/hooks';
 import { groupUi, selectedGroups, startEdit, ungroupSelected } from '../../session/groups.ts';
 import type { Session } from '../../session/session.ts';
@@ -57,6 +58,27 @@ function CopyFields({ s, groupId }: { s: Session; groupId: Id }) {
   );
 }
 
+/** Skupina jen z nábytku: Převést na sestavu nahoře (navrh-skupina-sestava 3.2, přepínač sestava-seskupit). */
+function ToAssembly({ s, groupId }: { s: Session; groupId: Id }) {
+  const g = s.model.groups[groupId];
+  if (!g || !assemblyFlag() || wholeKind(s.model, g.memberIds).kind !== 'assembly') return null;
+  const run = () => {
+    const r = s.run('group.toAssembly', { groupId });
+    const a = r.ok ? s.model.furnitureAssemblies[r.created?.[0] ?? ''] : undefined;
+    if (a) selectAssembly(s, a);
+  };
+  return (
+    <button
+      class="primary"
+      data-testid="group-to-assembly"
+      title="Skupina je jen nábytek: sestava má editor sestavy, společné díly, výkres atypu a knihovnu"
+      onClick={run}
+    >
+      Převést na sestavu
+    </button>
+  );
+}
+
 function OneGroup({ s, groupId }: { s: Session; groupId: Id }) {
   const g = s.model.groups[groupId];
   const type = g && s.model.groupTypes[g.typeId];
@@ -64,6 +86,7 @@ function OneGroup({ s, groupId }: { s: Session; groupId: Id }) {
   const n = instancesOf(s.model, g.typeId).length;
   return (
     <>
+      <ToAssembly s={s} groupId={groupId} />
       <label>
         Název
         <input

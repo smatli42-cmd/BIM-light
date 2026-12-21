@@ -7,7 +7,7 @@ import { IconButton } from './icons/Icon.tsx';
 import { flag } from '../flags.ts';
 import '../styles/groups.css';
 
-function NameDialog({ s, initial }: { s: Session; initial: string }) {
+function NameDialog({ s, initial, mark }: { s: Session; initial: string; mark?: string | undefined }) {
   const [name, setName] = useState(initial);
   const cancel = () => {
     groupUi(s).dialog = null;
@@ -31,8 +31,13 @@ function NameDialog({ s, initial }: { s: Session; initial: string }) {
           <h2 class="content-title">Seskupit</h2>
           <IconButton icon="close" label="Zavřít" onClick={cancel} />
         </div>
+        {mark && (
+          <p class="muted" data-testid="group-dialog-assembly">
+            Vznikne sestava nábytku {mark}
+          </p>
+        )}
         <label>
-          Název skupiny
+          {mark ? 'Název sestavy' : 'Název skupiny'}
           <input
             autoFocus
             data-testid="group-dialog-name"
@@ -79,7 +84,7 @@ export function GroupDialogs({ s }: { s: Session }) {
   const d = groupUi(s).dialog;
   return (
     <>
-      {d && <NameDialog key={d.ids.join()} s={s} initial={d.name} />}
+      {d && <NameDialog key={d.ids.join()} s={s} initial={d.name} mark={d.assembly?.mark} />}
       {!flag('menu-skupiny') && <EditBar s={s} />}
     </>
   );

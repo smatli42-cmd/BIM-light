@@ -12,6 +12,7 @@ import {
   type Model,
 } from '@bim-light/core';
 import { addPicked } from './assembly-add.ts';
+import { assemblyFlag, confirmAssembly, dissolveSelected, kindOf } from './assembly-group.ts';
 import { assemblyWhole } from './assembly-pick.ts';
 import { historyChanged, openUndoScope } from './history.ts';
 import { blockedByLock } from './edit-lock.ts';
@@ -20,7 +21,7 @@ import type { Session } from './session.ts';
 
 export interface GroupUi {
   /** Okno názvu nové skupiny (Seskupit). */
-  dialog: { ids: Id[]; name: string } | null;
+  dialog: { ids: Id[]; name: string; assembly?: { memberIds: Id[]; mark: string } } | null;
   /** Režim Upravit skupinu: skupina a značka v historii na začátku (Hotovo sloučí kroky do jednoho). */
   edit: { groupId: Id; start: HistoryMark; base: Model } | null;
   /** Poslední volba kopie: Propojená (true) / Samostatná (false). */
@@ -98,6 +99,12 @@ export function afterPick(s: Session, before: readonly Id[], toggle: boolean) {
 export function startGroup(s: Session): boolean {
   const ids = selectedIds(s);
   if (!ids.length) return false;
+  const k = kindOf(s, ids);
+  if (k?.kind === 'assembly' && k.mark) {
+    groupUi(s).dialog = { ids, name: 'Sestava', assembly: { memberIds: [...k.memberIds], mark: k.mark } };
+    s.changed();
+    return true;
+  }
   const used = new Set(Object.values(s.model.groupTypes).map((t) => t.name));
   let n = 1;
   while (used.has(`Skupina ${n}`)) n++;
@@ -109,7 +116,9 @@ export function startGroup(s: Session): boolean {
 export function confirmGroup(s: Session, name: string) {
   const d = groupUi(s).dialog;
   groupUi(s).dialog = null;
-  const r = d && s.run('group.create', { memberIds: d.ids, name });
+  if (d?.assembly) return confirmAssembly(s, d.assembly.memberIds, name);
+  const strict = assemblyFlag() ? { furnitureAsAssembly: true } : {};
+  const r = d && s.run('group.create', { memberIds: d.ids, name, ...strict });
   if (d && r?.ok) {
     const g = s.model.groups[r.created?.[0] ?? ''];
     const left = d.ids.filter((id) => s.model.dimensions[id] && !g?.memberIds.includes(id)).length;
@@ -122,7 +131,7 @@ export function confirmGroup(s: Session, name: string) {
 /** Ctrl+Shift+G / Zrušit skupinu: vybrané skupiny se zruší, prvky zůstanou vybrané. */
 export function ungroupSelected(s: Session): boolean {
   const groups = selectedGroups(s);
-  if (!groups.length) return false;
+  if (!groups.length) return dissolveSelected(s);
   s.run('group.ungroup', { groupIds: groups });
   s.changed();
   return true;

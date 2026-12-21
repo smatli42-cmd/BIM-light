@@ -1,24 +1,30 @@
 // Seznam Prvky skupiny v info boxu (maketa menu skupiny A1): řádek = ikona druhu, popisek, údaj, šipka.
 // Klik vybere prvek sám (jako Tab+klik). Mimo režim úprav 4 řádky + „další N“, v režimu celý seznam.
-import { memberRows, type Id } from '@bim-light/core';
+import { memberRows, type Id, type MemberRow } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { flag } from '../../flags.ts';
 import { groupUi, selectIds } from '../../session/groups.ts';
 import type { Session } from '../../session/session.ts';
 import { Glyph } from './glyphs.tsx';
 import { backToGroup, groupName, innerGroup } from '../../session/group-inner.ts';
+import { backToAssembly, innerAssembly } from '../../session/assembly-group.ts';
 
 const SHORT = 4;
 
 export function MemberList({ s, groupId }: { s: Session; groupId: Id }) {
+  return <RowList s={s} rows={memberRows(s.model, groupId)} title="Prvky skupiny" full={!!groupUi(s).edit} />;
+}
+
+/** Seznam členů skupiny nebo sestavy (navrh-skupina-sestava 3.4 – stejná součástka). */
+export function RowList(p: { s: Session; rows: readonly MemberRow[]; title: string; full?: boolean }) {
+  const { s, rows } = p;
   const [all, setAll] = useState(false);
-  const rows = memberRows(s.model, groupId);
-  const full = all || !!groupUi(s).edit;
+  const full = all || !!p.full;
   const shown = full ? rows : rows.slice(0, SHORT);
   return (
     <div class="mlist" data-testid="group-members">
       <p class="mr-head">
-        <b>Prvky skupiny</b> <small>{rows.length} prvků</small>
+        <b>{p.title}</b> <small>{rows.length} prvků</small>
       </p>
       {shown.map((r) => (
         <button
@@ -55,6 +61,14 @@ export function MemberList({ s, groupId }: { s: Session; groupId: Id }) {
 /** Řádek „‹ Skupina <název>“ nad vlastnostmi prvku vybraného uvnitř skupiny. */
 export function BackToGroup({ s }: { s: Session }) {
   const g = innerGroup(s);
+  const a = g ? null : innerAssembly(s);
+  if (a)
+    return (
+      <button type="button" class="cr-back" data-testid="assembly-back" onClick={() => backToAssembly(s)}>
+        <Glyph name="back" size={16} />
+        Sestava {a.mark} {a.name}
+      </button>
+    );
   if (!g) return null;
   return (
     <button type="button" class="cr-back" data-testid="group-back" onClick={() => backToGroup(s)}>
