@@ -1,6 +1,6 @@
 // navrh-skupina-sestava 3.1 a 3.2: co vytvoří Seskupit a převod skupiny z nábytku na sestavu.
 import { describe, expect, it } from 'vitest';
-import { must, start } from '../ai/scenario-helpers.ts';
+import { furnitureGroup, must, start } from '../ai/scenario-helpers.ts';
 
 const kitchen = () => {
   const c = start();
@@ -14,7 +14,7 @@ const kitchen = () => {
 describe('navrh-skupina-sestava', () => {
   it('navrh-skupina-sestava 3.2: propojená instance se převede sama, ostatní instance zůstanou skupinou', () => {
     const { c, cabs } = kitchen();
-    const [g] = c.ai.call<string[]>('group.create', { memberIds: cabs, name: 'Pult' });
+    const [g] = furnitureGroup(c, cabs, 'Pult');
     c.ai.call('group.copy', { groupId: g, vector: { x: 0, y: 2000 }, count: 1, linked: true });
     c.ai.call('group.toAssembly', { groupId: g });
     const groups = c.ai.call<{ name: string }[]>('group.list');

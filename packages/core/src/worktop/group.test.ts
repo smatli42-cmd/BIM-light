@@ -2,7 +2,7 @@
 // a smazání skupiny berou desku s sebou; deska je člen skupiny (výběr skupiny ji vybere).
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
-import { fixture } from '../testing/fixture.ts';
+import { fixture, furnitureGroup } from '../testing/fixture.ts';
 import { selectionOf } from '../group/copy.ts';
 import { leafMembers } from '../group/members.ts';
 
@@ -26,16 +26,16 @@ function kitchen() {
 describe(`${P}: deska ve skupinách`, () => {
   it(`${P}: skupina ze skříněk vezme i jejich pracovní desku; výběr desky vezme její skříňky`, () => {
     const { f, k, wt, top } = kitchen();
-    const [g] = f.run('group.create', { memberIds: [...k, top] });
+    const [g] = furnitureGroup(f.run, f.line(vec(-9000, -9000), vec(-8000, -9000)), [...k, top]);
     expect(f.model.groups[g!]!.memberIds).toEqual(expect.arrayContaining([...k, wt, top]));
     const f2 = kitchen();
-    const [g2] = f2.f.run('group.create', { memberIds: [f2.wt] });
+    const [g2] = furnitureGroup(f2.f.run, f2.f.line(vec(-9000, -9000), vec(-8000, -9000)), [f2.wt]);
     expect(f2.f.model.groups[g2!]!.memberIds).toEqual(expect.arrayContaining([...f2.k, f2.wt]));
   });
 
   it(`${P}: posun skupiny posune skříňky i desku jednou (deska zůstane na skříňkách)`, () => {
     const { f, k, top } = kitchen();
-    const [g] = f.run('group.create', { memberIds: [...k, top] });
+    const [g] = furnitureGroup(f.run, f.line(vec(-9000, -9000), vec(-8000, -9000)), [...k, top]);
     const before = k.map((id) => f.model.cabinets[id]!.position);
     // Výběr skupiny = její členové podle klíčů výběru (jako myší).
     f.run('selection.move', { ...selectionOf(f.model, leafMembers(f.model, g!)), vector: { x: 500, y: 0 } });
@@ -45,7 +45,7 @@ describe(`${P}: deska ve skupinách`, () => {
 
   it(`${P}: kopie skupiny zkopíruje pracovní desku na nové skříňky, smazání skupiny ji smaže`, () => {
     const { f, k, wt, top } = kitchen();
-    const [g] = f.run('group.create', { memberIds: [...k, top] });
+    const [g] = furnitureGroup(f.run, f.line(vec(-9000, -9000), vec(-8000, -9000)), [...k, top]);
     const [g2] = f.run('group.copy', { groupId: g, vector: { x: 0, y: 3000 } });
     const copy = f.model.groups[g2!]!.memberIds;
     const wts = Object.values(f.model.worktops);
@@ -60,7 +60,7 @@ describe(`${P}: deska ve skupinách`, () => {
 
   it(`${P}: otočená kopie skupiny vezme desku na kopie skříněk (tvarovač desky)`, () => {
     const { f, k, wt, top } = kitchen();
-    const [g] = f.run('group.create', { memberIds: [...k, top] });
+    const [g] = furnitureGroup(f.run, f.line(vec(-9000, -9000), vec(-8000, -9000)), [...k, top]);
     const [g2] = f.run('group.transform', {
       groupIds: [g],
       rotate: { center: { x: 0, y: -2000 }, angleDeg: 90 },
@@ -74,7 +74,7 @@ describe(`${P}: deska ve skupinách`, () => {
 
   it(`${P}: skupina přibere desku, když přidaná skříňka doplní ostatní skříňky pod ní`, () => {
     const { f, k, wt, top } = kitchen();
-    const [g] = f.run('group.create', { memberIds: [k[0]!, top] });
+    const [g] = furnitureGroup(f.run, f.line(vec(-9000, -9000), vec(-8000, -9000)), [k[0]!, top]);
     expect(f.model.groups[g!]!.memberIds).not.toContain(wt);
     f.run('group.setMembers', { groupId: g, add: [k[1]] });
     expect(f.model.groups[g!]!.memberIds).toEqual(expect.arrayContaining([...k, wt, top]));

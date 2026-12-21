@@ -2,7 +2,7 @@
 // Prvky skupiny a v nabídce značky spoje, udělá AI dotazy group.members / worktop.list a příkazy
 // group.setMembers / worktop.setJunction se stejným výsledkem.
 import { describe, expect, it } from 'vitest';
-import { must, start } from './scenario-helpers.ts';
+import { furnitureGroup, must, start } from './scenario-helpers.ts';
 
 interface Mark {
   cabinetId: string;
@@ -23,7 +23,7 @@ describe('AI scénář: menu skupiny a značky spojů desky', () => {
       must(c.ai.call<string[]>('cabinet.create', { ...box, point: { x: 1240, y }, angle: -90 })[0]),
     );
     const [wt] = c.ai.call<string[]>('worktop.create', { cabinetIds: [...a, ...b], mark: 'PD1' });
-    const [g] = c.ai.call<string[]>('group.create', { memberIds: [...a, ...b], name: 'Linka' });
+    const [g] = furnitureGroup(c, [...a, ...b], 'Linka');
     const rows = c.ai.call<{ id: string; label: string; detail: string }[]>('group.members', { groupId: g });
     expect(rows.find((r) => r.id === wt)).toMatchObject({ label: 'Pracovní deska PD1', detail: 'v rohu' });
     const marks = () =>

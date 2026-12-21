@@ -1,4 +1,4 @@
-// Scéna deska-spoje (docs/STAV-nabytek-e4f.md): roh do L na pokos, T na tupo, skupina s deskou, výřez dílce.
+// Scéna deska-spoje (docs/STAV-nabytek-e4f.md): roh do L na pokos, T na tupo, sestava s deskou, výřez dílce.
 import { describe, expect, it } from 'vitest';
 import { sequentialIds } from '../ids/index.ts';
 import { worktopGeometry } from '../worktop/geometry.ts';
@@ -20,12 +20,13 @@ describe('E4f: scéna deska-spoje', () => {
     expect(worktopGeometry(model, byMark('PD2'))!.pieces).toHaveLength(2);
   });
 
-  it('E4f / 3: skupina poloostrova obsahuje pracovní desku PD2 i Volnou desku VD1', () => {
+  it('E4f / 3: sestava poloostrova obsahuje pracovní desku PD2 i Volnou desku VD1', () => {
     const model = m();
     const pd2 = Object.values(model.worktops).find((w) => w.mark === 'PD2')!;
-    const vd1 = Object.values(model.cabinets).find((c) => c.mark === 'VD1')!;
-    const g = Object.values(model.groups).find((x) => x.memberIds.includes(pd2.id))!;
-    expect(g.memberIds).toContain(vd1.id);
+    const a = Object.values(model.furnitureAssemblies)[0]!;
+    // 6 skříněk pod PD2 a Volná deska
+    expect(a.memberIds).toHaveLength(7);
+    expect(pd2.cabinetIds.every((id) => a.memberIds.includes(id))).toBe(true);
   });
 
   it('E4f / 1: K9 má v horní desce dva výřezy', () => {

@@ -46,3 +46,21 @@ export function room(c: ReturnType<typeof start>) {
 }
 
 export const row = (rows: WallRow[], id: string) => must(rows.find((r) => r.id === id));
+
+/** Skupina jen z nábytku pro scénáře (group.create ji odmítne): založí se se stěnou-kotvou a ta se odebere. */
+export function furnitureGroup(c: ReturnType<typeof start>, memberIds: readonly string[], name?: string) {
+  const [anchor] = c.ai.call<string[]>('wall.chain', {
+    storeyId: c.storeyId,
+    typeId: c.typeId,
+    points: [
+      { x: -9000, y: -9000 },
+      { x: -8000, y: -9000 },
+    ],
+  });
+  const made = c.ai.call<string[]>('group.create', {
+    memberIds: [...memberIds, must(anchor)],
+    ...(name ? { name } : {}),
+  });
+  c.ai.call('group.setMembers', { groupId: made[0], remove: [anchor] });
+  return made;
+}

@@ -80,3 +80,19 @@ export function room(f: Fixture, w = 4000, h = 3000): [Id, Id, Id, Id] {
 
 export const near = (a: Vec2, b: Vec2, tol = 1e-6) =>
   Math.abs(a.x - b.x) <= tol && Math.abs(a.y - b.y) <= tol;
+
+/**
+ * Skupina jen z nábytku pro testy (Seskupit nad samým nábytkem dělá sestavu, `group.create` ho odmítne):
+ * skupina se založí se stěnou-kotvou a ta se hned odebere (režim Upravit skupinu) – vznikne skupina
+ * z nábytku, jaká se dá dostat ze starších dat. `anchor` = id libovolné stěny, která ve skupině nezůstane.
+ */
+export function furnitureGroup(
+  run: (name: string, params: unknown) => readonly string[],
+  anchor: Id,
+  memberIds: readonly string[],
+  name?: string,
+): readonly string[] {
+  const made = run('group.create', { memberIds: [...memberIds, anchor], ...(name ? { name } : {}) });
+  run('group.setMembers', { groupId: made[0], remove: [anchor] });
+  return made;
+}

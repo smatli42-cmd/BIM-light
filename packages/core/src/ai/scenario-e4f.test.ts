@@ -2,7 +2,7 @@
 // zjistí konce řad, které jde spojit, spojí roh na pokos, přepne ho na tupo a desku se skříňkami seskupí –
 // kopie skupiny přenese desku i spoj.
 import { describe, expect, it } from 'vitest';
-import { must, start } from './scenario-helpers.ts';
+import { furnitureGroup, must, start } from './scenario-helpers.ts';
 
 interface End {
   cabinetId: string;
@@ -48,7 +48,7 @@ describe('AI scénář: E4f / spoj pracovní desky a deska ve skupině', () => {
     expect(list().junctions?.map((j) => j.kind)).toEqual(['butt']);
     expect(list().pieces.map((p) => p.length)).toContain(1800);
 
-    const [g] = c.ai.call<string[]>('group.create', { memberIds: [...a, ...b] });
+    const [g] = furnitureGroup(c, [...a, ...b]);
     c.ai.call('group.copy', { groupId: g, vector: { x: 0, y: 4000 } });
     const rows = c.ai.call<Row[]>('worktop.list', {});
     expect(rows).toHaveLength(2);

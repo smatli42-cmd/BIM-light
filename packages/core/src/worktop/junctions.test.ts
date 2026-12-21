@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { polygonsArea } from '../covering/polygon.ts';
 import { checkIntegrity } from '../integrity/check.ts';
-import { fixture, type Fixture } from '../testing/fixture.ts';
+import { vec } from '../geometry/index.ts';
+import { fixture, furnitureGroup, type Fixture } from '../testing/fixture.ts';
 import { worktopGeometry, worktopJunctionEnds } from './geometry.ts';
 
 const N = 'E4f / 2';
@@ -103,7 +104,7 @@ describe(`${N}: spoj desky v rohu a v T`, () => {
   it(`${N}: kopie skupiny přenese spoj na kopie skříněk (vztah, ne kresba)`, () => {
     const { f, a, b, id } = kitchenL();
     f.run('worktop.setJunction', { worktopId: id, cabinetId: b[0], end: 'start', kind: 'miter' });
-    const [g] = f.run('group.create', { memberIds: [...a, ...b] });
+    const [g] = furnitureGroup(f.run, f.line(vec(-9000, -9000), vec(-8000, -9000)), [...a, ...b]);
     f.run('group.copy', { groupId: g, vector: { x: 0, y: 4000 } });
     const w2 = Object.values(f.model.worktops).find((w) => w.id !== id)!;
     const j = w2.junctions![0]!;
@@ -139,7 +140,7 @@ describe(`${N}: spoj desky v rohu a v T`, () => {
   it(`${N}: zrcadlená kopie prohodí konec spoje (levý ↔ pravý), roh zůstane spojený`, () => {
     const { f, a, b, id } = kitchenL();
     f.run('worktop.setJunction', { worktopId: id, cabinetId: b[0], end: 'start', kind: 'miter' });
-    const [g] = f.run('group.create', { memberIds: [...a, ...b] });
+    const [g] = furnitureGroup(f.run, f.line(vec(-9000, -9000), vec(-8000, -9000)), [...a, ...b]);
     f.run('group.transform', {
       groupIds: [g],
       mirror: { a: { x: 3000, y: 0 }, b: { x: 3000, y: 1 } },

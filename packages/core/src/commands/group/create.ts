@@ -71,7 +71,7 @@ function refuseFurniture(m: Model, ids: readonly Id[]) {
     );
 }
 
-export const groupCreate = defineCommand<{ memberIds: Id[]; name?: string; furnitureAsAssembly?: boolean }>({
+export const groupCreate = defineCommand<{ memberIds: Id[]; name?: string }>({
   name: 'group.create',
   label: 'Seskupit',
   description:
@@ -81,6 +81,7 @@ export const groupCreate = defineCommand<{ memberIds: Id[]; name?: string; furni
     'svými skříňkami (vybraná deska přibere skříňky, všechny skříňky pod deskou přiberou desku). Prvek, který už je ve ' +
     'skupině, se vezme celou skupinou (vnořená skupina). Kóta, která vede i na prvek mimo skupinu, se do ' +
     'skupiny nevezme. Prvky si nechají stav, typ i zámek generátoru. ' +
+    'Výběr jen z nábytku odmítne s návodem na assembly.create (nábytek se seskupuje sestavou). ' +
     'Vrací [id skupiny, id typu].',
   group: 'Skupiny',
   shortcut: 'Ctrl+G',
@@ -88,16 +89,11 @@ export const groupCreate = defineCommand<{ memberIds: Id[]; name?: string; furni
     {
       memberIds: IDS,
       name: { type: 'string', description: 'název skupiny' },
-      furnitureAsAssembly: {
-        type: 'boolean',
-        description:
-          'true = výběr jen z nábytku odmítne s opravou assembly.create (přepínač sestava-seskupit)',
-      },
     },
     ['memberIds'],
   ),
   run(model, p, ctx) {
-    if (p.furnitureAsAssembly) refuseFurniture(model, p.memberIds);
+    refuseFurniture(model, p.memberIds);
     const memberIds = normalize(model, p.memberIds);
     if (!memberIds.length) fail('invalid', 'Nic není vybráno');
     if (memberIds.length === 1 && model.groups[memberIds[0] as Id])

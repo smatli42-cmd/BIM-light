@@ -1,6 +1,6 @@
 // Ukázka menu skupiny (maketa varianta A, docs/maketa-menu-skupiny.md) a S1 sestavy (navrh-skupina-sestava):
 // scéna deska-spoje – kuchyň do L s pokosem (PD1) a poloostrov do T (PD2) s Volnou deskou. Poloostrov je
-// sestava (převod group.toAssembly – Seskupit nad nábytkem dělá sestavu), kuchyň do L (zdi + skříně) je skupina.
+// sestava (Seskupit nad nábytkem dělá sestavu), kuchyň do L (zdi + skříně) je skupina.
 // Na skupině se zkouší karta Úprava skupiny a seznam Prvky skupiny, na sestavě Upravit v editoru, seznam
 // Členové sestavy a „‹ Sestava“, na desce PD1 pět sekcí a značky spojů. Data vymyšlená.
 import type { Id } from '../ids/index.ts';
@@ -9,7 +9,7 @@ import type { Sample } from './types.ts';
 
 export const GROUP_MENU_SCENE: Sample = {
   key: 'menu-skupiny',
-  title: 'Menu skupiny, sestava a pracovní deska (?flags=menu-skupiny,sestava-seskupit)',
+  title: 'Menu skupiny, sestava a pracovní deska',
   kind: 'scena',
   date: '2026-12-21',
   description:
@@ -20,9 +20,6 @@ export const GROUP_MENU_SCENE: Sample = {
     'tupo nebo bez spoje. Vyber skříňky K9 a Ctrl+G: vznikne sestava, ne skupina.',
   build: (c) => {
     WORKTOP_JUNCTIONS_SCENE.build(c);
-    const peninsula = Object.values(c.model.groups)[0];
-    if (!peninsula) throw new Error('Scéna menu-skupiny: chybí skupina poloostrova');
-    c.run('group.toAssembly', { groupId: peninsula.id });
     const inAssembly = new Set(Object.values(c.model.furnitureAssemblies).flatMap((a) => a.memberIds));
     const kitchen = Object.values(c.model.cabinets)
       .filter((k) => !inAssembly.has(k.id) && k.mark !== 'K9')
