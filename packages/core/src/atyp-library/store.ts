@@ -187,7 +187,6 @@ export class AtypLibraryStore {
     return serializeAtypLibrary(entries, id === undefined ? await this.categories() : []);
   }
 
-  /** Nahraje export (nebo jednu položku); stejné id přepíše jen novější nebo stejnou verzi. */
   /** Plán importu: řádky se stavem nová / novější / stejná / starší a výchozí volbou (maketa bod 6). */
   async importPlan(text: string): Promise<{ rows: ImportRow[]; broken: readonly string[] }> {
     const file = parseAtypLibrary(text);
