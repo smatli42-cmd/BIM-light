@@ -6,46 +6,27 @@
 import {
   HATCH_ROOT,
   layerChildren,
+  layersBelow,
   modeOf,
   type DisplaySettings,
   type Id,
   type Layer,
   type LayerMode,
   type LayerState,
+  type LayerStatesPatch,
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { LockIcon, ModeEye } from './LayerModeMenu.tsx';
+import { annotationGroups, openLayers, searchTerm, shownBySearch, treeRoots } from './layers/tree-rows.ts';
 
 /** Pohled (nebo kombinace), který strom řídí. */
 export interface TreeTarget {
   state(layerId: Id): LayerState;
   set(layerId: Id, patch: { visible?: boolean; locked?: boolean; mode?: LayerMode }): void;
-  setMany(states: Record<Id, { visible?: boolean; mode?: LayerMode }>): void;
+  setMany(states: LayerStatesPatch): void;
   /** Vrstvy s místní úpravou pohledu (modrá tečka); prázdné v režimu úpravy kombinace. */
   local: ReadonlySet<Id>;
   counts: ReadonlyMap<Id, number> | null;
-}
-
-const open = new Set<Id>();
-
-/** Synonyma pro hledání (hladina, tag, popiska, značka – 4.5). */
-const SYNONYMS: Readonly<Record<string, string>> = { hladina: 'vrstv', tag: 'popis', popiska: 'popis' };
-
-function descendants(d: DisplaySettings, id: Id): Layer[] {
-  return layerChildren(d, id).flatMap((c) => [c, ...descendants(d, c.id)]);
-}
-
-/** Vrstvy, které hledání ukáže: shody, jejich rodiči i podkategorie (null = bez hledání). */
-function shownBySearch(d: DisplaySettings, q: string): Set<Id> | null {
-  if (!q) return null;
-  const term = SYNONYMS[q] ?? q;
-  const out = new Set<Id>();
-  for (const l of Object.values(d.layers)) {
-    if (!l.name.toLowerCase().includes(term)) continue;
-    for (let x: Layer | undefined = l; x; x = x.parentId ? d.layers[x.parentId] : undefined) out.add(x.id);
-    for (const c of descendants(d, l.id)) out.add(c.id);
-  }
-  return out;
 }
 
 interface RowProps {
@@ -60,7 +41,7 @@ interface RowProps {
 
 function Eye({ d, t, layer }: Pick<RowProps, 'd' | 't' | 'layer'>) {
   const st = t.state(layer.id);
-  const below = descendants(d, layer.id);
+  const below = layersBelow(d, layer.id);
   const mixed = st.visible && below.some((c) => !t.state(c.id).visible);
   const showAll = () =>
     t.setMany(Object.fromEntries([layer, ...below].map((l) => [l.id, { visible: true }])));
@@ -106,9 +87,9 @@ function Row(p: RowProps) {
   if (shown && !shown.has(layer.id)) return null;
   const st = t.state(layer.id);
   const kids = layerChildren(d, layer.id);
-  const expanded = shown ? true : open.has(layer.id);
+  const expanded = shown ? true : openLayers.has(layer.id);
   const toggle = () => {
-    if (!open.delete(layer.id)) open.add(layer.id);
+    if (!openLayers.delete(layer.id)) openLayers.add(layer.id);
     p.rerender();
   };
   const count = layer.kind === 'category' ? t.counts?.get(layer.id) : undefined;
@@ -128,7 +109,7 @@ function Row(p: RowProps) {
           <span class="layer-expand" />
         )}
         {p.modes ? (
-          <ModeEye layer={layer} below={descendants(d, layer.id)} {...t} />
+          <ModeEye layer={layer} below={layersBelow(d, layer.id)} {...t} />
         ) : (
           <Eye d={d} t={t} layer={layer} />
         )}
@@ -143,12 +124,6 @@ function Row(p: RowProps) {
     </>
   );
 }
-
-/** Kořeny stromu: bez Anotací ve 3D, bez Šraf bez přepínače a ve 3D. */
-const treeRoots = (d: DisplaySettings, annotations: boolean, hatches: boolean) =>
-  layerChildren(d, null).filter(
-    (l) => l.kind === 'category' && (annotations || l.key !== 'ann') && (hatches || !isHatchLayer(l)),
-  );
 
 /**
  * Strom vrstev; `withAnnotations` = oddíl Anotace a Skupiny anotací (ne ve 3D); `hatches` = kořen Šrafy
@@ -166,17 +141,17 @@ export function LayerTree(p: {
   const [, setTick] = useState(0);
   const rerender = () => setTick((x) => x + 1);
   const { d, t } = p;
-  const shown = shownBySearch(d, p.query.trim().toLowerCase());
+  const shown = shownBySearch(d, searchTerm(p.query));
   const roots = treeRoots(d, p.withAnnotations, !!p.hatches);
-  const groups = p.withAnnotations ? layerChildren(d, null).filter((l) => l.kind === 'annotation') : [];
+  const groups = p.withAnnotations ? annotationGroups(d) : [];
   const row = (l: Layer) => (
     <Row key={l.id} d={d} t={t} layer={l} depth={0} shown={shown} rerender={rerender} modes={!!p.modes} />
   );
   const setAll = (on: boolean) => {
     for (const l of Object.values(d.layers))
       if (!layerChildren(d, l.id).length) continue;
-      else if (on) open.add(l.id);
-      else open.delete(l.id);
+      else if (on) openLayers.add(l.id);
+      else openLayers.delete(l.id);
     rerender();
   };
   return (

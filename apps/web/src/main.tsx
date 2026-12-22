@@ -13,6 +13,7 @@ import './styles/appbar.css';
 import './styles/rozhrani-lista.css';
 import './styles/controls.css';
 import './styles/panels.css';
+import './styles/layers-cols.css';
 import './styles/floating.css';
 import './styles/infobox-content.css';
 import './styles/appearance.css';

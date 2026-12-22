@@ -68,6 +68,8 @@
   --symbol-underlay: #2f7dd1;
   --layer-local: #1f6fd1;
   --layer-hidden: #a3abb8;
+  /* Panel Vrstvy – Sloupce: ikona stavu, který vrstva nemá. */
+  --layer-off: #b3bac5;
   --reveal: #d62828;
   --reveal-ghost: #b4b4b4;
   /* Okolí při úpravě skupiny (maketa menu skupiny A): plochy 3D, výplně a pero 2D. */
@@ -84,6 +86,9 @@
 }
 
 :root[data-theme='dark'] {
+  --layer-local: #4a8dff;
+  --layer-hidden: #5d6675;
+  --layer-off: #4a515d;
   --edit-rest: #333945;
   --edit-rest-fill: #3b414c;
   --edit-rest-pen: #555d6c;

@@ -8,6 +8,7 @@
 // (view.setLayerState). Režim „upravit kombinaci“ (✎ u stylu v okně Nastavení zobrazení, SP1) píše do
 // kombinace vrstev stylu (layerCombination.setStates).
 import {
+  comboLayerState,
   isViewModified,
   layerCounts,
   layerState,
@@ -15,6 +16,7 @@ import {
   type GraphicView,
   type Id,
 } from '@bim-light/core';
+import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
 import { activeTabOf, windowSection } from '../session/section-windows.ts';
@@ -23,11 +25,15 @@ import { openDimensionSettings } from './dimension-settings/DimensionSettingsDia
 import { openDisplaySettings } from './display-settings/state.ts';
 import { layerEdit, stopLayerEdit } from './layers-edit.ts';
 import { LayerCombos } from './LayerCombos.tsx';
-import { LayerTree, type TreeTarget } from './LayerTree.tsx';
+import { LayerTree } from './LayerTree.tsx';
+import { ComboFooter } from './layers/ComboFooter.tsx';
+import { LayersColumns } from './layers/LayersColumns.tsx';
+import type { PanelTarget } from './layers/layer-ops.ts';
+import { flag } from '../flags.ts';
 import { Button } from './kit/Button.tsx';
 
 /** Pohled, který panel řídí, a příkazy pro něj. */
-interface Target extends TreeTarget {
+interface Target extends PanelTarget {
   readonly view: GraphicView;
   readonly is3d: boolean;
   /** Řez / pohled nebo výkres obkladu v okně (bez kombinací vrstev a nástrojů půdorysu). */
@@ -35,11 +41,17 @@ interface Target extends TreeTarget {
   reset(): void;
 }
 
+/** Čtení stavů pohledu: vlastní, podle stylu nebo kombinace (bez místní úpravy) a klíč pohledu. */
+const reads = (s: Session, v: GraphicView & { readonly id: Id }) => ({
+  key: v.id,
+  state: (layerId: Id) => layerState(s.model.display, v, layerId),
+  base: (layerId: Id) => comboLayerState(s.model.display, v, layerId),
+});
+
 const localIds = (v: GraphicView): ReadonlySet<Id> => new Set(Object.keys(v.local.layerStates ?? {}));
 
 /** Řez / pohled (fasáda) nebo výkres obkladu, který je v pracovním okně (H1c, připomínka 13. 12.). */
 function drawingTarget(s: Session): Target | null {
-  const d = s.model.display;
   const counts = layerCounts(s.model, null);
   const sec = windowSection(s, s.active);
   if (sec) {
@@ -47,7 +59,7 @@ function drawingTarget(s: Session): Target | null {
       view: sec,
       is3d: false,
       drawing: 'section',
-      state: (layerId) => layerState(d, sec, layerId),
+      ...reads(s, sec),
       set: (layerId, patch) => s.run('section.setLayerState', { sectionId: sec.id, layerId, ...patch }),
       setMany: (states) => s.run('section.setLayerStates', { sectionId: sec.id, states }),
       local: localIds(sec),
@@ -61,7 +73,7 @@ function drawingTarget(s: Session): Target | null {
     view: re,
     is3d: false,
     drawing: 'room-elevation',
-    state: (layerId) => layerState(d, re, layerId),
+    ...reads(s, re),
     set: (layerId, patch) =>
       s.run('roomElevation.setLayerState', { roomElevationId: re.id, layerId, ...patch }),
     setMany: (states) => s.run('roomElevation.setLayerStates', { roomElevationId: re.id, states }),
@@ -72,7 +84,6 @@ function drawingTarget(s: Session): Target | null {
 }
 
 function target(s: Session): Target {
-  const d = s.model.display;
   const drawing = !is3DFocused(s) && drawingTarget(s);
   if (drawing) return drawing;
   if (is3DFocused(s)) {
@@ -80,7 +91,7 @@ function target(s: Session): Target {
     return {
       view: v,
       is3d: true,
-      state: (layerId) => layerState(d, v, layerId),
+      ...reads(s, v),
       set: (layerId, patch) => s.run('view3d.setLayerState', { viewId: v.id, layerId, ...patch }),
       setMany: (states) => s.run('view3d.setLayerStates', { viewId: v.id, states }),
       local: localIds(v),
@@ -93,7 +104,7 @@ function target(s: Session): Target {
   return {
     view: v,
     is3d: false,
-    state: (layerId) => layerState(d, v, layerId),
+    ...reads(s, v),
     set: (layerId, patch) => s.run('view.setLayerState', { viewId: v.id, layerId, ...patch }),
     setMany: (states) => s.run('view.setLayerStates', { viewId: v.id, states }),
     local: localIds(v),
@@ -104,8 +115,10 @@ function target(s: Session): Target {
 
 /** Režim „upravit kombinaci“: oko a zámek píšou do kombinace vrstev stylu (všechny jeho pohledy). */
 function comboTarget(s: Session, base: Target, comboId: Id): Target {
+  const { base: _style, ...view } = base;
   return {
-    ...base,
+    ...view,
+    key: comboId,
     state: (layerId) =>
       s.model.display.layerCombinations[comboId]?.states[layerId] ?? { visible: true, locked: false },
     set: (layerId, patch) =>
@@ -159,11 +172,71 @@ function ComboHead({ s, name, styleName }: { s: Session; name: string; styleName
   );
 }
 
-/** Panel je ve 3D stejný jako v půdorysu (pokyn uživatele 13. 12.): Šrafy, stavy, kombinace. */
-function panelLook(t: Target) {
-  return { same3d: t.is3d, h1b: true, hatches: true };
+/** Proč vrstvy nejdou měnit. */
+const LockedNote = ({ style }: { style: string }) => (
+  <p class="muted" data-testid="layers-locked">
+    🔒 Pohled je zamčený na styl {style} – odemkněte ho (Obsah › Pohledy), nebo upravte styl.
+  </p>
+);
+
+/** Hlava panelu Sloupce: co panel řídí a vpravo „× Zrušit úpravy“ (docs/maketa-panel-hladin.md). */
+function ColumnsHead(p: { name: string; modified: boolean; reset: () => void }) {
+  return (
+    <div class="lc-head">
+      <h2>{`${p.name}${p.modified ? ' (upraveno)' : ''}`}</h2>
+      {p.modified && (
+        <button
+          type="button"
+          class="lc-link"
+          data-testid="layers-reset"
+          title="Zrušit místní úpravy"
+          onClick={p.reset}
+        >
+          × Zrušit úpravy
+        </button>
+      )}
+    </div>
+  );
 }
 
+/** Co panel řídí: „Vrstvy · 3D · Studie“, u řezu a výkresu obkladu jeho název. */
+const targetName = (t: Target, look: string) =>
+  `Vrstvy${t.is3d ? ' · 3D' : ''}${t.drawing ? ` · ${t.view.name}` : ''} · ${look}`;
+
+/** Panel Sloupce (docs/maketa-panel-hladin.md, přepínač panel-hladin); `children` = hlava úpravy kombinace. */
+function Columns(p: {
+  s: Session;
+  t: Target;
+  name: string;
+  plan: boolean;
+  /** Styl, na který je pohled zamčený (vrstvy nejdou měnit). */
+  lockedStyle: string | null;
+  children: ComponentChildren;
+}) {
+  const { s, t, plan, lockedStyle } = p;
+  const view = t.is3d ? active3d(s) : s.view;
+  return (
+    <LayersColumns
+      s={s}
+      d={s.model.display}
+      t={t}
+      annotations={!t.is3d}
+      readOnly={lockedStyle !== null}
+      target={p.children ? 'combination' : t.is3d ? '3d' : (t.drawing ?? 'plan')}
+      head={
+        <>
+          {p.children || (
+            <ColumnsHead name={p.name} modified={isViewModified(t.view)} reset={() => t.reset()} />
+          )}
+          {lockedStyle !== null && <LockedNote style={lockedStyle} />}
+        </>
+      }
+      foot={(plan || (t.is3d && !p.children)) && <ComboFooter s={s} view={view} plan={plan} />}
+    />
+  );
+}
+
+/** Panel je ve 3D stejný jako v půdorysu (pokyn uživatele 13. 12.): Šrafy, stavy, kombinace. */
 export function LayersPanel({ s }: { s: Session }) {
   const [query, setQuery] = useState('');
   const edit = layerEdit(s);
@@ -175,42 +248,41 @@ export function LayersPanel({ s }: { s: Session }) {
   const modified = !edit && isViewModified(t.view);
   const plan = !edit && !t.is3d && !t.drawing;
   const locked = !edit && 'locked' in t.view && t.view.locked === true;
-  const { same3d, h1b, hatches } = panelLook(t);
+  const name = targetName(t, combo?.name ?? style.name);
+  if (flag('panel-hladin'))
+    return (
+      <Columns s={s} t={t} name={name} plan={plan} lockedStyle={locked ? style.name : null}>
+        {edit && <ComboHead s={s} name={combo?.name ?? ''} styleName={edit.styleName} />}
+      </Columns>
+    );
   return (
     <section
       data-testid="layers-panel"
-      class={h1b ? 'layers-h1b' : undefined}
+      class="layers-h1b"
       data-target={edit ? 'combination' : t.is3d ? '3d' : (t.drawing ?? 'plan')}
     >
       {edit ? (
         <ComboHead s={s} name={combo?.name ?? ''} styleName={edit.styleName} />
       ) : (
-        <h2>
-          {`Vrstvy${t.is3d ? ' · 3D' : ''}${t.drawing ? ` · ${t.view.name}` : ''} · ` +
-            `${combo?.name ?? style.name}${modified ? ' (upraveno)' : ''}`}
-        </h2>
+        <h2>{`${name}${modified ? ' (upraveno)' : ''}`}</h2>
       )}
       {modified && (
         <button data-testid="layers-reset" title="Zrušit místní úpravy" onClick={() => t.reset()}>
           × Zrušit úpravy
         </button>
       )}
-      {locked && (
-        <p class="muted" data-testid="layers-locked">
-          🔒 Pohled je zamčený na styl {style.name} – odemkněte ho (Obsah › Pohledy), nebo upravte styl.
-        </p>
-      )}
+      {locked && <LockedNote style={style.name} />}
       <input
         data-testid="layers-search"
         placeholder="Hledat vrstvu…"
         value={query}
         onInput={(e) => setQuery(e.currentTarget.value)}
       />
-      <fieldset class={`layer-fieldset${h1b ? ' layer-scroll' : ''}`} disabled={locked}>
-        <LayerTree d={d} t={t} query={query} withAnnotations={!t.is3d} hatches={hatches} modes={h1b} />
+      <fieldset class="layer-fieldset layer-scroll" disabled={locked}>
+        <LayerTree d={d} t={t} query={query} withAnnotations={!t.is3d} hatches modes />
       </fieldset>
       {plan && <PlanTools s={s} />}
-      {same3d && !edit && <LayerCombos s={s} view={active3d(s)} />}
+      {t.is3d && !edit && <LayerCombos s={s} view={active3d(s)} />}
     </section>
   );
 }

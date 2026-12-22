@@ -3,6 +3,8 @@
 import { expect, it } from 'vitest';
 import { sequentialIds } from '../ids/index.ts';
 import { layerCounts } from '../view/layer-counts.ts';
+import { layerState } from '../view/effective.ts';
+import { modeOf } from '../style/layer-mode.ts';
 import { treeLayerId } from '../style/presets/layer-tree.ts';
 import { buildSample, findSample } from './index.ts';
 
@@ -39,4 +41,28 @@ it('navrh-hladiny-kategorie H1b / pokyn uživatele 13. 12.: ukázka šedé – d
   expect(byName('Jen konstrukce').states[key('furniture')]?.visible).toBe(false);
   expect(byName('Jen konstrukce').states[key('ann')]?.visible).toBe(false);
   expect(Object.values(m.views)[0]!.layerCombinationId ?? null).toBeNull();
+});
+
+it('maketa-panel-hladin / část 5: ukázka panelu Sloupce má stavy vrstev z makety – tři jen v pohledu, ostatní ve stylu', () => {
+  const m = buildSample(findSample('panel-hladin')!, sequentialIds());
+  const v = Object.values(m.views)[0]!;
+  const id = (name: string) => Object.values(m.display.layers).find((l) => l.name === name)!.id;
+  const mode = (name: string) => modeOf(layerState(m.display, v, id(name)));
+  expect(['Okna', 'Situace', 'Výškové kóty', 'Kóty a popisky – PPS'].map(mode)).toEqual([
+    'halftone',
+    'halftone',
+    'halftone',
+    'hidden',
+  ]);
+  expect(['Střechy', 'Elektro', 'Předměty', 'Spárořez', 'Řezy nábytku'].map(mode)).toEqual(
+    Array(5).fill('hidden'),
+  );
+  expect(layerState(m.display, v, id('Stěny a sloupy')).locked).toBe(true);
+  expect(Object.keys(v.local.layerStates ?? {}).sort()).toEqual(
+    ['Okna', 'Předměty', 'Výškové kóty'].map(id).sort(),
+  );
+  const counts = layerCounts(m, v.storeyId);
+  expect(['Skříně na míru', 'Předměty', 'Elektro', 'Místnosti'].map((n) => counts.get(id(n)))).toEqual([
+    2, 3, 2, 3,
+  ]);
 });

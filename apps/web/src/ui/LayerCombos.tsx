@@ -8,13 +8,13 @@ import { useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
 import { Button } from './kit/Button.tsx';
 
-type Naming = { kind: 'new' | 'rename'; name: string } | null;
+export type Naming = { kind: 'new' | 'rename'; name: string } | null;
 
 /** Pohled, pro který kombinace platí: aktivní půdorys, nebo 3D pohled (H1c). */
-type ComboViewOf = GraphicView & { readonly id: Id };
+export type ComboViewOf = GraphicView & { readonly id: Id };
 
 /** Výběr kombinace pro pohled; prázdná volba = výchozí kombinace stylu. */
-function ComboSelect({ s, v }: { s: Session; v: ComboViewOf }) {
+export function ComboSelect({ s, v }: { s: Session; v: ComboViewOf }) {
   const d = s.model.display;
   const style = styleOfView(d, v);
   const combos = Object.values(d.layerCombinations).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
@@ -40,7 +40,7 @@ function ComboSelect({ s, v }: { s: Session; v: ComboViewOf }) {
 }
 
 /** Pole pro název (nová kombinace / přejmenování). */
-function NameField(p: { naming: NonNullable<Naming>; set: (n: Naming) => void; confirm: () => void }) {
+export function NameField(p: { naming: NonNullable<Naming>; set: (n: Naming) => void; confirm: () => void }) {
   return (
     <div class="layer-combos-row">
       <input
@@ -68,36 +68,28 @@ function NameField(p: { naming: NonNullable<Naming>; set: (n: Naming) => void; c
 }
 
 /** Uložit jako… / Přejmenovat / Přepsat / Smazat. */
-function ComboActions(p: {
-  s: Session;
-  v: ComboViewOf;
-  id: Id | null;
-  name: string;
-  modified: boolean;
-  ask: (n: Naming) => void;
-}) {
-  const { s, id } = p;
+function ComboActions({ c }: { c: ReturnType<typeof useCombo> }) {
   return (
     <div class="layer-combos-row btn-row">
       <Button
         small
         testid="layer-combo-save-as"
         title="Uloží stavy vrstev tohoto pohledu jako novou kombinaci a pohled ji začne používat"
-        onClick={() => p.ask({ kind: 'new', name: '' })}
+        onClick={c.askNew}
       >
         Uložit jako…
       </Button>
-      {id && (
+      {c.id && (
         <>
-          <Button small testid="layer-combo-rename" onClick={() => p.ask({ kind: 'rename', name: p.name })}>
+          <Button small testid="layer-combo-rename" onClick={c.askRename}>
             Přejmenovat
           </Button>
           <Button
             small
             testid="layer-combo-overwrite"
-            disabled={!p.modified}
-            title={`Zapíše úpravy tohoto pohledu do kombinace ${p.name} (platí ve všech pohledech s ní)`}
-            onClick={() => s.run('layerCombination.save', { combinationId: id, viewId: p.v.id })}
+            disabled={!c.modified}
+            title={`Zapíše úpravy tohoto pohledu do kombinace ${c.name} (platí ve všech pohledech s ní)`}
+            onClick={c.overwrite}
           >
             Přepsat
           </Button>
@@ -105,8 +97,8 @@ function ComboActions(p: {
             small
             kind="danger"
             testid="layer-combo-delete"
-            title={`Smaže kombinaci ${p.name}; výchozí kombinaci stylu smazat nejde`}
-            onClick={() => s.run('layerCombination.delete', { combinationId: id })}
+            title={`Smaže kombinaci ${c.name}; výchozí kombinaci stylu smazat nejde`}
+            onClick={c.remove}
           >
             Smazat
           </Button>
@@ -116,25 +108,42 @@ function ComboActions(p: {
   );
 }
 
-export function LayerCombos({ s, view }: { s: Session; view?: ComboViewOf }) {
+/** Kombinace pohledu a její příkazy (dnešní panel i patička panelu Sloupce, layers/ComboFooter.tsx). */
+export function useCombo(s: Session, v: ComboViewOf) {
   const [naming, setNaming] = useState<Naming>(null);
-  const v = view ?? s.view;
   const active = layerCombinationOf(s.model.display, v);
-  const modified = Object.keys(v.local.layerStates ?? {}).length > 0;
-  const confirm = () => {
-    const name = naming?.name.trim();
-    if (!naming || !name) return;
-    const r =
-      naming.kind === 'new'
-        ? s.run('layerCombination.create', { name, viewId: v.id })
-        : s.run('layerCombination.rename', { combinationId: active?.id, name });
-    if (r.ok) setNaming(null);
+  const id = active?.id ?? null;
+  const name = active?.name ?? '';
+  return {
+    id,
+    name,
+    naming,
+    setNaming,
+    modified: Object.keys(v.local.layerStates ?? {}).length > 0,
+    askNew: () => setNaming({ kind: 'new', name: '' }),
+    askRename: () => setNaming({ kind: 'rename', name }),
+    overwrite: () => s.run('layerCombination.save', { combinationId: id, viewId: v.id }),
+    remove: () => s.run('layerCombination.delete', { combinationId: id }),
+    confirm() {
+      const typed = naming?.name.trim();
+      if (!naming || !typed) return;
+      const r =
+        naming.kind === 'new'
+          ? s.run('layerCombination.create', { name: typed, viewId: v.id })
+          : s.run('layerCombination.rename', { combinationId: id, name: typed });
+      if (r.ok) setNaming(null);
+    },
   };
+}
+
+export function LayerCombos({ s, view }: { s: Session; view?: ComboViewOf }) {
+  const v = view ?? s.view;
+  const c = useCombo(s, v);
   return (
     <div class="layer-combos" data-testid="layer-combos">
       <div class="layer-combos-head">
         <span>Kombinace vrstev</span>
-        {modified && (
+        {c.modified && (
           <span
             class="layer-local"
             data-testid="layer-combo-modified"
@@ -143,17 +152,10 @@ export function LayerCombos({ s, view }: { s: Session; view?: ComboViewOf }) {
         )}
       </div>
       <ComboSelect s={s} v={v} />
-      {naming ? (
-        <NameField naming={naming} set={setNaming} confirm={confirm} />
+      {c.naming ? (
+        <NameField naming={c.naming} set={c.setNaming} confirm={c.confirm} />
       ) : (
-        <ComboActions
-          s={s}
-          v={v}
-          id={active?.id ?? null}
-          name={active?.name ?? ''}
-          modified={modified}
-          ask={setNaming}
-        />
+        <ComboActions c={c} />
       )}
     </div>
   );

@@ -57,7 +57,8 @@ textarea {
       .mr,
       .sr,
       .cr-back,
-      [class^='tpl-']
+      [class^='tpl-'],
+      [class^='lc-']
     )
   ),
 .appbar button:not(.icon-btn):where(:not(.btn, .btn-link, .menu-item)),
@@ -89,9 +90,9 @@ textarea {
   flex: none;
 }
 .panel
-  button:where(:not(.btn, .btn-link, .menu-item, .cp-b, [class^='tpl-'])):hover:not(:disabled):not(
-    .active
-  ):not([aria-pressed='true']),
+  button:where(:not(.btn, .btn-link, .menu-item, .cp-b, [class^='tpl-'], [class^='lc-'])):hover:not(
+    :disabled
+  ):not(.active):not([aria-pressed='true']),
 .appbar
   button:not(.icon-btn):where(:not(.btn, .btn-link, .menu-item)):hover:not(.active):not(
     [aria-pressed='true']

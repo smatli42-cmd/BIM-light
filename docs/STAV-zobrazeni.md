@@ -7,6 +7,59 @@ Scény `?ukazka=nastaveni-zobrazeni` a `?ukazka=nastaveni-zobrazeni-okno`, nápo
 
 ## Hotovo
 
+### Panel Vrstvy – Sloupce (2026-12-22, přepínač `panel-hladin`, náhled `nahledy/panel-hladin`) – scéna `?ukazka=panel-hladin`
+
+Maketa A z `docs/maketa-panel-hladin.md` (schválil uživatel 2026-12-22). Web `apps/web/src/ui/layers/`, vzhled
+`styles/layers-cols.css`, pravidla v jádru `view/layer-panel.ts`; formát dat beze změny.
+
+**Akceptační list** (e2e `panel-hladin*.spec.ts`, jádro `layer-panel.test.ts`, AI `scenario-panel-hladin.test.ts`):
+1. Ikony, zámky, názvy i počty všech řádků leží ve stejných sloupcích, odsazuje se jen název (zadání).
+2. Klik na ikonu nastaví stav bez nabídky, druhý klik na aktivní ikonu rodiče sjednotí podkategorie (1–3).
+3. Tah přes sloupec změní 4 vrstvy jedním krokem Zpět, Esc ho zruší; Shift + klik po řádek (4, 5).
+4. Všechny vrstvy mění vše i se skupinami anotací a nehýbou se; Alt + klik jen tato a zpět (6, 7).
+5. Modrá tečka vrátí jednu vrstvu; děti zamčeného rodiče samy odemknout nejdou (9, 11).
+6. Úzký panel schová počty a akce kombinací dá pod Další ▾ (13); hledání podtrhne shodu, Esc ho zruší (14).
+7. Celý seznam jde ovládat klávesami; 3D, řez, výkres obkladu, kombinace stylu a zamčený pohled jako dřív.
+
+**Maketa × program** (px při velikosti Střední; snímky A1–A7 vedle sebe má koordinátor):
+
+| Prvek | Maketa | Program |
+|---|---|---|
+| Hlava panelu | 32 px, titul 16,5 px, křížek 30 × 30 v rámečku | shoda |
+| „Vrstvy · Studie (upraveno)“, × Zrušit úpravy vpravo | 13,2 px | shoda; ve 3D, řezu a výkresu obkladu jejich název |
+| Hledání | 31 px, lupa 17 px, při psaní modrý rám a × | shoda |
+| Řádek Všechny vrstvy | tři ikony, zámek, text 13,2 px šedě, dvojité šipky 14 px, čára dole | shoda; stav společný všem je tmavý (PH6) |
+| Řádek vrstvy | 31 px, najetí `--hover`, zaoblení 7 px | shoda (31,2 px = `--h-sm`) |
+| Tři ikony | buňka 22 px, ikona 18 px, tah 1,8; aktivní tmavá, ostatní `#b3bac5` / `#4a515d` | shoda (`--layer-off`) |
+| Tvar ikon | plné oko, čárkované s plnou zornicí, přeškrtnuté | stejné křivky |
+| Ikona pod myší | modrý rám a podklad, bublina pod řádkem | shoda |
+| Smíšený rodič | tečka 4 px pod ikonou, ikona šedá | shoda |
+| Zámek | 22 px, mezera 3 px; u dětí zamčeného šedý zavřený; u Šraf není | shoda |
+| Název | odsazení 6 + 14 px na úroveň, rozbalený tučně, barva stavu | shoda |
+| Modrá tečka | 6 px, `#1f6fd1` / `#4a8dff` | shoda; klik chytá celou výšku řádku |
+| Počet | 13,2 px vpravo, nula světlá | shoda |
+| Šipka | 12 px na pravém okraji, dolů / nahoru | shoda |
+| Skupiny anotací | nadpis 13,2 px tučně, čára nahoře | shoda; skupiny podle projektu (maketa měla 5) |
+| Tažení | modrý pás přes sloupec, „Skrytá · 4 vrstvy“, věta dole v liště | shoda |
+| Fokus klávesnice | modrý rám řádku 2 px | shoda (rám je uvnitř řádku, neořízne ho okraj) |
+| Patička | Kombinace vrstev s tečkou, výběr 31 px, čtyři odkazy, čára, dvě nastavení | shoda |
+| Úzký panel | bez počtů, menší odsazení, Uložit jako… a Další ▾ | shoda, hranice 25 rem |
+| Posuvník | tenký, 4 px | posuvník prohlížeče (PH7) |
+
+**Rozhodl Code (k potvrzení):**
+
+- PH1. Vrácení jedné vrstvy = `null` místo stavu v `view.setLayerStates` (i 3D, řez, výkres obkladu); jde tak i přes AI.
+- PH2. Když klik vrátí vrstvu na stav podle stylu, modrá tečka zmizí (dřív zůstala, i když se nic nelišilo).
+- PH3. U Úprav povrchů je počet úprav přiřazených místnostem (maketa má číslo, dřív tam nebylo nic).
+- PH4. Tažení bere řádky od prvního po ten pod kurzorem; za okrajem seznamu se seznam posouvá. Zámek se při tažení
+  řídí prvním řádkem. Stejně Shift + klik.
+- PH5. 1, 2, 3 se poznají podle místa na klávesnici (česká bez Shiftu píše + ě š); háček u písmen nevadí.
+- PH6. Všechny vrstvy: má-li vše stejný stav, jeho ikona je tmavá; zámek vše zamkne, je-li vše zamčené, odemkne.
+- PH7. Posuvník kreslí prohlížeč jako v ostatních panelech; vnitřek seznamu má stálou šířku, sloupce se nehnou.
+- PH8. Klik na ikonu nebere klávesy výkresu; fokus dá až klik na název, najetí na výkres ho vrátí výkresu.
+- PH9. Zamčený pohled: ikony nic nemění, rozbalovat a hledat jde. Vlastní bubliny jen v seznamu, jinde systémové.
+- PH10. Sytější barvy skryté vrstvy a tečky v tmavém motivu platí i pro dnešní panel (společné proměnné motivu).
+
 ### NZ3 – okna a dveře řízené stylem (2026-12-17, náhled `nahledy/nz3`) – scéna `?ukazka=nz3-okna-dvere`
 
 - Okna a dveře mají **každé svou skupinu položek** (`window.*` Okna, `door.*` Dveře); otvor bez výplně

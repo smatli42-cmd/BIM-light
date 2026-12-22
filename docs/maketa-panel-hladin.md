@@ -1,9 +1,10 @@
 # BIM-light – Maketa: panel Vrstvy (hladiny)
 
-**Stav: návrh ke schválení (2026-12-22).** Maketa:
+**Stav: schválena varianta A (uživatel 2026-12-22).** Kód: přepínač `panel-hladin`, stav
+`docs/STAV-zobrazeni.md`. Maketa:
 [artifact](https://claude.ai/artifact/7Lm4F2HatYYPuM2noybfuP) – plátno s 19 obrázky: tři srovnávací listy
 (dnes × A × B × C), okna programu pro každou variantu (A 7, B 4, C 4) a list dílů s pravidly ovládání.
-Jen průzkum a makety, žádný kód programu. Po schválení jedné varianty se kód dělá přesně podle ní.
+Kód se dělá přesně podle varianty A; B a C se nedělají.
 
 Zadání uživatele (2026-12-22): tři ikony voleb rovnou před názvem hladiny, nelíbí se šipky na rozbalení stromu,
 v normálním zobrazení mají být všechny hladiny zarovnané. Z toho pevně platí:

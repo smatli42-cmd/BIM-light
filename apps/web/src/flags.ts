@@ -36,6 +36,13 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
+  {
+    name: 'panel-hladin',
+    description:
+      'panel Vrstvy – Sloupce: tři ikony stavu a zámek před názvem, tažení přes sloupec, klávesnice (docs/maketa-panel-hladin.md)',
+    owner: 'vrstvy',
+    until: '2027-01-05',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';

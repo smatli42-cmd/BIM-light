@@ -18,6 +18,7 @@ export type KeyContext =
   | 'Vkládání nábytku'
   | 'Výkres obkladu'
   | 'Seznam v Obsahu'
+  | 'Seznam vrstev'
   | 'Zadávání čísel'
   | 'Editor razítka'
   | 'Editor 2D';
@@ -103,6 +104,20 @@ const k = (keys: string, context: KeyContext, action: string, command?: string):
   ...(command ? { command } : {}),
 });
 
+/** Seznam vrstev s fokusem (docs/maketa-panel-hladin.md; ui/layers/row-keys.ts, ?flags=panel-hladin). */
+const LAYER_LIST_KEYS: readonly KeyEntry[] = [
+  k('Arrows', 'Seznam vrstev', '↑ ↓ další řádek, → rozbalit, ← sbalit nebo na rodiče (?flags=panel-hladin)'),
+  k('Shift+Arrows', 'Seznam vrstev', 'Rozšířit výběr řádků; 1, 2, 3 a Z pak platí pro všechny'),
+  k('Home', 'Seznam vrstev', 'První řádek (End poslední)'),
+  k('1', 'Seznam vrstev', 'Normální'),
+  k('2', 'Seznam vrstev', 'Šedá'),
+  k('3', 'Seznam vrstev', 'Skrytá'),
+  k('Space', 'Seznam vrstev', 'Skrýt / zobrazit'),
+  k('Z', 'Seznam vrstev', 'Zamknout / odemknout'),
+  k('Ctrl+F', 'Seznam vrstev', 'Do pole Hledat vrstvu'),
+  k('Escape', 'Seznam vrstev', 'Zrušit výběr řádků, pak hledání, pak vrátit klávesy výkresu'),
+];
+
 /** Ostatní klávesy (interaction/keyboard.ts, nástroje, ui/use-*-keys.ts). */
 const OTHER: readonly KeyEntry[] = [
   k('Ctrl+S', 'Celá aplikace', 'Uložit projekt'),
@@ -184,6 +199,7 @@ const OTHER: readonly KeyEntry[] = [
   k('Escape', 'Výkres obkladu', 'Zpět na Výběr (konec nástroje, štětce a menu)'),
   k('F2', 'Seznam v Obsahu', 'Přejmenovat pohled nebo výkres na řádku'),
   k('Delete', 'Seznam v Obsahu', 'Smazat uložený pohled na řádku'),
+  ...LAYER_LIST_KEYS,
   k('Tab', 'Zadávání čísel', 'Další pole trackeru (ΔX, ΔY, délka, úhel)'),
   k('Enter', 'Zadávání čísel', 'Potvrdit zadané číslo'),
 ];

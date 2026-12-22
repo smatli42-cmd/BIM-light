@@ -25,6 +25,7 @@ import { useCursor, useSession } from '../use-session.ts';
 import { cycleStatus } from '../../session/pick-cycle.ts';
 import { view3dToggles } from '../../view3d/BottomGroup.tsx';
 import { CutPlane, HatchScale } from '../ViewControls.tsx';
+import { layerDragHint } from '../layers/drag-hint.ts';
 
 /** Položky lišty zleva doprava (popisek = řádek v „Zobrazení ⋯“, když se nevejdou). */
 function barEntries(s: Session): MoreRow[] {
@@ -73,7 +74,11 @@ function Status({ s }: { s: Session }) {
   const asm = editedAssembly(s);
   const hint = asm
     ? assemblyHint(s, asm)
-    : (s.elevationEdit.status ?? cycleStatus(s) ?? groupHint(s) ?? (activeSection(s)?.tool ?? s.tool).hint());
+    : (layerDragHint(s) ??
+      s.elevationEdit.status ??
+      cycleStatus(s) ??
+      groupHint(s) ??
+      (activeSection(s)?.tool ?? s.tool).hint());
   return (
     <>
       <span class="hint" data-testid="hint" data-flex title={hint}>

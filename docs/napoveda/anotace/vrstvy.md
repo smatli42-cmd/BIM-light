@@ -23,6 +23,26 @@ značka řezu…).
 - Ve **3D** okně je strom stejný (se Šrafami, třemi stavy a kombinacemi), jen bez Anotací a skupin
   anotací – ty se ve 3D nekreslí. Šedá ve 3D zatím platí jen pro úpravy povrchů, šrafy a spárořez.
 
+## Panel Vrstvy – Sloupce (zatím `?flags=panel-hladin`)
+
+Nová podoba panelu: před názvem každé vrstvy stojí **tři ikony stavu** (Normální, Šedá, Skrytá) a **zámek**, vždy
+ve stejných sloupcích. Podobně to má Vectorworks. Vyzkoušej na [ukázce panelu](ukazka:panel-hladin).
+
+- **Klik na ikonu** stav rovnou nastaví, nabídka se neotevírá. Tečka pod ikonou rodiče = tento stav mají některé
+  podkategorie; **druhý klik na aktivní ikonu** je sjednotí. Podkategorie skrytého nebo šedého rodiče mají ztlumené
+  ikony a bublina řekne, kvůli komu.
+- **Víc vrstev najednou:** stiskni ikonu a **táhni přes sloupec** nahoru nebo dolů (jde to i u zámků). Je to jeden
+  krok Zpět, Esc tažení zruší. **Shift + klik** nastaví řádky od posledního kliknutého.
+- **Všechny vrstvy** nad seznamem mění stav nebo zámek všem, i skupinám anotací. Vpravo jsou **Rozbalit vše**
+  a **Sbalit vše**.
+- **Rozbalení:** klik na název nebo na šipku vpravo. Odsazuje se jen název.
+- **Modrá tečka** = upraveno jen v tomto pohledu; **klik na ni** vrátí jen tuhle vrstvu podle stylu.
+- **Alt + klik na Normální** = jen tato vrstva, znovu vrátí ostatní. **Pravý klik** na ikonu skryje / zobrazí.
+- **Číslo vpravo** = počet prvků. V úzkém panelu je v bublině u názvu a akce kombinací jsou pod **Další ▾**.
+- **Klávesy** platí po kliknutí na název (nebo přes Tab): ↑ ↓ řádky, → ← rozbalit a sbalit, **1 2 3** stav, mezerník
+  skrýt / zobrazit, **Z** zámek, Shift + ↑ ↓ výběr více řádků, písmeno skočí na vrstvu, Ctrl + F hledání. Když
+  myš přejede na výkres, klávesy zase patří jemu.
+
 ## Normální, šedá, skrytá
 
 Každý řádek stromu má **tři stavy**: **Normální**, **Šedá** a **Skrytá** – jako
@@ -86,7 +106,8 @@ Vyzkoušej na ukázce [kuchyně se stavebními řezy a řezy nábytku](ukazka:hl
 ## Ovládání přes AI
 
 AI přečte strom dotazem `layers.tree` (stav v pohledu, odkud je – pohled / styl, počty) a skrývá uzly
-příkazem `view.setLayerStates` (`mode`: `normal` / `halftone` = šedá / `hidden`); kombinace čte dotaz
+příkazem `view.setLayerStates` (`mode`: `normal` / `halftone` = šedá / `hidden`; `null` místo stavu vrátí vrstvu
+podle stylu); kombinace čte dotaz
 `layerCombination.list`, zakládá, přejmenuje, přepíše a maže `layerCombination.create / rename / save / delete`,
 pohledu ji přiřadí `view.setLayerCombination`, stavy kombinace mění `layerCombination.setStates`. Šrafy
 ve stylu nebo pohledu vypne `display.setItems` (položky hatch.cut, hatch.surface a hatch.finish); vrstvy v řezu nebo pohledu mění
