@@ -215,6 +215,8 @@ test(`${M} / 3: velikost Velké na 1366 × 768 a úzké okno nic neořízne`, as
     { width: 1024, height: 768 },
   ]) {
     await open(page, 'roofs', 'R1', size);
+    // Širší písmo (jako na Linuxu v CI), ať test chytí přetečení i na Windows.
+    await page.addStyleTag({ content: '* { font-family: Verdana, "DejaVu Sans" !important }' });
     const wide = await page.evaluate(() => {
       const box = document.querySelector('.ts-sections')!;
       return box.scrollWidth - box.clientWidth;

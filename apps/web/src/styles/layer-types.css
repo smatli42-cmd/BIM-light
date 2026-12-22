@@ -124,6 +124,8 @@
 }
 .lt-tools {
   display: flex;
+  /* Širší písmo (Linux, velikost Velké): tlačítka se zalomí, neroztáhnou panel. */
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.42rem;
 }
