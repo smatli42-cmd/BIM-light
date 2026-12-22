@@ -124,6 +124,7 @@ export * from './ai-session/index.ts';
 export { drawingToSvg, type SvgOptions } from './drawing/svg.ts';
 export * from './display-preview/preview.ts';
 export * from './type-picture/index.ts';
+export * from './type-cut/index.ts';
 export { renderStair, type RenderKind, type RenderResult } from './ai-render/stair-render.ts';
 export {
   renderSource,

@@ -74,6 +74,7 @@ export function ceilingCut(
             materialId: layer.materialId,
             core: layer.function === 'core',
             fn: layer.function,
+            layer: i,
             shapes,
             band: horizontal(u0, u1, z0, layer.thickness),
           } satisfies CutPiece,

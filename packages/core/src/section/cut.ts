@@ -36,7 +36,13 @@ export interface CutPiece {
   readonly band: BandFrame;
   /** Příčný řez dřevem (trám proříznutý napříč) – kresba s úhlopříčkami (beam/csn.ts). */
   readonly crossCut?: boolean;
+  /** Pořadí vrstvy ve skladbě typu (index dat); chybí = díl mimo skladbu (překlad, podbití). */
+  readonly layer?: number;
+  /** Díl střechy mimo vrstvy: krokev v přesahu, podbití, čelní prkno, žlab (náhled typu, type-cut/). */
+  readonly part?: RoofPart;
 }
+
+export type RoofPart = 'rafter' | 'soffit' | 'fascia' | 'gutter';
 
 const BIG = 1e7;
 
@@ -148,6 +154,7 @@ function bandCut(
                 materialId: layer.span.layer.materialId,
                 core,
                 fn,
+                layer: i,
                 shapes,
                 band: vertical(u0, bottom, top, u1 - u0),
               },
@@ -237,6 +244,7 @@ function slopedPieces(
         materialId: layer.materialId,
         core: layer.function === 'core',
         fn: layer.function,
+        layer: c.layer,
         shapes,
         band: horizontal(c.u0, c.u1, c.z0, c.thickness),
       },
@@ -278,7 +286,7 @@ function flatSlabPieces(
   range: SectionRange | null,
 ): CutPiece[] {
   let z = slabLevels(model, slab).bottom;
-  return layers.flatMap((layer) => {
+  return layers.flatMap((layer, i) => {
     const z0 = z;
     z += layer.thickness;
     return intervals.flatMap(([u0, u1]) => {
@@ -290,6 +298,7 @@ function flatSlabPieces(
           materialId: layer.materialId,
           core: layer.function === 'core',
           fn: layer.function,
+          layer: i,
           shapes,
           band: horizontal(u0, u1, z0, layer.thickness),
         },
