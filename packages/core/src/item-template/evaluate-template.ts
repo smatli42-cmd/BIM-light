@@ -22,6 +22,9 @@ export interface TemplateEvaluation {
   readonly envelope: { readonly w: number; readonly d: number; readonly h: number };
 }
 
+/** Všechny díly skryté nebo výřez: kus by neměl těleso. */
+export const NO_VISIBLE = 'žádný díl se nezobrazí (všechny skryté nebo výřez)';
+
 const EMPTY = { w: 0, d: 0, h: 0 };
 
 /** Spočítá šablonu pro míry `input` (chybějící = výchozí); `profiles` = profily projektu (PS3). */
@@ -36,7 +39,7 @@ export function evaluateTemplate(
   const parts = evaluateParts(d.parts, rel.values, profiles);
   const issues = [...rel.issues, ...parts.issues];
   if (!issues.length && !parts.solids.some((s) => !s.cut))
-    issues.push({ path: 'parts', message: 'žádný díl se nezobrazí (všechny skryté nebo výřez)' });
+    issues.push({ path: 'parts', message: NO_VISIBLE });
   return {
     values: Object.fromEntries(rel.values),
     adjusted: rel.adjusted,

@@ -1,0 +1,229 @@
+// Díly vlastní šablony po jednom (navrh-p2b-sablony 6.1, PS6): přidat (tvar doprostřed kusu), upravit název, roli,
+// tvar, opakování a zrcadlení, kopie, smazat a umístit volbou z nabídky Umístit.
+import type { Id } from '../../ids/index.ts';
+import {
+  CUT_ROLE,
+  PART_AXES,
+  type CustomTemplateDef,
+  type PartDef,
+} from '../../item-template/custom-types.ts';
+import { freePartId, freePartName, newPart, PART_KINDS } from '../../item-template/edit/part-kinds.ts';
+import { PLACE_MODES, placePatch, type PlaceMode } from '../../item-template/edit/place.ts';
+import type { Axis } from '../../item-template/edit/size-expr.ts';
+import type { Model } from '../../model/types.ts';
+import { S, type JsonSchema } from '../schema.ts';
+import { defineCommand, fail } from '../types.ts';
+import { GROUP } from './shared.ts';
+import { editTemplate, PART_ID, withoutNull } from './template-edit.ts';
+
+const partAt = (d: CustomTemplateDef, partId: string): PartDef =>
+  d.parts.find((p) => p.id === partId) ?? fail('not-found', `Díl ${partId} v šabloně není`);
+
+const KINDS = PART_KINDS.map((k) => k.key);
+const KIND: JsonSchema = S.enumOf(
+  KINDS,
+  `druh dílu: ${PART_KINDS.map((k) => `${k.key} = ${k.label.toLowerCase()}`).join(', ')}`,
+);
+const kindOf = (key: string) =>
+  PART_KINDS.find((k) => k.key === key) ?? fail('invalid-params', `kind: ${key}`);
+
+/** Profil pro díl po dráze: zadaný, jinak první profil projektu. */
+function profileFor(m: Model, needs: boolean | undefined, id?: string): string | undefined {
+  if (!needs) return undefined;
+  const found = id ?? Object.keys(m.profiles)[0];
+  if (!found || !m.profiles[found])
+    fail('invalid-params', 'Profil po dráze potřebuje profil v projektu – přidej ho v Knihovně › Profily');
+  return found;
+}
+
+/** Role nového dílu: první role šablony; bez rolí se založí „Díly“. */
+function roleFor(d: CustomTemplateDef, role?: string): { d: CustomTemplateDef; role: string } {
+  if (role) return { d, role };
+  const first = d.roles[0];
+  if (first) return { d, role: first.key };
+  return { d: { ...d, roles: [{ key: 'body', label: 'Díly' }] }, role: 'body' };
+}
+
+export const itemTemplateAddPart = defineCommand<{
+  id: Id;
+  kind: string;
+  name?: string;
+  role?: string;
+  profileId?: Id;
+}>({
+  name: 'itemTemplate.addPart',
+  label: 'Přidat díl šablony',
+  description:
+    'Přidá díl vlastní šablony daného druhu doprostřed kusu (poloviční míry kusu, stojí na podlaze, poloha ve ' +
+    'vzorcích). Pak ho umísti itemTemplate.placePart, vzorce změň itemTemplate.setFormula. Vrací partId.',
+  group: GROUP,
+  examples: [{ id: 'TEMPLATE_ID', kind: 'box', name: 'Deska' }],
+  params: S.object(
+    {
+      id: S.id,
+      kind: KIND,
+      name: { type: 'string', description: 'název dílu (výchozí podle druhu)' },
+      role: { type: 'string', description: 'role materiálu (výchozí první role šablony)' },
+      profileId: { type: 'string', description: 'profil projektu (jen pathProfile)' },
+    },
+    ['id', 'kind'],
+  ),
+  run(model, p) {
+    const kind = kindOf(p.kind);
+    const profileId = profileFor(model, kind.needsProfile, p.profileId);
+    let partId = '';
+    const r = editTemplate(model, p.id, (t) => {
+      const { d, role } = kind.cut ? { d: t, role: CUT_ROLE } : roleFor(t, p.role);
+      const part = newPart(d, kind, {
+        role,
+        ...(p.name && { name: p.name }),
+        ...(profileId && { profileId }),
+      });
+      partId = part.id;
+      return { ...d, parts: [...d.parts, part] };
+    });
+    return { ...r, output: { partId } };
+  },
+});
+
+interface PartPatch {
+  readonly name?: string;
+  readonly role?: string;
+  readonly kind?: string;
+  readonly shape?: PartDef['shape'];
+  readonly mirror?: 'x' | 'y' | null;
+  readonly repeat?: PartDef['repeat'] | null;
+  readonly profileId?: Id;
+}
+
+/** Tvar podle druhu z nabídky Tvar; rozměry, které nový tvar potřebuje a díl je nemá, se doplní. */
+function withKind(m: Model, d: CustomTemplateDef, p: PartDef, key: string, profileId?: Id): PartDef {
+  const k = kindOf(key);
+  const id = profileFor(m, k.needsProfile, profileId);
+  const made = newPart(d, k, { role: p.role, ...(id && { profileId: id }) });
+  const role = k.cut ? CUT_ROLE : p.role === CUT_ROLE ? roleFor(d).role : p.role;
+  return {
+    ...p,
+    role,
+    shape: made.shape,
+    ...(made.dx !== undefined && p.dx === undefined && { dx: made.dx }),
+    ...(made.dy !== undefined && p.dy === undefined && { dy: made.dy }),
+    ...(made.dz !== undefined && p.dz === undefined && { dz: made.dz }),
+  };
+}
+
+export const itemTemplateSetPart = defineCommand<{ id: Id; partId: string } & PartPatch>({
+  name: 'itemTemplate.setPart',
+  label: 'Upravit díl šablony',
+  description:
+    'Změní zadaná pole dílu vlastní šablony: name, role (materiál), kind (druh tvaru s výchozím nastavením) nebo ' +
+    'celý shape, mirror x|y (zrcadlová kopie do šířky / hloubky), repeat { count, dx, dy, dz }; null u mirror ' +
+    'a repeat = zruší. Polohu, rozměr a podmínku kreslení mění itemTemplate.setFormula.',
+  group: GROUP,
+  examples: [{ id: 'TEMPLATE_ID', partId: 'n', mirror: 'x', repeat: { count: 2, dy: 'hloubka - noha' } }],
+  params: S.object(
+    {
+      id: S.id,
+      partId: PART_ID,
+      name: { type: 'string', description: 'název dílu' },
+      role: { type: 'string', description: 'role materiálu, nebo „výřez“' },
+      kind: KIND,
+      shape: { type: 'object', description: 'celý tvar dílu (popis v itemTemplate.language › shapes)' },
+      mirror: { oneOf: [S.enumOf(['x', 'y'], 'osa'), { type: 'null' }], description: 'zrcadlová kopie' },
+      repeat: { oneOf: [{ type: 'object' }, { type: 'null' }], description: 'opakování dílu' },
+      profileId: { type: 'string', description: 'profil projektu (kind pathProfile)' },
+    },
+    ['id', 'partId'],
+  ),
+  run: (model, { id, partId, kind, profileId, ...patch }) =>
+    editTemplate(model, id, (t) => {
+      const old = partAt(t, partId);
+      if (patch.name !== undefined && !patch.name.trim()) fail('invalid-params', 'name: díl potřebuje název');
+      const base = kind ? withKind(model, t, old, kind, profileId) : old;
+      const next = withoutNull({ ...base, ...patch }) as PartDef;
+      return { ...t, parts: t.parts.map((p) => (p.id === partId ? next : p)) };
+    }),
+});
+
+export const itemTemplateRemovePart = defineCommand<{ id: Id; partId: string }>({
+  name: 'itemTemplate.removePart',
+  label: 'Smazat díl šablony',
+  description:
+    'Smaže díl vlastní šablony; poslední viditelný díl šablony, kterou používají kusy, smazat nejde.',
+  group: GROUP,
+  params: S.object({ id: S.id, partId: PART_ID }, ['id', 'partId']),
+  run: (model, p) =>
+    editTemplate(model, p.id, (t) => {
+      partAt(t, p.partId);
+      return { ...t, parts: t.parts.filter((x) => x.id !== p.partId) };
+    }),
+});
+
+export const itemTemplateDuplicatePart = defineCommand<{ id: Id; partId: string; name?: string }>({
+  name: 'itemTemplate.duplicatePart',
+  label: 'Kopie dílu šablony',
+  description:
+    'Kopie dílu vlastní šablony se stejnými vzorci na stejném místě (pak ji přesuň). Vrací partId.',
+  group: GROUP,
+  params: S.object({ id: S.id, partId: PART_ID, name: { type: 'string', description: 'název kopie' } }, [
+    'id',
+    'partId',
+  ]),
+  run(model, p) {
+    let partId = '';
+    const r = editTemplate(model, p.id, (t) => {
+      const old = partAt(t, p.partId);
+      const copy = { ...old, id: freePartId(t), name: p.name?.trim() || freePartName(t, old.name) };
+      partId = copy.id;
+      return { ...t, parts: t.parts.flatMap((x) => (x.id === old.id ? [x, copy] : [x])) };
+    });
+    return { ...r, output: { partId } };
+  },
+});
+
+export const itemTemplatePlacePart = defineCommand<{
+  id: Id;
+  partId: string;
+  axis: Axis;
+  mode: PlaceMode;
+  otherId?: string;
+}>({
+  name: 'itemTemplate.placePart',
+  label: 'Umístit díl šablony',
+  description:
+    'Umístí díl vlastní šablony v jedné ose a zapíše vzorce polohy a rozměru: start (levý kraj / zadní hrana / ' +
+    'podlaha), center, end (jen x, y), fill (přes celý kus), equal (stejný okraj z obou stran), after (hned za díl ' +
+    'otherId, svisle položit na díl), stretchStart (z: protáhnout k podlaze), stretchTo (z: nahoru až pod díl ' +
+    'otherId). Volby a jejich vzorce předem ukáže itemTemplate.placements.',
+  group: GROUP,
+  examples: [{ id: 'TEMPLATE_ID', partId: 'n', axis: 'z', mode: 'stretchTo', otherId: 'd' }],
+  params: S.object(
+    {
+      id: S.id,
+      partId: PART_ID,
+      axis: S.enumOf(PART_AXES, 'osa: x šířka, y hloubka, z výška'),
+      mode: S.enumOf(PLACE_MODES, 'umístění'),
+      otherId: { type: 'string', description: 'druhý díl (after, stretchTo)' },
+    },
+    ['id', 'partId', 'axis', 'mode'],
+  ),
+  run: (model, p) =>
+    editTemplate(model, p.id, (t) => {
+      partAt(t, p.partId);
+      const patch =
+        placePatch(t, p.partId, p.axis, p.mode, p.otherId) ??
+        fail(
+          'invalid-params',
+          `mode: umístění ${p.mode} v ose ${p.axis} u tohoto dílu nejde (chybí otherId?)`,
+        );
+      return { ...t, parts: t.parts.map((x) => (x.id === p.partId ? { ...x, ...patch } : x)) };
+    }),
+});
+
+export const TEMPLATE_PART_COMMANDS = [
+  itemTemplateAddPart,
+  itemTemplateSetPart,
+  itemTemplateRemovePart,
+  itemTemplateDuplicatePart,
+  itemTemplatePlacePart,
+];

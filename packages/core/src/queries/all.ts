@@ -130,6 +130,7 @@ import {
   itemTemplateLanguage,
   itemTemplateUsage,
 } from './item-templates.ts';
+import { itemTemplateFlexMatrix, itemTemplatePlacements } from './item-template-edit.ts';
 import { itemTemplateExport } from './item-template-file.ts';
 import { itemSchedule } from './item-schedule.ts';
 import { applianceList } from './appliances.ts';
@@ -258,6 +259,8 @@ export const CORE_QUERIES = [
   itemTemplateEvaluate,
   itemTemplateUsage,
   itemTemplateFlex,
+  itemTemplateFlexMatrix,
+  itemTemplatePlacements,
   itemTemplateExport,
   itemSchedule,
   itemTemplateLanguage,

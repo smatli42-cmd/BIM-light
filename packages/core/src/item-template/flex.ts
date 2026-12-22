@@ -36,7 +36,8 @@ function valuesOf(p: ParamDef): [number | string, string][] {
   return out;
 }
 
-const extreme = (p: ParamDef, side: 'min' | 'max'): number | string =>
+/** Mez míry pro zkoušku „vše na min / max“. */
+export const extreme = (p: ParamDef, side: 'min' | 'max'): number | string =>
   p.options ? p.default : p.unit === 'ano/ne' ? (side === 'min' ? 0 : 1) : (p[side] ?? p.default);
 
 /** Problémy jednoho výpočtu česky. */
@@ -48,6 +49,13 @@ function problemsOf(e: TemplateEvaluation, standing: boolean): string[] {
       if (!s.cut && s.z < -0.5) out.push(`díl ${s.part} je pod podlahou (z = ${Math.round(s.z)})`);
   return out;
 }
+
+/** Volně stojící šablona (první uložení free) nesmí mít díl pod podlahou. */
+const isStanding = (d: CustomTemplateDef): boolean => (d.mounts?.[0] ?? 'free') === 'free';
+
+/** Problémy výpočtu šablony `d` česky; prázdné = případ prošel (i pro tabulku zkoušky v editoru, PS6). */
+export const caseProblems = (d: CustomTemplateDef, e: TemplateEvaluation): string[] =>
+  problemsOf(e, isStanding(d));
 
 /** Případy zkoušky: každá míra zvlášť (ostatní výchozí), pak vše na min a vše na max. */
 function casesOf(params: readonly ParamDef[]): { label: string; params: Record<string, number | string> }[] {
@@ -62,12 +70,11 @@ function casesOf(params: readonly ParamDef[]): { label: string; params: Record<s
   return out;
 }
 
-/** Zkouška rozsahů šablony; volně stojící šablona (první uchycení free) nesmí mít díl pod podlahou. */
+/** Zkouška rozsahů šablony. */
 export function flexTemplate(d: CustomTemplateDef, profiles: TemplateProfiles = {}): FlexResult {
-  const standing = (d.mounts?.[0] ?? 'free') === 'free';
   const cases = casesOf(d.params ?? []);
   const failed = cases
-    .map((c) => ({ ...c, problems: problemsOf(evaluateTemplate(d, c.params, profiles), standing) }))
+    .map((c) => ({ ...c, problems: caseProblems(d, evaluateTemplate(d, c.params, profiles)) }))
     .filter((c) => c.problems.length > 0);
   return { ok: failed.length === 0, tried: cases.length, failed };
 }

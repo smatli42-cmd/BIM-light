@@ -21,3 +21,5 @@ export { COFFEE_TABLE } from './example.ts';
 export { TEMPLATE_FILE_EXTENSION } from './file.ts';
 export { FUNCTION_HELP, templateLanguage } from './language.ts';
 export { sheetContours } from './sheet-contour.ts';
+// PS6: ruční editor – jemné úpravy definice.
+export * from './edit/index.ts';

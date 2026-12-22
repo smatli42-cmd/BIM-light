@@ -62,6 +62,9 @@ function headIssues(d: CustomTemplateDef): FormulaIssue[] {
   return out;
 }
 
+/** Šablona bez dílu: uložit ji smí jen editor (rozpracovaná „Nová šablona“, PS6), kus z ní vložit nejde. */
+export const NO_PARTS = 'šablona potřebuje aspoň jeden díl';
+
 /** Chyby tvaru definice s cestou; prázdné = lze počítat. */
 export function definitionIssues(d: CustomTemplateDef): FormulaIssue[] {
   const out = [...headIssues(d), ...validateParams(d.params ?? [])];
@@ -69,7 +72,7 @@ export function definitionIssues(d: CustomTemplateDef): FormulaIssue[] {
   if (new Set(roles).size !== roles.length) out.push({ path: 'roles', message: 'klíč role se opakuje' });
   if (roles.includes(CUT_ROLE)) out.push({ path: 'roles', message: `„${CUT_ROLE}“ je vyhrazená role dílu` });
   const parts = d.parts ?? [];
-  if (!parts.length) out.push({ path: 'parts', message: 'šablona potřebuje aspoň jeden díl' });
+  if (!parts.length) out.push({ path: 'parts', message: NO_PARTS });
   const ids = parts.map((p) => p.id);
   if (new Set(ids).size !== ids.length) out.push({ path: 'parts', message: 'id dílu se opakuje' });
   parts.forEach((p, i) => out.push(...partIssues(p, `parts[${i}]`, roles)));

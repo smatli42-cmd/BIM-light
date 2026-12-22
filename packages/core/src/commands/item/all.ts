@@ -6,6 +6,9 @@ import { itemTypeResetSymbol, itemTypeSetSymbol } from './symbol.ts';
 import { itemTypeApplySymbol, itemTypeEditSymbol } from './symbol-block.ts';
 import { ITEM_TEMPLATE_COMMANDS } from './template.ts';
 import { itemTemplateImport } from './template-file.ts';
+import { TEMPLATE_MEASURE_COMMANDS } from './template-measures.ts';
+import { TEMPLATE_PART_COMMANDS } from './template-parts.ts';
+import { TEMPLATE_RULE_COMMANDS } from './template-rules.ts';
 import { itemTypeCreate, itemTypeDelete, itemTypeDuplicate, itemTypeUpdate } from './types.ts';
 
 export const ITEM_COMMANDS = [
@@ -26,4 +29,7 @@ export const ITEM_COMMANDS = [
   appliancePlaceHood,
   ...ITEM_TEMPLATE_COMMANDS,
   itemTemplateImport,
+  ...TEMPLATE_MEASURE_COMMANDS,
+  ...TEMPLATE_PART_COMMANDS,
+  ...TEMPLATE_RULE_COMMANDS,
 ];
