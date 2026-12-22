@@ -1,5 +1,6 @@
 // Popis polí výkazu (základ 15b): název, jednotka, počet desetinných míst a zda se sčítá.
 // Pole popisuje zdroj; výpočet tabulky je společný pro všechny zdroje.
+import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { CellValue, ScheduleDef, ScheduleRow } from './types.ts';
 
@@ -26,6 +27,8 @@ export interface ScheduleSourceDef {
   readonly defaultGroupBy?: readonly string[];
   /** Řádky zdroje po použití filtru definice (hodnoty v jednotkách polí, nezaokrouhlené). */
   rows(model: Model, def: ScheduleDef): ScheduleRow[];
+  /** Hodnoty jednotlivých prvků podle id, bez filtru (popiska prvku); chybí = zdroj je po prvcích nedává. */
+  values?(model: Model): ReadonlyMap<Id, ScheduleRow>;
 }
 
 export const text = (key: string, label: string): ScheduleField => ({
