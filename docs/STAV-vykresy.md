@@ -97,11 +97,7 @@ Náhled 2 – obsah výkresu:
 
 ## Odloženo
 
-- **3D pohled na výkrese** (připomínka V2-2, pokyn uživatele 2026-12-11: „není nutné momentálně řešit obrázek,
-  když se potom bude dělat vektor“): až vektorově spolu s exportem do PDF. Patří k tomu uložení kamery do
-  uloženého 3D pohledu (poloha, cíl, projekce; nepovinné pole), druh kresby `view3d` (axonometrie v měřítku,
-  perspektiva se zadanou šířkou), výpočet 3D hran v jádře (dnes jen ve webu) a zařazení do Pohledů
-  (`inViews` jako u řezu).
+- Export výkresu do PDF; 3D pohled na výkrese je hotový (konec dokumentu).
 
 ## Rozhodl Code (k potvrzení)
 
@@ -224,3 +220,24 @@ V2 zvedá `SCHEMA_VERSION` na 89. Náhled nábytku (`nahledy/nabytek`) také zvy
 
 1. Rozsah kresby na výkrese obsahuje celé texty (šířka i otočení), ne jen jejich vztažný bod (DP-7).
 2. Změna listu, složky nebo rohového razítka pohledy znovu nekreslí – platí kresba předchozího modelu (DP-10).
+
+## 3D pohled na výkrese (2026-12-22, náhled `nahledy/3d-na-vykrese`, čeká na schválení)
+
+Kamera v uloženém 3D pohledu, zdroj kresby `view3d`, čárová vektorová kresba (`packages/core/src/hidden-lines/` =
+viditelné čáry a plochy z trojúhelníků, `view-3d-drawing/` = tělesa pohledu, pera a barvy). Formát 149.
+Ukázka `?ukazka=3d-na-vykrese`, nápověda `anotace/3d-na-vykrese`. Rozložený pohled a PDF zatím ne; tělesa jdou do
+kresby jako seznam, takže je půjde před výpočtem posunout.
+
+Rozhodl Code (k potvrzení):
+
+1. Hotový směr i otáčení natočí jen okno; pohled a výkres změní až *Uložit pohled kamery*. Směry z rohů jsou
+   izometrie a přepnou pohled na axonometrii, ostatní nechají projekci. Zepředu = od jihu.
+2. Měřítko (výchozí 1:100) a šířka perspektivy (150 mm) patří pohledu, na všech výkresech stejné.
+3. Pera: vnitřní hrana = pero pohledu, řez = pero řezu, obrys mezi nimi; výplň řezu = výplň materiálu jako v řezu.
+4. Skica a Čárový se kreslí jako Skryté hrany; stíny, šrafy a spáry povrchů a šikmá rovina řezu se nekreslí. Panel
+   kresby to napíše.
+5. Kresba respektuje i dočasné skrytí a izolaci pohledu (jako půdorys). Skříň po dílcích = pohled s izolací skříně
+   (F4 › *Uložit jako nový pohled*) a s uloženou volbou otevřených dvířek.
+6. Uložení kamery zařadí pohled do sloupce *Pohledy* v Organizátoru.
+7. Na místě zůstává cíl kamery. Změna projekce zruší ořez kresby, změna šířky perspektivy ho přepočítá.
+8. Kresba se počítá ve vedlejším vlákně; do té doby je na výkrese poslední hotová se štítkem *počítá se*.

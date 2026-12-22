@@ -5,7 +5,8 @@ oddil: Začínáme
 poradi: 24
 ---
 **Výkres** je list papíru s rámečkem a razítkem, na kterém leží **kresby** – živé odkazy na pohledy projektu
-(uložený pohled podlaží, řez nebo pohled, výkres místnosti). Kresba se nikdy neaktualizuje ručně: změníš-li
+(uložený pohled podlaží, řez nebo pohled, výkres místnosti,
+[3D pohled](napoveda:3d-na-vykrese)). Kresba se nikdy neaktualizuje ručně: změníš-li
 model nebo pohled, změní se i na výkrese. Měřítko a výřez patří pohledu. Vzor je *Organizátor* v Arditu
 a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
 
@@ -99,4 +100,4 @@ i *texts* a *smallestFormat*.
 
 ## Zatím ne
 
-Výkres atypu skříně tlačítkem (N2b); typy textu (TX); 3D pohled na výkrese; razítko v šabloně a kancelářském standardu; export do PDF a tisk.
+Výkres atypu skříně tlačítkem (N2b); typy textu (TX); razítko v šabloně a kancelářském standardu; export do PDF a tisk.
