@@ -1,6 +1,5 @@
 // Skladba ve 3D po vrstvách: vrstvy postupně odkryté s čísly (maketa ostatních prvků, stena.mjs axo a skl.mjs
 // stack). Stěna stojí a odkrývá se zvenku, deska leží a střecha je ve sklonu, odkrývá se shora.
-import type { Model } from '@bim-light/core';
 import { f1, rad } from '../field-picture/drawing.ts';
 import { renderSolids } from '../field-picture/render-solids.ts';
 import { box, extrude, type P2, type P3, type Plane3, type Solid } from '../field-picture/solids.ts';
@@ -64,9 +63,8 @@ export function wallAxo(ls: readonly LayerView[], { w, h }: StageSize): string {
 export interface StackAxoOptions {
   /** Sklon (°); 0 = vodorovně. */
   readonly slope: number;
-  /** Pořadí vrstvy s krokvemi (ve výpisu), −1 = žádná. */
+  /** Pořadí vrstvy s krokvemi (ve výpisu, stack-cut.ts rafterRow), −1 = žádná. */
   readonly rafters: number;
-  readonly m: Model;
 }
 
 export function stackAxo(ls: readonly LayerView[], { w, h }: StageSize, o: StackAxoOptions): string {

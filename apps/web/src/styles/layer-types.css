@@ -1,0 +1,280 @@
+/* Editor typů – stěny, desky a střechy (ui/type-editor/layer-types, docs/maketa-editor-typu-ostatni.md): seznam vrstev,
+   tepelná technika, nabídky. Kostru okna a pole mají type-shell*.css. */
+.lt-list {
+  display: grid;
+  gap: 0.33rem;
+}
+.lt-item {
+  display: grid;
+  gap: 0.33rem;
+}
+.lt-head,
+.fp-root .ts-sections .lt-row {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) 7.67rem;
+  gap: 0.5rem;
+}
+.lt-head {
+  font-size: var(--fs-xs);
+  line-height: 1.2;
+  color: var(--muted);
+}
+.lt-head span:last-child {
+  text-align: right;
+  padding-right: 0.5rem;
+}
+.lt-row > .fp-num {
+  width: 100%;
+}
+.fp-root .fp-lt-no {
+  width: 1.5rem;
+  height: 1.83rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: none;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+  cursor: grab;
+}
+.fp-lt-no:hover {
+  background: var(--hover);
+}
+.fp-root .lt-row.on .fp-lt-no {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.fp-root .lt-row.on :is(.fp-select, .fp-num input) {
+  border-color: var(--accent);
+}
+.ts-sections .lt-row:is([data-on], [data-back]) .fp-lt-no {
+  color: var(--hot);
+}
+.fp-root .ts-sections .lt-row.on:is([data-on], [data-back]) .fp-lt-no {
+  color: var(--accent-ink);
+}
+.lt-row.drop-above::after,
+.lt-row.drop-below::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0.17rem;
+  border-radius: var(--r-xs);
+  background: var(--accent);
+  pointer-events: none;
+}
+.lt-row.drop-above::after {
+  top: -0.25rem;
+}
+.lt-row.drop-below::after {
+  bottom: -0.25rem;
+}
+
+/* Materiál: vzorek šrafy vlevo, štítek (jádro, spád) vpravo. */
+.lt-mat {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.lt-mat > canvas {
+  position: absolute;
+  left: 0.42rem;
+  top: 50%;
+  width: 1.58rem;
+  height: 1.58rem;
+  transform: translateY(-50%);
+  border-radius: var(--r-xs);
+  pointer-events: none;
+}
+.fp-root .lt-mat > .fp-select {
+  padding-left: 2.42rem;
+}
+.lt-mat.tagged > .fp-select {
+  padding-right: 5.17rem;
+}
+.lt-tag {
+  position: absolute;
+  right: 1.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0 0.42rem;
+  border-radius: var(--r-xs);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-2xs, 1rem);
+  font-style: normal;
+  line-height: 1.42rem;
+  pointer-events: none;
+}
+
+/* Podrobnosti vybrané vrstvy. */
+.lt-detail {
+  display: grid;
+  gap: 0.42rem;
+  margin: 0 0 0.25rem 0.67rem;
+  padding: 0.17rem 0 0.33rem 1.17rem;
+  border-left: 2px solid var(--accent);
+}
+.fp-root .ts-sections .lt-detail .fp-row {
+  grid-template-columns: 10.5rem minmax(0, 1fr);
+}
+.lt-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+.fp-root .lt-tools .fp-btn {
+  min-height: 2.17rem;
+  padding: 0 0.67rem;
+  gap: 0.33rem;
+  font-size: var(--fs-xs);
+}
+.lt-tools .fp-btn.danger {
+  margin-left: auto;
+}
+.fp-root .fp-lt-step {
+  width: 2.17rem;
+  height: 2.17rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--btn-line);
+  border-radius: var(--r-sm);
+  background: var(--btn);
+  color: var(--ink);
+  cursor: pointer;
+}
+.fp-lt-step:hover {
+  background: var(--btn-hover);
+}
+.fp-lt-step:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.lt-end {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.lt-total {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.lt-total b {
+  color: var(--ink);
+}
+
+/* Vysvětlivky a řádky s ikonou. */
+.lt-note {
+  margin: 0;
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+  color: var(--muted);
+}
+.lt-note b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.lt-link {
+  display: flex;
+  align-items: center;
+  gap: 0.58rem;
+  padding-top: 0.17rem;
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+  color: var(--muted);
+}
+.lt-link > .icon {
+  flex: none;
+}
+.fp-root .lt-link .fp-link {
+  font-size: var(--fs-xs);
+  vertical-align: baseline;
+}
+.lt-uses .fp-check {
+  color: var(--ink);
+}
+.fp-root .lt-uses .ts-checks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.te-shelled .ts-sections .fp-stack .fp-seg-b:not([aria-pressed='true']) {
+  color: var(--ink);
+}
+.lt-kind .fp-tiles-label {
+  display: none;
+}
+
+/* Tepelná technika. */
+.lt-u {
+  display: flex;
+  align-items: center;
+  gap: 0.83rem;
+  padding-top: 0.33rem;
+}
+.lt-u b {
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--heading);
+  font-variant-numeric: tabular-nums;
+}
+.lt-u span {
+  font-size: var(--fs-xs);
+  line-height: 1.25;
+  color: var(--muted);
+}
+.lt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-xs);
+}
+.lt-table th {
+  padding: 0.25rem 0.5rem 0.17rem 0;
+  font-weight: 400;
+  text-align: left;
+  color: var(--muted);
+}
+.lt-table td {
+  padding: 0.25rem 0.5rem 0.25rem 0;
+  border-top: 1px solid var(--line);
+}
+.lt-table :is(td, th):nth-child(n + 3) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.lt-table td:first-child {
+  color: var(--muted);
+}
+.lt-table tr.missing td {
+  color: var(--muted);
+}
+.lt-table tr:is([data-on], [data-back]) td {
+  color: var(--hot);
+}
+
+/* Nabídky: vzory v Nový ▾ a náhrada při mazání. */
+.fp-root .lt-templates {
+  width: 50rem;
+}
+:is(.ts-templates, .lt-templates) .fp-tile-pic svg {
+  height: 3.67rem;
+}
+.lt-templates .fp-tile-name {
+  white-space: normal;
+}
+.lt-replace {
+  display: grid;
+  gap: 0.5rem;
+  width: 23rem;
+  padding: 0.67rem 0.83rem;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-sm);
+  white-space: normal;
+}

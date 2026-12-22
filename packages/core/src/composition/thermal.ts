@@ -83,7 +83,7 @@ export function thermalOf(
     rsi,
     rse,
     layers: rows,
-    missing: rows.flatMap((l, i) => (l.lambda === null && !l.ventilated ? [i] : [])),
+    missing: rows.flatMap((l, i) => (!l.lambda && !l.ventilated ? [i] : [])),
     mass,
   };
 }
