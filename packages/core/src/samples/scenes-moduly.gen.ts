@@ -82,6 +82,7 @@ export * as scenes_pohledy_upravy from './scenes-pohledy-upravy.ts';
 export * as scenes_pohledy from './scenes-pohledy.ts';
 export * as scenes_police from './scenes-police.ts';
 export * as scenes_popiska from './scenes-popiska.ts';
+export * as scenes_popisky_okna from './scenes-popisky-okna.ts';
 export * as scenes_popisky from './scenes-popisky.ts';
 export * as scenes_posuvne_dvere from './scenes-posuvne-dvere.ts';
 export * as scenes_potvrzeni from './scenes-potvrzeni.ts';

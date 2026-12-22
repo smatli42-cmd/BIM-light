@@ -63,7 +63,9 @@ ostění, parapety). Půdorysná značka, řez, pohled, 3D i výpis oken se poč
 - **Popiska okna:** kroužek s označením (O01, O02… podle pořadí, jak okna přidáváš) a čára do okna. Kroužek
   chyť a táhni jinam – jde dál s oknem; zpět ho vrátí info box (*Popiska na výchozí místo*). Označení přepíšeš
   v info boxu (*Označení*; stejné jako u jiného okna nejde), *Přečíslovat okna* je seřadí podle polohy.
-- **Popiska dveří:** čára středem dveří, nad ní šířka dveří (průchod, např. 800), pod ní výška otvoru (1970).
+- **Popiska dveří:** čára středem dveří, nad ní šířka dveří (průchod, např. 800), pod ní výška otvoru (1 970).
+- **Co v popisce stojí a jak vypadá**, určuje její typ; v info boxu jde vybrat jiný a otevřít jeho úpravu:
+  [Popisky prvků](napoveda:popisky-prvku).
 - **Zateplení přes rám:** vnější izolace stěny přesahuje přes rám okna (výchozí 30 mm) v půdorysu, řezu i 3D;
   hodnota je v info boxu okna (*Zateplení přes rám*) a v typu.
 - Pro AI: `opening.setTag`, `opening.renumberTags`, `opening.setTagOffset`, `opening.setInsulationOverlap`;

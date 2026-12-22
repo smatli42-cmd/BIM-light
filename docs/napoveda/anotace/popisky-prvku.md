@@ -6,9 +6,10 @@ poradi: 24
 nastroje: []
 skupiny: [Popisky]
 ---
-**Popiska prvku** je značka s údaji, které se berou živě z prvku: označení, rozměry, materiál, místnost. Zatím
-ji má nábytek, okna, dveře a stěny přibudou. Co v popisce stojí a jak vypadá, určuje její **typ**; jedna
-úprava typu změní všechny jeho popisky na všech výkresech. Zkus [ukázku popisek](ukazka:popisky).
+**Popiska prvku** je značka s údaji, které se berou živě z prvku: označení, rozměry, materiál, místnost. Mají
+ji nábytek, okna a dveře, stěny přibudou. Co v popisce stojí a jak vypadá, určuje její **typ**; jedna
+úprava typu změní všechny jeho popisky na všech výkresech. Zkus [ukázku nábytku](ukazka:popisky)
+a [ukázku oken a dveří](ukazka:popisky-okna).
 
 ## Editor popisek
 
@@ -18,8 +19,10 @@ a jde vrátit přes Zpět.
 - **Náhled na:** vyber kus z projektu. Popisku jde v náhledu odtáhnout, ať vidíš odkazovou čáru; výkres se tím
   nemění. *Na výkrese 1 : 50* ukáže skutečnou velikost na papíře.
 - **Pod náhledem** je napsáno, kolik popisek a ve kterých pohledech se změní; klik ukáže seznam.
-- **Obsah:** řádky ze štítků. **+ Pole** přidá údaj (jsou to pole výpisu nábytku), mezi štítky piš pevný text,
-  třeba „ × “. Klik na štítek nastaví text před a za hodnotou, jednotku a desetinná místa. Pořadí změníš tažením
+- **Obsah:** řádky ze štítků. **+ Pole** přidá údaj (jsou to pole výpisu nábytku, u oken a dveří
+  výkazu oken a dveří), mezi štítky piš pevný text,
+  třeba „ × “. Klik na štítek nastaví text před a za hodnotou, jednotku, desetinná místa a mezeru v tisících
+  (1 970). Pořadí změníš tažením
   za tečky vlevo. Řádek stojí v kolečku, nebo pod ním.
 - **Prázdný údaj:** řádek bez hodnoty se vynechá i s pevným textem („mat.: “), nebo ukáže pomlčku.
 - **Jen když…** kreslí řádek jen u prvků, které splní podmínku (šířka větší než 600).
@@ -38,7 +41,24 @@ stejnou popisku. **Upravit typ…** otevře editor, **Nový typ z tohoto…** ud
 Níž je odkazová čára této popisky (podle typu / automaticky / nikdy), **Vrátit na střed prvku**, **Zamknout polohu**
 a **Zrušit vazbu** – z popisky zůstane obyčejný text.
 
-Jak popisky vložit: [Nábytek](napoveda:nabytek) a [Výkres interiéru](napoveda:vykres-interieru).
+## Okna a dveře
+
+Popisku okna a dveří nevkládáš: kreslí se v půdorysu sama a zapíná ji styl pohledu (**Nastavení zobrazení**,
+položky *Popiska okna*, *Popiska dveří*, *Označení dveří*). Typ určuje, co v ní stojí.
+
+- **Okno** má popisku před vnějším lícem, výchozí typ je *Kolečko* (O01) s čárou do okna.
+- **Dveře** mají místa dvě a každé má svůj výchozí typ: **v ose dveří** (*Šířka / výška*, tedy průchod a výška
+  otvoru) a **před dveřmi** (*Kolečko* D01, ve stylech vypnuté). Popisku v ose nejde posunout a čáru nemá.
+- **Výchozí typ** změníš v editoru: vyber typ a **Další ▾ › Nastavit jako výchozí**. Dostanou ho všechna okna
+  (dveře), která nemají vlastní typ. Styl pohledu ani měřítko typ nemění.
+- **Jiný typ jen u jednoho kusu:** vyber okno nebo dveře a v info boxu klikni na *Popiska*. Je tam i odkaz
+  **Upravit typ popisky…**, **Nový typ z tohoto…** a odkazová čára tohoto kusu.
+- **D01 a pod ním 800 / 1 970:** typ *Šířka / výška*, první řádek *Označení*, druhý *Průchod* „ / “ *Výška otvoru*.
+- „**teď skryté**“ u typu znamená, že jeho popisky styl pohledu právě nekreslí.
+
+Popiska oken a dveří se v řezu a pohledu nekreslí. Označení a posun popisky: [Okna a dveře](napoveda:okna-dvere).
+
+Jak popisky nábytku vložit: [Nábytek](napoveda:nabytek) a [Výkres interiéru](napoveda:vykres-interieru).
 
 ## Příkazy
 

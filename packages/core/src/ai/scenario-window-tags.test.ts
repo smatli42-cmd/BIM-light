@@ -33,6 +33,28 @@ describe('AI scénář: popisky oken a dveří, zateplení přes rám', () => {
     c.ai.call('opening.setInsulationOverlap', { openingIds: [a], overlap: 20 });
     expect(must(list().find((w) => w.id === a)).insulationOverlap).toBe(20);
     expect(must(list().find((w) => w.id === b)).insulationOverlap).toBe(30);
+    // „U dveří napiš i označení“ (navrh-editor-popisek P3, kap. 6): typ popisky v ose dveří.
+    interface Row {
+      elementId: string;
+      place: string;
+      typeName: string;
+      rows: string[];
+    }
+    const labels = (p = {}) => c.ai.call<Row[]>('label.list', p);
+    c.ai.call('labelType.update', { target: 'door', rows: ['{Označení}', '{Průchod} / {Výška otvoru}'] });
+    expect(must(labels({ elementId: d }).find((l) => l.place === 'axis')).rows).toEqual([
+      'D01',
+      '800 / 1 970',
+    ]);
+    // „Okna popisuj rámečkem, jen první nech kolečkem“: nový výchozí typ a vlastní typ jednoho kusu.
+    const [frame] = c.ai.call<string[]>('labelType.create', {
+      ...{ target: 'window', name: 'Rámeček', shape: 'rect' },
+      rows: ['{Označení}', '{Šířka otvoru}'],
+    });
+    c.ai.call('labelType.setDefault', { typeId: frame });
+    c.ai.call('label.setType', { elementIds: [a], typeId: 'label-window-circle' });
+    const names = Object.fromEntries(labels({ target: 'window' }).map((l) => [l.elementId, l.typeName]));
+    expect(names).toEqual({ [a]: 'Kolečko', [b]: 'Rámeček' });
     // Popisky hromadně vypnout ve stylu Projekt.
     const info = c.ai.call<{ styles: { id: string; name: string }[] }>('project.info');
     const project = must(info.styles.find((s) => s.name === 'Projekt'));

@@ -382,3 +382,39 @@ Akceptační list:
 10. **Kolečko „trvalá kóta“ není**, stejně jako v první etapě.
 11. **Dvě opravy platí i bez přepínače:** bod 9 u trámu a sloupku, a otvor vikýře nemá obecnou kótu obrysu, protože její
     přepis vytáhl otvor zpod vikýře. Vpusti na kopii podlaží nově patří novému podlaží.
+
+## Editor popisek P3 – okna a dveře (2026-12-22, čeká na schválení)
+
+Náhled `nahledy/popisky-p3`, scéna `?ukazka=popisky-okna`. Bez přepínače (formát dat): SCHEMA 147, bez převodu
+(číslo se při slučování případně posune). Zlaté snímky beze změny. P4 a P5 čekají.
+
+Akceptační list: `navrh-editor-popisek.md` 8.1, P3 1–4. 1 = zlatý snímek `okna-popisky`; 2–4 =
+`window/label-types.test.ts`; okno editoru, info box a šířky = e2e `popisky-okna.spec.ts`; AI =
+`scenario-window-tags.test.ts`.
+
+| Maketa (obrázky 8, 9, 10) | Program |
+| --- | --- |
+| Skupiny Okna a Dveře v seznamu, obrázek, „výchozí · teď skryté“ | shodné |
+| Náhled na O01 Okno · 1500 × 1500, venku / uvnitř, věta o čáře | shodné; okolí kreslí skutečný půdorys |
+| Dveře: text podél čáry, „Stojí v ose dveří, posunout nejde“ | shodné |
+| Dveře bez sekce Odkazová čára, „podél dveří“ v souhrnu písma | shodné (typ jen v ose dveří) |
+| Nový typ pro Nábytek / Okno / Dveře / Stěnu | bez Stěny (P4) |
+| „popiska v ose dveří · výchozí“ vedle názvu | shodné |
+| Další ▾ › Nastavit jako výchozí | u dveří dvě volby: v ose dveří, před dveřmi |
+| Karta pole | navíc *Tisíce* 1970 / 1 970 (návrh 9/6) |
+
+### Rozhodl Code (Editor popisek P3, k potvrzení)
+
+1. **Jeden kus smí mít jiný typ** (zadání P3; návrh kap. 7 měl u oken a dveří jen výchozí). Leží u výplně otvoru
+   a jde s kopií. U dveří zvlášť pro každé místo; příkaz bez `place` myslí osu dveří.
+2. **Dveře mají dvě místa** a dva výchozí typy: v ose (*Šířka / výška*) a před dveřmi (*Kolečko*). Natočení podél dveří
+   určuje místo, ne typ. Jiný tvar než polička stojí v ose za stěnou a čáru nemá.
+3. **Velikost kolečka** oken a dveří určuje typ (8 mm), už ne „Popis“ ve velikostech na papíře.
+4. **Čára okna** vede do středu rámu jako dosud a zmizí, jen když popiska leží na otvoru.
+5. **Čísla oken a dveří** mají v popisce mezeru v tisících jako dosud (1 970), nábytek ne; jde změnit u pole.
+6. **Řez a pohled:** popisky oken a dveří se tam nekreslily a nekreslí. Patří do P5.
+7. **Průchod** = šířka otvoru bez zárubní, stejné číslo jako dosud v ose dveří; pole je ve výkazu i v popisce, u oken
+   prázdné. Střešní okna mají ve výkazu Označení, popisku zatím nemají.
+8. **Starší projekt** dostane typy oken a dveří bez převodu; vložený kus s neznámým typem má výchozí typ.
+9. **Projekt bez oken nebo dveří** ukáže v náhledu vzorový kus ve stěně.
+10. **Info box** má jen výběr typu, odkaz do editoru a čáru kusu. Vzhled panelu okna se jinak neměnil (čeká na návrh).
