@@ -25,6 +25,24 @@ rovnoběžného trámu (sloupku), nebo od líce stěny.
 Typicky: krokev uhni komínu – klikni na ni, na číslo k sousední krokvi a napiš 850. Vyzkoušej ve scéně
 [Dočasné kóty trámu a schodiště](ukazka:docasne-koty-prvky).
 
+## Panel vlastností s obrázky (zatím `?flags=panel-tramu`)
+
+Vybraný trám má nahoře v panelu **obrázek prvku v krovu**, pod ním záložky *V krovu · Průřez · Bok* (u pásku
+a kleštiny i jejich schéma) a sekce, které sbalené ukazují souhrn.
+
+- **Najeď na pole** a obrázek ukáže, co pole mění: míra nebo hrana je oranžová, stavový řádek to řekne větou.
+  Kurzor v poli obrázek drží a při psaní ho překresluje; **Enter** potvrdí, **Esc** vrátí. Šipky ↑ ↓ mění
+  hodnotu po 10 mm (Shift 100, Alt 1), úhel po 1° (Shift 5, Alt 0,1).
+- *Prvek a průřez*: prvek z nabídky dvanácti obrázků, typ, stav. *Zakončení*: dlaždice konce otevře nabídku
+  osmi řezů s obrázky. *Zarovnání a natočení*: **klik na jeden z devíti bodů průřezu** určí, kudy vede osa –
+  trám zůstane na místě.
+- **Pruh pod hlavou** říká, že je trám z generátoru; po ruční úpravě zmodrá a nabídne *Vrátit generátoru*.
+- **Víc trámů:** dlaždice s počty; klik na dlaždici nechá vybraný jen ten prvek.
+- **Nový trám** (nástroj Trám, J): dvanáct dlaždic prvků, na obrázku čísla kliků, *Umístění* jako dlaždice
+  metod. Čárkovaná metoda v tomto okně nejde – důvod řekne bublina i stavový řádek.
+
+Vyzkoušej na [krovu se všemi 12 prvky](ukazka:panel-tramu) (adresa s `?flags=panel-tramu`).
+
 ## Plné vazby – stojatá a ležatá stolice
 
 **Plná vazba** je příčná sestava, která nese středové vaznice (sloupky, pásky, kleštiny); mezi plnými vazbami

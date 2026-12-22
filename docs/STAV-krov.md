@@ -6,6 +6,19 @@ přesunutí). Střechy S1–S3 a jejich rozhodnutí jsou dál v `docs/STAV-strec
 
 ## Hotovo
 
+### Panel vlastností trámů s obrázky (maketa A), 2026-12-22 – za `?flags=panel-tramu`, čeká na schválení (scéna `?ukazka=panel-tramu`)
+
+Zadání `docs/maketa-panel-tramu.md`, varianta A. Změny jdou dnešními příkazy `beam.*`, `roofFrame.*`
+a `selection.*`; formát dat se nemění, bez přepínače zůstává dnešní info box.
+- **Obecný díl** `apps/web/src/ui/field-picture/` (bez závislosti na trámech, počítá s ním editor typů oken a dveří):
+  řádek pole nese `data-k` (klíče měr), `data-v` (pohled), obrázek `data-d`; `FieldScope` sleduje myš a kurzor,
+  `Preview` přepíná pohled a zvýrazní míru, `NumField` kreslí i rozepsanou hodnotu. Styl `styles/field-panel.css`.
+- **Trámy** `apps/web/src/ui/beam-panel/`: obrázky počítá kód z průřezu, sklonu, výšek a skutečných rovin řezu
+  (`beamEndPlane`); paměť podle prvku, průřezu a sklonu (motiv řeší proměnné CSS).
+- Testy `field-picture.test.ts`, `beam-panel.test.ts`, `samples/panel-tramu-sample.test.ts`, e2e
+  `panel-tramu.spec.ts`. Zapnutí: smazat `Beam*Info.tsx` starého panelu a `ui/beam-schema` (kde ho nepoužívá
+  Nastavení krovu) a přepsat e2e starého panelu.
+
 ### S4d – výstupy pro tesaře: pozice, kusovník, půdorys krovu, příčná vazba, 2026-11-30 (scéna `?ukazka=krov-kusovnik`, výkresy i v `dum`)
 
 **Průzkum:** VUT FAST BH05 – výkres krovu 1:50 (půdorys, příčný a podélný řez, výpis prvků); české výkresy
@@ -164,6 +177,21 @@ Zadání v `docs/rozhodnuti-prvky-stavby.md` › 11 › Ruční kreslení prvků
 ### Kroky z 2026-11-28 – v `docs/STAV-krov-s4.md`
 
 ## Rozhodl Code (k potvrzení)
+
+- **Panel trámů podle makety A (2026-12-22):**
+  - *Osa klikem na bod průřezu:* maketa píše „osa stojí, posune se trám (jako dnes)“, dnes je to ale obráceně –
+    trám zůstane a posune se osa (přání uživatele, `docs/STAV-krov-s4.md`). Zůstává dnešní chování, věta
+    nápovědy je opravená.
+  - *Směr pohledu na průřez:* od začátku ke konci, kladné natočení po směru hodin – tak to počítá jádro
+    (maketa kreslila opačný směr).
+  - *Odmítnutá změna pásku:* červená věta „Nezměněno: …“ na místě výsledku, drží do další hodnoty.
+  - *Kleštiny:* sekce je jen u kleštin s uloženou výškou (nakreslené metodou Kleština), jako dnes; výšku kleštin
+    z generátoru určuje Nastavení krovu.
+  - *Více trámů s různou osou:* žádný bod průřezu není vybraný (maketa měla modrý spodní střed).
+  - *Nabídky zakončení a prvku* se otevírají vedle panelu, aby byl vidět obrázek i pole.
+  - *Nízké okno a velikost Největší:* zmenší se náhled (nejméně 9 rem), sekce zůstanou rolovatelné.
+  - *Počet kopií* začíná na 1 jako dnes (3 v maketě je jen příklad).
+  - *Obrázek pásku a kleštiny* mění schéma i při psaní; u nového pásku je vaznice názorně ve výšce 2 700 mm.
 
 - **Trám v řezu (pokyn uživatele 2026-11-30):** trám vyhraje nad každou konstrukcí (stěna, deska, skladba
   střechy) bez ohledu na prioritu materiálu – pokyn uživatele (šrafa obtéká trám), v Revitu Cut Geometry.
