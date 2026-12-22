@@ -15,6 +15,7 @@ import { onRoofWindowLabel } from './plan.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
 import { drawSlabOpenings } from '../slab-opening/draw-view.ts';
+import { drawView } from '../view/draw-view.ts';
 import type { View } from '../view/types.ts';
 
 const N = 'navrh-stresni-okna 3.2';
@@ -59,6 +60,26 @@ describe(`střešní okno – ${N}`, () => {
     // Spodní hrana rámu (spára nad otvorem) ve spodním líci rámu = 1000 nad podlažím (elevace 0).
     expect(roofPoint(f, 0, o.roofPlace.t + f.joint, f.w0).z).toBeCloseTo(1000, 3);
     expect(o.outline).toHaveLength(4);
+  });
+
+  it('fronta-nalezu-2 / DP-14: popis střešního okna se kreslí nad stěnami (výplň zdi ho nepřekryje)', () => {
+    const { ed, run, storeyId } = scene();
+    const wallTypeId = Object.keys(ed.model.wallTypes)[0];
+    run('wall.create', {
+      storeyId,
+      typeId: wallTypeId,
+      path: { kind: 'line', start: { x: 0, y: 200 }, end: { x: 9000, y: 200 } },
+    });
+    const [id] = run<string[]>('roofWindow.place', {
+      point: { x: 5000, y: 2000 },
+      template: 'stresni-kyvne-78x118',
+    });
+    const viewId = Object.values(ed.model.views).find((v) => v.storeyId === storeyId)?.id ?? '';
+    const ps = drawView(ed.model, viewId).primitives;
+    const wall = ps.map((p) => ed.model.elements[p.source.elementId ?? '']?.category).lastIndexOf('wall');
+    const text = ps.findIndex((p) => p.kind === 'text' && p.source.elementId === id);
+    expect(wall).toBeGreaterThanOrEqual(0);
+    expect(text).toBeGreaterThan(wall);
   });
 
   it('fronta-nalezu-2 / DP-14: popis střešního okna jde posunout a vrátit, myš ho najde na novém místě', () => {

@@ -201,9 +201,11 @@ export function drawView(input: Model, viewId: Id): Drawing {
   const log = new SkipLog();
   const model = drawableModel(input, log);
   const part = (kind: ElementKind, draw: () => Primitive[]) => group(log, kind, draw);
+  // Popis střešního okna leží u okapu přes zeď – kreslí se s popisky nad stěnami (fronta-nalezu-2 DP-14).
+  const holes = part('slabOpening', () => drawSlabOpenings(model, view, log));
   const out = [
     ...part('slab', () => drawSlabs(model, view, log)),
-    ...part('slabOpening', () => drawSlabOpenings(model, view, log)),
+    ...holes.filter((p) => p.kind !== 'text'),
     ...part('room', () => drawFloorFills(model, view, log)),
     ...part('room', () => drawRooms(model, view, log)),
     ...part('stair', () => drawStairs(model, view, log, drawLookup(model, view))),
@@ -231,6 +233,7 @@ export function drawView(input: Model, viewId: Id): Drawing {
     // Značky 2D pod anotacemi (maska značky nezakryje kóty ani popisy).
     ...part('symbol', () => drawSymbols(model, view, { kind: 'storey', storeyId: view.storeyId }, log)),
     ...part('dimension', () => drawDimensions(model, view, log)),
+    ...holes.filter((p) => p.kind === 'text'),
     ...part('tag', () => drawTags(model, view, log)),
     ...part('section', () => drawSectionMarks(model, view, log)),
     ...part('planLevelDim', () => drawPlanLevels(model, view, log)),
