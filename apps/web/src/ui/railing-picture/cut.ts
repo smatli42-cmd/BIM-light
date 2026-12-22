@@ -27,11 +27,14 @@ function frameOf(t: RailingType, { w, h }: StageSize): Frame {
   return { s, X, Y: (z) => h - 40 - (z + 330) * s, axis, side };
 }
 
+/** Levý konec desky; ve velkém okně zůstane vlnovka v obrázku. */
+const slabLeft = (X: Frame['X']): number => Math.max(X(-800), 16);
+
 function slab({ X, Y }: Frame, id: string): string {
   const hatch =
     `<defs><pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">` +
     '<path class="hs e" d="M0 0v6"/></pattern></defs>';
-  const [l, r] = [X(-800), X(0)];
+  const [l, r] = [slabLeft(X), X(0)];
   return (
     hatch +
     quad('env', [l, Y(-80)], [r, Y(-280)]) +
@@ -151,7 +154,7 @@ export function cutPicture(t: RailingType, size: StageSize): string {
     group('rail raild', rail) +
     dims(f, t) +
     detail(f, t, size, id) +
-    note([f.X(-420), f.Y(-180)], 'deska') +
-    note([f.X(-760), f.Y(0) - 11], 'podlaha', 'start');
+    note([(slabLeft(f.X) + f.X(0)) / 2, f.Y(-180)], 'deska') +
+    note([slabLeft(f.X) + 10, f.Y(0) - 11], 'podlaha', 'start');
   return picture(size.w, size.h, body, { label: 'Zábradlí – řez kotvením', cls: 'lp mp' });
 }

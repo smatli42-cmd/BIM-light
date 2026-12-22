@@ -12,6 +12,7 @@ import {
   type BeamProfileKind,
   type BeamType,
 } from '@bim-light/core';
+import { adoptTypeRole } from '../../../session/beam-role.ts';
 import { cutTile } from '../../beam-panel/dia-cuts.ts';
 import { memberThumb } from '../../beam-panel/picture.ts';
 import { SHORT_NAMES } from '../../beam-panel/texts.ts';
@@ -141,7 +142,11 @@ function Role({ c, t }: { c: MemberCtx; t: BeamType }) {
         cols={4}
         items={ROLE_TILES()}
         value={t.role ?? ''}
-        onPick={(role) => c.update({ role })}
+        onPick={(role) => {
+          const ok = c.update({ role });
+          if (ok) adoptTypeRole(c.s, c.id);
+          return ok;
+        }}
       />
       <Note>
         Podle prvku se nový trám kreslí a řadí do výpisu řeziva.{' '}

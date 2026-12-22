@@ -162,8 +162,9 @@ function dims(f: Frame, parts: RailingParts, t: RailingType): string {
 
 /** Konce madla: čára přes madlo, u ohybu i svislý kus. */
 function ends(f: Frame, parts: RailingParts, t: RailingType): string {
-  const { length } = parts.rail;
-  const tips = [0, length - 1].map((i) => parts.rail[t.end === 'down' && length > 2 ? (i ? i - 1 : 1) : i]);
+  // Ohyb dolů přidá za přesah bod o kus níž; konec bez přesahu ho nemá.
+  const bent = (ext: number) => (t.end === 'down' && ext > 0 ? 1 : 0);
+  const tips = [parts.rail.at(bent(t.extensionStart)), parts.rail.at(-1 - bent(t.extensionEnd))];
   return tips
     .map((p) => {
       const [x, y] = f.at(p?.x ?? 0, p?.z ?? 0);
