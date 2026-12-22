@@ -6,6 +6,7 @@ import { CABINET_COMMANDS } from './cabinet/all.ts';
 import { FURNITURE_COMMANDS } from './furniture/marks.ts';
 import { LABEL_COMMANDS } from './label/labels.ts';
 import { LABEL_TYPE_COMMANDS } from './label/types.ts';
+import { FURNITURE_DISTANCE_COMMANDS } from './furniture/distance.ts';
 import { ATYP_LIBRARY_COMMANDS } from './furniture/atyp-library.ts';
 import { ITEM_COMMANDS } from './item/all.ts';
 import { WORKTOP_COMMANDS } from './worktop/all.ts';
@@ -182,6 +183,7 @@ export const CORE_COMMANDS = [
   ...FURNITURE_COMMANDS,
   ...LABEL_COMMANDS,
   ...LABEL_TYPE_COMMANDS,
+  ...FURNITURE_DISTANCE_COMMANDS,
   ...ATYP_LIBRARY_COMMANDS,
   ...WORKTOP_COMMANDS,
   ...ASSEMBLY_COMMANDS,
