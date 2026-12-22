@@ -53,7 +53,9 @@ function blockers(s: Session, m: Model): ScreenRect[] {
     if (d.owner.kind !== 'storey' || d.owner.storeyId !== s.storeyId || !isTagShape(d.shape)) return [];
     const { shape } = liveDraft(m, d);
     if (!isTagShape(shape)) return [];
-    return furnitureTagLayout(shape, s.view.scale).areas.map((a) => boxOf(a.map((p) => s.viewport.toScreen(p))));
+    return furnitureTagLayout(shape, s.view.scale).areas.map((a) =>
+      boxOf(a.map((p) => s.viewport.toScreen(p))),
+    );
   });
   const grips = [...(cabinetGripViews(s) ?? []), ...(sharedEndGripViews(s) ?? [])];
   return [...tags, ...grips.map((g) => ({ x: g.at.x - 6, y: g.at.y - 6, w: 12, h: 12 }))];
