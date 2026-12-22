@@ -4,7 +4,7 @@
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { resizeFlight } from '../../stair/footprint-edit.ts';
-import { setTurnKind, type TurnKind } from '../../stair/footprint-turn.ts';
+import { lostTurnPins, setTurnKind, type TurnKind } from '../../stair/footprint-turn.ts';
 import { isArcFlight, type StairZone } from '../../stair/footprint.ts';
 import { resizeArc } from '../../stair/footprint-grips-arc.ts';
 import { shiftStair } from '../../stair/transform-map.ts';
@@ -115,18 +115,23 @@ export const stairSetFootprint = defineCommand<Params>({
       return { model: { ...model, stairs: { ...model.stairs, [s.id]: s } } };
     }
     let zones: StairZone[];
+    let lost: string | null = null;
     if (p.zones) zones = p.zones;
     else if (p.turn !== undefined) {
       if (!p.as) fail('invalid-params', 'U lomu zadejte as: "landing" nebo "winders"');
       const r = setTurnKind(old.footprint, p.turn, p.as);
       if (typeof r === 'string') fail('invalid', r);
       zones = r;
+      lost = lostTurnPins(old.footprint, p.turn, r);
     } else {
       const i = (p.zone ?? 0) - 1;
       const z = old.footprint[i] ?? fail('invalid-params', `Zóna ${p.zone} neexistuje (stair.get › zones)`);
       zones = old.footprint.map((x, k) => (k === i ? editZone(z, p) : x));
     }
     const s = checkStair(model, withZones(old, zones));
-    return { model: { ...model, stairs: { ...model.stairs, [s.id]: s } } };
+    return {
+      model: { ...model, stairs: { ...model.stairs, [s.id]: s } },
+      ...(lost && { notes: [lost] }),
+    };
   },
 });

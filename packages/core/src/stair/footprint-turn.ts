@@ -177,3 +177,25 @@ export function setTurnKind(zones: readonly StairZone[], turn: number, kind: Tur
   if (t.kind === kind) return [...zones];
   return kind === 'winders' ? toWinders(zones, t) : toLanding(zones, t);
 }
+
+/**
+ * Připíchnuté hodnoty, které přepnutí lomu zrušilo (fronta K1c-1): výška podesty se sloučením ztratí, počet
+ * výšek zůstane jen jako součet dvou připíchnutých ramen a při rozdělení ho nejde spravedlivě rozdělit.
+ */
+export function lostTurnPins(
+  old: readonly StairZone[],
+  turn: number,
+  next: readonly StairZone[],
+): string | null {
+  const t = stairTurns(old)[turn - 1];
+  if (!t || next.length === old.length) return null;
+  const merged = next.length < old.length ? next[t.zones[0] as number] : undefined;
+  const summed = merged?.kind === 'flight' && merged.risers !== null;
+  const lost = t.zones.flatMap((i) => {
+    const z = old[i] as StairZone;
+    if (z.kind === 'landing') return z.level === null ? [] : [`výška podesty ${z.level} mm`];
+    return z.risers === null || summed ? [] : [`počet výšek ramene ${z.risers}`];
+  });
+  if (!lost.length) return null;
+  return `Přepnutí lomu ${turn} zrušilo připíchnuté hodnoty (${lost.join(', ')}) – dopočítají se, podle potřeby je zadejte znovu.`;
+}
