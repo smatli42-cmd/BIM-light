@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fieldInfo, pickActive } from './active-field.ts';
 import { fieldText } from './NumField.tsx';
 import { stepValue } from './number-step.ts';
-import { shownLayer, type Layer } from './Preview.tsx';
+import { isHot, shownLayer, type Layer } from './Preview.tsx';
 
 const P = 'maketa panelu trámů';
 const none = { shift: false, alt: false };
@@ -24,6 +24,13 @@ describe(`${P}: pole → pohled a míra na obrázku`, () => {
     });
     const own = fieldInfo({ hint: 'Tady nejde.', hintTitle: 'Průřez' }, help);
     expect(own).toEqual({ keys: [], view: null, hint: ['Průřez', 'Tady nejde.'] });
+  });
+
+  it('maketa-editor-typu / 5.1: díl s více klíči svítí u každého svého pole, věta podle prvního klíče', () => {
+    expect(isHot('fw fd color', new Set(['fd']))).toBe(true);
+    expect(isHot('fw fd color', new Set(['f', '']))).toBe(false);
+    expect(isHot(null, new Set(['fd']))).toBe(false);
+    expect(fieldInfo({ k: 'linh lin' }, { linh: ['Výška', 'Překlad.'] }).hint).toEqual(['Výška', 'Překlad.']);
   });
 
   it(`${P} / pravidlo 3: náhled ukáže pohled pole, jinak zvolenou záložku, jinak první`, () => {

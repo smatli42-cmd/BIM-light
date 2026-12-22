@@ -1,6 +1,7 @@
 // Vykreslení těles do SVG (maketa panelu trámů, část 3 a 7): rovnoběžné promítání, viditelné stěny se rozdělí
 // na kousky a seřadí podle hloubky (malířův algoritmus), hrany jen na obrysu stěny. Barvy dávají třídy tónů
 // (styles/field-picture.css) z proměnných motivu, SVG je proto stejné pro světlý i tmavý motiv.
+import { keyed } from './drawing.ts';
 import {
   add,
   cross,
@@ -75,6 +76,7 @@ interface Piece {
   readonly cls: string;
   readonly line: string;
   readonly solid: number;
+  readonly k: string | undefined;
 }
 
 /** Kousky jedné viditelné stěny. */
@@ -102,6 +104,7 @@ function facePieces(s: Solid, f: Face, cam: Camera, step: number, solid: number)
       cls: `${s.g}${s.hatch && f.cap ? 'x' : tone}`,
       line: `l${s.g}`,
       solid,
+      k: s.k,
     }));
 }
 
@@ -147,8 +150,8 @@ function draw(pieces: readonly Piece[], at: (q: P3) => P2): string {
   }
   return runs
     .map((r) => {
-      const line = r.line ? `<path class="${r.p.line}" d="${r.line}"/>` : '';
-      return `<path class="${r.p.cls}" d="${r.fill}"/>${line}`;
+      const line = r.line ? `<path class="${r.p.line}"${keyed(r.p.k)} d="${r.line}"/>` : '';
+      return `<path class="${r.p.cls}"${keyed(r.p.k)} d="${r.fill}"/>${line}`;
     })
     .join('');
 }

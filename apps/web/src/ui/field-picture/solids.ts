@@ -23,8 +23,8 @@ const X: P3 = [1, 0, 0];
 const Y: P3 = [0, 1, 0];
 const Z: P3 = [0, 0, 1];
 
-/** Skupina tónů: okolí, prvek (zvýrazněný), zdivo, průsvitná rovina. */
-export type Tone = 'c' | 'a' | 'w' | 'r';
+/** Skupina tónů: okolí, prvek (zvýrazněný), zdivo, průsvitná rovina, sklo. */
+export type Tone = 'c' | 'a' | 'w' | 'r' | 'g';
 
 export interface Face {
   readonly pts: readonly P3[];
@@ -39,6 +39,8 @@ export interface SolidOptions {
   readonly hatch?: boolean;
   /** Posun hloubky při řazení (mm; záporný = dál od pozorovatele). */
   readonly bias?: number;
+  /** Klíč pole, kterému těleso patří (data-d). */
+  readonly k?: string;
 }
 
 export interface Solid extends SolidOptions {

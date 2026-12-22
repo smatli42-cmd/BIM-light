@@ -16,11 +16,14 @@ export const mm = (v: number): string =>
 export const dec1 = (v: number): string => f1(v).replace('.', ',');
 
 export const path = (pts: readonly P2[]): string => `M${pts.map((p) => `${f1(p[0])} ${f1(p[1])}`).join('L')}`;
-export const poly = (cls: string, pts: readonly P2[]): string => `<path class="${cls}" d="${path(pts)}Z"/>`;
-export const line = (cls: string, a: P2, b: P2): string => `<path class="${cls}" d="${path([a, b])}"/>`;
+/** Klíč pole u dílu nebo míry; díl může patřit víc polím („fw fd color“). */
+export const keyed = (k?: string): string => (k ? ` data-d="${k}"` : '');
+export const poly = (cls: string, pts: readonly P2[], k?: string): string =>
+  `<path class="${cls}"${keyed(k)} d="${path(pts)}Z"/>`;
+export const line = (cls: string, a: P2, b: P2, k?: string): string =>
+  `<path class="${cls}"${keyed(k)} d="${path([a, b])}"/>`;
 /** Hrana, která se ukáže jen při zvýraznění pole `k`. */
-export const hotLine = (k: string, a: P2, b: P2, cls = 'he'): string =>
-  `<path class="${cls}" data-d="${k}" d="${path([a, b])}"/>`;
+export const hotLine = (k: string, a: P2, b: P2, cls = 'he'): string => line(cls, a, b, k);
 export const spot = (p: P2, cls: string, r: number): string =>
   `<circle class="${cls}" cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r}"/>`;
 
@@ -47,6 +50,8 @@ export interface DimOptions {
   readonly ext?: readonly (readonly [P2, P2])[];
   /** Výsledek (nezadává se) – kurzívou. */
   readonly result?: boolean;
+  /** Ukáže se jen při zvýraznění svého pole. */
+  readonly opt?: boolean;
 }
 
 /** Kóta mezi dvěma body se šikmými ukončeními. */
@@ -67,9 +72,8 @@ export function dim(a: P2, b: P2, label: string, o: DimOptions = {}): string {
   if (turn > 90.01 || turn < -90.01) turn += 180;
   const rot = o.at ? '' : ` transform="rotate(${f1(turn)} ${f1(m[0])} ${f1(m[1])})"`;
   const ext = o.ext?.length ? `<path class="e" d="${o.ext.map((x) => path(x)).join('')}"/>` : '';
-  const key = o.k ? ` data-d="${o.k}"` : '';
   return (
-    `<g class="d${o.result ? ' res' : ''}"${key}><path d="${path([a, b])}${tick(a)}${tick(b)}"/>${ext}` +
+    `<g class="d${o.result ? ' res' : ''}${o.opt ? ' opt' : ''}"${keyed(o.k)}><path d="${path([a, b])}${tick(a)}${tick(b)}"/>${ext}` +
     `<text ${mid(m, o.anchor ?? 'middle', rot)}>${label}</text></g>`
   );
 }

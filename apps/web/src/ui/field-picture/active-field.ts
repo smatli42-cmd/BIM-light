@@ -23,14 +23,18 @@ export interface FieldSources<T> {
 
 export const pickActive = <T>(s: FieldSources<T>): T | null => s.typing ?? s.hover ?? s.keyboard;
 
-/** Popis pole z jeho řádku; `help` = věty podle klíčů, řádek je může přepsat (data-hint-title, data-hint). */
+/** Popis pole z jeho řádku; `help` = věty podle klíčů (celých, jinak prvního), řádek je může přepsat (data-hint-title, data-hint). */
 export function fieldInfo(
   data: Readonly<Record<string, string | undefined>>,
   help: Readonly<Record<string, FieldHint>>,
 ): FieldInfo {
   const k = data['k'] ?? '';
   const own: FieldHint | null = data['hint'] ? [data['hintTitle'] ?? '', data['hint']] : null;
-  return { keys: k.split(' ').filter(Boolean), view: data['v'] ?? null, hint: own ?? help[k] ?? null };
+  return {
+    keys: k.split(' ').filter(Boolean),
+    view: data['v'] ?? null,
+    hint: own ?? help[k] ?? help[k.split(' ')[0] ?? ''] ?? null,
+  };
 }
 
 const SELECTOR = '[data-k], [data-v], [data-hint]';
