@@ -3,7 +3,6 @@
 // středovou vaznici (spodní líc, zakončení „k prvku“); pásek v rovině vazby od sloupku k rozpěře pod
 // hlavami sloupků. Rozpěru (role hambalek – vodorovný trám mezi hlavami) a dolní kleštiny přes celé
 // rozpětí přidá trusses.ts. Sloupek, jehož pata by vyšla mimo krov, se vynechá.
-import { DEFAULT_BEAM_TYPE } from '../beam/library.ts';
 import { section, type MemberSpec } from './spec.ts';
 import { at, pt, type Side, type TrussAt } from './truss-geom.ts';
 import { trussSettings } from './truss-settings.ts';
@@ -44,7 +43,7 @@ function lyingBrace(c: TrussAt, s: Side, post: MemberSpec): MemberSpec[] {
   const t = trussSettings(ctx.s);
   if (!t.braces || !t.collarBeam) return [];
   const purlin = section(ctx, ctx.s.purlinTypeId);
-  const zr = zp - purlin.height - section(ctx, DEFAULT_BEAM_TYPE.collarBeam).height;
+  const zr = zp - purlin.height - section(ctx, ctx.fixed.collarBeam).height;
   const z0 = e0 + t.braceHeight;
   if (z0 >= zr - 100) return [];
   // Bod osy šikmého sloupku ve výšce z0 (lineárně mezi patou a hlavou), pásek míří dovnitř k hřebeni.
@@ -58,7 +57,7 @@ function lyingBrace(c: TrussAt, s: Side, post: MemberSpec): MemberSpec[] {
     {
       key: `${post.key}pV`,
       role: 'brace',
-      typeId: DEFAULT_BEAM_TYPE.brace,
+      typeId: ctx.fixed.brace,
       start: pt(q, s.out, t0, z0),
       end: pt(q, s.out, t0 - run, zr),
       vAlign: 'center',

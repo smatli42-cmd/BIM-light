@@ -1,7 +1,6 @@
 // Zápis generátoru krovu do modelu (S4b, základ 16): trámy se párují podle klíče části – stejný klíč
 // zachová id (kóty, výkazy a výběr přežijí přepočet), zamčený (ručně upravený) trám se nepřepíše,
 // smazaný klíč (`removed`) se znovu nevytvoří, nepotřebné odemčené trámy zaniknou.
-import { defaultBeamTypeId } from '../beam/type-defaults.ts';
 import { BEAM_IFC, type Beam, type BeamEndCut, type BeamPoint } from '../beam/types.ts';
 import type { Id, IdGenerator } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -74,12 +73,7 @@ export function generateFrame(model: Model, frame: RoofFrame, newId: IdGenerator
   const existing = frameBeams(model, frame.id);
   const byKey = new Map(existing.map((b) => [b.generator?.key ?? b.id, b] as const));
   const removed = new Set(frame.removed);
-  // Výchozí průřez, který už v projektu není, nahradí jiný vhodný typ.
-  const known = (x: MemberSpec): MemberSpec =>
-    model.beamTypes[x.typeId] ? x : { ...x, typeId: defaultBeamTypeId(model, x.role) };
-  const specs = frameMembers(model, roof, frame.settings).flatMap((x) =>
-    removed.has(x.key) ? [] : [known(x)],
-  );
+  const specs = frameMembers(model, roof, frame.settings).filter((x) => !removed.has(x.key));
   const ids = new Map<string, Id>();
   for (const b of existing) if (b.generator?.locked && b.generator.key) ids.set(b.generator.key, b.id);
   for (const m of specs) if (!ids.has(m.key)) ids.set(m.key, byKey.get(m.key)?.id ?? newId());

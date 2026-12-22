@@ -6,7 +6,6 @@
 // Spoje jsou zakončení „k prvku“ (sloupek k vaznici, vzpěra ke sloupku, hambalek ke sloupkům).
 import type { Vec2 } from '../geometry/index.ts';
 import type { RoofLine } from '../roof/lines.ts';
-import { DEFAULT_BEAM_TYPE } from '../beam/library.ts';
 import { lineKey, section, type FrameCtx, type MemberSpec } from './spec.ts';
 import { trussBraces } from './truss-braces.ts';
 import { trussSettings } from './truss-settings.ts';
@@ -45,7 +44,7 @@ function sideMembers(c: TrussAt, s: Side): { post: MemberSpec; rest: MemberSpec[
       ...base,
       key: `${key}s${s.tag}`,
       role: 'strut',
-      typeId: DEFAULT_BEAM_TYPE.strut,
+      typeId: ctx.fixed.strut,
       start: pt(q, s.out, tp, e0 + 150),
       end: pt(q, s.out, to - 250, zl - collar.height / 2),
       startCut: { kind: 'to', key: pk },
@@ -81,11 +80,11 @@ function truss(
   const [pa, pb] = parts.map((p) => p.post);
   if (pa && pb && t.collarBeam) {
     const purlin = section(ctx, ctx.s.purlinTypeId);
-    const z = c.zp - purlin.height - section(ctx, DEFAULT_BEAM_TYPE.collarBeam).height / 2;
+    const z = c.zp - purlin.height - section(ctx, ctx.fixed.collarBeam).height / 2;
     out.push({
       key: `${key}b`,
       role: 'collarBeam',
-      typeId: DEFAULT_BEAM_TYPE.collarBeam,
+      typeId: ctx.fixed.collarBeam,
       start: { ...pa.end, z },
       end: { ...pb.end, z },
       vAlign: 'center',

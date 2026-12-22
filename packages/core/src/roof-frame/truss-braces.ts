@@ -2,7 +2,6 @@
 // na líci sloupku od podlahy a úhlem): u každého sloupku dva pásky ve svislé rovině vaznice (na obě strany),
 // spočítané stejnou funkcí jako ruční pásek (beam/brace.ts). Pásek, který by vaznici nezasáhl (výška, úhel,
 // konec vaznice), se vynechá. Spoje „k prvku“: začátek ke sloupku, konec k vaznici.
-import { DEFAULT_BEAM_TYPE } from '../beam/library.ts';
 import { braceGeometry } from '../beam/brace.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { section, type FrameCtx, type MemberSpec } from './spec.ts';
@@ -23,7 +22,7 @@ export function trussBraces(
   if (!t.braces) return [];
   const floorZ = ctx.model.storeys[ctx.roof.storeyId]?.elevation ?? 0;
   const half = section(ctx, t.postTypeId).width / 2;
-  const braceHeight = section(ctx, DEFAULT_BEAM_TYPE.brace).height;
+  const braceHeight = section(ctx, ctx.fixed.brace).height;
   return ([1, -1] as const).flatMap((k): MemberSpec[] => {
     const g = braceGeometry({
       origin: post.start,
@@ -42,7 +41,7 @@ export function trussBraces(
       {
         key: `${post.key}p${k > 0 ? 'R' : 'L'}`,
         role: 'brace',
-        typeId: DEFAULT_BEAM_TYPE.brace,
+        typeId: ctx.fixed.brace,
         start: g.start,
         end: g.end,
         vAlign: 'center',

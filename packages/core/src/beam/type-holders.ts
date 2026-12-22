@@ -69,11 +69,8 @@ export function replaceBeamType(m: Model, from: Id, to: Id): Model {
         : s,
     ]),
   );
-  // Trám krovu, jehož typ je v nastavení krovu, zůstane odemčený – krov ho s novým typem přepočítá sám.
-  const beams = allBeams(m).flatMap((b) => {
-    if (b.typeId !== from) return [];
-    const frame = b.generator && m.roofFrames[b.generator.generatorId];
-    return [frame && frameHolds(frame, from) ? { ...b, typeId: to } : retyped(b, to)];
-  });
+  // Trám krovu zůstane odemčený: náhradu má v nastavení, u pásků, vzpěr a vazného trámu ji krov vezme z nich
+  // (roof-frame/fixed-types.ts), takže se s novým typem dál přepočítá.
+  const beams = allBeams(m).flatMap((b) => (b.typeId === from ? [{ ...b, typeId: to }] : []));
   return putElements({ ...m, roofFrames, stairs }, beams);
 }
