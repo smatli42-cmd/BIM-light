@@ -102,6 +102,8 @@
 .le-list-foot {
   display: flex;
   flex: none;
+  /* Širší písmo (Linux, velikost Velké): tlačítka se zalomí, sloupec neroluje do strany. */
+  flex-wrap: wrap;
   gap: 0.67rem;
 }
 
