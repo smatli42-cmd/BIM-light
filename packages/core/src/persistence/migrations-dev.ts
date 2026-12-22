@@ -119,4 +119,7 @@ export const DEV_STEPS: Migrations = {
   // Popisky stěn – značka stěny má volitelný typ popisky `WallTag.typeId`, vrstva stromu `match.labels`
   // (Popisky › Popisky nábytku; starší projekt má popisky nábytku dál v Textech).
   147: (data) => data,
+  // 148 → 149 (bez převodu): typ trámu má volitelné výchozí zakončení `startCut` / `endCut`, prvek krovu `role`,
+  // třídu `ifcClass` a popis do výpisu `description`; popis má i typ zábradlí. Chybějící = jako dosud.
+  148: (data) => data,
 };

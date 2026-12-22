@@ -59,7 +59,7 @@ export const BEAM_ROLE_NAMES: Readonly<Record<BeamRole, string>> = {
 
 /** Třída a předdefinovaný typ IFC 4 podle role (IfcMemberTypeEnum / IfcBeamTypeEnum / IfcColumnTypeEnum). */
 export const BEAM_IFC: Readonly<
-  Record<BeamRole, { readonly ifcClass: string; readonly predefined: string }>
+  Record<BeamRole, { readonly ifcClass: BeamIfcClass; readonly predefined: string }>
 > = {
   rafter: { ifcClass: 'IfcMember', predefined: 'RAFTER' },
   wallplate: { ifcClass: 'IfcMember', predefined: 'PLATE' },
@@ -206,6 +206,19 @@ export const DEFAULT_V_ALIGN: Readonly<Record<BeamRole, BeamVAlign>> = {
   beam: 'center',
 };
 
+/**
+ * Výchozí zakončení konce v typu trámu. Vztah (k prvku, ke střeše, pokos) nese jen druh; k čemu, najde nový trám
+ * u svého konce (beam/type-defaults.ts).
+ */
+export interface BeamTypeCut {
+  readonly kind: BeamEndCutKind;
+  /** Úhel od kolmého řezu (°, jen `angle`). */
+  readonly angle?: number;
+}
+/** Třída IFC typu (s příponou Type); u prvku v krovu ji jinak určuje role. */
+export type BeamIfcClass = 'IfcBeam' | 'IfcMember' | 'IfcColumn';
+export const BEAM_IFC_CLASSES: readonly BeamIfcClass[] = ['IfcBeam', 'IfcMember', 'IfcColumn'];
+
 /** Typ trámu = průřez (šířka × výška, mm) + materiál (např. 80/160 C24). */
 export interface BeamType {
   readonly id: Id;
@@ -219,6 +232,13 @@ export interface BeamType {
   /** Tvar průřezu (K3, migrace 50 → 51): obdélník, jekl, I, U, L; rozměry b × h = šířka × výška. */
   readonly profile: BeamProfile;
   readonly materialId: Id;
+  /** Popis do výpisu (chybí = název a průřez) a třída IFC (chybí = podle prvku krovu). */
+  readonly description?: string;
+  readonly ifcClass?: BeamIfcClass;
+  /** Výchozí hodnoty nově kreslených trámů: zakončení (chybí = kolmo) a prvek krovu (chybí = podle nástroje). */
+  readonly startCut?: BeamTypeCut;
+  readonly endCut?: BeamTypeCut;
+  readonly role?: BeamRole;
   readonly source?: LibraryRef;
 }
 
