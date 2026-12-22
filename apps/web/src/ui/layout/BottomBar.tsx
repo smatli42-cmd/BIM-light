@@ -5,6 +5,7 @@
 import type { Cabinet, CustomTemplate } from '@bim-light/core';
 import { useRef, useState } from 'preact/hooks';
 import { activeSection } from '../../interaction/section/surface.ts';
+import { fieldHint } from '../../session/field-hint.ts';
 import { groupHint } from '../../session/group-inner.ts';
 import type { Session } from '../../session/session.ts';
 import { LayerGroup, SnapGroup, ZoomGroup } from '../bottom/groups.tsx';
@@ -79,10 +80,18 @@ function Status({ s }: { s: Session }) {
       cycleStatus(s) ??
       groupHint(s) ??
       (activeSection(s)?.tool ?? s.tool).hint());
+  // Najetí na pole panelu vlastností: název pole a co dělá (maketa panelu trámů, pravidlo 12).
+  const field = fieldHint(s);
   return (
     <>
-      <span class="hint" data-testid="hint" data-flex title={hint}>
-        {hint}
+      <span class="hint" data-testid="hint" data-flex title={field ? field.join(' – ') : hint}>
+        {field ? (
+          <>
+            <b>{field[0]}</b> – {field[1]}
+          </>
+        ) : (
+          hint
+        )}
       </span>
       <span class="muted status-info" data-fixed>
         X {Math.round(w.x)} Y {Math.round(w.y)} · výběr {s.selection.ids().length}

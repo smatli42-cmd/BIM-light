@@ -1,0 +1,74 @@
+// Číselné pole panelu s jednotkou (maketa panelu trámů, pravidla 2 a 11): při psaní a šipkách se hned
+// překresluje obrázek (rozepsaná hodnota), Enter nebo opuštění pole ji potvrdí (jeden krok Zpět), Esc vrátí.
+import { parseNumber } from '@bim-light/core';
+import { useEffect, useState } from 'preact/hooks';
+import { mm } from './drawing.ts';
+import { useScope } from './FieldScope.tsx';
+import { stepValue, type Unit } from './number-step.ts';
+
+/** Text hodnoty v poli: mm s mezerami (zlomek na 0,1), úhel nejvýš se dvěma desetinnými místy. */
+export function fieldText(v: number, unit: Unit): string {
+  if (unit === '°') return String(Math.round(v * 100) / 100).replace('.', ',');
+  const tenths = Math.round(v * 10);
+  const rest = Math.abs(tenths % 10);
+  if (!rest) return mm(v);
+  return `${v < 0 ? '-' : ''}${mm(Math.floor(Math.abs(tenths) / 10))},${rest}`;
+}
+
+export interface NumFieldProps {
+  readonly testid: string;
+  /** null = vybrané prvky mají různé hodnoty. */
+  readonly value: number | null;
+  readonly unit?: Unit;
+  readonly onSet: (v: number) => void;
+}
+
+export function NumField(p: NumFieldProps) {
+  const unit = p.unit ?? 'mm';
+  const { setDraft } = useScope();
+  const [text, setText] = useState<string | null>(null);
+  const shown = p.value === null ? '' : fieldText(p.value, unit);
+  const edit = (t: string | null) => {
+    setText(t);
+    const v = t === null ? Number.NaN : parseNumber(t);
+    setDraft(p.testid, Number.isFinite(v) ? v : null);
+  };
+  // Pole zmizelo rozepsané (sbalená sekce): obrázek se vrátí ke skutečné hodnotě.
+  useEffect(() => () => setDraft(p.testid, null), []);
+  const commit = () => {
+    if (text === null) return;
+    const v = parseNumber(text);
+    edit(null);
+    if (Number.isFinite(v) && text !== shown && v !== p.value) p.onSet(v);
+  };
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Enter') commit();
+    if (e.key === 'Escape' && text !== null) {
+      e.stopPropagation();
+      edit(null);
+    }
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    const now = parseNumber(text ?? shown);
+    const next = stepValue(Number.isFinite(now) ? now : 0, e.key === 'ArrowUp' ? 1 : -1, unit, {
+      shift: e.shiftKey,
+      alt: e.altKey,
+    });
+    edit(fieldText(next, unit));
+  };
+  return (
+    <span class={`fp-num${unit === 'mm' ? '' : ' short'}`}>
+      <input
+        inputMode="decimal"
+        autocomplete="off"
+        data-testid={p.testid}
+        value={text ?? shown}
+        placeholder={p.value === null ? '— různé —' : ''}
+        onInput={(e) => edit(e.currentTarget.value)}
+        onKeyDown={onKeyDown}
+        onBlur={commit}
+      />
+      <u>{unit}</u>
+    </span>
+  );
+}

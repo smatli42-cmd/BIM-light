@@ -7,14 +7,16 @@ const EDGE = 8;
 const GAP = 4;
 
 /** Panel pod tlačítkem, když se tam nevejde, nad ním; vždy celý na obrazovce. */
-function place(anchor: HTMLElement, panel: HTMLElement, right: boolean) {
+function place(anchor: HTMLElement, panel: HTMLElement, o: { right?: boolean; beside?: string }) {
   const a = anchor.getBoundingClientRect();
   const { offsetWidth: w, offsetHeight: h } = panel;
-  const left = right ? a.right - w : a.left;
+  const column = o.beside ? anchor.closest(o.beside)?.getBoundingClientRect() : undefined;
+  const left = column ? column.right + EDGE : o.right ? a.right - w : a.left;
   const under = a.bottom + GAP;
-  const top = under + h + EDGE <= innerHeight ? under : a.top - GAP - h;
+  const top = column ? a.top - h / 3 : under + h + EDGE <= innerHeight ? under : a.top - GAP - h;
   panel.style.left = `${Math.max(EDGE, Math.min(left, innerWidth - w - EDGE))}px`;
-  panel.style.top = `${Math.max(EDGE, Math.min(top, innerHeight - h - EDGE))}px`;
+  const bottom = (column?.bottom ?? innerHeight) - EDGE;
+  panel.style.top = `${Math.max(EDGE, Math.min(top, bottom - h))}px`;
 }
 
 export function Popover(p: {
@@ -28,6 +30,8 @@ export function Popover(p: {
   panelClass?: string;
   /** Zarovnat k pravému okraji tlačítka. */
   right?: boolean;
+  /** Vedle sloupce s tímto selektorem (panel vlastností zůstane celý vidět), ne pod tlačítkem. */
+  beside?: string;
   children: (close: () => void) => ComponentChildren;
 }) {
   const [open, setOpen] = useState(false);
@@ -35,7 +39,7 @@ export function Popover(p: {
   const panel = useRef<HTMLDivElement>(null);
   const close = () => setOpen(false);
   useLayoutEffect(() => {
-    if (open && box.current && panel.current) place(box.current, panel.current, !!p.right);
+    if (open && box.current && panel.current) place(box.current, panel.current, p);
   });
   useEffect(() => {
     if (!open) return;

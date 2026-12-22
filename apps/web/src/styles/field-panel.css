@@ -1,0 +1,598 @@
+/* Panel vlastností s připnutým obrázkem (ui/field-picture, maketa panelu trámů, varianta A, část 7): hlava,
+   pruhy, náhled se záložkami, sekce se souhrnem a řádky „popisek – pole“. Míry v rem (1 rem = 12 px makety). */
+.main > .fp-aside {
+  display: flex;
+  padding: 0;
+  overflow: hidden;
+}
+.fp-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.fp-panel button,
+.fp-panel input,
+.fp-panel select {
+  font: inherit;
+}
+
+/* Ikony v mírách makety (px / 12); tenký tah i u malých. */
+.fp-panel .icon {
+  --icon-size: 1.25rem;
+  stroke-width: 1.7;
+}
+.fp-strip > .icon {
+  --icon-size: 1.33rem;
+}
+.fp-fold-head > .icon:first-child {
+  --icon-size: 1.83rem;
+}
+.fp-fold-head > .icon:last-child {
+  --icon-size: 1.17rem;
+}
+.fp-head-pic .icon {
+  --icon-size: 1.67rem;
+}
+
+/* Hlava: obrázek prvku, název, druhý řádek. */
+.fp-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.84rem;
+  padding: 0.7rem 0.84rem 0.65rem 1.25rem;
+}
+.fp-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.fp-head-pic {
+  flex: none;
+  width: 4.34rem;
+  height: 3.5rem;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+}
+.fp-head-pic.ico {
+  width: 2.84rem;
+  height: 2.84rem;
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.fp-head h4 {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--heading);
+}
+.fp-head small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+/* Pruhy pod hlavou. */
+.fp-strip {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.83rem;
+  padding: 0.33rem 0.75rem 0.33rem 1.25rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: var(--fs-xs);
+}
+.fp-strip + .fp-strip {
+  border-top: 0;
+}
+.fp-strip > .icon {
+  flex: none;
+  color: var(--muted);
+}
+.fp-strip > span {
+  flex: 1 1 auto;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fp-strip b {
+  font-weight: 600;
+}
+.fp-strip.lock {
+  background: var(--accent-soft);
+}
+.fp-strip.lock > .icon {
+  color: var(--accent);
+}
+.fp-strip.warn > .icon {
+  color: var(--warn);
+}
+.fp-strip-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  width: 100%;
+  padding: 0.08rem 0 0.25rem;
+}
+.fp-panel .fp-strip .fp-btn {
+  min-height: 2.17rem;
+  padding: 0 0.7rem;
+  font-size: var(--fs-xs);
+}
+
+/* Připnutý náhled; v nízkém okně se obrázek zmenší dřív, než by zmizely sekce. */
+.fp-preview {
+  flex: 0 1000 16rem;
+  min-height: 9rem;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.fp-preview.counts {
+  flex: none;
+  min-height: 0;
+  padding: 0.67rem 1.25rem 0.75rem;
+}
+.fp-stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  overflow: hidden;
+}
+.fp-stage.two {
+  grid-template-columns: auto auto;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.fp-figure {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+}
+.fp-stage .fp-figure {
+  height: 100%;
+  place-items: center;
+}
+.fp-stage .fp-pic {
+  max-height: 100%;
+}
+.fp-legend {
+  display: grid;
+  gap: 0.25rem;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.fp-legend b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.fp-stage .fp-legend {
+  white-space: nowrap;
+}
+.fp-stage .fp-legend b {
+  font-size: var(--fs);
+}
+.fp-tabs {
+  flex: none;
+  padding: 0.42rem 0.84rem 0.5rem 1.25rem;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+/* Přepínač (záložky náhledu, dvě až čtyři volby). */
+.fp-seg {
+  display: inline-flex;
+  gap: 0.17rem;
+  padding: 0.17rem;
+  border: 1px solid var(--btn-line);
+  border-radius: var(--r-sm);
+  background: var(--btn);
+}
+.fp-seg.full {
+  display: flex;
+}
+.fp-seg-b {
+  min-height: 1.92rem;
+  padding: 0.08rem 0.75rem;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: none;
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fp-panel .fp-seg-b {
+  font-size: var(--fs-xs);
+}
+.fp-seg.full .fp-seg-b {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 2.08rem;
+  padding: 0.17rem 0.25rem;
+}
+.fp-seg-b:hover {
+  background: var(--hover);
+}
+.fp-seg-b[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+/* Sekce: řádek s ikonou, názvem a souhrnem; otevřená má odlišený podklad. */
+.fp-scroll {
+  flex: 1 1 14rem;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  /* Úzký posuvník v pravém okraji panelu: obsah o něj vpravo ustoupí, takže se nic neposune. */
+  --bar: 0.42rem;
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+  scrollbar-gutter: stable;
+}
+.fp-scroll::-webkit-scrollbar {
+  width: var(--bar);
+}
+.fp-scroll::-webkit-scrollbar-thumb {
+  border-radius: var(--r-xs);
+  background: var(--scroll);
+}
+.fp-scroll :is(.fp-fold-head, .fp-fold-body, .fp-plain, .fp-foot) {
+  padding-right: calc(1.25rem - var(--bar));
+}
+@supports not selector(::-webkit-scrollbar) {
+  .fp-scroll {
+    --bar: 0rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll) transparent;
+    scrollbar-gutter: auto;
+  }
+}
+.fp-fold-head {
+  display: grid;
+  grid-template-columns: 2.33rem minmax(0, 1fr) 1.17rem;
+  gap: 0.84rem;
+  align-items: center;
+  width: 100%;
+  min-height: 4.17rem;
+  padding: 0 1.25rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.fp-fold-head:hover {
+  background: var(--hover);
+}
+.fp-fold-head[aria-expanded='true'] {
+  border-bottom-color: transparent;
+  background: var(--surface-2);
+}
+.fp-fold-head > .icon:first-child {
+  color: var(--accent);
+}
+.fp-fold-head > .icon:last-child {
+  color: var(--muted);
+}
+.fp-fold-head b,
+.fp-fold-head small {
+  display: block;
+  line-height: 1.25;
+}
+.fp-fold-head b {
+  font-size: var(--fs);
+  font-weight: 600;
+  color: var(--heading);
+}
+.fp-fold-head small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.fp-fold-body,
+.fp-plain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.42rem;
+  padding: 0 1.25rem 0.84rem;
+  border-bottom: 1px solid var(--line);
+}
+.fp-fold-body {
+  background: var(--surface-2);
+}
+.fp-plain {
+  padding-top: 0.75rem;
+}
+
+/* Řádky polí. */
+.fp-panel :is(.fp-row, .fp-stack, .fp-value) {
+  position: relative;
+  color: var(--muted);
+}
+.fp-panel .fp-row {
+  display: grid;
+  grid-template-columns: 8.67rem minmax(0, 1fr);
+  gap: 0.67rem;
+  align-items: center;
+  min-height: 2.6rem;
+  font-size: var(--fs-sm);
+}
+.fp-row > span:first-child {
+  line-height: 1.2;
+}
+.fp-panel .fp-stack {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  min-width: 0;
+  font-size: var(--fs-xs);
+}
+.fp-stack > b {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--ink);
+}
+.fp-value {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.67rem;
+  min-height: 1.67rem;
+  font-size: var(--fs-xs);
+}
+.fp-value b {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.fp-sub {
+  padding-top: 0.33rem;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+.fp-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.67rem;
+}
+.fp-xy {
+  display: grid;
+  gap: 0.25rem;
+}
+.fp-panel .fp-xy label {
+  display: grid;
+  grid-template-columns: 1.17rem minmax(0, 1fr);
+  gap: 0.42rem;
+  align-items: center;
+}
+
+/* Právě ukazované pole: oranžová značka vlevo, popisek oranžově, pole s prstencem. */
+.fp-panel [data-on][data-v]:is(.fp-row, .fp-stack, .fp-value, .bmp-osa)::before {
+  content: '';
+  position: absolute;
+  left: -0.75rem;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  width: 0.25rem;
+  border-radius: var(--r-xs);
+  background: var(--hot);
+}
+.fp-two > .fp-stack + .fp-stack[data-on]::before {
+  left: -0.42rem;
+}
+.fp-row[data-on][data-v] > span:first-child {
+  color: var(--hot);
+}
+.fp-panel
+  [data-on][data-v]
+  :is(.fp-num input:not([type='checkbox']):not([type='radio']):not([type='color']), .fp-select, .fp-pick) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+/* Pole: číslo s jednotkou, seznam, tlačítko s nabídkou. */
+.fp-num {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.fp-num input:not([type='checkbox']):not([type='color']):not([type='radio']):not([type='range']) {
+  width: 100%;
+  min-width: 0;
+  height: var(--h-sm);
+  min-height: 0;
+  padding: 0 2.58rem 0 0.67rem;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+  text-align: right;
+}
+.fp-num.short input:not([type='checkbox']):not([type='color']):not([type='radio']):not([type='range']) {
+  padding-right: 1.58rem;
+}
+.fp-num u {
+  position: absolute;
+  right: 0.58rem;
+  top: 50%;
+  transform: translateY(-50%);
+  text-decoration: none;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  pointer-events: none;
+}
+.fp-panel .fp-select,
+.fp-panel .fp-pick {
+  width: 100%;
+  min-width: 0;
+  height: var(--h-sm);
+  min-height: 0;
+  padding: 0 1.83rem 0 0.67rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-sm);
+  background-color: var(--field);
+  background-position: right 0.5rem center;
+  background-size: 1rem;
+  font-size: var(--fs-sm);
+  color: var(--ink);
+  text-overflow: ellipsis;
+}
+.fp-panel .fp-pick {
+  display: flex;
+  align-items: center;
+  gap: 0.58rem;
+  padding-left: 0.25rem;
+  background-image: var(--chevron);
+  background-repeat: no-repeat;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fp-panel .fp-pick.tall {
+  height: 3.33rem;
+}
+.fp-pick:hover {
+  border-color: var(--line-strong);
+}
+.fp-pick > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Volba nad celou šířku (typ „podle prvku“, zakončení) je tišší než hodnoty v řádcích. */
+.fp-panel .fp-stack :is(.fp-select, .fp-pick) {
+  color: var(--muted);
+}
+.fp-panel .fp-pick > span:only-child {
+  padding-left: 0.33rem;
+}
+.fp-panel .fp-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.58rem;
+  font-size: var(--fs-sm);
+}
+
+/* Tlačítka, odkazy, poznámky. */
+.fp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: var(--h-sm);
+  padding: 0 0.92rem;
+  border: 1px solid var(--btn-line);
+  border-radius: var(--r-sm);
+  background: var(--btn);
+  box-shadow: var(--btn-shadow);
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fp-panel .fp-btn {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.fp-btn:hover {
+  background: var(--btn-hover);
+}
+.fp-btn.wide {
+  width: 100%;
+}
+.fp-btn.apart {
+  justify-content: space-between;
+}
+.fp-btn.main {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.fp-panel .fp-btn.danger {
+  border-color: var(--danger);
+  background: var(--btn);
+  color: var(--danger);
+}
+.fp-panel .fp-btn.danger:hover {
+  background: var(--danger-soft);
+}
+.fp-btn kbd {
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  color: var(--muted);
+}
+.fp-buttons,
+.fp-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.fp-foot {
+  padding: 0.75rem 1.25rem 1rem;
+}
+.fp-foot .fp-btn {
+  min-height: 2.33rem;
+}
+.fp-link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fp-panel .fp-link .icon {
+  --icon-size: 1.08rem;
+}
+.fp-panel .fp-link {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.fp-panel .fp-strip .fp-link {
+  font-size: var(--fs-xs);
+}
+.fp-link:hover {
+  text-decoration: underline;
+}
+.fp-note {
+  margin: 0;
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+  color: var(--muted);
+}
+.fp-note b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.fp-note.bad {
+  color: var(--danger);
+}
+.fp-panel button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
