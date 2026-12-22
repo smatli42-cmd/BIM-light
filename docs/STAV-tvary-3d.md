@@ -8,12 +8,12 @@ Náhled dalších etap (od T2): `nahledy/tvary3d`, ukázky `?ukazka=koupelna` a 
 | Etapa | Obsah | Stav |
 |---|---|---|
 | T1 | síť trojúhelníků v jádru: kontrola, řez, pohled, 3D | hotovo 2026-12-22, `auto/tvary3d-t1` |
-| T2 | rotace profilu, trubka po dráze (`SCHEMA_VERSION` 145) | hotovo 2026-12-22, náhled `nahledy/tvary3d` |
+| T2 | rotace profilu, trubka po dráze (`SCHEMA_VERSION` 146) | hotovo 2026-12-22, náhled `nahledy/tvary3d` |
 | T3 | přechod mezi obrysy (loft), obrysové funkce | hotovo 2026-12-22, náhled |
 | T4 | prohlubeň v přechodu (hollow) | hotovo 2026-12-22, náhled |
 | T5 | vestavěné zařizovací předměty (schválení vzhledu) | hotovo 2026-12-22, náhled, čeká na schválení |
 | T6 | IFC předmětů | – |
-| B | hrany ve 3D (H), odečítání těles (O), skořepina (K), zaoblení a sklon (Z) (`SCHEMA_VERSION` 145, společné s T2) | hotovo 2026-12-22, náhled |
+| B | hrany ve 3D (H), odečítání těles (O), skořepina (K), zaoblení a sklon (Z) (`SCHEMA_VERSION` 146, společné s T2) | hotovo 2026-12-22, náhled |
 | – | import GLB | – |
 
 ## T1 – akceptační list (testy `packages/core/src/mesh/`, `item/mesh-item.test.ts`)
