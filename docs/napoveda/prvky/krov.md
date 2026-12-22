@@ -12,7 +12,7 @@ ručně nástrojem Trám, nebo je vytvoří **generátor krovu** z rovin střech
 ## Přesná poloha trámu a sloupku: dočasné kóty
 
 Vybraný trám nebo sloupek v půdorysu ukáže světle modré **dočasné kóty** – odstup **osy** od osy nejbližšího
-rovnoběžného trámu (sloupku), nebo od líce stěny. Zatím se zapínají adresou `?flags=docasne-koty-prvky`.
+rovnoběžného trámu (sloupku), nebo od líce stěny.
 
 - **Klik na číslo**, nová hodnota a **Enter** trám posune kolmo na jeho osu; soused stojí a výška trámu se nemění.
   **Esc** nic nezmění, Ctrl+Z vrátí.

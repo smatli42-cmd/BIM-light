@@ -1,4 +1,4 @@
-// Dočasné kóty trámu, sloupku a schodiště (STAV-interier; standard-rucni-kresleni 2.6), přepínač docasne-koty-prvky.
+// Dočasné kóty trámu, sloupku a schodiště (STAV-interier; standard-rucni-kresleni 2.6).
 import { expect, test, type Page } from './base.ts';
 import { clickAt, px, temps } from './helpers.ts';
 import { openFlag } from './nabytek-helpers.ts';
@@ -31,7 +31,7 @@ async function rewrite(page: Page, name: string, value: string) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await openFlag(page, '&ukazka=docasne-koty-prvky&flags=docasne-koty-prvky');
+  await openFlag(page, '&ukazka=docasne-koty-prvky');
 });
 
 test(`${T} 1: krokev – přepis čísla ji posune, sousední stojí, Zpět vrátí`, async ({ page }) => {

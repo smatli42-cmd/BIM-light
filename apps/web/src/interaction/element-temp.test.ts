@@ -1,7 +1,7 @@
 // Dočasné kóty trámu, sloupku a schodiště na obrazovce (STAV-interier, Dočasné kóty trámu, sloupku a schodiště;
-// standard-rucni-kresleni 2.6). Přepínač docasne-koty-prvky.
+// standard-rucni-kresleni 2.6).
 import { buildSample, findSample, sequentialIds, type Beam, type Id } from '@bim-light/core';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { beamDefaults } from '../session/beam-defaults.ts';
 import { beamPlaceDefaults } from '../session/beam-place-defaults.ts';
 import { Session } from '../session/session.ts';
@@ -10,12 +10,6 @@ import { attachPlan, at } from '../testing/house-session.ts';
 import { hitAt } from './hits.ts';
 import { tempDimViews, type TempDimView } from './temp-layout.ts';
 import { editTemp } from './value-edit.ts';
-
-let on = true;
-vi.mock('../flags.ts', async (original) => {
-  const m = await original<typeof import('../flags.ts')>();
-  return { ...m, flag: (n: string) => (n === 'docasne-koty-prvky' ? on : m.flag(n)) };
-});
 
 const T = 'STAV-interier / dočasné kóty trámu, sloupku a schodiště na obrazovce';
 const SLOW = { timeout: 60_000 };
@@ -36,9 +30,6 @@ const middle = (v: TempDimView) => ({
   x: v.textRect.x + v.textRect.w / 2,
   y: v.textRect.y + v.textRect.h / 2,
 });
-
-beforeEach(() => void (on = true));
-afterEach(() => void vi.restoreAllMocks());
 
 describe(T, SLOW, () => {
   it(`${T} 1: krokev – klik na číslo ji posune, 0 se nepřijme, jeden krok Zpět`, () => {
@@ -69,14 +60,11 @@ describe(T, SLOW, () => {
     expect(byKey(tempDimViews(s)).left).toBeUndefined();
   });
 
-  it(`${T} 6: víc vybraných, jiné podlaží, zamčená vrstva ani vypnutý přepínač kótu nemají`, () => {
+  it(`${T} 6: víc vybraných, jiné podlaží, ani zamčená vrstva kótu nemají`, () => {
     const { s, rafter, stair } = scene();
     s.selection.only('beamIds', [rafter(4500), rafter(5500)]);
     expect(tempDimViews(s)).toEqual([]);
     s.selection.only('stairIds', [stair]);
-    on = false;
-    expect(tempDimViews(s)).toEqual([]);
-    on = true;
     expect(tempDimViews(s)).toHaveLength(4);
     const states = Object.fromEntries(
       Object.keys(s.model.display.layers).map((id) => [id, { locked: true }]),
@@ -128,18 +116,5 @@ describe(T, SLOW, () => {
     controller.down(p(15500, 500));
     controller.move(p(15500, 1500));
     expect(ghost()).toContain('fd-new-left');
-  });
-
-  it(`${T}: vypnutý přepínač – nástroj Sloupek při pohybu myši nepočítá náhled`, () => {
-    const { s } = scene();
-    on = false;
-    beamDefaults(s).role = 'post';
-    beamPlaceDefaults(s).method = 'post';
-    s.setTool('beam');
-    const preview = vi.spyOn(s.editor, 'preview');
-    const { controller } = attachPlan(s);
-    controller.move(at(300, 300));
-    expect(s.tool.overlay().tempDims).toEqual([]);
-    expect(preview).not.toHaveBeenCalled();
   });
 });

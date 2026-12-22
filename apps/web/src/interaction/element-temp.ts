@@ -11,14 +11,11 @@ import {
   type Model,
   type Vec2,
 } from '@bim-light/core';
-import { flag } from '../flags.ts';
 import type { Session } from '../session/session.ts';
 import { gapViews, sideOf } from './gap-view.ts';
 import type { ScreenRect } from './screen.ts';
 import type { TempDimView } from './temp-view.ts';
 import { stairGripPoints } from './tools/select/stair-grips.ts';
-
-export const elementTempsOn = () => flag('docasne-koty-prvky');
 
 /** Úchopy prvku – číslo kóty je nezakryje. */
 function grips(s: Session, m: Model, id: Id): ScreenRect[] {
@@ -33,7 +30,7 @@ function grips(s: Session, m: Model, id: Id): ScreenRect[] {
 /** Kóty vybraného trámu, sloupku nebo schodiště; null = výběr není jeden takový prvek. */
 export function elementTempViews(s: Session, model: Model): TempDimView[] | null {
   const elementId = s.selection.singleBeam ?? s.selection.singleStair;
-  const kind = elementId && elementTempsOn() && dimElementKind(model, elementId);
+  const kind = elementId && dimElementKind(model, elementId);
   if (!elementId || !kind) return null;
   // Schodiště jde vybrat i z podlaží nad ním – tam jeho stěny a sousedé nejsou.
   if (dimElementStorey(model, elementId) !== s.storeyId || !isSelectable(s.model, s.view, elementId))
@@ -48,7 +45,7 @@ export function elementTempViews(s: Session, model: Model): TempDimView[] | null
 
 /** Kóty prvku, který nástroj teprve vkládá (`preview` = model po příkazu nástroje). */
 export function newElementTempViews(s: Session, preview: Model | null): TempDimView[] {
-  if (!preview || !elementTempsOn()) return [];
+  if (!preview) return [];
   const id =
     Object.keys(preview.stairs).find((x) => !s.model.stairs[x]) ??
     Object.keys(preview.elements).find((x) => !s.model.elements[x] && findBeam(preview, x));

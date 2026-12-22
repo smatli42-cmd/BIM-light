@@ -367,7 +367,7 @@ prvků; otvor ve stropě jde se schodištěm. *Delete* schodiště smaže i s je
 ## Přesná poloha: dočasné kóty
 
 Vybrané schodiště v půdorysu ukáže světle modré **dočasné kóty** – světlou vzdálenost obrysu stupňů a podest ke
-stěnám, jinému schodišti, sloupku a nábytku. Zatím se zapínají adresou `?flags=docasne-koty-prvky`.
+stěnám, jinému schodišti, sloupku a nábytku.
 
 - **Klik na číslo**, nová hodnota a **Enter** posune celé schodiště i s otvorem ve stropě, zábradlím a kótami; soused
   stojí. **0** ho přirazí ke stěně, **Esc** nic nezmění.

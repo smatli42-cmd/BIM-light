@@ -306,10 +306,10 @@ Akceptační list:
    nebo sestava.
 7. **Kolečko „trvalá kóta“ není:** trvalá kóta dnes umí jen dílce skříně, k předmětům, stolům jako celku a sestavám ne.
 
-## Dočasné kóty trámu, sloupku a schodiště (2026-12-22, náhled ke schválení)
+## Dočasné kóty trámu, sloupku a schodiště (2026-12-22, schváleno a zapnuto natrvalo 2026-12-22)
 
 Zadání uživatele 2026-12-22: „schvaluji docasne koty plus jejich pridani i k ostatnim prvkum podle tveho navrhu“ –
-první etapa. Přepínač `docasne-koty-prvky`, scéna `?ukazka=docasne-koty-prvky`, formát dat beze změny. Společný výpočet
+první etapa; po náhledu „docasne koty jsou OK“. Scéna `?ukazka=docasne-koty-prvky`, formát dat beze změny. Společný výpočet
 `packages/core/src/temp-dims/`, prvky `element-dims/`, web `interaction/element-temp.ts` a `gap-view.ts`.
 
 Akceptační list:
@@ -326,7 +326,7 @@ Akceptační list:
 7. Kóty jsou vidět při tažení i u náhledu nástrojů Trám (osa, sloupek) a Schodiště.
 8. AI: `element.tempDimensions` a `element.setDistance`, stejný výsledek jako klik na číslo.
 
-### Rozhodl Code (Dočasné kóty trámu, sloupku a schodiště) – k potvrzení
+### Rozhodl Code (Dočasné kóty trámu, sloupku a schodiště) – schváleno uživatelem 2026-12-22
 
 1. **Trám a sloupek se měří od osy** (střed průřezu) k ose rovnoběžného trámu nebo sloupku; ke stěně od osy k líci. Tak se
    kótuje výkres krovu a tak měří Revit nosníky a sloupy. Osy na sebe dát nejde, proto 0 program nepřijme.
