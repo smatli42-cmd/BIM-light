@@ -4,7 +4,7 @@
 import { clipCount, isLegs, legFindings, type LegFinding, type LegRail } from '../cabinet/legs.ts';
 import type { Board, Cabinet } from '../cabinet/types.ts';
 import type { Model } from '../model/types.ts';
-import { assemblyOfMember, orderedMembers } from './members.ts';
+import { assemblyOfMember, membersByAxis } from './members.ts';
 import { lockedPlinthFindings } from './plinth-locked.ts';
 import { plinthGap } from './plinth-gap.ts';
 import { memberBox } from './shared-box.ts';
@@ -14,7 +14,7 @@ import type { FurnitureAssembly, SharedBinding } from './types.ts';
 
 /** Kusy sestavy na podlaze, kterým jde nastavit druh soklu (bez stolů a spotřebičů bez soklu). */
 export const plinthMembers = (m: Model, a: FurnitureAssembly): Cabinet[] =>
-  orderedMembers(m, a).filter((c) => !!c.corpus && c.kind !== 'table' && c.elevation < 1 && !plinthGap(m, c));
+  membersByAxis(m, a).filter((c) => !!c.corpus && c.kind !== 'table' && c.elevation < 1 && !plinthGap(m, c));
 
 /** Kusy pod společným dílem. */
 function covered(m: Model, s: SharedBinding): Cabinet[] {

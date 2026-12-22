@@ -1,7 +1,8 @@
 // Označení po druzích (rozhodnutí uživatele 2026-12-22 „Stejné skříně budou mít stejnou popisku“, Revit Type
 // Mark): stejné samostatné skříně nesou stejné označení, stejné sestavy také. Běží jako poslední krok po
 // příkazu, takže platí pro kopii, schránku, knihovnu, úpravu i AI stejně. Označení se dál ukládá u kusu.
-import { assemblyPickIds, orderedMembers } from '../furniture-assembly/members.ts';
+import { orderedMembers } from '../furniture-assembly/member-order.ts';
+import { assemblyPickIds } from '../furniture-assembly/members.ts';
 import { withMemberMarks } from '../furniture-assembly/follow.ts';
 import { followSharedParts } from '../furniture-assembly/shared-follow.ts';
 import type { Id } from '../ids/index.ts';

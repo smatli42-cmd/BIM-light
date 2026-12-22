@@ -4,7 +4,8 @@
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { ScheduleRow } from '../schedule/types.ts';
-import { allAssemblies, orderedMembers } from './members.ts';
+import { orderedMembers } from './member-order.ts';
+import { allAssemblies } from './members.ts';
 import { sharedParts } from './shared-follow.ts';
 import { sharedRow } from './shared-schedule.ts';
 import type { FurnitureAssembly } from './types.ts';

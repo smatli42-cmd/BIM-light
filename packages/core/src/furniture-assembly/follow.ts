@@ -6,7 +6,7 @@ import { withMarks } from '../furniture/marks.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { allWalls } from '../wall/queries.ts';
-import { memberMarks } from './members.ts';
+import { memberMarks } from './member-order.ts';
 import { followSharedParts } from './shared-follow.ts';
 import type { FurnitureAssembly } from './types.ts';
 

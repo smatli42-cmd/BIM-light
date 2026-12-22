@@ -1,9 +1,7 @@
-// Členové sestavy (A5, Rozhodl Code 12 a A5-2): podřízené označení A10.1, A10.2… zleva doprava po čele prvního
-// člena, spodní řada před horní (pásy výšky po 300 mm: skříňky na zemi, pak paravan na stole, horní skříňky).
-// Označení se ukládá u člena (čtou ho výkres, výpis i popisky) a přepočítá se po každém příkazu (follow.ts).
+// Členové sestavy (A5, Rozhodl Code 12): kusy, jejich výšky a pořadí po ose prvního člena. Pořadí označení
+// (po řadách) je v member-order.ts.
 import { cabinetBox, cabinetFrame, toLocal, toPlan } from '../cabinet/frame.ts';
 import type { Cabinet } from '../cabinet/types.ts';
-import { cabinetTypeKeys } from '../furniture/type-key.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { FurnitureAssembly } from './types.ts';
@@ -26,8 +24,8 @@ export function cabinetHeights(m: Model, c: Cabinet): { z0: number; z1: number }
   return { z0: z, z1: z + k.dz };
 }
 
-/** Členové v pořadí označení (spodní řada dřív, pak zleva doprava po čele prvního člena). */
-export function orderedMembers(m: Model, a: FurnitureAssembly): Cabinet[] {
+/** Členové po ose prvního člena (spodní pás dřív, pak zleva doprava); řady do L a ostrůvek viz member-order.ts. */
+export function membersByAxis(m: Model, a: FurnitureAssembly): Cabinet[] {
   const cabs = assemblyMembers(m, a);
   const first = cabs[0];
   if (!first) return [];
@@ -42,20 +40,6 @@ export function orderedMembers(m: Model, a: FurnitureAssembly): Cabinet[] {
     const [a1, b1] = [keys.get(p.id), keys.get(q.id)];
     return (a1?.row ?? 0) - (b1?.row ?? 0) || (a1?.x ?? 0) - (b1?.x ?? 0);
   });
-}
-
-/** Podřízená označení členů (id → A10.1…); stejné kusy sestavy mají stejné (označení po druzích). */
-export function memberMarks(m: Model, a: FurnitureAssembly): Map<Id, string> {
-  const keys = cabinetTypeKeys(m);
-  const numbers = new Map<string, number>();
-  const out = new Map<Id, string>();
-  for (const c of orderedMembers(m, a)) {
-    const key = keys.get(c.id) ?? c.id;
-    const n = numbers.get(key) ?? numbers.size + 1;
-    numbers.set(key, n);
-    out.set(c.id, `${a.mark}.${n}`);
-  }
-  return out;
 }
 
 /** Sestava, jíž je prvek členem nebo společným dílem (krycí deska, sokl… – A5c). */

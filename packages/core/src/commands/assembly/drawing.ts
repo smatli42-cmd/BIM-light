@@ -10,7 +10,7 @@ import {
   assemblyPlanCrop,
   assemblySilhouette,
 } from '../../furniture-assembly/drawing.ts';
-import { memberMarks, orderedMembers } from '../../furniture-assembly/members.ts';
+import { memberMarks, orderedMembers } from '../../furniture-assembly/member-order.ts';
 import type { AssemblyDrawingRefs, FurnitureAssembly } from '../../furniture-assembly/types.ts';
 import type { Id, IdGenerator } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';

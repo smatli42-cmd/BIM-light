@@ -513,7 +513,7 @@ Vyzkoušej ve scéně [Posuvné dveře skříně](ukazka:posuvne-dvere).
 - **Popsat čísluje za sebou:** kusy bez popisky dostanou při *Popsat nábytek* čísla A01, A02… bez mezer podle
   polohy, ať byly vložené v jakémkoli pořadí nebo z knihovny. Jde se po podlažích odspodu, po místnostech podle
   čísla a v místnosti po řadách: u stěny zleva doprava při pohledu na čela, další stěny po směru hodin od levého
-  horního rohu, volně stojící kusy nakonec. V řezu a pohledu zleva doprava. Sestava má jedno číslo. Kus, který
+  horního rohu, volně stojící kusy nakonec. V řezu a pohledu zleva doprava. Sestava má jedno číslo, její kusy podřízená po řadách (linka do L přes roh). Kus, který
   už popisku na některém výkrese má, si číslo nechá; nový dostane další volné.
 - **Přečíslovat nábytek** (bez výběru, *Popsat najednou*) srovná čísla v celém projektu znovu od A01 a N01,
   i u popsaných kusů – hodí se po smazání nebo přesunu skříní. Ručně zapsaná označení zůstanou, popisky a výpis

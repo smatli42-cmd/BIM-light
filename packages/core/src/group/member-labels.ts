@@ -7,7 +7,7 @@ import { CROSS_RULES } from '../rules/cross-rules.ts';
 import { itemOf } from '../rules/items.ts';
 import { cabinetBox } from '../cabinet/frame.ts';
 import { worktopJunctionMarks } from '../worktop/marks.ts';
-import { orderedMembers } from '../furniture-assembly/members.ts';
+import { orderedMembers } from '../furniture-assembly/member-order.ts';
 
 export interface MemberRow {
   readonly id: Id;

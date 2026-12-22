@@ -3,7 +3,7 @@
 import { cabinetFrame, type CabinetFrame } from '../cabinet/frame.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import type { Model } from '../model/types.ts';
-import { assemblyMembers, cabinetHeights, orderedMembers } from './members.ts';
+import { assemblyMembers, cabinetHeights, membersByAxis } from './members.ts';
 import { assemblyRows, squareTo, type AssemblyRows } from './rows.ts';
 import type { FurnitureAssembly, SharedBinding, SharedRow } from './types.ts';
 
@@ -15,10 +15,11 @@ export function assemblyAxis(m: Model, a: FurnitureAssembly): CabinetFrame | nul
   return first ? cabinetFrame(m, first) : null;
 }
 
-const rowOf = (m: Model, c: Cabinet) => Math.round(cabinetHeights(m, c).z0 / ROW);
+/** Výškový pás kusu (po 300 mm). */
+export const rowOf = (m: Model, c: Cabinet) => Math.round(cabinetHeights(m, c).z0 / ROW);
 
 /** Kusy v pořadí cesty přes řady; rovná sestava zůstane, jak je. Kusy natočené mimo 90° jsou na konci. */
-function alongPath(m: Model, a: FurnitureAssembly, cabs: Cabinet[]): Cabinet[] {
+export function alongPath(m: Model, a: FurnitureAssembly, cabs: Cabinet[]): Cabinet[] {
   const axis = assemblyAxis(m, a);
   const r = axis && assemblyRows(m, axis, cabs);
   if (!axis || !r || r.rows.length < 2) return cabs;
@@ -28,7 +29,7 @@ function alongPath(m: Model, a: FurnitureAssembly, cabs: Cabinet[]): Cabinet[] {
 
 /** Kusy řady v pořadí zleva doprava (u víc řad po cestě přes rohy). */
 export function rowMembers(m: Model, a: FurnitureAssembly, row: SharedRow): Cabinet[] {
-  const all = orderedMembers(m, a);
+  const all = membersByAxis(m, a);
   if (row === 'all' || !all.length) return alongPath(m, a, all);
   const rows = all.map((c) => rowOf(m, c));
   const pick = row === 'lower' ? Math.min(...rows) : Math.max(...rows);

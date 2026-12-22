@@ -1,7 +1,8 @@
 // Dotaz na sestavy nábytku (A5): členové v pořadí označení, společné díly a obálka – AI vidí totéž co info
 // box a výpis (základ 15). Výběr sestavy pro selection.move / transform / copy = memberIds + sharedPartIds.
 import { S } from '../commands/schema.ts';
-import { allAssemblies, orderedMembers } from '../furniture-assembly/members.ts';
+import { orderedMembers } from '../furniture-assembly/member-order.ts';
+import { allAssemblies } from '../furniture-assembly/members.ts';
 import { sharedParts } from '../furniture-assembly/shared-follow.ts';
 import { rangeMembers, rowsOf } from '../furniture-assembly/shared-range.ts';
 import { axisOf } from '../furniture-assembly/shared-ends.ts';

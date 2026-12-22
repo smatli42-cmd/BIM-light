@@ -8,7 +8,7 @@ import type { Cabinet } from '../cabinet/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { orderedMembers } from './members.ts';
+import { membersByAxis } from './members.ts';
 import { memberBox } from './shared-box.ts';
 import { across, quarterTurn } from './row-sides.ts';
 import {
@@ -52,7 +52,7 @@ export function assemblySpans(m: Model, a: FurnitureAssembly): { members: AxisSp
   const axis = assemblyAxis(m, a);
   if (!axis) return { members: [], shared: [] };
   return {
-    members: orderedMembers(m, a).map((c) => span(m, axis, c)),
+    members: membersByAxis(m, a).map((c) => span(m, axis, c)),
     shared: sharedParts(m, a.id).map((c) => span(m, axis, c)),
   };
 }
@@ -116,7 +116,7 @@ function edges(m: Model, p: SharedPlace, end: SharedEnd, f: EndFrame): Edge[] {
 
 /** Kusy sestavy stejně natočené jako řada, na které konec leží (rovná sestava = všechny). */
 const peers = (m: Model, p: SharedPlace, e: EndFrame): Cabinet[] =>
-  orderedMembers(m, p.a).filter((c) => {
+  membersByAxis(m, p.a).filter((c) => {
     const t = quarterTurn(p.axis, cabinetFrame(m, c));
     return e.rows.rows.length === 1 || t === e.row.turn;
   });

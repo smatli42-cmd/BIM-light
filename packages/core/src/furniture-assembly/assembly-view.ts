@@ -14,7 +14,7 @@ import { cabinetLegs } from '../cabinet/leg-clear.ts';
 import type { BoardRole, Cabinet } from '../cabinet/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { orderedMembers } from './members.ts';
+import { membersByAxis } from './members.ts';
 import { sharedParts } from './shared-follow.ts';
 import { assemblyAxis } from './shared-range.ts';
 import type { FurnitureAssembly } from './types.ts';
@@ -124,7 +124,7 @@ function computeView(m: Model, a: FurnitureAssembly): AssemblyView {
   const axis = assemblyAxis(m, a);
   if (!axis) return { pieces: [], box: null };
   const pieces = [
-    ...orderedMembers(m, a).map((c) => piece(m, axis, c, false)),
+    ...membersByAxis(m, a).map((c) => piece(m, axis, c, false)),
     ...sharedParts(m, a.id).map((c) => piece(m, axis, c, true)),
   ].filter((p): p is AssemblyPiece => !!p);
   return { pieces, box: boxUnion(pieces.map((p) => p.box)) };

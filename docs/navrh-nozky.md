@@ -1,8 +1,8 @@
 # Návrh: kuchyňské skříňky na nožkách a pravidla soklu
 
 Stav: návrh schválen 2026-12-21; **etapa 1 schválena uživatelem 2026-12-22** a sloučena do main (ukázka
-`?ukazka=nozky`), **etapa 2** (řady do L a U, volný konec, ostrůvek) **hotová na náhledu** `nahledy/nozky-2`
-(2026-12-22, ukázka `?ukazka=nozky-2`, kap. 6). Podnět: dotaz uživatele 21. 12., zda jdou
+`?ukazka=nozky`), **etapa 2** (řady do L a U, volný konec, ostrůvek, společný
+sokl a boky na podlaze) **schválena uživatelem 2026-12-22** a sloučena do main (ukázka `?ukazka=nozky-2`, kap. 6). Podnět: dotaz uživatele 21. 12., zda jdou
 kuchyňské skříňky dělat na nožkách. Souvisí: oprava výchozího odsazení společného soklu (běží souběžně
 v jiné session – sokl přes celou délku byl posunutý dozadu); tento návrh na ni jen odkazuje.
 
@@ -252,7 +252,7 @@ Při sloučení s označením po druzích a knihovnou (2026-12-22, SCHEMA_VERSIO
 17. Kopie z knihovny se změnou nožek nebo lišty stane upravenou. Pokos společné lišty v rohu s jinou linkou a
     vratka u zdi vznikají z okolí, sestavu z knihovny jako upravenou neoznačí.
 
-Při stavbě etapy 2 (2026-12-22):
+Při stavbě etapy 2 (schváleno 2026-12-22):
 
 18. Řada = kusy se stejným natočením (po 90° proti prvnímu kusu) a líci do 300 mm od sebe; roh = konec řady do
     200 mm od líce kolmé řady. Řady se nikam neukládají, vždy se spočítají. Kus natočený jinak než po 90° do
@@ -277,7 +277,7 @@ Při stavbě etapy 2 (2026-12-22):
     v ostrůvku mají stejné označení. Ruční odsazení nožek ji odliší. Změna okolí (stěna u konce) neoznačí sestavu
     z knihovny jako upravenou.
 
-Boky na podlaze a společný sokl (připomínka k náhledu, 2026-12-22):
+Boky na podlaze a společný sokl (připomínka k náhledu, schváleno 2026-12-22):
 
 28. Volba se jmenuje **Přes celou délku / Mezi krajní boky** (`ends: full | between`) a ukáže se, jen když některý
     krajní bok jde k podlaze. Je i v info boxu společného soklu.
@@ -294,6 +294,13 @@ Boky na podlaze a společný sokl (připomínka k náhledu, 2026-12-22):
     předsazeného soklu, ostrůvek), má bok zkrácený, vyrobí se jinak a má jiné označení – mění bod 27 pro zapuštěný a
     předsazený sokl, na nožkách platí dál. Otisk knihovny výřezy ani zkrácení nepočítá.
 34. Lišta delší než deska se nedělí, jen se hlásí nutný spoj – jako dosud.
+
+Při sloučení s čísly nábytku za sebou (2026-12-22, SCHEMA_VERSION 144):
+
+35. Podřízená čísla (A05.1, A05.2…) jdou po stejné cestě jako sokl (body 18 a 19): spodní skříňky řadu za řadou
+    přes rohy, ostrůvek řadu po řadě, pak stejně horní. Na pořadí vložení kusů nezáleží; výpis i dotaz mají stejné
+    pořadí. Dřív šlo číslování podle osy prvního kusu a v rameni a ostrůvku přeskakovalo.
+36. Místo sestavy v číslování projektu určují její kusy, ne společný sokl nebo krycí deska.
 
 ## Odpověď uživatele (2026-12-21)
 

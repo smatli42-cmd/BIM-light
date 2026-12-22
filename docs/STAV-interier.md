@@ -219,7 +219,8 @@ Akceptační list:
    Nové kusy dostanou další volná čísla v pořadí polohy; nepopsaný kus mimo oblast ustoupí.
 4. *Přečíslovat nábytek* vedle Popsat (`furniture.renumberMarks`): vše v pořadí z bodu 2 včetně sestav, ručně
    zapsaná označení nechá, popisky se přepíšou, jeden krok Zpět.
-5. Sestava má jedno číslo a její kusy podřízená (A05.1, A05.2). Volné předměty stejně ve své řadě N.
+5. Sestava má jedno číslo a její kusy podřízená (A05.1, A05.2), v lince do L a ostrůvku po řadách
+   (`navrh-nozky.md` Rozhodl Code 35 a 36, sokl a ostrůvek schváleno 2026-12-22). Volné předměty stejně ve své řadě N.
 6. Výpis nábytku a popisky ukazují totéž; do knihovny se čísla projektu neukládají a z knihovny se nepřebírají.
 7. AI dělá totéž stejnými příkazy.
 

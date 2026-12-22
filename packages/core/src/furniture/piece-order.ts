@@ -152,14 +152,20 @@ function inPlace(m: Model, fs: readonly FurnitureFacts[], outline: readonly Vec2
 export function orderedInPlan(m: Model, ids: readonly Id[]): Id[] {
   const want = new Set(ids);
   const places = new Map<string, FurnitureFacts[]>();
+  // Společný díl (sokl, krycí deska) jde s kusy své sestavy: obálka soklu linky do L by spojila cizí řady.
+  const shared: Id[] = [];
   for (const f of allFurnitureFacts(m)) {
     if (!want.has(f.id)) continue;
+    if (m.cabinets[f.id]?.shared) {
+      shared.push(f.id);
+      continue;
+    }
     const key = `${f.storeyId}|${f.roomId ?? ''}`;
     places.set(key, [...(places.get(key) ?? []), f]);
   }
   const level = (f: FurnitureFacts) => m.storeys[f.storeyId]?.elevation ?? 0;
   const number = (f: FurnitureFacts) => (f.roomId ? (m.rooms[f.roomId]?.number ?? '') : '');
-  return [...places.values()]
+  const pieces = [...places.values()]
     .sort((p, q) => {
       const [a, b] = [p[0] as FurnitureFacts, q[0] as FurnitureFacts];
       if (a.storeyId !== b.storeyId) return level(a) - level(b) || (a.storeyId < b.storeyId ? -1 : 1);
@@ -171,6 +177,7 @@ export function orderedInPlan(m: Model, ids: readonly Id[]): Id[] {
       const f = fs[0] as FurnitureFacts;
       return inPlace(m, fs, f.roomId ? allRoomGeometry(m, f.storeyId).get(f.roomId)?.outline : undefined);
     });
+  return [...pieces, ...shared];
 }
 
 /** Kusy `ids` v řezu / pohledu zleva doprava (nad sebou: spodní dřív). */
