@@ -9,7 +9,7 @@ import type { Solid } from './solids.ts';
 const NORMALS = new WeakMap<readonly number[], readonly number[]>();
 
 /** Tělesa ze sítí jedné barvy: trojúhelníky a hrany v mm; null = žádné těleso ze sítě. */
-export function meshPart(xs: readonly ItemSolid[]): { mesh: number[]; edges: number[] } | null {
+export function meshPart(xs: readonly ItemSolid[]): { mesh: number[]; edges: number[]; round: true } | null {
   const mesh: number[] = [];
   const normals: number[] = [];
   const edges: number[] = [];
@@ -22,7 +22,7 @@ export function meshPart(xs: readonly ItemSolid[]): { mesh: number[]; edges: num
   }
   if (!mesh.length) return null;
   NORMALS.set(mesh, normals);
-  return { mesh, edges };
+  return { mesh, edges, round: true };
 }
 
 /** Doplní hotové normály; false = pole trojúhelníků je nemá (jiné těleso nebo ořez). */

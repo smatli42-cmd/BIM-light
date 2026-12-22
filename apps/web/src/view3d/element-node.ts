@@ -6,6 +6,7 @@ import { boxed, elementEdges, maskSegments, type Boxed } from './element-edges.t
 import { sameMesh, sameSolid } from './item-mesh.ts';
 import { meshGeometry, MM, slabGeometry, type Materials } from './mesh.ts';
 import { sameData, sameList } from './same-data.ts';
+import { contourGeometry } from './silhouette-lines.ts';
 import { sketchSegments } from './sketch.ts';
 import type { Slab } from './slice.ts';
 import type { Solid } from './solids.ts';
@@ -57,6 +58,9 @@ export class ElementNode {
   readonly group = new Group();
   private parts: Part[] = [];
   private lines: LineSegments | null = null;
+  /** Silueta oblých těles; mění se jen s jejich sítí, ne s pohledem. */
+  private contour: LineSegments | null = null;
+  private round: readonly (readonly number[])[] = [];
   private edgeKey: readonly unknown[] = [];
   private edgeData: readonly number[] = [];
   private edgeSketch = false;
@@ -86,8 +90,9 @@ export class ElementNode {
     return this.parts.map((p) => p.mesh);
   }
 
-  get edges(): LineSegments | null {
-    return this.lines;
+  /** Čáry prvku: obrysové hrany a silueta oblých těles. */
+  get edges(): readonly LineSegments[] {
+    return [this.lines, this.contour].filter((x) => x !== null);
   }
 
   private setParts(mats: Materials) {
@@ -118,7 +123,7 @@ export class ElementNode {
     for (const p of free) p.mesh.geometry.dispose();
     this.group.clear();
     for (const p of this.parts) this.group.add(p.mesh);
-    if (this.lines) this.group.add(this.lines);
+    for (const l of this.edges) this.group.add(l);
   }
 
   /** Vlastní materiály a stíny podle vzhledu scény; na síť je dá až `highlight`. */
@@ -144,6 +149,7 @@ export class ElementNode {
 
   /** Obrysové hrany: přepočtou se, jen když se liší prvek, jeho okolí nebo režim Skica. */
   setEdges(all: Iterable<ElementNode>, mats: Materials) {
+    this.setContour(mats);
     const sketch = mats.look.mode === 'sketch';
     const near = this.touching(all);
     const own = this.solids.flatMap((s) => (s.edges ? [s.edges] : []));
@@ -173,6 +179,20 @@ export class ElementNode {
     this.group.add(this.lines);
   }
 
+  /** Silueta oblých těles; stejná síť si nechá geometrii a jen přepne materiál. */
+  private setContour(mats: Materials) {
+    const round = this.solids.flatMap((s) => (s.round && s.mesh?.length ? [s.mesh] : []));
+    if (!sameList(this.round, round)) {
+      this.contour?.geometry.dispose();
+      this.contour?.removeFromParent();
+      this.contour = round.length ? new LineSegments(contourGeometry(round, MM)) : null;
+      // Klik vybírá plochou; neviditelné hrany by paprsek jen zdržely.
+      if (this.contour) this.group.add(Object.assign(this.contour, { raycast: () => {} }));
+    }
+    this.round = round;
+    if (this.contour) this.contour.material = mats.contour(this.group.userData.color as string);
+  }
+
   /** Zvýraznění výběru: plochy dostanou materiál výběru, jinak svůj. */
   highlight(selected: Material | null) {
     for (const { mesh } of this.parts) mesh.material = selected ?? (mesh.userData.base as Material);
@@ -180,6 +200,6 @@ export class ElementNode {
 
   dispose() {
     for (const p of this.parts) p.mesh.geometry.dispose();
-    this.lines?.geometry.dispose();
+    for (const l of this.edges) l.geometry.dispose();
   }
 }

@@ -88,6 +88,19 @@ Náhled dalších etap (od T2): `nahledy/tvary3d`, ukázky `?ukazka=koupelna` a 
 
 Přepočet jednoho kusu po změně míry trvá asi 30 ms, stejné míry se berou z paměti.
 
+## S – silueta oblých těles ve 3D (testy `view3d/silhouette-lines.test.ts`, `e2e/koupelna-3d.spec.ts`)
+
+1. Obrys koule je uzavřená kružnice kolmá na pohled, v axonometrii i perspektivě.
+2. Každý oblý díl koupelny má z každého směru uzavřený obrys.
+3. Silueta má barvu obrysových hran ve všech režimech; otáčení, vzhled ani výběr ji nepočítají znovu.
+4. Přírůstková scéna vymění siluetu jen změněnému kusu a výsledek je jako od nuly.
+5. Těleso oříznuté kvádrem siluetu má; klik vybírá dál plochou.
+6. V programu: Skryté hrany ukážou obrys WC v perspektivě, axonometrii i po otočení.
+
+Hrany sítě jsou na grafické kartě jednou i s normálami sousedních ploch, siluetu vybírá shader. Snímek při otáčení
+(medián, Skryté hrany): koupelna 3,6 → 3,8 ms, ukázkový dům 6,0 → 6,0 ms; bez grafické karty (softwarové vykreslení)
+koupelna 19 → 28 ms. Příprava hran celé koupelny trvá 23 ms, jen při načtení nebo změně tvaru.
+
 ## Rozhodl Code
 
 - **Zařizovací předměty (T5)** jsou šablony v jazyku šablon, ale půdorys mají vlastní značku (české výkresy), ne průmět
@@ -98,7 +111,9 @@ Přepočet jednoho kusu po změně míry trvá asi 30 ms, stejné míry se berou
 - **Materiály (T5):** knihovna má Sanitární keramiku, Sanitární plast bílý a Chrom lesklý, v řezu bez šrafy; starší typ
   bez materiálu má ve 3D stejné barvy.
 - **Osa odpadu (T5)** se nekreslí u předmětu, který je v pohledu celý schovaný (fasáda domu); řezaná zeď ji neořízne.
-- **Slabina:** 3D režim Skryté hrany nekreslí siluetu hladkých povrchů (WC je v něm skoro neviditelné), řez a pohled ano.
+- **Silueta ve 3D (S)** je ve všech režimech, protože všechny kreslí i ostatní hrany; má jejich barvu a sílu. Čárový režim
+  ukáže i zadní obrys (jako u ostatních hran), Skica siluetu nepřetahuje – krátké dílky by se třepily.
+- **Silueta (S)** se týká těles ze sítě (rotace, trubka, přechod); válec (`cylinder`) a oblé stěny ji zatím nemají.
 - **Řez WC (T5)** kreslí mísu jako plnou keramiku bez vnitřního sifonu.
 
 - **Prohlubeň (T4)** patří k přechodu (`loft.hollow`) a začíná vždy v rovině jeho posledního obrysu; nejmenší tloušťka

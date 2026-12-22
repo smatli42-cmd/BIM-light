@@ -159,8 +159,8 @@ stolek s nohami z trubky a průchodka a vanička v pracovní desce.
 **Oblé tvary:** **rotace profilu** otočí obrys kolem osy jako hrnčířský kruh – umyvadlo, sifon, nožička. Profil se
 zadává jako poloměr a výška, smí mít oblouky (zaoblený okraj) nebo být z knihovny profilů; měřítko v jednom směru
 udělá z kruhu ovál a úhel menší než 360° jen část s rovnými čely. **Trubka po dráze** vede kruhový průřez body
-s poloměrem ohybu; s tloušťkou stěny je dutá a v řezu je vidět stěna. Ve 3D jsou oblé plochy hladké, v pohledu se
-kreslí jen obrys a ostré nebo vyznačené hrany (vnitřní okraj mísy), v řezu skutečný tvar stěny. Díl výřez oblé
+s poloměrem ohybu; s tloušťkou stěny je dutá a v řezu je vidět stěna. Ve 3D jsou oblé plochy hladké a
+mají obrys podle směru pohledu (i v režimu Skryté hrany), v pohledu se kreslí jen obrys a ostré nebo vyznačené hrany (vnitřní okraj mísy), v řezu skutečný tvar stěny. Díl výřez oblé
 tvary neumí – otvor zadej válcem nebo obrysem. Vyzkoušej ve scéně [3D tvary předmětů](ukazka:tvary3d): kulaté
 a oválné umyvadlo na desce, trubkový sifon a tvary zblízka.
 

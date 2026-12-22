@@ -99,7 +99,7 @@ export class GpuScene {
   /** Pořadí kreslení podle obsahu (ne podle vzniku) a úklid nepoužitých materiálů. */
   private order(all: readonly ElementNode[]) {
     const faces = all.flatMap((n) => n.faces);
-    const lines = all.flatMap((n) => (n.edges ? [n.edges] : []));
+    const lines = all.flatMap((n) => n.edges);
     const placed = [...this.sheetLayer.objects, ...this.jointLayer.objects];
     const objects: (Object3D & { material: Material | Material[] })[] = [...faces, ...lines, ...placed];
     numberFrom(this.base.object, objects);
@@ -111,7 +111,7 @@ export class GpuScene {
 
   /** Počty objektů grafické karty, které scéna drží (hlídání úniků). */
   get counts() {
-    const edges = [...this.nodes.values()].filter((n) => n.edges).length;
+    const edges = [...this.nodes.values()].reduce((n, x) => n + x.edges.length, 0);
     const faces = [...this.nodes.values()].reduce((n, x) => n + x.faces.length, 0);
     const placed = this.sheetLayer.objects.length + this.jointLayer.objects.length;
     return { geometries: faces + edges + placed, materials: this.mats.size };

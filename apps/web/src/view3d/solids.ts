@@ -39,6 +39,8 @@ export interface Solid {
   readonly mesh?: readonly number[];
   /** Hrany obecného tělesa jako úsečky [x, y, z, x, y, z, …] v mm. */
   readonly edges?: readonly number[];
+  /** Oblé těleso ze sítě: kreslí se i jeho silueta podle směru pohledu (silhouette-lines.ts). */
+  readonly round?: true;
   /** Skryje hrany prvku v bodech, kde vrací true (kouty otvoru s obloukem vyplněné výplní). */
   readonly edgeMask?: (q: readonly [number, number, number]) => boolean;
 }

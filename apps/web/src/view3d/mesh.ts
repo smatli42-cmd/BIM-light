@@ -19,6 +19,7 @@ import { mixColor, type RenderMode3d } from '@bim-light/core';
 import type { MultiPolygon, Ring } from 'polygon-clipping';
 import { addReadyNormals } from './item-mesh.ts';
 import { hasCurve, smoothNormals } from './normals.ts';
+import { asContour } from './silhouette-lines.ts';
 import type { Slab } from './slice.ts';
 
 export const MM = 0.001;
@@ -114,6 +115,18 @@ export class Materials {
     if (!m) {
       m = new LineBasicMaterial({ color: c, clippingPlanes: [...this.look.clip] });
       this.lines.set(c, m);
+    }
+    return m;
+  }
+
+  /** Silueta oblého tělesa: stejná čára jako obrysové hrany, viditelná jen na obrysu z pohledu kamery. */
+  contour(color: string): LineBasicMaterial {
+    const c = this.lineColor(color);
+    const key = `contour|${c}`;
+    let m = this.lines.get(key);
+    if (!m) {
+      m = asContour(new LineBasicMaterial({ color: c, clippingPlanes: [...this.look.clip] }));
+      this.lines.set(key, m);
     }
     return m;
   }
