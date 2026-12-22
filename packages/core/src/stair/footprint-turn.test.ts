@@ -91,6 +91,50 @@ describe(`${N}: lomy stopy`, () => {
     expect(skel(w).flights[0]!.narrowest!).toBeGreaterThanOrEqual(130);
   });
 
+  // Rameno s jedinou výškou bez stupnice: okraje nulové délky na hraně podesty (rohová podesta 1000 × 1000).
+  const riser = (left: Vec2, right: Vec2): StairZone => ({
+    kind: 'flight',
+    left: [left, left],
+    right: [right, right],
+    risers: 1,
+  });
+  const corner: StairZone = {
+    kind: 'landing',
+    outline: [vec(2500, -500), vec(3500, -500), vec(3500, 500), vec(2500, 500)],
+    level: null,
+  };
+
+  it('fronta K1c-2: zóna s jedinou výškou má směr kolmo k hraně – lom do L i rovná mezipodesta se poznají', () => {
+    const before = draw(L)[0] as StairZone;
+    const up = [before, corner, riser(vec(2500, 500), vec(3500, 500))];
+    expect(stairTurns(up).map((t) => [t.kind, t.straight])).toEqual([['landing', false]]);
+    const ahead = [before, corner, riser(vec(3500, 500), vec(3500, -500))];
+    expect(stairTurns(ahead).map((t) => [t.kind, t.straight])).toEqual([['landing', true]]);
+    expect(setTurnKind(ahead, 1, 'winders')).toMatch(/rovném lomu/);
+    // Zabíhavé: okraje přes roh podesty, konec na hraně jediné výšky.
+    const [w] = ok(setTurnKind(up, 1, 'winders')) as (StairZone & { kind: 'flight' })[];
+    expect(w!.right).toEqual([vec(0, -500), vec(3500, -500), vec(3500, 500)]);
+  });
+
+  it('fronta K1c-2: jediná výška na nástupu před podestou – lom se pozná stejně', () => {
+    const first = riser(vec(2500, 500), vec(2500, -500));
+    const zones = [first, corner, draw(L)[2] as StairZone];
+    expect(stairTurns(zones).map((t) => [t.kind, t.straight])).toEqual([['landing', false]]);
+    const [w] = ok(setTurnKind(zones, 1, 'winders')) as (StairZone & { kind: 'flight' })[];
+    expect(w!.right.slice(0, 2)).toEqual([vec(2500, -500), vec(3500, -500)]);
+  });
+
+  it('fronta K1c-2: vedle ramene po oblouku se podesta na zabíhavé stupně nepřepne (oblouk by se ztratil)', () => {
+    const arc = {
+      kind: 'flight',
+      left: [vec(2500, 500), vec(2500, 500)],
+      right: [vec(3500, 500), vec(3500, 500)],
+      risers: null,
+      arc: { center: vec(1900, 500), sweep: 90 },
+    } as StairZone;
+    expect(setTurnKind([draw(L)[0] as StairZone, corner, arc], 1, 'winders')).toMatch(/po oblouku/);
+  });
+
   it(`${N}: rovná mezipodesta zabíhavé stupně nedostane, neexistující lom se odmítne`, () => {
     const zones = draw([vec(0, 0), vec(2500, 0), vec(5000, 0)]);
     expect(setTurnKind(zones, 1, 'winders')).toMatch(/rovném lomu/);

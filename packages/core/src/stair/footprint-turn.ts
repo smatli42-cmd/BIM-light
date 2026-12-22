@@ -5,7 +5,14 @@
 // vnitřní přes zrcadlo). Na podestu: zóna se rozdělí kolmicemi k výstupní čáře na začátku a na konci ohybu,
 // podesta je plocha mezi nimi. Čistá geometrie – výsledek jde do `stair.setFootprint`.
 import { add, cross, dist, dot, mid, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
-import { isArcFlight, zoneSide, type StairFlightZone, type StairZone } from './footprint.ts';
+import {
+  flightDir,
+  isArcFlight,
+  isRiserOnly,
+  zoneSide,
+  type StairFlightZone,
+  type StairZone,
+} from './footprint.ts';
 import { edgeHit, polyLength, subPolyline } from './polyline.ts';
 import { landingOutline } from './footprint-grips.ts';
 import { walkAt, type WalkTurn } from './walk.ts';
@@ -29,9 +36,13 @@ export interface StairTurn {
 const dirIn = (p: readonly Vec2[], end: boolean) =>
   end ? norm(sub(p[p.length - 1] as Vec2, p[p.length - 2] as Vec2)) : norm(sub(p[1] as Vec2, p[0] as Vec2));
 
+/** Směr výstupu na začátku / konci zóny; zóna s jedinou výškou bez stupnice má směr kolmo k hraně. */
+const zoneDir = (z: StairFlightZone, end: boolean): Vec2 =>
+  isRiserOnly(z) ? flightDir(z) : dirIn(zoneSide(z, 'left'), end);
+
 /** Ohyby výstupní čáry zabíhavé zóny (U = jeden lom). */
 function bends(z: StairFlightZone): { from: number; to: number }[] {
-  if (isArcFlight(z)) return []; // rameno po oblouku nemá lom (K4)
+  if (isArcFlight(z) || isRiserOnly(z)) return []; // rameno po oblouku nemá lom (K4), samotná výška taky ne
   const w = walkFromEdges(z.left, z.right);
   if (typeof w === 'string') return [];
   const width = dist(z.left[0] as Vec2, z.right[0] as Vec2);
@@ -56,7 +67,7 @@ export function stairTurns(zones: readonly StairZone[]): StairTurn[] {
         turn: 0,
         kind: 'landing',
         zones: Array.from({ length: i - lastFlight + 1 }, (_, k) => lastFlight + k),
-        straight: dot(dirIn(zoneSide(prev, 'left'), true), dirIn(zoneSide(z, 'left'), false)) > 0.999,
+        straight: dot(zoneDir(prev, true), zoneDir(z, false)) > 0.999,
       });
     for (const b of bends(z)) out.push({ turn: 0, kind: 'winders', zones: [i], straight: false, ...b });
     lastFlight = i;
@@ -85,7 +96,9 @@ function clean(p: readonly Vec2[]): Vec2[] {
 function toWinders(zones: readonly StairZone[], t: StairTurn): StairZone[] | string {
   const [ia, ib] = [t.zones[0] as number, t.zones[t.zones.length - 1] as number];
   const [A, B] = [zones[ia], zones[ib]] as [StairFlightZone, StairFlightZone];
-  const [dA, dB] = [dirIn(A.left, true), dirIn(B.left, false)];
+  if (isArcFlight(A) || isArcFlight(B))
+    return `Lom ${t.turn}: vedle ramene po oblouku zabíhavé stupně nejdou – jen podesta`;
+  const [dA, dB] = [zoneDir(A, true), zoneDir(B, false)];
   const th = Math.atan2(cross(dA, dB), dot(dA, dB));
   if (Math.abs(th) < 1e-3) return `Lom ${t.turn}: v rovném lomu zabíhavé stupně nejsou – jen podesta`;
   const mA = mid(A.left[A.left.length - 1] as Vec2, A.right[A.right.length - 1] as Vec2);
