@@ -1,16 +1,16 @@
 // Testovací scéna „zařizovací předměty“ (docs/navrh-znacky-2d.md kap. 13, etapa Z3): koupelna s umyvadlem,
-// WC a vanou, řez přes umyvadlo a WC s čerchovanou osou odpadu, vlastní značka typu WC. Vymyšlené rozměry.
+// WC a vanou, řez přes umyvadlo a WC, vlastní značka typu WC. Vymyšlené rozměry.
 import { vec } from '../geometry/index.ts';
 import type { Sample } from './types.ts';
 
 export const SANITARY_SCENE: Sample = {
   key: 'zarizovaci-predmety',
-  title: 'Zařizovací předměty – umyvadlo, WC a vana, osa odpadu v řezu, značka typu v Editoru 2D',
+  title: 'Zařizovací předměty – umyvadlo, WC a vana, řez, značka typu v Editoru 2D',
   kind: 'scena',
   date: '2026-12-21',
   description:
-    'Koupelna 3000 × 2400 s umyvadlem, WC a vanou. Zkus: Řez přes umyvadlo a WC kreslí čerchovanou osu ' +
-    'odpadu ve výšce z parametru Odpad (změň ho v info boxu – osa se posune); nástroj Předmět má šablony ' +
+    'Koupelna 3000 × 2400 s umyvadlem, WC a vanou. Zkus: změň v info boxu parametr Odpad – v ' +
+    'řezu přes umyvadlo a WC se posune přípojka (osu odpadu zapneš v nastavení zobrazení); nástroj Předmět má šablony ' +
     've skupinách Nábytek / Zařizovací předměty / Doplňky a spotřebiče; klikni na WC › Upravit v Editoru 2D ' +
     '(typ WC má vlastní značku, Obnovit generovanou ji vrátí); Výkazy › Zařizovací předměty.',
   build(c) {

@@ -100,7 +100,7 @@ function partView(
     dashed: false,
   }));
   const at = (p: Vec2) => Math.max(0, depthNear(ray, p, depth));
-  return { depth, shapes, at, ...(marks.length && { marks }) };
+  return { depth, shapes, at, solid: true, ...(marks.length && { marks }) };
 }
 
 const VIEWS = new WeakMap<TriMesh, Map<string, readonly PartView[]>>();

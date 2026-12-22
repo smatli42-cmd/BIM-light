@@ -117,8 +117,9 @@ Ukázky: `?ukazka=koupelna`, `?ukazka=zarizovaci-predmety`.
 - **WC:** vypnutý **Poklop zavřený** poklop zvedne; závěsné má navíc Tlačítko splachování na stěně.
 - **Vana** je skořepina s vanovým panelem, výpust je u nohou (Zrcadlit ji přehodí na druhou stranu).
 
-- Parametr **Odpad** = výška osy odpadu nad podlahou. V řezu a pohledu se kreslí jako čerchovaná **osa odpadu**
-  přes šířku předmětu; změna parametru osu posune. V půdorysu osa není.
+- Parametr **Odpad** = výška osy odpadu nad podlahou; je ve výkazu a posune sifon nebo přípojku. Do výkresu
+  se nekreslí. Čerchovanou osu v řezu a pohledu zapneš v [Nastavení zobrazení](napoveda:nastaveni-zobrazeni) ›
+  Nábytek › **Předmět – osa odpadu**.
 - Výkaz **Zařizovací předměty** vypíše typy, počty a výšku odpadu.
 - Šablony v nástroji Předmět jsou ve skupinách **Nábytek / Zařizovací předměty / Doplňky a spotřebiče /
   Vlastní**.

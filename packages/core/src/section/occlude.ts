@@ -17,6 +17,8 @@ export interface Occluder {
   readonly front?: FrontDepth;
   /** Hloubka v bodě výkresu (šikmá rovina střechy, trám); přednost před `front`. */
   readonly at?: PointDepth;
+  /** Těleso ze sítě: zakryje i hranu jiného dílu téhož prvku, která leží přesně na jeho obrysu. */
+  readonly solid?: boolean;
 }
 
 /** Kreslený prvek: id, nejbližší hloubka a případně hloubka předního líce po šířce nebo v bodě. */
@@ -47,6 +49,7 @@ export function occluder(
   rings: readonly (readonly Vec2[])[],
   front?: FrontDepth,
   at?: PointDepth,
+  solid?: boolean,
 ): Occluder {
   const pts = rings.flat();
   const xs = pts.map((p) => p.x);
@@ -58,6 +61,7 @@ export function occluder(
     box: { min: { x: Math.min(...xs), y: Math.min(...ys) }, max: { x: Math.max(...xs), y: Math.max(...ys) } },
     ...(front ? { front } : {}),
     ...(at ? { at } : {}),
+    ...(solid ? { solid } : {}),
   };
 }
 
@@ -69,14 +73,14 @@ function nearEdge(p: Vec2, a: Vec2, b: Vec2): boolean {
   return Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t) < EDGE;
 }
 
-/** Je bod uvnitř plochy (ne na její hraně)? */
-export function inside(o: Occluder, p: Vec2): boolean {
+/** Je bod uvnitř plochy (na její hraně = `edge`)? */
+export function inside(o: Occluder, p: Vec2, edge = false): boolean {
   let odd = false;
   for (const r of o.rings)
     for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
       const a = r[i] as Vec2;
       const b = r[j] as Vec2;
-      if (nearEdge(p, a, b)) return false;
+      if (nearEdge(p, a, b)) return edge;
       if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) odd = !odd;
     }
   return odd;
@@ -125,7 +129,8 @@ export function visibleParts(a: Vec2, b: Vec2, e: Drawn, occluders: readonly Occ
     const t1 = ts[i + 1] as number;
     if (t1 - t0 < 1e-9) continue;
     const m = at((t0 + t1) / 2);
-    const hidden = near.some((o) => inside(o, m) && covers(o, e, m));
+    // Díly jednoho předmětu: hranu na obrysu bližšího dílu kreslí ten bližší (noha za pláštěm vany).
+    const hidden = near.some((o) => inside(o, m, o.solid && o.elementId === e.elementId) && covers(o, e, m));
     if (!hidden && open === null) open = t0;
     if (hidden && open !== null) {
       out.push([at(open), at(t0)]);

@@ -133,9 +133,36 @@ function thinned(rings: readonly LoftRing[], t: number): LoftRing[] {
   return rings.filter((_, k) => keep.has(k));
 }
 
-/** Záda dutiny vysunutá před rovinu zad předmětu. */
-function openBack(ring: readonly Vec2[], back: number): Vec2[] {
-  return ring.map((p, i) => (-normal(ring, i).y > BACK ? { x: p.x, y: back } : p));
+const rearOf = (ring: readonly Vec2[]) => Math.min(...ring.map((p) => p.y));
+
+/**
+ * Leží bod prstence v zádech? Roh rovných zad má normálu na půl cesty ke straně – rozhodne poloha: `flat` je líc
+ * rovných zad dutiny (jediný bod odsazení může v rohu o kousek přejet, měřit od něj nejde).
+ */
+const backFlags = (ring: readonly Vec2[], flat: number): boolean[] =>
+  ring.map((p, i) => p.y < Math.max(flat, rearOf(ring)) + 0.1 || -normal(ring, i).y > BACK);
+
+/**
+ * Záda dutiny vysunutá před rovinu zad předmětu. Vysunou se ve všech výškách tytéž sloupce bodů (jinak by se otvor
+ * mezi výškami zkosil); ostatní body zad se stáhnou do rohu, aby otvor sahal od boku k boku.
+ */
+function openBacks(rings: readonly (readonly Vec2[])[], flats: readonly number[], back: number): Vec2[][] {
+  const flags = rings.map((r, k) => backFlags(r, at(flats, k)));
+  const n = rings[0]?.length ?? 0;
+  const common = Array.from({ length: n }, (_, i) => flags.every((f) => at(f, i)));
+  return rings.map((ring, k) => {
+    const out = ring.map((p, i) => (at(common, i) ? { x: p.x, y: back } : p));
+    for (const step of [1, -1])
+      for (let e = 0; e < n; e++) {
+        if (!at(common, e) || at(common, e + step)) continue;
+        let last = e;
+        while (last - e < n && e - last < n && at(at(flags, k), last + step)) last += step;
+        const corner = at(ring, last);
+        out[e] = { x: corner.x, y: back };
+        for (let i = e + step; i !== last + step; i += step) out[(i + n) % n] = corner;
+      }
+    return out;
+  });
 }
 
 /** Prstence dutiny od spodku k okraji; null = nevejde se (nahlášeno). */
@@ -166,9 +193,11 @@ function insetRings(
     );
   const kept = start < 0 ? [] : all.slice(start, tail < 0 ? undefined : start + tail);
   if (kept.length < 2) return fail(`skořepina ${mm(t)} mm se do tělesa nevejde`);
-  const back = Math.min(...outer.flatMap((r) => r.pts.map((p) => p.y))) - BEYOND;
-  const rings = kept.map(({ w, ring }) =>
-    lift(open === 'back' ? openBack(ring as Vec2[], back) : (ring as Vec2[]), w),
+  const back = Math.min(...outer.map((r) => rearOf(r.pts))) - BEYOND;
+  const flats = kept.map(({ w }) => rearOf(cleanAt(outer, w)) + t);
+  const inner = kept.map((x) => x.ring as Vec2[]);
+  const rings = (open === 'back' ? openBacks(inner, flats, back) : inner).map((r, k) =>
+    lift(r, at(kept, k).w),
   );
   const first = kept[0]?.ring as Vec2[];
   const walls = thinned(rings, t);

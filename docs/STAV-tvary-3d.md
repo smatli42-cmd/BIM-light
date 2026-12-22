@@ -114,6 +114,8 @@ koupelna 19 → 28 ms. Příprava hran celé koupelny trvá 23 ms, jen při nač
 5. `edge: false` hranu vypne všude, `"always"` ji vynutí i ve 3D; u rotace `edges: [{ at, edge }]`.
 6. AI hranu vynutí a vypne definicí šablony, špatná hodnota je chyba s cestou (`ai/scenario-tvary-3d.test.ts`).
 7. Slabý zlom (25–40°) se rozhodne za celou hranu: u dna se spádem k výpusti nezbudou útržky čar.
+8. V pohledu a řezu skrytý díl nekreslí nic, ani hranu přesně na obrysu bližšího dílu téhož předmětu (noha za pláštěm
+   vany); vestavěná vana má pod okrajem jednu čáru (`item/view-hidden-parts.test.ts`).
 
 Hrana se zkouší malým kruhem kolmo na ni: podle toho, kolik z kruhu zabírá hmota, je místo ostré, zaoblené, nebo
 plynulé. Příprava celé koupelny trvá 114 ms (vana 30, umyvadlo 30, WC 11), jen při načtení nebo změně tvaru; stejné
@@ -140,7 +142,8 @@ odečítaný díl má. Umyvadlo se čtyřmi otvory se spočítá za 26 ms (bez o
 3. Mísa s prohlubní má tloušťku kolmo ke stěně (i šikmé) a prohlubeň zůstane neporušená.
 4. Skořepinu jde zrcadlit a odečíst z ní otvor.
 5. Špatná tloušťka nebo strana a skořepina, která se nevejde = chyba s cestou; `flex` projde rozsah tloušťky.
-6. Hladké tělo WC s rovnými zády je duté až ke dnu; rovná stěna dutiny se nedělí zbytečně.
+6. Hladké tělo WC s rovnými zády je duté až ke dnu a otvor zezadu sahá od boku k boku bez klínů; rovná stěna dutiny
+   se nedělí zbytečně.
 7. AI založí duté umyvadlo, změní tloušťku a skořepinu vypne.
 
 ## Z – zaoblení vrstvy, sklon a tloušťka stěny (testy `item-template/loft-fillet.test.ts`, scénář jako K)
@@ -179,7 +182,8 @@ berou z paměti.
 - **Baterie a sifon (T5)** patří k závěsnému umyvadlu a jdou vypnout; u umyvadla na desku je baterie samostatný kus.
 - **Materiály (T5):** knihovna má Sanitární keramiku, Sanitární plast bílý a Chrom lesklý, v řezu bez šrafy; starší typ
   bez materiálu má ve 3D stejné barvy.
-- **Osa odpadu (T5)** se nekreslí u předmětu, který je v pohledu celý schovaný (fasáda domu); řezaná zeď ji neořízne.
+- **Osa odpadu (T5)** je ve výchozím stavu vypnutá (pokyn uživatele 2026-12-22); zapnutá se nekreslí u předmětu,
+  který je v pohledu celý schovaný (fasáda domu); řezaná zeď ji neořízne.
 - **Silueta ve 3D (S)** je ve všech režimech, protože všechny kreslí i ostatní hrany; má jejich barvu a sílu. Čárový režim
   ukáže i zadní obrys (jako u ostatních hran), Skica siluetu nepřetahuje – krátké dílky by se třepily.
 - **Silueta (S)** se týká těles ze sítě (rotace, trubka, přechod); válec (`cylinder`) a oblé stěny ji zatím nemají.

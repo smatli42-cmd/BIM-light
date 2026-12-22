@@ -53,9 +53,9 @@ export const ITEM_DRAW_ITEMS = [
     label: 'Předmět – osa odpadu',
     description:
       'Řez a pohled: osa odpadu zařizovacího předmětu (umyvadlo, WC, vana) čerchovaně ve výšce parametru ' +
-      'drain (návrh Značky 2D kap. 13, Z3).',
+      'drain (návrh Značky 2D kap. 13, Z3); ve výchozím stavu vypnutá, zapne ji nastavení zobrazení.',
     views: ['section'],
     line: 'axis',
-    defaults: ALL({ visible: true, pen: 1, lineType: 'dash-dot' }),
+    defaults: ALL({ visible: false, pen: 1, lineType: 'dash-dot' }),
   },
 ] as const;

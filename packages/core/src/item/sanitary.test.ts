@@ -27,6 +27,12 @@ function scene() {
   return { f, ids, sid: sid as string };
 }
 
+/** Osa odpadu je ve výchozím stavu vypnutá – testy jejího tvaru ji zapnou ve stylech. */
+function axesOn(f: ReturnType<typeof fixture>) {
+  for (const styleId of Object.keys(f.model.display.styles))
+    f.run('display.setItems', { styleId, items: { 'item.axis': { visible: true } } });
+}
+
 const axes = (m: Model, sid: string, id: string) =>
   drawSection(m, sid).primitives.filter((p) => p.source.elementId === id && p.source.role === 'osa odpadu');
 
@@ -46,8 +52,22 @@ describe(N, () => {
     expect(rows.find((r) => r.cells['name'] === 'Umyvadlo')!.cells['size']).toBe('600 × 450 × 850');
   });
 
-  it(`${N} 2: osa odpadu v pohledu čerchovaně ve výšce parametru drain, přes šířku předmětu s přesahem`, () => {
+  it(`${N} 2: osa odpadu se ve výchozím stavu nekreslí v pohledu, řezu ani půdorysu (pokyn uživatele 2026-12-22)`, () => {
     const { f, ids, sid } = scene();
+    const [cut] = f.run('section.create', {
+      ...{ start: vec(-500, -200), end: vec(4500, -200) },
+      ...{ direction: 'left', kind: 'section' },
+    });
+    const all = [sid, cut as string].flatMap((id) => drawSection(f.model, id).primitives);
+    const plan = drawView(f.model, f.viewId).primitives;
+    expect([...all, ...plan].some((p) => p.source.role === 'osa odpadu')).toBe(false);
+    // Údaj zůstává v předmětu.
+    expect(f.model.items[ids.wb]!.params.drain).toBe(550);
+  });
+
+  it(`${N} 2: zapnutá osa odpadu je čerchovaně ve výšce parametru drain, přes šířku předmětu s přesahem`, () => {
+    const { f, ids, sid } = scene();
+    axesOn(f);
     const [a] = axes(f.model, sid, ids.wb);
     expect(a?.kind).toBe('line');
     if (a?.kind !== 'line') return;
@@ -63,6 +83,7 @@ describe(N, () => {
 
   it(`${N} 2: osa odpadu předmětu schovaného za zdí se v pohledu nekreslí (fasáda domu, T5)`, () => {
     const { f, ids, sid } = scene();
+    axesOn(f);
     expect(axes(f.model, sid, ids.wb)).toHaveLength(1);
     f.run('wall.create', {
       storeyId: f.storeyId,
@@ -75,6 +96,7 @@ describe(N, () => {
 
   it(`${N} 2: osa odpadu nejde za konec čáry řezu dál než o přesah (T5)`, () => {
     const { f, ids } = scene();
+    axesOn(f);
     const [sid] = f.run('section.create', {
       ...{ start: vec(-500, -1000), end: vec(2500, -1000) },
       ...{ direction: 'left', kind: 'elevation' },
@@ -93,8 +115,9 @@ describe(N, () => {
     expect(f.editor.execute('item.update', wc).ok).toBe(false);
   });
 
-  it(`${N} 2: osa je jen v řezu / pohledu – půdorys ji nekreslí; nábytek osu nemá`, () => {
+  it(`${N} 2: i zapnutá osa je jen v řezu / pohledu – půdorys ji nekreslí; nábytek osu nemá`, () => {
     const { f, ids } = scene();
+    axesOn(f);
     const plan = drawView(f.model, f.viewId).primitives;
     expect(plan.some((p) => p.source.role === 'osa odpadu')).toBe(false);
     const [chair] = f.run('item.place', { template: 'chair', storeyId: f.storeyId, point: vec(3500, 0) });

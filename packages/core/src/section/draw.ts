@@ -155,7 +155,7 @@ function drawProjection(
     ...cut.flatMap((c) => c.pieces.map((p) => occluder(`řez:${c.elementId}`, -1, ringsOf(p.shapes)))),
     // Pokos napojeného stropu (slab-roof/section.ts): společná hrana řezu stropu a střechy.
     ...seams.map((r) => occluder('řez:spára', -1, [r])),
-    ...items.map((p) => occluder(p.elementId, p.depth, ringsOf(p.shapes), p.front, p.at)),
+    ...items.map((p) => occluder(p.elementId, p.depth, ringsOf(p.shapes), p.front, p.at, p.solid)),
   ];
   const out: Primitive[] = [];
   for (const p of items) {

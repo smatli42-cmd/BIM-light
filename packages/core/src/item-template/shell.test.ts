@@ -178,6 +178,12 @@ describe(K, () => {
     for (const z of [20, 60, 180, 300]) expect(inside(300.2, 400, z), `výška ${z}`).toBe(false);
     expect(inside(300.2, 400, 5)).toBe(true);
     expect(m.triangles.length / 3).toBeLessThan(12_000);
+    // Zezadu je otvor čistý od boku k boku: v rovině zad do něj nezasahuje klín keramiky.
+    const back = Math.min(...m.points.map((p) => p.y));
+    const rear = m.points.filter((p) => p.y < back + 0.05 && p.z > 25 && p.z < 340);
+    const half = (p: { readonly x: number }) => Math.abs(p.x - 300);
+    const side = (z: number) => Math.max(...rear.filter((p) => Math.abs(p.z - z) < 15).map(half));
+    expect(Math.max(...rear.map((p) => side(p.z) - half(p)))).toBeLessThan(13);
   });
 
   it(`${K} 5: chyby s cestou – tloušťka, otevřená strana, skořepina se nevejde`, () => {

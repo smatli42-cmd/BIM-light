@@ -91,12 +91,13 @@ export const BATHTUB: ItemTemplate = builtinItemTemplate(
         ...{ id: 'panel', name: 'Vanový panel', role: 'panel' },
         shape: {
           ...{ kind: 'loft', axis: 'z', segments: 32 },
-          sections: [0, 'height - 32'].map((at) => ({
+          // Horní hrana panelu = spodní hrana okraje: v pohledu jedna čára, ne dvě milimetr od sebe.
+          sections: [0, 'height - 31'].map((at) => ({
             ...{ at, contour: { roundRect: ['width - 16', 'depth - 16', 8] } },
           })),
           hollow: {
             through: true,
-            sections: ['height - 32', 0].map((at) => ({
+            sections: ['height - 31', 0].map((at) => ({
               ...{ at, contour: { roundRect: ['width - 40', 'depth - 40', 2] } },
             })),
           },

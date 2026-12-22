@@ -79,8 +79,8 @@ Snímky programu: `docs/znacky-z2-snimky/Z2-okno-1920.png`, `Z2-okno-1366.png`, 
 Akceptační list (`docs/navrh-znacky-2d.md` kap. 13):
 
 1. Šablony umyvadlo, WC, vana: funkce zařizovací předmět, IfcSanitaryTerminal, výkaz Zařizovací předměty.
-2. Řez přes umyvadlo kreslí čerchovanou osu odpadu ve výšce `drain` (550); změna `drain` ji posune; v půdorysu
-   ani u židle osa není.
+2. Osa odpadu se ve výchozím stavu nekreslí (pokyn uživatele 2026-12-22). Zapnutá v nastavení zobrazení je v řezu
+   a pohledu čerchovaně ve výšce `drain` (550) a změna `drain` ji posune; v půdorysu ani u židle osa není.
 3. Info box typu › Upravit v Editoru 2D otevře blok značky (jen shora) s podkladem; Hotovo uloží vlastní značku,
    Obnovit generovanou ji vrátí. Malý editor značek zrušen.
 4. Nástroj Předmět: šablony ve skupinách Nábytek / Zařizovací předměty / Doplňky a spotřebiče / Vlastní.
