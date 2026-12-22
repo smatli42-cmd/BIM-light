@@ -34,7 +34,8 @@ export const selectionMove = defineCommand<SelectionIds & { vector: VectorIn }>(
   description:
     'Posune vybrané prvky o vektor {x, y, z?} v mm (z = svisle, jen v řezu). Stěny: napojené se natáhnou; ' +
     'otvor ve stěně jde po stěně pod svým středem (z zvedne parapet); deska, střecha a stěna se svislým ' +
-    'posunem zvednou (odsazení od podlaží); kóta posune jen kótovací čáru. Ostatní prvky stojí. ' +
+    'posunem zvednou (odsazení od podlaží); kóta posune jen kótovací čáru; otvor vikýře ' +
+    'posune celý vikýř. Ostatní prvky stojí. ' +
     SELECTION_HELP,
   group: 'Úpravy',
   icon: 'move',

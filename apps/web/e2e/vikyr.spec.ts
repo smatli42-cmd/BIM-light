@@ -46,4 +46,14 @@ test('prvky stavby 15 / vikýř: nástroj Vikýř, info box, úchyt, Ctrl+Z', as
   await page.keyboard.press('Control+z');
   [d] = await dormers(page);
   expect(d?.along).toBe(5000);
+  // Tah za otvor (klik dovnitř vikýře) posune celý vikýř, ne jen otvor.
+  await page.keyboard.press('Escape');
+  await clickAt(page, 5000, 2000);
+  await expect
+    .poll(() => page.evaluate(() => window.__bim!.selection().slabOpenings))
+    .toEqual([d!.parts['hole']]);
+  await dragPx(page, await px(page, 5000, 2000), await px(page, 5600, 2000));
+  await expect.poll(async () => (await dormers(page))[0]?.along).toBe(5600);
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await dormers(page))[0]?.along).toBe(5000);
 });

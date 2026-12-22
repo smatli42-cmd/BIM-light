@@ -49,6 +49,7 @@ jako okno (typ + instance). První vikýř v projektu přinese výchozí typ **V
   a spočítané výšky. Změna přepočítá všechny díly; okna v čele se rozloží poměrně se šířkou.
 - **Úchyty v půdorysu:** kolečko uprostřed čela posune vikýř, kolečka na koncích čela mění šířku (pohne se
   uchopený konec). Číslo a Enter zadá posun nebo šířku přesně.
+- **Tah za otvor** (klik dovnitř vikýře) posune také celý vikýř.
 - Díl upravený ručně (např. posun bočnice) se **zamkne** – vikýř ho dál nepřepisuje. *Vrátit generátoru*
   zámky zruší, *Odpojit* nechá díly jako samostatné prvky (nepravidelný stávající vikýř), *Smazat vikýř*
   smaže díly i okna a střecha se zase uzavře.

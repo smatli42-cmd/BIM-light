@@ -12,6 +12,7 @@ import { copiedSlabOpening } from '../slab-opening/copy.ts';
 import { putOpeningCopies } from '../window/tags.ts';
 import { movedBy } from '../commands/opening/edit.ts';
 import { assertOpenings, openingOf } from '../commands/opening/shared.ts';
+import { moveDormersByHoles } from '../commands/dormer/move.ts';
 import { slabOpeningOf } from '../commands/slab-opening/edit.ts';
 import { checkOnWall, electroOf, putElectro } from '../commands/electro/shared.ts';
 import { wallOf } from '../commands/lookup.ts';
@@ -70,14 +71,17 @@ const shiftOutline = (pts: readonly Vec2[], v: Vec3) => pts.map((q) => add(q, fl
 export const slabOpeningMover: Mover = {
   key: 'slabOpeningIds',
   label: 'otvory v deskách',
-  move: (model, ids, v, _ctx, sel) =>
-    putSlabOpenings(
-      model,
-      slabOpeningsFree(model, ids, sel).map((id) => {
+  // Otvor vikýře posune celý vikýř (commands/dormer/move.ts).
+  move: (model, ids, v, ctx, sel) => {
+    const r = moveDormersByHoles(model, slabOpeningsFree(model, ids, sel), flat(v), ctx, sel.roofIds);
+    return putSlabOpenings(
+      r.model,
+      r.rest.map((id) => {
         const o = slabOpeningOf(model, id);
         return { ...o, outline: shiftOutline(o.outline, v) };
       }),
-    ),
+    );
+  },
   copy(model, ids, vs, ctx, maps) {
     const copies = vs.flatMap((v, i) =>
       ids.map((id) => {

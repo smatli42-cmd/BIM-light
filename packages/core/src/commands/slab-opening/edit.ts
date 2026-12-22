@@ -6,6 +6,7 @@ import { putSlabOpenings } from '../../model/update.ts';
 import { pruneOutlineDimensions } from '../../dimension/outline-ref.ts';
 import { copiedSlabOpening } from '../../slab-opening/copy.ts';
 import type { SlabOpening } from '../../slab-opening/types.ts';
+import { moveDormersByHoles } from '../dormer/move.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { OUTLINE_SCHEMA, validOutline } from '../slab/shared.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -58,14 +59,17 @@ export const slabOpeningMove = defineCommand<{ openingIds: Id[]; vector: Vec2; c
   label: 'Posunout otvor v desce',
   description:
     'Posune otvory v deskách o vektor (mm); copy = ponechat původní a vytvořit kopie. Kopie otvoru, který ' +
-    'vyřízlo schodiště, je samostatný otvor (schodišti nepatří).',
+    'vyřízlo schodiště, je samostatný otvor (schodišti nepatří). Otvor vikýře posune celý vikýř.',
   group: 'Otvor',
   params: S.object({ openingIds: IDS, vector: S.point, copy: { type: 'boolean' } }, ['openingIds', 'vector']),
   run(model, p, ctx) {
-    const moved = shiftOpenings(
-      p.openingIds.map((id) => slabOpeningOf(model, id)),
-      p.vector,
-    ).map((o) => (p.copy ? copiedSlabOpening(o, ctx.newId()) : o));
-    return { model: putSlabOpenings(model, moved), created: p.copy ? moved.map((o) => o.id) : [] };
+    const all = p.openingIds.map((id) => slabOpeningOf(model, id));
+    if (p.copy) {
+      const copies = shiftOpenings(all, p.vector).map((o) => copiedSlabOpening(o, ctx.newId()));
+      return { model: putSlabOpenings(model, copies), created: copies.map((o) => o.id) };
+    }
+    const r = moveDormersByHoles(model, p.openingIds, p.vector, ctx);
+    const rest = all.filter((o) => r.rest.includes(o.id));
+    return { model: putSlabOpenings(r.model, shiftOpenings(rest, p.vector)), created: [] };
   },
 });
