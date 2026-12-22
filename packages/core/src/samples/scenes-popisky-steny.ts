@@ -40,7 +40,7 @@ export const LABEL_WALLS_SCENE: Sample = {
     const text = make({ name: 'Název a výška', shape: 'none', rows: ['{Název}', 'v. {Výška} m'] });
     c.run('label.setType', { elementIds: [cross], typeId: text });
     const cabinet = c.run('cabinet.create', {
-      ...{ storeyId: c.storeyId, point: vec(1600, 5300), width: 1200, height: 2100, depth: 600, doors: 2 },
+      ...{ storeyId: c.storeyId, point: vec(1600, 5100), width: 1200, height: 2100, depth: 600, doors: 2 },
     })[0];
     c.run('label.add', { elementIds: [cabinet] });
     c.run('draft.create', {
