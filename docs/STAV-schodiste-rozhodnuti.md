@@ -249,10 +249,12 @@ Rozhodl Code 1–67 (stará řada S1–S5, 2026-12-01 až 2026-12-04) jsou v `do
      tažení popisu nebo čáry zlomu), natočení v info boxu.
 150. **Detaily nástupu a výstupu (`stair.details`):** dva řezy 1 : 20, jemná podrobnost, po výstupní čáře přes
      tři stupně a 800 mm podlahy před nástupem / za výstupem, výška oříznutá rozsahem řezu (600 pod podlahou,
-     500 nad třetím stupněm / nad podlahou výstupu), pohled doleva do poloviny šířky ramene + 100.
+     500 nad třetím stupněm / nad podlahou výstupu), pohled doleva do poloviny šířky ramene + 100. Detail, který
+     přes nástup / výstup už vede (název a poloha řezu), tlačítko otevře a další nezaloží; jiné měřítko = nový.
+     Po smazání schodiště detail zůstane jako každý řez projektu (fronta K5b-2).
 151. **E12 – podlaží nad:** volba stylu `upper` = `whole` (výchozí, E10) / `fromBreak`; zlom v podlaží nad
-     z úpravy E11, výšky řezu typu, jinak z roviny řezu pohledu podlaží nad přenesené na podlaží nástupu
-     (úroveň nástupu + výška roviny řezu pohledu); část nad zlomem plně, pod ním nic.
+     z úpravy E11, výšky řezu typu, jinak z roviny řezu pohledu podlaží nástupu (stejný styl, jinak jeho první
+     pohled) – zlom je v obou půdorysech na stejném stupni (fronta K5b-4); část nad zlomem plně, pod ním nic.
 152. **Výpis schodišť a dílů:** zdroje obecných výkazů `stairs` a `stair-parts` (fronta 40-3 pro schodiště);
      nejsou ve výchozích výkazech nového projektu – zakládá je tlačítko v info boxu (jeden na projekt) nebo
      `schedule.create`. Díly = díly skladby typu (dosavadní konstrukce bez skladby řádky dílů nemá), objem

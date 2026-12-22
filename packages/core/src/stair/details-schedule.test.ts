@@ -40,6 +40,29 @@ describe(`${P}`, () => {
     expect(run('stair.details', { stairId: id, which: 'end' })).toHaveLength(1);
   });
 
+  it(`${P} (fronta K5b-2): opakované stair.details vrátí stávající detaily, jiné měřítko nebo schodiště nad nový`, () => {
+    const { ed, run, id } = scene();
+    const first = run('stair.details', { stairId: id });
+    const count = () => Object.keys(ed.model.sections).length;
+    const n = count();
+    expect(run('stair.details', { stairId: id })).toEqual(first);
+    expect(count()).toBe(n);
+    expect(run('stair.details', { stairId: id, which: 'end', scale: 10 })[0]).not.toBe(first[1]);
+    expect(count()).toBe(n + 1);
+    // Schodiště o podlaží výš na stejném místě má vlastní detail nástupu.
+    const upper = Object.values(ed.model.storeys).find((x) => x.name === '2.NP')!.id;
+    const [copy] = run('selection.copy', {
+      stairIds: [id],
+      vector: { x: 0, y: 0, z: 0 },
+      storeyId: upper,
+    });
+    const above = run('stair.details', { stairId: copy, which: 'start' });
+    expect(above[0]).not.toBe(first[0]);
+    // Smazaný detail se založí znovu.
+    run('section.delete', { sectionId: first[0] });
+    expect(run('stair.details', { stairId: id, which: 'start' })[0]).not.toBe(first[0]);
+  });
+
   it(`${P}: výpis schodišť a výpis dílů obecným výkazem (schedule.create)`, () => {
     const { ed, run, id } = scene();
     const [sid] = run('schedule.create', { source: 'stairs', name: 'Výpis schodišť' });
