@@ -1,10 +1,17 @@
 // Okno editoru popisek: úpravy řádků a věty (docs/maketa-editor-popisek.md, docs/navrh-editor-popisek.md P2).
-import { BUILTIN_LABEL_TYPES, type LabelRow, type LabelType } from '@bim-light/core';
+import {
+  BUILTIN_LABEL_TYPES,
+  createEmptyProject,
+  sequentialIds,
+  type LabelRow,
+  type LabelType,
+} from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { addField, moveRow, toSlots, withField, withoutField, withText } from './row-edit.ts';
 import {
   impactText,
   leaderSummary,
+  listedTypes,
   otherTypeText,
   rowsSummary,
   shapeSummary,
@@ -59,6 +66,18 @@ describe('maketa-editor-popisek / souhrny a věty', () => {
     );
     expect(leaderSummary(text)).toBe('automaticky · rovná · tečka');
     expect(leaderSummary({ ...text, leader: { ...text.leader, show: 'off' } })).toBe('nikdy');
+  });
+
+  it('maketa-editor-popisek P11 / seznam: výchozí první, kopie hned za předlohou', () => {
+    const { display } = createEmptyProject(sequentialIds());
+    const copy = { ...circle, id: 'k2', name: 'Kolečko (2)' };
+    const all = Object.fromEntries([size, text, copy, circle].map((t) => [t.id, t]));
+    expect(listedTypes({ ...display, labelTypes: all }, 'furniture').map((t) => t.name)).toEqual([
+      'Kolečko',
+      'Kolečko (2)',
+      'Kolečko a rozměr',
+      'Text s čarou',
+    ]);
   });
 
   it('počty česky: 1 popisky v 1 pohledu, 2 popisek ve 2, 14 popisek v 6 pohledech', () => {

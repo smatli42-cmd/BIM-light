@@ -92,7 +92,7 @@ function HeightField({ type, upd }: Props) {
           />
         </span>
         {own === null ? (
-          <span class="le-hint">podle velikosti</span>
+          <span class="le-hint le-oneline">podle velikosti</span>
         ) : (
           <IconButton
             icon="undo"

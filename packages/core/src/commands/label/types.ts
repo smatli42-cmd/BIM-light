@@ -119,9 +119,12 @@ const remove = defineCommand<{ typeId: Id; replaceWith?: Id }>({
     const to = p.replaceWith
       ? (rest.find((x) => x.id === p.replaceWith) ?? fail('invalid', 'Náhrada musí být jiný typ téhož druhu'))
       : (rest[0] as LabelType);
-    const wasDefault = defaultLabelType(model.display, t.target).id === t.id;
+    const defaultId = defaultLabelType(model.display, t.target).id;
+    const wasDefault = defaultId === t.id;
     const { [t.id]: _gone, ...types } = labelTypesOf(model.display);
-    const m = withTypes(retype(model, t.id, to.id), types);
+    // Náhrada výchozím typem = popisky dál sledují výchozí typ, vlastní nemají.
+    const own = wasDefault || to.id === defaultId ? null : to.id;
+    const m = withTypes(retype(model, t.id, own), types);
     if (!wasDefault) return { model: m };
     const labelDefaults = { ...m.display.labelDefaults, [t.target]: to.id };
     return { model: { ...m, display: { ...m.display, labelDefaults } } };

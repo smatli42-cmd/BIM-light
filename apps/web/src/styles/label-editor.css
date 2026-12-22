@@ -246,7 +246,7 @@
   flex: none;
   align-items: center;
   gap: 0.83rem;
-  padding: 1px;
+  padding: 3px;
 }
 .le-name {
   --le-h: 3.17rem;
@@ -470,15 +470,15 @@
   font-size: var(--fs-xs);
   white-space: nowrap;
 }
-.panel button.le-add,
-.panel button.le-when {
+.panel button.le-when,
+.panel button.le-add .chev {
   color: var(--accent);
 }
 .panel button.le-add[aria-expanded='true'] {
   background: var(--accent-soft);
 }
 .panel button.le-place {
-  color: var(--muted);
+  font-size: var(--fs-sm);
   font-weight: 400;
 }
 .panel button:is(.le-add, .le-place, .le-when) .chev {
@@ -830,6 +830,15 @@
 }
 .le-pick-item[aria-checked='true'] .menu-text {
   font-weight: 600;
+}
+.le-inline:has(.le-oneline) {
+  gap: 0.33rem;
+}
+.le-inline:has(.le-oneline) > .ib5-unit {
+  width: 5rem;
+}
+.le-oneline {
+  white-space: nowrap;
 }
 .le-menu-foot {
   margin: 0;

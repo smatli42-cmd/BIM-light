@@ -19,7 +19,7 @@ import { Popover } from '../kit/Popover.tsx';
 import { askDeleteType } from './DeleteLabelType.tsx';
 import { LabelThumb } from './LabelThumb.tsx';
 import { openLabelType } from './state.ts';
-import { typeSub } from './texts.ts';
+import { listedTypes, typeSub } from './texts.ts';
 
 const SEARCH_FROM = 12;
 
@@ -148,7 +148,7 @@ export function LabelTypeList({ s, type }: { s: Session; type: LabelType }) {
   const [q, setQ] = useState('');
   const groups = LABEL_TARGETS.map((t) => ({
     name: LABEL_TARGET_DEFS[t].group,
-    types: labelTypesFor(s.model.display, t),
+    types: listedTypes(s.model.display, t),
   }));
   const total = groups.reduce((n, g) => n + g.types.length, 0);
   const want = q.trim().toLocaleLowerCase('cs');

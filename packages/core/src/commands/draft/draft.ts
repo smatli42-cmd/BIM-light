@@ -13,12 +13,14 @@ import {
 } from '../../drafting/types.ts';
 import { withVertex } from '../../drafting/transform.ts';
 import { furnitureFactsOf } from '../../furniture/facts.ts';
+import { linkedLabelText } from '../../furniture/label.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { omitIds } from '../../model/update.ts';
 import type { LineType } from '../../style/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { spreadPieceType } from '../label/piece-type.ts';
 import { checkDimRefs } from './dim-schema.ts';
 import { pruneDraftDims } from './prune.ts';
 import { detachDims } from '../../drafting/dim2d-live.ts';
@@ -71,7 +73,7 @@ export const draftCreate = defineCommand<Props & OwnerParams & { shape: DraftSha
       fail('not-found', `link: skříň ani předmět ${link.elementId} neexistuje`);
     checkDimRefs(model, owner, p.shape);
     const id = ctx.newId();
-    const m = putDraft(model, {
+    const put = putDraft(model, {
       id,
       owner,
       shape: withTextDefaults(model, owner, p.shape),
@@ -82,6 +84,7 @@ export const draftCreate = defineCommand<Props & OwnerParams & { shape: DraftSha
       locked: false,
       ...(p.role && { role: p.role }),
     });
+    const m = spreadPieceType(put, put.drafts[id], link?.typeId);
     return { model: m, created: [id] };
   },
 });
@@ -162,13 +165,14 @@ export const draftUpdate = defineCommand<
             base.kind === 'hatch'
               ? { ...base, ...hatchPatch }
               : base.kind === 'text' || base.kind === 'label'
-                ? textOnly(base, textPatch)
+                ? textOnly(unlinkedText(m, base, textPatch), textPatch)
                 : base;
           const { role, ...own } = props;
           const { role: _old, ...kept } = d;
           const next = role === null ? kept : role ? { ...kept, role } : d;
           checkDimRefs(m, d.owner, s as DraftShape);
-          return putDraft(m, { ...next, ...own, shape: withTextDefaults(m, d.owner, s as DraftShape) });
+          const out = { ...next, ...own, shape: withTextDefaults(m, d.owner, s as DraftShape) };
+          return spreadPieceType(putDraft(m, out), out, link?.typeId);
         }, model),
       ),
     };
@@ -183,6 +187,13 @@ const onlyTypeLook = (m: Model, ids: readonly Id[], p: object): boolean =>
     const s = m.drafts[id]?.shape;
     return s?.kind === 'label' && !!s.link;
   });
+
+/** Zrušená vazba popisky prvku: zůstane text, který byl vidět; obyčejná popiska má jeden řádek. */
+function unlinkedText(m: Model, s: DraftShape, patch: Record<string, unknown>): DraftShape {
+  if (s.kind !== 'label' || !s.link || patch['link'] !== null) return s;
+  const text = linkedLabelText(m, s.link) ?? s.text;
+  return { ...s, text: text.split('\n').join(' – ') };
+}
 
 /** Vlastnosti textu na tvar: zarovnání jen u textu, barva textu a zakončení jen u popisky. */
 function textOnly(s: DraftShape, patch: Record<string, unknown>): DraftShape {

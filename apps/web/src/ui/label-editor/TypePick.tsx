@@ -1,11 +1,12 @@
 // Výběr typu popisky s obrázkem: tlačítko jako pole a nabídka typů druhu (informační panel, smazání typu).
-import { labelTypesFor, type LabelType } from '@bim-light/core';
+import type { LabelType } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
 import type { Session } from '../../session/session.ts';
 import { Chevron } from '../kit/Chevron.tsx';
 import { MenuHead, MenuItem } from '../kit/Menu.tsx';
 import { Popover } from '../kit/Popover.tsx';
 import { LabelThumb } from './LabelThumb.tsx';
+import { listedTypes } from './texts.ts';
 
 export function TypePick(p: {
   s: Session;
@@ -22,7 +23,7 @@ export function TypePick(p: {
   /** Další položky pod typy. */
   children?: (close: () => void) => ComponentChildren;
 }) {
-  const types = labelTypesFor(p.s.model.display, p.value.target).filter((t) => t.id !== p.without);
+  const types = listedTypes(p.s.model.display, p.value.target).filter((t) => t.id !== p.without);
   return (
     <Popover
       class="le-pick"

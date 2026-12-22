@@ -266,7 +266,9 @@ velikost má typ.
 6. **Zámek popisky drží polohu a čáru;** typ se změní i zamčené.
 7. **Tečka** končí ve středu kusu, šipka a nic na jeho obrysu. Popiska smazaného kusu nechá poslední text.
 8. **„Pohledy“** u hromadného dopadu = výkresy, ve kterých popisky leží (půdorys podlaží, řez, pohled).
-9. **Typy se nepřenášejí** s *Převzít nastavení* ani schránkou, to je P4. Podmínka *Popsat jen když* a jednou za
-   označení je P5.
+9. **Typy se nepřenášejí** s *Převzít nastavení* ani schránkou, to je P4. Vložená popiska s typem, který cílový
+   projekt nemá, dostane jeho výchozí typ. Podmínka *Popsat jen když* a jednou za označení je P5.
 10. **Náhled** kreslí skutečný půdorys kolem kusu, proto jsou vidět i dvířka a stěna podle stylu. Tažení v náhledu
     ani výběr kusu se do projektu neukládají.
+11. **Zrušená vazba** nechá text, který byl vidět, na jednom řádku („A01 – 600 × 560“).
+12. **Seznam typů:** výchozí první, ostatní podle abecedy.

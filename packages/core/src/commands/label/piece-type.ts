@@ -2,6 +2,7 @@
 // (rozhodl uživatel 2026-12-22, docs/navrh-editor-popisek.md, kap. 10).
 import type { DraftItem, DraftShape } from '../../drafting/types.ts';
 import type { Id } from '../../ids/index.ts';
+import { labelTypesOf } from '../../label/registry.ts';
 import type { Model } from '../../model/types.ts';
 
 type Linked = DraftItem & { shape: Extract<DraftShape, { kind: 'label' }> };
@@ -28,4 +29,22 @@ export function setPieceType(m: Model, elementIds: readonly Id[], typeId: Id | n
     .filter((d) => ids.has(linkOf(d)?.elementId ?? ''))
     .map((d) => [d.id, withLabelType(d, typeId)] as const);
   return next.length ? { ...m, drafts: { ...m.drafts, ...Object.fromEntries(next) } } : m;
+}
+
+/** Typ zadaný popisce `d` (link.typeId v příkazech 2D kresby) dostanou i ostatní popisky jejího kusu. */
+export function spreadPieceType(m: Model, d: DraftItem | undefined, given: Id | undefined): Model {
+  const link = d && linkOf(d);
+  return link && given ? setPieceType(m, [link.elementId], given) : m;
+}
+
+/** Popisky `ids` bez typu, který projekt nezná (vložení z jiného projektu) = podle výchozího typu. */
+export function withKnownLabelTypes(m: Model, ids: ReadonlySet<Id>): Model {
+  const types = labelTypesOf(m.display);
+  const lost = Object.values(m.drafts).filter((d) => {
+    const own = linkOf(d)?.typeId;
+    return ids.has(d.id) && !!own && !types[own];
+  });
+  if (!lost.length) return m;
+  const next = lost.map((d) => [d.id, withLabelType(d, null)] as const);
+  return { ...m, drafts: { ...m.drafts, ...Object.fromEntries(next) } };
 }

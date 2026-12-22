@@ -1,11 +1,14 @@
 // Věty a souhrny okna editoru popisek (docs/maketa-editor-popisek.md): sbalená sekce ukazuje hodnoty, ne názvy.
 import {
   FIELD_OP_NAMES,
+  defaultLabelType,
   isClosedShape,
   labelField,
   labelTextHeight,
+  labelTypesFor,
   opNeedsValue,
   rowAsText,
+  type DisplaySettings,
   type FieldCondition,
   type LabelShapeKind,
   type LabelTarget,
@@ -13,6 +16,13 @@ import {
   type LabelUsage,
   type RowPlace,
 } from '@bim-light/core';
+
+/** Typy druhu v pořadí seznamu: výchozí první, ostatní podle abecedy (kopie stojí hned za předlohou). */
+export function listedTypes(d: DisplaySettings, target: LabelTarget): LabelType[] {
+  const first = defaultLabelType(d, target).id;
+  const rank = (t: LabelType) => (t.id === first ? 0 : 1);
+  return labelTypesFor(d, target).sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, 'cs'));
+}
 
 /** Číslo s desetinnou čárkou na jedno místo („2,5“, „8“). */
 export const num = (v: number): string => String(Math.round(v * 10) / 10).replace('.', ',');

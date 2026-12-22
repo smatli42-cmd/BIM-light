@@ -55,6 +55,7 @@ function addLabels(
   typeId?: Id,
 ): CommandResult {
   const created: Id[] = [];
+  const labeled: Id[] = [];
   let m = model;
   for (const f of pieces) {
     const owner = ownerOf(f);
@@ -63,18 +64,10 @@ function addLabels(
     const id = ctx.newId();
     m = putDraft(m, { id, ...newLabel(m, f, owner, at, typeId) });
     created.push(id);
+    labeled.push(f.id);
   }
-  // Zadaný typ platí kusu, tedy i jeho popiskám na jiných výkresech.
-  return {
-    model: typeId
-      ? setPieceType(
-          m,
-          pieces.map((f) => f.id),
-          typeId,
-        )
-      : m,
-    created,
-  };
+  // Zadaný typ platí popsanému kusu, tedy i jeho popiskám na jiných výkresech.
+  return { model: typeId ? setPieceType(m, labeled, typeId) : m, created };
 }
 
 const onStorey: OwnerOf = (f) => ({ kind: 'storey', storeyId: f.storeyId });
