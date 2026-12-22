@@ -97,6 +97,7 @@ Akceptační list:
 6. **Popiska nábytku:** popiska 2D kresby vložená hrotem do skříně / předmětu v půdorysu se na kus naváže
    a ukazuje živě jeho označení (volitelně i název, rozměry, materiál, místnost). Přepis označení změní
    text popisky; smazaný kus nechá poslední text. Přepsaný text při vložení = obyčejná popiska.
+   *(Vzhled změněn 2026-12-22 na kolečko, viz „Popiska nábytku v kolečku“; totéž u bodu 8.)*
 7. **Ovládání:** v informacích o skříni / předmětu pole *Označení*; v Projektu › Výkazy zdroj *Nábytek*;
    ve výkazu filtr Místnost – vše jen se `?flags=i1c`. Příkazy a dotaz v registru, krok ve scénáři AI.
 8. **Popisky jedním klikem** (připomínka uživatele 2026-12-14, Revit Tag All Not Tagged): vybraný kus
@@ -123,7 +124,7 @@ Akceptační list:
    do výpisu nepatří (jsou v legendě dílců).
 6. **Poloha popisky jedním klikem:** hrot ve středu kusu, zalomení 5 mm papíru (× měřítko prvního pohledu
    podlaží) šikmo za pravým horním rohem obrysu, text na poličce vpravo – vždy mimo obrys kusu. Kolize
-   s jinými popiskami se neřeší (popisku jde posunout úchopem).
+   s jinými popiskami se neřeší (popisku jde posunout úchopem). *(Neplatí od 2026-12-22: kolečko na středu kusu.)*
 
 ## Označení po druzích (2026-12-22)
 
@@ -160,3 +161,41 @@ Akceptační list:
    z první skříně, různé podlaží nebo místnost nechá buňku prázdnou (Revit). Počet v legendě dílců je součet
    za všechny stejné skříně ve výkazu.
 7. **Starší projekt** se sjednotí při první změně nábytku (vývojová fáze, bez převodu souboru).
+
+## Popiska nábytku v kolečku (2026-12-22)
+
+Zadání uživatele 2026-12-22: „popiska nabytku bude kolecko a v nem text. odkazova cara se udela automaticky pokud
+se s popiskou odjede mimo skrin ale bude se dat vypnout. az bude editor popisek tak se bude dat menit pozadovana
+velikost na vykrese“. Mění I1c body 6 a 8. Náhled `nahledy/popiska-nabytku` (staví na `nahledy/oznaceni-druhu`),
+scéna `?ukazka=popiska-nabytku`. Bez přepínače (vzhled kresby a formát dat), SCHEMA 143, bez převodu.
+
+Akceptační list:
+
+1. Nová popiska = kolečko s označením (A01) na středu kusu, text na střed, bez čáry; pero a barva přes funkci
+   grafiky, velikost pevná na papíře (jako okna O01).
+2. Nevejde-li se text, kolečko se zvětší; text nikdy nevyčnívá.
+3. Střed kolečka mimo obrys kusu = čára od okraje kolečka k obrysu kusu; po návratu zmizí. Platí i pro natočený
+   kus a kus ve skupině, v půdorysu, řezu i pohledu.
+4. Čáru jde vypnout a zapnout v info boxu (i pro víc popisek) a příkazem `draft.update` › `leader`; vypnutá
+   zůstane i po posunu.
+5. Popiska jde s kusem; po změně označení se text přepíše; stejné skříně mají stejnou popisku.
+6. Posun, kopie, Zpět, skupiny, výkresový list a tisk jako dřív.
+7. Další údaje jsou v řádcích vedle kolečka, označení v kolečku.
+8. Velikost je na jednom místě jako údaj (`FURNITURE_TAG_SIZE`), zatím bez ovládání.
+
+Popisky oken, dveří, stěn, skladeb a ruční popisky 2D kresby se nemění.
+
+### Rozhodl Code (Popiska v kolečku, k potvrzení)
+
+1. **Kolečko 8 mm** na papíře, text podle výšky písma popisky (výchozí 2,5 mm). Velikost převezme editor popisek.
+2. **Čára** míří na střed kusu a končí na jeho obrysu, bez šipky a tečky (jako popiska okna). V řezu a pohledu je
+   obrysem obrys průmětu kusu.
+3. **Podklad kolečka zakryje kresbu pod ním** (dvířka, police), jinak v pohledu nešlo označení přečíst.
+4. **Označení je v kolečku vždy**, vypnout ho nejde. Řádky dalších údajů jsou na straně odvrácené od kusu.
+5. **Popiska jde s kusem** (dřív zůstala stát – Revit s kusem posouvá). Kopie kusu i s popiskou: nová popiska patří
+   kopii. Smazaný kus nechá kolečko s posledním označením bez čáry.
+6. **„Kus popisku už má“ se posuzuje v každém výkresu zvlášť** (Revit Tag All Not Tagged): popiska v půdorysu
+   nebrání popisce v pohledu. *Popsat všechen nábytek* proto funguje i v okně řezu a pohledu.
+7. **Nástroj Popiska:** druhý klik v kusu položí kolečko na střed, mimo kus na místo kliku. V řezu a pohledu na
+   skříni dál píše text dílce (I1 bod 3); kolečko skříně tam dá *Přidat popisku*.
+8. **Kolečka nad sebou** (horní a dolní skříňka v půdorysu) se sama nerozestupují; odtáhni je a čára se objeví.

@@ -35,6 +35,8 @@ takže se při změně měřítka nemění. Výchozí výšku a písmo nových t
 
 **Popiska:** nástroj Popiska, první klik = hrot (na dílec), druhý klik = zalomení; text stojí nad
 vodorovnou poličkou. Klikneš-li hrotem na dílec skříně, políčko předvyplní roli a dekor dílce (např. „nast. police – bílá“).
+Označení celé skříně (kolečko A01) dá *Přidat popisku* v info boxu skříně nebo bez výběru *Popsat všechen
+nábytek*; víc v [Nábytek](napoveda:nabytek).
 
 **Úprava textu a popisky:** vyber je (i víc najednou) a v info boxu změň text, písmo, výšku písma,
 tučně, kurzívu a barvu; u textu zarovnání, u popisky barvu textu zvlášť od čáry, pero čáry a zakončení

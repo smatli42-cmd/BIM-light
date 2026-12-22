@@ -502,15 +502,21 @@ Vyzkoušej ve scéně [Posuvné dveře skříně](ukazka:posuvne-dvere).
   rozměry š × h × v, materiál, podlaží, místnost a počet; v nastavení výkazu filtr *Podlaží* a *Místnost*.
   Stejné kusy jsou na jednom řádku s počtem; *Každý prvek na řádku* je rozepíše. Liší-li se u nich podlaží
   nebo místnost, buňka zůstane prázdná.
-- **Popiska nábytku:** nástroj *Popiska* v půdorysu – hrot klikni do skříně nebo předmětu, text se
-  předvyplní označením. Když ho nepřepíšeš, popiska zůstane navázaná a mění se s kusem; v info boxu
-  popisky zvolíš údaje (označení, název, rozměry, materiál, místnost). Přepsaný text = obyčejná popiska.
+- **Popiska nábytku = kolečko s označením** (A01) jako u oken. Vloží se na střed kusu, bez odkazové čáry.
+  Delší označení (A05.1) si kolečko zvětší, text nikdy nevyčnívá.
 - **Přidat popisku jedním klikem:** vyber skříň nebo předmět (i víc kusů) a v info boxu klikni **Přidat
-  popisku** – popiska se položí vedle kusu (hrot do kusu, text mimo něj) s označením. V info boxu místnosti
-  **Popsat nábytek**, bez výběru v oddílu *Popisy* (nebo v okně Nastavení podlaží) **Popsat všechen
-  nábytek**. Kus, který popisku už má, další nedostane; celé jde vrátit jedním Zpět.
+  popisku**. V info boxu místnosti **Popsat nábytek**, bez výběru v oddílu *Popsat najednou* **Popsat všechen
+  nábytek** – v půdorysu, řezu i pohledu. Kus, který v tomto výkresu popisku už má, další nedostane; celé
+  jde vrátit jedním Zpět. Nástrojem *Popiska* klikni do kusu a podruhé tam, kde má kolečko být.
+- **Odkazová čára sama:** odtáhni kolečko mimo kus a čára ke kusu se objeví; vrať ho dovnitř a zmizí.
+  Nechceš-li ji, vyber popisku (i víc najednou) a v info boxu odškrtni **Odkazová čára** – vypnutá zůstane
+  i po dalším posunu.
+- **Popiska jde s kusem:** posuneš nebo otočíš skříň, kolečko jde s ní; změní-li se označení, přepíše se.
+- **Další údaje:** v info boxu popisky zaškrtni název, rozměry, materiál nebo místnost – napíšou se vedle
+  kolečka, uvnitř zůstává jen označení.
 
-Vyzkoušej ve scénách [Stejné skříně, stejné označení](ukazka:oznaceni-druhu) a
+Vyzkoušej ve scénách [Popiska v kolečku](ukazka:popiska-nabytku),
+[Stejné skříně, stejné označení](ukazka:oznaceni-druhu) a
 [Nábytek I1c – označení a výpis](ukazka:i1c).
 
 ## Příkazy
