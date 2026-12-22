@@ -19,7 +19,7 @@ import { Scope3DMenu } from './Scope3D.tsx';
 import { SceneCache, type SceneContent } from './scene-cache.ts';
 import type { Solid } from '@bim-light/core/solids-3d';
 import { cursor3D } from './tool-3d.ts';
-import { active3d, close3D, focus3D, is3DFocused, show3D, view3d } from './state.ts';
+import { active3d, close3D, focus3D, is3DFocused, show3D, shownProjection, view3d } from './state.ts';
 import { Toolbar3D, type CameraUi } from './Toolbar3D.tsx';
 import { useHover3D } from './use-hover-3d.ts';
 import { AppearanceDrop } from './use-appearance-drop.tsx';
@@ -115,7 +115,7 @@ function useCameraUi(s: Session, viewer: Viewer | null): CameraUi {
     if (viewer.walk.active) return viewer.walk.stop();
     viewer.onWalkEnd = () => {
       setWalking(false);
-      viewer.rig.setProjection(active3d(s).projection);
+      viewer.rig.setProjection(shownProjection(s));
       viewer.render();
     };
     viewer.walk.start((s.model.storeys[s.storeyId]?.elevation ?? 0) / 1000);
@@ -139,7 +139,8 @@ function useViewLook(s: Session, viewer: Viewer | null, solids: readonly Solid[]
   useEffect(() => viewer?.setCut(v.cutPlane), [viewer, v.cutPlane, solids]);
   const floor = s.model.storeys[s.storeyId]?.elevation ?? 0;
   useEffect(() => viewer?.setGrid(v.grid ? floor : null), [viewer, v.grid, floor, solids, background]);
-  useEffect(() => viewer?.setProjection(v.projection), [viewer, v.projection]);
+  const projection = shownProjection(s);
+  useEffect(() => viewer?.setProjection(projection), [viewer, projection]);
 }
 
 /** „i“ vpravo dole: karty prvků po podržení myši zapnout / vypnout (stejné nastavení jako v půdorysu). */

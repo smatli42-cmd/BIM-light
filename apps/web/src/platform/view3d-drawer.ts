@@ -3,6 +3,7 @@
 import {
   drawInputs,
   finishedView3d,
+  paperScale,
   sameInputs,
   setView3dDrawer,
   type DrawInputs,
@@ -21,6 +22,7 @@ const KEEP = 24;
 interface Done {
   readonly inputs: DrawInputs;
   readonly drawing: Drawing | null;
+  readonly failed?: true;
 }
 interface Wanted {
   readonly model: Model;
@@ -42,9 +44,13 @@ export function drawingQueue(port: DrawPort, changed: () => void): View3dDrawer 
   let busy: Wanted | null = null;
   let job = 0;
 
-  const store = (w: Wanted, drawing: Drawing | null) => {
+  const store = (w: Wanted, { drawing }: DrawAnswer) => {
+    const old = done.get(w.viewId)?.drawing ?? null;
     done.delete(w.viewId);
-    done.set(w.viewId, { inputs: w.inputs, drawing });
+    done.set(
+      w.viewId,
+      drawing ? { inputs: w.inputs, drawing } : { inputs: w.inputs, drawing: old, failed: true },
+    );
     for (const id of done.keys()) if (done.size > KEEP) done.delete(id);
   };
   const next = () => {
@@ -60,7 +66,7 @@ export function drawingQueue(port: DrawPort, changed: () => void): View3dDrawer 
     if (!w || a.job !== job) return;
     busy = null;
     if (a.error) console.error('[3D pohled na výkrese]', a.error);
-    store(w, a.drawing ?? done.get(w.viewId)?.drawing ?? null);
+    store(w, a);
     next();
     changed();
   });
@@ -70,7 +76,7 @@ export function drawingQueue(port: DrawPort, changed: () => void): View3dDrawer 
     const old = done.get(view.id);
     if (old && sameInputs(old.inputs, inputs)) {
       wanted.delete(view.id);
-      return { drawing: old.drawing, ready: true };
+      return { drawing: old.drawing, ready: true, ...(old.failed && { failed: true }) };
     }
     const exact = finishedView3d(view.id, inputs);
     if (exact) return exact;
@@ -79,7 +85,9 @@ export function drawingQueue(port: DrawPort, changed: () => void): View3dDrawer 
     else if (!sameWanted(wanted.get(view.id), inputs))
       wanted.set(view.id, { model, viewId: view.id, inputs });
     next();
-    return { drawing: old?.drawing ?? null, ready: false };
+    // Perspektiva je v mm papíru, axonometrie v mm modelu: po změně projekce by stará kresba byla obří nebo titěrná.
+    const usable = !!old?.drawing && (old.drawing.scale === 1) === (paperScale(view) === 1);
+    return { drawing: usable ? old.drawing : null, ready: false };
   };
 }
 

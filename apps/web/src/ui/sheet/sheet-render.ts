@@ -112,7 +112,8 @@ export function paintSheet(p: SheetPaint, sheet: ComposedSheet) {
       const r = { ...base, v: drawingViewport(v, at, d.drawing.anchor, d.scale), scale: d.scale };
       paintClipped(r, d.content, clip);
     }
-    if (d.pending) paintPending(p, clip);
+    if (d.pending) paintNote(p, clip, 'Kresba 3D pohledu se počítá…');
+    else if (d.failed) paintNote(p, clip, 'Kresbu 3D pohledu se nepodařilo spočítat');
   }
   const moved = p.drag;
   const prims = moved
@@ -123,9 +124,8 @@ export function paintSheet(p: SheetPaint, sheet: ComposedSheet) {
   paintSelection(p, sheet);
 }
 
-/** Kresba se počítá ve vedlejším vlákně: do té doby je vidět poslední hotová a štítek. */
-function paintPending({ ctx }: SheetPaint, r: { x: number; y: number; w: number; h: number }) {
-  const text = 'Kresba 3D pohledu se počítá…';
+/** Štítek kresby počítané ve vedlejším vlákně: počítá se, nebo se nepovedla (vidět je poslední hotová). */
+function paintNote({ ctx }: SheetPaint, r: { x: number; y: number }, text: string) {
   ctx.save();
   ctx.font = '12px system-ui, sans-serif';
   ctx.fillStyle = SCREEN.select;

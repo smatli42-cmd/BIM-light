@@ -60,6 +60,16 @@ describe('3D pohled na výkrese 10: fronta kreseb', () => {
     expect(x.draw(m, x.view)).toEqual({ drawing: last, ready: true });
   });
 
+  it('po změně projekce se stará kresba v jiných jednotkách neukáže', () => {
+    const x = setup();
+    x.draw(x.model, { ...x.view, projection: 'perspective' });
+    x.finish(1);
+    expect(x.draw(x.model, { ...x.view, projection: 'axonometric' })).toEqual({
+      drawing: null,
+      ready: false,
+    });
+  });
+
   it('chyba výpočtu nechá poslední kresbu a nezkouší to pořád dokola', () => {
     const x = setup();
     const error = console.error;
@@ -67,7 +77,7 @@ describe('3D pohled na výkrese 10: fronta kreseb', () => {
     x.draw(x.model, x.view);
     x.fail();
     console.error = error;
-    expect(x.draw(x.model, x.view)).toEqual({ drawing: null, ready: true });
+    expect(x.draw(x.model, x.view)).toEqual({ drawing: null, ready: true, failed: true });
     expect(x.posted).toHaveLength(1);
   });
 });

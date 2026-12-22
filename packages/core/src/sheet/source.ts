@@ -63,6 +63,10 @@ export function sourceDrawing(m: Model, s: SheetSource): Drawing | null {
 export const sourcePending = (m: Model, s: SheetSource): boolean =>
   s.kind === 'view3d' && !drawnView3d(m, s.id).ready;
 
+/** Kresbu se nepodařilo spočítat (3D pohled ve webu); vidět je poslední povedená. */
+export const sourceFailed = (m: Model, s: SheetSource): boolean =>
+  s.kind === 'view3d' && !!drawnView3d(m, s.id).failed;
+
 export interface Box {
   readonly min: Vec2;
   readonly max: Vec2;

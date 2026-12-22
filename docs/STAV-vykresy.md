@@ -231,7 +231,7 @@ kresby jako seznam, takže je půjde před výpočtem posunout.
 Rozhodl Code (k potvrzení):
 
 1. Hotový směr i otáčení natočí jen okno; pohled a výkres změní až *Uložit pohled kamery*. Směry z rohů jsou
-   izometrie a přepnou pohled na axonometrii, ostatní nechají projekci. Zepředu = od jihu.
+   izometrie (axonometrie, do uložení jen v okně), ostatní nechají projekci. Zepředu = od jihu.
 2. Měřítko (výchozí 1:100) a šířka perspektivy (150 mm) patří pohledu, na všech výkresech stejné.
 3. Pera: vnitřní hrana = pero pohledu, řez = pero řezu, obrys mezi nimi; výplň řezu = výplň materiálu jako v řezu.
 4. Skica a Čárový se kreslí jako Skryté hrany; stíny, šrafy a spáry povrchů a šikmá rovina řezu se nekreslí. Panel

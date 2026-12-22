@@ -1,6 +1,6 @@
 // Řádky vybrané kresby 3D pohledu (3D pohled na výkrese, body 3 a 5): u perspektivy šířka na papíře místo měřítka,
 // co z režimu pohledu výkres nekreslí a že se kresba právě počítá.
-import { notOnSheet, paperWidthOf, sourcePending, type SheetSource } from '@bim-light/core';
+import { notOnSheet, paperWidthOf, sourceFailed, sourcePending, type SheetSource } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Button } from '../kit/Button.tsx';
 import { open3DView } from '../../view3d/state.ts';
@@ -32,6 +32,11 @@ export function View3DRows({ s, source }: { s: Session; source: SheetSource }) {
       {sourcePending(s.model, source) && (
         <p class="muted" data-testid="sheet-drawing-pending">
           Kresba se počítá…
+        </p>
+      )}
+      {sourceFailed(s.model, source) && (
+        <p class="muted" data-testid="sheet-drawing-failed">
+          Kresbu se nepodařilo spočítat, výkres ukazuje poslední povedenou.
         </p>
       )}
       <Button testid="sheet-drawing-open-3d" onClick={() => open3DView(s, v.id)}>
