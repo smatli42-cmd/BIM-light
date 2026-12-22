@@ -24,6 +24,32 @@ interface Table {
 }
 
 describe('AI scénář: okna a dveře', () => {
+  it('maketa-editor-typu / 5.5: trojdílné okno, velikost jednoho dílu a převzaté členění stejnými příkazy jako myší', () => {
+    const c = start();
+    const [a, b] = ['okno-1k', 'okno-2k'].map((template) =>
+      must(c.ai.call<string[]>('windowType.create', { template })[0]),
+    ) as [string, string];
+    c.ai.call('windowType.update', { typeId: a, width: 1800 });
+    c.ai.call('windowType.splitPanel', { typeId: a, path: [], dir: 'cols', at: 500 });
+    c.ai.call('windowType.splitPanel', { typeId: a, path: [1], dir: 'cols' });
+    const sizes = (path: number[]) => {
+      let n = must(c.ai.model().windowTypes[a]).grid;
+      for (const i of path) n = must(n.kind === 'split' ? n.children[i] : undefined);
+      return n.kind === 'split' ? n.sizes : null;
+    };
+    // Jeden díl na míru (přepis kóty): druhý „zbytek“ se dopočte, i když byl zadaný ten první.
+    c.ai.call('windowType.setSplit', { typeId: a, path: [], part: { index: 1, size: 1000 } });
+    expect(sizes([])).toEqual([null, 1000]);
+    c.ai.call('windowType.setSplit', { typeId: a, path: [], part: { index: 1, size: null } });
+    expect(sizes([])).toEqual([null, null]);
+    const bad = c.ai.raw('windowType.setSplit', { typeId: a, path: [], part: { index: 0, size: 5000 } });
+    expect(bad.error?.message).toMatch(/50 až \d+ mm/);
+    c.ai.call('windowType.copyGrid', { typeId: b, fromTypeId: a });
+    expect(must(c.ai.model().windowTypes[b]).grid).toEqual(must(c.ai.model().windowTypes[a]).grid);
+    c.ai.call('windowType.resetGrid', { typeId: b });
+    expect(must(c.ai.model().windowTypes[b]).grid.kind).toBe('panel');
+  });
+
   it('šablona → okno ve stěně, úprava typu a členění, dveře, výpis oken a dveří', () => {
     const c = start();
     const walls = room(c);
