@@ -84,12 +84,14 @@ describe(`${N}: značka v pohledu – pero, fasáda, pata, kóta nad maskou`, ()
     expect(first).toBeGreaterThan(mask);
   });
 
-  // fronta Z1-4: dotaz grafiky nezná skrytí vrstvou – hlásí „vidět“. Až se opraví, `.fails` smazat.
-  it.fails(`fronta Z1-4 – ${N} 7: „proč“ grafiky řekne, že značku skryl styl Projekt`, () => {
+  it(`fronta Z1-4 – ${N} 7: „proč“ grafiky řekne, že značku skryl styl Projekt`, () => {
     const f = fixture();
     const s = place(f, { storeyId: f.storeyId, blockId: tree(f) });
     const [v] = f.run('view.create', { storeyId: f.storeyId, styleId: f.style('Projekt') });
     const r = f.editor.query('element.graphics', { elementId: s, viewId: v });
     expect(r.ok && (r.data as { effect: { visible: boolean } }).effect.visible).toBe(false);
+    expect(r.ok && (r.data as { why: { visible: { source: string } } }).why.visible.source).toContain(
+      'skryto stylem Projekt',
+    );
   });
 });

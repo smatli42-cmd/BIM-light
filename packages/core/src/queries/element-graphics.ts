@@ -27,6 +27,7 @@ import { foreignFillItems } from '../window/fill-items.ts';
 import { tagFacts } from '../tag/draw.ts';
 import { dimensionFacts } from '../view/draw-view.ts';
 import { itemSubject } from '../view/item-layer.ts';
+import { hiddenByLayer } from './hidden-by-layer.ts';
 import type { GraphicView } from '../view/types.ts';
 import { defineQuery } from './types.ts';
 
@@ -102,7 +103,11 @@ function ownFacts(m: Model, it: ModelItem): ElementFacts {
 export function elementGraphicsData(m: Model, view: GraphicView, elementId: string) {
   const it = itemOf(m, elementId);
   if (!it) return fail('not-found', `Prvek ${elementId} neexistuje`);
-  const g = resolveGraphics(m.display, view, factsOf(m, it));
+  const facts = factsOf(m, it);
+  const g = resolveGraphics(m.display, view, facts);
+  const hidden = g.effect.visible === false ? null : hiddenByLayer(m, view, it, facts);
+  const effect = hidden ? { ...g.effect, visible: false } : g.effect;
+  const why = hidden ? { ...g.why, visible: hidden } : g.why;
   // Šrafy řezu a povrchové šrafy (skupina Šrafy, H1c) platí pro každý modelový prvek.
   const model = !(it.kind in ANNOTATION_KINDS);
   const foreign = it.kind === 'opening' ? foreignFillItems(m.windowTypes, it.record.fill) : () => false;
@@ -111,7 +116,7 @@ export function elementGraphicsData(m: Model, view: GraphicView, elementId: stri
     const { why, ...state } = g.itemState(d.key as ItemKey);
     return { ...state, label: d.label, group: d.group, hasLine: d.line !== undefined, why };
   });
-  return { kind: it.kind, effect: g.effect, why: g.why, items };
+  return { kind: it.kind, effect, why, items };
 }
 
 /** Má druh prvku vlastní grafiku (a tedy položky v info boxu)? */
