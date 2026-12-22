@@ -2,8 +2,9 @@
 // režim zobrazení, slunce a stíny, rovina řezu, mřížka, ořezový kvádr, procházka, výběr kliknutím
 // a zvýraznění vybraných prvků. Kreslí jen na požádání (po změně kamery nebo scény), aby nebralo výkon půdorysu.
 import {
-  Box3,
+  type Box3,
   Color,
+  type GridHelper,
   Group,
   MeshLambertMaterial,
   Raycaster,
@@ -20,9 +21,10 @@ import type { Box3D } from './clip.ts';
 import { exactCut } from './clip-plane.ts';
 import { clipPlaneOf, CutGizmo } from './cut-gizmo.ts';
 import { makeGrid } from './grid.ts';
-import { buildMeshes, DEFAULT_LOOK, disposeGroup, highlight, Materials, type Look } from './mesh.ts';
+import { keepDrawOrder } from './draw-order.ts';
+import { GpuScene } from './gpu-scene.ts';
+import { DEFAULT_LOOK, type Look } from './mesh.ts';
 import type { Solid } from './solids.ts';
-import { buildJoints, buildSheets } from './sheets-mesh.ts';
 import { SunLight } from './sun-light.ts';
 import type { Sheet } from './surface-sheets.ts';
 import type { JointLines } from './joint-lines.ts';
@@ -37,14 +39,10 @@ export class Viewer {
   readonly rig: CameraRig;
   readonly walk: Walk;
   private readonly scene = new Scene();
-  readonly root = new Group();
+  /** Sítě prvků, povrchů a spár; po změně se vymění jen ty, které se liší. */
+  private readonly content: GpuScene;
   /** Dočasné kresby nad modelem (zvýraznění plochy při přetažení povrchu, face-highlight.ts). */
   readonly overlay = new Group();
-  private mats = new Materials();
-  private groups = new Map<string, Group>();
-  solids: readonly Solid[] = [];
-  private sheets: readonly Sheet[] = [];
-  private joints: readonly JointLines[] = [];
   private readonly selectedMat: MeshLambertMaterial;
   private frame = 0;
   /** Po dispose se nic nevykresluje (kontext je pryč). */
@@ -54,7 +52,8 @@ export class Viewer {
   private readonly offHandles: () => void;
   private readonly sun = new SunLight();
   private look: SceneLook = { ...DEFAULT_LOOK, sunDir: { x: -0.3, y: -0.6, z: 0.75 } };
-  private grid: Group | null = null;
+  private grid: GridHelper | null = null;
+  private gridKey = '';
   private liveCut = false;
   /** Které prvky jde kliknutím trefit (Zobrazit skryté prvky: jen skryté); null = všechny. */
   pickable: ((id: string) => boolean) | null = null;
@@ -72,6 +71,7 @@ export class Viewer {
     this.renderer = new WebGLRenderer({ canvas, antialias: true });
     this.renderer.setPixelRatio(window.devicePixelRatio || 1);
     this.renderer.localClippingEnabled = true;
+    keepDrawOrder(this.renderer);
     this.scene.background = new Color(colors.background);
     this.selectedMat = new MeshLambertMaterial({ color: colors.selection });
     this.rig = new CameraRig(canvas, () => this.render());
@@ -83,8 +83,15 @@ export class Viewer {
     );
     this.gizmo = new BoxGizmo(colors.selection);
     this.cut = new CutGizmo(colors.selection);
+    // Až po pomůckách: ty se kreslí před obsahem scény.
+    this.content = new GpuScene(this.selectedMat);
     this.scene.add(this.sun.group, this.root, this.overlay, this.gizmo.group, this.cut.group);
     this.offHandles = installHandles(this);
+  }
+
+  /** Skupiny prvků (`userData.elementId`), povrchů a spár. */
+  get root(): Group {
+    return this.content.root;
   }
 
   get camera() {
@@ -93,7 +100,7 @@ export class Viewer {
 
   /** Obsah scény (m), bez pomůcek. */
   bounds(): Box3 {
-    return new Box3().setFromObject(this.root);
+    return this.content.bounds();
   }
 
   /** Ořezový kvádr: obrys a úchyty (null = vypnutý). */
@@ -107,41 +114,47 @@ export class Viewer {
    * (view3d/clip-plane.ts); obraz ji ořezává jen během tažení (`live`) a u šikmé roviny.
    */
   setCut(plane: CutPlane3d | null, live = false) {
-    const same = JSON.stringify(plane) === JSON.stringify(this.cut.value) && live === this.liveCut;
     this.liveCut = live;
     const b = this.bounds();
     this.cut.set(plane, b.isEmpty() ? 20 : b.getSize(new Vector3()).length() * 0.8, live);
-    if (!same) this.rebuild();
-    this.render();
+    this.applyLook();
   }
 
   /** Režim zobrazení, barvy motivu, stíny a směr ke slunci. */
   setLook(look: SceneLook) {
-    const prev = this.look;
     this.look = look;
     this.scene.background = new Color(look.background);
-    const remesh =
-      prev.mode !== look.mode ||
-      prev.background !== look.background ||
-      prev.ink !== look.ink ||
-      prev.shadows !== look.shadows;
-    if (remesh) this.rebuild();
-    else this.updateSun();
+    this.applyLook();
+  }
+
+  /** Vzhled do materiálů scény (tvary zůstanou), slunce podle obsahu. */
+  private applyLook() {
+    const c = this.cut.value;
+    const clip = c && (this.liveCut || !exactCut(c)) ? [clipPlaneOf(c)] : [];
+    this.content.setLook({ ...this.look, clip });
+    this.updateSun();
     this.render();
   }
 
-  /** Mřížka v pracovní rovině ve výšce `z` mm; null = bez mřížky. */
+  /** Mřížka v pracovní rovině ve výšce `z` mm; null = bez mřížky. Nová jen při jiné výšce, barvě nebo obsahu. */
   setGrid(z: number | null) {
-    if (this.grid) {
-      this.scene.remove(this.grid);
-      disposeGroup(this.grid);
-      this.grid = null;
-    }
+    const bounds = this.bounds();
+    const key = z === null ? '' : JSON.stringify([z, this.look.background, bounds]);
+    if (key === this.gridKey) return;
+    this.gridKey = key;
+    this.dropGrid();
     if (z !== null) {
-      this.grid = new Group().add(makeGrid(this.bounds(), z * 0.001, this.look.background));
+      this.grid = makeGrid(bounds, z * 0.001, this.look.background);
       this.scene.add(this.grid);
     }
     this.render();
+  }
+
+  private dropGrid() {
+    if (!this.grid) return;
+    this.scene.remove(this.grid);
+    this.grid.dispose();
+    this.grid = null;
   }
 
   get hasGrid(): boolean {
@@ -167,27 +180,16 @@ export class Viewer {
     return (hit?.object.userData as HandleRef | undefined) ?? null;
   }
 
-  /** Nahradí obsah scény tělesy modelu a povrchy místností. */
+  /** Nahradí obsah scény tělesy modelu a povrchy místností; nezměněné prvky zůstanou v grafické kartě. */
   setSolids(solids: readonly Solid[], sheets: readonly Sheet[] = [], joints: readonly JointLines[] = []) {
-    this.solids = solids;
-    this.sheets = sheets;
-    this.joints = joints;
-    this.rebuild();
-  }
-
-  private rebuild() {
-    disposeGroup(this.root);
-    this.root.clear();
-    this.mats.dispose();
-    const c = this.cut.value;
-    const clip = c && (this.liveCut || !exactCut(c)) ? [clipPlaneOf(c)] : [];
-    this.mats = new Materials({ ...this.look, clip });
-    this.groups = buildMeshes(this.solids, this.mats);
-    for (const g of this.groups.values()) this.root.add(g);
-    this.root.add(buildSheets(this.sheets, this.mats));
-    this.root.add(buildJoints(this.joints, this.mats));
+    this.content.setContent(solids, sheets, joints);
     this.updateSun();
     this.render();
+  }
+
+  /** Počty objektů grafické karty, které drží obsah scény. */
+  get counts() {
+    return this.content.counts;
   }
 
   private updateSun() {
@@ -195,12 +197,11 @@ export class Viewer {
   }
 
   get elementIds(): string[] {
-    return [...this.groups.keys()];
+    return this.content.elementIds;
   }
 
   setSelection(ids: readonly string[]) {
-    const set = new Set(ids);
-    for (const [id, g] of this.groups) highlight(g, set.has(id) ? this.selectedMat : null);
+    this.content.setSelection(ids);
     this.render();
   }
 
@@ -240,12 +241,11 @@ export class Viewer {
     cancelAnimationFrame(this.frame);
     this.walk.stop();
     this.offHandles();
-    this.setGrid(null);
+    this.dropGrid();
     this.gizmo.dispose();
     this.cut.dispose();
     this.sun.dispose();
-    disposeGroup(this.root);
-    this.mats.dispose();
+    this.content.dispose();
     this.selectedMat.dispose();
     this.rig.controls.dispose();
     this.renderer.dispose();
