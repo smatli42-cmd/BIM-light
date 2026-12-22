@@ -4,6 +4,7 @@ import { add, type Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
+import { copiedRoof } from '../../roof/copy.ts';
 import { EAVE_CUTS, ROOF_EDGE_KINDS, type EaveCut, type Roof, type RoofEdgeKind } from '../../roof/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -138,7 +139,7 @@ export const roofMove = defineCommand<{ roofIds: Id[]; vector: Vec2; copy?: bool
   label: 'Posunout střechu',
   description:
     'Posune střechy o vektor v půdorysu (mm). copy = ponechat původní a vytvořit posunuté kopie ' +
-    '(vrací id kopií).',
+    '(vrací id kopií; kopie střechy vikýře je samostatná střecha).',
   group: 'Střecha',
   params: S.object({ roofIds: ROOF_IDS, vector: S.point, copy: { type: 'boolean' } }, ['roofIds', 'vector']),
   run(model, p, ctx) {
@@ -147,6 +148,11 @@ export const roofMove = defineCommand<{ roofIds: Id[]; vector: Vec2; copy?: bool
       const moved = { ...r, outline: r.outline.map((q) => add(q, p.vector)) };
       return p.copy ? { ...moved, id: ctx.newId() } : moved;
     });
-    return { model: putElements(model, out), created: p.copy ? out.map((r) => r.id) : [] };
+    if (p.copy) {
+      const map = new Map(p.roofIds.map((id, i) => [id, (out[i] as Roof).id]));
+      const copies = out.map((r) => copiedRoof(model, r, map));
+      return { model: putElements(model, copies), created: copies.map((r) => r.id) };
+    }
+    return { model: putElements(model, out), created: [] };
   },
 });

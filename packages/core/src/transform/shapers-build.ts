@@ -18,6 +18,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Beam } from '../beam/types.ts';
 import type { Slab } from '../slab/types.ts';
+import { copiedRoof } from '../roof/copy.ts';
 import type { Roof } from '../roof/types.ts';
 import type { Wall } from '../wall/types.ts';
 import type { WallMotion } from '../wall/propagate.ts';
@@ -126,14 +127,16 @@ export const roofShaper: Shaper = {
       t.z,
     ),
   copy(model, ids, ts, ctx, maps) {
-    const copies = ts.flatMap((t, i) =>
-      ids.map((id) => {
-        const r = shapedRoof(roofOf(model, id), t);
-        const c = { ...r, id: ctx.newId(), refOffset: r.refOffset + t.z };
-        maps[i]?.set(id, c.id);
-        return c;
-      }),
-    );
+    const copies = ts
+      .flatMap((t, i) =>
+        ids.map((id) => {
+          const r = shapedRoof(roofOf(model, id), t);
+          const c = { ...r, id: ctx.newId(), refOffset: r.refOffset + t.z };
+          maps[i]?.set(id, c.id);
+          return { c, i };
+        }),
+      )
+      .map(({ c, i }) => copiedRoof(model, c, maps[i] as Map<Id, Id>, ts[i]?.mirrored));
     return { model: putElements(model, copies), created: copies.map((r) => r.id) };
   },
 };
