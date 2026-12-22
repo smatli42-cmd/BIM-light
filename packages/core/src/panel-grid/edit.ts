@@ -140,3 +140,19 @@ export function dividerSizes(
   const nb = b.map((v, i) => (i === index + 1 ? x : v));
   return sizes.map((_, i) => (i === sizes.length - 1 ? null : Math.round((nb[i + 1] ?? 0) - (nb[i] ?? 0))));
 }
+
+/**
+ * Velikosti dílů, když má díl `index` měřit `size` mm: ostatní pevné díly zůstanou a zbytek dopočte díl „zbytek“.
+ * Není-li už žádný jiný, uvolní se sousední díl – jinak by se zadaná velikost poměrně zmenšila (cellBounds).
+ */
+export function partSizes(
+  sizes: readonly (number | null)[],
+  index: number,
+  size: number | null,
+): (number | null)[] {
+  if (index < 0 || index >= sizes.length) throw new GridPathError(`Dělení má ${sizes.length} dílů`);
+  const out = sizes.map((v, i) => (i === index ? size : v));
+  if (out.some((v) => v === null)) return out;
+  const free = index === out.length - 1 ? index - 1 : index + 1;
+  return out.map((v, i) => (i === free ? null : v));
+}

@@ -1,7 +1,16 @@
 // Příkazy členění okna / dveří (mřížka polí, základ 18; editor okna – nástroje Sloupek / Příčka):
 // rozdělit pole, sloučit, změnit pole a velikosti dílů, celý strom, převzít členění, zrušit členění.
 import type { Id } from '../../ids/index.ts';
-import { firstPanel, GridPathError, mergeAt, setPanel, setSplit, splitPanel } from '../../panel-grid/edit.ts';
+import {
+  firstPanel,
+  GridPathError,
+  mergeAt,
+  nodeAt,
+  partSizes,
+  setPanel,
+  setSplit,
+  splitPanel,
+} from '../../panel-grid/edit.ts';
 import {
   OPERATIONS,
   type GridNode,
@@ -9,6 +18,7 @@ import {
   type GridPath,
   type SplitDir,
 } from '../../panel-grid/types.ts';
+import { windowElevation } from '../../window/elevation.ts';
 import type { WindowType } from '../../window/types.ts';
 import type { Model } from '../../model/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
@@ -77,17 +87,35 @@ export const windowTypeSetPanel = defineCommand<
   },
 });
 
+/** Nejmenší díl, který jde zadat číslem (mm). */
+const MIN_PART = 50;
+
+/** Velikosti dílů, když se zadá jen jeden: musí se do dělení vejít i s ostatními. */
+function withPart(t: WindowType, path: GridPath, part: { index: number; size: number | null }) {
+  const n = nodeAt(t.grid, path);
+  if (n.kind !== 'split') throw new GridPathError('Velikosti má jen dělení');
+  const sizes = partSizes(n.sizes, part.index, part.size);
+  const s = windowElevation(t).splits.find((x) => x.path.join() === path.join());
+  if (!s || part.size === null) return sizes;
+  const others = sizes.reduce<number>((sum, v, i) => sum + (i === part.index ? 0 : (v ?? MIN_PART)), 0);
+  const max = Math.round((s.bounds[s.bounds.length - 1] ?? 0) - others);
+  if (part.size < MIN_PART || part.size > max)
+    throw new GridPathError(`Díl může mít ${MIN_PART} až ${max} mm (od rámu k ose sloupku)`);
+  return sizes;
+}
+
 export const windowTypeSetSplit = defineCommand<{
   typeId: Id;
   path: GridPath;
   sizes?: (number | null)[];
+  part?: { index: number; size: number | null };
   bar?: number | null;
 }>({
   name: 'windowType.setSplit',
   label: 'Velikosti dílů',
   description:
     'Velikosti dílů dělení (mm osa k ose, null = zbytek rovným dílem) a šířka sloupku / příčky ' +
-    '(null = jako rám, 0 = štulp).',
+    '(null = jako rám, 0 = štulp). part = jen jeden díl (index od 0 zleva / shora), ostatní se dopočtou.',
   group: 'Okno',
   params: S.object(
     {
@@ -97,17 +125,25 @@ export const windowTypeSetSplit = defineCommand<{
         type: 'array',
         items: { oneOf: [{ type: 'number', minimum: 0 }, { type: 'null' }] },
       } as JsonSchema,
+      part: S.object(
+        {
+          index: { type: 'integer', minimum: 0, description: 'pořadí dílu od 0 (zleva / shora)' },
+          size: { oneOf: [{ type: 'number', exclusiveMinimum: 0 }, { type: 'null' }] } as JsonSchema,
+        },
+        ['index', 'size'],
+      ),
       bar: { oneOf: [{ type: 'number', minimum: 0 }, { type: 'null' }] } as JsonSchema,
     },
     ['typeId', 'path'],
   ),
   run: (m, p) =>
-    withGrid(m, p.typeId, (g) =>
-      setSplit(g, p.path, {
-        ...(p.sizes ? { sizes: p.sizes } : {}),
+    withGrid(m, p.typeId, (g, t) => {
+      const sizes = p.part ? withPart(t, p.path, p.part) : p.sizes;
+      return setSplit(g, p.path, {
+        ...(sizes ? { sizes } : {}),
         ...('bar' in p ? { bar: p.bar ?? null } : {}),
-      }),
-    ),
+      });
+    }),
 });
 
 const NODE: JsonSchema = {
