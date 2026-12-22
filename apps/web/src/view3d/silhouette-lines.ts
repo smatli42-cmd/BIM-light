@@ -4,7 +4,7 @@
 // nepočítá ani neposílá; perspektiva i axonometrie mají týž výpočet.
 import { BufferAttribute, BufferGeometry, type LineBasicMaterial } from 'three';
 
-/** Sousední trojúhelníky v jedné rovině (kosinus) obrys netvoří. */
+/** Trojúhelníky v jedné rovině (kosinus) obrys netvoří. Volnější práh by v něm udělal mezery (mírně prohnuté plochy). */
 const FLAT = 1 - 1e-9;
 /** Trojúhelník nižší než tohle (mm) nemá vlastní normálu (body v přímce podél rovné hrany). */
 const THIN = 1e-3;
