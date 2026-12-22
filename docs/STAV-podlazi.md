@@ -16,8 +16,8 @@ nebyl, rozhraní je podle Archicadu (Nastavení podlaží) a Revitu (Levels). Sc
   Vložit nad / Vložit pod / Duplikovat / Smazat / Otevřít / Hotovo. Otevření: Nastavení ▸ Nastavení podlaží…,
   ⚙ u nadpisu Podlaží v Obsahu, pravý klik na podlaží v Obsahu. V Obsahu dvojklik podlaží přejmenuje.
   Starý panel dole v Projektu (`StoreysPanel.tsx`) je zrušený.
-- **Řez (Revit Levels, 2026-12-19):** modré pomocné značky jen na obrazovce (`ui/section/section-storey-level.ts`,
-  `storey-level-paint.ts`); tažení názvu mění úroveň po 10 mm (`storey.update elevation`), šipka posune konec
+- **Řez (Revit Levels, 2026-12-19):** modré pomocné značky jen na obrazovce (`interaction/section/select/storey-level.ts`,
+  `render/storey-level.ts`); tažení názvu mění úroveň po 10 mm (`storey.update elevation`), šipka posune konec
   (`section.setStoreyLevelExtent`), klik na výšku ji přepíše, dvojklik na název přejmenuje.
 - Testy: `storey-insert.test.ts`, `section/storey-levels.test.ts`, AI scénář `scenario-storeys.test.ts`,
   e2e `podlazi.spec.ts` (upravené `vyska`, `lista`, `ukazky`, `nahled-3d-rozsah` kvůli 1.PP v domě).

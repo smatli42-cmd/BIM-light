@@ -24,7 +24,7 @@ Screenshot z Arditu zatím nemáme – rozhraní drží uspořádání Archicadu
   tečna, průsečíky čar navzájem i se stěnami a obrysy desek; `plan.snapPoint` je vidí také.
 - **Sandbox:** nástroje Čára (Shift+L), Řetězová čára (Shift+P) s Obdélníkem (Shift+B), Oblouk (Shift+A),
   Kružnice (Shift+K), Šrafa (Shift+H) – společný motor `interaction/tools/draft/draft-engine.ts` pro
-  půdorys (`draft-tool.ts`) i okno řezu (`ui/section/section-draft.ts`); plovoucí nabídka úseku po prvním
+  půdorys (`draft-tool.ts`) i okno řezu (`interaction/section/drafts.ts`); plovoucí nabídka úseku po prvním
   kliku (jako u Stěny), délka / úhel / poloměr napsat, Tab, Enter, Backspace, klik na první bod uzavře.
   Info box: metody (ikony), pero, typ čáry, vlastní barva, šrafa, výplň, obrys; vybraná kresba: totéž
   přes `draft.update`, délka / plocha, zámek. Výběr klikem, Shift, rámečkem, tažením; úchyty bodů;

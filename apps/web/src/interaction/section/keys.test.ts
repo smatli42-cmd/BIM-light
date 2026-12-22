@@ -60,28 +60,3 @@ describe(T, () => {
     expect(d.v.ox).toBe(ox1);
   });
 });
-
-describe('revize 61-1 / rozdíly řezu proti půdorysu (dnešní stav před převodem)', () => {
-  it('revize 61-1 / rozdíly: Ctrl + rámeček přidává; F3, F8 a šipky řez nezná', () => {
-    const { s, d, left, right, win } = room();
-    d.click(5850, 500);
-    d.drag({ x: 1500, y: 3400 }, { x: 2600, y: -300 }, { ctrl: true });
-    expect(d.picked()).toEqual({ wallIds: [right, left], openingIds: [win] });
-    expect([d.key('F3'), d.key('F8'), d.key('ArrowUp'), d.key('c', { ctrl: true })]).toEqual([
-      false,
-      false,
-      false,
-      false,
-    ]);
-    expect(s.clipboard).toBeNull();
-  });
-
-  it('revize 61-1 / rozdíly: Posun přichytává i s vypnutým F3 a F8 nedrží směr', () => {
-    const { s, d } = room();
-    s.screen = { ...s.screen, snap: false, ortho: true };
-    d.click(5850, 500);
-    d.key('m');
-    d.move(6290, 3010);
-    expect(d.snap()).toMatch(/^roh/);
-  });
-});

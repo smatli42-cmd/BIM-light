@@ -3,9 +3,9 @@
 // čára šikmo ven a vodorovně pod textem, nad ní název a výška. Velikosti v px obrazovky (jako úchopy), takže
 // značky jsou čitelné při každém přiblížení. Geometrie úrovní je v jádře (sectionStoreyLevels).
 import type { StoreyLevel, Vec2 } from '@bim-light/core';
-import type { Viewport } from '../../canvas/viewport.ts';
-import { AUX } from '../../render/overlay.ts';
-import { uiPx } from '../../session/ui-scale.ts';
+import type { Viewport } from '../canvas/viewport.ts';
+import { AUX } from './overlay.ts';
+import { uiPx } from '../session/ui-scale.ts';
 
 export type LevelSide = 'left' | 'right';
 export type HeadPart = 'end' | 'name' | 'value';

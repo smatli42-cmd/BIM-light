@@ -1,68 +1,87 @@
-// Plátno řezu / pohledu v pracovním okně: kresba z jádra (drawSection) přes stejné vykreslení primitiv jako
-// půdorys (pera podle měřítka řezu, podklad podle motivu); vybrané výškové kóty barvou výběru, náhled nástroje
-// Výšková kóta (section-input.ts). Kolečko přiblíží; při otevření se kresba vejde do okna. Překreslí se při
-// každé změně modelu (řez se počítá z modelu, nic se neukládá).
+// Plátno řezu / pohledu v pracovním okně – hostitel společné služby interakce (standard ručního kreslení, RK3):
+// převádí události prohlížeče pro Controller nad plochou řezu (interaction/section/surface.ts) a překresluje.
+// Při otevření se kresba vejde do okna; překreslí se při každé změně modelu (řez se počítá z modelu).
 import { useEffect, useRef } from 'preact/hooks';
 import { Viewport } from '../../canvas/viewport.ts';
+import { Controller, type RawPointer } from '../../interaction/controller.ts';
+import { attachSurface, SectionSurface } from '../../interaction/section/surface.ts';
+import type { TrackerField } from '../../interaction/types.ts';
+import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
+import { sectionNeedsPaint } from '../../render/window-paint.ts';
 import { onHistoryStep } from '../../session/history.ts';
 import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
-import { SectionInput } from './section-input.ts';
+import type { Vec2 } from '@bim-light/core';
 import { cardTimer, type CardState } from './section-card.ts';
-import type { SectionTracker } from './section-grips.ts';
-import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
-import { sectionPainter, type SectionPaintCtx } from './section-paint.ts';
-import { sectionNeedsPaint } from '../../render/window-paint.ts';
+import { sectionPainter } from './section-paint.ts';
 
-/** Poloha myši v px plátna. */
-function offset(canvas: HTMLCanvasElement, e: MouseEvent) {
-  const r = canvas.getBoundingClientRect();
-  return { x: e.clientX - r.left, y: e.clientY - r.top };
+/** Pole trackeru u kurzoru okna řezu. */
+export interface SectionTrackerState {
+  readonly fields: readonly TrackerField[];
+  readonly at: Vec2;
 }
 
+interface Host {
+  readonly canvas: HTMLCanvasElement;
+  readonly s: Session;
+  readonly index: number;
+  readonly surface: SectionSurface;
+  readonly controller: Controller;
+  readonly onCard: (c: CardState) => void;
+}
+
+const raw = (canvas: HTMLCanvasElement, e: MouseEvent): RawPointer => {
+  const r = canvas.getBoundingClientRect();
+  return {
+    x: e.clientX - r.left,
+    y: e.clientY - r.top,
+    button: e.button,
+    shift: e.shiftKey,
+    ctrl: e.ctrlKey || e.metaKey,
+    alt: e.altKey,
+  };
+};
+
+const isField = (t: EventTarget | null) =>
+  t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement;
+
 /** Myš, kolečko a klávesy; vrací úklid. */
-function events(c: SectionPaintCtx): () => void {
-  const { canvas, v, input } = c;
-  const schedule = () => (
-    c.schedule(),
-    c.onTracker(input.grips.tracker() ?? input.beam.tracker() ?? input.transform.tracker())
+function events({ canvas, s, index, surface, controller, onCard }: Host): () => void {
+  /** Tlačítka stisknutá na plátně: tažení běží dál i mimo něj. */
+  const held = new Set<number>();
+  const card = cardTimer(
+    s,
+    () => surface.tool.hoverId?.() ?? null,
+    onCard,
+    () => surface.tool.hoverTab?.() ?? null,
   );
-  const at = (e: MouseEvent) => offset(canvas, e);
   const onWheel = (e: WheelEvent) => {
     e.preventDefault();
-    v.zoomAt(at(e), e.deltaY < 0 ? 1.15 : 1 / 1.15);
-    schedule();
+    const p = raw(canvas, e);
+    controller.wheel(p.x, p.y, e.deltaY);
   };
-  // Ctrl+klik přidá / ubere z výběru jako Shift (zvyk Windows; pravidla-interakce: Skupiny prvků 1).
-  const add = (e: MouseEvent) => e.shiftKey || (e.button === 0 && (e.ctrlKey || e.metaKey));
-  const onDown = (e: MouseEvent) => (input.down(at(e), e.button, add(e), e.altKey), schedule());
-  const card = cardTimer(
-    c.s,
-    () => input.sel.hover,
-    c.onCard,
-    () => input.tabCard,
-  );
+  const onDown = (e: MouseEvent) => {
+    held.add(e.button);
+    controller.down(raw(canvas, e));
+  };
   const onMove = (e: MouseEvent) => {
-    const p = at(e);
+    const p = raw(canvas, e);
     const inside = p.x >= 0 && p.y >= 0 && p.x <= canvas.clientWidth && p.y <= canvas.clientHeight;
-    if (input.move(p, e.altKey, e.shiftKey)) schedule();
+    if (inside || held.size) controller.move(p);
+    else if (surface.cursor.inside) controller.leave();
     if (inside) card.move(p, e.buttons);
-    else {
-      card.hide();
-      // Zvýraznění pod kurzorem zhasne mimo plochu (standard 2.14).
-      if (input.drafts.edit.leave()) schedule();
-    }
+    else card.hide();
   };
-  const onUp = () => (input.up(), schedule());
-  const onDbl = (e: MouseEvent) => input.dbl(at(e)) && schedule();
+  const onUp = (e: MouseEvent) => {
+    if (held.delete(e.button)) controller.up(raw(canvas, e));
+  };
+  const onDbl = (e: MouseEvent) => controller.dblclick(raw(canvas, e));
   const onKey = (e: KeyboardEvent) => {
-    const t = e.target;
-    if (c.s.active !== c.index || t instanceof HTMLInputElement || t instanceof HTMLSelectElement) return;
-    if (e.key === 'Escape') input.sel.escape();
-    if (!input.key(e.key, e.ctrlKey || e.metaKey, e.shiftKey)) return;
+    if (s.active !== index || isField(e.target)) return;
+    const k = { key: e.key, shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey, alt: e.altKey };
+    if (!controller.key(k)) return;
     e.preventDefault();
     card.sync();
-    schedule();
   };
   canvas.addEventListener('wheel', onWheel, { passive: false });
   canvas.addEventListener('mousedown', onDown);
@@ -80,28 +99,29 @@ function events(c: SectionPaintCtx): () => void {
   };
 }
 
+interface CanvasProps {
+  readonly s: Session;
+  readonly sectionId: string;
+  readonly index: number;
+  readonly onCard: (c: CardState) => void;
+  readonly onTracker: (t: SectionTrackerState | null) => void;
+}
+
 /** Překreslování, velikost plátna a ovládání; vrací úklid. */
-function attach(
-  canvas: HTMLCanvasElement,
-  s: Session,
-  sectionId: string,
-  index: number,
-  onCard: (c: CardState) => void,
-  onTracker: (t: SectionTracker | null) => void,
-): () => void {
+function attach(canvas: HTMLCanvasElement, p: CanvasProps): () => void {
+  const { s, sectionId, index } = p;
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => undefined;
   const v = new Viewport();
-  const input = new SectionInput(s, sectionId, v);
-  const paint = sectionPainter({ canvas, s, v, input, index, onCard }, ctx, sectionId);
   let frame = 0;
   const schedule = () => {
-    if (!frame)
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        paint();
-      });
+    const fields = surface.cursor.inside ? surface.tool.tracker() : null;
+    p.onTracker(fields && { fields, at: surface.cursor.screen });
+    if (!frame) frame = requestAnimationFrame(() => ((frame = 0), paint()));
   };
+  const surface = new SectionSurface(s, sectionId, v, schedule);
+  const controller = new Controller(s, surface);
+  const paint = sectionPainter({ canvas, s, v, surface, panning: () => controller.panning }, ctx, sectionId);
   const resize = () => {
     const ratio = window.devicePixelRatio || 1;
     const { width, height } = canvas.getBoundingClientRect();
@@ -113,35 +133,23 @@ function attach(
   resize();
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
-  // Pohyb kurzoru a výřez půdorysu se okna řezu netýkají (revize 58-1).
-  const off = s.subscribe((kind) => sectionNeedsPaint(kind) && schedule());
-  const offFont = onDrawingFontLoaded(schedule);
-  const offEvents = events({ canvas, s, v, input, schedule, index, onCard, onTracker });
-  const offHistory = onHistoryStep(s, () => input.modelChanged());
-  return () => {
-    offHistory();
-    cancelAnimationFrame(frame);
-    observer.disconnect();
-    off();
-    offFont();
-    offEvents();
-  };
+  const offs = [
+    // Pohyb kurzoru a výřez půdorysu se okna řezu netýkají (revize 58-1).
+    s.subscribe((kind) => sectionNeedsPaint(kind) && schedule()),
+    onDrawingFontLoaded(schedule),
+    events({ canvas, s, index, surface, controller, onCard: p.onCard }),
+    onHistoryStep(s, () => surface.modelChanged()),
+    attachSurface(s, index, surface),
+    () => (cancelAnimationFrame(frame), observer.disconnect()),
+  ];
+  return () => offs.forEach((off) => off());
 }
 
 /** Plátno řezu v pracovním okně `index`; klik nebo kolečko udělá okno aktivním. */
-export function SectionCanvas(p: {
-  s: Session;
-  sectionId: string;
-  index: number;
-  onCard: (c: CardState) => void;
-  onTracker: (t: SectionTracker | null) => void;
-}) {
+export function SectionCanvas(p: CanvasProps) {
   const { s, sectionId, index } = p;
   const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(
-    () => (ref.current ? attach(ref.current, s, sectionId, index, p.onCard, p.onTracker) : undefined),
-    [s, sectionId, index],
-  );
+  useEffect(() => (ref.current ? attach(ref.current, p) : undefined), [s, sectionId, index]);
   return (
     <canvas
       ref={ref}

@@ -231,8 +231,8 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| 61-1 | střední | B | Okno řezu má vlastní druhou obsluhu myši a kláves vedle společné služby půdorysu (základ 20) (`ui/section/section-input.ts`). |
-| 61-3 | střední | D | 2 700 řádků stavové logiky okna řezu nemá jednotkový test (`ui/section/`). |
+| R1222-1 ([stav](STAV-rezy.md)) | nízký | A | Rámeček v řezu nevybere kóty, popisy ani 2D kresbu (kóty 12) (`interaction/section/select/pick.ts`). |
+| R1222-2 | nízký | B | Zoom ve spodní liště řídí i u aktivního řezu půdorys (`ui/bottom/groups.tsx`). |
 | 31-2 | nízký | C | Po každém příkazu i náhledu se počítá obálka celé budovy kvůli automatickým pohledům (`commands/section/auto.ts`). |
 | 31-3 | nízký | B | Čára výškových úrovní v řezu má typ čáry napevno (součást 30-1) (`section/levels.ts`). |
 | 32-1 | nízký | C | Skrytý prvek v řezu vytvoří upravenou kopii modelu – mezipaměti podle `Model` se tím zahodí (`section/visible.ts`). |

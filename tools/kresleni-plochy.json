@@ -2,6 +2,7 @@
   "_popis": "Plochy, kde se myší kreslí nebo umisťuje (docs/standard-rucni-kresleni.md, část 5). Hlídač: tools/kresleni-plochy.test.mjs. Soubor nebo složka (končí /) s posluchačem pohybu myši mimo apps/web/src/interaction/ musí být v jedné ze skupin. prevod = výjimka, která ještě obchází společnou službu; nová výjimka jen se souhlasem uživatele a se záznamem v plánu převodu ve standardu.",
   "sluzba": {
     "apps/web/src/canvas/DrawingCanvas.tsx": "půdorys – události jdou do Controlleru (interaction/controller.ts)",
+    "apps/web/src/ui/section/SectionCanvas.tsx": "okno řezu a pohledu (RK3) – události jdou do Controlleru nad plochou řezu (interaction/section/surface.ts)",
     "apps/web/src/ui/cabinet-editor/editor-host.ts": "editor skříně (RK2) – tahy jdou do interaction/plane-drag.ts, pomůcky kreslí interaction/plane-drag-paint.ts",
     "apps/web/src/ui/assembly-editor/shared-end-drag.ts": "editor sestavy (A5d) – tah konce společného dílu jde do interaction/plane-drag.ts",
     "apps/web/src/ui/assembly-editor/assembly-dim-hover.ts": "editor sestavy (A5d 4) – body nástroje Kóta jdou do interaction/plane-pick.ts, přichycení jádro assemblyDimSnap"
@@ -21,14 +22,13 @@
   },
   "prevod": {
     "apps/web/src/ui/sheet/": "etapa RK1 – výkres a editor razítka (převádí session V3)",
-    "apps/web/src/ui/section/SectionCanvas.tsx": "etapa RK3 – okno řezu a pohledu",
     "apps/web/src/ui/room-elevation/RoomElevationCanvas.tsx": "etapa RK4 – výkres obkladu",
     "apps/web/src/ui/window-editor/Dividers.tsx": "etapa RK6 – editor okna (tažení příček)"
   },
   "_sada-2d": "Hlídač celé sady 2D nástrojů (návrh Editor 2D -2, 4.6; ED1): každý hostitel 2D kresby (soubor s new DraftEngine) připojuje motor úprav (SurfaceEdit, v půdorysu DraftEditTool) a každá lišta ploch nabízí celý seznam DRAFT_EDIT_TOOLS. Výjimky jen se souhlasem uživatele.",
   "sada-2d-hostitel": {
     "apps/web/src/interaction/tools/draft/draft-tool.ts": "půdorys – úpravy dělá DraftEditTool (interaction/tools/draft-edit/plan-tool.ts, tools/index.ts)",
-    "apps/web/src/ui/section/section-draft.ts": "okno řezu a pohledu",
+    "apps/web/src/interaction/section/drafts.ts": "okno řezu a pohledu",
     "apps/web/src/ui/sheet/paper-draft.ts": "papír – výkres i editor razítka"
   },
   "sada-2d-lista": {

@@ -185,9 +185,9 @@ describe('základ 22 / 2D kresba v řezu', () => {
     d.click(500, 1800, { alt: true });
     d.key('Escape');
     expect(s.tool.id).toBe('draftLine');
-    // Dnešní rozdíl proti půdorysu: druhý Esc nástroj neukončí (standard 2.12).
+    // Bez rozdělaného kroku vrátí Esc Výběr (standard 2.12).
     d.key('Escape');
-    expect(s.tool.id).toBe('draftLine');
+    expect(s.tool.id).toBe('select');
   });
 
   it('základ 22 / řetězová čára v řezu: Enter i dvojklik dokončí', () => {
@@ -268,8 +268,8 @@ describe('S4a / trám v řezu', () => {
     d.click(5000, 4000);
     d.click(7000, 4000);
     expect(d.names()[0]).toMatch(/^beam\.(joinCorner|trimToElement)$/);
-    // Dnešní rozdíl proti půdorysu: Esc bez prvního kliku nástroj neukončí (standard 2.15).
+    // Bez prvního kliku vrátí Esc Výběr (standard 2.12).
     d.key('Escape');
-    expect(s.tool.id).toBe('join');
+    expect(s.tool.id).toBe('select');
   });
 });

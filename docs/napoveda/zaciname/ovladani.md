@@ -16,6 +16,9 @@ poradi: 2
   deska pod ní, klik → vlastnosti desky.
 - **Tažení posune vybraný prvek**, i když je nad ním nebo pod ním jiný (klik bez tažení vybírá jako obvykle).
 - Kreslení: klik = bod, další klik = další bod; **Enter** nebo dvojklik dokončí.
+- **Okno řezu a pohledu** se ovládá stejně jako půdorys: šipky posunou výběr (vodorovně po řezu a svisle),
+  **Home** ukáže celý řez, **Z** vybrané, **F3** vypne přichytávání, **F8** drží vodorovně / svisle, **Esc** bez
+  rozdělaného kroku vrátí Výběr. Vložit (Ctrl+V) a Měřítko jdou jen v půdorysu.
 
 ## Výběr rámečkem a Ctrl+A
 

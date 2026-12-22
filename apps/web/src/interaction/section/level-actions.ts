@@ -1,4 +1,4 @@
-// Výšková kóta v okně řezu – vložení jedním klikem a konec tažení (rozděleno ze section-input.ts, základ 33).
+// Výšková kóta v okně řezu – vložení jedním klikem a konec tažení.
 // Model mění jen příkazy levelDim.create / move (stejně jako AI).
 import { arrowDrag, type Id, type LevelTarget, type Vec2 } from '@bim-light/core';
 import { levelDimDefaults } from '../../session/section-defaults.ts';

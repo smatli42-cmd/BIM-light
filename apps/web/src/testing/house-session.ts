@@ -3,10 +3,10 @@
 import { buildSample, findSample, sequentialIds, type Id, type Model } from '@bim-light/core';
 import { Viewport } from '../canvas/viewport.ts';
 import { Controller, type RawPointer } from '../interaction/controller.ts';
+import { attachSurface, SectionSurface } from '../interaction/section/surface.ts';
 import { planNeedsPaint, planPainter, sectionNeedsPaint } from '../render/window-paint.ts';
 import { onHistoryStep } from '../session/history.ts';
 import { Session } from '../session/session.ts';
-import { SectionInput } from '../ui/section/section-input.ts';
 import { sectionPainter } from '../ui/section/section-paint.ts';
 import { fakeCanvas, fakeCtx } from './fake-canvas.ts';
 
@@ -41,18 +41,21 @@ export function attachPlan(s: Session, index = 0) {
   return { ctx, paint, controller: new Controller(s), off };
 }
 
-/** Plátno řezu: překreslí se při změně stavu sezení (ne při pohybu kurzoru); `input` je jeho obsluha myši. */
+/** Plátno řezu se svou plochou interakce: překresluje se stejně jako SectionCanvas, jen bez čekání na snímek. */
 export function attachSection(s: Session, sectionId: Id, index = 1) {
   const ctx = fakeCtx();
   const canvas = fakeCanvas();
-  Object.assign(ctx, { canvas });
   const v = new Viewport();
-  const input = new SectionInput(s, sectionId, v);
-  const paint = sectionPainter({ canvas, s, v, input, index, onCard: () => undefined }, ctx, sectionId);
+  const surface: SectionSurface = new SectionSurface(s, sectionId, v, () => paint());
+  const controller = new Controller(s, surface);
+  const paint = sectionPainter({ canvas, s, v, surface, panning: () => controller.panning }, ctx, sectionId);
   paint();
-  const offHistory = onHistoryStep(s, () => input.modelChanged());
-  const offPaint = s.subscribe((kind) => sectionNeedsPaint(kind) && paint());
-  return { ctx, canvas, v, input, paint, off: () => (offHistory(), offPaint()) };
+  const offs = [
+    onHistoryStep(s, () => surface.modelChanged()),
+    s.subscribe((kind) => sectionNeedsPaint(kind) && paint()),
+    attachSurface(s, index, surface),
+  ];
+  return { ctx, canvas, v, surface, controller, paint, off: () => offs.forEach((off) => off()) };
 }
 
 /** První svislý řez ukázkového domu. */

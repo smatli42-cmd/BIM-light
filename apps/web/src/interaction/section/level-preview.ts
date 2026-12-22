@@ -1,4 +1,4 @@
-// Náhled výškové kóty v okně řezu (přesunuto ze section-input.ts, základ 33): čárkovaná úroveň pod kurzorem
+// Náhled výškové kóty v okně řezu: čárkovaná úroveň pod kurzorem
 // se značkou na myši při nástroji Výšková kóta (praporek / šipka podle nastavení), tažená kóta (u šipky
 // hrot stojí a táhne se rameno s hodnotou). U šikmé střechy jde čárkovaná čára po její hranici vrstev.
 import {

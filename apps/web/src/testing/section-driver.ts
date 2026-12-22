@@ -45,7 +45,7 @@ export type SectionDriver = ReturnType<typeof driveSection>;
 /** Otevře řez v aktivním okně sezení a vrátí ovládání myší a klávesami. */
 export function driveSection(s: Session, sectionId: Id) {
   openSection(s, sectionId);
-  const { v, input, paint, canvas } = attachSection(s, sectionId, s.active);
+  const { v, surface, controller, paint, canvas, ctx } = attachSection(s, sectionId, s.active);
   const runs: { name: string; params: Record<string, unknown> }[] = [];
   const run = s.run.bind(s);
   s.run = (name, params) => {
@@ -54,22 +54,23 @@ export function driveSection(s: Session, sectionId: Id) {
   };
   let last: Vec2 = { x: 0, y: 0 };
   const at = (u: number, z: number) => v.toScreen({ x: u, y: z });
-  const add = (m: Mods) => !!m.shift || (!m.button && !!m.ctrl);
+  const raw = (m: Mods) => ({
+    ...last,
+    button: m.button ?? 0,
+    shift: !!m.shift,
+    ctrl: !!m.ctrl,
+    alt: !!m.alt,
+  });
 
   const move = (u: number, z: number, m: Mods = {}) => {
     last = at(u, z);
-    input.move(last, !!m.alt, !!m.shift);
+    controller.move(raw({ ...m, button: 0 }));
   };
-  const press = (m: Mods = {}) => input.down(last, m.button ?? 0, add(m), !!m.alt);
-  const release = (m: Mods = {}) => {
-    void m;
-    input.up();
-  };
+  const press = (m: Mods = {}) => controller.down(raw(m));
+  const release = (m: Mods = {}) => controller.up(raw(m));
   const click = (u: number, z: number, m: Mods = {}) => (move(u, z, m), press(m), release(m));
-  const key = (k: string, m: Mods = {}) => {
-    if (k === 'Escape') input.sel.escape();
-    return input.key(k, !!m.ctrl, !!m.shift);
-  };
+  const key = (k: string, m: Mods = {}) =>
+    controller.key({ key: k, shift: !!m.shift, ctrl: !!m.ctrl, alt: !!m.alt });
   return {
     s,
     v,
@@ -92,19 +93,22 @@ export function driveSection(s: Session, sectionId: Id) {
     dbl(u: number, z: number) {
       click(u, z);
       click(u, z);
-      input.dbl(last);
+      controller.dblclick(raw({}));
     },
     type: (text: string) => [...text].forEach((k) => key(k)),
     /** Názvy příkazů od posledního dotazu. */
     names: () => runs.splice(0).map((r) => r.name),
     /** Pole trackeru u kurzoru („popis: hodnota“). */
-    tracker(): string[] {
-      const t = input.grips.tracker() ?? input.beam.tracker() ?? input.transform.tracker();
-      return t ? [`${t.label}: ${t.value}`] : [];
-    },
+    tracker: () => (surface.tool.tracker() ?? []).map((f) => `${f.label}: ${f.value}`),
     /** Předvýběr pod kurzorem. */
-    lit: () => [...input.sel.highlighted],
-    card: () => input.tabCard,
+    lit: () => [...(surface.tool.overlay().hover ?? [])],
+    card: () => surface.tool.hoverTab?.() ?? null,
+    hint: () => surface.tool.hint(),
+    overlay: () => surface.tool.overlay(),
+    surface,
+    leave: () => controller.leave(),
+    /** Počet kreslicích volání plátna (překreslilo se?). */
+    canvasCalls: () => Object.values(ctx.calls).reduce((a, b) => a + b, 0),
     /** Popis přichycení, který kreslení hlásí prohlížečovým testům. */
     snap() {
       paint();

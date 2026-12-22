@@ -101,7 +101,7 @@ describe(`${T}: konec trámu`, () => {
     d.move(b!.u, b!.z);
     d.press();
     d.move(b!.u - 300, b!.z - 300, { alt: true });
-    expect(d.tracker()[0]).toMatch(/^Trám: \d+ mm$/);
+    expect(d.tracker()[0]).toMatch(/^Délka: \d+$/);
     d.release();
     expect(d.runs.splice(0)).toMatchObject([
       { name: 'beam.moveEnd', params: { beamId: beam.id, end: b!.end } },

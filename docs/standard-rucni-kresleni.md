@@ -288,7 +288,7 @@ Stav 2026-12-13 (čtení kódu `main`). **Služba** = jde přes `interaction` (C
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Půdorys: stěny, desky, střechy, trámy, místnosti, schodiště (`canvas/DrawingCanvas.tsx`, `interaction/tools`) | ✓ | ✓ | ✓ | ✓ | ✓ | ½ stěny, otvory, desky, skříně | ✓ | ½ Zarovnat, chybí Rozmístit | · | ✓ | ✓ | ✓ |
 | Půdorys: 2D kresba, kóty, tvar atypu schodiště (`tools/draft`, `dimension-tool.ts`) | ✓ | ✓ | ✓ | ✓ | ✓ | – u čar a textu | ✓ | – | – | ✓ | ✓ | ✓ |
-| Okno řezu a pohledu (`ui/section/SectionCanvas.tsx` + `section-*.ts`) | ½ kresba a přesun ano, rozvod událostí vlastní | ✓ | ✓ | ✓ | ½ | – | ✓ | – | – | ✓ | ½ křížek u úchopů | ✓ |
+| Okno řezu a pohledu (`ui/section/SectionCanvas.tsx`, `interaction/section/`) | ✓ (RK3, 2026-12-22) | ✓ | ✓ | ✓ | ½ | – | ✓ | – | – | – | ½ křížek u úchopů | ✓ |
 | Výkres – kresby na listu (`ui/sheet/sheet-input.ts`) | – (V3 převádí) | ½ Shift | ✓ hrany, osy kreseb | – posun o číslo | ✓ | – odstupy od rámečku | ½ tah, šipky; bez čísla a kopie | – | · | ½ šipky 1 mm | ½ | ½ |
 | Výkres – text a 2D kresba (`ui/sheet/sheet-drafts.ts`, `paper-draft.ts`) | ✓ DraftEngine | ✓ | ✓ | ✓ | ✓ | – | ½ | – | – | – | ✓ | ✓ |
 | Editor razítka (`ui/sheet/TitleBlockEditor.tsx`, `block-*.ts`) | ½ kresba DraftEngine, zbytek vlastní | ✓ | ✓ | ½ **ukazuje absolutní x, y** | ✓ | – (jen trvalé kóty) | – | – | – | – | ✓ | ½ |
@@ -327,7 +327,7 @@ a se zápisem sem.
 |---|---|---|---|
 | **RK1** | Výkres a editor razítka – `ui/sheet/` (session V3 právě převádí) | 1–2 dny | hostitel plochy pro papír (mm papíru, krok 0,5 mm); tracker bez x, y; dočasné kóty kresby k rámečku a k okrajům razítka; posun / kopie o vektor na listu |
 | **RK2** | Editor skříně – `ui/cabinet-editor/` (po dokončení E4e) | 1–2 dny | hostitel pro soustavu výrobku (čelo, řez, půdorys skříně); body a hrany dílců jako zdroj přichycení; tah dílce s trackerem a číslem; Shift / Alt podle 2.12; dočasné kóty dílce k sousedům |
-| **RK3** | Okno řezu a pohledu – `ui/section/SectionCanvas.tsx` | 1 den | rozvod událostí řezu přes `Controller` (výběr, úchopy, výšková kóta jako nástroje); dočasné kóty vybraného prvku v řezu; jednotná značka přichycení |
+| **RK3** | Okno řezu a pohledu – `ui/section/SectionCanvas.tsx` | 1 den | **hotovo 2026-12-22:** rozvod událostí přes `Controller`; zbývá: dočasné kóty vybraného prvku v řezu; jednotná značka přichycení |
 | **RK4** | Výkres obkladu – `ui/room-elevation/RoomElevationCanvas.tsx` | 1 den | hostitel pro rozvinutou stěnu; posun dělicí čáry a počátku číslem (tracker); dočasné kóty dílu; Enter / Backspace; Shift podle 2.12 (přes celou plochu jinou klávesou nebo volbou) |
 | **RK5** | Editor značky předmětu – `ui/item/SymbolCanvas.tsx` | 0,5 dne | kreslení přes `DraftEngine` (hostitel = soustava předmětu); úhly, vodítka, délka a úhel číslem, Backspace |
 | **RK6** | Editor okna – `ui/window-editor/Dividers.tsx` | 0,5 dne | tah příčky s přichycením (osa okna, symetrie, sousední příčka), tracker s velikostí dílu a zadání čísla |

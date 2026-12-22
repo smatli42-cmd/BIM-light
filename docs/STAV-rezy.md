@@ -6,9 +6,11 @@ Rozděleno z `docs/STAV.md` 2026-11-27 (čisté přesunutí, souhlas uživatele,
 
 ### Okno řezu a pohledu na společné službě interakce, 2026-12-22 (nálezy 61-1, 61-3; etapa RK3 standardu ručního kreslení)
 
-Okno řezu mělo vlastní obsluhu myši a kláves (`ui/section/section-input.ts`). Dnešní chování zachytily testy
-`apps/web/src/interaction/section/*.test.ts` (ovladač `testing/section-driver.ts`, bez prohlížeče) ještě před
-převodem. Kde se řez lišil od půdorysu:
+Okno řezu mělo vlastní obsluhu myši a kláves; teď jde přes `Controller` a společnou tabulku kláves nad plochou
+řezu (`interaction/section/surface.ts`: výřez, kurzor, nástroje v rovině řezu). Přesun, Kopie, Pole, 2D kresba
+a její úpravy jsou tytéž třídy jako v půdorysu (`tools/commands/space.ts` = rovina zadání). Chování zachytily
+testy `apps/web/src/interaction/section/*.test.ts` (ovladač `testing/section-driver.ts`, bez prohlížeče) ještě
+před převodem, sjednocené chování drží `unified.test.ts`. Kde se řez lišil od půdorysu:
 
 | Co | Řez před převodem | Půdorys a pravidla | Výsledek |
 |---|---|---|---|
@@ -23,6 +25,10 @@ převodem. Kde se řez lišil od půdorysu:
 | Klik do výkresu při otevřené nabídce | nabídka zůstala | nabídka i pole čísla se zavřou | jako půdorys |
 | Kolečko | krok 15 % na událost | podle velikosti posunu kolečka | jako půdorys |
 | Rámeček a kóty řezu | kóty, popisy a 2D čáry nevybere | vybere vše (kóty 12) | zůstává, ve frontě |
+| Shift při psaní čísla (Shift, směr, číslo) | směr zůstal zamčený | půdorys směr po puštění Shiftu ztratil | zamčený v obou |
+| C (další kandidát přichycení) | není | přepíná kandidáty | bez účinku: řez nabízí vždy jen nejbližší bod |
+| Krok myši 10 mm a rastr (F9) | není | zaokrouhluje volný bod (2.10) | zůstává bez kroku |
+| Tažení vybraného prvku za tělo | jen vybere | posune prvek (2.7) | zůstává, posun nástrojem Přesun |
 | Pravé tlačítko na stropu, trámu, střeše | jen vybere | půdorys má nabídku jen u stěny a otvoru | zůstává |
 
 ### Okna a dveře v řezu, překlad, 2026-12-07 (etapa 4, katalog okna-dveře 20; scéna `?ukazka=rez-okno-dvere`, Řez A domu)
@@ -125,6 +131,13 @@ převodem. Kde se řez lišil od půdorysu:
 ### Starší kroky z 2026-11-27 – v `docs/STAV-rezy-archiv.md`
 
 ## Rozhodl Code (k potvrzení)
+
+- **Okno řezu na společné službě (2026-12-22, RK3):** (1) Kde pravidla interakce nebo standard kreslení chování
+  určují, řídí se řez jimi (tabulka nahoře); kde ne, zůstalo, jak bylo. (2) Nástroj, který řez neumí (Stěna,
+  Deska…), se v něm chová jako Výběr a jeho písmeno v řezu nic nezapne. (3) Vložit (Ctrl+V, Ctrl+D) a Měřítko
+  jdou jen v půdorysu, řez to řekne hláškou. (4) Radiální pole je v řezu lineární (otáčí se v půdorysu).
+  (5) Šipky posouvají výběr po čáře řezu a svisle. (6) Směr zamčený Shiftem drží i při psaní čísla, v řezu
+  i v půdorysu.
 
 - **Okna v řezu (2026-12-07, Revit / Archicad, formulář okna-dveře sloupec řez):** (1) Okno se řeže jen řezem
   napříč stěnou (úhel řezu se stěnou nad 60°); řez podél stěny okno neřeže a ukáže ho pohledem. (2) Šikmý řez

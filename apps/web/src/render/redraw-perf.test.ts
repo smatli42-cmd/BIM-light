@@ -30,7 +30,7 @@ describe('revize 54-1, 61-2: překreslení bez změny modelu nesestavuje kresbu'
     const before = { ...drawStats(s) };
     for (let i = 0; i < MOVES; i++) plan.controller.move(at(100 + i * 5, 200 + i * 3));
     for (let i = 0; i < MOVES; i++) {
-      sec.input.move({ x: 100 + i * 5, y: 200 + i * 3 }, false, false);
+      sec.controller.move(at(100 + i * 5, 200 + i * 3));
       sec.paint();
     }
     sec.v.zoomAt({ x: 400, y: 400 }, 1.15);

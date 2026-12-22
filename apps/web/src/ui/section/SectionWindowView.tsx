@@ -2,26 +2,27 @@
 // kresba z modelu; výběr řezu a měřítko jsou v liště záložek přes celé okno (revize rozhraní R2).
 import type { Section } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
-import { SectionCanvas } from './SectionCanvas.tsx';
+import { SectionCanvas, type SectionTrackerState } from './SectionCanvas.tsx';
 import { useState } from 'preact/hooks';
 import type { CardState } from './section-card.ts';
-import type { SectionTracker } from './section-grips.ts';
 import { ElementCard } from '../HoverCard.tsx';
 import { CanvasOverlays } from '../Overlays.tsx';
 import { TempFrame } from '../TempFrame.tsx';
 import { SkippedNotice } from '../SkippedNotice.tsx';
 
-/** Tracker úchopu u kurzoru (jako tracker v půdorysu). */
-function TrackerBox({ t }: { t: SectionTracker }) {
+/** Tracker u kurzoru (stejná pole jako v půdorysu). */
+function TrackerBox({ t }: { t: SectionTrackerState }) {
   return (
     <div
       class="tracker"
       data-testid="section-tracker"
       style={{ left: `${t.at.x + 28}px`, top: `${t.at.y + 24}px` }}
     >
-      <div class="field on" data-testid={`section-tracker-${t.label}`}>
-        <span>{t.label}</span> <b>{t.value}</b>
-      </div>
+      {t.fields.map((f) => (
+        <div key={f.label} class={f.active ? 'field on' : 'field'} data-testid={`section-tracker-${f.label}`}>
+          <span>{f.label}</span> <b>{f.value}</b>
+        </div>
+      ))}
     </div>
   );
 }
@@ -30,7 +31,7 @@ function TrackerBox({ t }: { t: SectionTracker }) {
 function SectionWorkspace(p: { s: Session; index: number; sec: Section; suffix: string }) {
   const { s, index, sec, suffix } = p;
   const [card, setCard] = useState<CardState>(null);
-  const [tracker, setTracker] = useState<SectionTracker | null>(null);
+  const [tracker, setTracker] = useState<SectionTrackerState | null>(null);
   return (
     <main class="workspace">
       <span class="view-label" data-testid={`section-label${suffix}`}>

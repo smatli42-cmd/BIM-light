@@ -1,5 +1,5 @@
 // Nástroj Popis skladby (Revit Multi-layer tag, Archicad Composite label): popis patří řezu, vkládá se
-// v okně řezu (ui/section/section-tag-input.ts). V půdorysu nástroj jen radí, kde ho použít.
+// v okně řezu (interaction/section/tag-tool.ts). V půdorysu nástroj jen radí, kde ho použít.
 import type { Overlay, Tool, TrackerField } from '../types.ts';
 
 export class CompositionTagTool implements Tool {

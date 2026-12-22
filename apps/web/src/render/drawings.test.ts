@@ -139,14 +139,16 @@ describe('revize 54-1, 51-1 / náhled rozdělaného nástroje', SLOW, () => {
     const before = drawStats(s).section;
     // Každé vykreslení jiný posun (tažení) = nová kresba; stejný posun znovu = hotová kresba (revize 51-1).
     let y = 0;
-    sec.input.transform.previewModel = () =>
-      s.editor.preview('selection.move', { wallIds: [wall], vector: { x: 0, y: ++y, z: 0 } });
+    const preview = (get: () => Model | null) => {
+      sec.surface.tool.overlay = () => ({ previewModel: get() });
+    };
+    preview(() => s.editor.preview('selection.move', { wallIds: [wall], vector: { x: 0, y: ++y, z: 0 } }));
     for (let i = 0; i < 6; i++) sec.paint();
     expect(drawStats(s).section).toBe(before + 6);
-    sec.input.transform.previewModel = () => s.editor.preview('selection.delete', { wallIds: [wall] });
+    preview(() => s.editor.preview('selection.delete', { wallIds: [wall] }));
     for (let i = 0; i < 6; i++) sec.paint();
     expect(drawStats(s).section).toBe(before + 7);
-    sec.input.transform.previewModel = () => null;
+    preview(() => null);
     for (let i = 0; i < 6; i++) sec.paint();
     expect(drawStats(s).section).toBe(before + 7);
     expect(sectionDrawing(s, s.model, sectionId)).toBe(real);

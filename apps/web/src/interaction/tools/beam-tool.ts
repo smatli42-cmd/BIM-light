@@ -2,7 +2,7 @@
 // konec osy; výška začátku a konce nad podlažím z info boxu (základ 12). Body se přichytávají ke stěnám,
 // deskám, hranám střechy (pozednice = ref. čára, hřeben, nároží) a k jiným trámům; Tab / čísla = délka
 // a úhel, Shift = jen pravé úhly, Alt vypne přichytávání. Po trámu pokračuje další od konce (řetěz jako
-// u stěny – krokve se kreslí po jedné, Esc přeruší). V okně řezu se kreslí ve skutečné výšce (section-beam.ts).
+// u stěny – krokve se kreslí po jedné, Esc přeruší). V okně řezu se kreslí ve skutečné výšce (interaction/section/beam-tool.ts).
 import { dist, roofsAt, trackerPoint, type SnapResult, type Vec2 } from '@bim-light/core';
 import { beamPlaceDefaults } from '../../session/beam-place-defaults.ts';
 import {

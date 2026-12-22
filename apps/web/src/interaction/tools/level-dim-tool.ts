@@ -1,6 +1,6 @@
 // Nástroj Výšková kóta (ČSN 01 3420, Ardit): v půdorysu klik na bod podlahy / desky (přichytávání jako
 // u kót) hned vloží kótu: rámeček = horní líc desky pod bodem, kroužek = kóta terénu RT / UT u nároží
-// (naváže se na roh stěny, text šikmo ven). Volba „S odkazovou čarou“: druhý klik = poloha hodnoty. V okně řezu kreslí nástroj ui/section/section-input.ts. Esc vrátí krok.
+// (naváže se na roh stěny, text šikmo ven). Volba „S odkazovou čarou“: druhý klik = poloha hodnoty. V okně řezu kreslí nástroj interaction/section/level-dim-tool.ts. Esc vrátí krok.
 import type { SnapResult, Vec2 } from '@bim-light/core';
 import { levelDimDefaults } from '../../session/section-defaults.ts';
 import type { Session } from '../../session/session.ts';
