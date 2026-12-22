@@ -80,6 +80,8 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   dimension: ['prvky', 'Paleta C – Kóta'],
   angle: ['prvky', 'Paleta C – Úhel'],
   'level-dim': ['prvky', 'Paleta C – Výšková kóta'],
+  'member-joint': ['panely', 'Panel trámů – sekce Pásek, Kleštiny'],
+  'status-tag': ['panely', 'Panel trámů – Stav nových prvků'],
   'comp-tag': ['prvky', 'Paleta C – Popis skladby'],
   'draft-line': ['prvky', 'Paleta C – Čára (2D kresba)'],
   'draft-polyline': ['prvky', 'Paleta C – Řetězová čára (2D kresba)'],

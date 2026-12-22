@@ -1,0 +1,186 @@
+/* Panel trámů a prvků krovu (ui/beam-panel, maketa panelu trámů, varianta A): dlaždice prvků, metod, voleb
+   a zakončení, výběr osy na devíti bodech průřezu. Společné díly jsou ve field-panel.css. */
+.bmp-thumb {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.fp-pick .bmp-thumb {
+  overflow: hidden;
+  border-radius: var(--r-xs);
+  background: var(--paper);
+}
+
+/* Dlaždice s obrázkem: prvek, volba metody, zakončení. */
+.bmp-roles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.42rem;
+}
+.bmp-role,
+.bmp-tile,
+.bmp-cut {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--btn-line);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.bmp-role,
+.bmp-tile {
+  display: grid;
+  justify-items: center;
+  padding: 0.17rem 0 0.25rem;
+}
+.fp-aside :is(.bmp-role, .bmp-tile, .bmp-cut, .bmp-method) {
+  font-size: var(--fs-xs);
+}
+:is(.bmp-role, .bmp-tile, .bmp-cut):hover {
+  background: var(--hover);
+}
+:is(.bmp-role, .bmp-tile, .bmp-cut)[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--paper);
+  box-shadow: 0 0 0 2px var(--accent-ring);
+  color: var(--accent);
+  font-weight: 600;
+}
+.bmp-role em {
+  position: absolute;
+  top: 0.17rem;
+  right: 0.25rem;
+  min-width: 1.42rem;
+  padding: 0 0.33rem;
+  border-radius: var(--r-sm);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.42rem;
+  text-align: center;
+}
+.bmp-tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 0.42rem;
+}
+
+/* Metody umístění: ikona a název; nedostupná v tomto okně čárkovaně. */
+.bmp-methods {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.42rem;
+}
+.bmp-method {
+  display: grid;
+  justify-items: center;
+  gap: 0.08rem;
+  min-width: 0;
+  padding: 0.42rem 0 0.33rem;
+  border: 1px solid var(--btn-line);
+  border-radius: var(--r-sm);
+  background: var(--btn);
+  color: var(--ink);
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.bmp-method:hover {
+  background: var(--btn-hover);
+}
+.bmp-method[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.bmp-method.off {
+  border-style: dashed;
+  background: none;
+  opacity: 0.42;
+  cursor: default;
+}
+.bmp-mic {
+  width: 1.67rem;
+  height: 1.67rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Osa v průřezu: přes obrázek leží mřížka devíti ploch, otáčí se s průřezem. */
+.bmp-osa {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.84rem;
+  align-items: center;
+}
+.bmp-osa .fp-legend b {
+  font-size: var(--fs-sm);
+}
+.bmp-axis {
+  position: relative;
+  display: block;
+  width: 7.17rem;
+  height: 7.17rem;
+  overflow: hidden;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+}
+.bmp-axis .fp-pic {
+  max-width: none;
+}
+.bmp-points {
+  position: absolute;
+  inset: 0;
+  display: grid;
+}
+.bmp-point {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.bmp-point:hover {
+  background: color-mix(in srgb, var(--hot) 16%, transparent);
+}
+
+/* Nabídky vedle panelu. */
+.fp-aside .bmp-menu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.42rem;
+  width: 23rem;
+  padding: 0.5rem;
+  border-radius: var(--r-lg);
+}
+.bmp-menu h5 {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0.17rem 0.33rem 0;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+.fp-aside .bmp-cuts {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  width: 29rem;
+}
+.bmp-cut {
+  display: grid;
+  grid-template-columns: 3.67rem minmax(0, 1fr);
+  gap: 0.58rem;
+  align-items: center;
+  padding: 0.25rem 0.67rem 0.25rem 0.33rem;
+  text-align: left;
+}

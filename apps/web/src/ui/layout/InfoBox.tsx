@@ -3,6 +3,7 @@
 import type { Session } from '../../session/session.ts';
 import { InfoContent, isCreateTool } from '../infobox/InfoContent.tsx';
 import { selectionHeading } from '../infobox/selection-panels.tsx';
+import { BeamPanel, beamPanelMode } from '../beam-panel/BeamPanel.tsx';
 import { r5Panel } from '../infopanel/r5-panel.tsx';
 import { useSession } from '../use-session.ts';
 import { toolLabel } from './tool-defs.ts';
@@ -27,6 +28,8 @@ export function InfoBox({ s }: { s: Session }) {
         {r5}
       </aside>
     );
+  const beams = beamPanelMode(s);
+  if (beams) return <BeamPanel s={s} mode={beams} />;
   const h = heading(s);
   return (
     <aside class="infobox panel" data-testid="infobox">
