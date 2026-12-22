@@ -1,6 +1,8 @@
 // Dotazy nad místnostmi (bez změn dat): seznam, spočítaná geometrie s kontrolou „nadbytečná“
 // (dvě místnosti téhož stavu a varianty ve stejném uzavřeném prostoru – platí první, Revit „Redundant Room“).
 import type { Id } from '../ids/index.ts';
+import { modelMemo } from '../memo/model-memo.ts';
+import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { roomGeometry, type RoomGeometry } from './geometry.ts';
@@ -14,7 +16,7 @@ export const findRoom = (model: Model, id: Id | null | undefined): Room | undefi
 const sameGroup = (a: Room, b: Room) =>
   a.storeyId === b.storeyId &&
   a.status === b.status &&
-  JSON.stringify(a.variant) === JSON.stringify(b.variant);
+  (a.variant === b.variant || JSON.stringify(a.variant) === JSON.stringify(b.variant));
 
 const covers = (g: RoomGeometry | undefined, r: Room) =>
   !!g &&
@@ -22,8 +24,15 @@ const covers = (g: RoomGeometry | undefined, r: Room) =>
   pointInPolygon(r.seed, g.outline) &&
   !g.holes.some((h) => pointInPolygon(r.seed, h));
 
+/** Geometrie místností jednou pro model a podlaží (fronta 26-2); sdílený výsledek, ven jde kopie seznamu. */
+const roomSets = modelMemo((storeyId?: Id) => storeyId ?? '', computeRooms);
+
 /** Geometrie všech místností (případně jen podlaží) s označením nadbytečných. */
-export function allRoomGeometry(model: Model, storeyId?: Id): Map<Id, RoomGeometry> {
+export const allRoomGeometry = (model: Model, storeyId?: Id): Map<Id, RoomGeometry> =>
+  new Map(roomSets(model, storeyId));
+
+function computeRooms(model: Model, storeyId?: Id): ReadonlyMap<Id, RoomGeometry> {
+  countWork('roomSet');
   const rooms = allRooms(model).filter((r) => storeyId === undefined || r.storeyId === storeyId);
   const out = new Map<Id, RoomGeometry>();
   rooms.forEach((r, i) => {
@@ -36,9 +45,12 @@ export function allRoomGeometry(model: Model, storeyId?: Id): Map<Id, RoomGeomet
   return out;
 }
 
+/** Spočítaná místnost modelu; upravená kopie (jiný objekt) platí jen podle id, jako dřív. */
+const storedRoom = (model: Model, r: Room) => roomSets(model, r.storeyId).get(r.id);
+
 /** Geometrie jedné místnosti včetně kontroly „nadbytečná“. */
 export const roomInfo = (model: Model, r: Room): RoomGeometry =>
-  allRoomGeometry(model, r.storeyId).get(r.id) ?? roomGeometry(model, r);
+  storedRoom(model, r) ?? roomGeometry(model, r);
 
 /** Plocha v m² zaokrouhlená podle ČSN 73 4301 (2 desetinná místa, volitelně 1). */
 export const areaM2 = (mm2: number, decimals = 2): number => {
