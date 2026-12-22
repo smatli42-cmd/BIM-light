@@ -1,7 +1,8 @@
 # Návrh: kuchyňské skříňky na nožkách a pravidla soklu
 
 Stav: návrh schválen 2026-12-21; **etapa 1 schválena uživatelem 2026-12-22** a sloučena do main (ukázka
-`?ukazka=nozky`), etapa 2 (volný konec, ostrůvek, řady do L) čeká. Podnět: dotaz uživatele 21. 12., zda jdou
+`?ukazka=nozky`), **etapa 2** (řady do L a U, volný konec, ostrůvek) **hotová na náhledu** `nahledy/nozky-2`
+(2026-12-22, ukázka `?ukazka=nozky-2`, kap. 6). Podnět: dotaz uživatele 21. 12., zda jdou
 kuchyňské skříňky dělat na nožkách. Souvisí: oprava výchozího odsazení společného soklu (běží souběžně
 v jiné session – sokl přes celou délku byl posunutý dozadu); tento návrh na ni jen odkazuje.
 
@@ -104,6 +105,7 @@ Společný sokl sestavy se řídí druhem soklu: zapuštěný → líc korpusů,
 
 S8 (zalomení) a S12 (ostrůvek) potřebují řady sestavy do L / obvod; dnes sestava zná jen jednu osu
 (A5c, Rozhodl Code 7). Proto **etapa 2**; etapa 1 dělá S1–S6, S9–S11 a pokos jen u rohu dvou sestav.
+Etapa 2 je hotová (kap. 6): sestava pozná řady sama z polohy kusů.
 
 ### 3.3 Kresba
 
@@ -172,6 +174,24 @@ pevné čáry v generátoru.
   = jedna funkce ~1–1,5 dne. Etapa 2 (zalomení kolem volného konce, ostrůvek ze 4 stran, řady do L) až
   s řadami sestavy do L.
 
+## 6. Akceptační list etapy 2 (řady sestavy, 2026-12-22)
+
+1. **Řady** se poznají z polohy a natočení kusů: rovná 1, L 2, U 3, ostrůvek 2 zády k sobě. Rovná sestava má
+   stejné dílce jako dřív (výjimka: zapuštěný sokl na volném konci, S8).
+2. **S7:** linka do L 1800 × 900 na nožkách → lišty se sejdou uvnitř sestavy na pokos 45°, do U na dvou
+   místech; stejný výsledek jako roh dvou sestav.
+3. **S8:** volný konec – zapuštěný sokl končí v líci boku; předsazený a na nožkách se zalomí kolem boku se
+   stejným odsazením. Stěna nebo další kus u konce = bez zalomení, po jejich smazání se zalomí.
+4. **S12:** ostrůvek (dvě řady zády k sobě i jedna řada v místnosti) má sokl ze čtyř stran, nožky u obcházené
+   strany mají kraj o 20 mm za lícem lišty.
+5. Rameno opřené o řadu (poloostrov) sokl uvnitř nepřeruší. Konec na kolmém rameni jde táhnout, kótovat a
+   zadat; první řada a roh při tom stojí.
+6. Výpis: každá lišta zvlášť s délkou, poznámka o straně a druhu pokosu, běžné metry a klipy včetně bočních
+   a zadních lišt; panel píše délky po řadách „850 + 1506 + 1816“.
+7. Ostatní společné díly jdou po stejných řadách: krycí deska má v rohu jeden kus, krycí záda jdou po zádech.
+8. Editor, příkazy a dotaz `assembly.list` (`rows`) umí totéž; zamčená lišta, která přestala sedět, to hlásí
+   a *Opravit* zámek zruší (N1-1).
+
 ## Rozhodl Code (návrh)
 
 1. Nožky jsou součást druhu soklu, ne ruční kování – stejně jako Cabinet Vision; kování `foot` zůstává
@@ -211,6 +231,27 @@ Při sloučení s označením po druzích a knihovnou (2026-12-22, SCHEMA_VERSIO
     lišta je nerozliší. Jiný druh soklu = jiná skříň; u skříňky bez soklu (závěsná) druh soklu nerozhoduje.
 17. Kopie z knihovny se změnou nožek nebo lišty stane upravenou. Pokos společné lišty v rohu s jinou linkou a
     vratka u zdi vznikají z okolí, sestavu z knihovny jako upravenou neoznačí.
+
+Při stavbě etapy 2 (2026-12-22):
+
+18. Řada = kusy se stejným natočením (po 90° proti prvnímu kusu) a líci do 300 mm od sebe; roh = konec řady do
+    200 mm od líce kolmé řady. Řady se nikam neukládají, vždy se spočítají. Kus natočený jinak než po 90° do
+    společného dílu nepatří a nechá si vlastní sokl.
+19. Pořadí řad jde zleva doprava přes rohy. Odsazení začátku platí na první řadě, odsazení konce na poslední.
+20. Volný konec = do 30 mm za bokem není stěna ani jiná skříň. **Zapuštěný společný sokl tím ztratil dosavadní
+    samočinnou vratku** (S8: končí v líci boku); ručně ji vrátí pole *Vratky*. U vestavného spotřebiče na konci
+    řady se nezalamuje.
+21. Samostatný ostrůvek = řada, která má kolem sebe stěny (stojí v místnosti) a za zády průchod přes 300 mm.
+    Bez stěn se to poznat nedá, proto volba *Dokola* (`returns: 'around'`). Ostrůvek má sokl ze čtyř stran
+    i u zapuštěného soklu.
+22. Nožky u strany, kolem které jde lišta, uhnou samy (kraj 20 mm za lícem lišty, u Ø 40 a lišty 16 osa 90 mm).
+    Přední odsazení zůstalo podle etapy 1 (bod 7).
+23. Délka dílce je delší strana pokosu; poznámka říká stranu při pohledu na líc a druh rohu (vnitřní / vnější).
+24. Krycí deska: roh patří dřívější řadě, druhá se přiloží. Ostrůvek ze dvou stejných řad má jednu desku.
+25. Úchop konce leží na hraně řady, i když je lišta o odsazení kratší. Zapuštění se táhne na první řadě a platí
+    pro všechny.
+26. Zamčená lišta zůstává, nové lišty se přes ni nekladou. Hlásí se, jen když ji měl přerušit spotřebič nebo má
+    mít jiný pokos; jiná délka je vůle uživatele.
 
 ## Odpověď uživatele (2026-12-21)
 

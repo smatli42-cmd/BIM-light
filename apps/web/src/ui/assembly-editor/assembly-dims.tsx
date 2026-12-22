@@ -10,11 +10,11 @@ const r = Math.round;
 /** Číslo kóty s mezerou po tisících jako v maketě („2 418“). */
 export const num = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
 
-/** Kusy dolní řady (nejnižší z0) zleva doprava. */
+/** Kusy dolní řady (nejnižší spodek kusu, u soklu na nožkách podlaha – ne dno korpusu) zleva doprava. */
 export function lowerRow(v: AssemblyView): AssemblyPiece[] {
   const members = v.pieces.filter((q) => !q.shared);
-  const z = Math.min(...members.map((q) => q.box.z0));
-  return members.filter((q) => q.box.z0 < z + 1 && q.along).sort((a, b) => a.box.x0 - b.box.x0);
+  const z = Math.min(...members.map((q) => q.z));
+  return members.filter((q) => q.z < z + 1 && q.along).sort((a, b) => a.box.x0 - b.box.x0);
 }
 
 /** Svislá kóta s číslem otočeným podél čáry, jak ji kreslí maketa A5d (a výkresy). */
@@ -45,6 +45,20 @@ function onFloor(v: AssemblyView, row: readonly AssemblyPiece[]): AssemblyPiece[
   const x0 = Math.min(...row.map((q) => q.box.x0));
   const x1 = Math.max(...row.map((q) => q.box.x1));
   return v.pieces.filter((q) => q.shared && q.box.z0 < z + 1 && (q.box.x0 < x0 - 1 || q.box.x1 > x1 + 1));
+}
+
+/** Body řetězu šířek: řada po ose, díly na podlaze za jejím koncem a kolmá řada linky do L (jen kam přesahuje). */
+export function widthPts(v: AssemblyView): number[] {
+  const row = lowerRow(v);
+  const x0 = Math.min(...row.map((q) => q.box.x0));
+  const x1 = Math.max(...row.map((q) => q.box.x1));
+  const arms = v.pieces.filter((q) => !q.shared && !q.along && row.some((o) => Math.abs(o.z - q.z) < 1));
+  const beyond = arms.flatMap((q) => [r(q.box.x0), r(q.box.x1)]).filter((x) => x < x0 - 1 || x > x1 + 1);
+  const all = [...xs(row), ...beyond];
+  const covers = onFloor(v, row).filter(
+    (q) => q.box.x0 < Math.min(...all) - 1 || q.box.x1 > Math.max(...all) + 1,
+  );
+  return [...new Set([...all, ...xs(covers)])].sort((a, b) => a - b);
 }
 
 /** Řetěz kót po x: hranice kusů řady a celek (body mm po ose). */
@@ -90,14 +104,7 @@ export function FrontDims({ v, at }: { v: AssemblyView; at: Place }) {
   const left = at.x + b.x0 * at.k;
   return (
     <>
-      <Chain
-        at={at}
-        pts={xs([...lowerRow(v), ...onFloor(v, lowerRow(v))])}
-        y={floor + 20}
-        from={floor + 2}
-        total
-        pre="f"
-      />
+      <Chain at={at} pts={widthPts(v)} y={floor + 20} from={floor + 2} total pre="f" />
       {zs.slice(1).map((z, i) => {
         const a = zs[i] as number;
         return <DimVR key={`z${z}`} a={Z(z)} b={Z(a)} at={left - 22} from={left - 2} text={num(z - a)} />;
@@ -127,14 +134,7 @@ export function PlanDims({ v, at }: { v: AssemblyView; at: Place }) {
   const rows = [depth(up), depth(low)].filter((d): d is number[] => !!d);
   return (
     <>
-      <Chain
-        at={at}
-        pts={xs([...low, ...onFloor(v, low)])}
-        y={Y(b.y0) + 20}
-        from={Y(b.y0) + 2}
-        total
-        pre="p"
-      />
+      <Chain at={at} pts={widthPts(v)} y={Y(b.y0) + 20} from={Y(b.y0) + 2} total pre="p" />
       {rows.map(([y0, y1], i) => (
         <DimVR
           right

@@ -101,3 +101,42 @@ test('navrh-nozky 3.5: editor sestavy – druh a výška soklu všech kusů, jed
   await page.keyboard.press('Control+z');
   await expect.poll(async () => (await corpus()).plinthStyle).toBe('legs');
 });
+
+test('navrh-nozky 6 / 8: linka do L – konec soklu na kolmém rameni se táhne po rameni, první řada stojí', async ({
+  page,
+}) => {
+  await openFlag(page, '&ukazka=nozky-2');
+  const part = await page.evaluate(() => {
+    const m = window.__bim!.model();
+    const a = Object.values(m.furnitureAssemblies).find((x) => x.name === 'Linka do L')!;
+    return Object.values(m.cabinets).find((c) => c.shared?.assemblyId === a.id)!.id;
+  });
+  const long = () =>
+    page.evaluate((id) => {
+      const c = window.__bim!.model().cabinets[id]!;
+      const of = (gen: string) => c.boards.find((b) => b.gen === gen)!.length;
+      return { row: of('shared:plinth-2'), arm: of('shared:plinth:2'), end: c.shared!.endOffset ?? 0 };
+    }, part);
+  const at = await page.evaluate(() => window.__bim!.toPage(6900, 7700));
+  await page.mouse.click(at.x, at.y);
+  await page.getByTestId('assembly-editor-open').click();
+  await page
+    .getByText(/^A\d+\.S1$/)
+    .first()
+    .click();
+  await page.getByTitle('Půdorys do velkého okna').click();
+  const before = await long();
+  const grip = page.getByTestId('asm-grip-end');
+  const b = (await grip.boundingBox())!;
+  const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 6, y - 40, { steps: 5 });
+  await expect(page.getByTestId('asm-drag-preview')).toHaveCount(1);
+  await page.keyboard.type('-200');
+  await page.keyboard.press('Enter');
+  await page.mouse.up();
+  // Psané číslo = odsazení konce: rameno kratší o 200, první řada beze změny.
+  await expect.poll(async () => (await long()).end).toBe(-200);
+  expect(await long()).toEqual({ row: before.row, arm: before.arm - 200, end: -200 });
+});

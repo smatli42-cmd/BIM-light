@@ -51,7 +51,7 @@ export const NOZKY_2_SCENE: Sample = {
   key: 'nozky-2',
   title: 'Sokl po řadách – linka do L a do U, volný konec, ostrůvek ze čtyř stran',
   kind: 'scena',
-  date: '2026-12-23',
+  date: '2026-12-22',
   description:
     'Místnost 10 × 8 m (vymyšlené rozměry). Vpravo nahoře linka do L na nožkách: lišta má v koutě pokos, u ' +
     'myčky se přeruší a na volných koncích se zalomí kolem boku se stejným odsazením 50 mm. Uprostřed ostrůvek ' +

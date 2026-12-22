@@ -10,7 +10,14 @@ import { asmDimClick, asmDimToolOn, pickAsmDim } from '../../session/assembly-di
 import type { Session } from '../../session/session.ts';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
 import { FrontDims, FrontTags, PlanDims } from './assembly-dims.tsx';
-import { FrontPic, PlanPic, SectionPic, viewRect, type AssemblyViewKind } from './assembly-pics.tsx';
+import {
+  FrontPic,
+  PlanPic,
+  SharedOver,
+  SectionPic,
+  viewRect,
+  type AssemblyViewKind,
+} from './assembly-pics.tsx';
 import { UserDimLines, UserDimValues, dimView } from './assembly-user-dims.tsx';
 import { useDimPick } from './assembly-dim-hover.ts';
 import type { PlaneDragStep } from '../../interaction/plane-drag.ts';
@@ -73,6 +80,7 @@ export function ViewPic(p: {
       <>
         <PlanPic v={v} at={at} sel={sel} marks={main} />
         {wt}
+        {editorWorktops(s.model, p.a).length > 0 && <SharedOver v={v} at={at} sel={sel} />}
       </>
     );
   if (kind === 'section')

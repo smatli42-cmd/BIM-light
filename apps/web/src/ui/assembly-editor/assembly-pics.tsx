@@ -164,6 +164,17 @@ export function PlanPic(p: { v: AssemblyView; at: Place; sel: readonly string[];
   );
 }
 
+/** Vybraný společný díl v půdorysu nad pracovní deskou, která ho jinak zakryje (sokl pod linkou). */
+export function SharedOver({ v, at, sel }: { v: AssemblyView; at: Place; sel: readonly string[] }) {
+  return (
+    <>
+      {v.pieces
+        .filter((q) => q.shared && sel.includes(q.id))
+        .flatMap((q) => q.boards.map((b) => <R key={b.id} {...toPx(at, flat(b, 'plan'))} c="d-hl d-hidf" />))}
+    </>
+  );
+}
+
 /** Řez sestavou v místě kusu: řezané dílce kusů a dílů, kterými řez vede. */
 export function SectionPic(p: { v: AssemblyView; at: Place; sel: readonly string[]; cutX: number }) {
   const { v, at, sel, cutX } = p;

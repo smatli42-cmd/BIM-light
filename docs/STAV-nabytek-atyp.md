@@ -90,7 +90,7 @@ Přidat kus, Přidat do sestavy). SCHEMA 130.
 4. Označení společného dílu `A05.S1`, `A05.S2`; ve výpisu pod sestavou jako 1 kus.
 5. Díl delší než 2800 mm dostane varování (deska se musí nastavit).
 6. Potah čalounění = horní líc + obvodové boky.
-7. Osa sestavy = rámec prvního kusu; řady do L zatím ne. Editor celé sestavy (dílce všech kusů v jednom
+7. Osa sestavy = rámec prvního kusu; řady do L, U a ostrůvek od 2026-12-22 (`navrh-nozky.md` kap. 6). Editor celé sestavy (dílce všech kusů v jednom
    editoru) zatím ne – dvojklik otevře editor kusu nebo dílu; celé = další etapa (A5d).
 
 **Další: A5d** – editor celé sestavy (dílce všech kusů v jednom editoru, společné díly jako dílce) a tažení
