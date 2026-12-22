@@ -45,7 +45,21 @@ textarea {
   color: var(--ink);
 }
 .panel
-  button:where(:not(.btn, .btn-link, .menu-item, .cp-b, .ib5-gh, .ib5-chip, .ib5-link, .mr, .sr, .cr-back, [class^='tpl-'])),
+  button:where(
+    :not(
+      .btn,
+      .btn-link,
+      .menu-item,
+      .cp-b,
+      .ib5-gh,
+      .ib5-chip,
+      .ib5-link,
+      .mr,
+      .sr,
+      .cr-back,
+      [class^='tpl-']
+    )
+  ),
 .appbar button:not(.icon-btn):where(:not(.btn, .btn-link, .menu-item)),
 .window-head button:not(.icon-btn):where(:not(.btn, .btn-link, .menu-item)),
 .bottombar button:not(.icon-btn):where(:not(.btn, .btn-link, .menu-item)) {
@@ -75,9 +89,9 @@ textarea {
   flex: none;
 }
 .panel
-  button:where(:not(.btn, .btn-link, .menu-item, .cp-b, [class^='tpl-'])):hover:not(:disabled):not(.active):not(
-    [aria-pressed='true']
-  ),
+  button:where(:not(.btn, .btn-link, .menu-item, .cp-b, [class^='tpl-'])):hover:not(:disabled):not(
+    .active
+  ):not([aria-pressed='true']),
 .appbar
   button:not(.icon-btn):where(:not(.btn, .btn-link, .menu-item)):hover:not(.active):not(
     [aria-pressed='true']

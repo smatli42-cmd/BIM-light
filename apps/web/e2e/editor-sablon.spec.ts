@@ -4,13 +4,12 @@
 import { expect, test, type Page } from './base.ts';
 
 const P = 'navrh-p2b-sablony';
-const SCENE = './?flags=editor-sablon&ukazka=editor-sablon';
 
 const t = (page: Page, id: string) => page.getByTestId(id);
 
 async function openScene(page: Page) {
   await page.setViewportSize({ width: 1700, height: 1000 });
-  await page.goto(SCENE);
+  await page.goto('./?flags=editor-sablon&ukazka=editor-sablon');
   await page.waitForFunction(() => !!window.__bim);
 }
 
