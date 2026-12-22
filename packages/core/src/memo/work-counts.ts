@@ -13,6 +13,8 @@ export type WorkKind =
   | 'roomPick'
   /** Rozložení jedné trvalé kóty (čáry, text, poloha čísla). */
   | 'dimensionLayout'
+  /** Kresba 3D pohledu (tělesa, viditelné čáry a plochy). */
+  | 'drawView3d'
   /** Zkušební běh příkazu pro náhled (celý příkaz včetně následných úprav). */
   | 'preview'
   /** Výpočet tabulky výkazu (průchod všemi prvky zdroje včetně výměr). */
@@ -37,6 +39,7 @@ const counts: Record<WorkKind, number> = {
   selectableWalls: 0,
   roomPick: 0,
   dimensionLayout: 0,
+  drawView3d: 0,
   preview: 0,
   schedule: 0,
   snapPair: 0,

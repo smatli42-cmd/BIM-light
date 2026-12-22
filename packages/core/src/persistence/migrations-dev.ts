@@ -119,4 +119,7 @@ export const DEV_STEPS: Migrations = {
   // Popisky stěn – značka stěny má volitelný typ popisky `WallTag.typeId`, vrstva stromu `match.labels`
   // (Popisky › Popisky nábytku; starší projekt má popisky nábytku dál v Textech).
   147: (data) => data,
+  // 148 → 149 (bez převodu): 3D pohled na výkrese – `View3d` má volitelné `camera`, `scale`, `paperWidth`,
+  // `openCabinets` a `inViews`; kresba výkresu smí mít zdroj `view3d`.
+  148: (data) => data,
 };

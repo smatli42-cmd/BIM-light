@@ -21,7 +21,8 @@ const SOURCE: JsonSchema = S.object(
     kind: S.enumOf(
       [...SHEET_SOURCE_KINDS, 'storey'],
       'view = uložený pohled, section = řez / pohled, roomElevation = výkres místnosti, schedule = výkaz ' +
-        'nebo legenda (tabulka, id z schedule.list; seznam výkresů = zdroj sheets), storey = podlaží ' +
+        'nebo legenda (tabulka, id z schedule.list; seznam výkresů = zdroj sheets), view3d = uložený 3D pohled (čárová ' +
+        'kresba; kamera view3d.setCamera, velikost view3d.setScale), storey = podlaží ' +
         '(uloží se jako pohled z pracovního okna)',
     ),
     id: S.id,
@@ -94,7 +95,8 @@ export const sheetPlace = defineCommand<{
     const drawing: SheetDrawing = {
       id: ctx.newId(),
       source,
-      anchor: boxCenter(sourceBox(m, source)),
+      // 3D pohled má počátek kresby v cíli kamery – ten zůstane na místě i po natočení.
+      anchor: source.kind === 'view3d' ? { x: 0, y: 0 } : boxCenter(sourceBox(m, source)),
       at: p.at ?? freeSpot(m, sheet, sourceSize(m, source)),
     };
     created.push(drawing.id);

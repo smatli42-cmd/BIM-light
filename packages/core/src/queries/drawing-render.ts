@@ -24,7 +24,8 @@ export const drawingRender = defineQuery<Params, unknown>({
   label: 'Obrázek pohledu nebo schodiště',
   description:
     'Obrázek pro kontrolu tvaru. viewId = libovolný pohled projektu: půdorys podlaží (views), řez / pohled ' +
-    '(sections), výkres místnosti, výkaz / legenda (schedules) – např. pohledy z cabinet.createDrawingViews ' +
+    '(sections), výkres místnosti, výkaz / legenda (schedules), 3D pohled (view3d.list; čárová kresba z uložené ' +
+    'kamery) – např. pohledy z cabinet.createDrawingViews ' +
     '(id v cabinet.drawing); kresba jako na výkresovém listu, výřez pohledu nebo celá kresba s okrajem margin ' +
     '(mm na papíře, výchozí 10); viewId má přednost před stairId, kind a scale platí jen pro schodiště. path = ' +
     'úplná cesta souboru .png nebo .svg, kam most MCP obrázek uloží (existující soubor přepíše). ' +
@@ -37,7 +38,10 @@ export const drawingRender = defineQuery<Params, unknown>({
   params: S.object(
     {
       stairId: S.id,
-      viewId: { type: 'string', description: 'GlobalId pohledu, řezu, výkresu místnosti nebo výkazu' },
+      viewId: {
+        type: 'string',
+        description: 'GlobalId pohledu, řezu, výkresu místnosti, výkazu nebo 3D pohledu',
+      },
       path: { type: 'string', description: 'jen most MCP: úplná cesta .png / .svg pro uložení obrázku' },
       kind: S.enumOf(['plan', 'section'], 'plan = půdorys (výchozí), section = řez'),
       margin: S.number('okraj: u schodiště mm modelu (výchozí 1000), u viewId mm papíru (výchozí 10)', {

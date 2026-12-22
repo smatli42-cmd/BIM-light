@@ -11,18 +11,22 @@ import { drawRoomElevation } from '../room-elevation/draw.ts';
 import { drawSection } from '../section/draw.ts';
 import { drawView } from '../view/draw-view.ts';
 import { drawScheduleTable } from './schedule-drawing.ts';
-import { sourceExists } from './source-info.ts';
+import { cameraFrame, drawnView3d } from '../view-3d-drawing/source.ts';
+import { sourceExists, sourceInfo } from './source-info.ts';
 import type { SheetSource, SheetSourceKind } from './types.ts';
 
-export { SOURCE_KIND_LABEL, sourceExists, sourceInfo, type SourceInfo } from './source-info.ts';
+export { scaleLabel, SOURCE_KIND_LABEL, sourceExists, sourceInfo, type SourceInfo } from './source-info.ts';
 
-const build = (m: Model, kind: SheetSourceKind, id: string): Drawing => {
+/** Druhy, které jádro kreslí hned; 3D pohled má vlastní mezipaměť a smí se dopočítávat (view-3d-drawing/source.ts). */
+type DirectKind = Exclude<SheetSourceKind, 'view3d'>;
+
+const build = (m: Model, kind: DirectKind, id: string): Drawing => {
   if (kind === 'view') return drawView(m, id);
   if (kind === 'section') return drawSection(m, id);
   if (kind === 'schedule') return drawScheduleTable(m, id) ?? { scale: 1, primitives: [] };
   return drawRoomElevation(m, id);
 };
-const memo = modelMemo((kind: SheetSourceKind, id: string) => `${kind}:${id}`, build, 24);
+const memo = modelMemo((kind: DirectKind, id: string) => `${kind}:${id}`, build, 24);
 
 /** Části modelu, které kresbu pohledu, řezu ani výkresu místnosti nemění (tabulku seznamu výkresů ano). */
 const SHEET_PARTS: ReadonlySet<string> = new Set(['sheets', 'sheetFolders', 'titleBlocks']);
@@ -32,7 +36,7 @@ let lastDrawn: Model | null = null;
  * Model, podle kterého se pamatuje kresba: umístění, posun ani ořez kresby na listu pohledy nemění, takže se
  * po nich znovu nekreslí (fronta-nalezu-2 DP-10). Porovnávají se jen části modelu na nejvyšší úrovni.
  */
-function drawnModel(m: Model, kind: SheetSourceKind): Model {
+function drawnModel(m: Model, kind: DirectKind): Model {
   if (kind === 'schedule') return m;
   const old = lastDrawn;
   if (old === m) return m;
@@ -48,8 +52,16 @@ function drawnModel(m: Model, kind: SheetSourceKind): Model {
 
 /** Kresba pohledu v jeho souřadnicích (mm modelu); null = pohled chybí. */
 export function sourceDrawing(m: Model, s: SheetSource): Drawing | null {
+  if (s.kind === 'view3d') {
+    const info = sourceInfo(m, s);
+    return info && (drawnView3d(m, s.id).drawing ?? { scale: info.scale, primitives: [] });
+  }
   return sourceExists(m, s) ? memo(drawnModel(m, s.kind), s.kind, s.id) : null;
 }
+
+/** Čeká kresba na dopočítání (3D pohled ve webu)? Do té doby je vidět poslední hotová. */
+export const sourcePending = (m: Model, s: SheetSource): boolean =>
+  s.kind === 'view3d' && !drawnView3d(m, s.id).ready;
 
 export interface Box {
   readonly min: Vec2;
@@ -72,13 +84,26 @@ const points = (p: Primitive, scale: number): readonly Vec2[] =>
 
 /** Obálka primitiv kresby (jednou na model – volá se při tahu kresby pro všechny ostatní). */
 const boxMemo = modelMemo(
-  (kind: SheetSourceKind, id: string) => `${kind}:${id}`,
-  (m: Model, kind: SheetSourceKind, id: string) => envelope(memo(m, kind, id)),
+  (kind: DirectKind, id: string) => `${kind}:${id}`,
+  (m: Model, kind: DirectKind, id: string) => envelope(memo(m, kind, id)),
   24,
 );
 
+const boxes = new WeakMap<Drawing, Box | null>();
+
+/** Rozsah 3D pohledu: rámeček perspektivy, u axonometrie obálka kresby. */
+function box3d(m: Model, id: string): Box | null {
+  const v = m.views3d[id];
+  if (!v) return null;
+  const { drawing } = drawnView3d(m, id);
+  if (!drawing || v.projection === 'perspective') return cameraFrame(v);
+  if (!boxes.has(drawing)) boxes.set(drawing, envelope(drawing));
+  return boxes.get(drawing) ?? null;
+}
+
 /** Rozsah kresby: výřez uloženého pohledu, jinak obálka primitiv; prázdná nebo chybějící kresba = null. */
 export function sourceBox(m: Model, s: SheetSource): Box | null {
+  if (s.kind === 'view3d') return box3d(m, s.id);
   if (!sourceExists(m, s)) return null;
   const crop = s.kind === 'view' ? m.views[s.id]?.crop : null;
   return crop ?? boxMemo(drawnModel(m, s.kind), s.kind, s.id);

@@ -15,6 +15,7 @@ function localShown(m: Model, v: View3d, part: HatchPart): boolean | null {
   return st ? st.visible : null;
 }
 import { defineQuery } from './types.ts';
+import { paperScale, paperWidthOf } from '../view-3d-drawing/paper.ts';
 import { view3dCutSectionId } from '../view-3d/cut-section.ts';
 
 export const view3dList = defineQuery<Record<string, never>, unknown>({
@@ -27,8 +28,10 @@ export const view3dList = defineQuery<Record<string, never>, unknown>({
     'null = ruční / bez řezu), mřížka, spárořez (tileJoints: zobrazený, ' +
     'tileJointsSet: místní stav vrstvy Šrafy › Spárořez v pohledu, null = podle kombinace stylu), povrchové ' +
     'šrafy (surfacePatterns: zobrazené, surfacePatternsSet: místní stav vrstvy Šrafy › Povrchové šrafy, null = ' +
-    'podle kombinace stylu), stav vrstev (layers: viditelná / zamčená) ' +
-    'a dočasné skrytí / izolace (temporary, null = vše).',
+    'podle kombinace stylu), stav vrstev (layers: viditelná / zamčená)' +
+    ', uložená kamera (camera v mm, null = výchozí směr na celý obsah), velikost na výkrese (scale = měřítko ' +
+    'axonometrie, paperWidth = šířka perspektivy v mm papíru), otevřená dvířka skříní (openCabinets), zařazení ' +
+    'mezi Pohledy (inViews) a dočasné skrytí / izolace (temporary, null = vše).',
   group: 'Zobrazení',
   params: S.object({}, []),
   run: (m) =>
@@ -59,6 +62,11 @@ export const view3dList = defineQuery<Record<string, never>, unknown>({
         name: l.name,
         ...layerState(m.display, v, l.id),
       })),
+      camera: v.camera ?? null,
+      scale: v.projection === 'axonometric' ? paperScale(v) : null,
+      paperWidth: v.projection === 'perspective' ? paperWidthOf(v) : null,
+      openCabinets: !!v.openCabinets,
+      inViews: !!v.inViews,
       temporary: v.temporary ?? null,
       hiddenElements: v.hiddenElements ?? [],
     })),

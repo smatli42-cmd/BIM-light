@@ -14,13 +14,9 @@ import {
   view3dSetTileJoints,
   view3dSetSurfacePatterns,
 } from './look.ts';
-import {
-  view3dCreate,
-  view3dDelete,
-  view3dRename,
-  view3dSetSectionBox,
-  view3dSetStoreys,
-} from './view-3d.ts';
+import { view3dSetCamera, view3dSetOpenCabinets, view3dSetScale } from './camera.ts';
+import { view3dCreate } from './create.ts';
+import { view3dDelete, view3dRename, view3dSetSectionBox, view3dSetStoreys } from './view-3d.ts';
 import { view3dCutBySection } from './cut-section.ts';
 
 export const VIEW3D_COMMANDS = [
@@ -41,4 +37,7 @@ export const VIEW3D_COMMANDS = [
   view3dSetGrid,
   view3dSetTileJoints,
   view3dSetSurfacePatterns,
+  view3dSetCamera,
+  view3dSetScale,
+  view3dSetOpenCabinets,
 ] as const;

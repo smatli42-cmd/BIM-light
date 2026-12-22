@@ -73,6 +73,20 @@ const unit = (a: Vec3): Vec3 => {
   return { x: a.x / l, y: a.y / l, z: a.z / l };
 };
 
+/** Výška obrazu v cíli (mm) pro perspektivu a vzdálenost kamery, která ji dá. */
+const heightAt = (dist: number, focal: number) => 2 * dist * Math.tan(fovOf(focal) / 2);
+const distFor = (height: number, focal: number) => height / (2 * Math.tan(fovOf(focal) / 2));
+
+/** Táž kamera pro jinou projekci: směr, cíl a velikost obrazu v cíli zůstanou (jako tlačítka Persp. / Axon.). */
+export function convertCamera(c: Camera3d, to: Projection3d): Camera3d {
+  const back = minus3(c.position, c.target);
+  const dist = Math.hypot(back.x, back.y, back.z) || 1;
+  if (to === 'axonometric') return { ...c, height: heightAt(dist, c.focalLength) };
+  const k = distFor(c.height, c.focalLength) / dist;
+  const { x, y, z } = c.target;
+  return { ...c, position: { x: x + back.x * k, y: y + back.y * k, z: z + back.z * k } };
+}
+
 export interface CameraAxes {
   readonly right: Vec3;
   readonly up: Vec3;

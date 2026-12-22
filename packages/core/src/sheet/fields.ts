@@ -38,8 +38,9 @@ const DATA_DEFAULT: Readonly<Record<keyof SheetData, string>> = {
  * měřítko nemají (V3) a nepočítají se.
  */
 export function sheetScale(m: Model, sheet: Sheet): string {
-  const scaled = sheet.drawings.filter((d) => d.source.kind !== 'schedule');
-  const scales = new Set(scaled.map((d) => sourceInfo(m, d.source)?.scale).filter((s) => !!s));
+  // Výkaz ani perspektiva měřítko nemají.
+  const infos = sheet.drawings.map((d) => sourceInfo(m, d.source));
+  const scales = new Set(infos.flatMap((i) => (i && i.scaleText === undefined ? [i.scale] : [])));
   if (scales.size === 0) return '';
   return scales.size === 1 ? `1:${[...scales][0]}` : 'dle výkresu';
 }

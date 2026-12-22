@@ -4,6 +4,7 @@
 // kvádr, projekce, režim zobrazení, slunce a stíny, rovina řezu a mřížka.
 import type { Id } from '../ids/index.ts';
 import type { GraphicView } from '../view/types.ts';
+import type { Camera3d } from './camera.ts';
 
 export interface Point3 {
   readonly x: number;
@@ -65,6 +66,16 @@ export interface View3d extends GraphicView {
   readonly cutPlane: CutPlane3d | null;
   /** Mřížka v pracovní rovině (úroveň aktivního podlaží). */
   readonly grid: boolean;
+  /** Uložená kamera; chybí = výchozí směr na celý obsah (od jihovýchodu shora). */
+  readonly camera?: Camera3d;
+  /** Měřítko axonometrie na výkrese (jmenovatel); chybí = 100. */
+  readonly scale?: number;
+  /** Šířka perspektivy na výkrese (mm papíru); chybí = 150. */
+  readonly paperWidth?: number;
+  /** Skříně s otevřenými dvířky (je vidět vnitřek); chybí = zavřené. */
+  readonly openCabinets?: boolean;
+  /** Zařazený mezi Pohledy (Organizátor, Obsah); chybí = ne. */
+  readonly inViews?: boolean;
   // Spárořez a povrchové šrafy ve 3D řídí jen vrstvy Šrafy › Spárořez / Povrchové šrafy (místní stav pohledu,
   // tlačítka lišty jsou zkratka; H1c, krok 103 → 104 převedl dřívější `tileJoints` / `surfacePatterns`).
 }

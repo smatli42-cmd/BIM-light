@@ -14,6 +14,8 @@ import { smallestFormat } from '../sheet/fit-format.ts';
 import { paperDrafts } from '../sheet/paper-drafts.ts';
 import type { DraftItem } from '../drafting/types.ts';
 import { organizerViews } from '../sheet/views.ts';
+import { exactDrawings } from '../view-3d-drawing/source.ts';
+import type { Id } from '../ids/index.ts';
 import { defineQuery } from './types.ts';
 
 const sheetRow = (m: Model, s: Sheet) => ({
@@ -48,6 +50,46 @@ export const sheetList = defineQuery<Record<string, never>, unknown>({
   }),
 });
 
+function sheetContent(m: Model, sheetId: Id) {
+  const s = m.sheets[sheetId] ?? fail('not-found', `Výkres ${sheetId} neexistuje`);
+  const field = (k: string) => sheetFieldValue(m, s, k);
+  const composed = composeSheet(m, s.id);
+  return {
+    id: s.id,
+    number: sheetNumber(m, s),
+    name: sheetName(m, s),
+    format: formatLabel(s.format),
+    paper: paperSize(s.format),
+    frame: sheetFrame(s),
+    data: Object.fromEntries(
+      ['drawnBy', 'checkedBy', 'issueDate', 'revision', 'status'].map((k) => [k, field(k)]),
+    ),
+    titleTemplate: s.titleTemplate ?? null,
+    drawings: s.drawings.map((d, i) => {
+      const info = sourceInfo(m, d.source);
+      const t = composed?.drawings[i]?.title;
+      return {
+        id: d.id,
+        source: { ...d.source, label: SOURCE_KIND_LABEL[d.source.kind], name: info?.name ?? null },
+        scale: info?.scale ?? null,
+        missing: !info,
+        at: d.at,
+        rect: drawingRect(m, d),
+        title: d.title ?? null,
+        titleTemplate: titleTemplate(m, s, d),
+        titleText: t?.text ?? null,
+        titleRect: t?.rect ?? null,
+        titlePos: d.titlePos ?? null,
+        showTitle: d.showTitle !== false,
+        crop: d.crop ?? null,
+        box: sourceBox(m, d.source),
+      };
+    }),
+    texts: paperDrafts(m, 'sheet', s.id).map((d) => ({ id: d.id, kind: d.shape.kind, ...draftText(d) })),
+    smallestFormat: smallestFormat(m, s.id),
+  };
+}
+
 export const sheetDrawings = defineQuery<{ sheetId: string }, unknown>({
   name: 'sheet.drawings',
   label: 'Kresby výkresu',
@@ -59,45 +101,7 @@ export const sheetDrawings = defineQuery<{ sheetId: string }, unknown>({
     'texts = 2D kresba výkresu (draft.create › sheetId), smallestFormat = formát pro sheet.fitFormat.',
   group: 'Výkresy',
   params: S.object({ sheetId: S.id }, ['sheetId']),
-  run(m, p) {
-    const s = m.sheets[p.sheetId] ?? fail('not-found', `Výkres ${p.sheetId} neexistuje`);
-    const field = (k: string) => sheetFieldValue(m, s, k);
-    const composed = composeSheet(m, s.id);
-    return {
-      id: s.id,
-      number: sheetNumber(m, s),
-      name: sheetName(m, s),
-      format: formatLabel(s.format),
-      paper: paperSize(s.format),
-      frame: sheetFrame(s),
-      data: Object.fromEntries(
-        ['drawnBy', 'checkedBy', 'issueDate', 'revision', 'status'].map((k) => [k, field(k)]),
-      ),
-      titleTemplate: s.titleTemplate ?? null,
-      drawings: s.drawings.map((d, i) => {
-        const info = sourceInfo(m, d.source);
-        const t = composed?.drawings[i]?.title;
-        return {
-          id: d.id,
-          source: { ...d.source, label: SOURCE_KIND_LABEL[d.source.kind], name: info?.name ?? null },
-          scale: info?.scale ?? null,
-          missing: !info,
-          at: d.at,
-          rect: drawingRect(m, d),
-          title: d.title ?? null,
-          titleTemplate: titleTemplate(m, s, d),
-          titleText: t?.text ?? null,
-          titleRect: t?.rect ?? null,
-          titlePos: d.titlePos ?? null,
-          showTitle: d.showTitle !== false,
-          crop: d.crop ?? null,
-          box: sourceBox(m, d.source),
-        };
-      }),
-      texts: paperDrafts(m, 'sheet', s.id).map((d) => ({ id: d.id, kind: d.shape.kind, ...draftText(d) })),
-      smallestFormat: smallestFormat(m, s.id),
-    };
-  },
+  run: (m, p) => exactDrawings(() => sheetContent(m, p.sheetId)),
 });
 
 const draftText = (d: DraftItem) =>

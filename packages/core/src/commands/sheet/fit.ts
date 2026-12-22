@@ -8,6 +8,7 @@ import { frameRect, sheetFrame } from '../../sheet/formats.ts';
 import { smallestFormat } from '../../sheet/fit-format.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { exactDrawings } from '../../view-3d-drawing/source.ts';
 import { putSheet, sheetOf } from './common.ts';
 
 /** 2D kresba výkresu posunutá vodorovně o `dx` (mm papíru). */
@@ -29,7 +30,9 @@ export const sheetFitFormat = defineCommand<{ sheetId: Id }>({
   examples: [{ sheetId: 'SHEET_ID' }],
   run(model, { sheetId }) {
     const sheet = sheetOf(model, sheetId);
-    const f = smallestFormat(model, sheetId) ?? fail('invalid', 'Obsah se nevejde ani do největšího formátu');
+    const f =
+      exactDrawings(() => smallestFormat(model, sheetId)) ??
+      fail('invalid', 'Obsah se nevejde ani do největšího formátu');
     if (f.key === sheet.format.key && f.landscape === sheet.format.landscape)
       fail('invalid', 'Výkres už má nejmenší formát');
     const a = frameRect(sheet.format, sheetFrame(sheet));
