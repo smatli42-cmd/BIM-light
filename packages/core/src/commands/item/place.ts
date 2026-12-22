@@ -227,10 +227,12 @@ function updateItem(model: Model, p: UpdateParams, ctx: CommandContext): { model
  * kopie s dalším označením); dnešní typ a jeho ostatní kusy se nemění.
  */
 function updateSeated(model: Model, p: UpdateParams & { seating: Seating }, ctx: CommandContext) {
-  const { seating, ...rest } = p;
-  const now = itemOf(model, p.itemId).typeId;
-  const r = typeSeated(model, itemTypeOf(model, p.typeId ?? now), seating, ctx.newId);
-  const res = updateItem(r.model, { ...rest, ...(r.type.id !== now && { typeId: r.type.id }) }, ctx);
+  const { seating, typeId, ...rest } = p;
+  const first = typeId ? updateItem(model, { itemId: p.itemId, typeId }, ctx).model : model;
+  const it = itemOf(first, p.itemId);
+  const r = typeSeated(first, itemTypeOf(first, it.typeId), seating, ctx.newId);
+  // Typ se liší jen osazením: chyba kusu po změně šablony (stale) zůstane, míry se tím neověřily.
+  const res = updateItem(putItem(r.model, { ...it, typeId: r.type.id }), rest, ctx);
   checkSeated(res.model, (it) => it.id === p.itemId);
   const notes = [...(res.notes ?? []), ...seatingNotes(followFaces(model, res.model), [p.itemId])];
   return { model: res.model, ...(notes.length && { notes }) };

@@ -77,13 +77,13 @@ test('základ 19 osazení 14: jeden klik na umyvadlo ukáže volbu bez rolován�
   await openFlag(page, '&ukazka=osazeni');
   await page.setViewportSize({ width: 1366, height: 768 });
   await expect.poll(async () => (await list(page)).items.length).toBe(5);
-  await page.evaluate(() => window.__bim!.setView(0.12, 2300, 1500));
+  await page.evaluate(() => window.__bim!.setView(0.1, 40, 400));
   const width = async (i: number) => (await list(page)).items[i]!.cutouts![0]!.width;
   // Druhé umyvadlo dostane typ prvního: oba stojí na desce.
   const [a, b] = (await list(page)).items;
   await run(page, 'item.update', { itemId: b!.id, typeId: a!.typeId });
 
-  await clickAt(page, 700, 2300);
+  await clickAt(page, 600, 2300);
   const tiles = page.getByTestId('item-seating');
   await expect(tiles).toBeInViewport({ ratio: 1 });
   await expect(page.getByTestId('item-seating-scope')).toContainText('2 ks');
@@ -117,7 +117,7 @@ test('základ 19 osazení 14: jeden klik na umyvadlo ukáže volbu bez rolován�
   await expect(row).toHaveText('V desce: Umyvadlová mísa – zapuštěné');
   await row.click();
   await expect(tiles).toBeVisible();
-  expect((await selection(page)) as unknown).toMatchObject({ itemIds: [b!.id] });
+  expect((await selection(page)) as unknown).toMatchObject({ kinds: { itemIds: [b!.id] } });
 });
 
 test('základ 19 osazení: varná deska ukáže jen míru, ukázka osazeni se načte s pěti předměty', async ({

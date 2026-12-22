@@ -222,8 +222,9 @@ export class SelectTool implements Tool {
 
   move(p: PointerInfo) {
     if (this.mode?.active) return this.mode.move(p);
-    this.cycle.update(allUnder(this.s, p));
     this.mark = this.s.screen.isolate ? null : sectionUnder(this.s, p);
+    // Čáru řezu bere klik první, Tab z ní přejde na prvek pod ní.
+    this.cycle.update([...(this.mark ? [this.mark] : []), ...allUnder(this.s, p)]);
     this.hover =
       dimUnder(this.s, p) ??
       electroUnder(this.s, p) ??

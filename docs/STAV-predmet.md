@@ -373,10 +373,11 @@ Doplnění 2026-12-22 (uživatel na náhledu volbu nenašel), testy `furniture/u
 15. Osazení nemá vlastní zvýšení `SCHEMA_VERSION`: patří do téhož kroku jako 3D tvary (`nahledy/tvary3d`).
 16. **Pořadí kliku v půdorysu:** z nábytku a předmětů pod kurzorem je první ten, který leží nahoře na jiném – předmět
     uložený na horním líci, nebo kus, jehož spodek dosedá (do 10 mm) na vršek jiného (tiskárna, nástavec). Nad sebou platí
-    vyšší. Ostatní jako dosud: hrana pracovní desky, skříň, předměty na zemi. Pracovní a krycí deska se nezvedají, klik do
+    vyšší. Předmět na polici schované ve skříni nahoře není. Ostatní jako dosud: hrana pracovní desky, skříň, předměty na zemi. Pracovní a krycí deska se nezvedají, klik do
     nich dál vybere skříň. Závěsná skříňka nad umyvadlem ho nezakryje. Skupiny a sestavy se nemění (umyvadlo ve skupině =
     klik vybere skupinu). V řezu, pohledu a 3D rozhoduje, co je blíž – tam bylo pořadí správně.
-17. **Značka řezu** má dál přednost do 5 px od čáry (jako čára v Revitu) a předvýběr ji nově ukáže. Je-li čára řezu
+17. **Značka řezu** má dál přednost do 5 px od čáry (jako čára v Revitu) a předvýběr ji nově ukáže; Tab z ní přejde na prvek
+    pod ní. Je-li čára řezu
     v pohledu vypnutá (`section.markLine`), chytají se jen konce značky.
 18. **Jen tento kus** je přepínač vedle věty, pro kolik kusů změna platí: po stisku platí další volba jen pro vybraný kus,
     ten přejde na druhý typ (najde se, nebo se založí). Typ s jediným kusem tlačítko nemá. Dosavadní typ se nemění, i když

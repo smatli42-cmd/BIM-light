@@ -51,6 +51,21 @@ describe(`${N}: klik vybere předmět, který leží nahoře`, () => {
     expect(under(f, 60, 60)[0]).toBe(upper);
   });
 
+  it(`${N}: předmět na polici uvnitř skříně zůstane za skříní, na horním dílci je první`, () => {
+    const f = fixture();
+    const extra = { storeyId: f.storeyId, point: { x: 0, y: 0 }, ...BOX, top: 'board', shelves: 1 };
+    const [cabinet] = f.run('cabinet.create', extra);
+    const flat = f.model.cabinets[cabinet!]!.boards.filter(
+      (b) => b.orientation !== 'front' && b.orientation !== 'side',
+    ).sort((a, b) => a.z - b.z);
+    const on = (boardId: string) =>
+      put(f, 'printer', { mount: { kind: 'face', side: 'top', host: { board: [cabinet!, boardId] } } });
+    const inside = on(flat[0]!.id);
+    expect(under(f, 450, 300)).toEqual([cabinet, inside]);
+    const above = on(flat.at(-1)!.id);
+    expect(under(f, 450, 300)).toEqual([above, cabinet, inside]);
+  });
+
   it(`${N}: židle pod deskou stolu zůstane až za stolem`, () => {
     const { f, cabinet } = stand();
     const id = put(f, 'chair');

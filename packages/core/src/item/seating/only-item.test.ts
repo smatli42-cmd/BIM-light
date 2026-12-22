@@ -2,6 +2,9 @@
 // zůstanou; a předměty na skříni pro řádek „V desce“ v info boxu.
 import { describe, expect, it } from 'vitest';
 import { fixture } from '../../testing/fixture.ts';
+import { MAIN_MODEL } from '../../model/types.ts';
+import { itemUpdate } from '../../commands/item/place.ts';
+import { itemShape } from '../frame.ts';
 import { itemsHostedBy } from './on-host.ts';
 
 const N = 'základ 19 osazení 15';
@@ -47,6 +50,27 @@ describe(`${N}: osazení jen tohoto kusu`, () => {
     expect(type(ids[0]).id).toBe(type(ids[1]).id);
     f.run('item.update', { itemId: ids[0], seating: { kind: 'under' } });
     expect(Object.keys(f.model.itemTypes)).toHaveLength(2);
+  });
+
+  it(`${N}: typ i osazení v jednom příkazu – platí osazení, i když je jeho typ ten dnešní`, () => {
+    const { f, ids, type } = two();
+    const [a, b] = ids;
+    const top = type(a).id;
+    f.run('item.update', { itemId: b, seating: { kind: 'under' } });
+    f.run('item.update', { itemId: a, typeId: type(b).id, seating: { kind: 'top' } });
+    expect(type(a).id).toBe(top);
+    f.run('item.update', { itemId: a, typeId: type(b).id });
+    expect(type(a).id).toBe(type(b).id);
+  });
+
+  it(`${N}: chyba kusu po změně šablony změnou osazení nezmizí`, () => {
+    const { f, ids } = two();
+    const it0 = f.model.items[ids[0]]!;
+    const stale = { message: 'šablona', shape: itemShape(f.model, it0)! };
+    const model = { ...f.model, items: { ...f.model.items, [it0.id]: { ...it0, stale } } };
+    const params = { itemId: it0.id, seating: { kind: 'under' as const } };
+    const out = itemUpdate.run(model, params, { newId: () => 'novy', variant: MAIN_MODEL });
+    expect(out.model.items[it0.id]).toMatchObject({ stale: { message: 'šablona' }, typeId: 'novy' });
   });
 
   it(`${N}: míry kusu zůstanou, nepovolené osazení a otvor přes hranu jsou chyba`, () => {

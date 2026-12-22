@@ -55,7 +55,7 @@ describe(`${N}: jeden klik v půdorysu`, () => {
   });
 
   it(`${N}: čára řezu přes umyvadlo bere klik jen v úzké toleranci a předvýběr to ukáže`, () => {
-    const { s, click, hover, items, centre } = scene();
+    const { s, controller, click, hover, items, centre } = scene();
     s.run('display.setItems', { viewId: s.view.id, items: { 'section.markLine': null } });
     const c = centre(items[0]!.id);
     const line = Object.values(s.model.sections).find((x) => x.name === 'Umyvadlo na desku')!.id;
@@ -63,6 +63,12 @@ describe(`${N}: jeden klik v půdorysu`, () => {
     const off = (n: number) => ({ x: c.x + s.viewport.px(n), y: c.y - 120 });
     expect(hover(off(3))).toEqual([line]);
     expect(click(off(3))).toEqual({ sectionIds: [line] });
+    s.selection.clear();
+    // Tab z čáry řezu přejde na umyvadlo pod ní.
+    hover({ ...off(3), y: off(3).y - 1 });
+    controller.key({ key: 'Tab', shift: false, ctrl: false, alt: false });
+    expect(s.tool.overlay().hover).toEqual([items[0]!.id]);
+    expect(click({ ...off(3), y: off(3).y - 1 })).toEqual({ itemIds: [items[0]!.id] });
     s.selection.clear();
     expect(hover(off(7))).toEqual([items[0]!.id]);
     expect(click(off(7))).toEqual({ itemIds: [items[0]!.id] });
