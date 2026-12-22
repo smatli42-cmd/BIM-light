@@ -7,6 +7,7 @@ import {
   mul,
   nearestOnPath,
   pathIntersections,
+  sub,
   tangentAt,
   type Path,
   type PathEnd,
@@ -15,8 +16,10 @@ import {
 import type { Id } from '../ids/index.ts';
 import type { Model, Status } from '../model/types.ts';
 import type { ConnectionType } from '../relation/types.ts';
-import { allWallGeometry } from './geometry.ts';
-import { allWalls, connectionsOf, endToType, sidesFor } from './queries.ts';
+import { usableModel } from '../draw-guard/drawable.ts';
+import { wallGeometry } from './geometry.ts';
+import { allWalls, connectionsOf, endToType, sidesFor, wallSection } from './queries.ts';
+import type { Wall } from './types.ts';
 
 /** Tolerance shody bodu (mm). */
 export const CONNECT_TOL = 1;
@@ -47,6 +50,18 @@ export function inwardDir(path: Path, end: PathEnd): Vec2 {
 const PARALLEL = 0.05;
 
 /**
+ * Může bod ležet na líci nebo ose stěny? Rovná stěna má líce rovnoběžné s referenční čárou, takže bod dál od
+ * její přímky než nejvzdálenější líc na nich neleží a geometrie s napojením se nepočítá (fronta 10-2).
+ * Oblouk a lichoběžník se počítají vždy.
+ */
+function mayTouch(model: Model, w: Wall, p: Vec2): boolean {
+  if (w.path.kind !== 'line' || w.taper) return true;
+  const { ref, opp, axis } = wallSection(model, w).faces;
+  const reach = Math.max(Math.abs(ref), Math.abs(opp), Math.abs(axis)) + CONNECT_TOL + 1;
+  return !(Math.abs(cross(tangentAt(w.path, 'start'), sub(p, w.path.start))) > reach);
+}
+
+/**
  * Kam se napojí konec ležící v bodě `p` na podlaží; null = nikam. Roh má přednost před T.
  * `status` = stav nové stěny (nová se nenapojí na bouranou). `dir` = směr nové stěny od tohoto konce: rovnoběžná stěna se jako hostitel v T přeskočí
  * (bod ve vnějším rohu leží na lících dvou stěn, napojit se má na tu kolmou).
@@ -69,10 +84,10 @@ export function connectionAt(
       if (dist(endPoint(w.path, end), p) <= CONNECT_TOL && isFreeEnd(model, w.id, end))
         return { wallId: w.id, at: endToType(end) };
     }
-  const geoms = allWallGeometry(model, storeyId);
+  const usable = usableModel(model);
   for (const w of walls) {
-    const g = geoms.get(w.id);
-    if (!g) continue;
+    if (!usable.elements[w.id] || !mayTouch(usable, w, p)) continue;
+    const g = wallGeometry(usable, w);
     const on = (['ref', 'opp', 'axis'] as const).some(
       (f) => nearestOnPath(g.faces[f], p).distance <= CONNECT_TOL,
     );
@@ -83,6 +98,15 @@ export function connectionAt(
     return { wallId: w.id, at: 'ATPATH' };
   }
   return null;
+}
+
+/** Rovné úsečky, jejichž obálky se míjejí, se neprotnou (levná zkouška před výpočtem průsečíku). */
+function apart(a: Path, b: Path): boolean {
+  if (a.kind !== 'line' || b.kind !== 'line') return false;
+  const miss = (k: 'x' | 'y') =>
+    Math.max(a.start[k], a.end[k]) < Math.min(b.start[k], b.end[k]) - CONNECT_TOL ||
+    Math.max(b.start[k], b.end[k]) < Math.min(a.start[k], a.end[k]) - CONNECT_TOL;
+  return miss('x') || miss('y');
 }
 
 /**
@@ -98,6 +122,7 @@ export function crossingWalls(model: Model, storeyId: Id, path: Path, wallId?: I
   return allWalls(model)
     .filter((w) => w.storeyId === storeyId && w.id !== wallId && !linked.has(w.id) && !w.outline)
     .filter((w) => !status || canJoinStatus(w.status, status))
+    .filter((w) => !apart(path, w.path))
     .filter((w) => pathIntersections(path, w.path).some((q) => inside(q, path) && inside(q, w.path)))
     .map((w) => w.id);
 }
