@@ -4,7 +4,8 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
 import type { WallType } from '../../wall-type/types.ts';
-import { unusedWallTypes } from '../../wall-type/usage.ts';
+import { putDormerType } from '../../dormer/dormer-type.ts';
+import { dormerTypesWithWall, unusedWallTypes } from '../../wall-type/usage.ts';
 import { wallTypeOf } from '../lookup.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -102,7 +103,7 @@ export const wallTypeDelete = defineCommand<{ typeId: Id; replacementId?: Id }>(
   name: 'wallType.delete',
   label: 'Smazat typ',
   description:
-    'Smaže typ stěny. Používají-li ho stěny, je nutná náhrada (replacementId): stěny dostanou náhradní typ, ' +
+    'Smaže typ stěny. Používají-li ho stěny nebo typy vikýře, je nutná náhrada (replacementId): dostanou náhradní typ, ' +
     'referenční čára zůstane na místě. Bez náhrady se smazání odmítne a řekne, kolik stěn typ používá.',
   group: 'Typ stěny',
   params: S.object({ typeId: S.id, replacementId: S.id }, ['typeId']),
@@ -110,15 +111,27 @@ export const wallTypeDelete = defineCommand<{ typeId: Id; replacementId?: Id }>(
     wallTypeOf(model, p.typeId);
     if (Object.keys(model.wallTypes).length <= 1) fail('invalid', 'Projekt musí mít aspoň jeden typ stěny');
     const used = Object.values(model.elements).filter((w) => w.typeId === p.typeId);
+    const dormerTypes = dormerTypesWithWall(model, p.typeId);
     let m = model;
-    if (used.length > 0) {
-      if (!p.replacementId) fail('invalid', `Typ používá ${used.length} stěn; zvol náhradu`);
+    if (used.length + dormerTypes.length > 0) {
+      const count = [
+        used.length && `${used.length} stěn`,
+        dormerTypes.length && `${dormerTypes.length} typů vikýře`,
+      ];
+      if (!p.replacementId) fail('invalid', `Typ používá ${count.filter(Boolean).join(' a ')}; zvol náhradu`);
       if (p.replacementId === p.typeId) fail('invalid', 'Náhrada musí být jiný typ');
       wallTypeOf(model, p.replacementId);
       m = putElements(
         m,
         used.map((w) => ({ ...w, typeId: p.replacementId as Id })),
       );
+      const swap = (id: Id) => (id === p.typeId ? (p.replacementId as Id) : id);
+      for (const t of dormerTypes)
+        m = putDormerType(m, {
+          ...t,
+          frontWallTypeId: swap(t.frontWallTypeId),
+          cheekWallTypeId: swap(t.cheekWallTypeId),
+        });
     }
     return { model: normalizeRefLines(removeType(m, p.typeId)) };
   },
@@ -128,7 +141,7 @@ export const wallTypePurgeUnused = defineCommand<Record<string, never>>({
   name: 'wallType.purgeUnused',
   label: 'Vyčistit nepoužité typy',
   description:
-    'Smaže typy stěn, které nepoužívá žádná stěna (jako Purge v Revitu). Jeden typ v projektu vždy zůstane.',
+    'Smaže typy stěn, které nepoužívá žádná stěna ani typ vikýře (jako Purge v Revitu). Jeden typ v projektu vždy zůstane.',
   group: 'Typ stěny',
   params: S.object({}, []),
   run(model) {

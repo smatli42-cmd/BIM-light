@@ -77,13 +77,14 @@ export const roofTypeUpdate = defineCommand<{ typeId: Id; name?: string; mark?: 
 export const roofTypeDelete = defineCommand<{ typeId: Id }>({
   name: 'roofType.delete',
   label: 'Smazat typ střechy',
-  description: 'Smaže typ střechy, který žádná střecha nepoužívá (skladba zůstane v projektu).',
+  description:
+    'Smaže typ střechy, který žádná střecha ani typ vikýře nepoužívá (skladba zůstane v projektu).',
   group: GROUP,
   params: S.object({ typeId: S.id }, ['typeId']),
   run(model, p) {
     const t = roofTypeOf(model, p.typeId);
     const n = roofTypeUsage(model, t.id);
-    if (n) fail('invalid', `Typ „${t.name}“ používá ${n} střech`);
+    if (n) fail('invalid', `Typ „${t.name}“ používá ${n} střech nebo typů vikýře`);
     const { [t.id]: _gone, ...roofTypes } = model.roofTypes;
     return { model: { ...model, roofTypes } };
   },

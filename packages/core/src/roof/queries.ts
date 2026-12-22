@@ -32,9 +32,10 @@ export function roofLayerOffsets(layers: readonly WallLayer[]): number[] {
   return out;
 }
 
-/** Počet střech daného typu. */
+/** Kolik střech a typů vikýřů typ střechy používá (nález 19-4: odkaz z typu vikýře je také použití). */
 export const roofTypeUsage = (model: Model, typeId: Id): number =>
-  allRoofs(model).filter((r) => r.typeId === typeId).length;
+  allRoofs(model).filter((r) => r.typeId === typeId).length +
+  Object.values(model.dormerTypes ?? {}).filter((t) => t.roofTypeId === typeId).length;
 
 /** Typy střech, které používají danou skladbu. */
 export const roofTypeUsers = (model: Model, compositionId: Id) =>
