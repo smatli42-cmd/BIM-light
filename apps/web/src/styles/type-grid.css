@@ -56,7 +56,7 @@
   border-radius: var(--r-xs);
   background: var(--paper);
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: calc(var(--fs-xs) * 0.8);
   cursor: pointer;
 }
 .fp-root .ts-side:hover {
@@ -79,7 +79,6 @@
 }
 .tg-overlay {
   display: block;
-  font-size: 11.5px;
 }
 .tg-overlay :is(.tg-panel, .tg-grip) {
   pointer-events: all;

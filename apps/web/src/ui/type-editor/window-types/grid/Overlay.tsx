@@ -153,6 +153,7 @@ export function GridOverlay({ s, t, shown, g, size, outside }: OverlayProps) {
   return (
     <svg
       ref={st.svg}
+      font-size="11.5"
       class={`tg-overlay ${select ? '' : 'split'}${st.dragging ? ' drag' : ''}`}
       width={rem(size.w)}
       height={rem(size.h)}
