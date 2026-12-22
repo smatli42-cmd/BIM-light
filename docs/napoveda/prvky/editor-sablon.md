@@ -46,6 +46,13 @@ Díl s tvarem **Vytažený obrys** má tlačítko **Kreslit obrys…**. Otevře
 Vpravo zvolíš směr vytažení a co s obrysem udělá změna míry: **natáhnout** nebo **držet tvar**. **Hotovo** vrátí obrys
 do šablony jedním krokem Zpět. Obrys musí být jeden a uzavřený; otvor udělej dílem Výřez.
 
+## Osazení do desky
+
+Předmět, který se dá uložit **na plochu**, má v sekci **Předmět** volby **Osazení do desky**: na desku, zapuštěné, pod
+desku. Zaškrtni, které dovolí, a vyber výchozí. U zapuštěného je vzorec, kolik mm okraje zůstane nad deskou (`20`
+nebo `výška / 5`). Otvor v desce se spočítá z tvaru dílů, u „pod desku“ z prohlubně mísy. Předmět s výřezem v desce
+bez osazení program při výpočtu ohlásí. Víc v kapitole [Předměty](napoveda:predmety).
+
 ## Zkouška rozsahů
 
 Přepočítá šablonu pro nejmenší, výchozí a největší hodnotu každé míry. Klik na políčko ukáže kus v té velikosti;

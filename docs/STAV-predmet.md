@@ -316,3 +316,36 @@ Výchozí commit `edf96099`. Návrh: kap. 3.3, J4. Ukázka `?ukazka=predmet-funk
     s vrstvou Doplňky (J8), ať se teď nemění vzhled výkresů.
 14. `item.list` vrací u typu `ifc` jen třídu (IfcOutlet), `item.templates` třídu s PredefinedType
     (IfcOutlet.POWEROUTLET); sjednotit při exportu IFC.
+
+## Osazení do nábytku – akceptační list (zadání a návrh schváleny 2026-12-22, náhled `nahledy/osazeni`)
+
+Návrh a soupis: `navrh-jednotny-predmet.md` kap. 11. Testy `item/seating/seating.test.ts` (čísla v názvech),
+`item/seating/rule.test.ts`, `item-template/seating.test.ts`, scénář `ai/scenario-osazeni.test.ts`, e2e
+`osazeni.spec.ts`. Ukázka `?ukazka=osazeni`, nápověda `prvky/predmety.md`.
+
+1. Umyvadlová mísa **na desku** stojí celá nahoře, v desce jen otvor odpadu ø 45 (jako dosud).
+2. **Zapuštěná** s 20 mm nad deskou: horní okraj 20 mm nad lícem, otvor podle obrysu mísy v rovině desky; 0 = do roviny.
+3. **Pod desku**: okraj na spodním líci, otvor podle vnitřku mísy; spodek se řídí tloušťkou desky.
+4. Změna osazení typu přepočte všechny kusy i otvory, jedno Zpět vrátí obojí.
+5. Posun, natočení, zrcadlení, změna rozměru, skříňka bez desky a smazaná deska se chovají jako dosud; otvor přes
+   hranu desky je chyba.
+6. Půdorys pod deskou: hrubá otvor, střední co je otvorem vidět, jemná i zakrytý okraj čárkovaně.
+7. Mísa, která pod deskou narazí do stropu, police nebo zásuvky, to hlásí v info boxu, v Kontrole modelu i AI.
+8. AI: `item.templates` a `item.list` vrátí povolené volby; `item.place` a `itemType.update { seating }` osazení nastaví.
+9. Vlastní šablona osazení popíše (`seating { kinds, above, maxAbove, rim }`), editor šablon ho ukáže, `evaluate` upozorní,
+   když chybí.
+10. Hlídač: vestavěná šablona s výřezem v ploše bez osazení neprojde testem.
+
+## Rozhodl Code – osazení (k potvrzení)
+
+1. **Osazení je na typu** (jako v Revitu): totéž umyvadlo jinak osazené = druhý typ; `item.place { seating }` ho najde,
+   nebo založí jako kopii s názvem „… – pod desku“. Přepnutí typu změní všechny jeho kusy.
+2. Šablona „Umyvadlo na desku“ se jmenuje **„Umyvadlová mísa“** (jde i zapustit); klíč `washbasinTop` zůstal.
+3. Otvor je vždy **průchozí** a bez montážní vůle; polodrážka pro osazení do roviny je ve frontě.
+4. Meze „nad deskou“: dřez 0–10 (výchozí 10), varná deska 0–6 (výchozí 6), umyvadlová mísa výchozí 20.
+5. Dřez má **dutou vanu jen pod deskou**; výchozí zapuštěný dřez se kreslí jako dosud.
+6. Náraz do skříňky **jen upozorňuje**. Zásuvka se počítá jako plný objem (mísa uvnitř by ji nenechala vysunout);
+   nosná lišta se hlásí až při zásahu přes 50 mm, u vany se běžně vykrojí.
+7. **Elektro** v nábytku se nemění, nehlídá a volbu neukazuje; vlastní elektro šablony se neupozorňují.
+8. Osazení, které šablona po úpravě přestane dovolovat, se u typu vrátí na výchozí a program to ohlásí.
+9. Umyvadla, dřez i varná deska bez volby zůstala, jak byla; výkaz a IFC se nemění.

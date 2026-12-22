@@ -70,6 +70,7 @@ export * as scenes_okna_otevirani from './scenes-okna-otevirani.ts';
 export * as scenes_okna_popisky from './scenes-okna-popisky.ts';
 export * as scenes_okna_znacky from './scenes-okna-znacky.ts';
 export * as scenes_okna from './scenes-okna.ts';
+export * as scenes_osazeni from './scenes-osazeni.ts';
 export * as scenes_oznaceni from './scenes-oznaceni.ts';
 export * as scenes_panel_hladin from './scenes-panel-hladin.ts';
 export * as scenes_panel_skrine from './scenes-panel-skrine.ts';

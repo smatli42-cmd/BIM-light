@@ -437,6 +437,44 @@ cestu nahradí, smazání staré cesty ve stejné změně, příkaz + dotaz + kr
 Nejdřív převést dnešní věci (J1–J3), nebo nejdřív P2b PS2? Uživatel: **„Nejdřív převést dnešní věci na
 jednotný předmět, pak ostatní“** – pořadí J1–J3, pak PS2 (s J6), pak zbytek.
 
+## 11. Osazení do nábytku (zadání a schválení uživatele 2026-12-22)
+
+Předmět, který jde zapustit do nábytku, má u **typu** volbu Osazení: na desku / zapuštěné (kolik mm zůstane nad
+deskou) / pod desku. Otvor se počítá z tvaru tělesa v rovině desky, u „pod desku“ z vnitřku mísy. Žádná nová
+kategorie, předmět zůstává umyvadlem i ve výkazu a IFC.
+
+### 11.1 Jak je to v praxi a v programech
+
+| Předmět | Způsoby osazení | Co z toho plyne |
+|---|---|---|
+| Umyvadlo | na desku (mísa, v desce jen odpad; vyšší baterie) · shora s lemem, který kryje výřez · pod desku (jen kámen a masivní materiály, hrana otvoru je vidět) · polozápustné přes přední hranu desky | otvor je třikrát jiný: odpad, tělo mísy, vnitřek mísy |
+| Dřez | shora s lemem (asi 1 mm u tenkých, víc u litých) · do roviny do mělké polodrážky (asi 1,5 mm, spára 2–3 mm) · pod desku (deska aspoň asi 30 mm, laminát se nehodí) | nad deskou zůstává 0–10 mm |
+| Varná deska | shora se sklem 4–6 mm nad deskou · do roviny s polodrážkou | pod desku nejde |
+
+- **Revit:** dutina v rodině a „Cut with Voids When Loaded“, nebo rodina na plochu; způsob osazení bývá
+  parametr typu nebo samostatný typ. Převzato: osazení patří typu.
+- **Archicad:** operace s tělesy (odečtení s vytažením nahoru). U dřezu pod deskou vyřízne i lem, obchází se to
+  pomocným menším tělesem. Tady to řeší otvor z vnitřku mísy.
+
+Zdroje: architecturelab.net (types of bathroom sinks), archipro.com.au (types of bathroom sinks),
+designingbuildings.co.uk (Selecting a kitchen sink), help.reformcph.com (sinks), help.autodesk.com (Cut Geometry in
+a Family), forums.autodesk.com (sink cut out), centralinnovation.com (cutting a hole in a benchtop),
+community.graphisoft.com (cutouts for undermount sinks, semi-recessed sink).
+
+### 11.2 Soupis předmětů (hlídá `item/seating/rule.test.ts`)
+
+| Předmět | Osazení, první je výchozí | Nad deskou | V rozhraní |
+|---|---|---|---|
+| Umyvadlová mísa | na desku, zapuštěné, pod desku | 0 až výška mísy − 5, výchozí 20 | volba i míra |
+| Dřez | zapuštěné, pod desku | 0–10, výchozí 10 (jako dosud) | volba i míra |
+| Varná deska | zapuštěné | 0–6, výchozí 6 (jako dosud) | jen míra |
+| Průchodka kabelů, blok zásuvek (elektro) | zapuštěné | pevné | nic, beze změny |
+| Vlastní šablona | podle `seating` šablony; bez něj upozornění | vzorec `above` | podle šablony |
+
+**Netýká se:** závěsné umyvadlo, WC a vana (stojí na podlaze nebo visí na stěně), spotřebiče v přihrádce, zásuvka
+pod deskou a kabelový žlab (visí, neřežou), digestoř, zásuvka v boku skříňky (svislý líc, elektro).
+**Elektro přístroje v nábytku** se nemění, uživatel k nim připravuje vlastní popis.
+
 ## Zdroje
 
 Odkazy průzkumu jsou u bodů kap. 2. Kód: soupis kap. 1 (stav `main` 2026-12-18). Navazující dokumenty:

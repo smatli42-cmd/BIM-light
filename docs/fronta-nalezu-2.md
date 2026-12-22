@@ -297,3 +297,10 @@ Výkres, model a snímky zůstaly mimo repo.
 
 - 5: vlastní půdorysná značka šablony vzorcem (zavřené víko WC schová otvor mísy) – čáry vázané na míry, asi 1 den.
 - 7: zavěšení předmětu s výškou na stěnu (umyvadlo se stěnou se nepohne) – úchyt „na stěnu“, 0,5–1 den.
+
+## Osazení do nábytku (2026-12-22)
+
+- fronta: polozápustné umyvadlo přes přední hranu desky (výřez otevřený do hrany; uživatel: teď ne).
+- fronta: polodrážka pro dřez a varnou desku do roviny (zahloubení místo průchozího otvoru pod lemem).
+- fronta: výchozí dřez jako dutá vana (dnes plné těleso, dutý jen pod deskou).
+- fronta: elektro přístroje v nábytku podle popisu, který připravuje uživatel.

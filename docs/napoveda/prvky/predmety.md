@@ -106,14 +106,14 @@ boxu u typu zvol podrobnost (hrubá / střední / jemná) a klikni **Upravit v E
 
 ## Zařizovací předměty
 
-Šablony **umyvadlo** (závěsné), **umyvadlo na desku, WC kombi, WC závěsné a vana** (skupina Zařizovací předměty
+Šablony **umyvadlo** (závěsné), **umyvadlová mísa, WC kombi, WC závěsné a vana** (skupina Zařizovací předměty
 v nástroji Předmět) mají skutečný tvar – mísu, okraj, sedátko, sifon – ve 3D, v řezu i v pohledu; půdorys je značka
 podle podrobnosti (hrubá obrys, střední mísa, jemná výpust a sedátko). V IFC se ukládají jako IfcSanitaryTerminal.
 Ukázky: `?ukazka=koupelna`, `?ukazka=zarizovaci-predmety`.
 
 - **Umyvadlo:** Baterie a Sifon jde vypnout; sifon vede do stěny ve výšce osy odpadu a zmizí, když se pod mísu nevejde.
-- **Umyvadlo na desku** si najde pracovní desku pod sebou a vyřízne do ní otvor odpadu; Zaoblení rohů udělá z hranatého
-  oválné. Baterie k němu je samostatný kus z vlastní šablony (vzor v ukázce koupelna).
+- **Umyvadlová mísa** si najde pracovní desku pod sebou a vyřízne do ní otvor podle osazení (níže); Zaoblení rohů
+  udělá z hranaté oválnou. Baterie k němu je samostatný kus z vlastní šablony (vzor v ukázce koupelna).
 - **WC:** vypnutý **Poklop zavřený** poklop zvedne; závěsné má navíc Tlačítko splachování na stěně.
 - **Vana** je skořepina s vanovým panelem, výpust je u nohou (Zrcadlit ji přehodí na druhou stranu).
 
@@ -123,6 +123,27 @@ Ukázky: `?ukazka=koupelna`, `?ukazka=zarizovaci-predmety`.
 - Výkaz **Zařizovací předměty** vypíše typy, počty a výšku odpadu.
 - Šablony v nástroji Předmět jsou ve skupinách **Nábytek / Zařizovací předměty / Doplňky a spotřebiče /
   Vlastní**.
+
+## Osazení do desky
+
+Umyvadlová mísa, dřez a varná deska mají u typu volbu **Osazení do desky** (info box vybraného kusu, nebo před
+vložením v nástroji Předmět). Otvor v desce si program spočítá z tvaru předmětu.
+
+- **Na desku:** mísa stojí celá nahoře, v desce je jen otvor odpadu.
+- **Zapuštěné:** míra **Nad deskou** říká, kolik mm okraje zůstane nad deskou (0 = do roviny); zbytek je pod
+  povrchem a otvor kopíruje tělo předmětu.
+- **Pod desku:** okraj je pod deskou, otvor odpovídá vnitřku mísy. V půdorysu je vidět jen to, co je otvorem vidět;
+  zakrytý okraj kreslí jemná podrobnost čárkovaně.
+
+Osazení patří **typu**, takže se změní u všech jeho kusů. Potřebuješ-li totéž umyvadlo dvakrát jinak, zvol osazení
+před vložením: program založí druhý typ („Umyvadlová mísa – pod desku“). Dřez umí zapuštěné a pod desku, varná deska
+jen zapuštěné, proto ukáže jen míru Nad deskou.
+
+Když část pod deskou **narazí do skříňky** (strop, police, zásuvka), upozorní na to info box i Kontrola modelu a poradí,
+co změnit; vložit předmět můžeš i tak. Skříňce pod umyvadlo dej nahoře lišty místo stropu.
+Vyzkoušej ve scéně [Osazení do desky](ukazka:osazeni): totéž umyvadlo třikrát vedle sebe, dřez a varná deska.
+
+U vlastní šablony osazení nastavíš v [editoru šablon](napoveda:editor-sablon), sekce Předmět.
 
 ## Vlastní šablona (zadaná daty)
 
