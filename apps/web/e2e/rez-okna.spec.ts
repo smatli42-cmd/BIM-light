@@ -38,7 +38,7 @@ test('katalog okna-dveře 20: řez oknem a dveřmi, překlad z info boxu typu, Z
   );
   expect(await lintelHeight(page)).toBe(250);
 
-  // Okno v jižní stěně: výběr (pevný výřez jako helpers.open) → Typ → Překlad (řez) → výška 400.
+  // Okno v jižní stěně: výběr (pevný výřez jako helpers.open) → Upravit typ… → Překlad → výška 400.
   // Ukázka si po načtení výřez přizpůsobí – pevný výřez nastavit, až zůstane.
   await expect
     .poll(async () => {
@@ -48,14 +48,16 @@ test('katalog okna-dveře 20: řez oknem a dveřmi, překlad z info boxu typu, Z
     .toBe(0.1);
   // Čára Řezu A vede středem okna (x = 2000) – klik o kus vedle, ať se vybere okno, ne řez.
   await clickAt(page, 2300, -230);
-  await expect(page.getByTestId('sel-window')).toBeVisible();
-  await page.getByTestId('window-tab-type').click();
-  await page.getByText('Překlad (řez)').click();
-  const height = page.locator('details', { hasText: 'Překlad (řez)' }).getByTestId('field-height');
+  await expect(page.getByTestId('infobox-title')).toContainText('Okno');
+  await page.getByTestId('fp-sec-type-head').click();
+  await page.getByTestId('window-open-types').click();
+  await page.getByTestId('fp-sec-lintel-head').click();
+  const height = page.getByTestId('tf-lintelH');
   await height.fill('400');
   await height.press('Enter');
   await expect.poll(() => lintelHeight(page)).toBe(400);
-  // Fokus je v poli formuláře (Ctrl+Z by vrátil text pole) – tlačítko Zpět spustí stejný příkaz undo.
+  // Po zavření editoru spustí tlačítko Zpět stejný příkaz undo.
+  await page.getByTestId('type-editor-close').click();
   await page.getByTestId('undo').click();
   await expect.poll(() => lintelHeight(page)).toBe(250);
 

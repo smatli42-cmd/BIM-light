@@ -1,5 +1,4 @@
-// Sekce Členění a otevírání s úpravou přímo v náhledu (docs/maketa-editor-typu.md, pravidlo 5; přepínač
-// ?flags=editor-typu-okna-2): vybrané pole a jeho otevírání obrázkovou nabídkou, velikosti dílů, zrušení dělení
+// Sekce Členění a otevírání s úpravou přímo v náhledu (docs/maketa-editor-typu.md, pravidlo 5): vybrané pole a jeho otevírání obrázkovou nabídkou, velikosti dílů, zrušení dělení
 // a převzetí členění z jiného typu.
 import {
   nodeAt,
@@ -232,12 +231,13 @@ function GridBody({ c, g }: Props) {
   );
 }
 
-export const gridEditSection = (c: TypeCtx, g: GridEdit): TypeSection => ({
+/** `g` = null: jen hlavička a souhrn (info panel). */
+export const gridEditSection = (c: TypeCtx, g: GridEdit | null): TypeSection => ({
   id: 'grid',
   icon: 'tiles-large',
   title: 'Členění a otevírání',
   sum: gridText(c.t.grid),
   view: 'el',
   keys: 'cols bar op glazing',
-  body: () => <GridBody c={c} g={g} />,
+  body: () => g && <GridBody c={c} g={g} />,
 });

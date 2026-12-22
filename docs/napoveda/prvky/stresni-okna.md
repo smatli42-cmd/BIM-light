@@ -26,13 +26,13 @@ střešní typy ve skupině *Střešní okna*; jejich volba přepne rovnou na n�
 **Ukotvení:** *Výška spodní hrany* drží SH i při změně sklonu nebo skladby střechy (okno se v rovině posune);
 *Poloha v půdorysu* drží vzdálenost od okapu. V půdorysu je rám okna průmětem nad řezem (čárkovaně
 s dvěma tečkami) s úhlopříčkami a popisem: značka, rozměr, SH. Popis přesuneš tažením myší,
-zpět ho vrátí tlačítko **Popis na výchozí místo** v info boxu.
+zpět ho vrátí tlačítko **Popiska na výchozí místo** v info panelu (sekce *Označení*).
 
 ## Úpravy
 
 - Klikni na okno → info box **Střešní okno**: typ, SH, ukotvení, *Do pole mezi krokve*. Varování, když je SH
   pod 850 mm nebo sklon střechy mimo rozsah typu.
-- **Upravit typ v editoru…** otevře typ v editoru typů; náhled (půdorys i 3D) ukazuje okno ve výseku šikmé
+- **Upravit typ…** (sekce *Typ* v info panelu) otevře typ v Editoru typů; náhled (půdorys i 3D) ukazuje okno ve výseku šikmé
   střechy 35° se skladbou – kolmo k rovině, s ostěním.
 - Okno se mezi krokve nevejde → krov dostane **výměny** nad a pod oknem (jako u vikýře, viz
   [Krov](napoveda:krov)).

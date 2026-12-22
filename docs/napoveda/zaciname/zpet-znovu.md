@@ -21,7 +21,7 @@ a Ctrl+Z nic neudělá – starší kroky projektu jsou za hranicí.
 - **Zrušit** vrátí model přesně do stavu při vstupu. Zrušené úpravy už nejdou zopakovat (Znovu je prázdné).
 - Po skončení režimu jde Zpět zase dál do starších kroků.
 
-## V Editoru okna a v okně Priority spojování
+## V Editoru typů a v okně Priority spojování
 
 Dialog zakrývá výkres, proto Zpět vrací jen změny udělané **v dialogu od jeho otevření**. Hned po otevření
 Ctrl+Z nic neudělá (dřív smazalo třeba naposledy nakreslenou stěnu pod dialogem). Po zavření dialogu jde

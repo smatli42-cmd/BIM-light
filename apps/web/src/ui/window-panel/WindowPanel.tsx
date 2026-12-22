@@ -1,4 +1,4 @@
-// Info panel okna, dveří a střešního okna (docs/maketa-editor-typu.md, pravidlo 7, ?flags=editor-typu-okna-2): nástroj,
+// Info panel okna, dveří a střešního okna (docs/maketa-editor-typu.md, pravidlo 7): nástroj,
 // nebo vybrané kusy. U smíšeného výběru s jinými prvky a u celé skupiny zůstává společný info box.
 import { setFieldHint } from '../../session/field-hint.ts';
 import type { Session } from '../../session/session.ts';

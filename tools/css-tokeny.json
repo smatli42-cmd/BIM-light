@@ -17,8 +17,5 @@
   },
   "apps/web/src/styles/roof-frame.css": {
     "pismo": 1
-  },
-  "apps/web/src/styles/window-editor.css": {
-    "pismo": 2
   }
 }

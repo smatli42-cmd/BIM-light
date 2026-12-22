@@ -33,34 +33,28 @@ ostění, parapety). Půdorysná značka, řez, pohled, 3D i výpis oken se poč
   vyklápění okna v půdorysu* (0 = jako pootevřené křídlo z boku), tam ho i skryješ.
 - **Šipky u vybraného okna:** šipka před vnějším lícem přehodí otevírání *dovnitř ↔ ven*, šipka za vnitřním
   lícem *levé ↔ pravé*. Pro AI `opening.flipFill` (`side` / `hand`).
-- **Dva editory typu:** *Upravit typ v editoru…* ve vlastnostech okna otevře **editor typů** (všechny parametry
-  typu a velký náhled); *Upravit graficky…* nebo dvojklik na okno otevře **grafický editor** (členění, křídla).
-  Z editoru typů do grafického vede *Členění a otevírání › Upravit členění…*, zpátky *⇄ Základní editor* dole
-  uprostřed – vždy na tentýž typ; grafický otevřený z editoru typů se do něj vrátí i po *Hotovo*. Pro AI
-  `app_editor` (`open`: `types` / `graphic` / `none`).
-- **Grafický editor** (dvojklik na okno): pod pohledem je **náhled půdorysné značky**, mění se s nastavením.
-  Dvoukřídlé okno bez sloupku: nástroj *Štulp* nebo *Rozdělit štulpem*, u rozděleného pole *Spoj křídel*
-  (se sloupkem / bez sloupku). Sekce *Ve stěně*: bezrámové okno, zateplení přes rám, parapety.
-- **Nesymetrické okno:** šířky křídel dvoukřídlého okna (se sloupkem i se štulpem) nastavíš tažením
-  sloupku / štulpu myší v pohledu grafického editoru (ukazuje šířku dílu), nebo číslem v info boxu typu
-  (*Členění a otevírání* › *Šířky křídel / sloupců*): zadáš šířku jednoho křídla od rámu k ose sloupku,
-  prázdné pole = zbytek, druhé křídlo se dopočte. Půdorysná značka (oblouček a čárky každého křídla),
-  pohled, řez i 3D se překreslí samy. Pro AI `windowType.setSplit` › `sizes: [500, null]`.
+- **Úprava typu** je v jednom okně, v **Editoru typů**: *Upravit typ…* v info panelu okna, nebo **dvojklik** na
+  okno (i **Ctrl+T**), který rovnou otevře sekci *Členění a otevírání*. Pro AI `app_editor` (`open`: `types` /
+  `graphic` = členění / `none`).
+- **Dvoukřídlé okno bez sloupku:** nástroj *Štulp*, u rozděleného pole přepínač *Spoj křídel* (sloupek / štulp).
+  Bezrámové okno a zateplení přes rám jsou v sekci *Osazení a ostění*, parapety v sekci *Parapety a zábradlí*.
+- **Nesymetrické okno:** šířky křídel nastavíš tažením sloupku / štulpu v náhledu (sekce *Členění a otevírání*),
+  nebo číslem v poli *Šířky křídel*: krajní díl od okraje otvoru, vnitřní osa k ose, prázdné pole = zbytek.
+  Půdorysná značka, pohled, řez i 3D se překreslí samy. Pro AI `windowType.setSplit` › `sizes: [500, null]`.
 - **Parapety:** vnější i vnitřní mají zvlášť *přesah* přes líc stěny a *přesah do stran* za ostění
-  (výchozí 20 mm, 0 = končí v ostění) – v editoru (*Ve stěně*) i v info boxu typu (*Parapet vnější /
-  vnitřní*). Pro AI `windowType.update` › `sills.outer.side` / `sills.inner.side`. Tvar parapetu kopíruje
+  (výchozí 20 mm, 0 = končí v ostění) – v Editoru typů v sekci *Parapety a zábradlí*. Pro AI `windowType.update` › `sills.outer.side` / `sills.inner.side`. Tvar parapetu kopíruje
   ostění své strany: u šikmého ostění je lichoběžník, u zalomeného vede do ozubu.
 - **Ostění** vně a uvnitř: *rovné*, *zalomené* (ozub do stěny – otvor je u líce širší, rám dosedá na zbylou
   zeď a křídlo s klikou projde kolem ostění) nebo *šikmé*. *Hloubka ozubu od líce* = jak hluboko od líce
   ozub sahá, 0 = až k rámu. Po přepnutí druhu se doplní ozub 50 mm až k rámu (šikmé 100 mm na stranu). Stěnu
   přes celý rám má *bezrámové* okno. Nastavíš
-  ho v editoru okna (*Ve stěně*) i v info boxu typu; náhled značky v editoru se hned překreslí.
+  ho v Editoru typů v sekci *Osazení a ostění*; půdorys v náhledu se hned překreslí.
 - Pro AI: `windowType.splitPanel` › `bar: 0` (štulp), `windowType.update` › `frameless`. Vyzkoušej na
   [ukázce značek oken](ukazka:okna-znacky).
 
 ## Editor typů s velkým náhledem
 
-*Editor typů ▸ Okna a dveře* (nebo *Upravit typ v editoru…* u vybraného okna) má vlevo **seznam typů s obrázkem** a
+*Editor typů ▸ Okna a dveře* (nebo *Upravit typ…* u vybraného okna) má vlevo **seznam typů s obrázkem** a
 počtem kusů, uprostřed **velký náhled** (*Pohled · Půdorys · Řez · 3D*, *Zevnitř / Zvenku*) a vpravo sekce. Otevřená
 je vždy jedna, zavřené ukazují souhrn.
 
@@ -72,16 +66,16 @@ je vždy jedna, zavřené ukazují souhrn.
 - **Kolik kusů se změní** říká pruh pod názvem. *Vybrat kusy* je označí v modelu; *Upravit jen kopii…* založí kopii
   a přiřadí ji kusům, které máš v modelu vybrané – ostatní zůstanou.
 - **Nový ▾** ukáže šablony jako obrázky. Smazání typu je pod **⋯**. **Ctrl+Z** platí v celém okně.
-- Členění a křídla zatím mění grafický editor (*Upravit členění…*); *Hotovo* tě vrátí zpátky.
+- Členění a křídla se mění přímo v náhledu (viz níže).
 
-**Typický postup:** dvě okna z šesti mají mít šikmé ostění → vyber je ve výkresu → *Upravit typ v editoru…* →
+**Typický postup:** dvě okna z šesti mají mít šikmé ostění → vyber je ve výkresu → *Upravit typ…* →
 *Upravit jen kopii…* → *Vytvořit kopii* → sekce *Osazení a ostění* → *Ostění uvnitř: šikmé*. Vyzkoušej na
 [ukázce typů](ukazka:editor-typu-okna). Pro AI `windowType.duplicate` ›
 `openingIds` a `windowType.update`.
 
-## Členění přímo v náhledu a nový info panel
+## Členění přímo v náhledu a info panel
 
-Zatím za přepínačem `editor-typu-okna-2`; vyzkoušej na [ukázce členění](ukazka:editor-typu-okna-2).
+Vyzkoušej na [ukázce členění](ukazka:editor-typu-okna-2).
 
 **Členění** – v Editoru typů otevři sekci *Členění a otevírání*, nad obrázkem se objeví nástroje:
 
@@ -112,13 +106,13 @@ klik do půlky zbytku → **Esc** → klik na krajní pole → *otvíravě-sklop
 ## Popisky a zateplení přes rám
 
 - **Popiska okna:** kroužek s označením (O01, O02… podle pořadí, jak okna přidáváš) a čára do okna. Kroužek
-  chyť a táhni jinam – jde dál s oknem; zpět ho vrátí info box (*Popiska na výchozí místo*). Označení přepíšeš
+  chyť a táhni jinam – jde dál s oknem; zpět ho vrátí info panel (*Označení › Popiska na výchozí místo*). Označení přepíšeš
   v info boxu (*Označení*; stejné jako u jiného okna nejde), *Přečíslovat okna* je seřadí podle polohy.
 - **Popiska dveří:** čára středem dveří, nad ní šířka dveří (průchod, např. 800), pod ní výška otvoru (1 970).
 - **Co v popisce stojí a jak vypadá**, určuje její typ; v info boxu jde vybrat jiný a otevřít jeho úpravu:
   [Popisky prvků](napoveda:popisky-prvku).
 - **Zateplení přes rám:** vnější izolace stěny přesahuje přes rám okna (výchozí 30 mm) v půdorysu, řezu i 3D;
-  hodnota je v info boxu okna (*Zateplení přes rám*) a v typu.
+  hodnota je v info panelu okna (*Zateplení přes rám*) a v typu.
 - Pro AI: `opening.setTag`, `opening.renumberTags`, `opening.setTagOffset`, `opening.setInsulationOverlap`;
   označení a přetažení vrací `window.list`. Vyzkoušej na [ukázce popisek](ukazka:okna-popisky).
 

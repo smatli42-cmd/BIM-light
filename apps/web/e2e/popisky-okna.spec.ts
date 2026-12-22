@@ -69,6 +69,7 @@ test(`${P} / info box: jiný typ jen jednomu oknu, u dveří každé místo zvl�
   await openFlag(page, '&ukazka=popisky-okna');
   const o1 = (await labels(page, 'window')).find((l) => l.rows[0] === 'O01')!;
   await clickAt(page, o1.at.x, o1.at.y);
+  await page.getByTestId('fp-sec-tag-head').click();
   await page.getByTestId('opening-label-pick-window.tag').click();
   await page.locator('.le-pick-item', { hasText: 'Rámeček s rozměrem' }).click();
   await expect

@@ -1,5 +1,4 @@
-// Info panel okna, dveří a střešního okna (docs/maketa-editor-typu.md, pravidlo 7; ?flags=editor-typu-okna-2, scéna
-// editor-typu-okna-2): náhled s mírou, jen hodnoty kusu, více kusů, vkládání a střešní okno.
+// Info panel okna, dveří a střešního okna (docs/maketa-editor-typu.md, pravidlo 7; scéna editor-typu-okna-2): náhled s mírou, jen hodnoty kusu, více kusů, vkládání a střešní okno.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, moveTo } from './helpers.ts';
 
@@ -14,7 +13,7 @@ interface Placed {
 }
 async function open(page: Page) {
   await page.setViewportSize({ width: 1600, height: 1000 });
-  await page.goto('./?flags=editor-typu-okna-2&ukazka=editor-typu-okna-2');
+  await page.goto('./?ukazka=editor-typu-okna-2');
   await page.waitForFunction(() => !!window.__bim);
 }
 const placed = (page: Page, mark: string) =>
@@ -167,4 +166,23 @@ test(`${M} / 7: střešní okno – spodní hrana, ukotvení a stav; pohled bez 
   expect((await roof()).filter((o) => o.status === 'existing')).toHaveLength(2);
   await page.keyboard.press('Control+z');
   expect((await roof()).filter((o) => o.status === 'existing')).toHaveLength(0);
+});
+
+test(`${M} / 7: popis střešního okna posunutý z místa vrátí panel zpátky (DP-14)`, async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => window.__bim!.setView(0.09, 200, 700));
+  await clickAt(page, 1500, 600);
+  await section(page, 'tag');
+  await expect(page.getByTestId('window-tag-reset')).toHaveCount(0);
+  const offsets = () =>
+    page.evaluate(() =>
+      Object.values(window.__bim!.model().slabOpenings).flatMap((o) => (o.fill?.tagOffset ? [o.id] : [])),
+    );
+  await page.evaluate(() => {
+    const id = window.__bim!.selection().slabOpenings[0]!;
+    window.__bim!.run('opening.setTagOffset', { openingIds: [id], offset: { x: 300, y: 0 } });
+  });
+  expect(await offsets()).toHaveLength(1);
+  await page.getByTestId('window-tag-reset').click();
+  expect(await offsets()).toHaveLength(0);
 });

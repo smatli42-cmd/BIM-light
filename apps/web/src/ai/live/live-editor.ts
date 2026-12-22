@@ -1,5 +1,5 @@
 // Přepnutí editorů typu okna pro AI (nástroj app_editor, připomínka uživatele 2026-12-10): stejná funkce jako
-// tlačítka ⇄ v grafickém editoru a v editoru typů; okno Editoru 2D nad blokem (ED2). Mění jen to, co
+// sekce Členění v Editoru typů (`graphic`) a ostatní sekce (`types`); okno Editoru 2D nad blokem (ED2). Mění jen to, co
 // program ukazuje, model ani Zpět ne.
 import type { ToolReply } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';

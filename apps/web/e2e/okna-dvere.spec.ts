@@ -1,5 +1,5 @@
 // Prohlížečové testy oken a dveří (katalog okna-dveře 21–24): nástroj Okno (Shift+O) a Dveře (Shift+D),
-// info box Instance / Typ, editor okna (dělení sloupkem, 3D náhled), záložka v Editoru typů.
+// info panel, editor okna (dělení sloupkem, 3D náhled) v Editoru typů.
 import { expect, test } from './base.ts';
 import { clickAt, model, open, room, run } from './helpers.ts';
 
@@ -13,7 +13,7 @@ test.describe('okna a dveře v aplikaci', () => {
     page,
   }) => {
     await page.keyboard.press('Shift+O');
-    await expect(page.getByTestId('new-window')).toBeVisible();
+    await expect(page.getByTestId('infobox-title')).toHaveText('Nové okno');
     await clickAt(page, 1000, 0);
     await clickAt(page, 3000, 0);
     const m = await model(page);
@@ -23,53 +23,39 @@ test.describe('okna a dveře v aplikaci', () => {
     expect(types.map((t) => t.mark)).toEqual(['O1']);
     expect(ops.every((o) => o.fill?.typeId === types[0]!.id)).toBe(true);
     await page.keyboard.press('Shift+D');
-    await page.getByTestId('new-window-type').selectOption('s:dvere-2k');
+    await page.getByTestId('new-window-type').click();
+    await page.getByTestId('new-window-type-dvere-2k').click();
     await clickAt(page, 0, 1500);
     expect(Object.values((await model(page)).windowTypes).map((t) => t.mark)).toContain('D1');
   });
 
-  test('katalog okna-dveře 22, 23: výběr okna → Instance / Typ, editor okna – Sloupek rozdělí pole, 3D náhled', async ({
+  test('katalog okna-dveře 22, 23: výběr okna → panel, editor okna – Sloupek rozdělí pole, 3D náhled', async ({
     page,
   }) => {
     await page.keyboard.press('Shift+O');
     await clickAt(page, 2000, 0);
     await page.keyboard.press('Escape');
     await clickAt(page, 2000, 0);
-    await expect(page.getByTestId('sel-window')).toBeVisible();
     // Připomínka uživatele 2026-11-30 (okna 4): nadpis info boxu je Okno, ne Otvor.
-    await expect(page.getByTestId('infobox-title')).toHaveText('Okno');
-    await expect(page.getByTestId('opening-title')).toHaveText('Okno');
-    await page.getByTestId('window-flip-hand').click();
+    await expect(page.getByTestId('infobox-title')).toHaveText('Okno O1');
+    await page.getByTestId('window-hand-right').click();
     expect(Object.values((await model(page)).openings)[0]!.fill?.mirror).toBe(true);
-    await page.getByTestId('window-tab-type').click();
-    await expect(page.getByTestId('window-grid-text')).toHaveText('1 pole: otvíravě-sklopné');
-    await page.getByTestId('window-edit').click();
-    await expect(page.getByTestId('window-editor')).toBeVisible();
-    // Připomínka uživatele 2026-11-30 (okna 1 C): Hotovo je čitelné – barva výběru jako Pohled, bílé písmo.
-    const done = page.getByTestId('window-editor-done');
-    const look = await done.evaluate((el) => {
-      const c = getComputedStyle(el);
-      return { bg: c.backgroundColor, fg: c.color };
-    });
-    const active = await page
-      .locator('.we-seg button.active')
-      .first()
-      .evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(look.bg).toBe(active);
-    expect(look.fg).toBe('rgb(255, 255, 255)');
-    await page.getByTestId('we-tool-cols').click();
-    await page.getByTestId('window-panel-root').click();
+    await page.keyboard.press('Control+t');
+    await expect(page.getByTestId('window-grid-text')).toContainText('otvíravě-sklopné');
+    await page.getByTestId('grid-tool-cols').click();
+    await page.getByTestId('grid-panel-root').click();
     await expect.poll(async () => Object.values((await model(page)).windowTypes)[0]!.grid.kind).toBe('split');
+    await expect(page.getByTestId('window-grid-text')).toContainText('2 díly se sloupkem');
     // Kování (doplněk uživatele 2026-11-29): okenní klika → bez kliky.
-    await page.getByTestId('we-handle').selectOption('none');
+    await page.getByTestId('fp-sec-hw-head').click();
+    await page.getByTestId('tf-handle-none').click();
     await expect
       .poll(async () => Object.values((await model(page)).windowTypes)[0]!.hardware.handle)
       .toBe('none');
-    await page.getByTestId('we-view-3d').click();
-    await expect(page.getByTestId('window-preview-3d')).toBeVisible();
-    await page.getByTestId('window-editor-done').click();
-    await expect(page.getByTestId('window-editor')).toBeHidden();
-    await expect(page.getByTestId('window-grid-text')).toHaveText('2 pole: otvíravě-sklopné');
+    await page.getByTestId('type-view-d3').click();
+    await expect(page.getByTestId('type-preview')).toHaveAttribute('data-view', 'd3');
+    await page.getByTestId('type-editor-close').click();
+    await expect(page.getByTestId('type-editor-dialog')).toBeHidden();
   });
 
   test('připomínka uživatele 2026-11-30 (okna 7): okno v obloukové stěně – tvar parapetu v info boxu', async ({
@@ -84,7 +70,7 @@ test.describe('okna a dveře v aplikaci', () => {
     });
     await run(page, 'window.place', { wallId: arc, template: 'okno-1k', center: { x: 2000, y: -2000 } });
     await clickAt(page, 2000, -2000);
-    await expect(page.getByTestId('sel-window')).toBeVisible();
+    await page.getByTestId('fp-sec-host-head').click();
     await expect(page.getByTestId('sill-shape-outer')).toHaveValue('wall');
     await page.getByTestId('sill-shape-outer').selectOption('straight');
     const o = Object.values((await model(page)).openings)[0]!;
@@ -100,6 +86,7 @@ test.describe('okna a dveře v aplikaci', () => {
     await clickAt(page, 3000, 0);
     await page.keyboard.press('Escape');
     await clickAt(page, 3000, 0);
+    await page.getByTestId('fp-sec-tag-head').click();
     await expect(page.getByTestId('window-tag')).toHaveValue('O02');
     await page.getByTestId('window-tag').fill('O07');
     await page.getByTestId('window-tag').press('Enter');
@@ -110,6 +97,7 @@ test.describe('okna a dveře v aplikaci', () => {
           .sort(),
       )
       .toEqual(['O01', 'O07']);
+    await page.getByTestId('fp-sec-piece-head').click();
     await page.getByTestId('window-insulation-overlap').fill('20');
     await page.getByTestId('window-insulation-overlap').press('Enter');
     await expect

@@ -2,7 +2,6 @@
 // pro kostru okna (shell/) z typů projektu. Každá změna = příkaz registru se Zpět (základ 6).
 import type { GridPath, WindowType } from '@bim-light/core';
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { flag } from '../../../flags.ts';
 import { openUndoScope } from '../../../session/history.ts';
 import type { Session } from '../../../session/session.ts';
 import { windowUi } from '../../../session/window-state.ts';
@@ -23,7 +22,6 @@ import { GridOverlay } from './grid/Overlay.tsx';
 import { gridEditSection } from './grid/section.tsx';
 import { useGridEdit, type GridDraft, type GridEdit } from './grid/state.ts';
 import { GRID_HINT, GridTools } from './grid/Tools.tsx';
-import { gridSection } from './sec-grid.tsx';
 import { hardwareSection, propsSection } from './sec-hardware.tsx';
 import { liningSection, mountSection } from './sec-roof.tsx';
 import { frameSection, sizeSection } from './sec-size.tsx';
@@ -36,7 +34,7 @@ const memory = panelStore('editor-typu-okna', { open: ['dims'], tab: 'el' });
 
 /** Sekce typu v pořadí, jak je architekt mění (oddíl 1 návrhu). */
 export function windowSections(c: TypeCtx, g: GridEdit | null): TypeSection[] {
-  const start = [sizeSection(c), g ? gridEditSection(c, g) : gridSection(c), frameSection(c)];
+  const start = [sizeSection(c), gridEditSection(c, g), frameSection(c)];
   const end = [hardwareSection(c), propsSection(c)];
   const r = c.t.roof;
   if (r) return [...start, mountSection(c, r), liningSection(c, r), ...end];
@@ -97,7 +95,7 @@ export function drafted(
 }
 
 function dimField(s: Session, d: string, t: WindowType, set: (p: Patch) => void): DimField | null {
-  const cell = flag('editor-typu-okna-2') ? cellOf(t, d) : null;
+  const cell = cellOf(t, d);
   if (cell)
     return {
       id: cell.id,
@@ -141,7 +139,7 @@ function openRequested(s: Session) {
 
 export function WindowShell({ s }: { s: Session }) {
   openRequested(s);
-  // Zpět v okně nevrátí nic staršího než jeho otevření; návrat z grafického editoru hranici drží.
+  // Zpět v okně nevrátí nic staršího než jeho otevření (revize 62-1).
   useEffect(() => {
     openUndoScope(s, 'type-editor', () => s.typeEditor !== null);
   }, [s]);
@@ -150,7 +148,6 @@ export function WindowShell({ s }: { s: Session }) {
   const [dim, setDim] = useState<{ id: string; v: number } | null>(null);
   const t = s.typeEditor ? s.model.windowTypes[s.typeEditor] : undefined;
   const grid = useGridEdit(t);
-  const g = flag('editor-typu-okna-2') ? grid : null;
   const groups = useMemo(() => windowGroups(s.model), [s.model]);
   const shown = t ? drafted(s, t, drafts, grid.draft) : undefined;
   const set = (patch: Patch) => void (t && s.run('windowType.update', { typeId: t.id, ...patch }));
@@ -173,16 +170,16 @@ export function WindowShell({ s }: { s: Session }) {
       create={create}
       head={t ? headOf(s, t, set) : null}
       subject={shown ?? s}
-      views={shown ? windowViews(shown, g && grid.path) : []}
+      views={shown ? windowViews(shown, grid.path) : []}
       sided={['el', 'd3']}
       help={HELP}
       field={(d) => (t ? dimField(s, d, t, set) : null)}
       onDraft={setDraft}
       onDim={(id, v) => setDim(v === null ? null : { id, v })}
-      sections={t ? windowSections({ s, t, set, typed, dim }, g) : []}
+      sections={t ? windowSections({ s, t, set, typed, dim }, grid) : []}
       memory={memory}
       onSection={(id) => (windowUi(s).gridOpen = id === 'grid')}
-      tools={t && shown && g ? gridTools(s, t, shown, g) : null}
+      tools={t && shown ? gridTools(s, t, shown, grid) : null}
       empty="Projekt zatím nemá okna ani dveře – vytvoř typ tlačítkem Nový."
     />
   );

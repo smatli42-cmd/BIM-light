@@ -25,7 +25,6 @@ import './styles/window-top.css';
 import './styles/lessons.css';
 import './styles/schedule.css';
 import './styles/type-editor.css';
-import './styles/window-editor.css';
 import './styles/roof-frame.css';
 import './styles/beam-schema.css';
 import './styles/type-picture.css';

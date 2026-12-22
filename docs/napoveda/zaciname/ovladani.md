@@ -93,8 +93,8 @@ ke středům prvků, k jejich rohům, koncům a středům hran.
 ## Editory
 
 Všechny editory mají jeden rámeček. Editor skříně, Editor 2D a razítko
-mají nad kresbou řádek s názvem, *Další ▾* a tlačítky *Zahodit* / *Hotovo*. Editor okna a značka předmětu
-mají *Hotovo* v patičce okna.
+mají nad kresbou řádek s názvem, *Další ▾* a tlačítky *Zahodit* / *Hotovo*. Značka předmětu
+má *Hotovo* v patičce okna.
 
 ## Související
 

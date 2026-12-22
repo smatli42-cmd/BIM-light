@@ -1,4 +1,4 @@
-// Plovoucí dialogy nad aplikací (oprava podle uživatele 2026-11-30): editor okna, editor typů, krov,
+// Plovoucí dialogy nad aplikací (oprava podle uživatele 2026-11-30): editor typů, krov,
 // priority, skupiny, měřítko, nastavení kót, nastavení zobrazení, nastavení podlaží. Kreslí se jednou v kořeni aplikace – nezávisle na tom, které okno pohledu
 // je aktivní (půdorys, řez, nebo jen 3D), aby šly otevřít i z výběru ve 3D nebo v řezu.
 import type { Session } from '../session/session.ts';
@@ -12,7 +12,6 @@ import { ScaleDialog } from './ScaleDialog.tsx';
 import { StoreySettingsDialog } from './storeys/StoreySettingsDialog.tsx';
 import { TypeEditorDialog } from './type-editor/TypeEditorDialog.tsx';
 import { useSession } from './use-session.ts';
-import { WindowEditor } from './window-editor/WindowEditor.tsx';
 import { Organizer } from './sheet/Organizer.tsx';
 import { DxfImportDialog } from './library/dxf/DxfImportDialog.tsx';
 import { LibraryDialog } from './library/LibraryDialog.tsx';
@@ -33,9 +32,6 @@ export function FloatingDialogs({ s }: { s: Session }) {
       </Guard>
       <Guard name="Editor typů" floating>
         <TypeEditorDialog s={s} />
-      </Guard>
-      <Guard name="Editor okna" floating>
-        <WindowEditor s={s} />
       </Guard>
       <Guard name="Priority spojování" floating>
         <PrioritiesDialog s={s} />

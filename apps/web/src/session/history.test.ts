@@ -3,10 +3,10 @@
 import { allWalls, type Id } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { finishEdit, startEdit } from './groups.ts';
-import { canRedo, canUndo } from './history.ts';
+import { canRedo, canUndo, openUndoScope } from './history.ts';
 import { closePriorities, openPriorities } from './priorities-dialog.ts';
 import { Session } from './session.ts';
-import { closeWindowEditor, openWindowEditor } from './window-state.ts';
+import { openWindowEditor } from './window-state.ts';
 
 function wall(s: Session, y: number): Id {
   const path = { kind: 'line', start: { x: 0, y }, end: { x: 4000, y } };
@@ -98,6 +98,8 @@ describe('revize kódu 60-2: jedna metoda Zpět / Znovu v sezení', () => {
     wall(s, 0);
     const drawn = s.model;
     openWindowEditor(s, typeId);
+    // Hranici otevírá okno Editoru typů po vykreslení (WindowShell).
+    openUndoScope(s, 'type-editor', () => s.typeEditor !== null);
     expect(canUndo(s)).toBe(false);
     expect(s.undo()).toBe(false);
     expect(s.model).toBe(drawn);
@@ -107,7 +109,7 @@ describe('revize kódu 60-2: jedna metoda Zpět / Znovu v sezení', () => {
     expect(s.undo()).toBe(false);
     expect(s.model).toBe(drawn);
     expect(s.redo()).toBe(true);
-    closeWindowEditor(s);
+    s.typeEditor = null;
     // Po zavření editoru platí zase celá historie.
     expect(s.undo()).toBe(true);
     expect(s.undo()).toBe(true);

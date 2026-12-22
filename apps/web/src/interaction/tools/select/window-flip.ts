@@ -3,7 +3,6 @@
 // (opening.flipFill side), podél stěny za vnitřním lícem přehodí levé / pravé otevírání (opening.flipFill
 // hand). Poloha se počítá z modelu (jádro fillPlace), v px obrazovky.
 import { fillPlace, planPoint, type Id, type Vec2 } from '@bim-light/core';
-import { flag } from '../../../flags.ts';
 import type { Session } from '../../../session/session.ts';
 
 export interface WindowFlipGrip {
@@ -56,7 +55,7 @@ export function windowFlipGrips(s: Session): WindowFlipGrip[] {
 /** Mezerník: vybraná okna a dveře přehodí levé ↔ pravé (stejně jako při vkládání). */
 export function mirrorWindows(s: Session): boolean {
   const ids = s.selection.openings.filter((id) => s.model.openings[id]?.fill);
-  if (!ids.length || !flag('editor-typu-okna-2')) return false;
+  if (!ids.length) return false;
   s.run('opening.flipFill', { openingIds: ids, side: false, hand: true });
   return true;
 }

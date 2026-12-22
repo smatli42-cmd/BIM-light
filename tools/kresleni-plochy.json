@@ -16,7 +16,6 @@
     "apps/web/src/ui/layers/LayersList.tsx": "tažení přes sloupec stavů a zámků v panelu Vrstvy (maketa-panel-hladin, pravidlo 4), nic nekreslí ani neumisťuje",
     "apps/web/src/ui/layout/Splitter.tsx": "tažení dělítka panelů, ne kresba",
     "apps/web/src/ui/layout/WindowSplitter.tsx": "tažení dělítka oken, ne kresba",
-    "apps/web/src/ui/window-editor/preview-scene.ts": "otáčení kamery 3D náhledu okna",
     "apps/web/src/ui/type-editor/shell/orbit.ts": "otáčení 3D obrázku v náhledu Editoru typů",
     "apps/web/src/view3d/use-hover-3d.ts": "karta prvku pod kurzorem ve 3D",
     "apps/web/src/view3d/use-viewer.ts": "navigace kamery ve 3D",
@@ -28,8 +27,7 @@
   },
   "prevod": {
     "apps/web/src/ui/sheet/": "etapa RK1 – výkres a editor razítka (převádí session V3)",
-    "apps/web/src/ui/room-elevation/RoomElevationCanvas.tsx": "etapa RK4 – výkres obkladu",
-    "apps/web/src/ui/window-editor/Dividers.tsx": "etapa RK6 – editor okna (tažení příček)"
+    "apps/web/src/ui/room-elevation/RoomElevationCanvas.tsx": "etapa RK4 – výkres obkladu"
   },
   "_sada-2d": "Hlídač celé sady 2D nástrojů (návrh Editor 2D -2, 4.6; ED1): každý hostitel 2D kresby (soubor s new DraftEngine) připojuje motor úprav (SurfaceEdit, v půdorysu DraftEditTool) a každá lišta ploch nabízí celý seznam DRAFT_EDIT_TOOLS. Výjimky jen se souhlasem uživatele.",
   "sada-2d-hostitel": {

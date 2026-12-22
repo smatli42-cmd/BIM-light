@@ -36,24 +36,25 @@ test.describe('revize kódu: Zpět / Znovu', () => {
     await clickAt(page, 2000, 0);
     await page.keyboard.press('Escape');
     await clickAt(page, 2000, 0);
-    await page.getByTestId('window-tab-type').click();
-    await page.getByTestId('window-edit').click();
-    await expect(page.getByTestId('window-editor')).toBeVisible();
-    await expect(page.getByTestId('undo')).toBeDisabled();
+    await page.keyboard.press('Control+t');
+    const dialog = page.getByTestId('type-editor-dialog');
+    await expect(dialog).toBeVisible();
+    await expect(page.getByTestId('grid-tool-cols')).toBeVisible();
     await page.keyboard.press('Control+z');
     await page.keyboard.press('Control+z');
     expect(Object.keys((await model(page)).openings)).toHaveLength(1);
-    await expect(page.getByTestId('window-editor')).toBeVisible();
+    await expect(dialog).toBeVisible();
     // Změna typu v editoru se vrátit dá; dál už nic.
     const handle = async () => Object.values((await model(page)).windowTypes)[0]!.hardware.handle;
     const before = await handle();
-    await page.getByTestId('we-handle').selectOption('none');
+    await page.getByTestId('fp-sec-hw-head').click();
+    await page.getByTestId('tf-handle-none').click();
     await expect.poll(handle).toBe('none');
     await page.keyboard.press('Control+z');
     await expect.poll(handle).toBe(before);
     await page.keyboard.press('Control+z');
     expect(Object.keys((await model(page)).openings)).toHaveLength(1);
-    await page.getByTestId('window-editor-done').click();
+    await page.getByTestId('type-editor-close').click();
     await expect(page.getByTestId('undo')).toBeEnabled();
   });
 

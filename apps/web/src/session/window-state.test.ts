@@ -1,15 +1,10 @@
-// Přechody mezi grafickým editorem okna a editorem typů (připomínka uživatele 2026-12-10, Rozhodl Code 34).
+// Členění okna v Editoru typů: otevření z výkresu a nástrojem app_editor (připomínka uživatele 2026-12-10,
+// Rozhodl Code 34; dřív dva editory okna).
 import type { Id } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { Session } from './session.ts';
 import { liveEditor } from '../ai/live/live-editor.ts';
-import {
-  closeWindowEditor,
-  openWindowEditor,
-  openWindowEditorKind,
-  switchWindowEditor,
-  windowUi,
-} from './window-state.ts';
+import { openWindowEditor, openWindowEditorKind, switchWindowEditor, windowUi } from './window-state.ts';
 
 function setup() {
   const s = new Session();
@@ -17,50 +12,49 @@ function setup() {
   return { s, typeId: r.ok ? (r.created[0] as Id) : '' };
 }
 
-describe('STAV-okna-dvere Rozhodl Code 34: dva editory okna', () => {
-  it('editor okna otevřený z výkresu se po Hotovo vrátí do výkresu', () => {
+describe('STAV-okna-dvere Rozhodl Code 34: členění a ostatní sekce okna', () => {
+  it('úprava členění z výkresu otevře Editor typů na sekci Členění', () => {
     const { s, typeId } = setup();
     openWindowEditor(s, typeId);
-    closeWindowEditor(s);
-    expect(windowUi(s).editor).toBeNull();
-    expect(s.typeEditor).toBeNull();
+    expect(s.typeEditor).toBe(typeId);
+    expect(windowUi(s).section).toBe('grid');
+    expect(openWindowEditorKind(s)).toEqual({ open: 'graphic', typeId });
+    s.typeEditor = null;
+    expect(openWindowEditorKind(s)).toEqual({ open: 'none', typeId: null });
   });
 
-  it('editor okna otevřený z editoru typů se po Hotovo vrátí na týž typ', () => {
+  it('z otevřeného Editoru typů zůstane týž typ, jen se otevře sekce Členění', () => {
     const { s, typeId } = setup();
     s.typeEditor = typeId;
-    openWindowEditor(s, typeId, true);
-    expect(s.typeEditor).toBeNull();
-    closeWindowEditor(s);
-    expect(windowUi(s).editor).toBeNull();
+    expect(openWindowEditorKind(s)).toEqual({ open: 'types', typeId });
+    openWindowEditor(s, typeId);
     expect(s.typeEditor).toBe(typeId);
+    expect(windowUi(s).section).toBe('grid');
   });
 
-  it('tlačítka ⇄ přepínají oba směry na týž typ (připomínka uživatele 2026-12-10)', () => {
+  it('přepnutí oběma směry na týž typ (připomínka uživatele 2026-12-10)', () => {
     const { s, typeId } = setup();
     openWindowEditor(s, typeId);
     switchWindowEditor(s, 'types', typeId);
-    expect(windowUi(s).editor).toBeNull();
+    expect(windowUi(s).section).toBe('dims');
     expect(openWindowEditorKind(s)).toEqual({ open: 'types', typeId });
     switchWindowEditor(s, 'graphic', typeId);
     expect(openWindowEditorKind(s)).toEqual({ open: 'graphic', typeId });
-    // Otevřený z editoru typů: Hotovo se vrátí zpět.
-    closeWindowEditor(s);
-    expect(openWindowEditorKind(s)).toEqual({ open: 'types', typeId });
   });
 
-  it('kontrola rozdílu: zavřít editor okna nezavře editor typu stěny; opakované graphic zachová návrat', () => {
+  it('kontrola rozdílu: zavřít editor okna nezavře editor typu stěny; opakované graphic nic nepřepne', () => {
     const { s, typeId } = setup();
     s.typeEditor = s.wallTypeId;
     switchWindowEditor(s, 'none', '');
     expect(s.typeEditor).toBe(s.wallTypeId);
     s.typeEditor = typeId;
     switchWindowEditor(s, 'graphic', typeId);
-    windowUi(s).editor!.tool = 'cols';
+    // Okno sekci otevřelo; opakovaný příkaz ji znovu nevyžádá.
+    windowUi(s).section = null;
     switchWindowEditor(s, 'graphic', typeId);
-    expect(windowUi(s).editor!.tool).toBe('cols');
-    closeWindowEditor(s);
-    expect(openWindowEditorKind(s)).toEqual({ open: 'types', typeId });
+    expect(windowUi(s).section).toBeNull();
+    switchWindowEditor(s, 'none', '');
+    expect(s.typeEditor).toBeNull();
   });
 
   it('základy 6, 15: přepnutí editorů jde i příkazem app.editor (stejná funkce jako tlačítka)', () => {

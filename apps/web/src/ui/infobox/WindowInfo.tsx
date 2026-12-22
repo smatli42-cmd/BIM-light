@@ -1,11 +1,8 @@
-// Info box vybraného okna / dveří (Ardit přepínač Instance / Typ, katalog okna-dveře 22): instance =
-// typ, parapet, označení v popisce, zateplení přes rám, strana otvírání, levé / pravé, stav; typ = parametry typu (WindowTypeFields).
+// Okno / dveře ve společném info boxu – smíšený výběr s jinými prvky a celá skupina (samotná okna a dveře mají
+// panel ui/window-panel/): typ, parapet, označení v popisce, zateplení přes rám, strana otvírání, stav.
 import { handOf, KIND_NAMES, openingSillHeight, type Opening, type WindowType } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
-import { windowUi } from '../../session/window-state.ts';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
-import { WindowTypeFields } from './WindowTypeFields.tsx';
 import { WindowTagFields } from './WindowTagFields.tsx';
 
 const STATUS = [
@@ -95,39 +92,13 @@ function Instance({ s, ops, t }: { s: Session; ops: Opening[]; t: WindowType }) 
   );
 }
 
-/** Info box oken / dveří; null, když výběr žádné okno nemá. */
+/** Hodnoty oken / dveří ve společném info boxu; null, když výběr žádné okno nemá. */
 export function WindowInfo({ s, ops }: { s: Session; ops: Opening[] }) {
   const t = ops[0]?.fill ? s.model.windowTypes[ops[0].fill.typeId] : undefined;
   if (!t) return null;
-  // Nový panel: typ se mění jen v Editoru typů (záložka s celým formulářem odpadla i u smíšeného výběru).
-  if (flag('editor-typu-okna-2'))
-    return (
-      <section data-testid="sel-window">
-        <Instance s={s} ops={ops} t={t} />
-      </section>
-    );
-  const u = windowUi(s);
-  const tab = (k: 'instance' | 'type', label: string) => (
-    <button
-      role="tab"
-      data-testid={`window-tab-${k}`}
-      aria-selected={u.tab === k}
-      class={u.tab === k ? 'active' : ''}
-      onClick={() => ((u.tab = k), s.changed())}
-    >
-      {label}
-    </button>
-  );
   return (
     <section data-testid="sel-window">
-      <h2>
-        {t.kind === 'door' ? 'Dveře' : 'Okno'} {t.mark} ({ops.length})
-      </h2>
-      <span class="te-kinds" role="tablist">
-        {tab('instance', 'Instance')}
-        {tab('type', 'Typ')}
-      </span>
-      {u.tab === 'instance' ? <Instance s={s} ops={ops} t={t} /> : <WindowTypeFields s={s} t={t} />}
+      <Instance s={s} ops={ops} t={t} />
     </section>
   );
 }

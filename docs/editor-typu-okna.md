@@ -41,16 +41,18 @@ změny. První část = celé okno kromě úpravy členění v náhledu a změny
 
 ## 2. část: členění v náhledu a info panel
 
-Za přepínačem `editor-typu-okna-2`, ukázka `?flags=editor-typu-okna-2&ukazka=editor-typu-okna-2`. Bez přepínače zůstává
-grafický editor i dnešní info box; formát dat beze změny.
+Schváleno a zapnuto natrvalo 2026-12-23, ukázka `?ukazka=editor-typu-okna-2`; formát dat beze změny. Grafický
+editor oken a starý formulář typu v info boxu jsou smazané; dvojklik, Ctrl+T a `app_editor` (`graphic`) otevírají
+Editor typů na sekci Členění.
 
 - `ui/type-editor/window-types/grid/` – nástroje, vrstva nad obrázkem (`Overlay`), myš a klávesy (`use-stage.ts` přes
   službu `interaction`), dělení (`divide.ts`), převod obrazovka × typ i pro pohled zvenku (`stage-map.ts`), sekce.
 - `ui/window-panel/` – info panel: `pieces.ts` (vybrané kusy a společné hodnoty), `SelectedPanel`, `NewPanel`, sekce.
 - Jádro: `windowType.setSplit` má `part`, cíle přichycení `divideTargets`; `roofWindow.update` a `fitRafters` berou
   `ids`, `update` i `status`; `opening.setTag` a `opening.renumberTags` platí i pro střešní okna.
-- Po schválení smazat: `ui/window-editor/` (grafický editor), záložku Typ v `infobox/WindowInfo.tsx`,
-  `infobox/WindowNewInfo.tsx`, `ui/roof-window/RoofWindowInfo.tsx` a testy, které je zkoušejí.
+- Společný info box (smíšený výběr s jinými prvky, celá skupina) dál ukazuje hodnoty kusu z
+  `infobox/WindowInfo.tsx` a `roof-window/RoofWindowInfo.tsx`; panel `window-panel/` je jen pro samotná okna a dveře,
+  nebo samotná střešní okna.
 
 ### Rozhodl Code (k potvrzení)
 

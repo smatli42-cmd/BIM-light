@@ -295,7 +295,6 @@ Stav 2026-12-13 (čtení kódu `main`). **Služba** = jde přes `interaction` (C
 | Editor skříně (`ui/cabinet-editor/`) | – | – | ½ jen dílce | – | – | ½ klik na číslo kóty | – | – | · | ½ | – | ½ **Shift = bez přichycení** (má být Alt) |
 | Výkres obkladu – dělení ploch, zóny, počátek (`ui/room-elevation/`) | – | ½ Shift jiný význam | ✓ jádro `snapOnPanel` | – | ½ u počátku | – | – | – | · | ½ Alt 0,1 mm | ✓ popis důvodu | ½ bez Enter / Backspace |
 | Editor značky předmětu (`ui/item/SymbolCanvas.tsx`) | – | – | ½ body + rastr 10 mm | – | – | – | – | – | · | ✓ rastr | – | ½ bez Backspace |
-| Editor okna – tažení příček (`ui/window-editor/Dividers.tsx`) | – | · | – | – | – | ½ ukáže velikost dílu | – | – | · | – | – | ½ Esc |
 
 Mimo standard (nekreslí se v rovině): 3D okno a úchyty ořezu (`view3d/`), 3D náhledy editorů, editory
 materiálů, šraf a typu schodiště (jen formuláře a obrázky), dělítka panelů. Seznam je v
@@ -330,7 +329,7 @@ a se zápisem sem.
 | **RK3** | Okno řezu a pohledu – `ui/section/SectionCanvas.tsx` | 1 den | **hotovo 2026-12-22:** rozvod událostí přes `Controller`; zbývá: dočasné kóty vybraného prvku v řezu; jednotná značka přichycení |
 | **RK4** | Výkres obkladu – `ui/room-elevation/RoomElevationCanvas.tsx` | 1 den | hostitel pro rozvinutou stěnu; posun dělicí čáry a počátku číslem (tracker); dočasné kóty dílu; Enter / Backspace; Shift podle 2.12 (přes celou plochu jinou klávesou nebo volbou) |
 | **RK5** | Editor značky předmětu – `ui/item/SymbolCanvas.tsx` | 0,5 dne | kreslení přes `DraftEngine` (hostitel = soustava předmětu); úhly, vodítka, délka a úhel číslem, Backspace |
-| **RK6** | Editor okna – `ui/window-editor/Dividers.tsx` | 0,5 dne | tah příčky s přichycením (osa okna, symetrie, sousední příčka), tracker s velikostí dílu a zadání čísla |
+| **RK6** | Editor okna – tažení příček | – | **hotovo 2026-12-23:** členění v náhledu Editoru typů (`window-types/grid/`) jde přes službu `interaction` |
 | **RK7** | Doplnění v půdorysu (bez výjimky) | 1–2 dny | dočasné kóty u 2D kresby, textu, předmětů, schodiště, trámů a střech; Rozmístit rovnoměrně; přichycení textu účařím |
 
 RK1 a RK2 počkají na rozpracované session V3 a E4e (jejich soubory se teď nemění). Ostatní etapy jsou

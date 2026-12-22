@@ -13,11 +13,20 @@ const count = (page: Page) =>
     return { roof: Object.keys(m.slabOpenings).length, wall: Object.keys(m.openings).length };
   });
 
-/** Editor typů › Členění a otevírání › Upravit členění… */
-async function toGraphic(page: Page) {
-  await page.getByTestId('fp-sec-grid-head').click();
-  await page.getByTestId('window-edit').click();
+/** Otevře sekci panelu nebo editoru, pokud otevřená není. */
+async function section(page: Page, id: string) {
+  const head = page.getByTestId(`fp-sec-${id}-head`);
+  if ((await head.getAttribute('aria-expanded')) !== 'true') await head.click();
 }
+
+/** Vybrané okno › Typ › Upravit typ… */
+async function editType(page: Page) {
+  await section(page, 'type');
+  await page.getByTestId('window-open-types').click();
+}
+
+/** Nabídka typů v panelu nástroje: skupina podle nadpisu. */
+const group = (page: Page, head: string) => page.locator('.wnp-types section', { hasText: head });
 
 async function open(page: Page) {
   await page.setViewportSize({ width: 1600, height: 1000 });
@@ -31,16 +40,11 @@ test(`${P}: cesta 1 – nástroj Okno › Typ O1 (střešní) přepne na Střeš
 }) => {
   await open(page);
   await page.getByTestId('tool-window').click();
-  const sel = page.getByTestId('new-window-type');
-  const roofOption = sel.locator('option', { hasText: 'O1 – Střešní okno' });
-  await expect(roofOption).toHaveCount(1);
-  await sel.selectOption({ value: (await roofOption.getAttribute('value'))! });
+  await page.getByTestId('new-window-type').click();
+  await group(page, 'Střešní okna').getByTestId('new-window-type-O1').click();
   await expect.poll(() => page.evaluate(() => window.__bim!.tool())).toBe('roofWindow');
-  await expect(page.getByTestId('roof-window-new-type')).toHaveValue(
-    await page.evaluate(
-      () => Object.values(window.__bim!.model().windowTypes).find((t) => t.mark === 'O1')!.id,
-    ),
-  );
+  await expect(page.getByTestId('infobox-title')).toHaveText('Nové střešní okno');
+  await expect(page.getByTestId('new-window-type')).toContainText('O1');
   const before = await count(page);
   await clickAt(page, 2500, 3200);
   await expect.poll(() => count(page)).toEqual({ roof: before.roof + 1, wall: before.wall });
@@ -51,22 +55,19 @@ test(`${P}: cesta 2 – šablona střešního okna v nástroji Okno přepne na S
 }) => {
   await open(page);
   await page.getByTestId('tool-window').click();
-  // Výlez už v projektu je (O3) – šablona „kyvné“ je typ O1; šablony bez typu jsou ve skupině střešních oken.
-  const values = await page
-    .getByTestId('new-window-type')
-    .locator('optgroup[label^="Střešní"] option')
-    .evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
-  expect(values.length).toBeGreaterThan(0);
-  expect(values.every((v) => v.startsWith('r:'))).toBe(true);
-  // Ve skupinách pro stěnu žádný střešní typ.
-  const wallTexts = await page
-    .getByTestId('new-window-type')
-    .locator('optgroup:not([label^="Střešní"]) option')
+  await page.getByTestId('new-window-type').click();
+  // Výlez už v projektu je (O3) – střešní typy a šablony jsou jen ve skupině střešních oken.
+  await expect(group(page, 'Střešní okna').getByRole('menuitemradio').first()).toBeVisible();
+  const wall = await page
+    .locator('.wnp-types section')
+    .filter({ hasNotText: 'Střešní okna' })
+    .getByRole('menuitemradio')
     .allTextContents();
-  expect(wallTexts.some((t) => t.includes('Střešní'))).toBe(false);
+  expect(wall.length).toBeGreaterThan(0);
+  expect(wall.some((t) => t.includes('Střešní'))).toBe(false);
 });
 
-test(`${P}: cesta 3 – okno ve stěně: info box › Typ nenabídne střešní typ`, async ({ page }) => {
+test(`${P}: cesta 3 – okno ve stěně: panel › Typ nenabídne střešní typ`, async ({ page }) => {
   await open(page);
   // Stěna vedle domu a okno do ní nástrojem Okno (klik jako uživatel).
   await page.evaluate(() => {
@@ -82,15 +83,16 @@ test(`${P}: cesta 3 – okno ve stěně: info box › Typ nenabídne střešní 
     b.setView(0.1, 300, 400);
   });
   await page.getByTestId('tool-window').click();
-  await page.getByTestId('new-window-type').selectOption({ label: 'Okno jednokřídlé (900 × 1200)' });
+  await page.getByTestId('new-window-type').click();
+  await page.getByTestId('new-window-type-okno-1k').click();
   const before = await count(page);
   await clickAt(page, 2000, -1500);
   await expect.poll(() => count(page)).toEqual({ roof: before.roof, wall: before.wall + 1 });
   await page.getByTestId('tool-select').click();
   await clickAt(page, 2000, -1500);
-  const sel = page.getByTestId('window-type-select');
-  await expect(sel).toBeVisible();
-  const texts = await sel.locator('option').allTextContents();
+  await page.getByTestId('window-type-select').click();
+  const texts = await page.locator('.wnp-types').getByRole('menuitemradio').allTextContents();
+  expect(texts.length).toBeGreaterThan(0);
   expect(texts.some((t) => t.includes('Střešní'))).toBe(false);
 });
 
@@ -104,18 +106,18 @@ test(`${P}: cesta 4 – vybrané střešní okno › Upravit typ: editor typů m
   await expect.poll(() => count(page)).toEqual({ roof: 5, wall: 0 });
   await page.getByTestId('tool-select').click();
   await clickAt(page, 2500, 3200);
-  await expect(page.getByTestId('sel-roof-window')).toBeVisible();
-  await page.getByTestId('roof-window-edit-type').click();
+  await expect(page.getByTestId('infobox-title')).toContainText('Střešní okno');
+  await editType(page);
   await expect(page.locator('.ts-list h5', { hasText: 'Střešní okna' })).toBeVisible();
   // Náhled typu je ve střeše: má řez střechou, půdorys ve stěně ne.
   await expect(page.getByTestId('type-view-pl')).toHaveCount(0);
   await page.getByTestId('type-view-sc').click();
   await expect(page.getByTestId('type-preview')).toHaveAttribute('data-view', 'sc');
-  // Grafický editor: 3D náhled ve střeše, pod ním půdorys ve střeše.
-  await toGraphic(page);
-  await page.getByTestId('we-view-3d').click();
-  await expect(page.getByTestId('window-preview-3d')).toBeVisible();
-  await expect(page.getByTestId('window-plan-preview')).toContainText('střešní okno ve střeše');
+  // Členění s nástroji a 3D náhled ve střeše.
+  await section(page, 'grid');
+  await expect(page.getByTestId('grid-tool-cols')).toBeVisible();
+  await page.getByTestId('type-view-d3').click();
+  await expect(page.getByTestId('type-preview')).toHaveAttribute('data-view', 'd3');
 });
 
 test(`STAV-okna-dvere RC 49: editor typu – vnitřní obložení (materiál z knihovny, tloušťka) a zapuštěná montáž`, async ({
@@ -128,7 +130,7 @@ test(`STAV-okna-dvere RC 49: editor typu – vnitřní obložení (materiál z k
   await clickAt(page, 2500, 3200);
   await page.getByTestId('tool-select').click();
   await clickAt(page, 2500, 3200);
-  await page.getByTestId('roof-window-edit-type').click();
+  await editType(page);
   const fields = page.getByTestId('window-type-fields');
   // Střešní typ nemá části okna ve stěně (parapety, osazení v tloušťce stěny).
   await expect(fields.getByTestId('fp-sec-sills-head')).toHaveCount(0);
@@ -155,7 +157,7 @@ test(`STAV-okna-dvere RC 49: editor typu – vnitřní obložení (materiál z k
   await expect.poll(spec).toEqual({ mat: 'Dřevo', t: 18, mount: 'recessed' });
 });
 
-test(`STAV-okna-dvere RC 49 (připomínka koordinátora 2026-12-12): grafický editor střešního typu nemá sekci „Ve stěně“ ani tvar horní hrany`, async ({
+test(`STAV-okna-dvere RC 49 (připomínka koordinátora 2026-12-12): střešní typ nemá části okna ve stěně ani tvar horní hrany`, async ({
   page,
 }) => {
   await open(page);
@@ -163,16 +165,16 @@ test(`STAV-okna-dvere RC 49 (připomínka koordinátora 2026-12-12): grafický e
   await clickAt(page, 2500, 3200);
   await page.getByTestId('tool-select').click();
   await clickAt(page, 2500, 3200);
-  await page.getByTestId('roof-window-edit-type').click();
-  await toGraphic(page);
-  const panel = page.getByTestId('window-editor-panel');
-  await expect(panel).toBeVisible();
-  await expect(panel.locator('h3', { hasText: 'Ve stěně' })).toHaveCount(0);
-  for (const id of ['we-frameless', 'we-overlap', 'we-sill-outer', 'we-sill-inner', 'we-shape'])
-    await expect(panel.getByTestId(id)).toHaveCount(0);
+  await editType(page);
+  const fields = page.getByTestId('window-type-fields');
+  for (const id of ['place', 'sills', 'lintel'])
+    await expect(fields.getByTestId(`fp-sec-${id}-head`)).toHaveCount(0);
+  await section(page, 'dims');
+  await expect(fields.locator('[data-testid^="tf-shape"]')).toHaveCount(0);
   // Rám, kování a rozměr otvoru zůstávají.
-  await expect(panel.getByTestId('we-width')).toBeVisible();
-  await expect(panel.getByTestId('we-handle')).toBeVisible();
+  await expect(fields.getByTestId('tf-width')).toBeVisible();
+  await expect(fields.getByTestId('fp-sec-frame-head')).toBeVisible();
+  await expect(fields.getByTestId('fp-sec-hw-head')).toBeVisible();
 });
 
 test(`STAV-okna-dvere RC 49 (připomínka uživatele 2026-12-12 „prvky nejsou uzavřené“): 3D náhled typu zevnitř – snímek ostění s obložením`, async ({
@@ -183,12 +185,11 @@ test(`STAV-okna-dvere RC 49 (připomínka uživatele 2026-12-12 „prvky nejsou 
   await clickAt(page, 2500, 3200);
   await page.getByTestId('tool-select').click();
   await clickAt(page, 2500, 3200);
-  await page.getByTestId('roof-window-edit-type').click();
-  await toGraphic(page);
-  await page.getByTestId('we-view-3d').click();
-  const view = page.getByTestId('window-preview-3d');
-  await expect(view).toBeVisible();
-  await page.waitForTimeout(500);
+  await editType(page);
+  await page.getByTestId('type-view-d3').click();
+  await page.getByTestId('type-side-inside').click();
+  const view = page.locator('.ts-stage .fp-figure');
+  await expect(view.locator('svg')).toBeVisible();
   const shot = await view.screenshot({ path: info.outputPath('3d-zevnitr.png') });
   await info.attach('3d-zevnitr', { body: shot, contentType: 'image/png' });
   // Snímek není prázdný (náhled se vykreslil).

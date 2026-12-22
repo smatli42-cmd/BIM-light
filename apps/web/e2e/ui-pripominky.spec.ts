@@ -43,7 +43,8 @@ test.describe('připomínky UI 2026-11-30', () => {
     await page.keyboard.press('Shift+O');
     await clickAt(page, 2000, 0);
     await page.keyboard.press('Shift+D');
-    await page.getByTestId('new-window-type').selectOption('s:dvere-1k');
+    await page.getByTestId('new-window-type').click();
+    await page.getByTestId('new-window-type-dvere-1k').click();
     await clickAt(page, 0, 1500);
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');

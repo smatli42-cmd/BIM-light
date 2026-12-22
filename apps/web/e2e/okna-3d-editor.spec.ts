@@ -1,4 +1,4 @@
-// Oprava podle uživatele 2026-11-30: okno vybrané ve 3D → „Upravit v editoru“ otevře editor okna hned
+// Oprava podle uživatele 2026-11-30: okno vybrané ve 3D → „Upravit typ…“ otevře editor okna hned
 // (plovoucí dialogy nezávisí na tom, které okno pohledu je aktivní).
 import { expect, test } from './base.ts';
 
@@ -23,9 +23,12 @@ test('oprava 2026-11-30: výběr okna ve 3D (jen 3D okno) → Upravit v editoru 
   }
   expect(picked).not.toBeNull();
   await expect.poll(() => page.evaluate(() => window.__bim!.selection().openings)).toEqual([picked]);
-  await page.getByTestId('window-tab-type').click();
-  await page.getByTestId('window-edit').click();
-  await expect(page.getByTestId('window-editor')).toBeVisible();
-  await page.getByTestId('window-editor-done').click();
-  await expect(page.getByTestId('window-editor')).toBeHidden();
+  await page.getByTestId('fp-sec-type-head').click();
+  await page.getByTestId('window-open-types').click();
+  await expect(page.getByTestId('type-editor-dialog')).toBeVisible();
+  const grid = page.getByTestId('fp-sec-grid-head');
+  if ((await grid.getAttribute('aria-expanded')) !== 'true') await grid.click();
+  await expect(page.getByTestId('grid-tool-cols')).toBeVisible();
+  await page.getByTestId('type-editor-close').click();
+  await expect(page.getByTestId('type-editor-dialog')).toBeHidden();
 });

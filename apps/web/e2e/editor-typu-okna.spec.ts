@@ -209,7 +209,7 @@ test(`${M} / 1: střešní okno – kód vyplní rozměr, ostění nahoře a dol
   expect((await type(page, 'O9')).roof?.reveal).toEqual({ top: 'vertical', bottom: 'normal' });
 });
 
-test(`${M} / 5.3, 8: grafický editor se vrátí do okna; velikost Velké na malé obrazovce nic neořízne`, async ({
+test(`${M} / 5.3, 8: členění s nástroji v okně; velikost Velké na malé obrazovce nic neořízne`, async ({
   page,
 }) => {
   await page.addInitScript(() =>
@@ -232,8 +232,7 @@ test(`${M} / 5.3, 8: grafický editor se vrátí do okna; velikost Velké na mal
     );
   expect(wide).toEqual([]);
   await section(page, 'grid');
-  await page.getByTestId('window-edit').click();
-  await page.getByTestId('window-editor').getByRole('button', { name: 'Hotovo' }).click();
+  await expect(page.getByTestId('grid-tool-cols')).toBeVisible();
   await expect(page.getByTestId('type-mark')).toHaveValue('O4');
 });
 

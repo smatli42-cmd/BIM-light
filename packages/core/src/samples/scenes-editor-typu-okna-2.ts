@@ -17,7 +17,7 @@ export const EDITOR_TYPU_OKNA_2: Sample = {
   kind: 'scena',
   date: '2026-12-22',
   description:
-    'Potřebuje přepínač editor-typu-okna-2. 1) Vyber okno O2: panel vlevo má nahoře obrázek, najeď na Parapet – ' +
+    '1) Vyber okno O2: panel vlevo má nahoře obrázek, najeď na Parapet – ' +
     'řez ukáže míru oranžově. 2) Upravit typ… ▸ Členění a otevírání: nad obrázkem jsou nástroje. Sloupek + klik do pole ' +
     'ho rozdělí, sloupek chyť a táhni (přichytí se na osu, třetinu, stejná pole), kótu dílu přepiš. 3) Klikni na křídlo ' +
     'a vyber otevírání obrázkem; Zvenku je zrcadlově. 4) Dveře D2: Příčka udělá nadsvětlík. 5) Vyber víc oken O1 – ' +

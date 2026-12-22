@@ -394,6 +394,9 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     od spodku čela.
 53. Editor typů s velkým náhledem (2026-12-22, zapnuto natrvalo): rozhodnutí 1–15 k potvrzení a podklad
     pro 2. část jsou v `docs/editor-typu-okna.md`.
+54. Editor typů, 2. část (2026-12-23, zapnuto natrvalo): grafický editor okna (body 34 a části F3 níže o „Editoru
+    okna“ a info boxu Instance / Typ) nahradilo členění v náhledu Editoru typů a info panel; rozhodnutí 16–30
+    v `docs/editor-typu-okna.md`.
 
 ## Další krok (čeká na uživatele)
 

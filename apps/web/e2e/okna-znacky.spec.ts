@@ -17,6 +17,18 @@ async function openAt(page: Page, x: number, y: number) {
   await page.evaluate(([a, b]) => window.__bim!.setView(0.4, a, b), [ox, oy] as const);
 }
 
+/** Vybrané okno → Ctrl+T: Editor typů na sekci Členění. */
+async function editGrid(page: Page) {
+  await page.keyboard.press('Control+t');
+  await expect(page.getByTestId('grid-tool-cols')).toBeVisible();
+}
+const view = (page: Page, id: 'el' | 'pl') => page.getByTestId(`type-view-${id}`).click();
+const drawing = (page: Page) => page.locator('.ts-stage .fp-figure').innerHTML();
+async function open(page: Page, id: string) {
+  const head = page.getByTestId(`fp-sec-${id}-head`);
+  if ((await head.getAttribute('aria-expanded')) !== 'true') await head.click();
+}
+
 const fillOf = async (page: Page, id: string) => (await model(page)).openings[id]!.fill!;
 const flip = async (page: Page, what: 'side' | 'hand') => {
   const g = (await page.evaluate(() => window.__bim!.flips())).find((f) => f.what === what)!;
@@ -47,33 +59,34 @@ test('značky oken 8 (pokyn uživatele 2026-12-10): editor – náhled půdorysn
 }) => {
   await openAt(page, 4300, 0);
   await clickAt(page, 4300, 0);
-  await page.getByTestId('window-tab-type').click();
-  await page.getByTestId('window-edit').click();
-  const preview = page.getByTestId('window-plan-preview');
-  await expect(preview.locator('svg')).toBeVisible();
   const typeId = (await fillOf(page, (await selection(page)).openings[0]!)).typeId;
-  const svg0 = await preview.innerHTML();
-  await page.getByTestId('we-frameless').check();
+  await editGrid(page);
+  await open(page, 'place');
+  await view(page, 'pl');
+  const svg0 = await drawing(page);
+  await page.getByTestId('tf-frameless').check();
   await expect.poll(async () => (await model(page)).windowTypes[typeId]!.frameless).toBe(true);
-  await expect.poll(() => preview.innerHTML()).not.toBe(svg0);
-  const svg1 = await preview.innerHTML();
-  await page.getByTestId('we-tool-stulp').click();
-  await page.getByTestId('window-panel-root').click();
+  await expect.poll(() => drawing(page)).not.toBe(svg0);
+  await open(page, 'grid');
+  await view(page, 'el');
+  await page.getByTestId('grid-tool-stulp').click();
+  await page.getByTestId('grid-panel-root').click();
   await expect
     .poll(async () => {
       const g = (await model(page)).windowTypes[typeId]!.grid;
       return g.kind === 'split' ? g.bar : 'pole';
     })
     .toBe(0);
-  await expect.poll(() => preview.innerHTML()).not.toBe(svg1);
   // Přesah vnějšího parapetu do stran (připomínka uživatele 2026-12-10), výchozí 20 mm.
-  const svg2 = await preview.innerHTML();
-  const side = page.getByTestId('we-sill-outer-side');
+  await open(page, 'sills');
+  await view(page, 'pl');
+  const svg2 = await drawing(page);
+  const side = page.getByTestId('tf-sillOutSide');
   await expect(side).toHaveValue('20');
   await side.fill('80');
   await side.press('Enter');
   await expect.poll(async () => (await model(page)).windowTypes[typeId]!.sills.outer.side).toBe(80);
-  await expect.poll(() => preview.innerHTML()).not.toBe(svg2);
+  await expect.poll(() => drawing(page)).not.toBe(svg2);
 });
 
 test('značky oken 9 (připomínka uživatele 2026-12-10): ostění v editoru okna – výchozí ozub a náhled značky', async ({
@@ -82,20 +95,19 @@ test('značky oken 9 (připomínka uživatele 2026-12-10): ostění v editoru ok
   await openAt(page, 4300, 0);
   await clickAt(page, 4300, 0);
   const typeId = (await fillOf(page, (await selection(page)).openings[0]!)).typeId;
-  await page.getByTestId('window-tab-type').click();
-  await page.getByTestId('window-edit').click();
-  const preview = page.getByTestId('window-plan-preview');
-  await expect(preview.locator('svg')).toBeVisible();
-  const svg0 = await preview.innerHTML();
-  await page.getByTestId('we-reveal-exterior').selectOption('rebate');
+  await editGrid(page);
+  await open(page, 'place');
+  await view(page, 'pl');
+  const svg0 = await drawing(page);
+  await page.getByTestId('tf-revex-rebate').click();
   await expect
     .poll(async () => (await model(page)).windowTypes[typeId]!.reveals.exterior)
     .toMatchObject({ kind: 'rebate', width: 50, depth: 0 });
-  await expect.poll(() => preview.innerHTML()).not.toBe(svg0);
-  await expect(page.getByTestId('we-reveal-exterior-depth')).toHaveValue('0');
+  await expect.poll(() => drawing(page)).not.toBe(svg0);
+  await expect(page.getByTestId('tf-revExD')).toHaveValue('0');
 });
 
-test('značky oken 10 (připomínka uživatele 2026-12-10): vlastnosti okna → editor typů ↔ grafický editor, náhled značky v obou', async ({
+test('značky oken 10 (připomínka uživatele 2026-12-10): vlastnosti okna → Editor typů s půdorysem značky, Ctrl+T rovnou na členění', async ({
   page,
 }) => {
   await openAt(page, 4300, 0);
@@ -103,35 +115,18 @@ test('značky oken 10 (připomínka uživatele 2026-12-10): vlastnosti okna → 
   const typeId = (await fillOf(page, (await selection(page)).openings[0]!)).typeId;
   const mark = (await model(page)).windowTypes[typeId]!.mark;
   // Upravit typ ve vlastnostech otevře editor typů na tomto typu; půdorys je jedna ze záložek náhledu.
+  await open(page, 'type');
   await page.getByTestId('window-open-types').click();
   const types = page.getByTestId('type-editor-dialog');
   await expect(types).toBeVisible();
   const row = types.getByTestId(`window-type-${mark}`);
   await expect(row).toHaveAttribute('aria-current', 'true');
-  await types.getByTestId('type-view-pl').click();
+  await view(page, 'pl');
   await expect(types.getByTestId('type-preview')).toHaveAttribute('data-view', 'pl');
-  await expect(page.getByTestId('window-editor')).toHaveCount(0);
-  // Do grafického editoru a zpět na týž typ – tlačítkem ⇄ i Hotovo. Tlačítko ⇄ je dole uprostřed
-  // (připomínka uživatele 2026-12-10).
-  const toGraphic = async () => {
-    // Sekce si pamatuje, že je otevřená – klik by ji zavřel.
-    const head = types.getByTestId('fp-sec-grid-head');
-    if ((await head.getAttribute('aria-expanded')) !== 'true') await head.click();
-    await types.getByTestId('window-edit').click();
-  };
-  await toGraphic();
-  await expect(page.getByTestId('window-editor').getByTestId('window-plan-preview')).toBeVisible();
-  await expect(types).toHaveCount(0);
-  const toTypes = (await page.getByTestId('window-editor-types').boundingBox())!;
-  const vp = page.viewportSize()!;
-  expect(Math.abs(toTypes.x + toTypes.width / 2 - vp.width / 2)).toBeLessThan(2);
-  expect(toTypes.y).toBeGreaterThan(vp.height * 0.8);
-  await page.getByTestId('window-editor-types').click();
+  await page.getByTestId('type-editor-close').click();
+  await editGrid(page);
   await expect(row).toHaveAttribute('aria-current', 'true');
-  await expect(page.getByTestId('window-editor')).toHaveCount(0);
-  await toGraphic();
-  await page.getByTestId('window-editor-done').click();
-  await expect(row).toHaveAttribute('aria-current', 'true');
+  await expect(types.getByTestId('type-preview')).toHaveAttribute('data-view', 'el');
 });
 
 test('značky oken 11 (připomínka uživatele 2026-12-10): nesymetrické dvoukřídlé okno – tažení štulpu a šířky křídel', async ({
@@ -145,12 +140,12 @@ test('značky oken 11 (připomínka uživatele 2026-12-10): nesymetrické dvouk�
     return g.kind === 'split' ? g.sizes : null;
   };
   expect(await sizes()).toEqual([null, null]);
-  // Grafický editor: štulp (bez sloupku) jde chytit a táhnout doleva; levé křídlo se zúží, pravé dopočte zbytek.
-  await page.getByTestId('window-tab-type').click();
-  await page.getByTestId('window-edit').click();
-  const preview = page.getByTestId('window-plan-preview');
-  const svg0 = await preview.innerHTML();
-  const handle = page.getByTestId('window-divider-root-0');
+  // Štulp (bez sloupku) jde chytit a táhnout doleva; levé křídlo se zúží, pravé dopočte zbytek.
+  await editGrid(page);
+  await view(page, 'pl');
+  const svg0 = await drawing(page);
+  await view(page, 'el');
+  const handle = page.getByTestId('grid-divider-root-0');
   const box = (await handle.boundingBox())!;
   const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2];
   await page.mouse.move(cx, cy);
@@ -158,15 +153,17 @@ test('značky oken 11 (připomínka uživatele 2026-12-10): nesymetrické dvouk�
   await page.mouse.move(cx - 60, cy, { steps: 5 });
   await page.mouse.up();
   await expect.poll(async () => (await sizes())?.[1]).toBeNull();
-  const left = (await sizes())![0] as number;
-  expect(left).toBeGreaterThan(150);
-  expect(left).toBeLessThan(700);
-  await expect.poll(() => preview.innerHTML()).not.toBe(svg0);
-  // Info box typu: šířka levého křídla číslem, pravé zbytek.
-  await page.getByTestId('window-editor-done').click();
-  await page.getByTestId('split-size-0').fill('400');
-  await page.getByTestId('split-size-0').press('Enter');
-  await expect.poll(sizes).toEqual([400, null]);
+  await expect.poll(async () => (await sizes())?.[0]).toBeGreaterThan(150);
+  expect((await sizes())![0]).toBeLessThan(700);
+  await view(page, 'pl');
+  await expect.poll(() => drawing(page)).not.toBe(svg0);
+  // Šířka levého křídla číslem, pravé zbytek.
+  await page.getByTestId('tf-cell-:0').fill('400');
+  await page.getByTestId('tf-cell-:0').press('Enter');
+  // Číslo je kóta: krajní díl od okraje otvoru, v datech od rámu (Rozhodl Code 18, editor-typu-okna).
+  await expect(page.getByTestId('tf-cell-:0')).toHaveValue('400');
+  await expect.poll(async () => (await sizes())?.[0]).toBe(350);
+  expect((await sizes())![1]).toBeNull();
 });
 
 test('značky oken 11 (kontrola rozdílu): klik na štulp bez tažení nic nemění; nástroj Sloupek u štulpu dělí pole', async ({
@@ -176,10 +173,9 @@ test('značky oken 11 (kontrola rozdílu): klik na štulp bez tažení nic nemě
   await clickAt(page, 6900, 0);
   const typeId = (await fillOf(page, (await selection(page)).openings[0]!)).typeId;
   const grid = async () => JSON.stringify((await model(page)).windowTypes[typeId]!.grid);
-  await page.getByTestId('window-tab-type').click();
-  await page.getByTestId('window-edit').click();
+  await editGrid(page);
   const g0 = await grid();
-  const box = (await page.getByTestId('window-divider-root-0').boundingBox())!;
+  const box = (await page.getByTestId('grid-divider-root-0').boundingBox())!;
   // Pomalý klik kousek vedle osy štulpu (v úchopu, bez pohybu): model se nezmění.
   const [px, py] = [box.x + box.width / 2 + 3, box.y + box.height / 2];
   await page.mouse.move(px, py);
@@ -189,8 +185,10 @@ test('značky oken 11 (kontrola rozdílu): klik na štulp bez tažení nic nemě
   await page.waitForTimeout(150);
   expect(await grid()).toBe(g0);
   // Nástroj Sloupek: klik vedle štulpu rozdělí pravé pole dalším sloupkem (úchop klik nespolkne).
-  await page.getByRole('button', { name: 'Sloupek', exact: true }).click();
-  await page.mouse.click(px, py);
+  await page.getByTestId('grid-tool-cols').click();
+  const right = (await page.getByTestId('grid-panel-1').boundingBox())!;
+  await page.mouse.move(right.x + right.width / 2, py);
+  await page.mouse.click(right.x + right.width / 2, py);
   await expect
     .poll(async () => {
       const g = (await model(page)).windowTypes[typeId]!.grid;

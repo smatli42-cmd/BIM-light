@@ -1,10 +1,9 @@
-// Editor typů – členění okna přímo v náhledu (docs/maketa-editor-typu.md, pravidlo 5; ?flags=editor-typu-okna-2, scéna
-// editor-typu-okna-2): nástroje, tah s přichycením, přepis kót dílů, zrcadlový pohled zvenku, klávesy v okně.
+// Editor typů – členění okna přímo v náhledu (docs/maketa-editor-typu.md, pravidlo 5; scéna editor-typu-okna-2): nástroje, tah s přichycením, přepis kót dílů, zrcadlový pohled zvenku, klávesy v okně.
 import type { GridNode, GridPanel, GridSplit } from '@bim-light/core';
 import { expect, test, type Page } from './base.ts';
 
 const M = 'maketa-editor-typu';
-const URL2 = './?flags=editor-typu-okna-2&ukazka=editor-typu-okna-2';
+const URL2 = './?ukazka=editor-typu-okna-2';
 
 const grid = (page: Page, mark: string) =>
   page.evaluate(

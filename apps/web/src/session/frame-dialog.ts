@@ -32,7 +32,7 @@ export function selectedFrameRoof(s: Session): Id | null {
 
 /** Dvojklik / Ctrl+T: otevře okno nastavení krovu vybrané střechy (nebo trámu z generátoru). */
 export function openSelectedSettings(s: Session): boolean {
-  // Okno / dveře: editor okna (katalog okna-dveře 23).
+  // Okno / dveře: členění v Editoru typů (katalog okna-dveře 23).
   const windowType = selectedWindowType(s);
   if (windowType) return (openWindowEditor(s, windowType), true);
   // Celá sestava: editor sestavy (A5d).

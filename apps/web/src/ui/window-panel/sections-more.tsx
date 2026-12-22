@@ -155,7 +155,9 @@ function TagRow({ s, p }: { s: Session; p: Piece }) {
 function TagBody({ s, list, ops }: { s: Session; list: readonly Piece[]; ops: Opening[] }) {
   const [one] = list;
   const kind = common(list.map((p) => p.type.kind));
-  const moved = ops.some((o) => o.fill?.tagOffset);
+  // Popiska u otvoru ve stěně i popis střešního okna (DP-14) jdou posunout a vrátit.
+  const ids = list.map((p) => p.id);
+  const moved = ids.some((id) => (s.model.openings[id] ?? s.model.slabOpenings[id])?.fill?.tagOffset);
   return (
     <>
       {list.length === 1 && one && <TagRow s={s} p={one} />}
@@ -169,12 +171,12 @@ function TagBody({ s, list, ops }: { s: Session; list: readonly Piece[]; ops: Op
             Přečíslovat {kind === 'door' ? 'dveře' : 'okna'}
           </Btn>
         )}
-        {ops.length > 0 && (
+        {(ops.length > 0 || moved) && (
           <Btn
             testid="window-tag-reset"
             disabled={!moved}
             title={moved ? undefined : 'Popiska na výchozím místě je'}
-            onClick={() => s.run('opening.setTagOffset', { openingIds: ops.map((o) => o.id), offset: null })}
+            onClick={() => s.run('opening.setTagOffset', { openingIds: ids, offset: null })}
           >
             Popiska na výchozí místo
           </Btn>
