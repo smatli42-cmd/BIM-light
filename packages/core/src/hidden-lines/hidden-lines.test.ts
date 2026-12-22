@@ -120,6 +120,38 @@ describe('3D pohled na výkrese 4: viditelné hrany a obrysy', () => {
     expect(d.inner).toBe(2000);
   });
 
+  it('oblý obrys daleko od středu obrazu je souvislý (slučování čar neubere kusy vedle sebe)', () => {
+    const [n, r, far] = [48, 400, 20000];
+    const at = (i: number, z: number) => {
+      const a = (2 * Math.PI * i) / n;
+      return [far + r * Math.cos(a), far + r * Math.sin(a), z];
+    };
+    const mesh = Array.from({ length: n }, (_, i) => {
+      const [a, b, c, d] = [at(i, 0), at(i + 1, 0), at(i + 1, 900), at(i, 900)];
+      const [low, top] = [
+        [far, far, 0],
+        [far, far, 900],
+      ];
+      return [a, b, c, a, c, d, low, b, a, top, d, c].flat() as number[];
+    }).flat();
+    const d = drawn([{ mesh, edges: [], group: 'keramika' }]);
+    const outline = d.chains.filter((c) => c.cls === 'outline' && c.closed);
+    expect(outline).toHaveLength(1);
+    // Dva svislé kraje pláště a obvod elipsy (vršek a spodek po půlkách).
+    const b = r * Math.sqrt(1 / 3);
+    const ellipse = Math.PI * (3 * (r + b) - Math.sqrt((3 * r + b) * (r + 3 * b)));
+    const all = length(outline[0]?.points ?? [], true);
+    expect(Math.abs(all - (ellipse + 2 * 900 * ISO))).toBeLessThan(10);
+  });
+
+  it('hrana skla opřeného o stěnu je vidět', () => {
+    const wall = box([0, 0, 0], [3000, 200, 2000]);
+    const pane = box([1000, -800, 0], [1008, 0, 1500], { group: 'sklo', clear: true });
+    const plain = drawn([wall]).inner;
+    const own = (3 * 800 + 2 * 1500) * ISO;
+    expect(drawn([wall, pane]).inner).toBeGreaterThan(plain + own - 100);
+  });
+
   it('perspektiva: bližší hrana je delší a kresba nepřesáhne rámeček', () => {
     const { chains } = drawn([box([0, 0, 0], [4000, 4000, 3000])], { projection: 'perspective' });
     const xs = chains.flatMap((c) => c.points.map((p) => p.x));

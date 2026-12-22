@@ -43,17 +43,25 @@ function onLine(s: Row, r: Row, tol: number): boolean {
   return true;
 }
 
+/** Rozsah čáry `t` po přímce čáry `r` (každá má trochu jiný směr, daleko od počátku by se rozsahy rozešly). */
+function along(r: Row, t: Row): [number, number] {
+  const [a, b] = [t.v.ax * r.ux + t.v.ay * r.uy, t.v.bx * r.ux + t.v.by * r.uy];
+  return a < b ? [a, b] : [b, a];
+}
+
 /** Úsek [a, b] bez už obsazených úseků. */
-function minus(a: number, b: number, taken: readonly Row[]): [number, number][] {
-  let free: [number, number][] = [[a, b]];
-  for (const t of taken)
+function minus(r: Row, taken: readonly Row[]): [number, number][] {
+  let free: [number, number][] = [[r.from, r.to]];
+  for (const t of taken) {
+    const [from, to] = along(r, t);
     free = free.flatMap(([p, q]) => {
-      if (t.to <= p || t.from >= q) return [[p, q]];
+      if (to <= p || from >= q) return [[p, q]];
       const out: [number, number][] = [];
-      if (t.from > p) out.push([p, t.from]);
-      if (t.to < q) out.push([t.to, q]);
+      if (from > p) out.push([p, from]);
+      if (to < q) out.push([to, q]);
       return out;
     });
+  }
   return free;
 }
 
@@ -82,7 +90,7 @@ export function mergeCollinear(lines: readonly VisibleLine[], unit: number): Vis
   rows.sort((a, b) => rank(a) - rank(b) || b.to - b.from - (a.to - a.from));
   for (const r of rows) {
     const taken = near(r);
-    for (const [a, b] of minus(r.from, r.to, taken)) {
+    for (const [a, b] of minus(r, taken)) {
       if (b - a < tol && taken.length) continue;
       const at = (t: number) => ({ x: t * r.ux - r.off * r.uy, y: t * r.uy + r.off * r.ux });
       const [p, q] = [at(a), at(b)];

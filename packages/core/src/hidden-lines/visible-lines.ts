@@ -81,6 +81,8 @@ function classify(f: LineField, c: Candidate, u: number, l: number, r: number): 
   const [cutL, cutR] = [onL && s.cut[l] === 1, onR && s.cut[r] === 1];
   if (!onL || !onR) return cutL || cutR ? 'cut' : 'inner';
   if (cutL !== cutR) return 'cut';
+  // Hrana skla opřená o stěnu: po obou stranách je vidět tatáž stěna, přesto je to hrana.
+  if (f.scene.bodies[c.body]?.clear) return 'inner';
   const same = groupOf(f, l) === groupOf(f, r);
   const curated = keeps(f, l) || keeps(f, r);
   if (cutL) return s.body[l] === s.body[r] || (same && !curated) ? null : curated ? 'cut' : 'layer';
