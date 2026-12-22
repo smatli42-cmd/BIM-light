@@ -1,13 +1,11 @@
 // Příkazy vrstev společné všem skladbám (docs/maketa-editor-typu-ostatni.md 2.1): rozdělit vrstvu, kopie vrstvy
 // a vlastní kopie sdílené skladby jen pro jeden typ. Skladba je jedna pro stěny, desky i střechy, proto se
 // vrstva určí skladbou a pořadím v datech (0 = vnitřní / spodní strana).
-import { compositionUsers } from '../../composition/store.ts';
 import type { Composition } from '../../composition/types.ts';
+import { compositionUserCount } from '../../composition/user-count.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { uniqueName } from '../../model/unique-name.ts';
-import { roofTypeUsers } from '../../roof/queries.ts';
-import { slabTypeUsers } from '../../slab/queries.ts';
 import type { WallLayer } from '../../wall-type/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -77,10 +75,6 @@ export const compositionCopyLayer = defineCommand<{ compositionId: Id; layerInde
     return { model: replaced(model, c, p.layerIndex, [l, plain(l)]) };
   },
 });
-
-/** Kolik typů (stěn, desek a střech) skladbu používá. */
-export const compositionUserCount = (m: Model, id: Id): number =>
-  compositionUsers(m, id).length + slabTypeUsers(m, id).length + roofTypeUsers(m, id).length;
 
 /** Typ `typeId` přepnutý na skladbu `to` (u stěny jen pás `bandIndex`). */
 function pointedTo(m: Model, typeId: Id, bandIndex: number, to: Id): Model {
