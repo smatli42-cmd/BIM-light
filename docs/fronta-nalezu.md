@@ -36,7 +36,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
 | 01-7 | střední | C | `preview` spouští při každém pohybu myši celý řetěz deseti navázaných přepočtů nad celým modelem (`commands/editor.ts`). *(podezření)* |
-| 01-8 | střední | C | `putElements` a ostatní `put*` kopírují celý záznam po každém prvku – vložení k prvků stojí n × k kopií (`model/update.ts`). |
 | 01-11 | střední | B | Uloženým vztahem je jen napojení stěn; otvor–hostitel, vršek na desce, trám–stěna a další jsou jen pole s id (`relation/types.ts`). |
 | 01-19 | nízký | A | Příkaz, který nic nezmění (např. `wall.moveEndpoint` na totéž místo), přidá prázdný krok Zpět a smaže Znovu – `Editor.execute` zapíše krok vždy (`commands/editor.ts`); test `commands/history-limits.test.ts` (`it.fails`). |
 | 01-4 | nízký | A | `lockViolations` kontroluje celý výsledný model, ne rozdíl – jedna dřív porušená zamčená kóta zablokuje všechny další příkazy (`commands/editor.ts`). |

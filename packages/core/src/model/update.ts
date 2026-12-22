@@ -14,16 +14,29 @@ import type { Element, Model, Storey } from './types.ts';
 type Rec<T> = Readonly<Record<Id, T>>;
 
 const put = <T extends { id: Id }>(rec: Rec<T>, item: T): Rec<T> => ({ ...rec, [item.id]: item });
-/** Kopie záznamů bez daných id. */
+/**
+ * Vloží nebo nahradí víc prvků najednou: záznam se zkopíruje jednou, ne po každém prvku (fronta 01-8). Prvky,
+ * které v záznamu už jsou (týž objekt), ho nemění – beze změny se vrátí tentýž záznam.
+ */
+export function putAll<T extends { id: Id }>(rec: Rec<T>, items: readonly T[]): Rec<T> {
+  if (items.every((x) => rec[x.id] === x)) return rec;
+  const out: Record<Id, T> = { ...rec };
+  for (const x of items) out[x.id] = x;
+  return out;
+}
+/** Kopie záznamů bez daných id; když žádné z nich v záznamu není, tentýž záznam. */
 export function omitIds<T>(rec: Rec<T>, ids: Iterable<Id>): Rec<T> {
-  const gone = new Set(ids);
-  return Object.fromEntries(Object.entries(rec).filter(([id]) => !gone.has(id)));
+  const gone = new Set([...ids].filter((id) => id in rec));
+  if (!gone.size) return rec;
+  const out: Record<Id, T> = {};
+  for (const id of Object.keys(rec)) if (!gone.has(id)) out[id] = rec[id] as T;
+  return out;
 }
 const drop = omitIds;
 
 export const putElements = (m: Model, els: readonly Element[]): Model => ({
   ...m,
-  elements: els.reduce(put, m.elements),
+  elements: putAll(m.elements, els),
 });
 export const removeElements = (m: Model, ids: Iterable<Id>): Model => ({
   ...m,
@@ -32,7 +45,7 @@ export const removeElements = (m: Model, ids: Iterable<Id>): Model => ({
 
 export const putOpenings = (m: Model, ops: readonly Opening[]): Model => ({
   ...m,
-  openings: ops.reduce(put, m.openings),
+  openings: putAll(m.openings, ops),
 });
 export const removeOpenings = (m: Model, ids: Iterable<Id>): Model => ({
   ...m,
@@ -41,7 +54,7 @@ export const removeOpenings = (m: Model, ids: Iterable<Id>): Model => ({
 
 export const putSlabOpenings = (m: Model, ops: readonly SlabOpening[]): Model => ({
   ...m,
-  slabOpenings: ops.reduce(put, m.slabOpenings),
+  slabOpenings: putAll(m.slabOpenings, ops),
 });
 export const removeSlabOpenings = (m: Model, ids: Iterable<Id>): Model => ({
   ...m,
@@ -50,7 +63,7 @@ export const removeSlabOpenings = (m: Model, ids: Iterable<Id>): Model => ({
 
 export const putDrains = (m: Model, ds: readonly Drain[]): Model => ({
   ...m,
-  drains: ds.reduce(put, m.drains),
+  drains: putAll(m.drains, ds),
 });
 export const removeDrains = (m: Model, ids: Iterable<Id>): Model => ({
   ...m,
@@ -59,7 +72,7 @@ export const removeDrains = (m: Model, ids: Iterable<Id>): Model => ({
 
 export const putRooms = (m: Model, rooms: readonly Room[]): Model => ({
   ...m,
-  rooms: rooms.reduce(put, m.rooms),
+  rooms: putAll(m.rooms, rooms),
 });
 /** Smaže místnosti i jejich rozvinuté pohledy (pohled bez místnosti nemá co kreslit). */
 export function removeRooms(m: Model, ids: Iterable<Id>): Model {
@@ -77,7 +90,7 @@ export function removeRooms(m: Model, ids: Iterable<Id>): Model {
 
 export const putRelations = (m: Model, rels: readonly Relation[]): Model => ({
   ...m,
-  relations: rels.reduce(put, m.relations),
+  relations: putAll(m.relations, rels),
 });
 export const removeRelations = (m: Model, ids: Iterable<Id>): Model => ({
   ...m,
@@ -86,7 +99,7 @@ export const removeRelations = (m: Model, ids: Iterable<Id>): Model => ({
 
 export const putDimensions = (m: Model, dims: readonly Dimension[]): Model => ({
   ...m,
-  dimensions: dims.reduce(put, m.dimensions),
+  dimensions: putAll(m.dimensions, dims),
 });
 export const removeDimensions = (m: Model, ids: Iterable<Id>): Model => ({
   ...m,
