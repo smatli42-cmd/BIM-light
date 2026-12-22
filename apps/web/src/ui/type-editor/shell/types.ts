@@ -21,7 +21,7 @@ export interface TypeRow {
 export interface TypeGroup {
   readonly id: string;
   readonly title: string;
-  /** Krátký název ve filtru. */
+  /** Krátký název ve filtru; bez názvů se filtr neukáže. */
   readonly chip: string;
   readonly rows: readonly TypeRow[];
 }
@@ -48,6 +48,8 @@ export interface TypeSection {
   readonly view: string;
   /** Klíče měr a dílů, které do sekce patří (klik na díl v náhledu ji otevře). */
   readonly keys: string;
+  /** Věta pod náhledem, když je sekce otevřená a žádné pole není aktivní (jinak obecná). */
+  readonly cap?: ComponentChildren;
   readonly body: () => ComponentChildren;
 }
 

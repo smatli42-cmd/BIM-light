@@ -113,7 +113,7 @@ export function ShellList(p: {
     <div class="ts-list">
       <div class="ts-list-head">
         <SearchRow query={query} onQuery={setQuery} create={p.create} />
-        <Filter groups={p.groups} value={filter} onPick={setFilter} />
+        {p.groups.some((g) => g.chip) && <Filter groups={p.groups} value={filter} onPick={setFilter} />}
       </div>
       <div class="ts-list-scroll" data-testid="type-list">
         {shown.map((g) => (

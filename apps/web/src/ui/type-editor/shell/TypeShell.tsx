@@ -28,6 +28,8 @@ export interface TypeShellProps extends Pick<
   readonly memory: PanelStore;
   /** Pohled, ve kterém přepínač Zevnitř / Zvenku něco mění; v ostatních se náhled přepne na první z nich. */
   readonly sided: readonly string[];
+  /** Klik na díl nebo kótu v náhledu (klíče dílu) – kromě otevření jeho sekce. */
+  readonly onPart?: (d: string) => void;
   /** Co ukázat, když projekt žádný typ nemá. */
   readonly empty: string;
 }
@@ -102,6 +104,7 @@ function Center({ p, st, onOver }: { p: TypeShellProps; st: State; onOver: (d: s
   const show = (d: string) => {
     const s = sectionOf(d);
     if (s && s.id !== st.openId) st.setOpen(s, true);
+    p.onPart?.(d);
     setScrollTo(d);
   };
   return (
@@ -114,7 +117,8 @@ function Center({ p, st, onOver }: { p: TypeShellProps; st: State; onOver: (d: s
           view={st.tab}
           onView={st.setTab}
           outside={st.outside}
-          onSide={st.setSide}
+          onSide={p.sided.length ? st.setSide : null}
+          idle={p.sections.find((s) => s.id === st.openId)?.cap}
           help={p.help}
           field={p.field}
           edit={edit}

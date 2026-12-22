@@ -149,6 +149,9 @@ const OWN_ICONS = {
     'M9 14.5V20',
     'M15 14.5V20',
   ],
+  slope: ['M4 18h16V8z', 'M4 14l16-9.5'],
+  'slab-edge': ['M3 18h11V6h6v14', 'M3 14h7l3-3V7'],
+  'chevron-up': ['M6 15l6-6 6 6'],
   hatch: ['M4 4h16v16H4z', 'M4 12l8-8', 'M4 20L20 4', 'M12 20l8-8'],
   // Spodní lišta (G)
   trace: ['M4 8h12v10H4z', 'M8 4h12v10', 'M8 4v4', 'M16 14h4'],
