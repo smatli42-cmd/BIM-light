@@ -52,7 +52,8 @@ function Choice(p: {
 function CopyCard({ p, close }: { p: HeadProps; close: () => void }) {
   const [assign, setAssign] = useState(p.picked > 0);
   const rest = p.count - p.picked;
-  const stay = rest === 0 ? 'žádný nezůstane' : `ostatní ${rest} ${rest < 5 ? 'zůstanou' : 'zůstane'}`;
+  const others = rest === 1 ? 'zbylý 1 zůstane' : `ostatní ${rest} ${rest < 5 ? 'zůstanou' : 'zůstane'}`;
+  const stay = rest === 0 ? 'žádný nezůstane' : others;
   return (
     <>
       <h5>

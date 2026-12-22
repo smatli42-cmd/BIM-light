@@ -14,9 +14,7 @@ function Extras({ c, h }: { c: TypeCtx; h: WindowHardware }) {
   return (
     <>
       <span class="ts-checks start">
-        {(c.t.kind === 'door' || h.closer) && (
-          <Check testid="tf-closer" label="Samozavírač" on={h.closer} onSet={(closer) => set({ closer })} />
-        )}
+        <Check testid="tf-closer" label="Samozavírač" on={h.closer} onSet={(closer) => set({ closer })} />
         <Check
           testid="tf-ventilation"
           label="Mikroventilace"
@@ -83,20 +81,18 @@ function HardwareBody({ c }: { c: TypeCtx }) {
         draw={rosetteTile}
         patch={(rosette) => ({ hardware: { rosette } })}
       />
-      {(c.t.kind === 'door' || h.lock !== 'none') && (
-        <Choice
-          c={c}
-          id="lock"
-          label="Zámek"
-          k="lock"
-          v="el"
-          cols={4}
-          options={LOCKS}
-          value={h.lock}
-          draw={lockTile}
-          patch={(lock) => ({ hardware: { lock } })}
-        />
-      )}
+      <Choice
+        c={c}
+        id="lock"
+        label="Zámek"
+        k="lock"
+        v="el"
+        cols={4}
+        options={LOCKS}
+        value={h.lock}
+        draw={lockTile}
+        patch={(lock) => ({ hardware: { lock } })}
+      />
       <Numbers c={c} />
       <Extras c={c} h={h} />
     </>
