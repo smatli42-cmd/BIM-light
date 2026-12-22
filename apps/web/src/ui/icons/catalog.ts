@@ -154,6 +154,7 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   'zoom-in': ['zobrazeni', 'Lišta G – Přiblížit'],
   'zoom-out': ['zobrazeni', 'Lišta G – Oddálit'],
   'zoom-all': ['zobrazeni', '3D – Přiblížit vše'],
+  camera: ['zobrazeni', '3D – uložit pohled kamery'],
   'zoom-selection': ['zobrazeni', UNUSED],
   'zoom-window': ['zobrazeni', UNUSED],
   plan: ['zobrazeni', 'Záložka půdorysu; seznam pohledů'],

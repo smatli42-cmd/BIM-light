@@ -1,11 +1,11 @@
 // Akce Organizátoru (návrh výkresových listů 3.3): otevření okna, výběr ve sloupcích a přetažení. Model mění
 // jen příkazy jádra (view.save, sheet.place, sheet.move…) – stejně jako AI; každé přetažení = jeden krok Zpět.
-import type { Id } from '@bim-light/core';
+import type { Id, SheetSourceKind } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { openSheet } from '../../session/section-windows.ts';
 
-/** Co jde táhnout: místo v modelu (podlaží, řez, výkres místnosti) nebo uložený pohled. */
-export type PlaceSource = { kind: 'storey' | 'view' | 'section' | 'roomElevation' | 'schedule'; id: Id };
+/** Co jde táhnout: místo v modelu (podlaží, řez, výkres místnosti, 3D pohled) nebo uložený pohled. */
+export type PlaceSource = { kind: 'storey' | SheetSourceKind; id: Id };
 
 export const SOURCE_MIME = 'application/x-bim-sheet-source';
 export const SHEET_MIME = 'application/x-bim-sheet';
@@ -44,7 +44,7 @@ export function pick(s: Session, patch: Partial<OrganizerState>) {
   s.changed();
 }
 
-/** Místo → Pohledy: podlaží se uloží jako pohled, řez a výkres místnosti (spárořez) se zařadí (organizer.addView). */
+/** Místo → Pohledy: podlaží se uloží jako pohled, řez, výkres místnosti (spárořez) a 3D pohled se zařadí (organizer.addView). */
 export function saveAsView(s: Session, src: PlaceSource) {
   if (src.kind === 'view' || src.kind === 'schedule') return;
   s.run('organizer.addView', { source: src });

@@ -14,6 +14,7 @@ import { Toasts } from '../ui/Overlays.tsx';
 import { IconButton } from '../ui/icons/Icon.tsx';
 import { useSession } from '../ui/use-session.ts';
 import type { DragTool } from './camera-rig.ts';
+import { useSavedCamera } from './Camera3D.tsx';
 import { Scope3DMenu } from './Scope3D.tsx';
 import { SceneCache, type SceneContent } from './scene-cache.ts';
 import type { Solid } from '@bim-light/core/solids-3d';
@@ -177,7 +178,8 @@ function useSelected(s: Session, viewer: Viewer | null, solids: readonly Solid[]
 function useScene(s: Session): SceneContent {
   const cache = useRef<SceneCache | null>(null);
   const view = active3d(s);
-  const { reveal, openCabinets } = view3d(s);
+  const { reveal } = view3d(s);
+  const openCabinets = view3d(s).openCabinets || !!view.openCabinets;
   return useMemo(() => {
     const colors = { hidden: cssVar('--reveal') || '#d62828', ghost: cssVar('--reveal-ghost') || '#b4b4b4' };
     return (cache.current ??= new SceneCache()).build({
@@ -201,7 +203,7 @@ export function View3DWindow({ s }: { s: Session }) {
   useEffect(() => viewer?.setSolids(solids, sheets, joints), [viewer, solids, sheets, joints]);
   useViewLook(s, viewer, solids);
   useEffect(() => viewer?.setBox(v.sectionBox), [viewer, v.sectionBox]);
-  useEffect(() => viewer?.fit(), [viewer, st.fit]);
+  useSavedCamera(s, viewer);
   usePickable(viewer, st.reveal ? v.hiddenElements : null);
   useSelected(s, viewer, solids);
   const cam = useCameraUi(s, viewer);

@@ -27,6 +27,7 @@ const KIND_ICON: Readonly<Record<SheetSourceKind, IconName>> = {
   section: 'section',
   roomElevation: 'elevation',
   schedule: 'table',
+  view3d: 'cube',
 };
 
 /** 1 kresba, 2–4 kresby, 0 / 5+ kreseb. */

@@ -12,11 +12,13 @@ async function load() {
   setSolidKernel(manifoldKernel(m));
 }
 
-/** Připraví líné načtení; `ready` = tvary se mají spočítat znovu, `failed` = odečítání v tomto spuštění nebude. */
-export function watchSolidKernel(ready: () => void, failed: () => void): void {
+/** Připraví líné načtení; `ready` = tvary se mají spočítat znovu, `failed` = odečítání v tomto spuštění nebude,
+ *  `loading` = načítání začalo. */
+export function watchSolidKernel(ready: () => void, failed: () => void, loading = () => {}): void {
   onSolidKernelWanted(() => {
     if (started) return;
     started = true;
+    loading();
     load().then(ready, (e: unknown) => {
       console.error('[odečítání těles]', e);
       failed();

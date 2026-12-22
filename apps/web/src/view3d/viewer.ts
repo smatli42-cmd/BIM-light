@@ -13,7 +13,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
-import type { CutPlane3d, Point3, Projection3d } from '@bim-light/core';
+import type { Camera3d, CutPlane3d, Point3, Projection3d } from '@bim-light/core';
 import { BoxGizmo, type HandleRef } from './box-gizmo.ts';
 import { installHandles } from './handles.ts';
 import { CameraRig } from './camera-rig.ts';
@@ -206,6 +206,28 @@ export class Viewer {
   fit() {
     if (this.walk.active) return;
     this.rig.fit(this.bounds());
+    this.render();
+  }
+
+  /** Otevřený pohled: uložená kamera, bez ní vše z výchozího směru. */
+  open(camera: Camera3d | null, p: Projection3d) {
+    if (!camera) this.rig.persp.fov = 40;
+    this.fit();
+    if (camera) this.restore(camera, p);
+  }
+
+  /** Uložená kamera pohledu. */
+  restore(camera: Camera3d, p: Projection3d) {
+    if (this.walk.active) return;
+    this.rig.restore(camera, p);
+    this.render();
+  }
+
+  /** Hotový směr na celý obsah. */
+  lookFrom(from: Point3, p: Projection3d) {
+    if (this.walk.active) return;
+    this.rig.setProjection(p);
+    this.rig.fitFrom(this.bounds(), from);
     this.render();
   }
 

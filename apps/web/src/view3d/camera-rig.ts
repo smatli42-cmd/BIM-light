@@ -3,10 +3,20 @@
 // (levé tlačítko otáčí nebo posouvá podle nástroje, pravé posouvá, kolečko přibližuje ke kurzoru).
 import { Box3, MOUSE, OrthographicCamera, PerspectiveCamera, Sphere, Vector3 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import type { Projection3d } from '@bim-light/core';
+import { focalOf, fovOf, type Camera3d, type Point3, type Projection3d } from '@bim-light/core';
 
 /** Směr pohledu při „Zobrazit vše“: od jihovýchodu shora (axonometrie jako výchozí 3D v Archicadu). */
 const VIEW_DIR = new Vector3(1, -1.3, 0.9).normalize();
+
+/** mm modelu → m scény. */
+const M = 0.001;
+const DEG = Math.PI / 180;
+
+/** Směr ke kameře; přesně shora musí mít nepatrný sklon k jihu, jinak ovládání neví, kde je sever. */
+function towards(d: Point3): Vector3 {
+  const v = new Vector3(d.x, d.y, d.z).normalize();
+  return Math.hypot(v.x, v.y) < 1e-6 ? v.setY(-1e-5).normalize() : v;
+}
 
 export type DragTool = 'orbit' | 'pan';
 
@@ -108,8 +118,8 @@ export class CameraRig {
     o.updateProjectionMatrix();
   }
 
-  /** Přiblíží kameru na obsah `box` (m) ze směru VIEW_DIR. */
-  fit(box: Box3) {
+  /** Přiblíží kameru na obsah `box` (m) ze směru `dir` (od obsahu ke kameře). */
+  fit(box: Box3, dir = VIEW_DIR) {
     if (box.isEmpty()) return;
     const sphere = box.getBoundingSphere(new Sphere());
     const fov = (this.persp.fov * Math.PI) / 180;
@@ -120,15 +130,53 @@ export class CameraRig {
     if (c instanceof OrthographicCamera) {
       const h = (sphere.radius * 2.1) / Math.min(1, this.aspect);
       this.frameOrtho(h);
-      c.position.copy(sphere.center).addScaledVector(VIEW_DIR, Math.max(sphere.radius * 8, 50));
+      c.position.copy(sphere.center).addScaledVector(dir, Math.max(sphere.radius * 8, 50));
       c.near = -sphere.radius * 20;
       c.far = sphere.radius * 40;
     } else {
-      c.position.copy(sphere.center).addScaledVector(VIEW_DIR, dist);
+      c.position.copy(sphere.center).addScaledVector(dir, dist);
       c.near = Math.max(0.01, dist / 300);
       c.far = dist * 20;
     }
     c.updateProjectionMatrix();
+    this.controls.update();
+  }
+
+  /** Přiblíží na obsah z hotového směru (osy modelu). */
+  fitFrom(box: Box3, from: Point3) {
+    this.fit(box, towards(from));
+  }
+
+  /** Kamera okna v mm modelu, jak ji ukládá 3D pohled. */
+  state(): Camera3d {
+    const mm = (v: Vector3): Point3 => ({ x: v.x / M, y: v.y / M, z: v.z / M });
+    return {
+      position: mm(this.camera.position),
+      target: mm(this.controls.target),
+      focalLength: focalOf(this.persp.fov * DEG),
+      height: this.viewHeight() / M,
+      aspect: this.aspect,
+    };
+  }
+
+  /** Nastaví uloženou kameru (poloha, cíl, ohnisko nebo přiblížení). */
+  restore(c: Camera3d, p: Projection3d) {
+    this.setProjection(p);
+    const target = new Vector3(c.target.x, c.target.y, c.target.z).multiplyScalar(M);
+    const back = new Vector3(c.position.x, c.position.y, c.position.z).multiplyScalar(M).sub(target);
+    const dist = back.length();
+    const dir = towards(back);
+    this.controls.target.copy(target);
+    this.persp.fov = fovOf(c.focalLength) / DEG;
+    if (p === 'axonometric') {
+      this.frameOrtho(c.height * M);
+      this.ortho.position.copy(target).addScaledVector(dir, Math.max(c.height * M * 4, 50));
+    } else {
+      this.persp.position.copy(target).addScaledVector(dir, dist);
+      this.persp.near = Math.max(0.01, dist / 300);
+      this.persp.far = Math.max(this.persp.far, dist * 20);
+    }
+    this.persp.updateProjectionMatrix();
     this.controls.update();
   }
 
