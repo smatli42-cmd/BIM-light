@@ -1,7 +1,7 @@
 // Vykreslení výkresu (návrh výkresových listů 3.5): stůl, papír, kresby pohledů – každá ve svém měřítku
 // (pera podle měřítka pohledu) a oříznutá na svůj rozsah – a nakonec rámeček, razítko a titulky v mm papíru.
 // Kresba i list jsou z jádra (composeSheet); tady se jen kreslí a ukáže výběr a vodítka přichycení.
-import type { ComposedSheet, Primitive, SnapGuide, Vec2 } from '@bim-light/core';
+import type { ComposedSheet, Drawing, Primitive, SnapGuide, Vec2 } from '@bim-light/core';
 import { Viewport } from '../../canvas/viewport.ts';
 import { PAPER_BG, type Paper } from '../../render/paper.ts';
 import { drawDrawing, type RenderContext } from '../../render/primitives.ts';
@@ -85,6 +85,16 @@ function screenRect(v: Viewport, r: { x: number; y: number; w: number; h: number
   return { x: a.x, y: a.y, w: r.w * v.s, h: r.h * v.s };
 }
 
+/** Kresba pohledu oříznutá svým rámečkem na papíře. */
+function paintClipped(r: RenderContext, content: Drawing, clip: ReturnType<typeof screenRect>) {
+  r.ctx.save();
+  r.ctx.beginPath();
+  r.ctx.rect(clip.x - 1, clip.y - 1, clip.w + 2, clip.h + 2);
+  r.ctx.clip();
+  drawDrawing(r, content);
+  r.ctx.restore();
+}
+
 /** Celý výkres na plátno. */
 export function paintSheet(p: SheetPaint, sheet: ComposedSheet) {
   const { ctx, v } = p;
@@ -95,21 +105,13 @@ export function paintSheet(p: SheetPaint, sheet: ComposedSheet) {
   ctx.fillRect(page.x, page.y, page.w, page.h);
   const base = { ctx, pens: p.pens, paper: p.paper, hairline: p.hairline };
   for (const d of sheet.drawings) {
-    if (!d.content) continue;
     const delta = p.drag?.id === d.drawing.id ? p.drag.delta : { x: 0, y: 0 };
     const at = { x: d.drawing.at.x + delta.x, y: d.drawing.at.y + delta.y };
     const clip = screenRect(v, { ...d.rect, x: d.rect.x + delta.x, y: d.rect.y + delta.y });
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(clip.x - 1, clip.y - 1, clip.w + 2, clip.h + 2);
-    ctx.clip();
-    const r: RenderContext = {
-      ...base,
-      v: drawingViewport(v, at, d.drawing.anchor, d.scale),
-      scale: d.scale,
-    };
-    drawDrawing(r, d.content);
-    ctx.restore();
+    if (d.content) {
+      const r = { ...base, v: drawingViewport(v, at, d.drawing.anchor, d.scale), scale: d.scale };
+      paintClipped(r, d.content, clip);
+    }
     if (d.pending) paintPending(p, clip);
   }
   const moved = p.drag;
