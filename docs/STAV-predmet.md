@@ -370,7 +370,7 @@ Doplnění 2026-12-22 (uživatel na náhledu volbu nenašel), testy `furniture/u
     editoru je deska poloprůhledná. Tloušťka 38 mm, přesah 15 % předmětu (25–90 mm).
 13. Nástroj Předmět a typ obrázek dosud neměly; dostaly ho jen předměty s osazením, ostatní zůstaly bez něj.
 14. Dlaždice ukazuje výchozí osazení šablony; volba Deska v editoru je jen pro zobrazení a neukládá se.
-15. Osazení nemá vlastní zvýšení `SCHEMA_VERSION`: patří do téhož kroku jako 3D tvary (`nahledy/tvary3d`).
+15. Osazení je ve formátu 147 spolu s typy popisek oken a dveří (jedno zvýšení `SCHEMA_VERSION`), bez převodu.
 16. **Pořadí kliku v půdorysu:** z nábytku a předmětů pod kurzorem je první ten, který leží nahoře na jiném – předmět
     uložený na horním líci, nebo kus, jehož spodek dosedá (do 10 mm) na vršek jiného (tiskárna, nástavec). Nad sebou platí
     vyšší. Předmět na polici schované ve skříni nahoře není. Ostatní jako dosud: hrana pracovní desky, skříň, předměty na zemi. Pracovní a krycí deska se nezvedají, klik do

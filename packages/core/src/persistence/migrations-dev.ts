@@ -110,4 +110,8 @@ export const DEV_STEPS: Migrations = {
   // `shell`, u obrysu `fillet`, `slope` a `edge`), díl role `odečíst` s volitelným `from`; vestavěné zařizovací
   // předměty mají další míry (chybějící = výchozí) a dvě nové šablony.
   145: (data) => data,
+  // 146 → 147 (bez převodu): typy popisek oken a dveří – `labelDefaults` má klíče podle místa popisky, výplň
+  // otvoru volitelné `labelTypes` a `tagLeader`. Chybějící typy doplní vestavěné.
+  // Osazení do nábytku – volitelné `seating` u typu předmětu a u vlastní šablony; chybějící = výchozí osazení šablony.
+  146: (data) => data,
 };
