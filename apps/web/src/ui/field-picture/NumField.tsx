@@ -49,8 +49,11 @@ export function NumField(p: NumFieldProps) {
     }
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
     e.preventDefault();
-    const now = parseNumber(text ?? shown);
-    const next = stepValue(Number.isFinite(now) ? now : 0, e.key === 'ArrowUp' ? 1 : -1, unit, {
+    // Různé hodnoty nemají z čeho vyjít: šipka by všem vybraným zapsala krok od nuly.
+    const typed = parseNumber(text ?? shown);
+    const now = Number.isFinite(typed) ? typed : p.value;
+    if (now === null) return;
+    const next = stepValue(now, e.key === 'ArrowUp' ? 1 : -1, unit, {
       shift: e.shiftKey,
       alt: e.altKey,
     });

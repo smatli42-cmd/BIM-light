@@ -12,11 +12,12 @@ const POINTS = BEAM_V_ALIGNS.flatMap((v) => BEAM_H_ALIGNS.map((h): [BeamVAlign, 
 /** Posun ve mřížce 3 × 3 šipkami. */
 const STEP: Readonly<Record<string, number>> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 };
 
-/** Šipky přenesou fokus na sousední bod (výběr až Enter nebo mezerník). */
+/** Šipky přenesou fokus na sousední bod (výběr až Enter nebo mezerník); do výkresu nesmí, posunuly by trám. */
 function moveFocus(e: KeyboardEvent, i: number) {
   const step = STEP[e.key];
   if (step === undefined || !(e.currentTarget instanceof HTMLElement)) return;
   e.preventDefault();
+  e.stopPropagation();
   const next = i + step;
   if (Math.abs(step) === 1 && Math.floor(next / 3) !== Math.floor(i / 3)) return;
   const all = e.currentTarget.parentElement?.querySelectorAll('button');

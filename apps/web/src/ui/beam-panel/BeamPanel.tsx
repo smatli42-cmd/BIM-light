@@ -1,6 +1,7 @@
 // Panel vlastností trámů a prvků krovu podle schválené makety (docs/maketa-panel-tramu.md, varianta A) za
 // přepínačem ?flags=panel-tramu. Bez přepínače, u smíšeného výběru a u celé skupiny zůstává dnešní info box.
 import { findBeam, type Beam } from '@bim-light/core';
+import { useState } from 'preact/hooks';
 import { flag } from '../../flags.ts';
 import { setFieldHint } from '../../session/field-hint.ts';
 import { groupUi, selectedGroups } from '../../session/groups.ts';
@@ -8,6 +9,7 @@ import type { Session } from '../../session/session.ts';
 import { FieldScope, useDrafts } from '../field-picture/FieldScope.tsx';
 import { showsSelection } from '../infobox/InfoContent.tsx';
 import { NewBeamPanel } from './NewBeamPanel.tsx';
+import type { ArrayChoice } from './sections-member.tsx';
 import { SelectedBeamsPanel } from './SelectedBeamsPanel.tsx';
 import { HELP } from './texts.ts';
 
@@ -29,13 +31,18 @@ export function beamPanelMode(s: Session): 'new' | Beam[] | null {
 
 export function BeamPanel({ s, mode }: { s: Session; mode: 'new' | Beam[] }) {
   const [drafts, setDraft] = useDrafts();
+  const [array, setArray] = useState<ArrayChoice>({ dir: 'normal', spacing: 1000, count: 1 });
   return (
     <aside class="infobox panel fp-aside" data-testid="infobox">
       <FieldScope help={HELP} setDraft={setDraft} onHint={(h) => setFieldHint(s, h)}>
         {mode === 'new' ? (
           <NewBeamPanel s={s} drafts={drafts} />
         ) : (
-          <SelectedBeamsPanel key={mode.map((b) => b.id).join()} s={s} beams={mode} drafts={drafts} />
+          <SelectedBeamsPanel
+            key={mode.map((b) => b.id).join()}
+            {...{ s, drafts, array, setArray }}
+            beams={mode}
+          />
         )}
       </FieldScope>
     </aside>

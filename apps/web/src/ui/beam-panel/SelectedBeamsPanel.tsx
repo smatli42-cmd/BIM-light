@@ -1,7 +1,6 @@
 // Panel vybraných trámů (maketa panelu trámů, varianta A): hlava, pruhy, připnutý náhled (u více trámů dlaždice
 // prvků s počty) a sekce se souhrnem v pořadí podle četnosti změn. Všechny změny jsou příkazy jádra.
 import { BEAM_END_CUT_NAMES, type Beam } from '@bim-light/core';
-import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { selectIds } from '../../session/groups.ts';
 import { dec1, mm } from '../field-picture/drawing.ts';
@@ -165,8 +164,16 @@ const DeleteFoot = ({ s, beams }: { s: Session; beams: readonly Beam[] }) => (
   </div>
 );
 
-export function SelectedBeamsPanel({ s, beams, drafts }: { s: Session; beams: Beam[]; drafts: Drafts }) {
-  const [array, setArray] = useState<ArrayChoice>({ dir: 'normal', spacing: 1000, count: 1 });
+interface PanelProps {
+  readonly s: Session;
+  readonly beams: Beam[];
+  readonly drafts: Drafts;
+  /** Volba kopií v rozteči; drží ji BeamPanel, aby přežila změnu výběru. */
+  readonly array: ArrayChoice;
+  readonly setArray: (a: ArrayChoice) => void;
+}
+
+export function SelectedBeamsPanel({ s, beams, drafts, array, setArray }: PanelProps) {
   const [first] = beams;
   if (!first) return null;
   const { open, tab } = memory.get();
