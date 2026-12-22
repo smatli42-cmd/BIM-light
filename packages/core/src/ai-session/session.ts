@@ -178,8 +178,10 @@ export class AiSession {
     const r = this.editor.execute(name, rest);
     const ids = this.recording ?? [];
     this.recording = null;
-    if (r.ok && !mark) this.log.add({ name, params: rest, ids });
-    if (r.ok && step) this.editor.squash(step, `${this.prefix}${this.registry.get(name)?.label ?? name}`);
+    // Příkaz beze změny krok Zpět nemá (fronta 01-19), tak nepatří ani do záznamu zápisů.
+    const wrote = r.ok && this.editor.model !== before;
+    if (wrote && !mark) this.log.add({ name, params: rest, ids });
+    if (wrote && step) this.editor.squash(step, `${this.prefix}${this.registry.get(name)?.label ?? name}`);
     if (!r.ok) {
       if (mark) this.editor.rollback(mark);
       return { ok: false, error: r.error };

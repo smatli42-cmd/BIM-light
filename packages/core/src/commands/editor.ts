@@ -15,6 +15,7 @@ import { CommandFailure, type CommandError, type CommandResult } from './types.t
 import { copyParams } from './params-copy.ts';
 import { coercePoints } from './schema-points.ts';
 import { nonFiniteChange, nonFiniteMessage } from '../model/non-finite.ts';
+import { sameContent } from '../model/unchanged.ts';
 
 export type QueryResult =
   { readonly ok: true; readonly data: unknown } | { readonly ok: false; readonly error: CommandError };
@@ -120,7 +121,8 @@ export class Editor {
     if (shape) return { ok: false, error: { code: 'invalid', message: shape } };
     const nan = nonFiniteChange(this.current, model);
     if (nan) return { ok: false, error: { code: 'invalid', message: nonFiniteMessage(nan) } };
-    this.commit(def.label, model);
+    // Beze změny obsahu žádný krok Zpět a Znovu zůstane (fronta 01-19).
+    if (!sameContent(this.current, model)) this.commit(def.label, model);
     const out = result.output ? { output: result.output } : {};
     return { ok: true, created: result.created ?? [], ...(notes.length ? { notes } : {}), ...out };
   }

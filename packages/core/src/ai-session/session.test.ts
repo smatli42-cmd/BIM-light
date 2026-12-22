@@ -173,3 +173,14 @@ describe(`${P}: ai.batch – dávka je jeden krok Zpět`, () => {
     expect(s.call('history.undo').ok).toBe(false);
   });
 });
+
+describe(`${P}: zápis beze změny`, () => {
+  it(`fronta 01-19 – ${P}: příkaz beze změny není v záznamu zápisů ani v krocích Zpět`, () => {
+    const { s } = hall();
+    const storey = Object.values(s.model.storeys)[0]!;
+    const same = { name: 'storey.update', args: { storeyId: storey.id, height: storey.height } };
+    expect(s.call('command.run', same).ok).toBe(true);
+    expect(s.writes).toEqual([]);
+    expect(s.call('history.undo').ok).toBe(false);
+  });
+});

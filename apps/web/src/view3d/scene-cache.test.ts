@@ -152,7 +152,8 @@ describe('fronta 55-1: po sérii změn, Zpět a Znovu je scéna jako od nuly', (
     s.show(e.model);
     const states: (readonly [Model, string[]])[] = [];
     for (const [name, params] of edits(e)) {
-      if (!e.execute(name, params).ok) continue;
+      const before = e.model;
+      if (!e.execute(name, params).ok || e.model === before) continue;
       s.show(e.model);
       states.push([e.model, freshList(e.model)]);
       expect(s.list(), name).toEqual(states.at(-1)?.[1]);

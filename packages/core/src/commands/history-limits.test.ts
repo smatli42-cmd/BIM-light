@@ -71,8 +71,7 @@ describe(`${P}: příkaz beze změny`, () => {
 });
 
 describe(`${P}: stejná hodnota`, () => {
-  // fronta 01-19: příkaz, který nic nezmění, přidá prázdný krok Zpět. Až se opraví, `.fails` smazat.
-  it.fails(`fronta 01-19 – ${P}: posun konce na totéž místo nepřidá krok Zpět`, () => {
+  it(`fronta 01-19 – ${P}: posun konce na totéž místo nepřidá krok Zpět`, () => {
     const { f, move } = moved();
     move(0);
     expect(f.editor.history).toHaveLength(1);
