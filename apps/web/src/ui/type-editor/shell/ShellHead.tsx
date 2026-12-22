@@ -12,6 +12,8 @@ export interface HeadProps {
   readonly mark: string;
   readonly name: string;
   readonly count: number;
+  /** Kdo typ drží kromě kusů v modelu („typ vikýře V1“). */
+  readonly holders?: string;
   /** Kusy typu vybrané v modelu – ty přejdou na kopii. */
   readonly picked: number;
   /** Značka, kterou kopie dostane. */
@@ -64,8 +66,8 @@ function CopyCard({ p, close }: { p: HeadProps; close: () => void }) {
         Kopie typu {p.mark}
       </h5>
       <p>
-        Typ {p.mark} má v projektu {pieces(p.count)}. Úprava typu změní všechny. Kopie dostane značku{' '}
-        <b>{p.copyMark}</b> a upravuješ jen ji.
+        Typ {p.mark} má v projektu {[p.count ? pieces(p.count) : '', p.holders].filter(Boolean).join(' a ')}.
+        Úprava typu změní všechny. Kopie dostane značku <b>{p.copyMark}</b> a upravuješ jen ji.
       </p>
       <Choice
         on={assign}
@@ -99,7 +101,7 @@ function CopyCard({ p, close }: { p: HeadProps; close: () => void }) {
 }
 
 function UseStrip(p: HeadProps) {
-  if (!p.count)
+  if (!p.count && !p.holders)
     return (
       <div class="ts-use zero" data-testid="type-use">
         <Icon name="info" size={16} />
@@ -114,11 +116,14 @@ function UseStrip(p: HeadProps) {
     <div class="ts-use" data-testid="type-use">
       <Icon name="info" size={16} />
       <span>
-        <b>{pieces(p.count)} v projektu</b> – změna typu se projeví na {p.count === 1 ? 'něm' : 'všech'}.
+        <b>{[p.count ? `${pieces(p.count)} v projektu` : '', p.holders].filter(Boolean).join(' a ')}</b> –
+        změna typu se projeví na {p.count + (p.holders ? 1 : 0) === 1 ? 'něm' : 'všech'}.
       </span>
-      <Btn testid="type-pick" title="Vybere v modelu všechny kusy tohoto typu" onClick={p.onPick}>
-        {p.picked === p.count ? 'Kusy vybrané' : 'Vybrat kusy'}
-      </Btn>
+      {!!p.count && (
+        <Btn testid="type-pick" title="Vybere v modelu všechny kusy tohoto typu" onClick={p.onPick}>
+          {p.picked === p.count ? 'Kusy vybrané' : 'Vybrat kusy'}
+        </Btn>
+      )}
       <Popover
         class="fp-btn ts-copy-btn"
         testid="type-copy"
