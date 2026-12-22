@@ -1,7 +1,6 @@
 // Prohlubeň přechodu (navrh-3d-tvary 5.1, T4): vana, mísa umyvadla a WC, dřez. Těleso je jeden uzavřený plášť –
 // vnější stěna, okraj, vnitřní stěna a dno, nic se neodečítá. Kontroluje výšky a šířku okraje,
 // tloušťku stěny a dna hlídá hollow-check.ts.
-import type { Vec2 } from '../geometry/index.ts';
 import type { LoftHollow, LoftShape } from './custom-types.ts';
 import { arcRings, ringOf, type LoftRing } from './loft-mesh.ts';
 import { endOf, filletOf, mm, sectionRows } from './loft-sections.ts';

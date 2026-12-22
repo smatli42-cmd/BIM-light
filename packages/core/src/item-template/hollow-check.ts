@@ -17,21 +17,34 @@ const CHORD = 0.2;
 /** Nahoru na desetiny – rada „zmenši aspoň o“ musí stačit. */
 const upTo = (v: number) => Math.ceil(v * 10 - 1e-6) / 10;
 
-function toSegment(p: Vec2, a: Vec2, b: Vec2): number {
-  const [dx, dy] = [b.x - a.x, b.y - a.y];
+/** Druhá mocnina vzdálenosti bodu k úsečce (porovnává se bod × hrana v každé výšce – odmocnina až u nejmenší). */
+function toSegment2(p: Vec2, a: Vec2, b: Vec2): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const px = p.x - a.x;
+  const py = p.y - a.y;
   const l2 = dx * dx + dy * dy;
-  const t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)) : 0;
-  return Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t);
+  const t = l2 ? Math.max(0, Math.min(1, (px * dx + py * dy) / l2)) : 0;
+  const ex = px - dx * t;
+  const ey = py - dy * t;
+  return ex * ex + ey * ey;
 }
 
 /** Nejbližší hrana obrysu a vzdálenost k ní. */
 function nearestSide(ring: readonly Vec2[], p: Vec2): readonly [number, number] {
-  let [best, side] = [Infinity, 0];
+  let best = Infinity;
+  let side = 0;
+  let a = ring.at(-1) as Vec2;
   for (let i = 0; i < ring.length; i++) {
-    const d = toSegment(p, ring[i] as Vec2, ring[(i + 1) % ring.length] as Vec2);
-    if (d < best) [best, side] = [d, i];
+    const b = ring[i] as Vec2;
+    const d = toSegment2(p, a, b);
+    if (d < best) {
+      best = d;
+      side = i;
+    }
+    a = b;
   }
-  return [best, side];
+  return [Math.sqrt(best), (side + ring.length - 1) % ring.length];
 }
 
 /** Vzdálenost bodu uvnitř obrysu k obrysu; záporná = bod je venku. */
@@ -59,7 +72,11 @@ function thickness(outer: readonly Row[], ring: readonly Vec2[], p: Vec2, w: num
     return { x: (q.x - p.x) * n.x + (q.y - p.y) * n.y, y: r.w - w };
   });
   const zero = { x: 0, y: 0 };
-  return line.reduce((m, q, k) => (k ? Math.min(m, toSegment(zero, line[k - 1] as Vec2, q)) : m), flat);
+  const near2 = line.reduce(
+    (m, q, k) => (k ? Math.min(m, toSegment2(zero, line[k - 1] as Vec2, q)) : m),
+    flat * flat,
+  );
+  return Math.sqrt(near2);
 }
 
 export interface HollowWalls {
