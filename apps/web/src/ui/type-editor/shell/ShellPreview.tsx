@@ -158,7 +158,7 @@ export function ShellPreview(p: PreviewProps) {
       <div class={`ts-stage live-picture${view?.turns ? ' turns' : ''}`} ref={ref} {...spin.on} {...parts.on}>
         <Figure svg={svg} keys={active?.keys ?? tokens(parts.over)} zoom={spin.zoom} />
         {tools && size && <div class="ts-layer">{tools.layer(size, p.outside)}</div>}
-        {tools && p.onSide && <SideCaption outside={p.outside} onSide={p.onSide} />}
+        {tools && p.onSide && <SideCaption outside={p.outside} onSide={p.onSide} from={tools.from} />}
         {p.edit && <DimEdit e={p.edit} view={id} onDraft={p.onDraft} onDone={() => p.onEdit(null)} />}
       </div>
       <Sentence hint={active?.hint ?? parts.hint} tool={tools?.hint ?? null} idle={p.idle} />

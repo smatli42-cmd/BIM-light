@@ -66,7 +66,7 @@ export function Bar(p: BarProps) {
 }
 
 /** Strana pohledu u popisku obrázku, když místo přepínače stojí nástroje. */
-export function SideCaption({ outside, onSide }: SideProps) {
+export function SideCaption({ outside, onSide, from }: SideProps & Pick<StageTools, 'from'>) {
   return (
     <button
       type="button"
@@ -75,7 +75,8 @@ export function SideCaption({ outside, onSide }: SideProps) {
       title={outside ? 'Ukázat zevnitř' : 'Ukázat zvenku (zrcadlově)'}
       onClick={() => onSide(!outside)}
     >
-      pohled {outside ? 'zvenku' : 'zevnitř'}
+      pohled {from && `${from}, `}
+      {outside ? 'zvenku' : 'zevnitř'}
       <Icon name="cad-mirror" size={13} />
     </button>
   );

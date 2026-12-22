@@ -173,6 +173,7 @@ test(`${M} / 5.5: dveře s nadsvětlíkem příčkou, Delete zruší dělení a 
 test(`${M} / 5.5: střešní okno a převzetí členění; štulp, zrušení celého členění`, async ({ page }) => {
   await open(page, 'O9');
   await expect(page.getByTestId('grid-op-slide')).toHaveCount(0);
+  await expect(page.getByTestId('type-side-outside')).toHaveText('pohled kolmo na střechu, zevnitř');
   await page.getByTestId('grid-op-top-hung').click();
   expect(((await grid(page, 'O9')) as GridPanel).op).toBe('top-hung');
   await page.getByTestId('window-type-O1').click();
