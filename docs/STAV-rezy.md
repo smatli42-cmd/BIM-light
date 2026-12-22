@@ -296,3 +296,5 @@ před převodem, sjednocené chování drží `unified.test.ts`. Kde se řez li�
 3. Štít zčásti za rovinou řezu se promítne jen výškou, jakou má za ní, a střecha ho zakryje podle hloubky v daném
    bodě (DP-12).
 4. Výšková kóta v půdorysu bere desku jen pod rovinou řezu pohledu (výchozí 1 000 mm nad podlahou), podhled nad ní ne (DP-13).
+5. Střecha zakryje stěnu, trám, šrafu i barvu jen tam, kde je v daném bodě opravdu blíž: krokve pod krytinou nejsou
+   vidět, čelo vikýře má obrys a v řezu je pod střechou vidět koruna zdi (DP-18).
