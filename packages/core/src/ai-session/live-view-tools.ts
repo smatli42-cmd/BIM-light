@@ -85,18 +85,30 @@ export const LIVE_VIEW_TOOLS: readonly ToolDescription[] = [
       '(čelo, řez, půdorys, vlastnosti a dílce) v pracovním okně pro cabinetId (cabinet_list) a skříň vybere. ' +
       'editor2d = okno Editoru 2D přes celou pracovní plochu pro blockId (block_list; ED2, jen se zapnutým ' +
       'přepínačem ed2), editor2d-close = zavřít ho (Hotovo). assembly = editor celé sestavy nábytku pro ' +
-      'assemblyId (assembly_list; A5d). Model ani Zpět nemění.',
+      'assemblyId (assembly_list; A5d). itemTemplate = editor vlastní šablony nábytku (míry, díly, zkouška rozsahů) ' +
+      'pro templateId (vrací ho itemTemplate.create, neznámé id vypíše šablony projektu; jen ' +
+      's přepínačem editor-sablon). Model ani Zpět nemění.',
     inputSchema: {
       type: 'object',
       properties: {
         open: {
           type: 'string',
-          enum: ['types', 'graphic', 'none', 'cabinet', 'editor2d', 'editor2d-close', 'assembly'],
+          enum: [
+            'types',
+            'graphic',
+            'none',
+            'cabinet',
+            'editor2d',
+            'editor2d-close',
+            'assembly',
+            'itemTemplate',
+          ],
         },
         typeId: { type: 'string', description: 'id typu okna / dveří (windowType_list)' },
         cabinetId: { type: 'string', description: 'id skříně pro open: cabinet (cabinet_list)' },
         blockId: { type: 'string', description: 'id bloku pro open: editor2d (block_list)' },
         assemblyId: { type: 'string', description: 'id sestavy pro open: assembly (assembly_list)' },
+        templateId: { type: 'string', description: 'id vlastní šablony pro open: itemTemplate' },
       },
       required: ['open'],
       additionalProperties: false,
@@ -109,6 +121,7 @@ export const LIVE_VIEW_TOOLS: readonly ToolDescription[] = [
       { open: 'cabinet', cabinetId: 'cab-1' },
       { open: 'editor2d', blockId: 'blk-1' },
       { open: 'assembly', assemblyId: 'asm-1' },
+      { open: 'itemTemplate', templateId: 'tpl-1' },
     ],
   },
   {

@@ -60,4 +60,4 @@ Každá změna je jeden krok Zpět a kusy v půdorysu se přepočítají samy.
 Stejné úpravy jdou příkazy `itemTemplate.new`, `itemTemplate.setParam`, `itemTemplate.setFormula`,
 `itemTemplate.addPart`, `itemTemplate.setPart`, `itemTemplate.placePart`, `itemTemplate.setCheck`,
 `itemTemplate.editOutline` a `itemTemplate.applyOutline`; zkoušku rozsahů vrátí dotaz `itemTemplate.flexMatrix`,
-možnosti umístění `itemTemplate.placements`.
+možnosti umístění `itemTemplate.placements`. Okno editoru otevře `app_editor` › `open: itemTemplate` s `templateId`.

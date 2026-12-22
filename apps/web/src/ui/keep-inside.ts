@@ -11,6 +11,12 @@ export function placeNear(at: Vec2, off: Vec2, size: Vec2, room: Vec2): Vec2 {
   return { x: Math.max(0, x), y: Math.max(0, y) };
 }
 
+/** O kolik px posunout nabídku svisle, aby byla celá v okně; vyšší než okno začíná u horního okraje. */
+export function shiftInside(top: number, bottom: number, room: number, edge = 8): number {
+  const up = Math.min(0, room - edge - bottom);
+  return Math.max(up, edge - top);
+}
+
 /** Obdélník v px rodiče. */
 export interface ScreenRect {
   readonly x0: number;

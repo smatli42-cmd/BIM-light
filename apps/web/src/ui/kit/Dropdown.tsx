@@ -1,7 +1,8 @@
 // Tlačítko s nabídkou (revize rozhraní R2 / R4, návrh 5.2): klik na celé tlačítko otevře nabídku (.menu z kitu),
 // druhý klik, Esc nebo klik mimo ji zavře. Obsah dostane `close`, aby ji položka po volbě zavřela.
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { shiftInside } from '../keep-inside.ts';
 
 /** Zavře otevřenou nabídku klikem mimo ni nebo Esc. */
 function useCloseAway(open: boolean, box: { current: HTMLElement | null }, close: () => void) {
@@ -22,6 +23,19 @@ function useCloseAway(open: boolean, box: { current: HTMLElement | null }, close
   }, [open]);
 }
 
+/** Otevřená nabídka zůstane celá v okně (paleta: dlouhá nabídka sbalené skupiny při velkém rozhraní). */
+function useFit(open: boolean) {
+  const menu = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = menu.current;
+    if (!open || !el) return;
+    const r = el.getBoundingClientRect();
+    const dy = shiftInside(r.top, r.bottom, window.innerHeight);
+    if (dy) el.style.transform = `translateY(${dy}px)`;
+  }, [open]);
+  return menu;
+}
+
 export function Dropdown(p: {
   /** Obsah tlačítka (ikona, text, ▾). */
   button: ComponentChildren;
@@ -32,12 +46,15 @@ export function Dropdown(p: {
   pressed?: boolean;
   /** Nabídka zarovnaná k pravému okraji tlačítka (u pravého kraje okna). */
   right?: boolean;
+  /** Nabídka se posune, aby byla celá v okně. */
+  fit?: boolean;
   /** Při otevření (rodina nástrojů: klik nástroj rovnou zapne a ukáže příbuzné). */
   onOpen?: () => void;
   children: (close: () => void) => ComponentChildren;
 }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const menu = useFit(open && !!p.fit);
   useCloseAway(open, box, () => setOpen(false));
   const close = () => setOpen(false);
   return (
@@ -59,7 +76,7 @@ export function Dropdown(p: {
         {p.button}
       </button>
       {open && (
-        <div class={`menu dropdown-menu${p.right ? ' right' : ''}`} role="menu">
+        <div ref={menu} class={`menu dropdown-menu${p.right ? ' right' : ''}`} role="menu">
           {p.children(close)}
         </div>
       )}

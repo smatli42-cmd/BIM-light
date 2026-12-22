@@ -3,8 +3,14 @@ import { expect, type Page } from './base.ts';
 
 export const t = (page: Page, id: string) => page.getByTestId(id);
 
-export async function openScene(page: Page) {
-  await page.setViewportSize({ width: 1700, height: 1000 });
+/** Šířky, ve kterých musí jít stolek postavit celý; 1366 × 768 = nejmenší podporované okno. */
+export const WINDOWS = [
+  { width: 1700, height: 1000 },
+  { width: 1366, height: 768 },
+] as const;
+
+export async function openScene(page: Page, size: { width: number; height: number } = WINDOWS[0]) {
+  await page.setViewportSize(size);
   await page.goto('./?flags=editor-sablon&ukazka=editor-sablon');
   await page.waitForFunction(() => !!window.__bim);
 }
@@ -17,6 +23,16 @@ interface Template {
   readonly name: string;
   readonly params: readonly { readonly key: string; readonly default: unknown }[];
   readonly parts: readonly Record<string, unknown>[];
+}
+
+/** Nástroj Předmět; v nízkém okně je sloučený pod Nábytek. */
+export async function itemTool(page: Page) {
+  const own = t(page, 'pal-tool-item');
+  const family = t(page, 'pal-furniture');
+  await expect(own.or(family)).toBeVisible();
+  if (await own.isVisible()) return own.click();
+  await family.click();
+  await t(page, 'tool-item').click();
 }
 
 /** Pole potvrzené Enterem. */

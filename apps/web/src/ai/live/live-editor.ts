@@ -2,10 +2,12 @@
 // tlačítka ⇄ v grafickém editoru a v editoru typů; okno Editoru 2D nad blokem (ED2). Mění jen to, co
 // program ukazuje, model ani Zpět ne.
 import type { ToolReply } from '@bim-light/core';
+import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { openAssemblyEditor, windowAssembly } from '../../session/assembly-editor.ts';
 import { closeEditor2D, editor2dBlock, openEditor2D } from '../../session/editor2d.ts';
 import { openCabinetEditor, windowCabinet } from '../../session/section-windows.ts';
+import { openTemplateEditor, windowTemplate } from '../../session/template-editor.ts';
 import { openWindowEditorKind, selectedWindowType, switchWindowEditor } from '../../session/window-state.ts';
 
 const fail = (code: string, message: string): ToolReply => ({ ok: false, error: { code, message } });
@@ -27,6 +29,24 @@ function assemblyEditor(s: Session, id: unknown): ToolReply {
   return { ok: true, data: { assemblyId: windowAssembly(s, s.active)?.id ?? null } };
 }
 
+/** Editor vlastní šablony nábytku (PS6); neznámé id vypíše šablony projektu. */
+function templateEditor(s: Session, id: unknown): ToolReply {
+  if (!flag('editor-sablon'))
+    return fail(
+      'disabled',
+      'Editor šablon je zatím vypnutý – program musí být otevřený s ?flags=editor-sablon.',
+    );
+  if (typeof id !== 'string' || !s.model.itemTemplates[id]) {
+    const all = Object.values(s.model.itemTemplates).map((t) => `${t.id} = ${t.name}`);
+    return fail(
+      'unknown-template',
+      `Šablona nenalezena – zadej templateId. Šablony projektu: ${all.join(', ') || 'žádné'}.`,
+    );
+  }
+  openTemplateEditor(s, id);
+  return { ok: true, data: { templateId: windowTemplate(s, s.active)?.id ?? null } };
+}
+
 /** Okno Editoru 2D nad blokem (ED2); editor2d-close = Hotovo. */
 function editor2d(s: Session, open: unknown, id: unknown): ToolReply {
   if (open === 'editor2d-close') {
@@ -44,6 +64,7 @@ function editor2d(s: Session, open: unknown, id: unknown): ToolReply {
 export function liveEditor(s: Session, args: Record<string, unknown>): ToolReply {
   if (args['open'] === 'cabinet') return cabinetEditor(s, args['cabinetId']);
   if (args['open'] === 'assembly') return assemblyEditor(s, args['assemblyId']);
+  if (args['open'] === 'itemTemplate') return templateEditor(s, args['templateId']);
   if (args['open'] === 'editor2d' || args['open'] === 'editor2d-close')
     return editor2d(s, args['open'], args['blockId']);
   const to = TARGETS.find((t) => t === args['open']);

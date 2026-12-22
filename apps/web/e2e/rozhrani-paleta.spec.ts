@@ -78,3 +78,37 @@ test(`${T}: sloučená Kóta ukáže zapnutou kótu 2D z nabídky a klik ji nep�
   await page.getByTestId('pal-dim').click();
   await expect(page.getByTestId('tool-draftDimAligned')).toHaveAttribute('aria-pressed', 'true');
 });
+
+/** Položky otevřené nabídky palety, na které nejde kliknout (mimo okno nebo zakryté). */
+const unreachable = (page: Page, scope: string) =>
+  page.locator(scope).evaluateAll((all) =>
+    all
+      .filter((b) => {
+        const r = b.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return r.top < 0 || r.bottom > innerHeight || !hit || !b.contains(hit);
+      })
+      .map((b) => b.getAttribute('data-testid')),
+  );
+
+for (const size of ['medium', 'large', 'xlarge'])
+  test(`${T}: na 1366 × 768 jsou všechny nástroje palety i nabídek dosažitelné (rozhraní ${size})`, async ({
+    page,
+  }) => {
+    await page.addInitScript((v) => localStorage.setItem('bim-light.ui', JSON.stringify({ size: v })), size);
+    await page.setViewportSize({ width: 1366, height: 768 });
+    // S přepínačem je nahoře ještě pruh s hláškou, paleta má nejméně místa.
+    await page.goto('./?flags=editor-sablon&ukazka=paleta-c');
+    await page.waitForFunction(() => !!window.__bim);
+    await expect.poll(() => levels(page)).toMatch(/^1/);
+    expect(await unreachable(page, '[data-testid=palette] .cpal-b')).toEqual([]);
+    const families = page.locator('[data-testid=palette] .cpal-fam > .dropdown > button');
+    for (let i = 0; i < (await families.count()); i++) {
+      await families.nth(i).click();
+      const items = '[data-testid=palette] .dropdown-menu button';
+      await expect(page.locator(items).first()).toBeVisible();
+      expect(await unreachable(page, items)).toEqual([]);
+      await families.nth(i).click();
+      await expect(page.locator(items)).toHaveCount(0);
+    }
+  });

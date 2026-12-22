@@ -2,13 +2,13 @@
 // stolek z kap. 4.3 postavený jen myší, čísly a vzorci; kóta šířky zkusí jinou míru; obrys dílu se nakreslí
 // v Editoru 2D a s mírou se natáhne.
 import { expect, test, type Page } from './base.ts';
-import { fill, openScene, openTable, t, template } from './editor-sablon-helpers.ts';
+import { fill, itemTool, openScene, openTable, t, template, WINDOWS } from './editor-sablon-helpers.ts';
 
 const P = 'navrh-p2b-sablony';
 
-async function newTemplate(page: Page) {
-  await openScene(page);
-  await t(page, 'pal-tool-item').click();
+async function newTemplate(page: Page, size: (typeof WINDOWS)[number]) {
+  await openScene(page, size);
+  await itemTool(page);
   await t(page, 'item-template-new').click();
   await expect(t(page, 'tpl-empty')).toBeVisible();
 }
@@ -84,10 +84,8 @@ async function shelf(page: Page) {
   await t(page, 'tpl-when-when').click();
 }
 
-test(`${P} PS6: stolek z 4.3 jde postavit jen myší, čísly a vzorci; Zpět vrací po krocích`, async ({
-  page,
-}) => {
-  await newTemplate(page);
+async function buildTable(page: Page, size: (typeof WINDOWS)[number]) {
+  await newTemplate(page, size);
   await measures(page);
   await top(page);
   await legs(page);
@@ -116,7 +114,12 @@ test(`${P} PS6: stolek z 4.3 jde postavit jen myší, čísly a vzorci; Zpět vr
   expect((await last())['z']).toBe('150');
   await page.keyboard.press('Control+z');
   await expect.poll(async () => (await last())['z']).toBe('0');
-});
+}
+
+for (const size of WINDOWS)
+  test(`${P} PS6: stolek z 4.3 jde postavit jen myší, čísly a vzorci; Zpět vrací po krocích (okno ${size.width} × ${size.height})`, ({
+    page,
+  }) => buildTable(page, size));
 
 test(`${P} PS6: chybný vzorec zůstane v poli s nabídkou opravy, šablona se nezmění`, async ({ page }) => {
   await openTable(page);

@@ -113,6 +113,7 @@ function Family(p: {
   return (
     <div class={`cpal-fam${p.up ? ' up' : ''}`}>
       <Dropdown
+        fit
         class="cpal-b"
         testid={`pal-${p.id}`}
         title={on && on.label !== p.name ? `${p.name} – ${on.label}` : p.name}
