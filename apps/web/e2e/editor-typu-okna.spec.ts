@@ -16,6 +16,7 @@ interface WType {
   frame: { width: number; color: string };
   reveals: Record<'exterior' | 'interior', { kind: string; width: number; top: boolean }>;
   sills: Record<'inner' | 'outer', { on: boolean; overhang: number }>;
+  props: { fire: string };
   hardware: { handle: string; hinges: number; lock: string; closer: boolean };
   roof?: { code?: string; reveal: { top: string; bottom: string } };
 }
@@ -145,8 +146,14 @@ test(`${M} / 5.3, 5.4: jedna otevřená sekce, dlaždice mění typ a ukážou j
   expect((await type(page, 'O2')).hardware).toMatchObject({ lock: 'key', closer: true });
   await section(page, 'props');
   await fill(page, 'window-prop-fire', 'EI 30');
+  expect((await type(page, 'O2')).props.fire).toBe('EI 30');
   await section(page, 'grid');
   await expect(page.getByTestId('window-grid-text')).toContainText('2 díly se sloupkem');
+  // Vzhled značky řeší editor popisek: odkaz otevře typ popisky okna.
+  await section(page, 'props');
+  await page.getByTestId('type-labels').click();
+  await expect(page.getByTestId('window-type-fields')).toHaveCount(0);
+  await expect(page.getByTestId('type-kind-labels')).toHaveAttribute('aria-selected', 'true');
 });
 
 test(`${M} / 5.6: vybrané kusy dostanou kopii, ostatní zůstanou; jedno Zpět`, async ({ page }) => {
