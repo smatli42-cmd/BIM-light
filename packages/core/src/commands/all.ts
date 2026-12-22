@@ -59,6 +59,7 @@ import {
   compositionSetUse,
   wallTypeSetComposition,
 } from './composition/composition.ts';
+import { LAYER_TOOL_COMMANDS } from './composition/layer-tools.ts';
 import { wallSetHeight, wallSetTopProfile } from './wall/height.ts';
 import { wallAttachTop, wallDetachTop } from './wall/attach.ts';
 import { WALL_ROOF_COMMANDS } from './wall/attach-roof.ts';
@@ -266,6 +267,7 @@ export const CORE_COMMANDS = [
   compositionRename,
   compositionSetUse,
   compositionDelete,
+  ...LAYER_TOOL_COMMANDS,
   wallTypeSetComposition,
   wallTypeUpdateLayer,
 ];

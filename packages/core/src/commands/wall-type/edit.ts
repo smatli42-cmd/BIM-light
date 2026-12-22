@@ -1,16 +1,18 @@
 // Příkazy knihovny typů stěn (plán stěn Z1): vytvoř, duplikuj, přejmenuj, smaž (použitý jen
 // s náhradou), vyčisti nepoužité. Každý je jeden krok Undo (základ 6).
-import type { Id } from '../../ids/index.ts';
+import type { Id, IdGenerator } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
 import type { WallType } from '../../wall-type/types.ts';
 import { putDormerType } from '../../dormer/dormer-type.ts';
+import { libraryWallTypeByKey, WALL_TYPE_LIBRARY } from '../../wall-type/library.ts';
 import { dormerTypesWithWall, unusedWallTypes } from '../../wall-type/usage.ts';
 import { wallTypeOf } from '../lookup.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { DEFAULT_WALL_PROPERTIES, type WallProperties } from '../../wall-props/types.ts';
 import { TYPE_PROPERTIES_SCHEMA } from '../../wall-props/params.ts';
+import { loadLibraryType } from './load.ts';
 import {
   freeTypeName,
   LAYER_SCHEMA,
@@ -32,10 +34,24 @@ const BANDS: JsonSchema = {
 };
 
 interface CreateParams {
-  name: string;
+  name?: string;
+  template?: string;
   layers?: LayerInput[];
   bands?: { height: number | null; layers: LayerInput[] }[];
   properties?: Partial<WallProperties>;
+}
+
+/** Nový typ podle vzoru z knihovny; vzor jde použít opakovaně (volný název a značka). */
+function fromTemplate(model: Model, p: CreateParams, key: string, newId: IdGenerator) {
+  if (p.layers ?? p.bands) fail('invalid-params', 'K „template“ nezadávej vrstvy ani pásy');
+  const item = libraryWallTypeByKey(key) ?? fail('not-found', `Typ ${key} není v knihovně`);
+  const loaded = loadLibraryType(model, item, newId);
+  const type: WallType = {
+    ...loaded.type,
+    name: freeTypeName(model, p.name?.trim() || item.name),
+    properties: { ...DEFAULT_WALL_PROPERTIES, ...item.properties, ...p.properties },
+  };
+  return { model: putValidType(loaded.model, type), created: [type.id] };
 }
 
 export const wallTypeCreate = defineCommand<CreateParams>({
@@ -45,19 +61,27 @@ export const wallTypeCreate = defineCommand<CreateParams>({
     'Vytvoří typ stěny: název (jedinečný) a vrstvy od referenční (vnitřní) strany (materiál, tloušťka mm, ' +
     'funkce core / insulation / finish, prodloužení nahoře a dole). Jádro musí být jedna souvislá skupina. ' +
     'Místo „layers“ jde zadat „bands“ (výškové pásy). Tloušťka typu = součet vrstev. ' +
-    'Volitelně „properties“ (funkce, nosná, vnější, požární odolnost, neprůzvučnost).',
+    'Místo vrstev jde zadat „template“ = klíč z wallType.library (název a vlastnosti podle vzoru, volný název; na ' +
+    'rozdíl od wallType.load jde opakovat). Volitelně „properties“ (funkce, nosná, vnější, požární odolnost, ' +
+    'neprůzvučnost).',
   group: 'Typ stěny',
   params: S.object(
     {
       name: { type: 'string', description: 'název' },
       layers: LAYERS,
       bands: BANDS,
+      template: S.enumOf(
+        WALL_TYPE_LIBRARY.map((t) => t.key),
+        'vzor z knihovny místo vrstev',
+      ),
       properties: TYPE_PROPERTIES_SCHEMA,
     },
-    ['name'],
+    [],
   ),
   run(model, p, ctx) {
+    if (p.template) return fromTemplate(model, p, p.template, ctx.newId);
     if (!p.layers === !p.bands) fail('invalid-params', 'Zadej buď „layers“, nebo „bands“');
+    if (p.name === undefined) fail('invalid-params', 'Zadej název typu („name“)');
     const bands = p.bands
       ? p.bands.map((b) => ({ height: b.height, layers: b.layers.map(toLayer) }))
       : [{ height: null, layers: (p.layers ?? []).map(toLayer) }];
@@ -67,19 +91,34 @@ export const wallTypeCreate = defineCommand<CreateParams>({
   },
 });
 
-export const wallTypeDuplicate = defineCommand<{ typeId: Id; name?: string }>({
+export const wallTypeDuplicate = defineCommand<{ typeId: Id; name?: string; wallIds?: Id[] }>({
   name: 'wallType.duplicate',
   label: 'Duplikovat typ',
-  description: 'Vytvoří kopii typu stěny (název „… (2)“ nebo zadaný). Kopie nemá odkaz na knihovnu.',
+  description:
+    'Vytvoří kopii typu stěny (název „… (2)“ nebo zadaný) s vlastní skladbou a další volnou značkou. Kopie nemá ' +
+    'odkaz na knihovnu. wallIds = stěny tohoto typu, které rovnou přejdou na kopii („upravit jen kopii“).',
   group: 'Typ stěny',
-  params: S.object({ typeId: S.id, name: { type: 'string', description: 'název kopie' } }, ['typeId']),
+  params: S.object(
+    {
+      typeId: S.id,
+      name: { type: 'string', description: 'název kopie' },
+      wallIds: { type: 'array', items: S.id, description: 'stěny typu, které přejdou na kopii' },
+    },
+    ['typeId'],
+  ),
   run(model, p, ctx) {
     const { source: _s, ...src } = wallTypeOf(model, p.typeId);
     const name = freeTypeName(model, p.name?.trim() || src.name);
     // Kopie dostane vlastní kopii skladby (úprava kopie nezmění původní typ).
     const bands = src.bands.map(({ compositionId: _c, ...b }) => b);
     const type: WallType = { ...src, bands, id: ctx.newId(), name, mark: '' };
-    return { model: putValidType(model, type), created: [type.id] };
+    const walls = Object.values(model.elements).filter(
+      (w) => p.wallIds?.includes(w.id) && w.typeId === src.id,
+    );
+    if (walls.length !== new Set(p.wallIds).size)
+      fail('invalid-params', `Některá stěna není typu „${src.name}“`);
+    const moved = walls.map((w) => ({ ...w, typeId: type.id }));
+    return { model: putElements(putValidType(model, type), moved), created: [type.id] };
   },
 });
 

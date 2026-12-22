@@ -3,7 +3,13 @@
 import type { IdGenerator } from '../../ids/index.ts';
 import { libraryMaterial, MATERIAL_LIBRARY_ID } from '../../material/library.ts';
 import type { Model } from '../../model/types.ts';
-import { libraryWallTypeByKey, WALL_TYPE_LIBRARY, wallTypeFromLibrary } from '../../wall-type/library.ts';
+import {
+  libraryWallTypeByKey,
+  WALL_TYPE_LIBRARY,
+  wallTypeFromLibrary,
+  type LibraryWallType,
+} from '../../wall-type/library.ts';
+import type { WallType } from '../../wall-type/types.ts';
 import { putMaterial } from '../material/shared.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -28,6 +34,22 @@ export function ensureMaterial(model: Model, key: string, newId: IdGenerator): {
   return { model: putMaterial(model, material), id };
 }
 
+/** Typ podle vzoru knihovny a model s doplněnými materiály (typ v něm ještě není). */
+export function loadLibraryType(
+  model: Model,
+  item: LibraryWallType,
+  newId: IdGenerator,
+): { model: Model; type: WallType } {
+  let m = model;
+  const ids: Record<string, string> = {};
+  for (const l of item.layers) {
+    const r = ensureMaterial(m, l.material, newId);
+    m = r.model;
+    ids[l.material] = r.id;
+  }
+  return { model: m, type: wallTypeFromLibrary(item, (k) => ids[k] ?? '', newId) };
+}
+
 export const wallTypeLoad = defineCommand<{ key: string }>({
   name: 'wallType.load',
   label: 'Načíst typ z knihovny',
@@ -48,14 +70,7 @@ export const wallTypeLoad = defineCommand<{ key: string }>({
     const item = libraryWallTypeByKey(p.key) ?? fail('not-found', `Typ ${p.key} není v knihovně`);
     if (Object.values(model.wallTypes).some((t) => t.source?.itemId === p.key))
       fail('invalid', `Typ „${item.name}“ už v projektu je`);
-    let m = model;
-    const ids: Record<string, string> = {};
-    for (const l of item.layers) {
-      const r = ensureMaterial(m, l.material, ctx.newId);
-      m = r.model;
-      ids[l.material] = r.id;
-    }
-    const type = wallTypeFromLibrary(item, (k) => ids[k] ?? '', ctx.newId);
+    const { model: m, type } = loadLibraryType(model, item, ctx.newId);
     const named = { ...type, name: freeTypeName(m, type.name) };
     return { model: putValidType(m, named), created: [named.id] };
   },
