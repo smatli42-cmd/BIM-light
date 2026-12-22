@@ -3,7 +3,8 @@
 // Druh úchytky (bar / knob / edge / push) se neukládá – odvodí se ze šablony typu pro polohu a kresbu.
 // Vlastní šablona s uložením na čelo (KOV, Rozhodl Code KOV 1–4) je druh madlo s tvarem z těles šablony.
 import type { Id } from '../ids/index.ts';
-import { typeTemplate, type TemplateHolder } from '../item/template-for.ts';
+import { isPartType } from './custom-part.ts';
+import { type TemplateHolder } from '../item/template-for.ts';
 import type { ItemType } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 
@@ -81,7 +82,7 @@ export function handleTemplateOf(t: ItemType | undefined): HandleTemplateId | nu
 
 /** Typ je vlastní úchytka čela: vlastní šablona s uložením na čelo (KOV). */
 export const isCustomHandle = (model: TemplateHolder | undefined, t: ItemType | undefined): boolean =>
-  !!model && !!t && 'custom' in t.source && !!typeTemplate(model, t).front;
+  isPartType(model, t, 'front');
 
 /** Typ jde použít jako úchytku čela (vestavěná šablona J5 nebo vlastní na čelo). */
 export const isHandleType = (model: TemplateHolder | undefined, t: ItemType | undefined): boolean =>

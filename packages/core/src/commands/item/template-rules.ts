@@ -9,9 +9,11 @@ import {
   type ItemFunction,
   type ItemMountKind,
   type TemplateSeating,
+  type TemplateTakes,
 } from '../../item-template/custom-types.ts';
 import { renameKey, useText } from '../../item-template/edit/map-formulas.ts';
 import { formulaProblem } from '../../item-template/edit/formula-problem.ts';
+import { partMountOf } from '../../item-template/furniture-part.ts';
 import { SEATING_KINDS } from '../../item/seating/types.ts';
 import { uniqueName } from '../../model/unique-name.ts';
 import { S } from '../schema.ts';
@@ -86,6 +88,17 @@ const TEMPLATE_SEATING_SCHEMA = S.object(
   ['kinds'],
 );
 
+/** Míry, které díl nábytku převezme (jazyk: itemTemplate.language › furnitureParts). */
+const TAKES_SCHEMA = S.object(
+  {
+    width: { type: 'string', description: 'míra = šířka stolu' },
+    depth: { type: 'string', description: 'míra = hloubka stolu nebo police' },
+    height: { type: 'string', description: 'míra = výška pod desku stolu' },
+    count: { type: 'integer', enum: [1, 2], description: 'doporučený počet podnoží' },
+  },
+  [],
+);
+
 export const itemTemplateSetInfo = defineCommand<{
   id: Id;
   markPrefix?: string;
@@ -93,13 +106,17 @@ export const itemTemplateSetInfo = defineCommand<{
   mounts?: ItemMountKind[];
   description?: string;
   seating?: TemplateSeating | null;
+  takes?: TemplateTakes | null;
 }>({
   name: 'itemTemplate.setInfo',
   label: 'Údaje šablony předmětu',
   description:
     'Změní údaje vlastní šablony: markPrefix (předpona značky typu, ST → ST1), function (funkce předmětu), mounts ' +
     '(kam se dá uložit, první je výchozí), seating (osazení do desky: { kinds, above, maxAbove, rim }, null = bez; ' +
-    'jen s mounts faceTop) a description. Název mění itemTemplate.rename.',
+    'jen s mounts faceTop) a description. K čemu předmět slouží: mounts ["front"] = úchytka čela, ["tableBase"] = ' +
+    'podnož stolu, ["shelfSupport"] = podpěra police (funkce se sama nastaví na kování, návratem na jiné uložení na ' +
+    'nábytek); takes { width, depth, height = klíč míry, count 1 | 2 } = co díl převezme od stolu nebo police, ' +
+    'null = podle názvů měr. Název mění itemTemplate.rename.',
   group: GROUP,
   params: S.object(
     {
@@ -109,14 +126,24 @@ export const itemTemplateSetInfo = defineCommand<{
       mounts: { type: 'array', items: S.enumOf(ITEM_MOUNT_KINDS, 'uložení'), minItems: 1 },
       description: { type: 'string', description: 'popis šablony' },
       seating: { oneOf: [TEMPLATE_SEATING_SCHEMA, { type: 'null' }], description: 'osazení do desky' },
+      takes: { oneOf: [TAKES_SCHEMA, { type: 'null' }], description: 'převzaté míry dílu nábytku' },
     },
     ['id'],
   ),
-  run: (model, { id, seating, ...patch }) =>
+  run: (model, { id, seating, takes, ...patch }) =>
     editTemplate(model, id, (t) => {
-      const { seating: old, ...rest } = { ...t, ...patch };
-      const next = seating === undefined ? old : seating;
-      return next ? { ...rest, seating: next } : rest;
+      const { seating: old, takes: had, ...rest } = { ...t, ...patch };
+      const [was, now] = [partMountOf(t), partMountOf(rest)];
+      const seat = seating === undefined ? old : seating;
+      const take = takes === undefined ? (was === now ? had : undefined) : takes;
+      // Díl nábytku je vždy kování; předmět, který jím přestal být, je zase nábytek.
+      const fn = was === now ? {} : { function: now ? ('hardware' as const) : ('furniture' as const) };
+      return {
+        ...rest,
+        ...(!patch.function && fn),
+        ...(seat && !now && { seating: seat }),
+        ...(take && { takes: take }),
+      };
     }),
 });
 

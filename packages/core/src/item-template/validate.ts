@@ -12,6 +12,7 @@ import {
   type CustomTemplateDef,
   type PartDef,
 } from './custom-types.ts';
+import { furniturePartIssues } from './furniture-part.ts';
 import { neededSizes } from './parts.ts';
 import { isFormula, shapeIssues } from './validate-shape.ts';
 import { seatingIssues } from './seating.ts';
@@ -58,28 +59,6 @@ function voidIssues(p: PartDef, path: string, parts: readonly PartDef[]): Formul
   );
 }
 
-/** Úchytka čela (KOV, Rozhodl Code KOV 2): jediné uložení `front` a funkce kování. */
-function frontIssues(d: CustomTemplateDef, mounts: readonly string[]): FormulaIssue[] {
-  if (!mounts.includes('front')) return [];
-  const out: FormulaIssue[] = [];
-  if (mounts.length > 1)
-    out.push({ path: 'mounts', message: 'úchytka čela má jen uložení „front“ – ostatní uložení odeber' });
-  if (d.function !== 'hardware')
-    out.push({ path: 'function', message: 'úchytka čela (uložení „front“) má funkci „hardware“ (kování)' });
-  // Úchytku čela kreslí skříň z konvexních těles (cabinet/handle-custom.ts), síť neumí.
-  (d.parts ?? []).forEach((p, i) => {
-    if (p.role === VOID_ROLE)
-      out.push({ path: `parts[${i}].role`, message: 'úchytka čela zatím odečítání dílů neumí' });
-    if (MESH_SHAPE_KINDS.includes(p.shape?.kind))
-      out.push({
-        path: `parts[${i}].shape.kind`,
-        message:
-          'úchytka čela zatím rotaci a trubku neumí (ani přechod) – použij válec nebo profil po dráze (pathProfile)',
-      });
-  });
-  return out;
-}
-
 function headIssues(d: CustomTemplateDef): FormulaIssue[] {
   const out: FormulaIssue[] = [];
   if (!d.name?.trim()) out.push({ path: 'name', message: 'šablona potřebuje název' });
@@ -94,7 +73,7 @@ function headIssues(d: CustomTemplateDef): FormulaIssue[] {
       out.push({ path: `mounts[${i}]`, message: `neznámé uložení „${m}“ (${ITEM_MOUNT_KINDS.join(', ')})` });
   });
   if (new Set(mounts).size !== mounts.length) out.push({ path: 'mounts', message: 'uložení se opakuje' });
-  out.push(...frontIssues(d, mounts), ...seatingIssues(d));
+  out.push(...furniturePartIssues(d), ...seatingIssues(d));
   return out;
 }
 

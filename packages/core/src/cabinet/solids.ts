@@ -10,12 +10,14 @@ import { profilePartSolids } from './profile-part-solids.ts';
 import { pathPartSolids } from './path-parts-solids.ts';
 import { isFront } from './roles.ts';
 import type { Model } from '../model/types.ts';
+import { solidKernelVersion, type MeshPlacement, type TriMesh } from '../mesh/index.ts';
 import type { StairSolid } from '../stair/solids.ts';
 import type { RoofFace } from '../wall-roof/underside.ts';
 import { clipBoxByRoof } from './clip.ts';
 import { coverPieces, type CoverPiece } from './cover.ts';
 import { cabinetHandles } from './handles.ts';
 import { customHandleSolids } from './handle-custom.ts';
+import { customPartSolids } from './custom-parts.ts';
 import { cabinetRails } from './rails.ts';
 import { slidingTracks } from './sliding-tracks.ts';
 import { boardPlanRing } from './draw-shaped.ts';
@@ -37,6 +39,10 @@ export interface CabinetSolid extends StairSolid {
   readonly boardId: string;
   /** Dílec je seříznutý šikminou. */
   readonly clipped: boolean;
+  /** Těleso ze sítě: síť v soustavě kusu (sdílená stejnými kusy) a její umístění; `faces` = trojúhelníky. */
+  readonly mesh?: { readonly local: TriMesh; readonly place: MeshPlacement };
+  /** Těleso vlastního dílu z 3D šablony (podnož, podpěra police); klíč `<díl>:<těleso>#<kus>`. */
+  readonly part?: true;
 }
 
 /** Tělesa jednoho dílce pod plochami `roof` (šikmina). Celý nad šikminou = []. */
@@ -129,10 +135,16 @@ function computeCut(model: Model, c: Cabinet, roof?: readonly RoofFace[]): Cabin
 
 /** Tělesa všech dílců skříně (dílec s nulovým rozměrem nebo celý nad šikminou vynechá) a zaklopení. */
 /** Tělesa skříní podle verze modelu (řez, pohled, seznam dílců a 3D je čtou opakovaně). */
-const solidCache = new WeakMap<Model, Map<string, CabinetSolid[]>>();
+let solidCache = new WeakMap<Model, Map<string, CabinetSolid[]>>();
+/** Knihovna odečítání, se kterou jsou tělesa spočítaná (vlastní díl s odečteným tvarem). */
+let cachedWith = solidKernelVersion();
 
 export function cabinetSolids(model: Model, c: Cabinet, cut?: CabinetCut): CabinetSolid[] {
   if (cut || model.cabinets?.[c.id] !== c) return computeSolids(model, c, cut ?? cabinetCut(model, c));
+  if (cachedWith !== solidKernelVersion()) {
+    solidCache = new WeakMap();
+    cachedWith = solidKernelVersion();
+  }
   let byId = solidCache.get(model);
   if (!byId) solidCache.set(model, (byId = new Map()));
   const hit = byId.get(c.id);
@@ -161,6 +173,7 @@ function computeSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[
     ...legSolids(model, c),
     ...profilePartSolids(model, c),
     ...pathPartSolids(model, c),
+    ...customPartSolids(model, c),
   ];
 }
 
@@ -172,7 +185,7 @@ function handleSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[]
   const f = cabinetFrame(model, c);
   const handles = cabinetHandles(c, model);
   const items = [
-    ...handles.filter((h) => !h.pieces).map((h) => ({ id: `handle:${h.frontId}`, box: h.box })),
+    ...handles.filter((h) => !h.custom).map((h) => ({ id: `handle:${h.frontId}`, box: h.box })),
     ...cabinetRails(c).map((r) => ({ id: r.id, box: r.box })),
     ...slidingTracks(c).map((r) => ({ id: r.id, box: r.box })),
     // Kování na dílcích (E4b): každý kvádr položky zvlášť, klíč `fit:<id>:<položka>` (výběr v editoru).
@@ -183,7 +196,7 @@ function handleSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[]
       })),
     ),
   ];
-  const custom = handles.flatMap((h) => (h.pieces ? customHandleSolids(model, f, h) : []));
+  const custom = handles.flatMap((h) => customHandleSolids(model, f, h));
   return custom.concat(
     items.flatMap((h) => {
       if (!h.box) return [];

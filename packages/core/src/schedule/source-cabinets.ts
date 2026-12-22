@@ -72,7 +72,8 @@ function rows(m: Model, c: Cabinet): ScheduleRow[] {
     ...common(m, c),
     group: FITTINGS,
     name: x.name,
-    legend: x.name,
+    ...(x.material && { material: x.material }),
+    legend: x.material ? `${x.name}, ${x.material}` : x.name,
     count: x.count,
   }));
   return [...boards, ...fittings];

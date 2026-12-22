@@ -2,7 +2,8 @@
 // základ 15), role materiálů, IFC a funkce „parametry → tvar“. Pomocné tvary značek v mm skutečné velikosti.
 import type { ApplianceSpec } from '../../appliance/types.ts';
 import type { ItemFunction } from '../functions.ts';
-import type { ItemMountKind } from '../../item-template/custom-types.ts';
+import type { ItemMountKind, TemplateTakes } from '../../item-template/custom-types.ts';
+import type { PartMount, TakeSide } from '../../item-template/furniture-part.ts';
 import type { SeatingKind, SeatingSpec } from '../seating/types.ts';
 import type {
   ItemBox,
@@ -24,6 +25,14 @@ export interface ParamSpec {
   /** Volba: přípustné hodnoty. */
   readonly options?: readonly string[];
   readonly unit?: 'mm' | 'ks' | '°' | 'ano/ne';
+}
+
+/** Vlastní šablona jako díl nábytku (STAV-tvary-3d D): k čemu slouží a jak se přizpůsobí. */
+export interface FurniturePartSpec {
+  readonly mount: PartMount;
+  readonly takes: TemplateTakes;
+  /** Míry dílu pro daný prostor (převzaté podle nábytku, ostatní beze změny). */
+  fit(p: ItemParams, want: Partial<Record<TakeSide, number>>): ItemParams;
 }
 
 export interface ItemTemplate {
@@ -49,6 +58,8 @@ export interface ItemTemplate {
   readonly under?: boolean;
   /** Úchytka čela (J5): kus se nevkládá, drží ho pravidlo pole čel skříně (cabinet.setSpace › handle). */
   readonly front?: boolean;
+  /** Vlastní díl nábytku (úchytka, podnož, podpěra): kus se nevkládá, typ vybírá nábytek. */
+  readonly part?: FurniturePartSpec;
   /** Výchozí výška spodku nového kusu nad podlahou (digestoř); chybí = 0. */
   readonly elevation?: number;
   /** Povolená uložení kusu, první výchozí (J6); chybí = vestavěná šablona, uložení jako dosud. */

@@ -1,0 +1,35 @@
+// Vlastní díly nábytku v IFC (docs/STAV-tvary-3d.md D 6): podnož i podpěra jsou součást nábytku, ne samostatný
+// předmět; materiál dílu má vlastní barvu a soubor je bez chyb.
+import { beforeAll, describe, expect, it } from 'vitest';
+import * as WebIFC from 'web-ifc';
+import { buildSample, findSample, sequentialIds } from '@bim-light/core';
+import { exportIfcReport } from './export.ts';
+import { cabinetPiece } from './furniture-pieces.ts';
+import { ifcReader, stepProblems } from './testing.ts';
+
+const P = 'STAV-tvary-3d / D 6';
+let read: Awaited<ReturnType<typeof ifcReader>>;
+beforeAll(async () => {
+  read = await ifcReader();
+});
+
+describe(`${P}: export IFC`, () => {
+  it(`${P}: stoly a police s vlastními díly = jeden IfcFurniture na kus, tvar obsahuje podnož`, () => {
+    const m = buildSample(findSample('vlastni-dily')!, sequentialIds());
+    const r = exportIfcReport(m);
+    expect(stepProblems(r.text)).toEqual([]);
+    expect(r.skipped).toEqual([]);
+    const f = read(r.text);
+    const written = [...f.byGlobalId(WebIFC.IFCFURNITURE)].map(([id]) => id);
+    f.close();
+    expect(new Set(written)).toEqual(new Set(Object.keys(m.cabinets)));
+    const table = Object.values(m.cabinets).find((c) => c.mark === 'J3')!;
+    const piece = cabinetPiece(m, table, new Map(), new Map());
+    if (typeof piece === 'string') throw new Error(piece);
+    // Deska a kovová podnož mají každá svůj vzhled; trubky jsou uzavřené sítě.
+    expect(piece.piece.groups.length).toBeGreaterThanOrEqual(2);
+    const meshes = piece.piece.groups.flatMap((g) => g.parts).filter((x) => 'triangles' in x);
+    expect(meshes.length).toBeGreaterThanOrEqual(4);
+    expect(meshes.every((x) => 'closed' in x && x.closed)).toBe(true);
+  });
+});

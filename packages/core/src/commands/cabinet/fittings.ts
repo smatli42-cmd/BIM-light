@@ -10,11 +10,13 @@ import {
 import { SHELF_MATERIALS, type ShelfSpanRule } from '../../cabinet/spans.ts';
 import type { Board } from '../../cabinet/types.ts';
 import type { Id } from '../../ids/index.ts';
+import type { Model } from '../../model/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
-import { defineCommand, fail } from '../types.ts';
+import { defineCommand, fail, type CommandContext } from '../types.ts';
+import { partSchema, partTypeFor, type PartParam } from './part-type.ts';
 import { cabinetOf, GROUP, putCabinet } from './shared.ts';
 
-type Fields = Partial<Omit<CabinetFitting, 'id' | 'kind'>>;
+type Fields = Partial<Omit<CabinetFitting, 'id' | 'kind' | 'typeId'>> & { part?: PartParam | null };
 
 const orNull = (x: JsonSchema): JsonSchema => ({ oneOf: [x, { type: 'null' }] });
 const FIELDS: Record<string, JsonSchema> = {
@@ -26,6 +28,12 @@ const FIELDS: Record<string, JsonSchema> = {
         minimum: 1,
         maximum: 50,
       },
+    ),
+  ),
+  part: orNull(
+    partSchema(
+      'konzole: vlastní podpěra ze šablony s uložením shelfSupport { typeId } nebo { template, params }; ' +
+        'null = konzole L. Převezme hloubku police, počet a rozteč má jako konzole',
     ),
   ),
   x: orNull(
@@ -43,9 +51,22 @@ const FIELDS: Record<string, JsonSchema> = {
 };
 const KEYS = ['count', 'x', 'z', 'spacing', 'length', 'height'] as const;
 
+/** Typ podpěry ze vstupu (null = konzole L, bez pole = dosavadní); model s případným novým typem. */
+function withPart(model: Model, ctx: CommandContext, f: CabinetFitting, part: PartParam | null | undefined) {
+  const { typeId: _old, ...plain } = f;
+  if (part === undefined) return { model, fitting: f };
+  if (part === null) return { model, fitting: plain };
+  if (f.kind !== 'bracket') fail('invalid-params', 'part: vlastní tvar má jen konzole police (kind bracket)');
+  const got = partTypeFor(model, ctx, 'shelfSupport', part, 'part');
+  return { model: got.model, fitting: { ...plain, typeId: got.typeId } };
+}
+
 /** Kování s novými hodnotami: null pole odebere (výchozí), čísla zaokrouhlí na mm. */
 function merged(f: CabinetFitting, p: Fields & Record<string, unknown>): CabinetFitting {
-  const out: Record<string, unknown> = { id: f.id, kind: f.kind, host: p.host ?? f.host };
+  const out: Record<string, unknown> = {
+    ...{ id: f.id, kind: f.kind, host: p.host ?? f.host },
+    ...(f.typeId && { typeId: f.typeId }),
+  };
   for (const k of KEYS) {
     const v = p[k] === undefined ? f[k] : p[k];
     if (typeof v === 'number') out[k] = Math.round(v);
@@ -80,7 +101,7 @@ export const cabinetAddFitting = defineCommand<Fields & { cabinetId: Id; kind: F
     'spacing, x, z), hangerRail = věšáková lišta (length, x, z), mirrorClip = úchyty zrcadla (host = ' +
     'zrcadlo, count 2 / 4 / 6), caster = kolečka (pojízdný kontejner) a foot = nožky pod dno (host = dno, ' +
     'count 4 v rozích / 6, height výška). Kování se kreslí jako malá tělesa a v legendě je řádek kování; vrací id ' +
-    'kování v cabinet.parts › fittings.',
+    'kování v cabinet.parts › fittings. part = konzole vlastního tvaru z 3D předmětu (cabinet.partTemplates).',
   group: GROUP,
   examples: [
     { cabinetId: '<id skříně>', kind: 'hook', host: 'd1', count: 4, spacing: 150, z: 1300 },
@@ -92,11 +113,12 @@ export const cabinetAddFitting = defineCommand<Fields & { cabinetId: Id; kind: F
     'kind',
     'host',
   ]),
-  run(model, { cabinetId, kind, ...p }) {
+  run(model, { cabinetId, kind, part, ...p }, ctx) {
     const c = cabinetOf(model, cabinetId);
     checkHost(c, kind, p.host);
     const f = merged({ id: nextFittingId(c.fittings), kind, host: p.host }, p);
-    return { model: putCabinet(model, { ...c, fittings: [...(c.fittings ?? []), f] }) };
+    const got = withPart(model, ctx, f, part);
+    return { model: putCabinet(got.model, { ...c, fittings: [...(c.fittings ?? []), got.fitting] }) };
   },
 });
 
@@ -105,19 +127,21 @@ export const cabinetUpdateFitting = defineCommand<Fields & { cabinetId: Id; fitt
   label: 'Upravit kování',
   description:
     'Změní kování fittingId skříně cabinetId: hostitelský dílec, počet, polohu x / z, rozteč háčků nebo ' +
-    'délku lišty; null = výchozí hodnota (konzole podle rozpětí, háček na střed dílce).',
+    'délku lišty; null = výchozí hodnota (konzole podle rozpětí, háček na střed dílce). part = tvar konzole ' +
+    'z vlastní šablony podpěry police (cabinet.partTemplates), null = zpět konzole L.',
   group: GROUP,
   params: S.object(
     { cabinetId: S.id, fittingId: { type: 'string', description: 'id kování (k1…)' }, ...FIELDS },
     ['cabinetId', 'fittingId'],
   ),
-  run(model, { cabinetId, fittingId, ...p }) {
+  run(model, { cabinetId, fittingId, part, ...p }, ctx) {
     const c = cabinetOf(model, cabinetId);
     const f =
       c.fittings?.find((x) => x.id === fittingId) ?? fail('not-found', `Kování ${fittingId} ve skříni není`);
     checkHost(c, f.kind, p.host);
-    const fittings = (c.fittings ?? []).map((x) => (x.id === fittingId ? merged(f, p) : x));
-    return { model: putCabinet(model, { ...c, fittings }) };
+    const got = withPart(model, ctx, merged(f, p), part);
+    const fittings = (c.fittings ?? []).map((x) => (x.id === fittingId ? got.fitting : x));
+    return { model: putCabinet(got.model, { ...c, fittings }) };
   },
 });
 

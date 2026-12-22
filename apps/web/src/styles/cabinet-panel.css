@@ -303,7 +303,7 @@
 .cp-ts {
   max-width: 100%;
   font-size: var(--fs-xs);
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 .cp-tn {

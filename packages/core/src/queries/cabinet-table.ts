@@ -31,7 +31,7 @@ export const cabinetTableQuery = defineQuery<{ cabinetId?: string }, unknown>({
           name: c.name,
           table: c.table,
           baseName: c.table ? TABLE_BASE_NAMES[c.table.base] : '',
-          profile: (c.table && m.profiles[c.table.profileId]?.name) ?? null,
+          profile: (c.table && m.profiles[c.table.profileId ?? '']?.name) ?? null,
           top: top && {
             boardId: top.id,
             thickness: top.thickness,

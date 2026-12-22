@@ -4,6 +4,7 @@
 import type { ItemBox, ItemCut, ItemParams, ItemShape } from '../item/types.ts';
 import type { ItemTemplate, ParamSpec } from '../item/templates/spec.ts';
 import type { CustomTemplate } from './custom-types.ts';
+import { fitTakes, partMountOf, takesOf, type TakeSide } from './furniture-part.ts';
 import { seatingSpec } from './seating.ts';
 import { evaluateTemplate, evaluationProblem, type TemplateEvaluation } from './evaluate-template.ts';
 import type { ParamDef } from './measures.ts';
@@ -85,6 +86,18 @@ let CACHE = new WeakMap<CustomTemplate, WeakMap<TemplateProfiles, ItemTemplate>>
 let cachedWith = solidKernelVersion();
 const NO_PROFILES: TemplateProfiles = {};
 
+/** Díl nábytku: k čemu slouží a jak převezme rozměry (STAV-tvary-3d D). */
+function partFields(t: CustomTemplate): Pick<ItemTemplate, 'front' | 'part'> {
+  const mount = partMountOf(t);
+  if (!mount) return {};
+  const part = {
+    mount,
+    takes: takesOf(t),
+    fit: (p: ItemParams, want: Partial<Record<TakeSide, number>>) => fitTakes(t, p, want),
+  };
+  return { ...(mount === 'front' && { front: true }), part };
+}
+
 /** Vlastní šablona jako `ItemTemplate` (jedna instance na objekt šablony a profilů projektu). */
 export function customItemTemplate(
   t: CustomTemplate,
@@ -119,7 +132,7 @@ export function customItemTemplate(
     roles: t.roles,
     mounts,
     under: mounts.includes('faceBottom') && !mounts.includes('faceTop'),
-    ...(mounts.includes('front') && { front: true }),
+    ...partFields(t),
     ...(seating && { seating }),
     custom: true,
     normalize: (p) => normalize(t, p),

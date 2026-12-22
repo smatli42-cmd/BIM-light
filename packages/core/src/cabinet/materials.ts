@@ -1,9 +1,14 @@
-// Materiál dílce: vlastní materiál dílce, jinak materiál jeho role ve skříni.
+// Materiály skříně: dílce mají vlastní materiál, jinak materiál své role.
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { frontStyleMaterialIds } from './front-style.ts';
 import type { Board, Cabinet } from './types.ts';
 
+/** Typy vlastních dílů skříně: podnož stolu a podpěry polic (úchytky mají pravidla čel). */
+export const partTypeIds = (c: Pick<Cabinet, 'table' | 'fittings'>): Id[] =>
+  [c.table?.baseTypeId, ...(c.fittings ?? []).map((f) => f.typeId)].filter((x): x is Id => !!x);
+
+/** Materiál dílce. */
 export const boardMaterialId = (c: Cabinet, b: Board): Id | null =>
   b.materialId !== undefined ? b.materialId : (c.roles[b.role]?.materialId ?? null);
 
@@ -18,6 +23,7 @@ export const cabinetMaterialIds = (c: Cabinet, model?: Model): Id[] => [
       ...frontStyleMaterialIds(model, c),
       ...(c.bentBoards ?? []).flatMap((b) => [b.materialId, b.bend.materialId]),
       ...(c.slatClads ?? []).flatMap((s) => [s.materialId, s.backing?.materialId]),
+      ...partTypeIds(c).flatMap((id) => Object.values(model?.itemTypes[id]?.materials ?? {})),
     ].filter((x): x is Id => !!x),
   ),
 ];

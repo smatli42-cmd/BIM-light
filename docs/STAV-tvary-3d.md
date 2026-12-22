@@ -174,7 +174,56 @@ odečítaný díl má. Umyvadlo se čtyřmi otvory se spočítá za 26 ms (bez o
 Přepočet vany v jednom kuse se skořepinou a dvěma otvory trvá asi 150 ms (bez skořepiny a otvorů 30 ms), stejné míry se
 berou z paměti.
 
+## D – vlastní díly nábytku (testy `cabinet/custom-part*.test.ts`, `ai/scenario-vlastni-dily.test.ts`, `samples/vlastni-dily-sample.test.ts`)
+
+Pokyn uživatele 2026-12-22: vlastní kovová podnož stolu, madlo i tvarovaná podpěra police se vytvoří ve 3D a pak
+použijí v editoru nábytku. Náhled `nahledy/vlastni-dily` (mění formát dat).
+
+**Jak to dělá praxe**
+
+- *Archicad* (Custom Components): tvar se uloží s druhem komponenty (noha, knobka), objekt ji nabídne v seznamu vedle
+  svých vlastních a natáhne do rámečku; které směry se natahují, určuje komponenta. *Revit*: vnořená rodina vybraná
+  parametrem „Family Type“, rozměry přes přiřazené parametry, sdílená rodina se vykáže zvlášť.
+- *Podnože* (rám X, U, lichoběžník z jeklu): vybírá se podle velikosti desky; parametr je šířka, hloubka a výška, pevný
+  profil a detail spojů. Dlouhý stůl má dvě stejné na koncích, prodávají se po kusech nebo v páru.
+- *Konzole*: parametr je vyložení podle hloubky police, pevná je výška stojiny, šířka a tloušťka plechu; rozteč
+  určuje únosnost (asi 800–1200 mm).
+
+**Akceptační list**
+
+1. V editoru šablon má předmět „K čemu slouží“: samostatný předmět, úchytka čela, podnož stolu, podpěra police.
+2. Stůl 1600 × 800 × 750 s vlastní podnoží: podnož je uprostřed pod deskou, široká a hluboká podle desky bez odsazení,
+   vysoká 725; po změně stolu na 1800 × 900 se přizpůsobí. Míra, kterou šablona nepřebírá, se nezmění.
+3. Dvě podnože u stolu 2400: stejné, zrcadlené, vnější hrany 50 mm od konců desky.
+4. Pevná výška podnože srovná výšku stolu (deska neleží ve vzduchu) a příkaz to oznámí; podnož větší než deska = chyba.
+5. Podpěra police: hloubka police − 20, horní líc na spodku police, záda na stěně nebo zádech skříně; počet a rozteč
+   jako konzole L, počet jde změnit. Úchytka se nezměnila.
+6. Půdorys, pohled, řez, 3D i výkres atypu kreslí skutečný tvar (i trubku a rotaci); výpis má řádek kování s počtem,
+   názvem a materiálem; kolize hlásí náraz do dílce, IFC má díl v nábytku.
+7. Změna šablony změní všechna použití; smazání použité šablony se odmítne se seznamem míst; schránka, Moje atypy
+   i jiný projekt díl přenesou.
+8. Příkazy `cabinet.createTable / setTable › basePart`, `cabinet.addFitting / updateFitting › part`; dotaz
+   `cabinet.partTemplates`; krok scénáře; ukázka `vlastni-dily`; nápověda.
+
 ## Rozhodl Code
+
+- **K čemu předmět slouží (D)** je uložení šablony (`mounts`): `front`, `tableBase`, `shelfSupport`. Díl nábytku má jen toto
+  jedno uložení a funkci kování; volně se nevkládá. Osy podnože a podpěry jsou osy předmětu: šířka podél stolu nebo
+  police, hloubka od zad dopředu. Rám na konec stolu se tedy kreslí úzký v šířce.
+- **Převzaté rozměry (D)** jsou v šabloně (`takes`: míra pro šířku, hloubku, výšku). Bez zápisu se poznají podle
+  názvu míry; prázdný zápis = vše pevné. Hodnota se drží rozsahu a kroku míry. Podpěra přebírá jen hloubku.
+- **Podnož (D):** odsazení stejné jako u noh (50 mm), kulatý stůl má podnož ve vepsaném čtverci. Dvě podnože šířku
+  nepřebírají a druhá je zrcadlená; kulatý stůl má jednu.
+- **Materiál dílu (D)** se bere z typu; nový typ podnože a podpěry dostane u rolí bez materiálu kov podnože z knihovny.
+- **Smazání šablony dílu (D):** použitou program nesmaže a vypíše místa; nepoužité typy dílu smaže s ní.
+- **Vzory knihovny (D):** rám X, rám lichoběžník a ohýbaná konzole se nabízejí vždy; šablona se do projektu založí až
+  výběrem, ve stejném kroku Zpět.
+- **Půdorys v podrobnosti Projekt (D)** kreslí ze stolu a skříně jen obrys, stejně jako u vestavěných noh; díl pod deskou je
+  čárkovaně v podrobnosti Studie a na výkrese atypu. Co přes obrys vyčnívá, je vidět vždy.
+- **Editor nábytku (D)** kreslí nábytek s vlastním dílem jádrem, jako u profilů a ohýbaných desek – zjednodušený obrázek
+  libovolný tvar neumí.
+- **Kolize dílu (D)** se počítají z průřezů po 25 mm výšky; dosednutí na desku, polici a stěnu kolize není.
+- **Stejný typ (D):** výběr šablony se stejnými mírami použije hotový typ, jako u úchytek.
 
 - **Členění nábytku v IFC (T6):** skříň je jeden prvek a dílce jsou jeho tělesa (tak ji exportuje Revit jako rodinu
   i Archicad jako objekt) – dílec není samostatný prvek, nářezový plán do IFC nepatří. Sestava je celek

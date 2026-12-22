@@ -12,7 +12,6 @@ import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { unionAll, type PlanePolygon } from '../covering/polygon.ts';
-import { convexCut, convexProjection } from '../section/convex-solids.ts';
 import type { CutPiece } from '../section/cut.ts';
 import { toFrame, type SectionFrame } from '../section/frame.ts';
 import type { Projected } from '../section/projection.ts';
@@ -24,6 +23,7 @@ import { allCabinets, cabinetFacts } from './draw-view.ts';
 import { boardBox, cabinetFrame, toPlan } from './frame.ts';
 import { nearHull, sheetHull, zRangeAt } from './sheet-hull.ts';
 import { isClipId, isLegId } from './leg-solids.ts';
+import { partBodyKey, solidsCut, solidsProjection } from './custom-part-section.ts';
 import { cabinetLegs } from './leg-clear.ts';
 import { cabinetSolids, type CabinetSolid } from './solids.ts';
 import { glassMarks } from './glass-marks.ts';
@@ -67,7 +67,7 @@ function perBoard(model: Model, c: Cabinet, g?: ElementGraphics): CabinetSolid[]
     if (g && isClipId(x.boardId) && !g.item('cabinet.viewClips')) continue;
     // Profilový dílec (A3b), ohýbaná deska a lamely (A3d): tětivy jednoho kusu jedním obrysem.
     const grouped = isProfilePartId(x.boardId) || isPathPartId(x.boardId);
-    const k = holed.has(x.boardId) || grouped ? x.boardId : x.key;
+    const k = holed.has(x.boardId) || grouped ? x.boardId : x.part ? partBodyKey(x.key) : x.key;
     by.set(k, [...(by.get(k) ?? []), x]);
   }
   return [...by.values()];
@@ -81,7 +81,7 @@ export function cabinetSectionCut(
   s: Section,
   g?: ElementGraphics,
 ): CutPiece[] {
-  return perBoard(model, c, g).flatMap((g) => convexCut(c.id, g[0]?.materialId ?? '', g, f, s.range));
+  return perBoard(model, c, g).flatMap((g) => solidsCut(c.id, g, f, s.range));
 }
 
 /** Pohledové plochy dílců; kusy jednoho dílce (otvor, výřez) sjednocené do jedné plochy s dírou. */
@@ -92,13 +92,7 @@ export function cabinetSectionProjection(
   s: Section,
   g?: ElementGraphics,
 ): Projected[] {
-  return perBoard(model, c, g).flatMap((g) => {
-    const ps = convexProjection(c.id, g, f, s.range);
-    const [first, ...rest] = ps;
-    if (!first || !rest.length || f.parts.length > 1) return ps;
-    const shapes = rest.reduce((a, p) => unionAll(a, p.shapes), first.shapes);
-    return [{ ...first, depth: Math.min(...ps.map((p) => p.depth)), shapes }];
-  });
+  return perBoard(model, c, g).flatMap((g) => solidsProjection(c.id, g, f, s.range));
 }
 
 /** Bod v souřadnicích výkresu: u a hloubka za rovinou svého úseku (zalomený řez má úseky v různé hloubce). */
@@ -214,6 +208,7 @@ function hiddenBoards(
   f: SectionFrame,
   stroke: Stroke | undefined,
   legs: Stroke | undefined,
+  range: Section['range'],
 ): Primitive[] {
   const u = (p: Vec3) => at(f, p).u;
   const groups = perBoard(model, c)
@@ -231,12 +226,21 @@ function hiddenBoards(
     if (!pen) return [];
     // Nožka se měří osou: přední líc válce u výchozích hodnot zasahuje 8 mm do lišty (klip ji objímá).
     const near = Math.min(...g.map((s) => (isLegId(id) ? (s.r.near + s.r.far) / 2 : s.r.near)));
-    const before = all.filter((d) => !g.includes(d) && d.r.far <= near + 0.5).map((d) => d.hull);
+    // Vlastní díl z 3D šablony (rám, trubka) nic celé nezakryje – jeho obal je větší než on sám.
+    const before = all.filter((d) => !g.includes(d) && !d.x.part && d.r.far <= near + 0.5).map((d) => d.hull);
     // Dílec s otvorem (víc kusů) jen celý zakrytý a jedním obrysem s otvorem – švy kusů ne (připomínka A1).
     if (!before.length || !g.every((s) => covered(s.hull, before))) return [];
     const role = `skrytý dílec ${id}`;
     const one = (r: readonly Vec2[]): PlanePolygon[] => [{ outer: r, holes: [] }];
-    const shapes = g.slice(1).reduce((acc, s) => unionAll(acc, one(s.hull)), one(g[0]?.hull ?? []));
+    const own =
+      g[0]?.x.part &&
+      solidsProjection(
+        c.id,
+        g.map((s) => s.x),
+        f,
+        range,
+      ).flatMap((p) => p.shapes);
+    const shapes = own || g.slice(1).reduce((acc, s) => unionAll(acc, one(s.hull)), one(g[0]?.hull ?? []));
     return shapes.flatMap((p) => [p.outer, ...p.holes]).map((r) => line([...r], pen, c.id, role, true));
   });
 }
@@ -311,7 +315,7 @@ export function drawCabinetSectionMarks(model: Model, s: Section, f: SectionFram
       ...glassMarks(model, c, f, glass, at),
       ...(pins ? shelfPins(model, c, f, pins) : []),
       ...(open ? doorMarks(model, c, f, open) : []),
-      ...(hidden || legs ? hiddenBoards(model, c, f, hidden, legs) : []),
+      ...(hidden || legs ? hiddenBoards(model, c, f, hidden, legs, s.range) : []),
       ...(hidden ? hiddenAppliances(model, c, f, hidden) : []),
       ...(niche ? nicheFrames(model, c, f, niche) : []),
     ];

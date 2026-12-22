@@ -20,7 +20,8 @@ export const modelCheck = defineQuery<{ storeyId?: Id; minLength?: number }, Che
     'plochých střech jako roof.drainageCheck (drainCount, drainEdge, drainArea, slope, valley, scupper), dimText ' +
     '(kóta 2D s přepsaným textem, draftIds; vrátit = draft.setDimText text null), furnitureWall / ' +
     'furnitureClash (skříň zasahuje do stěny / překrývá jinou skříň; wallIds = [skříň, stěna nebo skříň], ' +
-    'oprava cabinet.check › fix), seatingClash (předmět osazený v desce naráží do dílce skříňky; wallIds = ' +
+    'oprava cabinet.check › fix), partClash (podnož nebo podpěra police z 3D předmětu naráží do dílce téhož kusu), ' +
+    'seatingClash (předmět osazený v desce naráží do dílce skříňky; wallIds = ' +
     '[předmět, skříň]). Každé má ' +
     'stěny, místo (mm) a text. ' +
     'Volitelně jen podlaží storeyId.',
@@ -33,7 +34,7 @@ export const modelCheck = defineQuery<{ storeyId?: Id; minLength?: number }, Che
     ...checkDimTexts(m, p.storeyId),
     ...cabinetClashes(m, { storeyId: p.storeyId }).map((x) => ({
       kind: x.kind,
-      wallIds: [x.cabinetId, x.otherId],
+      wallIds: [...new Set([x.cabinetId, x.otherId])],
       at: x.at,
       message: x.message,
     })),

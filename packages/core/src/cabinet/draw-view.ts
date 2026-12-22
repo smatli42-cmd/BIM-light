@@ -10,6 +10,7 @@ import { viewShows } from '../view/hidden.ts';
 import type { View } from '../view/types.ts';
 import { drawCabinetPlan } from './draw.ts';
 import { drawProfilePartsPlan } from './draw-shaped.ts';
+import { drawCustomPartsPlan } from './custom-part-section.ts';
 import { drawPathPartsPlan } from './path-parts-draw.ts';
 import { drawLegsPlan } from './leg-solids.ts';
 import { cabinetFrame } from './frame.ts';
@@ -49,6 +50,7 @@ export function drawCabinets(model: Model, view: View, log?: SkipLog): Primitive
           ...drawLegsPlan(model, c, f, gx),
           ...drawProfilePartsPlan(model, c, f, gx),
           ...drawPathPartsPlan(model, c, f, gx),
+          ...drawCustomPartsPlan(model, c, gx),
         ];
       }),
     );

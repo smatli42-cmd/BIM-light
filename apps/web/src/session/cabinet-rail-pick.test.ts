@@ -55,7 +55,7 @@ describe('šatní tyč – výběr a smazání', () => {
     const ring = editorBoardRects(s.model, c(), 'front').find((r) => r.boardId === rid)!.ring;
     clickUntilRail(s, id, 'front', { x: (ring[0]!.x + ring[2]!.x) / 2, y: (ring[0]!.y + ring[2]!.y) / 2 });
     // Okno editoru po každém překreslení prořeže výběr – vybraná tyč v něm musí zůstat (kontrola rozdílu).
-    prunePicks(c());
+    prunePicks(s.model, c());
     expect(pickedBoardsOf(id)).toEqual([rid]);
     remove(s, c());
     expect(cabinetRails(c())).toHaveLength(0);

@@ -20,6 +20,14 @@ export const HANDLE_GUIDE =
   'cabinet.setHandle (orient, place, side, edge) → app_capture → commit. Poznámku „větší než čelo“ ' +
   'řekni uživateli. Madlo se nevkládá přes item.place.';
 
+/** Vlastní podnož stolu a podpěra police (STAV-tvary-3d D). */
+export const PART_GUIDE =
+  'Vlastní podnož stolu nebo podpěra police z 3D předmětu: cabinet.partTemplates vypíše hotové i vzorové (rám X, ' +
+  'lichoběžníkový rám, ohýbaná konzole); novou slož podle itemTemplate.language › furnitureParts (mounts ' +
+  '["tableBase"] / ["shelfSupport"], takes = převzaté míry) → cabinet.setTable { basePart: { template }, ' +
+  'baseCount } nebo cabinet.addFitting / updateFitting { part: { template } }; náraz do dílců hlásí ' +
+  'cabinet.check (partClash).';
+
 /** Obecný přístup k registru – hlídá ho test mostu (command-tools.test.ts). */
 export const REGISTRY_GUIDE =
   'Na cokoli mimo schodiště (stěny, desky, podlaží, místnosti, okna a dveře, střechy, kóty, pohledy…) použij ' +
@@ -31,6 +39,7 @@ export const INSTRUCTIONS = [
   REGISTRY_GUIDE,
   ITEM_TEMPLATE_GUIDE,
   HANDLE_GUIDE,
+  PART_GUIDE,
   'Kde pracuješ: je-li program připojený (app_list › apps), pracuj v něm (app_use; při jedné stránce bez appId).',
   'Soubor otevírej jen na výslovný pokyn (project_open pak vrátí liveWarning; po project_save se program s týmž',
   'projektem sám načte – program › reloaded, jinak ať uživatel dá Soubor › Otevřít). Když app_list nic nenajde,',

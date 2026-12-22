@@ -23,7 +23,7 @@ function scene() {
   return { f, cab };
 }
 
-const fix = (f: ReturnType<typeof scene>['f'], x: CabinetClash) => f.run(x.fix.command, x.fix.args);
+const fix = (f: ReturnType<typeof scene>['f'], x: CabinetClash) => f.run(x.fix!.command, x.fix!.args);
 
 describe('kolize nábytku', () => {
   it(`${P}: skříň zasahuje do stěny → furnitureWall, oprava posune ven a kolize zmizí`, () => {
@@ -45,7 +45,7 @@ describe('kolize nábytku', () => {
     const b = cab(900, 0);
     const [hit] = cabinetClashes(f.model);
     expect(hit).toMatchObject({ kind: 'furnitureClash', cabinetId: b, depth: 100 });
-    expect(hit!.fix.args.position).toEqual({ x: 1000, y: 0 });
+    expect(hit!.fix!.args.position).toEqual({ x: 1000, y: 0 });
     fix(f, hit!);
     expect(cabinetClashes(f.model)).toEqual([]);
   });

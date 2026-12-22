@@ -10,6 +10,7 @@ import {
   VOID_ROLE,
 } from './custom-types.ts';
 import { COFFEE_TABLE } from './example.ts';
+import { BENT_BRACKET, X_FRAME } from './example-parts.ts';
 import { ROUND_STIRRUP } from './example-handles.ts';
 import * as L from './formula/limits.ts';
 import { AND_WORDS, FUNCTION_NAMES, NOT_WORDS, OR_WORDS, REPEAT_NAMES } from './formula/names.ts';
@@ -120,7 +121,7 @@ function formulasPart() {
 function definitionPart() {
   return {
     top:
-      'name, markPrefix (předpona označení, ST → ST1), function, mounts (první = výchozí), seating, params, ' +
+      'name, markPrefix (předpona označení, ST → ST1), function, mounts (první = výchozí), seating, takes, params, ' +
       'derived, checks, roles, parts',
     functions: ITEM_FUNCTIONS,
     mounts: ITEM_MOUNT_KINDS,
@@ -156,6 +157,26 @@ const FRONT_HANDLE = {
     'cabinet.setSpace { handle: { typeId } } (nebo cabinet.setFront) → poloha cabinet.setHandle ' +
     '(orient, place, side, edge) → commit; tvar madla změní itemTemplate.update u všech čel',
   example: ROUND_STIRRUP,
+};
+
+/** Podnož stolu a podpěra police (STAV-tvary-3d D): uložení, osy, převzaté míry a postup. */
+const FURNITURE_PARTS = {
+  mounts:
+    'mounts ["tableBase"] = podnož stolu, ["shelfSupport"] = podpěra (konzole) police; jediné uložení, function ' +
+    '"hardware"; kus se nevkládá (item.place = chyba)',
+  takes:
+    'takes { width, depth, height } = klíče měr, které díl převezme od nábytku: podnož šířku, hloubku a výšku pod ' +
+    'desku, podpěra jen depth (vyložení); vynechaná strana drží míru šablony (pevná výška podnože určí výšku ' +
+    'stolu). Bez takes se berou míry pojmenované šířka, hloubka / vyložení, výška. count 2 = na stůl patří dvě',
+  axes:
+    'x podél stolu / police, y od zad dopředu, z nahoru; vršek obálky dosedne pod desku nebo polici, zadní ' +
+    'rovina podpěry (y = 0) na stěnu nebo záda. Převzaté míry musí být skutečné rozměry obálky',
+  workflow:
+    'cabinet.partTemplates (hotové a vzorové díly) → jinak ai_batch begin → itemTemplate.create { definition } → ' +
+    'cabinet.setTable { basePart: { template }, baseCount } nebo cabinet.addFitting { kind: "bracket", host, part: ' +
+    '{ template } } → commit; tvar změní itemTemplate.update všude',
+  exampleBase: X_FRAME,
+  exampleSupport: BENT_BRACKET,
 };
 
 /** Popis jazyka pro AI – výsledek dotazu itemTemplate.language. */
@@ -196,5 +217,6 @@ export function templateLanguage() {
     ],
     example: COFFEE_TABLE,
     frontHandle: FRONT_HANDLE,
+    furnitureParts: FURNITURE_PARTS,
   };
 }

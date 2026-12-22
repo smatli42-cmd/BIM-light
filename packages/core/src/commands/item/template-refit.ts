@@ -13,7 +13,9 @@ import { SEATING_NAMES } from '../../item/seating/types.ts';
 import type { Model } from '../../model/types.ts';
 import { fail } from '../types.ts';
 import type { ItemMountKind } from '../../item-template/custom-types.ts';
-import { handleUses } from './types.ts';
+import { partUses, usesText } from '../../cabinet/part-uses.ts';
+import { partMountOf } from '../../item-template/furniture-part.ts';
+import { refitTables } from '../cabinet/part-refit.ts';
 
 /** Uložení, které kus právě má (bez `mount` = volně). */
 function storedMount(it: Item): ItemMountKind {
@@ -42,7 +44,14 @@ export function checkMountsKept(m: Model, t: CustomTemplate): void {
         'nejdřív je přesuň nebo smaž',
     );
   // Vlastní madlo (STAV-p2b KOV 5): uložení front nejde odebrat, dokud typ šablony je úchytkou skříní.
-  const fronts = allowed.includes('front') ? 0 : [...typeIds].reduce((n, id) => n + handleUses(m, id), 0);
+  const mount = partMountOf(t);
+  const lost = partUses(m, typeIds).filter((u) => u.mount !== mount);
+  const fronts = lost.filter((u) => u.mount === 'front').length;
+  if (lost.length && !fronts)
+    fail(
+      'invalid-params',
+      `definition.mounts: předmět používá ${usesText(lost)} – nejdřív tam vyber jiný díl`,
+    );
   if (fronts)
     fail(
       'invalid-params',
@@ -125,7 +134,8 @@ export function refitTemplate(before: Model, m: Model, t: CustomTemplate): { mod
     if (out.problem) notes.push(`${who}: ${out.problem} – kus drží starý tvar, oprav míry nebo šablonu`);
   }
   for (const [k, n] of dropped) notes.push(`Míra ${k} odebrána ze šablony – zmizela z ${n} ks`);
-  return { model: { ...m, itemTypes, items }, notes };
+  const tables = refitTables({ ...m, itemTypes, items }, typeIds);
+  return { model: tables.model, notes: [...notes, ...tables.notes] };
 }
 
 /** Typy, které šablonu používají (smazat ji nejde). */

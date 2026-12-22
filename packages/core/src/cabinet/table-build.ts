@@ -4,6 +4,7 @@
 import type { Model } from '../model/types.ts';
 import type { CabinetProfilePart } from './profile-part.ts';
 import { nextBoardId } from './spaces.ts';
+import { levelTable } from './custom-base.ts';
 import { isTableGen, tableShapes, type TableParams } from './table.ts';
 import type { Board, Cabinet } from './types.ts';
 
@@ -46,7 +47,9 @@ const nextPartId = (taken: readonly Keyed[]) => {
 };
 
 /** Stůl s parametry `p` a přestavěnou deskou a podnoží. */
-export function rebuildTable(model: Model, c: Cabinet, p: TableParams): Cabinet {
+export function rebuildTable(model: Model, c: Cabinet, given: TableParams): Cabinet {
+  // Vlastní podnož s pevnou výškou určí výšku stolu – deska na ní leží.
+  const p = levelTable(model, c.roles, given);
   const shapes = tableShapes(model, c.roles, p);
   const removed = new Set(c.removed ?? []);
   const boards = merge<Board>(c.boards, shapes.boards, removed, nextBoardId);

@@ -181,9 +181,19 @@ export { ITEM_FUNCTIONS, type ItemFunction } from '../item/functions.ts';
 
 /**
  * Povolená uložení kusu (navrh-jednotny-predmet 3.2); `slot` = v přihrádce skříně; `front` = úchytka čela
- * skříně (KOV): kus se nevkládá, typ vybírá pravidlo pole čel (cabinet.setSpace › handle).
+ * skříně (KOV): kus se nevkládá, typ vybírá pravidlo pole čel (cabinet.setSpace › handle); `tableBase` = podnož
+ * stolu, `shelfSupport` = podpěra police (STAV-tvary-3d D, furniture-part.ts).
  */
-export const ITEM_MOUNT_KINDS = ['free', 'faceTop', 'faceBottom', 'faceSide', 'slot', 'front'] as const;
+export const ITEM_MOUNT_KINDS = [
+  'free',
+  'faceTop',
+  'faceBottom',
+  'faceSide',
+  'slot',
+  'front',
+  'tableBase',
+  'shelfSupport',
+] as const;
 export type ItemMountKind = (typeof ITEM_MOUNT_KINDS)[number];
 
 /** Osazení do desky nábytku (item/seating): povolené volby (první výchozí) a míry zapuštění ve vzorcích. */
@@ -194,6 +204,15 @@ export interface TemplateSeating {
   readonly maxAbove?: Formula;
   /** Výška okraje, který sedí v desce; chybí = nejvyšší místo dílů (baterie by ho zvedla). */
   readonly rim?: Formula;
+}
+
+/** Míry (klíče), které díl nábytku převezme od stolu nebo police; prázdné = vše pevné (furniture-part.ts). */
+export interface TemplateTakes {
+  readonly width?: string;
+  readonly depth?: string;
+  readonly height?: string;
+  /** Podnož: doporučený počet pod jedním stolem (chybí = 1). */
+  readonly count?: 1 | 2;
 }
 
 /** Vlastní šablona předmětu (návrh 4.1). */
@@ -211,6 +230,8 @@ export interface CustomTemplate {
   readonly mounts?: readonly ItemMountKind[];
   /** Osazení do desky (jen s uložením `faceTop`); předmět s dílem `výřez` ho má mít. */
   readonly seating?: TemplateSeating;
+  /** Díl nábytku: převzaté míry; chybí = podle názvů měr. */
+  readonly takes?: TemplateTakes;
   readonly description?: string;
   readonly params: readonly ParamDef[];
   readonly derived?: readonly DerivedDef[];

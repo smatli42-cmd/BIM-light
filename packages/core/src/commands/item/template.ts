@@ -10,6 +10,8 @@ import type { Model } from '../../model/types.ts';
 import { uniqueName } from '../../model/unique-name.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { partUses, usesText } from '../../cabinet/part-uses.ts';
+import { partMountOf } from '../../item-template/furniture-part.ts';
 import { checkMountsKept, refitTemplate, typesUsing } from './template-refit.ts';
 import { GROUP } from './shared.ts';
 
@@ -18,7 +20,8 @@ export const DEFINITION_SCHEMA: JsonSchema = {
   description:
     'Definice šablony (navrh-p2b-sablony 4): name, markPrefix (předpona označení typu), function (furniture ' +
     '/ appliance / electrical / fixture / hardware / accessory), mounts (free / faceTop / faceBottom / ' +
-    'faceSide / slot; první = výchozí), seating { kinds [top | recessed | under], above, maxAbove, rim } (osazení ' +
+    'faceSide / slot; první = výchozí; díl nábytku má jen jedno: front / tableBase / shelfSupport a function ' +
+    'hardware), takes { width, depth, height = míra, kterou převezme od stolu nebo police, count 1 | 2 }, seating { kinds [top | recessed | under], above, maxAbove, rim } (osazení ' +
     'do desky nábytku; má ho mít předmět s dílem „výřez“ na faceTop), params [{ key, label, unit mm|ks|°|ano/ne, default, min, max, step, ' +
     'options }], derived [{ key, formula }], checks [{ formula, message }], roles [{ key, label }] a parts ' +
     '[{ id, name, role (klíč role, nebo „výřez“ = díl se nekreslí a vyřízne otvor v hostiteli; leží pod ' +
@@ -156,19 +159,33 @@ export const itemTemplateDuplicate = defineCommand<{ id: Id; name?: string }>({
 export const itemTemplateDelete = defineCommand<{ id: Id }>({
   name: 'itemTemplate.delete',
   label: 'Smazat šablonu předmětu',
-  description: 'Smaže vlastní šablonu; použitou typem předmětu smazat nejde (nejdřív smaž typy).',
+  description:
+    'Smaže vlastní šablonu; použitou typem předmětu smazat nejde (nejdřív smaž typy). Úchytku, podnož nebo ' +
+    'podpěru police použitou v nábytku také ne – chyba vypíše místa; nepoužité typy dílu smaže s ní.',
   group: GROUP,
   params: S.object({ id: S.id }, ['id']),
   run(model, p) {
     const t = templateOfModel(model, p.id);
     const used = typesUsing(model, p.id);
-    if (used.length)
+    const names = used.map((x) => `${x.mark} ${x.name}`).join(', ');
+    const uses = partUses(
+      model,
+      used.map((x) => x.id),
+    );
+    if (uses.length)
       fail(
         'invalid-params',
-        `Šablonu ${t.name} používají typy ${used.map((x) => `${x.mark} ${x.name}`).join(', ')} – nejdřív je smaž`,
+        `Šablonu ${t.name} používají typy ${names}: ${usesText(uses)} – nejdřív tam vyber jiný díl`,
       );
+    const placed = Object.values(model.items).some((it) => used.some((x) => x.id === it.typeId));
+    // Typ dílu nábytku založil výběr v panelu – nepoužitý zmizí se šablonou.
+    if (used.length && (placed || !partMountOf(t)))
+      fail('invalid-params', `Šablonu ${t.name} používají typy ${names} – nejdřív je smaž`);
     const { [p.id]: _gone, ...rest } = model.itemTemplates;
-    return { model: { ...model, itemTemplates: rest } };
+    const itemTypes = Object.fromEntries(
+      Object.entries(model.itemTypes).filter(([id]) => !used.some((x) => x.id === id)),
+    );
+    return { model: { ...model, itemTypes, itemTemplates: rest } };
   },
 });
 

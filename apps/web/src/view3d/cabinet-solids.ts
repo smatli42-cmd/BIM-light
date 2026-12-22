@@ -18,6 +18,7 @@ import {
   type Model,
   type Vec3,
 } from '@bim-light/core';
+import { meshPart } from './item-mesh.ts';
 import { materialOpacity, type Solid } from './solids.ts';
 
 const flat = (pts: readonly Vec3[]) => pts.flatMap((p) => [p.x, p.y, p.z]);
@@ -33,20 +34,36 @@ export function cabinetSolids3d(model: Model, c: Cabinet, open = false, perBoard
     const k = `${perBoard ? x.boardId : ''}|${x.materialId ?? ''}`;
     groups.set(k, [...(groups.get(k) ?? []), x]);
   }
-  return [...groups].map(([k, list]) => {
+  const opacity = (x: CabinetSolid) =>
+    materialOpacity(x.materialId ? model.materials[x.materialId] : undefined);
+  const hiding = all.filter((x) => x.mesh && opacity(x) >= 1);
+  return [...groups].flatMap(([k, list]) => {
     const materialId = list[0]?.materialId ?? '';
     const mat = materialId ? model.materials[materialId] : undefined;
-    return {
+    const base = {
       elementId: perBoard ? (k.split('|')[0] as string) : c.id,
       materialId: materialId || null,
       color: mat?.color ?? FURNITURE_FALLBACK_COLOR,
       opacity: materialOpacity(mat),
       slabs: [],
-      // Bez stěn mezi kusy dílce s výřezem (prosvítaly jako šikmé čáry, připomínka 2026-12-18).
-      mesh: cabinetTriangles(list).flatMap((t) => flat(t)),
-      // Hrany každého dílce zvlášť (spáry mezi deskami vidět, švy kusů dílce s výřezem ne).
-      edges: cabinetEdges(list),
     };
+    const flats = list.filter((x) => !x.mesh);
+    // Oblý vlastní díl (trubka, rotace) je síť s hladkými normálami jako u předmětů.
+    const round = meshPart(list, { hiding });
+    return [
+      ...(flats.length
+        ? [
+            {
+              ...base,
+              // Bez stěn mezi kusy dílce s výřezem (prosvítaly jako šikmé čáry, připomínka 2026-12-18).
+              mesh: cabinetTriangles(flats).flatMap((t) => flat(t)),
+              // Hrany každého dílce zvlášť (spáry mezi deskami vidět, švy kusů dílce s výřezem ne).
+              edges: cabinetEdges(flats),
+            },
+          ]
+        : []),
+      ...(round ? [{ ...base, ...round }] : []),
+    ];
   });
 }
 

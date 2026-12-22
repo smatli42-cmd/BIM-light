@@ -190,12 +190,19 @@ function cabinetRefs(r: Report, o: Owner, c: Cabinet): void {
   });
   pathPartRefs(r, o, c);
   frontStyleUses(r, o, c);
+  partRefs(r, o, c);
   // Společný díl sestavy (A5c): sestava a krajní kusy rozsahu.
   if (c.shared) {
     r.ref(o, 'shared.assemblyId', 'furnitureAssemblies', c.shared.assemblyId);
     r.ref(o, 'shared.from', 'cabinets', c.shared.from);
     r.ref(o, 'shared.to', 'cabinets', c.shared.to);
   }
+}
+
+/** Typy vlastních dílů z 3D šablon: podnož stolu a podpěry polic (i u typu skříně, `at` = `body.`). */
+export function partRefs(r: Report, o: Owner, c: Pick<Cabinet, 'table' | 'fittings'>, at = ''): void {
+  r.ref(o, `${at}table.baseTypeId`, 'itemTypes', c.table?.baseTypeId);
+  c.fittings?.forEach((f, i) => r.ref(o, `${at}fittings[${i}].typeId`, 'itemTypes', f.typeId));
 }
 
 /** Styl čela pole čel (A3c) a typ úchytky (J5) musí existovat – u skříně i u těla typu skříně. */

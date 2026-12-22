@@ -54,6 +54,14 @@ function typeFor(model: Model, p: PlaceParams, ctx: CommandContext) {
       'invalid-params',
       'Úchytka se nevkládá samostatně – nastav ji čelům skříně (cabinet.setSpace › handle)',
     );
+  const part = typeTemplate(got.model, got.type).part;
+  if (part)
+    fail(
+      'invalid-params',
+      part.mount === 'tableBase'
+        ? 'Podnož stolu se nevkládá samostatně – vyber ji stolu (cabinet.setTable › basePart)'
+        : 'Podpěra se nevkládá samostatně – dej ji polici (cabinet.addFitting › part)',
+    );
   return typeSeated(got.model, got.type, p.seating, ctx.newId, !model.itemTypes[got.type.id]);
 }
 

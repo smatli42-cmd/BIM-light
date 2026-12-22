@@ -1,6 +1,6 @@
 // Typy předmětů (návrh volného nábytku 5, základ 21): typ = šablona, výchozí parametry nových kusů, materiály
 // podle role a označení. Změna rozměru kusu typ nemění (rozhodnutí uživatele 2026-12-12 „Ano, u kusu“).
-import { handleTypeIds } from '../../cabinet/handle-type.ts';
+import { partUses, usesText } from '../../cabinet/part-uses.ts';
 import type { Id } from '../../ids/index.ts';
 import { electroTypeId } from '../../electro/library-item.ts';
 import {
@@ -16,6 +16,7 @@ import { ITEM_IFC_CLASSES, type ItemIfcClass, type ItemParams, type ItemType } f
 import type { Seating } from '../../item/seating/index.ts';
 import type { Model } from '../../model/types.ts';
 import { ensureMaterial } from '../cabinet/shared.ts';
+import { refitTables } from '../cabinet/part-refit.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import { checkSeated, seatingNotes, SEATING_SCHEMA, withSeating } from './seating.ts';
@@ -188,7 +189,10 @@ export const itemTypeUpdate = defineCommand<{
       ...(p.materials && { materials: { ...t.materials, ...p.materials } }),
     };
     const out = putItemType(model, withSeating(model, withFunction(model, next, p), p.seating));
-    if (p.seating === undefined) return { model: out };
+    // Podnož stolu bere pevné míry z typu – stůl se na ni srovná.
+    const refit = p.params ? refitTables(out, [t.id]) : { model: out, notes: [] };
+    if (p.seating === undefined)
+      return { model: refit.model, ...(refit.notes.length && { notes: refit.notes }) };
     checkSeated(out, (it) => it.typeId === t.id);
     const ids = Object.values(out.items).flatMap((it) => (it.typeId === t.id ? [it.id] : []));
     const notes = seatingNotes(followFaces(model, out), ids);
@@ -238,20 +242,13 @@ export const itemTypeDelete = defineCommand<{ typeId: Id }>({
     itemTypeOf(model, typeId);
     const used = Object.values(model.items).filter((i) => i.typeId === typeId).length;
     if (used) fail('invalid-params', `Typ předmětu je použitý (${used} ks) – nejdřív smaž nebo přepni kusy`);
-    const fronts = handleUses(model, typeId);
+    const uses = partUses(model, [typeId]);
+    const fronts = uses.filter((u) => u.mount === 'front').length;
     if (fronts)
       fail('invalid-params', `Typ je úchytka čel ${fronts} skříní – nejdřív jim nastav jinou úchytku`);
+    if (uses.length)
+      fail('invalid-params', `Typ používá ${usesText(uses)} – nejdřív jim vyber jinou podnož nebo podpěru`);
     const { [typeId]: _gone, ...rest } = model.itemTypes;
     return { model: { ...model, itemTypes: rest } };
   },
 });
-
-/** Počet skříní a typů skříní, jejichž pravidlo čel používá typ jako úchytku (J5). */
-export function handleUses(model: Model, typeId: Id): number {
-  const bodies = [
-    ...Object.values(model.cabinets ?? {}),
-    ...Object.values(model.cabinetTypes ?? {}).map((t) => t.body),
-  ];
-  return bodies.filter((c) => [...handleTypeIds(c.spaces), ...handleTypeIds(c.fronts)].includes(typeId))
-    .length;
-}

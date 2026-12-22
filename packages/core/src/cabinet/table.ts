@@ -8,18 +8,20 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { profileSize } from '../profile/profile.ts';
 import type { Contour } from '../profile/types.ts';
+import { customBaseProblem } from './custom-base.ts';
 import type { CabinetProfilePart } from './profile-part.ts';
 import { roleThickness } from './roles.ts';
 import type { Board, Cabinet } from './types.ts';
 
 export const TABLE_SHAPES = ['rect', 'round'] as const;
 export type TableShape = (typeof TABLE_SHAPES)[number];
-export const TABLE_BASES = ['frame', 'legs', 'pedestal'] as const;
+export const TABLE_BASES = ['frame', 'legs', 'pedestal', 'custom'] as const;
 export type TableBase = (typeof TABLE_BASES)[number];
 export const TABLE_BASE_NAMES: Readonly<Record<TableBase, string>> = {
   frame: 'rám z profilu (4 nohy a luby)',
   legs: '4 nohy',
   pedestal: 'centrální noha s patkou',
+  custom: 'vlastní podnož',
 };
 
 export interface TableParams {
@@ -31,8 +33,12 @@ export interface TableParams {
   readonly depth: number;
   /** Horní líc desky nad spodkem stolu (podlahou). */
   readonly height: number;
-  /** Profil nohou, lubů a sloupu z knihovny projektu. */
-  readonly profileId: Id;
+  /** Profil nohou, lubů a sloupu z knihovny projektu; vlastní podnož ho nemá. */
+  readonly profileId?: Id;
+  /** Vlastní podnož (`base` custom): typ předmětu ze šablony podnože stolu (custom-base.ts). */
+  readonly baseTypeId?: Id;
+  /** Počet stejných vlastních podnoží; chybí = 1. */
+  readonly baseCount?: 1 | 2;
   /** Odsazení vnějšího líce nohou od hrany desky (mm); chybí = 50. */
   readonly inset?: number;
   /** Průměr patky centrální nohy (mm); chybí = podle desky. */
@@ -69,6 +75,8 @@ export interface TableShapes {
 }
 
 type Roles = Cabinet['roles'];
+/** Stůl s podnoží z profilu knihovny. */
+type ProfileTable = TableParams & { readonly profileId: Id };
 
 function topBoard(p: TableParams, roles: Roles): GenBoard {
   const t = roleThickness(roles, 'tableTop');
@@ -106,7 +114,7 @@ function legAxes(p: TableParams, pw: number, ph: number): { xs: [number, number]
 }
 
 /** Čtyři nohy; u rámu k nim luby (railParts). */
-function legParts(p: TableParams, pw: number, ph: number, under: number): GenPart[] {
+function legParts(p: ProfileTable, pw: number, ph: number, under: number): GenPart[] {
   const { xs, ys } = legAxes(p, pw, ph);
   const corner = (k: string, x: number, y: number) =>
     part(
@@ -128,7 +136,7 @@ function legParts(p: TableParams, pw: number, ph: number, under: number): GenPar
 }
 
 /** Luby rámu pod deskou (delší stranou profilu na výšku, na tupo mezi nohy). */
-function railParts(p: TableParams, pw: number, ph: number, under: number): GenPart[] {
+function railParts(p: ProfileTable, pw: number, ph: number, under: number): GenPart[] {
   const { xs, ys } = legAxes(p, pw, ph);
   const roll = pw > ph ? 90 : 0;
   const z = under - Math.max(pw, ph) / 2;
@@ -157,7 +165,7 @@ function railParts(p: TableParams, pw: number, ph: number, under: number): GenPa
   return [along('front', ys[0]), along('back', ys[1]), across('left', xs[0]), across('right', xs[1])];
 }
 
-function pedestal(p: TableParams, roles: Roles, under: number): TableShapes {
+function pedestal(p: ProfileTable, roles: Roles, under: number): TableShapes {
   const f = footOf(p);
   const t = roleThickness(roles, 'base');
   const [cx, cy] = [p.width / 2, p.depth / 2];
@@ -177,11 +185,12 @@ function pedestal(p: TableParams, roles: Roles, under: number): TableShapes {
 }
 
 /** Vygenerované dílce stolu: deska a podnož (bez id; prázdná podnož, když profil v projektu není). */
-export function tableShapes(model: Model, roles: Roles, p: TableParams): TableShapes {
-  const top = topBoard(p, roles);
+export function tableShapes(model: Model, roles: Roles, t: TableParams): TableShapes {
+  const top = topBoard(t, roles);
   const under = top.z;
-  const prof = model.profiles[p.profileId];
+  const prof = t.base !== 'custom' && t.profileId ? model.profiles[t.profileId] : undefined;
   if (!prof) return { boards: [top], parts: [] };
+  const p: ProfileTable = { ...t, profileId: prof.id };
   if (p.base === 'pedestal') {
     const s = pedestal(p, roles, under);
     return { boards: [top, ...s.boards], parts: s.parts };
@@ -195,7 +204,8 @@ export function tableProblem(model: Model, roles: Roles, p: TableParams): string
   const t = roleThickness(roles, 'tableTop');
   if (p.width < 300 || p.depth < 300) return 'Deska stolu musí mít aspoň 300 × 300 mm';
   if (p.height < t + 200) return `Výška stolu musí být aspoň ${t + 200} mm (deska ${t} mm a podnož)`;
-  const prof = model.profiles[p.profileId];
+  if (p.base === 'custom') return customBaseProblem(model, roles, p);
+  const prof = p.profileId ? model.profiles[p.profileId] : undefined;
   if (!prof) return `Profil ${p.profileId} v projektu není`;
   const { width: pw, height: ph } = profileSize(prof);
   if (p.base === 'pedestal') {

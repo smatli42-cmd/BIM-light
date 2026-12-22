@@ -3,7 +3,7 @@
 // (`project.shelfSpans`, chybí = výchozí), upraví ji příkaz cabinet.setShelfSpans.
 import type { Model } from '../model/types.ts';
 import { boardBox } from './frame.ts';
-import { supportXs, autoSupports } from './fittings.ts';
+import { supportCount, supportXs } from './fittings.ts';
 import { boardMaterialId } from './materials.ts';
 import type { Board, Cabinet } from './types.ts';
 
@@ -73,9 +73,7 @@ function spanOf(c: Cabinet, b: Board): number {
   const k = boardBox(b);
   const own = (c.fittings ?? []).filter((f) => f.host === b.id && (f.kind === 'bracket' || f.kind === 'pin'));
   if (!own.length) return k.dx;
-  const xs = own
-    .flatMap((f) => supportXs(k, Math.max(1, Math.round(f.count ?? autoSupports(k.dx)))))
-    .sort((a, z) => a - z);
+  const xs = own.flatMap((f) => supportXs(k, supportCount(f, k))).sort((a, z) => a - z);
   return Math.max(...xs.slice(1).map((x, i) => x - (xs[i] as number)), 0);
 }
 

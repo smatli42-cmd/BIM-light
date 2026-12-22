@@ -106,6 +106,7 @@ import { railingList, railingProfileList, railingRulesList, railingTypeList } fr
 import { cabinetCheckQuery } from './cabinet-check.ts';
 import { cabinetLegsQuery } from './cabinet-legs.ts';
 import { cabinetFittingsQuery } from './cabinet-fittings.ts';
+import { cabinetPartTemplates } from './cabinet-part-templates.ts';
 import { cabinetTableQuery } from './cabinet-table.ts';
 import { cabinetPartsQuery } from './cabinet-parts.ts';
 import { cabinetBoardEdges } from './cabinet-board-edges.ts';
@@ -257,6 +258,7 @@ export const CORE_QUERIES = [
   cabinetFittingsQuery,
   cabinetLegsQuery,
   cabinetTableQuery,
+  cabinetPartTemplates,
   cabinetCheckQuery,
   itemTemplates,
   itemTemplateGet,

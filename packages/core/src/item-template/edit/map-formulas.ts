@@ -2,6 +2,7 @@
 // používá. Tvary se neprocházejí po druzích – vzorec je každý text uvnitř `shape` kromě známých textových polí,
 // takže nový druh tvaru (Rotace, Trubka, Přechod) funguje bez úpravy tohoto souboru.
 import type { CustomTemplateDef, PartDef, PartShape, TemplateSeating } from '../custom-types.ts';
+import { partMountOf, takesOf } from '../furniture-part.ts';
 import { FormulaError } from '../formula/ast.ts';
 import { namesIn } from '../formula/evaluate.ts';
 import { parseFormula } from '../formula/parser.ts';
@@ -68,8 +69,12 @@ export function renameIn(f: string | number, from: string, to: string): string |
 }
 
 /** Přejmenuje míru nebo vztah ve všech vzorcích. */
-export const renameKey = (d: CustomTemplateDef, from: string, to: string): CustomTemplateDef =>
-  mapFormulas(d, (f) => renameIn(f, from, to));
+export function renameKey(d: CustomTemplateDef, from: string, to: string): CustomTemplateDef {
+  const out = mapFormulas(d, (f) => renameIn(f, from, to));
+  if (!d.takes) return out;
+  const takes = Object.fromEntries(Object.entries(d.takes).map(([k, v]) => [k, v === from ? to : v]));
+  return { ...out, takes };
+}
 
 export interface KeyUse {
   readonly partIds: readonly string[];
@@ -77,6 +82,8 @@ export interface KeyUse {
   readonly checks: readonly number[];
   /** Výška osazení nad deskou nebo okraj. */
   readonly seating?: true;
+  /** Míra převzatá od stolu nebo police (díl nábytku). */
+  readonly takes?: true;
 }
 
 /** Kde se míra nebo vztah používá (díly, vztahy, kontroly, osazení). */
@@ -97,6 +104,7 @@ export function usesOfKey(d: CustomTemplateDef, key: string): KeyUse {
     derived: (d.derived ?? []).filter((x) => uses(x.formula)).map((x) => x.key),
     checks: (d.checks ?? []).flatMap((x, i) => (uses(x.formula) ? [i] : [])),
     ...(inSeating() && { seating: true }),
+    ...(partMountOf(d) && Object.values(takesOf(d)).includes(key) && { takes: true }),
   };
 }
 
@@ -109,5 +117,6 @@ export function useText(d: CustomTemplateDef, key: string): string {
     ...u.derived.map((k) => `vztah ${k}`),
     ...(u.checks.length ? ['kontrola'] : []),
     ...(u.seating ? ['osazení'] : []),
+    ...(u.takes ? ['převzatý rozměr'] : []),
   ].join(', ');
 }

@@ -3,12 +3,13 @@
 // kolize nábytku v cabinet/clash.ts). Dílec, na kterém kus leží, kolize není – má v sobě otvor.
 import { intersectPolys, polygonsArea, type PlanePolygon } from '../../covering/polygon.ts';
 import { cabinetSolids, type CabinetSolid } from '../../cabinet/solids.ts';
+import { cabinetSolidPlans } from '../../cabinet/part-clash.ts';
 import type { Cabinet } from '../../cabinet/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { signedArea } from '../../slab/geometry.ts';
-import { boxesMeet, boxOfPts, hull, solidPlan, type SolidPlan } from '../../stair/clash-geom.ts';
+import { boxesMeet, boxOfPts, hull, type SolidPlan } from '../../stair/clash-geom.ts';
 import { itemFrame, itemShape, itemToPlan, type ItemFrame } from '../frame.ts';
 import { typeFunction } from '../functions.ts';
 import { faceOf } from '../mount-types.ts';
@@ -107,7 +108,7 @@ function withDrawerVolumes(c: Cabinet, solids: readonly SolidPlan[]): SolidPlan[
 const planCache = new WeakMap<readonly CabinetSolid[], SolidPlan[]>();
 
 function plansOf(c: Cabinet, solids: readonly CabinetSolid[]): SolidPlan[] {
-  const now = planCache.get(solids) ?? withDrawerVolumes(c, solids.map(solidPlan));
+  const now = planCache.get(solids) ?? withDrawerVolumes(c, solids.flatMap(cabinetSolidPlans));
   planCache.set(solids, now);
   return now;
 }
@@ -116,6 +117,7 @@ const FITTINGS: readonly (readonly [string, string])[] = [
   ['handle:', 'úchytka'],
   ['rail:', 'šatní tyč'],
   ['fit:', 'kování'],
+  ['base:', 'podnož'],
   ['cover', 'zaklopení'],
 ];
 

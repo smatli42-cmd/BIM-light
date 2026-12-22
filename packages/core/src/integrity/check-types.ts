@@ -7,7 +7,7 @@ import { templateProfileRefs } from '../item-template/profiles-used.ts';
 import type { Id } from '../ids/index.ts';
 import type { WallLayer } from '../wall-type/types.ts';
 import { req } from './check-elements.ts';
-import { frontStyleUses } from './check-hosted.ts';
+import { frontStyleUses, partRefs } from './check-hosted.ts';
 import { each, who, type Owner, type Report } from './report.ts';
 
 function checkLayers(r: Report, o: Owner, field: string, layers: readonly WallLayer[]): void {
@@ -143,5 +143,6 @@ function checkCabinetTypes(r: Report): void {
       r.ref(o, `body.profileParts[${i}].materialId`, 'materials', p.materialId ?? undefined);
     });
     frontStyleUses(r, o, t.body, 'body.');
+    partRefs(r, o, t.body, 'body.');
   });
 }

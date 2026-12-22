@@ -21,6 +21,9 @@ import { STATUSES, type Status } from '../../model/types.ts';
 import { storeyOf } from '../lookup.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
+import { typeTemplate } from '../../item/template-for.ts';
+import { heightNote } from './part-refit.ts';
+import { partSchema, partTypeFor, type PartParam } from './part-type.ts';
 import { pickProfile, TEMPLATE_PARAM } from './profile-pick.ts';
 import { cabinetOf, defaultRoles, GROUP, putCabinet, withRoleMaterial } from './shared.ts';
 
@@ -31,8 +34,16 @@ const FIELDS: Record<string, JsonSchema> = {
   shape: S.enumOf(TABLE_SHAPES, 'tvar desky: rect (obdélník) / round (kruh); výchozí rect'),
   base: S.enumOf(
     TABLE_BASES,
-    'podnož: frame = rám z profilu (4 nohy a luby), legs = 4 nohy, pedestal = centrální noha s patkou; výchozí frame',
+    'podnož: frame = rám z profilu (4 nohy a luby), legs = 4 nohy, pedestal = centrální noha s patkou, custom = vlastní (basePart); výchozí frame',
   ),
+  basePart: partSchema(
+    'vlastní podnož ze šablony s uložením tableBase: { typeId } nebo { template, params }; převezme šířku, hloubku a výšku stolu, pevná výška podnože srovná výšku stolu',
+  ),
+  baseCount: {
+    type: 'integer',
+    enum: [1, 2],
+    description: 'počet vlastních podnoží: 1 uprostřed, 2 na koncích; výchozí podle šablony',
+  },
   profileId: { ...S.id, description: 'profil nohou a lubů z profile.list' },
   template: TEMPLATE_PARAM,
   topThickness: S.number('tloušťka desky (mm), výchozí 25', { minimum: 12, maximum: 80 }),
@@ -46,6 +57,8 @@ interface TableIn {
   height?: number;
   shape?: TableShape;
   base?: TableBase;
+  basePart?: PartParam;
+  baseCount?: 1 | 2;
   profileId?: string;
   template?: string;
   topThickness?: number;
@@ -56,40 +69,95 @@ interface TableIn {
 /** Výchozí profil podle podnože: jekl 40 × 40 (rám, nohy), trubka ø 80 (centrální noha). */
 const defaultTemplate = (base: TableBase) => (base === 'pedestal' ? 'tube-80x3' : 'rhs-40x40');
 
+/** Druh podnože: zadaný; vlastní díl = custom, profil u vlastní podnože = zpět na rám. */
+function baseOf(p: TableIn, was: TableParams | undefined): TableBase {
+  if (p.basePart) {
+    if (p.base && p.base !== 'custom') fail('invalid-params', 'basePart patří jen k podnoži base = custom');
+    return 'custom';
+  }
+  if (p.base) return p.base;
+  const profile = p.profileId || p.template;
+  return was?.base === 'custom' && profile ? 'frame' : (was?.base ?? 'frame');
+}
+
+/** Vlastní podnož: typ ze vstupu nebo dosavadní; nová šablona určí i počet (dvě jen když se vejdou). */
+function customParams(
+  m: Model,
+  p: TableIn,
+  t: TableParams,
+  was: TableParams | undefined,
+  ctx: CommandContext,
+) {
+  const got = p.basePart
+    ? partTypeFor(m, ctx, 'tableBase', p.basePart, 'basePart')
+    : { model: m, typeId: was?.baseTypeId };
+  if (!got.typeId) return fail('invalid-params', 'base custom potřebuje basePart (typ nebo šablonu podnože)');
+  const type = got.model.itemTypes[got.typeId];
+  const same = !p.basePart || was?.baseTypeId === got.typeId;
+  const advised = type && typeTemplate(got.model, type).part?.takes.count;
+  const count = p.baseCount ?? (same ? was?.baseCount : advised);
+  const one: TableParams = { ...t, baseTypeId: got.typeId };
+  const two: TableParams = { ...one, baseCount: 2 };
+  return { model: got.model, table: count === 2 ? two : one, soft: p.baseCount === undefined && !same };
+}
+
 /** Parametry stolu ze vstupu a předchozích hodnot; profil ze šablony se založí ve stejném kroku. */
 function params(m: Model, p: TableIn, was: TableParams | undefined, ctx: CommandContext) {
   const shape = p.shape ?? was?.shape ?? 'rect';
-  const base = p.base ?? was?.base ?? 'frame';
-  const keep = !p.profileId && !p.template && was && (p.base === undefined || p.base === was.base);
-  const pick = keep
-    ? { model: m, id: was.profileId }
-    : pickProfile(
-        m,
-        { ...(p.profileId && { profileId: p.profileId }), template: p.template ?? defaultTemplate(base) },
-        ctx,
-      );
+  const base = baseOf(p, was);
+  if (base === 'custom' && (p.profileId || p.template))
+    fail('invalid-params', 'vlastní podnož nemá profil – vynech profileId a template');
+  if (base !== 'custom' && p.baseCount) fail('invalid-params', 'baseCount platí jen pro vlastní podnož');
+  const keep = !p.profileId && !p.template && was?.profileId && base === was.base;
+  const pick =
+    base === 'custom'
+      ? { model: m, id: undefined }
+      : keep
+        ? { model: m, id: was.profileId }
+        : pickProfile(
+            m,
+            { ...(p.profileId && { profileId: p.profileId }), template: p.template ?? defaultTemplate(base) },
+            ctx,
+          );
   const width = p.width ?? was?.width ?? 1600;
   const depth = shape === 'round' ? width : (p.depth ?? was?.depth ?? 800);
   const inset = p.inset ?? was?.inset;
   const foot = p.foot ?? (base === 'pedestal' && p.width === undefined ? was?.foot : undefined);
   const t: TableParams = {
-    ...{ shape, base, width, depth, height: p.height ?? was?.height ?? 750, profileId: pick.id },
+    ...{ shape, base, width, depth, height: p.height ?? was?.height ?? 750 },
+    ...(pick.id && { profileId: pick.id }),
     ...(inset !== undefined && { inset }),
     ...(foot !== undefined && { foot }),
   };
-  return { model: pick.model, table: t };
+  return base === 'custom'
+    ? customParams(pick.model, p, t, was, ctx)
+    : { model: pick.model, table: t, soft: false };
 }
 
 /** Stůl s načtenými materiály rolí, tloušťkou desky a přestavěnými dílci (kontrola rozměrů). */
-function built(m: Model, c: Cabinet, t: TableParams, topThickness: number | undefined, ctx: CommandContext) {
+function built(
+  m: Model,
+  c: Cabinet,
+  want: { table: TableParams; soft: boolean },
+  topThickness: number | undefined,
+  ctx: CommandContext,
+) {
   let r = withRoleMaterial(m, c, 'tableTop', ctx.newId);
   r = withRoleMaterial(r.model, r.cabinet, 'base', ctx.newId);
   let cab = r.cabinet;
   if (topThickness !== undefined)
     cab = { ...cab, roles: { ...cab.roles, tableTop: { ...cab.roles.tableTop, thickness: topThickness } } };
+  let t = want.table;
+  // Dvě podnože doporučené šablonou, které se nevejdou, nahradí jedna (zadaný počet je naopak chyba).
+  if (want.soft && t.baseCount && tableProblem(r.model, cab.roles, t)) {
+    const { baseCount: _n, ...one } = t;
+    t = one;
+  }
   const why = tableProblem(r.model, cab.roles, t);
   if (why) fail('invalid', why);
-  return { model: r.model, cabinet: rebuildTable(r.model, cab, t) };
+  const cabinet = rebuildTable(r.model, cab, t);
+  const note = heightNote(cab.name, t.height, cabinet.table?.height ?? t.height);
+  return { model: r.model, cabinet, notes: note ? { notes: [note] } : {} };
 }
 
 interface CreateIn extends TableIn {
@@ -166,8 +234,9 @@ export const cabinetCreateTable = defineCommand<CreateIn>({
       boards: [],
       kind: 'table',
     };
-    const b = built(t.model, empty, t.table, p.topThickness, ctx);
-    return { model: putCabinet(b.model, withNewMark(b.model, b.cabinet, p.mark)), created: [b.cabinet.id] };
+    const b = built(t.model, empty, t, p.topThickness, ctx);
+    const cabinet = withNewMark(b.model, b.cabinet, p.mark);
+    return { model: putCabinet(b.model, cabinet), created: [cabinet.id], ...b.notes };
   },
 });
 
@@ -177,18 +246,20 @@ export const cabinetSetTable = defineCommand<TableIn & { cabinetId: Id }>({
   description:
     'Změní stůl (cabinet.createTable): rozměry a tvar desky, výšku, druh podnože nebo profil celé podnože ' +
     '(profileId / template – např. rám z jeklu 40 × 40 na 60 × 30). Podnož se přestaví; ručně upravené ' +
-    '(zamčené) nohy a luby zůstanou, jak jsou.',
+    '(zamčené) nohy a luby zůstanou, jak jsou. basePart = vlastní podnož z 3D předmětu (cabinet.partTemplates), ' +
+    'baseCount 2 = dvě stejné na koncích dlouhého stolu; zpět na profil přepne base nebo profil.',
   group: GROUP,
   examples: [
     { cabinetId: 'CABINET_ID', template: 'rhs-60x30' },
     { cabinetId: 'CABINET_ID', width: 1800 },
+    { cabinetId: 'CABINET_ID', basePart: { template: 'TEMPLATE_ID' }, baseCount: 2 },
   ],
   params: S.object({ cabinetId: S.id, ...FIELDS }, ['cabinetId']),
   run(model0, p, ctx) {
     const c = cabinetOf(model0, p.cabinetId);
     if (!isTable(c)) fail('invalid', `${c.name} není stůl (cabinet.createTable)`);
     const t = params(model0, p, c.table, ctx);
-    const b = built(t.model, c, t.table, p.topThickness, ctx);
-    return { model: putCabinet(b.model, b.cabinet) };
+    const b = built(t.model, c, t, p.topThickness, ctx);
+    return { model: putCabinet(b.model, b.cabinet), ...b.notes };
   },
 });

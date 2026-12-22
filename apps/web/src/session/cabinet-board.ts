@@ -2,7 +2,15 @@
 // Jen stav rozhraní (neukládá se, nepatří do Zpět); platí, dokud je vybraná jediná skříň, ke které patří.
 // V editoru skříně jde vybrat víc dílců nebo víc přihrádek (Ctrl / Shift + klik).
 import type { Board, Cabinet, GridPath, Id, Model } from '@bim-light/core';
-import { fittingBox, isFittingId, isLegId, isRailId, LEG_PREFIX, legsAt, railBox } from '@bim-light/core';
+import {
+  isFittingId,
+  isLegId,
+  isRailId,
+  LEG_PREFIX,
+  legsAt,
+  pickedFittingBox,
+  railBox,
+} from '@bim-light/core';
 import type { Session } from './session.ts';
 
 let picked: { readonly cabinetId: Id; readonly boardIds: readonly string[] } | null = null;
@@ -81,7 +89,7 @@ function hasSpace(c: Cabinet, path: GridPath): boolean {
  * Výběr po změně modelu (Zpět, šablona, sloučení): zahodí přihrádky a dílce, které ve skříni už nejsou
  * (připomínka uživatele – editor po Zpět spadl na výběru přihrádky, která zmizela). Volá okno editoru.
  */
-export function prunePicks(c: Cabinet) {
+export function prunePicks(m: Model, c: Cabinet) {
   if (spaces?.cabinetId === c.id && spaces.paths.some((p) => !hasSpace(c, p))) {
     const paths = spaces.paths.filter((p) => hasSpace(c, p));
     spaces = paths.length ? { cabinetId: c.id, paths } : null;
@@ -91,7 +99,7 @@ export function prunePicks(c: Cabinet) {
     isRailId(id)
       ? !!railBox(c, id)
       : isFittingId(id)
-        ? !!fittingBox(c, id)
+        ? !!pickedFittingBox(m, c, id)
         : isLegId(id)
           ? Number(id.slice(LEG_PREFIX.length)) <= (legsAt(c)?.points.length ?? 0)
           : c.boards.some((b) => b.id === id);

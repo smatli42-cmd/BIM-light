@@ -1,7 +1,7 @@
 // Předměty ze sítě trojúhelníků ve 3D (navrh-3d-tvary T1): trojúhelníky, hladké normály a vyznačené hrany
 // spočítá jádro (mesh/shade.ts) jednou na tvar, tady se jen spojí do tělesa barvy. Normály se drží u pole
 // trojúhelníků: ořez rovinou nebo kvádrem vyrobí jiné pole, pro ně se spočítají znovu (normals.ts).
-import { edges3d, meshBuffers, type ItemSolid, type Vec3 } from '@bim-light/core';
+import { edges3d, meshBuffers, type CabinetSolid, type Vec3 } from '@bim-light/core';
 import { Float32BufferAttribute, type BufferGeometry } from 'three';
 import { keepItems, sameData } from './same-data.ts';
 import type { Solid } from './solids.ts';
@@ -18,7 +18,7 @@ export interface MeshPart {
   readonly buried?: number[];
 }
 
-const sitesOf = (list: readonly ItemSolid[], own: unknown) =>
+const sitesOf = (list: readonly CabinetSolid[], own: unknown) =>
   list.flatMap((x) => (x.mesh && x.mesh.local !== own ? [x.mesh.local] : []));
 
 /** Trojice čísel převedené do modelu: body `point`, směry `dir`. */
@@ -34,8 +34,8 @@ function pushPlaced(out: number[], src: readonly number[], to: (i: number) => (v
  * spár mezi nimi nejsou vidět, `same` ho smí rozšířit), `hiding` = všechny neprůhledné díly předmětu.
  */
 export function meshPart(
-  xs: readonly ItemSolid[],
-  o: { readonly same?: readonly ItemSolid[]; readonly hiding?: readonly ItemSolid[] } = {},
+  xs: readonly CabinetSolid[],
+  o: { readonly same?: readonly CabinetSolid[]; readonly hiding?: readonly CabinetSolid[] } = {},
 ): MeshPart | null {
   type Lists = Record<'mesh' | 'normals' | 'edges' | 'rounded' | 'buried', number[]>;
   const out: Lists = { mesh: [], normals: [], edges: [], rounded: [], buried: [] };

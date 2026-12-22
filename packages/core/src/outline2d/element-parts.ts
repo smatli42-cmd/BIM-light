@@ -4,7 +4,8 @@
 import { BENT_PREFIX } from '../cabinet/bent-board.ts';
 import { PROFILE_PART_PREFIX } from '../cabinet/profile-part.ts';
 import { SLAT_PREFIX } from '../cabinet/slat-clad.ts';
-import { cabinetSolids } from '../cabinet/solids.ts';
+import { cabinetCustomParts } from '../cabinet/custom-parts.ts';
+import { cabinetSolids, type CabinetSolid } from '../cabinet/solids.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import { cabinetFrame } from '../cabinet/frame.ts';
 import { fail } from '../commands/types.ts';
@@ -54,6 +55,21 @@ function group(solids: readonly Solid[], name: (id: string) => string): ElementP
   return [...by].map(([partId, faces]) => ({ partId, name: name(partId), faces }));
 }
 
+/** Díly ze sítí (rotace, trubka, přechod) – každá síť zvlášť. */
+const meshParts = (solids: readonly CabinetSolid[], name: (id: string) => string): ElementPart[] =>
+  solids.flatMap((s) =>
+    s.mesh
+      ? [
+          {
+            partId: s.boardId,
+            name: name(s.boardId),
+            faces: [],
+            mesh: placedMesh(s.mesh.local, s.mesh.place),
+          },
+        ]
+      : [],
+  );
+
 type Named = readonly { readonly id: string; readonly name: string }[] | undefined;
 
 /**
@@ -87,7 +103,13 @@ function cabinetParts(
   const f = cabinetFrame(m, c);
   const solids = cabinetSolids(m, c);
   const names = cabinetNames(c, [...new Set(solids.map((s) => s.boardId))]);
-  const parts = group(solids, (id) => names.get(id) ?? id);
+  const custom = new Map(cabinetCustomParts(m, c).map((p) => [p.id, p.type.name]));
+  const name = (id: string) => names.get(id) ?? custom.get(id) ?? id;
+  const flat = group(
+    solids.filter((s) => !s.mesh),
+    name,
+  );
+  const parts = [...flat, ...meshParts(solids, name)];
   return { kind: 'cabinet', name: c.name, axes: f, parts };
 }
 
@@ -106,18 +128,7 @@ function itemParts(m: Model, it: Extract<ModelItem, { kind: 'item' }>): Omit<Ele
   const boxes = itemShape(m, r)?.boxes ?? [];
   const name = (id: string) => boxes[Number(id.split(':')[1])]?.name ?? id.split(':')[0] ?? id;
   const solids = itemSolids(m, r);
-  const meshes = solids.flatMap((s): ElementPart[] =>
-    s.mesh
-      ? [
-          {
-            partId: s.boardId,
-            name: name(s.boardId),
-            faces: [],
-            mesh: placedMesh(s.mesh.local, s.mesh.place),
-          },
-        ]
-      : [],
-  );
+  const meshes = meshParts(solids, name);
   const convex = solids.filter((s) => !s.mesh);
   const parts = [...group(convex, name), ...meshes];
   return { kind: 'item', name: m.itemTypes[r.typeId]?.name ?? 'předmět', axes, parts };

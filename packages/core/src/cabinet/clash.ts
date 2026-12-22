@@ -12,30 +12,30 @@ import {
   boxesMeet,
   boxOfPts,
   clipConvex,
-  solidPlan,
   wallPlan,
   type Box2,
   type SolidPlan,
 } from '../stair/clash-geom.ts';
 import { allWalls } from '../wall/queries.ts';
 import { boxOutline, cabinetBox, cabinetFrame, type CabinetFrame } from './frame.ts';
+import { cabinetSolidPlans, partClashes } from './part-clash.ts';
 import { cabinetSolids } from './solids.ts';
 import type { Cabinet } from './types.ts';
 
-export type CabinetClashKind = 'furnitureWall' | 'furnitureClash';
+export type CabinetClashKind = 'furnitureWall' | 'furnitureClash' | 'partClash';
 
 export interface CabinetClash {
   readonly kind: CabinetClashKind;
   readonly cabinetId: Id;
-  /** Stěna (furnitureWall) nebo druhá skříň (furnitureClash). */
+  /** Stěna (furnitureWall), druhá skříň (furnitureClash) nebo tatáž skříň (partClash). */
   readonly otherId: Id;
   /** Hloubka průniku ve směru posunu ven (mm). */
   readonly depth: number;
   /** Střed průniku v půdorysu (mm). */
   readonly at: Vec2;
   readonly message: string;
-  /** Oprava: posun skříně ven o hloubku průniku. */
-  readonly fix: { readonly command: 'cabinet.update'; readonly args: { cabinetId: Id; position: Vec2 } };
+  /** Oprava: posun skříně ven o hloubku průniku; náraz vlastního dílu uvnitř kusu ji nemá. */
+  readonly fix?: { readonly command: 'cabinet.update'; readonly args: { cabinetId: Id; position: Vec2 } };
 }
 
 const TOL = 2;
@@ -64,7 +64,7 @@ function cabPlan(m: Model, c: Cabinet): CabPlan {
     z0: f.z0 + k.z,
     z1: f.z0 + k.z + k.dz,
     key: JSON.stringify(c.variant),
-    solids: once(() => cabinetSolids(m, c).map(solidPlan)),
+    solids: once(() => cabinetSolids(m, c).flatMap(cabinetSolidPlans)),
   };
 }
 
@@ -200,7 +200,11 @@ export function cabinetClashes(
     .filter((c) => c.boards.length && c.status !== 'demolished')
     .filter((c) => !opts.storeyId || c.storeyId === opts.storeyId)
     .map((c) => cabPlan(m, c));
-  const all = [...wallClashes(m, cabs, opts.storeyId), ...cabinetPairClashes(cabs)];
+  const all = [
+    ...wallClashes(m, cabs, opts.storeyId),
+    ...cabinetPairClashes(cabs),
+    ...cabs.flatMap((x) => partClashes(m, x.c)),
+  ];
   return opts.cabinetId
     ? all.filter((x) => x.cabinetId === opts.cabinetId || x.otherId === opts.cabinetId)
     : all;

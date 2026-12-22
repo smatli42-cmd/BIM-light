@@ -30,7 +30,7 @@ export const itemTemplates = defineQuery<Record<string, never>, unknown>({
   description:
     'Šablony předmětů – vestavěné a vlastní šablony projektu (custom: true, definici ukáže itemTemplate.get): ' +
     'id (pro itemType.create / item.place template), název, předpona označení, parametry (key, label, ' +
-    'default, min, max, options, unit), role materiálů, u vlastních mounts (povolená uložení); front: true = úchytka čela skříně (madlo, knoflík, lišta – nevkládá se, nastaví ji cabinet.setSpace › handle); ' +
+    'default, min, max, options, unit), role materiálů, u vlastních mounts (povolená uložení); front: true = úchytka čela skříně (madlo, knoflík, lišta – nevkládá se, nastaví ji cabinet.setSpace › handle), part = díl nábytku (front, tableBase, shelfSupport; viz cabinet.partTemplates); ' +
     'seating = osazení do desky nábytku: kinds (povolené volby top = na desku, recessed = zapuštěné, under = pod ' +
     'desku), default, above = výchozí a maxAbove = největší výška nad deskou při výchozích mírách (chybí = sedí ' +
     'pevně v rovině desky); šablona bez seating se do nábytku nezapouští.',
@@ -51,6 +51,7 @@ export const itemTemplates = defineQuery<Record<string, never>, unknown>({
       roles: t.roles.map((r) => ({ key: r.key, label: r.label })),
       ...(t.custom && { custom: true, mounts: t.mounts ?? ['free'] }),
       ...(t.front && { front: true }),
+      ...(t.part && { part: t.part.mount }),
       ...(t.seating && { seating: seatingFacts(t, fullParams(t)) }),
     })),
 });

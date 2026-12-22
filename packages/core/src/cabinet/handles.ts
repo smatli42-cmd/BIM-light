@@ -8,6 +8,7 @@ import { cabinetRails } from './rails.ts';
 import { boardBox, type LocalBox } from './frame.ts';
 import { sharedClips } from '../furniture-assembly/plinth-legs.ts';
 import { CLIP_NAME, legRows } from './legs.ts';
+import { customPartRows } from './custom-parts.ts';
 import { fittingRows, type FittingKind } from './fittings.ts';
 import { itemFittingRows } from './item-fittings.ts';
 import { frontHardware } from './front-hardware.ts';
@@ -20,7 +21,7 @@ import type { Board, Cabinet } from './types.ts';
 import type { Id } from '../ids/index.ts';
 import type { ItemShape } from '../item/types.ts';
 import { typeTemplate } from '../item/template-for.ts';
-import { customHandlePieces, type HandlePiece } from './handle-custom.ts';
+import type { HandleShape } from './handle-custom.ts';
 import {
   handleInfo,
   type CabinetHandleKind,
@@ -38,7 +39,7 @@ export interface CabinetHandle {
   /** Kvádr před čelem v lokální soustavě skříně; tlačný otvírač žádný. U vlastního madla obálka těles. */
   readonly box: LocalBox | null;
   /** Tělesa vlastního madla (STAV-p2b KOV); vestavěné úchytky kreslí kvádr `box`. */
-  readonly pieces?: readonly HandlePiece[];
+  readonly custom?: HandleShape;
 }
 
 const EDGE_OFFSET = 40;
@@ -132,9 +133,9 @@ export function cabinetHandles(c: Cabinet, model: Model | undefined): CabinetHan
     if (!spec || !info) return [];
     const box = handleBox(c, b, spec, info);
     const length = info.kind === 'edge' ? Math.round(box?.dx ?? 0) : info.size;
-    const pieces = info.custom && box && customHandlePieces(info.shape, box, isFlat(b, spec, info));
+    const custom = info.custom && box && { shape: info.shape, flat: isFlat(b, spec, info) };
     const h = { frontId: b.id, kind: info.kind, typeId: info.type?.id ?? null, length, box };
-    return [pieces ? { ...h, pieces } : h];
+    return [custom ? { ...h, custom } : h];
   });
 }
 
@@ -150,6 +151,7 @@ export interface FittingRow {
   readonly kind:
     | CabinetHandleKind
     | FittingKind
+    | 'base'
     | 'accessory'
     | 'rail'
     | 'railPullout'
@@ -164,6 +166,9 @@ export interface FittingRow {
     | 'plinthClip';
   readonly length: number;
   readonly count: number;
+  /** Materiál a typ vlastního dílu z 3D šablony. */
+  readonly material?: string;
+  readonly typeId?: string;
 }
 
 /** Kování skříně do seznamu: stejné úchytky sečtené. */
@@ -192,6 +197,7 @@ export function cabinetFittings(c: Cabinet, model?: Model): FittingRow[] {
     rows.set('pin', { name: 'Kolík police Ø 5 mm (řada děr po 32 mm)', kind: 'pin', length: 5, count: pins });
   // Kování na dílcích a závěsy celoskleněných dvířek (E4b, E4c).
   for (const f of fittingRows(c)) rows.set(`fit|${f.kind}|${f.length}`, f);
+  for (const f of customPartRows(model, c)) rows.set(`part|${f.typeId}`, f);
   // Doplňky stolu (J3): průchodky, blok zásuvek, zásuvka pod deskou, kabelový žlab – předměty na dílcích.
   for (const a of itemFittingRows(model, c.id)) rows.set(`acc|${a.name}`, a);
   const glassHinges = c.boards.reduce(

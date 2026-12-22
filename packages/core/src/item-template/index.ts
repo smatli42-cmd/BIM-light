@@ -17,6 +17,9 @@ export * from './shapes.ts';
 export * from './flex.ts';
 // PS5: AI cesta – popis jazyka, vzorová šablona, obrys z výkresu PDF.
 export { COFFEE_TABLE } from './example.ts';
+// STAV-tvary-3d D: díly nábytku (podnož stolu, podpěra police, úchytka) a jejich vzory.
+export { PART_LIBRARY } from './example-parts.ts';
+export * from './furniture-part.ts';
 // PS8: sdílení šablony souborem .json.
 export { TEMPLATE_FILE_EXTENSION } from './file.ts';
 export { FUNCTION_HELP, templateLanguage } from './language.ts';

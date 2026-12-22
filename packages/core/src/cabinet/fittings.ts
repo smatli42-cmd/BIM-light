@@ -44,6 +44,8 @@ export interface CabinetFitting {
   readonly host: string;
   /** Počet: konzole a trny chybí = podle rozpětí; háčky v řadě (výchozí 1); úchyty zrcadla (výchozí 4). */
   readonly count?: number;
+  /** Konzole: typ ze šablony podpěry police (custom-support.ts); chybí = konzole L. */
+  readonly typeId?: string;
   /** Háček, lišta: x levého okraje první položky; chybí = na střed dílce. */
   readonly x?: number;
   /** Háček, lišta: výška osy; chybí = ve ¾ výšky dílce. */
@@ -85,6 +87,10 @@ export interface FittingItem {
   /** Kvádry jedné položky (konzole = rameno + noha). */
   readonly boxes: readonly LocalBox[];
 }
+
+/** Počet konzol nebo trnů na polici: zadaný, jinak podle délky. */
+export const supportCount = (f: Pick<CabinetFitting, 'count'>, k: LocalBox): number =>
+  Math.max(1, Math.round(f.count ?? autoSupports(k.dx)));
 
 const nOf = (f: CabinetFitting, k: LocalBox) =>
   Math.max(
@@ -171,10 +177,10 @@ function underBoxes(f: CabinetFitting, k: LocalBox): LocalBox[][] {
     );
 }
 
-/** Položky jednoho kování (prázdné, když hostitel chybí). */
+/** Položky jednoho kování (prázdné, když hostitel chybí; vlastní podpěru dává custom-parts.ts). */
 export function fittingBoxes(c: Cabinet, f: CabinetFitting): LocalBox[][] {
   const host = c.boards.find((b) => b.id === f.host);
-  if (!host) return [];
+  if (!host || f.typeId) return [];
   const k = boardBox(host);
   if (f.kind === 'bracket' || f.kind === 'pin') return supportBoxes(f, k);
   if (f.kind === 'hook') return hookBoxes(f, k);
