@@ -1,7 +1,8 @@
 // Označení nábytku (I1c, STAV-interier I1c 1–3): skříň na míru = atyp A01, A02… (navrh-vykres-interieru 4.4,
 // česká praxe interiérů), volný předmět N01, N02… (vlastní řada; typ předmětu má dál značku typu Ž1, S1).
-// Číslo se přidělí při vložení (nejmenší volné v řadě) a uloží se u kusu; kopie dostane nové (Revit: Mark
-// kopie je nový, STAV-celistvost 8). Kus bez uloženého označení dostane číslo podle pořadí přidání.
+// Číslo se přidělí při vložení (nejmenší volné v řadě) a uloží se u kusu. Kopie předmětu dostane nové; stejné
+// skříně mají označení společné (Revit Type Mark, type-marks.ts). Kus bez uloženého označení dostane číslo
+// podle pořadí přidání.
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 
@@ -74,11 +75,13 @@ export function nextFurnitureMark(m: Model, kind: PieceKind): string {
   return formatMark(kind, n);
 }
 
-/** Označení už má jiný kus (bez ohledu na velikost písmen); vrátí jeho id. */
+/** Označení už má jiný kus nebo sestava (bez ohledu na velikost písmen); vrátí id. */
 export function markOwner(m: Model, mark: string, own?: Id): Id | null {
   const want = mark.trim().toLowerCase();
   const hit = [...furnitureMarks(m)].find(([id, v]) => id !== own && v.toLowerCase() === want);
-  return hit ? hit[0] : null;
+  if (hit) return hit[0];
+  const a = Object.values(m.furnitureAssemblies ?? {}).find((x) => x.mark.trim().toLowerCase() === want);
+  return a && a.id !== own ? a.id : null;
 }
 
 /** Model s jiným uloženým označením kusů (id → označení). */
@@ -96,8 +99,9 @@ export function withMarks(m: Model, marks: ReadonlyMap<Id, string>): Model {
 }
 
 /**
- * Kopiím (nově vzniklým kusům) přidělí nejmenší volná označení; ostatní kusy se nemění. Volá se po každé
- * kopii (služba přesunu a kopie, duplikace podlaží, vložení ze schránky).
+ * Kopiím předmětů přidělí nejmenší volná označení, kopie skříní nechá bez označení – dostanou ho podle
+ * stejných skříní projektu v posledním kroku po příkazu (type-marks.ts). Volá se po každé kopii (služba
+ * přesunu a kopie, duplikace podlaží, vložení ze schránky).
  */
 export function renumberCopies(m: Model, created: readonly Id[]): Model {
   const fresh = new Set(created);
@@ -107,13 +111,15 @@ export function renumberCopies(m: Model, created: readonly Id[]): Model {
     ...[...furnitureMarks(m)].flatMap(([id, v]) => (fresh.has(id) ? [] : [v])),
     ...assemblyMarks(m),
   ]);
-  const next: Record<PieceKind, number> = { cabinet: 1, item: 1 };
+  let n = 1;
   const out = new Map<Id, string>();
   for (const p of pieces) {
-    while (used.has(formatMark(p.kind, next[p.kind]))) next[p.kind]++;
-    const mark = formatMark(p.kind, next[p.kind]++);
-    used.add(mark);
-    out.set(p.id, mark);
+    if (p.kind === 'cabinet') {
+      out.set(p.id, '');
+      continue;
+    }
+    while (used.has(formatMark(p.kind, n))) n++;
+    out.set(p.id, formatMark(p.kind, n++));
   }
   return withMarks(m, out);
 }

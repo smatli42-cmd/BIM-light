@@ -27,12 +27,12 @@ describe(`AI scénář: ${P}`, () => {
     c.ai.call('assembly.setName', { assemblyId: aid, name: 'Kuchyňská linka' });
     const [cover] = c.ai.call<string[]>('assembly.addSharedPart', { assemblyId: aid, kind: 'topCover' });
     const list = () => must(c.ai.call<Assembly[]>('assembly.list', {})[0]);
-    expect(list().mark).toBe('A05');
-    expect(list().members.map((m) => m.mark)).toEqual(['A05.1', 'A05.2', 'A05.3', 'A05.4']);
+    expect(list().mark).toBe('A03');
+    expect(list().members.map((m) => m.mark)).toEqual(['A03.1', 'A03.1', 'A03.2', 'A03.2']);
     expect(list().sharedParts.map((p) => p.name)).toEqual(['Krycí deska']);
 
     c.ai.call('selection.move', { cabinetIds: [...ids, cover], vector: { x: 200, y: 0 } });
-    expect(list().members.map((m) => m.mark)).toEqual(['A05.1', 'A05.2', 'A05.3', 'A05.4']);
+    expect(list().members.map((m) => m.mark)).toEqual(['A03.1', 'A03.1', 'A03.2', 'A03.2']);
 
     c.ai.call('assembly.removeMember', { assemblyId: aid, memberIds: [ids[3]] });
     expect(list().members).toHaveLength(3);

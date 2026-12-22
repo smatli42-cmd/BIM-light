@@ -1,8 +1,7 @@
 // Kopie sestavy (A5, Rozhodl Code A5-1): sestava se vybírá jako členové + společné díly. Když kopie výběru
-// obsahuje kopie všech členů, vznikne i kopie sestavy s novým označením (A11) a společné díly kopie patří jí
+// obsahuje kopie všech členů, vznikne i kopie sestavy (označení má stejné jako originál) a společné díly kopie patří jí
 // (A5c); kopie společného dílu bez celé sestavy se stane samostatným atypem.
 import type { CommandContext } from '../commands/types.ts';
-import { nextFurnitureMark } from '../furniture/marks.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Cabinet } from '../cabinet/types.ts';
@@ -43,7 +42,8 @@ function copyOne(m: Model, map: Map<Id, Id>, ctx: CommandContext): Model {
     const copy: FurnitureAssembly = {
       ...a,
       id,
-      mark: nextFurnitureMark(out, 'cabinet'),
+      // Označení dostane podle stejných sestav projektu v posledním kroku po příkazu (type-marks.ts).
+      mark: '',
       memberIds: a.memberIds.map((x) => map.get(x) ?? x),
     };
     out = { ...out, furnitureAssemblies: { ...out.furnitureAssemblies, [id]: copy } };

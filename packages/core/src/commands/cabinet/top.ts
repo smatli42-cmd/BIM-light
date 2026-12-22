@@ -1,8 +1,7 @@
 // Volná deska (fronta-nalezu-2 PK-5, navazuje na PM5-10): pracovní deska s vlastním obrysem bez skříní pod ní –
 // atyp bez korpusu s jedním vodorovným dílcem role deska stolu. Obrys v půdorysu desky (x = délka, y = hloubka
 // od levého předního rohu); point = počátek obrysu, elevation = spodní líc desky nad podlahou.
-import { nextFurnitureMark } from '../../furniture/marks.ts';
-import { checkedFurnitureMark } from '../furniture/marks.ts';
+import { withNewMark } from '../furniture/marks.ts';
 import { nextBoardId } from '../../cabinet/spaces.ts';
 import type { Board, Cabinet } from '../../cabinet/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
@@ -89,7 +88,7 @@ export const cabinetCreateTop = defineCommand<TopIn>({
       position: { x: p.point.x, y: p.point.y },
       angle: p.angle ?? 0,
       elevation: p.elevation,
-      mark: p.mark?.trim() ? checkedFurnitureMark(r.model, p.mark) : nextFurnitureMark(r.model, 'cabinet'),
+      mark: '',
       name: p.name ?? 'Deska',
       roles: r.roles,
       boards: [],
@@ -106,7 +105,7 @@ export const cabinetCreateTop = defineCommand<TopIn>({
       thickness: p.thickness ?? 25,
     };
     const board = p.contour ? boardWithOutline(rect, contourIn(p.contour)) : rect;
-    const c = { ...got.cabinet, boards: [board] };
+    const c = withNewMark(got.model, { ...got.cabinet, boards: [board] }, p.mark);
     return { model: putCabinet(got.model, c), created: [c.id], output: { boardId: board.id } };
   },
 });

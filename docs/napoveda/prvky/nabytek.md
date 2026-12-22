@@ -488,13 +488,20 @@ Vyzkoušej ve scéně [Posuvné dveře skříně](ukazka:posuvne-dvere).
 ## Označení a výpis nábytku
 
 - **Označení:** každá skříň na míru dostane při vložení označení atypu **A01, A02…**, volný předmět
-  (židle, stůl, postel) **N01, N02…** – vždy nejmenší volné číslo. Kopie dostane nové číslo, originál si
-  své nechá. Označení přepíšeš v info boxu (u skříně *Označení atypu*, u předmětu oddíl *Kus*); stejné
-  označení u jiného kusu program odmítne.
+  (židle, stůl, postel) **N01, N02…** – vždy nejmenší volné číslo. Označení přepíšeš v info boxu (u skříně
+  *Označení atypu*, u předmětu oddíl *Kus*); označení, které už má jiná skříň nebo předmět, program odmítne.
+- **Stejné skříně mají stejné označení i popisku** (jako Type Mark v Revitu): tři stejné skříně jsou všechny
+  A01 a výpis je sečte do jednoho řádku. Platí pro kopie, jiné podlaží, schránku i vložení z knihovny. Když
+  jednu z nich upravíš (rozměr, přihrádky, čela, kování, materiál), dostane nové číslo; když se tím shodne
+  s jinou skříní, převezme její. Poloha, natočení, podlaží, stav a název nevadí. Zrcadlená skříň (levá /
+  pravá) je jiná a jiná je i skříň seříznutá střechou. Přepis označení změní všechny stejné skříně najednou;
+  info box ukáže, kolik jich je. Kopie volného předmětu (židle) dostane nové číslo jako dřív.
+- **Sestavy:** stejné sestavy mají stejné označení (A05) a stejné kusy uvnitř také (dvakrát A05.1).
 - **Místnost** se kusu zjistí sama z polohy (střed půdorysu v obrysu místnosti) a info box ji ukáže.
 - **Výpis nábytku:** Projekt › Výkazy, zdroj *Nábytek*, **+ Nový výkaz**. Sloupce označení, název,
   rozměry š × h × v, materiál, podlaží, místnost a počet; v nastavení výkazu filtr *Podlaží* a *Místnost*.
-  Vypnutím *Každý prvek na řádku* a seskupením se stejné kusy sečtou.
+  Stejné kusy jsou na jednom řádku s počtem; *Každý prvek na řádku* je rozepíše. Liší-li se u nich podlaží
+  nebo místnost, buňka zůstane prázdná.
 - **Popiska nábytku:** nástroj *Popiska* v půdorysu – hrot klikni do skříně nebo předmětu, text se
   předvyplní označením. Když ho nepřepíšeš, popiska zůstane navázaná a mění se s kusem; v info boxu
   popisky zvolíš údaje (označení, název, rozměry, materiál, místnost). Přepsaný text = obyčejná popiska.
@@ -503,7 +510,8 @@ Vyzkoušej ve scéně [Posuvné dveře skříně](ukazka:posuvne-dvere).
   **Popsat nábytek**, bez výběru v oddílu *Popisy* (nebo v okně Nastavení podlaží) **Popsat všechen
   nábytek**. Kus, který popisku už má, další nedostane; celé jde vrátit jedním Zpět.
 
-Vyzkoušej ve scéně [Nábytek I1c – označení a výpis](ukazka:i1c).
+Vyzkoušej ve scénách [Stejné skříně, stejné označení](ukazka:oznaceni-druhu) a
+[Nábytek I1c – označení a výpis](ukazka:i1c).
 
 ## Příkazy
 

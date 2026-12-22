@@ -22,7 +22,7 @@ describe('STAV-interier I1c: označení nábytku', () => {
   it('STAV-interier I1c 1: skříně dostanou A01, A02, předměty N01; po smazání nejmenší volné', () => {
     const f = fixture();
     const a = cab(f, 0);
-    cab(f, 1000);
+    cab(f, 1000, { width: 600 });
     chair(f, 500);
     expect(f.model.cabinets[a]?.mark).toBe('A01');
     expect(marks(f)).toEqual(['A01', 'A02', 'N01']);
@@ -31,20 +31,20 @@ describe('STAV-interier I1c: označení nábytku', () => {
     expect(marks(f)).toEqual(['A01', 'A02', 'N01']);
   });
 
-  it('STAV-interier I1c 2: kopie skříně a předmětu dostane nové označení, originál si ho nechá', () => {
+  it('STAV-interier I1c 2: kopie předmětu dostane nové označení, kopie skříně si nechá označení stejné skříně', () => {
     const f = fixture();
     const a = cab(f, 0);
     const n = chair(f, 500);
     f.run('selection.copy', { cabinetIds: [a], itemIds: [n], vector: { x: 0, y: 3000 } });
     expect(f.model.cabinets[a]?.mark).toBe('A01');
     expect(f.model.items[n]?.mark).toBe('N01');
-    expect(marks(f)).toEqual(['A01', 'A02', 'N01', 'N02']);
+    expect(marks(f)).toEqual(['A01', 'A01', 'N01', 'N02']);
   });
 
   it('STAV-interier I1c 3: ruční přepis s kontrolou duplicit a přečíslování podle polohy', () => {
     const f = fixture();
     const a = cab(f, 3000);
-    const b = cab(f, 0);
+    const b = cab(f, 0, { width: 600 });
     f.run('furniture.setMark', { elementId: a, mark: 'A12' });
     expect(f.model.cabinets[a]?.mark).toBe('A12');
     expect(() => f.run('furniture.setMark', { elementId: b, mark: 'a12' })).toThrow(/už má/);

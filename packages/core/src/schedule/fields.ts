@@ -12,6 +12,8 @@ export interface ScheduleField {
   readonly decimals: number;
   /** Sčítá se ve skupině a v celkovém součtu. */
   readonly sum: boolean;
+  /** Sečtený řádek ukáže první hodnotu, i když se liší (název stejných skříní); chybí = prázdná buňka. */
+  readonly first?: boolean;
 }
 
 export interface ScheduleSourceDef {
@@ -20,6 +22,8 @@ export interface ScheduleSourceDef {
   /** Sloupce a řazení nového výkazu; chybí = všechna pole, řazení podle prvního sloupce. */
   readonly defaultFields?: readonly string[];
   readonly defaultSortBy?: string;
+  /** Seskupení nového výkazu – stejné prvky na jednom řádku se součtem; chybí = každý prvek zvlášť. */
+  readonly defaultGroupBy?: readonly string[];
   /** Řádky zdroje po použití filtru definice (hodnoty v jednotkách polí, nezaokrouhlené). */
   rows(model: Model, def: ScheduleDef): ScheduleRow[];
 }

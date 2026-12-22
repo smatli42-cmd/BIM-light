@@ -40,6 +40,6 @@ describe(`AI scénář: ${P}`, () => {
     expect(parts()[1]!.memberIds).toEqual(ids.slice(0, 2));
 
     c.ai.call('assembly.removeSharedPart', { ids: [plinth] });
-    expect(parts().map((p) => p.mark)).toEqual(['A04.S1']);
+    expect(parts().map((p) => p.mark)).toEqual(['A02.S1']);
   });
 });

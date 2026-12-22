@@ -8,15 +8,13 @@ import { buildSample, findSample } from './index.ts';
 const m = () => buildSample(findSample('sestava-ve-skupine')!, sequentialIds());
 
 describe('navrh-skupina-sestava – ukázka sestava-ve-skupine', () => {
-  it('navrh-skupina-sestava 3.5: obě kuchyňky mají každá svou sestavu (jiné id i označení) jako člena', () => {
+  it('navrh-skupina-sestava 3.5: obě kuchyňky mají každá svou sestavu (jiné id, stejné označení – sestavy jsou stejné) jako člena', () => {
     const model = m();
     const groups = Object.values(model.groups);
     expect(groups).toHaveLength(2);
-    const marks = groups.flatMap((g) =>
-      g.memberIds.flatMap((id) => model.furnitureAssemblies[id]?.mark ?? []),
-    );
-    expect(marks).toHaveLength(2);
-    expect(new Set(marks).size).toBe(2);
+    const own = groups.flatMap((g) => g.memberIds.flatMap((id) => model.furnitureAssemblies[id] ?? []));
+    expect(new Set(own.map((a) => a.id)).size).toBe(2);
+    expect(new Set(own.map((a) => a.mark)).size).toBe(1);
   });
 
   it('navrh-skupina-sestava 3.6 (pokyn 2026-12-21): každá pracovní deska patří jedné sestavě', () => {

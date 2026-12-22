@@ -10,23 +10,31 @@ const BOX = 'standard-rucni-kresleni 2.7a';
 const front = (page: Page) => page.getByTestId('asm-stage-front');
 const picked = (page: Page) => front(page).locator('.d-selp');
 const worktops = (page: Page) => page.evaluate(() => Object.keys(window.__bim!.model().worktops).length);
-const lastWorktopMarks = (page: Page) =>
+const lastWorktopIds = (page: Page) =>
   page.evaluate(() => {
     const m = window.__bim!.model();
     const w = Object.values(m.worktops).at(-1)!;
-    return w.cabinetIds.map((id) => m.cabinets[id]!.mark).sort();
+    return [...w.cabinetIds].sort();
   });
 
+/** Id kusu sestavy podle pořadí (spodní řada zleva, pak horní) – stejné kusy mají stejné označení. */
+const pieceId = (page: Page, n: number) =>
+  page.evaluate((i) => {
+    const m = window.__bim!.model();
+    const [a] = window.__bim!.query('assembly.list', {}) as { id: string; members: { id: string }[] }[];
+    return m.cabinets[a!.members[i - 1]!.id]!.id;
+  }, n);
+
 /** Bod v těle skříňky v čele: pod středem jejího štítku (obdélník štítku stojí nad středem kusu). */
-async function body(page: Page, mark: string) {
-  const tag = front(page).locator('g.asm-tag', { hasText: new RegExp(`^${mark.replace('.', '\\.')}$`) });
+async function body(page: Page, n: number) {
+  const tag = front(page).locator(`g.asm-tag[data-piece="${await pieceId(page, n)}"]`);
   const b = (await tag.locator('rect').boundingBox())!;
   return { x: b.x + b.width / 2, y: b.y + 90 };
 }
 
 /** Klik do těla skříňky s drženou klávesou (Control / Shift) jako myší. */
-async function clickPiece(page: Page, mark: string, key?: 'Control' | 'Shift') {
-  const p = await body(page, mark);
+async function clickPiece(page: Page, n: number, key?: 'Control' | 'Shift') {
+  const p = await body(page, n);
   if (key) await page.keyboard.down(key);
   await page.mouse.click(p.x, p.y);
   if (key) await page.keyboard.up(key);
@@ -61,22 +69,22 @@ test(`${S3}: po smazání desky Ctrl+klik myší v čele zvýrazní obě skří�
   page,
 }) => {
   const n = await editorWithoutWorktop(page);
-  await clickPiece(page, 'A07.1');
-  await clickPiece(page, 'A07.2', 'Control');
+  await clickPiece(page, 1);
+  await clickPiece(page, 2, 'Control');
   await expect(picked(page)).toHaveCount(2);
   await expect(page.getByTestId('hint')).toContainText('Vybráno 2');
-  await clickPiece(page, 'A07.5', 'Shift');
+  await clickPiece(page, 5, 'Shift');
   await expect(picked(page)).toHaveCount(3);
-  await clickPiece(page, 'A07.5', 'Control');
+  await clickPiece(page, 5, 'Control');
   await expect(picked(page)).toHaveCount(2);
   await page.getByTestId('asm-worktop-create').click();
   await expect.poll(() => worktops(page)).toBe(n + 1);
-  expect(await lastWorktopMarks(page)).toEqual(['A07.1', 'A07.2']);
+  expect(await lastWorktopIds(page)).toEqual([await pieceId(page, 1), await pieceId(page, 2)].sort());
   // Nová deska je vybraná; smazaná křížkem z výběru zmizí – Ctrl+klik pak počítá jen skutečné kusy.
   await page.locator('[data-testid^="asm-worktop-x-"]').last().click();
   await expect.poll(() => worktops(page)).toBe(n);
-  await clickPiece(page, 'A07.1', 'Control');
-  await clickPiece(page, 'A07.2', 'Control');
+  await clickPiece(page, 1, 'Control');
+  await clickPiece(page, 2, 'Control');
   await expect(page.getByTestId('hint')).toContainText('Vybráno 2');
 });
 
@@ -84,28 +92,27 @@ test(`${BOX}: okno zleva vybere celé kusy, okno zprava i protnuté, Shift přid
   page,
 }) => {
   const n = await editorWithoutWorktop(page);
-  const [a1, a2] = [await body(page, 'A07.1'), await body(page, 'A07.2')];
+  const [a1, a2] = [await body(page, 1), await body(page, 2)];
   const floor = (await front(page).boundingBox())!;
   const bottom = floor.y + floor.height - 8;
-  // Zleva doprava od rohu nad A07.1 po spáru za A07.2: celé uvnitř jsou A07.1, A07.2 a odkládací deska A07.7
-  // nad nimi; A07.5 a z boku vidět rameno T (A07.3, A07.4) sahají za spáru, takže ne.
+  // Zleva doprava od rohu nad kus 1 po spáru za kus 2: celé uvnitř jsou kus 1, kus 2 a odkládací deska kus 7
+  // nad nimi; kus 5 a z boku vidět rameno T (kus 3, kus 4) sahají za spáru, takže ne.
   const half = (a2.x - a1.x) / 2;
   await drag(page, { x: a1.x - half - 12, y: a1.y - 120 }, { x: a2.x + half + 3, y: bottom });
   await expect(picked(page)).toHaveCount(3);
   await expect(page.getByTestId('hint')).toContainText('Vybráno 3');
   await page.keyboard.press('Escape');
   await expect(picked(page)).toHaveCount(0);
-  // Zprava doleva jen kousek do A07.6 (za ní nic neleží): protnutá stačí. Shift + okno zprava v A07.1 přidá.
-  const a6 = await body(page, 'A07.6');
+  // Zprava doleva jen kousek do kus 6 (za ní nic neleží): protnutá stačí. Shift + okno zprava v kus 1 přidá.
+  const a6 = await body(page, 6);
   await drag(page, { x: a6.x + 20, y: a6.y + 20 }, { x: a6.x - 20, y: a6.y - 20 });
   await expect(picked(page)).toHaveCount(1);
   await drag(page, { x: a1.x + 20, y: a1.y + 20 }, { x: a1.x - 20, y: a1.y - 20 }, 'Shift');
   await expect(picked(page)).toHaveCount(2);
-  // Mezi A07.1 a A07.6 jsou nevybrané A07.2 a A07.5: deska nevznikne a hláška řekne proč.
+  // Mezi kus 1 a kus 6 jsou nevybrané kus 2 a kus 5: deska nevznikne a hláška řekne proč.
   await page.getByTestId('asm-worktop-create').click();
   const toast = page.getByText(/souvislou řadu/);
-  await expect(toast).toContainText('A07.2');
-  await expect(toast).toContainText('A07.5');
+  await expect(toast).toContainText(/jsou nevybrané skříňky A\d+\.1, A\d+\.1/);
   expect(await worktops(page)).toBe(n);
   // Ctrl+A vybere všechny kusy; Esc výběr zruší.
   await page.keyboard.press('Control+a');

@@ -9,7 +9,7 @@ const N = 'navrh-atyp-nabytek-2 A5';
 const LOW = { width: 600, height: 870, depth: 560, plinth: 100 };
 const HIGH = { width: 600, height: 700, depth: 350, elevation: 1500 };
 
-/** Linka: 2 spodní a 2 horní skříňky + jedna samostatná (A01–A05 podle pořadí vložení). */
+/** Linka: 2 spodní a 2 horní skříňky + jedna samostatná (A01 spodní, A02 horní – stejné mají společné označení). */
 function kitchen() {
   const f = fixture();
   const cab = (x: number, s: Record<string, unknown>) =>
@@ -23,13 +23,13 @@ const marks = (f: Fixture, ids: string[]) => ids.map((id) => f.model.cabinets[id
 const only = (f: Fixture) => Object.values(f.model.furnitureAssemblies)[0]!;
 
 describe(`${N}: vytvoření a označení`, () => {
-  it(`${N} 1: sestava z vybraných atypů dostane další číslo řady, členové A06.1… zleva, spodní řada dřív`, () => {
+  it(`${N} 1: sestava z vybraných atypů dostane další číslo řady, členové A03.1… zleva, spodní řada dřív, stejné kusy stejné`, () => {
     const { f, low, high } = kitchen();
     const [id] = f.run('assembly.create', { memberIds: [...low, ...high], name: 'Kuchyňská linka' });
     const a = f.model.furnitureAssemblies[id!]!;
-    expect(a.mark).toBe('A06');
+    expect(a.mark).toBe('A03');
     expect(a.ifcClass).toBe('IfcElementAssembly');
-    expect(marks(f, [low[1]!, low[0]!, high[0]!, high[1]!])).toEqual(['A06.1', 'A06.2', 'A06.3', 'A06.4']);
+    expect(marks(f, [low[1]!, low[0]!, high[0]!, high[1]!])).toEqual(['A03.1', 'A03.1', 'A03.2', 'A03.2']);
     expect(checkIntegrity(f.model).filter((x) => x.severity === 'error')).toEqual([]);
   });
 
@@ -43,7 +43,7 @@ describe(`${N}: vytvoření a označení`, () => {
     const { f, low } = kitchen();
     f.run('assembly.create', { memberIds: low });
     const [c] = f.run('cabinet.create', { storeyId: f.storeyId, point: { x: 5000, y: 0 }, ...LOW });
-    expect(f.model.cabinets[c!]!.mark).not.toBe('A06');
+    expect(f.model.cabinets[c!]!.mark).not.toBe('A03');
   });
 });
 
@@ -95,7 +95,7 @@ describe(`${N}: posun, otočení, vyjmutí`, () => {
     f.run('assembly.removeMember', { assemblyId: aid, memberIds: [high[0]] });
     expect(f.model.cabinets[high[0]!]!.mark).toMatch(/^A\d\d$/);
     expect(cabinetBox(f.model.cabinets[wid!]!).dx).toBeCloseTo(600, 6);
-    expect(f.model.cabinets[high[1]!]!.mark).toBe('A06.3');
+    expect(f.model.cabinets[high[1]!]!.mark).toBe('A03.2');
   });
 
   it(`${N} 4: smazaný atyp ze sestavy vypadne; sestava bez členů zanikne i s deskou a s upozorněním`, () => {
@@ -108,7 +108,7 @@ describe(`${N}: posun, otočení, vyjmutí`, () => {
     expect(r.ok).toBe(true);
     expect(f.model.furnitureAssemblies).toEqual({});
     expect(Object.values(f.model.cabinets).filter((c) => c.shared)).toEqual([]);
-    expect(JSON.stringify(r)).toContain('Nábytková sestava A06 zanikla');
+    expect(JSON.stringify(r)).toContain('Nábytková sestava A03 zanikla');
     expect(low).toHaveLength(2);
   });
 
@@ -122,17 +122,17 @@ describe(`${N}: posun, otočení, vyjmutí`, () => {
     expect(marks(f, high).every((m) => /^A\d\d$/.test(m))).toBe(true);
   });
 
-  it(`${N} 3: kopie celé sestavy vytvoří novou sestavu s novým číslem a vlastní krycí deskou`, () => {
+  it(`${N} 3: kopie celé sestavy vytvoří novou sestavu se stejným označením a vlastní krycí deskou`, () => {
     const { f, high } = kitchen();
     const [aid] = f.run('assembly.create', { memberIds: high });
     const [wid] = f.run('assembly.addSharedPart', { assemblyId: aid });
     f.run('selection.copy', { cabinetIds: [...high, wid], vectors: [{ x: 0, y: 2000 }] });
     const all = Object.values(f.model.furnitureAssemblies);
-    expect(all.map((a) => a.mark).sort()).toEqual(['A06', 'A07']);
+    expect(all.map((a) => a.mark).sort()).toEqual(['A03', 'A03']);
     const copy = all.find((a) => a.id !== aid)!;
     const parts = Object.values(f.model.cabinets).filter((c) => c.shared?.assemblyId === copy.id);
-    expect(parts.map((c) => c.mark)).toEqual(['A07.S1']);
-    expect(copy.memberIds.map((id) => f.model.cabinets[id]!.mark).sort()).toEqual(['A07.1', 'A07.2']);
+    expect(parts.map((c) => c.mark)).toEqual(['A03.S1']);
+    expect(copy.memberIds.map((id) => f.model.cabinets[id]!.mark).sort()).toEqual(['A03.1', 'A03.1']);
   });
 });
 
@@ -148,7 +148,7 @@ describe(`${N}: dotaz pro AI`, () => {
       sharedParts: { id: string }[];
     }[];
     expect(a!.name).toBe('Linka K1');
-    expect(a!.members.map((m) => m.mark)).toEqual(['A06.1', 'A06.2', 'A06.3', 'A06.4']);
+    expect(a!.members.map((m) => m.mark)).toEqual(['A03.1', 'A03.1', 'A03.2', 'A03.2']);
     expect(a!.members[0]!.id).toBe(low[1]);
     expect(a!.sharedParts.map((p) => p.id)).toEqual([wid]);
   });

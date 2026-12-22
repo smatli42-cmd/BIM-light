@@ -7,7 +7,7 @@ nastroje: []
 skupiny: []
 ---
 **Nábytková sestava** spojí několik atypů nábytku do jednoho celku – kuchyňská linka ze skříněk, pracovní místo ze
-stolu, kontejneru a paravanů. Sestava má označení (např. **A05**), její kusy **A05.1, A05.2…** (zdola
+stolu, kontejneru a paravanů. Sestava má označení (např. **A05**), její kusy **A05.1, A05.2…**, stejné kusy stejné (zdola
 nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
 
 - **Vytvořit sestavu** – vyber skříně nebo stoly (žádný nesmí být v jiné sestavě) › info box › Vytvořit

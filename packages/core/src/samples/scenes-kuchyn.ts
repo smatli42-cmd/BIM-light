@@ -10,7 +10,7 @@ import type { Sample, SampleContext } from './types.ts';
 const BASE = { height: 870, depth: 560, plinth: 100 };
 
 /** Spodní kuchyňská skříňka zády ke stěně u bodu (bod = střed šířky). */
-function base(c: SampleContext, p: Vec2, width: number, mark: string, template = 'kitchen-base'): Id {
+function base(c: SampleContext, p: Vec2, width: number, template = 'kitchen-base'): Id {
   const wall = wallNear(c.model, c.storeyId, p, 1000);
   if (!wall) throw new Error('Scéna kuchyň: chybí stěna u skříňky');
   const [id] = c.run('cabinet.create', {
@@ -18,7 +18,6 @@ function base(c: SampleContext, p: Vec2, width: number, mark: string, template =
     point: p,
     width,
     ...BASE,
-    mark,
     name: 'Kuchyňská spodní',
   });
   c.run('cabinet.fromTemplate', { cabinetId: id, template });
@@ -37,12 +36,12 @@ export function kitchenL(c: SampleContext): { cabinets: Id[]; worktop: Id } {
   // Líc horní stěny y = 2900, pravé x = 3900. Horní řada 300–3340 (mezera 1500–2100 na myčku), pravá řada
   // od rohu dolů.
   const top = [
-    base(c, vec(600, 2800), 600, 'K1'),
-    base(c, vec(1200, 2800), 600, 'K2', 'kitchen-sink'),
-    base(c, vec(2400, 2800), 600, 'K3'),
-    base(c, vec(3020, 2800), 640, 'K4'),
+    base(c, vec(600, 2800), 600),
+    base(c, vec(1200, 2800), 600, 'kitchen-sink'),
+    base(c, vec(2400, 2800), 600),
+    base(c, vec(3020, 2800), 640),
   ];
-  const right = [base(c, vec(3800, 2600), 600, 'K5'), base(c, vec(3800, 2000), 600, 'K6')];
+  const right = [base(c, vec(3800, 2600), 600), base(c, vec(3800, 2000), 600)];
   const cabinets = [...top, ...right];
   const [worktop] = c.run('worktop.create', {
     cabinetIds: cabinets,
@@ -61,6 +60,11 @@ export function kitchenL(c: SampleContext): { cabinets: Id[]; worktop: Id } {
   });
   c.run('cutout.addShape', { worktopId: worktop, shapeId: shape });
   c.run('cabinet.setHandle', { cabinetId: top[0], path: [1], orient: 'horizontal', place: 'top', edge: 50 });
+  c.run('furniture.setMark', { elementId: top[1], mark: 'K2' });
+  // Stejné skříňky mají společné označení (Type Mark): K3 = tři stejné zásuvkové, ostatní jsou každá jiná.
+  c.run('furniture.setMark', { elementId: top[2], mark: 'K3' });
+  c.run('furniture.setMark', { elementId: top[0], mark: 'K1' });
+  c.run('furniture.setMark', { elementId: top[3], mark: 'K4' });
   return { cabinets, worktop: worktop as Id };
 }
 
@@ -72,7 +76,7 @@ export const KITCHEN_SCENE: Sample = {
   description:
     'Kuchyň do L: šest spodních skříněk, jedna pracovní deska PD1 přes obě řady i přes mezeru ' +
     'na myčku, přesah vpředu 20 mm, spoj v rohu. Zkus: klikni na hranu desky – info box ukáže tloušťku, přesahy, ' +
-    'spoje a materiál; posuň skříňku K6 – deska jde za ní; smaž ji – deska ji vypustí. Vyber dvě skříňky a ' +
+    'spoje a materiál; posuň krajní skříňku K3 dole – deska jde za ní; smaž ji – deska ji vypustí. Vyber dvě skříňky a ' +
     'tlačítkem Pracovní deska založ novou. Dřez nad K2 má výřez v desce – posuň ho, výřez jde s ním; smaž ho, ' +
     'výřez zmizí. K2 je skříňka pod dřez: lišty místo stropu, kratší zásuvka, výřez pro sifon v zádech. ' +
     'Nad pravou řadou je tvar nakreslený 2D kresbou převzatý jako výřez; K1 má madlo dvířek vodorovně nahoře. ' +

@@ -33,7 +33,7 @@ describe(`${N} 1: krycí deska`, () => {
     expect(part(f, id).elevation).toBeCloseTo(2200, 6);
     const k = box(f, id);
     expect([k.dx, k.dy, k.dz]).toEqual([2400, 370, 18]);
-    expect(part(f, id).mark).toBe('A09.S1');
+    expect(part(f, id).mark).toBe('A03.S1');
     f.run('cabinet.setCorpus', { cabinetId: high[1], width: 800 });
     f.run('cabinet.update', { cabinetId: high[2], position: { x: 1400, y: 20000 } });
     f.run('cabinet.update', { cabinetId: high[3], position: { x: 2000, y: 20000 } });
@@ -62,7 +62,7 @@ describe(`${N} 2: sokl`, () => {
     expect(gens(part(f, id))).toEqual(['shared:plinth']);
     const [sid] = f.run('schedule.create', { source: 'furniture', name: 'Výpis' });
     const rows = computeSchedule(f.model, f.model.schedules[sid!]!).rows.filter((r) => r.kind === 'item');
-    expect(rows.filter((r) => r.cells.mark === 'A09.S1')).toHaveLength(1);
+    expect(rows.filter((r) => r.cells.mark === 'A03.S1')).toHaveLength(1);
   });
 });
 

@@ -84,7 +84,7 @@ Akceptační list:
 
 1. **Označení se přidělí samo:** nová skříň dostane A01, další A02; volný předmět N01, N02 (vlastní řada).
    Po smazání A01 dostane další nová skříň A01 (nejmenší volné, jako okna – STAV-celistvost 8).
-2. **Kopie dostane nové označení:** Kopírovat, kopie na jiné podlaží, duplikace podlaží a vložení ze schránky
+2. *(U skříní změněno 2026-12-22, viz Označení po druzích.)* **Kopie dostane nové označení:** Kopírovat, kopie na jiné podlaží, duplikace podlaží a vložení ze schránky
    dají kopii nejmenší volné číslo řady; originál si označení nechá.
 3. **Ruční přepis a přečíslování:** `furniture.setMark` přepíše označení (A12); stejné označení u jiného kusu
    (skříně i předmětu) se odmítne. `furniture.renumberMarks` přečísluje řadu skříní nebo předmětů od čísla
@@ -124,3 +124,39 @@ Akceptační list:
 6. **Poloha popisky jedním klikem:** hrot ve středu kusu, zalomení 5 mm papíru (× měřítko prvního pohledu
    podlaží) šikmo za pravým horním rohem obrysu, text na poličce vpravo – vždy mimo obrys kusu. Kolize
    s jinými popiskami se neřeší (popisku jde posunout úchopem).
+
+## Označení po druzích (2026-12-22)
+
+Rozhodnutí uživatele 2026-12-22: „Stejne skrine budou mit stejnou popisku“ (Revit Type Mark). Mění I1c body 1–3
+u skříní; volné předměty (řada N) zůstávají. Náhled `nahledy/oznaceni-druhu` (staví na `nahledy/knihovna-a5b2`),
+scéna `?ukazka=oznaceni-druhu`. Bez přepínače (mění označení v datech), formát dat se nemění (SCHEMA 141).
+
+Akceptační list:
+
+1. Tři stejné skříně mají všechny A01, všechny popisky ukazují A01.
+2. Výpis nábytku je sečte do jednoho řádku: A01 … 3 ks.
+3. Kopie (Kopírovat, jiné podlaží, schránka, duplikace podlaží) i druhé vložení z knihovny si nechá A01.
+4. Úprava jednoho kusu mu dá nejmenší volné číslo; shodne-li se s jinou skříní, převezme její označení.
+5. Ruční přepis změní celou skupinu stejných skříní; jeden krok Zpět.
+6. Poloha, natočení, podlaží, místnost a název shodu neovlivní. Zrcadlená (levá / pravá) je jiná.
+7. Stejně příkazem AI; `furniture.list` ukáže skupinu (`sameIds`).
+
+### Rozhodl Code (Označení po druzích, k potvrzení)
+
+1. **Stejná = vyrobí se podle jednoho výkresu:** dílce, přihrádky, čela, kování, materiály a dekory, obklady,
+   vložené spotřebiče. Nerozhoduje, jak skříň vznikla (id a pořadí dílců, zámky, zapsaná výchozí hodnota), ani
+   stav a varianta. Souměrná skříň je po zrcadlení stejná. Skříň seříznutá střechou je jiná než neseříznutá,
+   i když se liší jen polohou – je to jiný výrobek.
+2. **Upravuje-li se skříň, která je svého druhu jediná**, číslo si nechá. Upraví-li se jedním příkazem celá
+   skupina stejně, také. I skříň s ručním označením (K1) dostane po odlišení od ostatních volné číslo řady A.
+3. **Nová skříň se zadaným označením** (`cabinet.create` › mark), která je stejná jako skříň v projektu, převezme
+   označení té stávající – skupina má přednost.
+4. **Sestavy:** stejná sestava (kusy, vzájemná poloha, společné díly, pracovní desky) má stejné označení, kopie
+   tedy zůstane A05. Stejné kusy uvnitř sestavy mají stejné podřízené označení (A05.1 dvakrát), čísla jdou dál
+   zleva doprava. Skříň v sestavě a stejná samostatná skříň označení nesdílejí (A05.1 × A01).
+5. **Společný sokl a deska sestavy** (A05.S1, S2…) se číslují v rámci sestavy jako dřív: dělají se na míru její
+   délce, stejné sestavy je mají stejné. Ruční přepis označení, které patří sestavě, se odmítne.
+6. **Nový výpis nábytku** seskupuje podle označení a sčítá (dřív kus po kusu); hotové výkazy se nemění. Název je
+   z první skříně, různé podlaží nebo místnost nechá buňku prázdnou (Revit). Počet v legendě dílců je součet
+   za všechny stejné skříně ve výkazu.
+7. **Starší projekt** se sjednotí při první změně nábytku (vývojová fáze, bez převodu souboru).

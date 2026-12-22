@@ -71,7 +71,8 @@ describe(`${N} S2: sestava ve skupině`, () => {
     const list = asm();
     expect(list).toHaveLength(2);
     const marks = list.map((x) => x.mark);
-    expect(new Set(marks).size).toBe(2);
+    // Stejné sestavy mají stejné označení (STAV-interier Označení po druzích), id má každá své.
+    expect(new Set(marks).size).toBe(1);
     const copy = must(list.find((x) => x.id !== a));
     expect(copy.memberIds).toHaveLength(2);
     c.ai.call('cabinet.update', { cabinetId: must(pieces[0]), elevation: 50 });
@@ -121,7 +122,7 @@ describe(`${N} S2: sestava ve skupině`, () => {
     const [only] = asm();
     expect(asm()).toHaveLength(1);
     expect(only?.mark).toBe(first?.mark);
-    expect(only?.members.map((x) => x.mark)).toEqual([1, 2, 3, 4].map((i) => `${first?.mark}.${i}`));
+    expect(only?.members.map((x) => x.mark)).toEqual([1, 1, 1, 1].map((i) => `${first?.mark}.${i}`));
   });
 
   it(`${N} 3.9: sloučení ve skupině – skupina drží výslednou sestavu`, () => {

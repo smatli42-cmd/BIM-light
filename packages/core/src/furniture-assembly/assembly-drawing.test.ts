@@ -18,7 +18,7 @@ function line() {
 }
 
 describe(`${N}: výpis nábytku`, () => {
-  it(`${N} 5: sestava je nadpis, pod ní členové v pořadí označení a společný díl; samostatný kus zvlášť`, () => {
+  it(`${N} 5: sestava je nadpis, pod ní členové v pořadí označení (stejné na jednom řádku) a společný díl; samostatný kus zvlášť`, () => {
     const { f } = line();
     const [sid] = f.run('schedule.create', { source: 'furniture', name: 'Výpis nábytku' });
     const rows = computeSchedule(f.model, f.model.schedules[sid!]!)
@@ -26,9 +26,8 @@ describe(`${N}: výpis nábytku`, () => {
       .map((r) => [r.cells.mark, r.cells.name]);
     expect(rows).toEqual([
       ['A01', expect.any(String)],
-      ['A04', 'Kuchyňská linka'],
-      ['A04.1', expect.any(String)],
-      ['A04.2', expect.any(String)],
+      ['A02', 'Kuchyňská linka'],
+      ['A02.1', expect.any(String)],
       [expect.any(String), 'Krycí deska'],
     ]);
   });
@@ -41,7 +40,7 @@ describe(`${N}: výkres atypu sestavy`, () => {
     const d = f.model.furnitureAssemblies[aid]!.drawing!;
     const front = f.model.sections[d.frontId!]!;
     expect(front.mark).toBe('A');
-    expect(front.name).toBe('A04 – pohled A');
+    expect(front.name).toBe('A02 – pohled A');
     const xs = front.points.map((p) => p.x);
     expect(Math.min(...xs)).toBeCloseTo(-600, 6);
     expect(Math.max(...xs)).toBeCloseTo(1800, 6);

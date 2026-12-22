@@ -1,6 +1,6 @@
 // Výpis nábytku (I1c, STAV-interier I1c 5; základ 8 – výkaz jako ostatní): řádek = kus nábytku (skříň na
 // míru i volný předmět) s označením, názvem, rozměry, materiálem, podlažím a místností (podle polohy kusu).
-// Filtr podlaží a místností; bez rozpisu se stejné kusy sečtou do počtu (Revit Furniture Schedule).
+// Filtr podlaží a místností; stejné kusy (stejné označení) se sečtou do počtu (Revit Furniture Schedule).
 import { allFurnitureFacts } from '../furniture/facts.ts';
 import { withAssemblyRows } from '../furniture-assembly/schedule.ts';
 import type { Id } from '../ids/index.ts';
@@ -49,7 +49,7 @@ export const FURNITURE_SOURCE: ScheduleSourceDef = {
   label: 'Nábytek',
   fields: [
     text('mark', 'Označení'),
-    text('name', 'Název'),
+    { ...text('name', 'Název'), first: true },
     text('kind', 'Druh'),
     text('size', 'Rozměry š × h × v'),
     num('width', 'Šířka', 'mm', 0, false),
@@ -65,15 +65,16 @@ export const FURNITURE_SOURCE: ScheduleSourceDef = {
   ],
   defaultFields: ['mark', 'name', 'size', 'material', 'storey', 'room', 'count'],
   defaultSortBy: 'order',
+  defaultGroupBy: ['mark'],
   rows,
 };
 
-/** Předvolba Výpis nábytku: kus po kusu s označením (seskupit stejné kusy jde ve výkazu, itemize false). */
+/** Předvolba Výpis nábytku: stejné kusy na jednom řádku s počtem (kus po kusu jde ve výkazu, itemize true). */
 export const furnitureScheduleDef = (name = 'Výpis nábytku') => ({
   source: 'furniture' as const,
   name,
   fields: ['mark', 'name', 'size', 'material', 'storey', 'room', 'count'],
-  groupBy: [],
-  itemize: true,
+  groupBy: ['mark'],
+  itemize: false,
   sortBy: 'order',
 });

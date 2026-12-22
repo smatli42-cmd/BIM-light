@@ -55,7 +55,7 @@ export const I1C_SCENE: Sample = {
     'Byt se šatnou 104 (dvě skříně na míru A01 a A02) a pokojem 105 (stůl, čtyři židle, postel – N01…). ' +
     'V půdorysu popisky navázané na kusy (označení – název). V Projektu › Výkazy „Výpis nábytku“ a „Výpis ' +
     'nábytku – šatna“ (filtr Místnost). Zkus: klikni na skříň – info box ukáže místnost; ' +
-    'přepiš označení předmětu v oddílu Kus – popiska i výpis se změní; zkopíruj skříň – kopie dostane A03; ' +
+    'přepiš označení předmětu v oddílu Kus – popiska i výpis se změní; zkopíruj skříň – kopie má stejné A01, po změně rozměru dostane A03; ' +
     'skříně v šatně popisku nemají – vyber skříň › Přidat popisku, nebo místnost 104 › Popsat nábytek, ' +
     'případně bez výběru Popisy › Popsat všechen nábytek (kus s popiskou další nedostane); ve výkazu ' +
     'změň filtr Podlaží / Místnost.',

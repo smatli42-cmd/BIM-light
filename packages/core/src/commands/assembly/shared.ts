@@ -1,7 +1,7 @@
 // Společné části příkazů sestavy nábytku (A5): vyhledání, kontrola členů, označení sestavy.
 import { assemblyOfMember } from '../../furniture-assembly/members.ts';
 import type { FurnitureAssembly } from '../../furniture-assembly/types.ts';
-import { furnitureMarks } from '../../furniture/marks.ts';
+import { withMarks } from '../../furniture/marks.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import type { JsonSchema } from '../schema.ts';
@@ -44,14 +44,6 @@ export function checkedMembers(m: Model, ids: readonly Id[], storeyId?: Id): { i
   return { ids: list, storeyId: sid };
 }
 
-/** Odebraní členové dostanou vlastní volné označení řady atypů (A12…). */
-export function freeMarks(m: Model, ids: readonly Id[]): Model {
-  let out = m;
-  for (const id of ids) {
-    const c = out.cabinets[id];
-    if (!c) continue;
-    const bare = { ...out, cabinets: { ...out.cabinets, [id]: { ...c, mark: '' } } };
-    out = { ...out, cabinets: { ...out.cabinets, [id]: { ...c, mark: furnitureMarks(bare).get(id) ?? '' } } };
-  }
-  return out;
-}
+/** Odebraní členové přijdou o podřízené označení; vlastní (A12…) dostanou v kroku po příkazu (type-marks.ts). */
+export const freeMarks = (m: Model, ids: readonly Id[]): Model =>
+  withMarks(m, new Map(ids.flatMap((id) => (m.cabinets[id] ? [[id, ''] as const] : []))));

@@ -1,5 +1,5 @@
 // Testovací scéna editoru sestavy A5d (STAV-nabytek-atyp.md, Rozhodl Code A5d-1 až A5d-5): vymyšlená kuchyň –
-// linka A05 ze čtyř spodních (600 / 800 / 600 / 400) a tří horních skříněk se společným soklem, krycí deskou
+// linka A06 ze čtyř spodních (600 / 800 / 600 / 400) a tří horních skříněk se společným soklem, krycí deskou
 // nad horními a krycím bokem vpravo, jako v maketě A5d. Jen příkazy z registru.
 import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -38,10 +38,10 @@ export const EDITOR_SESTAVY_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-19',
   description:
-    'Kuchyň (vymyšlené rozměry): linka A05 ze čtyř spodních a tří horních skříněk se soklem, krycí deskou ' +
+    'Kuchyň (vymyšlené rozměry): linka A06 ze čtyř spodních a tří horních skříněk se soklem, krycí deskou ' +
     'a krycím bokem. Zkus: vyber linku a dvojklik (nebo „Upravit sestavu“ v info boxu) otevře editor sestavy – ' +
     'čelo celé linky, malé řez / půdorys / 3D. Klik vybere kus nebo díl, dvojklik kus otevře, Esc nebo ' +
-    '„← Sestava A05“ vrátí. V půdorysu vyber sokl a táhni úchop konce: přichytí se k hraně kusu, Tab / Enter ' +
+    '„← Sestava A06“ vrátí. V půdorysu vyber sokl a táhni úchop konce: přichytí se k hraně kusu, Tab / Enter ' +
     'zadá odsazení číslem, Esc zruší.',
   build(c) {
     c.run('wall.chain', {

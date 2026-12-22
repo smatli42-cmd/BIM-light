@@ -2,6 +2,7 @@
 // názvem, rozměry, materiálem, podlažím a místností (podle polohy kusu) – stejné údaje jako výpis nábytku.
 import { S } from '../commands/schema.ts';
 import { allFurnitureFacts } from '../furniture/facts.ts';
+import { sameTypeIds } from '../furniture/type-marks.ts';
 import type { Model } from '../model/types.ts';
 import { defineQuery } from './types.ts';
 
@@ -12,7 +13,8 @@ export const furnitureList = defineQuery<{ storeyId?: string; roomId?: string },
   label: 'Nábytek',
   description:
     'Kusy nábytku (skříně na míru kind = cabinet, volné předměty kind = item): id, označení mark (A01 / N01; ' +
-    'přepis furniture.setMark), název, rozměry width / depth / height (mm), materiál, podlaží storeyId, ' +
+    'stejné skříně mají stejné, přepis furniture.setMark), ' +
+    'sameIds = všechny stejné skříně projektu včetně této (jedno označení, jeden výkres), název, rozměry width / depth / height (mm), materiál, podlaží storeyId, ' +
     'místnost roomId a room („číslo název“, podle středu půdorysu kusu; null = mimo místnosti), center.',
   group: 'Nábytek',
   params: S.object({ storeyId: S.id, roomId: S.id }, []),
@@ -23,6 +25,7 @@ export const furnitureList = defineQuery<{ storeyId?: string; roomId?: string },
         id: f.id,
         kind: f.kind,
         mark: f.mark,
+        ...(f.kind === 'cabinet' && { sameIds: sameTypeIds(m, f.id) }),
         name: f.name,
         width: r1(f.width),
         depth: r1(f.depth),

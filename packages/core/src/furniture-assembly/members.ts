@@ -3,6 +3,7 @@
 // Označení se ukládá u člena (čtou ho výkres, výpis i popisky) a přepočítá se po každém příkazu (follow.ts).
 import { cabinetBox, cabinetFrame, toLocal, toPlan } from '../cabinet/frame.ts';
 import type { Cabinet } from '../cabinet/types.ts';
+import { cabinetTypeKeys } from '../furniture/type-key.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { FurnitureAssembly } from './types.ts';
@@ -43,9 +44,19 @@ export function orderedMembers(m: Model, a: FurnitureAssembly): Cabinet[] {
   });
 }
 
-/** Podřízená označení členů (id → A10.1…). */
-export const memberMarks = (m: Model, a: FurnitureAssembly): Map<Id, string> =>
-  new Map(orderedMembers(m, a).map((c, i) => [c.id, `${a.mark}.${i + 1}`]));
+/** Podřízená označení členů (id → A10.1…); stejné kusy sestavy mají stejné (označení po druzích). */
+export function memberMarks(m: Model, a: FurnitureAssembly): Map<Id, string> {
+  const keys = cabinetTypeKeys(m);
+  const numbers = new Map<string, number>();
+  const out = new Map<Id, string>();
+  for (const c of orderedMembers(m, a)) {
+    const key = keys.get(c.id) ?? c.id;
+    const n = numbers.get(key) ?? numbers.size + 1;
+    numbers.set(key, n);
+    out.set(c.id, `${a.mark}.${n}`);
+  }
+  return out;
+}
 
 /** Sestava, jíž je prvek členem nebo společným dílem (krycí deska, sokl… – A5c). */
 export function assemblyOfPart(m: Model, id: Id): FurnitureAssembly | null {

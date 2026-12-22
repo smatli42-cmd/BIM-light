@@ -29,7 +29,7 @@ describe(`AI scénář: ${P} / označení a výpis nábytku`, () => {
     const box = { width: 900, height: 2200, depth: 600, doors: 2 };
     const at = (x: number, y: number) => ({ storeyId: c.storeyId, point: { x, y } });
     const [a] = c.ai.call<string[]>('cabinet.create', { ...at(200, 3000), ...box });
-    const [b] = c.ai.call<string[]>('cabinet.create', { ...at(1200, 3000), ...box });
+    const [b] = c.ai.call<string[]>('cabinet.create', { ...at(1200, 3000), ...box, width: 800 });
     c.ai.call('item.place', { template: 'chair', ...at(9000, 2000) });
 
     let list = c.ai.call<Piece[]>('furniture.list', { storeyId: c.storeyId });

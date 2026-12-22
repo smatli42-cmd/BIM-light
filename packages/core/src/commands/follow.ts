@@ -9,6 +9,7 @@ import { followWorktops } from '../worktop/follow.ts';
 import { followAssemblies } from '../furniture-assembly/follow.ts';
 import { followDormers } from '../dormer/follow.ts';
 import { followElectro } from '../electro/follow.ts';
+import { followTypeMarks } from '../furniture/type-marks.ts';
 import { followGroups } from '../group/follow.ts';
 import { followMounts } from '../item/mount-follow.ts';
 import type { Model } from '../model/types.ts';
@@ -61,5 +62,7 @@ export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: s
   // Přenos mezi instancemi skupin maže a kopíruje prvky – zakončení se zkontrolují ještě jednou.
   // Výřezy od předmětů (dřez na desce) až nakonec – deska a skříňky už stojí na místě.
   // Kóty 2D: vazba na zmizelou nebo přečíslovanou kresbu se odpojí (kontrola rozdílu ED3/ED4).
-  return followDims(b, followCutouts(grouped === cut ? grouped : followBeamCuts(b, grouped)));
+  const done = followDims(b, followCutouts(grouped === cut ? grouped : followBeamCuts(b, grouped)));
+  // Stejné skříně mají stejné označení – až když jsou skříně i vložené spotřebiče hotové.
+  return followTypeMarks(b, done);
 }

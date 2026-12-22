@@ -248,8 +248,9 @@ export const HOUSE: Sample = {
 
 /** Jednotný předmět J1: mikrovlnka na pracovní desce kuchyně (uložení na ploše) – na konci receptu. */
 function houseMicrowave(c: SampleContext) {
-  const k3 = Object.values(c.model.cabinets).find((x) => x.mark === 'K3');
-  const worktop = Object.values(c.model.worktops)[0]?.id;
+  const desk = Object.values(c.model.worktops)[0];
+  const worktop = desk?.id;
+  const k3 = c.model.cabinets[desk?.cabinetIds[2] ?? ''];
   if (!k3 || !worktop) return;
   const mount = { kind: 'face', host: { worktop } };
   c.run('item.place', { template: 'microwave', storeyId: k3.storeyId, ...atBack(c, k3.id), mount });
@@ -265,12 +266,12 @@ function houseAtypAll(c: SampleContext) {
 function houseKitchen(c: SampleContext) {
   const wall = wallNear(c.model, c.storeyId, vec(4700, 8600), 2000);
   if (!wall) return;
-  const cabinetIds = [4100, 4700, 5300].flatMap((x, i) =>
+  const cabinetIds = [4100, 4700, 5300].flatMap((x) =>
     c.run('cabinet.create', {
       wallId: wall.id,
       point: vec(x, 8600),
       ...{ width: 600, height: 870, depth: 560, plinth: 100, doors: 1 },
-      mark: `K${i + 1}`,
+      mark: 'K1',
       name: 'Kuchyňská spodní',
     }),
   );

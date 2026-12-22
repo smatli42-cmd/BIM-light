@@ -2,8 +2,7 @@
 // (deska + podnož z profilu knihovny), cabinet.setTable změní desku, výšku, podnož nebo profil celé podnože.
 // Stůl je atyp druhu table (Rozhodl Code 9) – dílce jsou dál volně upravitelné (cabinet.setBoard,
 // cabinet.setProfilePart); ručně upravený dílec je zamčený a přestavba ho nepřepíše.
-import { nextFurnitureMark } from '../../furniture/marks.ts';
-import { checkedFurnitureMark } from '../furniture/marks.ts';
+import { withNewMark } from '../furniture/marks.ts';
 import { rebuildTable } from '../../cabinet/table-build.ts';
 import {
   isTable,
@@ -161,14 +160,14 @@ export const cabinetCreateTable = defineCommand<CreateIn>({
       position: { x: p.point.x, y: p.point.y },
       angle: p.angle ?? 0,
       elevation: p.elevation ?? 0,
-      mark: p.mark?.trim() ? checkedFurnitureMark(t.model, p.mark) : nextFurnitureMark(t.model, 'cabinet'),
+      mark: '',
       name: p.name ?? 'Stůl',
       roles: r.roles,
       boards: [],
       kind: 'table',
     };
     const b = built(t.model, empty, t.table, p.topThickness, ctx);
-    return { model: putCabinet(b.model, b.cabinet), created: [b.cabinet.id] };
+    return { model: putCabinet(b.model, withNewMark(b.model, b.cabinet, p.mark)), created: [b.cabinet.id] };
   },
 });
 

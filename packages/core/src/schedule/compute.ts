@@ -78,6 +78,12 @@ function rounded(row: ScheduleRow, fields: readonly ScheduleField[]): ScheduleRo
   return out;
 }
 
+const total = (rows: readonly ScheduleRow[], f: ScheduleField) =>
+  roundDecimals(
+    rows.reduce((s, r) => s + Number(r[f.key] ?? 0), 0),
+    f.decimals,
+  );
+
 /** Součty sčítaných polí; ostatní pole jen, když mají všechny řádky stejnou hodnotu. */
 function aggregate(
   rows: readonly ScheduleRow[],
@@ -86,12 +92,11 @@ function aggregate(
 ): ScheduleRow {
   const out: Record<string, CellValue> = {};
   for (const f of fields) {
-    if (f.sum)
-      out[f.key] = roundDecimals(
-        rows.reduce((s, r) => s + Number(r[f.key] ?? 0), 0),
-        f.decimals,
-      );
-    else if (all && rows.length && rows.every((r) => r[f.key] === rows[0]?.[f.key])) {
+    if (f.sum && !all) out[f.key] = total(rows, f);
+    else if (f.sum) {
+      // Nadpis sestavy počet nemá – zůstane prázdný, ne 0.
+      if (rows.some((r) => r[f.key] !== undefined)) out[f.key] = total(rows, f);
+    } else if (all && rows.length && (f.first || rows.every((r) => r[f.key] === rows[0]?.[f.key]))) {
       const v = rows[0]?.[f.key];
       if (v !== undefined) out[f.key] = v;
     }
