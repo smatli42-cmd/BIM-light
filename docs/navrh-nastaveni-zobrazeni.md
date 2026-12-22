@@ -291,7 +291,7 @@ přibude krok „změň položku, ověř kresbu a důvod“. Staré příkazy zm
 
 ## 7. Etapy
 
-Každá etapa končí ukázkovou scénou a jde vyzkoušet na webu. Pracnost: 1 díl ≈ jedna vedlejší session.
+**NZ4 schváleno uživatelem 2026-12-22.** Každá etapa končí ukázkovou scénou a jde vyzkoušet na webu. Pracnost: 1 díl ≈ jedna vedlejší session.
 
 | Etapa | Obsah | Co uživatel vyzkouší | Dílů | Model |
 |---|---|---|---|---|

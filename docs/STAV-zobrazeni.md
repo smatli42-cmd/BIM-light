@@ -7,7 +7,7 @@ Scény `?ukazka=nastaveni-zobrazeni` a `?ukazka=nastaveni-zobrazeni-okno`, nápo
 
 ## Hotovo
 
-### NZ4 – stěny, desky, střechy a trámy (2026-12-22, náhled `nahledy/nz4`) – scéna `?ukazka=nz4-konstrukce`
+### NZ4 – stěny, desky, střechy a trámy (2026-12-22, schváleno uživatelem 2026-12-22) – scéna `?ukazka=nz4-konstrukce`
 
 Šablona vrstvených konstrukcí (`layered/`): stěna, deska a střecha mají stejných 7 položek, trám 8 vlastních;
 platí v půdorysu i řezu. Konstrukční zobrazení a průchozí materiál jsou místní úprava pohledu nebo řezu (dřív
