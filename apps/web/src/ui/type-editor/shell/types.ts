@@ -2,6 +2,7 @@
 // kusů, velký náhled a sekce polí. Druh typu dodá jen data podle těchto popisů; najetí na pole, přepínání
 // pohledu, přepis kóty a opačný směr (díl → pole) dělá kostra.
 import type { ComponentChildren } from 'preact';
+import type { FieldHint } from '../../field-picture/active-field.ts';
 import type { Unit } from '../../field-picture/number-step.ts';
 import type { IconName } from '../../icons/paths.ts';
 
@@ -35,7 +36,28 @@ export interface StageSize {
 export interface TypeView {
   readonly id: string;
   readonly label: string;
-  readonly draw: (size: StageSize, outside: boolean) => string;
+  readonly draw: (size: StageSize, outside: boolean, turn?: Turn) => string;
+  /** Na čem obrázek závisí kromě typu (vybrané pole členění): změna ho překreslí. */
+  readonly state?: string;
+  /** Obrázek jde myší otáčet a kolečkem přiblížit (3D). */
+  readonly turns?: boolean;
+}
+
+/** Pootočení 3D obrázku proti výchozímu pohledu (°). */
+export interface Turn {
+  readonly az: number;
+  readonly el: number;
+}
+
+/** Úprava přímo v náhledu, dokud je otevřená její sekce (Členění a otevírání oken). */
+export interface StageTools {
+  readonly section: string;
+  readonly view: string;
+  /** Nástroje vpravo nad obrázkem (místo přepínače Zevnitř / Zvenku, ten je pak u popisku obrázku). */
+  readonly bar: () => ComponentChildren;
+  /** Vrstva nad obrázkem ve stejné velikosti. */
+  readonly layer: (size: StageSize, outside: boolean) => ComponentChildren;
+  readonly hint: FieldHint;
 }
 
 export interface TypeSection {

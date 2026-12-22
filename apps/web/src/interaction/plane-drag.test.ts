@@ -65,6 +65,15 @@ describe(`${N}: tah v rovině plochy (společná služba)`, () => {
     expect(t.active).toBe(false);
   });
 
+  it('standard-rucni-kresleni 2.4 (RK6): plocha může číslo brát jako velikost dílu místo délky posunu', () => {
+    const h = { ...host('x'), typedDelta: (v: number) => ({ x: v - 700, y: 0 }) };
+    const t = new PlaneDrag(h, { x: 700, y: 0 }, px(0));
+    t.move({ x: 660, y: 0 }, px(-10), false);
+    for (const k of ['7', '5', '0', 'Enter']) t.key(k);
+    expect(h.value()).toEqual({ x: 50, y: 0 });
+    expect(h.log.at(-1)).toBe('commit');
+  });
+
   it(`${N}: Esc tah zruší a vrátí změny`, () => {
     const h = host();
     const t = new PlaneDrag(h, { x: 0, y: 0 }, px(0));

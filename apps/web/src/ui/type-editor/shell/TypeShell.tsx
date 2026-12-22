@@ -10,7 +10,7 @@ import { bestMatch } from './keys.ts';
 import { ShellHead, type HeadProps } from './ShellHead.tsx';
 import { ShellList } from './ShellList.tsx';
 import { ShellPreview, type PreviewProps } from './ShellPreview.tsx';
-import type { DimEditing, TypeGroup, TypeSection } from './types.ts';
+import type { DimEditing, StageTools, TypeGroup, TypeSection } from './types.ts';
 
 export interface TypeShellProps extends Pick<
   PreviewProps,
@@ -30,6 +30,10 @@ export interface TypeShellProps extends Pick<
   readonly sided: readonly string[];
   /** Klik na díl nebo kótu v náhledu (klíče dílu) – kromě otevření jeho sekce. */
   readonly onPart?: (d: string) => void;
+  /** Úprava přímo v náhledu, když je otevřená její sekce. */
+  readonly tools?: StageTools | null;
+  /** Která sekce je otevřená (stav pro AI). */
+  readonly onSection?: (id: string | null) => void;
   /** Co ukázat, když projekt žádný typ nemá. */
   readonly empty: string;
 }
@@ -126,6 +130,7 @@ function Center({ p, st, onOver }: { p: TypeShellProps; st: State; onOver: (d: s
           onDraft={(id, v) => (p.onDraft(id, v), p.onDim(id, v))}
           onOver={onOver}
           onPart={show}
+          tools={p.tools?.section === st.openId ? p.tools : null}
         />
       ) : (
         <p class="ts-empty">{p.empty}</p>
@@ -139,6 +144,7 @@ export function TypeShell(p: TypeShellProps) {
   const [over, setOver] = useState<string | null>(null);
   const st = useShellState(p);
   useBackLink(root, over);
+  useLayoutEffect(() => p.onSection?.(st.openId), [st.openId]);
   return (
     <div class="ts-shell" ref={root}>
       <FieldScope help={p.help} setDraft={p.onDraft} onHint={() => undefined}>

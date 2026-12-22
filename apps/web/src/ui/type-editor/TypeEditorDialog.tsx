@@ -16,7 +16,8 @@ import { firstOf, kindOf, KINDS, OWN, type Kind, type OwnKind } from './type-kin
 import { KindTabs } from './KindTabs.tsx';
 import { StrayKeys } from './shell/stray-keys.ts';
 import { undoKey } from './shell/undo-key.ts';
-import { keepWindowType, WindowShell } from './window-types/WindowShell.tsx';
+import { keepWindowType } from './window-types/type-actions.ts';
+import { WindowShell } from './window-types/WindowShell.tsx';
 import { keepLayerType, LayerShell } from './layer-types/LayerShell.tsx';
 import type { LayerKind } from './layer-types/ctx.ts';
 import { AppearanceTypesBody } from './AppearanceTypes.tsx';

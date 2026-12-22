@@ -3,44 +3,65 @@ import { type WindowType } from '@bim-light/core';
 import { dim, mm } from '../field-picture/drawing.ts';
 import type { P2 } from '../field-picture/solids.ts';
 import { OUTER_BOARD, type ElevFrame } from './elev.ts';
-import { boundsOf, handleOf, lintelHeight, moves, picParts, sillSide } from './parts.ts';
+import {
+  boundsOf,
+  handleOf,
+  lintelHeight,
+  mirrorPath,
+  moves,
+  picParts,
+  seenOutside,
+  shownEdges,
+  sillSide,
+} from './parts.ts';
 
-/** Kóty dílů prvního dělení; díl „zbytek“ kurzívou. */
-function splitDims(t: WindowType, f: ElevFrame, y: number, x: number): string {
-  const { m } = f;
-  const splits = picParts(t).splits;
-  const cols = splits.find((s) => s.dir === 'cols');
-  const rows = splits.find((s) => s.dir === 'rows');
-  let out = '';
-  if (cols) {
-    const n = cols.bounds.length - 1;
-    const xs = cols.bounds.map((b, i) => (i === 0 ? 0 : i === n ? t.width : cols.rect.x0 + b));
-    for (let i = 0; i < n; i++) {
-      const [a, b] = [xs[i] ?? 0, xs[i + 1] ?? 0];
-      out += dim([m(a, 0)[0], y], [m(b, 0)[0], y], mm(b - a), {
-        k: 'cols',
-        side: -8,
-        result: cols.sizes[i] == null,
-      });
-    }
-  }
-  if (rows) {
-    const n = rows.bounds.length - 1;
-    const zs = rows.bounds.map((b, i) => (i === 0 ? t.height : i === n ? 0 : rows.rect.z1 - b));
-    for (let i = 0; i < n; i++) {
-      const [a, b] = [zs[i + 1] ?? 0, zs[i] ?? 0];
-      out += dim([x, m(0, a)[1]], [x, m(0, b)[1]], mm(b - a), {
-        k: 'cols',
-        side: 9,
-        result: rows.sizes[i] == null,
-      });
-    }
-  }
-  return out;
+/** Klíč kóty dílu: cesta k dělení v typu a pořadí dílu („cell-0-1:2“). */
+export const cellKey = (path: readonly number[], i: number): string => `cell-${path.join('-')}:${i}`;
+
+/** Které dělení se kótuje: nejbližší kolem vybraného pole, jinak první. */
+function dimmed(t: WindowType, dir: 'cols' | 'rows', focus: readonly number[] | null) {
+  const all = picParts(t).splits.filter((s) => s.dir === dir);
+  const around = all.filter(
+    (s) => focus && s.path.every((v, i) => v === focus[i]) && s.path.length < focus.length,
+  );
+  return around.at(-1) ?? all[0];
+}
+
+/** Kóty dílů; díl „zbytek“ kurzívou. */
+function splitDims(
+  t: WindowType,
+  f: ElevFrame,
+  [y, x]: P2,
+  outside: boolean,
+  focus: readonly number[] | null,
+): string {
+  const seen = focus && outside ? mirrorPath(seenOutside(t), focus) : focus;
+  return (['cols', 'rows'] as const)
+    .map((dir) => {
+      const s = dimmed(t, dir, seen);
+      if (!s) return '';
+      const at = shownEdges(t, s);
+      const n = s.sizes.length;
+      const own = outside ? mirrorPath(t, s.path) : s.path;
+      const px = (v: number): P2 => (dir === 'cols' ? [f.m(v, 0)[0], y] : [x, f.m(0, v)[1]]);
+      return s.sizes
+        .map((size, i) => {
+          const [a, b] = [at[i] ?? 0, at[i + 1] ?? 0];
+          const [lo, hi] = [Math.min(a, b), Math.max(a, b)];
+          const k = cellKey(own, outside && dir === 'cols' ? n - 1 - i : i);
+          return dim(px(lo), px(hi), mm(hi - lo), {
+            k: `cols ${k}`,
+            side: dir === 'cols' ? -8 : 9,
+            result: size == null,
+          });
+        })
+        .join('');
+    })
+    .join('');
 }
 
 /** Celkové kóty: šířka nahoře, výška vpravo, parapet vlevo. */
-function mainDims(t: WindowType, f: ElevFrame): string {
+function mainDims(t: WindowType, f: ElevFrame, outside: boolean, focus: readonly number[] | null): string {
   const { m, wall } = f;
   const top = m(0, wall.z1)[1];
   const y = top - (f.cols ? 25 : 8);
@@ -55,7 +76,7 @@ function mainDims(t: WindowType, f: ElevFrame): string {
       [m(t.width, t.height), [x1, y]],
     ],
   });
-  out += splitDims(t, f, top - 8, xr - 17);
+  out += splitDims(t, f, [top - 8, xr - 17], outside, focus);
   out += dim([xr, z0], [xr, z1], mm(t.height), {
     k: 'h',
     side: 9,
@@ -140,5 +161,10 @@ function aroundDims(t: WindowType, f: ElevFrame, outside: boolean): string {
   return out;
 }
 
-export const elevationDims = (t: WindowType, f: ElevFrame, outside: boolean): string =>
-  mainDims(t, f) + profileDims(t, f) + shapeDims(t, f, outside) + aroundDims(t, f, outside);
+export const elevationDims = (
+  t: WindowType,
+  f: ElevFrame,
+  outside: boolean,
+  focus: readonly number[] | null = null,
+): string =>
+  mainDims(t, f, outside, focus) + profileDims(t, f) + shapeDims(t, f, outside) + aroundDims(t, f, outside);

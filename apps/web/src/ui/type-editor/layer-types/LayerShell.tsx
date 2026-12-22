@@ -4,7 +4,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { openUndoScope } from '../../../session/history.ts';
 import type { Session } from '../../../session/session.ts';
-import { windowUi } from '../../../session/window-state.ts';
 import { useDrafts } from '../../field-picture/FieldScope.tsx';
 import { panelStore } from '../../field-picture/panel-memory.ts';
 import { tokens } from '../shell/keys.ts';
@@ -68,7 +67,7 @@ export const keepLayerType = (kind: LayerKind) => (s: Session) => {
 export function LayerShell({ s, kind }: { s: Session; kind: LayerKind }) {
   // Zpět v okně nevrátí nic staršího než jeho otevření (společná hranice s okny a dveřmi).
   useEffect(() => {
-    openUndoScope(s, 'type-editor', () => s.typeEditor !== null || !!windowUi(s).editor?.back);
+    openUndoScope(s, 'type-editor', () => s.typeEditor !== null);
   }, [s]);
   const [drafts, setDraft] = useDrafts();
   const [dim, setDim] = useState<{ id: string; v: number } | null>(null);

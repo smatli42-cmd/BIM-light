@@ -1,6 +1,7 @@
 // Stav rozhraní oken a dveří mimo model (jeden na session, jako stav 3D okna): výchozí typ nástrojů
 // Okno / Dveře a stav editoru okna (katalog okna-dveře 21, 23). Model mění jen příkazy.
 import { templateByKey, type GridPath, type Id, type WindowKind, type WindowType } from '@bim-light/core';
+import { flag } from '../flags.ts';
 import { openUndoScope } from './history.ts';
 import type { Session } from './session.ts';
 import { dropMaterialPick } from './material-pick.ts';
@@ -23,6 +24,12 @@ interface WindowUi {
   choice: Record<WindowKind, WindowChoice>;
   mirror: boolean;
   editor: WindowEditorState | null;
+  /** Sekce, kterou má okno Editoru typů při příštím vykreslení otevřít (členění = dřívější grafický editor). */
+  section: 'grid' | 'dims' | null;
+  /** Je v Editoru typů otevřené členění? */
+  gridOpen: boolean;
+  /** Parapet dalších vložených oken (null = výchozí z typu). */
+  sill: number | null;
   /** Záložka info boxu vybraného okna (Ardit Instance / Typ). */
   tab: 'instance' | 'type';
 }
@@ -36,6 +43,9 @@ export function windowUi(s: Session): WindowUi {
       choice: { window: { template: 'okno-1k' }, door: { template: 'dvere-1k' } },
       mirror: false,
       editor: null,
+      section: null,
+      gridOpen: false,
+      sill: null,
       tab: 'instance',
     };
     states.set(s, u);
@@ -59,8 +69,21 @@ export function choiceSize(s: Session, kind: WindowKind): { width: number; heigh
   return tpl ?? { width: 900, height: 1200, sill: kind === 'door' ? 0 : 900 };
 }
 
+/** Členění v okně Editoru typů – náhrada grafického editoru (?flags=editor-typu-okna-2). */
+const gridInTypes = () => flag('editor-typu-okna-2');
+
+function openTypes(s: Session, typeId: Id, section: 'grid' | 'dims') {
+  const u = windowUi(s);
+  u.section = section;
+  u.gridOpen = section === 'grid';
+  dropMaterialPick(s);
+  s.typeEditor = typeId;
+  s.changed();
+}
+
 /** Grafický editor okna; `back` = otevřený z editoru typů (Hotovo se do něj vrátí). */
 export function openWindowEditor(s: Session, typeId: Id, back = false) {
+  if (gridInTypes()) return openTypes(s, typeId, 'grid');
   // Zpět v editoru nevrátí nic staršího než jeho otevření (revize 62-1).
   openUndoScope(s, 'window-editor', () => windowUi(s).editor !== null);
   windowUi(s).editor = { typeId, path: null, tool: 'select', side: 'inside', view: '2d', back };
@@ -82,7 +105,8 @@ export function openWindowEditorKind(s: Session): { open: 'graphic' | 'types' | 
   const e = windowUi(s).editor;
   if (e) return { open: 'graphic', typeId: e.typeId };
   const t = s.typeEditor;
-  return t && s.model.windowTypes[t] ? { open: 'types', typeId: t } : { open: 'none', typeId: null };
+  if (!t || !s.model.windowTypes[t]) return { open: 'none', typeId: null };
+  return { open: gridInTypes() && windowUi(s).gridOpen ? 'graphic' : 'types', typeId: t };
 }
 
 /**
@@ -91,6 +115,11 @@ export function openWindowEditorKind(s: Session): { open: 'graphic' | 'types' | 
  * do grafického (z editoru typů se Hotovo vrátí zpět), do základního editoru typů, nebo zavřít.
  */
 export function switchWindowEditor(s: Session, to: 'graphic' | 'types' | 'none', typeId: Id) {
+  if (gridInTypes() && to !== 'none') {
+    const now = openWindowEditorKind(s);
+    if (now.open === to && now.typeId === typeId) return;
+    return openTypes(s, typeId, to === 'graphic' ? 'grid' : 'dims');
+  }
   const e = windowUi(s).editor;
   if (to === 'graphic') {
     // Už otevřený grafický editor téhož typu zůstane, jak je (nástroj, výběr pole, návrat do editoru typů).

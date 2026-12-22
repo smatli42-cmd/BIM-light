@@ -41,7 +41,8 @@ export const PREVIEW: ViewSize = { w: 430, h: 340 };
 /** Zvětšení pevných mezí měřítka s velikostí plochy. */
 export const grow = ({ w, h }: ViewSize): number => Math.max(1, Math.min(w / PREVIEW.w, h / PREVIEW.h));
 
-function frameOf(t: WindowType, { w, h }: ViewSize): ElevFrame {
+/** Umístění pohledu do plochy; `t` už tak, jak ho vidí pozorovatel. */
+export function elevationFrame(t: WindowType, { w, h }: ViewSize): ElevFrame {
   const roof = !!t.roof;
   const splits = picParts(t).splits;
   const [cols, rows] = [splits.some((x) => x.dir === 'cols'), splits.some((x) => x.dir === 'rows')];
@@ -104,10 +105,15 @@ function fittings(t: WindowType, { m, s, wall: b }: ElevFrame, outside: boolean)
   return out;
 }
 
-/** Velký pohled s kótami. */
-export function elevation(type: WindowType, size: ViewSize = PREVIEW, outside = false): string {
+/** Velký pohled s kótami; `focus` = pole, jehož dělení se kótuje (jinak první dělení typu). */
+export function elevation(
+  type: WindowType,
+  size: ViewSize = PREVIEW,
+  outside = false,
+  focus: readonly number[] | null = null,
+): string {
   const t = outside ? seenOutside(type) : type;
-  const f = frameOf(t, size);
+  const f = elevationFrame(t, size);
   let g = t.roof ? roofing(t, f) : wall(t, f);
   g += poly('hole', mapped(picParts(t).hole, f.m), 'joint');
   g += elevationBody(t, f.m, f.s, 2, { bare: outside && t.kind === 'window' }).svg;
@@ -115,7 +121,7 @@ export function elevation(type: WindowType, size: ViewSize = PREVIEW, outside = 
   const side = outside ? 'zvenku' : 'zevnitř';
   const text = t.roof ? `pohled kolmo na střechu, ${side}` : `pohled ${side}`;
   const cap = caption([size.w - 6, size.h - 8], text, 'end');
-  return picture(size.w, size.h, g + elevationDims(t, f, outside) + cap, {
+  return picture(size.w, size.h, g + elevationDims(t, f, outside, focus) + cap, {
     label: `${esc(t.name)} – pohled`,
   });
 }

@@ -108,6 +108,7 @@ export function Btn(
     testid: string;
     kind?: string;
     title?: string | undefined;
+    disabled?: boolean;
     onClick: () => void;
     children: ComponentChildren;
   },
@@ -118,6 +119,7 @@ export function Btn(
       class={`fp-btn ${p.kind ?? ''}`}
       data-testid={p.testid}
       title={p.title}
+      disabled={p.disabled}
       onClick={p.onClick}
       {...ref(p)}
     >

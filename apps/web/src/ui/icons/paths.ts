@@ -111,6 +111,8 @@ const OWN_ICONS = {
   extend: ['M3 12h12', 'M12 9l3 3-3 3', 'M19 4v16', 'M3 9v6'],
   'trim-element': ['M3 12h9', 'M12 4v16', 'M15 9.5l5 5', 'M20 9.5l-5 5', 'M3 9v6'],
   split: ['M3 12h7', 'M14 12h7', 'M12 4v4', 'M12 16v4', 'M10 9l4 6'],
+  // Dvě křídla bez sloupku (Editor typů – Štulp).
+  stulp: ['M4 12h16', 'M12 5v4', 'M12 15v4'],
   // Dělit ve výkresu obkladu: plocha (rámeček) a dělicí čára přes ni – svisle, vodorovně, šikmo.
   'divide-v': ['M5 5h14v14H5z', 'M12 2v20'],
   'divide-h': ['M5 5h14v14H5z', 'M2 12h20'],

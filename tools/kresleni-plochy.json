@@ -5,7 +5,8 @@
     "apps/web/src/ui/section/SectionCanvas.tsx": "okno řezu a pohledu (RK3) – události jdou do Controlleru nad plochou řezu (interaction/section/surface.ts)",
     "apps/web/src/ui/cabinet-editor/editor-host.ts": "editor skříně (RK2) – tahy jdou do interaction/plane-drag.ts, pomůcky kreslí interaction/plane-drag-paint.ts",
     "apps/web/src/ui/assembly-editor/shared-end-drag.ts": "editor sestavy (A5d) – tah konce společného dílu jde do interaction/plane-drag.ts",
-    "apps/web/src/ui/assembly-editor/assembly-dim-hover.ts": "editor sestavy (A5d 4) – body nástroje Kóta jdou do interaction/plane-pick.ts, přichycení jádro assemblyDimSnap"
+    "apps/web/src/ui/assembly-editor/assembly-dim-hover.ts": "editor sestavy (A5d 4) – body nástroje Kóta jdou do interaction/plane-pick.ts, přichycení jádro assemblyDimSnap",
+    "apps/web/src/ui/type-editor/window-types/grid/use-stage.ts": "členění okna v náhledu Editoru typů (RK6) – tah dělení jde do interaction/plane-drag.ts, bod nástrojů do interaction/plane-pick.ts, přichycení jádro divideTargets"
   },
   "neni-kresleni": {
     "apps/web/src/ui/label-editor/LabelPreview.tsx": "odtažení popisky v náhledu typu (ukáže odkazovou čáru), do modelu se nic nezapisuje",
@@ -16,6 +17,7 @@
     "apps/web/src/ui/layout/Splitter.tsx": "tažení dělítka panelů, ne kresba",
     "apps/web/src/ui/layout/WindowSplitter.tsx": "tažení dělítka oken, ne kresba",
     "apps/web/src/ui/window-editor/preview-scene.ts": "otáčení kamery 3D náhledu okna",
+    "apps/web/src/ui/type-editor/shell/orbit.ts": "otáčení 3D obrázku v náhledu Editoru typů",
     "apps/web/src/view3d/use-hover-3d.ts": "karta prvku pod kurzorem ve 3D",
     "apps/web/src/view3d/use-viewer.ts": "navigace kamery ve 3D",
     "apps/web/src/view3d/walk.ts": "procházka ve 3D",

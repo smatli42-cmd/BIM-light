@@ -207,7 +207,12 @@ function extras(c: Axo, exterior: boolean): Solid[] {
 }
 
 /** 3D náhled zevnitř (jako pohled), nebo zvenku. */
-export function axonometry(t: WindowType, { w, h }: ViewSize = PREVIEW, outside = false): string {
+export function axonometry(
+  t: WindowType,
+  { w, h }: ViewSize = PREVIEW,
+  outside = false,
+  turn = { az: 0, el: 0 },
+): string {
   const [sin, cos] = [Math.sin(rad(SLOPE)), Math.cos(rad(SLOPE))];
   const seat = t.roof ? seatOf(t.roof) : 0;
   const d = wallDepths(t);
@@ -220,7 +225,8 @@ export function axonometry(t: WindowType, { w, h }: ViewSize = PREVIEW, outside 
   };
   const below = t.roof ? 420 : Math.max(0, Math.min(t.sill, 900));
   const scene = [...around(c, 420, below, 420), ...frameSolids(c), ...extras(c, d.exterior)];
-  const view = outside ? { az: 118, el: t.roof ? 38 : 16 } : { az: -62, el: t.roof ? -30 : 16 };
+  const start = outside ? { az: 118, el: t.roof ? 38 : 16 } : { az: -62, el: t.roof ? -30 : 16 };
+  const view = { az: start.az + turn.az, el: Math.max(-80, Math.min(80, start.el + turn.el)) };
   const o = { w, h, ...view, pad: 14, cls: 'wp', label: `${esc(t.name)} – 3D` };
   // Prstence tvarovaných oken obsah obepínají, kvádry to nejsou – tam zbývá řazení po kouscích.
   if (t.shape.kind !== 'rect') return renderSolids(scene, { ...o, step: 130 });

@@ -13,6 +13,8 @@ export interface TypeCtx {
   readonly set: (patch: Patch) => void;
   /** Hodnota právě psaná do kóty v náhledu – pole vpravo se mění zároveň. */
   readonly typed: (id: NumId) => number | undefined;
+  /** Kóta právě přepisovaná v náhledu (velikosti dílů členění nejsou v tabulce polí). */
+  readonly dim: { readonly id: string; readonly v: number } | null;
 }
 
 export function NumBox({ c, id }: { c: TypeCtx; id: NumId }) {
