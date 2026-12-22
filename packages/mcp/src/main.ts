@@ -9,6 +9,7 @@ import { INSTRUCTIONS } from './instructions.ts';
 import { LivePages } from './live-pages.ts';
 import { LivePort } from './live-port.ts';
 import { Router } from './router.ts';
+import { loadSolidKernel } from './solid-kernel.ts';
 
 const server = new Server(
   { name: 'bim-light', version: '0.2.0' },
@@ -30,5 +31,6 @@ server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: router.listTool
 server.setRequestHandler(CallToolRequestSchema, (req) =>
   router.callTool(req.params.name, (req.params.arguments ?? {}) as Record<string, unknown>),
 );
+await loadSolidKernel();
 await server.connect(new StdioServerTransport());
 console.error('BIM-light MCP server běží (stdio); most naživo otevře port až při app_list.');

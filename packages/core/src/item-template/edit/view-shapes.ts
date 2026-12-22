@@ -7,6 +7,7 @@ import type { Vec2 } from '../../geometry/index.ts';
 import { meshSilhouette, type MeshView } from '../../mesh/index.ts';
 import { convexHull } from '../../outline2d/union.ts';
 import { prism } from '../../stair/prism.ts';
+import { boxPiece } from '../part-mesh.ts';
 import type { PartSolid } from '../parts.ts';
 import { partUnits } from '../plan-units.ts';
 import type { Axis } from './size-expr.ts';
@@ -35,12 +36,6 @@ export interface TemplateShape {
   /** V půdorysu zakryté vyšším dílem (kreslí se čárkovaně). */
   readonly hidden: boolean;
   readonly cut: boolean;
-}
-
-/** Vrcholy tělesa: podstavy kvádru nebo zaobleného obdélníku. */
-function boxPiece(s: PartSolid): { a: Vec3[]; b: Vec3[] } {
-  const ring = partUnits({ ...s, z: 0, dz: 0 })[0]?.poly.outer ?? [];
-  return { a: ring.map((p) => ({ ...p, z: s.z })), b: ring.map((p) => ({ ...p, z: s.z + s.dz })) };
 }
 
 function polygonsOf(s: PartSolid, view: TemplateView): PlanePolygon[] {

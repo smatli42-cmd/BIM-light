@@ -9,11 +9,13 @@ import { MAX_PARTS, MAX_REPEAT, MAX_SOLIDS } from './formula/limits.ts';
 import {
   CUT_ROLE,
   MESH_SHAPE_KINDS,
+  VOID_ROLE,
   type Formula,
   type PartAxis,
   type PartDef,
   type PartShapeKind,
 } from './custom-types.ts';
+import { subtractParts } from './subtract-parts.ts';
 import { shapeGeometry, type SolidPiece, type TemplateProfiles } from './shapes.ts';
 
 /** Díl na číslech: jedna kopie jednoho dílu. */
@@ -31,6 +33,8 @@ export interface PartSolid {
   readonly r: number;
   /** Díl výřez (J6): nekreslí se, vyřízne otvor v hostiteli. */
   readonly cut: boolean;
+  /** Odečítaný díl (má i `cut`): vyřízne se z ostatních dílů, hostitele se netýká. */
+  readonly void?: true;
   /** Tvar dílu (PS3); chybí = kvádr. */
   readonly kind?: Exclude<PartShapeKind, 'box' | 'roundedBox'>;
   /** Osa válce a vytažení. */
@@ -46,6 +50,8 @@ export interface PartSolid {
 export interface PartsResult {
   readonly solids: readonly PartSolid[];
   readonly issues: readonly FormulaIssue[];
+  /** Upozornění, která výpočtu nebrání (odečítaný díl se ničeho nedotýká). */
+  readonly notes?: readonly string[];
 }
 
 const DIMS = ['x', 'y', 'z', 'dx', 'dy', 'dz'] as const;
@@ -113,7 +119,11 @@ function solidOf(
   if (r < 0 || (r > 0 && 2 * r > Math.min(s.dx, s.dy)))
     issues.push({ path: `${path}.shape.r`, message: `zaoblení ${round(r)} – nejvýš polovina kratší strany` });
   if (issues.length > before) return null;
-  const base = { part: p.id, name: p.name, role: p.role, r, cut: p.role === CUT_ROLE };
+  const isVoid = p.role === VOID_ROLE;
+  const base = {
+    ...{ part: p.id, name: p.name, role: p.role, r, cut: isVoid || p.role === CUT_ROLE },
+    ...(isVoid && { void: true as const }),
+  };
   if (p.shape.kind === 'box' || p.shape.kind === 'roundedBox') return { ...base, ...s };
   const g = shapeGeometry(p.shape, s, { path, scope, profiles, issues });
   if (!g) return null;
@@ -205,6 +215,10 @@ export function evaluateParts(
       solids: [],
       issues: [...issues, { path: 'parts', message: `${solids.length} těles, nejvýš ${MAX_SOLIDS}` }],
     };
-  const heavy = meshLimitIssue(parts, solids);
-  return heavy ? { solids: [], issues: [...issues, heavy] } : { solids, issues };
+  const early = meshLimitIssue(parts, solids);
+  if (early || issues.length)
+    return { solids: early ? [] : solids, issues: early ? [...issues, early] : issues };
+  const done = subtractParts(parts, solids);
+  const heavy = meshLimitIssue(parts, done.solids);
+  return heavy ? { solids: [], issues: [heavy] } : done;
 }

@@ -1,6 +1,6 @@
 // Tvar a materiál dílu (schválená maketa A2): změna tvaru zachová polohu, rozměr i název; materiál je skupina šablony
 // (díl s materiálem Výřez jen vyřezává). „Nová skupina…“ založí skupinu a rovnou do ní díl zařadí.
-import { CUT_ROLE, PART_KINDS, partKindOf } from '@bim-light/core';
+import { CUT_ROLE, PART_KINDS, partKindOf, VOID_ROLE } from '@bim-light/core';
 import { Icon } from '../icons/Icon.tsx';
 import { Labeled } from './inputs.tsx';
 import type { PartProps } from './PartPanel.tsx';
@@ -39,17 +39,19 @@ function Role({ s, t, p, run }: PartProps & { run: Run }) {
     const role = r.ok ? r.output?.role : undefined;
     if (role && run({ role })) s.editor.squash(m, 'Nová skupina materiálu');
   };
+  // Výřez a odečítaný díl materiál nemají.
+  const own = p.role === CUT_ROLE || p.role === VOID_ROLE;
   return (
     <span class="tpl-selic">
       <i class="tpl-sw" style={{ '--sw': roleColor(s.model, t, p.role) }} />
       <select
         class="tpl-sel"
         data-testid="tpl-part-role"
-        disabled={p.role === CUT_ROLE}
+        disabled={own}
         value={p.role}
         onChange={(e) => (e.currentTarget.value === '+' ? add() : run({ role: e.currentTarget.value }))}
       >
-        {p.role === CUT_ROLE && <option value={CUT_ROLE}>{roleLabel(t, p.role)}</option>}
+        {own && <option value={p.role}>{roleLabel(t, p.role)}</option>}
         {t.roles.map((r) => (
           <option key={r.key} value={r.key}>
             {r.label}

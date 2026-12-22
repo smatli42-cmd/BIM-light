@@ -7,6 +7,7 @@ import type { CustomTemplate } from './custom-types.ts';
 import { evaluateTemplate, evaluationProblem, type TemplateEvaluation } from './evaluate-template.ts';
 import type { ParamDef } from './measures.ts';
 import type { PartSolid } from './parts.ts';
+import { solidKernelVersion } from '../mesh/index.ts';
 import { templatePlan } from './plan.ts';
 import type { TemplateProfiles } from './shapes.ts';
 
@@ -55,7 +56,7 @@ export function customShape(t: CustomTemplate, p: ItemParams, profiles: Template
 
 function shapeOf(t: CustomTemplate, e: TemplateEvaluation): ItemShape {
   const { w, d, h } = e.envelope;
-  const cuts = e.solids.filter((s) => s.cut).map(cutOf);
+  const cuts = e.solids.filter((s) => s.cut && !s.void).map(cutOf);
   return {
     width: w,
     depth: d,
@@ -78,7 +79,9 @@ function normalize(t: CustomTemplate, p: ItemParams): ItemParams {
   );
 }
 
-const CACHE = new WeakMap<CustomTemplate, WeakMap<TemplateProfiles, ItemTemplate>>();
+let CACHE = new WeakMap<CustomTemplate, WeakMap<TemplateProfiles, ItemTemplate>>();
+/** Knihovna odečítání, se kterou je mezipaměť spočítaná: po načtení knihovny se tvary počítají znovu. */
+let cachedWith = solidKernelVersion();
 const NO_PROFILES: TemplateProfiles = {};
 
 /** Vlastní šablona jako `ItemTemplate` (jedna instance na objekt šablony a profilů projektu). */
@@ -86,6 +89,10 @@ export function customItemTemplate(
   t: CustomTemplate,
   profiles: TemplateProfiles = NO_PROFILES,
 ): ItemTemplate {
+  if (cachedWith !== solidKernelVersion()) {
+    CACHE = new WeakMap();
+    cachedWith = solidKernelVersion();
+  }
   const byProfiles = CACHE.get(t) ?? new WeakMap<TemplateProfiles, ItemTemplate>();
   CACHE.set(t, byProfiles);
   const hit = byProfiles.get(profiles);

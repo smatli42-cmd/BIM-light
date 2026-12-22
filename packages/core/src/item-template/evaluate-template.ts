@@ -18,12 +18,14 @@ export interface TemplateEvaluation {
   /** Nesplněné kontroly šablony. */
   readonly failed: readonly { readonly index: number; readonly message: string }[];
   readonly solids: readonly PartSolid[];
+  /** Upozornění, která kusu nebrání (odečítaný díl se ničeho nedotýká, chybí knihovna). */
+  readonly notes?: readonly string[];
   /** Obálka těles (šířka × hloubka × výška). */
   readonly envelope: { readonly w: number; readonly d: number; readonly h: number };
 }
 
 /** Všechny díly skryté nebo výřez: kus by neměl těleso. */
-export const NO_VISIBLE = 'žádný díl se nezobrazí (všechny skryté nebo výřez)';
+export const NO_VISIBLE = 'žádný díl se nezobrazí (všechny skryté, výřez nebo odečítané)';
 
 const EMPTY = { w: 0, d: 0, h: 0 };
 
@@ -46,6 +48,7 @@ export function evaluateTemplate(
     issues,
     failed: rel.failed,
     solids: parts.solids,
+    ...(parts.notes?.length && { notes: parts.notes }),
     envelope: envelopeOf(parts.solids),
   };
 }

@@ -7,7 +7,7 @@ import { namesIn } from '../formula/evaluate.ts';
 import { parseFormula } from '../formula/parser.ts';
 
 /** Texty ve tvaru, které nejsou vzorec. */
-const NOT_FORMULA = new Set(['kind', 'axis', 'fit', 'profileId', 'plane', 'mode']);
+const NOT_FORMULA = new Set(['kind', 'axis', 'fit', 'profileId', 'plane', 'mode', 'edge']);
 
 type Map1 = (f: string | number) => string | number;
 
@@ -23,11 +23,12 @@ function mapDeep(v: unknown, f: Map1): unknown {
 export const mapShape = (s: PartShape, f: Map1): PartShape => mapDeep(s, f) as PartShape;
 
 function mapPart(p: PartDef, f: Map1): PartDef {
-  const { id, name, role, shape, mirror, repeat, ...formulas } = p;
+  const { id, name, role, from, shape, mirror, repeat, ...formulas } = p;
   return {
     id,
     name,
     role,
+    ...(from && { from }),
     shape: mapShape(shape, f),
     ...(Object.fromEntries(Object.entries(formulas).map(([k, v]) => [k, f(v)])) as Pick<
       PartDef,

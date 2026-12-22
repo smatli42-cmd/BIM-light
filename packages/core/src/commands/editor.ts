@@ -237,6 +237,14 @@ export class Editor {
     this.set(model);
   }
 
+  /** Tvary vlastních šablon se spočítají znovu (načetla se knihovna odečítání); krok Zpět nevzniká. */
+  refreshTemplates() {
+    const itemTemplates = Object.fromEntries(
+      Object.entries(this.current.itemTemplates).map(([id, t]) => [id, { ...t }]),
+    );
+    this.set({ ...this.current, itemTemplates });
+  }
+
   /** Uloží model i historii (cvičný projekt v lekci: po skončení se vrátí původní stav). */
   saveState(): EditorState {
     return { model: this.current, ...this.steps.save() };

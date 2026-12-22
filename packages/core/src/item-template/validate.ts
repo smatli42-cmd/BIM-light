@@ -6,6 +6,7 @@ import { validateParams } from './measures.ts';
 import {
   CUT_ROLE,
   MESH_SHAPE_KINDS,
+  VOID_ROLE,
   ITEM_FUNCTIONS,
   ITEM_MOUNT_KINDS,
   type CustomTemplateDef,
@@ -17,8 +18,8 @@ import { isFormula, shapeIssues } from './validate-shape.ts';
 function partIssues(p: PartDef, path: string, roles: readonly string[]): FormulaIssue[] {
   const out: FormulaIssue[] = [];
   if (!p.id) out.push({ path: `${path}.id`, message: 'díl potřebuje id' });
-  if (!roles.includes(p.role) && p.role !== CUT_ROLE) {
-    const known = [...roles, CUT_ROLE];
+  if (!roles.includes(p.role) && p.role !== CUT_ROLE && p.role !== VOID_ROLE) {
+    const known = [...roles, CUT_ROLE, VOID_ROLE];
     out.push({ path: `${path}.role`, message: `neznámá role „${p.role}“${didYouMean(p.role, known)}` });
   }
   const shape = shapeIssues(p, path);
@@ -36,6 +37,26 @@ function partIssues(p: PartDef, path: string, roles: readonly string[]): Formula
   return out;
 }
 
+/** Odečítaný díl: `from` jen u role „odečíst“, jména dílů s tělesem. */
+function voidIssues(p: PartDef, path: string, parts: readonly PartDef[]): FormulaIssue[] {
+  if (p.from === undefined) return [];
+  const at = `${path}.from`;
+  if (p.role !== VOID_ROLE) return [{ path: at, message: `pole from má jen díl role „${VOID_ROLE}“` }];
+  if (!Array.isArray(p.from) || !p.from.length)
+    return [{ path: at, message: 'from je seznam id dílů; bez něj se odečte ze všech, kterých se dotýká' }];
+  const known = parts.filter((q) => q.role !== VOID_ROLE && q.role !== CUT_ROLE).map((q) => q.id);
+  return p.from.flatMap((id, i) =>
+    known.includes(id)
+      ? []
+      : [
+          {
+            path: `${at}[${i}]`,
+            message: `díl „${id}“ s tělesem v šabloně není${didYouMean(String(id), known)}`,
+          },
+        ],
+  );
+}
+
 /** Úchytka čela (KOV, Rozhodl Code KOV 2): jediné uložení `front` a funkce kování. */
 function frontIssues(d: CustomTemplateDef, mounts: readonly string[]): FormulaIssue[] {
   if (!mounts.includes('front')) return [];
@@ -46,6 +67,8 @@ function frontIssues(d: CustomTemplateDef, mounts: readonly string[]): FormulaIs
     out.push({ path: 'function', message: 'úchytka čela (uložení „front“) má funkci „hardware“ (kování)' });
   // Úchytku čela kreslí skříň z konvexních těles (cabinet/handle-custom.ts), síť neumí.
   (d.parts ?? []).forEach((p, i) => {
+    if (p.role === VOID_ROLE)
+      out.push({ path: `parts[${i}].role`, message: 'úchytka čela zatím odečítání dílů neumí' });
     if (MESH_SHAPE_KINDS.includes(p.shape?.kind))
       out.push({
         path: `parts[${i}].shape.kind`,
@@ -82,11 +105,14 @@ export function definitionIssues(d: CustomTemplateDef): FormulaIssue[] {
   const out = [...headIssues(d), ...validateParams(d.params ?? [])];
   const roles = (d.roles ?? []).map((r) => r.key);
   if (new Set(roles).size !== roles.length) out.push({ path: 'roles', message: 'klíč role se opakuje' });
-  if (roles.includes(CUT_ROLE)) out.push({ path: 'roles', message: `„${CUT_ROLE}“ je vyhrazená role dílu` });
+  for (const own of [CUT_ROLE, VOID_ROLE])
+    if (roles.includes(own)) out.push({ path: 'roles', message: `„${own}“ je vyhrazená role dílu` });
   const parts = d.parts ?? [];
   if (!parts.length) out.push({ path: 'parts', message: NO_PARTS });
   const ids = parts.map((p) => p.id);
   if (new Set(ids).size !== ids.length) out.push({ path: 'parts', message: 'id dílu se opakuje' });
-  parts.forEach((p, i) => out.push(...partIssues(p, `parts[${i}]`, roles)));
+  parts.forEach((p, i) =>
+    out.push(...partIssues(p, `parts[${i}]`, roles), ...voidIssues(p, `parts[${i}]`, parts)),
+  );
   return out;
 }

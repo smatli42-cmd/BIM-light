@@ -1,7 +1,14 @@
 // Popis jazyka šablon pro AI (navrh-p2b-sablony 6.2 `itemTemplate.language`, PS5): vzorce, míry, díly,
 // tvary, osy, uložení, limity, postup a jeden příklad. Seznamy (funkce, vyhrazená slova, jednotky, tvary,
 // uložení, limity) se berou z kódu jádra, ať se popis nerozejde s tím, co jádro umí (Rozhodl Code PS5 7).
-import { CUT_ROLE, ITEM_FUNCTIONS, ITEM_MOUNT_KINDS, PART_AXES, PART_SHAPE_KINDS } from './custom-types.ts';
+import {
+  CUT_ROLE,
+  ITEM_FUNCTIONS,
+  ITEM_MOUNT_KINDS,
+  PART_AXES,
+  PART_SHAPE_KINDS,
+  VOID_ROLE,
+} from './custom-types.ts';
 import { COFFEE_TABLE } from './example.ts';
 import { ROUND_STIRRUP } from './example-handles.ts';
 import * as L from './formula/limits.ts';
@@ -120,7 +127,10 @@ function definitionPart() {
     roles: '{ key, label } – role materiálu (top, frame, seat…); materiál určuje typ',
     parts:
       '{ id, name, role, shape, x, y, z, dx, dy, dz, when, repeat { count, dx, dy, dz }, mirror x|y }; ' +
-      `role „${CUT_ROLE}“ = díl se nekreslí a vyřízne otvor v hostiteli (box, válec a obrys s osou z)`,
+      `role „${CUT_ROLE}“ = díl se nekreslí a vyřízne otvor v hostiteli (box, válec a obrys s osou z); ` +
+      `role „${VOID_ROLE}“ = díl libovolného tvaru se nekreslí a odečte se z ostatních dílů předmětu (otvor ` +
+      'baterie, přepad, výpust, kapsa); from [id dílů] ho omezí jen na některé. Aby otvor prošel skrz, nech díl ' +
+      'přesahovat povrch aspoň o 1 mm',
   };
 }
 

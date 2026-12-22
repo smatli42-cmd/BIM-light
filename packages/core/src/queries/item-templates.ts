@@ -52,8 +52,8 @@ export const itemTemplateEvaluate = defineQuery<
   description:
     'Spočítá vlastní šablonu (uloženou id, nebo neuloženou definition) pro míry params (chybějící = ' +
     'výchozí): values (míry a odvozené hodnoty), parts (díly na čísla: part, name, role, x, y, z, dx, dy, ' +
-    'dz, r, cut = výřez, u rotace, trubky a přechodu triangles = počet trojúhelníků), envelope (w × d × h), adjusted (míry upravené na rozsah), issues (chyby s cestou ' +
-    'a znakem), failed (nesplněné kontroly), notes (otvory obrysu z výkresu). Nic neukládá.',
+    'dz, r, cut = výřez, void = odečítaný díl, u oblých tvarů a dílů po odečtení triangles = počet trojúhelníků), envelope (w × d × h), adjusted (míry upravené na rozsah), issues (chyby s cestou ' +
+    'a znakem), failed (nesplněné kontroly), notes (otvory obrysu z výkresu, odečítaný díl se ničeho nedotýká). Nic neukládá.',
   group: 'Nábytek',
   params: S.object(
     {
@@ -65,8 +65,9 @@ export const itemTemplateEvaluate = defineQuery<
   ),
   run: (m, p) => {
     const raw = p.definition ?? (p.id ? templateIn(m, p.id) : fail('invalid-params', 'id nebo definition'));
-    const { def: d, notes } = sheetContours(raw);
+    const { def: d, notes: sheet } = sheetContours(raw);
     const e = evaluateTemplate(d, p.params ?? {}, m.profiles);
+    const notes = [...sheet, ...(e.notes ?? [])];
     return {
       ...(notes.length && { notes }),
       values: e.values,

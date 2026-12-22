@@ -12,6 +12,7 @@
     "@anthropic-ai/sdk": "^1.18.0",
     "@bim-light/core": "0.0.0",
     "@bim-light/ifc": "0.0.0",
+    "manifold-3d": "^4.0.0",
     "polygon-clipping": "^0.15.7",
     "preact": "^11.2.0",
     "three": "^0.171.0"

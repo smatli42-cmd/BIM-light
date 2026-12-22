@@ -4,8 +4,9 @@
 import type { Model } from '@bim-light/core';
 import { Controller } from '../interaction/controller.ts';
 import { isStoredSafeMode } from '../platform/stored.ts';
+import { watchSolidKernel } from '../platform/solid-kernel.ts';
 import { browserArchive } from '../platform/project-platform.ts';
-import { initProject, watchAutosave, type ProjectInit } from '../session/project.ts';
+import { initProject, refreshShapes, watchAutosave, type ProjectInit } from '../session/project.ts';
 import { watchGroups } from '../session/group-watch.ts';
 import { Session } from '../session/session.ts';
 import { installGlobalErrors } from '../ui/guard/global-errors.ts';
@@ -25,9 +26,19 @@ export interface Boot {
 }
 
 let seq = 0;
+let current: Session | null = null;
+
+/** Odečítání těles se načte, až ho šablona potřebuje; pak se tvary přepočítají v otevřeném projektu. */
+function prepareSolidKernel() {
+  watchSolidKernel(
+    () => current && refreshShapes(current),
+    () => current?.toast('Odečítání těles se nepodařilo načíst – předměty jsou zatím bez otvorů.', 'bad'),
+  );
+}
 
 function boot(model: Model | undefined, init: ProjectInit, fit: boolean, skipped: string[] = []): Boot {
   const s = new Session(model);
+  current = s;
   applyTheme(s.theme);
   applyPanelSizes();
   applyWindowSplit();
@@ -42,6 +53,7 @@ function boot(model: Model | undefined, init: ProjectInit, fit: boolean, skipped
 
 /** První start: ukázka z adresy, v bezpečném režimu prázdný projekt (základ 35b). */
 export function startApp(): Boot {
+  prepareSolidKernel();
   const safe = isStoredSafeMode();
   const opened = safe ? {} : sampleFromUrl(window.location.search);
   const key = new URLSearchParams(window.location.search).get(SAMPLE_PARAM);

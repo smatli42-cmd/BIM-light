@@ -2,6 +2,7 @@
 // data z šablony a jejího výpočtu, bez DOM – sekce je jen vypíšou.
 import {
   CUT_ROLE,
+  VOID_ROLE,
   formulaValue,
   FUNCTION_RULES,
   neededSizes,
@@ -186,5 +187,7 @@ export function itemText(t: CustomTemplate): string {
   return `${FUNCTION_RULES[t.function ?? 'furniture'].label}, ${where}${t.parts.length ? `, značka ${t.markPrefix}` : ''}`;
 }
 
+const OWN_ROLES: Readonly<Record<string, string>> = { [CUT_ROLE]: 'Výřez', [VOID_ROLE]: 'Odečíst' };
+
 export const roleLabel = (t: CustomTemplate, key: string) =>
-  key === CUT_ROLE ? 'Výřez' : (t.roles.find((r) => r.key === key)?.label ?? key);
+  OWN_ROLES[key] ?? t.roles.find((r) => r.key === key)?.label ?? key;

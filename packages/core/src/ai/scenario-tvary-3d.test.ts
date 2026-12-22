@@ -1,15 +1,17 @@
 // AI scénář – 3D tvary předmětů (docs/STAV-tvary-3d.md T2 / 8): AI jen JSON voláními založí umyvadlo na desku
 // z rotace profilu a sifon z trubky, umístí je na pracovní desku (otvor odpadu se vyřízne), změní průměr,
 // zkontroluje řez; chybný tvar vrátí chybu s cestou; celé založení je jeden krok Zpět.
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { AiSession } from '../ai-session/session.ts';
 import { sequentialIds } from '../ids/index.ts';
 import { itemSolids } from '../item/solids.ts';
-import { edges3d } from '../mesh/index.ts';
+import { edges3d, meshVolume } from '../mesh/index.ts';
 import { createEmptyProject } from '../model/create.ts';
 import { ROUND_BASIN, TUBE_TRAP } from '../samples/item-template-round.ts';
 import { WALL_BASIN } from '../samples/item-template-hollow.ts';
+import { DRILLED_BASIN } from '../samples/item-template-void.ts';
 import { WC_BODY } from '../samples/item-template-loft.ts';
+import { loadTestKernel } from '../testing/solid-kernel.ts';
 import { must, room, start } from './scenario-helpers.ts';
 
 const T = 'STAV-tvary-3d T2 / 8';
@@ -205,5 +207,44 @@ describe(`AI scénář: ${H6} – hrany ve 3D`, () => {
     const forced = drawn();
     c.ai.call('itemTemplate.update', { id: template, definition: withEdge(false) });
     expect(drawn()).toBeLessThan(forced);
+  });
+});
+
+const O8 = 'STAV-tvary-3d O / 8';
+
+describe(`AI scénář: ${O8} – odečtení otvorů`, () => {
+  beforeAll(loadTestKernel);
+
+  it(`${O8}: AI odečte otvory z umyvadla, opraví odkaz na díl, vypne otvor baterie mírou a jeden díl smaže`, () => {
+    const c = start();
+    expect(JSON.stringify(c.ai.call('itemTemplate.language', {}))).toMatch(/odečíst/);
+    type Eval = {
+      issues: { path: string; message: string }[];
+      parts: { part: string; triangles?: number }[];
+    };
+    const from = (id: string) => ({
+      ...DRILLED_BASIN,
+      parts: DRILLED_BASIN.parts.map((p) => (p.id === 'p' ? { ...p, from: [id] } : p)),
+    });
+    const bad = c.ai.call<Eval>('itemTemplate.evaluate', { definition: from('umyvadlo') });
+    expect(bad.issues[0]?.path).toBe('parts[2].from[0]');
+    const definition = from('t');
+    const good = c.ai.call<Eval>('itemTemplate.evaluate', { definition });
+    expect(good.issues).toEqual([]);
+    expect(c.ai.call('itemTemplate.flex', { definition })).toMatchObject({ ok: true });
+    const [template] = c.ai.call<string[]>('itemTemplate.create', { definition });
+    const [id] = c.ai.call<string[]>('item.place', {
+      ...{ template, storeyId: c.storeyId, point: { x: 1000, y: 1000 } },
+    });
+    const volume = () => {
+      const item = must(c.ai.model().items[id!]);
+      return meshVolume(must(itemSolids(c.ai.model(), item)[0]?.mesh).local);
+    };
+    const drilled = volume();
+    c.ai.call('item.update', { itemId: id, params: { baterie: 0 } });
+    const plain = volume();
+    expect(plain).toBeGreaterThan(drilled + 10_000);
+    c.ai.call('itemTemplate.removePart', { id: template, partId: 'k' });
+    expect(volume()).toBeGreaterThan(plain + 100_000);
   });
 });

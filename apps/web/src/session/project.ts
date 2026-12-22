@@ -127,6 +127,16 @@ export function watchAutosave(s: Session, archive: ProjectArchive, delay = AUTOS
   });
 }
 
+/** Přepočte tvary šablon (knihovna odečítání se načetla); projekt se tím nestane neuloženým. */
+export function refreshShapes(s: Session) {
+  const st = projectState(s);
+  const [saved, stored] = [s.model === st.saved, s.model === st.autosaved];
+  s.editor.refreshTemplates();
+  if (saved) st.saved = s.model;
+  if (stored) st.autosaved = s.model;
+  s.changed();
+}
+
 /** Soubor byl uložen: hvězdička zmizí, verze v prohlížeči je ruční. */
 export function markSaved(s: Session, ref: FileRef) {
   const st = projectState(s);

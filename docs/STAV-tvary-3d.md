@@ -13,7 +13,8 @@ Náhled dalších etap (od T2): `nahledy/tvary3d`, ukázky `?ukazka=koupelna` a 
 | T4 | prohlubeň v přechodu (hollow) | hotovo 2026-12-22, náhled |
 | T5 | vestavěné zařizovací předměty (schválení vzhledu) | hotovo 2026-12-22, náhled, čeká na schválení |
 | T6 | IFC předmětů | – |
-| B | odečítání těles, import GLB | – |
+| B | hrany ve 3D (H), odečítání těles (O) (`SCHEMA_VERSION` 144) | hotovo 2026-12-22, náhled |
+| – | import GLB | – |
 
 ## T1 – akceptační list (testy `packages/core/src/mesh/`, `item/mesh-item.test.ts`)
 
@@ -117,7 +118,25 @@ Hrana se zkouší malým kruhem kolmo na ni: podle toho, kolik z kruhu zabírá 
 plynulé. Příprava celé koupelny trvá 114 ms (vana 30, umyvadlo 30, WC 11), jen při načtení nebo změně tvaru; stejné
 kusy ji mají společnou. Snímek při otáčení se nemění (stejný shader jako silueta).
 
+## O – odečtení tvaru (testy `item-template/subtract.test.ts`, `ai/scenario-tvary-3d.test.ts`)
+
+1. Válec odečtený z kvádru: uzavřené těleso, objem menší o válec, v řezu dva obrysy.
+2. Bez `from` se díl odečte ze všech dílů, kterých se dotýká; s `from` jen z vyjmenovaných.
+3. Opakování a zrcadlení odečítaného dílu udělá řadu otvorů.
+4. Hrana otvoru je ve 3D i v půdorysu, plášť válce čáry nemá.
+5. Vyznačené a vynucené hrany původního tvaru zůstanou, otvor je přeruší.
+6. Bez knihovny zůstane díl celý, šablona to oznámí v `notes`; po načtení se tvary spočítají znovu.
+7. Špatný `from`, díl, ze kterého nic nezbylo, a úchytka čela = chyba s cestou; díl, který se ničeho nedotýká = upozornění.
+8. AI otvory odečte, opraví odkaz na díl, vypne otvor mírou a díl smaže.
+
+Knihovna `manifold-3d` 4.0.0 (Apache-2.0, bez závislostí): 602 kB (226 kB komprimovaně) a stáhne se jen v projektu, který
+odečítaný díl má. Umyvadlo se čtyřmi otvory se spočítá za 26 ms (bez otvorů 6 ms), příprava hran 27 ms (17 ms).
+
 ## Rozhodl Code
+
+- **Odečítaný díl (O)** je role `odečíst` vedle role `výřez` (Void v Revitu): výřez řeže hostitele, `odečíst` ostatní díly
+  téhož předmětu. Tvar smí být libovolný. Když se knihovna nenačte, předmět zůstane bez otvorů a program to oznámí.
+- **Načtení knihovny (O)** není krok Zpět a projekt neoznačí za změněný.
 
 - **Hrany ve 3D (H)** se vybírají samy podle tvaru, šablony se nemusely měnit; `edge: true` proto ve 3D znamená „kde se
   povrch láme“. Kresba ve 2D (půdorys, pohled, řez) se nezměnila.

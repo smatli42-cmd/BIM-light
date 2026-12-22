@@ -80,6 +80,21 @@ describe(H, () => {
     }
   });
 
+  it(`${H} 4: úzký okraj (16 mm) má normály své vodorovné plochy a stěny mísy, ne vnější stěny`, () => {
+    const base = tub(3, 50);
+    const [top, floor] = base.hollow!.sections;
+    const shape = {
+      ...base,
+      hollow: { ...base.hollow!, sections: [{ ...top!, contour: rect(568, 368, 44) }, floor!] },
+    };
+    const { rounded, e } = levels(def(part('a', shape)));
+    expect(rounded).toEqual([200]);
+    for (let i = 0; i < e.rounded.length; i += 12) {
+      const up = Math.max(e.rounded[i + 8]!, e.rounded[i + 11]!);
+      expect(up).toBeGreaterThan(0.999);
+    }
+  });
+
   it(`${H} 2: spára dvou dílů téže keramiky není vidět, u jiného materiálu ano`, () => {
     const block = (z: number, w = 300) =>
       part(
@@ -111,7 +126,11 @@ describe(H, () => {
 
   it(`${H} 3: trubka zapuštěná oběma konci do jiných dílů si obrys nechá`, () => {
     const post = (x: number) => ({
-      ...part(`k${x}`, { kind: 'loft', axis: 'z', sections: [0, 200].map((at) => ({ at, contour: rect(60, 60, 5) })) }),
+      ...part(`k${x}`, {
+        kind: 'loft',
+        axis: 'z',
+        sections: [0, 200].map((at) => ({ at, contour: rect(60, 60, 5) })),
+      }),
       x,
     });
     const rung = part('t', { kind: 'tube', d: 20, path: [0, 400].map((x) => ({ x, y: 0, z: 0 })) }, 100);

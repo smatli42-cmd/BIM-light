@@ -95,6 +95,7 @@ interface PartPatch {
   readonly mirror?: 'x' | 'y' | null;
   readonly repeat?: PartDef['repeat'] | null;
   readonly profileId?: Id;
+  readonly from?: PartDef['from'] | null;
 }
 
 /** Tvar podle druhu z nabídky Tvar; rozměry, které nový tvar potřebuje a díl je nemá, se doplní. */
@@ -127,8 +128,8 @@ export const itemTemplateSetPart = defineCommand<{ id: Id; partId: string } & Pa
   label: 'Upravit díl šablony',
   description:
     'Změní zadaná pole dílu vlastní šablony: name, role (materiál), kind (druh tvaru s výchozím nastavením) nebo ' +
-    'celý shape, mirror x|y (zrcadlová kopie do šířky / hloubky), repeat { count, dx, dy, dz }; null u mirror ' +
-    'a repeat = zruší. Polohu, rozměr a podmínku kreslení mění itemTemplate.setFormula.',
+    'celý shape, mirror x|y (zrcadlová kopie do šířky / hloubky), repeat { count, dx, dy, dz }; from (role „odečíst“); null u mirror, ' +
+    'repeat a from = zruší. Polohu, rozměr a podmínku kreslení mění itemTemplate.setFormula.',
   group: GROUP,
   examples: [{ id: 'TEMPLATE_ID', partId: 'n', mirror: 'x', repeat: { count: 2, dy: 'hloubka - noha' } }],
   params: S.object(
@@ -136,7 +137,14 @@ export const itemTemplateSetPart = defineCommand<{ id: Id; partId: string } & Pa
       id: S.id,
       partId: PART_ID,
       name: { type: 'string', description: 'název dílu' },
-      role: { type: 'string', description: 'role materiálu, nebo „výřez“' },
+      role: {
+        type: 'string',
+        description: 'role materiálu, „výřez“ (otvor v hostiteli), nebo „odečíst“ (z ostatních dílů)',
+      },
+      from: {
+        oneOf: [{ type: 'array', items: { type: 'string' } }, { type: 'null' }],
+        description: 'jen role „odečíst“: id dílů, ze kterých se odečte; null = ze všech, kterých se dotýká',
+      },
       kind: KIND,
       shape: { type: 'object', description: 'celý tvar dílu (popis v itemTemplate.language › shapes)' },
       mirror: { oneOf: [S.enumOf(['x', 'y'], 'osa'), { type: 'null' }], description: 'zrcadlová kopie' },
@@ -155,6 +163,14 @@ export const itemTemplateSetPart = defineCommand<{ id: Id; partId: string } & Pa
     }),
 });
 
+/** Smazaný díl zmizí i ze seznamu, ze kterého se odečítá; prázdný seznam = ze všech dílů. */
+function withoutSource(p: PartDef, partId: string): PartDef {
+  if (!p.from?.includes(partId)) return p;
+  const { from, ...rest } = p;
+  const left = from.filter((id) => id !== partId);
+  return left.length ? { ...rest, from: left } : rest;
+}
+
 export const itemTemplateRemovePart = defineCommand<{ id: Id; partId: string }>({
   name: 'itemTemplate.removePart',
   label: 'Smazat díl šablony',
@@ -165,7 +181,7 @@ export const itemTemplateRemovePart = defineCommand<{ id: Id; partId: string }>(
   run: (model, p) =>
     editTemplate(model, p.id, (t) => {
       partAt(t, p.partId);
-      return { ...t, parts: t.parts.filter((x) => x.id !== p.partId) };
+      return { ...t, parts: t.parts.flatMap((x) => (x.id === p.partId ? [] : [withoutSource(x, p.partId)])) };
     }),
 });
 

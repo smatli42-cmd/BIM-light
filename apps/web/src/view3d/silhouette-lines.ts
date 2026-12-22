@@ -9,7 +9,7 @@ const FLAT = 1 - 1e-9;
 /** Trojúhelník nižší než tohle (mm) nemá vlastní normálu (body v přímce podél rovné hrany). */
 const THIN = 1e-3;
 /** Přesah zaoblené hrany přes začátek obrysu (podíl druhé normály). */
-const OVERLAP = 0.12;
+const OVERLAP = 0.03;
 
 /**
  * Čísla stejných dvojic a trojic čísel (otevřená tabulka v typovaných polích – síť má desítky tisíc hran).

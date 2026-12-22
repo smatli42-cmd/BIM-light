@@ -21,7 +21,7 @@ export const DEFINITION_SCHEMA: JsonSchema = {
     'faceSide / slot; první = výchozí), params [{ key, label, unit mm|ks|°|ano/ne, default, min, max, step, ' +
     'options }], derived [{ key, formula }], checks [{ formula, message }], roles [{ key, label }] a parts ' +
     '[{ id, name, role (klíč role, nebo „výřez“ = díl se nekreslí a vyřízne otvor v hostiteli; leží pod ' +
-    'předmětem, y < 0 u faceSide, z < 0 u faceTop), shape, x, y, z, dx, dy, dz (vzorce v mm, počátek = ' +
+    'předmětem, y < 0 u faceSide, z < 0 u faceTop; „odečíst“ = odečte se z ostatních dílů, nebo jen z from [id]), shape, x, y, z, dx, dy, dz (vzorce v mm, počátek = ' +
     'levý zadní dolní roh dílu, y od zad k čelu). shape: { kind: box } | { kind: roundedBox, r } | { kind: ' +
     'cylinder, axis x|y|z, sides 8–64 } (válec vepsaný do dx × dy × dz) | { kind: extrusion, axis, fit ' +
     'stretch|exact, contour { profileId } nebo { points [[u, v]…], bulges } } (obrys v rovině kolmé na osu: ' +

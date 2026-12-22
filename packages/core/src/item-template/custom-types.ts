@@ -173,12 +173,17 @@ export const MESH_SHAPE_KINDS: readonly PartShapeKind[] = ['revolve', 'tube', 'l
 /** Role dílu, který se nekreslí jako těleso, ale vyřízne otvor v hostiteli (J6). */
 export const CUT_ROLE = 'výřez';
 
+/** Role dílu, který se nekreslí a odečte se z ostatních dílů předmětu (fáze B; Void v Revitu). */
+export const VOID_ROLE = 'odečíst';
+
 /** Díl šablony (návrh 4.2); osy jako ItemBox: x po šířce od levé hrany, y od zad dopředu, z od spodku. */
 export interface PartDef {
   readonly id: string;
   readonly name: string;
-  /** Role materiálu z `roles`, nebo `výřez`. */
+  /** Role materiálu z `roles`, `výřez` (otvor v hostiteli), nebo `odečíst` (z ostatních dílů). */
   readonly role: string;
+  /** Jen role `odečíst`: id dílů, ze kterých se odečte; chybí = ze všech, kterých se dotýká. */
+  readonly from?: readonly string[];
   readonly shape: PartShape;
   readonly x: Formula;
   readonly y: Formula;

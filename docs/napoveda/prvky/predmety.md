@@ -183,6 +183,11 @@ která řekne kde a o kolik obrys zmenšit. Rohová vana = obrys z bodů a uvnit
 dva díly vedle sebe; **průchozí** prohlubeň je otvor skrz (sedátko, rám). V téže scéně je závěsné umyvadlo, rohová
 vana a dvojdřez.
 
+**Odečtení tvaru** (v Revitu Void) vyřízne jeden díl z ostatních: otvor baterie, přepad, výpust, kapsu pro sifon zezadu
+nebo přípojky WC. Díl dostane roli **Odečíst**, nekreslí se a smí mít jakýkoli tvar; odečte se ze všech dílů, kterých se
+dotýká, nebo jen z vyjmenovaných. Otvor jde opakovat, zrcadlit i vypnout mírou. Aby prošel skrz, nech díl přesahovat přes
+povrch. Role **Výřez** je něco jiného: řeže desku nebo skříňku, na které předmět leží. V téže scéně je umyvadlo s otvory.
+
 **Kresba vlastní šablony** se skládá ze skutečných dílů (jako rodina v Revitu nebo objekt v Archicadu):
 hrubá podrobnost = jeden obrys celého předmětu (sjednocení dílů), střední = navíc viditelné hrany dílů
 shora (kruh desky, boky a opěradlo křesla, schod boku), jemná = navíc čárkovaně zakryté díly (nohy a patka

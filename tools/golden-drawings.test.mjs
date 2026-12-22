@@ -14,6 +14,7 @@
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildSample, drawSection, drawView, SAMPLES, sequentialIds } from '../packages/core/src/index.ts';
+import { loadTestKernel } from '../packages/core/src/testing/solid-kernel.ts';
 
 const DIR = 'tools/vzory/zlate-snimky/';
 const fileOf = (key) => `${DIR}${key}.json`;
@@ -74,6 +75,9 @@ const SLOW = 180_000;
 const HOW =
   'Když se kresba změnit měla, zapiš otisky: ZLATE_SNIMKY=zapis npx vitest run tools/golden-drawings ' +
   '(a zkontroluj rozdíl tools/vzory/zlate-snimky/<klíč>.json).';
+
+// Ukázky s odečtenými otvory se kreslí jako v programu.
+await loadTestKernel();
 
 describe('návrh nastavení zobrazení 5 / hlídač 5: zlaté snímky kresby ukázek', () => {
   it('zlaté snímky: ukázky s řezy ve všech stylech existují', () => {

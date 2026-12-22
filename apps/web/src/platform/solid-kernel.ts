@@ -1,0 +1,25 @@
+// Knihovna pro odečítání těles (manifold-3d, WebAssembly) v prohlížeči: stáhne se, až když ji první šablona s dílem
+// „odečíst“ potřebuje. Do té doby – nebo když se načíst nepodaří – jsou díly bez výřezů (základ 35).
+import { manifoldKernel, onSolidKernelWanted, setSolidKernel } from '@bim-light/core';
+import wasmUrl from 'manifold-3d/manifold.wasm?url';
+
+let started = false;
+
+async function load() {
+  const { default: Module } = await import('manifold-3d');
+  const m = await Module({ locateFile: () => wasmUrl });
+  m.setup();
+  setSolidKernel(manifoldKernel(m));
+}
+
+/** Připraví líné načtení; `ready` = tvary se mají spočítat znovu, `failed` = odečítání v tomto spuštění nebude. */
+export function watchSolidKernel(ready: () => void, failed: () => void): void {
+  onSolidKernelWanted(() => {
+    if (started) return;
+    started = true;
+    load().then(ready, (e: unknown) => {
+      console.error('[odečítání těles]', e);
+      failed();
+    });
+  });
+}

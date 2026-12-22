@@ -147,7 +147,7 @@ export function templatePlan(
   mount: ItemMountKind,
   hardware: boolean,
 ): ItemShape['plan'] {
-  const units = solids.flatMap(partUnits);
+  const units = solids.filter((s) => !s.void).flatMap(partUnits);
   const onFace = mount === 'faceTop';
   const isUnder = (u: PlanUnit) => onFace && u.top <= Z_EPS;
   const body = units.filter((u) => !u.cut && !isUnder(u));

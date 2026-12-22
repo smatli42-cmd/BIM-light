@@ -10,5 +10,15 @@ export { meshSilhouette } from './silhouette.ts';
 export { rayDepth, type RayDepth } from './ray-depth.ts';
 export { visibleEdges } from './visible-edges.ts';
 export { insideTest, type InsideTest } from './inside.ts';
+export { facesMesh } from './crease.ts';
+export {
+  onSolidKernelWanted,
+  setSolidKernel,
+  solidKernel,
+  solidKernelVersion,
+  type SolidKernel,
+} from './kernel.ts';
+export { manifoldKernel, type ManifoldModule } from './manifold-kernel.ts';
+export { subtractMeshes, type Subtraction } from './subtract.ts';
 export { edges3d, type Edges3d } from './edges-3d.ts';
 export { CREASE_DEG, meshBuffers, type MeshBuffers, type MeshPlacement } from './shade.ts';

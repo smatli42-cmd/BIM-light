@@ -21,6 +21,11 @@ const THIN = (105 * Math.PI) / 180;
 /** Vzorků na kruhu a půlení při hledání přesné hranice hmoty. */
 const AROUND = 16;
 const HALVINGS = 4;
+/** Normála se počítá z rozdílu dvou blízkých kruhů: hranice musí být přesnější. */
+const FINE = 9;
+const WIDER = 1.15;
+/** Odchylka (sinus), do které povrch vychází z hrany rovně; zaoblení R 15 má na středním kruhu 0,13. */
+const PLANE = 0.05;
 
 /** Nejvzdálenější bod, na který se zlom ptá (mm). */
 export const REACH = WIDE[0] * 1.2;
@@ -40,7 +45,7 @@ export function crossAxes(a: Vec3, b: Vec3): Axes {
 /** Hmota na kruhu: oblouk [od, do] (proti směru hodin), `full` = samá hmota, `none` = nic, null = víc oblouků. */
 type Arc = readonly [number, number] | 'full' | 'none' | null;
 
-function solidArc(p: Vec3, [u, v]: Axes, r: number, inside: InsideTest): Arc {
+function solidArc(p: Vec3, [u, v]: Axes, r: number, inside: InsideTest, halvings = HALVINGS): Arc {
   const on = (t: number) => {
     const [c, s] = [Math.cos(t) * r, Math.sin(t) * r];
     return inside(p.x + u.x * c + v.x * s, p.y + u.y * c + v.y * s, p.z + u.z * c + v.z * s);
@@ -54,7 +59,7 @@ function solidArc(p: Vec3, [u, v]: Axes, r: number, inside: InsideTest): Arc {
   if (changes.length > 2) return null;
   const border = (i: number) => {
     let [lo, hi] = [angle(i), angle(i + 1)];
-    for (let k = 0; k < HALVINGS; k++) {
+    for (let k = 0; k < halvings; k++) {
       const t = (lo + hi) / 2;
       if (on(t) === hits[i]) lo = t;
       else hi = t;
@@ -69,20 +74,32 @@ const isArc = (a: Arc): a is readonly [number, number] => Array.isArray(a);
 /** Odchylka od rovného povrchu: záporná = vypuklá hrana, kladná = kout. */
 const turnOf = ([a, b]: readonly [number, number]) => b - a - Math.PI;
 
-/** Normály povrchu po obou stranách hrany v místě, kde ho protne kruh r. */
-function sideNormals(p: Vec3, axes: Axes, r: number, arc: readonly [number, number], inside: InsideTest) {
-  const next = solidArc(p, axes, r * 1.15, inside);
-  const far = isArc(next) ? next : arc;
+/** Povrch na jedné straně hrany v kruhu r: normála v rovině os a jak moc povrch uhýbá z roviny, která jde hranou. */
+function sideAt(own: Arc, next: Arc, r: number, k: 0 | 1) {
+  if (!isArc(own) || !isArc(next)) return null;
+  const [t0, t1] = [own[k], next[k]];
+  const [x, y] = [Math.cos(t1) * r * WIDER - Math.cos(t0) * r, Math.sin(t1) * r * WIDER - Math.sin(t0) * r];
+  // Hmota začíná v arc[0] a končí v arc[1]: ven je před začátkem a za koncem.
+  const s = (k ? 1 : -1) / (Math.hypot(x, y) || 1);
+  const [nx, ny] = [-y * s, x * s];
+  return { nx, ny, off: Math.abs(Math.cos(t0) * nx + Math.sin(t0) * ny) };
+}
+
+/**
+ * Normály povrchu po obou stranách hrany. Strana, kde rovina začíná přímo v hraně (plocha okraje), se měří zblízka –
+ * velký kruh by úzký okraj přešel a změřil až jeho vnější stěnu. Zaoblená strana se měří za zaoblením.
+ */
+function sideNormals(p: Vec3, axes: Axes, r: number, inside: InsideTest): readonly [Vec3, Vec3] | null {
+  const arcs = [MIDDLE, MIDDLE * WIDER, r, r * WIDER].map((k) => solidArc(p, axes, k, inside, FINE));
+  const [a, b, c, d] = arcs as [Arc, Arc, Arc, Arc];
   const [u, v] = axes;
-  return ([0, 1] as const).map((k): Vec3 => {
-    const [t0, t1] = [arc[k], far[k]];
-    const [x, y] = [Math.cos(t1) * r * 1.15 - Math.cos(t0) * r, Math.sin(t1) * r * 1.15 - Math.sin(t0) * r];
-    // Hmota začíná v arc[0] a končí v arc[1]: ven je před začátkem a za koncem.
-    const s = k ? 1 : -1;
-    const [nx, ny] = [-y * s, x * s];
-    const l = Math.hypot(nx, ny) || 1;
-    return { x: (u.x * nx + v.x * ny) / l, y: (u.y * nx + v.y * ny) / l, z: (u.z * nx + v.z * ny) / l };
-  }) as [Vec3, Vec3];
+  const side = (k: 0 | 1): Vec3 | null => {
+    const close = sideAt(a, b, MIDDLE, k);
+    const n = close && close.off < PLANE ? close : (sideAt(c, d, r, k) ?? close);
+    return n && { x: u.x * n.nx + v.x * n.ny, y: u.y * n.nx + v.y * n.ny, z: u.z * n.nx + v.z * n.ny };
+  };
+  const [n, m] = [side(0), side(1)];
+  return n && m && [n, m];
 }
 
 /**
@@ -104,8 +121,8 @@ export function edgeTurn(p: Vec3, axes: Axes, inside: InsideTest): EdgeTurn {
     const wide = solidArc(p, axes, r, inside);
     if (!isArc(wide)) continue;
     if (turnOf(wide) < -THIN) return 'smooth';
-    if (turnOf(wide) < -SHARP) return sideNormals(p, axes, r, wide, inside);
+    if (turnOf(wide) < -SHARP) return sideNormals(p, axes, r, inside) ?? 'smooth';
     break;
   }
-  return turnOf(middle) < -SHARP ? sideNormals(p, axes, MIDDLE, middle, inside) : 'smooth';
+  return turnOf(middle) < -SHARP ? (sideNormals(p, axes, MIDDLE, inside) ?? 'smooth') : 'smooth';
 }
