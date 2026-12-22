@@ -8,7 +8,7 @@ import type { Model } from '../model/types.ts';
 import type { Rect } from './formats.ts';
 import { TITLE_GAP } from './layout.ts';
 import { sheetLook, type SheetLook } from './look.ts';
-import { sourceInfo } from './source.ts';
+import { scaleLabel, sourceInfo } from './source.ts';
 import { anchorAboveLine, TEXT_DESCENT, TEXT_PAD } from './text-place.ts';
 import type { Sheet, SheetDrawing, TitlePos } from './types.ts';
 
@@ -38,7 +38,7 @@ export function titleText(m: Model, d: SheetDrawing, index: number, template: st
   const values: Record<string, string> = {
     'Číslo kresby': String(index),
     'Název pohledu': d.source.kind === 'schedule' ? (info?.name ?? '') : (info?.name ?? '').toUpperCase(),
-    Měřítko: info && d.source.kind !== 'schedule' ? `1:${info.scale}` : '',
+    Měřítko: info ? scaleLabel(info) : '',
   };
   return template.replace(/\{([^{}]+)\}/g, (all, k: string) => values[k.trim()] ?? all).trim();
 }

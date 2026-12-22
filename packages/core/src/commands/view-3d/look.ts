@@ -2,6 +2,7 @@
 // a stíny, rovina řezu, mřížka. Nic z toho nemění prvky modelu.
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
+import { convertCamera } from '../../view-3d/camera.ts';
 import { switchedHatchStates, type HatchPart } from '../../view/hatch-layers.ts';
 import {
   PROJECTIONS,
@@ -14,6 +15,7 @@ import {
 } from '../../view-3d/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { withoutCrops } from './on-sheet.ts';
 import { POINT3, putView3d, view3dOf } from './view-3d.ts';
 
 /** Tlačítko Spáry / Povrchové šrafy = stav vrstvy Šrafy › Spárořez / Povrchové šrafy v pohledu (H1c). */
@@ -31,9 +33,14 @@ export const view3dSetProjection = defineCommand<{ viewId: Id; projection: Proje
   description: 'Přepne 3D pohled na perspektivu (perspective), nebo axonometrii (axonometric).',
   group: 'Zobrazení',
   params: viewParam('projection', S.enumOf(PROJECTIONS, 'perspective | axonometric')),
-  run: (model, p) => ({
-    model: putView3d(model, { ...view3dOf(model, p.viewId), projection: p.projection }),
-  }),
+  run(model, p) {
+    const v = view3dOf(model, p.viewId);
+    if (v.projection === p.projection) return { model };
+    const camera = v.camera && { camera: convertCamera(v.camera, p.projection) };
+    // Kresba na výkrese má jinou velikost i jednotky: starý ořez by ukázal jiný kus.
+    const m = withoutCrops(model, v.id);
+    return { model: putView3d(m, { ...v, ...camera, projection: p.projection }) };
+  },
 });
 
 export const view3dSetRenderMode = defineCommand<{ viewId: Id; mode: RenderMode3d }>({

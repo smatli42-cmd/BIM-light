@@ -10,13 +10,17 @@ import { roomElevationDuplicate } from '../room-elevation/duplicate.ts';
 import { sectionDuplicate } from '../section/duplicate.ts';
 import { viewSave } from '../view/saved.ts';
 import type { CommandContext } from '../types.ts';
+import { view3dCreate } from '../view-3d/create.ts';
+import { putView3d, view3dOf } from '../view-3d/view-3d.ts';
 import { saveStorey } from './place.ts';
 
-type Kind = 'storey' | 'view' | 'section' | 'roomElevation';
-const KINDS: readonly Kind[] = ['storey', 'view', 'section', 'roomElevation'];
+type MarkKind = 'section' | 'roomElevation' | 'view3d';
+type Kind = 'storey' | 'view' | MarkKind;
+const KINDS: readonly Kind[] = ['storey', 'view', 'section', 'roomElevation', 'view3d'];
 type Out = { model: Model; created?: Id[] };
 
-function mark(m: Model, kind: 'section' | 'roomElevation', id: Id, on: boolean): Model {
+function mark(m: Model, kind: MarkKind, id: Id, on: boolean): Model {
+  if (kind === 'view3d') return putView3d(m, { ...view3dOf(m, id), inViews: on });
   if (kind === 'section') {
     const s = m.sections[id] ?? fail('not-found', `Řez ${id} neexistuje`);
     return { ...m, sections: { ...m.sections, [id]: { ...s, inViews: on } } };
@@ -28,6 +32,10 @@ function mark(m: Model, kind: 'section' | 'roomElevation', id: Id, on: boolean):
 /** Kopie téhož druhu (Revit Duplicate View); řez a výkres místnosti se rovnou zařadí mezi Pohledy. */
 function copyInto(m: Model, kind: Exclude<Kind, 'storey'>, id: Id, ctx: CommandContext): Out {
   if (kind === 'view') return viewSave.run(m, { viewId: id }, ctx) as Out;
+  if (kind === 'view3d') {
+    const r = view3dCreate.run(m, { fromViewId: id }, ctx) as Out;
+    return { model: mark(r.model, kind, r.created?.[0] as Id, true), created: r.created ?? [] };
+  }
   const r = (
     kind === 'section'
       ? sectionDuplicate.run(m, { sectionId: id }, ctx)
@@ -43,15 +51,15 @@ export const organizerAddView = defineCommand<{ source: { kind: Kind; id: Id }; 
   description:
     'Zařadí místo mezi Pohledy Organizátoru (odtud jde na výkres): storey = podlaží se uloží jako pohled ' +
     'z pracovního okna, view = pracovní okno se uloží (uložený pohled už v Pohledech je), section = řez / pohled, ' +
-    'roomElevation = výkres místnosti (spárořez). copy = kopie téhož druhu „<název> (2)“ zařazená mezi Pohledy ' +
+    'roomElevation = výkres místnosti (spárořez), view3d = 3D pohled. copy = kopie téhož druhu „<název> (2)“ zařazená mezi Pohledy ' +
     '(+ Nový pohled z okna); vrátí id kopie. Seznam: sheet.list › views.',
   group: 'Výkresy',
   params: S.object(
     {
-      source: S.object({ kind: S.enumOf(KINDS, 'storey, view, section nebo roomElevation'), id: S.id }, [
-        'kind',
-        'id',
-      ]),
+      source: S.object(
+        { kind: S.enumOf(KINDS, 'storey, view, section, roomElevation nebo view3d'), id: S.id },
+        ['kind', 'id'],
+      ),
       copy: { type: 'boolean', description: 'kopie téhož druhu místo zařazení' },
     },
     ['source'],
@@ -72,17 +80,20 @@ export const organizerAddView = defineCommand<{ source: { kind: Kind; id: Id }; 
   },
 });
 
-export const organizerRemoveView = defineCommand<{ source: { kind: 'section' | 'roomElevation'; id: Id } }>({
+export const organizerRemoveView = defineCommand<{ source: { kind: MarkKind; id: Id } }>({
   name: 'organizer.removeView',
   label: 'Odebrat z Pohledů',
   description:
-    'Odebere řez / pohled nebo výkres místnosti ze sloupce Pohledy Organizátoru (v projektu i na výkresech ' +
+    'Odebere řez / pohled, výkres místnosti nebo 3D pohled ze sloupce Pohledy Organizátoru (v projektu i na výkresech ' +
     'zůstane). Uložený pohled podlaží se maže příkazem view.delete.',
   group: 'Výkresy',
   params: S.object(
     {
       source: S.object(
-        { kind: S.enumOf(['section', 'roomElevation'], 'section nebo roomElevation'), id: S.id },
+        {
+          kind: S.enumOf(['section', 'roomElevation', 'view3d'], 'section, roomElevation nebo view3d'),
+          id: S.id,
+        },
         ['kind', 'id'],
       ),
     },

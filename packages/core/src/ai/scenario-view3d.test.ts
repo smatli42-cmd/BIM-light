@@ -98,4 +98,52 @@ describe('AI scénář: 3D pohled', () => {
     c.ai.call('view.unhideElements', { viewId: v3 });
     expect(c.ai.call('view.hidden', { viewId: v3 })).toMatchObject({ elements: [] });
   });
+
+  it('AI vloží na výkres axonometrii 1:50 a perspektivu, titulky mají měřítko a „perspektiva“', () => {
+    const c = start();
+    room(c);
+    const [axo] = c.ai.call<string[]>('view3d.create', {
+      name: 'Axonometrie',
+      camera: { direction: 'south-east', projection: 'axonometric' },
+    });
+    c.ai.call('view3d.setScale', { viewId: axo, scale: 50 });
+    const [eye] = c.ai.call<string[]>('view3d.create', {
+      fromViewId: axo,
+      name: 'Od vchodu',
+      camera: {
+        projection: 'perspective',
+        position: { x: 14000, y: -9000, z: 4000 },
+        target: { x: 3000, y: 2000, z: 1000 },
+      },
+    });
+    c.ai.call('view3d.setScale', { viewId: eye, paperWidth: 120 });
+    const list = c.ai.call<Record<string, unknown>[]>('view3d.list');
+    expect(list.find((v) => v['id'] === axo)).toMatchObject({ scale: 50, paperWidth: null, inViews: true });
+    expect(list.find((v) => v['id'] === eye)).toMatchObject({ scale: null, paperWidth: 120 });
+
+    const at = { x: 110, y: 200 };
+    c.ai.call('sheet.place', { source: { kind: 'view3d', id: axo }, at });
+    const sheets = c.ai.call<{ unfiled: { id: string }[]; views: { kind: string; scaleLabel: string }[] }>(
+      'sheet.list',
+    );
+    const sheetId = must(sheets.unfiled[0]).id;
+    c.ai.call('sheet.place', { sheetId, source: { kind: 'view3d', id: eye }, at: { x: 110, y: 90 } });
+    expect(sheets.views.filter((v) => v.kind === 'view3d').map((v) => v.scaleLabel)).toEqual([
+      '1:50',
+      'perspektiva',
+    ]);
+    const drawn = c.ai.call<{ drawings: { titleText: string; rect: { w: number }; at: unknown }[] }>(
+      'sheet.drawings',
+      { sheetId },
+    ).drawings;
+    expect(drawn.map((d) => d.titleText)).toEqual([
+      expect.stringMatching(/AXONOMETRIE.*1:50/),
+      expect.stringMatching(/OD VCHODU.*perspektiva/),
+    ]);
+    expect(drawn[1]?.rect.w).toBeCloseTo(120);
+    expect(drawn[0]?.at).toEqual(at);
+    const picture = c.ai.call<{ svg: string; caption: string }>('drawing.render', { viewId: axo });
+    expect(picture.caption).toContain('1:50');
+    expect(picture.svg).toMatch(/<path|<poly|<line/);
+  });
 });

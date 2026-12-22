@@ -79,6 +79,8 @@ export * from './division/index.ts';
 export * from './room-elevation/index.ts';
 export * from './view-3d/types.ts';
 export * from './view-3d/cut-section.ts';
+export * from './view-3d/camera.ts';
+export * from './view-3d-drawing/index.ts';
 export * from './section/index.ts';
 export * from './level-dim/index.ts';
 export * from './section-dim/index.ts';

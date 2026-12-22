@@ -6,14 +6,15 @@ import type { Id } from '../ids/index.ts';
 
 /**
  * Druh pohledu, který kresba ukazuje: uložený pohled podlaží, řez / pohled, výkres místnosti (obkladu), výkaz
- * nebo legenda (tabulka v mm papíru, V3).
+ * nebo legenda (tabulka v mm papíru, V3), uložený 3D pohled (čárová kresba těles).
  */
-export type SheetSourceKind = 'view' | 'section' | 'roomElevation' | 'schedule';
+export type SheetSourceKind = 'view' | 'section' | 'roomElevation' | 'schedule' | 'view3d';
 export const SHEET_SOURCE_KINDS: readonly SheetSourceKind[] = [
   'view',
   'section',
   'roomElevation',
   'schedule',
+  'view3d',
 ];
 
 export interface SheetSource {

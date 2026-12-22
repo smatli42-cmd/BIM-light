@@ -3,8 +3,8 @@
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { omitIds } from '../../model/update.ts';
-import { newView3d, type Box3, type View3d } from '../../view-3d/types.ts';
-import { storeyOf, styleOf } from '../lookup.ts';
+import type { Box3, View3d } from '../../view-3d/types.ts';
+import { storeyOf } from '../lookup.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
@@ -13,11 +13,11 @@ export const POINT3 = S.object({ x: { type: 'number' }, y: { type: 'number' }, z
   'y',
   'z',
 ]);
-const BOX: JsonSchema = {
+export const BOX: JsonSchema = {
   oneOf: [S.object({ min: POINT3, max: POINT3 }, ['min', 'max']), { type: 'null' }],
   description: 'ořezový kvádr v mm (osy modelu, z nad ±0,000); null = vypnout',
 };
-const STOREYS: JsonSchema = {
+export const STOREYS: JsonSchema = {
   oneOf: [{ type: 'array', items: S.id }, { type: 'null' }],
   description: 'id zobrazených podlaží; null = všechna',
 };
@@ -29,38 +29,11 @@ const change = (m: Model, id: Id, fn: (v: View3d) => View3d) => ({
   model: putView3d(m, fn(view3dOf(m, id))),
 });
 
-function validBox(b: Box3 | null): Box3 | null {
+export function validBox(b: Box3 | null): Box3 | null {
   if (b && (b.max.x <= b.min.x || b.max.y <= b.min.y || b.max.z <= b.min.z))
     fail('invalid', 'Ořezový kvádr musí mít max větší než min ve všech osách');
   return b;
 }
-
-export const view3dCreate = defineCommand<{
-  name?: string;
-  styleId?: Id;
-  storeyIds?: Id[] | null;
-  sectionBox?: Box3 | null;
-}>({
-  name: 'view3d.create',
-  label: 'Nový 3D pohled',
-  description:
-    'Vytvoří uložený 3D pohled s názvem. styleId = styl (výchozí styl prvního pohledu), storeyIds = ' +
-    'zobrazená podlaží (null = všechna), sectionBox = ořezový kvádr v mm (null = bez ořezu).',
-  group: 'Zobrazení',
-  params: S.object({ name: { type: 'string' }, styleId: S.id, storeyIds: STOREYS, sectionBox: BOX }, []),
-  run(model, p, ctx) {
-    const styleId = p.styleId ?? Object.values(model.views)[0]?.styleId ?? '';
-    styleOf(model, styleId);
-    (p.storeyIds ?? []).forEach((id) => storeyOf(model, id));
-    const n = Object.keys(model.views3d).length + 1;
-    const v: View3d = {
-      ...newView3d(ctx.newId(), p.name ?? `3D ${n}`, styleId),
-      storeyIds: p.storeyIds ?? null,
-      sectionBox: validBox(p.sectionBox ?? null),
-    };
-    return { model: putView3d(model, v), created: [v.id] };
-  },
-});
 
 export const view3dRename = defineCommand<{ viewId: Id; name: string }>({
   name: 'view3d.rename',
