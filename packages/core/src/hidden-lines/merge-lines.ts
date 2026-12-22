@@ -49,13 +49,14 @@ function along(r: Row, t: Row): [number, number] {
   return a < b ? [a, b] : [b, a];
 }
 
-/** Úsek [a, b] bez už obsazených úseků. */
-function minus(r: Row, taken: readonly Row[]): [number, number][] {
+/** Úsek [a, b] bez už obsazených úseků; překryv do `tol` na konci je jen navázání dvou čar, to se neubírá. */
+function minus(r: Row, taken: readonly Row[], tol: number): [number, number][] {
   let free: [number, number][] = [[r.from, r.to]];
   for (const t of taken) {
     const [from, to] = along(r, t);
     free = free.flatMap(([p, q]) => {
-      if (to <= p || from >= q) return [[p, q]];
+      const over = Math.min(to, q) - Math.max(from, p);
+      if (over <= 0 || (over < tol && over < (q - p) / 2)) return [[p, q]];
       const out: [number, number][] = [];
       if (from > p) out.push([p, from]);
       if (to < q) out.push([to, q]);
@@ -90,8 +91,8 @@ export function mergeCollinear(lines: readonly VisibleLine[], unit: number): Vis
   rows.sort((a, b) => rank(a) - rank(b) || b.to - b.from - (a.to - a.from));
   for (const r of rows) {
     const taken = near(r);
-    for (const [a, b] of minus(r, taken)) {
-      if (b - a < tol && taken.length) continue;
+    for (const [a, b] of minus(r, taken, tol)) {
+      if (b - a < tol && b - a < r.to - r.from) continue;
       const at = (t: number) => ({ x: t * r.ux - r.off * r.uy, y: t * r.uy + r.off * r.ux });
       const [p, q] = [at(a), at(b)];
       const v = { ...r.v, ax: p.x, ay: p.y, bx: q.x, by: q.y };

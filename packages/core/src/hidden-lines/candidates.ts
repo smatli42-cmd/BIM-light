@@ -2,6 +2,7 @@
 // kraje řezných ploch a průniky těles. Co z nich zakrývá něco jiného, vyřadí visible-lines.ts.
 import { contourEdges, nextCorner, type ContourEdges } from '../mesh/contour-edges.ts';
 import type { Seg } from './spans.ts';
+import { towardOf } from './tolerance.ts';
 import type { LineBody, LineScene, Projector, Rect2 } from './types.ts';
 
 export interface Candidate extends Seg {
@@ -11,11 +12,6 @@ export interface Candidate extends Seg {
   /** Zaoblená hrana, kterou má kreslit obrys zaoblení; sama se nakreslí, jen kde obrys chybí. */
   readonly weak?: boolean;
 }
-
-/**
- * Přivrácená plocha. Plocha viděná přesně hranou se bere jako odvrácená: obrys je pak její bližší hrana, ne ta za ní.
- */
-export const TOWARD = -1e-3;
 
 const contours = new WeakMap<readonly number[], ContourEdges>();
 /** Hrany sítě mezi různoběžnými plochami; nezávisí na kameře, proto s pamětí. */
@@ -84,10 +80,11 @@ const CORNER = Math.cos((25 * Math.PI) / 180);
  */
 function meshEdges(scene: LineScene, b: LineBody, add: (a: ArrayLike<number>, i: number, j: number) => void) {
   const { pos, twin, normals, edges, open } = contourOf(b);
+  const toward = towardOf(scene);
   for (const i of open) add(pos, 3 * i, 3 * nextCorner(i));
   const turned = (i: number, t: number) =>
     scene.projector.facing(pos, i, normals[t] as number, normals[t + 1] as number, normals[t + 2] as number) <
-    TOWARD;
+    toward;
   const cut = (i: number, t: number) =>
     scene.planes.some(({ origin: o, normal: n }) => {
       const off =
@@ -130,11 +127,12 @@ export function bodyCandidates(scene: LineScene, index: number, push: (c: Candid
     };
   for (let i = 0; i + 5 < b.edges.length; i += 6) add(true)(b.edges, i, i + 3);
   const r = b.rounded ?? [];
+  const toward = towardOf(scene);
   for (let i = 0; i + 11 < r.length; i += 12) {
     const f = [6, 9].map((k) =>
       p.facing(r, i, r[i + k] as number, r[i + k + 1] as number, r[i + k + 2] as number),
     );
-    if (f.some((x) => x < TOWARD)) add(true, !f.every((x) => x < TOWARD))(r, i, i + 3);
+    if (f.some((x) => x < toward)) add(true, !f.every((x) => x < toward))(r, i, i + 3);
   }
   meshEdges(scene, b, add(false));
 }

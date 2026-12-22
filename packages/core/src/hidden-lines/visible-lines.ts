@@ -6,14 +6,11 @@ import { buildGrid } from './grid.ts';
 import { weakLines } from './rounded-gaps.ts';
 import { buildSoup, type Soup } from './soup.ts';
 import { depthAt, gaps, hiddenSpans, steep, topSpans, type Field, type Seg, type Span } from './spans.ts';
+import { GROW, SLACK } from './tolerance.ts';
 import type { LineClass, LineScene, VisibleLine } from './types.ts';
 
 /** O kolik vedle čáry se zkouší, co je po stranách (mm papíru). */
 const ASIDE = 0.01;
-/** Zvětšení trojúhelníků při ořezu (mm papíru). */
-const GROW = 2e-5;
-/** Plocha blíž než hrana o tolik (mm) ji zakryje; tolik smí být i hrana od své plochy. */
-const SLACK = 0.5;
 /** Kratší úsek (mm papíru) převezme druh sousedního úseku. */
 const CRUMB = 0.05;
 /** Dvě plochy téhož kusu do tohoto lomu (kosinus 8°) navazují plynule. */
