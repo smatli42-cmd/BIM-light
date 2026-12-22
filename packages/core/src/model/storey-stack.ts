@@ -1,13 +1,15 @@
 // Vložení a odebrání podlaží v budově (správa podlaží, vzor Archicad Nastavení podlaží – Vložit nad / pod).
 // Budova roste od ±0,000: nad ním se vložením posunou podlaží nad místem vložení nahoru, pod ním (vložení
 // pod podzemní nebo pod přízemí) se posunou podlaží pod místem vložení dolů. Smazání to vrátí.
-// Vršky „podlaží + N“ (stěny, místnosti) se přečíslují tak, aby dál mířily na stejné podlaží; prvek, jehož
+// Vršky „podlaží + N“ (stěny, schodiště, místnosti) se přečíslují tak, aby dál mířily na stejné podlaží; prvek, jehož
 // vršek končí přesně na místě vložení, vede k novému podlaží (výška se nezmění, jako Archicad Home + N).
 import type { Id } from '../ids/index.ts';
-import type { HeightTop } from './height.ts';
+import type { HeightBinding, HeightTop } from './height.ts';
 import { storeysOf } from './storeys.ts';
 import { omitIds } from './update.ts';
 import type { Model, Storey } from './types.ts';
+import { ELEMENT_KINDS, rulesFor } from '../rules/cross-rules.ts';
+import { itemsOfKind, type ModelItem } from '../rules/items.ts';
 
 /** Kam vložit vůči vybranému podlaží. */
 export type InsertWhere = 'above' | 'below';
@@ -36,6 +38,7 @@ export function planInsert(
 }
 
 type Tops = { model: Model; order: Map<Id, number> };
+type Bound = { readonly id: Id; readonly height: HeightBinding };
 
 /** Vršek „podlaží + N“ prvku na podlaží s pořadím `base` po vložení (+1) / odebrání (−1) pořadí `at`. */
 function rebound(top: HeightTop, base: number, at: number, delta: 1 | -1): HeightTop {
@@ -44,23 +47,28 @@ function rebound(top: HeightTop, base: number, at: number, delta: 1 | -1): Heigh
   return reach > at ? { ...top, storeys: top.storeys + delta } : top;
 }
 
-/** Přečísluje vršky stěn a místností budovy (pořadí podlaží před změnou v `order`). */
+/** Přečísluje vršky prvků s vazbou výšky (registr druhů) a místností budovy (pořadí před změnou v `order`). */
 function rebindTops({ model, order }: Tops, at: number, delta: 1 | -1): Model {
-  const elements = { ...model.elements };
-  for (const el of Object.values(model.elements)) {
-    if (el.category !== 'wall') continue;
-    const base = order.get(el.height.baseStoreyId);
-    if (base === undefined) continue;
-    const top = rebound(el.height.top, base, at, delta);
-    if (top !== el.height.top) elements[el.id] = { ...el, height: { ...el.height, top } };
+  let out = model;
+  for (const kind of ELEMENT_KINDS.filter((k) => rulesFor(k).heightBound)) {
+    const part = rulesFor(kind).part;
+    const records = { ...(out[part] as Readonly<Record<Id, Bound>>) };
+    for (const { record } of itemsOfKind(out, kind) as ModelItem[]) {
+      const el = record as unknown as Bound;
+      const base = order.get(el.height.baseStoreyId);
+      if (base === undefined) continue;
+      const top = rebound(el.height.top, base, at, delta);
+      if (top !== el.height.top) records[el.id] = { ...el, height: { ...el.height, top } };
+    }
+    out = { ...out, [part]: records };
   }
-  const rooms = { ...model.rooms };
-  for (const r of Object.values(model.rooms)) {
+  const rooms = { ...out.rooms };
+  for (const r of Object.values(out.rooms)) {
     const base = order.get(r.storeyId);
     const top = base === undefined ? r.top : rebound(r.top, base, at, delta);
     if (top !== r.top) rooms[r.id] = { ...r, top };
   }
-  return { ...model, elements, rooms };
+  return { ...out, rooms };
 }
 
 const orderOf = (stack: readonly Storey[]) => new Map(stack.map((s, i) => [s.id, i]));
