@@ -5,6 +5,7 @@ export {
   assemblyOfPart,
   assemblyPickIds,
   nearestAssemblies,
+  pieceAssembly,
 } from './members.ts';
 export { memberMarks, orderedMembers } from './member-order.ts';
 export { joinCandidates } from './join-candidates.ts';

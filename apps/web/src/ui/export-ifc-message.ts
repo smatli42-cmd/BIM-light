@@ -11,8 +11,13 @@ const skippedLabel = (n: number): string =>
   `${n} ${n === 1 ? 'vynechán' : n >= 2 && n <= 4 ? 'vynechány' : 'vynecháno'}`;
 
 /** „Exportováno 126 prvků: dum.ifc“ nebo „Exportováno 126 prvků, 2 vynechány: Stěna – …; Deska – … (dum.ifc)“. */
-export function ifcExportMessage(r: Pick<IfcExportResult, 'written' | 'skipped'>, file: string): string {
-  const done = `Exportováno ${countLabel(r.written)}`;
+export function ifcExportMessage(
+  r: Pick<IfcExportResult, 'written' | 'skipped'> & Partial<Pick<IfcExportResult, 'omitted'>>,
+  file: string,
+): string {
+  // Doplňky a štafáž do IFC nepatří (funkce typu) – hláška je jen spočítá, není to chyba.
+  const props = r.omitted?.length ? ` (bez doplňků a štafáže: ${r.omitted.length})` : '';
+  const done = `Exportováno ${countLabel(r.written)}${props}`;
   if (!r.skipped.length) return `${done}: ${file}`;
   const listed = r.skipped.slice(0, LISTED_SKIPPED).map((s) => `${kindName(s.kind)[0]} – ${s.reason}`);
   const more = r.skipped.length - listed.length;

@@ -29,4 +29,11 @@ export * from './mount-types.ts';
 export * from './seating/index.ts';
 export { faceFrame, faceUnder, type FaceFrame } from './face-frame.ts';
 export { hostName as mountHostName } from './mount-follow.ts';
-export { FUNCTION_RULES, ITEM_FUNCTIONS, typeFunction, type ItemFunction } from './functions.ts';
+export {
+  FUNCTION_RULES,
+  ITEM_FUNCTIONS,
+  typeFunction,
+  typeIfcClass,
+  type ItemFunction,
+} from './functions.ts';
+export * from './role-color.ts';

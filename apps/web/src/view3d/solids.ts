@@ -3,6 +3,8 @@
 // vrstev) a s vyříznutými otvory a nikami. Půdorys vrstvy po napojení dává jádro (wallGeometry), tady se jen
 // přidá výška. Jádro se jen čte (pravidla 3D proudu).
 import {
+  GLASS_OPACITY,
+  materialOpacity,
   openingCuts3d,
   openingFootprint,
   openingsOf,
@@ -22,10 +24,8 @@ import { roofClippedLayer } from './wall-roof-solids.ts';
 export { openingFootprint };
 
 const FALLBACK_COLOR = '#c8c8c8';
-/** Krytí průhledného materiálu (sklo) ve 3D. */
-export const GLASS_OPACITY = 0.35;
-export const materialOpacity = (mat: { transparent3D: boolean } | undefined): number =>
-  mat?.transparent3D ? GLASS_OPACITY : 1;
+/** Krytí materiálu je v jádře (společné s exportem IFC). */
+export { GLASS_OPACITY, materialOpacity };
 
 export interface Solid {
   /** Prvek, ke kterému těleso patří (výběr ve 3D = výběr prvku). */

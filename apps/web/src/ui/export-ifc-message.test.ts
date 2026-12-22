@@ -27,4 +27,11 @@ describe('revize 48-1: hláška po exportu IFC', () => {
     expect(text).toContain('chyba 2; a další 4 (a.ifc)');
     expect(text).not.toContain('chyba 3');
   });
+
+  it('navrh-3d-tvary T6 5: doplňky a štafáž jsou v hlášce počtem, ne jako chyba', () => {
+    const omitted = [{ kind: 'item' as const, id: 'x', reason: 'Kytka – doplněk a štafáž' }];
+    expect(ifcExportMessage({ written: 126, skipped: [], omitted }, 'dum.ifc')).toBe(
+      'Exportováno 126 prvků (bez doplňků a štafáže: 1): dum.ifc',
+    );
+  });
 });

@@ -2,6 +2,7 @@
 export { furnitureUnder, type FurnitureHit } from './under.ts';
 export * from './marks.ts';
 export { sameTypeIds } from './type-marks.ts';
+export { cabinetTypeKeys } from './type-key.ts';
 export * from './facts.ts';
 export * from './label.ts';
 export * from './label-place.ts';

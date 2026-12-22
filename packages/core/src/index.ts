@@ -33,6 +33,7 @@ export {
 } from './mesh/index.ts';
 export {
   edges3d,
+  isClosedMesh,
   meshBuffers,
   solidKernelVersion,
   triangleCount,

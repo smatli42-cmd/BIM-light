@@ -14,7 +14,7 @@ import type { CustomTemplate, TemplateEvaluation } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { meshPart } from '../../view3d/item-mesh.ts';
 import { materialOpacity, type Solid } from '../../view3d/solids.ts';
-import { FALLBACK_COLOR } from '../../view3d/item-solids.ts';
+import { FURNITURE_FALLBACK_COLOR as FALLBACK_COLOR } from '@bim-light/core';
 import { cssVar } from '../../view3d/use-viewer.ts';
 import { roleColor, roleMaterial } from './role-color.ts';
 

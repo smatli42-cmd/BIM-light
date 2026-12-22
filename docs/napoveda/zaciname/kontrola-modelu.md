@@ -48,6 +48,17 @@ Z řady zarovnaných kót vypadne jen ona, ostatní kóty řady se nakreslí. Ta
 který by ji měl změřit (nastavit hodnotu, zamknout), se odmítne s hláškou. AI má stejný seznam jako dotaz
 `drawing.skipped`; `dimension.list` u ní vrací `value: null` a důvod v `problem`.
 
+## Co je v IFC z nábytku
+
+Export IFC obsahuje i **předměty a nábytek na míru**: sanitu, spotřebiče, volný nábytek, skříně, společné díly
+a pracovní desky – se skutečným tvarem, barvami, materiály, označením a stavem.
+
+- Předmět má **třídu podle funkce typu** (sanita IfcSanitaryTerminal, nábytek IfcFurniture, spotřebič
+  IfcElectricAppliance). Funkci změníš v info boxu typu.
+- Skříň je **jeden prvek**, dílce jsou jeho tělesa. **Sestava** je celek, který skříně, sokl a desku obsahuje.
+- Stejné kusy mají společný typ i geometrii, takže soubor zůstane malý.
+- **Doplňky a štafáž** se nepřenášejí; hláška po exportu řekne, kolik jich je. Mají-li v IFC být, změň typu funkci.
+
 ## Export IFC s vadným prvkem
 
 Export IFC (Soubor › Exportovat IFC) zapisuje každý prvek zvlášť. Prvek, který nejde zapsat, **vynechá**

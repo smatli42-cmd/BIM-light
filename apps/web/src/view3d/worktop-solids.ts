@@ -2,6 +2,7 @@
 // materiálu desky. Hrany po kusech (spoj mezi kusy je vidět, švy konvexních částí jednoho kusu ne).
 // Jen desky hlavní varianty ve viditelné vrstvě Nábytek, po pravidlech grafiky a skrytí v pohledu.
 import {
+  WORKTOP_FALLBACK_COLOR,
   categoryState,
   resolveGraphics,
   solidEdges,
@@ -16,7 +17,6 @@ import {
 } from '@bim-light/core';
 import { materialOpacity, type Solid } from './solids.ts';
 
-const FALLBACK_COLOR = '#c9b48f';
 const flat = (pts: readonly Vec3[]) => pts.flatMap((p) => [p.x, p.y, p.z]);
 
 export function worktopSolids3d(model: Model, w: Worktop): Solid[] {
@@ -28,7 +28,7 @@ export function worktopSolids3d(model: Model, w: Worktop): Solid[] {
     {
       elementId: w.id,
       materialId: w.materialId,
-      color: mat?.color ?? FALLBACK_COLOR,
+      color: mat?.color ?? WORKTOP_FALLBACK_COLOR,
       opacity: materialOpacity(mat),
       slabs: [],
       mesh: all.flatMap((x) => stairTriangles(x).flatMap(flat)),

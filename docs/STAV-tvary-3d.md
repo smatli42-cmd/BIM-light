@@ -12,7 +12,7 @@ T2–T5 a fáze B schváleny uživatelem a sloučeny do `main` 2026-12-22. Ukáz
 | T3 | přechod mezi obrysy (loft), obrysové funkce | v `main` 2026-12-22 |
 | T4 | prohlubeň v přechodu (hollow) | v `main` 2026-12-22 |
 | T5 | vestavěné zařizovací předměty (schválení vzhledu) | v `main` 2026-12-22 |
-| T6 | IFC předmětů | – |
+| T6 | IFC předmětů a nábytku na míru | hotovo 2026-12-22, `auto/ifc-predmety` |
 | B | hrany ve 3D (H), odečítání těles (O), skořepina (K), zaoblení a sklon (Z) (`SCHEMA_VERSION` 146, společné s T2) | v `main` 2026-12-22 |
 | – | import GLB | – |
 
@@ -89,6 +89,20 @@ T2–T5 a fáze B schváleny uživatelem a sloučeny do `main` 2026-12-22. Ukáz
 
 Přepočet jednoho kusu po změně míry trvá asi 30 ms, stejné míry se berou z paměti.
 
+## T6 – akceptační list (testy `packages/ifc/src/furniture.test.ts`, čtení zpět knihovnou web-ifc)
+
+1. Předmět má třídu podle funkce typu (sanita `IfcSanitaryTerminal`, nábytek `IfcFurniture`, spotřebič
+   `IfcElectricAppliance`, radiátor `IfcSpaceHeater`…) a typ; stejné kusy, i natočené, sdílejí typ a geometrii.
+   GlobalId kusu a typu předmětu = id z modelu, opakovaný export dá stejný soubor.
+2. Skříň na míru, společný díl a pracovní deska = `IfcFurniture`; sestava = `IfcElementAssembly`, která je obsahuje.
+3. Kvádr a deska = vytažený obrys (výřezy jako otvory v obrysu), oblý tvar = síť; obálky i objemy sedí s 3D modelem.
+   Barvy a materiály po dílech.
+4. Podlaží, skupina, stav a označení se přenesou.
+5. Zpráva předměty počítá; doplňky a štafáž spočítá zvlášť, kus bez typu nebo bez tvaru vypíše jako vynechaný.
+
+Změřeno na všech ukázkách s nábytkem: obálka do 0,1 mm, objem do 0,3 %. Ukázkový dům 1,3 MB, koupelna 1 MB; deset
+stejných WC přidá proti jednomu do 20 kB.
+
 ## S – silueta oblých těles ve 3D (testy `view3d/silhouette-lines.test.ts`, `e2e/koupelna-3d.spec.ts`)
 
 1. Obrys koule je uzavřená kružnice kolmá na pohled, v axonometrii i perspektivě.
@@ -161,6 +175,17 @@ Přepočet vany v jednom kuse se skořepinou a dvěma otvory trvá asi 150 ms (b
 berou z paměti.
 
 ## Rozhodl Code
+
+- **Členění nábytku v IFC (T6):** skříň je jeden prvek a dílce jsou jeho tělesa (tak ji exportuje Revit jako rodinu
+  i Archicad jako objekt) – dílec není samostatný prvek, nářezový plán do IFC nepatří. Sestava je celek
+  `IfcElementAssembly`; v podlaží je zapsaná ona, její díly jen v ní.
+- **Typ v IFC (T6):** předmět = typ z projektu; stejné skříně = jeden typ (klíč Označení po druzích), pracovní deska =
+  typ podle materiálu a tloušťky. Mají-li kusy typu různé míry, nese geometrii každý tvar zvlášť a typ ji nemá.
+- **Místnost (T6):** nábytek patří do podlaží jako ostatní prvky, vztah k místnosti se nezapisuje.
+- **Doplňky a štafáž (T6)** se do IFC nepřenášejí (tabulka funkcí, `navrh-jednotny-predmet` 3.3); hláška je spočítá.
+- **Druh, který IFC4 nezná (T6)** (průchodka `CABLEARRANGER` je až v IFC4.3), se zapíše jako `USERDEFINED` s názvem
+  šablony. Kování nemá v IFC4 společnou sadu vlastností, stav je v sadě `BIMlight_AccessoryCommon`.
+- **Barva bez materiálu (T6)** je stejná jako ve 3D; tabulka barev rolí se kvůli tomu přesunula z webu do jádra.
 
 - **Skořepina (K)** patří k přechodu (`loft.shell`) a otevírá se jen zespodu, nebo zezadu – to pokryje umyvadlo, vanu
   i závěsné WC. Kam se dutina nevejde (úzký konec), tam zůstane plná hmota. Potřebuje stejnou knihovnu jako odečtení.

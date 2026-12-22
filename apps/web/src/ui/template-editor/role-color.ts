@@ -1,7 +1,7 @@
 // Barva skupiny materiálu v editoru šablony: materiál typu, který šablonu používá, jinak neutrální barvy podle
 // pořadí skupiny (šablona sama materiály nemá).
 import type { CustomTemplate, Model } from '@bim-light/core';
-import { FALLBACK_COLOR } from '../../view3d/item-solids.ts';
+import { FURNITURE_FALLBACK_COLOR as FALLBACK_COLOR } from '@bim-light/core';
 import { templateUses } from './texts.ts';
 
 export function roleMaterial(m: Model, t: CustomTemplate, role: string) {

@@ -1,6 +1,6 @@
 // Export do IFC4 (plán stěn Z3, Z4, Z5, Z7, desky D1, střechy S3, krov S4a, schodiště a zábradlí): projekt, pozemek, budova, podlaží, stěny,
 // desky, střechy (IfcRoof z IfcSlab ROOF) a trámy krovu se skladbou, výškou, otvory, stavem a vlastnostmi
-// (Pset_WallCommon), skupiny prvků (IfcGroup + IfcRelAssignsToGroup). Výstup je text; zápis do souboru dělá aplikace přes Platform (základ 13).
+// (Pset_WallCommon), předměty a nábytek, skupiny prvků (IfcGroup + IfcRelAssignsToGroup). Výstup je text; zápis do souboru dělá aplikace přes Platform (základ 13).
 import {
   allBeams,
   allRailings,
@@ -33,6 +33,7 @@ import { writeBeams } from './beam.ts';
 import { writeRailings } from './railing.ts';
 import { writeStairs } from './stair.ts';
 import { writeGroups } from './group.ts';
+import { writeFurniture } from './furniture.ts';
 import type { IfcExportResult } from './report.ts';
 
 export const IFC_SCHEMA = 'IFC4';
@@ -148,10 +149,11 @@ export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcE
   const roofWindows = writeRoofWindows(c, m, roofs.byId, spatial.storeys);
   const railings = writeRailings(c, m, mainOnly(allRailings(m)), spatial.storeys);
   const stairs = writeStairs(c, m, mainOnly(allStairs(m)), spatial.storeys);
-  writeRelations(c, spatial, [walls, slabs, roofs, beams, windows, roofWindows, railings, stairs]);
+  const furniture = writeFurniture(c, m, spatial.storeys);
+  writeRelations(c, spatial, [walls, slabs, roofs, beams, windows, roofWindows, railings, stairs, furniture]);
   connectRailings(c, m, stairs.byId, railings.byId);
   const spaces = writeSpaces(c, m, spatial.storeys);
-  const products = [walls, roofs, beams, railings, stairs].flatMap((g) => [...g.byId]);
+  const products = [walls, roofs, beams, railings, stairs, furniture].flatMap((g) => [...g.byId]);
   writeGroups(
     c,
     m,
@@ -170,5 +172,6 @@ export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcE
     stamp: opts.timestamp ?? '2000-01-01T00:00:00',
     schema: IFC_SCHEMA,
   });
-  return { text, written: c.report.written, skipped: c.report.skipped };
+  const { written, skipped, omitted } = c.report;
+  return { text, written, skipped, omitted };
 }

@@ -3,6 +3,7 @@
 // po materiálech; hrany = obrysy dílců. Jen skříně hlavní varianty ve viditelné vrstvě Nábytek, po pravidlech
 // grafiky a skrytí v pohledu.
 import {
+  FURNITURE_FALLBACK_COLOR,
   cabinetEdges,
   cabinetFacts,
   cabinetSolids,
@@ -19,7 +20,6 @@ import {
 } from '@bim-light/core';
 import { materialOpacity, type Solid } from './solids.ts';
 
-const FALLBACK_COLOR = '#d9cbb2';
 const flat = (pts: readonly Vec3[]) => pts.flatMap((p) => [p.x, p.y, p.z]);
 
 /**
@@ -39,7 +39,7 @@ export function cabinetSolids3d(model: Model, c: Cabinet, open = false, perBoard
     return {
       elementId: perBoard ? (k.split('|')[0] as string) : c.id,
       materialId: materialId || null,
-      color: mat?.color ?? FALLBACK_COLOR,
+      color: mat?.color ?? FURNITURE_FALLBACK_COLOR,
       opacity: materialOpacity(mat),
       slabs: [],
       // Bez stěn mezi kusy dílce s výřezem (prosvítaly jako šikmé čáry, připomínka 2026-12-18).

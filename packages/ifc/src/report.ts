@@ -13,14 +13,17 @@ export interface IfcSkipped {
 /** Výsledek exportu: text souboru, počet zapsaných prvků a vynechané prvky. */
 export interface IfcExportResult {
   readonly text: string;
-  /** Zapsané prvky stavby: stěny, desky, střechy, trámy, schodiště, zábradlí, okna a dveře, otvory, místnosti. */
+  /** Zapsané prvky stavby: stěny, desky, střechy, trámy, schodiště, zábradlí, okna a dveře, otvory, místnosti, předměty, skříně a pracovní desky. */
   readonly written: number;
   readonly skipped: readonly IfcSkipped[];
+  /** Prvky, které do IFC podle své funkce nepatří (doplněk a štafáž) – není to chyba. */
+  readonly omitted: readonly IfcSkipped[];
 }
 
 export class ExportReport {
   written = 0;
   readonly skipped: IfcSkipped[] = [];
+  readonly omitted: IfcSkipped[] = [];
 
   /**
    * Zapíše jeden prvek. `write` vrátí důvod (text), když prvek zapsat nejde; výjimka = prvek se vynechá
