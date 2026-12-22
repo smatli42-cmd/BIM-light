@@ -10,7 +10,7 @@ Náhled dalších etap (od T2): `nahledy/tvary3d`, ukázka `?ukazka=tvary3d`; u�
 | T1 | síť trojúhelníků v jádru: kontrola, řez, pohled, 3D | hotovo 2026-12-22, `auto/tvary3d-t1` |
 | T2 | rotace profilu, trubka po dráze (`SCHEMA_VERSION` 141) | hotovo 2026-12-22, náhled `nahledy/tvary3d` |
 | T3 | přechod mezi obrysy (loft), obrysové funkce | hotovo 2026-12-22, náhled |
-| T4 | prohlubeň | – |
+| T4 | prohlubeň v přechodu (hollow) | hotovo 2026-12-22, náhled |
 | T5 | vestavěné zařizovací předměty (schválení vzhledu) | – |
 | T6 | IFC předmětů | – |
 | B | odečítání těles, import GLB | – |
@@ -53,7 +53,23 @@ Náhled dalších etap (od T2): `nahledy/tvary3d`, ukázka `?ukazka=tvary3d`; u�
 7. Tělo závěsného WC 360 × 530 a mýdlenka: `evaluate` hlásí jen počet trojúhelníků, `flex` projde, půdorys je souměrný.
 8. AI opraví zaoblení podle hlášky, založí tělo WC a změní vyložení.
 
+## T4 – akceptační list (testy `item-template/hollow.test.ts`, `samples/tvary-3d-sample.test.ts`, `ai/scenario-tvary-3d.test.ts`)
+
+1. Nádoba 400 × 300 × 200 je jeden uzavřený plášť: objem = rozdíl hranolů, svislý řez = tvar U, vodorovný = mezikruží.
+2. Zaoblení okraje a dna je v řezu; okraj s poloměrem půl šířky je plně kulatý.
+3. Dno menší a posunuté (sklon zad vany); otvor hodně stranou nemá překlopený okraj.
+4. Průchozí prohlubeň (sedátko) = prstenec bez dna, zaoblený nahoře i dole.
+5. Chyby s cestou a návrhem: „vnitřní obrys přesahuje vnější o 12 mm – zmenši ho nebo posuň (shift)“, tenká stěna (i
+   šikmá, měřená kolmo), tenké dno, výšky mimo přechod, okraj užší než zaoblení.
+6. Závěsné umyvadlo, rohová vana z bodů a dvojdřez: rozměry, `flex` projde, v řezu jeden obrys, do 7 000 trojúhelníků.
+7. Půdorys: hrubá jen obrys, střední navíc hrana mísy.
+8. AI zesílí dno podle hlášky, vyzkouší rozsahy, založí umyvadlo a prohloubí mísu.
+
 ## Rozhodl Code
+
+- **Prohlubeň (T4)** patří k přechodu (`loft.hollow`) a začíná vždy v rovině jeho posledního obrysu; nejmenší tloušťka
+  stěny i dna je 3 mm (`wall` ji změní), měří se v prostoru, ne vodorovně.
+- **Zaoblený okraj (T4)** nemá v pohledu ani ve 3D čáry na obloucích; hranu dá jen `edge` u obrysu.
 
 - **Párování obrysů (T3):** obrys se dělí krajními body vzadu, vpravo, vpředu a vlevo na čtvrtiny a v nich se body dělí
   napůl podle délky a podle zatočení; ostrý roh vždy drží. Výchozí počet je 64 bodů.

@@ -1,7 +1,7 @@
-// Kontrola obrysu a přechodu bez čísel (navrh-3d-tvary T3): druh obrysu, počet hodnot obrysové funkce, odsazení,
+// Kontrola obrysu a přechodu bez čísel (navrh-3d-tvary T3, T4): druh obrysu, počet hodnot obrysové funkce, odsazení,
 // počet a tvar obrysů přechodu. Hodnoty (zaoblení, výšky) zkontroluje výpočet.
 import { CONTOUR_FUNCTIONS, contourFunctionArgs, contourFunctionKind } from './contour-functions.ts';
-import type { ContourFunction, ContourSrc, LoftSection, LoftShape } from './custom-types.ts';
+import type { ContourFunction, ContourSrc, LoftHollow, LoftSection, LoftShape } from './custom-types.ts';
 import type { FormulaIssue } from './formula/ast.ts';
 import { ROUND_SEGMENTS_RANGE } from '../mesh/index.ts';
 
@@ -83,8 +83,28 @@ export function sectionListIssues(list: unknown, path: string, min: number, out:
   });
 }
 
+function hollowIssues(h: LoftHollow, path: string, out: Out): void {
+  if (!h || typeof h !== 'object') {
+    out.push({ path, message: 'prohlubeň je { sections [{ at, contour }…], bottomFillet, … }' });
+    return;
+  }
+  sectionListIssues(h.sections, `${path}.sections`, 2, out);
+  for (const k of ['smooth', 'through'] as const)
+    if (h[k] !== undefined && typeof h[k] !== 'boolean')
+      out.push({ path: `${path}.${k}`, message: 'je true / false' });
+  for (const k of ['rimFillet', 'bottomFillet', 'wall'] as const)
+    if (h[k] !== undefined && !isFormula(h[k]))
+      out.push({ path: `${path}.${k}`, message: 'není vzorec ani číslo' });
+  if (h.through && h.bottomFillet !== undefined)
+    out.push({
+      path: `${path}.bottomFillet`,
+      message: 'průchozí otvor nemá dno – zaoblení spodku je baseFillet',
+    });
+}
+
 export function loftIssues(s: LoftShape, path: string, out: Out): void {
   sectionListIssues(s.sections, `${path}.sections`, 2, out);
+  if (s.hollow !== undefined) hollowIssues(s.hollow, `${path}.hollow`, out);
   if (s.smooth !== undefined && typeof s.smooth !== 'boolean')
     out.push({ path: `${path}.smooth`, message: 'hladký přechod je true / false' });
   for (const k of ['rimFillet', 'baseFillet'] as const)

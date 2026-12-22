@@ -1,14 +1,32 @@
 // Prstence přechodu na síť s hranami (navrh-3d-tvary 5.1, T3): společné body jen jednou (ostrý roh, slitý okraj),
 // plášť s víky nebo do kruhu a vyznačené hrany – zlomy ostřejší než mez hladkého stínování a obrysy `edge`.
 import type { Vec3 } from '../covering/frame.ts';
-import { CREASE_DEG, outwardMesh, skin, turnAt, type TriMesh } from '../mesh/index.ts';
-import type { Uvw } from './loft-wall.ts';
+import {
+  CREASE_DEG,
+  flipTriangles,
+  outwardMesh,
+  rimBand,
+  skin,
+  turnAt,
+  type TriMesh,
+} from '../mesh/index.ts';
+import { liftRow, type Row, type Uvw } from './loft-wall.ts';
 
 export interface LoftRing {
   readonly pts: readonly Uvw[];
   /** Vyznačená hrana po celém obvodu. */
   readonly edge?: boolean;
+  /** Prstenec zaoblení: stěna přes něj přechází plynule, hranou není ani při hrubém dělení. */
+  readonly smooth?: boolean;
 }
+
+/** Prstenec řady stěny a prstence jejího zaoblení. */
+export const ringOf = (r: Row): LoftRing => ({
+  pts: liftRow(r),
+  ...(r.edge && { edge: true }),
+  ...(r.smooth && { smooth: true }),
+});
+export const arcRings = (arc: readonly Uvw[][]): LoftRing[] => arc.map((pts) => ({ pts, smooth: true }));
 
 const CREASE = (CREASE_DEG * Math.PI) / 180;
 const pick = <T>(a: readonly T[], i: number): T => a[((i % a.length) + a.length) % a.length] as T;
@@ -75,6 +93,7 @@ function runs(ring: readonly number[], on: readonly boolean[]): number[][] {
 /** Hrany po obvodu prstenců. */
 function ringEdges(rings: readonly LoftRing[], idx: readonly number[][], wrap: boolean): number[][] {
   return rings.flatMap((r, k) => {
+    if (r.smooth && !r.edge) return [];
     const [before, after] = [
       wrap ? pick(rings, k - 1) : rings[k - 1],
       wrap ? pick(rings, k + 1) : rings[k + 1],
@@ -91,8 +110,13 @@ function ringEdges(rings: readonly LoftRing[], idx: readonly number[][], wrap: b
   });
 }
 
-/** Svislé hrany v ostrých rozích obrysů. */
-function cornerEdges(rings: readonly LoftRing[], idx: readonly number[][], wrap: boolean): number[][] {
+/** Svislé hrany v ostrých rozích obrysů (přes rovný okraj `rims` nevedou). */
+function cornerEdges(
+  rings: readonly LoftRing[],
+  idx: readonly number[][],
+  wrap: boolean,
+  rims: readonly number[],
+): number[][] {
   const n = rings[0]?.pts.length ?? 0;
   const sharp = rings.map(({ pts }) =>
     pts.map((p, i) => {
@@ -102,13 +126,15 @@ function cornerEdges(rings: readonly LoftRing[], idx: readonly number[][], wrap:
   );
   const seen = new Set<string>();
   const out: number[][] = [];
+  // Roh, který vznikne až sevřením zaoblení, hranou není – čára musí začínat na stěně.
+  const wall = new Set(rings.flatMap((r, k) => (r.smooth ? [] : (idx[k] as number[]))));
   const count = wrap ? rings.length : rings.length - 1;
   for (let i = 0; i < n; i++) {
     let line: number[] | null = null;
     for (let k = 0; k < count; k++) {
       const next = (k + 1) % rings.length;
       const [a, b] = [idx[k]?.[i] as number, idx[next]?.[i] as number];
-      if (!sharp[k]?.[i] || !sharp[next]?.[i] || a === b || seen.has(`${a}-${b}`)) {
+      if (rims.includes(k) || !sharp[k]?.[i] || !sharp[next]?.[i] || a === b || seen.has(`${a}-${b}`)) {
         line = null;
         continue;
       }
@@ -117,14 +143,38 @@ function cornerEdges(rings: readonly LoftRing[], idx: readonly number[][], wrap:
       else out.push((line = [a, b]));
     }
   }
-  return out;
+  return out.filter((l) => l.some((v) => wall.has(v)));
 }
 
-/** Síť z prstenců; `wrap` = poslední prstenec navazuje na první (průchozí otvor), jinak rovná víka. */
-export function loftMesh(rings: readonly LoftRing[], place: (p: Uvw) => Vec3, wrap = false): TriMesh {
+/**
+ * Síť z prstenců. `wrap` = poslední prstenec navazuje na první (průchozí otvor), jinak rovná víka. `rims` = indexy
+ * prstenců, za kterými je rovný okraj mezi vnějším a vnitřním obrysem.
+ */
+export function loftMesh(
+  rings: readonly LoftRing[],
+  place: (p: Uvw) => Vec3,
+  o: { readonly wrap?: boolean; readonly rims?: readonly number[] } = {},
+): TriMesh {
   const { points, rings: idx } = indexRings(rings, place);
-  const flat = (r: LoftRing | undefined) => (r?.pts ?? []).map((p) => ({ x: p.x, y: p.y }));
-  const triangles = skin(points, idx, wrap ? 'wrap' : { start: flat(rings[0]), end: flat(rings.at(-1)) });
-  const edges = [...ringEdges(rings, idx, wrap), ...cornerEdges(rings, idx, wrap)];
+  const wrap = o.wrap ?? false;
+  const side = (k: number) => ({
+    ring: pick(idx, k),
+    flat: pick(rings, k).pts.map((p) => ({ x: p.x, y: p.y })),
+  });
+  const last = rings.length - 1;
+  const triangles: number[] = [];
+  let from = 0;
+  for (const k of o.rims ?? []) {
+    triangles.push(...skin(points, idx.slice(from, k + 1), from || wrap ? {} : { start: side(0).flat }));
+    // Okraj spodku průchozího otvoru jde z vnitřního prstence na vnější – v rovině je to týž pás obráceně.
+    if (k === last) triangles.push(...flipTriangles(rimBand(points, side(0), side(k))));
+    else triangles.push(...rimBand(points, side(k), side(k + 1)));
+    from = k + 1;
+  }
+  if (from <= last)
+    triangles.push(
+      ...skin(points, idx.slice(from), { ...(!from && { start: side(0).flat }), end: side(last).flat }),
+    );
+  const edges = [...ringEdges(rings, idx, wrap), ...cornerEdges(rings, idx, wrap, o.rims ?? [])];
   return outwardMesh({ points, triangles, edges });
 }

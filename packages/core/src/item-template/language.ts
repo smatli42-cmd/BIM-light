@@ -8,6 +8,7 @@ import * as L from './formula/limits.ts';
 import { AND_WORDS, FUNCTION_NAMES, NOT_WORDS, OR_WORDS, REPEAT_NAMES } from './formula/names.ts';
 import { ROUND_SEGMENTS, ROUND_SEGMENTS_RANGE, MAX_TRIANGLES } from '../mesh/index.ts';
 import { MEASURE_UNITS } from './measures.ts';
+import { DEFAULT_WALL } from './shapes-hollow.ts';
 import { LOFT_SEGMENTS } from './shapes-loft.ts';
 import { CYLINDER_SIDES_RANGE } from './shapes.ts';
 import { LOFT_SEGMENTS_RANGE, MAX_SECTIONS } from './validate-loft.ts';
@@ -63,7 +64,12 @@ const SHAPES: Readonly<Record<(typeof PART_SHAPE_KINDS)[number], string>> = {
     'na ose (stoupá nebo klesá), contour viz contours (každý obrys smí mít jiný druh i počet bodů), shift posune ' +
     'obrys; smooth true = plynulá křivka přes obrysy (zlom jen u obrysu s edge true), jinak rovné stěny; ' +
     'rimFillet zaoblí hranu posledního obrysu, baseFillet prvního; bod dílu x, y, z = počátek obrysů ve výšce 0, ' +
-    `rozměry dílu se nezadávají; segments ${LOFT_SEGMENTS_RANGE.join('–')} bodů obrysu (výchozí ${LOFT_SEGMENTS})`,
+    `rozměry dílu se nezadávají; segments ${LOFT_SEGMENTS_RANGE.join('–')} bodů obrysu (výchozí ${LOFT_SEGMENTS}). ` +
+    'hollow { sections, smooth, rimFillet, bottomFillet, wall, through } = prohlubeň (vana, mísa, dřez): vnitřní ' +
+    'obrysy od okraje (první at = at posledního obrysu přechodu) ke dnu, dno menší a posunuté shift (sklon zad ' +
+    'vany), bottomFillet zaoblí dno, rimFillet vnitřní hranu okraje (chybí = jako vnější); wall = nejmenší ' +
+    `tloušťka stěny a dna (výchozí ${DEFAULT_WALL}), menší je chyba s radou; through true = otvor skrz (sedátko, rám). ` +
+    'Rohová vana: vnější obrys z bodů nebo $sheet, vnitřní { offset, by }. Dvojdřez = dva díly vedle sebe',
 };
 
 /** Obrysy (vytažení, profil rotace, přechod) – klíče funkcí z contour-functions.ts. */

@@ -6,6 +6,7 @@ import { AiSession } from '../ai-session/session.ts';
 import { sequentialIds } from '../ids/index.ts';
 import { createEmptyProject } from '../model/create.ts';
 import { ROUND_BASIN, TUBE_TRAP } from '../samples/item-template-round.ts';
+import { WALL_BASIN } from '../samples/item-template-hollow.ts';
 import { WC_BODY } from '../samples/item-template-loft.ts';
 import { must, room, start } from './scenario-helpers.ts';
 
@@ -130,5 +131,45 @@ describe(`AI scénář: ${T3} – tělo WC z přechodu`, () => {
     expect(depth()).toBeCloseTo(530, 3);
     c.ai.call('item.update', { itemId: id, params: { hloubka: 500 } });
     expect(depth()).toBeCloseTo(500, 3);
+  });
+});
+
+const T4 = 'STAV-tvary-3d T4 / 8';
+
+describe(`AI scénář: ${T4} – závěsné umyvadlo s prohlubní`, () => {
+  it(`${T4}: AI najde prohlubeň, zesílí dno podle hlášky, zkusí rozsahy, založí umyvadlo a prohloubí mísu`, () => {
+    const c = start();
+    expect(JSON.stringify(c.ai.call('itemTemplate.language', {}))).toMatch(/hollow \{ sections/);
+    const [part] = WALL_BASIN.parts;
+    const shape = part!.shape as Extract<typeof part, object>['shape'] & { hollow: { sections: object[] } };
+    const deep = (at: number | string) => ({
+      ...WALL_BASIN,
+      parts: [
+        {
+          ...part,
+          shape: {
+            ...shape,
+            hollow: {
+              ...shape.hollow,
+              sections: [shape.hollow.sections[0], { ...shape.hollow.sections[1], at }],
+            },
+          },
+        },
+      ],
+    });
+    const bad = c.ai.call<{ issues: { path: string; message: string }[] }>('itemTemplate.evaluate', {
+      definition: deep(-158),
+    });
+    expect(bad.issues[0]).toMatchObject({ path: 'parts[0].shape.hollow.sections[1]' });
+    expect(bad.issues[0]?.message).toMatch(/dno má tloušťku jen 2 mm, nejméně 3 – posuň ho aspoň na -157/);
+    const definition = deep('-mísa');
+    expect(c.ai.call('itemTemplate.flex', { definition })).toMatchObject({ ok: true });
+    const [template] = c.ai.call<string[]>('itemTemplate.create', { definition });
+    const [id] = c.ai.call<string[]>('item.place', {
+      ...{ template, storeyId: c.storeyId, point: { x: 1000, y: 1000 } },
+    });
+    c.ai.call('item.update', { itemId: id, params: { mísa: 130 } });
+    const row = must(c.ai.call<{ items: ItemRow[] }>('item.list', {}).items.find((r) => r.id === id));
+    expect(row.size).toMatchObject({ width: 600, depth: 450 });
   });
 });

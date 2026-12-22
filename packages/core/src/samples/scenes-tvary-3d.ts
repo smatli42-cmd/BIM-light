@@ -1,9 +1,10 @@
 // Testovací scéna „3D tvary předmětů“ (docs/navrh-3d-tvary.md, etapa T2): kulaté a oválné umyvadlo na desku
 // z rotace profilu, trubkový sifon, tvary zblízka (osa, část kruhu, prstenec) a přechod mezi obrysy (T3: tělo WC,
-// mýdlenka). Koupelna z vestavěných předmětů má vlastní scénu. Jen příkazy, data vymyšlená.
+// mýdlenka) s prohlubní (T4: závěsné umyvadlo, rohová vana, dvojdřez). Koupelna z vestavěných předmětů má vlastní scénu. Jen příkazy, data vymyšlená.
 import { wallNear } from '../cabinet/place.ts';
 import { vec } from '../geometry/index.ts';
 import type { CustomTemplateDef } from '../item-template/index.ts';
+import { CORNER_TUB, DOUBLE_SINK, WALL_BASIN } from './item-template-hollow.ts';
 import { SOAP_DISH, WC_BODY } from './item-template-loft.ts';
 import { OVAL_BASIN, ROUND_BASIN, TUBE_TRAP } from './item-template-round.ts';
 import type { Sample, SampleContext } from './types.ts';
@@ -135,17 +136,33 @@ function views(c: SampleContext) {
     ...{ start: vec(200, 330), end: vec(3500, 330), direction, kind: 'elevation', depth: 900 },
     name: 'Pohled na kulaté tvary',
   });
+  c.run('section.create', {
+    ...{ start: vec(3700, 2350), end: vec(6600, 2350), direction, kind },
+    name: 'Řez vanou a umyvadlem',
+  });
+}
+
+/** Prohlubně (T4): umyvadlo u stěny, vana v rohu vedle a dvojdřez volně vpředu. */
+function hollows(c: SampleContext) {
+  const put = (definition: CustomTemplateDef, x: number, y: number, rotation = 0) => {
+    const [template] = c.run('itemTemplate.create', { definition });
+    c.run('item.place', { template, storeyId: c.storeyId, point: vec(x, y), rotation });
+  };
+  put(WALL_BASIN, 4300, 2600);
+  put(CORNER_TUB, 6400, 1900, 270);
+  put(DOUBLE_SINK, 3400, 900);
 }
 
 export const SHAPES_3D_SCENE: Sample = {
   key: 'tvary3d',
-  title: '3D tvary předmětů – umyvadla z rotace, trubkový sifon, tělo WC z přechodu',
+  title: '3D tvary předmětů – umyvadla z rotace, trubkový sifon, tělo WC z přechodu, vana s prohlubní',
   kind: 'scena',
   date: '2026-12-22',
   description:
     'Vlastní šablony s oblými tvary (rotace profilu a trubka po dráze): na desce kulaté a oválné umyvadlo ' +
     's otvorem pro odpad a mýdlenka, vedle na stěně trubkový sifon a tělo WC (přechod mezi čtyřmi obrysy), ' +
-    'vpředu tvary zblízka (miska s rovným řezem, kolo, madlo). Zkus: ve 3D jsou povrchy hladké bez plošek; klikni na kulaté umyvadlo a změň průměr nebo ' +
+    'vpředu tvary zblízka (miska s rovným řezem, kolo, madlo) a dvojdřez, vpravo závěsné umyvadlo a rohová vana ' +
+    '(přechod s prohlubní v jednom kuse). Zkus: ve 3D jsou povrchy hladké bez plošek; klikni na kulaté umyvadlo a změň průměr nebo ' +
     'tloušťku stěny; Řez umyvadly na desce ukáže stěnu mísy se zaobleným okrajem a otvor v desce; Pohled na ' +
     'umyvadla a sifon kreslí jen obrys a hrany; u misky změň úhel na 360. Tvary zakládá AI (itemTemplate).',
   build(c) {
@@ -153,7 +170,7 @@ export const SHAPES_3D_SCENE: Sample = {
       storeyId: c.storeyId,
       typeId: c.type('Zdivo 300'),
       // Jen dvě stěny do L, aby byly předměty ve 3D vidět.
-      points: [vec(3600, 2900), vec(0, 2900), vec(0, 0)],
+      points: [vec(6500, 2900), vec(0, 2900), vec(0, 0)],
     });
     washstand(c);
     const [trap] = c.run('itemTemplate.create', { definition: TUBE_TRAP });
@@ -164,6 +181,7 @@ export const SHAPES_3D_SCENE: Sample = {
     c.run('item.place', { template: wc, storeyId: c.storeyId, point: vec(3000, 2600) });
     const [shapes] = c.run('itemTemplate.create', { definition: ROUND_SHAPES });
     c.run('item.place', { template: shapes, storeyId: c.storeyId, point: vec(1700, 900) });
+    hollows(c);
     finishes(c);
     views(c);
     // Podrobnost řezu určuje styl: Projekt = střední (materiály v řezu oddělené čarou).

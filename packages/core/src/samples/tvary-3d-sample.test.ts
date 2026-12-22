@@ -43,6 +43,18 @@ describe(`${T}: ukázka`, () => {
     expect(own.length).toBeGreaterThan(0);
   });
 
+  it(`STAV-tvary-3d T4 / 6: závěsné umyvadlo a rohová vana – v řezu stěna a dno v jednom kuse`, () => {
+    const cut = Object.values(m.sections).find((s) => s.name === 'Řez vanou a umyvadlem')!;
+    for (const [n, size] of [
+      ['Umyvadlo závěsné vlastní', [600, 450, 850]],
+      ['Vana rohová', [1400, 1400, 560]],
+    ] as const) {
+      const s = itemShape(m, byName(n))!;
+      expect([s.width, s.depth, s.height].map(Math.round)).toEqual(size);
+      expect(sectionContent(m, cut).cut.filter((r) => r.elementId === byName(n).id)).toHaveLength(1);
+    }
+  });
+
   it(`${T} / 1: řez umyvadly – každá mísa má obrys řezu a stojí na desce, pohled jen dohled`, () => {
     const [cut, view] = ['Řez umyvadly na desce', 'Pohled na umyvadla a sifon'].map((n) =>
       Object.values(m.sections).find((s) => s.name === n)!,

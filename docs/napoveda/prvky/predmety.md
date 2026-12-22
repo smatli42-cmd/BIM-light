@@ -164,6 +164,13 @@ S volbou **hladký** jde stěna plynule přes všechny obrysy, vyznačený obrys
 odsazení nevejde, hláška řekne, který obrys to je a kolik se vejde nejvíc. V téže scéně je tělo závěsného WC
 a mýdlenka.
 
+**Prohlubeň** udělá z přechodu nádobu – vanu, mísu umyvadla, dřez. Přidáš vnitřní obrysy od okraje ke dnu: dno menší
+a posunuté dá sklon zad vany, zaoblení dna a vnitřní hrany okraje jsou čísla. Stěna, okraj i dno jsou jeden kus, takže
+v řezu je vidět skutečná tloušťka. Program ji hlídá: tenčí stěna nebo dno než zadané minimum (výchozí 3 mm) je chyba,
+která řekne kde a o kolik obrys zmenšit. Rohová vana = obrys z bodů a uvnitř tentýž obrys **odsazený**; dvojdřez =
+dva díly vedle sebe; **průchozí** prohlubeň je otvor skrz (sedátko, rám). V téže scéně je závěsné umyvadlo, rohová
+vana a dvojdřez.
+
 **Kresba vlastní šablony** se skládá ze skutečných dílů (jako rodina v Revitu nebo objekt v Archicadu):
 hrubá podrobnost = jeden obrys celého předmětu (sjednocení dílů), střední = navíc viditelné hrany dílů
 shora (kruh desky, boky a opěradlo křesla, schod boku), jemná = navíc čárkovaně zakryté díly (nohy a patka

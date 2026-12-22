@@ -127,6 +127,21 @@ export interface LoftShape {
   readonly baseFillet?: Formula;
   /** Bodů obrysu (výchozí 64, násobek čtyř). */
   readonly segments?: number;
+  readonly hollow?: LoftHollow;
+}
+
+/** Prohlubeň přechodu od okraje dovnitř (T4): vana, mísa umyvadla a WC, dřez; `through` = průchozí otvor (sedátko). */
+export interface LoftHollow {
+  /** Vnitřní obrysy od okraje (první ve výšce posledního obrysu přechodu) ke dnu. */
+  readonly sections: readonly LoftSection[];
+  readonly smooth?: boolean;
+  /** Zaoblení vnitřní hrany okraje (chybí = jako okraj přechodu) a dna. */
+  readonly rimFillet?: Formula;
+  readonly bottomFillet?: Formula;
+  /** Nejmenší povolená tloušťka stěny a dna (výchozí 3 mm). */
+  readonly wall?: Formula;
+  /** Otvor skrz: poslední obrys leží ve výšce prvního obrysu přechodu a dno chybí. */
+  readonly through?: boolean;
 }
 export type PartShapeKind = PartShape['kind'];
 export const PART_SHAPE_KINDS: readonly PartShapeKind[] = [

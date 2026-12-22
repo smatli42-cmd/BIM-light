@@ -48,9 +48,9 @@ function cap(all: RingIndex, points: readonly Vec2[], forward: boolean, out: num
 }
 
 export interface SkinEnds {
-  /** Prstence v rovině prvního a posledního víka (body ve stejném pořadí jako prstenec). */
-  readonly start: readonly Vec2[];
-  readonly end: readonly Vec2[];
+  /** Prstence v rovině prvního a posledního víka (body ve stejném pořadí jako prstenec); chybí = konec otevřený. */
+  readonly start?: readonly Vec2[];
+  readonly end?: readonly Vec2[];
 }
 
 /** Trojúhelníky pláště; `ends` = víka na koncích, `'wrap'` = kruh prstenců bez konců. */
@@ -63,8 +63,53 @@ export function skin(
   for (let k = 0; k + 1 < rings.length; k++) band(points, at(rings, k), at(rings, k + 1), out);
   if (ends === 'wrap') band(points, at(rings, rings.length - 1), at(rings, 0), out);
   else {
-    cap(at(rings, 0), ends.start, false, out);
-    cap(at(rings, rings.length - 1), ends.end, true, out);
+    if (ends.start) cap(at(rings, 0), ends.start, false, out);
+    if (ends.end) cap(at(rings, rings.length - 1), ends.end, true, out);
   }
   return out;
+}
+
+/**
+ * Rovný okraj mezi vnějším a vnitřním prstencem (body v rovině, oba proti směru hodin). Obvykle stačí pás bod po
+ * bodu; když by se pás překlopil (otvor hodně stranou), rozdělí se plocha s otvorem spojeným nejkratší spojnicí.
+ */
+export function rimBand(
+  points: readonly Vec3[],
+  outer: { readonly ring: RingIndex; readonly flat: readonly Vec2[] },
+  inner: { readonly ring: RingIndex; readonly flat: readonly Vec2[] },
+): number[] {
+  const out: number[] = [];
+  band(points, outer.ring, inner.ring, out);
+  const where = new Map([
+    ...outer.ring.map((v, i) => [v, at(outer.flat, i)] as const),
+    ...inner.ring.map((v, i) => [v, at(inner.flat, i)] as const),
+  ]);
+  const flips = out.some((_, i) => {
+    if (i % 3) return false;
+    const tri = [0, 1, 2].map((k) => where.get(at(out, i + k)) as Vec2);
+    return signedArea(tri) < -1e-6;
+  });
+  if (!flips) return out;
+  const once = (s: { readonly ring: RingIndex; readonly flat: readonly Vec2[] }) =>
+    s.ring.flatMap((v, i) => (v === at(s.ring, (i + 1) % s.ring.length) ? [] : [{ v, p: at(s.flat, i) }]));
+  const [a, b] = [once(outer), once(inner)];
+  let [best, i0, j0] = [Infinity, 0, 0];
+  a.forEach((p, i) =>
+    b.forEach((q, j) => {
+      const d = Math.hypot(p.p.x - q.p.x, p.p.y - q.p.y);
+      if (d < best) [best, i0, j0] = [d, i, j];
+    }),
+  );
+  // Obvod: vnější prstenec dokola, spojnice, vnitřní pozpátku a zpět.
+  const loop = [
+    ...a.map((_, k) => at(a, (i0 + k) % a.length)),
+    at(a, i0),
+    ...b.map((_, k) => at(b, (j0 - k + b.length) % b.length)),
+    at(b, j0),
+  ];
+  return triangulate(loop.map((q) => q.p)).flatMap(([x, y, z]) => [
+    at(loop, x).v,
+    at(loop, y).v,
+    at(loop, z).v,
+  ]);
 }

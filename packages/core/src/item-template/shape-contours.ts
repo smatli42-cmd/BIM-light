@@ -31,5 +31,7 @@ export function mapContours(s: PartShape, fn: Fn): PartShape {
   }
   if (s?.kind !== 'loft') return s;
   const sections = inSections(s.sections, 'sections', fn);
-  return sections === s.sections ? s : { ...s, sections };
+  const own = s.hollow && inSections(s.hollow.sections, 'hollow.sections', fn);
+  if (sections === s.sections && own === s.hollow?.sections) return s;
+  return { ...s, sections, ...(s.hollow && own && { hollow: { ...s.hollow, sections: own } }) };
 }

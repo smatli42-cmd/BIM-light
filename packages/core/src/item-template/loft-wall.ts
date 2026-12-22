@@ -12,6 +12,8 @@ export interface Row {
   readonly pts: readonly Vec2[];
   /** Obrys s vyznačenou hranou. */
   readonly edge?: boolean;
+  /** Začátek zaoblení: stěna tu přechází plynule do oblouku. */
+  readonly smooth?: boolean;
 }
 /** Bod v soustavě tvaru: u, v kolmo k ose, w podél osy. */
 export type Uvw = Vec3;
@@ -19,6 +21,8 @@ export type Uvw = Vec3;
 /** Odchylka hladké stěny od lomené (mm) a nejvýš pásů mezi dvěma obrysy. */
 const SMOOTH_TOL = 0.3;
 const SMOOTH_MAX = 8;
+/** Zlom mezi dílky zaoblení (rad) – pod mezí hladkého stínování. */
+const FILLET_STEP = Math.PI / 9;
 
 const p2 = (r: Row, i: number): Vec2 => r.pts[i] as Vec2;
 const row = (rows: readonly Row[], k: number): Row => rows[k] as Row;
@@ -124,8 +128,22 @@ export function wallRows(sections: readonly Row[], smooth: boolean): Row[] {
   return out;
 }
 
-const filletSteps = (r: number) =>
-  Math.min(8, Math.max(3, Math.ceil(Math.PI / 4 / Math.acos(Math.max(0, 1 - 0.3 / Math.max(r, 0.3))))));
+/** Největší zlom stěny s rovinou konce (rad). */
+function endTurn(from: Row, end: Row, flat: readonly Vec2[]): number {
+  const h = Math.abs(end.w - from.w);
+  return end.pts.reduce((m, c, i) => {
+    const [a, b] = [p2(from, i), flat[i] as Vec2];
+    const [ux, uy, vx, vy] = [c.x - a.x, c.y - a.y, b.x - c.x, b.y - c.y];
+    const l = Math.hypot(ux, uy, h) * Math.hypot(vx, vy);
+    return l > 1e-9 ? Math.max(m, Math.acos(Math.max(-1, Math.min(1, (ux * vx + uy * vy) / l)))) : m;
+  }, 0);
+}
+
+/** Dílky oblouku: odchylka tětivy do 0,3 mm a zlom dílků pod mezí hladkého stínování (malý poloměr není vidět). */
+const filletSteps = (r: number, turn: number) => {
+  const chord = Math.ceil(turn / 2 / Math.acos(Math.max(0, 1 - 0.3 / Math.max(r, 0.3))));
+  return Math.min(9, Math.max(3, chord, r < 3 ? 0 : Math.ceil(turn / FILLET_STEP)));
+};
 
 const lift = (q: Vec2, w: number): Uvw => ({ x: q.x, y: q.y, z: w });
 const sub = (a: Uvw, b: Uvw): Uvw => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
@@ -173,7 +191,7 @@ export function roundEnd(
   const dir = Math.sign(end.w - first.w);
   const from = rowAt(rows, end.w - dir * r);
   const kept = rows.filter((q) => (from.w - q.w) * dir > 1e-6);
-  const n = filletSteps(r);
+  const n = filletSteps(r, endTurn(from, end, flat));
   const arc = Array.from({ length: n }, (_, k) =>
     end.pts.map((c, i) =>
       k === n - 1
@@ -181,7 +199,7 @@ export function roundEnd(
         : arcPoint(lift(p2(from, i), from.w), lift(c, end.w), lift(flat[i] as Vec2, end.w), (k + 1) / n),
     ),
   );
-  return { rows: [...kept, from], arc };
+  return { rows: [...kept, { ...from, smooth: true }], arc };
 }
 
 export const liftRow = (r: Row): Uvw[] => r.pts.map((q) => lift(q, r.w));

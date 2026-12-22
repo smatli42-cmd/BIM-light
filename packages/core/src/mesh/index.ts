@@ -1,9 +1,9 @@
 // Síť trojúhelníků jako těleso (navrh-3d-tvary, T1): data, plášť z prstenců, kontrola, řez, silueta, hloubka, 3D.
 export * from './types.ts';
-export { skin, type RingIndex, type SkinEnds } from './skin.ts';
+export { rimBand, skin, type RingIndex, type SkinEnds } from './skin.ts';
 export { cleanRing, sampleRing, turnAt } from './ring-sample.ts';
 export { insetRing } from './ring-inset.ts';
-export { isClosedMesh, meshProblem, meshVolume, outwardMesh } from './check.ts';
+export { flipTriangles, isClosedMesh, meshProblem, meshVolume, outwardMesh } from './check.ts';
 export { mapMesh, pointsBox } from './transform.ts';
 export { cutMesh } from './plane-cut.ts';
 export { meshSilhouette } from './silhouette.ts';
