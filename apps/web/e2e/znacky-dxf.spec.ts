@@ -1,7 +1,6 @@
 // Import DXF do knihovny značek (docs/navrh-znacky-2d.md 9.1 a 9.3, etapa Z4, ?flags=znacky-dxf): dialog
 // s náhledem, bloky → značky, velikost, čáry a barvy, chybný soubor.
-import type { Page } from '@playwright/test';
-import { expect, test } from './base.ts';
+import { expect, test, type Page } from './base.ts';
 
 const T = 'navrh-znacky-2d / Z4';
 
