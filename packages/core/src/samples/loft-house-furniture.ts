@@ -15,8 +15,8 @@ const NORTH = H - LINING;
 const GROUND: readonly Row[] = [
   // Jídelna a obývací pokoj: stůl u oken, pohovka zády k jídelně proti televizi, volný průchod na terasu.
   ['table', [500, 1850, 2100, 2750], 'S', { chairs: 4 }],
-  ['sofa', [3000, 1150, 3900, 3150], 'E'],
-  ['coffeeTable', [4400, 1650, 5000, 2650], 'E'],
+  ['sofa', [2950, 1150, 3850, 3150], 'E'],
+  ['coffeeTable', [4350, 1650, 4950, 2650], 'E'],
   ['tvStand', [X.living[0] - 400, 1350, X.living[0], 2950], 'W'],
   // Pracovna: stůl pod oknem, postel pro hosta u východní zdi.
   ['desk', [7900, 0, 9300, 700], 'N'],

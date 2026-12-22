@@ -8,6 +8,8 @@ import { sequentialIds, type Id } from '../ids/index.ts';
 import { itemFrame } from '../item/frame.ts';
 import { itemSolids } from '../item/solids.ts';
 import type { Model } from '../model/types.ts';
+import { railingGeometry } from '../railing/geometry.ts';
+import { railingSolids } from '../railing/solids.ts';
 import {
   area,
   boxesMeet,
@@ -101,6 +103,13 @@ export function clashDepth(a: Piece, b: Piece): number {
         worst = Math.max(worst, depthOf(p.hull, q.hull));
   return worst;
 }
+
+/** Zábradlí podlaží v půdorysu po dílech (sloupky, madlo, výplň). */
+export const railings = (storeyId: Id): SolidPlan[] =>
+  Object.values(model.railings).flatMap((r) => {
+    const g = r.storeyId === storeyId ? railingGeometry(model, r) : 'jiné podlaží';
+    return typeof g === 'string' ? [] : railingSolids(g.parts).map(solidPlan);
+  });
 
 const walls = allWalls(model);
 export const wallPlans = walls.map((w) => wallPlan(model, w));

@@ -9,9 +9,10 @@ import type { Vec3 } from '../covering/frame.ts';
 import { roofWindowFrame } from '../roof-window/frame.ts';
 import { roofWindowPlanFrame } from '../roof-window/plan.ts';
 import { boxOfPts, boxesMeet, hull, solidPlan } from '../stair/clash-geom.ts';
+import { stairGeometry } from '../stair/geometry.ts';
 import { stairAllSolids } from '../stair/solids-all.ts';
 import { buildingUnderside, zAt } from '../wall-roof/underside.ts';
-import { LOFT, ROOF, slopeHeight, STAIR, STOREY } from './loft-house-plan.ts';
+import { LOFT, ROOF, slopeHeight, STOREY } from './loft-house-plan.ts';
 import {
   clashDepth,
   depthOf,
@@ -20,6 +21,7 @@ import {
   model,
   openingZones,
   pieces,
+  railings,
   storeyNamed,
   wallPlans,
 } from './loft-house-test-kit.ts';
@@ -35,6 +37,11 @@ const rect = (x0: number, y0: number, x1: number, y1: number) => [
 ];
 const roofWindows = Object.values(model.slabOpenings).filter((o) => o.roofPlace);
 
+const slopes = buildingUnderside(model, attic);
+/** Spodní líc podhledu nad bodem podkroví (mm nad ±0). */
+const under = (x: number, y: number) =>
+  Math.min(STOREY + ROOF.ceiling, ...slopes.map((f) => zAt(f, { x, y })));
+
 describe('ukázka dum-podkrovi / kontroly programu', () => {
   it('model.check, model.integrity, cabinet.check a stair.check bez chyb i varování', () => {
     expect(query('model.check')).toEqual([]);
@@ -47,7 +54,7 @@ describe('ukázka dum-podkrovi / kontroly programu', () => {
 describe('ukázka dum-podkrovi / zařízení', () => {
   it('kusy se neprotínají mezi sebou (vestavěný spotřebič, dřez a deska jen ve svém hostiteli)', () => {
     const own = (a: (typeof pieces)[number], b: (typeof pieces)[number]) =>
-      a.hosts.includes(b.id) || b.hosts.includes(a.id) || a.hosts.some((h) => b.hosts.includes(h));
+      a.hosts.includes(b.id) || b.hosts.includes(a.id);
     const bad = pieces.flatMap((a, i) =>
       pieces
         .slice(i + 1)
@@ -68,8 +75,13 @@ describe('ukázka dum-podkrovi / zařízení', () => {
     expect(bad).toEqual([]);
   });
 
-  it('kusy nezasahují do schodiště', () => {
-    const steps = Object.values(model.stairs).flatMap((s) => stairAllSolids(model, s).map(solidPlan));
+  it('kusy nezasahují do schodiště ani do zábradlí', () => {
+    const rails = [ground, attic].flatMap(railings);
+    expect(rails.length).toBeGreaterThan(20);
+    const steps = [
+      ...Object.values(model.stairs).flatMap((s) => stairAllSolids(model, s).map(solidPlan)),
+      ...rails,
+    ];
     const bad = pieces.filter((p) =>
       p.solids.some((s) =>
         steps.some(
@@ -84,9 +96,6 @@ describe('ukázka dum-podkrovi / zařízení', () => {
   });
 
   it('v podkroví se vejdou pod šikminu i pod strop', () => {
-    const faces = buildingUnderside(model, attic);
-    const under = (x: number, y: number) =>
-      Math.min(STOREY + ROOF.ceiling, ...faces.map((f) => zAt(f, { x, y })));
     // Výpočet šikminy v rozvrhu odpovídá střeše modelu.
     for (const y of [75, 800, 7000]) expect(under(5000, y)).toBeCloseTo(STOREY + slopeHeight(y), -1);
     const over = pieces
@@ -124,9 +133,12 @@ describe('ukázka dum-podkrovi / dveře, okna, krov a schodiště', () => {
       const stair = Object.values(model.stairs)
         .flatMap((s) => stairAllSolids(model, s).map(solidPlan))
         .filter((s) => storeyId === ground && s.z0 < top);
+      const rails = railings(storeyId);
       const solids = pieces.filter((p) => p.storeyId === storeyId && p.z0 < top).flatMap((p) => p.solids);
       return doors.flatMap((d, i) => [
-        ...[...solids, ...stair].filter((s) => depthOf(d.ring, s.hull) > 2).map(() => `${plan}: ${d.id}`),
+        ...[...solids, ...stair, ...rails]
+          .filter((s) => depthOf(d.ring, s.hull) > 2)
+          .map(() => `${plan}: ${d.id}`),
         ...doors.slice(i + 1).filter((e) => depthOf(d.ring, e.ring) > 2).map((e) => `${d.id} × ${e.id}`), // prettier-ignore
       ]);
     });
@@ -136,7 +148,14 @@ describe('ukázka dum-podkrovi / dveře, okna, krov a schodiště', () => {
   it('příčky se nekříží s okny ani dveřmi, ani pod střešním oknem', () => {
     const bad = [ground, attic].flatMap((storeyId) => {
       const others = wallPlans.filter((w) => w.wall.storeyId === storeyId);
-      const frames = storeyId === attic ? roofWindows.map((o) => roofWindowPlanFrame(model, o) ?? []) : [];
+      const frames =
+        storeyId === attic
+          ? roofWindows.flatMap((o) => {
+              const f = roofWindowPlanFrame(model, o);
+              return f ? [f] : [];
+            })
+          : [];
+      expect(frames).toHaveLength(storeyId === attic ? 7 : 0);
       // Předstěna pod okapem jde pod oknem (končí pod rámem), počítají se jen příčky napříč.
       const across = others.filter((w) => w.wall.path.start.x === w.wall.path.end.x);
       return [
@@ -190,7 +209,17 @@ describe('ukázka dum-podkrovi / dveře, okna, krov a schodiště', () => {
     expect(hole?.hostIds).toHaveLength(2);
     expect(all.min.x).toBeGreaterThanOrEqual(box.min.x - 1);
     expect(all.max.x).toBeLessThanOrEqual(box.max.x + 1);
-    // Nejnižší místo nad výstupním ramenem je u zrcadla, blíž k okapu.
-    expect(slopeHeight(STAIR.inner)).toBeGreaterThan(2100);
+    expect(all.min.y).toBeGreaterThanOrEqual(box.min.y - 1);
+    expect(all.max.y).toBeLessThanOrEqual(box.max.y + 1);
+    // Strop hlídá stair.check, šikminu ne: výška nad každým rohem stupně ke střeše modelu.
+    const treads = Object.values(model.stairs).flatMap((s) => {
+      const g = stairGeometry(model, s);
+      return typeof g === 'string' || !g ? [] : g.layout.treads;
+    });
+    const low = treads.flatMap((t) =>
+      t.outline.filter((q) => under(q.x, q.y) - t.z < 2100).map((q) => `${t.number}: ${q.x}, ${q.y}`),
+    );
+    expect(treads.length).toBeGreaterThan(14);
+    expect(low).toEqual([]);
   });
 });

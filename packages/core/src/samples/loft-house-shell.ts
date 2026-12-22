@@ -71,7 +71,7 @@ function terrace(c: SampleContext) {
   });
   c.run('slab.create', {
     ...{ storeyId: c.storeyId, typeId, topOffset: -20 },
-    rect: { a: vec(2600, -3465), b: vec(5900, -465) },
+    rect: { a: vec(2600, -3465), b: vec(6600, -465) },
   });
 }
 

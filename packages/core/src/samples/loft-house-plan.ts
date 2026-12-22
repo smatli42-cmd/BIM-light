@@ -16,8 +16,8 @@ export const FLOOR = 150;
 /** Líce svislých stěn 1.NP [západní, východní]. */
 export const X = {
   kitchen: [3300, 3435],
-  living: [6250, 6385],
-  utility: [7385, 7520],
+  living: [6170, 6305],
+  utility: [7285, 7420],
   hall: [8385, 8520],
 } as const;
 /** Líce vodorovných stěn 1.NP [jižní, severní]; bearing = střední nosná zeď. */

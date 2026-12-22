@@ -6,7 +6,8 @@ import { textWidth } from '../drawing/text-width.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { drawSection } from '../section/draw.ts';
 import { boxesMeet, boxOfPts, type Box2 } from '../stair/clash-geom.ts';
-import { drawing, model } from './loft-house-test-kit.ts';
+import { drawing, model, pieces } from './loft-house-test-kit.ts';
+import { inside } from './loft-house-test-walk.ts';
 
 type Text = Extract<Primitive, { kind: 'text' }>;
 type Line = Extract<Primitive, { kind: 'line' }>;
@@ -81,11 +82,16 @@ describe('ukázka dum-podkrovi / texty výkresů', () => {
           p.kind === 'line' &&
           (furniture.has(p.source.elementId ?? '') || guides.has(p.source.elementId ?? '')),
       );
+      const storeyId = Object.values(model.views).find((v) => v.name === name)?.storeyId;
+      const rings = pieces.filter((p) => p.storeyId === storeyId).flatMap((p) => p.solids.map((s) => s.hull));
       expect(lines.length).toBeGreaterThan(50);
+      expect(rings.length).toBeGreaterThan(50);
       const bad = texts(list, scale)
         .filter(({ t }) => !furniture.has(t.source.elementId ?? ''))
-        .filter(({ t, box }) =>
-          lines.some((l) => l.source.elementId !== t.source.elementId && lineCrosses(l, box)),
+        .filter(
+          ({ t, box }) =>
+            lines.some((l) => l.source.elementId !== t.source.elementId && lineCrosses(l, box)) ||
+            rings.some((r) => inside({ x: (box.min.x + box.max.x) / 2, y: (box.min.y + box.max.y) / 2 }, r)),
         );
       expect(bad.map(({ t }) => `${t.text} (${t.source.role})`)).toEqual([]);
     },

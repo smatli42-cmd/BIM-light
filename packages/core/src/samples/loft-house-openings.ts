@@ -15,7 +15,6 @@ const TYPES = [
   ['terrace', 'hs-portal', 'HS portál na terasu 3000 × 2350', { width: 3000, height: 2350 }],
   ['entry', 'dvere-vchodove', 'Dveře vchodové 1450 × 2200', { width: 1450, height: 2200 }],
   ['door', 'dvere-1k', 'Dveře vnitřní 800', { width: 900, height: 2020 }],
-  ['utility', 'dvere-1k', 'Dveře vnitřní 700', { width: 800, height: 2020 }],
   ['glass', 'dvere-sklo', 'Dveře prosklené 800', { width: 900, height: 2020 }],
 ] as const;
 
@@ -28,7 +27,7 @@ interface Placed {
   readonly mirror?: boolean;
 }
 
-/** 1.NP: vchod a okna v obvodu, dveře z haly (střední zeď a příčky). */
+/** 1.NP: vchod a okna v obvodu, dveře z haly; osy dveří po 25 mm (mřížka průchodu v testu). */
 export const GROUND: readonly Placed[] = [
   { type: 'entry', at: [9900, H], openSide: 'ref' },
   { type: 'kitchen', at: [1700, H] },
@@ -39,9 +38,9 @@ export const GROUND: readonly Placed[] = [
   { type: 'w150', at: [8600, 0] },
   { type: 'small', at: [W, 3600] },
   { type: 'glass', at: [5550, Y.bearing[0]], openSide: 'ref', mirror: true },
-  { type: 'door', at: [6880, Y.bearing[0]], openSide: 'ref', mirror: true },
-  { type: 'utility', at: [7950, Y.bearing[0]], openSide: 'ref' },
-  { type: 'door', at: [X.hall[0], 5140], openSide: 'opp' },
+  { type: 'door', at: [6800, Y.bearing[0]], openSide: 'ref', mirror: true },
+  { type: 'door', at: [7900, Y.bearing[0]], openSide: 'ref' },
+  { type: 'door', at: [X.hall[0], 5150], openSide: 'opp' },
   { type: 'door', at: [X.hall[0], 7100], openSide: 'opp', mirror: true },
 ];
 

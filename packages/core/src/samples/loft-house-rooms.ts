@@ -78,7 +78,7 @@ export function loftRooms(c: SampleContext) {
 }
 
 /**
- * Štíty a příčné příčky podkroví zůstávají bez malby, v koupelně s obkladem do výšky nadezdívky: plochu úpravy
+ * Štíty a příčné příčky podkroví zůstávají bez malby, v koupelně s obkladem do 1 300 mm (pod hranu předstěny): plochu úpravy
  * program ořezává jen rovně výškou stěny, takže by ve 3D čouhala nad střechu.
  */
 function bareSlopedWalls(c: SampleContext) {

@@ -1,5 +1,5 @@
-// Průchod domem s podkrovím (zadání ukázky 2026-12-22, část 3): kruh 800 mm (o 10 mm míň kvůli zárubni dveří 800)
-// projde z haly do každé místnosti a postaví se před sanitu, linku, skříně, stoly, postele i oba konce schodiště.
+// Průchod domem s podkrovím (zadání ukázky 2026-12-22, část 3): kruh 800 mm (o 10 mm míň, ať mřížka po 25 mm
+// trefí i střed dveří se světlou šířkou právě 800) projde z haly do každé místnosti a postaví se před sanitu, linku, skříně, stoly, postele i oba konce schodiště.
 import { describe, expect, it } from 'vitest';
 import { LOFT, STAIR } from './loft-house-plan.ts';
 import { pieces, storeyNamed, type Piece } from './loft-house-test-kit.ts';
@@ -11,14 +11,19 @@ const attic = reach(storeyNamed(LOFT), { x: 7800, y: 5300 }, CLEAR);
 const near = (from: typeof ground, x: number, y: number) =>
   from.some((p) => Math.hypot(p.x - x, p.y - y) <= 100);
 
-/** Před čelem kusu se dá stát: střed kruhu je před ním, nejdál 150 mm od dotyku. */
+/** Před čelem kusu se dá stát: střed kruhu je proti čelu (ne šikmo za rohem), nejdál 150 mm od dotyku. */
 function served(p: Piece, from: typeof ground): boolean {
   // K posteli se chodí z boku.
   if (p.name === 'Postel') return from.some((c) => distance(c, p.ring) <= CLEAR / 2 + 150);
   const front = Math.max(...p.ring.map((q) => q.x * p.front.x + q.y * p.front.y));
+  const side = (q: { x: number; y: number }) => q.x * p.front.y - q.y * p.front.x;
+  const [lo, hi] = [Math.min(...p.ring.map(side)), Math.max(...p.ring.map(side))];
   return from.some(
     (c) =>
-      c.x * p.front.x + c.y * p.front.y >= front + CLEAR / 2 - 10 && distance(c, p.ring) <= CLEAR / 2 + 150,
+      side(c) >= lo &&
+      side(c) <= hi &&
+      c.x * p.front.x + c.y * p.front.y >= front + CLEAR / 2 - 10 &&
+      distance(c, p.ring) <= CLEAR / 2 + 150,
   );
 }
 

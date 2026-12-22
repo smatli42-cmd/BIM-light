@@ -1,16 +1,19 @@
 // Volná plocha podlaží pro kolizní test domu s podkrovím: kam se dostane kruh daného průměru (člověk potřebuje
-// 800 mm). Mřížka po 25 mm; překážky jsou zdi bez otvorů dveří, zařízení do výšky postavy, schodiště a jeho otvor.
+// 800 mm). Mřížka po 25 mm; překážky jsou zdi bez světlé šířky dveří, zařízení do výšky postavy, zábradlí, schodiště
+// a jeho otvor.
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { solidPlan, wallPlan } from '../stair/clash-geom.ts';
 import { stairAllSolids } from '../stair/solids-all.ts';
 import { allWalls } from '../wall/queries.ts';
 import { H, STAIR, W, X } from './loft-house-plan.ts';
-import { elevation, model, openingZones, pieces } from './loft-house-test-kit.ts';
+import { elevation, model, openingZones, pieces, railings } from './loft-house-test-kit.ts';
 
 const STEP = 25;
 /** Pod touto výškou je kus překážka, i když nestojí na podlaze. */
 const HEAD = 2000;
+/** Zárubeň: světlá šířka dveří je na každé straně o tolik menší než stavební otvor (900 → 800). */
+const JAMB = 50;
 const [COLS, ROWS] = [W / STEP + 1, H / STEP + 1];
 
 const segmentDistance = (p: Vec2, a: Vec2, b: Vec2): number => {
@@ -44,9 +47,9 @@ function wallPieces(storeyId: Id): Vec2[][] {
       const gaps = doors
         .filter((z) => z.wall?.id === w.id)
         .map((z) => z.rect.map((q) => q[k]))
-        .map((v) => [Math.min(...v), Math.max(...v)] as const)
+        .map((v) => [Math.min(...v) + JAMB, Math.max(...v) - JAMB] as const)
         .sort((a, b) => a[0] - b[0]);
-      // Obrys zdi s otvory je po kusech: vezme se celá délka osy a z ní se ubere šířka dveří.
+      // Obrys zdi s otvory je po kusech: vezme se celá délka osy a z ní se ubere světlá šířka dveří.
       const ends = [w.path.start[k], w.path.end[k]].sort((a, b) => a - b) as [number, number];
       const marks = [ends[0], ...gaps.flat(), ends[1]];
       const across = alongX ? [box.min.y, box.max.y] : [box.min.x, box.max.x];
@@ -78,7 +81,8 @@ function obstacles(storeyId: Id): Vec2[][] {
   ];
   const steps =
     floor > 0 ? [hole] : stair.filter((s) => s.z0 < floor + HEAD && s.hull.length > 2).map((s) => s.hull);
-  return [...wallPieces(storeyId), ...furniture, ...steps];
+  const rails = floor > 0 ? railings(storeyId).map((s) => s.hull) : [];
+  return [...wallPieces(storeyId), ...furniture, ...steps, ...rails.filter((r) => r.length > 2)];
 }
 
 /** Body, kam se z bodu `from` dostane kruh o průměru `width`. */
