@@ -38,6 +38,7 @@ import type { Section } from './types.ts';
 import { sectionElements } from './visible.ts';
 import { joinSectionCuts } from './joins.ts';
 import { mergedSeams, withoutSeams } from './merged-seams.ts';
+import { withoutWallSeams } from './wall-seams.ts';
 import { beamCutCrosses } from '../beam/section.ts';
 import { stairSteelFills } from '../stair/section.ts';
 import { drawStairSectionLabels, stairHiddenIds } from '../stair/section-labels.ts';
@@ -269,12 +270,17 @@ function buildSection(input: Model, sectionId: Id): Drawing {
         ...underlay(m, s, f, proj, cutItems, log),
         // Spojený stejný materiál (schodiště × deska): pohledová hrana na společné spáře se nekreslí.
         ...withoutSeams(
-          drawProjection(
+          withoutWallSeams(
+            m,
+            f,
             proj,
-            cutItems,
-            ceilingSeamsOf(m, els.slabs, f),
-            fillCutOccluders(fills),
-            stairHiddenIds(m, s, detailOf(model.display, s)),
+            drawProjection(
+              proj,
+              cutItems,
+              ceilingSeamsOf(m, els.slabs, f),
+              fillCutOccluders(fills),
+              stairHiddenIds(m, s, detailOf(model.display, s)),
+            ),
           ),
           mergedSeams(m, joined),
         ),
