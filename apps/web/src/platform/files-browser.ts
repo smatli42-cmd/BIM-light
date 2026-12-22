@@ -110,6 +110,8 @@ export const browserFiles: ProjectFiles = {
     await tx(STORES.handles, 'readwrite', (s) => s.put({ name, writable, handle }, key));
   },
   async recall(key) {
-    return (await tx(STORES.handles, 'readonly', (s) => s.get(key))) as BrowserFileRef | undefined;
+    const ref = (await tx(STORES.handles, 'readonly', (s) => s.get(key))) as Partial<BrowserFileRef> | null;
+    const ok = typeof ref?.name === 'string' && typeof ref.writable === 'boolean';
+    return ok ? (ref as BrowserFileRef) : undefined;
   },
 };

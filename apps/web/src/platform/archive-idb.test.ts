@@ -1,6 +1,7 @@
 import type { ArchiveVersion } from '@bim-light/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { idbArchive } from './archive-idb.ts';
+import { browserFiles } from './files-browser.ts';
 
 // Falešné úložiště verzí: tx rovnou vrátí to, co vrátí operace nad ním.
 const db = vi.hoisted(() => ({ rows: new Map<string, unknown>(), calls: [] as string[] }));
@@ -8,6 +9,7 @@ const db = vi.hoisted(() => ({ rows: new Map<string, unknown>(), calls: [] as st
 vi.mock('./idb.ts', () => {
   const rows = () => [...db.rows.values()] as { id: string; key: string }[];
   const store = {
+    getAll: rows,
     index: () => ({
       getAll: () => (db.calls.push('getAll'), rows()),
       getAllKeys: (r: string) =>
@@ -55,5 +57,26 @@ describe('fronta 02-4: seznam verzí nenačítá texty znovu', () => {
     await idbArchive.putVersion(version('p:3'));
     await idbArchive.removeVersion('p:3');
     expect(await idbArchive.listVersions('p')).toEqual([]);
+  });
+});
+
+describe('fronta 02-7: záznamy z IndexedDB se ověřují (základ 35a)', () => {
+  beforeEach(() => (db.rows.clear(), vi.spyOn(console, 'warn').mockImplementation(() => {})));
+
+  const meta = { key: 'a', name: 'Dům', head: null, updatedAt: '2026-12-22T10:00:00.000Z', dirty: false };
+
+  it('fronta 02-7: poškozený záznam projektu se vynechá, dobrý zůstane', async () => {
+    db.rows.set('a', meta);
+    db.rows.set('b', { key: 'b', name: 'bez času' });
+    db.rows.set('c', 'nesmysl');
+    expect(await idbArchive.listMeta()).toEqual([meta]);
+    expect(await idbArchive.getMeta('b')).toBeUndefined();
+  });
+
+  it('fronta 02-7: odkaz na soubor špatného tvaru se zahodí', async () => {
+    db.rows.set('a', { name: 'dum.bim', writable: true });
+    db.rows.set('b', { name: 7 });
+    expect(await browserFiles.recall('a')).toEqual({ name: 'dum.bim', writable: true });
+    expect(await browserFiles.recall('b')).toBeUndefined();
   });
 });

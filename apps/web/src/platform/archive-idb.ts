@@ -27,12 +27,29 @@ async function versionInfo(id: string) {
   return v && info(v);
 }
 
+const isText = (v: unknown) => typeof v === 'string';
+
+/** Záznam projektu z databáze jen se správným tvarem (základ 35a, fronta 02-7). */
+function parseMeta(data: unknown): ArchiveMeta | undefined {
+  const m = data as Partial<ArchiveMeta> | null;
+  const ok =
+    !!m &&
+    isText(m.key) &&
+    isText(m.name) &&
+    (m.head === null || isText(m.head)) &&
+    isText(m.updatedAt) &&
+    typeof m.dirty === 'boolean';
+  if (!ok && data !== undefined) console.warn('[projekty v prohlížeči] poškozený záznam se vynechal', data);
+  return ok ? (m as ArchiveMeta) : undefined;
+}
+
 export const idbArchive: ArchiveStore = {
   async listMeta() {
-    return ((await tx(STORES.meta, 'readonly', (s) => s.getAll())) ?? []) as ArchiveMeta[];
+    const all = (await tx(STORES.meta, 'readonly', (s) => s.getAll())) ?? [];
+    return (all as unknown[]).flatMap((m) => parseMeta(m) ?? []);
   },
   async getMeta(key) {
-    return (await tx(STORES.meta, 'readonly', (s) => s.get(key))) as ArchiveMeta | undefined;
+    return parseMeta(await tx(STORES.meta, 'readonly', (s) => s.get(key)));
   },
   async putMeta(meta) {
     await tx(STORES.meta, 'readwrite', (s) => s.put(meta)).catch((e: unknown) => {
