@@ -100,7 +100,8 @@ for (const [name, large] of [
   test(`${P} 3 / 1366 × 768, velikost ${name}: žádný vodorovný posuvník`, async ({ page }) => {
     await openLabels(page, { width: 1366, height: 768 }, large);
     await typeRow(page, 'Kolečko a rozměr').click();
-    await page.getByTestId('label-row-1-frame').click();
+    // Klik na okraj rámečku: uprostřed je při širším písmu štítek pole a jeho bublina by zakryla další sekce.
+    await page.getByTestId('label-row-1-frame').click({ position: { x: 2, y: 2 } });
     for (const k of ['pop-pismo', 'pop-cara']) await page.getByTestId(`ib-group-${k}-head`).click();
     const wide = await page.evaluate(() =>
       [document.documentElement, ...document.querySelectorAll('.type-editor-dialog *')]

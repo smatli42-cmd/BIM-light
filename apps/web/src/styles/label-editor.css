@@ -322,6 +322,15 @@
   min-width: 0;
   font-size: var(--fs-sm);
 }
+/* Širší písmo (Linux, velikost Velké): přepínače a zaškrtávátka se zalomí, z vlastností nic nečouhá. */
+.le-secs .seg {
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+.le-inline:has(> .check) {
+  flex-wrap: wrap;
+}
 .le-inline > select {
   flex: 1;
   min-width: 0;
