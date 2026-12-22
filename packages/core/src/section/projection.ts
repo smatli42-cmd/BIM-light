@@ -20,7 +20,7 @@ import { cutsOpening } from '../window/section-cut.ts';
 import { cropToRange, slabPlan } from './cut.ts';
 import { ceilingProjection } from '../slab-roof/section.ts';
 import { partZone, toFrame, type SectionFrame } from './frame.ts';
-import { frontDepth, zoneRings, type FrontDepth } from './front.ts';
+import { frontDepth, zonePlan, zoneRings, type FrontDepth } from './front.ts';
 import type { PointDepth } from './surface-depth.ts';
 import type { SectionRange } from './types.ts';
 import { slopedSlabSilhouette } from '../flat-roof/section.ts';
@@ -104,7 +104,9 @@ export function wallProjection(
   const front = frontDepth(zoneRings(f, loops(g.outlines)));
   const h = wallHeight(model, wall);
   // Stěna pod střechou (střechy S3): obrys hranolů pod rovinami střechy (štít).
-  const prisms = wallLayerPrisms(model, wall, g.outlines, h.bottom, h.flatTop);
+  // Jen část za rovinou řezu: štít rozříznutý rovinou má v pohledu výšku, jakou má za ní (fronta DP-12).
+  const behind = wall.roofAttach || wall.roofBase ? zonePlan(f, loops(g.outlines)) : [];
+  const prisms = wallLayerPrisms(model, wall, behind, h.bottom, h.flatTop);
   const body = prisms
     ? clipRect(prismSilhouette(prisms, f), rect(e.u0, h.bottom - 1, e.u1, h.top + 1))
     : planePolygon(rect(e.u0, h.bottom, e.u1, h.top));

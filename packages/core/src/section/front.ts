@@ -3,6 +3,7 @@
 // porovnává hloubka předního líce v místě u (nejmenší d průniku svislé přímky u s půdorysem v pásmu pohledu),
 // ne jen nejbližší bod celého prvku.
 import { clipRect, type PlanePolygon } from '../covering/polygon.ts';
+import type { Vec2 } from '../geometry/index.ts';
 import { partZone, toFrame, type SectionFrame } from './frame.ts';
 
 /** Bod půdorysu v souřadnicích výkresu: u po čáře, d za rovinou svého úseku. */
@@ -22,6 +23,10 @@ export function zoneRings(f: SectionFrame, plan: readonly PlanePolygon[]): Frame
     ),
   );
 }
+
+/** Části půdorysu v pásmu pohledu (vnější obrysy v souřadnicích modelu). */
+export const zonePlan = (f: SectionFrame, plan: readonly PlanePolygon[]): Vec2[][] =>
+  f.parts.flatMap((part) => clipRect(plan, partZone(f, part)).map((p) => [...p.outer]));
 
 /** Hloubka předního líce v místě u (Infinity = prvek tu není). */
 export type FrontDepth = (u: number) => number;
