@@ -190,7 +190,7 @@ describe(`${T}: rotace`, () => {
     const { plan } = customItemTemplate(ROUND_BASIN as CustomTemplate).build({});
     const rings = (ls: typeof plan.medium, role: string) =>
       ls.flatMap((l) => {
-        if (l.kind === 'fill' || l.role !== role) return [];
+        if (!('points' in l) || l.kind === 'fill' || l.role !== role) return [];
         const p = l.points[0]!;
         return [Math.round(Math.hypot(p.x - 210, p.y - 210))];
       });
