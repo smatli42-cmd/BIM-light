@@ -96,6 +96,30 @@ describe('fronta 55-1: změna jednoho prvku přestaví jen jeho a jeho závislé
     expect(meshes.length).toBeLessThan(10);
   });
 
+  it('fronta PS1209-2: nová stěna jinde nepřestaví schodiště ani zábradlí (hrany 3D se nepočítají znovu)', () => {
+    const e = editorOf(sample('schodiste-zabihave'));
+    const [stair] = Object.keys(e.model.stairs);
+    run(e, 'railing.createOnStair', { stairId: stair, side: 'left' });
+    const storeyId = idOfStorey(e.model);
+    const typeId = Object.keys(e.model.wallTypes)[0];
+    const s = scene3d();
+    const edges = () =>
+      s
+        .show(e.model)
+        .raw.filter((x) => e.model.stairs[x.elementId] || e.model.railings[x.elementId])
+        .map((x) => x.edges);
+    const before = edges();
+    expect(before.length).toBeGreaterThan(2);
+    const points = [
+      { x: -9000, y: -9000 },
+      { x: -6000, y: -9000 },
+    ];
+    run(e, 'wall.chain', { storeyId, typeId, points });
+    const after = edges();
+    expect(after).toHaveLength(before.length);
+    after.forEach((x, i) => expect(x).toBe(before[i]));
+  });
+
   it('přejmenování, místnost a pohled půdorysu nepřestaví nic', () => {
     const room = Object.keys(base.rooms)[0];
     expect(rebuilt((e) => run(e, 'room.update', { roomId: room, name: 'Pokoj' }))).toEqual([]);
