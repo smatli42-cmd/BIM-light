@@ -8,7 +8,7 @@ import { slabArea, slabPerimeter, slabThickness } from '../slab/geometry.ts';
 import { slabScheduleArea } from '../slab/floor-area.ts';
 import { allSlabs } from '../slab/queries.ts';
 import type { Slab } from '../slab/types.ts';
-import { openingAreaIn, slabNetArea, slabOpeningsOf } from '../slab-opening/geometry.ts';
+import { openingAreaIn, openingsAreaIn, slabNetArea, slabOpeningsOf } from '../slab-opening/geometry.ts';
 import { overlapArea, slabCutsByWalls } from '../junction/slab-wall.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { STATUS_LABELS, variantLabel } from './source-walls.ts';
@@ -61,9 +61,10 @@ export const SLABS_SOURCE: ScheduleSourceDef = {
       // Ruční podlaha přes více místností: bez půdorysu stěn (Revit, k potvrzení).
       const area = slabScheduleArea(m, s);
       const walls = slabArea(s) - area;
-      const holes = slabOpeningsOf(m, s.id).map((o) => openingAreaIn(s, o));
+      const holes = slabOpeningsOf(m, s.id);
       const minHole = def.minOpeningArea * 1e6;
-      const net = Math.max(0, area - holes.filter((h) => h > minHole).reduce((a, h) => a + h, 0));
+      const counted = holes.filter((o) => openingAreaIn(s, o) > minHole);
+      const net = Math.max(0, area - openingsAreaIn(s, counted));
       // Uložení stropu: vrstvy stěn s předností (zateplení přes čelo) desku ořízly (junction/slab-wall.ts).
       const byWalls = slabCutsByWalls(m, s.id).reduce((a, c) => a + overlapArea([s.outline], c.footprint), 0);
       const solid = Math.max(0, slabNetArea(m, s) - walls - (s.slabFunction === 'structure' ? byWalls : 0));

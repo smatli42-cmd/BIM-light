@@ -44,6 +44,14 @@ export function openingAreaIn(s: Slab, o: SlabOpening): number {
   return polygonsArea(clipRect(difference(planePolygon(s.outline), s.holes ?? []), o.outline));
 }
 
+/** Plocha desky zabraná všemi otvory dohromady (mm²); překryv se počítá jednou (fronta R1204-5). */
+export function openingsAreaIn(s: Slab, openings: readonly SlabOpening[]): number {
+  const full = difference(planePolygon(s.outline), s.holes ?? []);
+  const rings = openings.filter((o) => o.outline.length >= 3).map((o) => o.outline);
+  const rest = difference(full, rings);
+  return polygonsArea(full) - polygonsArea(rest);
+}
+
 /**
  * Čistá plocha desky bez otvorů (mm²): obrys minus ostrovy a ta část každého otvoru, která v desce leží.
  * Otvor přes dvě desky nebo přes okraj se odečte jen svou částí; překryv dvou otvorů jen jednou (revize 18-1).

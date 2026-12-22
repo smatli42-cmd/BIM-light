@@ -3,6 +3,10 @@ import { vec } from '../geometry/index.ts';
 import { fixture, room } from '../testing/fixture.ts';
 import { computeSchedule, type ScheduleTable } from './compute.ts';
 import { scheduleToCsv } from './csv.ts';
+import { slabNetArea } from '../slab-opening/geometry.ts';
+import { getSlab } from '../slab/queries.ts';
+import { SLABS_SOURCE } from './source-slabs.ts';
+import type { ScheduleDef } from './types.ts';
 
 type F = ReturnType<typeof fixture>;
 const table = (f: F, id: string): ScheduleTable => computeSchedule(f.model, f.model.schedules[id]!);
@@ -134,5 +138,31 @@ describe('základ 8: obecný mechanismus tabulek', () => {
     );
     expect(first).toBe('S1;Zdivo 300;300;1;4,00;12,00;1,80;10,20;3,060');
     expect(last).toMatch(/^Celkem;/);
+  });
+});
+
+describe('fronta R1204-5: výkaz desek a překryv otvorů', () => {
+  it('fronta R1204-5: společná část dvou otvorů se odečte jen jednou', () => {
+    const f = fixture();
+    const typeId = Object.values(f.model.slabTypes)[0]!.id;
+    const box = (x: number, y: number, w: number, h: number) => ({ a: { x, y }, b: { x: x + w, y: y + h } });
+    const [slab] = f.run('slab.create', { storeyId: f.storeyId, typeId, rect: box(0, 0, 4000, 3000) });
+    for (const x of [1000, 1500]) {
+      const outline = [
+        { x, y: 1000 },
+        { x: x + 1000, y: 1000 },
+        { x: x + 1000, y: 2000 },
+        { x, y: 2000 },
+      ];
+      f.run('slabOpening.create', { storeyId: f.storeyId, outline, slabIds: [slab] });
+    }
+    const def = {
+      source: 'slabs',
+      filter: { storeyIds: [], statuses: [], variants: 'all' },
+      minOpeningArea: 0,
+    };
+    const [row] = SLABS_SOURCE.rows(f.model, def as unknown as ScheduleDef);
+    expect(row!.netArea).toBeCloseTo(slabNetArea(f.model, getSlab(f.model, slab!)) / 1e6, 6);
+    expect(row!.netArea).toBeCloseTo(10.5, 6);
   });
 });
