@@ -20,6 +20,28 @@ function open(text: string) {
   return { lines, line, close: () => api.CloseModel(id) };
 }
 
+describe('fronta 49-1: IsExternal oken a dveří jde z modelu', () => {
+  it('fronta 49-1: dveře ve vnější stěně jsou vnější, okno ve vnitřní stěně vnitřní', () => {
+    const f = fixture();
+    const [left, top] = room(f);
+    f.run('wall.setType', { wallIds: [left], typeId: f.type('Obvodová zateplená 465') });
+    f.run('window.place', { wallId: left, template: 'dvere-1k', offset: 800 });
+    f.run('window.place', { wallId: top, template: 'okno-2k', offset: 1000 });
+    const m = open(exportIfc(f.model));
+    const external = (cls: number) => {
+      const fill = m.lines(WebIFC.IFCRELFILLSELEMENT).map((r) => m.line(r.RelatedBuildingElement));
+      expect(fill.length).toBe(2);
+      const rel = m
+        .lines(WebIFC.IFCRELDEFINESBYPROPERTIES)
+        .find((r) => r.RelatedObjects.some((o: { value: number }) => m.line(o).type === cls))!;
+      const props = m.line(rel.RelatingPropertyDefinition).HasProperties.map(m.line);
+      return props.find((p: { Name: { value: string } }) => p.Name.value === 'IsExternal').NominalValue.value;
+    };
+    expect([external(WebIFC.IFCDOOR), external(WebIFC.IFCWINDOW)]).toEqual([true, false]);
+    m.close();
+  });
+});
+
 describe('fronta 48-3: znaky mimo BMP v textu STEP', () => {
   it('fronta 48-3: emoji jde jako \\X4\\, české písmeno jako \\X2\\', () => {
     expect(str('č😀').raw).toBe("'\\X2\\010D\\X0\\\\X4\\0001F600\\X0\\'");

@@ -102,7 +102,8 @@ function writeOne(c: IfcContext, m: Model, o: SlabOpening, t: WindowType, h: Hos
     en(partitioning(t)),
     null,
   ]);
-  relate(c, o, opening, entity, t);
+  // Střešní okno je vždy v obálce budovy.
+  relate(c, o, opening, entity, t, true);
   return entity;
 }
 

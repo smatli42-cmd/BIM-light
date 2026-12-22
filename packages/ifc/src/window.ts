@@ -7,6 +7,7 @@ import {
   fillSolids,
   openingLevels,
   panelsOf,
+  wallProperties,
   type Id,
   type Model,
   type Opening,
@@ -25,7 +26,8 @@ const STATUS: Record<Status, string> = { existing: 'EXISTING', demolished: 'DEMO
 const single = (c: IfcContext, name: string, value: Raw) =>
   c.w.add('IfcPropertySingleValue', [str(name), null, value, null]);
 
-function pset(c: IfcContext, key: string, t: WindowType, status?: Status): Raw {
+/** `external` = vnější výplň podle hostitele; typ ho neuvádí, v každé stěně může být jiný (fronta 49-1). */
+function pset(c: IfcContext, key: string, t: WindowType, status?: Status, external?: boolean): Raw {
   const p = t.props;
   const props: Raw[] = [single(c, 'Reference', typed('IFCIDENTIFIER', str(p.reference || t.mark)))];
   if (status)
@@ -45,7 +47,7 @@ function pset(c: IfcContext, key: string, t: WindowType, status?: Status): Raw {
   const u = Number(p.thermal.replace(',', '.'));
   if (p.thermal.trim() && Number.isFinite(u))
     props.push(single(c, 'ThermalTransmittance', typed('IFCTHERMALTRANSMITTANCEMEASURE', { raw: real(u) })));
-  props.push(single(c, 'IsExternal', typed('IFCBOOLEAN', bool(t.kind === 'window'))));
+  if (external !== undefined) props.push(single(c, 'IsExternal', typed('IFCBOOLEAN', bool(external))));
   const name = t.kind === 'door' ? 'Pset_DoorCommon' : 'Pset_WindowCommon';
   return c.w.add('IfcPropertySet', [str(derivedGlobalId(`${key}/pset`)), null, str(name), null, props]);
 }
@@ -165,6 +167,7 @@ export function relate(
   opening: Raw,
   entity: Raw,
   t: WindowType,
+  external: boolean,
 ): void {
   c.w.add('IfcRelFillsElement', [str(derivedGlobalId(`${o.id}/fills`)), null, null, null, opening, entity]);
   c.w.add('IfcRelDefinesByProperties', [
@@ -173,7 +176,7 @@ export function relate(
     null,
     null,
     [entity],
-    pset(c, `${o.id}/fill`, t, o.status),
+    pset(c, `${o.id}/fill`, t, o.status, external),
   ]);
 }
 
@@ -213,7 +216,7 @@ export function writeWindows(c: IfcContext, m: Model): WindowGroups {
         t.kind === 'door'
           ? c.w.add('IfcDoor', [...head, en('DOOR'), en(doorOperation(t)), null])
           : c.w.add('IfcWindow', [...head, en('WINDOW'), en(partitioning(t)), null]);
-      relate(c, o, op.entity, entity, t);
+      relate(c, o, op.entity, entity, t, wallProperties(m, wall).isExternal);
       out.byStorey.set(o.storeyId, [...(out.byStorey.get(o.storeyId) ?? []), entity]);
       const key = `${t.id}/fill-type`;
       out.byType.set(key, {
