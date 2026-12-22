@@ -15,6 +15,7 @@ import { cutsInside } from './face-cuts.ts';
 import { sideFrame, sideMountAt, sidePose } from './side-face.ts';
 import { itemShape } from './frame.ts';
 import type { FaceHost, FaceMount, MountSide } from './mount-types.ts';
+import { faceHeight } from './seating/shape.ts';
 import type { Item } from './types.ts';
 
 /** Soustava plochy: počátek a osy v půdorysu, z0 = výška líce nad ±0, obrys plochy v (u, v). */
@@ -70,14 +71,15 @@ function centreOf(m: Model, it: Item): Vec2 {
 
 /**
  * Výška spodku kusu na ploše nad podlažím: na horním líci leží spodek, má-li model díl výřez, leží na líci
- * horní podstava výřezu (dřez o vanu níž, J2); pod spodním lícem visí o výšku kusu níž.
+ * horní podstava výřezu (dřez o vanu níž, J2), u jiného osazení líc podle něj; kus osazený pod desku má okraj
+ * na jejím spodním líci. Pod spodním lícem visí o výšku kusu níž.
  */
-function faceElevation(m: Model, it: Item, f: FaceFrame, side: MountSide): number {
+function faceElevation(m: Model, it: Item, f: FaceFrame, { host, side }: FaceMount): number {
   const floor = m.storeys[f.storeyId]?.elevation ?? 0;
   const s = itemShape(m, it);
   if (side === 'bottom') return f.z0 - (s?.height ?? 0) - floor;
-  const sunk = Math.max(0, ...(s?.cuts ?? []).map((c) => c.z + c.dz));
-  return f.z0 - sunk - floor;
+  const z = s?.seat?.kind === 'under' ? (faceFrame(m, host, 'bottom')?.z0 ?? f.z0) : f.z0;
+  return z - (s ? faceHeight(s) : 0) - floor;
 }
 
 /**
@@ -89,11 +91,12 @@ export function facePose(m: Model, it: Item, mount: FaceMount) {
   const f = faceFrame(m, mount.host, mount.side);
   if (!f || !inside(f, { x: mount.u, y: mount.v })) return null;
   const rotation = norm(f.angle + mount.angle);
-  const at = { ...it, rotation };
+  // Tvar kusu závisí na uložení (osazení platí jen na horním líci).
+  const at = { ...it, mount, rotation };
   const c = toPlan(f, mount.u, mount.v);
   const back = centreOf(m, { ...at, point: { x: 0, y: 0 } });
   const point = { x: c.x - back.x, y: c.y - back.y };
-  const elevation = faceElevation(m, at, f, mount.side);
+  const elevation = faceElevation(m, at, f, mount);
   if (mount.side === 'top' && !cutsInside(m, { ...at, point, elevation }, f)) return null;
   return { storeyId: f.storeyId, point, rotation, elevation };
 }

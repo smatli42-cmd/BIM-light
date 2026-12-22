@@ -120,10 +120,16 @@ function formulasPart() {
 function definitionPart() {
   return {
     top:
-      'name, markPrefix (předpona označení, ST → ST1), function, mounts (první = výchozí), params, ' +
+      'name, markPrefix (předpona označení, ST → ST1), function, mounts (první = výchozí), seating, params, ' +
       'derived, checks, roles, parts',
     functions: ITEM_FUNCTIONS,
     mounts: ITEM_MOUNT_KINDS,
+    seating:
+      '{ kinds, above, maxAbove, rim } – osazení do desky nábytku (jen s mounts faceTop; předmět s dílem „výřez“ ' +
+      'v desce ho má mít). kinds = povolené volby, první výchozí: top = stojí na desce, vyřízne se jen díl výřez; ' +
+      'recessed = zapuštěné, above = kolik mm okraje zůstane nad deskou (vzorec, výchozí 0), maxAbove = nejvíc; ' +
+      'under = okraj pod deskou, otvor podle vnitřku mísy. Otvor se u recessed a under počítá z tvaru dílů. rim = ' +
+      'výška okraje, když nad ním ještě něco je (baterie). Příklad: { kinds: ["top", "recessed", "under"], above: 20 }',
     params:
       `{ key, label, unit, default, min, max, step, options }; unit ${MEASURE_UNITS.join(' | ')}; hodnota ` +
       'mimo rozsah se ořízne a nahlásí; options = volby (text), default jedna z nich',

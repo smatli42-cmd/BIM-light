@@ -118,6 +118,11 @@ export interface CrossRules {
   readonly onDelete: readonly DeleteCascade[];
   /** Co může tento prvek hostit (napojení konce, otvory). */
   readonly hosts: readonly ElementKind[];
+  /**
+   * Typ nese osazení do nábytku (na desku / zapuštěné / pod desku, item/seating): každý předmět, který jde do desky
+   * nebo dílce zapustit, ho musí mít (rozhodnutí uživatele 2026-12-22, k základu 19; hlídá item/seating/rule.test.ts).
+   */
+  readonly seating: boolean;
   /** Lze vybrat ve výkresu (pokud vrstva není zamčená). */
   readonly selectable: boolean;
   /** Spojování v řezu podle priorit; null = neúčastní se (trámy mají vlastní pravidla, beam-joins.ts). */
@@ -141,6 +146,7 @@ export const PLAIN_RULES = {
   deletable: true,
   onDelete: [],
   hosts: [],
+  seating: false,
   selectable: true,
   sectionJoin: null,
 } as const satisfies Partial<CrossRules>;

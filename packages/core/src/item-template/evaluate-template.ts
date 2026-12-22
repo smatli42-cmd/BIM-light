@@ -6,6 +6,7 @@ import { evaluateRelations } from './relations.ts';
 import { envelopeOf, evaluateParts, type PartSolid } from './parts.ts';
 import type { TemplateProfiles } from './shapes.ts';
 import type { CustomTemplateDef } from './custom-types.ts';
+import { seatingNote, seatingValues, type SeatingValues } from './seating.ts';
 import { definitionIssues } from './validate.ts';
 
 export interface TemplateEvaluation {
@@ -20,6 +21,8 @@ export interface TemplateEvaluation {
   readonly solids: readonly PartSolid[];
   /** Upozornění, která kusu nebrání (odečítaný díl se ničeho nedotýká, chybí knihovna). */
   readonly notes?: readonly string[];
+  /** Hodnoty vzorců osazení do desky (výška nad deskou, okraj). */
+  readonly seating?: SeatingValues;
   /** Obálka těles (šířka × hloubka × výška). */
   readonly envelope: { readonly w: number; readonly d: number; readonly h: number };
 }
@@ -39,7 +42,10 @@ export function evaluateTemplate(
   if (head.length) return { values: {}, adjusted: [], issues: head, failed: [], solids: [], envelope: EMPTY };
   const rel = evaluateRelations(d.params, d.derived ?? [], d.checks ?? [], input);
   const parts = evaluateParts(d.parts, rel.values, profiles);
-  const issues = [...rel.issues, ...parts.issues];
+  const seat = d.seating && seatingValues(d.seating, rel.values);
+  const issues = [...rel.issues, ...parts.issues, ...(seat?.issues ?? [])];
+  const note = seatingNote(d);
+  const notes = [...(parts.notes ?? []), ...(note ? [note] : [])];
   if (!issues.length && !parts.solids.some((s) => !s.cut))
     issues.push({ path: 'parts', message: NO_VISIBLE });
   return {
@@ -48,7 +54,8 @@ export function evaluateTemplate(
     issues,
     failed: rel.failed,
     solids: parts.solids,
-    ...(parts.notes?.length && { notes: parts.notes }),
+    ...(notes.length && { notes }),
+    ...(seat && { seating: seat.values }),
     envelope: envelopeOf(parts.solids),
   };
 }

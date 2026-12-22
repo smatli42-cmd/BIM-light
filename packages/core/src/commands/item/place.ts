@@ -24,7 +24,9 @@ import {
   TEMPLATE_SCHEMA,
 } from './shared.ts';
 import { faceMountFor, MOUNT_SCHEMA, withMount, type MountParam } from './mount.ts';
+import { seatingNotes, SEATING_SCHEMA, typeSeated } from './seating.ts';
 import { newItemType } from './types.ts';
+import type { Seating } from '../../item/seating/index.ts';
 import { typeFunction } from '../../item/functions.ts';
 import { sourceKey, sourceOf, typeTemplate } from '../../item/template-for.ts';
 
@@ -39,6 +41,7 @@ interface PlaceParams {
   elevation?: number;
   params?: ItemParams;
   status?: Status;
+  seating?: Seating;
 }
 
 /** Typ pro vložení: zadaný, první typ šablony v projektu, nebo nový ze šablony. */
@@ -50,7 +53,7 @@ function typeFor(model: Model, p: PlaceParams, ctx: CommandContext) {
       'invalid-params',
       'Úchytka se nevkládá samostatně – nastav ji čelům skříně (cabinet.setSpace › handle)',
     );
-  return got;
+  return typeSeated(got.model, got.type, p.seating, ctx.newId);
 }
 
 function anyTypeFor(model: Model, p: PlaceParams, ctx: CommandContext) {
@@ -83,7 +86,8 @@ export const itemPlace = defineCommand<PlaceParams>({
     'výřez přes hranu plochy = chyba; volně jen s mount free – pak bez výřezu); zásuvka pod deskou a kabelový ' +
     'žlab visí pod deskou stolu pod sebou; vestavná digestoř pod horní ' +
     'skříňkou visí na jejím spodním líci. Komínová digestoř bez elevation: spodek 650 mm nad pracovní ' +
-    'deskou pod ní, jinak 1 500 mm; radiátor 150 mm. Vrací id předmětu.',
+    'deskou pod ní, jinak 1 500 mm; radiátor 150 mm. seating = osazení do desky (umyvadlo, dřez): použije typ ' +
+    's tímto osazením, nebo založí jeho kopii; náraz do dílců skříňky hlásí notes. Vrací id předmětu.',
   group: GROUP,
   examples: [{ template: 'chair', storeyId: 'STOREY_ID', point: { x: 1000, y: 2000 }, rotation: 180 }],
   params: S.object(
@@ -98,6 +102,7 @@ export const itemPlace = defineCommand<PlaceParams>({
       params: PARAMS_SCHEMA,
       status: S.enumOf(STATUSES, 'stav: existing / demolished / new; výchozí new'),
       mount: MOUNT_SCHEMA,
+      seating: SEATING_SCHEMA,
     },
     [],
   ),
@@ -133,6 +138,7 @@ export const itemPlace = defineCommand<PlaceParams>({
       : putItem(r.model, placed);
     const niche = nicheProblem(out, out.items[it.id] as Item);
     if (niche) notes.push(niche);
+    notes.push(...seatingNotes(out, [it.id]));
     return { model: out, created: [it.id], ...(notes.length && { notes }) };
   },
 });

@@ -7,6 +7,7 @@
 import type { ApplianceSpec } from '../appliance/types.ts';
 import type { ItemFunction } from './functions.ts';
 import type { ItemMount } from './mount-types.ts';
+import type { SeatedFace, Seating } from './seating/types.ts';
 import type { GraphicEffect } from '../style/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -91,6 +92,8 @@ export interface ItemType {
   readonly materials: Readonly<Record<string, Id | null>>;
   /** Údaje vestavného spotřebiče (druh `appliance`): zkratka, nika, čelo, výrobce, kód, přípojky. */
   readonly appliance?: ApplianceSpec;
+  /** Osazení do desky nábytku (item/seating); chybí = výchozí osazení šablony. */
+  readonly seating?: Seating;
   /** Vlastní půdorysná značka podle podrobnosti (STAV-predmety P2 2, Rozhodl Code 8); chybí = generovaná. */
   readonly planSymbols?: Partial<Readonly<Record<SymbolDetail, CustomSymbol>>>;
 }
@@ -226,5 +229,7 @@ export interface ItemShape {
   readonly boxes: readonly ItemBox[];
   /** Díly výřez; chybí = předmět nic nevyřízne. */
   readonly cuts?: readonly ItemCut[];
+  /** Kus osazený jinak, než je šablona nakreslená: líc desky v soustavě kusu (item/seating/shape.ts). */
+  readonly seat?: SeatedFace;
   readonly plan: ItemSymbol;
 }

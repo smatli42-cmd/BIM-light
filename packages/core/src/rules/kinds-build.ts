@@ -110,6 +110,7 @@ export const BUILD_KINDS = {
     typePart: 'itemTypes',
     selectionKey: 'itemIds',
     groupMember: 'item',
+    seating: true,
     viewHide: 'self',
   },
   /**

@@ -1,7 +1,7 @@
 // Průchod všemi vzorci šablony včetně bodů obrysu a dráhy (PS6): přejmenování míry a hledání, kde se míra
 // používá. Tvary se neprocházejí po druzích – vzorec je každý text uvnitř `shape` kromě známých textových polí,
 // takže nový druh tvaru (Rotace, Trubka, Přechod) funguje bez úpravy tohoto souboru.
-import type { CustomTemplateDef, PartDef, PartShape } from '../custom-types.ts';
+import type { CustomTemplateDef, PartDef, PartShape, TemplateSeating } from '../custom-types.ts';
 import { FormulaError } from '../formula/ast.ts';
 import { namesIn } from '../formula/evaluate.ts';
 import { parseFormula } from '../formula/parser.ts';
@@ -39,12 +39,18 @@ function mapPart(p: PartDef, f: Map1): PartDef {
   };
 }
 
+const mapSeating = ({ kinds, ...formulas }: TemplateSeating, f: Map1): TemplateSeating => ({
+  kinds,
+  ...Object.fromEntries(Object.entries(formulas).map(([k, v]) => [k, f(v)])),
+});
+
 /** Definice, ve které každý vzorec prošel funkcí `f`. */
 export const mapFormulas = (d: CustomTemplateDef, f: Map1): CustomTemplateDef => ({
   ...d,
   parts: d.parts.map((p) => mapPart(p, f)),
   ...(d.derived && { derived: d.derived.map((x) => ({ ...x, formula: f(x.formula) })) }),
   ...(d.checks && { checks: d.checks.map((x) => ({ ...x, formula: f(x.formula) })) }),
+  ...(d.seating && { seating: mapSeating(d.seating, f) }),
 });
 
 /** Jména ve vzorci; nečitelný vzorec žádná nemá. */
@@ -69,9 +75,11 @@ export interface KeyUse {
   readonly partIds: readonly string[];
   readonly derived: readonly string[];
   readonly checks: readonly number[];
+  /** Výška osazení nad deskou nebo okraj. */
+  readonly seating?: true;
 }
 
-/** Kde se míra nebo vztah používá (díly, vztahy, kontroly). */
+/** Kde se míra nebo vztah používá (díly, vztahy, kontroly, osazení). */
 export function usesOfKey(d: CustomTemplateDef, key: string): KeyUse {
   const uses = (f: string | number) => formulaNames(f).includes(key);
   const inPart = (p: PartDef) => {
@@ -79,10 +87,16 @@ export function usesOfKey(d: CustomTemplateDef, key: string): KeyUse {
     mapPart(p, (f) => ((hit ||= uses(f)), f));
     return hit;
   };
+  const inSeating = () => {
+    let hit = false;
+    if (d.seating) mapSeating(d.seating, (f) => ((hit ||= uses(f)), f));
+    return hit;
+  };
   return {
     partIds: d.parts.filter(inPart).map((p) => p.id),
     derived: (d.derived ?? []).filter((x) => uses(x.formula)).map((x) => x.key),
     checks: (d.checks ?? []).flatMap((x, i) => (uses(x.formula) ? [i] : [])),
+    ...(inSeating() && { seating: true }),
   };
 }
 
@@ -90,7 +104,10 @@ export function usesOfKey(d: CustomTemplateDef, key: string): KeyUse {
 export function useText(d: CustomTemplateDef, key: string): string {
   const u = usesOfKey(d, key);
   const names = u.partIds.map((id) => d.parts.find((p) => p.id === id)?.name ?? id);
-  return [...names, ...u.derived.map((k) => `vztah ${k}`), ...(u.checks.length ? ['kontrola'] : [])].join(
-    ', ',
-  );
+  return [
+    ...names,
+    ...u.derived.map((k) => `vztah ${k}`),
+    ...(u.checks.length ? ['kontrola'] : []),
+    ...(u.seating ? ['osazení'] : []),
+  ].join(', ');
 }

@@ -63,6 +63,7 @@ export const SOAP_DISH: CustomTemplateDef = {
   markPrefix: 'MY',
   function: 'accessory',
   mounts: ['faceTop', 'free'],
+  seating: { kinds: ['top', 'recessed', 'under'], above: 20 },
   params: [
     { key: 'šířka', label: 'Šířka', unit: 'mm', default: 130, min: 100, max: 160 },
     { key: 'hloubka', label: 'Hloubka', unit: 'mm', default: 90, min: 70, max: 110 },

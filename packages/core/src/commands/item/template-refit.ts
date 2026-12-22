@@ -9,6 +9,7 @@ import type { CustomTemplate } from '../../item-template/custom-types.ts';
 import { resolveMeasures, type MeasureAdjust } from '../../item-template/measures.ts';
 import { itemShape } from '../../item/frame.ts';
 import type { Item, ItemParams, ItemType } from '../../item/types.ts';
+import { SEATING_NAMES } from '../../item/seating/types.ts';
 import type { Model } from '../../model/types.ts';
 import { fail } from '../types.ts';
 import type { ItemMountKind } from '../../item-template/custom-types.ts';
@@ -97,16 +98,22 @@ export function refitTemplate(before: Model, m: Model, t: CustomTemplate): { mod
   if (!types.length) return { model: m, notes: [] };
   const typeIds = new Set(types.map((x) => x.id));
   const itemTypes = { ...m.itemTypes };
-  const fn = typeFunctionFields(customItemTemplate(t));
+  const tpl = customItemTemplate(t, before.profiles);
+  const fn = typeFunctionFields(tpl);
+  const notes: string[] = [];
   for (const x of types) {
     // Typ = kopie šablony: funkce i IFC jdou ze šablony; neelektrická funkce zahodí elektro typ (Rozhodl Code J4 10).
-    const { ifcClass: _was, electroTypeId, ...rest } = x;
+    const { ifcClass: _was, electroTypeId, seating, ...rest } = x;
     const keep = electroTypeId && FUNCTION_RULES[fn.function].electro ? { electroTypeId } : {};
-    itemTypes[x.id] = { ...rest, ...fn, ...keep, params: refitParams(t, x.params).params };
+    const seat = seating && tpl.seating?.kinds.includes(seating.kind) ? { seating } : {};
+    if (seating && !seat.seating)
+      notes.push(
+        `Typ ${x.mark}: osazení „${SEATING_NAMES[seating.kind]}“ šablona už nedovoluje – platí výchozí`,
+      );
+    itemTypes[x.id] = { ...rest, ...fn, ...keep, ...seat, params: refitParams(t, x.params).params };
   }
   const marks = furnitureMarks(before);
   const items = { ...m.items };
-  const notes: string[] = [];
   const dropped = new Map<string, number>();
   for (const it of Object.values(m.items).filter((i) => typeIds.has(i.typeId))) {
     const r = refitParams(t, it.params);

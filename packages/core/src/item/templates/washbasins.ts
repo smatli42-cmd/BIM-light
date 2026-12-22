@@ -153,7 +153,7 @@ const cornerOf = (p: ItemParams) =>
 export const WASHBASIN_TOP: ItemTemplate = builtinItemTemplate(
   {
     id: 'washbasinTop',
-    name: 'Umyvadlo na desku',
+    name: 'Umyvadlová mísa',
     markPrefix: 'UD',
     ifcPredefined: 'WASHHANDBASIN',
     function: 'fixture',
@@ -213,6 +213,7 @@ export const WASHBASIN_TOP: ItemTemplate = builtinItemTemplate(
     ],
   },
   {
+    seating: { kinds: ['top', 'recessed', 'under'], above: () => 20 },
     size: (p) => ({ width: num(p, 'width'), depth: num(p, 'depth'), height: num(p, 'height') }),
     plan: (p) => {
       const [w, d, r] = [num(p, 'width'), num(p, 'depth'), cornerOf(p)];

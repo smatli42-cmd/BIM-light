@@ -5,15 +5,24 @@ import { fail } from '../commands/types.ts';
 import { itemCutouts } from '../cutout/follow.ts';
 import { itemShape } from '../item/frame.ts';
 import { typeSymbol } from '../item/symbol.ts';
-import { sourceKey, templateFor } from '../item/template-for.ts';
+import { sourceKey, templateFor, typeTemplate } from '../item/template-for.ts';
 import { typeIfcClass } from '../item/functions.ts';
 import { TEMPLATES } from '../item/templates/index.ts';
-import type { SymbolDetail } from '../item/types.ts';
+import { aboveFixed, defaultAbove, maxAbove, seatingClashes, seatingOf } from '../item/seating/index.ts';
+import { fullParams, type ItemTemplate } from '../item/templates/index.ts';
+import type { ItemParams, ItemType, SymbolDetail } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import { defineQuery } from './types.ts';
 
 const matName = (m: Model, id: string | null) => (id ? (m.materials[id]?.name ?? null) : null);
 const ifcOf = (c: string | null, p: string) => (c ? `${c}.${p}` : null);
+
+/** Povolená osazení šablony pro míry kusu (item.templates, item.list). */
+function seatingFacts(t: ItemTemplate, p: ItemParams) {
+  if (!t.seating) return undefined;
+  const above = aboveFixed(t, p) ? {} : { above: defaultAbove(t, p), maxAbove: maxAbove(t, p) };
+  return { kinds: t.seating.kinds, default: t.seating.kinds[0], ...above };
+}
 
 export const itemTemplates = defineQuery<Record<string, never>, unknown>({
   name: 'item.templates',
@@ -21,7 +30,10 @@ export const itemTemplates = defineQuery<Record<string, never>, unknown>({
   description:
     'Šablony předmětů – vestavěné a vlastní šablony projektu (custom: true, definici ukáže itemTemplate.get): ' +
     'id (pro itemType.create / item.place template), název, předpona označení, parametry (key, label, ' +
-    'default, min, max, options, unit), role materiálů, u vlastních mounts (povolená uložení); front: true = úchytka čela skříně (madlo, knoflík, lišta – nevkládá se, nastaví ji cabinet.setSpace › handle).',
+    'default, min, max, options, unit), role materiálů, u vlastních mounts (povolená uložení); front: true = úchytka čela skříně (madlo, knoflík, lišta – nevkládá se, nastaví ji cabinet.setSpace › handle); ' +
+    'seating = osazení do desky nábytku: kinds (povolené volby top = na desku, recessed = zapuštěné, under = pod ' +
+    'desku), default, above = výchozí a maxAbove = největší výška nad deskou při výchozích mírách (chybí = sedí ' +
+    'pevně v rovině desky); šablona bez seating se do nábytku nezapouští.',
   group: 'Nábytek',
   params: S.object({}, []),
   run: (m: Model) =>
@@ -39,15 +51,24 @@ export const itemTemplates = defineQuery<Record<string, never>, unknown>({
       roles: t.roles.map((r) => ({ key: r.key, label: r.label })),
       ...(t.custom && { custom: true, mounts: t.mounts ?? ['free'] }),
       ...(t.front && { front: true }),
+      ...(t.seating && { seating: seatingFacts(t, fullParams(t)) }),
     })),
 });
+
+/** Platné osazení typu a povolené volby. */
+function typeSeatingFacts(m: Model, t: ItemType) {
+  const tpl = typeTemplate(m, t);
+  const seat = seatingOf(tpl, t, t.params);
+  return seat ? { seating: { ...seat, allowed: tpl.seating?.kinds } } : {};
+}
 
 export const itemList = defineQuery<{ storeyId?: string; itemId?: string }, unknown>({
   name: 'item.list',
   label: 'Předměty',
   description:
     'Typy předmětů (id, name, mark, template = klíč vestavěné šablony nebo id vlastní, params = výchozí ' +
-    'pro nové kusy, materials role → materiál) a ' +
+    'pro nové kusy, materials role → materiál, seating = platné osazení do desky { kind, above } a allowed = ' +
+    'povolené volby) a ' +
     'kusy (id, typeId, storeyId, point = střed zadní hrany, rotation, mirrored, elevation, params kusu, ' +
     'size = šířka × hloubka × výška podle šablony, mount = uložení: { kind: "free" } volně, { kind: "slot", ' +
     'cabinetId, path } v přihrádce skříně, { kind: "face", host, side, u, v, angle } na ploše pracovní ' +
@@ -56,7 +77,8 @@ export const itemList = defineQuery<{ storeyId?: string; itemId?: string }, unkn
     'střed kusu v soustavě plochy; cutouts = všechny výřezy, které kus dělá v hostiteli (dřez, varná deska, ' +
     'průchodka, blok zásuvek): host, id, shape, width, depth, radius, x, y, angle v rovině hostitele; chybí = ' +
     'kus výřez nedělá); stale = kus po změně vlastní šablony neprošel kontrolou: message a starý tvar, ' +
-    'který drží, dokud se míry nebo šablona neopraví).',
+    'který drží, dokud se míry nebo šablona neopraví); seatingClashes = dílce skříňky, do kterých zapuštěná část ' +
+    'naráží (cabinetId, parts, depth, message).',
   group: 'Nábytek',
   params: S.object({ storeyId: S.id, itemId: S.id }, []),
   run: (m: Model, p) => ({
@@ -71,6 +93,7 @@ export const itemList = defineQuery<{ storeyId?: string; itemId?: string }, unkn
 
       ...(t.electroTypeId && { electroTypeId: t.electroTypeId }),
       params: t.params,
+      ...typeSeatingFacts(m, t),
       ...(t.appliance && { appliance: t.appliance }),
       materials: Object.fromEntries(
         Object.entries(t.materials).map(([r, id]) => [r, { id, name: matName(m, id) }]),
@@ -81,10 +104,12 @@ export const itemList = defineQuery<{ storeyId?: string; itemId?: string }, unkn
       .map((it) => {
         const s = itemShape(m, it);
         const cut = itemCutouts(m, it);
+        const clashes = seatingClashes(m, { itemId: it.id });
         return {
           ...it,
           mount: it.mount ?? { kind: 'free' },
           size: s && { width: s.width, depth: s.depth, height: s.height },
+          ...(clashes.length && { seatingClashes: clashes }),
           ...(cut && { cutouts: cut.cutouts.map((c) => ({ host: cut.host, ...c })) }),
         };
       }),

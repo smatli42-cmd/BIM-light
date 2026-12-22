@@ -8,9 +8,11 @@ import {
   type CustomTemplateDef,
   type ItemFunction,
   type ItemMountKind,
+  type TemplateSeating,
 } from '../../item-template/custom-types.ts';
 import { renameKey, useText } from '../../item-template/edit/map-formulas.ts';
 import { formulaProblem } from '../../item-template/edit/formula-problem.ts';
+import { SEATING_KINDS } from '../../item/seating/types.ts';
 import { uniqueName } from '../../model/unique-name.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -68,18 +70,36 @@ export const itemTemplateNew = defineCommand<{
   },
 });
 
+/** Osazení v údajích šablony (jazyk: itemTemplate.language › definition.seating). */
+const TEMPLATE_SEATING_SCHEMA = S.object(
+  {
+    kinds: {
+      type: 'array',
+      items: S.enumOf(SEATING_KINDS, 'top = na desku, recessed = zapuštěné, under = pod desku'),
+      minItems: 1,
+      description: 'povolená osazení, první je výchozí',
+    },
+    above: FORMULA,
+    maxAbove: FORMULA,
+    rim: FORMULA,
+  },
+  ['kinds'],
+);
+
 export const itemTemplateSetInfo = defineCommand<{
   id: Id;
   markPrefix?: string;
   function?: ItemFunction;
   mounts?: ItemMountKind[];
   description?: string;
+  seating?: TemplateSeating | null;
 }>({
   name: 'itemTemplate.setInfo',
   label: 'Údaje šablony předmětu',
   description:
     'Změní údaje vlastní šablony: markPrefix (předpona značky typu, ST → ST1), function (funkce předmětu), mounts ' +
-    '(kam se dá uložit, první je výchozí) a description. Název mění itemTemplate.rename.',
+    '(kam se dá uložit, první je výchozí), seating (osazení do desky: { kinds, above, maxAbove, rim }, null = bez; ' +
+    'jen s mounts faceTop) a description. Název mění itemTemplate.rename.',
   group: GROUP,
   params: S.object(
     {
@@ -88,10 +108,16 @@ export const itemTemplateSetInfo = defineCommand<{
       function: S.enumOf(ITEM_FUNCTIONS, 'funkce předmětu'),
       mounts: { type: 'array', items: S.enumOf(ITEM_MOUNT_KINDS, 'uložení'), minItems: 1 },
       description: { type: 'string', description: 'popis šablony' },
+      seating: { oneOf: [TEMPLATE_SEATING_SCHEMA, { type: 'null' }], description: 'osazení do desky' },
     },
     ['id'],
   ),
-  run: (model, { id, ...patch }) => editTemplate(model, id, (t) => ({ ...t, ...patch })),
+  run: (model, { id, seating, ...patch }) =>
+    editTemplate(model, id, (t) => {
+      const { seating: old, ...rest } = { ...t, ...patch };
+      const next = seating === undefined ? old : seating;
+      return next ? { ...rest, seating: next } : rest;
+    }),
 });
 
 const uniqueKey = (t: CustomTemplateDef, key: string) => {

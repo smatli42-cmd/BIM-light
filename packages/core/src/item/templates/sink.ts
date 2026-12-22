@@ -2,6 +2,7 @@
 // předměty přijdou po nábytku): lem na horním líci desky a vana pod ním. Díl výřez (navrh-jednotny-predmet J2)
 // je o lem menší než obrys a sahá od líce desky po dno vany; předmět ho udělá v ploše, na které leží.
 import type { ItemParams, ItemShape, SymbolShape } from '../types.ts';
+import { underSink } from './sink-under.ts';
 import { box, num, rect, type ItemTemplate } from './spec.ts';
 
 /** Lem leží na desce: výřez je o 2 × LIP menší než obrys (běžně 15–25 mm na stranu). */
@@ -25,6 +26,8 @@ function plan(p: ItemParams): ItemShape['plan'] {
   return { coarse: outline, medium: [...outline, bowl], fine: [...outline, bowl, drain] };
 }
 
+const UNDER = underSink(plan);
+
 export const SINK: ItemTemplate = {
   id: 'sink',
   name: 'Dřez / umyvadlo do desky',
@@ -37,6 +40,9 @@ export const SINK: ItemTemplate = {
     { key: 'bowl', label: 'Hloubka vany', default: 180, min: 80, max: 300, unit: 'mm' },
   ],
   roles: [{ key: 'body', label: 'tělo' }],
+  // Lem na desce (10 mm) až do roviny, nebo pod desku; „na desku“ by vana stála nad deskou.
+  seating: { kinds: ['recessed', 'under'], above: () => RIM, maxAbove: () => RIM },
+  buildSeated: (p, kind) => (kind === 'under' ? UNDER.build(p) : null),
   check: () => null,
   build: (p): ItemShape => {
     const [w, d, b] = [num(p, 'width'), num(p, 'depth'), num(p, 'bowl')];

@@ -56,6 +56,8 @@ export const HOB: ItemTemplate = {
     { key: 'casing', label: 'tělo' },
   ],
   appliance: { label: '', front: 'own', maker: '', code: '', connections: ['400V'] },
+  // Jen zapuštěné: sklo na desce (6 mm), nebo do roviny.
+  seating: { kinds: ['recessed'], above: () => GLASS, maxAbove: () => GLASS },
   check: () => null,
   build: (p): ItemShape => {
     const [w, d] = [num(p, 'width'), num(p, 'depth')];

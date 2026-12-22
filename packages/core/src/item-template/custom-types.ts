@@ -3,6 +3,7 @@
 // `source.custom`. Adaptér (adapter.ts) z ní udělá stejné `ItemTemplate` jako vestavěné šablony.
 import type { Id } from '../ids/index.ts';
 import type { ItemFunction } from '../item/functions.ts';
+import type { SeatingKind } from '../item/seating/types.ts';
 import type { ItemIfcClass } from '../item/types.ts';
 import type { ParamDef } from './measures.ts';
 import type { CheckDef, DerivedDef } from './relations.ts';
@@ -185,6 +186,16 @@ export { ITEM_FUNCTIONS, type ItemFunction } from '../item/functions.ts';
 export const ITEM_MOUNT_KINDS = ['free', 'faceTop', 'faceBottom', 'faceSide', 'slot', 'front'] as const;
 export type ItemMountKind = (typeof ITEM_MOUNT_KINDS)[number];
 
+/** Osazení do desky nábytku (item/seating): povolené volby (první výchozí) a míry zapuštění ve vzorcích. */
+export interface TemplateSeating {
+  readonly kinds: readonly SeatingKind[];
+  /** Zapuštěné: výchozí a největší výška nad deskou (chybí = 0 / skoro celý předmět). */
+  readonly above?: Formula;
+  readonly maxAbove?: Formula;
+  /** Výška okraje, který sedí v desce; chybí = nejvyšší místo dílů (baterie by ho zvedla). */
+  readonly rim?: Formula;
+}
+
 /** Vlastní šablona předmětu (návrh 4.1). */
 export interface CustomTemplate {
   readonly id: Id;
@@ -198,6 +209,8 @@ export interface CustomTemplate {
   readonly ifcClass?: ItemIfcClass;
   /** Povolená uložení, první je výchozí; chybí = jen volně. */
   readonly mounts?: readonly ItemMountKind[];
+  /** Osazení do desky (jen s uložením `faceTop`); předmět s dílem `výřez` ho má mít. */
+  readonly seating?: TemplateSeating;
   readonly description?: string;
   readonly params: readonly ParamDef[];
   readonly derived?: readonly DerivedDef[];

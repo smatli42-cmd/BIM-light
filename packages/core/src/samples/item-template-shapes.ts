@@ -155,6 +155,7 @@ export const GROMMET: CustomTemplateDef = {
   markPrefix: 'PR',
   function: 'hardware',
   mounts: ['faceTop'],
+  seating: { kinds: ['recessed'], above: 3, maxAbove: 3 },
   params: [mm('průměr', 'Průměr otvoru', 60, 40, 100)],
   roles: [{ key: 'body', label: 'Krytka' }],
   parts: [
@@ -181,6 +182,7 @@ export const OCTAGON_TRAY: CustomTemplateDef = {
   markPrefix: 'V',
   function: 'fixture',
   mounts: ['faceTop'],
+  seating: { kinds: ['recessed'], above: 5, maxAbove: 5 },
   params: [mm('šířka', 'Šířka', 400, 300, 600), mm('hloubka', 'Hloubka', 300, 200, 450)],
   roles: [{ key: 'body', label: 'Lem' }],
   parts: [

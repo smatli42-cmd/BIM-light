@@ -4,6 +4,8 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { itemShape, itemTypeOf } from './frame.ts';
+import { cutRing } from './seating/opening.ts';
+import { underPlan } from './seating/plan.ts';
 import { typeTemplate, type TemplateHolder } from './template-for.ts';
 import type {
   CustomSymbol,
@@ -100,12 +102,18 @@ function shapeSound(s: SymbolShape): boolean {
   return Array.isArray(s.points) && s.points.every(isPt);
 }
 
-/** Značka kusu pro podrobnost: vlastní značka typu natažená na kus, jinak generovaná z parametrů kusu. */
+/**
+ * Značka kusu pro podrobnost: vlastní značka typu natažená na kus, jinak generovaná z parametrů kusu. Kus pod deskou
+ * ukáže jen to, co je vidět otvorem (item/seating/plan.ts).
+ */
 export function itemPlanShapes(m: Model, it: Item, detail: SymbolDetail, shape?: ItemShape | null) {
   const s = shape ?? itemShape(m, it);
   if (!s) return [];
   const own = itemTypeOf(m, it)?.planSymbols?.[detail];
   // Poškozená vlastní značka (celistvost ji ohlásí) = kreslí se generovaná.
-  if (!own || !symbolSound(own)) return flatten(s.plan[detail]);
-  return flatten(own.shapes, s.width / own.width, s.depth / own.depth);
+  const shapes =
+    !own || !symbolSound(own)
+      ? flatten(s.plan[detail])
+      : flatten(own.shapes, s.width / own.width, s.depth / own.depth);
+  return s.seat?.kind === 'under' ? underPlan(shapes, (s.cuts ?? []).map(cutRing), detail) : shapes;
 }

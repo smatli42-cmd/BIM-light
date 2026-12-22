@@ -24,6 +24,10 @@ export function hangsUnder(m: Model, it: Item): boolean {
 /** Líc, na který se nový kus sám uloží (`height` = výška zadaná příkazem); null = stojí volně. */
 export function defaultFaceSide(m: Model, it: Item, height: boolean): MountSide | null {
   if (itemShape(m, it)?.cuts?.length) return 'top';
+  // Osazení bez dílu výřez (otvor se počítá z tvaru): na desku, je-li pod kusem, jinak stojí volně.
+  const t = m.itemTypes?.[it.typeId];
+  if (!height && t && typeTemplate(m, t).seating && faceUnder(m, it.storeyId, itemCentre(m, it), 'top'))
+    return 'top';
   if (hangsUnder(m, it)) return 'bottom';
   if (height || !isHood(m, it) || it.params['style'] !== 'built-in') return null;
   return faceUnder(m, it.storeyId, itemCentre(m, it), 'bottom') ? 'bottom' : null;

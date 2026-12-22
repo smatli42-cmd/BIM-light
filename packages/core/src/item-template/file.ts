@@ -42,6 +42,7 @@ const TEMPLATE_KEYS = [
   'function',
   'ifcClass',
   'mounts',
+  'seating',
   'description',
   'params',
   'derived',

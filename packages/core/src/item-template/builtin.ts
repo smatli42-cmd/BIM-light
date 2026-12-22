@@ -2,6 +2,7 @@
 // šablony; půdorys je česká výkresová značka (ne průmět těles) a rozměry kusu dávají jeho míry – baterie, sifon
 // nebo zvednutý poklop velikost ve výkazu nemění.
 import type { ItemParams, ItemShape } from '../item/types.ts';
+import type { SeatingSpec } from '../item/seating/types.ts';
 import type { ItemTemplate } from '../item/templates/spec.ts';
 import { customItemTemplate } from './adapter.ts';
 import type { CustomTemplateDef } from './custom-types.ts';
@@ -17,6 +18,8 @@ export interface BuiltinLook {
   size(p: ItemParams): Pick<ItemShape, 'width' | 'depth' | 'height'>;
   /** Půdorysná značka ve třech podrobnostech. */
   plan(p: ItemParams): ItemShape['plan'];
+  /** Osazení do desky nábytku (základ 19). */
+  readonly seating?: SeatingSpec;
 }
 
 export function builtinItemTemplate(d: BuiltinTemplateDef, look: BuiltinLook): ItemTemplate {
@@ -32,6 +35,7 @@ export function builtinItemTemplate(d: BuiltinTemplateDef, look: BuiltinLook): I
   return {
     ...t,
     ...(d.mounts && { mounts: d.mounts }),
+    ...(look.seating && { seating: look.seating }),
     check: (p) => now().check(full(p)),
     build: (p) => {
       const q = full(p);

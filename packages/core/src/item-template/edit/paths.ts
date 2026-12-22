@@ -1,7 +1,9 @@
 // Cesty ke vzorcům šablony (navrh-p2b-sablony 6.1 `setFormula`, PS6): `parts.n.dx` (id dílu) nebo `parts[1].dx`,
-// `parts.n.when`, `parts.n.repeat.count`, `parts.n.shape.r`, `derived.z_police`, `checks[0].formula`. Stejné cesty
+// `parts.n.when`, `parts.n.repeat.count`, `parts.n.shape.r`, `derived.z_police`, `checks[0].formula`,
+// `seating.above`. Stejné cesty
 // vrací výpočet v chybách (`parts[2].dx: …`), takže AI i editor adresují vzorec týmž textem.
 import type { CustomTemplateDef, Formula, PartDef } from '../custom-types.ts';
+import { SEATING_FIELDS, type SeatingField } from '../seating.ts';
 
 /** Pole dílu, která jsou vzorec. */
 export const PART_FIELDS = ['x', 'y', 'z', 'dx', 'dy', 'dz', 'when'] as const;
@@ -14,7 +16,8 @@ export type FormulaPath =
   | { readonly at: 'repeat'; readonly index: number; readonly field: RepeatField }
   | { readonly at: 'radius'; readonly index: number }
   | { readonly at: 'derived'; readonly index: number }
-  | { readonly at: 'check'; readonly index: number };
+  | { readonly at: 'check'; readonly index: number }
+  | { readonly at: 'seating'; readonly field: SeatingField };
 
 const has = <T extends string>(list: readonly T[], v: string): v is T => list.includes(v as T);
 
@@ -38,6 +41,8 @@ export function parsePath(d: CustomTemplateDef, path: string): FormulaPath | nul
   }
   const check = /^checks\[(\d+)\](?:\.formula)?$/.exec(path);
   if (check) return d.checks?.[Number(check[1])] ? { at: 'check', index: Number(check[1]) } : null;
+  const seat = path.startsWith('seating.') ? path.slice(8) : '';
+  if (has(SEATING_FIELDS, seat)) return d.seating ? { at: 'seating', field: seat } : null;
   if (!path.startsWith('derived.')) return null;
   const index = (d.derived ?? []).findIndex((x) => x.key === path.slice(8));
   return index < 0 ? null : { at: 'derived', index };
@@ -47,6 +52,7 @@ export function parsePath(d: CustomTemplateDef, path: string): FormulaPath | nul
 export function formulaAt(d: CustomTemplateDef, p: FormulaPath): Formula | undefined {
   if (p.at === 'derived') return d.derived?.[p.index]?.formula;
   if (p.at === 'check') return d.checks?.[p.index]?.formula;
+  if (p.at === 'seating') return d.seating?.[p.field];
   const part = d.parts[p.index];
   if (p.at === 'part') return part?.[p.field];
   if (p.at === 'repeat') return part?.repeat?.[p.field];
@@ -86,6 +92,7 @@ export function withFormula(d: CustomTemplateDef, p: FormulaPath, f: Formula | n
       ...d,
       checks: (d.checks ?? []).map((x, i) => (i === p.index ? { ...x, formula: f ?? '1' } : x)),
     };
+  if (p.at === 'seating') return d.seating ? { ...d, seating: put(d.seating, p.field, f) } : d;
   return { ...d, parts: d.parts.map((x, i) => (i === p.index ? withPartFormula(x, p, f) : x)) };
 }
 
@@ -107,9 +114,13 @@ const partEntries = (p: PartDef): FormulaEntry[] => {
   );
 };
 
-/** Všechny pojmenované vzorce šablony (díly, vztahy, kontroly); body obrysu a dráhy řeší `mapFormulas`. */
+/** Všechny pojmenované vzorce šablony (díly, vztahy, kontroly, osazení); body obrysu a dráhy řeší `mapFormulas`. */
 export const formulasOf = (d: CustomTemplateDef): FormulaEntry[] => [
   ...d.parts.flatMap(partEntries),
   ...(d.derived ?? []).map((x) => ({ path: `derived.${x.key}`, formula: x.formula })),
   ...(d.checks ?? []).map((x, i) => ({ path: `checks[${i}].formula`, formula: x.formula })),
+  ...SEATING_FIELDS.flatMap((k) => {
+    const formula = d.seating?.[k];
+    return formula === undefined ? [] : [{ path: `seating.${k}`, formula }];
+  }),
 ];

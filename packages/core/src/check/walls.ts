@@ -35,7 +35,8 @@ export type CheckKind =
   | 'fallGuard'
   | 'dimText'
   | DrainageCheckKind
-  | CabinetClashKind;
+  | CabinetClashKind
+  | 'seatingClash';
 
 export interface CheckIssue {
   readonly kind: CheckKind;

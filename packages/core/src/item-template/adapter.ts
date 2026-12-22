@@ -4,6 +4,7 @@
 import type { ItemBox, ItemCut, ItemParams, ItemShape } from '../item/types.ts';
 import type { ItemTemplate, ParamSpec } from '../item/templates/spec.ts';
 import type { CustomTemplate } from './custom-types.ts';
+import { seatingSpec } from './seating.ts';
 import { evaluateTemplate, evaluationProblem, type TemplateEvaluation } from './evaluate-template.ts';
 import type { ParamDef } from './measures.ts';
 import type { PartSolid } from './parts.ts';
@@ -99,6 +100,7 @@ export function customItemTemplate(
   if (hit) return hit;
   const mounts = t.mounts?.length ? t.mounts : (['free'] as const);
   const shapes = new Map<string, ItemShape>();
+  const seating = seatingSpec(t);
   // Kontrola a stavba kusu jdou po sobě se stejnými mírami – výpočet sítí se udělá jednou.
   let last: { readonly key: string; readonly e: TemplateEvaluation } | null = null;
   const evaluated = (p: ItemParams): TemplateEvaluation => {
@@ -118,6 +120,7 @@ export function customItemTemplate(
     mounts,
     under: mounts.includes('faceBottom') && !mounts.includes('faceTop'),
     ...(mounts.includes('front') && { front: true }),
+    ...(seating && { seating }),
     custom: true,
     normalize: (p) => normalize(t, p),
     check: (p) => evaluationProblem(t.name, evaluated(p)),

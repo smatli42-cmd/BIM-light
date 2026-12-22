@@ -10,12 +10,15 @@ import {
   typeFunctionFields,
   type ItemFunction,
 } from '../../item/functions.ts';
+import { followFaces } from '../../item/mount-follow.ts';
 import { sourceKey, sourceOf, templateFor, typeTemplate } from '../../item/template-for.ts';
 import { ITEM_IFC_CLASSES, type ItemIfcClass, type ItemParams, type ItemType } from '../../item/types.ts';
+import type { Seating } from '../../item/seating/index.ts';
 import type { Model } from '../../model/types.ts';
 import { ensureMaterial } from '../cabinet/shared.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
+import { checkSeated, seatingNotes, SEATING_SCHEMA, withSeating } from './seating.ts';
 import {
   checkedMark,
   checkedParams,
@@ -72,12 +75,14 @@ export const itemTypeCreate = defineCommand<{
   name?: string;
   mark?: string;
   params?: ItemParams;
+  seating?: Seating;
 }>({
   name: 'itemType.create',
   label: 'Nový typ předmětu',
   description:
     'Založí typ předmětu (volný nábytek) ze šablony template s výchozími parametry params pro nové kusy. ' +
-    'Označení mark se doplní samo (Ž1, S1, P1, L1). Parametry a rozsahy šablon vypíše dotaz item.templates.',
+    'Označení mark se doplní samo (Ž1, S1, P1, L1). Parametry a rozsahy šablon vypíše dotaz item.templates. ' +
+    'seating = osazení do desky nábytku (na desku / zapuštěné / pod desku).',
   group: GROUP,
   examples: [{ template: 'table', name: 'Jídelní stůl', params: { width: 1800, chairs: 6 } }],
   params: S.object(
@@ -86,12 +91,13 @@ export const itemTypeCreate = defineCommand<{
       name: { type: 'string', description: 'název typu' },
       mark: { type: 'string', description: 'označení typu' },
       params: PARAMS_SCHEMA,
+      seating: SEATING_SCHEMA,
     },
     ['template'],
   ),
   run(model, p, ctx) {
     const r = newItemType(model, ctx, p.template, p);
-    return { model: r.model, created: [r.type.id] };
+    return { model: putItemType(r.model, withSeating(r.model, r.type, p.seating)), created: [r.type.id] };
   },
 });
 
@@ -129,6 +135,7 @@ export const itemTypeUpdate = defineCommand<{
   function?: ItemFunction;
   electroTypeId?: Id | null;
   ifcClass?: ItemIfcClass | null;
+  seating?: Seating | null;
 }>({
   name: 'itemType.update',
   label: 'Upravit typ předmětu',
@@ -138,7 +145,10 @@ export const itemTypeUpdate = defineCommand<{
     'míry z typu – změna params platí pro všechna čela s tímto typem. J4: function (nábytek, spotřebič, el. ' +
     'přístroj, zařizovací předmět, kování, doplněk – určuje IFC třídu a výkaz, item.functions), electroTypeId ' +
     '(el. přístroj: typ z electroType.list → značka ve stylu Elektro a řádek legendy; null = bez) a ifcClass ' +
-    '(upřesnění IFC třídy; null = podle funkce). Funkce bez elektro značky elektro typ zruší.',
+    '(upřesnění IFC třídy; null = podle funkce). Funkce bez elektro značky elektro typ zruší. ' +
+    'seating = osazení do desky nábytku (umyvadlo, dřez, varná deska): { kind: "top" } na desku, ' +
+    '{ kind: "recessed", above } zapuštěné, { kind: "under" } pod desku, null = výchozí šablony; přepočte otvory ' +
+    'a výšku všech kusů typu a v notes upozorní na náraz do dílců skříňky.',
   group: GROUP,
   params: S.object(
     {
@@ -156,6 +166,7 @@ export const itemTypeUpdate = defineCommand<{
         oneOf: [S.enumOf(ITEM_IFC_CLASSES, 'třída IFC'), { type: 'null' }],
         description: 'upřesnění IFC',
       },
+      seating: { oneOf: [SEATING_SCHEMA, { type: 'null' }], description: 'osazení; null = výchozí' },
     },
     ['typeId'],
   ),
@@ -176,7 +187,12 @@ export const itemTypeUpdate = defineCommand<{
       ...(p.params && { params: checkedParams(typeTemplate(model, t), t.params, p.params) }),
       ...(p.materials && { materials: { ...t.materials, ...p.materials } }),
     };
-    return { model: putItemType(model, withFunction(model, next, p)) };
+    const out = putItemType(model, withSeating(model, withFunction(model, next, p), p.seating));
+    if (p.seating === undefined) return { model: out };
+    checkSeated(out, t.id);
+    const ids = Object.values(out.items).flatMap((it) => (it.typeId === t.id ? [it.id] : []));
+    const notes = seatingNotes(followFaces(model, out), ids);
+    return { model: out, ...(notes.length && { notes }) };
   },
 });
 

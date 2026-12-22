@@ -56,6 +56,7 @@ export const ROUND_BASIN: CustomTemplateDef = {
   markPrefix: 'UM',
   function: 'fixture',
   mounts: ['faceTop', 'free'],
+  seating: { kinds: ['top', 'recessed', 'under'], above: 20 },
   params: [{ key: 'průměr', label: 'Průměr', unit: 'mm', default: 420, min: 320, max: 500 }, HEIGHT, WALL],
   roles: CERAMIC,
   parts: [
@@ -77,6 +78,7 @@ export const OVAL_BASIN: CustomTemplateDef = {
   markPrefix: 'UM',
   function: 'fixture',
   mounts: ['faceTop', 'free'],
+  seating: { kinds: ['top', 'recessed', 'under'], above: 20 },
   params: [
     { key: 'šířka', label: 'Šířka', unit: 'mm', default: 560, min: 400, max: 700 },
     { key: 'hloubka', label: 'Hloubka', unit: 'mm', default: 400, min: 300, max: 500 },

@@ -39,7 +39,7 @@ export function pathProblem(
   if (own) return own;
   const first = draftErrors(withFormula(d, at, formula), profiles)[0];
   // Cesta je pro AI; člověk vidí pole, u kterého zpráva stojí.
-  const text = first?.replace(/(?:^[^–]* – )?(?:parts|derived|checks)[\w[\].À-ž]*: /, '');
+  const text = first?.replace(/(?:^[^–]* – )?(?:parts|derived|checks|seating)[\w[\].À-ž]*: /, '');
   return text
     ? { message: `${text.charAt(0).toUpperCase()}${text.slice(1)}`, start: 0, end: String(formula).length }
     : null;

@@ -18,7 +18,8 @@ export const DEFINITION_SCHEMA: JsonSchema = {
   description:
     'Definice šablony (navrh-p2b-sablony 4): name, markPrefix (předpona označení typu), function (furniture ' +
     '/ appliance / electrical / fixture / hardware / accessory), mounts (free / faceTop / faceBottom / ' +
-    'faceSide / slot; první = výchozí), params [{ key, label, unit mm|ks|°|ano/ne, default, min, max, step, ' +
+    'faceSide / slot; první = výchozí), seating { kinds [top | recessed | under], above, maxAbove, rim } (osazení ' +
+    'do desky nábytku; má ho mít předmět s dílem „výřez“ na faceTop), params [{ key, label, unit mm|ks|°|ano/ne, default, min, max, step, ' +
     'options }], derived [{ key, formula }], checks [{ formula, message }], roles [{ key, label }] a parts ' +
     '[{ id, name, role (klíč role, nebo „výřez“ = díl se nekreslí a vyřízne otvor v hostiteli; leží pod ' +
     'předmětem, y < 0 u faceSide, z < 0 u faceTop; „odečíst“ = odečte se z ostatních dílů, nebo jen z from [id]), shape, x, y, z, dx, dy, dz (vzorce v mm, počátek = ' +

@@ -14,6 +14,7 @@ import {
 } from './custom-types.ts';
 import { neededSizes } from './parts.ts';
 import { isFormula, shapeIssues } from './validate-shape.ts';
+import { seatingIssues } from './seating.ts';
 
 function partIssues(p: PartDef, path: string, roles: readonly string[]): FormulaIssue[] {
   const out: FormulaIssue[] = [];
@@ -93,7 +94,7 @@ function headIssues(d: CustomTemplateDef): FormulaIssue[] {
       out.push({ path: `mounts[${i}]`, message: `neznámé uložení „${m}“ (${ITEM_MOUNT_KINDS.join(', ')})` });
   });
   if (new Set(mounts).size !== mounts.length) out.push({ path: 'mounts', message: 'uložení se opakuje' });
-  out.push(...frontIssues(d, mounts));
+  out.push(...frontIssues(d, mounts), ...seatingIssues(d));
   return out;
 }
 

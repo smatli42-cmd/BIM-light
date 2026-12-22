@@ -5,6 +5,7 @@ import { checkParapets } from '../parapet/check.ts';
 import { checkDrainage } from '../flat-roof/check.ts';
 import { checkDimTexts } from '../check/dim-text.ts';
 import { cabinetClashes } from '../cabinet/clash.ts';
+import { seatingClashes } from '../item/seating/index.ts';
 import { S } from '../commands/schema.ts';
 import type { Id } from '../ids/index.ts';
 import { defineQuery } from './types.ts';
@@ -19,7 +20,8 @@ export const modelCheck = defineQuery<{ storeyId?: Id; minLength?: number }, Che
     'plochých střech jako roof.drainageCheck (drainCount, drainEdge, drainArea, slope, valley, scupper), dimText ' +
     '(kóta 2D s přepsaným textem, draftIds; vrátit = draft.setDimText text null), furnitureWall / ' +
     'furnitureClash (skříň zasahuje do stěny / překrývá jinou skříň; wallIds = [skříň, stěna nebo skříň], ' +
-    'oprava cabinet.check › fix). Každé má ' +
+    'oprava cabinet.check › fix), seatingClash (předmět osazený v desce naráží do dílce skříňky; wallIds = ' +
+    '[předmět, skříň]). Každé má ' +
     'stěny, místo (mm) a text. ' +
     'Volitelně jen podlaží storeyId.',
   group: 'Kontrola',
@@ -32,6 +34,12 @@ export const modelCheck = defineQuery<{ storeyId?: Id; minLength?: number }, Che
     ...cabinetClashes(m, { storeyId: p.storeyId }).map((x) => ({
       kind: x.kind,
       wallIds: [x.cabinetId, x.otherId],
+      at: x.at,
+      message: x.message,
+    })),
+    ...seatingClashes(m, { storeyId: p.storeyId }).map((x) => ({
+      kind: 'seatingClash' as const,
+      wallIds: [x.itemId, x.cabinetId],
       at: x.at,
       message: x.message,
     })),

@@ -3,6 +3,7 @@
 import type { ApplianceSpec } from '../../appliance/types.ts';
 import type { ItemFunction } from '../functions.ts';
 import type { ItemMountKind } from '../../item-template/custom-types.ts';
+import type { SeatingKind, SeatingSpec } from '../seating/types.ts';
 import type {
   ItemBox,
   ItemIfcClass,
@@ -52,12 +53,16 @@ export interface ItemTemplate {
   readonly elevation?: number;
   /** Povolená uložení kusu, první výchozí (J6); chybí = vestavěná šablona, uložení jako dosud. */
   readonly mounts?: readonly ItemMountKind[];
+  /** Osazení do desky nábytku (základ 19): povinné, když předmět v ploše pod sebou dělá výřez. */
+  readonly seating?: SeatingSpec;
   /** Vlastní šablona projektu (PS2): id šablony v `model.itemTemplates`. */
   readonly custom?: boolean;
   /** Úprava zadaných hodnot před kontrolou (ano/ne → 1/0, krok míry); chybí = beze změny. */
   normalize?(p: ItemParams): ItemParams;
   check(p: ItemParams): string | null;
   build(p: ItemParams): ItemShape;
+  /** Jiná tělesa pro osazení (dutá vana dřezu pod deskou); null = tvar z `build`. */
+  buildSeated?(p: ItemParams, kind: SeatingKind): ItemShape | null;
 }
 
 const UNIT_TEXT = { mm: ' mm', ks: ' ks', '°': '°', 'ano/ne': '' } as const;

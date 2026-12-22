@@ -8,6 +8,7 @@ import { evaluateTemplate } from '../item-template/evaluate-template.ts';
 import { flexTemplate } from '../item-template/flex.ts';
 import { templateLanguage } from '../item-template/language.ts';
 import type { PartSolid } from '../item-template/parts.ts';
+import { underNote } from '../item-template/seating.ts';
 import { sheetContours } from '../item-template/sheet-contour.ts';
 import { triangleCount } from '../mesh/index.ts';
 import type { Model } from '../model/types.ts';
@@ -53,7 +54,7 @@ export const itemTemplateEvaluate = defineQuery<
     'Spočítá vlastní šablonu (uloženou id, nebo neuloženou definition) pro míry params (chybějící = ' +
     'výchozí): values (míry a odvozené hodnoty), parts (díly na čísla: part, name, role, x, y, z, dx, dy, ' +
     'dz, r, cut = výřez, void = odečítaný díl, u oblých tvarů a dílů po odečtení triangles = počet trojúhelníků), envelope (w × d × h), adjusted (míry upravené na rozsah), issues (chyby s cestou ' +
-    'a znakem), failed (nesplněné kontroly), notes (otvory obrysu z výkresu, odečítaný díl se ničeho nedotýká). Nic neukládá.',
+    'a znakem), failed (nesplněné kontroly), notes (otvory obrysu z výkresu, odečítaný díl se ničeho nedotýká, předmět s výřezem v desce nemá osazení), seating (výšky osazení nad deskou v mm). Nic neukládá.',
   group: 'Nábytek',
   params: S.object(
     {
@@ -67,12 +68,14 @@ export const itemTemplateEvaluate = defineQuery<
     const raw = p.definition ?? (p.id ? templateIn(m, p.id) : fail('invalid-params', 'id nebo definition'));
     const { def: d, notes: sheet } = sheetContours(raw);
     const e = evaluateTemplate(d, p.params ?? {}, m.profiles);
-    const notes = [...sheet, ...(e.notes ?? [])];
+    const under = underNote(d, e.solids, e.seating?.rim);
+    const notes = [...sheet, ...(e.notes ?? []), ...(under ? [under] : [])];
     return {
       ...(notes.length && { notes }),
       values: e.values,
       parts: e.solids.map(partNumbers),
       envelope: e.envelope,
+      ...(e.seating && { seating: e.seating }),
       adjusted: e.adjusted,
       issues: e.issues,
       failed: e.failed,

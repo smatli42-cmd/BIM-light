@@ -3,12 +3,15 @@
 // a kabelový žlab visí pod spodním lícem (`under`). Rozměry z A4 Rozhodl Code 8. IFC: kování
 // IfcDiscreteAccessory, blok zásuvek el. přístroj IfcOutlet.POWEROUTLET; do kování atypu se vypisují.
 import type { ItemParams, ItemShape, SymbolShape } from '../types.ts';
+import type { SeatingSpec } from '../seating/types.ts';
 import { box, num, rect, type ItemTemplate } from './spec.ts';
 
 /** Výška krytky průchodky = hloubka dílu výřez pod lícem (výřez je průchozí, výška jen pro polohu). */
 const GROMMET_H = 20;
 /** Zaoblení rohů výřezu bloku zásuvek (A4). */
 const BLOCK_R = 5;
+/** Osazení bez volby: horní hrana v líci desky (průchodka i blok zásuvek jinak v desce sedět nejdou). */
+const FLUSH: SeatingSpec = { kinds: ['recessed'], maxAbove: () => 0 };
 
 const size = (p: ItemParams) => [num(p, 'width'), num(p, 'depth'), num(p, 'height')] as const;
 
@@ -32,6 +35,7 @@ export const GROMMET: ItemTemplate = {
   function: 'hardware',
   params: [{ key: 'diameter', label: 'Průměr', default: 60, min: 40, max: 120, unit: 'mm' }],
   roles: [{ key: 'casing', label: 'krytka' }],
+  seating: FLUSH,
   check: () => null,
   build: (p): ItemShape => {
     const d = num(p, 'diameter');
@@ -65,6 +69,7 @@ export const POWER_BLOCK: ItemTemplate = {
   electroKey: 'socket',
   params: sizeParams(420, 130, 100, 1000),
   roles: [{ key: 'casing', label: 'těleso' }],
+  seating: FLUSH,
   check: () => null,
   build: (p): ItemShape => {
     const [w, d, h] = size(p);
