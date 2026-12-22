@@ -17,7 +17,7 @@ const lastWorktopIds = (page: Page) =>
     return [...w.cabinetIds].sort();
   });
 
-/** Id kusu sestavy podle pořadí (spodní řada zleva, pak horní) – stejné kusy mají stejné označení. */
+/** Id kusu sestavy podle pořadí (spodní řada zleva, pak rameno T, nakonec horní) – stejné kusy mají stejné označení. */
 const pieceId = (page: Page, n: number) =>
   page.evaluate((i) => {
     const m = window.__bim!.model();
@@ -73,9 +73,9 @@ test(`${S3}: po smazání desky Ctrl+klik myší v čele zvýrazní obě skří�
   await clickPiece(page, 2, 'Control');
   await expect(picked(page)).toHaveCount(2);
   await expect(page.getByTestId('hint')).toContainText('Vybráno 2');
-  await clickPiece(page, 5, 'Shift');
+  await clickPiece(page, 3, 'Shift');
   await expect(picked(page)).toHaveCount(3);
-  await clickPiece(page, 5, 'Control');
+  await clickPiece(page, 3, 'Control');
   await expect(picked(page)).toHaveCount(2);
   await page.getByTestId('asm-worktop-create').click();
   await expect.poll(() => worktops(page)).toBe(n + 1);
@@ -96,20 +96,20 @@ test(`${BOX}: okno zleva vybere celé kusy, okno zprava i protnuté, Shift přid
   const floor = (await front(page).boundingBox())!;
   const bottom = floor.y + floor.height - 8;
   // Zleva doprava od rohu nad kus 1 po spáru za kus 2: celé uvnitř jsou kus 1, kus 2 a odkládací deska kus 7
-  // nad nimi; kus 5 a z boku vidět rameno T (kus 3, kus 4) sahají za spáru, takže ne.
+  // nad nimi; kus 3 a z boku vidět rameno T (kus 5, kus 6) sahají za spáru, takže ne.
   const half = (a2.x - a1.x) / 2;
   await drag(page, { x: a1.x - half - 12, y: a1.y - 120 }, { x: a2.x + half + 3, y: bottom });
   await expect(picked(page)).toHaveCount(3);
   await expect(page.getByTestId('hint')).toContainText('Vybráno 3');
   await page.keyboard.press('Escape');
   await expect(picked(page)).toHaveCount(0);
-  // Zprava doleva jen kousek do kus 6 (za ní nic neleží): protnutá stačí. Shift + okno zprava v kus 1 přidá.
-  const a6 = await body(page, 6);
-  await drag(page, { x: a6.x + 20, y: a6.y + 20 }, { x: a6.x - 20, y: a6.y - 20 });
+  // Zprava doleva jen kousek do kus 4 (za ní nic neleží): protnutá stačí. Shift + okno zprava v kus 1 přidá.
+  const a4 = await body(page, 4);
+  await drag(page, { x: a4.x + 20, y: a4.y + 20 }, { x: a4.x - 20, y: a4.y - 20 });
   await expect(picked(page)).toHaveCount(1);
   await drag(page, { x: a1.x + 20, y: a1.y + 20 }, { x: a1.x - 20, y: a1.y - 20 }, 'Shift');
   await expect(picked(page)).toHaveCount(2);
-  // Mezi kus 1 a kus 6 jsou nevybrané kus 2 a kus 5: deska nevznikne a hláška řekne proč.
+  // Mezi kus 1 a kus 4 jsou nevybrané kus 2 a kus 3: deska nevznikne a hláška řekne proč.
   await page.getByTestId('asm-worktop-create').click();
   const toast = page.getByText(/souvislou řadu/);
   await expect(toast).toContainText(/jsou nevybrané skříňky A\d+\.1, A\d+\.1/);
