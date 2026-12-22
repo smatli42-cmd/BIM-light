@@ -15,8 +15,10 @@ export const LAYER_STATES_SCHEMA: JsonSchema = {
   description: `${LAYER_PATCH_DESCRIPTION}; null místo stavu = zruší místní úpravu vrstvy (zpět podle stylu / kombinace)`,
 };
 
-/** Změna stavu vrstvy s kontrolou `mode` (objekt `states` se tvarem nekontroluje). */
+/** Změna stavu vrstvy s kontrolou tvaru a `mode` (schéma objekt `states` dovnitř nekontroluje). */
 export function checkedLayerPatch(st: LayerStatePatch): LayerStatePatch {
+  if (typeof st !== 'object' || st === null || Array.isArray(st))
+    fail('invalid-params', 'Stav vrstvy má být objekt { visible?, locked?, mode? }');
   if (st.mode !== undefined && !LAYER_MODES.includes(st.mode))
     fail('invalid-params', `Neznámý stav vrstvy ${String(st.mode)} (normal / halftone / hidden)`);
   return st;
@@ -31,8 +33,8 @@ export function withLayerStates<V extends GraphicView>(
   const next = new Map(Object.entries(v.local.layerStates ?? {}));
   for (const [id, st] of Object.entries(states)) {
     if (!d.layers[id]) fail('not-found', `Vrstva ${id} neexistuje`);
-    if (st) next.set(id, patchLayerState(layerState(d, v, id), checkedLayerPatch(st)));
-    else next.delete(id);
+    if (st === null) next.delete(id);
+    else next.set(id, patchLayerState(layerState(d, v, id), checkedLayerPatch(st)));
   }
   const { layerStates: _old, ...local } = v.local;
   return { ...v, local: next.size ? { ...local, layerStates: Object.fromEntries(next) } : local };

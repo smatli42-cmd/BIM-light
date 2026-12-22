@@ -135,3 +135,37 @@ test(`${M} / beze změny: úprava kombinace stylu píše do kombinace, ne do poh
   expect(await localStates(page)).toEqual(START);
   await page.getByTestId('layers-combo-done').click();
 });
+
+for (const [target, list, button] of [
+  ['section', 'sections', 'open-section'],
+  ['room-elevation', 'roomElevations', 'open-elevation'],
+] as const)
+  test(`${M} / beze změny: ${target} mění své vrstvy a po přejetí myši na kresbu pustí klávesy`, async ({
+    page,
+  }) => {
+    await open(page, 'ukazka=srafy');
+    const first = () =>
+      page.evaluate((l) => {
+        const m = window.__bim!.model();
+        const v = Object.values(m[l])[0]!;
+        const states = Object.entries<{ visible: boolean }>(v.local.layerStates ?? {});
+        return { name: v.name, states: states.map(([id, st]) => [m.display.layers[id]!.name, st.visible]) };
+      }, list);
+    const plan = await localStates(page);
+    await page.getByTestId('tab-contents').click();
+    await page.getByTestId('ct-project').click();
+    await page.getByTestId(`${button}-${(await first()).name}`).click();
+    await page.getByTestId('tab-layers').click();
+    await expect(page.getByTestId('layers-panel')).toHaveAttribute('data-target', target);
+    const before = (await first()).states;
+    await icon(page, 'Krov', 'hidden').click();
+    expect((await first()).states).toEqual([...before, ['Krov', false]]);
+    expect(await localStates(page)).toEqual(plan);
+    await row(page, 'Krov').getByTestId('layer-local').click();
+    expect((await first()).states).toEqual(before);
+    await row(page, 'Krov').getByTestId('layer-name').click();
+    await expect(row(page, 'Krov')).toBeFocused();
+    const c = (await page.locator('canvas.drawing').first().boundingBox())!;
+    await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
+    await expect(page.locator('[data-row]:focus')).toHaveCount(0);
+  });

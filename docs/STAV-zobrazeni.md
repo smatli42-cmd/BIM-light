@@ -56,7 +56,7 @@ Maketa A z `docs/maketa-panel-hladin.md` (schválil uživatel 2026-12-22). Web `
 - PH5. 1, 2, 3 se poznají podle místa na klávesnici (česká bez Shiftu píše + ě š); háček u písmen nevadí.
 - PH6. Všechny vrstvy: má-li vše stejný stav, jeho ikona je tmavá; zámek vše zamkne, je-li vše zamčené, odemkne.
 - PH7. Posuvník kreslí prohlížeč jako v ostatních panelech; vnitřek seznamu má stálou šířku, sloupce se nehnou.
-- PH8. Klik na ikonu nebere klávesy výkresu; fokus dá až klik na název, najetí na výkres ho vrátí výkresu.
+- PH8. Klik na ikonu nebere klávesy výkresu; fokus dá až klik na název, najetí na kresbu (i řez, výkres obkladu a 3D) ho pustí.
 - PH9. Zamčený pohled: ikony nic nemění, rozbalovat a hledat jde. Vlastní bubliny jen v seznamu, jinde systémové.
 - PH10. Sytější barvy skryté vrstvy a tečky v tmavém motivu platí i pro dnešní panel (společné proměnné motivu).
 

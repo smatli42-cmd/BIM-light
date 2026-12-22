@@ -9,6 +9,7 @@ import {
   type LayerState,
 } from '@bim-light/core';
 import type { RefObject } from 'preact';
+import { useEffect } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import type { LayerOps, PanelTarget } from './layer-ops.ts';
 import { LayerRow, type RowHandlers } from './LayerRow.tsx';
@@ -56,6 +57,18 @@ function leave(view: TreeView, list: HTMLElement): void {
   if (view.selection.length) view.clearSelection();
   else if (view.query) view.setQuery('');
   else list.querySelector<HTMLElement>('[data-row]:focus')?.blur();
+}
+
+/** Myš nad kresbou (půdorys, řez, výkres obkladu, 3D): seznam pustí klávesy, patří zase kresbě. */
+function useReleaseOverDrawing(list: RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const over = (e: MouseEvent) => {
+      if (!(e.target instanceof Element) || !e.target.matches('canvas.drawing')) return;
+      list.current?.querySelector<HTMLElement>('[data-row]:focus')?.blur();
+    };
+    document.addEventListener('mouseover', over);
+    return () => document.removeEventListener('mouseover', over);
+  }, [list]);
 }
 
 /** Stavy s náhledem tažení (do puštění se nic nezapíše). */
@@ -138,6 +151,7 @@ export function LayersList(p: ListProps) {
   const columnDrag = useColumnDrag(s, list, ops);
   const { drag } = columnDrag;
   const onKeyDown = useListKeys(p);
+  useReleaseOverDrawing(list);
   const { byMouse, setByMouse } = view;
   return (
     <div
@@ -148,7 +162,7 @@ export function LayersList(p: ListProps) {
       aria-multiselectable="true"
       data-testid="layer-tree"
       onKeyDown={(e) => (setByMouse(false), onKeyDown(e))}
-      // Klik na ikonu nebere klávesnici výkresu; fokus dostane řádek až klikem na název a výkres si ho při najetí vezme zpět.
+      // Klik na ikonu nebere klávesnici výkresu; fokus dostane řádek až klikem na název a nad kresbou ho zase pustí.
       onMouseDown={(e) => (setByMouse(true), e.preventDefault())}
       onFocusIn={(e) => view.setAt((e.target as HTMLElement).dataset['row'] ?? null)}
       onPointerMove={columnDrag.move}

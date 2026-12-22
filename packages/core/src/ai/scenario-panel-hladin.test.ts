@@ -1,7 +1,7 @@
 // AI scénář – panel Vrstvy, varianta A (docs/maketa-panel-hladin.md): co jde myší, jde jedním příkazem i přes AI –
-// tažení přes sloupec, zámek více vrstev a vrácení jedné vrstvy (modrá tečka) v půdorysu, 3D i řezu.
+// tažení přes sloupec, zámek více vrstev a vrácení jedné vrstvy (modrá tečka) v půdorysu, 3D, řezu i výkresu obkladu.
 import { describe, expect, it } from 'vitest';
-import { must, start } from './scenario-helpers.ts';
+import { must, room, start } from './scenario-helpers.ts';
 
 const P = 'maketa-panel-hladin';
 
@@ -21,10 +21,19 @@ describe(`AI scénář: ${P} / hromadná změna, zámek a vrácení jedné vrstv
       start: { x: 0, y: -1000 },
       end: { x: 0, y: 1000 },
     });
+    room(c);
+    const at = { storeyId: c.storeyId, point: { x: 2000, y: 1500 } };
+    const [roomId] = c.ai.call<string[]>('room.create', { ...at, name: 'Koupelna' });
+    const [elevationId] = c.ai.call<string[]>('roomElevation.create', { roomId });
     const windows = [
       { viewId: c.viewId, tool: 'view.setLayerStates', param: { viewId: c.viewId } },
       { viewId: must(view3dId), tool: 'view3d.setLayerStates', param: { viewId: view3dId } },
       { viewId: must(sectionId), tool: 'section.setLayerStates', param: { sectionId } },
+      {
+        viewId: must(elevationId),
+        tool: 'roomElevation.setLayerStates',
+        param: { roomElevationId: elevationId },
+      },
     ];
     for (const w of windows) {
       const node = (key: string) =>

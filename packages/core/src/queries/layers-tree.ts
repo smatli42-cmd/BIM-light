@@ -15,7 +15,7 @@ import { defineQuery } from './types.ts';
 function viewOf(m: Model, id: Id): { view: GraphicView; storeyId: Id | null } {
   const plan = m.views[id];
   if (plan) return { view: plan, storeyId: plan.storeyId };
-  const other = m.sections[id] ?? m.views3d[id];
+  const other = m.sections[id] ?? m.views3d[id] ?? m.roomElevations[id];
   if (other) return { view: other, storeyId: null };
   return fail('not-found', `Pohled ${id} neexistuje`);
 }

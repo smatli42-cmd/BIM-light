@@ -149,6 +149,17 @@ describe(`${P}: co zapíše klik`, () => {
     expect(layersToLock(s.d(), s.r, ids, true)).toEqual({ [s.id('windows')]: { locked: true } });
   });
 
+  it(`${P} / pravidlo 9: vrací jen null; false, 0, text ani pole místo stavu příkaz nepřijme`, () => {
+    const s = scene();
+    s.set('doors', 'hidden');
+    for (const bad of [false, 0, '', 'hidden', [], undefined]) {
+      const states = { [s.id('doors')]: bad };
+      const r = s.f.editor.execute('view.setLayerStates', { viewId: s.f.viewId, states });
+      expect(r, String(bad)).toMatchObject({ ok: false, error: { code: 'invalid-params' } });
+    }
+    expect(s.r.own(s.id('doors')).visible).toBe(false);
+  });
+
   it(`${P}: kombinace vrstev nemá co vracet – null příkaz odmítne`, () => {
     const s = scene();
     const combinationId = Object.keys(s.d().layerCombinations)[0]!;

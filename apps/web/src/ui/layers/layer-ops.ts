@@ -35,12 +35,11 @@ export type Column = LayerMode | 'lock';
 
 /** Zapamatované stavy před „jen tato“ (jen v rozhraní, do první jiné změny). */
 interface Solo {
-  readonly key: Id;
   readonly id: Id;
-  readonly siblings: readonly Id[];
   readonly saved: ReadonlyMap<Id, LayerMode>;
 }
-let solo: Solo | null = null;
+/** Každý pohled a úroveň stromu má svou paměť. */
+const solos = new Map<string, Solo>();
 /** Naposledy kliknutý řádek (začátek rozsahu Shift + klik). */
 let last: Id | null = null;
 
@@ -65,14 +64,15 @@ export const readerOf = (t: PanelTarget): LayerReader => ({
 function soloStates(r: LayerReader, key: Id, row: TreeRow): LayerStatesPatch {
   const { siblings } = row;
   const id = row.layer.id;
-  const same = solo?.key === key && solo.siblings.join() === siblings.join();
-  const held = solo && same && isSoloLayer(r, solo.id, siblings) ? solo : null;
+  const place = [key, ...siblings].join();
+  const solo = solos.get(place);
+  const held = solo && isSoloLayer(r, solo.id, siblings) ? solo : null;
   if (held?.id === id) {
-    solo = null;
+    solos.delete(place);
     return restoreLayers(r, held.saved);
   }
   const saved = held?.saved ?? new Map(siblings.map((s) => [s, modeOf(r.own(s))] as const));
-  solo = { key, id, siblings, saved };
+  solos.set(place, { id, saved });
   return soloLayer(r, id, siblings);
 }
 
