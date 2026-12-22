@@ -3,7 +3,7 @@
 // Jen vzhled okna – model ani pohled se nemění, dokud uživatel neodkryje.
 import { isHiddenInView, type Model, type View3d } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
-import type { Solid } from './solids.ts';
+import type { Solid } from '@bim-light/core/solids-3d';
 import { view3d } from './state.ts';
 
 export interface RevealColors {

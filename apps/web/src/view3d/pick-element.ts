@@ -10,7 +10,7 @@ import {
   type Id,
   type Model,
 } from '@bim-light/core';
-import { BODY_KINDS } from './scene-kinds.ts';
+import { BODY_KINDS } from '@bim-light/core/solids-3d';
 
 /** Prvek, který klik na těleso `id` vybere; zamčená vrstva 3D pohledu = jako do prázdna. */
 export function pickedElement(

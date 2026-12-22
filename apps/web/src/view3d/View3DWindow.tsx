@@ -16,7 +16,7 @@ import { useSession } from '../ui/use-session.ts';
 import type { DragTool } from './camera-rig.ts';
 import { Scope3DMenu } from './Scope3D.tsx';
 import { SceneCache, type SceneContent } from './scene-cache.ts';
-import type { Solid } from './solids.ts';
+import type { Solid } from '@bim-light/core/solids-3d';
 import { cursor3D } from './tool-3d.ts';
 import { active3d, close3D, focus3D, is3DFocused, show3D, view3d } from './state.ts';
 import { Toolbar3D, type CameraUi } from './Toolbar3D.tsx';

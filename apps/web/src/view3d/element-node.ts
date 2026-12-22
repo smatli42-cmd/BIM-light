@@ -3,13 +3,10 @@
 // závisí i na tělesech jiných prvků, která se prvku dotýkají (uvnitř nich se hrany skrývají).
 import { BufferGeometry, Float32BufferAttribute, Group, LineSegments, type Material, Mesh } from 'three';
 import { boxed, elementEdges, maskSegments, type Boxed } from './element-edges.ts';
-import { sameMesh, sameSolid } from './item-mesh.ts';
+import { sameData, sameList, sameMesh, sameSolid, type Slab, type Solid } from '@bim-light/core/solids-3d';
 import { meshGeometry, MM, slabGeometry, type Materials } from './mesh.ts';
-import { sameData, sameList } from './same-data.ts';
 import { contourGeometry, type Contour } from './silhouette-lines.ts';
 import { sketchSegments } from './sketch.ts';
-import type { Slab } from './slice.ts';
-import type { Solid } from './solids.ts';
 
 /** Z čeho je síť: pás vrstvy, nebo trojúhelníky obecného tělesa. */
 type Source = Slab | readonly number[];

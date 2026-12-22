@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { vec } from '@bim-light/core';
 import { slabEdges } from './edges.ts';
-import { sliceLayer } from './slice.ts';
+import { sliceLayer } from '@bim-light/core/solids-3d';
 
 /** Vodorovné úsečky ve výšce z (délky). */
 function horizontalAt(seg: number[], z: number): number[] {

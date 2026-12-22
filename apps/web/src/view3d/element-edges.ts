@@ -4,7 +4,7 @@
 // styk stropu a zdi) se vynechají, aby neprosvítaly. Vše v mm.
 import polygonClipping, { type MultiPolygon } from 'polygon-clipping';
 import { slabEdges, type Segments } from './edges.ts';
-import type { Slab } from './slice.ts';
+import type { Slab } from '@bim-light/core/solids-3d';
 
 const EPS = 0.5;
 /** Hrana se kontroluje po kouscích nejvýš této délky (mm). */

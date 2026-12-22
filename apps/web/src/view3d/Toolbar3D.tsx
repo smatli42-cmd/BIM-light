@@ -10,7 +10,7 @@ import type { DragTool } from './camera-rig.ts';
 import { SunButton } from './Sun3D.tsx';
 import { SectionBoxButton } from './Controls3D.tsx';
 import { HideControls } from './Hide3D.tsx';
-import type { Solid } from './solids.ts';
+import type { Solid } from '@bim-light/core/solids-3d';
 import { active3d } from './state.ts';
 import type { Viewer } from './viewer.ts';
 

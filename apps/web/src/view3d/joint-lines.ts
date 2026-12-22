@@ -20,7 +20,7 @@ import {
   type Vec2,
   type View3d,
 } from '@bim-light/core';
-import { stripCuts } from './surface-sheets.ts';
+import { stripCuts } from '@bim-light/core/solids-3d';
 
 /** Odsazení spár před líc (mm): před povrchem (1 mm), aby se s ním nestřídaly. */
 export const JOINT_OFFSET = 2;

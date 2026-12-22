@@ -2,12 +2,15 @@
 // oříznutých těles prvku; znovu jen, když se liší tělesa, vstupy prvku, materiály nebo vzhled.
 import type { Id, Model, View3d } from '@bim-light/core';
 import type { JointLines } from './joint-lines.ts';
-import { keepItems } from './same-data.ts';
-import { sameRefs, ViewLook } from './scene-inputs.ts';
-import type { Solid } from './solids.ts';
-import { paintedFaceSheets } from './surface-colors-3d.ts';
+import {
+  keepItems,
+  paintedFaceSheets,
+  sameRefs,
+  type Sheet,
+  type Solid,
+  ViewLook,
+} from '@bim-light/core/solids-3d';
 import { surfacePatternLines } from './surface-pattern-lines.ts';
-import type { Sheet } from './surface-sheets.ts';
 
 interface Faces {
   readonly key: readonly unknown[];

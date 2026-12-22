@@ -3,8 +3,7 @@ import { buildSample, findSample, getWall, sequentialIds, vec, wallHeight, type 
 import { fixture, type Fixture } from '../../../../packages/core/src/testing/fixture.ts';
 import { selectionElements } from './pick-element.ts';
 import { modelSolids } from './scene-model.ts';
-import { sliceLayer, shapeArea } from './slice.ts';
-import { wallSolids, type Solid } from './solids.ts';
+import { shapeArea, sliceLayer, type Solid, wallSolids } from '@bim-light/core/solids-3d';
 
 const volume = (solids: readonly Solid[]) =>
   solids.reduce((v, s) => v + s.slabs.reduce((a, b) => a + shapeArea(b.shape) * (b.z1 - b.z0), 0), 0);

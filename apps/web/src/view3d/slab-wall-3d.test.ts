@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { slabLevels, vec, wallHeight, type Slab } from '@bim-light/core';
 import { fixture } from '../../../../packages/core/src/testing/fixture.ts';
-import { wallSolids } from './solids.ts';
-import { slabSolids } from './slab-solids.ts';
+import { slabSolids, wallSolids } from '@bim-light/core/solids-3d';
 
 describe('3D náhled / uložení stropu (priorita materiálů, stejné pravidlo jako řez)', () => {
   it('priorita materiálů / 3D: zdivo pod stropem končí na jeho spodním líci, zateplení jde přes čelo souvisle', () => {

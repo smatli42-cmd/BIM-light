@@ -5,13 +5,18 @@ import { allSlabs, allWalls, buildSample, findSample, sequentialIds, type Model 
 import { kindsScene } from '../../../../packages/core/src/testing/kinds-scene.ts';
 import { firstView3d } from '../testing/scene-3d.ts';
 import { FaceScene } from './scene-faces.ts';
-import { NOT_BUILT, ROOM_PARTS } from './scene-inputs.ts';
-import { FIXED_KINDS, FREE_KINDS } from './scene-kinds.ts';
-import { slabParts, wallParts } from './scene-parts.ts';
+import {
+  FIXED_KINDS,
+  FREE_KINDS,
+  NOT_BUILT,
+  ROOM_PARTS,
+  roomSheets,
+  slabParts,
+  trackModel,
+  wallParts,
+} from '@bim-light/core/solids-3d';
 import { roomJoints } from './joint-lines.ts';
-import { roomSheets } from './surface-sheets.ts';
 import { modelSolids } from './scene-model.ts';
-import { trackModel } from './scene-track.ts';
 
 const models: [string, () => Model][] = [
   ['od každého druhu kus', () => kindsScene().model],

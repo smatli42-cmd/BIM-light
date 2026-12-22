@@ -4,7 +4,7 @@
 // (F4) je dočasná izolace 3D pohledu (view.isolateTemporary, jako Revit HI). Drží se vedle Session.
 import { isStoredSafeMode } from '../platform/stored.ts';
 import type { Id, View3d } from '@bim-light/core';
-import type { Box3D } from './clip.ts';
+import type { Box3D } from '@bim-light/core/solids-3d';
 import type { Session } from '../session/session.ts';
 import { tabExists, windowTabs, withTab, type ViewTab } from '../session/tabs.ts';
 import { selectionElements } from './pick-element.ts';

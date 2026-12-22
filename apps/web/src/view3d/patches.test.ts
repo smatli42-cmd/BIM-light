@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { vec, type View } from '@bim-light/core';
 import { fixture, type Fixture } from '../../../../packages/core/src/testing/fixture.ts';
 import { modelSolids } from './scene-model.ts';
-import { shapeArea } from './slice.ts';
-import type { Solid } from './solids.ts';
+import { shapeArea, type Solid } from '@bim-light/core/solids-3d';
 
 const view = (f: Fixture): View => f.model.views[f.viewId] as View;
 const phase = (f: Fixture, name: string) =>

@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef } from 'preact/hooks';
 import { Vector3 } from 'three';
 import type { Session } from '../../session/session.ts';
-import type { Solid } from '../../view3d/solids.ts';
+import type { Solid } from '@bim-light/core/solids-3d';
 import type { Viewer } from '../../view3d/viewer.ts';
 import { useEditorViewer, useLook } from './Editor3D.tsx';
 

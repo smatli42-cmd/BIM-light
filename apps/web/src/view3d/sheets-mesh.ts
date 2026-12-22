@@ -6,8 +6,7 @@ import { BufferGeometry, Float32BufferAttribute, Group, LineSegments, type Mater
 import type { RenderMode3d } from '@bim-light/core';
 import type { JointLines } from './joint-lines.ts';
 import { MM, type Materials } from './mesh.ts';
-import { sameData } from './same-data.ts';
-import type { Sheet } from './surface-sheets.ts';
+import { sameData, type Sheet } from '@bim-light/core/solids-3d';
 
 interface Placed {
   readonly id: string;

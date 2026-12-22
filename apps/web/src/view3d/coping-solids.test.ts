@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parapetRoof } from '../../../../packages/core/src/parapet/recipe.ts';
 import { fixture } from '../../../../packages/core/src/testing/fixture.ts';
-import { copingSolids } from './coping-solids.ts';
+import { copingSolids } from '@bim-light/core/solids-3d';
 
 describe('STAV-plocha-strecha P2 4: oplechování ve 3D', () => {
   it('STAV-plocha-strecha P2 4: plech na koruně – těleso z jádra nad vrškem atiky, barva materiálu', () => {

@@ -5,12 +5,9 @@ import { MeshLambertMaterial } from 'three';
 import { bowl, sphere } from '../../../../packages/core/src/testing/mesh-shapes.ts';
 import { sequentialIds } from '../../../../packages/core/src/ids/index.ts';
 import { drawnOf } from '../testing/scene-snapshot.ts';
-import { clipSolids } from './clip.ts';
+import { clipSolids, itemSolids3d, keepSolids, type Solid } from '@bim-light/core/solids-3d';
 import { GpuScene } from './gpu-scene.ts';
-import { keepSolids } from './item-mesh.ts';
-import { itemSolids3d } from './item-solids.ts';
 import { meshGeometry } from './mesh.ts';
-import type { Solid } from './solids.ts';
 
 const T = 'STAV-tvary-3d T1 / 6';
 

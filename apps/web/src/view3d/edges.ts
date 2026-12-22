@@ -2,7 +2,7 @@
 // a na hranici dvou výškových pásů jen to, čím se pásy liší (parapet a nadpraží otvoru), ne čára přes celou
 // fasádu. Rozdíl pásů = symetrický rozdíl jejich půdorysů (2D, polygon-clipping). Vše v mm.
 import polygonClipping, { type MultiPolygon, type Ring } from 'polygon-clipping';
-import type { Slab } from './slice.ts';
+import type { Slab } from '@bim-light/core/solids-3d';
 
 /** Úsečky ve 3D jako plochý seznam [x0, y0, z0, x1, y1, z1, …] (mm). */
 export type Segments = number[];

@@ -4,8 +4,7 @@
 import { storeysOf, type Id } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import type { MenuItem, MenuSection } from '../ui/bottom/BarMenu.tsx';
-import { solidsBounds, type Box3D } from './clip.ts';
-import type { Solid } from './solids.ts';
+import { type Box3D, type Solid, solidsBounds } from '@bim-light/core/solids-3d';
 import { active3d, setBox3D, setStoreys3D } from './state.ts';
 
 /** Okraj kvádru kolem obsahu při zapnutí (mm), aby řez nebyl hned v líci. */

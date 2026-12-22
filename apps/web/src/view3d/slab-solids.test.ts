@@ -3,8 +3,7 @@ import { getSlab, slabLevels, vec, type View } from '@bim-light/core';
 import { fixture, type Fixture } from '../../../../packages/core/src/testing/fixture.ts';
 import { selectionElements } from './pick-element.ts';
 import { modelSolids } from './scene-model.ts';
-import { shapeArea } from './slice.ts';
-import { slabSolids } from './slab-solids.ts';
+import { shapeArea, slabSolids } from '@bim-light/core/solids-3d';
 
 const typeId = (f: Fixture, name: string) =>
   Object.values(f.model.slabTypes).find((t) => t.name === name)!.id;

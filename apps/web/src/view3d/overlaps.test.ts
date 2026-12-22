@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { buildSample, findSample, sequentialIds } from '@bim-light/core';
 import polygonClipping, { type MultiPolygon } from 'polygon-clipping';
-import { resolveOverlaps } from './overlaps.ts';
+import { resolveOverlaps, type Solid } from '@bim-light/core/solids-3d';
 import { modelSolids } from './scene-model.ts';
-import type { Solid } from './solids.ts';
 
 const rect = (x0: number, y0: number, x1: number, y1: number): MultiPolygon => [
   [

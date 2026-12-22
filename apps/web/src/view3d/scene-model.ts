@@ -3,12 +3,10 @@
 // i pravidlo „skrýt“ prvek vynechají, otvor skrytý filtrem stěnu nevyřízne (stejně jako v půdorysu, plán stěn Z10).
 // Barva a průhlednost povrchu přes funkci grafiky. Jen čtení jádra.
 import type { GraphicView, Id, Model, View3d } from '@bim-light/core';
-import type { Box3D } from './clip.ts';
+import { type Box3D, type Solid, SolidScene } from '@bim-light/core/solids-3d';
 import { RoomScene } from './scene-rooms.ts';
-import { SolidScene } from './scene-solids.ts';
-import type { Solid } from './solids.ts';
 
-export { shownModel } from './scene-shown.ts';
+export { shownModel } from '@bim-light/core/solids-3d';
 
 /**
  * Tělesa modelu pro 3D okno od nuly; `only` = jen tyto prvky, null = vše; `storeys` = jen prvky těchto podlaží (rozsah
