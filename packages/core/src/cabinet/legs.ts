@@ -35,8 +35,11 @@ export const LEG_DEFAULTS = {
 export const LEG_HEIGHT = 100;
 /** Výška skříně, od které je skříň vysoká (S11: 4 nožky, nad 600 mm šířky 6). Rozhodl Code. */
 export const TALL_CABINET = 1400;
-/** Nožka před soklem: osa blíž líci čel než líc lišty + tato rezerva (navrh-nozky 3.1). */
+/** Kraj nožky za lícem lišty, která jde kolem boku nebo zad (navrh-nozky S12). */
 export const LEG_CLEARANCE = 20;
+
+/** Nejmenší vzdálenost osy nožky od líce lišty: nožka stojí celá za lištou (nález N1-2). */
+export const behindRail = (thickness: number, diameter: number): number => thickness + diameter / 2;
 
 export const isLegs = (p: CorpusParams | undefined): p is CorpusParams & { readonly plinthStyle: 'legs' } =>
   p?.plinthStyle === 'legs' && p.plinth > 0;
@@ -85,16 +88,19 @@ const along = (n: number, x0: number, x1: number): number[] =>
 
 /**
  * Osa předních nožek od líce korpusu: ruční, jinak 70, a když by nožka stála před lištou (skříň bez naložených
- * čel, větší zapuštění), tak lišta + rezerva. `lip` = o kolik jsou čela před lícem korpusu.
+ * čel, větší zapuštění), tak těsně za lištou. `lip` = o kolik jsou čela před lícem korpusu.
+ * Pod společným soklem (`shared`) vlastní lišta není – její zapuštění a tloušťka nožku neposunou.
  */
-export function legFront(p: CorpusParams, lip: number): number {
+export function legFront(p: CorpusParams, lip: number, shared = false): number {
   if (p.legs?.front !== undefined) return p.legs.front;
-  return Math.max(LEG_DEFAULTS.front, legsOf(p).setback + LEG_CLEARANCE - lip);
+  const l = legsOf(p);
+  const { setback, thickness } = shared ? LEG_DEFAULTS : l;
+  return Math.max(LEG_DEFAULTS.front, setback + behindRail(thickness, l.diameter) - lip);
 }
 
 /** Totéž pro skříň. */
 export const legFrontOf = (c: Cabinet): number =>
-  c.corpus ? legFront(c.corpus, corpusFace(c) - frontFace(c)) : LEG_DEFAULTS.front;
+  c.corpus ? legFront(c.corpus, corpusFace(c) - frontFace(c), !!c.plinthShared) : LEG_DEFAULTS.front;
 
 /** Nejmenší odsazení osy od boku a od zad tam, kde kolem skříně jde společný sokl (leg-clear.ts). */
 export interface LegClear {
@@ -198,8 +204,20 @@ export interface LegFinding {
   readonly fix?: { readonly command: string; readonly params: Record<string, unknown> };
 }
 
-/** Kontrola nožek: přední nožka před lištou (`setback` = líc lišty za lícem čel) a výška mimo řadu nožek. */
-export function legFindings(c: Cabinet, setback?: number): LegFinding[] {
+/** Soklová lišta před nožkami: líc za lícem čel a tloušťka. */
+export interface LegRail {
+  readonly setback: number;
+  readonly thickness: number;
+}
+
+/** Lišta skříně: vlastní dílec, jinak nastavení korpusu. */
+function ownRail(c: Cabinet, p: CorpusParams): LegRail {
+  const rail = c.boards.find((b) => b.gen === 'plinth');
+  return rail ? { setback: rail.y - frontFace(c), thickness: rail.thickness } : legsOf(p);
+}
+
+/** Kontrola nožek: přední nožka v liště nebo před ní (`shared` = lišta společného soklu) a výška mimo řadu. */
+export function legFindings(c: Cabinet, shared?: LegRail): LegFinding[] {
   const l = legsAt(c);
   if (!l || !c.corpus) return [];
   const out: LegFinding[] = [];
@@ -213,14 +231,13 @@ export function legFindings(c: Cabinet, setback?: number): LegFinding[] {
       }),
     });
   const face = frontFace(c);
-  const rail = c.boards.find((b) => b.gen === 'plinth');
-  const at = setback ?? (rail ? rail.y - face : legsOf(c.corpus).setback);
-  const need = face + at + LEG_CLEARANCE;
+  const rail = shared ?? ownRail(c, c.corpus);
+  const need = face + rail.setback + behindRail(rail.thickness, l.diameter);
   const y = corpusFace(c) + legFrontOf(c);
   if (y < need - 0.01)
     out.push({
       code: 'leg-before-plinth',
-      message: `Nožka před soklem: osa ${Math.round(y - face)} mm za lícem čel, lišta ${Math.round(at)} mm`,
+      message: `Nožka před soklem: osa ${Math.round(y - face)} mm za lícem čel, lišta ${Math.round(rail.setback)} mm`,
       fix: {
         command: 'cabinet.setCorpus',
         params: { cabinetId: c.id, legs: { front: Math.ceil(need - corpusFace(c)) } },

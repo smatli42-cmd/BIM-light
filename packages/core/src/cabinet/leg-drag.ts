@@ -92,7 +92,7 @@ export function legDrag(
   const deep = Math.min(MAX_INSET, Math.max(r, (k.depth - face) / 2 - r));
   // Pravidlo bez ručního čísla (skříň bez dvířek má přední nožky dál).
   const { front: _own, ...auto } = k.legs ?? {};
-  const ruleFront = legFront({ ...k, legs: auto }, face - frontFace(c));
+  const ruleFront = legFront({ ...k, legs: auto }, face - frontFace(c), !!c.plinthShared);
   if (to.y !== undefined && q.row === 'front')
     legs.front = settle(to.y - face, [ruleFront], free, tol, r, deep);
   if (to.y !== undefined && q.row === 'rear')

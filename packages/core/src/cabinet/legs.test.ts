@@ -81,7 +81,7 @@ describe('sokl na nožkách', () => {
     expect(w?.code).toBe('leg-before-plinth');
     f.run(w!.fix!.command, w!.fix!.params);
     expect(legFindings(c())).toEqual([]);
-    expect(f.model.cabinets?.[id]?.corpus?.legs?.front).toBe(52);
+    expect(f.model.cabinets?.[id]?.corpus?.legs?.front).toBe(68);
   });
 
   it('navrh-nozky S11: vysoká skříň 600 → 4 nožky, 800 → 6', () => {
@@ -91,12 +91,35 @@ describe('sokl na nožkách', () => {
 
   it('navrh-nozky 3.1: skříň bez dvířek i s větším zapuštěním má přední nožky za lištou bez varování; ruční číslo platí', () => {
     const { f, id, c } = cab(600, { doors: 0 });
-    expect(legsAt(c())!.points[0]).toMatchObject({ y: 70 });
+    expect(legsAt(c())!.points[0]).toMatchObject({ y: 86 });
     expect(legFindings(c())).toEqual([]);
     f.run('cabinet.setPlinth', { cabinetId: id, setback: 90 });
-    expect(legsAt(c())!.points[0]).toMatchObject({ y: 110 });
+    expect(legsAt(c())!.points[0]).toMatchObject({ y: 126 });
     f.run('cabinet.setCorpus', { cabinetId: id, legs: { front: 60 } });
     expect(legFindings(c()).map((x) => x.code)).toEqual(['leg-before-plinth']);
+  });
+
+  it.each([
+    ['s dvířky', {}],
+    ['bez dvířek', { doors: 0 }],
+    ['silnější lišta', { doors: 0, legs: { thickness: 22 } }],
+    ['větší nožka', { legs: { diameter: 60 } }],
+  ])('fronta N1-2: výchozí nožka stojí celá za lištou – %s', (_, extra) => {
+    const { c, board } = cab(600, extra);
+    const l = legsAt(c())!;
+    const gap = l.points[0]!.y - l.diameter / 2 - board('plinth').y - board('plinth').thickness;
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(legFindings(c())).toEqual([]);
+  });
+
+  it('fronta N1-2: ruční nožka, která do lišty zasahuje, hlásí nález; oprava ji posune těsně za lištu', () => {
+    const { f, id, c, board } = cab(600, { doors: 0, legs: { front: 70 } });
+    const [w] = legFindings(c());
+    expect(w?.code).toBe('leg-before-plinth');
+    f.run(w!.fix!.command, w!.fix!.params);
+    expect(legsAt(c())!.points[0]!.y - 20).toBe(board('plinth').y + board('plinth').thickness);
+    expect(legFindings(c())).toEqual([]);
+    expect(f.model.cabinets?.[id]?.corpus?.legs?.front).toBe(86);
   });
 
   it('navrh-nozky 3.6: legs u skříně, která na nožkách není, příkaz odmítne', () => {

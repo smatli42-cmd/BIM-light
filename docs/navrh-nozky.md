@@ -79,7 +79,7 @@ Chybí tedy: korpus zvednutý na nožky, sokl jako lišta na klipech, nožky z p
 | Tloušťka lišty | 16 | role „sokl“ (materiál, hrana) |
 | Klipy | 2 na lištu, nad 1000 mm 3 | jen do výpisu, kreslí se jen v podrobné kresbě |
 
-Nožky leží vždy za lištou: kontrola „nožka před soklem“ (osa nožky blíž líci než lišta + 20 mm) = varování
+Nožky leží vždy za lištou: kontrola „nožka před soklem“ (osa nožky blíž líci lišty než její tloušťka + poloměr nožky) = varování
 s opravou „posunout nožky“.
 
 ### 3.2 Pravidla soklu – všechny tři druhy (návrh k potvrzení)
@@ -206,7 +206,8 @@ Při stavbě etapy 1 (2026-12-22):
 
 7. Osa přední nožky je **70 mm od líce korpusu** (88 mm od líce 18mm dvířek) – **schváleno uživatelem 2026-12-22**
    s náhledem místo původních 60. Lišta končí 50 + 16 = 66 mm za čely, líc nožky Ø 40 začíná 68 mm, nožka tedy
-   do lišty nezasahuje. Bez naložených dvířek (a při větším zapuštění) se výchozí osa sama posune na lištu + 20 mm.
+   do lišty nezasahuje. Bez naložených dvířek (a při větším zapuštění) se výchozí osa sama posune těsně za lištu
+   (tloušťka lišty + poloměr nožky, bez dvířek 86 mm; oprava N1-2 z 2026-12-22).
 8. Vysoká skříň = od výšky 1400 mm. Ruční počet je počet všech nožek; bez zadní řady zbude jen přední.
    Řada nožek se volí podle výšky, dokud ji uživatel nezadá.
 9. Spotřebič bez soklu = skříňka se soklem 0, ve které je vestavný spotřebič; u něj lišta nemá vratku.

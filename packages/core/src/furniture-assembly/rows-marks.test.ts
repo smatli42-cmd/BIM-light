@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { contentHash } from '../atyp-library/content-hash.ts';
 import { cabinetLegs } from '../cabinet/leg-clear.ts';
 import { cabinetTypeKeys } from '../furniture/type-key.ts';
+import { plinthFindings } from './plinth-legs.ts';
 import { BACK, lineOf, RIGHT, room, short, STRAIGHT, type Line, type PlinthKind } from './rows-fixture.ts';
 
 const P = 'navrh-nozky 6';
@@ -43,5 +44,15 @@ describe('označení stejných skříní v řadách', () => {
     expect(short(l.cab(l.plinth))).not.toEqual(before);
     expect(contentHash(l.f.model, l.aid)).toBe(hash);
     expect(subs(l)).toEqual(['1', '1']);
+  });
+
+  it(`${P} / 8 (N1-2): v lince do L stojí nožky za společnou lištou i u skříňky bez dvířek a bez nálezu`, () => {
+    const l = lineOf('legs', [...STRAIGHT, RIGHT]);
+    l.f.run('cabinet.setCorpus', { cabinetId: l.ids[1], doors: 0 });
+    for (const id of l.ids) expect(plinthFindings(l.f.model, l.cab(id))).toEqual([]);
+    // Lišta posunutá dozadu do nožek: hlásí to každá skříň, které se týká.
+    l.f.run('assembly.updateSharedPart', { id: l.plinth, overhang: 60 });
+    const codes = l.ids.map((id) => plinthFindings(l.f.model, l.cab(id)).map((x) => x.code));
+    expect(codes).toEqual([['leg-before-plinth'], ['leg-before-plinth'], ['leg-before-plinth']]);
   });
 });

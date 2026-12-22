@@ -1,14 +1,14 @@
 // Sokl na nožkách v sestavě (navrh-nozky 3.5, S6, S10): společná soklová lišta se přeruší v šířce spotřebiče
 // bez soklu (myčka má vlastní nožky), klipy a běžné metry se počítají z jejích dílů, kontrola nožek měří
 // k ní a různé výšky soklu v řadě hlásí s opravou „sjednotit“.
-import { clipCount, isLegs, legFindings, type LegFinding } from '../cabinet/legs.ts';
+import { clipCount, isLegs, legFindings, type LegFinding, type LegRail } from '../cabinet/legs.ts';
 import type { Board, Cabinet } from '../cabinet/types.ts';
 import type { Model } from '../model/types.ts';
 import { assemblyOfMember, orderedMembers } from './members.ts';
 import { lockedPlinthFindings } from './plinth-locked.ts';
 import { plinthGap } from './plinth-gap.ts';
 import { memberBox } from './shared-box.ts';
-import { plinthOverhang } from './shared-params.ts';
+import { paramsOf, plinthOverhang } from './shared-params.ts';
 import { partRows, rangeMembers } from './shared-range.ts';
 import type { FurnitureAssembly, SharedBinding } from './types.ts';
 
@@ -49,10 +49,12 @@ const plinthOver = (m: Model, a: FurnitureAssembly, c: Cabinet): Cabinet | undef
       rangeMembers(m, a, x.shared).some((y) => y.id === c.id),
   );
 
-/** Líc společného soklu za lícem čel kusu (mm) v řadě, ve které kus stojí. */
-function sharedSetback(m: Model, a: FurnitureAssembly, c: Cabinet, s: SharedBinding): number | undefined {
+/** Lišta společného soklu před kusem: líc za lícem čel kusu v řadě, ve které stojí, a tloušťka. */
+function sharedRail(m: Model, a: FurnitureAssembly, c: Cabinet, s: SharedBinding): LegRail | undefined {
   const row = partRows(m, a, s)?.rows.find((r) => r.cabs.some((x) => x.id === c.id));
-  return row && row.box.yc + plinthOverhang(s, row.box) - memberBox(m, row.frame, c).y0;
+  if (!row) return undefined;
+  const setback = row.box.yc + plinthOverhang(s, row.box) - memberBox(m, row.frame, c).y0;
+  return { setback, thickness: paramsOf(s).thickness };
 }
 
 /** Nálezy soklu skříně: nožka před soklem (vlastním i společným), řada nožek, různé výšky soklu v řadě. */
@@ -60,7 +62,7 @@ export function plinthFindings(m: Model, c: Cabinet): LegFinding[] {
   const a = assemblyOfMember(m, c.id);
   if (!a || !c.plinthShared) return legFindings(c);
   const part = plinthOver(m, a, c);
-  const out = legFindings(c, part?.shared && sharedSetback(m, a, c, part.shared));
+  const out = legFindings(c, part?.shared && sharedRail(m, a, c, part.shared));
   if (part) out.push(...lockedPlinthFindings(m, part));
   const hs = plinthMembers(m, a)
     .map((x) => x.corpus?.plinth ?? 0)
