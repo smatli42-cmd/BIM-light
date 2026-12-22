@@ -79,8 +79,8 @@ Krov (S4) je v `docs/STAV-krov.md`.
   (háček `__bim3d.topOf`).
 - **Pozednice ve stěně:** stěna připojená ke střeše se zastaví i o **vodorovné trámy, které na ní leží**
   (`wall-roof/beam-stops.ts`, Archicad „oříznout k prvku“): trám podél přímé stěny (odchylka do 15°,
-  pozednice) ji zastaví v celé tloušťce po své délce na svém spodním líci, trám napříč (kleština nad
-  příčkou) jen v šířce trámu. Platí pro generovaný i ruční krov, ve všech výstupech (půdorys, řez, pohled,
+  pozednice) i trám napříč (kleština nad příčkou) ji zastaví na svém spodním líci jen v šířce trámu, vedle něj
+  jde zeď k šikmině (uživatel 2026-12-22, DP-16; do té doby pozednice celou tloušťku). Platí pro generovaný i ruční krov, ve všech výstupech (půdorys, řez, pohled,
   3D, výkazy, IFC – jedny hranoly `roofPrisms`). Scény `krov`, `krov-generator`, `krov-spojit`, `dum`:
   okapové zdi končí pod pozednicí, štíty jdou pod střechu.
 - Testy `wall-roof/beam-stop.test.ts`, AI scénář `ai/scenario-roof-wallplate.test.ts`.
@@ -321,8 +321,8 @@ Krov (S4) je v `docs/STAV-krov.md`.
   Pozednice generátoru končí o štít z kteréhokoli podlaží, když ho výškou protíná.
 
 - **Pozednice a vršek stěny (2026-11-28):** zarážkou je každý vodorovný trám, jehož půdorys zasahuje do
-  připojené stěny a spodní líc je nad spodkem stěny a pod vrškem, který by stěna jinak měla. Trám podél
-  stěny (do 15°) ořízne celou tloušťku, trám napříč jen svou šířku. Šikmé a svislé trámy (krokve, sloupky)
+  připojené stěny a spodní líc je nad spodkem stěny a pod vrškem, který by stěna jinak měla. Trám
+  ořízne jen svou šířku (od 2026-12-22 i podél stěny). Šikmé a svislé trámy (krokve, sloupky)
   stěnu neořezávají. Ořez je jen u stěn připojených ke střeše (stěna bez vazby má vršek podle výšky).
 - **Volba Vršek (2026-11-28, upraveno 2026-11-29):** jedna volba pro všechny vazby vršku – Nepřipojeno
   (pevná výška) / názvy podlaží / K desce / Ke střeše (Archicad); jiná volba u stěny připojené ke střeše
@@ -395,8 +395,7 @@ Potvrzeno uživatelem 2026-11-28 (střechy ponechat): všechna rozhodnutí níž
 - Změna domovského podlaží zatím jen u střechy; desky, trámy, stěny a místnosti ji nemají (stejný nedostatek –
   řešit obecně jako `element.setStorey` se stejnou volbou zachovat výšku / odsazení).
 
-- Pozednice: zarážka bere trám jako celek (vodorovný kvádr); pozednice kratší než stěna uprostřed délky
-  (díra v půdorysu stěny) – zbytek stěny kolem se počítá jako obrys bez díry. Ruční „oříznout k prvku“
+- Pozednice: zarážka bere trám jako celek (vodorovný kvádr). Ruční „oříznout k prvku“
   pro jiné prvky (deska, jiná stěna) zatím není.
 
 - Roviny téže střechy se v pohledu řezu navzájem nezakrývají (zakrývání bere jen jiné prvky).

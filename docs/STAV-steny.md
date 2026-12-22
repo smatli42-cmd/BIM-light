@@ -348,5 +348,6 @@ Stěny Z1:
 2. Spára mezi zdmi **stejného typu** v jedné přímce se v řezu ani v pohledu nekreslí; různé typy ji mají (DP-16).
 3. Štít nad stropem napojeným na střechu jde až ke krytině: nad stropem platí spodní líc zbylých vrstev střechy (DP-4).
 4. Kontrola překryvu bere i výšku: zdi jednoho podlaží nad sebou nejsou překryv (DP-11).
-5. Koruna zdi pod pozednicí zůstává rovná v celé tloušťce (pravidlo uživatele z 2026-11-28); dotažení vrstev vedle
-   pozednice k šikmině čeká ve frontě (DP-16, první část).
+5. Koruna zdi je rovná jen přímo pod pozednicí, vrstvy vedle ní jdou k šikmině (uživatel 2026-12-22 „Ano,
+   dotáhnout“, DP-16). Rozhodl Code: totéž platí pro každý vodorovný trám podél zdi (kleštiny ve štítu); v rohu pod
+   štítem, o který pozednice končí, zůstává koruna rovná v celé tloušťce.

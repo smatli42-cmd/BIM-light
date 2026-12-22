@@ -65,6 +65,8 @@ Typicky: dvě okna 600 mm od sebe – klikni na jedno, na číslo k druhému a n
   (výhled vestoje), sklon mimo rozsah typu, otvor přes hranu roviny (hřeben, nároží, úžlabí) a dvě okna
   blíž než 100 mm. Výlez výšky nehlídá. Hranice jsou v projektu (`project.setRoofWindowRules`), převezmou
   se i ze šablony.
+- **Zkontrolovat podlaží** (info box pohledu › *Kontrola*) navíc upozorní na dvě okna v jedné rovině, mezi která se
+  nevejde krokev: řekne která, jaká je mezera a kolik je potřeba. Klik je vybere; nic se neposouvá.
 
 ## Přesun, 3D, výpis a IFC
 

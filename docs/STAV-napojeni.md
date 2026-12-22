@@ -42,8 +42,9 @@ Aktualizuje Claude Code. Souhrn je v `docs/STAV.md`; pravidlo v `docs/katalog-kr
    Průběžně ↔ Na tupo); ostatní volby v info boxu.
 5. **Půdorys kreslí napojení spodního pásu** (tam se stěny potkávají), výškové pásy jen v řezu a 3D. Pohled
    (projekce) bere obrys spodního pásu (rozdíl jen uvnitř rohu). Výkaz objemů zatím po spodním pásu.
-6. **Výška napojené stěny** pro pásy = nejvyšší bod jejího vršku (u stěny pod střechou včetně zarážek o
-   pozednici). Stěna pod pozednicí proto končí v celém rohu na spodním líci pozednice.
+6. **Výška napojené stěny** pro pásy = nejvyšší bod jejího vršku; u štítu, o který končí pozednice, spodní líc
+   pozednice (`crownAtGable`). Stěna pod pozednicí proto končí v celém rohu na spodním líci pozednice, i když
+   vedle pozednice jde až k šikmině (DP-16).
 7. **Konec pozednice** se hledá u stěn napříč (odchylka nad 15°), jen přímých, na stejném podlaží; konec musí
    ležet v tloušťce stěny (pozednice do rohu). Zarážka koruny se za konec o štít prodlouží o 2 × tloušťku štítu.
 8. Přesah pozednice do štítu: v okně průvodce krovu (Vaznice) a parametr `overhang` u `beam.onWall`; v info boxu
