@@ -11,7 +11,7 @@ import { deleteMembers } from './delete.ts';
 import { keepItemMarks } from './keep-marks.ts';
 import { anchors, contentIds, recordOf } from './content.ts';
 import { copyContentToStorey } from './storeys.ts';
-import { lostAnnotations, lostAnnotationsNote } from './follow-notes.ts';
+import { lostAnnotations, lostAnnotationsNote, lostRailings, LOST_RAILINGS_NOTE } from './follow-notes.ts';
 import { withMemberMarks } from '../furniture-assembly/follow.ts';
 import { followSharedParts } from '../furniture-assembly/shared-follow.ts';
 import { relinkPieces } from '../furniture/label.ts';
@@ -266,5 +266,8 @@ export function followGroups(before: Model, input: Model, ctx: CommandContext, n
   if (lost) notes?.push(lostAnnotationsNote(lost));
   // Přenos běží až po přepočtu schodišť: nová schodiště v cílových instancích si otvory ve stropě vyříznou
   // tady a zábradlí bez hostitele zmizí (revize 08-1).
-  return followRailings(base, refreshStairHoles(m, ctx.newId));
+  const out = followRailings(base, refreshStairHoles(m, ctx.newId), notes);
+  // Zábradlí, jehož hostitel přenosem zanikl (nová id), zmizí – nikdy potichu (fronta R1204-6).
+  if (lostRailings(base, out)) notes?.push(LOST_RAILINGS_NOTE);
+  return out;
 }

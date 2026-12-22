@@ -31,3 +31,9 @@ export function lostAnnotationsNote(n: number): string {
         : `${n} kót nebo značek, které nebyly`;
   return `Přenos změny do propojených skupin smazal ${what} součástí skupiny (Zpět je vrátí).`;
 }
+
+export const LOST_RAILINGS_NOTE = 'Zábradlí v přepsané instanci skupiny zaniklo (Zpět ho vrátí).';
+
+/** Zaniklo přenosem některé zábradlí (hostované na prvku, který přenos nahradil)? */
+export const lostRailings = (before: Model, after: Model): boolean =>
+  Object.keys(before.railings ?? {}).some((id) => !after.railings?.[id]);

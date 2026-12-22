@@ -81,7 +81,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
 | 08-2 | střední | A | Zbytek: přenos změny skupiny maže a znovu kopíruje prvky ostatních instancí (nová id, GlobalId, ztráta kót a značek); hláška už hotová, zachování id čeká na rozhodnutí (`group/follow.ts`). |
-| R1204-6 | nízký | D | `followRailings` při přenosu skupin běží bez `notes` – zaniklé zábradlí se neohlásí, na rozdíl od kót a značek (`group/follow.ts:180`). *(kontrola kola 8)* |
 | 08-4 | nízký | A | Změní-li příkaz dvě propojené instance naráz, vyhraje první a změna druhé se tiše přepíše (`group/follow.ts`). *(podezření)* |
 | 08-5 | nízký | D | Kopie skupiny na podlaží má stejnou okliku o 10 km jako `storey.duplicate` – kód dvakrát (`group/storeys.ts`, viz 06-6). |
 | 08-6 | nízký | D | `group.create` s 2D kresbou nebo zábradlím skončí hláškou „Prvek neexistuje“ – `memberKind` je nezná (`group/copy.ts`, `group/members.ts`). |

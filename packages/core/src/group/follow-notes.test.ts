@@ -64,3 +64,27 @@ describe('revize 08-2: přenos změny do propojených instancí', () => {
     expect(leafMembers(f.model, g2)).toEqual([w2]);
   });
 });
+
+describe('fronta R1204-6: zábradlí zaniklé přenosem se ohlásí', () => {
+  it('fronta R1204-6: zábradlí na schodišti přepsané instance zmizí s hláškou', () => {
+    const f = fixture();
+    const w = f.line(vec(0, 0), vec(4000, 0));
+    const [stair = ''] = f.run('stair.createPreset', {
+      storeyId: f.storeyId,
+      shape: 'straight',
+      origin: vec(1200, 1500),
+      width: 1000,
+      railings: 'none',
+    });
+    const [g = ''] = f.run('group.create', { memberIds: [w, stair], name: 'S2' });
+    const [g2 = ''] = f.run('group.copy', { groupId: g, vector: vec(0, 6000) });
+    const target = leafMembers(f.model, g2).find((id) => f.model.stairs[id])!;
+    const [rail = ''] = f.run('railing.createOnStair', { stairId: target, side: 'left' });
+    expect(f.model.railings?.[rail]).toBeDefined();
+    const source = leafMembers(f.model, g).find((id) => f.model.elements[id])!;
+    const r = lengthen(f, source);
+    expect(r.ok ? '' : r.error.message).toBe('');
+    expect(f.model.railings?.[rail]).toBeUndefined();
+    expect(r.ok && r.notes).toContain('Zábradlí v přepsané instanci skupiny zaniklo (Zpět ho vrátí).');
+  });
+});
