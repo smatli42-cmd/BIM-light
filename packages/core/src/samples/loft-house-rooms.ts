@@ -16,7 +16,7 @@ type Room = readonly [
 ];
 
 const GROUND: readonly Room[] = [
-  ['1.01', 'Zádveří', 'Komunikace', 'tiles', [9000, 7000], [9620, 7200]],
+  ['1.01', 'Zádveří', 'Komunikace', 'tiles', [9000, 7000], [9500, 7120]],
   ['1.02', 'Hala', 'Komunikace', 'tiles', [5500, 5300], [6400, 5300]],
   ['1.03', 'Kuchyně', 'Kuchyně a stravování', 'tiles', [2000, 6000], [2000, 5700]],
   ['1.04', 'Obývací pokoj a jídelna', 'Obytné', 'dry', [3000, 3600], [3000, 3700]],

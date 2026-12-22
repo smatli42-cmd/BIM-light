@@ -12,11 +12,15 @@ import { inside } from './loft-house-test-walk.ts';
 type Text = Extract<Primitive, { kind: 'text' }>;
 type Line = Extract<Primitive, { kind: 'line' }>;
 
-/** Rámeček textu v mm modelu; o desetinu menší než řádek, ať se nepočítá pouhý dotyk. */
-function textBox(t: Text, scale: number): Box2 {
-  const h = t.heightMm * scale * 0.9;
+/**
+ * Rámeček textu v mm modelu; o desetinu menší než řádek, ať se nepočítá pouhý dotyk. `gap` = plný rámeček
+ * s okrajem v mm papíru (odstup popisků různých prvků).
+ */
+function textBox(t: Text, scale: number, gap?: number): Box2 {
+  const grow = gap === undefined ? 0 : 2 * gap * scale;
+  const h = t.heightMm * scale * (gap === undefined ? 0.9 : 1) + grow;
   // textWidth je horní odhad; skutečná šířka číslic a písmen je asi o osminu menší.
-  const w = textWidth(t.text, t.heightMm) * 0.87 * scale * 0.95;
+  const w = textWidth(t.text, t.heightMm) * scale * (gap === undefined ? 0.87 * 0.95 : 1) + grow;
   const x0 = t.align === 'left' ? 0 : t.align === 'right' ? -w : -w / 2;
   const [c, s] = [Math.cos(t.angle), Math.sin(t.angle)];
   const corners = [[x0, -h / 2], [x0 + w, -h / 2], [x0 + w, h / 2], [x0, h / 2]] as const; // prettier-ignore
@@ -69,6 +73,21 @@ describe('ukázka dum-podkrovi / texty výkresů', () => {
     expect(plans.length).toBeGreaterThanOrEqual(6);
     expect(bad).toEqual([]);
   });
+
+  it.each(['Půdorys 1.NP', 'Půdorys podkroví'])(
+    '%s: čísla místností mají od popisků oken a dveří odstup aspoň 0,5 mm na papíře',
+    (name) => {
+      const scale = Object.values(model.views).find((v) => v.name === name)?.scale ?? 50;
+      const all = drawing(name).flatMap((p) =>
+        p.kind === 'text' ? [{ t: p, id: p.source.elementId ?? '', box: textBox(p, scale, 0.25) }] : [],
+      );
+      const stamps = all.filter((a) => model.rooms[a.id]);
+      const tags = all.filter((a) => model.openings[a.id] ?? model.slabOpenings[a.id]);
+      expect(Math.min(stamps.length, tags.length)).toBeGreaterThan(10);
+      const bad = stamps.flatMap((a) => tags.filter((b) => boxesMeet(a.box, b.box)).map((b) => [a, b]));
+      expect(bad.map(([a, b]) => `${a?.t.text} × ${b?.t.text}`)).toEqual([]);
+    },
+  );
 
   it.each(['Půdorys 1.NP', 'Půdorys podkroví'])(
     '%s: texty neleží přes nábytek, kótu ani čáru řezu',
