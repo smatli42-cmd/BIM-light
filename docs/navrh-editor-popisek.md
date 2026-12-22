@@ -39,8 +39,8 @@ výkresy nezmění. Popis skladby zůstane, jak je schválený.
 **Postup:** pět etap, s maketou asi 6,5–7 dní: jádro a nábytek, okno editoru, okna a dveře, stěny a přenos mezi projekty,
 řezy a hromadné popsání. Další druhy (krov, střešní okna, elektro, místnosti) až na pokyn.
 
-**Jedna otázka (kap. 10):** má mít nábytek na všech výkresech stejnou popisku, nebo smí být ve výkresu nábytku
-podrobnější než v půdorysu stavby? Doporučuji, aby směla být jiná.
+**Rozhodnuto (uživatel, 2026-12-22):** stejný nábytek má **na všech výkresech stejnou popisku**, podle druhu výkresu se
+nemění (kap. 10). Žádná otázka nezbývá.
 
 ## 1. Soupis dneška
 
@@ -186,11 +186,10 @@ Prázdná celá popiska ukáže „?“ na obrazovce i v tisku, jako dnes stěna
 ### 3.4 Který typ se použije
 
 1. **Vlastní typ kusu**, když ho někdo popisce výslovně dal.
-2. **Typ podle stylu pohledu** (Studie, Projekt, Nábytek…), když ho styl má nastavený.
-3. **Výchozí typ projektu** pro daný druh a místo.
+2. **Výchozí typ projektu** pro daný druh a místo.
 
-Nová popiska se vkládá „podle stylu“. Kdo styly nenastavuje, má všude výchozí typ a o pravidle neví. Rozhodnutí
-v kap. 10. Karta „proč“ (základ 11) řekne, odkud typ je.
+Víc pravidel není. Popiska je **na všech výkresech stejná** (kap. 10); styl pohledu ji umí jen zapnout a vypnout a dává jí
+výchozí písmo, jako dnes. Karta „proč“ (základ 11) řekne, odkud typ je.
 
 ### 3.5 Chování kusu
 
@@ -240,8 +239,8 @@ v tabulce platí pro dnešní výšku popisu 2,5 mm. *Vrátit výchozí* obnoví
 
 ### 3.8 Kde jsou typy uložené a jak se přenášejí
 
-- V **nastavení zobrazení** projektu (`display.labelTypes`) vedle šraf a stylů. Tím jdou se stylem v balíčku JSON
-  (základ 31), v šabloně projektu a v *Převzít nastavení* (nová část „Typy popisek“, při stejném názvu přepsat).
+- V **nastavení zobrazení** projektu (`display.labelTypes`) vedle šraf a stylů. Tím jdou v balíčku nastavení
+  zobrazení (základ 31), v šabloně projektu a v *Převzít nastavení* (nová část „Typy popisek“, při stejném názvu přepsat).
 - **Schránka:** popiska vložená do jiného projektu si vezme svůj typ stejně jako stěna svůj; při shodě názvu a rozdílném
   obsahu vznikne „(2)“.
 - **Knihovna** = vestavěné typy s odkazem na zdroj (základ 21); v pravém panelu Knihovna nic nepřibude.
@@ -278,8 +277,8 @@ textu, a AI by musela kreslit, místo aby napsala dva řádky. Přesně to lidem
 - **Editor typů › záložka Popisky** (`TypeEditorDialog`, za Povrchy, před Materiály). Okno, hlavička, záložky a patička
   zůstávají, mění se jen tělo o třech sloupcích.
 - Z **informačního panelu** popisky a prvku tlačítkem *Upravit typ…*; otevře se rovnou na použitém typu.
-- Z **Nastavení zobrazení** u položek *Popiska okna*, *Popiska dveří*, *Označení dveří*: vedle zaškrtnutí je výběr typu
-  a odkaz *Upravit typ…*.
+- Z **Nastavení zobrazení** u položek *Popiska okna*, *Popiska dveří*, *Označení dveří*: vedle zaškrtnutí je jen název
+  výchozího typu a odkaz *Upravit typ…*, protože zaškrtnutí platí pro styl, ale typ pro celý projekt.
 
 ### 5.3 Rozvržení (okno 1366 × 768, 1 rem = 12 px)
 
@@ -334,7 +333,7 @@ Sbalená sekce ukazuje souhrn hodnotami: „A01 / 600 × 560“, „kolečko 8 m
 
 ### 5.5 Informační panel
 
-- **Popiska nábytku:** hlava „Popiska · A01 Šatní skříň“. Sekce *Typ*: výběr s obrázkem (první volba „Podle stylu –
+- **Popiska nábytku:** hlava „Popiska · A01 Šatní skříň“. Sekce *Typ*: výběr s obrázkem (první volba „Výchozí –
   Nábytek – kolečko“), *Upravit typ…*, pod ním šedě velikost „8 mm (z typu)“. Sekce *Poloha*: Odkazová čára
   *Podle typu / Automaticky / Vypnuto*, *Výchozí místo*, zámek. Dole *Zrušit vazbu*. Údaje a písmo tu nejsou, jsou v typu.
 - **Skříň, okno, dveře, stěna:** v sekci s označením řádek *Popiska* s názvem typu a *Upravit typ…*.
@@ -348,10 +347,10 @@ Sbalená sekce ukazuje souhrn hodnotami: „A01 / 600 × 560“, „kolečko 8 m
 | `labelType.create { target, name, rows, … }` | nový typ; nezadané vlastnosti z výchozího typu druhu |
 | `labelType.update { typeId? \| target?, … }` | změní zadané vlastnosti; s `target` místo id změní výchozí typ druhu |
 | `labelType.duplicate`, `labelType.delete { replaceWith? }`, `labelType.reset` | kopie; smazání s náhradou; tovární podoba |
-| `labelType.setDefault { typeId, place?, styleId? }` | výchozí pro projekt, nebo jen pro styl pohledu |
+| `labelType.setDefault { typeId, place? }` | výchozí typ projektu pro druh a místo |
 | `label.add { elementIds, typeId? }` | popiska vybraným prvkům (nahradí `furnitureLabel.add`) |
 | `label.addAll { storeyId, target, roomId?, where?, onePerMark?, typeId? }` | všem, kdo ji nemají (nahradí `furnitureLabel.addAll`) |
-| `label.setType { labelIds \| elementIds, typeId \| null }` | změna typu; null = podle stylu |
+| `label.setType { labelIds \| elementIds, typeId \| null }` | změna typu; null = výchozí |
 | `label.move { labelIds, offset \| null }` | posun od výchozího místa; null = zpět |
 | `label.setLeader { labelIds \| elementIds, leader: auto \| off \| null }` | čára u kusu; null = podle typu |
 
@@ -376,7 +375,7 @@ Výsledek: všechny popisky nábytku s výchozím typem ukážou A01 v kolečku 
 druhý a další řádek pod tvar, pokud příkaz neřekne jinak). Odpověď řekne, kolik popisek se změnilo a kolik má vlastní typ.
 
 Další věty do scénáře: „popisky nábytku zvětši na 10 mm“, „u A03 vypni čáru“, „označení oken dej do rámečku“, „u dveří
-přidej D01 nad šířku“, „ve výkresu nábytku přidej materiál, v půdorysu ho nech být“, „popiš jen skříně v kuchyni“.
+přidej D01 nad šířku“, „do popisky nábytku přidej materiál“, „popiš jen skříně v kuchyni“.
 
 ## 7. Data
 
@@ -401,7 +400,8 @@ type LabelPart = { text: string }
 - **Velikost v okně je vždy v mm.** Vestavěný typ má `mm: null` = výška popisu stylu × `ratio`, aby se výkresy s jinou výškou
   popisu nezměnily; první přepsání uloží mm a výška písma se dopočítá zpět (mm : `ratio`).
 - **Značka stěny** dostane `typeId?`. **Okna a dveře** typ u kusu nemají, `tagOffset` zůstává, přibude `leader?`.
-- **Styl** dostane `labelTypes?: { 'furniture': id, 'window.tag': id, 'door.tag': id, 'door.label': id, 'wall': id }`.
+- **Výchozí typy** `display.labelDefaults: { 'furniture': id, 'window.tag': id, 'door.tag': id, 'door.label': id, 'wall': id }`.
+  Styl pohledu na typy popisek neodkazuje.
 - **Verze:** `SCHEMA_VERSION` +1 a `DISPLAY_SCHEMA_VERSION` +1 v P1; podle potřeby znovu +1 v P3, P4 a P5. Číslo se určí až při
   slučování (dnes 141).
 - **Převod:** vývojová fáze převod nežádá. Navrhuji přesto jeden malý (do 40 řádků), protože zadání říká „nic se nemá samo
@@ -418,7 +418,7 @@ přepínačem `?flags=popisky`, pokud samy nemění formát.
 | **P1 Jádro a nábytek** | typ popisky, hodnoty jednoho prvku ze zdroje výkazu, skládání řádků, společná kresba, velikost, čára, výchozí typy, příkazy a dotazy; staví na *popiska-nabytku* | 1,5 |
 | **Maketa** | okno podle kap. 5 (před P2, souběžně s P1) | 0,5 |
 | **P2 Okno editoru** | záložka Popisky, náhled, informační panel, výběr typu při vložení | 1,5 |
-| **P3 Okna a dveře** | kresba z typu, výběr typu ve stylu, pole Označení a Průchod ve výkazu | 1 |
+| **P3 Okna a dveře** | kresba z typu, výběr výchozího typu, pole Označení a Průchod ve výkazu | 1 |
 | **P4 Stěny a přenos** | značka stěny z typu, Převzít nastavení, balíček zobrazení, schránka, větev Popisky › Nábytek ve stromu vrstev | 1 |
 | **P5 Řezy a hromadné popsání** | popiska v řezu a pohledu, popsat s podmínkou, přepis označení dvojklikem | 1–1,5 |
 | P6 Další druhy (na pokyn) | podle kap. 4, po druzích; tvar „Vlastní“ z Editoru 2D a napojení na typy textu | 0,5–1 na druh |
@@ -445,12 +445,12 @@ přepínačem `?flags=popisky`, pokud samy nemění formát.
 **P3**
 1. Scéna `okna-popisky` beze změny snímku.
 2. Typ dveří se změní na `{Označení}` / `{Průchod} / {Výška otvoru}`: v ose dveří stojí D01 a pod ním 800 / 1 970.
-3. Styl Studie má jiný typ okna než Projekt: přepnutí stylu změní kroužek na rámeček, data okna se nezmění.
+3. Výchozí typ okna přepnutý na rámeček platí ve všech pohledech; přepnutí stylu Studie / Projekt popisku nezmění.
 4. Výkaz oken nabídne pole Označení a ukáže O01.
 
 **P4**
 1. Kroužek S1 beze změny snímku; typ stěny `{Značka}` / `{Tloušťka}` ukáže S1 / 300.
-2. Balíček stylu Projekt vložený do jiného projektu přinese i jeho typy popisek; totéž skříň vložená schránkou.
+2. *Převzít nastavení* z jiného projektu přinese i typy popisek; skříň vložená schránkou si svůj typ vezme s sebou.
 3. Vypnutí vrstvy Popisky › Nábytek nechá volné texty vidět.
 
 **P5**
@@ -478,7 +478,7 @@ přepínačem `?flags=popisky`, pokud samy nemění formát.
 
 ## 9. Rozhodl Code (k potvrzení)
 
-1. Typ popisky patří do nastavení zobrazení, ne k typům prvků: přenáší se se stylem.
+1. Typ popisky patří do nastavení zobrazení, ne k typům prvků: přenáší se s ním.
 2. Kus nemá vlastní písmo, barvu ani velikost; jiný vzhled = duplikát typu (Revit). Výjimka je vypnutá čára (rozhodl uživatel).
 3. Generované popisky oken a dveří zůstávají generované a zapíná je styl, nestanou se z nich vložené anotace.
 4. Prázdný údaj zmizí i s předponou, příponou a prázdným řádkem. Pomlčka je volba.
@@ -487,14 +487,11 @@ přepínačem `?flags=popisky`, pokud samy nemění formát.
 7. Tvar se nekreslí v Editoru 2D; úplně prázdná popiska ukáže „?“.
 8. „Mimo skříň“ = celá popiska mimo obrys, ne jen její střed. Stejné chování čáry mají i okna a dveře; stěna má čáru vypnutou, aby se výkresy nezměnily.
 9. S velikostí popisky se mění i písmo, dokud výška písma není zadaná zvlášť. Dlouhé označení dá ovál, ne menší písmo.
+10. „Všude stejná“ platí i pro okna, dveře a stěny, ne jen pro nábytek: jedno pravidlo pro všechny popisky.
 
-## 10. Otázka pro uživatele
+## 10. Rozhodnutí uživatele
 
-**Smí mít stejný nábytek na různých výkresech různou popisku?**
+**Smí mít stejný nábytek na různých výkresech různou popisku?** „Ne, všude stejná“ (2026-12-22, proti doporučení návrhu).
 
-- **Ano, podle stylu pohledu (doporučuji).** V půdorysu stavby stačí kolečko A01, ve výkresu nábytku je pod ním rozměr
-  nebo materiál. Popiska se vloží jednou a každý výkres si ji ukáže po svém. Kdo nic nenastaví, má ji všude stejnou.
-- **Ne, všude stejná.** O jedno nastavení méně. Podrobnější popiska ve výkresu nábytku by pak byla druhá popiska
-  téhož kusu, zapínaná vrstvou.
-
-Rozhodnutí mění data už v etapě P1, proto je potřeba před ní. Maketa okna na něm závisí jen v informačním panelu (stav 8).
+Typ popisky se proto podle stylu pohledu nepřepíná a etapa P1 může začít bez další otázky. Podrobnější údaje se buď
+přidají do typu a jsou vidět všude, nebo se vypíšou ve výpisu nábytku.
