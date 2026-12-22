@@ -1,0 +1,105 @@
+// Tělesa pro obrázky v panelech vlastností (maketa panelu trámů, část 3): hranol = profil v rovině (i se
+// zářezy) vytažený kolmo na ni. Obecný díl bez závislosti na druhu prvku – použije ho panel trámů i editor
+// typů oken a dveří. Vykreslení do SVG je v render-solids.ts. Rozměry v mm, z nahoru.
+export type P3 = readonly [number, number, number];
+export type P2 = readonly [number, number];
+
+/** Rozměr SVG v rem: px při velikosti rozhraní Střední (1 rem = 12 px), obrázek tak roste s volbou „Aa“. */
+export const rem = (px: number): string => `${Math.round((px / 12) * 1000) / 1000}rem`;
+
+export const dot = (a: P3, b: P3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+export const sub = (a: P3, b: P3): P3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+export const add = (a: P3, b: P3): P3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+export const mul = (a: P3, k: number): P3 => [a[0] * k, a[1] * k, a[2] * k];
+export const cross = (a: P3, b: P3): P3 => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
+export const len = (a: P3): number => Math.hypot(a[0], a[1], a[2]);
+export const norm = (a: P3): P3 => mul(a, 1 / (len(a) || 1));
+
+const X: P3 = [1, 0, 0];
+const Y: P3 = [0, 1, 0];
+const Z: P3 = [0, 0, 1];
+
+/** Skupina tónů: okolí, prvek (zvýrazněný), zdivo, průsvitná rovina. */
+export type Tone = 'c' | 'a' | 'w' | 'r';
+
+export interface Face {
+  readonly pts: readonly P3[];
+  /** Normála ven z tělesa. */
+  readonly n: P3;
+  /** Čelo vytažení (řez) – na něm se kreslí šrafa. */
+  readonly cap?: boolean;
+}
+
+export interface SolidOptions {
+  /** Šrafa na čelech (zdivo v řezu). */
+  readonly hatch?: boolean;
+  /** Posun hloubky při řazení (mm; záporný = dál od pozorovatele). */
+  readonly bias?: number;
+}
+
+export interface Solid extends SolidOptions {
+  readonly faces: readonly Face[];
+  readonly g: Tone;
+}
+
+/** Dvojice sousedních bodů uzavřeného mnohoúhelníku. */
+export function edgesOf<T>(pts: readonly T[]): [T, T][] {
+  return pts.map((p, i) => [p, pts[(i + 1) % pts.length] as T]);
+}
+
+/** Rovina profilu: počátek a dva kolmé jednotkové směry. */
+export interface Plane3 {
+  readonly o: P3;
+  readonly u: P3;
+  readonly v: P3;
+}
+
+/** Hranol: profil v rovině vytažený po normále u × v od `a` do `b`. */
+export function extrude(
+  pl: Plane3,
+  profile: readonly P2[],
+  range: readonly [number, number],
+  g: Tone = 'c',
+  opt: SolidOptions = {},
+): Solid {
+  const area = edgesOf(profile).reduce((s, [p, q]) => s + p[0] * q[1] - q[0] * p[1], 0);
+  const pts = area < 0 ? [...profile].reverse() : profile;
+  const n = cross(pl.u, pl.v);
+  const [a, b] = range;
+  const at = (p: P2, c: number): P3 => add(add(add(pl.o, mul(pl.u, p[0])), mul(pl.v, p[1])), mul(n, c));
+  const sides = edgesOf(pts).flatMap(([p, q]): Face[] => {
+    const d: P2 = [q[0] - p[0], q[1] - p[1]];
+    if (Math.hypot(d[0], d[1]) < 1e-6) return [];
+    return [
+      { pts: [at(p, a), at(q, a), at(q, b), at(p, b)], n: norm(add(mul(pl.u, d[1]), mul(pl.v, -d[0]))) },
+    ];
+  });
+  const caps: Face[] = [
+    { pts: pts.map((p) => at(p, b)), n, cap: true },
+    { pts: [...pts].reverse().map((p) => at(p, a)), n: mul(n, -1), cap: true },
+  ];
+  return { faces: [...caps, ...sides], g, ...opt };
+}
+
+const O: P3 = [0, 0, 0];
+/** Profil v rovině yz vytažený po x. */
+export const alongX = (pts: readonly P2[], x0: number, x1: number, g?: Tone, o?: SolidOptions): Solid =>
+  extrude({ o: O, u: Y, v: Z }, pts, [x0, x1], g, o);
+/** Profil v rovině xz vytažený po y (normála je −y, proto obrácené meze). */
+export const alongY = (pts: readonly P2[], y0: number, y1: number, g?: Tone, o?: SolidOptions): Solid =>
+  extrude({ o: O, u: X, v: Z }, pts, [-y1, -y0], g, o);
+
+/** Kvádr rovnoběžný s osami: rozsahy x, y, z. */
+export function box(x: P2, y: P2, z: P2, g?: Tone, o?: SolidOptions): Solid {
+  const profile: P2[] = [
+    [y[0], z[0]],
+    [y[1], z[0]],
+    [y[1], z[1]],
+    [y[0], z[1]],
+  ];
+  return alongX(profile, x[0], x[1], g, o);
+}
