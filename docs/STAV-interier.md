@@ -418,3 +418,45 @@ Akceptační list: `navrh-editor-popisek.md` 8.1, P3 1–4. 1 = zlatý snímek `
 8. **Starší projekt** dostane typy oken a dveří bez převodu; vložený kus s neznámým typem má výchozí typ.
 9. **Projekt bez oken nebo dveří** ukáže v náhledu vzorový kus ve stěně.
 10. **Info box** má jen výběr typu, odkaz do editoru a čáru kusu. Vzhled panelu okna se jinak neměnil (čeká na návrh).
+
+## Editor popisek P4 – stěny a přenos (2026-12-22, náhled `nahledy/popisky-steny`)
+
+Scéna `?ukazka=popisky-steny`. Formát dat 148, bez převodu. Zlaté snímky dosavadních scén beze změny. P5 čeká.
+
+| Akceptační list (`navrh-editor-popisek.md` 8.1, P4) | Test |
+| --- | --- |
+| 1 kroužek S1 beze změny, `{Značka}` / `{Tloušťka}` = S1 / 300 | zlaté snímky, `tag/wall-label.test.ts` |
+| 2 Převzít nastavení, balíček zobrazení | `standards/label-types.test.ts`, `style/package-labels.test.ts` |
+| 2 schránka: skříň, okno, dveře, stěna | `clipboard/label-types.test.ts` |
+| 3 vypnutá větev Popisky nábytku nechá volné texty | `view/label-layer.test.ts` |
+| Editor, info box, šířky | e2e `popisky-steny.spec.ts` |
+| Příkazy a dotazy pro AI, Zpět jedním krokem | `ai/scenario-wall-tags.test.ts` |
+
+Maketa vlastní obrázek stěny nemá; vzorem jsou obrázky 1, 8 a 10.
+
+| Maketa | Program |
+| --- | --- |
+| Skupina Stěny v seznamu, obrázek S1, „výchozí · 4 popisky“ | shodné |
+| Nový typ pro Nábytek / Okno / Dveře / Stěnu | shodné |
+| Náhled na skutečném kusu, Zvětšeně / Na výkrese 1 : 50 | shodné; „S1 Zdivo 300 · 300 mm“, bez stěny vzorová |
+| „popiska stěny · výchozí“ vedle názvu | shodné |
+| Věta v náhledu | „Stojí u líce, posunout nejde“ |
+| Sekce Obsah, Tvar a velikost, Písmo, čára a výplň | shodné |
+| Sekce Odkazová čára | u stěn není (návrh 3.5: stěna nikdy) |
+| Info box: typ s obrázkem, nabídka, Upravit typ… | shodné s okny; v sekci Popis pod polohou značky |
+
+### Rozhodl Code (Editor popisek P4, k potvrzení)
+
+1. **Velikost kroužku** určuje typ (6,25 mm), už ne „Popis“ ve velikostech na papíře – stejně jako u oken (P3/3).
+   Projekt s vlastní velikostí Popisu ji nastaví v typu.
+2. **Vyšší popiska** se odsune celá před líc stěny, aby do ní řádky pod kroužkem nezasahovaly. Čáru nemá, posouvá se jen
+   příkazem jako dosud.
+3. **Klik na značku** vybere její stěnu, jako u okna.
+4. **Součinitel U** je orientační, z odporů vrstev (Rsi 0,13, Rse 0,04). Prázdný je bez λ, u víc výškových pásů a proměnné
+   tloušťky. Materiál jádra a U jsou i ve výkazu stěn, ale jen na vybrání; výchozí výkaz se nezměnil.
+5. **Vložení do jiného projektu:** s prvkem jde jen jeho vlastní typ, jinak platí výchozí typ cílového projektu. Stejný
+   typ se nezdvojí, jiný stejného názvu je „(2)“. Stěna si vezme i značku; kopie uvnitř projektu značku dál nedělá.
+6. **Převzít nastavení:** typy popisek se při stejném názvu přepíšou (návrh 3.8). Výchozí typy jsou v obecných nastaveních.
+7. **Balíček zobrazení:** *nahradit* přepíše typy i výchozí, *ponechat obě* přidá jen odlišné jako „(2)“.
+8. **Vrstva se jmenuje „Popisky nábytku“**, protože „Nábytek“ už ve stromu je. Značky a popisy stěn ve větvi Popisky jsou.
+   Popisky oken a dveří dál zapíná styl pohledu, vlastní vrstvu nemají. Starší projekt větev nedostane (bez převodu).

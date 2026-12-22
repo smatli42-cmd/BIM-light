@@ -7,9 +7,9 @@ nastroje: []
 skupiny: [Popisky]
 ---
 **Popiska prvku** je značka s údaji, které se berou živě z prvku: označení, rozměry, materiál, místnost. Mají
-ji nábytek, okna a dveře, stěny přibudou. Co v popisce stojí a jak vypadá, určuje její **typ**; jedna
-úprava typu změní všechny jeho popisky na všech výkresech. Zkus [ukázku nábytku](ukazka:popisky)
-a [ukázku oken a dveří](ukazka:popisky-okna).
+ji nábytek, okna, dveře a stěny. Co v popisce stojí a jak vypadá, určuje její **typ**; jedna
+úprava typu změní všechny jeho popisky na všech výkresech. Zkus [ukázku nábytku](ukazka:popisky),
+[ukázku oken a dveří](ukazka:popisky-okna) a [ukázku stěn](ukazka:popisky-steny).
 
 ## Editor popisek
 
@@ -19,8 +19,8 @@ a jde vrátit přes Zpět.
 - **Náhled na:** vyber kus z projektu. Popisku jde v náhledu odtáhnout, ať vidíš odkazovou čáru; výkres se tím
   nemění. *Na výkrese 1 : 50* ukáže skutečnou velikost na papíře.
 - **Pod náhledem** je napsáno, kolik popisek a ve kterých pohledech se změní; klik ukáže seznam.
-- **Obsah:** řádky ze štítků. **+ Pole** přidá údaj (jsou to pole výpisu nábytku, u oken a dveří
-  výkazu oken a dveří), mezi štítky piš pevný text,
+- **Obsah:** řádky ze štítků. **+ Pole** přidá údaj (jsou to pole výpisu nábytku, u oken, dveří a stěn
+  jejich výkazu), mezi štítky piš pevný text,
   třeba „ × “. Klik na štítek nastaví text před a za hodnotou, jednotku, desetinná místa a mezeru v tisících
   (1 970). Pořadí změníš tažením
   za tečky vlevo. Řádek stojí v kolečku, nebo pod ním.
@@ -55,6 +55,25 @@ položky *Popiska okna*, *Popiska dveří*, *Označení dveří*). Typ určuje, 
   **Upravit typ popisky…**, **Nový typ z tohoto…** a odkazová čára tohoto kusu.
 - **D01 a pod ním 800 / 1 970:** typ *Šířka / výška*, první řádek *Označení*, druhý *Průchod* „ / “ *Výška otvoru*.
 - „**teď skryté**“ u typu znamená, že jeho popisky styl pohledu právě nekreslí.
+
+## Stěny
+
+Značku stěny vložíš v info boxu stěny (*Popis › Značka typu v půdorysu*), nebo všem stěnám podlaží najednou. Výchozí typ
+*Značka typu* je kroužek S1; stojí u líce stěny a odkazovou čáru nemá.
+
+- **S1 a pod ním 300:** v editoru vyber *Značka typu*, **+ Řádek**, **+ Pole › Tloušťka**. Změní se všechny kroužky.
+- **Další pole:** název, výška, délka, plocha, materiál jádra (nejtlustší nosná vrstva) a **U**, součinitel prostupu
+  tepla. U je orientační výpočet ze skladby; je prázdné, když některému materiálu chybí λ, když má typ víc výškových
+  pásů, nebo proměnnou tloušťku.
+- **Jiný typ jen u jedné stěny:** klikni na značku (vybere se její stěna) a v info boxu na *Popiska*. Je tam i odkaz
+  **Upravit typ popisky…** a **Nový typ z tohoto…**.
+
+## Vrstvy a jiný projekt
+
+- Vrstva **Anotace › Popisky › Popisky nábytku** skryje jen popisky nábytku; volné texty zůstanou vidět.
+- **Prvek vložený z jiného projektu** (skříň, okno, dveře, stěna) si vlastní typ popisky vezme s sebou. Stejný typ se
+  nezdvojí, jiný typ stejného názvu přibude jako „(2)“. Prvek bez vlastního typu dostane výchozí typ projektu.
+- **Převzít nastavení** má část *Typy popisek*; typy jdou i v balíčku nastavení zobrazení.
 
 Popiska oken a dveří se v řezu a pohledu nekreslí. Označení a posun popisky: [Okna a dveře](napoveda:okna-dvere).
 
