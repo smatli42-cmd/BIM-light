@@ -27,9 +27,11 @@ function gableTop(direction: 'left' | 'right'): number {
 }
 
 describe('fronta-nalezu-2 / DP-12: řez rovnoběžný s hřebenem', () => {
-  it('štít má v pohledu výšku části za rovinou: k okapu nízký, k hřebeni plný', () => {
-    const tops = [gableTop('left'), gableTop('right')].sort((a, b) => a - b);
-    // Rozdíl výšek vršku v rovině řezu a pod hřebenem = 2 000 mm při sklonu 45°.
-    expect((tops[1] ?? 0) - (tops[0] ?? 0)).toBeGreaterThan(1500);
+  // Rovina řezu leží 2 000 mm před hřebenem (sklon 45°): v ní je štít o 2 000 mm nižší než pod hřebenem.
+  it('k okapu má štít v pohledu jen výšku v rovině řezu, k hřebeni ho nad řezem zakryje střecha', () => {
+    const [a, b] = [gableTop('left'), gableTop('right')];
+    expect(Math.abs(a - b)).toBeLessThan(350);
+    expect(Math.max(a, b)).toBeLessThan(3500);
+    expect(Math.min(a, b)).toBeGreaterThan(2000);
   });
 });

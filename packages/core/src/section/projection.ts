@@ -14,7 +14,7 @@ import { wallGeometry } from '../wall/geometry.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { wallLayerPrisms } from '../wall-roof/attach.ts';
-import { prismSilhouette } from '../wall-roof/section.ts';
+import { prismRise, prismSilhouette } from '../wall-roof/section.ts';
 import type { ViewMark } from '../window/view-marks.ts';
 import { fillOpeningShape } from '../window/section-proj.ts';
 import { cutsOpening } from '../window/section-cut.ts';
@@ -35,6 +35,8 @@ export interface Projected {
   readonly front?: FrontDepth;
   /** Hloubka v bodě výkresu (šikmá rovina střechy, trám – surface-depth.ts); přednost před `front`. */
   readonly at?: PointDepth;
+  /** Hloubka, ve které stěna pod střechou dosáhne výšky bodu (štít viděný z boku) – occlude.ts. */
+  readonly rise?: PointDepth;
   /**
    * Plocha, kterou prvek zakrývá vše za sebou, když není stejná jako kreslená: okno v pohledu na fasádu je
    * neprůhledné i ve skle (fronta-nalezu-2 DP-15).
@@ -119,7 +121,8 @@ export function wallProjection(
     ? clipRect(prismSilhouette(prisms, f), rect(e.u0, h.bottom - 1, e.u1, h.top + 1))
     : planePolygon(rect(e.u0, h.bottom, e.u1, h.top));
   const shapes = cropToRange(difference(body, openingRects(model, wall, f, front)), range);
-  return shapes.length ? { elementId: wall.id, depth: e.depth, shapes, front } : null;
+  const rise = prisms ? { rise: prismRise(prisms, f) } : {};
+  return shapes.length ? { elementId: wall.id, depth: e.depth, shapes, front, ...rise } : null;
 }
 
 export function slabProjection(

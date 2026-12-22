@@ -84,3 +84,35 @@ export function prismSilhouette(prisms: readonly Prism[], f: SectionFrame): Plan
   }
   return unite(rings);
 }
+
+/** Místa hranolu na svislé rovině u: hloubka za rovinou úseku a výška vršku. */
+function sideProfile(p: Prism, f: SectionFrame, u: number): { d: number; z: number }[] {
+  const d0 = f.parts.find((x) => u >= x.u0 - 1 && u <= x.u1 + 1)?.d0 ?? 0;
+  return p.polygon.flatMap((a, i) => {
+    const b = p.polygon[(i + 1) % p.polygon.length] as Vec2;
+    const [fa, fb] = [toFrame(f, a), toFrame(f, b)];
+    if (Math.min(fa.u, fb.u) > u + 0.5 || Math.max(fa.u, fb.u) < u - 0.5) return [];
+    const flat = Math.abs(fb.u - fa.u) < 1;
+    const ts = flat ? [0, 1] : [Math.max(0, Math.min(1, (u - fa.u) / (fb.u - fa.u)))];
+    return ts.map((t) => ({
+      d: fa.d + (fb.d - fa.d) * t - d0,
+      z: zAt(p.top, { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }),
+    }));
+  });
+}
+
+/** Nejmenší hloubka, ve které vršek hranolů dosáhne výšky bodu výkresu (Infinity = nikde). */
+export function prismRise(prisms: readonly Prism[], f: SectionFrame): (q: Vec2) => number {
+  const TOL = 1;
+  return ({ x: u, y: z }) => {
+    let best = Infinity;
+    for (const p of prisms) {
+      const pts = sideProfile(p, f, u).sort((a, b) => a.d - b.d);
+      const [a, b] = [pts[0], pts[pts.length - 1]];
+      if (!a || !b) continue;
+      if (a.z >= z - TOL) best = Math.min(best, a.d);
+      else if (b.z >= z - TOL) best = Math.min(best, a.d + ((b.d - a.d) * (z - a.z)) / (b.z - a.z));
+    }
+    return best;
+  };
+}

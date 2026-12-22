@@ -22,7 +22,10 @@ export interface Occluder {
 }
 
 /** Kreslený prvek: id, nejbližší hloubka a případně hloubka předního líce po šířce nebo v bodě. */
-export type Drawn = Pick<Occluder, 'elementId' | 'depth' | 'front' | 'at'>;
+export type Drawn = Pick<Occluder, 'elementId' | 'depth' | 'front' | 'at'> & {
+  /** Hloubka, ve které prvek dosáhne výšky bodu (štít pod střechou); jen vůči plochám s `at`. */
+  readonly rise?: PointDepth;
+};
 
 const depthAt = (o: Drawn, p: Vec2) => (o.at ? o.at(p) : o.front ? o.front(p.x) : o.depth);
 
@@ -31,12 +34,14 @@ const depthAt = (o: Drawn, p: Vec2) => (o.at ? o.at(p) : o.front ? o.front(p.x) 
  * (napojené stěny, čelo stěny viděné z boku v líci fasády) zakrývají vnitřní hrany jeden druhému – líc je
  * jedna plocha (Revit / Archicad spojené konstrukce, hlášení uživatele 2026-11-28). Prvek s hloubkou v bodě
  * (trám) zakryje jen plocha opravdu bližší v tom bodě (krokev pod střechou, hlášení uživatele 2026-11-30);
- * ostatní prvky zakryje i plocha, jejíž nejbližší bod je blíž (dosavadní chování stěn pod střechou).
+ * ostatní prvky zakryje i plocha, jejíž nejbližší bod je blíž (dosavadní chování stěn pod střechou). Štít,
+ * který do výšky bodu doroste až za plochou střechy, je pod ní schovaný (fronta-nalezu-2 DP-12).
  */
 function covers(o: Occluder, e: Drawn, p: Vec2): boolean {
   const dO = depthAt(o, p);
   const dE = depthAt(e, p);
   if (o.front && e.front && !o.at && !e.at) return dO <= dE + FACE_TOL;
+  if (o.at && e.rise && dO < e.rise(p) - FACE_TOL) return true;
   return dO < dE || (!e.at && o.depth < dE);
 }
 
