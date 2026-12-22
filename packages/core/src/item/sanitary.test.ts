@@ -42,7 +42,7 @@ describe(N, () => {
     const rows = computeSchedule(f.model, f.model.schedules[sch as string]!).rows.filter(
       (r) => r.kind === 'item',
     );
-    expect(rows.map((r) => r.cells['name']).sort()).toEqual(['Umyvadlo', 'Vana', 'WC'].sort());
+    expect(rows.map((r) => r.cells['name']).sort()).toEqual(['Umyvadlo', 'Vana', 'WC kombi'].sort());
     expect(rows.find((r) => r.cells['name'] === 'Umyvadlo')!.cells['size']).toBe('600 × 450 × 850');
   });
 
@@ -58,6 +58,18 @@ describe(N, () => {
     const [b] = axes(f.model, sid, ids.wb);
     expect(b?.kind === 'line' && Math.round(b.points[0]!.y)).toBe(500);
     expect(axes(f.model, sid, ids.wc)).toHaveLength(1);
+    expect(axes(f.model, sid, ids.bath)).toHaveLength(1);
+  });
+
+  it(`${N} 2: osa odpadu předmětu schovaného za zdí se v pohledu nekreslí (fasáda domu, T5)`, () => {
+    const { f, ids, sid } = scene();
+    expect(axes(f.model, sid, ids.wb)).toHaveLength(1);
+    f.run('wall.create', {
+      storeyId: f.storeyId,
+      typeId: Object.keys(f.model.wallTypes)[0],
+      path: { kind: 'line', start: vec(-300, -700), end: vec(700, -700) },
+    });
+    expect(axes(f.model, sid, ids.wb)).toHaveLength(0);
     expect(axes(f.model, sid, ids.bath)).toHaveLength(1);
   });
 

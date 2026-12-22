@@ -4,6 +4,9 @@
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import { toFrame, type SectionFrame } from '../section/frame.ts';
+import type { ProjItem } from '../section/draw-fills.ts';
+import type { CutItem } from '../section/items.ts';
+import { hideMarksBehind, markOccluders, nearestDepths } from '../section/mark-occlusion.ts';
 import type { Section } from '../section/types.ts';
 import { itemFrame, itemOutline, itemShape, itemTypeOf } from './frame.ts';
 import { typeFunction } from './functions.ts';
@@ -29,4 +32,31 @@ export function drawDrainAxes(m: Model, s: Section, f: SectionFrame): Primitive[
       { kind: 'line', points, closed: false, stroke, source: { elementId: it.id, role: 'osa odpadu' } },
     ];
   });
+}
+
+/** Osa bez přesahu – část přes samotný předmět. */
+function overItem(p: Primitive): Primitive[] {
+  const [a, b] = p.kind === 'line' ? p.points : [];
+  if (p.kind !== 'line' || !a || !b) return [];
+  const points = [
+    { x: a.x + DRAIN_AXIS_OVERHANG, y: a.y },
+    { x: b.x - DRAIN_AXIS_OVERHANG, y: b.y },
+  ];
+  return [{ ...p, points }];
+}
+
+/**
+ * Bližší prvky v pohledu (zeď fasády, skříň) osu zakryjí; řezaná zeď ne – osa do ní vede. Předmět, přes který
+ * z osy není nic vidět, ji nemá vůbec (jinak by na fasádě zbyl kousek přesahu).
+ */
+export function visibleAxes(
+  axes: readonly Primitive[],
+  cut: readonly CutItem[],
+  proj: readonly ProjItem[],
+): Primitive[] {
+  const depth = nearestDepths(proj);
+  const hide = (ps: readonly Primitive[], c: readonly CutItem[]) =>
+    hideMarksBehind(ps, markOccluders(c, proj, new Set()), depth);
+  const seen = new Set(hide(axes.flatMap(overItem), cut).map((p) => p.source.elementId));
+  return hide(axes, []).filter((p) => seen.has(p.source.elementId));
 }
