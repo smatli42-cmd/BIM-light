@@ -43,6 +43,8 @@ a kleštiny i jejich schéma) a sekce, které sbalené ukazují souhrn.
 
 Vyzkoušej na [krovu se všemi 12 prvky](ukazka:panel-tramu).
 
+Průřez, materiál a výchozí hodnoty nových trámů má **typ trámu**, viz [Typy trámů a zábradlí](napoveda:typy-tramu).
+
 ## Plné vazby – stojatá a ležatá stolice
 
 **Plná vazba** je příčná sestava, která nese středové vaznice (sloupky, pásky, kleštiny); mezi plnými vazbami
