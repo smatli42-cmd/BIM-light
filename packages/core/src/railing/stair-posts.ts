@@ -68,13 +68,14 @@ function winderPosts(
   onTread: RailingPostOnTread,
 ): TreadPost[] {
   const st = stationsOn(run, line);
-  const h = run.rise;
   const f = FRACTION[onTread];
   return treadPicks(run.treads, every).map((k) => {
     const a = st[k - 1] as number;
     const p = pointAtLength(line, a + f * ((st[k] as number) - a));
     const z = treadTop(g, run, k);
-    return g.type.structure === 'stringers' ? { p, z, side: z + f * h + SIDE_ABOVE } : { p, z };
+    return g.type.structure === 'stringers'
+      ? { p, z, side: z + f * (treadTop(g, run, k + 1) - z) + SIDE_ABOVE }
+      : { p, z };
   });
 }
 

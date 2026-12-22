@@ -5,6 +5,7 @@
 import { add, leftNormal, mul, sub, type Vec2 } from '../../geometry/index.ts';
 import type { StairLanding } from '../layout.ts';
 import { p3, prism } from '../prism.ts';
+import { nosingAt } from '../run-steps.ts';
 import type { StairSolid } from '../solids.ts';
 import { bearingLevel, clipFoot, endExtra } from './ends.ts';
 import { clipZ, extrude, stringerLats, type RunCtx, type Sec } from './frame.ts';
@@ -20,8 +21,7 @@ function underSec(c: RunCtx, p: StairStringerPart, k: number): Sec {
 }
 
 /** Horní hrana boční schodnice v místě u (nad čárou předních hran o `above`). */
-const sideTop = (c: RunCtx, p: StairStringerPart, u: number) =>
-  c.run.zStart + c.run.rise + (u * c.run.rise) / (c.run.going || 1) + p.above;
+const sideTop = (c: RunCtx, p: StairStringerPart, u: number) => nosingAt(c.g, c.run, u) + p.above;
 
 function sideSec(c: RunCtx, p: StairStringerPart, k: number): Sec {
   const D = p.depth / Math.cos(Math.atan2(c.run.rise, c.run.going || 1));

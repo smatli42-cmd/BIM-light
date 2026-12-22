@@ -9,7 +9,7 @@ import { add, leftNormal, mul, sub, type Vec2 } from '../geometry/index.ts';
 import type { StairGeometry } from './geometry.ts';
 import type { StairLanding, StairRun } from './layout.ts';
 import { p3, prism, slabParts } from './prism.ts';
-import { treadSpan, treadTop } from './run-steps.ts';
+import { nosingAt, treadSpan, treadTop } from './run-steps.ts';
 import { winderAssembled } from './solids-winders.ts';
 import type { StairSolid } from './solids.ts';
 
@@ -96,13 +96,13 @@ function carriageSection(g: StairGeometry, c: RunCtx, k: number): Sec {
 
 /** Horní hrana boční schodnice v místě u ramene (o ABOVE nad čárou předních hran). */
 export const sideStringerTop = (g: StairGeometry, run: StairRun, u: number): number =>
-  run.zStart + run.rise + (u * run.rise) / run.going + ABOVE;
+  nosingAt(g, run, u) + ABOVE;
 
 /** Průřez boční schodnice u stupně k: pás rovnoběžný s čárou předních hran, nad ní o ABOVE. */
 function sideSection(g: StairGeometry, c: RunCtx, k: number): Sec {
   const D = g.type.stringers.depth / Math.cos(Math.atan2(c.h, c.b));
   const P = (u: number) => sideStringerTop(g, c.run, u);
-  const [u0, u1] = [(k - 1) * c.b, k * c.b];
+  const [u0, u1] = treadSpan(c.run, k);
   return clampFloor(c, [
     [u0, P(u0) - D],
     [u1, P(u1) - D],

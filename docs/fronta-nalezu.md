@@ -154,7 +154,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | R1204-11 | nízký | C | Zabíhavé rameno se počítá při každém `stairGeometry` (pásmo vyrovnání zkouší rozšíření s průsečíky) bez mezipaměti – výběr a pohyb myši volají opakovaně; neměřeno (`stair/winders.ts`, `stair/geometry.ts`). *(kontrola S4a)* |
 | 24-2 | nízký | A | Klíč otvoru ve stropě obsahuje pořadí mnohoúhelníku – po spojení otvorů se klíče posunou (`stair/opening.ts`). *(podezření)* |
 | 25-2 | nízký | A | Změna podlaží zábradlí přepíše jen `storeyId`, úseky dál odkazují na schodiště a desky původního podlaží (`commands/railing/edit.ts`). *(podezření)* |
-| K1a-2 | nízký | A | Zbytek po K1c: horní hrana **boční schodnice přímého ramene** (`sideStringerTop`) počítá sklon z průměru ramene; ostatní díly (i zabíhavé zóny – nášlapy, podstupnice, sloupky, schodnice, podhled) berou výšku a polohu stupně z kostry. |
 | K1a-3 | nízký | B | Zbytek po K1c: připíchnutá hrana stupně (`steps`) se u zabíhavé zóny nepoužije (`stair/skeleton-flight.ts` › `buildFlight`); `division.walkline` a oprava délky ramene při 2h + `treadMin` > `stepMax` už hotové. *(kontrola K1a)* |
 | K1c-1 | nízký | A | Přepnutí lomu (`setTurnKind`) ruší připíchnutí: `toWinders` zahodí `level` podesty a `risers` obou ramen, `toLanding` dá oběma ramenům `risers: null` – tiše, bez hlášky a bez testu (`stair/footprint-turn.ts`). *(kontrola K1c)* |
 | K1c-2 | nízký | A | `stairTurns` bere zónu jen s výškou (`isRiserOnly`) jako rameno – směr z jejích dvou bodů nemá s ramenem nic společného; chybí test lomu u takové zóny (`stair/footprint-turn.ts`). *(kontrola K1c)* |
@@ -168,7 +167,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | K5b-3 | nízký | D | Výběr v řezu: přesný zásah má nově přednost před tolerancí (Rozhodl Code 154) – chybí samostatný test „blízký přední prvek × přesný zadní“; dnes hlídá jen test přes řezy domu (`section/pick.ts`). *(kontrola K5b)* |
 | K5b-4 | nízký | D | E12: v podlaží nad se výška roviny řezu bere z pohledu podlaží nad (přenesená na podlaží nástupu), ne z pohledu podlaží nástupu – při různých výškách řezu pohledů je zlom jinde (`stair/draw-view.ts`). *(kontrola K5b)* |
 | PS1209-2 | nízký | C | 3D hrany schodiště a zábradlí se počítají při každém sestavení scény bez mezipaměti a úhel hladkého lomu 20° je pevný (`stair/solid-edges.ts`, `view3d/stair-solids.ts`); výkonový test hlídá jen vřetenové schodiště. *(kontrola opravy 3D)* |
-| R1222-1 | nízký | D | Řez a pohled kreslí v pohledu na podhled monolitu hrany dělení na plošky (oblouk po 3°, trojúhelníky kosých stupňů) – 3D je skrývá (lom pod 20°, `stair/solid-edges.ts`), řez ne (`stair/section.ts`). *(oprava K2-1)* |
+| R1222-9 | nízký | D | Řez a pohled kreslí v pohledu na podhled monolitu hrany dělení na plošky (oblouk po 3°, trojúhelníky kosých stupňů) – 3D je skrývá (lom pod 20°, `stair/solid-edges.ts`), řez ne (`stair/section.ts`). *(oprava K2-1)* |
 
 ## Místnosti a povrchy
 
