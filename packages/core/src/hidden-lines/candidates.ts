@@ -7,6 +7,8 @@ import type { LineBody, LineScene, Projector, Rect2 } from './types.ts';
 
 export interface Candidate extends Seg {
   readonly body: number;
+  /** Druhé těleso průniku. */
+  readonly other?: number;
   /** Vyznačená hrana tělesa (ne obrys ani průnik). */
   readonly own: boolean;
   /** Zaoblená hrana, kterou má kreslit obrys zaoblení; sama se nakreslí, jen kde obrys chybí. */

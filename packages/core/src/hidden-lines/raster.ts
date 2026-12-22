@@ -1,11 +1,18 @@
 // Obraz „kdo je kde vidět“ pro barevné plochy: jemná mřížka bodů, v každém nejbližší povrch. Z ní regions.ts obtáhne
 // plochy jedné barvy; přesný tvar jim dají čáry kresby.
+import { ownerOf } from './owner.ts';
 import type { Soup } from './soup.ts';
 import type { LineScene, Rect2 } from './types.ts';
 
 /** Velikost bodu (mm papíru) a nejvíc bodů na delší straně. */
 const DOT = 0.1;
 const MOST = 3000;
+
+export interface RasterKey {
+  readonly key: string;
+  readonly body: number;
+  readonly cut: boolean;
+}
 
 export interface Raster {
   readonly x0: number;
@@ -15,8 +22,8 @@ export interface Raster {
   readonly ny: number;
   /** Číslo barvy v každém bodě; 0 = nic. */
   readonly label: Int32Array;
-  /** Barva a těleso ke každému číslu. */
-  readonly keys: readonly { readonly key: string; readonly body: number }[];
+  /** Barva, těleso a řezná / pohledová plocha ke každému číslu; různí vlastníci mají různá čísla. */
+  readonly keys: readonly RasterKey[];
 }
 
 /** Zapíše do `top` nejbližší trojúhelníky; `closer` = smí bod přepsat? */
@@ -96,9 +103,15 @@ export function rasterize(s: Soup, scene: LineScene, box: Rect2): Raster {
   const ny = Math.ceil((box.y1 - box.y0) / dot) + 2;
   const r = { x0, y0, dot, nx, ny };
   const { solid, glass } = nearest(s, r, (d) => scene.projector.slack(0.5, d), scene.bodies.length);
-  const keys: { key: string; body: number }[] = [{ key: '', body: -1 }];
+  const keys: RasterKey[] = [{ key: '', body: -1, cut: false }];
   const numbers = new Map<string, number>();
   const known = new Map<number, number>();
+  const numberOf = (key: string, body: number, cut: boolean): number => {
+    const name = `${key}|${+cut}|${ownerOf(scene, body)}`;
+    const n = numbers.get(name) ?? keys.push({ key, body, cut }) - 1;
+    numbers.set(name, n);
+    return n;
+  };
   const labelOf = (t: number, g: number): number => {
     const part = (k: number) => (k < 0 ? -1 : (s.body[k] as number) * 2 + (s.cut[k] as number));
     const id = (part(t) + 1) * (2 * scene.bodies.length + 1) + part(g) + 1;
@@ -106,11 +119,9 @@ export function rasterize(s: Soup, scene: LineScene, box: Rect2): Raster {
     if (old !== undefined) return old;
     const under = t < 0 ? null : scene.fillOf(s.body[t] as number, s.cut[t] === 1);
     const key = g < 0 ? under : (scene.through?.(s.body[g] as number, under) ?? under);
-    let n = key === null ? 0 : numbers.get(key);
-    if (n === undefined) {
-      n = keys.push({ key: key as string, body: s.body[t < 0 ? g : t] as number }) - 1;
-      numbers.set(key as string, n);
-    }
+    // Co je vidět zabarvené sklem, patří sklu (je blíž kameře).
+    const top = t < 0 || (g >= 0 && key !== under) ? g : t;
+    const n = key === null ? 0 : numberOf(key, s.body[top] as number, s.cut[top] === 1);
     known.set(id, n);
     return n;
   };

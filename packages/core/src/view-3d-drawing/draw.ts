@@ -47,6 +47,7 @@ function solidBody(m: Model, s: Solid): LineBody {
     mesh: meshOf(s),
     edges: (curated && s.edges) || [],
     group: `${s.materialId ?? ''}|${s.color}`,
+    owner: s.elementId,
     keepEdges: curated,
     clear: s.opacity < 1,
     ...(s.rounded && { rounded: s.rounded }),
@@ -60,7 +61,13 @@ function beamsFirst(m: Model, solids: readonly Solid[]): readonly Solid[] {
   return [...solids.filter(beam), ...solids.filter((s) => !beam(s))];
 }
 
-const sheetBody = (s: Sheet): LineBody => ({ mesh: s.positions, edges: [], group: s.color, sheet: true });
+const sheetBody = (s: Sheet): LineBody => ({
+  mesh: s.positions,
+  edges: [],
+  group: s.color,
+  owner: s.roomId,
+  sheet: true,
+});
 
 /** Barvy ploch: řez vždy, pohledové plochy jen v režimu Materiály. */
 function fills(m: Model, v: View3d, solids: readonly Solid[], sheets: readonly Sheet[], look: Look) {
@@ -84,15 +91,18 @@ const ROLE = { layer: 'vrstva', inner: 'hrana', outline: 'obrys', cut: 'obrys ř
 function primitives(
   regions: readonly VisibleRegion[],
   chains: readonly Chain[],
-  idOf: (body: number) => Id,
-  look: Look,
+  { idOf, look, surfaces }: { idOf: (body: number) => Id; look: Look; surfaces: number },
 ): Primitive[] {
   const areas = regions.map((r): Primitive => ({
     kind: 'fill',
     polygon: r.points,
     color: r.key,
     transparency: 0,
-    source: { elementId: idOf(r.body), role: 'plocha' },
+    // Povrch místnosti nebo přetření leží v seznamu těles až za tělesy.
+    source: {
+      elementId: idOf(r.body),
+      role: r.cut ? 'výplň řezu' : r.body < surfaces ? 'pohledová plocha' : 'povrch',
+    },
   }));
   const lines = ORDER.flatMap((cls) =>
     chains
@@ -134,5 +144,9 @@ export function drawView3d(m: Model, v: View3d): Drawing {
   const filled = sheets.length > 0 || v.renderMode === 'materials' || scene.planes.length > 0;
   const box = projector.frame ?? soupBox(field.soup);
   const regions = filled ? visibleRegions(field, scene, box, chains) : [];
-  return { scale, primitives: primitives(regions, chains, idOf, look), skipped: [] };
+  return {
+    scale,
+    primitives: primitives(regions, chains, { idOf, look, surfaces: solids.length }),
+    skipped: [],
+  };
 }

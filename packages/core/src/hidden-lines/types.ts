@@ -16,6 +16,8 @@ export interface LineBody {
   readonly buried?: readonly number[];
   /** Stejná skupina = jeden kus: spára mezi plochami v jedné rovině se nekreslí. */
   readonly group: string;
+  /** Čí těleso je (prvek modelu): čáry ani plochy různých vlastníků se nespojují; bez něj patří všechno jednomu. */
+  readonly owner?: string;
   /** Hrany jsou vybrané (dílce skříně, oblý předmět): kreslí se i v rovině stejné skupiny. */
   readonly keepEdges?: boolean;
   /** Průhledné těleso (sklo): nic nezakrývá, v ploše jen zabarví, co je za ním. */
@@ -60,6 +62,8 @@ export type LineClass = 'inner' | 'outline' | 'cut' | 'layer';
 
 export interface VisibleLine {
   readonly body: number;
+  /** Nárok tělesa na čáru, kterou má i jiný prvek (owner.ts); větší vyhraje. */
+  readonly lead: number;
   readonly cls: LineClass;
   readonly ax: number;
   readonly ay: number;
@@ -67,10 +71,11 @@ export interface VisibleLine {
   readonly by: number;
 }
 
-/** Viditelná plocha jedné barvy (`key` = klíč z `fillOf`); díry jsou s obrysem spojené řezem nulové šířky. */
+/** Viditelná plocha jednoho vlastníka a jedné barvy (`key` = klíč z `fillOf`, `cut` = řezná); díry jsou s obrysem spojené řezem nulové šířky. */
 export interface VisibleRegion {
   readonly key: string;
   readonly body: number;
+  readonly cut: boolean;
   readonly points: readonly { readonly x: number; readonly y: number }[];
 }
 

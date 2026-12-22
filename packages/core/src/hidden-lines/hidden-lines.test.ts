@@ -254,3 +254,66 @@ describe('3D pohled na výkrese 5: barevné plochy', () => {
     expect(regions.map((r) => r.key)).toContain('malba');
   });
 });
+
+describe('doplněk PDF vrstvy: každá čára a plocha patří jednomu prvku', () => {
+  const ids = (list: readonly LineBody[], chains: readonly { body: number }[]) =>
+    new Set(chains.map((c) => list[c.body]?.owner));
+
+  it('hrana, kterou mají dva prvky, patří tomu, jehož plocha je blíž kameře – v obou pořadích těles', () => {
+    const step = box([0, 0, 0], [1000, 1000, 300], { owner: 'stupeň' });
+    const wall = box([0, 1000, 300], [1000, 2000, 1300], { owner: 'stěna', group: 'omítka' });
+    for (const list of [
+      [step, wall],
+      [wall, step],
+    ]) {
+      const { chains } = drawn(list);
+      const at = new Float64Array(3);
+      sceneOf(list).projector.put(500, 1000, 300, at, 0);
+      const through = chains.filter((c) =>
+        c.points.some((q, i) => {
+          const p = c.points[i - 1] ?? (c.closed ? c.points[c.points.length - 1] : undefined);
+          if (!p) return false;
+          const l = Math.hypot(q.x - p.x, q.y - p.y);
+          const [x, y] = [(at[0] as number) - p.x, (at[1] as number) - p.y];
+          const t = (x * (q.x - p.x) + y * (q.y - p.y)) / l;
+          return Math.abs((x * (q.y - p.y) - y * (q.x - p.x)) / l) < 1 && t > 0 && t < l;
+        }),
+      );
+      expect(through).toHaveLength(1);
+      expect([...ids(list, through)]).toEqual(['stupeň']);
+    }
+  });
+
+  it('obrys dvou prvků se rozdělí, roh na jejich styku zůstane ostrý a nic nechybí', () => {
+    const a = box([0, 0, 0], [1000, 300, 1000], { owner: 'a' });
+    const b = box([1000, 0, 0], [2000, 300, 600], { owner: 'b' });
+    const free = drawn([a, b].map(({ owner: _, ...rest }) => rest));
+    const both = drawn([a, b]);
+    expect([...ids([a, b], both.chains)].sort()).toEqual(['a', 'b']);
+    // Každé rozdělení přesáhne nejvýš o půl milimetru papíru (50 mm modelu).
+    for (const k of ['outline', 'inner'] as const) {
+      expect(both[k]).toBeGreaterThanOrEqual(free[k] - 1);
+      expect(both[k]).toBeLessThan(free[k] + 6 * 50);
+    }
+  });
+
+  it('dvě stejně barevné plochy vedle sebe jsou dva mnohoúhelníky a pod spárou je proužek téže barvy', () => {
+    const list = [
+      box([0, 0, 0], [1000, 300, 1000], { owner: 'a' }),
+      box([1000, 0, 0], [2000, 300, 1000], { owner: 'b' }),
+    ];
+    const scene: LineScene = { ...sceneOf(list, { from: 'front' }), fillOf: () => 'žlutá' };
+    const field = lineField(scene);
+    const chains = lineChains(scene, () => '', field);
+    const regions = visibleRegions(field, scene, soupBox(field.soup), chains);
+    const area = (p: readonly { x: number; y: number }[]) =>
+      Math.abs(
+        p.reduce((s, q, i) => s + q.x * p[(i + 1) % p.length]!.y - p[(i + 1) % p.length]!.x * q.y, 0) / 2,
+      );
+    expect(regions).toHaveLength(3);
+    const [seam, ...faces] = regions;
+    expect(area(seam!.points)).toBeLessThan(1000 * 15);
+    expect(faces.map((f) => list[f.body]?.owner).sort()).toEqual(['a', 'b']);
+    for (const f of faces) expect(Math.abs(area(f.points) - 1e6)).toBeLessThan(2e4);
+  });
+});

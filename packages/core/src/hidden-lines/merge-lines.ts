@@ -1,4 +1,5 @@
-// Sloučení čar: kde by na téže přímce ležely dvě přes sebe (hrany dvou dílů vedle sebe), zůstane jedna – silnější.
+// Sloučení čar: kde by na téže přímce ležely dvě přes sebe (hrany dvou dílů vedle sebe), zůstane jedna – silnější, a ze stejně
+// silných ta, jejíž prvek má na čáru větší nárok (owner.ts).
 import type { LineClass, VisibleLine } from './types.ts';
 
 /** Vzdálenost, ve které dvě čáry splývají (mm papíru). */
@@ -88,7 +89,7 @@ export function mergeCollinear(lines: readonly VisibleLine[], unit: number): Vis
   const out: VisibleLine[] = [];
   const rows = lines.map(rowOf);
   const rank = (r: Row) => ORDER.indexOf(r.v.cls);
-  rows.sort((a, b) => rank(a) - rank(b) || b.to - b.from - (a.to - a.from));
+  rows.sort((a, b) => rank(a) - rank(b) || b.v.lead - a.v.lead || b.to - b.from - (a.to - a.from));
   for (const r of rows) {
     const taken = near(r);
     for (const [a, b] of minus(r, taken, tol)) {
