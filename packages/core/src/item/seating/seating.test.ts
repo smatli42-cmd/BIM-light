@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { fixture, type Fixture } from '../../testing/fixture.ts';
 import { worktopGeometry } from '../../worktop/geometry.ts';
+import { itemShape } from '../frame.ts';
 import { faceOf } from '../mount-types.ts';
 import { itemPlanShapes } from '../symbol.ts';
 import { TEMPLATES, fullParams } from '../templates/index.ts';
@@ -111,6 +112,33 @@ describe(`${N}: umyvadlová mísa`, () => {
     expect(itemIn(f, c).typeId).toBe(tb!.id);
   });
 
+  it(`${N} 6b: první vložení šablony s osazením založí jediný typ, žádný bez kusů`, () => {
+    const f = fixture();
+    cabinet(f);
+    place(f, 'washbasinTop', { seating: { kind: 'under' } });
+    const types = Object.values(f.model.itemTypes);
+    expect(types.map((t) => [t.name, t.mark, t.seating?.kind])).toEqual([
+      ['Umyvadlová mísa – pod desku', 'UD1', 'under'],
+    ]);
+  });
+
+  it(`${N} 6c: typ jiného výrobku se stejnými mírami se za osazenou kopii nevydá`, () => {
+    const f = fixture();
+    cabinet(f);
+    cabinet(f, 1000);
+    const a = place(f, 'hob');
+    const typeId = itemIn(f, a).typeId;
+    const [other] = f.run('itemType.duplicate', { typeId });
+    f.run('itemType.update', { typeId: other, seating: { kind: 'recessed', above: 0 } });
+    f.run('appliance.setType', { typeId: other, code: 'VD-002' });
+    const [b] = f.run('item.place', {
+      ...{ typeId, storeyId: f.storeyId, point: { x: 1450, y: 550 } },
+      seating: { kind: 'recessed', above: 0 },
+    });
+    expect(itemIn(f, b!).typeId).not.toBe(other);
+    expect(itemIn(f, b!).typeId).not.toBe(typeId);
+  });
+
   it(`${N} 7: nesmyslné zadání je chyba s vysvětlením`, () => {
     const f = fixture();
     cabinet(f);
@@ -196,6 +224,13 @@ describe(`${N}: dřez a varná deska`, () => {
 describe(`${N}: půdorys pod deskou`, () => {
   const roles = (f: Fixture, id: string, d: 'coarse' | 'medium' | 'fine') =>
     itemPlanShapes(f.model, itemIn(f, id), d).map((s) => (s.kind === 'fill' ? 'fill' : s.role));
+
+  it(`${N} 13b: opakované čtení tvaru zapuštěného dřezu vrátí týž výsledek (výpočet otvoru jednou)`, () => {
+    const f = fixture();
+    cabinet(f, 0, { top: 'rails' });
+    const id = place(f, 'sink', { seating: { kind: 'recessed', above: 0 }, point: { x: 450, y: 540 } });
+    expect(itemShape(f.model, itemIn(f, id))).toBe(itemShape(f.model, itemIn(f, id)));
+  });
 
   it(`${N} 14: hrubá jen otvor, střední co je vidět otvorem, jemná okraj pod deskou čárkovaně`, () => {
     const f = fixture();

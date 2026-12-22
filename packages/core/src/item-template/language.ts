@@ -127,7 +127,7 @@ function definitionPart() {
     seating:
       '{ kinds, above, maxAbove, rim } – osazení do desky nábytku (jen s mounts faceTop; předmět s dílem „výřez“ ' +
       'v desce ho má mít). kinds = povolené volby, první výchozí: top = stojí na desce, vyřízne se jen díl výřez; ' +
-      'recessed = zapuštěné, above = kolik mm okraje zůstane nad deskou (vzorec, výchozí 0), maxAbove = nejvíc; ' +
+      'recessed = zapuštěné, above = kolik mm okraje zůstane nad deskou (vzorec; bez něj podle dílu „výřez“, jinak 0), maxAbove = nejvíc; ' +
       'under = okraj pod deskou, otvor podle vnitřku mísy. Otvor se u recessed a under počítá z tvaru dílů. rim = ' +
       'výška okraje, když nad ním ještě něco je (baterie). Příklad: { kinds: ["top", "recessed", "under"], above: 20 }',
     params:

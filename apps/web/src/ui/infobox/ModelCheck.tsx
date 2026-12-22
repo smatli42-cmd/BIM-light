@@ -80,7 +80,7 @@ export function ModelCheckSection({ s }: { s: Session }) {
   const pick = (ids: readonly Id[]) => {
     selectIds(
       s,
-      ids.filter((id) => s.model.elements[id]),
+      ids.filter((id) => s.model.elements[id] ?? s.model.items[id] ?? s.model.cabinets[id]),
     );
     s.changed();
   };

@@ -53,7 +53,7 @@ function typeFor(model: Model, p: PlaceParams, ctx: CommandContext) {
       'invalid-params',
       'Úchytka se nevkládá samostatně – nastav ji čelům skříně (cabinet.setSpace › handle)',
     );
-  return typeSeated(got.model, got.type, p.seating, ctx.newId);
+  return typeSeated(got.model, got.type, p.seating, ctx.newId, !model.itemTypes[got.type.id]);
 }
 
 function anyTypeFor(model: Model, p: PlaceParams, ctx: CommandContext) {

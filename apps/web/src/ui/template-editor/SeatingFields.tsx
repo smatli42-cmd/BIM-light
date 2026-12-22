@@ -1,8 +1,11 @@
 // Osazení do desky v sekci Předmět editoru šablon (základ 19): které volby předmět dovolí, která je výchozí a kolik mm
 // zůstane nad deskou u zapuštěného (vzorec). Zápis itemTemplate.setInfo › seating a setFormula seating.above.
 import {
+  defaultAbove,
+  fullParams,
   SEATING_KINDS,
   SEATING_NAMES,
+  templateFor,
   type CustomTemplate,
   type SeatingKind,
   type TemplateSeating,
@@ -15,7 +18,10 @@ export function SeatingFields({ s, t }: { s: Session; t: CustomTemplate }) {
   if (!t.mounts?.includes('faceTop')) return null;
   const kinds = t.seating?.kinds ?? [];
   const set = (next: readonly SeatingKind[]) => {
-    const above = next.includes('recessed') ? { above: t.seating?.above ?? 0 } : {};
+    // Předmět nakreslený s výřezem si při zaškrtnutí Zapuštěné nechá výšku, jakou má v kresbě.
+    const tpl = templateFor(s.model, { custom: t.id });
+    const drawn = defaultAbove({ ...tpl, seating: { kinds: next } }, fullParams(tpl, {}));
+    const above = next.includes('recessed') ? { above: t.seating?.above ?? drawn } : {};
     const seating: TemplateSeating | null = next.length ? { ...t.seating, kinds: next, ...above } : null;
     s.run('itemTemplate.setInfo', { id: t.id, seating });
     s.changed();

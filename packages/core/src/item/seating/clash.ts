@@ -2,7 +2,7 @@
 // a kování skříní téhož podlaží – zásuvka, police, strop, bok. Jen čte model a upozorňuje, nikdy nebrání (jako
 // kolize nábytku v cabinet/clash.ts). Dílec, na kterém kus leží, kolize není – má v sobě otvor.
 import { intersectPolys, polygonsArea, type PlanePolygon } from '../../covering/polygon.ts';
-import { cabinetSolids } from '../../cabinet/solids.ts';
+import { cabinetSolids, type CabinetSolid } from '../../cabinet/solids.ts';
 import type { Cabinet } from '../../cabinet/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
@@ -103,6 +103,15 @@ function withDrawerVolumes(c: Cabinet, solids: readonly SolidPlan[]): SolidPlan[
   return [...rest, ...drawers.values()];
 }
 
+/** Obálky skříně podle jejích těles (drží je mezipaměť modelu) – info box se překresluje s každým pohybem myši. */
+const planCache = new WeakMap<readonly CabinetSolid[], SolidPlan[]>();
+
+function plansOf(c: Cabinet, solids: readonly CabinetSolid[]): SolidPlan[] {
+  const now = planCache.get(solids) ?? withDrawerVolumes(c, solids.map(solidPlan));
+  planCache.set(solids, now);
+  return now;
+}
+
 const FITTINGS: readonly (readonly [string, string])[] = [
   ['handle:', 'úchytka'],
   ['rail:', 'šatní tyč'],
@@ -174,7 +183,7 @@ export function seatingClashes(
   const solidsOf = (c: Cabinet) => {
     const old = plans.get(c.id);
     if (old) return old;
-    const now = withDrawerVolumes(c, cabinetSolids(m, c).map(solidPlan));
+    const now = plansOf(c, cabinetSolids(m, c));
     plans.set(c.id, now);
     return now;
   };

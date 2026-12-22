@@ -349,3 +349,7 @@ Návrh a soupis: `navrh-jednotny-predmet.md` kap. 11. Testy `item/seating/seatin
 7. **Elektro** v nábytku se nemění, nehlídá a volbu neukazuje; vlastní elektro šablony se neupozorňují.
 8. Osazení, které šablona po úpravě přestane dovolovat, se u typu vrátí na výchozí a program to ohlásí.
 9. Umyvadla, dřez i varná deska bez volby zůstala, jak byla; výkaz a IFC se nemění.
+10. Výchozí osazení nechá předmět přesně, jak je nakreslený v šabloně (i s dílem pod deskou, např. sifonem).
+11. První vložení s jiným než výchozím osazením založí jediný typ; další typ vznikne, až když v projektu už jiný je.
+    Kopie se od původního typu liší jen osazením, typ jiného výrobku se stejnými mírami se nepoužije.
+12. `SCHEMA_VERSION` se podle zadání nezvyšuje (145 na základně `nahledy/tvary3d` ještě není v `main`).

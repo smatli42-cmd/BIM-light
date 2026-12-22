@@ -3,18 +3,20 @@
 // šablona nakreslená (dřez s lemem, umyvadlo na desce), vrátí tvar beze změny.
 import type { ItemTemplate } from '../templates/spec.ts';
 import type { ItemCut, ItemParams, ItemShape, ItemType } from '../types.ts';
+import { drawnFace, topOf } from './drawn.ts';
+import { solidKernelVersion } from '../../mesh/index.ts';
 import { bodyRange } from './layers.ts';
 import { recessedCuts, underCuts } from './opening.ts';
 import { seatingOf } from './resolve.ts';
 import type { ResolvedSeating } from './types.ts';
 
 const EPS = 0.01;
-const cache = new WeakMap<ItemShape, Map<string, ItemShape>>();
-
-const topOf = (c: ItemCut) => c.z + c.dz;
-
-/** Líc desky, na který je šablona nakreslená (horní podstava dílu výřez, jinak počátek kusu). */
-const drawnFace = (s: ItemShape) => Math.max(0, ...(s.cuts ?? []).map(topOf));
+interface Known {
+  readonly t: ItemTemplate;
+  readonly shape: ItemShape;
+}
+/** Tvary podle měr kusu (model je neměnný): výpočet otvoru se při kreslení neopakuje. */
+const cache = new WeakMap<ItemParams, Map<string, Known>>();
 
 /** Výška líce desky v soustavě kusu (u kusu pod deskou spodního líce). */
 export const faceHeight = (s: ItemShape): number => s.seat?.face ?? drawnFace(s);
@@ -24,10 +26,12 @@ function withCuts(s: ItemShape, cuts: readonly ItemCut[], seat: ItemShape['seat'
   return { ...rest, ...(cuts.length && { cuts }), ...(seat && { seat }) };
 }
 
-function computed(s: ItemShape, seat: ResolvedSeating, rim: number | undefined): ItemShape {
+function computed(s: ItemShape, seat: ResolvedSeating, rim: number | undefined, top: boolean): ItemShape {
   const body = bodyRange(s.boxes);
   const edge = rim ?? body.hi;
   if (seat.kind === 'under') return withCuts(s, underCuts(s.boxes, edge), { kind: 'under', face: edge });
+  // Šablona nakreslená na desku stojí na svém líci, i když pod ním má díl (sifon, vývod).
+  if (seat.kind === 'top' && top) return s;
   const face = seat.kind === 'top' ? body.lo : edge - (seat.above ?? 0);
   if (Math.abs(face - drawnFace(s)) < EPS) return s;
   // Na desku: jen otvory, které šablona dělá pod kusem (odpad); zapuštěné: obrys těla.
@@ -40,16 +44,16 @@ function computed(s: ItemShape, seat: ResolvedSeating, rim: number | undefined):
 
 /** Tvar kusu na ploše hostitele podle osazení typu (jen horní líc; jinak platí tvar šablony). */
 export function seatedShape(t: ItemTemplate, type: Pick<ItemType, 'seating'>, p: ItemParams): ItemShape {
+  if (!t.seating) return t.build(p);
+  // Jádro těles se načítá na pozadí; po něm se tvary s odečtením přepočítají.
+  const key = `${solidKernelVersion()}|${t.id}|${type.seating?.kind ?? ''}|${type.seating?.above ?? ''}`;
+  const known = cache.get(p) ?? new Map<string, Known>();
+  cache.set(p, known);
+  const old = known.get(key);
+  if (old?.t === t) return old.shape;
   const seat = seatingOf(t, type, p);
   const base = (seat && t.buildSeated?.(p, seat.kind)) ?? t.build(p);
-  if (!seat) return base;
-  const rim = t.seating?.rim?.(p);
-  const key = `${seat.kind}|${seat.above ?? ''}|${rim ?? ''}`;
-  const known = cache.get(base) ?? new Map<string, ItemShape>();
-  cache.set(base, known);
-  const old = known.get(key);
-  if (old) return old;
-  const out = computed(base, seat, rim);
-  known.set(key, out);
-  return out;
+  const shape = seat ? computed(base, seat, t.seating.rim?.(p), t.seating.kinds[0] === 'top') : base;
+  known.set(key, { t, shape });
+  return shape;
 }

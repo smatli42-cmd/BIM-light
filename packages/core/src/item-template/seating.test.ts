@@ -3,7 +3,11 @@
 import { describe, expect, it } from 'vitest';
 import { ROUND_BASIN } from '../samples/item-template-round.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
-import type { CustomTemplateDef } from './custom-types.ts';
+import { fullParams } from '../item/templates/index.ts';
+import { faceHeight, seatedShape } from '../item/seating/shape.ts';
+import type { SeatingKind } from '../item/seating/types.ts';
+import { customItemTemplate } from './adapter.ts';
+import { CUT_ROLE, type CustomTemplate, type CustomTemplateDef } from './custom-types.ts';
 import { renameKey, useText } from './edit/map-formulas.ts';
 import { evaluateTemplate } from './evaluate-template.ts';
 import { flexTemplate } from './flex.ts';
@@ -52,6 +56,27 @@ describe(N, () => {
     expect(f.editor.execute('itemType.update', { typeId: item().typeId, seating: { kind: 'top' } }).ok).toBe(
       false,
     );
+  });
+
+  it(`${N}: výchozí osazení nechá předmět, jak je nakreslený – sifon pod deskou, zapuštěný bez above`, () => {
+    const trap: CustomTemplateDef['parts'][number] = {
+      ...{ id: 'sifon', name: 'Sifon', role: 'body', shape: { kind: 'cylinder', axis: 'z' } },
+      ...{ x: 190, y: 190, z: -200, dx: 40, dy: 40, dz: 200 },
+    };
+    const drain: CustomTemplateDef['parts'][number] = {
+      ...{ id: 'odpad', name: 'Odpad', role: CUT_ROLE, shape: { kind: 'cylinder', axis: 'z' } },
+      ...{ x: 185, y: 185, z: -20, dx: 50, dy: 50, dz: 20 },
+    };
+    const base = { ...DEF, parts: [...DEF.parts.filter((p) => p.role !== CUT_ROLE), trap, drain] };
+    const seatOf = (kinds: readonly SeatingKind[], z = 0) => {
+      const parts = base.parts.map((p) => (p.id === 'odpad' ? { ...p, z: z - 20 } : p));
+      const t = customItemTemplate({ ...base, parts, seating: { kinds }, id: 'x' } as CustomTemplate);
+      const p = fullParams(t, {});
+      return { drawn: t.build(p), seated: seatedShape(t, {}, p) };
+    };
+    const top = seatOf(['top', 'under']);
+    expect(top.seated).toEqual(top.drawn);
+    expect(faceHeight(seatOf(['recessed', 'top'], 90).seated)).toBeCloseTo(90, 3);
   });
 
   it(`${N}: evaluate vrací výšky, chyby mají cestu`, () => {

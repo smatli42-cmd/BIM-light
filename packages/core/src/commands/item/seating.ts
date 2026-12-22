@@ -13,7 +13,7 @@ import {
   type Seating,
   type SeatingKind,
 } from '../../item/seating/index.ts';
-import { sourceKey, typeTemplate } from '../../item/template-for.ts';
+import { typeTemplate } from '../../item/template-for.ts';
 import type { ItemTemplate } from '../../item/templates/index.ts';
 import type { ItemParams, ItemType } from '../../item/types.ts';
 import type { Model } from '../../model/types.ts';
@@ -74,32 +74,34 @@ export function withSeating(m: Model, t: ItemType, s: Seating | null | undefined
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-/** Typ s osazením `s` ke vložení: tento, jiný typ téže šablony a měr, nebo nová kopie s dalším označením. */
+/** Údaje typu bez označení, názvu a osazení: dva typy, které se liší jen osazením, je mají stejné. */
+function apart(t: ItemType): string {
+  const skip = ['id', 'mark', 'name', 'seating'];
+  const rows = Object.entries(t).filter(([k, v]) => !skip.includes(k) && v !== undefined);
+  return JSON.stringify(rows.sort(([a], [b]) => (a < b ? -1 : 1)));
+}
+
+/**
+ * Typ s osazením `s` ke vložení: tento, jiný typ lišící se jen osazením, nebo nová kopie s dalším označením. Typ,
+ * který teprve teď vzniká ze šablony (`fresh`), dostane osazení rovnou – jinak by po něm zbyl typ bez kusů.
+ */
 export function typeSeated(
   m: Model,
   t: ItemType,
   s: Seating | undefined,
   newId: () => Id,
+  fresh = false,
 ): { model: Model; type: ItemType } {
   if (!s) return { model: m, type: t };
   const tpl = typeTemplate(m, t);
   const want = resolveSeating(tpl, checkedSeating(tpl, s, t.params), t.params);
   const fits = (x: ItemType) => same(seatingOf(tpl, x, x.params), want);
   if (fits(t)) return { model: m, type: t };
-  const twin = Object.values(m.itemTypes).find(
-    (x) =>
-      sourceKey(x.source) === sourceKey(t.source) &&
-      same(x.params, t.params) &&
-      same(x.materials, t.materials) &&
-      fits(x),
-  );
+  const seated = { ...withSeating(m, t, s), name: seatedName(t.name, s.kind) };
+  if (fresh) return { model: putItemType(m, seated), type: seated };
+  const twin = Object.values(m.itemTypes).find((x) => apart(x) === apart(t) && fits(x));
   if (twin) return { model: m, type: twin };
-  const type: ItemType = {
-    ...withSeating(m, t, s),
-    id: newId(),
-    name: seatedName(t.name, s.kind),
-    mark: nextMark(m, tpl),
-  };
+  const type: ItemType = { ...seated, id: newId(), mark: nextMark(m, tpl) };
   return { model: putItemType(m, type), type };
 }
 

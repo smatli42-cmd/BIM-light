@@ -2,6 +2,8 @@
 // nedovoluje nebo která přesáhne míry kusu, se srovná na povolenou – kus se nikdy nepoloží mimo desku potichu.
 import type { ItemTemplate } from '../templates/spec.ts';
 import type { ItemParams, ItemType } from '../types.ts';
+import { drawnFace } from './drawn.ts';
+import { bodyRange } from './layers.ts';
 import type { ResolvedSeating, Seating, SeatingSpec } from './types.ts';
 
 /** Nejmenší část zapuštěného kusu pod lícem (mm). */
@@ -16,8 +18,14 @@ export function maxAbove(t: ItemTemplate, p: ItemParams): number {
   return Math.max(0, Math.round(rim - MIN_SUNK));
 }
 
-export const defaultAbove = (t: ItemTemplate, p: ItemParams): number =>
-  Math.max(0, t.seating?.above?.(p) ?? 0);
+/** Výchozí výška okraje nad deskou: ze šablony; šablona nakreslená zapuštěná ji má v kresbě, jinak do roviny. */
+export function defaultAbove(t: ItemTemplate, p: ItemParams): number {
+  const own = t.seating?.above?.(p);
+  if (own !== undefined || t.seating?.kinds[0] !== 'recessed') return Math.max(0, own ?? 0);
+  const s = t.build(p);
+  const rim = t.seating.rim?.(p) ?? bodyRange(s.boxes).hi;
+  return s.cuts?.length ? Math.min(maxAbove(t, p), Math.max(0, rim - drawnFace(s))) : 0;
+}
 
 /** Zapuštěné bez nastavitelné výšky (krytka průchodky v líci desky): míra se v rozhraní neukáže. */
 export const aboveFixed = (t: ItemTemplate, p: ItemParams): boolean =>

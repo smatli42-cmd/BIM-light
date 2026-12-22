@@ -1,7 +1,7 @@
 // Osazení předmětu do nábytku (základ 19, uživatel 2026-12-22): volba u typu v info boxu, volba před vložením v nástroji
 // Předmět, upozornění na náraz do skříňky a osazení v editoru šablon.
 import { expect, test, type Page } from './base.ts';
-import { clickAt, run, selection } from './helpers.ts';
+import { clickAt, run } from './helpers.ts';
 import { fill, openTable, t } from './editor-sablon-helpers.ts';
 import { openFlag } from './nabytek-helpers.ts';
 import { palTool } from './rozhrani-helpers.ts';
@@ -49,7 +49,7 @@ test('základ 19 osazení: nástroj Předmět vloží mísu pod desku, info box 
   await page.keyboard.press('Escape');
   await page.getByTestId('tool-select').click();
   await clickAt(page, 450, 300);
-  expect(await selection(page)).toContain((await last(page)).it.id);
+  await expect(page.getByTestId('item-seating')).toBeVisible();
   await page.getByTestId('item-seating-recessed').click();
   await page.getByTestId('item-seating-above').fill('0');
   await page.getByTestId('item-seating-above').press('Enter');

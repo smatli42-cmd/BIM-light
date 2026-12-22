@@ -74,7 +74,7 @@ export const SEATING_SCENE: Sample = {
       for (const s of Object.values(c.model.sections))
         c.run('section.update', { sectionId: s.id, styleId: project.id });
     const [viewId] = Object.keys(c.model.views3d);
-    const sectionBox = { min: { x: -150, y: 1200, z: -50 }, max: { x: 5050, y: 2950, z: 1700 } };
+    const sectionBox = { min: { x: -150, y: 1200, z: -50 }, max: { x: 4690, y: 2950, z: 1700 } };
     c.run('view3d.setSectionBox', { viewId, sectionBox });
   },
 };
