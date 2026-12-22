@@ -32,6 +32,8 @@ export interface Face {
   readonly n: P3;
   /** Čelo vytažení (řez) – na něm se kreslí šrafa. */
   readonly cap?: boolean;
+  /** Hrany, které se kreslí; chybí = celý obrys (prstenec má v obrysu i pomocný řez). */
+  readonly lines?: readonly (readonly [P3, P3])[];
 }
 
 export interface SolidOptions {
