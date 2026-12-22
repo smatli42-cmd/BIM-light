@@ -10,22 +10,10 @@ import { defineCommand, fail } from '../types.ts';
 import { transformSpec } from './copy.ts';
 import { PROFILE_SCHEMA } from './height.ts';
 import { instantiateWalls, type SpecConnection, type WallSpec } from './instantiate.ts';
+import { fillTypeError, OPENING_SCHEMA, withoutGenerators } from './paste-openings.ts';
 import { HEIGHT_SCHEMA } from './shared.ts';
 
 const mm = (what: string) => S.number(what, { exclusiveMinimum: 0 });
-
-/** Otvor stěny v popisu: rozměry se kontrolují tady, umístění ve stěně hlídá editor po příkazu. */
-const OPENING_SCHEMA: JsonSchema = {
-  type: 'object',
-  description: 'otvor stěny tak, jak ho vrací schránka (bez id a hostitele)',
-  properties: {
-    offset: S.number('začátek otvoru po stěně (mm)'),
-    width: mm('šířka (mm)'),
-    height: mm('výška (mm)'),
-    sill: S.number('parapet (mm)'),
-  },
-  required: ['offset', 'width', 'height', 'sill'],
-};
 
 /** Obrys stěny z obrysu v místních souřadnicích referenční čáry (x po čáře, y ke straně tloušťky). */
 const LOCAL_OUTLINE_SCHEMA: JsonSchema = S.object(
@@ -104,7 +92,7 @@ export const wallPaste = defineCommand<PasteParams>({
   ),
   run(model, p, ctx) {
     for (const s of p.walls) {
-      const err = specError(s);
+      const err = specError(s) ?? fillTypeError(model, s);
       if (err) fail('invalid', err);
     }
     const n = p.walls.length;
@@ -112,7 +100,9 @@ export const wallPaste = defineCommand<PasteParams>({
     if ((p.connections ?? []).some((c) => !inSet(c.relating.index) || !inSet(c.related.index)))
       fail('invalid', 'Napojení odkazuje na stěnu mimo vkládanou sadu');
     const v = p.vector ?? { x: 0, y: 0 };
-    const specs = p.walls.map((s) => transformSpec(s, { kind: 'translate', vector: v }));
+    const specs = p.walls
+      .map(withoutGenerators)
+      .map((s) => transformSpec(s, { kind: 'translate', vector: v }));
     const r = instantiateWalls(model, p.storeyId, specs, p.connections ?? [], ctx);
     return { model: r.model, created: r.ids };
   },
