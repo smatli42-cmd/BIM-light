@@ -39,8 +39,8 @@ export interface LineHit {
   readonly t: number;
 }
 
-/** Průsečíky přímky o + t·d s lomenou čarou (krajní úseky jsou o 1 mm prodloužené). */
-export function lineHits(p: readonly Vec2[], o: Vec2, d: Vec2): LineHit[] {
+/** Průsečíky přímky o + t·d s lomenou čarou (krajní úseky jsou o `ext` mm prodloužené). */
+export function lineHits(p: readonly Vec2[], o: Vec2, d: Vec2, ext = 1): LineHit[] {
   const out: LineHit[] = [];
   let acc = 0;
   for (let i = 1; i < p.length; i++) {
@@ -52,8 +52,8 @@ export function lineHits(p: readonly Vec2[], o: Vec2, d: Vec2): LineHit[] {
       const ao = sub(a, o);
       const t = cross(ao, e) / den;
       const u = cross(ao, d) / den;
-      const lo = i === 1 ? -1 / l : -1e-9;
-      const hi = i === p.length - 1 ? 1 + 1 / l : 1 + 1e-9;
+      const lo = i === 1 ? -ext / l : -1e-9;
+      const hi = i === p.length - 1 ? 1 + ext / l : 1 + 1e-9;
       if (u >= lo && u <= hi) out.push({ p: add(o, mul(d, t)), s: acc + u * l, t });
     }
     acc += l;

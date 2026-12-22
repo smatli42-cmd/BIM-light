@@ -2,6 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Vec3 } from '../covering/frame.ts';
 import { vec } from '../geometry/index.ts';
+import { sequentialIds } from '../ids/index.ts';
+import { buildSample, findSample } from '../samples/index.ts';
+import { pointInPolygon } from '../selection/pick.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 import { allRailings, railingGeometry, type RailingGeometry } from './geometry.ts';
 import { projectV70toV71 } from './project.ts';
@@ -189,4 +192,20 @@ describe(`${K} 32: zabíhavé stupně, sloupky pod madlem (fronta K1c-3)`, () =>
         }
     },
   );
+
+  it(`${K} 32: vřetenové schodiště přes 360° – sloupek stojí na svém stupni i v druhé otáčce`, () => {
+    const m = buildSample(findSample('schodiste-vretenove-450')!, sequentialIds());
+    const s = Object.values(m.stairs)[0]!;
+    const g = stairGeometry(m, s);
+    if (typeof g === 'string') throw new Error(g);
+    for (const side of ['left', 'right'] as const) {
+      const posts = stairTreadPosts(g, s.width, side, 50, 'middle', 300);
+      expect(posts).toHaveLength(g.layout.treads.length);
+      posts.forEach((x, i) => {
+        const tread = g.layout.treads[i]!;
+        expect([side, i, pointInPolygon(x.p, tread.outline)]).toEqual([side, i, true]);
+        expect(x.z).toBeCloseTo(tread.z, 3);
+      });
+    }
+  });
 });

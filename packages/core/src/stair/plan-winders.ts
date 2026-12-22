@@ -64,15 +64,16 @@ export const cutStation = (g: StairGeometry, run: StairRun, cutZ: number): numbe
 
 /**
  * Délky po čáře (okraj, schodnice, zábradlí) v průsečících s hranami stupňů ramene. Čára, která se vrací po sobě
- * (vnitřní okraj U bez zrcadla), má v témže místě dvě délky – bere se první, která nejde zpátky.
+ * (vnitřní okraj U bez zrcadla, točité přes 360°), má v témže místě víc délek – bere se první, která nejde zpátky.
+ * Odsazený okraj po oblouku začíná o pár mm vedle první hrany – průsečík se hledá i v prodloužení konců.
  */
 export function stationsOn(run: StairRun, line: readonly Vec2[]): number[] {
   let last = -Infinity;
   return run.edges.map(([a, c]) => {
     const m = mul(add(a, c), 0.5);
-    const hits = lineHits(line, a, norm(sub(c, a))).map((h) => ({ s: h.s, d: dist(h.p, m) }));
+    const hits = lineHits(line, a, norm(sub(c, a)), 20).map((h) => ({ s: h.s, d: dist(h.p, m) }));
     const best = Math.min(...hits.map((h) => h.d));
-    const ties = hits.filter((h) => h.d < best + 0.01).sort((x, y) => x.s - y.s);
+    const ties = hits.filter((h) => h.d < best + 1).sort((x, y) => x.s - y.s);
     last = (ties.find((h) => h.s >= last - 0.5) ?? ties[0])?.s ?? 0;
     return last;
   });
