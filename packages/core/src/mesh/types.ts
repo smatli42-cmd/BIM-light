@@ -9,9 +9,11 @@ export interface TriMesh {
   readonly triangles: readonly number[];
   /**
    * Vyznačené hrany (`edge: true` v šabloně, jako maska hran v GDL): lomené čáry z indexů bodů, uzavřená končí
-   * bodem, kterým začala. Kreslí se v pohledu a ve 3D; ostatní hrany sítě nejsou nikde vidět.
+   * bodem, kterým začala. Kreslí se v pohledu a půdorysu; 3D z nich ukáže jen skutečné zlomy (edges-3d.ts).
    */
   readonly edges: readonly (readonly number[])[];
+  /** Pořadí hran z `edges`, které 3D ukáže i na plynulém povrchu (`edge: "always"`). */
+  readonly always?: readonly number[];
 }
 
 /** Nejvýš trojúhelníků jednoho kusu (navrh-3d-tvary 8, bod 11). */

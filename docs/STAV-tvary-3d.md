@@ -101,7 +101,24 @@ Hrany sítě jsou na grafické kartě jednou i s normálami sousedních ploch, s
 (medián, Skryté hrany): koupelna 3,6 → 3,8 ms, ukázkový dům 6,0 → 6,0 ms; bez grafické karty (softwarové vykreslení)
 koupelna 19 → 28 ms. Příprava hran celé koupelny trvá 23 ms, jen při načtení nebo změně tvaru.
 
+## H – hrany oblých předmětů ve 3D (testy `mesh/edges-3d.test.ts`, `view3d/silhouette-lines.test.ts`)
+
+1. Zaoblené dno a jiný plynulý přechod (od R 4) ve 3D čáru nemá; v půdorysu a pohledu vyznačená hrana zůstane.
+2. Spára dvou dílů téže role, které na sebe navazují, není vidět; jiný materiál, odskok nebo mezera od 1 mm ano.
+3. Hrana i obrys schované uvnitř jiného dílu se nekreslí (prosvítaly tečkovaně).
+4. Okraj mísy do R 15 má jednu čáru: hranu tam, kde je vidět obě plochy, jinak obrys. Tenký okraj (do 1 cm) zaoblený
+   z obou stran kreslí jen obrys.
+5. `edge: false` hranu vypne všude, `"always"` ji vynutí i ve 3D; u rotace `edges: [{ at, edge }]`.
+6. AI hranu vynutí a vypne definicí šablony, špatná hodnota je chyba s cestou (`ai/scenario-tvary-3d.test.ts`).
+
+Hrana se zkouší malým kruhem kolmo na ni: podle toho, kolik z kruhu zabírá hmota, je místo ostré, zaoblené, nebo
+plynulé. Příprava celé koupelny trvá 114 ms (vana 30, umyvadlo 30, WC 11), jen při načtení nebo změně tvaru; stejné
+kusy ji mají společnou. Snímek při otáčení se nemění (stejný shader jako silueta).
+
 ## Rozhodl Code
+
+- **Hrany ve 3D (H)** se vybírají samy podle tvaru, šablony se nemusely měnit; `edge: true` proto ve 3D znamená „kde se
+  povrch láme“. Kresba ve 2D (půdorys, pohled, řez) se nezměnila.
 
 - **Zařizovací předměty (T5)** jsou šablony v jazyku šablon, ale půdorys mají vlastní značku (české výkresy), ne průmět
   těles. Klíče `washbasin`, `wc`, `bathtub` zůstaly, takže staré kusy mají nový tvar; `wc` se jmenuje WC kombi.

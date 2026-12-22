@@ -172,6 +172,10 @@ S volbou **hladký** jde stěna plynule přes všechny obrysy, vyznačený obrys
 odsazení nevejde, hláška řekne, který obrys to je a kolik se vejde nejvíc. V téže scéně je tělo závěsného WC
 a mýdlenka.
 
+**Hrany ve 3D** se vyberou samy: kreslí se obrys, ostré hrany, otvory a okraj mísy. Zaoblené dno, spáry mezi díly
+stejné role a dvojitá čára tenkého okraje se nekreslí, i když je půdorys má. Nehodí-li se to, dá se hrana
+obrysu nebo profilu **vypnout** (nikde) nebo **vynutit** (vždy i ve 3D).
+
 **Prohlubeň** udělá z přechodu nádobu – vanu, mísu umyvadla, dřez. Přidáš vnitřní obrysy od okraje ke dnu: dno menší
 a posunuté dá sklon zad vany, zaoblení dna a vnitřní hrany okraje jsou čísla. Stěna, okraj i dno jsou jeden kus, takže
 v řezu je vidět skutečná tloušťka. Program ji hlídá: tenčí stěna nebo dno než zadané minimum (výchozí 3 mm) je chyba,

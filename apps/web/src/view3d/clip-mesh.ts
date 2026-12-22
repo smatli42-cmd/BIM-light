@@ -43,16 +43,28 @@ export function cutSegments(pos: readonly number[], p: CutPlane3d): number[] {
   return out;
 }
 
+/** Zaoblené hrany (úsečka a dvě normály) oříznuté rovinou. */
+function cutRounded(src: readonly number[], p: CutPlane3d): number[] {
+  const out: number[] = [];
+  for (let i = 0; i + 11 < src.length; i += 12) {
+    const line = cutSegments(src.slice(i, i + 6), p);
+    if (line.length) out.push(...line, ...src.slice(i + 6, i + 12));
+  }
+  return out;
+}
+
 /** Těleso s trojúhelníky oříznuté rovinami; řez dostane víko (plné těleso). null = nic nezbylo. */
 export function cutMeshSolid(s: Solid, planes: readonly CutPlane3d[]): Solid | null {
   let mesh = s.mesh ?? [];
   let edges = s.edges ?? [];
+  let rounded = s.rounded ?? [];
   for (const p of planes) {
     const cap = capOf(mesh, p);
     mesh = [...cutTriangles(mesh, p), ...cap.mesh];
     edges = [...cutSegments(edges, p), ...cap.edges];
+    rounded = cutRounded(rounded, p);
   }
-  return mesh.length ? { ...s, mesh, ...(s.edges && { edges }) } : null;
+  return mesh.length ? { ...s, mesh, ...(s.edges && { edges }), ...(s.rounded && { rounded }) } : null;
 }
 
 /** Roviny ořezového kvádru (zůstane vnitřek). */

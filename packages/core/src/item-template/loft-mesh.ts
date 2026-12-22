@@ -10,12 +10,13 @@ import {
   turnAt,
   type TriMesh,
 } from '../mesh/index.ts';
+import type { EdgeMark } from './custom-types.ts';
 import { liftRow, type Row, type Uvw } from './loft-wall.ts';
 
 export interface LoftRing {
   readonly pts: readonly Uvw[];
-  /** Vyznačená hrana po celém obvodu. */
-  readonly edge?: boolean;
+  /** Vyznačená hrana po celém obvodu; false = ani ostrý zlom se nekreslí. */
+  readonly edge?: EdgeMark;
   /** Prstenec zaoblení: stěna přes něj přechází plynule, hranou není ani při hrubém dělení. */
   readonly smooth?: boolean;
 }
@@ -23,10 +24,17 @@ export interface LoftRing {
 /** Prstenec řady stěny a prstence jejího zaoblení. */
 export const ringOf = (r: Row): LoftRing => ({
   pts: liftRow(r),
-  ...(r.edge && { edge: true }),
+  ...(r.edge !== undefined && { edge: r.edge }),
   ...(r.smooth && { smooth: true }),
 });
 export const arcRings = (arc: readonly Uvw[][]): LoftRing[] => arc.map((pts) => ({ pts, smooth: true }));
+
+/** Vyznačené hrany krajních obrysů na krajní prstence (i po zaoblení). */
+export const markEnds = (rings: readonly LoftRing[], first?: EdgeMark, last?: EdgeMark): LoftRing[] =>
+  rings.map((r, i) => {
+    const edge = i === 0 ? first : i === rings.length - 1 ? last : undefined;
+    return edge === undefined ? r : { ...r, edge };
+  });
 
 const CREASE = (CREASE_DEG * Math.PI) / 180;
 const pick = <T>(a: readonly T[], i: number): T => a[((i % a.length) + a.length) % a.length] as T;
@@ -90,10 +98,10 @@ function runs(ring: readonly number[], on: readonly boolean[]): number[][] {
   return out.filter((r) => new Set(r).size > 1);
 }
 
-/** Hrany po obvodu prstenců. */
-function ringEdges(rings: readonly LoftRing[], idx: readonly number[][], wrap: boolean): number[][] {
-  return rings.flatMap((r, k) => {
-    if (r.smooth && !r.edge) return [];
+/** Hrany po obvodu prstence `k`. */
+function ringEdges(rings: readonly LoftRing[], idx: readonly number[][], wrap: boolean) {
+  return rings.map((r, k): number[][] => {
+    if (r.edge === false || (r.smooth && !r.edge)) return [];
     const [before, after] = [
       wrap ? pick(rings, k - 1) : rings[k - 1],
       wrap ? pick(rings, k + 1) : rings[k + 1],
@@ -129,12 +137,20 @@ function cornerEdges(
   // Roh, který vznikne až sevřením zaoblení, hranou není – čára musí začínat na stěně.
   const wall = new Set(rings.flatMap((r, k) => (r.smooth ? [] : (idx[k] as number[]))));
   const count = wrap ? rings.length : rings.length - 1;
+  const off = (k: number) => rings[k]?.edge === false;
   for (let i = 0; i < n; i++) {
     let line: number[] | null = null;
     for (let k = 0; k < count; k++) {
       const next = (k + 1) % rings.length;
       const [a, b] = [idx[k]?.[i] as number, idx[next]?.[i] as number];
-      if (rims.includes(k) || !sharp[k]?.[i] || !sharp[next]?.[i] || a === b || seen.has(`${a}-${b}`)) {
+      if (
+        rims.includes(k) ||
+        (off(k) && off(next)) ||
+        !sharp[k]?.[i] ||
+        !sharp[next]?.[i] ||
+        a === b ||
+        seen.has(`${a}-${b}`)
+      ) {
         line = null;
         continue;
       }
@@ -175,6 +191,9 @@ export function loftMesh(
     triangles.push(
       ...skin(points, idx.slice(from), { ...(!from && { start: side(0).flat }), end: side(last).flat }),
     );
-  const edges = [...ringEdges(rings, idx, wrap), ...cornerEdges(rings, idx, wrap, o.rims ?? [])];
-  return outwardMesh({ points, triangles, edges });
+  const around = ringEdges(rings, idx, wrap);
+  const always = around.flatMap((l, k) => l.map(() => rings[k]?.edge === 'always'));
+  const edges = [...around.flat(), ...cornerEdges(rings, idx, wrap, o.rims ?? [])];
+  const forced = always.flatMap((on, i) => (on ? [i] : []));
+  return outwardMesh({ points, triangles, edges, ...(forced.length && { always: forced }) });
 }

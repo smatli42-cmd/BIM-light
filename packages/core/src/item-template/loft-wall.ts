@@ -5,13 +5,14 @@ import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { insetRing } from '../mesh/index.ts';
 import { selfCrossAt } from '../profile/contour.ts';
+import type { EdgeMark } from './custom-types.ts';
 
 /** Prstenec v rovině: výška podél osy a body (u, v). */
 export interface Row {
   readonly w: number;
   readonly pts: readonly Vec2[];
-  /** Obrys s vyznačenou hranou. */
-  readonly edge?: boolean;
+  /** Vyznačená hrana obrysu. */
+  readonly edge?: EdgeMark;
   /** Začátek zaoblení: stěna tu přechází plynule do oblouku. */
   readonly smooth?: boolean;
 }
@@ -34,7 +35,7 @@ export function rowAt(rows: readonly Row[], w: number): Row {
   if (k < 0) k = rows.length - 1;
   const b = row(rows, k);
   const a = rows[k - 1];
-  if (!a || Math.abs(b.w - w) < 1e-9) return { w, pts: b.pts, ...(b.edge && { edge: true }) };
+  if (!a || Math.abs(b.w - w) < 1e-9) return { w, pts: b.pts, ...(b.edge !== undefined && { edge: b.edge }) };
   const t = (w - a.w) / (b.w - a.w);
   return {
     w,

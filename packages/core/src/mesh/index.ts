@@ -9,4 +9,6 @@ export { cutMesh } from './plane-cut.ts';
 export { meshSilhouette } from './silhouette.ts';
 export { rayDepth, type RayDepth } from './ray-depth.ts';
 export { visibleEdges } from './visible-edges.ts';
+export { insideTest, type InsideTest } from './inside.ts';
+export { edges3d, type Edges3d } from './edges-3d.ts';
 export { CREASE_DEG, meshBuffers, type MeshBuffers, type MeshPlacement } from './shade.ts';

@@ -14,8 +14,6 @@ export interface MeshBuffers {
   readonly positions: readonly number[];
   /** Normála každého rohu (jednotková). */
   readonly normals: readonly number[];
-  /** Vyznačené hrany jako úsečky [x, y, z, x, y, z, …]. */
-  readonly edges: readonly number[];
 }
 
 const NORMALS = new WeakMap<TriMesh, readonly Vec3[]>();
@@ -78,7 +76,7 @@ export interface MeshPlacement {
   readonly mirror: boolean;
 }
 
-/** Trojúhelníky s normálami a vyznačené hrany umístěné sítě. */
+/** Trojúhelníky s normálami umístěné sítě. */
 export function meshBuffers(m: TriMesh, place: MeshPlacement): MeshBuffers {
   const pts = m.points.map(place.point);
   const local = cornerNormals(m);
@@ -93,11 +91,5 @@ export function meshBuffers(m: TriMesh, place: MeshPlacement): MeshBuffers {
     positions.push(p.x, p.y, p.z);
     normals.push(n.x, n.y, n.z);
   });
-  const edges = m.edges.flatMap((l) =>
-    l.slice(1).flatMap((v, i) => {
-      const [p, q] = [at(pts, at(l, i)), at(pts, v)];
-      return [p.x, p.y, p.z, q.x, q.y, q.z];
-    }),
-  );
-  return { positions, normals, edges };
+  return { positions, normals };
 }

@@ -1,12 +1,21 @@
 // Kontrola obrysu a přechodu bez čísel (navrh-3d-tvary T3, T4): druh obrysu, počet hodnot obrysové funkce, odsazení,
 // počet a tvar obrysů přechodu. Hodnoty (zaoblení, výšky) zkontroluje výpočet.
 import { CONTOUR_FUNCTIONS, contourFunctionArgs, contourFunctionKind } from './contour-functions.ts';
-import type { ContourFunction, ContourSrc, LoftHollow, LoftSection, LoftShape } from './custom-types.ts';
+import {
+  isEdgeMark,
+  type ContourFunction,
+  type ContourSrc,
+  type LoftHollow,
+  type LoftSection,
+  type LoftShape,
+} from './custom-types.ts';
 import { didYouMean } from './formula/names.ts';
 import type { FormulaIssue } from './formula/ast.ts';
 import { ROUND_SEGMENTS_RANGE } from '../mesh/index.ts';
 
 type Out = FormulaIssue[];
+
+export const EDGE_HELP = 'vyznačená hrana je true, false (nekreslit) nebo "always" (i ve 3D vždy)';
 
 export const isFormula = (v: unknown): boolean =>
   typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v));
@@ -84,8 +93,7 @@ export function sectionListIssues(list: unknown, path: string, min: number, out:
     const d: unknown = s?.shift;
     if (d !== undefined && !(Array.isArray(d) && d.length === 2 && d.every(isFormula)))
       out.push({ path: `${at}.shift`, message: 'posun obrysu je [vzorec, vzorec]' });
-    if (s?.edge !== undefined && typeof s.edge !== 'boolean')
-      out.push({ path: `${at}.edge`, message: 'vyznačená hrana je true / false' });
+    if (s?.edge !== undefined && !isEdgeMark(s.edge)) out.push({ path: `${at}.edge`, message: EDGE_HELP });
   });
 }
 

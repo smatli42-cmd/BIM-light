@@ -23,7 +23,7 @@ function sectionRow(s: LoftSection, path: string, n: number, c: ShapeCtx): Row |
     return null;
   }
   const pts = sampleRing(raw, n).map((q) => ({ x: q.x + (du ?? 0), y: q.y + (dv ?? 0) }));
-  return { w, pts, ...(s.edge && { edge: true }) };
+  return { w, pts, ...(s.edge !== undefined && { edge: s.edge }) };
 }
 
 export const mm = (v: number) => Math.round(v * 10) / 10;

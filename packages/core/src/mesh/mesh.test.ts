@@ -8,6 +8,7 @@ import { flipTriangles } from './check.ts';
 import { regionLoops } from './planar-boundary.ts';
 import {
   cutMesh,
+  edges3d,
   mapMesh,
   meshBuffers,
   meshProblem,
@@ -243,7 +244,8 @@ describe(`${T} / 6: síť pro 3D`, () => {
       if (w.positions[i + 2] === 100) tops.add(Math.round(w.normals[i + 2]! * 100) / 100);
     // Okraj sražený 45°: vnější stěna 0, sražení cos 45°.
     expect([...tops].sort()).toEqual([0, 0.71]);
-    expect(w.edges).toHaveLength(48 * 6);
+    const e = edges3d(bowl(O), [], []);
+    expect(e.lines.length + e.rounded.length).toBeGreaterThanOrEqual(48 * 6);
   });
 
   it(`${T} / 6: zrcadlený kus má normály ven a stejnou síť hran`, () => {

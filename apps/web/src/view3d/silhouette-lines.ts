@@ -8,6 +8,8 @@ import { BufferAttribute, BufferGeometry, type LineBasicMaterial } from 'three';
 const FLAT = 1 - 1e-9;
 /** Trojúhelník nižší než tohle (mm) nemá vlastní normálu (body v přímce podél rovné hrany). */
 const THIN = 1e-3;
+/** Přesah zaoblené hrany přes začátek obrysu (podíl druhé normály). */
+const OVERLAP = 0.12;
 
 /**
  * Čísla stejných dvojic a trojic čísel (otevřená tabulka v typovaných polích – síť má desítky tisíc hran).
@@ -99,8 +101,28 @@ function normalsOf(pos: readonly number[], twin: Int32Array): Float32Array {
   return out;
 }
 
-/** Hrany mezi dvěma trojúhelníky (roh, kde hrana začíná, a roh protější hrany), které můžou být obrysem. */
-function contourEdges(pos: readonly number[]) {
+/** Oblé těleso: trojúhelníky a body schované v jiném dílu (vše [x, y, z, …] v mm). */
+export interface Contour {
+  readonly mesh: readonly number[];
+  readonly buried?: readonly number[] | undefined;
+  /** Zaoblené hrany: úsečka a normály ploch po obou stranách (12 čísel). */
+  readonly rounded?: readonly number[] | undefined;
+}
+
+/** Rohy sítě, které leží v seznamu bodů (přesně stejné souřadnice – i po ořezu). */
+function marked(pos: readonly number[], points: readonly number[]): (i: number) => boolean {
+  if (!points.length) return () => false;
+  const key = (a: readonly number[], i: number) => `${a[3 * i]},${a[3 * i + 1]},${a[3 * i + 2]}`;
+  const set = new Set(Array.from({ length: points.length / 3 }, (_, i) => key(points, i)));
+  return (i) => set.has(key(pos, i));
+}
+
+/**
+ * Hrany mezi dvěma trojúhelníky (roh, kde hrana začíná, a roh protější hrany), které můžou být obrysem. Hrana celá
+ * schovaná uvnitř jiného dílu obrysem není – těsně pod povrchem by prosvítala.
+ */
+function contourEdges({ mesh: pos, buried = [] }: Contour) {
+  const inside = marked(pos, buried);
   const twin = twins(vertexIds(pos));
   const normals = normalsOf(pos, twin);
   const edges: number[] = [];
@@ -114,15 +136,16 @@ function contourEdges(pos: readonly number[]) {
       [cos, la, lb] = [cos + x * y, la + x * x, lb + y * y];
     }
     // Trojúhelník bez normály (samé tenké sousedy) by se ukázal z každého směru.
-    if (cos < FLAT && la > 0 && lb > 0) edges.push(i);
+    if (cos < FLAT && la > 0 && lb > 0 && !(inside(i) && inside(next(i)))) edges.push(i);
   }
   return { pos, twin, normals, edges };
 }
 
 /** Geometrie hran oblých těles prvku (mm × `unit`) pro materiál se shaderem siluety. */
-export function contourGeometry(meshes: readonly (readonly number[])[], unit: number): BufferGeometry {
+export function contourGeometry(meshes: readonly Contour[], unit: number): BufferGeometry {
   const data = meshes.map(contourEdges);
-  const count = data.reduce((s, d) => s + 6 * d.edges.length, 0);
+  const rounded = meshes.flatMap((m) => m.rounded ?? []);
+  const count = data.reduce((s, d) => s + 6 * d.edges.length, 0) + rounded.length / 2;
   const [position, normal, normalB] = [0, 1, 2].map(() => new Float32Array(count)) as [
     Float32Array,
     Float32Array,
@@ -139,6 +162,16 @@ export function contourGeometry(meshes: readonly (readonly number[])[], unit: nu
           normalB[at] = normals[b + k] as number;
         }
     }
+  // Zaoblená hrana se kreslí právě tam, kde silueta ne – stejný shader s obrácenou druhou normálou. Obě plochy se
+  // k sobě kousek nakloní, aby mezi koncem hrany a začátkem obrysu v rohu nezbyla mezera.
+  for (let i = 0; i < rounded.length; i += 12)
+    for (const end of [i, i + 3])
+      for (let k = 0; k < 3; k++, at++) {
+        position[at] = (rounded[end + k] as number) * unit;
+        const [a, b] = [rounded[i + 6 + k] as number, rounded[i + 9 + k] as number];
+        normal[at] = a + OVERLAP * b;
+        normalB[at] = -(b + OVERLAP * a);
+      }
   const geo = new BufferGeometry();
   geo.setAttribute('position', new BufferAttribute(position, 3));
   geo.setAttribute('normal', new BufferAttribute(normal, 3));

@@ -4,7 +4,7 @@
 import type { Vec3 } from '../covering/frame.ts';
 import type { TriMesh } from '../mesh/index.ts';
 import type { LoftShape } from './custom-types.ts';
-import { arcRings, loftMesh, ringOf, type LoftRing } from './loft-mesh.ts';
+import { arcRings, loftMesh, markEnds, ringOf, type LoftRing } from './loft-mesh.ts';
 import { endOf, filletOf, mm, sectionRows } from './loft-sections.ts';
 import type { Row } from './loft-wall.ts';
 import { placeOn, type ShapeCtx } from './shape-context.ts';
@@ -31,12 +31,8 @@ function outside(s: LoftShape, rows: readonly Row[], base: number, rim: number, 
     ...arcRings(top.arc),
   ];
   // Hrana zaobleného konce leží tam, kde oblouk přejde do roviny.
-  return markEnds(rings, !!s.sections[0]?.edge, !!s.sections.at(-1)?.edge);
+  return markEnds(rings, s.sections[0]?.edge, s.sections.at(-1)?.edge);
 }
-
-/** Vyznačené hrany krajních obrysů na krajní prstence (i po zaoblení). */
-export const markEnds = (rings: readonly LoftRing[], first: boolean, last: boolean): LoftRing[] =>
-  rings.map((r, i) => ((i === 0 && first) || (i === rings.length - 1 && last) ? { ...r, edge: true } : r));
 
 /** Síť přechodu; null = chyba (nahlášená s cestou). */
 export function loft(o: Vec3, s: LoftShape, c: ShapeCtx): TriMesh | null {

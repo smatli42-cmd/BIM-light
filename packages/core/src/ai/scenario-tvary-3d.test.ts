@@ -4,6 +4,8 @@
 import { describe, expect, it } from 'vitest';
 import { AiSession } from '../ai-session/session.ts';
 import { sequentialIds } from '../ids/index.ts';
+import { itemSolids } from '../item/solids.ts';
+import { edges3d } from '../mesh/index.ts';
 import { createEmptyProject } from '../model/create.ts';
 import { ROUND_BASIN, TUBE_TRAP } from '../samples/item-template-round.ts';
 import { WALL_BASIN } from '../samples/item-template-hollow.ts';
@@ -171,5 +173,37 @@ describe(`AI scénář: ${T4} – závěsné umyvadlo s prohlubní`, () => {
     c.ai.call('item.update', { itemId: id, params: { mísa: 130 } });
     const row = must(c.ai.call<{ items: ItemRow[] }>('item.list', {}).items.find((r) => r.id === id));
     expect(row.size).toMatchObject({ width: 600, depth: 450 });
+  });
+});
+
+const H6 = 'STAV-tvary-3d H / 6';
+
+describe(`AI scénář: ${H6} – hrany ve 3D`, () => {
+  it(`${H6}: AI vynutí hranu dna, zase ji vypne a špatnou hodnotu opraví podle hlášky`, () => {
+    const c = start();
+    expect(JSON.stringify(c.ai.call('itemTemplate.language', {}))).toMatch(/always/);
+    const [part] = WALL_BASIN.parts;
+    const shape = part!.shape as Extract<typeof part, object>['shape'] & { hollow: { sections: object[] } };
+    const [rim, floor] = shape.hollow.sections;
+    const withEdge = (edge: unknown) => {
+      const hollow = { ...shape.hollow, sections: [rim, { ...floor, edge }] };
+      return { ...WALL_BASIN, parts: [{ ...part, shape: { ...shape, hollow } }] };
+    };
+    const bad = c.ai.call<{ issues: { path: string; message: string }[] }>('itemTemplate.evaluate', {
+      definition: withEdge('vždy'),
+    });
+    expect(bad.issues[0]?.path).toBe('parts[0].shape.hollow.sections[1].edge');
+    expect(bad.issues[0]?.message).toContain('"always"');
+    const [template] = c.ai.call<string[]>('itemTemplate.create', { definition: withEdge('always') });
+    const [id] = c.ai.call<string[]>('item.place', {
+      ...{ template, storeyId: c.storeyId, point: { x: 1000, y: 1000 } },
+    });
+    const drawn = () => {
+      const { local } = must(itemSolids(c.ai.model(), must(c.ai.model().items[id!]))[0]?.mesh);
+      return edges3d(local, [], []).lines.length;
+    };
+    const forced = drawn();
+    c.ai.call('itemTemplate.update', { id: template, definition: withEdge(false) });
+    expect(drawn()).toBeLessThan(forced);
   });
 });

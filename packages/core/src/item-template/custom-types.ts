@@ -49,9 +49,16 @@ export interface LoftSection {
   readonly contour: ContourSrc;
   /** Posun obrysu kolmo k ose. */
   readonly shift?: readonly [Formula, Formula];
-  /** Vyznačená hrana v pohledu; u hladkého přechodu (`smooth`) zároveň zlom. */
-  readonly edge?: boolean;
+  /** Vyznačená hrana; true a "always" je u hladkého přechodu (`smooth`) zároveň zlom. */
+  readonly edge?: EdgeMark;
 }
+
+/**
+ * Kreslení hrany (STAV-tvary-3d H): chybí = zlom ostřejší než 25° se kreslí sám; true = v půdorysu a pohledu vždy, ve
+ * 3D jen kde je povrch opravdu zlomený; "always" = i ve 3D vždy; false = nikde.
+ */
+export type EdgeMark = boolean | 'always';
+export const isEdgeMark = (v: unknown): v is EdgeMark => typeof v === 'boolean' || v === 'always';
 
 /** Bod dráhy profilu ve vzorcích, od počátku dílu. */
 export interface PathPoint {
@@ -98,8 +105,8 @@ export type PartShape =
       readonly segments?: number;
       /** Měřítko kolmo na osu (osa z → [x, y], y → [x, z], x → [y, z]): ovál. */
       readonly scale?: readonly [Formula, Formula];
-      /** Další vyznačené hrany: indexy bodů profilu (ostré zlomy jsou vyznačené samy). */
-      readonly edges?: readonly number[];
+      /** Další vyznačené hrany: indexy bodů profilu (ostré zlomy jsou vyznačené samy), nebo { at, edge }. */
+      readonly edges?: readonly (number | ProfileEdge)[];
     }
   | {
       readonly kind: 'tube';
@@ -114,6 +121,12 @@ export type PartShape =
       readonly segments?: number;
     }
   | LoftShape;
+
+/** Hrana v bodě profilu rotace: index bodu a způsob kreslení. */
+export interface ProfileEdge {
+  readonly at: number;
+  readonly edge: EdgeMark;
+}
 
 /** Přechod mezi 2–8 obrysy podél osy (navrh-3d-tvary T3); bod dílu x, y, z je počátek obrysů ve výšce 0. */
 export interface LoftShape {

@@ -19,6 +19,7 @@ export const mapMesh = (m: TriMesh, to: (p: Vec3) => Vec3, mirror = false): TriM
   points: m.points.map(to),
   triangles: mirror ? flippedTriangles(m.triangles) : m.triangles,
   edges: m.edges,
+  ...(m.always && { always: m.always }),
 });
 
 /** Obálka bodů (počátek a rozměry). */

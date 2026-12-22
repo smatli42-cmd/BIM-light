@@ -49,9 +49,11 @@ const round = (id: string, mesh: readonly number[], more: Partial<Solid> = {}): 
 });
 const contours = (s: GpuScene) => drawnOf(s).filter((o) => o.geometry.hasAttribute('normalB'));
 
+const H = 'STAV-tvary-3d H';
+
 describe(T, () => {
   it(`${T} 1: obrys koule je kružnice kolmá na pohled – v axonometrii velká, v perspektivě blíž k oku`, () => {
-    const geo = contourGeometry([ball], 1);
+    const geo = contourGeometry([{ mesh: ball }], 1);
     const eye: V = [0.48, -0.6, 0.64];
     for (const [perspective, dist] of [
       [false, 0],
@@ -77,7 +79,7 @@ describe(T, () => {
     const bad = Object.values(m.items ?? {}).flatMap((it) =>
       itemSolids(m, it).flatMap((s) => {
         if (!s.mesh) return [];
-        const geo = contourGeometry([meshBuffers(s.mesh.local, s.mesh.place).positions], 1);
+        const geo = contourGeometry([{ mesh: meshBuffers(s.mesh.local, s.mesh.place).positions }], 1);
         return views.flatMap((v) => looseEnds(visible(geo, v, false)).map((p) => `${s.boardId} ${p}`));
       }),
     );
@@ -125,5 +127,31 @@ describe(T, () => {
     const hits: unknown[] = [];
     c!.raycast(null as never, hits as never);
     expect(hits).toEqual([]);
+  });
+
+  it(`${H} 4: zaoblená hrana je vidět, jen když obě plochy koukají k pozorovateli – jinak ji kreslí obrys`, () => {
+    // Okraj nádoby: hrana po ose x, plocha nahoru a stěna dovnitř (y+).
+    const rounded = [0, 0, 0, 100, 0, 0, 0, 0, 1, 0, 1, 0];
+    const geo = contourGeometry([{ mesh: [], rounded }], 1);
+    expect(visible(geo, [0, 0.6, 0.8], false)).toHaveLength(1);
+    expect(visible(geo, [0, -0.6, 0.8], false)).toHaveLength(0);
+  });
+
+  it(`${H} 3: obrys schovaný uvnitř jiného dílu se nekreslí, ani po ořezu kvádrem`, () => {
+    const all = contourGeometry([{ mesh: ball }], 1).getAttribute('position').count;
+    const buried = Array.from({ length: ball.length / 3 }, (_, i) => ball.slice(3 * i, 3 * i + 3))
+      .filter(([, , z]) => z! < 0)
+      .flat();
+    expect(contourGeometry([{ mesh: ball, buried }], 1).getAttribute('position').count).toBeLessThan(
+      all * 0.6,
+    );
+    const box = { min: { x: 0, y: -999, z: -999 }, max: { x: 999, y: 999, z: 999 } };
+    const s = new GpuScene(new MeshLambertMaterial());
+    s.setContent(clipSolids([round('a', ball, { buried })], box), [], []);
+    const p = contours(s)[0]!.geometry.getAttribute('position');
+    const low = Array.from({ length: p.count }, (_, i) => i).filter(
+      (i) => p.getZ(i) < -0.03 && p.getX(i) > 0.02,
+    );
+    expect(low).toEqual([]);
   });
 });

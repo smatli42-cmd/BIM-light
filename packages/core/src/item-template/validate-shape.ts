@@ -8,11 +8,12 @@ import {
   PART_AXES,
   MESH_SHAPE_KINDS,
   PART_SHAPE_KINDS,
+  isEdgeMark,
   type Formula,
   type PartDef,
   type PartShape,
 } from './custom-types.ts';
-import { contourIssues, isFormula, LOFT_SEGMENTS_RANGE, loftIssues } from './validate-loft.ts';
+import { contourIssues, EDGE_HELP, isFormula, LOFT_SEGMENTS_RANGE, loftIssues } from './validate-loft.ts';
 
 export { isFormula };
 
@@ -77,10 +78,16 @@ function revolveIssues(s: Extract<PartShape, { kind: 'revolve' }>, path: string,
   }
   const n =
     s.profile && 'points' in s.profile && Array.isArray(s.profile.points) ? s.profile.points.length : 0;
-  if (!Array.isArray(e) || e.some((i) => !(Number.isInteger(i) && i >= 0 && i < n)))
+  const index = (i: unknown) => Number.isInteger(i) && (i as number) >= 0 && (i as number) < n;
+  const mark = (q: unknown) =>
+    index(q) ||
+    (!!q && typeof q === 'object' && 'at' in q && index(q.at) && 'edge' in q && isEdgeMark(q.edge));
+  if (!Array.isArray(e) || !e.every(mark))
     out.push({
       path: `${path}.edges`,
-      message: `vyznačené hrany jsou indexy bodů profilu 0…${Math.max(0, n - 1)}`,
+      message:
+        `vyznačené hrany jsou indexy bodů profilu 0…${Math.max(0, n - 1)}, nebo { at: index, edge } – ` +
+        EDGE_HELP,
     });
 }
 

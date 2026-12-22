@@ -53,7 +53,7 @@ const SHAPES: Readonly<Record<(typeof PART_SHAPE_KINDS)[number], string>> = {
     'poloměr nesmí být záporný, dno začíná na ose (poloměr 0); offset odsadí profil od osy (prstenec), angle ' +
     '1–360° (výchozí 360) od start, scale [a, b] = měřítko kolmo na osu (ovál: [1, "hloubka/šířka"]), ' +
     `segments ${ROUND_SEGMENTS_RANGE.join('–')} dílků kruhu (výchozí ${ROUND_SEGMENTS}, hladké od 16). Ostré ` +
-    'zlomy profilu se v pohledu kreslí jako hrany, další (okraj mísy) přidá edges [index bodu profilu…]',
+    'zlomy profilu se v pohledu kreslí jako hrany, další (okraj mísy) přidá edges [index bodu profilu…] nebo { at: index, edge } – edge viz loft',
   tube:
     '{ kind: "tube", d, wall, path [{ x, y, z }…], bend, segments } – kruhová trubka průměru d po dráze od ' +
     'počátku dílu (sifon, trubková noha, madlo); wall = tloušťka stěny (bez ní plná tyč), bend = poloměr ohybů ' +
@@ -69,7 +69,9 @@ const SHAPES: Readonly<Record<(typeof PART_SHAPE_KINDS)[number], string>> = {
     'obrysy od okraje (první at = at posledního obrysu přechodu) ke dnu, dno menší a posunuté shift (sklon zad ' +
     'vany), bottomFillet zaoblí dno, rimFillet vnitřní hranu okraje (chybí = jako vnější); wall = nejmenší ' +
     `tloušťka stěny a dna (výchozí ${DEFAULT_WALL}), menší je chyba s radou; through true = otvor skrz (sedátko, rám). ` +
-    'Rohová vana: vnější obrys z bodů nebo $sheet, vnitřní { offset, by }. Dvojdřez = dva díly vedle sebe',
+    'Rohová vana: vnější obrys z bodů nebo $sheet, vnitřní { offset, by }. Dvojdřez = dva díly vedle sebe. ' +
+    'edge u obrysu: chybí = hrana, jen když je zlom ostrý; true = v půdorysu a pohledu vždy, ve 3D jen tam, kde se ' +
+    'povrch opravdu láme (zaoblené dno a spáry dílů téže role 3D samo vynechá); "always" = vždy i ve 3D; false = nikde',
 };
 
 /** Obrysy (vytažení, profil rotace, přechod) – klíče funkcí z contour-functions.ts. */

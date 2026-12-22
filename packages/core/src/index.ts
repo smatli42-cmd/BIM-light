@@ -24,7 +24,7 @@ export * from './stair/index.ts';
 export * from './railing/index.ts';
 export * from './cabinet/index.ts';
 export * from './item/index.ts';
-export { meshBuffers, triangleCount, type MeshPlacement, type TriMesh } from './mesh/index.ts';
+export { edges3d, meshBuffers, triangleCount, type MeshPlacement, type TriMesh } from './mesh/index.ts';
 export * from './item-template/index.ts';
 export * from './furniture/index.ts';
 export * from './label/index.ts';

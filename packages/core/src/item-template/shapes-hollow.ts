@@ -2,7 +2,7 @@
 // vnější stěna, okraj, vnitřní stěna a dno, nic se neodečítá. Kontroluje výšky a šířku okraje,
 // tloušťku stěny a dna hlídá hollow-check.ts.
 import type { LoftHollow, LoftShape } from './custom-types.ts';
-import { arcRings, ringOf, type LoftRing } from './loft-mesh.ts';
+import { arcRings, markEnds, ringOf, type LoftRing } from './loft-mesh.ts';
 import { endOf, filletOf, mm, sectionRows } from './loft-sections.ts';
 import type { Row, Uvw } from './loft-wall.ts';
 import { depthIn, gap, thickEnough } from './hollow-check.ts';
@@ -90,13 +90,11 @@ export function hollowRings(
   if (!thickEnough(h, { outer, inner, at, base: o.base }, path, c)) return null;
   const top = endOf([...bottom.rows].reverse(), rim, false, `${path}.rimFillet`, c);
   if (!top) return null;
-  const first = h.sections[0]?.edge;
-  const last = h.sections.at(-1)?.edge;
-  const own: LoftRing[] = [
-    ...arcRings(top.arc).reverse(),
-    ...[...top.rows].reverse().map(ringOf),
-    ...arcRings(bottom.arc),
-  ].map((r, i, all) => ((i === 0 && first) || (i === all.length - 1 && last) ? { ...r, edge: true } : r));
+  const own = markEnds(
+    [...arcRings(top.arc).reverse(), ...[...top.rows].reverse().map(ringOf), ...arcRings(bottom.arc)],
+    h.sections[0]?.edge,
+    h.sections.at(-1)?.edge,
+  );
   const lip = rimRing(o.shell.at(-1) as LoftRing, own[0] as LoftRing, o.rim + rim, `${path}.rimFillet`, c);
   if (!lip) return null;
   own[0] = lip;

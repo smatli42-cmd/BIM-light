@@ -6,7 +6,7 @@ import { boxed, elementEdges, maskSegments, type Boxed } from './element-edges.t
 import { sameMesh, sameSolid } from './item-mesh.ts';
 import { meshGeometry, MM, slabGeometry, type Materials } from './mesh.ts';
 import { sameData, sameList } from './same-data.ts';
-import { contourGeometry } from './silhouette-lines.ts';
+import { contourGeometry, type Contour } from './silhouette-lines.ts';
 import { sketchSegments } from './sketch.ts';
 import type { Slab } from './slice.ts';
 import type { Solid } from './solids.ts';
@@ -60,7 +60,7 @@ export class ElementNode {
   private lines: LineSegments | null = null;
   /** Silueta oblých těles; mění se jen s jejich sítí, ne s pohledem. */
   private contour: LineSegments | null = null;
-  private round: readonly (readonly number[])[] = [];
+  private round: readonly Contour[] = [];
   private edgeKey: readonly unknown[] = [];
   private edgeData: readonly number[] = [];
   private edgeSketch = false;
@@ -181,7 +181,9 @@ export class ElementNode {
 
   /** Silueta oblých těles; stejná síť si nechá geometrii a jen přepne materiál. */
   private setContour(mats: Materials) {
-    const round = this.solids.flatMap((s) => (s.round && s.mesh?.length ? [s.mesh] : []));
+    const round = this.solids.flatMap((s) =>
+      s.round && s.mesh?.length ? [{ mesh: s.mesh, buried: s.buried, rounded: s.rounded }] : [],
+    );
     if (!sameList(this.round, round)) {
       this.contour?.geometry.dispose();
       this.contour?.removeFromParent();

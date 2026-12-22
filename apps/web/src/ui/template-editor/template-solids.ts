@@ -5,6 +5,7 @@ import {
   sizeMeasure,
   solidEdges,
   stairTriangles,
+  type ItemSolid,
   type PartSolid,
   type Vec3,
 } from '@bim-light/core';
@@ -20,19 +21,26 @@ const flip = (p: Vec3): Vec3 => ({ x: p.x, y: -p.y, z: p.z });
 const PLACE = { key: 'template-editor', point: flip, dir: flip, mirror: true } as const;
 const flat = (pts: readonly Vec3[]) => pts.flatMap((p) => [p.x, p.y, p.z]);
 
-function shape(x: PartSolid): { mesh: number[]; edges: number[] } | null {
-  if (x.mesh)
-    return meshPart([
-      {
-        faces: [],
-        key: '',
-        boardId: x.part,
-        materialId: null,
-        clipped: false,
-        role: x.role,
-        mesh: { local: x.mesh, place: PLACE },
-      },
-    ]);
+/** Díl ze sítě jako těleso předmětu (jen pro výpočet hran a siluety). */
+const meshSolid = (x: PartSolid): ItemSolid[] =>
+  x.mesh && !x.cut
+    ? [
+        {
+          ...{ faces: [], key: '', boardId: x.part, materialId: null, clipped: false, role: x.role },
+          mesh: { local: x.mesh, place: PLACE },
+        },
+      ]
+    : [];
+
+function shape(x: PartSolid, all: readonly PartSolid[]): { mesh: number[]; edges: number[] } | null {
+  if (x.mesh) {
+    // Hrany jako v projektu: díly téže skupiny jsou jeden kus.
+    const others = all.filter((o) => o !== x);
+    return meshPart(meshSolid(x), {
+      same: others.filter((o) => o.role === x.role).flatMap(meshSolid),
+      hiding: others.flatMap(meshSolid),
+    });
+  }
   const faces = partFaces(x).map((f) => [...f].reverse().map(flip));
   const solid = { faces, key: x.part };
   return { mesh: stairTriangles(solid).flatMap(flat), edges: solidEdges([solid]) };
@@ -65,7 +73,7 @@ export function templateSolids3d(
 ): Solid[] {
   if (!t.parts.length) return [emptyBox(t, e)];
   return e.solids.flatMap((x) => {
-    const own = x.cut ? null : shape(x);
+    const own = x.cut ? null : shape(x, e.solids);
     if (!own) return [];
     const mat = roleMaterial(s.model, t, x.role);
     return [

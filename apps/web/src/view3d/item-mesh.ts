@@ -1,28 +1,66 @@
 // Předměty ze sítě trojúhelníků ve 3D (navrh-3d-tvary T1): trojúhelníky, hladké normály a vyznačené hrany
 // spočítá jádro (mesh/shade.ts) jednou na tvar, tady se jen spojí do tělesa barvy. Normály se drží u pole
 // trojúhelníků: ořez rovinou nebo kvádrem vyrobí jiné pole, pro ně se spočítají znovu (normals.ts).
-import { meshBuffers, type ItemSolid } from '@bim-light/core';
+import { edges3d, meshBuffers, type ItemSolid, type Vec3 } from '@bim-light/core';
 import { Float32BufferAttribute, type BufferGeometry } from 'three';
 import { keepItems, sameData } from './same-data.ts';
 import type { Solid } from './solids.ts';
 
 const NORMALS = new WeakMap<readonly number[], readonly number[]>();
 
-/** Tělesa ze sítí jedné barvy: trojúhelníky a hrany v mm; null = žádné těleso ze sítě. */
-export function meshPart(xs: readonly ItemSolid[]): { mesh: number[]; edges: number[]; round: true } | null {
-  const mesh: number[] = [];
-  const normals: number[] = [];
-  const edges: number[] = [];
+export interface MeshPart {
+  readonly mesh: number[];
+  readonly edges: number[];
+  readonly round: true;
+  /** Zaoblené hrany (úsečka a dvě normály, 12 čísel) – kreslí je silueta podle pohledu. */
+  readonly rounded?: number[];
+  /** Body sítě schované v jiném dílu [x, y, z, …] – silueta se tam nekreslí. */
+  readonly buried?: number[];
+}
+
+const sitesOf = (list: readonly ItemSolid[], own: unknown) =>
+  list.flatMap((x) => (x.mesh && x.mesh.local !== own ? [x.mesh.local] : []));
+
+/** Trojice čísel převedené do modelu: body `point`, směry `dir`. */
+function pushPlaced(out: number[], src: readonly number[], to: (i: number) => (v: Vec3) => Vec3) {
+  for (let i = 0; i + 2 < src.length; i += 3) {
+    const p = to(i / 3)({ x: src[i] as number, y: src[i + 1] as number, z: src[i + 2] as number });
+    out.push(p.x, p.y, p.z);
+  }
+}
+
+/**
+ * Tělesa ze sítí jedné barvy: trojúhelníky a hrany v mm; null = žádné těleso ze sítě. Díly `xs` jsou jeden kus (hrany
+ * spár mezi nimi nejsou vidět, `same` ho smí rozšířit), `hiding` = všechny neprůhledné díly předmětu.
+ */
+export function meshPart(
+  xs: readonly ItemSolid[],
+  o: { readonly same?: readonly ItemSolid[]; readonly hiding?: readonly ItemSolid[] } = {},
+): MeshPart | null {
+  type Lists = Record<'mesh' | 'normals' | 'edges' | 'rounded' | 'buried', number[]>;
+  const out: Lists = { mesh: [], normals: [], edges: [], rounded: [], buried: [] };
   for (const { mesh: own } of xs) {
     if (!own) continue;
-    const b = meshBuffers(own.local, own.place);
-    for (const v of b.positions) mesh.push(v);
-    for (const v of b.normals) normals.push(v);
-    for (const v of b.edges) edges.push(v);
+    const { local, place } = own;
+    const b = meshBuffers(local, place);
+    for (const v of b.positions) out.mesh.push(v);
+    for (const v of b.normals) out.normals.push(v);
+    const e = edges3d(local, sitesOf(o.same ?? xs, local), sitesOf(o.hiding ?? xs, local));
+    pushPlaced(out.edges, e.lines, () => place.point);
+    pushPlaced(out.rounded, e.rounded, (i) => (i % 4 < 2 ? place.point : place.dir));
+    for (const i of e.buried) {
+      const p = place.point(local.points[i] as Vec3);
+      out.buried.push(p.x, p.y, p.z);
+    }
   }
+  const { mesh, edges, rounded, buried } = out;
   if (!mesh.length) return null;
-  NORMALS.set(mesh, normals);
-  return { mesh, edges, round: true };
+  NORMALS.set(mesh, out.normals);
+  return {
+    ...{ mesh, edges, round: true },
+    ...(rounded.length && { rounded }),
+    ...(buried.length && { buried }),
+  };
 }
 
 /** Doplní hotové normály; false = pole trojúhelníků je nemá (jiné těleso nebo ořez). */

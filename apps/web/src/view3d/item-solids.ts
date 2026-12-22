@@ -54,9 +54,11 @@ export function itemSolids3d(model: Model, it: Item): Solid[] {
     const key = x.materialId ?? `role:${x.role}`;
     groups.set(key, [...(groups.get(key) ?? []), x]);
   }
+  const material = (x: ItemSolid) => (x.materialId ? model.materials[x.materialId] : undefined);
+  const hiding = [...groups.values()].flat().filter((x) => x.mesh && materialOpacity(material(x)) >= 1);
   return [...groups].flatMap(([, list]) => {
     const materialId = list[0]?.materialId ?? null;
-    const mat = materialId ? model.materials[materialId] : undefined;
+    const mat = list[0] && material(list[0]);
     const base = {
       elementId: it.id,
       materialId,
@@ -65,7 +67,7 @@ export function itemSolids3d(model: Model, it: Item): Solid[] {
       slabs: [],
     };
     const flats = list.filter((x) => !x.mesh);
-    const round = meshPart(list);
+    const round = meshPart(list, { hiding });
     return [
       ...(flats.length
         ? [

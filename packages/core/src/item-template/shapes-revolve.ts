@@ -5,7 +5,7 @@ import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { CREASE_DEG, outwardMesh, ROUND_SEGMENTS, skin, type TriMesh } from '../mesh/index.ts';
 import { arcPoints } from './arc-points.ts';
-import type { PartShape } from './custom-types.ts';
+import type { EdgeMark, PartShape } from './custom-types.ts';
 import { contourOf, contourProblem, num, placeOn, type ShapeCtx } from './shape-context.ts';
 
 type Revolve = Extract<PartShape, { kind: 'revolve' }>;
@@ -48,11 +48,14 @@ function numbers(s: Revolve, c: ShapeCtx) {
 /** Profil [poloměr, výška] na body: body na ose přesně 0; chyba, když přechází přes osu. */
 function profileRing(s: Revolve, offset: number, c: ShapeCtx) {
   const path = `${c.path}.shape.profile`;
-  const marks = new Set<number>();
+  const marks = new Map<number, EdgeMark>();
   // Vyznačené body definice (edges) dostanou index po rozložení oblouků.
   const raw = contourOf(s.profile, path, c, (k) => {
     const r = arcPoints(k.points, k.bulges);
-    for (const i of s.edges ?? []) marks.add(r.start[i] ?? -1);
+    for (const e of s.edges ?? []) {
+      const q = typeof e === 'number' ? { at: e, edge: true } : e;
+      marks.set(r.start[q.at] ?? -1, q.edge);
+    }
     return r.points;
   });
   if (!raw) return null;
@@ -70,8 +73,8 @@ function profileRing(s: Revolve, offset: number, c: ShapeCtx) {
     c.issues.push({ path, message: problem });
     return null;
   }
-  for (const i of corners(ring)) marks.add(i);
-  return { ring, marks: [...marks].filter((i) => (ring[i]?.x ?? 0) > 0) };
+  for (const i of corners(ring)) if (!marks.has(i)) marks.set(i, true);
+  return { ring, marks: [...marks].filter(([i, edge]) => edge && (ring[i]?.x ?? 0) > 0) };
 }
 
 /** Obrys čela jako lomené čáry; `flush` = obě čela v jedné rovině (180°), úsek na ose pak není hrana. */
@@ -107,11 +110,12 @@ export function revolve(o: Vec3, s: Revolve, c: ShapeCtx): TriMesh | null {
   });
   const [first, last] = [rings[0] as number[], rings.at(-1) as number[]];
   const around = full ? [...rings, first] : rings;
-  const edges = p.marks.map((i) => around.map((r) => r[i] as number));
+  const edges = p.marks.map(([i]) => around.map((r) => r[i] as number));
   // Rovná čela části kruhu mají vyznačený celý obrys.
   const onAxis = poles.map((q) => q !== null);
   const flush = Math.abs(v.angle - 180) < 1e-6;
   if (!full) edges.push(...[first, last].flatMap((r) => capOutline(r, onAxis, flush)));
   const triangles = skin(points, rings, full ? 'wrap' : { start: p.ring, end: p.ring });
-  return outwardMesh({ points, triangles, edges });
+  const always = p.marks.flatMap(([, edge], k) => (edge === 'always' ? [k] : []));
+  return outwardMesh({ points, triangles, edges, ...(always.length && { always }) });
 }

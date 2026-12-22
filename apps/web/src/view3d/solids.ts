@@ -41,6 +41,10 @@ export interface Solid {
   readonly edges?: readonly number[];
   /** Oblé těleso ze sítě: kreslí se i jeho silueta podle směru pohledu (silhouette-lines.ts). */
   readonly round?: true;
+  /** Zaoblené hrany [úsečka 6 čísel, normály obou ploch 6 čísel, …] – kreslí se mimo obrys podle pohledu. */
+  readonly rounded?: readonly number[];
+  /** Body sítě schované uvnitř jiného dílu [x, y, z, …] v mm – silueta mezi nimi se nekreslí. */
+  readonly buried?: readonly number[];
   /** Skryje hrany prvku v bodech, kde vrací true (kouty otvoru s obloukem vyplněné výplní). */
   readonly edgeMask?: (q: readonly [number, number, number]) => boolean;
 }
