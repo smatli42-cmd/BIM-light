@@ -58,7 +58,7 @@ export function sectionElements(model: Model, s: Section): SectionElements {
       )
     : model;
   const hiddenOpenings = Object.values(m.openings).filter(
-    (o) => !resolveGraphics(model.display, s, openingFacts(o)).effect.visible,
+    (o) => !resolveGraphics(model.display, s, openingFacts(model, o)).effect.visible,
   );
   if (hiddenOpenings.length)
     m = removeOpenings(

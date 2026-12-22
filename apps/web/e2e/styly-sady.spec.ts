@@ -106,7 +106,9 @@ test.describe('navrh-sablony-pohledy / část 2: styly jako sady (SP1)', () => {
     await expect(page.getByTestId('phase-menu')).toContainText('Bourací práce');
   });
 
-  test('navrh-sablony-pohledy / část 2.1: nabídku sad zavře Esc stisknuté hned po otevření', async ({ page }) => {
+  test('navrh-sablony-pohledy / část 2.1: nabídku sad zavře Esc stisknuté hned po otevření', async ({
+    page,
+  }) => {
     await open(page);
     // Esc přijde v tomtéž snímku, kdy se nabídka vykreslila – dřív se ztratilo a další klik ji zavřel.
     await page.evaluate(async () => {

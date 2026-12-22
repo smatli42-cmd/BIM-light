@@ -18,3 +18,4 @@ export * from './cutters.ts';
 export * from './jamb-map.ts';
 export * from './name.ts';
 export { DEFAULT_INSULATION_OVERLAP, insulationOverlapSetting } from './insulation-overlap.ts';
+export * from './layer.ts';

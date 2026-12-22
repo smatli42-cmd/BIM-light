@@ -6,6 +6,7 @@ import {
   detailOf,
   fillSolidsDetailed,
   openingFacts,
+  openingLayerState,
   resolveGraphics,
   roofWindowSolids,
   slabOpeningFacts,
@@ -37,8 +38,8 @@ export const hasFill = (o: Opening): boolean => !!o.fill && o.variant.kind === '
 
 /** Okno nebo dveře v otvoru; skryté filtrem nebo pravidlem = nic. */
 export function openingFill3d(model: Model, view: GraphicView, o: Opening): Solid[] {
-  const g = resolveGraphics(model.display, view, openingFacts(o)).effect;
-  if (!g.visible) return [];
+  const g = resolveGraphics(model.display, view, openingFacts(model, o)).effect;
+  if (!g.visible || !openingLayerState(model, view, o).visible) return [];
   return withLook(partSolids(o.id, fillSolidsDetailed(model, o, detailOf(model.display, view))), lookOf(g));
 }
 
@@ -51,5 +52,7 @@ export const roofWindowsOf = (model: Model, roof: Roof): SlabOpening[] =>
 /** Střešní okno (návrh střešních oken 3.3): stejné díly jako okno ve stěně, v rovině střechy. */
 export function roofFill3d(model: Model, view: GraphicView, o: SlabOpening): Solid[] {
   const g = resolveGraphics(model.display, view, slabOpeningFacts(o)).effect;
-  return g.visible ? withLook(partSolids(o.id, roofWindowSolids(model, o)), lookOf(g)) : [];
+  return g.visible && openingLayerState(model, view, o).visible
+    ? withLook(partSolids(o.id, roofWindowSolids(model, o)), lookOf(g))
+    : [];
 }

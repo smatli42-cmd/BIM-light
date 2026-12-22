@@ -17,7 +17,7 @@ export function hiddenByLayer(
   it: ModelItem,
   facts: ElementFacts,
 ): Reason | null {
-  const layer = layerForSubject(m.display, facts.layer ?? itemSubject(it));
+  const layer = layerForSubject(m.display, facts.layer ?? itemSubject(m, it));
   const group = rulesFor(it.kind).annotation
     ? (it.record as { annotationLayerId?: string }).annotationLayerId
     : undefined;

@@ -52,7 +52,7 @@ const FACTS: { readonly [K in ElementKind]: FactsOf<K> } = {
   worktop: (_m, w) => worktopFacts(w),
   roofFrame: null,
   dormer: null,
-  opening: (_m, o) => openingFacts(o),
+  opening: (m, o) => openingFacts(m, o),
   slabOpening: (_m, o) => slabOpeningFacts(o),
   // Vpusť se kreslí s deskou (položka kresby desky „Vpusti“): grafika hostitelské desky.
   drain: (m, d) => {
@@ -80,7 +80,7 @@ function factsOf(m: Model, it: ModelItem): ElementFacts {
   const group = (it.record as { annotationLayerId?: string }).annotationLayerId;
   return {
     ...f,
-    layer: f.layer ?? itemSubject(it),
+    layer: f.layer ?? itemSubject(m, it),
     ...(group && !f.annotationLayerId ? { annotationLayerId: group } : {}),
   };
 }

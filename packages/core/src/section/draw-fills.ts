@@ -1,5 +1,6 @@
 // Okna a dveře v řezu a pohledu (katalog okna-dveře 18, 20; pokyn uživatele 2026-11-30): pohledové plochy
 // rámu, křídel a skla a značky otevírání a kování podle položek kresby stylu (style/items/).
+import { openingLayerState } from '../opening/layer.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -35,8 +36,8 @@ export function fillItems(
   const ids = new Set(walls.map((w) => w.wall.id));
   return Object.values(m.openings).flatMap(
     each(log, 'opening', (o): ProjItem[] => {
-      if (!o.fill || !ids.has(o.hostId)) return [];
-      const g = resolveGraphics(m.display, s, openingFacts(o));
+      if (!o.fill || !ids.has(o.hostId) || !openingLayerState(m, s, o).visible) return [];
+      const g = resolveGraphics(m.display, s, openingFacts(m, o));
       const prefix = fillPrefix(m.windowTypes[o.fill.typeId]?.kind ?? 'window');
       const e = g.effect.visible ? fillElevation(m, o, f, fillViewOptions(g, prefix)) : null;
       return e ? [{ elementId: o.id, depth: e.depth, shapes: e.shapes, marks: e.marks, g, prefix }] : [];

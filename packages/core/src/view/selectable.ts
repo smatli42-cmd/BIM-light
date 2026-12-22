@@ -35,7 +35,7 @@ export function isSelectable(model: Model, view: View, id: Id): boolean {
   if (!it) return false;
   const r = rulesFor(it.kind);
   if (!r.selectable || !r.category || !inPlanView(model, view, it)) return false;
-  const subject = itemSubject(it);
+  const subject = itemSubject(model, it);
   const s = r.annotation
     ? annotationState(
         model.display,

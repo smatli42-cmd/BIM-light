@@ -1,6 +1,7 @@
 // Střešní okna v řezu a pohledu (návrh střešních oken 3.3, E2): viditelná okna (kategorie otvorů, funkce
 // grafiky, skrytí v pohledu) jako řezané kusy a pohledové plochy pro section/draw.ts – rám s křídly jeden
 // kus, sklo zvlášť (bez šrafy, materiál okna není v knihovně).
+import { openingLayerState } from '../opening/layer.ts';
 import type { SkipLog } from '../draw-guard/skip-log.ts';
 import type { Model } from '../model/types.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
@@ -11,7 +12,6 @@ import { slabOpeningFacts } from '../slab-opening/draw.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import type { ResolvedEffect } from '../style/types.ts';
 import type { ViewMark } from '../window/view-marks.ts';
-import { categoryState } from '../view/effective.ts';
 import { fillViewOptions } from '../window/section-proj.ts';
 import { viewShows } from '../view/hidden.ts';
 import { convexCut, convexProjection } from './convex-solids.ts';
@@ -70,9 +70,9 @@ export function sectionRoofWindows(
 ): { cut: Cut[]; proj: Proj[] } {
   const cut: Cut[] = [];
   const proj: Proj[] = [];
-  if (!categoryState(model.display, s, 'opening').visible) return { cut, proj };
   for (const o of allSlabOpenings(model)) {
     if (!o.roofPlace || !o.fill || o.variant.kind !== 'main' || !viewShows(model, s, o.id)) continue;
+    if (!openingLayerState(model, s, o).visible) continue;
     try {
       windowItems(model, s, f, o, cut, proj);
     } catch (e) {

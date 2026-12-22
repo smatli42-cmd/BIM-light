@@ -22,7 +22,7 @@ export function pickedElement(
   if (!it || !rulesFor(it.kind).selectable) return undefined;
   // Otvor má ve 3D vlastní těleso, jen když má výplň (okno, dveře, střešní okno).
   if ((it.kind === 'opening' || it.kind === 'slabOpening') && !it.record.fill) return undefined;
-  return subjectState(m.display, view, itemSubject(it)).locked ? undefined : it.record;
+  return subjectState(m.display, view, itemSubject(m, it)).locked ? undefined : it.record;
 }
 
 /** Prvky pro „Zobrazit výběr ve 3D“ (F4): vybrané prvky s tělesem a hostitelé vybraných otvorů. */

@@ -4,6 +4,7 @@
 // parapety a zábradlí perem pohledu. Tvar a sklo řídí položka `window.sectionCut` / `door.sectionCut` (NZ3):
 // obrys hloubky rámu (výchozí Studie) nebo průřezy profilů, sklo osou nebo jako balík (obrys tloušťky
 // zasklení, výchozí jemná). Díly za rovinou = pohledové hrany se zakrytím (jen u průřezů).
+import { openingLayerState } from '../opening/layer.ts';
 import { planePolygon, type PlanePolygon } from '../covering/polygon.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
@@ -45,8 +46,8 @@ export function fillCutItems(
   const ids = new Set(walls.map((w) => w.wall.id));
   return Object.values(m.openings).flatMap(
     each(log, 'opening', (o): FillCutItem[] => {
-      if (!o.fill || !ids.has(o.hostId)) return [];
-      const g = resolveGraphics(m.display, s, openingFacts(o));
+      if (!o.fill || !ids.has(o.hostId) || !openingLayerState(m, s, o).visible) return [];
+      const g = resolveGraphics(m.display, s, openingFacts(m, o));
       const pre = fillPrefix(m.windowTypes[o.fill.typeId]?.kind ?? 'window');
       const it = g.item(`${pre}.sectionCut`);
       const cut = it ? fillSectionCut(m, o, f) : null;

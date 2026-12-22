@@ -55,7 +55,7 @@ export function elevationLook(model: Model, view: RoomElevation, room: Room) {
   return {
     room: g({ ...roomFacts(model, room), ownDefault: {} }),
     annotation: g(annotationFacts(view.id, 'dimension')),
-    opening: (o: Opening) => g(openingFacts(o)),
+    opening: (o: Opening) => g(openingFacts(model, o)),
     keyPlan: g({
       ...annotationFacts(view.id, 'drawing-2d'),
       ownDefault: { fillColor: KEY_PLAN_FILL },

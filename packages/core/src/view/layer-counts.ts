@@ -26,7 +26,7 @@ export function layerCounts(model: Model, storeyId: Id | null): ReadonlyMap<Id, 
           : itemStorey(model, it) === storeyId;
       if (!here) continue;
     }
-    const layer = layerForSubject(model.display, itemSubject(it));
+    const layer = layerForSubject(model.display, itemSubject(model, it));
     if (!layer) continue;
     for (const l of layerPath(model.display, layer.id)) out.set(l.id, (out.get(l.id) ?? 0) + 1);
   }

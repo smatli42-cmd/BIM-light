@@ -12,9 +12,10 @@ import { openingAcross } from './edges.ts';
 import { openingSpan } from './geometry.ts';
 import { cutRelation } from './plan-cut.ts';
 import type { Opening } from './types.ts';
+import { openingSubject } from './layer.ts';
 
 /** Fakta o otvoru pro funkci grafiky. */
-export function openingFacts(o: Opening): ElementFacts {
+export function openingFacts(model: Model, o: Opening): ElementFacts {
   const facts = {
     id: o.id,
     category: o.category,
@@ -23,6 +24,7 @@ export function openingFacts(o: Opening): ElementFacts {
     variant: variantKey(o.variant),
     typeId: '',
     materialIds: [],
+    layer: openingSubject(model, o),
   };
   return o.graphicOverride ? { ...facts, graphicOverride: o.graphicOverride } : facts;
 }

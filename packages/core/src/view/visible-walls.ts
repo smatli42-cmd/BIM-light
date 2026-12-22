@@ -30,7 +30,8 @@ const cache = new WeakMap<Model, Map<string, VisibleWalls>>();
 function withoutHiddenOpenings(model: Model, view: View): Model {
   const gone = Object.values(model.openings).filter(
     (o) =>
-      o.storeyId === view.storeyId && !resolveGraphics(model.display, view, openingFacts(o)).effect.visible,
+      o.storeyId === view.storeyId &&
+      !resolveGraphics(model.display, view, openingFacts(model, o)).effect.visible,
   );
   return gone.length
     ? removeOpenings(

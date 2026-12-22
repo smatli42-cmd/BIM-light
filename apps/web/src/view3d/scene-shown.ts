@@ -51,7 +51,7 @@ function narrowed(model: Model, view: GraphicView): Shown {
     const host = model.elements[o.hostId];
     if (!keep.has(o.hostId) || host?.category !== 'wall') return false;
     return (
-      resolveGraphics(model.display, view, openingFacts(o)).effect.visible ||
+      resolveGraphics(model.display, view, openingFacts(model, o)).effect.visible ||
       patchLook(model, view, o, host) !== null
     );
   });

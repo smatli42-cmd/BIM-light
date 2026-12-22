@@ -1,5 +1,6 @@
 // Kresba pohledu: vše se počítá z modelu (základ 4). Styl mění jen vzhled (základ 26),
 // měřítko jen tloušťky čar (základ 29) – ty ale určí až vykreslení přes tabulku per.
+import { openingLayerState } from '../opening/layer.ts';
 import { drawFloorParts } from '../covering/draw-floor-parts.ts';
 import { findWall } from '../wall/queries.ts';
 import { drawDimension } from '../dimension/draw.ts';
@@ -18,7 +19,7 @@ import { drawWalls as drawWallItems, type WallDrawItem } from '../wall/draw.ts';
 import { drawProjected, drawRefLine, filterLayers, type Structure } from '../wall/draw-extras.ts';
 import type { DrawLookup } from '../wall/draw-hatch.ts';
 import { allWallGeometry } from '../wall/geometry.ts';
-import { annotationState, categoryDetailOf, categoryState, detailOf, styleOfView } from './effective.ts';
+import { annotationState, categoryDetailOf, detailOf, styleOfView } from './effective.ts';
 import { scaleHatch } from '../hatch/scale.ts';
 import type { Hatch } from '../hatch/types.ts';
 import type { View } from './types.ts';
@@ -130,12 +131,12 @@ function hostBearing(model: Model, hostId: Id): boolean {
 /** Otvory mimo rovinu řezu (čárkovaně, plán stěn Z4). */
 function drawOpenings(model: Model, view: View, structure: Structure, log: SkipLog): Primitive[] {
   const hidden = visibleWalls(model, view).hidden;
-  if (!categoryState(model.display, view, 'opening').visible) return [];
   return Object.values(model.openings).flatMap(
     each(log, 'opening', (o) => {
       if (o.storeyId !== view.storeyId || o.variant.kind !== 'main' || hidden.has(o.hostId)) return [];
       if (structure === 'bearing-core' && !hostBearing(model, o.hostId)) return [];
-      const g = resolveGraphics(model.display, view, openingFacts(o));
+      if (!openingLayerState(model, view, o).visible) return [];
+      const g = resolveGraphics(model.display, view, openingFacts(model, o));
       if (!g.effect.visible) return [];
       const fill = o.fill ? drawFillInView(model, o, view, g) : [];
       return [...drawOpening(model, o, view.cutPlane, g), ...fill];
