@@ -1,8 +1,4 @@
 /* Obrázky krovu (K3 bod 5): technická izometrie, jen tokeny motivu – světlý i tmavý. */
-.beam-schema {
-  display: grid;
-  gap: 0.3rem;
-}
 .beam-picture {
   width: 100%;
   height: auto;
@@ -10,22 +6,8 @@
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
 }
-.beam-picture.bp-overall {
-  max-height: 11rem;
-  cursor: pointer;
-}
 .beam-picture.bp-detail {
   max-height: 8rem;
-}
-.bp-role {
-  display: grid;
-  gap: 0.1rem;
-  justify-items: center;
-}
-.bp-caption {
-  font-size: var(--fs-xs);
-  color: var(--accent);
-  font-weight: 600;
 }
 .beam-picture .bp-face {
   fill: var(--paper);
@@ -51,9 +33,6 @@
   stroke-width: 0.09;
 }
 .beam-picture .bp-on .bp-cap {
-  stroke: var(--accent);
-}
-.beam-picture.bp-overall g:hover .bp-face {
   stroke: var(--accent);
 }
 .beam-picture .bp-dim line {

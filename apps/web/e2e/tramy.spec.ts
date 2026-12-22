@@ -3,6 +3,7 @@
 // kreslení trámu ve skutečné výšce (bod řezu = 3D bod) a Del.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, open } from './helpers.ts';
+import { beamSection, newBeamRole } from './krov-helpers.ts';
 
 interface BeamRow {
   id: string;
@@ -24,7 +25,8 @@ test('S4a / půdorys: nástroj Trám – dva kliky, výšky z info boxu, výběr
 }) => {
   await open(page);
   await page.getByTestId('tool-beam').click();
-  await page.getByTestId('new-beam-role').selectOption('purlin');
+  await newBeamRole(page, 'purlin');
+  await beamSection(page, 'pos');
   await setNumber(page, 'new-beam-start-z', '2400');
   await setNumber(page, 'new-beam-end-z', '2400');
   await clickAt(page, 0, 0);
@@ -43,12 +45,14 @@ test('S4a / půdorys: nástroj Trám – dva kliky, výšky z info boxu, výběr
   await expect
     .poll(async () => (await page.evaluate(() => window.__bim!.selection())).beams)
     .toEqual([b!.id]);
-  await expect(page.getByTestId('beam-length')).toHaveText('4000 mm');
+  await beamSection(page, 'geom');
+  await expect(page.getByTestId('beam-length')).toHaveText('4 000 mm');
   // Úchop konce: tažení na x = 5000 (Alt bez přichycení), výška zůstane.
   await clickAt(page, 4000, 0);
   await clickAt(page, 5000, 0, 'Alt');
   await expect.poll(async () => (await beams(page))[0]!.end).toEqual({ x: 5000, y: 0, z: 2400 });
   // Kopie v rozteči 1000 po ose Y, 2×.
+  await beamSection(page, 'array');
   await page.getByTestId('beam-array-dir').selectOption('y');
   await setNumber(page, 'beam-array-spacing', '1000');
   await setNumber(page, 'beam-array-count', '2');
@@ -85,7 +89,7 @@ test('S4a / řez: scéna krov – trám nakreslený v řezu leží ve skutečné
   await expect(page.getByTestId('section-canvas')).toHaveAttribute('data-view', /"s"/);
   const before = (await beams(page)).length;
   await page.getByTestId('tool-beam').click();
-  await page.getByTestId('new-beam-role').selectOption('collar');
+  await newBeamRole(page, 'collar');
   // Kleština v řezu: z u = 3000 do u = 7000 ve výšce 1800 (Alt = bez přichycení).
   const sec = await page.evaluate(
     () => Object.values(window.__bim!.model().sections).find((s) => s.name === 'Řez A')!.id,
@@ -159,14 +163,16 @@ test('hlášení uživatele 2026-11-28 / řez: kurzor kříž, značka přichyce
     vAlign: string;
   }[];
   expect(row[0]!.vAlign).toBe('bottom');
-  // Výběr krokve v řezu a zakončení konce svisle (info box Zakončení).
+  // Výběr krokve v řezu a zakončení konce svisle (panel, Zakončení).
   await page.keyboard.press('Escape');
   const mid = await at(page, 2250 - y0, 3050 + 80);
   await page.mouse.move(mid.x, mid.y, { steps: 2 });
   await page.mouse.down();
   await page.mouse.up();
   await expect.poll(async () => (await page.evaluate(() => window.__bim!.selection())).beams).toEqual([r.id]);
-  await page.getByTestId('beam-end-cut').selectOption('vertical');
+  await beamSection(page, 'cuts');
+  await page.getByTestId('beam-end-cut').click();
+  await page.getByTestId('beam-end-cut-vertical').click();
   await expect
     .poll(async () => {
       const rows = (await page.evaluate(() => window.__bim!.query('beam.list', { role: 'rafter' }))) as {
@@ -233,6 +239,7 @@ test('požadavek uživatele 2026-11-28 / Zakončit podle střechy: krokev na oka
   );
   await clickAt(page, 1500, 1500);
   await expect.poll(async () => (await page.evaluate(() => window.__bim!.selection())).beams).toEqual([r]);
+  await beamSection(page, 'cuts');
   await page.getByTestId('beam-cut-roof').click();
   await expect.poll(async () => Math.round((await ends(page, r))[0]?.point.y ?? 0)).toBe(-500);
   expect(Math.round((await ends(page, r))[1]?.point.y ?? 0)).toBe(4000);

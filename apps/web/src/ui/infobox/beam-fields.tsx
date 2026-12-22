@@ -26,12 +26,12 @@ export const ROLE_OPTIONS: [string, string][] = BEAM_ROLES.map((r) => [r, BEAM_R
 export const V_OPTIONS: [string, string][] = BEAM_V_ALIGNS.map((v) => [v, V_ALIGN_LABEL[v]]);
 export const H_OPTIONS: [string, string][] = BEAM_H_ALIGNS.map((v) => [v, H_ALIGN_LABEL[v]]);
 
-/** Typy trámů projektu jako volby; `byRole` = první volba „podle role“ (výchozí průřez role). */
+/** Typy trámů projektu jako volby; `byRole` = první volba „podle prvku“ (výchozí průřez prvku). */
 export function typeOptions(m: Model, byRole?: BeamRole): [string, string][] {
   const types: [string, string][] = Object.values(m.beamTypes).map((t) => [t.id, `${t.mark} · ${t.name}`]);
   if (!byRole) return types;
   const def = m.beamTypes[DEFAULT_BEAM_TYPE[byRole]];
-  return [['', `podle role (${def?.name ?? '—'})`], ...types];
+  return [['', `podle prvku · ${def?.name ?? '—'}`], ...types];
 }
 
 export function Select(p: {

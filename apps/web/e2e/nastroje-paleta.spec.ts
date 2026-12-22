@@ -21,7 +21,7 @@ const TOOLS = [
 ];
 
 /** Název nástroje v paletě C (R3); kde maketa paletu pojmenovala jinak, info box nese název nástroje. */
-const INFO_NAME: Record<string, string> = { section: 'Řez' };
+const INFO_NAME: Record<string, string> = { section: 'Řez', beam: 'Nový trám' };
 const label = (tool: string) =>
   INFO_NAME[tool] ?? MODEL_SET.groups.flatMap(menuTools).find((x) => x.id === `tool-${tool}`)!.label;
 
@@ -70,7 +70,7 @@ test('hlášení uživatele 2026-11-28 / paleta: po nakreslené (vybrané) stře
   await expect.poll(async () => (await page.evaluate(() => window.__bim!.selection())).roofs.length).toBe(1);
   await page.getByTestId('tool-beam').click();
   expect(await page.evaluate(() => window.__bim!.tool())).toBe('beam');
-  await expect(page.getByTestId('infobox-title')).toHaveText('Trám');
+  await expect(page.getByTestId('infobox-title')).toHaveText('Nový trám');
   await expect(page.getByTestId('new-beam-role')).toBeVisible();
 });
 

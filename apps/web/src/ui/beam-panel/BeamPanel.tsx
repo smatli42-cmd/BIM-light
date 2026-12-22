@@ -1,8 +1,7 @@
-// Panel vlastností trámů a prvků krovu podle schválené makety (docs/maketa-panel-tramu.md, varianta A) za
-// přepínačem ?flags=panel-tramu. Bez přepínače, u smíšeného výběru a u celé skupiny zůstává dnešní info box.
+// Panel vlastností trámů a prvků krovu podle schválené makety (docs/maketa-panel-tramu.md, varianta A).
+// U smíšeného výběru a u celé skupiny zůstává společný info box (infobox/BeamInfo.tsx).
 import { findBeam, type Beam } from '@bim-light/core';
 import { useState } from 'preact/hooks';
-import { flag } from '../../flags.ts';
 import { setFieldHint } from '../../session/field-hint.ts';
 import { groupUi, selectedGroups } from '../../session/groups.ts';
 import type { Session } from '../../session/session.ts';
@@ -22,9 +21,8 @@ export function onlyBeams(s: Session): Beam[] | null {
   return beams.every((b): b is Beam => !!b) ? beams : null;
 }
 
-/** Co panel ukáže: nový trám, vybrané trámy, nebo null = dnešní info box. */
+/** Co panel ukáže: nový trám, vybrané trámy, nebo null = společný info box. */
 export function beamPanelMode(s: Session): 'new' | Beam[] | null {
-  if (!flag('panel-tramu')) return null;
   if (s.tool.id === 'beam') return 'new';
   return showsSelection(s) ? onlyBeams(s) : null;
 }

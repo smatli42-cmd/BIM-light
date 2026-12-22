@@ -22,7 +22,6 @@ import { ModelCheckSection } from './ModelCheck.tsx';
 import { NewWallInfo } from './WallInfo.tsx';
 import { NewSlabInfo } from './SlabInfo.tsx';
 import { NewRoofInfo } from './RoofNewInfo.tsx';
-import { NewBeamInfo } from './BeamNewInfo.tsx';
 import { JoinInfo } from './JoinInfo.tsx';
 import { NewRoomPanel } from './RoomInfo.tsx';
 import { NewSectionInfo } from './SectionInfo.tsx';
@@ -106,7 +105,6 @@ export function InfoContent({ s }: { s: Session }) {
   if (id === 'cabinet') return <NewCabinetInfo s={s} />;
   if (id === 'item') return <NewItemInfo s={s} />;
   if (id === 'electro') return <NewElectroInfo s={s} />;
-  if (id === 'beam') return <NewBeamInfo s={s} />;
   if (id === 'room') return <NewRoomPanel s={s} />;
   if (id === 'section') return <NewSectionInfo s={s} />;
   if (id === 'levelDim') return <NewLevelDimInfo s={s} />;

@@ -2,6 +2,7 @@
 // sloupek plné vazby → info box Plná vazba → poloha od začátku hřebene posune celou vazbu a zamkne ji;
 // okno Nastavení krovu → předvolba Ležatá stolice → šikmé sloupky.
 import { expect, test, type Page } from './base.ts';
+import { beamSection } from './krov-helpers.ts';
 import { clickAt } from './helpers.ts';
 
 interface Truss {
@@ -52,9 +53,11 @@ test('S4c: stávající krov – sloupek plné vazby → Plná vazba → poloha 
   await expect
     .poll(async () => t!.beamIds.includes((await page.evaluate(() => window.__bim!.selection().beams))[0]!))
     .toBe(true);
-  const box = page.getByTestId('truss-move');
+  await beamSection(page, 'truss');
+  const box = page.getByTestId('fp-sec-truss');
   await expect(box).toBeVisible();
-  await expect(page.getByTestId('truss-along')).toHaveValue(String(t!.along));
+  const along = async () => Number((await page.getByTestId('truss-along').inputValue()).replace(/\s/g, ''));
+  await expect.poll(along).toBe(t!.along);
   await page.getByTestId('truss-along').fill('6000');
   await page.getByTestId('truss-along').press('Enter');
   await expect.poll(async () => (await trusses(page, rid))[1]?.along).toBe(6000);

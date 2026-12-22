@@ -62,7 +62,7 @@ export const PANEL_TRAMU: Sample = {
   kind: 'scena',
   date: '2026-12-22',
   description:
-    'Dva domky s krovem, ve kterých je každý z 12 prvků krovu. Otevři s ?flags=panel-tramu. Zkus: 1) klikni na ' +
+    'Dva domky s krovem, ve kterých je každý z 12 prvků krovu. Zkus: 1) klikni na ' +
     'krokev – nahoře obrázek prvku v krovu, pod ním sekce; najeď na pole (Začátek A, Natočení…) a míra se na ' +
     'obrázku zvýrazní oranžově. 2) Zakončení → klik na dlaždici: nabídka zakončení s obrázky. 3) Zarovnání a ' +
     'natočení → klik na jeden z devíti bodů průřezu nastaví osu. 4) Pásek s modrým zámečkem je upravený ručně: ' +

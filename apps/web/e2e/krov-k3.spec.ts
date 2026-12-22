@@ -1,7 +1,8 @@
-// Prohlížečové testy K3 – ruční kreslení krovu (zadání koordinátora 2026-11-29): schéma krovu v info boxu
-// přepne roli, metody podle okna (v půdorysu zašedlé metody řezu a naopak), v okně řezu vaznice klikem jako
+// Prohlížečové testy K3 – ruční kreslení krovu (zadání koordinátora 2026-11-29): dlaždice prvků v panelu
+// přepnou prvek, metody podle okna (v půdorysu čárkované metody řezu a naopak), v okně řezu vaznice klikem jako
 // průřez a sloupek dvěma kliky od stropu k vaznici – připojený k oběma; zvednutí vaznice ho protáhne; Undo.
 import { expect, test, type Page } from './base.ts';
+import { methodDisabled, newBeamRole } from './krov-helpers.ts';
 
 interface BeamRow {
   id: string;
@@ -33,32 +34,24 @@ async function clickSection(page: Page, u: number, z: number) {
   await page.mouse.up();
 }
 
-const disabled = (page: Page, value: string) =>
-  page
-    .getByTestId('beam-method')
-    .locator(`option[value="${value}"]`)
-    .evaluate((o) => (o as HTMLOptionElement).disabled);
-
-test('K3 / klik ve schématu přepne nástroj; metody podle okna; sloupek v řezu připojený k vaznici a stropu', async ({
+test('K3 / dlaždice prvku přepne nástroj; metody podle okna; sloupek v řezu připojený k vaznici a stropu', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1700, height: 1000 });
   await page.goto('./?ukazka=krov-stolice');
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('tool-beam').click();
-  await page.getByTestId('beam-schema-post').first().dispatchEvent('click');
-  await expect(page.getByTestId('new-beam-role')).toHaveValue('post');
-  await page.getByTestId('beam-schema-purlin').first().dispatchEvent('click');
-  await expect(page.getByTestId('new-beam-role')).toHaveValue('purlin');
-  // Půdorys: průřez kliknutím (jen řez) je zašedlý, na zeď jde.
-  expect(await disabled(page, 'cross')).toBe(true);
-  expect(await disabled(page, 'wall')).toBe(false);
+  await newBeamRole(page, 'post');
+  await newBeamRole(page, 'purlin');
+  // Půdorys: průřez kliknutím (jen řez) je čárkovaný, na zeď jde.
+  expect(await methodDisabled(page, 'cross')).toBe(true);
+  expect(await methodDisabled(page, 'wall')).toBe(false);
   await page.getByTestId('ct-project').click();
   await page.getByTestId('open-section-Řez A').click();
   await expect(page.getByTestId('section-canvas')).toHaveAttribute('data-view', /"s"/);
   await page.getByTestId('tool-beam').click();
-  await expect.poll(() => disabled(page, 'wall')).toBe(true);
-  expect(await disabled(page, 'cross')).toBe(false);
+  await expect.poll(() => methodDisabled(page, 'wall')).toBe(true);
+  expect(await methodDisabled(page, 'cross')).toBe(false);
   // Vaznice v řezu = průřez kliknutím (výchozí metoda role v okně řezu), mimo vazby (u = 1000).
   const before = (await beams(page)).length;
   await clickSection(page, 1000, 2600);
@@ -67,7 +60,7 @@ test('K3 / klik ve schématu přepne nástroj; metody podle okna; sloupek v řez
   expect(purlin.role).toBe('purlin');
   expect(Math.abs(purlin.end.y - purlin.start.y)).toBe(4200);
   // Sloupek: dva kliky od stropu ke spodnímu líci vaznice.
-  await page.getByTestId('beam-schema-post').first().dispatchEvent('click');
+  await newBeamRole(page, 'post');
   await clickSection(page, 1000, 0);
   await clickSection(page, 1000, 2400);
   await page.keyboard.press('Escape');
@@ -97,7 +90,7 @@ test('K3 / editor typů Trámy: tvar profilu IPE s tloušťkami, náhled průře
   await expect(page.getByTestId('beam-type-preview')).toContainText('I ');
 });
 
-test('pokyn uživatele 2026-11-29 / schéma krovu: scéna krov-schema, schéma přepne na Hambalek a Vzpěru', async ({
+test('pokyn uživatele 2026-11-29 / prvky krovu: scéna krov-schema, dlaždice přepnou na Hambalek a Vzpěru', async ({
   page,
 }) => {
   await page.goto('./?ukazka=krov-schema');
@@ -105,8 +98,6 @@ test('pokyn uživatele 2026-11-29 / schéma krovu: scéna krov-schema, schéma p
   const roles = (await beams(page)).map((b) => b.role);
   expect(roles).toEqual(expect.arrayContaining(['collarBeam', 'strut', 'post', 'purlin', 'collar']));
   await page.getByTestId('tool-beam').click();
-  await page.getByTestId('beam-schema-collarBeam').first().dispatchEvent('click');
-  await expect(page.getByTestId('new-beam-role')).toHaveValue('collarBeam');
-  await page.getByTestId('beam-schema-strut').first().dispatchEvent('click');
-  await expect(page.getByTestId('new-beam-role')).toHaveValue('strut');
+  await newBeamRole(page, 'collarBeam');
+  await newBeamRole(page, 'strut');
 });

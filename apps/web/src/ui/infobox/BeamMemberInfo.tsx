@@ -11,8 +11,8 @@ import { NumberInput } from '../NumberInput.tsx';
 import { Select } from './beam-fields.tsx';
 import { Section } from './Section.tsx';
 
-export const FOOT_LABEL = 'Výška napojení na sloupek od podlahy (mm)';
-export const FOOT_INFO =
+const FOOT_LABEL = 'Výška napojení na sloupek od podlahy (mm)';
+const FOOT_INFO =
   'Výška spodní hrany pásku v místě, kde protne líc sloupku, nad podlahou podlaží sloupku (kóta v náhledu). ' +
   'Spolu s úhlem určuje pásek: horní konec se dopočítá ke spodnímu líci vaznice, délka je výsledek.';
 

@@ -3,6 +3,7 @@
 // pásek a párová kleština klikem ve 3D okně.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, moveTo } from './helpers.ts';
+import { newBeamRole } from './krov-helpers.ts';
 
 interface Row {
   id: string;
@@ -25,9 +26,9 @@ async function openPlan(page: Page) {
 test(`${P} / Tab v nástroji Trám: sloupek pod vaznicí, pak vaznice – nový pásek`, async ({ page }) => {
   await openPlan(page);
   await page.getByTestId('tool-beam').click();
-  await page.getByTestId('new-beam-role').selectOption('brace');
-  await expect(page.getByTestId('beam-brace-sketch')).toBeVisible();
-  await expect(page.getByTestId('beam-place')).toContainText('Výška napojení na sloupek od podlahy');
+  await newBeamRole(page, 'brace');
+  await expect(page.getByTestId('fp-tab-brace')).toBeVisible();
+  await expect(page.getByTestId('fp-sec-place')).toContainText('Výška napojení');
   await moveTo(page, 9000, 2030);
   await page.keyboard.press('Tab');
   await expect(page.getByTestId('hint')).toContainText('Tab 2/2: Trám – vaznice – klik použije');
@@ -50,13 +51,14 @@ test(`${P} / hotový pásek: změna výšky napojení v info boxu (pokyn 2026-11
   await openPlan(page);
   // Pásek vpravo od prostředního sloupku dolní vaznice (osa y = 5000, spoj x = 5800).
   await clickAt(page, 5300, 5000);
-  await expect(page.getByTestId('brace-info')).toBeVisible();
-  await expect(page.getByTestId('brace-sketch')).toBeVisible();
+  await expect(page.getByTestId('fp-sec-brace')).toContainText('Výška napojení');
+  await page.getByTestId('brace-foot').hover();
+  await expect(page.getByTestId('fp-preview')).toHaveAttribute('data-view', 'brace');
   const id = (await page.evaluate(() => window.__bim!.selection().beams))[0]!;
   await page.getByTestId('brace-foot').fill('1500');
   await page.getByTestId('brace-foot').press('Enter');
   await expect.poll(async () => (await rows(page)).find((b) => b.id === id)?.end.x).toBe(6185.1);
-  await expect(page.getByTestId('brace-result')).toContainText('1185 mm');
+  await expect(page.getByTestId('brace-result')).toContainText('1 185 mm');
   // Výška nad vaznicí: příkaz odmítne, info box upozorní, pásek se nezmění.
   await page.getByTestId('brace-foot').fill('2650');
   await page.getByTestId('brace-foot').press('Enter');
@@ -87,7 +89,7 @@ test(`${P} / 3D okno: pásek, párová kleština a sloupek klikem na prvky`, asy
   await page.goto('./?ukazka=krov-pasky&3d');
   await expect.poll(() => page.evaluate(() => window.__bim3d?.drawn())).toBe(true);
   await page.getByTestId('tool-beam').click();
-  await page.getByTestId('new-beam-role').selectOption('brace');
+  await newBeamRole(page, 'brace');
   const all = await rows(page);
   const post = all.find((b) => b.role === 'post' && b.start.x === 9000 && b.start.y === 2000)!;
   const purlin = all.find((b) => b.role === 'purlin' && b.start.y === 2000)!;
@@ -100,7 +102,7 @@ test(`${P} / 3D okno: pásek, párová kleština a sloupek klikem na prvky`, asy
   await expect
     .poll(async () => (await byRole(page, 'brace')).filter((x) => x.place?.postId === post.id))
     .toHaveLength(1);
-  await page.getByTestId('new-beam-role').selectOption('collar');
+  await newBeamRole(page, 'collar');
   const rafters = (await byRole(page, 'rafter')).filter((r) => r.start.x === 7500);
   for (const r of rafters) {
     const p = (await hit(r.id))!;
@@ -108,7 +110,7 @@ test(`${P} / 3D okno: pásek, párová kleština a sloupek klikem na prvky`, asy
   }
   await expect.poll(async () => (await byRole(page, 'collar')).length).toBe(4);
   // Sloupek ve 3D: klik na vaznici (bod pod její osou) a znovu na vaznici (vršek k ní).
-  await page.getByTestId('new-beam-role').selectOption('post');
+  await newBeamRole(page, 'post');
   const lower = all.find((x) => x.role === 'purlin' && x.start.y === 5000)!;
   const q = (await hit(lower.id))!;
   await page.mouse.click(q.x, q.y);

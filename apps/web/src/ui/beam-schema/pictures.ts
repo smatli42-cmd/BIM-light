@@ -121,20 +121,3 @@ function standing(x: number): Prism[] {
     along('collarBeam', [x, -6, zp - 0.8], [x, -18, zp - 0.8], 1.2, 1.6, 'center'),
   ];
 }
-
-/** Celkové schéma krovu (stojatá stolice se 2 vaznicemi, sedlová střecha) pro panel nástroje Trám. */
-export function overall(): Prism[] {
-  const xs = [0, 5, 10];
-  return [
-    wall(-1, 11),
-    wall(-1, 11, -24),
-    wallplate(-1, 11),
-    wallplate(-1, 11, -24),
-    purlin(-1, 11),
-    purlin(-1, 11, -18),
-    ...standing(5),
-    ...xs.map((x) => rafter(x)),
-    ...xs.map((x) => backRafter(x)),
-    along('trimmer', [0, -3, zr(-3)], [5, -3, zr(-3)], 0.8, 1.6),
-  ];
-}

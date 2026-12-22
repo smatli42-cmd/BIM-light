@@ -108,16 +108,13 @@ const statusText = (v: Status) => STATUS_LABELS.find(([k]) => k === v)?.[1] ?? '
 
 function NewType({ s }: { s: Session }) {
   const d = beamDefaults(s);
-  const [first, ...types] = typeOptions(s.model, d.role);
-  // V tomto panelu „podle prvku · 80/160 C24“ místo „podle role (80/160 C24)“.
-  const byRole = first?.[1].replace(/^podle role \((.*)\)$/, 'podle prvku · $1') ?? '';
   return (
     <>
       <Stack label="Typ (průřez)" k="b h" v="sec">
         <Pick
           testid="new-beam-type"
           value={d.typeId}
-          options={[['', byRole], ...types]}
+          options={typeOptions(s.model, d.role)}
           onPick={(v) => ((d.typeId = v), s.changed())}
         />
       </Stack>

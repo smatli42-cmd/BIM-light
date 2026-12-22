@@ -6,18 +6,18 @@ přesunutí). Střechy S1–S3 a jejich rozhodnutí jsou dál v `docs/STAV-strec
 
 ## Hotovo
 
-### Panel vlastností trámů s obrázky (maketa A), 2026-12-22 – za `?flags=panel-tramu`, čeká na schválení (scéna `?ukazka=panel-tramu`)
+### Panel vlastností trámů s obrázky (maketa A), 2026-12-22 – schváleno a zapnuto natrvalo (scéna `?ukazka=panel-tramu`)
 
 Zadání `docs/maketa-panel-tramu.md`, varianta A. Změny jdou dnešními příkazy `beam.*`, `roofFrame.*`
-a `selection.*`; formát dat se nemění, bez přepínače zůstává dnešní info box.
+a `selection.*`; formát dat se nemění; smíšený výběr a celá skupina mají společný info box.
 - **Obecný díl** `apps/web/src/ui/field-picture/` (bez závislosti na trámech, počítá s ním editor typů oken a dveří):
   řádek pole nese `data-k` (klíče měr), `data-v` (pohled), obrázek `data-d`; `FieldScope` sleduje myš a kurzor,
   `Preview` přepíná pohled a zvýrazní míru, `NumField` kreslí i rozepsanou hodnotu. Styl `styles/field-panel.css`.
 - **Trámy** `apps/web/src/ui/beam-panel/`: obrázky počítá kód z průřezu, sklonu, výšek a skutečných rovin řezu
   (`beamEndPlane`); paměť podle prvku, průřezu a sklonu (motiv řeší proměnné CSS).
 - Testy `field-picture.test.ts`, `beam-panel.test.ts`, `samples/panel-tramu-sample.test.ts`, e2e
-  `panel-tramu.spec.ts`. Zapnutí: smazat `Beam*Info.tsx` starého panelu a `ui/beam-schema` (kde ho nepoužívá
-  Nastavení krovu) a přepsat e2e starého panelu.
+  `panel-tramu.spec.ts`. Starý panel nástroje Trám a schéma krovu jsou
+  smazané; `infobox/BeamInfo.tsx` zůstává pro smíšený výběr a celou skupinu.
 
 ### S4d – výstupy pro tesaře: pozice, kusovník, půdorys krovu, příčná vazba, 2026-11-30 (scéna `?ukazka=krov-kusovnik`, výkresy i v `dum`)
 

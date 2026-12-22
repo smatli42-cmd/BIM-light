@@ -1,4 +1,4 @@
-// Info box vybraných trámů (S4a): role, typ, body osy (jen u jednoho trámu: x, y a výška nad podlažím),
+// Info box vybraných trámů (S4a) u smíšeného výběru a celé skupiny; samotné trámy mají panel s obrázky (beam-panel/): role, typ, body osy (jen u jednoho trámu: x, y a výška nad podlažím),
 // délka a sklon jen ke čtení, natočení, zarovnání osy, stav, vazba na generátor (zámek ruční úpravy,
 // základ 16), parametry pásku / kleštiny (BeamMemberInfo), kopie v rozteči (vazby krovu) a smazání. Vše přes příkazy beam.* (stejně jako AI).
 import {

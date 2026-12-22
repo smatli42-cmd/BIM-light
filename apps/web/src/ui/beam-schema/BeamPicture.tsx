@@ -25,15 +25,11 @@ export interface BeamPictureProps {
   prisms: readonly Prism[];
   /** Zvýrazněné druhy (role). */
   active: readonly string[];
-  /** Klik na prvek (role); bez něj obrázek jen ukazuje. */
-  onPick?: (kind: string) => void;
   /** Kóty průřezu u prvního aktivního prvku. */
   dims?: boolean;
   testid?: string;
   /** Popis pro čtečky a bublinu. */
   label: string;
-  /** Názvy druhů pro bublinu u prvku. */
-  names?: Readonly<Record<string, string>>;
   class?: string;
   /** Směr pohledu (výchozí izometrie). */
   view?: View;
@@ -45,7 +41,6 @@ export function BeamPicture(p: BeamPictureProps) {
   const on = (k: string) => p.active.includes(k);
   const first = p.prisms.find((x) => on(x.kind));
   const d = p.dims && first ? capDims(first, 1.4, p.view ?? ISO) : null;
-  const pick = p.onPick;
   return (
     <svg
       class={`beam-picture ${p.class ?? ''}`}
@@ -65,20 +60,6 @@ export function BeamPicture(p: BeamPictureProps) {
           <line class="bp-hatch" x1="0" y1="0" x2="0" y2="0.45" />
         </pattern>
       </defs>
-      {p.prisms.map((x, i) => {
-        const cls = x.kind === 'wall' ? 'bp-wall' : on(x.kind) ? 'bp-on' : 'bp-off';
-        // Prázdná skupina na prvek: test id a bublina (klik zachytí stěny níže).
-        return (
-          <g
-            key={i}
-            class={cls}
-            data-testid={x.kind === 'wall' || !pick ? undefined : `beam-schema-${x.kind}`}
-            onClick={pick && x.kind !== 'wall' ? () => pick(x.kind) : undefined}
-          >
-            {p.names?.[x.kind] && <title>{p.names[x.kind]}</title>}
-          </g>
-        );
-      })}
       <Faces p={p} hatch={id} />
       {d && <Dim a={d.w[0]} b={d.w[1]} label={String(Math.round((first?.w ?? 0) * 100))} />}
       {d && <Dim a={d.h[0]} b={d.h[1]} label={String(Math.round((first?.h ?? 0) * 100))} />}
@@ -89,16 +70,13 @@ export function BeamPicture(p: BeamPictureProps) {
 /** Viditelné stěny od nejvzdálenější; čela trámů se šrafou. */
 function Faces({ p, hatch: id }: { p: BeamPictureProps; hatch: string }) {
   const on = (k: string) => p.active.includes(k);
-  const pick = p.onPick;
   return (
     <>
       {sceneFaces(p.prisms, p.view ?? ISO).map((f, i) => {
         const x = p.prisms[f.index] as Prism;
         const cls = x.kind === 'wall' ? 'bp-wall' : on(x.kind) ? 'bp-on' : 'bp-off';
-        const click = pick && x.kind !== 'wall' ? () => pick(x.kind) : undefined;
         return (
-          <g key={`f${i}`} class={cls} onClick={click}>
-            {p.names?.[x.kind] && <title>{p.names[x.kind]}</title>}
+          <g key={`f${i}`} class={cls}>
             <path class="bp-face" d={path(f.pts)} />
             {f.cap && x.kind !== 'wall' && <path class="bp-cap" d={path(f.pts)} fill={`url(#${id})`} />}
           </g>

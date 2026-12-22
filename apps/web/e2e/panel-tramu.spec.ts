@@ -1,7 +1,8 @@
-// Panel vlastností trámů podle makety A (docs/maketa-panel-tramu.md, ?flags=panel-tramu, scéna panel-tramu):
+// Panel vlastností trámů podle makety A (docs/maketa-panel-tramu.md, scéna panel-tramu):
 // každý řádek tabulky „co je dnes × kde je v návrhu“ – výběr jednoho i více trámů, pásek, kleština, vazba,
 // kopie, zobrazení, zamčený prvek a nový trám. Změny jdou příkazy jádra, jedna volba = jedno Zpět.
 import { expect, test, type Page } from './base.ts';
+import { beamSection as section } from './krov-helpers.ts';
 
 const M = 'maketa panelu trámů';
 
@@ -29,16 +30,11 @@ const lockedId = (page: Page) =>
 
 async function open(page: Page) {
   await page.setViewportSize({ width: 1600, height: 1000 });
-  await page.goto('./?flags=panel-tramu&ukazka=panel-tramu');
+  await page.goto('./?ukazka=panel-tramu');
   await page.waitForFunction(() => !!window.__bim);
 }
 const pick = (page: Page, ids: string[]) => page.evaluate((x) => window.__bim!.pickBeams(x), ids);
 
-/** Rozbalí sekci panelu. */
-async function section(page: Page, id: string) {
-  const head = page.getByTestId(`fp-sec-${id}-head`);
-  if ((await head.getAttribute('aria-expanded')) !== 'true') await head.click();
-}
 async function fill(page: Page, id: string, v: string) {
   await page.getByTestId(id).fill(v);
   await page.getByTestId(id).press('Enter');
@@ -236,11 +232,50 @@ test(`${M} / pravidlo 11: šipky na bodech osy trám neposunou, „různé“ se
   await expect(page.getByTestId('beam-array-spacing')).toHaveValue('800');
 });
 
-test(`${M} / zadání: bez přepínače zůstává dnešní info box`, async ({ page }) => {
-  await page.goto('./?ukazka=panel-tramu');
-  await page.waitForFunction(() => !!window.__bim);
-  const [b] = await rows(page);
-  await pick(page, [b!.id]);
-  await expect(page.locator('select[data-testid="beam-role"]')).toBeVisible();
+test(`${M} / část 1: Nastavit výšku podlaží, Skrýt, Zobrazit vše a dokončené seskupení`, async ({ page }) => {
+  await open(page);
+  const off = (await rows(page)).find((r) => r.role === 'beam' && r.start.z > 5000)!;
+  // Strop pod krovem na jiném podlaží – panel nabídne výšku podlaží podle něj.
+  const storeyId = await page.evaluate(() => {
+    const h = window.__bim!;
+    const [upper] = h.run('storey.create', { name: 'Strop', elevation: 4000, height: 3000 });
+    const typeId = Object.keys(h.model().slabTypes)[0]!;
+    const rect = { a: { x: 14000, y: -4000 }, b: { x: 20000, y: 4000 } };
+    h.run('slab.create', { storeyId: upper, typeId, rect, topOffset: 0, slabFunction: 'structure' });
+    return h.storeyId();
+  });
+  const elevation = () => page.evaluate((id) => window.__bim!.model().storeys[id]!.elevation, storeyId);
+  await pick(page, [off.id]);
+  await page.getByTestId('beam-storey-fix').click();
+  await expect.poll(elevation).toBe(4000);
+  await page.getByTestId('undo').click();
+  await expect.poll(elevation).toBe(0);
+  await section(page, 'view');
+  await expect(page.getByTestId('temp-show-all')).toHaveCount(0);
+  await page.getByTestId('temp-hide').click();
+  await expect(page.getByTestId('temp-show-all').first()).toBeVisible();
+  await pick(page, [off.id]);
+  await page.locator('.fp-aside').getByTestId('temp-show-all').click();
+  await expect(page.locator('.fp-aside').getByTestId('temp-show-all')).toHaveCount(0);
+  // Seskupit z panelu: okno s názvem, OK založí skupinu; celá skupina má společný info box.
+  const pair = (await rows(page)).filter((r) => r.place?.kind === 'collar').map((r) => r.id);
+  await pick(page, pair);
+  await page.getByTestId('group-do').first().click();
+  await page.getByTestId('group-dialog-name').fill('Kleštiny');
+  await page.getByTestId('group-dialog-ok').click();
+  await expect(page.getByTestId('group-name')).toHaveValue('Kleštiny');
+  const members = await page.evaluate(() =>
+    Object.values(window.__bim!.model().groups).flatMap((g) => g.memberIds),
+  );
+  expect([...members].sort()).toEqual([...pair].sort());
+});
+
+test(`${M} / zadání: smíšený výběr má společný info box, samotné trámy panel s obrázky`, async ({ page }) => {
+  await open(page);
+  await page.keyboard.press('Control+a');
+  await expect(page.getByTestId('beam-info')).toBeVisible();
   await expect(page.getByTestId('fp-preview')).toHaveCount(0);
+  await pick(page, [(await rows(page))[0]!.id]);
+  await expect(page.getByTestId('fp-preview')).toBeVisible();
+  await expect(page.getByTestId('beam-info')).toHaveCount(0);
 });

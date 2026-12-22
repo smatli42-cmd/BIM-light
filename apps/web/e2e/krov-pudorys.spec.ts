@@ -3,6 +3,7 @@
 // sloupku, krokve do střechy a párová kleština.
 import { expect, test, type Page } from './base.ts';
 import { clickAt } from './helpers.ts';
+import { newBeamRole as role } from './krov-helpers.ts';
 
 interface Row {
   id: string;
@@ -12,7 +13,6 @@ interface Row {
   place: { kind: string } | null;
 }
 const rows = (page: Page) => page.evaluate(() => window.__bim!.query('beam.list', {})) as Promise<Row[]>;
-const role = (page: Page, r: string) => page.getByTestId('new-beam-role').selectOption(r);
 
 test('požadavek uživatele 2026-11-28 / krov v půdorysu: pozednice, vaznice, sloupek k vaznici, pásek, krokve, kleština', async ({
   page,

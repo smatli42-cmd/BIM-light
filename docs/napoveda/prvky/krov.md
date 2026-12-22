@@ -25,7 +25,7 @@ rovnoběžného trámu (sloupku), nebo od líce stěny.
 Typicky: krokev uhni komínu – klikni na ni, na číslo k sousední krokvi a napiš 850. Vyzkoušej ve scéně
 [Dočasné kóty trámu a schodiště](ukazka:docasne-koty-prvky).
 
-## Panel vlastností s obrázky (zatím `?flags=panel-tramu`)
+## Panel vlastností s obrázky
 
 Vybraný trám má nahoře v panelu **obrázek prvku v krovu**, pod ním záložky *V krovu · Průřez · Bok* (u pásku
 a kleštiny i jejich schéma) a sekce, které sbalené ukazují souhrn.
@@ -41,7 +41,7 @@ a kleštiny i jejich schéma) a sekce, které sbalené ukazují souhrn.
 - **Nový trám** (nástroj Trám, J): dvanáct dlaždic prvků, na obrázku čísla kliků, *Umístění* jako dlaždice
   metod. Čárkovaná metoda v tomto okně nejde – důvod řekne bublina i stavový řádek.
 
-Vyzkoušej na [krovu se všemi 12 prvky](ukazka:panel-tramu) (adresa s `?flags=panel-tramu`).
+Vyzkoušej na [krovu se všemi 12 prvky](ukazka:panel-tramu).
 
 ## Plné vazby – stojatá a ležatá stolice
 
@@ -59,8 +59,8 @@ jsou jen krokve (*prázdné vazby*). V okně *Nastavení krovu* → záložka *V
 Půdní vestavba se zachovaným krovem: krov nevykresluješ trám po trámu, ale **vygeneruješ** a doladíš.
 
 1. *Nastavení krovu…* → předvolba stolice, *Stav nových trámů* = stávající, rozteč a výšky podle zaměření.
-2. Klikni na trám plné vazby → info box *Generátor krovu* → *Plná vazba*: **poloha od začátku hřebene** posune
-   celou vazbu (sloupky, pásky, vzpěry, kleštiny, hambalek), *Posunout svisle* ji zvedne či sníží. Jednotlivé
+2. Klikni na trám plné vazby → v panelu sekce *Plná vazba*: **Poloha na hřebeni** posune
+   celou vazbu (sloupky, pásky, vzpěry, kleštiny, hambalek), *Posun svisle o* ji zvedne či sníží. Jednotlivé
    trámy dolaď posunem nebo kótou. Každá ruční úprava trám **zamkne** (modrý zámeček v půdorysu).
 3. Info box střechy → *Krov* → **Zamknout vše (zaměřený krov)**: generátor pak krov nepřepočítá, ani když
    změníš střechu (nová skladba nad zachovaným krovem). *Vrátit vše generátoru* zámky zruší.
@@ -70,7 +70,7 @@ Vyzkoušej na [stávajícím krovu podle zaměření](ukazka:krov-vazby) a [lež
 ## Výstupy pro tesaře – kusovník a výkresy krovu
 
 - **Pozice** prvku: stejné prvky (role, průřez, materiál, délka řeziva na 10 mm, stav) mají stejné číslo;
-  čísluje se od pozednic, vaznic a sloupků ke krokvím a ztužení. Info box trámu ukáže *Pozice*.
+  čísluje se od pozednic, vaznic a sloupků ke krokvím a ztužení. Panel trámu ji ukáže v hlavě (*poz.*).
 - **Kusovník krovu** (Obsah → Výkazy): řádek za pozici – prvek, průřez, délka kusu, počet, celková délka,
   objem m³, materiál, stav. **Řezivo po průřezech**: počet, délka a objem m³ za každý průřez (objednávka).
   Oba jsou obyčejné výkazy – sloupce, filtr (např. jen nové prvky) i export CSV jdou upravit.
