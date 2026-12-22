@@ -56,7 +56,8 @@ const FIELDS: Record<string, JsonSchema> = {
   radius: mm('zaoblení hran čalounění R (mm)'),
   returns: S.enumOf(
     PLINTH_RETURNS,
-    'vratky soklu: auto = na volném konci (ne u stěny), none, left, right, both',
+    'vratky soklu: auto = na volném konci (ne u stěny ani u dalšího kusu; zapuštěný sokl končí v líci boku) a ' +
+      'kolem ostrůvku, none, left, right, both = na koncích linky, around = dokola všude, kde není stěna',
   ),
   depth: mm('délka vratek soklu od čela dozadu (mm); 0 = až k zádům kusů'),
   materialId: S.id,
@@ -125,8 +126,8 @@ export const assemblyAddSharedPart = defineCommand<Fields & { assemblyId: Id; ki
   label: 'Společný díl sestavy',
   description:
     'Přidá sestavě assemblyId společný díl přes víc kusů: kind topCover = krycí deska (18, přesah 20), plinth = ' +
-    'sokl (16, líc podle druhu soklu kusů: zapuštěný v líci korpusu, předsazený v líci čel, na nožkách 50 za čely; výška podle soklu; vlastní sokly kusů se skryjí, vratka na volném ' +
-    'konci), sideCover = krycí bok, backCover = krycí záda (od podlahy), strip = lišta pod horními skříňkami ' +
+    'sokl (16, líc podle druhu soklu kusů: zapuštěný v líci korpusu, předsazený v líci čel, na nožkách 50 za čely; výška podle soklu; vlastní sokly kusů se skryjí, na volném ' +
+    'konci se zalomí; linka do L / U má rohy na pokos, ostrůvek sokl ze 4 stran), sideCover = krycí bok, backCover = krycí záda (od podlahy), strip = lišta pod horními skříňkami ' +
     '(40 × 18), seat = čalouněný sedák (podklad 18 + pěna 60, R20), backrest = opěrák (400, pěna 40), custom = ' +
     'deska po straně face. Rozsah from – to (výchozí celá řada) a odsazení konců; díl je atyp – dílce upravíš ' +
     'příkazy cabinet.* (cabinet.get). Vrací id dílu.',

@@ -33,7 +33,27 @@ krokem. **+ Společný díl › Sokl** nahradí lišty skříněk jednou lištou
 - v rohu s kolmou linkou jiné sestavy se obě lišty sejdou **na pokos**,
 - různé výšky soklu v řadě hlásí panel a *Opravit* je sjednotí.
 
+## Linka do L a do U, volný konec, ostrůvek
+
+Sestava pozná své **řady** sama z polohy a natočení skříněk – nic se nenastavuje. Sokl jde po obvodu řad.
+Vyzkoušej ve scéně [Sokl po řadách](ukazka:nozky-2).
+
+- **Kout linky** (L, U) – lišty se sejdou na pokos 45°. Kolmé rameno stačí přidat do téže sestavy.
+- **Volný konec** (není tam stěna ani další kus) – sokl na nožkách a předsazený sokl se **zalomí kolem boku** se
+  stejným odsazením jako vpředu; zapuštěný sokl končí v líci boku. Postavíš-li ke konci stěnu, zalomení zmizí.
+- **Ostrůvek** – dvě řady zády k sobě nebo řada, za kterou se v místnosti dá projít, mají sokl **ze všech čtyř
+  stran**. Bez stěn kolem to program nepozná; zvol v poli *Vratky* možnost *Dokola*.
+- **Nožky** u strany, kolem které lišta jde, samy uhnou: kraj nožky je 20 mm za lícem lišty.
+
+V editoru sestavy klikni na sokl: úchopy leží na začátku první a na konci poslední řady, u linky do L se konec
+táhne po kolmém rameni. Pole *Vratky*: U volného konce (samo) / Žádné / Vlevo / Vpravo / Obě strany / Dokola.
+
+Ručně upravená lišta je **zamčená** a sama se nepřepočte. Když přestane sedět (nový kout, myčka), panel to
+hlásí a *Opravit* zámek zruší.
+
 ## Kresba a výkaz
 
 Půdorys ukáže lištu čárkovaně (střední podrobnost) a nožky kroužkem (jemná). Řez má nožku, klip a kótu rozsahu
 nastavení. Výkaz *Dílce nábytku* vypíše lištu, nožky a klipy, souhrn sestavy délku lišty v běžných metrech.
+Délka lišty s pokosem je její delší strana; poznámka říká, na které straně pokos je a zda jde o vnitřní nebo
+vnější roh.

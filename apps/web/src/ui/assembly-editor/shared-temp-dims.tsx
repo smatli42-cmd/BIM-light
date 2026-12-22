@@ -11,15 +11,15 @@ import { selectOnOpen } from '../kit/select-on-open.ts';
 /** Odstup kót od dílu v bodech plochy. */
 const OFF = 26;
 
-/** Poloha kóty na ploše: konce úsečky a místo čísla. Kóty po ose leží za zády sestavy (`box.y1`), aby
- *  nepřekryly řetězec kót před ní; zapuštění vpravo od dílu. */
+/** Poloha kóty na ploše: konce úsečky a místo čísla. Kóta konce leží hned za deskou, jejíž konec měří
+ *  (připomínka 3; v čele nad dílem), zapuštění vpravo od dílu. */
 function place(d: SharedTempDim, at: Place, box: AxisBox) {
   if (d.dir === 'x') {
-    const y = at.y - box.y1 * at.k - OFF;
+    const y = at.y - (d.across ?? box.y1) * at.k - OFF;
     const [a, b] = [at.x + d.from * at.k, at.x + d.to * at.k];
     return { x1: a, y1: y, x2: b, y2: y, tx: (a + b) / 2, ty: y };
   }
-  const x = at.x + box.x1 * at.k + OFF;
+  const x = at.x + (d.across ?? box.x1) * at.k + OFF;
   const [a, b] = [at.y - d.from * at.k, at.y - d.to * at.k];
   return { x1: x, y1: a, x2: x, y2: b, tx: x, ty: (a + b) / 2 };
 }

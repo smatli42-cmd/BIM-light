@@ -193,7 +193,7 @@ export function legRows(c: Cabinet): { name: string; count: number; kind: 'leg' 
 
 /** Nález kontroly soklu s opravou jedním příkazem. */
 export interface LegFinding {
-  readonly code: 'leg-before-plinth' | 'leg-series' | 'plinth-heights';
+  readonly code: 'leg-before-plinth' | 'leg-series' | 'plinth-heights' | 'plinth-locked';
   readonly message: string;
   readonly fix?: { readonly command: string; readonly params: Record<string, unknown> };
 }

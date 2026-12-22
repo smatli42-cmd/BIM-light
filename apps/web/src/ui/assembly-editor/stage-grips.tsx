@@ -8,6 +8,7 @@ import {
   type AssemblyView,
   type AxisBox,
   type Id,
+  type PlinthSetbackGrip,
   type SharedEndGrip,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
@@ -20,14 +21,20 @@ import { startEndDrag, type EndDragState, type Mm } from './shared-end-drag.ts';
 
 export type Drag = EndDragState | SetbackDragState;
 /** Úchop zapuštění na čele soklu (soustava sestavy) s rozsahem čela po ose. */
-export type SetbackGrip = { x: number; y: number; x0: number; x1: number };
+export type SetbackGrip = Pick<PlinthSetbackGrip, 'x' | 'y' | 'x0' | 'x1'>;
 const GRIP_PT = 9;
+
+/** Místo úchopu konce v pohledu: v půdorysu na desce řady (kolmé rameno po ose y), v čele ve výšce desky. */
+const gripAt = (g: SharedEndGrip, plan: boolean, z: number) =>
+  !plan ? { x: g.x, y: z } : g.dir === 'x' ? { x: g.x, y: g.across } : { x: g.across, y: g.x };
 
 /** Úchopy a kóty vybraného dílu ve velkém pohledu (půdorys a čelo; v řezu prázdné). Svislá souřadnice
  *  plochy je v půdorysu y (dozadu), v čele z (nahoru). */
 export interface Grips {
   readonly grips: readonly SharedEndGrip[];
-  readonly gripY: number;
+  /** Výška desky v čele (v půdorysu leží úchop na desce své řady). */
+  readonly gripZ: number;
+  readonly plan: boolean;
   readonly setback: SetbackGrip | null;
   readonly tdims: TempDims | null;
 }
@@ -43,28 +50,21 @@ export function stageGrips(
   const id = kind === 'section' ? null : sel;
   const plan = kind === 'plan';
   return {
-    grips: id ? sharedEndGrips(s.model, id) : [],
-    gripY: midY(v, id, plan),
-    setback: id && plan ? setbackGrip(v, s, id) : null,
+    grips: id ? sharedEndGrips(s.model, id).filter((g) => plan || g.dir === 'x') : [],
+    gripZ: midZ(v, id),
+    plan,
+    setback: id && plan ? plinthSetbackGrip(s.model, id) : null,
     tdims: drag ? null : tempDims(s, v, id, plan),
   };
 }
 
-export const midY = (v: AssemblyView, id: Id | null, plan = true) => {
-  // Úchop leží na desce dílu (u soklu na čelní desce, maketa s3), ne uprostřed jeho obálky.
+/** Výška nejdelší desky dílu po ose (u soklu čelní, ne boční vratky). */
+const midZ = (v: AssemblyView, id: Id | null) => {
   const q = v.pieces.find((x) => x.id === id);
   if (!q) return 0;
-  // Nejdelší deska po ose (u soklu čelní, ne boční vratky).
   const b = q.boards.reduce<AxisBox>((w, x) => (x.x1 - x.x0 > w.x1 - w.x0 ? x : w), q.boards[0] ?? q.box);
-  return plan ? (b.y0 + b.y1) / 2 : (b.z0 + b.z1) / 2;
+  return (b.z0 + b.z1) / 2;
 };
-
-/** Úchop zapuštění vybraného soklu: střed čela soklu, rozsah čela podle nejdelší desky (čelní). */
-export function setbackGrip(v: AssemblyView, s: Session, id: Id): SetbackGrip | null {
-  const g = plinthSetbackGrip(s.model, id);
-  const q = v.pieces.find((x) => x.id === id);
-  return g && q ? { x: g.x, y: g.y, x0: q.box.x0, x1: q.box.x1 } : null;
-}
 
 /** Tah z úchopu pod myší (konec dílu, nebo zapuštění soklu); mimo úchop nic. */
 export function gripDrag(c: {
@@ -79,9 +79,10 @@ export function gripDrag(c: {
   const { at, m } = c;
   const near = (x: number, y: number) =>
     Math.hypot(at.x + x * at.k - m.px, at.y - y * at.k - m.py) <= GRIP_PT;
-  const g = c.g.grips.find((x) => near(x.x, c.g.gripY));
+  const place = (x: SharedEndGrip) => gripAt(x, c.g.plan, c.g.gripZ);
+  const g = c.g.grips.find((x) => near(place(x).x, place(x).y));
   const px = { x: c.e.clientX, y: c.e.clientY };
-  if (g) return startEndDrag(c.s, c.sel, g.end, g.x, { x: g.x, y: c.g.gripY }, px, 8 / at.k, c.end);
+  if (g) return startEndDrag(c.s, c.sel, g, place(g), px, 8 / at.k, c.end);
   const sb = c.g.setback;
   return sb && near(sb.x, sb.y) ? startSetbackDrag(c.s, c.sel, sb, px, 8 / at.k) : null;
 }
@@ -93,32 +94,31 @@ export type TempDims = { dims: ReturnType<typeof sharedTempDims>; box: AxisBox }
 export function tempDims(s: Session, v: AssemblyView, sel: Id | null, plan = true): TempDims | null {
   const q = sel ? v.pieces.find((x) => x.id === sel) : null;
   const all = q ? sharedTempDims(s.model, q.id) : [];
-  const dims = plan ? all : all.filter((d) => d.dir === 'x');
+  const dims = plan ? all : all.filter((d) => d.dir === 'x').map(({ across: _, ...d }) => d);
   if (!q || !dims.length) return null;
   const b = q.box;
-  // Připomínka 3: v půdorysu kóty hned za deskou dílu (u soklu za čelem), ne až za celou sestavou.
-  return { dims, box: plan ? { ...b, y1: midY(v, q.id, true) } : { ...b, y0: b.z0, y1: b.z1 } };
+  return { dims, box: plan ? b : { ...b, y0: b.z0, y1: b.z1 } };
 }
 
 /** Okénko k běžícímu tahu (konec dílu, nebo zapuštění soklu). */
-export function Trackers(p: { drag: Drag | null; at: Place; y: number; scale: number }) {
+export function Trackers(p: { drag: Drag | null; at: Place; scale: number }) {
   const { drag, at, scale } = p;
-  if (drag?.kind === 'end') return <Tracker st={drag} at={at} y={p.y} scale={scale} />;
+  if (drag?.kind === 'end') return <Tracker st={drag} at={at} scale={scale} />;
   return drag ? <SetbackTracker st={drag} at={at} scale={scale} /> : null;
 }
 
 /** Úchopy, dočasné kóty a náhled tahu (vrstva SVG nad kresbou). */
 export function StageGrips(p: { at: Place; g: Grips; drag: Drag | null }) {
   const { at, drag } = p;
-  const { gripY, setback, tdims } = p.g;
+  const { gripZ, plan, setback, tdims } = p.g;
   const endDrag = drag?.kind === 'end' ? drag : null;
   return (
     <>
       {p.g.grips.map((g) => (
         <rect
           key={g.end}
-          x={at.x + g.x * at.k - GRIP_PT / 2}
-          y={at.y - gripY * at.k - GRIP_PT / 2}
+          x={at.x + gripAt(g, plan, gripZ).x * at.k - GRIP_PT / 2}
+          y={at.y - gripAt(g, plan, gripZ).y * at.k - GRIP_PT / 2}
           width={GRIP_PT}
           height={GRIP_PT}
           class={endDrag?.end === g.end ? 'd-grip on' : 'd-grip'}
@@ -136,7 +136,7 @@ export function StageGrips(p: { at: Place; g: Grips; drag: Drag | null }) {
         />
       )}
       {tdims && <TempDimLines dims={tdims.dims} at={at} box={tdims.box} />}
-      {endDrag && <EndDragView st={endDrag} at={at} y={gripY} />}
+      {endDrag && <EndDragView st={endDrag} at={at} />}
       {drag?.kind === 'setback' && <SetbackView st={drag} at={at} />}
     </>
   );

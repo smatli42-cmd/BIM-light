@@ -47,4 +47,46 @@ describe('AI scénář: navrh-nozky 3.6', () => {
     c.ai.call(fix.command, fix.params);
     expect(first().findings).toEqual([]);
   });
+
+  it('navrh-nozky 6 / 1, 2, 4: linka do L s ostrůvkem – AI pozná řady, sokl se zalomí sám, vratky dokola', () => {
+    const c = start();
+    room(c);
+    const box = (x: number, y: number, angle: number, width = 900) =>
+      must(
+        c.ai.call<string[]>('cabinet.create', {
+          ...{ storeyId: c.storeyId, point: { x, y }, angle, width, depth: 560, height: 820 },
+          ...{ plinth: 100, plinthStyle: 'legs', doors: 1 },
+        })[0],
+      );
+    const make = (memberIds: string[], name: string) => {
+      const id = must(c.ai.call<string[]>('assembly.create', { memberIds, name })[0]);
+      const part = must(c.ai.call<string[]>('assembly.addSharedPart', { assemblyId: id, kind: 'plinth' })[0]);
+      return { id, part };
+    };
+    interface Row {
+      memberIds: string[];
+      turn: number;
+      corners: string[];
+      backToBack: boolean;
+    }
+    const rows = (id: string) =>
+      must(c.ai.call<{ rows: Row[] }[]>('assembly.list', { assemblyId: id })[0]).rows.map((r) => ({
+        ...r,
+        memberIds: r.memberIds.length,
+      }));
+    const keys = (id: string) =>
+      c.ai.call<{ boards: { gen?: string }[] }>('cabinet.get', { cabinetId: id }).boards.map((b) => b.gen);
+    const line = make([box(20000, 20000, 0), box(20900, 20000, 0), box(21240, 20000, 270)], 'Linka');
+    expect(rows(line.id)).toEqual([
+      { memberIds: 2, turn: 0, corners: ['right'], backToBack: false },
+      { memberIds: 1, turn: 270, corners: ['left'], backToBack: false },
+    ]);
+    const isle = make([box(30000, 20000, 0), box(30900, 21120, 180)], 'Ostrůvek');
+    expect(rows(isle.id).map((r) => r.backToBack)).toEqual([true, true]);
+    const free = make([box(40000, 20000, 0)], 'Volná řada');
+    c.ai.call('assembly.updateSharedPart', { id: free.part, returns: 'around' });
+    expect(keys(line.part)).toHaveLength(4);
+    expect(keys(isle.part)).toHaveLength(4);
+    expect(keys(free.part)).toContain('shared:plinth-b');
+  });
 });

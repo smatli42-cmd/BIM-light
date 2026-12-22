@@ -5,10 +5,11 @@ import { clipCount, isLegs, legFindings, type LegFinding } from '../cabinet/legs
 import type { Board, Cabinet } from '../cabinet/types.ts';
 import type { Model } from '../model/types.ts';
 import { assemblyOfMember, orderedMembers } from './members.ts';
+import { lockedPlinthFindings } from './plinth-locked.ts';
 import { plinthGap } from './plinth-gap.ts';
-import { memberBox, rangeBox } from './shared-box.ts';
+import { memberBox } from './shared-box.ts';
 import { plinthOverhang } from './shared-params.ts';
-import { assemblyAxis, rangeMembers } from './shared-range.ts';
+import { partRows, rangeMembers } from './shared-range.ts';
 import type { FurnitureAssembly, SharedBinding } from './types.ts';
 
 /** Kusy sestavy na podlaze, kterým jde nastavit druh soklu (bez stolů a spotřebičů bez soklu). */
@@ -39,24 +40,28 @@ export function railMeters(m: Model, c: Cabinet): string {
   return `Soklová lišta ${text} bm`;
 }
 
-/** Líc společného soklu za lícem čel kusu (mm); kus pod žádným není = undefined. */
-function sharedSetback(m: Model, a: FurnitureAssembly, c: Cabinet): number | undefined {
-  const axis = assemblyAxis(m, a);
-  const s = Object.values(m.cabinets).find(
+/** Společný sokl, který vede přes kus `c`. */
+const plinthOver = (m: Model, a: FurnitureAssembly, c: Cabinet): Cabinet | undefined =>
+  Object.values(m.cabinets).find(
     (x) =>
       x.shared?.assemblyId === a.id &&
       x.shared.kind === 'plinth' &&
       rangeMembers(m, a, x.shared).some((y) => y.id === c.id),
-  )?.shared;
-  const box = axis && s && rangeBox(m, axis, rangeMembers(m, a, s));
-  return box ? box.yc + plinthOverhang(s, box) - memberBox(m, axis, c).y0 : undefined;
+  );
+
+/** Líc společného soklu za lícem čel kusu (mm) v řadě, ve které kus stojí. */
+function sharedSetback(m: Model, a: FurnitureAssembly, c: Cabinet, s: SharedBinding): number | undefined {
+  const row = partRows(m, a, s)?.rows.find((r) => r.cabs.some((x) => x.id === c.id));
+  return row && row.box.yc + plinthOverhang(s, row.box) - memberBox(m, row.frame, c).y0;
 }
 
 /** Nálezy soklu skříně: nožka před soklem (vlastním i společným), řada nožek, různé výšky soklu v řadě. */
 export function plinthFindings(m: Model, c: Cabinet): LegFinding[] {
   const a = assemblyOfMember(m, c.id);
   if (!a || !c.plinthShared) return legFindings(c);
-  const out = legFindings(c, sharedSetback(m, a, c));
+  const part = plinthOver(m, a, c);
+  const out = legFindings(c, part?.shared && sharedSetback(m, a, c, part.shared));
+  if (part) out.push(...lockedPlinthFindings(m, part));
   const hs = plinthMembers(m, a)
     .map((x) => x.corpus?.plinth ?? 0)
     .filter((h) => h > 0);

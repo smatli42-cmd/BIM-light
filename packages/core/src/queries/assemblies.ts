@@ -3,7 +3,7 @@
 import { S } from '../commands/schema.ts';
 import { allAssemblies, orderedMembers } from '../furniture-assembly/members.ts';
 import { sharedParts } from '../furniture-assembly/shared-follow.ts';
-import { rangeMembers } from '../furniture-assembly/shared-range.ts';
+import { rangeMembers, rowsOf } from '../furniture-assembly/shared-range.ts';
 import { axisOf } from '../furniture-assembly/shared-ends.ts';
 import { worktopsOfAssembly } from '../furniture-assembly/assembly-worktops.ts';
 import { assemblyDims } from '../furniture-assembly/user-dims.ts';
@@ -35,6 +35,15 @@ function sharedFacts(m: Model, c: Cabinet) {
   };
 }
 
+/** Řady sestavy (navrh-nozky etapa 2): kusy zleva doprava, natočení proti první řadě, rohy a záda. */
+const rowFacts = (m: Model, a: FurnitureAssembly) =>
+  (rowsOf(m, a, 'lower')?.rows ?? []).map((x) => ({
+    memberIds: x.cabs.map((c) => c.id),
+    turn: x.turn * 90,
+    corners: Object.keys(x.corner),
+    backToBack: x.backed,
+  }));
+
 function joinIds(m: Model, a: FurnitureAssembly) {
   const j = joinCandidates(m, a);
   return { joinCabinetIds: j.cabinets.map((c) => c.id), joinAssemblyIds: j.assemblies.map((o) => o.id) };
@@ -51,6 +60,8 @@ export const assemblyList = defineQuery<{ storeyId?: string; assemblyId?: string
     'společných dílů (díly se ale vždy přepočtou z kusů). axis = poloha po ose sestavy {x0, x1} v mm (osa ' +
     'po čele prvního člena) – konec dílu posuneš assembly.updateSharedPart startOffset / endOffset (+ = delší). ' +
     'dims = vlastní kóty editoru (id, view, points, value; assembly.addDim / setDimValue / deleteDims). ' +
+    'rows = řady spodních kusů poznané z polohy (rovná 1, linka do L 2, do U 3, ostrůvek 2 zády k sobě): ' +
+    'memberIds zleva doprava, turn natočení ve °, corners = konce ve vnitřním rohu, backToBack. ' +
     'worktopIds = pracovní desky, jejichž všechny skříňky jsou v sestavě (nová: worktop.create {cabinetIds}). ' +
     'joinCabinetIds = volné skříně, které jde přidat (assembly.addMember), joinAssemblyIds = sestavy, které ' +
     'jde sloučit s touto (assembly.create {memberIds: [id, druhá]}) – stejné podlaží a skupina, od nejbližší.',
@@ -73,6 +84,7 @@ export const assemblyList = defineQuery<{ storeyId?: string; assemblyId?: string
           outline: outline(m, c),
           axis: axisOf(m, c),
         })),
+        rows: rowFacts(m, a),
         sharedParts: sharedParts(m, a.id).map((c) => sharedFacts(m, c)),
         dims: assemblyDims(m, a),
         worktopIds: worktopsOfAssembly(m, a).map((w) => w.id),

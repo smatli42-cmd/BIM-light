@@ -6,10 +6,13 @@ import type { Session } from '../../session/session.ts';
 import { Num, Select } from '../cabinet-panel/fields.tsx';
 import { PLINTH_ITEMS } from '../cabinet/PlinthStyle.tsx';
 
+/** Hlášky celé řady – stejné u každého kusu. */
+const ALL_ROW = new Set(['plinth-heights', 'plinth-locked']);
+
 /** Hlášky kusů bez opakování (různé výšky hlásí každý kus stejně). */
 function findingsOf(s: Session, a: FurnitureAssembly) {
   const all = plinthMembers(s.model, a).flatMap((c) =>
-    plinthFindings(s.model, c).map((f) => ({ ...f, mark: f.code === 'plinth-heights' ? '' : `${c.mark}: ` })),
+    plinthFindings(s.model, c).map((f) => ({ ...f, mark: ALL_ROW.has(f.code) ? '' : `${c.mark}: ` })),
   );
   return all.filter((f, i) => all.findIndex((g) => g.mark + g.message === f.mark + f.message) === i);
 }

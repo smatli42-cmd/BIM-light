@@ -2,7 +2,13 @@
 // hostitel pro společnou službu tahu (PlaneDrag – 4 px, Alt bez přichycení, Esc, jeden krok Zpět). Poloha konce,
 // přichycení k hranám kusů a stěn, navázání na kus a délku počítá jádro (dragSharedEnd); během tahu se kreslí
 // jen náhled, jediný příkaz assembly.updateSharedPart až po puštění (Rozhodl Code A5d-4, riziko A5c-1). Číslo psané během tahu = odsazení (Tab přepne na délku dílu), Enter potvrdí.
-import { dragSharedEnd, type Id, type SharedEnd, type SharedEndDrag } from '@bim-light/core';
+import {
+  dragSharedEnd,
+  type Id,
+  type SharedEnd,
+  type SharedEndDrag,
+  type SharedEndGrip,
+} from '@bim-light/core';
 import { PlaneDrag, type PlaneDragHost } from '../../interaction/plane-drag.ts';
 import { useEffect, useState } from 'preact/hooks';
 import { setEndDragging, setEndLive } from '../../session/assembly-editor.ts';
@@ -13,6 +19,9 @@ export interface EndDragState extends StageDrag {
   readonly kind: 'end';
   readonly id: Id;
   readonly end: SharedEnd;
+  /** Osa pohledu, po které se konec táhne ('y' = kolmé rameno v půdorysu), a poloha úchopu na druhé ose. */
+  readonly dir: 'x' | 'y';
+  readonly across: number;
   /** Původní poloha konce po ose (duch). */
   readonly x0: number;
   field: 'offset' | 'length';
@@ -25,18 +34,22 @@ export interface EndDragState extends StageDrag {
 export function startEndDrag(
   s: Session,
   id: Id,
-  end: SharedEnd,
-  x0: number,
+  g: Pick<SharedEndGrip, 'end' | 'dir' | 'x'>,
   at: { x: number; y: number },
   px: { x: number; y: number },
   tolMm: number,
   click: () => void,
 ): EndDragState {
-  const st = { kind: 'end', id, end, x0, field: 'offset', last: null } as Omit<EndDragState, 'drag'> & {
+  const { end, dir, x: x0 } = g;
+  const across = dir === 'x' ? at.y : at.x;
+  const st = { kind: 'end', id, end, dir, across, x0, field: 'offset', last: null } as Omit<
+    EndDragState,
+    'drag'
+  > & {
     drag?: PlaneDrag;
   };
   const host: PlaneDragHost = {
-    axis: 'x',
+    axis: dir,
     pickUp: true,
     begin: () => undefined,
     rollback: () => undefined,
@@ -44,12 +57,12 @@ export function startEndDrag(
       const typed = st.drag?.view().typed;
       const value = typed ? Number(typed) : NaN;
       const exact = Number.isFinite(value) ? { field: st.field, value } : undefined;
-      const r = dragSharedEnd(s.model, id, end, x0 + d.x, { tol: tolMm, free, ...(exact && { exact }) });
+      const r = dragSharedEnd(s.model, id, end, x0 + d[dir], { tol: tolMm, free, ...(exact && { exact }) });
       st.last = r;
       const ok = r && !r.error;
       setEndLive(s, ok ? { id, end, offset: Math.round(r.offset), length: Math.round(r.length) } : null);
       if (!r || r.error) return null;
-      return { at: { x: r.x, y: at.y }, label: r.snap?.label ?? null };
+      return { at: dir === 'x' ? { x: r.x, y: at.y } : { x: at.x, y: r.x }, label: r.snap?.label ?? null };
     },
     cancel: () => {
       st.last = null;

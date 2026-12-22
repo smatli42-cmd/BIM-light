@@ -7,33 +7,44 @@ import type { EndDragState } from './shared-end-drag.ts';
 const sgn = (n: number) => (n > 0 ? `+${n}` : String(n));
 const num = (n: number) => n.toLocaleString('cs-CZ').replace(/\u00a0/g, ' ');
 
-export function EndDragView({ st, at, y }: { st: EndDragState; at: Place; y: number }) {
+/** Bod plochy na ose tahu v poloze `u`, odsunutý o `off` px napříč (dolů, na kolmém rameni doprava). */
+const onAxis = (st: EndDragState, at: Place) => {
+  const [X, Y] = [(x: number) => at.x + x * at.k, (y: number) => at.y - y * at.k];
+  return (u: number, off = 0) =>
+    st.dir === 'x' ? { x: X(u), y: Y(st.across) + off } : { x: X(st.across) + off, y: Y(u) };
+};
+
+type P = { x: number; y: number };
+const seg = (a: P, b: P) => ({ x1: a.x, y1: a.y, x2: b.x, y2: b.y });
+
+export function EndDragView({ st, at }: { st: EndDragState; at: Place }) {
   const r = st.last;
-  const X = (x: number) => at.x + x * at.k;
-  const Y = at.y - y * at.k;
+  const pt = onAxis(st, at);
   const snap = st.drag.view().snap;
-  // Hrana kusu, od které se odsazení měří (odsazení + = přesah ven, maketa s3 „+120“).
-  const edge = r ? r.x + (st.end === 'start' ? r.offset : -r.offset) : 0;
+  // Hrana řady, od které se odsazení měří (odsazení + = přesah ven, maketa s3 „+120“).
+  const edge = r ? r.base : 0;
+  const text = r && pt((edge + r.x) / 2, 36);
+  const mark = r?.snap && pt(r.snap.x);
   return (
     <g data-testid="asm-drag">
-      <line x1={X(st.x0)} x2={X(st.x0)} y1={Y - 14} y2={Y + 14} class="d-ghost" />
+      <line {...seg(pt(st.x0, -14), pt(st.x0, 14))} class="d-ghost" />
       {r && !r.error && (
         <>
-          <line x1={X(st.x0)} x2={X(r.x)} y1={Y} y2={Y} class="d-prev" data-testid="asm-drag-preview" />
-          {r.offset !== 0 && (
+          <line {...seg(pt(st.x0), pt(r.x))} class="d-prev" data-testid="asm-drag-preview" />
+          {r.offset !== 0 && text && (
             <>
-              <line x1={X(edge)} x2={X(r.x)} y1={Y + 22} y2={Y + 22} class="d-tdim" />
-              <text x={(X(edge) + X(r.x)) / 2} y={Y + 36} class="d-tdt">
+              <line {...seg(pt(edge, 22), pt(r.x, 22))} class="d-tdim" />
+              <text x={text.x} y={text.y} class="d-tdt">
                 {sgn(Math.round(r.offset))}
               </text>
             </>
           )}
         </>
       )}
-      {snap?.label && r?.snap && (
+      {snap?.label && mark && (
         <>
-          <rect x={X(r.snap.x) - 5} y={Y - 5} width={10} height={10} class="d-snap" />
-          <text x={X(r.snap.x) + 9} y={Y + 22} class="d-snapt">
+          <rect x={mark.x - 5} y={mark.y - 5} width={10} height={10} class="d-snap" />
+          <text x={mark.x + 9} y={mark.y + 22} class="d-snapt">
             {snap.label}
           </text>
         </>
@@ -43,13 +54,14 @@ export function EndDragView({ st, at, y }: { st: EndDragState; at: Place; y: num
 }
 
 /** Okénko s čísly u konce dílu (Odsazení / Délka); chyba tahu místo čísel. */
-export function Tracker(p: { st: EndDragState; at: Place; y: number; scale: number }) {
+export function Tracker(p: { st: EndDragState; at: Place; scale: number }) {
   const { st, at } = p;
   const r = st.last;
   const typed = st.drag.view().typed;
   if (!r) return null;
-  const left = (at.x + r.x * at.k + 16) * p.scale;
-  const top = (at.y - p.y * at.k + 48) * p.scale;
+  const q = onAxis(st, at)(r.x);
+  const left = (q.x + 16) * p.scale;
+  const top = (q.y + 48) * p.scale;
   const field = (k: 'offset' | 'length', label: string, v: string) => (
     <div class={`field${st.field === k ? ' on' : ''}`} data-testid={`asm-tracker-${k}`}>
       {label} <b>{st.field === k && typed !== null ? typed : v}</b>

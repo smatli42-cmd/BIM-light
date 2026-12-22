@@ -7,8 +7,10 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { plinthOverhang } from './shared-params.ts';
-import { memberBox, rangeBox, type SharedBox } from './shared-box.ts';
-import { assemblyAxis, rangeMembers } from './shared-range.ts';
+import { quarterTurn } from './row-sides.ts';
+import type { SharedBox } from './shared-box.ts';
+import { axisRects } from './shared-end-frame.ts';
+import { assemblyAxis, partRows } from './shared-range.ts';
 
 /** Nejmenší hloubka soklu za čelem až k zádům kusů (mm). */
 const MIN_BEHIND = 50;
@@ -18,6 +20,9 @@ export interface PlinthSetbackGrip {
   /** Střed čela soklu po ose a jeho poloha dozadu (soustava sestavy). */
   readonly x: number;
   readonly y: number;
+  /** Rozsah čelních desek po ose. */
+  readonly x0: number;
+  readonly x1: number;
   /** Bod úchopu v půdorysu. */
   readonly at: Vec2;
 }
@@ -31,24 +36,30 @@ export interface PlinthSetbackDrag {
   readonly error: string | null;
 }
 
+/** Sokl a jeho řada po ose sestavy (na kolmém rameni se zapuštění netáhne, číslo platí pro celý sokl). */
 function plinthOf(m: Model, id: Id) {
   const c = m.cabinets?.[id];
   const s = c?.shared;
   if (!c || !s || s.kind !== 'plinth') return null;
   const a = m.furnitureAssemblies?.[s.assemblyId];
   const axis = a && assemblyAxis(m, a);
-  const b = a && axis && rangeBox(m, axis, rangeMembers(m, a, s));
-  return axis && b ? { c, s, axis, b } : null;
+  const rows = a && partRows(m, a, s);
+  if (!axis || !rows || quarterTurn(axis, rows.frame) !== 0) return null;
+  const row = rows.rows.find((r) => r.turn === 0);
+  return row ? { c, s, axis, b: row.box } : null;
 }
 
-/** Úchop zapuštění na čele soklu; jiný díl než sokl žádný nemá. */
+/** Úchop zapuštění na čele soklu; jiný díl než sokl (nebo sokl bez řady po ose sestavy) žádný nemá. */
 export function plinthSetbackGrip(m: Model, id: Id): PlinthSetbackGrip | null {
   const p = plinthOf(m, id);
   if (!p) return null;
-  const box = memberBox(m, p.axis, p.c);
-  const x = (box.x0 + box.x1) / 2;
   const y = p.b.yc + plinthOverhang(p.s, p.b);
-  return { x, y, at: toPlan(p.axis, x, y) };
+  const fronts = axisRects(m, p.axis, p.c).filter((r) => Math.abs(r.y0 - y) < 1 && r.x1 - r.x0 > r.y1 - r.y0);
+  const x0 = Math.min(p.b.x1, ...fronts.map((r) => r.x0));
+  const x1 = Math.max(p.b.x0, ...fronts.map((r) => r.x1));
+  const [a, b] = fronts.length ? [x0, x1] : [p.b.x0, p.b.x1];
+  const x = (a + b) / 2;
+  return { x, y, x0: a, x1: b, at: toPlan(p.axis, x, y) };
 }
 
 /** Lišta na nožkách: 50 mm za lícem čel (navrh-nozky S2), jen když tam sokl kusů opravdu je. */

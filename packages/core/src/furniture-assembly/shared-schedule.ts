@@ -20,12 +20,22 @@ const matOf = (m: Model, c: Cabinet, b: Board | undefined) => {
 /** Údaje pro čalouníka: podklad d × š × t, pěna, potah m², R. */
 function upholstery(c: Cabinet): string {
   const s = c.shared;
-  const base = c.boards.find((b) => b.gen === 'shared:seat-base' || b.gen === 'shared:back-base');
-  if (!s || !base) return '';
+  const bases = c.boards.filter((b) => /^shared:(seat|back)-base/.test(b.gen ?? ''));
+  if (!s || !bases.length) return '';
   const p = paramsOf(s);
-  const area = base.length * base.width + 2 * (base.length + base.width) * (p.thickness + p.foam);
-  return `podklad ${mm(base.length)} × ${mm(base.width)} × ${mm(base.thickness)}, pěna ${mm(p.foam)}, potah ${m2(area)} m², R${mm(p.radius)}`;
+  const area = bases.reduce(
+    (n, b) => n + b.length * b.width + 2 * (b.length + b.width) * (p.thickness + p.foam),
+    0,
+  );
+  const size = bases.map((b) => `${mm(b.length)} × ${mm(b.width)} × ${mm(b.thickness)}`).join(' + ');
+  return `podklad ${size}, pěna ${mm(p.foam)}, potah ${m2(area)} m², R${mm(p.radius)}`;
 }
+
+/** Délky hlavních desek dílu přes víc řad (bez bočních a zadních lišt a pěny) – do panelu; jediná řada = []. */
+export const sharedLengths = (c: Cabinet): number[] =>
+  (c.boards.some((b) => /^shared:[a-z-]+:\d/.test(b.gen ?? '')) ? c.boards : [])
+    .filter((b) => !/-foam|-[lrb][lr]?(\.\d+)?$/.test(b.gen ?? ''))
+    .map((b) => Math.round(b.orientation === 'flat' ? Math.max(b.length, b.width) : b.length));
 
 /** Název řádku společného dílu s poznámkami. */
 export function sharedLabel(c: Cabinet, m?: Model): string {

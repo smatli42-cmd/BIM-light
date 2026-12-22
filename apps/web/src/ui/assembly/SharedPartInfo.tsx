@@ -5,6 +5,7 @@ import {
   MAX_BOARD_LENGTH,
   memberMarks,
   rowMembers,
+  sharedLengths,
   sharedParamsOf,
   SHARED_PART_NAMES,
   cabinetBox,
@@ -23,6 +24,7 @@ export const RETURNS = [
   ['left', 'Vlevo'],
   ['right', 'Vpravo'],
   ['both', 'Obě strany'],
+  ['around', 'Dokola'],
 ] as const;
 
 export const ROWS = [
@@ -99,12 +101,16 @@ export function SharedPartInfo({ s, c, b }: { s: Session; c: Cabinet; b: SharedB
   const upd = (key: string, x: unknown) => s.run('assembly.updateSharedPart', { id: c.id, [key]: x });
   const box = cabinetBox(c);
   const len = Math.round(Math.max(box.dx, box.dy, box.dz));
+  const rows = sharedLengths(c);
   return (
     <div data-testid="shared-sel">
       <Section title={`${c.mark} ${SHARED_PART_NAMES[b.kind]} – nábytková sestava ${a.mark}`}>
         <Txt label="Název" testid="shared-name" value={c.name} on={(x) => upd('name', x)} />
         <p data-testid="shared-length">
-          Délka {len} mm{len > MAX_BOARD_LENGTH ? ' – delší než deska, bude spoj' : ''}
+          Délka {rows.length > 1 ? rows.join(' + ') : len} mm
+          {Math.max(...(rows.length > 1 ? rows : [len])) > MAX_BOARD_LENGTH
+            ? ' – delší než deska, bude spoj'
+            : ''}
         </p>
         <Pick label="Řada kusů" testid="shared-row" value={b.row} items={ROWS} on={(x) => upd('row', x)} />
         <EndPick s={s} a={a} b={b} end="from" on={(x) => upd('from', x || null)} />

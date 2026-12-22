@@ -219,7 +219,7 @@ export function AssemblyStage({ s, a, kind }: { s: Session; a: FurnitureAssembly
       )}
       {at && <UserDimValues s={s} a={a} kind={kind} at={at} scale={scale} />}
       {at && kind === 'plan' && <EditorJunctionMarks s={s} a={a} sel={sel} at={at} scale={scale} />}
-      {at && <Trackers drag={drag} at={at} y={g.gripY} scale={scale} />}
+      {at && <Trackers drag={drag} at={at} scale={scale} />}
     </div>
   );
 }

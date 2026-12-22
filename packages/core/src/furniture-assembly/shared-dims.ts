@@ -4,33 +4,41 @@
 // měla zadanou hodnotu (Rozhodl Code A5d-9). Výsledek je jeden příkaz assembly.updateSharedPart.
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { dragSharedEnd, sharedEndGrips, sharedOuter, type SharedEnd } from './shared-ends.ts';
+import {
+  dragSharedEnd,
+  sharedEndGrips,
+  sharedOuter,
+  type SharedEnd,
+  type SharedEndGrip,
+} from './shared-ends.ts';
 import { dragPlinthSetback, plinthSetbackGrip } from './shared-setback.ts';
 
 export type SharedDimKey = SharedEnd | 'setback';
 
 export interface SharedTempDim {
   readonly key: SharedDimKey;
-  /** Směr kóty: 'x' po ose sestavy, 'y' dozadu (soustava sestavy). */
+  /** Směr kóty: 'x' po ose sestavy, 'y' dozadu (zapuštění a konce na kolmém rameni). */
   readonly dir: 'x' | 'y';
   /** Odkaz (hrana kusu, líc stěny, líc korpusu) a měřený bod dílu. */
   readonly from: number;
   readonly to: number;
+  /** Poloha desky na druhé ose (kóta konce leží u ní); chybí = vedle dílu. */
+  readonly across?: number;
   readonly value: number;
   readonly ref: string;
 }
 
 /** Kóta konce měří vždy od vnějšího okraje sestavy na své straně (začátek od levého, konec od pravého),
  *  i když je 0 – nepřeskakuje k bližší hraně kusu (připomínka uživatele k A5d 3, Rozhodl Code A5d-11). */
-function endDim(m: Model, id: Id, end: SharedEnd, x: number): SharedTempDim | null {
-  const o = sharedOuter(m, id);
-  if (!o) return null;
-  const ref = end === 'start' ? o.x0 : o.x1;
+function endDim(m: Model, id: Id, { end, x, dir, across }: SharedEndGrip): SharedTempDim | null {
+  const ref = sharedOuter(m, id, end);
+  if (ref === null) return null;
   return {
     key: end,
-    dir: 'x',
+    dir,
     from: ref,
     to: x,
+    across,
     value: Math.round(Math.abs(x - ref)),
     ref: end === 'start' ? 'levý okraj sestavy' : 'pravý okraj sestavy',
   };
@@ -38,7 +46,7 @@ function endDim(m: Model, id: Id, end: SharedEnd, x: number): SharedTempDim | nu
 
 /** Dočasné kóty vybraného dílu: konce od vnějších okrajů sestavy, u soklu zapuštění. */
 export function sharedTempDims(m: Model, id: Id): SharedTempDim[] {
-  const out = sharedEndGrips(m, id).flatMap((g) => endDim(m, id, g.end, g.x) ?? []);
+  const out = sharedEndGrips(m, id).flatMap((g) => endDim(m, id, g) ?? []);
   const sb = plinthSetbackGrip(m, id);
   const d = sb && dragPlinthSetback(m, id, sb.y, { tol: 0, free: true });
   if (sb && d)
@@ -67,7 +75,8 @@ export function setSharedTempDim(m: Model, id: Id, key: SharedDimKey, value: num
     return r && { params: r.params, error: r.error };
   }
   // Konec zůstane na své straně okraje; konec přímo na okraji se posune dovnitř sestavy.
-  const side = Math.sign(dim.to - dim.from) || (key === 'start' ? 1 : -1);
+  const inward = sharedEndGrips(m, id).find((g) => g.end === key)?.out === 1 ? -1 : 1;
+  const side = Math.sign(dim.to - dim.from) || inward;
   const r = dragSharedEnd(m, id, key, dim.from + side * value, { tol: 0, free: true });
   return r && { params: r.params, error: r.error };
 }

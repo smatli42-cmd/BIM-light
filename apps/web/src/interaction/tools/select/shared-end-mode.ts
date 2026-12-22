@@ -49,7 +49,7 @@ export class SharedEndMode extends ClickOrDrag {
 
   protected update(p: PointerInfo) {
     this.last = p;
-    const x = alongShared(this.s.model, this.id, p.world);
+    const x = alongShared(this.s.model, this.id, p.world, this.end);
     const typed = this.typedValue();
     const exact = typed === null ? {} : { exact: { field: 'offset' as const, value: typed } };
     const tol = this.s.viewport.px(SNAP_PX);

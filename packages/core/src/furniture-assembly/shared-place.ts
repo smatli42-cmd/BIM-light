@@ -22,7 +22,7 @@ function toAxis(m: Model, c: Cabinet, axis: CabinetFrame, b: Board): Board {
 const foamOf = (c: Cabinet) => c.boards.find((b) => b.gen?.endsWith('-foam'))?.materialId ?? null;
 
 /** Leží dva dílce v téže čáře přes sebe (stejná rovina líce i výška)? */
-function sameLine(a: GenBoard, b: GenBoard): boolean {
+export function sameLine(a: GenBoard, b: GenBoard): boolean {
   const [p, q] = [boardBox({ ...a, id: '' }), boardBox({ ...b, id: '' })];
   const over = (u: number, du: number, v: number, dv: number) => Math.min(u + du, v + dv) - Math.max(u, v);
   if (a.orientation !== b.orientation || over(p.z, p.dz, q.z, q.dz) <= 1) return false;
@@ -58,8 +58,14 @@ export interface PlaceInput {
   readonly foamId?: Id | null;
 }
 
-/** Společný díl přepočtený z kusů sestavy; sestava nebo kusy chybí = null (díl zanikne). */
-export function placeShared(m: Model, c: Cabinet, i: PlaceInput = {}): Cabinet | null {
+/** Dosavadní dílce a dílce spočítané z dnešních kusů, obojí v soustavě dílu. */
+export interface SharedPlan {
+  readonly axis: CabinetFrame;
+  readonly boards: readonly Board[];
+  readonly gens: readonly GenBoard[];
+}
+
+export function sharedPlan(m: Model, c: Cabinet, i: PlaceInput = {}): SharedPlan | null {
   const s = c.shared;
   const a = s && m.furnitureAssemblies?.[s.assemblyId];
   if (!s || !a) return null;
@@ -79,11 +85,13 @@ export function placeShared(m: Model, c: Cabinet, i: PlaceInput = {}): Cabinet |
     foamId: i.foamId ?? foamOf(c),
     seat: seat?.shared ?? null,
   });
-  const boards = merged(
-    c.boards.map((b) => toAxis(m, c, axis, b)),
-    gens,
-  );
-  return shifted(c, axis, boards);
+  return { axis, boards: c.boards.map((b) => toAxis(m, c, axis, b)), gens };
+}
+
+/** Společný díl přepočtený z kusů sestavy; sestava nebo kusy chybí = null (díl zanikne). */
+export function placeShared(m: Model, c: Cabinet, i: PlaceInput = {}): Cabinet | null {
+  const p = sharedPlan(m, c, i);
+  return p && shifted(c, p.axis, merged(p.boards, p.gens));
 }
 
 /** Atyp s počátkem v rohu dílců (nejmenší x, y, z soustavy sestavy). */

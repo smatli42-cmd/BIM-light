@@ -6,6 +6,7 @@ import {
   MAX_BOARD_LENGTH,
   SHARED_PART_NAMES,
   cabinetBox,
+  sharedLengths,
   sharedParamsOf,
   type Cabinet,
   type FurnitureAssembly,
@@ -79,12 +80,18 @@ function Sizes({ b, upd }: { b: SharedBinding; upd: (k: string, v: unknown) => v
   );
 }
 
+/** Délky desek po řadách (linka do L: dvě), rovný díl jedna délka celého dílu. */
+function lengthsOf(c: Cabinet): number[] {
+  const box = cabinetBox(c);
+  const rows = sharedLengths(c);
+  return rows.length > 1 ? rows : [Math.round(Math.max(box.dx, box.dy, box.dz))];
+}
+
 export function SharedDetail(p: { s: Session; a: FurnitureAssembly; c: Cabinet; b: SharedBinding }) {
   const { s, a, c, b } = p;
   const upd = (key: string, x: unknown) => s.run('assembly.updateSharedPart', { id: c.id, [key]: x });
-  const box = cabinetBox(c);
   const live = endLive()?.id === c.id ? endLive() : null;
-  const len = live?.length ?? Math.round(Math.max(box.dx, box.dy, box.dz));
+  const lens = live ? [live.length] : lengthsOf(c);
   const off = (end: 'start' | 'end') => (live?.end === end ? live.offset : null);
   const offField = (end: 'start' | 'end', label: string, testid: string, value: number) => (
     <div class={off(end) === null ? '' : 'asm-live'}>
@@ -96,7 +103,8 @@ export function SharedDetail(p: { s: Session; a: FurnitureAssembly; c: Cabinet; 
       <div class="asm-det-h">
         <b>{`${c.mark} ${SHARED_PART_NAMES[b.kind]}`}</b>
         <span data-testid="shared-length">
-          délka {num(len)} mm{len > MAX_BOARD_LENGTH ? ' – delší než deska, bude spoj' : ''}
+          délka {lens.map(num).join(' + ')} mm
+          {Math.max(...lens) > MAX_BOARD_LENGTH ? ' – delší než deska, bude spoj' : ''}
         </span>
       </div>
       <div class="cp-row2">
