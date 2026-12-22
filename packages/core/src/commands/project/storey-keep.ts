@@ -131,7 +131,7 @@ function lockMoved(m: Model, storeyId: Id, newId: IdGenerator): Model {
     );
     out = putElements(
       out,
-      moved.map((b) => ({ ...b, generator: { ...b.generator!, locked: true } })),
+      moved.map((b) => (b.generator ? { ...b, generator: { ...b.generator, locked: true } } : b)),
     );
   }
   return out;
