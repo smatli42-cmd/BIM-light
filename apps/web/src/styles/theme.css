@@ -41,7 +41,7 @@
   --r: 0.9rem;
   --r-lg: 1.4rem;
   /* Revize rozhraní R0 (návrh 5.2): rozměry ovládání v rem, takže je volba „Aa“ (--ui-scale) mění
-     spolu s písmem. Výšky prvků, ikony, mezery 4/8/12/16 px, písmo 11/12/13/15/17 px (při --ui-k 1). */
+     spolu s písmem. Výšky prvků, ikony, mezery 4/8/12/16 px, písmo 10/11/12/13/15/17/25 px (při --ui-k 1). */
   --h-sm: 2.6rem;
   --h: 3.2rem;
   --h-lg: 3.6rem;
@@ -51,11 +51,13 @@
   --gap-2: 0.8rem;
   --gap-3: 1.2rem;
   --gap-4: 1.6rem;
+  --fs-2xs: 1rem;
   --fs-xs: 1.1rem;
   --fs-sm: 1.2rem;
   --fs: 1.3rem;
   --fs-lg: 1.5rem;
   --fs-xl: 1.7rem;
+  --fs-2xl: 2.5rem;
   /* Stíny: nabídka (--shadow-1), okno (--shadow-2 = dnešní --shadow). */
   --shadow-1: 0 4px 12px rgba(0, 0, 0, 0.18);
   --shadow-2: var(--shadow);

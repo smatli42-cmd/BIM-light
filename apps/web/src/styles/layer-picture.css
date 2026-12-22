@@ -135,7 +135,6 @@
 }
 .lp .fgt text {
   fill: var(--dc, var(--ink));
-  font-size: 12px;
   font-weight: var(--dfw, 400);
 }
 .lp .fgt text.n {
@@ -151,7 +150,6 @@
 }
 .lp .nb text {
   fill: var(--accent-ink);
-  font-size: 10.5px;
   font-weight: 700;
 }
 /* 3D: jádro středně modré, ostatní vrstvy světlé se stínováním. */

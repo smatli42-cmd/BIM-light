@@ -12,7 +12,7 @@ const mid = 'dominant-baseline="central"';
 
 /** Číslo vrstvy v kroužku. */
 const badge = (l: LayerView, [x, y]: P2): string =>
-  `<g class="nb" data-d="${l.k}"><circle cx="${f1(x)}" cy="${f1(y)}" r="9"/>` +
+  `<g class="nb" font-size="10.5" data-d="${l.k}"><circle cx="${f1(x)}" cy="${f1(y)}" r="9"/>` +
   `<text x="${f1(x)}" y="${f1(y)}" text-anchor="middle" ${mid}>${l.no}</text></g>`;
 
 /** Výpis vrstev vlevo dole. */
@@ -21,7 +21,7 @@ const legend = (ls: readonly LayerView[], h: number): string =>
     .map((l, i) => {
       const y = h - 22 - (ls.length - 1 - i) * 19;
       return (
-        `<g class="fgt" data-d="${l.k}"><text class="n" x="18" y="${y}">${l.no}</text>` +
+        `<g class="fgt" font-size="12" data-d="${l.k}"><text class="n" x="18" y="${y}">${l.no}</text>` +
         `<text x="34" y="${y}">${esc(l.name)} ${l.text}</text></g>`
       );
     })
