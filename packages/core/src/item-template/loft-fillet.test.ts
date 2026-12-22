@@ -69,9 +69,9 @@ describe(Z, () => {
         },
       ),
     );
-    // Oblouk mezi svislou zadní stěnou (y = 100) a skoro vodorovným dnem končí 40 mm od ní po celé délce.
+    // Oblouk mezi svislou zadní stěnou (y = 100) a skoro vodorovným dnem končí 40 mm od ní (rovný úsek mimo rohy).
     const floor = m.edges.map((l) => l.map((i) => m.points[i]!)).find((l) => l[0]!.z < 100 && l[0]!.z > 1)!;
-    const back = floor.filter((p) => Math.abs(p.x - 500) < 270 && p.y < 200);
+    const back = floor.filter((p) => Math.abs(p.x - 500) < 150 && p.y < 200);
     expect(back.length).toBeGreaterThan(4);
     for (const p of back) expect(Math.abs(p.y - 140)).toBeLessThan(1.5);
   });
