@@ -89,12 +89,10 @@ export async function openGroup(page: Page, key: string) {
   await expect(g).toHaveClass(/\bopen\b/);
 }
 
-/** Nabídka ▾ u F3 ve spodní liště; v úzkém okně F-klávesy ustoupí do Zobrazení ⋯. */
-export async function openOsnapMenu(page: Page) {
-  const arrow = page.getByTestId('bar-osnap');
-  if (!(await arrow.isVisible())) {
-    await page.getByTestId('view-more').click();
-    await page.getByTestId('view-more-menu').getByTestId('bar-osnap').click();
-  } else await arrow.click();
-  await expect(page.getByTestId('bar-osnap-menu')).toBeVisible();
+/** Nabídka Přichytávání ▾ ve spodní liště; v úzkém okně tlačítko ustoupí do Zobrazení ⋯. */
+export async function openSnapMenu(page: Page) {
+  const arrow = page.getByTestId('snap-menu');
+  if (!(await arrow.isVisible())) await page.getByTestId('view-more').click();
+  await arrow.click();
+  await expect(page.getByTestId('snap-menu-menu')).toBeVisible();
 }

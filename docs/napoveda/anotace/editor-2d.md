@@ -26,7 +26,8 @@ Zkus [scénu Editoru 2D](ukazka:ed2).
   `AR` pole, `MA` kopírovat vlastnosti, `DI` měřit, `E` smazat, `U` zpět, `Z` celé. Prázdný Enter
   zopakuje poslední příkaz. Volby nástroje (např. **B** bodem) jsou ve výzvě a dají se kliknout.
 - **F-klávesy:** F3 úchop objektů (body čar), F7 zobrazení rastru, F8 ortho, F9 krok rastru (kurzor po uzlech
-  rastru), F10 polární úhly, F11 vodítka – platí i v půdorysu a jsou vidět ve stavové liště. Rastr kurzor
+  rastru), F10 polární úhly, F11 vodítka – platí i v půdorysu (tam jsou v nabídce
+  **Přichytávání ▾**, v Editoru 2D ve stavové liště). Rastr kurzor
   přitahuje jen s F9.
 - **Zvýraznění pod kurzorem:** čára pod kurzorem se zvýrazní, ještě než klikneš – je vidět, co se vybere.
   Tlačítka jsou i ve spodní liště okna spolu se **Skutečnou tloušťkou čar** (vypnutá = vlasové čáry).

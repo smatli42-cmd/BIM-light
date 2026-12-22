@@ -153,7 +153,7 @@ test(`${T}: kóta kresby jde přepsat, příčka táhnout a vlastní kóta přid
 test(`${T}: spodní lišta, záložka a příkazy patří skříni`, async ({ page }) => {
   await openEditor(page);
   const bar = page.getByTestId('bottombar');
-  await expect(bar).toContainText('krok vyp.');
+  await expect(bar.getByTestId('snap-toggle')).toContainText('Přichytávání');
   await expect(page.getByTestId('hint')).toHaveText('Klikni na přihrádku nebo dílec.');
   await expect(bar.getByTestId('combo-menu')).toHaveCount(0);
   const zoom = page.getByTestId('zoom-menu');

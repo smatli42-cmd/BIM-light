@@ -97,12 +97,10 @@ test(`${T}: editor razítka patří oknu – po přepnutí záložky a návratu 
   await expect(box.getByTestId('title-block-props')).toHaveCount(0);
 });
 
-test(`${T}: mřížka je v nabídce úchopů F3 (z panelu nástroje zmizela)`, async ({ page }) => {
+test(`${T}: mřížka je v nabídce přichytávání (z panelu nástroje zmizela)`, async ({ page }) => {
   await openPlan(page);
-  // Při 1366 px F-klávesy ustoupí do nabídky Zobrazení ⋯ (BottomBar PRIORITY).
-  await page.getByTestId('view-more').click();
-  await page.getByTestId('view-more-menu').getByTestId('bar-osnap').click();
-  const menu = page.getByTestId('bar-osnap-menu');
+  await page.getByTestId('snap-menu').click();
+  const menu = page.getByTestId('snap-menu-menu');
   await menu.getByTestId('opt-grid').click();
   await expect(menu.getByTestId('opt-grid')).toHaveAttribute('aria-checked', 'true');
   await menu.getByTestId('opt-grid-step').fill('250');

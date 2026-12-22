@@ -1,4 +1,4 @@
-// Skupiny spodní lišty (koncepce rozhraní, část 2 G): zoom, přichytávání, vrstvy (trasování: trace.tsx).
+// Skupiny spodní lišty (koncepce rozhraní, část 2 G): zoom, vrstvy (trasování: trace.tsx, přichytávání: SnapMenu.tsx).
 import { zoomTo } from '../../interaction/keyboard.ts';
 import { PX_PER_PAPER_MM } from '../../render/primitives.ts';
 import type { Session } from '../../session/session.ts';
@@ -45,56 +45,6 @@ export function ZoomGroup({ s }: { s: Session }) {
         title="Přiblížení"
         testid="zoom-menu"
         sections={sections}
-      />
-    </div>
-  );
-}
-
-const STEPS = [0, 10, 50, 100, 250, 500];
-const ROTATE_STEPS = [5, 15, 30, 45, 90];
-
-/** `word` = slovo před krokem („krok vyp.“ v editoru skříně, R7). */
-export function SnapGroup({ s, word = '' }: { s: Session; word?: string }) {
-  const sc = s.screen;
-  const items = STEPS.map((v) => ({
-    label: v ? `${v} mm` : 'vyp.',
-    checked: sc.step === v,
-    onPick: () => setScreen(s, { step: v }),
-  }));
-  // Krok úhlu otáčení (Otočit, radiální Pole; pokyn uživatele 2026-12-12, výchozí 45°).
-  const angles = ROTATE_STEPS.map((v) => ({
-    label: `${v}°`,
-    testid: `rotate-step-${v}`,
-    checked: sc.rotateStep === v,
-    onPick: () => setScreen(s, { rotateStep: v }),
-  }));
-  return (
-    <div class="tool-group">
-      <IconButton
-        icon="guides"
-        label="Pomocné prvky"
-        testid="guides-toggle"
-        pressed={sc.guides}
-        onClick={() => setScreen(s, { guides: !sc.guides })}
-      />
-      <IconButton
-        icon="snap"
-        label="Přichytávání"
-        shortcut="S"
-        testid="snap-toggle"
-        pressed={sc.snap}
-        onClick={() => setScreen(s, { snap: !sc.snap })}
-      />
-      <BarMenu
-        icon="magnet"
-        label={`${word}${sc.step ? `${sc.step} mm` : 'vyp.'}`}
-        title="Krok přichytávání"
-        down={!!word}
-        testid="step-menu"
-        sections={[
-          { title: 'Krok kurzoru', items },
-          { title: 'Krok úhlu otáčení', items: angles },
-        ]}
       />
     </div>
   );

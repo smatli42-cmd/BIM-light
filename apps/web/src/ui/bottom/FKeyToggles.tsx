@@ -1,6 +1,7 @@
 // Přepínače F-kláves ve stavové liště (ED2, pokyn uživatele 2026-12-15): na první pohled je vidět, co je
 // zapnuté – úchop objektů F3, zobrazení rastru F7, ortho F8, krok rastru F9, polární úhly F10, vodítka F11.
-// Jeden seznam (session/fkeys.ts) pro spodní lištu programu i okno Editoru 2D. F3 má
+// Jsou v okně Editoru 2D (lišta programu a editoru skříně má jedno tlačítko SnapMenu.tsx
+// nad stejným seznamem session/fkeys.ts). F3 má
 // šipku ▾ s nabídkou druhů úchopu (levý klik; pravý klik na F3 je zkratka navíc – OsnapMenu.tsx).
 import { useState } from 'preact/hooks';
 import { FKEYS, type FKeyDef } from '../../session/fkeys.ts';
@@ -10,10 +11,9 @@ import { OsnapList, useCloseOutside } from './OsnapMenu.tsx';
 interface Props {
   s: Session;
   prefix: string;
-  compact?: boolean;
 }
 
-function FKeyButton({ s, prefix, compact, d, onMenu }: Props & { d: FKeyDef; onMenu?: () => void }) {
+function FKeyButton({ s, prefix, d, onMenu }: Props & { d: FKeyDef; onMenu?: () => void }) {
   return (
     <button
       class={`fkey${d.on(s) ? ' on' : ''}`}
@@ -23,7 +23,7 @@ function FKeyButton({ s, prefix, compact, d, onMenu }: Props & { d: FKeyDef; onM
       onClick={() => (d.toggle(s), s.changed())}
       onContextMenu={onMenu && ((e) => (e.preventDefault(), onMenu()))}
     >
-      {compact ? d.key : d.label} {!compact && <span class="muted">{d.key}</span>}
+      {d.label} <span class="muted">{d.key}</span>
     </button>
   );
 }

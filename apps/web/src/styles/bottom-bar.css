@@ -94,22 +94,94 @@
 .osnap-pop {
   min-width: 26rem;
 }
-.osnap-pop .bar-sec > button {
+.osnap-pop .bar-sec > button,
+.snap-pop .bar-sec > button {
   align-items: center;
 }
 .osnap-alias {
   margin-left: auto;
   font-size: var(--fs-xs);
 }
-/* Mřížka v nabídce F3 (revize rozhraní R5). */
-.osnap-pop .grid-step {
+/* Mřížka v nabídce přichytávání (revize rozhraní R5). */
+.bar-pop .grid-step {
   display: flex;
   align-items: center;
   gap: var(--gap-2);
   padding: var(--gap-1) var(--gap-2);
   font-size: var(--fs-sm);
 }
-.osnap-pop .grid-step input {
+.bar-pop .grid-step input {
   width: 7rem;
   margin-left: auto;
+}
+
+/* Tlačítko Přichytávání ▾: stálá šířka popisku, aby lišta neposkakovala, když se ukáže „Ortho · 50 mm“. */
+.snap-split .snap-main {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.snap-split .snap-arrow {
+  padding: 0 0.2rem;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.snap-split .snap-main[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.snap-label {
+  display: inline-grid;
+  text-align: left;
+}
+.snap-label > * {
+  grid-area: 1 / 1;
+}
+.snap-sizer {
+  visibility: hidden;
+}
+.snap-text {
+  width: 0;
+  min-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Nabídka přichytávání: přepínače a úchopy ve třech sloupcích, vejde se i na nízký notebook. */
+.snap-pop {
+  width: 58rem;
+  max-height: calc(100vh - 5rem);
+  overflow-y: auto;
+}
+.snap-toggles,
+.snap-pop .osnap-modes,
+.snap-pop .osnap-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: var(--gap-2);
+}
+.snap-pop .osnap-modes > .bar-sec-title {
+  grid-column: 1 / -1;
+}
+.snap-pop .bar-sec > .bar-sec-title:has(+ [data-testid='opt-grid']) {
+  display: none;
+}
+.snap-key {
+  margin-left: auto;
+  font-size: var(--fs-xs);
+}
+.snap-steps {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-1);
+  padding: var(--gap-1) var(--gap-2);
+  font-size: var(--fs-sm);
+}
+.snap-steps-title {
+  flex: 1;
+}
+.snap-steps button {
+  min-width: 3.8rem;
+}
+.snap-steps button.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
 }

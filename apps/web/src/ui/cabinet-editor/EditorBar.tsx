@@ -1,24 +1,18 @@
-// Spodní lišta okna, když je před uživatelem editor skříně (schválená maketa okna, R7 A): přiblížení velkého pohledu, okna, přichytávání s krokem, nabídka Zobrazení, nápověda
+// Spodní lišta okna, když je před uživatelem editor skříně (schválená maketa okna, R7 A): přiblížení velkého pohledu, okna, přichytávání, nabídka Zobrazení, nápověda
 // a poloha kurzoru ve skříni. Trasování podlaží, vrstvy a Kóty do patří výkresu, tady nejsou.
 import type { Cabinet } from '@bim-light/core';
-import { useEffect, useState } from 'preact/hooks';
 import { boardCutoutPlacing } from '../../session/board-cutout-place.ts';
 import { dimToolOn } from '../../session/cabinet-dim-tool.ts';
 import { faceToolOf } from '../../session/cabinet-face-tool.ts';
 import type { Session } from '../../session/session.ts';
 import { BarMenu } from '../bottom/BarMenu.tsx';
-import { FKeyToggles } from '../bottom/FKeyToggles.tsx';
-import { SnapGroup } from '../bottom/groups.tsx';
 import { MoreMenu, type MoreRow, type MoreToggle } from '../bottom/MoreMenu.tsx';
+import { SnapMenu } from '../bottom/SnapMenu.tsx';
 import { WindowsGroup } from '../bottom/windows.tsx';
 import { IconButton } from '../icons/Icon.tsx';
 import { useCursor } from '../use-session.ts';
 import { FACE_HINTS } from './face-hints.ts';
-import { ptPx } from './local-viewport.ts';
 import { cursorAt, mainView } from './main-view.ts';
-
-/** Od jaké šířky okna (body makety) jsou F-klávesy v liště; v užším jsou v Zobrazení. */
-const WIDE = 1500;
 
 function Zoom({ s, whole, scale }: { s: Session; whole: string; scale: string }) {
   useCursor(s);
@@ -75,17 +69,6 @@ function Status({ s, hint, testid }: { s: Session; hint: string; testid: string 
   );
 }
 
-function useWide(): boolean {
-  const fits = () => innerWidth >= WIDE * ptPx();
-  const [wide, setWide] = useState(fits);
-  useEffect(() => {
-    const on = () => setWide(fits());
-    window.addEventListener('resize', on);
-    return () => window.removeEventListener('resize', on);
-  }, []);
-  return wide;
-}
-
 interface BarProps {
   readonly s: Session;
   readonly toggles: readonly MoreToggle[];
@@ -95,12 +78,6 @@ interface BarProps {
 /** Lišta editoru v okně (skříň, šablona předmětu): liší se jen názvy přiblížení a nápovědou. */
 export function BarFrame(p: BarProps & { whole: string; scale: string; hint: string; xyTestid: string }) {
   const { s } = p;
-  const wide = useWide();
-  const keys = (
-    <div class="tool-group fkeys">
-      <FKeyToggles s={s} prefix="bar" compact />
-    </div>
-  );
   return (
     <footer class="bottombar cab-bar" data-testid="bottombar">
       <span class="bar-entry">
@@ -110,16 +87,10 @@ export function BarFrame(p: BarProps & { whole: string; scale: string; hint: str
         <WindowsGroup s={s} />
       </span>
       <span class="bar-entry">
-        <SnapGroup s={s} word="krok " />
+        <SnapMenu s={s} />
       </span>
-      {wide && <span class="bar-entry">{keys}</span>}
       <span class="bar-entry">
-        <MoreMenu
-          toggles={p.toggles}
-          rows={p.rows}
-          overflow={wide ? [] : [{ id: 'fkeys', label: 'F-klávesy', node: keys }]}
-          count={false}
-        />
+        <MoreMenu toggles={p.toggles} rows={p.rows} overflow={[]} />
       </span>
       <Status s={s} hint={p.hint} testid={p.xyTestid} />
     </footer>

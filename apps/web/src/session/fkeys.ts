@@ -46,6 +46,14 @@ export const FKEYS: readonly FKeyDef[] = [
   screenKey('F11', 'Vodítka', 'guides'),
 ];
 
+/**
+ * Co je zapnuté mimo běžný stav a mění pohyb kurzoru (popisek tlačítka Přichytávání); prázdné = nic.
+ */
+export function snapExtras(s: Session): string {
+  const { ortho, step, gridSnap } = s.screen;
+  return [ortho && 'Ortho', step && `${step} mm`, gridSnap && 'Po rastru'].filter(Boolean).join(' · ');
+}
+
 /** F-klávesa: přepne volbu a ohlásí ji; true = zpracováno. */
 export function fKey(s: Session, key: string): boolean {
   const def = FKEYS.find((d) => d.key === key);

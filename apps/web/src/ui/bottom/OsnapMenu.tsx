@@ -15,12 +15,22 @@ function change(s: Session, c: Parameters<typeof setOsnap>[1]) {
   s.changed();
 }
 
-/** Seznam úchopů (obsah nabídky). */
+/** Nabídka ▾ u F3 v okně Editoru 2D. */
 export function OsnapList({ s, prefix }: { s: Session; prefix: string }) {
-  const on = new Set(s.osnap.modes);
   return (
     <div class="bar-pop osnap-pop" role="menu" data-testid={`${prefix}-osnap-menu`}>
-      <div class="bar-sec">
+      <OsnapModes s={s} prefix={prefix} />
+      <GridItems s={s} />
+    </div>
+  );
+}
+
+/** Druhy úchopu s Vybrat vše / Zrušit vše. */
+export function OsnapModes({ s, prefix }: { s: Session; prefix: string }) {
+  const on = new Set(s.osnap.modes);
+  return (
+    <>
+      <div class="bar-sec osnap-modes">
         <div class="bar-sec-title">Úchop objektů (F3)</div>
         {OSNAP_MODES.map((d) => (
           <button
@@ -39,7 +49,7 @@ export function OsnapList({ s, prefix }: { s: Session; prefix: string }) {
           </button>
         ))}
       </div>
-      <div class="bar-sec">
+      <div class="bar-sec osnap-presets">
         <button data-testid={`${prefix}-osnap-all`} onClick={() => change(s, { preset: 'all' })}>
           <span class="check-mark" />
           Vybrat vše
@@ -49,8 +59,7 @@ export function OsnapList({ s, prefix }: { s: Session; prefix: string }) {
           Zrušit vše
         </button>
       </div>
-      <GridItems s={s} />
-    </div>
+    </>
   );
 }
 

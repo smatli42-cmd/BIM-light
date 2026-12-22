@@ -17,7 +17,7 @@ vpravo obsah projektu a další panely, dole zobrazení.
 | Info box | vedle palety | nastavení aktivního nástroje, nebo vlastnosti vybraných prvků; přepínač **Instance / Typ** |
 | Okno pohledu | uprostřed | výkres (půdorys podlaží, řez, pohled, 3D); víc oken vedle sebe, bez záhlaví |
 | Pravý panel | vpravo | Obsah projektu (podlaží, pohledy, řezy, výkazy), Vrstvy, Materiály, Šrafy, **Nápověda** |
-| Spodní lišta | dole | jeden řádek: přiblížení, rozvržení oken, trasování podlaží, přichytávání, vrstvy, **Zobrazení ⋯**, nápověda nástroje, souřadnice |
+| Spodní lišta | dole | jeden řádek: přiblížení, rozvržení oken, trasování podlaží, **Přichytávání ▾**, vrstvy, **Zobrazení ⋯**, nápověda nástroje, souřadnice |
 
 ## Info box bez výběru
 
@@ -26,7 +26,7 @@ měřítko, výška řezu, fáze, Uložit jako pohled), Vrstvy a kóty (i Nastav
 najednou a Kontrola. Skupinu rozbalíš klikem na hlavičku; souhrn pod názvem řekne, co v ní je. Na výkrese
 tam najdeš list (formát, orientace), okraje, razítko a kresby na výkrese – okno výkresu už nemá vlastní pruh
 vlastností. Razítko › Upravit otevře editor razítka a info box ukáže jeho velikost a pole. Mřížka je
-v nabídce ▾ u F3. Karta prvku po najetí myší se odsune, aby nezakryla vybraný prvek. Zkus
+v nabídce **Přichytávání ▾** dole. Karta prvku po najetí myší se odsune, aby nezakryla vybraný prvek. Zkus
 [ukázku](ukazka:rozhrani-infobox).
 
 ## Spodní lišta a nabídka Zobrazení ⋯
@@ -36,6 +36,14 @@ s popisky: tloušťka čar, průchozí materiál, izolovat popisy, karty prvků,
 skupiny, pera a barvy, zobrazit ve 3D, grafické přepisy, konstrukční zobrazení, fáze, měřítko šraf a rovina
 řezu. Průchozí materiál a konstrukční zobrazení se ukládají do pohledu nebo řezu v aktivním okně. Když je okno úzké, položky lišty, které se nevejdou, se přesunou do téže nabídky (u tlačítka je
 „+počet“). Nápověda k nástroji je v liště zkrácená; celou ukáže bublina po najetí myší.
+
+## Přichytávání
+
+Klik na **Přichytávání** ve spodní liště (nebo **F3**) přichytávání zapne / vypne. Šipka **▾** (nebo pravý
+klik) otevře nabídku: **Rastr F7**, **Ortho F8**, **Krok rastru F9**, **Polární úhly F10**, **Vodítka F11**,
+druhy úchopu objektů, mřížku, krok kurzoru a krok úhlu otáčení. Nabídka zůstane otevřená, zavře ji klik mimo
+nebo Esc. Když je zapnuté Ortho, krok kurzoru nebo krok rastru, tlačítko to místo svého názvu ukáže
+(např. „Ortho · 50 mm“, „Po rastru“ = F9) – tak poznáš, proč kurzor skáče. Totéž tlačítko má editor skříně.
 
 ## Tlačítka, nabídky a okna
 

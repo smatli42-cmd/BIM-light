@@ -74,9 +74,10 @@ test.describe('koncepce-rozhrani / 2 G: spodní lišta a okna', () => {
   test('trasování a krok přichytávání: volby okna v liště', async ({ page }) => {
     await page.getByTestId('trace-toggle').click();
     await expect(page.getByTestId('trace-toggle')).toHaveAttribute('aria-pressed', 'true');
-    await page.getByTestId('step-menu').click();
-    await page.getByTestId('step-menu-menu').getByText('100 mm').click();
-    await expect(page.getByTestId('step-menu')).toContainText('100 mm');
+    await page.getByTestId('snap-menu').click();
+    await page.getByTestId('step-100').click();
+    await expect(page.getByTestId('snap-toggle')).toContainText('100 mm');
+    await page.keyboard.press('Escape');
     await page.getByTestId('snap-toggle').click();
     await expect(page.getByTestId('snap-toggle')).toHaveAttribute('aria-pressed', 'false');
   });
