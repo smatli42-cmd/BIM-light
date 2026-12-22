@@ -1,10 +1,10 @@
 // Sekce Kování a Vlastnosti a výpis.
-import type { WindowHardware, WindowProps } from '@bim-light/core';
+import { defaultLabelType, type WindowHardware, type WindowProps } from '@bim-light/core';
+import { openLabelType } from '../../label-editor/state.ts';
 import { LinkBtn, Row } from '../../field-picture/parts.tsx';
 import { handleTile, lockTile, rosetteTile } from '../../window-picture/hardware-tiles.ts';
 import { Check, TextField } from '../shell/inputs.tsx';
 import type { TypeSection } from '../shell/types.ts';
-import { firstOf } from '../type-kinds.ts';
 import { Choice, Num, type TypeCtx } from './controls.tsx';
 import { handleOptions, LOCKS, ROSETTES } from './options.ts';
 import { hardwareSum, propsSum } from './summary.ts';
@@ -122,7 +122,8 @@ const PROPS: readonly (readonly [keyof WindowProps, string, string?])[] = [
 ];
 
 function PropsBody({ c }: { c: TypeCtx }) {
-  const labels = () => ((c.s.typeEditor = firstOf(c.s, 'labels')), c.s.changed());
+  const spot = c.t.kind === 'door' ? 'door.tag' : 'window.tag';
+  const labels = () => (openLabelType(c.s, defaultLabelType(c.s.model.display, spot).id), c.s.changed());
   return (
     <>
       {PROPS.map(([key, label, placeholder]) => (

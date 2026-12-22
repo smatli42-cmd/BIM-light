@@ -36,6 +36,8 @@ dnešní editor. První část = celé okno kromě úpravy členění v náhledu
     členění…*. Druhy typů, které se nevejdou do hlavy, jsou pod *Další ▾*.
 13. **3D tvarovaných oken** (oblouk, kruh, šikmé) řadí plochy po kouscích, na hraně oblouku může být drobný zub;
     obdélníková okna jsou přesně.
+14. **Zámek a samozavírač** jsou i u oken (dnešní formulář je tam také má).
+15. **Popisky…** otevře výchozí typ popisky okna (*window.tag*) nebo dveří (*door.tag*) v editoru popisek.
 
 ## Pro 2. část (členění v náhledu, info panel)
 
@@ -44,3 +46,5 @@ dnešní editor. První část = celé okno kromě úpravy členění v náhledu
 - Kóty dílů mají klíče `cols` / `rows`; přepis přidej do `dimField` ve `WindowShell.tsx` (dnes klik otevře sekci).
 - Souhrn a tlačítko do grafického editoru jsou v `sec-grid.tsx`; ten soubor se celý nahradí.
 - Kresby `elevation`, `plan`, `section` jdou použít i jako náhled info panelu; klíče polí drží `fields.ts`.
+- Klávesy bez fokusu (pole nebo karta zmizely) předává oknu `shell/stray-keys.ts`; jinak by šly do půdorysu za oknem
+  (Delete by smazal vybrané prvky). Nástroje členění v náhledu ať klávesy berou uvnitř `.type-editor-dialog`.
