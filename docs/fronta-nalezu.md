@@ -157,7 +157,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | K1c-3 | nízký | D | Schodiště z čáry se zabíhavými stupni: madlo a výplň jdou dál z osy + šířka / 2 (`railing/stair-side.ts` › `stairSidePath`), sloupky po okrajích ramene (`stair-posts.ts`) – dvě trasy pro totéž (dnes se kryjí, test chybí). *(kontrola K1c)* |
 | K3-1 | nízký | D | Ukázkový dům: schodiště má nástup i výstup u líce nosné zdi (přístup jen z boku) – po přestavbě mezi příčku a nosnou zeď (rozhodl Code 114) ověřit dispozici s uživatelem, případně posunout příčku (`samples/house-stair.ts`). |
 | K4-2 | nízký | D | Točité schodiště není v ukázkovém domě (`samples/house.ts`) – jen ve scénách `schodiste-tocite`, `schodiste-oblouk-rameno`; dům má schodiště na místě podle K3-1 (čeká na uživatele). *(K4a)* |
-| K5b-4 | nízký | D | E12: v podlaží nad se výška roviny řezu bere z pohledu podlaží nad (přenesená na podlaží nástupu), ne z pohledu podlaží nástupu – při různých výškách řezu pohledů je zlom jinde (`stair/draw-view.ts`). *(kontrola K5b)* |
 | PS1209-2 | nízký | C | 3D hrany schodiště a zábradlí se počítají při každém sestavení scény bez mezipaměti a úhel hladkého lomu 20° je pevný (`stair/solid-edges.ts`, `view3d/stair-solids.ts`); výkonový test hlídá jen vřetenové schodiště. *(kontrola opravy 3D)* |
 | R1222-9 | nízký | D | Řez a pohled kreslí v pohledu na podhled monolitu hrany dělení na plošky (oblouk po 3°, trojúhelníky kosých stupňů) – 3D je skrývá (lom pod 20°, `stair/solid-edges.ts`), řez ne (`stair/section.ts`). *(oprava K2-1)* |
 

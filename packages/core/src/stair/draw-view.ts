@@ -46,6 +46,18 @@ export function stairCutIn(
   return same && st.elevation > bottom + 1 && st.elevation <= top + 1 ? null : undefined;
 }
 
+/**
+ * Rovina řezu podlaží nástupu pro kresbu v podlaží nad (E12): z pohledu, který podlaží nástupu kreslí stejným
+ * stylem, jinak z jeho prvního pohledu – zlom je v obou půdorysech na stejném stupni (fronta K5b-4).
+ */
+function upperCut(model: Model, s: Stair, view: View): number | undefined {
+  const base = model.storeys[s.storeyId];
+  if (!base) return undefined;
+  const own = Object.values(model.views).filter((v) => v.storeyId === s.storeyId);
+  const from = own.find((v) => v.styleId === view.styleId) ?? own[0] ?? view;
+  return base.elevation + from.cutPlane;
+}
+
 const NO_LOOK: DrawLookup = { material: () => undefined, hatch: () => undefined };
 
 export function drawStairs(model: Model, view: View, log?: SkipLog, look?: DrawLookup): Primitive[] {
@@ -64,8 +76,7 @@ export function drawStairs(model: Model, view: View, log?: SkipLog, look?: DrawL
         const eff = resolveGraphics(model.display, view, stairFacts(model, s));
         const numbered = symbol.numbers !== 'none' && symbol.numbering === 'building' && detail !== 'coarse';
         const numberOffset = numbered ? stairNumberOffset(model, s, g) : 0;
-        const base = model.storeys[s.storeyId];
-        const upperCutZ = cutZ === null && base ? base.elevation + view.cutPlane : undefined;
+        const upperCutZ = cutZ === null ? upperCut(model, s, view) : undefined;
         const ctx = {
           ...{ cutZ, scale: view.scale, detail, sizes, symbol, numberOffset },
           ...(s.planMark && { mark: s.planMark }),

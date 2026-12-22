@@ -30,7 +30,7 @@ export interface StairPlanContext {
   readonly numberOffset?: number;
   /** Ruční úprava zlomu a popisu (E11). */
   readonly mark?: StairPlanMark;
-  /** Podlaží nad: výška roviny řezu pohledu přenesená na podlaží nástupu (volba „jen od zlomu výš“, E12). */
+  /** Podlaží nad: výška roviny řezu z pohledu podlaží nástupu (volba „jen od zlomu výš“, E12). */
   readonly upperCutZ?: number;
 }
 

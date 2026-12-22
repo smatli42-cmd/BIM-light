@@ -123,4 +123,13 @@ describe(`${P}: podlaží nad`, () => {
       true,
     );
   });
+
+  it(`${P} E12 (fronta K5b-4): zlom v podlaží nad je na stejném stupni i při jiné rovině řezu pohledů`, () => {
+    const { ed, ok, id } = scene();
+    const styleId = styleOfView(ed.model.display, viewOf(ed.model, '2.NP')).id;
+    ok('style.setStairSymbol', { styleId, upper: 'fromBreak' });
+    ok('view.setCutPlane', { viewId: viewOf(ed.model, '1.NP').id, height: 1500 });
+    const at = (storey: string) => midX(role(prims(ed.model, storey, id), 'čára řezu')[0]);
+    expect(at('2.NP')).toBeCloseTo(at('1.NP'), 0);
+  });
 });
