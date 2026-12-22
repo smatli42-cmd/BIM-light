@@ -265,15 +265,13 @@ Výkres, model a snímky zůstaly mimo repo.
 | S2-2 | nízký | B | Deska přes skříňky dvou nesloučených sestav ve skupině zůstane přímým členem skupiny; ověřit kopii takové skupiny (dvojí cesta). Tab nad deskou ukazuje „Prvek“ místo „Deska“; Enter nepotvrdí okno Seskupit. |
 | T1-1 | střední | B | 3D tvary, silueta sítě (kontrola rozdílu T1): u zvlněného povrchu (import GLB, sken) roste čas s počtem přehybů – šum ±0,15 mm na 19 320 trojúhelnících 0,5 s, ±1 mm 3,7 s, ±4 mm přes 80 s. Tvary z T2 trvají jednotky ms. Před importem GLB (fáze B) zjednodušit síť nebo siluetu počítat z rastru. |
 | T1-2 | nízký | B | `outline2d/outline2d.ts`: obrys předmětu ze sítě bere jen největší část; kus ze dvou oddělených těles má přichytávání a výběr podle větší z nich. |
+| T2-1 | nízký | B | `item-template/shapes-tube.ts`: samoprůnik dráhy trubky se nehlídá (profil rotace ano); zkřížená dráha projde a řez v místě křížení může být chybný. |
 | N1-1 | ~~nízký~~ | B | **Opraveno 2026-12-22** (etapa 2 soklu: hláška `plinth-locked`, Opravit zruší zámek): Zamčený společný sokl (nožky, etapa 1): u myčky se nepřeruší a v rohu nepřepočte pokos; chybí hláška. |
 | N1-2 | ~~nízký~~ | B | **Opraveno 2026-12-22** (etapa 2 soklu: osa nožky = líc lišty + tloušťka + poloměr, hlídá i kontrola): Skříň na nožkách bez naložených dvířek: výchozí osa nožky je lišta + 20 mm (`LEG_CLEARANCE`), lišta má 16 mm a nožka poloměr 20 mm – zasahuje do lišty o 16 mm a kontrola „nožka před soklem“ to nehlásí. Návrh: rezerva = tloušťka lišty + poloměr nožky. |
 | N2-1 | ~~nízký~~ | B | **Opraveno 2026-12-22** (bok se nad vratku zkrátí, jinak má výřez – navrh-nozky 6.1): Společný sokl (etapa 2): vratka zapuštěného a předsazeného soklu leží ve stejném místě jako bok, který stojí na podlaze (dva dílce přes sebe ve 3D; u nožek ne). Návrh: u strany, kterou sokl obchází, bok zkrátit nad sokl. |
 | N2-2 | nízký | B | Dvě nespojené skupiny řad v jedné sestavě (linky proti sobě): odsazení konců a vratky vlevo / vpravo platí jen na první skupině (`furniture-assembly/rows.ts`). |
 | N2-3 | nízký | B | Sokl, který vede jen pod kolmým ramenem (Od – Do kusu), nemá v editoru úchop ani kótu zapuštění; jde zadat číslem v panelu (`shared-setback.ts`). |
 | N2-4 | nízký | B | Přichycení kót v půdorysu bere u soklu do L obálku celého dílu, ne hrany jednotlivých lišt. |
-| N1-1 | nízký | B | Zamčený společný sokl (nožky, etapa 1): u myčky se nepřeruší a v rohu nepřepočte pokos; chybí hláška. |
-| N1-2 | nízký | B | Skříň na nožkách bez naložených dvířek: výchozí osa nožky je lišta + 20 mm (`LEG_CLEARANCE`), lišta má 16 mm a nožka poloměr 20 mm – zasahuje do lišty o 16 mm a kontrola „nožka před soklem“ to nehlásí. Návrh: rezerva = tloušťka lišty + poloměr nožky. |
-| T2-1 | nízký | B | `item-template/shapes-tube.ts`: samoprůnik dráhy trubky se nehlídá (profil rotace ano); zkřížená dráha projde a řez v místě křížení může být chybný. |
 
 ## A5b-2 knihovna nábytku (kontrola rozdílu 2026-12-21)
 

@@ -8,13 +8,12 @@ Náhled dalších etap (od T2): `nahledy/tvary3d`, ukázky `?ukazka=koupelna` a 
 | Etapa | Obsah | Stav |
 |---|---|---|
 | T1 | síť trojúhelníků v jádru: kontrola, řez, pohled, 3D | hotovo 2026-12-22, `auto/tvary3d-t1` |
-| T2 | rotace profilu, trubka po dráze (`SCHEMA_VERSION` 141) | hotovo 2026-12-22, náhled `nahledy/tvary3d` |
+| T2 | rotace profilu, trubka po dráze (`SCHEMA_VERSION` 145) | hotovo 2026-12-22, náhled `nahledy/tvary3d` |
 | T3 | přechod mezi obrysy (loft), obrysové funkce | hotovo 2026-12-22, náhled |
 | T4 | prohlubeň v přechodu (hollow) | hotovo 2026-12-22, náhled |
 | T5 | vestavěné zařizovací předměty (schválení vzhledu) | hotovo 2026-12-22, náhled, čeká na schválení |
 | T6 | IFC předmětů | – |
-| B | hrany ve 3D (H), odečítání těles (O) (`SCHEMA_VERSION` 144) | hotovo 2026-12-22, náhled |
-| B | hrany ve 3D (H), odečítání těles (O), skořepina (K), zaoblení a sklon (Z) (`SCHEMA_VERSION` 146) | hotovo 2026-12-22, náhled |
+| B | hrany ve 3D (H), odečítání těles (O), skořepina (K), zaoblení a sklon (Z) (`SCHEMA_VERSION` 145, společné s T2) | hotovo 2026-12-22, náhled |
 | – | import GLB | – |
 
 ## T1 – akceptační list (testy `packages/core/src/mesh/`, `item/mesh-item.test.ts`)
@@ -114,6 +113,7 @@ koupelna 19 → 28 ms. Příprava hran celé koupelny trvá 23 ms, jen při nač
    z obou stran kreslí jen obrys.
 5. `edge: false` hranu vypne všude, `"always"` ji vynutí i ve 3D; u rotace `edges: [{ at, edge }]`.
 6. AI hranu vynutí a vypne definicí šablony, špatná hodnota je chyba s cestou (`ai/scenario-tvary-3d.test.ts`).
+7. Slabý zlom (25–40°) se rozhodne za celou hranu: u dna se spádem k výpusti nezbudou útržky čar.
 
 Hrana se zkouší malým kruhem kolmo na ni: podle toho, kolik z kruhu zabírá hmota, je místo ostré, zaoblené, nebo
 plynulé. Příprava celé koupelny trvá 114 ms (vana 30, umyvadlo 30, WC 11), jen při načtení nebo změně tvaru; stejné
@@ -145,7 +145,6 @@ odečítaný díl má. Umyvadlo se čtyřmi otvory se spočítá za 26 ms (bez o
 
 ## Z – zaoblení vrstvy, sklon a tloušťka stěny (testy `item-template/loft-fillet.test.ts`, scénář jako K)
 
-1. `fillet` u vnitřního obrysu je oblouk zadaného poloměru, který na stěny navazuje tečně.
 1. `fillet` u vnitřního obrysu je oblouk zadaného poloměru (kolmo na obrys, i když dno běží šikmo k výpusti), který
    na stěny navazuje tečně; čára dna nemá v rozích boule.
 2. Do limitu osmi obrysů se počítají jen zadané; po zaoblení hrana nezůstane.
