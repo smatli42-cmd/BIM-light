@@ -201,10 +201,18 @@ export function propagate(m: Model, source: Group, target: Group, ctx: CommandCo
  * Popisky nábytku na kusech cílové instance patří po přenosu novým kusům na stejném místě obsahu: `was` = členové
  * zdroje před příkazem, `order` = členové cíle před přenosem (stejné pořadí jako typ).
  */
-function keepLabels(m: Model, was: readonly Id[], order: readonly Id[], source: Id, target: Id): Model {
+export function keepLabels(
+  m: Model,
+  was: readonly Id[],
+  order: readonly Id[],
+  source: Id,
+  target: Id,
+): Model {
   if (was.length !== order.length) return m;
   const now = leafMembers(m, source);
   const fresh = leafMembers(m, target);
+  // Přenos selhal (instance dostala vlastní typ): členové zůstali, popisky na nich také.
+  if (order.some((id) => fresh.includes(id))) return m;
   const map = new Map<Id, Id>();
   order.forEach((id, i) => {
     const to = fresh[now.indexOf(was[i] as Id)];

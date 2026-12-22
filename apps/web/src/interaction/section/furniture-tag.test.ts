@@ -1,5 +1,9 @@
-// Kolečko popisky nábytku v okně řezu a pohledu (STAV-interier „Popiska nábytku v kolečku“ 3).
+// Kolečko popisky nábytku myší: tažení v okně řezu a pohledu, nástroj Popiska a okno výběru (STAV-interier „Popiska nábytku v kolečku“ 3).
 import { describe, expect, it } from 'vitest';
+import { furnitureTagLayout, isTagShape, liveDraft, pieceFootprint } from '@bim-light/core';
+import { DraftEngine } from '../tools/draft/draft-engine.ts';
+import type { EditHost } from '../tools/draft-edit/engine.ts';
+import { SelectPhase } from '../tools/draft-edit/select-phase.ts';
 import { driveSection, sampleSession, sectionNamed } from '../../testing/section-driver.ts';
 
 const P = 'STAV-interier Popiska nábytku v kolečku';
@@ -45,5 +49,59 @@ describe(`${P}: tažení v pohledu`, () => {
     d.names();
     d.drag({ x: before.x + 100, y: before.y }, { x: before.x + 100, y: before.y + 900 });
     expect(d.names()).not.toContain('draft.setVertex');
+  });
+});
+
+describe(`${P}: nástroj Popiska a okno výběru`, () => {
+  /** Skříň A01 v půdorysu, popiska nakreslená dvěma kliky dovnitř. */
+  function draw(text: string | null) {
+    const s = sampleSession('popiska-nabytku');
+    const c = Object.values(s.model.cabinets)[0]!;
+    const { center } = pieceFootprint(s.model, c.id)!;
+    const e = new DraftEngine(
+      {
+        s,
+        owner: () => ({ storeyId: c.storeyId }),
+        px: (n) => n,
+        labelLink: () => ({ elementId: c.id, fields: ['mark'] }),
+        snap: (raw) => ({ point: raw, label: null, guides: [] }),
+      },
+      'label',
+    );
+    const had = new Set(Object.keys(s.model.drafts));
+    const second = { x: center.x + 200, y: center.y + 50 };
+    e.down({ x: center.x - 200, y: center.y }, 0, false, false);
+    e.down(second, 0, false, false);
+    const edit = s.valueEdit!;
+    edit.commit(text ?? edit.value);
+    const made = Object.values(s.model.drafts).find((d) => !had.has(d.id))!.shape;
+    if (made.kind !== 'label') throw new Error('není popiska');
+    return { made, center, second };
+  }
+
+  it(`${P} 1: označení nechané beze změny = kolečko na středu kusu`, () => {
+    const { made, center } = draw(null);
+    expect(made.link).toBeDefined();
+    expect(made.elbow.x).toBeCloseTo(center.x);
+  });
+
+  it(`${P} (obyčejné popisky): přepsaný text = popiska tam, kam se kliklo (kontrola rozdílu)`, () => {
+    const { made, second } = draw('dub masiv');
+    expect(made.link).toBeUndefined();
+    expect(made.elbow).toEqual(second);
+  });
+
+  it(`${P} 3: okno zprava doleva přes odkazovou čáru popisku vybere (kontrola rozdílu)`, () => {
+    const s = sampleSession('popiska-nabytku');
+    const tag = Object.values(s.model.drafts).filter((d) => d.owner.kind === 'storey')[1]!;
+    const live = liveDraft(s.model, tag).shape;
+    if (!isTagShape(live)) throw new Error('není popiska');
+    const [a, b] = furnitureTagLayout(live, 50).leader!;
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    const host = { s, owned: () => [tag.id], selected: () => [], textScale: () => 50 };
+    const phase = new SelectPhase(host as unknown as EditHost);
+    phase.click({ x: mid.x + 20, y: mid.y - 20 }, null);
+    phase.click({ x: mid.x - 20, y: mid.y + 20 }, null);
+    expect(s.selection.drafts).toEqual([tag.id]);
   });
 });

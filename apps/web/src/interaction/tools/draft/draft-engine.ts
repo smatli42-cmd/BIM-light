@@ -156,7 +156,7 @@ export class DraftEngine {
     if (this.points.length < pointsNeeded(this.kind, this.d)) return;
     const shape = shapeFromPoints(this.kind, this.d, this.points);
     this.points = [];
-    if (shape?.kind === 'text' || shape?.kind === 'label') return this.askText(this.linked(shape));
+    if (shape?.kind === 'text' || shape?.kind === 'label') return this.askText(this.linked(shape), shape);
     if (shape) this.create(shape);
   }
 
@@ -172,7 +172,7 @@ export class DraftEngine {
   }
 
   /** Text a popiska: pole pro text u vloženého bodu, Enter vytvoří (prázdný text nic). */
-  private askText(shape: Extract<DraftShape, { kind: 'text' | 'label' }>) {
+  private askText<T extends Extract<DraftShape, { kind: 'text' | 'label' }>>(shape: T, clicked: T) {
     const at = shape.kind === 'text' ? shape.at : shape.elbow;
     const link = (shape.kind === 'label' && shape.link) || null;
     const linked = link ? linkedLabelText(this.s.model, link) : null;
@@ -183,11 +183,12 @@ export class DraftEngine {
       text: true,
       commit: (text) => {
         // Výšku doplní jádro ze stylu pohledu (Texty a popisky; připomínka uživatele 2026-12-12).
-        const { height: _preview, link: _link, ...rest } = shape as Extract<DraftShape, { kind: 'label' }>;
         const t = text.trim();
-        // Nepřepsaný text popisky nábytku zůstane navázaný na kus; přepsaný = obyčejná popiska.
-        const keep = link && linked !== null && t === linked ? { link } : {};
-        if (t) this.create({ ...rest, text: t, ...keep } as DraftShape);
+        // Nepřepsaný text popisky nábytku zůstane navázaný na kus; přepsaný = obyčejná popiska, jak se kliklo.
+        const keep = !!link && linked !== null && t === linked;
+        const from = (keep ? shape : clicked) as Extract<DraftShape, { kind: 'label' }>;
+        const { height: _preview, link: _link, ...rest } = from;
+        if (t) this.create({ ...rest, text: t, ...(keep && { link }) } as DraftShape);
       },
     };
     this.s.changed();

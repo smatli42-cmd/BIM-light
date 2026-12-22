@@ -1,7 +1,7 @@
 // Výběr kresby pro úpravu 2D kresby (pokyn uživatele 2026-12-15, standard-rucni-kresleni: výběr klikem):
 // klik na položku ji přidá (znovu = ubere) a zvýrazní; klik do prázdna začne okno, druhý klik ho zavře –
 // zleva doprava vybere celé položky, zprava doleva i protnuté (AutoCAD, pravidla-interakce: Výběr).
-import { draftInRect, type Id, type Vec2 } from '@bim-light/core';
+import { draftInRect, liveDraft, type Id, type Vec2 } from '@bim-light/core';
 import type { EditHost } from './engine.ts';
 
 export class SelectPhase {
@@ -34,7 +34,8 @@ export class SelectPhase {
     const chosen = new Set(this.host.selected());
     for (const did of this.host.owned()) {
       const d = s.model.drafts[did];
-      if (d && !chosen.has(did) && draftInRect(d, r, crossing, scale)) s.selection.toggle('draftIds', did);
+      if (d && !chosen.has(did) && draftInRect(liveDraft(s.model, d), r, crossing, scale))
+        s.selection.toggle('draftIds', did);
     }
     s.changed();
   }

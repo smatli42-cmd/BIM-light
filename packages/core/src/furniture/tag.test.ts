@@ -4,6 +4,8 @@ import { draftsAt } from '../drafting/pick.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import { drawingToSvg } from '../drawing/svg.ts';
 import { vec, type Vec2 } from '../geometry/index.ts';
+import { keepLabels } from '../group/follow.ts';
+import { leafMembers } from '../group/members.ts';
 import type { Id } from '../ids/index.ts';
 import { drawSection } from '../section/draw.ts';
 import { pointInPolygon } from '../selection/pick.ts';
@@ -12,6 +14,7 @@ import { fixture, type Fixture } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
 import { FURNITURE_TAG_SIZE, markWidth, tagRing, furnitureTagLayout, type TagShape } from './tag.ts';
 import { pieceFootprint } from './facts.ts';
+import { pieceOutline } from './piece-outline.ts';
 
 const P = 'STAV-interier Popiska nábytku v kolečku';
 type Line = Extract<Primitive, { kind: 'line' }>;
@@ -165,6 +168,39 @@ describe(`${P}: odkazová čára`, () => {
     expect(drawn(f, l).texts[0]!.text).toBe('K1');
     expect(shape(f, l).elbow.x).toBeCloseTo(center(f, other()).x);
     expect(drawn(f, l).leader).toBeDefined();
+  });
+
+  it(`${P} 5: průmět kusu se v pohledu počítá znovu, jen když se změní kus, podlaží nebo střecha`, () => {
+    const f = fixture();
+    const a = cab(f, 1000, 2000);
+    const [s] = f.run('section.create', {
+      ...{ start: vec(0, 0), end: vec(4000, 0), direction: 'left', kind: 'elevation', name: 'P' },
+    }) as [Id];
+    const now = () => pieceOutline(f.model, a, { kind: 'section', sectionId: s });
+    const first = now();
+    f.line(vec(-3000, -5000), vec(3000, -5000));
+    cab(f, 2500, 2000);
+    expect(now()).toBe(first);
+    move(f, { cabinetIds: [a] }, 500, 0);
+    expect(now()!.center.x).toBeCloseTo(first!.center.x + 500);
+    const moved = now();
+    f.run('storey.update', { storeyId: f.storeyId, elevation: 1000 });
+    expect(now()!.center.y).toBeCloseTo(moved!.center.y + 1000);
+  });
+
+  it(`${P} 5: instance, do které se změna nepřenesla, má popisky dál na svých kusech (kontrola rozdílu)`, () => {
+    const f = fixture();
+    const ids = [f.line(vec(-500, 3000), vec(3000, 3000)), cab(f, 0), cab(f, 1500)];
+    const [g] = f.run('group.create', { memberIds: ids, name: 'Šatna' }) as [Id];
+    const [g2] = f.run('group.copy', { groupId: g, vector: { x: 6000, y: 0 } }) as [Id];
+    const order = leafMembers(f.model, g2);
+    const l = add(f, order[2] as Id);
+    // Ve zdroji zmizela první skříň, kusy cíle zůstaly na místě.
+    const source = { ...f.model.groups[g]!, memberIds: [ids[0], ids[2]] as Id[] };
+    const m = { ...f.model, groups: { ...f.model.groups, [g]: source } };
+    expect((keepLabels(m, ids as Id[], order, g, g2).drafts[l]!.shape as TagShape).link!.elementId).toBe(
+      order[2],
+    );
   });
 
   it(`${P} 3: v řezu i pohledu platí obrys průmětu kusu`, () => {
