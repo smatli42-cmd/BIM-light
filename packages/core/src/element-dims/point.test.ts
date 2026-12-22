@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { parapetRoof } from '../parapet/recipe.ts';
-import { drainsAt } from '../flat-roof/index.ts';
+import { drainageReport, drainsAt } from '../flat-roof/index.ts';
+import type { Slab } from '../slab/types.ts';
 import type { PieceSide } from '../temp-dims/types.ts';
 import { fixture, room } from '../testing/fixture.ts';
 import { elementGaps } from './index.ts';
@@ -27,7 +28,9 @@ function roofScene() {
 
 describe(`${T} 1: vpusť`, () => {
   it('měří osově ve dvou směrech k atice a k další vpusti; přepis ji posune jen v tom směru', () => {
-    const { r, a, b, at, gap, set } = roofScene();
+    const { f, r, a, b, at, gap, set } = roofScene();
+    const slab = () => f.model.elements[f.model.drains[a]!.hostId] as Slab;
+    const { volume } = drainageReport(f.model, slab());
     expect(gap(a, 'right')).toMatchObject({ other: { kind: 'drain', id: b } });
     expect(gap(a, 'right')!.value).toBeCloseTo(6000, 3);
     expect(gap(a, 'left')!.value).toBeCloseTo(3000, 3);
@@ -36,6 +39,8 @@ describe(`${T} 1: vpusť`, () => {
     expect(set(a, 'left', 2500).ok).toBe(true);
     expect(at(a)).toEqual({ x: 2500, y: 4000 });
     expect(at(b)).toEqual({ x: 9000, y: 4000 });
+    // Spád se přepočte: vpusti jsou dál od sebe, klínů je víc.
+    expect(drainageReport(f.model, slab()).volume).toBeGreaterThan(volume);
     expect(set(a, 'left', 0).ok).toBe(false);
   });
 

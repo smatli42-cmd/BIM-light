@@ -106,6 +106,37 @@ describe(T, SLOW, () => {
       expect(byKey(tempDimViews(s))[side]!.temp.value).toBeCloseTo(before, 3);
     });
 
+  it(`${T} 7: kóty jsou vidět při tažení svítidla, zásuvky, okna, vikýře i zábradlí`, () => {
+    const { s } = scene();
+    for (const [name, pick, key, side] of kinds) {
+      const { id } = pick(base);
+      s.selection.only(key, [id]);
+      const before = byKey(tempDimViews(s))[side]!.temp.value;
+      const vector = { x: 120, y: /okno|zábradlí/.test(name) ? 120 : 0, z: 0 };
+      const dormer = Object.values(base.dormers)[0]!;
+      // Vikýř se táhne úchopem ve středu čela (dormer.update).
+      const preview = name.includes('vikýř')
+        ? s.editor.preview('dormer.update', { dormerId: dormer.id, along: dormer.along + 120 })
+        : s.editor.preview('selection.move', { [key]: [id], vector });
+      expect(preview, name).not.toBeNull();
+      expect(Math.abs(byKey(tempDimViews(s, preview!))[side]!.temp.value - before), name).toBeGreaterThan(50);
+    }
+  });
+
+  it(`${T} 7: zamčená vrstva kótu nemá`, () => {
+    const { s } = scene();
+    const states = Object.fromEntries(
+      Object.keys(s.model.display.layers).map((id) => [id, { locked: true }]),
+    );
+    s.run('view.setLayerStates', { viewId: s.viewId, states });
+    s.selection.only('drainIds', [drain(base).id]);
+    expect(tempDimViews(s)).toEqual([]);
+    for (const [name, pick, key] of kinds) {
+      s.selection.only(key, [pick(base).id]);
+      expect(tempDimViews(s), name).toEqual([]);
+    }
+  });
+
   it(`${T} 3: číslo zásuvky neleží na její značce`, () => {
     const { s } = scene();
     s.viewport.zoomToBox(11000, -1000, 15000, 2000);

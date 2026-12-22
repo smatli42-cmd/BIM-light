@@ -180,6 +180,14 @@ describe(`${T} 6: volné zábradlí`, () => {
     expect(set(id, 'right', 0).ok).toBe(false);
   });
 
+  it('zábradlí na schodišti kótu nemá', () => {
+    const { f } = scene();
+    const stair = { storeyId: f.storeyId, shape: 'straight', origin: vec(1200, 1500), width: 1000 };
+    const [stairId] = f.run('stair.createPreset', stair);
+    const [id] = f.run('railing.createOnStair', { stairId, side: 'right' });
+    expect(elementGaps(f.model, id!)).toEqual([]);
+  });
+
   it('zábradlí na hraně desky kótu nemá', () => {
     const { f, slabId } = scene();
     const [id] = f.run('railing.create', {

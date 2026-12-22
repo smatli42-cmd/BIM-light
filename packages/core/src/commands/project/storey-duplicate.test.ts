@@ -7,6 +7,7 @@ import type { Id } from '../../ids/index.ts';
 import { checkIntegrity } from '../../integrity/check.ts';
 import type { Model } from '../../model/types.ts';
 import { storeyUse } from '../../model/storey-use.ts';
+import { parapetRoof } from '../../parapet/recipe.ts';
 import { rulesFor, type ElementKind } from '../../rules/cross-rules.ts';
 import { storeyItems } from '../../rules/items.ts';
 import { fixture, type Fixture } from '../../testing/fixture.ts';
@@ -48,6 +49,20 @@ function fullStorey(f: Fixture) {
 }
 
 describe('revize 06-5: kopie podlaží kopíruje vše, co podlaží patří', () => {
+  it('revize 06-5 / dočasné kóty dalších prvků 1: vpusti patří podlaží své desky i po druhé kopii', () => {
+    const f = fixture();
+    parapetRoof(f);
+    const storeyId = Object.values(f.model.drains)[0]!.storeyId;
+    const [first] = f.run('storey.duplicate', { storeyId });
+    const [second] = f.run('storey.duplicate', { storeyId });
+    for (const id of [storeyId, first, second]) {
+      const drains = Object.values(f.model.drains).filter((d) => d.storeyId === id);
+      expect(drains).toHaveLength(2);
+      for (const d of drains) expect(f.model.elements[d.hostId]).toMatchObject({ storeyId: id });
+    }
+    expect(checkIntegrity(f.model)).toEqual([]);
+  });
+
   it('revize 06-5: storey.duplicate zkopíruje i schodiště a zábradlí (na schodišti i volné)', () => {
     const f = fixture();
     const { stair } = fullStorey(f);

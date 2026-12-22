@@ -44,12 +44,13 @@ function heightOn(m: Model, h: HeightBinding, map: ReadonlyMap<Id, Id>, storeyId
 /**
  * Kopie (`ids`) patří podlaží `storeyId`. Kam se podlaží zapisuje, říká registr druhů (sloupec `home`); prvky
  * s vazbou výšky (stěna, schodiště) dostanou i spodek výšky, vršek k desce mimo kopie = pevná výška.
- * S hostitelem jdou otvory ve stěnách a zábradlí, která jsou jen na kopírovaných schodištích (revize 08-1).
+ * S hostitelem jdou otvory ve stěnách, vpusti a zábradlí, která jsou jen na kopírovaných schodištích (revize 08-1).
  */
 export function retarget(m: Model, ids: ReadonlySet<Id>, map: ReadonlyMap<Id, Id>, storeyId: Id): Model {
   const stairs = new Set([...ids].filter((id) => m.stairs[id]));
   const carried = [
     ...Object.values(m.openings).filter((o) => ids.has(o.hostId)),
+    ...Object.values(m.drains).filter((d) => ids.has(d.hostId)),
     ...railingsOnStairs(m, stairs),
   ].map((x) => x.id);
   return updateItems(m, [...ids, ...carried], (it) => {

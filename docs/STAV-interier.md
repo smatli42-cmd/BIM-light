@@ -360,7 +360,7 @@ Akceptační list:
 6. Volné zábradlí měří kolmo od osy nejdelšího úseku ke stěně, hraně desky nebo otvoru; přepis posune celou trasu.
    Zábradlí na schodišti a na hraně desky kótu nemá.
 7. Víc vybraných, zamčená nebo skrytá vrstva kótu nemají. Kóty jsou vidět při tažení i u náhledu nástrojů. 0 od osy
-   program nepřijme, okno a vikýř 0 přirazí. Bez přepínače se obrazovka nezmění.
+   program nepřijme, okno a vikýř 0 přirazí. Bez přepínače se obrazovka nezmění (výjimky: Rozhodl Code 11).
 8. AI: `element.tempDimensions` a `element.setDistance` se stejným výsledkem jako klik na číslo.
 
 ### Rozhodl Code (Dočasné kóty dalších prvků) – k potvrzení
@@ -380,3 +380,5 @@ Akceptační list:
 8. **Vpusť jde nově vybrat klikem**, rámečkem i Tab; info box má typ, DN, „Vybrat desku“ a Smazat.
 9. **Stisk na značce prvku bere prvek, ne čáru kóty** (kóta od osy jde jejím středem). Platí i pro trám a sloupek.
 10. **Kolečko „trvalá kóta“ není**, stejně jako v první etapě.
+11. **Dvě opravy platí i bez přepínače:** bod 9 u trámu a sloupku, a otvor vikýře nemá obecnou kótu obrysu, protože její
+    přepis vytáhl otvor zpod vikýře. Vpusti na kopii podlaží nově patří novému podlaží.
