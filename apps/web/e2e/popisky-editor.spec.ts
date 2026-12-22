@@ -1,7 +1,7 @@
 // Prohlížečové testy editoru popisek (docs/navrh-editor-popisek.md 8.1 P2, docs/maketa-editor-popisek.md; scéna
 // popisky): řádky ze štítků, smazání používaného typu, velikosti okna, náhled a informační panel popisky.
 import { expect, test, type Page } from './base.ts';
-import { clickAt, run } from './helpers.ts';
+import { clickAt, run, typeKind } from './helpers.ts';
 import { openFlag } from './nabytek-helpers.ts';
 
 const P = 'navrh-editor-popisek P2';
@@ -27,7 +27,7 @@ async function openLabels(page: Page, size?: { width: number; height: number }, 
   await openFlag(page, '&ukazka=popisky');
   if (size) await page.setViewportSize(size);
   await page.getByTestId('tab-types').click();
-  await page.getByTestId('type-kind-labels').click();
+  await typeKind(page, 'labels');
   await expect(page.getByTestId('label-type-name')).toHaveValue('Kolečko');
 }
 const typeRow = (page: Page, name: string) => page.locator(`.le-type[data-name="${name}"]`);

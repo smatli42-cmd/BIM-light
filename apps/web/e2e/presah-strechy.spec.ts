@@ -94,9 +94,8 @@ test('fronta-pripominek PR1209-3 / presah-strechy: přesah a podbití hned pod s
   await page.getByTestId('type-kind-roofs').click();
   await page.getByTestId('type-search').fill('pálená');
   await page.getByTestId('window-type-R1').click();
-  // Bez posouvání: hlavičky Přesah a Podbití jsou vidět hned, ne až pod sedmi vrstvami.
-  await expect(page.getByTestId('fp-sec-over-head')).toBeInViewport();
-  await expect(page.getByTestId('fp-sec-soffit-head')).toBeInViewport();
+  // Bez hledání: krokve v přesahu jsou hned pod vybranou nosnou vrstvou; sekce Přesah a Podbití pod skladbou.
+  await expect(page.getByTestId('layer-overhang')).toBeInViewport();
   // Přesahují jen horní vrstvy: krokve končí u stěny, podbití vypnuté.
   await page.getByTestId('fp-sec-over-head').click();
   await page.getByTestId('overhang-core-stop').click();

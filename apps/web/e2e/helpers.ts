@@ -1,6 +1,6 @@
 // Pomocníci prohlížečových testů: otevření aplikace s pevným výřezem, klikání na body v mm
 // a příprava scény příkazy z registru (přes window.__bim). Ukázková data jsou vymyšlená.
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import type { Id, Model, Wall } from '@bim-light/core';
 
 /** Model v e2e testech stěn: prvky čte jako stěny (testy, které kreslí desky, použijí `allSlabs`). */
@@ -130,4 +130,12 @@ export async function clickLock(page: Page, i = 0) {
 /** Otevře nabídku „Zobrazení ⋯“ spodní lišty (méně používané volby; připomínka uživatele 2026-11-30). */
 export async function viewMore(page: Page) {
   if (!(await page.getByTestId('view-more-menu').isVisible())) await page.getByTestId('view-more').click();
+}
+
+/** Záložka Editoru typů; ve velikosti Velké a širším písmu může být pod „Další ▾“. */
+export async function typeKind(page: Page, id: string): Promise<void> {
+  await expect(page.getByTestId('type-editor-dialog')).toBeVisible();
+  const tab = page.getByTestId(`type-kind-${id}`);
+  if (!(await tab.isVisible())) await page.getByTestId('type-kind-more').click();
+  await tab.click();
 }

@@ -1,7 +1,7 @@
 // Prohlížečové testy popisek oken a dveří (docs/navrh-editor-popisek.md 8.1 P3, docs/maketa-editor-popisek.md 8
 // až 10; scéna popisky-okna): výchozí typ, jiný typ u jednoho kusu, řádky v editoru, náhled a šířky.
 import { expect, test, type Page } from './base.ts';
-import { clickAt } from './helpers.ts';
+import { clickAt, typeKind } from './helpers.ts';
 import { openFlag } from './nabytek-helpers.ts';
 
 const P = 'navrh-editor-popisek P3';
@@ -28,7 +28,7 @@ async function openLabels(page: Page, large = false) {
   await openFlag(page, '&ukazka=popisky-okna');
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.getByTestId('tab-types').click();
-  await page.getByTestId('type-kind-labels').click();
+  await typeKind(page, 'labels');
 }
 
 test(`${P}/3 a ${M} 8 / výchozí typ okna z Další: všechna okna bez vlastního typu ho dostanou`, async ({
@@ -102,7 +102,7 @@ test(`${M} 10 / Nový typ pro Okno a Dveře, náhled na vzorovém kusu bez prvku
 }) => {
   await openFlag(page);
   await page.getByTestId('tab-types').click();
-  await page.getByTestId('type-kind-labels').click();
+  await typeKind(page, 'labels');
   for (const [target, mark] of [
     ['window', 'O01'],
     ['door', 'D01'],

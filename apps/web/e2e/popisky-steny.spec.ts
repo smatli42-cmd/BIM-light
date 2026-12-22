@@ -1,7 +1,7 @@
 // Prohlížečové testy popisek stěn (docs/navrh-editor-popisek.md 8.1 P4, scéna popisky-steny): skupina Stěny
 // v editoru, řádky a náhled, jiný typ u jedné stěny z info boxu, větev Popisky nábytku a šířky.
 import { expect, test, type Page } from './base.ts';
-import { clickAt } from './helpers.ts';
+import { clickAt, typeKind } from './helpers.ts';
 import { openFlag } from './nabytek-helpers.ts';
 
 const P = 'navrh-editor-popisek P4';
@@ -26,7 +26,7 @@ async function openLabels(page: Page, large = false) {
   await openFlag(page, '&ukazka=popisky-steny');
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.getByTestId('tab-types').click();
-  await page.getByTestId('type-kind-labels').click();
+  await typeKind(page, 'labels');
 }
 
 test(`${P}/2 / skupina Stěny: přidaný řádek Tloušťka změní náhled i všechny kroužky`, async ({ page }) => {
@@ -67,7 +67,7 @@ test(`${P}/3 / klik na značku vybere stěnu, jiný typ jen u ní, odkaz do edit
 test(`${P}/2 a ${M} 10 / Nový typ pro Stěnu na vzorové stěně, Nastavit jako výchozí`, async ({ page }) => {
   await openFlag(page);
   await page.getByTestId('tab-types').click();
-  await page.getByTestId('type-kind-labels').click();
+  await typeKind(page, 'labels');
   await page.getByTestId('label-type-new').click();
   await page.getByTestId('label-type-new-wall').click();
   await expect(page.getByTestId('label-type-name')).toHaveValue(/^Nový typ/);
