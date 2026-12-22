@@ -21,9 +21,8 @@ interface Row {
 it('navrh-editor-popisek P1 / ukázka: typy, řádky a odkazová čára podle popisu scény', () => {
   const m = model();
   const rows = labelList.run(m, {}) as Row[];
-  expect(
-    rows.map((r) => `${r.typeName}: ${r.rows.join(' / ')}${r.leader ? ' + čára' : ''}`),
-  ).toMatchInlineSnapshot(`
+  expect(rows.map((r) => `${r.typeName}: ${r.rows.join(' / ')}${r.leader ? ' + čára' : ''}`))
+    .toMatchInlineSnapshot(`
     [
       "Kolečko: A01",
       "Kolečko: A02 + čára",
