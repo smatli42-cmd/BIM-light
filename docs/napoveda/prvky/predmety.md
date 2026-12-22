@@ -127,7 +127,8 @@ Ukázky: `?ukazka=koupelna`, `?ukazka=zarizovaci-predmety`.
 ## Osazení do desky
 
 Umyvadlová mísa, dřez a varná deska mají u typu volbu **Osazení do desky** (info box vybraného kusu, nebo před
-vložením v nástroji Předmět). Otvor v desce si program spočítá z tvaru předmětu.
+vložením v nástroji Předmět). Otvor v desce si program spočítá z tvaru předmětu. Pod kurzorem je první skříňka:
+na předmět v desce se dostaneš klávesou **Tab** (název prvku je ve stavovém řádku) a pak klikneš.
 
 - **Na desku:** mísa stojí celá nahoře, v desce je jen otvor odpadu.
 - **Zapuštěné:** míra **Nad deskou** říká, kolik mm okraje zůstane nad deskou (0 = do roviny); zbytek je pod

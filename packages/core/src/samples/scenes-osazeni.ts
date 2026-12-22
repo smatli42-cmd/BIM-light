@@ -38,7 +38,7 @@ export const SEATING_SCENE: Sample = {
   description:
     'Totéž umyvadlo třikrát vedle sebe: na desku (v desce jen odpad), zapuštěné (20 mm nad deskou, otvor podle ' +
     'mísy) a pod desku (okraj pod deskou, otvor podle vnitřku mísy); vpravo dřez pod desku a varná deska do roviny. ' +
-    'V Obsahu je řez každým předmětem a podélný řez umyvadly. Zkus: klikni na umyvadlo a v info boxu u typu přepni ' +
+    'V Obsahu je řez každým předmětem a podélný řez umyvadly. Zkus: najeď na umyvadlo, dvakrát Tab (skříňka → deska → umyvadlo) a klikni; v info boxu u typu přepni ' +
     'Osazení do desky nebo změň Nad deskou (0 = do roviny); v nástroji Předmět vyber Umyvadlová mísa a osazení zvol ' +
     'před vložením; dej skříňce pod umyvadlem zásuvky – info box upozorní, do čeho mísa naráží.',
   build(c) {

@@ -304,3 +304,5 @@ Výkres, model a snímky zůstaly mimo repo.
 - fronta: polodrážka pro dřez a varnou desku do roviny (zahloubení místo průchozího otvoru pod lemem).
 - fronta: výchozí dřez jako dutá vana (dnes plné těleso, dutý jen pod deskou).
 - fronta: elektro přístroje v nábytku podle popisu, který připravuje uživatel.
+- fronta: klik na předmět ležící na desce vybere skříňku pod ním, na předmět až Tab (`outline-under.ts`); návrh: předmět
+  uložený na ploše zkoušet před skříňkou.
