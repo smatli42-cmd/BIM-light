@@ -80,6 +80,8 @@ export interface PictureInput {
   readonly sec?: P2;
   /** Sklon střechy (°). */
   readonly slope?: number;
+  /** Okraj kolem stavby (px). */
+  readonly pad?: number;
   /** Ukázat čísla kliků. */
   readonly clicks?: boolean;
 }
@@ -92,7 +94,7 @@ const input = (p: PictureInput) => ({
 /** Velký obrázek prvku v krovu. */
 export function memberPicture(role: BeamRole, w: number, h: number, p: PictureInput = {}): string {
   const o = input(p);
-  const key = ['velky', role, w, h, o.slope, o.sec, p.clicks].join('|');
+  const key = ['velky', role, w, h, o.slope, o.sec, p.clicks, p.pad].join('|');
   return remember(key, () => {
     const marks = p.clicks ? CLICKS[role]?.(geo(o)) : undefined;
     return renderSolids(SCENES[role](o, 'a'), {
@@ -100,6 +102,7 @@ export function memberPicture(role: BeamRole, w: number, h: number, p: PictureIn
       w,
       h,
       step: 420,
+      ...(p.pad !== undefined && { pad: p.pad }),
       label: `${BEAM_ROLE_NAMES[role]} v krovu`,
       ...(marks && { over: (at) => clickMarks(marks, at) }),
     });
