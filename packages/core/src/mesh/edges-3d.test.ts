@@ -109,6 +109,18 @@ describe(H, () => {
     expect(e.buried).toHaveLength(inner.points.length);
   });
 
+  it(`${H} 3: trubka zapuštěná oběma konci do jiných dílů si obrys nechá`, () => {
+    const post = (x: number) => ({
+      ...part(`k${x}`, { kind: 'loft', axis: 'z', sections: [0, 200].map((at) => ({ at, contour: rect(60, 60, 5) })) }),
+      x,
+    });
+    const rung = part('t', { kind: 'tube', d: 20, path: [0, 400].map((x) => ({ x, y: 0, z: 0 })) }, 100);
+    const { e } = levels(def(rung, post(0), post(400)));
+    expect(e.buried).toEqual([]);
+    const short = part('t', { kind: 'tube', d: 20, path: [0, 20].map((x) => ({ x, y: 0, z: 0 })) }, 100);
+    expect(levels(def(short, post(0))).e.buried.length).toBeGreaterThan(24);
+  });
+
   it(`${H} 4: tenký zaoblený okraj nemá dvojitou čáru a v rozích po něm nezbudou útržky`, () => {
     const thin: LoftShape = {
       ...{ kind: 'loft', axis: 'z', rimFillet: 2.5 },

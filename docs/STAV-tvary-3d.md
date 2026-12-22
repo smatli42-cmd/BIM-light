@@ -104,8 +104,10 @@ koupelna 19 → 28 ms. Příprava hran celé koupelny trvá 23 ms, jen při nač
 ## H – hrany oblých předmětů ve 3D (testy `mesh/edges-3d.test.ts`, `view3d/silhouette-lines.test.ts`)
 
 1. Zaoblené dno a jiný plynulý přechod (od R 4) ve 3D čáru nemá; v půdorysu a pohledu vyznačená hrana zůstane.
-2. Spára dvou dílů téže role, které na sebe navazují, není vidět; jiný materiál, odskok nebo mezera od 1 mm ano.
-3. Hrana i obrys schované uvnitř jiného dílu se nekreslí (prosvítaly tečkovaně).
+2. Spára dvou dílů téhož materiálu (bez materiálu téže role), které na sebe navazují, není vidět; jiný materiál, odskok
+   nebo mezera od 1 mm ano.
+3. Hrana i obrys schované uvnitř jiného neprůhledného oblého dílu se nekreslí (prosvítaly tečkovaně); příčka zapuštěná
+   oběma konci obrys má.
 4. Okraj mísy do R 15 má jednu čáru: hranu tam, kde je vidět obě plochy, jinak obrys. Tenký okraj (do 1 cm) zaoblený
    z obou stran kreslí jen obrys.
 5. `edge: false` hranu vypne všude, `"always"` ji vynutí i ve 3D; u rotace `edges: [{ at, edge }]`.

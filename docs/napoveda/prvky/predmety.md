@@ -173,7 +173,7 @@ odsazení nevejde, hláška řekne, který obrys to je a kolik se vejde nejvíc.
 a mýdlenka.
 
 **Hrany ve 3D** se vyberou samy: kreslí se obrys, ostré hrany, otvory a okraj mísy. Zaoblené dno, spáry mezi díly
-stejné role a dvojitá čára tenkého okraje se nekreslí, i když je půdorys má. Nehodí-li se to, dá se hrana
+stejného materiálu a dvojitá čára tenkého okraje se nekreslí, i když je půdorys má. Nehodí-li se to, dá se hrana
 obrysu nebo profilu **vypnout** (nikde) nebo **vynutit** (vždy i ve 3D).
 
 **Prohlubeň** udělá z přechodu nádobu – vanu, mísu umyvadla, dřez. Přidáš vnitřní obrysy od okraje ke dnu: dno menší

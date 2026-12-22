@@ -71,7 +71,7 @@ const SHAPES: Readonly<Record<(typeof PART_SHAPE_KINDS)[number], string>> = {
     `tloušťka stěny a dna (výchozí ${DEFAULT_WALL}), menší je chyba s radou; through true = otvor skrz (sedátko, rám). ` +
     'Rohová vana: vnější obrys z bodů nebo $sheet, vnitřní { offset, by }. Dvojdřez = dva díly vedle sebe. ' +
     'edge u obrysu: chybí = hrana, jen když je zlom ostrý; true = v půdorysu a pohledu vždy, ve 3D jen tam, kde se ' +
-    'povrch opravdu láme (zaoblené dno a spáry dílů téže role 3D samo vynechá); "always" = vždy i ve 3D; false = nikde',
+    'povrch opravdu láme (zaoblené dno a spáry dílů téhož materiálu 3D samo vynechá); "always" = vždy i ve 3D; false = nikde',
 };
 
 /** Obrysy (vytažení, profil rotace, přechod) – klíče funkcí z contour-functions.ts. */

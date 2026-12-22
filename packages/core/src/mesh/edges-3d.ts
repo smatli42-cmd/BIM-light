@@ -6,7 +6,7 @@ import type { Vec3 } from '../covering/frame.ts';
 import { crossAxes, edgeTurn, REACH, type Axes, type EdgeTurn } from './edge-turn.ts';
 import { insideTest, type InsideTest } from './inside.ts';
 import { pointsBox } from './transform.ts';
-import { at, type TriMesh } from './types.ts';
+import { at, eachTriangle, type TriMesh } from './types.ts';
 
 /** Krok zkoušení po délce hrany (mm) a nejvíc kroků na úsečku. */
 const STEP = 40;
@@ -18,6 +18,8 @@ const FRAGMENT = 0.2;
 const CHIP = 40;
 /** Bod schovaný v jiném dílu hlouběji než tolik (mm). */
 const DEEP = 0.2;
+/** Hrana delší než tolik se zkouší i mezi svými konci (mm). */
+const LONG = 10;
 
 export interface Edges3d {
   /** Hrany viditelné z každého směru jako úsečky [x, y, z, x, y, z, …] v soustavě sítě. */
@@ -161,6 +163,31 @@ function visibleLines(m: TriMesh, bodies: readonly Body[], hiding: readonly Body
   return { lines, rounded };
 }
 
+/**
+ * Body schované v jiných dílech. Hrana mezi dvěma schovanými body, která je uprostřed venku (příčka zapuštěná oběma
+ * konci), si oba konce vezme zpět – jinak by zmizela celá.
+ */
+function buriedPoints(m: TriMesh, others: readonly Body[]): number[] {
+  const inside = m.points.map((p) => deepIn(others, p));
+  const out = [...inside];
+  const check = (i: number, j: number) => {
+    if (!inside[i] || !inside[j] || (!out[i] && !out[j])) return;
+    const [a, b] = [at(m.points, i), at(m.points, j)];
+    const n = Math.min(MAX_STEPS, Math.floor(dist(a, b) / LONG));
+    for (let k = 1; k <= n; k++)
+      if (!deepIn(others, lerp(a, b, k / (n + 1)))) {
+        out[i] = out[j] = false;
+        return;
+      }
+  };
+  eachTriangle(m, (a, b, c) => {
+    check(a, b);
+    check(b, c);
+    check(c, a);
+  });
+  return out.flatMap((v, i) => (v ? [i] : []));
+}
+
 interface Known {
   readonly same: readonly TriMesh[];
   readonly hiding: readonly TriMesh[];
@@ -181,7 +208,7 @@ export function edges3d(m: TriMesh, same: readonly TriMesh[], hiding: readonly T
   const others = hiding.map(bodyOf);
   const out = {
     ...visibleLines(m, [m, ...same].map(bodyOf), others),
-    buried: others.length ? m.points.flatMap((p, i) => (deepIn(others, p) ? [i] : [])) : [],
+    buried: others.length ? buriedPoints(m, others) : [],
   };
   KNOWN.set(m, [{ same, hiding, out }, ...known.slice(0, 3)]);
   return out;

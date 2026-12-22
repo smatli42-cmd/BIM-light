@@ -32,13 +32,17 @@ const meshSolid = (x: PartSolid): ItemSolid[] =>
       ]
     : [];
 
-function shape(x: PartSolid, all: readonly PartSolid[]): { mesh: number[]; edges: number[] } | null {
+/** Ostatní díly pro výběr hran jako v projektu: `same` = týž materiál (jeden kus), `hiding` = neprůhledné. */
+interface Around {
+  readonly same: readonly PartSolid[];
+  readonly hiding: readonly PartSolid[];
+}
+
+function shape(x: PartSolid, o: Around): { mesh: number[]; edges: number[] } | null {
   if (x.mesh) {
-    // Hrany jako v projektu: díly téže skupiny jsou jeden kus.
-    const others = all.filter((o) => o !== x);
     return meshPart(meshSolid(x), {
-      same: others.filter((o) => o.role === x.role).flatMap(meshSolid),
-      hiding: others.flatMap(meshSolid),
+      same: o.same.flatMap(meshSolid),
+      hiding: o.hiding.flatMap(meshSolid),
     });
   }
   const faces = partFaces(x).map((f) => [...f].reverse().map(flip));
@@ -72,10 +76,18 @@ export function templateSolids3d(
   bad: string | null,
 ): Solid[] {
   if (!t.parts.length) return [emptyBox(t, e)];
+  const material = (x: PartSolid) => roleMaterial(s.model, t, x.role);
+  const kind = (x: PartSolid) => material(x)?.id ?? `role:${x.role}`;
   return e.solids.flatMap((x) => {
-    const own = x.cut ? null : shape(x, e.solids);
+    const others = e.solids.filter((o) => o !== x);
+    const own = x.cut
+      ? null
+      : shape(x, {
+          same: others.filter((o) => kind(o) === kind(x)),
+          hiding: others.filter((o) => materialOpacity(material(o)) >= 1),
+        });
     if (!own) return [];
-    const mat = roleMaterial(s.model, t, x.role);
+    const mat = material(x);
     return [
       {
         elementId: x.part,
