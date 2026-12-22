@@ -52,6 +52,30 @@ function stair(w2 = 2100, from?: string) {
 const flat = (ps: readonly { x: number; y: number }[]) => ps.map((p) => [Math.round(p.x), Math.round(p.y)]);
 
 describe(`${P}-1: zábradlí po okrajích ramen z kostry`, () => {
+  it(`${P}-1 (fronta K1c-3): U bez zrcadla – madlo jde rovnoběžně s oběma rameny a obrat obejde na podestě`, () => {
+    const { geo, run, id } = stair();
+    const zones = [
+      { kind: 'flight', left: [pt(0, 1000), pt(2200, 1000)], right: [pt(0, 0), pt(2200, 0)] },
+      { kind: 'landing', outline: [pt(2200, 0), pt(3300, 0), pt(3300, 2000), pt(2200, 2000)] },
+      { kind: 'flight', left: [pt(2200, 1000), pt(0, 1000)], right: [pt(2200, 2000), pt(0, 2000)] },
+    ];
+    run('stair.setFootprint', { stairId: id, zones });
+    const g = geo();
+    const path = edgeSidePath(g, 'left', 50);
+    // Začátek a konec okraje jsou v půdorysu tentýž bod – čára přesto není uzavřená.
+    expect(flat(path)).toEqual([
+      [0, 950],
+      [2250, 950],
+      [2250, 1050],
+      [2250, 1050],
+      [0, 1050],
+    ]);
+    const z = path.map((p) => p.z);
+    expect(z.every((v, i) => i === 0 || v >= z[i - 1]! - 0.01)).toBe(true);
+    const y = stairTreadPosts(g, 1000, 'left', 50, 'middle', 300).map((x) => Math.round(x.p.y));
+    expect(new Set(y)).toEqual(new Set([950, 1050]));
+  });
+
   it(`${P}-1 vnitřní strana U: okraj ramene, přes zrcadlo po hraně podesty, okraj druhého ramene`, () => {
     const { geo } = stair();
     const g = geo();

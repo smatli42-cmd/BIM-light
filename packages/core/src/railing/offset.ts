@@ -16,10 +16,11 @@ function miter(p: Vec2, a: Vec2, b: Vec2, o: number): Vec2 {
   return add(add(p, mul(na, o)), mul(a, s));
 }
 
-export function offsetPolyline(pts: readonly Vec2[], o: number): Vec2[] {
+/** `open` = čára se stejným začátkem a koncem není uzavřená (okraj, který se vrací po sobě). */
+export function offsetPolyline(pts: readonly Vec2[], o: number, open = false): Vec2[] {
   const n = pts.length;
   if (n < 2) return pts.map((p) => ({ ...p }));
-  const closed = n > 2 && dist(pts[0] as Vec2, pts[n - 1] as Vec2) < 0.01;
+  const closed = !open && n > 2 && dist(pts[0] as Vec2, pts[n - 1] as Vec2) < 0.01;
   const dir = (i: number) => norm(sub(pts[i + 1] as Vec2, pts[i] as Vec2));
   return pts.map((p, i) => {
     if (i === 0 && !closed) return add(p, mul(normalAt(pts, 0), o));
@@ -37,7 +38,7 @@ export function offsetPolyline(pts: readonly Vec2[], o: number): Vec2[] {
  */
 export function offsetRim(rim: readonly Vec2[], side: 'left' | 'right', inset: number): Vec2[][] {
   const o = (side === 'left' ? -1 : 1) * inset;
-  return offsetPolyline(rim, o).map((q, i) => {
+  return offsetPolyline(rim, o, true).map((q, i) => {
     const [a, p, b] = [rim[i - 1], rim[i] as Vec2, rim[i + 1]];
     if (!a || !b || inset <= 0) return [q];
     const [d, e] = [norm(sub(p, a)), norm(sub(b, p))];

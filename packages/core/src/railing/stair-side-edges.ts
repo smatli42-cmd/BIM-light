@@ -97,7 +97,11 @@ function offset3(pts: readonly Vec3[], side: RailingSide, inset: number): Vec3[]
     return flat.length - 1;
   });
   const moved = offsetRim(flat, side, inset);
-  return pts.flatMap((p, i) => (moved[idx[i] as number] as Vec2[]).map((q) => ({ ...q, z: p.z })));
+  // Obrat (dva rohy) obejde první z bodů nad sebou; svislý skok je pak až v druhém rohu.
+  return pts.flatMap((p, i) => {
+    const corners = moved[idx[i] as number] as Vec2[];
+    return (idx[i] === idx[i - 1] ? corners.slice(-1) : corners).map((q) => ({ ...q, z: p.z }));
+  });
 }
 
 /** Body spodku zábradlí po okraji kostry (souřadnice ±0, z = přední hrany stupňů / nášlap podesty). */
