@@ -1,7 +1,7 @@
 # BIM-light – Editor popisek prvků: průzkum a návrh
 
-**Stav: návrh ke schválení (2026-12-22).** Jen dokument, žádný kód. Po schválení následuje maketa okna (kap. 5),
-pak etapy (kap. 8). Stav kódu: `main` 40a86188.
+**Stav: návrh ke schválení (2026-12-22).** Jen dokument, žádný kód. Maketa okna (kap. 5): `maketa-editor-popisek.md`;
+po schválení etapy (kap. 8). Stav kódu: `main` 40a86188.
 
 ## 0. Shrnutí
 
@@ -169,7 +169,7 @@ uživatele víme: popisky mají vrstvy podle stupně dokumentace a **velikost zn
 | **Písmo** | rodina, výška na papíře, tučně, kurzíva, barva | výška nevyplněná = podle velikosti v poměru typu (kolečko 8 mm → písmo 2,5 mm), ostatní podle stylu |
 | Zarovnání řádků | od čáry / vlevo / na střed / vpravo | od čáry = podle strany, na které text stojí |
 | **Čára** | pero (číslo), barva, typ čáry | nevyplněné = z funkce grafiky (základy 11, 32) |
-| **Odkazová čára** | automaticky / vypnuto; rovná / lomená; konec tečka, šipka, nic | pravidlo v 3.6 |
+| **Odkazová čára** | automaticky / nikdy; rovná / lomená; konec tečka, šipka, nic | pravidlo v 3.6 |
 | Natočení | vodorovně / podle prvku, čitelně | dveře: podle prvku |
 
 Prázdná celá popiska ukáže „?“ na obrazovce i v tisku, jako dnes stěna bez značky. Chybějící označení má být vidět.
@@ -211,14 +211,14 @@ výchozí písmo, jako dnes. Karta „proč“ (základ 11) řekne, odkud typ je
   jasné, čí je, a čára by jen překážela. Posuzuje se v měřítku pohledu: kolečko 8 mm je v 1 : 100 větší než v 1 : 50.
 - Vede od okraje tvaru nejkratší cestou ke středu prvku a končí **uvnitř obrysu tečkou** (šipka na hraně, když ji typ má). Při
   tažení se čára ukazuje živě. Žádný bod čáry se neukládá, po posunu skříně se spočítá znovu.
-- **Vypnuto** v typu platí pro všechny jeho popisky, u kusu jen pro něj. Kus může mít *Podle typu / Automaticky / Vypnuto*.
+- **Nikdy** v typu platí pro všechny jeho popisky, u kusu jen pro něj. Kus může mít *Podle typu / Automaticky / Nikdy*.
 
 | Prvek | Výchozí | Proč |
 |---|---|---|
 | Nábytek | automaticky | rozhodl uživatel |
 | Okno, dveře – kolečko | automaticky | kolečko leží před stěnou, čára tedy zůstane jako dnes; po přetažení na okno zmizí |
 | Dveře – šířka / výška | bez čáry | popiska má vlastní čáru v ose otvoru |
-| Stěna | vypnuto | kolečko sedí u líce, s čarou by se výkresy změnily; automatika se hodí, až půjde značka odtáhnout |
+| Stěna | nikdy | kolečko sedí u líce, s čarou by se výkresy změnily; automatika se hodí, až půjde značka odtáhnout |
 | Krov, střešní okno, elektro (P6) | automaticky | u sloupku v půdorysu to tak krov dělá už dnes |
 | Místnost (P6) | automaticky | malá místnost, razítko vedle; ručně lomená čára zůstane |
 
@@ -310,7 +310,7 @@ projeví u 14 popisek v 6 pohledech.“
    Dál *Dlouhý text* (Ovál / Zmenšit), *Čára za řádkem* (Žádná / 1 / 2…), *Výplň* (Bez / Papír / Barva).
 3. **Písmo a čára.** Písmo, Výška (mm; „podle velikosti“), Tučně, Kurzíva, Zarovnání, Barva textu, Pero, Barva čáry. Hodnota
    převzatá ze stylu je v `--muted` s textem „podle stylu“; vlastní hodnota má křížek zpět.
-4. **Odkazová čára.** Segmenty *Automaticky / Vypnuto*, pod nimi šedá věta „Kreslí se, když je popiska mimo prvek.“ Dál *Rovná /
+4. **Odkazová čára.** Segmenty *Automaticky / Nikdy*, pod nimi šedá věta „Kreslí se, když je popiska mimo prvek.“ Dál *Rovná /
    Lomená* a zakončení *Tečka / Šipka / Nic*. U místa bez čáry sekce chybí.
 
 Sbalená sekce ukazuje souhrn hodnotami: „A01 / 600 × 560“, „kolečko 8 mm“, „2,5 mm, pero 1“, „automaticky, tečka“.
@@ -335,7 +335,7 @@ Sbalená sekce ukazuje souhrn hodnotami: „A01 / 600 × 560“, „kolečko 8 m
 
 - **Popiska nábytku:** hlava „Popiska · A01 Šatní skříň“. Sekce *Typ*: výběr s obrázkem (první volba „Výchozí –
   Nábytek – kolečko“), *Upravit typ…*, pod ním šedě velikost „8 mm (z typu)“. Sekce *Poloha*: Odkazová čára
-  *Podle typu / Automaticky / Vypnuto*, *Výchozí místo*, zámek. Dole *Zrušit vazbu*. Údaje a písmo tu nejsou, jsou v typu.
+  *Podle typu / Automaticky / Nikdy*, *Výchozí místo*, zámek. Dole *Zrušit vazbu*. Údaje a písmo tu nejsou, jsou v typu.
 - **Skříň, okno, dveře, stěna:** v sekci s označením řádek *Popiska* s názvem typu a *Upravit typ…*.
 - **Bez výběru** zůstává skupina *Popsat najednou*; každý řádek dostane ▾ s výběrem typu a místnosti.
 - **Nástroj Popiska** se nemění: klik do prvku vloží jeho popisku, klik jinam obyčejný text s čarou.
