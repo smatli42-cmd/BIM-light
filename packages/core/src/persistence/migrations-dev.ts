@@ -114,4 +114,9 @@ export const DEV_STEPS: Migrations = {
   // otvoru volitelné `labelTypes` a `tagLeader`. Chybějící typy doplní vestavěné.
   // Osazení do nábytku – volitelné `seating` u typu předmětu a u vlastní šablony; chybějící = výchozí osazení šablony.
   146: (data) => data,
+  // 147 → 148 (bez převodu): vlastní díly nábytku – uložení šablony `tableBase` a `shelfSupport`, volitelné `takes`;
+  // stůl `base: 'custom'` s `baseTypeId` a `baseCount` místo `profileId`; konzole police `fittings[].typeId`.
+  // Popisky stěn – značka stěny má volitelný typ popisky `WallTag.typeId`, vrstva stromu `match.labels`
+  // (Popisky › Popisky nábytku; starší projekt má popisky nábytku dál v Textech).
+  147: (data) => data,
 };
