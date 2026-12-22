@@ -15,6 +15,8 @@ import { Face, Swing, TileHandle } from './face-pic.tsx';
 
 /** Šířka dlaždice v bodech (12 = 1 rem). */
 const W = 76;
+/** Šířka dlaždice, když jsou v řadě dvě. */
+const W2 = 116;
 const SOLID: FrontStyleSpec = { kind: 'solid' };
 
 export type PlinthKind = 'none' | 'recessed' | 'flush' | 'legs';
@@ -27,12 +29,13 @@ export function PlinthPic({ c, kind, on }: { c: Cabinet; kind: PlinthKind; on: b
   const tp = c.roles.plinth.thickness;
   // Malý i vysoký sokl se v detailu drží čitelné výšky.
   const p = kind === 'none' ? 0 : Math.min(Math.max(c.corpus?.plinth || 80, 40), 120);
-  const [e, top] = [200, 190];
+  // Korpus pokračuje za pravý okraj výřezu.
+  const [e, top] = [320, 190];
   const part = (x: number, z1: number, w: number, dz: number, cls: string) => (
     <R x={x0 + x * k} y={y0 - z1 * k} w={w * k} h={dz * k} c={cls} />
   );
   return (
-    <Pic w={W} h={h}>
+    <Pic w={W2} h={h}>
       {part(td, top, e, top, 'd-bok')}
       {part(td, p + t, e, t, 'd-cut')}
       {part(0, top, td, top - p, 'd-cut2')}
@@ -41,7 +44,7 @@ export function PlinthPic({ c, kind, on }: { c: Cabinet; kind: PlinthKind; on: b
       {kind === 'legs' && part(td + 90, p, 40, p, 'd-cut2')}
       {kind === 'legs' && part(50, p, tp, p, 'd-hl')}
       {kind === 'none' && <L x1={x0 + td * k} y1={y0} x2={x0 + e * k} y2={y0} c="d-hll" />}
-      <Floor w={W} y={y0} />
+      <Floor w={W2} y={y0} />
       {p > 0 && on && <DimV a={y0 - p * k} b={y0} at={9} c="d-P" />}
     </Pic>
   );

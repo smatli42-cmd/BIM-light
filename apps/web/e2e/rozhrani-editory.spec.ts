@@ -66,7 +66,7 @@ test(`${T}: volby jsou dlaždice s velkou kresbou a názvem pod ní, nic se nezk
   await openEditor(page);
   const panel = page.getByTestId('cab-editor-props');
   const names: Record<string, readonly (readonly [string, RegExp])[]> = {
-    sokl: [['cp-plinth', /Bez soklu.*Zapuš.*Před/s]],
+    sokl: [['cp-plinth', /Bez soklu.*Zapuš.*Před.*Na nožkách/s]],
     cela: [
       ['cp-front', /Otevřená.*Pant vlevo.*Pant vpravo.*Pár dvířek.*Zásuvky.*Pevná výplň/s],
       ['cp-overlay', /Naložený.*přes celý bok.*naložený.*přes půl boku.*Vložený.*mezi boky/s],
