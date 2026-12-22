@@ -17,7 +17,9 @@ import { cabinetHandles } from './handles.ts';
 import { customHandleSolids } from './handle-custom.ts';
 import { cabinetRails } from './rails.ts';
 import { slidingTracks } from './sliding-tracks.ts';
+import { boardPlanRing } from './draw-shaped.ts';
 import { boardBox, boxOutline, cabinetFrame } from './frame.ts';
+import { legSolids } from './leg-solids.ts';
 import { FITTING_PREFIX, fittingItems } from './fittings.ts';
 import { frontStyleOf } from './front-style.ts';
 import { styledSolids } from './front-style-solids.ts';
@@ -48,7 +50,7 @@ export function boardSolids(
   const z0 = f.z0 + k.z;
   const style = frontStyleOf(model, c, b);
   if (style) return styledSolids(f, c, b, style, roof);
-  const r = clipBoxByRoof(boxOutline(f, k), z0, z0 + k.dz, roof);
+  const r = clipBoxByRoof(boardPlanRing(f, b), z0, z0 + k.dz, roof);
   const materialId = boardMaterialId(c, b);
   if (b.cutouts?.length || isShapedBoard(b))
     return boardCutoutFaces(f, b, model).map((faces, i) => ({
@@ -129,6 +131,7 @@ function computeSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[
     ...boards,
     ...cover,
     ...handleSolids(model, c, cut),
+    ...legSolids(model, c),
     ...profilePartSolids(model, c),
     ...pathPartSolids(model, c),
   ];

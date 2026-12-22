@@ -79,17 +79,45 @@ function faceBoards(s: SharedBinding, b: SharedBox, name: string, role: BoardRol
 /** Zapuštění čela soklu za líc korpusů: zadané, jinak jako vlastní sokl kusů (zapuštěný 0, předsazený před líc). */
 export const plinthOverhang = (s: SharedBinding, b: SharedBox): number => s.params.overhang ?? b.yp - b.yc;
 
+/** Úsek po ose sestavy, kde sokl není (spotřebič bez soklu, navrh-nozky S10). */
+export type Gap = readonly [x0: number, x1: number];
+
+/** Úseky soklu xs – xe mimo mezery (mezery zleva doprava). */
+function around(xs: number, xe: number, gaps: readonly Gap[]): Gap[] {
+  const out: Gap[] = [];
+  let x = xs;
+  for (const [g0, g1] of [...gaps].sort((p, q) => p[0] - q[0])) {
+    if (g0 - x > 1) out.push([x, Math.min(g0, xe)]);
+    x = Math.max(x, g1);
+  }
+  if (xe - x > 1) out.push([x, xe]);
+  return out;
+}
+
 /** Sokl přes kusy (akceptační list 2): deska zapuštěná za líc korpusů, výška podle nožek / soklu kusů. */
-function plinthBoards(s: SharedBinding, b: SharedBox, ends: PlinthEnds): GenBoard[] {
+function plinthBoards(s: SharedBinding, { box: b, ends, gaps, corners }: BoardsInput): GenBoard[] {
   const p = paramsOf(s);
   const h = p.height || (b.gap > 1 ? b.gap : PLINTH_FALLBACK);
-  const [xs, xe, t] = [b.x0 - s.startOffset, b.x1 + s.endOffset, p.thickness];
+  const t = p.thickness;
+  // Vnitřní roh dvou sestav (S7): pokos od rohu líců, dlouhá strana o tloušťku dál.
+  const { left, right } = corners;
+  const xs = left !== undefined ? left - t : b.x0 - s.startOffset;
+  const xe = right !== undefined ? right + t : b.x1 + s.endOffset;
   const y = b.yc + plinthOverhang(s, b);
   // Vratka jde od čela dozadu o zadanou délku, nejvýš k zádům kusů (připomínka A5d).
   const y1 = p.depth ? Math.min(b.y1, y + Math.max(p.depth, 2 * t)) : b.y1;
-  const out = [front(span('plinth', 'sokl', 'plinth'), xs, xe, y, 0, h, t)];
-  if (ends.left) out.push(side(span('plinth', 'sokl boční levý', 'plinth-l'), xs, y + t, y1, 0, h, t));
-  if (ends.right) out.push(side(span('plinth', 'sokl boční pravý', 'plinth-r'), xe - t, y + t, y1, 0, h, t));
+  const parts = around(xs, xe, gaps);
+  const out = parts.map(([p0, p1], i): GenBoard => {
+    const [start, end] = [left !== undefined && p0 === xs, right !== undefined && p1 === xe];
+    const board = front(span('plinth', 'sokl', i ? `plinth-${i + 1}` : 'plinth'), p0, p1, y, 0, h, t);
+    return start || end ? { ...board, miter: { ...(start && { start }), ...(end && { end }) } } : board;
+  });
+  // Vratka jen tam, kde sokl opravdu končí na kraji (ne u spotřebiče – čelo jde k podlaze).
+  const [atStart, atEnd] = [parts[0]?.[0] === xs, parts[parts.length - 1]?.[1] === xe];
+  if (ends.left && atStart && left === undefined)
+    out.push(side(span('plinth', 'sokl boční levý', 'plinth-l'), xs, y + t, y1, 0, h, t));
+  if (ends.right && atEnd && right === undefined)
+    out.push(side(span('plinth', 'sokl boční pravý', 'plinth-r'), xe - t, y + t, y1, 0, h, t));
   return out;
 }
 
@@ -138,6 +166,10 @@ function upholstery(s: SharedBinding, b: SharedBox, foamId: Id | null, top: numb
 export interface BoardsInput {
   readonly box: SharedBox;
   readonly ends: PlinthEnds;
+  /** Mezery soklu (spotřebiče bez soklu). */
+  readonly gaps: readonly Gap[];
+  /** Rohy s kolmým soklem jiné sestavy (S7). */
+  readonly corners: { readonly left?: number; readonly right?: number };
   readonly foamId: Id | null;
   /** Vazba sedáku téže sestavy (pro výšku opěráku). */
   readonly seat: SharedBinding | null;
@@ -149,7 +181,7 @@ export function sharedBoards(s: SharedBinding, name: string, i: BoardsInput): Ge
   const floor = { ...b, z0: 0 };
   switch (s.kind) {
     case 'plinth':
-      return plinthBoards(s, b, i.ends);
+      return plinthBoards(s, i);
     case 'seat':
     case 'backrest':
       return upholstery(s, b, i.foamId, seatTop(b, i.seat));

@@ -7,11 +7,13 @@ import {
   type BoardRole,
   type Cabinet,
   type CabinetFillers,
+  type CorpusLegs,
   type CorpusParams,
   type RoleSpec,
 } from '../../cabinet/types.ts';
 import { followAttached } from '../../cabinet/board-attach.ts';
 import { corpusProblem } from '../../cabinet/corpus.ts';
+import { LEG_HEIGHT, LEG_SERIES } from '../../cabinet/legs.ts';
 import { ROLE_DEFAULTS, ROLE_MATERIAL_KEYS } from '../../cabinet/roles.ts';
 import type { Id, IdGenerator } from '../../ids/index.ts';
 import { catalogInProject, catalogMaterial, catalogRef } from '../../material/catalog.ts';
@@ -21,6 +23,42 @@ import { S, type JsonSchema } from '../schema.ts';
 import { fail } from '../types.ts';
 
 export const GROUP = 'Nábytek';
+
+/** Nožky a soklová lišta (jen plinthStyle legs, navrh-nozky 3.1). */
+export const LEG_FIELDS = {
+  series: {
+    oneOf: [
+      { type: 'number', enum: LEG_SERIES.map((x) => x.nominal) },
+      { type: 'string', enum: ['auto'] },
+    ],
+    description: 'řada nožek podle jmenovité výšky (60 / 80 / 100 / 125 / 150); auto = podle výšky soklu',
+  },
+  diameter: S.number('průměr nožky (mm), výchozí 40', { minimum: 20, maximum: 100 }),
+  count: {
+    oneOf: [
+      { type: 'integer', minimum: 2, maximum: 12 },
+      { type: 'string', enum: ['auto'] },
+    ],
+    description: 'počet nožek; auto = podle šířky (do 600 → 4, do 1000 → 5, nad → 6; vysoká skříň 4 / 6)',
+  },
+  back: {
+    type: 'boolean',
+    description: 'zadní řada nožek (výchozí ano); false = jen přední, skříň visí na stěně',
+  },
+  front: S.number('osa nožky od líce korpusu (mm), výchozí 60', { minimum: 10, maximum: 400 }),
+  rear: S.number('osa nožky od zad (mm), výchozí 50', { minimum: 10, maximum: 400 }),
+  side: S.number('osa nožky od boku (mm), výchozí 50', { minimum: 10, maximum: 400 }),
+  setback: S.number('líc soklové lišty za lícem čel (mm), výchozí 50', { minimum: 0, maximum: 150 }),
+  thickness: S.number('tloušťka soklové lišty (mm), výchozí 16', { minimum: 3, maximum: 40 }),
+  clips: {
+    oneOf: [
+      { type: 'integer', minimum: 1, maximum: 10 },
+      { type: 'string', enum: ['auto'] },
+    ],
+    description: 'klipy na lištu; auto = 2, nad 1000 mm 3',
+  },
+} satisfies Record<string, JsonSchema>;
+export const LEGS_SCHEMA = S.object(LEG_FIELDS, []);
 
 export const CORPUS_FIELDS: Record<string, JsonSchema> = {
   width: S.number('šířka skříně (mm)', { minimum: 100 }),
@@ -44,8 +82,10 @@ export const CORPUS_FIELDS: Record<string, JsonSchema> = {
   top: S.enumOf(['board', 'rails'], 'nahoře: board = strop (výchozí), rails = dvě nosné lišty (pod dřez)'),
   plinthStyle: S.enumOf(
     PLINTH_STYLES,
-    'sokl: recessed = zapuštěný mezi boky za čely (výchozí), flush = předsazený – líc s lícem čel, přes celou šířku',
+    'sokl: recessed = zapuštěný mezi boky v líci korpusu (výchozí), flush = předsazený – líc s lícem čel, ' +
+      'přes celou šířku, legs = na nožkách (kuchyňský: korpus na nožkách, lišta na klipech 50 mm za čely)',
   ),
+  legs: LEGS_SCHEMA,
 };
 
 export interface CorpusInput {
@@ -57,8 +97,22 @@ export interface CorpusInput {
   doors?: number;
   hinge?: 'left' | 'right';
   plinthStyle?: PlinthStyle;
+  legs?: LegsInput;
   fillers?: CabinetFillers;
   top?: 'board' | 'rails';
+}
+
+/** Nožky v příkazu: `auto` = zpět na pravidlo (pole se neuloží). */
+export type LegsInput = Omit<CorpusLegs, 'series' | 'count' | 'clips'> & {
+  series?: number | 'auto';
+  count?: number | 'auto';
+  clips?: number | 'auto';
+};
+
+/** Uložené nožky bez polí podle pravidla; nic ručního = undefined. */
+function legsFrom(l: LegsInput | undefined): CorpusLegs | undefined {
+  const own = Object.entries(l ?? {}).filter(([, v]) => v !== undefined && v !== 'auto');
+  return own.length ? (Object.fromEntries(own) as CorpusLegs) : undefined;
 }
 
 /** Jen kladné šířky dolištování; žádná = bez dolištování. */
@@ -73,16 +127,18 @@ const withFillers = (f: CabinetFillers | undefined) => (f ? { fillers: f } : {})
 /** Parametry korpusu z parametrů příkazu (výchozí hodnoty doplněné). */
 export function corpusFrom(p: CorpusInput): CorpusParams {
   const doors = p.doors ?? 0;
+  const legs = p.plinthStyle === 'legs' ? legsFrom(p.legs) : undefined;
   if (doors !== 0 && doors !== 1 && doors !== 2) fail('invalid-params', 'doors: 0, 1 nebo 2');
   return {
     width: p.width,
     height: p.height,
     depth: p.depth,
-    plinth: p.plinth ?? 0,
+    plinth: p.plinth ?? (p.plinthStyle === 'legs' ? LEG_HEIGHT : 0),
     shelves: Math.round(p.shelves ?? 0),
     doors,
     ...(p.hinge ? { hinge: p.hinge } : {}),
-    ...(p.plinthStyle === 'flush' ? { plinthStyle: 'flush' as const } : {}),
+    ...(p.plinthStyle === 'flush' || p.plinthStyle === 'legs' ? { plinthStyle: p.plinthStyle } : {}),
+    ...(legs && { legs }),
     ...withFillers(fillersOf(p.fillers)),
     ...(p.top === 'rails' ? { top: 'rails' as const } : {}),
   };

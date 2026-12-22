@@ -16,8 +16,17 @@ import { partSegments } from './profile-part-solids.ts';
 import { convexHull } from './sheet-hull.ts';
 import type { Board, Cabinet } from './types.ts';
 
+/** Obrys svislé desky s konci na pokos: líc (y = 0) je na konci s pokosem kratší o tloušťku. */
+function miterRing(f: CabinetFrame, b: Board): Vec2[] {
+  const k = boardBox(b);
+  const [x0, x1] = [b.miter?.start ? k.x + k.dy : k.x, b.miter?.end ? k.x + k.dx - k.dy : k.x + k.dx];
+  const [, , p2, p3] = boxOutline(f, k);
+  return [toPlan(f, x0, k.y), toPlan(f, x1, k.y), p2 as Vec2, p3 as Vec2];
+}
+
 /** Obrys dílce v půdorysu: vodorovný z obrysu jeho tvarem, jinak obdélník kvádru. */
 export function boardPlanRing(f: CabinetFrame, b: Board): Vec2[] {
+  if (b.miter && b.orientation === 'front') return miterRing(f, b);
   if (b.orientation !== 'flat' || !b.outline) return boxOutline(f, boardBox(b));
   return boardOutlinePolygon(b).map((p) => toPlan(f, b.x + p.x, b.y + p.y));
 }

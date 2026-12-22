@@ -7,7 +7,7 @@ import { followCorpus } from './follow.ts';
 import { layoutGrid, type GridLayout } from '../panel-grid/layout.ts';
 import { bars, twin } from './bars.ts';
 import type { GridRect } from '../panel-grid/types.ts';
-import { carcass, plinth, plinthFace, type Ctx, type Thick } from './corpus.ts';
+import { carcass, legsFace, plinth, plinthFace, type Ctx, type Thick } from './corpus.ts';
 import { drawerBoxes, drawerBoxProblem, drawerCount, lowestDrawer } from './drawers.ts';
 import { hasFront, type FrontNode } from './front-grid.ts';
 import { faceFronts, faceInside } from './front-inside.ts';
@@ -87,7 +87,13 @@ export function generateBoards(
   const wings = sl ? slidingWings(base, sl) : [];
   const front = face ? face.boards : lay.panels.flatMap((x) => fronts(inner, x.path, x.panel, fr(x)));
   // Předsazený sokl: líc podle čel nad soklem (STAV-nabytek 83); boky pak případně stojí na soklu.
-  const ctx: Ctx = p.plinthStyle === 'flush' ? { ...base, plinthY: plinthFace(base, front) } : base;
+  // Na nožkách: lišta za lícem čel o zapuštění (navrh-nozky S2), líc čel = plinthFace.
+  const ctx: Ctx =
+    p.plinthStyle === 'flush'
+      ? { ...base, plinthY: plinthFace(base, front) }
+      : p.plinthStyle === 'legs'
+        ? { ...base, plinthY: legsFace(base, front) }
+        : base;
   return [
     ...carcass(ctx),
     ...plinth(ctx),

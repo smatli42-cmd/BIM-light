@@ -2,6 +2,7 @@
 // přegenerují) a nastavení role (materiál, tloušťka, dekor, hrana); dílce v boards.ts. Každý příkaz = jeden
 // krok Zpět.
 import { ROLE_DEFAULTS } from '../../cabinet/roles.ts';
+import { LEG_HEIGHT } from '../../cabinet/legs.ts';
 import { rebuildTable } from '../../cabinet/table-build.ts';
 import { tableProblem } from '../../cabinet/table.ts';
 import { cabinetSlidingProblem } from '../../cabinet/sliding.ts';
@@ -12,6 +13,7 @@ import type { Id } from '../../ids/index.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
 import { checkedFurnitureMark } from '../furniture/marks.ts';
 import { facesProblem, withNotes } from './front-grid.ts';
+import { plinthFindings } from '../../furniture-assembly/plinth-legs.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import {
@@ -112,7 +114,10 @@ export const cabinetSetCorpus = defineCommand<SetCorpus>({
     };
     // Dolištování se doplní po stranách (fillers: { left } nechá pravé a horní).
     const fillers = p.fillers && { ...box.fillers, ...p.fillers };
-    const corpus = corpusFrom({ ...box, ...p, ...(fillers && { fillers }) });
+    // Nožky se doplní po polích (legs: { count } nechá ostatní); bez soklu dostanou výchozí výšku.
+    const legs = p.legs && { ...box.legs, ...p.legs };
+    const plinth = p.plinth ?? (p.plinthStyle === 'legs' && !box.plinth ? LEG_HEIGHT : box.plinth);
+    const corpus = corpusFrom({ ...box, ...p, plinth, ...(fillers && { fillers }), ...(legs && { legs }) });
     checkCorpus(corpus, c.roles);
     // Jiný počet polic / dvířek / závěs nahradí přihrádky jednou; stejné číslo dělení nezruší.
     const differs = (k: 'shelves' | 'doors' | 'hinge') => p[k] !== undefined && p[k] !== box[k];
@@ -125,7 +130,11 @@ export const cabinetSetCorpus = defineCommand<SetCorpus>({
     if (why) fail('invalid', why);
     // Stará tloušťka desek pro zamčené dílce (follow.ts – police drží vazbu k boku).
     const next = putCabinet(model, rebuildCabinet(c, corpus, spaces, was.roles));
-    return c.fronts ? withNotes(next, cabinetId) : { model: next };
+    const notes = [
+      ...(c.fronts ? (withNotes(next, cabinetId).notes ?? []) : []),
+      ...plinthFindings(next, cabinetOf(next, cabinetId)).map((x) => x.message),
+    ];
+    return notes.length ? { model: next, notes } : { model: next };
   },
 });
 

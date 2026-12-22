@@ -6,6 +6,8 @@
 import type { Cutout } from '../cutout/types.ts';
 import type { AtypLibraryLink } from '../furniture/library-link.ts';
 import type { DimAnchor } from './dim-anchors.ts';
+import type { CorpusLegs, PlinthStyle } from './plinth-types.ts';
+export * from './plinth-types.ts';
 import type { CabinetFitting } from './fittings.ts';
 import type { FrontNode } from './front-grid.ts';
 import type { CabinetGlazing } from './glazing.ts';
@@ -125,6 +127,8 @@ export interface Board {
   readonly outlineBlockId?: Id;
   /** Profil hrany po hranách obrysu (index hrany → profil, edge-profile.ts; A3b); chybí = rovné hrany. */
   readonly edgeProfiles?: Readonly<Record<string, Id>>;
+  /** Svislá deska s koncem na pokos 45° (roh soklu dvou sestav): kratší je líc; chybí = kolmé konce. */
+  readonly miter?: { readonly start?: boolean; readonly end?: boolean };
 }
 
 /**
@@ -235,10 +239,6 @@ export interface CabinetSlope {
   readonly manual: ManualSlope | null;
 }
 
-/** Sokl: zapuštěný (mezi boky, za čely) nebo předsazený (líc s čely, přes celou šířku skříně). */
-export const PLINTH_STYLES = ['recessed', 'flush'] as const;
-export type PlinthStyle = (typeof PLINTH_STYLES)[number];
-
 /** Parametry pomůcky „korpus“ (poslední použité; podle nich se korpus přegeneruje). */
 export interface CorpusParams {
   readonly width: number;
@@ -249,6 +249,8 @@ export interface CorpusParams {
   readonly plinth: number;
   /** Sokl předsazený (líc s lícem čel, přes celou šířku); chybí = zapuštěný mezi boky za čely. */
   readonly plinthStyle?: PlinthStyle;
+  /** Nožky a soklová lišta (jen sokl na nožkách, legs.ts); chybí = výchozí podle pravidla. */
+  readonly legs?: CorpusLegs;
   readonly shelves: number;
   /** Počet dvířek: 0, 1 nebo 2 (dvoukřídlá od krajů ke středu). */
   readonly doors: 0 | 1 | 2;

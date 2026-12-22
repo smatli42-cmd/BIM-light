@@ -2,6 +2,7 @@
 // obálka v soustavě sestavy (osa x po čele prvního člena, y dozadu, z od podlaží). Z obálky počítá
 // shared-boards.ts dílce: délka dílu = šířka rozsahu + odsazení začátku a konce.
 import { boardBox, cabinetBox, cabinetFrame, toLocal, toPlan, type CabinetFrame } from '../cabinet/frame.ts';
+import { isLegs, legsOf } from '../cabinet/legs.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import type { Model } from '../model/types.ts';
 import { assemblyMembers, cabinetHeights, orderedMembers } from './members.ts';
@@ -18,7 +19,8 @@ export interface SharedBox {
   /** Líc korpusů (bez dvířek) – od něj se zapouští sokl. */
   readonly yc: number;
   readonly y1: number;
-  /** Líc vlastního soklu kusů (zapuštěný = líc korpusu, předsazený = líc čel) – výchozí poloha společného soklu. */
+  /** Líc vlastního soklu kusů (zapuštěný = líc korpusu, předsazený = líc čel, na nožkách 50 za lícem čel) –
+   *  výchozí poloha společného soklu; kus bez soklu (Infinity) o ní nerozhoduje. */
   readonly yp: number;
   readonly z0: number;
   readonly z1: number;
@@ -53,6 +55,13 @@ export function rangeMembers(m: Model, a: FurnitureAssembly, s: SharedBinding): 
   return row.slice(lo, (hi ?? 0) + 1);
 }
 
+/** Líc vlastního soklu kusu v soustavě sestavy (navrh-nozky S6). */
+function ownPlinth(c: Cabinet, yFront: number, yCorpus: number): number {
+  if (c.corpus?.plinth === 0) return Infinity;
+  if (isLegs(c.corpus)) return yFront + legsOf(c.corpus).setback;
+  return c.corpus?.plinthStyle === 'flush' ? yFront : yCorpus;
+}
+
 /** Obálka jedné skříně v soustavě sestavy. */
 export function memberBox(m: Model, axis: CabinetFrame, c: Cabinet): SharedBox {
   const f = cabinetFrame(m, c);
@@ -75,7 +84,7 @@ export function memberBox(m: Model, axis: CabinetFrame, c: Cabinet): SharedBox {
     y0: yFront,
     yc: yCorpus,
     y1: Math.max(...pts.map((p) => p.y)),
-    yp: c.corpus?.plinthStyle === 'flush' ? yFront : yCorpus,
+    yp: ownPlinth(c, yFront, yCorpus),
     z0,
     z1: z0 + k.dz,
     gap: c.elevation + Math.max(zc, c.corpus?.plinth ?? 0),
@@ -88,13 +97,14 @@ export function rangeBox(m: Model, axis: CabinetFrame, cabs: readonly Cabinet[])
   const bs = cabs.map((c) => memberBox(m, axis, c));
   const lo = (f: (b: SharedBox) => number) => Math.min(...bs.map(f));
   const hi = (f: (b: SharedBox) => number) => Math.max(...bs.map(f));
+  const yp = lo((b) => b.yp);
   return {
     x0: lo((b) => b.x0),
     x1: hi((b) => b.x1),
     y0: lo((b) => b.y0),
     yc: lo((b) => b.yc),
     y1: hi((b) => b.y1),
-    yp: lo((b) => b.yp),
+    yp: Number.isFinite(yp) ? yp : lo((b) => b.yc),
     z0: lo((b) => b.z0),
     z1: hi((b) => b.z1),
     gap: hi((b) => b.gap),

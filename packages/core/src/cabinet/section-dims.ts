@@ -13,6 +13,7 @@ import type { ResolvedEffect } from '../style/types.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import { annotationFacts } from '../section/facts.ts';
 import { at, onSheet, sectionCabinets } from './section.ts';
+import { cabinetLegs, legRange } from './legs.ts';
 import { cabinetFrame, toPlan } from './frame.ts';
 import { chainDims } from './section-chains.ts';
 import { cabinetSolids } from './solids.ts';
@@ -107,17 +108,38 @@ function dimsOf(model: Model, c: Cabinet, f: SectionFrame, scale: number, chains
 export function drawCabinetSectionDims(model: Model, s: Section, f: SectionFrame): Primitive[] {
   const set = viewDimensionSettings(model.display, s);
   return sectionCabinets(model, s).flatMap(({ c, g }) => {
-    // Zaškrtnuté „Kóty skříní po dílcích“ je výslovná volba pohledu – kóty i tam, kde je podrobnost stylu
-    // skrývá (chyba 2026-12-12: ve střední podrobnosti nevznikla žádná kóta).
-    if (!g.item('cabinet.viewDims') && !s.cabinetChains) return [];
-    // Pero, barva a čára jako u všech kót (pokyn uživatele 2026-12-12: „nastavit si je jak chci“): grafika
-    // kategorie kót a nastavení kót stylu, žádná zvláštní nábytková.
     const eff = resolveGraphics(model.display, s, annotationFacts(`cabinet:${c.id}`, 'dimension')).effect;
     if (!eff.visible) return [];
-    return cabinetAutoDims(model, c, f, s.scale, s.cabinetChains ?? false).flatMap((d) =>
+    const range = g.item('cabinet.viewLegRange') ? legRangeDims(model, c, f, s.scale) : [];
+    const own = range.flatMap((d) => drawAutoDim(c.id, d, set, s.scale, eff));
+    // Zaškrtnuté „Kóty skříní po dílcích“ je výslovná volba pohledu – kóty i tam, kde je podrobnost stylu
+    // skrývá (chyba 2026-12-12: ve střední podrobnosti nevznikla žádná kóta).
+    if (!g.item('cabinet.viewDims') && !s.cabinetChains) return own;
+    // Pero, barva a čára jako u všech kót (pokyn uživatele 2026-12-12: „nastavit si je jak chci“): grafika
+    // kategorie kót a nastavení kót stylu, žádná zvláštní nábytková.
+    const auto = cabinetAutoDims(model, c, f, s.scale, s.cabinetChains ?? false).flatMap((d) =>
       drawAutoDim(c.id, d, set, s.scale, eff),
     );
+    return [...own, ...auto];
   });
+}
+
+/**
+ * Kóta rozsahu nastavení nožky v řezu z boku (navrh-nozky 3.3, akceptační list 4): výška nožky s textem
+ * „90–120“ mezi přední a zadní nožkou – jen u skříně, kterou řez protne.
+ */
+function legRangeDims(model: Model, c: Cabinet, f: SectionFrame, scale: number): CabinetAutoDim[] {
+  const l = cabinetLegs(c);
+  const front = l?.points[0];
+  if (!l || !front || (c.hiddenDims ?? []).includes('bok:nožka/0')) return [];
+  const cf = cabinetFrame(model, c);
+  const p = (x: number, y: number) => at(f, toPlan(cf, x, y));
+  const [a, b, right] = [p(0, 0), p(0, 1000), p(c.corpus?.width ?? 0, 0)];
+  // Řez napříč skříní (z boku), rovina prochází skříní.
+  if (Math.abs(Math.abs(b.u - a.u) - 1000) > 1 || a.d * right.d > 0) return [];
+  const u = p(front.x, front.y).u + Math.sign(b.u - a.u) * (l.diameter / 2 + 4 * scale);
+  const ends = { a: { x: u, y: cf.z0 }, b: { x: u, y: cf.z0 + l.height } };
+  return [{ key: 'bok:nožka/0', ...ends, vertical: true, text: legRange(l) }];
 }
 
 /** Kresba jedné automatické kóty (id kóty `cabinet:<skříň>/<klíč>` – editor podle něj kótu vybírá). */

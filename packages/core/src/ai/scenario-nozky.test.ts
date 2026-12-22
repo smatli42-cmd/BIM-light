@@ -1,0 +1,47 @@
+// AI scénář – sokl na nožkách (navrh-nozky 3.6, akceptační list 7): „dej celou kuchyňskou linku na nožky 120“
+// jedním JSON voláním (= jeden krok Zpět); kontrola dotazem cabinet.legs, lišta cabinet.setPlinth, oprava nálezu.
+import { describe, expect, it } from 'vitest';
+import { must, room, start } from './scenario-helpers.ts';
+
+interface Legs {
+  cabinets: {
+    id: string;
+    points: { x: number; y: number }[];
+    height: number;
+    range: { min: number; max: number } | null;
+    rail: { setback: number; length: number; thickness: number } | null;
+    findings: { code: string; fix?: { command: string; params: Record<string, unknown> } }[];
+  }[];
+}
+
+describe('AI scénář: navrh-nozky 3.6', () => {
+  it('navrh-nozky 3.6: linka na nožky 120 jedním voláním, lišta 80 mm, nález nožky a jeho oprava', () => {
+    const c = start();
+    room(c);
+    const box = (x: number) =>
+      must(
+        c.ai.call<string[]>('cabinet.create', {
+          ...{ storeyId: c.storeyId, point: { x, y: 1500 }, width: 600, depth: 560, height: 820 },
+          ...{ plinth: 100, doors: 1 },
+        })[0],
+      );
+    const ids = [box(1000), box(1600), box(2200)];
+    const id = must(c.ai.call<string[]>('assembly.create', { memberIds: ids, name: 'Linka' })[0]);
+    const legs = () => c.ai.call<Legs>('cabinet.legs', {}).cabinets;
+    expect(legs()).toHaveLength(0);
+
+    c.ai.call('assembly.setPlinthStyle', { id, style: 'legs', height: 120 });
+    expect(legs().map((x) => [x.points.length, x.height, x.range?.min, x.range?.max])).toEqual(
+      ids.map(() => [4, 120, 115, 145]),
+    );
+
+    c.ai.call('cabinet.setPlinth', { cabinetId: ids[0], setback: 80 });
+    const first = () => must(legs().find((x) => x.id === ids[0]));
+    expect(first().rail).toEqual({ setback: 80, length: 600, thickness: 16 });
+    const finding = must(first().findings[0]);
+    expect(finding.code).toBe('leg-before-plinth');
+    const fix = must(finding.fix);
+    c.ai.call(fix.command, fix.params);
+    expect(first().findings).toEqual([]);
+  });
+});

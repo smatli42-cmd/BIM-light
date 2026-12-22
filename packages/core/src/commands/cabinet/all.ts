@@ -50,6 +50,7 @@ import {
 import { cabinetSetFront } from './front-set.ts';
 import { cabinetSetEditorCut } from './editor.ts';
 import { cabinetSetCorpus, cabinetSetRole, cabinetUpdate } from './edit.ts';
+import { cabinetSetPlinth } from './plinth.ts';
 import { cabinetSetSlope } from './slope.ts';
 import { cabinetCreateTable, cabinetSetTable } from './table.ts';
 import { cabinetCreateTop } from './top.ts';
@@ -62,6 +63,7 @@ export const CABINET_COMMANDS = [
   cabinetSetTable,
   cabinetUpdate,
   cabinetSetCorpus,
+  cabinetSetPlinth,
   cabinetSetRole,
   cabinetSetBoard,
   cabinetAddBoard,

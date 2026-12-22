@@ -50,7 +50,11 @@ export function plinthSetbackGrip(m: Model, id: Id): PlinthSetbackGrip | null {
   return { x, y, at: toPlan(p.axis, x, y) };
 }
 
+/** Lišta na nožkách: 50 mm za lícem čel (navrh-nozky S2), jen když tam sokl kusů opravdu je. */
 const snaps = (b: SharedBox) => [
+  ...(b.yp > b.y0 + 0.5 && Math.abs(b.yp - b.yc) > 0.5
+    ? [{ y: b.yp, label: `${Math.round(b.yp - b.y0)} mm za lícem čel` }]
+    : []),
   { y: b.yc, label: 'líc korpusu' },
   { y: b.y0, label: 'líc čel' },
 ];

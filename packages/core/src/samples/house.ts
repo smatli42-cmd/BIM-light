@@ -270,7 +270,7 @@ function houseKitchen(c: SampleContext) {
     c.run('cabinet.create', {
       wallId: wall.id,
       point: vec(x, 8600),
-      ...{ width: 600, height: 870, depth: 560, plinth: 100, doors: 1 },
+      ...{ width: 600, height: 870, depth: 560, plinth: 100, plinthStyle: 'legs', doors: 1 },
       mark: 'K1',
       name: 'Kuchyňská spodní',
     }),

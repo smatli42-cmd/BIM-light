@@ -2,6 +2,7 @@
 // (Rozhodl Code 2, běžná vestavěná skříň): boky na celou výšku až na podlahu, dno nad soklem a strop mezi boky,
 // záda vložená mezi boky za dno a strop, sokl mezi boky pod dnem, police mezi boky stejně rozložené (20 mm za
 // čelem korpusu), dvířka na korpusu přes boky (spára 3 mm mezi křídly), výška dvířek od soklu po strop.
+import { isLegs, legsOf } from './legs.ts';
 import { buildBoards, spacesFromCorpus } from './spaces.ts';
 import type { Board, BoardRole, CorpusParams, RoleSpec } from './types.ts';
 
@@ -26,7 +27,8 @@ export interface Ctx {
 
 /** Předsazený sokl zasahuje do boků (líc korpusu) – boky pak stojí na soklu. */
 const onPlinth = ({ p, t, y0, plinthY }: Ctx) =>
-  p.plinthStyle === 'flush' && p.plinth > 0 && plinthY !== undefined && plinthY + t('plinth') > y0 + 0.01;
+  isLegs(p) ||
+  (p.plinthStyle === 'flush' && p.plinth > 0 && plinthY !== undefined && plinthY + t('plinth') > y0 + 0.01);
 
 /**
  * Líc předsazeného soklu (Rozhodl Code, STAV-nabytek 83): podle čel nad soklem – naložené nebo polonaložené
@@ -39,6 +41,10 @@ export function plinthFace(ctx: Ctx, fronts: readonly Omit<Board, 'id'>[]): numb
     .map((b) => b.y);
   return ys.length ? Math.min(...ys) : ctx.y0;
 }
+
+/** Líc soklové lišty na nožkách: líc čel nad soklem (vložená nebo žádná čela = líc korpusu) + zapuštění. */
+export const legsFace = (ctx: Ctx, fronts: readonly Omit<Board, 'id'>[]): number =>
+  plinthFace(ctx, fronts) + legsOf(ctx.p).setback;
 
 /** Strop, nebo dvě nosné lišty místo něj (skříňka pod dřez; lišta vzadu u zad). */
 function topBoards(p: CorpusParams, top: Omit<Board, 'id'>): Omit<Board, 'id'>[] {
@@ -117,6 +123,17 @@ export function plinth({ p, t, y0, plinthY }: Ctx): Omit<Board, 'id'>[] {
   if (p.plinth <= 0) return [];
   const s = t('carcass');
   const tp = t('plinth');
+  // Na nožkách (navrh-nozky S2, S3): soklová lišta přes celou šířku, líc 50 mm za lícem čel (plinthY).
+  if (p.plinthStyle === 'legs')
+    return [
+      {
+        role: 'plinth',
+        name: 'soklová lišta',
+        gen: 'plinth',
+        orientation: 'front',
+        ...{ x: 0, y: plinthY ?? y0, z: 0, length: p.width, width: p.plinth, thickness: legsOf(p).thickness },
+      },
+    ];
   if (p.plinthStyle === 'flush')
     return [
       {

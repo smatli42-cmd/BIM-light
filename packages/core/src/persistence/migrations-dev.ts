@@ -94,4 +94,7 @@ export const DEV_STEPS: Migrations = {
   139: (data) => data,
   // 140 → 141 (bez převodu): A5b-2 – `library.hash?` (otisk obsahu kopie z knihovny nábytku).
   140: (data) => data,
+  // 141 → 142 (bez převodu): sokl na nožkách – `corpus.plinthStyle: 'legs'` a volitelné `corpus.legs`, pokos
+  // soklu `Board.miter` (navrh-nozky).
+  141: (data) => data,
 };

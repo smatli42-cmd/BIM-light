@@ -13,6 +13,7 @@ export type { JoinCandidates } from './join-candidates.ts';
 export { assemblyView, boxUnion, piecesAt } from './assembly-view.ts';
 export type { AssemblyPiece, AssemblyView, AxisBoard, AxisBox } from './assembly-view.ts';
 export { paramsOf as sharedParamsOf } from './shared-boards.ts';
+export { plinthFindings, plinthMembers } from './plinth-legs.ts';
 export { sharedParts } from './shared-follow.ts';
 export { rangeMembers, rowMembers } from './shared-range.ts';
 export {

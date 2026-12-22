@@ -9,8 +9,10 @@ import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { allWalls } from '../wall/queries.ts';
 import { wallFootprint } from '../wall-roof/footprint.ts';
-import { sharedBoards, type GenBoard, type PlinthEnds } from './shared-boards.ts';
-import { assemblyAxis, rangeBox, rangeMembers, type SharedBox } from './shared-range.ts';
+import { plinthGap } from './plinth-legs.ts';
+import { sharedBoards, type Gap, type GenBoard, type PlinthEnds } from './shared-boards.ts';
+import { plinthCorners } from './shared-corner.ts';
+import { memberBox, assemblyAxis, rangeBox, rangeMembers, type SharedBox } from './shared-range.ts';
 import type { FurnitureAssembly, SharedBinding } from './types.ts';
 
 /** Jak daleko za koncem linky se hledá stěna (konec u stěny nedostane vratku soklu). */
@@ -50,8 +52,11 @@ function merged(old: readonly Board[], gens: readonly GenBoard[]): Board[] {
   const kept = old.filter((b) => !isGen(b) || b.locked);
   const out: Board[] = [...kept];
   for (const g of gens) {
-    const prev = old.find((b) => b.gen === g.gen);
-    if (prev?.locked) continue;
+    const own = old.find((b) => b.gen === g.gen);
+    if (own?.locked) continue;
+    // Pokos je vždy podle dnešního rohu, z dosavadního dílce nezůstane.
+    const prev = own && { ...own };
+    delete prev?.miter;
     const id = prev?.id ?? nextBoardId([...old, ...out]);
     out.push(
       prev ? { ...prev, ...g, id, materialId: prev.materialId ?? g.materialId ?? null } : { ...g, id },
@@ -59,6 +64,13 @@ function merged(old: readonly Board[], gens: readonly GenBoard[]): Board[] {
   }
   return out;
 }
+
+/** Šířky spotřebičů bez soklu pod soklem (navrh-nozky S10). */
+const gapsOf = (m: Model, axis: CabinetFrame, members: readonly Cabinet[]): Gap[] =>
+  members
+    .filter((x) => plinthGap(m, x))
+    .map((x) => memberBox(m, axis, x))
+    .map((b): Gap => [b.x0, b.x1]);
 
 export interface PlaceInput {
   /** Materiál pěny čalounění (nový sedák / opěrák); jinak z dosavadního dílce pěny. */
@@ -71,7 +83,8 @@ export function placeShared(m: Model, c: Cabinet, i: PlaceInput = {}): Cabinet |
   const a = s && m.furnitureAssemblies?.[s.assemblyId];
   const axis = a && assemblyAxis(m, a);
   if (!s || !a || !axis) return null;
-  const box = rangeBox(m, axis, rangeMembers(m, a, s));
+  const members = rangeMembers(m, a, s);
+  const box = rangeBox(m, axis, members);
   if (!box) return null;
   const seat = Object.values(m.cabinets).find(
     (x) => x.shared?.assemblyId === a.id && x.shared.kind === 'seat',
@@ -79,6 +92,8 @@ export function placeShared(m: Model, c: Cabinet, i: PlaceInput = {}): Cabinet |
   const gens = sharedBoards(s, c.name, {
     box,
     ends: plinthEnds(m, a, axis, s, box),
+    gaps: s.kind === 'plinth' ? gapsOf(m, axis, members) : [],
+    corners: plinthCorners(m, s),
     foamId: i.foamId ?? foamOf(c),
     seat: seat?.shared ?? null,
   });

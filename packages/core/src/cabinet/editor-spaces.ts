@@ -45,6 +45,8 @@ export type EditorDimTarget =
   | { readonly kind: 'width' }
   | { readonly kind: 'height' }
   | { readonly kind: 'depth' }
+  /** Dočasná kóta vybrané nožky nebo soklové lišty (navrh-nozky 3.7): číslo = odsazení. */
+  | { readonly kind: 'legs'; readonly key: 'side' | 'front' | 'rear' | 'setback' }
   | { readonly kind: 'user'; readonly id: string; readonly segment?: number }
   /** Automatická kóta pohledu (klíč z cabinetAutoDims): vybrat, smazat, přepsat = změna rozměru dílu. */
   | { readonly kind: 'auto'; readonly key: string };

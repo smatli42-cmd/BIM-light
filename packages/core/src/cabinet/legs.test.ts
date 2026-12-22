@@ -1,0 +1,91 @@
+// Sokl na nožkách (navrh-nozky 3.1–3.4, akceptační list 1–3 a 8): korpus na nožkách, lišta 50 za lícem čel,
+// počet nožek podle šířky, zadní řada vypnutelná, výpis nožek a klipů, kontrola „nožka před soklem“.
+import { describe, expect, it } from 'vitest';
+import { vec } from '../geometry/index.ts';
+import { fixture } from '../testing/fixture.ts';
+import { cabinetFittings } from './handles.ts';
+import { cabinetLegs, legFindings } from './legs.ts';
+import { cabinetSolids } from './solids.ts';
+import type { Cabinet } from './types.ts';
+
+const P = 'navrh-nozky 4';
+
+function cab(width: number, extra: Record<string, unknown> = {}) {
+  const f = fixture();
+  const [id] = f.run('cabinet.create', {
+    storeyId: f.storeyId,
+    point: vec(0, 0),
+    ...{ width, height: 720, depth: 560, plinth: 100, doors: 1, plinthStyle: 'legs', ...extra },
+  });
+  const c = () => f.model.cabinets?.[id as string] as Cabinet;
+  return { f, id: id as string, c, board: (gen: string) => c().boards.find((b) => b.gen === gen)! };
+}
+
+describe('sokl na nožkách', () => {
+  it(`${P} / 1: 600 × 720 × 560 – boky od 100, 4 nožky Ø 40 (50 od boků, 60 od líce korpusu, 50 od zad), lišta 600 × 100 × 16 50 za dvířky, výpis 4 nožky 90–120 a 2 klipy`, () => {
+    const { f, c, board } = cab(600);
+    expect(board('side-l').z).toBe(100);
+    expect(board('bottom').z).toBe(100);
+    const l = board('plinth');
+    expect([l.x, l.y, l.z, l.length, l.width, l.thickness]).toEqual([0, 50, 0, 600, 100, 16]);
+    const legs = cabinetLegs(c())!;
+    expect(legs.points.map((q) => [q.x, q.y])).toEqual([
+      [50, 78],
+      [550, 78],
+      [50, 510],
+      [550, 510],
+    ]);
+    expect(legs.diameter).toBe(40);
+    const rows = cabinetFittings(c(), f.model);
+    expect(rows.find((r) => r.kind === 'leg')).toMatchObject({
+      name: 'Nožka rektifikační 90–120',
+      count: 4,
+    });
+    expect(rows.find((r) => r.kind === 'plinthClip')?.count).toBe(2);
+    expect(cabinetSolids(f.model, c()).filter((s) => s.key.startsWith('leg:'))).toHaveLength(4);
+    expect(legFindings(c())).toEqual([]);
+  });
+
+  it(`${P} / 2: 900 → 5 nožek (pátá vpředu uprostřed), 1200 → 6, ruční count 4 u 1200 platí`, () => {
+    const a = cab(900);
+    const p = cabinetLegs(a.c())!.points;
+    expect(p).toHaveLength(5);
+    expect(p.filter((q) => q.y === 78).map((q) => q.x)).toEqual([50, 450, 850]);
+    const b = cab(1200);
+    expect(cabinetLegs(b.c())!.points).toHaveLength(6);
+    b.f.run('cabinet.setCorpus', { cabinetId: b.id, legs: { count: 4 } });
+    expect(cabinetLegs(b.c())!.points).toHaveLength(4);
+    b.f.run('cabinet.setCorpus', { cabinetId: b.id, legs: { count: 'auto' } });
+    expect(cabinetLegs(b.c())!.points).toHaveLength(6);
+  });
+
+  it(`${P} / 3: zadní nožky vypnuté → 2 nožky, u 900 → 3; výpis se změní`, () => {
+    const a = cab(600, { legs: { back: false } });
+    expect(cabinetLegs(a.c())!.points).toHaveLength(2);
+    const b = cab(900, { legs: { back: false } });
+    expect(cabinetLegs(b.c())!.points).toHaveLength(3);
+    expect(cabinetFittings(b.c(), b.f.model).find((r) => r.kind === 'leg')?.count).toBe(3);
+  });
+
+  it(`${P} / 8 (S2): zapuštěný v líci korpusu, předsazený v líci čel, 50 za čely jen na nožkách`, () => {
+    const { f, id, board } = cab(600);
+    f.run('cabinet.setCorpus', { cabinetId: id, plinthStyle: 'recessed' });
+    expect([board('plinth').y, board('side-l').z]).toEqual([18, 0]);
+    f.run('cabinet.setCorpus', { cabinetId: id, plinthStyle: 'flush' });
+    expect(board('plinth').y).toBe(0);
+  });
+
+  it(`${P} / 7 (3.1): nožka před lištou → varování „nožka před soklem“ s opravou, oprava ho odstraní`, () => {
+    const { f, id, c } = cab(600, { legs: { front: 20 } });
+    const [w] = legFindings(c());
+    expect(w?.code).toBe('leg-before-plinth');
+    f.run(w!.fix!.command, w!.fix!.params);
+    expect(legFindings(c())).toEqual([]);
+    expect(f.model.cabinets?.[id]?.corpus?.legs?.front).toBe(52);
+  });
+
+  it('navrh-nozky S11: vysoká skříň 600 → 4 nožky, 800 → 6', () => {
+    expect(cabinetLegs(cab(600, { height: 2100 }).c())!.points).toHaveLength(4);
+    expect(cabinetLegs(cab(800, { height: 2100 }).c())!.points).toHaveLength(6);
+  });
+});

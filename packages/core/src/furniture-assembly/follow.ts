@@ -35,7 +35,9 @@ export function withMemberMarks(m: Model): Model {
 }
 
 export function followAssemblies(before: Model, m: Model, notes?: string[]): Model {
-  if (before.cabinets === m.cabinets && before.furnitureAssemblies === m.furnitureAssemblies) return m;
+  // Spotřebič ve skříňce přeruší společný sokl (navrh-nozky S10) – i vložení a smazání předmětu.
+  const same = before.cabinets === m.cabinets && before.items === m.items;
+  if (same && before.furnitureAssemblies === m.furnitureAssemblies) return m;
   const any = Object.keys(m.furnitureAssemblies ?? {}).length;
   if (!any && !Object.values(m.cabinets ?? {}).some((c) => c.shared)) return m;
   return followSharedParts(withMemberMarks(pruned(m, notes)), notes);

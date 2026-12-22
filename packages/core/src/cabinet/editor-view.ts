@@ -2,6 +2,7 @@
 // dočasný řez – neukládá se, kreslí ho stejné jádro jako řezy projektu (section/draw.ts, cabinet/section.ts),
 // z kresby zůstane jen skříň (připomínka uživatele 2026-12-11 / 2). Měřítko 1 : 20, podrobnost jemná
 // (Rozhodl Code editoru 5).
+import { isLegId } from './leg-solids.ts';
 import { isRailId } from './rails.ts';
 import { newSection } from '../commands/section/shape.ts';
 import type { Drawing } from '../drawing/primitives.ts';
@@ -156,7 +157,8 @@ export function editorBoardRects(
     // Kování ne; šatní tyč ano – jde vybrat jako dílec (připomínka uživatele 2026-12-11 / 10).
     // Kování na dílcích (E4b) se vybírá celé (`fit:<id>`), ne po položkách.
     const id = isFittingId(x.boardId) ? fittingPickId(x.boardId) : x.boardId;
-    if (id === 'cover' || (id.includes(':') && !isRailId(id) && !isFittingId(id))) continue;
+    if (id === 'cover' || (id.includes(':') && ![isRailId, isLegId, isFittingId].some((f) => f(id))))
+      continue;
     const acc = by.get(id) ?? { u: [], z: [], d: [] };
     for (const p of x.faces.flat()) {
       const q = toFrame(f, p);

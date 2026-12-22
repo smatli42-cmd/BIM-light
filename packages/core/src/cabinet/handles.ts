@@ -6,6 +6,8 @@
 import { frontCellOf } from './front-grid.ts';
 import { cabinetRails } from './rails.ts';
 import { boardBox, type LocalBox } from './frame.ts';
+import { sharedClips } from '../furniture-assembly/plinth-legs.ts';
+import { CLIP_NAME, legRows } from './legs.ts';
 import { fittingRows, type FittingKind } from './fittings.ts';
 import { itemFittingRows } from './item-fittings.ts';
 import { frontHardware } from './front-hardware.ts';
@@ -157,7 +159,9 @@ export interface FittingRow {
     | 'track'
     | 'roller'
     | 'guide'
-    | 'frame';
+    | 'frame'
+    | 'leg'
+    | 'plinthClip';
   readonly length: number;
   readonly count: number;
 }
@@ -197,6 +201,10 @@ export function cabinetFittings(c: Cabinet, model?: Model): FittingRow[] {
   );
   if (glassHinges)
     rows.set('glassHinge', { name: 'Závěs na sklo', kind: 'glassHinge', length: 0, count: glassHinges });
+  // Sokl na nožkách (navrh-nozky 3.4): nožky podle řady a klipy vlastní lišty.
+  for (const l of legRows(c)) rows.set(l.kind, { ...l, length: 0 });
+  const clips = model && c.shared ? sharedClips(model, c) : 0;
+  if (clips) rows.set('plinthClip', { name: CLIP_NAME, kind: 'plinthClip', length: 0, count: clips });
   // Závěsy dvířek a výsuvy zásuvek (test pult recepce přes MCP).
   for (const h of frontHardware(c, model)) rows.set(`hw|${h.name}`, h);
   return [...rows.values()];

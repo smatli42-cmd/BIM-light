@@ -5,6 +5,7 @@ import { boardBox } from '../cabinet/frame.ts';
 import type { Board, Cabinet } from '../cabinet/types.ts';
 import type { Model } from '../model/types.ts';
 import type { ScheduleRow } from '../schedule/types.ts';
+import { railMeters } from './plinth-legs.ts';
 import { paramsOf } from './shared-boards.ts';
 import { MAX_BOARD_LENGTH } from './types.ts';
 
@@ -27,8 +28,8 @@ function upholstery(c: Cabinet): string {
 }
 
 /** Název řádku společného dílu s poznámkami. */
-export function sharedLabel(c: Cabinet): string {
-  const notes = [upholstery(c)];
+export function sharedLabel(c: Cabinet, m?: Model): string {
+  const notes = [upholstery(c), m ? railMeters(m, c) : ''];
   const long = Math.max(...c.boards.map((b) => Math.max(b.length, b.width)), 0);
   if (long > MAX_BOARD_LENGTH) notes.push(`delší než ${MAX_BOARD_LENGTH} mm – nutný spoj`);
   const extra = notes.filter(Boolean).join('; ');
@@ -38,7 +39,7 @@ export function sharedLabel(c: Cabinet): string {
 /** Řádek společného dílu: rozměry dílu, materiál hlavního dílce. */
 export function sharedRow(m: Model, c: Cabinet, row: ScheduleRow): ScheduleRow {
   const main = [...c.boards].sort((p, q) => vol(q) - vol(p))[0];
-  return { ...row, name: sharedLabel(c), kind: 'společný díl', material: matOf(m, c, main) };
+  return { ...row, name: sharedLabel(c, m), kind: 'společný díl', material: matOf(m, c, main) };
 }
 
 const vol = (b: Board) => {

@@ -37,12 +37,22 @@ export interface PartRow {
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
+/** „pokos 45° vlevo“ – délka dílce je na dlouhé straně pokosu (truhlářská praxe, stejně jako lišty). */
+const miterNote = ({ miter }: Board) =>
+  `pokos 45° ${[miter?.start && 'vlevo', miter?.end && 'vpravo'].filter(Boolean).join(' a ')}`;
+
 /**
  * Poznámka dílce: výřezy (navrh-editor-skrine 7.2 bod 4 – poznámka k dílci v legendě), dílec z obrysu
  * „tvar dle výkresu“ (rozměry = obalový obdélník) a profily hran „hrana: R3 (přední)“ (atyp A3b).
  */
 const noteOf = (m: Model, b: Board, extra = '') =>
-  [b.outline ? 'tvar dle výkresu' : '', ...(b.cutouts ?? []).map(cutoutLabel), edgeProfileNote(m, b), extra]
+  [
+    b.outline ? 'tvar dle výkresu' : '',
+    b.miter ? miterNote(b) : '',
+    ...(b.cutouts ?? []).map(cutoutLabel),
+    edgeProfileNote(m, b),
+    extra,
+  ]
     .filter(Boolean)
     .join('; ');
 
