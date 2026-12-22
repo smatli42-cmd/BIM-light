@@ -1,0 +1,255 @@
+/* Sekce polí a nabídky kostry Editoru typů (ui/type-editor/shell, docs/maketa-editor-typu.md 8). */
+.ts-sections {
+  flex: none;
+  width: var(--fields);
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+}
+.ts-section .fp-fold-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  min-height: 3.67rem;
+  background: var(--surface);
+}
+.ts-section .fp-fold-head:hover {
+  background: var(--hover);
+}
+.ts-section .fp-fold-head[aria-expanded='true'] {
+  background: var(--surface-2);
+}
+.ts-section .fp-fold-body {
+  gap: 0.5rem;
+  padding-top: 0.17rem;
+  padding-bottom: 1rem;
+}
+.fp-root .ts-sections .fp-row {
+  grid-template-columns: 12.5rem minmax(0, 1fr);
+}
+.ts-sections .fp-row > .fp-num {
+  justify-self: end;
+  width: 100%;
+  max-width: 10.67rem;
+}
+.ts-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.42rem;
+  justify-self: end;
+  width: 14.42rem;
+}
+.ts-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.33rem 1.17rem;
+  justify-content: flex-end;
+}
+.ts-checks.start {
+  justify-content: flex-start;
+}
+.fp-root .ts-sections .fp-check {
+  position: relative;
+  display: flex;
+  min-height: 2.17rem;
+  color: var(--ink);
+}
+.dlg .fp-root .fp-text:not([type='checkbox']):not([type='color']):not([type='radio']):not([type='range']) {
+  width: 100%;
+  min-width: 0;
+  height: var(--h-sm);
+  min-height: 0;
+  padding: 0 0.67rem;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+}
+.ts-sections .material-picker :is(select, button) {
+  height: var(--h-sm);
+  min-height: 0;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+}
+.ts-sections .fp-note .fp-link {
+  vertical-align: baseline;
+}
+
+.fp-root .ts-sections .fp-check input {
+  flex: none;
+  width: 1.33rem;
+  height: 1.33rem;
+  margin: 0;
+}
+
+/* Obrázkové volby. */
+.fp-tiles {
+  position: relative;
+  display: grid;
+  gap: 0.33rem;
+}
+.fp-tiles-label {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.fp-tiles-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: 0.42rem;
+}
+.fp-tile {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding: 0.25rem 0;
+  overflow: hidden;
+  border: 1px solid var(--btn-line);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.2;
+  cursor: pointer;
+}
+.fp-root .fp-tile {
+  font-size: var(--fs-xs);
+}
+.fp-tile:hover {
+  background: var(--hover);
+}
+.fp-tile[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--paper);
+  box-shadow: 0 0 0 2px var(--accent-ring);
+  color: var(--accent);
+  font-weight: 600;
+}
+.fp-tile-pic {
+  display: grid;
+  max-width: 100%;
+}
+.fp-tile-pic .fp-pic {
+  max-width: 100%;
+}
+.fp-tile-name {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0 0.17rem;
+  text-align: center;
+}
+.fp-swatch {
+  flex: none;
+  width: 1.58rem;
+  height: 1.58rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xs);
+}
+
+/* Právě ukazované pole (data-on) a pole dílu pod myší v náhledu (data-back). */
+.ts-sections :is([data-on][data-v], [data-back]):is(.fp-row, .fp-value, .fp-tiles, .fp-check)::before,
+.ts-section[data-back] .fp-fold-head::before {
+  content: '';
+  position: absolute;
+  left: -0.75rem;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  width: 0.25rem;
+  border-radius: var(--r-xs);
+  background: var(--hot);
+}
+.ts-section[data-back] .fp-fold-head::before {
+  left: 0;
+}
+.ts-sections :is([data-on][data-v], [data-back]) > :is(span:first-child:not(.fp-tile-pic), .fp-tiles-label) {
+  color: var(--hot);
+}
+
+/* Nabídky: šablony, kopie typu, barvy. */
+.fp-root .ts-pop {
+  gap: 0.67rem;
+  padding: 0.83rem 1rem 1rem;
+  border-radius: var(--r-lg);
+  font-size: var(--fs-sm);
+  white-space: normal;
+}
+.fp-root .ts-templates {
+  width: 60.67rem;
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+}
+.fp-root .ts-copy {
+  width: 31rem;
+}
+.fp-root .ts-pop h5 {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 0.67rem;
+  margin: 0 0 0.42rem;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--heading);
+}
+.ts-pop p {
+  margin: 0;
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  color: var(--muted);
+}
+.ts-pop p b {
+  color: var(--ink);
+}
+.ts-templates .fp-tile-name {
+  display: grid;
+  align-items: center;
+  min-height: 2.3em;
+  line-height: 1.15;
+  white-space: normal;
+}
+.fp-root .ts-pop-row > .fp-btn {
+  flex: none;
+}
+.ts-pop-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.fp-rad {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: 0.17rem 0.67rem;
+  align-items: start;
+  padding: 0.42rem 0.67rem;
+  border: 1px solid var(--btn-line);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.fp-rad:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.fp-rad i {
+  width: 1.17rem;
+  height: 1.17rem;
+  margin-top: 0.17rem;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+}
+.fp-rad small {
+  grid-column: 2;
+  font-size: var(--fs-xs);
+  line-height: 1.3;
+  color: var(--muted);
+}
+.fp-rad[aria-checked='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.fp-rad[aria-checked='true'] i {
+  border: 0.38rem solid var(--accent);
+}
+.ts-colors .menu-item input[type='color'] {
+  width: 2.4rem;
+  height: 1.6rem;
+  padding: 0;
+}

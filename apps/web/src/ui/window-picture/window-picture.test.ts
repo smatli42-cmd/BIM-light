@@ -7,7 +7,8 @@ import {
   type WindowType,
 } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
-import { hasSolidLeaf, NUM_IDS, numDef, viewOf, type NumId } from '../type-editor/window-types/fields.ts';
+import { NUM_IDS, numDef, viewOf, type NumId } from '../type-editor/window-types/fields.ts';
+import { hasSolidLeaf } from '../type-editor/window-types/options.ts';
 import { axonometry } from './axo.ts';
 import { elevation } from './elev.ts';
 import { plan } from './plan.ts';

@@ -58,6 +58,27 @@ ostění, parapety). Půdorysná značka, řez, pohled, 3D i výpis oken se poč
 - Pro AI: `windowType.splitPanel` › `bar: 0` (štulp), `windowType.update` › `frameless`. Vyzkoušej na
   [ukázce značek oken](ukazka:okna-znacky).
 
+## Editor typů s velkým náhledem (zatím `?flags=editor-typu-okna`)
+
+*Editor typů ▸ Okna a dveře* (nebo *Upravit typ v editoru…* u vybraného okna) má vlevo **seznam typů s obrázkem** a
+počtem kusů, uprostřed **velký náhled** (*Pohled · Půdorys · Řez · 3D*, *Zevnitř / Zvenku*) a vpravo sekce. Otevřená
+je vždy jedna, zavřené ukazují souhrn.
+
+- **Najeď na pole:** náhled se přepne na pohled, kde je míra vidět, a ukáže ji oranžově; věta pod náhledem řekne, co
+  pole znamená. Při psaní se obrázek mění hned, **Enter** zapíše, **Esc** vrátí.
+- **Klikni do náhledu:** na kótu – přepíšeš ji na místě; na díl (parapet, překlad, klika, ostění) – otevře se
+  jeho sekce.
+- **Osazení, ostění, tvar, kování, montáž a ostění střešního okna** se volí klikem na obrázek.
+- **Kolik kusů se změní** říká pruh pod názvem. *Vybrat kusy* je označí v modelu; *Upravit jen kopii…* založí kopii
+  a přiřadí ji kusům, které máš v modelu vybrané – ostatní zůstanou.
+- **Nový ▾** ukáže šablony jako obrázky. Smazání typu je pod **⋯**. **Ctrl+Z** platí v celém okně.
+- Členění a křídla zatím mění grafický editor (*Upravit členění…*); *Hotovo* tě vrátí zpátky.
+
+**Typický postup:** dvě okna z šesti mají mít šikmé ostění → vyber je ve výkresu → *Upravit typ v editoru…* →
+*Upravit jen kopii…* → *Vytvořit kopii* → sekce *Osazení a ostění* → *Ostění uvnitř: šikmé*. Vyzkoušej na
+[ukázce typů](ukazka:editor-typu-okna) (adresa s `?flags=editor-typu-okna`). Pro AI `windowType.duplicate` ›
+`openingIds` a `windowType.update`.
+
 ## Popisky a zateplení přes rám
 
 - **Popiska okna:** kroužek s označením (O01, O02… podle pořadí, jak okna přidáváš) a čára do okna. Kroužek

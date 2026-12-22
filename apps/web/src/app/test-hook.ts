@@ -31,6 +31,8 @@ export interface TestHook {
   /** Vybere skříně (jako klik; výběr není data modelu). */
   /** Vybere trámy podle id (panel vlastností trámů). */
   pickBeams(ids: string[]): void;
+  /** Vybere okna a dveře podle id (Editor typů – kopie pro vybrané kusy). */
+  pickOpenings(ids: string[]): void;
   pickCabinets(ids: string[]): void;
   /** Vybere pracovní desky (jako klik). */
   pickWorktops(ids: string[]): void;
@@ -139,6 +141,7 @@ export function installTestHook(s: Session) {
     grips: () => gripViews(s).map((g) => ({ end: g.end, at: page(g.at) })),
     slabGrips: () => slabGripViews(s).map((g) => ({ kind: g.kind, index: g.index, at: page(g.at) })),
     pickBeams: (ids) => (s.selection.only('beamIds', ids), s.changed()),
+    pickOpenings: (ids) => (s.selection.only('openingIds', ids), s.changed()),
     pickCabinets: (ids) => s.selection.only('cabinetIds', ids),
     pickWorktops: (ids) => s.selection.only('worktopIds', ids),
     flips: () => windowFlipGrips(s).map((g) => ({ what: g.what, at: page(g.at) })),
