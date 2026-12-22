@@ -1,6 +1,14 @@
 // Dočasné kóty z odstupů prvku (jádro temp-dims): kresba stejná pro nábytek, trám i schodiště. Číslo uhýbá
 // tomu, co by zakrylo (`taken` – popisky, úchopy, ostatní čísla).
-import { add, mul, type OutlineTempDimension, type PieceGap, type Vec2 } from '@bim-light/core';
+import {
+  add,
+  mul,
+  type GapTarget,
+  type OutlineRef,
+  type OutlineTempDimension,
+  type PieceGap,
+  type Vec2,
+} from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import type { ScreenRect } from './screen.ts';
 import { crossView, type TempDimView } from './temp-view.ts';
@@ -21,7 +29,14 @@ const PLACES = [0, 0.5, -0.5, 0.8, -0.8, 0.25, -0.25].flatMap((at) =>
   [false, true].map((below) => ({ at, below })),
 );
 
-const OWNER = { host: 'cabinet', furniture: 'cabinet', beam: 'beam', stair: 'stair' } as const;
+/** Druh obrysu v popisu kóty; ostatní prvky (vpusť, okraj střechy…) vlastní nemají, kótu nejde připnout. */
+const OWNER: Partial<Record<GapTarget['kind'], OutlineRef['outline']>> = {
+  host: 'cabinet',
+  furniture: 'cabinet',
+  beam: 'beam',
+  stair: 'stair',
+  slabOpening: 'slabOpening',
+};
 
 const SIDE = { left: 'x-', right: 'x+', front: 'y-', back: 'y+' } as const;
 
@@ -35,7 +50,7 @@ function gapView(s: Session, key: string, g: PieceGap, taken: readonly ScreenRec
     other:
       g.other.kind === 'wall'
         ? { wallId: g.other.id, face: 'ref' }
-        : { outline: OWNER[g.other.kind], ownerId: g.other.id },
+        : { outline: OWNER[g.other.kind] ?? 'slab', ownerId: g.other.id },
     from: add(g.from, mul(face, shift)),
     to: add(g.to, mul(face, shift)),
     dir: g.dir,

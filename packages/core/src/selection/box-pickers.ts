@@ -117,6 +117,8 @@ export const BOX_PICKERS: Readonly<Record<SelectionKey, BoxPicker>> = {
       const f = electroFrame(c.model, el);
       return f ? [[symbolFrame(f, el, c.view.scale).origin]] : [];
     }),
+  // Vpusť ploché střechy: osa.
+  drainIds: (c) => pickKind(c, 'drain', (d) => [[d.point]]),
   dimensionIds: (c) =>
     Object.values(c.model.dimensions)
       .filter((d) => isDimensionVisible(c.model, c.view, d) && isSelectable(c.model, c.view, d.id))

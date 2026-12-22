@@ -10,6 +10,7 @@ import { pickRoofEdge } from './roof-edge.ts';
 import { CABINET_OPS } from './cabinet-ops.ts';
 import { ITEM_OPS } from './item-ops.ts';
 import { SYMBOL_OPS } from './symbol-ops.ts';
+import { DRAIN_OPS } from './drain-ops.ts';
 import { ELECTRO_OPS } from './electro-ops.ts';
 import { WORKTOP_OPS } from './worktop-ops.ts';
 import { RAILING_OPS } from './railing-ops.ts';
@@ -17,7 +18,17 @@ import { stairGripCommand, stairGripFrom, stairGripPoints } from './stair-grips.
 
 /** Deska, otvor v desce, nebo střecha (obrys v půdorysu). */
 export type OutlineKind =
-  'slab' | 'hole' | 'roof' | 'stair' | 'railing' | 'cabinet' | 'item' | 'worktop' | 'electro' | 'symbol';
+  | 'slab'
+  | 'hole'
+  | 'roof'
+  | 'stair'
+  | 'railing'
+  | 'cabinet'
+  | 'item'
+  | 'worktop'
+  | 'electro'
+  | 'drain'
+  | 'symbol';
 
 /** Co se s deskou a otvorem dělá jinak: výběr, příkazy posunu a bodu obrysu, obrys. */
 const OPS = {
@@ -87,6 +98,7 @@ const OPS = {
   symbol: SYMBOL_OPS,
   worktop: WORKTOP_OPS,
   electro: ELECTRO_OPS,
+  drain: DRAIN_OPS,
 } as const;
 
 import { roofUnder } from './outline-under.ts';

@@ -16,6 +16,7 @@ import { itemMover } from './movers-item.ts';
 import { worktopMover } from './movers-worktop.ts';
 import { electroMover, openingMover, roomMover, slabOpeningMover } from './movers-hosted.ts';
 import { dimensionMover, planLevelDimMover, sectionMover } from './movers-annot.ts';
+import { drainMover } from './movers-drain.ts';
 import { draftMover } from './movers-draft.ts';
 import { symbolMover } from './movers-symbol.ts';
 import type { CopyMaps, Mover, SelectionIds, SelectionKey, Vec3 } from './types.ts';
@@ -32,6 +33,7 @@ export const MOVERS: readonly Mover[] = [
   worktopMover,
   openingMover,
   slabOpeningMover,
+  drainMover,
   electroMover,
   roomMover,
   dimensionMover,

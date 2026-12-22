@@ -32,7 +32,7 @@ const IDS = { type: 'array', items: S.id, minItems: 1 } as JsonSchema;
 export const drainOf = (m: Model, id: Id): Drain =>
   m.drains[id] ?? fail('not-found', `Vpusť ${id} neexistuje`);
 
-function inside(s: Slab, p: Vec2): Vec2 {
+export function inside(s: Slab, p: Vec2): Vec2 {
   const inHole = (s.holes ?? []).some((h) => pointInPolygon(p, h));
   if (!pointInPolygon(p, s.outline) || inHole) fail('invalid', 'Vpusť musí ležet uvnitř desky');
   return p;

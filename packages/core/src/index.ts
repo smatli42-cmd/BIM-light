@@ -39,7 +39,8 @@ export * from './furniture-assembly/index.ts';
 export * from './furniture-dims/index.ts';
 export * from './temp-dims/index.ts';
 export {
-  dimElementKind,
+  dimElement,
+  type DimElement,
   dimElementStorey,
   elementGaps,
   elementMoveEffects,

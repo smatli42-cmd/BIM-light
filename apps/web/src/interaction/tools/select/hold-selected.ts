@@ -15,6 +15,7 @@ function outlineKind(s: Session, id: Id): OutlineKind | null {
   const m = s.model;
   if (m.cabinets[id]) return 'cabinet';
   if (m.items[id]) return 'item';
+  if (m.drains[id]) return 'drain';
   if (m.railings[id]) return 'railing';
   if (m.stairs[id]) return 'stair';
   if (m.slabOpenings[id]) return 'hole';

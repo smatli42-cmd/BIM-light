@@ -17,6 +17,7 @@ import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { draftOf } from '../draft/shared.ts';
 import { electroOf } from '../electro/shared.ts';
+import { drainOf } from '../flat-roof/drainage.ts';
 import { PICK_KEYS, type PickKey } from '../../selection/keys.ts';
 import type { Model } from '../../model/types.ts';
 import { pruneDraftDims } from '../draft/prune.ts';
@@ -43,6 +44,7 @@ const FOUND: Record<DeleteKey, (m: Model, id: Id) => unknown> = {
   worktopIds: (m, id) => m.worktops[id] ?? fail('not-found', `Pracovní deska ${id} neexistuje`),
   roomIds: roomOf,
   electroIds: electroOf,
+  drainIds: drainOf,
   sectionIds: sectionOf,
   planLevelDimIds: anyLevelDimOf,
   levelDimIds: anyLevelDimOf,
@@ -51,7 +53,8 @@ const FOUND: Record<DeleteKey, (m: Model, id: Id) => unknown> = {
 };
 
 /** Druhy bez vlastních vazeb při mazání: záznam se jen vypustí ze své části modelu. */
-type PlainPart = 'symbols' | 'stairs' | 'railings' | 'cabinets' | 'items' | 'worktops' | 'electroElements';
+type PlainPart =
+  'symbols' | 'stairs' | 'railings' | 'cabinets' | 'items' | 'worktops' | 'electroElements' | 'drains';
 const PLAIN: readonly (readonly [PlainPart, DeleteKey])[] = [
   ['stairs', 'stairIds'],
   ['railings', 'railingIds'],
@@ -59,6 +62,7 @@ const PLAIN: readonly (readonly [PlainPart, DeleteKey])[] = [
   ['items', 'itemIds'],
   ['worktops', 'worktopIds'],
   ['electroElements', 'electroIds'],
+  ['drains', 'drainIds'],
   ['symbols', 'symbolIds'],
 ];
 
@@ -67,7 +71,7 @@ export const selectionDelete = defineCommand<Params>({
   label: 'Smazat vybrané',
   description:
     'Smaže vybrané stěny (i s jejich otvory, kótami a napojeními), desky (i s otvory jen v nich), střechy (roofIds), trámy krovu (beamIds), schodiště (stairIds), zábradlí (railingIds), skříně (cabinetIds), předměty (itemIds), pracovní desky (worktopIds), ' +
-    'vybrané otvory ve stěnách (openingIds) a v deskách (slabOpeningIds), místnosti (roomIds), elektro prvky (electroIds), řezy ' +
+    'vybrané otvory ve stěnách (openingIds) a v deskách (slabOpeningIds), místnosti (roomIds), elektro prvky (electroIds), vpusti (drainIds), řezy ' +
     '(sectionIds), výškové kóty půdorysu (planLevelDimIds), výškové kóty, kóty a popisy skladby v řezu (levelDimIds), 2D kresbu (draftIds) a kóty jedním krokem. ' +
     'Klíče jsou stejné jako u selection.move a selection.copy.',
   group: 'Úpravy',

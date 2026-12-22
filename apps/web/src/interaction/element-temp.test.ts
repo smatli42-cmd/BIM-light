@@ -50,6 +50,17 @@ describe(T, SLOW, () => {
     expect(get(id).start.x).toBe(4500);
   });
 
+  it(`${T} 2: stisk uprostřed sloupku bere sloupek, ne čáru kóty; dál od něj čáru`, () => {
+    const { s, post, get } = scene();
+    const id = Object.values(s.model.elements).find((e) => e.category === 'beam' && e.role === 'post')!.id;
+    s.selection.only('beamIds', [id]);
+    const v = tempDimViews(s)[0]!;
+    expect(post(get(id).start.x, get(id).start.y)).toBe(id);
+    expect(hitAt(s, s.viewport.toScreen(get(id).start))?.kind).not.toBe('temp-line');
+    const far = { x: v.a.x + (v.b.x - v.a.x) * 0.9, y: v.a.y + (v.b.y - v.a.y) * 0.9 };
+    expect(hitAt(s, far)?.kind).toBe('temp-line');
+  });
+
   it(`${T} 5: schodiště – kóty na strany a 0 přirazí ke stěně`, () => {
     const { s, stair } = scene();
     s.selection.only('stairIds', [stair]);

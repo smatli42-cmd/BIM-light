@@ -5,6 +5,7 @@
 import { electroPlaceAt, formatLength, type ElectroPlacement, type Model } from '@bim-light/core';
 import { electroDefaults, electroTypeFor } from '../../session/electro-defaults.ts';
 import type { Session } from '../../session/session.ts';
+import { newElementTempViews } from '../element-temp.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 
 const SNAP_LABEL = { face: 'líc stěny', roomCenter: 'střed místnosti', free: '' } as const;
@@ -96,6 +97,7 @@ export class ElectroTool implements Tool {
     const label = SNAP_LABEL[pv.pl.snap];
     return {
       previewModel: pv.model,
+      tempDims: newElementTempViews(this.s, pv.model),
       markers: [pv.pl.point],
       snap: label ? { point: pv.pl.point, label } : null,
     };

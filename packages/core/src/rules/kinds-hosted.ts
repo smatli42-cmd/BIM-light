@@ -29,16 +29,16 @@ export const HOSTED_KINDS = {
     snaps: ['endpoint', 'midpoint'],
   },
   /**
-   * Vpusť ploché střechy (plocha-strecha P1): bod v desce, jde s deskou a zaniká s ní. V P1 se vybírá přes
-   * desku (sekce Spád v info boxu), samostatný výběr a tah myší až s typy vpustí (P3).
+   * Vpusť ploché střechy (plocha-strecha P1): bod v desce, jde s deskou a zaniká s ní. Vybírá se klikem na značku
+   * nebo přes desku (sekce Spád v info boxu); sama se posouvá jen uvnitř desky.
    */
   drain: {
     ...PLAIN_RULES,
     part: 'drains',
     category: 'slab',
     home: 'storey',
+    selectionKey: 'drainIds',
     viewHide: 'host',
-    selectable: false,
   },
   /** Místnost (prvky stavby 9): obrys se počítá ze stěn, posouvá se jen razítko; maže se sama. */
   room: {

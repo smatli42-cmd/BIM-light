@@ -9,9 +9,10 @@ import type { Model } from '../model/types.ts';
 import type { Slab } from '../slab/types.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
 import { creases, slopeArrows, type SlopeArrow } from './creases.ts';
-import { drainDiameter, drainLabel } from './check.ts';
+import { drainLabel } from './check.ts';
 import { drawEdgeStrip } from './draw-edge-strip.ts';
 import { drawScuppers } from './draw-scupper.ts';
+import { drainMarkRadius } from './mark.ts';
 import { slabDrainSurface, slabDrains } from './slab.ts';
 
 const fmt = (v: number) => `${(Math.round(v * 10) / 10).toString().replace('.', ',')} %`;
@@ -96,7 +97,7 @@ export function drawDrainage(
   const drains = g.item('slab.drains');
   if (drains) {
     slabDrains(model, s.id).forEach((d, i) => {
-      const r = Math.max(drainDiameter(model, d) / 2, textMm * scale * 0.6);
+      const r = drainMarkRadius(model, d, scale, textMm);
       const source = { elementId: d.id, role: 'vpusť' };
       out.push(...drainMark(d.point, r, drains.stroke, source));
       // Značka typu vpusti (P3) vpravo nahoře u kroužku; vpusť bez typu značku nemá.

@@ -4,6 +4,7 @@
 import { dormerHostAt, type Model, type Vec2 } from '@bim-light/core';
 import { dormerCreateParams } from '../../session/dormer-defaults.ts';
 import type { Session } from '../../session/session.ts';
+import { newElementTempViews } from '../element-temp.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 
 export class DormerTool implements Tool {
@@ -56,7 +57,8 @@ export class DormerTool implements Tool {
   }
 
   overlay(): Overlay {
-    return { previewModel: this.preview() };
+    const previewModel = this.preview();
+    return { previewModel, tempDims: newElementTempViews(this.s, previewModel) };
   }
 
   tracker(): readonly TrackerField[] | null {

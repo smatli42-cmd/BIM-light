@@ -38,9 +38,22 @@ export interface DimPiece {
   readonly mount?: FaceMount;
 }
 
-/** K čemu se měří: líc stěny, sousední nábytek, hrana plochy, na které kus leží, osa trámu, schodiště. */
+/** K čemu se měří: líc stěny, sousední nábytek, hrana plochy, na které kus leží, osa trámu, okraj střešní roviny… */
 export interface GapTarget {
-  readonly kind: 'wall' | 'furniture' | 'host' | 'beam' | 'stair';
+  readonly kind:
+    | 'wall'
+    | 'furniture'
+    | 'host'
+    | 'beam'
+    | 'stair'
+    | 'slab'
+    | 'slabOpening'
+    | 'opening'
+    | 'roof'
+    | 'dormer'
+    | 'drain'
+    | 'electro'
+    | 'railing';
   readonly id: Id;
 }
 

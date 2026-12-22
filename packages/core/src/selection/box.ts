@@ -31,6 +31,7 @@ const FILTERED: Partial<Record<SelectionKey, (f: SelectionFilter) => boolean>> =
   openingIds: (f) => f.walls,
   slabIds: (f) => f.slabs,
   slabOpeningIds: (f) => f.slabs,
+  drainIds: (f) => f.slabs,
   roomIds: (f) => f.rooms,
   dimensionIds: (f) => f.dimensions,
   planLevelDimIds: (f) => f.dimensions,

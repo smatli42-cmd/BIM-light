@@ -12,6 +12,7 @@ import {
   type PickIds,
   type PickKey,
 } from '@bim-light/core';
+import { flag } from '../flags.ts';
 
 export type { PickIds, PickKey } from '@bim-light/core';
 
@@ -57,9 +58,13 @@ function flatExists(model: Model, f: FlatPick): boolean {
  */
 export const NOT_PICKED: readonly PickKey[] = [];
 
+/** Bere rozhraní tento druh do výběru? Vpusť jen s přepínačem docasne-koty-prvky-2. */
+export const isPicked = (key: PickKey): boolean =>
+  !NOT_PICKED.includes(key) && (key !== 'drainIds' || flag('docasne-koty-prvky-2'));
+
 /** Výběr po klíčích bez druhů, které rozhraní vybrat neumí. */
 export const uiPick = (sel: PickIds): PickIds =>
-  Object.fromEntries(Object.entries(sel).filter(([k]) => !NOT_PICKED.includes(k as PickKey)));
+  Object.fromEntries(Object.entries(sel).filter(([k]) => isPicked(k as PickKey)));
 
 type Lists = Record<PickKey, Id[]>;
 

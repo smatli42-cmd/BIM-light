@@ -158,8 +158,15 @@ export function outlineElement(
   return null;
 }
 
+/** Otvor, který do střechy řeže vikýř: posunutý sám by zůstal vedle vikýře. Ručně upravený (zamčený) je samostatný. */
+function cutByDormer(model: Model, id: Id): boolean {
+  const g = model.slabOpenings[id]?.generator;
+  return !!g && !g.locked && !!model.dormers?.[g.generatorId];
+}
+
 /** Dočasné kóty vybrané desky nebo otvoru v desce (klik na číslo = `outline.setDistance`). */
 export function elementOutlineTempDimensions(model: Model, id: Id): OutlineTempDimension[] {
+  if (cutByDormer(model, id)) return [];
   const e = outlineElement(model, id);
   return e ? outlineTempDimensions(model, e.storeyId, e.points, e) : [];
 }

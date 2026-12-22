@@ -79,7 +79,8 @@ function verdict(p: DimPiece, o: Obstacle, n: Near, depth: number): Verdict {
     return o.near === undefined && n.far > -TOUCH ? 'touch' : 'passed';
   }
   if (s > TOUCH) return 'free';
-  const reach = o.target.kind === 'wall' ? depth : o.target.kind === 'host' ? Infinity : OVERLAP;
+  const { kind } = o.target;
+  const reach = kind === 'wall' ? depth : kind === 'host' || kind === 'roof' ? Infinity : OVERLAP;
   return s > -reach ? 'touch' : 'passed';
 }
 

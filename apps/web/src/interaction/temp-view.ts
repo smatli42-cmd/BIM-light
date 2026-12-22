@@ -34,6 +34,8 @@ export interface TempDimView {
   readonly edit?: (value: number) => void;
   /** Číslo smí být i 0 (přirazit nábytek ke stěně). */
   readonly zero?: boolean;
+  /** Místa, kde stisk patří prvku, ne čáře kóty (kóta od osy jde středem značky). */
+  readonly body?: readonly ScreenRect[];
   /** Výchozí bod a směr posunu čáry (mm) pro tažení. */
   readonly base: Vec2;
   readonly shiftDir: Vec2;

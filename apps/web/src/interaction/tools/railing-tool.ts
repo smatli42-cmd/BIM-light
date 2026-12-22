@@ -6,6 +6,7 @@
 import { dist, slabEdgeAt, stairSideAt, type Model, type SnapResult, type Vec2 } from '@bim-light/core';
 import { railingDefaults, railingParams } from '../../session/railing-defaults.ts';
 import type { Session } from '../../session/session.ts';
+import { newElementTempViews } from '../element-temp.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 import { snapLabel } from './wall-chain.ts';
 
@@ -131,13 +132,15 @@ export class RailingTool implements Tool {
     const free = this.method === 'free';
     const snap = free && r?.snap && this.end ? { point: this.end, label: snapLabel(r) } : null;
     const chain = free && this.end ? [...this.pts, this.end] : this.pts;
+    const previewModel = this.previewModel();
     const lines = chain.slice(1).map((q, i) => [chain[i] as Vec2, q] as [Vec2, Vec2]);
     return {
       snap,
       guides: free ? (r?.guides ?? []) : [],
       lines,
       markers: this.pts,
-      previewModel: this.previewModel(),
+      previewModel,
+      tempDims: newElementTempViews(this.s, previewModel),
     };
   }
 

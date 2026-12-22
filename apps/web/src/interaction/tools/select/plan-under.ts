@@ -1,5 +1,5 @@
 // Všechny prvky pod kurzorem v půdorysu v pořadí přednosti kliku (pro Tab a předvýběr; pravidla-interakce:
-// Výběr – Tab): otvor, hrana střechy, trámy, stěny, zábradlí, schodiště, nábytek, popisek místnosti,
+// Výběr – Tab): vpusť, otvor, hrana střechy, trámy, stěny, zábradlí, schodiště, nábytek, popisek místnosti,
 // otvor v desce, deska, plocha střechy.
 import {
   beamsAt,
@@ -16,6 +16,7 @@ import {
 } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import type { PointerInfo } from '../../types.ts';
+import { drainUnder } from './drain-ops.ts';
 import { openingUnder, wallsUnder } from './under.ts';
 
 export function allUnder(s: Session, p: PointerInfo): Id[] {
@@ -25,7 +26,9 @@ export function allUnder(s: Session, p: PointerInfo): Id[] {
   const slabs = s.filter.slabs;
   const rooms = s.filter.rooms;
   const opening = openingUnder(s, p);
+  const drain = drainUnder(s, p);
   return [
+    ...(drain ? [drain] : []),
     ...(opening ? [opening] : []),
     ...(slabs ? roofsAt(m, v, p.world, px(3), false) : []),
     ...beamsAt(m, v, p.world, px(3)),

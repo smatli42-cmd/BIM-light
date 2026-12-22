@@ -27,6 +27,12 @@ desku zrcadlíš), zábradlí zůstane na hranách, kde bylo; bod přidaný uvni
 hrana se zábradlím z obrysu zmizí, úsek zábradlí zanikne a program to řekne hláškou (Zpět ho vrátí).
 Vyzkoušej ve scéně [Zábradlí na hraně desky](ukazka:zabradli-hrana-desky).
 
+## Přesná poloha volného zábradlí: dočasné kóty
+
+Vybrané volné zábradlí ukáže odstup **osy** svého nejdelšího úseku od stěny, hrany desky nebo otvoru (zatím `?flags=docasne-koty-prvky-2`).
+Klik na číslo, nová hodnota a **Enter** posune celou trasu. Zábradlí na schodišti a na hraně
+desky kóty nemá, polohu mu drží hostitel. Vyzkoušej ve scéně [Dočasné kóty dalších prvků](ukazka:docasne-koty-prvky-2).
+
 ## Výška podle ČSN 74 3305
 
 Program spočítá **volnou hloubku** – o kolik je spodek zábradlí nad nejbližší deskou pod volnou stranou (bez

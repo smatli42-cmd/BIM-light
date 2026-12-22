@@ -12,6 +12,7 @@ import type { Model } from '../model/types.ts';
 import { facingEdges } from '../temp-dims/edges.ts';
 import { pieceGaps, sideDirection } from '../temp-dims/gaps.ts';
 import type { DimPiece, Obstacle, PieceGap } from '../temp-dims/types.ts';
+import { parallelTo, readableAngle } from './axes.ts';
 import { wallFaces, wallOutlines } from './walls.ts';
 
 /** Od tohoto sklonu (°) je trám v půdorysu sloupek: měří se ve dvou směrech. */
@@ -37,9 +38,7 @@ const point = (c: Vec2, u: Vec2, k: number): Vec2 => ({ x: c.x + u.x * k, y: c.y
 /** Osa x průřezu sloupku v (−45°, 45°] – vlevo / vpravo pak platí i na výkrese. */
 function postAxis(m: Model, b: Beam): Vec2 {
   const ax = beamAxis(m, b);
-  const a = deg(beamFrame(ax.a, ax.b, b.rotation).left);
-  const turned = a - 90 * Math.ceil((a - 45) / 90);
-  return sideDirection(turned, 'right');
+  return sideDirection(readableAngle(deg(beamFrame(ax.a, ax.b, b.rotation).left)), 'right');
 }
 
 function extent(points: readonly Vec2[], d: Vec2): [number, number] {
@@ -102,11 +101,6 @@ function postObstacles(me: BeamLine, o: BeamLine): Obstacle[] {
     beside(o, facingEdges(segment(o.c, me.u, half(me.u))), me.half + half(v)),
   ];
 }
-
-const parallelTo = (u: Vec2) => (e: { a: Vec2; b: Vec2 }) => {
-  const d = { x: e.b.x - e.a.x, y: e.b.y - e.a.y };
-  return Math.abs(cross(d, u)) < PARALLEL * Math.hypot(d.x, d.y);
-};
 
 /** Odstupy trámu; `around` = model okolí (při tažení se hýbe jen trám). */
 export function beamGaps(m: Model, b: Beam, around: Model): PieceGap[] {

@@ -23,6 +23,16 @@ sklonem. Spád se zadává v **%** (výchozí 2 %), výšky se dopočítají. Uk
 4. **Spád:** v sekci Spád *Druh* – k vpustem / rovina (pultový, se směrem stékání) / bez spádu; *Spád (%)*
    a *Nejmenší tloušťka* klínů. Souhrn ukáže horní líc v nejnižším a nejvyšším bodě a objem klínů.
 
+## Přesná poloha vpusti: dočasné kóty
+
+Klik na značku vpusti v půdorysu ji vybere (zatím `?flags=docasne-koty-prvky-2`). Světle modré **dočasné kóty** ukážou odstup její
+**osy** ve dvou směrech – k atice, hraně střechy, otvoru nebo k další vpusti.
+
+- **Klik na číslo**, nová hodnota a **Enter** vpusť posune jen v tom směru, spád se hned přepočte. Ctrl+Z vrátí.
+- Vpusť jde i táhnout; mimo střechu ji program nepustí. **Delete** ji smaže, info box změní typ a DN.
+
+Typicky: vpusť metr od atiky – klikni na ni, na číslo k atice a napiš 1000. Vyzkoušej ve scéně [Dočasné kóty dalších prvků](ukazka:docasne-koty-prvky-2).
+
 ## Zobrazení
 
 - **Půdorys** (podlaží nad střechou, např. *Střecha*): v každé ploše šipka spádu dolů s hodnotou „2 %“,

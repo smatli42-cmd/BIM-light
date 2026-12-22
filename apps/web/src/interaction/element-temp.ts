@@ -1,53 +1,104 @@
-// Dočasné kóty trámu, sloupku a schodiště na obrazovce (standard ručního kreslení 2.6): výběr, tažení i náhled
-// při vkládání. Odstupy počítá jádro (element-dims), vzhled a místo čísla jsou stejné jako u nábytku (gap-view).
+// Dočasné kóty prvků na obrazovce (standard ručního kreslení 2.6): výběr, tažení i náhled při vkládání. Odstupy počítá
+// jádro (element-dims), vzhled a místo čísla jsou stejné jako u nábytku (gap-view).
 import {
-  dimElementKind,
+  dimElement,
   dimElementStorey,
+  drainOutline,
+  electroSymbolDisc,
   elementGaps,
   findBeam,
   gapAllowsZero,
   isSelectable,
+  type DimElement,
   type Id,
   type Model,
   type Vec2,
 } from '@bim-light/core';
+import { flag } from '../flags.ts';
 import type { Session } from '../session/session.ts';
-import { gapViews, sideOf } from './gap-view.ts';
+import { boxOf, gapViews, sideOf } from './gap-view.ts';
 import type { ScreenRect } from './screen.ts';
 import type { TempDimView } from './temp-view.ts';
+import { dormerGeo, dormerGripPoints } from './tools/select/dormer-modes.ts';
+import { railingEnds } from './tools/select/railing-ops.ts';
 import { stairGripPoints } from './tools/select/stair-grips.ts';
 
-/** Úchopy prvku – číslo kóty je nezakryje. */
-function grips(s: Session, m: Model, id: Id): ScreenRect[] {
-  const b = findBeam(m, id);
-  const points: readonly Vec2[] = b ? [b.start, b.end] : stairGripPoints(m, id);
-  return points.map((p) => {
-    const q = s.viewport.toScreen(p);
-    return { x: q.x - 6, y: q.y - 6, w: 12, h: 12 };
-  });
+/** Prvek s dočasnými kótami; druhá etapa (vpusť, elektro, okno, vikýř, zábradlí) je za přepínačem. */
+function shownElement(m: Model, id: Id): DimElement | null {
+  const e = dimElement(m, id);
+  return e && (e.kind === 'beam' || e.kind === 'stair' || flag('docasne-koty-prvky-2')) ? e : null;
 }
 
-/** Kóty vybraného trámu, sloupku nebo schodiště; null = výběr není jeden takový prvek. */
+function gripPoints(m: Model, { kind, id }: DimElement): readonly Vec2[] {
+  if (kind === 'stair') return stairGripPoints(m, id);
+  if (kind === 'railing') return railingEnds(m, id);
+  const b = findBeam(m, id);
+  const g = m.dormers[id] && dormerGeo(m, m.dormers[id]);
+  return b ? [b.start, b.end] : g ? dormerGripPoints(g) : [];
+}
+
+const square = (q: Vec2, half: number): ScreenRect => ({
+  x: q.x - half,
+  y: q.y - half,
+  w: 2 * half,
+  h: 2 * half,
+});
+
+/** Značka prvku (elektro, vpusť) na obrazovce. */
+function markBox(s: Session, m: Model, id: Id): ScreenRect[] {
+  const el = m.electroElements[id];
+  const disc = el && electroSymbolDisc(m, el, s.view.scale);
+  const ring = m.drains[id] ? drainOutline(m, m.drains[id], s.view.scale) : [];
+  const r = disc?.radius ?? 0;
+  const corners = disc ? [-r, r].map((d) => ({ x: disc.center.x + d, y: disc.center.y + d })) : ring;
+  return corners.length ? [boxOf(corners.map((p) => s.viewport.toScreen(p)))] : [];
+}
+
+/** Úchopy a značka prvku – číslo kóty je nezakryje. */
+const grips = (s: Session, m: Model, e: DimElement): ScreenRect[] => [
+  ...gripPoints(m, e).map((p) => square(s.viewport.toScreen(p), 6)),
+  ...markBox(s, m, e.id),
+];
+
+/** Kóty vybraného prvku; null = výběr není jeden prvek, který je má. */
 export function elementTempViews(s: Session, model: Model): TempDimView[] | null {
-  const elementId = s.selection.singleBeam ?? s.selection.singleStair;
-  const kind = elementId && dimElementKind(model, elementId);
-  if (!elementId || !kind) return null;
+  const ids = s.selection.ids();
+  const picked = ids.length === 1 ? ids[0] : undefined;
+  const e = picked ? shownElement(model, picked) : null;
+  if (!picked || !e) return null;
   // Schodiště jde vybrat i z podlaží nad ním – tam jeho stěny a sousedé nejsou.
-  if (dimElementStorey(model, elementId) !== s.storeyId || !isSelectable(s.model, s.view, elementId))
-    return [];
-  const gaps = elementGaps(model, elementId, s.model);
-  return gapViews(s, elementId, gaps, grips(s, model, elementId)).map((v) => ({
+  if (dimElementStorey(model, e.id) !== s.storeyId || !isSelectable(s.model, s.view, picked)) return [];
+  const gaps = elementGaps(model, e.id, s.model);
+  const taken = grips(s, model, e);
+  // Kóta od osy začíná uprostřed prvku: stisk tam bere prvek, ne čáru kóty.
+  const body = [...taken, ...gaps.map((g) => square(s.viewport.toScreen(g.from), 8))];
+  return gapViews(s, e.id, gaps, taken).map((v) => ({
     ...v,
-    zero: gapAllowsZero(kind),
-    edit: (value) => s.run('element.setDistance', { elementId, side: sideOf(v), value }),
+    body,
+    zero: gapAllowsZero(e.kind),
+    edit: (value) => s.run('element.setDistance', { elementId: e.id, side: sideOf(v), value }),
   }));
 }
+
+/** Části modelu, kde leží prvky s dočasnými kótami; vikýř před svým otvorem. */
+const PARTS = [
+  'dormers',
+  'stairs',
+  'drains',
+  'electroElements',
+  'railings',
+  'slabOpenings',
+  'elements',
+] as const;
 
 /** Kóty prvku, který nástroj teprve vkládá (`preview` = model po příkazu nástroje). */
 export function newElementTempViews(s: Session, preview: Model | null): TempDimView[] {
   if (!preview) return [];
-  const id =
-    Object.keys(preview.stairs).find((x) => !s.model.stairs[x]) ??
-    Object.keys(preview.elements).find((x) => !s.model.elements[x] && findBeam(preview, x));
-  return id ? gapViews(s, 'new', elementGaps(preview, id, s.model), []) : [];
+  for (const part of PARTS) {
+    if (preview[part] === s.model[part]) continue;
+    const old: Readonly<Record<Id, unknown>> = s.model[part];
+    const e = Object.keys(preview[part]).flatMap((x) => (old[x] ? [] : (shownElement(preview, x) ?? [])))[0];
+    if (e) return gapViews(s, 'new', elementGaps(preview, e.id, s.model), grips(s, preview, e));
+  }
+  return [];
 }

@@ -3,6 +3,7 @@
 // uzel a líc vybrané stěny se táhnou hned, kóty se táhnou a čísla se mění kliknutím.
 import { pickFace, selectableWallGeometry, type Id } from '@bim-light/core';
 import { rotateFurniture } from './item-ops.ts';
+import { drainUnder } from './drain-ops.ts';
 import { electroUnder, flipElectro } from './electro-ops.ts';
 import { openingUnder, wallsUnder } from './under.ts';
 import { afterPick, selectedIds, withGroupOrigin } from '../../../session/groups.ts';
@@ -101,7 +102,7 @@ export class SelectTool implements Tool {
     if (this.faceOfSelected(p, onFace)) return;
     if (hit) return this.onHit(hit, p);
     if (hold && (this.mode = holdSelected(this.s, p, (up) => this.clickAt(p, up)))) return;
-    if (this.pressElectro(p)) return;
+    if (this.pressMark(p, 'electro', electroUnder) || this.pressMark(p, 'drain', drainUnder)) return;
     const op = openingUnder(this.s, p);
     const roof = pressRoofLine(this.s, p);
     if (roof !== undefined) return void (this.mode = roof);
@@ -124,12 +125,16 @@ export class SelectTool implements Tool {
     this.mode = pressDraft(this.s, p, true) ?? new BoxMode(this.s, p.screen, boxOpOf(p.shift, p.ctrl));
   }
 
-  /** Značka elektra leží nad stěnou (malý cíl) – zkouší se před otvorem a stěnou (E2a). */
-  private pressElectro(p: PointerInfo): boolean {
-    const id = electroUnder(this.s, p);
+  /** Značka elektra leží nad stěnou, vpusť nad deskou (malý cíl) – zkouší se před otvorem a stěnou (E2a). */
+  private pressMark(
+    p: PointerInfo,
+    kind: 'electro' | 'drain',
+    under: (s: Session, p: PointerInfo) => Id | null,
+  ): boolean {
+    const id = under(this.s, p);
     if (!id) return false;
-    pickOutline(this.s, 'electro', id, p.shift);
-    if (!p.shift) this.mode = new PressOutlineMode(this.s, 'electro', id, p);
+    pickOutline(this.s, kind, id, p.shift);
+    if (!p.shift) this.mode = new PressOutlineMode(this.s, kind, id, p);
     return true;
   }
 

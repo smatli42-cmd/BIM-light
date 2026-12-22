@@ -29,6 +29,13 @@ export const MAX_FLAGS = 5;
 
 export const FLAGS: readonly FeatureFlag[] = [
   {
+    name: 'docasne-koty-prvky-2',
+    description:
+      'dočasné kóty vpusti, svítidla, zásuvky, střešního okna, vikýře a volného zábradlí; výběr vpusti klikem',
+    owner: 'dočasné kóty',
+    until: '2027-01-05',
+  },
+  {
     name: 'znacky-menu',
     description:
       'okno Knihovna › Značky 2D (Z2): menu značek s kategoriemi, náhledy a vložením klikem či tažením',

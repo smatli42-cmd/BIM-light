@@ -72,12 +72,13 @@ export function tempDimViews(s: Session, model: Model = s.model): TempDimView[] 
   if (cut.length) return cut;
   const op = s.selection.singleOpening;
   if (op && model.openings[op]) return openingTempViews(s, model, op);
+  // Před obrysem otvoru: střešní okno a otvor vikýře měří v rovině střechy.
+  const element = elementTempViews(s, model);
+  if (element) return element;
   const ol = s.selection.singleSlab ?? s.selection.singleSlabOpening;
   if (ol) return outlineViews(s, elementOutlineTempDimensions(model, ol));
   const furniture = furnitureTempViews(s, model);
   if (furniture) return furniture;
-  const element = elementTempViews(s, model);
-  if (element) return element;
   const id = s.selection.single;
   if (!id) return [];
   const geoms = allWallGeometry(model, s.storeyId);

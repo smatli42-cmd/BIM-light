@@ -235,7 +235,9 @@ export function hitAt(s: Session, p: Vec2, hidden: readonly Id[] = []): Hit | nu
   for (const g of slabGripViews(s)) if (near(p, g.at, 9)) return { kind: 'slab-vertex', grip: g };
   for (const t of temps) if (inRect(p, t.textRect)) return { kind: 'temp-text', temp: t };
   for (const d of perms) if (inRect(p, d.textRect)) return { kind: 'dim-text', dim: d };
-  for (const t of temps) if (segDist(p, t.a, t.b) <= 5) return { kind: 'temp-line', temp: t };
+  for (const t of temps)
+    if (segDist(p, t.a, t.b) <= 5 && !t.body?.some((r) => inRect(p, r)))
+      return { kind: 'temp-line', temp: t };
   for (const d of perms)
     if (d.segs.some(([a, b]) => segDist(p, a, b) <= 5)) return { kind: 'dim-line', dim: d };
   return null;

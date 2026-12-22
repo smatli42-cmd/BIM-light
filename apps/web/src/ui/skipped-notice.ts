@@ -2,7 +2,7 @@
 // z jádra (`Drawing.skipped`) – kresba je v mezipaměti, takže se tu nic nepočítá znovu.
 import { kindName, pickKeyOfKind, type Id, type PickKey, type SkippedItem } from '@bim-light/core';
 import { sectionDrawing, viewDrawing } from '../render/drawings.ts';
-import { NOT_PICKED } from '../session/selection.ts';
+import { isPicked } from '../session/selection.ts';
 import type { Session } from '../session/session.ts';
 
 export interface SkippedRow {
@@ -20,7 +20,7 @@ function row(item: SkippedItem): SkippedRow {
     what: item.id ? kindName(item.kind)[0] : `${kindName(item.kind)[0]} – celý druh`,
     id: item.id,
     reason: item.reason,
-    pickKey: key && !NOT_PICKED.includes(key) ? key : null,
+    pickKey: key && isPicked(key) ? key : null,
   };
 }
 

@@ -36,6 +36,17 @@ AI vkládá stejně: dotaz `electro.placeAt` vrátí místo jako klik myší, p�
   a velikost značky. **Delete** smaže, Ctrl+Z vrátí.
 - Přesun na jinou stěnu, úchopy značky a vazby vypínač → svítidlo přijdou v dalších krocích.
 
+## Přesná poloha: dočasné kóty
+
+Jeden vybraný prvek ukáže světle modré **dočasné kóty** od své **osy** (zatím `?flags=docasne-koty-prvky-2`). Klik na číslo, nová
+hodnota a **Enter** ho posune; Esc nic nezmění, Ctrl+Z vrátí.
+
+- **Zásuvka a vypínač na stěně** měří jen po stěně: k rohu, k ostění okna nebo dveří a k sousednímu prvku. Výška zůstane.
+- **Svítidlo na stropě** měří ve dvou směrech k lícům stěn a k dalšímu svítidlu v řadě.
+- Kóty jsou vidět i při tažení a při vkládání. Na obloukové stěně nejsou.
+
+Typicky: vypínač 150 mm od zárubně – klikni na něj, na číslo ke dveřím a napiš 150. Vyzkoušej ve scéně [Dočasné kóty dalších prvků](ukazka:docasne-koty-prvky-2).
+
 ## Přístroje v nábytku a legenda
 
 Blok zásuvek v desce stolu nebo zásuvka ve skříňce je **předmět**, ne elektro prvek – jde s nábytkem. Jeho typ

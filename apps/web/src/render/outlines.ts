@@ -9,6 +9,7 @@ import {
   itemOutline,
   worktopOutlines,
   cabinetFrame,
+  drainOutline,
   electroOutline,
   ELEMENT_KINDS,
   itemOf,
@@ -71,6 +72,8 @@ export const OUTLINES: { readonly [K in ElementKind]?: Outliner<K> } = {
   worktop: (m, w) => worktopOutlines(m, w).map((r) => [r, true]),
   // Elektro prvek = kruh kolem značky (velikost značky na papíře × měřítko; E2a).
   electro: (m, el, _w, scale) => closed([electroOutline(m, el, scale)]),
+  // Vpusť = kruh kolem značky.
+  drain: (m, d, _w, scale) => closed([drainOutline(m, d, scale)]),
   opening: (m, o) => [[openingOutline(m, o), true]],
   slabOpening: (_m, o) => [[o.outline, true]],
   room: (m, room) => {

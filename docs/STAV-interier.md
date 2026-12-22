@@ -339,3 +339,44 @@ Akceptační list:
    Nábytek se počítá, jen když je ve výšce stupňů (skříňka pod vyšším ramenem nevadí).
 6. **Nábytek k sloupku a schodišti neměří** – schválené chování nábytku se neměnilo.
 7. **Kolečko „trvalá kóta“ není**, stejně jako u nábytku.
+
+## Dočasné kóty dalších prvků (2026-12-22, náhled, přepínač `docasne-koty-prvky-2`)
+
+Druhá etapa zadání uživatele 2026-12-22 „jejich pridani i k ostatnim prvkum podle tveho navrhu“. Výchozí commit `02cf621eb`.
+Scéna `?flags=docasne-koty-prvky-2&ukazka=docasne-koty-prvky-2`, formát dat beze změny. Stejný výpočet, vzhled, přepis i
+příkaz jako první etapa (`temp-dims/`, `element-dims/`, `element.setDistance`).
+
+Akceptační list:
+
+1. Vpusť jde vybrat klikem na značku a táhnout; měří osově ve dvou směrech k atice, k hraně střechy nebo otvoru a k další
+   vpusti. Přepis ji posune jen v tom směru, spád se přepočte; mimo střechu ji program nepustí.
+2. Svítidlo na stropě měří osově ve dvou směrech k lícům stěn a k dalšímu svítidlu v řadě.
+3. Zásuvka na stěně měří jen po stěně, od osy k rohu, k ostění otvoru a k ose sousedního prvku na témže líci; přepis ji
+   posune po stěně, výška zůstane.
+4. Střešní okno měří v rovině střechy: do stran k okraji roviny a k sousednímu oknu nebo vikýři, po sklonu k okapu a ke
+   hřebeni. Přepis platí ve skutečné délce po sklonu; okno zůstane v rovině a výška spodní hrany se dopočte.
+5. Vikýř měří jen podél okapu a přepis ho posune celý s čelem, bočnicemi, střechou i otvorem. Obecná kóta otvor vikýře
+   neposune.
+6. Volné zábradlí měří kolmo od osy nejdelšího úseku ke stěně, hraně desky nebo otvoru; přepis posune celou trasu.
+   Zábradlí na schodišti a na hraně desky kótu nemá.
+7. Víc vybraných, zamčená nebo skrytá vrstva kótu nemají. Kóty jsou vidět při tažení i u náhledu nástrojů. 0 od osy
+   program nepřijme, okno a vikýř 0 přirazí. Bez přepínače se obrazovka nezmění.
+8. AI: `element.tempDimensions` a `element.setDistance` se stejným výsledkem jako klik na číslo.
+
+### Rozhodl Code (Dočasné kóty dalších prvků) – k potvrzení
+
+1. **Vpusť a elektro prvek se měří od osy** (tak se kótují ve výkresu střechy i elektra a tak je bere Revit). Na 0 je
+   program nedá.
+2. **Směry vpusti určuje nejdelší hrana střechy.** Stěny, které končí pod střechou, se neměří; atika ano.
+3. **Další svítidlo nebo vpusť se počítá do řady**, když leží nejvýš 100 mm vedle osy měření.
+4. **Prvek na obloukové stěně kótu nemá**, délka po oblouku by se na stavbě neměřila.
+5. **Střešní okno a vikýř mají skutečnou délku v rovině střechy**, od stavebního otvoru (vikýř od bočnic) k okraji střechy
+   včetně přesahu. V půdorysu je proto číslo po sklonu větší než nakreslená vzdálenost. Ke krokvím se neměří, na to
+   je „Do pole mezi krokve“.
+6. **Vikýř ukáže kótu, ať klikneš na kterýkoli jeho díl.** Odemčený ručně upravený díl se měří sám za sebe. Odstup čela od
+   okapu je v info boxu.
+7. **Zábradlí se řídí nejdelším úsekem**, protože program úsek vybrat neumí. Trasa, která má i úsek na schodišti nebo na
+   hraně desky, kótu nemá.
+8. **Vpusť jde nově vybrat klikem**, rámečkem i Tab; info box má typ, DN, „Vybrat desku“ a Smazat.
+9. **Stisk na značce prvku bere prvek, ne čáru kóty** (kóta od osy jde jejím středem). Platí i pro trám a sloupek.
+10. **Kolečko „trvalá kóta“ není**, stejně jako v první etapě.

@@ -36,6 +36,17 @@ s dvěma tečkami) s úhlopříčkami a popisem: značka, rozměr, SH.
 - Okno se mezi krokve nevejde → krov dostane **výměny** nad a pod oknem (jako u vikýře, viz
   [Krov](napoveda:krov)).
 
+## Přesná poloha: dočasné kóty
+
+Vybrané okno v půdorysu ukáže odstupy v **rovině střechy** (zatím `?flags=docasne-koty-prvky-2`): do stran ke štítu, nároží,
+sousednímu oknu nebo vikýři, po sklonu k okapu a ke hřebeni.
+
+- Čísla po sklonu jsou **skutečná délka na střeše**, ne zkrácený průmět – tak je naměří tesař. Měří se od stavebního
+  otvoru.
+- Klik na číslo, nová hodnota a **Enter** okno posune; výška spodní hrany se při posunu po sklonu dopočte.
+
+Typicky: dvě okna 600 mm od sebe – klikni na jedno, na číslo k druhému a napiš 600. Vyzkoušej ve scéně [Dočasné kóty dalších prvků](ukazka:docasne-koty-prvky-2).
+
 ## Řez, pohled a kontroly
 
 - **Řez** oknem ukáže rám, křídlo a sklo ve sklonu střechy a ostění; **pohled** (fasáda) značku otevírání

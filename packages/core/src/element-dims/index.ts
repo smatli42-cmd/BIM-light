@@ -1,36 +1,159 @@
-// Dočasné kóty trámu, sloupku a schodiště v půdorysu – jedna cesta pro obrazovku, příkaz i dotaz AI (základy 6, 15, 20).
+// Dočasné kóty prvků v půdorysu – jedna cesta pro obrazovku, příkaz i dotaz AI (základy 6, 15, 20). Druh prvku =
+// řádek tabulky: jak ho najít, změřit a posunout. Nábytek má vlastní cestu (furniture-dims).
 import { findBeam } from '../beam/queries.ts';
+import type { CommandContext } from '../commands/types.ts';
+import { dormerElements, dormerHoles, dormerOf } from '../dormer/generate.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { gapShift } from '../temp-dims/gaps.ts';
 import type { PieceGap } from '../temp-dims/types.ts';
+import { moveSelection } from '../transform/registry.ts';
+import type { SelectionKey } from '../transform/types.ts';
 import { beamGaps } from './beam.ts';
+import { drainGaps } from './drain.ts';
 import { beamMoveEffects } from './effects.ts';
+import { electroGaps } from './electro.ts';
+import { isFreeRailing, railingGaps } from './railing.ts';
+import { dormerGaps, roofWindowGaps, roofWindowShift } from './roof-plane.ts';
 import { stairGaps } from './stair.ts';
 
-export type DimElementKind = 'beam' | 'stair';
+export type DimElementKind = 'beam' | 'stair' | 'drain' | 'electro' | 'roofWindow' | 'dormer' | 'railing';
 
-/** Druh prvku, který má tyto kóty; null = jiný prvek. */
-export function dimElementKind(m: Model, id: Id): DimElementKind | null {
-  if (findBeam(m, id)) return 'beam';
-  return m.stairs?.[id] ? 'stair' : null;
+interface DimRule {
+  /** Id prvku, který se měří a posouvá (u dílu vikýře vikýř); null = není to tento druh. */
+  owner(m: Model, id: Id): Id | null;
+  storey(m: Model, id: Id): Id | null;
+  /** `around` = model okolí (při tažení se hýbe jen prvek, sousedé stojí). */
+  gaps(m: Model, id: Id, around: Model): PieceGap[];
+  /** Od osy by 0 dala osy na sebe nebo osu do líce; obrys jde s 0 přirazit. */
+  readonly zero: boolean;
+  /** Klíč výběru, kterým se prvek posouvá; vikýř má vlastní příkaz. */
+  readonly key: SelectionKey | null;
+  effects?(m: Model, id: Id): string[];
 }
 
-export const dimElementStorey = (m: Model, id: Id): Id | null =>
-  (findBeam(m, id) ?? m.stairs?.[id])?.storeyId ?? null;
+const some = <T>(x: T | undefined | null, f: (x: T) => PieceGap[]): PieceGap[] => (x ? f(x) : []);
+
+/** Vikýř podle svého id nebo podle dílu, který ještě řídí generátor (zamčený díl je samostatný prvek). */
+function dormerIdOf(m: Model, id: Id): Id | null {
+  if (m.dormers?.[id]) return id;
+  const part = m.elements[id] ?? m.slabOpenings[id];
+  return part?.generator && !part.generator.locked ? (dormerOf(m, id)?.id ?? null) : null;
+}
+
+function dormerEffects(m: Model, id: Id): string[] {
+  const locked = [...dormerElements(m, id), ...dormerHoles(m, id)].some((p) => p.generator?.locked);
+  return locked ? ['Ručně upravené (zamčené) díly vikýře zůstanou na místě'] : [];
+}
+
+const RULES: Readonly<Record<DimElementKind, DimRule>> = {
+  // Vikýř první: jeho stěna, střecha a otvor jsou zároveň obyčejné prvky.
+  dormer: {
+    owner: dormerIdOf,
+    storey: (m, id) => m.elements[m.dormers[id]?.roofId ?? '']?.storeyId ?? null,
+    gaps: (m, id, around) => some(m.dormers[id], (d) => dormerGaps(m, d, around)),
+    zero: true,
+    key: null,
+    effects: dormerEffects,
+  },
+  beam: {
+    owner: (m, id) => findBeam(m, id)?.id ?? null,
+    storey: (m, id) => findBeam(m, id)?.storeyId ?? null,
+    gaps: (m, id, around) => some(findBeam(m, id), (b) => beamGaps(m, b, around)),
+    zero: false,
+    key: 'beamIds',
+    effects: (m, id) => {
+      const b = findBeam(m, id);
+      return b ? beamMoveEffects(m, b) : [];
+    },
+  },
+  stair: {
+    owner: (m, id) => m.stairs?.[id]?.id ?? null,
+    storey: (m, id) => m.stairs[id]?.storeyId ?? null,
+    gaps: (m, id, around) => some(m.stairs[id], (s) => stairGaps(m, s, around)),
+    zero: true,
+    key: 'stairIds',
+  },
+  drain: {
+    owner: (m, id) => m.drains?.[id]?.id ?? null,
+    storey: (m, id) => m.drains[id]?.storeyId ?? null,
+    gaps: (m, id, around) => some(m.drains[id], (d) => drainGaps(m, d, around)),
+    zero: false,
+    key: 'drainIds',
+  },
+  electro: {
+    owner: (m, id) => m.electroElements?.[id]?.id ?? null,
+    storey: (m, id) => m.electroElements[id]?.storeyId ?? null,
+    gaps: (m, id, around) => some(m.electroElements[id], (el) => electroGaps(m, el, around)),
+    zero: false,
+    key: 'electroIds',
+  },
+  roofWindow: {
+    owner: (m, id) => (m.slabOpenings[id]?.roofPlace ? id : null),
+    storey: (m, id) => m.slabOpenings[id]?.storeyId ?? null,
+    gaps: (m, id, around) => some(m.slabOpenings[id], (o) => roofWindowGaps(m, o, around)),
+    zero: true,
+    key: 'slabOpeningIds',
+  },
+  railing: {
+    owner: (m, id) => {
+      const r = m.railings?.[id];
+      return r && isFreeRailing(r) ? id : null;
+    },
+    storey: (m, id) => m.railings[id]?.storeyId ?? null,
+    gaps: (m, id, around) => some(m.railings[id], (r) => railingGaps(m, r, around)),
+    zero: false,
+    key: 'railingIds',
+  },
+};
+
+export interface DimElement {
+  readonly kind: DimElementKind;
+  /** Prvek, který se posouvá (u dílu vikýře vikýř). */
+  readonly id: Id;
+}
+
+/** Prvek, který má tyto kóty; null = jiný prvek. */
+export function dimElement(m: Model, id: Id): DimElement | null {
+  for (const kind of Object.keys(RULES) as DimElementKind[]) {
+    const owner = RULES[kind].owner(m, id);
+    if (owner) return { kind, id: owner };
+  }
+  return null;
+}
+
+export function dimElementStorey(m: Model, id: Id): Id | null {
+  const e = dimElement(m, id);
+  return e && RULES[e.kind].storey(m, e.id);
+}
 
 /** Odstupy prvku na strany; `around` = model okolí (při tažení se hýbe jen prvek, sousedé stojí). */
 export function elementGaps(m: Model, id: Id, around: Model = m): PieceGap[] {
-  const b = findBeam(m, id);
-  if (b) return beamGaps(m, b, around);
-  const s = m.stairs?.[id];
-  return s ? stairGaps(m, s, around) : [];
+  const e = dimElement(m, id);
+  return e ? RULES[e.kind].gaps(m, e.id, around) : [];
 }
 
 /** Co se posunem prvku změní kromě polohy (věty pro hlášku a pro AI). */
 export function elementMoveEffects(m: Model, id: Id): string[] {
-  const b = findBeam(m, id);
-  return b ? beamMoveEffects(m, b) : [];
+  const e = dimElement(m, id);
+  return (e && RULES[e.kind].effects?.(m, e.id)) || [];
 }
 
-/** Osový odstup trámu 0 by dal osy na sebe; schodiště jde s 0 přirazit ke stěně. */
-export const gapAllowsZero = (kind: DimElementKind) => kind === 'stair';
+export const gapAllowsZero = (kind: DimElementKind) => RULES[kind].zero;
+
+/** Posune prvek tak, aby odstup `g` měl hodnotu `value` – stejně jako tažení; vikýř posouvá `dormer` (along). */
+export function moveToGap(
+  m: Model,
+  e: DimElement,
+  g: PieceGap,
+  value: number,
+  ctx: CommandContext,
+  dormer: (id: Id, along: number) => Model,
+): Model {
+  const { key } = RULES[e.kind];
+  const d = m.dormers[e.id];
+  if (!key) return d ? dormer(e.id, d.along + (g.side === 'right' ? 1 : -1) * (g.value - value)) : m;
+  const o = m.slabOpenings[e.id];
+  const v = e.kind === 'roofWindow' && o ? roofWindowShift(m, o, g, value) : gapShift(g, value);
+  return moveSelection(m, { [key]: [e.id] }, { ...v, z: 0 }, ctx);
+}

@@ -35,6 +35,7 @@ import { SelectedSlabOpenings } from './SlabOpeningInfo.tsx';
 import { SelectedWallsInfo } from './WallInfo.tsx';
 import { BrokenWalls } from './BrokenWalls.tsx';
 import { SelectedElectroInfo } from '../electro/ElectroInfo.tsx';
+import { SelectedDrainsInfo } from './DrainInfo.tsx';
 
 type Panel = (p: { s: Session }) => JSX.Element | null;
 
@@ -195,6 +196,7 @@ export const INFO_ROWS: Readonly<Record<PickKey, InfoRow>> = {
   slabIds: { Panel: SlabsPanel, title: ['Deska', 'Desky'] },
   dimensionIds: { Panel: DimsPanel, title: ['Kóta', 'Kóty'] },
   electroIds: { Panel: ElectroPanel, title: ['Elektro prvek', 'Elektro prvky'] },
+  drainIds: { Panel: SelectedDrainsInfo, title: ['Vpusť', 'Vpusti'] },
   symbolIds: { Panel: SymbolsPanel, title: ['Značka', 'Značky'] },
 };
 

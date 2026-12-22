@@ -23,7 +23,9 @@ export function kindsScene() {
     storeyId,
     typeId: slabType,
     rect: { a: vec(0, 0), b: vec(9000, 6000) },
+    slabFunction: 'roof',
   });
+  f.run('drain.place', { slabId: slab, points: [vec(8500, 500)] });
   const hole = [vec(7000, 4000), vec(8000, 4000), vec(8000, 5000), vec(7000, 5000)];
   f.run('slabOpening.create', { storeyId, outline: hole, slabIds: [slab] });
   f.run('room.create', { storeyId, point: vec(4500, 3000) });
