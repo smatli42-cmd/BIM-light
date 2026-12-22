@@ -11,6 +11,14 @@ klávesnice, hledání příkazů i AI.
 Začni stránkou [Prostředí aplikace](napoveda:prostredi), nebo si otevři [ukázkový dům](ukazka:dum)
 a zkoušej. Hledat můžeš v poli nahoře.
 
+Hotový zařízený projekt je [rodinný dům s podkrovím](ukazka:dum-podkrovi). Co v něm hledat:
+
+- **Půdorysy a řezy** – v Obsahu sady Studie, Projekt a Elektro, řez A–A příčně a B–B schodištěm, čtyři pohledy.
+- **Podkroví** – hambalkový krov, střešní okna mezi krokvemi, světlá výška pod šikminou, skříň pod šikminou v šatně.
+- **Kuchyň** – linka do L, dřez a varná deska osazené do pracovní desky, vestavěná trouba a myčka.
+- **Výkresy a výkazy** – list půdorysů s řezy, list pohledů, tabulka místností a výpis nábytku.
+- **3D** – uložené pohledy „Podkroví bez střechy“, „Zařízené 1.NP“ a „Řez domem s krovem“.
+
 <!-- generuje: obsah -->
 
 ## Připravuje se
