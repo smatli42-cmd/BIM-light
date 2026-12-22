@@ -54,16 +54,60 @@ function rimEdges(prisms: readonly Prism[], z: (p: Prism, q: Vec2) => number): n
     );
 }
 
+type Point = readonly [number, number, number];
+
+/** Bod půdorysu leží v obrysu nebo do 1 mm od něj. */
+function covers(ring: readonly Vec2[], x: number, y: number): boolean {
+  let odd = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [a, b] = [ring[i] as Vec2, ring[j] as Vec2];
+    const [dx, dy] = [b.x - a.x, b.y - a.y];
+    const l2 = dx * dx + dy * dy;
+    const t = l2 ? Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / l2)) : 0;
+    if (Math.hypot(a.x + dx * t - x, a.y + dy * t - y) < 1) return true;
+    if (a.y > y !== b.y > y && x < (dx * (y - a.y)) / dy + a.x) odd = !odd;
+  }
+  return odd;
+}
+
 /**
- * Pásy vrstvy připojené stěny oříznuté střechou: `slabs` (rovné), `mesh` a `edges` (šikmé). Stěna bez
- * vazby → null. `flatTop` = vršek vrstvy mimo střechu.
+ * Hrany rovných pásů na styku se šikmou částí téže stěny jsou jen dělení tělesa na díly – ve štítu z nich
+ * byly schody (fronta-nalezu-2 DP-15). Skutečný zlom koruny kreslí `topEdges`.
+ */
+function seamMask(prisms: readonly Prism[]): (q: Point) => boolean {
+  const boxes = prisms.map((p) => {
+    const [xs, ys] = [p.polygon.map((q) => q.x), p.polygon.map((q) => q.y)];
+    return {
+      p,
+      x0: Math.min(...xs) - 1,
+      x1: Math.max(...xs) + 1,
+      y0: Math.min(...ys) - 1,
+      y1: Math.max(...ys) + 1,
+    };
+  });
+  return ([x, y, z]) =>
+    boxes.some(
+      ({ p, x0, x1, y0, y1 }) =>
+        x > x0 &&
+        x < x1 &&
+        y > y0 &&
+        y < y1 &&
+        z >= baseAt(p, { x, y }) - 1 &&
+        z <= zAt(p.top, { x, y }) + 1 &&
+        covers(p.polygon, x, y),
+    );
+}
+
+/**
+ * Pásy vrstvy připojené stěny oříznuté střechou: `slabs` (rovné), `mesh` a `edges` (šikmé), `edgeMask` = místa
+ * dělení bez hran. Stěna bez vazby → null. `flatTop` = vršek vrstvy mimo střechu.
  */
 export function roofClippedLayer(
   model: Model,
   wall: Wall,
   slabs: readonly Slab[],
   flatTop: number,
-): { slabs: Slab[]; mesh: number[]; edges: number[] } | null {
+): { slabs: Slab[]; mesh: number[]; edges: number[]; edgeMask: (q: Point) => boolean } | null {
   if (!wall.roofAttach && !wall.roofBase) return null;
   const out: Slab[] = [];
   const mesh: number[] = [];
@@ -85,5 +129,5 @@ export function roofClippedLayer(
       sloped.push(p);
     }
   }
-  return { slabs: out, mesh, edges: topEdges(sloped) };
+  return { slabs: out, mesh, edges: topEdges(sloped), edgeMask: seamMask(sloped) };
 }

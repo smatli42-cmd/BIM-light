@@ -131,7 +131,7 @@ function bandSolids(model: Model, wall: Wall, b: Band, cutters: readonly Cutter[
     };
     // Obecné těleso (šikmý vršek) je zvlášť – ořez a překryvy berou buď pásy, nebo trojúhelníky.
     const sloped = roofed?.mesh.length
-      ? [{ ...base, slabs: [], mesh: roofed.mesh, edges: roofed.edges }]
+      ? [{ ...base, slabs: [], mesh: roofed.mesh, edges: roofed.edges, edgeMask: roofed.edgeMask }]
       : [];
     return [...(slabs.length ? [{ ...base, slabs }] : []), ...sloped];
   });
