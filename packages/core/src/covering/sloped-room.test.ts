@@ -75,6 +75,19 @@ describe('fronta-nalezu-2 / DP-2: povrchy pod šikminou', () => {
     expect(gable.reduce((s, x) => s + x.area, 0) / 1e6).toBeCloseTo(want / 1e6, 1);
   });
 
+  it('uživatel 2026-12-22 (DP-16): malba okapové zdi sahá k šikmině i s pozednicí u vnějšího líce', () => {
+    const a = attic();
+    const all = () => a.walls.map((id) => a.list().filter((s) => s.place === 'wall' && s.wallId === id).reduce((x, s) => x + s.area, 0)); // prettier-ignore
+    const before = all();
+    for (const y of [-230, 6230])
+      a.f.run('beam.create', {
+        ...{ storeyId: a.f.storeyId, role: 'wallplate', vAlign: 'top' },
+        ...{ start: { x: 0, y, z: 1000 }, end: { x: 5000, y, z: 1000 } },
+      });
+    expect(Math.min(...before)).toBeGreaterThan(0);
+    all().forEach((area, i) => expect(area, `stěna ${i}`).toBeCloseTo(before[i] ?? 0, 0));
+  });
+
   it('podhled: rovná část + dvě šikminy ve skutečné ploše, půdorys dá dohromady celou místnost', () => {
     const a = attic();
     const flat = a.list().filter((s) => s.place === 'ceiling');

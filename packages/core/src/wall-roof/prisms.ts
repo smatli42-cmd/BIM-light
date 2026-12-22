@@ -2,7 +2,14 @@
 // líce střechy na hranoly se svislými boky, rovným spodkem a šikmým vrškem (rovina střechy + odsazení).
 // Mimo půdorys střechy má hranol rovný vršek podle výšky stěny. Ze stejných hranolů čte půdorys, řez,
 // pohled, 3D, výkazy i IFC – jedna geometrie pro všechny výstupy.
-import { clipRect, difference, planePolygon, union, type PlanePolygon } from '../covering/polygon.ts';
+import {
+  clipRect,
+  difference,
+  planePolygon,
+  polygonsArea,
+  union,
+  type PlanePolygon,
+} from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { signedArea } from '../slab/geometry.ts';
 import type { TopStop } from './beam-stops.ts';
@@ -47,8 +54,31 @@ export function aboveLevel(polys: readonly PlanePolygon[], p: ZPlane, level: num
   return clipRect(polys, h);
 }
 
+/**
+ * Díra v půdorysu (trám uprostřed tloušťky stěny) se otevře: plocha se rozdělí přímkou středem díry po její
+ * delší straně, protože hranol díru neumí.
+ */
+function openHoles(p: PlanePolygon): PlanePolygon[] {
+  const hole = p.holes[0];
+  if (!hole) return [p];
+  let [len, dir] = [0, { x: 1, y: 0 }];
+  hole.forEach((a, i) => {
+    const b = hole[(i + 1) % hole.length] as Vec2;
+    const l = Math.hypot(b.x - a.x, b.y - a.y);
+    if (l > len) [len, dir] = [l, { x: (b.x - a.x) / l, y: (b.y - a.y) / l }];
+  });
+  const n = hole.length;
+  const mid = { x: hole.reduce((s, q) => s + q.x / n, 0), y: hole.reduce((s, q) => s + q.y / n, 0) };
+  const side: ZPlane = { a: -dir.y, b: dir.x, c: dir.y * mid.x - dir.x * mid.y };
+  const back: ZPlane = { a: -side.a, b: -side.b, c: -side.c };
+  return [side, back].flatMap((h) => aboveLevel([p], h, 0)).flatMap(openHoles);
+}
+
 const outer = (polys: readonly PlanePolygon[]) =>
-  polys.map((p) => p.outer).filter((o) => o.length >= 3 && Math.abs(signedArea(o)) > EPS);
+  polys
+    .flatMap(openHoles)
+    .map((p) => p.outer)
+    .filter((o) => o.length >= 3 && Math.abs(signedArea(o)) > EPS);
 
 /** Rozdíl rovin a − b (vršek nad spodkem = kladný). */
 const minus = (a: ZPlane, b: ZPlane): ZPlane => ({ a: a.a - b.a, b: a.b - b.b, c: a.c - b.c });
@@ -76,6 +106,25 @@ export function onBase(prisms: readonly Prism[], baseFaces: readonly RoofFace[],
   return out;
 }
 
+/** Proužky půdorysu užší než tohle (mm) jsou jen nepřesnost výpočtu (líc trámu v líci stěny nebo vrstvy). */
+const SLIVER = 0.5;
+
+const perimeter = (r: readonly Vec2[]): number =>
+  r.reduce((s, p, i) => {
+    const q = r[(i + 1) % r.length] as Vec2;
+    return s + Math.hypot(q.x - p.x, q.y - p.y);
+  }, 0);
+
+const isSliver = (p: PlanePolygon): boolean => (2 * polygonsArea([p])) / perimeter(p.outer) <= SLIVER;
+
+/** Kousky ploch po ořezu trámem bez proužků u jeho líce; vrstva sama tak tenká (fólie) zůstane. */
+const pieces = (base: readonly PlanePolygon[], cut: (p: PlanePolygon) => PlanePolygon[]): PlanePolygon[] =>
+  base.flatMap((p) => (isSliver(p) ? cut(p) : cut(p).filter((x) => !isSliver(x))));
+const withoutStop = (base: readonly PlanePolygon[], stop: readonly Vec2[]): PlanePolygon[] =>
+  pieces(base, (p) => difference([p], [stop]));
+const underStop = (base: readonly PlanePolygon[], stop: readonly Vec2[]): PlanePolygon[] =>
+  pieces(base, (p) => clipRect([p], stop));
+
 /**
  * Hranoly z půdorysu `polygons` (spodek `bottom`): pod trámem, který na stěně leží (`stops`), vršek =
  * spodní líc trámu; pod plochami střechy vršek = rovina + `offset`, mimo střechu vršek `flatTop`. Části,
@@ -95,10 +144,11 @@ export function roofPrisms(
   let base = union(planePolygon(first), loops.slice(1));
   const out: Prism[] = [];
   for (const st of stops) {
-    if (st.z <= bottom + EPS) continue;
+    // Pás, který začíná až nad spodkem trámu (3D), v místě trámu chybí celý.
     const top = flatPlane(st.z);
-    for (const polygon of outer(clipRect(base, st.polygon))) out.push({ polygon, bottom, top });
-    base = difference(base, [st.polygon]);
+    if (st.z > bottom + EPS)
+      for (const polygon of outer(underStop(base, st.polygon))) out.push({ polygon, bottom, top });
+    base = withoutStop(base, st.polygon);
   }
   for (const f of faces) {
     const top = { a: f.a, b: f.b, c: f.c + offset };

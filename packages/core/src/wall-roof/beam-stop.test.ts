@@ -1,14 +1,19 @@
 // Hlášení uživatele 2026-11-28: „testovací objekty s krovy mají připojenou stěnu ke střeše, a tím pádem je
 // pozednice ve stěně“. Stěna připojená ke střeše se zastaví i o vodorovné trámy krovu, které na ní leží
 // (pozednice, vaznice na zdi) – Archicad „oříznout k prvku“, tesařská praxe: pozednice leží na koruně zdi.
+// Rozhodnutí uživatele 2026-12-22 („Ano, dotáhnout“, DP-16): rovná je jen část přímo pod pozednicí, vrstvy zdi
+// vedle ní pokračují k šikmině.
 import { describe, expect, it } from 'vitest';
 import { beamSolid } from '../beam/geometry.ts';
 import type { Beam } from '../beam/types.ts';
 import { wallRoofTop } from '../queries/wall-roof.ts';
-import { fixture, room } from '../testing/fixture.ts';
+import { fixture, room, type Fixture } from '../testing/fixture.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { findRoof } from '../roof/queries.ts';
 import { roofLayerUnderside, zAt } from './underside.ts';
+import { pointInPolygon } from '../selection/pick.ts';
+import { wallQuantities } from '../schedule/quantities.ts';
+import { crownAtGable, wallFootprint, wallLayerPrisms } from './attach.ts';
 
 /** Dům 10 × 6 m (Zdivo 300 ven), nadezdívka 1000, sedlová 40°, okapové zdi nahoře a dole připojené. */
 function house() {
@@ -32,13 +37,13 @@ function house() {
 }
 
 /** Pozednice po okapové zdi nahoře (y = 6000…6300), horní líc 1000, osa ve středu zdi. */
-function wallplate(f: ReturnType<typeof house>['f'], y = 6150, z = 1000) {
+function wallplate(f: Fixture, y = 6150, z = 1000, [x0, x1] = [-300, 10300]) {
   const [id] = f.run('beam.create', {
     storeyId: f.storeyId,
     role: 'wallplate',
     vAlign: 'top',
-    start: { x: -300, y, z },
-    end: { x: 10300, y, z },
+    start: { x: x0 as number, y, z },
+    end: { x: x1 as number, y, z },
   });
   const beam = f.model.elements[id as string] as Beam;
   const zs = beamSolid(f.model, beam)
@@ -47,14 +52,119 @@ function wallplate(f: ReturnType<typeof house>['f'], y = 6150, z = 1000) {
   return { id: id as string, bottom: Math.min(...zs) };
 }
 
+/** Hranoly celé stěny od výšky `from` (výchozí spodek stěny). */
+function prismsOf(f: Fixture, id: string, from?: number) {
+  const w = f.wall(id);
+  const h = wallHeight(f.model, w);
+  return wallLayerPrisms(f.model, w, [wallFootprint(f.model, w)], from ?? h.bottom, h.flatTop) ?? [];
+}
+
+/** Vršek stěny v bodě (x, y) půdorysu; −∞ = stěna tam není. */
+function topsAcross(f: Fixture, id: string, from?: number) {
+  const prisms = prismsOf(f, id, from);
+  return (y: number, x = 5000) =>
+    Math.max(...prisms.filter((p) => pointInPolygon({ x, y }, p.polygon)).map((p) => zAt(p.top, { x, y })));
+}
+
 describe('hlášení uživatele 2026-11-28 / pozednice: stěna připojená ke střeše končí pod trámem, který na ní leží', () => {
-  it('okapová zeď (nadezdívka) končí pod pozednicí v celé tloušťce – koruna zdi je pod pozednicí rovná', () => {
+  it('uživatel 2026-12-22 „Ano, dotáhnout“ (DP-16): rovná je jen koruna přímo pod pozednicí, vedle ní jde zeď k šikmině', () => {
     const { f, top } = house();
+    const free = topsAcross(f, top);
     const plate = wallplate(f);
-    expect(plate.bottom).toBeLessThan(1000);
+    const cut = topsAcross(f, top);
+    // Pozednice 140 uprostřed zdi 300 (y = 6080…6220): pod ní rovně, z obou stran jako bez pozednice.
+    for (const y of [6085, 6150, 6215]) expect(cut(y)).toBeCloseTo(plate.bottom, 3);
+    for (const y of [6005, 6075, 6225, 6295]) {
+      expect(cut(y), `y = ${y}`).toBeCloseTo(free(y), 3);
+      expect(cut(y)).toBeGreaterThan(plate.bottom + 50);
+    }
     const h = wallHeight(f.model, f.wall(top));
     expect(h.roofTop?.min).toBeCloseTo(plate.bottom, 3);
-    expect(h.roofTop?.max).toBeCloseTo(plate.bottom, 3);
+  });
+
+  it('pozednice u líce zdi: rovná koruna u líce, zbytek tloušťky k šikmině; žádný tenký proužek u líce', () => {
+    const { f, top } = house();
+    const free = topsAcross(f, top);
+    const plate = wallplate(f, 6230);
+    const cut = topsAcross(f, top);
+    expect(cut(6295)).toBeCloseTo(plate.bottom, 3);
+    expect(cut(6165)).toBeCloseTo(plate.bottom, 3);
+    expect(cut(6100)).toBeCloseTo(free(6100), 3);
+    expect(prismsOf(f, top)).toHaveLength(2);
+  });
+
+  it('pozednice přes celou tloušťku zdi: koruna rovná v celé tloušťce jako dřív', () => {
+    const { f, top } = house();
+    const ys = [6070, 6150, 6230];
+    const bottoms = ys.map((y) => wallplate(f, y).bottom);
+    const h = wallHeight(f.model, f.wall(top));
+    expect(h.roofTop?.min).toBeCloseTo(Math.min(...bottoms), 3);
+    expect(h.roofTop?.max).toBeCloseTo(Math.min(...bottoms), 3);
+  });
+
+  it('pozednice kratší než zeď uprostřed tloušťky: zeď trámem neprochází ani v pásu nad jeho spodkem', () => {
+    const { f, top } = house();
+    const free = topsAcross(f, top);
+    const plate = wallplate(f, 6150, 1000, [2000, 8000]);
+    const cut = topsAcross(f, top);
+    expect(cut(6150)).toBeCloseTo(plate.bottom, 3);
+    expect(cut(6150, 1000)).toBeCloseTo(free(6150, 1000), 3);
+    expect(cut(6020)).toBeCloseTo(free(6020), 3);
+    // Pás tělesa (3D), který začíná nad spodkem pozednice, v místě trámu chybí.
+    expect(topsAcross(f, top, plate.bottom + 20)(6150)).toBe(-Infinity);
+    expect(topsAcross(f, top, plate.bottom + 20)(6020)).toBeCloseTo(free(6020), 3);
+  });
+
+  it('tenká vrstva (fólie 0,2 mm) vedle pozednice nezmizí', () => {
+    const { f, top } = house();
+    wallplate(f);
+    const w = f.wall(top);
+    const film = [{ x: 0, y: 6000 }, { x: 10000, y: 6000 }, { x: 10000, y: 6000.2 }, { x: 0, y: 6000.2 }]; // prettier-ignore
+    const prisms = wallLayerPrisms(f.model, w, [film], 0, 1000) ?? [];
+    expect(prisms).toHaveLength(1);
+  });
+
+  it.each([0, 17, 33.3])(
+    'natočený dům (%s°): pozednice o štít drží korunu pod trámem po celé délce',
+    (deg) => {
+      const [cos, sin] = [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
+      const at = (x: number, y: number) => ({ x: x * cos - y * sin, y: x * sin + y * cos });
+      const f = fixture();
+      const t = f.type('Zdivo 300');
+      const height = (value: number) => ({ baseStoreyId: f.storeyId, baseOffset: 0, top: { kind: 'height', value } }); // prettier-ignore
+      const eave = f.line(at(5000, 0), at(0, 0), { typeId: t, height: height(1000) });
+      const gable = f.line(at(0, 0), at(0, 5000), {
+        ...{ typeId: t, height: height(6000) },
+        connections: [{ end: 'start', wallId: eave, at: 'ATEND' }],
+      });
+      const [roofId = ''] = f.run('roof.create', {
+        ...{ storeyId: f.storeyId, typeId: 'roof-type-tiles-240', refOffset: 1200 },
+        outline: [at(-600, -600), at(5600, -600), at(5600, 5600), at(-600, 5600)],
+        edges: [{ kind: 'slope', slope: 40, overhang: 0 }, { kind: 'gable', slope: 40, overhang: 0 }, { kind: 'slope', slope: 40, overhang: 0 }, { kind: 'gable', slope: 40, overhang: 0 }], // prettier-ignore
+      });
+      f.run('wall.attachRoof', { wallIds: [eave], roofId });
+      f.run('beam.onWall', { wallIds: [eave], align: 'center' });
+      const beam = Object.values(f.model.elements).find((e) => e.category === 'beam') as Beam;
+      const pts = beamSolid(f.model, beam).faces.flat();
+      const bottom = Math.min(...pts.map((p) => p.z));
+      expect(crownAtGable(f.model, f.wall(eave), gable)).toBeCloseTo(bottom, 1);
+      const prisms = prismsOf(f, eave);
+      const topOf = (q: { x: number; y: number }) =>
+        Math.max(...prisms.filter((p) => pointInPolygon(q, p.polygon)).map((p) => zAt(p.top, q)));
+      // Pod trámem rovně po celé délce, vedle trámu výš.
+      for (const x of [5, 500, 2500]) expect(topOf(at(x, -150)), `x = ${x}`).toBeCloseTo(bottom, 1);
+      expect(topOf(at(2500, -20))).toBeGreaterThan(bottom + 50);
+    },
+  );
+
+  it('objem ve výkazu = zeď bez pozednice minus prostor nad spodkem trámu', () => {
+    const { f, top } = house();
+    const volume = () => wallQuantities(f.model, f.wall(top), 0).volume;
+    const before = volume();
+    const free = topsAcross(f, top);
+    const plate = wallplate(f, 6150, 1000, [2000, 8000]);
+    const gone = (6000 * 140 * (free(6150) - plate.bottom)) / 1e9;
+    expect(before - volume()).toBeCloseTo(gone, 4);
   });
 
   it('kratší pozednice: mimo její délku zeď dál sahá ke spodnímu líci střechy', () => {

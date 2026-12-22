@@ -33,9 +33,7 @@ function attachedPrisms(
 ): Prism[] {
   const faces = wallRoofFaces(model, wall) ?? [];
   const offset = wall.roofAttach?.offset ?? 0;
-  // Stěny vikýře nekončí pod trámy hlavního krovu (pozednice pod čelem v líci fasády se přeruší výměnou).
-  const dormer = !!wall.generator && !!model.dormers?.[wall.generator.generatorId];
-  const stops = wall.roofAttach && !dormer ? wallStops(model, wall, faces, offset) : [];
+  const stops = wallStops(model, wall, faces, offset);
   const prisms = roofPrisms(faces, polygons, bottom, flatTop, offset, stops);
   if (!wall.roofBase) return prisms;
   return onBase(prisms, roofTopsideOf(model, wall.roofBase.roofId), wall.roofBase.offset);
@@ -76,6 +74,9 @@ const stopCache = new WeakMap<Model, Map<string, TopStop[]>>();
 
 /** Trámy, které leží na připojené stěně (pozednice) – vršek stěny pod nimi končí (beam-stops.ts). */
 function wallStops(model: Model, wall: Wall, faces: readonly RoofFace[], offset: number): TopStop[] {
+  // Stěny vikýře nekončí pod trámy hlavního krovu (pozednice pod čelem v líci fasády se přeruší výměnou).
+  const dormer = !!wall.generator && !!model.dormers?.[wall.generator.generatorId];
+  if (!wall.roofAttach || dormer) return [];
   let byWall = stopCache.get(model);
   if (!byWall) stopCache.set(model, (byWall = new Map()));
   // Zarážky se hledají pro celou stěnu (spodek a vršek bez prodloužení vrstev a bez pásů 3D), ať mají
@@ -96,6 +97,17 @@ function wallStops(model: Model, wall: Wall, faces: readonly RoofFace[], offset:
     byWall.set(wall.id, stops);
   }
   return stops;
+}
+
+/**
+ * Koruna stěny v rohu se stěnou `gableId` (mm nad ±0), když tam o ni končí pozednice; jinak null = vršek
+ * stěny. Nad ní v rohu pokračuje štít, i když stěna vedle pozednice sahá výš (napojení po výškách).
+ */
+export function crownAtGable(model: Model, wall: Wall, gableId: Id): number | null {
+  if (!wall.roofAttach) return null;
+  const stops = wallStops(model, wall, wallRoofFaces(model, wall) ?? [], wall.roofAttach.offset);
+  const zs = stops.filter((s) => s.gables.includes(gableId)).map((s) => s.z);
+  return zs.length ? Math.min(...zs) : null;
 }
 
 const SAMPLES = [0.5, 0.25, 0.75, 0.05, 0.95];

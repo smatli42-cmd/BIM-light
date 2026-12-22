@@ -8,6 +8,7 @@ import { crossings, endNode, throughNodes } from '../junction/nodes.ts';
 import type { Model } from '../model/types.ts';
 import { MAX_BUILDUP, standsOnWall } from '../wall-height/base-slab.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
+import { crownAtGable } from '../wall-roof/attach.ts';
 import { wallGeometry, type WallGeometry } from './geometry.ts';
 import type { Wall } from './types.ts';
 
@@ -52,7 +53,7 @@ export function wallGeometryBands(model: Model, wall: Wall): WallBandGeometry[] 
     // podlaží, takže napojení platí i tam (jinak by příčka prošla do fasády – fronta-nalezu-2 DP-6).
     const gap = h.bottom - own.bottom;
     const carried = gap > EPS && gap <= MAX_BUILDUP && standsOnWall(model, other);
-    return { id, bottom: carried ? own.bottom : h.bottom, top: h.top };
+    return { id, bottom: carried ? own.bottom : h.bottom, top: crownAtGable(model, other, wall.id) ?? h.top };
   });
   const zs = [
     ...new Set(

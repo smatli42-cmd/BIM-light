@@ -10,6 +10,7 @@ interface TopRow {
   flatTop: number;
   minTop: number;
   maxTop: number;
+  profile: { x: number; z: number }[];
 }
 
 describe('AI scénář: pozednice na koruně zdi a odpojení vršku od střechy', () => {
@@ -42,8 +43,10 @@ describe('AI scénář: pozednice na koruně zdi a odpojení vršku od střechy'
     });
     const eaves = tops().filter((t) => t.maxTop < 2000);
     const cut = must(eaves.find((t) => t.wallId === eave.wallId));
-    expect(cut.maxTop).toBeLessThan(1000);
-    expect(cut.minTop).toBe(cut.maxTop);
+    // Uživatel 2026-12-22 („Ano, dotáhnout“): rovná je jen koruna pod pozednicí (osa zdi), vedle ní k šikmině.
+    expect(cut.minTop).toBeLessThan(1000);
+    expect(cut.maxTop).toBe(eave.maxTop);
+    expect(new Set(cut.profile.map((p) => p.z))).toEqual(new Set([cut.minTop]));
     c.ai.call('wall.setHeight', {
       wallIds: [eave.wallId],
       height: { baseOffset: 0, top: { kind: 'height', value: 800 } },

@@ -7,6 +7,7 @@ import { sequentialIds } from '../ids/index.ts';
 import { endJoinInfo } from '../junction/join-style.ts';
 import { allWalls } from '../wall/queries.ts';
 import { wallGeometryBands } from '../wall/geometry-bands.ts';
+import { crownAtGable } from '../wall-roof/attach.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { buildSample, findSample } from './index.ts';
 
@@ -30,11 +31,16 @@ describe(`${H}: scéna napojeni-sten`, () => {
         .map((p) => p.z),
     );
     const roofed = allWalls(m).filter((w) => w.roofAttach);
-    const eaves = roofed.filter((w) => wallHeight(m, w).top < 1000);
+    const eaves = roofed.filter((w) => wallHeight(m, w).top < 3000);
     const gables = roofed.filter((w) => wallHeight(m, w).top > 3000);
     expect(eaves).toHaveLength(2);
     expect(gables).toHaveLength(2);
-    for (const w of eaves) expect(wallHeight(m, w).top).toBeCloseTo(bottom, 0);
+    for (const w of eaves) {
+      expect(wallHeight(m, w).roofTop?.min).toBeCloseTo(bottom, 0);
+      // Vedle pozednice jde zeď k šikmině (uživatel 2026-12-22), v rohu pod štítem zůstává koruna rovná.
+      expect(wallHeight(m, w).top).toBeGreaterThan(bottom + 50);
+      for (const g of gables) expect(crownAtGable(m, w, g.id)).toBeCloseTo(bottom, 0);
+    }
     for (const g of gables) expect(wallGeometryBands(m, g).map((b) => b.top)).toEqual([bottom, Infinity]);
     // Pozednice nevniká do štítu (ani spodní pás štítu nemá s pozednicí společnou plochu).
     for (const b of plates) {

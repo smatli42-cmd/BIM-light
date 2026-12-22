@@ -2,15 +2,17 @@
 // je ve stěně“). Archicad „oříznout k prvku“, tesařská praxe: pozednice leží na koruně zdi, obvodová zeď
 // končí pod ní, štítová jde pod střechu mezi krokve. Zarážka = vodorovný trám, jehož půdorys zasahuje do
 // stěny a spodní líc je nad spodkem stěny a pod vrškem, který by stěna jinak měla (střecha / výška stěny).
-// Trám podél přímé stěny (odchylka do 15°, pozednice) zastaví stěnu v celé tloušťce po své délce – koruna
-// zdi je pod pozednicí rovná; trám napříč stěnou (kleština nad příčkou) jen v šířce trámu.
-// Pozednice, která končí o líc štítu (plate-ends.ts, 2026-11-29), zastaví korunu i v rohu pod štítem; trám,
+// Trám zastaví stěnu jen v šířce trámu: koruna je rovná přímo pod pozednicí, vrstvy vedle ní jdou k šikmině
+// (uživatel 2026-12-22 „Ano, dotáhnout“, DP-16; do té doby byla rovná celá tloušťka).
+// Pozednice, která končí o líc štítu (plate-ends.ts, 2026-11-29), zastaví korunu i v rohu pod štítem, tam
+// v celé tloušťce (nad korunou v rohu pokračuje štít); trám,
 // který napříč stěnou jen končí (pozednice s přesahem do štítu), stěnu neprořízne – leží v kapse.
 import { beamSection, beamSolid, hull2 } from '../beam/geometry.ts';
 import { allBeams } from '../beam/queries.ts';
 import type { Beam } from '../beam/types.ts';
 import { clipRect, planePolygon, polygonsArea } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { wallSection } from '../wall/queries.ts';
@@ -21,6 +23,8 @@ import { zAt, type RoofFace } from './underside.ts';
 export interface TopStop {
   readonly polygon: readonly Vec2[];
   readonly z: number;
+  /** Vyšší stěny (štíty), o jejichž líc trám končí – v rohu s nimi má stěna korunu ve výšce `z`. */
+  readonly gables: readonly Id[];
 }
 
 const MIN_AREA = 100;
@@ -39,31 +43,17 @@ const isAlong = (a: Vec2, b: Vec2, line: WallLine | null): boolean => {
   return Math.abs(((b.x - a.x) / len) * line.dir.y - ((b.y - a.y) / len) * line.dir.x) <= PARALLEL;
 };
 
-/**
- * Pás podél osy trámu přes celou tloušťku stěny (jen trám rovnoběžný se stěnou), jinak null. `ext` =
- * prodloužení za začátek / konec (konec o líc štítu – koruna pod štítem v rohu).
- */
-function alongWall(
-  a: Vec2,
-  b: Vec2,
-  line: WallLine | null,
-  width: number,
-  ext: [number, number],
-): Vec2[] | null {
-  const len = Math.hypot(b.x - a.x, b.y - a.y);
-  if (!line || !isAlong(a, b, line)) return null;
-  const d = { x: (b.x - a.x) / len, y: (b.y - a.y) / len };
-  const [p, q] = [
-    { x: a.x - d.x * ext[0], y: a.y - d.y * ext[0] },
-    { x: b.x + d.x * ext[1], y: b.y + d.y * ext[1] },
-  ];
-  const h = 2 * line.thickness + width;
-  const n = { x: -d.y * h, y: d.x * h };
+/** Koruna v rohu pod štítem: pás za koncem `to` trámu dlouhý `ext`, přes celou tloušťku stěny. */
+function cornerBand(from: Vec2, to: Vec2, half: number, ext: number): Vec2[] {
+  const len = Math.hypot(to.x - from.x, to.y - from.y);
+  const d = { x: (to.x - from.x) / len, y: (to.y - from.y) / len };
+  const q = { x: to.x + d.x * ext, y: to.y + d.y * ext };
+  const n = { x: -d.y * half, y: d.x * half };
   return [
-    { x: p.x - n.x, y: p.y - n.y },
+    { x: to.x - n.x, y: to.y - n.y },
     { x: q.x - n.x, y: q.y - n.y },
     { x: q.x + n.x, y: q.y + n.y },
-    { x: p.x + n.x, y: p.y + n.y },
+    { x: to.x + n.x, y: to.y + n.y },
   ];
 }
 
@@ -83,16 +73,40 @@ function inPocket(
   return d > 0.5 && d < wallSection(model, w).thickness - 1;
 }
 
-/** O kolik prodloužit zarážku za konec `to` trámu: konec dosedá na líc vyšší stěny → 2 × její tloušťka. */
-function endExt(model: Model, b: Beam, from: Vec2, to: Vec2, z: number): number {
+/** Vyšší stěna, o jejíž líc konec `to` trámu dosedá, a délka koruny pod ní v rohu (2 × její tloušťka). */
+function gableAt(model: Model, b: Beam, from: Vec2, to: Vec2, z: number): { id: Id; ext: number } | null {
   const e = plateEnd(model, b.storeyId, from, to, z);
   const w = e.wallId ? model.elements[e.wallId] : undefined;
-  if (w?.category !== 'wall' || Math.hypot(e.point.x - to.x, e.point.y - to.y) > 2) return 0;
-  return 2 * wallSection(model, w).thickness;
+  if (w?.category !== 'wall' || Math.hypot(e.point.x - to.x, e.point.y - to.y) > 2) return null;
+  return { id: w.id, ext: 2 * wallSection(model, w).thickness };
+}
+
+/** Zarážka trámu podél stěny: půdorys trámu a koruna v rozích pod štíty, o které končí. */
+function alongStop(model: Model, b: Beam, stop: FlatBeam, line: WallLine): TopStop[] {
+  const [p, q] = stop.axis;
+  const half = 2 * line.thickness + stop.width;
+  const ends = [
+    [q, p],
+    [p, q],
+  ] as const;
+  const corners = ends.flatMap(([from, to]) => {
+    const g = gableAt(model, b, from, to, stop.z);
+    return g ? [{ id: g.id, band: cornerBand(from, to, half, g.ext) }] : [];
+  });
+  // Trám a rohy zvlášť: pásy se trámu dotýkají jen hranou a jejich sjednocení je u natočeného domu nespolehlivé.
+  const gables = corners.map((c) => c.id);
+  return [stop.polygon, ...corners.map((c) => c.band)].map((polygon) => ({ polygon, z: stop.z, gables }));
+}
+
+interface FlatBeam {
+  readonly polygon: readonly Vec2[];
+  readonly z: number;
+  readonly axis: readonly [Vec2, Vec2];
+  readonly width: number;
 }
 
 /** Vodorovný trám → půdorys a spodní líc; šikmý nebo svislý (krokev, sloupek) → null. */
-function flatBeam(model: Model, b: Beam): (TopStop & { axis: [Vec2, Vec2]; width: number }) | null {
+function flatBeam(model: Model, b: Beam): FlatBeam | null {
   const s = beamSolid(model, b);
   if (Math.abs(s.axis.a.z - s.axis.b.z) > 1) return null;
   const pts = s.faces.flat();
@@ -131,7 +145,7 @@ export function beamStops(
     if (polygonsArea(overlap) < MIN_AREA) continue;
     const c = centroid(overlap[0]?.outer ?? stop.polygon);
     if (stop.z >= topAt(faces, c, range.offset, range.flatTop) - 1) continue;
-    const [p0, p1] = [stop.axis[0], stop.axis[1]];
+    const [p0, p1] = stop.axis;
     const along = isAlong(p0, p1, line);
     // Trám napříč, který ve stěně končí (přesah pozednice do štítu), leží v kapse – stěnu neprořízne.
     if (
@@ -139,11 +153,11 @@ export function beamStops(
       (inPocket(model, b, p1, p0, stop.z, footprint) || inPocket(model, b, p0, p1, stop.z, footprint))
     )
       continue;
-    const ext: [number, number] = along
-      ? [endExt(model, b, p1, p0, stop.z), endExt(model, b, p0, p1, stop.z)]
-      : [0, 0];
-    const band = alongWall(p0, p1, line, stop.width, ext);
-    out.push({ polygon: band ?? stop.polygon, z: stop.z });
+    out.push(
+      ...(line && along
+        ? alongStop(model, b, stop, line)
+        : [{ polygon: stop.polygon, z: stop.z, gables: [] }]),
+    );
   }
   return out;
 }
