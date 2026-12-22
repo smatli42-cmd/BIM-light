@@ -26,12 +26,19 @@ export function withoutStraight(loop: readonly Vec2[]): Vec2[] {
     const q = at(loop, (i + loop.length - 1) % loop.length);
     return Math.hypot(p.x - q.x, p.y - q.y) > 1e-6;
   });
-  const out: Vec2[] = [];
-  r.forEach((p, i) => {
-    const prev = out.at(-1) ?? at(r, (i + r.length - 1) % r.length);
-    if (!straight(prev, p, at(r, (i + 1) % r.length))) out.push(p);
-  });
-  return out;
+  if (r.length < 3) return r;
+  // Obchůzka začíná v krajním bodě (jistý roh), aby předchůdce každého bodu byl opravdu ponechaný bod – shluk
+  // bodů v rohu (zaoblení stažené skoro na ostro) by jinak zahodil celý obrys.
+  const first = r.reduce(
+    (b, p, i) => (p.x < at(r, b).x || (p.x === at(r, b).x && p.y < at(r, b).y) ? i : b),
+    0,
+  );
+  const kept = [first];
+  for (let k = 1; k < r.length; k++) {
+    const i = (first + k) % r.length;
+    if (!straight(at(r, at(kept, kept.length - 1)), at(r, i), at(r, (i + 1) % r.length))) kept.push(i);
+  }
+  return kept.sort((a, b) => a - b).map((i) => at(r, i));
 }
 
 /** Bod uvnitř smyčky: střed její nejdelší hrany posunutý o kousek dovnitř. */

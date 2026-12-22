@@ -20,7 +20,38 @@ export const PART_AXES: readonly PartAxis[] = ['x', 'y', 'z'];
  */
 export type ContourSrc =
   | { readonly profileId: Id }
-  | { readonly points: readonly (readonly [Formula, Formula])[]; readonly bulges?: readonly number[] };
+  | { readonly points: readonly (readonly [Formula, Formula])[]; readonly bulges?: readonly number[] }
+  | ContourFunction
+  | ContourOffset;
+
+/**
+ * Obrysová funkce (navrh-3d-tvary 5.5, T3) se středem v počátku; u „D“ je počátek střed rovných zad (v = 0) a obrys
+ * jde dopředu. Míry jsou vzorce v mm: šířka (u), hloubka (v), pak zaoblení / exponent / délka rovných boků.
+ */
+export type ContourFunction =
+  /** [š, h, r], nebo [š, h, r zadních rohů, r předních rohů]. */
+  | { readonly roundRect: readonly Formula[] }
+  | { readonly ellipse: readonly Formula[] }
+  /** [š, h, n]: n = 2 elipsa, 4–6 „polštář“. */
+  | { readonly superellipse: readonly Formula[] }
+  /** [š, h, rovné boky], nebo [š, h, rovné boky, n předku] – rovná záda, boky a oblý předek. */
+  | { readonly dShape: readonly Formula[] };
+
+/** Odsazený obrys: `by` dovnitř (záporné ven). */
+export interface ContourOffset {
+  readonly offset: ContourSrc;
+  readonly by: Formula;
+}
+
+/** Obrys přechodu ve výšce `at` podél osy (T3). */
+export interface LoftSection {
+  readonly at: Formula;
+  readonly contour: ContourSrc;
+  /** Posun obrysu kolmo k ose. */
+  readonly shift?: readonly [Formula, Formula];
+  /** Vyznačená hrana v pohledu; u hladkého přechodu (`smooth`) zároveň zlom. */
+  readonly edge?: boolean;
+}
 
 /** Bod dráhy profilu ve vzorcích, od počátku dílu. */
 export interface PathPoint {
@@ -32,7 +63,7 @@ export interface PathPoint {
 /**
  * Tvar dílu: kvádr, zaoblený kvádr (PS2); válec vepsaný do kvádru dílu, vytažený obrys a profil po dráze (PS3).
  * Vytažení `stretch` natáhne obrys do obdélníku dílu, `exact` drží míry obrysu (rozměry kolmo k ose se neberou).
- * Rotace profilu a trubka (navrh-3d-tvary T2) jsou sítě trojúhelníků; rozměry dílu se nezadávají.
+ * Rotace profilu, trubka (navrh-3d-tvary T2) a přechod mezi obrysy (T3) jsou sítě trojúhelníků; rozměry dílu se nezadávají.
  */
 export type PartShape =
   | { readonly kind: 'box' }
@@ -81,7 +112,22 @@ export type PartShape =
       readonly bend?: Formula;
       /** Dílků obvodu (výchozí 24). */
       readonly segments?: number;
-    };
+    }
+  | LoftShape;
+
+/** Přechod mezi 2–8 obrysy podél osy (navrh-3d-tvary T3); bod dílu x, y, z je počátek obrysů ve výšce 0. */
+export interface LoftShape {
+  readonly kind: 'loft';
+  readonly axis: PartAxis;
+  readonly sections: readonly LoftSection[];
+  /** Hladký průběh mezi obrysy; jinak rovné stěny. */
+  readonly smooth?: boolean;
+  /** Zaoblení hrany u posledního (okraj) a u prvního obrysu (spodek). */
+  readonly rimFillet?: Formula;
+  readonly baseFillet?: Formula;
+  /** Bodů obrysu (výchozí 64, násobek čtyř). */
+  readonly segments?: number;
+}
 export type PartShapeKind = PartShape['kind'];
 export const PART_SHAPE_KINDS: readonly PartShapeKind[] = [
   'box',
@@ -91,7 +137,10 @@ export const PART_SHAPE_KINDS: readonly PartShapeKind[] = [
   'pathProfile',
   'revolve',
   'tube',
+  'loft',
 ];
+/** Tvary, které jsou síť trojúhelníků – rozměry dílu se nezadávají a výřez je neumí. */
+export const MESH_SHAPE_KINDS: readonly PartShapeKind[] = ['revolve', 'tube', 'loft'];
 
 /** Role dílu, který se nekreslí jako těleso, ale vyřízne otvor v hostiteli (J6). */
 export const CUT_ROLE = 'výřez';

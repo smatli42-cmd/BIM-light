@@ -30,7 +30,10 @@ export const DEFINITION_SCHEMA: JsonSchema = {
     'projektu po dráze od počátku dílu, rozměry se nezadávají) | { kind: revolve, axis, profile { points ' +
     '[[poloměr, výška]…], bulges } nebo { profileId }, offset, angle, start, segments, scale [a, b], edges } ' +
     '(rotace profilu kolem osy procházející bodem x, y, z dílu; scale = ovál) | { kind: tube, d, wall, path, ' +
-    'bend, segments } (kruhová trubka po dráze); podrobně itemTemplate.language. Výřez umí box, válec a obrys s osou z. ' +
+    'bend, segments } (kruhová trubka po dráze) | { kind: loft, axis, sections [{ at, contour, shift, edge }], ' +
+    'smooth, rimFillet, baseFillet, segments } (přechod mezi 2–8 obrysy podél osy). contour smí být i funkce ' +
+    '{ roundRect [š, h, r] } | { ellipse [š, h] } | { superellipse [š, h, n] } | { dShape [š, h, boky] } nebo ' +
+    '{ offset, by }; podrobně itemTemplate.language. Výřez umí box, válec a obrys s osou z. ' +
     'when (vzorec, 0 = díl skrytý), ' +
     'repeat { count, dx, dy, dz } (kopie i = 0…n−1 posunuté o i·krok), mirror x|y (zrcadlová kopie) }]. ' +
     'Vzorce znají míry, odvozené hodnoty a v opakování i, n. Výpočet předem ukáže itemTemplate.evaluate, ' +

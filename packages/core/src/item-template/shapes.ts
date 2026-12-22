@@ -18,6 +18,7 @@ import {
   type ShapeCtx,
   type TemplateProfiles,
 } from './shape-context.ts';
+import { loft } from './shapes-loft.ts';
 import { revolve } from './shapes-revolve.ts';
 import { tube } from './shapes-tube.ts';
 
@@ -45,7 +46,7 @@ export interface ShapeGeometry {
   readonly pieces: readonly SolidPiece[];
   readonly outline?: readonly Vec2[];
   readonly round?: boolean;
-  /** Těleso ze sítě (rotace, trubka – navrh-3d-tvary T2); `pieces` je pak prázdné. */
+  /** Těleso ze sítě (rotace, trubka, přechod – navrh-3d-tvary T2–T4); `pieces` je pak prázdné. */
   readonly mesh?: TriMesh;
 }
 
@@ -167,12 +168,13 @@ function meshGeometry(mesh: TriMesh | null, c: ShapeCtx): ShapeGeometry | null {
   return !mesh || problem ? null : { box: pointsBox(mesh.points), pieces: [], mesh };
 }
 
-/** Tělesa tvaru: PS3 válec, vytažený obrys, profil po dráze; T2 rotace a trubka (síť); kvádr a zaoblený kvádr = null bez chyby. */
+/** Tělesa tvaru: PS3 válec, vytažený obrys, profil po dráze; T2 rotace a trubka, T3 přechod (síť); kvádr a zaoblený kvádr = null bez chyby. */
 export function shapeGeometry(shape: PartShape, b: PartBox, ctx: ShapeCtx): ShapeGeometry | null {
   if (shape.kind === 'cylinder') return cylinder(b, shape.axis, shape.sides ?? CYLINDER_SIDES);
   if (shape.kind === 'extrusion') return extrusion(b, shape, ctx);
   if (shape.kind === 'pathProfile') return pathProfile(b, shape, ctx);
   if (shape.kind === 'revolve') return meshGeometry(revolve(b, shape, ctx), ctx);
   if (shape.kind === 'tube') return meshGeometry(tube(b, shape, ctx), ctx);
+  if (shape.kind === 'loft') return meshGeometry(loft(b, shape, ctx), ctx);
   return null;
 }

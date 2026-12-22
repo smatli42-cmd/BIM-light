@@ -6,6 +6,7 @@ import { AiSession } from '../ai-session/session.ts';
 import { sequentialIds } from '../ids/index.ts';
 import { createEmptyProject } from '../model/create.ts';
 import { ROUND_BASIN, TUBE_TRAP } from '../samples/item-template-round.ts';
+import { WC_BODY } from '../samples/item-template-loft.ts';
 import { must, room, start } from './scenario-helpers.ts';
 
 const T = 'STAV-tvary-3d T2 / 8';
@@ -102,5 +103,32 @@ describe(`AI scénář: ${T} – umyvadlo z rotace a trubkový sifon`, () => {
     expect(ai.call('ai.batch', { action: 'commit' }).data).toMatchObject({ steps: 1 });
     expect(ai.call('history.undo').data).toMatchObject({ undone: 'AI: Umyvadlo' });
     expect(ai.model).toBe(before);
+  });
+});
+
+const T3 = 'STAV-tvary-3d T3 / 8';
+
+describe(`AI scénář: ${T3} – tělo WC z přechodu`, () => {
+  it(`${T3}: AI najde přechod a obrysové funkce, opraví zaoblení podle hlášky, založí WC a změní vyložení`, () => {
+    const c = start();
+    expect(JSON.stringify(c.ai.call('itemTemplate.language', {}))).toMatch(/loft[\s\S]*dShape/);
+    const [body, seat] = WC_BODY.parts;
+    const rounded = (rimFillet: number) => ({
+      ...WC_BODY,
+      parts: [{ ...body, shape: { ...body!.shape, rimFillet } }, seat],
+    });
+    const bad = c.ai.call<{ issues: { path: string; message: string }[] }>('itemTemplate.evaluate', {
+      definition: rounded(400),
+    });
+    expect(bad.issues[0]?.path).toBe('parts[0].shape.rimFillet');
+    const [template] = c.ai.call<string[]>('itemTemplate.create', { definition: rounded(10) });
+    const [id] = c.ai.call<string[]>('item.place', {
+      ...{ template, storeyId: c.storeyId, point: { x: 1000, y: 1000 } },
+    });
+    const depth = () =>
+      must(c.ai.call<{ items: ItemRow[] }>('item.list', {}).items.find((r) => r.id === id)).size.depth;
+    expect(depth()).toBeCloseTo(530, 3);
+    c.ai.call('item.update', { itemId: id, params: { hloubka: 500 } });
+    expect(depth()).toBeCloseTo(500, 3);
   });
 });

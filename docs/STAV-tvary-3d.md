@@ -9,7 +9,7 @@ Náhled dalších etap (od T2): `nahledy/tvary3d`, ukázka `?ukazka=tvary3d`; u�
 |---|---|---|
 | T1 | síť trojúhelníků v jádru: kontrola, řez, pohled, 3D | hotovo 2026-12-22, `auto/tvary3d-t1` |
 | T2 | rotace profilu, trubka po dráze (`SCHEMA_VERSION` 141) | hotovo 2026-12-22, náhled `nahledy/tvary3d` |
-| T3 | přechod mezi obrysy (loft) | – |
+| T3 | přechod mezi obrysy (loft), obrysové funkce | hotovo 2026-12-22, náhled |
 | T4 | prohlubeň | – |
 | T5 | vestavěné zařizovací předměty (schválení vzhledu) | – |
 | T6 | IFC předmětů | – |
@@ -41,7 +41,24 @@ Náhled dalších etap (od T2): `nahledy/tvary3d`, ukázka `?ukazka=tvary3d`; u�
 7. Půdorys: silueta shora a vyznačené hrany (vnitřní okraj mísy) podle podrobnosti jako u ostatních dílů.
 8. AI jen příkazy založí umyvadlo na desku se sifonem a výřezem, změní průměr a zkontroluje řez; jeden krok Zpět.
 
+## T3 – akceptační list (testy `item-template/loft.test.ts`, `samples/tvary-3d-sample.test.ts`, `ai/scenario-tvary-3d.test.ts`)
+
+1. Obrysové funkce `roundRect`, `ellipse`, `superellipse`, `dShape` mají obálku přesně podle měr; „D“ má záda na v = 0.
+2. Čtverec dole, kruh nahoře: rohy čtverce zůstanou ostré, plášť se nekroutí, síť je uzavřená; malé zaoblení (R 10 na
+   vaně 1700) má pořád aspoň 5 bodů.
+3. Zaoblení okraje a spodku je v řezu kruhový oblouk; zaoblení větší než roh obrysu stáhne roh na ostrý bez děr.
+4. Hladký přechod prochází všemi obrysy bez překmitu; obrys s `edge` je zlom a kreslí se v pohledu.
+5. Odsazení dovnitř i ven, posun obrysu, osa x / y / z, obrys z bodů, profilu i z výkresu (`$sheet`).
+6. Chyby s cestou a s mezí: „zaoblení 40 mm se nevejde – nejvýš 29 mm“, pořadí výšek, počet obrysů, hodnoty funkcí.
+7. Tělo závěsného WC 360 × 530 a mýdlenka: `evaluate` hlásí jen počet trojúhelníků, `flex` projde, půdorys je souměrný.
+8. AI opraví zaoblení podle hlášky, založí tělo WC a změní vyložení.
+
 ## Rozhodl Code
+
+- **Párování obrysů (T3):** obrys se dělí krajními body vzadu, vpravo, vpředu a vlevo na čtvrtiny a v nich se body dělí
+  napůl podle délky a podle zatočení; ostrý roh vždy drží. Výchozí počet je 64 bodů.
+- **Počátek obrysu (T3):** funkce mají střed v bodě dílu, „D“ střed zad; body, profil a výkres si nechají vlastní počátek.
+- **Hladký přechod (T3)** je monotónní křivka (nepřekmitne přes míry obrysů); bez `smooth` jsou stěny rovné jako Blend.
 
 - **Bod dílu** u rotace leží na ose ve výšce 0 profilu, u trubky je počátek dráhy; `dx / dy / dz` tvary nemají (velikost
   plyne z profilu a dráhy). Oblouky profilu se dělí po 7,5–22,5°, rotace má výchozích 48 dílků na kruh, trubka 24.

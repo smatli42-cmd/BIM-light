@@ -4,6 +4,7 @@
 // Osa z = půdorys: výkres má čelo dole, kus měří y od zad k čelu → obrys se převrátí v y a oblouky změní
 // znaménko (Rozhodl Code PS5 3). Otvory se ve vytaženém dílu nevynechávají (PS3 bod 4) – jen upozornění.
 import type { ContourSrc, CustomTemplateDef, PartDef, PartShape } from './custom-types.ts';
+import { mapContours } from './shape-contours.ts';
 
 interface SheetPoint {
   readonly x: number;
@@ -35,17 +36,12 @@ function fromSheet(src: ContourSrc, flip: boolean, path: string, notes: string[]
   return { points, ...(bulges && { bulges }) };
 }
 
-/** Tvar s obrysem z výkresu převedeným na body; profil rotace leží jako na výkresu (poloměr doprava). */
-function shapeFromSheet(s: PartShape | undefined, path: string, notes: string[]): PartShape | null {
-  if (s?.kind === 'extrusion' && s.contour && typeof s.contour === 'object') {
-    const contour = fromSheet(s.contour, s.axis === 'z', `${path}.contour`, notes);
-    return contour && { ...s, contour };
-  }
-  if (s?.kind === 'revolve' && s.profile && typeof s.profile === 'object') {
-    const profile = fromSheet(s.profile, false, `${path}.profile`, notes);
-    return profile && { ...s, profile };
-  }
-  return null;
+/** Tvar s obrysy z výkresu převedenými na body; profil rotace leží jako na výkresu (poloměr doprava). */
+function shapeFromSheet(s: PartShape, path: string, notes: string[]): PartShape {
+  const flip = (s?.kind === 'extrusion' || s?.kind === 'loft') && s.axis === 'z';
+  return mapContours(s, (c, at) =>
+    c && typeof c === 'object' ? (fromSheet(c, flip, `${path}.${at}`, notes) ?? c) : c,
+  );
 }
 
 /** Definice s obrysy z výkresu převedenými na body [u, v] a upozorněními (otvory). */
@@ -55,7 +51,7 @@ export function sheetContours(d: CustomTemplateDef): { def: CustomTemplateDef; n
   let changed = false;
   const parts = d.parts.map((p: PartDef, i): PartDef => {
     const shape = shapeFromSheet(p?.shape, `parts[${i}].shape`, notes);
-    if (!shape) return p;
+    if (shape === p?.shape) return p;
     changed = true;
     return { ...p, shape };
   });

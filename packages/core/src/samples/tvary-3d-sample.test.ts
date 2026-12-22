@@ -31,6 +31,18 @@ describe(`${T}: ukázka`, () => {
     expect(checkIntegrity(m)).toEqual([]);
   });
 
+  it(`STAV-tvary-3d T3 / 7: tělo WC a mýdlenka – rozměry, řez tělem je jeden obrys od stěny`, () => {
+    const size = (name: string) => {
+      const s = itemShape(m, byName(name))!;
+      return [s.width, s.depth, s.height].map(Math.round);
+    };
+    expect(size('Tělo závěsného WC')).toEqual([360, 530, 420]);
+    expect(size('Mýdlenka')).toEqual([130, 90, 24]);
+    const cut = Object.values(m.sections).find((s) => s.name === 'Řez tělem WC')!;
+    const own = sectionContent(m, cut).cut.filter((r) => r.elementId === byName('Tělo závěsného WC').id);
+    expect(own.length).toBeGreaterThan(0);
+  });
+
   it(`${T} / 1: řez umyvadly – každá mísa má obrys řezu a stojí na desce, pohled jen dohled`, () => {
     const [cut, view] = ['Řez umyvadly na desce', 'Pohled na umyvadla a sifon'].map((n) =>
       Object.values(m.sections).find((s) => s.name === n)!,

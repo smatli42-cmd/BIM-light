@@ -5,20 +5,12 @@ import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { CREASE_DEG, outwardMesh, ROUND_SEGMENTS, skin, type TriMesh } from '../mesh/index.ts';
 import { arcPoints } from './arc-points.ts';
-import type { PartAxis, PartShape } from './custom-types.ts';
-import { contourOf, contourProblem, num, type ShapeCtx } from './shape-context.ts';
+import type { PartShape } from './custom-types.ts';
+import { contourOf, contourProblem, num, placeOn, type ShapeCtx } from './shape-context.ts';
 
 type Revolve = Extract<PartShape, { kind: 'revolve' }>;
 const AXIS_EPS = 1e-4;
 const RAD = Math.PI / 180;
-
-/** Příčné směry osy: z → x, y; y → x, z; x → y, z (stejně jako rovina vytaženého obrysu). */
-const place = (o: Vec3, axis: PartAxis, u: number, v: number, w: number): Vec3 =>
-  axis === 'z'
-    ? { x: o.x + u, y: o.y + v, z: o.z + w }
-    : axis === 'y'
-      ? { x: o.x + u, y: o.y + w, z: o.z + v }
-      : { x: o.x + w, y: o.y + u, z: o.z + v };
 
 /** Zlomy profilu ostřejší než mez hladkého stínování – kreslí se jako hrany. */
 function corners(ring: readonly Vec2[]): number[] {
@@ -107,11 +99,11 @@ export function revolve(o: Vec3, s: Revolve, c: ShapeCtx): TriMesh | null {
   const steps = Math.max(full ? 3 : 1, Math.ceil(((s.segments ?? ROUND_SEGMENTS) * v.angle) / 360 - 1e-6));
   const points: Vec3[] = [];
   const add = (q: Vec3) => points.push(q) - 1;
-  const poles = p.ring.map((q) => (q.x === 0 ? add(place(o, s.axis, 0, 0, q.y)) : null));
+  const poles = p.ring.map((q) => (q.x === 0 ? add(placeOn(o, s.axis, 0, 0, q.y)) : null));
   const rings = Array.from({ length: full ? steps : steps + 1 }, (_, k) => {
     const t = (v.start + (v.angle * k) / steps) * RAD;
     const [cos, sin] = [Math.cos(t) * v.scale[0], Math.sin(t) * v.scale[1]];
-    return p.ring.map((q, i) => poles[i] ?? add(place(o, s.axis, q.x * cos, q.x * sin, q.y)));
+    return p.ring.map((q, i) => poles[i] ?? add(placeOn(o, s.axis, q.x * cos, q.x * sin, q.y)));
   });
   const [first, last] = [rings[0] as number[], rings.at(-1) as number[]];
   const around = full ? [...rings, first] : rings;

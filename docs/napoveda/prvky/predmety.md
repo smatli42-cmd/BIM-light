@@ -156,6 +156,14 @@ kreslí jen obrys a ostré nebo vyznačené hrany (vnitřní okraj mísy), v ře
 tvary neumí – otvor zadej válcem nebo obrysem. Vyzkoušej ve scéně [3D tvary předmětů](ukazka:tvary3d): kulaté
 a oválné umyvadlo na desce, trubkový sifon a tvary zblízka.
 
+**Přechod mezi obrysy** (v Revitu Blend, v Archicadu RULED) spojí 2–8 obrysů nad sebou stěnou: dole hranatá pata,
+nahoře ovál. Obrys nemusíš kreslit – stačí **obrysová funkce** s mírami: zaoblený obdélník, elipsa, superelipsa
+(„polštář“ mezi elipsou a obdélníkem) nebo **D** s rovnými zády u stěny a oblým předkem (WC, sedátko); jde i vlastní
+obrys z bodů, profilu nebo výkresu PDF a obrys **odsazený** o zadanou míru. Zaoblení okraje a spodku je jen číslo.
+S volbou **hladký** jde stěna plynule přes všechny obrysy, vyznačený obrys v ní udělá hranu. Když se zaoblení nebo
+odsazení nevejde, hláška řekne, který obrys to je a kolik se vejde nejvíc. V téže scéně je tělo závěsného WC
+a mýdlenka.
+
 **Kresba vlastní šablony** se skládá ze skutečných dílů (jako rodina v Revitu nebo objekt v Archicadu):
 hrubá podrobnost = jeden obrys celého předmětu (sjednocení dílů), střední = navíc viditelné hrany dílů
 shora (kruh desky, boky a opěradlo křesla, schod boku), jemná = navíc čárkovaně zakryté díly (nohy a patka

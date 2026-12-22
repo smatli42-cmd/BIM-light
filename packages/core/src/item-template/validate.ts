@@ -5,6 +5,7 @@ import { didYouMean } from './formula/names.ts';
 import { validateParams } from './measures.ts';
 import {
   CUT_ROLE,
+  MESH_SHAPE_KINDS,
   ITEM_FUNCTIONS,
   ITEM_MOUNT_KINDS,
   type CustomTemplateDef,
@@ -43,10 +44,11 @@ function frontIssues(d: CustomTemplateDef, mounts: readonly string[]): FormulaIs
     out.push({ path: 'function', message: 'úchytka čela (uložení „front“) má funkci „hardware“ (kování)' });
   // Úchytku čela kreslí skříň z konvexních těles (cabinet/handle-custom.ts), síť neumí.
   (d.parts ?? []).forEach((p, i) => {
-    if (p.shape?.kind === 'revolve' || p.shape?.kind === 'tube')
+    if (MESH_SHAPE_KINDS.includes(p.shape?.kind))
       out.push({
         path: `parts[${i}].shape.kind`,
-        message: 'úchytka čela zatím rotaci a trubku neumí – použij válec nebo profil po dráze (pathProfile)',
+        message:
+          'úchytka čela zatím rotaci a trubku neumí (ani přechod) – použij válec nebo profil po dráze (pathProfile)',
       });
   });
   return out;

@@ -33,8 +33,12 @@ function band(points: readonly Vec3[], r0: RingIndex, r1: RingIndex, out: number
   }
 }
 
-/** Víko prstence v jeho rovině (`flat` = body prstence v rovině); `forward` = ve směru prstence. */
-function cap(ring: RingIndex, flat: readonly Vec2[], forward: boolean, out: number[]) {
+/** Víko prstence v jeho rovině (`flat` = body prstence v rovině); `forward` = ve směru prstence. Bod, který
+ * prstenec opakuje (ostrý roh převzorkovaného obrysu), se bere jednou. */
+function cap(all: RingIndex, points: readonly Vec2[], forward: boolean, out: number[]) {
+  const own = all.flatMap((v, i) => (v === at(all, (i + 1) % all.length) ? [] : [i]));
+  const [ring, flat] = [own.map((i) => at(all, i)), own.map((i) => at(points, i))];
+  if (ring.length < 3) return;
   const along = signedArea(flat) > 0;
   for (const [i, j, k] of triangulate(flat)) {
     const [a, b, c] = [at(ring, i), at(ring, j), at(ring, k)];

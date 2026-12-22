@@ -8,7 +8,9 @@ import * as L from './formula/limits.ts';
 import { AND_WORDS, FUNCTION_NAMES, NOT_WORDS, OR_WORDS, REPEAT_NAMES } from './formula/names.ts';
 import { ROUND_SEGMENTS, ROUND_SEGMENTS_RANGE, MAX_TRIANGLES } from '../mesh/index.ts';
 import { MEASURE_UNITS } from './measures.ts';
+import { LOFT_SEGMENTS } from './shapes-loft.ts';
 import { CYLINDER_SIDES_RANGE } from './shapes.ts';
+import { LOFT_SEGMENTS_RANGE, MAX_SECTIONS } from './validate-loft.ts';
 
 /** Co dělá která funkce (klíče = FUNCTION_NAMES; test hlídá úplnost). */
 export const FUNCTION_HELP: Readonly<Record<(typeof FUNCTION_NAMES)[number], string>> = {
@@ -55,7 +57,26 @@ const SHAPES: Readonly<Record<(typeof PART_SHAPE_KINDS)[number], string>> = {
     '{ kind: "tube", d, wall, path [{ x, y, z }…], bend, segments } – kruhová trubka průměru d po dráze od ' +
     'počátku dílu (sifon, trubková noha, madlo); wall = tloušťka stěny (bez ní plná tyč), bend = poloměr ohybů ' +
     'v ose (aspoň d/2; bez něj lomy na pokos); rozměry dílu se nezadávají',
+  loft:
+    '{ kind: "loft", axis, sections [{ at, contour, shift [du, dv], edge }…], smooth, rimFillet, baseFillet, ' +
+    `segments } – přechod mezi 2–${MAX_SECTIONS} obrysy podél osy (tělo WC, sedátko, mýdlenka): at = výška obrysu ` +
+    'na ose (stoupá nebo klesá), contour viz contours (každý obrys smí mít jiný druh i počet bodů), shift posune ' +
+    'obrys; smooth true = plynulá křivka přes obrysy (zlom jen u obrysu s edge true), jinak rovné stěny; ' +
+    'rimFillet zaoblí hranu posledního obrysu, baseFillet prvního; bod dílu x, y, z = počátek obrysů ve výšce 0, ' +
+    `rozměry dílu se nezadávají; segments ${LOFT_SEGMENTS_RANGE.join('–')} bodů obrysu (výchozí ${LOFT_SEGMENTS})`,
 };
+
+/** Obrysy (vytažení, profil rotace, přechod) – klíče funkcí z contour-functions.ts. */
+const CONTOURS = [
+  '{ points [[u, v]…], bulges } – body ve vzorcích, bulges = vyboulení hran (tan čtvrtiny úhlu oblouku)',
+  '{ profileId } – profil projektu; { "$sheet": {…} } – obrys z výkresu PDF',
+  '{ roundRect: [šířka, hloubka, r] } – zaoblený obdélník, STŘED v počátku; čtvrtá hodnota = r předních rohů',
+  '{ ellipse: [šířka, hloubka] } – elipsa, střed v počátku',
+  '{ superellipse: [šířka, hloubka, n] } – mezi elipsou (n = 2) a obdélníkem (n = 4–6 „polštář“), střed v počátku',
+  '{ dShape: [šířka, hloubka, boky] } – „D“: rovná záda na v = 0 (střed v počátku), rovné boky dané délky a ' +
+    'oblý předek do v = hloubka; čtvrtá hodnota = exponent předku (2 půlelipsa, 2,5–3 hranatější). WC, sedátko',
+  '{ offset: obrys, by } – obrys odsazený o by dovnitř (záporné ven), rohy zůstanou ostré',
+];
 
 /** Vzorce: zápis, spojky, funkce, opakování, jména. */
 function formulasPart() {
@@ -121,6 +142,7 @@ export function templateLanguage() {
       'x, y, z dílu = levý zadní dolní roh; mm. Obrys v rovině kolmé na osu: z → [x, y], y → [x, z], x → [y, z]',
     axesList: PART_AXES,
     shapes: PART_SHAPE_KINDS.map((k) => SHAPES[k]),
+    contours: CONTOURS,
     sheet:
       'Obrys z výkresu PDF: contour = { "$sheet": { sheet, region, outline | at, frame } } (čísla z pdf_open ' +
       'a pdf_outlines); most dosadí body v mm, šablona je uloží – na PDF pak nezávisí. Osa z = půdorys: čelo ' +

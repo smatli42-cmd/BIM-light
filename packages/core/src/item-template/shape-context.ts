@@ -1,11 +1,21 @@
 // Společné pro tvary dílů šablony (shapes*.ts): výpočet vzorce s hláškou, profil projektu a obrys ze zdroje
 // (`ContourSrc`) v jeho vlastních mírách. Chyby s cestou dílu.
+import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { ringPolygon, selfCrossAt } from '../profile/contour.ts';
 import { profileContour, profileOrigin } from '../profile/profile.ts';
 import type { ProfileDef } from '../profile/types.ts';
 import { signedArea } from '../slab/geometry.ts';
-import type { ContourSrc, Formula, PathPoint } from './custom-types.ts';
+import { cleanRing, insetRing } from '../mesh/index.ts';
+import { contourFunctionArgs, contourFunctionKind, functionRing } from './contour-functions.ts';
+import type {
+  ContourFunction,
+  ContourOffset,
+  ContourSrc,
+  Formula,
+  PartAxis,
+  PathPoint,
+} from './custom-types.ts';
 import { FormulaError, issueOf, type FormulaIssue } from './formula/ast.ts';
 import { evaluateNumber, type FormulaScope } from './formula/evaluate.ts';
 
@@ -18,6 +28,14 @@ export interface ShapeCtx {
   readonly profiles: TemplateProfiles;
   readonly issues: FormulaIssue[];
 }
+
+/** Bod tvaru se středem v bodě dílu `o`: příčné směry osy z → x, y; y → x, z; x → y, z a výška `w` po ose. */
+export const placeOn = (o: Vec3, axis: PartAxis, u: number, v: number, w: number): Vec3 =>
+  axis === 'z'
+    ? { x: o.x + u, y: o.y + v, z: o.z + w }
+    : axis === 'y'
+      ? { x: o.x + u, y: o.y + w, z: o.z + v }
+      : { x: o.x + w, y: o.y + u, z: o.z + v };
 
 export function num(f: Formula, path: string, c: ShapeCtx): number | null {
   const v = evaluateNumber(f, c.scope);
@@ -52,13 +70,42 @@ export function contourOf(
     const [mu, mv] = [Math.min(...ring.map((q) => q.x)), Math.min(...ring.map((q) => q.y))];
     return ring.map((q) => ({ x: q.x - mu, y: q.y - mv }));
   }
+  if ('offset' in src) return offsetContour(src, path, c, unbulge);
   const before = c.issues.length;
+  if (!('points' in src)) return functionContour(src, path, c);
   const points = src.points.map(([u, v], i) => ({
     x: num(u, `${path}.points[${i}][0]`, c) ?? 0,
     y: num(v, `${path}.points[${i}][1]`, c) ?? 0,
   }));
   if (c.issues.length > before) return null;
   return unbulge({ points, bulges: src.bulges ?? points.map(() => 0) });
+}
+
+/** Obrysová funkce s hodnotami ve vzorcích. */
+function functionContour(src: ContourFunction, path: string, c: ShapeCtx): Vec2[] | null {
+  const kind = contourFunctionKind(src) ?? 'ellipse';
+  const before = c.issues.length;
+  const values = contourFunctionArgs(src).map((f, i) => num(f, `${path}.${kind}[${i}]`, c) ?? 0);
+  if (c.issues.length > before) return null;
+  const ring = functionRing(kind, values);
+  if (Array.isArray(ring)) return cleanRing(ring);
+  c.issues.push({ path: `${path}.${kind}[${ring.index}]`, message: ring.message });
+  return null;
+}
+
+/** Obrys odsazený o `by` dovnitř (záporné ven). */
+function offsetContour(src: ContourOffset, path: string, c: ShapeCtx, unbulge: Unbulge): Vec2[] | null {
+  const raw = contourOf(src.offset, `${path}.offset`, c, unbulge);
+  const by = num(src.by, `${path}.by`, c);
+  if (!raw || by === null) return null;
+  const problem = contourProblem(raw);
+  const ring = problem ? null : insetRing(cleanRing(raw), by);
+  if (ring && !contourProblem(ring)) return cleanRing(ring);
+  c.issues.push({
+    path: problem ? `${path}.offset` : `${path}.by`,
+    message: problem ?? `odsazení ${Math.round(by * 10) / 10} mm se do obrysu nevejde – zmenši ho`,
+  });
+  return null;
 }
 
 export function contourProblem(ring: readonly Vec2[]): string | null {

@@ -1,9 +1,10 @@
 // Testovací scéna „3D tvary předmětů“ (docs/navrh-3d-tvary.md, etapa T2): kulaté a oválné umyvadlo na desku
-// z rotace profilu, trubkový sifon a tvary zblízka (osa, část kruhu, prstenec). Další etapy (přechod, prohlubeň,
-// koupelna) scénu rozšíří. Jen příkazy, data vymyšlená.
+// z rotace profilu, trubkový sifon, tvary zblízka (osa, část kruhu, prstenec) a přechod mezi obrysy (T3: tělo WC,
+// mýdlenka). Koupelna z vestavěných předmětů má vlastní scénu. Jen příkazy, data vymyšlená.
 import { wallNear } from '../cabinet/place.ts';
 import { vec } from '../geometry/index.ts';
 import type { CustomTemplateDef } from '../item-template/index.ts';
+import { SOAP_DISH, WC_BODY } from './item-template-loft.ts';
 import { OVAL_BASIN, ROUND_BASIN, TUBE_TRAP } from './item-template-round.ts';
 import type { Sample, SampleContext } from './types.ts';
 
@@ -89,7 +90,7 @@ function finishes(c: SampleContext) {
     c.run('material.create', { name, category, color, hatchId: 'hatch.bez-srafy' })[0];
   const [body, metal] = [look('Keramika bílá', 'Ostatní', '#f4f4f1'), look('Nerez lesklá', 'Kov', '#b9bec4')];
   for (const t of Object.values(c.model.itemTypes)) {
-    const all: Record<string, string | undefined> = { body, metal };
+    const all: Record<string, string | undefined> = { body, seat: body, metal };
     const roles = Object.keys(t.materials).filter((k) => all[k]);
     c.run('itemType.update', { typeId: t.id, materials: Object.fromEntries(roles.map((k) => [k, all[k]])) });
   }
@@ -112,6 +113,8 @@ function washstand(c: SampleContext) {
   const [oval] = c.run('itemTemplate.create', { definition: OVAL_BASIN });
   c.run('item.place', { template: round, ...on(750, 2560) });
   c.run('item.place', { template: oval, ...on(1450, 2550) });
+  const [soap] = c.run('itemTemplate.create', { definition: SOAP_DISH });
+  c.run('item.place', { template: soap, ...on(1065, 2520) });
 }
 
 function views(c: SampleContext) {
@@ -125,6 +128,10 @@ function views(c: SampleContext) {
     name: 'Pohled na umyvadla a sifon',
   });
   c.run('section.create', {
+    ...{ start: vec(3000, 1500), end: vec(3000, 3100), direction, kind },
+    name: 'Řez tělem WC',
+  });
+  c.run('section.create', {
     ...{ start: vec(200, 330), end: vec(3500, 330), direction, kind: 'elevation', depth: 900 },
     name: 'Pohled na kulaté tvary',
   });
@@ -132,13 +139,13 @@ function views(c: SampleContext) {
 
 export const SHAPES_3D_SCENE: Sample = {
   key: 'tvary3d',
-  title: '3D tvary předmětů – kulaté a oválné umyvadlo z rotace, trubkový sifon',
+  title: '3D tvary předmětů – umyvadla z rotace, trubkový sifon, tělo WC z přechodu',
   kind: 'scena',
   date: '2026-12-22',
   description:
     'Vlastní šablony s oblými tvary (rotace profilu a trubka po dráze): na desce kulaté a oválné umyvadlo ' +
-    's otvorem pro odpad, vedle na stěně trubkový sifon, vpředu tvary zblízka (miska s rovným řezem, kolo, ' +
-    'madlo). Zkus: ve 3D jsou povrchy hladké bez plošek; klikni na kulaté umyvadlo a změň průměr nebo ' +
+    's otvorem pro odpad a mýdlenka, vedle na stěně trubkový sifon a tělo WC (přechod mezi čtyřmi obrysy), ' +
+    'vpředu tvary zblízka (miska s rovným řezem, kolo, madlo). Zkus: ve 3D jsou povrchy hladké bez plošek; klikni na kulaté umyvadlo a změň průměr nebo ' +
     'tloušťku stěny; Řez umyvadly na desce ukáže stěnu mísy se zaobleným okrajem a otvor v desce; Pohled na ' +
     'umyvadla a sifon kreslí jen obrys a hrany; u misky změň úhel na 360. Tvary zakládá AI (itemTemplate).',
   build(c) {
@@ -153,6 +160,8 @@ export const SHAPES_3D_SCENE: Sample = {
     // Volně u stěny ve výšce 450: osa přívodu 200 mm od líce.
     const [t] = c.run('item.place', { template: trap, storeyId: c.storeyId, point: vec(2400, 2600) });
     c.run('item.update', { itemId: t, elevation: 450 });
+    const [wc] = c.run('itemTemplate.create', { definition: WC_BODY });
+    c.run('item.place', { template: wc, storeyId: c.storeyId, point: vec(3000, 2600) });
     const [shapes] = c.run('itemTemplate.create', { definition: ROUND_SHAPES });
     c.run('item.place', { template: shapes, storeyId: c.storeyId, point: vec(1700, 900) });
     finishes(c);

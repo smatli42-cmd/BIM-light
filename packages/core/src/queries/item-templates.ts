@@ -52,7 +52,7 @@ export const itemTemplateEvaluate = defineQuery<
   description:
     'Spočítá vlastní šablonu (uloženou id, nebo neuloženou definition) pro míry params (chybějící = ' +
     'výchozí): values (míry a odvozené hodnoty), parts (díly na čísla: part, name, role, x, y, z, dx, dy, ' +
-    'dz, r, cut = výřez, u rotace a trubky triangles = počet trojúhelníků), envelope (w × d × h), adjusted (míry upravené na rozsah), issues (chyby s cestou ' +
+    'dz, r, cut = výřez, u rotace, trubky a přechodu triangles = počet trojúhelníků), envelope (w × d × h), adjusted (míry upravené na rozsah), issues (chyby s cestou ' +
     'a znakem), failed (nesplněné kontroly), notes (otvory obrysu z výkresu). Nic neukládá.',
   group: 'Nábytek',
   params: S.object(

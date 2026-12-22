@@ -6,7 +6,14 @@ import { mapMesh, MAX_TRIANGLES, triangleCount, type TriMesh } from '../mesh/ind
 import { FormulaError, issueOf, type FormulaIssue, type FormulaValue } from './formula/ast.ts';
 import { evaluateNumber, type FormulaScope } from './formula/evaluate.ts';
 import { MAX_PARTS, MAX_REPEAT, MAX_SOLIDS } from './formula/limits.ts';
-import { CUT_ROLE, type Formula, type PartAxis, type PartDef, type PartShapeKind } from './custom-types.ts';
+import {
+  CUT_ROLE,
+  MESH_SHAPE_KINDS,
+  type Formula,
+  type PartAxis,
+  type PartDef,
+  type PartShapeKind,
+} from './custom-types.ts';
 import { shapeGeometry, type SolidPiece, type TemplateProfiles } from './shapes.ts';
 
 /** Díl na číslech: jedna kopie jednoho dílu. */
@@ -45,10 +52,10 @@ const DIMS = ['x', 'y', 'z', 'dx', 'dy', 'dz'] as const;
 type Size = 'dx' | 'dy' | 'dz';
 const ALONG: Readonly<Record<PartAxis, Size>> = { x: 'dx', y: 'dy', z: 'dz' };
 
-/** Rozměry, které tvar potřebuje (vytažení exact jen po ose, profil po dráze, rotace a trubka žádný). */
+/** Rozměry, které tvar potřebuje (vytažení exact jen po ose, profil po dráze, sítě žádný). */
 export function neededSizes(p: PartDef): readonly Size[] {
   const kind = p.shape?.kind;
-  if (kind === 'pathProfile' || kind === 'revolve' || kind === 'tube') return [];
+  if (kind === 'pathProfile' || MESH_SHAPE_KINDS.includes(kind)) return [];
   if (p.shape?.kind === 'extrusion' && p.shape.fit === 'exact') return [ALONG[p.shape.axis]];
   return ['dx', 'dy', 'dz'];
 }

@@ -1,0 +1,93 @@
+// Kontrola obrysu a přechodu bez čísel (navrh-3d-tvary T3): druh obrysu, počet hodnot obrysové funkce, odsazení,
+// počet a tvar obrysů přechodu. Hodnoty (zaoblení, výšky) zkontroluje výpočet.
+import { CONTOUR_FUNCTIONS, contourFunctionArgs, contourFunctionKind } from './contour-functions.ts';
+import type { ContourFunction, ContourSrc, LoftSection, LoftShape } from './custom-types.ts';
+import type { FormulaIssue } from './formula/ast.ts';
+import { ROUND_SEGMENTS_RANGE } from '../mesh/index.ts';
+
+type Out = FormulaIssue[];
+
+export const isFormula = (v: unknown): boolean =>
+  typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v));
+
+/** Nejvíc obrysů přechodu a nejmíň bodů obrysu. */
+export const MAX_SECTIONS = 8;
+export const LOFT_SEGMENTS_RANGE = [16, ROUND_SEGMENTS_RANGE[1]] as const;
+/** Nejvíc vnořených odsazení. */
+const MAX_OFFSET_DEPTH = 4;
+
+const KINDS = `{ profileId }, { points: [[u, v], …] }, ${Object.keys(CONTOUR_FUNCTIONS)
+  .map((k) => `{ ${k}: […] }`)
+  .join(', ')} nebo { offset, by }`;
+
+function pointsIssues(
+  c: { readonly points?: unknown; readonly bulges?: unknown },
+  path: string,
+  out: Out,
+): void {
+  const pts: readonly unknown[] = Array.isArray(c.points) ? c.points : [];
+  if (pts.length < 3) out.push({ path: `${path}.points`, message: 'obrys potřebuje aspoň 3 body [u, v]' });
+  pts.forEach((q, i) => {
+    if (!Array.isArray(q) || q.length !== 2 || !isFormula(q[0]) || !isFormula(q[1]))
+      out.push({ path: `${path}.points[${i}]`, message: 'bod je [vzorec, vzorec]' });
+  });
+  const b = c.bulges;
+  if (
+    b !== undefined &&
+    (!Array.isArray(b) || b.length !== pts.length || b.some((x) => typeof x !== 'number'))
+  )
+    out.push({ path: `${path}.bulges`, message: 'vyboulení = číslo ke každému bodu' });
+}
+
+export function contourIssues(c: ContourSrc | undefined, path: string, out: Out, depth = 0): void {
+  if (!c || typeof c !== 'object') {
+    out.push({ path, message: `obrys je ${KINDS}` });
+    return;
+  }
+  const kind = contourFunctionKind(c);
+  if ('profileId' in c) {
+    if (typeof c.profileId !== 'string' || !c.profileId)
+      out.push({ path: `${path}.profileId`, message: 'chybí id profilu' });
+  } else if ('offset' in c) {
+    if (!isFormula(c.by)) out.push({ path: `${path}.by`, message: 'chybí odsazení by (+ dovnitř, − ven)' });
+    if (depth >= MAX_OFFSET_DEPTH) out.push({ path, message: 'příliš mnoho odsazení v sobě' });
+    else contourIssues(c.offset, `${path}.offset`, out, depth + 1);
+  } else if (kind) {
+    const { args, min } = CONTOUR_FUNCTIONS[kind];
+    const v: unknown = contourFunctionArgs(c as ContourFunction);
+    if (!Array.isArray(v) || v.length < min || v.length > args.length || !v.every(isFormula))
+      out.push({
+        path: `${path}.${kind}`,
+        message: `${kind} je [${args.slice(0, min).join(', ')}${args[min] ? ` (, ${args[min]})` : ''}] ve vzorcích`,
+      });
+  } else pointsIssues(c as object, path, out);
+}
+
+/** Seznam obrysů přechodu nebo prohlubně. */
+export function sectionListIssues(list: unknown, path: string, min: number, out: Out): void {
+  const all: readonly Partial<LoftSection>[] = Array.isArray(list) ? list : [];
+  if (all.length < min || all.length > MAX_SECTIONS)
+    out.push({
+      path,
+      message: `obrysů { at, contour } je ${all.length} – potřeba ${min} až ${MAX_SECTIONS}`,
+    });
+  all.forEach((s, i) => {
+    const at = `${path}[${i}]`;
+    if (!isFormula(s?.at)) out.push({ path: `${at}.at`, message: 'chybí výška obrysu at' });
+    contourIssues(s?.contour, `${at}.contour`, out);
+    const d: unknown = s?.shift;
+    if (d !== undefined && !(Array.isArray(d) && d.length === 2 && d.every(isFormula)))
+      out.push({ path: `${at}.shift`, message: 'posun obrysu je [vzorec, vzorec]' });
+    if (s?.edge !== undefined && typeof s.edge !== 'boolean')
+      out.push({ path: `${at}.edge`, message: 'vyznačená hrana je true / false' });
+  });
+}
+
+export function loftIssues(s: LoftShape, path: string, out: Out): void {
+  sectionListIssues(s.sections, `${path}.sections`, 2, out);
+  if (s.smooth !== undefined && typeof s.smooth !== 'boolean')
+    out.push({ path: `${path}.smooth`, message: 'hladký přechod je true / false' });
+  for (const k of ['rimFillet', 'baseFillet'] as const)
+    if (s[k] !== undefined && !isFormula(s[k]))
+      out.push({ path: `${path}.${k}`, message: 'není vzorec ani číslo' });
+}
