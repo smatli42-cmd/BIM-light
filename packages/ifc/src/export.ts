@@ -24,6 +24,7 @@ import { writeWall } from './wall.ts';
 import { writeCoping } from './coping.ts';
 import { writeSlabs } from './slab.ts';
 import { writeSlabOpenings } from './slab-opening.ts';
+import type { WrittenOpenings } from './opening.ts';
 import { writeWindows } from './window.ts';
 import { writeRoofWindows } from './roof-window.ts';
 import { writeSpaces } from './space.ts';
@@ -60,13 +61,14 @@ function writeWalls(c: IfcContext, m: Model, spatial: Spatial) {
   const byType = new Map<string, { type: Raw; els: Raw[] }>();
   const byId = new Map<Id, Raw>();
   const mats = new Map<Id, Raw>();
+  const openings: WrittenOpenings = new Map();
   for (const wall of walls)
     c.report.attempt('wall', wall.id, () => {
       const storey = spatial.storeys.get(wall.storeyId);
       const type = types.get(wall.typeId);
       if (!storey) return `podlaží ${wall.storeyId} neexistuje`;
       if (!type) return `typ stěny ${wall.typeId} neexistuje`;
-      const entity = writeWall(c, m, wall, storey, type);
+      const entity = writeWall(c, m, wall, storey, type, openings);
       byId.set(wall.id, entity);
       const coping = writeCoping(c, m, wall, entity, storey, mats);
       byStorey.set(wall.storeyId, [
@@ -77,7 +79,7 @@ function writeWalls(c: IfcContext, m: Model, spatial: Spatial) {
       const els = [...(byType.get(wall.typeId)?.els ?? []), entity];
       byType.set(wall.typeId, { type: type.wallType, els });
     });
-  return { byStorey, byType, byId };
+  return { byStorey, byType, byId, openings };
 }
 
 type Groups = { byStorey: Map<Id, Raw[]>; byType: Map<string, { type: Raw; els: Raw[] }> };
@@ -142,7 +144,7 @@ export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcE
   writeSlabOpenings(c, m, slabs.byId);
   const roofs = writeRoofs(c, m, mainOnly(allRoofs(m)), spatial.storeys);
   const beams = writeBeams(c, m, mainOnly(allBeams(m)), spatial.storeys);
-  const windows = writeWindows(c, m);
+  const windows = writeWindows(c, m, walls.openings);
   const roofWindows = writeRoofWindows(c, m, roofs.byId, spatial.storeys);
   const railings = writeRailings(c, m, mainOnly(allRailings(m)), spatial.storeys);
   const stairs = writeStairs(c, m, mainOnly(allStairs(m)), spatial.storeys);

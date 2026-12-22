@@ -23,7 +23,7 @@ import { facetedBrep } from './brep.ts';
 import { placement, point2, type IfcContext } from './context.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
 import { exportBand, type TypeRefs } from './materials.ts';
-import { writeOpenings } from './opening.ts';
+import { writeOpenings, type WrittenOpenings } from './opening.ts';
 import { predefined, writeOccurrencePset } from './pset.ts';
 import { bool, en, str, type Raw } from './step.ts';
 
@@ -123,6 +123,7 @@ export function writeWall(
   w: Wall,
   storey: { placement: Raw; elevation: number },
   t: TypeRefs,
+  openings: WrittenOpenings,
 ): Raw {
   const h = wallHeight(m, w);
   const { dx } = localFrame(w);
@@ -156,6 +157,6 @@ export function writeWall(
     usage,
   ]);
   writeOccurrencePset(c, w.id, wall, name, props, w.status);
-  writeOpenings(c, m, w, wall, place, localFrame(w).to);
+  writeOpenings(c, m, w, wall, place, localFrame(w).to, openings);
   return wall;
 }

@@ -17,7 +17,7 @@ import {
 } from '@bim-light/core';
 import { placement, type IfcContext } from './context.ts';
 import { derivedGlobalId } from './guid.ts';
-import { writtenOpenings } from './opening.ts';
+import type { WrittenOpenings } from './opening.ts';
 import { doorOperation, panelOperation, partitioning } from './window-enums.ts';
 import { bool, en, int, real, str, typed, type Raw } from './step.ts';
 
@@ -185,11 +185,11 @@ export interface WindowGroups {
   readonly byType: Map<string, { type: Raw; els: Raw[] }>;
 }
 
-/** Zapíše výplně otvorů zapsaných stěn (otvor musí být už zapsaný – writeOpenings). */
-export function writeWindows(c: IfcContext, m: Model): WindowGroups {
+/** Zapíše výplně otvorů zapsaných stěn; `openings` = otvory, které zapsaly stěny (fronta 48-4). */
+export function writeWindows(c: IfcContext, m: Model, openings: WrittenOpenings): WindowGroups {
   const out: WindowGroups = { byStorey: new Map(), byType: new Map() };
   const types = new Map<Id, Raw>();
-  for (const [id, op] of writtenOpenings(c)) {
+  for (const [id, op] of openings) {
     const o = m.openings[id];
     // Otvor bez výplně není okno ani dveře – není co zapsat.
     if (!o?.fill) continue;
