@@ -1,6 +1,6 @@
 // Vlastní zapisovač textového STEP (ISO 10303-21) pro omezenou sadu entit IFC.
 // Hodnoty se skládají z malých pomocníků; čísla jsou vždy reálná (s tečkou), texty se kódují podle IFC
-// (apostrof zdvojený, znaky mimo ASCII jako \X2\…\X0\).
+// (apostrof zdvojený, znaky mimo ASCII jako \X2\…\X0\, mimo BMP jako \X4\…\X0\).
 
 /** Hotový kus zápisu (odkaz #n, výčet .X., text '…' …). */
 export interface Raw {
@@ -40,9 +40,13 @@ export function str(text: string): Raw {
     else if (ch === '\\') out += '\\\\';
     else if (code >= 32 && code < 127) out += ch;
     else {
-      let hex = '';
-      for (let i = 0; i < ch.length; i++) hex += ch.charCodeAt(i).toString(16).toUpperCase().padStart(4, '0');
-      out += `\\X2\\${hex}\\X0\\`;
+      // \X2\ = znak BMP (4 hexa číslice), \X4\ = znak mimo ni (8 hexa číslic), fronta 48-3.
+      const wide = code > 0xffff;
+      const hex = code
+        .toString(16)
+        .toUpperCase()
+        .padStart(wide ? 8 : 4, '0');
+      out += `\\X${wide ? 4 : 2}\\${hex}\\X0\\`;
     }
   }
   return raw(`'${out}'`);
