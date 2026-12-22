@@ -8,7 +8,7 @@ import * as L from './formula/limits.ts';
 import { AND_WORDS, FUNCTION_NAMES, NOT_WORDS, OR_WORDS, REPEAT_NAMES } from './formula/names.ts';
 import { ROUND_SEGMENTS, ROUND_SEGMENTS_RANGE, MAX_TRIANGLES } from '../mesh/index.ts';
 import { MEASURE_UNITS } from './measures.ts';
-import { DEFAULT_WALL } from './shapes-hollow.ts';
+import { DEFAULT_WALL } from './hollow-check.ts';
 import { LOFT_SEGMENTS } from './shapes-loft.ts';
 import { CYLINDER_SIDES_RANGE } from './shapes.ts';
 import { LOFT_SEGMENTS_RANGE, MAX_SECTIONS } from './validate-loft.ts';

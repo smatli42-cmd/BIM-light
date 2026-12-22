@@ -23,7 +23,9 @@ function partIssues(p: PartDef, path: string, roles: readonly string[]): Formula
   }
   const shape = shapeIssues(p, path);
   out.push(...shape);
-  const need: readonly string[] = shape.length ? ['dx', 'dy', 'dz'] : neededSizes(p);
+  // Neúplný tvar rozměry nepotřebuje znát; díl ze sítě (přechod, rotace) je nemá ani s chybou.
+  const loose = shape.length && !MESH_SHAPE_KINDS.includes(p.shape?.kind);
+  const need: readonly string[] = loose ? ['dx', 'dy', 'dz'] : neededSizes(p);
   for (const k of ['x', 'y', 'z', 'dx', 'dy', 'dz'] as const)
     if ((k.length === 1 || need.includes(k) || p[k] !== undefined) && !isFormula(p[k]))
       out.push({ path: `${path}.${k}`, message: 'chybí vzorec nebo číslo' });

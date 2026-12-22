@@ -2,6 +2,7 @@
 // počet a tvar obrysů přechodu. Hodnoty (zaoblení, výšky) zkontroluje výpočet.
 import { CONTOUR_FUNCTIONS, contourFunctionArgs, contourFunctionKind } from './contour-functions.ts';
 import type { ContourFunction, ContourSrc, LoftHollow, LoftSection, LoftShape } from './custom-types.ts';
+import { didYouMean } from './formula/names.ts';
 import type { FormulaIssue } from './formula/ast.ts';
 import { ROUND_SEGMENTS_RANGE } from '../mesh/index.ts';
 
@@ -60,7 +61,12 @@ export function contourIssues(c: ContourSrc | undefined, path: string, out: Out,
         path: `${path}.${kind}`,
         message: `${kind} je [${args.slice(0, min).join(', ')}${args[min] ? ` (, ${args[min]})` : ''}] ve vzorcích`,
       });
-  } else pointsIssues(c as object, path, out);
+  } else if ('points' in c) pointsIssues(c, path, out);
+  else {
+    const given = Object.keys(c)[0] ?? '';
+    const near = didYouMean(given, [...Object.keys(CONTOUR_FUNCTIONS), 'points', 'profileId', 'offset']);
+    out.push({ path, message: `neznámý obrys „${given}“${near} – obrys je ${KINDS}` });
+  }
 }
 
 /** Seznam obrysů přechodu nebo prohlubně. */

@@ -34,7 +34,7 @@ export function rowAt(rows: readonly Row[], w: number): Row {
   if (k < 0) k = rows.length - 1;
   const b = row(rows, k);
   const a = rows[k - 1];
-  if (!a || Math.abs(b.w - w) < 1e-9) return { w, pts: b.pts };
+  if (!a || Math.abs(b.w - w) < 1e-9) return { w, pts: b.pts, ...(b.edge && { edge: true }) };
   const t = (w - a.w) / (b.w - a.w);
   return {
     w,

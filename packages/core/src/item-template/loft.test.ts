@@ -281,6 +281,53 @@ describe(`${T}: přechod`, () => {
     for (const k of Object.keys(CONTOUR_FUNCTIONS)) expect(text).toContain(`{ ${k}: [`);
   });
 
+  it(`${T} / 5, 6: odsazení za šířku krčku nejde, překlep v obrysu poradí, chyba přechodu nechce rozměry (kontrola rozdílu)`, () => {
+    // Činka: dva čtverce 100 × 100 spojené krčkem širokým 10.
+    const points = [
+      ...[
+        [0, 0],
+        [100, 0],
+        [100, 45],
+        [200, 45],
+        [200, 0],
+        [300, 0],
+      ],
+      ...[
+        [300, 100],
+        [200, 100],
+        [200, 55],
+        [100, 55],
+        [100, 100],
+        [0, 100],
+      ],
+    ];
+    const by = (d: number) => issues(one(prism({ offset: { points }, by: d })));
+    expect(by(4)).toBe('');
+    for (const d of [6, 20]) expect(by(d)).toMatch(/contour\.by: odsazení \d+ mm se do obrysu nevejde/);
+    expect(issues(one(prism({ roundrect: [100, 50, 5] })))).toMatch(
+      /contour: neznámý obrys „roundrect“ – myslel jste „roundRect“\?/,
+    );
+    expect(issues(one(prism({ ellipse: [100, 50] }, { segments: 200 })))).not.toMatch(/dx|dy|dz/);
+  });
+
+  it(`${T} / 4: hrana obrysu na začátku zaoblení zůstane vidět`, () => {
+    const contour = { ellipse: [200, 200] };
+    const { mesh } = solid(
+      one(
+        loft(
+          [
+            { at: 0, contour },
+            { at: 90, contour, edge: true },
+            { at: 100, contour },
+          ],
+          { rimFillet: 10 },
+        ),
+      ),
+    );
+    const z = (i: number) => mesh.points[i]!.z;
+    expect(mesh.edges.some((e) => e.every((i) => Math.abs(z(i) - 90) < 1e-6))).toBe(true);
+  });
+
   it(`${T} / 7: půdorys WC – hrubá jeden obrys, střední i hrana poklopu; obrys je proti směru a souměrný`, () => {
     const { plan } = customItemTemplate(WC_BODY as CustomTemplate).build({});
     expect(plan.coarse).toHaveLength(1);

@@ -178,6 +178,30 @@ describe(`${T}: prohlubeň`, () => {
     expect(issues(one(shape))).toMatch(/stěna u výšky [\d.]+ má jen 2\.[012] mm/);
   });
 
+  it(`${T} / 5: tloušťku hlídá i zaoblený spodek, zúžení vnějšku mezi obrysy a posunutá šikmá stěna (kontrola rozdílu)`, () => {
+    const R = (w: number, d: number, r: number, at: number, shift?: number[]) => ({
+      at,
+      contour: { roundRect: [w, d, r] },
+      ...(shift && { shift }),
+    });
+    const low = { baseFillet: 60, rimFillet: 0 };
+    const deep = { sections: [R(380, 280, 30, 200), R(380, 280, 30, 10)] };
+    expect(issues(one(tub(deep, low)))).toMatch(
+      /hollow\.sections\[1\]: .*zmenši zaoblení spodku \(baseFillet\)/,
+    );
+    const waist = [R(400, 300, 20, 0), R(200, 300, 20, 100), R(400, 300, 20, 200)];
+    const inner = { sections: [R(300, 200, 20, 200), R(300, 200, 20, 10)] };
+    expect(issues(one(tub(inner, { sections: waist })))).toMatch(/vnitřní obrys přesahuje vnější o 50 mm/);
+    const slope = (shift?: number[]) => {
+      const sections = [R(1400, 876, 5, 100, shift), R(1400, 396, 5, 20, shift)];
+      return issues(
+        one(tub({ sections, wall: 6 }, { sections: [R(1700, 300, 5, 0), R(1700, 900, 5, 100)] })),
+      );
+    };
+    expect(slope()).toMatch(/má jen 3\.8 mm/);
+    expect(slope([13, 0])).toMatch(/má jen 3\.8 mm/);
+  });
+
   it(`${T} / 6: umyvadlo, rohová vana a dvojdřez – rozměry, flex, počet trojúhelníků, odkazy v prohlubni`, () => {
     const size = (d: CustomTemplateDef) => Object.values(solid(d).e.envelope).map(Math.round);
     expect(size(WALL_BASIN)).toEqual([600, 450, 850]);

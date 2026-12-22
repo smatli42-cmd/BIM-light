@@ -42,6 +42,25 @@ function groupsOf(ring: readonly Vec2[]): { groups: Group[]; dirs: Dir[] } {
   return { groups, dirs };
 }
 
+/** Body a středy hran odsazeného obrysu jsou od původního aspoň `d` – jinak se protilehlé hrany přešly (úzký krček). */
+function clear(ring: readonly Vec2[], groups: readonly Group[], d: number): boolean {
+  const need = (d - 1e-3 * (1 + d)) ** 2;
+  // I středy hran: krček přejdou jen hrany, jeho rohy zůstanou dost daleko.
+  const mids = groups.map(({ p }, i) => {
+    const q = at(groups, (i + 1) % groups.length).p;
+    return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+  });
+  return [...groups.map((g) => g.p), ...mids].every((p) =>
+    ring.every((a, i) => {
+      const b = at(ring, (i + 1) % ring.length);
+      const [dx, dy] = [b.x - a.x, b.y - a.y];
+      const l2 = dx * dx + dy * dy;
+      const t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)) : 0;
+      return (p.x - a.x - dx * t) ** 2 + (p.y - a.y - dy * t) ** 2 >= need;
+    }),
+  );
+}
+
 /** Obrys (proti směru hodin) odsazený o `d` dovnitř (záporné ven); null = nevejde se. */
 export function insetRing(ring: readonly Vec2[], d: number): Vec2[] | null {
   if (Math.abs(d) < EPS) return [...ring];
@@ -70,7 +89,7 @@ export function insetRing(ring: readonly Vec2[], d: number): Vec2[] | null {
     if (which < 0) {
       const out: Vec2[] = [...ring];
       for (const g of groups) for (const i of g.idx) out[i] = g.p;
-      return out;
+      return clear(ring, groups, Math.abs(d)) ? out : null;
     }
     const j = (which + 1) % n;
     const merged: Group = { p: at(groups, which).p, idx: [...at(groups, which).idx, ...at(groups, j).idx] };

@@ -1,108 +1,18 @@
 // Prohlubeň přechodu (navrh-3d-tvary 5.1, T4): vana, mísa umyvadla a WC, dřez. Těleso je jeden uzavřený plášť –
-// vnější stěna, okraj, vnitřní stěna a dno, nic se neodečítá. Kontroluje šířku okraje, tloušťku stěny a dna;
-// chyba říká, který obrys to je a o kolik.
+// vnější stěna, okraj, vnitřní stěna a dno, nic se neodečítá. Kontroluje výšky a šířku okraje,
+// tloušťku stěny a dna hlídá hollow-check.ts.
 import type { Vec2 } from '../geometry/index.ts';
-import { pointInRing } from '../profile/contour.ts';
 import type { LoftHollow, LoftShape } from './custom-types.ts';
 import { arcRings, ringOf, type LoftRing } from './loft-mesh.ts';
 import { endOf, filletOf, mm, sectionRows } from './loft-sections.ts';
-import { rowAt, type Row } from './loft-wall.ts';
+import type { Row, Uvw } from './loft-wall.ts';
+import { depthIn, gap, thickEnough } from './hollow-check.ts';
 import { num, type ShapeCtx } from './shape-context.ts';
 
-/** Nejmenší tloušťka stěny, když ji šablona nezadá (mm). */
-export const DEFAULT_WALL = 3;
 /** Rezerva zaokrouhlení (mm). */
 const TOL = 0.01;
 /** Užší zbytek rovného okraje (mm) je jen nepřesnost tětiv zaoblených rohů – okraj je plně kulatý. */
 const CLOSED = 0.5;
-/** Tětivy zaoblených rohů zmenší odstup obrysů o zlomek mm – tolik se tloušťce odpustí. */
-const CHORD = 0.2;
-
-/** Nahoru na desetiny – rada „zmenši aspoň o“ musí stačit. */
-const upTo = (v: number) => Math.ceil(v * 10 - 1e-6) / 10;
-
-function toSegment(p: Vec2, a: Vec2, b: Vec2): number {
-  const [dx, dy] = [b.x - a.x, b.y - a.y];
-  const l2 = dx * dx + dy * dy;
-  const t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)) : 0;
-  return Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t);
-}
-
-/** Vzdálenost bodu uvnitř obrysu k obrysu; záporná = bod je venku. */
-function depthIn(ring: readonly Vec2[], p: Vec2): number {
-  let d = Infinity;
-  ring.forEach((a, i) => (d = Math.min(d, toSegment(p, a, ring[(i + 1) % ring.length] as Vec2))));
-  return pointInRing(p, ring) ? d : -d;
-}
-
-/** Nejmenší odstup vnitřního obrysu od vnějšího v téže rovině (záporný = přesahuje). */
-const gap = (outer: readonly Vec2[], inner: readonly Vec2[]) =>
-  inner.reduce((m, p) => Math.min(m, depthIn(outer, p)), Infinity);
-
-/** Prostorová vzdálenost vnitřních bodů od vnější stěny (šikmá stěna je tenčí než vodorovný odstup). */
-function skew(outer: readonly Row[], inner: Row): number {
-  let best = Infinity;
-  const n = inner.pts.length;
-  for (let i = 0; i < n; i += 2) {
-    const p = inner.pts[i] as Vec2;
-    for (let k = 1; k < outer.length; k++) {
-      const [a, b] = [outer[k - 1] as Row, outer[k] as Row];
-      for (let j = 0; j < n; j += 2) {
-        const [q, r] = [a.pts[j] as Vec2, b.pts[j] as Vec2];
-        const [ux, uy, uz] = [r.x - q.x, r.y - q.y, b.w - a.w];
-        const [vx, vy, vz] = [p.x - q.x, p.y - q.y, inner.w - a.w];
-        const l2 = ux * ux + uy * uy + uz * uz;
-        const t = l2 ? Math.max(0, Math.min(1, (ux * vx + uy * vy + uz * vz) / l2)) : 0;
-        const d2 = (vx - ux * t) ** 2 + (vy - uy * t) ** 2 + (vz - uz * t) ** 2;
-        if (d2 < best) best = d2;
-      }
-    }
-  }
-  return Math.sqrt(best);
-}
-
-/** Index vnitřního obrysu nejblíž výšce (cesta v hlášce). */
-const nearest = (at: readonly number[], w: number) =>
-  at.reduce((b, v, i) => (Math.abs(v - w) < Math.abs((at[b] as number) - w) ? i : b), 0);
-
-/** Kontrola stěny a dna; false = chyba (nahlášená). */
-function thickEnough(
-  h: LoftHollow,
-  o: { readonly outer: readonly Row[]; readonly inner: readonly Row[]; readonly at: readonly number[] },
-  path: string,
-  c: ShapeCtx,
-): boolean {
-  const wall = h.wall === undefined ? DEFAULT_WALL : num(h.wall, `${path}.wall`, c);
-  if (wall === null) return false;
-  const fail = (w: number, message: string) => {
-    c.issues.push({ path: `${path}.sections[${nearest(o.at, w)}]`, message });
-    return false;
-  };
-  const [base, top] = [o.outer[0] as Row, o.outer.at(-1) as Row];
-  const floor = o.inner.at(-1) as Row;
-  const dir = Math.sign(top.w - base.w);
-  const under = (floor.w - base.w) * dir;
-  if (!h.through && under < wall - TOL)
-    return fail(
-      floor.w,
-      under < 0
-        ? `dno prohlubně je ${mm(-under)} mm pod spodkem předmětu – posuň ho aspoň na ${mm(base.w + dir * wall)}`
-        : `dno má tloušťku jen ${mm(under)} mm, nejméně ${mm(wall)} – posuň ho aspoň na ${mm(base.w + dir * wall)}`,
-    );
-  for (const r of o.inner) {
-    const flat = gap(rowAt(o.outer, r.w).pts, r.pts);
-    if (flat < -CHORD)
-      return fail(r.w, `vnitřní obrys přesahuje vnější o ${mm(-flat)} mm – zmenši ho nebo posuň (shift)`);
-    const real = Math.max(0, Math.min(flat, skew(o.outer, r)));
-    if (real < wall - CHORD)
-      return fail(
-        r.w,
-        `stěna u výšky ${mm(r.w)} má jen ${mm(real)} mm, nejméně ${mm(wall)} – zmenši vnitřní obrys aspoň ` +
-          `o ${upTo(wall - real)} mm na stranu, nebo zvětši vnější`,
-      );
-  }
-  return true;
-}
 
 /**
  * Vnitřní prstenec okraje po zaoblení obou hran. Plně kulatý okraj (poloměry = šířka) se slije s vnějším prstencem;
@@ -139,6 +49,8 @@ function endsMeet(h: LoftHollow, outer: readonly Row[], at: readonly number[], p
   return true;
 }
 
+const rowsOf = (arc: readonly Uvw[][]): Row[] => arc.map((pts) => ({ w: pts[0]?.z ?? 0, pts }));
+
 export interface HollowRings {
   readonly rings: readonly LoftRing[];
   readonly rims: readonly number[];
@@ -169,11 +81,16 @@ export function hollowRings(
   const rows = sectionRows(h.sections, `${path}.sections`, opt, c);
   const at = h.sections.map((q) => num(q.at, `${path}.sections`, c) ?? 0);
   if (!rows || !endsMeet(h, o.outer, at, path, c)) return null;
-  if (!thickEnough(h, { outer: o.outer, inner: rows, at }, path, c)) return null;
   const lowPath = h.through ? `${c.path}.shape.baseFillet` : `${path}.bottomFillet`;
   const bottom = endOf(rows, low, !h.through, lowPath, c);
-  const top = bottom && endOf([...bottom.rows].reverse(), rim, false, `${path}.rimFillet`, c);
-  if (!bottom || !top) return null;
+  if (!bottom) return null;
+  // Okraj se kontroluje bez zaoblení (tam se obě stěny sbíhají schválně), spodek a dno se zaoblením.
+  const base = h.through ? null : endOf([...o.outer].reverse(), o.base, true, lowPath, c);
+  const outer = base ? [...rowsOf(base.arc).reverse(), ...[...base.rows].reverse()] : o.outer;
+  const inner = h.through ? rows : [...bottom.rows, ...rowsOf(bottom.arc)];
+  if (!thickEnough(h, { outer, inner, at, base: o.base }, path, c)) return null;
+  const top = endOf([...bottom.rows].reverse(), rim, false, `${path}.rimFillet`, c);
+  if (!top) return null;
   const first = h.sections[0]?.edge;
   const last = h.sections.at(-1)?.edge;
   const own: LoftRing[] = [
