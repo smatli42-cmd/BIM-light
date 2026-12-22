@@ -1,6 +1,7 @@
 // Editor typů – Trámy a Zábradlí (docs/maketa-editor-typu-ostatni.md 2.4 a 2.5, ?flags=editor-typu-tramy, scéna
 // editor-typu-tramy): náhled, sekce, kóty a kopie. Změny jdou příkazy jádra.
 import { expect, test, type Page } from './base.ts';
+import { typeKind } from './helpers.ts';
 
 const M = 'maketa-editor-typu-ostatni';
 interface T {
@@ -28,7 +29,7 @@ async function open(page: Page, kind: string, mark: string, size = { width: 1600
   await page.goto('./?flags=editor-typu-tramy&ukazka=editor-typu-tramy');
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('tab-types').click();
-  await page.getByTestId(`type-kind-${kind}`).click();
+  await typeKind(page, kind);
   await page.getByTestId(`window-type-${mark}`).click();
 }
 const id = (page: Page, testid: string) => page.getByTestId(testid);
@@ -124,7 +125,7 @@ test(`${M} / 1: Nový ▾, kopie jen pro vybrané kusy, náhrada při mazání a
   await id(page, 'type-template-sklo').click();
   await expect(id(page, 'type-mark')).toHaveValue('Z4');
   await undo(page);
-  await id(page, 'type-kind-beams').click();
+  await typeKind(page, 'beams');
   await id(page, 'window-type-new').click();
   await id(page, 'type-template-ipe-160').click();
   await expect(id(page, 'type-name')).toHaveValue('IPE 160');
@@ -135,7 +136,7 @@ test(`${M} / 1: Nový ▾, kopie jen pro vybrané kusy, náhrada při mazání a
   expect(await type(page, 'beamTypes', 'T9')).toBeUndefined();
   await undo(page);
   expect(await type(page, 'beamTypes', 'T9')).toBeDefined();
-  await id(page, 'type-kind-railings').click();
+  await typeKind(page, 'railings');
   await id(page, 'type-more').click();
   await id(page, 'type-purge').click();
   expect(await type(page, 'railingTypes', 'Z2')).toBeUndefined();
@@ -151,17 +152,23 @@ test(`${M} / 3: velikost Velké na 1366 × 768 a úzké okno nic neořízne`, as
     ),
   );
   for (const width of [1366, 1024]) {
-    for (const [kind, mark, name] of [
-      ['beams', 'T1', 'ends'],
-      ['railings', 'Z1', 'post'],
+    for (const [kind, mark, names] of [
+      ['beams', 'T9', ['sec', 'mat', 'ends', 'role', 'props']],
+      ['railings', 'Z1', ['rail', 'post', 'fill', 'ends', 'props']],
     ] as const) {
       await open(page, kind, mark, { width, height: 768 });
-      await section(page, name);
+      // Širší písmo (jako na Linuxu v CI), ať test chytí přetečení i na Windows.
+      await page.addStyleTag({ content: '* { font-family: Verdana, "DejaVu Sans" !important }' });
+      for (const name of names) await section(page, name);
       const over = await page.evaluate(() => {
         const box = document.querySelector('.ts-sections')!;
-        return box.scrollWidth - box.clientWidth;
+        const right = box.getBoundingClientRect().right;
+        const wide = [...box.querySelectorAll('button, input, select, p')].filter(
+          (e) => e.getBoundingClientRect().right > right + 1,
+        );
+        return [box.scrollWidth - box.clientWidth, ...wide.map((e) => e.outerHTML.slice(0, 90))];
       });
-      expect(over, `${kind} ${width}`).toBeLessThanOrEqual(0);
+      expect(over, `${kind} ${width}`).toEqual([0]);
     }
   }
 });
@@ -170,7 +177,7 @@ test(`${M}: bez přepínače zůstává dnešní editor trámů a zábradlí`, a
   await page.goto('./?ukazka=editor-typu-tramy');
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('tab-types').click();
-  await id(page, 'type-kind-railings').click();
+  await typeKind(page, 'railings');
   await expect(id(page, 'type-editor-dialog')).toBeVisible();
   await expect(page.locator('.ts-stage')).toHaveCount(0);
 });
