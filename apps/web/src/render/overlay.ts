@@ -10,6 +10,7 @@ import {
   type Vec2,
   type Model,
 } from '@bim-light/core';
+import type { Viewport } from '../canvas/viewport.ts';
 import { uiPx } from '../session/ui-scale.ts';
 import type { Session } from '../session/session.ts';
 import type { Overlay } from '../interaction/types.ts';
@@ -29,10 +30,10 @@ export function seg(ctx: Ctx, a: Vec2, b: Vec2) {
   ctx.stroke();
 }
 
-function poly(ctx: Ctx, s: Session, pts: readonly Vec2[], closed = true) {
+function poly(ctx: Ctx, v: Viewport, pts: readonly Vec2[], closed = true) {
   ctx.beginPath();
   pts.forEach((p, i) => {
-    const q = s.viewport.toScreen(p);
+    const q = v.toScreen(p);
     if (i === 0) ctx.moveTo(q.x, q.y);
     else ctx.lineTo(q.x, q.y);
   });
@@ -53,13 +54,9 @@ export function drawWallOutlines(
   ctx.lineWidth = width;
   for (const id of ids)
     for (const [loop, closed] of outlinesOf(model, id, geoms, s.view.scale)) {
-      poly(ctx, s, loop, closed);
+      poly(ctx, s.viewport, loop, closed);
       ctx.stroke();
     }
-}
-
-function drawSnap(ctx: Ctx, s: Session, o: Overlay) {
-  if (o.snap) drawSnapMarker(ctx, s.viewport.toScreen(o.snap.point), o.snap.label);
 }
 
 /** Značka přichycení s popiskem (čtvereček) – půdorys, papír razítka a výkresu (základ 20). */
@@ -88,22 +85,19 @@ export function drawGuideLines(
 /** Šedá rozpracovaného zbytku (barva rozhraní, ne kresby modelu). */
 const PENDING = '#9a9a9a';
 
-export function drawOverlay(ctx: Ctx, s: Session, o: Overlay) {
-  const v = s.viewport;
-  // Předzvýraznění jen pod kurzorem v okně (po odjetí myši, např. do 3D okna, zmizí).
-  if (o.hover?.length && s.cursor.inside) drawWallOutlines(ctx, s, o.hover, AUX_LIGHT, 1.5);
-  if (o.selected?.length) drawWallOutlines(ctx, s, o.selected, SELECT, 2);
+/** Náhled, pomocné čáry a zadané body – půdorys i okno řezu. */
+export function drawMarks(ctx: Ctx, v: Viewport, o: Overlay) {
   ctx.strokeStyle = AUX;
   ctx.lineWidth = 1;
   for (const g of o.ghosts ?? []) {
-    poly(ctx, s, g);
+    poly(ctx, v, g);
     ctx.fillStyle = 'rgba(43,140,255,0.12)';
     ctx.fill();
     ctx.stroke();
   }
   ctx.strokeStyle = PENDING;
   for (const g of o.pending ?? []) {
-    poly(ctx, s, g);
+    poly(ctx, v, g);
     ctx.fillStyle = 'rgba(128,128,128,0.12)';
     ctx.fill();
     ctx.stroke();
@@ -116,6 +110,20 @@ export function drawOverlay(ctx: Ctx, s: Session, o: Overlay) {
     seg(ctx, { x: p.x - 6, y: p.y }, { x: p.x + 6, y: p.y });
     seg(ctx, { x: p.x, y: p.y - 6 }, { x: p.x, y: p.y + 6 });
   }
+}
+
+/** Značka přichycení a rámeček výběru – půdorys i okno řezu. */
+export function drawPointerMarks(ctx: Ctx, v: Viewport, o: Overlay) {
+  if (o.snap) drawSnapMarker(ctx, v.toScreen(o.snap.point), o.snap.label);
+  if (o.box) drawSelectBox(ctx, o.box);
+}
+
+export function drawOverlay(ctx: Ctx, s: Session, o: Overlay) {
+  const v = s.viewport;
+  // Předzvýraznění jen pod kurzorem v okně (po odjetí myši, např. do 3D okna, zmizí).
+  if (o.hover?.length && s.cursor.inside) drawWallOutlines(ctx, s, o.hover, AUX_LIGHT, 1.5);
+  if (o.selected?.length) drawWallOutlines(ctx, s, o.selected, SELECT, 2);
+  drawMarks(ctx, v, o);
   const geoms = allWallGeometry(s.model, s.storeyId);
   ctx.lineWidth = 3;
   for (const f of o.faces ?? []) {
@@ -123,11 +131,10 @@ export function drawOverlay(ctx: Ctx, s: Session, o: Overlay) {
     const path =
       isOutlineRef(f) || f.openingId ? facePathOrNull(s.model, f) : g ? edgePath(g, f.face) : undefined;
     if (!path) continue;
-    poly(ctx, s, tessellate(path), false);
+    poly(ctx, v, tessellate(path), false);
     ctx.stroke();
   }
-  drawSnap(ctx, s, o);
-  if (o.box) drawSelectBox(ctx, o.box);
+  drawPointerMarks(ctx, v, o);
 }
 
 /** Rámeček výběru (obrazovka): zleva doprava plná čára, zprava doleva (crossing) čárkovaná – půdorys i papír. */

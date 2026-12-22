@@ -19,7 +19,7 @@ import {
   type Vec2,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
-import { SNAP_PX } from '../section/snap-mark.ts';
+import { SNAP_PX } from '../../session/session.ts';
 import { snapLabel } from '../../interaction/tools/wall-chain.ts';
 import { paperSnap, type PaperRect } from './paper-snap.ts';
 import { osnapOption } from '../../session/osnap.ts';

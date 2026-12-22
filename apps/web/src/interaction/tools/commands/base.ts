@@ -20,8 +20,8 @@ import { clearTyped, editTyped } from '../../../session/ui-state.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, ToolId, TrackerField } from '../../types.ts';
 import { snapLabel } from '../wall-chain.ts';
 import { moveSelectionParams } from '../../../session/move-selection.ts';
-import { polarSnap } from './polar.ts';
 import { rotateCenter } from './rotate-center.ts';
+import { planSpace, type CommandSpace } from './space.ts';
 
 export abstract class PointCommand implements Tool {
   abstract readonly id: ToolId;
@@ -51,10 +51,14 @@ export abstract class PointCommand implements Tool {
 
   /** Body přichycení k výběru, když je krok chce (jinak nic). */
   private centerSnap() {
-    return this.snapsToSelection() ? rotateCenter(this.s.model, this.sel) : null;
+    return this.space.plan && this.snapsToSelection() ? rotateCenter(this.s.model, this.sel) : null;
   }
 
-  constructor(protected readonly s: Session) {
+  constructor(
+    protected readonly s: Session,
+    /** Rovina zadání: půdorys, nebo okno řezu (space.ts). */
+    protected readonly space: CommandSpace = planSpace(s),
+  ) {
     this.ids = [...s.selection.walls];
     this.openingIds = this.ids.length ? [] : [...s.selection.openings];
     this.sel = moveSelectionParams(s.selection);
@@ -89,12 +93,12 @@ export abstract class PointCommand implements Tool {
   move(p: PointerInfo) {
     this.last = p;
     const from = this.from();
-    const polar: Partial<SnapOptions> = this.polar ? polarSnap(this.s.model, this.s.storeyId, this.sel) : {};
+    const polar: Partial<SnapOptions> = this.polar ? this.space.polar(this.sel) : {};
     const center = this.centerSnap();
     const points = center ? [...center.points, ...(polar.points ?? [])] : polar.points;
     // Základní i cílový bod se přichytávají i k vybraným prvkům (originálu) – AutoCAD, Revit; vyloučení
     // vybraných stěn bránilo přichytit kopii příčky k příčce samé (hlášení uživatele 2026-11-29).
-    this.snapRes = this.s.snap(p.world, {
+    this.snapRes = this.space.snap(p.world, {
       from,
       alt: p.alt,
       orthoOnly: p.shift,

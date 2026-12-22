@@ -1,5 +1,15 @@
 // Výběr rámečkem a přesun výběru tažením myší (pravidla-interakce: Výběr; základ 25).
-import { add, allWallGeometry, rectOf, roundTo, sub, type Id, type Vec2 } from '@bim-light/core';
+import {
+  add,
+  allWallGeometry,
+  rectOf,
+  roundTo,
+  sub,
+  type Id,
+  type PickIds,
+  type Vec2,
+} from '@bim-light/core';
+import type { Viewport } from '../../../canvas/viewport.ts';
 import type { Session } from '../../../session/session.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { Overlay, PointerInfo } from '../../types.ts';
@@ -7,6 +17,17 @@ import { applyBoxPick, type BoxOp } from './box-op.ts';
 import { boxPick } from './box-pick.ts';
 
 const far = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y) > DRAG_PX;
+
+/** Plocha rámečku: výřez a co v něm leží (`crossing` = i protnuté prvky); půdorys nebo okno řezu. */
+export interface BoxSurface {
+  readonly viewport: Viewport;
+  pick(a: Vec2, b: Vec2, crossing: boolean): PickIds;
+}
+
+const planBox = (s: Session): BoxSurface => ({
+  viewport: s.viewport,
+  pick: (a, b, crossing) => boxPick(s, rectOf(a, b), crossing),
+});
 
 /** Rámeček: zleva doprava jen celé prvky, zprava doleva i protnuté; Shift přidá, Ctrl odebere. */
 export class BoxMode implements Mode {
@@ -18,6 +39,7 @@ export class BoxMode implements Mode {
     private readonly s: Session,
     private readonly a: Vec2,
     private readonly op: BoxOp,
+    private readonly on: BoxSurface = planBox(s),
   ) {
     this.b = a;
   }
@@ -31,10 +53,10 @@ export class BoxMode implements Mode {
     this.active = false;
     const s = this.s;
     if (!this.moved) return applyBoxPick(s.selection, null, this.op);
-    const v = s.viewport;
-    const r = rectOf(v.toWorld(this.a), v.toWorld(this.b));
+    const v = this.on.viewport;
     // Všechny druhy, které vrací jádro; Shift přidá a nic neubere (revize 52-1), Ctrl odebere.
-    applyBoxPick(s.selection, boxPick(s, r, this.b.x < this.a.x), this.op);
+    const got = this.on.pick(v.toWorld(this.a), v.toWorld(this.b), this.b.x < this.a.x);
+    applyBoxPick(s.selection, got, this.op);
   }
 
   down() {

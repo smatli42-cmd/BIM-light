@@ -2,6 +2,7 @@
 // dostává už převedené události, takže jde testovat i mimo prohlížeč.
 import type { Vec2 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
+import { isNumberKey } from '../session/ui-state.ts';
 import { cursorOnly } from './cursor-only.ts';
 import { handleKey } from './keyboard.ts';
 import { planSurface, type Surface } from './surface.ts';
@@ -16,8 +17,13 @@ export interface RawPointer {
   readonly alt: boolean;
 }
 
+/** Klávesy psaní čísla do trackeru (vedle číslic). */
+const TYPING_KEYS = ['Backspace', 'Tab', 'Enter'];
+
 export class Controller {
   private pan: { x: number; y: number } | null = null;
+  /** Shift a Alt při posledním pohybu myši (napsané číslo směr ani přichycení nezmění). */
+  private held = { shift: false, alt: false };
 
   constructor(
     private readonly s: Session,
@@ -43,6 +49,7 @@ export class Controller {
 
   private track(p: PointerInfo) {
     this.surface.cursor = { screen: p.screen, world: p.world, inside: true };
+    this.held = { shift: p.shift, alt: p.alt };
   }
 
   down(r: RawPointer) {
@@ -105,9 +112,12 @@ export class Controller {
     const used = handleKey(this.s, k, this.surface);
     if (used) {
       const c = this.surface.cursor;
+      const typing = isNumberKey(k.key) || TYPING_KEYS.includes(k.key);
+      const shift = k.shift || (typing && this.held.shift);
+      const alt = k.alt || (typing && this.held.alt);
       if (c.inside)
         this.surface.tool.move(
-          this.info({ x: c.screen.x, y: c.screen.y, button: 0, shift: k.shift, ctrl: k.ctrl, alt: k.alt }),
+          this.info({ x: c.screen.x, y: c.screen.y, button: 0, shift, ctrl: k.ctrl, alt }),
         );
       this.surface.changed('state');
     }

@@ -2,7 +2,7 @@
 // radiální (střed → výchozí směr → úhel mezi kopiemi). Počet, druh pole a rozteč / celková délka se
 // nastavují v panelu. Lineární pole jde pro všechny druhy prvků přes společný příkaz selection.copyArray
 // (pravidla-interakce: přesun a kopie 5, např. 6 × 4200 podél pomocné čáry); radiální jen se stěnami.
-import { rotate, sub, type Vec2, type WallTransform } from '@bim-light/core';
+import { rotate, type Vec2, type WallTransform } from '@bim-light/core';
 import type { Overlay } from '../../types.ts';
 import { PointCommand } from './base.ts';
 import { turnAngle } from './rotate-center.ts';
@@ -14,8 +14,13 @@ export class ArrayTool extends PointCommand {
   readonly id = 'array';
   protected override polar = true;
 
+  /** Druh pole z panelu; v okně řezu jen lineární (radiální otáčí v půdorysu). */
+  private get radialMode(): boolean {
+    return this.s.options.arrayRadial && this.space.plan;
+  }
+
   protected override get steps(): readonly string[] {
-    return this.s.options.arrayRadial
+    return this.radialMode
       ? [
           'Radiální pole: klikni střed. Počet nastav v panelu vpravo.',
           'Klikni výchozí směr.',
@@ -30,7 +35,7 @@ export class ArrayTool extends PointCommand {
   }
 
   protected override typedLabel() {
-    return this.s.options.arrayRadial ? 'Úhel' : 'Vzdálenost';
+    return this.radialMode ? 'Úhel' : 'Vzdálenost';
   }
 
   /** Otočení kopií radiálního pole (jen stěny). */
@@ -54,23 +59,22 @@ export class ArrayTool extends PointCommand {
 
   /** Radiální pole: střed se přichytí jako u Otočit (pokyn uživatele 2026-12-12). */
   protected override rotating() {
-    return this.s.options.arrayRadial;
+    return this.radialMode;
   }
 
   protected override liveValue() {
-    if (!this.s.options.arrayRadial) return super.liveValue();
+    if (!this.radialMode) return super.liveValue();
     return `${String(this.radialStep() ?? 0).replace('.', ',')}°`;
   }
 
   /** Lineární pole přes obecný příkaz: vektor rozteče (nebo celé délky) a počet kopií. */
   private arrayParams() {
     const base = this.points[0];
-    if (!base || !this.cur || this.s.options.arrayRadial) return null;
+    if (!base || !this.cur || this.radialMode) return null;
     const count = Math.max(2, Math.round(this.s.options.arrayCount)) - 1;
-    const v = sub(this.cur, base);
     return {
       ...this.sel,
-      vector: { x: v.x, y: v.y, z: 0 },
+      vector: this.space.vector(base, this.cur),
       count,
       mode: this.s.options.arrayMode,
       ...groupCopyParam(this.s),
@@ -79,15 +83,14 @@ export class ArrayTool extends PointCommand {
 
   /** Radiální pole umí jen stěny (wall.copy s otočením). */
   private get radial() {
-    return this.s.options.arrayRadial && this.ids.length > 0;
+    return this.radialMode && this.ids.length > 0;
   }
 
   protected click(p: Vec2) {
-    const need = this.s.options.arrayRadial ? 2 : 1;
+    const need = this.radialMode ? 2 : 1;
     const typed = this.typedNumber() !== null || this.typedNumber('ang') !== null;
     if (this.points.length < need && !(typed && this.points.length >= 1)) return this.next(p);
-    if (this.s.options.arrayRadial && !this.radial)
-      this.s.toast('Radiální pole jde zatím jen se stěnami.', 'bad');
+    if (this.radialMode && !this.radial) this.s.toast('Radiální pole jde zatím jen se stěnami.', 'bad');
     else if (this.radial) {
       const transforms = this.transforms();
       if (transforms?.length) this.s.run('wall.copy', { wallIds: this.ids, transforms });

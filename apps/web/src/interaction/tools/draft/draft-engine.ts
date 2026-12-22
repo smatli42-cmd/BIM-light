@@ -76,6 +76,11 @@ export class DraftEngine {
     return draftDefaults(this.s);
   }
   /** Řetěz bodů (řetězová čára, šrafa mnohoúhelníkem). */
+  /** Popisek přichycení bodu pod kurzorem; null = volný bod nebo napsané číslo. */
+  get label(): string | null {
+    return this.snapRes?.label ?? null;
+  }
+
   get chain(): boolean {
     return this.kind === 'polyline' || (this.kind === 'hatch' && this.d.hatch === 'polygon');
   }
