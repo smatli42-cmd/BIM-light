@@ -57,6 +57,8 @@ svislé pruty*, *Ocel – vodorovná lanka* a *Sklo s madlem*. Typy upravíš v 
 Nad poli každé sekce je **obrázek volby** pod myší (kotvení sloupku v řezu, madlo, výplň a přesahy v pohledu),
 zvýrazněné je to, co volba mění – stejně jako u schodiště (Obrázky voleb v Editoru typů).
 
+Nové okno s velkým náhledem popisuje stránka [Typy trámů a zábradlí](napoveda:typy-tramu).
+
 ## Profily, přesah a konce
 
 **Profil madla** vybereš z nabídky: kovová trubka, jekl, plochá ocel, ovál, dřevěné kulaté a dřevěné hranaté;
