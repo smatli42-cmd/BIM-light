@@ -55,6 +55,7 @@ export class WindowTool implements Tool {
       openSide: p.openSide,
       mirror: u.mirror,
       status: this.s.options.newStatus,
+      ...(this.kind === 'window' && u.sill !== null ? { sill: u.sill } : {}),
     };
   }
 

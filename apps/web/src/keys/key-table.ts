@@ -166,7 +166,7 @@ const OTHER: readonly KeyEntry[] = [
   k('Backspace', 'Výběr', 'Smazat výběr'),
   k('Tab', 'Výběr', 'Další prvek pod kurzorem (karta ho ukáže)'),
   k('Shift+Tab', 'Výběr', 'Předchozí prvek pod kurzorem'),
-  k('Space', 'Výběr', 'Otočit vybraný nábytek (předměty, skříně) o 90°', 'item.rotate90'),
+  k('Space', 'Výběr', 'Otočit vybraný nábytek o 90°; u vybraných oken a dveří levé ↔ pravé', 'item.rotate90'),
   k('Space', 'Kreslení stěny', 'Převrátit stranu stěny', 'wall.flipSide'),
   k('Space', 'Vkládání nábytku', 'Otočit vkládaný předmět / volnou skříň o 90°'),
   k('M', 'Kreslení stěny', 'Druh úseku řetězu (úsečka / oblouk)'),

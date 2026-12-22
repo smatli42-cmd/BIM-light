@@ -1,6 +1,7 @@
 // Info box vybraného okna / dveří (Ardit přepínač Instance / Typ, katalog okna-dveře 22): instance =
 // typ, parapet, označení v popisce, zateplení přes rám, strana otvírání, levé / pravé, stav; typ = parametry typu (WindowTypeFields).
 import { handOf, KIND_NAMES, openingSillHeight, type Opening, type WindowType } from '@bim-light/core';
+import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { windowUi } from '../../session/window-state.ts';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
@@ -98,6 +99,13 @@ function Instance({ s, ops, t }: { s: Session; ops: Opening[]; t: WindowType }) 
 export function WindowInfo({ s, ops }: { s: Session; ops: Opening[] }) {
   const t = ops[0]?.fill ? s.model.windowTypes[ops[0].fill.typeId] : undefined;
   if (!t) return null;
+  // Nový panel: typ se mění jen v Editoru typů (záložka s celým formulářem odpadla i u smíšeného výběru).
+  if (flag('editor-typu-okna-2'))
+    return (
+      <section data-testid="sel-window">
+        <Instance s={s} ops={ops} t={t} />
+      </section>
+    );
   const u = windowUi(s);
   const tab = (k: 'instance' | 'type', label: string) => (
     <button

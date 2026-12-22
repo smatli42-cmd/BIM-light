@@ -2,6 +2,7 @@
 // projektu, výška spodní hrany (null = z bodu kliku: střed okna v bodě), ukotvení, pole mezi
 // krokvemi. Stav rozhraní mimo model, jeden na session.
 import type { Vec2 } from '@bim-light/core';
+import { flag } from '../flags.ts';
 import type { Session } from './session.ts';
 
 export interface RoofWindowDefaults {
@@ -41,6 +42,7 @@ export function roofWindowPlaceParams(s: Session, point: Vec2) {
     anchor: d.anchor,
     fitRafters: d.fitRafters,
     atPoint: true,
+    ...(flag('editor-typu-okna-2') ? { status: s.options.newStatus } : {}),
     ...(d.sill !== null ? { sill: d.sill } : {}),
   };
 }
