@@ -1,6 +1,7 @@
 // Kontrola tvaru obloukové stěny (Z5): vnitřní líc musí mít kladný poloměr (poloměr osy větší než
 // tloušťka na vnitřní straně) a oblouk nejvýš 350° (kruh se skládá aspoň ze dvou stěn). Editor změnu,
 // která by to porušila, odmítne s vysvětlením.
+import { selfCrossAt } from '../profile/contour.ts';
 import { arcData, dist, pathLength } from '../geometry/index.ts';
 import { signedArea } from '../junction/half-plane.ts';
 import { outlinePolygon } from './outline.ts';
@@ -43,6 +44,7 @@ function outlineProblem(model: Model, w: Wall): string | null {
     return 'Stěna z obrysu má jen jeden materiál – zvolte typ s jednou vrstvou (např. ŽB stěna 200, Zdivo 300)';
   if (w.taper) return 'Stěna z obrysu nemůže být lichoběžníková';
   if (Math.abs(signedArea(outlinePolygon(w))) < 100) return 'Obrys stěny nemá plochu';
+  if (selfCrossAt(outlinePolygon(w))) return 'Obrys stěny se sám protíná';
   return null;
 }
 

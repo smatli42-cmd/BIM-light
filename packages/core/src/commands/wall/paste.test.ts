@@ -73,3 +73,28 @@ describe('revize 09-1: vložení stěn ze schránky', () => {
     expect(allWalls(f.model)).toHaveLength(1);
   });
 });
+
+describe('fronta R1204-4: obrys vložené stěny se sám neprotíná', () => {
+  const paste = (points: { x: number; y: number }[]) => {
+    const f = fixture();
+    const rc = f.model.wallTypes[f.type('ŽB stěna 200')]!;
+    const spec = {
+      typeId: rc.id,
+      path: { kind: 'line', start: { x: 0, y: 0 }, end: { x: 3000, y: 0 } },
+      side: 'left',
+      referenceLine: 'face',
+      outline: { points, bulges: points.map(() => 0) },
+    };
+    return f.editor.execute('wall.paste', { storeyId: f.storeyId, walls: [spec] });
+  };
+
+  it('fronta R1204-4: překřížený obrys se odmítne, obdélník projde', () => {
+    const r = paste([vec(0, 0), vec(3000, 1000), vec(3000, 0), vec(0, 2000)]);
+    expect(!r.ok && r.error.message).toContain('protíná');
+    expect(paste([vec(0, 0), vec(3000, 0), vec(3000, 1000), vec(0, 1000)]).ok).toBe(true);
+  });
+
+  it('fronta R1204-4: dva body bez oblouku nemají plochu', () => {
+    expect(paste([vec(0, 0), vec(3000, 0)]).ok).toBe(false);
+  });
+});
