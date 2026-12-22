@@ -95,10 +95,11 @@ function text(p: Extract<Primitive, { kind: 'text' }>, f: Frame, scale: number, 
 
 /** Úseky kresby; každý další začíná maskou. */
 function maskRuns(prims: readonly Primitive[]): Primitive[][] {
-  const runs: Primitive[][] = [[]];
+  let run: Primitive[] = [];
+  const runs = [run];
   for (const p of prims) {
-    if (p.kind === 'fill' && p.source.role === SYMBOL_MASK_ROLE) runs.push([]);
-    runs[runs.length - 1]!.push(p);
+    if (p.kind === 'fill' && p.source.role === SYMBOL_MASK_ROLE) runs.push((run = []));
+    run.push(p);
   }
   return runs;
 }
