@@ -38,10 +38,7 @@ test(`${P}: výběr kombinace přepne vrstvy pohledu, styl zůstane`, async ({ p
   expect(after.combo).toBe('Jen konstrukce');
   expect(after.styleId).toBe(before.styleId);
   expect(after.local).toBe(0);
-  await expect(page.getByTestId('layer-Nábytek').getByTestId('layer-eye')).toHaveAttribute(
-    'data-mode',
-    'hidden',
-  );
+  await expect(page.getByTestId('layer-Nábytek')).toHaveAttribute('data-mode', 'hidden');
   // Prázdná volba = zpět na výchozí kombinaci stylu.
   await page.getByTestId('layer-combo-select').selectOption('');
   expect((await state(page)).combo).toBeNull();
@@ -63,8 +60,7 @@ test(`${P}: Uložit jako… založí kombinaci, ne styl; přejmenovat, přepsat 
   await page.getByTestId('layer-combo-name').press('Enter');
   expect((await state(page)).combo).toBe('Přejmenovaná');
   // Místní úprava (modrá tečka) nad kombinací → Přepsat ji zapíše do kombinace.
-  await page.getByTestId('layer-Desky').getByTestId('layer-eye').click();
-  await page.getByTestId('layer-Desky').getByTestId('layer-mode-hidden').click();
+  await page.getByTestId('layer-Desky').getByTestId('layer-state-hidden').click();
   expect((await state(page)).local).toBe(1);
   await page.getByTestId('layer-combo-overwrite').click();
   st = await state(page);

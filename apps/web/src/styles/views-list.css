@@ -91,8 +91,7 @@
   flex: 1;
   min-width: 0;
 }
-.view-rules fieldset,
-.layer-fieldset {
+.view-rules fieldset {
   border: 0;
   margin: 0;
   padding: 0;

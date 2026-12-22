@@ -13,48 +13,39 @@ značka řezu…).
 
 ## Panel Vrstvy
 
-- **▸ / ▾** rozbalí podkategorie, **Rozbalit vše / Sbalit** celý strom.
-- **Oko u rodiče** skryje celou větev (děti si pamatují svůj stav). **◐** = část podkategorií je skrytá;
-  klik na ◐ ukáže všechno.
-- **Zámek** – vrstvu nejde vybrat ani upravit; zamčený rodič zamkne i děti.
-- **Číslo** za názvem = kolik prvků podkategorie je v tomto podlaží; prázdné jsou šedé.
-- **Modrá tečka** = vrstva je upravená jen v tomto pohledu (oproti stylu). **× Zrušit úpravy** vrátí styl.
-- **Hledání** prohledá celý strom i skupiny anotací (najde i „řez“, „kót“, „hladina“, „popiska“).
-- Ve **3D** okně je strom stejný (se Šrafami, třemi stavy a kombinacemi), jen bez Anotací a skupin
-  anotací – ty se ve 3D nekreslí. Šedá ve 3D zatím platí jen pro úpravy povrchů, šrafy a spárořez.
+Před názvem každé vrstvy stojí **tři ikony stavu** (Normální, Šedá, Skrytá) a **zámek**, vždy ve stejných sloupcích.
+Podobně to má Vectorworks. Vyzkoušej na [ukázce panelu](ukazka:panel-hladin).
 
-## Panel Vrstvy – Sloupce (zatím `?flags=panel-hladin`)
-
-Nová podoba panelu: před názvem každé vrstvy stojí **tři ikony stavu** (Normální, Šedá, Skrytá) a **zámek**, vždy
-ve stejných sloupcích. Podobně to má Vectorworks. Vyzkoušej na [ukázce panelu](ukazka:panel-hladin).
-
-- **Klik na ikonu** stav rovnou nastaví, nabídka se neotevírá. Tečka pod ikonou rodiče = tento stav mají některé
-  podkategorie; **druhý klik na aktivní ikonu** je sjednotí. Podkategorie skrytého nebo šedého rodiče mají ztlumené
-  ikony a bublina řekne, kvůli komu.
+- **Klik na ikonu** stav rovnou nastaví. Tečka pod ikonou rodiče = tento stav mají některé podkategorie; **druhý klik
+  na aktivní ikonu** je sjednotí. Podkategorie skrytého nebo šedého rodiče mají ztlumené ikony a bublina řekne, kvůli
+  komu (jejich vlastní stav si pamatují).
+- **Zámek** – vrstvu nejde vybrat ani upravit; zamčený rodič zamkne i děti. Šrafy zámek nemají.
 - **Víc vrstev najednou:** stiskni ikonu a **táhni přes sloupec** nahoru nebo dolů (jde to i u zámků). Je to jeden
   krok Zpět, Esc tažení zruší. **Shift + klik** nastaví řádky od posledního kliknutého.
 - **Všechny vrstvy** nad seznamem mění stav nebo zámek všem, i skupinám anotací. Vpravo jsou **Rozbalit vše**
   a **Sbalit vše**.
 - **Rozbalení:** klik na název nebo na šipku vpravo. Odsazuje se jen název.
-- **Modrá tečka** = upraveno jen v tomto pohledu; **klik na ni** vrátí jen tuhle vrstvu podle stylu.
+- **Modrá tečka** = upraveno jen v tomto pohledu (oproti stylu); **klik na ni** vrátí jen tuhle vrstvu podle stylu,
+  **× Zrušit úpravy** vrátí všechny.
 - **Alt + klik na Normální** = jen tato vrstva, znovu vrátí ostatní. **Pravý klik** na ikonu skryje / zobrazí.
-- **Číslo vpravo** = počet prvků. V úzkém panelu je v bublině u názvu a akce kombinací jsou pod **Další ▾**.
+- **Číslo vpravo** = kolik prvků podkategorie je v tomto podlaží. V úzkém panelu je v bublině u názvu a akce
+  kombinací jsou pod **Další ▾**.
+- **Hledání** prohledá celý strom i skupiny anotací (najde i „řez“, „kót“, „hladina“, „popiska“).
 - **Klávesy** platí po kliknutí na název (nebo přes Tab): ↑ ↓ řádky, → ← rozbalit a sbalit, **1 2 3** stav, mezerník
   skrýt / zobrazit, **Z** zámek, Shift + ↑ ↓ výběr více řádků, písmeno skočí na vrstvu, Ctrl + F hledání. Když
   myš přejede na výkres, klávesy zase patří jemu.
+- Ve **3D** okně je strom stejný (se Šrafami, třemi stavy a kombinacemi), jen bez Anotací a skupin
+  anotací – ty se ve 3D nekreslí. Šedá ve 3D zatím platí jen pro úpravy povrchů, šrafy a spárořez.
 
 ## Normální, šedá, skrytá
 
-Každý řádek stromu má **tři stavy**: **Normální**, **Šedá** a **Skrytá** – jako
-*Halftone* ve *Visibility/Graphics* Revitu. **Klik na oko** otevře malou nabídku a druhým klikem stav vybereš;
-Esc nebo klik mimo ji zavře, pravý klik na oko je zkratka skrýt / zobrazit. Šedé oko = šedá, přeškrtnuté =
-skrytá; **tečka u oka** = podkategorie mají jiný stav (Normální v nabídce sjednotí celou větev). Šedá vrstva se
-kreslí **polotónem**: barva čar a výplně se prolne s bílou, **tloušťka pera zůstane**. Hodí se jako podklad –
-stavba pod elektrem nebo nábytkem, nebo na kontrolu, co do které vrstvy patří. Šedý rodič zešedne
-i podkategorie; stav patří kombinaci vrstev, nebo jen pohledu (modrá tečka), ne prvku. Sady **Elektro**
-a **Nábytek** mají stavbu šedou právě takhle (ve své výchozí kombinaci, v Nábytku i *Značky řezů*); vzhled šedé
-si sada nese ve stylu. Vyber prvek a v info boxu › *Zobrazení* uvidíš, která vrstva ho zešedla. Vyzkoušej na
-[ukázce šedé](ukazka:hladiny-sede).
+Každý řádek stromu má **tři stavy**: **Normální**, **Šedá** a **Skrytá** – jako *Halftone* ve
+*Visibility/Graphics* Revitu. Šedá vrstva se kreslí **polotónem**: barva čar a výplně se prolne s bílou,
+**tloušťka pera zůstane**. Hodí se jako podklad – stavba pod elektrem nebo nábytkem, nebo na kontrolu, co do které
+vrstvy patří. Šedý rodič zešedne i podkategorie; stav patří kombinaci vrstev, nebo jen pohledu (modrá tečka), ne
+prvku. Sady **Elektro** a **Nábytek** mají stavbu šedou právě takhle (ve své výchozí kombinaci, v Nábytku
+i *Značky řezů*); vzhled šedé si sada nese ve stylu. Vyber prvek a v info boxu › *Zobrazení* uvidíš, která vrstva
+ho zešedla. Vyzkoušej na [ukázce šedé](ukazka:hladiny-sede).
 
 ## Šrafy
 
@@ -69,7 +60,7 @@ stylu) nebo jen pro pohled (*Tento pohled*); povrchové šrafy jdou vypnout i po
 střechy). Vyber stěnu a v info boxu › *Zobrazení › Šrafa* uvidíš, co šrafu skrylo. Šrafy platí i **ve 3D**
 (textura cihel a tašek, spáry obkladu); tlačítka *Spáry* a *Povrchové šrafy* v liště 3D okna jen přepnou
 stav téže vrstvy. **Co vrstva ukazuje, to platí:** *Spárořez* Normální = spáry se kreslí v každém stylu.
-Styl *Studie* má Spárořez ve své výchozí kombinaci Skrytý – spáry zapneš jedním klikem na oko u
+Styl *Studie* má Spárořez ve své výchozí kombinaci Skrytý – spáry zapneš jedním klikem na ikonu u
 *Šrafy › Spárořez* (jen v tomto okně), nebo v kombinaci vrstev stylu pro všechna okna se stylem. Panel Vrstvy řídí okno, které je právě otevřené: v pohledu (fasádě), řezu nebo
 výkresu obkladu mění jeho vrstvy, ne půdorys. Vyzkoušej na [ukázce šraf](ukazka:srafy).
 
@@ -87,8 +78,8 @@ jen pro pohled; výchozí styly ji nekreslí.
 ## Kombinace vrstev
 
 **Kombinace vrstev** = uložený stav všech vrstev (normální / šedá / skrytá, zámek) pod vlastním názvem – jako
-v Archicadu. Je **nezávislá na stylu** a může jich být kolik chceš. Pod stromem je
-rozbalovací seznam (je **hned pod stromem**, strom má vlastní posuvník, takže seznam je vždy vidět): výběr přepne vrstvy aktivního půdorysu (nebo 3D okna) a pohled si kombinaci zapamatuje (**pohled = styl
+v Archicadu. Je **nezávislá na stylu** a může jich být kolik chceš. Hned pod stromem je
+rozbalovací seznam (strom má vlastní posuvník, takže seznam je vždy vidět): výběr přepne vrstvy aktivního půdorysu (nebo 3D okna) a pohled si kombinaci zapamatuje (**pohled = styl
 \+ kombinace**); styl v horní liště zůstane. *Výchozí stylu* = kombinace, kterou má styl (Elektro a Nábytek
 v ní mají šedou stavbu); přepnutí stylu vrátí pohled na ni.
 
@@ -98,7 +89,7 @@ v ní mají šedou stavbu); přepnutí stylu vrátí pohled na ni.
 - **Přepsat** – zapíše úpravy pohledu (modré tečky) do vybrané kombinace; platí ve všech pohledech s ní.
 - **Smazat** – výchozí kombinaci stylu smazat nejde; půdorysy s mazanou kombinací se vrátí na výchozí stylu.
 
-Pod kombinacemi zůstala jen tlačítka **Nastavení zobrazení…** a **Nastavení kót…**; volby „co je vidět“
+Pod kombinacemi jsou v půdorysu odkazy **Nastavení zobrazení…** a **Nastavení kót…**; volby „co je vidět“
 (okna a dveře, kóty oken…) jsou v Nastavení zobrazení. Kombinace i styly se ukládají do šablony a přebírají se s ní (*Převzít nastavení*).
 
 Vyzkoušej na ukázce [kuchyně se stavebními řezy a řezy nábytku](ukazka:hladiny).

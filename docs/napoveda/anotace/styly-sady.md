@@ -19,7 +19,7 @@ sloupce. Nabídka stylu má:
 
 - **Předloha podrobnosti** – hrubá / střední / jemná: z ní se berou výchozí hodnoty položek kresby.
 - **Kombinace vrstev** – které vrstvy a skupiny kót styl ukazuje. Tlačítko **✎** otevře panel **Vrstvy**
-  v režimu *upravit kombinaci*: oko a zámek pak mění kombinaci pro všechny pohledy stylu (ne jen tento
+  v režimu *upravit kombinaci*: ikony stavu a zámek pak mění kombinaci pro všechny pohledy stylu (ne jen tento
   pohled). **Hotovo** tě vrátí do okna.
 - **Kombinace přepisů** – grafická pravidla stylu (např. fáze, barva podle profese). Šedou stavbu v Elektru
   a Nábytku dělá stav vrstev **Šedá** v kombinaci vrstev ([Vrstvy](napoveda:vrstvy)).

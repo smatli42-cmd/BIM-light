@@ -45,8 +45,7 @@ test.describe('katalog-pohledy / krok 4: zobrazení v aplikaci', () => {
   test('panel Vrstvy: oko skryje stěny, styl je „upraveno“, Vrátit úpravy zruší', async ({ page }) => {
     await wall(page, { x: 0, y: 0 }, { x: 4000, y: 0 });
     await page.getByTestId('tab-layers').click();
-    await page.getByTestId('layer-Stěny a sloupy').getByTestId('layer-eye').click();
-    await page.getByTestId('layer-Stěny a sloupy').getByTestId('layer-mode-hidden').click();
+    await page.getByTestId('layer-Stěny a sloupy').getByTestId('layer-state-hidden').click();
     await expect(page.getByTestId('style-state')).toHaveText('styl: Studie (upraveno)');
     await clickAt(page, 2000, 150);
     expect((await selection(page)).walls).toEqual([]);

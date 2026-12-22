@@ -1,7 +1,6 @@
 // Řádky panelu Vrstvy bez DOM: co je ve stromu vidět (rozbalení, hledání, oddíl Skupiny anotací), skok na
 // vrstvu podle písmene a sousední řádky. Rozbalení si pamatuje rozhraní, ne model (navrh-hladiny-kategorie 4.5).
 import {
-  HATCH_ROOT,
   layerChildren,
   layerPath,
   layersBelow,
@@ -34,13 +33,9 @@ export function shownBySearch(d: DisplaySettings, term: string): Set<Id> | null 
   return out;
 }
 
-const isHatch = (l: Layer) => l.key === HATCH_ROOT || l.key?.startsWith(`${HATCH_ROOT}.`) === true;
-
-/** Kořeny stromu: bez Anotací ve 3D (`annotations`), bez Šraf, když je panel neumí (`hatches`). */
-export const treeRoots = (d: DisplaySettings, annotations: boolean, hatches = true): Layer[] =>
-  layerChildren(d, null).filter(
-    (l) => l.kind === 'category' && (annotations || l.key !== 'ann') && (hatches || !isHatch(l)),
-  );
+/** Kořeny stromu: bez Anotací ve 3D (`annotations`). */
+export const treeRoots = (d: DisplaySettings, annotations: boolean): Layer[] =>
+  layerChildren(d, null).filter((l) => l.kind === 'category' && (annotations || l.key !== 'ann'));
 
 /** Skupiny anotací (oddíl pod stromem). */
 export const annotationGroups = (d: DisplaySettings): Layer[] =>

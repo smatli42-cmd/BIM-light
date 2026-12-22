@@ -54,8 +54,7 @@ test.describe('navrh-pohledy-ovladani: ovládání uložených pohledů', () => 
     // Úprava zobrazení (skrýt Nábytek) jde do otevřeného pohledu, pracovní okno zůstane.
     const before = await workingLocal(page);
     await page.getByTestId('tab-layers').click();
-    await page.getByTestId('layer-Nábytek').getByTestId('layer-eye').click();
-    await page.getByTestId('layer-Nábytek').getByTestId('layer-mode-hidden').click();
+    await page.getByTestId('layer-Nábytek').getByTestId('layer-state-hidden').click();
     expect(await overrides(page, 'Pro statika')).toBe(1);
     expect(await workingLocal(page)).toBe(before);
 

@@ -1,5 +1,5 @@
 // Šrafy jako vrstva a skupina Nastavení zobrazení (etapa H1c, pokyn uživatele 13. 12.):
-// kořen Šrafy › Šrafy řezu / Povrchové šrafy ve stromu (stav levým klikem na oko) a skupina Šrafy v okně
+// kořen Šrafy › Šrafy řezu / Povrchové šrafy ve stromu (stav klikem na ikonu) a skupina Šrafy v okně
 // Nastavení zobrazení – obojí píše stejné příkazy jako AI (view.setLayerState, display.setItems).
 import { expect, test, type Page } from './base.ts';
 
@@ -28,10 +28,9 @@ test(`${P}: strom má Šrafy › Šrafy řezu / Povrchové šrafy; stav jako u o
   await open(page, 'ukazka=srafy');
   await row(page, 'Šrafy').getByTestId('layer-expand').click();
   const surface = row(page, 'Povrchové šrafy');
-  await expect(surface.getByTestId('layer-eye')).toHaveAttribute('data-mode', 'halftone');
+  await expect(surface).toHaveAttribute('data-mode', 'halftone');
   await expect(surface.getByTestId('layer-lock')).toHaveCount(0);
-  await row(page, 'Šrafy řezu').getByTestId('layer-eye').click();
-  await row(page, 'Šrafy řezu').getByTestId('layer-mode-hidden').click();
+  await row(page, 'Šrafy řezu').getByTestId('layer-state-hidden').click();
   expect(await localMode(page, 'hatches.cut')).toBe('hidden');
 });
 
@@ -67,8 +66,7 @@ test(`${P} / připomínka 13. 12.: na otevřené fasádě panel Vrstvy mění st
   await page.getByTestId('tab-layers').click();
   await expect(page.getByTestId('layers-panel')).toHaveAttribute('data-target', 'section');
   await row(page, 'Šrafy').getByTestId('layer-expand').click();
-  await row(page, 'Povrchové šrafy').getByTestId('layer-eye').click();
-  await row(page, 'Povrchové šrafy').getByTestId('layer-mode-hidden').click();
+  await row(page, 'Povrchové šrafy').getByTestId('layer-state-hidden').click();
   const mode = await page.evaluate((n) => {
     const m = window.__bim!.model();
     const layer = Object.values(m.display.layers).find((l) => l.key === 'hatches.surface')!;
@@ -89,8 +87,7 @@ test(`${P} / připomínka 13. 12.: výkres obkladu – Spárořez Skrytá je roo
   await page.getByTestId('tab-layers').click();
   await expect(page.getByTestId('layers-panel')).toHaveAttribute('data-target', 'room-elevation');
   await row(page, 'Šrafy').getByTestId('layer-expand').click();
-  await row(page, 'Spárořez').getByTestId('layer-eye').click();
-  await row(page, 'Spárořez').getByTestId('layer-mode-hidden').click();
+  await row(page, 'Spárořez').getByTestId('layer-state-hidden').click();
   const visible = await page.evaluate(() => {
     const m = window.__bim!.model();
     const layer = Object.values(m.display.layers).find((l) => l.key === 'hatches.finish')!;
@@ -111,24 +108,23 @@ test(`${P} / připomínka 13. 12.: panel Vrstvy ve 3D jako v půdorysu – Šraf
   await expect(page.getByTestId('layers-panel')).toHaveAttribute('data-target', '3d');
   await expect(page.getByTestId('layer-combos')).toBeVisible();
   await row(page, 'Šrafy').getByTestId('layer-expand').click();
-  await row(page, 'Spárořez').getByTestId('layer-eye').click();
-  await row(page, 'Spárořez').getByTestId('layer-mode-hidden').click();
-  await row(page, 'Úpravy povrchů').getByTestId('layer-eye').click();
-  await row(page, 'Úpravy povrchů').getByTestId('layer-mode-halftone').click();
+  // Studie má Spárořez skrytý – ikona „Normální“ ho zapne.
+  await row(page, 'Spárořez').getByTestId('layer-state-normal').click();
+  await row(page, 'Úpravy povrchů').getByTestId('layer-state-halftone').click();
   const states = await page.evaluate(() => {
     const m = window.__bim!.model();
     const id = (k: string) => Object.values(m.display.layers).find((l) => l.key === k)!.id;
     const local = Object.values(m.views3d)[0]!.local.layerStates ?? {};
     return [local[id('hatches.finish')]?.visible, local[id('finishes')]?.halftone];
   });
-  expect(states).toEqual([false, true]);
+  expect(states).toEqual([true, true]);
   await page.getByTestId('layer-combo-save-as').click();
-  await page.getByTestId('layer-combo-name').fill('3D bez spár');
+  await page.getByTestId('layer-combo-name').fill('3D se spárami');
   await page.getByTestId('layer-combo-ok').click();
-  await expect(page.getByTestId('layer-combo-select')).toContainText('3D bez spár');
+  await expect(page.getByTestId('layer-combo-select')).toContainText('3D se spárami');
   const combo = await page.evaluate(() => {
     const m = window.__bim!.model();
     return m.display.layerCombinations[Object.values(m.views3d)[0]!.layerCombinationId ?? '']?.name;
   });
-  expect(combo).toBe('3D bez spár');
+  expect(combo).toBe('3D se spárami');
 });

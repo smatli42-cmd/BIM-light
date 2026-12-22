@@ -7,9 +7,9 @@ Scény `?ukazka=nastaveni-zobrazeni` a `?ukazka=nastaveni-zobrazeni-okno`, nápo
 
 ## Hotovo
 
-### Panel Vrstvy – Sloupce (2026-12-22, přepínač `panel-hladin`, náhled `nahledy/panel-hladin`) – scéna `?ukazka=panel-hladin`
+### Panel Vrstvy – Sloupce (2026-12-22, schváleno uživatelem 2026-12-22) – scéna `?ukazka=panel-hladin`
 
-Maketa A z `docs/maketa-panel-hladin.md` (schválil uživatel 2026-12-22). Web `apps/web/src/ui/layers/`, vzhled
+Maketa A z `docs/maketa-panel-hladin.md`; nahradil dřívější strom s okem a nabídkou. Web `apps/web/src/ui/layers/`, vzhled
 `styles/layers-cols.css`, pravidla v jádru `view/layer-panel.ts`; formát dat beze změny.
 
 **Akceptační list** (e2e `panel-hladin*.spec.ts`, jádro `layer-panel.test.ts`, AI `scenario-panel-hladin.test.ts`):
@@ -46,7 +46,7 @@ Maketa A z `docs/maketa-panel-hladin.md` (schválil uživatel 2026-12-22). Web `
 | Úzký panel | bez počtů, menší odsazení, Uložit jako… a Další ▾ | shoda, hranice 25 rem |
 | Posuvník | tenký, 4 px | posuvník prohlížeče (PH7) |
 
-**Rozhodl Code (k potvrzení):**
+**Rozhodl Code (PH1–PH10, schváleno uživatelem 2026-12-22):**
 
 - PH1. Vrácení jedné vrstvy = `null` místo stavu v `view.setLayerStates` (i 3D, řez, výkres obkladu); jde tak i přes AI.
 - PH2. Když klik vrátí vrstvu na stav podle stylu, modrá tečka zmizí (dřív zůstala, i když se nic nelišilo).
@@ -58,7 +58,7 @@ Maketa A z `docs/maketa-panel-hladin.md` (schválil uživatel 2026-12-22). Web `
 - PH7. Posuvník kreslí prohlížeč jako v ostatních panelech; vnitřek seznamu má stálou šířku, sloupce se nehnou.
 - PH8. Klik na ikonu nebere klávesy výkresu; fokus dá až klik na název, najetí na kresbu (i řez, výkres obkladu a 3D) ho pustí.
 - PH9. Zamčený pohled: ikony nic nemění, rozbalovat a hledat jde. Vlastní bubliny jen v seznamu, jinde systémové.
-- PH10. Sytější barvy skryté vrstvy a tečky v tmavém motivu platí i pro dnešní panel (společné proměnné motivu).
+- PH10. Sytější barvy skryté vrstvy a tečky v tmavém motivu (proměnné motivu).
 
 ### NZ3 – okna a dveře řízené stylem (2026-12-17, náhled `nahledy/nz3`) – scéna `?ukazka=nz3-okna-dvere`
 

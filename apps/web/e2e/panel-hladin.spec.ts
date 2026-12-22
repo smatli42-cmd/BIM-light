@@ -1,4 +1,4 @@
-// Panel Vrstvy – Sloupce (docs/maketa-panel-hladin.md, varianta A; přepínač panel-hladin): tři ikony stavu a zámek
+// Panel Vrstvy – Sloupce (docs/maketa-panel-hladin.md, varianta A): tři ikony stavu a zámek
 // ve sloupcích a co dělá myš (pravidla 1–12). Klávesnice a okna: panel-hladin-klavesy.spec.ts.
 import { expect, test, type Locator, type Page } from './base.ts';
 import { icon, localStates, M, open, row, START } from './panel-hladin-helpers.ts';

@@ -1,6 +1,6 @@
 # BIM-light – Maketa: panel Vrstvy (hladiny)
 
-**Stav: schválena varianta A (uživatel 2026-12-22).** Kód: přepínač `panel-hladin`, stav
+**Stav: hotovo a zapnuto, schváleno uživatelem 2026-12-22 včetně PH1–PH10** (varianta A). Stav
 `docs/STAV-zobrazeni.md`. Maketa:
 [artifact](https://claude.ai/artifact/7Lm4F2HatYYPuM2noybfuP) – plátno s 19 obrázky: tři srovnávací listy
 (dnes × A × B × C), okna programu pro každou variantu (A 7, B 4, C 4) a list dílů s pravidly ovládání.
@@ -19,7 +19,7 @@ výchozí strom programu (`packages/core/src/style/presets/`), počty prvků jso
 
 ## 1. Dnešní panel: co umí a co nesmí zmizet
 
-Podle `LayersPanel.tsx`, `LayerTree.tsx`, `LayerModeMenu.tsx`, `LayerCombos.tsx` a nápovědy `anotace/vrstvy.md`.
+Stav před variantou A (soubory `LayerTree.tsx` a `LayerModeMenu.tsx` už v programu nejsou).
 
 | Co | Jak dnes | V návrzích |
 |---|---|---|
@@ -115,7 +115,7 @@ kdyby aktivní ikona v A působila málo výrazně, dá se jí přidat podklad (
 Proti dnešku berou tři ikony a zámek o 23 px víc šířky než šipka, oko a zámek (název začíná 112 px od okraje
 panelu místo 89 px). Ve výchozí šířce (341 až 360 px) se všechny kořenové názvy vejdou celé.
 
-## 4. Pravidla chování (k potvrzení)
+## 4. Pravidla chování (schváleno uživatelem 2026-12-22)
 
 Platí pro všechny tři varianty, liší se jen vzhled. Vše důležité jde levým klikem; klávesy a pravý klik jsou
 zkratky navíc.

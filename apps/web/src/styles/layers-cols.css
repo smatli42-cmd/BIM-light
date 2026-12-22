@@ -1,4 +1,4 @@
-/* Panel Vrstvy – varianta A „Sloupce“ (docs/maketa-panel-hladin.md; přepínač panel-hladin). Míry podle makety
+/* Panel Vrstvy – varianta A „Sloupce“ (docs/maketa-panel-hladin.md). Míry podle makety
    v rem (12 px = 1 rem při velikosti Střední): řádek --h-sm, buňka ikony 1,85, ikona 1,5; ikony a zámek stojí
    ve sloupcích, odsazuje se jen název. Úzký panel (pod 25 rem) schová počty a sbalí akce kombinací. */
 .content:has(> .lc-panel) {

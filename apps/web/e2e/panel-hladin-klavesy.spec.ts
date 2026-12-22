@@ -1,4 +1,4 @@
-// Panel Vrstvy – Sloupce (docs/maketa-panel-hladin.md, přepínač panel-hladin): úzký panel, hledání, klávesnice a okna,
+// Panel Vrstvy – Sloupce (docs/maketa-panel-hladin.md): úzký panel, hledání, klávesnice a okna,
 // která panel řídí (pravidla 13, 14, Klávesnice, beze změny).
 import { expect, test } from './base.ts';
 import { icon, localStates, M, open, row, START } from './panel-hladin-helpers.ts';
@@ -168,4 +168,22 @@ for (const [target, list, button] of [
     const c = (await page.locator('canvas.drawing').first().boundingBox())!;
     await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
     await expect(page.locator('[data-row]:focus')).toHaveCount(0);
+  });
+
+for (const [width, height, size] of [
+  [1024, 600, 'medium'],
+  [1366, 768, 'xlarge'],
+] as const)
+  test(`fronta / stavy vrstvy celé vidět a klikací (${width}×${height}, ${size})`, async ({ page }) => {
+    await open(page, 'ukazka=panel-hladin', { width, height });
+    await uiSize(page, size);
+    await page.getByTestId('layers-expand-all').click();
+    const tree = page.getByTestId('layer-tree');
+    const rows = tree.locator('[data-row]');
+    for (const r of [rows.first(), rows.last()])
+      for (const mode of ['halftone', 'hidden', 'normal']) {
+        await r.getByTestId(`layer-state-${mode}`).click();
+        await expect(r).toHaveAttribute('data-mode', mode);
+      }
+    expect(await tree.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
   });

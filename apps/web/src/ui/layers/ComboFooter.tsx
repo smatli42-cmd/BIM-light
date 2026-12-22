@@ -1,6 +1,6 @@
 // Patička panelu Vrstvy (docs/maketa-panel-hladin.md, varianta A): kombinace vrstev s akcemi jako odkazy (v úzkém
 // panelu Uložit jako… a Další ▾, pravidlo 13) a u půdorysu odkazy do Nastavení zobrazení a kót. Volá stejné
-// příkazy jako dnešní LayerCombos.tsx.
+// příkazy z LayerCombos.tsx.
 import type { Session } from '../../session/session.ts';
 import { openDimensionSettings } from '../dimension-settings/DimensionSettingsDialog.tsx';
 import { openDisplaySettings } from '../display-settings/state.ts';

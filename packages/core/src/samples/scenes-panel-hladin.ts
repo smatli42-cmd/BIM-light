@@ -1,4 +1,4 @@
-// Testovací scéna panelu Vrstvy – Sloupce (docs/maketa-panel-hladin.md, přepínač panel-hladin): vymyšlený byt
+// Testovací scéna panelu Vrstvy – Sloupce (docs/maketa-panel-hladin.md): vymyšlený byt
 // s nábytkem a stejnými stavy vrstev jako v maketě. Jen příkazy z registru.
 import { vec, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -93,7 +93,7 @@ export const PANEL_HLADIN_SCENE: Sample = {
   date: '2026-12-22',
   description:
     'Byt s nábytkem, řezy, kótou a zásuvkami; Stěny a sloupy jsou zamčené, Okna a Výškové kóty šedé a ' +
-    'Předměty skryté jen v tomto pohledu (modrá tečka). Otevři s ?flags=panel-hladin sekci Vrstvy a zkus: ' +
+    'Předměty skryté jen v tomto pohledu (modrá tečka). Otevři sekci Vrstvy a zkus: ' +
     'klik na jednu ze tří ikon stavu, tažení přes sloupec skrytých (několik vrstev jedním tahem, jeden krok ' +
     'Zpět), klik na název Nábytek (rozbalí podkategorie) a druhý klik na jeho aktivní oko (sjednotí je), klik na ' +
     'modrou tečku (vrátí vrstvu podle stylu), řádek Všechny vrstvy, hledání „řez“ a klávesy ↑ ↓ → ← 1 2 3 Z.',

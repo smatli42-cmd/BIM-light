@@ -1,4 +1,4 @@
-// Panel Vrstvy – varianta A „Sloupce“ (docs/maketa-panel-hladin.md, schváleno 2026-12-22; přepínač panel-hladin):
+// Panel Vrstvy – varianta A „Sloupce“ (docs/maketa-panel-hladin.md, schváleno 2026-12-22):
 // tři ikony stavu a zámek ve sloupcích před názvem každé vrstvy, nad seznamem hledání a řádek Všechny vrstvy.
 // Které okno panel řídí, hlavu a patičku dodá LayersPanel.tsx.
 import type { DisplaySettings } from '@bim-light/core';

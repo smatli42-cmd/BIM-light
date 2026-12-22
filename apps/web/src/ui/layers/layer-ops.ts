@@ -18,12 +18,17 @@ import {
   type LayerState,
   type LayerStatesPatch,
 } from '@bim-light/core';
-import type { TreeTarget } from '../LayerTree.tsx';
 import { MODE_LABEL } from './texts.ts';
 import { layersWord, rowRange, type TreeRow } from './tree-rows.ts';
 
 /** Okno nebo kombinace, které panel řídí. */
-export interface PanelTarget extends TreeTarget {
+export interface PanelTarget {
+  state(layerId: Id): LayerState;
+  set(layerId: Id, patch: { visible?: boolean; locked?: boolean; mode?: LayerMode }): void;
+  setMany(states: LayerStatesPatch): void;
+  /** Vrstvy s místní úpravou pohledu (modrá tečka); prázdné v režimu úpravy kombinace. */
+  local: ReadonlySet<Id>;
+  counts: ReadonlyMap<Id, number> | null;
   /** Id pohledu nebo kombinace (paměť „jen tato“ patří jednomu). */
   readonly key: Id;
   /** Stav podle stylu / kombinace bez místní úpravy; při úpravě samotné kombinace chybí. */

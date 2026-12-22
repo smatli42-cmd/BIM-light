@@ -104,9 +104,9 @@ const k = (keys: string, context: KeyContext, action: string, command?: string):
   ...(command ? { command } : {}),
 });
 
-/** Seznam vrstev s fokusem (docs/maketa-panel-hladin.md; ui/layers/row-keys.ts, ?flags=panel-hladin). */
+/** Seznam vrstev s fokusem (docs/maketa-panel-hladin.md; ui/layers/row-keys.ts). */
 const LAYER_LIST_KEYS: readonly KeyEntry[] = [
-  k('Arrows', 'Seznam vrstev', '↑ ↓ další řádek, → rozbalit, ← sbalit nebo na rodiče (?flags=panel-hladin)'),
+  k('Arrows', 'Seznam vrstev', '↑ ↓ další řádek, → rozbalit, ← sbalit nebo na rodiče'),
   k('Shift+Arrows', 'Seznam vrstev', 'Rozšířit výběr řádků; 1, 2, 3 a Z pak platí pro všechny'),
   k('Home', 'Seznam vrstev', 'První řádek (End poslední)'),
   k('1', 'Seznam vrstev', 'Normální'),
