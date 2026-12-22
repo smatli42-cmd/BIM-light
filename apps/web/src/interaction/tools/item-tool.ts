@@ -189,8 +189,8 @@ export class ItemTool implements Tool {
     const box = [at(0, 0), at(shape.width, 0), at(shape.width, shape.depth), at(0, shape.depth)];
     const face = into ? null : this.faceAt(this.at);
     const label = into?.label ?? (face ? `Na ploše: ${mountHostName(this.s.model, face)}` : this.label);
-    const size = { height: shape.height, elevation: t.elevation ?? 0 };
-    const tempDims = ghostTempViews(this.s, { outline: box, angle: d.rotation, ...size, host: face });
+    const look = { height: shape.height, elevation: t.elevation ?? 0, host: face, under: !!t.under };
+    const tempDims = ghostTempViews(this.s, { outline: box, angle: d.rotation, ...look });
     return { ghosts: [box], tempDims, ...(label && { snap: { point: this.at, label } }) };
   }
 

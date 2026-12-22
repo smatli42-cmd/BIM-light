@@ -78,6 +78,24 @@ describe(T, SLOW, () => {
     expect(ghost.front!.temp.value).toBeCloseTo(1000, 6);
   });
 
+  it(`${T} 4: náhled zásuvky pod desku neměří k tiskárně, která leží na desce`, () => {
+    const { s, at, place } = scene();
+    const point = at(52000, 1500);
+    const r = s.run('cabinet.createTable', { ...point, width: 1600, depth: 800, height: 750, base: 'frame' });
+    const table = r.ok ? r.created![0]! : '';
+    const host = {
+      board: [table, s.model.cabinets[table]!.boards.find((b) => b.gen === 'table:top')!.id],
+    } as const;
+    const printer = place('printer', 2400, 1900);
+    s.run('item.update', { itemId: printer, mount: { kind: 'face', host } });
+    expect(s.model.items[printer]!.mount?.kind).toBe('face');
+    const outline = [vec(53000, 1700), vec(53300, 1700), vec(53300, 2000), vec(53000, 2000)];
+    const left = (under: boolean) =>
+      byKey(ghostTempViews(s, { outline, angle: 0, height: 80, host, under })).left!.temp.value;
+    expect(left(true)).toBeCloseTo(1000, 0);
+    expect(left(false)).toBeLessThan(900);
+  });
+
   it(`${T} 5: číslo kóty uhne popisce kusu`, () => {
     const { s, place } = scene();
     const sofa = place('sofa', 3000, 3000);

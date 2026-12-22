@@ -7,6 +7,7 @@ import {
   assemblyOfMember,
   assemblyPickIds,
   cabinetHeights,
+  pieceAssembly,
 } from '../furniture-assembly/members.ts';
 import type { FurnitureAssembly } from '../furniture-assembly/types.ts';
 import type { Id } from '../ids/index.ts';
@@ -58,21 +59,28 @@ function itemPiece(m: Model, it: Item): DimPiece {
   return mount ? { ...base, mount } : base;
 }
 
-/** Deska se posouvá se svými skříňkami, měří se proto od celku. */
+/** Deska se posouvá se svými skříňkami, měří se proto od celku (na celé sestavě i se společnými díly). */
 function worktopPiece(m: Model, w: Worktop): DimPiece {
+  const a = pieceAssembly(m, w.id);
+  if (a?.memberIds.every((id) => w.cabinetIds.includes(id))) return assemblyPiece(m, a);
   const cabs = worktopCabinets(m, w);
   const own = onCabinets(m, new Set(w.cabinetIds));
   const parts = [...worktopParts(m, w), ...cabs.map((c) => cabinetPart(m, c))];
   return { storeyId: w.storeyId, angle: cabs[0]?.angle ?? 0, parts, own };
 }
 
-/** Sestava jako celek: kusy, společné díly a pracovní desky na nich; osy prvního kusu. */
+/**
+ * Sestava jako celek: kusy, společné díly a pracovní desky ležící jen na nich (deska i na cizí skříňce se celá
+ * neposune); osy prvního kusu.
+ */
 function assemblyPiece(m: Model, a: FurnitureAssembly): DimPiece {
   const ids = new Set(assemblyPickIds(m, a));
   const cabs = [...ids].flatMap((id) => m.cabinets[id] ?? []);
   const parts = [
     ...cabs.map((c) => cabinetPart(m, c)),
-    ...worktopsOn(m, ids).flatMap((w) => worktopParts(m, w)),
+    ...worktopsOn(m, ids)
+      .filter((w) => w.cabinetIds.every((c) => ids.has(c)))
+      .flatMap((w) => worktopParts(m, w)),
   ];
   const angle = assemblyMembers(m, a)[0]?.angle ?? 0;
   return { storeyId: a.storeyId, angle, parts, own: onCabinets(m, ids) };

@@ -132,6 +132,8 @@ export interface GhostPiece {
   readonly elevation?: number;
   /** Plocha pod kusem, na kterou se položí. */
   readonly host?: FaceMount['host'] | null;
+  /** Kus visí pod plochou (zásuvka, žlab). */
+  readonly under?: boolean;
 }
 
 /** Dočasné kóty náhledu při vkládání skříně a předmětu. */
@@ -141,8 +143,9 @@ export function ghostTempViews(s: Session, g: GhostPiece): TempDimView[] {
   const own: ReadonlySet<Id> = new Set();
   const part = { outline: g.outline, z0, z1: z0 + g.height };
   const base: DimPiece = { storeyId: s.storeyId, angle: g.angle, parts: [part], own };
+  const side = g.under ? 'bottom' : 'top';
   const piece: DimPiece = g.host
-    ? { ...base, mount: { kind: 'face', host: g.host, side: 'top', u: 0, v: 0, angle: 0 } }
+    ? { ...base, mount: { kind: 'face', host: g.host, side, u: 0, v: 0, angle: 0 } }
     : base;
   return pieceViews(s, s.model, 'new', piece);
 }

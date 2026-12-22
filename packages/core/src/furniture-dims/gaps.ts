@@ -48,9 +48,10 @@ interface Near {
 
 /** Nejmenší vzdálenost hrany kusu a hrany překážky v jejich společné šířce; null = míjejí se. */
 function between(own: Line, other: Line): Near | null {
-  const lo = Math.max(own.t0 + EDGE, other.t0);
-  const hi = Math.min(own.t1 - EDGE, other.t1);
-  if (hi - lo <= 1e-6) return null;
+  if (Math.min(own.t1 - EDGE, other.t1) - Math.max(own.t0 + EDGE, other.t0) <= 1e-6) return null;
+  // Měří se až do rohu: u šikmé překážky je nejbližší právě on.
+  const lo = Math.max(own.t0, other.t0);
+  const hi = Math.min(own.t1, other.t1);
   const a = at(other, lo) - at(own, lo);
   const b = at(other, hi) - at(own, hi);
   if (Math.abs(a - b) < 0.01) return { s: a, lo, hi, own: at(own, (lo + hi) / 2) };

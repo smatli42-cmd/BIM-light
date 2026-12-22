@@ -286,3 +286,8 @@ Výkres, model a snímky zůstaly mimo repo.
 - riziko: pod střechou se šikmina počítá pro každou skříň i v náhledu tažení (100 skříní ≈ 12 ms na krok).
 - drobnost: výkres atypu si po přečíslování nechá název se starým označením; dvě stejné sestavy mají ve výpisu
   jeden nadpis bez počtu; hlášky editoru sestavy vypíšou stejné kusy dvakrát (A04.1, A04.1).
+
+## Dočasné kóty nábytku (kontrola rozdílu 2026-12-22)
+
+- drobnost: při tažení jednoho kusu sestavy (Tab) se odstup měří ke staré poloze společného boku nebo zad, které
+  jdou s ním; po puštění se opraví (`furniture-temp.ts`, překážky z `s.model`).
