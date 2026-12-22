@@ -45,7 +45,13 @@ export function TextField(p: {
 }
 
 export function Check(
-  p: FieldRef & { testid: string; label: string; on: boolean; onSet: (on: boolean) => void },
+  p: FieldRef & {
+    testid: string;
+    label: string;
+    on: boolean;
+    disabled?: boolean;
+    onSet: (on: boolean) => void;
+  },
 ) {
   return (
     <label class="fp-check" data-k={p.k} data-v={p.v}>
@@ -53,6 +59,7 @@ export function Check(
         type="checkbox"
         data-testid={p.testid}
         checked={p.on}
+        disabled={p.disabled}
         onChange={(e) => p.onSet(e.currentTarget.checked)}
       />
       {p.label}

@@ -1,5 +1,6 @@
 // Hlava typu nad náhledem: značka, název, Duplikovat, ⋯ a pruh „kolik kusů se změní“ s kopií jen pro vybrané
 // kusy (docs/maketa-editor-typu.md, pravidlo 6).
+import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { Icon } from '../../icons/Icon.tsx';
 import { Popover } from '../../kit/Popover.tsx';
@@ -22,6 +23,8 @@ export interface HeadProps {
   readonly onPick: () => void;
   /** Kopie: `assign` = přiřadit ji vybraným kusům. */
   readonly onCopy: (assign: boolean) => void;
+  /** Vlastní obsah nabídky ⋯ (náhrada při mazání, vyčištění); bez něj jen Smazat typ. */
+  readonly more?: (close: () => void) => ComponentChildren;
 }
 
 function Choice(p: {
@@ -146,23 +149,25 @@ export function ShellHead(p: HeadProps) {
           Duplikovat
         </Btn>
         <Popover class="fp-more" testid="type-more" right title="Další" button="⋯">
-          {(close) => (
-            <button
-              type="button"
-              class="menu-item"
-              role="menuitem"
-              data-testid="type-delete"
-              disabled={p.count > 0}
-              title={p.count ? `Typ má v projektu ${pieces(p.count)} – nejdřív jim přiřaď jiný typ` : ''}
-              onClick={() => (close(), p.onDelete())}
-            >
-              <Icon name="trash" size={16} />
-              <span>
-                Smazat typ
-                {p.count > 0 && <small>nejde: {pieces(p.count)} v projektu</small>}
-              </span>
-            </button>
-          )}
+          {(close) =>
+            p.more?.(close) ?? (
+              <button
+                type="button"
+                class="menu-item"
+                role="menuitem"
+                data-testid="type-delete"
+                disabled={p.count > 0}
+                title={p.count ? `Typ má v projektu ${pieces(p.count)} – nejdřív jim přiřaď jiný typ` : ''}
+                onClick={() => (close(), p.onDelete())}
+              >
+                <Icon name="trash" size={16} />
+                <span>
+                  Smazat typ
+                  {p.count > 0 && <small>nejde: {pieces(p.count)} v projektu</small>}
+                </span>
+              </button>
+            )
+          }
         </Popover>
       </div>
       <UseStrip {...p} />

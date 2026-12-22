@@ -1,6 +1,7 @@
 // Velký náhled Editoru typů (docs/maketa-editor-typu.md 3 a pravidla 1, 2): záložky pohledů, Zevnitř / Zvenku,
 // obrázek přes celou plochu a věta k poli. Aktivní pole přepne pohled a zvýrazní svou míru; opačně najetí na
 // díl ohlásí jeho klíče, klik na kótu ji přepíše na místě a klik na díl otevře jeho sekci.
+import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { FieldHint } from '../../field-picture/active-field.ts';
 import { useActiveField } from '../../field-picture/FieldScope.tsx';
@@ -16,7 +17,10 @@ export interface PreviewProps {
   readonly view: string;
   readonly onView: (id: string) => void;
   readonly outside: boolean;
-  readonly onSide: (outside: boolean) => void;
+  /** null = druh typu strany nemá, přepínač se neukáže. */
+  readonly onSide: ((outside: boolean) => void) | null;
+  /** Věta, když žádné pole není aktivní (bez ní obecná). */
+  readonly idle?: ComponentChildren;
   readonly help: Readonly<Record<string, FieldHint>>;
   /** Pole, které patří kótě s klíči `d` (null = kóta se nepřepisuje). */
   readonly field: (d: string) => DimField | null;
@@ -105,25 +109,31 @@ function Bar(p: PreviewProps & { shown: string; byField: boolean }) {
           </button>
         ))}
       </span>
-      <span class="fp-seg" role="group" aria-label="Strana pohledu">
-        {[false, true].map((o) => (
-          <button
-            key={String(o)}
-            type="button"
-            class="fp-seg-b"
-            aria-pressed={o === p.outside}
-            data-testid={o ? 'type-side-outside' : 'type-side-inside'}
-            onClick={() => p.onSide(o)}
-          >
-            {o ? 'Zvenku' : 'Zevnitř'}
-          </button>
-        ))}
-      </span>
+      {p.onSide && <Sides outside={p.outside} onSide={p.onSide} />}
     </div>
   );
 }
 
-function Sentence({ hint }: { hint: FieldHint | null }) {
+function Sides(p: { outside: boolean; onSide: (outside: boolean) => void }) {
+  return (
+    <span class="fp-seg" role="group" aria-label="Strana pohledu">
+      {[false, true].map((o) => (
+        <button
+          key={String(o)}
+          type="button"
+          class="fp-seg-b"
+          aria-pressed={o === p.outside}
+          data-testid={o ? 'type-side-outside' : 'type-side-inside'}
+          onClick={() => p.onSide(o)}
+        >
+          {o ? 'Zvenku' : 'Zevnitř'}
+        </button>
+      ))}
+    </span>
+  );
+}
+
+function Sentence({ hint, idle }: { hint: FieldHint | null; idle: ComponentChildren }) {
   return (
     <div class={`ts-hint${hint ? ' on' : ''}`} data-testid="type-hint">
       {hint ? (
@@ -131,9 +141,11 @@ function Sentence({ hint }: { hint: FieldHint | null }) {
           <b>{hint[0]}</b> – {hint[1]}
         </>
       ) : (
-        <>
-          <b>Najeď na pole</b> – náhled ukáže, čeho se týká. Kótu v náhledu přepíšeš kliknutím.
-        </>
+        (idle ?? (
+          <>
+            <b>Najeď na pole</b> – náhled ukáže, čeho se týká. Kótu v náhledu přepíšeš kliknutím.
+          </>
+        ))
       )}
     </div>
   );
@@ -182,7 +194,7 @@ export function ShellPreview(p: PreviewProps) {
           <DimEdit e={p.edit} view={view?.id ?? ''} onDraft={p.onDraft} onDone={() => p.onEdit(null)} />
         )}
       </div>
-      <Sentence hint={hint} />
+      <Sentence hint={hint} idle={p.idle} />
     </div>
   );
 }
