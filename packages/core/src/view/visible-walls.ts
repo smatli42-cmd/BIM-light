@@ -42,7 +42,8 @@ function withoutHiddenOpenings(model: Model, view: View): Model {
 }
 
 export function visibleWalls(model: Model, view: View): VisibleWalls {
-  const key = `${view.id}|${JSON.stringify(view.local)}|${view.styleId}|${view.phaseFilterId}`;
+  const { id, storeyId, styleId, phaseFilterId, local, elementOverrides } = view;
+  const key = JSON.stringify([id, storeyId, styleId, phaseFilterId, local, elementOverrides]);
   const hit = cache.get(model)?.get(key);
   if (hit) return hit;
   const shown: { wall: Wall; g: ElementGraphics }[] = [];

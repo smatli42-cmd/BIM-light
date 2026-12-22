@@ -43,11 +43,12 @@ describe('koncepce-rozhrani / 2 G: vrstvy a průchozí materiál v okně', () =>
     const a = f.line(vec(0, 0), vec(3000, 0));
     f.line(vec(3000, 0), vec(6000, 0), { connections: [{ end: 'start', wallId: a, at: 'ATEND' }] });
     f.run('view.setStyle', { viewId: f.viewId, styleId: f.style('Projekt') });
-    const inner = (merge: boolean) =>
-      drawView(f.model, f.viewId, { mergeMaterials: merge }).primitives.filter(
-        (p) => p.kind === 'line' && p.source.role === 'hranice vrstvy',
+    const inner = () =>
+      drawView(f.model, f.viewId).primitives.filter(
+        (p) => p.kind === 'line' && ['hranice vrstvy', 'dělicí čára'].includes(p.source.role ?? ''),
       ).length;
-    expect(inner(true)).toBe(0);
-    expect(inner(false)).toBeGreaterThan(0);
+    expect(inner()).toBe(0);
+    f.run('display.setItems', { viewId: f.viewId, items: { 'wall.seam': { visible: true } } });
+    expect(inner()).toBeGreaterThan(0);
   });
 });

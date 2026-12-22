@@ -4,25 +4,17 @@
 import type { Primitive } from '../drawing/primitives.ts';
 import { cross, dist, dot, endPoint, sub, tessellate, type Vec2 } from '../geometry/index.ts';
 import type { PathEnd } from '../geometry/index.ts';
+import { keptLayers, type LayerScope } from '../layered/scope.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
 import type { WallCut } from './cut.ts';
 import type { WallGeometry } from './geometry.ts';
 
-/**
- * Konstrukční zobrazení (koncepce rozhraní 2 G, položka 9): celá skladba, bez povrchů, jen jádro,
- * jen jádro nosných (plán stěn Z7: nenosné stěny se nekreslí, jako Archicad).
- */
-export type Structure = 'all' | 'no-finish' | 'core' | 'bearing-core';
-
-/** Geometrie jen s vrstvami, které konstrukční zobrazení ukazuje (obrys = jejich mnohoúhelníky). */
-export function filterLayers(geom: WallGeometry, structure: Structure): WallGeometry {
-  if (structure === 'all') return geom;
-  const keep = geom.layers.filter((l) =>
-    structure === 'no-finish' ? l.span.layer.function !== 'finish' : l.span.layer.function === 'core',
-  );
-  if (!keep.length || keep.length === geom.layers.length) return geom;
+/** Geometrie jen s vrstvami, které rozsah skladby ukazuje (obrys = jejich mnohoúhelníky; layered/scope.ts). */
+export function filterLayers(geom: WallGeometry, scope: LayerScope): WallGeometry {
+  const keep = keptLayers(geom.layers, (l) => l.span.layer.function, scope);
+  if (keep.length === geom.layers.length) return geom;
   const outlines = keep.flatMap((l) => l.polygons);
-  return { ...geom, layers: keep, outlines, outline: outlines[0] ?? [] };
+  return { ...geom, layers: [...keep], outlines, outline: outlines[0] ?? [] };
 }
 
 /** Stěna celá pod rovinou řezu (viditelná hrana) nebo nad ní (čára nad řezem): jen obrys, bez výplně. */

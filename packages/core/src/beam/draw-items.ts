@@ -1,8 +1,98 @@
-// Položky kresby trámu a krovu (návrh nastavení zobrazení 2.2, 2.6). Obrys pod řezem, průřez a šrafu doplní
-// NZ4; značka a popis prvku krovu jsou dřívější „podprvky kresby“ (rychlá volba v panelu Vrstvy).
+// Položky kresby trámu a krovu (návrh nastavení zobrazení 2.2, 2.6). Trám má jeden materiál, ze šablony
+// vrstvených konstrukcí tedy jen obrys řezu, šrafu a hrany v pohledu; kříž, šrafa příčného řezu a vyčernění oceli
+// podle ČSN 01 3420 (beam/csn.ts, docs/STAV-krov.md). Značka a popis prvku krovu jsou dřívější „podprvky kresby“ (rychlá volba v panelu Vrstvy).
 import { ALWAYS, FROM, NEVER, type DrawItem } from '../style/items/types.ts';
 
+/** Hrubá a střední podrobnost ano, jemná ne (kříž a vyčernění nahradí šrafa materiálu). */
+const UNTIL_MEDIUM = { ...ALWAYS, fine: { visible: false } };
+
 export const BEAM_ITEMS = [
+  {
+    key: 'beam.cut',
+    kind: 'beam',
+    group: 'Krov',
+    label: 'Obrys řezu trámu',
+    description: 'Půdorys a řez: obrys průřezu trámu nebo sloupku v rovině řezu perem řezu.',
+    views: ['plan', 'section'],
+    line: 'cut',
+    defaults: ALWAYS,
+  },
+  {
+    key: 'beam.hatch',
+    kind: 'beam',
+    group: 'Krov',
+    label: 'Výplň a šrafa podélného řezu trámu',
+    description:
+      'Půdorys a řez: výplň a šrafa materiálu trámu proříznutého podél osy (krokev ve své rovině); tovární ' +
+      'od střední podrobnosti.',
+    views: ['plan', 'section'],
+    defaults: FROM.medium,
+    alsoIn: ['Šrafy'],
+  },
+  {
+    key: 'beam.hatchCross',
+    kind: 'beam',
+    group: 'Krov',
+    label: 'Výplň a šrafa příčného řezu trámu',
+    description:
+      'Půdorys a řez: výplň a šrafa materiálu trámu proříznutého napříč (sloupek v půdorysu) a ocelového ' +
+      'profilu; tovární jen jemná podrobnost, jinak kříž nebo vyčernění.',
+    views: ['plan', 'section'],
+    defaults: FROM.fine,
+    alsoIn: ['Šrafy'],
+  },
+  {
+    key: 'beam.cross',
+    kind: 'beam',
+    group: 'Krov',
+    label: 'Kříž průřezu trámu',
+    description:
+      'Půdorys a řez: úhlopříčky dřeva řezaného napříč (ČSN 01 3420); tovární hrubá a střední podrobnost.',
+    views: ['plan', 'section'],
+    line: 'projection',
+    defaults: UNTIL_MEDIUM,
+  },
+  {
+    key: 'beam.steelFill',
+    kind: 'beam',
+    group: 'Krov',
+    label: 'Vyčernění ocelového profilu',
+    description:
+      'Půdorys a řez: plná výplň průřezu oceli barvou čar (ČSN 01 3420); tovární hrubá a střední podrobnost.',
+    views: ['plan', 'section'],
+    defaults: UNTIL_MEDIUM,
+  },
+  {
+    key: 'beam.below',
+    kind: 'beam',
+    group: 'Krov',
+    label: 'Vodorovný prvek pod rovinou řezu',
+    description: 'Půdorys krovu: pozednice, vaznice, kleštiny a jiné vodorovné prvky – viditelná hrana.',
+    views: ['plan'],
+    line: 'projection',
+    defaults: ALWAYS,
+  },
+  {
+    key: 'beam.belowSloped',
+    kind: 'beam',
+    group: 'Krov',
+    label: 'Šikmý prvek pod rovinou řezu',
+    description:
+      'Půdorys krovu: krokve, pásky a jiné šikmé prvky tenčí čarou než vodorovné (praxe výkresů krovu).',
+    views: ['plan'],
+    line: 'layer',
+    defaults: ALWAYS,
+  },
+  {
+    key: 'beam.view',
+    kind: 'beam',
+    group: 'Krov',
+    label: 'Hrany trámu v pohledu',
+    description: 'Řez a pohled: viditelné hrany prvků krovu za rovinou řezu a na fasádě.',
+    views: ['section', 'elevation'],
+    line: 'projection',
+    defaults: ALWAYS,
+  },
   {
     key: 'beam.above',
     kind: 'beam',

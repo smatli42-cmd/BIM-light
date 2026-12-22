@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { dist, vec } from '../geometry/index.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import { fixture, room, type Fixture } from '../testing/fixture.ts';
-import { drawView, type DrawOptions } from '../view/draw-view.ts';
+import { drawView } from '../view/draw-view.ts';
 
 const slab = (f: Fixture, from: number, to: [number, number]) =>
   f.run('slab.create', {
@@ -12,15 +12,15 @@ const slab = (f: Fixture, from: number, to: [number, number]) =>
     rect: { a: vec(from, from), b: vec(...to) },
   })[0]!;
 
-const lines = (f: Fixture, id: string, options: DrawOptions = {}) =>
-  drawView(f.model, f.viewId, options).primitives.filter(
+const lines = (f: Fixture, id: string) =>
+  drawView(f.model, f.viewId).primitives.filter(
     (p): p is Extract<Primitive, { kind: 'line' }> => p.kind === 'line' && p.source?.elementId === id,
   );
 
 /** Celková nakreslená délka obrysu desky (mm). */
-const drawn = (f: Fixture, id: string, options?: DrawOptions) =>
+const drawn = (f: Fixture, id: string) =>
   Math.round(
-    lines(f, id, options).reduce((sum, l) => {
+    lines(f, id).reduce((sum, l) => {
       const pts = l.closed ? [...l.points, l.points[0]!] : l.points;
       return sum + pts.slice(1).reduce((s, p, i) => s + dist(pts[i]!, p), 0);
     }, 0),
@@ -82,6 +82,10 @@ describe('hlášení uživatele 2026-12-09 / hrana desky pod řezanou stěnou ne
     });
     const id = slab(f, 0, [4000, 3000]);
     expect(drawn(f, id)).toBe(13700);
-    expect(drawn(f, id, { structure: 'bearing-core' })).toBe(14000);
+    f.run('display.setItems', {
+      viewId: f.viewId,
+      items: { 'wall.composition': { options: { scope: 'bearing-core' } } },
+    });
+    expect(drawn(f, id)).toBe(14000);
   });
 });

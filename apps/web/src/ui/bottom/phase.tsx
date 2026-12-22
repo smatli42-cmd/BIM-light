@@ -1,12 +1,21 @@
 // Fáze (filtr rekonstrukce) a Konstrukční zobrazení (koncepce rozhraní, část 2 G, položky 9 a 12).
 // Filtr rekonstrukce je nastavení pohledu (jako v Arditu / Archicadu), platí vedle grafických přepisů;
 // v liště i v Nastavení pohledu je totéž nastavení (příkaz view.setPhaseFilter). Konstrukční zobrazení
-// je volba obrazovky (model a IFC beze změny).
-import { PHASE_ALL, phaseFilterOf, type GraphicView, type Id, type Model, type View } from '@bim-light/core';
+// nastaví položky „Skladba v řezu“ stěn, desek a střech místně v pohledu nebo řezu aktivního okna (NZ4).
+import {
+  layerScopeItems,
+  PHASE_ALL,
+  phaseFilterOf,
+  viewLayerScope,
+  type GraphicView,
+  type Id,
+  type LayerScope,
+  type Model,
+  type View,
+} from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
-import type { ScreenOptions } from '../../session/screen.ts';
+import { drawnView, setLocalItems } from '../../session/local-items.ts';
 import { BarMenu } from './BarMenu.tsx';
-import { setScreen } from './groups.tsx';
 import { active3d, is3DFocused } from '../../view3d/state.ts';
 import { windowSection } from '../../session/section-windows.ts';
 
@@ -90,7 +99,7 @@ export function PhaseMenu({ s }: { s: Session }) {
   );
 }
 
-const STRUCTURES: [ScreenOptions['structure'], string][] = [
+const STRUCTURES: [LayerScope, string][] = [
   ['all', 'Celá skladba'],
   ['no-finish', 'Bez povrchů'],
   ['core', 'Jen jádro'],
@@ -98,18 +107,19 @@ const STRUCTURES: [ScreenOptions['structure'], string][] = [
 ];
 
 export function StructureMenu({ s }: { s: Session }) {
-  const cur = s.screen.structure;
+  const view = drawnView(s);
+  const cur = viewLayerScope(s.model.display, view);
   const items = STRUCTURES.map(([v, label]) => ({
     label,
     checked: v === cur,
     testid: `structure-${v}`,
-    onPick: () => setScreen(s, { structure: v }),
+    onPick: () => setLocalItems(s, layerScopeItems(s.model.display, view, v)),
   }));
   return (
     <BarMenu
       icon="structure"
-      label={STRUCTURES.find((x) => x[0] === cur)?.[1] ?? ''}
-      title="Konstrukční zobrazení (jen kresba, model beze změny)"
+      label={STRUCTURES.find((x) => x[0] === cur)?.[1] ?? 'Různé'}
+      title="Konstrukční zobrazení tohoto pohledu nebo řezu (jen kresba, model beze změny)"
       testid="structure-menu"
       sections={[{ items }]}
     />

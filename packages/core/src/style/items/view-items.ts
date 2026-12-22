@@ -2,6 +2,7 @@
 // (`style.items`), patro 4 místní úprava pohledu (`view.local.items`). Z toho čte okno Nastavení zobrazení,
 // dotaz display.items a rychlé volby panelu Vrstvy; kresba prvku jde přes `g.item()` (graphics.ts), kde se
 // přidají pravidla a přepisy prvku.
+import type { Category } from '../../model/categories.ts';
 import type { GraphicView } from '../../view/types.ts';
 import { LEVEL_NAMES } from '../reason.ts';
 import type { DisplaySettings, Style } from '../types.ts';
@@ -13,6 +14,8 @@ import type { DrawItem, ItemDetail, ItemValues, LineMeaningKey } from './types.t
 /** Co je pro všechny položky jednoho pohledu společné. */
 export interface ItemContext {
   readonly detail: ItemDetail;
+  /** Vlastní podrobnost druhu ve stylu (Style.categoryDetail, stěny hrubě v sadě Nábytek) = jeho předloha. */
+  readonly kindDetail: Style['categoryDetail'];
   readonly meaning: (key: LineMeaningKey) => ResolvedMeaning;
   /** Patro 2: hodnoty položek stylu. */
   readonly styleLayer: ItemLayer;
@@ -40,6 +43,7 @@ function memoMeaning(display: DisplaySettings, style: Style | undefined) {
 export function styleItemContext(display: DisplaySettings, style: Style): ItemContext {
   return {
     detail: style.detail,
+    kindDetail: style.categoryDetail,
     meaning: memoMeaning(display, style),
     styleLayer: layer(2, `styl ${style.name}`, style.items),
     viewLayer: layer(4, 'pohled', undefined),
@@ -60,6 +64,7 @@ export function itemContext(display: DisplaySettings, view: GraphicView): ItemCo
     const style = display.styles[view.styleId];
     ctx = {
       detail: view.local.detail ?? style?.detail ?? 'medium',
+      kindDetail: style?.categoryDetail,
       meaning: memoMeaning(display, style),
       styleLayer: layer(2, `styl ${style?.name ?? '?'}`, style?.items),
       viewLayer: layer(4, `pohled ${view.name}`, view.local.items),
@@ -75,8 +80,12 @@ const known = (key: string): DrawItem => {
   return def;
 };
 
+/** Předloha továrních hodnot položky: vlastní podrobnost jejího druhu, jinak podrobnost pohledu. */
+export const itemDetail = (ctx: ItemContext, def: DrawItem): ItemDetail =>
+  ctx.kindDetail?.[def.kind as Category] ?? ctx.detail;
+
 export const specIn = (ctx: ItemContext, def: DrawItem): ItemSpec =>
-  itemSpec(def, ctx.detail, [ctx.styleLayer, ctx.viewLayer], ctx.meaning);
+  itemSpec(def, itemDetail(ctx, def), [ctx.styleLayer, ctx.viewLayer], ctx.meaning);
 
 /** Účinné hodnoty položky ve stylu (bez pohledu). */
 export const styleItemSpec = (display: DisplaySettings, style: Style, key: string): ItemSpec =>

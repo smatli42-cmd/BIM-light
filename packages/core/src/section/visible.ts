@@ -16,6 +16,7 @@ import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import { categoryState } from '../view/effective.ts';
 import { allWalls } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
+import { scopeShows } from '../layered/scope.ts';
 import { viewShows } from '../view/hidden.ts';
 import type { Section } from './types.ts';
 
@@ -36,8 +37,10 @@ function shown<T extends Wall | Slab | Roof | Beam>(model: Model, s: Section, it
     // Skrytý (i dočasně) prvek se nekreslí, ale v modelu zůstane (napojení a ořezy ostatních se nemění).
     if (!viewShows(model, s, el.id)) continue;
     const g = resolveGraphics(model.display, s, elementFacts(model, el));
-    if (categoryState(model.display, s, el.category).visible && g.effect.visible) out.push({ el, g });
-    else hidden.add(el.id);
+    if (categoryState(model.display, s, el.category).visible && g.effect.visible) {
+      // Jen jádro nosných: nenosná stěna a deska se nekreslí, napojení ostatních se nemění.
+      if (el.category === 'beam' || scopeShows(model, el, g)) out.push({ el, g });
+    } else hidden.add(el.id);
   }
   return { out, hidden };
 }

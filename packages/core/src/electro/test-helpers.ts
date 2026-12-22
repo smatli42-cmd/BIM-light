@@ -17,8 +17,8 @@ export function electroFixture(style = 'Elektro'): Fixture & { wallId: string } 
 }
 
 /** Primitiva elektro prvku v pohledu. */
-export function primitivesOf(f: Fixture, id: string, options = {}): Primitive[] {
-  return drawView(f.model, f.viewId, options).primitives.filter((p) => p.source.elementId === id);
+export function primitivesOf(f: Fixture, id: string): Primitive[] {
+  return drawView(f.model, f.viewId).primitives.filter((p) => p.source.elementId === id);
 }
 
 export const texts = (ps: readonly Primitive[]): string[] =>

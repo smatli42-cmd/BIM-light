@@ -1,5 +1,5 @@
 {
-  "packages/core/src/beam/csn.ts": 5,
+  "packages/core/src/beam/csn.ts": 2,
   "packages/core/src/beam/draw.ts": 1,
   "packages/core/src/beam/section-tags.ts": 1,
   "packages/core/src/composition-tag/draw.ts": 1,
@@ -17,7 +17,5 @@
   "packages/core/src/stair/draw.ts": 2,
   "packages/core/src/stair/section-labels.ts": 2,
   "packages/core/src/stair/section.ts": 1,
-  "packages/core/src/tag/draw.ts": 1,
-  "packages/core/src/wall/cut-lines.ts": 2,
-  "packages/core/src/wall/draw.ts": 1
+  "packages/core/src/tag/draw.ts": 1
 }

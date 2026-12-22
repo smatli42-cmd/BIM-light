@@ -11,13 +11,12 @@ import { drawDrainage } from '../flat-roof/draw.ts';
 import { wallCovers } from './plan-hidden.ts';
 import { allSlabs } from './queries.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
-import type { Structure } from '../wall/draw-extras.ts';
 
-export function drawSlabs(model: Model, view: View, log?: SkipLog, structure?: Structure): Primitive[] {
+export function drawSlabs(model: Model, view: View, log?: SkipLog): Primitive[] {
   if (!categoryState(model.display, view, 'slab').visible) return [];
   const slabs = allSlabs(model).filter((s) => s.storeyId === view.storeyId && s.variant.kind === 'main');
   if (!slabs.length) return [];
-  const covers = wallCovers(model, view, structure);
+  const covers = wallCovers(model, view);
   return slabs.flatMap(
     each(log, 'slab', (s) => {
       const g = resolveGraphics(model.display, view, elementFacts(model, s));

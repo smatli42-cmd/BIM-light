@@ -1,13 +1,6 @@
 // Volby zobrazení okna ze spodní lišty (koncepce rozhraní, část 2 G): nejsou data pohledu ani modelu,
 // platí pro obrazovku tohoto uživatele (jako On-Screen View Options v Archicadu).
-import {
-  traceStoreyOf,
-  type Id,
-  type Model,
-  type Structure,
-  type TraceLook,
-  type TraceRef,
-} from '@bim-light/core';
+import { traceStoreyOf, type Id, type Model, type TraceLook, type TraceRef } from '@bim-light/core';
 import type { Viewport } from '../canvas/viewport.ts';
 
 /** Okno pohledu: který pohled ukazuje a jeho výřez. */
@@ -53,14 +46,10 @@ export interface ScreenOptions {
   polar: boolean;
   /** Skutečná tloušťka čar (jinak vlasové). */
   trueWeight: boolean;
-  /** Průchozí materiál: stejný materiál sousedních stěn bez dělicí čáry. */
-  mergeMaterials: boolean;
   /** Izolovat popisy: model v polotónu a nevybíratelný. */
   isolate: boolean;
   /** Odhalit: skryté prvky purpurově a vybíratelné. */
   reveal: boolean;
-  /** Konstrukční zobrazení: celá skladba, bez povrchů, jen jádro, jen jádro nosných (jen kresba). */
-  structure: Structure;
   /** Karta prvku po podržení myši nad prvkem (vypínač ve spodní liště). */
   infoCards: boolean;
   /** Trasování: šedý odkaz jiného podlaží; `snap` = přichytávat i k prvkům odkazu (výchozí zapnuto). */
@@ -92,11 +81,9 @@ export const DEFAULT_SCREEN: ScreenOptions = {
   ortho: false,
   polar: true,
   trueWeight: true,
-  mergeMaterials: true,
   isolate: false,
   reveal: false,
   infoCards: true,
-  structure: 'all',
   trace: DEFAULT_TRACE,
 };
 
@@ -109,12 +96,6 @@ export const TRACE_LOOK: Readonly<Record<TraceOptions['intensity'], TraceLook>> 
   mid: { line: '#a0a0a0', fill: '#e6e6e6' },
   strong: { line: '#787878', fill: '#d6d6d6' },
 };
-
-/** Volby obrazovky, které mění kresbu pohledu (drawView): průchozí materiál, konstrukční zobrazení. */
-export const drawOptionsOf = (sc: ScreenOptions) => ({
-  mergeMaterials: sc.mergeMaterials,
-  structure: sc.structure,
-});
 
 /** Podlaží odkazu, ke kterému se přichytává (trasování zapnuté a přichytávání k odkazu zapnuté), nebo null. */
 export function traceSnapId(s: { model: Model; storeyId: Id; screen: ScreenOptions }): Id | null {

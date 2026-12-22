@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { SCHEMA_VERSION } from '../model/types.ts';
 import { parseProject, serializeProject } from '../persistence/project-file.ts';
-import { fixture } from '../testing/fixture.ts';
+import { fixture, type Fixture } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
 import { WALL_PROPERTY_PARAMS } from './params.ts';
 import { wallProperties } from './resolve.ts';
@@ -83,13 +83,22 @@ describe('plan-steny / Z7: vlastnosti stěny (typ + přepis instance)', () => {
   });
 });
 
+/** Kresba půdorysu s konstrukčním zobrazením „jen jádro nosných“ (položka stěny, místně v pohledu). */
+function bearingCore(f: Fixture) {
+  f.run('display.setItems', {
+    viewId: f.viewId,
+    items: { 'wall.composition': { options: { scope: 'bearing-core' } } },
+  });
+  return drawView(f.model, f.viewId);
+}
+
 describe('plan-steny / Z7: konstrukční zobrazení „jen jádro nosných“', () => {
   it('nenosná příčka zmizí, nosná stěna má jen jádro', () => {
     const f = fixture();
     const ext = f.line(vec(0, 0), vec(4000, 0), { typeId: f.type('Obvodová zateplená 465') });
     const part = f.line(vec(0, 3000), vec(4000, 3000), { typeId: f.type('Příčka 100') });
     f.run('view.setDetail', { viewId: f.viewId, detail: 'medium' });
-    const prims = drawView(f.model, f.viewId, { structure: 'bearing-core' }).primitives;
+    const prims = bearingCore(f).primitives;
     expect(prims.some((p) => p.source?.elementId === part)).toBe(false);
     const own = prims.filter((p) => p.source?.elementId === ext);
     expect(own.length).toBeGreaterThan(0);
@@ -102,9 +111,7 @@ describe('plan-steny / Z7: konstrukční zobrazení „jen jádro nosných“', 
     const part = f.line(vec(0, 3000), vec(4000, 3000), { typeId: f.type('Příčka 100') });
     const [o1] = f.run('opening.create', { wallId: ext, offset: 1000, width: 900, sill: 2500, height: 300 });
     const [o2] = f.run('opening.create', { wallId: part, offset: 1000, width: 900, sill: 2500, height: 300 });
-    const ids = drawView(f.model, f.viewId, { structure: 'bearing-core' }).primitives.map(
-      (p) => p.source?.elementId,
-    );
+    const ids = bearingCore(f).primitives.map((p) => p.source?.elementId);
     expect(ids).toContain(o1);
     expect(ids).not.toContain(o2);
   });

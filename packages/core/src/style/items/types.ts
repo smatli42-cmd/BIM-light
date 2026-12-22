@@ -46,6 +46,8 @@ export interface ItemOption {
   readonly description: string;
   /** Výčet hodnot (první podoba volby); u čísla `min` / `max`; bez obojího = ano / ne. */
   readonly enum?: readonly string[];
+  /** Česká jména hodnot výčtu (okno, nápověda); chybí = hodnota sama. */
+  readonly names?: Readonly<Record<string, string>>;
   readonly type?: 'number' | 'boolean';
   readonly min?: number;
   readonly max?: number;

@@ -28,6 +28,8 @@ export interface CutPiece {
   readonly materialId: Id;
   /** Nosné jádro skladby (jemná podrobnost: hranice jádra perem řezu). */
   readonly core: boolean;
+  /** Funkce vrstvy pro rozsah skladby (layered/scope.ts); chybí = povrch (vytažení hydroizolace). */
+  readonly fn?: LayerFunction;
   /** Plochy (u, z), mohou mít díry (otvor uvnitř stěny řezané podélně). */
   readonly shapes: readonly PlanePolygon[];
   /** Kde leží pás vrstvy pro šrafu přes šířku (izolace). */
@@ -135,7 +137,8 @@ function bandCut(
       const crop = (x: PlanePolygon[]) =>
         cropToRange(band ? clipRect(x, rect(-BIG, band.bottom, BIG, band.top)) : x, range);
       const shapes = crop(body);
-      const core = layer.span.layer.function === 'core';
+      const fn = layer.span.layer.function;
+      const core = fn === 'core';
       const out: LayerPiece[] = shapes.length
         ? [
             {
@@ -144,6 +147,7 @@ function bandCut(
                 elementId: wall.id,
                 materialId: layer.span.layer.materialId,
                 core,
+                fn,
                 shapes,
                 band: vertical(u0, bottom, top, u1 - u0),
               },
@@ -161,6 +165,7 @@ function bandCut(
               elementId: wall.id,
               materialId: x.materialId,
               core,
+              fn,
               shapes: s,
               band: horizontal(u0, u1, lb, lt - lb),
             },
@@ -174,16 +179,27 @@ function bandCut(
 /**
  * Řezané vrstvy stěny (model = jen viditelné stěny a otvory). Napojení platí jen ve výšce obou stěn
  * (wall/geometry-bands.ts): kousky jedné vrstvy z více výškových pásů se slijí (žádná čára mezi pásy).
+ * `scope` = rozsah skladby (konstrukční zobrazení), v každém výškovém pásu podle jeho vrstev jako v půdorysu.
  */
-export function wallCut(model: Model, wall: Wall, f: SectionFrame, range: SectionRange | null): CutPiece[] {
+export function wallCut(
+  model: Model,
+  wall: Wall,
+  f: SectionFrame,
+  range: SectionRange | null,
+  scope: LayerScope = 'all',
+): CutPiece[] {
   const bands = wallGeometryBands(model, wall);
   const only = bands.length === 1 ? bands[0] : undefined;
-  const coping = parapetPieces(wall.id, copingCut(model, wall, f), range);
-  if (only) return [...bandCut(model, wall, f, range, null, only.geometry).map((x) => x.piece), ...coping];
-  return [
-    ...mergeLayerPieces(bands.flatMap((b) => bandCut(model, wall, f, range, b, b.geometry))),
-    ...coping,
-  ];
+  const coping = scope === 'all' ? parapetPieces(wall.id, copingCut(model, wall, f), range) : [];
+  const cut = (b: (typeof bands)[number], zs: typeof b | null) =>
+    keptLayers(
+      bandCut(model, wall, f, range, zs, b.geometry),
+      (x) => x.piece.fn ?? 'core',
+      scope,
+      b.geometry.layers.map((l) => l.span.layer.function),
+    );
+  if (only) return [...cut(only, null).map((x) => x.piece), ...coping];
+  return [...mergeLayerPieces(bands.flatMap((b) => cut(b, b))), ...coping];
 }
 
 /** Oplechování a vytažení hydroizolace (STAV-plocha-strecha P2) jako řezané vrstvy. */
@@ -201,7 +217,8 @@ import { slabCutsByWalls, wallLayerSlabCuts } from '../junction/slab-wall.ts';
 import { ceilingCut } from '../slab-roof/section.ts';
 import { slopedSlabCut, type SlopedLayerCut } from '../flat-roof/section.ts';
 import { copingCut, upturnCut, type ParapetCut } from '../parapet/section.ts';
-import type { WallLayer } from '../wall-type/types.ts';
+import { keptLayers, type LayerScope } from '../layered/scope.ts';
+import type { LayerFunction, WallLayer } from '../wall-type/types.ts';
 
 /** Vrstvy desky se spádem (plocha-strecha P1): mnohoúhelníky s proměnnou tloušťkou. */
 function slopedPieces(
@@ -219,6 +236,7 @@ function slopedPieces(
         elementId: slab.id,
         materialId: layer.materialId,
         core: layer.function === 'core',
+        fn: layer.function,
         shapes,
         band: horizontal(c.u0, c.u1, c.z0, c.thickness),
       },
@@ -271,6 +289,7 @@ function flatSlabPieces(
           elementId: slab.id,
           materialId: layer.materialId,
           core: layer.function === 'core',
+          fn: layer.function,
           shapes,
           band: horizontal(u0, u1, z0, layer.thickness),
         },

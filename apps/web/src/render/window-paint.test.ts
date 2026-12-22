@@ -58,7 +58,14 @@ describe('revize 58-1: okna se překreslí, když se jich změna týká', SLOW, 
       s.changed();
     };
     expect(painted(passive, () => screen({ trueWeight: !s.screen.trueWeight }))).toBe(true);
-    expect(painted(passive, () => screen({ structure: 'core' }))).toBe(true);
+    expect(
+      painted(passive, () =>
+        s.run('display.setItems', {
+          viewId: other,
+          items: { 'wall.composition': { options: { scope: 'core' } } },
+        }),
+      ),
+    ).toBe(true);
     expect(painted(passive, () => s.run('view.setScale', { viewId: other, scale: 20 }))).toBe(true);
     // Vynucené vykreslení (změna velikosti plátna, načtené písmo) kreslí vždy.
     expect(painted(passive, () => passive.paint())).toBe(false);

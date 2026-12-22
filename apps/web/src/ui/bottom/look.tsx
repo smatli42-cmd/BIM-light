@@ -2,19 +2,21 @@
 // izolovat popisy, karty prvků, Odhalit, pozastavit skupiny, pera a barvy (v nabídce „Zobrazení ⋯“)
 // a grafické přepisy.
 // Podrobnost (hrubá / střední / jemná) v liště není – nastavuje se jinde (pokyn uživatele 2026-11-26).
-import { styleOfView } from '@bim-light/core';
+import { mergeMaterialItems, styleOfView, viewMergesMaterials } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { BarMenu } from './BarMenu.tsx';
 import { setScreen } from './groups.tsx';
 import { groupUi, toggleSuspend } from '../../session/groups.ts';
+import { drawnView, setLocalItems } from '../../session/local-items.ts';
 import { openDisplaySettings } from '../display-settings/state.ts';
 import type { MoreToggle } from './MoreMenu.tsx';
 
 /** Přepínače vzhledu okna pro nabídku „Zobrazení ⋯“ (dřív ikony v liště; připomínka uživatele 2026-11-30). */
 export function lookToggles(s: Session, openPens: () => void): MoreToggle[] {
   const sc = s.screen;
-  const toggle = (k: 'trueWeight' | 'mergeMaterials' | 'isolate' | 'infoCards' | 'reveal') =>
-    setScreen(s, { [k]: !sc[k] });
+  const view = drawnView(s);
+  const merged = viewMergesMaterials(s.model.display, view);
+  const toggle = (k: 'trueWeight' | 'isolate' | 'infoCards' | 'reveal') => setScreen(s, { [k]: !sc[k] });
   return [
     {
       icon: 'line-weight',
@@ -27,8 +29,9 @@ export function lookToggles(s: Session, openPens: () => void): MoreToggle[] {
       icon: 'merge-material',
       label: 'Průchozí materiál',
       testid: 'merge-toggle',
-      pressed: sc.mergeMaterials,
-      onPick: () => toggle('mergeMaterials'),
+      description: 'Stejný materiál sousedních prvků bez dělicí čáry – místně v tomto pohledu nebo řezu',
+      pressed: merged,
+      onPick: () => setLocalItems(s, mergeMaterialItems(s.model.display, view, !merged)),
     },
     {
       icon: 'isolate',

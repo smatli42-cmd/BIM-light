@@ -73,6 +73,7 @@ export function ceilingCut(
             elementId: slab.id,
             materialId: layer.materialId,
             core: layer.function === 'core',
+            fn: layer.function,
             shapes,
             band: horizontal(u0, u1, z0, layer.thickness),
           } satisfies CutPiece,

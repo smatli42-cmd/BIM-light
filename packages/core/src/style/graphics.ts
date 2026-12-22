@@ -9,13 +9,13 @@ import { matches, type ElementFacts } from './conditions.ts';
 import { drawItem, type ItemKey } from './items/catalog.ts';
 import { itemLine, itemSpec, itemState, type ItemLayer, type ItemState } from './items/resolve.ts';
 import type { DrawItem, ItemLine, ItemValues } from './items/types.ts';
-import { itemContext } from './items/view-items.ts';
+import { itemContext, itemDetail } from './items/view-items.ts';
 import { LEVEL_NAMES, type Level, type Reason } from './reason.ts';
 import { DEFAULT_HALFTONE, halftoneEffect } from './layer-mode.ts';
 import type { DisplaySettings, EffectKey, GraphicEffect, HalftoneLook, ResolvedEffect } from './types.ts';
 import { FINISH_ITEM_KEY, SURFACE_PATTERN_ITEM_KEYS } from '../hatch/draw-items.ts';
 import { hatchLayerMode, type HatchLayerMode } from '../view/hatch-layers.ts';
-import { applyCutHatch, surfaceItemState } from './hatch-graphics.ts';
+import { applyCutHatch, applyOwnHatch, cutHatchItem, surfaceItemState } from './hatch-graphics.ts';
 
 export { LEVEL_NAMES, type Level, type Reason } from './reason.ts';
 
@@ -149,10 +149,12 @@ export function resolveGraphics(
   const plain = (key: ItemKey): ItemState => {
     forItems ??= itemLayers(layers);
     const why = reasons as GraphicsResult['why'];
-    return itemState(itemSpec(drawItem(key) as DrawItem, ctx.detail, forItems, ctx.meaning), effect, why);
+    const def = drawItem(key) as DrawItem;
+    return itemState(itemSpec(def, itemDetail(ctx, def), forItems, ctx.meaning), effect, why);
   };
   const look = display.styles[view.styleId]?.halftone ?? DEFAULT_HALFTONE;
   const cutLayer = () => hatchLayerMode(display, view, 'cut');
+  applyOwnHatch(values, reasons, cutHatchItem(facts.category), plain);
   applyCutHatch(values, reasons, () => plain('hatch.cut'), cutLayer, look);
   const why = reasons as GraphicsResult['why'];
   // Hlavní položka a vrstva povrchových šraf jednou na prvek (líně – většina prvků povrchovou šrafu nemá).

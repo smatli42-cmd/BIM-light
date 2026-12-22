@@ -17,7 +17,6 @@ import {
 } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { Session } from '../session/session.ts';
-import { drawOptionsOf } from '../session/screen.ts';
 import { MARKED_KEYS, markOf, markOwner } from './marks.ts';
 
 const T = 'standard-rucni-kresleni 2.14';
@@ -30,9 +29,8 @@ const SELECTABLE = ELEMENT_KINDS.filter((k) => rulesFor(k).annotation && pickKey
 
 /** Všechna primitiva všech pohledů a řezů modelu. */
 function allPrimitives(s: Session, m: Model): Primitive[] {
-  const opts = drawOptionsOf(s.screen);
   return [
-    ...Object.values(m.views).flatMap((v) => drawView(m, v.id, opts).primitives),
+    ...Object.values(m.views).flatMap((v) => drawView(m, v.id).primitives),
     ...Object.values(m.sections).flatMap((x) => drawSection(m, x.id).primitives),
   ];
 }

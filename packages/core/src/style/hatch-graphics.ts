@@ -13,6 +13,29 @@ import type { HalftoneLook, ResolvedEffect } from './types.ts';
 export const blendColor = (color: string, blend: number): string =>
   mixColor(color, 255, Math.min(100, Math.max(0, blend)) / 100);
 
+/** Položka výplně a šrafy řezu druhu (NZ4, layered/items.ts); ostatní druhy ji nemají. */
+export const cutHatchItem = (category: string): 'wall.hatch' | 'slab.hatch' | 'roof.hatch' | null =>
+  category === 'wall' || category === 'slab' || category === 'roof' ? `${category}.hatch` : null;
+
+/**
+ * Šrafa výslovně zapnutá položkou druhu (NZ4: „šrafy ve Studii“) přebije „bez šrafy“ ze stejného nebo nižšího
+ * patra (grafika kategorie ve Studii) – položka s vlastní hodnotou má přednost (Rozhodl Code 4 návrhu). Vyšší
+ * patro (pravidlo „stavba šedě bez šraf“) platí dál.
+ */
+export function applyOwnHatch<K extends string>(
+  values: Record<string, unknown>,
+  reasons: Record<string, Reason>,
+  key: K | null,
+  item: (key: K) => ItemState,
+): void {
+  if (!key || values.hatch !== 'none' || values.visible === false) return;
+  const it = item(key);
+  const why = it.why.visible;
+  if (!it.visible || why.level < 2 || why.level < (reasons.hatch?.level ?? 1)) return;
+  values.hatch = 'material';
+  reasons.hatch = why;
+}
+
 /**
  * Šrafa řezu po všech patrech: položka hatch.cut skrytá nebo vrstva Šrafy řezu skrytá → jen výplň (šrafa
  * „bez šrafy“); vrstva šedá → čáry šrafy prolnuté s bílou (`hatchBlend`). Šedý prvek (H1b) šrafy nemění –

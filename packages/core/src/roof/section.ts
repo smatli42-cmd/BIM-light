@@ -110,7 +110,8 @@ function profileBand(shapes: readonly PlanePolygon[]): Band {
 /** Řezané vrstvy střechy (stejné jako CutPiece stěn a desek: materiál, plochy, pás pro šrafu). */
 export function roofCut(model: Model, roof: Roof, f: SectionFrame, range: SectionRange | null): CutPiece[] {
   const geo = roofGeometry(model, roof);
-  const D = roofLayerOffsets(roofLayers(model, roof));
+  const layers = roofLayers(model, roof);
+  const D = roofLayerOffsets(layers);
   // Kusy jedné vrstvy jedné roviny (otvor ve střeše rozdělí těleso) se v řezu sjednotí; krokve v přesahu
   // (roof-overhang/rafters.ts) zvlášť – mezi izolací a dřevem je čára konce izolace.
   const groups = new Map<string, RoofSolid[]>();
@@ -137,6 +138,8 @@ export function roofCut(model: Model, roof: Roof, f: SectionFrame, range: Sectio
           elementId: roof.id,
           materialId: s.materialId,
           core: s.core,
+          // Podbití, okapní prkno a žlab (roof-overhang, roof-edge) nejsou vrstvy skladby = povrch.
+          fn: s.core ? 'core' : (layers[s.layer]?.function ?? 'finish'),
           shapes,
           band,
         } satisfies CutPiece,

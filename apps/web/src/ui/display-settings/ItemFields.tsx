@@ -57,6 +57,7 @@ const fieldState = (p: FieldProps) => ({
 
 function EnumField(p: FieldProps) {
   const { stored, value, set, id } = fieldState(p);
+  const name = (v: string) => p.o.names?.[v] ?? v;
   return (
     <label class="dim-row" title={p.o.description}>
       {p.o.label}
@@ -66,10 +67,10 @@ function EnumField(p: FieldProps) {
         value={stored === undefined ? '' : String(stored)}
         onChange={(e) => set(e.currentTarget.value)}
       >
-        <option value="">výchozí ({String(value ?? '–')})</option>
+        <option value="">výchozí ({name(String(value ?? '–'))})</option>
         {(p.o.enum ?? []).map((v) => (
           <option key={v} value={v}>
-            {v}
+            {name(v)}
           </option>
         ))}
       </select>

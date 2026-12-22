@@ -13,9 +13,9 @@ import { MAX_BUILDUP } from '../wall-height/base-slab.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { canJoinStatus } from '../wall/auto-connect.ts';
 import { wallCutRelation } from '../wall/cut.ts';
-import { filterLayers, type Structure } from '../wall/draw-extras.ts';
+import { scopeOf, scopeShows } from '../layered/scope.ts';
+import { filterLayers } from '../wall/draw-extras.ts';
 import { allWallGeometry, type WallGeometry } from '../wall/geometry.ts';
-import { wallProperties } from '../wall-props/resolve.ts';
 import type { Wall } from '../wall/types.ts';
 import { slabLevels } from './geometry.ts';
 import type { Slab } from './types.ts';
@@ -61,17 +61,20 @@ function coverOf(model: Model, walls: Model, wall: Wall, geom: WallGeometry): Wa
 
 /**
  * Stěny, které pohled opravdu kreslí a které mohou desku zakrýt: v řezu nebo pod ním (stěny nad řezem
- * nezakrývají), neskryté (Skrýt v pohledu, izolace, skupina) a podle konstrukčního zobrazení.
+ * nezakrývají), neskryté (Skrýt v pohledu, izolace, skupina) a jen vrstvami, které ukazuje jejich
+ * rozsah skladby (konstrukční zobrazení, layered/scope.ts).
  */
-export function wallCovers(model: Model, view: View, structure: Structure = 'all'): WallCover[] {
+export function wallCovers(model: Model, view: View): WallCover[] {
   const vis = visibleWalls(model, view);
   const geoms = allWallGeometry(vis.model, view.storeyId, view.cutPlane);
-  return vis.shown.flatMap(({ wall }) => {
+  return vis.shown.flatMap(({ wall, g: gx }) => {
     const g = geoms.get(wall.id);
     if (!g || !viewShows(model, view, wall.id)) return [];
-    if (structure === 'bearing-core' && !wallProperties(model, wall).loadBearing) return [];
-    if (wallCutRelation(model, wall, view.cutPlane) === 'above') return [];
-    return coverOf(model, vis.model, wall, filterLayers(g, structure));
+    const cut = wallCutRelation(model, wall, view.cutPlane);
+    if (cut === 'above' || !scopeShows(model, wall, gx)) return [];
+    const scope = scopeOf(gx, 'wall');
+    if (!scope && cut === 'cut') return [];
+    return coverOf(model, vis.model, wall, filterLayers(g, scope ?? 'all'));
   });
 }
 

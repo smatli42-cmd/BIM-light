@@ -1,7 +1,7 @@
 // Kresba střechy v půdorysu (rozhodnutí 11, S1; české zvyklosti): část střechy nad rovinou řezu čárkovaně
 // (okap, štít, hřeben, nároží, úžlabí), část pod rovinou řezu (pohled dolů v podkroví) plnou čarou pohledu
 // a průsečík střechy s rovinou řezu (horní a spodní líc skladby) perem řezu. Pero, barva a typ čáry jen
-// z funkce grafiky (základ 11): položky roof.above a roof.below.
+// z funkce grafiky (základ 11): položky roof.above, roof.below a roof.cut.
 import { dot, type Vec2 } from '../geometry/index.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
@@ -74,8 +74,7 @@ function contour(geo: RoofGeometry, p: RoofPlane, poly: readonly Vec2[], z: numb
  * se čáry v rozích potkají.
  */
 export function drawRoof(model: Model, roof: Roof, cutPlane: number, gx: ElementGraphics): Primitive[] {
-  const g = gx.effect;
-  if (!g.visible) return [];
+  if (!gx.effect.visible) return [];
   const geo = roofGeometry(model, roof);
   const offsets = roofLayerOffsets(roofLayers(model, roof));
   const solids = roofSolids(model, roof, geo);
@@ -96,13 +95,13 @@ export function drawRoof(model: Model, roof: Roof, cutPlane: number, gx: Element
     const item = above ? over : under;
     return item ? [line(a, b, item.stroke, role)] : [];
   };
-  const cutStroke: Stroke = { pen: g.cutPen, color: g.lineColor, lineType: g.lineType };
+  const cutStroke = gx.item('roof.cut')?.stroke;
   const top = geo.planes.map((p) => ({ ...p, polygon: surface(p, last, 'top') }));
   const holes = [...roofHoles(model, roof.id), ...roofWindowHoles(model, roof.id)];
   const out: Primitive[] = [];
   for (const l of classifyLines(top, geo.edges, geo))
     for (const [a, b, above] of split(l.a, l.b, cut)) out.push(...seen(a, b, above, ROLE[l.kind]));
-  for (const p of geo.planes) {
+  for (const p of cutStroke ? geo.planes : []) {
     const sec = 1 / p.normal.z;
     const faces: [readonly Vec2[], number][] = [
       [surface(p, last, 'top'), offsets.at(-1) ?? 0],
@@ -110,7 +109,8 @@ export function drawRoof(model: Model, roof: Roof, cutPlane: number, gx: Element
     ];
     for (const [poly, d] of faces)
       for (const [a0, b0] of contour(geo, p, poly, cut - d * sec))
-        for (const [a, b] of outside(a0, b0, holes)) out.push(line(a, b, cutStroke, 'střecha v řezu'));
+        for (const [a, b] of outside(a0, b0, holes))
+          out.push(line(a, b, cutStroke as Stroke, 'střecha v řezu'));
   }
   // Čelní prkno a žlab (STAV-strechy P3): obrys shora položkami hran střechy.
   for (const o of profileOutlines(roofEdgeSolids(model, roof, geo)))

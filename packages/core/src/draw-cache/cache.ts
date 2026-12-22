@@ -6,7 +6,7 @@ import type { Drawing } from '../drawing/primitives.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { drawSection } from '../section/draw.ts';
-import { drawView, type DrawOptions } from '../view/draw-view.ts';
+import { drawView } from '../view/draw-view.ts';
 
 /** Kolik hotových kreseb se drží nejvýš (okna × trasování × několik posledních kroků pro Zpět / Znovu). */
 export const DRAWING_CACHE_LIMIT = 12;
@@ -17,16 +17,14 @@ export const PREVIEW_CACHE_LIMIT = 4;
  * Klíč kresby půdorysu v rámci jednoho modelu. Do kresby vstupuje:
  * - model (identita objektu): prvky, typy, materiály, šrafy, podlaží, tabulka per, styly, pravidla grafiky
  *   a sám pohled – jeho podlaží, měřítko, styl, podrobnost, rovina řezu, filtr fází, stavy vrstev a skupin
- *   anotací, skryté a dočasně skryté prvky. To vše jsou data modelu, mění je jen příkazy (nový objekt);
- * - pohled (`viewId`);
- * - volby okna, které v modelu nejsou: průchozí materiál a konstrukční zobrazení (`DrawOptions`).
+ *   anotací, místní položky kresby (i konstrukční zobrazení a průchozí materiál), skryté a dočasně skryté
+ *   prvky. To vše jsou data modelu, mění je jen příkazy (nový objekt);
+ * - pohled (`viewId`).
  * Nevstupuje nic, co se uplatní až při vykreslení: posun a zoom výřezu, podklad, vlasové čáry, izolace
  * popisů, odhalení skrytých, režim úprav skupiny, výběr a kurzor. Trasování je kresba jiného pohledu
  * (vlastní klíč); jeho intenzita a pořadí se uplatní až při vykreslení.
  */
-export function viewDrawingKey(viewId: Id, options: DrawOptions = {}): string {
-  return `view|${viewId}|${(options.mergeMaterials ?? true) ? 1 : 0}|${options.structure ?? 'all'}`;
-}
+export const viewDrawingKey = (viewId: Id): string => `view|${viewId}`;
 
 /** Klíč kresby řezu / pohledu: do kresby vstupuje jen model a řez (měřítko, styl i rozsah jsou data řezu). */
 export function sectionDrawingKey(sectionId: Id): string {
@@ -96,11 +94,11 @@ export class DrawingCache {
     return this.main.size + this.previews.size;
   }
 
-  /** Kresba pohledu; z modelu se počítá jen poprvé pro daný model, pohled a volby okna. */
-  view(model: Model, viewId: Id, options: DrawOptions = {}, preview = false): Drawing {
-    return this.cached(model, viewDrawingKey(viewId, options), preview, () => {
+  /** Kresba pohledu; z modelu se počítá jen poprvé pro daný model a pohled. */
+  view(model: Model, viewId: Id, preview = false): Drawing {
+    return this.cached(model, viewDrawingKey(viewId), preview, () => {
       this.stats.view++;
-      return drawView(model, viewId, options);
+      return drawView(model, viewId);
     });
   }
 

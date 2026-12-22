@@ -81,19 +81,21 @@ describe('revize 54-1: mezipaměť kresby půdorysu', () => {
     expect(dims(hidden)).toBe(0);
   });
 
-  it('revize 54-1 / c: volby okna (průchozí materiál, konstrukční zobrazení) mají vlastní kresbu', () => {
+  it('revize 54-1 / c: konstrukční zobrazení a průchozí materiál jsou data pohledu – nový model, nová kresba', () => {
     const h = houseEditor();
     const cache = new DrawingCache();
-    const m = h.editor.model;
-    const all = cache.view(m, h.viewId);
-    expect(cache.view(m, h.viewId, { mergeMaterials: true, structure: 'all' })).toBe(all);
-    const split = cache.view(m, h.viewId, { mergeMaterials: false });
-    expect(split).toEqual(drawView(m, h.viewId, { mergeMaterials: false }));
-    const core = cache.view(m, h.viewId, { structure: 'core' });
-    expect(core).toEqual(drawView(m, h.viewId, { structure: 'core' }));
-    expect(core).not.toEqual(all);
+    const { viewId } = h;
+    const all = cache.view(h.editor.model, viewId);
+    for (const items of [
+      { 'wall.seam': { visible: true } },
+      { 'wall.composition': { options: { scope: 'core' } } },
+    ]) {
+      h.run('display.setItems', { viewId, items });
+      const now = cache.view(h.editor.model, viewId);
+      expect(now).toEqual(drawView(h.editor.model, viewId));
+      expect(now).not.toEqual(all);
+    }
     expect(cache.stats.view).toBe(3);
-    expect(viewDrawingKey('v')).toBe(viewDrawingKey('v', { mergeMaterials: true, structure: 'all' }));
     expect(viewDrawingKey('v')).not.toBe(viewDrawingKey('w'));
   });
 
@@ -144,7 +146,7 @@ describe('revize 54-1: mezipaměť kresby půdorysu', () => {
     const cache = new DrawingCache();
     const real = h.editor.model;
     const d = cache.view(real, h.viewId);
-    for (let i = 0; i < PREVIEW_CACHE_LIMIT + 3; i++) cache.view({ ...real }, h.viewId, {}, true);
+    for (let i = 0; i < PREVIEW_CACHE_LIMIT + 3; i++) cache.view({ ...real }, h.viewId, true);
     expect(cache.size).toBe(1 + PREVIEW_CACHE_LIMIT);
     const builds = cache.stats.view;
     expect(cache.view(real, h.viewId)).toBe(d);

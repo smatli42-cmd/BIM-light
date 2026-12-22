@@ -1,15 +1,23 @@
 // Správnost mezipaměti kresby na úrovni oken (revize 54-1, 61-2): zastaralá kresba po změně modelu je horší
 // chyba než pomalá kresba. Plátna jsou bez prohlížeče (testing/), překreslují se jako v aplikaci.
-import { allWalls, drawSection, drawView, PREVIEW_CACHE_LIMIT, type Model } from '@bim-light/core';
+import {
+  allWalls,
+  drawSection,
+  drawView,
+  layerScopeItems,
+  mergeMaterialItems,
+  PREVIEW_CACHE_LIMIT,
+  type Model,
+} from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
-import { drawOptionsOf } from '../session/screen.ts';
+import { setLocalItems } from '../session/local-items.ts';
 import type { Session } from '../session/session.ts';
 import { activate, setLayout, setWindowView } from '../session/windows.ts';
 import { at, attachPlan, attachSection, houseSection, houseSession } from '../testing/house-session.ts';
 import { drawings, drawStats, sectionDrawing, viewDrawing } from './drawings.ts';
 
 const shown = (s: Session, viewId = s.viewId) => viewDrawing(s, s.model, viewId);
-const fresh = (s: Session, viewId = s.viewId) => drawView(s.model, viewId, drawOptionsOf(s.screen));
+const fresh = (s: Session, viewId = s.viewId) => drawView(s.model, viewId);
 const wallOf = (s: Session) => allWalls(s.model).find((w) => w.storeyId === s.storeyId)!.id;
 const has = (d: { primitives: readonly { source: { elementId?: string } }[] }, id: string) =>
   d.primitives.some((p) => p.source.elementId === id);
@@ -44,18 +52,16 @@ describe('revize 54-1, 61-2: okna po změně dostanou kresbu aktuálního modelu
     expect(drawStats(s)).toMatchObject({ view: before.view + 1, section: before.section + 1 });
   });
 
-  it('revize 54-1 / c: volby okna, trasování a přepnutí pohledu dají správnou kresbu', () => {
+  it('revize 54-1 / c: konstrukční zobrazení, průchozí materiál, trasování a přepnutí pohledu dají správnou kresbu', () => {
     const s = houseSession();
     const plan = attachPlan(s);
     const all = shown(s);
-    for (const structure of ['core', 'all'] as const) {
-      s.screen = { ...s.screen, structure };
-      s.changed();
-      expect(shown(s)).toEqual(fresh(s));
-    }
+    setLocalItems(s, layerScopeItems(s.model.display, s.view, 'core'));
+    expect(shown(s)).toEqual(fresh(s));
+    expect(shown(s)).not.toEqual(all);
+    s.editor.undo();
     expect(shown(s)).toBe(all);
-    s.screen = { ...s.screen, mergeMaterials: false };
-    s.changed();
+    setLocalItems(s, mergeMaterialItems(s.model.display, s.view, false));
     expect(shown(s)).toEqual(fresh(s));
     expect(drawStats(s).view).toBe(3);
     // Trasování = kresba pohledu jiného podlaží navíc: jedno sestavení, další pohyby žádné.

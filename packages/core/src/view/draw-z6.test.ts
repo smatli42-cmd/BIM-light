@@ -76,9 +76,11 @@ describe('plan-steny / Z6: tři podrobnosti', () => {
     const id = f.line(vec(0, 0), vec(4000, 0), { typeId: f.type('Obvodová zateplená 465') });
     f.run('view.setDetail', { viewId: f.viewId, detail: 'medium' });
     const all = drawView(f.model, f.viewId).primitives.filter((p) => p.source?.elementId === id);
-    const core = drawView(f.model, f.viewId, { structure: 'core' }).primitives.filter(
-      (p) => p.source?.elementId === id,
-    );
+    f.run('display.setItems', {
+      viewId: f.viewId,
+      items: { 'wall.composition': { options: { scope: 'core' } } },
+    });
+    const core = drawView(f.model, f.viewId).primitives.filter((p) => p.source?.elementId === id);
     expect(roles(all)).toContain('hranice vrstvy');
     expect(roles(core)).not.toContain('hranice vrstvy');
   });

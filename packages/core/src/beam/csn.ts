@@ -3,7 +3,7 @@
 // krokev v příčném řezu kolmém na ni) = obrys s úhlopříčkami, v jemné podrobnosti šrafa dřeva; podélný řez
 // (rovina podél osy – krokev proříznutá ve své rovině) úhlopříčky nemá, jen šrafu (od střední podrobnosti).
 // V pohledu shora (půdorys krovu) vodorovné prvky (pozednice, vaznice, kleštiny) silnější čarou, šikmé
-// (krokve, pásky, nárožní) tenčí. Pera jen z funkce grafiky (pohledové / tenké pero kategorie).
+// (krokve, pásky, nárožní) tenčí. Co se při které podrobnosti kreslí, je v katalogu (`beam.*`, draw-items.ts).
 import type { Vec3 } from '../covering/frame.ts';
 import type { PlanePolygon } from '../covering/polygon.ts';
 import type { Primitive } from '../drawing/primitives.ts';
@@ -14,15 +14,10 @@ import type { Detail } from '../style/types.ts';
 export const isTransverse = (axis: Vec3, planeNormal: Vec3): boolean =>
   Math.abs(axis.x * planeNormal.x + axis.y * planeNormal.y + axis.z * planeNormal.z) > 0.7;
 
-/** Jak se kreslí řezaná plocha dřeva v dané podrobnosti. */
-export function timberCutLook(detail: Detail, transverse: boolean): { cross: boolean; hatch: boolean } {
-  if (transverse) return { cross: detail !== 'fine', hatch: detail === 'fine' };
-  return { cross: false, hatch: detail !== 'coarse' };
-}
-
 /**
  * Ocelový profil v řezu (K3, ČSN 01 3420: průřezy kovů malé tloušťky se vyčerní): v hrubé a střední
- * podrobnosti plná výplň barvou čar, v jemné šrafa materiálu (Kovy).
+ * podrobnosti plná výplň barvou čar, v jemné šrafa materiálu (Kovy). Trám to má v katalogu (beam.steelFill,
+ * beam.hatchCross); tady zbývá schodiště a zábradlí (převede NZ5).
  */
 export const steelCutLook = (detail: Detail): { fill: boolean; hatch: boolean } => ({
   fill: detail !== 'fine',

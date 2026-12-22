@@ -26,12 +26,14 @@ export const FORM_OPTION = {
   label: 'Tvar',
   description: 'outline = jen obrys hloubky rámu (zjednodušeně), profiles = průřezy profilů perem řezu.',
   enum: ['outline', 'profiles'],
+  names: { outline: 'obrys', profiles: 'profily' },
 } as const;
 
 const GLASS_OPTION = {
   label: 'Sklo',
   description: 'axis = čára v ose zasklení, pane = obrys tloušťky zasklení (tabule).',
   enum: ['axis', 'pane'],
+  names: { axis: 'čára v ose', pane: 'obrys tabule' },
 } as const;
 
 const BACK: ItemValue = { visible: true, lineType: 'dashed-fine' };

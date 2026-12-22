@@ -1,17 +1,10 @@
-// Položky kresby desky v půdorysu (návrh nastavení zobrazení 2.2, 2.6). Vrstvy a šrafu v řezu doplní NZ4.
+// Položky kresby desky (návrh nastavení zobrazení 2.2, 2.6): šablona vrstvených konstrukcí (vrstvy, šrafa
+// a skladba jen v řezu – v půdorysu je deska obrys; layered/items.ts) a poloha vůči rovině řezu.
+import { layeredItems } from '../layered/items.ts';
 import { ALWAYS, type DrawItem } from '../style/items/types.ts';
 
 export const SLAB_ITEMS = [
-  {
-    key: 'slab.cut',
-    kind: 'slab',
-    group: 'Desky',
-    label: 'Deska v rovině řezu',
-    description: 'Půdorys: obrys desky, kterou protíná rovina řezu.',
-    views: ['plan'],
-    line: 'cut',
-    defaults: ALWAYS,
-  },
+  ...layeredItems('slab', { group: 'Desky', of: 'desky', views: ['section'] }),
   {
     key: 'slab.below',
     kind: 'slab',

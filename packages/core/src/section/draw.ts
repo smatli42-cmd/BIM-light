@@ -1,7 +1,8 @@
 // Kresba řezu a pohledu z modelu (rozhodnutí 19, základy 4, 5, 11, 29): seznam primitiv v mm výkresu (u, z).
 // Řez: konstrukce proříznuté rovinou po vrstvách (výplň a šrafa materiálu, obrys perem řezu, hranice vrstev),
 // za rovinou do hloubky pohledu pohledové hrany perem pohledu se zakrytím. Pohled (fasáda): jen pohledové hrany.
-// Podrobnost: hrubá = obrys a výplň, střední = vrstvy a šrafy, jemná = navíc hranice nosného jádra.
+// Čáry a šrafu stěn, desek, střech a trámů dávají položky kresby (layered/look.ts, tovární hodnoty podle
+// podrobnosti); schodiště, zábradlí a nábytek zatím efekt a podrobnost (effectLook, převede NZ5).
 // Úrovně podlaží a výškové kóty. Barvy, pera, šrafy jen z funkce grafiky a materiálů.
 import { difference } from '../covering/polygon.ts';
 import type { Drawing, Primitive, Stroke } from '../drawing/primitives.ts';
@@ -12,10 +13,11 @@ import type { Model } from '../model/types.ts';
 import { scaleHatch } from '../hatch/scale.ts';
 import type { Hatch } from '../hatch/types.ts';
 import { resolveGraphics } from '../style/graphics.ts';
-import type { Detail } from '../style/types.ts';
+import type { Detail, ResolvedEffect } from '../style/types.ts';
 import { detailOf, styleOfView } from '../view/effective.ts';
 import { annotationFacts } from './facts.ts';
 import { drawCutLines, type CutLineItem, type CutLinePiece } from '../wall/cut-lines.ts';
+import type { CutLook } from '../layered/look.ts';
 import { materialHatch, type DrawLookup } from '../wall/draw-hatch.ts';
 import { effectiveFrame, type SectionFrame } from './frame.ts';
 import { drawMarks, type ProjItem } from './draw-fills.ts';
@@ -63,19 +65,28 @@ function lookup(model: Model, s: Section): DrawLookup {
   };
 }
 
+/** Čáry řezu z efektu prvku podle podrobnosti – druhy, které položky řezu ještě nemají (NZ5). */
+function effectLook(g: ResolvedEffect, detail: Detail): CutLook {
+  const [layers, fine] = [detail !== 'coarse', detail === 'fine'];
+  const line = (pen: Stroke['pen']): Stroke => ({ pen, color: g.lineColor, lineType: g.lineType });
+  return {
+    outline: line(g.cutPen),
+    layer: layers ? line(g.layerPen) : null,
+    core: fine ? line(g.cutPen) : null,
+    seam: null,
+    hatch: layers,
+    crossHatch: fine,
+  };
+}
+
 /** Výplně, šrafy a čáry řezaných konstrukcí. */
 function drawCut(items: readonly CutItem[], detail: Detail, look: DrawLookup): Primitive[] {
   const out: Primitive[] = [];
   const lineItems: CutLineItem[] = [];
   const linePieces: CutLinePiece[] = [];
   items.forEach((it, item) => {
-    lineItems.push({
-      elementId: it.elementId,
-      g: it.g,
-      hiddenCaps: [],
-      ...(it.detail ? { detail: it.detail } : {}),
-    });
-    const d = it.detail ?? detail;
+    const cl = it.look ?? effectLook(it.g, detail);
+    lineItems.push({ elementId: it.elementId, look: cl, hiddenCaps: [] });
     it.pieces.forEach((p, layer) => {
       for (const polygon of p.shapes.flatMap(simplePieces)) {
         linePieces.push({
@@ -94,12 +105,12 @@ function drawCut(items: readonly CutItem[], detail: Detail, look: DrawLookup): P
             transparency: it.g.transparency,
             source: { elementId: it.elementId, role: 'výplň řezu' },
           });
-        if (d !== 'coarse' && !(p.crossCut && d === 'medium'))
+        if (p.crossCut ? cl.crossHatch : cl.hatch)
           out.push(...materialHatch(p.materialId, polygon, it.g, look, it.elementId, p.band));
       }
     });
   });
-  return [...out, ...drawCutLines(lineItems, linePieces, detail)];
+  return [...out, ...drawCutLines(lineItems, linePieces)];
 }
 
 /**
@@ -149,7 +160,11 @@ function drawProjection(
   const out: Primitive[] = [];
   for (const p of items) {
     const g = p.g.effect;
-    const stroke: Stroke = { pen: g.projectionPen, color: g.lineColor, lineType: g.lineType };
+    // Vypnuté hrany (wall.view…): prvek se nekreslí, ale dál zakrývá, co je za ním.
+    const stroke: Stroke | undefined = p.edge
+      ? p.g.item(p.edge)?.stroke
+      : { pen: g.projectionPen, color: g.lineColor, lineType: g.lineType };
+    if (!stroke) continue;
     // Zakryté hrany jen u těles celých za rovinou (průřezu se netýkají – vnitřní hrany řezaného ramene ne).
     const hidden =
       hiddenOf.has(p.elementId) && p.depth > 1 ? (p.g.item('section.hiddenEdge')?.stroke ?? null) : null;
@@ -267,7 +282,7 @@ function buildSection(input: Model, sectionId: Id): Drawing {
         // Okna a dveře proříznuté rovinou (rám, křídla, sklo, parapety) – section/fill-cut.ts.
         ...drawFillCuts(fills),
         ...group(log, 'item', () => drawDrainAxes(m, s, f)),
-        ...beamCutCrosses(model, joined, detailOf(model.display, s)),
+        ...beamCutCrosses(model, joined),
         ...stairSteelFills(model, joined, detailOf(model.display, s)),
         ...drawLevels({
           ...ext,

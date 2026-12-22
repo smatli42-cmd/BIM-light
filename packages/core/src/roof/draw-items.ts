@@ -1,7 +1,10 @@
-// Položky kresby střechy v půdorysu (návrh nastavení zobrazení 2.2, 2.6). Řez střechou doplní NZ4.
+// Položky kresby střechy (návrh nastavení zobrazení 2.2, 2.6): šablona vrstvených konstrukcí (vrstvy, šrafa
+// a skladba v řezu, layered/items.ts) a hrany střechy v půdorysu.
+import { layeredItems } from '../layered/items.ts';
 import { ALWAYS, type DrawItem } from '../style/items/types.ts';
 
 export const ROOF_ITEMS = [
+  ...layeredItems('roof', { group: 'Střechy', of: 'střechy', views: ['section'] }),
   {
     key: 'roof.below',
     kind: 'roof',

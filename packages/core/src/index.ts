@@ -8,6 +8,7 @@ export * from './join-priority/index.ts';
 export * from './hatch/index.ts';
 export * from './line-type/index.ts';
 export * from './wall/index.ts';
+export * from './layered/index.ts';
 export * from './wall-type/index.ts';
 export * from './wall-props/index.ts';
 export * from './schedule/index.ts';

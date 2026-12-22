@@ -6,8 +6,8 @@ import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { ResolvedEffect } from '../style/types.ts';
 import { sectionCross } from './draw.ts';
-import { isTransverse, timberCutLook } from './csn.ts';
-import type { Detail } from '../style/types.ts';
+import { isTransverse, steelFill } from './csn.ts';
+import type { ElementGraphics } from '../style/graphics.ts';
 import { clipRect, planePolygon, rect, union } from '../covering/polygon.ts';
 import type { Model } from '../model/types.ts';
 import { cropToRange, type CutPiece } from '../section/cut.ts';
@@ -17,7 +17,6 @@ import type { SectionRange } from '../section/types.ts';
 import { convexDepth } from '../section/surface-depth.ts';
 import { beamPartSolids, beamSection, beamSolid, clippedPoints, hull2, type BeamSolid } from './geometry.ts';
 import { isSteelProfile } from './profile.ts';
-import { steelCutLook, steelFill } from './csn.ts';
 import type { Beam } from './types.ts';
 
 const BIG = 1e7;
@@ -91,24 +90,29 @@ export function beamProjection(
 }
 
 /**
- * Úhlopříčky příčně řezaného dřevěného trámu (hrubá a střední podrobnost, beam/csn.ts) – jako v půdorysu;
- * ocelový profil se v hrubé a střední podrobnosti vyčerní (barvou čar z funkce grafiky).
+ * Úhlopříčky příčně řezaného dřevěného trámu a vyčernění ocelového profilu (ČSN 01 3420, beam/csn.ts) – jako
+ * v půdorysu; položky kresby beam.cross a beam.steelFill (tovární hrubá a střední podrobnost).
  */
 export function beamCutCrosses(
   model: Model,
-  items: readonly { elementId: string; g: ResolvedEffect; pieces: readonly CutPiece[] }[],
-  detail: Detail,
+  items: readonly {
+    elementId: string;
+    g: ResolvedEffect;
+    gx?: ElementGraphics;
+    pieces: readonly CutPiece[];
+  }[],
 ): Primitive[] {
   return items.flatMap((it) => {
     const el = model.elements[it.elementId];
-    if (el?.category !== 'beam') return [];
+    if (el?.category !== 'beam' || !it.gx) return [];
     if (isSteelProfile(beamSection(model, el).type?.profile))
-      return steelCutLook(detail).fill
+      return it.gx.item('beam.steelFill')
         ? it.pieces.flatMap((p) => p.shapes.flatMap((sh) => steelFill(sh, it.g.lineColor, it.elementId)))
         : [];
-    const stroke = { pen: it.g.projectionPen, color: it.g.lineColor, lineType: it.g.lineType };
+    const stroke = it.gx.item('beam.cross')?.stroke;
+    if (!stroke) return [];
     return it.pieces.flatMap((p) =>
-      !timberCutLook(detail, !!p.crossCut).cross
+      !p.crossCut
         ? []
         : p.shapes.flatMap((sh) =>
             sectionCross(sh.outer).map(([a, b]): Primitive => ({

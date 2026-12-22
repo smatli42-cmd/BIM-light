@@ -3,12 +3,16 @@
 import { beamCut, beamProjection } from '../beam/section.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 import type { Id } from '../ids/index.ts';
+import { beamLook, layeredLook, type CutLook } from '../layered/look.ts';
+import { keptLayers, scopeOf } from '../layered/scope.ts';
 import type { Element, Model } from '../model/types.ts';
+import { roofLayers } from '../roof/queries.ts';
+import { slabLayers } from '../slab-roof/layers.ts';
 import { roofCut, roofProjection } from '../roof/section.ts';
 import { elementFacts } from '../style/conditions.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
-import type { Detail, ResolvedEffect } from '../style/types.ts';
-import { categoryDetailOf } from '../view/effective.ts';
+import type { ResolvedEffect } from '../style/types.ts';
+import type { WallLayer } from '../wall-type/types.ts';
 import { slabCut, wallCut, type CutPiece } from './cut.ts';
 import { fillItems, type ProjItem } from './draw-fills.ts';
 import { fillCutItems, fillFarItems, type FillCutItem } from './fill-cut.ts';
@@ -25,8 +29,10 @@ export interface CutItem {
   readonly pieces: readonly CutPiece[];
   /** Trám: vlastní obrys i proti sousední konstrukci, číslo = pořadí přednosti (beam-joins.ts). */
   readonly outline?: number;
-  /** Vlastní podrobnost kategorie (Style.categoryDetail, např. stěny hrubě v sadě Nábytek). */
-  readonly detail?: Detail;
+  /** Čáry a šrafa z položek kresby (stěna, deska, střecha, trám); chybí = z efektu (schodiště, nábytek). */
+  readonly look?: CutLook;
+  /** Trám: položky kříže a vyčernění oceli (beam/section.ts). */
+  readonly gx?: ElementGraphics;
 }
 
 /**
@@ -43,22 +49,34 @@ function farGraphics(model: Model, s: Section) {
   };
 }
 
+/** Řezaná deska nebo střecha: vrstvy podle rozsahu skladby (celé skladby, ne jen proříznutých vrstev). */
+function layeredItem(
+  kind: 'slab' | 'roof',
+  elementId: Id,
+  g: ElementGraphics,
+  layers: readonly WallLayer[],
+  cut: () => readonly CutPiece[],
+): CutItem[] {
+  const scope = scopeOf(g, kind);
+  if (!scope) return [];
+  const fns = layers.map((l) => l.function);
+  const pieces = keptLayers(cut(), (p) => p.fn ?? 'finish', scope, fns);
+  return [{ elementId, g: g.effect, look: layeredLook(kind, g), pieces }];
+}
+
 /** Konstrukce proříznuté rovinou řezu. */
 function cutItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame, log: SkipLog): CutItem[] {
-  // Řezané kusy zatím berou jen efekt prvku; položky řezu (obrys, vrstvy, šrafa) doplní etapa NZ4.
-  const wallDetail = categoryDetailOf(m.display, s, 'wall');
-  const item = (elementId: Id, g: ElementGraphics, pieces: readonly CutPiece[]): CutItem[] => [
-    { elementId, g: g.effect, pieces },
-  ];
-  const wallItem = (elementId: Id, g: ElementGraphics, pieces: readonly CutPiece[]): CutItem[] => [
-    { elementId, g: g.effect, pieces, ...(wallDetail ? { detail: wallDetail } : {}) },
-  ];
   return [
     ...els.walls.flatMap(
       each(
         log,
         'wall',
-        ({ wall, g }) => wallItem(wall.id, g, wallCut(m, wall, f, s.range)),
+        ({ wall, g }): CutItem[] => {
+          const scope = scopeOf(g, 'wall');
+          if (!scope) return [];
+          const pieces = wallCut(m, wall, f, s.range, scope);
+          return [{ elementId: wall.id, g: g.effect, look: layeredLook('wall', g), pieces }];
+        },
         (x) => x.wall.id,
       ),
     ),
@@ -66,7 +84,8 @@ function cutItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame,
       each(
         log,
         'slab',
-        ({ slab, g }) => item(slab.id, g, slabCut(m, slab, f, s.range)),
+        ({ slab, g }) =>
+          layeredItem('slab', slab.id, g, slabLayers(m, slab), () => slabCut(m, slab, f, s.range)),
         (x) => x.slab.id,
       ),
     ),
@@ -74,7 +93,8 @@ function cutItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame,
       each(
         log,
         'roof',
-        ({ roof, g }) => item(roof.id, g, roofCut(m, roof, f, s.range)),
+        ({ roof, g }) =>
+          layeredItem('roof', roof.id, g, roofLayers(m, roof), () => roofCut(m, roof, f, s.range)),
         (x) => x.roof.id,
       ),
     ),
@@ -82,7 +102,9 @@ function cutItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame,
       each(
         log,
         'beam',
-        ({ beam, g }) => item(beam.id, g, beamCut(m, beam, f, s.range)),
+        ({ beam, g }): CutItem[] => [
+          { elementId: beam.id, g: g.effect, gx: g, look: beamLook(g), pieces: beamCut(m, beam, f, s.range) },
+        ],
         (x) => x.beam.id,
       ),
     ),
@@ -97,9 +119,9 @@ function projItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame
       each(
         log,
         'wall',
-        ({ wall, g }) => {
+        ({ wall, g }): ProjItem[] => {
           const p = wallProjection(m, wall, f, s.range);
-          return p ? [{ ...p, g: far(wall, p.depth) ?? g }] : [];
+          return p ? [{ ...p, g: far(wall, p.depth) ?? g, edge: 'wall.view' }] : [];
         },
         (x) => x.wall.id,
       ),
@@ -108,9 +130,9 @@ function projItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame
       each(
         log,
         'slab',
-        ({ slab, g }) => {
+        ({ slab, g }): ProjItem[] => {
           const p = slabProjection(m, slab, f, s.range);
-          return p ? [{ ...p, g: far(slab, p.depth) ?? g }] : [];
+          return p ? [{ ...p, g: far(slab, p.depth) ?? g, edge: 'slab.view' }] : [];
         },
         (x) => x.slab.id,
       ),
@@ -120,8 +142,12 @@ function projItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame
       each(
         log,
         'roof',
-        ({ roof, g }) =>
-          roofProjection(m, roof, f, s.range).map((p) => ({ ...p, g: far(roof, p.depth) ?? g })),
+        ({ roof, g }): ProjItem[] =>
+          roofProjection(m, roof, f, s.range).map((p) => ({
+            ...p,
+            g: far(roof, p.depth) ?? g,
+            edge: 'roof.view',
+          })),
         (x) => x.roof.id,
       ),
     ),
@@ -129,8 +155,12 @@ function projItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame
       each(
         log,
         'beam',
-        ({ beam, g }) =>
-          beamProjection(m, beam, f, s.range).map((p) => ({ ...p, g: far(beam, p.depth) ?? g })),
+        ({ beam, g }): ProjItem[] =>
+          beamProjection(m, beam, f, s.range).map((p) => ({
+            ...p,
+            g: far(beam, p.depth) ?? g,
+            edge: 'beam.view',
+          })),
         (x) => x.beam.id,
       ),
     ),

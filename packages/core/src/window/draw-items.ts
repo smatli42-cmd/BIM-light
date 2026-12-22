@@ -148,6 +148,7 @@ const DOOR_ONLY = [
         label: 'Čára otevírání',
         description: 'arc = oblouk, line = přímka (tětiva), none = jen křídlo.',
         enum: ['arc', 'line', 'none'],
+        names: { arc: 'oblouk', line: 'přímka', none: 'bez čáry' },
       },
       angle: {
         label: 'Úhel otevření (°)',

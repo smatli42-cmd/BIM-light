@@ -1,8 +1,10 @@
-// Položky kresby stěny (návrh nastavení zobrazení 2.2, 2.6). NZ1: čáry mimo rovinu řezu a značka referenční
-// čáry; obrys řezu, vrstvy, jádro a šrafu doplní etapa NZ4 (šablona vrstvených konstrukcí).
+// Položky kresby stěny (návrh nastavení zobrazení 2.2, 2.6): šablona vrstvených konstrukcí (obrys řezu, vrstvy,
+// jádro, šrafa, skladba; layered/items.ts), čáry mimo rovinu řezu a značka referenční čáry.
+import { layeredItems } from '../layered/items.ts';
 import { ALWAYS, type DrawItem } from '../style/items/types.ts';
 
 export const WALL_ITEMS = [
+  ...layeredItems('wall', { group: 'Stěny', of: 'stěny', views: ['plan', 'section'] }),
   {
     key: 'wall.above',
     kind: 'wall',

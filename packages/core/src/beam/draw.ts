@@ -1,23 +1,22 @@
 // Kresba trámu v půdorysu (S4a, české zvyklosti jako u střechy a desky): část nad rovinou řezu čárkovaně,
 // část pod ní plnou čarou pohledu, průřez rovinou řezu (sloupek, krokev procházející řezem) perem řezu se
-// šrafou materiálu. Tři podrobnosti (základ 5): hrubá = průřez s úhlopříčkami (kříž) bez šrafy, střední =
-// šrafa materiálu, jemná = navíc osa trámu tence čerchovaně. Pero, barva, typ čáry a šrafa jen z funkce
-// grafiky a materiálu (základy 11, 34); čára nad řezem a osa jsou položky beam.above a beam.axis.
+// šrafou materiálu. Co se při které podrobnosti kreslí (kříž, šrafa, vyčernění oceli, osa) a jakou čarou, říká
+// katalog položek `beam.*` (draw-items.ts); výplň a šrafa z funkce grafiky a materiálu (základy 11, 34).
 import type { Vec3 } from '../covering/frame.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { elementFacts } from '../style/conditions.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
-import type { Detail, ResolvedEffect } from '../style/types.ts';
-import { categoryState, detailOf } from '../view/effective.ts';
+import type { ResolvedEffect } from '../style/types.ts';
+import { categoryState } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
 import { materialHatch, type DrawLookup } from '../wall/draw-hatch.ts';
 import { beamPartSolids, beamSection, beamSolid, clippedPoints, hull2, type BeamSolid } from './geometry.ts';
 import { isSteelProfile } from './profile.ts';
 import { union } from '../covering/polygon.ts';
 import { allBeams } from './queries.ts';
-import { isLevelMember, isTransverse, steelCutLook, steelFill, timberCutLook } from './csn.ts';
+import { isLevelMember, isTransverse, steelFill } from './csn.ts';
 import type { Beam } from './types.ts';
 import { partVisible } from '../style/parts.ts';
 import { beamTagPrims, type TagPlace } from './tags.ts';
@@ -65,7 +64,6 @@ export function drawBeam(
   b: Beam,
   cutPlane: number,
   gx: ElementGraphics,
-  detail: Detail,
   look: DrawLookup,
 ): Primitive[] {
   const g = gx.effect;
@@ -74,26 +72,26 @@ export function drawBeam(
   const z = (model.storeys[b.storeyId]?.elevation ?? 0) + cutPlane;
   const parts = beamPlanParts(s, z);
   // Pohled shora: vodorovný prvek pero pohledu, šikmý tenké pero (praxe výkresů krovu, beam/csn.ts).
-  const seenPen = isLevelMember(s.frame.a) ? g.projectionPen : g.layerPen;
-  const below: Stroke = { pen: seenPen, color: g.lineColor, lineType: g.lineType };
+  const below = gx.item(isLevelMember(s.frame.a) ? 'beam.below' : 'beam.belowSloped');
   const above = gx.item('beam.above');
-  const cutStroke: Stroke = { pen: g.cutPen, color: g.lineColor, lineType: g.lineType };
   const out: Primitive[] = [];
   // Obrys, který leží přesně na průřezu (svislý sloupek), se nekreslí – jen průřez.
   const show = (poly: readonly Vec2[]) => poly.length >= 3 && !sameArea(poly, parts.cut);
   if (above && show(parts.above)) out.push(line(b, parts.above, true, above.stroke, 'trám nad řezem'));
-  if (show(parts.below)) out.push(line(b, parts.below, true, below, 'trám pod řezem'));
+  if (below && show(parts.below)) out.push(line(b, parts.below, true, below.stroke, 'trám pod řezem'));
   const type = beamSection(model, b).type;
   if (parts.cut.length >= 3 && isSteelProfile(type?.profile)) {
-    out.push(...steelPlanCut(model, b, z, g, detail, look, cutStroke));
+    out.push(...steelPlanCut(model, b, z, gx, look));
   } else if (parts.cut.length >= 3) {
-    const materialId = type?.materialId ?? '';
-    const lk = timberCutLook(detail, isTransverse(s.frame.a, { x: 0, y: 0, z: 1 }));
-    if (lk.hatch) out.push(...materialHatch(materialId, parts.cut, g, look, b.id));
-    if (lk.cross)
+    const across = isTransverse(s.frame.a, { x: 0, y: 0, z: 1 });
+    if (gx.item(across ? 'beam.hatchCross' : 'beam.hatch'))
+      out.push(...materialHatch(type?.materialId ?? '', parts.cut, g, look, b.id));
+    const cross = across ? gx.item('beam.cross') : null;
+    if (cross)
       for (const [p, q] of sectionCross(parts.cut))
-        out.push(line(b, [p, q], false, { ...below, pen: g.projectionPen }, 'kříž průřezu'));
-    out.push(line(b, parts.cut, true, cutStroke, 'trám v řezu'));
+        out.push(line(b, [p, q], false, cross.stroke, 'kříž průřezu'));
+    const cut = gx.item('beam.cut');
+    if (cut) out.push(line(b, parts.cut, true, cut.stroke, 'trám v řezu'));
   }
   const axis = gx.item('beam.axis');
   if (axis) {
@@ -104,39 +102,32 @@ export function drawBeam(
 }
 
 /** Ocelový profil proříznutý rovinou půdorysu (sloup z IPE, jekl): obrys profilu, vyčernění nebo šrafa. */
-function steelPlanCut(
-  model: Model,
-  b: Beam,
-  z: number,
-  g: ResolvedEffect,
-  detail: Detail,
-  look: DrawLookup,
-  stroke: Stroke,
-): Primitive[] {
+function steelPlanCut(model: Model, b: Beam, z: number, gx: ElementGraphics, look: DrawLookup): Primitive[] {
+  const g = gx.effect;
   const cuts = beamPartSolids(model, b)
     .map((x) => beamPlanParts(x, z).cut)
     .filter((p) => p.length >= 3);
   const shapes = union([], cuts);
-  const lk = steelCutLook(detail);
   const materialId = beamSection(model, b).type?.materialId ?? '';
+  const outline = gx.item('beam.cut')?.stroke;
+  const rings = outline ? shapes.flatMap((sh) => [sh.outer, ...sh.holes]) : [];
   return [
-    ...(lk.hatch ? cuts.flatMap((c) => materialHatch(materialId, c, g, look, b.id)) : []),
-    ...(lk.fill ? shapes.flatMap((sh) => steelFill(sh, g.lineColor, b.id)) : []),
-    ...shapes.flatMap((sh) => [sh.outer, ...sh.holes]).map((r) => line(b, r, true, stroke, 'trám v řezu')),
+    ...(gx.item('beam.hatchCross') ? cuts.flatMap((c) => materialHatch(materialId, c, g, look, b.id)) : []),
+    ...(gx.item('beam.steelFill') ? shapes.flatMap((sh) => steelFill(sh, g.lineColor, b.id)) : []),
+    ...rings.map((r) => line(b, r, true, outline as Stroke, 'trám v řezu')),
   ];
 }
 
 /** Trámy podlaží pohledu (hlavní model, viditelná vrstva Krov, funkce grafiky). */
 export function drawBeams(model: Model, view: View, look: DrawLookup, log?: SkipLog): Primitive[] {
   if (!categoryState(model.display, view, 'beam').visible) return [];
-  const detail = detailOf(model.display, view);
   const places: TagPlace[] = [];
   const out = allBeams(model)
     .filter((b) => b.storeyId === view.storeyId && b.variant.kind === 'main')
     .flatMap(
       each(log, 'beam', (b) => {
         const g = resolveGraphics(model.display, view, elementFacts(model, b));
-        const drawn = drawBeam(model, b, view.cutPlane, g, detail, look);
+        const drawn = drawBeam(model, b, view.cutPlane, g, look);
         if (g.effect.visible) places.push(planTagPlace(b, g.effect));
         return drawn;
       }),

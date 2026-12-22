@@ -31,12 +31,15 @@ describe('návrh nastavení zobrazení 2.2: katalog položek kresby', () => {
       expect(typeof v.visible, `${d}: tovární viditelnost`).toBe('boolean');
       // Každá volba má v každé podrobnosti tovární hodnotu (jinak by generátor dostal undefined).
       for (const name of Object.keys(item.options ?? {})) expect(v.options?.[name]).toBeDefined();
-      // Položka bez významu čáry umí jen vidět / skrýt.
-      if (!item.line) expect(Object.keys(v)).toEqual(['visible']);
+      // Položka bez významu čáry umí jen vidět / skrýt a své volby (rozsah skladby, NZ4).
+      if (!item.line) expect(Object.keys(v)).toEqual(item.options ? ['visible', 'options'] : ['visible']);
     }
     for (const o of Object.values(item.options ?? {})) {
       expect(o.label.length).toBeGreaterThan(1);
       expect(o.description.length).toBeGreaterThan(3);
+      // Výčet má v okně české názvy hodnot, ne slova z příkazu.
+      const names = 'names' in o ? o.names : undefined;
+      if ('enum' in o) expect(Object.keys(names ?? {})).toEqual([...(o.enum ?? [])]);
     }
   });
 
