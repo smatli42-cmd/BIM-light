@@ -44,7 +44,8 @@ function rank(m: Model, view: AssemblyDimView, h: boolean, p: Vec2, q: AssemblyP
   const lo = h ? q.box[`${k}0`] : q.box.x0;
   const hi = h ? q.box[`${k}1`] : q.box.x1;
   const on = at > lo - 1 && at < hi + 1;
-  const end = h && !!q.shared && sharedEndGrips(m, q.id).some((g) => Math.abs(g.x - p.x) < 1);
+  const end =
+    h && !!q.shared && sharedEndGrips(m, q.id).some((g) => g.dir === 'x' && Math.abs(g.x - p.x) < 1);
   const size = (q.box.x1 - q.box.x0) * (q.box[`${k}1`] - q.box[`${k}0`]);
   return [Number(!on), Number(!end), Number(!q.shared), size];
 }
@@ -119,7 +120,7 @@ function sharedEndAt(
   x: number,
 ): { id: Id; end: SharedEnd } | null {
   if (!r || !m.cabinets?.[r.piece]?.shared) return null;
-  const g = sharedEndGrips(m, r.piece).find((e) => Math.abs(e.x - x) < 1);
+  const g = sharedEndGrips(m, r.piece).find((e) => e.dir === 'x' && Math.abs(e.x - x) < 1);
   return g ? { id: r.piece, end: g.end } : null;
 }
 

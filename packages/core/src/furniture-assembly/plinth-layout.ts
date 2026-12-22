@@ -85,7 +85,9 @@ const probe = ({ rs }: Ctx, side: Side, at: number, mid: number, d: number) => {
 function freeEnd(c: Ctx, i: number, end: RowEnd): boolean {
   const [r, rect] = [c.rs.rows[i] as AssemblyRow, c.rects[i] as Rect];
   const d = endSide(r, end);
-  const at = d === 1 || d === 2 ? reach(rect, d) : -reach(rect, d);
+  // Lišta zkrácená odsazením: rozhoduje, co je za bokem krajní skříně, ne uvnitř ní.
+  const far = Math.max(reach(rect, d), reach(r.rect, d));
+  const at = d === 1 || d === 2 ? far : -far;
   const [a, b] = across(rect, d);
   return !takenAt(c.m, c.storeyId, probe(c, d, at, (a + b) / 2, END_PROBE), c.own);
 }

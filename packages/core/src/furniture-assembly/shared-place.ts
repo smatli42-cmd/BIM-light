@@ -2,15 +2,13 @@
 // sestavy, počátek atypu = roh s nejmenšími souřadnicemi. Přepočtou se jen nezamčené dílce `shared:*`;
 // zamčené (ruční změna velikosti v editoru) a ručně přidané dílce zůstanou na svém místě v půdorysu.
 import { boardBox, cabinetFrame, toLocal, toPlan, type CabinetFrame } from '../cabinet/frame.ts';
-import { nextBoardId } from '../cabinet/spaces.ts';
 import type { Board, Cabinet } from '../cabinet/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { offsetRects, plinthLayout } from './plinth-layout.ts';
 import { sharedBoards, type GenBoard } from './shared-boards.ts';
+import { merged } from './shared-merge.ts';
 import { partRows } from './shared-range.ts';
-
-const isGen = (b: Board) => !!b.gen?.startsWith('shared:');
 
 /** Dílce atypu převedené do soustavy sestavy (x, y v ose, z od podlaží). */
 function toAxis(m: Model, c: Cabinet, axis: CabinetFrame, b: Board): Board {
@@ -20,38 +18,6 @@ function toAxis(m: Model, c: Cabinet, axis: CabinetFrame, b: Board): Board {
 }
 
 const foamOf = (c: Cabinet) => c.boards.find((b) => b.gen?.endsWith('-foam'))?.materialId ?? null;
-
-/** Leží dva dílce v téže čáře přes sebe (stejná rovina líce i výška)? */
-export function sameLine(a: GenBoard, b: GenBoard): boolean {
-  const [p, q] = [boardBox({ ...a, id: '' }), boardBox({ ...b, id: '' })];
-  const over = (u: number, du: number, v: number, dv: number) => Math.min(u + du, v + dv) - Math.max(u, v);
-  if (a.orientation !== b.orientation || over(p.z, p.dz, q.z, q.dz) <= 1) return false;
-  const [dx, dy] = [over(p.x, p.dx, q.x, q.dx), over(p.y, p.dy, q.y, q.dy)];
-  // Kus se zamčeným překrývá po délce víc než jen v rohu.
-  const long = 2 * Math.max(a.thickness, b.thickness);
-  return a.orientation === 'side' ? dx > 1 && dy > long : dy > 1 && dx > long;
-}
-
-/** Nové dílce s id, materiálem a úpravami (výřezy, hrany) dosavadních dílců se stejným klíčem. */
-function merged(old: readonly Board[], gens: readonly GenBoard[]): Board[] {
-  const kept = old.filter((b) => !isGen(b) || b.locked);
-  const out: Board[] = [...kept];
-  const locked = kept.filter(isGen);
-  for (const g of gens) {
-    // Zamčený dílec zůstává, jak je – nový kus na stejném místě by se s ním překryl.
-    if (locked.some((b) => sameLine(b, g))) continue;
-    const own = old.find((b) => b.gen === g.gen);
-    if (own?.locked) continue;
-    // Pokos je vždy podle dnešního rohu, z dosavadního dílce nezůstane.
-    const prev = own && { ...own };
-    delete prev?.miter;
-    const id = prev?.id ?? nextBoardId([...old, ...out]);
-    out.push(
-      prev ? { ...prev, ...g, id, materialId: prev.materialId ?? g.materialId ?? null } : { ...g, id },
-    );
-  }
-  return out;
-}
 
 export interface PlaceInput {
   /** Materiál pěny čalounění (nový sedák / opěrák); jinak z dosavadního dílce pěny. */

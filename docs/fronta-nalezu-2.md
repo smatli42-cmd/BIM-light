@@ -272,6 +272,11 @@ Výkres, model a snímky zůstaly mimo repo.
 | T1-2 | nízký | B | `outline2d/outline2d.ts`: obrys předmětu ze sítě bere jen největší část; kus ze dvou oddělených těles má přichytávání a výběr podle větší z nich. |
 | N1-1 | ~~nízký~~ | B | **Opraveno 2026-12-22** (etapa 2 soklu: hláška `plinth-locked`, Opravit zruší zámek): Zamčený společný sokl (nožky, etapa 1): u myčky se nepřeruší a v rohu nepřepočte pokos; chybí hláška. |
 | N1-2 | nízký | B | Skříň na nožkách bez naložených dvířek: výchozí osa nožky je lišta + 20 mm (`LEG_CLEARANCE`), lišta má 16 mm a nožka poloměr 20 mm – zasahuje do lišty o 16 mm a kontrola „nožka před soklem“ to nehlásí. Návrh: rezerva = tloušťka lišty + poloměr nožky. |
+| N2-1 | nízký | B | Společný sokl (etapa 2): vratka zapuštěného a předsazeného soklu leží ve stejném místě jako bok, který stojí na podlaze (dva dílce přes sebe ve 3D; u nožek ne). Návrh: u strany, kterou sokl obchází, bok zkrátit nad sokl. |
+| N2-2 | nízký | B | Dvě nespojené skupiny řad v jedné sestavě (linky proti sobě): odsazení konců a vratky vlevo / vpravo platí jen na první skupině (`furniture-assembly/rows.ts`). |
+| N2-3 | nízký | B | Sokl, který vede jen pod kolmým ramenem (Od – Do kusu), nemá v editoru úchop ani kótu zapuštění; jde zadat číslem v panelu (`shared-setback.ts`). |
+| N2-4 | nízký | B | Přichycení kót v půdorysu bere u soklu do L obálku celého dílu, ne hrany jednotlivých lišt. |
+| N2-5 | střední | A | Po sloučení s `main`: přírůstkové překreslení 3D musí překreslit nožky skříně, i když se změnil jen společný sokl nebo soused (`cabinet/leg-clear.ts` – nožky závisí na modelu, ne jen na skříni). |
 
 ## A5b-2 knihovna nábytku (kontrola rozdílu 2026-12-21)
 

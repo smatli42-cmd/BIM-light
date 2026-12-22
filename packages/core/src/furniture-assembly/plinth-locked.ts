@@ -4,7 +4,8 @@
 import type { Board, Cabinet } from '../cabinet/types.ts';
 import type { LegFinding } from '../cabinet/legs.ts';
 import type { Model } from '../model/types.ts';
-import { sameLine, sharedPlan } from './shared-place.ts';
+import { sameLine } from './shared-merge.ts';
+import { sharedPlan } from './shared-place.ts';
 
 /** Co na zamčené liště nesedí s dnešními kusy; null = sedí (jiná délka je vůle toho, kdo ji zamkl). */
 function mismatch(b: Board, now: readonly Pick<Board, 'miter'>[]): string | null {
@@ -14,8 +15,19 @@ function mismatch(b: Board, now: readonly Pick<Board, 'miter'>[]): string | null
   return same || !now.length ? null : 'nemá konec podle dnešního rohu (pokos)';
 }
 
+/** Nálezy počítá každý kus sestavy – rozvržení soklu stačí jednou na model. */
+const memo = new WeakMap<Model, Map<string, LegFinding[]>>();
+
 /** Nálezy zamčených lišt společného soklu `c`. */
 export function lockedPlinthFindings(m: Model, c: Cabinet): LegFinding[] {
+  let byId = memo.get(m);
+  if (!byId) memo.set(m, (byId = new Map()));
+  let list = byId.get(c.id);
+  if (!list) byId.set(c.id, (list = findings(m, c)));
+  return list;
+}
+
+function findings(m: Model, c: Cabinet): LegFinding[] {
   const plan = c.shared?.kind === 'plinth' && c.boards.some((b) => b.locked) ? sharedPlan(m, c) : null;
   if (!plan) return [];
   return plan.boards.flatMap((b) => {

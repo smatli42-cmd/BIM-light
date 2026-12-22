@@ -238,6 +238,7 @@ Při stavbě etapy 2 (2026-12-22):
     200 mm od líce kolmé řady. Řady se nikam neukládají, vždy se spočítají. Kus natočený jinak než po 90° do
     společného dílu nepatří a nechá si vlastní sokl.
 19. Pořadí řad jde zleva doprava přes rohy. Odsazení začátku platí na první řadě, odsazení konce na poslední.
+    Má-li sestava dvě nespojené skupiny řad (linky proti sobě), platí obojí na první skupině.
 20. Volný konec = do 30 mm za bokem není stěna ani jiná skříň. **Zapuštěný společný sokl tím ztratil dosavadní
     samočinnou vratku** (S8: končí v líci boku); ručně ji vrátí pole *Vratky*. U vestavného spotřebiče na konci
     řady se nezalamuje.
@@ -251,7 +252,7 @@ Při stavbě etapy 2 (2026-12-22):
 25. Úchop konce leží na hraně řady, i když je lišta o odsazení kratší. Zapuštění se táhne na první řadě a platí
     pro všechny.
 26. Zamčená lišta zůstává, nové lišty se přes ni nekladou. Hlásí se, jen když ji měl přerušit spotřebič nebo má
-    mít jiný pokos; jiná délka je vůle uživatele.
+    mít jiný pokos; jiná délka je vůle uživatele. Po přidání řady zůstanou id a úpravy dílci na stejném místě.
 
 ## Odpověď uživatele (2026-12-21)
 
