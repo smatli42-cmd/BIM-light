@@ -3,16 +3,13 @@
 // k ní a různé výšky soklu v řadě hlásí s opravou „sjednotit“.
 import { clipCount, isLegs, legFindings, type LegFinding } from '../cabinet/legs.ts';
 import type { Board, Cabinet } from '../cabinet/types.ts';
-import { slotOf } from '../item/mount-types.ts';
 import type { Model } from '../model/types.ts';
 import { assemblyOfMember, orderedMembers } from './members.ts';
-import { plinthOverhang } from './shared-boards.ts';
-import { assemblyAxis, memberBox, rangeBox, rangeMembers } from './shared-range.ts';
+import { plinthGap } from './plinth-gap.ts';
+import { memberBox, rangeBox } from './shared-box.ts';
+import { plinthOverhang } from './shared-params.ts';
+import { assemblyAxis, rangeMembers } from './shared-range.ts';
 import type { FurnitureAssembly, SharedBinding } from './types.ts';
-
-/** Spotřebič bez soklu: skříňka bez soklu, ve které je vestavný spotřebič (myčka – čelo k podlaze). */
-export const plinthGap = (m: Model, c: Cabinet): boolean =>
-  c.corpus?.plinth === 0 && Object.values(m.items ?? {}).some((it) => slotOf(it)?.cabinetId === c.id);
 
 /** Kusy sestavy na podlaze, kterým jde nastavit druh soklu (bez stolů a spotřebičů bez soklu). */
 export const plinthMembers = (m: Model, a: FurnitureAssembly): Cabinet[] =>

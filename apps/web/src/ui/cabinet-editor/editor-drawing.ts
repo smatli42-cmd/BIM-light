@@ -69,7 +69,7 @@ export function boardRing(m: Model, id: string, kind: EditorViewKind, boardId: s
         : isFittingId(boardId)
           ? fittingBox(c, boardId)
           : isLegId(boardId)
-            ? legBox(c, boardId)
+            ? legBox(m, c, boardId)
             : null);
   if (!c || !k) return null;
   // Kulatá nožka má v půdorysu kruh.

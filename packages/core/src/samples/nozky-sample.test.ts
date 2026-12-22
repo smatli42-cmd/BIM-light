@@ -1,6 +1,6 @@
 // Scéna soklu na nožkách (navrh-nozky, akceptační list 5–7): linka od stěny ke stěně, lišta u myčky přerušená.
 import { expect, it } from 'vitest';
-import { cabinetLegs } from '../cabinet/legs.ts';
+import { legsAt } from '../cabinet/legs.ts';
 import { plinthFindings } from '../furniture-assembly/plinth-legs.ts';
 import { sequentialIds } from '../ids/index.ts';
 import { checkIntegrity } from '../integrity/index.ts';
@@ -14,11 +14,11 @@ it('navrh-nozky 4 / 6, 7 / ukázka: lišta přerušená u myčky bez vratek, v r
   expect(rails).toEqual([
     [
       [1200, undefined],
-      [1270, { end: true }],
+      [1270, { end: 'inner' }],
     ],
-    [[1266, { start: true }]],
+    [[1266, { start: 'inner' }]],
   ]);
-  const n = (name: string) => cabs.filter((c) => c.name === name).map((c) => cabinetLegs(c)?.points.length);
+  const n = (name: string) => cabs.filter((c) => c.name === name).map((c) => legsAt(c)?.points.length);
   expect(n('Široká – 6 nožek')).toEqual([6]);
   expect(n('Spodní skříňka')).toEqual([4, 5]);
   expect(cabs.flatMap((c) => plinthFindings(m, c).map((x) => [c.name, x.code]))).toEqual([

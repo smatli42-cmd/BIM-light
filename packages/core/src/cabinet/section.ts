@@ -24,7 +24,7 @@ import { allCabinets, cabinetFacts } from './draw-view.ts';
 import { boardBox, cabinetFrame, toPlan } from './frame.ts';
 import { nearHull, sheetHull, zRangeAt } from './sheet-hull.ts';
 import { isClipId, isLegId } from './leg-solids.ts';
-import { cabinetLegs } from './legs.ts';
+import { cabinetLegs } from './leg-clear.ts';
 import { cabinetSolids, type CabinetSolid } from './solids.ts';
 import { glassMarks } from './glass-marks.ts';
 import { frontStyleOf } from './front-style.ts';
@@ -300,7 +300,7 @@ export function drawCabinetSectionMarks(model: Model, s: Section, f: SectionFram
   return sectionCabinets(model, s).flatMap(({ c, g }) => {
     const open = g.item('cabinet.viewOpening')?.stroke;
     const hidden = g.item('cabinet.viewHidden')?.stroke;
-    const legs = cabinetLegs(c) ? g.item('cabinet.viewLegsHidden')?.stroke : undefined;
+    const legs = cabinetLegs(model, c) ? g.item('cabinet.viewLegsHidden')?.stroke : undefined;
     const pins = g.item('cabinet.viewPins')?.stroke;
     const niche = g.item('cabinet.viewNiche')?.stroke;
     const glass = {

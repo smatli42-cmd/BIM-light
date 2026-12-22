@@ -54,12 +54,13 @@ describe(`${N} 2: sokl`, () => {
     for (const c of low) expect(part(f, c).boards.some((b) => b.gen === 'plinth')).toBe(true);
   });
 
-  it(`${N} 2: vratka na obou volných koncích; výpis má sokl jako jeden kus`, () => {
+  it(`${N} 2: zapuštěný sokl končí v líci boku, vratky na přání; výpis má sokl jako jeden kus`, () => {
     const { f, aid } = kitchen();
     const id = add(f, { assemblyId: aid, kind: 'plinth' });
-    expect(gens(part(f, id))).toEqual(['shared:plinth', 'shared:plinth-l', 'shared:plinth-r']);
-    f.run('assembly.updateSharedPart', { id, returns: 'none' });
+    // navrh-nozky S8: kolem boku jde sám jen předsazený sokl a sokl na nožkách.
     expect(gens(part(f, id))).toEqual(['shared:plinth']);
+    f.run('assembly.updateSharedPart', { id, returns: 'both' });
+    expect(gens(part(f, id))).toEqual(['shared:plinth', 'shared:plinth-l', 'shared:plinth-r']);
     const [sid] = f.run('schedule.create', { source: 'furniture', name: 'Výpis' });
     const rows = computeSchedule(f.model, f.model.schedules[sid!]!).rows.filter((r) => r.kind === 'item');
     expect(rows.filter((r) => r.cells.mark === 'A03.S1')).toHaveLength(1);

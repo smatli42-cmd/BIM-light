@@ -90,8 +90,9 @@ export type SharedFace = (typeof SHARED_FACES)[number];
 export const SHARED_ROWS = ['lower', 'upper', 'all'] as const;
 export type SharedRow = (typeof SHARED_ROWS)[number];
 
-/** Vratka soklu (boční sokl na konci linky): auto = na volném konci (ne u stěny). */
-export const PLINTH_RETURNS = ['auto', 'none', 'left', 'right', 'both'] as const;
+/** Vratka soklu (boční sokl na konci řady): auto = podle druhu soklu na volném konci (navrh-nozky S8) a kolem
+ *  ostrůvku (S12); around = kolem dokola všude, kde není stěna ani další kus. */
+export const PLINTH_RETURNS = ['auto', 'none', 'left', 'right', 'both', 'around'] as const;
 export type PlinthReturns = (typeof PLINTH_RETURNS)[number];
 
 /** Rozměry dílu; chybí = výchozí podle druhu (SHARED_DEFAULTS). */

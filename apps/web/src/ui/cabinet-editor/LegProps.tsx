@@ -1,12 +1,12 @@
 // Vlastnosti vybrané nožky a hlášky soklu v editoru skříně (navrh-nozky 3.7, 3.5): nožky mají jedno nastavení
 // pro celou skříň – stejná pole jako skupina Sokl; hláška „nožka před soklem“ má tlačítko Opravit.
-import { cabinetLegs, legRange, plinthFindings, type Cabinet } from '@bim-light/core';
+import { legsAt, legRange, plinthFindings, type Cabinet } from '@bim-light/core';
 import '../../styles/cabinet-e4.css';
 import type { Session } from '../../session/session.ts';
 import { LegFields } from '../cabinet-panel/LegFields.tsx';
 
 export function LegProps({ s, c }: { s: Session; c: Cabinet }) {
-  const l = cabinetLegs(c);
+  const l = legsAt(c);
   if (!l) return null;
   return (
     <div data-testid="leg-props">

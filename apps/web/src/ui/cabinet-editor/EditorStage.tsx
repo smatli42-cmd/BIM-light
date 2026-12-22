@@ -14,7 +14,7 @@ import { EditorCanvas, type EditorViewKind } from './EditorCanvas.tsx';
 import { frontCut, localSolids } from './solid-shapes.ts';
 import { stageBox, stageLook, type Stage } from './stage-look.ts';
 import { viewDims, type PicDim } from './view-dims.ts';
-import { drawnByCore, planShapes, sectionShapes, type CutRect } from './view-shapes.ts';
+import { drawnByCore, legBoxes, planShapes, sectionShapes, type CutRect } from './view-shapes.ts';
 
 /** Skříň zepředu: co je vidět a co je modré, řídí otevřená skupina panelu. */
 export function FrontShape({ s, c, at, main }: { s: Session; c: Cabinet; at: Place; main: boolean }) {
@@ -49,7 +49,10 @@ export function CutShape(p: { m: Model; c: Cabinet; at: Place; kind: 'section' |
     z1: plan ? k.depth : k.height,
   };
   const solids = localSolids(m, c);
-  const rects = plan ? planShapes(c, pickedLeaves(c)[0] ?? 0, solids) : sectionShapes(cut, solids);
+  const legs = legBoxes(m, c);
+  const rects = plan
+    ? planShapes(c, pickedLeaves(c)[0] ?? 0, solids, legs)
+    : sectionShapes(cut, solids, legs);
   const cls = (r: CutRect) => (r.dash ? 'd-hid' : r.light ? 'd-cut2' : 'd-cut');
   return (
     <>

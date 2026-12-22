@@ -6,7 +6,8 @@ import type { Model } from '../model/types.ts';
 import type { EditorDim } from './editor-spaces.ts';
 import { boardBox, type LocalBox } from './frame.ts';
 import { isLegId, LEG_PREFIX, legBox } from './leg-solids.ts';
-import { cabinetLegs, corpusFace, frontFace, isLegs, legFront, LEG_DEFAULTS, type LegPoint } from './legs.ts';
+import { cabinetLegs } from './leg-clear.ts';
+import { corpusFace, frontFace, isLegs, legFront, LEG_DEFAULTS, type LegPoint } from './legs.ts';
 import type { Board, Cabinet, CabinetDimView } from './types.ts';
 import { viewMap } from './user-dims.ts';
 
@@ -29,9 +30,9 @@ const inBox = (k: LocalBox, view: CabinetDimView, p: Vec2, tol: number) => {
 };
 
 /** Nožka (`leg:<pořadí>`) pod bodem pohledu ve vlastní soustavě skříně, null = žádná. */
-export function legAt(c: Cabinet, view: CabinetDimView, p: Vec2, tol: number): string | null {
-  const ids = (cabinetLegs(c)?.points ?? []).map((_, i) => `${LEG_PREFIX}${i + 1}`);
-  return ids.find((id) => inBox(legBox(c, id) as LocalBox, view, p, tol)) ?? null;
+export function legAt(m: Model, c: Cabinet, view: CabinetDimView, p: Vec2, tol: number): string | null {
+  const ids = (cabinetLegs(m, c)?.points ?? []).map((_, i) => `${LEG_PREFIX}${i + 1}`);
+  return ids.find((id) => inBox(legBox(m, c, id) as LocalBox, view, p, tol)) ?? null;
 }
 
 /** Je pod bodem řezu nebo půdorysu vlastní soklová lišta? Na čele se zapuštění táhnout nedá. */
@@ -40,12 +41,12 @@ export function plinthRailAt(c: Cabinet, view: CabinetDimView, p: Vec2, tol: num
   return !!b && inBox(boardBox(b), view, p, tol);
 }
 
-const pointOf = (c: Cabinet, id: string): LegPoint | undefined =>
-  isLegId(id) ? cabinetLegs(c)?.points[Number(id.slice(LEG_PREFIX.length)) - 1] : undefined;
+const pointOf = (m: Model, c: Cabinet, id: string): LegPoint | undefined =>
+  isLegId(id) ? cabinetLegs(m, c)?.points[Number(id.slice(LEG_PREFIX.length)) - 1] : undefined;
 
 /** Stojí nožka uprostřed řady (odsazení od boku nemá)? */
-const isMiddle = (c: Cabinet, q: LegPoint) => {
-  const xs = (cabinetLegs(c)?.points ?? []).filter((o) => o.row === q.row).map((o) => o.x);
+const isMiddle = (m: Model, c: Cabinet, q: LegPoint) => {
+  const xs = (cabinetLegs(m, c)?.points ?? []).filter((o) => o.row === q.row).map((o) => o.x);
   return q.x > Math.min(...xs) + 0.1 && q.x < Math.max(...xs) - 0.1;
 };
 
@@ -65,18 +66,19 @@ export interface LegDrag {
 
 /** Tah nožky na osu `to` (chybějící souřadnice pohled nezná); prostřední nožka jde jen dopředu a dozadu. */
 export function legDrag(
+  m: Model,
   c: Cabinet,
   id: string,
   to: { readonly x?: number; readonly y?: number },
   free: boolean,
   tol: number,
 ): LegDrag | null {
-  const [q, l, k] = [pointOf(c, id), cabinetLegs(c), c.corpus];
+  const [q, l, k] = [pointOf(m, c, id), cabinetLegs(m, c), c.corpus];
   if (!q || !l || !k) return null;
   const [r, face] = [l.diameter / 2, corpusFace(c)];
   const left = q.x <= k.width / 2;
   const legs: { side?: number; front?: number; rear?: number } = {};
-  if (to.x !== undefined && !isMiddle(c, q)) {
+  if (to.x !== undefined && !isMiddle(m, c, q)) {
     const side = left ? to.x : k.width - to.x;
     legs.side = settle(
       side,
@@ -137,9 +139,9 @@ export function legDims(m: Model, c: Cabinet, view: CabinetDimView, picked: stri
     return [dimOf(m, c, view, [on(from), on(to)], key)];
   };
   if (rail && picked === rail.id) return seg('y', frontFace(c), rail.y, k.width / 2, 'setback');
-  const q = pointOf(c, picked);
+  const q = pointOf(m, c, picked);
   if (!q) return [];
-  const across = isMiddle(c, q) ? [] : seg('x', q.x <= k.width / 2 ? 0 : k.width, q.x, q.y, 'side');
+  const across = isMiddle(m, c, q) ? [] : seg('x', q.x <= k.width / 2 ? 0 : k.width, q.x, q.y, 'side');
   const deep =
     q.row === 'front' ? seg('y', corpusFace(c), q.y, q.x, 'front') : seg('y', k.depth, q.y, q.x, 'rear');
   return [...across, ...deep];

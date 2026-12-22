@@ -49,12 +49,13 @@ describe(`${N}: zapuštění tahem za čelo soklu`, () => {
 
   it(`${N}: délka vratek od čela dozadu (depth); 0 = až k zádům kusů`, () => {
     const { f, plinth } = line();
+    f.run('assembly.updateSharedPart', { id: plinth, returns: 'both' });
     const back = boards(f, plinth).filter((b) => b.gen === 'shared:plinth-l');
     expect(back).toHaveLength(1);
     const full = back[0]!.length;
     f.run('assembly.updateSharedPart', { id: plinth, depth: 300 });
     const left = boards(f, plinth).find((b) => b.gen === 'shared:plinth-l')!;
-    expect(left.length).toBe(300 - 16); // od zadního líce čela (tloušťka 16) do 300 mm za čelem
+    expect(left.length).toBe(300); // od líce čela, s čelem se sejde na pokos (navrh-nozky S8)
     f.run('assembly.updateSharedPart', { id: plinth, depth: 0 });
     expect(boards(f, plinth).find((b) => b.gen === 'shared:plinth-l')!.length).toBe(full);
   });

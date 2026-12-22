@@ -3,6 +3,7 @@
 // vygeneruje, pak se volně upravují. IFC: IfcFurniture (dílce později IfcSystemFurnitureElement, N4).
 // Lokální soustava (Rozhodl Code 1): počátek = levý přední dolní roh při pohledu zepředu, x doprava po čele,
 // y dozadu (hloubka, ke stěně), z nahoru od spodku skříně. Vše v mm, čistá JSON data.
+import type { BoardMiter } from './miter.ts';
 import type { Cutout } from '../cutout/types.ts';
 import type { AtypLibraryLink } from '../furniture/library-link.ts';
 import type { DimAnchor } from './dim-anchors.ts';
@@ -127,8 +128,8 @@ export interface Board {
   readonly outlineBlockId?: Id;
   /** Profil hrany po hranách obrysu (index hrany → profil, edge-profile.ts; A3b); chybí = rovné hrany. */
   readonly edgeProfiles?: Readonly<Record<string, Id>>;
-  /** Svislá deska s koncem na pokos 45° (roh soklu dvou sestav): kratší je líc; chybí = kolmé konce. */
-  readonly miter?: { readonly start?: boolean; readonly end?: boolean };
+  /** Svislá deska s koncem na pokos 45° (sokl v rohu řad, miter.ts); chybí = kolmé konce. */
+  readonly miter?: BoardMiter;
 }
 
 /**

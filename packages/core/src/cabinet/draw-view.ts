@@ -46,7 +46,7 @@ export function drawCabinets(model: Model, view: View, log?: SkipLog): Primitive
         if (!gx.effect.visible) return [];
         return [
           ...drawCabinetPlan(c, f, gx, cover),
-          ...drawLegsPlan(c, f, gx),
+          ...drawLegsPlan(model, c, f, gx),
           ...drawProfilePartsPlan(model, c, f, gx),
           ...drawPathPartsPlan(model, c, f, gx),
         ];

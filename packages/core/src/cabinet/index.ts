@@ -78,5 +78,6 @@ export * from './table-templates.ts';
 export * from './item-fittings.ts';
 export { SLIDING_DEFAULTS, MIN_LEAVES, MAX_LEAVES, isSlideWing } from './sliding.ts';
 export * from './legs.ts';
+export * from './leg-clear.ts';
 export * from './leg-solids.ts';
 export * from './leg-drag.ts';

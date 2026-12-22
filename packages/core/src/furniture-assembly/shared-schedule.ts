@@ -6,7 +6,7 @@ import type { Board, Cabinet } from '../cabinet/types.ts';
 import type { Model } from '../model/types.ts';
 import type { ScheduleRow } from '../schedule/types.ts';
 import { railMeters } from './plinth-legs.ts';
-import { paramsOf } from './shared-boards.ts';
+import { paramsOf } from './shared-params.ts';
 import { MAX_BOARD_LENGTH } from './types.ts';
 
 const mm = (v: number) => String(Math.round(v));

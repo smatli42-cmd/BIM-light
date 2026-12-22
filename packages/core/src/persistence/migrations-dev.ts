@@ -100,4 +100,7 @@ export const DEV_STEPS: Migrations = {
   // 142 → 143 (bez převodu): popiska nábytku v kolečku – volitelné `leader` popisky; `elbow` = střed kolečka;
   // volitelné `manualMark` skříně a předmětu = označení zapsal člověk.
   142: (data) => data,
+  // 143 → 144 (bez převodu): pokos `Board.miter` rozlišuje vnitřní a vnější roh a stranu líce, vratky soklu
+  // „dokola“ (navrh-nozky etapa 2).
+  143: (data) => data,
 };

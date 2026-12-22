@@ -6,8 +6,9 @@ import { toPlan } from '../cabinet/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { plinthOverhang } from './shared-boards.ts';
-import { assemblyAxis, memberBox, rangeBox, rangeMembers, type SharedBox } from './shared-range.ts';
+import { plinthOverhang } from './shared-params.ts';
+import { memberBox, rangeBox, type SharedBox } from './shared-box.ts';
+import { assemblyAxis, rangeMembers } from './shared-range.ts';
 
 /** Nejmenší hloubka soklu za čelem až k zádům kusů (mm). */
 const MIN_BEHIND = 50;

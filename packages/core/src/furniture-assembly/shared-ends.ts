@@ -9,7 +9,8 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { orderedMembers } from './members.ts';
-import { assemblyAxis, memberBox, rangeBox, rangeMembers, rowMembers } from './shared-range.ts';
+import { memberBox, rangeBox } from './shared-box.ts';
+import { assemblyAxis, rangeMembers, rowMembers } from './shared-range.ts';
 import { sharedParts } from './shared-follow.ts';
 import type { FurnitureAssembly, SharedBinding } from './types.ts';
 

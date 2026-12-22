@@ -10,7 +10,7 @@ import {
   type LocalBox,
 } from '../cabinet/frame.ts';
 import { LEG_PREFIX, legBox } from '../cabinet/leg-solids.ts';
-import { cabinetLegs } from '../cabinet/legs.ts';
+import { cabinetLegs } from '../cabinet/leg-clear.ts';
 import type { BoardRole, Cabinet } from '../cabinet/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -101,8 +101,8 @@ function piece(m: Model, axis: CabinetFrame, c: Cabinet, shared: boolean): Assem
   const f = cabinetFrame(m, c);
   const along = f.ex.x * axis.ex.x + f.ex.y * axis.ex.y > 0.999;
   const x = toLocal(axis, f.origin).x;
-  const legs = (cabinetLegs(c)?.points ?? []).flatMap((_, i) => {
-    const k = legBox(c, `${LEG_PREFIX}${i + 1}`);
+  const legs = (cabinetLegs(m, c)?.points ?? []).flatMap((_, i) => {
+    const k = legBox(m, c, `${LEG_PREFIX}${i + 1}`);
     return k ? [axisBox(m, axis, c, k)] : [];
   });
   return { id: c.id, mark: c.mark, name: c.name, shared, x, z: c.elevation, along, box, boards, legs };

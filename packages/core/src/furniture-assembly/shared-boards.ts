@@ -1,124 +1,158 @@
-// Dílce společného dílu (A5c, akceptační list 1–6, Rozhodl Code A5c-2) v soustavě sestavy z obálky kusů
-// (shared-range.ts). Klíč `gen` začíná „shared:“ – takové dílce se po změně kusů přepočtou, zamčené zůstanou.
-import type { Board, BoardRole } from '../cabinet/types.ts';
+// Dílce společného dílu (A5c, akceptační list 1–6, Rozhodl Code A5c-2) v soustavě dílu z řad kusů (rows.ts).
+// Klíč `gen` začíná „shared:“ – takové dílce se po změně kusů přepočtou, zamčené zůstanou. Deska jde po
+// řadách (v rohu ji má první z nich), svislé desky a sokl po obvodu s pokosy v rozích.
+import type { BoardRole } from '../cabinet/types.ts';
 import type { Id } from '../ids/index.ts';
-import type { SharedBox } from './shared-range.ts';
-import { PLINTH_FALLBACK, SHARED_DEFAULTS, type SharedBinding, type SharedParams } from './types.ts';
+import { edgeRuns, type EdgeUse, type Run } from './edge-runs.ts';
+import type { PlinthLayout } from './plinth-layout.ts';
+import { rowOutline, type OutlineEdge } from './row-outline.ts';
+import { across, reach, type Rect, type RowSide } from './row-sides.ts';
+import { coverRects } from './row-covers.ts';
+import { endSide, type AssemblyRows } from './rows.ts';
+import { flatBoard, rowKey, runBoard, span, type GenBoard } from './run-boards.ts';
+import type { SharedBox } from './shared-box.ts';
+import { paramsOf } from './shared-params.ts';
+import { PLINTH_FALLBACK, type SharedBinding } from './types.ts';
 
-export type GenBoard = Omit<Board, 'id'>;
+export type { GenBoard } from './run-boards.ts';
 
-/** Rozměry dílu s doplněnými výchozími hodnotami druhu. */
-export const paramsOf = (
-  s: SharedBinding,
-): Required<Omit<SharedParams, 'returns' | 'depth'>> & SharedParams => ({
-  ...SHARED_DEFAULTS[s.kind],
-  ...s.params,
-});
-
-interface Span {
-  readonly role: BoardRole;
-  readonly name: string;
-  readonly gen: string;
-  readonly materialId?: Id | null;
+export interface BoardsInput {
+  readonly rows: AssemblyRows;
+  /** Obdélníky řad s odsazením začátku a konce. */
+  readonly rects: readonly Rect[];
+  /** Rozvržení soklu (jen u soklu). */
+  readonly plinth: PlinthLayout | null;
+  readonly foamId: Id | null;
+  /** Vazba sedáku téže sestavy (pro výšku opěráku). */
+  readonly seat: SharedBinding | null;
 }
 
-const flat = (d: Span, x0: number, x1: number, y0: number, y1: number, z: number, t: number): GenBoard => ({
-  ...d,
-  orientation: 'flat',
-  x: x0,
-  y: y0,
-  z,
-  length: x1 - x0,
-  width: y1 - y0,
-  thickness: t,
-});
+type Pick = 'front' | 'back';
 
-const front = (d: Span, x0: number, x1: number, y: number, z0: number, z1: number, t: number): GenBoard => ({
-  ...d,
-  orientation: 'front',
-  x: x0,
-  y,
-  z: z0,
-  length: x1 - x0,
-  width: z1 - z0,
-  thickness: t,
-});
+/** Kusy po čelech (nebo zádech) řad; záda jdou v rohu i po konci řady, který je součástí zad linky. */
+function runsAlong(
+  i: BoardsInput,
+  pick: Pick,
+  o: Omit<EdgeUse, 'group'>,
+  z: (b: SharedBox) => string,
+): Run[] {
+  const { rows } = i.rows;
+  const loops = rowOutline(rows.map((r, k) => ({ turn: r.turn, rect: i.rects[k] as Rect })));
+  const inCorner = (e: OutlineEdge) =>
+    (e.side === 'left' || e.side === 'right') && !!rows[e.row]?.corner[e.side];
+  const has = (e: OutlineEdge) => e.side === pick || (pick === 'back' && inCorner(e));
+  return edgeRuns(loops, (e) =>
+    has(e) ? { ...o, group: z((rows[e.row] as (typeof rows)[number]).box) } : null,
+  );
+}
 
-const side = (d: Span, x: number, y0: number, y1: number, z0: number, z1: number, t: number): GenBoard => ({
-  ...d,
-  orientation: 'side',
-  x,
-  y: y0,
-  z: z0,
-  length: y1 - y0,
-  width: z1 - z0,
-  thickness: t,
-});
+const boxOfRun = (i: BoardsInput, r: Run): SharedBox =>
+  (i.rows.rows[r.edges[0]?.row ?? 0] as AssemblyRows['rows'][number]).box;
 
-const span = (role: BoardRole, name: string, gen: string): Span => ({ role, name, gen: `shared:${gen}` });
+const rowOfRun = (r: Run) => r.edges[0]?.row ?? 0;
+/** Pořadí kusů soklu v řadě (seznam dílců, označení). */
+const SIDE_ORDER: readonly RowSide[] = ['front', 'left', 'right', 'back'];
 
-/** Kde má sokl vratku: na volném konci (ne u stěny), nebo podle volby. */
-export interface PlinthEnds {
-  readonly left: boolean;
-  readonly right: boolean;
+/** Svislé desky po kusech obvodu, klíče podle pořadí řad. */
+function upright(
+  i: BoardsInput,
+  pick: Pick,
+  o: Omit<EdgeUse, 'group'>,
+  d: {
+    readonly role: BoardRole;
+    readonly name: string;
+    readonly key: string;
+    readonly materialId?: Id | null;
+  },
+  z: (b: SharedBox) => readonly [number, number],
+): GenBoard[] {
+  const runs = runsAlong(i, pick, o, (b) => z(b).join('–'));
+  return [...runs]
+    .sort((p, q) => rowOfRun(p) - rowOfRun(q))
+    .map((r, n) => {
+      const [z0, z1] = z(boxOfRun(i, r));
+      const base = span(d.role, d.name, rowKey(d.key, n));
+      return runBoard('materialId' in d ? { ...base, materialId: d.materialId ?? null } : base, r, z0, z1);
+    });
+}
+
+/** Krycí bok: levý na začátku první řady, pravý na konci poslední; u ostrůvku přes obě řady. */
+function endPanel(
+  s: SharedBinding,
+  i: BoardsInput,
+  role: BoardRole,
+  name: string,
+  floor: boolean,
+): GenBoard[] {
+  const end = s.face === 'left' ? 'left' : 'right';
+  const { rows, start, end: last } = i.rows;
+  const k = end === 'left' ? start : last;
+  const r = rows[k];
+  const rect = i.rects[k];
+  if (!r || !rect) return [];
+  const t = paramsOf(s).thickness;
+  const d = endSide(r, end);
+  const twins = rows.flatMap((q, j) => {
+    const x = i.rects[j] as Rect;
+    const same =
+      r.backed && q.backed && q.cluster === r.cluster && Math.abs(reach(x, d) - reach(rect, d)) < 1;
+    return same ? [across(x, d)] : [];
+  });
+  const [a, b] = [across(rect, d), ...twins].reduce((p, q) => [Math.min(p[0], q[0]), Math.max(p[1], q[1])]);
+  // Odsazení začátku je u boku vpředu, konce vzadu.
+  const ahead = r.turn === 0 || r.turn === 3 ? [s.startOffset, s.endOffset] : [s.endOffset, s.startOffset];
+  const out = reach(rect, d) + t;
+  const run = {
+    out: d,
+    face: d === 1 || d === 2 ? out : -out,
+    from: a - (ahead[0] as number),
+    to: b + (ahead[1] as number),
+    thickness: t,
+  };
+  return [runBoard(span(role, name, s.face), run, floor ? 0 : r.box.z0, r.box.z1)];
 }
 
 /** Deska po straně face (vlastní dílec a krycí deska, bok, záda, lišta). */
-function faceBoards(s: SharedBinding, b: SharedBox, name: string, role: BoardRole): GenBoard[] {
+function faceBoards(s: SharedBinding, i: BoardsInput, name: string, floor = false): GenBoard[] {
   const p = paramsOf(s);
-  const [xs, xe, t] = [b.x0 - s.startOffset, b.x1 + s.endOffset, p.thickness];
-  const d = span(role, name, s.face);
-  if (s.face === 'top') return [flat(d, xs, xe, b.y0 - p.overhang, b.y1, b.z1, t)];
-  if (s.face === 'bottom') return [front(d, xs, xe, b.y0, b.z0 - (p.height || t), b.z0, t)];
-  if (s.face === 'front') return [front(d, xs, xe, b.y0 - t, b.z0, b.z1, t)];
-  if (s.face === 'back') return [front(d, xs, xe, b.y1, b.z0, b.z1, t)];
-  const x = s.face === 'left' ? b.x0 - t : b.x1;
-  return [side(d, x, b.y0 - s.startOffset, b.y1 + s.endOffset, b.z0, b.z1, t)];
-}
-
-/** Zapuštění čela soklu za líc korpusů: zadané, jinak jako vlastní sokl kusů (zapuštěný 0, předsazený před líc). */
-export const plinthOverhang = (s: SharedBinding, b: SharedBox): number => s.params.overhang ?? b.yp - b.yc;
-
-/** Úsek po ose sestavy, kde sokl není (spotřebič bez soklu, navrh-nozky S10). */
-export type Gap = readonly [x0: number, x1: number];
-
-/** Úseky soklu xs – xe mimo mezery (mezery zleva doprava). */
-function around(xs: number, xe: number, gaps: readonly Gap[]): Gap[] {
-  const out: Gap[] = [];
-  let x = xs;
-  for (const [g0, g1] of [...gaps].sort((p, q) => p[0] - q[0])) {
-    if (g0 - x > 1) out.push([x, Math.min(g0, xe)]);
-    x = Math.max(x, g1);
-  }
-  if (xe - x > 1) out.push([x, xe]);
-  return out;
-}
-
-/** Sokl přes kusy (akceptační list 2): deska zapuštěná za líc korpusů, výška podle nožek / soklu kusů. */
-function plinthBoards(s: SharedBinding, { box: b, ends, gaps, corners }: BoardsInput): GenBoard[] {
-  const p = paramsOf(s);
-  const h = p.height || (b.gap > 1 ? b.gap : PLINTH_FALLBACK);
   const t = p.thickness;
-  // Vnitřní roh dvou sestav (S7): pokos od rohu líců, dlouhá strana o tloušťku dál.
-  const { left, right } = corners;
-  const xs = left !== undefined ? left - t : b.x0 - s.startOffset;
-  const xe = right !== undefined ? right + t : b.x1 + s.endOffset;
-  const y = b.yc + plinthOverhang(s, b);
-  // Vratka jde od čela dozadu o zadanou délku, nejvýš k zádům kusů (připomínka A5d).
-  const y1 = p.depth ? Math.min(b.y1, y + Math.max(p.depth, 2 * t)) : b.y1;
-  const parts = around(xs, xe, gaps);
-  const out = parts.map(([p0, p1], i): GenBoard => {
-    const [start, end] = [left !== undefined && p0 === xs, right !== undefined && p1 === xe];
-    const board = front(span('plinth', 'sokl', i ? `plinth-${i + 1}` : 'plinth'), p0, p1, y, 0, h, t);
-    return start || end ? { ...board, miter: { ...(start && { start }), ...(end && { end }) } } : board;
+  const role = 'panel';
+  const d = { role, name, key: s.face } as const;
+  const z0 = (b: SharedBox) => (floor ? 0 : b.z0);
+  if (s.face === 'top')
+    return coverRects(i.rows, i.rects, p.overhang).map((c, n) =>
+      flatBoard(span(role, name, rowKey(s.face, n)), c.rect, c.z, t),
+    );
+  if (s.face === 'bottom')
+    return upright(i, 'front', { inset: 0, thickness: t }, d, (b) => [z0(b) - (p.height || t), z0(b)]);
+  if (s.face === 'front' || s.face === 'back')
+    return upright(i, s.face, { inset: -t, thickness: t }, d, (b) => [z0(b), b.z1]);
+  return endPanel(s, i, role, name, floor);
+}
+
+/** Sokl přes kusy (akceptační list 2): výška podle nožek / soklu prvního kusu se soklem. */
+function plinthBoards(s: SharedBinding, { rows, runs, lead }: PlinthLayout): GenBoard[] {
+  const h = paramsOf(s).height || lead || PLINTH_FALLBACK;
+  const count = new Map<number, number>();
+  const rank = (r: Run) => rowOfRun(r) * 4 + SIDE_ORDER.indexOf(r.edges[0]?.side ?? 'front');
+  const list = [...runs].sort((p, q) => rank(p) - rank(q));
+  return list.map((r) => {
+    const { row, side } = r.edges[0] as OutlineEdge;
+    const inRow = rowKey('plinth', row);
+    const join = row ? `${inRow}-` : 'plinth-';
+    const n = side === 'front' ? (count.get(row) ?? 0) + 1 : 0;
+    if (n) count.set(row, n);
+    const corner = side !== 'front' && side !== 'back' && !!rows.rows[row]?.corner[side];
+    const [name, key] =
+      side === 'front'
+        ? ['sokl', n > 1 ? `${join}${n}` : inRow]
+        : side === 'back' || corner
+          ? ['sokl zadní', `${join}b${corner ? side[0] : ''}`]
+          : side === 'left'
+            ? ['sokl boční levý', `${join}l`]
+            : ['sokl boční pravý', `${join}r`];
+    return runBoard(span('plinth', name as string, key as string), r, 0, h);
   });
-  // Vratka jen tam, kde sokl opravdu končí na kraji (ne u spotřebiče – čelo jde k podlaze).
-  const [atStart, atEnd] = [parts[0]?.[0] === xs, parts[parts.length - 1]?.[1] === xe];
-  if (ends.left && atStart && left === undefined)
-    out.push(side(span('plinth', 'sokl boční levý', 'plinth-l'), xs, y + t, y1, 0, h, t));
-  if (ends.right && atEnd && right === undefined)
-    out.push(side(span('plinth', 'sokl boční pravý', 'plinth-r'), xe - t, y + t, y1, 0, h, t));
-  return out;
 }
 
 /** Horní líc sedáku: kusy + podklad + pěna (opěrák stojí na sedáku). */
@@ -138,57 +172,46 @@ const EMPTY: SharedBinding = {
 };
 
 /** Čalouněný sedák a opěrák (akceptační list 6): podklad + pěna; potah a zaoblení R vypíše výpis. */
-function upholstery(s: SharedBinding, b: SharedBox, foamId: Id | null, top: number): GenBoard[] {
+function upholstery(s: SharedBinding, i: BoardsInput): GenBoard[] {
   const p = paramsOf(s);
-  const [xs, xe, t] = [b.x0 - s.startOffset, b.x1 + s.endOffset, p.thickness];
-  const foam = { ...span('panel', '', ''), materialId: foamId };
-  if (s.kind === 'seat') {
-    const y0 = b.y0 - p.overhang;
-    return [
-      flat(span('carcass', 'sedák – podklad', 'seat-base'), xs, xe, y0, b.y1, b.z1, t),
-      flat({ ...foam, name: 'sedák – pěna', gen: 'shared:seat-foam' }, xs, xe, y0, b.y1, b.z1 + t, p.foam),
-    ];
-  }
+  const t = p.thickness;
+  if (s.kind === 'seat')
+    return coverRects(i.rows, i.rects, p.overhang).flatMap((c, n) => [
+      flatBoard(span('carcass', 'sedák – podklad', rowKey('seat-base', n)), c.rect, c.z, t),
+      flatBoard(
+        { ...span('panel', 'sedák – pěna', rowKey('seat-foam', n)), materialId: i.foamId },
+        c.rect,
+        c.z + t,
+        p.foam,
+      ),
+    ]);
+  const z = (b: SharedBox) => [seatTop(b, i.seat), seatTop(b, i.seat) + p.height] as const;
+  const base = { role: 'carcass', name: 'opěrák – podklad', key: 'back-base' } as const;
+  const foam = { role: 'panel', name: 'opěrák – pěna', key: 'back-foam', materialId: i.foamId } as const;
   return [
-    front(span('carcass', 'opěrák – podklad', 'back-base'), xs, xe, b.y1 - t, top, top + p.height, t),
-    front(
-      { ...foam, name: 'opěrák – pěna', gen: 'shared:back-foam' },
-      xs,
-      xe,
-      b.y1 - t - p.foam,
-      top,
-      top + p.height,
-      p.foam,
-    ),
+    ...upright(i, 'back', { inset: 0, thickness: t }, base, z),
+    ...upright(i, 'back', { inset: t, thickness: p.foam }, foam, z),
   ];
 }
 
-export interface BoardsInput {
-  readonly box: SharedBox;
-  readonly ends: PlinthEnds;
-  /** Mezery soklu (spotřebiče bez soklu). */
-  readonly gaps: readonly Gap[];
-  /** Rohy s kolmým soklem jiné sestavy (S7). */
-  readonly corners: { readonly left?: number; readonly right?: number };
-  readonly foamId: Id | null;
-  /** Vazba sedáku téže sestavy (pro výšku opěráku). */
-  readonly seat: SharedBinding | null;
+/** Klíče bez opakování (dva zadní kusy jedné řady) – podle klíče dílec drží id a úpravy. */
+function uniqueKeys(boards: readonly GenBoard[]): GenBoard[] {
+  const seen = new Set<string>();
+  return boards.map((b) => {
+    let gen = b.gen as string;
+    for (let n = 2; seen.has(gen); n++) gen = `${b.gen}.${n}`;
+    seen.add(gen);
+    return gen === b.gen ? b : { ...b, gen };
+  });
 }
 
-/** Dílce společného dílu v soustavě sestavy. */
-export function sharedBoards(s: SharedBinding, name: string, i: BoardsInput): GenBoard[] {
-  const b = i.box;
-  const floor = { ...b, z0: 0 };
-  switch (s.kind) {
-    case 'plinth':
-      return plinthBoards(s, i);
-    case 'seat':
-    case 'backrest':
-      return upholstery(s, b, i.foamId, seatTop(b, i.seat));
-    case 'sideCover':
-    case 'backCover':
-      return faceBoards(s, floor, name.toLowerCase(), 'panel');
-    default:
-      return faceBoards(s, b, name.toLowerCase(), 'panel');
-  }
+/** Dílce společného dílu v jeho soustavě. */
+export const sharedBoards = (s: SharedBinding, name: string, i: BoardsInput): GenBoard[] =>
+  uniqueKeys(allBoards(s, name, i));
+
+function allBoards(s: SharedBinding, name: string, i: BoardsInput): GenBoard[] {
+  const low = name.toLowerCase();
+  if (s.kind === 'plinth') return i.plinth ? plinthBoards(s, i.plinth) : [];
+  if (s.kind === 'seat' || s.kind === 'backrest') return upholstery(s, i);
+  return faceBoards(s, i, low, s.kind === 'sideCover' || s.kind === 'backCover');
 }

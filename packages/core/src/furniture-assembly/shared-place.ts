@@ -6,37 +6,11 @@ import { nextBoardId } from '../cabinet/spaces.ts';
 import type { Board, Cabinet } from '../cabinet/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { pointInPolygon } from '../selection/pick.ts';
-import { allWalls } from '../wall/queries.ts';
-import { wallFootprint } from '../wall-roof/footprint.ts';
-import { plinthGap } from './plinth-legs.ts';
-import { sharedBoards, type Gap, type GenBoard, type PlinthEnds } from './shared-boards.ts';
-import { plinthCorners } from './shared-corner.ts';
-import { memberBox, assemblyAxis, rangeBox, rangeMembers, type SharedBox } from './shared-range.ts';
-import type { FurnitureAssembly, SharedBinding } from './types.ts';
-
-/** Jak daleko za koncem linky se hledá stěna (konec u stěny nedostane vratku soklu). */
-const WALL_PROBE = 30;
+import { offsetRects, plinthLayout } from './plinth-layout.ts';
+import { sharedBoards, type GenBoard } from './shared-boards.ts';
+import { partRows } from './shared-range.ts';
 
 const isGen = (b: Board) => !!b.gen?.startsWith('shared:');
-
-function atWall(m: Model, storeyId: Id, p: { x: number; y: number }): boolean {
-  return allWalls(m).some((w) => w.storeyId === storeyId && pointInPolygon(p, wallFootprint(m, w)));
-}
-
-function plinthEnds(
-  m: Model,
-  a: FurnitureAssembly,
-  axis: CabinetFrame,
-  s: SharedBinding,
-  b: SharedBox,
-): PlinthEnds {
-  const r = s.params.returns ?? 'auto';
-  if (r !== 'auto') return { left: r === 'left' || r === 'both', right: r === 'right' || r === 'both' };
-  const y = (b.yc + b.y1) / 2;
-  const free = (x: number) => !atWall(m, a.storeyId, toPlan(axis, x, y));
-  return { left: free(b.x0 - s.startOffset - WALL_PROBE), right: free(b.x1 + s.endOffset + WALL_PROBE) };
-}
 
 /** Dílce atypu převedené do soustavy sestavy (x, y v ose, z od podlaží). */
 function toAxis(m: Model, c: Cabinet, axis: CabinetFrame, b: Board): Board {
@@ -47,14 +21,25 @@ function toAxis(m: Model, c: Cabinet, axis: CabinetFrame, b: Board): Board {
 
 const foamOf = (c: Cabinet) => c.boards.find((b) => b.gen?.endsWith('-foam'))?.materialId ?? null;
 
+/** Leží dva dílce v téže čáře přes sebe (stejná rovina líce i výška)? */
+function sameLine(a: GenBoard, b: GenBoard): boolean {
+  const [p, q] = [boardBox({ ...a, id: '' }), boardBox({ ...b, id: '' })];
+  const over = (u: number, du: number, v: number, dv: number) => Math.min(u + du, v + dv) - Math.max(u, v);
+  if (a.orientation !== b.orientation || over(p.z, p.dz, q.z, q.dz) <= 1) return false;
+  const [dx, dy] = [over(p.x, p.dx, q.x, q.dx), over(p.y, p.dy, q.y, q.dy)];
+  // Kus se zamčeným překrývá po délce víc než jen v rohu.
+  const long = 2 * Math.max(a.thickness, b.thickness);
+  return a.orientation === 'side' ? dx > 1 && dy > long : dy > 1 && dx > long;
+}
+
 /** Nové dílce s id, materiálem a úpravami (výřezy, hrany) dosavadních dílců se stejným klíčem. */
 function merged(old: readonly Board[], gens: readonly GenBoard[]): Board[] {
   const kept = old.filter((b) => !isGen(b) || b.locked);
   const out: Board[] = [...kept];
-  // Zamčený sokl zůstává celý – další úseky by se s ním překryly.
-  const whole = old.some((b) => b.gen === 'shared:plinth' && b.locked);
+  const locked = kept.filter(isGen);
   for (const g of gens) {
-    if (whole && /^shared:plinth-\d+$/.test(g.gen ?? '')) continue;
+    // Zamčený dílec zůstává, jak je – nový kus na stejném místě by se s ním překryl.
+    if (locked.some((b) => sameLine(b, g))) continue;
     const own = old.find((b) => b.gen === g.gen);
     if (own?.locked) continue;
     // Pokos je vždy podle dnešního rohu, z dosavadního dílce nezůstane.
@@ -68,13 +53,6 @@ function merged(old: readonly Board[], gens: readonly GenBoard[]): Board[] {
   return out;
 }
 
-/** Šířky spotřebičů bez soklu pod soklem (navrh-nozky S10). */
-const gapsOf = (m: Model, axis: CabinetFrame, members: readonly Cabinet[]): Gap[] =>
-  members
-    .filter((x) => plinthGap(m, x))
-    .map((x) => memberBox(m, axis, x))
-    .map((b): Gap => [b.x0, b.x1]);
-
 export interface PlaceInput {
   /** Materiál pěny čalounění (nový sedák / opěrák); jinak z dosavadního dílce pěny. */
   readonly foamId?: Id | null;
@@ -84,22 +62,20 @@ export interface PlaceInput {
 export function placeShared(m: Model, c: Cabinet, i: PlaceInput = {}): Cabinet | null {
   const s = c.shared;
   const a = s && m.furnitureAssemblies?.[s.assemblyId];
-  const axis = a && assemblyAxis(m, a);
-  if (!s || !a || !axis) return null;
-  const members = rangeMembers(m, a, s);
-  const all = rangeBox(m, axis, members);
-  if (!all) return null;
-  // Výška společného soklu podle prvního kusu se soklem (navrh-nozky 3.5).
-  const lead = members.map((x) => memberBox(m, axis, x).gap).find((g) => g > 1);
-  const box = s.kind === 'plinth' && lead !== undefined ? { ...all, gap: lead } : all;
+  if (!s || !a) return null;
+  const plinth = s.kind === 'plinth' ? plinthLayout(m, a, s) : null;
+  const rows = plinth?.rows ?? partRows(m, a, s);
+  if (!rows) return null;
+  const axis = rows.frame;
   const seat = Object.values(m.cabinets).find(
     (x) => x.shared?.assemblyId === a.id && x.shared.kind === 'seat',
   );
+  // Krycí bok má odsazení po hloubce, ne po délce řady.
+  const lengthwise = s.face !== 'left' && s.face !== 'right';
   const gens = sharedBoards(s, c.name, {
-    box,
-    ends: plinthEnds(m, a, axis, s, box),
-    gaps: s.kind === 'plinth' ? gapsOf(m, axis, members) : [],
-    corners: plinthCorners(m, s),
+    rows,
+    rects: plinth?.rects ?? (lengthwise ? offsetRects(s, rows) : rows.rows.map((r) => r.rect)),
+    plinth,
     foamId: i.foamId ?? foamOf(c),
     seat: seat?.shared ?? null,
   });

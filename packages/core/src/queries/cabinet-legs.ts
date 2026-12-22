@@ -1,7 +1,8 @@
 // Nožky a sokl skříní (navrh-nozky 3.6): polohy nožek, rozsah nastavení, lišta, klipy a nálezy s opravou –
 // AI vidí totéž, co panel a kresba (základ 15).
 import { allCabinets } from '../cabinet/draw-view.ts';
-import { cabinetLegs, frontFace, LEG_SERIES, legRows } from '../cabinet/legs.ts';
+import { cabinetLegs } from '../cabinet/leg-clear.ts';
+import { frontFace, LEG_SERIES, legRows } from '../cabinet/legs.ts';
 import { S } from '../commands/schema.ts';
 import { plinthFindings } from '../furniture-assembly/plinth-legs.ts';
 import type { Model } from '../model/types.ts';
@@ -23,7 +24,7 @@ export const cabinetLegsQuery = defineQuery<{ cabinetId?: string }, unknown>({
     cabinets: allCabinets(m)
       .filter((c) => !p.cabinetId || c.id === p.cabinetId)
       .flatMap((c) => {
-        const l = cabinetLegs(c);
+        const l = cabinetLegs(m, c);
         if (!l) return [];
         const b = c.boards.find((x) => x.gen === 'plinth');
         return [

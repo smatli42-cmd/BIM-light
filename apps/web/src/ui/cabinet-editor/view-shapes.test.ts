@@ -10,7 +10,7 @@ import { LocalViewport } from './local-viewport.ts';
 import { stageBox } from './stage-look.ts';
 import { frontCut, localSolids } from './solid-shapes.ts';
 import { dimLabels, viewDims } from './view-dims.ts';
-import { columnSpans, drawnByCore, planShapes, sectionShapes } from './view-shapes.ts';
+import { columnSpans, drawnByCore, legBoxes, planShapes, sectionShapes } from './view-shapes.ts';
 
 const P = 'navrh-revize-rozhrani R7 / velká kresba editoru skříně (maketa okna)';
 
@@ -168,11 +168,14 @@ describe('velká kresba editoru skříně', () => {
 
 describe('nožky v kresbě editoru', () => {
   it('navrh-nozky 3.3, 3.7: řez má přední a zadní nožku, půdorys čárkovaně lištu a kroužek každé nožky', () => {
-    const { c, run } = mock();
+    const { c, run, s } = mock();
     run('cabinet.setCorpus', { plinth: 100, plinthStyle: 'legs' });
-    const legs = sectionShapes(withCut(c(), 0)).filter((r) => r.z0 === 0 && r.z1 === 100 && r.light);
+    const boxes = legBoxes(s.model, c());
+    const legs = sectionShapes(withCut(c(), 0), [], boxes).filter(
+      (r) => r.z0 === 0 && r.z1 === 100 && r.light,
+    );
     expect(legs.map((r) => r.x1 - r.x0)).toEqual([40, 40]);
-    const under = planShapes(c(), 0).filter((r) => r.dash);
+    const under = planShapes(c(), 0, [], boxes).filter((r) => r.dash);
     expect(under.filter((r) => r.poly)).toHaveLength(5);
     expect(under.filter((r) => !r.poly).map((r) => [r.x0, r.x1])).toEqual([[0, 1000]]);
   });

@@ -34,8 +34,8 @@ describe('roh soklu dvou sestav', () => {
     expect(r.alone).toBe(1800);
     const [pa, pb] = [r.cab(r.a).boards[0]!, r.cab(r.b).boards[0]!];
     // Líc B je 50 za čelem (x = 1290), A končí 1290 + 16; B sahá od y = 50 + 16 dolů po −600.
-    expect([pa.length, pa.miter]).toEqual([1306, { end: true }]);
-    expect([Math.round(pb.length), pb.miter]).toEqual([666, { start: true }]);
+    expect([pa.length, pa.miter]).toEqual([1306, { end: 'inner' }]);
+    expect([Math.round(pb.length), pb.miter]).toEqual([666, { start: 'inner' }]);
     // Tělesa se v rohu nepřekrývají: líc A končí o 16 dřív než jeho zadní strana.
     const xs = cabinetSolids(r.f.model, r.cab(r.a))
       .flatMap((s) => s.faces.flat())
@@ -48,7 +48,7 @@ describe('roh soklu dvou sestav', () => {
     const far = corner('recessed', 900);
     expect(far.cab(far.a).boards[0]).toMatchObject({ length: 1800 });
     const r = corner('flush');
-    expect(r.cab(r.a).boards[0]!.miter).toEqual({ end: true });
+    expect(r.cab(r.a).boards[0]!.miter).toEqual({ end: 'inner' });
     r.f.run('assembly.removeSharedPart', { ids: [r.b] });
     expect(r.cab(r.a).boards[0]!.length).toBe(1800);
     expect(r.cab(r.a).boards[0]!.miter).toBeUndefined();

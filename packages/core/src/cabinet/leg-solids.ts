@@ -7,7 +7,8 @@ import type { Model } from '../model/types.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
 import { clipBoxByRoof } from './clip.ts';
 import { boardBox, boxOutline, cabinetFrame, toPlan, type CabinetFrame, type LocalBox } from './frame.ts';
-import { cabinetLegs, clipBoxes, type LegPoint } from './legs.ts';
+import { cabinetLegs } from './leg-clear.ts';
+import { clipBoxes, type LegPoint } from './legs.ts';
 import type { Cabinet } from './types.ts';
 
 const SIDES = 16;
@@ -17,8 +18,8 @@ export const isLegId = (id: string) => id.startsWith(LEG_PREFIX);
 export const isClipId = (id: string) => id.startsWith(CLIP_PREFIX);
 
 /** Kvádr nožky podle id výběru `leg:<pořadí>` (null = nožka není). */
-export function legBox(c: Cabinet, id: string): LocalBox | null {
-  const l = cabinetLegs(c);
+export function legBox(m: Model, c: Cabinet, id: string): LocalBox | null {
+  const l = cabinetLegs(m, c);
   const q = l?.points[Number(id.slice(LEG_PREFIX.length)) - 1];
   if (!l || !q) return null;
   const r = l.diameter / 2;
@@ -34,7 +35,7 @@ export function legRing(f: CabinetFrame, q: Pick<LegPoint, 'x' | 'y'>, d: number
 }
 
 export function legSolids(model: Model, c: Cabinet) {
-  const l = cabinetLegs(c);
+  const l = cabinetLegs(model, c);
   if (!l) return [];
   const f = cabinetFrame(model, c);
   const prism = (id: string, ring: Vec2[], z0: number, z1: number) =>
@@ -48,8 +49,8 @@ export function legSolids(model: Model, c: Cabinet) {
 }
 
 /** Nožky a soklová lišta v půdorysu (skryté pod korpusem). */
-export function drawLegsPlan(c: Cabinet, f: CabinetFrame, gx: ElementGraphics): Primitive[] {
-  const l = cabinetLegs(c);
+export function drawLegsPlan(m: Model, c: Cabinet, f: CabinetFrame, gx: ElementGraphics): Primitive[] {
+  const l = cabinetLegs(m, c);
   if (!l || !gx.effect.visible) return [];
   const legs = gx.item('cabinet.legs')?.stroke;
   const rail = gx.item('cabinet.plinthRail')?.stroke;

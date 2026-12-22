@@ -96,19 +96,26 @@ export function legFront(p: CorpusParams, lip: number): number {
 export const legFrontOf = (c: Cabinet): number =>
   c.corpus ? legFront(c.corpus, corpusFace(c) - frontFace(c)) : LEG_DEFAULTS.front;
 
+/** Nejmenší odsazení osy od boku a od zad tam, kde kolem skříně jde společný sokl (leg-clear.ts). */
+export interface LegClear {
+  readonly left?: number;
+  readonly right?: number;
+  readonly rear?: number;
+}
+
 /**
  * Osy nožek; `y0` = líc korpusu (za dvířky), `front` = osa předních od něj. Lichá nožka navíc patří dopředu;
  * úzká skříň je stáhne dovnitř.
  */
-export function legPoints(p: CorpusParams, y0: number, front: number): LegPoint[] {
+export function legPoints(p: CorpusParams, y0: number, front: number, clear: LegClear = {}): LegPoint[] {
   if (!isLegs(p)) return [];
   const l = legsOf(p);
   const n = legCount(p);
   const nf = l.back ? Math.ceil(n / 2) : n;
-  const side = Math.min(l.side, Math.max(0, (p.width - l.diameter) / 2));
-  const [x0, x1] = [side, p.width - side];
+  const side = (min = 0) => Math.min(Math.max(l.side, min), Math.max(0, (p.width - l.diameter) / 2));
+  const [x0, x1] = [side(clear.left), p.width - side(clear.right)];
   const yf = y0 + front;
-  const yb = Math.max(yf + l.diameter, p.depth - l.rear);
+  const yb = Math.max(yf + l.diameter, p.depth - Math.max(l.rear, clear.rear ?? 0));
   return [
     ...along(nf, x0, x1).map((x) => ({ x, y: yf, row: 'front' as const })),
     ...along(n - nf, x0, x1).map((x) => ({ x, y: yb, row: 'rear' as const })),
@@ -135,12 +142,13 @@ export interface CabinetLegs {
   readonly series: LegSeries | null;
 }
 
-export function cabinetLegs(c: Cabinet): CabinetLegs | null {
+/** Nožky skříně bez ohledu na okolí; poloha v modelu je cabinetLegs (leg-clear.ts). */
+export function legsAt(c: Cabinet, clear: LegClear = {}): CabinetLegs | null {
   const p = c.corpus;
   if (!isLegs(p) || c.kind === 'table') return null;
   const l = legsOf(p);
   return {
-    points: legPoints(p, corpusFace(c), legFrontOf(c)),
+    points: legPoints(p, corpusFace(c), legFrontOf(c), clear),
     diameter: l.diameter,
     height: p.plinth,
     series: legSeries(p.plinth, l.series),
@@ -153,7 +161,7 @@ export const clipCount = (length: number, manual?: number): number =>
 
 /** Klipy vlastní lišty (kvádr mezi lištou a osou přední nožky); lišta společného soklu je tu nemá. */
 export function clipBoxes(c: Cabinet): LocalBox[] {
-  const l = cabinetLegs(c);
+  const l = legsAt(c);
   const rail = c.boards.find((b) => b.gen === 'plinth');
   const front = l?.points.filter((q) => q.row === 'front') ?? [];
   if (!l || !rail || !front.length) return [];
@@ -173,7 +181,7 @@ export const CLIP_NAME = 'Klip soklu';
 
 /** Řádky výpisu kování skříně na nožkách: nožky podle řady a klipy vlastní lišty. */
 export function legRows(c: Cabinet): { name: string; count: number; kind: 'leg' | 'plinthClip' }[] {
-  const l = cabinetLegs(c);
+  const l = legsAt(c);
   if (!l) return [];
   const rail = c.boards.find((b) => b.gen === 'plinth');
   const clips = rail ? clipCount(rail.length, c.corpus?.legs?.clips) : 0;
@@ -192,7 +200,7 @@ export interface LegFinding {
 
 /** Kontrola nožek: přední nožka před lištou (`setback` = líc lišty za lícem čel) a výška mimo řadu nožek. */
 export function legFindings(c: Cabinet, setback?: number): LegFinding[] {
-  const l = cabinetLegs(c);
+  const l = legsAt(c);
   if (!l || !c.corpus) return [];
   const out: LegFinding[] = [];
   const s = l.series;

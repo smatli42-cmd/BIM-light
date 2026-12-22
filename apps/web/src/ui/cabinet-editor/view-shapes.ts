@@ -4,7 +4,7 @@
 import {
   boardBox,
   cabinetBox,
-  cabinetLegs,
+  legsAt,
   editorCutOf,
   laidSpaces,
   legBox,
@@ -18,6 +18,8 @@ import {
   type Board,
   type Cabinet,
   type GridPath,
+  type LocalBox,
+  type Model,
   type Vec2,
 } from '@bim-light/core';
 import type { Rect } from '../cabinet-panel/elevation.ts';
@@ -73,21 +75,21 @@ function cutPieces(own: readonly LocalSolid[], axis: 'x' | 'z', at: number, ligh
 }
 
 /** Nožky v řezu: přední a zadní řada (krajní nožka každé řady), od podlahy ke dnu. */
-function legsInSection(c: Cabinet): CutRect[] {
-  const ks = legBoxes(c);
+function legsInSection(ks: readonly LocalBox[]): CutRect[] {
   return ks
     .filter((k, i) => ks.findIndex((o) => near(o.y, k.y)) === i)
     .map((k) => ({ x0: k.y, x1: k.y + k.dy, z0: k.z, z1: k.z + k.dz, light: true }));
 }
 
-const legBoxes = (c: Cabinet) =>
-  (cabinetLegs(c)?.points ?? []).flatMap((_, i) => legBox(c, `${LEG_PREFIX}${i + 1}`) ?? []);
+/** Kvádry nožek skříně na jejich místech v modelu (poslední parametr sectionShapes a planShapes). */
+export const legBoxes = (m: Model, c: Cabinet): LocalBox[] =>
+  (legsAt(c)?.points ?? []).flatMap((_, i) => legBox(m, c, `${LEG_PREFIX}${i + 1}`) ?? []);
 
 /** Soklová lišta a kulaté nožky v půdorysu (pod korpusem, čárkovaně). */
-function legsInPlan(c: Cabinet): CutRect[] {
+function legsInPlan(c: Cabinet, legs: readonly LocalBox[]): CutRect[] {
   const rail = plinthRail(c);
   const k = rail && boardBox(rail);
-  const round = legBoxes(c).map((b): CutRect => {
+  const round = legs.map((b): CutRect => {
     const r = b.dx / 2;
     const poly = Array.from({ length: 24 }, (_, i) => {
       const a = (Math.PI * i) / 12;
@@ -103,7 +105,11 @@ function legsInPlan(c: Cabinet): CutRect[] {
  * Dílce řezané svislou rovinou editoru, zleva čelo, vpravo záda. Se `solids` i seříznuté šikminou, se zaklopením
  * a s výřezy.
  */
-export function sectionShapes(c: Cabinet, solids: readonly LocalSolid[] = []): readonly CutRect[] {
+export function sectionShapes(
+  c: Cabinet,
+  solids: readonly LocalSolid[] = [],
+  legs: readonly LocalBox[] = [],
+): readonly CutRect[] {
   const x = cabinetBox(c).x + editorCutOf(c);
   const uneven = unevenBoards(c, solids);
   const rails = cabinetRails(c).flatMap((r) => {
@@ -122,7 +128,7 @@ export function sectionShapes(c: Cabinet, solids: readonly LocalSolid[] = []): r
         : [{ x0: k.y, x1: k.y + k.dy, z0: k.z, z1: k.z + k.dz, light }],
     );
   // Nožky pod řezanou lištou, ať její obrys zůstane celý.
-  return [...legsInSection(c), ...shown, ...cutPieces(of(solids, 'cover'), 'x', x, false)];
+  return [...legsInSection(legs), ...shown, ...cutPieces(of(solids, 'cover'), 'x', x, false)];
 }
 
 /** Vodorovné dílce v půdorysu nejsou: rovina jde mezi policemi. */
@@ -132,7 +138,12 @@ const isFlat = (b: Board) => {
 };
 
 /** Dílce řezané vodorovnou rovinou ve výšce středu vybrané přihrádky, dole čelo. */
-export function planShapes(c: Cabinet, leaf: number, solids: readonly LocalSolid[] = []): readonly CutRect[] {
+export function planShapes(
+  c: Cabinet,
+  leaf: number,
+  solids: readonly LocalSolid[] = [],
+  legs: readonly LocalBox[] = [],
+): readonly CutRect[] {
   const r = laidSpaces(c).spaces[leaf]?.rect;
   const all = c.boards.filter((b) => !isFlat(b) && b.role !== 'drawerBox' && b.role !== 'plinth');
   const z = r ? (r.z0 + r.z1) / 2 : (c.corpus?.height ?? 0) / 2;
@@ -145,7 +156,7 @@ export function planShapes(c: Cabinet, leaf: number, solids: readonly LocalSolid
         ? cutPieces(of(solids, id), 'z', z, false)
         : [{ x0: k.x, x1: k.x + k.dx, z0: k.y, z1: k.y + k.dy, light: false }],
     );
-  return [...cut, ...legsInPlan(c)];
+  return [...cut, ...legsInPlan(c, legs)];
 }
 
 /** Světlé šířky sloupců přihrádek zleva (řetěz kót pod skříní). */

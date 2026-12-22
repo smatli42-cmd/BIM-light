@@ -2,7 +2,7 @@
 // běžné metry a klipy, přerušení u myčky, druh soklu celé sestavy jedním krokem Zpět, kontrola nožek.
 import { describe, expect, it } from 'vitest';
 import { cabinetFittings } from '../cabinet/handles.ts';
-import { cabinetLegs } from '../cabinet/legs.ts';
+import { legsAt } from '../cabinet/legs.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import { vec } from '../geometry/index.ts';
 import { fixture } from '../testing/fixture.ts';
@@ -36,7 +36,7 @@ describe('sokl na nožkách v sestavě', () => {
     expect(r.sokl().boards.map((b) => [b.length, b.width, b.thickness])).toEqual([[2400, 100, 16]]);
     expect(r.face()).toBeCloseTo(50, 3);
     expect(railMeters(r.f.model, r.sokl())).toBe('Soklová lišta 2,40 bm');
-    const legs = r.ids.reduce((n, id) => n + (cabinetLegs(r.cab(id))?.points.length ?? 0), 0);
+    const legs = r.ids.reduce((n, id) => n + (legsAt(r.cab(id))?.points.length ?? 0), 0);
     expect(legs).toBe(16);
     const clips = (c: Cabinet) =>
       cabinetFittings(c, r.f.model).find((x) => x.kind === 'plinthClip')?.count ?? 0;
@@ -67,7 +67,7 @@ describe('sokl na nožkách v sestavě', () => {
     r.f.run('assembly.setPlinthStyle', { id: r.aid, style: 'legs', height: 120 });
     for (const id of r.ids) {
       expect(r.cab(id).corpus).toMatchObject({ plinthStyle: 'legs', plinth: 120, height: 820 });
-      expect(cabinetLegs(r.cab(id))?.points).toHaveLength(4);
+      expect(legsAt(r.cab(id))?.points).toHaveLength(4);
     }
     expect(r.sokl().boards[0]?.width).toBe(120);
     expect(r.face()).toBeCloseTo(50, 3);

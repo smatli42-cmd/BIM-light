@@ -118,8 +118,8 @@ export function cabinetElevation(model: Model, c: Cabinet): Elevation {
     h: c.corpus?.height ?? box.dz,
     d: c.corpus?.depth ?? box.dy,
     plinth: plinth ? rect(boardBox(plinth)) : null,
-    legs: (cabinetLegs(c)?.points ?? []).flatMap((_, i) => {
-      const k = legBox(c, `${LEG_PREFIX}${i + 1}`);
+    legs: (cabinetLegs(model, c)?.points ?? []).flatMap((_, i) => {
+      const k = legBox(model, c, `${LEG_PREFIX}${i + 1}`);
       return k ? [rect(k)] : [];
     }),
     body: of((b) => !HIDDEN.has(b.role) && !isInside(b)),

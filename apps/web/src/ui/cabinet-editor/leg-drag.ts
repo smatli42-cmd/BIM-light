@@ -36,12 +36,12 @@ function railStep(s: Session, id: string, kind: EditorViewKind, rail: { y: numbe
 
 function legStep(s: Session, id: string, kind: EditorViewKind, leg: string, p0: Vec2): Step {
   return (c, d, free, tol) => {
-    const k = legBox(c, leg);
+    const k = legBox(s.model, c, leg);
     if (!k) return null;
     const [x, y] = [k.x + k.dx / 2, k.y + k.dy / 2];
     const to =
       kind === 'plan' ? { x: x + d.x, y: y + d.y } : kind === 'front' ? { x: x + d.x } : { y: y + d.x };
-    const r = legDrag(c, leg, to, free, tol);
+    const r = legDrag(s.model, c, leg, to, free, tol);
     if (!r) return null;
     if (Object.keys(r.legs).length) s.run('cabinet.setCorpus', { cabinetId: id, legs: r.legs });
     const at = kind === 'plan' ? r.at : { x: kind === 'front' ? r.at.x : r.at.y, y: p0.y };
@@ -64,7 +64,7 @@ export function legDragHost(
   const from = (w: Vec2) => viewMap(s.model, c, kind).from(w);
   const p0 = from(w0);
   const rail = plinthRailAt(c, kind, p0, 3 / v.s) ? plinthRail(c) : null;
-  const leg = rail ? null : legAt(c, kind, p0, 2 / v.s);
+  const leg = rail ? null : legAt(s.model, c, kind, p0, 2 / v.s);
   const step = rail ? railStep(s, id, kind, rail, p0) : leg ? legStep(s, id, kind, leg, p0) : null;
   if (!step) return null;
   let mark: ReturnType<Session['editor']['mark']> | null = null;

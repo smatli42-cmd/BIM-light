@@ -13,7 +13,8 @@ import type { ResolvedEffect } from '../style/types.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import { annotationFacts } from '../section/facts.ts';
 import { at, onSheet, sectionCabinets } from './section.ts';
-import { cabinetLegs, legRange } from './legs.ts';
+import { cabinetLegs } from './leg-clear.ts';
+import { legRange } from './legs.ts';
 import { cabinetFrame, toPlan } from './frame.ts';
 import { chainDims } from './section-chains.ts';
 import { cabinetSolids } from './solids.ts';
@@ -129,7 +130,7 @@ export function drawCabinetSectionDims(model: Model, s: Section, f: SectionFrame
  * „90–120“ mezi přední a zadní nožkou – jen u skříně, kterou řez protne.
  */
 function legRangeDims(model: Model, c: Cabinet, f: SectionFrame, scale: number): CabinetAutoDim[] {
-  const l = cabinetLegs(c);
+  const l = cabinetLegs(model, c);
   const front = l?.points[0];
   if (!l || !front || (c.hiddenDims ?? []).includes('bok:nožka/0')) return [];
   const cf = cabinetFrame(model, c);
