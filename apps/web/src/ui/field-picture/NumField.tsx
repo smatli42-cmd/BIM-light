@@ -53,11 +53,8 @@ export function NumField(p: NumFieldProps) {
     const typed = parseNumber(text ?? shown);
     const now = Number.isFinite(typed) ? typed : p.value;
     if (now === null) return;
-    const next = stepValue(now, e.key === 'ArrowUp' ? 1 : -1, unit, {
-      shift: e.shiftKey,
-      alt: e.altKey,
-    });
-    edit(fieldText(next, unit));
+    const mod = { shift: e.shiftKey, alt: e.altKey };
+    edit(fieldText(stepValue(now, e.key === 'ArrowUp' ? 1 : -1, unit, mod), unit));
   };
   return (
     <span class={`fp-num${unit === 'mm' ? '' : ' short'}`}>
@@ -65,6 +62,7 @@ export function NumField(p: NumFieldProps) {
         inputMode="decimal"
         autocomplete="off"
         data-testid={p.testid}
+        data-typing={text === null ? undefined : ''}
         value={text ?? shown}
         placeholder={p.value === null ? '— různé —' : ''}
         onInput={(e) => edit(e.currentTarget.value)}

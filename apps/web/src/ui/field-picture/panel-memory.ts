@@ -22,6 +22,8 @@ const spec = (key: string, fallback: PanelMemory): StoredSpec<PanelMemory> => ({
 export interface PanelStore {
   readonly get: () => PanelMemory;
   readonly toggle: (section: string) => void;
+  /** Otevře jen tuto sekci (null = žádnou). */
+  readonly only: (section: string | null) => void;
   readonly setTab: (tab: string) => void;
 }
 
@@ -40,6 +42,7 @@ export function panelStore(key: string, fallback: PanelMemory): PanelStore {
       const { open, tab } = get();
       set({ tab, open: open.includes(id) ? open.filter((x) => x !== id) : [...open, id] });
     },
+    only: (id) => set({ tab: get().tab, open: id === null ? [] : [id] }),
     setTab: (tab) => set({ ...get(), tab }),
   };
 }

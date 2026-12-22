@@ -30,6 +30,9 @@ interface Camera {
   readonly p: (q: P3) => P2;
 }
 
+/** Směr k pozorovateli. */
+export const toward = (view: View): P3 => camera(view).v;
+
 function camera({ az, el }: View): Camera {
   const [a, e] = [(az * Math.PI) / 180, (el * Math.PI) / 180];
   const v: P3 = [Math.cos(a) * Math.cos(e), Math.sin(a) * Math.cos(e), Math.sin(e)];
@@ -71,7 +74,7 @@ function onSegment(m: P3, a: P3, b: P3): boolean {
 
 interface Piece {
   readonly q: readonly P3[];
-  readonly edges: readonly [P3, P3][];
+  readonly edges: readonly (readonly [P3, P3])[];
   readonly depth: number;
   readonly cls: string;
   readonly line: string;
@@ -96,10 +99,13 @@ function facePieces(s: Solid, f: Face, cam: Camera, step: number, solid: number)
     .flatMap((a) => slices(a, e2, step))
     .map((q) => ({
       q,
-      edges: edgesOf(q).filter(([a, b]) => {
-        const m = mul(add(a, b), 0.5);
-        return outline.some(([x, y]) => onSegment(m, x, y));
-      }),
+      edges:
+        step === Infinity
+          ? outline
+          : edgesOf(q).filter(([a, b]) => {
+              const m = mul(add(a, b), 0.5);
+              return outline.some(([x, y]) => onSegment(m, x, y));
+            }),
       depth: dot(mul(q.reduce(add), 1 / q.length), cam.v) + (s.bias ?? 0),
       cls: `${s.g}${s.hatch && f.cap ? 'x' : tone}`,
       line: `l${s.g}`,
@@ -115,6 +121,8 @@ export interface RenderOptions extends View {
   readonly pad?: number;
   /** Největší kousek stěny při řazení (mm). */
   readonly step?: number;
+  /** Tělesa už jdou odzadu dopředu (box-order.ts) – stěny se nedělí a neřadí. */
+  readonly ordered?: boolean;
   /** Třída navíc (sm = dlaždice s tenčími čarami). */
   readonly cls?: string;
   /** Popis pro čtečku; bez něj je obrázek jen ozdobou (dlaždice s názvem). */
@@ -171,11 +179,11 @@ function withHatch(body: string): string {
 /** Vykreslí scénu do SVG. */
 export function renderSolids(scene: readonly Solid[], o: RenderOptions): string {
   const cam = camera(o);
-  const pieces = scene
-    .flatMap((s, i) =>
-      s.faces.filter((f) => dot(f.n, cam.v) > 1e-6).flatMap((f) => facePieces(s, f, cam, o.step ?? 320, i)),
-    )
-    .sort((a, b) => a.depth - b.depth);
+  const step = o.ordered ? Infinity : (o.step ?? 320);
+  const pieces = scene.flatMap((s, i) =>
+    s.faces.filter((f) => dot(f.n, cam.v) > 1e-6).flatMap((f) => facePieces(s, f, cam, step, i)),
+  );
+  if (!o.ordered) pieces.sort((a, b) => a.depth - b.depth);
   const at = fit(scene, cam, o);
   const body = withHatch(draw(pieces, at)) + (o.over?.(at) ?? '');
   const size = `width="${rem(o.w)}" height="${rem(o.h)}" viewBox="0 0 ${o.w} ${o.h}"`;
