@@ -48,6 +48,7 @@ function painter(
     }
     canvas.dataset['view'] = JSON.stringify({ s: v.s, ox: v.ox, oy: v.oy });
     canvas.dataset['drawings'] = String(c.drawings.length);
+    canvas.dataset['pending'] = String(c.drawings.filter((d) => d.pending).length);
     const ratio = globalThis.devicePixelRatio || 1;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     const drag = input.drag ? { id: input.drag.id, delta: input.drag.delta } : null;

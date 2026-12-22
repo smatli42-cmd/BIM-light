@@ -92,6 +92,24 @@ function noteOf(m: Model, source: SheetSource): string {
   return info ? scaleLabel(info) : '';
 }
 
+function View3DItems({ s }: { s: Session }) {
+  return (
+    <>
+      <li class="muted">3D pohledy</li>
+      {Object.values(s.model.views3d).map((x) => (
+        <Item
+          key={x.id}
+          s={s}
+          src={{ kind: 'view3d', id: x.id }}
+          label={x.name}
+          note={noteOf(s.model, { kind: 'view3d', id: x.id })}
+          testid={`org-3d-${x.name}`}
+        />
+      ))}
+    </>
+  );
+}
+
 function ProjectColumn({ s }: { s: Session }) {
   const m = s.model;
   const storeys = Object.values(m.storeys).sort((a, b) => b.elevation - a.elevation);
@@ -129,17 +147,7 @@ function ProjectColumn({ s }: { s: Session }) {
           testid={`org-room-${x.name}`}
         />
       ))}
-      <li class="muted">3D pohledy</li>
-      {Object.values(m.views3d).map((x) => (
-        <Item
-          key={x.id}
-          s={s}
-          src={{ kind: 'view3d', id: x.id }}
-          label={x.name}
-          note={noteOf(m, { kind: 'view3d', id: x.id })}
-          testid={`org-3d-${x.name}`}
-        />
-      ))}
+      <View3DItems s={s} />
       <ScheduleItems s={s} />
     </ul>
   );
