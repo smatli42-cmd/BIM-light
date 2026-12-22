@@ -46,7 +46,7 @@ export const LEG_FIELDS = {
     type: 'boolean',
     description: 'zadní řada nožek (výchozí ano); false = jen přední, skříň visí na stěně',
   },
-  front: S.number('osa nožky od líce korpusu (mm), výchozí 60', { minimum: 10, maximum: MAX_INSET }),
+  front: S.number('osa nožky od líce korpusu (mm), výchozí 70', { minimum: 10, maximum: MAX_INSET }),
   rear: S.number('osa nožky od zad (mm), výchozí 50', { minimum: 10, maximum: MAX_INSET }),
   side: S.number('osa nožky od boku (mm), výchozí 50', { minimum: 10, maximum: MAX_INSET }),
   setback: S.number('líc soklové lišty za lícem čel (mm), výchozí 50', { minimum: 0, maximum: MAX_SETBACK }),

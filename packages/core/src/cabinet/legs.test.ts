@@ -22,7 +22,7 @@ function cab(width: number, extra: Record<string, unknown> = {}) {
 }
 
 describe('sokl na nožkách', () => {
-  it(`${P} / 1: 600 × 720 × 560 – boky od 100, 4 nožky Ø 40 (50 od boků, 60 od líce korpusu, 50 od zad), lišta 600 × 100 × 16 50 za dvířky, výpis 4 nožky 90–120 a 2 klipy`, () => {
+  it(`${P} / 1: 600 × 720 × 560 – boky od 100, 4 nožky Ø 40 (50 od boků, 70 od líce korpusu, 50 od zad), lišta 600 × 100 × 16 50 za dvířky, výpis 4 nožky 90–120 a 2 klipy`, () => {
     const { f, c, board } = cab(600);
     expect(board('side-l').z).toBe(100);
     expect(board('bottom').z).toBe(100);
@@ -30,8 +30,8 @@ describe('sokl na nožkách', () => {
     expect([l.x, l.y, l.z, l.length, l.width, l.thickness]).toEqual([0, 50, 0, 600, 100, 16]);
     const legs = cabinetLegs(c())!;
     expect(legs.points.map((q) => [q.x, q.y])).toEqual([
-      [50, 78],
-      [550, 78],
+      [50, 88],
+      [550, 88],
       [50, 510],
       [550, 510],
     ]);
@@ -50,7 +50,7 @@ describe('sokl na nožkách', () => {
     const a = cab(900);
     const p = cabinetLegs(a.c())!.points;
     expect(p).toHaveLength(5);
-    expect(p.filter((q) => q.y === 78).map((q) => q.x)).toEqual([50, 450, 850]);
+    expect(p.filter((q) => q.y === 88).map((q) => q.x)).toEqual([50, 450, 850]);
     const b = cab(1200);
     expect(cabinetLegs(b.c())!.points).toHaveLength(6);
     b.f.run('cabinet.setCorpus', { cabinetId: b.id, legs: { count: 4 } });

@@ -1,6 +1,6 @@
 # Návrh: kuchyňské skříňky na nožkách a pravidla soklu
 
-Stav: návrh schválen 2026-12-21; **etapa 1 hotová na náhledu** `nahledy/nozky` (2026-12-22, ukázka
+Stav: návrh schválen 2026-12-21; **etapa 1 schválena uživatelem 2026-12-22** a sloučena do main (ukázka
 `?ukazka=nozky`), etapa 2 (volný konec, ostrůvek, řady do L) čeká. Podnět: dotaz uživatele 21. 12., zda jdou
 kuchyňské skříňky dělat na nožkách. Souvisí: oprava výchozího odsazení společného soklu (běží souběžně
 v jiné session – sokl přes celou délku byl posunutý dozadu); tento návrh na ni jen odkazuje.
@@ -73,7 +73,7 @@ Chybí tedy: korpus zvednutý na nožky, sokl jako lišta na klipech, nožky z p
 | Řada nožek (rozsah nastavení) | 100 → 90–120 | tabulka řad 60 / 80 / 100 / 125 / 150 podle Häfele; data, ne kód |
 | Počet nožek | podle šířky: do 600 → 4, 601–1000 → 5 (+ vpředu uprostřed), nad 1000 → 6 | ruční číslo přepíše pravidlo |
 | Zadní nožky | ano | vypnout = skříň visí na stěně (IKEA); jen přední řada |
-| Poloha os nožek | od čela 60, od zad 50, od boku 50 | čtyři čísla jako Cabinet Vision |
+| Poloha os nožek | od líce korpusu 70, od zad 50, od boku 50 | čtyři čísla jako Cabinet Vision |
 | Odsazení lišty za lícem čel | 50 | 0–150; stejné číslo jako společný sokl |
 | Tloušťka lišty | 16 | role „sokl“ (materiál, hrana) |
 | Klipy | 2 na lištu, nad 1000 mm 3 | jen do výpisu, kreslí se jen v podrobné kresbě |
@@ -151,7 +151,7 @@ pevné čáry v generátoru.
 ## 4. Akceptační list (co má vyjít)
 
 1. Skříň 600 × 720 × 560, sokl na nožkách 100 → boky začínají ve 100, 4 nožky Ø 40 (osy 50 od boků,
-   60 od čela, 50 od zad), lišta 600 × 100 × 16 s lícem 50 mm za lícem dvířek; výpis: 4 nožky 90–120, 2 klipy.
+   70 od líce korpusu, 50 od zad), lišta 600 × 100 × 16 s lícem 50 mm za lícem dvířek; výpis: 4 nožky 90–120, 2 klipy.
 2. Skříň 900 → 5 nožek (pátá vpředu uprostřed); 1200 → 6; ruční `count: 4` u 1200 platí.
 3. Zadní nožky vypnuté → 2 nožky (u šířky 900 → 3), výpis se změní.
 4. Řez skříní na podrobnou kresbu: nožka v řezu, klip, kóta rozsahu „90–120“; v hrubé kresbě jen lišta
@@ -184,9 +184,9 @@ pevné čáry v generátoru.
 
 Při stavbě etapy 1 (2026-12-22):
 
-7. „Od čela 60“ se měří od **líce korpusu** (osa je 78 mm od líce 18mm dvířek). Schválená čísla se o 8 mm
-   kříží: lišta končí 50 + 16 = 66 mm za čely, líc nožky Ø 40 začíná 58 mm – nožka zepředu o 8 mm zasahuje do
-   lišty. Bez naložených dvířek (a při větším zapuštění) se výchozí osa sama posune na lištu + 20 mm. Čísla zůstala podle schválení; odsazení 70 by to vyřešilo (k rozhodnutí uživatele).
+7. Osa přední nožky je **70 mm od líce korpusu** (88 mm od líce 18mm dvířek) – **schváleno uživatelem 2026-12-22**
+   s náhledem místo původních 60. Lišta končí 50 + 16 = 66 mm za čely, líc nožky Ø 40 začíná 68 mm, nožka tedy
+   do lišty nezasahuje. Bez naložených dvířek (a při větším zapuštění) se výchozí osa sama posune na lištu + 20 mm.
 8. Vysoká skříň = od výšky 1400 mm. Ruční počet je počet všech nožek; bez zadní řady zbude jen přední.
    Řada nožek se volí podle výšky, dokud ji uživatel nezadá.
 9. Spotřebič bez soklu = skříňka se soklem 0, ve které je vestavný spotřebič; u něj lišta nemá vratku.
@@ -204,6 +204,13 @@ Při stavbě etapy 1 (2026-12-22):
     sokl se u myčky ani v rohu nepřepočítá.
 15. Editor: tah nožky v čele mění odsazení od boku, v řezu od čela / zad, v půdorysu obojí; krok 5 mm,
     přichycení k výchozí hodnotě. Delete nožku nesmaže (dává ji pravidlo).
+
+Při sloučení s označením po druzích a knihovnou (2026-12-22, SCHEMA_VERSION 142):
+
+16. Stejné označení mají skříně se stejnými nožkami, řadou, klipy a lištou; zapsaná výchozí hodnota ani společná
+    lišta je nerozliší. Jiný druh soklu = jiná skříň; u skříňky bez soklu (závěsná) druh soklu nerozhoduje.
+17. Kopie z knihovny se změnou nožek nebo lišty stane upravenou. Pokos společné lišty v rohu s jinou linkou a
+    vratka u zdi vznikají z okolí, sestavu z knihovny jako upravenou neoznačí.
 
 ## Odpověď uživatele (2026-12-21)
 

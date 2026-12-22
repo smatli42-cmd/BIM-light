@@ -24,7 +24,7 @@ export const LEG_SERIES: readonly LegSeries[] = [
 export const LEG_DEFAULTS = {
   diameter: 40,
   back: true,
-  front: 60,
+  front: 70,
   rear: 50,
   side: 50,
   setback: 50,
@@ -84,7 +84,7 @@ const along = (n: number, x0: number, x1: number): number[] =>
     : Array.from({ length: n }, (_, i) => x0 + ((x1 - x0) * i) / (n - 1));
 
 /**
- * Osa předních nožek od líce korpusu: ruční, jinak 60, a když by nožka stála před lištou (skříň bez naložených
+ * Osa předních nožek od líce korpusu: ruční, jinak 70, a když by nožka stála před lištou (skříň bez naložených
  * čel, větší zapuštění), tak lišta + rezerva. `lip` = o kolik jsou čela před lícem korpusu.
  */
 export function legFront(p: CorpusParams, lip: number): number {

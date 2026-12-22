@@ -21,9 +21,9 @@ function cab(width = 600, angle = 0) {
 describe('tah nožek a lišty', () => {
   it(`${P}: tah nožky mění odsazení souměrně pro všechny a přichytí se k pravidlu; Alt = po 1 mm`, () => {
     const { f, id, c } = cab();
-    expect(legAt(c(), 'plan', { x: 52, y: 80 }, 3)).toBe('leg:1');
-    const d = legDrag(c(), 'leg:2', { x: 520, y: 78 }, false, 5)!;
-    expect(d.legs).toEqual({ side: 80, front: 60 });
+    expect(legAt(c(), 'plan', { x: 52, y: 90 }, 3)).toBe('leg:1');
+    const d = legDrag(c(), 'leg:2', { x: 520, y: 87 }, false, 5)!;
+    expect(d.legs).toEqual({ side: 80, front: 70 });
     f.run('cabinet.setCorpus', { cabinetId: id, legs: d.legs });
     expect([...new Set(cabinetLegs(c())!.points.map((q) => q.x))]).toEqual([80, 520]);
     expect(legDrag(c(), 'leg:1', { x: 47 }, false, 5)!.legs.side).toBe(50);
@@ -61,7 +61,7 @@ describe('tah nožek a lišty', () => {
         legDims(f.model, c(), view, id).map((d) => [d.target.kind === 'legs' && d.target.key, d.value]);
       expect(of('plan', 'leg:1')).toEqual([
         ['side', 50],
-        ['front', 60],
+        ['front', 70],
       ]);
       expect(of('front', 'leg:2')).toEqual([['side', 50]]);
       expect(of('section', 'leg:3')).toEqual([['rear', 50]]);
