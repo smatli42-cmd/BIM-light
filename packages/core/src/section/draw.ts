@@ -33,7 +33,7 @@ import { drawSectionCoveringJoints } from './covering-joints.ts';
 import { drawSectionAnnotations, furnitureTagsLast } from './annotations.ts';
 import { occluder, visibleParts, type Occluder } from './occlude.ts';
 import { hideMarksBehind, markOccluders, nearestDepths } from './mark-occlusion.ts';
-import { ringsOf, simplePieces } from './pieces.ts';
+import { coverRings, ringsOf, simplePieces } from './pieces.ts';
 import type { Section } from './types.ts';
 import { sectionElements } from './visible.ts';
 import { joinSectionCuts } from './joins.ts';
@@ -126,7 +126,7 @@ function drawProjectionFills(items: readonly ProjItem[], cut: readonly CutItem[]
     .flatMap((p) => {
       const color = p.g.effect.surfaceColor;
       if (!color) return [];
-      const nearer = items.filter((q) => q !== p && q.depth < p.depth).flatMap((q) => ringsOf(q.shapes));
+      const nearer = items.filter((q) => q !== p && q.depth < p.depth).flatMap(coverRings);
       return difference(p.shapes, [...cutRings, ...nearer])
         .flatMap(simplePieces)
         .map((polygon): Primitive => ({
@@ -156,7 +156,7 @@ function drawProjection(
     ...cut.flatMap((c) => c.pieces.map((p) => occluder(`řez:${c.elementId}`, -1, ringsOf(p.shapes)))),
     // Pokos napojeného stropu (slab-roof/section.ts): společná hrana řezu stropu a střechy.
     ...seams.map((r) => occluder('řez:spára', -1, [r])),
-    ...items.map((p) => occluder(p.elementId, p.depth, ringsOf(p.shapes), p.front, p.at, p.solid)),
+    ...items.map((p) => occluder(p.elementId, p.depth, coverRings(p), p.front, p.at, p.solid)),
   ];
   const out: Primitive[] = [];
   for (const p of items) {

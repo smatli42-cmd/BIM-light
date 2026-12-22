@@ -34,6 +34,8 @@ export interface FillElevation {
   /** Hloubka líce rámu od roviny řezu (mm). */
   readonly depth: number;
   readonly shapes: readonly PlanePolygon[];
+  /** Celý obrys okna i se sklem (zakrývání v pohledu na fasádu). */
+  readonly cover: readonly PlanePolygon[];
   /** Značky otevírání a kování v (u, z) výkresu (window/view-marks.ts). */
   readonly marks: readonly ViewMark[];
 }
@@ -111,5 +113,6 @@ export function fillElevation(
   const outside = near.v === p.frameDepth;
   const sills = opt.sills ? sillRings(p, f, outside) : [];
   const marks = viewMarks(p, { ...opt, outside }).map((k) => ({ ...k, points: k.points.map(map) }));
-  return { depth: near.d, shapes: polys([...rings.map((r) => r.map(map)), ...sills]), marks };
+  const cover = polys([frameOuter(v).map(map)]);
+  return { depth: near.d, shapes: polys([...rings.map((r) => r.map(map)), ...sills]), cover, marks };
 }

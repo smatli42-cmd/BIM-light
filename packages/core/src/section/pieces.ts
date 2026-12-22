@@ -21,3 +21,9 @@ export function simplePieces(p: PlanePolygon): (readonly Vec2[])[] {
 /** Všechny smyčky plochy (obrys i díry) – pro čáry a zakrývání. */
 export const ringsOf = (shapes: readonly PlanePolygon[]): (readonly Vec2[])[] =>
   shapes.flatMap((s) => [s.outer, ...s.holes]);
+
+/** Smyčky plochy, kterou prvek zakrývá, co je za ním (`cover`, jinak kreslená plocha). */
+export const coverRings = (p: {
+  readonly shapes: readonly PlanePolygon[];
+  readonly cover?: readonly PlanePolygon[];
+}) => ringsOf(p.cover ?? p.shapes);

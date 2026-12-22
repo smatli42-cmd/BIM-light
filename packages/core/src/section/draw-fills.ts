@@ -10,7 +10,6 @@ import { openingFacts } from '../opening/draw.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import { fillPrefix, type FillPrefix } from '../window/fill-items.ts';
 import { fillElevation, fillViewOptions } from '../window/section-proj.ts';
-import type { ViewMark } from '../window/view-marks.ts';
 import type { SectionFrame } from './frame.ts';
 import { visibleParts, type Occluder } from './occlude.ts';
 import type { Projected } from './projection.ts';
@@ -21,8 +20,6 @@ export interface ProjItem extends Projected {
   readonly edge?: 'wall.view' | 'slab.view' | 'roof.view' | 'beam.view';
   /** Grafika prvku: efekt (pera, barvy) a položky kresby (zakrytá hrana, otevírání na odvrácené straně). */
   readonly g: ElementGraphics;
-  /** Značky okna (otevírání, kování) – čáry se zakrytím jako hrany. */
-  readonly marks?: readonly ViewMark[];
   /** Položky kresby okna nebo dveří (window.* / door.*); chybí = okno. */
   readonly prefix?: FillPrefix;
 }
@@ -42,7 +39,10 @@ export function fillItems(
       const g = resolveGraphics(m.display, s, openingFacts(m, o));
       const prefix = fillPrefix(m.windowTypes[o.fill.typeId]?.kind ?? 'window');
       const e = g.effect.visible ? fillElevation(m, o, f, fillViewOptions(g, prefix)) : null;
-      return e ? [{ elementId: o.id, depth: e.depth, shapes: e.shapes, marks: e.marks, g, prefix }] : [];
+      if (!e) return [];
+      // Pohled na fasádu: sklo je neprůhledné, interiér se nekreslí (Archicad výchozí, česká praxe).
+      const cover = s.kind === 'elevation' ? { cover: e.cover } : {};
+      return [{ elementId: o.id, depth: e.depth, shapes: e.shapes, marks: e.marks, g, prefix, ...cover }];
     }),
   );
 }

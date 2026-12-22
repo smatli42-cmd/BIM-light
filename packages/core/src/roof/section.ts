@@ -16,6 +16,7 @@ import { roofLayerOffsets, roofLayers } from './queries.ts';
 import { roofSolidsCut, solidTriangles, type RoofSolid } from './solids.ts';
 import { roofSoffits } from '../roof-overhang/soffit.ts';
 import { roofEdgeSolids } from '../roof-edge/profiles.ts';
+import { eaveEdges } from './eave-view.ts';
 import { solidsSilhouette } from './projection.ts';
 import type { Roof } from './types.ts';
 
@@ -173,7 +174,8 @@ export function roofProjection(
       const shapes = sil ? cropToRange(sil.shapes, range) : [];
       if (!sil || !shapes.length) return [];
       const at = planeDepth(f, part, (q) => planeZ(geo, p.edge, q) + top * sec);
-      return [{ elementId: roof.id, depth: sil.depth, shapes, plane: p.edge, ...(at ? { at } : {}) }];
+      const marks = eaveEdges(model, roof, p.edge, f, part, range);
+      return [{ elementId: roof.id, depth: sil.depth, shapes, plane: p.edge, marks, ...(at ? { at } : {}) }];
     });
   });
 }

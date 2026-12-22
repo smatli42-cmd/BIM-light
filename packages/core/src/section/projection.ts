@@ -15,6 +15,7 @@ import type { Wall } from '../wall/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { wallLayerPrisms } from '../wall-roof/attach.ts';
 import { prismSilhouette } from '../wall-roof/section.ts';
+import type { ViewMark } from '../window/view-marks.ts';
 import { fillOpeningShape } from '../window/section-proj.ts';
 import { cutsOpening } from '../window/section-cut.ts';
 import { cropToRange, slabPlan } from './cut.ts';
@@ -34,6 +35,13 @@ export interface Projected {
   readonly front?: FrontDepth;
   /** Hloubka v bodě výkresu (šikmá rovina střechy, trám – surface-depth.ts); přednost před `front`. */
   readonly at?: PointDepth;
+  /**
+   * Plocha, kterou prvek zakrývá vše za sebou, když není stejná jako kreslená: okno v pohledu na fasádu je
+   * neprůhledné i ve skle (fronta-nalezu-2 DP-15).
+   */
+  readonly cover?: readonly PlanePolygon[];
+  /** Značky okna (otevírání, kování) a hrana okapu střechy – čáry se zakrytím jako hrany. */
+  readonly marks?: readonly ViewMark[];
   /** Těleso ze sítě (item/section.ts) – zakrývání hran na obrysu, section/occlude.ts. */
   readonly solid?: boolean;
   /** Rovina střechy (index okapové hrany) – povrchová šrafa krytiny (navrh-povrchove-srafy 6). */

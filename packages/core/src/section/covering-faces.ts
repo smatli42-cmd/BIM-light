@@ -9,7 +9,7 @@ import type { Room } from '../room/types.ts';
 import type { ProjItem } from './draw-fills.ts';
 import { toFrame, type SectionFrame } from './frame.ts';
 import type { CutItem } from './items.ts';
-import { ringsOf } from './pieces.ts';
+import { coverRings, ringsOf } from './pieces.ts';
 import { visibleShapes } from './surface-patterns.ts';
 import type { ViewFace } from './surface-faces.ts';
 
@@ -86,7 +86,7 @@ export function sectionWallFaces(
     return (walls.get(wallId) ?? []).flatMap((p) => {
       const onWall = intersectPolys(polys, p.shapes);
       if (onWall.length === 0) return [];
-      const nearer = items.filter((q) => q !== p && q.depth < p.depth).flatMap((q) => ringsOf(q.shapes));
+      const nearer = items.filter((q) => q !== p && q.depth < p.depth).flatMap(coverRings);
       const cuts = [...cutRings, ...nearer].filter(hits).map(snap);
       return difference(
         onWall.map((q) => ({ outer: snap(q.outer), holes: q.holes.map(snap) })),
