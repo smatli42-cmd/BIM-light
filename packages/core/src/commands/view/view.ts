@@ -4,13 +4,15 @@ import type { Id } from '../../ids/index.ts';
 import { DEFAULT_CUT_HEIGHT } from '../../wall/layers.ts';
 import type { Model } from '../../model/types.ts';
 import { putView } from '../../model/update.ts';
-import { LAYER_PATCH_DESCRIPTION, patchLayerState, type LayerStatePatch } from '../../style/layer-mode.ts';
+import { patchLayerState } from '../../style/layer-mode.ts';
 import { LAYER_MODES, type Detail, type LayerMode } from '../../style/types.ts';
 import { layerState } from '../../view/effective.ts';
+import type { LayerStatesPatch } from '../../view/layer-panel.ts';
 import type { View } from '../../view/types.ts';
 import { editableViewOf, storeyOf, styleOf, viewOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { LAYER_STATES_SCHEMA, withLayerStates } from './layer-states.ts';
 
 const SCALE = S.number('jmenovatel měřítka (50 = 1:50)', { exclusiveMinimum: 0 });
 const change = (model: Model, id: Id, fn: (v: View) => View) => ({
@@ -88,13 +90,6 @@ export const viewSetScale = defineCommand<{ viewId: Id; scale: number }>({
   params: S.object({ viewId: S.id, scale: SCALE }, ['viewId', 'scale']),
   run: (model, p) => change(model, p.viewId, (v) => ({ ...v, scale: p.scale })),
 });
-
-/** Změna stavu vrstvy s kontrolou `mode` (objekt `states` se tvarem nekontroluje). */
-export function checkedLayerPatch(st: LayerStatePatch): LayerStatePatch {
-  if (st.mode !== undefined && !LAYER_MODES.includes(st.mode))
-    fail('invalid-params', `Neznámý stav vrstvy ${String(st.mode)} (normal / halftone / hidden)`);
-  return st;
-}
 
 export const LAYER_MODE_SCHEMA = S.enumOf(LAYER_MODES, 'stav vrstvy: normal / halftone (šedá) / hidden');
 
@@ -191,30 +186,22 @@ export const viewSetOverrideCombination = defineCommand<{ viewId: Id; combinatio
 
 export const viewSetLayerStates = defineCommand<{
   viewId: Id;
-  states: Record<Id, LayerStatePatch>;
+  states: LayerStatesPatch;
 }>({
   name: 'view.setLayerStates',
   label: 'Vrstvy v pohledu',
   description:
     'Nastaví viditelnost nebo zámek více vrstev pohledu najednou (jeden krok Zpět), např. skrýt ostatní ' +
-    'vrstvy nebo přepnout zobrazené / skryté.',
+    'vrstvy nebo přepnout zobrazené / skryté. Vrátit jednu vrstvu podle stylu: { "<id>": null }.',
   group: 'Zobrazení',
   params: S.object(
     {
       viewId: S.id,
-      states: { type: 'object', description: LAYER_PATCH_DESCRIPTION },
+      states: LAYER_STATES_SCHEMA,
     },
     ['viewId', 'states'],
   ),
   run(model, p) {
-    return changeLocal(model, p.viewId, (v) => {
-      const next = { ...v.local.layerStates };
-      for (const [id, st] of Object.entries(p.states)) {
-        if (!model.display.layers[id]) fail('not-found', `Vrstva ${id} neexistuje`);
-        const cur = layerState(model.display, v, id);
-        next[id] = patchLayerState(cur, checkedLayerPatch(st));
-      }
-      return { ...v, local: { ...v.local, layerStates: next } };
-    });
+    return changeLocal(model, p.viewId, (v) => withLayerStates(model.display, v, p.states));
   },
 });

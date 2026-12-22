@@ -3,15 +3,14 @@
 // půdorys, panel Vrstvy proto řídí ten, který je v okně otevřený. Stejný tvar jako view.setLayerState(s).
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
-import { LAYER_PATCH_DESCRIPTION, patchLayerState, type LayerStatePatch } from '../../style/layer-mode.ts';
 import { LAYER_MODES, type LayerMode } from '../../style/types.ts';
-import { layerState } from '../../view/effective.ts';
+import type { LayerStatesPatch } from '../../view/layer-panel.ts';
 import type { GraphicView } from '../../view/types.ts';
 import { roomElevationOf } from '../room-elevation/room-elevation.ts';
 import { S } from '../schema.ts';
 import { sectionOf } from '../section/section.ts';
-import { defineCommand, fail } from '../types.ts';
-import { checkedLayerPatch } from './view.ts';
+import { defineCommand } from '../types.ts';
+import { LAYER_STATES_SCHEMA, withLayerStates } from './layer-states.ts';
 
 interface Host<V extends GraphicView> {
   /** Předpona příkazu a název parametru s id. */
@@ -26,16 +25,7 @@ interface Host<V extends GraphicView> {
 type Ids = { sectionId?: Id; roomElevationId?: Id };
 type StateParams = Ids & { layerId: Id; visible?: boolean; locked?: boolean; mode?: LayerMode };
 
-function withStates<V extends GraphicView>(model: Model, v: V, patch: Record<Id, LayerStatePatch>): V {
-  const next = { ...v.local.layerStates };
-  for (const [id, st] of Object.entries(patch)) {
-    if (!model.display.layers[id]) fail('not-found', `Vrstva ${id} neexistuje`);
-    next[id] = patchLayerState(layerState(model.display, v, id), checkedLayerPatch(st));
-  }
-  return { ...v, local: { ...v.local, layerStates: next } };
-}
-
-type Change = (model: Model, p: Ids, patch: Record<Id, LayerStatePatch>) => { model: Model };
+type Change = (model: Model, p: Ids, patch: LayerStatesPatch) => { model: Model };
 
 function setOneCommand<V extends GraphicView>(h: Host<V>, change: Change) {
   return defineCommand<StateParams>({
@@ -65,18 +55,15 @@ function setOneCommand<V extends GraphicView>(h: Host<V>, change: Change) {
 function layerCommands<V extends GraphicView>(h: Host<V>) {
   const idOf = (p: Ids) => p[h.idParam] as Id;
   const change: Change = (model, p, patch) => ({
-    model: h.put(model, withStates(model, h.get(model, idOf(p)), patch)),
+    model: h.put(model, withLayerStates(model.display, h.get(model, idOf(p)), patch)),
   });
   const setOne = setOneCommand(h, change);
-  const setMany = defineCommand<Ids & { states: Record<Id, LayerStatePatch> }>({
+  const setMany = defineCommand<Ids & { states: LayerStatesPatch }>({
     name: `${h.prefix}.setLayerStates`,
     label: `Vrstvy v ${h.what}`,
-    description: `Nastaví stav více vrstev v ${h.what} najednou (jeden krok Zpět).`,
+    description: `Nastaví stav více vrstev v ${h.what} najednou (jeden krok Zpět); null = vrstva zpět podle stylu.`,
     group: h.group,
-    params: S.object(
-      { [h.idParam]: S.id, states: { type: 'object', description: LAYER_PATCH_DESCRIPTION } },
-      [h.idParam, 'states'],
-    ),
+    params: S.object({ [h.idParam]: S.id, states: LAYER_STATES_SCHEMA }, [h.idParam, 'states']),
     run: (model, p) => change(model, p, p.states),
   });
   const reset = defineCommand<Ids>({

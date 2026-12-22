@@ -14,7 +14,7 @@ import { styleOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { checkPhaseFilter } from './phase.ts';
-import { checkedLayerPatch } from './view.ts';
+import { checkedLayerPatch } from './layer-states.ts';
 
 interface StyleOptions {
   styleId: Id;
@@ -122,6 +122,7 @@ export const layerCombinationSetStates = defineCommand<{
     const states = { ...combo.states };
     for (const [id, st] of Object.entries(p.states)) {
       if (!d.layers[id]) fail('not-found', `Vrstva ${id} neexistuje`);
+      if (!st) fail('invalid-params', 'Kombinace vrstev místní úpravy nemá – místo null zadej stav vrstvy');
       const cur = states[id] ?? { visible: true, locked: false };
       states[id] = patchLayerState(cur, checkedLayerPatch(st));
     }

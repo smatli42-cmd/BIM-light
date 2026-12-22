@@ -13,6 +13,17 @@ const wallUse = (c: RoomCoverings, id: Id) =>
   Object.values(c.wallOverrides ?? {}).some((zs) => zonesUse(zs, id)) ||
   regionsUse(c, id);
 
+/** Kolik úprav má místnost přiřazených (zóny a přepisy stěn, díly dělení, podlaha, strop). */
+export function roomFinishCount(c: RoomCoverings | undefined): number {
+  if (!c) return 0;
+  const zones = [
+    ...(c.wallZones ?? []),
+    ...Object.values(c.wallOverrides ?? {}).flat(),
+    ...Object.values(c.divisions ?? {}).flatMap((d) => d.parts ?? []),
+  ];
+  return zones.filter((z) => z.typeId).length + (c.floor ? 1 : 0) + (c.ceiling ? 1 : 0);
+}
+
 /** Používá místnost typ úpravy? */
 export function roomUsesCoveringType(c: RoomCoverings | undefined, id: Id): boolean {
   if (!c) return false;

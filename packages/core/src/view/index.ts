@@ -11,3 +11,4 @@ export * from './diff.ts';
 export * from './overrides.ts';
 export * from './on-sheets.ts';
 export * from './layer-counts.ts';
+export * from './layer-panel.ts';

@@ -1,11 +1,13 @@
 // Příkazy grafiky 3D pohledu – stejné jako u půdorysu (základ 26): styl, filtr rekonstrukce, vrstva.
 import type { Id } from '../../ids/index.ts';
-import { LAYER_PATCH_DESCRIPTION, patchLayerState, type LayerStatePatch } from '../../style/layer-mode.ts';
+import { patchLayerState } from '../../style/layer-mode.ts';
 import type { LayerMode } from '../../style/types.ts';
 import { layerState } from '../../view/effective.ts';
+import type { LayerStatesPatch } from '../../view/layer-panel.ts';
 import { styleOf } from '../lookup.ts';
 import { checkPhaseFilter } from '../view/phase.ts';
-import { checkedLayerPatch, LAYER_MODE_SCHEMA } from '../view/view.ts';
+import { checkedLayerPatch, LAYER_STATES_SCHEMA, withLayerStates } from '../view/layer-states.ts';
+import { LAYER_MODE_SCHEMA } from '../view/view.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { putView3d, view3dOf } from './view-3d.ts';
@@ -70,25 +72,17 @@ export const view3dSetLayerState = defineCommand<{
 
 export const view3dSetLayerStates = defineCommand<{
   viewId: Id;
-  states: Record<Id, LayerStatePatch>;
+  states: LayerStatesPatch;
 }>({
   name: 'view3d.setLayerStates',
   label: 'Vrstvy ve 3D',
   description:
     'Nastaví viditelnost, zámek nebo stav (mode) více vrstev 3D pohledu najednou (jeden krok Zpět), např. ' +
-    'rodič ve stromu vrstev i všechny jeho podkategorie.',
+    'rodič ve stromu vrstev i všechny jeho podkategorie. Vrátit jednu vrstvu podle stylu: { "<id>": null }.',
   group: 'Zobrazení',
-  params: S.object(
-    { viewId: S.id, states: { type: 'object', description: `id vrstvy → ${LAYER_PATCH_DESCRIPTION}` } },
-    ['viewId', 'states'],
-  ),
+  params: S.object({ viewId: S.id, states: LAYER_STATES_SCHEMA }, ['viewId', 'states']),
   run(model, p) {
     const v = view3dOf(model, p.viewId);
-    const next = { ...v.local.layerStates };
-    for (const [id, st] of Object.entries(p.states)) {
-      if (!model.display.layers[id]) fail('not-found', `Vrstva ${id} neexistuje`);
-      next[id] = patchLayerState(layerState(model.display, v, id), checkedLayerPatch(st));
-    }
-    return { model: putView3d(model, { ...v, local: { ...v.local, layerStates: next } }) };
+    return { model: putView3d(model, withLayerStates(model.display, v, p.states)) };
   },
 });

@@ -34,7 +34,7 @@ export const layersTree = defineQuery<{ viewId?: Id }, unknown>({
     'anotací (kind annotation). U každé: id, key, name, parentId, depth. S viewId navíc vlastní stav ' +
     '(visible, locked, halftone; mode = normal / halftone = šedá / hidden) a jeho zdroj (source: view = místní úprava pohledu, style = kombinace stylu, ' +
     'default = vidět; style = kombinace vrstev pohledu, viz layerCombination.list), účinnou viditelnost a stav po cestě stromu (effectiveVisible, effectiveMode – šedý rodič zešedne děti) a počet prvků (count). Skrýt ' +
-    'uzel v pohledu: view.setLayerStates (mode: hidden / halftone / normal); skrytý rodič skryje i děti. Proč je ' +
+    'uzel v pohledu: view.setLayerStates (mode: hidden / halftone / normal; null = vrstva zpět podle stylu); skrytý rodič skryje i děti. Úpravy povrchů počítají úpravy přiřazené místnostem. Proč je ' +
     'prvek šedý: element.graphics › why (zdroj „vrstva … – šedá“). Kořen Šrafy (key hatches) › Šrafy řezu ' +
     '(hatches.cut) a Povrchové šrafy (hatches.surface) nemá prvky: jeho stav platí pro šrafy všech viditelných ' +
     'prvků (skrytá šrafa řezu nechá výplň řezu). Vypnout šrafy ve stylu nebo pohledu: display.setItems ' +
