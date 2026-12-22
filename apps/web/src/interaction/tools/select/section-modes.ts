@@ -4,6 +4,7 @@
 import {
   annotationState,
   roundTo,
+  sectionMarkLines,
   sectionOnStorey,
   sectionSubject,
   sub,
@@ -30,11 +31,13 @@ function shownSections(s: Session): Section[] {
   );
 }
 
-/** Řez, jehož čára je pod kurzorem. */
+/** Řez, jehož značka je pod kurzorem (v úzké toleranci – vedle čáry se vybere prvek pod ní). */
 export function sectionUnder(s: Session, p: PointerInfo): Id | null {
+  const near = (a: Vec2, b: Vec2) =>
+    segDist(p.screen, s.viewport.toScreen(a), s.viewport.toScreen(b)) <= PICK_PX;
   for (const x of shownSections(s)) {
-    const pts = x.points.map((q) => s.viewport.toScreen(q));
-    if (pts.slice(1).some((b, i) => segDist(p.screen, pts[i] as Vec2, b) <= PICK_PX)) return x.id;
+    if (!x.points.slice(1).some((b, i) => near(x.points[i] as Vec2, b))) continue;
+    if (sectionMarkLines(s.model, s.view, x).some(([a, b]) => near(a, b))) return x.id;
   }
   return null;
 }

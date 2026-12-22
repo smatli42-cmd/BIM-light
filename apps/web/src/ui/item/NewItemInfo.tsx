@@ -91,6 +91,7 @@ export function NewItemInfo({ s }: { s: Session }) {
           value={d.template}
           on={(v) => set({ typeId: null, seating: null, template: v })}
         />
+        <NewSeating s={s} d={d} on={(seating) => set({ seating })} />
         {types.length > 0 && (
           <label>
             Typ
@@ -106,7 +107,6 @@ export function NewItemInfo({ s }: { s: Session }) {
             </select>
           </label>
         )}
-        <NewSeating s={s} d={d} on={(seating) => set({ seating })} />
         <Num
           label="Natočení čela (°)"
           testid="item-new-rotation"

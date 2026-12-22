@@ -3,15 +3,13 @@
 // otvor v desce, deska, plocha střechy.
 import {
   beamsAt,
-  cabinetsAt,
-  itemsAt,
+  furnitureUnder,
   roofsAt,
   roomStampsAt,
   slabOpeningsAt,
   slabsAt,
   railingsAt,
   stairsAt,
-  worktopsAt,
   type Id,
 } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
@@ -35,10 +33,8 @@ export function allUnder(s: Session, p: PointerInfo): Id[] {
     ...wallsUnder(s, p),
     ...(slabs ? railingsAt(m, v, p.world, px(3)) : []),
     ...(slabs ? stairsAt(m, v, p.world) : []),
-    ...cabinetsAt(m, v, p.world),
-    // Pracovní deska (E4e) leží na skříňkách – Tab ji vybere i uvnitř.
-    ...worktopsAt(m, v, p.world, px(3), true),
-    ...itemsAt(m, v, p.world),
+    // Co leží nahoře, má přednost; pracovní desku (E4e) pod kurzorem vybere Tab i uvnitř.
+    ...furnitureUnder(m, v, p.world, px(3), true).map((h) => h.id),
     ...(rooms ? roomStampsAt(m, v, p.world, px(3)) : []),
     ...(slabs ? slabOpeningsAt(m, v, p.world, px(2)) : []),
     ...(slabs ? slabsAt(m, v, p.world, px(2)) : []),

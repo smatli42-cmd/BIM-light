@@ -42,22 +42,34 @@ function arrow(at: Vec2, look: Vec2, h: number, g: ResolvedEffect, stroke: Strok
 }
 
 /** Tlusté úsečky na koncích a u každého zalomení (do obou směrů), česky „zalomení vyznačit tlustě“. */
-function endTicks(
-  pts: readonly Vec2[],
-  len: number,
-  stroke: Stroke,
-  source: { elementId: string; role: string },
-): Primitive[] {
-  const out: Primitive[] = [];
+function tickLines(pts: readonly Vec2[], len: number): (readonly [Vec2, Vec2])[] {
+  const out: [Vec2, Vec2][] = [];
   for (let i = 0; i < pts.length; i++) {
     const p = pts[i] as Vec2;
     for (const q of [pts[i - 1], pts[i + 1]]) {
       if (!q) continue;
       const l = Math.min(len * (i === 0 || i === pts.length - 1 ? 1 : 0.5), dist(p, q) / 3);
-      out.push({ kind: 'line', points: [p, add(p, mul(norm(sub(q, p)), l))], closed: false, stroke, source });
+      out.push([p, add(p, mul(norm(sub(q, p)), l))]);
     }
   }
   return out;
+}
+
+const markGraphics = (model: Model, view: View, s: Section) =>
+  resolveGraphics(
+    model.display,
+    view,
+    annotationFacts(s.id, 'symbol', sectionSubject(s), s.annotationLayerId),
+  );
+
+/**
+ * Úsečky značky, za které se řez v půdorysu chytá: celá čára, nebo jen konce a zalomení, když je čára mezi nimi
+ * vypnutá (položka section.markLine) – neviditelná čára nebere klik prvkům pod sebou.
+ */
+export function sectionMarkLines(model: Model, view: View, s: Section): (readonly [Vec2, Vec2])[] {
+  if (!markGraphics(model, view, s).item('section.markLine'))
+    return tickLines(s.points, MARK_SIZES.end * model.display.paperSizes.labelText * view.scale);
+  return s.points.slice(1).map((b, i) => [s.points[i] as Vec2, b] as const);
 }
 
 /** Značka jednoho řezu v měřítku pohledu. */
@@ -79,7 +91,8 @@ export function drawSectionMark(
   const out: Primitive[] = trace
     ? [{ kind: 'line', points: pts, closed: false, stroke: trace.stroke, source: src }]
     : [];
-  out.push(...endTicks(pts, MARK_SIZES.end * h, thick, src));
+  for (const points of tickLines(pts, MARK_SIZES.end * h))
+    out.push({ kind: 'line', points, closed: false, stroke: thick, source: src });
   const n = pts.length;
   const ends: [Vec2, Vec2][] = [
     [pts[0] as Vec2, norm(sub(pts[0] as Vec2, pts[1] as Vec2))],
@@ -120,11 +133,7 @@ export function drawSectionMarks(model: Model, view: View, log?: SkipLog): Primi
     each(log, 'section', (s) => {
       if (s.kind !== 'section' || !sectionOnStorey(model, s, view.storeyId)) return [];
       if (!annotationState(model.display, view, sectionSubject(s), s.annotationLayerId).visible) return [];
-      const g = resolveGraphics(
-        model.display,
-        view,
-        annotationFacts(s.id, 'symbol', sectionSubject(s), s.annotationLayerId),
-      );
+      const g = markGraphics(model, view, s);
       return drawSectionMark(s, g, view.scale, model.display.paperSizes.labelText, taken);
     }),
   );

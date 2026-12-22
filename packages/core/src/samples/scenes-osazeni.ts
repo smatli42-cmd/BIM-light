@@ -52,8 +52,8 @@ export const SEATING_SCENE: Sample = {
   description:
     'Totéž umyvadlo třikrát vedle sebe: na desku (v desce jen odpad), zapuštěné (20 mm nad deskou, otvor podle ' +
     'mísy) a pod desku (okraj pod deskou, otvor podle vnitřku mísy); vpravo dřez pod desku a varná deska do roviny. ' +
-    'V Obsahu je řez každým předmětem a podélný řez umyvadly. Zkus: najeď na umyvadlo, dvakrát Tab (skříňka → deska → umyvadlo) a klikni; v info boxu u typu přepni ' +
-    'Osazení do desky nebo změň Nad deskou (0 = do roviny); v nástroji Předmět vyber Umyvadlová mísa a osazení zvol ' +
+    'V Obsahu je řez každým předmětem a podélný řez umyvadly. Zkus: klikni na umyvadlo – nahoře v info boxu je Osazení do desky: přepni dlaždici, změň Nad ' +
+    'deskou (0 = do roviny); klikni na skříňku vedle umyvadla a na řádek V desce; v nástroji Předmět vyber Umyvadlová mísa a osazení zvol ' +
     'před vložením – obrázek nad volbou ukáže předmět i s kusem desky; v Knihovně › Nábytek › Vlastní šablony je táž ' +
     'mísa třikrát s jiným osazením (⋯ › Upravit šablonu: volba Deska v záhlaví přepne osazení nebo desku vypne); ' +
     'dej skříňce pod umyvadlem zásuvky – info box upozorní, do čeho mísa naráží.',
@@ -85,6 +85,8 @@ export const SEATING_SCENE: Sample = {
     });
     c.run('section.create', { ...cut, start: vec(HOB_X, -500), end: vec(HOB_X, 3400), name: 'Varná deska' });
     c.run('view.setDetail', { viewId: c.viewId, detail: 'fine' });
+    // Řezy vedou středem předmětů: v půdorysu z nich zůstanou jen konce, čára by brala kliknutí na umyvadlo.
+    c.run('display.setItems', { viewId: c.viewId, items: { 'section.markLine': { visible: false } } });
     const project = Object.values(c.model.display.styles).find((x) => x.name === 'Projekt');
     if (project)
       for (const s of Object.values(c.model.sections))

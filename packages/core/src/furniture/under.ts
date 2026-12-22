@@ -1,0 +1,73 @@
+// Nábytek a předměty pod bodem v půdorysu v pořadí kliku (pravidla-interakce: Výběr; STAV-predmet, Rozhodl Code –
+// osazení 16): kus, který leží nahoře na jiném (umyvadlo v desce, tiskárna na stole, nástavec na komodě), má přednost
+// před tím, na čem leží. Zbytek jako dosud: hrana a přesah pracovní desky, skříně, vnitřek desky, předměty na zemi.
+import { cabinetBox, cabinetFrame } from '../cabinet/frame.ts';
+import { cabinetsAt } from '../cabinet/pick.ts';
+import type { Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
+import { itemFrame, itemShape } from '../item/frame.ts';
+import { faceOf } from '../item/mount-types.ts';
+import { itemsAt } from '../item/pick.ts';
+import type { Model } from '../model/types.ts';
+import type { View } from '../view/types.ts';
+import { worktopGeometry } from '../worktop/geometry.ts';
+import { worktopsAt } from '../worktop/pick.ts';
+
+export interface FurnitureHit {
+  readonly kind: 'item' | 'cabinet' | 'worktop';
+  readonly id: Id;
+}
+
+/** Spodek kusu dosedá na vršek jiného, liší-li se výšky nejvýš o tolik (mm). */
+const REST = 10;
+
+/** Výška spodku a vršku kusu nad ±0. */
+function levels(m: Model, h: FurnitureHit): { z0: number; z1: number } | null {
+  const it = h.kind === 'item' ? m.items[h.id] : undefined;
+  const c = h.kind === 'cabinet' ? m.cabinets[h.id] : undefined;
+  const w = h.kind === 'worktop' ? m.worktops[h.id] : undefined;
+  if (it) {
+    const s = itemShape(m, it);
+    const { z0 } = itemFrame(m, it, s?.width ?? 0);
+    return { z0, z1: z0 + (s?.height ?? 0) };
+  }
+  if (c) {
+    const [z, k] = [cabinetFrame(m, c).z0, cabinetBox(c)];
+    return { z0: z + k.z, z1: z + k.z + k.dz };
+  }
+  return (w && worktopGeometry(m, w)) ?? null;
+}
+
+/**
+ * Leží kus na jiném kusu pod týmž bodem? Předmět uložený na horním líci vždy (i okraj přes hranu desky). Pracovní
+ * deska a krycí deska sestavy ne: leží na skříňkách a klik do nich vybírá skříňku.
+ */
+function onTop(m: Model, h: FurnitureHit, all: readonly FurnitureHit[]): boolean {
+  if (h.kind === 'worktop' || m.cabinets[h.id]?.shared) return false;
+  const it = h.kind === 'item' ? m.items[h.id] : undefined;
+  if (it?.mount) return faceOf(it)?.side === 'top';
+  const own = levels(m, h);
+  if (!own) return false;
+  return all.some((x) => {
+    const z = x.id === h.id ? null : levels(m, x);
+    return !!z && own.z1 > z.z1 && Math.abs(own.z0 - z.z1) <= REST;
+  });
+}
+
+/** Kusy pod bodem, první = co vybere klik; `inside` = i pracovní deska pod vnitřkem (jen pro Tab). */
+export function furnitureUnder(m: Model, view: View, p: Vec2, tol: number, inside = false): FurnitureHit[] {
+  const edge = worktopsAt(m, view, p, tol);
+  const deep = inside ? worktopsAt(m, view, p, tol, true).filter((id) => !edge.includes(id)) : [];
+  const of = (kind: FurnitureHit['kind'], ids: readonly Id[]) => ids.map((id) => ({ kind, id }));
+  const all = [
+    ...of('worktop', edge),
+    ...of('cabinet', cabinetsAt(m, view, p)),
+    ...of('worktop', deep),
+    ...of('item', itemsAt(m, view, p)),
+  ];
+  // Co kus nese, se hledá i mezi deskami pod vnitřkem, které klik sám nevybírá.
+  const under = inside ? all : [...all, ...of('worktop', worktopsAt(m, view, p, tol, true))];
+  const top = all.filter((h) => onTop(m, h, under));
+  const height = (h: FurnitureHit) => levels(m, h)?.z1 ?? 0;
+  return [...top.sort((a, b) => height(b) - height(a)), ...all.filter((h) => !top.includes(h))];
+}

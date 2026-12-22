@@ -126,9 +126,9 @@ Ukázky: `?ukazka=koupelna`, `?ukazka=zarizovaci-predmety`.
 
 ## Osazení do desky
 
-Umyvadlová mísa, dřez a varná deska mají u typu volbu **Osazení do desky** (info box vybraného kusu, nebo před
-vložením v nástroji Předmět). Otvor v desce si program spočítá z tvaru předmětu. Pod kurzorem je první skříňka:
-na předmět v desce se dostaneš klávesou **Tab** (název prvku je ve stavovém řádku) a pak klikneš.
+Klikni na umyvadlo, dřez nebo varnou desku: nahoře v info boxu je **Osazení do desky** – obrázek předmětu s kusem
+desky, dlaždice s řezem a míra. Tytéž dlaždice má nástroj Předmět hned pod výběrem šablony, takže osazení zvolíš i před
+vložením. Otvor v desce si program spočítá z tvaru předmětu.
 
 - **Na desku:** mísa stojí celá nahoře, v desce je jen otvor odpadu.
 - **Zapuštěné:** míra **Nad deskou** říká, kolik mm okraje zůstane nad deskou (0 = do roviny); zbytek je pod
@@ -136,12 +136,17 @@ na předmět v desce se dostaneš klávesou **Tab** (název prvku je ve stavové
 - **Pod desku:** okraj je pod deskou, otvor odpovídá vnitřku mísy. V půdorysu je vidět jen to, co je otvorem vidět;
   zakrytý okraj kreslí jemná podrobnost čárkovaně.
 
-Obrázek nad volbou ukáže předmět zepředu i s **kusem desky** v řezu a hned se změní podle osazení a míry. Deska je
+Obrázek nad dlaždicemi ukáže předmět zepředu i s **kusem desky** v řezu a hned se změní podle osazení a míry. Deska je
 jen v náhledu, do projektu se nevkládá; stejně ji ukážou dlaždice vlastních šablon v Knihovně.
 
-Osazení patří **typu**, takže se změní u všech jeho kusů. Potřebuješ-li totéž umyvadlo dvakrát jinak, zvol osazení
-před vložením: program založí druhý typ („Umyvadlová mísa – pod desku“). Dřez umí zapuštěné a pod desku, varná deska
+Osazení patří **typu**, takže se změní u všech jeho kusů; kolik jich je, píše věta pod volbou. Chceš-li změnit jedno
+umyvadlo, stiskni vedle ní **Jen tento kus** a pak vyber osazení: kus dostane vlastní typ („Umyvadlová mísa – pod
+desku“), ostatní zůstanou. Dřez umí zapuštěné a pod desku, varná deska
 jen zapuštěné, proto ukáže jen míru Nad deskou.
+
+**Výběr:** klik dovnitř předmětu, který leží na desce nebo je v ní, vybere předmět. Skříň vybereš klikem vedle něj, nebo
+klávesou **Tab**. U vybrané skříně, desky a sestavy je nahoře řádek „V desce: Umyvadlová mísa – zapuštěné“ – klik na něj
+předmět vybere.
 
 Když část pod deskou **narazí do skříňky** (strop, police, zásuvka), upozorní na to info box i Kontrola modelu a poradí,
 co změnit; vložit předmět můžeš i tak. Skříňce pod umyvadlo dej nahoře lišty místo stropu.
@@ -263,7 +268,7 @@ Dotaz `item.templates` vypíše šablony s parametry, rozsahy a výchozími hodn
 `item.symbol` platnou značku typu pro podrobnost. Příkazy `item.place`, `item.update` (oba s `mount`: `{ kind: 'face', host?, side? }` = na ploše,
 `{ kind: 'slot', cabinetId, path? }` = v přihrádce, `{ kind: 'free' }` = volně), `item.rotate90`
 (otočit předměty a skříně o 90°), `item.delete`,
-`itemType.create`, `itemType.update`, `itemType.duplicate`, `itemType.delete`, `itemType.setSymbol`,
+`itemType.create`, `itemType.update` (`seating` = osazení všech kusů typu; jen jeden kus: `item.update` se `seating`), `itemType.duplicate`, `itemType.delete`, `itemType.setSymbol`,
 `itemType.resetSymbol`. Dřez a varná deska bez `mount` leží na ploše pod sebou; `item.list` u nich vrátí
 `cutout` (hostitel a výřez v jeho rovině).
 Vlastní šablony: `itemTemplate.create`, `itemTemplate.update`, `itemTemplate.rename`, `itemTemplate.duplicate`,

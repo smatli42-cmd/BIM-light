@@ -16,6 +16,7 @@ import type { Session } from '../../session/session.ts';
 import { Txt } from '../cabinet/fields.tsx';
 import { LibraryLink } from '../atyp-library/LibraryLink.tsx';
 import { SaveAtypButton } from '../atyp-library/SaveAtypButton.tsx';
+import { HostedItems } from '../item/HostedItems.tsx';
 import { MenuButton } from './MenuButton.tsx';
 import { RowList } from '../group-edit/MemberList.tsx';
 import { AssemblyAddButtons } from './AssemblyParts.tsx';
@@ -43,6 +44,7 @@ function AssemblyTop({ s, a }: { s: Session; a: FurnitureAssembly }) {
       >
         Upravit v editoru
       </button>
+      <HostedItems s={s} hosts={assemblyPickIds(s.model, a)} />
       <RowList key={a.id} s={s} rows={assemblyRows(s.model, a.id)} title="Členové sestavy" />
     </>
   );

@@ -13,6 +13,14 @@ export const SEATING_NAMES: Readonly<Record<SeatingKind, string>> = {
   under: 'Pod desku',
 };
 
+const SUFFIX = / – (na desku|zapuštěné|pod desku)$/;
+
+/** Nese název typu osazení („Umyvadlová mísa – pod desku“)? */
+export const namesSeating = (name: string) => SUFFIX.test(name);
+
+/** Název bez osazení. */
+export const plainName = (name: string) => name.replace(SUFFIX, '');
+
 /** Osazení typu předmětu; chybějící hodnoty = výchozí šablony. */
 export interface Seating {
   readonly kind: SeatingKind;

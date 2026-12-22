@@ -148,7 +148,7 @@ export const itemTypeUpdate = defineCommand<{
     '(upřesnění IFC třídy; null = podle funkce). Funkce bez elektro značky elektro typ zruší. ' +
     'seating = osazení do desky nábytku (umyvadlo, dřez, varná deska): { kind: "top" } na desku, ' +
     '{ kind: "recessed", above } zapuštěné, { kind: "under" } pod desku, null = výchozí šablony; přepočte otvory ' +
-    'a výšku všech kusů typu a v notes upozorní na náraz do dílců skříňky.',
+    'a výšku všech kusů typu (jen jeden kus: item.update › seating) a v notes upozorní na náraz do dílců skříňky.',
   group: GROUP,
   params: S.object(
     {
@@ -189,7 +189,7 @@ export const itemTypeUpdate = defineCommand<{
     };
     const out = putItemType(model, withSeating(model, withFunction(model, next, p), p.seating));
     if (p.seating === undefined) return { model: out };
-    checkSeated(out, t.id);
+    checkSeated(out, (it) => it.typeId === t.id);
     const ids = Object.values(out.items).flatMap((it) => (it.typeId === t.id ? [it.id] : []));
     const notes = seatingNotes(followFaces(model, out), ids);
     return { model: out, ...(notes.length && { notes }) };

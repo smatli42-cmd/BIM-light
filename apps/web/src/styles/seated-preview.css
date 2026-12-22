@@ -20,6 +20,75 @@
   stroke: color-mix(in srgb, var(--ink) 85%, var(--paper));
   stroke-width: 1.2;
 }
+/* Volba osazení: dlaždice s malým řezem a celým názvem na jednom řádku. */
+.seat-tiles {
+  display: flex;
+  gap: 0.5rem;
+}
+.panel .seat-tile {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-1);
+  min-width: 0;
+  padding: 0.3rem 0.3rem 0.4rem;
+  border: 1px solid var(--btn-line);
+  border-radius: var(--r);
+  background: var(--btn);
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.panel .seat-tile:hover {
+  background: var(--hover);
+}
+.panel .seat-tile[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.seat-pic {
+  display: block;
+  width: 100%;
+  border-radius: var(--r-sm);
+  background: var(--paper);
+}
+.seat-scope {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-2);
+}
+.seat-scope p {
+  margin: 0;
+}
+.panel .seat-only {
+  flex: none;
+}
+.panel .seat-only[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+/* Řádek „V desce: …“ u skříně, desky a sestavy; klik vybere předmět. */
+.seat-rows {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--gap-1);
+}
+.panel .seat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-2);
+  width: 100%;
+  min-height: var(--h);
+  border: 1px solid var(--btn-line);
+  text-align: left;
+}
 .tpl-counter {
   display: inline-flex;
   align-items: center;

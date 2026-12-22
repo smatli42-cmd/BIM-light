@@ -8,5 +8,6 @@ export {
   type PreviewCounter,
   type SeatedPicture,
 } from './preview.ts';
+export { itemsHostedBy, type HostedItem } from './on-host.ts';
 export { seatedShape } from './shape.ts';
 export { seatingClashes, type SeatingClash } from './clash.ts';

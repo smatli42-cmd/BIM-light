@@ -10,6 +10,7 @@ import { cabinetDefaults } from '../../session/cabinet-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { WorktopButton } from '../worktop/WorktopButton.tsx';
+import { HostedItems } from '../item/HostedItems.tsx';
 import { AssemblyButtons } from '../assembly/AssemblyInfo.tsx';
 import { SharedPartInfo } from '../assembly/SharedPartInfo.tsx';
 import { Num, Seg } from '../stair/StairFields.tsx';
@@ -119,6 +120,7 @@ function OneCabinet({ s, c }: { s: Session; c: Cabinet }) {
   const upd = (key: string, v: unknown) => s.run('cabinet.update', { cabinetId: c.id, [key]: v });
   return (
     <div data-testid="cabinet-sel">
+      <HostedItems s={s} hosts={[c.id]} />
       <Section title="Skříň">
         <button data-testid="cabinet-open-editor" onClick={() => openCabinetEditor(s, c.id)}>
           Upravit v editoru

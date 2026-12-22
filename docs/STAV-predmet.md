@@ -340,6 +340,16 @@ Návrh a soupis: `navrh-jednotny-predmet.md` kap. 11. Testy `item/seating/seatin
     změna osazení nebo míry nad deskou náhled hned překreslí. Předmět bez osazení má náhled beze změny.
 12. Deska je jen v náhledu: nemění model, míry, výkaz ani IFC. V editoru šablon jde přepnout na jiné osazení nebo vypnout.
 
+Doplnění 2026-12-22 (uživatel na náhledu volbu nenašel), testy `furniture/under.test.ts`, `item/seating/only-item.test.ts`,
+`interaction/select-seated.test.ts`, e2e `osazeni.spec.ts` „14“:
+
+13. **Jeden klik:** klik dovnitř předmětu v desce nebo na ní vybere předmět (půdorys, řez, pohled, 3D), vedle něj skříň;
+    předvýběr ukáže totéž. Čára řezu bere klik jen do 5 px od sebe.
+14. **Volba na očích:** Osazení do desky je první sekce předmětu, tři dlaždice s řezem, v okně 1366 × 768 bez rolování;
+    v nástroji Předmět hned pod šablonou.
+15. **Jen tento kus:** jeden příkaz (`item.update { seating }`) změní jeden kus, ostatní kusy typu zůstanou.
+16. **Od skříně k předmětu:** skříň, deska a sestava mají řádek „V desce: …“, klik předmět vybere.
+
 ## Rozhodl Code – osazení (k potvrzení)
 
 1. **Osazení je na typu** (jako v Revitu): totéž umyvadlo jinak osazené = druhý typ; `item.place { seating }` ho najde,
@@ -361,3 +371,16 @@ Návrh a soupis: `navrh-jednotny-predmet.md` kap. 11. Testy `item/seating/seatin
 13. Nástroj Předmět a typ obrázek dosud neměly; dostaly ho jen předměty s osazením, ostatní zůstaly bez něj.
 14. Dlaždice ukazuje výchozí osazení šablony; volba Deska v editoru je jen pro zobrazení a neukládá se.
 15. Osazení nemá vlastní zvýšení `SCHEMA_VERSION`: patří do téhož kroku jako 3D tvary (`nahledy/tvary3d`).
+16. **Pořadí kliku v půdorysu:** z nábytku a předmětů pod kurzorem je první ten, který leží nahoře na jiném – předmět
+    uložený na horním líci, nebo kus, jehož spodek dosedá (do 10 mm) na vršek jiného (tiskárna, nástavec). Nad sebou platí
+    vyšší. Ostatní jako dosud: hrana pracovní desky, skříň, předměty na zemi. Pracovní a krycí deska se nezvedají, klik do
+    nich dál vybere skříň. Závěsná skříňka nad umyvadlem ho nezakryje. Skupiny a sestavy se nemění (umyvadlo ve skupině =
+    klik vybere skupinu). V řezu, pohledu a 3D rozhoduje, co je blíž – tam bylo pořadí správně.
+17. **Značka řezu** má dál přednost do 5 px od čáry (jako čára v Revitu) a předvýběr ji nově ukáže. Je-li čára řezu
+    v pohledu vypnutá (`section.markLine`), chytají se jen konce značky.
+18. **Jen tento kus** je přepínač vedle věty, pro kolik kusů změna platí: po stisku platí další volba jen pro vybraný kus,
+    ten přejde na druhý typ (najde se, nebo se založí). Typ s jediným kusem tlačítko nemá. Dosavadní typ se nemění, i když
+    mu žádný kus nezbude.
+19. Řádek u skříně píše osazení stejným slovem jako volba („– zapuštěné“), ne v rodě předmětu; předmět, který na desce jen
+    stojí, má „Na desce: …“.
+20. V ukázce `osazeni` je v půdorysu čára řezů vypnutá, zůstaly konce značek; řezy vedou dál středem předmětů.

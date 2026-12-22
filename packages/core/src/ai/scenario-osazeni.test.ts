@@ -60,6 +60,20 @@ describe(`AI scénář: ${T}`, () => {
     const bad = c.ai.raw('itemType.update', { typeId: read().type.id, seating: { kind: 'under', above: 5 } });
     expect(bad.error?.message).toMatch(/jen u zapuštěného/);
 
+    // Druhé umyvadlo téhož typu jinak: jen tento kus, první zůstane pod deskou.
+    const typeId = read().type.id;
+    const [other] = c.ai.call<string[]>('item.place', {
+      typeId,
+      storeyId: c.storeyId,
+      point: { x: 450, y: 490 },
+    });
+    c.ai.call('item.update', { itemId: other, seating: { kind: 'recessed' } });
+    const l = c.ai.call<List>('item.list', {});
+    const own = must(l.items.find((x) => x.id === other));
+    expect(must(l.types.find((x) => x.id === own.typeId)).seating?.kind).toBe('recessed');
+    expect(read().type).toMatchObject({ id: typeId, seating: { kind: 'under' } });
+    c.ai.call('item.delete', { itemIds: [other] });
+
     // Vlastní šablona: bez osazení výpočet upozorní, s osazením ji jde vložit pod desku.
     c.ai.call('item.delete', { itemIds: [id] });
     const { seating: _, ...bare } = ROUND_BASIN;
@@ -67,8 +81,8 @@ describe(`AI scénář: ${T}`, () => {
     expect(notes?.join()).toMatch(/seating/);
     const definition = { ...bare, seating: { kinds: ['under', 'recessed'], above: 'výška / 5' } };
     const [template] = c.ai.call<string[]>('itemTemplate.create', { definition });
-    const [own] = c.ai.call<string[]>('item.place', { template, ...at });
-    const row = must(c.ai.call<List>('item.list', {}).items.find((x) => x.id === own));
+    const [mine] = c.ai.call<string[]>('item.place', { template, ...at });
+    const row = must(c.ai.call<List>('item.list', {}).items.find((x) => x.id === mine));
     expect(row.cutouts?.[0]?.width).toBeCloseTo(420 - 28, -1);
   });
 });

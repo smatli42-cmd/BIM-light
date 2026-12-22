@@ -1,15 +1,13 @@
 // Prvek s obrysem pod kurzorem v půdorysu (zábradlí, schodiště, skříň, otvor v desce, deska, střecha) – pořadí
 // zkoušení při výběru; vyčleněno ze slab-modes.ts (velikost souboru, základ 33).
 import {
-  cabinetsAt,
-  itemsAt,
+  furnitureUnder,
   railingsAt,
   roofsAt,
   slabOpeningsAt,
   slabsAt,
   stairsAt,
   symbolsAt,
-  worktopsAt,
   type Id,
 } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
@@ -33,14 +31,9 @@ export function outlineUnder(s: Session, p: PointerInfo): { kind: OutlineKind; i
   if (railing) return { kind: 'railing', id: railing };
   const stair = stairsAt(s.model, s.view, p.world)[0];
   if (stair) return { kind: 'stair', id: stair };
-  // Pracovní deska (E4e): hrana a přesah mimo skříňky mají přednost před skříňkou pod deskou.
-  const worktop = worktopsAt(s.model, s.view, p.world, s.viewport.px(3))[0];
-  if (worktop) return { kind: 'worktop', id: worktop };
-  // Skříň stojí na desce – zkouší se před deskou (nábytek N1a).
-  const cabinet = cabinetsAt(s.model, s.view, p.world)[0];
-  if (cabinet) return { kind: 'cabinet', id: cabinet };
-  const item = itemsAt(s.model, s.view, p.world)[0];
-  if (item) return { kind: 'item', id: item };
+  // Nábytek a předměty stojí na desce – zkouší se před ní; co leží nahoře (umyvadlo v desce), má přednost.
+  const piece = furnitureUnder(s.model, s.view, p.world, s.viewport.px(3))[0];
+  if (piece) return piece;
   const hole = slabOpeningsAt(s.model, s.view, p.world, tol)[0];
   if (hole) return { kind: 'hole', id: hole };
   const slab = slabsAt(s.model, s.view, p.world, tol)[0];

@@ -11,16 +11,20 @@ import { useMemo } from 'preact/hooks';
 import { CounterShape, withCounter } from '../template-editor/CounterShape.tsx';
 import { stageMap } from '../template-editor/stage-place.ts';
 
-const [W, H] = [240, 112];
+/** Velikost obrázku: velký nad volbou, malý v dlaždici. */
+const SIZES = { big: [240, 84], tile: [84, 46] } as const;
 const f = (v: number) => Math.round(v * 100) / 100;
 
 export function SeatedPreview(p: {
   t: ItemTemplate;
   params: ItemParams;
   value: Seating | undefined;
-  testid: string;
+  testid?: string;
+  /** Malý obrázek v dlaždici volby. */
+  tile?: boolean;
 }) {
   const { t, value } = p;
+  const [W, H] = SIZES[p.tile ? 'tile' : 'big'];
   const pic = useMemo(
     () => seatedPicture(t, value ? { seating: value } : {}, p.params),
     [t, value?.kind, value?.above, JSON.stringify(p.params), solidKernelVersion()],
@@ -36,7 +40,12 @@ export function SeatedPreview(p: {
   const ring = (r: readonly { x: number; y: number }[]) =>
     `M${r.map((q) => `${f(map.x(q.x))} ${f(map.y(q.y))}`).join('L')}Z`;
   return (
-    <svg class="seat-preview" viewBox={`0 0 ${W} ${H}`} data-testid={p.testid} aria-hidden="true">
+    <svg
+      class={p.tile ? 'seat-pic' : 'seat-preview'}
+      viewBox={`0 0 ${W} ${H}`}
+      data-testid={p.testid}
+      aria-hidden="true"
+    >
       <CounterShape counter={pic.counter} view="front" map={map}>
         {pic.parts.map((x, i) => (
           <path

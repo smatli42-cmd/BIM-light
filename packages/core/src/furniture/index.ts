@@ -1,4 +1,5 @@
 // Nábytek jako celek (I1c): označení skříní a předmětů, jejich údaje, místnost a popiska.
+export { furnitureUnder, type FurnitureHit } from './under.ts';
 export * from './marks.ts';
 export { sameTypeIds } from './type-marks.ts';
 export * from './facts.ts';

@@ -5,6 +5,8 @@ import { faceOf } from '../../item/mount-types.ts';
 import { facePose } from '../../item/face-frame.ts';
 import {
   maxAbove,
+  namesSeating,
+  plainName,
   resolveSeating,
   seatingClashes,
   seatingOf,
@@ -15,7 +17,7 @@ import {
 } from '../../item/seating/index.ts';
 import { typeTemplate } from '../../item/template-for.ts';
 import type { ItemTemplate } from '../../item/templates/index.ts';
-import type { ItemParams, ItemType } from '../../item/types.ts';
+import type { Item, ItemParams, ItemType } from '../../item/types.ts';
 import type { Model } from '../../model/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { fail } from '../types.ts';
@@ -54,11 +56,9 @@ export function checkedSeating(t: ItemTemplate, s: Seating, p: ItemParams): Seat
   return { kind: s.kind, above: s.above };
 }
 
-const SUFFIX = / – (na desku|zapuštěné|pod desku)$/;
-
 /** Název typu s osazením („Umyvadlová mísa – pod desku“). */
 const seatedName = (name: string, kind: SeatingKind) =>
-  `${name.replace(SUFFIX, '')} – ${SEATING_NAMES[kind].toLowerCase()}`;
+  `${plainName(name)} – ${SEATING_NAMES[kind].toLowerCase()}`;
 
 /** Typ s novým osazením; null = zpět na výchozí šablony. */
 export function withSeating(m: Model, t: ItemType, s: Seating | null | undefined): ItemType {
@@ -68,7 +68,7 @@ export function withSeating(m: Model, t: ItemType, s: Seating | null | undefined
   const seating = s && checkedSeating(tpl, s, t.params);
   const kind = seating?.kind ?? tpl.seating?.kinds[0];
   // Název, který osazení nese z vložení, jde s ním; vlastní název se nemění.
-  const name = kind && SUFFIX.test(t.name) ? seatedName(t.name, kind) : t.name;
+  const name = kind && namesSeating(t.name) ? seatedName(t.name, kind) : t.name;
   return { ...rest, name, ...(seating && { seating }) };
 }
 
@@ -105,10 +105,10 @@ export function typeSeated(
   return { model: putItemType(m, type), type };
 }
 
-/** Po změně osazení typu se každý jeho kus musí vejít do desky, na které leží (jinak chyba, ne tiché uvolnění). */
-export function checkSeated(m: Model, typeId: Id): void {
+/** Po změně osazení se každý dotčený kus musí vejít do desky, na které leží (jinak chyba, ne tiché uvolnění). */
+export function checkSeated(m: Model, mine: (it: Item) => boolean): void {
   const lost = Object.values(m.items).filter((it) => {
-    const face = it.typeId === typeId ? faceOf(it) : undefined;
+    const face = mine(it) ? faceOf(it) : undefined;
     return !!face && !facePose(m, it, face);
   });
   if (lost.length)

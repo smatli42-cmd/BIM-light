@@ -9,6 +9,7 @@ import { STATUSES, type Model, type Status } from '../../model/types.ts';
 import { nicheProblem } from '../../appliance/host.ts';
 import { faceFrame, faceUnder, itemCentre } from '../../item/face-frame.ts';
 import { defaultFaceSide, hangsUnder, hoodElevation } from '../../item/place-default.ts';
+import { followFaces } from '../../item/mount-follow.ts';
 import { faceOf } from '../../item/mount-types.ts';
 import { cabinetOf } from '../cabinet/shared.ts';
 import { storeyOf } from '../lookup.ts';
@@ -24,7 +25,7 @@ import {
   TEMPLATE_SCHEMA,
 } from './shared.ts';
 import { faceMountFor, MOUNT_SCHEMA, withMount, type MountParam } from './mount.ts';
-import { seatingNotes, SEATING_SCHEMA, typeSeated } from './seating.ts';
+import { checkSeated, seatingNotes, SEATING_SCHEMA, typeSeated } from './seating.ts';
 import { newItemType } from './types.ts';
 import type { Seating } from '../../item/seating/index.ts';
 import { typeFunction } from '../../item/functions.ts';
@@ -186,6 +187,53 @@ interface UpdateParams {
   typeId?: Id;
   status?: Status;
   mount?: MountParam;
+  seating?: Seating;
+}
+
+function updateItem(model: Model, p: UpdateParams, ctx: CommandContext): { model: Model; notes?: string[] } {
+  const it = itemOf(model, p.itemId);
+  const type = itemTypeOf(model, it.typeId);
+  if (p.typeId && sourceKey(itemTypeOf(model, p.typeId).source) !== sourceKey(type.source))
+    fail('invalid-params', 'typeId: jiný typ musí být ze stejné šablony');
+  // Nové míry nebo typ prošly kontrolou šablony → chyba po změně šablony (stale) mizí (navrh-p2b 4.4).
+  const { stale: _stale, ...fresh } = it;
+  const next: Item = {
+    ...(p.params || p.typeId ? fresh : it),
+    ...(p.params && { params: checkedParams(typeTemplate(model, type), it.params, p.params) }),
+    ...(p.point && { point: { x: p.point.x, y: p.point.y } }),
+    ...(p.rotation !== undefined && { rotation: p.rotation }),
+    ...(p.mirrored !== undefined && { mirrored: p.mirrored }),
+    ...(p.elevation !== undefined && { elevation: p.elevation }),
+    ...(p.typeId && { typeId: p.typeId }),
+    ...(p.status && { status: p.status }),
+  };
+  if (p.mount) {
+    const notes: string[] = [];
+    const out = withMount(model, next, p.mount, ctx, notes, { at: next.point, except: it.id });
+    return { model: out, ...(notes.length && { notes }) };
+  }
+  const face = faceOf(it);
+  if (!face) return { model: putItem(model, next) };
+  if (p.elevation !== undefined)
+    fail('invalid', 'elevation: předmět leží na ploše – výšku dává plocha; nejdřív mount { kind: "free" }');
+  // Posun po ploše (Rozhodl Code 6): střed mimo plochu je chyba, ne tiché uvolnění.
+  const moved = p.point || p.rotation !== undefined || p.params;
+  const mount = moved ? faceMountFor(model, next, face.host, face.side) : face;
+  return { model: putItem(model, { ...next, mount }) };
+}
+
+/**
+ * Osazení jen tohoto kusu: kus přejde na typ, který se od dnešního liší jen osazením (najde se, nebo se založí
+ * kopie s dalším označením); dnešní typ a jeho ostatní kusy se nemění.
+ */
+function updateSeated(model: Model, p: UpdateParams & { seating: Seating }, ctx: CommandContext) {
+  const { seating, ...rest } = p;
+  const now = itemOf(model, p.itemId).typeId;
+  const r = typeSeated(model, itemTypeOf(model, p.typeId ?? now), seating, ctx.newId);
+  const res = updateItem(r.model, { ...rest, ...(r.type.id !== now && { typeId: r.type.id }) }, ctx);
+  checkSeated(res.model, (it) => it.id === p.itemId);
+  const notes = [...(res.notes ?? []), ...seatingNotes(followFaces(model, res.model), [p.itemId])];
+  return { model: res.model, ...(notes.length && { notes }) };
 }
 
 export const itemUpdate = defineCommand<UpdateParams>({
@@ -198,7 +246,9 @@ export const itemUpdate = defineCommand<UpdateParams>({
     'přihrádku sama), { kind: "face", side, host } položí kus na plochu (host chybí = plocha pod kusem), ' +
     '{ kind: "free" } kus uvolní (stojí dál na místě). Kus na ploše: point a rotation ho posunou po ploše ' +
     '(střed mimo plochu = chyba), výšku dává plocha (elevation jen po uvolnění); v přihrádce řídí polohu ' +
-    'přihrádka.',
+    'přihrádka. seating = osazení do desky (na desku / zapuštěné / pod desku) jen u tohoto kusu: kus přejde na ' +
+    'typ s tímto osazením (najde se, nebo se založí kopie typu), ostatní kusy zůstanou; pro všechny kusy typu ' +
+    'slouží itemType.update › seating.',
   group: GROUP,
   params: S.object(
     {
@@ -211,40 +261,12 @@ export const itemUpdate = defineCommand<UpdateParams>({
       typeId: S.id,
       status: S.enumOf(STATUSES, 'stav: existing / demolished / new'),
       mount: MOUNT_SCHEMA,
+      seating: SEATING_SCHEMA,
     },
     ['itemId'],
   ),
-  run(model, p, ctx) {
-    const it = itemOf(model, p.itemId);
-    const type = itemTypeOf(model, it.typeId);
-    if (p.typeId && sourceKey(itemTypeOf(model, p.typeId).source) !== sourceKey(type.source))
-      fail('invalid-params', 'typeId: jiný typ musí být ze stejné šablony');
-    // Nové míry nebo typ prošly kontrolou šablony → chyba po změně šablony (stale) mizí (navrh-p2b 4.4).
-    const { stale: _stale, ...fresh } = it;
-    const next: Item = {
-      ...(p.params || p.typeId ? fresh : it),
-      ...(p.params && { params: checkedParams(typeTemplate(model, type), it.params, p.params) }),
-      ...(p.point && { point: { x: p.point.x, y: p.point.y } }),
-      ...(p.rotation !== undefined && { rotation: p.rotation }),
-      ...(p.mirrored !== undefined && { mirrored: p.mirrored }),
-      ...(p.elevation !== undefined && { elevation: p.elevation }),
-      ...(p.typeId && { typeId: p.typeId }),
-      ...(p.status && { status: p.status }),
-    };
-    if (p.mount) {
-      const notes: string[] = [];
-      const out = withMount(model, next, p.mount, ctx, notes, { at: next.point, except: it.id });
-      return { model: out, ...(notes.length && { notes }) };
-    }
-    const face = faceOf(it);
-    if (!face) return { model: putItem(model, next) };
-    if (p.elevation !== undefined)
-      fail('invalid', 'elevation: předmět leží na ploše – výšku dává plocha; nejdřív mount { kind: "free" }');
-    // Posun po ploše (Rozhodl Code 6): střed mimo plochu je chyba, ne tiché uvolnění.
-    const moved = p.point || p.rotation !== undefined || p.params;
-    const mount = moved ? faceMountFor(model, next, face.host, face.side) : face;
-    return { model: putItem(model, { ...next, mount }) };
-  },
+  run: (model, p, ctx) =>
+    p.seating ? updateSeated(model, { ...p, seating: p.seating }, ctx) : updateItem(model, p, ctx),
 });
 
 export const itemDelete = defineCommand<{ itemIds: Id[] }>({

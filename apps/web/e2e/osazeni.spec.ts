@@ -1,7 +1,7 @@
 // Osazení předmětu do nábytku (základ 19, uživatel 2026-12-22): volba u typu v info boxu, volba před vložením v nástroji
 // Předmět, upozornění na náraz do skříňky a osazení v editoru šablon.
 import { expect, test, type Page } from './base.ts';
-import { clickAt, moveTo, run } from './helpers.ts';
+import { clickAt, run, selection } from './helpers.ts';
 import { fill, openTable, t } from './editor-sablon-helpers.ts';
 import { openFlag } from './nabytek-helpers.ts';
 import { palTool } from './rozhrani-helpers.ts';
@@ -52,10 +52,6 @@ test('základ 19 osazení: nástroj Předmět vloží mísu pod desku, info box 
 
   await page.keyboard.press('Escape');
   await page.getByTestId('tool-select').click();
-  // Skříňka a deska jsou pod kurzorem první, Tab přejde na předmět na nich (pravidla-interakce: Tab jako v Revitu).
-  await moveTo(page, 450, 300);
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
   await clickAt(page, 450, 300);
   await expect(page.getByTestId('item-seating')).toBeVisible();
   await page.getByTestId('item-seating-recessed').click();
@@ -73,6 +69,55 @@ test('základ 19 osazení: nástroj Předmět vloží mísu pod desku, info box 
   await expect(page.getByTestId('item-seating-clash')).toHaveCount(0);
   await run(page, 'cabinet.setSpace', { cabinetId: cabinet, path: [], front: 'drawers', drawers: 4 });
   await expect(page.getByTestId('item-seating-clash')).toContainText('zásuvka');
+});
+
+test('základ 19 osazení 14: jeden klik na umyvadlo ukáže volbu bez rolování, Zapuštěné změní otvor, jen tento kus, od skříně zpět', async ({
+  page,
+}) => {
+  await openFlag(page, '&ukazka=osazeni');
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await expect.poll(async () => (await list(page)).items.length).toBe(5);
+  await page.evaluate(() => window.__bim!.setView(0.12, 2300, 1500));
+  const width = async (i: number) => (await list(page)).items[i]!.cutouts![0]!.width;
+  // Druhé umyvadlo dostane typ prvního: oba stojí na desce.
+  const [a, b] = (await list(page)).items;
+  await run(page, 'item.update', { itemId: b!.id, typeId: a!.typeId });
+
+  await clickAt(page, 700, 2300);
+  const tiles = page.getByTestId('item-seating');
+  await expect(tiles).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId('item-seating-scope')).toContainText('2 ks');
+  await expect(page.getByTestId('item-seating-only')).toBeInViewport({ ratio: 1 });
+  // Název volby je na jednom řádku a nepřetéká z dlaždice.
+  for (const k of ['top', 'recessed', 'under']) {
+    const fits = await page
+      .getByTestId(`item-seating-${k}`)
+      .evaluate(
+        (el) => el.scrollWidth <= el.clientWidth && el.querySelector('span')!.getClientRects().length === 1,
+      );
+    expect(fits, k).toBe(true);
+  }
+  expect(await width(0)).toBe(45);
+  await page.getByTestId('item-seating-recessed').click();
+  await expect.poll(() => width(0)).toBeGreaterThan(400);
+  expect(await width(1)).toBeGreaterThan(400);
+  await expect(page.getByTestId('item-seating-above')).toBeInViewport({ ratio: 1 });
+
+  await page.getByTestId('item-seating-only').click();
+  await expect(page.getByTestId('item-seating-only')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('item-seating-top').click();
+  await expect.poll(() => width(0)).toBe(45);
+  expect(await width(1)).toBeGreaterThan(400);
+  await expect(page.getByTestId('item-seating-only')).toHaveCount(0);
+
+  // Klik vedle umyvadla = skříň; řádek V desce vybere druhé umyvadlo.
+  await clickAt(page, 1200, 2060);
+  await expect(page.getByTestId('cabinet-sel')).toBeVisible();
+  const row = page.getByTestId('hosted-item');
+  await expect(row).toHaveText('V desce: Umyvadlová mísa – zapuštěné');
+  await row.click();
+  await expect(tiles).toBeVisible();
+  expect((await selection(page)) as unknown).toMatchObject({ itemIds: [b!.id] });
 });
 
 test('základ 19 osazení: varná deska ukáže jen míru, ukázka osazeni se načte s pěti předměty', async ({

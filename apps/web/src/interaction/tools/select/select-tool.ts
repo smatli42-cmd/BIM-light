@@ -39,7 +39,7 @@ import {
 } from './room-modes.ts';
 import { withTileOrigin } from './tile-origin-mode.ts';
 import { selectHint } from './select-hint.ts';
-import { openSectionAt, withSectionMarks } from './section-modes.ts';
+import { openSectionAt, sectionUnder, withSectionMarks } from './section-modes.ts';
 import { openSelectedSettings } from '../../../session/frame-dialog.ts';
 import { allUnder } from './plan-under.ts';
 import { runWindowFlip } from './window-flip.ts';
@@ -54,6 +54,8 @@ export class SelectTool implements Tool {
   readonly id = 'select';
   private mode: Mode | null = null;
   private hover: Id | null = null;
+  /** Značka řezu pod kurzorem: klik ji vezme před prvky pod ní, předvýběr proto ukáže ji. */
+  private mark: Id | null = null;
   /** Kandidáti pod kurzorem a Tab jako v Revitu (pravidla-interakce: Výběr – Tab). */
   private readonly cycle: PickCycle;
   /** Paleta, která se ukáže po kliku (ne tažení) na uzel nebo hranu (koncepce rozhraní 2 I). */
@@ -221,6 +223,7 @@ export class SelectTool implements Tool {
   move(p: PointerInfo) {
     if (this.mode?.active) return this.mode.move(p);
     this.cycle.update(allUnder(this.s, p));
+    this.mark = this.s.screen.isolate ? null : sectionUnder(this.s, p);
     this.hover =
       dimUnder(this.s, p) ??
       electroUnder(this.s, p) ??
@@ -291,7 +294,7 @@ export class SelectTool implements Tool {
   overlay(): Overlay {
     if (this.mode?.active) return this.mode.overlay();
     // Předvýběr: kandidát pod kurzorem (prvek ve skupině = celá skupina), po Tabu zvýrazněný kandidát.
-    const lit = this.cycle.highlighted;
+    const lit = this.mark && !this.cycle.tabbed ? [this.mark] : this.cycle.highlighted;
     const hover = lit.length ? lit : this.hover ? [this.hover] : [];
     const o = withGroupOrigin(this.s, { ...faceOverlay(this.s), ...(hover.length && { hover }) });
     return withSectionMarks(this.s, withTileOrigin(this.s, o));

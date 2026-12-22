@@ -17,7 +17,7 @@ import { ItemSymbolInfo } from './ItemSymbolInfo.tsx';
 import { FurnitureFacts } from '../furniture/FurnitureFacts.tsx';
 import { ApplianceFactsSection, ApplianceTypeSection } from './ApplianceInfo.tsx';
 import { MountSection } from './MountInfo.tsx';
-import { TypeSeating } from './SeatingInfo.tsx';
+import { SeatingSection } from './SeatingInfo.tsx';
 import { openTemplateEditor } from '../../session/template-editor.ts';
 import { TemplateShare } from './TemplateShare.tsx';
 import { ItemFunctionFields } from './ItemFunctionInfo.tsx';
@@ -93,7 +93,6 @@ function TypeSection(props: { s: Session; type: ItemType; it: Item; update: Upda
       <Txt label="Označení" testid="item-type-mark" value={type.mark} on={(v) => setType({ mark: v })} />
       <Txt label="Název" testid="item-type-name" value={type.name} on={(v) => setType({ name: v })} />
       <ItemFunctionFields s={s} type={type} />
-      <TypeSeating s={s} type={type} it={it} />
       <ItemSymbolInfo s={s} type={type} />
       <button
         data-testid="item-type-duplicate"
@@ -170,6 +169,7 @@ function OneItem({ s, it }: { s: Session; it: Item }) {
   const appliance = type.function === 'appliance';
   return (
     <div data-testid="item-info">
+      <SeatingSection key={it.id} s={s} type={type} it={it} />
       {appliance ? (
         <ApplianceFactsSection s={s} it={it} />
       ) : (
