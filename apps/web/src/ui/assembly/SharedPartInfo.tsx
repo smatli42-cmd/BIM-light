@@ -14,6 +14,7 @@ import {
   type SharedBinding,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { PlinthEndsPick } from '../assembly-editor/PlinthEndsPick.tsx';
 import { Section } from '../infobox/Section.tsx';
 import { Txt } from '../cabinet/fields.tsx';
 import { Num, Pick } from '../stair/StairFields.tsx';
@@ -82,6 +83,7 @@ function Sizes({ s, c, b }: { s: Session; c: Cabinet; b: SharedBinding }) {
       {soft && (
         <Num label="Zaoblení R (mm)" testid="shared-radius" value={v.radius} on={(x) => upd('radius', x)} />
       )}
+      {b.kind === 'plinth' && <PlinthEndsPick s={s} c={c} value={v.ends} on={(x) => upd('ends', x)} />}
       {b.kind === 'plinth' && (
         <Pick
           label="Vratky"

@@ -277,7 +277,7 @@
 .cp-tiles.c2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.cab-r7-panel .cp-tile {
+:is(.cab-r7-panel, .plinth-ends) .cp-tile {
   display: grid;
   justify-items: center;
   align-content: start;
@@ -290,10 +290,10 @@
   line-height: 1.2;
   text-align: center;
 }
-.cab-r7-panel .cp-tile:hover {
+:is(.cab-r7-panel, .plinth-ends) .cp-tile:hover {
   background: var(--btn-hover);
 }
-.cab-r7-panel .cp-tile[aria-pressed='true'] {
+:is(.cab-r7-panel, .plinth-ends) .cp-tile[aria-pressed='true'] {
   border-color: var(--accent);
   background: var(--accent-soft);
   color: inherit;

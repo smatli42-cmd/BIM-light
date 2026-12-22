@@ -140,3 +140,29 @@ test('navrh-nozky 6 / 8: linka do L – konec soklu na kolmém rameni se táhne 
   await expect.poll(async () => (await long()).end).toBe(-200);
   expect(await long()).toEqual({ row: before.row, arm: before.arm - 200, end: -200 });
 });
+
+test('navrh-nozky 6.1 / 4: v panelu společného soklu přepnu konce mezi krajní boky a Zpět je vrátí', async ({
+  page,
+}) => {
+  await openFlag(page, '&ukazka=nozky-2');
+  const id = await page.evaluate(() => {
+    const m = window.__bim!.model();
+    const a = Object.values(m.furnitureAssemblies).find((x) => x.name === 'Sokl přes celou délku')!;
+    return Object.values(m.cabinets).find((c) => c.shared?.assemblyId === a.id)!.id;
+  });
+  const length = () => page.evaluate((x) => window.__bim!.model().cabinets[x]!.boards[0]!.length, id);
+  const at = await page.evaluate(() => window.__bim!.toPage(1500, 7700));
+  await page.mouse.click(at.x, at.y);
+  await page.getByTestId('assembly-editor-open').click();
+  await page
+    .getByText(/^A\d+\.S1$/)
+    .first()
+    .click();
+  await expect(page.getByTestId('shared-ends-full')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('shared-ends-between').click();
+  await expect.poll(length).toBe(2664);
+  await expect(page.getByTestId('shared-ends-between')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Control+z');
+  await expect.poll(length).toBe(2700);
+  await expect(page.getByTestId('shared-ends-full')).toHaveAttribute('aria-pressed', 'true');
+});

@@ -4,6 +4,7 @@
 // Přidání: u desky kliknutím do desky (nástroj cutoutPlace), tvar z 2D kresby (deska, vodorovný dílec), u dílce
 // kliknutím do dílce v editoru skříně (board-cutout-place.ts) a výřez pro sifon.
 import {
+  isDerivedCutout,
   boardPlaneView,
   cutoutLabel,
   type Board,
@@ -57,8 +58,8 @@ function Rows({ s, host, cutouts }: { s: Session; host: Host; cutouts: readonly 
       {cutouts.map((c) => (
         <li key={c.id} data-testid={`cutout-${c.id}`}>
           {cutoutLabel(c)}
-          {c.source ? (
-            <span class="hint"> (předmět)</span>
+          {isDerivedCutout(c) ? (
+            <span class="hint"> {c.joint ? '(společný sokl)' : '(předmět)'}</span>
           ) : (
             <>
               <button

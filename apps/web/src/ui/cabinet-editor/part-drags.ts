@@ -3,6 +3,7 @@
 // úchytka na čele. Přichycení počítá jádro (snapEditorCut, cutoutSnap, handleDrag); Alt = volně, číslo =
 // posun o přesnou délku, Esc zruší, celý tah = jeden krok Zpět.
 import {
+  isDerivedCutout,
   boardPlaneMap,
   boardPlaneView,
   cabinetHandles,
@@ -80,7 +81,7 @@ export function boardCutoutAt(s: Session, id: string, kind: EditorViewKind, w: V
   for (const b of c.boards) {
     if (boardPlaneView(b) !== kind || !b.cutouts?.length) continue;
     const uv = boardPlaneMap(s.model, c, b).from(w);
-    const cut = b.cutouts.find((x) => !x.source && pointInPolygon(uv, cutoutPolygon(x)));
+    const cut = b.cutouts.find((x) => !isDerivedCutout(x) && pointInPolygon(uv, cutoutPolygon(x)));
     if (cut) return { b, cut };
   }
   return null;

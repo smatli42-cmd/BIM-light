@@ -51,6 +51,20 @@ táhne po kolmém rameni. Pole *Vratky*: U volného konce (samo) / Žádné / Vl
 Ručně upravená lišta je **zamčená** a sama se nepřepočte. Když přestane sedět (nový kout, myčka), panel to
 hlásí a *Opravit* zámek zruší.
 
+## Sokl přes celou délku, nebo mezi krajní boky
+
+U zapuštěného a předsazeného soklu stojí boky skříněk na podlaze. Společný sokl v nich proto má místo a žádný bok
+není v soklu zepředu vidět. V editoru sestavy klikni na sokl a vyber jednu ze dvou možností:
+
+- **Přes celou délku** (výchozí) – sokl je jeden kus od kraje ke kraji. Všechny boky mají vpředu dole výřez a
+  končí za soklem.
+- **Mezi krajní boky** – krajní boky jdou až na zem a sokl je doražený mezi ně. Výřez mají jen vnitřní boky, takže
+  sokl zůstává v jednom kuse.
+
+Výřez je i v seznamu dílců („výřez pro sokl 16 × 100“), v řezu a ve 3D. Když sokl zatáčí kolem boku, celý bok se
+zkrátí a stojí nad ním. Po smazání společného soklu se boky vrátí. Volba se ukáže, jen když některý krajní bok jde na
+podlahu – na nožkách není potřeba.
+
 ## Kresba a výkaz
 
 Půdorys ukáže lištu čárkovaně (střední podrobnost) a nožky kroužkem (jemná). Řez má nožku, klip a kótu rozsahu

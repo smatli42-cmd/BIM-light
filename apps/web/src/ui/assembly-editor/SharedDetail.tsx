@@ -15,6 +15,7 @@ import {
 import { endLive } from '../../session/assembly-editor.ts';
 import type { Session } from '../../session/session.ts';
 import { RETURNS, ROWS, endItems } from '../assembly/SharedPartInfo.tsx';
+import { PlinthEndsPick } from './PlinthEndsPick.tsx';
 import { Num, Select } from '../cabinet-panel/fields.tsx';
 
 const num = (n: number) => n.toLocaleString('cs-CZ').replace(/\u00a0/g, ' ');
@@ -37,7 +38,8 @@ function Name({ value, on }: { value: string; on: (v: string) => void }) {
   );
 }
 
-function Sizes({ b, upd }: { b: SharedBinding; upd: (k: string, v: unknown) => void }) {
+function Sizes(p: { s: Session; c: Cabinet; b: SharedBinding; upd: (k: string, v: unknown) => void }) {
+  const { b, upd } = p;
   const v = sharedParamsOf(b);
   const soft = b.kind === 'seat' || b.kind === 'backrest';
   return (
@@ -58,6 +60,7 @@ function Sizes({ b, upd }: { b: SharedBinding; upd: (k: string, v: unknown) => v
           <Num label="Zaoblení R" testid="shared-radius" value={v.radius} on={(x) => upd('radius', x)} />
         </div>
       )}
+      {b.kind === 'plinth' && <PlinthEndsPick s={p.s} c={p.c} value={v.ends} on={(x) => upd('ends', x)} />}
       {b.kind === 'plinth' && (
         <div class="cp-row2">
           <Select
@@ -131,7 +134,7 @@ export function SharedDetail(p: { s: Session; a: FurnitureAssembly; c: Cabinet; 
         {offField('start', 'Odsazení začátku', 'shared-start', b.startOffset)}
         {offField('end', 'Odsazení konce', 'shared-end', b.endOffset)}
       </div>
-      <Sizes b={b} upd={upd} />
+      <Sizes s={s} c={c} b={b} upd={upd} />
     </div>
   );
 }
