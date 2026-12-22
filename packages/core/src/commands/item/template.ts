@@ -27,7 +27,10 @@ export const DEFINITION_SCHEMA: JsonSchema = {
     'stretch|exact, contour { profileId } nebo { points [[u, v]…], bulges } } (obrys v rovině kolmé na osu: ' +
     'z → u = x, v = y; y → u = x, v = z; x → u = y, v = z; stretch natáhne obrys do dílu, exact ho položí ' +
     'v mm a stačí míra v ose) | { kind: pathProfile, profileId, path [{ x, y, z }…], closed } (profil ' +
-    'projektu po dráze od počátku dílu, rozměry se nezadávají). Výřez umí box, válec a obrys s osou z. ' +
+    'projektu po dráze od počátku dílu, rozměry se nezadávají) | { kind: revolve, axis, profile { points ' +
+    '[[poloměr, výška]…], bulges } nebo { profileId }, offset, angle, start, segments, scale [a, b], edges } ' +
+    '(rotace profilu kolem osy procházející bodem x, y, z dílu; scale = ovál) | { kind: tube, d, wall, path, ' +
+    'bend, segments } (kruhová trubka po dráze); podrobně itemTemplate.language. Výřez umí box, válec a obrys s osou z. ' +
     'when (vzorec, 0 = díl skrytý), ' +
     'repeat { count, dx, dy, dz } (kopie i = 0…n−1 posunuté o i·krok), mirror x|y (zrcadlová kopie) }]. ' +
     'Vzorce znají míry, odvozené hodnoty a v opakování i, n. Výpočet předem ukáže itemTemplate.evaluate, ' +

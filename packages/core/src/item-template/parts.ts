@@ -6,7 +6,7 @@ import { mapMesh, MAX_TRIANGLES, triangleCount, type TriMesh } from '../mesh/ind
 import { FormulaError, issueOf, type FormulaIssue, type FormulaValue } from './formula/ast.ts';
 import { evaluateNumber, type FormulaScope } from './formula/evaluate.ts';
 import { MAX_PARTS, MAX_REPEAT, MAX_SOLIDS } from './formula/limits.ts';
-import { CUT_ROLE, type Formula, type PartAxis, type PartDef } from './custom-types.ts';
+import { CUT_ROLE, type Formula, type PartAxis, type PartDef, type PartShapeKind } from './custom-types.ts';
 import { shapeGeometry, type SolidPiece, type TemplateProfiles } from './shapes.ts';
 
 /** Díl na číslech: jedna kopie jednoho dílu. */
@@ -25,7 +25,7 @@ export interface PartSolid {
   /** Díl výřez (J6): nekreslí se, vyřízne otvor v hostiteli. */
   readonly cut: boolean;
   /** Tvar dílu (PS3); chybí = kvádr. */
-  readonly kind?: 'cylinder' | 'extrusion' | 'pathProfile';
+  readonly kind?: Exclude<PartShapeKind, 'box' | 'roundedBox'>;
   /** Osa válce a vytažení. */
   readonly axis?: PartAxis;
   /** Tělesa jiného tvaru než kvádr (konvexní hranoly v soustavě kusu). */
@@ -45,9 +45,10 @@ const DIMS = ['x', 'y', 'z', 'dx', 'dy', 'dz'] as const;
 type Size = 'dx' | 'dy' | 'dz';
 const ALONG: Readonly<Record<PartAxis, Size>> = { x: 'dx', y: 'dy', z: 'dz' };
 
-/** Rozměry, které tvar potřebuje (vytažení exact jen po ose, profil po dráze žádný). */
+/** Rozměry, které tvar potřebuje (vytažení exact jen po ose, profil po dráze, rotace a trubka žádný). */
 export function neededSizes(p: PartDef): readonly Size[] {
-  if (p.shape?.kind === 'pathProfile') return [];
+  const kind = p.shape?.kind;
+  if (kind === 'pathProfile' || kind === 'revolve' || kind === 'tube') return [];
   if (p.shape?.kind === 'extrusion' && p.shape.fit === 'exact') return [ALONG[p.shape.axis]];
   return ['dx', 'dy', 'dz'];
 }
@@ -115,7 +116,7 @@ function solidOf(
     ...g.box,
     kind: p.shape.kind,
     ...axis,
-    pieces: g.pieces,
+    ...(g.mesh ? { mesh: g.mesh } : { pieces: g.pieces }),
     ...(g.outline && { outline: g.outline }),
   };
 }

@@ -7,12 +7,19 @@ import type { CustomTemplate, CustomTemplateDef } from '../item-template/custom-
 import { evaluateTemplate } from '../item-template/evaluate-template.ts';
 import { flexTemplate } from '../item-template/flex.ts';
 import { templateLanguage } from '../item-template/language.ts';
+import type { PartSolid } from '../item-template/parts.ts';
 import { sheetContours } from '../item-template/sheet-contour.ts';
+import { triangleCount } from '../mesh/index.ts';
 import type { Model } from '../model/types.ts';
 import { defineQuery } from './types.ts';
 
 const templateIn = (m: Model, id: string): CustomTemplate =>
   m.itemTemplates?.[id] ?? fail('not-found', `Šablona předmětu ${id} neexistuje`);
+
+/** Díl pro AI: síť se nevypisuje, jen počet trojúhelníků. */
+function partNumbers({ mesh, ...p }: PartSolid) {
+  return mesh ? { ...p, triangles: triangleCount(mesh) } : p;
+}
 
 export const itemTemplateLanguage = defineQuery<Record<string, never>, unknown>({
   name: 'itemTemplate.language',
@@ -45,7 +52,7 @@ export const itemTemplateEvaluate = defineQuery<
   description:
     'Spočítá vlastní šablonu (uloženou id, nebo neuloženou definition) pro míry params (chybějící = ' +
     'výchozí): values (míry a odvozené hodnoty), parts (díly na čísla: part, name, role, x, y, z, dx, dy, ' +
-    'dz, r, cut = výřez), envelope (w × d × h), adjusted (míry upravené na rozsah), issues (chyby s cestou ' +
+    'dz, r, cut = výřez, u rotace a trubky triangles = počet trojúhelníků), envelope (w × d × h), adjusted (míry upravené na rozsah), issues (chyby s cestou ' +
     'a znakem), failed (nesplněné kontroly), notes (otvory obrysu z výkresu). Nic neukládá.',
   group: 'Nábytek',
   params: S.object(
@@ -63,7 +70,7 @@ export const itemTemplateEvaluate = defineQuery<
     return {
       ...(notes.length && { notes }),
       values: e.values,
-      parts: e.solids,
+      parts: e.solids.map(partNumbers),
       envelope: e.envelope,
       adjusted: e.adjusted,
       issues: e.issues,

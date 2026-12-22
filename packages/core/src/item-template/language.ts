@@ -6,6 +6,7 @@ import { COFFEE_TABLE } from './example.ts';
 import { ROUND_STIRRUP } from './example-handles.ts';
 import * as L from './formula/limits.ts';
 import { AND_WORDS, FUNCTION_NAMES, NOT_WORDS, OR_WORDS, REPEAT_NAMES } from './formula/names.ts';
+import { ROUND_SEGMENTS, ROUND_SEGMENTS_RANGE, MAX_TRIANGLES } from '../mesh/index.ts';
 import { MEASURE_UNITS } from './measures.ts';
 import { CYLINDER_SIDES_RANGE } from './shapes.ts';
 
@@ -41,6 +42,19 @@ const SHAPES: Readonly<Record<(typeof PART_SHAPE_KINDS)[number], string>> = {
   pathProfile:
     '{ kind: "pathProfile", profileId, path [{ x, y, z }…], closed } – profil projektu po dráze od ' +
     'počátku dílu (noha, rám); rozměry dílu se nezadávají',
+  revolve:
+    '{ kind: "revolve", axis, profile, offset, angle, start, segments, scale, edges } – profil otočený kolem ' +
+    'osy (kulaté umyvadlo, mísa, sifon, nožička); bod dílu x, y, z leží NA OSE ve výšce 0, rozměry dílu se ' +
+    'nezadávají (kulaté umyvadlo ø D u levé hrany má x = D/2, y = D/2). profile = uzavřený obrys { points ' +
+    '[[poloměr, výška]…], bulges }, { profileId } nebo { "$sheet" }: nádoba = obrys stěny a dna i s tloušťkou, ' +
+    'poloměr nesmí být záporný, dno začíná na ose (poloměr 0); offset odsadí profil od osy (prstenec), angle ' +
+    '1–360° (výchozí 360) od start, scale [a, b] = měřítko kolmo na osu (ovál: [1, "hloubka/šířka"]), ' +
+    `segments ${ROUND_SEGMENTS_RANGE.join('–')} dílků kruhu (výchozí ${ROUND_SEGMENTS}, hladké od 16). Ostré ` +
+    'zlomy profilu se v pohledu kreslí jako hrany, další (okraj mísy) přidá edges [index bodu profilu…]',
+  tube:
+    '{ kind: "tube", d, wall, path [{ x, y, z }…], bend, segments } – kruhová trubka průměru d po dráze od ' +
+    'počátku dílu (sifon, trubková noha, madlo); wall = tloušťka stěny (bez ní plná tyč), bend = poloměr ohybů ' +
+    'v ose (aspoň d/2; bez něj lomy na pokos); rozměry dílu se nezadávají',
 };
 
 /** Vzorce: zápis, spojky, funkce, opakování, jména. */
@@ -119,6 +133,7 @@ export function templateLanguage() {
       parts: L.MAX_PARTS,
       repeat: L.MAX_REPEAT,
       solids: L.MAX_SOLIDS,
+      triangles: MAX_TRIANGLES,
     },
     workflow: [
       'itemTemplate.language (tento popis); podobnou šablonu projektu najde item.templates a itemTemplate.get',

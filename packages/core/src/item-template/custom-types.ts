@@ -15,7 +15,7 @@ export type PartAxis = 'x' | 'y' | 'z';
 export const PART_AXES: readonly PartAxis[] = ['x', 'y', 'z'];
 
 /**
- * Obrys vytažení (navrh-p2b-sablony 4.2, PS3): profil knihovny, nebo body [u, v] ve vzorcích v rovině kolmé
+ * Obrys vytažení a profil rotace (navrh-p2b-sablony 4.2, PS3): profil knihovny, nebo body [u, v] ve vzorcích v rovině kolmé
  * k ose (osa z → [x, y], osa y → [x, z], osa x → [y, z]); `bulges` = vyboulení hran jako u obrysu profilu.
  */
 export type ContourSrc =
@@ -32,6 +32,7 @@ export interface PathPoint {
 /**
  * Tvar dílu: kvádr, zaoblený kvádr (PS2); válec vepsaný do kvádru dílu, vytažený obrys a profil po dráze (PS3).
  * Vytažení `stretch` natáhne obrys do obdélníku dílu, `exact` drží míry obrysu (rozměry kolmo k ose se neberou).
+ * Rotace profilu a trubka (navrh-3d-tvary T2) jsou sítě trojúhelníků; rozměry dílu se nezadávají.
  */
 export type PartShape =
   | { readonly kind: 'box' }
@@ -50,6 +51,36 @@ export type PartShape =
       readonly closed?: boolean;
       /** Natočení průřezu kolem dráhy (°). */
       readonly roll?: number;
+    }
+  | {
+      readonly kind: 'revolve';
+      /** Osa rotace; prochází bodem dílu x, y, z. */
+      readonly axis: PartAxis;
+      /** Profil [poloměr od osy, výška podél osy] v mm (uzavřený obrys). */
+      readonly profile: ContourSrc;
+      /** Odsazení profilu od osy (mm), hlavně pro profil knihovny. */
+      readonly offset?: Formula;
+      /** Úhel rotace 1–360° (výchozí 360) a začátek od první příčné osy. */
+      readonly angle?: Formula;
+      readonly start?: Formula;
+      /** Dílků celého kruhu (výchozí 48). */
+      readonly segments?: number;
+      /** Měřítko kolmo na osu (osa z → [x, y], y → [x, z], x → [y, z]): ovál. */
+      readonly scale?: readonly [Formula, Formula];
+      /** Další vyznačené hrany: indexy bodů profilu (ostré zlomy jsou vyznačené samy). */
+      readonly edges?: readonly number[];
+    }
+  | {
+      readonly kind: 'tube';
+      /** Vnější průměr. */
+      readonly d: Formula;
+      /** Tloušťka stěny; chybí nebo 0 = plná tyč. */
+      readonly wall?: Formula;
+      readonly path: readonly PathPoint[];
+      /** Poloměr ohybů v ose trubky; chybí nebo 0 = lomy na pokos. */
+      readonly bend?: Formula;
+      /** Dílků obvodu (výchozí 24). */
+      readonly segments?: number;
     };
 export type PartShapeKind = PartShape['kind'];
 export const PART_SHAPE_KINDS: readonly PartShapeKind[] = [
@@ -58,6 +89,8 @@ export const PART_SHAPE_KINDS: readonly PartShapeKind[] = [
   'cylinder',
   'extrusion',
   'pathProfile',
+  'revolve',
+  'tube',
 ];
 
 /** Role dílu, který se nekreslí jako těleso, ale vyřízne otvor v hostiteli (J6). */

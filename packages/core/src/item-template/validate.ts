@@ -41,6 +41,14 @@ function frontIssues(d: CustomTemplateDef, mounts: readonly string[]): FormulaIs
     out.push({ path: 'mounts', message: 'úchytka čela má jen uložení „front“ – ostatní uložení odeber' });
   if (d.function !== 'hardware')
     out.push({ path: 'function', message: 'úchytka čela (uložení „front“) má funkci „hardware“ (kování)' });
+  // Úchytku čela kreslí skříň z konvexních těles (cabinet/handle-custom.ts), síť neumí.
+  (d.parts ?? []).forEach((p, i) => {
+    if (p.shape?.kind === 'revolve' || p.shape?.kind === 'tube')
+      out.push({
+        path: `parts[${i}].shape.kind`,
+        message: 'úchytka čela zatím rotaci a trubku neumí – použij válec nebo profil po dráze (pathProfile)',
+      });
+  });
   return out;
 }
 

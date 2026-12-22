@@ -6,16 +6,22 @@ import type { CustomTemplateDef, PartShape } from './custom-types.ts';
 function shapeProfile(s: PartShape): Id | undefined {
   if (s.kind === 'pathProfile') return s.profileId;
   if (s.kind === 'extrusion' && 'profileId' in s.contour) return s.contour.profileId;
+  if (s.kind === 'revolve' && 'profileId' in s.profile) return s.profile.profileId;
   return undefined;
 }
+
+const FIELD: Partial<Readonly<Record<PartShape['kind'], string>>> = {
+  pathProfile: 'shape.profileId',
+  extrusion: 'shape.contour.profileId',
+  revolve: 'shape.profile.profileId',
+};
 
 /** Odkazy na profily po dílech: cesta pole (pro hlášky) a id profilu. */
 export function templateProfileRefs(t: CustomTemplateDef): { field: string; id: Id }[] {
   return t.parts.flatMap((p, i) => {
     const id = shapeProfile(p.shape);
     if (!id) return [];
-    const field = p.shape.kind === 'pathProfile' ? 'shape.profileId' : 'shape.contour.profileId';
-    return [{ field: `parts[${i}].${field}`, id }];
+    return [{ field: `parts[${i}].${FIELD[p.shape.kind] ?? 'shape'}`, id }];
   });
 }
 
@@ -29,6 +35,8 @@ function remapShape(s: PartShape, map: ReadonlyMap<Id, Id>): PartShape {
   if (s.kind === 'pathProfile') return { ...s, profileId: to(s.profileId) };
   if (s.kind === 'extrusion' && 'profileId' in s.contour)
     return { ...s, contour: { profileId: to(s.contour.profileId) } };
+  if (s.kind === 'revolve' && 'profileId' in s.profile)
+    return { ...s, profile: { profileId: to(s.profile.profileId) } };
   return s;
 }
 

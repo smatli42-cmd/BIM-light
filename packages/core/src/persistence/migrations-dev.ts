@@ -106,4 +106,8 @@ export const DEV_STEPS: Migrations = {
   // 144 → 145 (bez převodu): typy popisek nábytku `display.labelTypes` a `labelDefaults`; vazba popisky má místo
   // `fields` volitelný `typeId`. Starší popiska dostane výchozí typ Kolečko.
   144: (data) => data,
+  // 145 → 146 (bez převodu): 3D tvary – díl vlastní šablony `PartShape` umí `revolve`, `tube`, `loft` (s `hollow`,
+  // `shell`, u obrysu `fillet`, `slope` a `edge`), díl role `odečíst` s volitelným `from`; vestavěné zařizovací
+  // předměty mají další míry (chybějící = výchozí) a dvě nové šablony.
+  145: (data) => data,
 };

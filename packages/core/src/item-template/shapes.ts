@@ -7,13 +7,19 @@ import type { CabinetProfilePart } from '../cabinet/profile-part.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import { convexOf } from '../cutout/plate.ts';
 import type { Vec2 } from '../geometry/index.ts';
-import { ringPolygon, selfCrossAt } from '../profile/contour.ts';
-import { profileContour, profileOrigin } from '../profile/profile.ts';
-import type { ProfileDef } from '../profile/types.ts';
+import { meshProblem, pointsBox, type TriMesh } from '../mesh/index.ts';
 import { signedArea } from '../slab/geometry.ts';
-import { FormulaError, issueOf, type FormulaIssue } from './formula/ast.ts';
-import { evaluateNumber, type FormulaScope } from './formula/evaluate.ts';
-import type { ContourSrc, Formula, PartAxis, PartShape } from './custom-types.ts';
+import type { PartAxis, PartShape } from './custom-types.ts';
+import {
+  contourOf,
+  contourProblem,
+  pathOf,
+  profileOf,
+  type ShapeCtx,
+  type TemplateProfiles,
+} from './shape-context.ts';
+import { revolve } from './shapes-revolve.ts';
+import { tube } from './shapes-tube.ts';
 
 /** Konvexní hranol v soustavě kusu: podstavy a, b se stejným počtem bodů. */
 export interface SolidPiece {
@@ -21,8 +27,7 @@ export interface SolidPiece {
   readonly b: readonly Vec3[];
 }
 
-/** Profily projektu (model.profiles) pro obrys a profil po dráze. */
-export type TemplateProfiles = Readonly<Record<string, ProfileDef>>;
+export type { TemplateProfiles };
 
 /** Kvádr dílu (počátek + rozměry) v soustavě kusu. */
 export interface PartBox {
@@ -40,21 +45,16 @@ export interface ShapeGeometry {
   readonly pieces: readonly SolidPiece[];
   readonly outline?: readonly Vec2[];
   readonly round?: boolean;
+  /** Těleso ze sítě (rotace, trubka – navrh-3d-tvary T2); `pieces` je pak prázdné. */
+  readonly mesh?: TriMesh;
 }
 
 /** Výchozí počet stěn válce (navrh-p2b-sablony 8) a rozsah. */
 export const CYLINDER_SIDES = 24;
 export const CYLINDER_SIDES_RANGE = [8, 64] as const;
 
-interface Ctx {
-  readonly path: string;
-  readonly scope: FormulaScope;
-  readonly profiles: TemplateProfiles;
-  readonly issues: FormulaIssue[];
-}
-
 /** Rovina kolmá k ose: (u, v) a poloha po ose w → bod kusu. */
-const toVec = (axis: PartAxis, u: number, v: number, w: number): Vec3 =>
+export const toVec = (axis: PartAxis, u: number, v: number, w: number): Vec3 =>
   axis === 'z' ? { x: u, y: v, z: w } : axis === 'y' ? { x: u, y: w, z: v } : { x: w, y: u, z: v };
 
 /** Kvádr dílu v rovině osy: počátek a rozměry (u, v) a úsek po ose (w). */
@@ -105,47 +105,11 @@ function cylinder(b: PartBox, axis: PartAxis, sides: number): ShapeGeometry {
   };
 }
 
-function num(f: Formula, path: string, c: Ctx): number | null {
-  const v = evaluateNumber(f, c.scope);
-  if (v instanceof FormulaError) {
-    c.issues.push(issueOf(path, v));
-    return null;
-  }
-  return v;
-}
-
-function profileOf(id: string, path: string, c: Ctx): ProfileDef | null {
-  const p = c.profiles[id];
-  if (!p) c.issues.push({ path, message: `profil ${id} v projektu není (profile.list)` });
-  return p ?? null;
-}
-
-/** Obrys ze zdroje v jeho vlastních mírách; profil s počátkem v levém dolním rohu obálky. */
-function contourOf(src: ContourSrc, path: string, c: Ctx): Vec2[] | null {
-  if ('profileId' in src) {
-    const p = profileOf(src.profileId, `${path}.profileId`, c);
-    if (!p) return null;
-    const o = profileOrigin(p);
-    const ring = ringPolygon(profileContour(p)).map((q) => ({ x: q.x - o.x, y: q.y - o.y }));
-    const [mu, mv] = [Math.min(...ring.map((q) => q.x)), Math.min(...ring.map((q) => q.y))];
-    return ring.map((q) => ({ x: q.x - mu, y: q.y - mv }));
-  }
-  const before = c.issues.length;
-  const points = src.points.map(([u, v], i) => ({
-    x: num(u, `${path}.points[${i}][0]`, c) ?? 0,
-    y: num(v, `${path}.points[${i}][1]`, c) ?? 0,
-  }));
-  if (c.issues.length > before) return null;
-  return ringPolygon({ points, bulges: src.bulges ?? points.map(() => 0) });
-}
-
-function contourProblem(ring: readonly Vec2[]): string | null {
-  if (ring.length < 3) return 'obrys potřebuje aspoň 3 body';
-  if (selfCrossAt(ring)) return 'hrany obrysu se kříží';
-  return Math.abs(signedArea(ring)) < 1 ? 'obrys má nulovou plochu' : null;
-}
-
-function extrusion(b: PartBox, s: Extract<PartShape, { kind: 'extrusion' }>, c: Ctx): ShapeGeometry | null {
+function extrusion(
+  b: PartBox,
+  s: Extract<PartShape, { kind: 'extrusion' }>,
+  c: ShapeCtx,
+): ShapeGeometry | null {
   const path = `${c.path}.shape.contour`;
   const raw = contourOf(s.contour, path, c);
   if (!raw) return null;
@@ -172,19 +136,11 @@ function extrusion(b: PartBox, s: Extract<PartShape, { kind: 'extrusion' }>, c: 
 function pathProfile(
   b: PartBox,
   s: Extract<PartShape, { kind: 'pathProfile' }>,
-  c: Ctx,
+  c: ShapeCtx,
 ): ShapeGeometry | null {
   const p = profileOf(s.profileId, `${c.path}.shape.profileId`, c);
-  const before = c.issues.length;
-  const pts = s.path.map((q, i) => {
-    const at = `${c.path}.shape.path[${i}]`;
-    return {
-      x: b.x + (num(q.x, `${at}.x`, c) ?? 0),
-      y: b.y + (num(q.y, `${at}.y`, c) ?? 0),
-      z: b.z + (num(q.z, `${at}.z`, c) ?? 0),
-    };
-  });
-  if (!p || c.issues.length > before) return null;
+  const pts = pathOf(s.path, b, c);
+  if (!p || !pts) return null;
   const part = {
     id: '',
     name: '',
@@ -204,10 +160,19 @@ function pathProfile(
   return { box: boxOfPoints(pieces.flatMap((q) => [...q.a, ...q.b])), pieces };
 }
 
-/** Tělesa tvaru PS3 (válec, vytažený obrys, profil po dráze); kvádr a zaoblený kvádr = null bez chyby. */
-export function shapeGeometry(shape: PartShape, b: PartBox, ctx: Ctx): ShapeGeometry | null {
+/** Síť tvaru jako díl: obálka a kontrola uzavřenosti a objemu (navrh-3d-tvary 7.1). */
+function meshGeometry(mesh: TriMesh | null, c: ShapeCtx): ShapeGeometry | null {
+  const problem = mesh && meshProblem(mesh);
+  if (problem) c.issues.push({ path: `${c.path}.shape`, message: problem });
+  return !mesh || problem ? null : { box: pointsBox(mesh.points), pieces: [], mesh };
+}
+
+/** Tělesa tvaru: PS3 válec, vytažený obrys, profil po dráze; T2 rotace a trubka (síť); kvádr a zaoblený kvádr = null bez chyby. */
+export function shapeGeometry(shape: PartShape, b: PartBox, ctx: ShapeCtx): ShapeGeometry | null {
   if (shape.kind === 'cylinder') return cylinder(b, shape.axis, shape.sides ?? CYLINDER_SIDES);
   if (shape.kind === 'extrusion') return extrusion(b, shape, ctx);
   if (shape.kind === 'pathProfile') return pathProfile(b, shape, ctx);
+  if (shape.kind === 'revolve') return meshGeometry(revolve(b, shape, ctx), ctx);
+  if (shape.kind === 'tube') return meshGeometry(tube(b, shape, ctx), ctx);
   return null;
 }

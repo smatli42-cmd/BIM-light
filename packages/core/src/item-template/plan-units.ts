@@ -1,9 +1,18 @@
 // Půdorysné průměty dílů vlastní šablony (navrh-p2b-sablony 4.5, PS4): každý díl jako jedna nebo víc
 // „jednotek“ s obrysem shora a výškou horní plochy. Válec a obrys s osou z = jejich obrys, zaoblený kvádr =
 // obdélník se zaoblenými rohy, vytažení s osou x / y po konvexních kusech (schod boku křesla je pak vidět),
-// profil po dráze = sjednocený průmět kusů trubky (bez čar ve spojích), ostatní obdélník.
+// profil po dráze = sjednocený průmět kusů trubky (bez čar ve spojích), rotace a trubka (síť) = silueta shora
+// a viditelné vyznačené hrany (okraj mísy), ostatní obdélník.
 import { unionRings, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import {
+  FULL_DEPTH,
+  meshSilhouette,
+  rayDepth,
+  visibleEdges,
+  type MeshView,
+  type TriMesh,
+} from '../mesh/index.ts';
 import { convexHull } from '../outline2d/union.ts';
 import type { PartSolid } from './parts.ts';
 import type { SolidPiece } from './shapes.ts';
@@ -13,6 +22,8 @@ export interface PlanUnit {
   readonly poly: PlanePolygon;
   readonly top: number;
   readonly bottom: number;
+  /** Vyznačené hrany sítě vidět shora (lomené čáry, uzavřená končí začátkem). */
+  readonly lines?: readonly (readonly Vec2[])[];
   /** Díl výřez (kreslí se jen obrys čárkovaně). */
   readonly cut: boolean;
 }
@@ -56,8 +67,20 @@ const single = (s: PartSolid, ring: readonly Vec2[]): PlanUnit[] => [
   { poly: { outer: ring, holes: [] }, top: s.z + s.dz, bottom: s.z, cut: s.cut },
 ];
 
+/** Pohled shora na síť. */
+const TOP: MeshView = { flat: (p) => ({ x: p.x, y: p.y }), depth: (p) => -p.z };
+
+/** Síť shora: silueta (s otvory) a vyznačené hrany; hrany nese první plocha. */
+function meshUnits(s: PartSolid, m: TriMesh): PlanUnit[] {
+  const shape = meshSilhouette(m, TOP, FULL_DEPTH);
+  const lines = visibleEdges(m, TOP, rayDepth(m, TOP, FULL_DEPTH.near), FULL_DEPTH, shape);
+  const base = { top: s.z + s.dz, bottom: s.z, cut: s.cut };
+  return shape.map((poly, i) => ({ poly, ...base, ...(!i && lines.length && { lines }) }));
+}
+
 /** Jednotky půdorysu jednoho dílu. */
 export function partUnits(s: PartSolid): PlanUnit[] {
+  if (s.mesh) return meshUnits(s, s.mesh);
   if (s.outline) return single(s, s.outline);
   const pcs = s.pieces ?? [];
   if (s.kind === 'extrusion' && pcs.length)

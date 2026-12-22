@@ -71,6 +71,28 @@ function kindAt(p: Vec2, i: number, u: PlanUnit, all: readonly PlanUnit[], outli
   return all.some((o) => !o.cut && o.top > u.top + Z_EPS && inside(o.poly, p)) ? 'hidden' : 'seen';
 }
 
+/** Otevřená čára po úsecích stejného druhu. */
+function openLines(pieces: readonly Piece[]): SymbolShape[] {
+  const out: SymbolShape[] = [];
+  let run: Piece[] = [];
+  const flush = () => {
+    const head = run[0];
+    if (head && head.kind !== 'skip')
+      out.push({
+        points: [head.a, ...run.map((x) => x.b)],
+        closed: false,
+        role: head.kind === 'hidden' ? 'hidden' : 'inner',
+      });
+    run = [];
+  };
+  for (const x of pieces) {
+    if (run[0] && run[0].kind !== x.kind) flush();
+    run.push(x);
+  }
+  flush();
+  return out;
+}
+
 /** Úseky obrysu jednotky spojené do lomených čar stejného druhu (celý vidět = uzavřený obrys). */
 function ringLines(ring: readonly Vec2[], pieces: readonly Piece[]): SymbolShape[] {
   const role = (k: Kind): SymbolLineRole => (k === 'hidden' ? 'hidden' : 'inner');
@@ -80,21 +102,7 @@ function ringLines(ring: readonly Vec2[], pieces: readonly Piece[]): SymbolShape
     return first.kind === 'skip' ? [] : [{ points: ring, closed: true, role: role(first.kind) }];
   // Začít na změně druhu, aby se čára nepřetrhla na začátku obrysu.
   const start = pieces.findIndex((x, k) => x.kind !== (pieces.at(k - 1) as Piece).kind);
-  const ordered = [...pieces.slice(start), ...pieces.slice(0, start)];
-  const out: SymbolShape[] = [];
-  let run: Piece[] = [];
-  const flush = () => {
-    const head = run[0];
-    if (head && head.kind !== 'skip')
-      out.push({ points: [head.a, ...run.map((x) => x.b)], closed: false, role: role(head.kind) });
-    run = [];
-  };
-  for (const x of ordered) {
-    if (run[0] && run[0].kind !== x.kind) flush();
-    run.push(x);
-  }
-  flush();
-  return out;
+  return openLines([...pieces.slice(start), ...pieces.slice(0, start)]);
 }
 
 function unitLines(i: number, all: readonly PlanUnit[], outline: readonly PlanePolygon[], under: boolean) {
@@ -103,8 +111,8 @@ function unitLines(i: number, all: readonly PlanUnit[], outline: readonly PlaneP
     ...all.filter((_, j) => j !== i).flatMap((o) => ringsOf(o.poly)),
     ...outline.flatMap(ringsOf),
   ];
-  return ringsOf(u.poly).flatMap((ring) => {
-    const pieces = edges(ring).flatMap(([a, b]) => {
+  const piecesOf = (sides: readonly [Vec2, Vec2][]) =>
+    sides.flatMap(([a, b]) => {
       const ts = splits(a, b, others);
       return ts.slice(1).map((t1, k) => {
         const t0 = ts[k] as number;
@@ -113,8 +121,16 @@ function unitLines(i: number, all: readonly PlanUnit[], outline: readonly PlaneP
         return { a: at(t0), b: at(t1), kind };
       });
     });
-    return ringLines(ring, pieces);
-  });
+  return [
+    ...ringsOf(u.poly).flatMap((ring) => ringLines(ring, piecesOf(edges(ring)))),
+    ...(u.lines ?? []).flatMap((l) => {
+      const [a, z] = [l[0] as Vec2, l.at(-1) as Vec2];
+      const loop = l.length > 3 && Math.hypot(a.x - z.x, a.y - z.y) < EPS;
+      const ring = loop ? l.slice(0, -1) : l;
+      const pieces = piecesOf(loop ? edges(ring) : edges(ring).slice(0, -1));
+      return loop ? ringLines(ring, pieces) : openLines(pieces);
+    }),
+  ];
 }
 
 const closed = (role: SymbolLineRole) => (q: PlanePolygon) =>
