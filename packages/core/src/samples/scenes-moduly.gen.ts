@@ -158,6 +158,7 @@ export * as scenes_upravy from './scenes-upravy.ts';
 export * as scenes_vikyr_strecha from './scenes-vikyr-strecha.ts';
 export * as scenes_vikyr_typ from './scenes-vikyr-typ.ts';
 export * as scenes_vikyr from './scenes-vikyr.ts';
+export * as scenes_vlastni_dily from './scenes-vlastni-dily.ts';
 export * as scenes_vlastni_madla from './scenes-vlastni-madla.ts';
 export * as scenes_vykres_obkladu from './scenes-vykres-obkladu.ts';
 export * as scenes_vykresy_v2 from './scenes-vykresy-v2.ts';

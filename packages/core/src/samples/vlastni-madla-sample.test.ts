@@ -15,7 +15,7 @@ describe('STAV-p2b KOV: scéna vlastních madel', () => {
     expect(names).toEqual(['Knopek válcový', 'Profil plochý', 'Třmen oblý']);
     const handles = Object.values(m.cabinets).flatMap((c) => cabinetHandles(c, m));
     expect(handles.length).toBeGreaterThanOrEqual(5);
-    expect(handles.every((h) => (h.pieces?.length ?? 0) > 0)).toBe(true);
+    expect(handles.every((h) => (h.custom?.shape.boxes.length ?? 0) > 0)).toBe(true);
     expect(checkIntegrity(m)).toEqual([]);
   });
 });

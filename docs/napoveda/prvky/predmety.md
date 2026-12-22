@@ -253,7 +253,20 @@ soubor, třeba s `eval(…)` ve vzorci, skončí českou chybou s cestou a nic n
 parametrické profily převezmeš i přes **Soubor › Převzít nastavení…** (přepsaná šablona přepočítá kusy).
 Vyzkoušej ve scéně [Sdílení šablon předmětů](ukazka:sablony-sdileni).
 
-**Vlastní madlo:** šablona s uložením **na čelo** se dá použít jako úchytka dvířek a zásuvek – jako vestavěné
+**Díl nábytku:** šablona nemusí být samostatný kus. V editoru šablon v sekci *Předmět* volba **Slouží jako** určí,
+kde ji program nabídne:
+
+- **úchytka na čelo** – ve skříni, Vzhled čel › Úchytka;
+- **podnož stolu** – ve stole, Podnož. Vršek dosedne pod desku;
+- **podpěra police** – u police, Kování › Konzole. Vršek dosedne pod polici, zadní strana na stěnu nebo záda.
+
+U podnože a podpěry pod tím zvolíš, která míra šablony **převezme** šířku, hloubku a výšku stolu nebo hloubku
+police; *pevná* se nemění. Rám, který stojí na obou koncích stolu, kresli úzký v šířce a dej *Pod stůl patří: Dvě*.
+Úprava šablony změní všechna použití. Použitou šablonu program nesmaže a vypíše, kde je. Díl jde s nábytkem do
+schránky, do Moje atypy i do jiného projektu, je ve výpisu kování s materiálem a kontrola hlásí náraz do dílce.
+Vyzkoušej ve scéně [Vlastní díly nábytku](ukazka:vlastni-dily): rámy X, lichoběžník, trubková podnož a konzole.
+
+**Vlastní madlo:** šablona, která **slouží jako úchytka na čelo**, se dá použít jako úchytka dvířek a zásuvek – jako vestavěné
 madlo, knoflík nebo lišta. Osy šablony: šířka = napříč madlem, délka = podél čela, výška = odstup od čela.
 V panelu skříně (Vzhled čel › Úchytka) a v editoru skříně se vlastní madla projektu objeví jako další
 dlaždice s kresbou zepředu; poloha (svisle / vodorovně, nahoře / uprostřed / dole, strana, odsazení) se

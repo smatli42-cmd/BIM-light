@@ -448,7 +448,7 @@ Vyzkoušej ve scéně [Kuchyň do L](ukazka:kuchyn) – dřez nad skříňkou K2
   hloubky, bez mezery po zádech. Šablona **Korpus bez zad (regál)** je tak hned od začátku.
 - **Police:** šablony **Police nástěnná (konzole)** a **Police plovoucí** (35 mm na skrytých trnech) v nabídce
   Nábytek › Police nebo v editoru tlačítkem Šablona. Konzole jsou dvě 100 mm od konců, další přibude od
-  rozpětí 800 mm; počet jde změnit u police (*Kování*).
+  rozpětí 800 mm; počet i tvar jde změnit u police (*Kování*), i na [vlastní díl](napoveda:predmety).
 - **Průhyb:** je-li rozpětí police mezi podporami větší, než dovoluje tabulka (DTD 18: 800, DTD 25: 1 000,
   MDF 19: 750, masiv 20: 900, sklo 8: 600 mm), editor ukáže hlášku, např. „Police d1: rozpětí 1 100 mm, pro
   DTD 18 doporučeno do 800 mm“. Pomůže další konzole nebo silnější deska. Tabulku jde upravit (příkaz
