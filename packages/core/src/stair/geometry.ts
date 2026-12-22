@@ -30,41 +30,55 @@ export interface StairGeometry {
 const perModel = new WeakMap<Model, WeakMap<Stair, StairGeometry | string>>();
 
 /**
- * stairGeometry s mezipamětí pro jeden stav modelu (model i schodiště jsou neměnné): kresba kót, výškových kót
- * a popisů v řezu se ptá na totéž schodiště mnohokrát za jedno překreslení (kontrola K5a).
+ * Geometrie schodiště, nebo text chyby (neznámý typ, stopa nejde postavit, výška). Pro jeden stav modelu se počítá
+ * jednou (model i schodiště jsou neměnné): kresba, výběr, pohyb myši i kóty se ptají na totéž schodiště mnohokrát
+ * za překreslení (kontrola K5a, fronta R1204-11).
  */
-export function stairGeometryOf(model: Model, s: Stair): StairGeometry | string {
+export function stairGeometry(model: Model, s: Stair): StairGeometry | string {
   let m = perModel.get(model);
   if (!m) perModel.set(model, (m = new WeakMap()));
   const hit = m.get(s);
-  if (hit) return hit;
-  const g = stairGeometry(model, s);
+  if (hit !== undefined) return hit;
+  const g = compute(model, s);
   m.set(s, g);
   return g;
 }
 
-/** Geometrie schodiště, nebo text chyby (neznámý typ, stopa nejde postavit, výška). */
-export function stairGeometry(model: Model, s: Stair): StairGeometry | string {
-  const type = model.stairTypes?.[s.typeId];
-  if (!type) return `Typ schodiště ${s.typeId} neexistuje`;
-  const fromLine = s.footprintFrom === 'line';
-  const shape = fromLine ? pathError(s.points, s.corners) : null;
-  if (shape) return shape;
-  let h;
-  try {
-    h = resolveHeight(model, s.height);
-  } catch (e) {
-    return (e as Error).message;
-  }
-  const H = h.top - h.bottom;
-  if (!(H > 0)) return 'Vršek schodiště musí být nad nástupem';
-  const rules = model.stairRules?.[type.rulesId] ?? null;
+/** Dřívější jméno téže funkce. */
+export const stairGeometryOf = stairGeometry;
+
+type Shape = Pick<StairGeometry, 'steps' | 'center' | 'layout' | 'skeleton'>;
+interface ShapeInput {
+  readonly type: StairType;
+  readonly rules: StairRules | null;
+  readonly bottom: number;
+  readonly height: number;
+}
+/** Poslední tvar schodiště: změna jiného prvku modelu kostru (zabíhavé stupně) znovu nepočítá. */
+const shapes = new WeakMap<Stair, { readonly input: ShapeInput; readonly shape: Shape | string }>();
+
+function shapeOf(s: Stair, x: ShapeInput): Shape | string {
+  const old = shapes.get(s);
+  const keep =
+    old &&
+    old.input.type === x.type &&
+    old.input.rules === x.rules &&
+    old.input.bottom === x.bottom &&
+    old.input.height === x.height;
+  if (keep) return old.shape;
+  const shape = computeShape(s, x);
+  shapes.set(s, { input: x, shape });
+  return shape;
+}
+
+/** Kostra ze stopy a pravidel dělení, rozvržení a souhrn stupňů. */
+function computeShape(s: Stair, { type, rules, bottom, height }: ShapeInput): Shape | string {
   const skeleton = stairSkeleton({
     zones: s.footprint,
     division: s.division,
     steps: s.steps,
-    bottom: h.bottom,
-    height: H,
+    bottom,
+    height,
     riserMax: type.riserMax,
     winderMethod: s.winderMethod ?? 'proportional',
     winderMin: rules?.winderMin ?? 130,
@@ -72,18 +86,37 @@ export function stairGeometry(model: Model, s: Stair): StairGeometry | string {
   if (typeof skeleton === 'string') return skeleton;
   const { layout, center } = skeletonLayout(
     skeleton,
-    fromLine ? centerPath(s.points, s.lineAt, s.width) : null,
+    s.footprintFrom === 'line' ? centerPath(s.points, s.lineAt, s.width) : null,
   );
   const tread = skeleton.flights.find((f) => f.treads > 0)?.going ?? 0;
   const steps: StairSteps = {
-    height: H,
+    height,
     risers: skeleton.risers,
     riser: skeleton.rise,
     tread,
     slope: (Math.atan2(skeleton.rise, tread) * 180) / Math.PI,
   };
-  const floors = stairFloors(model, layout, h.bottom, h.top);
-  return { type, rules, bottom: h.bottom, top: h.top, steps, center, layout, skeleton, floors };
+  return { steps, center, layout, skeleton };
+}
+
+function compute(model: Model, s: Stair): StairGeometry | string {
+  const type = model.stairTypes?.[s.typeId];
+  if (!type) return `Typ schodiště ${s.typeId} neexistuje`;
+  const bad = s.footprintFrom === 'line' ? pathError(s.points, s.corners) : null;
+  if (bad) return bad;
+  let h;
+  try {
+    h = resolveHeight(model, s.height);
+  } catch (e) {
+    return (e as Error).message;
+  }
+  const height = h.top - h.bottom;
+  if (!(height > 0)) return 'Vršek schodiště musí být nad nástupem';
+  const rules = model.stairRules?.[type.rulesId] ?? null;
+  const shape = shapeOf(s, { type, rules, bottom: h.bottom, height });
+  if (typeof shape === 'string') return shape;
+  const floors = stairFloors(model, shape.layout, h.bottom, h.top);
+  return { type, rules, bottom: h.bottom, top: h.top, ...shape, floors };
 }
 
 export const allStairs = (model: Model): Stair[] => Object.values(model.stairs ?? {});
