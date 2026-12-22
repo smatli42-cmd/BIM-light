@@ -12,7 +12,7 @@ const side = async (page: Page, name: string) => (await temps(page)).find((t) =>
 
 test.beforeEach(async ({ page }) => {
   await openFlag(page, '&ukazka=docasne-koty&flags=docasne-koty');
-  await page.evaluate(() => window.__bim!.setView(0.1, 5000, 3500));
+  await page.evaluate(() => window.__bim!.setView(0.1, 250, 780));
 });
 
 test(`${T} 1 a 3: klik na stolek ukáže odstupy, přepis čísla ho posune, Esc nic, Zpět vrátí`, async ({
