@@ -11,7 +11,8 @@ import {
 } from './grid.ts';
 import { openingSetInsulationOverlap, openingSetSillShape } from './sill.ts';
 import { TAG_COMMANDS } from './tags.ts';
-import { windowTypeCreate, windowTypeDelete, windowTypeDuplicate, windowTypeUpdate } from './type.ts';
+import { windowTypeDuplicate } from './type-copy.ts';
+import { windowTypeCreate, windowTypeDelete, windowTypeUpdate } from './type.ts';
 
 export const WINDOW_COMMANDS = [
   windowPlace,

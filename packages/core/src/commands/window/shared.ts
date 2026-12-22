@@ -5,7 +5,12 @@ import type { Model } from '../../model/types.ts';
 import { putOpenings } from '../../model/update.ts';
 import { OPERATIONS, PANEL_FILLS } from '../../panel-grid/types.ts';
 import { windowInstancesOf, nextMark } from '../../window/describe.ts';
-import { templateByKey, typeFromTemplate, WINDOW_TEMPLATES } from '../../window/library.ts';
+import {
+  templateByKey,
+  ROOF_WINDOW_TEMPLATES,
+  typeFromTemplate,
+  WINDOW_TEMPLATES,
+} from '../../window/library.ts';
 import type { WindowType } from '../../window/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { fail } from '../types.ts';
@@ -22,6 +27,12 @@ export const putType = (m: Model, t: WindowType): Model => ({
 export const TEMPLATE_KEY = S.enumOf(
   WINDOW_TEMPLATES.map((t) => t.key),
   'šablona (windowTemplate.list): okno-1k, dvere-1k, okno-francouzske…',
+);
+
+/** Šablona pro nový typ: i střešní okna (do stěny ani do střechy se tím nic nevkládá). */
+export const ANY_TEMPLATE_KEY = S.enumOf(
+  [...WINDOW_TEMPLATES, ...ROOF_WINDOW_TEMPLATES].map((t) => t.key),
+  'šablona (windowTemplate.list): okno-1k, dvere-1k, stresni-kyvne-78x118…',
 );
 
 export const GRID_PATH: JsonSchema = {
