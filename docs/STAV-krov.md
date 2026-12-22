@@ -295,3 +295,9 @@ Zadání v `docs/rozhodnuti-prvky-stavby.md` › 11 › Ruční kreslení prvků
      m³ po průřezech), výkres půdorys krovu (popisy prvků), příčná vazba (řez s kótami a popisy).
    - ~~Hned po krovu – vikýř~~ hotovo 2026-11-30 – v `docs/STAV-vikyr.md` (výměny u otvorů ve střeše
      `roof-frame/trimmers.ts`, krokve přerušené výměnou, pozednice přetnutá otvorem).
+
+## Rozhodl Code (ukázka dům s podkrovím 2026-12-22, k potvrzení)
+
+1. Dvě střešní okna v sousedních polích mají mezi sebou **jednu společnou krokev** uprostřed mezery, když se do ní dvě
+   nevejdou (tesařská praxe: krokev mezi okny nese obě výměny) – DP-8.
+2. Volba „Krokev v přesahu štítu“ vypnutá: přesah nese laťování, první krokev je u líce štítu (DP-9).

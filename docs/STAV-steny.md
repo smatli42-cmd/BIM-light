@@ -340,3 +340,13 @@ Stěny Z1:
 - **Čelní čára volného konce** se při vypnutí schová jen v přímé části čela (u odstupňovaného čela
   vrstev zůstanou schody).
 - Konce stěn a značka osy se přepínají v panelu stěny (sekce Zobrazení), ale platí pro celý styl okna.
+
+## Rozhodl Code (ukázka dům s podkrovím 2026-12-22, k potvrzení)
+
+1. Příčka patra, která stojí ve skladbě podlahy, se v ní napojí na zeď nižšího podlaží pod obvodem (Revit spojuje
+   stěny podle skutečné výšky) – fasádou neprojde (DP-6).
+2. Spára mezi zdmi **stejného typu** v jedné přímce se v řezu ani v pohledu nekreslí; různé typy ji mají (DP-16).
+3. Štít nad stropem napojeným na střechu jde až ke krytině: nad stropem platí spodní líc zbylých vrstev střechy (DP-4).
+4. Kontrola překryvu bere i výšku: zdi jednoho podlaží nad sebou nejsou překryv (DP-11).
+5. Koruna zdi pod pozednicí zůstává rovná v celé tloušťce (pravidlo uživatele z 2026-11-28); dotažení vrstev vedle
+   pozednice k šikmině čeká ve frontě (DP-16, první část).

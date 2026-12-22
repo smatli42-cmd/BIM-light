@@ -317,3 +317,8 @@ Rozhodl Code 1–67 (stará řada S1–S5, 2026-12-01 až 2026-12-04) jsou v `do
      na své hraně, popis u svého ramene. Co ve stopě už není, zanikne a příkaz to ohlásí (i zamčené, Zpět vrátí);
      zlom na stupni, který schodiště nemá, se vrátí na výchozí s hláškou. Schodiště, které teď nejde postavit,
      o kóty nepřijde – jen se nekreslí, po opravě se ukážou.
+
+## Rozhodl Code (ukázka dům s podkrovím 2026-12-22, k potvrzení)
+
+1. Otvor nad schodištěm do U: zrcadlo do šířky ramene se vyřízne s rameny (pruh desky by se nedal vybetonovat ani
+   podchodit), širší zůstane deskou. Otvor je delší o obklad poslední podstupnice, ta ve stropě nestojí (DP-5).

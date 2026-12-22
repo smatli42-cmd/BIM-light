@@ -219,3 +219,8 @@ V1:
 
 V2 zvedá `SCHEMA_VERSION` na 89. Náhled nábytku (`nahledy/nabytek`) také zvyšuje `SCHEMA_VERSION`; co se sloučí do main druhé, zvýší o +1 znovu
 (prázdný krok migrace + otisky v `persistence/vzory/otisky-migraci.json`).
+
+## Rozhodl Code (ukázka dům s podkrovím 2026-12-22, k potvrzení)
+
+1. Rozsah kresby na výkrese obsahuje celé texty (šířka i otočení), ne jen jejich vztažný bod (DP-7).
+2. Změna listu, složky nebo rohového razítka pohledy znovu nekreslí – platí kresba předchozího modelu (DP-10).

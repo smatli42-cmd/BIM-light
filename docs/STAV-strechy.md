@@ -420,3 +420,7 @@ Potvrzeno uživatelem 2026-11-28 (střechy ponechat): všechna rozhodnutí níž
 1. **S2 – zbytky:** mansarda, vložení / smazání bodu obrysu, vazba na stěny (Otevřené).
 2. ~~S3 – napojení~~ hotovo 2026-11-28 (zbytky v Otevřené).
 3. ~~S4a – trám~~ hotovo 2026-11-28; dál S4b–S4d a vikýř (bod 0).
+
+## Rozhodl Code (ukázka dům s podkrovím 2026-12-22, k potvrzení)
+
+1. Popis střešního okna jde posunout myší i příkazem `opening.setTagOffset` a kreslí se nad stěnami (DP-14).

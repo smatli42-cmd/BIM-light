@@ -287,3 +287,12 @@ před převodem, sjednocené chování drží `unified.test.ts`. Kde se řez li�
   Velikosti značky jsou násobky výšky popisu (bez nové položky velikostí na papíře). Pohledy (fasády)
   značku v půdorysu nemají (české výkresy je nekreslí). Názvy pohledů podle strany, kam fasáda hledí
   (Pohled jižní…), označení 1–4. Okno řezu je zatím dialog nad výkresem jako okno výkazu.
+
+## Rozhodl Code (ukázka dům s podkrovím 2026-12-22, k potvrzení)
+
+1. **Pohled na fasádu má neprůhledné sklo** – interiér se skrz okna nekreslí (Archicad výchozí, česká praxe pohledů).
+   V řezu zůstává průhledné (DP-15).
+2. Pohled na střechu má čáru okapu pod krytinou; pás pod ní je čelo krokví nebo okapní prkno. Přeruší ji vikýř (DP-15).
+3. Štít zčásti za rovinou řezu se promítne jen výškou, jakou má za ní, a střecha ho zakryje podle hloubky v daném
+   bodě (DP-12).
+4. Výšková kóta v půdorysu bere desku jen pod rovinou řezu (1 000 mm nad podlahou), podhled nad ní ne (DP-13).

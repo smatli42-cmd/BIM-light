@@ -59,14 +59,16 @@ function faceOf(roofId: Id, pts: readonly Vec3[], ring: readonly Vec2[]): RoofFa
   return { roofId, polygon: signedArea(polygon) < 0 ? polygon.reverse() : polygon, ...plane };
 }
 
+const near = (p: Vec2, q: Vec2) => Math.hypot(p.x - q.x, p.y - q.y) < 0.1;
+
 /** Stejný obrys bod po bodu (na 0,1 mm). */
 const sameRing = (a: readonly Vec2[], b: readonly Vec2[]): boolean =>
-  a.length === b.length && a.every((p, i) => Math.hypot(p.x - b[i]!.x, p.y - b[i]!.y) < 0.1);
+  a.length === b.length && a.every((p, i) => near(p, b[i] as Vec2));
 
 /** Obrys bez zdvojených bodů a hrotů nulové šířky (pokosy vrstev se na nároží liší o zlomky mm). */
 function tidy(ring: readonly Vec2[]): Vec2[] {
   const flat = (p: Vec2, i: number, r: readonly Vec2[]) =>
-    Math.abs(signedArea([r.at(i - 1)!, p, r[(i + 1) % r.length]!])) < 1;
+    Math.abs(signedArea([r.at(i - 1) as Vec2, p, r[(i + 1) % r.length] as Vec2])) < 1;
   let out = [...ring];
   for (let i = out.findIndex(flat); i >= 0 && out.length > 3; i = out.findIndex(flat))
     out = out.filter((_, j) => j !== i);

@@ -124,3 +124,13 @@ vazba na místnost / stěny 2026-11-27) jsou v `docs/STAV-archiv-2.md`.
 15. Rozdělená hrana: každá část dostane hranu se stejnou referencí a odsazením; styk = střed mezi koncem
     předchozí a začátkem další části. Rovnoběžné čáry s odsazením > 1 mm spojí volná hrana (schod).
 16. Hrana, která se do jiného projektu / podlaží kopíruje bez své stěny, se uvolní (ne odmítnutí příkazu).
+
+## Rozhodl Code (ukázka dům s podkrovím 2026-12-22, k potvrzení)
+
+1. **Výměra místnosti kolem schodiště** je bez otvoru ve stropě pod ní – otvor podlahu nemá. Zdroj: nařízení
+   vlády 366/2013 Sb. § 3 odst. 2 (https://www.zakonyprolidi.cz/cs/2013-366): u bytu ve více podlažích se k ploše
+   místností počítá jen dolní průmět schodiště, tedy jednou, ve spodním podlaží.
+   Stejný obrys má skladba podlahy, podhled i výkaz ploch (fronta-nalezu-2 DP-3).
+2. **Povrchy pod šikminou:** malba a obklad končí na rovině střechy; podhled místnosti jde po šikmině a ve výkazu je
+   její skutečná (šikmá) plocha v řádku „Strop“ (DP-2).
+3. Líc místnosti přes dvě stěny v jedné přímce se dělí na jejich styku – každý kus má svou výšku a otvory (DP-2).

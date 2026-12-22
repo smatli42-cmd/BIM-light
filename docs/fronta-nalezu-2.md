@@ -307,23 +307,25 @@ Výkres, model a snímky zůstaly mimo repo.
 
 ## Ukázka dům s podkrovím (2026-12-22)
 
-Nalezeno při stavbě `?ukazka=dum-podkrovi`; v ukázce je všechno obejité, program se neměnil.
+Nalezeno při stavbě `?ukazka=dum-podkrovi`; opraveno 2026-12-22, obejití v ukázce jsou zrušená.
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| DP-1 | střední | A | **Nekonečná rekurze (Maximum call stack)** ve výšce stěny: `wall-height/base-slab.ts` onWall → `wallGeometry` → `openingPlanCut` → výška stěny. Vyvolání: dvě podlaží se stropem, v obvodové zdi podkroví (nad zdí 1.NP) okno s parapetem 1 150–1 500, pak `roofWindow.place`. |
-| DP-2 | střední | A | `covering/wall-surfaces.ts` faceHeights nezná připojení ke střeše: malba a obklad podkroví jsou obdélník do výšky místnosti a ve 3D trčí nad střechu. Vyvolání: místnost v podkroví se štítem, `covering.assign` na stěny. |
-| DP-3 | střední | A | Podlaha a podhled místnosti neznají otvor schodiště (3D: podlaha přes schodišťovou díru) a plocha horní haly díru započítá. Vyvolání: schodiště s otvorem ve stropě, místnost kolem něj, podlaha místnosti. |
-| DP-4 | střední | A | Po `slab.joinRoof` končí štítová zeď připojená ke střeše vodorovně u podhledu: `wall-roof/underside.ts` roofFaces bere jen nejnižší vrstvu. Vyvolání: strop podkroví spojit se střechou, pak `wall.attachRoof` na štít. |
-| DP-5 | střední | A | Vygenerovaný otvor schodiště do U je o 20 mm kratší než obklad poslední podstupnice a nad mezerou mezi rameny nechá pruh desky. Obejití: `slabOpening.setOutline`. |
-| DP-6 | střední | A | Příčka podkroví ze stropu (pod skladbou podlahy −150) ve 3D prochází obvodovou zdí 1.NP do fasády, když zeď 1.NP končí na úrovni podlaží. Obejití: zdi 1.NP do horního líce stropu. |
-| DP-7 | střední | A | Rozsah kresby na výkrese počítá z textu jen vztažný bod (`sheet/source.ts` envelope): výšková kóta u hřebene a popis skladby na kraji řezu jsou na listu seříznuté. Vyvolání: pohled s výškovou kótou hřebene dát na list. Obejití: `sheet.cropDrawing` s větším obdélníkem. |
-| DP-8 | střední | A | `roofWindow.place` s `fitRafters`: okna v sousedních polích dostanou dvě krajní krokve přes sebe (o 63 mm; `roof-frame/trimmers.ts` holeRafterPositions). |
-| DP-9 | střední | A | `roofFrame.create` / `update` › `gableRafters: false` se nikde nečte (`roof-frame/rafters.ts` planePositions). |
-| DP-10 | střední | C | `sheet.place` kreslí pokaždé celý pohled znovu (mezipaměť platí pro jeden model): v zařízeném domě ~0,36 s na kresbu, 9 kreseb ~3,3 s. |
-| DP-11 | nízký | A | `model.check › overlap` nehledí na výšku: rovnoběžné zdi jednoho podlaží nad sebou hlásí jako překryv (`check/walls.ts`). |
-| DP-12 | nízký | A | Řez rovnoběžný s hřebenem: štít zčásti za rovinou řezu se promítne celý (`section/projection.ts` wallProjection). Obejití: `range.top` řezu. |
-| DP-13 | nízký | A | `planLevelDim.create` v podkroví bez `ref` vezme sádrokartonový podhled (+5,564 místo +3,000). |
-| DP-14 | nízký | A | Popisek střešního okna leží na hraně zdi a nejde posunout (`opening.setTagOffset` střešní okna odmítá). |
-| DP-15 | nízký | A | Pohled na střechu: šrafa krytiny nedojde k okapu; přes skla oken je v pohledu vidět celý interiér; ve 3D má štít u okapu navíc schodovité hrany dílků. |
-| DP-16 | nízký | A | Pozednice zastaví připojenou nadezdívku přes celou tloušťku – pod šikmým podhledem zůstane mezera; rovnoběžně napojené zdi stejného typu mají v řezu a pohledu viditelnou spáru. |
+| DP-1 | ~~střední~~ | A | **Opraveno 2026-12-22** (`9677d7ac3`: výška stěny se na sebe neptá). **Nekonečná rekurze (Maximum call stack)** ve výšce stěny: `wall-height/base-slab.ts` onWall → `wallGeometry` → `openingPlanCut` → výška stěny. Vyvolání: dvě podlaží se stropem, v obvodové zdi podkroví (nad zdí 1.NP) okno s parapetem 1 150–1 500, pak `roofWindow.place`. |
+| DP-2 | ~~střední~~ | A | **Opraveno 2026-12-22** (`eaf3215eb`, `76d31eeba`: povrchy končí pod šikminou, líc přes dvě stěny se dělí). `covering/wall-surfaces.ts` faceHeights nezná připojení ke střeše: malba a obklad podkroví jsou obdélník do výšky místnosti a ve 3D trčí nad střechu. Vyvolání: místnost v podkroví se štítem, `covering.assign` na stěny. |
+| DP-3 | ~~střední~~ | A | **Opraveno 2026-12-22** (`eaf3215eb`: podlaha, podhled a výměra bez otvoru, STAV-desky Rozhodl Code). Podlaha a podhled místnosti neznají otvor schodiště (3D: podlaha přes schodišťovou díru) a plocha horní haly díru započítá. Vyvolání: schodiště s otvorem ve stropě, místnost kolem něj, podlaha místnosti. |
+| DP-4 | ~~střední~~ | A | **Opraveno 2026-12-22** (`4c76f490b`, `865c51df8`: štít jde ke krytině). Po `slab.joinRoof` končí štítová zeď připojená ke střeše vodorovně u podhledu: `wall-roof/underside.ts` roofFaces bere jen nejnižší vrstvu. Vyvolání: strop podkroví spojit se střechou, pak `wall.attachRoof` na štít. |
+| DP-5 | ~~střední~~ | A | **Opraveno 2026-12-22** (`e0e2858e5`: otvor se zrcadlem a obkladem podstupnice). Vygenerovaný otvor schodiště do U je o 20 mm kratší než obklad poslední podstupnice a nad mezerou mezi rameny nechá pruh desky. Obejití: `slabOpening.setOutline`. |
+| DP-6 | ~~střední~~ | A | **Opraveno 2026-12-22** (`f2aeeb2d9`: příčka se napojí na zeď pod obvodem). Příčka podkroví ze stropu (pod skladbou podlahy −150) ve 3D prochází obvodovou zdí 1.NP do fasády, když zeď 1.NP končí na úrovni podlaží. Obejití: zdi 1.NP do horního líce stropu. |
+| DP-7 | ~~střední~~ | A | **Opraveno 2026-12-22** (`32411a223`: rozsah s celými texty). Rozsah kresby na výkrese počítá z textu jen vztažný bod (`sheet/source.ts` envelope): výšková kóta u hřebene a popis skladby na kraji řezu jsou na listu seříznuté. Vyvolání: pohled s výškovou kótou hřebene dát na list. Obejití: `sheet.cropDrawing` s větším obdélníkem. |
+| DP-8 | ~~střední~~ | A | **Opraveno 2026-12-22** (`fd99ca57e`: společná krokev). `roofWindow.place` s `fitRafters`: okna v sousedních polích dostanou dvě krajní krokve přes sebe (o 63 mm; `roof-frame/trimmers.ts` holeRafterPositions). |
+| DP-9 | ~~střední~~ | A | **Opraveno 2026-12-22** (`fd99ca57e`: volba platí). `roofFrame.create` / `update` › `gableRafters: false` se nikde nečte (`roof-frame/rafters.ts` planePositions). |
+| DP-10 | ~~střední~~ | C | **Opraveno 2026-12-22** (`32411a223`: změna listu pohledy nekreslí). `sheet.place` kreslí pokaždé celý pohled znovu (mezipaměť platí pro jeden model): v zařízeném domě ~0,36 s na kresbu, 9 kreseb ~3,3 s. |
+| DP-11 | ~~nízký~~ | A | **Opraveno 2026-12-22** (`b6b16d6fa`: překryv hledí na výšku). `model.check › overlap` nehledí na výšku: rovnoběžné zdi jednoho podlaží nad sebou hlásí jako překryv (`check/walls.ts`). |
+| DP-12 | ~~nízký~~ | A | **Opraveno 2026-12-22** (`fd0e4b9db`, `d89d783e8`: výška za rovinou, zakrytí střechou). Řez rovnoběžný s hřebenem: štít zčásti za rovinou řezu se promítne celý (`section/projection.ts` wallProjection). Obejití: `range.top` řezu. |
+| DP-13 | ~~nízký~~ | A | **Opraveno 2026-12-22** (`17f9436df`: jen desky pod rovinou řezu). `planLevelDim.create` v podkroví bez `ref` vezme sádrokartonový podhled (+5,564 místo +3,000). |
+| DP-14 | ~~nízký~~ | A | **Opraveno 2026-12-22** (`17176dd2a`, `4b6a6a49a`: popis jde posunout a je nad stěnami). Popisek střešního okna leží na hraně zdi a nejde posunout (`opening.setTagOffset` střešní okna odmítá). |
+| DP-15 | ~~nízký~~ | A | **Opraveno 2026-12-22** (`36edb1521`, `ca416f741`: čára okapu, neprůhledné sklo, 3D štít bez schodů). Pohled na střechu: šrafa krytiny nedojde k okapu; přes skla oken je v pohledu vidět celý interiér; ve 3D má štít u okapu navíc schodovité hrany dílků. |
+| DP-16 | nízký | A | **Zčásti opraveno 2026-12-22** (`40d891b0e`: spára stejných zdí). Zbývá mezera u pozednice: test drží pravidlo uživatele „koruna je pod pozednicí rovná v celé tloušťce“; návrh = vrstvy vedle pozednice dotáhnout k šikmině, rozhodne uživatel. Pozednice zastaví připojenou nadezdívku přes celou tloušťku – pod šikmým podhledem zůstane mezera; rovnoběžně napojené zdi stejného typu mají v řezu a pohledu viditelnou spáru. |
+| DP-17 | nízký | A | Soklová lišta podél otvoru schodiště: délka lišty a pás 80 mm ve výkazu povrchů jdou i přes stěnu nad otvorem, kde podlaha není. |
+| DP-18 | nízký | A | Šrafa krytiny v pohledu na střechu má mezery nad krokvemi a u bočních stěn vikýře (`strechy-pozednice`, `stresni-okna`, `vikyr` › Jižní); bylo i před opravami. |

@@ -9,7 +9,8 @@ skupiny: [Místnost]
 **Místnost** je prostor mezi stěnami (v Revitu Room, v Archicadu Zóna). Ukládá se jen bod uvnitř, číslo,
 název a výška – obrys, plocha podle ČSN 73 4301, obvod a objem se vždy počítají z vnitřních líců stěn
 a přepočítají se při každé změně stěn. **Razítko** (popiska) místnosti ukazuje číslo, název a plochu; které
-údaje ukazuje, je nastavení stylu.
+údaje ukazuje, je nastavení stylu. Otvor ve stropě nad schodištěm se do plochy horní místnosti nepočítá –
+schodiště má plochu jen ve spodním podlaží. V podkroví končí malba a obklad na šikmině a podhled jde po ní.
 
 ## Jak na to
 
