@@ -10,7 +10,7 @@ import { sectionFrame, type SectionFrame } from '../section/frame.ts';
 import type { SectionRange } from '../section/types.ts';
 import { allWalls } from '../wall/queries.ts';
 import { GABLE, only, sceneWith } from './models.ts';
-import { cutPart, type TypeCut } from './types.ts';
+import { cutPart, shifted, type TypeCut } from './types.ts';
 
 export interface RoofEdgeCut extends TypeCut {
   /** Přesah vzoru (mm) – okraj střechy je v x = −overhang, líc zdi v x = 0. */
@@ -35,18 +35,9 @@ function cutAll(project: Model, type: RoofType, f: SectionFrame, range: SectionR
   return {
     own: roofCut(model, roof, f, range).map((p) => cutPart(p)),
     env: allWalls(model).flatMap((w) => wallCut(model, w, f, range).map((p) => cutPart(p))),
+    materials: model.materials,
   };
 }
-
-const shifted = (c: TypeCut, dx: number, dy: number): TypeCut => {
-  const at = (p: { x: number; y: number }) => vec(p.x + dx, p.y + dy);
-  const move = (p: TypeCut['own'][number]): TypeCut['own'][number] => ({
-    ...p,
-    shapes: p.shapes.map((s) => ({ outer: s.outer.map(at), holes: s.holes.map((h) => h.map(at)) })),
-    band: { ...p.band, path: { ...p.band.path, start: at(p.band.path.start), end: at(p.band.path.end) } },
-  });
-  return { own: c.own.map(move), env: c.env.map(move) };
-};
 
 /** Kolik mm před okrajem střechy začíná výřez (žlab, čelní prkno). */
 const MARGIN = 400;

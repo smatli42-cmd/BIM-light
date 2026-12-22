@@ -11,7 +11,7 @@ import type { SlabType } from '../slab/types.ts';
 import { allWalls } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { FLAT, only, sceneWith } from './models.ts';
-import { cutPart, type TypeCut } from './types.ts';
+import { cutPart, shifted, type TypeCut } from './types.ts';
 
 /** Vodorovná skladba délky `length`: x = 0 vlevo, y = 0 na spodním líci. */
 export function layerStackCut(project: Model, compositionId: Id, length: number): TypeCut {
@@ -32,7 +32,7 @@ export function layerStackCut(project: Model, compositionId: Id, length: number)
     elements: { ...base.elements, [slab.id]: slab },
   };
   const f = sectionFrame({ points: [vec(0, 500), vec(length, 500)], direction: 'left', depth: 0 });
-  return { own: slabCut(model, slab, f, null).map((p) => cutPart(p)), env: [] };
+  return { own: slabCut(model, slab, f, null).map((p) => cutPart(p)), env: [], materials: model.materials };
 }
 
 export interface FlatEdgeCut extends TypeCut {
@@ -45,6 +45,8 @@ export interface FlatEdgeCut extends TypeCut {
 
 /** Atika nad povrchem střechy u ní (mm). */
 const PARAPET = 330;
+/** Kolik střechy je v řezu za vpustí (mm). */
+const BEFORE = 1000;
 
 /** Plochá střecha od vpusti (x = 0) k atice (x = `wall`) a přes ni; y = 0 na spodním líci desky. */
 export function flatRoofEdgeCut(project: Model, type: SlabType): FlatEdgeCut {
@@ -66,15 +68,14 @@ export function flatRoofEdgeCut(project: Model, type: SlabType): FlatEdgeCut {
     height: { ...w.height, top: { kind: 'height' as const, value: top + FLAT.below } },
   }));
   const model = put(walls);
-  // Přímka řezu kousek vedle vpusti (plochy spádu se u ní sbíhají v bodě).
-  const f = sectionFrame({ points: [vec(0, 1), vec(wall + 800, 1)], direction: 'left', depth: 0 });
-  return {
+  // Přímka řezu kousek vedle vpusti (plochy spádu se u ní sbíhají v bodě), začíná za ní.
+  const f = sectionFrame({ points: [vec(-BEFORE, 1), vec(wall + 800, 1)], direction: 'left', depth: 0 });
+  const cut: TypeCut = {
     own: slabCut(model, slab, f, null).map((p) => cutPart(p, p.layer === undefined ? 'upturn' : undefined)),
     env: walls.flatMap((w) =>
       wallCut(model, w, f, null).map((p) => cutPart(p, p.layer === undefined ? 'coping' : undefined)),
     ),
-    wall,
-    surface,
-    top,
+    materials: model.materials,
   };
+  return { ...shifted(cut, -BEFORE, 0), wall, surface, top };
 }

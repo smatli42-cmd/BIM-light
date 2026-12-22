@@ -34,7 +34,7 @@ export function wallTypeCut(project: Model, type: WallType, bandIndex: number, h
   // Za otvorem; pozorovatel vidí vnější stranu (+y) vlevo.
   const points = [vec(3000, total), vec(3000, -500)];
   const f = sectionFrame({ points, direction: 'left', depth: 0 });
-  return { own: wallCut(model, wall, f, null).map((p) => cutPart(p)), env: [] };
+  return { own: wallCut(model, wall, f, null).map((p) => cutPart(p)), env: [], materials: model.materials };
 }
 
 export interface WallPlanCut extends TypeCut {
@@ -75,6 +75,7 @@ export function wallTypePlan(
       band: layerBandFrame(g, l),
     })),
     env: [],
+    materials: model.materials,
     ref: band ? referenceDepth(band, o.ref) : 0,
   };
 }

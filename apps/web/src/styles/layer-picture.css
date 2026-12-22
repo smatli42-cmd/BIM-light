@@ -1,0 +1,216 @@
+/* Skladby v náhledu Editoru typů (ui/layer-picture, maketa ostatních prvků, style.mjs): modře vrstvy typu
+   (jádro tmavší), šedě okolí, oranžově právě měněná vrstva. Doplňuje window-picture.css (třída wp). */
+.lp {
+  --ld: color-mix(in srgb, var(--accent) 62%, var(--pic-line));
+  --lc: color-mix(in srgb, var(--accent) 17%, var(--paper));
+  --lf: color-mix(in srgb, var(--accent) 6%, var(--paper));
+}
+.lp .bc {
+  fill: var(--lc);
+  stroke: none;
+}
+.lp .bf {
+  fill: var(--lf);
+  stroke: none;
+}
+.lp .be {
+  fill: var(--pic-wall);
+  stroke: none;
+}
+.lp .hs {
+  fill: none;
+  stroke: var(--ld);
+  stroke-width: 0.75;
+}
+.lp .hd {
+  fill: var(--ld);
+}
+.lp .hs.e {
+  stroke: var(--pic-line);
+}
+.lp .hd.e {
+  fill: var(--pic-line);
+}
+.lp .ll {
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent) 70%, var(--pic-line));
+  stroke-width: 0.8;
+}
+.lp .lo {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.6;
+}
+.lp .lo1 {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.lp .mem {
+  fill: var(--dc, var(--accent));
+  stroke: var(--dc, var(--accent));
+}
+.lp .mem.e {
+  fill: var(--pic-line);
+  stroke: var(--pic-line);
+}
+.lp .en1 {
+  fill: var(--pic-wall);
+  stroke: none;
+}
+.lp .en2 {
+  fill: var(--pic-1);
+  stroke: var(--pic-line);
+  stroke-width: 0.9;
+}
+.lp .en0 {
+  fill: none;
+  stroke: var(--pic-line);
+  stroke-width: 0.9;
+}
+.lp .pap {
+  fill: var(--paper);
+  stroke: none;
+}
+.lp .wd {
+  fill: var(--lc);
+  stroke: var(--ld);
+  stroke-width: 0.9;
+}
+.lp .wdx {
+  fill: none;
+  stroke: var(--ld);
+  stroke-width: 0.7;
+}
+.lp .hz {
+  display: var(--dsp, none);
+  fill: color-mix(in srgb, var(--hot) 20%, transparent);
+  stroke: var(--hot);
+  stroke-width: 1.8;
+  pointer-events: none;
+}
+.lp .hit {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 7;
+}
+.lp .rfl {
+  fill: none;
+  stroke: var(--dc, var(--accent));
+  stroke-width: 1.8;
+  stroke-dasharray: 9 3 2 3;
+}
+.lp .rfd {
+  fill: var(--dc, var(--accent));
+  stroke: none;
+}
+.lp text.lbk {
+  fill: var(--dc, var(--accent));
+  font-weight: 600;
+}
+.lp text:is(.lbk, .bg) {
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+.lp .ax {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 0.9;
+  stroke-dasharray: 7 2.5 1.5 2.5;
+}
+.lp .wk {
+  fill: none;
+  stroke: var(--hot);
+  stroke-width: 1.6;
+}
+/* Praporek s popisem vrstev a výpis u 3D. */
+.lp .fgl {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 0.8;
+}
+.lp .fgd {
+  fill: var(--dc, var(--muted));
+}
+.lp .fgt text {
+  fill: var(--dc, var(--ink));
+  font-size: 12px;
+  font-weight: var(--dfw, 400);
+}
+.lp .fgt text.n {
+  fill: var(--dc, var(--muted));
+}
+.lp .fgt text.t {
+  font-variant-numeric: tabular-nums;
+}
+.lp .nb circle {
+  fill: var(--dc, var(--accent));
+  stroke: var(--paper);
+  stroke-width: 1.4;
+}
+.lp .nb text {
+  fill: var(--accent-ink);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+/* 3D: jádro středně modré, ostatní vrstvy světlé se stínováním. */
+.lp3 .g1 {
+  fill: color-mix(in srgb, var(--accent) 5%, var(--paper));
+  stroke: color-mix(in srgb, var(--accent) 5%, var(--paper));
+}
+.lp3 .g2 {
+  fill: color-mix(in srgb, var(--accent) 12%, var(--paper));
+  stroke: color-mix(in srgb, var(--accent) 12%, var(--paper));
+}
+.lp3 .g3 {
+  fill: color-mix(in srgb, var(--accent) 19%, var(--paper));
+  stroke: color-mix(in srgb, var(--accent) 19%, var(--paper));
+}
+.lp3 .lg {
+  stroke-width: 1.1;
+}
+/* Miniatury a dlaždice. */
+.lp .yc {
+  fill: color-mix(in srgb, var(--accent) 34%, var(--paper));
+  stroke: var(--accent);
+  stroke-width: 0.9;
+}
+.lp .yi {
+  fill: color-mix(in srgb, var(--accent) 8%, var(--paper));
+  stroke: var(--accent);
+  stroke-width: 0.7;
+}
+.lp .yf {
+  fill: color-mix(in srgb, var(--accent) 16%, var(--paper));
+  stroke: var(--accent);
+  stroke-width: 0.7;
+}
+.lp .yil {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 0.7;
+  stroke-dasharray: 2 1.6;
+}
+.lp :is(.ts, .tm, .tg) {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.lp .tm {
+  stroke-width: 2.4;
+}
+.lp .tg {
+  fill: color-mix(in srgb, var(--accent) 14%, var(--paper));
+  stroke-width: 2.4;
+}
+.lp.sm .lo {
+  stroke-width: 1.6;
+}
+.lp.sm :is(.hs, .ll) {
+  stroke-width: 0.4;
+}
+.lp .on2 path {
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
