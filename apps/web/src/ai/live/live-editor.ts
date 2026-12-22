@@ -2,7 +2,6 @@
 // tlačítka ⇄ v grafickém editoru a v editoru typů; okno Editoru 2D nad blokem (ED2). Mění jen to, co
 // program ukazuje, model ani Zpět ne.
 import type { ToolReply } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { openAssemblyEditor, windowAssembly } from '../../session/assembly-editor.ts';
 import { closeEditor2D, editor2dBlock, openEditor2D } from '../../session/editor2d.ts';
@@ -31,11 +30,6 @@ function assemblyEditor(s: Session, id: unknown): ToolReply {
 
 /** Editor vlastní šablony nábytku (PS6); neznámé id vypíše šablony projektu. */
 function templateEditor(s: Session, id: unknown): ToolReply {
-  if (!flag('editor-sablon'))
-    return fail(
-      'disabled',
-      'Editor šablon je zatím vypnutý – program musí být otevřený s ?flags=editor-sablon.',
-    );
   if (typeof id !== 'string' || !s.model.itemTemplates[id]) {
     const all = Object.values(s.model.itemTemplates).map((t) => `${t.id} = ${t.name}`);
     return fail(

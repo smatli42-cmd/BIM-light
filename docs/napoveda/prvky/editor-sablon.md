@@ -6,8 +6,7 @@ poradi: 46
 ---
 Editor postaví nebo upraví **vlastní šablonu** nábytku bez AI – jako editor rodin v Revitu nebo objektů
 v Archicadu. Šablona jsou **míry** (šířka, výška, noha…) a **díly**, jejichž poloha a rozměry se z měr počítají.
-Je zatím za přepínačem: otevři program s `?flags=editor-sablon` a scénu
-[Editor vlastních šablon](ukazka:editor-sablon).
+Vyzkoušej ho ve scéně [Editor vlastních šablon](ukazka:editor-sablon).
 
 ## Jak otevřít
 

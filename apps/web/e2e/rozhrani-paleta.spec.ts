@@ -97,10 +97,9 @@ for (const size of ['medium', 'large', 'xlarge'])
   }) => {
     await page.addInitScript((v) => localStorage.setItem('bim-light.ui', JSON.stringify({ size: v })), size);
     await page.setViewportSize({ width: 1366, height: 768 });
-    // S přepínačem je nahoře ještě pruh s hláškou, paleta má nejméně místa.
-    await page.goto('./?flags=editor-sablon&ukazka=paleta-c');
+    await page.goto('./?ukazka=paleta-c');
     await page.waitForFunction(() => !!window.__bim);
-    await expect.poll(() => levels(page)).toMatch(/^1/);
+    await expect.poll(() => levels(page)).not.toBe('000');
     expect(await unreachable(page, '[data-testid=palette] .cpal-b')).toEqual([]);
     const families = page.locator('[data-testid=palette] .cpal-fam > .dropdown > button');
     for (let i = 0; i < (await families.count()); i++) {

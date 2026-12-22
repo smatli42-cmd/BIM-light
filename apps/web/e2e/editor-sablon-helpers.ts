@@ -11,7 +11,7 @@ export const WINDOWS = [
 
 export async function openScene(page: Page, size: { width: number; height: number } = WINDOWS[0]) {
   await page.setViewportSize(size);
-  await page.goto('./?flags=editor-sablon&ukazka=editor-sablon');
+  await page.goto('./?ukazka=editor-sablon');
   await page.waitForFunction(() => !!window.__bim);
 }
 

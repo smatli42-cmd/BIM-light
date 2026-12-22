@@ -86,8 +86,8 @@ export const LIVE_VIEW_TOOLS: readonly ToolDescription[] = [
       'editor2d = okno Editoru 2D přes celou pracovní plochu pro blockId (block_list; ED2, jen se zapnutým ' +
       'přepínačem ed2), editor2d-close = zavřít ho (Hotovo). assembly = editor celé sestavy nábytku pro ' +
       'assemblyId (assembly_list; A5d). itemTemplate = editor vlastní šablony nábytku (míry, díly, zkouška rozsahů) ' +
-      'pro templateId (vrací ho itemTemplate.create, neznámé id vypíše šablony projektu; jen ' +
-      's přepínačem editor-sablon). Model ani Zpět nemění.',
+      'pro templateId (vrací ho itemTemplate.create, neznámé id vypíše šablony projektu). ' +
+      'Model ani Zpět nemění.',
     inputSchema: {
       type: 'object',
       properties: {

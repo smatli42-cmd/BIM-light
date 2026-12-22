@@ -1,7 +1,6 @@
-// Vlastní šablony předmětů projektu v kartě Nábytek (editor šablon PS6, ?flags=editor-sablon): klik vloží kus do
+// Vlastní šablony předmětů projektu v kartě Nábytek (editor šablon PS6): klik vloží kus do
 // výkresu jako ostatní dlaždice, ⋯ › Upravit šablonu otevře editor, + Nová šablona založí prázdnou.
 import { evaluateDraft, templateShapes, type CustomTemplate } from '@bim-light/core';
-import { flag } from '../../../flags.ts';
 import {
   OWN_TEMPLATES_CAT,
   setFurnitureUi,
@@ -26,9 +25,8 @@ function create(s: Session) {
   newTemplate(s);
 }
 
-/** Oddíl v levém sloupci; za vypnutým přepínačem se nekreslí. */
+/** Oddíl v levém sloupci. */
 export function OwnTemplates({ s, ui }: { s: Session; ui: FurnitureUi }) {
-  if (!flag('editor-sablon')) return null;
   return (
     <SideSection
       icon="item"

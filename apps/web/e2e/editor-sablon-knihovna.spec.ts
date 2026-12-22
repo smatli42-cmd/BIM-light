@@ -16,7 +16,7 @@ const tile = (page: Page) =>
 test(`${P}: ⋯ › Upravit šablonu otevře editor, klik na dlaždici vloží kus, + Nová šablona`, async ({
   page,
 }) => {
-  await openFlag(page, '&flags=editor-sablon&ukazka=editor-sablon');
+  await openFlag(page, '&ukazka=editor-sablon');
   await openOwn(page);
   await expect(tile(page)).toContainText('6 měr');
   await tile(page).locator('.lib-dots').click();
@@ -34,12 +34,4 @@ test(`${P}: ⋯ › Upravit šablonu otevře editor, klik na dlaždici vloží k
   await openOwn(page);
   await page.getByTestId('lib-furn-own-new').click();
   await expect(page.getByTestId('tpl-empty')).toBeVisible();
-});
-
-test(`${P}: s vypnutým přepínačem se oddíl nekreslí`, async ({ page }) => {
-  await openFlag(page, '&ukazka=editor-sablon');
-  await page.getByTestId('tab-library').click();
-  await page.getByTestId('lib-tab-furniture').click();
-  await expect(page.getByTestId('lib-furn-mine')).toBeVisible();
-  await expect(page.getByTestId('lib-furn-own')).toHaveCount(0);
 });

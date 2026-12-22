@@ -5,7 +5,6 @@ import { itemDefaults } from '../../session/item-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num } from '../stair/StairFields.tsx';
-import { flag } from '../../flags.ts';
 import { newTemplate } from '../../session/template-editor.ts';
 import { TemplateShare } from './TemplateShare.tsx';
 
@@ -81,15 +80,13 @@ export function NewItemInfo({ s }: { s: Session }) {
           value={d.rotation}
           on={(v) => set('rotation', v)}
         />
-        {flag('editor-sablon') && (
-          <button
-            data-testid="item-template-new"
-            title="Prázdná šablona s mírami šířka, hloubka a výška; díly přidáš v editoru"
-            onClick={() => newTemplate(s)}
-          >
-            Nová šablona
-          </button>
-        )}
+        <button
+          data-testid="item-template-new"
+          title="Prázdná šablona s mírami šířka, hloubka a výška; díly přidáš v editoru"
+          onClick={() => newTemplate(s)}
+        >
+          Nová šablona
+        </button>
         <TemplateShare s={s} template={d.template} />
       </Section>
     </div>

@@ -171,12 +171,12 @@ Body 1–7 odsouhlasené s akceptačním listem (2026-12-19); potvrdí je schvá
 9. Mění se formát dat (nová hodnota `mounts`) a AI cestu přepínač neschová → náhled `nahledy/vlastni-madla`,
    `SCHEMA_VERSION` +1, bez přepínače `?flags=`.
 
-## PS6 a PS7 – editor šablon (za přepínačem `editor-sablon`, 2026-12-22)
+## PS6 a PS7 – editor šablon (schváleno uživatelem a zapnuto natrvalo 2026-12-22)
 
 Hotové podle schválené makety `docs/maketa-editor-sablon.md`, varianta A. Ukázka `?ukazka=editor-sablon`, nápověda
 `docs/napoveda/prvky/editor-sablon.md`. Formát dat se nemění.
 
-### Rozhodl Code (k potvrzení)
+### Rozhodl Code (schváleno 2026-12-22)
 
 1. Prázdná nová šablona se uloží s nulou dílů; vložit kus z ní jde až s prvním dílem.
 2. Zkoušené hodnoty měr a nedopsaný chybný vzorec jsou jen stav okna, do projektu se nezapisují.
