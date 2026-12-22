@@ -52,16 +52,17 @@ export const WINDOW_SCHEMA: JsonSchema = S.object(
 
 /**
  * Okna do čelní stěny (window.place): rovnoměrně po šířce, parapet nad horním líci hlavní střechy na
- * vnitřním líci čela. Okno, které se do čela nevejde, se nevloží (vikýř zůstane bez něj).
+ * vnitřním líci čela. Okno, které se do čela nevejde, se nevloží (vikýř zůstane bez něj) a příkaz to
+ * řekne hláškou (nález 23-3).
  */
 export function placeWindows(
   m: Model,
   d: Dormer,
   w: DormerWindow,
   ctx: CommandContext,
-): { model: Model; ids: Id[] } {
+): { model: Model; ids: Id[]; notes: string[] } {
   const front = dormerPart(m, d, 'front');
-  if (!front || front.category !== 'wall') return { model: m, ids: [] };
+  if (!front || front.category !== 'wall') return { model: m, ids: [], notes: [] };
   const roof = m.elements[d.roofId];
   const slope = roof?.category === 'roof' ? (roof.edges[d.edge]?.slope ?? 45) : 45;
   const tw = wallTypeThickness(m, front.typeId);
@@ -71,6 +72,7 @@ export function placeWindows(
   const len = pathLength(front.path);
   let model = m;
   const ids: Id[] = [];
+  const why: string[] = [];
   for (let i = 0; i < count; i++) {
     const center = (len * (i + 0.5)) / count;
     try {
@@ -87,7 +89,10 @@ export function placeWindows(
       ids.push(...(r.created ?? []));
     } catch (e) {
       if (!(e instanceof CommandFailure)) throw e;
+      why.push(e.message);
     }
   }
-  return { model, ids };
+  const what = count === 1 ? 'Okno' : `Oken ${why.length} z ${count}`;
+  const notes = why.length ? [`${what} se do čela vikýře nevložilo: ${why[0]}`] : [];
+  return { model, ids, notes };
 }

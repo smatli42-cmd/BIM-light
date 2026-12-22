@@ -110,9 +110,10 @@ export const dormerCreate = defineCommand<DormerCreateParams>({
   ),
   run(model, p, ctx) {
     const { model: m, dormer } = createDormer(model, p, ctx.newId, ctx.variant);
-    const w = p.window === false ? { model: m, ids: [] } : placeWindows(m, dormer, p.window ?? {}, ctx);
+    const w =
+      p.window === false ? { model: m, ids: [], notes: [] } : placeWindows(m, dormer, p.window ?? {}, ctx);
     const parts = Object.keys(w.model.elements).filter((id) => !model.elements[id]);
     const holes = Object.keys(w.model.slabOpenings).filter((id) => !model.slabOpenings[id]);
-    return { model: w.model, created: [dormer.id, ...parts, ...holes, ...w.ids] };
+    return { model: w.model, created: [dormer.id, ...parts, ...holes, ...w.ids], notes: w.notes };
   },
 });

@@ -92,3 +92,16 @@ describe('fronta 23-2 / co je ruční úprava dílu vikýře', () => {
     expect(s.locked()).toEqual(['cheekA']);
   });
 });
+
+describe('fronta 23-3 / okno, které se do čela nevejde', () => {
+  const P = 'fronta 23-3 / okno, které se do čela nevejde';
+  it(`${P}: vikýř vznikne bez okna a příkaz řekne proč`, () => {
+    const s = setup({ window: { sill: 2900 } });
+    expect(Object.values(s.f.model.openings).filter((o) => o.fill)).toHaveLength(0);
+    expect(s.notes.join()).toMatch(/^Okno se do čela vikýře nevložilo: ./);
+  });
+
+  it(`${P}: okno, které se vejde, hlášku nemá`, () => {
+    expect(setup().notes).toEqual([]);
+  });
+});
