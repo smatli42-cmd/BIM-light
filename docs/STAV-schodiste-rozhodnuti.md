@@ -306,3 +306,7 @@ Rozhodl Code 1–67 (stará řada S1–S5, 2026-12-01 až 2026-12-04) jsou v `do
 169. **3D hrany schodiště a zábradlí** = obrys sjednocení kusů jednoho materiálu (`stair/solid-edges.ts`): spára
      ve stejné rovině, hrana uvnitř tělesa nebo zcela uvnitř jiného materiálu prvku a lom pod 20° (dílky oblouku)
      se nekreslí; hranice dvou materiálů na povrchu ano.
+170. **Zabíhavé a točité rameno** (fronta PS1209-1, K2-1): platí pro ně body 98, 167 a 168 – tloušťka kolmo od
+     kořenů stupňů (na výstupní čáře), klín pod podestou do průsečíku spodních líců. Do rovné podesty jde klín
+     rovinou ve směru konce ramene, do vodorovného zbytku vlastní zóny po oblouku šroubovicí. Podhled zabíhavého
+     ramene je na každé hraně stupně vodorovný a mezi hranami souvislý (jako bednění) – bez zubů mezi stupni.

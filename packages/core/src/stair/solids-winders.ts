@@ -1,16 +1,17 @@
 // 3D tělesa ramene se zabíhavými stupni (S4a). Kosý stupeň u vnitřního rohu lomu není konvexní – rozloží se
-// na konvexní části (řez a 3D pracují s konvexními tělesy). Monolit: stupeň s podhledem jako rovina skloněná
-// podél výstupní čáry (tloušťka desky kolmo ke sklonu), u nástupu oříznutý podlahou. Skládané konstrukce:
+// na konvexní části (řez a 3D pracují s konvexními tělesy). Monolit: podhled souvislý od hrany k hraně stupně
+// (solids-soffit.ts, tloušťka desky kolmo ke sklonu), u nástupu oříznutý podlahou. Skládané konstrukce:
 // nášlapy a podstupnice po obrysu stupňů, schodnice jako desky po okraji / ose ramene s horní hranou po
 // stupních (zubová schodnice se na zabíhavém rameni kreslí rovná – Rozhodl Code).
 import { dot, leftNormal, mul, norm, sub, add, type Vec2 } from '../geometry/index.ts';
 import { offsetPolyline } from '../railing/offset.ts';
 import type { StairGeometry } from './geometry.ts';
 import type { StairRun } from './layout.ts';
-import { convexParts, lineHits, pointAtLength, subPolyline } from './polyline.ts';
-import { stationsOn } from './plan-winders.ts';
+import { convexParts, lineHits, subPolyline } from './polyline.ts';
 import { p3, prism } from './prism.ts';
 import { treadTop } from './run-steps.ts';
+import { endLanding, planeKnee } from './solids-knee.ts';
+import { treadBodies, treadSoffit } from './solids-soffit.ts';
 import type { StairSolid } from './solids.ts';
 
 const treadsOf = (g: StairGeometry, run: StairRun) => g.layout.treads.filter((t) => t.run === run.index);
@@ -27,33 +28,32 @@ export interface MonoOpts {
   readonly drop?: number;
   readonly floor?: number;
   readonly part?: string;
+  /** Spodek desky podesty pod jejím horním lícem (klín na konci ramene); null = díl na podesty nepokračuje. */
+  readonly landing?: number | null;
 }
 
-/** Monolitické rameno se zabíhavými stupni. */
+/** Monolitické rameno se zabíhavými stupni; tloušťka kolmo od kořenů stupňů (Rozhodl Code 98, 168, 170). */
 export function winderMonolith(g: StairGeometry, run: StairRun, o: MonoOpts = {}): StairSolid[] {
-  const { rise: h, going: b } = run;
   const slab = o.slab ?? g.type.slabThickness;
-  const drop = o.drop ?? 0;
-  const T = slab / Math.cos(Math.atan2(h, b));
+  const T = slab / Math.cos(Math.atan2(run.rise, run.going));
   const floor = o.floor ?? (run.index === 0 ? g.bottom : run.zStart - slab);
-  // Body výstupní čáry na hranách stupňů (b po tětivě, E8) a výška stupně z kostry (nález K1a-2).
-  const st = stationsOn(run, run.walk);
-  return treadsOf(g, run).flatMap((t, i) => {
-    const k = i + 1;
-    const p0 = pointAtLength(run.walk, st[k - 1] ?? (k - 1) * b);
-    const dir = norm(sub(pointAtLength(run.walk, st[k] ?? k * b), p0));
-    const top = t.z - drop;
-    const soffit = (p: Vec2) => top + dot(sub(p, p0), dir) * (h / b) - T;
-    const zs = t.outline.map(soffit);
-    const ok = zs.every((z) => z >= floor && z <= top - 10);
-    const flat = Math.min(top - 10, Math.max(floor, zs.reduce((a, z) => a + z, 0) / zs.length));
-    const z0 = ok ? soffit : () => flat;
-    return convexParts(t.outline).map((part) => ({
-      faces: body(part, z0, () => top),
-      key: `run:${run.index + 1}:${o.part ?? 'tread'}:${k}`,
-    }));
+  // Čára kořenů: na hraně k leží stupnice nižšího stupně (výška z kostry, nález K1a-2).
+  const root = (k: number) => treadTop(g, run, k) - (o.drop ?? 0);
+  const out = treadsOf(g, run).flatMap((t, i) => {
+    const top = root(i + 1);
+    const pieces = treadSoffit(t.outline, run.edges[i], run.edges[i + 1], root(i) - T, top - T);
+    return pieces
+      .flatMap((x) => treadBodies(x, floor, top))
+      .map((faces) => ({ faces, key: `run:${run.index + 1}:${o.part ?? 'tread'}:${i + 1}` }));
   });
+  const landing = o.landing === null || !out.length ? undefined : endLanding(g.layout.landings, run);
+  const knee = landing && planeKnee(run, landing, root(run.treads) - T, run.zEnd - (o.landing ?? slab));
+  return knee ? [...out, { faces: knee, key: kneeKey(run, o) }] : out;
 }
+
+/** Klíč klínu pod podestou (jako u rovného ramene). */
+export const kneeKey = (run: StairRun, o: MonoOpts) =>
+  `run:${run.index + 1}:${o.part ? `${o.part}:` : ''}landing${o.part ? ':1' : ''}`;
 
 /** Skládané rameno se zabíhavými stupni (nášlapy, podstupnice, schodnice). */
 export function winderAssembled(

@@ -124,9 +124,14 @@ export function winderParts(
   const body = partsOfKind(on, 'body')[0];
   const out: StairSolid[] = [];
   if (body) {
+    // Deska podesty: pod její pochozí vrstvou (stupnice s `landings`), jako u rovného ramene (body-landing.ts).
+    const tl = partsOfKind(parts, 'tread').find((t) => t.landings)?.thickness ?? 0;
+    const landing = body.landings ? tl + body.thickness : null;
     const floor =
-      run.index === 0 ? bearingLevel(g.bottom, body.foot, g.floors?.foot) : run.zStart - T - body.thickness;
-    const o = { slab: body.thickness, drop: T, floor, part: 'body' };
+      run.index === 0
+        ? bearingLevel(g.bottom, body.foot, g.floors?.foot)
+        : run.zStart - (landing ?? T + body.thickness);
+    const o = { slab: body.thickness, drop: T, floor, part: 'body', landing };
     const solids = run.arc ? arcMonolith(g, run, o) : winderMonolith(g, run, o);
     out.push(...solids.map((x) => ({ ...x, materialId: mat(body), partId: body.id })));
   }

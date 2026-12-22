@@ -31,17 +31,20 @@ function gap(o: readonly Vec2[], q: Vec2): number {
 }
 
 /**
- * Podesta, na které rameno v poloze u (osa) a výšce z začíná / končí: ve stejné výšce a nejblíž hraně ramene
- * (dvě podesty ve stejné výšce se nespletou); dál než 50 mm = žádná.
+ * Podesta u bodu q (střed hrany ramene) ve výšce z: ve stejné výšce a nejblíž hraně ramene (dvě podesty ve
+ * stejné výšce se nespletou); dál než 50 mm = žádná.
  */
-export function landingNear(landings: readonly StairLanding[], run: StairRun, u: number, z: number) {
-  const q = runPoint(run, u, 0);
+export function landingAtPoint(landings: readonly StairLanding[], q: Vec2, z: number) {
   const near = landings
     .filter((l) => Math.abs(l.z - z) < 1)
     .map((l) => ({ l, d: gap(l.outline, q) }))
     .sort((a, b) => a.d - b.d)[0];
   return near && near.d < 50 ? near.l : undefined;
 }
+
+/** Podesta, na které rovné rameno v poloze u (osa) a výšce z začíná / končí. */
+export const landingNear = (landings: readonly StairLanding[], run: StairRun, u: number, z: number) =>
+  landingAtPoint(landings, runPoint(run, u, 0), z);
 
 const landingAt = (c: RunCtx, z: number, u: number): StairLanding | undefined =>
   landingNear(c.g.layout.landings, c.run, u, z);

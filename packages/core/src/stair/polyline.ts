@@ -105,6 +105,9 @@ export function polygonCentroid(p: readonly Vec2[]): Vec2 {
 const area2 = (p: readonly Vec2[]): number =>
   p.reduce((a, q, i) => a + cross(q, p[(i + 1) % p.length] as Vec2), 0);
 
+/** Plocha mnohoúhelníku (mm², bez znaménka). */
+export const polyArea = (p: readonly Vec2[]): number => Math.abs(area2(p)) / 2;
+
 /** Vrcholy, kde mnohoúhelník není konvexní (vnitřní úhel nad 180°). */
 function reflex(p: readonly Vec2[]): number[] {
   const s = Math.sign(area2(p));

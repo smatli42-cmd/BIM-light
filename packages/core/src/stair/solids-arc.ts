@@ -1,5 +1,5 @@
 // 3D tělesa monolitického ramene po oblouku (etapa K4a; navrh-schodiste-2 část 2.8 „meze“: plochy dvojí
-// křivosti po ploškách): podhled je šroubová plocha – výška závisí jen na úhlu (čára nosů stupňů po výstupní
+// křivosti po ploškách): podhled je šroubová plocha – výška závisí jen na úhlu (čára kořenů stupňů po výstupní
 // čáře snížená o tloušťku desky kolmo ke sklonu na výstupní čáře). Každý stupeň se rozdělí na úzké výseče
 // (nejvýš 3°); výseč je těleso s rovnou stupnicí, svislými boky a podhledem ze dvou trojúhelníků (rovinné
 // plošky). U nástupu podhled oříznutý podlahou, pod stupnicí aspoň 10 mm.
@@ -8,8 +8,10 @@ import { add, rotate, sub, type Vec2 } from '../geometry/index.ts';
 import type { StairGeometry } from './geometry.ts';
 import type { StairRun } from './layout.ts';
 import { outward } from './prism.ts';
+import { treadTop } from './run-steps.ts';
+import { arcRest, dropFlat, endLanding, planeKnee } from './solids-knee.ts';
 import type { StairSolid } from './solids.ts';
-import type { MonoOpts } from './solids-winders.ts';
+import { kneeKey, type MonoOpts } from './solids-winders.ts';
 
 const SLICE_DEG = 3;
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -39,7 +41,7 @@ function slice(
     const q = ring[(k + 1) % 4] as Vec2;
     return [v(p, zs[k] as number), v(q, zs[(k + 1) % 4] as number), v(q, top), v(p, top)];
   });
-  return outward([...bottom, ring.map((p) => v(p, top)), ...sides]);
+  return dropFlat(outward([...bottom, ring.map((p) => v(p, top)), ...sides]));
 }
 
 /** Monolitické rameno po oblouku: výseče stupňů se šroubovým podhledem. */
@@ -58,15 +60,34 @@ export function arcMonolith(g: StairGeometry, run: StairRun, o: MonoOpts = {}): 
   const [pi, po] = a.sweep > 0 ? [l0, r0] : [r0, l0];
   const [ui, uo] = [sub(pi, a.center), sub(po, a.center)];
   const treads = g.layout.treads.filter((t) => t.run === run.index);
-  return treads.flatMap((t, i) => {
-    // Čára nosů: přední hrana stupně k (úhel (k − 1)·Δθ) leží ve výšce jeho stupnice.
-    const top = t.z - drop;
-    const nose = (ang: number) => top + ((ang - i * step) / step) * h;
-    const soffit = (ang: number) => Math.min(top - 10, Math.max(floor, nose(ang) - T));
-    const n = Math.max(1, Math.ceil(Math.abs(a.step) / SLICE_DEG));
+  // Čára kořenů: u přední hrany stupnice nižšího stupně, u zadní vlastní (tloušťka od kořenů, Rozhodl Code 98).
+  const root = (i: number) => treadTop(g, run, i) - drop;
+  const slices = (a0: number, span: number, top: number, soffit: (ang: number) => number, key: string) => {
+    const n = Math.max(1, Math.ceil(Math.abs(span) / rad(SLICE_DEG) - 1e-6));
     return Array.from({ length: n }, (_, j) => ({
-      faces: slice(a.center, ui, uo, (i + j / n) * step, (i + (j + 1) / n) * step, top, soffit),
-      key: `run:${run.index + 1}:${o.part ?? 'tread'}:${i + 1}`,
+      faces: slice(a.center, ui, uo, a0 + (j / n) * span, a0 + ((j + 1) / n) * span, top, soffit),
+      key,
     }));
+  };
+  const out = treads.flatMap((t, i) => {
+    const top = t.z - drop;
+    const line = (ang: number) => root(i) + ((ang - i * step) / step) * (top - root(i)) - T;
+    const soffit = (ang: number) => Math.min(top - 10, Math.max(floor, line(ang)));
+    return slices(i * step, step, top, soffit, `run:${run.index + 1}:${o.part ?? 'tread'}:${i + 1}`);
   });
+  const landing = o.landing === null || !out.length ? undefined : endLanding(g.layout.landings, run);
+  if (!landing) return out;
+  // Klín pod podestou: do zbytku vlastní zóny šroubový, do navazující podesty rovinný (solids-knee.ts).
+  const zl = run.zEnd - (o.landing ?? slab);
+  const s0 = root(treads.length) - T;
+  const end = treads.length * step;
+  const rest = arcRest(run, landing);
+  if (rest) {
+    const span = Math.min(rest, ((zl - s0) / h) * Math.abs(step)) * Math.sign(step);
+    if (Math.abs(span) < 1e-3 || zl <= s0) return out;
+    const soffit = (ang: number) => Math.min(zl, s0 + ((ang - end) / step) * h);
+    return [...out, ...slices(end, span, zl, soffit, kneeKey(run, o))];
+  }
+  const knee = planeKnee(run, landing, s0, zl);
+  return knee ? [...out, { faces: knee, key: kneeKey(run, o) }] : out;
 }
