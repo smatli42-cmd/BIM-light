@@ -5,6 +5,7 @@
 // a bočnic jsou uložená napojení (joins.ts), nadezdívka pod čelem v líci fasády dostane otvor (knee-gap.ts).
 import type { Id, IdGenerator } from '../ids/index.ts';
 import type { Element, Model } from '../model/types.ts';
+import { keepSame } from '../model/same.ts';
 import { putElements, putOpenings, putSlabOpenings, removeOpenings } from '../model/update.ts';
 import type { Opening } from '../opening/types.ts';
 import { pathLength } from '../geometry/index.ts';
@@ -97,7 +98,10 @@ function withKneeGaps(m: Model, d: Dormer, g: DormerGeometry, storeyId: string, 
     return !removed.has(key) && !old.get(key)?.generator?.locked;
   });
   const gone = [...old.values()].filter((o) => !keys.has(o.generator?.key) && !o.generator?.locked);
-  const merged: Opening[] = fresh.map((o) => ({ ...(old.get(o.generator?.key ?? '') ?? {}), ...o }));
+  const merged: Opening[] = fresh.map((o) => {
+    const was = old.get(o.generator?.key ?? '');
+    return keepSame(was, { ...(was ?? {}), ...o });
+  });
   return putOpenings(
     removeOpenings(
       m,
@@ -106,6 +110,9 @@ function withKneeGaps(m: Model, d: Dormer, g: DormerGeometry, storeyId: string, 
     merged,
   );
 }
+
+/** Kam generátor zapisuje; beze změny ve všech = model zůstane týmž objektem. */
+const WRITES = ['elements', 'openings', 'slabOpenings', 'relations', 'roofFrames'] as const;
 
 /** Přepočítá díly vikýře (hlavní střecha chybí nebo geometrie nevychází = model beze změny). */
 export function generateDormer(model: Model, d: Dormer, newId: IdGenerator): Model {
@@ -125,7 +132,11 @@ export function generateDormer(model: Model, d: Dormer, newId: IdGenerator): Mod
   const built = dormerParts(main, d, g, ids);
   const removed = new Set(d.removed);
   const fresh = (key: DormerPart) => !removed.has(key) && !old.get(key)?.generator?.locked;
-  const merge = <T extends object>(key: DormerPart, el: T): T => ({ ...(old.get(key) ?? {}), ...el });
+  // Díl, který vyšel stejně, zůstane týmž objektem (fronta 23-1).
+  const merge = <T extends object>(key: DormerPart, el: T): T => {
+    const was = old.get(key) as T | undefined;
+    return keepSame(was, { ...(was ?? {}), ...el });
+  };
   const walls = built.walls.filter((w) => fresh(w.generator?.key as DormerPart));
   const els: Element[] = walls.map((w) => merge(w.generator?.key as DormerPart, w));
   if (fresh('roof')) els.push(merge('roof', built.roof));
@@ -137,5 +148,6 @@ export function generateDormer(model: Model, d: Dormer, newId: IdGenerator): Mod
   m = withCornerJoins(m, { front: part('front'), cheekA: part('cheekA'), cheekB: part('cheekB') }, newId);
   m = withKneeGaps(m, d, g, main.storeyId, newId);
   const roof = m.elements[ids.roof];
-  return roof?.category === 'roof' ? withDormerFrame(m, main, roof, newId) : m;
+  const out = roof?.category === 'roof' ? withDormerFrame(m, main, roof, newId) : m;
+  return WRITES.every((k) => out[k] === model[k]) ? model : out;
 }
