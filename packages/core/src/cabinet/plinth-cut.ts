@@ -45,6 +45,23 @@ export function uncutBoard(b: Board): Board {
   return withCutouts({ ...rest, z: floorZ, width: r2(b.width + up) }, shifted(own, up));
 }
 
+/**
+ * Zkrácený bok, který uživatel posunul na výšku, otočil nebo mu dal vlastní obrys, už není dopočtený: platí tak,
+ * jak je, a dál se bere jako každý jiný dílec.
+ */
+export function releaseEdited(was: Cabinet | undefined, c: Cabinet): Cabinet {
+  if (!was || was === c || !c.boards.some((b) => b.floorZ !== undefined)) return c;
+  const old = new Map(was.boards.map((b) => [b.id, b]));
+  const boards = c.boards.map((b) => {
+    const a = old.get(b.id);
+    if (!a || b.floorZ === undefined || a.floorZ !== b.floorZ) return b;
+    if (a.z === b.z && a.orientation === b.orientation && !b.outline) return b;
+    const { floorZ: _, ...rest } = b;
+    return rest;
+  });
+  return boards.some((b, i) => b !== c.boards[i]) ? { ...c, boards } : c;
+}
+
 /** Lišta prodloužená za roh, ve kterém zatáčí: bok v zaslepeném rohu nebo vně vratky má výřez stejně. */
 function reachOf(r: PlinthRail): Span {
   const open = (m?: MiterKind) => (r.along === 'x' ? !!m : m === 'outer');

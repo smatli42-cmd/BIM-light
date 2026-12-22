@@ -2,6 +2,7 @@
 // Z přihrádek se generují dílce: sloupce oddělí příčka, řady pevná police (tloušťka korpusu), v přihrádce
 // nastavitelné police a čelo (dvířka, pár dvířek, výplň) – „vnitřek podle čela“: posun dělení posune i desky.
 // Vygenerovaný dílec nese klíč `gen`; ručně upravený (zámek) ani ruční dílec přestavba nepřepíše.
+import { uncutBoard } from './plinth-cut.ts';
 import { fillerBoards } from './fillers.ts';
 import { followCorpus } from './follow.ts';
 import { layoutGrid, type GridLayout } from '../panel-grid/layout.ts';
@@ -176,7 +177,9 @@ export function rebuildCabinet(
   spaces: SpaceNode,
   fromRoles: Cabinet['roles'] = c.roles,
 ): Cabinet {
-  const was = c.spaces ? c.boards : c.boards.filter((b) => b.gen);
+  // Bok zkrácený nebo vyříznutý pro společný sokl se staví celý; úpravu dopočítá side-cuts.ts po příkazu.
+  const whole = c.boards.map(uncutBoard);
+  const was = c.spaces ? whole : whole.filter((b) => b.gen);
   // Zamčené dílce se při změně rozměrů nebo tloušťky korpusu posunou a natáhnou s ním (follow.ts).
   const noBack = (c.removed ?? []).includes('back');
   const gen = {

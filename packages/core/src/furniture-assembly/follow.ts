@@ -1,6 +1,7 @@
 // Sestava po příkazu (A5, základ 4): smazaný člen ze sestavy vypadne, sestava bez členů zanikne i se
 // společnými díly a s upozorněním (nikdy potichu – revize 39-1). Podřízená označení členů (A10.1…) se
 // přepočtou podle polohy po každé změně skříní nebo sestav (Rozhodl Code A5-2), pak společné díly (A5c).
+import { hasPlinthCut, releaseEdited } from '../cabinet/plinth-cut.ts';
 import { withMarks } from '../furniture/marks.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -41,12 +42,23 @@ function sameWalls(a: Model, b: Model): boolean {
   return a.wallTypes === b.wallTypes && p.length === q.length && p.every((w, i) => w === q[i]);
 }
 
+/** Ručně upravené zkrácené boky se přestanou dopočítávat (navrh-nozky 6.1). */
+function released(before: Model, m: Model): Model {
+  let cabinets = m.cabinets;
+  for (const c of Object.values(m.cabinets)) {
+    const next = releaseEdited(before.cabinets[c.id], c);
+    if (next !== c) cabinets = { ...cabinets, [c.id]: next };
+  }
+  return cabinets === m.cabinets ? m : { ...m, cabinets };
+}
+
 export function followAssemblies(before: Model, m: Model, notes?: string[]): Model {
   // Spotřebič ve skříňce přeruší společný sokl (navrh-nozky S10) – i vložení a smazání předmětu; stěna
   // u konce nebo za zády rozhoduje, kde se sokl zalomí (S8, S12).
   const same = before.cabinets === m.cabinets && before.items === m.items && sameWalls(before, m);
   if (same && before.furnitureAssemblies === m.furnitureAssemblies) return m;
   const any = Object.keys(m.furnitureAssemblies ?? {}).length;
-  if (!any && !Object.values(m.cabinets ?? {}).some((c) => c.shared || c.plinthShared)) return m;
-  return followSharedParts(withMemberMarks(pruned(m, notes)), notes);
+  if (!any && !Object.values(m.cabinets ?? {}).some((c) => c.shared || c.plinthShared || hasPlinthCut(c)))
+    return m;
+  return followSharedParts(withMemberMarks(pruned(released(before, m), notes)), notes);
 }

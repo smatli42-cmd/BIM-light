@@ -6,6 +6,7 @@ import { cabinetClashes } from '../cabinet/clash.ts';
 import { cabinetParts } from '../cabinet/parts.ts';
 import { cabinetSolids } from '../cabinet/solids.ts';
 import type { Board } from '../cabinet/types.ts';
+import { SIDE_SOCKET } from '../samples/item-template-defs.ts';
 import { cabinetTypeKeys } from '../furniture/type-key.ts';
 import { plinthEndsMatter } from './side-cuts.ts';
 import {
@@ -121,6 +122,87 @@ describe('společný sokl a boky na podlaze', () => {
     l.f.run('assembly.updateSharedPart', { id: l.plinth, returns: 'none' });
     expect([cutOf(board(l, 0, 'side-l')), own()]).toEqual(['0–16×100', 400]);
     expect(() => l.f.run('cutout.remove', { ...at, cutoutId: 'sokl1' })).toThrow('soklu');
+  });
+
+  it(`${P} / 4: ruční výřez ve zkráceném i zamčeném boku drží místo i po změně korpusu a odebrání soklu`, () => {
+    for (const locked of [false, true]) {
+      const l = lineOf('recessed', THREE, { returns: 'both' });
+      const at = { cabinetId: l.ids[0], boardId: board(l, 0, 'side-l').id };
+      l.f.run('cutout.add', { ...at, shape: 'circle', x: 300, y: 300, width: 60 });
+      if (locked) l.f.run('cabinet.setBoard', { ...at, locked: true });
+      const own = () => {
+        const b = board(l, 0, 'side-l');
+        return [cutOf(b), b.z + b.width, b.z + (b.cutouts?.find((c) => !c.joint)?.y ?? NaN)];
+      };
+      expect(own()).toEqual(['↑100', 820, 400]);
+      l.f.run('cabinet.setCorpus', { cabinetId: l.ids[0], depth: 580 });
+      expect(own()).toEqual(['↑100', 820, 400]);
+      l.f.run('assembly.removeSharedPart', { ids: [l.plinth] });
+      expect(own()).toEqual(['–', 820, 400]);
+    }
+  });
+
+  it(`${P} / 4: ruční posun a vlastní obrys zkráceného boku platí tak, jak je uživatel zadal`, () => {
+    const side = (z: number) => {
+      const l = lineOf('recessed', THREE, { returns: 'both' });
+      l.f.run('cabinet.setBoard', { cabinetId: l.ids[0], boardId: board(l, 0, 'side-l').id, z });
+      const b = board(l, 0, 'side-l');
+      return [cutOf(b), b.z, b.z + b.width];
+    };
+    expect(side(200)).toEqual(['–', 200, 920]);
+    // Pod horní hranu soklu se bok zkrátí znovu, horní hrana zůstane zadaná.
+    expect(side(50)).toEqual(['↑100', 100, 770]);
+    const l = lineOf('recessed', THREE, { returns: 'both' });
+    const b = board(l, 0, 'side-l');
+    const points = [
+      { x: 0, y: 0 },
+      { x: b.length, y: 0 },
+      { x: b.length, y: b.width },
+      { x: 100, y: b.width },
+    ];
+    l.f.run('cabinet.setBoardOutline', { cabinetId: l.ids[0], boardId: b.id, contour: { points } });
+    const shaped = board(l, 0, 'side-l');
+    expect([cutOf(shaped), shaped.z, shaped.width]).toEqual(['–', 100, 720]);
+    expect(shaped.outline).toBeDefined();
+    expect(hits(l)).toEqual([]);
+  });
+
+  it(`${P} / 4: zásuvka na boku zůstane na místě, i když se bok zkrátí nad sokl a zase vrátí`, () => {
+    const l = lineOf('recessed', THREE);
+    const [template] = l.f.run('itemTemplate.create', { definition: SIDE_SOCKET });
+    const side = () => board(l, 0, 'side-l');
+    const [id] = l.f.run('item.place', {
+      ...{ template, storeyId: l.f.storeyId, point: { x: 0, y: 0 } },
+      mount: { kind: 'face', side: 'side', host: { board: [l.ids[0], side().id] }, u: 300, v: 400 },
+    }) as string[];
+    // Výška kusu, výška výřezu v boku a uložení na boku.
+    const at = () => [
+      l.f.model.items[id as string]?.elevation,
+      side().z + (side().cutouts?.find((c) => c.source)?.y ?? NaN),
+      l.f.model.items[id as string]?.mount?.kind,
+    ];
+    const start = at();
+    expect(start.slice(1)).toEqual([400, 'face']);
+    l.f.run('assembly.updateSharedPart', { id: l.plinth, returns: 'both' });
+    expect([cutOf(side()), at()]).toEqual(['↑100', start]);
+    l.f.run('assembly.removeSharedPart', { ids: [l.plinth] });
+    expect([cutOf(side()), at()]).toEqual(['–', start]);
+  });
+
+  it(`${P} / 4: rozpuštění vrátí boky i skříňkám, které vlastní sokl nemají`, () => {
+    const l = lineOf('recessed', THREE);
+    const plain = l.ids.map((id) => l.cab(id));
+    expect(plain.every((c) => c.plinthShared)).toBe(true);
+    l.f.run('assembly.dissolve', { assemblyId: l.aid });
+    for (const id of l.ids) {
+      const own = l.cab(id).boards.find((b) => b.role === 'plinth');
+      if (own) l.f.run('cabinet.deleteBoards', { cabinetId: id, boardIds: [own.id] });
+    }
+    const [aid] = l.f.run('assembly.create', { memberIds: l.ids, name: 'Bez soklu' }) as string[];
+    l.f.run('assembly.addSharedPart', { assemblyId: aid, kind: 'plinth' });
+    expect(cuts(l)).toEqual(Array(3).fill('0–16×100 0–16×100'));
+    l.f.run('assembly.dissolve', { assemblyId: aid });
+    expect(cuts(l)).toEqual(Array(3).fill('– –'));
   });
 
   it(`${P} / 5: výřez je v seznamu dílců a v tělese boku (řez, pohled, 3D)`, () => {

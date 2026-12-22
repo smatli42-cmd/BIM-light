@@ -285,7 +285,8 @@ Boky na podlaze a společný sokl (připomínka k náhledu, 2026-12-22):
     ho nejde ručně změnit; ruční výřezy zůstávají. U soklu zapuštěného za líc korpusu sahá od předního okraje boku až
     za lištu, před ní nezbude patka.
 30. Bok, podél kterého jde vratka po celé hloubce, se zkrátí a stojí nad soklem (N2-1). Zkrácená vratka (*Hloubka
-    vratek*) udělá jen výřez.
+    vratek*) udělá jen výřez. Ruční výřezy a zásuvky na boku zůstanou na místě. Když zkrácený bok ručně posuneš na
+    výšku nebo mu dáš vlastní obrys, platí tvoje úprava; pod horní hranu soklu se zkrátí znovu.
 31. Bok zakrytý v koutě linky má výřez stejný jako ostatní, i když k němu lišta nedojde – stejné skříňky se vyrobí
     stejně.
 32. Ve variantě *Mezi krajní boky* platí krajní bok i u myčky, kde se sokl přerušuje. Vratku tam nahradí bok.

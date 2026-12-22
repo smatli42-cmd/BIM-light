@@ -4,6 +4,7 @@
 // (tytéž osy jako výřez v rovině dílce, cabinet/board-cutouts). Díly výřez leží za zády kusu (y < 0) a vyříznou
 // se do dílce jako obdélník dx × dz; natočení v ploše svislý líc nemá.
 import { cabinetBox, cabinetFrame, toPlan } from '../cabinet/frame.ts';
+import { uncutBoard } from '../cabinet/plinth-cut.ts';
 import type { Cutout } from '../cutout/types.ts';
 import { dot, sub, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -19,6 +20,8 @@ export interface SideFrame extends FaceFrame {
   readonly facing: number;
   readonly length: number;
   readonly height: number;
+  /** O kolik je skutečná spodní hrana výš: bok zkrácený nad společný sokl (kus na něm tím nepopojede). */
+  readonly low: number;
 }
 
 const rect = (l: number, w: number): Vec2[] => [
@@ -34,6 +37,7 @@ export function sideFrame(m: Model, cabinetId: Id, boardId: string): SideFrame |
   const b = c?.boards.find((x) => x.id === boardId);
   if (!c || !b || b.orientation === 'flat') return null;
   const f = cabinetFrame(m, c);
+  const whole = uncutBoard(b);
   const k = cabinetBox(c);
   const side = b.orientation === 'side';
   // Vnější líc: odvrácený od středu skříně (levý bok ven doleva, zadní stěna dozadu).
@@ -50,13 +54,14 @@ export function sideFrame(m: Model, cabinetId: Id, boardId: string): SideFrame |
     origin,
     ex,
     ey,
-    z0: f.z0 + b.z,
+    z0: f.z0 + whole.z,
     storeyId: c.storeyId,
     angle: c.angle,
-    rings: [rect(b.length, b.width)],
+    rings: [rect(whole.length, whole.width)],
     facing,
     length: b.length,
-    height: b.width,
+    height: whole.width,
+    low: b.z - whole.z,
   };
 }
 
@@ -76,7 +81,7 @@ function cutIn(m: Model, it: Item, f: SideFrame, cut: ItemCut, n: number, width:
     radius: cut.radius,
     source: it.id,
     x: dot(sub(p, f.origin), f.ex),
-    y: it.elevation + floorOf(m, f) + cut.z + cut.dz / 2 - f.z0,
+    y: it.elevation + floorOf(m, f) + cut.z + cut.dz / 2 - f.z0 - f.low,
     angle: 0,
   };
 }
@@ -93,12 +98,12 @@ const within = (f: SideFrame, c: Cutout) =>
   c.x - c.width / 2 > -0.01 &&
   c.x + c.width / 2 < f.length + 0.01 &&
   c.y - c.depth / 2 > -0.01 &&
-  c.y + c.depth / 2 < f.height + 0.01;
+  c.y + c.depth / 2 < f.height - f.low + 0.01;
 
 /** Poloha kusu na svislém líci; null = dílec zanikl, střed mimo líc nebo výřez přes hranu dílce. */
 export function sidePose(m: Model, it: Item, mount: FaceMount) {
   const f = sideOf(m, mount);
-  if (!f || mount.u < 0 || mount.u > f.length || mount.v < 0 || mount.v > f.height) return null;
+  if (!f || mount.u < 0 || mount.u > f.length || mount.v < f.low || mount.v > f.height) return null;
   const h = itemShape(m, { ...it, rotation: f.facing })?.height ?? 0;
   const point = toPlan(f, mount.u, 0);
   const elevation = f.z0 + mount.v - h / 2 - floorOf(m, f);
@@ -114,6 +119,6 @@ export function sideMountAt(m: Model, it: Item, host: { board: readonly [Id, str
   const h = itemShape(m, it)?.height ?? 0;
   const u = dot(sub(it.point, f.origin), f.ex);
   const v = it.elevation + floorOf(m, f) + h / 2 - f.z0;
-  if (u < 0 || u > f.length || v < 0 || v > f.height) return null;
+  if (u < 0 || u > f.length || v < f.low || v > f.height) return null;
   return { kind: 'face', host, side: 'side', u, v, angle: 0 };
 }
