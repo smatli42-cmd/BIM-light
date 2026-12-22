@@ -20,6 +20,8 @@ function heights({ t, d, x, y, side }: SectionFrame): string {
   ];
   let g = dim(...span(z0, z1), mm(t.height), { k: 'h', side: 9, ext: [out(z0), out(z1)] });
   if (z0 > 0) g += dim(...span(0, z0), mm(z0), { k: 'sill', side: 9, ext: [out(0)] });
+  // Otvor od podlahy: nulu není na čem kótovat, ukáže se úroveň podlahy.
+  else g += hotLine('sill', ...out(0));
   const lh = lintelHeight(t);
   if (lh) g += dim(...span(z1, z1 + lh), mm(lh), { k: 'linh', opt: true, side: 9, ext: [out(z1 + lh)] });
   return g;
@@ -74,6 +76,7 @@ function lower({ t, d, x, y }: SectionFrame): string {
     const xt = x(d.front) - 10;
     if (th > 0)
       g += dim([xt, y(0)], [xt, y(th)], mm(th), { k: 'thr', opt: true, at: [x(d.front) - 26, y(th) - 9] });
+    else g += hotLine('thr', [x(d.front), y(0)], [x(d.back), y(0)]);
     const z = y(t.sill + 190);
     if (picParts(t).panels.some(isSolid)) {
       const at: P2 = [x(d.back) + 18, z];
