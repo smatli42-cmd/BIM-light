@@ -25,7 +25,7 @@ export function loftRoof(c: SampleContext): Id {
     outline: [vec(-e, -e), vec(W + e, -e), vec(W + e, H + e), vec(-e, H + e)],
   });
   kneeWalls(c, up);
-  const slabId = plasterCeiling(c, up);
+  const slabId = plasterCeiling(c, up, roofId);
   const walls = allWalls(c.model).filter((w) => w.storeyId === up && !isKnee(w));
   const inside = (y: number) => y > FLAT[0] - 1 && y < FLAT[1] + 1;
   const flat = walls.filter((w) => inside(w.path.start.y) && inside(w.path.end.y)).map((w) => w.id);
@@ -66,34 +66,35 @@ function kneeWalls(c: SampleContext, storeyId: Id) {
   lining(0, LOFT_X.bedroom[1], LOFT_X.child[0]);
   lining(0, LOFT_X.child[1], W);
   lining(H, 0, LOFT_X.bath[0]);
-  lining(H, LOFT_X.bath[1], STAIR.start, 900);
-  lining(H, STAIR.start, LOFT_X.closet[0]);
+  lining(H, LOFT_X.bath[1], STAIR.open, 900);
+  lining(H, STAIR.open, LOFT_X.closet[0]);
   lining(H, LOFT_X.closet[1], W);
 }
 
-/** Krov má kleštiny jen mezi štíty: na přesahu a ve štítové zdi se vynechají (i krajní krokve přesahu). */
+/** Krov má kleštiny jen mezi štíty: na přesahu a ve štítové zdi se vynechají. */
 function trimFrame(c: SampleContext) {
   const out = Object.values(c.model.elements).filter((e) => {
-    if (e.category !== 'beam') return false;
+    if (e.category !== 'beam' || e.role !== 'collar') return false;
     const x = (e.start.x + e.end.x) / 2;
-    if (e.role === 'collar') return x < 0 || x > W;
-    return e.role === 'rafter' && (x < -ROOF.edge || x > W + ROOF.edge);
+    return x < 0 || x > W;
   });
   c.run('selection.delete', { beamIds: out.map((e) => e.id) });
 }
 
 /**
- * Rovný podhled SDK pod kleštinami, 2 550 nad podlahou. Zateplená skladba střechy jde až do hřebene, podhled se
- * jí jen dotýká (napojení slab.joinRoof tu nejde: štítová zeď by nad stropem nedošla ke střeše).
+ * Rovný podhled SDK pod kleštinami, 2 550 nad podlahou, napojený na obě roviny střechy: sádrokarton a parozábrana
+ * přejdou ze šikminy na podhled, tepelná izolace mezi krokvemi jde až do hřebene.
  */
-function plasterCeiling(c: SampleContext, storeyId: Id): Id | undefined {
+function plasterCeiling(c: SampleContext, storeyId: Id, roofId: Id): Id | undefined {
   const source = Object.values(c.model.slabTypes).find((t) => t.slabFunction === 'ceiling');
   const [typeId] = c.run('slabType.duplicate', {
     ...{ typeId: source?.id, name: 'Podhled SDK pod kleštinami', ownComposition: true },
   });
   c.run('slabType.removeLayer', { typeId, layerIndex: 2 });
-  return c.run('slab.create', {
+  const [slabId] = c.run('slab.create', {
     ...{ storeyId, typeId, topOffset: ROOF.ceiling + 14 },
     rect: { a: vec(0, FLAT[0] + 17), b: vec(W, FLAT[1] - 17) },
-  })[0];
+  });
+  c.run('slab.joinRoof', { slabId, roofId });
+  return slabId;
 }

@@ -124,24 +124,13 @@ function stair(c: SampleContext) {
   });
 }
 
-/**
- * Otvor schodiště jako jeden obdélník: program ho vyřízne podle podchodné výšky jen nad rameny a mezi nimi
- * (nad zrcadlem) by zůstal pruh stropu. Volá se až po podlahách, ať otvor prochází i skladbou podlahy.
- */
-export function stairwell(c: SampleContext) {
-  const hole = Object.values(c.model.slabOpenings).find((o) => o.generator);
-  const [x0, x1] = [X.kitchen[1], STAIR.start + STAIR.cladding];
-  const outline = [vec(x0, STAIR.y0), vec(x1, STAIR.y0), vec(x1, H), vec(x0, H)];
-  c.run('slabOpening.setOutline', { openingId: hole?.id, outline });
-}
-
 /** Zábradlí: u zrcadla na obou ramenech a v podkroví kolem otvoru (podél chodby a nad nástupním ramenem). */
 export function loftRailings(c: SampleContext) {
   const stairId = Object.keys(c.model.stairs)[0];
   c.run('railing.createOnStair', { stairId, side: 'left' });
-  const { start, y0, inner } = STAIR;
+  const { start, y0, inner, open } = STAIR;
   const free = (points: Vec2[]) =>
     c.run('railing.create', { storeyId: storey(c, LOFT), segments: [{ kind: 'free', points }] });
   free([vec(X.kitchen[1] + 20, y0 - 50), vec(start + 20, y0 - 50)]);
-  free([vec(start + 70, inner + 20), vec(start + 70, H - 95)]);
+  free([vec(open + 50, inner + 20), vec(open + 50, H - 95)]);
 }

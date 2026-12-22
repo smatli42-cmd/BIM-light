@@ -39,8 +39,8 @@ export const LOFT_Y = [4625, 4725] as const;
 /** Schodiště do U: nástup x 6655, podesta u kuchyňské příčky; výstupní rameno na vyšší straně podkroví. */
 export const STAIR = {
   ...{ landing: 4335, start: 6655, y0: 5950, inner: 6850, outer: 7000 },
-  /** Obklad poslední podstupnice; o tolik je otvor ve stropě delší než ramena. */
-  cladding: 20,
+  /** Hrana otvoru nad nástupním ramenem: nad prvním stupněm podchodná výška vyjde a strop zůstane. */
+  open: 6365,
 } as const;
 
 /** Střecha: sedlová 40°, referenční čára na líci zdiva, výška nad podlahou podkroví. */

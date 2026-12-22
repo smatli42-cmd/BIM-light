@@ -6,7 +6,7 @@ import { loftElectro } from './loft-house-electro.ts';
 import { loftFurniture } from './loft-house-furniture.ts';
 import { loftKitchen } from './loft-house-kitchen.ts';
 import { loftDrawings, loftViews } from './loft-house-drawings.ts';
-import { loftRailings, loftShell, stairwell } from './loft-house-shell.ts';
+import { loftRailings, loftShell } from './loft-house-shell.ts';
 import type { Sample } from './types.ts';
 
 export const LOFT_HOUSE: Sample = {
@@ -28,7 +28,6 @@ export const LOFT_HOUSE: Sample = {
     loftRailings(c);
     loftOpenings(c, roofId);
     loftRooms(c);
-    stairwell(c);
     loftKitchen(c);
     loftFurniture(c);
     loftElectro(c);

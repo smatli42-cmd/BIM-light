@@ -58,18 +58,15 @@ export const UPPER: readonly Placed[] = [
 
 /** Spodní hrana rámu nad předstěnou; popisky pak v půdorysu nestojí na obrysu zdi. */
 const ROOF_SILL = 1765;
-/**
- * Střešní okna: rovina (hrana střechy 0 = jih, 2 = sever) a poloha po okapu. `fit` = dorovnat mezi krokve;
- * dvojice jižně stojí přesně, protože v sousedních polích by se krokve po stranách oken překryly.
- */
+/** Střešní okna: rovina (hrana střechy 0 = jih, 2 = sever) a poloha po okapu, dorovnaná mezi krokve. */
 const ROOF_WINDOWS = [
-  { edge: 0, x: 2050, fit: true },
-  { edge: 0, x: 5540, fit: false },
-  { edge: 0, x: 6740, fit: false },
-  { edge: 0, x: 9500, fit: true },
-  { edge: 2, x: 1650, fit: true },
-  { edge: 2, x: 5540, fit: false },
-  { edge: 2, x: 7150, fit: false },
+  { edge: 0, x: 2050 },
+  { edge: 0, x: 5540 },
+  { edge: 0, x: 6740 },
+  { edge: 0, x: 9500 },
+  { edge: 2, x: 1650 },
+  { edge: 2, x: 5540 },
+  { edge: 2, x: 7150 },
 ] as const;
 
 export function loftOpenings(c: SampleContext, roofId: Id) {
@@ -92,9 +89,9 @@ export function loftOpenings(c: SampleContext, roofId: Id) {
     ...{ wallId: wallAt(c, c.storeyId, at(1950, Y.bearing[0])), center: at(1950, Y.bearing[0]) },
     ...{ width: 2300, height: 2400, sill: 0 },
   });
-  for (const { edge, x, fit } of ROOF_WINDOWS) {
+  for (const { edge, x } of ROOF_WINDOWS) {
     const s = edge === 0 ? x + 315 : W + 315 - x;
     const template = 'stresni-kyvne-78x118';
-    c.run('roofWindow.place', { roofId, edge, s, template, sill: ROOF_SILL, fitRafters: fit });
+    c.run('roofWindow.place', { roofId, edge, s, template, sill: ROOF_SILL, fitRafters: true });
   }
 }
