@@ -161,10 +161,12 @@ export class ProjectArchive {
     });
   }
 
-  /** Smaže starší průběžné verze nad `keep`; ruční verze a ukazatel zůstanou. */
+  /** Smaže starší průběžné verze nad `keep`; ruční a původní (sekce 17a) verze a ukazatel zůstanou. */
   async prune(key: string, keep: number): Promise<number> {
     const head = (await this.store.getMeta(key))?.head;
-    const autos = (await this.versions(key)).filter((v) => v.kind !== 'manual' && v.id !== head);
+    const autos = (await this.versions(key)).filter(
+      (v) => v.kind !== 'manual' && v.kind !== 'original' && v.id !== head,
+    );
     const drop = autos.slice(Math.max(0, keep - 1));
     for (const v of drop) await this.store.removeVersion(v.id);
     return drop.length;

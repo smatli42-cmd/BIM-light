@@ -72,6 +72,15 @@ describe(T, () => {
     expect(latest.ok && latest.model).toEqual(f.model);
   });
 
+  it('fronta 02-11: původní text před migrací průběžné verze nevytlačí', async () => {
+    const { archive, f } = setup(3);
+    const original = await archive.save({ model: f.model, kind: 'original', dirty: true, text: 'původní' });
+    for (let i = 0; i < 6; i++) await archive.save({ model: f.model, kind: 'auto', dirty: true });
+    const versions = await archive.versions(f.model.project.id);
+    expect(versions.some((v) => original.ok && v.id === original.versionId)).toBe(true);
+    expect(versions.filter((v) => v.kind === 'auto')).toHaveLength(3);
+  });
+
   it(`${T}: poškozená poslední verze → otevře se předchozí a výsledek to řekne`, async () => {
     const { store, archive, f } = setup();
     await archive.save({ model: f.model, kind: 'auto', dirty: true });

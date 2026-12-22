@@ -51,7 +51,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 03-1 (zbytek) | nízký | D | Vzory starých verzí (`persistence/vzory/`, kolo 9) jsou jen místnost ze 4 stěn ve verzích 1, 13, 16, 34, 37, 62; chybí bohatá ukázka (`dum`, desky, střechy, elektro) a vzor při každé změně schématu (`tools/vzory/make-sample.mjs`). |
 | 03-2 | střední | B | Migrace projektu 30 → 35 mění nastavení zobrazení, ale číslo verze balíčku zobrazení nezvedají (`persistence/migrations.ts`, `style/package.ts`). Ztrátu dat při „nahradit“ opravilo kolo 9 (35-1); zbývá: kombinace vrstev ze starého balíčku nemají stavy vrstev Elektro – po importu jsou elektro vrstvy ve Studii vidět. |
 | 02-7 | nízký | B | Záznamy projektů a odkazy na soubory z IndexedDB se čtou přetypováním bez kontroly tvaru (základ 35a) (`platform/archive-idb.ts`). |
-| 02-11 | nízký | A | Původní text souboru před migrací se uklízí jako průběžné verze a po 19 změnách zmizí, sekce 17a chce ponechat (`project-archive.ts`). |
 | 02-12 | nízký | D | Klíče projektů a nastavení se liší jen předponou `bim-light.project` bez oddělovače (`platform/stored.ts`). |
 | 03-4 | nízký | A | Migrace 62 → 63 a 64 → 65 hledají materiály podle názvu – po přejmenování materiálu uživatelem selžou (`slab-roof/library.ts`, `roof-overhang/library.ts`). |
 | 03-5 | nízký | D | Migrace nemají jednotné umístění ani názvy (17 kroků v běžných souborech) (`persistence/migrations.ts`). |
