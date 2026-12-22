@@ -52,4 +52,20 @@ describe('fronta-nalezu-2 / DP-18: šrafa krytiny v pohledu', () => {
     });
     expect(over).toEqual([]);
   });
+
+  it('příčka, která prochází střechou ven, má vyčnívající část s horní i svislými hranami', () => {
+    const m = buildSample(findSample('strecha-podlazi')!, sequentialIds());
+    const roofLow = 3700;
+    const out = lines(m, 'Severní', 'pohledová hrana').filter(
+      (l) =>
+        m.elements[l.source.elementId ?? '']?.category === 'wall' &&
+        Math.min(...l.points.map((p) => p.y)) > roofLow,
+    );
+    expect(out.filter(level)).toHaveLength(1);
+    const sides = out.filter((l) => !level(l)).map((l) => l.points.map((p) => p.y));
+    expect(sides).toHaveLength(2);
+    // Dole hrana končí tam, kde stěna vychází ze střechy – ne až u podlahy.
+    const [a, b] = sides.map((ys) => Math.min(...ys)) as [number, number];
+    expect(a).toBeCloseTo(b, 0);
+  });
 });

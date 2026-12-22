@@ -29,6 +29,17 @@ export type Drawn = Pick<Occluder, 'elementId' | 'depth' | 'front' | 'at'> & {
 
 const depthAt = (o: Drawn, p: Vec2) => (o.at ? o.at(p) : o.front ? o.front(p.x) : o.depth);
 
+/** O kolik je šikmá plocha v bodě před svislým prvkem `e`. */
+const ahead = (at: PointDepth, e: Drawn, p: Vec2) =>
+  Math.max(depthAt(e, p), e.rise ? e.rise(p) : 0) - at(p) - FACE_TOL;
+
+/** Kde úsečka svislého prvku projde šikmou plochou (stěna vyčnívá ze střechy); hloubky jsou podél ní lineární. */
+function pierces(a: Vec2, b: Vec2, e: Drawn, o: Occluder): number[] {
+  if (!o.at || !e.front) return [];
+  const [va, vb] = [ahead(o.at, e, a), ahead(o.at, e, b)];
+  return va > 0 === vb > 0 ? [] : [va / (va - vb)];
+}
+
 /**
  * Zakryje plocha `o` bod prvku `e` v místě u? Bližší líc zakryje vždy; dva svislé prvky ve stejném líci
  * (napojené stěny, čelo stěny viděné z boku v líci fasády) zakrývají vnitřní hrany jeden druhému – líc je
@@ -42,7 +53,7 @@ function covers(o: Occluder, e: Drawn, p: Vec2): boolean {
   const dO = depthAt(o, p);
   const dE = depthAt(e, p);
   if (o.front && e.front && !o.at && !e.at) return dO <= dE + FACE_TOL;
-  if (o.at && e.front) return dO < Math.max(dE, e.rise ? e.rise(p) : 0) - FACE_TOL;
+  if (o.at && e.front) return ahead(o.at, e, p) > 0;
   return dO < dE || (!e.at && o.depth < dE);
 }
 
@@ -126,7 +137,9 @@ export function visibleParts(a: Vec2, b: Vec2, e: Drawn, occluders: readonly Occ
       overlaps(a, b, o),
   );
   if (!near.length) return [[a, b]];
-  const ts = [0, 1, ...near.flatMap((o) => crossings(a, b, o))].sort((x, y) => x - y);
+  const ts = [0, 1, ...near.flatMap((o) => [...crossings(a, b, o), ...pierces(a, b, e, o)])].sort(
+    (x, y) => x - y,
+  );
   const at = (t: number): Vec2 => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
   const out: [Vec2, Vec2][] = [];
   let open: number | null = null;
