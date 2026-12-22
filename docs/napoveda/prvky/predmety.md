@@ -188,7 +188,7 @@ zvlášť vlevo, vpravo, vzadu a vpředu. Zlom u kteréhokoli vnitřního obrysu
 k výpusti.
 
 **Skořepina** (v CADu Shell) udělá z plného tělesa duté: stěna má všude zadanou tloušťku, i kolem prohlubně, a jedna
-strana je otevřená – spodek (umyvadlo, vana), nebo záda (závěsné WC). V řezu je pak vidět skutečná keramika a dutina.
+strana je otevřená – spodek (umyvadlo, vana), nebo záda (závěsné WC; jen u přechodu po výšce). V řezu je pak vidět skutečná keramika a dutina.
 Místo, kam se dutina nevejde, zůstane plné. V téže scéně je umyvadlo duté zespodu a **Řez dutým umyvadlem**.
 
 **Odečtení tvaru** (v Revitu Void) vyřízne jeden díl z ostatních: otvor baterie, přepad, výpust, kapsu pro sifon zezadu

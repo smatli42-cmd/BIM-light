@@ -30,6 +30,12 @@ const overlaps = (a: PartSolid, b: PartSolid) =>
   a.z < b.z + b.dz &&
   b.z < a.z + a.dz;
 
+/** Hotový díl síť dutiny nenese: do výpočtu pro AI ani do kusu nepatří. */
+export function withoutCavity(s: PartSolid): PartSolid {
+  const { cavity: _, ...rest } = s;
+  return s.cavity ? rest : s;
+}
+
 /** Díl s tvarem ze sítě místo hranolů. */
 function meshed(s: PartSolid, mesh: TriMesh): PartSolid {
   const { pieces: _p, outline: _o, cavity: _c, ...rest } = s;
@@ -77,7 +83,7 @@ export function subtractParts(parts: readonly PartDef[], solids: readonly PartSo
   const voids = solids.filter((s) => s.void);
   if (!voids.length && !solids.some((s) => s.cavity)) return { solids, issues: [], notes: [] };
   const kernel = solidKernel();
-  if (!kernel) return { solids, issues: [], notes: [NO_KERNEL] };
+  if (!kernel) return { solids: solids.map(withoutCavity), issues: [], notes: [NO_KERNEL] };
   const def = (id: string) => parts.findIndex((p) => p.id === id);
   const tools = new Map(voids.map((v) => [v, partMeshes(v).map((mesh) => ({ mesh, part: v.part }))]));
   const touched = new Set<string>();
@@ -107,7 +113,7 @@ export function subtractParts(parts: readonly PartDef[], solids: readonly PartSo
         message: `odečtení se nepovedlo – povrch některého tělesa protíná sám sebe${after}`,
       });
     }
-    return s;
+    return withoutCavity(s);
   });
   const idle = parts.filter((p) => voids.some((v) => v.part === p.id) && !touched.has(p.id));
   const notes = issues.length

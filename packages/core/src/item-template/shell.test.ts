@@ -1,12 +1,20 @@
 // Skořepina a dutina přechodu (docs/STAV-tvary-3d.md K): těleso je duté zespodu nebo zezadu, stěna má všude zadanou
 // tloušťku i kolem prohlubně, dutina je v řezu vidět.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { cutMesh, isClosedMesh, meshVolume, type TriMesh } from '../mesh/index.ts';
+import {
+  cutMesh,
+  isClosedMesh,
+  meshVolume,
+  setSolidKernel,
+  solidKernel,
+  type TriMesh,
+} from '../mesh/index.ts';
 import { insideTest } from '../mesh/inside.ts';
 import { loadTestKernel } from '../testing/solid-kernel.ts';
 import type { CustomTemplateDef, LoftShape, PartDef, PartShape } from './custom-types.ts';
 import { evaluateTemplate } from './evaluate-template.ts';
 import { flexTemplate } from './flex.ts';
+import { withoutSpikes } from './loft-shell.ts';
 
 const K = 'STAV-tvary-3d K';
 beforeAll(loadTestKernel);
@@ -73,6 +81,33 @@ function walls(m: TriMesh, zs: readonly number[]): number[] {
 }
 
 describe(K, () => {
+  it(`${K} 6: úklid zpětných úseků obrysu vždy skončí – i se shodnými body na hrotu a návratem delším než příjezd`, () => {
+    const p = (x: number, y: number) => ({ x, y });
+    const ring = [p(5, 0), p(10, 0), p(10, 0), p(0, 0), p(-5, 9), p(3, 9)];
+    const out = withoutSpikes(ring);
+    expect(out).toHaveLength(ring.length);
+    expect(Math.max(...out.map((q) => q.x))).toBeLessThanOrEqual(5);
+    expect(withoutSpikes([p(0, 0), p(10, 0), p(10, 5), p(0, 5)])).toEqual([
+      p(0, 0),
+      p(10, 0),
+      p(10, 5),
+      p(0, 5),
+    ]);
+  });
+
+  it(`${K} 5: síť dutiny se nedostane ven ani bez knihovny a při chybě jiného dílu`, () => {
+    const part = def({ ...block, shell: { wall: 10, open: 'base' } });
+    const bad = { ...part.parts[0]!, id: 'b', x: 'nic' };
+    const failed = evaluateTemplate({ ...part, parts: [...part.parts, bad] });
+    expect(failed.issues).toHaveLength(1);
+    const own = solidKernel();
+    setSolidKernel(null);
+    const waiting = evaluateTemplate(part);
+    setSolidKernel(own);
+    expect(waiting.notes).toHaveLength(1);
+    for (const e of [failed, waiting]) expect(e.solids.some((s) => s.cavity)).toBe(false);
+  });
+
   it(`${K} 1: kvádr otevřený zespodu – stěny a strop mají zadanou tloušťku`, () => {
     const area = (w: number, h: number, r: number) => w * h - (4 - Math.PI) * r * r;
     const m = meshOf(def({ ...block, shell: { wall: 10, open: 'base' } }));
@@ -149,6 +184,8 @@ describe(K, () => {
     const at = (shell: object) => errors(def({ ...block, shell } as unknown as PartShape));
     expect(at({ wall: 0, open: 'base' })).toMatch(/parts\[0\]\.shape\.shell\.wall: .*kladná/);
     expect(at({ wall: 5, open: 'top' })).toMatch(/shape\.shell\.open: otevřená strana je base/);
+    const sideways = { ...block, axis: 'y', shell: { wall: 5, open: 'back' } } as LoftShape;
+    expect(errors(def(sideways))).toMatch(/shape\.shell\.open: záda jdou otevřít jen u osy z/);
     expect(at({ wall: 190, open: 'base' })).toMatch(/shape\.shell: /);
     const params = [{ key: 'stěna', label: 'Stěna', unit: 'mm' as const, default: 8, min: 5, max: 12 }];
     const flex = { ...def({ ...bowl, shell: { wall: 'stěna', open: 'base' } }), params };

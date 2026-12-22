@@ -47,11 +47,12 @@ function normal(ring: readonly Vec2[], i: number): Vec2 {
 }
 
 /**
- * Obrys v rovině w bez zpětných úseků: hladký přechod v ostrém rohu přejede roh o zlomek mm a vrátí se (rovná záda
- * „D“), takový obrys odsadit nejde. Body za rohem se jeden po druhém vrátí do rohu.
+ * Obrys bez zpětných úseků: hladký přechod v ostrém rohu přejede roh o zlomek mm a vrátí se (rovná záda
+ * „D“), takový obrys odsadit nejde. Body za rohem se vrátí do rohu
+ * vždy i se shodnými sousedy – různých míst tak pokaždé ubude a smyčka skončí.
  */
-function cleanAt(rings: readonly LoftRing[], w: number): Vec2[] {
-  const ring = ringAt(rings, w);
+export function withoutSpikes(points: readonly Vec2[]): Vec2[] {
+  const ring = [...points];
   // Po vrácení bodu se zkouší znovu od začátku úseku: zpětný úsek mívá víc bodů.
   for (let i = 0; i < ring.length; i++) {
     const p = at(ring, i);
@@ -61,12 +62,13 @@ function cleanAt(rings: readonly LoftRing[], w: number): Vec2[] {
     const [u, v] = [at(ring, a), at(ring, b)];
     const [ux, uy, vx, vy] = [p.x - u.x, p.y - u.y, v.x - p.x, v.y - p.y];
     if (ux * vx + uy * vy < -0.999 * Math.hypot(ux, uy) * Math.hypot(vx, vy)) {
-      ring[i] = { ...v };
+      for (let k = a + 1; k < b; k++) ring[(k + ring.length) % ring.length] = { ...v };
       i = Math.max(a, 0) - 1;
     }
   }
   return ring;
 }
+const cleanAt = (rings: readonly LoftRing[], w: number) => withoutSpikes(ringAt(rings, w));
 
 /** Obrys povrchu odsazeného o t dovnitř (`side` 1) nebo ven (−1) ve výšce w; null = nevejde se. */
 function offsetAt(rings: readonly LoftRing[], w: number, t: number, side: 1 | -1): Vec2[] | null {

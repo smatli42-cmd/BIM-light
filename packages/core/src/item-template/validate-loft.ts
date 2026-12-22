@@ -148,7 +148,7 @@ function hollowIssues(h: LoftHollow, path: string, out: Out): void {
     });
 }
 
-function shellIssues(v: LoftShell, path: string, out: Out): void {
+function shellIssues(v: LoftShell, axis: string, path: string, out: Out): void {
   if (!v || typeof v !== 'object') {
     out.push({ path, message: 'skořepina je { wall, open }' });
     return;
@@ -159,11 +159,16 @@ function shellIssues(v: LoftShell, path: string, out: Out): void {
       path: `${path}.open`,
       message: `otevřená strana je ${SHELL_SIDES.join(' (první obrys) / ')} (záda)`,
     });
+  else if (v.open === 'back' && axis !== 'z')
+    out.push({
+      path: `${path}.open`,
+      message: 'záda jdou otevřít jen u osy z – u osy y začni přechod u zad a otevři první obrys (base)',
+    });
 }
 
 export function loftIssues(s: LoftShape, path: string, out: Out): void {
   sectionListIssues(s.sections, `${path}.sections`, 2, out, s.smooth === true);
-  if (s.shell !== undefined) shellIssues(s.shell, `${path}.shell`, out);
+  if (s.shell !== undefined) shellIssues(s.shell, s.axis, `${path}.shell`, out);
   if (s.hollow !== undefined) hollowIssues(s.hollow, `${path}.hollow`, out);
   if (s.smooth !== undefined && typeof s.smooth !== 'boolean')
     out.push({ path: `${path}.smooth`, message: 'hladký přechod je true / false' });

@@ -21,6 +21,8 @@ export interface BuiltinLook {
 
 export function builtinItemTemplate(d: BuiltinTemplateDef, look: BuiltinLook): ItemTemplate {
   const { custom: _, mounts: _m, under: _u, ...t } = customItemTemplate(d);
+  // Pokaždé z mezipaměti šablon: po načtení knihovny odečítání se tvary počítají znovu.
+  const now = () => customItemTemplate(d);
   // Míry, které starší kus nemá, se doplní výchozí hodnotou (šablona přibrala baterii, sifon, poklop).
   const full = (p: ItemParams): ItemParams => ({
     ...Object.fromEntries(d.params.map((x) => [x.key, x.default])),
@@ -30,10 +32,10 @@ export function builtinItemTemplate(d: BuiltinTemplateDef, look: BuiltinLook): I
   return {
     ...t,
     ...(d.mounts && { mounts: d.mounts }),
-    check: (p) => t.check(full(p)),
+    check: (p) => now().check(full(p)),
     build: (p) => {
       const q = full(p);
-      const raw = t.build(q);
+      const raw = now().build(q);
       const old = shapes.get(raw);
       if (old) return old;
       const s = { ...raw, ...look.size(q), plan: look.plan(q) };

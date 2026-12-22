@@ -16,7 +16,7 @@ import {
   type PartShapeKind,
 } from './custom-types.ts';
 import type { Cavity } from './loft-shell.ts';
-import { subtractParts } from './subtract-parts.ts';
+import { withoutCavity, subtractParts } from './subtract-parts.ts';
 import { shapeGeometry, type SolidPiece, type TemplateProfiles } from './shapes.ts';
 
 /** Díl na číslech: jedna kopie jednoho dílu. */
@@ -228,7 +228,7 @@ export function evaluateParts(
     };
   const early = meshLimitIssue(parts, solids);
   if (early || issues.length)
-    return { solids: early ? [] : solids, issues: early ? [...issues, early] : issues };
+    return { solids: early ? [] : solids.map(withoutCavity), issues: early ? [...issues, early] : issues };
   const done = subtractParts(parts, solids);
   const heavy = meshLimitIssue(parts, done.solids);
   return heavy ? { solids: [], issues: [heavy] } : done;

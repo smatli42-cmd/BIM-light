@@ -48,7 +48,7 @@ export interface LoftHollow {
   readonly through?: boolean;
 }
 
-/** Otevřená strana skořepiny: rovina prvního obrysu, nebo záda (menší v). */
+/** Otevřená strana skořepiny: rovina prvního obrysu, nebo záda (menší y; jen u osy z). */
 export const SHELL_SIDES = ['base', 'back'] as const;
 
 /** Skořepina: těleso je duté, stěna má všude tloušťku `wall` (i kolem prohlubně) a z jedné strany je otevřené. */

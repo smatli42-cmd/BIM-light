@@ -80,7 +80,7 @@ const SHAPES: Readonly<Record<(typeof PART_SHAPE_KINDS)[number], string>> = {
     '(90 kolmá, 70 se zužuje, 105 rozšiřuje); jedno číslo, nebo [vlevo, vpravo, vzadu, vpředu]. fillet = poloměr ' +
     'zaoblení zlomu u vnitřního obrysu (dno se spádem k výpusti), do limitu obrysů se nepočítá, ne u smooth. ' +
     'shell { wall, open } = skořepina: těleso je duté, stěna má všude tloušťku wall i kolem prohlubně; open "base" ' +
-    '= otevřené u prvního obrysu (umyvadlo a vana zespodu), "back" = zezadu (závěsné WC). ' +
+    '= otevřené u prvního obrysu (umyvadlo a vana zespodu), "back" = zezadu (závěsné WC, jen osa z; u osy y je zadní strana první obrys = "base"). ' +
     'Rohová vana: vnější obrys z bodů nebo $sheet, vnitřní { offset, by }. Dvojdřez = dva díly vedle sebe. ' +
     'edge u obrysu: chybí = hrana, jen když je zlom ostrý; true = v půdorysu a pohledu vždy, ve 3D jen tam, kde se ' +
     'povrch opravdu láme (zaoblené dno a spáry dílů téhož materiálu 3D samo vynechá); "always" = vždy i ve 3D; false = nikde',
