@@ -20,14 +20,14 @@ function centre(r: { x: number; y: number; w: number; h: number }) {
   return { x: r.x + r.w / 2, y: r.y + r.h / 2 };
 }
 
-/** Pole pro číslo dočasné kóty obrysu; `apply` dostane nové kladné číslo (mm). */
+/** Pole pro číslo dočasné kóty obrysu; `apply` dostane nové kladné číslo (mm; nábytek i 0 = přirazit). */
 export function editOutline(s: Session, t: TempDimView, apply: (value: number) => void) {
   s.valueEdit = {
     at: centre(t.textRect),
     value: formatLength(t.temp.value),
     commit: (text) => {
       const v = parseNumber(text);
-      if (v > 0 && Math.abs(v - t.temp.value) > 1e-6) apply(v);
+      if ((v > 0 || (t.zero && v === 0)) && Math.abs(v - t.temp.value) > 1e-6) apply(v);
     },
   };
   s.changed();

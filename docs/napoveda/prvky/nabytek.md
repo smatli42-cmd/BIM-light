@@ -36,7 +36,7 @@ u štítové stěny a velká skříň pod šikminou podkroví.
 - **Přidat dílec** vloží polici přes vnitřní šířku v půlce výšky (pak ji uprav); **Smazat dílec** ji odebere.
   Tak vznikne i nepravidelná konstrukce – příčka, police navíc, dolištování.
 - Přesun, kopie, otočení a zrcadlení jako u ostatních prvků; zrcadlení prohodí závěsy dvířek. U vybrané
-  skříně se ukážou dočasné kóty k nejbližším stěnám.
+  skříně se ukážou dočasné kóty k nejbližším stěnám a sousedům ([jak na ně](napoveda:predmety)).
 - **Přichytávání:** při tažení se skříň přichytí zády nebo bokem k líci stěny a k jiné skříni – bok k boku,
   zarovnaná čela i záda. Natočení se nemění; Alt přichytávání vypne.
 

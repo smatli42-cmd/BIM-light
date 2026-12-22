@@ -24,6 +24,7 @@ import {
 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import { pickedCutout } from '../session/cutout-pick.ts';
+import { furnitureTempViews } from './furniture-temp.ts';
 import { crossView, finish, type TempDimView } from './temp-view.ts';
 
 export { tempKey, type TempDimView } from './temp-view.ts';
@@ -73,6 +74,8 @@ export function tempDimViews(s: Session, model: Model = s.model): TempDimView[] 
   if (op && model.openings[op]) return openingTempViews(s, model, op);
   const ol = s.selection.singleSlab ?? s.selection.singleSlabOpening;
   if (ol) return outlineViews(s, elementOutlineTempDimensions(model, ol));
+  const furniture = furnitureTempViews(s, model);
+  if (furniture) return furniture;
   // Skříň (N1b): odstupy obrysu od nejbližších stěn – jen ke čtení (bez vlastníka nejde kótu připnout).
   const cab = model.cabinets[s.selection.sole('cabinetIds') ?? ''];
   if (cab) return outlineViews(s, outlineTempDimensions(model, cab.storeyId, cabinetFootprint(model, cab)));

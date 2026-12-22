@@ -26,6 +26,7 @@ import {
 import { itemDefaults } from '../../session/item-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { edgesFor, SNAP_PX } from './select/cabinet-ops.ts';
+import { ghostTempViews } from '../furniture-temp.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 
 export class ItemTool implements Tool {
@@ -188,7 +189,9 @@ export class ItemTool implements Tool {
     const box = [at(0, 0), at(shape.width, 0), at(shape.width, shape.depth), at(0, shape.depth)];
     const face = into ? null : this.faceAt(this.at);
     const label = into?.label ?? (face ? `Na ploše: ${mountHostName(this.s.model, face)}` : this.label);
-    return { ghosts: [box], ...(label && { snap: { point: this.at, label } }) };
+    const size = { height: shape.height, elevation: t.elevation ?? 0 };
+    const tempDims = ghostTempViews(this.s, { outline: box, angle: d.rotation, ...size, host: face });
+    return { ghosts: [box], tempDims, ...(label && { snap: { point: this.at, label } }) };
   }
 
   tracker(): readonly TrackerField[] | null {

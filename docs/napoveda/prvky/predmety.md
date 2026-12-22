@@ -35,6 +35,24 @@ Vyzkoušej ve scéně [Volný nábytek](ukazka:predmety): obývák s pohovkou, k
 - **Výška nad podlahou** (mm) v info boxu zvedne předmět i skříň (nástěnná polička, závěsná skříňka); projeví
   se ve 3D, v řezu i v pohledu.
 
+## Dočasné kóty: přesná poloha
+
+**Dočasná kóta** je světle modrý odstup, který se ukáže jen u vybraného kusu. Má ji každý nábytek – skříň,
+stůl, židle, postel, umyvadlo, spotřebič, vlastní šablona i celá nábytková sestava – na čtyři strany k nejbližšímu
+líci stěny nebo k sousednímu nábytku. Zapíná se zatím adresou `?flags=docasne-koty`.
+
+- **Klik na číslo**, nová hodnota a **Enter** posune vybraný kus, soused stojí. **0** ho přirazí ke stěně nebo
+  k sousedovi, **Esc** nic nezmění, Ctrl+Z vrátí.
+- Natočený kus měří kolmo na své strany. Strana, kterou se kus něčeho dotýká, kótu nemá.
+- Kus na stole nebo na pracovní desce měří k hranám desky a zůstane na ní.
+- Klik na sestavu měří a posouvá celou sestavu, **Tab** a klik jen jeden její kus. U více vybraných kusů kóty nejsou.
+- Kóty se ukazují i při tažení a při vkládání nástrojem Předmět a Skříň.
+- Soused v jiné výšce (horní skříňka nad stolem) se přeskočí; dveřní křídla a popisky se neměří.
+- Spotřebič v přihrádce a společný díl sestavy odstupy ukážou, ale posouvá se skříň nebo celá sestava.
+
+Typicky: vyber stolek před pohovkou, klikni na číslo mezi nimi a napiš 450. Vyzkoušej ve scéně
+[Dočasné kóty nábytku](ukazka:docasne-koty).
+
 ## Předmět na ploše
 
 **Uložení**: předmět může ležet na ploše jiného prvku – mikrovlnka

@@ -6,6 +6,7 @@ import { boxOutline, placeCabinetAt, snapShift, type Vec2 } from '@bim-light/cor
 import { cabinetDefaults } from '../../session/cabinet-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { edgesFor, SNAP_PX } from './select/cabinet-ops.ts';
+import { ghostTempViews } from '../furniture-temp.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 
 export class CabinetTool implements Tool {
@@ -75,8 +76,11 @@ export class CabinetTool implements Tool {
     if (!this.at) return {};
     const d = cabinetDefaults(this.s);
     const pl = this.place(this.at);
+    const box = { x: 0, y: 0, z: 0, dx: d.width, dy: d.depth, dz: d.height };
+    const outline = boxOutline(frameOf(pl), box);
     return {
-      ghosts: [boxOutline(frameOf(pl), { x: 0, y: 0, z: 0, dx: d.width, dy: d.depth, dz: d.height })],
+      ghosts: [outline],
+      tempDims: ghostTempViews(this.s, { outline, angle: pl.angle, height: d.height }),
     };
   }
 

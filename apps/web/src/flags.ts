@@ -36,6 +36,12 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
+  {
+    name: 'docasne-koty',
+    description: 'dočasné kóty u každého kusu nábytku s přepisem čísla, i při tažení a vkládání',
+    owner: 'docasne-koty',
+    until: '2027-01-05',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';

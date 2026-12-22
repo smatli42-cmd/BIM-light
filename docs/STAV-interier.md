@@ -273,3 +273,34 @@ velikost má typ.
     ani výběr kusu se do projektu neukládají.
 11. **Zrušená vazba** nechá text, který byl vidět, na jednom řádku („A01 – 600 × 560“).
 12. **Seznam typů:** výchozí první, ostatní podle abecedy.
+
+## Dočasné kóty nábytku (2026-12-22, čeká na schválení)
+
+Zadání uživatele 2026-12-22: „vsiml jsem si jedne veci u skrini jsou docasne koty a u ostatniho nabytku nejsou, chci
+je vsude“. Přepínač `?flags=docasne-koty`, scéna `?ukazka=docasne-koty`, formát dat beze změny. Základy 20 a 25,
+`standard-rucni-kresleni.md` 2.6. Jádro `packages/core/src/furniture-dims/`, web `interaction/furniture-temp.ts`.
+
+Akceptační list:
+
+1. Vybraný jeden kus (skříň, stůl na míru, předmět každé šablony, zařizovací předmět, spotřebič, vlastní šablona,
+   pracovní deska, sestava jako celek i jeden její kus přes Tab) ukáže odstupy na čtyři strany.
+2. Měří se k nejbližšímu líci stěny nebo sousednímu nábytku, i když kryje jen část strany; křídla dveří, značky a kóty
+   ne. Kus natočený o 45° měří kolmo na své strany.
+3. Stolek 1 500 mm od pohovky, klik na číslo, 400, Enter → stolek je 400 od pohovky, pohovka stojí; Esc nic, jeden
+   krok Zpět. U sestavy se posune celá i s deskou.
+4. Tiskárna na stole měří k hranám desky; 100 vlevo ji posune a zůstane na desce, hodnota přes protější hranu se odmítne.
+5. Kóty jsou vidět při tažení i u náhledu nástrojů Předmět a Skříň.
+6. Víc kusů = žádná kóta; kus u stěny nemá kótu 0 ani kótu skrz stěnu; číslo uhne popisce a úchopům.
+7. AI: `furniture.tempDimensions` a `furniture.setDistance`, stejný výsledek jako klik na číslo.
+
+### Rozhodl Code (Dočasné kóty nábytku)
+
+1. **Odstup = o kolik jde kus posunout, než narazí** (po celé šířce strany, ne jen ze středu). Čára leží ve
+   společné šířce kusu a souseda.
+2. **0 je povolená hodnota** = přirazit ke stěně nebo k sousedovi.
+3. **Soused jen ve stejné výšce:** horní skříňka nad stolem se přeskočí.
+4. **Zasunutý kus** (židle pod stolem) souseda, se kterým se překrývá víc než 5 mm, přeskočí a měří za něj.
+5. **Sestava** má osy prvního kusu a měří se i s přesahem pracovní desky.
+6. **Spotřebič v přihrádce a společný díl sestavy** odstupy ukážou, přepis čísla vysvětlí, že se posouvá skříň
+   nebo sestava.
+7. **Kolečko „trvalá kóta“ není:** trvalá kóta dnes umí jen dílce skříně, k předmětům, stolům jako celku a sestavám ne.

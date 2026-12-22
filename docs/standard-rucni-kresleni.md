@@ -286,7 +286,7 @@ Stav 2026-12-13 (čtení kódu `main`). **Služba** = jde přes `interaction` (C
 
 | Plocha (soubory) | Služba | 2.2 úhly | 2.3 body | 2.4 tracker | 2.5 vodítka | 2.6 dočasné kóty | 2.7 posun | 2.8 zarovnat | 2.9 účaří | 2.10 krok | 2.11 značka | 2.12 klávesy |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Půdorys: stěny, desky, střechy, trámy, místnosti, schodiště (`canvas/DrawingCanvas.tsx`, `interaction/tools`) | ✓ | ✓ | ✓ | ✓ | ✓ | ½ stěny, otvory, desky, skříně | ✓ | ½ Zarovnat, chybí Rozmístit | · | ✓ | ✓ | ✓ |
+| Půdorys: stěny, desky, střechy, trámy, místnosti, schodiště (`canvas/DrawingCanvas.tsx`, `interaction/tools`) | ✓ | ✓ | ✓ | ✓ | ✓ | ½ stěny, otvory, desky, nábytek (přepínač docasne-koty) | ✓ | ½ Zarovnat, chybí Rozmístit | · | ✓ | ✓ | ✓ |
 | Půdorys: 2D kresba, kóty, tvar atypu schodiště (`tools/draft`, `dimension-tool.ts`) | ✓ | ✓ | ✓ | ✓ | ✓ | – u čar a textu | ✓ | – | – | ✓ | ✓ | ✓ |
 | Okno řezu a pohledu (`ui/section/SectionCanvas.tsx`, `interaction/section/`) | ✓ (RK3, 2026-12-22) | ✓ | ✓ | ✓ | ½ | – | ✓ | – | – | – | ½ křížek u úchopů | ✓ |
 | Výkres – kresby na listu (`ui/sheet/sheet-input.ts`) | – (V3 převádí) | ½ Shift | ✓ hrany, osy kreseb | – posun o číslo | ✓ | – odstupy od rámečku | ½ tah, šipky; bez čísla a kopie | – | · | ½ šipky 1 mm | ½ | ½ |
