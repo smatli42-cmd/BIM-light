@@ -67,3 +67,28 @@ describe('fronta 11-1, 19-4 / použití typu zná typy vikýře', () => {
     expect(refused(s, 'roofType.delete', { typeId: roofTypeId })).toMatch(/typů vikýře/);
   });
 });
+
+describe('fronta 23-2 / co je ruční úprava dílu vikýře', () => {
+  const P = 'fronta 23-2 / co je ruční úprava dílu vikýře';
+  it(`${P}: přepis grafiky díl nezamkne a přepočet ho nechá`, () => {
+    const s = setup();
+    const wall = s.part('front').id;
+    s.f.run('element.setGraphicOverride', { elementIds: [wall], effect: { transparency: 40 } });
+    expect(s.locked()).toEqual([]);
+    s.f.run('dormer.update', { dormerId: s.id, along: 5500 });
+    expect(s.part('front').graphicOverride).toEqual({ transparency: 40 });
+  });
+
+  it(`${P}: změna skladby typu stěny není ruční úprava`, () => {
+    const s = setup();
+    const typeId = s.type().frontWallTypeId;
+    s.f.run('wallType.removeLayer', { typeId, layerIndex: 0 });
+    expect(s.locked()).toEqual([]);
+  });
+
+  it(`${P}: posunutá stěna a změněný typ jedné stěny se zamknou jako dřív`, () => {
+    const s = setup();
+    s.f.run('wall.setType', { wallIds: [s.part('cheekA').id], typeId: s.f.type('Zdivo 300') });
+    expect(s.locked()).toEqual(['cheekA']);
+  });
+});

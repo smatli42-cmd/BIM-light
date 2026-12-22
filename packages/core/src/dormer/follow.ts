@@ -63,6 +63,20 @@ export function dropDormer(m: Model, d: Dormer): Model {
   return { ...out, dormers: omitIds(out.dormers, [d.id]) };
 }
 
+/** Vzhled dílu: generátor ho nepočítá a přepočet ho nechává. */
+const LOOK: readonly string[] = ['graphicOverride', 'surfaces', 'planDisplay'];
+
+/**
+ * Změnil příkaz na dílu něco jiného než vzhled? Jen to je ruční úprava (nález 23-2): přepis grafiky nebo
+ * plochy přepočet přežije a díl se kvůli němu nezamyká; stejná hodnota v novém objektu také není úprava.
+ */
+function touched(was: Part, now: Part): boolean {
+  const [a, b] = [was, now] as unknown as [Record<string, unknown>, Record<string, unknown>];
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])].some(
+    (k) => !LOOK.includes(k) && a[k] !== b[k] && JSON.stringify(a[k]) !== JSON.stringify(b[k]),
+  );
+}
+
 /** Díly, které příkaz změnil nebo smazal (vikýř ani hlavní střecha se nezměnily). */
 function manualEdits(before: Model, after: Model, d: Dormer): { lock: Part[]; lost: string[] } {
   // Změna typu vikýře (dormerType.update) přestaví díly sama – nejsou to ruční úpravy.
@@ -74,7 +88,7 @@ function manualEdits(before: Model, after: Model, d: Dormer): { lock: Part[]; lo
   for (const p of partsOf(before, d.id)) {
     const now = current(after, p.id);
     if (!now) lost.push(p.generator?.key ?? '');
-    else if (now !== p && now.generator && !now.generator.locked)
+    else if (now !== p && now.generator && !now.generator.locked && touched(p, now))
       lock.push({ ...now, generator: { ...now.generator, locked: true } });
   }
   return { lock, lost: lost.filter(Boolean) };
