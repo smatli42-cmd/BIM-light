@@ -7,19 +7,11 @@ import type { ClipPackage } from '../clipboard/types.ts';
 import { fail } from '../commands/types.ts';
 import type { FurnitureAssembly } from '../furniture-assembly/types.ts';
 import type { Id } from '../ids/index.ts';
+import { itemHostId } from '../item/host-id.ts';
 import { faceOf, slotOf } from '../item/mount-types.ts';
 import type { Item } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import type { AtypKind } from './types.ts';
-
-/** Skříň, ve které nebo na jejímž dílci kus leží (u kusu na pracovní desce její id). */
-export function itemHostId(it: Item): Id | undefined {
-  const s = slotOf(it);
-  if (s) return s.cabinetId;
-  const f = faceOf(it);
-  if (!f) return undefined;
-  return 'worktop' in f.host ? f.host.worktop : f.host.board[0];
-}
 
 /** Kus přesunutý ze skříně `from` do skříně `to` (aktualizace atypu ponechá id skříně). */
 export function rehostItem(it: Item, from: Id, to: Id): Item {

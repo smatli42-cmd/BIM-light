@@ -3,34 +3,12 @@
 // při vložení, aktualizaci a uložení do knihovny; jiný otisk později = „Upraveno v projektu“. Neobsahuje
 // polohu, natočení, výšku nad podlahou, podlaží, označení, název, stav, variantu ani pohledy výkresu (ty se
 // mění bez úpravy obsahu a aktualizace je ponechá).
+import { cabinetBody } from '../cabinet/body.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { fingerprint } from '../standards/fingerprint.ts';
 import { assemblyPieces, hostedIn, worktopsOn } from './pack.ts';
-
-/** Skříň bez polohy, identity a údajů, které aktualizace ponechá. */
-function body(c: Cabinet): unknown {
-  const {
-    id: _i,
-    status: _s,
-    variant: _v,
-    storeyId: _st,
-    position: _p,
-    angle: _a,
-    elevation: _e,
-    mark: _m,
-    name: _n,
-    library: _l,
-    drawing: _d,
-    graphicOverride: _g,
-    editorCut: _c,
-    dims: _dm,
-    hiddenDims: _h,
-    ...rest
-  } = c;
-  return rest;
-}
 
 /** Spotřebiče a kusy v přihrádkách skříní `ids` (typ, uchycení, parametry), bez pořadí. */
 function hosted(m: Model, ids: ReadonlySet<Id>): string[] {
@@ -57,7 +35,7 @@ function relative(c: Cabinet, first: Cabinet) {
 /** Otisk obsahu atypu (skříň, stůl) nebo sestavy `id`; neznámé id = undefined. */
 export function contentHash(m: Model, id: Id): string | undefined {
   const c = m.cabinets[id];
-  if (c) return fingerprint([body(c), hosted(m, new Set([id]))]);
+  if (c) return fingerprint([cabinetBody(c), hosted(m, new Set([id]))]);
   const a = m.furnitureAssemblies[id];
   if (!a) return undefined;
   const pieces = assemblyPieces(m, a)
@@ -66,7 +44,7 @@ export function contentHash(m: Model, id: Id): string | undefined {
   const first = pieces[0];
   if (!first) return fingerprint([]);
   const ids = new Set(pieces.map((p) => p.id));
-  const parts = pieces.map((p) => fingerprint([body(p), relative(p, first)])).sort();
+  const parts = pieces.map((p) => fingerprint([cabinetBody(p), relative(p, first)])).sort();
   return fingerprint([parts, hosted(m, ids), worktopsOn(m, ids).length]);
 }
 

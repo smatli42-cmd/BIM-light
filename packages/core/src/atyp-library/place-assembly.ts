@@ -16,7 +16,8 @@ import { rotationAbout, type Similarity } from '../group/placement.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model, Status } from '../model/types.ts';
 import { transformSelection } from '../transform/shape-registry.ts';
-import { entryAssembly, itemHostId } from './pack.ts';
+import { itemHostId } from '../item/host-id.ts';
+import { entryAssembly } from './pack.ts';
 import { libraryLink } from './place-atyp.ts';
 import type { AtypEntryMeta } from './types.ts';
 
