@@ -13,8 +13,17 @@ import type { Wall } from '../wall/types.ts';
 import type { FaceShape } from './face-shape.ts';
 import type { FaceRun } from './faces.ts';
 import { withFloor, type SurfaceFrame } from './frame.ts';
-import { clipRect, difference, planePolygon, polygonsArea, rect, type PlanePolygon } from './polygon.ts';
+import {
+  clipRect,
+  difference,
+  planePolygon,
+  polygonsArea,
+  rect,
+  unionAll,
+  type PlanePolygon,
+} from './polygon.ts';
 import type { CoveringSurface } from './surface-types.ts';
+import { skirtingGaps, takenFromSkirting, type NoFloor } from './no-floor.ts';
 import { zoneBands, zonesFor } from './zones.ts';
 import { fracAt } from '../wall/taper.ts';
 import { tileRing, type CellRect } from '../division/cells.ts';
@@ -201,6 +210,7 @@ export function wallFaceSurfaces(
   floorZ: number,
   shape: FaceShape,
   openings: readonly FaceOpening[],
+  noFloor: NoFloor = { spans: [], skirting: () => false },
 ): CoveringSurface[] {
   const { vb, vt } = shape;
   if (vt - vb < 1 || run.length < 1) return [];
@@ -214,14 +224,16 @@ export function wallFaceSurfaces(
   const ext = { length: run.length, vb, vt, bands, ...(openings.length && { refs: openingRefs(openings) }) };
   const l = div.parts.length ? runLayout(div, runIndex, ext) : null;
   const owned = l ? ownedRects(l) : [];
-  const zones = bands.flatMap((b) => {
+  const zones = bands.flatMap((b, i) => {
     const bottom = Math.max(b.v0, vb);
     const band = rect(-1, bottom, run.length + 1, b.v1);
-    const clipped = clipRect(net, band);
-    const minus = owned.map(toRing);
+    const gaps = skirtingGaps(b, noFloor);
+    const clipped = unionAll(clipRect(net, band), takenFromSkirting(net, bands, i, vb, noFloor));
+    const minus = [...owned.map(toRing), ...gaps.map(([u0, u1]) => rect(u0, bottom - 1, u1, b.v1 + 1))];
     const polygons = minus.length ? difference(clipped, minus) : clipped;
     if (!polygons.length) return [];
-    const box = { rect: band, bottom, u0: 0, u1: run.length, minus, covered: coveredAt(owned, bottom) };
+    const covered = [...coveredAt(owned, bottom), ...gaps];
+    const box = { rect: band, bottom, u0: 0, u1: run.length, minus, covered };
     return [faceSurface(c, { suffix: b.index, zone: b.index, typeId: b.typeId }, polygons, box)];
   });
   const own = l ? partSurfaces(c, div, l, net, vb) : [];

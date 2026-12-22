@@ -47,12 +47,13 @@ function chordOf(a: Vec2, b: Vec2, u0: number, into = 0): Chord {
   return { u0, length, frame: { origin: add(a, mul(look, into)), right, look, length, depth: 0, parts } };
 }
 
-function chords(run: FaceRun): { face: Chord; wall: Chord }[] {
+/** Líc po rovných kouscích: přesně na líci (`face`) a posunutý o `into` mm do stěny (`wall`; záporně do místnosti). */
+export function chords(run: FaceRun, into = EPS): { face: Chord; wall: Chord }[] {
   const n = run.frame.kind === 'plane' ? 1 : Math.max(1, Math.ceil(run.length / CHORD));
   return Array.from({ length: n }, (_, i) => {
     const [u0, u1] = [(run.length * i) / n, (run.length * (i + 1)) / n];
     const [a, b] = [run.at(u0).point, run.at(u1).point];
-    return { face: chordOf(a, b, u0), wall: chordOf(a, b, u0, EPS) };
+    return { face: chordOf(a, b, u0), wall: chordOf(a, b, u0, into) };
   });
 }
 

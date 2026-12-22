@@ -21,6 +21,8 @@ import { slopeSurfaces } from './slope-surfaces.ts';
 import { difference, intersectPolys, polygonsArea, unionRings, type PlanePolygon } from './polygon.ts';
 import type { CoveringSurface } from './surface-types.ts';
 import { faceOpenings, wallFaceSurfaces } from './wall-surfaces.ts';
+import { floorHoles } from '../room/floor-openings.ts';
+import { noFloorSpans } from './no-floor.ts';
 
 const cache = new WeakMap<Model, Map<Id, CoveringSurface[]>>();
 
@@ -80,6 +82,8 @@ function compute(model: Model, room: Room): CoveringSurface[] {
   const walls = boundingWalls(model, room.storeyId, room.status, room.variant);
   const byId = new Map(walls.map((w) => [w.id, w]));
   const count = new Map<string, number>();
+  const holes = floorHoles(model, room, floorZ);
+  const skirting = (id: Id | null) => !!id && model.coveringTypes[id]?.kind === 'skirting';
   const sides = [g.outline, ...g.holes].flatMap((loop) => loopRuns(model, walls, loop));
   const wallSurfaces = sides.flatMap((run) => {
     const wall = byId.get(run.wallId) as Wall;
@@ -90,7 +94,10 @@ function compute(model: Model, room: Room): CoveringSurface[] {
     const shape = faceShape(model, room, wall, run, { floorZ, roomH: g.height });
     const { vb, vt } = shape;
     return [
-      ...wallFaceSurfaces(room, wall, run, index, floorZ, shape, fos),
+      ...wallFaceSurfaces(room, wall, run, index, floorZ, shape, fos, {
+        spans: noFloorSpans(run, holes),
+        skirting,
+      }),
       ...jambSurfaces(model, room, wall, run, { floorZ, vb, vt, runIndex: index }, fos),
     ];
   });
