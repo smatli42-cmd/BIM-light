@@ -158,15 +158,7 @@
   font-size: 110px;
   text-anchor: middle;
 }
-/* Přepínač editorů okna (Rozhodl Code 34): základní editor na záložce oken má stejnou velikost jako grafický
-   a obě tlačítka ⇄ jsou v patičce dole uprostřed – při přepínání zůstane tlačítko pod kurzorem. */
-.type-editor-dialog.te-openings {
-  width: min(140rem, 96vw);
-  height: min(84rem, 92vh);
-}
-.type-editor-dialog.te-openings .te-wrap {
-  padding-bottom: 1.2rem;
-}
+/* Tlačítko ⇄ do Editoru typů je v patičce grafického editoru dole uprostřed (Rozhodl Code 34). */
 .editor-switch-row {
   display: flex;
   justify-content: center;
@@ -176,8 +168,7 @@
 .editor-switch {
   width: 20rem;
 }
-/* Ve společném rámu editoru (R7 A) má okno velikost editoru typů a přepínač zůstane dole uprostřed patičky –
-   stejné místo jako v editoru typů (Rozhodl Code 34). */
+/* Ve společném rámu editoru (R7 A) zůstane přepínač dole uprostřed patičky (Rozhodl Code 34). */
 .dialog.window-editor.we-r7 {
   width: min(140rem, 96vw);
   height: min(84rem, 92vh);

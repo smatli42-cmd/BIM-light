@@ -1,8 +1,8 @@
 # Editor typů – Okna a dveře (varianta A): stav a rozhodnutí
 
-Zadání `docs/maketa-editor-typu.md`, varianta A. Přepínač `?flags=editor-typu-okna`, ukázka
-`?ukazka=editor-typu-okna`. Změny jdou dnešními příkazy `windowType.*`; formát dat beze změny, bez přepínače zůstává
-dnešní editor. První část = celé okno kromě úpravy členění v náhledu a změny info panelu.
+Zadání `docs/maketa-editor-typu.md`, varianta A. Schváleno a zapnuto natrvalo 2026-12-22 (starý formulář typů
+oken a dveří smazán), ukázka `?ukazka=editor-typu-okna`. Změny jdou dnešními příkazy `windowType.*`; formát dat beze
+změny. První část = celé okno kromě úpravy členění v náhledu a změny info panelu.
 
 ## Kde co je
 

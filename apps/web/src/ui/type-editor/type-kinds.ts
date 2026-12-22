@@ -10,7 +10,9 @@ import { COVERINGS_TAB } from './CoveringTypes.tsx';
 import { DORMERS_TAB } from './DormerTypes.tsx';
 import { RAILINGS_TAB } from './RailingTypes.tsx';
 import { STAIRS_TAB } from './StairTypes.tsx';
-import { WINDOWS_TAB } from './WindowTypes.tsx';
+
+/** Hodnota s.typeEditor pro záložku bez vybraného typu (projekt ještě žádný typ okna nemá). */
+export const WINDOWS_TAB = '#okna';
 
 export type OwnKind =
   'openings' | 'dormers' | 'stairs' | 'railings' | 'coverings' | 'appearances' | 'labels' | 'materials';

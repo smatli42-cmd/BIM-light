@@ -79,8 +79,8 @@ export const LIVE_VIEW_TOOLS: readonly ToolDescription[] = [
   {
     name: 'app.editor',
     description:
-      'Přepne editor typu okna / dveří (jako tlačítka ⇄ v editorech): types = základní editor typů (všechny ' +
-      'parametry, pohled a náhled půdorysné značky), graphic = grafický editor okna (členění, křídla), none = ' +
+      'Přepne editor typu okna / dveří (jako tlačítka ⇄ v editorech): types = editor typů (všechny ' +
+      'parametry typu a velký náhled), graphic = grafický editor okna (členění, křídla), none = ' +
       'zavřít. typeId chybí = typ otevřeného editoru, jinak typ vybraného okna. cabinet = editor skříně ' +
       '(čelo, řez, půdorys, vlastnosti a dílce) v pracovním okně pro cabinetId (cabinet_list) a skříň vybere. ' +
       'editor2d = okno Editoru 2D přes celou pracovní plochu pro blockId (block_list; ED2, jen se zapnutým ' +

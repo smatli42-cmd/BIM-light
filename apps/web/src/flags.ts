@@ -36,13 +36,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
-  {
-    name: 'editor-typu-okna',
-    description:
-      'Editor typů – Okna a dveře s velkým náhledem (varianta A): obrázkové volby, najetí na pole ukáže míru, kóty jdou přepsat',
-    owner: 'okna-dvere',
-    until: '2027-01-05',
-  },
 ];
 
 export const FLAGS_PARAM = 'flags';

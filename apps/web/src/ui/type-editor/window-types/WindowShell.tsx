@@ -1,4 +1,4 @@
-// Editor typů – Okna a dveře ve variantě A (docs/maketa-editor-typu.md, přepínač ?flags=editor-typu-okna): data
+// Editor typů – Okna a dveře ve variantě A (docs/maketa-editor-typu.md): data
 // pro kostru okna (shell/) z typů projektu. Každá změna = příkaz registru se Zpět (základ 6).
 import { nextMark, windowTypeInstanceIds, type Model, type WindowType } from '@bim-light/core';
 import { useEffect, useMemo, useState } from 'preact/hooks';
@@ -17,7 +17,7 @@ import { section } from '../../window-picture/section.ts';
 import type { HeadProps } from '../shell/ShellHead.tsx';
 import { TypeShell } from '../shell/TypeShell.tsx';
 import type { DimField, TypeGroup, TypeRow, TypeSection, TypeView } from '../shell/types.ts';
-import { WINDOWS_TAB } from '../WindowTypes.tsx';
+import { WINDOWS_TAB } from '../type-kinds.ts';
 import type { TypeCtx } from './controls.tsx';
 import { fieldName, labelOf, NUM_IDS, numDef, numOfDim, type NumId, type Patch } from './fields.ts';
 import { HELP } from './help.ts';

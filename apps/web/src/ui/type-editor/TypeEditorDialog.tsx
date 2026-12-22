@@ -28,7 +28,6 @@ import { WallTypeEditor } from './WallTypeEditor.tsx';
 import { BeamTypeEditor, BeamTypeList, BeamTypePreview } from './BeamTypes.tsx';
 import { RoofTypeEditor } from './RoofTypeEditor.tsx';
 import { RoofTypeList, RoofTypePreview } from './RoofTypes.tsx';
-import { WindowTypesBody } from './WindowTypes.tsx';
 import { DormerTypesBody } from './DormerTypes.tsx';
 import { StairTypesBody } from './StairTypes.tsx';
 import { RailingTypesBody } from './RailingTypes.tsx';
@@ -38,7 +37,6 @@ import { KindTabs } from './KindTabs.tsx';
 import { StrayKeys } from './shell/stray-keys.ts';
 import { undoKey } from './shell/undo-key.ts';
 import { keepWindowType, WindowShell } from './window-types/WindowShell.tsx';
-import { flag } from '../../flags.ts';
 import { AppearanceTypesBody } from './AppearanceTypes.tsx';
 import { LabelTypesBody } from '../label-editor/LabelTypes.tsx';
 import { MaterialsTabBody } from '../materials/MaterialsTab.tsx';
@@ -180,15 +178,15 @@ function RoofBody({ s, type, pick }: { s: Session; type: RoofType; pick: Pick })
   );
 }
 
-/** Záložky s vlastním tělem (okna a dveře, vikýře, schodiště, zábradlí, úpravy povrchů, povrchy, materiály). */
-function OwnBody({ s, kind }: { s: Session; kind: OwnKind }) {
+/** Záložky s vlastním tělem (vikýře, schodiště, zábradlí, úpravy povrchů, povrchy, materiály). */
+function OwnBody({ s, kind }: { s: Session; kind: Exclude<OwnKind, 'openings'> }) {
   if (kind === 'stairs') return <StairTypesBody s={s} />;
   if (kind === 'railings') return <RailingTypesBody s={s} />;
   if (kind === 'coverings') return <CoveringTypesBody s={s} />;
   if (kind === 'appearances') return <AppearanceTypesBody s={s} />;
   if (kind === 'labels') return <LabelTypesBody s={s} />;
   if (kind === 'materials') return <MaterialsTabBody s={s} />;
-  return kind === 'openings' ? <WindowTypesBody s={s} /> : <DormerTypesBody s={s} />;
+  return <DormerTypesBody s={s} />;
 }
 
 /** Záložka Stěny: seznam, náhled skladby, vlastnosti typu. */
@@ -218,8 +216,7 @@ function DoneFoot({ s }: { s: Session }) {
   );
 }
 
-/* Záložka oken má v patičce přepínač ⇄ grafického editoru na stejném místě jako grafický editor
-   (Rozhodl Code 34), proto tam patička kostry s Hotovo není. */
+/* Okna a dveře mají vlastní kostru s velkým náhledem: změny platí hned, patička s Hotovo tam není. */
 export function TypeEditorDialog({ s }: { s: Session }) {
   useSession(s);
   const [sel, setSel] = useState<{ typeId: string; layer: number | null } | null>(null);
@@ -229,7 +226,7 @@ export function TypeEditorDialog({ s }: { s: Session }) {
   const beam = s.model.beamTypes[s.typeEditor];
   const roof = s.model.roofTypes[s.typeEditor];
   const kind = kindOf(s, s.typeEditor);
-  const shell = kind === 'openings' && flag('editor-typu-okna');
+  const shell = kind === 'openings';
   const type =
     slab || roof ? undefined : (s.model.wallTypes[s.typeEditor] ?? Object.values(s.model.wallTypes)[0]);
   const id = slab?.id ?? roof?.id ?? type?.id;
@@ -240,7 +237,7 @@ export function TypeEditorDialog({ s }: { s: Session }) {
   return (
     <div class="dialog-back" onMouseDown={(e) => e.target === e.currentTarget && close(s)}>
       <div
-        class={`dialog dlg type-editor-dialog panel${shell ? ' te-shelled' : kind === 'openings' ? ' te-openings' : ''}`}
+        class={`dialog dlg type-editor-dialog panel${shell ? ' te-shelled' : ''}`}
         role="dialog"
         aria-label="Editor typů"
         data-testid="type-editor-dialog"
@@ -250,10 +247,10 @@ export function TypeEditorDialog({ s }: { s: Session }) {
         {shell && <StrayKeys />}
         <Head s={s} kind={kind} shell={shell} />
         <div class="dlg-body te-wrap">
-          {shell ? (
+          {kind === 'openings' ? (
             <WindowShell s={s} />
           ) : OWN.includes(kind) ? (
-            <OwnBody s={s} kind={kind as OwnKind} />
+            <OwnBody s={s} kind={kind as Exclude<OwnKind, 'openings'>} />
           ) : beam ? (
             <BeamBody s={s} type={beam} />
           ) : roof ? (
@@ -264,7 +261,7 @@ export function TypeEditorDialog({ s }: { s: Session }) {
             <WallBody s={s} type={type} pick={pick} />
           )}
         </div>
-        {kind !== 'openings' && <DoneFoot s={s} />}
+        {!shell && <DoneFoot s={s} />}
       </div>
     </div>
   );

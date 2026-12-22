@@ -33,16 +33,16 @@ ostění, parapety). Půdorysná značka, řez, pohled, 3D i výpis oken se poč
   vyklápění okna v půdorysu* (0 = jako pootevřené křídlo z boku), tam ho i skryješ.
 - **Šipky u vybraného okna:** šipka před vnějším lícem přehodí otevírání *dovnitř ↔ ven*, šipka za vnitřním
   lícem *levé ↔ pravé*. Pro AI `opening.flipFill` (`side` / `hand`).
-- **Dva editory typu:** *Upravit typ v editoru…* ve vlastnostech okna otevře **základní editor** (editor
-  typů: všechny parametry typu, pohled a náhled půdorysné značky); *Upravit graficky…* nebo dvojklik na okno
-  otevře **grafický editor** (členění, křídla). Mezi nimi přepínáš tlačítky *⇄ Grafický editor* a *⇄ Základní
-  editor* dole uprostřed (v obou editorech na stejném místě) – vždy na tentýž typ; grafický otevřený ze základního se do něj vrátí i po *Hotovo*. Pro AI
+- **Dva editory typu:** *Upravit typ v editoru…* ve vlastnostech okna otevře **editor typů** (všechny parametry
+  typu a velký náhled); *Upravit graficky…* nebo dvojklik na okno otevře **grafický editor** (členění, křídla).
+  Z editoru typů do grafického vede *Členění a otevírání › Upravit členění…*, zpátky *⇄ Základní editor* dole
+  uprostřed – vždy na tentýž typ; grafický otevřený z editoru typů se do něj vrátí i po *Hotovo*. Pro AI
   `app_editor` (`open`: `types` / `graphic` / `none`).
 - **Grafický editor** (dvojklik na okno): pod pohledem je **náhled půdorysné značky**, mění se s nastavením.
   Dvoukřídlé okno bez sloupku: nástroj *Štulp* nebo *Rozdělit štulpem*, u rozděleného pole *Spoj křídel*
   (se sloupkem / bez sloupku). Sekce *Ve stěně*: bezrámové okno, zateplení přes rám, parapety.
 - **Nesymetrické okno:** šířky křídel dvoukřídlého okna (se sloupkem i se štulpem) nastavíš tažením
-  sloupku / štulpu myší v pohledu grafického editoru (ukazuje šířku dílu), nebo číslem v editoru typů
+  sloupku / štulpu myší v pohledu grafického editoru (ukazuje šířku dílu), nebo číslem v info boxu typu
   (*Členění a otevírání* › *Šířky křídel / sloupců*): zadáš šířku jednoho křídla od rámu k ose sloupku,
   prázdné pole = zbytek, druhé křídlo se dopočte. Půdorysná značka (oblouček a čárky každého křídla),
   pohled, řez i 3D se překreslí samy. Pro AI `windowType.setSplit` › `sizes: [500, null]`.
@@ -58,7 +58,7 @@ ostění, parapety). Půdorysná značka, řez, pohled, 3D i výpis oken se poč
 - Pro AI: `windowType.splitPanel` › `bar: 0` (štulp), `windowType.update` › `frameless`. Vyzkoušej na
   [ukázce značek oken](ukazka:okna-znacky).
 
-## Editor typů s velkým náhledem (zatím `?flags=editor-typu-okna`)
+## Editor typů s velkým náhledem
 
 *Editor typů ▸ Okna a dveře* (nebo *Upravit typ v editoru…* u vybraného okna) má vlevo **seznam typů s obrázkem** a
 počtem kusů, uprostřed **velký náhled** (*Pohled · Půdorys · Řez · 3D*, *Zevnitř / Zvenku*) a vpravo sekce. Otevřená
@@ -76,7 +76,7 @@ je vždy jedna, zavřené ukazují souhrn.
 
 **Typický postup:** dvě okna z šesti mají mít šikmé ostění → vyber je ve výkresu → *Upravit typ v editoru…* →
 *Upravit jen kopii…* → *Vytvořit kopii* → sekce *Osazení a ostění* → *Ostění uvnitř: šikmé*. Vyzkoušej na
-[ukázce typů](ukazka:editor-typu-okna) (adresa s `?flags=editor-typu-okna`). Pro AI `windowType.duplicate` ›
+[ukázce typů](ukazka:editor-typu-okna). Pro AI `windowType.duplicate` ›
 `openingIds` a `windowType.update`.
 
 ## Popisky a zateplení přes rám

@@ -1,4 +1,4 @@
-// Editor typů – Okna a dveře podle varianty A (docs/maketa-editor-typu.md, ?flags=editor-typu-okna, scéna
+// Editor typů – Okna a dveře podle varianty A (docs/maketa-editor-typu.md, scéna
 // editor-typu-okna): pravidla chování 1–4, 6–8 a pole, která dřív neměla místo. Změny jdou příkazy jádra.
 import { expect, test, type Page } from './base.ts';
 
@@ -34,7 +34,7 @@ const used = (page: Page, mark: string) =>
 
 async function open(page: Page, mark: string, size = { width: 1600, height: 1000 }) {
   await page.setViewportSize(size);
-  await page.goto('./?flags=editor-typu-okna&ukazka=editor-typu-okna');
+  await page.goto('./?ukazka=editor-typu-okna');
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('tab-types').click();
   await page.getByTestId('type-kind-openings').click();
@@ -246,14 +246,4 @@ test(`${M} / 8: úzké okno prohlížeče (1024 px) nechá místo na název i p�
   const strip = (await page.getByTestId('type-use').boundingBox())!;
   const copy = (await page.getByTestId('type-copy').boundingBox())!;
   expect(copy.x + copy.width).toBeLessThanOrEqual(strip.x + strip.width);
-});
-
-test(`${M}: bez přepínače zůstává dnešní editor`, async ({ page }) => {
-  await page.setViewportSize({ width: 1600, height: 1000 });
-  await page.goto('./?ukazka=editor-typu-okna');
-  await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tab-types').click();
-  await page.getByTestId('type-kind-openings').click();
-  await expect(page.getByTestId('window-type-O2')).toBeVisible();
-  await expect(page.getByTestId('type-preview')).toHaveCount(0);
 });

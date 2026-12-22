@@ -116,7 +116,7 @@ export function WindowEditor({ s }: { s: Session }) {
         </div>
         <Body s={s} t={t} st={st} />
         <EditorFoot
-          start={<EditorSwitch s={s} to="types" typeId={t.id} />}
+          start={<EditorSwitch s={s} typeId={t.id} />}
           onDone={() => closeWindowEditor(s)}
           doneTestid="window-editor-done"
         />

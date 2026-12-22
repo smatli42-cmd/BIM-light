@@ -150,8 +150,8 @@ export const EDITOR_TYPU_OKNA: Sample = {
   kind: 'scena',
   date: '2026-12-22',
   description:
-    'Přízemí a podkroví s 18 typy oken a dveří (okno O2 je použité 6×, čtyři typy zatím vůbec). Otevři ' +
-    's ?flags=editor-typu-okna. Zkus: 1) vyber okno O2 a v panelu Typ klikni na Upravit typ – nebo otevři Editor typů ▸ Okna ' +
+    'Přízemí a podkroví s 18 typy oken a dveří (okno O2 je použité 6×, čtyři typy zatím vůbec). ' +
+    'Zkus: 1) vyber okno O2 a v panelu Typ klikni na Upravit typ – nebo otevři Editor typů ▸ Okna ' +
     'a dveře. 2) Najeď vpravo na pole: náhled se přepne na správný pohled a míru ukáže oranžově. 3) Klikni na kótu ' +
     'v náhledu a přepiš ji; klikni na parapet nebo překlad – otevře se jeho sekce. 4) Osazení a ostění: dlaždice ' +
     's výřezem půdorysu. 5) „Upravit jen kopii…“ přiřadí kopii oknům vybraným v modelu. 6) Nový ▾: šablony s obrázky. ' +

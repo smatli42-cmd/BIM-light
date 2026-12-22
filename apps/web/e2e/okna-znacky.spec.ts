@@ -102,31 +102,36 @@ test('značky oken 10 (připomínka uživatele 2026-12-10): vlastnosti okna → 
   await clickAt(page, 4300, 0);
   const typeId = (await fillOf(page, (await selection(page)).openings[0]!)).typeId;
   const mark = (await model(page)).windowTypes[typeId]!.mark;
-  // Upravit typ ve vlastnostech otevře základní editor typů na tomto typu, s náhledem půdorysné značky.
+  // Upravit typ ve vlastnostech otevře editor typů na tomto typu; půdorys je jedna ze záložek náhledu.
   await page.getByTestId('window-open-types').click();
   const types = page.getByTestId('type-editor-dialog');
   await expect(types).toBeVisible();
-  await expect(types.getByTestId(`window-type-${mark}`)).toHaveClass(/active/);
-  await expect(types.getByTestId('window-plan-preview').locator('svg')).toBeVisible();
+  const row = types.getByTestId(`window-type-${mark}`);
+  await expect(row).toHaveAttribute('aria-current', 'true');
+  await types.getByTestId('type-view-pl').click();
+  await expect(types.getByTestId('type-preview')).toHaveAttribute('data-view', 'pl');
   await expect(page.getByTestId('window-editor')).toHaveCount(0);
-  // Do grafického editoru a zpět na týž typ – tlačítkem Editor typů i Hotovo. Obě tlačítka ⇄ jsou na stejném
-  // místě dole uprostřed (připomínka uživatele 2026-12-10), aby při přepínání zůstala pod kurzorem.
-  const toGraphic = (await types.getByTestId('window-type-open-editor').boundingBox())!;
-  await types.getByTestId('window-type-open-editor').click();
+  // Do grafického editoru a zpět na týž typ – tlačítkem ⇄ i Hotovo. Tlačítko ⇄ je dole uprostřed
+  // (připomínka uživatele 2026-12-10).
+  const toGraphic = async () => {
+    // Sekce si pamatuje, že je otevřená – klik by ji zavřel.
+    const head = types.getByTestId('fp-sec-grid-head');
+    if ((await head.getAttribute('aria-expanded')) !== 'true') await head.click();
+    await types.getByTestId('window-edit').click();
+  };
+  await toGraphic();
   await expect(page.getByTestId('window-editor').getByTestId('window-plan-preview')).toBeVisible();
   await expect(types).toHaveCount(0);
   const toTypes = (await page.getByTestId('window-editor-types').boundingBox())!;
-  for (const k of ['x', 'y', 'width', 'height'] as const)
-    expect(Math.abs(toTypes[k] - toGraphic[k]), k).toBeLessThan(2);
   const vp = page.viewportSize()!;
   expect(Math.abs(toTypes.x + toTypes.width / 2 - vp.width / 2)).toBeLessThan(2);
   expect(toTypes.y).toBeGreaterThan(vp.height * 0.8);
   await page.getByTestId('window-editor-types').click();
-  await expect(types.getByTestId(`window-type-${mark}`)).toHaveClass(/active/);
+  await expect(row).toHaveAttribute('aria-current', 'true');
   await expect(page.getByTestId('window-editor')).toHaveCount(0);
-  await types.getByTestId('window-type-open-editor').click();
+  await toGraphic();
   await page.getByTestId('window-editor-done').click();
-  await expect(types.getByTestId(`window-type-${mark}`)).toHaveClass(/active/);
+  await expect(row).toHaveAttribute('aria-current', 'true');
 });
 
 test('značky oken 11 (připomínka uživatele 2026-12-10): nesymetrické dvoukřídlé okno – tažení štulpu a šířky křídel', async ({
@@ -157,11 +162,10 @@ test('značky oken 11 (připomínka uživatele 2026-12-10): nesymetrické dvouk�
   expect(left).toBeGreaterThan(150);
   expect(left).toBeLessThan(700);
   await expect.poll(() => preview.innerHTML()).not.toBe(svg0);
-  // Základní editor: šířka levého křídla číslem, pravé zbytek.
-  await page.getByTestId('window-editor-types').click();
-  const types = page.getByTestId('type-editor-dialog');
-  await types.getByTestId('split-size-0').fill('400');
-  await types.getByTestId('split-size-0').press('Enter');
+  // Info box typu: šířka levého křídla číslem, pravé zbytek.
+  await page.getByTestId('window-editor-done').click();
+  await page.getByTestId('split-size-0').fill('400');
+  await page.getByTestId('split-size-0').press('Enter');
   await expect.poll(sizes).toEqual([400, null]);
 });
 
