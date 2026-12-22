@@ -119,6 +119,18 @@ const scene = (c: RoofCut): string =>
   reveal(c, c.len, c.r.reveal.top, 'rvt linth', false) +
   windowParts(c);
 
+/** Spodní hrana otvoru nad podlahou: kóta míří dolů mimo výřez, ukáže se jen při najetí. */
+function sillDim(c: RoofCut, h: number): string {
+  const p = c.m(0, c.inside);
+  const end: P2 = [p[0], h - 10];
+  const at: P2 = [p[0] + 34, (p[1] + end[1]) / 2 + 4];
+  const floor: [P2, P2] = [
+    [p[0] - 26, end[1]],
+    [p[0] + 60, end[1]],
+  ];
+  return dim(p, end, mm(c.t.sill), { k: 'sill', opt: true, at, ext: [floor] });
+}
+
 function dims(c: RoofCut): string {
   const { t, m, len, inside } = c;
   const [top, low] = c.frame;
@@ -150,7 +162,9 @@ export function roofSection(t: WindowType, size: ViewSize = PREVIEW): string {
   if (!t.roof) return '';
   const c = roofCut(t, t.roof, size, uid(), { around: 470, pad: [26, 34, 22, 30] });
   const words = caption([8, 12], 'vně') + caption([size.w - 8, size.h - 10], 'uvnitř · řez po spádu', 'end');
-  return picture(size.w, size.h, scene(c) + dims(c) + words, { label: `${esc(t.name)} – řez střechou` });
+  return picture(size.w, size.h, scene(c) + dims(c) + sillDim(c, size.h) + words, {
+    label: `${esc(t.name)} – řez střechou`,
+  });
 }
 
 /** Dlaždice volby: výřez [x, y] řezu v měřítku 1 : 1. */

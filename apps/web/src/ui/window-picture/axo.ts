@@ -3,8 +3,11 @@
 // vnějšího líce dovnitř.
 import type { WindowType } from '@bim-light/core';
 import { rad } from '../field-picture/drawing.ts';
-import { renderSolids } from '../field-picture/render-solids.ts';
+import { orderBoxes, type Box3 } from '../field-picture/box-order.ts';
+import { renderSolids, toward } from '../field-picture/render-solids.ts';
 import {
+  cross,
+  dot,
   edgesOf,
   extrude,
   type Face,
@@ -32,6 +35,37 @@ interface Axo {
 
 const prism = (c: Axo, x: Span, z: Span, d: Span, g: Tone, k?: string): Solid =>
   extrude(c.plane, corners(x[0], z[0], x[1], z[1]), d, g, k ? { k } : {});
+
+/** Kvádr z dvou kusů za sebou (parapet: mezi ostěním a před lícem); spára mezi nimi se nekreslí. */
+function board(c: Axo, k: string, z: Span, stem: Span, nose: Span, e: number, atMax: boolean): Solid[] {
+  const w = c.t.width;
+  const seam = atMax ? stem[1] : stem[0];
+  const wide = prism(c, [-e, w + e], z, nose, 'c', k);
+  if (stem[1] - stem[0] < 1) return [wide];
+  const n = cross(c.plane.u, c.plane.v);
+  const inSeam = (p: P3) => Math.abs(dot(p, n) - seam) < 1e-6;
+  const hide = (s: Solid, ends: boolean): Solid => ({
+    ...s,
+    faces: s.faces.map((f) => ({
+      ...f,
+      lines: edgesOf(f.pts).flatMap(([a, b]): (readonly [P3, P3])[] => {
+        if (!inSeam(a) || !inSeam(b) || Math.abs(a[0] - b[0]) < 1) return [[a, b]];
+        const at = (q: P3): P3 => [q[0] < w / 2 ? 0 : w, q[1], q[2]];
+        return ends ? [[a, at(a)] as const, [at(b), b] as const] : [];
+      }),
+    })),
+  });
+  return [hide(prism(c, [0, w], z, stem, 'c', k), false), hide(wide, true)];
+}
+
+/** Meze tělesa v osách stěny (x, výška, hloubka). */
+function boxOf(c: Axo, s: Solid): Box3 {
+  const axes = [c.plane.u, c.plane.v, cross(c.plane.u, c.plane.v)];
+  const pts = s.faces.flatMap((f) => f.pts);
+  const end = (pick: (...v: number[]) => number) =>
+    axes.map((e) => pts.reduce((m, p) => pick(m, dot(p, e)), dot(pts[0] ?? [0, 0, 0], e))) as unknown as P3;
+  return { min: end(Math.min), max: end(Math.max) };
+}
 
 /** Část mnohoúhelníku vlevo od přímky a → b. */
 function leftOf(poly: readonly P2[], a: P2, b: P2): P2[] {
@@ -154,12 +188,15 @@ function extras(c: Axo, exterior: boolean): Solid[] {
   const { inner, outer } = t.sills;
   if (outer.on && exterior) {
     const e = sillSide(t, 'outer');
-    out.push(prism(c, [-e, w + e], [j - 14, j], [-outer.overhang, frame[0]], 'c', 'sout soutover soutside'));
+    out.push(
+      ...board(c, 'sout soutover soutside', [j - 14, j], [0, frame[0]], [-outer.overhang, 0], e, false),
+    );
   }
   if (inner.on) {
     const e = sillSide(t, 'inner');
     const z: Span = [j + 12 - inner.thickness, j + 12];
-    out.push(prism(c, [-e, w + e], z, [frame[1], total + inner.overhang], 'c', 'sin sinover sinside sinth'));
+    const nose: Span = [Math.max(total, frame[1]), total + inner.overhang];
+    out.push(...board(c, 'sin sinover sinside sinth', z, [frame[1], total], nose, e, true));
   }
   if (t.railing > 0) {
     const d = Math.max(0, frame[0] - 90);
@@ -184,5 +221,13 @@ export function axonometry(t: WindowType, { w, h }: ViewSize = PREVIEW, outside 
   const below = t.roof ? 420 : Math.max(0, Math.min(t.sill, 900));
   const scene = [...around(c, 420, below, 420), ...frameSolids(c), ...extras(c, d.exterior)];
   const view = outside ? { az: 118, el: t.roof ? 38 : 16 } : { az: -62, el: t.roof ? -30 : 16 };
-  return renderSolids(scene, { w, h, ...view, pad: 14, step: 130, cls: 'wp', label: `${esc(t.name)} – 3D` });
+  const o = { w, h, ...view, pad: 14, cls: 'wp', label: `${esc(t.name)} – 3D` };
+  // Prstence tvarovaných oken obsah obepínají, kvádry to nejsou – tam zbývá řazení po kouscích.
+  if (t.shape.kind !== 'rect') return renderSolids(scene, { ...o, step: 130 });
+  const v = toward(view);
+  const { u, v: up } = c.plane;
+  const local: P3 = [dot(v, u), dot(v, up), dot(v, cross(u, up))];
+  const boxes = scene.map((s) => boxOf(c, s));
+  const sorted = orderBoxes(boxes, local).map((i) => scene[i] as Solid);
+  return renderSolids(sorted, { ...o, ordered: true });
 }
