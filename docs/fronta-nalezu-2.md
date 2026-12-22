@@ -276,7 +276,6 @@ Výkres, model a snímky zůstaly mimo repo.
 | N2-2 | nízký | B | Dvě nespojené skupiny řad v jedné sestavě (linky proti sobě): odsazení konců a vratky vlevo / vpravo platí jen na první skupině (`furniture-assembly/rows.ts`). |
 | N2-3 | nízký | B | Sokl, který vede jen pod kolmým ramenem (Od – Do kusu), nemá v editoru úchop ani kótu zapuštění; jde zadat číslem v panelu (`shared-setback.ts`). |
 | N2-4 | nízký | B | Přichycení kót v půdorysu bere u soklu do L obálku celého dílu, ne hrany jednotlivých lišt. |
-| N2-5 | střední | A | Po sloučení s `main`: přírůstkové překreslení 3D musí překreslit nožky skříně, i když se změnil jen společný sokl nebo soused (`cabinet/leg-clear.ts` – nožky závisí na modelu, ne jen na skříni). |
 
 ## A5b-2 knihovna nábytku (kontrola rozdílu 2026-12-21)
 

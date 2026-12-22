@@ -3,7 +3,7 @@
 // záležet na tom, jak skříň vznikla: id a pořadí dílců, zámky, zapsané výchozí hodnoty a smazané klíče se
 // neporovnávají. Šikmina se bere skutečná (podle střechy i ruční) – seříznutá skříň je jiný výrobek.
 import { cabinetBody } from '../cabinet/body.ts';
-import { cabinetLegs, legRows } from '../cabinet/legs.ts';
+import { legRows, legsAt } from '../cabinet/legs.ts';
 import { slopeFromRoof, slopeOf } from '../cabinet/slope.ts';
 import { laidSpaces } from '../cabinet/spaces.ts';
 import type { Cabinet, CabinetSpace } from '../cabinet/types.ts';
@@ -70,7 +70,7 @@ function innerRefs(c: Cabinet, spaces: ReturnType<typeof laidSpaces>['spaces']):
 
 /** Nožky, jak se vyrobí (osy, průměr, řada a klipy): zapsaná výchozí hodnota = pravidlo; lišta je mezi dílci. */
 function legsKey(c: Cabinet) {
-  const l = cabinetLegs(c);
+  const l = legsAt(c);
   return l ? [l.points, l.diameter, legRows(c).map((r) => [r.name, r.count])] : undefined;
 }
 

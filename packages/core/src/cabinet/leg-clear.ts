@@ -2,7 +2,6 @@
 // ostrůvku uhnou dovnitř tak, aby kraj nožky byl 20 mm za lícem lišty. Odstup se počítá z dílců společného
 // soklu, nikde se neukládá – když lišta u boku zmizí, nožky se vrátí na své odsazení.
 import type { Id } from '../ids/index.ts';
-import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { boardBox, cabinetFrame, toLocal, toPlan, type LocalBox } from './frame.ts';
 import { isLegs, legsAt, legsOf, LEG_CLEARANCE, type CabinetLegs, type LegClear } from './legs.ts';
@@ -44,23 +43,28 @@ function clearOf(m: Model, c: Cabinet, rails: readonly Cabinet[]): LegClear {
   return out;
 }
 
-const clears = modelMemo(
-  () => '',
-  (m: Model): ReadonlyMap<Id, LegClear> => {
-    const parts = Object.values(m.cabinets ?? {}).filter((c) => c.shared?.kind === 'plinth');
-    const out = new Map<Id, LegClear>();
-    for (const a of new Set(parts.map((p) => p.shared?.assemblyId ?? '')))
-      for (const id of m.furnitureAssemblies?.[a]?.memberIds ?? []) {
-        const c = m.cabinets[id];
-        const own = parts.filter((p) => p.shared?.assemblyId === a);
-        if (c?.plinthShared) out.set(id, clearOf(m, c, own));
-      }
-    return out;
-  },
-);
+const NONE: LegClear = {};
+const memo = new WeakMap<Model, Map<Id, LegClear>>();
 
-/** Nejmenší odsazení os nožek na stranách, kde jde společný sokl kolem skříně. */
-export const legClear = (m: Model, c: Cabinet): LegClear => clears(m).get(c.id) ?? {};
+/** Společné sokly sestavy, do které skříň patří. */
+const railsOf = (m: Model, c: Cabinet): Cabinet[] =>
+  Object.values(m.cabinets).filter(
+    (x) =>
+      x.shared?.kind === 'plinth' && !!m.furnitureAssemblies[x.shared.assemblyId]?.memberIds.includes(c.id),
+  );
+
+/**
+ * Nejmenší odsazení os nožek na stranách, kde jde společný sokl kolem skříně. Ostatní skříně se čtou jen u té,
+ * která společný sokl má – jinak by přírůstková 3D scéna počítala všechny skříně po každé změně jedné.
+ */
+export function legClear(m: Model, c: Cabinet): LegClear {
+  if (!c.plinthShared || !isLegs(c.corpus)) return NONE;
+  let byId = memo.get(m);
+  if (!byId) memo.set(m, (byId = new Map()));
+  let out = byId.get(c.id);
+  if (!out) byId.set(c.id, (out = clearOf(m, c, railsOf(m, c))));
+  return out;
+}
 
 /** Nožky skříně na jejích místech v modelu; null = skříň na nožkách nestojí. */
 export const cabinetLegs = (m: Model, c: Cabinet): CabinetLegs | null => legsAt(c, legClear(m, c));

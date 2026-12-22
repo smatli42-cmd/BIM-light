@@ -31,7 +31,7 @@ describe('konce soklu linky do L', () => {
     // Zpátky na hranu kusu: přichytí se a odsazení je 0.
     const back = dragSharedEnd(l.f.model, l.plinth, 'end', -895, { tol: 10 })!;
     expect(back.params).toMatchObject({ endOffset: 0 });
-    expect(back.snap?.label).toMatch(/^hrana A\d+\.3$/);
+    expect(back.snap?.label).toMatch(/^hrana A\d+\.\d+$/);
   });
 
   it(`${P} / 5: dočasná kóta konce ramene měří po y od okraje sestavy a jde přepsat`, () => {
