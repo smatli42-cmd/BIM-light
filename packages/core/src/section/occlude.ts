@@ -34,14 +34,15 @@ const depthAt = (o: Drawn, p: Vec2) => (o.at ? o.at(p) : o.front ? o.front(p.x) 
  * (napojené stěny, čelo stěny viděné z boku v líci fasády) zakrývají vnitřní hrany jeden druhému – líc je
  * jedna plocha (Revit / Archicad spojené konstrukce, hlášení uživatele 2026-11-28). Prvek s hloubkou v bodě
  * (trám) zakryje jen plocha opravdu bližší v tom bodě (krokev pod střechou, hlášení uživatele 2026-11-30);
- * ostatní prvky zakryje i plocha, jejíž nejbližší bod je blíž (dosavadní chování stěn pod střechou). Štít,
- * který do výšky bodu doroste až za plochou střechy, je pod ní schovaný (fronta-nalezu-2 DP-12).
+ * i svislý prvek střecha zakryje jen tam, kde je na paprsku pohledu opravdu před ním: čelo vikýře ze střechy
+ * vyčnívá, štít, který do výšky bodu doroste až za její plochou, je pod ní (fronta-nalezu-2 DP-12, DP-18).
+ * Ostatní prvky zakryje i plocha, jejíž nejbližší bod je blíž.
  */
 function covers(o: Occluder, e: Drawn, p: Vec2): boolean {
   const dO = depthAt(o, p);
   const dE = depthAt(e, p);
   if (o.front && e.front && !o.at && !e.at) return dO <= dE + FACE_TOL;
-  if (o.at && e.rise && dO < e.rise(p) - FACE_TOL) return true;
+  if (o.at && e.front) return dO < Math.max(dE, e.rise ? e.rise(p) : 0) - FACE_TOL;
   return dO < dE || (!e.at && o.depth < dE);
 }
 

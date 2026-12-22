@@ -14,7 +14,8 @@ import { surfacePatternOf } from '../surface-pattern/material.ts';
 import type { ProjItem } from './draw-fills.ts';
 import type { SectionFrame } from './frame.ts';
 import type { CutItem } from './items.ts';
-import { coverRings, ringsOf } from './pieces.ts';
+import { nearerRings } from './nearer.ts';
+import { ringsOf } from './pieces.ts';
 import { sectionViewFace, toFace, toView } from './surface-faces.ts';
 
 /** Viditelná část pohledové plochy: bez řezaných a bližších prvků. */
@@ -23,8 +24,7 @@ export function visibleShapes(
   items: readonly ProjItem[],
   cutRings: (readonly Vec2[])[],
 ): PlanePolygon[] {
-  const nearer = items.filter((q) => q !== p && q.depth < p.depth).flatMap(coverRings);
-  return difference(p.shapes, [...cutRings, ...nearer]);
+  return difference(p.shapes, [...cutRings, ...nearerRings(p, items)]);
 }
 
 interface Ctx {

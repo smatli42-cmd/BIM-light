@@ -4,7 +4,6 @@
 // Čáry a šrafu stěn, desek, střech a trámů dávají položky kresby (layered/look.ts, tovární hodnoty podle
 // podrobnosti); schodiště, zábradlí a nábytek zatím efekt a podrobnost (effectLook, převede NZ5).
 // Úrovně podlaží a výškové kóty. Barvy, pera, šrafy jen z funkce grafiky a materiálů.
-import { difference } from '../covering/polygon.ts';
 import type { Drawing, Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
@@ -27,7 +26,7 @@ import { drawDrainAxes, visibleAxes } from '../item/drain-axis.ts';
 import { drawableModel } from '../draw-guard/drawable.ts';
 import { group, SkipLog } from '../draw-guard/skip-log.ts';
 import { drawLevels } from './levels.ts';
-import { drawSurfacePatterns } from './surface-patterns.ts';
+import { drawSurfacePatterns, visibleShapes } from './surface-patterns.ts';
 import { drawSectionCoveringFills } from './covering-fills.ts';
 import { drawSectionCoveringJoints } from './covering-joints.ts';
 import { drawSectionAnnotations, furnitureTagsLast } from './annotations.ts';
@@ -126,8 +125,7 @@ function drawProjectionFills(items: readonly ProjItem[], cut: readonly CutItem[]
     .flatMap((p) => {
       const color = p.g.effect.surfaceColor;
       if (!color) return [];
-      const nearer = items.filter((q) => q !== p && q.depth < p.depth).flatMap(coverRings);
-      return difference(p.shapes, [...cutRings, ...nearer])
+      return visibleShapes(p, items, cutRings)
         .flatMap(simplePieces)
         .map((polygon): Primitive => ({
           kind: 'fill',
