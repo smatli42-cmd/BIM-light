@@ -1,9 +1,37 @@
 // Tažení popisky okna / dveří (pokyn uživatele 2026-11-30): klik na kroužek s označením vybere okno,
 // tažení posune popisku (opening.setTagOffset, popiska jde dál s oknem). Jen když je popiska ve stylu vidět.
-import { add, partVisible, roundTo, sub, tagGeometry, type Id, type Vec2 } from '@bim-light/core';
+import {
+  add,
+  openingLabel,
+  partVisible,
+  roundTo,
+  sub,
+  tagSpot,
+  type Id,
+  type OpeningLabel,
+  type Vec2,
+} from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { Overlay, PointerInfo } from '../../types.ts';
+
+/** Je bod na popisce (`near` mm kolem ní)? Kolečko podle poloměru, jiný tvar podle obdélníků jeho ploch. */
+function onLabel(l: OpeningLabel, p: Vec2, near: number): boolean {
+  const { center, radius, areas } = l.layout;
+  if (radius !== null && Math.hypot(p.x - center.x, p.y - center.y) <= radius + near) return true;
+  const inside = (vs: number[], v: number) => v >= Math.min(...vs) - near && v <= Math.max(...vs) + near;
+  return areas.slice(radius === null ? 0 : 1).some(
+    (a) =>
+      inside(
+        a.map((q) => q.x),
+        p.x,
+      ) &&
+      inside(
+        a.map((q) => q.y),
+        p.y,
+      ),
+  );
+}
 
 /** Okno / dveře, jejichž kroužek popisky je pod kurzorem. */
 export function windowTagUnder(s: Session, p: PointerInfo): Id | null {
@@ -15,9 +43,8 @@ export function windowTagUnder(s: Session, p: PointerInfo): Id | null {
     if (o.storeyId !== v.storeyId || !o.fill) continue;
     const t = s.model.windowTypes[o.fill.typeId];
     if (!t || !show[t.kind]) continue;
-    const g = tagGeometry(s.model, o, v.scale, d.paperSizes);
-    if (g && Math.hypot(p.world.x - g.center.x, p.world.y - g.center.y) <= g.r + s.viewport.px(3))
-      return o.id;
+    const l = openingLabel(s.model, o, tagSpot(t.kind), v.scale);
+    if (l && onLabel(l, p.world, s.viewport.px(3))) return o.id;
   }
   return null;
 }

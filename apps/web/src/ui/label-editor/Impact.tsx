@@ -1,6 +1,7 @@
 // Věta pod náhledem: kolika popisek a ve kterých pohledech se změna typu projeví; klik ukáže seznam pohledů.
 import {
-  defaultLabelType,
+  defaultSpotsOf,
+  homeSpot,
   LABEL_TARGET_DEFS,
   labelTypesFor,
   labelTypeUsage,
@@ -10,21 +11,23 @@ import type { Session } from '../../session/session.ts';
 import { Button } from '../kit/Button.tsx';
 import { Chevron } from '../kit/Chevron.tsx';
 import { Popover } from '../kit/Popover.tsx';
-import { impactText, labelsCount, otherTypeText } from './texts.ts';
+import { hiddenText, impactText, labelsCount, otherTypeText } from './texts.ts';
 
 export function Impact({ s, type }: { s: Session; type: LabelType }) {
   const m = s.model;
   const use = labelTypeUsage(m, type.id);
-  const isDefault = defaultLabelType(m.display, type.target).id === type.id;
-  if (!use.labelIds.length)
+  const isDefault = defaultSpotsOf(m.display, type).length > 0;
+  // Dveře: výchozí v místě, na kterém náhled typ ukazuje.
+  const place = homeSpot(m.display, type) === 'door.tag' ? { place: 'tag' } : {};
+  if (!use.count)
     return (
       <div class="le-impact" data-testid="label-impact">
-        <span>Typ zatím nepoužívá žádná popiska.</span>
+        <span>{use.hidden ? hiddenText(use.hidden) : 'Typ zatím nepoužívá žádná popiska.'}</span>
         {!isDefault && (
           <Button
             kind="link"
             testid="label-type-make-default"
-            onClick={() => s.run('labelType.setDefault', { typeId: type.id })}
+            onClick={() => s.run('labelType.setDefault', { typeId: type.id, ...place })}
           >
             Nastavit jako výchozí
           </Button>
@@ -33,7 +36,7 @@ export function Impact({ s, type }: { s: Session; type: LabelType }) {
     );
   const others = labelTypesFor(m.display, type.target)
     .filter((t) => t.id !== type.id)
-    .map((t) => ({ name: t.name, n: labelTypeUsage(m, t.id).labelIds.length }))
+    .map((t) => ({ name: t.name, n: labelTypeUsage(m, t.id).count }))
     .filter((t) => t.n > 0);
   return (
     <div class="le-impact" data-testid="label-impact">
@@ -51,7 +54,7 @@ export function Impact({ s, type }: { s: Session; type: LabelType }) {
         {() => (
           <>
             <h5>
-              {labelsCount(use.labelIds.length)} typu {type.name}
+              {labelsCount(use.count)} typu {type.name}
             </h5>
             <ul data-testid="label-impact-list">
               {use.places.map((p) => (
@@ -64,7 +67,7 @@ export function Impact({ s, type }: { s: Session; type: LabelType }) {
             {others.length > 0 && <hr />}
             {others.map((t) => (
               <p key={t.name} class="le-hint">
-                {otherTypeText(t.n, LABEL_TARGET_DEFS[type.target].genitive, t.name)}
+                {otherTypeText(t.n, LABEL_TARGET_DEFS[type.target].plural, t.name)}
               </p>
             ))}
           </>

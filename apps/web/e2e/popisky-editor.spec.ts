@@ -82,7 +82,7 @@ test(`${P} 2 / smazání používaného typu se zeptá na náhradu a popisky ji 
   await page.locator('.le-pick-item', { hasText: 'Text s čarou' }).click();
   await page.getByTestId('label-type-delete-ok').click();
   await expect(dialog).toBeHidden();
-  await expect(typeRow(page, 'Kolečko')).toHaveCount(0);
+  await expect(page.getByTestId('label-type-label-furniture-circle')).toHaveCount(0);
   const after = await labels(page);
   for (const l of before) expect(after.find((x) => x.id === l.id)?.typeId, l.id).toBe('label-furniture-text');
   // Jeden krok Zpět vrátí typ i popisky.

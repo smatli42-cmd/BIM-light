@@ -863,3 +863,25 @@
 .le-delete p.le-hint {
   font-size: var(--fs-xs);
 }
+
+/* Okna a dveře: strany stěny v náhledu, popiska v ose dveří nejde táhnout, typ v info boxu. */
+.le-side {
+  position: absolute;
+  padding: 0.17rem 0;
+  color: var(--preview-ink);
+  font-size: var(--fs-xs);
+  opacity: 0.6;
+  pointer-events: none;
+}
+.le-handle.fixed,
+.le-handle.fixed:active {
+  cursor: pointer;
+}
+.le-spot {
+  display: grid;
+  gap: 0.33rem;
+  min-width: 0;
+}
+.le-spot > .btn-link {
+  justify-self: start;
+}

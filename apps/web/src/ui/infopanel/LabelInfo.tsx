@@ -7,8 +7,6 @@ import {
   LABEL_TARGET_DEFS,
   labelTypeFor,
   labelTypeUsage,
-  isClosedShape,
-  labelTextHeight,
   type DraftItem,
   type FurnitureFacts,
   type LabelType,
@@ -19,8 +17,8 @@ import { Icon } from '../icons/Icon.tsx';
 import { LayerSelect } from '../infobox/SectionFields.tsx';
 import { MenuItem, MenuSep } from '../kit/Menu.tsx';
 import { Popover } from '../kit/Popover.tsx';
-import { openLabelType, setLabelUi } from '../label-editor/state.ts';
-import { labelsCount, num } from '../label-editor/texts.ts';
+import { editLabelType, openLabelType, setLabelUi } from '../label-editor/state.ts';
+import { labelsCount, sizeText } from '../label-editor/texts.ts';
 import { TypePick } from '../label-editor/TypePick.tsx';
 import { Group, Groups, InfoHead, Link } from './parts.tsx';
 
@@ -51,21 +49,11 @@ function common<T>(labels: readonly Linked[], of: (d: Linked) => T): T | undefin
   return labels.every((d) => of(d) === v) ? v : undefined;
 }
 
-/** Otevře Editor typů na typu popisky; náhled ukáže tento kus. */
-export function editLabelType(s: Session, type: LabelType, pieceId: string | null) {
-  setLabelUi(s, { pieceId, offset: null });
-  openLabelType(s, type.id);
-}
-
-/** „výchozí typ · 8 mm na výkrese“. */
-const sizeText = (t: LabelType): string =>
-  isClosedShape(t.shape.kind) ? `${num(t.size.mm)} mm na výkrese` : `písmo ${num(labelTextHeight(t))} mm`;
-
 function TypeSection({ s, labels }: Props) {
   const first = labels[0] as Linked;
   const type = typeOf(s, first);
   const same = common(labels, (d) => typeOf(s, d).id) !== undefined;
-  const def = defaultLabelType(s.model.display, type.target);
+  const def = defaultLabelType(s.model.display, 'furniture');
   const used = labelTypeUsage(s.model, type.id).labelIds.length;
   const isDefault = def.id === type.id;
   const labelIds = idsOf(labels);

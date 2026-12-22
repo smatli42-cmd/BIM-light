@@ -5,12 +5,12 @@ import type { Session } from '../../session/session.ts';
 
 export type PreviewMode = 'zoom' | 'real';
 export interface LabelUi {
-  /** Kus v náhledu; null = první podle označení, 'sample' = vzorový kus. */
+  /** Kus v náhledu; null = první podle označení, `sampleKey(druh)` = vzorový kus. */
   pieceId: Id | null;
   mode: PreviewMode;
   /** Vybraný řádek (typ a pořadí); null = žádný. */
   row: { typeId: Id; index: number } | null;
-  /** Popiska odtažená v náhledu: posun od středu kusu v mm na papíře. */
+  /** Popiska odtažená v náhledu: posun od středu kusu (okno, dveře: od výchozího místa) v mm na papíře. */
   offset: { typeId: Id; at: Vec2 } | null;
   /** Typ, který právě vznikl – název je připravený k přepsání. */
   fresh: Id | null;
@@ -41,8 +41,14 @@ const CENTER: Vec2 = { x: 0, y: 0 };
 export const previewOffset = (s: Session, t: LabelType): Vec2 => {
   const { offset } = labelUi(s);
   if (offset?.typeId === t.id) return offset.at;
-  return t.shape.kind === 'shelf' ? BESIDE : CENTER;
+  return t.target === 'furniture' && t.shape.kind === 'shelf' ? BESIDE : CENTER;
 };
+
+/** Otevře Editor typů na typu popisky; náhled ukáže tento kus. */
+export function editLabelType(s: Session, type: LabelType, pieceId: string | null) {
+  setLabelUi(s, { pieceId, offset: null });
+  openLabelType(s, type.id);
+}
 
 /** Otevře typ v seznamu. */
 export function openLabelType(s: Session, id: Id | undefined, fresh = false) {

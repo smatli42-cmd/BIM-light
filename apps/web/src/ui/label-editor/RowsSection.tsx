@@ -18,13 +18,14 @@ import { Seg } from './parts.tsx';
 import { moveRow, replaceRow, rowsParam } from './row-edit.ts';
 import { RowLine } from './RowLine.tsx';
 import { labelUi, setLabelUi } from './state.ts';
+import { markOf } from './subject.ts';
 import { placeName } from './texts.ts';
 
 /** Proč se řádek u kusu v náhledu nekreslí; null = kreslí se. */
 function rowNote(type: LabelType, row: LabelRow, i: number, subject: LabelSubject) {
   if (!row.parts.length)
     return { warn: true, text: 'Prázdný řádek se nekreslí. Přidej do něj pole, nebo ho smaž.' };
-  const mark = String(subject.values['mark'] ?? '');
+  const mark = markOf(type.target, subject);
   if (row.when && !meetsCondition(subject.values, row.when))
     return { warn: false, text: `U ${mark} podmínka neplatí, proto se řádek nekreslí.` };
   if (rowText(type.target, row, subject.values, type.empty) !== null) return null;

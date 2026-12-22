@@ -3,11 +3,15 @@
 import {
   drawingToSvg,
   drawView,
-  labelSubject,
   roomGeometry,
+  openingLabelSample,
+  openingLabelSubject,
   sampleLabel,
   SAMPLE_SUBJECT,
+  withoutOpeningLabels,
+  homeSpot,
   type Id,
+  type LabelSample,
   type LabelSubject,
   type LabelType,
   type Model,
@@ -53,26 +57,39 @@ const CORNER: LabelSubject = {
 };
 const thumbs = new WeakMap<LabelType, string>();
 
-/** Malý obrázek typu (vzorový kus A01 1800 × 600). */
+/** Popiska do malého obrázku: na vzorovém kusu, v ose dveří natočená podél nich (maketa 9). */
+function thumbSample(m: Model, view: View, type: LabelType): { sample: LabelSample; scale: number } {
+  const { target } = type;
+  if (target === 'door' && homeSpot(m.display, type) === 'door.label') {
+    const subject = openingLabelSubject(m, 'door', null);
+    const o = { type, spot: 'door.label', subject, scale: view.scale } as const;
+    return { sample: openingLabelSample(m, view, o), scale: view.scale };
+  }
+  const shelf = type.shape.kind === 'shelf' && type.leader.show === 'auto';
+  const on = shelf ? CORNER : SAMPLE_SUBJECT;
+  const values = target === 'furniture' ? on.values : openingLabelSubject(m, target, null).values;
+  const offset = shelf ? { x: 11, y: 6 } : { x: 0, y: 0 };
+  return { sample: sampleLabel(m, view, { type, subject: { ...on, values }, offset, scale: 1 }), scale: 1 };
+}
+
+/** Malý obrázek typu na vzorovém kusu (A01 1800 × 600, O01, D01). */
 export function labelThumb(m: Model, type: LabelType): string {
   const have = thumbs.get(type);
   if (have !== undefined) return have;
   const view = Object.values(m.views)[0];
   if (!view) return '';
-  const shelf = type.shape.kind === 'shelf' && type.leader.show === 'auto';
-  const subject = shelf ? CORNER : SAMPLE_SUBJECT;
-  const offset = shelf ? { x: 11, y: 6 } : { x: 0, y: 0 };
-  const { layout, primitives } = sampleLabel(m, view, { type, subject, offset, scale: 1 });
+  const { sample, scale } = thumbSample(m, view, type);
+  const { layout, primitives } = sample;
   const b = boxOf([...layout.areas.flat(), ...(layout.leader?.points ?? [])]);
   const c = middle(b);
   const z = Math.min(
     THUMB.z,
-    (THUMB.width - 2 * THUMB.pad) / (b.max.x - b.min.x),
-    (THUMB.height - 2 * THUMB.pad) / (b.max.y - b.min.y),
+    ((THUMB.width - 2 * THUMB.pad) * scale) / (b.max.x - b.min.x),
+    ((THUMB.height - 2 * THUMB.pad) * scale) / (b.max.y - b.min.y),
   );
-  const half = { x: THUMB.width / z / 2, y: THUMB.height / z / 2 };
+  const half = { x: ((THUMB.width / z) * scale) / 2, y: ((THUMB.height / z) * scale) / 2 };
   const box = { min: { x: c.x - half.x, y: c.y - half.y }, max: { x: c.x + half.x, y: c.y + half.y } };
-  const svg = svgOf(m, 1, primitives, box, THUMB.width, z);
+  const svg = svgOf(m, scale, primitives, box, THUMB.width, z);
   thumbs.set(type, svg);
   return svg;
 }
@@ -102,11 +119,12 @@ export function previewFrame(
   subject: LabelSubject,
   label: readonly Vec2[],
   paper: { width: number; height: number },
-  o: { mode: PreviewMode; scale: number; room?: readonly Vec2[] | null },
+  /** `whole` = zvětšení i podle popisky (stojí mimo kus). */
+  o: { mode: PreviewMode; scale: number; room?: readonly Vec2[] | null; whole?: boolean },
 ): Frame {
   const { width, height } = paper;
-  const piece = boxOf(subject.piece.outline);
   const all = boxOf([...subject.piece.outline, ...label]);
+  const piece = o.whole ? all : boxOf(subject.piece.outline);
   const fit = Math.min(
     (width - 24) / ((piece.max.x - piece.min.x) / o.scale),
     (height - 80) / ((piece.max.y - piece.min.y) / o.scale),
@@ -158,18 +176,34 @@ function depsOf(m: Model, view: View, mode: PreviewMode, elementId: Id | null): 
   return [view, ...Object.values(rest), ...Object.values(look)];
 }
 
+/** Okolí náhledu: projekt a pohled, kus z projektu a otvor, u kterého se popiska zkouší. */
+export interface Around {
+  readonly model: Model;
+  readonly view: View;
+  readonly mode: PreviewMode;
+  readonly elementId: Id | null;
+  readonly openingId: Id | null;
+}
+
 let kept: { mode: PreviewMode; deps: unknown[]; drawing: ReturnType<typeof drawView> } | null = null;
 
 /** Půdorys kolem kusu jako SVG (kreslí ho jádro); kresba se drží, dokud se nezmění její podklady. */
-export function planSvg(m: Model, view: View, mode: PreviewMode, elementId: Id | null, f: Frame): string {
-  if (!elementId) return sampleSvg(m, view.scale, f);
+export function planSvg(o: Around, f: Frame): string {
+  const { model: m, view, mode, elementId, openingId } = o;
+  if (!elementId && !openingId) return sampleSvg(m, view.scale, f);
   const deps = depsOf(m, view, mode, elementId);
   const same =
     kept?.mode === mode && kept.deps.length === deps.length && kept.deps.every((x, i) => x === deps[i]);
-  if (!same || !kept) kept = { mode, deps, drawing: drawView(context(m, view, mode, elementId), view.id) };
+  if (!same || !kept) {
+    const drawing = drawView(context(m, view, mode, elementId), view.id);
+    // Popisky oken a dveří kreslí otvor sám: ve zvětšení žádné, ve skutečné velikosti bez této.
+    const off = mode === 'zoom' ? undefined : openingId;
+    const primitives = off === null ? drawing.primitives : withoutOpeningLabels(m, drawing.primitives, off);
+    kept = { mode, deps, drawing: { ...drawing, primitives } };
+  }
   const primitives = kept.drawing.primitives.filter((p) => near(p, f.box));
-  const o = { pens: m.display.penTable, box: f.box, widthPx: f.width, lineBoost: 1 };
-  return drawingToSvg({ ...kept.drawing, primitives }, o).svg;
+  const look = { pens: m.display.penTable, box: f.box, widthPx: f.width, lineBoost: 1 };
+  return drawingToSvg({ ...kept.drawing, primitives }, look).svg;
 }
 
 /** Vzorový kus: jen obrys. */
@@ -192,6 +226,3 @@ export const roomOf = (m: Model, roomId: Id | null | undefined): readonly Vec2[]
   const room = roomId ? m.rooms[roomId] : undefined;
   return room ? roomGeometry(m, room).outline : null;
 };
-
-export const subjectOf = (m: Model, id: Id | null): LabelSubject =>
-  (id ? labelSubject(m, id) : null) ?? SAMPLE_SUBJECT;

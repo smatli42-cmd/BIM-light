@@ -4,6 +4,7 @@ import {
   fieldText,
   hasLengthUnit,
   LABEL_LIMITS,
+  LABEL_TARGET_DEFS,
   labelField,
   LENGTH_UNITS,
   type LabelFieldPart,
@@ -13,6 +14,7 @@ import {
 } from '@bim-light/core';
 import { Icon } from '../icons/Icon.tsx';
 import { Field, Seg, Stepper } from './parts.tsx';
+import { markOf } from './subject.ts';
 
 interface Props {
   target: LabelTarget;
@@ -46,9 +48,11 @@ function Around({ p, k, label, hint }: { p: Props; k: 'prefix' | 'suffix'; label
   );
 }
 
-/** Jednotka a desetinná místa (jen u čísel). */
+/** Jednotka, desetinná místa a oddělení tisíců (jen u čísel). */
 function NumberRows({ p }: { p: Props }) {
   const f = labelField(p.target, p.part.field);
+  const usual = LABEL_TARGET_DEFS[p.target].thousands;
+  const thousands = p.part.thousands ?? usual;
   if (typeof p.subject.values[p.part.field] !== 'number' && !f?.unit) return null;
   return (
     <>
@@ -78,12 +82,23 @@ function NumberRows({ p }: { p: Props }) {
           on={(v) => p.on(change(p.part, 'decimals', v))}
         />
       </Field>
+      <Field label="Tisíce">
+        <Seg
+          testid="label-part-thousands"
+          value={thousands ? 'space' : 'none'}
+          options={[
+            ['none', '1970'],
+            ['space', '1 970'],
+          ]}
+          on={(v) => p.on(change(p.part, 'thousands', (v === 'space') === usual ? undefined : v === 'space'))}
+        />
+      </Field>
     </>
   );
 }
 
 export function FieldCard(p: Props) {
-  const mark = String(p.subject.values['mark'] ?? '');
+  const mark = markOf(p.target, p.subject);
   const value = fieldText(p.target, change(change(p.part, 'prefix', ''), 'suffix', ''), p.subject.values);
   return (
     <>

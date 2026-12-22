@@ -1,11 +1,12 @@
 // Věty a souhrny okna editoru popisek (docs/maketa-editor-popisek.md): sbalená sekce ukazuje hodnoty, ne názvy.
 import {
   FIELD_OP_NAMES,
-  defaultLabelType,
+  defaultSpotsOf,
   isClosedShape,
   labelField,
   labelTextHeight,
   labelTypesFor,
+  LABEL_SPOTS,
   opNeedsValue,
   rowAsText,
   type DisplaySettings,
@@ -19,8 +20,11 @@ import {
 
 /** Typy druhu v pořadí seznamu: výchozí první, ostatní podle abecedy (kopie stojí hned za předlohou). */
 export function listedTypes(d: DisplaySettings, target: LabelTarget): LabelType[] {
-  const first = defaultLabelType(d, target).id;
-  const rank = (t: LabelType) => (t.id === first ? 0 : 1);
+  const spots = LABEL_SPOTS[target];
+  const rank = (t: LabelType) => {
+    const [first] = defaultSpotsOf(d, t);
+    return first ? spots.indexOf(first) : spots.length;
+  };
   return labelTypesFor(d, target).sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, 'cs'));
 }
 
@@ -39,13 +43,27 @@ export const inViews = (n: number): string =>
 
 /** „Změna se projeví u 14 popisek v 6 pohledech“. */
 export const impactText = (u: LabelUsage): string =>
-  `Změna se projeví u ${form(u.labelIds.length, 'popisky', 'popisek', 'popisek')} ${inViews(u.places.length)}`;
+  `Změna se projeví u ${form(u.count, 'popisky', 'popisek', 'popisek')} ${inViews(u.places.length)}`;
+
+/** Popisky typu celkem, i ty, které styl pohledu teď nekreslí. */
+export const usedCount = (u: LabelUsage): number => u.count + u.hidden;
+
+/** „3 popisky styl pohledu teď nekreslí.“ */
+export const hiddenText = (n: number): string => `${labelsCount(n)} styl pohledu teď nekreslí.`;
 
 /** „2 popisky nábytku mají typ Text s čarou. Ty se nezmění.“ */
-export const otherTypeText = (n: number, genitive: string, typeName: string): string =>
+export const otherTypeText = (n: number, plural: string, typeName: string): string =>
   n === 1
-    ? `1 popiska ${genitive} má typ ${typeName}. Ta se nezmění.`
-    : `${labelsCount(n)} ${genitive} ${n < 5 ? 'mají' : 'má'} typ ${typeName}. Ty se nezmění.`;
+    ? `1 popiska ${plural} má typ ${typeName}. Ta se nezmění.`
+    : `${labelsCount(n)} ${plural} ${n < 5 ? 'mají' : 'má'} typ ${typeName}. Ty se nezmění.`;
+
+/** „8 mm“, u textu „písmo 2,5 mm“. */
+export const sizeMm = (t: LabelType): string =>
+  isClosedShape(t.shape.kind) ? `${num(t.size.mm)} mm` : `písmo ${num(labelTextHeight(t))} mm`;
+
+/** „8 mm na výkrese“. */
+export const sizeText = (t: LabelType): string =>
+  `${sizeMm(t)}${isClosedShape(t.shape.kind) ? ' na výkrese' : ''}`;
 
 export const SHAPE_NAMES: Readonly<Record<LabelShapeKind, string>> = {
   circle: 'Kolečko',
@@ -75,13 +93,15 @@ export function shapeSummary(t: LabelType): string {
   return `${name} · písmo ${num(labelTextHeight(t))} mm${line}`;
 }
 
-export function textSummary(t: LabelType, stylePen: number): string {
+/** `axis` = text podél čáry v ose dveří: písmo je u tvaru, výplň nemá (maketa 9). */
+export function textSummary(t: LabelType, stylePen: number, axis = false): string {
+  const along = axis && t.shape.kind === 'shelf';
   const fill = t.shape.fill === null ? 'bez výplně' : t.shape.fill === 'paper' ? 'barva papíru' : 'výplň';
   return [
     t.text.font ?? 'podle stylu',
-    `${num(labelTextHeight(t))} mm`,
+    ...(along ? [] : [`${num(labelTextHeight(t))} mm`]),
     `pero ${t.pen ?? stylePen}`,
-    fill,
+    along ? 'podél dveří' : fill,
     ...(t.text.bold ? ['tučně'] : []),
   ].join(' · ');
 }
@@ -99,6 +119,6 @@ export function conditionText(target: LabelTarget, c: FieldCondition): string {
   return `${labelField(target, c.field)?.label ?? c.field} ${FIELD_OP_NAMES[c.op]}${value}`;
 }
 
-/** „popiska nábytku · výchozí“ vedle názvu typu; v seznamu „výchozí · 14 popisek“. */
-export const typeSub = (isDefault: boolean, count: number): string =>
-  `${isDefault ? 'výchozí · ' : ''}${count ? labelsCount(count) : 'nepoužitý'}`;
+/** V seznamu „výchozí · 14 popisek“, „nepoužitý“, „výchozí · teď skryté“ (styl je nekreslí). */
+export const typeSub = (isDefault: boolean, u: Pick<LabelUsage, 'count' | 'hidden'>): string =>
+  `${isDefault ? 'výchozí · ' : ''}${u.count ? labelsCount(u.count) : u.hidden ? 'teď skryté' : 'nepoužitý'}`;

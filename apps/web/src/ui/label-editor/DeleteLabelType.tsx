@@ -1,6 +1,8 @@
 // Smazání používaného typu popisky (maketa P14): popisky dostanou jiný typ, uživatel vybere který.
 import {
   defaultLabelType,
+  defaultSpotsOf,
+  homeSpot,
   LABEL_TARGET_DEFS,
   labelTypesFor,
   labelTypeUsage,
@@ -11,18 +13,18 @@ import type { Session } from '../../session/session.ts';
 import { Button } from '../kit/Button.tsx';
 import { Dialog } from '../kit/Dialog.tsx';
 import { openLabelType, setLabelUi } from './state.ts';
-import { inViews, labelsCount } from './texts.ts';
+import { inViews, labelsCount, usedCount } from './texts.ts';
 import { TypePick } from './TypePick.tsx';
 
 /** Náhrada, kterou okno nabídne: výchozí typ, u mazaného výchozího první jiný. */
 function firstReplacement(s: Session, type: LabelType): LabelType | undefined {
-  const def = defaultLabelType(s.model.display, type.target);
+  const def = defaultLabelType(s.model.display, homeSpot(s.model.display, type));
   return def.id !== type.id ? def : labelTypesFor(s.model.display, type.target).find((t) => t.id !== type.id);
 }
 
 /** Smaže nepoužitý typ rovnou (jde vrátit Zpět), používaný až po výběru náhrady. */
 export function askDeleteType(s: Session, type: LabelType) {
-  if (labelTypeUsage(s.model, type.id).labelIds.length) return setLabelUi(s, { deleting: type.id });
+  if (usedCount(labelTypeUsage(s.model, type.id))) return setLabelUi(s, { deleting: type.id });
   const next = firstReplacement(s, type);
   if (s.run('labelType.delete', { typeId: type.id }).ok) openLabelType(s, next?.id);
 }
@@ -30,11 +32,11 @@ export function askDeleteType(s: Session, type: LabelType) {
 export function DeleteLabelType({ s, type }: { s: Session; type: LabelType }) {
   const [to, setTo] = useState(() => firstReplacement(s, type));
   const use = labelTypeUsage(s.model, type.id);
-  const { genitive } = LABEL_TARGET_DEFS[type.target];
+  const { plural: genitive } = LABEL_TARGET_DEFS[type.target];
   const close = () => setLabelUi(s, { deleting: null });
   if (!to) return null;
-  const isDefault = defaultLabelType(s.model.display, type.target).id === to.id;
-  const n = use.labelIds.length;
+  const isDefault = defaultSpotsOf(s.model.display, to).length > 0;
+  const n = usedCount(use);
   const count = labelsCount(n);
   return (
     <Dialog
@@ -63,8 +65,9 @@ export function DeleteLabelType({ s, type }: { s: Session; type: LabelType }) {
       }
     >
       <p>
-        Typ {n >= 2 && n <= 4 ? 'používají' : 'používá'} <b>{count}</b> {genitive}{' '}
-        {inViews(use.places.length)}. {n === 1 ? 'Dostane' : 'Dostanou'} jiný typ:
+        Typ {n >= 2 && n <= 4 ? 'používají' : 'používá'} <b>{count}</b> {genitive}
+        {use.count ? ` ${inViews(use.places.length)}` : ', teď skryté'}. {n === 1 ? 'Dostane' : 'Dostanou'}{' '}
+        jiný typ:
       </p>
       <TypePick
         s={s}

@@ -4,7 +4,8 @@
 import { furnitureFactsOf, furnitureMarks, labeledFurniture, labelTypeFor, type Id } from '@bim-light/core';
 import { activeSectionId } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
-import { editLabelType, isLinkedLabel } from '../infopanel/LabelInfo.tsx';
+import { isLinkedLabel } from '../infopanel/LabelInfo.tsx';
+import { editLabelType } from '../label-editor/state.ts';
 import { Section } from '../infobox/Section.tsx';
 
 /** „Přidána 1 popiska“, „Přidány 3 popisky“, „Přidáno 5 popisek“. */

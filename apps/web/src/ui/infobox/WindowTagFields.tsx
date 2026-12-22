@@ -1,7 +1,8 @@
 // Info box okna / dveří – popiska a zateplení (pokyn uživatele 2026-11-30): označení v popisce (O01…,
-// přepis s kontrolou duplicit), výchozí poloha popisky, přečíslování, přetažení zateplení přes rám.
+// přepis s kontrolou duplicit), typ popisky (OpeningLabelFields), výchozí poloha popisky, přečíslování, přetažení zateplení přes rám.
 import { insulationOverlapSetting, tagOf, type Opening, type WindowType } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { OpeningLabelFields } from './OpeningLabelFields.tsx';
 
 function TagButtons({ s, ops, t }: { s: Session; ops: Opening[]; t: WindowType }) {
   const first = ops[0] as Opening;
@@ -46,6 +47,7 @@ export function WindowTagFields({ s, ops, t }: { s: Session; ops: Opening[]; t: 
           />
         </label>
       )}
+      <OpeningLabelFields s={s} ops={ops} />
       <TagButtons s={s} ops={ops} t={t} />
       <label title="O kolik vnější zateplení stěny přesahuje přes rám (česká praxe 20–30 mm).">
         Zateplení přes rám (mm)

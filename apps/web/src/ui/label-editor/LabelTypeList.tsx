@@ -3,10 +3,12 @@
 import {
   builtinLabelType,
   defaultLabelType,
+  defaultSpotsOf,
   LABEL_TARGET_DEFS,
   LABEL_TARGETS,
   labelTypesFor,
   labelTypeUsage,
+  type LabelTarget,
   type LabelType,
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
@@ -19,13 +21,19 @@ import { Popover } from '../kit/Popover.tsx';
 import { askDeleteType } from './DeleteLabelType.tsx';
 import { LabelThumb } from './LabelThumb.tsx';
 import { openLabelType } from './state.ts';
+import { TARGET_ICON } from './subject.ts';
 import { listedTypes, typeSub } from './texts.ts';
 
 const SEARCH_FROM = 12;
+/** „Nový typ popisky pro“ … (maketa 10). */
+const NEW_FOR: Readonly<Record<LabelTarget, string>> = {
+  furniture: 'Nábytek',
+  window: 'Okno',
+  door: 'Dveře',
+};
 
 function TypeRow({ s, type, active }: { s: Session; type: LabelType; active: boolean }) {
-  const isDefault = defaultLabelType(s.model.display, type.target).id === type.id;
-  const count = labelTypeUsage(s.model, type.id).labelIds.length;
+  const isDefault = defaultSpotsOf(s.model.display, type).length > 0;
   return (
     <button
       type="button"
@@ -38,7 +46,7 @@ function TypeRow({ s, type, active }: { s: Session; type: LabelType; active: boo
       <LabelThumb s={s} type={type} />
       <span>
         <b title={type.name}>{type.name}</b>
-        <small>{typeSub(isDefault, count)}</small>
+        <small>{typeSub(isDefault, labelTypeUsage(s.model, type.id))}</small>
       </span>
     </button>
   );
@@ -66,8 +74,8 @@ function NewMenu({ s, type }: { s: Session; type: LabelType }) {
           {LABEL_TARGETS.map((target) => (
             <MenuItem
               key={target}
-              icon="cabinet"
-              label={LABEL_TARGET_DEFS[target].group}
+              icon={TARGET_ICON[target]}
+              label={NEW_FOR[target]}
               testid={`label-type-new-${target}`}
               onClick={() => {
                 close();
@@ -89,9 +97,34 @@ function NewMenu({ s, type }: { s: Session; type: LabelType }) {
   );
 }
 
+/** Výchozí typ: dveře mají místa dvě, každé se nastaví zvlášť. */
+const defaultChoices = (t: LabelType) =>
+  t.target === 'door'
+    ? ([
+        {
+          spot: 'door.label',
+          label: 'Nastavit jako výchozí v ose dveří',
+          testid: 'label-type-default-axis',
+          params: { place: 'axis' },
+        },
+        {
+          spot: 'door.tag',
+          label: 'Nastavit jako výchozí před dveřmi',
+          testid: 'label-type-default-tag',
+          params: { place: 'tag' },
+        },
+      ] as const)
+    : ([
+        {
+          spot: t.target === 'window' ? 'window.tag' : 'furniture',
+          label: 'Nastavit jako výchozí',
+          testid: 'label-type-default',
+          params: {},
+        },
+      ] as const);
+
 function MoreMenu({ s, type }: { s: Session; type: LabelType }) {
   const { display } = s.model;
-  const isDefault = defaultLabelType(display, type.target).id === type.id;
   const stock = builtinLabelType(type.id);
   const changed = !!stock && JSON.stringify(stock) !== JSON.stringify(type);
   const last = labelTypesFor(display, type.target).length < 2;
@@ -114,13 +147,16 @@ function MoreMenu({ s, type }: { s: Session; type: LabelType }) {
             testid="label-type-duplicate"
             onClick={item(close, () => duplicate(s, type))}
           />
-          <MenuItem
-            icon="tpl-ok"
-            label="Nastavit jako výchozí"
-            disabled={isDefault}
-            testid="label-type-default"
-            onClick={item(close, () => s.run('labelType.setDefault', { typeId: type.id }))}
-          />
+          {defaultChoices(type).map((c) => (
+            <MenuItem
+              key={c.testid}
+              icon="tpl-ok"
+              label={c.label}
+              disabled={defaultLabelType(display, c.spot).id === type.id}
+              testid={c.testid}
+              onClick={item(close, () => s.run('labelType.setDefault', { typeId: type.id, ...c.params }))}
+            />
+          ))}
           <MenuItem
             icon="undo"
             label="Vrátit výchozí podobu"

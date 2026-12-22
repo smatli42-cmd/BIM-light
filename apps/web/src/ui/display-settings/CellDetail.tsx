@@ -7,6 +7,7 @@ import { PEN_REFS, lineTypeDef, penRefName, type PenRef, type Reason } from '@bi
 import type { Session } from '../../session/session.ts';
 import { resetRowInStyles, setCell, type CellPatch } from './actions.ts';
 import { ColorField, OptionFields } from './ItemFields.tsx';
+import { LabelTypeLink } from './LabelTypeLink.tsx';
 import { displayUi } from './state.ts';
 import type { Cell, Column, Row } from './table-model.ts';
 
@@ -138,6 +139,7 @@ export function CellDetail(p: Props) {
       )}
       {line && <LineFields {...p} />}
       {row.kind === 'item' && <OptionFields {...p} />}
+      {row.kind === 'item' && <LabelTypeLink s={s} item={row.key} />}
       <dl class="ds-why" data-testid="ds-why">
         {row.kind === 'item' && <Why label="vidět" r={cell.why.visible} />}
         {line && <Why label="pero" r={cell.why.pen} />}
