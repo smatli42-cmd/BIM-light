@@ -1,0 +1,123 @@
+// Obraz „kdo je kde vidět“ pro barevné plochy: jemná mřížka bodů, v každém nejbližší povrch. Z ní regions.ts obtáhne
+// plochy jedné barvy; přesný tvar jim dají čáry kresby.
+import type { Soup } from './soup.ts';
+import type { LineScene, Rect2 } from './types.ts';
+
+/** Velikost bodu (mm papíru) a nejvíc bodů na delší straně. */
+const DOT = 0.1;
+const MOST = 3000;
+
+export interface Raster {
+  readonly x0: number;
+  readonly y0: number;
+  readonly dot: number;
+  readonly nx: number;
+  readonly ny: number;
+  /** Číslo barvy v každém bodě; 0 = nic. */
+  readonly label: Int32Array;
+  /** Barva a těleso ke každému číslu. */
+  readonly keys: readonly { readonly key: string; readonly body: number }[];
+}
+
+/** Zapíše do `top` nejbližší trojúhelníky; `closer` = smí bod přepsat? */
+function paint(
+  s: Soup,
+  r: Omit<Raster, 'label' | 'keys'>,
+  use: (t: number) => boolean,
+  put: (at: number, t: number, d: number) => void,
+) {
+  for (let t = 0; t < s.count; t++) {
+    if (!use(t)) continue;
+    const v = (k: number) => s.xy[6 * t + k] as number;
+    const [ax, ay, bx, by, cx, cy] = [v(0), v(1), v(2), v(3), v(4), v(5)];
+    const [g0, g1, g2] = [
+      s.depth[3 * t] as number,
+      s.depth[3 * t + 1] as number,
+      s.depth[3 * t + 2] as number,
+    ];
+    const row = (y: number) => (y - r.y0) / r.dot - 0.5;
+    const y0 = Math.max(0, Math.ceil(row(Math.min(ay, by, cy))));
+    const y1 = Math.min(r.ny - 1, Math.floor(row(Math.max(ay, by, cy))));
+    for (let y = y0; y <= y1; y++) {
+      const py = r.y0 + (y + 0.5) * r.dot;
+      let [lo, hi] = [Infinity, -Infinity];
+      const cross = (px: number, qy: number, qx: number, ry: number) => {
+        if (qy > py === ry > py) return;
+        const x = px + ((qx - px) * (py - qy)) / (ry - qy);
+        if (x < lo) lo = x;
+        if (x > hi) hi = x;
+      };
+      cross(ax, ay, bx, by);
+      cross(bx, by, cx, cy);
+      cross(cx, cy, ax, ay);
+      const x0 = Math.max(0, Math.ceil((lo - r.x0) / r.dot - 0.5));
+      const x1 = Math.min(r.nx - 1, Math.ceil((hi - r.x0) / r.dot - 0.5) - 1);
+      for (let x = x0; x <= x1; x++) put(y * r.nx + x, t, g0 + g1 * (r.x0 + (x + 0.5) * r.dot) + g2 * py);
+    }
+  }
+}
+
+/** Nejbližší povrchy: neprůhledné (povrch na líci má přednost před tím, na čem leží) a sklo před nimi. */
+function nearest(s: Soup, r: Omit<Raster, 'label' | 'keys'>, slack: (d: number) => number, bodies: number) {
+  const size = r.nx * r.ny;
+  const [depth, solid] = [new Float32Array(size).fill(Infinity), new Int32Array(size).fill(-1)];
+  // Posun hloubky podle tělesa: shodné plochy dvou těles vždy vyhraje totéž (jako u čar).
+  paint(
+    s,
+    r,
+    (t) => s.kind[t] !== 1,
+    (at, t, d) => {
+      const front = s.kind[t] === 2 ? -4 : (0.1 * (s.body[t] as number)) / bodies;
+      const z = d + slack(d) * front;
+      if (z >= (depth[at] as number)) return;
+      depth[at] = z;
+      solid[at] = t;
+    },
+  );
+  const [glassDepth, glass] = [depth.slice(), new Int32Array(size).fill(-1)];
+  paint(
+    s,
+    r,
+    (t) => s.kind[t] === 1,
+    (at, t, d) => {
+      if (d >= (glassDepth[at] as number)) return;
+      glassDepth[at] = d;
+      glass[at] = t;
+    },
+  );
+  return { solid, glass };
+}
+
+export function rasterize(s: Soup, scene: LineScene, box: Rect2): Raster {
+  const dot = Math.max(DOT * scene.unit, Math.max(box.x1 - box.x0, box.y1 - box.y0) / MOST);
+  // Okraj jednoho prázdného bodu dokola: obtažení nemusí hlídat kraje.
+  const [x0, y0] = [box.x0 - dot, box.y0 - dot];
+  const nx = Math.ceil((box.x1 - box.x0) / dot) + 2;
+  const ny = Math.ceil((box.y1 - box.y0) / dot) + 2;
+  const r = { x0, y0, dot, nx, ny };
+  const { solid, glass } = nearest(s, r, (d) => scene.projector.slack(0.5, d), scene.bodies.length);
+  const keys: { key: string; body: number }[] = [{ key: '', body: -1 }];
+  const numbers = new Map<string, number>();
+  const known = new Map<number, number>();
+  const labelOf = (t: number, g: number): number => {
+    const part = (k: number) => (k < 0 ? -1 : (s.body[k] as number) * 2 + (s.cut[k] as number));
+    const id = (part(t) + 1) * (2 * scene.bodies.length + 1) + part(g) + 1;
+    const old = known.get(id);
+    if (old !== undefined) return old;
+    const under = t < 0 ? null : scene.fillOf(s.body[t] as number, s.cut[t] === 1);
+    const key = g < 0 ? under : (scene.through?.(s.body[g] as number, under) ?? under);
+    let n = key === null ? 0 : numbers.get(key);
+    if (n === undefined) {
+      n = keys.push({ key: key as string, body: s.body[t < 0 ? g : t] as number }) - 1;
+      numbers.set(key as string, n);
+    }
+    known.set(id, n);
+    return n;
+  };
+  const label = new Int32Array(nx * ny);
+  for (let i = 0; i < label.length; i++) {
+    const [t, g] = [solid[i] as number, glass[i] as number];
+    if (t >= 0 || g >= 0) label[i] = labelOf(t, g);
+  }
+  return { ...r, label, keys };
+}

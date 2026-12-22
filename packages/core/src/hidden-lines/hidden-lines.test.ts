@@ -1,0 +1,153 @@
+// Čárová kresba 3D těles na zkušebních kvádrech (3D pohled na výkrese, akceptační list 3–6).
+import { describe, expect, it } from 'vitest';
+import { fitCamera, DIRECTION_3D, type Direction3d } from '../view-3d/camera.ts';
+import type { CutPlane3d, Projection3d } from '../view-3d/types.ts';
+import { lineChains, lineField, projectorOf, visibleRegions, soupBox } from './index.ts';
+import type { LineBody, LineScene } from './types.ts';
+
+type P = readonly [number, number, number];
+
+/** Kvádr jako síť (12 trojúhelníků, normály ven). */
+export function boxMesh([x0, y0, z0]: P, [x1, y1, z1]: P): number[] {
+  const v = (i: number): P => [i & 1 ? x1 : x0, i & 2 ? y1 : y0, i & 4 ? z1 : z0];
+  const quads = [
+    [0, 2, 3, 1],
+    [4, 5, 7, 6],
+    [0, 1, 5, 4],
+    [2, 6, 7, 3],
+    [0, 4, 6, 2],
+    [1, 3, 7, 5],
+  ] as const;
+  return quads.flatMap(([a, b, c, d]) => [a, b, c, a, c, d].flatMap((i) => v(i)));
+}
+
+const box = (a: P, b: P, more: Partial<LineBody> = {}): LineBody => ({
+  mesh: boxMesh(a, b),
+  edges: [],
+  group: 'zdivo',
+  ...more,
+});
+
+interface Options {
+  readonly from?: Direction3d;
+  readonly projection?: Projection3d;
+  readonly planes?: readonly CutPlane3d[];
+  readonly unit?: number;
+}
+
+function sceneOf(bodies: readonly LineBody[], o: Options = {}): LineScene {
+  const projection = o.projection ?? 'axonometric';
+  const all = { min: { x: 0, y: 0, z: 0 }, max: { x: 4000, y: 4000, z: 3000 } };
+  const camera = fitCamera(all, DIRECTION_3D[o.from ?? 'south-east'].from, projection);
+  return {
+    bodies,
+    projector: projectorOf(camera, projection, 200),
+    unit: projection === 'perspective' ? 1 : (o.unit ?? 100),
+    planes: o.planes ?? [],
+    fillOf: (_, cut) => (cut ? 'řez' : null),
+  };
+}
+
+const length = (points: readonly { x: number; y: number }[], closed: boolean) =>
+  points.reduce((s, p, i) => {
+    const q = points[i + 1] ?? (closed ? points[0] : undefined);
+    return q ? s + Math.hypot(q.x - p.x, q.y - p.y) : s;
+  }, 0);
+
+function drawn(bodies: readonly LineBody[], o: Options = {}) {
+  const chains = lineChains(sceneOf(bodies, o), () => '');
+  const sum = (cls: string) =>
+    Math.round(chains.filter((c) => c.cls === cls).reduce((s, c) => s + length(c.points, c.closed), 0));
+  return { chains, inner: sum('inner'), outline: sum('outline'), cut: sum('cut'), layer: sum('layer') };
+}
+
+/** Izometrie zkrátí každou hranu ve směru osy stejně. */
+const ISO = Math.sqrt(2 / 3);
+
+describe('3D pohled na výkrese 4: viditelné hrany a obrysy', () => {
+  it('krychle v axonometrii: obrys šest hran, uvnitř tři, zadní tři se nekreslí', () => {
+    const d = drawn([box([0, 0, 0], [1000, 1000, 1000])]);
+    expect(d.outline).toBe(Math.round(6000 * ISO));
+    expect(d.inner).toBe(Math.round(3000 * ISO));
+    expect(d.chains.filter((c) => c.cls === 'outline')).toHaveLength(1);
+    expect(d.chains.find((c) => c.cls === 'outline')?.closed).toBe(true);
+  });
+
+  it('zepředu je krychle jen obdélník, hrany za sebou se nekreslí dvakrát', () => {
+    const d = drawn([box([0, 0, 0], [1000, 1000, 500])], { from: 'front' });
+    expect(d).toMatchObject({ outline: 3000, inner: 0 });
+  });
+
+  it('co stojí za jiným tělesem, se nekreslí; co vyčnívá, začíná přesně na jeho obrysu', () => {
+    const wall = box([0, 0, 0], [3000, 200, 1000]);
+    const behind = box([500, 1000, 0], [1500, 2000, 800], { group: 'dřevo' });
+    expect(drawn([wall, behind], { from: 'front' })).toMatchObject(drawn([wall], { from: 'front' }));
+    const tall = box([500, 1000, 0], [1500, 2000, 1600], { group: 'dřevo' });
+    const d = drawn([wall, tall], { from: 'front' });
+    // Obrys jde kolem obou, styk (vršek zdi před skříní) je zlom.
+    expect(d).toMatchObject({ outline: 2 * (3000 + 1600), inner: 1000 });
+  });
+
+  it('spára mezi díly téhož materiálu v jedné rovině není vidět, mezi různými materiály ano', () => {
+    const a = box([0, 0, 0], [1000, 300, 1000]);
+    const same = box([1000, 0, 0], [2000, 300, 1000]);
+    const other = { ...same, group: 'dřevo' };
+    const whole = drawn([box([0, 0, 0], [2000, 300, 1000])]);
+    expect(drawn([a, same])).toMatchObject({ inner: whole.inner, outline: whole.outline });
+    expect(drawn([a, other]).inner).toBeGreaterThan(whole.inner + 1000 * ISO);
+    // Dílce nábytku mají vlastní spáry i z jednoho materiálu.
+    const parts = [a, same].map((b) => ({ ...b, keepEdges: true }));
+    expect(drawn(parts).outline).toBe(whole.outline);
+  });
+
+  it('průnik dvou těles dostane čáru, i když tam žádné hrana nemá', () => {
+    const slab = box([0, 0, 0], [3000, 3000, 200]);
+    const post = box([1000, 1000, -1000], [1300, 1300, 2000]);
+    const d = drawn([slab, post], { from: 'south-east' });
+    const only = drawn([slab]).inner + drawn([post]).inner;
+    // Dvě přivrácené strany sloupku dole na desce (2 × 300), spodní část sloupku deska částečně zakryje.
+    expect(d.inner).toBeGreaterThan(only - 1200 * ISO);
+    const foot = d.chains.filter(
+      (c) => c.points.length === 3 && Math.abs(length(c.points, false) - 600 * ISO) < 1,
+    );
+    expect(foot).toHaveLength(1);
+  });
+
+  it('přes sklo je vidět, co je za ním, a okno proti obloze nemá tlustý obrys', () => {
+    const glass = box([0, 0, 0], [2000, 20, 1000], { group: 'sklo', clear: true });
+    const behind = box([500, 1000, 200], [1000, 1500, 700], { group: 'dřevo' });
+    const d = drawn([glass, behind], { from: 'front' });
+    expect(d.inner).toBe(2000);
+  });
+
+  it('perspektiva: bližší hrana je delší a kresba nepřesáhne rámeček', () => {
+    const { chains } = drawn([box([0, 0, 0], [4000, 4000, 3000])], { projection: 'perspective' });
+    const xs = chains.flatMap((c) => c.points.map((p) => p.x));
+    expect(Math.max(...xs)).toBeLessThanOrEqual(100);
+    expect(Math.min(...xs)).toBeGreaterThanOrEqual(-100);
+    expect(chains.some((c) => c.cls === 'outline' && c.closed)).toBe(true);
+  });
+});
+
+describe('3D pohled na výkrese 6: řez a ořez', () => {
+  const plane: CutPlane3d = { origin: { x: 0, y: 0, z: 0 }, normal: { x: 0, y: 1, z: 0 } };
+  const a = box([0, 0, 0], [1000, 500, 1000]);
+  const b = box([1000, 0, 0], [1400, 500, 1000], { group: 'izolace' });
+
+  it('řezná plocha má silný obrys a mezi vrstvami tenkou čáru', () => {
+    const d = drawn([a, b], { planes: [plane] });
+    expect(d.layer).toBe(Math.round(1000 * ISO));
+    expect(d.cut + d.outline).toBeGreaterThan((1400 + 1000) * ISO);
+  });
+
+  it('výplň řezné plochy je jeden mnohoúhelník přesně na jejím obrysu', () => {
+    const scene = sceneOf([a, b], { planes: [plane], from: 'front' });
+    const field = lineField(scene);
+    const chains = lineChains(scene, () => '', field);
+    const regions = visibleRegions(field, scene, soupBox(field.soup), chains);
+    expect(regions).toHaveLength(1);
+    const xs = regions[0]?.points.map((p) => Math.round(p.x)) ?? [];
+    expect(Math.max(...xs) - Math.min(...xs)).toBe(1400);
+    expect(regions[0]?.key).toBe('řez');
+  });
+});
