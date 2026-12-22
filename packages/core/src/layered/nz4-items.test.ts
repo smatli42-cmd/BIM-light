@@ -10,7 +10,11 @@ import type { Model } from '../model/types.ts';
 import { buildSample } from '../samples/build.ts';
 import { CEILING_ROOF_SCENE } from '../samples/scenes-strop-strecha.ts';
 import { DISPLAY_STRUCTURE_SCENE } from '../samples/scenes-nz4-konstrukce.ts';
+import { polygonsArea } from '../covering/polygon.ts';
+import { sectionContent } from '../section/content.ts';
 import { drawSection } from '../section/draw.ts';
+import { sectionShapes } from '../section/pick.ts';
+import { sectionSnapEdges } from '../section/snap.ts';
 import { elementFacts } from '../style/conditions.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import { DRAW_ITEMS } from '../style/items/catalog.ts';
@@ -122,6 +126,29 @@ describe(`${N}: konstrukční zobrazení a průchozí materiál jsou data stylu 
       expect(count(core), cat).toBeLessThan(count(full));
     }
     expect(roles(of(ed.model, draw(ed.model, plan), 'wall'))).toContain('hranice vrstvy');
+  });
+
+  it(`${N}: vrstva, kterou řez nekreslí, nejde vybrat, nepřichytí se a není v obsahu řezu`, () => {
+    const { ed, full, core } = setup();
+    const layers = (id: string) => {
+      const s = ed.model.sections[id]!;
+      const materials = new Set(
+        sectionSnapEdges(ed.model, s).flatMap((e) => (e.label.startsWith('Omítka') ? [e.label] : [])),
+      );
+      const shapes = sectionShapes(ed.model, s).filter((x) => x.depth === -1 && x.category !== 'beam');
+      const area = shapes.reduce((sum, x) => sum + polygonsArea(x.shapes), 0);
+      return {
+        plaster: materials.size,
+        area,
+        rows: sectionContent(ed.model, s).cut.flatMap((r) => r.pieces).length,
+      };
+    };
+    const [a, b] = [layers(full), layers(core)];
+    expect(a.plaster).toBeGreaterThan(0);
+    expect(b.plaster).toBe(0);
+    expect(b.area).toBeGreaterThan(0);
+    expect(b.area).toBeLessThan(a.area);
+    expect(b.rows).toBeLessThan(a.rows);
   });
 
   it(`${N}: rychlý přepínač = místní úprava pohledu, jde do Zpět, hodnota stylu se neukládá`, () => {

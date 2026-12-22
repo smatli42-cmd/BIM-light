@@ -113,7 +113,8 @@ export function StructureMenu({ s }: { s: Session }) {
     label,
     checked: v === cur,
     testid: `structure-${v}`,
-    onPick: () => setLocalItems(s, layerScopeItems(s.model.display, view, v)),
+    // Už platící hodnota nic nezapíše (jinak prázdný krok Zpět).
+    onPick: () => v !== cur && setLocalItems(s, layerScopeItems(s.model.display, view, v)),
   }));
   return (
     <BarMenu

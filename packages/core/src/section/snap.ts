@@ -5,8 +5,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { beamCut, beamProjection } from '../beam/section.ts';
-import { roofCut } from '../roof/section.ts';
-import { slabCut, wallCut } from './cut.ts';
+import { shownRoofCut, shownSlabCut, shownWallCut } from './shown-cut.ts';
 import { beamAxis } from '../beam/geometry.ts';
 import { effectiveFrame, toFrame } from './frame.ts';
 import type { Section } from './types.ts';
@@ -84,9 +83,9 @@ export function sectionSnapEdges(model: Model, s: Section): SectionSnapEdge[] {
   const m = els.model;
   const mat = (id: string) => model.materials[id]?.name ?? '';
   const pieces = [
-    ...els.walls.flatMap(({ wall }) => wallCut(m, wall, f, s.range)),
-    ...els.slabs.flatMap(({ slab }) => slabCut(m, slab, f, s.range)),
-    ...els.roofs.flatMap(({ roof }) => roofCut(m, roof, f, s.range)),
+    ...els.walls.flatMap((x) => shownWallCut(m, x, f, s.range)),
+    ...els.slabs.flatMap((x) => shownSlabCut(m, x, f, s.range)),
+    ...els.roofs.flatMap((x) => shownRoofCut(m, x, f, s.range)),
     ...els.beams.flatMap(({ beam }) => beamCut(m, beam, f, s.range)),
   ];
   const cut = pieces.flatMap((p) =>

@@ -4,21 +4,19 @@ import { beamCut, beamProjection } from '../beam/section.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 import type { Id } from '../ids/index.ts';
 import { beamLook, layeredLook, type CutLook } from '../layered/look.ts';
-import { keptLayers, scopeOf } from '../layered/scope.ts';
+import type { LayeredKind } from '../layered/scope.ts';
 import type { Element, Model } from '../model/types.ts';
-import { roofLayers } from '../roof/queries.ts';
-import { slabLayers } from '../slab-roof/layers.ts';
-import { roofCut, roofProjection } from '../roof/section.ts';
+import { roofProjection } from '../roof/section.ts';
 import { elementFacts } from '../style/conditions.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import type { ResolvedEffect } from '../style/types.ts';
-import type { WallLayer } from '../wall-type/types.ts';
-import { slabCut, wallCut, type CutPiece } from './cut.ts';
+import type { CutPiece } from './cut.ts';
 import { fillItems, type ProjItem } from './draw-fills.ts';
 import { fillCutItems, fillFarItems, type FillCutItem } from './fill-cut.ts';
 import type { SectionFrame } from './frame.ts';
 import { slabProjection, wallProjection } from './projection.ts';
 import { sectionRoofWindows } from './roof-windows.ts';
+import { shownRoofCut, shownSlabCut, shownWallCut } from './shown-cut.ts';
 import { sectionStairs } from './stairs.ts';
 import { sectionLimits, type Section } from './types.ts';
 import type { SectionElements } from './visible.ts';
@@ -49,20 +47,13 @@ function farGraphics(model: Model, s: Section) {
   };
 }
 
-/** Řezaná deska nebo střecha: vrstvy podle rozsahu skladby (celé skladby, ne jen proříznutých vrstev). */
-function layeredItem(
-  kind: 'slab' | 'roof',
+/** Řezaná vrstvená konstrukce: čáry z položek kresby, kusy podle rozsahu skladby (shown-cut.ts). */
+const layeredItem = (
+  kind: LayeredKind,
   elementId: Id,
   g: ElementGraphics,
-  layers: readonly WallLayer[],
-  cut: () => readonly CutPiece[],
-): CutItem[] {
-  const scope = scopeOf(g, kind);
-  if (!scope) return [];
-  const fns = layers.map((l) => l.function);
-  const pieces = keptLayers(cut(), (p) => p.fn ?? 'finish', scope, fns);
-  return [{ elementId, g: g.effect, look: layeredLook(kind, g), pieces }];
-}
+  pieces: readonly CutPiece[],
+): CutItem[] => [{ elementId, g: g.effect, look: layeredLook(kind, g), pieces }];
 
 /** Konstrukce proříznuté rovinou řezu. */
 function cutItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame, log: SkipLog): CutItem[] {
@@ -71,12 +62,7 @@ function cutItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame,
       each(
         log,
         'wall',
-        ({ wall, g }): CutItem[] => {
-          const scope = scopeOf(g, 'wall');
-          if (!scope) return [];
-          const pieces = wallCut(m, wall, f, s.range, scope);
-          return [{ elementId: wall.id, g: g.effect, look: layeredLook('wall', g), pieces }];
-        },
+        (x) => layeredItem('wall', x.wall.id, x.g, shownWallCut(m, x, f, s.range)),
         (x) => x.wall.id,
       ),
     ),
@@ -84,8 +70,7 @@ function cutItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame,
       each(
         log,
         'slab',
-        ({ slab, g }) =>
-          layeredItem('slab', slab.id, g, slabLayers(m, slab), () => slabCut(m, slab, f, s.range)),
+        (x) => layeredItem('slab', x.slab.id, x.g, shownSlabCut(m, x, f, s.range)),
         (x) => x.slab.id,
       ),
     ),
@@ -93,8 +78,7 @@ function cutItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame,
       each(
         log,
         'roof',
-        ({ roof, g }) =>
-          layeredItem('roof', roof.id, g, roofLayers(m, roof), () => roofCut(m, roof, f, s.range)),
+        (x) => layeredItem('roof', x.roof.id, x.g, shownRoofCut(m, x, f, s.range)),
         (x) => x.roof.id,
       ),
     ),

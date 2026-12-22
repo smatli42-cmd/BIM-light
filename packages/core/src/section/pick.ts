@@ -9,7 +9,7 @@ import { openingCutters } from '../opening/cutters.ts';
 import { openingFootprint } from '../opening/footprint.ts';
 import { openingLevels, openingsOf } from '../opening/geometry.ts';
 import { pointInPolygon } from '../selection/pick.ts';
-import { slabCut, wallCut } from './cut.ts';
+import { shownRoofCut, shownSlabCut, shownWallCut } from './shown-cut.ts';
 import { effectiveFrame, lineIntervals, type SectionFrame } from './frame.ts';
 import { extentInZone, slabProjection, wallProjection } from './projection.ts';
 import { planePolygon } from '../covering/polygon.ts';
@@ -18,7 +18,7 @@ import type { Section } from './types.ts';
 import { sectionElements } from './visible.ts';
 import type { Wall } from '../wall/types.ts';
 import { beamCut, beamProjection } from '../beam/section.ts';
-import { roofCut, roofProjection } from '../roof/section.ts';
+import { roofProjection } from '../roof/section.ts';
 
 /** Plochy prvku na výkrese řezu a jeho hloubka (řezaný = −1, otvor o kousek před svou stěnou). */
 export interface SectionShape {
@@ -59,25 +59,31 @@ function openingShapes(m: Model, wall: Wall, f: SectionFrame): SectionShape[] {
 
 const cache = new WeakMap<Model, Map<Id, SectionShape[]>>();
 
-/** Plochy všech viditelných prvků řezu (výběr, rámeček). */
+/** Plochy všech viditelných prvků řezu (výběr, rámeček); mezipaměť podle modelu a řezu. */
 export function sectionShapes(model: Model, s: Section): SectionShape[] {
   const byId = cache.get(model) ?? new Map<Id, SectionShape[]>();
   cache.set(model, byId);
-  const hit = byId.get(s.id);
-  if (hit) return hit;
+  const out = byId.get(s.id) ?? shapesOf(model, s);
+  byId.set(s.id, out);
+  return out;
+}
+
+function shapesOf(model: Model, s: Section): SectionShape[] {
   const f = effectiveFrame(model.sectionPresets, s);
   const els = sectionElements(model, s);
   const m = els.model;
   const out: SectionShape[] = [];
-  for (const { wall } of els.walls) {
-    const cut = s.kind === 'section' ? wallCut(m, wall, f, s.range).flatMap((p) => p.shapes) : [];
+  for (const x of els.walls) {
+    const { wall } = x;
+    const cut = s.kind === 'section' ? shownWallCut(m, x, f, s.range).flatMap((p) => p.shapes) : [];
     const proj = wallProjection(m, wall, f, s.range);
     if (cut.length) out.push({ id: wall.id, category: 'wall', depth: -1, shapes: cut });
     if (proj) out.push({ id: wall.id, category: 'wall', depth: proj.depth, shapes: proj.shapes });
     if (cut.length || proj) out.push(...openingShapes(m, wall, f));
   }
-  for (const { slab } of els.slabs) {
-    const cut = s.kind === 'section' ? slabCut(m, slab, f, s.range).flatMap((p) => p.shapes) : [];
+  for (const x of els.slabs) {
+    const slab = x.slab;
+    const cut = s.kind === 'section' ? shownSlabCut(m, x, f, s.range).flatMap((p) => p.shapes) : [];
     const proj = slabProjection(m, slab, f, s.range);
     if (cut.length) out.push({ id: slab.id, category: 'slab', depth: -1, shapes: cut });
     if (proj) out.push({ id: slab.id, category: 'slab', depth: proj.depth, shapes: proj.shapes });
@@ -90,8 +96,9 @@ export function sectionShapes(model: Model, s: Section): SectionShape[] {
   }
   // Střecha (hlášení uživatele 2026-11-28): řezaná rovina jako deska (−1, trám v rovině řezu −2 má přednost),
   // pohledová plocha za rovinou ve své hloubce.
-  for (const { roof } of els.roofs) {
-    const cut = s.kind === 'section' ? roofCut(m, roof, f, s.range).flatMap((p) => p.shapes) : [];
+  for (const x of els.roofs) {
+    const { roof } = x;
+    const cut = s.kind === 'section' ? shownRoofCut(m, x, f, s.range).flatMap((p) => p.shapes) : [];
     if (cut.length) out.push({ id: roof.id, category: 'roof', depth: -1, shapes: cut });
     for (const pr of roofProjection(m, roof, f, s.range))
       out.push({ id: roof.id, category: 'roof', depth: pr.depth, shapes: pr.shapes });
@@ -108,7 +115,6 @@ export function sectionShapes(model: Model, s: Section): SectionShape[] {
     });
   for (const pr of st.proj)
     out.push({ id: pr.elementId, category: cat(pr.elementId), depth: pr.depth, shapes: pr.shapes });
-  byId.set(s.id, out);
   return out;
 }
 

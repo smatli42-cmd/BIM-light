@@ -3,7 +3,8 @@
 // kresba (cut.ts, projection.ts) – AI vidí totéž co výkres.
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { slabCut, wallCut, type CutPiece } from './cut.ts';
+import type { CutPiece } from './cut.ts';
+import { shownRoofCut, shownSlabCut, shownWallCut } from './shown-cut.ts';
 import { effectiveFrame, type SectionFrame } from './frame.ts';
 import { fillSectionCut } from '../window/section-cut.ts';
 import { each, SkipLog } from '../draw-guard/skip-log.ts';
@@ -12,7 +13,7 @@ import { slabProjection, wallProjection, type Projected } from './projection.ts'
 import type { Section } from './types.ts';
 import { sectionElements } from './visible.ts';
 import { joinSectionCuts } from './joins.ts';
-import { roofCut, roofProjection } from '../roof/section.ts';
+import { roofProjection } from '../roof/section.ts';
 import { beamCut, beamProjection } from '../beam/section.ts';
 import { cabinetSectionCut, cabinetSectionProjection, sectionCabinets } from '../cabinet/section.ts';
 import { sectionWorktops, worktopSectionCut, worktopSectionProjection } from '../worktop/section.ts';
@@ -164,20 +165,20 @@ export function sectionContent(
   const cut =
     s.kind === 'section'
       ? joinSectionCuts(m, [
-          ...els.walls.map(({ wall }) => ({
-            elementId: wall.id,
+          ...els.walls.map((x) => ({
+            elementId: x.wall.id,
             cat: 'wall',
-            pieces: wallCut(m, wall, f, s.range),
+            pieces: shownWallCut(m, x, f, s.range),
           })),
-          ...els.slabs.map(({ slab }) => ({
-            elementId: slab.id,
+          ...els.slabs.map((x) => ({
+            elementId: x.slab.id,
             cat: 'slab',
-            pieces: slabCut(m, slab, f, s.range),
+            pieces: shownSlabCut(m, x, f, s.range),
           })),
-          ...els.roofs.map(({ roof }) => ({
-            elementId: roof.id,
+          ...els.roofs.map((x) => ({
+            elementId: x.roof.id,
             cat: 'roof',
-            pieces: roofCut(m, roof, f, s.range),
+            pieces: shownRoofCut(m, x, f, s.range),
           })),
           ...els.beams.map(({ beam }) => ({
             elementId: beam.id,

@@ -396,9 +396,11 @@ Etapa SP3 (šablony; body 9–12, 17 návrhu platí):
 74. **NZ4: položky zvlášť pro stěny, desky a střechy**; rychlé přepínače v Zobrazení ⋯ nastaví všechny tři
     najednou. Hodnota shodná se stylem se neukládá – pohled dál sleduje styl. Různé hodnoty = „Různé“.
 75. **Konstrukční zobrazení a průchozí materiál patří pohledu** (Archicad Model View Options), ne obrazovce: uloží
-    se s projektem, jdou do Zpět, platí pro aktivní okno a u pohledu „přesně podle stylu“ jsou zamčené.
+    se s projektem, jdou do Zpět, platí pro aktivní okno (ve 3D pro podkladový půdorys jako celé Nastavení
+    zobrazení) a u pohledu „přesně podle stylu“ jsou zamčené.
 76. **Rozsah skladby platí pro řezané plochy**, hrany za rovinou řezu zůstanou celé (vypíná je *Hrany v pohledu*).
-    Skladba bez jádra se kreslí celá; oplechování, podbití a žlab se berou jako povrch; trámy zůstávají.
+    V řezu
+    nejde skrytou vrstvu ani vybrat a nepřichytí se na ni. Skladba bez jádra se kreslí celá; oplechování, podbití a žlab se berou jako povrch; trámy zůstávají.
 77. **Jen jádro nosných** vynechá nenosné stěny s otvory a v řezu nenosné desky; půdorys desek beze změny.
 78. **Skrytá „Skladba v řezu“** = řezaná plocha se nekreslí (jako bod 72); skrytá šrafa nechá výplň stylu.
 79. **Zapnutá šrafa přebije „bez šrafy“** stejného nebo nižšího patra (Studie ji má v grafice stěn); pravidlo
