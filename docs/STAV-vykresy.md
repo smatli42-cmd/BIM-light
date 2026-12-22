@@ -241,3 +241,10 @@ Rozhodl Code (k potvrzení):
 6. Uložení kamery zařadí pohled do sloupce *Pohledy* v Organizátoru.
 7. Na místě zůstává cíl kamery. Změna projekce zruší ořez kresby, změna šířky perspektivy ho přepočítá.
 8. Kresba se počítá ve vedlejším vlákně; do té doby je na výkrese poslední hotová se štítkem *počítá se*.
+9. „+ Nový pohled z okna“ ve 3D okně = *Uložit jako nový pohled* (jeden příkaz `view3d.create`); původní pohled se
+   nezmění.
+10. Každá čára i plocha nese prvek a roli (`obrys`, `hrana`, `obrys řezu`, `vrstva`, `výplň řezu`, `pohledová plocha`,
+    `povrch`) pro pozdější vrstvy v PDF. Hranu, kterou mají dva prvky, dostane ten, jehož plocha je vedle ní blíž
+    kameře; při shodě (izometrie) ten, který je blíž jako celek. Hranu jen jednoho prvku (skříň na podlaze) drží on.
+    Co je vidět přes sklo, má v ploše barvu okna, čáry za ním patří svým prvkům. Barva stěny v místnosti (`povrch`)
+    nese místnost, ne stěnu.

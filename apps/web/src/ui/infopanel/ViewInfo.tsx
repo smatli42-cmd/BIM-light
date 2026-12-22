@@ -144,7 +144,7 @@ function ViewGroup({ s, kind }: { s: Session; kind: Kind }) {
   const set = s.model.display.styles[setOf(s, kind).id]?.name ?? '';
   const sec = kind === 'section' ? windowSection(s, s.active) : null;
   const scale = kind === '3d' ? '' : `, 1:${sec ? sec.scale : s.view.scale}`;
-  const canSave = kind === 'section' || (kind === 'plan' && !s.view.saved);
+  const canSave = kind === 'section' || kind === '3d' || (kind === 'plan' && !s.view.saved);
   return (
     <Group s={s} k="pohled" icon="eye" title="Pohled" sum={`${set}${scale}`}>
       <SetRow s={s} kind={kind} />

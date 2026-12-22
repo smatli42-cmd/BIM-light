@@ -193,9 +193,8 @@ export function TabStrip({ s }: { s: Session }) {
       <IconButton
         icon="view-new"
         label="Nový pohled z okna"
-        description="Uloží, co okno ukazuje, jako nový pohled (podlaží, styl, měřítko, úpravy) a hned ho otevře."
+        description="Uloží, co okno ukazuje, jako nový pohled (podlaží, styl, měřítko, úpravy; ze 3D okna i kameru) a hned ho otevře."
         testid="new-view-open"
-        disabled={focused?.key === '3d'}
         onClick={() => newViewFromWindow(s)}
       />
       <WindowScale s={s} g={focused} />

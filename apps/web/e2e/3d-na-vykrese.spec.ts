@@ -15,6 +15,7 @@ interface Drawing {
   readonly at: { x: number; y: number };
 }
 interface Model {
+  views: Record<string, unknown>;
   sheets: Record<string, { name: string; drawings: Drawing[] }>;
   views3d: Record<string, { id: string; name: string; projection: string; camera?: Camera; scale?: number }>;
 }
@@ -99,6 +100,31 @@ test(`${T} 1: kamera uložená během procházky se dívá, kam se díval uživa
   const { position, target } = (await view(page, '3D')).camera!;
   expect(target.z).toBeCloseTo(position.z, 0);
   expect(Math.hypot(target.x - position.x, target.y - position.y)).toBeCloseTo(5000, 0);
+});
+
+test(`připomínka uživatele 2026-12-13: + Nový pohled z okna ze 3D okna je 3D pohled s kamerou a jde na výkres`, async ({
+  page,
+}) => {
+  await start(page, '?ukazka=vykresy');
+  await open3d(page, '3D');
+  const before = await model(page);
+  await orbit(page);
+  const from = await eye(page);
+  await page.getByTestId('ct-views').click();
+  await page.getByTestId('view-new-from-window').click();
+  await expect.poll(async () => Object.keys((await model(page)).views3d).length).toBe(2);
+  const after = await model(page);
+  const made = Object.values(after.views3d).find((v) => !before.views3d[v.id])!;
+  expect(made.camera!.position.x).toBeCloseTo(from.x, 0);
+  expect(Object.keys(after.views)).toEqual(Object.keys(before.views));
+  await expect(page.locator(`[data-testid="view-source"][data-name="${made.name}"]`)).toBeVisible();
+
+  await page.getByTestId('ct-sheets').click();
+  await page.getByTestId('open-organizer').click();
+  const org = page.getByTestId('organizer');
+  await org.getByTestId(`org-view-${made.name}`).dragTo(org.getByTestId('sheet-row-D.1.1.01'));
+  const placed = async () => Object.values((await model(page)).sheets).flatMap((x) => x.drawings);
+  await expect.poll(async () => (await placed()).some((d) => d.source.id === made.id)).toBe(true);
 });
 
 test(`${T} 2, 3, 10: výkres z ukázky – axonometrie má měřítko, perspektiva šířku, kresby se dopočítají`, async ({

@@ -52,7 +52,7 @@ function NewButtons({ s }: { s: Session }) {
     <div class="view-new">
       <button
         data-testid="view-new-from-window"
-        title="Nový uložený pohled jako kopie toho, co ukazuje okno (podlaží, styl, měřítko, úpravy); hned se otevře"
+        title="Nový uložený pohled jako kopie toho, co ukazuje okno (podlaží, styl, měřítko, úpravy; ze 3D okna i kameru); hned se otevře"
         onClick={() => newViewFromWindow(s)}
       >
         + Nový pohled z okna

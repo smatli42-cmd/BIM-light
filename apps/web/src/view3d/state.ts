@@ -3,7 +3,7 @@
 // i Undo). Volba obrazovky (jako rozvržení oken) je jen: otevřené / zavřené a který 3D pohled. „Jen výběr“
 // (F4) je dočasná izolace 3D pohledu (view.isolateTemporary, jako Revit HI). Drží se vedle Session.
 import { isStoredSafeMode } from '../platform/stored.ts';
-import type { Id, Projection3d, View3d } from '@bim-light/core';
+import type { Camera3d, Id, Projection3d, View3d } from '@bim-light/core';
 import type { Box3D } from '@bim-light/core/solids-3d';
 import type { Session } from '../session/session.ts';
 import { tabExists, windowTabs, withTab, type ViewTab } from '../session/tabs.ts';
@@ -30,6 +30,8 @@ export interface View3DState {
   openCabinets: boolean;
   /** Projekce okna, dokud se kamera neuloží (hotový směr z rohu); null = projekce pohledu. */
   projection: Projection3d | null;
+  /** Kamera otevřeného okna jako parametry příkazu view3d.setCamera; null = okno nekreslí. */
+  camera: (() => Camera3d & { projection: Projection3d }) | null;
 }
 
 const states = new WeakMap<Session, View3DState>();
@@ -53,6 +55,7 @@ export function view3d(s: Session): View3DState {
       reveal: false,
       openCabinets: false,
       projection: null,
+      camera: null,
     };
     states.set(s, st);
   }
@@ -156,6 +159,21 @@ export function pick3d(s: Session, viewId: Id) {
   view3d(s).projection = null;
   view3d(s).fit++;
   s.changed();
+}
+
+/**
+ * Nový 3D pohled z okna („+ Nový pohled z okna“ i Uložit jako nový pohled): kopie pohledu (vrstvy, řez, dočasný
+ * výběr…) s kamerou, jak je v okně, zařazená mezi Pohledy; okno na ni přejde.
+ */
+export function newView3dFromWindow(s: Session): Id | null {
+  const camera = view3d(s).camera?.();
+  if (!camera) return null;
+  const r = s.run('view3d.create', { fromViewId: active3d(s).id, camera });
+  const id = r.ok ? r.created[0] : undefined;
+  if (!id) return null;
+  pick3d(s, id);
+  s.toast(`Nový 3D pohled „${active3d(s).name}“ – najdeš ho v Obsahu a v Organizátoru.`);
+  return id;
 }
 
 /** Rozsah podlaží 3D pohledu (příkaz view3d.setStoreys); null nebo všechna = vše. */
