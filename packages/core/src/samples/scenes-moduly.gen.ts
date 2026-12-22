@@ -40,6 +40,7 @@ export * as scenes_koty_oken from './scenes-koty-oken.ts';
 export * as scenes_koty from './scenes-koty.ts';
 export * as scenes_koupelna from './scenes-koupelna.ts';
 export * as scenes_kresba_2d from './scenes-kresba-2d.ts';
+export * as scenes_kreslo_usak from './scenes-kreslo-usak.ts';
 export * as scenes_krov_gen from './scenes-krov-gen.ts';
 export * as scenes_krov_k3 from './scenes-krov-k3.ts';
 export * as scenes_krov_kusovnik from './scenes-krov-kusovnik.ts';
