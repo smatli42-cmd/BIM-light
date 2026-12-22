@@ -90,7 +90,8 @@
   align-items: center;
   gap: 0.4rem;
 }
-.panel .layer-item button {
+/* Jen oko, zámek a rozbalení; řádky nabídky oka mají vzhled z kit.css. */
+.panel .layer-item button:where(:not(.menu-item)) {
   width: 2.6rem;
   justify-content: center;
 }
@@ -179,6 +180,7 @@
 .layer-item .layer-name {
   flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 .layer-empty .layer-name,
 .layer-empty .layer-count {
@@ -252,12 +254,13 @@
   border-radius: 50%;
   background: var(--ink);
 }
-/* Vzhled nabídky oka je .menu z kit.css (revize rozhraní R1); tady jen umístění pod okem. */
-.layer-mode-menu {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  z-index: 20;
+/* Vzhled nabídky oka je .menu z kit.css (revize rozhraní R1); tady jen okno: nabídka je v horní vrstvě
+   (popover), ať ji posuvný seznam neuřízne. Místo pod okem počítá LayerModeMenu.tsx. */
+.layer-mode-menu[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  overflow: visible;
   min-width: 14rem;
 }
 .layer-ic {
@@ -270,7 +273,7 @@
    ploché textové volby bez rámečků, jedno písmo a odsazení s řádky stromu. */
 .layer-scroll {
   max-height: 50vh;
-  overflow-y: auto;
+  overflow: hidden auto;
   scrollbar-width: thin;
   border-bottom: 1px solid var(--line);
 }

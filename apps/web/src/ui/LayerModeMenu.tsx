@@ -2,8 +2,11 @@
 // malou nabídku tří stavů, druhý klik stav vybere; Esc nebo klik mimo ji zavře. Pravý klik je jen zkratka
 // navíc (skrýt / zobrazit). Tečka u oka = podkategorie mají jiný stav (Normální v nabídce je sjednotí).
 import { modeOf, type Id, type Layer, type LayerMode, type LayerState } from '@bim-light/core';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { MenuItem } from './kit/Menu.tsx';
+
+/** Odstup nabídky od okraje okna. */
+const GAP = 4;
 
 const EYE = 'M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z';
 
@@ -73,11 +76,47 @@ function useDismiss(open: boolean, box: { current: HTMLElement | null }, close: 
   }, [open]);
 }
 
-/** Nabídka tří stavů pod okem. */
-function ModeMenu(p: { cur: LayerMode; mixed: boolean; pick: (m: LayerMode) => void }) {
+/**
+ * Ukáže nabídku v horní vrstvě okna pod okem (`box`), dole v okně nad ním; celá zůstane v okně.
+ * Po posunu seznamu nebo změně okna jde za okem.
+ */
+function usePlace(box: { current: HTMLElement | null }) {
+  const menu = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const [a, el] = [box.current, menu.current];
+    if (!a || !el) return;
+    el.showPopover();
+    const place = () => {
+      const r = a.getBoundingClientRect();
+      const [w, h] = [el.offsetWidth, el.offsetHeight];
+      const above = r.bottom + h > innerHeight - GAP && r.top - h > GAP;
+      el.style.left = `${Math.max(GAP, Math.min(r.left, innerWidth - w - GAP))}px`;
+      el.style.top = `${Math.max(GAP, above ? r.top - h : Math.min(r.bottom, innerHeight - h - GAP))}px`;
+    };
+    place();
+    window.addEventListener('scroll', place, true);
+    window.addEventListener('resize', place);
+    return () => {
+      window.removeEventListener('scroll', place, true);
+      window.removeEventListener('resize', place);
+    };
+  }, []);
+  return menu;
+}
+
+interface ModeMenuProps {
+  box: { current: HTMLElement | null };
+  cur: LayerMode;
+  mixed: boolean;
+  pick: (m: LayerMode) => void;
+}
+
+/** Nabídka tří stavů u oka. */
+function ModeMenu(p: ModeMenuProps) {
   const { cur, mixed, pick } = p;
+  const menu = usePlace(p.box);
   return (
-    <div class="layer-mode-menu menu" role="menu" data-testid="layer-mode-menu">
+    <div ref={menu} popover="manual" class="layer-mode-menu menu" role="menu" data-testid="layer-mode-menu">
       {ITEMS.map((i) => (
         <MenuItem
           key={i.mode}
@@ -127,7 +166,7 @@ export function ModeEye(p: ModeEyeProps) {
         <ModeIcon mode={cur} />
         {mixed && <span class="layer-mixed" data-testid="layer-mixed" />}
       </button>
-      {open && <ModeMenu cur={cur} mixed={mixed} pick={pick} />}
+      {open && <ModeMenu box={box} cur={cur} mixed={mixed} pick={pick} />}
     </span>
   );
 }
