@@ -4,8 +4,9 @@
 // vlevo, a spojí do smyček. Smyčka proti směru hodin = obrys místnosti, po směru = ostrov (sloup, komín)
 // nebo vnější obrys budovy. Jen výpočet, nic se neukládá (základ 4).
 import { cross, dist, leftNormal, mul, norm, sub, add, type Vec2 } from '../geometry/index.ts';
-import { pointInPolygon } from '../selection/pick.ts';
+import { countWork } from '../memo/work-counts.ts';
 import { signedArea } from '../slab/geometry.ts';
+import { boxed, insideAny } from './boxed.ts';
 import { VertexPool } from './vertex-pool.ts';
 
 type Seg = readonly [Vec2, Vec2];
@@ -39,23 +40,56 @@ function splitParams(s: Seg, o: Seg): number[] {
   return u >= -eu && u <= 1 + eu ? [t] : [];
 }
 
+type Box = readonly [number, number, number, number];
+/** Šířka svislého pásu, do kterých se hrany rozdělí (mm). */
+const STRIP = 1000;
+
+/**
+ * Pro každou hranu hrany, jejichž obálky se s její potkají (do 1 mm). Hrany jsou rozdělené do svislých pásů,
+ * takže se zkouší jen sousedé, ne každá s každou (fronta 26-1).
+ */
+function neighboursOf(box: readonly Box[]): (i: number) => number[] {
+  const strips = new Map<number, number[]>();
+  const range = (b: Box) => [Math.floor((b[0] - 1) / STRIP), Math.floor((b[2] + 1) / STRIP)] as const;
+  box.forEach((b, i) => {
+    const [from, to] = range(b);
+    for (let k = from; k <= to; k++) {
+      const list = strips.get(k);
+      if (list) list.push(i);
+      else strips.set(k, [i]);
+    }
+  });
+  const seen = new Int32Array(box.length).fill(-1);
+  return (i) => {
+    const bi = box[i] as Box;
+    const [from, to] = range(bi);
+    const out: number[] = [];
+    for (let k = from; k <= to; k++)
+      for (const j of strips.get(k) ?? []) {
+        if (j === i || seen[j] === i) continue;
+        seen[j] = i;
+        countWork('roomEdgePair');
+        const bj = box[j] as Box;
+        if (bj[0] > bi[2] + 1 || bj[2] < bi[0] - 1 || bj[1] > bi[3] + 1 || bj[3] < bi[1] - 1) continue;
+        out.push(j);
+      }
+    return out;
+  };
+}
+
 function splitAll(segs: readonly Seg[]): Seg[] {
   const out: Seg[] = [];
-  type Box = readonly [number, number, number, number];
   const box: Box[] = segs.map(([a, b]) => [
     Math.min(a.x, b.x),
     Math.min(a.y, b.y),
     Math.max(a.x, b.x),
     Math.max(a.y, b.y),
   ]);
+  const near = neighboursOf(box);
   segs.forEach((s, i) => {
     const ts = [0, 1];
-    const bi = box[i] as Box;
-    segs.forEach((o, j) => {
-      const bj = box[j] as Box;
-      if (i === j || bj[0] > bi[2] + 1 || bj[2] < bi[0] - 1 || bj[1] > bi[3] + 1 || bj[3] < bi[1] - 1) return;
-      for (const t of splitParams(s, o)) if (t > 1e-9 && t < 1 - 1e-9) ts.push(t);
-    });
+    for (const j of near(i))
+      for (const t of splitParams(s, segs[j] as Seg)) if (t > 1e-9 && t < 1 - 1e-9) ts.push(t);
     ts.sort((a, b) => a - b);
     const d = sub(s[1], s[0]);
     for (let k = 1; k < ts.length; k++) {
@@ -71,8 +105,9 @@ function boundaryEdges(
   voids: readonly Poly[],
   pool: VertexPool,
 ): [number, number][] {
-  const inside = (p: Vec2) =>
-    solids.some((s) => pointInPolygon(p, s)) && !voids.some((v) => pointInPolygon(p, v));
+  const full = solids.map(boxed);
+  const empty = voids.map(boxed);
+  const inside = (p: Vec2) => insideAny(p, full) && !insideAny(p, empty);
   const seen = new Set<string>();
   const out: [number, number][] = [];
   for (const [a, b] of splitAll(edgesOf([...solids, ...voids]))) {

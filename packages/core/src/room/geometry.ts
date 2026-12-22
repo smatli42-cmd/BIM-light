@@ -10,6 +10,7 @@ import { pointInPolygon } from '../selection/pick.ts';
 import { polygonPerimeter, signedArea } from '../slab/geometry.ts';
 import { atticArea, atticLimit } from './attic.ts';
 import { freeSpaceLoops } from './arrangement.ts';
+import { boxed, insideAny, insideBoxed, type Boxed } from './boxed.ts';
 import { boundingShapes, boundingWalls } from './bounding.ts';
 import type { Room, RoomState } from './types.ts';
 
@@ -48,9 +49,15 @@ export interface RoomAttic {
   readonly limitLines: readonly (readonly [Vec2, Vec2])[];
 }
 
+/** Smyčka hranice s plochou a obálkou (spočítá se jednou pro všechny místnosti prostoru). */
+interface Loop extends Boxed {
+  readonly points: Vec2[];
+  readonly area: number;
+}
+
 interface Spaces {
-  readonly loops: readonly Vec2[][];
-  readonly solids: readonly (readonly Vec2[])[];
+  readonly loops: readonly Loop[];
+  readonly solids: readonly Boxed[];
   readonly voids: readonly (readonly Vec2[])[];
   readonly niches: readonly Id[];
 }
@@ -64,16 +71,23 @@ function spaces(model: Model, r: Room): Spaces {
   const hit = m.get(key);
   if (hit) return hit;
   const shapes = boundingShapes(model, boundingWalls(model, r.storeyId, r.status, r.variant));
-  const s = { ...shapes, loops: freeSpaceLoops(shapes.solids, shapes.voids) };
+  const s = {
+    voids: shapes.voids,
+    niches: shapes.niches,
+    solids: shapes.solids.map(boxed),
+    loops: freeSpaceLoops(shapes.solids, shapes.voids).map((points): Loop => ({
+      ...boxed(points),
+      points,
+      area: signedArea(points),
+    })),
+  };
   m.set(key, s);
   return s;
 }
 
 /** Nejmenší obrys místnosti (smyčka proti směru hodin), který obsahuje bod. */
-function enclosing(loops: readonly Vec2[][], p: Vec2): Vec2[] | undefined {
-  return loops
-    .filter((l) => signedArea(l) > 0 && pointInPolygon(p, l))
-    .sort((a, b) => signedArea(a) - signedArea(b))[0];
+function enclosing(loops: readonly Loop[], p: Vec2): Vec2[] | undefined {
+  return loops.filter((l) => l.area > 0 && insideBoxed(p, l)).sort((a, b) => a.area - b.area)[0]?.points;
 }
 
 /** Bod těsně vedle první hrany ostrova (uvnitř ostrova by ležel v konstrukci). */
@@ -87,12 +101,13 @@ function probe(hole: readonly Vec2[]): Vec2 {
 function shape(model: Model, r: Room): Pick<RoomGeometry, 'state' | 'outline' | 'holes' | 'niches'> {
   if (r.manualOutline) return { state: 'ok', outline: r.manualOutline, holes: [], niches: [] };
   const s = spaces(model, r);
-  const inSolid =
-    s.solids.some((p) => pointInPolygon(r.seed, p)) && !s.voids.some((v) => pointInPolygon(r.seed, v));
+  const inSolid = insideAny(r.seed, s.solids) && !s.voids.some((v) => pointInPolygon(r.seed, v));
   if (inSolid) return { state: 'in-wall', outline: [], holes: [], niches: [] };
   const outline = enclosing(s.loops, r.seed);
   if (!outline) return { state: 'not-enclosed', outline: [], holes: [], niches: [] };
-  const holes = s.loops.filter((l) => signedArea(l) < 0 && enclosing(s.loops, probe(l)) === outline);
+  const holes = s.loops
+    .filter((l) => l.area < 0 && enclosing(s.loops, probe(l.points)) === outline)
+    .map((l) => l.points);
   const niches = s.niches.filter((_, i) =>
     (s.voids[i] ?? []).some((p) => pointInPolygon(p, outline) || onLoop(p, outline)),
   );

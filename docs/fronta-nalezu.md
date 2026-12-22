@@ -199,7 +199,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| 26-1 | střední | C | Obrysy místností se hledají porovnáním každé hrany každé stěny s každou (`room/arrangement.ts`). |
 | 26-2 | střední | C | `roomInfo` pro jednu místnost počítá geometrii všech místností podlaží a volá se v cyklech (`room/queries.ts`). |
 | 26-3 | nízký | A | Kopie místnosti přebírá výjimky povrchů klíčované id stěn původní místnosti (`transform/movers-hosted.ts`). |
 | 26-4 | nízký | B | Odkazová čára popisky místnosti má typ čáry napevno `solid` (`room/draw-leader.ts`). |
