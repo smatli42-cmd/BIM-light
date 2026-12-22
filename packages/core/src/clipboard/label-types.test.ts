@@ -1,6 +1,8 @@
 // Typy popisek při vložení z jiného projektu (docs/navrh-editor-popisek.md, P4/4): prvek si vlastní typ vezme
 // s sebou, stejný se nezdvojí, jiný stejného názvu přibude jako „(2)“.
 import { describe, expect, it } from 'vitest';
+import { cabinetCustomParts } from '../cabinet/custom-parts.ts';
+import type { Cabinet } from '../cabinet/types.ts';
 import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { labelTypesOf } from '../label/registry.ts';
@@ -112,5 +114,36 @@ describe(`${P}: schránka mezi projekty`, () => {
     paste(t, pack(p, { ids: [w] }));
     expect(names(t, 'wall')).toEqual(['Značka typu', 'Značka typu (2)']);
     expect(labels(t, 'wall')[0]?.typeName).toBe('Značka typu (2)');
+  });
+});
+
+describe(`${P} + STAV-tvary-3d / D 7: vlastní díly i popiska najednou`, () => {
+  it(`${P}: skříň s konzolí a stůl s vlastní podnoží si s popiskou vezmou šablonu dílu i typ popisky`, () => {
+    const a = project(0);
+    const at = { storeyId: a.storeyId, point: vec(0, 0) };
+    const [shelf] = a.run('cabinet.create', { ...at, width: 900, height: 800, depth: 300 }) as [Id];
+    a.run('cabinet.setSpace', { cabinetId: shelf, path: [], front: 'none', shelves: 1 });
+    const host = (a.model.cabinets[shelf] as Cabinet).boards.find((x) => x.role.startsWith('shelf'))?.id;
+    const part = { template: 'bent-bracket' };
+    a.run('cabinet.addFitting', { cabinetId: shelf, kind: 'bracket', host, count: 2, part });
+    const [table] = a.run('cabinet.createTable', {
+      ...{ storeyId: a.storeyId, point: vec(3000, 0), width: 1800, depth: 800, height: 750 },
+      basePart: { template: 'x-frame' },
+    }) as [Id];
+    const marks = a.run('label.add', { elementIds: [shelf, table] });
+    const rows = ['{Název}'];
+    const [typeId] = a.run('labelType.create', { target: 'furniture', name: 'Atyp', rows }) as [Id];
+    a.run('label.setType', { elementIds: [shelf, table], typeId });
+    const b = project(1);
+    paste(b, pack(a, { ids: [shelf, table, ...marks] }));
+    const parts = Object.keys(b.model.cabinets).flatMap((id) =>
+      cabinetCustomParts(b.model, b.model.cabinets[id] as Cabinet).map((x) => x.type.name),
+    );
+    expect(parts.sort()).toEqual(['Ohýbaná konzole', 'Ohýbaná konzole', 'Rám X', 'Rám X']);
+    expect(labels(b, 'furniture').map((r) => [r.typeName, r.from])).toEqual([
+      ['Atyp', 'own'],
+      ['Atyp', 'own'],
+    ]);
+    expect(errors(b.model)).toEqual([]);
   });
 });
