@@ -27,6 +27,14 @@ export function lockViolations(model: Model): LockViolation[] {
   return out;
 }
 
+/** Zámky, které porušila až tato změna – dřív porušený zámek neblokuje ostatní příkazy (fronta 01-4). */
+export function newLockViolations(before: Model, after: Model): LockViolation[] {
+  const found = lockViolations(after);
+  if (!found.length) return found;
+  const old = new Set(lockViolations(before).map((v) => v.dimensionId));
+  return found.filter((v) => !old.has(v.dimensionId));
+}
+
 /** Vysvětlení pro uživatele. */
 export function describeViolation(v: LockViolation): string {
   const fmt = (n: number) => (Number.isFinite(n) ? String(Math.round(n * 10) / 10) : '—');

@@ -1,6 +1,6 @@
 // Editor: spouští příkazy, drží Undo / Redo a hlídá zámky (základ 6, katalog kreslení část 4).
 // Každý úspěšný příkaz = jeden krok zpět. Model je neměnný, snímek je předchozí model.
-import { describeViolation, lockViolations } from '../constraints/locks.ts';
+import { describeViolation, newLockViolations } from '../constraints/locks.ts';
 import type { IdGenerator } from '../ids/index.ts';
 import { describeOpeningViolation, openingViolations } from '../opening/validate.ts';
 import { wallShapeViolation } from '../wall/shape.ts';
@@ -106,7 +106,7 @@ export class Editor {
     }
     const notes: string[] = [...(result.notes ?? [])];
     const model = this.follow(result.model, notes);
-    const violations = lockViolations(model);
+    const violations = newLockViolations(this.current, model);
     const first = violations[0];
     if (first) {
       const dimensionIds = violations.map((v) => v.dimensionId);
@@ -143,7 +143,7 @@ export class Editor {
     try {
       const run = def.run(this.current, params, { newId: this.nextId, variant: this.variant }).model;
       const m = this.follow(run);
-      const bad = lockViolations(m).length || openingViolations(this.current, m).length;
+      const bad = newLockViolations(this.current, m).length || openingViolations(this.current, m).length;
       if (bad || wallShapeViolation(this.current, m)) return null;
       return nonFiniteChange(this.current, m) === null ? m : null;
     } catch (e) {

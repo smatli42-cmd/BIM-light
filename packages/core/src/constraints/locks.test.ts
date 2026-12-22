@@ -88,3 +88,35 @@ describe('katalog-kresleni / část 4 a pravidla-interakce / kóty 1: zámek kó
     ).toBe(false);
   });
 });
+
+describe('fronta 01-4: dřív porušená zamčená kóta neblokuje ostatní příkazy', () => {
+  // Zámek porušený už v načteném projektu: hodnota kóty nesedí s geometrií.
+  function broken() {
+    const s = setup();
+    lock(s.f, s.width);
+    const d = s.f.model.dimensions[s.width]!;
+    s.f.editor.load({
+      ...s.f.model,
+      dimensions: { ...s.f.model.dimensions, [s.width]: { ...d, value: 1234 } },
+    });
+    return s;
+  }
+
+  it('fronta 01-4: příkaz mimo porušenou kótu projde i v náhledu', () => {
+    const { f, top } = broken();
+    expect(f.editor.preview('wall.offset', { wallId: top, distance: 300 })).not.toBeNull();
+    expect(f.editor.execute('wall.offset', { wallId: top, distance: 300 }).ok).toBe(true);
+  });
+
+  it('fronta 01-4: nově porušený jiný zámek se dál odmítne a hlásí jen jeho', () => {
+    const { f, top, left } = broken();
+    const [len] = f.run('dimension.create', {
+      kind: 'length',
+      ref: { wallId: top, face: 'ref' },
+      viewId: f.viewId,
+    });
+    lock(f, len ?? '');
+    const r = f.editor.execute('wall.offset', { wallId: left, distance: 300 });
+    expect(!r.ok && r.error.dimensionIds).toEqual([len]);
+  });
+});
