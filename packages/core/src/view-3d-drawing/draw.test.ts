@@ -4,7 +4,9 @@ import { must, room, start } from '../ai/scenario-helpers.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import { workCounts } from '../memo/work-counts.ts';
 import { sourceDrawing } from '../sheet/source.ts';
+import { viewSolids } from './content.ts';
 import { drawnAsHiddenLines } from './paper.ts';
+import { slabMesh } from './slab-mesh.ts';
 
 type Of<K extends Primitive['kind']> = Extract<Primitive, { kind: K }>;
 
@@ -64,6 +66,24 @@ describe('3D pohled na výkrese 4–6: kresba podle pohledu', () => {
     expect(draw().ids.has(must(walls[3]))).toBe(false);
     c.ai.call('view3d.setStoreys', { viewId: id, storeyIds: [] });
     expect(draw().ids.size).toBe(0);
+  });
+});
+
+describe('3D pohled na výkrese 7: totéž, co ukazuje 3D okno', () => {
+  it('trám zalícovaný s lícem stěny je na ní vidět (krokev v líci okapu)', () => {
+    const { c, walls, id, draw } = setup();
+    // Zdivo nejjižnější stěny: líc = nejmenší y jejích těles.
+    const ys = viewSolids(c.ai.model(), must(c.ai.model().views3d[id]))
+      .filter((s) => s.elementId === walls[3])
+      .flatMap((s) => s.slabs.flatMap(slabMesh).filter((_, i) => i % 3 === 1));
+    const y = Math.min(...ys);
+    const [beam] = c.ai.call<string[]>('beam.create', {
+      storeyId: c.storeyId,
+      role: 'beam',
+      start: { x: 1500, y, z: 1500 },
+      end: { x: 1500, y: y + 100, z: 1500 },
+    });
+    expect(draw().ids.has(must(beam))).toBe(true);
   });
 });
 

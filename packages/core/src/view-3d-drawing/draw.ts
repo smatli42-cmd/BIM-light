@@ -54,6 +54,12 @@ function solidBody(m: Model, s: Solid): LineBody {
   };
 }
 
+/** Trám ve vrstvě (krokev v izolaci, v líci okapu) s ní leží v jedné rovině; přednost má dřívější těleso. */
+function beamsFirst(m: Model, solids: readonly Solid[]): readonly Solid[] {
+  const beam = (s: Solid) => m.elements[s.elementId]?.category === 'beam';
+  return [...solids.filter(beam), ...solids.filter((s) => !beam(s))];
+}
+
 const sheetBody = (s: Sheet): LineBody => ({ mesh: s.positions, edges: [], group: s.color, sheet: true });
 
 /** Barvy ploch: řez vždy, pohledové plochy jen v režimu Materiály. */
@@ -105,7 +111,7 @@ function primitives(
 /** Kresba 3D pohledu; prázdný pohled = kresba bez čar. */
 export function drawView3d(m: Model, v: View3d): Drawing {
   countWork('drawView3d');
-  const solids = viewSolids(m, v);
+  const solids = beamsFirst(m, viewSolids(m, v));
   const sheets = v.renderMode === 'materials' ? viewSurfaces(m, v, solids) : [];
   const look = looks(m, v);
   const projector = projectorOf(cameraOf(m, v), v.projection, paperWidthOf(v));

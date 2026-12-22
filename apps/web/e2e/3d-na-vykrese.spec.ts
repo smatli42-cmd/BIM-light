@@ -48,7 +48,7 @@ async function orbit(page: Page) {
 test(`${T} 1: otáčení uložený pohled nezmění, Uložit pohled kamery ano, otevření kameru obnoví`, async ({
   page,
 }) => {
-  await start(page, '');
+  await start(page, '?ukazka=dum');
   await open3d(page, '3D');
   await page.getByTestId('view3d-camera').click();
   await page.getByTestId('view3d-from-south-west').click();
