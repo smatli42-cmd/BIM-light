@@ -1,6 +1,7 @@
 // Mazání podle průřezových pravidel (základ 7): co se smaže s prvkem, říká tabulka.
 import { detachWallsFromRoofs } from '../wall-roof/attach.ts';
 import { dimensionOpeningIds, dimensionWallIds } from '../dimension/measure.ts';
+import type { SectionDimRef } from '../section-dim/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import {
@@ -16,13 +17,20 @@ import { rulesFor } from './cross-rules.ts';
 import { detachWallsFrom } from '../wall-height/attach.ts';
 import { pruneOutlineDimensions } from '../dimension/outline-ref.ts';
 
+/** Délkové kóty v řezu, jejichž některý cíl `hit` označí, zaniknou. */
+function withoutSectionDims(m: Model, hit: (r: SectionDimRef) => boolean): Model {
+  const rest = Object.entries(m.sectionDims).filter(([, d]) => !hit(d.a) && !hit(d.b));
+  return { ...m, sectionDims: Object.fromEntries(rest) };
+}
+
 /** Výškové kóty parapetu a nadpraží smazaných otvorů zaniknou (jako kóty k hranám prvků). */
 function withoutOpeningLevels(m: Model, gone: ReadonlySet<Id>): Model {
   const ok = (d: { ref: { kind: string; openingId?: Id } }) =>
     d.ref.kind !== 'opening' || !gone.has(d.ref.openingId ?? '');
   const keep = <T extends { ref: { kind: string } }>(rec: Readonly<Record<Id, T>>) =>
     Object.fromEntries(Object.entries(rec).filter(([, d]) => ok(d)));
-  return { ...m, levelDims: keep(m.levelDims), planLevelDims: keep(m.planLevelDims) };
+  const out = { ...m, levelDims: keep(m.levelDims), planLevelDims: keep(m.planLevelDims) };
+  return withoutSectionDims(out, (r) => r.kind === 'opening' && gone.has(r.openingId));
 }
 
 /** Smaže otvory a s nimi kóty k jejich hranám (stěna se zacelí, protože se počítá z modelu). */
@@ -51,12 +59,16 @@ function unhostSlabOpenings(model: Model, gone: ReadonlySet<Id>): Model {
   );
 }
 
-/** Anotace navázané na smazané prvky zaniknou: výškové kóty k hranám, popisy skladby řezaného prvku. */
+/** Anotace navázané na smazané prvky zaniknou: výškové kóty k hranám, kóty v řezu, popisy skladby. */
 function withoutAnnotationsOf(input: Model, gone: ReadonlySet<Id>): Model {
   const keep = <T>(rec: Readonly<Record<Id, T>> | undefined, ok: (x: T) => boolean) =>
     Object.fromEntries(Object.entries(rec ?? {}).filter(([, x]) => ok(x)));
+  const model = withoutSectionDims(
+    input,
+    (r) => (r.kind === 'edge' || r.kind === 'side') && gone.has(r.elementId),
+  );
   return {
-    ...input,
+    ...model,
     levelDims: keep(input.levelDims, (d) => d.ref.kind !== 'edge' || !gone.has(d.ref.elementId)),
     planLevelDims: keep(input.planLevelDims, (d) => d.ref.kind !== 'edge' || !gone.has(d.ref.elementId)),
     compositionTags: keep(input.compositionTags, (t) => !gone.has(t.elementId)),

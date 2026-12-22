@@ -44,8 +44,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 01-12 | nízký | A | Vložení nebo smazání podlaží přečísluje vršky „podlaží + N“ jen stěnám a místnostem, schodiště vynechá – má brát `heightBound` z registru (`model/storey-stack.ts`). |
 | 01-13 | nízký | D | Nový projekt se skládá přes ruční `Omit` a `as unknown as Model` – nové pole modelu se může zapomenout bez chyby překladu (`model/create.ts`). |
 | 01-14 | nízký | D | Přejmenování podlaží přejmenuje i uložená okna pohledu, komentář tvrdí opak (`model/storey-names.ts`). |
-| 06-2 | nízký | A | Řez se maže dvěma cestami s různou kaskádou: `selection.delete` nechá výškové kóty, kóty a kresbu řezu, `section.delete` je smaže (`commands/edit/delete.ts`). |
-| 06-3 | nízký | A | Smazání stěny nebo desky nechá délkové kóty v řezu s odkazem na neexistující prvek (`rules/delete.ts`). |
 | 06-6 | nízký | D | Kopie podlaží jde oklikou o 10 km stranou a zpět – sčítání 1e7 mění souřadnice o zaokrouhlení (`commands/project/storey-duplicate.ts`). |
 | K4-1 ([stav](STAV-zpet-znovu.md)) | nízký | A | Ostatní dialogy (Editor typů, Nastavení podlaží, krovu…) nemají hranici Zpět – Ctrl+Z v nich jde do celé historie. |
 | R1204-8 | nízký | C | Pojistka proti nečíslu (`nonFiniteChange`) běží i v náhledu při pohybu myši a projde všechny záznamy změněných částí podle identity – u velkého modelu O(počet prvků) na náhled (`commands/editor.ts`, `model/non-finite.ts`). *(kontrola kola 9)* |

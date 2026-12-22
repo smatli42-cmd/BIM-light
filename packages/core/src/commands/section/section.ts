@@ -98,6 +98,24 @@ export const sectionRename = defineCommand<{ sectionId: Id; name: string }>({
   },
 });
 
+/** Smaže řezy se vším, co jim patří (kóty, popisy skladby, 2D kresba, značky) – pro obě cesty mazání. */
+export function removeSections(model: Model, ids: readonly Id[]): Model {
+  if (!ids.length) return model;
+  const gone = new Set(ids);
+  const keep = <T>(rec: Readonly<Record<Id, T>>, of: (x: T) => Id | undefined) =>
+    Object.fromEntries(Object.entries(rec).filter(([, x]) => !gone.has(of(x) ?? '')));
+  return {
+    ...model,
+    sections: omitIds(model.sections, [...gone]),
+    levelDims: keep(model.levelDims, (d) => d.sectionId),
+    sectionDims: keep(model.sectionDims, (d) => d.sectionId),
+    compositionTags: keep(model.compositionTags, (t) => t.sectionId),
+    drafts: keep(model.drafts, (d) => (d.owner.kind === 'section' ? d.owner.sectionId : undefined)),
+    // Značky 2D řezu zanikají s ním (navrh-znacky-2d, vlastník řez).
+    symbols: keep(model.symbols, (s) => (s.owner.kind === 'section' ? s.owner.sectionId : undefined)),
+  };
+}
+
 export const sectionDelete = defineCommand<{ sectionId: Id }>({
   name: 'section.delete',
   label: 'Smazat řez',
@@ -106,33 +124,6 @@ export const sectionDelete = defineCommand<{ sectionId: Id }>({
   params: S.object({ sectionId: S.id }, ['sectionId']),
   run(model, p) {
     sectionOf(model, p.sectionId);
-    const dims = Object.values(model.levelDims).filter((d) => d.sectionId === p.sectionId);
-    const m = { ...model, sections: omitIds(model.sections, [p.sectionId]) };
-    return {
-      model: {
-        ...m,
-        levelDims: omitIds(
-          m.levelDims,
-          dims.map((d) => d.id),
-        ),
-        sectionDims: Object.fromEntries(
-          Object.entries(m.sectionDims).filter(([, d]) => d.sectionId !== p.sectionId),
-        ),
-        compositionTags: Object.fromEntries(
-          Object.entries(m.compositionTags).filter(([, t]) => t.sectionId !== p.sectionId),
-        ),
-        drafts: Object.fromEntries(
-          Object.entries(m.drafts).filter(
-            ([, d]) => d.owner.kind !== 'section' || d.owner.sectionId !== p.sectionId,
-          ),
-        ),
-        // Značky 2D řezu zanikají s ním (navrh-znacky-2d, vlastník řez).
-        symbols: Object.fromEntries(
-          Object.entries(m.symbols).filter(
-            ([, s]) => s.owner.kind !== 'section' || s.owner.sectionId !== p.sectionId,
-          ),
-        ),
-      },
-    };
+    return { model: removeSections(model, [p.sectionId]) };
   },
 });

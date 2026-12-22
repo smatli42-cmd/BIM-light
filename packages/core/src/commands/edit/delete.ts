@@ -3,7 +3,7 @@
 import { detachDims } from '../../drafting/dim2d-live.ts';
 import type { Id } from '../../ids/index.ts';
 import { omitIds, removeDimensions, removeRooms, removeSlabOpenings } from '../../model/update.ts';
-import { sectionOf } from '../section/section.ts';
+import { removeSections, sectionOf } from '../section/section.ts';
 import { anyLevelDimOf, removeLevelDims } from '../level-dim/level-dim.ts';
 import { roomOf } from '../room/room.ts';
 import { slabOpeningOf } from '../slab-opening/edit.ts';
@@ -51,8 +51,7 @@ const FOUND: Record<DeleteKey, (m: Model, id: Id) => unknown> = {
 };
 
 /** Druhy bez vlastních vazeb při mazání: záznam se jen vypustí ze své části modelu. */
-type PlainPart =
-  'symbols' | 'stairs' | 'railings' | 'cabinets' | 'items' | 'worktops' | 'electroElements' | 'sections';
+type PlainPart = 'symbols' | 'stairs' | 'railings' | 'cabinets' | 'items' | 'worktops' | 'electroElements';
 const PLAIN: readonly (readonly [PlainPart, DeleteKey])[] = [
   ['stairs', 'stairIds'],
   ['railings', 'railingIds'],
@@ -60,7 +59,6 @@ const PLAIN: readonly (readonly [PlainPart, DeleteKey])[] = [
   ['items', 'itemIds'],
   ['worktops', 'worktopIds'],
   ['electroElements', 'electroIds'],
-  ['sections', 'sectionIds'],
   ['symbols', 'symbolIds'],
 ];
 
@@ -92,7 +90,7 @@ export const selectionDelete = defineCommand<Params>({
     const lds = [...of('levelDimIds'), ...of('planLevelDimIds')];
     const kept = detachDims(removeLevelDims(done, lds), drafts);
     const cut = { ...kept, drafts: omitIds(kept.drafts, drafts) };
-    const out = drafts.length ? pruneDraftDims(cut) : cut;
+    const out = removeSections(drafts.length ? pruneDraftDims(cut) : cut, of('sectionIds'));
     return { model: PLAIN.reduce((acc, [part, key]) => omitPart(acc, part, of(key)), out) };
   },
 });
