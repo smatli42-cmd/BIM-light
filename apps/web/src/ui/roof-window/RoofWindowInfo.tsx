@@ -170,6 +170,14 @@ function Actions({ s, o, r }: { s: Session; o: SlabOpening; r: RoofWindowRow }) 
           Upravit typ v editoru…
         </button>
       )}
+      {o.fill?.tagOffset && (
+        <button
+          data-testid="roof-window-tag-reset"
+          onClick={() => s.run('opening.setTagOffset', { openingIds: [o.id], offset: null })}
+        >
+          Popis na výchozí místo
+        </button>
+      )}
       <button
         data-testid="roof-window-delete"
         onClick={() => s.run('selection.delete', { slabOpeningIds: [o.id] })}

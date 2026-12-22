@@ -2,6 +2,8 @@
 // tažení posune popisku (opening.setTagOffset, popiska jde dál s oknem). Jen když je popiska ve stylu vidět.
 import {
   add,
+  categoryState,
+  onRoofWindowLabel,
   openingLabel,
   partVisible,
   roundTo,
@@ -62,7 +64,8 @@ class TagDragMode implements Mode {
   ) {}
 
   private offset(): Vec2 {
-    const old = this.s.model.openings[this.id]?.fill?.tagOffset ?? { x: 0, y: 0 };
+    const { openings, slabOpenings } = this.s.model;
+    const old = (openings[this.id] ?? slabOpenings[this.id])?.fill?.tagOffset ?? { x: 0, y: 0 };
     return add(old, this.vector);
   }
 
@@ -101,11 +104,25 @@ class TagDragMode implements Mode {
   }
 }
 
+/** Střešní okno, jehož popis (označení, rozměr, výška spodní hrany) je pod kurzorem. */
+function roofLabelUnder(s: Session, p: PointerInfo): Id | null {
+  const v = s.view;
+  const d = s.model.display;
+  if (!categoryState(d, v, 'opening').visible || !partVisible(d, v, 'roofWindow.label')) return null;
+  const near = s.viewport.px(3);
+  const hit = Object.values(s.model.slabOpenings).find(
+    (o) => o.roofPlace && o.storeyId === v.storeyId && onRoofWindowLabel(s.model, o, v.scale, p.world, near),
+  );
+  return hit?.id ?? null;
+}
+
 /** Stisk na kroužku popisky: vybere okno a vrátí režim tažení (nebo null). */
 export function pressWindowTag(s: Session, p: PointerInfo): Mode | null {
   if (p.shift) return null;
   const id = windowTagUnder(s, p);
-  if (!id) return null;
-  s.selection.only('openingIds', [id]);
-  return new TagDragMode(s, id, p);
+  const roof = id ? null : roofLabelUnder(s, p);
+  const hit = id ?? roof;
+  if (!hit) return null;
+  s.selection.only(roof ? 'slabOpeningIds' : 'openingIds', [hit]);
+  return new TagDragMode(s, hit, p);
 }

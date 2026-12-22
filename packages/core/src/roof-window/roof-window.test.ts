@@ -11,6 +11,8 @@ import { findRoof } from '../roof/queries.ts';
 import { roofHoleRims } from '../roof/hole-rims.ts';
 import { bodyRim, roofOpeningBody } from './body.ts';
 import { roofPoint, roofWindowFrame } from './frame.ts';
+import { onRoofWindowLabel } from './plan.ts';
+import type { Vec2 } from '../geometry/index.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
 import { drawSlabOpenings } from '../slab-opening/draw-view.ts';
 import type { View } from '../view/types.ts';
@@ -57,6 +59,25 @@ describe(`střešní okno – ${N}`, () => {
     // Spodní hrana rámu (spára nad otvorem) ve spodním líci rámu = 1000 nad podlažím (elevace 0).
     expect(roofPoint(f, 0, o.roofPlace.t + f.joint, f.w0).z).toBeCloseTo(1000, 3);
     expect(o.outline).toHaveLength(4);
+  });
+
+  it('fronta-nalezu-2 / DP-14: popis střešního okna jde posunout a vrátit, myš ho najde na novém místě', () => {
+    const { ed, run } = scene();
+    const [id = ''] = run<string[]>('roofWindow.place', {
+      point: { x: 5000, y: 2000 },
+      template: 'stresni-kyvne-78x118',
+    });
+    const view = Object.values(ed.model.views)[0] as View;
+    const label = () =>
+      drawSlabOpenings(ed.model, view).flatMap((p) => (p.kind === 'text' ? [p.at] : []))[0] as Vec2;
+    const old = label();
+    run('opening.setTagOffset', { openingIds: [id], offset: { x: 700, y: -400 } });
+    expect(label().x).toBeCloseTo(old.x + 700, 6);
+    expect(label().y).toBeCloseTo(old.y - 400, 6);
+    expect(onRoofWindowLabel(ed.model, win(ed, id), view.scale, label(), 1)).toBe(true);
+    expect(onRoofWindowLabel(ed.model, win(ed, id), view.scale, old, 1)).toBe(false);
+    run('opening.setTagOffset', { openingIds: [id], offset: null });
+    expect(label()).toEqual(old);
   });
 
   it(`${N} / ukotvení výška: změna sklonu drží spodní hranu, poloha po spádnici se posune`, () => {

@@ -3,12 +3,18 @@
 // směrem k okapu – označení, rozměr rámu a výška spodní hrany (SH). Pera, typy čar a barva z funkce grafiky.
 import { readableAngle } from '../dimension/layout-text.ts';
 import type { Primitive } from '../drawing/primitives.ts';
-import { add, mul, type Vec2 } from '../geometry/index.ts';
+import { textWidth } from '../drawing/text-width.ts';
+import { add, cross, dot, mul, sub, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
 import type { PaperSizes } from '../style/types.ts';
 import { roofPoint, roofWindowFrame, roofWindowType } from './frame.ts';
+
+interface LabelOptions {
+  readonly scale: number;
+  readonly sizes: PaperSizes;
+}
 
 /** Mezera mezi rámem a popisem na papíře (mm). */
 const GAP = 2;
@@ -38,11 +44,38 @@ function labelLines(model: Model, o: SlabOpening): string[] {
   return [o.fill?.tag ?? '', code ?? '', `SH ${Math.round(o.roofPlace?.sill ?? 0)}`].filter(Boolean);
 }
 
+/** Řádky popisu na svých místech: pod oknem směrem k okapu, posunuté o `tagOffset` (opening.setTagOffset). */
+function roofWindowLabel(model: Model, o: SlabOpening, opt: LabelOptions) {
+  const rect = roofWindowPlanFrame(model, o);
+  const f = roofWindowFrame(model, o);
+  if (!rect || !f) return [];
+  const heightMm = opt.sizes.labelText;
+  const down = { x: -f.edge.n.x, y: -f.edge.n.y };
+  const start = add(mul(add(rect[0] as Vec2, rect[1] as Vec2), 0.5), o.fill?.tagOffset ?? { x: 0, y: 0 });
+  const angle = readableAngle(f.edge.d);
+  return labelLines(model, o).map((text, i) => {
+    const at = add(start, mul(down, (GAP + heightMm * (0.7 + 1.4 * i)) * opt.scale));
+    return { at, text, heightMm, angle };
+  });
+}
+
+/** Leží bod na popisu střešního okna (`near` mm kolem něj)? Pro tažení popisu myší. */
+export const onRoofWindowLabel = (m: Model, o: SlabOpening, scale: number, p: Vec2, near: number): boolean =>
+  roofWindowLabel(m, o, { scale, sizes: m.display.paperSizes }).some((l) => {
+    const h = l.heightMm * scale;
+    const v = sub(p, l.at);
+    const along = { x: Math.cos(l.angle), y: Math.sin(l.angle) };
+    return (
+      Math.abs(dot(v, along)) <= textWidth(l.text, h) / 2 + near &&
+      Math.abs(cross(along, v)) <= h * 0.7 + near
+    );
+  });
+
 export function drawRoofWindowPlan(
   model: Model,
   o: SlabOpening,
   gr: ElementGraphics,
-  opt: { readonly scale: number; readonly sizes: PaperSizes },
+  opt: LabelOptions,
 ): Primitive[] {
   if (!gr.effect.visible) return [];
   const rect = roofWindowPlanFrame(model, o);
@@ -65,15 +98,8 @@ export function drawRoofWindowPlan(
         stroke: diag.stroke,
         source,
       });
-  if (gr.item('roofWindow.label')) {
-    const h = opt.sizes.labelText;
-    const down = { x: -f.edge.n.x, y: -f.edge.n.y };
-    const mid = mul(add(rect[0] as Vec2, rect[1] as Vec2), 0.5);
-    const angle = readableAngle(f.edge.d);
-    labelLines(model, o).forEach((text, i) => {
-      const at = add(mid, mul(down, (GAP + h * (0.7 + 1.4 * i)) * opt.scale));
-      out.push({ kind: 'text', at, text, heightMm: h, angle, color: gr.effect.lineColor, source });
-    });
-  }
+  if (gr.item('roofWindow.label'))
+    for (const l of roofWindowLabel(model, o, opt))
+      out.push({ kind: 'text', ...l, color: gr.effect.lineColor, source });
   return out;
 }

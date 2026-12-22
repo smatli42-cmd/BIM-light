@@ -4,7 +4,7 @@ import type { Id } from '../../ids/index.ts';
 import { putOpenings } from '../../model/update.ts';
 import type { Opening } from '../../opening/types.ts';
 import { allTags, fillKind, formatTag } from '../../window/tags.ts';
-import type { WindowKind } from '../../window/types.ts';
+import type { OpeningFill, WindowKind } from '../../window/types.ts';
 import { OPENING_IDS, openingOf } from '../opening/shared.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -89,20 +89,22 @@ export const openingSetTagOffset = defineCommand<{
   label: 'Posunout popisku okna / dveří',
   description:
     'Posune popisku (kroužek s označením) okna / dveří v půdorysu: offset = posun od výchozí polohy (mm, ' +
-    'popiska jde s oknem); null = výchozí poloha před vnějším lícem v ose okna.',
+    'popiska jde s oknem); null = výchozí poloha před vnějším lícem v ose okna. Platí i pro popis střešního okna.',
   group: 'Okno',
   params: S.object(
     { openingIds: OPENING_IDS, offset: { oneOf: [S.point, { type: 'null' }], description: 'posun (mm)' } },
     ['openingIds', 'offset'],
   ),
   run(model, p) {
-    const ops = p.openingIds.map((id) => {
-      const o = openingOf(model, id);
+    const moved = <T extends { readonly fill?: OpeningFill }>(o: T): T => {
       if (!o.fill) return fail('invalid', 'Otvor nemá okno ani dveře');
       const { tagOffset: _old, ...fill } = o.fill;
       return { ...o, fill: p.offset ? { ...fill, tagOffset: { x: p.offset.x, y: p.offset.y } } : fill };
-    });
-    return { model: putOpenings(model, ops) };
+    };
+    const roof = p.openingIds.flatMap((id) => model.slabOpenings[id] ?? []).map(moved);
+    const ops = p.openingIds.filter((id) => !model.slabOpenings[id]).map((id) => moved(openingOf(model, id)));
+    const slabOpenings = { ...model.slabOpenings, ...Object.fromEntries(roof.map((o) => [o.id, o])) };
+    return { model: putOpenings(roof.length ? { ...model, slabOpenings } : model, ops) };
   },
 });
 

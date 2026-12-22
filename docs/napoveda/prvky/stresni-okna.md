@@ -25,7 +25,8 @@ střešní typy ve skupině *Střešní okna*; jejich volba přepne rovnou na n�
 
 **Ukotvení:** *Výška spodní hrany* drží SH i při změně sklonu nebo skladby střechy (okno se v rovině posune);
 *Poloha v půdorysu* drží vzdálenost od okapu. V půdorysu je rám okna průmětem nad řezem (čárkovaně
-s dvěma tečkami) s úhlopříčkami a popisem: značka, rozměr, SH.
+s dvěma tečkami) s úhlopříčkami a popisem: značka, rozměr, SH. Popis přesuneš tažením myší,
+zpět ho vrátí tlačítko **Popis na výchozí místo** v info boxu.
 
 ## Úpravy
 
