@@ -37,6 +37,9 @@ import { KindTabs } from './KindTabs.tsx';
 import { StrayKeys } from './shell/stray-keys.ts';
 import { undoKey } from './shell/undo-key.ts';
 import { keepWindowType, WindowShell } from './window-types/WindowShell.tsx';
+import { keepLayerType, LayerShell } from './layer-types/LayerShell.tsx';
+import type { LayerKind } from './layer-types/ctx.ts';
+import { flag } from '../../flags.ts';
 import { AppearanceTypesBody } from './AppearanceTypes.tsx';
 import { LabelTypesBody } from '../label-editor/LabelTypes.tsx';
 import { MaterialsTabBody } from '../materials/MaterialsTab.tsx';
@@ -57,12 +60,27 @@ function close(s: Session) {
 }
 
 /** Esc: při výběru materiálu přes „…“ návrat zpět bez změny, jinak zavřít okno. */
-function onKey(s: Session, e: KeyboardEvent, shell: boolean) {
+function onKey(s: Session, e: KeyboardEvent, keep: ((s: Session) => void) | null) {
   e.stopPropagation();
-  if (shell && e.ctrlKey && !e.altKey) return undoKey(s, e, keepWindowType);
+  if (keep && e.ctrlKey && !e.altKey) return undoKey(s, e, keep);
   if (e.key !== 'Escape') return;
   if (materialPickOf(s)) cancelMaterialPick(s);
   else close(s);
+}
+
+const LAYERED: Partial<Record<Kind, LayerKind>> = {
+  walls: 'wallType',
+  slabs: 'slabType',
+  roofs: 'roofType',
+};
+
+/** Druhy s velkým náhledem (kostra shell/): okna a dveře, stěny, desky a střechy zatím podle přepínače. */
+function shellOf(s: Session, kind: Kind) {
+  const layered = LAYERED[kind];
+  if (kind === 'openings') return { keep: keepWindowType, body: <WindowShell s={s} /> };
+  if (layered && flag('editor-typu-skladby'))
+    return { keep: keepLayerType(layered), body: <LayerShell key={layered} s={s} kind={layered} /> };
+  return null;
 }
 
 /** Vybraná vrstva (sdílí náhled a tabulka vrstev) a pohled náhledu. */
@@ -226,7 +244,7 @@ export function TypeEditorDialog({ s }: { s: Session }) {
   const beam = s.model.beamTypes[s.typeEditor];
   const roof = s.model.roofTypes[s.typeEditor];
   const kind = kindOf(s, s.typeEditor);
-  const shell = kind === 'openings';
+  const shell = shellOf(s, kind);
   const type =
     slab || roof ? undefined : (s.model.wallTypes[s.typeEditor] ?? Object.values(s.model.wallTypes)[0]);
   const id = slab?.id ?? roof?.id ?? type?.id;
@@ -242,13 +260,13 @@ export function TypeEditorDialog({ s }: { s: Session }) {
         aria-label="Editor typů"
         data-testid="type-editor-dialog"
         {...memory}
-        onKeyDown={(e) => onKey(s, e, shell)}
+        onKeyDown={(e) => onKey(s, e, shell?.keep ?? null)}
       >
         {shell && <StrayKeys />}
-        <Head s={s} kind={kind} shell={shell} />
+        <Head s={s} kind={kind} shell={!!shell} />
         <div class="dlg-body te-wrap">
-          {kind === 'openings' ? (
-            <WindowShell s={s} />
+          {shell ? (
+            shell.body
           ) : OWN.includes(kind) ? (
             <OwnBody s={s} kind={kind as Exclude<OwnKind, 'openings'>} />
           ) : beam ? (

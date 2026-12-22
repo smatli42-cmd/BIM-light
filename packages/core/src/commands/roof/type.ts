@@ -117,7 +117,8 @@ export const roofTypeDelete = defineCommand<{ typeId: Id; replacementId?: Id }>(
   run(model, p) {
     const t = roofTypeOf(model, p.typeId);
     const n = roofTypeUsage(model, t.id);
-    if (n && !p.replacementId) fail('invalid', `Typ „${t.name}“ používá ${n} střech nebo typů vikýře; zvol náhradu`);
+    if (n && !p.replacementId)
+      fail('invalid', `Typ „${t.name}“ používá ${n} střech nebo typů vikýře; zvol náhradu`);
     if (p.replacementId === t.id) fail('invalid', 'Náhrada musí být jiný typ');
     const m = p.replacementId ? replaced(model, t, roofTypeOf(model, p.replacementId).id) : model;
     const { [t.id]: _gone, ...roofTypes } = m.roofTypes;

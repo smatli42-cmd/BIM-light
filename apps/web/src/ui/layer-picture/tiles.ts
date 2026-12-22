@@ -18,7 +18,7 @@ export const refTile = (k: ReferenceLine): string =>
 
 const T = (body: string) => tile(body, 66, 44);
 export const FUNCTION_TILES = {
-  structural: T(r('en0', 4, 4, 8, 36) + r('en0', 54, 4, 8, 36) + r('yc', 4, 17, 58, 11)),
+  structure: T(r('en0', 4, 4, 8, 36) + r('en0', 54, 4, 8, 36) + r('yc', 4, 17, 58, 11)),
   floor: T(r('en1', 4, 24, 58, 12) + r('yi', 4, 16, 58, 8) + r('yc', 4, 11, 58, 5)),
   ceiling: T(
     p('en0', 'M4 34L33 6L62 34') +

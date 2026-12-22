@@ -1,0 +1,169 @@
+// Číselná pole typu stěny, desky a střechy: hodnota, klíč míry v náhledu a příkaz, který ji zapíše. Jedna tabulka
+// slouží poli vpravo, kótě přepsané v náhledu i zkušebnímu běhu rozepsané hodnoty.
+import { DEFAULT_UPTURN, type Model, type RoofType } from '@bim-light/core';
+import type { Session } from '../../../session/session.ts';
+import type { Drafts } from '../../field-picture/FieldScope.tsx';
+import { keyOf } from '../../layer-picture/index.ts';
+import { bestMatch } from '../shell/keys.ts';
+import type { DimField } from '../shell/types.ts';
+import { compositionOf, layerTarget, type TypeRef } from './ctx.ts';
+
+export interface NumDef {
+  /** Jméno pole (testid). */
+  readonly id: string;
+  readonly label: string;
+  /** Klíče míry (první rozhoduje o větě pod náhledem) a pohled, kde je vidět. */
+  readonly k: string;
+  readonly v: string;
+  readonly value: number;
+  readonly command: string;
+  readonly params: (v: number) => object;
+}
+
+export const thicknessId = (index: number): string => `tl-l${index}`;
+
+/** Vrstva se spádem: její tloušťka je nejmenší tloušťka u vpusti. */
+export const slopedIndex = (layers: readonly { variable?: 'slope' | 'level' }[]): number => {
+  const slope = layers.findIndex((l) => l.variable === 'slope');
+  return slope >= 0 ? slope : layers.findIndex((l) => l.variable === 'level');
+};
+
+function layerDefs(m: Model, r: TypeRef, selected: number | null): NumDef[] {
+  const layers = compositionOf(m, r)?.layers ?? [];
+  const command = `${r.kind}.updateLayer`;
+  const at = (layerIndex: number, key: string) => (v: number) => ({
+    ...layerTarget(r),
+    layerIndex,
+    [key]: v,
+  });
+  const key = (i: number) => keyOf(i, layers.length);
+  const out = layers.map((l, i): NumDef => ({
+    id: thicknessId(i),
+    label: 'Tloušťka',
+    k: key(i),
+    v: 'sc',
+    value: l.thickness,
+    command,
+    params: at(i, 'thickness'),
+  }));
+  const l = selected === null ? undefined : layers[selected];
+  if (r.kind === 'wallType' && l && selected !== null)
+    for (const [id, field, label, k] of [
+      ['tl-ext-top', 'extendTop', 'Prodloužit nahoře', 'extt'],
+      ['tl-ext-bottom', 'extendBottom', 'Prodloužit dole', 'extb'],
+    ] as const)
+      out.push({
+        id,
+        label,
+        k: `${k} ${key(selected)}`,
+        v: 'vy',
+        value: l[field],
+        command,
+        params: at(selected, field),
+      });
+  return out;
+}
+
+function slabDefs(m: Model, r: TypeRef): NumDef[] {
+  const t = m.slabTypes[r.id];
+  if (t?.slabFunction !== 'roof') return [];
+  const layers = compositionOf(m, r)?.layers ?? [];
+  const i = slopedIndex(layers);
+  const l = layers[i];
+  const upturn: NumDef = {
+    id: 'tl-upturn',
+    label: 'Vytažení hydroizolace',
+    k: `up ${keyOf(layers.length - 1, layers.length)}`,
+    v: 'ed',
+    value: t.upturn ?? DEFAULT_UPTURN,
+    command: 'slabType.update',
+    params: (upturn) => ({ typeId: r.id, upturn }),
+  };
+  if (!l) return [upturn];
+  const min: NumDef = {
+    id: 'tl-min',
+    label: 'Nejmenší tloušťka',
+    k: `slp ${keyOf(i, layers.length)}`,
+    v: 'ed',
+    value: l.thickness,
+    command: 'slabType.updateLayer',
+    params: (thickness) => ({ typeId: r.id, layerIndex: i, thickness }),
+  };
+  return [min, upturn];
+}
+
+export const DEFAULT_RAFTER = 80;
+
+function roofDefs(t: RoofType): NumDef[] {
+  const o = t.overhang;
+  const over = 'roofType.setOverhang';
+  const edge = 'roofType.setEdgeProfiles';
+  const def = (
+    [id, label, k, v]: readonly [string, string, string, string],
+    value: number,
+    command: string,
+    params: (v: number) => object,
+  ): NumDef => ({ id, label, k, v, value, command, params: (x) => ({ typeId: t.id, ...params(x) }) });
+  const out = [
+    def(['tl-offset', 'Hranice od líce zdi', 'off', 'ea'], o?.offset ?? 0, over, (offset) => ({ offset })),
+    def(
+      ['tl-rafter', 'Krajní krokev u štítu', 'rw', 'st'],
+      o?.rafterWidth ?? DEFAULT_RAFTER,
+      over,
+      (rafterWidth) => ({ rafterWidth }),
+    ),
+  ];
+  const T = 'Tloušťka';
+  if (o?.eave)
+    out.push(
+      def(['tl-soffit', T, 'sof', 'ea'], o.eave.thickness, over, (thickness) => ({ eave: { thickness } })),
+    );
+  if (o?.gable)
+    out.push(
+      def(['tl-soffit-gable', T, 'sofg', 'st'], o.gable.thickness, over, (thickness) => ({
+        gable: { thickness },
+      })),
+    );
+  const f = t.edgeProfiles?.fascia;
+  if (f)
+    out.push(
+      def(['tl-fascia', T, 'fas', 'ea'], f.thickness, edge, (thickness) => ({ fascia: { thickness } })),
+      def(['tl-fascia-height', 'Výška', 'fash', 'ea'], f.height, edge, (height) => ({ fascia: { height } })),
+    );
+  return out;
+}
+
+/** Číselná pole typu v pořadí, ve kterém si je berou kóty náhledu. */
+export function numDefs(m: Model, r: TypeRef, selected: number | null): NumDef[] {
+  const roof = m.roofTypes[r.id];
+  return [...layerDefs(m, r, selected), ...slabDefs(m, r), ...(roof ? roofDefs(roof) : [])];
+}
+
+/** Model s rozepsanou hodnotou: zkušební běh stejného příkazu; nepovolená hodnota se neukáže. */
+export function draftedModel(s: Session, defs: readonly NumDef[], drafts: Drafts): Model {
+  for (const d of defs) {
+    const v = drafts[d.id];
+    const m = v === undefined ? undefined : s.editor.preview(d.command, d.params(v));
+    if (m) return m;
+  }
+  return s.model;
+}
+
+/** Pole kóty s klíči `d` (null = kóta se jen čte). */
+export function dimFieldOf(s: Session, defs: readonly NumDef[], d: string): DimField | null {
+  const f =
+    defs[
+      bestMatch(
+        d,
+        defs.map((x) => x.k),
+      )
+    ];
+  if (!f) return null;
+  return {
+    id: f.id,
+    label: f.label,
+    unit: 'mm',
+    value: f.value,
+    onSet: (v) => void s.run(f.command, f.params(v)),
+  };
+}

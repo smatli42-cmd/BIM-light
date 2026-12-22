@@ -104,13 +104,13 @@ function eaveDims(c: RoofEdgeCut, type: RoofType, map: Mapper): string {
   ];
   if (f) {
     const x = map((g?.x0 ?? f.x0) - 40, 0)[0];
-    out.push(tall(x, map(0, f.y0)[1], map(0, f.y1)[1], map(f.x0, 0)[0], mm(f.y1 - f.y0), { k: 'fash fas' }));
+    out.push(tall(x, map(0, f.y0)[1], map(0, f.y1)[1], map(f.x0, 0)[0], mm(f.y1 - f.y0), { k: 'fas fash' }));
   }
   if (g) {
     const yg = map(0, g.y1 + 70)[1];
     out.push(
       dim([map(g.x0, 0)[0], yg], [map(g.x1, 0)[0], yg], String(type.edgeProfiles?.gutter?.size ?? ''), {
-        k: 'guts gut',
+        k: 'gut guts',
         opt: true,
       }),
     );

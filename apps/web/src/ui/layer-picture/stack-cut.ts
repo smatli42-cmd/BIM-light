@@ -90,12 +90,18 @@ export const timber = (a: P2, b: P2, cls = ''): string =>
     [a[0], b[1]],
   ])}"/>`;
 
+/** Pořadí vrstvy s krokvemi a izolací mezi nimi ve výpisu (−1 = skladba ji nemá). */
+export function rafterRow(m: StackPicture['m'], ls: readonly LayerView[]): number {
+  const i = ls.findIndex((l) => l.layer.function === 'core');
+  const l = ls[i]?.layer;
+  return l && isRafterLayer(m.materials, l) && rafterMaterial(m, l) !== l.materialId ? i : -1;
+}
+
 /** Krokve v nosné vrstvě (jen izolace mezi krokvemi nebo dřevo): schematicky po osové vzdálenosti. */
 function rafters(p: StackPicture, ls: readonly LayerView[], ys: readonly number[], x: P2, s: number): string {
-  const i = ls.findIndex((l) => l.layer.function === 'core');
+  const i = p.scene === 'roof' ? rafterRow(p.m, ls) : -1;
   const l = ls[i];
-  if (p.scene !== 'roof' || !l || !isRafterLayer(p.m.materials, l.layer)) return '';
-  if (rafterMaterial(p.m, l.layer) === l.layer.materialId) return '';
+  if (!l) return '';
   const w = (p.rafter ?? 80) * s;
   const bay = Math.max(620 * s, w * 3);
   const out: string[] = [];
