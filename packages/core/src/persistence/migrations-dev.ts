@@ -125,4 +125,7 @@ export const DEV_STEPS: Migrations = {
   // 149 → 150 (bez převodu): čalounění – tvar dílu šablony `cushion`, uložení `upholstery`, kování `fittings[]`
   // druhu `upholstery` s volitelnými `side`, `inset`, `cols`, `rows`, `gap`, `thickness` a `params`.
   149: (data) => data,
+  // 150 → 151 (bez převodu): typ trámu má volitelné výchozí zakončení `startCut` / `endCut`, prvek krovu `role`,
+  // třídu `ifcClass` a popis do výpisu `description`; popis má i typ zábradlí. Chybějící = jako dosud.
+  150: (data) => data,
 };

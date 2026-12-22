@@ -88,6 +88,8 @@ export interface RailingType {
   readonly extensionStart: number;
   readonly extensionEnd: number;
   readonly end: RailingEnd;
+  /** Popis do výpisu (chybí = název typu). */
+  readonly description?: string;
   readonly source?: { readonly libraryId: string; readonly itemId: string; readonly version: number };
 }
 
