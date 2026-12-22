@@ -284,7 +284,7 @@ PR: https://github.com/smatli42-cmd/BIM-light/pull/1 – sloučen do `main` 2026
   Spáry nejdou vybrat kliknutím (klik trefí stěnu, jako u povrchů). Plocha bez spár (úzké ostění menší než
   dlaždice) nemá síť.
 
-## Přírůstková scéna (2026-12-22, nálezy 55-1 a 56-1) – návrh
+## Přírůstková scéna (2026-12-22, nálezy 55-1 a 56-1)
 
 Po změně modelu se přepočítají a do grafické karty pošlou jen změněné prvky; vzhled zůstává.
 
@@ -301,9 +301,11 @@ Po změně modelu se přepočítají a do grafické karty pošlou jen změněné
   i pak jde jen to, co vyjde jinak (změna barvy vymění materiál, geometrie zůstane).
 - **Bez přepočtu těles:** slunce, mřížka, projekce, režim zobrazení, kamera, dočasné skrytí a izolace.
 - **Ořezový kvádr, řez, barva povrchu, úprava skupiny a Zobrazit skryté** jsou převody těleso → těleso s pamětí:
-  nezměněné těleso dá tentýž výsledek. Povrchy a spáry se drží po místnostech, vzory po prvku a materiálu.
+  nezměněné těleso dá tentýž výsledek. Povrchy a spáry se drží po místnostech, přetření a šrafy po prvku.
 - **Grafická karta (`GpuScene`):** prvek → skupina sítí; síť se vymění, jen když se liší tvar tělesa. Hrany prvku závisí
   i na tělesech, která se ho dotýkají (skrývají se uvnitř nich), proto mají vlastní klíč. Co zmizí, hned se uvolní.
+- **Kód:** `scene-cache.ts` (celek), `scene-solids.ts` + `scene-kinds.ts` (nový druh s tělesem = řádek tam), `scene-track.ts`
+  (zápis vstupů), `scene-rooms.ts`, `scene-faces.ts`, `gpu-scene.ts` + `element-node.ts`.
 - **Pojistka:** testy porovnávají scénu po každém kroku (i Zpět / Znovu) se scénou od nuly a počítají vytvořené objekty.
 
 ## Potřebuji od hlavní session (změny jádra)

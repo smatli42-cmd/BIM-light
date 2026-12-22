@@ -72,15 +72,7 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| 55-1 | střední | C | Při každé změně modelu se 3D scéna staví celá znovu včetně objektů grafické karty (`View3DWindow.tsx`, `viewer.ts`). |
-| 56-1 | střední | C | Pro 3D se vyrábí zúžená kopie modelu – mezipaměti jádra podle `Model` se zahodí (`view3d/scene-model.ts`). |
-| 55-2 | nízký | C | Okno 3D se při každé změně sezení odhlásí a znovu přihlásí k posluchačům (`View3DWindow.tsx`). |
-| 55-3 | nízký | B | „Zobrazit výběr ve 3D“ (F4) nezná schodiště a zábradlí – ruční výčet druhů (`view3d/state.ts`, `scene-model.ts`). |
-| 56-2 | nízký | C | Záplaty rekonstrukce se pro každou stěnu hledají průchodem všech otvorů (`view3d/scene-model.ts`). |
-| 56-3 | nízký | B | Skládání 3D těles stěn a desek je zvlášť v sandboxu a zvlášť v IFC (`view3d/solids.ts` a další). |
-| 57-1 | nízký | A | `dispose` prohlížeče zruší snímek a `setGrid(null)` naplánuje nový, který kreslí do uvolněného kontextu (`view3d/viewer.ts`). |
-| 57-2 | nízký | B | Klik ve 3D rozhoduje o druhu prvku ruční řadou podmínek místo registru (`view3d/use-viewer.ts`). |
-| 57-3 | nízký | C | `preserveDrawingBuffer: true` jen kvůli testům kopíruje plátno každý snímek (`view3d/viewer.ts`). *(podezření)* |
+| 56-3 | nízký | B | Skládání 3D těles stěn a desek je zvlášť v sandboxu a zvlášť v IFC (`view3d/solids.ts`, `scene-parts.ts` a další). |
 
 ## Rozhraní: info box, editory, CSS
 

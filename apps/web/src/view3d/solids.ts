@@ -43,7 +43,8 @@ export interface Solid {
   readonly edgeMask?: (q: readonly [number, number, number]) => boolean;
 }
 
-function cutsOf(model: Model, wall: Wall) {
+/** Výřezy otvorů stěny, výplně koutů a místa bez hran (okna s obloukem). */
+export function cutsOf(model: Model, wall: Wall) {
   const cuts = openingsOf(model, wall.id).map((o) => openingCuts3d(model, o, wall));
   const masks = cuts.flatMap((c) => (c.edgeMask ? [c.edgeMask] : []));
   const edgeMask = masks.length

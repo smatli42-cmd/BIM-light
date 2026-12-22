@@ -16,6 +16,7 @@ import {
   type CoveringSurface,
   type Id,
   type Model,
+  type Room,
   type Vec2,
   type View3d,
 } from '@bim-light/core';
@@ -62,26 +63,25 @@ export function jointSegments(s: CoveringSurface, segments: readonly { a: Vec2; 
   return out;
 }
 
-/**
- * Spáry ploch 3D pohledu: jen plochy, které 3D ukazuje (`surfaceIds` = id povrchů po filtru stěn, podlaží
- * a výběru), jen když pohled spárořez kreslí a kategorie úprav povrchů je viditelná.
- */
-export function surfaceJoints(model: Model, view: View3d, surfaceIds: ReadonlySet<string>): JointLines[] {
-  if (!showsTileJoints3d(model, view)) return [];
+/** Spáry všech ploch místnosti, když pohled spárořez kreslí a kategorie úprav povrchů je viditelná. */
+export function roomJoints(model: Model, view: View3d, r: Room): JointLines[] {
+  if (!r.coverings || r.variant.kind !== 'main' || !showsTileJoints3d(model, view)) return [];
   if (!categoryState(model.display, view, 'covering').visible) return [];
-  return Object.values(model.rooms)
-    .filter((r) => r.variant.kind === 'main')
-    .flatMap((r) =>
-      roomTiling(model, r).flatMap((t): JointLines[] => {
-        if (!surfaceIds.has(t.surface.id) || !t.layout.joints.length) return [];
-        const facts = { ...coveringFacts(r, t.type), ownDefault: { lineColor: t.tile.jointColor } };
-        const g = resolveGraphics(model.display, view, facts);
-        // Šrafy › Spárořez a položka hatch.finish platí i ve 3D (H1c, pokyn uživatele 13. 12.).
-        const e = g.effect.visible ? finishJoint(g.effect, g.itemState(FINISH_ITEM_KEY)) : null;
-        if (!e) return [];
-        const positions = jointSegments(t.surface, t.layout.joints);
-        const count = t.layout.joints.length;
-        return [{ id: t.surface.id, roomId: r.id, color: e.lineColor, pen: e.layerPen, count, positions }];
-      }),
-    );
+  return roomTiling(model, r).flatMap((t): JointLines[] => {
+    if (!t.layout.joints.length) return [];
+    const facts = { ...coveringFacts(r, t.type), ownDefault: { lineColor: t.tile.jointColor } };
+    const g = resolveGraphics(model.display, view, facts);
+    // Šrafy › Spárořez a položka hatch.finish platí i ve 3D (H1c, pokyn uživatele 13. 12.).
+    const e = g.effect.visible ? finishJoint(g.effect, g.itemState(FINISH_ITEM_KEY)) : null;
+    if (!e) return [];
+    const positions = jointSegments(t.surface, t.layout.joints);
+    const count = t.layout.joints.length;
+    return [{ id: t.surface.id, roomId: r.id, color: e.lineColor, pen: e.layerPen, count, positions }];
+  });
 }
+
+/** Spáry jen ploch, které 3D ukazuje (`surfaceIds` = id povrchů po filtru stěn, podlaží a výběru). */
+export const surfaceJoints = (model: Model, view: View3d, surfaceIds: ReadonlySet<string>): JointLines[] =>
+  Object.values(model.rooms)
+    .flatMap((r) => roomJoints(model, view, r))
+    .filter((j) => surfaceIds.has(j.id));

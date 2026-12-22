@@ -11,46 +11,45 @@ import {
   slabOpeningFacts,
   type GraphicView,
   type Model,
+  type Opening,
   type Roof,
-  type Wall,
+  type SlabOpening,
 } from '@bim-light/core';
 import type { Solid } from './solids.ts';
 import { lookOf, withLook } from './surface.ts';
 
-/** Okna a dveře ve stěně (model má obsahovat jen zobrazené otvory). */
-export function fillSolids3d(model: Model, view: GraphicView, wall: Wall): Solid[] {
-  return Object.values(model.openings).flatMap((o) => {
-    if (o.hostId !== wall.id || !o.fill || o.variant.kind !== 'main') return [];
-    const g = resolveGraphics(model.display, view, openingFacts(o)).effect;
-    if (!g.visible) return [];
-    const solids: Solid[] = fillSolidsDetailed(model, o, detailOf(model.display, view)).map((p) => ({
-      elementId: o.id,
-      materialId: null,
-      color: p.color,
-      opacity: p.opacity,
-      slabs: [],
-      mesh: p.mesh,
-      edges: p.edges,
-    }));
-    return withLook(solids, lookOf(g));
-  });
+const partSolids = (
+  id: string,
+  parts: readonly { color: string; opacity: number; mesh: number[]; edges: number[] }[],
+): Solid[] =>
+  parts.map(({ color, opacity, mesh, edges }) => ({
+    elementId: id,
+    materialId: null,
+    color,
+    opacity,
+    slabs: [],
+    mesh,
+    edges,
+  }));
+
+/** Má otvor ve stěně výplň, kterou 3D kreslí? */
+export const hasFill = (o: Opening): boolean => !!o.fill && o.variant.kind === 'main';
+
+/** Okno nebo dveře v otvoru; skryté filtrem nebo pravidlem = nic. */
+export function openingFill3d(model: Model, view: GraphicView, o: Opening): Solid[] {
+  const g = resolveGraphics(model.display, view, openingFacts(o)).effect;
+  if (!g.visible) return [];
+  return withLook(partSolids(o.id, fillSolidsDetailed(model, o, detailOf(model.display, view))), lookOf(g));
 }
 
-/** Střešní okna ve střeše (návrh střešních oken 3.3): stejné díly jako okno ve stěně, v rovině střechy. */
-export function roofFillSolids3d(model: Model, view: GraphicView, roof: Roof): Solid[] {
-  return Object.values(model.slabOpenings).flatMap((o) => {
-    if (!o.roofPlace || !o.fill || !o.hostIds.includes(roof.id) || o.variant.kind !== 'main') return [];
-    const g = resolveGraphics(model.display, view, slabOpeningFacts(o)).effect;
-    if (!g.visible) return [];
-    const solids: Solid[] = roofWindowSolids(model, o).map((p) => ({
-      elementId: o.id,
-      materialId: null,
-      color: p.color,
-      opacity: p.opacity,
-      slabs: [],
-      mesh: p.mesh,
-      edges: p.edges,
-    }));
-    return withLook(solids, lookOf(g));
-  });
+/** Střešní okna ve střeše `roof`. */
+export const roofWindowsOf = (model: Model, roof: Roof): SlabOpening[] =>
+  Object.values(model.slabOpenings).filter(
+    (o) => !!o.roofPlace && !!o.fill && o.hostIds.includes(roof.id) && o.variant.kind === 'main',
+  );
+
+/** Střešní okno (návrh střešních oken 3.3): stejné díly jako okno ve stěně, v rovině střechy. */
+export function roofFill3d(model: Model, view: GraphicView, o: SlabOpening): Solid[] {
+  const g = resolveGraphics(model.display, view, slabOpeningFacts(o)).effect;
+  return g.visible ? withLook(partSolids(o.id, roofWindowSolids(model, o)), lookOf(g)) : [];
 }

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { getSlab, slabLevels, vec, type View } from '@bim-light/core';
 import { fixture, type Fixture } from '../../../../packages/core/src/testing/fixture.ts';
-import { modelSolids, selectionElements } from './scene-model.ts';
+import { selectionElements } from './pick-element.ts';
+import { modelSolids } from './scene-model.ts';
 import { shapeArea } from './slice.ts';
 import { slabSolids } from './slab-solids.ts';
 
@@ -43,7 +44,7 @@ describe('3D náhled / desky (rozhodnutí sekce 5, D1)', () => {
     const id = make(f, 'ŽB strop 250');
     const ids = () => new Set(modelSolids(f.model, view(f)).map((s) => s.elementId));
     expect(ids().has(id)).toBe(true);
-    const only = selectionElements(f.model, [], [], [id]);
+    const only = selectionElements(f.model, [id]);
     expect(new Set(modelSolids(f.model, view(f), only).map((s) => s.elementId))).toEqual(new Set([id]));
     for (const layerId of Object.keys(f.model.display.layers))
       f.run('view.setLayerState', { viewId: f.viewId, layerId, visible: false });
@@ -62,6 +63,6 @@ describe('3D náhled / desky (rozhodnutí sekce 5, D1)', () => {
     const t = slabLevels(f.model, getSlab(f.model, id)).thickness;
     expect(full - vol()).toBeCloseTo(1000 * 2000 * t, -3);
     // F4 na otvor ukáže desky, které prořízne.
-    expect(selectionElements(f.model, [], [], [], [hole!])).toEqual(new Set([id]));
+    expect(selectionElements(f.model, [hole!])).toEqual(new Set([id]));
   });
 });

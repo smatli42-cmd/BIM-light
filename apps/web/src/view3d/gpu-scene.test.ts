@@ -54,17 +54,30 @@ describe('fronta 55-1: grafická karta dostane jen změněné prvky', () => {
   });
 
   it('změna tvaru jednoho prvku vymění jen jeho, vzdálený zůstane; soused dostane jen nové hrany', () => {
-    const s = scene([box('a', 0), box('b', 1000), box('daleko', 9000)]);
+    // Nižší soused: hrany, které zakryje delší „a“, zmizí.
+    const ring = [
+      [1000, 200],
+      [2000, 200],
+      [2000, 800],
+      [1000, 800],
+      [1000, 200],
+    ] as [number, number][];
+    const low = box('b', 1000, { slabs: [{ z0: 200, z1: 800, shape: [[ring]] }] });
+    const s = scene([box('a', 0), low, box('daleko', 9000)]);
     const before = drawnOf(s);
-    // „a“ se prodlouží do „b“: hrany „b“ schované uvnitř „a“ zmizí.
-    s.setContent([box('a', 0, {}, 1500), box('b', 1000), box('daleko', 9000)], [], []);
+    s.setContent([box('a', 0, {}, 1500), low, box('daleko', 9000)], [], []);
     const now = drawnOf(s);
     expect(rebuiltOwners(before, now)).toEqual(['a', 'b']);
     const faces = (list: typeof now) => list.filter((o) => o.type === 'Mesh' && o.userData.elementId === 'b');
     expect(faces(now)[0]?.geometry).toBe(faces(before)[0]?.geometry);
-    expect(drawList(s)).toEqual(
-      drawList(scene([box('a', 0, {}, 1500), box('b', 1000), box('daleko', 9000)])),
-    );
+    expect(drawList(s)).toEqual(drawList(scene([box('a', 0, {}, 1500), low, box('daleko', 9000)])));
+  });
+
+  it('soused, kterému hrany vyjdou stejně, nedostane nic', () => {
+    const s = scene([box('a', 0), box('b', 1000)]);
+    const before = drawnOf(s);
+    s.setContent([box('a', -500, {}, 1500), box('b', 1000)], [], []);
+    expect(rebuiltOwners(before, drawnOf(s))).toEqual(['a']);
   });
 
   it('změna barvy vymění jen materiál, starý se uvolní', () => {

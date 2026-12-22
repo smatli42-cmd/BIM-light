@@ -55,6 +55,8 @@ export class ElementNode {
   private parts: Part[] = [];
   private lines: LineSegments | null = null;
   private edgeKey: readonly unknown[] = [];
+  private edgeData: readonly number[] = [];
+  private edgeSketch = false;
   private solids: readonly Solid[] = [];
   /** Pásy prvku s obálkami a obálka celku (hledání dotýkajících se prvků). */
   slabs: readonly Boxed[] = [];
@@ -151,6 +153,13 @@ export class ElementNode {
     this.edgeKey = key;
     const slabs = this.slabs.map((b) => b.slab);
     const segs = [...maskSegments(elementEdges(slabs, near), masks), ...own.flat()];
+    // Soused se změnil, ale hrany vyšly stejně: na kartě zůstanou.
+    if (this.lines && sameList(this.edgeData, segs) && this.edgeSketch === sketch) {
+      this.lines.material = material;
+      return;
+    }
+    this.edgeData = segs;
+    this.edgeSketch = sketch;
     const geo = new BufferGeometry();
     const pos = (sketch ? sketchSegments(segs) : segs).map((v) => v * MM);
     geo.setAttribute('position', new Float32BufferAttribute(pos, 3));

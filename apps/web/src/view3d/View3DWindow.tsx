@@ -13,10 +13,8 @@ import { Toasts } from '../ui/Overlays.tsx';
 import { IconButton } from '../ui/icons/Icon.tsx';
 import { useSession } from '../ui/use-session.ts';
 import type { DragTool } from './camera-rig.ts';
-import { cutSolids, exactCut } from './clip-plane.ts';
-import { clipSolids } from './clip.ts';
 import { Scope3DMenu } from './Scope3D.tsx';
-import { modelSolids, viewSheets } from './scene-model.ts';
+import { SceneCache, type SceneContent } from './scene-cache.ts';
 import type { Solid } from './solids.ts';
 import { cursor3D } from './tool-3d.ts';
 import { active3d, close3D, focus3D, is3DFocused, show3D, view3d } from './state.ts';
@@ -29,14 +27,11 @@ import { cssVar, useViewer } from './use-viewer.ts';
 const editGrey = () => cssVar('--edit-rest') || '#dcdfe4';
 import type { Viewer } from './viewer.ts';
 import { TempFrame } from '../ui/TempFrame.tsx';
-import { editedSolids, revealSolids, unhiddenView } from './reveal.ts';
 import { beam3DEscape } from './beam-3d.ts';
 import { tab3D } from './tab-3d.ts';
 import { editKey } from '../interaction/keyboard.ts';
 import './view3d.css';
 import { selected3dIds } from './selection-3d.ts';
-import { surfacePatternLines } from './surface-pattern-lines.ts';
-import { paintedFaceSheets, surfaceColorSolids } from './surface-colors-3d.ts';
 
 /** Horní řádek 3D okna: záložky pohledů a vpravo Zobrazit vše / výběr ve 3D a Zavřít (dřív samostatná hlavička;
  *  připomínka uživatele 2026-11-30 – méně řádků nad 3D modelem). Název („3D · Celý model“) je štítek v rohu. */
@@ -75,6 +70,35 @@ function Bar3D(props: { s: Session; raw: readonly Solid[]; viewer: Viewer | null
   );
 }
 
+/** Klávesy 3D okna. Posluchač se přihlásí jednou a volá vždy poslední `toggleWalk` (nález 55-2). */
+function useKeys3D(s: Session, toggleWalk: () => void) {
+  const walk = useRef(toggleWalk);
+  walk.current = toggleWalk;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      // Tab ve 3D: předvýběr kandidátů pod kurzorem (skupiny-rozbor 19).
+      const field = e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement;
+      if (e.key === 'Tab' && is3DFocused(s) && !field && tab3D(s, e.shiftKey))
+        return (e.preventDefault(), s.changed());
+      if (e.key === 'Escape' && is3DFocused(s) && beam3DEscape(s)) return (e.preventDefault(), s.changed());
+      // 3D místo jediného okna: půdorys klávesy nepřijímá, Del / Backspace / Ctrl+Z zpracuje 3D okno samo.
+      if (view3d(s).solo && is3DFocused(s) && !field && editKey(s, keyInfo(e))) return e.preventDefault();
+      if (e.key !== 'F3' || !e.shiftKey) return;
+      e.preventDefault();
+      walk.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [s]);
+}
+
+const keyInfo = (e: KeyboardEvent) => ({
+  key: e.key,
+  shift: e.shiftKey,
+  ctrl: e.ctrlKey || e.metaKey,
+  alt: e.altKey,
+});
+
 /** Otáčet / posouvat a procházka (jen ovládání kamery, ne data pohledu); Shift+F3 procházka. */
 function useCameraUi(s: Session, viewer: Viewer | null): CameraUi {
   const [tool, setToolState] = useState<DragTool>('orbit');
@@ -94,28 +118,7 @@ function useCameraUi(s: Session, viewer: Viewer | null): CameraUi {
     viewer.walk.start((s.model.storeys[s.storeyId]?.elevation ?? 0) / 1000);
     setWalking(true);
   };
-  useEffect(() => {
-    const keyInfo = (e: KeyboardEvent) => ({
-      key: e.key,
-      shift: e.shiftKey,
-      ctrl: e.ctrlKey || e.metaKey,
-      alt: e.altKey,
-    });
-    const onKey = (e: KeyboardEvent) => {
-      // Tab ve 3D: předvýběr kandidátů pod kurzorem (skupiny-rozbor 19).
-      const field = e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement;
-      if (e.key === 'Tab' && is3DFocused(s) && !field && tab3D(s, e.shiftKey))
-        return (e.preventDefault(), s.changed());
-      if (e.key === 'Escape' && is3DFocused(s) && beam3DEscape(s)) return (e.preventDefault(), s.changed());
-      // 3D místo jediného okna: půdorys klávesy nepřijímá, Del / Backspace / Ctrl+Z zpracuje 3D okno samo.
-      if (view3d(s).solo && is3DFocused(s) && !field && editKey(s, keyInfo(e))) return e.preventDefault();
-      if (e.key !== 'F3' || !e.shiftKey) return;
-      e.preventDefault();
-      toggleWalk();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
+  useKeys3D(s, toggleWalk);
   return { tool, setTool, walking, toggleWalk };
 }
 
@@ -162,40 +165,28 @@ function usePickable(viewer: Viewer | null, hidden: readonly string[] | null | u
   }, [viewer, key]);
 }
 
-/** Tělesa a povrchy 3D pohledu: rozsah podlaží, dočasné skrytí / izolace, ořezový kvádr a řez rovinou. */
-function useScene(s: Session) {
-  const v = active3d(s);
-  const reveal = view3d(s).reveal;
-  const openCab = view3d(s).openCabinets;
-  const raw = useMemo(() => {
-    const storeys = v.storeyIds ? new Set(v.storeyIds) : null;
-    if (!reveal)
-      return editedSolids(modelSolids(s.model, v, null, storeys, openCab), editedIds(s), editGrey());
-    // Zobrazit skryté prvky: tělesa i se skrytými, skryté červeně, ostatní bledě (reveal.ts).
-    const all = modelSolids(s.model, unhiddenView(v), null, storeys, openCab);
+/** Zvýrazní vybrané prvky (výběr je společný s půdorysem). */
+function useSelected(s: Session, viewer: Viewer | null, solids: readonly Solid[]) {
+  const picked = selected3dIds(s.selection);
+  useEffect(() => viewer?.setSelection(picked), [viewer, solids, picked.join(',')]);
+}
+
+/** Tělesa a povrchy 3D pohledu; scéna si je pamatuje a po změně přepočítá jen dotčené (scene-cache.ts). */
+function useScene(s: Session): SceneContent {
+  const cache = useRef<SceneCache | null>(null);
+  const view = active3d(s);
+  const { reveal, openCabinets } = view3d(s);
+  return useMemo(() => {
     const colors = { hidden: cssVar('--reveal') || '#d62828', ghost: cssVar('--reveal-ghost') || '#b4b4b4' };
-    return revealSolids(s.model, v, all, colors);
-  }, [s.model, v, reveal, openCab, groupUi(s).edit]);
-  const box = v.sectionBox;
-  const cut = v.cutPlane;
-  const solids = useMemo(() => {
-    const boxed = box ? clipSolids(raw, box) : raw;
-    const cutDone = cut && exactCut(cut) ? cutSolids(boxed, cut) : boxed;
-    // Barva plochy podle povrchu (navrh-povrchove-srafy Rozhodl Code 23).
-    return surfaceColorSolids(s.model, cutDone);
-  }, [raw, box, cut]);
-  const surfaces = useMemo(() => {
-    if (reveal) return { sheets: [], joints: [] };
-    const rooms = viewSheets(s.model, v, null, box);
-    return { ...rooms, sheets: [...rooms.sheets, ...paintedFaceSheets(s.model, solids)] };
-  }, [s.model, v, box, reveal, solids]);
-  // Povrchové šrafy (navrh-povrchove-srafy P4) z oříznutých těles – kreslí se jako spáry obkladů.
-  const patterns = useMemo(
-    () => (reveal ? [] : surfacePatternLines(s.model, v, solids)),
-    [s.model, v, solids, reveal],
-  );
-  const joints = useMemo(() => [...surfaces.joints, ...patterns], [surfaces.joints, patterns]);
-  return { raw, solids, sheets: surfaces.sheets, joints };
+    return (cache.current ??= new SceneCache()).build({
+      model: s.model,
+      view,
+      openCabinets,
+      edited: editedIds(s),
+      grey: editGrey(),
+      reveal: reveal ? colors : null,
+    });
+  }, [s.model, view, reveal, openCabinets, groupUi(s).edit]);
 }
 
 export function View3DWindow({ s }: { s: Session }) {
@@ -210,8 +201,7 @@ export function View3DWindow({ s }: { s: Session }) {
   useEffect(() => viewer?.setBox(v.sectionBox), [viewer, v.sectionBox]);
   useEffect(() => viewer?.fit(), [viewer, st.fit]);
   usePickable(viewer, st.reveal ? v.hiddenElements : null);
-  const picked = selected3dIds(s.selection);
-  useEffect(() => viewer?.setSelection(picked), [viewer, solids, picked.join(',')]);
+  useSelected(s, viewer, solids);
   const cam = useCameraUi(s, viewer);
   const hover = useHover3D(s, viewer);
   const title =

@@ -7,7 +7,7 @@ import type { Id, View3d } from '@bim-light/core';
 import type { Box3D } from './clip.ts';
 import type { Session } from '../session/session.ts';
 import { tabExists, windowTabs, withTab, type ViewTab } from '../session/tabs.ts';
-import { selectionElements } from './scene-model.ts';
+import { selectionElements } from './pick-element.ts';
 import { enterTool3D, leaveTool3D } from './tool-3d.ts';
 
 export interface View3DState {
@@ -58,19 +58,7 @@ export function view3d(s: Session): View3DState {
  * prvky a hostitele vybraných otvorů; bez výběru, nebo Zobrazit vše (Shift+F4) dočasný stav zruší (jako Archicad).
  */
 export function show3D(s: Session, selection: boolean) {
-  const ids = selection
-    ? [
-        ...selectionElements(
-          s.model,
-          s.selection.walls,
-          s.selection.openings,
-          s.selection.slabs,
-          s.selection.slabOpenings,
-          s.selection.roofs,
-          s.selection.beams,
-        ),
-      ]
-    : [];
+  const ids = selection ? [...selectionElements(s.model, s.selection.ids())] : [];
   const viewId = active3d(s).id;
   if (ids.length) s.run('view.isolateTemporary', { viewId, elementIds: ids });
   else if (active3d(s).temporary) s.run('view.resetTemporary', { viewId });

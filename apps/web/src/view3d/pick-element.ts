@@ -1,27 +1,38 @@
-// Prvek pod kurzorem ve 3D, který jde vybrat kliknutím (zamčená vrstva = jako do prázdna). Prvky mimo
-// `elements` (okna, schodiště, zábradlí, skříně, pracovní desky, předměty) mají vlastní seznamy v modelu.
-import { subjectState, type Category, type GraphicView, type Model } from '@bim-light/core';
+// Prvek pod kurzorem ve 3D, který jde vybrat kliknutím, a prvky pro „Zobrazit výběr ve 3D“. O druhu rozhoduje
+// registr druhů jádra (nálezy 57-2, 55-3): nový druh s tělesem jde vybrat a izolovat bez úprav tady.
+import {
+  hostIdsOf,
+  itemOf,
+  itemSubject,
+  rulesFor,
+  subjectState,
+  type GraphicView,
+  type Id,
+  type Model,
+} from '@bim-light/core';
+import { BODY_KINDS } from './scene-kinds.ts';
 
+/** Prvek, který klik na těleso `id` vybere; zamčená vrstva 3D pohledu = jako do prázdna. */
 export function pickedElement(
   m: Model,
   view: GraphicView,
   id: string | null,
 ): { readonly id: string } | undefined {
-  if (!id) return undefined;
-  // Zamčená vrstva 3D pohledu (panel Vrstvy ve 3D) = prvek nejde vybrat, klik jde jako do prázdna.
-  // Strom vrstev: skříň a předmět mají vlastní podkategorii (druh), proto i `kind` (kontrola rozdílu H1).
-  const free = (category: Category, kind?: string) =>
-    !subjectState(m.display, view, kind ? { category, kind } : { category }).locked;
-  const hit = m.elements[id];
-  if (hit) return free(hit.category) ? hit : undefined;
-  if (m.openings[id]?.fill) return m.openings[id]; // okno / dveře ve 3D = otvor s výplní
-  if (m.slabOpenings[id]?.fill) return m.slabOpenings[id]; // střešní okno
-  const other = [
-    [m.stairs[id], 'stair', 'stair'], // schodiště (S2)
-    [m.railings[id], 'railing', 'railing'], // zábradlí (S3)
-    [m.cabinets[id], 'furniture', 'cabinet'], // skříň (nábytek N1)
-    [m.worktops?.[id], 'furniture', 'worktop'], // pracovní deska (E4e; připomínka uživatele 2026-12-13)
-    [m.items?.[id], 'furniture', 'item'], // volný předmět (předměty P1; připomínka uživatele 2026-12-13)
-  ] as const;
-  return other.find(([el, category, kind]) => el && free(category, kind))?.[0];
+  const it = id ? itemOf(m, id) : null;
+  if (!it || !rulesFor(it.kind).selectable) return undefined;
+  // Otvor má ve 3D vlastní těleso, jen když má výplň (okno, dveře, střešní okno).
+  if ((it.kind === 'opening' || it.kind === 'slabOpening') && !it.record.fill) return undefined;
+  return subjectState(m.display, view, itemSubject(it)).locked ? undefined : it.record;
+}
+
+/** Prvky pro „Zobrazit výběr ve 3D“ (F4): vybrané prvky s tělesem a hostitelé vybraných otvorů. */
+export function selectionElements(m: Model, ids: readonly Id[]): Set<Id> {
+  return new Set(
+    ids.flatMap((id) => {
+      const it = itemOf(m, id);
+      if (!it) return [];
+      if (BODY_KINDS.has(it.kind)) return [id];
+      return rulesFor(it.kind).annotation ? [] : hostIdsOf(it);
+    }),
+  );
 }

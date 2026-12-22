@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { buildSample, findSample, getWall, sequentialIds, vec, wallHeight, type View } from '@bim-light/core';
 import { fixture, type Fixture } from '../../../../packages/core/src/testing/fixture.ts';
-import { modelSolids, selectionElements } from './scene-model.ts';
+import { selectionElements } from './pick-element.ts';
+import { modelSolids } from './scene-model.ts';
 import { sliceLayer, shapeArea } from './slice.ts';
 import { wallSolids, type Solid } from './solids.ts';
 
@@ -132,7 +133,7 @@ describe('3D náhled / co je vidět: filtr rekonstrukce a vrstvy aktivního pohl
     const f = fixture();
     const id = f.line(vec(0, 0), vec(5000, 0));
     const [o] = f.run('opening.create', { wallId: id, offset: 1000, width: 900 });
-    expect(selectionElements(f.model, [], [o!])).toEqual(new Set([id]));
+    expect(selectionElements(f.model, [o!])).toEqual(new Set([id]));
   });
 });
 

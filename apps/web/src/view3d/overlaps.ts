@@ -55,18 +55,39 @@ function cutBand(s: Slab, over: readonly Boxed2[]): Slab[] {
   return out;
 }
 
+const boxes = new WeakMap<Slab, Boxed2>();
+
+/** Pás s obálkou (pamatuje se – pás se nemění). */
+function boxOf(slab: Slab): Boxed2 {
+  let b = boxes.get(slab);
+  if (!b) boxes.set(slab, (b = { slab, box: bbox(slab.shape) }));
+  return b;
+}
+
+/** Pásy těles, které zasahují do některého pásu tělesa `s` (jen ty ho mohou vyříznout). */
+export function overlapping(s: Solid, over: readonly Solid[]): Slab[] {
+  const own = s.slabs.map(boxOf);
+  return over
+    .flatMap((o) => o.slabs)
+    .filter((x) =>
+      own.some((b) => x.z0 < b.slab.z1 - EPS && x.z1 > b.slab.z0 + EPS && touch(b.box, boxOf(x).box)),
+    );
+}
+
+/** Těleso bez částí, které zabírají pásy `over`; null = nic nezbylo. */
+export function withoutOverlap(s: Solid, over: readonly Slab[]): Solid | null {
+  if (!over.length) return s;
+  const boxed = over.map(boxOf);
+  const slabs = s.slabs.flatMap((b) => cutBand(b, boxed));
+  return slabs.length ? { ...s, slabs } : null;
+}
+
 /** Tělesa bez překryvů: `priority(elementId)` – vyšší číslo vyřízne nižší; stejná priorita se nemění. */
 export function resolveOverlaps(solids: readonly Solid[], priority: (id: string) => number): Solid[] {
-  const all = solids.map((s) => ({
-    p: priority(s.elementId),
-    bands: s.slabs.map((slab) => ({ slab, box: bbox(slab.shape) })),
-  }));
   return solids.flatMap((s) => {
     if (s.mesh) return [s];
     const p = priority(s.elementId);
-    const over = all.filter((o) => o.p > p).flatMap((o) => o.bands);
-    if (!over.length) return [s];
-    const slabs = s.slabs.flatMap((b) => cutBand(b, over));
-    return slabs.length ? [{ ...s, slabs }] : [];
+    const over = solids.filter((o) => priority(o.elementId) > p);
+    return withoutOverlap(s, overlapping(s, over)) ?? [];
   });
 }

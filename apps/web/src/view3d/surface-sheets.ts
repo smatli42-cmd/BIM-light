@@ -1,14 +1,14 @@
-// Povrchy místností ve 3D (prvky stavby 9): spočítané plochy z jádra (`allSurfaces`, stejný zdroj jako
+// Povrchy místností ve 3D (prvky stavby 9): spočítané plochy z jádra (`roomSurfaces`, stejný zdroj jako
 // výkaz a rozvinutý pohled) jako tenké plochy 1 mm před lícem, v barvě a průhlednosti z funkce grafiky
 // (`surfaceLook`, kategorie covering). Plocha bez úpravy se nekreslí (zůstane materiál stěny / desky).
 // Rovinná plocha se rozloží na trojúhelníky přímo, válcová (líc oblouku) po pruzích mřížky úhlů jádra.
 // Plochy se kreslí s polygon offsetem dopředu, aby na dálku vyhrály nad lícem (1 mm na to nestačí). Jen čtení jádra, mm.
 import { ShapeUtils, Vector2 } from 'three';
 import {
-  allSurfaces,
   categoryState,
   clipRect,
   gridCount,
+  roomSurfaces,
   surfaceLook,
   surfaceNormal,
   surfacePoint,
@@ -18,6 +18,7 @@ import {
   type Id,
   type Model,
   type PlanePolygon,
+  type Room,
   type Vec2,
 } from '@bim-light/core';
 
@@ -105,23 +106,41 @@ export function sheetTriangles(s: CoveringSurface): number[] {
   return out;
 }
 
-function wanted(s: CoveringSurface, f: SheetFilter): boolean {
+/** Povrch s tím, podle čeho ho 3D pohled ukáže nebo vynechá. */
+export interface PlacedSheet {
+  readonly sheet: Sheet;
+  readonly storeyId: Id;
+  /** Stěna, na které povrch leží; chybí = podlaha nebo strop. */
+  readonly wallId: Id | undefined;
+}
+
+/** Ukáže filtr povrch? */
+export function wanted(s: Omit<PlacedSheet, 'sheet'>, f: SheetFilter): boolean {
   if (f.storeys && !f.storeys.has(s.storeyId)) return false;
   if (s.wallId === undefined) return !f.only;
   return f.walls.has(s.wallId) && (!f.only || f.only.has(s.wallId));
 }
 
-/** Povrchy s úpravou pro 3D pohled `view` (vrstva, filtr rekonstrukce, pravidla přes funkci grafiky). */
-export function surfaceSheets(model: Model, view: GraphicView, f: SheetFilter): Sheet[] {
+/** Povrchy místnosti s úpravou (vrstva, filtr rekonstrukce, pravidla přes funkci grafiky), bez filtru rozsahu. */
+export function roomSheets(model: Model, view: GraphicView, room: Room): PlacedSheet[] {
+  // Místnost bez úprav povrchů nemá co kreslit – plochy se ani nepočítají (nález 55-1).
+  if (!room.coverings || room.variant.kind !== 'main') return [];
   if (!categoryState(model.display, view, 'covering').visible) return [];
-  return allSurfaces(model).flatMap((s) => {
-    const room = model.rooms[s.roomId];
-    if (!s.typeId || !room || room.variant.kind !== 'main' || !wanted(s, f)) return [];
+  return roomSurfaces(model, room).flatMap((s) => {
+    if (!s.typeId) return [];
     const look = surfaceLook(model, room, s.typeId, view);
     if (!look.visible || !look.color) return [];
     const positions = sheetTriangles(s);
     if (!positions.length) return [];
     const opacity = 1 - Math.min(100, Math.max(0, look.transparency)) / 100;
-    return [{ id: s.id, roomId: s.roomId, color: look.color, opacity, positions }];
+    const sheet = { id: s.id, roomId: s.roomId, color: look.color, opacity, positions };
+    return [{ sheet, storeyId: s.storeyId, wallId: s.wallId }];
   });
 }
+
+/** Povrchy s úpravou pro 3D pohled `view` po filtru stěn, podlaží a výběru. */
+export const surfaceSheets = (model: Model, view: GraphicView, f: SheetFilter): Sheet[] =>
+  Object.values(model.rooms)
+    .flatMap((r) => roomSheets(model, view, r))
+    .filter((x) => wanted(x, f))
+    .map((x) => x.sheet);
