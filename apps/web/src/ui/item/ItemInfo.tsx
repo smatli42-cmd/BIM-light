@@ -17,6 +17,7 @@ import { ItemSymbolInfo } from './ItemSymbolInfo.tsx';
 import { FurnitureFacts } from '../furniture/FurnitureFacts.tsx';
 import { ApplianceFactsSection, ApplianceTypeSection } from './ApplianceInfo.tsx';
 import { MountSection } from './MountInfo.tsx';
+import { TypeSeating } from './SeatingInfo.tsx';
 import { openTemplateEditor } from '../../session/template-editor.ts';
 import { TemplateShare } from './TemplateShare.tsx';
 import { ItemFunctionFields } from './ItemFunctionInfo.tsx';
@@ -77,8 +78,8 @@ function ParamField({
 
 type Update = (p: Record<string, unknown>) => void;
 
-function TypeSection(props: { s: Session; type: ItemType; itemId: string; update: Update }) {
-  const { s, type, update } = props;
+function TypeSection(props: { s: Session; type: ItemType; it: Item; update: Update }) {
+  const { s, type, it, update } = props;
   const t = typeTemplate(s.model, type);
   const sameTemplate = Object.values(s.model.itemTypes).filter(
     (x) => sourceKey(x.source) === sourceKey(type.source),
@@ -92,11 +93,12 @@ function TypeSection(props: { s: Session; type: ItemType; itemId: string; update
       <Txt label="Označení" testid="item-type-mark" value={type.mark} on={(v) => setType({ mark: v })} />
       <Txt label="Název" testid="item-type-name" value={type.name} on={(v) => setType({ name: v })} />
       <ItemFunctionFields s={s} type={type} />
+      <TypeSeating s={s} type={type} it={it} />
       <ItemSymbolInfo s={s} type={type} />
       <button
         data-testid="item-type-duplicate"
         title="Kopie typu s dalším označením; kus ji hned dostane – pak ji přejmenuj a uprav"
-        onClick={() => s.run('itemType.duplicate', { typeId: type.id, itemIds: [props.itemId] })}
+        onClick={() => s.run('itemType.duplicate', { typeId: type.id, itemIds: [it.id] })}
       >
         Duplikovat typ
       </button>
@@ -175,7 +177,7 @@ function OneItem({ s, it }: { s: Session; it: Item }) {
           <FurnitureFacts s={s} id={it.id} />
         </Section>
       )}
-      <TypeSection s={s} type={type} itemId={it.id} update={update} />
+      <TypeSection s={s} type={type} it={it} update={update} />
       <Section title="Šablona" info="Šablonu kusu jde uložit jako .json a načíst v jiném projektu (PS8).">
         <div data-testid="item-template-name">{t.name}</div>
         {'custom' in type.source && <EditTemplate s={s} id={type.source.custom} />}

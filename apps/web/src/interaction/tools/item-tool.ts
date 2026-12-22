@@ -93,6 +93,7 @@ export class ItemTool implements Tool {
       status: this.s.options.newStatus,
       ...(cabinetId && { mount: { kind: 'slot', cabinetId } }),
       ...(face && { mount: { kind: 'face', host: face } }),
+      ...(d.seating && { seating: d.seating }),
     };
   }
 

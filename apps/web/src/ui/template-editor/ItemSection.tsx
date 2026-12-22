@@ -1,7 +1,8 @@
-// Sekce Předmět: název šablony, značka kusů, funkce a kam se kus dá uložit (itemTemplate.rename a setInfo).
+// Sekce Předmět: název šablony, značka kusů, funkce, kam se kus dá uložit a jak sedí v desce (itemTemplate.rename a setInfo).
 import { FUNCTION_RULES, ITEM_FUNCTIONS, type CustomTemplate, type ItemMountKind } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Labeled, Pick, Row, TextInput } from './inputs.tsx';
+import { SeatingFields } from './SeatingFields.tsx';
 
 const MOUNTS: readonly (readonly [ItemMountKind, string])[] = [
   ['free', 'volně na podlahu'],
@@ -74,6 +75,7 @@ export function ItemSection({ s, t }: { s: Session; t: CustomTemplate }) {
         />
       </Row>
       <Mounts s={s} t={t} />
+      <SeatingFields s={s} t={t} />
     </>
   );
 }
