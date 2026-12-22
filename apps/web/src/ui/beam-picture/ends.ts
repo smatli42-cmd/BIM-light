@@ -120,7 +120,7 @@ export function endsPicture(m: Model, t: BeamType, { w, h }: StageSize): string 
   // Řez, který přesahuje horní líc (vodorovně, pod úhlem), zabere šířku navíc.
   const [left, right] = [Math.min(0, tip[0][0]), Math.max(0, tip[1][0] - tip[2][0])];
   const side = cb.kind === 'miter' || ca.kind === 'miter' ? 50 : 0;
-  const L = Math.min((w - 170 - side + left - right) / C, (h - 130) / S);
+  const L = Math.min((w - 170 - side + left - right) / C, (h - 130 - H) / S);
   // Sousední prvek u konce posune trám o půl své šířky doleva.
   const x0 = (w - L * C) / 2 - (left + right) / 2 - 17;
   const A: P2 = [x0, h / 2 + (S * L) / 2 - (C * H) / 2];

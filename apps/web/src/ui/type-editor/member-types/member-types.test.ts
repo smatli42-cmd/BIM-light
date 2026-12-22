@@ -61,6 +61,18 @@ describe(`${M}: trámy a zábradlí`, () => {
     expect(railingSums(model, odd)).toMatchObject({ post: 'bez sloupků', fill: 'bez výplně' });
   });
 
+  it(`${M} 2.5: značky zakončení jsou na obou koncích i při ohybu a přesahu jen na jednom`, () => {
+    const z = railing('Z1');
+    const marks = (extensionStart: number, extensionEnd: number) => {
+      const t = { ...z, end: 'down' as const, extensionStart, extensionEnd };
+      const model = { ...m, railingTypes: { ...m.railingTypes, [z.id]: t } };
+      const svg = pictures(RAILING_KIND, z.id, model)[0]!.svg;
+      return [...svg.matchAll(/class="he" data-d="endk" d="M([\d.]+)/g)].map((x) => Number(x[1]));
+    };
+    for (const [left = 0, right = 0] of [marks(0, 300), marks(300, 0), marks(0, 0), marks(300, 300)])
+      expect(right - left).toBeGreaterThan(200);
+  });
+
   it(`${M} 1: kóta v náhledu patří svému poli; výška zábradlí se jen čte`, () => {
     const field = (kind: (typeof KINDS)[number], mark: string, d: string) =>
       dimFieldOf(null as never, kind.defs(m, idOf(mark)), d)?.id ?? null;

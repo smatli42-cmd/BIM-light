@@ -42,8 +42,8 @@ Nové: materiál madla, sloupků a výplně, popis do výpisu, třída IFC trám
    Zakončení vázané na jiný prvek se hledá do 500 mm od konce; když tam nic není, konec je kolmý.
 2. **Pod úhlem** má navíc pole „Úhel od kolmého řezu“ (výchozí 30°); maketa ho nekreslí.
 3. **Prvek krovu** nemusí být zadaný – pak ho určuje nástroj Trám. Odkaz „Nechat na nástroji Trám“ volbu zruší.
-4. **Třída IFC** je výchozí „podle prvku krovu“: krokev je `IfcMemberType`, vaznice `IfcBeamType`. Maketa ukazuje u
-   krokve `IfcBeamType`. U zábradlí je jediná možná, proto je jen napsaná.
+4. **Třída IFC** je výchozí „podle prvku krovu“: krokev i vaznice jsou `IfcMemberType`, trám `IfcBeamType`.
+   Maketa ukazuje `IfcBeamType` i u krokve a vaznice. U zábradlí je jediná možná, proto je jen napsaná.
 5. **Materiál** se jmenuje podle knihovny programu („dřevo C24“), maketa píše „smrk C24“. Zábradlí má v knihovně
    „ocel“, ne nerez.
 6. **Příčle nahoře a dole kolem prutů** nejsou: program je nekreslí ani ve výkresu a 3D, náhled je proto neukazuje.
@@ -52,7 +52,10 @@ Nové: materiál madla, sloupků a výplně, popis do výpisu, třída IFC trám
 8. **Délka kotvení** se měří od horní hrany podlahy, protože tak ji počítá program; v maketě začíná pod podlahou.
 9. **Sloupky kotvené z boku** jdou v Pohledu přes čelo desky a nemají patku; maketa kreslí patku i u nich.
 10. **Lanka v seznamu** jsou „lanka po 100“, ne počet: ten závisí na výšce kusu.
-11. **Náhrada při mazání** se týká i sloupků schodiště a nastavení krovu. Trám z generátoru, který dostane kopii typu,
-    se zamkne, aby ho krov nepřepsal.
+11. **Náhrada při mazání** se týká i sloupků schodiště a nastavení krovu; trámy z generátoru se s náhradou dál
+    přepočítávají. Trám z generátoru, který dostane **kopii** typu, se zamkne, aby ho krov nevrátil.
 12. **Skupina „Ostatní“** v seznamu trámů je pro jiné materiály než dřevo a ocel; prázdná se neukazuje.
 13. **Věta o přesahu** v Koncích madla („platí na koncích na rameni schodů“) je navíc proti maketě.
+14. **Nový typ zábradlí ze vzoru** je vždy čistý vzor z knihovny. Dřív se kopíroval typ v projektu i s úpravami;
+    platí i bez přepínače, protože příkaz je společný.
+15. **Výchozí prvek krovu** převezme nástroj Trám, když typ vybereš v panelu nebo ho změníš v editoru.

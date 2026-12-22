@@ -4,12 +4,12 @@ import {
   BEAM_H_ALIGNS,
   DEFAULT_V_ALIGN,
   type BeamHAlign,
-  type BeamRole,
   type BeamVAlign,
   type Status,
 } from '@bim-light/core';
 import { beamDefaults, beamTypeOfDefaults } from '../../session/beam-defaults.ts';
 import { beamMethod, beamPlaceDefaults } from '../../session/beam-place-defaults.ts';
+import { pickBeamRole, pickBeamType } from '../../session/beam-role.ts';
 import type { Session } from '../../session/session.ts';
 import { mm } from '../field-picture/drawing.ts';
 import { NumField } from '../field-picture/NumField.tsx';
@@ -50,7 +50,7 @@ export function NewBeamPanel({ s, drafts }: { s: Session; drafts: Drafts }) {
       />
       <div class="fp-scroll">
         <div class="fp-plain">
-          <RoleGrid testid="new-beam-role" value={d.role} onPick={(r) => pickRole(s, r)} />
+          <RoleGrid testid="new-beam-role" value={d.role} onPick={(r) => pickBeamRole(s, r)} />
           <NewType s={s} />
         </div>
         <Fold {...fold('place')} icon="select" title="Umístění" sum={placeSummary(s)}>
@@ -70,24 +70,6 @@ export function NewBeamPanel({ s, drafts }: { s: Session; drafts: Drafts }) {
       </div>
     </>
   );
-}
-
-/** Jiný prvek = jeho výchozí čára a metoda; nástroj se vytvoří znovu (rozpracovaný klik se zruší). */
-function pickRole(s: Session, r: BeamRole) {
-  const d = beamDefaults(s);
-  d.role = r;
-  d.vAlign = null;
-  beamPlaceDefaults(s).method = null;
-  s.setTool('beam');
-}
-
-/** Typ s výchozím prvkem krovu nastaví i prvek (editor typů, sekce Výchozí prvek krovu). */
-function pickType(s: Session, typeId: string) {
-  const d = beamDefaults(s);
-  d.typeId = typeId;
-  const role = s.model.beamTypes[typeId]?.role;
-  if (role && role !== d.role) pickRole(s, role);
-  else s.changed();
 }
 
 function placeSummary(s: Session): string {
@@ -124,7 +106,7 @@ function NewType({ s }: { s: Session }) {
           testid="new-beam-type"
           value={d.typeId}
           options={typeOptions(s.model, d.role)}
-          onPick={(v) => pickType(s, v)}
+          onPick={(v) => pickBeamType(s, v)}
         />
       </Stack>
       <LinkBtn
