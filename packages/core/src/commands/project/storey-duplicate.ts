@@ -11,6 +11,7 @@ import { selectionByKind, storeyItems } from '../../rules/items.ts';
 import { copySelection, MOVERS, selectionSize } from '../../transform/registry.ts';
 import type { SelectionKey } from '../../transform/types.ts';
 import { storeyOf } from '../lookup.ts';
+import { nextRoomNumber } from '../../room/queries.ts';
 import { S } from '../schema.ts';
 import { defineCommand, type CommandContext } from '../types.ts';
 import { runInsert } from './storey-insert.ts';
@@ -45,6 +46,18 @@ function keepTops(m: Model, before: Model, map: ReadonlyMap<Id, Id>): Model {
   return { ...m, elements, rooms };
 }
 
+/** Kopie místností s automatickým číslem („1.02“) dostanou číslo nového podlaží (fronta K7-3). */
+function renumberRooms(m: Model, created: readonly Id[], storeyId: Id): Model {
+  const auto = created
+    .flatMap((id) => m.rooms[id] ?? [])
+    .filter((r) => /^-?\d+\.\d+$/.test(r.number))
+    .sort((a, b) => a.number.localeCompare(b.number, 'cs', { numeric: true }));
+  const rooms = { ...m.rooms };
+  for (const r of auto) rooms[r.id] = { ...r, number: '' };
+  for (const r of auto) rooms[r.id] = { ...r, number: nextRoomNumber({ ...m, rooms }, storeyId) };
+  return { ...m, rooms };
+}
+
 /** Zkopíruje obsah podlaží `fromId` na podlaží `toId` (na stejné místo). Vrací model a id kopií. */
 function copyContent(m: Model, before: Model, fromId: Id, toId: Id, ctx: CommandContext) {
   const sel = selectionByKind(m, storeyContent(m, fromId));
@@ -52,7 +65,8 @@ function copyContent(m: Model, before: Model, fromId: Id, toId: Id, ctx: Command
   const r = copySelection(m, sel, [FAR], ctx);
   const map = r.maps[0] ?? new Map<Id, Id>();
   const out = keepTops(retarget(r.model, new Set(r.created), map, toId), before, map);
-  return { model: returnFromFar(out, r.created, ctx), created: r.created };
+  const back = returnFromFar(out, r.created, ctx);
+  return { model: renumberRooms(back, r.created, toId), created: r.created };
 }
 
 export const storeyDuplicate = defineCommand<{ storeyId: Id; withElements?: boolean; name?: string }>({

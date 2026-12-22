@@ -124,3 +124,21 @@ describe('revize 06-5: kopie podlaží kopíruje vše, co podlaží patří', ()
     expect(offsets(copyId as Id)).toEqual(offsets(f.storeyId));
   });
 });
+
+describe('fronta K7-3: kopie místnosti dostane číslo svého podlaží', () => {
+  it('fronta K7-3: z „1.01“ a „1.02“ vznikne v novém podlaží „2.01“ a „2.02“', () => {
+    const f = fixture();
+    const storeyId = f.storeyId;
+    f.run('wall.rectangle', { storeyId, typeId: f.type('Zdivo 300'), a: vec(0, 0), b: vec(9000, 6000) });
+    f.line(vec(4500, 0), vec(4500, 6000));
+    f.run('room.create', { storeyId, point: vec(2000, 3000) });
+    f.run('room.create', { storeyId, point: vec(7000, 3000) });
+    const [copy] = f.run('storey.duplicate', { storeyId });
+    const numbers = (id: string) =>
+      Object.values(f.model.rooms)
+        .filter((r) => r.storeyId === id)
+        .map((r) => r.number);
+    expect(numbers(storeyId)).toEqual(['1.01', '1.02']);
+    expect(numbers(copy!)).toEqual(['2.01', '2.02']);
+  });
+});
