@@ -7,8 +7,8 @@ Náhled dalších etap (od T2): `nahledy/tvary3d`, ukázka `?ukazka=tvary3d`; u�
 
 | Etapa | Obsah | Stav |
 |---|---|---|
-| T1 | síť trojúhelníků v jádru: kontrola, řez, pohled, 3D | rozpracováno |
-| T2 | rotace profilu, trubka po dráze | – |
+| T1 | síť trojúhelníků v jádru: kontrola, řez, pohled, 3D | hotovo 2026-12-22, `auto/tvary3d-t1` |
+| T2 | rotace profilu, trubka po dráze (`SCHEMA_VERSION` 141) | hotovo 2026-12-22, náhled `nahledy/tvary3d` |
 | T3 | přechod mezi obrysy (loft) | – |
 | T4 | prohlubeň | – |
 | T5 | vestavěné zařizovací předměty (schválení vzhledu) | – |
@@ -40,3 +40,17 @@ Náhled dalších etap (od T2): `nahledy/tvary3d`, ukázka `?ukazka=tvary3d`; u�
 6. `itemTemplate.language / evaluate / flex` tvary popisují a zkoušejí; `evaluate` nevypisuje síť, jen počet trojúhelníků.
 7. Půdorys: silueta shora a vyznačené hrany (vnitřní okraj mísy) podle podrobnosti jako u ostatních dílů.
 8. AI jen příkazy založí umyvadlo na desku se sifonem a výřezem, změní průměr a zkontroluje řez; jeden krok Zpět.
+
+## Rozhodl Code
+
+- **Bod dílu** u rotace leží na ose ve výšce 0 profilu, u trubky je počátek dráhy; `dx / dy / dz` tvary nemají (velikost
+  plyne z profilu a dráhy). Oblouky profilu se dělí po 7,5–22,5°, rotace má výchozích 48 dílků na kruh, trubka 24.
+- **Hrany:** zlom profilu ostřejší než 25° se vyznačí sám (stejná mez jako hladké stínování ve 3D), pole `edges` přidá
+  další body profilu (vnitřní okraj mísy). Obě čela půlkruhu leží v jedné rovině, proto na ose hranu nemají.
+- **Trubka:** bez `bend` se lomí pokosem, lom nad 150° je chyba. Uzavřená dráha se nedělá – prstenec je rotace kruhu.
+- **Díl výřez** zůstává kvádr, válec nebo obrys; **vlastní úchytka čela** rotaci a trubku neumí (chyba při uložení),
+  protože úchytky počítají skříně z hranolů.
+- **Rovina řezu přesně v líci** tělesa řez dá (jako u hranolů). Průmět sítě v témže řezu se drží v mezipaměti.
+- **Limit** 20 000 trojúhelníků na kus; chyba je u dílu, který ho překročí.
+- **Kus se zastaralou šablonou** (`stale.shape`) drží poslední platný tvar včetně sítě, ta se tedy v tomto jediném
+  případě uloží do souboru.
