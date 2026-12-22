@@ -45,6 +45,19 @@ describe('pravidla-interakce / Výběr v okně řezu (pokyn uživatele 2026-11-2
     expect(hits).not.toContain(slab);
   });
 
+  it('Rozhodl Code 154 / výběr v řezu (fronta K5b-3): přesný zásah zadního prvku má přednost před předním jen v toleranci', () => {
+    const f = fixture();
+    const { wall, back, s } = scene(f);
+    const cut = sectionShapes(f.model, s).find((x) => x.id === wall && x.depth === -1);
+    const right = Math.max(...(cut?.shapes ?? []).flatMap((sh) => sh.outer.map((q) => q.x)));
+    // 10 mm vedle řezané stěny: tolerance 50 ji chytí, bod ale leží přesně v zadní stěně.
+    expect(sectionPickAt(f.model, s, v(right + 10, 500), 50).slice(0, 2)).toEqual([back, wall]);
+    // Uvnitř řezané stěny vyhrává ona, i když je zadní stěna za ní.
+    expect(sectionPickAt(f.model, s, v(right - 10, 500), 50)[0]).toBe(wall);
+    // Mimo obojí rozhoduje jen tolerance.
+    expect(sectionPickAt(f.model, s, v(right - 10, -20), 50)[0]).toBe(wall);
+  });
+
   it('pravidla-interakce / rámeček: zleva doprava jen celé prvky, zprava doleva i protnuté', () => {
     const f = fixture();
     const { wall, slab, s } = scene(f);
