@@ -91,7 +91,7 @@ function facePieces(s: Solid, f: Face, cam: Camera, step: number, solid: number)
   const e1 = norm(longest);
   const e2 = norm(cross(f.n, e1));
   const tone = f.n[2] > 0.6 ? 1 : dot(f.n, cam.r) < -0.05 ? 2 : 3;
-  const outline = edgesOf(f.pts);
+  const outline = f.lines ?? edgesOf(f.pts);
   return slices(f.pts, e1, step)
     .flatMap((a) => slices(a, e2, step))
     .map((q) => ({

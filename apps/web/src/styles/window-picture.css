@@ -1,0 +1,220 @@
+/* Obrázky oken a dveří (ui/window-picture, maketa editoru typů, část 3 a 8): modře díly typu, šedě okolí,
+   oranžově právě měněná míra nebo díl. --dc / --dw / --dfw / --dfl / --dsp = barva, tloušťka, řez písma,
+   výplň a viditelnost; přepne je třída hot (Preview.tsx) nebo najetí v náhledu. */
+.wp .hot,
+.live-picture .wp [data-d]:hover {
+  --dc: var(--hot);
+  --dw: 1.7;
+  --dfw: 700;
+  --dfl: var(--hot-soft);
+  --dsp: inline;
+}
+.wp text {
+  fill: var(--muted);
+  font-family: inherit;
+}
+.wp .hb {
+  fill: var(--pic-wall);
+}
+.wp :is(.hl, .il) {
+  fill: none;
+  stroke: var(--pic-line);
+  stroke-width: 1.1;
+}
+.wp .il {
+  stroke-width: 0.7;
+}
+.wp .ib {
+  fill: color-mix(in srgb, var(--pic-wall) 40%, var(--paper));
+}
+.wp .cb {
+  fill: color-mix(in srgb, var(--pic-wall) 78%, var(--pic-line));
+}
+.wp .cd {
+  fill: var(--pic-line);
+}
+.wp :is(.kw, .ws) {
+  fill: var(--pic-wall);
+  stroke: var(--dc, var(--pic-line));
+  stroke-width: 0.9;
+}
+.wp .pl {
+  fill: color-mix(in srgb, var(--pic-wall) 55%, var(--paper));
+  stroke: var(--dc, var(--pic-line));
+  stroke-width: 0.7;
+}
+.wp .kw.rf {
+  fill: color-mix(in srgb, var(--pic-wall) 55%, var(--paper));
+}
+.wp .hole {
+  fill: var(--paper);
+  stroke: var(--dc, var(--pic-line));
+  stroke-width: var(--dw, 0.9);
+}
+.wp .air {
+  fill: var(--paper);
+  stroke: none;
+}
+.wp .m {
+  fill: var(--dfl, var(--a1));
+  stroke: var(--dc, var(--accent));
+  stroke-width: 1.4;
+}
+.wp .m.sa {
+  fill: var(--dfl, color-mix(in srgb, var(--accent) 11%, var(--paper)));
+  stroke-width: 1.1;
+}
+.wp .m.so {
+  stroke-width: 1.1;
+}
+.wp .gls {
+  fill: var(--dfl, color-mix(in srgb, var(--accent) 5%, var(--paper)));
+  stroke: var(--dc, var(--accent));
+  stroke-width: 0.7;
+}
+.wp .lf {
+  fill: var(--dfl, var(--a1));
+  stroke: var(--dc, var(--accent));
+  stroke-width: 1.2;
+}
+.wp .sy {
+  fill: none;
+  stroke: var(--dc, var(--accent));
+  stroke-width: var(--dw, 0.9);
+  stroke-dasharray: 3 2.2;
+}
+.wp .hw {
+  fill: none;
+  stroke: var(--dc, var(--accent));
+  stroke-width: 2.6;
+}
+.wp :is(.hwb, .ros) {
+  fill: var(--dfl, var(--paper));
+  stroke: var(--dc, var(--accent));
+  stroke-width: 1;
+}
+.wp .hng {
+  fill: var(--dc, var(--accent));
+  stroke: none;
+}
+.wp .lin {
+  fill: none;
+  stroke: var(--dc, var(--pic-line));
+  stroke-width: var(--dw, 0.8);
+  stroke-dasharray: 5 3;
+  pointer-events: all;
+}
+.wp .sl {
+  fill: var(--dfl, var(--pic-1));
+  stroke: var(--dc, var(--accent));
+  stroke-width: 1;
+}
+.wp .sl.g {
+  stroke: var(--dc, var(--pic-line));
+  stroke-width: 0.8;
+}
+.wp .rl {
+  fill: none;
+  stroke: var(--dc, var(--pic-line));
+  stroke-width: var(--dw, 1.2);
+}
+.wp .fls {
+  fill: var(--dfl, color-mix(in srgb, var(--pic-line) 24%, var(--paper)));
+  stroke: var(--dc, var(--pic-line));
+  stroke-width: var(--dw, 0.9);
+}
+.wp .fls.tl {
+  stroke-width: 0.7;
+}
+.wp .fl2 {
+  fill: none;
+  stroke: var(--dc, var(--pic-line));
+  stroke-width: var(--dw, 1.6);
+}
+.wp .brk {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 14;
+  stroke-linecap: butt;
+}
+.wp .brl {
+  fill: none;
+  stroke: var(--pic-line);
+  stroke-width: 0.8;
+}
+.wp .gl {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.3;
+}
+.wp .e {
+  fill: none;
+  stroke: var(--pic-line);
+  stroke-width: 0.7;
+}
+.wp .d path:not(.e) {
+  fill: none;
+  stroke: var(--dc, var(--muted));
+  stroke-width: var(--dw, 0.9);
+}
+.wp .d text {
+  fill: var(--dc, var(--muted));
+  font-weight: var(--dfw, 400);
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.wp .d.res text {
+  font-style: italic;
+}
+.wp :is(.he, .hx, .opt) {
+  display: var(--dsp, none);
+}
+.wp .he {
+  fill: none;
+  stroke: var(--hot);
+  stroke-width: 3;
+}
+.wp .hx {
+  fill: none;
+  stroke: var(--hot);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 2.5;
+}
+.wp .lbh {
+  fill: var(--hot);
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 3px;
+}
+/* 3D: měněný díl oranžově (tělesa mají klíč pole). */
+.wp :is(.la, .lc, .lg).hot {
+  stroke: var(--hot);
+}
+.wp :is(.a1, .a2, .a3, .c1, .c2, .c3, .g1, .g2, .g3).hot {
+  fill: var(--hot-soft);
+  stroke: var(--hot-soft);
+}
+/* Miniatury a dlaždice: tenčí čáry. */
+.wp.sm .m {
+  stroke-width: 1.1;
+}
+.wp.sm .m.sa {
+  stroke-width: 0.8;
+}
+.wp.sm .sy {
+  stroke-width: 0.8;
+  stroke-dasharray: 2.2 1.6;
+}
+.wp.xs .sy {
+  stroke-width: 0.6;
+  stroke-dasharray: none;
+}
+.wp.sm .hw {
+  stroke-width: 1.8;
+}
+.wp.sm .la {
+  stroke-width: 1.2;
+}
