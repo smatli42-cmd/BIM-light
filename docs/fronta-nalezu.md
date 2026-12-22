@@ -40,7 +40,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 01-4 | nízký | A | `lockViolations` kontroluje celý výsledný model, ne rozdíl – jedna dřív porušená zamčená kóta zablokuje všechny další příkazy (`commands/editor.ts`). |
 | 01-5 | nízký | A | `follow()` v `execute` běží mimo `try` – `CommandFailure` z navázaného přepočtu vyletí jako výjimka místo odmítnutí (`commands/editor.ts`). *(podezření)* |
 | 01-6 | nízký | D | `commit` přidá krok Zpět i pro příkaz, který model nezměnil – prázdné kroky Zpět (`commands/editor.ts`). |
-| 01-9 | nízký | A | Kontrola `additionalProperties` najde i zděděné vlastnosti objektu (`constructor`, `__proto__`) a pustí je do parametrů (`commands/schema.ts`). |
 | 01-12 | nízký | A | Vložení nebo smazání podlaží přečísluje vršky „podlaží + N“ jen stěnám a místnostem, schodiště vynechá – má brát `heightBound` z registru (`model/storey-stack.ts`). |
 | 01-13 | nízký | D | Nový projekt se skládá přes ruční `Omit` a `as unknown as Model` – nové pole modelu se může zapomenout bez chyby překladu (`model/create.ts`). |
 | 01-14 | nízký | D | Přejmenování podlaží přejmenuje i uložená okna pohledu, komentář tvrdí opak (`model/storey-names.ts`). |
