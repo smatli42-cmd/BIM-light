@@ -49,7 +49,6 @@ function dimensions(c: SampleContext, views: Views) {
     storeyId: storey(c, LOFT),
     viewId: views.loft,
     point: at(7300, 5300),
-    ref: { kind: 'storey', storeyId: storey(c, LOFT) },
   });
 }
 
@@ -96,7 +95,7 @@ function sections(c: SampleContext): readonly [Id, Id] {
   });
   const [b = ''] = c.run('section.create', {
     ...{ ...common, start: at(-2200, SECTION_B), end: at(W + 2200, SECTION_B), direction: 'right' },
-    ...{ name: 'Řez B–B schodištěm', range: { bottom: -700, top: 6400 } },
+    name: 'Řez B–B schodištěm',
   });
   return [a, b];
 }
