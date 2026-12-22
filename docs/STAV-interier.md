@@ -244,9 +244,9 @@ Akceptační list:
 
 ## Editor popisek P1 a P2 (2026-12-22)
 
-Schválil uživatel 2026-12-22: `navrh-editor-popisek.md` a `maketa-editor-popisek.md`. Náhled `nahledy/popisky`
-(staví na `nahledy/popiska-nabytku`), scéna `?ukazka=popisky`. Bez přepínače (formát dat), SCHEMA 143 jako základ,
-bez převodu; při slučování se číslo zvýší. P3–P5 (okna, dveře, stěny, řezy) čekají.
+Schválil uživatel 2026-12-22: `navrh-editor-popisek.md` a `maketa-editor-popisek.md`. Náhled `nahledy/popisky`,
+scéna `?ukazka=popisky`. Bez přepínače (formát dat), SCHEMA 145, bez převodu. P3–P5 (okna, dveře, stěny, řezy)
+čekají.
 
 Akceptační list: `navrh-editor-popisek.md` 8.1, P1 1–6 (testy `label/label.test.ts`) a P2 1–3
 (e2e `popisky-editor.spec.ts`). Mění „Popiska nábytku v kolečku“ body 3, 7 a 8: rozhoduje **celá** popiska, řádky a

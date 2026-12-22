@@ -103,4 +103,7 @@ export const DEV_STEPS: Migrations = {
   // 143 → 144 (bez převodu): pokos `Board.miter` rozlišuje vnitřní a vnější roh a stranu líce, vratky soklu
   // „dokola“ (navrh-nozky etapa 2).
   143: (data) => data,
+  // 144 → 145 (bez převodu): typy popisek nábytku `display.labelTypes` a `labelDefaults`; vazba popisky má místo
+  // `fields` volitelný `typeId`. Starší popiska dostane výchozí typ Kolečko.
+  144: (data) => data,
 };

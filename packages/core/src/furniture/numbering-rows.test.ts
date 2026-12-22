@@ -123,7 +123,7 @@ describe(`${P}: sestavy mezi volnými skříněmi`, () => {
     const ell = lineOf('recessed', ELL, { returns: 'around' }, f);
     const free = [cab(f, -2800, 0, 900), cab(f, -1900, 0, 900)];
     const [roomId] = f.run('room.create', { storeyId: f.storeyId, point: vec(-1000, -5000) });
-    f.run('furnitureLabel.addAll', { storeyId: f.storeyId, roomId });
+    f.run('label.addAll', { storeyId: f.storeyId, roomId });
     const heads = () =>
       [...free, ell.ids[0]!, island.ids[0]!].map((id) => furnitureMarks(f.model).get(id)?.split('.')[0]);
     expect(heads()).toEqual(['A01', 'A01', 'A02', 'A03']);
