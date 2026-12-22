@@ -78,6 +78,7 @@
   --edit-rest-pen: #b4bac4;
   /* Obrázky k polím panelu (maketa panelu trámů, část 7): právě měněná míra, okolí prvku a zdivo. */
   --hot: #c2410c;
+  --hot-soft: #ffedd5;
   --hot-ink: #ffffff;
   --pic-line: #8b94a4;
   --pic-wall: #e4e7ec;
@@ -101,6 +102,7 @@
   --edit-rest-fill: #3b414c;
   --edit-rest-pen: #555d6c;
   --hot: #fb923c;
+  --hot-soft: #4a2a10;
   --hot-ink: #1a1206;
   --pic-line: #687386;
   --pic-wall: #2b313b;

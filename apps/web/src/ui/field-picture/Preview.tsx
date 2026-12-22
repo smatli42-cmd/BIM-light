@@ -21,6 +21,10 @@ export function shownLayer(layers: readonly Layer[], tab: string, view: string |
   return by(view) ?? by(tab) ?? layers[0];
 }
 
+/** Patří díl s klíči `d` („fw fd“) některému ze zvýrazněných polí? */
+export const isHot = (d: string | null, on: ReadonlySet<string>): boolean =>
+  (d ?? '').split(' ').some((k) => k !== '' && on.has(k));
+
 /** SVG se zvýrazněnými mírami `keys`. */
 export function Figure({ svg, keys, class: cls }: { svg: string; keys?: readonly string[]; class?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -28,7 +32,7 @@ export function Figure({ svg, keys, class: cls }: { svg: string; keys?: readonly
   useLayoutEffect(() => {
     const on = new Set(hot.split(' '));
     for (const el of ref.current?.querySelectorAll('[data-d]') ?? [])
-      el.classList.toggle('hot', on.has(el.getAttribute('data-d') ?? ''));
+      el.classList.toggle('hot', isHot(el.getAttribute('data-d'), on));
   }, [svg, hot]);
   return <span ref={ref} class={`fp-figure ${cls ?? ''}`} dangerouslySetInnerHTML={{ __html: svg }} />;
 }
