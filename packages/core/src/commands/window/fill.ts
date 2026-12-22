@@ -129,6 +129,8 @@ export const windowPlace = defineCommand<PlaceParams>({
 /** Otvor s výplní typu (rozměr z typu, střed zůstane). */
 function filled(m: Model, o: Opening, t: WindowType, fill: Partial<OpeningFill>): Opening {
   const wall = wallOf(m, o.hostId);
+  // Označení, typ popisky a její čára zůstanou při záměně typu stejného druhu.
+  const same = o.fill && fillKind(m, o) === t.kind ? o.fill : undefined;
   const openSide = fill.openSide ?? o.fill?.openSide ?? defaultOpenSide(m, wall, o.offset + o.width / 2);
   return {
     ...o,
@@ -140,8 +142,10 @@ function filled(m: Model, o: Opening, t: WindowType, fill: Partial<OpeningFill>)
       typeId: t.id,
       openSide,
       mirror: fill.mirror ?? o.fill?.mirror ?? false,
-      // Označení zůstane při záměně typu stejného druhu; nová výplň dostane nejmenší volné číslo.
-      tag: o.fill?.tag && fillKind(m, o) === t.kind ? o.fill.tag : nextTag(m, t.kind),
+      // Nová výplň dostane nejmenší volné číslo.
+      tag: same?.tag ? same.tag : nextTag(m, t.kind),
+      ...(same?.labelTypes ? { labelTypes: same.labelTypes } : {}),
+      ...(same?.tagLeader !== undefined ? { tagLeader: same.tagLeader } : {}),
     },
   };
 }

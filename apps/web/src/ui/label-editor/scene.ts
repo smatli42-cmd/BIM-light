@@ -12,6 +12,7 @@ import {
   homeSpot,
   type Id,
   type LabelSample,
+  type LabelSpot,
   type LabelSubject,
   type LabelType,
   type Model,
@@ -55,7 +56,8 @@ const CORNER: LabelSubject = {
   ...SAMPLE_SUBJECT,
   piece: { center: { x: 0, y: 0 }, outline: [0, 1, 2].map((i) => ({ x: i % 2, y: i > 1 ? 1 : 0 })) },
 };
-const thumbs = new WeakMap<LabelType, string>();
+/** Obrázek podle typu; u dveří záleží i na místě, kde typ stojí. */
+const thumbs = new WeakMap<LabelType, { readonly spot: LabelSpot; readonly svg: string }>();
 
 /** Popiska do malého obrázku: na vzorovém kusu, v ose dveří natočená podél nich (maketa 9). */
 function thumbSample(m: Model, view: View, type: LabelType): { sample: LabelSample; scale: number } {
@@ -75,7 +77,8 @@ function thumbSample(m: Model, view: View, type: LabelType): { sample: LabelSamp
 /** Malý obrázek typu na vzorovém kusu (A01 1800 × 600, O01, D01). */
 export function labelThumb(m: Model, type: LabelType): string {
   const have = thumbs.get(type);
-  if (have !== undefined) return have;
+  const spot = homeSpot(m.display, type);
+  if (have?.spot === spot) return have.svg;
   const view = Object.values(m.views)[0];
   if (!view) return '';
   const { sample, scale } = thumbSample(m, view, type);
@@ -90,7 +93,7 @@ export function labelThumb(m: Model, type: LabelType): string {
   const half = { x: ((THUMB.width / z) * scale) / 2, y: ((THUMB.height / z) * scale) / 2 };
   const box = { min: { x: c.x - half.x, y: c.y - half.y }, max: { x: c.x + half.x, y: c.y + half.y } };
   const svg = svgOf(m, scale, primitives, box, THUMB.width, z);
-  thumbs.set(type, svg);
+  thumbs.set(type, { spot, svg });
   return svg;
 }
 

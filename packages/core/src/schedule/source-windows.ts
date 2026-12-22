@@ -34,8 +34,22 @@ function filtered(m: Model, def: ScheduleDef): Opening[] {
   );
 }
 
-/** Hodnoty všech oken a dveří ve stěnách podle id (jednou pro model): řádek výkazu i popiska čtou totéž. */
-const values = modelMemo(() => '', rowsById);
+/**
+ * Hodnoty oken a dveří ve stěnách podle id: řádek výkazu i popiska čtou totéž. Počítají se až na dotaz, jednou
+ * pro model – kresba podlaží nečeká na ostatní podlaží a vadný otvor nesebere popisky ostatním.
+ */
+const values = modelMemo(
+  () => '',
+  (m) => {
+    const tags = allTags(m);
+    const done = new Map<Id, ScheduleRow | undefined>();
+    const get = (id: Id) => {
+      if (!done.has(id)) done.set(id, rowOf(m, m.openings[id], tags));
+      return done.get(id);
+    };
+    return { get };
+  },
+);
 
 export const WINDOWS_SOURCE: ScheduleSourceDef = {
   label: 'Okna a dveře',
@@ -90,45 +104,40 @@ function wallRows(m: Model, def: ScheduleDef): ScheduleRow[] {
   });
 }
 
-function rowsById(m: Model): ReadonlyMap<Id, ScheduleRow> {
-  const tags = allTags(m);
-  const rowOf = (o: Opening): [Id, ScheduleRow][] => {
-    const { fill } = o;
-    const t = fill && m.windowTypes[fill.typeId];
-    if (!t) return [];
-    const fr = frameSize(t);
-    const row = {
-      mark: t.mark,
-      tag: tags.get(o.id) ?? '',
-      kind: KIND_NAMES[t.kind],
-      type: t.name,
-      storey: m.storeys[o.storeyId]?.name ?? '',
-      count: 1,
-      size: `${Math.round(o.width)} × ${Math.round(o.height)}`,
-      frame: `${Math.round(fr.width)} × ${Math.round(fr.height)}`,
-      width: o.width,
-      height: o.height,
-      passage: t.kind === 'door' ? doorPassage(o.width, t) : '',
-      sill: Math.round(openingSillHeight(m, o) * 10) / 10,
-      shape: SHAPE_NAMES[t.shape.kind],
-      operation: operationText(t),
-      hand: handOf(t, fill),
-      material: t.frame.materialName,
-      color: t.frame.color,
-      product: t.props.product,
-      hardware: hardwareText(t.hardware),
-      lintel: t.props.lintel,
-      glazing: t.props.glazing,
-      thermal: t.props.thermal,
-      fire: t.props.fire,
-      security: t.props.security,
-      acoustic: t.props.acoustic,
-      note: t.props.note,
-      group: groupNameOf(m, o.id),
-      status: STATUS_LABELS[o.status],
-      variant: variantLabel(m, o),
-    };
-    return [[o.id, row]];
+function rowOf(m: Model, o: Opening | undefined, tags: ReturnType<typeof allTags>): ScheduleRow | undefined {
+  const fill = o?.fill;
+  const t = fill && m.windowTypes[fill.typeId];
+  if (!o || !t) return undefined;
+  const fr = frameSize(t);
+  return {
+    mark: t.mark,
+    tag: tags.get(o.id) ?? '',
+    kind: KIND_NAMES[t.kind],
+    type: t.name,
+    storey: m.storeys[o.storeyId]?.name ?? '',
+    count: 1,
+    size: `${Math.round(o.width)} × ${Math.round(o.height)}`,
+    frame: `${Math.round(fr.width)} × ${Math.round(fr.height)}`,
+    width: o.width,
+    height: o.height,
+    passage: t.kind === 'door' ? doorPassage(o.width, t) : '',
+    sill: Math.round(openingSillHeight(m, o) * 10) / 10,
+    shape: SHAPE_NAMES[t.shape.kind],
+    operation: operationText(t),
+    hand: handOf(t, fill),
+    material: t.frame.materialName,
+    color: t.frame.color,
+    product: t.props.product,
+    hardware: hardwareText(t.hardware),
+    lintel: t.props.lintel,
+    glazing: t.props.glazing,
+    thermal: t.props.thermal,
+    fire: t.props.fire,
+    security: t.props.security,
+    acoustic: t.props.acoustic,
+    note: t.props.note,
+    group: groupNameOf(m, o.id),
+    status: STATUS_LABELS[o.status],
+    variant: variantLabel(m, o),
   };
-  return new Map(Object.values(m.openings).flatMap(rowOf));
 }

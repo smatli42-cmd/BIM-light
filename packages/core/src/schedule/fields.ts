@@ -28,7 +28,7 @@ export interface ScheduleSourceDef {
   /** Řádky zdroje po použití filtru definice (hodnoty v jednotkách polí, nezaokrouhlené). */
   rows(model: Model, def: ScheduleDef): ScheduleRow[];
   /** Hodnoty jednotlivých prvků podle id, bez filtru (popiska prvku); chybí = zdroj je po prvcích nedává. */
-  values?(model: Model): ReadonlyMap<Id, ScheduleRow>;
+  values?(model: Model): Pick<ReadonlyMap<Id, ScheduleRow>, 'get'>;
 }
 
 export const text = (key: string, label: string): ScheduleField => ({
