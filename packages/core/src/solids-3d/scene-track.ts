@@ -1,0 +1,146 @@
+// Vstupy výpočtu těles zapsané automaticky (nález 55-1): výpočet dostane model, který si pamatuje, co z něj přečetl
+// – záznamy prvků po jednom, tabulky typů a nastavení celé. Výsledek platí, dokud jsou přečtená data táž (model je
+// neměnný, stejný objekt = stejná data). Nová závislost v jádře se tak do vstupů dostane sama.
+import type { Id } from '../ids/global-id.ts';
+import type { Category } from '../model/categories.ts';
+import type { Element, Model } from '../model/types.ts';
+import { ITEM_PARTS } from '../rules/items.ts';
+import { sameData } from './same-data.ts';
+
+/** Přečtený vstup: odkud ho v modelu vzít a co tam bylo. */
+interface Read {
+  readonly at: (m: Model) => unknown;
+  readonly value: unknown;
+}
+
+type Rows = Readonly<Record<Id, unknown>>;
+type Key = keyof Model;
+
+/** Tabulky, kde se sleduje každý záznam zvlášť (kusy v modelu); ostatní (typy, nastavení) jako celek. */
+const BY_ROW: ReadonlySet<Key> = new Set<Key>([...ITEM_PARTS, 'relations', 'furnitureAssemblies']);
+
+const byCategory = new WeakMap<object, Map<string, Rows>>();
+
+/** Prvky daných kategorií (pamatuje se pro tabulku prvků). */
+function elementsOf(m: Model, seen: readonly Category[]): Rows {
+  const key = seen.join();
+  const own = byCategory.get(m.elements) ?? new Map<string, Rows>();
+  byCategory.set(m.elements, own);
+  let rows = own.get(key);
+  if (!rows) {
+    const list = Object.values(m.elements).filter((e: Element) => seen.includes(e.category));
+    own.set(key, (rows = Object.fromEntries(list.map((e) => [e.id, e]))));
+  }
+  return rows;
+}
+
+/** Tabulka, která zapisuje čtené záznamy; při výčtu ukáže řádky `rows`, podle id vydá každý záznam. */
+function trackTable(m: Model, part: Key, rows: (m: Model) => Rows, note: (key: string, r: Read) => void) {
+  const all = m[part] as Rows;
+  const own = rows(m);
+  const read = (id: string) => {
+    const at = (x: Model) => (x[part] as Rows | undefined)?.[id];
+    note(`${part}/${id}`, { at, value: all[id] });
+    return all[id];
+  };
+  return new Proxy(
+    { ...own },
+    {
+      get: (_, id) => (typeof id === 'string' ? read(id) : undefined),
+      has: (_, id) => typeof id === 'string' && read(id) !== undefined,
+      ownKeys: () => {
+        note(`${part}/*`, { at: rows, value: own });
+        return Object.keys(own);
+      },
+    },
+  );
+}
+
+/** Model pro jeden výpočet a vstupy, které z něj výpočet přečetl. */
+export interface TrackedModel {
+  readonly model: Model;
+  readonly reads: ReadonlyMap<string, Read>;
+}
+
+/**
+ * Model zapisující vstupy. `seen` = kategorie prvků, které výpočet prochází výčtem (schodiště hledá desky, ne
+ * stěny) – změna ostatních ho neruší; null = všechny. Podle id dostane výpočet každý prvek.
+ */
+export function trackModel(m: Model, seen: readonly Category[] | null = null): TrackedModel {
+  const reads = new Map<string, Read>();
+  const note = (key: string, r: Read) => void (reads.has(key) || reads.set(key, r));
+  const tables = new Map<Key, unknown>();
+  const model = {} as Model;
+  for (const part of Object.keys(m) as Key[])
+    Object.defineProperty(model, part, {
+      enumerable: true,
+      configurable: true,
+      get: () => {
+        if (!BY_ROW.has(part)) {
+          note(part, { at: (x) => x[part], value: m[part] });
+          return m[part];
+        }
+        const rows =
+          part === 'elements' && seen ? (x: Model) => elementsOf(x, seen) : (x: Model) => x[part] as Rows;
+        if (!tables.has(part)) tables.set(part, trackTable(m, part, rows, note));
+        return tables.get(part);
+      },
+    });
+  return { model, reads };
+}
+
+/** Platí výsledek i pro model `m`? (Přečtené záznamy a tabulky jsou tytéž, výčty mají stejné záznamy.) */
+export function readsHold(reads: ReadonlyMap<string, Read>, m: Model): boolean {
+  for (const [key, r] of reads) {
+    const now = r.at(m);
+    if (now !== r.value && !(key === 'elements/*' && sameRows(now as Rows, r.value as Rows))) return false;
+  }
+  return true;
+}
+
+/** Stejné záznamy (totožností) ve stejném pořadí. */
+function sameRows(a: Rows, b: Rows): boolean {
+  const [ka, kb] = [Object.keys(a), Object.keys(b)];
+  return ka.length === kb.length && ka.every((k, i) => k === kb[i] && a[k] === b[k]);
+}
+
+interface Entry<T> {
+  readonly key: readonly unknown[];
+  readonly reads: ReadonlyMap<string, Read>;
+  readonly value: T;
+}
+
+/** Výsledky po prvcích: platný se vrátí beze změny, jinak se spočítá znovu; co se nepoužije, vypadne. */
+export class TrackedCache<T> {
+  private old = new Map<Id, Entry<T>>();
+  private now = new Map<Id, Entry<T>>();
+
+  /** Začátek průchodu modelem. */
+  begin() {
+    this.old = this.now;
+    this.now = new Map();
+  }
+
+  take(
+    m: Model,
+    id: Id,
+    ask: { key: readonly unknown[]; seen: readonly Category[] | null; keep: (old: T, next: T) => T },
+    build: (m: Model) => T,
+  ): T {
+    const hit = this.old.get(id);
+    if (hit && sameData(hit.key, ask.key) && readsHold(hit.reads, m)) {
+      this.now.set(id, hit);
+      return hit.value;
+    }
+    const { model, reads } = trackModel(m, ask.seen);
+    const next = build(model);
+    const value = hit ? ask.keep(hit.value, next) : next;
+    this.now.set(id, { key: ask.key, reads, value });
+    return value;
+  }
+
+  /** Objekt, který se vymění s každým přepočtem prvku (klíč navazujících výpočtů). */
+  token(id: Id): unknown {
+    return this.now.get(id)?.reads;
+  }
+}

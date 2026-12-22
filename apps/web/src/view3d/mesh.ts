@@ -17,10 +17,10 @@ import {
 } from 'three';
 import { mixColor, type RenderMode3d } from '@bim-light/core';
 import type { MultiPolygon, Ring } from 'polygon-clipping';
-import { addReadyNormals } from './item-mesh.ts';
+import type { Slab } from '@bim-light/core/solids-3d';
+import { addReadyNormals } from './ready-normals.ts';
 import { hasCurve, smoothNormals } from './normals.ts';
 import { asContour } from './silhouette-lines.ts';
-import type { Slab } from './slice.ts';
 
 export const MM = 0.001;
 

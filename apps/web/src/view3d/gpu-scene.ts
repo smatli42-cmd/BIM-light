@@ -6,10 +6,8 @@ import { numberFrom } from './draw-order.ts';
 import { ElementNode } from './element-node.ts';
 import type { JointLines } from './joint-lines.ts';
 import { Materials, type Look } from './mesh.ts';
-import { sameData } from './same-data.ts';
+import { sameData, type Sheet, type Solid } from '@bim-light/core/solids-3d';
 import { JointLayer, SheetLayer } from './sheets-mesh.ts';
-import type { Solid } from './solids.ts';
-import type { Sheet } from './surface-sheets.ts';
 
 /** Tělesa po prvcích v pořadí prvního výskytu. */
 function byElement(solids: readonly Solid[]): Map<string, Solid[]> {

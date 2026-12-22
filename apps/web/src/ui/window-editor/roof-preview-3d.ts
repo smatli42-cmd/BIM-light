@@ -2,7 +2,7 @@
 // střechy 35° se skladbou, kolmo k rovině, s ostěním – tělesa ze stejného jádra jako hlavní 3D okno
 // (roofWindowPreview → střecha s otvorem + díly okna). Jen čtení jádra; výsledek se pamatuje k typu.
 import { findRoof, roofWindowPreview, roofWindowSolids, type Vec3, type WindowType } from '@bim-light/core';
-import { roofSolids3d } from '../../view3d/roof-solids.ts';
+import { roofSolids3d } from '@bim-light/core/solids-3d';
 
 export interface PreviewPart {
   readonly mesh: readonly number[];

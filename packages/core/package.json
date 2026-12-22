@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./solids-3d": "./src/solids-3d/index.ts"
   },
   "dependencies": {
     "earcut": "^3.3.0",

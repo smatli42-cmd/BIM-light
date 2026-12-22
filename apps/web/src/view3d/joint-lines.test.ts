@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildSample, findSample, sequentialIds, type CoveringSurface, type Model } from '@bim-light/core';
-import { boxPlanes, cutSegments } from './clip-mesh.ts';
+import { boxPlanes, cutSegments } from '@bim-light/core/solids-3d';
 import { JOINT_OFFSET, jointSegments, surfaceJoints } from './joint-lines.ts';
 import { viewSheets } from './scene-model.ts';
 import { coveringJoints } from '../../../../packages/core/src/queries/covering-tiles.ts';

@@ -5,8 +5,7 @@
 // „Povrchová šrafa“ druhu prvku), volba 3D pohledu ji vypne / zapne.
 import { elementPatterns3d, patternLines3d, type Model, type View3d } from '@bim-light/core';
 import type { JointLines } from './joint-lines.ts';
-import { solidFaces } from './solid-faces.ts';
-import type { Solid } from './solids.ts';
+import { type Solid, solidFaces } from '@bim-light/core/solids-3d';
 
 /** Čáry povrchových šraf těles 3D okna: jedna síť na prvek a materiál. */
 export function surfacePatternLines(model: Model, view: View3d, solids: readonly Solid[]): JointLines[] {

@@ -4,7 +4,7 @@ import { BufferGeometry, Material, MeshLambertMaterial, Plane, Vector3 } from 't
 import { drawList, drawnOf, rebuiltOwners } from '../testing/scene-snapshot.ts';
 import { GpuScene } from './gpu-scene.ts';
 import { DEFAULT_LOOK, type Look } from './mesh.ts';
-import type { Solid } from './solids.ts';
+import type { Solid } from '@bim-light/core/solids-3d';
 
 const box = (id: string, x: number, more: Partial<Solid> = {}, w = 1000): Solid => {
   const ring = [

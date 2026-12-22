@@ -6,11 +6,10 @@ import { LineBasicMaterial, MeshLambertMaterial, type BufferGeometry } from 'thr
 import { sequentialIds } from '../../../../packages/core/src/ids/index.ts';
 import { sphere } from '../../../../packages/core/src/testing/mesh-shapes.ts';
 import { drawList, drawnOf } from '../testing/scene-snapshot.ts';
-import { clipSolids } from './clip.ts';
+import { clipSolids, type Solid } from '@bim-light/core/solids-3d';
 import { GpuScene } from './gpu-scene.ts';
 import { DEFAULT_LOOK } from './mesh.ts';
 import { contourGeometry } from './silhouette-lines.ts';
-import type { Solid } from './solids.ts';
 
 const T = 'STAV-tvary-3d S';
 type V = readonly [number, number, number];

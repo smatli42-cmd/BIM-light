@@ -1,29 +1,27 @@
 // Povrchy a spáry místností ve 3D okně s pamětí (nález 55-1): plochy místností se počítají znovu, jen když se
 // změnila stavba, místnosti nebo vzhled pohledu (ne nábytek a anotace), a nezměněná plocha zůstane tímž objektem.
 // Filtr (stěny, podlaží, výběr) a ořez kvádrem a řezem se dělají až nad výsledkem.
-import { viewShows, type CutPlane3d, type Id, type Model, type View3d } from '@bim-light/core';
-import type { Box3D } from './clip.ts';
-import { boxPlanes, cutSegments } from './clip-mesh.ts';
-import { cutTriangles, exactCut } from './clip-plane.ts';
-import { clipTriangles } from './clip-triangles.ts';
+import { type CutPlane3d, type Id, type Model, type View3d } from '@bim-light/core';
+import {
+  type Box3D,
+  boxPlanes,
+  clipTriangles,
+  cutSegments,
+  cutTriangles,
+  exactCut,
+  keepItems,
+  NOT_BUILT,
+  partsWithout,
+  type PlacedSheet,
+  roomSheets,
+  sameList,
+  sameRefs,
+  type Sheet,
+  sheetFilter,
+  ViewLook,
+  wanted,
+} from '@bim-light/core/solids-3d';
 import { roomJoints, type JointLines } from './joint-lines.ts';
-import { keepItems, sameList } from './same-data.ts';
-import { NOT_BUILT, partsWithout, sameRefs, ViewLook } from './scene-inputs.ts';
-import { shownModel } from './scene-shown.ts';
-import { roomSheets, wanted, type PlacedSheet, type Sheet, type SheetFilter } from './surface-sheets.ts';
-
-/** Filtr povrchů 3D pohledu: zobrazené stěny, podlaží, výběr F4 nebo izolace. */
-function sheetFilter(model: Model, view: View3d, only: ReadonlySet<Id> | null): SheetFilter {
-  const t = view.temporary;
-  const walls = new Set(
-    shownModel(model, view)
-      .walls.filter((w) => viewShows(model, view, w.id))
-      .map((w) => w.id),
-  );
-  const storeys = view.storeyIds ? new Set(view.storeyIds) : null;
-  const isolated = t?.mode === 'isolate' ? new Set(t.elementIds) : null;
-  return { walls, storeys, only: only ?? isolated };
-}
 
 interface Cuts {
   readonly box: Box3D | null;

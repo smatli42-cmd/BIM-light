@@ -13,7 +13,7 @@ import {
   Vector3,
   type Camera,
 } from 'three';
-import type { Box3D, Point3 } from './clip.ts';
+import type { Box3D, Point3 } from '@bim-light/core/solids-3d';
 import { MM } from './mesh.ts';
 
 type Axis = 'x' | 'y' | 'z';

@@ -6,7 +6,7 @@ import { selectIds } from '../session/groups.ts';
 import { Session } from '../session/session.ts';
 import { firstView3d } from '../testing/scene-3d.ts';
 import { pickedElement } from './pick-element.ts';
-import { BODY_KINDS } from './scene-kinds.ts';
+import { BODY_KINDS } from '@bim-light/core/solids-3d';
 import { modelSolids } from './scene-model.ts';
 import { show3D } from './state.ts';
 

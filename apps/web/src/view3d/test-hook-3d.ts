@@ -1,7 +1,7 @@
 // Okno do 3D náhledu pro prohlížečové testy (Playwright): co je ve scéně a kde je prvek na stránce.
 import { Box3, Vector3, type Mesh, type MeshLambertMaterial } from 'three';
 import type { Session } from '../session/session.ts';
-import type { Box3D } from './clip.ts';
+import type { Box3D } from '@bim-light/core/solids-3d';
 import { active3d } from './state.ts';
 import { dropTarget } from './use-appearance-drop.tsx';
 import type { Viewer } from './viewer.ts';

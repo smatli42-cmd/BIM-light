@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildSample, findSample, gridCount, sequentialIds, type Model } from '@bim-light/core';
 import { fixture } from '../../../../packages/core/src/testing/fixture.ts';
-import { clipTriangles } from './clip-triangles.ts';
-import { SHEET_OFFSET, stripCuts, surfaceSheets } from './surface-sheets.ts';
+import { clipTriangles, SHEET_OFFSET, stripCuts, surfaceSheets } from '@bim-light/core/solids-3d';
 
 /** Plocha trojúhelníků (mm²). */
 function area(p: readonly number[]): number {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { vec, wallHeight } from '@bim-light/core';
 import { fixture } from '../../../../packages/core/src/testing/fixture.ts';
 import { elementEdges, maskSegments } from './element-edges.ts';
-import { wallSolids } from './solids.ts';
+import { wallSolids } from '@bim-light/core/solids-3d';
 
 /** Objem uzavřené sítě trojúhelníků (mm³) – věta o divergenci. */
 function meshVolume(mesh: readonly number[]): number {

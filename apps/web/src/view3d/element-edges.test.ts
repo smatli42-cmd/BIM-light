@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MultiPolygon } from 'polygon-clipping';
 import { boxed, elementEdges, hideInside, mergedBands } from './element-edges.ts';
-import type { Slab } from './slice.ts';
+import type { Slab } from '@bim-light/core/solids-3d';
 
 const rect = (x0: number, y0: number, x1: number, y1: number): MultiPolygon => [
   [

@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { buildSample, findSample, sequentialIds, vec, type View } from '@bim-light/core';
 import { fixture } from '../../../../packages/core/src/testing/fixture.ts';
-import { clipSolids, solidsBounds } from './clip.ts';
+import { clipSolids, shapeArea, type Solid, solidsBounds } from '@bim-light/core/solids-3d';
 import { modelSolids } from './scene-model.ts';
-import { shapeArea } from './slice.ts';
-import type { Solid } from './solids.ts';
 
 const volume = (solids: readonly Solid[]) =>
   solids.reduce((v, s) => v + s.slabs.reduce((a, b) => a + shapeArea(b.shape) * (b.z1 - b.z0), 0), 0);

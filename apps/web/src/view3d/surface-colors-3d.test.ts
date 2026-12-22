@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildSample, findAppearance, findSample, sequentialIds, type Model } from '@bim-light/core';
 import { modelSolids } from './scene-model.ts';
-import { paintedFaceSheets, surfaceColorSolids } from './surface-colors-3d.ts';
+import { paintedFaceSheets, surfaceColorSolids } from '@bim-light/core/solids-3d';
 
 const sample = (key: string) => buildSample(findSample(key)!, sequentialIds());
 const colorOf = (m: Model, id: string) => findAppearance(m.display, id)!.color.toLowerCase();
