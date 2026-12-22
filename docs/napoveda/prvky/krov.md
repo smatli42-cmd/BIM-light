@@ -9,6 +9,22 @@ Krov je soustava **trámů** (krokve, pozednice, vaznice, sloupky, pásky, kleš
 ručně nástrojem Trám, nebo je vytvoří **generátor krovu** z rovin střechy: vyber střechu → info box *Krov* →
 *Vytvořit krov…* (také Ctrl+T). Generátor drží vazbu na střechu – změna sklonu nebo přesahu trámy přepočítá.
 
+## Přesná poloha trámu a sloupku: dočasné kóty
+
+Vybraný trám nebo sloupek v půdorysu ukáže světle modré **dočasné kóty** – odstup **osy** od osy nejbližšího
+rovnoběžného trámu (sloupku), nebo od líce stěny. Zatím se zapínají adresou `?flags=docasne-koty-prvky`.
+
+- **Klik na číslo**, nová hodnota a **Enter** trám posune kolmo na jeho osu; soused stojí a výška trámu se nemění.
+  **Esc** nic nezmění, Ctrl+Z vrátí.
+- Sloupek má kóty ve dvou směrech a posune se jen v tom, který přepíšeš.
+- Přiložené trámy (kleština u krokve, pásek pod vaznicí) se přeskočí.
+- Trám navázaný na zeď, střechu nebo jiné trámy se posunem uvolní, trám z generátoru se zamkne; hláška řekne, co
+  se změnilo a které pásky a sloupky se přizpůsobily.
+- Kóty se ukazují i při tažení a při kreslení nástrojem Trám. U více vybraných trámů nejsou.
+
+Typicky: krokev uhni komínu – klikni na ni, na číslo k sousední krokvi a napiš 850. Vyzkoušej ve scéně
+[Dočasné kóty trámu a schodiště](ukazka:docasne-koty-prvky).
+
 ## Plné vazby – stojatá a ležatá stolice
 
 **Plná vazba** je příčná sestava, která nese středové vaznice (sloupky, pásky, kleštiny); mezi plnými vazbami

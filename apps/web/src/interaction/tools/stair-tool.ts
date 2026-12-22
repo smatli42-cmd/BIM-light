@@ -8,6 +8,7 @@ import { dist, STAIR_LINE_AT, trackerPoint, type Model, type SnapResult, type Ve
 import { stairDefaults, stairPresetParams } from '../../session/stair-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { clearTyped, editTyped } from '../../session/ui-state.ts';
+import { newElementTempViews } from '../element-temp.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 import { StairDrawing } from './stair-draw.ts';
 import { snapLabel } from './wall-chain.ts';
@@ -171,13 +172,15 @@ export class StairTool implements Tool {
       : this.draw.first
         ? [this.draw.first]
         : [];
+    const previewModel = this.previewModel();
     return {
       snap,
       guides: r?.guides ?? [],
       lines,
       markers,
       pending: this.preset ? [] : this.draw.pending(),
-      previewModel: this.previewModel(),
+      previewModel,
+      tempDims: newElementTempViews(this.s, previewModel),
     };
   }
 

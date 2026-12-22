@@ -17,6 +17,7 @@ import type { Session } from '../../session/session.ts';
 import { is3DFocused } from '../../view3d/state.ts';
 import { beam3DHint } from '../../view3d/beam-3d.ts';
 import { clearTyped, editTyped } from '../../session/ui-state.ts';
+import { newElementTempViews } from '../element-temp.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 import { lengthAngleFields } from './slab-tool-parts.ts';
 import { snapLabel } from './wall-chain.ts';
@@ -122,13 +123,15 @@ export class BeamTool implements Tool {
   overlay(): Overlay {
     const r = this.snapRes;
     const snap = r?.snap && this.end ? { point: this.end, label: snapLabel(r) } : null;
+    const previewModel = this.preview();
     const line: [Vec2, Vec2][] = this.start && this.end ? [[this.start, this.end]] : [];
     return {
       snap,
       guides: r?.guides ?? [],
       lines: line,
       markers: this.start ? [this.start] : [],
-      previewModel: this.preview(),
+      previewModel,
+      tempDims: newElementTempViews(this.s, previewModel),
     };
   }
 

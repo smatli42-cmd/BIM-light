@@ -73,6 +73,7 @@ import { slabRoofJoins } from './slab-roof.ts';
 import { roofOverhangQuery } from './roof-overhang.ts';
 import { roofEdgesQuery } from './roof-edges.ts';
 import { furnitureTempDimensions } from './furniture-dims.ts';
+import { elementTempDimensions } from './element-dims.ts';
 import { outlineTempDimensionList } from './outline-dims.ts';
 import { wallTopChoicesQuery, wallTopSlab } from './wall-top.ts';
 import { roomCategoryList, roomList } from './rooms.ts';
@@ -302,6 +303,7 @@ export const CORE_QUERIES = [
   roomElevationViewports,
   outlineTempDimensionList,
   furnitureTempDimensions,
+  elementTempDimensions,
   view3dList,
   ...SURFACE_QUERIES,
   ...APPEARANCE_QUERIES,

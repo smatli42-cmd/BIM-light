@@ -30,13 +30,17 @@ export interface DimPiece {
   readonly parts: readonly PiecePart[];
   /** Prvky, ke kterým se neměří: kus sám a to, co se s ním pohybuje. */
   readonly own: ReadonlySet<Id>;
+  /** Měří se od osy (trám, sloupek): části jsou čáry, dotyk ani překryv měření nezastaví. */
+  readonly line?: boolean;
+  /** Měří se jen od vnějšího obrysu: co leží mezi částmi (zeď v zrcadle schodiště), nevadí. */
+  readonly outer?: boolean;
   /** Uložení na ploše: měří se k hranám plochy a ke kusům na ní. */
   readonly mount?: FaceMount;
 }
 
-/** K čemu se měří: líc stěny, sousední nábytek, hrana plochy, na které kus leží. */
+/** K čemu se měří: líc stěny, sousední nábytek, hrana plochy, na které kus leží, osa trámu, schodiště. */
 export interface GapTarget {
-  readonly kind: 'wall' | 'furniture' | 'host';
+  readonly kind: 'wall' | 'furniture' | 'host' | 'beam' | 'stair';
   readonly id: Id;
 }
 
@@ -52,6 +56,8 @@ export interface Obstacle {
   readonly edges: readonly FacingEdge[];
   /** Výškový rozsah; null = platí v každé výšce (stěna, plocha, kus na téže ploše). */
   readonly z: readonly [number, number] | null;
+  /** Blíž než tolik (mm mezi osami) je přiložený trám (kleština u krokve) – přeskočí se. */
+  readonly near?: number;
 }
 
 export interface PieceGap {

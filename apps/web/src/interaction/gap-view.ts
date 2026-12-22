@@ -21,6 +21,8 @@ const PLACES = [0, 0.5, -0.5, 0.8, -0.8, 0.25, -0.25].flatMap((at) =>
   [false, true].map((below) => ({ at, below })),
 );
 
+const OWNER = { host: 'cabinet', furniture: 'cabinet', beam: 'beam', stair: 'stair' } as const;
+
 const SIDE = { left: 'x-', right: 'x+', front: 'y-', back: 'y+' } as const;
 
 function gapView(s: Session, key: string, g: PieceGap, taken: readonly ScreenRect[]): TempDimView {
@@ -29,11 +31,11 @@ function gapView(s: Session, key: string, g: PieceGap, taken: readonly ScreenRec
     kind: 'outline',
     side: SIDE[g.side],
     own: null,
-    // Kóta nábytku nejde připnout, odkaz na druhý prvek jen popisuje, k čemu se měří.
+    // Tato kóta nejde připnout, odkaz na druhý prvek jen popisuje, k čemu se měří.
     other:
       g.other.kind === 'wall'
         ? { wallId: g.other.id, face: 'ref' }
-        : { outline: 'cabinet', ownerId: g.other.id },
+        : { outline: OWNER[g.other.kind], ownerId: g.other.id },
     from: add(g.from, mul(face, shift)),
     to: add(g.to, mul(face, shift)),
     dir: g.dir,

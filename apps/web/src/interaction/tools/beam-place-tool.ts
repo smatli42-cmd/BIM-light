@@ -18,6 +18,7 @@ import { beamMethod, beamPlaceDefaults, type BeamMethod } from '../../session/be
 import type { Session } from '../../session/session.ts';
 import { is3DFocused } from '../../view3d/state.ts';
 import { beam3DHint } from '../../view3d/beam-3d.ts';
+import { elementTempsOn, newElementTempViews } from '../element-temp.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 import { PickCycle } from '../../session/pick-cycle.ts';
 import { memberCommand, preferRoles } from '../../session/member-pick.ts';
@@ -42,6 +43,9 @@ const HINTS: Record<BeamMethod, [string, string]> = {
   ],
   rafter: ['Klikni do šikmé plochy střechy – krokev ve spádnici od okapu ke hřebeni.', ''],
 };
+
+/** Výška náhledu sloupku (mm) – jen pro měření v půdorysu. */
+const POST_PREVIEW = 2500;
 
 export class BeamPlaceTool implements Tool {
   readonly id = 'beam';
@@ -155,6 +159,14 @@ export class BeamPlaceTool implements Tool {
     return this.cycle.card;
   }
 
+  /** Sloupek u kurzoru: dočasné kóty dřív, než se bod potvrdí (vršek na poloze v půdorysu nic nemění). */
+  private postDims() {
+    if (!elementTempsOn() || this.method !== 'post' || this.first || !this.snapRes) return [];
+    const { point } = this.snapRes;
+    const params = { storeyId: this.s.storeyId, point, height: POST_PREVIEW, ...this.common() };
+    return newElementTempViews(this.s, this.s.editor.preview('beam.post', params));
+  }
+
   overlay(): Overlay {
     const r = this.snapRes;
     const snap = r?.snap ? { point: r.point, label: snapLabel(r) } : null;
@@ -164,6 +176,7 @@ export class BeamPlaceTool implements Tool {
       ...(this.hover && { hover: [this.hover] }),
       ...(this.first?.id && { selected: [this.first.id] }),
       markers: this.first && !this.first.id ? [this.first.point] : [],
+      tempDims: this.postDims(),
     };
   }
 

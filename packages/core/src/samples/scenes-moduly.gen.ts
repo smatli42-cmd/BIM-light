@@ -16,6 +16,7 @@ export * as scenes_deska_sleduje_steny from './scenes-deska-sleduje-steny.ts';
 export * as scenes_deska_spoje from './scenes-deska-spoje.ts';
 export * as scenes_desky_d1_d3 from './scenes-desky-d1-d3.ts';
 export * as scenes_desky from './scenes-desky.ts';
+export * as scenes_docasne_koty_prvky from './scenes-docasne-koty-prvky.ts';
 export * as scenes_docasne_koty from './scenes-docasne-koty.ts';
 export * as scenes_editor_2d_ed2 from './scenes-editor-2d-ed2.ts';
 export * as scenes_editor_2d_ed2b from './scenes-editor-2d-ed2b.ts';

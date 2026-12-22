@@ -305,3 +305,37 @@ Akceptační list:
 6. **Spotřebič v přihrádce a společný díl sestavy** odstupy ukážou, přepis čísla vysvětlí, že se posouvá skříň
    nebo sestava.
 7. **Kolečko „trvalá kóta“ není:** trvalá kóta dnes umí jen dílce skříně, k předmětům, stolům jako celku a sestavám ne.
+
+## Dočasné kóty trámu, sloupku a schodiště (2026-12-22, náhled ke schválení)
+
+Zadání uživatele 2026-12-22: „schvaluji docasne koty plus jejich pridani i k ostatnim prvkum podle tveho navrhu“ –
+první etapa. Přepínač `docasne-koty-prvky`, scéna `?ukazka=docasne-koty-prvky`, formát dat beze změny. Společný výpočet
+`packages/core/src/temp-dims/`, prvky `element-dims/`, web `interaction/element-temp.ts` a `gap-view.ts`.
+
+Akceptační list:
+
+1. Krokev 1 000 mm od sousední, klik na číslo, 900, Enter → krokev je 900 od sousední, ta stojí, výška konců krokve se
+   nezmění; Esc nic, jeden krok Zpět. Krajní krokev a vaznice měří k líci stěny.
+2. Sloupek měří ve dvou směrech: osově k dalšímu sloupku, jinak k líci stěny; přepis ho posune jen v tom směru.
+3. Šikmý trám měří kolmo na svou osu k rovnoběžnému trámu, bez něj k nejbližšímu místu stěny.
+4. Trám s vazbou se posune a hláška řekne, co se změnilo: zrušená vazba na zeď, střechu nebo krokve, přizpůsobené pásky
+   a sloupky, zámek trámu z generátoru. Zamčená trvalá kóta posun odmítne.
+5. Schodiště měří obrysem ke stěnám, jinému schodišti, sloupku a nábytku; přepis posune celé i s otvorem ve stropě,
+   zábradlím a kótami; 0 ho přirazí.
+6. Víc vybraných, zamčená nebo skrytá vrstva a schodiště vybrané z podlaží nad ním kótu nemají.
+7. Kóty jsou vidět při tažení i u náhledu nástrojů Trám (osa, sloupek) a Schodiště.
+8. AI: `element.tempDimensions` a `element.setDistance`, stejný výsledek jako klik na číslo.
+
+### Rozhodl Code (Dočasné kóty trámu, sloupku a schodiště) – k potvrzení
+
+1. **Trám a sloupek se měří od osy** (střed průřezu) k ose rovnoběžného trámu nebo sloupku; ke stěně od osy k líci. Tak se
+   kótuje výkres krovu a tak měří Revit nosníky a sloupy. Osy na sebe dát nejde, proto 0 program nepřijme.
+2. **Soused trámu je nejbližší rovnoběžný trám** podlaží bez ohledu na výšku. Přiložené trámy (kleština u krokve, pásek
+   v ose vaznice) se přeskočí, konec kolmé příčky taky.
+3. **Podél osy trám kótu nemá** – délku a konce řeší úchopy.
+4. **Pravidla posunu jsou stejná jako u tažení** (STAV-krov, „Kóty řídí polohu trámů“): vazba na zeď nebo jiné trámy se
+   posunem zruší, trám z generátoru se zamkne. Program to neodmítá, jen řekne.
+5. **Schodiště má světlou vzdálenost obrysu stupňů a podest**, ne konstrukce ani zábradlí. Zeď v zrcadle se neměří.
+   Nábytek se počítá, jen když je ve výšce stupňů (skříňka pod vyšším ramenem nevadí).
+6. **Nábytek k sloupku a schodišti neměří** – schválené chování nábytku se neměnilo.
+7. **Kolečko „trvalá kóta“ není**, stejně jako u nábytku.

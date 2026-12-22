@@ -23,6 +23,7 @@ import {
 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import { pickedCutout } from '../session/cutout-pick.ts';
+import { elementTempViews } from './element-temp.ts';
 import { furnitureTempViews } from './furniture-temp.ts';
 import { crossView, finish, type TempDimView } from './temp-view.ts';
 
@@ -75,6 +76,8 @@ export function tempDimViews(s: Session, model: Model = s.model): TempDimView[] 
   if (ol) return outlineViews(s, elementOutlineTempDimensions(model, ol));
   const furniture = furnitureTempViews(s, model);
   if (furniture) return furniture;
+  const element = elementTempViews(s, model);
+  if (element) return element;
   const id = s.selection.single;
   if (!id) return [];
   const geoms = allWallGeometry(model, s.storeyId);

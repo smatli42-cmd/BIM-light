@@ -364,6 +364,18 @@ jeden krok Zpět a jde také příkazem `stair.setFootprint`. Starší schodišt
 (stupně se přepočítají z čáry). Přesunout, Kopírovat, Otočit a Zrcadlit fungují jako u ostatních
 prvků; otvor ve stropě jde se schodištěm. *Delete* schodiště smaže i s jeho otvorem a zábradlím.
 
+## Přesná poloha: dočasné kóty
+
+Vybrané schodiště v půdorysu ukáže světle modré **dočasné kóty** – světlou vzdálenost obrysu stupňů a podest ke
+stěnám, jinému schodišti, sloupku a nábytku. Zatím se zapínají adresou `?flags=docasne-koty-prvky`.
+
+- **Klik na číslo**, nová hodnota a **Enter** posune celé schodiště i s otvorem ve stropě, zábradlím a kótami; soused
+  stojí. **0** ho přirazí ke stěně, **Esc** nic nezmění.
+- Kóty se ukazují i při tažení a při vkládání. Schodiště vybrané z podlaží nad ním je nemá.
+
+Typicky: vyber schodiště, klikni na číslo ke stěně a napiš 20 (spára). Vyzkoušej ve scéně
+[Dočasné kóty trámu a schodiště](ukazka:docasne-koty-prvky).
+
 ## Zábradlí
 
 *Zábradlí po nakreslení* (vlevo / vpravo / obě strany, výchozí obě) přidá k novému schodišti zábradlí, které jde za

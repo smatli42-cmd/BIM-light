@@ -36,6 +36,13 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
+  {
+    name: 'docasne-koty-prvky',
+    description:
+      'dočasné kóty u vybraného trámu, sloupku a schodiště v půdorysu: klik na číslo a nová hodnota prvek posune',
+    owner: 'docasne-koty',
+    until: '2027-01-05',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';

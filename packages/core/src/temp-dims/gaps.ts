@@ -47,6 +47,8 @@ const at = (l: Line, t: number) => l.s0 + ((l.s1 - l.s0) * (t - l.t0)) / (l.t1 -
 
 interface Near {
   readonly s: number;
+  /** Největší vzdálenost ve společné šířce (u rovnoběžných stejná jako `s`). */
+  readonly far: number;
   readonly lo: number;
   readonly hi: number;
   /** Poloha strany kusu po směru v místě měření. */
@@ -61,15 +63,21 @@ function between(own: Line, other: Line): Near | null {
   const hi = Math.min(own.t1, other.t1);
   const a = at(other, lo) - at(own, lo);
   const b = at(other, hi) - at(own, hi);
-  if (Math.abs(a - b) < 0.01) return { s: a, lo, hi, own: at(own, (lo + hi) / 2) };
+  if (Math.abs(a - b) < 0.01) return { s: a, far: a, lo, hi, own: at(own, (lo + hi) / 2) };
   const t = a < b ? lo : hi;
-  return { s: Math.min(a, b), lo: t, hi: t, own: at(own, t) };
+  return { s: Math.min(a, b), far: Math.max(a, b), lo: t, hi: t, own: at(own, t) };
 }
 
 type Verdict = 'free' | 'touch' | 'passed';
 
 /** Je překážka před kusem, dotýká se ho, nebo je už za jeho stranou? */
-function verdict(o: Obstacle, s: number, depth: number): Verdict {
+function verdict(p: DimPiece, o: Obstacle, n: Near, depth: number): Verdict {
+  const { s } = n;
+  if (p.line) {
+    if (s > Math.max(TOUCH, o.near ?? 0)) return 'free';
+    // Osa leží na líci stěny nebo jí prochází: za ni se neměří. Trám nad sebou nebo přiložený se přeskočí.
+    return o.near === undefined && n.far > -TOUCH ? 'touch' : 'passed';
+  }
   if (s > TOUCH) return 'free';
   const reach = o.target.kind === 'wall' ? depth : o.target.kind === 'host' ? Infinity : OVERLAP;
   return s > -reach ? 'touch' : 'passed';
@@ -87,29 +95,73 @@ function closer(a: Best, b: Best | null): boolean {
   return wall(a) !== wall(b) ? wall(a) > wall(b) : a.hi - a.lo > b.hi - b.lo + 1e-6;
 }
 
+/** Sousední stupně mají ke stěně stejně daleko: kóta patří doprostřed celé společné hrany. */
+const continues = (a: Best, b: Best) =>
+  a.o === b.o && Math.abs(a.s - b.s) < TOUCH && a.hi > a.lo && b.hi > b.lo && Math.abs(b.lo - a.hi) < EDGE;
+
 const sees = (p: PiecePart, o: Obstacle) => !o.z || Math.min(p.z1, o.z[1]) - Math.max(p.z0, o.z[0]) > 1;
+
+/** Hrana kusu ve směru měření, část, které patří, a hloubka té části. */
+interface OwnLine extends Line {
+  readonly part: PiecePart;
+  readonly depth: number;
+}
+
+/** Hrany po částech kusu; vnější obrys je jedna skupina. */
+function ownLines(p: DimPiece, d: Vec2, t: Vec2): OwnLine[][] {
+  const groups = p.parts.map((part) => {
+    const ds = part.outline.map((q) => dot(q, d));
+    const depth = Math.max(...ds) - Math.min(...ds);
+    return facingEdges(part.outline)
+      .filter((e) => dot(e.n, d) > 1e-3)
+      .map((e): OwnLine => ({ ...along(e, d, t), part, depth }));
+  });
+  return p.outer ? [withoutPockets(outerLines(groups.flat()))] : groups;
+}
+
+/** Stěna hlouběji pod obrysem (mm) je uvnitř (zrcadlo, podpora podesty), ne dotyk ze strany. */
+const INSIDE = 500;
+
+/** Bez hran v kapse (zrcadlo mezi rameny): po obou stranách je obrys dál, dovnitř kapsy se neměří. */
+function withoutPockets(own: readonly OwnLine[]): OwnLine[] {
+  const top = (l: Line) => Math.max(l.s0, l.s1);
+  const further = (l: Line, side: readonly Line[]) => side.some((x) => top(x) > top(l) + TOUCH);
+  return own
+    .filter((l, i) => !further(l, own.slice(0, i)) || !further(l, own.slice(i + 1)))
+    .map((l) => ({ ...l, depth: Math.min(l.depth, INSIDE) }));
+}
+
+/** Jen vnější obrys: v každém místě šířky nejvzdálenější hrana. */
+function outerLines(own: readonly OwnLine[]): OwnLine[] {
+  const ts = [...new Set(own.flatMap((l) => [l.t0, l.t1]))].sort((a, b) => a - b);
+  return ts.slice(1).flatMap((t1, i) => {
+    const t0 = ts[i] as number;
+    const mid = (t0 + t1) / 2;
+    const over = own.filter((l) => l.t0 < mid && l.t1 > mid);
+    if (t1 - t0 < 1e-3 || !over.length) return [];
+    const top = over.reduce((a, b) => (at(b, mid) > at(a, mid) ? b : a));
+    return [{ ...top, t0, t1, s0: at(top, t0), s1: at(top, t1) }];
+  });
+}
 
 function sideGap(p: DimPiece, side: PieceSide, obstacles: readonly Obstacle[]): PieceGap | null {
   const d = sideDirection(p.angle, side);
   const t = leftNormal(d);
-  let best: Best | null = null;
-  for (const part of p.parts) {
-    const own = facingEdges(part.outline)
-      .filter((e) => dot(e.n, d) > 1e-3)
-      .map((e) => along(e, d, t));
-    const ds = part.outline.map((q) => dot(q, d));
-    const depth = Math.max(...ds) - Math.min(...ds);
+  let best = null as Best | null;
+  for (const own of ownLines(p, d, t)) {
     for (const o of obstacles) {
-      if (!sees(part, o)) continue;
       for (const e of o.edges) {
         if (dot(e.n, d) > -1e-3) continue;
         const line = along(e, d, t);
         for (const mine of own) {
+          if (!sees(mine.part, o)) continue;
           const n = between(mine, line);
-          const v = n && verdict(o, n.s, depth);
+          const v = n && verdict(p, o, n, mine.depth);
           if (!n || v === 'passed') continue;
           if (v === 'touch') return null;
-          if (closer({ ...n, o }, best)) best = { ...n, o };
+          const next: Best = { ...n, o };
+          if (p.outer && best && continues(best, next)) best = { ...best, hi: next.hi };
+          else if (closer(next, best)) best = next;
         }
       }
     }

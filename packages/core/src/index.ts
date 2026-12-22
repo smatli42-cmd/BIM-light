@@ -38,6 +38,13 @@ export * from './label/index.ts';
 export * from './furniture-assembly/index.ts';
 export * from './furniture-dims/index.ts';
 export * from './temp-dims/index.ts';
+export {
+  dimElementKind,
+  dimElementStorey,
+  elementGaps,
+  elementMoveEffects,
+  gapAllowsZero,
+} from './element-dims/index.ts';
 export * from './atyp-library/index.ts';
 export * from './worktop/index.ts';
 export * from './appliance/index.ts';
