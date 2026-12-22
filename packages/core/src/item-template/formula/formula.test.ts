@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { FormulaError, formatIssue, issueOf, type FormulaValue } from './ast.ts';
 import { evaluateFormula, evaluateNumber } from './evaluate.ts';
 import { MAX_FORMULA_DEPTH, MAX_FORMULA_LENGTH } from './limits.ts';
+import { nameFromLabel, nameProblem } from './names.ts';
 import { parseFormula } from './parser.ts';
 
 const S = 'navrh-p2b-sablony';
@@ -153,5 +154,15 @@ describe(`${S} / 5.2 chyby a limity`, () => {
     expect(parseFormula('šířka / 2')).toBe(parseFormula('šířka / 2'));
     expect(evaluateNumber(150)).toBe(150);
     expect(evaluateNumber('typ', scope({ typ: 'a' }))).toBeInstanceOf(FormulaError);
+  });
+});
+
+describe('navrh-p2b-sablony PS6: jméno míry z názvu', () => {
+  it('navrh-p2b-sablony PS6: závorky, číslice na začátku, vyhrazené a obsazené jméno', () => {
+    expect(nameFromLabel('Odsazení (nohy)', [])).toBe('odsazení_nohy');
+    expect(nameFromLabel('2. police', [])).toBe('m_2_police');
+    expect(nameFromLabel('N', [])).toBe('m_n');
+    expect(nameFromLabel('Noha', ['noha', 'noha_2'])).toBe('noha_3');
+    expect(nameProblem(nameFromLabel('***', []))).toBeUndefined();
   });
 });

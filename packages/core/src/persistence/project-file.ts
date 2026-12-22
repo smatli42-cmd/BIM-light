@@ -1,5 +1,6 @@
 // Uložení a načtení projektu jako JSON (základy 9, 13; rozhodnutí 17).
 // Načtení projde migracemi podle SCHEMA_VERSION. Ruční uložení navíc vytvoří datovanou verzi.
+import { dropUnusedOutlines } from '../cabinet/board-outline-block.ts';
 import { checkIntegrity } from '../integrity/check.ts';
 import { withAllParts } from '../integrity/check-structure.ts';
 import { RECORD_PARTS } from '../integrity/names.ts';
@@ -117,7 +118,7 @@ export function parseProject(text: string, migrations: Migrations = PROJECT_MIGR
   const problem = shapeProblem(result.data);
   if (problem) return { ok: false, error: `Soubor je poškozený (${problem})` };
   const from = result.applied[0];
-  const audit = audited(result.data as unknown as Model);
+  const audit = audited(dropUnusedOutlines(result.data as unknown as Model));
   if (typeof audit === 'string') return { ok: false, error: `Soubor je poškozený (${audit})` };
   return from === undefined ? { ok: true, ...audit } : { ok: true, ...audit, migratedFrom: from };
 }

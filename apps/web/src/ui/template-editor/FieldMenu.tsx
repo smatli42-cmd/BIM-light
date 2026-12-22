@@ -1,6 +1,7 @@
 // Nabídka ▾ v poli míry (schválená maketa S1): Číslo, Míra, Vzorec a rychlé volby. Volba jen zapíše vzorec, který jde
 // dál přepsat; „Nová míra z této hodnoty“ z čísla udělá míru šablony (itemTemplate.measureFrom).
 import {
+  evaluateDraft,
   formulaAt,
   formulaValue,
   parsePath,
@@ -127,7 +128,8 @@ function Measures(p: MenuProps & { write: (f: Formula) => void; now: Formula | u
 /** Číslo, Míra a Vzorec – čím je hodnota teď, je tučně. V kontrole se míra jen vloží na místo kurzoru. */
 function Kinds(p: MenuProps & { close: () => void; write: (f: Formula) => void; now: Formula | undefined }) {
   const { now, write } = p;
-  const v = now === undefined ? null : formulaValue(now, templateEvaluation(p.s, p.t).values);
+  // Do šablony se píše hodnota pro výchozí míry; zkoušené míry ji nemění.
+  const v = now === undefined ? null : formulaValue(now, evaluateDraft(p.t, {}, p.s.model.profiles).values);
   const isNumber = now !== undefined && Number.isFinite(Number(now));
   const isMeasure = p.t.params.some((m) => m.key === String(now ?? '').trim());
   const focus = () => {

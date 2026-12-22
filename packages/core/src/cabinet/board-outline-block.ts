@@ -28,6 +28,21 @@ export function outlineBlockUses(m: Model, blockId: Id): number {
   return bodies.reduce((n, c) => n + c.boards.filter((b) => b.outlineBlockId === blockId).length, 0);
 }
 
+/** Pracovní kresby obrysu, které nikdo nedrží: zbyly po obnovení stránky nebo uložení při kreslení obrysu dílu
+ * šablony (PS7). Knihovna 2D je neukazuje, při načtení projektu se proto zahodí i s kresbou. */
+export function dropUnusedOutlines(m: Model): Model {
+  const lost = Object.values(m.blocks ?? {}).filter(
+    (b) => b.purpose === 'boardOutline' && !outlineBlockUses(m, b.id),
+  );
+  if (!lost.length) return m;
+  const ids = new Set(lost.map((b) => b.id));
+  const blocks = Object.fromEntries(Object.entries(m.blocks).filter(([id]) => !ids.has(id)));
+  const drafts = Object.fromEntries(
+    Object.entries(m.drafts).filter(([, d]) => d.owner.kind !== 'block' || !ids.has(d.owner.blockId)),
+  );
+  return { ...m, blocks, drafts };
+}
+
 /** Živá kontrola obrysu z kresby bloku obrysu dílce; null = blok není obrys dílce. */
 export function outlineBlockCheck(m: Model, blockId: Id): ContourResult | null {
   if (m.blocks?.[blockId]?.purpose !== 'boardOutline') return null;

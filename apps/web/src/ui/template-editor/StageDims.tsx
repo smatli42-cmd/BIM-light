@@ -20,6 +20,9 @@ interface Props {
 const at = (l: DimLayout, scale: number) => ({ left: `${l.x * scale}px`, top: `${l.y * scale}px` });
 const cls = (l: DimLayout) => `tpl-kd al-${l.align} t-${l.dim.kind}`;
 
+/** Stisk v poli nebo okénku nad kresbou nesmí v kresbě zrušit výběr dílu. */
+const stay = (e: PointerEvent) => e.stopPropagation();
+
 function Edit({ s, t, l, scale }: Props) {
   const ref = useRef<HTMLInputElement>(null);
   const p = t.params.find((x) => x.key === l.dim.key);
@@ -34,7 +37,7 @@ function Edit({ s, t, l, scale }: Props) {
   if (!p) return null;
   const [limits, step] = rangeText(p).split(' · ');
   return (
-    <span class={`${cls(l)} ed`} style={at(l, scale)}>
+    <span class={`${cls(l)} ed`} style={at(l, scale)} onPointerDown={stay}>
       {p.key}
       <input
         ref={ref}
@@ -118,7 +121,7 @@ function One(x: Props) {
         <span {...props}>{body}</span>
       )}
       {naming && dim.path && (
-        <div class="menu tpl-menu tpl-dimnew" style={at(l, scale)}>
+        <div class="menu tpl-menu tpl-dimnew" style={at(l, scale)} onPointerDown={stay}>
           <NewMeasure s={s} t={t} path={dim.path} close={() => setNaming(false)} />
         </div>
       )}

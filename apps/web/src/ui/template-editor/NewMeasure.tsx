@@ -1,6 +1,6 @@
 // „Nová míra z této hodnoty“ (maketa S1) a nástroj Kóta míry: jméno nové míry a zápis příkazem
 // itemTemplate.measureFrom – z pevného čísla dílu se stane míra šablony s dnešní hodnotou jako výchozí.
-import type { CustomTemplate } from '@bim-light/core';
+import { nameFromLabel, type CustomTemplate } from '@bim-light/core';
 import { useEffect, useRef } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { setTemplateUi } from '../../session/template-editor.ts';
@@ -13,7 +13,8 @@ export function NewMeasure(p: { s: Session; t: CustomTemplate; path: string; clo
   const add = () => {
     const label = ref.current?.value.trim() ?? '';
     if (!label) return;
-    const key = label.toLowerCase().replace(/\s+/g, '_');
+    const names = [...t.params, ...(t.derived ?? [])].map((x) => x.key);
+    const key = nameFromLabel(label, names);
     if (!s.run('itemTemplate.measureFrom', { id: t.id, path, key, label }).ok) return;
     p.close();
     setTemplateUi(s, t.id, { dimTool: false });

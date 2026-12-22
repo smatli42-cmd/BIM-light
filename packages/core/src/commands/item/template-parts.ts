@@ -98,15 +98,20 @@ interface PartPatch {
 }
 
 /** Tvar podle druhu z nabídky Tvar; rozměry, které nový tvar potřebuje a díl je nemá, se doplní. */
-function withKind(m: Model, d: CustomTemplateDef, p: PartDef, key: string, profileId?: Id): PartDef {
+function withKind(m: Model, d0: CustomTemplateDef, p: PartDef, key: string, profileId?: Id) {
   const k = kindOf(key);
+  // Z výřezu je zase díl: šablona bez skupin materiálu k němu dostane skupinu „Díly“.
+  const { d, role } = k.cut
+    ? { d: d0, role: CUT_ROLE }
+    : p.role === CUT_ROLE
+      ? roleFor(d0)
+      : { d: d0, role: p.role };
   const id = profileFor(m, k.needsProfile, profileId);
   const now = evaluateDraft(d, {}, m.profiles).solids.find((x) => x.part === p.id);
   // Obrys začíná obdélníkem ve skutečné velikosti dílu, aby seděl i po volbě Držet přesný tvar.
   const size = now && { dx: now.dx, dy: now.dy };
   const made = newPart(d, k, { role: p.role, ...(id && { profileId: id }), ...(size && { size }) });
-  const role = k.cut ? CUT_ROLE : p.role === CUT_ROLE ? roleFor(d).role : p.role;
-  return {
+  const part: PartDef = {
     ...p,
     role,
     shape: made.shape,
@@ -114,6 +119,7 @@ function withKind(m: Model, d: CustomTemplateDef, p: PartDef, key: string, profi
     ...(made.dy !== undefined && p.dy === undefined && { dy: made.dy }),
     ...(made.dz !== undefined && p.dz === undefined && { dz: made.dz }),
   };
+  return { d, part };
 }
 
 export const itemTemplateSetPart = defineCommand<{ id: Id; partId: string } & PartPatch>({
@@ -143,9 +149,9 @@ export const itemTemplateSetPart = defineCommand<{ id: Id; partId: string } & Pa
     editTemplate(model, id, (t) => {
       const old = partAt(t, partId);
       if (patch.name !== undefined && !patch.name.trim()) fail('invalid-params', 'name: díl potřebuje název');
-      const base = kind ? withKind(model, t, old, kind, profileId) : old;
-      const next = withoutNull({ ...base, ...patch }) as PartDef;
-      return { ...t, parts: t.parts.map((p) => (p.id === partId ? next : p)) };
+      const base = kind ? withKind(model, t, old, kind, profileId) : { d: t, part: old };
+      const next = withoutNull({ ...base.part, ...patch }) as PartDef;
+      return { ...base.d, parts: t.parts.map((p) => (p.id === partId ? next : p)) };
     }),
 });
 

@@ -3,6 +3,7 @@ import { project } from '../../clipboard/testing.ts';
 import type { CustomTemplate, PartDef } from '../../item-template/custom-types.ts';
 import { evaluateDraft, outlineFrame, outlineOfPart } from '../../item-template/edit/index.ts';
 import { SHELF_TABLE } from '../../samples/shelf-table-def.ts';
+import { parseProject, serializeProject } from '../../persistence/project-file.ts';
 import { paperDrafts } from '../../sheet/paper-drafts.ts';
 
 const P = 'navrh-p2b-sablony PS7';
@@ -119,6 +120,16 @@ describe(`${P}: obrys dílu v Editoru 2D`, () => {
     const open = s.apply(b);
     expect(!open.ok && open.error.message).toContain('není uzavřený');
     expect(s.t()).toBe(before);
+  });
+
+  it(`${P}: projekt uložený při kreslení obrysu se otevře bez pracovního bloku`, () => {
+    const s = start();
+    const b = s.open();
+    const r = parseProject(serializeProject(s.e.model));
+    if (!r.ok) throw new Error(r.error);
+    expect(r.model.blocks[b]).toBeUndefined();
+    expect(Object.values(r.model.drafts).filter((d) => d.owner.kind === 'block')).toEqual([]);
+    expect(r.issues).toEqual([]);
   });
 
   it(`${P}: kvádr obrys nemá – hláška řekne, co udělat`, () => {

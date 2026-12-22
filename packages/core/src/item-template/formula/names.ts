@@ -52,6 +52,18 @@ export function nameProblem(name: string): string | undefined {
   return undefined;
 }
 
+/** Jméno do vzorců z názvu míry: „Odsazení (nohy)“ → „odsazení_nohy“, „2. police“ → „m_2_police“; obsazené
+ * dostane číslo. */
+export function nameFromLabel(label: string, used: Iterable<string>): string {
+  const words = label.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const plainName = words.join('_');
+  const base = nameProblem(plainName) ? `m_${plainName}`.replace(/_$/, '') : plainName;
+  const taken = new Set(used);
+  let name = base;
+  for (let n = 2; taken.has(name); n++) name = `${base}_${n}`;
+  return name;
+}
+
 /** Bez diakritiky a malými písmeny – „Šířka“ ≈ „sirka“. */
 function plain(s: string): string {
   return s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();

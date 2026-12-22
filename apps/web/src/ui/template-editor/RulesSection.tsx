@@ -3,11 +3,16 @@
 import type { CustomTemplate } from '@bim-light/core';
 import { useEffect, useRef } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
-import { templateUi } from '../../session/template-editor.ts';
+import { setTemplateUi, templateUi } from '../../session/template-editor.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { FieldMenu } from './FieldMenu.tsx';
 import { FormulaField } from './FormulaField.tsx';
 import { Labeled, TextInput } from './inputs.tsx';
+
+/** Rozepsaná chyba smazaného pole zmizí s ním (kontroly se po smazání přečíslují). */
+function dropDraft(s: Session, id: string, path: string) {
+  if (templateUi(id).draft?.path.startsWith(path)) setTemplateUi(s, id, { draft: null });
+}
 
 interface Ctx {
   readonly s: Session;
@@ -36,7 +41,9 @@ function Relation({ s, t, name }: Ctx & { name: string }) {
       <Remove
         title={`Odebrat vztah ${name}`}
         testid={`${testid}-remove`}
-        on={() => s.run('itemTemplate.removeRelation', { id: t.id, key: name })}
+        on={() =>
+          s.run('itemTemplate.removeRelation', { id: t.id, key: name }).ok && dropDraft(s, t.id, path)
+        }
       />
       <div class="tpl-full">
         <span class="tpl-fl">Vzorec</span>
@@ -65,7 +72,7 @@ function Check({ s, t, index, message }: Ctx & { index: number; message: string 
       <Remove
         title="Odebrat kontrolu"
         testid={`${testid}-remove`}
-        on={() => s.run('itemTemplate.removeCheck', { id: t.id, index })}
+        on={() => s.run('itemTemplate.removeCheck', { id: t.id, index }).ok && dropDraft(s, t.id, 'checks[')}
       />
       <div class="tpl-full">
         <FormulaField

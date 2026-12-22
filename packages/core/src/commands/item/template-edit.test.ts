@@ -135,6 +135,15 @@ describe(`${P}: jemné příkazy šablony`, () => {
     expect(s.t().parts).toHaveLength(3);
   });
 
+  it(`${P}: z výřezu v šabloně bez skupin materiálu jde udělat kvádr`, () => {
+    const s = start();
+    const id = s.run('itemTemplate.new', {}).created[0] ?? '';
+    s.run('itemTemplate.addPart', { id, kind: 'cut' });
+    const partId = s.t(id).parts[0]?.id;
+    s.run('itemTemplate.setPart', { id, partId, kind: 'box' });
+    expect(s.t(id).parts[0]).toMatchObject({ role: 'body', shape: { kind: 'box' } });
+    expect(s.t(id).roles).toEqual([{ key: 'body', label: 'Díly' }]);
+  });
   it(`${P}: vztahy, kontroly a skupiny materiálu`, () => {
     const s = start();
     s.run('itemTemplate.setRelation', { id: s.id, key: 'z_police', newKey: 'police_od_země', formula: 160 });

@@ -86,7 +86,9 @@ export function TemplateStage({ s, t, view, win }: Props & { win: number }) {
   };
   const list = map && frame ? layoutDims(dims, map, frame) : [];
   const down = (ev: PointerEvent) => {
-    if (ev.button !== 0 || insertTarget()) return;
+    if (ev.button !== 0) return;
+    // Rozepsaný vzorec se nejdřív potvrdí (blur), klik pak díl vybere hned napoprvé.
+    if (insertTarget()) (document.activeElement as HTMLElement | null)?.blur();
     pickPart(s, t.id, (ev.target as Element).getAttribute('data-part'));
   };
   const move = (ev: MouseEvent) => {

@@ -15,9 +15,11 @@ import type { Session } from './session.ts';
 /** Otevře obrys dílu v Editoru 2D; false = díl není vytažený obrys. */
 export function editPartOutline(s: Session, templateId: Id, partId: string): boolean {
   const from = s.editor.mark();
+  const before = s.model.itemTemplates[templateId];
+  if (!before) return false;
   const r = s.run('itemTemplate.editOutline', { id: templateId, partId });
   const blockId = r.ok ? r.created[0] : undefined;
-  return !!blockId && openEditor2D(s, blockId, { templateId, partId, from });
+  return !!blockId && openEditor2D(s, blockId, { templateId, partId, from, before });
 }
 
 /** Šablona a díl, jehož obrys je v okně Editoru 2D. */

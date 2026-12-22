@@ -189,6 +189,10 @@ Hotové podle schválené makety `docs/maketa-editor-sablon.md`, varianta A. Uk�
 8. Knihovna programu šablony předmětů zatím nenese, proto je vstup z knihovny oddíl „Vlastní šablony“
    (šablony tohoto projektu) v kartě Nábytek.
 9. Druhy dílů se berou z registru; neznámý druh se ukáže jen ke čtení.
+10. Pracovní kresba obrysu, která zbyla po obnovení stránky nebo uložení uprostřed kreslení, se při otevření
+    projektu zahodí; díl má obrys z posledního Hotovo.
+11. Jméno nové míry do vzorců se odvodí z jejího názvu („Odsazení (nohy)“ → `odsazení_nohy`); jde přejmenovat.
+12. Volba Číslo zapíše hodnotu pro výchozí míry, ne pro právě zkoušené.
 
 ## Předávka pro PS2
 

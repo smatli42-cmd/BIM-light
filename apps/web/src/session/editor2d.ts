@@ -7,6 +7,7 @@ import {
   bentBlockOwner,
   profileOfBlock,
   symbolBlockOwner,
+  type CustomTemplate,
   type HistoryMark,
   type Id,
 } from '@bim-light/core';
@@ -19,6 +20,8 @@ export interface OutlinedPart {
   readonly templateId: Id;
   readonly partId: string;
   readonly from: HistoryMark;
+  /** Šablona při otevření; Hotovo beze změny po sobě nenechá krok Zpět. */
+  readonly before: CustomTemplate;
 }
 
 interface Editor2DState {
@@ -76,7 +79,7 @@ export function closeEditor2D(s: Session, ok: boolean, profile: ProfileClose = '
     const r = profile === 'apply' ? s.run(...apply) : s.editor.execute(...apply);
     if (!r.ok && profile === 'apply') return false;
     // Kresba obrysu dílu šablony mimo okno neexistuje: co nejde použít, zmizí i s blokem.
-    if (!r.ok && st.part) ok = false;
+    if (st.part && (!r.ok || sameTemplate(s, st.part))) ok = false;
   }
   states.delete(s);
   if (ok) s.editor.squash(st.mark, st.part ? 'Obrys dílu' : 'Upravit blok');
@@ -87,6 +90,9 @@ export function closeEditor2D(s: Session, ok: boolean, profile: ProfileClose = '
   s.changed();
   return true;
 }
+
+const sameTemplate = (s: Session, p: OutlinedPart) =>
+  JSON.stringify(s.model.itemTemplates[p.templateId]) === JSON.stringify(p.before);
 
 /** Příkaz, kterým Hotovo uloží tvar z kresby: profil (ED5), obrys dílce, dráha lišty (A3b), ohýbané desky (A3d) a značka typu předmětu (Z3); null = jen kresba. */
 function applyOf(s: Session, st: Editor2DState): [string, Record<string, unknown>] | null {
