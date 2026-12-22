@@ -17,7 +17,17 @@ import { allRoofs } from '../roof/queries.ts';
 import { fingerprint } from '../standards/fingerprint.ts';
 
 /** Údaje bez vlivu na výrobek: identita, název, zámky, pracovní kresby Editoru 2D a původ (výřez od předmětu). */
-const SKIP = new Set(['id', 'name', 'gen', 'locked', 'hold', 'outlineBlockId', 'pathBlockId', 'source']);
+const SKIP = new Set([
+  'id',
+  'name',
+  'gen',
+  'locked',
+  'hold',
+  'outlineBlockId',
+  'pathBlockId',
+  'source',
+  'floorZ',
+]);
 
 type Refs = ReadonlyMap<string, string>;
 

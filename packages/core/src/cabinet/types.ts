@@ -119,6 +119,8 @@ export interface Board {
   readonly hold?: boolean;
   /** Průchozí výřezy v rovině dílce (u po délce, v po šířce od rohu dílce); chybí = žádné. */
   readonly cutouts?: readonly Cutout[];
+  /** Spodek dílce bez společného soklu – dílec je zkrácený, protože pod ním jde vratka (plinth-cut.ts). */
+  readonly floorZ?: number;
   /**
    * Obrys dílce v rovině (u, v) od rohu, obalový obdélník = length × width (A3b, board-outline.ts); chybí =
    * obdélník. Po tahu hrany se obrys protáhne (body za středem se posunou).

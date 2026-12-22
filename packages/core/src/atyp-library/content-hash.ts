@@ -4,6 +4,7 @@
 // polohu, natočení, výšku nad podlahou, podlaží, označení, název, stav, variantu ani pohledy výkresu (ty se
 // mění bez úpravy obsahu a aktualizace je ponechá).
 import { cabinetBody } from '../cabinet/body.ts';
+import { uncutBoard } from '../cabinet/plinth-cut.ts';
 import type { Board, Cabinet } from '../cabinet/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -19,6 +20,9 @@ function hosted(m: Model, ids: ReadonlySet<Id>): string[] {
 }
 
 const round = (n: number) => Math.round(n);
+
+/** Obsah skříně; výřezy a zkrácení boků pro společný sokl se dopočítají z okolí, úprava to není. */
+const bodyOf = (c: Cabinet) => ({ ...cabinetBody(c), boards: c.boards.map(uncutBoard) });
 
 /** Poloha kusu vůči prvnímu kusu sestavy (v jeho soustavě, mm a stupně). */
 function relative(c: Cabinet, first: Cabinet) {
@@ -46,7 +50,7 @@ function trim(b: Board): string {
  * mimo zeď – navrh-nozky S7), takže jeho rozměry a poloha úpravou nejsou; platí jeho nastavení a ruční dílce.
  */
 function piece(c: Cabinet, first: Cabinet): string {
-  const body = cabinetBody(c);
+  const body = bodyOf(c);
   if (c.shared?.kind !== 'plinth') return fingerprint([body, relative(c, first)]);
   const own = c.boards.filter((b) => !derived(b));
   const auto = [...new Set(c.boards.filter(derived).map(trim))].sort();
@@ -56,7 +60,7 @@ function piece(c: Cabinet, first: Cabinet): string {
 /** Otisk obsahu atypu (skříň, stůl) nebo sestavy `id`; neznámé id = undefined. */
 export function contentHash(m: Model, id: Id): string | undefined {
   const c = m.cabinets[id];
-  if (c) return fingerprint([cabinetBody(c), hosted(m, new Set([id]))]);
+  if (c) return fingerprint([bodyOf(c), hosted(m, new Set([id]))]);
   const a = m.furnitureAssemblies[id];
   if (!a) return undefined;
   const pieces = assemblyPieces(m, a)

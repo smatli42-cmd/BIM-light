@@ -162,6 +162,7 @@ export const cutoutUpdate = defineCommand<UpdateParams>({
   run(model, p) {
     const cs = hostCutouts(model, p);
     const old = cs.find((x) => x.id === p.cutoutId) ?? fail('not-found', `Výřez ${p.cutoutId} neexistuje`);
+    if (old.joint) fail('invalid-params', `Výřez ${old.id} patří společnému soklu – změň sokl`);
     if (old.source) fail('invalid-params', `Výřez ${old.id} patří předmětu – mění se s typem předmětu`);
     const next = updated(old, p);
     checkCenter(model, { ...p, x: next.x, y: next.y });

@@ -192,6 +192,25 @@ pevné čáry v generátoru.
 8. Editor, příkazy a dotaz `assembly.list` (`rows`) umí totéž; zamčená lišta, která přestala sedět, to hlásí
    a *Opravit* zámek zruší (N1-1).
 
+### 6.1 Společný sokl a boky na podlaze (připomínka uživatele k náhledu, 2026-12-22)
+
+„Jsou v něm vidět bočnice korpusu, ale ty by měly být pouze k soklu, ne do něj.“ Týká se boků, které jdou až na
+podlahu (zapuštěný a předsazený sokl). Pole **Konce** společného soklu (`ends`):
+
+1. **Přes celou délku** (`full`, výchozí): lišta je jeden kus od vnějšího líce levého krajního boku po vnější líc
+   pravého; všechny boky v řadě mají vpředu dole výřez (tloušťka lišty × výška soklu) a končí za lištou.
+2. **Mezi krajní boky** (`between`): krajní boky jdou celé k podlaze až do líce, lišta je na ně zevnitř doražená;
+   vnitřní boky mají výřez, lišta mezi krajními boky je nepřerušená.
+3. V žádné variantě se dílce neprotínají (3D, řez, kolize) a zepředu není v liště vidět bok. Líc lišty zůstává.
+4. Dvě názorné volby v panelu společného soklu, stejný údaj v příkazu; přepnutí je jeden krok Zpět. Po přepnutí i
+   odebrání soklu se boky vrátí do správného tvaru.
+5. Výřez je skutečný: seznam dílců, půdorys, řez, pohled z boku.
+6. Kde bok k podlaze nejde (nožky, předsazený sokl bez dvířek), nic se nemění. Vratka, která by ležela v boku,
+   bok zkrátí nad sokl (nález N2-1); ve variantě 2 vratku nahradí sám krajní bok.
+7. Lišta delší než deska se dál jen hlásí (nutný spoj), počet dílců se nemění.
+8. Označení podle výroby: varianta 1 stejné skříňky nerozliší, ve variantě 2 je krajní jiná než vnitřní. Výřezy
+   se dopočítávají, otisk knihovny je nebere jako úpravu.
+
 ## Rozhodl Code (návrh)
 
 1. Nožky jsou součást druhu soklu, ne ruční kování – stejně jako Cabinet Vision; kování `foot` zůstává
@@ -257,6 +276,23 @@ Při stavbě etapy 2 (2026-12-22):
 27. Nožky, které u volného konce samy uhnou liště, skříň neodliší: stejné skříně v řadě, na konci, v rameni i
     v ostrůvku mají stejné označení. Ruční odsazení nožek ji odliší. Změna okolí (stěna u konce) neoznačí sestavu
     z knihovny jako upravenou.
+
+Boky na podlaze a společný sokl (připomínka k náhledu, 2026-12-22):
+
+28. Volba se jmenuje **Přes celou délku / Mezi krajní boky** (`ends: full | between`) a ukáže se, jen když některý
+    krajní bok jde k podlaze. Je i v info boxu společného soklu.
+29. Výřez se počítá ze skutečných dílců soklu (i zamčených) po každém příkazu. Je to výřez dílce jako každý jiný, jen
+    ho nejde ručně změnit; ruční výřezy zůstávají. U soklu zapuštěného za líc korpusu sahá od předního okraje boku až
+    za lištu, před ní nezbude patka.
+30. Bok, podél kterého jde vratka po celé hloubce, se zkrátí a stojí nad soklem (N2-1). Zkrácená vratka (*Hloubka
+    vratek*) udělá jen výřez.
+31. Bok zakrytý v koutě linky má výřez stejný jako ostatní, i když k němu lišta nedojde – stejné skříňky se vyrobí
+    stejně.
+32. Ve variantě *Mezi krajní boky* platí krajní bok i u myčky, kde se sokl přerušuje. Vratku tam nahradí bok.
+33. **Označení:** ve variantě přes celou délku jsou stejné skříňky stejné. Skříňka, jejíž bok sokl obchází (konec
+    předsazeného soklu, ostrůvek), má bok zkrácený, vyrobí se jinak a má jiné označení – mění bod 27 pro zapuštěný a
+    předsazený sokl, na nožkách platí dál. Otisk knihovny výřezy ani zkrácení nepočítá.
+34. Lišta delší než deska se nedělí, jen se hlásí nutný spoj – jako dosud.
 
 ## Odpověď uživatele (2026-12-21)
 

@@ -41,8 +41,10 @@ export function memberBox(m: Model, axis: CabinetFrame, c: Cabinet): SharedBox {
     [k.x, k.y + k.dy],
   ].map(([x, y]) => toLocal(axis, toPlan(f, x as number, y as number)));
   const carcass = c.boards.filter((b) => b.role === 'carcass').map(boardBox);
+  // Bok zkrácený nad vratku (plinth-cut.ts) výšku soklu neurčuje.
+  const zs = c.boards.filter((b) => b.role === 'carcass').map((b) => b.floorZ ?? b.z);
   const yc = carcass.length ? Math.min(...carcass.map((b) => b.y)) : k.y;
-  const zc = carcass.length ? Math.min(...carcass.map((b) => b.z)) : k.z;
+  const zc = carcass.length ? Math.min(...zs) : k.z;
   const z0 = c.elevation + k.z;
   const yFront = Math.min(...pts.map((p) => p.y));
   const yCorpus = toLocal(axis, toPlan(f, k.x, yc)).y;

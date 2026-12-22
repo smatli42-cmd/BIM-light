@@ -15,6 +15,7 @@ type Gap = CutoutSide | 'axis';
 function manual(m: Model, p: CutoutHost & { cutoutId: string }): { cs: readonly Cutout[]; c: Cutout } {
   const cs = hostCutouts(m, p);
   const c = cs.find((x) => x.id === p.cutoutId) ?? fail('not-found', `Výřez ${p.cutoutId} neexistuje`);
+  if (c.joint) fail('invalid-params', `Výřez ${c.id} patří společnému soklu – změň sokl`);
   if (c.source) fail('invalid-params', `Výřez ${c.id} patří předmětu – posuň předmět`);
   return { cs, c };
 }

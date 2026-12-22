@@ -8,6 +8,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { edgeRuns, type EdgeUse, type Run } from './edge-runs.ts';
 import { takenAt, walledIn } from './floor-around.ts';
+import { betweenSides, floorSide, replacesReturn } from './plinth-ends.ts';
 import { plinthGap } from './plinth-gap.ts';
 import { foreignRows, frontInset } from './plinth-foreign.ts';
 import type { RowEnd } from './row-links.ts';
@@ -113,6 +114,15 @@ const gapAtEnd = (m: Model, r: AssemblyRow, end: RowEnd): boolean => {
   return !!last && plinthGap(m, last);
 };
 
+/** Varianta „mezi krajní boky“: konec řady uzavře bok, který stojí na podlaze. */
+function endOnFloor(c: Ctx, i: number, end: RowEnd): boolean {
+  if (paramsOf(c.s).ends !== 'between') return false;
+  const r = c.rs.rows[i] as AssemblyRow;
+  const d = endSide(r, end);
+  const side = floorSide(c.m, c.rs.frame, r.cabs, d);
+  return replacesReturn(side, c.rects[i] as Rect, d, sideInset(c.s, r), paramsOf(c.s).thickness);
+}
+
 /** Které hrany obvodu sokl mají. */
 function plinthEdges(c: Ctx, edges: readonly OutlineEdge[]): (e: OutlineEdge) => boolean {
   const { rows, start, end } = c.rs;
@@ -140,7 +150,7 @@ function plinthEdges(c: Ctx, edges: readonly OutlineEdge[]): (e: OutlineEdge) =>
   const sides = new Map<string, boolean>();
   const bySide = (i: number, name: RowEnd): boolean => {
     const r = rows[i] as AssemblyRow;
-    if (gapAtEnd(c.m, r, name)) return false;
+    if (gapAtEnd(c.m, r, name) || endOnFloor(c, i, name)) return false;
     if (mode === 'none') return false;
     if (mode !== 'auto' && !all)
       return (mode === 'both' || mode === name) && i === (name === 'left' ? start : end);
@@ -166,6 +176,19 @@ function shortened(r: Run, rows: readonly AssemblyRow[], rects: readonly Rect[],
   const len = Math.max(depth, 2 * thickness);
   if (row.turn === 0 || row.turn === 3) return r.miter.end ? r : { ...r, to: Math.min(r.to, len - front) };
   return r.miter.start ? r : { ...r, from: Math.max(r.from, front - len) };
+}
+
+/** Lišta podél čela a zad ve variantě „mezi krajní boky“ (plinth-ends.ts), jinak beze změny. */
+function trimmed(r: Run, c: Ctx): Run | null {
+  const long = r.edges.some((e) => e.side === 'front' || e.side === 'back');
+  if (!long || paramsOf(c.s).ends !== 'between') return r;
+  const ids = new Set(r.edges.map((e) => e.row));
+  return betweenSides(
+    c.m,
+    c.rs.frame,
+    r,
+    c.rs.rows.filter((_, i) => ids.has(i)).flatMap((x) => x.cabs),
+  );
 }
 
 /** Mezery soklu řady (šířky spotřebičů bez soklu, S10) po délce čela v soustavě dílu. */
@@ -209,7 +232,8 @@ export function plinthLayout(m: Model, a: FurnitureAssembly, s: SharedBinding): 
   const ctx = { ...base, rs, rects };
   const runs = edgeRuns(loops, use)
     .filter((r) => r.group === 'sokl')
-    .map((r) => shortened(r, rows, rects, ctx));
+    .map((r) => shortened(r, rows, rects, ctx))
+    .flatMap((r) => trimmed(r, ctx) ?? []);
   const lead = rows.flatMap((r) => r.cabs.map((x) => memberBox(m, r.frame, x).gap)).find((g) => g > 1);
   return { rows: rs, rects, runs, lead: lead ?? null };
 }

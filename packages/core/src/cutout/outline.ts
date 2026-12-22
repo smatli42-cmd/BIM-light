@@ -54,7 +54,8 @@ export const cutoutHoles = (cs: readonly Cutout[] = []): Vec2[][] =>
   cs.map(cutoutPolygon).filter((p) => p.length >= 3);
 
 /** Popis výřezu do legendy a výpisu („výřez 560 × 490, R10“, „výřez ⌀ 50“). */
-export function cutoutLabel(c: Pick<Cutout, 'shape' | 'width' | 'depth' | 'radius'>): string {
+export function cutoutLabel(c: Pick<Cutout, 'shape' | 'width' | 'depth' | 'radius' | 'joint'>): string {
+  if (c.joint) return `výřez pro sokl ${Math.round(c.width)} × ${Math.round(c.depth)}`;
   if (c.shape === 'circle') return `výřez ⌀ ${Math.round(c.width)}`;
   if (c.shape === 'polygon') return `výřez tvaru ${Math.round(c.width)} × ${Math.round(c.depth)}`;
   const r = c.radius >= 0.5 ? `, R${Math.round(c.radius)}` : '';

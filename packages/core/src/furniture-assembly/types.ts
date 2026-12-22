@@ -95,6 +95,11 @@ export type SharedRow = (typeof SHARED_ROWS)[number];
 export const PLINTH_RETURNS = ['auto', 'none', 'left', 'right', 'both', 'around'] as const;
 export type PlinthReturns = (typeof PLINTH_RETURNS)[number];
 
+/** Společný sokl a krajní boky na podlaze (navrh-nozky 6.1): full = lišta přes celou délku, boky mají výřez;
+ *  between = krajní boky jdou k podlaze a lišta je mezi nimi. */
+export const PLINTH_ENDS = ['full', 'between'] as const;
+export type PlinthEnds = (typeof PLINTH_ENDS)[number];
+
 /** Rozměry dílu; chybí = výchozí podle druhu (SHARED_DEFAULTS). */
 export interface SharedParams {
   /** Tloušťka desky (podkladu čalounění). */
@@ -111,6 +116,8 @@ export interface SharedParams {
   readonly returns?: PlinthReturns;
   /** Délka vratek soklu od čela dozadu (mm); 0 / chybí = až k zádům kusů. */
   readonly depth?: number;
+  /** Krajní boky u soklu; chybí = full. */
+  readonly ends?: PlinthEnds;
 }
 
 /**
@@ -134,7 +141,7 @@ export interface SharedBinding {
 export const SHARED_DEFAULTS: Readonly<
   Record<
     SharedPartKind,
-    { face: SharedFace; row: SharedRow } & Required<Omit<SharedParams, 'returns' | 'depth'>>
+    { face: SharedFace; row: SharedRow } & Required<Omit<SharedParams, 'returns' | 'depth' | 'ends'>>
   >
 > = {
   topCover: { row: 'upper', face: 'top', thickness: 18, overhang: 20, height: 0, foam: 0, radius: 0 },

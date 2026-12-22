@@ -4,7 +4,7 @@ import { SHARED_DEFAULTS, type SharedBinding, type SharedParams } from './types.
 
 export const paramsOf = (
   s: SharedBinding,
-): Required<Omit<SharedParams, 'returns' | 'depth'>> & SharedParams => ({
+): Required<Omit<SharedParams, 'returns' | 'depth' | 'ends'>> & SharedParams => ({
   ...SHARED_DEFAULTS[s.kind],
   ...s.params,
 });

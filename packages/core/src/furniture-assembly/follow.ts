@@ -47,6 +47,6 @@ export function followAssemblies(before: Model, m: Model, notes?: string[]): Mod
   const same = before.cabinets === m.cabinets && before.items === m.items && sameWalls(before, m);
   if (same && before.furnitureAssemblies === m.furnitureAssemblies) return m;
   const any = Object.keys(m.furnitureAssemblies ?? {}).length;
-  if (!any && !Object.values(m.cabinets ?? {}).some((c) => c.shared)) return m;
+  if (!any && !Object.values(m.cabinets ?? {}).some((c) => c.shared || c.plinthShared)) return m;
   return followSharedParts(withMemberMarks(pruned(m, notes)), notes);
 }

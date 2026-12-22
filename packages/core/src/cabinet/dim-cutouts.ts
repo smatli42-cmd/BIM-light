@@ -2,7 +2,7 @@
 // může odkazovat i na hranu ručního výřezu dílce. Výřez je v rovině dílce (u po délce, v po šířce od rohu
 // dílce); jako kvádr v soustavě skříně má tloušťku dílce. Natočený výřez (ne po 90°) a výřez předmětu se
 // nekótují – jejich hrany nejsou kolmé k pohledu, resp. je počítá typ předmětu.
-import type { Cutout } from '../cutout/types.ts';
+import { isDerivedCutout, type Cutout } from '../cutout/types.ts';
 import type { DimAnchor, LocalAxis } from './dim-anchors.ts';
 import { boardBox, type LocalBox } from './frame.ts';
 import { cabinetRails, isRailId, railBox } from './rails.ts';
@@ -28,7 +28,7 @@ export function cutoutSpan(cu: Cutout): readonly [number, number] | null {
 /** Kvádr výřezu v soustavě skříně (tloušťka dílce); null = výřez se nekótuje. */
 export function cutoutBox(b: Board, cu: Cutout): LocalBox | null {
   const span = cutoutSpan(cu);
-  if (!span || cu.source) return null;
+  if (!span || isDerivedCutout(cu)) return null;
   const k = boardBox(b);
   const [u, v] = PLANE_AXES[b.orientation];
   return {

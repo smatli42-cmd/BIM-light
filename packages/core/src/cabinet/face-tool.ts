@@ -51,6 +51,8 @@ export function splitBoardAt(
   const { gen: _g, locked: _l, hold: _h, cutouts: _c, outlineBlockId: _o, ...plain } = second;
   const one: Board = { ...first, cutouts: mine, ...(b.gen && { locked: true }) };
   const two: Board = { ...plain, id: newId, name: `${b.name} 2`, cutouts: rest };
+  // Horní díl zkráceného boku už na soklu nestojí.
+  if (axis === v) delete (two as { floorZ?: number }).floorZ;
   return [clean(one), clean(two)];
 }
 

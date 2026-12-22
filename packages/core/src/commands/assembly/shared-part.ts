@@ -5,6 +5,7 @@ import type { Cabinet } from '../../cabinet/types.ts';
 import { placeShared } from '../../furniture-assembly/shared-place.ts';
 import { rowMembers } from '../../furniture-assembly/shared-range.ts';
 import {
+  PLINTH_ENDS,
   PLINTH_RETURNS,
   SHARED_DEFAULTS,
   SHARED_FACES,
@@ -60,11 +61,16 @@ const FIELDS: Record<string, JsonSchema> = {
       'kolem ostrůvku, none, left, right, both = na koncích linky, around = dokola všude, kde není stěna',
   ),
   depth: mm('délka vratek soklu od čela dozadu (mm); 0 = až k zádům kusů'),
+  ends: S.enumOf(
+    PLINTH_ENDS,
+    'sokl a boky, které jdou na podlahu: full = lišta přes celou délku, všechny boky mají vpředu dole výřez ' +
+      '(výchozí); between = krajní boky jdou celé k podlaze, lišta je doražená mezi ně, výřez mají jen vnitřní',
+  ),
   materialId: S.id,
   name: { type: 'string', description: 'název dílu (výchozí podle druhu)' },
 };
 
-const PARAM_KEYS = ['thickness', 'overhang', 'height', 'foam', 'radius', 'returns', 'depth'] as const;
+const PARAM_KEYS = ['thickness', 'overhang', 'height', 'foam', 'radius', 'returns', 'depth', 'ends'] as const;
 
 interface Fields extends SharedParams {
   face?: SharedFace;

@@ -19,7 +19,7 @@ import { fittingPickId, isFittingId } from './fittings.ts';
 import type { Section } from '../section/types.ts';
 import { cabinetBox, cabinetFrame, toPlan } from './frame.ts';
 import type { Board, Cabinet } from './types.ts';
-import type { Cutout } from '../cutout/types.ts';
+import { isDerivedCutout, type Cutout } from '../cutout/types.ts';
 import { slotOf } from '../item/mount-types.ts';
 import { itemsOnCabinet } from './item-fittings.ts';
 import type { Item } from '../item/types.ts';
@@ -195,4 +195,5 @@ export function editorBoardAt(
 }
 
 /** Výřezy, které editor obtahuje pomocnou barvou: jen ruční; výřez doplňku kreslí doplněk (připomínka 2026-12-18). */
-export const aidCutouts = (b: Board): readonly Cutout[] => (b.cutouts ?? []).filter((x) => !x.source);
+export const aidCutouts = (b: Board): readonly Cutout[] =>
+  (b.cutouts ?? []).filter((x) => !isDerivedCutout(x));

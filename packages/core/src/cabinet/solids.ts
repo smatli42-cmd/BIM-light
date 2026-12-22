@@ -5,6 +5,7 @@
 // (3D okno, později export glTF s označením dílců, kap. 3c).
 import { boardCutoutFaces } from './board-cutouts.ts';
 import { isShapedBoard } from './board-outline.ts';
+import { notchParts } from './plinth-cut.ts';
 import { profilePartSolids } from './profile-part-solids.ts';
 import { pathPartSolids } from './path-parts-solids.ts';
 import { isFront } from './roles.ts';
@@ -18,7 +19,7 @@ import { customHandleSolids } from './handle-custom.ts';
 import { cabinetRails } from './rails.ts';
 import { slidingTracks } from './sliding-tracks.ts';
 import { boardPlanRing } from './draw-shaped.ts';
-import { boardBox, boxOutline, cabinetFrame } from './frame.ts';
+import { boardBox, boxOutline, cabinetFrame, type CabinetFrame } from './frame.ts';
 import { legSolids } from './leg-solids.ts';
 import { FITTING_PREFIX, fittingItems } from './fittings.ts';
 import { frontStyleOf } from './front-style.ts';
@@ -52,6 +53,8 @@ export function boardSolids(
   if (style) return styledSolids(f, c, b, style, roof);
   const r = clipBoxByRoof(boardPlanRing(f, b), z0, z0 + k.dz, roof);
   const materialId = boardMaterialId(c, b);
+  const parts = notchParts(b);
+  if (parts) return notchedSolids(f, parts, roof, materialId);
   if (b.cutouts?.length || isShapedBoard(b))
     return boardCutoutFaces(f, b, model).map((faces, i) => ({
       faces,
@@ -67,6 +70,30 @@ export function boardSolids(
     materialId,
     clipped: r.cut,
   }));
+}
+
+/** Bok s výřezem pro sokl po kvádrech (plinth-cut.ts); pod šikminou se ořízne každý, dílec je seříznutý jako celek. */
+function notchedSolids(
+  f: CabinetFrame,
+  parts: readonly Board[],
+  roof: readonly RoofFace[],
+  materialId: string | null,
+): CabinetSolid[] {
+  const cuts = parts.map((b) => {
+    const k = boardBox(b);
+    return clipBoxByRoof(boxOutline(f, k), f.z0 + k.z, f.z0 + k.z + k.dz, roof);
+  });
+  const id = parts[0]?.id ?? '';
+  const clipped = cuts.some((r) => r.cut);
+  return cuts
+    .flatMap((r) => r.pieces)
+    .map((faces, i) => ({
+      faces,
+      key: i ? `board:${id}:${i + 1}` : `board:${id}`,
+      boardId: id,
+      materialId,
+      clipped,
+    }));
 }
 
 /** Dílec s kladnými rozměry (jen ten má těleso). */

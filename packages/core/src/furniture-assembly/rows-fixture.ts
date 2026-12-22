@@ -1,6 +1,9 @@
 // Zkušební linky pro testy řad sestavy (navrh-nozky, etapa 2): skříně 560 hluboké, čelo na dané straně.
+import { boardBox, boxIn, cabinetFrame, type LocalBox } from '../cabinet/frame.ts';
+import { notchParts } from '../cabinet/plinth-cut.ts';
 import type { Board, Cabinet } from '../cabinet/types.ts';
 import { vec } from '../geometry/index.ts';
+import type { Model } from '../model/types.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 
 export type PlinthKind = 'recessed' | 'flush' | 'legs';
@@ -58,3 +61,31 @@ export const short = (c: Cabinet): string[] =>
     const k = (v?: string) => (v ? v[0] : '-');
     return `${(b.gen ?? '').replace('shared:', '')} ${Math.round(b.length)} ${k(b.miter?.start)}${k(b.miter?.end)}`;
   });
+
+/** Průniky dílců kusů `ids` po kvádrech (výřez pro sokl se počítá), v soustavě prvního kusu. */
+export function overlaps(m: Model, ids: readonly string[]): string[] {
+  const cabs = ids.map((id) => m.cabinets[id] as Cabinet);
+  const to = cabinetFrame(m, cabs[0] as Cabinet);
+  const all = cabs.flatMap((c) =>
+    c.boards.flatMap((b) =>
+      (notchParts(b) ?? [b]).map((x) => ({
+        name: `${c.mark} ${b.name}`,
+        miter: !!b.miter,
+        k: boxIn(cabinetFrame(m, c), to, boardBox(x)),
+      })),
+    ),
+  );
+  const over = (a: LocalBox, b: LocalBox) =>
+    Math.min(
+      Math.min(a.x + a.dx, b.x + b.dx) - Math.max(a.x, b.x),
+      Math.min(a.y + a.dy, b.y + b.dy) - Math.max(a.y, b.y),
+      Math.min(a.z + a.dz, b.z + b.dz) - Math.max(a.z, b.z),
+    );
+  // Dvě lišty s pokosem se v rohu kryjí jen obálkou.
+  return all.flatMap((a, i) =>
+    all
+      .slice(0, i)
+      .filter((b) => a.name !== b.name && !(a.miter && b.miter) && over(a.k, b.k) > 0.01)
+      .map((b) => `${b.name} × ${a.name}`),
+  );
+}

@@ -15,6 +15,7 @@ export type { AssemblyPiece, AssemblyView, AxisBoard, AxisBox } from './assembly
 export { paramsOf as sharedParamsOf } from './shared-params.ts';
 export { plinthFindings, plinthMembers } from './plinth-legs.ts';
 export { sharedParts } from './shared-follow.ts';
+export { plinthEndsMatter } from './side-cuts.ts';
 export { sharedLengths } from './shared-schedule.ts';
 export { rangeMembers, rowMembers, rowsOf } from './shared-range.ts';
 export {
@@ -37,6 +38,7 @@ export type { AxisSpan, SharedEnd, SharedEndDrag, SharedEndGrip, SharedEndInput 
 export {
   ASSEMBLY_DIM_VIEWS,
   MAX_BOARD_LENGTH,
+  PLINTH_ENDS,
   PLINTH_RETURNS,
   SHARED_FACES,
   SHARED_PART_KINDS,
@@ -49,6 +51,7 @@ export type {
   AssemblyDimView,
   AssemblyDrawingRefs,
   FurnitureAssembly,
+  PlinthEnds,
   PlinthReturns,
   SharedBinding,
   SharedFace,

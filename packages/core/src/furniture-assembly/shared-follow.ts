@@ -7,6 +7,7 @@ import type { Cabinet } from '../cabinet/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { placeShared } from './shared-place.ts';
+import { followSideCuts } from './side-cuts.ts';
 import { rangeMembers } from './shared-range.ts';
 
 /** Společné díly sestavy (atypy s vazbou `shared`) v pořadí vzniku. */
@@ -86,4 +87,5 @@ function marks(m: Model): Model {
 }
 
 /** Společné díly srovnané s kusy sestav (běží v followAssemblies po označení členů). */
-export const followSharedParts = (m: Model, notes?: string[]): Model => marks(placed(plinths(m), notes));
+export const followSharedParts = (m: Model, notes?: string[]): Model =>
+  marks(followSideCuts(placed(plinths(m), notes)));

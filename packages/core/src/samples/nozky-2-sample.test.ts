@@ -1,12 +1,12 @@
 // Ukázka soklu po řadách (navrh-nozky, etapa 2).
 import { expect, it } from 'vitest';
-import { short } from '../furniture-assembly/rows-fixture.ts';
+import { overlaps, short } from '../furniture-assembly/rows-fixture.ts';
 import { plinthFindings } from '../furniture-assembly/plinth-legs.ts';
 import { sequentialIds } from '../ids/index.ts';
 import { checkIntegrity } from '../integrity/index.ts';
 import { buildSample, findSample } from './index.ts';
 
-it('navrh-nozky 6 / 1–6 / ukázka: linka do L, ostrůvky, linka do U a rovná řada mají sokl podle pravidel', () => {
+it('navrh-nozky 6 / 1–6 / ukázka: linka do L, ostrůvky, linka do U a dvě rovné řady mají sokl podle pravidel', () => {
   const m = buildSample(findSample('nozky-2')!, sequentialIds());
   const of = (name: string) => {
     const a = Object.values(m.furnitureAssemblies).find((x) => x.name === name)!;
@@ -44,7 +44,14 @@ it('navrh-nozky 6 / 1–6 / ukázka: linka do L, ostrůvky, linka do U a rovná 
     'plinth:3-r 560 o-',
   ]);
   // zapuštěný sokl končí v líci boku
-  expect(of('Rovná řada')).toEqual(['plinth 2700 --']);
+  expect(of('Sokl přes celou délku')).toEqual(['plinth 2700 --']);
+  // mezi krajními boky tlustými 18
+  expect(of('Sokl mezi krajní boky')).toEqual(['plinth 2664 --']);
+  // Ve všech sestavách ukázky se dílce neprotínají (navrh-nozky 6.1 / 3).
+  for (const a of Object.values(m.furnitureAssemblies)) {
+    const part = Object.values(m.cabinets).find((c) => c.shared?.assemblyId === a.id)!;
+    expect(overlaps(m, [...a.memberIds, part.id])).toEqual([]);
+  }
   expect(Object.values(m.cabinets).flatMap((c) => plinthFindings(m, c))).toEqual([]);
   expect(Object.values(m.worktops)).toHaveLength(1);
   expect(checkIntegrity(m)).toEqual([]);

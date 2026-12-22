@@ -31,7 +31,12 @@ export interface Cutout {
   readonly points?: readonly Vec2[];
   /** Předmět, kterému výřez patří (počítá se z dílu výřez jeho modelu); chybí = ruční výřez. */
   readonly source?: Id;
+  /** Výřez dopočtený ze spoje: `plinth` = místo pro společný sokl sestavy (cabinet/plinth-cut.ts). */
+  readonly joint?: 'plinth';
 }
+
+/** Výřez, který počítá program (předmět nebo spoj) – ručně se nemění. */
+export const isDerivedCutout = (c: Pick<Cutout, 'source' | 'joint'>): boolean => !!c.source || !!c.joint;
 
 export const CUTOUT_MIN = 20;
 export const CUTOUT_MAX = 3000;

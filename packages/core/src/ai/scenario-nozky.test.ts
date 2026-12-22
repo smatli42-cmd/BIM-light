@@ -89,4 +89,27 @@ describe('AI scénář: navrh-nozky 3.6', () => {
     expect(keys(isle.part)).toHaveLength(4);
     expect(keys(free.part)).toContain('shared:plinth-b');
   });
+
+  it('navrh-nozky 6.1 / 1, 2, 4: AI přepne společný sokl z celé délky mezi krajní boky a v dílcích vidí výřez', () => {
+    const c = start();
+    const box = (x: number) =>
+      must(
+        c.ai.call<string[]>('cabinet.create', {
+          ...{ storeyId: c.storeyId, point: { x, y: 0 }, width: 900, depth: 560, height: 820 },
+          ...{ plinth: 100, plinthStyle: 'recessed', doors: 1 },
+        })[0],
+      );
+    const memberIds = [box(50000), box(50900), box(51800)];
+    const assemblyId = must(c.ai.call<string[]>('assembly.create', { memberIds, name: 'Skříň' })[0]);
+    const part = must(c.ai.call<string[]>('assembly.addSharedPart', { assemblyId, kind: 'plinth' })[0]);
+    interface Got {
+      boards: { gen?: string; length: number; cutouts?: unknown[] }[];
+    }
+    const boards = (cabinetId: string) => c.ai.call<Got>('cabinet.get', { cabinetId }).boards;
+    const notched = () =>
+      memberIds.map((id) => boards(id).filter((b) => b.gen?.startsWith('side') && b.cutouts?.length).length);
+    expect([boards(part)[0]?.length, notched()]).toEqual([2700, [2, 2, 2]]);
+    c.ai.call('assembly.updateSharedPart', { id: part, ends: 'between' });
+    expect([boards(part)[0]?.length, notched()]).toEqual([2664, [1, 2, 1]]);
+  });
 });

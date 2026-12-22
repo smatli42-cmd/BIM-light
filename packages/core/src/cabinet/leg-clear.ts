@@ -3,7 +3,7 @@
 // soklu, nikde se neukládá – když lišta u boku zmizí, nožky se vrátí na své odsazení.
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { boardBox, cabinetFrame, toLocal, toPlan, type LocalBox } from './frame.ts';
+import { boardBox, boxIn, cabinetFrame } from './frame.ts';
 import {
   behindRail,
   isLegs,
@@ -18,16 +18,6 @@ import type { Board, Cabinet } from './types.ts';
 /** Lišta, která jde kolem boku, sahá podél něj aspoň takhle daleko (v rohu ho kolmá lišta jen protne). */
 const ALONG = 100;
 
-/** Dílec společného soklu v soustavě skříně (osy jsou rovnoběžné). */
-function localBox(m: Model, part: Cabinet, b: Board, c: Cabinet): LocalBox {
-  const k = boardBox(b);
-  const [from, to] = [cabinetFrame(m, part), cabinetFrame(m, c)];
-  const p = toLocal(to, toPlan(from, k.x, k.y));
-  const q = toLocal(to, toPlan(from, k.x + k.dx, k.y + k.dy));
-  const [x, y] = [Math.min(p.x, q.x), Math.min(p.y, q.y)];
-  return { ...k, x, y, dx: Math.abs(p.x - q.x), dy: Math.abs(p.y - q.y) };
-}
-
 function clearOf(m: Model, c: Cabinet, rails: readonly Cabinet[]): LegClear {
   const k = c.corpus;
   if (!isLegs(k)) return {};
@@ -41,7 +31,7 @@ function clearOf(m: Model, c: Cabinet, rails: readonly Cabinet[]): LegClear {
   for (const part of rails)
     for (const b of part.boards) {
       if (b.role !== 'plinth' || b.orientation === 'flat') continue;
-      const r = localBox(m, part, b, c);
+      const r = boxIn(cabinetFrame(m, part), cabinetFrame(m, c), boardBox(b));
       const [inX, inY] = [over(r.x, r.dx, k.width), over(r.y, r.dy, k.depth)];
       if (inX <= 0 || inY <= 0) continue;
       if (r.dy > r.dx && inY > ALONG) {

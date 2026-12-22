@@ -13,18 +13,35 @@ const KINDS: readonly PlinthKind[] = ['legs', 'flush', 'recessed'];
 const subs = (l: Line) => l.ids.map((id) => l.cab(id).mark.split('.')[1]);
 const keys = (l: Line) => new Set(l.ids.map((id) => cabinetTypeKeys(l.f.model).get(id))).size;
 
+/** Očekávaná označení: rameno L a ostrůvek. Kde sokl obchází bok, je bok zkrácený a skříň se vyrobí jinak. */
+const MARKS: Readonly<Record<PlinthKind, readonly [string[], string[]]>> = {
+  legs: [
+    ['1', '1', '1'],
+    ['1', '1', '1', '1'],
+  ],
+  flush: [
+    ['1', '2', '3'],
+    ['1', '2', '1', '2'],
+  ],
+  recessed: [
+    ['1', '1', '1'],
+    ['1', '2', '1', '2'],
+  ],
+};
+
 describe('označení stejných skříní v řadách', () => {
   it.each(KINDS)(
-    `${P} / 8: linka do L a ostrůvek ze stejných skříní mají jedno označení (sokl %s)`,
+    `${P} / 8: linka do L a ostrůvek – stejná označení mají skříně, které se vyrobí stejně (sokl %s)`,
     (kind) => {
-      for (const places of [
+      [
         [...STRAIGHT, RIGHT],
         [...STRAIGHT, ...BACK],
-      ]) {
+      ].forEach((places, i) => {
         const l = lineOf(kind, places);
         expect(short(l.cab(l.plinth)).length).toBeGreaterThan(1);
-        expect([keys(l), subs(l)]).toEqual([1, places.map(() => '1')]);
-      }
+        const want = MARKS[kind][i] as string[];
+        expect([keys(l), [...subs(l)].sort()]).toEqual([new Set(want).size, [...want].sort()]);
+      });
     },
   );
 

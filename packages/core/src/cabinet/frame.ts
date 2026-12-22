@@ -73,6 +73,14 @@ export function cabinetFrame(model: Model, c: Cabinet): CabinetFrame {
 export const toPlan = (f: CabinetFrame, x: number, y: number): Vec2 =>
   add(add(f.origin, mul(f.ex, x)), mul(f.ey, y));
 
+/** Kvádr ze soustavy `from` v soustavě `to` (osy rovnoběžné); výška z zůstává od počátku `from`. */
+export function boxIn(from: CabinetFrame, to: CabinetFrame, k: LocalBox): LocalBox {
+  const p = toLocal(to, toPlan(from, k.x, k.y));
+  const q = toLocal(to, toPlan(from, k.x + k.dx, k.y + k.dy));
+  const [x, y] = [Math.min(p.x, q.x), Math.min(p.y, q.y)];
+  return { ...k, x, y, dx: Math.abs(p.x - q.x), dy: Math.abs(p.y - q.y) };
+}
+
 /** Obrys kvádru v půdorysu (4 rohy proti směru hodin v lokální soustavě). */
 export const boxOutline = (f: CabinetFrame, k: LocalBox): Vec2[] => [
   toPlan(f, k.x, k.y),

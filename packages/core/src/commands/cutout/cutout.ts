@@ -107,6 +107,7 @@ export const cutoutRemove = defineCommand<CutoutHost & { cutoutId: string }>({
   run(model, p) {
     const cs = hostCutouts(model, p);
     const c = cs.find((x) => x.id === p.cutoutId) ?? fail('not-found', `Výřez ${p.cutoutId} neexistuje`);
+    if (c.joint) fail('invalid-params', `Výřez ${c.id} patří společnému soklu – změň nebo smaž sokl`);
     if (c.source) fail('invalid-params', `Výřez ${c.id} patří předmětu – smaž nebo posuň předmět`);
     const m = putHostCutouts(
       model,
