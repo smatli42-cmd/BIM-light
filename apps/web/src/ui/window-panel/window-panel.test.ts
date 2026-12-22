@@ -10,6 +10,7 @@ import {
   sizeText,
   titleOf,
   typeCounts,
+  typeLine,
   windowPanelMode,
   type Piece,
 } from './pieces.ts';
@@ -54,6 +55,7 @@ describe(`${P}: vybrané kusy a jejich společné hodnoty`, () => {
     expect(typeCounts(mixed).map((x) => `${x.count}× ${x.type.mark}`)).toEqual(['6× O2', '4× O1']);
     expect(titleOf(pick('O3', 'D3'))).toBe('4 okna a dveře');
     expect(sizeText(type('O9')).replace(/\s/g, ' ')).toBe('780 × 1 180');
+    expect(typeLine(type('O9')).endsWith(` · ${type('O9').roof?.code}`)).toBe(true);
   });
 
   it(`${P}: panel jen pro samotná okna a dveře nebo samotná střešní okna, jinak společný info box`, () => {

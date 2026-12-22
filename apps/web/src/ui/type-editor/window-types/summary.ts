@@ -23,12 +23,18 @@ export function panelText(p: GridPanel): string {
   return `${OPERATION_NAMES[p.op]}${sided ? (p.hinge === 'left' ? ' L' : ' P') : ''}`;
 }
 
+/** Nejvyšší pole nad oknem nebo dveřmi, kterému se ještě říká nadsvětlík (mm). */
+const FANLIGHT = 700;
+
 /** „2 díly se sloupkem: otvíravé L + otvíravě-sklopné P“. */
 export function gridText(g: GridNode): string {
   if (g.kind === 'panel') return panelText(g);
   const parts = g.children.map(gridText);
   const n = parts.length;
   const count = `${n} ${n < 5 ? 'díly' : 'dílů'}`;
+  // Nízké pole nad zbytkem okna je nadsvětlík (maketa A3); jinak jen díly nad sebou.
+  const [top] = g.sizes;
+  if (g.dir === 'rows' && n === 2 && top && top <= FANLIGHT) return `nadsvětlík ${parts.join(' · ')}`;
   if (g.dir === 'rows') return `${count} nad sebou: ${parts.join(' · ')}`;
   return `${count} ${g.bar === 0 ? 'se štulpem' : 'se sloupkem'}: ${parts.join(' + ')}`;
 }

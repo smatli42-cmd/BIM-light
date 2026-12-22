@@ -127,6 +127,7 @@ const gridTools = (s: Session, t: WindowType, shown: WindowType, g: GridEdit): S
     <GridOverlay key={t.id} s={s} t={t} shown={shown} g={g} size={size} outside={outside} />
   ),
   hint: GRID_HINT,
+  from: t.roof ? 'kolmo na střechu' : undefined,
 });
 
 /** Sekce vyžádaná odjinud (dvojklik na okno, AI) se otevře místo naposledy otevřené. */

@@ -61,6 +61,7 @@ grafický editor i dnešní info box; formát dat beze změny.
 18. **Velikost dílu** v poli je stejné číslo jako v kótě: krajní díl od hrany otvoru, vnitřní od osy k ose. Platí
     to i u dělení uvnitř jiného dílu. Obrázek počítá díly stejně jako jádro (rám přímo na ostění, bez spáry), takže
     kóta v okně sedí s půdorysem; O4 má proto 723 / 653 / 723 (maketa 727 / 647 / 727). Platí i bez přepínače.
+    Nízké pole (do 700 mm) nad zbytkem se v souhrnu jmenuje nadsvětlík, vyšší jen „2 díly nad sebou“.
 19. **Delete** v okně zruší vybraný díl a jeho místo dostane soused; ze dvou dílů zbude první. Prvky v půdorysu nesmaže.
     **Další sloupek** v řadě přidá díl vedle, ne díl v dílu; stejně široké díly jsou „zbytek“ a drží se stejné i po
     změně šířky okna (příkazy `splitPanel` s `inRow`, `mergePanel` s `part`; bez nich se chovají jako dřív).

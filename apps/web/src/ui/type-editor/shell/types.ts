@@ -58,6 +58,8 @@ export interface StageTools {
   /** Vrstva nad obrázkem ve stejné velikosti. */
   readonly layer: (size: StageSize, outside: boolean) => ComponentChildren;
   readonly hint: FieldHint;
+  /** Upřesnění popisku pohledu, který přepínač stran překryje („kolmo na střechu“). */
+  readonly from?: string | undefined;
 }
 
 export interface TypeSection {

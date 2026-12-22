@@ -157,6 +157,10 @@ export function sizeText(t: WindowType): string {
   return `${mm(t.width - less)} × ${mm(t.height - less)}`;
 }
 
+/** Podtitulek hlavy: název typu, rozměr a u střešního okna kód velikosti. */
+export const typeLine = (t: WindowType): string =>
+  [t.name, sizeText(t), t.roof?.code].filter(Boolean).join(' · ');
+
 const FORMS = {
   window: ['Okno', 'okna', 'oken'],
   door: ['Dveře', 'dveře', 'dveří'],

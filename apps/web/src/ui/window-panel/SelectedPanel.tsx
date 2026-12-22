@@ -12,7 +12,7 @@ import { Icon } from '../icons/Icon.tsx';
 import { TileButton } from '../type-editor/shell/inputs.tsx';
 import { Head, Sections, type PanelSection } from './parts.tsx';
 import { pieceSection } from './PieceSection.tsx';
-import { common, piecesText, shownType, sizeText, titleOf, typeCounts, type Piece } from './pieces.ts';
+import { common, piecesText, shownType, titleOf, typeCounts, typeLine, type Piece } from './pieces.ts';
 import { hostSection, tagSection, viewSection } from './sections-more.tsx';
 import { typeSection } from './TypeSection.tsx';
 import { panelLayers, thumb } from './views.ts';
@@ -113,7 +113,7 @@ export function SelectedPanel({ s, list, drafts }: { s: Session; list: readonly 
       <BackToGroup s={s} />
       <Head type={type ?? first.type} title={titleOf(list)}>
         {type
-          ? `${type.name} · ${sizeText(type)}`
+          ? typeLine(type)
           : typeCounts(list)
               .map((x) => `${x.count}× ${x.type.mark}`)
               .join(' · ')}

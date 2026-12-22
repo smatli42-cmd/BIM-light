@@ -1,4 +1,12 @@
-import { buildSample, findSample, sequentialIds, type Sample, type WindowType } from '@bim-light/core';
+import {
+  buildSample,
+  findSample,
+  panel,
+  sequentialIds,
+  split,
+  type Sample,
+  type WindowType,
+} from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { fitting, visibleKinds } from '../KindTabs.tsx';
 import { bestMatch, found, pieces } from '../shell/keys.ts';
@@ -30,6 +38,10 @@ describe(`${M}: okno Okna a dveře`, () => {
 
   it(`${M} / 5.3: souhrny sekcí`, () => {
     expect(gridText(byMark('O2').grid)).toBe('2 díly se sloupkem: otvíravé L + otvíravě-sklopné P');
+    expect(gridText(byMark('O4').grid)).toMatch(/^nadsvětlík sklopné · 3 díly se sloupkem: otvíravé L \+ /);
+    const half = split('rows', [panel('fixed'), panel('turn')]);
+    expect(gridText(half)).toBe('2 díly nad sebou: pevné · otvíravé L');
+    expect(gridText({ ...half, sizes: [1200, null] })).toMatch(/^2 díly nad sebou/);
     expect(placeSum(byMark('O2'))).toBe('líc jádra · zateplení přes rám 30 · ostění rovné / rovné');
     expect(placeSum(byMark('D1'))).toBe('líc jádra · ostění rovné / rovné');
     expect(liningSum(model, byMark('O9'))).toBe('nahoře vodorovně · dole svisle · sádrokarton 12,5');
