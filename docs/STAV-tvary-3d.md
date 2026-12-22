@@ -177,7 +177,8 @@ berou z paměti.
 ## D – vlastní díly nábytku (testy `cabinet/custom-part*.test.ts`, `ai/scenario-vlastni-dily.test.ts`, `samples/vlastni-dily-sample.test.ts`)
 
 Pokyn uživatele 2026-12-22: vlastní kovová podnož stolu, madlo i tvarovaná podpěra police se vytvoří ve 3D a pak
-použijí v editoru nábytku. Náhled `nahledy/vlastni-dily` (mění formát dat).
+použijí v editoru nábytku. Schváleno uživatelem 2026-12-22 (náhled), v `main` 2026-12-22; formát dat 148 společně
+s popiskami stěn, bez převodu.
 
 **Jak to dělá praxe**
 

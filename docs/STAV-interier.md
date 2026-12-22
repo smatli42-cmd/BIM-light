@@ -419,9 +419,9 @@ Akceptační list: `navrh-editor-popisek.md` 8.1, P3 1–4. 1 = zlatý snímek `
 9. **Projekt bez oken nebo dveří** ukáže v náhledu vzorový kus ve stěně.
 10. **Info box** má jen výběr typu, odkaz do editoru a čáru kusu. Vzhled panelu okna se jinak neměnil (čeká na návrh).
 
-## Editor popisek P4 – stěny a přenos (2026-12-22, náhled `nahledy/popisky-steny`)
+## Editor popisek P4 – stěny a přenos (2026-12-22, schváleno uživatelem 2026-12-22)
 
-Scéna `?ukazka=popisky-steny`. Formát dat 148, bez převodu. Zlaté snímky dosavadních scén beze změny. P5 čeká.
+Scéna `?ukazka=popisky-steny`. Formát dat 148 (společně s vlastními díly nábytku), bez převodu. Zlaté snímky dosavadních scén beze změny. P5 čeká.
 
 | Akceptační list (`navrh-editor-popisek.md` 8.1, P4) | Test |
 | --- | --- |
@@ -445,7 +445,7 @@ Maketa vlastní obrázek stěny nemá; vzorem jsou obrázky 1, 8 a 10.
 | Sekce Odkazová čára | u stěn není (návrh 3.5: stěna nikdy) |
 | Info box: typ s obrázkem, nabídka, Upravit typ… | shodné s okny; v sekci Popis pod polohou značky |
 
-### Rozhodl Code (Editor popisek P4, k potvrzení)
+### Rozhodl Code (Editor popisek P4) – schváleno uživatelem 2026-12-22
 
 1. **Velikost kroužku** určuje typ (6,25 mm), už ne „Popis“ ve velikostech na papíře – stejně jako u oken (P3/3).
    Projekt s vlastní velikostí Popisu ji nastaví v typu.
