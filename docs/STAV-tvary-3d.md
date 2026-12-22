@@ -1,19 +1,19 @@
 # STAV – 3D tvary parametrických předmětů
 
 Návrh: `docs/navrh-3d-tvary.md` (kap. 5, 7, 8). Uživatel 2026-12-21 schválil fázi A i B, 2026-12-22 „Spustit 3D hned“.
-Náhled dalších etap (od T2): `nahledy/tvary3d`, ukázky `?ukazka=koupelna` a `?ukazka=tvary3d`; uživatel ho schválí najednou po T5.
+T2–T5 a fáze B schváleny uživatelem a sloučeny do `main` 2026-12-22. Ukázky `?ukazka=koupelna` a `?ukazka=tvary3d`.
 
 ## Etapy
 
 | Etapa | Obsah | Stav |
 |---|---|---|
 | T1 | síť trojúhelníků v jádru: kontrola, řez, pohled, 3D | hotovo 2026-12-22, `auto/tvary3d-t1` |
-| T2 | rotace profilu, trubka po dráze (`SCHEMA_VERSION` 146) | hotovo 2026-12-22, náhled `nahledy/tvary3d` |
-| T3 | přechod mezi obrysy (loft), obrysové funkce | hotovo 2026-12-22, náhled |
-| T4 | prohlubeň v přechodu (hollow) | hotovo 2026-12-22, náhled |
-| T5 | vestavěné zařizovací předměty (schválení vzhledu) | hotovo 2026-12-22, náhled, čeká na schválení |
+| T2 | rotace profilu, trubka po dráze (`SCHEMA_VERSION` 146) | v `main` 2026-12-22 |
+| T3 | přechod mezi obrysy (loft), obrysové funkce | v `main` 2026-12-22 |
+| T4 | prohlubeň v přechodu (hollow) | v `main` 2026-12-22 |
+| T5 | vestavěné zařizovací předměty (schválení vzhledu) | v `main` 2026-12-22 |
 | T6 | IFC předmětů | – |
-| B | hrany ve 3D (H), odečítání těles (O), skořepina (K), zaoblení a sklon (Z) (`SCHEMA_VERSION` 146, společné s T2) | hotovo 2026-12-22, náhled |
+| B | hrany ve 3D (H), odečítání těles (O), skořepina (K), zaoblení a sklon (Z) (`SCHEMA_VERSION` 146, společné s T2) | v `main` 2026-12-22 |
 | – | import GLB | – |
 
 ## T1 – akceptační list (testy `packages/core/src/mesh/`, `item/mesh-item.test.ts`)
