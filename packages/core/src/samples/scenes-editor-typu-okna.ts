@@ -129,6 +129,7 @@ function groundFloor(c: SampleContext, typeOf: (mark: string) => string) {
     c.run('wall.create', {
       storeyId: c.storeyId,
       typeId: c.type(type),
+      autoConnect: true,
       path: { kind: 'line', start: vec(X0 + a[0], a[1]), end: vec(X0 + b[0], b[1]) },
     })[0] as string;
   const row = (wallId: string, y: number, list: readonly (readonly [string, number])[]) =>

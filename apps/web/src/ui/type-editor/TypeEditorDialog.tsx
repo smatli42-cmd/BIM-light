@@ -35,6 +35,7 @@ import { RailingTypesBody } from './RailingTypes.tsx';
 import { CoveringTypesBody } from './CoveringTypes.tsx';
 import { firstOf, kindOf, KINDS, OWN, type Kind, type OwnKind } from './type-kinds.ts';
 import { KindTabs } from './KindTabs.tsx';
+import { StrayKeys } from './shell/stray-keys.ts';
 import { undoKey } from './shell/undo-key.ts';
 import { keepWindowType, WindowShell } from './window-types/WindowShell.tsx';
 import { flag } from '../../flags.ts';
@@ -246,6 +247,7 @@ export function TypeEditorDialog({ s }: { s: Session }) {
         {...memory}
         onKeyDown={(e) => onKey(s, e, shell)}
       >
+        {shell && <StrayKeys />}
         <Head s={s} kind={kind} shell={shell} />
         <div class="dlg-body te-wrap">
           {shell ? (

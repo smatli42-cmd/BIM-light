@@ -51,6 +51,7 @@ function useDimText(p: EditProps) {
 export function DimEdit(p: EditProps) {
   const { field: f } = p.e;
   const { text, edit, finish, onKeyDown } = useDimText(p);
+  const start = fieldText(f.value, f.unit);
   const input = useRef<HTMLInputElement>(null);
   useLayoutEffect(() => {
     input.current?.focus({ preventScroll: true });
@@ -72,7 +73,7 @@ export function DimEdit(p: EditProps) {
           autocomplete="off"
           aria-label={f.label}
           data-testid="type-dim-edit"
-          data-typing=""
+          data-typing={text === start ? undefined : ''}
           value={text}
           onInput={(e) => edit(e.currentTarget.value)}
           onKeyDown={onKeyDown}

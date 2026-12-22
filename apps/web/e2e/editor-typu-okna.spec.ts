@@ -16,7 +16,7 @@ interface WType {
   frame: { width: number; color: string };
   reveals: Record<'exterior' | 'interior', { kind: string; width: number; top: boolean }>;
   sills: Record<'inner' | 'outer', { on: boolean; overhang: number }>;
-  hardware: { handle: string; hinges: number };
+  hardware: { handle: string; hinges: number; lock: string; closer: boolean };
   roof?: { code?: string; reveal: { top: string; bottom: string } };
 }
 const types = (page: Page) =>
@@ -70,7 +70,6 @@ test(`${M} / 5.1: najetí na pole přepne pohled a zvýrazní míru, psaní pře
   expect((await type(page, 'O2')).insulationOverlap ?? 30).toBe(30);
   await page.getByTestId('tf-overlap').press('Enter');
   expect((await type(page, 'O2')).insulationOverlap).toBe(55);
-  await page.getByTestId('type-view-el').focus();
   await page.keyboard.press('Control+z');
   expect((await type(page, 'O2')).insulationOverlap ?? 30).toBe(30);
   await page.keyboard.press('Control+y');
@@ -97,11 +96,23 @@ test(`${M} / 5.2: kóta se přepíše v náhledu, Esc ji vrátí, klik na díl o
   await page.getByTestId('type-dim-edit').press('Enter');
   expect((await type(page, 'O2')).width).toBe(1650);
   await expect(page.getByTestId('tf-width')).toHaveValue(/1\s?650/);
+  // Klik na kótu bez psaní Ctrl+Z nezdrží; Esc zavře nejdřív kartu, pak okno.
+  await clickPart(page, 'w', 'text');
+  await page.keyboard.press('Control+z');
+  expect((await type(page, 'O2')).width).toBe(1500);
+  await page.keyboard.press('Escape');
   await page.getByTestId('type-view-sc').click();
   // Díl je přes celý výřez (kreslí se ořezaný), proto událost rovnou na něm.
   await page.locator('.ts-stage [data-d~="lin"]').first().dispatchEvent('click');
   await expect(page.getByTestId('fp-sec-lintel-head')).toHaveAttribute('aria-expanded', 'true');
   await expect(page.getByTestId('fp-sec-dims-head')).toHaveAttribute('aria-expanded', 'false');
+  await page.getByTestId('type-copy').click();
+  await page.locator('.ts-copy h5').click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.ts-copy')).toHaveCount(0);
+  await expect(page.getByTestId('type-editor-dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('type-editor-dialog')).toHaveCount(0);
 });
 
 test(`${M} / 5.3, 5.4: jedna otevřená sekce, dlaždice mění typ a ukážou jen svá pole`, async ({ page }) => {
@@ -126,6 +137,12 @@ test(`${M} / 5.3, 5.4: jedna otevřená sekce, dlaždice mění typ a ukážou j
   await page.getByTestId('tf-color').click();
   await page.getByTestId('tf-color-3b3b3b').click();
   expect((await type(page, 'O2')).frame.color).toBe('#3b3b3b');
+  await section(page, 'hw');
+  await page.getByTestId('tf-lock-cylinder').click();
+  await page.getByTestId('tf-lock-none').click();
+  await page.getByTestId('tf-lock-key').click();
+  await page.getByTestId('tf-closer').check();
+  expect((await type(page, 'O2')).hardware).toMatchObject({ lock: 'key', closer: true });
   await section(page, 'props');
   await fill(page, 'window-prop-fire', 'EI 30');
   await section(page, 'grid');
@@ -144,8 +161,11 @@ test(`${M} / 5.6: vybrané kusy dostanou kopii, ostatní zůstanou; jedno Zpět`
   await expect(page.getByTestId('type-mark')).toHaveValue('O12');
   await expect(page.getByTestId('type-use')).toContainText('2 kusy v projektu');
   expect(await used(page, 'O2')).toHaveLength(4);
-  await page.getByTestId('type-view-el').focus();
+  // Tlačítko karty zmizelo i s fokusem: klávesy musí zůstat oknu, Delete nesmí smazat kusy vybrané v modelu.
+  await page.keyboard.press('Delete');
+  expect(await used(page, 'O12')).toHaveLength(2);
   await page.keyboard.press('Control+z');
+  await expect(page.getByTestId('type-mark')).not.toHaveValue('O12');
   expect(await used(page, 'O2')).toHaveLength(6);
   expect((await types(page)).some((t) => t.mark === 'O12')).toBe(false);
   // Vybrat kusy: označí všechny a okno nezavře.
