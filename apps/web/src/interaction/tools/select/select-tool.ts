@@ -42,7 +42,7 @@ import { selectHint } from './select-hint.ts';
 import { openSectionAt, sectionUnder, withSectionMarks } from './section-modes.ts';
 import { openSelectedSettings } from '../../../session/frame-dialog.ts';
 import { allUnder } from './plan-under.ts';
-import { runWindowFlip } from './window-flip.ts';
+import { mirrorWindows, runWindowFlip } from './window-flip.ts';
 import { boxOpOf } from './box-op.ts';
 import { PickCycle } from '../../../session/pick-cycle.ts';
 import { draftUnder, pressDraft } from './draft-modes.ts';
@@ -274,7 +274,7 @@ export class SelectTool implements Tool {
       s.run('wall.flipSide', { wallIds: s.selection.walls });
       return true;
     }
-    return k.key === ' ' && (flipElectro(s) || rotateFurniture(s));
+    return k.key === ' ' && (flipElectro(s) || rotateFurniture(s) || mirrorWindows(s));
   }
 
   escape(): boolean {

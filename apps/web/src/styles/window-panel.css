@@ -1,0 +1,103 @@
+/* Info panel okna, dveří a střešního okna (ui/window-panel, docs/maketa-editor-typu.md, pravidlo 7). Společné díly
+   jsou ve field-panel.css; tady jen miniatury, výběr typu, dlaždice otevírání a souhrn typu. */
+.wnp .fp-preview:not(.counts) {
+  flex-basis: 17rem;
+}
+.fp-head-pic.wnp-pic {
+  width: 3.83rem;
+}
+.wnp .fp-head h4 {
+  font-size: 1.54rem;
+}
+.wnp-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.67rem;
+  font-size: var(--fs-sm);
+}
+.wnp-label small {
+  font-size: var(--fs-xs);
+}
+.wnp-thumb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  overflow: hidden;
+  border-radius: var(--r-xs);
+  background: var(--paper);
+}
+.fp-root .fp-stack .fp-pick.wnp-type {
+  gap: 0.67rem;
+  color: var(--ink);
+}
+.wnp-types {
+  width: 25rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+}
+.fp-root .wnp-type-item {
+  gap: 0.67rem;
+  min-height: 3.17rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+  font-size: var(--fs-sm);
+  text-align: left;
+}
+.wnp-type-item small {
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.wnp-type-item[aria-checked='true'] {
+  background: var(--accent-soft);
+}
+.wnp-flip {
+  height: 3.33rem;
+  align-items: center;
+}
+
+/* Právě ukazovaná skupina dlaždic (řádky polí mají totéž ve field-panel.css). */
+.wnp .fp-tiles[data-on][data-v]::before {
+  content: '';
+  position: absolute;
+  left: -0.75rem;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  width: 0.25rem;
+  border-radius: var(--r-xs);
+  background: var(--hot);
+}
+.wnp .fp-tiles[data-on][data-v] > .fp-tiles-label {
+  color: var(--hot);
+}
+
+/* Souhrn typu jen ke čtení. */
+.wnp-sum {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.08rem 0 0.25rem;
+}
+.wnp-kv {
+  display: grid;
+  grid-template-columns: 6.17rem minmax(0, 1fr);
+  gap: 0.67rem;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.wnp-kv b {
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.wnp .fp-buttons .fp-btn,
+.wnp .fp-foot .fp-btn {
+  min-height: 2.33rem;
+  padding: 0 0.75rem;
+  font-size: var(--fs-xs);
+}
+.wnp-labels {
+  display: grid;
+  gap: 0.5rem;
+}

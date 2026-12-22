@@ -1,9 +1,12 @@
 // D – info box vlevo (koncepce rozhraní, část 2): nastavení aktivního nástroje, nebo vlastnosti
 // vybraných prvků, po sekcích (krok UI2).
+import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { InfoContent, isCreateTool } from '../infobox/InfoContent.tsx';
 import { selectionHeading } from '../infobox/selection-panels.tsx';
 import { BeamPanel, beamPanelMode } from '../beam-panel/BeamPanel.tsx';
+import { WindowPanel } from '../window-panel/WindowPanel.tsx';
+import { windowPanelMode } from '../window-panel/pieces.ts';
 import { r5Panel } from '../infopanel/r5-panel.tsx';
 import { useSession } from '../use-session.ts';
 import { toolLabel } from './tool-defs.ts';
@@ -30,6 +33,8 @@ export function InfoBox({ s }: { s: Session }) {
     );
   const beams = beamPanelMode(s);
   if (beams) return <BeamPanel s={s} mode={beams} />;
+  const windows = flag('editor-typu-okna-2') ? windowPanelMode(s) : null;
+  if (windows) return <WindowPanel s={s} mode={windows} />;
   const h = heading(s);
   return (
     <aside class="infobox panel" data-testid="infobox">

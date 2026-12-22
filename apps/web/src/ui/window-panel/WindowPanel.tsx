@@ -1,0 +1,36 @@
+// Info panel okna, dveří a střešního okna (docs/maketa-editor-typu.md, pravidlo 7, ?flags=editor-typu-okna-2): nástroj,
+// nebo vybrané kusy. U smíšeného výběru s jinými prvky a u celé skupiny zůstává společný info box.
+import { setFieldHint } from '../../session/field-hint.ts';
+import type { Session } from '../../session/session.ts';
+import type { FieldHint } from '../field-picture/active-field.ts';
+import { FieldScope, useDrafts } from '../field-picture/FieldScope.tsx';
+import { HELP } from '../type-editor/window-types/help.ts';
+import { NewPanel } from './NewPanel.tsx';
+import type { NewKind, Piece } from './pieces.ts';
+import { SelectedPanel } from './SelectedPanel.tsx';
+
+/** Stejné věty jako Editor typů; pole kusu říkají, že typ nemění. */
+const PANEL_HELP: Readonly<Record<string, FieldHint>> = {
+  ...HELP,
+  sill: ['Výška nad podlahou', 'spodní hrana otvoru (parapet) nebo střešního okna; typ se nezmění.'],
+  overlap: ['Zateplení přes rám', 'jen u těchto kusů; prázdné pole = podle typu.'],
+  op: [
+    'Otevírání tohoto kusu',
+    'levé nebo pravé při pohledu zevnitř; obrátit = otevírat na druhou stranu stěny.',
+  ],
+};
+
+export function WindowPanel({ s, mode }: { s: Session; mode: NewKind | Piece[] }) {
+  const [drafts, setDraft] = useDrafts();
+  return (
+    <aside class="infobox panel fp-aside wnp" data-testid="infobox">
+      <FieldScope help={PANEL_HELP} setDraft={setDraft} onHint={(h) => setFieldHint(s, h)}>
+        {typeof mode === 'string' ? (
+          <NewPanel key={mode} s={s} kind={mode} drafts={drafts} />
+        ) : (
+          <SelectedPanel key={mode.map((p) => p.id).join()} s={s} list={mode} drafts={drafts} />
+        )}
+      </FieldScope>
+    </aside>
+  );
+}

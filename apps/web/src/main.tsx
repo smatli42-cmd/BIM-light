@@ -56,6 +56,7 @@ import './styles/layer-picture.css';
 import './styles/type-shell.css';
 import './styles/type-shell-preview.css';
 import './styles/type-grid.css';
+import './styles/window-panel.css';
 import './styles/type-shell-fields.css';
 import './styles/layer-types.css';
 
