@@ -242,9 +242,10 @@ Akceptační list:
 8. **Skupiny:** nové číslo se nepočítá jako úprava obsahu skupiny, instance zůstanou propojené. Volný předmět
    v instanci si číslo nechá i po úpravě jiné instance.
 
-## Editor popisek P1 a P2 (2026-12-22)
+## Editor popisek P1 a P2 (2026-12-22, schváleno uživatelem 2026-12-22)
 
-Schválil uživatel 2026-12-22: `navrh-editor-popisek.md` a `maketa-editor-popisek.md`. Náhled `nahledy/popisky`,
+Schválil uživatel 2026-12-22: `navrh-editor-popisek.md` a `maketa-editor-popisek.md`. Hotové P1 a P2: schváleno uživatelem 2026-12-22 („Schvaluji oboje“),
+sloučeno z `nahledy/popisky`,
 scéna `?ukazka=popisky`. Bez přepínače (formát dat), SCHEMA 145, bez převodu. P3–P5 (okna, dveře, stěny, řezy)
 čekají.
 
