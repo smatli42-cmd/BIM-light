@@ -1,5 +1,6 @@
 // Plátno okna Editoru 2D (ED2): velikost podle okna, kreslení v dalším snímku, myš a klávesy do hostitele
 // (host.ts). Kolečko zoomuje ke kurzoru, prostřední tlačítko posouvá, Home = celé.
+import { fieldKeepsKey } from '../../keys/field.ts';
 import type { Vec2 } from '@bim-light/core';
 import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
 import type { Session } from '../../session/session.ts';
@@ -7,9 +8,6 @@ import type { Editor2DInput } from './host.ts';
 import { paintEditor2D } from './paint.ts';
 
 type Handlers = Record<string, (e: never) => void>;
-
-const isField = (t: EventTarget | null) =>
-  t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement;
 
 function painter(canvas: HTMLCanvasElement, s: Session, h: Editor2DInput): () => void {
   const ctx = canvas.getContext('2d');
@@ -58,7 +56,7 @@ function listen(canvas: HTMLCanvasElement, s: Session, h: Editor2DInput, schedul
   const { on, onWin } = mouseHandlers(canvas, h, schedule);
   // Klávesy celého okna (i po kliku do lišty nebo panelu), jen ne při psaní do pole.
   const onKey = (e: KeyboardEvent) => {
-    if (isField(e.target)) return;
+    if (fieldKeepsKey(e)) return;
     const done = e.key === 'Home' ? (h.fit(), true) : h.key(e);
     if (!done) return;
     e.preventDefault();

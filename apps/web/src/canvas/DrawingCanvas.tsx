@@ -1,3 +1,4 @@
+import { fieldKeepsKey } from '../keys/field.ts';
 import { useEffect, useRef } from 'preact/hooks';
 import type { Controller, RawPointer } from '../interaction/controller.ts';
 import { planNeedsPaint, planPainter } from '../render/window-paint.ts';
@@ -18,13 +19,10 @@ const raw = (e: MouseEvent, el: HTMLElement): RawPointer => {
   };
 };
 
-const isField = (t: EventTarget | null) =>
-  t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement;
-
 /** Klávesy a puštění tlačítka myši (i mimo plátno) pro aktivní okno; vrací úklid. */
 function attachKeys(canvas: HTMLCanvasElement, controller: Controller, isActive: () => boolean) {
   const onKey = (e: KeyboardEvent) => {
-    if (isField(e.target) || !isActive()) return;
+    if (fieldKeepsKey(e) || !isActive()) return;
     const k = { key: e.key, shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey, alt: e.altKey };
     if (controller.key(k)) e.preventDefault();
   };

@@ -1,6 +1,7 @@
 // Klávesy a pravé tlačítko okna výkresu obkladu (tabulka kláves, kontext „Výkres obkladu“; návrh dělení
 // ploch 3.3): Zpět / Znovu, Esc, X / Shift+X / Alt+X = Dělit svisle / vodorovně / šikmo, mezerník = směr čáry, Delete = zrušit dělení, menu dílu.
 // Rozděleno z RoomElevationCanvas.tsx (základ 33).
+import { fieldKeepsKey } from '../../keys/field.ts';
 import type { Vec2 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import type { ElevationInput } from './elevation-input.ts';
@@ -18,23 +19,13 @@ import {
 
 /** Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) v aktivním okně výkresu: jedno Zpět vrátí celé tažení počátku. */
 function undoKey(s: Session, index: number, e: KeyboardEvent): boolean {
-  const t = e.target;
-  if (
-    s.active !== index ||
-    t instanceof HTMLInputElement ||
-    t instanceof HTMLSelectElement ||
-    t instanceof HTMLTextAreaElement
-  )
-    return false;
+  if (s.active !== index || fieldKeepsKey(e)) return false;
   if (!(e.ctrlKey || e.metaKey) || !/^[zy]$/i.test(e.key)) return false;
   if (e.key.toLowerCase() === 'z' && !e.shiftKey) s.undo();
   else s.redo();
   s.changed();
   return true;
 }
-
-const typing = (t: EventTarget | null) =>
-  t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement;
 
 /** Esc: konec rozpracované akce a zpět na Výběr (VO1). */
 function escape(s: Session, input: ElevationInput) {
@@ -68,7 +59,7 @@ function toolKey(e: KeyboardEvent): ElevationButton | null {
  */
 export function keyDown(s: Session, index: number, e: KeyboardEvent, input: ElevationInput) {
   if (undoKey(s, index, e)) return e.preventDefault();
-  if (s.active !== index || typing(e.target)) return;
+  if (s.active !== index || fieldKeepsKey(e)) return;
   const ed = s.elevationEdit;
   // Šikmá čára: číslo, Tab, Enter, Backspace a první Esc patří kreslicímu motoru (standard 2.12).
   const k = { key: e.key, shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey, alt: e.altKey };

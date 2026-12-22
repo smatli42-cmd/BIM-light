@@ -1,5 +1,6 @@
 // Plátno výkresu (návrh výkresových listů 3.5): při otevření se list vejde do okna; překreslí se při každé
 // změně modelu (kresby jsou živé – nic se neukládá jako obrázek). Ovládání v sheet-input.ts.
+import { fieldKeepsKey } from '../../keys/field.ts';
 import { useEffect, useRef } from 'preact/hooks';
 import type { Vec2 } from '@bim-light/core';
 import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
@@ -75,9 +76,6 @@ function pointIn(canvas: HTMLCanvasElement, e: MouseEvent): Vec2 {
   return { x: e.clientX - r.left, y: e.clientY - r.top };
 }
 
-const typing = (t: EventTarget | null) =>
-  t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement;
-
 /** Kolečko myši: zoom papíru kolem kurzoru. */
 const wheelZoom =
   (v: PaperViewport, at: (e: MouseEvent) => Vec2, schedule: () => void) => (e: WheelEvent) => {
@@ -136,7 +134,7 @@ function handlers({ canvas, s, index, v, input, drafts, schedule }: Parts) {
   const onUp = () => (drafts?.up(), input.up(), schedule());
   const onDbl = (e: MouseEvent) => (drafts?.dbl() ? schedule() : input.open(at(e)));
   const onKey = (e: KeyboardEvent) => {
-    if (s.active !== index || typing(e.target) || !(drafts?.key(e) || input.key(e))) return;
+    if (s.active !== index || fieldKeepsKey(e) || !(drafts?.key(e) || input.key(e))) return;
     e.preventDefault();
     e.stopPropagation();
     schedule();

@@ -1,5 +1,6 @@
 // Klávesy okna editoru skříně (i když fokus není na plátně): Ctrl+Z / Ctrl+Y vrátí a zopakuje krok jako
 // v půdorysu a řezu, Delete smaže vybrané dílce / vyprázdní vybrané přihrádky. Jen v aktivním okně a mimo pole.
+import { fieldKeepsKey } from '../../keys/field.ts';
 import type { Session } from '../../session/session.ts';
 import { pickedBoardsOf, pickedSpacesOf } from '../../session/cabinet-board.ts';
 import { pickedDimOf } from '../../session/cabinet-dim-tool.ts';
@@ -16,12 +17,9 @@ const hasPick = (id: string) =>
   pickedBoardsOf(id).length > 0 ||
   pickedSpacesOf(id).length > 0;
 
-const isField = (t: EventTarget | null) =>
-  t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement;
-
 export function attachEditorKeys(canvas: HTMLCanvasElement, s: Session, id: string): () => void {
   const onKey = (e: KeyboardEvent) => {
-    if (isField(e.target) || !canvas.closest('[data-testid="window"]')) return;
+    if (fieldKeepsKey(e) || !canvas.closest('[data-testid="window"]')) return;
     const ctrl = e.ctrlKey || e.metaKey;
     if (ctrl && /^[zy]$/i.test(e.key)) {
       // Ctrl+Shift+Z = Znovu jako v půdorysu (keyboard.ts).
@@ -42,7 +40,7 @@ export function attachEditorKeys(canvas: HTMLCanvasElement, s: Session, id: stri
   // A5d: kus otevřený ze sestavy – Esc bez výběru a bez nástroje vrátí celou sestavu (zachytí se dřív než
   // Esc plátna, které výběr ruší, aby první Esc jen zrušil výběr).
   const onBack = (e: KeyboardEvent) => {
-    if (e.key !== 'Escape' || isField(e.target) || !canvas.closest('[data-testid="window"]')) return;
+    if (e.key !== 'Escape' || fieldKeepsKey(e) || !canvas.closest('[data-testid="window"]')) return;
     if (hasPick(id) || editorToolOn(id) || boardCutoutPlacing(id) || faceToolOf(id)) return;
     if (!windowAssembly(s, s.active)) return;
     e.preventDefault();

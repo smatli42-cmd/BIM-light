@@ -3,6 +3,7 @@
 // otáčet, posun, přiblížit vše, Persp. / Axon., režim, slunce, procházka, Ořez, Řez, mřížka) a 3D model. Ukazuje uložený
 // 3D pohled (View3d). Klik vybere prvek (výběr je společný s půdorysem), Shift+klik přidá / odebere;
 // když kurzor stojí nad prvkem, ukáže se karta prvku.
+import { fieldKeepsKey } from '../keys/field.ts';
 import { sunDirection } from '@bim-light/core';
 import { editedIds, groupUi } from '../session/groups.ts';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -82,7 +83,8 @@ function useKeys3D(s: Session, toggleWalk: () => void) {
         return (e.preventDefault(), s.changed());
       if (e.key === 'Escape' && is3DFocused(s) && beam3DEscape(s)) return (e.preventDefault(), s.changed());
       // 3D místo jediného okna: půdorys klávesy nepřijímá, Del / Backspace / Ctrl+Z zpracuje 3D okno samo.
-      if (view3d(s).solo && is3DFocused(s) && !field && editKey(s, keyInfo(e))) return e.preventDefault();
+      if (view3d(s).solo && is3DFocused(s) && !fieldKeepsKey(e) && editKey(s, keyInfo(e)))
+        return e.preventDefault();
       if (e.key !== 'F3' || !e.shiftKey) return;
       e.preventDefault();
       walk.current();

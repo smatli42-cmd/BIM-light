@@ -3,6 +3,7 @@
 // Esc zruší výběr kusu / dílu (nápověda spodní lišty),
 // nástroj Kóta a výběr vlastní kóty; Delete smaže vybranou vlastní kótu.
 // Jen v aktivním okně a mimo pole; tah konce dílu má vlastní klávesy (zachytí je dřív).
+import { fieldKeepsKey } from '../../keys/field.ts';
 import { assemblyPickIds, type Id } from '@bim-light/core';
 import { useEffect } from 'preact/hooks';
 import {
@@ -14,13 +15,10 @@ import {
 import { assemblyPick, boxAssemblyPick, setAssemblyPick } from '../../session/assembly-editor.ts';
 import type { Session } from '../../session/session.ts';
 
-const isField = (t: EventTarget | null) =>
-  t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement;
-
 export function useAssemblyKeys(s: Session, index: number, aId: Id) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || isField(e.target) || s.active !== index) return;
+      if (e.defaultPrevented || fieldKeepsKey(e) || s.active !== index) return;
       const ctrl = e.ctrlKey || e.metaKey;
       if (ctrl && /^[zy]$/i.test(e.key)) {
         if (e.key.toLowerCase() === 'z' && !e.shiftKey) s.undo();

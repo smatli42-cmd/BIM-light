@@ -1,13 +1,11 @@
 // Klávesy okna editoru šablony: Ctrl+Z / Ctrl+Y krok zpět a znovu, Delete smaže vybraný díl, Esc postupně ukončí
 // nástroj Kóta míry, zkoušku rozsahů, výběr dílu. Jen v aktivním okně a mimo pole (pole mají vlastní Enter a Esc).
+import { fieldKeepsKey } from '../../keys/field.ts';
 import type { Id } from '@bim-light/core';
 import { useEffect } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { pickedPart, pickPart, setTemplateUi, templateUi } from '../../session/template-editor.ts';
 import { removePart } from './part-actions.ts';
-
-const isField = (t: EventTarget | null) =>
-  t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement;
 
 /** Esc: vrátí to, co se dělalo naposled; false = není co. */
 function escape(s: Session, id: Id): boolean {
@@ -23,7 +21,7 @@ function escape(s: Session, id: Id): boolean {
 export function useTemplateKeys(s: Session, index: number, id: Id) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || isField(e.target) || s.active !== index) return;
+      if (e.defaultPrevented || fieldKeepsKey(e) || s.active !== index) return;
       const ctrl = e.ctrlKey || e.metaKey;
       const t = s.model.itemTemplates[id];
       const part = t && pickedPart(t);

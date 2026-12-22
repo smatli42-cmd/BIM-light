@@ -1,6 +1,7 @@
 // Plátno řezu / pohledu v pracovním okně – hostitel společné služby interakce (standard ručního kreslení, RK3):
 // převádí události prohlížeče pro Controller nad plochou řezu (interaction/section/surface.ts) a překresluje.
 // Při otevření se kresba vejde do okna; překreslí se při každé změně modelu (řez se počítá z modelu).
+import { fieldKeepsKey } from '../../keys/field.ts';
 import { useEffect, useRef } from 'preact/hooks';
 import { Viewport } from '../../canvas/viewport.ts';
 import { Controller, type RawPointer } from '../../interaction/controller.ts';
@@ -42,9 +43,6 @@ const raw = (canvas: HTMLCanvasElement, e: MouseEvent): RawPointer => {
   };
 };
 
-const isField = (t: EventTarget | null) =>
-  t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement;
-
 /** Myš, kolečko a klávesy; vrací úklid. */
 function events({ canvas, s, index, surface, controller, onCard }: Host): () => void {
   /** Tlačítka stisknutá na plátně: tažení běží dál i mimo něj. */
@@ -77,7 +75,7 @@ function events({ canvas, s, index, surface, controller, onCard }: Host): () => 
   };
   const onDbl = (e: MouseEvent) => controller.dblclick(raw(canvas, e));
   const onKey = (e: KeyboardEvent) => {
-    if (s.active !== index || isField(e.target)) return;
+    if (s.active !== index || fieldKeepsKey(e)) return;
     const k = { key: e.key, shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey, alt: e.altKey };
     if (!controller.key(k)) return;
     e.preventDefault();

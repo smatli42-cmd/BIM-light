@@ -1,5 +1,6 @@
 // Okno Nastavení → Priority spojování (pokyn uživatele 2026-11-28): vlevo tabulka úrovní s materiály,
 // vpravo živý náhled vzorových spojů, podezřelá místa a zásady řazení (podle nich řadí AI).
+import { fieldKeepsKey } from '../../keys/field.ts';
 import { priorityIssues } from '@bim-light/core';
 import { closePriorities } from '../../session/priorities-dialog.ts';
 import type { Session } from '../../session/session.ts';
@@ -56,8 +57,7 @@ export function PrioritiesDialog({ s }: { s: Session }) {
         onKeyDown={(e) => {
           e.stopPropagation();
           if (e.key === 'Escape') close(s);
-          const field = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
-          if (!e.ctrlKey || field) return;
+          if (!e.ctrlKey || fieldKeepsKey(e)) return;
           if (e.key === 'z') s.undo();
           if (e.key === 'y') s.redo();
         }}
