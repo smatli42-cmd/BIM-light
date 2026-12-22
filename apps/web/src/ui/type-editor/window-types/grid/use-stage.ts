@@ -24,16 +24,27 @@ const inField = (t: EventTarget | null) =>
   t instanceof Element &&
   (!!t.closest('input, select, textarea') || !!document.querySelector('.popover-panel'));
 
-export function useStage(p: { s: Session; t: WindowType; g: GridEdit; map: StageMap }) {
+interface StageProps {
+  readonly s: Session;
+  readonly t: WindowType;
+  readonly g: GridEdit;
+  readonly map: StageMap;
+}
+
+const stageInput = ({ s, t, g, map }: StageProps): StageInput => ({
+  t,
+  g,
+  outside: map.outside,
+  run: (name, x) => runGrid(s, t, name, x),
+  say: (text) => s.toast(text, 'bad'),
+});
+
+export function useStage(p: StageProps) {
   const svg = useRef<SVGSVGElement>(null);
   const [, redraw] = useState(0);
   const now = useRef(p);
   now.current = p;
-  const input = (): StageInput => {
-    const { s, t, g, map } = now.current;
-    const run: StageInput['run'] = (name, x) => runGrid(s, t, name, x);
-    return { t, g, outside: map.outside, run, say: (text) => s.toast(text, 'bad') };
-  };
+  const input = () => stageInput(now.current);
   const [c] = useState(() => new GridController(input, () => redraw((n) => n + 1)));
   const at = (e: MouseEvent) => mouseAt(svg.current, now.current.map, e);
   useEffect(() => {

@@ -7,6 +7,7 @@ import {
   OPERATIONS,
   panelsOf,
   type GridPanel,
+  type GridPath,
   type Operation,
   type WindowType,
 } from '@bim-light/core';
@@ -20,8 +21,8 @@ import { Tiles } from '../../shell/inputs.tsx';
 import type { TypeSection } from '../../shell/types.ts';
 import type { TypeCtx } from '../controls.tsx';
 import { gridText } from '../summary.ts';
-import { cellFields, type CellField } from './cell-field.ts';
-import { runGrid, splitAround, type GridEdit } from './state.ts';
+import { cellFields } from './cell-field.ts';
+import { runGrid, splitAcross, splitAround, type GridEdit } from './state.ts';
 
 const ROOF_OPS: readonly Operation[] = ['fixed', 'pivot', 'pivot-top-hung', 'top-hung', 'turn'];
 const HINGES: readonly Option[] = [
@@ -96,9 +97,12 @@ function PanelFields({ c, g }: Props) {
   );
 }
 
-/** Velikosti dílů; prázdné pole = zbytek. */
-function Cells({ c, cells, set }: { c: TypeCtx; cells: readonly CellField[]; set: (p: object) => void }) {
-  return (
+/** Velikosti dílů dělení na cestě `path`; prázdné pole = zbytek. */
+function Cells({ c, path, cols }: { c: TypeCtx; path: GridPath; cols: boolean }) {
+  const label = cols ? 'Šířky křídel' : 'Výšky polí';
+  const cells = cellFields(c.t, path);
+  const set = (p: object) => runGrid(c.s, c.t, 'setSplit', { path, ...p });
+  const chips = (
     <span class="tg-cells">
       {cells.map((f) => {
         const typed = c.dim?.id === f.id ? c.dim.v : undefined;
@@ -116,6 +120,15 @@ function Cells({ c, cells, set }: { c: TypeCtx; cells: readonly CellField[]; set
       })}
     </span>
   );
+  return cells.length > 2 ? (
+    <Stack label={label} k="cols" v="el">
+      {chips}
+    </Stack>
+  ) : (
+    <Row label={label} k="cols" v="el" box>
+      {chips}
+    </Row>
+  );
 }
 
 function SplitFields({ c, g }: Props) {
@@ -124,22 +137,12 @@ function SplitFields({ c, g }: Props) {
   if (!around) return null;
   const { path, node } = around;
   const cols = node.dir === 'cols';
-  const label = cols ? 'Šířky křídel' : 'Výšky polí';
+  const across = splitAcross(t.grid, g.path);
   const set = (p: object) => runGrid(s, t, 'setSplit', { path, ...p });
-  const cells = cellFields(t, path);
-  const chips = <Cells c={c} cells={cells} set={set} />;
   return (
     <>
       <Sub>Dělení</Sub>
-      {cells.length > 2 ? (
-        <Stack label={label} k="cols" v="el">
-          {chips}
-        </Stack>
-      ) : (
-        <Row label={label} k="cols" v="el" box>
-          {chips}
-        </Row>
-      )}
+      <Cells c={c} path={path} cols={cols} />
       {cols && (
         <Row label="Spoj křídel" k="bar" v="el" box>
           <Seg
@@ -156,6 +159,7 @@ function SplitFields({ c, g }: Props) {
           <NumField testid="tf-gridBar" value={node.bar ?? t.frame.width} onSet={(bar) => set({ bar })} />
         </Row>
       )}
+      {across && <Cells c={c} path={across} cols={!cols} />}
     </>
   );
 }

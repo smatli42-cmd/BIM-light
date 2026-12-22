@@ -8,7 +8,7 @@ import { sampleType } from '../../../window-picture/tiles.ts';
 import { cellFields, cellOf } from './cell-field.ts';
 import { GridController, type Mouse } from './controller.ts';
 import { stageMap } from './stage-map.ts';
-import { panelPath, type GridDraft, type GridTool } from './state.ts';
+import { panelPath, splitAcross, type GridDraft, type GridTool } from './state.ts';
 
 const M = 'maketa-editor-typu / 5.5';
 const SIZE = { w: 600, h: 500 };
@@ -178,6 +178,17 @@ describe(`${M}: členění přímo v náhledu`, () => {
     const sum = (path: GridPath) => cellFields(t, path).reduce((a, f) => a + f.shown, 0);
     expect(sum([])).toBeCloseTo(1500);
     expect(sum([1, 1])).toBeCloseTo(cellFields(t, [])[1]!.shown);
+  });
+
+  it(`${M}: ke každému poli vnořeného dělení se najde dělení v druhém směru (šířka i výška číslem)`, () => {
+    const inner = split('cols', [panel('turn'), split('cols', [panel('turn'), panel('turn')])]);
+    const grid = split('rows', [panel('tilt'), inner]);
+    expect(splitAcross(grid, [1, 0])).toEqual([]);
+    expect(splitAcross(grid, [1, 1, 0])).toEqual([]);
+    expect(splitAcross(grid, [0])).toBeNull();
+    expect(splitAcross(inner, [1, 0])).toBeNull();
+    expect(splitAcross(split('cols', [grid, panel('fixed')]), [0, 0])).toEqual([]);
+    expect(splitAcross(panel('turn'), [])).toBeNull();
   });
 
   it(`${M}: vybrané pole zůstane platné i po zrušení nebo rozdělení (Zpět)`, () => {

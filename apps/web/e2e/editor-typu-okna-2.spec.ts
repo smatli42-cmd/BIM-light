@@ -128,6 +128,22 @@ test(`${M} / 5.2 a 5.5: kóta dílu se přepíše v náhledu i v poli stejně, p
   await expect(page.getByTestId('tf-cell-:1')).toHaveAttribute('placeholder', 'zbytek');
 });
 
+test(`${M} / 5.5: pole pod nadsvětlíkem má v sekci šířku i výšku číslem`, async ({ page }) => {
+  await open(page, 'O4');
+  await clickPanel(page, '1.0');
+  const set = async (id: string, v: string) => {
+    await page.getByTestId(id).fill(v);
+    await page.getByTestId(id).press('Enter');
+  };
+  await set('tf-cell-1:0', '600');
+  await set('tf-cell-:1', '1300');
+  await expect.poll(() => dims(page)).toEqual(expect.arrayContaining(['600', '500', '1300']));
+  const g = await splitOf(page, 'O4');
+  expect(g.dir).toBe('rows');
+  await page.keyboard.press('Control+z');
+  await expect.poll(() => dims(page)).toEqual(expect.arrayContaining(['600', '520', '1280']));
+});
+
 test(`${M} / 5.5: pohled zvenku je zrcadlový – výběr, tah i číslo platí pro to, co je vidět`, async ({
   page,
 }) => {
