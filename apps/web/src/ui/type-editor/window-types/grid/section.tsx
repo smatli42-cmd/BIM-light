@@ -215,7 +215,7 @@ function GridBody({ c, g }: Props) {
         <Btn
           testid="grid-merge"
           disabled={!split}
-          onClick={() => runGrid(s, t, 'mergePanel', { path: g.path })}
+          onClick={() => runGrid(s, t, 'mergePanel', { path: g.path, part: true })}
         >
           Zrušit dělení pole
         </Btn>

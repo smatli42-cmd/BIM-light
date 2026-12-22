@@ -65,6 +65,8 @@ test(`${M} / 5.5: okno 1 → 3 pole nástrojem Sloupek, přichycení, otevírán
   // Nástroj zůstává: druhý klik doprostřed zbytku dá tři stejná pole.
   await clickPanel(page, '1', 0.5);
   await expect(page.locator('.tg-panel')).toHaveCount(3);
+  const three = (await splitOf(page, 'O5')) as GridSplit;
+  expect([three.children.length, three.sizes]).toEqual([3, [null, null, null]]);
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('grid-tool-select')).toHaveAttribute('aria-pressed', 'true');
   await clickPanel(page, '0');

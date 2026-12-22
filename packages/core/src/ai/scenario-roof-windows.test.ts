@@ -104,6 +104,10 @@ describe(`AI scénář: ${P}`, () => {
     c.ai.call('opening.renumberTags', { kind: 'window', order: 'position' });
     rows = c.ai.call<RoofWindowRow[]>('roofWindow.list');
     expect([a, b].map((id) => rows.find((r) => r.id === id)?.tag)).toEqual(['O01', 'O02']);
+    // Prázdné označení = nejmenší volné; vlastní dosavadní číslo je volné, takže zůstane.
+    c.ai.call('opening.setTag', { openingId: a, tag: null });
+    rows = c.ai.call<RoofWindowRow[]>('roofWindow.list');
+    expect(rows.find((r) => r.id === a)?.tag).toBe('O01');
 
     // Kontrola modelu: třetí okno těsně vedle druhého – mezera menší než krokev (fronta-nalezu-2 DP-19).
     const gaps = () =>

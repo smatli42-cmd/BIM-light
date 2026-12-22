@@ -4,6 +4,7 @@
 import {
   dividerSizes,
   divideTargets,
+  rowOf,
   type DivideQuery,
   type GridPath,
   type SplitDir,
@@ -19,8 +20,9 @@ import {
   type PicSplit,
 } from '../../../window-picture/parts.ts';
 
-/** Nejmenší díl při tažení (mm) – křídlo se ještě vejde. */
+/** Nejmenší díl při tažení (mm) – křídlo se ještě vejde; číslem jde i užší. */
 export const MIN_PART = 150;
+export const MIN_TYPED = 50;
 
 export type Sizes = readonly (number | null)[];
 
@@ -38,8 +40,9 @@ export function snapDivide(
   q: Omit<DivideQuery, 'size'>,
   raw: number,
   o: SnapState | null,
+  least = MIN_PART,
 ): { at: number; label: string | null } {
-  const min = Math.min(MIN_PART, (q.to - q.from) / 2);
+  const min = Math.min(least, (q.to - q.from) / 2);
   const size = q.dir === 'cols' ? t.width : t.height;
   const near = o
     ? divideTargets(picParts(t).splits, { ...q, size })
@@ -101,6 +104,8 @@ export interface DividerDragOptions {
   /** Živý náhled velikostí (null = konec tahu) a zápis jedním příkazem. */
   readonly preview: (sizes: Sizes | null) => void;
   readonly commit: (sizes: Sizes) => void;
+  /** Psané číslo, které se do dělení nevejde: zápis dílu `index` odmítne jádro a řekne proč. */
+  readonly refuse: (index: number, shown: number) => void;
 }
 
 /** Hostitel tahu sloupku, štulpu nebo příčky pro interaction/plane-drag.ts. */
@@ -113,6 +118,7 @@ export function dividerDrag(o: DividerDragOptions): PlaneDragHost {
   const edges = { before: shown[i] ?? 0, after: shown[i + 2] ?? 0 };
   const query = { dir: s.dir, from: span.from, to: span.to, skip: { path: s.path, index: i } };
   let sizes: Sizes | null = null;
+  let typed: number | null = null;
   return {
     axis: cols ? 'x' : 'y',
     begin: () => undefined,
@@ -121,17 +127,22 @@ export function dividerDrag(o: DividerDragOptions): PlaneDragHost {
     cancel: () => o.preview(null),
     apply(d, free) {
       const raw = span.at + (cols ? d.x : d.y);
-      const to = snapDivide(t, query, raw, free ? null : o.snap());
+      const least = typed === null ? MIN_PART : MIN_TYPED;
+      const to = snapDivide(t, query, raw, free ? null : o.snap(), least);
+      if (Math.abs(to.at - raw) < 1) typed = null;
       const from = cols ? to.at - s.rect.x0 : s.rect.z1 - to.at;
-      sizes = dividerSizes(s.sizes, s.bounds.at(-1) ?? 0, i, from, MIN_PART);
+      sizes = dividerSizes(s.sizes, s.bounds.at(-1) ?? 0, i, from, least);
       o.preview(sizes);
       return step(t, s.dir, to, cols ? o.start.y : o.start.x);
     },
     commit() {
       o.preview(null);
-      if (sizes) o.commit(sizes);
+      // Psané číslo mimo meze (step ho posunul): nezapíše se jiná míra, jádro řekne, co se vejde.
+      if (typed !== null) o.refuse(cols && o.outside ? i + 1 : i, typed);
+      else if (sizes) o.commit(sizes);
     },
     typedDelta(v) {
+      typed = v;
       const d = partTo(edges, s.dir, o.outside, v) - span.at;
       return cols ? { x: d, y: 0 } : { x: 0, y: d };
     },
@@ -141,36 +152,61 @@ export function dividerDrag(o: DividerDragOptions): PlaneDragHost {
 export type SplitTool = 'cols' | 'stulp' | 'rows';
 export const dirOf = (tool: SplitTool): SplitDir => (tool === 'rows' ? 'rows' : 'cols');
 
+/**
+ * Meze pole pro nástroj. Přibude-li díl v řadě stejných sloupků, počítá se od os sousedních sloupků – třetina a půlka
+ * pak dají opravdu stejné díly; jinak od hran pole.
+ */
+function splitSpan(t: WindowType, q: PicPanel, tool: SplitTool): { from: number; to: number } {
+  const dir = dirOf(tool);
+  const row = rowOf(t.grid, q.path, dir, tool === 'stulp' ? 0 : null);
+  const s = row && picParts(t).splits.find((x) => x.path.join() === row.join());
+  const i = q.path[q.path.length - 1] ?? 0;
+  if (s) {
+    const at = [s.bounds[i] ?? 0, s.bounds[i + 1] ?? 0].map((b) =>
+      dir === 'cols' ? s.rect.x0 + b : s.rect.z1 - b,
+    );
+    return { from: Math.min(...at), to: Math.max(...at) };
+  }
+  return dir === 'cols' ? { from: q.rect.x0, to: q.rect.x1 } : { from: q.rect.z0, to: q.rect.z1 };
+}
+
 /** Kam nástroj pole rozdělí: přichycený bod pod myší (náhled i klik stejně). */
 export function splitStep(
   t: WindowType,
   q: PicPanel,
-  dir: SplitDir,
+  tool: SplitTool,
   at: Vec2,
   snap: SnapState | null,
 ): PlaneDragStep {
-  const [from, to] = dir === 'cols' ? [q.rect.x0, q.rect.x1] : [q.rect.z0, q.rect.z1];
+  const dir = dirOf(tool);
   const raw = dir === 'cols' ? at.x : at.y;
-  return step(t, dir, snapDivide(t, { dir, from, to }, raw, snap), dir === 'cols' ? at.y : at.x);
+  const to = snapDivide(t, { dir, ...splitSpan(t, q, tool) }, raw, snap);
+  return step(t, dir, to, dir === 'cols' ? at.y : at.x);
 }
 
 /** Bod dělení pro napsanou velikost dílu vlevo / nahoře. */
-export function typedSplit(t: WindowType, q: PicPanel, dir: SplitDir, outside: boolean, v: number): Vec2 {
+export function typedSplit(t: WindowType, q: PicPanel, tool: SplitTool, outside: boolean, v: number): Vec2 {
+  const dir = dirOf(tool);
+  const { from, to } = splitSpan(t, q, tool);
   const e = (x: number) => shownEdge(t, dir, x);
-  const edges =
-    dir === 'cols'
-      ? { before: e(q.rect.x0), after: e(q.rect.x1) }
-      : { before: e(q.rect.z1), after: e(q.rect.z0) };
+  const edges = dir === 'cols' ? { before: e(from), after: e(to) } : { before: e(to), after: e(from) };
   const at = partTo(edges, dir, outside, v);
   return dir === 'cols'
     ? { x: at, y: (q.rect.z0 + q.rect.z1) / 2 }
     : { x: (q.rect.x0 + q.rect.x1) / 2, y: at };
 }
 
-/** Parametry windowType.splitPanel pro bod dělení. */
-export function splitParams(q: PicPanel, tool: SplitTool, at: Vec2) {
+/** Parametry windowType.splitPanel pro bod dělení; null = bod leží mimo pole. */
+export function splitParams(t: WindowType, q: PicPanel, tool: SplitTool, at: Vec2) {
   const dir = dirOf(tool);
-  const size = dir === 'cols' ? at.x - q.rect.x0 : q.rect.z1 - at.y;
+  const { from, to } = splitSpan(t, q, tool);
+  const size = Math.round(dir === 'cols' ? at.x - from : to - at.y);
+  if (size <= 0 || size >= to - from) return null;
   const path: GridPath = q.path;
-  return { path, dir, at: Math.round(size), ...(tool === 'stulp' ? { bar: 0 } : {}) };
+  return { path, dir, at: size, inRow: true, ...(tool === 'stulp' ? { bar: 0 } : {}) };
+}
+
+/** Vybrané pole po rozdělení: první z nové dvojice. */
+export function firstPart(t: WindowType, path: GridPath, tool: SplitTool): GridPath {
+  return rowOf(t.grid, path, dirOf(tool), tool === 'stulp' ? 0 : null) ? path : [...path, 0];
 }

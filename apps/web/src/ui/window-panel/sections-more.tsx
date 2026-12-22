@@ -119,7 +119,8 @@ export function hostSection(
   list: readonly Piece[],
   ops: readonly Opening[],
 ): PanelSection | null {
-  const doors = list.every((p) => p.type.kind === 'door');
+  // Parapet samotných oken je v sekci Tento kus; u dveří a oken s dveřmi dohromady patří výška sem.
+  const doors = list.some((p) => p.type.kind === 'door');
   const floor = ops.every((o) => o.sill <= 1);
   const arc = ops.every((o) => inArc(s, o));
   if (!doors && !floor && !arc) return null;

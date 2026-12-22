@@ -92,7 +92,7 @@ Zatím za přepínačem `editor-typu-okna-2`; vyzkoušej na [ukázce členění]
   přichycení). Napiš číslo a **Enter** = přesná velikost dílu vlevo (nahoře). Jeden tah = jeden krok Zpět.
 - **Kótu dílu přepiš** v obrázku nebo v poli vpravo; prázdné pole = zbytek.
 - **Zvenku** je obrázek zrcadlově a všechno v něm platí tak, jak to vidíš.
-- **Delete** zruší dělení u vybraného pole; na konci sekce je *Zrušit členění* a *Převzít členění z jiného typu*.
+- **Delete** zruší vybraný díl, místo dostane soused; na konci sekce je *Zrušit členění* a *Převzít členění z jiného typu*.
 - **3D** otočíš tahem, kolečko přibližuje, dvojklik vrátí výchozí pohled.
 
 **Info panel** vybraného okna, dveří i střešního okna:
@@ -106,7 +106,7 @@ Zatím za přepínačem `editor-typu-okna-2`; vyzkoušej na [ukázce členění]
 - Nástroj *Okno*, *Dveře* a *Střešní okno* mají stejný panel: typ nebo šablona s obrázkem, parapet a stav nových kusů.
 
 **Typický postup:** okno 1200 na tři pole → vyber ho → *Upravit typ…* → *Členění a otevírání* → *Sloupek*, klik do třetiny,
-klik do půlky zbytku → **Esc** → klik na krajní pole → *otvíravě-sklopné*. Pro AI `windowType.splitPanel`,
+klik do půlky zbytku → **Esc** → klik na krajní pole → *otvíravě-sklopné*. Pro AI `windowType.splitPanel` (`inRow`),
 `windowType.setSplit` (`sizes`, `part`), `windowType.setPanel`, `opening.setFill`, `roofWindow.update` (`ids`).
 
 ## Popisky a zateplení přes rám

@@ -56,9 +56,13 @@ grafický editor i dnešní info box; formát dat beze změny.
 
 16. **Strana pohledu** se při otevřeném členění přepíná klikem na popisek „pohled zevnitř ⇄“ v rohu obrázku;
     místo přepínače v liště jsou nástroje.
-17. **Číslo při tahu** = velikost dílu vlevo (nahoře) tak, jak je vidět. Myší je nejmenší díl 150 mm, číslem 50 mm.
-18. **Velikost dílu** v poli je stejné číslo jako v kótě: krajní díl od hrany otvoru, vnitřní od osy k ose.
-19. **Delete** v okně zruší dělení, ve kterém vybrané pole leží; prvky v půdorysu nesmaže.
+17. **Číslo při tahu** = velikost dílu vlevo (nahoře) tak, jak je vidět. Myší je nejmenší díl 150 mm, číslem 50 mm;
+    co se nevejde, se nezapíše a program řekne proč.
+18. **Velikost dílu** v poli je stejné číslo jako v kótě: krajní díl od hrany otvoru, vnitřní od osy k ose. Platí
+    to i u dělení uvnitř jiného dílu (kóty v náhledu ho dřív měřily od líce, mění se i bez přepínače).
+19. **Delete** v okně zruší vybraný díl a jeho místo dostane soused; ze dvou dílů zbude první. Prvky v půdorysu nesmaže.
+    **Další sloupek** v řadě přidá díl vedle, ne díl v dílu; stejně široké díly jsou „zbytek“ a drží se stejné i po
+    změně šířky okna (příkazy `splitPanel` s `inRow`, `mergePanel` s `part`; bez nich se chovají jako dřív).
 20. **3D** v okně se otáčí tahem a přibližuje kolečkem; nahrazuje prostorový náhled grafického editoru.
 21. **Převzít členění** nabízí všechny typy projektu, stejný druh první.
 22. **Levé / pravé** obrátí jen kusy, které tu stranu nemají. Dvoukřídlé okno není levé ani pravé (tak to počítá

@@ -31,7 +31,8 @@ export function useStage(p: { s: Session; t: WindowType; g: GridEdit; map: Stage
   now.current = p;
   const input = (): StageInput => {
     const { s, t, g, map } = now.current;
-    return { t, g, outside: map.outside, run: (name, x) => runGrid(s, t, name, x) };
+    const run: StageInput['run'] = (name, x) => runGrid(s, t, name, x);
+    return { t, g, outside: map.outside, run, say: (text) => s.toast(text, 'bad') };
   };
   const [c] = useState(() => new GridController(input, () => redraw((n) => n + 1)));
   const at = (e: MouseEvent) => mouseAt(svg.current, now.current.map, e);

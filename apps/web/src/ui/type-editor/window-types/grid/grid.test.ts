@@ -21,6 +21,7 @@ const two = (): WindowType =>
 
 function stage(t: WindowType, tool: GridTool, outside = false) {
   const runs: [string, Record<string, unknown>][] = [];
+  const said: string[] = [];
   const state = { tool, path: [0] as GridPath, draft: null as GridDraft | null };
   const g = {
     ...state,
@@ -34,10 +35,11 @@ function stage(t: WindowType, tool: GridTool, outside = false) {
       g: { ...g, ...state },
       outside,
       run: (name, p) => (runs.push([name, p as Record<string, unknown>]), true),
+      say: (text) => void said.push(text),
     }),
     () => undefined,
   );
-  return { c, runs, state };
+  return { c, runs, said, state };
 }
 /** Myš v bodě typu; 1 mm = 0,2 px, přichycení 10 px = 50 mm. */
 const mouse = (x: number, y: number, alt = false): Mouse => ({
@@ -105,7 +107,7 @@ describe(`${M}: členění přímo v náhledu`, () => {
       c.over(q, mouse(800, 600));
       for (const k of ['5', '0', '0']) c.key(k, false);
       c.key('Enter', false);
-      expect(runs).toEqual([['splitPanel', { path: [], dir: 'cols', at: want }]]);
+      expect(runs).toEqual([['splitPanel', { path: [], dir: 'cols', at: want, inRow: true }]]);
     }
   });
 
@@ -116,7 +118,7 @@ describe(`${M}: členění přímo v náhledu`, () => {
     expect(state.tool).toBe('select');
     expect(c.key('Delete', true)).toBe(false);
     expect(c.key('Delete', false)).toBe(true);
-    expect(runs).toEqual([['mergePanel', { path: [0] }]]);
+    expect(runs).toEqual([['mergePanel', { path: [0], part: true }]]);
   });
 
   it(`${M}: kóta dílu, pole a příkaz mluví o stejné velikosti; zvenku má kóta klíč skutečného dílu`, () => {
@@ -133,6 +135,37 @@ describe(`${M}: členění přímo v náhledu`, () => {
       ]);
     expect(keys(false)[0]).toEqual(['cell-:0', String(a?.shown)]);
     expect(keys(true)[1]).toEqual(['cell-:0', String(a?.shown)]);
+  });
+
+  it(`${M}: psané číslo platí přesně – pod 150 mm projde, nevejde-li se, nic jiného se nezapíše`, () => {
+    const t = two();
+    const ref = { split: picParts(t).splits[0]!, index: 0 };
+    const typed = (v: string, outside = false) => {
+      const { c, runs } = stage(t, 'select', outside);
+      c.grab(ref, mouse(750, 700));
+      c.move(mouse(700, 700));
+      for (const k of v) c.key(k, false);
+      c.key('Enter', false);
+      return runs;
+    };
+    const edge = ref.split.rect.x0;
+    expect(typed('130')).toEqual([['setSplit', { path: [], sizes: [130 - edge, null] }]]);
+    expect(typed('5000')).toEqual([['setSplit', { path: [], part: { index: 0, size: 5000 - edge } }]]);
+    expect(typed('5000', true)).toEqual([['setSplit', { path: [], part: { index: 1, size: 5000 - edge } }]]);
+    const q = picParts({ ...t, grid: panel('turn') }).panels[0]!;
+    const { c, runs, said } = stage({ ...t, grid: panel('turn') }, 'cols');
+    c.over(q, mouse(700, 700));
+    for (const k of '5000') c.key(k, false);
+    c.key('Enter', false);
+    expect([runs, said.length]).toEqual([[], 1]);
+  });
+
+  it(`${M}: kóty dílů jsou od osy k ose i u dělení uvnitř jiného dílu – součet dá šířku okna`, () => {
+    const inner = split('cols', [panel('turn'), panel('turn')]);
+    const t = { ...two(), grid: split('cols', [panel('fixed'), split('rows', [panel('fixed'), inner])]) };
+    const sum = (path: GridPath) => cellFields(t, path).reduce((a, f) => a + f.shown, 0);
+    expect(sum([])).toBeCloseTo(1500);
+    expect(sum([1, 1])).toBeCloseTo(cellFields(t, [])[1]!.shown);
   });
 
   it(`${M}: vybrané pole zůstane platné i po zrušení nebo rozdělení (Zpět)`, () => {

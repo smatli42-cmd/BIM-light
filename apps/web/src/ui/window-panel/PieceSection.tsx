@@ -100,7 +100,7 @@ const StatusRow = ({ list, onPick }: { list: readonly Piece[]; onPick: (v: strin
 
 function WallPiece({ s, list, ids }: { s: Session; list: readonly Piece[]; ids: string[] }) {
   const windows = list.every((p) => p.type.kind === 'window');
-  const framed = windows && !list.some((p) => p.type.frameless);
+  const framed = !list.some((p) => p.type.frameless);
   const update = (p: object) => s.run('opening.update', { openingIds: ids, ...p });
   return (
     <>
