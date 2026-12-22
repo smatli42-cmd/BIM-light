@@ -47,6 +47,17 @@ export function splitAround(grid: GridNode, path: GridPath) {
   return n.kind === 'split' ? { path: at, node: n } : null;
 }
 
+/** Nejbližší vyšší dělení v druhém směru: u sloupků pod nadsvětlíkem dává výšku pole, u příčky v křídle šířku. */
+export function splitAcross(grid: GridNode, path: GridPath): GridPath | null {
+  const own = splitAround(grid, path);
+  for (let at = own?.path ?? []; at.length;) {
+    at = at.slice(0, -1);
+    const n = nodeAt(grid, at);
+    if (n.kind === 'split' && n.dir !== own?.node.dir) return at;
+  }
+  return null;
+}
+
 export function useGridEdit(t: WindowType | undefined): GridEdit {
   const [tool, setTool] = useState<GridTool>('select');
   const [picked, setPicked] = useState<{ id: string; path: GridPath } | null>(null);
