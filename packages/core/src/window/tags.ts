@@ -42,11 +42,15 @@ export function allTags(model: Model): Map<Id, string> {
 
 export const tagOf = (model: Model, o: Opening): string | null => allTags(model).get(o.id) ?? null;
 
+/** Označení střešních oken (výplň otvoru ve střeše): vždy uložené, sdílejí řadu O s okny ve stěně. */
+export const roofTags = (model: Model): Map<Id, string> =>
+  new Map(
+    Object.values(model.slabOpenings).flatMap((o) => (o.fill?.tag ? [[o.id, o.fill.tag] as const] : [])),
+  );
+
 /** Nejmenší volné označení druhu (nové okno / dveře). */
 export function nextTag(model: Model, kind: WindowKind): string {
-  // Střešní okna (výplň otvoru ve střeše) mají označení vždy uložené a sdílejí řadu O s okny ve stěně.
-  const roof = Object.values(model.slabOpenings).flatMap((o) => (o.fill?.tag ? [o.fill.tag] : []));
-  const used = new Set([...allTags(model).values(), ...roof]);
+  const used = new Set([...allTags(model).values(), ...roofTags(model).values()]);
   let n = 1;
   while (used.has(formatTag(kind, n))) n++;
   return formatTag(kind, n);

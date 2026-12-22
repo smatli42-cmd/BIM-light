@@ -1,19 +1,34 @@
 // Označení oken a dveří a poloha popisky (pokyn uživatele 2026-11-30): přepis označení s kontrolou
 // duplicit, hromadné přečíslování (O01…, D01…) a posun popisky (kroužku) – stejně myší i pro AI.
 import type { Id } from '../../ids/index.ts';
-import { putOpenings } from '../../model/update.ts';
+import type { Model } from '../../model/types.ts';
+import { putOpenings, putSlabOpenings } from '../../model/update.ts';
 import type { Opening } from '../../opening/types.ts';
-import { allTags, fillKind, formatTag } from '../../window/tags.ts';
+import type { SlabOpening } from '../../slab-opening/types.ts';
+import { allTags, fillKind, formatTag, nextTag, roofTags } from '../../window/tags.ts';
 import type { WindowKind } from '../../window/types.ts';
 import { OPENING_IDS, openingOf } from '../opening/shared.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
+/** Označení je v projektu jedinečné – okna ve stěně i střešní sdílejí jednu řadu. */
+function assertFree(model: Model, id: Id, tag: string): void {
+  const all = [...allTags(model), ...roofTags(model)];
+  if (all.some(([other, t]) => other !== id && t.toLowerCase() === tag.toLowerCase()))
+    fail('invalid', `Označení ${tag} už má jiné okno / dveře`);
+}
+
+/** Střešní okno (otvor ve střeše s výplní), nebo null. */
+const roofWindowOf = (model: Model, id: Id): SlabOpening | null => {
+  const o = model.slabOpenings[id];
+  return o?.roofPlace && o.fill ? o : null;
+};
+
 export const openingSetTag = defineCommand<{ openingId: Id; tag: string | null }>({
   name: 'opening.setTag',
   label: 'Označení okna / dveří',
   description:
-    'Přepíše označení okna / dveří v popisce (např. O05, D12). Stejné označení u jiného okna / dveří se ' +
+    'Přepíše označení okna, dveří nebo střešního okna v popisce (např. O05, D12). Stejné označení u jiného okna / dveří se ' +
     'odmítne. null = zpět automaticky (nejmenší volné číslo podle pořadí).',
   group: 'Okno',
   params: S.object({ openingId: S.id, tag: { oneOf: [{ type: 'string' }, { type: 'null' }] } }, [
@@ -21,31 +36,39 @@ export const openingSetTag = defineCommand<{ openingId: Id; tag: string | null }
     'tag',
   ]),
   run(model, p) {
-    const o = openingOf(model, p.openingId);
-    if (!o.fill) return fail('invalid', 'Otvor nemá okno ani dveře');
     const tag = p.tag?.trim() ?? null;
     if (tag === '') return fail('invalid', 'Označení nesmí být prázdné');
+    if (tag) assertFree(model, p.openingId, tag);
+    const roof = roofWindowOf(model, p.openingId);
+    if (roof?.fill)
+      return {
+        model: putSlabOpenings(model, [
+          { ...roof, fill: { ...roof.fill, tag: tag ?? nextTag(model, 'window') } },
+        ]),
+      };
+    const o = openingOf(model, p.openingId);
+    if (!o.fill) return fail('invalid', 'Otvor nemá okno ani dveře');
     const { tag: _old, ...fill } = o.fill;
-    if (tag) {
-      const tags = allTags(model);
-      const clash = [...tags].find(([id, t]) => id !== o.id && t.toLowerCase() === tag.toLowerCase());
-      if (clash) return fail('invalid', `Označení ${tag} už má jiné okno / dveře`);
-    }
     return { model: putOpenings(model, [{ ...o, fill: tag ? { ...fill, tag } : fill }]) };
   },
 });
 
+type Tagged = Opening | SlabOpening;
+const inRoof = (o: Tagged): o is SlabOpening => 'roofPlace' in o && !!o.roofPlace;
+
 /** Pořadí pro přečíslování: podle přidání, nebo podle polohy (podlaží, zleva doprava, shora dolů). */
-function ordered(
-  model: Parameters<typeof allTags>[0],
-  ops: Opening[],
-  order: 'added' | 'position',
-): Opening[] {
+function ordered(model: Model, ops: Tagged[], order: 'added' | 'position'): Tagged[] {
   if (order === 'added') return ops;
-  const at = (o: Opening) => {
-    const w = model.elements[o.hostId];
+  const at = (o: Tagged) => {
+    const z = model.storeys[o.storeyId]?.elevation ?? 0;
+    if (inRoof(o)) {
+      const xs = o.outline.map((v) => v.x);
+      const ys = o.outline.map((v) => v.y);
+      return { z, x: Math.min(...xs, Infinity), y: -Math.max(...ys, -Infinity) };
+    }
+    const w = 'hostId' in o ? model.elements[o.hostId] : undefined;
     const a = w?.category === 'wall' ? w.path.start : { x: 0, y: 0 };
-    return { z: model.storeys[o.storeyId]?.elevation ?? 0, x: a.x + o.offset, y: -a.y };
+    return { z, x: a.x + ('offset' in o ? o.offset : 0), y: -a.y };
   };
   return [...ops].sort((a, b) => at(a).z - at(b).z || at(a).y - at(b).y || at(a).x - at(b).x);
 }
@@ -60,7 +83,7 @@ export const openingRenumberTags = defineCommand<{
   description:
     'Hromadně přečísluje označení všech oken (kind = window: O01, O02…) nebo dveří (door: D01…) od čísla ' +
     'start (výchozí 1) v pořadí přidání (order = added, výchozí) nebo podle polohy (position: podlaží, ' +
-    'shora dolů, zleva doprava). Ruční označení se přepíšou.',
+    'shora dolů, zleva doprava). Okna zahrnují i střešní. Ruční označení se přepíšou.',
   group: 'Okno',
   params: S.object(
     {
@@ -71,13 +94,16 @@ export const openingRenumberTags = defineCommand<{
     ['kind'],
   ),
   run(model, p) {
-    const ops = Object.values(model.openings).filter((o) => fillKind(model, o) === p.kind && o.fill);
+    const walls = Object.values(model.openings).filter((o) => fillKind(model, o) === p.kind && o.fill);
+    const roofs = Object.values(model.slabOpenings).filter(
+      (o) => p.kind === 'window' && o.roofPlace && o.fill,
+    );
     let n = p.start ?? 1;
-    const next = ordered(model, ops, p.order ?? 'added').map((o) => ({
-      ...o,
-      fill: { ...(o.fill as NonNullable<Opening['fill']>), tag: formatTag(p.kind, n++) },
-    }));
-    return { model: putOpenings(model, next) };
+    const tags = new Map(
+      ordered(model, [...walls, ...roofs], p.order ?? 'added').map((o) => [o.id, formatTag(p.kind, n++)]),
+    );
+    const tagged = <T extends Tagged>(o: T): T => ({ ...o, fill: { ...o.fill, tag: tags.get(o.id) } });
+    return { model: putSlabOpenings(putOpenings(model, walls.map(tagged)), roofs.map(tagged)) };
   },
 });
 

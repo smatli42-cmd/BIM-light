@@ -127,6 +127,7 @@ const windowOf = (model: Parameters<typeof settleRoofOpening>[0], id: Id): SlabO
 
 interface UpdateParams {
   id: Id;
+  ids?: Id[];
   s?: number;
   t?: number;
   sill?: number;
@@ -134,6 +135,31 @@ interface UpdateParams {
   typeId?: Id;
   template?: string;
   mirror?: boolean;
+  status?: Status;
+}
+
+/** Další střešní okna téže změny (výběr více kusů = jeden krok Zpět). */
+const MORE = { type: 'array', items: S.id, description: 'další střešní okna, která dostanou totéž' } as const;
+const allOf = (p: { id: Id; ids?: Id[] }): Id[] => [...new Set([p.id, ...(p.ids ?? [])])];
+
+/** Okno se změnou poslanou příkazem (jen zadané hodnoty). */
+function updated(o: SlabOpening, p: UpdateParams): SlabOpening {
+  const place = o.roofPlace as NonNullable<SlabOpening['roofPlace']>;
+  const anchor = p.anchor ?? (p.t !== undefined ? 'plan' : p.sill !== undefined ? 'height' : place.anchor);
+  return {
+    ...o,
+    status: p.status ?? o.status,
+    roofPlace: {
+      ...place,
+      s: p.s ?? place.s,
+      t: p.t ?? place.t,
+      sill: p.sill ?? place.sill,
+      anchor,
+    },
+    ...(o.fill && (p.typeId || p.mirror !== undefined)
+      ? { fill: { ...o.fill, typeId: p.typeId ?? o.fill.typeId, mirror: p.mirror ?? o.fill.mirror } }
+      : {}),
+  };
 }
 
 export const roofWindowUpdate = defineCommand<UpdateParams>({
@@ -142,12 +168,13 @@ export const roofWindowUpdate = defineCommand<UpdateParams>({
   description:
     'Změní polohu střešního okna: s = střed po okapu (mm od začátku hrany), t = spodní hrana stavebního ' +
     'otvoru po spádnici od referenční čáry (mm), sill = výška spodní hrany rámu nad podlažím (mm), anchor = ' +
-    'ukotvení, typeId / template = jiný typ střešního okna, mirror. Zadané t přepne ukotvení na polohu, sill ' +
-    'na výšku.',
+    'ukotvení, typeId / template = jiný typ střešního okna, mirror, status = stav. Zadané t přepne ukotvení ' +
+    'na polohu, sill na výšku. ids = další okna, která dostanou totéž.',
   group: 'Střešní okno',
   params: S.object(
     {
       id: S.id,
+      ids: MORE,
       s: S.number('střed po okapu (mm)'),
       t: S.number('spodní hrana stavebního otvoru po spádnici (mm)'),
       sill: S.number('výška spodní hrany rámu nad podlažím (mm)'),
@@ -155,51 +182,39 @@ export const roofWindowUpdate = defineCommand<UpdateParams>({
       typeId: S.id,
       template: ROOF_TEMPLATE_KEY,
       mirror: { type: 'boolean', description: 'zrcadlit (levé ↔ pravé)' },
+      status: S.enumOf(STATUSES, 'stav'),
     },
     ['id'],
   ),
   run(model0, p0, ctx) {
     const r = p0.typeId || p0.template ? resolveType(model0, p0, ctx.newId) : null;
     const model = r?.model ?? model0;
-    const p = { ...p0, typeId: r?.type.id };
-    const o = windowOf(model, p.id);
-    const place = o.roofPlace as NonNullable<SlabOpening['roofPlace']>;
+    const p: UpdateParams = r ? { ...p0, typeId: r.type.id } : p0;
     if (p.typeId && !model.windowTypes[p.typeId]?.roof) fail('invalid-params', 'Typ není střešní okno');
-    const anchor = p.anchor ?? (p.t !== undefined ? 'plan' : p.sill !== undefined ? 'height' : place.anchor);
-    const next: SlabOpening = {
-      ...o,
-      roofPlace: {
-        ...place,
-        s: p.s ?? place.s,
-        t: p.t ?? place.t,
-        sill: p.sill ?? place.sill,
-        anchor,
-      },
-      ...(o.fill && (p.typeId || p.mirror !== undefined)
-        ? { fill: { ...o.fill, typeId: p.typeId ?? o.fill.typeId, mirror: p.mirror ?? o.fill.mirror } }
-        : {}),
-    };
-    return { model: putSlabOpenings(model, [settleRoofOpening(model, next)]), created: r?.created ?? [] };
+    const next = allOf(p).map((id) => settleRoofOpening(model, updated(windowOf(model, id), p)));
+    return { model: putSlabOpenings(model, next), created: r?.created ?? [] };
   },
 });
 
-export const roofWindowFitRafters = defineCommand<{ id: Id }>({
+export const roofWindowFitRafters = defineCommand<{ id: Id; ids?: Id[] }>({
   name: 'roofWindow.fitRafters',
   label: 'Do pole mezi krokve',
   description:
     'Posune střešní okno po okapu doprostřed pole mezi krokvemi, ve kterém leží jeho střed (krov střechy). ' +
-    'Když se okno do pole nevejde nebo střecha krov nemá, odmítne – krov pak udělá výměnu sám.',
+    'Když se okno do pole nevejde nebo střecha krov nemá, odmítne – krov pak udělá výměnu sám. ids = další okna.',
   group: 'Střešní okno',
-  params: S.object({ id: S.id }, ['id']),
+  params: S.object({ id: S.id, ids: MORE }, ['id']),
   run(model, p) {
-    const o = windowOf(model, p.id);
-    const place = o.roofPlace as NonNullable<SlabOpening['roofPlace']>;
-    const f = roofFrameAt(model, o.hostIds[0] ?? '', place.edge);
-    const s = f ? rafterBayCenter(model, f, place.s, place.width) : null;
-    if (s === null) return fail('invalid-params', 'Okno se do pole mezi krokvemi nevejde (nebo krov chybí)');
-    return {
-      model: putSlabOpenings(model, [settleRoofOpening(model, { ...o, roofPlace: { ...place, s } })]),
-    };
+    const next = allOf(p).map((id) => {
+      const o = windowOf(model, id);
+      const place = o.roofPlace as NonNullable<SlabOpening['roofPlace']>;
+      const f = roofFrameAt(model, o.hostIds[0] ?? '', place.edge);
+      const s = f ? rafterBayCenter(model, f, place.s, place.width) : null;
+      if (s === null)
+        return fail('invalid-params', 'Okno se do pole mezi krokvemi nevejde (nebo krov chybí)');
+      return settleRoofOpening(model, { ...o, roofPlace: { ...place, s } });
+    });
+    return { model: putSlabOpenings(model, next) };
   },
 });
 
