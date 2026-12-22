@@ -1,4 +1,4 @@
-// Dočasné kóty nábytku (?flags=docasne-koty; STAV-interier, Dočasné kóty nábytku; standard-rucni-kresleni 2.6).
+// Dočasné kóty nábytku (STAV-interier, Dočasné kóty nábytku; standard-rucni-kresleni 2.6).
 import { expect, test, type Page } from './base.ts';
 import { clickAt, moveTo, px, temps } from './helpers.ts';
 import { openFlag } from './nabytek-helpers.ts';
@@ -11,7 +11,7 @@ const items = (page: Page) =>
 const side = async (page: Page, name: string) => (await temps(page)).find((t) => t.key.endsWith(`-${name}`));
 
 test.beforeEach(async ({ page }) => {
-  await openFlag(page, '&ukazka=docasne-koty&flags=docasne-koty');
+  await openFlag(page, '&ukazka=docasne-koty');
   await page.evaluate(() => window.__bim!.setView(0.1, 250, 780));
 });
 

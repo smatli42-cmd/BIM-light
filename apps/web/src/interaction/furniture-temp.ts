@@ -1,4 +1,4 @@
-// Dočasné kóty nábytku na obrazovce (přepínač docasne-koty; standard ručního kreslení 2.6): stejné pro každý
+// Dočasné kóty nábytku na obrazovce (standard ručního kreslení 2.6): stejné pro každý
 // kus, sestavu i náhled vkládaného kusu. Odstupy počítá jádro (furniture-dims), tady se jen kreslí a číslo
 // uhýbá popisce kusu a úchopům.
 import {
@@ -21,7 +21,6 @@ import {
   type PieceGap,
   type Vec2,
 } from '@bim-light/core';
-import { flag } from '../flags.ts';
 import type { Session } from '../session/session.ts';
 import type { ScreenRect } from './screen.ts';
 import { crossView, type TempDimView } from './temp-view.ts';
@@ -110,9 +109,8 @@ function pieceViews(s: Session, model: Model, key: string, p: DimPiece): TempDim
   });
 }
 
-/** Dočasné kóty vybraného kusu nebo celé sestavy; null = výběr není jeden kus nábytku (nebo vypnutý přepínač). */
+/** Dočasné kóty vybraného kusu nebo celé sestavy; null = výběr není jeden kus nábytku. */
 export function furnitureTempViews(s: Session, model: Model): TempDimView[] | null {
-  if (!flag('docasne-koty')) return null;
   const elementId = pieceOfSelection(model, s.selection.ids());
   const piece = elementId && dimPiece(model, elementId);
   if (!elementId || !piece) return null;
@@ -140,7 +138,6 @@ export interface GhostPiece {
 
 /** Dočasné kóty náhledu při vkládání skříně a předmětu. */
 export function ghostTempViews(s: Session, g: GhostPiece): TempDimView[] {
-  if (!flag('docasne-koty')) return [];
   const z0 = (s.model.storeys[s.storeyId]?.elevation ?? 0) + (g.elevation ?? 0);
   const own: ReadonlySet<Id> = new Set();
   const part = { outline: g.outline, z0, z1: z0 + g.height };

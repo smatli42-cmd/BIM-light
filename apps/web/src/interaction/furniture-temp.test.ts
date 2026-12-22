@@ -1,18 +1,12 @@
-// Dočasné kóty nábytku na obrazovce (přepínač docasne-koty; pokyn uživatele 2026-12-22 „chci je všude“,
+// Dočasné kóty nábytku na obrazovce (pokyn uživatele 2026-12-22 „chci je všude“,
 // standard-rucni-kresleni 2.6, základy 20 a 25).
 import { vec, type Id } from '@bim-light/core';
-import { describe, expect, it, vi } from 'vitest';
-
-vi.mock('../flags.ts', async (load) => ({
-  ...(await load<typeof import('../flags.ts')>()),
-  flag: () => true,
-}));
-
-const { houseSession } = await import('../testing/house-session.ts');
-const { hitAt } = await import('./hits.ts');
-const { tempDimViews } = await import('./temp-layout.ts');
-const { ghostTempViews } = await import('./furniture-temp.ts');
-const { editTemp } = await import('./value-edit.ts');
+import { describe, expect, it } from 'vitest';
+import { houseSession } from '../testing/house-session.ts';
+import { ghostTempViews } from './furniture-temp.ts';
+import { hitAt } from './hits.ts';
+import { tempDimViews } from './temp-layout.ts';
+import { editTemp } from './value-edit.ts';
 
 const T = 'standard-rucni-kresleni 2.6 / dočasné kóty nábytku na obrazovce';
 const SLOW = { timeout: 60_000 };

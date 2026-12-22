@@ -1,7 +1,6 @@
 // Rozložení dočasných kót vybrané stěny na obrazovce (katalog kreslení, část 3).
 // Světle modré, číslo nad čarou podle ČSN; kolečko udělá trvalou kótu, trojúhelník volí konec.
 import {
-  cabinetFootprint,
   cutoutGaps,
   edgePath,
   add,
@@ -76,9 +75,6 @@ export function tempDimViews(s: Session, model: Model = s.model): TempDimView[] 
   if (ol) return outlineViews(s, elementOutlineTempDimensions(model, ol));
   const furniture = furnitureTempViews(s, model);
   if (furniture) return furniture;
-  // Skříň (N1b): odstupy obrysu od nejbližších stěn – jen ke čtení (bez vlastníka nejde kótu připnout).
-  const cab = model.cabinets[s.selection.sole('cabinetIds') ?? ''];
-  if (cab) return outlineViews(s, outlineTempDimensions(model, cab.storeyId, cabinetFootprint(model, cab)));
   const id = s.selection.single;
   if (!id) return [];
   const geoms = allWallGeometry(model, s.storeyId);

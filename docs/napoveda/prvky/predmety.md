@@ -39,7 +39,7 @@ Vyzkoušej ve scéně [Volný nábytek](ukazka:predmety): obývák s pohovkou, k
 
 **Dočasná kóta** je světle modrý odstup, který se ukáže jen u vybraného kusu. Má ji každý nábytek – skříň,
 stůl, židle, postel, umyvadlo, spotřebič, vlastní šablona i celá nábytková sestava – na čtyři strany k nejbližšímu
-líci stěny nebo k sousednímu nábytku. Zapíná se zatím adresou `?flags=docasne-koty`.
+líci stěny nebo k sousednímu nábytku.
 
 - **Klik na číslo**, nová hodnota a **Enter** posune vybraný kus, soused stojí. **0** ho přirazí ke stěně nebo
   k sousedovi, **Esc** nic nezmění, Ctrl+Z vrátí.

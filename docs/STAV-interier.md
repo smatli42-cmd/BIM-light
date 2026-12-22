@@ -274,10 +274,11 @@ velikost má typ.
 11. **Zrušená vazba** nechá text, který byl vidět, na jednom řádku („A01 – 600 × 560“).
 12. **Seznam typů:** výchozí první, ostatní podle abecedy.
 
-## Dočasné kóty nábytku (2026-12-22, čeká na schválení)
+## Dočasné kóty nábytku (2026-12-22, schváleno a zapnuto natrvalo 2026-12-22)
 
 Zadání uživatele 2026-12-22: „vsiml jsem si jedne veci u skrini jsou docasne koty a u ostatniho nabytku nejsou, chci
-je vsude“. Přepínač `?flags=docasne-koty`, scéna `?ukazka=docasne-koty`, formát dat beze změny. Základy 20 a 25,
+je vsude“. Uživatel po náhledu 2026-12-22: „schvaluji docasne koty plus jejich pridani i k ostatnim prvkum“.
+Scéna `?ukazka=docasne-koty`, formát dat beze změny. Základy 20 a 25,
 `standard-rucni-kresleni.md` 2.6. Jádro `packages/core/src/furniture-dims/`, web `interaction/furniture-temp.ts`.
 
 Akceptační list:
@@ -293,7 +294,7 @@ Akceptační list:
 6. Víc kusů = žádná kóta; kus u stěny nemá kótu 0 ani kótu skrz stěnu; číslo uhne popisce a úchopům.
 7. AI: `furniture.tempDimensions` a `furniture.setDistance`, stejný výsledek jako klik na číslo.
 
-### Rozhodl Code (Dočasné kóty nábytku)
+### Rozhodl Code (Dočasné kóty nábytku) – schváleno uživatelem 2026-12-22
 
 1. **Odstup = o kolik jde kus posunout, než narazí** (po celé šířce strany, ne jen ze středu). Čára leží ve
    společné šířce kusu a souseda.

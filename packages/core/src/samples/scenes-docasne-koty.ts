@@ -52,7 +52,7 @@ export const TEMP_DIMS_SCENE: Sample = {
     'k nejbližší stěně nebo sousednímu nábytku; klikni na číslo, napiš nové a Enter – kus se posune, soused ' +
     'stojí (0 = přirazit). Natočená skříň a křeslo měří kolmo na své strany. Klik na linku měří celou sestavu, ' +
     'Tab a klik jen jednu skříňku. Tiskárna na stole a dřez měří k hranám desky. Kóty jsou vidět i při tažení ' +
-    'a při vkládání nástrojem Předmět a Skříň. Vypínač: ?flags=docasne-koty.',
+    'a při vkládání nástrojem Předmět a Skříň.',
   build(c) {
     c.run('wall.chain', {
       storeyId: c.storeyId,
