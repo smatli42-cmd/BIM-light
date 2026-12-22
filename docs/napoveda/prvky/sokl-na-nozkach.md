@@ -1,0 +1,39 @@
+---
+id: sokl-na-nozkach
+nazev: Sokl na nožkách – kuchyňská linka
+oddil: Prvky stavby
+poradi: 44
+---
+Kuchyňská skříňka nestojí boky na podlaze, ale na **rektifikačních nožkách** (výškově stavitelné nohy). Sokl
+je jen **lišta na klipech**, zapuštěná 50 mm za líc dvířek. Vyzkoušej ve scéně
+[Sokl na nožkách](ukazka:nozky).
+
+## Jak na to
+
+Dvojklik na skříň otevře editor; ve skupině **Sokl** zvol *Na nožkách*. Skříň má zadanou celkovou výšku,
+boky a dno začínají nad soklem. Nožky se vytvoří samy:
+
+- **Počet** podle šířky – do 600 mm 4, do 1000 mm 5 (pátá vpředu uprostřed), nad 1000 mm 6; vysoká skříň 4, nad
+  600 mm šířky 6. Krokovač nastaví vlastní počet, *Počet podle šířky* vrátí pravidlo.
+- **Upřesnit nožky** – osa od líce korpusu, od zad a od boku, zadní nožky (bez nich skříň visí na stěně), řada
+  nožek (rozsah nastavení, například 90–120), průměr a tloušťka lišty.
+- **Myší** – klikni v pohledu na nožku nebo lištu (za lištou druhým klikem) a táhni: nožky se posunou souměrně
+  všechny, lišta změní zapuštění. Přichytí se k pravidlu, Alt přichycení vypne, číslo + Enter zadá posun, Esc
+  zruší. Vybraná nožka ukáže dočasné kóty; klik na číslo ho přepíše.
+
+Upozornění **Nožka před soklem** (nožka by vyčnívala před lištu) a **výška mimo řadu nožek** mají tlačítko
+*Opravit*.
+
+## Celá linka
+
+V editoru sestavy (skupina *Společné díly*) nastaví **Sokl všech kusů** druh a výšku soklu celé lince jedním
+krokem. **+ Společný díl › Sokl** nahradí lišty skříněk jednou lištou přes celou řadu:
+
+- u myčky (skříňka bez soklu s vestavným spotřebičem) se lišta přeruší,
+- v rohu s kolmou linkou jiné sestavy se obě lišty sejdou **na pokos**,
+- různé výšky soklu v řadě hlásí panel a *Opravit* je sjednotí.
+
+## Kresba a výkaz
+
+Půdorys ukáže lištu čárkovaně (střední podrobnost) a nožky kroužkem (jemná). Řez má nožku, klip a kótu rozsahu
+nastavení. Výkaz *Dílce nábytku* vypíše lištu, nožky a klipy, souhrn sestavy délku lišty v běžných metrech.

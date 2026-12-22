@@ -25,7 +25,8 @@ nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
   výpis pro čalouníka) nebo vlastní dílec. Info box sestavy › **+ Společný díl ▾**. Délka a poloha se
   počítají z kusů: rozšíříš skříňku a deska se prodlouží. Vybraný díl (Tab) má řadu, **Od kusu / Do kusu**,
   odsazení začátku a konce a rozměry (tloušťka, přesah, výška, pěna, zaoblení); díl delší než 2800 mm
-  dostane varování. Označení dílu je **A05.S1**.
+  dostane varování. Označení dílu je **A05.S1**. Druh soklu všech kusů najednou, roh dvou linek na pokos
+  a přerušení u myčky: [Sokl na nožkách](napoveda:sokl-na-nozkach).
 - **Přidat a odebrat kus** – v seznamu kusů info boxu **×** vyjme kus ze sestavy, u
   společného dílu ho smaže. **+ Přidat kus** a klik na volné atypy je přidá (Esc ukončí). Vybraný atyp mimo
   sestavu má **Přidat do sestavy ▾** (nejbližší sestava první). Dvojklik na kus sestavy otevře jeho editor.

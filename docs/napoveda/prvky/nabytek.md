@@ -188,8 +188,8 @@ a nové číslo změní rozměr skříně. Ikona *Obnovit automatické kóty* vr
 rozdělení, sloučení, přidání polic i změně rozměrů. Vrátí je ikona **Obnovit smazané dílce**, nebo nový
 obsah přihrádky téhož druhu (třeba nová dvířka v přihrádce).
 
-**Sokl** má dvě verze; přepneš je ve vlastnostech korpusu (Rozměry), po kliknutí na sokl v editoru nebo
-už v úvodním formuláři nové skříně. *Zapuštěný* (výchozí) stojí mezi boky v rovině za čely. *Předsazený*
+**Sokl** má tři druhy (skupina *Sokl* panelu nebo klik na sokl v editoru); kuchyňský sokl s lištou je
+[Sokl na nožkách](napoveda:sokl-na-nozkach). *Zapuštěný* (výchozí) stojí mezi boky v rovině za čely. *Předsazený*
 vede přes celou šířku skříně: u naložených a polonaložených dvířek má líc v líci dvířek (zakryje spodek
 boků), u vložených dvířek nebo bez dvířek v líci korpusu – boky pak stojí na soklu. Při různých čelech
 nad soklem rozhoduje to nejvíc předsazené.

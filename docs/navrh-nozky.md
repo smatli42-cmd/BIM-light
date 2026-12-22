@@ -1,6 +1,7 @@
-# Návrh: kuchyňské skříňky na nožkách a pravidla soklu (k odsouhlasení)
+# Návrh: kuchyňské skříňky na nožkách a pravidla soklu
 
-Stav: **návrh, čeká na uživatele** (2026-12-21). Kód zatím žádný. Podnět: dotaz uživatele 21. 12., zda jdou
+Stav: návrh schválen 2026-12-21; **etapa 1 hotová na náhledu** `nahledy/nozky` (2026-12-22, ukázka
+`?ukazka=nozky`), etapa 2 (volný konec, ostrůvek, řady do L) čeká. Podnět: dotaz uživatele 21. 12., zda jdou
 kuchyňské skříňky dělat na nožkách. Souvisí: oprava výchozího odsazení společného soklu (běží souběžně
 v jiné session – sokl přes celou délku byl posunutý dozadu); tento návrh na ni jen odkazuje.
 
@@ -180,6 +181,27 @@ pevné čáry v generátoru.
 4. Zapuštění lišty 50 mm za lícem čel jen u soklu na nožkách (kuchyňský); zapuštěný a předsazený beze změny (rozhodl uživatel).
 5. Klipy se jen počítají do výpisu, kreslí se až v podrobné kresbě.
 6. Zalomení soklu a ostrůvek až s řadami sestavy do L (etapa 2).
+
+Při stavbě etapy 1 (2026-12-22):
+
+7. „Od čela 60“ se měří od **líce korpusu** (osa je 78 mm od líce 18mm dvířek). Schválená čísla se o 8 mm
+   kříží: lišta končí 50 + 16 = 66 mm za čely, líc nožky Ø 40 začíná 58 mm – nožka zepředu o 8 mm zasahuje do
+   lišty. Čísla zůstala podle schválení; odsazení 70 by to vyřešilo (k rozhodnutí uživatele).
+8. Vysoká skříň = od výšky 1400 mm. Ruční počet je počet všech nožek; bez zadní řady zbude jen přední.
+   Řada nožek se volí podle výšky, dokud ji uživatel nezadá.
+9. Spotřebič bez soklu = skříňka se soklem 0, ve které je vestavný spotřebič; u něj lišta nemá vratku.
+   Dosavadní vratka společného soklu na volném konci zůstala beze změny (zalomení je etapa 2).
+10. Klipy společné lišty se jen počítají do výpisu; klipy vlastní lišty jsou i v podrobném řezu a ve 3D.
+11. Zapuštění společného soklu se dál zadává od líce korpusu (32 = 50 za čely 18 mm); tah se přichytí k 50 za čely.
+12. `assembly.setPlinthStyle` zruší ruční zapuštění a výšku společného soklu. Oprava „různé výšky soklu
+    v řadě“ sjednotí na výšku prvního kusu.
+13. Kóta rozsahu „90–120“ je jen u skříně, kterou rovina řezu řeže. Hrubý půdorys (Studie) kreslí lištu jako
+    ostatní zakryté dílce.
+14. Pokos v rohu dvou sestav (S7) platí pro všechny druhy soklu: kolmé linky téhož podlaží, jejichž konec je od
+    rohu líců nejvýš 200 mm (přesah do 1000 mm se zkrátí). Ručně odsazený konec se do rohu netáhne. Délka
+    dílce je na dlouhé straně pokosu, výpis má poznámku „pokos 45°“.
+15. Editor: tah nožky v čele mění odsazení od boku, v řezu od čela / zad, v půdorysu obojí; krok 5 mm,
+    přichycení k výchozí hodnotě. Delete nožku nesmaže (dává ji pravidlo).
 
 ## Odpověď uživatele (2026-12-21)
 
