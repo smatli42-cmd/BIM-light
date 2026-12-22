@@ -7,7 +7,7 @@ skupiny: []
 ---
 **Nastavení zobrazení** je jedno okno, kde se určuje, **co se z prvku kreslí a jakou čarou**. Obdoba v Revitu
 je *Visibility / Graphics* a *Object Styles*, v Archicadu *Model View Options* a *Graphic Overrides*.
-Postupně do něj přibudou další prvky (dveře, okna, schodiště, kóty).
+Postupně do něj přibudou další prvky (schodiště, kóty).
 
 ## Tři pojmy
 
@@ -55,6 +55,23 @@ Přepínač **Sloupce** nahoře určuje, kam se zapisuje:
 
 Zaškrtávátka v panelu **Vrstvy** (kování, parapety, popisky oken…) jsou rychlá volba pro tento pohled. Zapisují
 do stejného místa jako sloupec *Tento pohled*.
+
+## Vrstvy, šrafy a jen jádro (stěny, desky, střechy)
+
+Stěna, deska a střecha mají stejné položky: *Obrys řezu*, *Hranice vrstev*, *Hranice nosného jádra*, *Výplň
+a šrafa materiálu*, *Skladba v řezu* a *Hrany v pohledu*. Trám má jeden materiál, takže místo vrstev má šrafu
+podélného a příčného řezu, *Kříž průřezu* a *Vyčernění ocelového profilu*. Stejná položka platí v půdorysu
+i v řezu; chceš-li mít řez jiný, dej mu jiný styl nebo ho uprav ve sloupci *Tento pohled*.
+
+- **Vrstvy a šrafa ve Studii** – skupina *Stěny*, sloupec *Studie*, zapni *Hranice vrstev* a *Výplň a šrafa*.
+- **Jen jádro v řezu** – klikni do okna řezu a zvol **Zobrazení ⋯ ▸ Konstrukční zobrazení ▸ Jen jádro**.
+  Volba platí jen pro tento řez nebo pohled, uloží se s projektem a Ctrl+Z ji vrátí. *Jen jádro nosných* navíc
+  vynechá nenosné stěny a v řezu i nenosné desky. Pro celý styl je to volba *Rozsah skladby* u položky
+  *Skladba v řezu*. Model, 3D a výkazy se nemění.
+- **Průchozí materiál** (Zobrazení ⋯) – stejný materiál sousedních prvků bez dělicí čáry; vypnutý ukáže
+  položku *Dělicí čára stejného materiálu*.
+
+Vyzkoušej na [ukázce vrstvených konstrukcí](ukazka:nz4-konstrukce).
 
 ## Proč má buňka takovou hodnotu
 

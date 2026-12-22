@@ -34,7 +34,7 @@ v nabídce ▾ u F3. Karta prvku po najetí myší se odsune, aby nezakryla vybr
 Spodní lišta má jen jeden řádek. Méně používané volby zobrazení okna jsou v nabídce **Zobrazení ⋯**
 s popisky: tloušťka čar, průchozí materiál, izolovat popisy, karty prvků, odhalit skryté prvky, pozastavit
 skupiny, pera a barvy, zobrazit ve 3D, grafické přepisy, konstrukční zobrazení, fáze, měřítko šraf a rovina
-řezu. Když je okno úzké, položky lišty, které se nevejdou, se přesunou do téže nabídky (u tlačítka je
+řezu. Průchozí materiál a konstrukční zobrazení se ukládají do pohledu nebo řezu v aktivním okně. Když je okno úzké, položky lišty, které se nevejdou, se přesunou do téže nabídky (u tlačítka je
 „+počet“). Nápověda k nástroji je v liště zkrácená; celou ukáže bublina po najetí myší.
 
 ## Tlačítka, nabídky a okna

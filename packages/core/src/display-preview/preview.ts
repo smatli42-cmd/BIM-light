@@ -21,7 +21,7 @@ export type PreviewKind = 'plan' | 'section';
 const PREVIEW_SAMPLES: Readonly<Record<string, Partial<Record<PreviewKind, string>>>> = {
   'Významy čar': { plan: 'cara-nad-rezem', section: 'rez-okno-dvere' },
   Stěny: { plan: 'cara-nad-rezem', section: 'povrchove-srafy' },
-  Desky: { plan: 'cara-nad-rezem' },
+  Desky: { plan: 'cara-nad-rezem', section: 'nz4-konstrukce' },
   Střechy: { plan: 'strechy', section: 'povrchove-srafy' },
   Šrafy: { plan: 'povrchove-srafy', section: 'povrchove-srafy' },
   'Úpravy povrchů': { plan: 'srafy', section: 'srafy' },

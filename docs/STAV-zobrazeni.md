@@ -7,6 +7,20 @@ Scény `?ukazka=nastaveni-zobrazeni` a `?ukazka=nastaveni-zobrazeni-okno`, nápo
 
 ## Hotovo
 
+### NZ4 – stěny, desky, střechy a trámy (2026-12-22, náhled `nahledy/nz4`) – scéna `?ukazka=nz4-konstrukce`
+
+Šablona vrstvených konstrukcí (`layered/`): stěna, deska a střecha mají stejných 7 položek, trám 8 vlastních;
+platí v půdorysu i řezu. Konstrukční zobrazení a průchozí materiál jsou místní úprava pohledu nebo řezu (dřív
+volba obrazovky). Akceptační list:
+
+1. Bez úprav se nezmění žádný výkres (zlaté snímky beze změny, přibyl jen snímek scény).
+2. Styl odvozený ze Studie: zapnu Hranice vrstev a Výplň a šrafa stěn → půdorys je má; vypnu → zmizí.
+3. Řez › Konstrukční zobrazení › Jen jádro: jen nosné vrstvy stěn, desek a střechy; druhý řez a půdorys celé.
+4. Jen jádro nosných: nenosná příčka s otvory zmizí v půdorysu i v řezu.
+5. Průchozí materiál vypnutý: dělicí čára mezi stěnami ze stejného zdiva, jen v tomto pohledu; Zpět ji vrátí.
+6. Každá položka jde v pohledu zapnout i vypnout a „proč“ řekne patro.
+7. Totéž příkazem `display.setItems` (scénář `ai/scenario-display-structure.test.ts`).
+
 ### Panel Vrstvy – Sloupce (2026-12-22, schváleno uživatelem 2026-12-22) – scéna `?ukazka=panel-hladin`
 
 Maketa A z `docs/maketa-panel-hladin.md`; nahradil dřívější strom s okem a nabídkou. Web `apps/web/src/ui/layers/`, vzhled
@@ -379,7 +393,23 @@ Etapa SP3 (šablony; body 9–12, 17 návrhu platí):
 72. **Okno / dveře v řezu skryté** = výplň se v řezu nekreslí vůbec (otvor zůstane).
 73. **Rozeta a zámek** v pohledu jsou dvě položky: rozeta od střední, zámek od jemné podrobnosti (dřív pevně).
 
+74. **NZ4: položky zvlášť pro stěny, desky a střechy**; rychlé přepínače v Zobrazení ⋯ nastaví všechny tři
+    najednou. Hodnota shodná se stylem se neukládá – pohled dál sleduje styl. Různé hodnoty = „Různé“.
+75. **Konstrukční zobrazení a průchozí materiál patří pohledu** (Archicad Model View Options), ne obrazovce: uloží
+    se s projektem, jdou do Zpět, platí pro aktivní okno a u pohledu „přesně podle stylu“ jsou zamčené.
+76. **Rozsah skladby platí pro řezané plochy**, hrany za rovinou řezu zůstanou celé (vypíná je *Hrany v pohledu*).
+    Skladba bez jádra se kreslí celá; oplechování, podbití a žlab se berou jako povrch; trámy zůstávají.
+77. **Jen jádro nosných** vynechá nenosné stěny s otvory a v řezu nenosné desky; půdorys desek beze změny.
+78. **Skrytá „Skladba v řezu“** = řezaná plocha se nekreslí (jako bod 72); skrytá šrafa nechá výplň stylu.
+79. **Zapnutá šrafa přebije „bez šrafy“** stejného nebo nižšího patra (Studie ji má v grafice stěn); pravidlo
+    grafiky a přepis prvku z vyššího patra platí dál.
+80. **Podrobnost kategorie** (stěny hrubě v sadách Nábytek a Elektro) = předloha položek té kategorie.
+81. **Hranici mezi dvěma prvky** kreslí ten, který ji má zapnutou (stačí jeden).
+
 ## Otevřené
+
+- NZ4: čelní čára konce stěny a referenční čára zůstávají v grafice prvku (`endLines`, `refLine`, příkaz
+  `style.setWallDrawing`) – sjednotit v NZ7; spáry obkladu (`covering/draw-joints.ts`) zatím podle podrobnosti.
 
 - NZ3: plochy rámu a skla v pohledu / fasádě (výplně) a nadpraží / ostění zatím nejsou položky; šrafy
   rámu v řezu jdou přes šrafy materiálu (skupina Šrafy). Ukázkový dům styl s volbami dveří nemá (zlaté snímky).
@@ -403,7 +433,7 @@ Etapa SP3 (šablony; body 9–12, 17 návrhu platí):
   vynutil `editableViewOf`, zatím není (fronta SP2-1).
 - Sloupec „Tento pohled“ = půdorys nebo řez v aktivním okně; ve 3D okně je to podkladový půdorys (3D pohled
   položky kresby nemá). Pohled z listu výkresu zatím vybrat nejde (seznam pohledů je hotový, listy až s výkresy).
-- Ráčna: 30 míst čeká na NZ4–NZ6 (`tools/display-ratchet.json` je seznam práce).
+- Ráčna: 24 míst čeká na NZ5–NZ6 (`tools/display-ratchet.json` je seznam práce).
 - Podmínku „zakryté stupně jen když je schodiště pod deskou“ nechává `stair.hidden` v generátoru (NZ5).
 
 ## Návod pro NZ2–NZ8
