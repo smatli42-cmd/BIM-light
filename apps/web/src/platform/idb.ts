@@ -42,6 +42,8 @@ export function openDb(): Promise<IDBDatabase> {
         req.result.close();
         opening = null;
       };
+      // Spojení zavřel prohlížeč (smazaná data, chyba disku): další zápis otevře nové (fronta 02-8).
+      req.result.onclose = () => (opening = null);
       resolve(req.result);
     };
     req.onerror = () => reject(req.error ?? new Error('IndexedDB se nepodařilo otevřít'));
@@ -53,15 +55,26 @@ export function openDb(): Promise<IDBDatabase> {
   return opening;
 }
 
+/** Transakce; na spojení, které prohlížeč mezitím zavřel, ho jednou otevře znovu (fronta 02-8). */
+async function transaction(stores: StoreName | StoreName[], mode: IDBTransactionMode) {
+  const db = await openDb();
+  try {
+    return db.transaction(stores, mode);
+  } catch (e) {
+    if (!(e instanceof DOMException) || e.name !== 'InvalidStateError') throw e;
+    opening = null;
+    return (await openDb()).transaction(stores, mode);
+  }
+}
+
 /** Jedna transakce nad jedním úložištěm; zápis je hotový až po `complete` transakce. */
 export async function tx<T>(
   store: StoreName,
   mode: IDBTransactionMode,
   run: (s: IDBObjectStore) => IDBRequest<T> | undefined,
 ): Promise<T | undefined> {
-  const db = await openDb();
+  const t = await transaction(store, mode);
   return new Promise<T | undefined>((resolve, reject) => {
-    const t = db.transaction(store, mode);
     const req = run(t.objectStore(store));
     let result: T | undefined;
     if (req) void done(req).then((r) => (result = r), reject);

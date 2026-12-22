@@ -51,7 +51,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 03-1 (zbytek) | nízký | D | Vzory starých verzí (`persistence/vzory/`, kolo 9) jsou jen místnost ze 4 stěn ve verzích 1, 13, 16, 34, 37, 62; chybí bohatá ukázka (`dum`, desky, střechy, elektro) a vzor při každé změně schématu (`tools/vzory/make-sample.mjs`). |
 | 03-2 | střední | B | Migrace projektu 30 → 35 mění nastavení zobrazení, ale číslo verze balíčku zobrazení nezvedají (`persistence/migrations.ts`, `style/package.ts`). Ztrátu dat při „nahradit“ opravilo kolo 9 (35-1); zbývá: kombinace vrstev ze starého balíčku nemají stavy vrstev Elektro – po importu jsou elektro vrstvy ve Studii vidět. |
 | 02-7 | nízký | B | Záznamy projektů a odkazy na soubory z IndexedDB se čtou přetypováním bez kontroly tvaru (základ 35a) (`platform/archive-idb.ts`). |
-| 02-8 | nízký | A | Spojení s IndexedDB se drží napořád; když ho prohlížeč zavře, další zápisy selžou (`platform/idb.ts`). *(podezření)* |
 | 02-9 | nízký | A | `deleteByIndex` nemá `onabort` a `removeProject` jsou tři transakce – při chybě zůstane půl smazaný projekt (`platform/idb.ts`). |
 | 02-10 | nízký | A | Počítadlo nedokončených startů je společné pro všechny záložky – obnova tří záložek spustí bezpečný režim (`platform/safe-start.ts`). *(podezření)* |
 | 02-11 | nízký | A | Původní text souboru před migrací se uklízí jako průběžné verze a po 19 změnách zmizí, sekce 17a chce ponechat (`project-archive.ts`). |
