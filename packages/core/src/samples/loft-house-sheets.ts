@@ -102,6 +102,7 @@ export function loft3d(c: SampleContext) {
       sectionBox: { min: { x: -1200, y: south, z: -700 }, max: { x: W + 1200, y: H + 1400, z: top } },
     });
   slice('Podkroví bez střechy', -3700, 3000 + 1400);
-  c.run('view3d.create', { ...style, name: 'Zařízené 1.NP', storeyIds: [c.storeyId] });
+  // Pod stropem: bez desky by nad zdmi zůstalo vidět její uložení a zdivo ve skladbě podlahy podkroví.
+  slice('Zařízené 1.NP', -3700, 2550);
   slice('Řez domem s krovem', 5500, 9000);
 }
