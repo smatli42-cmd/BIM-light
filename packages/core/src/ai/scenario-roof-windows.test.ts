@@ -12,6 +12,7 @@ interface RoofWindowRow {
   id: string;
   edge: number;
   sill: number;
+  status: string;
   head: number;
   code: string;
   tag: string;
@@ -89,6 +90,21 @@ describe(`AI scénář: ${P}`, () => {
     c.ai.call('project.setRoofWindowRules', { headMin: 1700 });
     rows = c.ai.call<RoofWindowRow[]>('roofWindow.list');
     expect(rows.every((r) => r.warnings.length === 0)).toBe(true);
+
+    // maketa-editor-typu / 7: výběr více střešních oken = jeden příkaz (ids); stav a označení jako u oken ve stěně.
+    const [a, b] = ids as [string, string];
+    c.ai.call('roofWindow.update', { id: a, ids: [b], sill: 1200, status: 'existing' });
+    rows = c.ai.call<RoofWindowRow[]>('roofWindow.list');
+    expect(rows.map((r) => [r.sill, r.status])).toEqual([
+      [1200, 'existing'],
+      [1200, 'existing'],
+    ]);
+    c.ai.call('opening.setTag', { openingId: a, tag: 'O15' });
+    expect(c.ai.raw('opening.setTag', { openingId: b, tag: 'o15' }).error?.message).toMatch(/už má/);
+    c.ai.call('opening.renumberTags', { kind: 'window', order: 'position' });
+    rows = c.ai.call<RoofWindowRow[]>('roofWindow.list');
+    expect([a, b].map((id) => rows.find((r) => r.id === id)?.tag)).toEqual(['O01', 'O02']);
+
     // Kontrola modelu: třetí okno těsně vedle druhého – mezera menší než krokev (fronta-nalezu-2 DP-19).
     const gaps = () =>
       c.ai

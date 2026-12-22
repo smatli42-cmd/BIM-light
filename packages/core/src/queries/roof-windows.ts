@@ -36,6 +36,7 @@ function row(model: Model, o: SlabOpening) {
       opening: { width: p.width, height: p.height },
       frame: { width: p.width - 2 * f.joint, height: p.height - 2 * f.joint },
       inRafterBay: rafterBayCenter(model, f, p.s, p.width) !== null,
+      status: o.status,
       warnings,
     },
   ];
@@ -46,7 +47,7 @@ export const roofWindowList = defineQuery<Record<string, never>, unknown>({
   label: 'Střešní okna',
   description:
     'Střešní okna projektu: rovina (roofId, edge), sklon (°), typ a označení, s / t (mm, poloha v rovině), ' +
-    'ukotvení, sill / head = výška spodní / horní hrany rámu nad podlažím (mm), stavební otvor a rám, ' +
+    'ukotvení, stav (status), sill / head = výška spodní / horní hrany rámu nad podlažím (mm), stavební otvor a rám, ' +
     'inRafterBay = vejde se do pole mezi krokvemi, warnings (spodní hrana pod 850, horní pod 1850 mm, sklon ' +
     'mimo typ, přes hranu roviny, okna blíž než 100 mm; hranice project.setRoofWindowRules).',
   group: 'Střešní okno',
