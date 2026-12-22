@@ -62,8 +62,10 @@ export function slabAroundWall(
   line: EdgeLine,
 ): Slab {
   const wall = wallOf(model, wallId);
+  // Výběžek příčky do prostoru drží jen líc u desky; po ose nebo vnějším líci z něj obrys nesestavíš.
+  const spurs = line.reference === undefined || line.reference === 'face' || line.reference === 'core';
   const loop =
-    wallLoop(model, s.storeyId, s.status, s.variant, wall.id, point) ??
+    wallLoop(model, s.storeyId, s.status, s.variant, wall.id, point, spurs) ??
     fail('invalid', 'Stěny kolem neuzavírají prostor (obvod desky nejde najít)');
   const outline = normalizeOutline([...loop.outline]);
   const ids = new Set(loop.wallIds);

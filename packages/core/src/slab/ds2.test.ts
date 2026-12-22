@@ -178,3 +178,18 @@ describe('navrh-deska-sleduje-steny / 3.2 bod 4 a 8: nálezy DS1b', () => {
     expect(m2(f, id)).not.toBe(before);
   });
 });
+
+describe('navrh-deska-sleduje-steny / 3.3 bod 2: výběžek do prostoru (kontrola DS2-1)', () => {
+  it('navrh-deska-sleduje-steny / 3.3 bod 2: s výběžkem příčky jde Shift+klik po ose i vnějším líci', () => {
+    const f = fixture();
+    const [bottom] = room(f);
+    f.line(vec(2000, 0), vec(2000, 1000), { referenceLine: 'axis' });
+    const face = around(f, { loopOf: bottom });
+    expect(m2(f, face)).toBeLessThan(12);
+    const axis = around(f, { loopOf: bottom, reference: 'axis' });
+    expect(box(f, axis)).toEqual([-150, -150, 4150, 3150]);
+    expect(linked(f, axis)).toBe(4);
+    const outer = around(f, { loopOf: bottom, reference: 'outerFace' });
+    expect(box(f, outer)).toEqual([-300, -300, 4300, 3300]);
+  });
+});
