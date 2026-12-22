@@ -7,6 +7,7 @@ interface FakeDb {
   transaction: (stores: string | string[], mode: string) => unknown;
 }
 
+// Události jdou přes setTimeout (jako v prohlížeči po mikroúlohách).
 // Falešná IndexedDB: každé otevření dá nové spojení; zavřené spojení transakci odmítne.
 function fakeIndexedDb() {
   const opened: FakeDb[] = [];
@@ -16,13 +17,13 @@ function fakeIndexedDb() {
       transaction: () => {
         if (db.closed) throw new DOMException('spojení je zavřené', 'InvalidStateError');
         const t: { oncomplete?: () => void; objectStore: () => unknown } = { objectStore: () => ({}) };
-        queueMicrotask(() => t.oncomplete?.());
+        setTimeout(() => t.oncomplete?.());
         return t;
       },
     };
     opened.push(db);
     const req: { result: FakeDb; onsuccess?: () => void } = { result: db };
-    queueMicrotask(() => req.onsuccess?.());
+    setTimeout(() => req.onsuccess?.());
     return req;
   };
   vi.stubGlobal('indexedDB', { open });
@@ -51,5 +52,48 @@ describe('fronta 02-8: zavřené spojení s IndexedDB se otevře znovu', () => {
     opened[0]!.closed = true;
     await expect(tx(STORES.meta, 'readwrite', () => undefined)).resolves.toBeUndefined();
     expect(opened).toHaveLength(2);
+  });
+});
+
+describe('fronta 02-9: projekt se maže v jedné transakci', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  // Falešná databáze, která si pamatuje transakce a umí jednu přerušit (nic se pak nesmaže).
+  function fakeRemoval(abort: boolean) {
+    const log: string[] = [];
+    const db = {
+      transaction: (stores: string[]) => {
+        log.push(`transakce ${[stores].flat().join('+')}`);
+        const t: Record<string, unknown> = { error: null };
+        t.objectStore = (name: string) => ({
+          delete: (key: string) => log.push(`${name} delete ${key}`),
+          index: () => ({ openCursor: () => ({ result: null }) }),
+        });
+        setTimeout(() => ((abort ? t.onabort : t.oncomplete) as (() => void) | undefined)?.());
+        return t;
+      },
+    };
+    vi.stubGlobal('indexedDB', {
+      open: () => {
+        const req: { result: unknown; onsuccess?: () => void } = { result: db };
+        setTimeout(() => req.onsuccess?.());
+        return req;
+      },
+    });
+    vi.stubGlobal('IDBKeyRange', { only: (v: unknown) => v });
+    return log;
+  }
+
+  it('fronta 02-9: verze, záznam i odkaz na soubor jedou spolu', async () => {
+    const log = fakeRemoval(false);
+    const { deleteProject } = await load();
+    await deleteProject('p');
+    expect(log).toEqual(['transakce verze+projekty+soubory', 'projekty delete p', 'soubory delete p']);
+  });
+
+  it('fronta 02-9: přerušená transakce = chyba, ne visící slib', async () => {
+    fakeRemoval(true);
+    const { deleteProject } = await load();
+    await expect(deleteProject('p')).rejects.toThrow('přerušen');
   });
 });

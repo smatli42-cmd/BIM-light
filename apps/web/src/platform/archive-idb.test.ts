@@ -21,6 +21,7 @@ vi.mock('./idb.ts', () => {
   };
   return {
     STORES: { meta: 'projekty', versions: 'verze', handles: 'soubory' },
+    deleteProject: async () => undefined,
     tx: async (_s: string, _m: string, run: (s: unknown) => unknown) => run(store),
   };
 });

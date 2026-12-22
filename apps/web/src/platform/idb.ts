@@ -84,19 +84,21 @@ export async function tx<T>(
   });
 }
 
-/** Smaže záznamy podle indexu (všechny verze projektu). */
-export async function deleteByIndex(store: StoreName, index: string, value: IDBValidKey) {
-  const db = await openDb();
+/** Smaže projekt (verze, záznam, odkaz na soubor) jednou transakcí: buď všechno, nebo nic (fronta 02-9). */
+export async function deleteProject(key: string) {
+  const t = await transaction([STORES.versions, STORES.meta, STORES.handles], 'readwrite');
   await new Promise<void>((resolve, reject) => {
-    const t = db.transaction(store, 'readwrite');
-    const req = t.objectStore(store).index(index).openCursor(IDBKeyRange.only(value));
+    const req = t.objectStore(STORES.versions).index('key').openCursor(IDBKeyRange.only(key));
     req.onsuccess = () => {
       const c = req.result;
       if (!c) return;
       c.delete();
       c.continue();
     };
+    t.objectStore(STORES.meta).delete(key);
+    t.objectStore(STORES.handles).delete(key);
     t.oncomplete = () => resolve();
     t.onerror = () => reject(t.error ?? new Error('IndexedDB: mazání selhalo'));
+    t.onabort = () => reject(t.error ?? new Error('IndexedDB: mazání přerušeno'));
   });
 }
