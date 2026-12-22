@@ -126,6 +126,9 @@ describe(`${T}: rotace`, () => {
     );
     expect(issues(one(shape({ segments: 4 })))).toMatch(/shape\.segments: počet dílků 4 – celé číslo 8…128/);
     expect(issues(one(shape({ edges: [9] })))).toMatch(/shape\.edges: .*0…3/);
+    expect(issues(one(shape({ edges: [1], profile: { profileId: 'ob' } })))).toMatch(
+      /shape\.edges: .*jen u profilu z bodů/,
+    );
     expect(issues(one(shape({ axis: 'q' })))).toMatch(/shape\.axis/);
     expect(issues(one(shape({}), { role: 'výřez' }))).toMatch(/výřez umí kvádr/);
     const handle = { ...one(shape({})), mounts: ['front'], function: 'hardware' } as CustomTemplateDef;
@@ -181,6 +184,25 @@ describe(`${T}: rotace`, () => {
     expect(radii(plan.coarse)).toEqual([100]);
     expect(radii(plan.medium).sort((a, b) => b - a)).toEqual([100, 80, 50]);
     expect(plan.medium.every((l) => !('closed' in l) || l.closed)).toBe(true);
+  });
+
+  it(`${T} / 7: půdorys – výpust uvnitř otevřené mísy je vidět, díl pod mísou je zakrytý`, () => {
+    const { plan } = customItemTemplate(ROUND_BASIN as CustomTemplate).build({});
+    const rings = (ls: typeof plan.medium, role: string) =>
+      ls.flatMap((l) => {
+        if (l.kind === 'fill' || l.role !== role) return [];
+        const p = l.points[0]!;
+        return [Math.round(Math.hypot(p.x - 210, p.y - 210))];
+      });
+    expect(rings(plan.medium, 'inner')).toContain(32);
+    expect(rings(plan.fine, 'hidden')).not.toContain(32);
+    const foot: CustomTemplateDef = {
+      ...ROUND_BASIN,
+      parts: ROUND_BASIN.parts.map((p) => (p.id === 'v' ? { ...p, z: '0', dz: '4' } : p)),
+    };
+    const under = customItemTemplate(foot as CustomTemplate).build({}).plan;
+    expect(rings(under.medium, 'inner')).not.toContain(32);
+    expect(rings(under.fine, 'hidden')).toContain(32);
   });
 
   it(`${T} / 2: oblouky profilu leží na stejné křivce jako u obrysu, jen řidčeji`, () => {

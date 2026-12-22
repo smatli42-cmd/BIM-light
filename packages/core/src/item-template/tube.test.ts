@@ -97,6 +97,13 @@ describe(`${T}: trubka`, () => {
     expect(issues({ d: 30, bend: 180, path: L })).toMatch(
       /parts\[0\]\.shape\.bend: ohyb R 180 .*150 nevejde – nejvýš 150/,
     );
+    // Kratší úsek, než dovolí nejmenší ohyb: hláška neradí hodnotu, kterou by kontrola odmítla.
+    const short = [
+      { x: 0, y: 0, z: 0 },
+      { x: 200, y: 0, z: 0 },
+      { x: 200, y: 10, z: 0 },
+    ];
+    expect(issues({ d: 30, bend: 50, path: short })).toMatch(/shape\.path\[2\]: úsek dlouhý 10 je .*krátký/);
     expect(issues({ d: 30, bend: 10, path: L })).toMatch(/shape\.bend: poloměr ohybu v ose 10/);
     expect(issues({ d: 30, path: [at(0, 0, 0), at(200, 0, 0), at(20, 5, 0)] })).toMatch(
       /shape\.path\[1\]: dráha se tu vrací/,

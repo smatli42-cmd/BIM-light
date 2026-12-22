@@ -22,6 +22,8 @@ export interface PlanUnit {
   readonly poly: PlanePolygon;
   readonly top: number;
   readonly bottom: number;
+  /** Výška povrchu v bodě (jen síť – otevřená mísa nezakrývá, co je v ní); null = mimo povrch. */
+  readonly heightAt?: (p: Vec2) => number | null;
   /** Vyznačené hrany sítě vidět shora (lomené čáry, uzavřená končí začátkem). */
   readonly lines?: readonly (readonly Vec2[])[];
   /** Díl výřez (kreslí se jen obrys čárkovaně). */
@@ -73,8 +75,13 @@ const TOP: MeshView = { flat: (p) => ({ x: p.x, y: p.y }), depth: (p) => -p.z };
 /** Síť shora: silueta (s otvory) a vyznačené hrany; hrany nese první plocha. */
 function meshUnits(s: PartSolid, m: TriMesh): PlanUnit[] {
   const shape = meshSilhouette(m, TOP, FULL_DEPTH);
-  const lines = visibleEdges(m, TOP, rayDepth(m, TOP, FULL_DEPTH.near), FULL_DEPTH, shape);
-  const base = { top: s.z + s.dz, bottom: s.z, cut: s.cut };
+  const ray = rayDepth(m, TOP, FULL_DEPTH.near);
+  const lines = visibleEdges(m, TOP, ray, FULL_DEPTH, shape);
+  const heightAt = (p: Vec2) => {
+    const d = ray(p);
+    return d === null ? null : -d;
+  };
+  const base = { top: s.z + s.dz, bottom: s.z, cut: s.cut, heightAt };
   return shape.map((poly, i) => ({ poly, ...base, ...(!i && lines.length && { lines }) }));
 }
 

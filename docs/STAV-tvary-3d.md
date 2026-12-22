@@ -54,3 +54,5 @@ Náhled dalších etap (od T2): `nahledy/tvary3d`, ukázka `?ukazka=tvary3d`; u�
 - **Limit** 20 000 trojúhelníků na kus; chyba je u dílu, který ho překročí.
 - **Kus se zastaralou šablonou** (`stale.shape`) drží poslední platný tvar včetně sítě, ta se tedy v tomto jediném
   případě uloží do souboru.
+- **Půdorys:** zakrývá skutečný povrch v daném bodě, ne nejvyšší bod dílu – výpust v otevřené míse je vidět plnou čarou.
+- **Ukázkový dům** oblé tvary dostane až s vestavěnými zařizovacími předměty (T5); do té doby je ukazuje scéna `tvary3d`.

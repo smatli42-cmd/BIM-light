@@ -91,6 +91,10 @@ function revolveIssues(s: Extract<PartShape, { kind: 'revolve' }>, path: string,
     out.push({ path: `${path}.scale`, message: 'měřítko kolmo na osu je [vzorec, vzorec]' });
   const e = s.edges;
   if (e === undefined) return;
+  if (s.profile && !('points' in s.profile)) {
+    out.push({ path: `${path}.edges`, message: 'vyznačené hrany jdou zadat jen u profilu z bodů' });
+    return;
+  }
   const n =
     s.profile && 'points' in s.profile && Array.isArray(s.profile.points) ? s.profile.points.length : 0;
   if (!Array.isArray(e) || e.some((i) => !(Number.isInteger(i) && i >= 0 && i < n)))

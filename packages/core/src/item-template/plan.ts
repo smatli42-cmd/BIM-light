@@ -62,13 +62,18 @@ interface Piece {
   readonly kind: Kind;
 }
 
+/** Výška horní plochy jednotky v bodě: u sítě povrch v tom místě, jinak rovná horní plocha. */
+const topAt = (u: PlanUnit, p: Vec2) => u.heightAt?.(p) ?? u.top;
+
 /** Druh úseku hrany jednotky `u` (index `i`) podle středu: na obrysu / hraně vyššího dílu, pod ním, vidět. */
 function kindAt(p: Vec2, i: number, u: PlanUnit, all: readonly PlanUnit[], outline: readonly PlanePolygon[]) {
   if (outline.some((q) => onPoly(q, p))) return 'skip';
   const above = (o: PlanUnit, j: number) =>
     o.top > u.top + Z_EPS || (Math.abs(o.top - u.top) <= Z_EPS && j < i);
   if (all.some((o, j) => j !== i && !o.cut && above(o, j) && onPoly(o.poly, p))) return 'skip';
-  return all.some((o) => !o.cut && o.top > u.top + Z_EPS && inside(o.poly, p)) ? 'hidden' : 'seen';
+  const own = topAt(u, p) + Z_EPS;
+  const hides = (o: PlanUnit) => o !== u && !o.cut && o.top > own && inside(o.poly, p) && topAt(o, p) > own;
+  return all.some(hides) ? 'hidden' : 'seen';
 }
 
 /** Otevřená čára po úsecích stejného druhu. */

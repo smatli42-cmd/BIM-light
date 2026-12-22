@@ -75,8 +75,9 @@ function turns(
     const factor = Math.tan(nth(out, k) / 2) + Math.tan(nth(out, k + 1) / 2);
     if (factor * (bend || r) <= room + 1e-6) continue;
     const most = round(Math.floor((room / factor) * 10) / 10);
+    // Ohyb menší než poloměr trubky nejde – pak pomůže jen delší úsek.
     c.issues.push(
-      bend
+      bend && most >= r
         ? {
             path: `${at}.bend`,
             message: `ohyb R ${round(bend)} se na úsek dlouhý ${round(room)} nevejde – nejvýš ${most}`,
