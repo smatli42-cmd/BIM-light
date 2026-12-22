@@ -7,7 +7,7 @@ import { countRatchet } from './display-ratchet-count.mjs';
 import { readRatchet } from './display-ratchet.mjs';
 
 /** Strop celkového počtu – SMÍ SE JEN SNIŽOVAT (etapy NZ3–NZ6 převádějí generátory na položky kresby). */
-const MAX_TOTAL = 24;
+const MAX_TOTAL = 23;
 
 describe('návrh nastavení zobrazení / ráčna: generátory nevolí pero, typ čáry ani podrobnost samy', () => {
   const stored = readRatchet();

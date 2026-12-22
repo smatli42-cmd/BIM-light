@@ -3,7 +3,16 @@ import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { defaultLabelType, labelTypesFor } from '../label/registry.ts';
-import { errors, preview, previewItem, project, projectFile, type Project } from './testing.ts';
+import {
+  errors,
+  fromTemplate,
+  preview,
+  previewItem,
+  project,
+  projectFile,
+  templateFile,
+  type Project,
+} from './testing.ts';
 
 const P = 'navrh-editor-popisek P4/4';
 const TAKE = 'project.applyStandards';
@@ -60,5 +69,22 @@ describe(`${P}: Převzít nastavení`, () => {
     t.run(TAKE, { source });
     expect(defaultLabelType(t.model.display, 'wall').rows).toHaveLength(2);
     expect(defaultLabelType(t.model.display, 'wall').id).toBe('label-wall-mark');
+  });
+});
+
+describe(`${P}: projekt ze šablony`, () => {
+  it(`${P}: úpravu neupraveného typu popisky v šabloně pozná jako změnu šablony`, () => {
+    const tpl = project(1);
+    const p = fromTemplate(templateFile(tpl), 2);
+    const state = () =>
+      p
+        .query<{ changes: { part: string; name: string; state: string }[] }>('project.templateStatus', {
+          template: templateFile(tpl, 'TPL', 2),
+        })
+        .changes.filter((c) => c.part === 'labelTypes')
+        .map((c) => [c.name, c.state]);
+    expect(state()).toEqual([]);
+    tpl.run('labelType.update', { target: 'wall', rows: ['{Značka}', '{Tloušťka}'] });
+    expect(state()).toEqual([['Značka typu', 'template-changed']]);
   });
 });

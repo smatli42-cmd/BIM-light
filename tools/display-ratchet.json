@@ -16,6 +16,5 @@
   "packages/core/src/stair/draw-view.ts": 1,
   "packages/core/src/stair/draw.ts": 2,
   "packages/core/src/stair/section-labels.ts": 2,
-  "packages/core/src/stair/section.ts": 1,
-  "packages/core/src/tag/draw.ts": 1
+  "packages/core/src/stair/section.ts": 1
 }

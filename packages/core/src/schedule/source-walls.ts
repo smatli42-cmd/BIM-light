@@ -1,11 +1,14 @@
 // Zdroj výkazu „stěny“ (plán stěn Z8): jeden řádek = jedna stěna; délka, plochy, objem a vlastnosti.
+import { pathLength } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import type { Model, Status } from '../model/types.ts';
 import { groupNameOf } from './source-groups.ts';
+import { wallGeometry } from '../wall/geometry.ts';
 import { allWalls, findWall } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { WALL_FUNCTION_LABELS } from '../wall-props/params.ts';
+import { wallHeight } from '../wall-height/resolve.ts';
 import { wallProperties } from '../wall-props/resolve.ts';
 import { wallUValue } from '../wall-props/thermal.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
@@ -83,10 +86,13 @@ const labels = (m: Model, w: Wall): ScheduleRow => ({
   uValue: wallUValue(m, w) ?? '',
 });
 
+const drawn = (m: Model, w: Wall) => wallGeometry(m, w, Number.NEGATIVE_INFINITY);
+const thicknessOf = (m: Model, w: Wall) =>
+  drawn(m, w).layers.reduce((s, l) => s + Math.abs(l.span.to - l.span.from), 0);
+
 function measures(m: Model, w: Wall, minOpeningArea: number) {
-  const { layers, ...q } = wallQuantities(m, w, minOpeningArea);
-  const thickness = layers.reduce((s, l) => s + Math.abs(l.span.to - l.span.from), 0);
-  return { ...q, thickness };
+  const { layers: _layers, ...q } = wallQuantities(m, w, minOpeningArea);
+  return { ...q, thickness: thicknessOf(m, w) };
 }
 type Measure = keyof ReturnType<typeof measures>;
 const MEASURES: readonly Measure[] = [
@@ -100,12 +106,21 @@ const MEASURES: readonly Measure[] = [
   'openings',
 ];
 
+/** Rozměry z hotové geometrie; popiska kvůli nim nepočítá objemy, střechy a stropy (zlomek ceny výměr). */
+const QUICK: Partial<Record<Measure, (m: Model, w: Wall) => number>> = {
+  thickness: thicknessOf,
+  length: (m, w) => pathLength(drawn(m, w).faces.axis) / 1000,
+  height: (m, w) => wallHeight(m, w).height / 1000,
+};
+
 /** Řádek stěny pro popisku: výměry (geometrie, střechy, stropy) až když je některý řádek chce. */
 function lazyRow(m: Model, w: Wall): ScheduleRow {
   const row = { ...labels(m, w), count: 1 };
   let q: ReturnType<typeof measures> | undefined;
-  for (const key of MEASURES)
-    Object.defineProperty(row, key, { enumerable: true, get: () => (q ??= measures(m, w, 0))[key] });
+  for (const key of MEASURES) {
+    const get = () => QUICK[key]?.(m, w) ?? (q ??= measures(m, w, 0))[key];
+    Object.defineProperty(row, key, { enumerable: true, get });
+  }
   return row;
 }
 

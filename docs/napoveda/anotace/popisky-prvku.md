@@ -62,7 +62,7 @@ Značku stěny vložíš v info boxu stěny (*Popis › Značka typu v půdorysu
 *Značka typu* je kroužek S1; stojí u líce stěny a odkazovou čáru nemá.
 
 - **S1 a pod ním 300:** v editoru vyber *Značka typu*, **+ Řádek**, **+ Pole › Tloušťka**. Změní se všechny kroužky.
-- **Další pole:** název, výška, délka, plocha, materiál jádra (nejtlustší nosná vrstva) a **U**, součinitel prostupu
+- **Další pole:** název, výška, délka, plocha, materiál jádra (vrstvy s funkcí jádro) a **U**, součinitel prostupu
   tepla. U je orientační výpočet ze skladby; je prázdné, když některému materiálu chybí λ, když má typ víc výškových
   pásů, nebo proměnnou tloušťku.
 - **Jiný typ jen u jedné stěny:** klikni na značku (vybere se její stěna) a v info boxu na *Popiska*. Je tam i odkaz
