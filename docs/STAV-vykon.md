@@ -183,9 +183,8 @@ modelu + klíč = stejný výsledek. Společná pomůcka `modelMemo` / `viewMemo
 
 ## Známá omezení a co zbývá
 
-- **Náhled při tažení do nového bodu** stojí dál asi 80 ms: zkušební příkaz s řetězem následných úprav
-  (01-7, 33 ms) a kresba nového modelu se studenými mezipaměťmi jádra (11-2, 12-1, 26-1; 45 ms). Mezipaměť
-  náhledů pomáhá jen tam, kde se parametry opakují (stojící myš, přichycení do stejného bodu, překreslení).
+- **Náhled při tažení do nového bodu** počítá zkušební příkaz a kresbu nového modelu; příkaz zrychlilo kolo
+  jádra 2026-12-22 (níže), kresba půdorysu nového modelu zůstává.
 - Okno řezu se kreslí při každém oznámení „stav“ (klik, klávesa), i když se ho změna netýká (asi 5 ms).
 - Hledání pod kurzorem stále prochází všechny stěny podlaží bod po bodu (0,7 ms v ukázkovém domě); u velkých
   projektů by pomohl prostorový index.
@@ -193,3 +192,32 @@ modelu + klíč = stejný výsledek. Společná pomůcka `modelMemo` / `viewMemo
 - `Store` v `draw-cache/cache.ts` a `ModelLru` v `memo/` dělají totéž – dá se sjednotit.
 - `Gallery.tsx` a `JoinPreviewView.tsx` volají `drawView` / `drawSection` přímo (při pohybu myši se nepřekreslují).
 - Přebarvení kresby trasování se počítá při každém vykreslení aktivního okna (levné).
+
+## Kolo jádra – nálezy kategorie C (2026-12-22)
+
+Bez změny chování a kresby. Ověřeno otiskem všech ukázek před a po (model, půdorysy, řezy, místnosti, náhled,
+příkaz, Zpět / Znovu; 7 431 otisků): kresby totožné, u krovu a vikýře se liší jen pořadí klíčů uvnitř prvku.
+
+Velký model: 4 podlaží, 348 prvků (344 stěn), 192 místností; čas původní → nové verze, měřeno po sobě na
+vytíženém počítači (rozhoduje poměr, ne milisekundy).
+
+| Měření | Před | Po |
+| ------ | ---- | -- |
+| Kresba řezu, velký model | 24 276 ms | 866 ms |
+| Kresba řezu, ukázkový dům | 1 642 ms | 502 ms |
+| Náhled posunu stěny, ukázkový dům | 127 ms | 27 ms |
+| Náhled posunu střechy s krovem a vikýřem | 79 ms | 46 ms |
+| Náhled stěny ve skupině se 40 propojenými kopiemi | 2 835 ms | 585 ms |
+| Přichycení u kurzoru (90 stěn podlaží) | 4,8 ms | 0,3 ms |
+| Místnosti podlaží / `roomInfo` v cyklu | 252 / 617 ms | 15 / 15 ms |
+| Samočinné napojení konce stěny | 17,9 ms | 0,5 ms |
+| Řezy stěna × deska | 354 ms | 145 ms |
+
+- **Mezipaměti:** geometrie a výška stěny (model + objekt stěny + rovina řezu), místnosti podlaží, řezy stěna ×
+  deska a kresba řezu přes `modelMemo` (nejvýš 12, kresba řezu 6 posledních). Rejstřík napojení a seznam stěn
+  slabým odkazem podle neměnného `relations` / `elements`.
+- **Nepotvrzeno:** 19-1 (geometrie střechy už mezipaměť měla). 08-3 jen zčásti: prvek mimo skupiny instance
+  nekopíruje (asi 1,4 ms na 41 skupin), drahý byl přenos změny člena do kopií.
+- **Hlídače:** testy `*-work.test.ts` počítají výpočty (`memo/work-counts.ts`), ne čas.
+- **Zbývá:** přenos do mnoha kopií skupiny je dál nejdelší náhled; řezy stěna × deska se po každé změně modelu
+  počítají celé znovu.
