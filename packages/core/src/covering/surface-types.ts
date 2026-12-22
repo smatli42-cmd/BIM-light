@@ -5,8 +5,8 @@ import type { SurfaceFrame } from './frame.ts';
 import type { PlanePolygon } from './polygon.ts';
 import type { FaceSide } from './types.ts';
 
-/** Kde plocha leží: líc stěny, ostění otvoru, podlaha, strop. */
-export type SurfacePlace = 'wall' | 'jamb' | 'floor' | 'ceiling';
+/** Kde plocha leží: líc stěny, ostění otvoru, podlaha, rovný strop, šikmina (podhled pod střechou). */
+export type SurfacePlace = 'wall' | 'jamb' | 'floor' | 'ceiling' | 'slope';
 
 /** Část ostění: boky, nadpraží, parapet (spodek), dno niky. */
 export type JambPart = 'left' | 'right' | 'head' | 'sill' | 'back';

@@ -76,7 +76,7 @@ function zoneLines(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
   const { u0, v0, u1, v1 } = p.box;
   // Hranice zón se uvnitř dílů dělení nekreslí (díl má vlastní hranice, draw-regions.ts).
   const cuts = [...p.openings.map((o) => o.outline), ...partRings(c, p)];
-  const net = difference(planePolygon(rect(u0, v0, u1, v1)), cuts);
+  const net = difference(p.shape ?? planePolygon(rect(u0, v0, u1, v1)), cuts);
   const st = strokeOf(c.look.room, c.look.room.projectionPen);
   return zoneBands(zonesFor(c.room, p.wallId, p.side), v1)
     .map((b) => b.v1)
@@ -91,7 +91,7 @@ function outline(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
   const { u0, v0, u1, v1 } = p.box;
   const rings =
     p.place === 'wall'
-      ? [rect(u0, v0, u1, v1)]
+      ? (p.shape?.map((q) => q.outer) ?? [rect(u0, v0, u1, v1)])
       : p.surfaces.flatMap((s) => s.polygons.flatMap((q) => [q.outer, ...q.holes]));
   return rings.map((r) =>
     line(

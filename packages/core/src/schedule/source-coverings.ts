@@ -16,6 +16,7 @@ const PLACE_LABELS: Readonly<Record<CoveringSurface['place'], string>> = {
   jamb: 'Stěny',
   floor: 'Podlaha',
   ceiling: 'Strop',
+  slope: 'Strop',
 };
 
 /** Odečítá se otvor podle pravidla výkazu? (plocha celého otvoru nad mezí) */

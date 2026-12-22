@@ -10,7 +10,7 @@ import { boundingStatuses } from '../room/bounding.ts';
 import type { Room } from '../room/types.ts';
 import { wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
-import { wallHeight } from '../wall-height/resolve.ts';
+import type { FaceShape } from './face-shape.ts';
 import type { FaceRun } from './faces.ts';
 import { withFloor, type SurfaceFrame } from './frame.ts';
 import { clipRect, difference, planePolygon, polygonsArea, rect, type PlanePolygon } from './polygon.ts';
@@ -41,16 +41,6 @@ export interface FaceOpening {
   readonly v1: number;
   /** Obrys otvoru v rovině (u, v). */
   readonly outline: readonly Vec2[];
-}
-
-/** Svislý rozsah líce stěny nad čistou podlahou, oříznutý výškou místnosti. */
-export function faceHeights(model: Model, wall: Wall, floorZ: number, roomH: number) {
-  try {
-    const h = wallHeight(model, wall);
-    return { vb: Math.max(0, h.bottom - floorZ), vt: Math.min(roomH, h.top - floorZ) };
-  } catch {
-    return { vb: 0, vt: roomH };
-  }
 }
 
 /** Otvory stěny, které líc úseku protínají (průchozí; nika jen ze stejné strany). */
@@ -200,25 +190,25 @@ function partSurfaces(
 }
 
 /**
- * Plochy úseku líce: obdélník u × v minus otvory, rozdělený do výškových zón; díly dělení ploch (čáry
+ * Plochy úseku líce: tvar líce (face-shape.ts, pod šikminou seříznutý) minus otvory, rozdělený do výškových zón; díly dělení ploch (čáry
  * a sloučené buňky, `division/`) se ze zón vyříznou a jsou samostatné plochy s vlastním typem a spárořezem.
  */
 export function wallFaceSurfaces(
-  model: Model,
   room: Room,
   wall: Wall,
   run: FaceRun,
   runIndex: number,
-  level: { floorZ: number; roomH: number },
+  floorZ: number,
+  shape: FaceShape,
   openings: readonly FaceOpening[],
 ): CoveringSurface[] {
-  const { vb, vt } = faceHeights(model, wall, level.floorZ, level.roomH);
+  const { vb, vt } = shape;
   if (vt - vb < 1 || run.length < 1) return [];
   const net = difference(
-    planePolygon(rect(0, vb, run.length, vt)),
+    shape.polygons,
     openings.map((o) => o.outline),
   );
-  const c: FaceCtx = { room, wall, run, runIndex, frame: withFloor(run.frame, level.floorZ), openings };
+  const c: FaceCtx = { room, wall, run, runIndex, frame: withFloor(run.frame, floorZ), openings };
   const bands = zoneBands(zonesFor(room, wall.id, run.side), vt).filter((b) => b.v1 > vb);
   const div = divisionFor(room, wall.id, run.side);
   const ext = { length: run.length, vb, vt, bands, ...(openings.length && { refs: openingRefs(openings) }) };

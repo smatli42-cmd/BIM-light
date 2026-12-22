@@ -1,0 +1,130 @@
+// Viditelná část líce stěny v místnosti (fronta-nalezu-2 DP-2): malba, obklad i výkaz končí tam, kde končí
+// stěna (štít a příčka připojené ke střeše, koruna pod pozednicí), pod šikminou (spodní líc střechy) a pod
+// podhledem místnosti. Souřadnice roviny líce: u po líci, v nad čistou podlahou.
+import { add, dist, mul, type Vec2 } from '../geometry/index.ts';
+import type { Model } from '../model/types.ts';
+import { lineIntervals, atFrame, type SectionFrame } from '../section/frame.ts';
+import type { Room } from '../room/types.ts';
+import { wallLayerPrisms } from '../wall-roof/attach.ts';
+import type { Prism } from '../wall-roof/prisms.ts';
+import { roomRoofFaces, type RoomFace } from '../wall-roof/room-faces.ts';
+import { prismCut } from '../wall-roof/section.ts';
+import { zAt } from '../wall-roof/underside.ts';
+import { wallGeometry } from '../wall/geometry.ts';
+import type { Wall } from '../wall/types.ts';
+import { wallHeight } from '../wall-height/resolve.ts';
+import type { FaceRun } from './faces.ts';
+import { clipRect, difference, planePolygon, rect, unionRings, type PlanePolygon } from './polygon.ts';
+
+export interface FaceShape {
+  /** Svislý rozsah líce nad čistou podlahou. */
+  readonly vb: number;
+  readonly vt: number;
+  /** Tvar líce bez otvorů; obdélník délka × (vb…vt), pod šikminou seříznutý. */
+  readonly polygons: readonly PlanePolygon[];
+  /** Líc je seříznutý (není to obdélník). */
+  readonly sloped: boolean;
+}
+
+/** Tětiva oblouku (mm): šikmina se na oblém líci bere po rovných kouscích. */
+const CHORD = 200;
+const EPS = 1;
+
+interface Chord {
+  readonly u0: number;
+  readonly length: number;
+  /** Přímka líce v půdorysu; `look` míří do stěny. */
+  readonly frame: SectionFrame;
+}
+
+/** Přímka od bodu `a` k `b` jako rám řezu, posunutá o `into` mm do stěny. */
+function chordOf(a: Vec2, b: Vec2, u0: number, into = 0): Chord {
+  const length = dist(a, b);
+  const right = { x: (b.x - a.x) / length, y: (b.y - a.y) / length };
+  // Při pohledu z místnosti roste u doprava, stěna je tedy vlevo od směru u.
+  const look = { x: -right.y, y: right.x };
+  const parts = [{ u0: 0, u1: length, d0: 0 }];
+  return { u0, length, frame: { origin: add(a, mul(look, into)), right, look, length, depth: 0, parts } };
+}
+
+function chords(run: FaceRun): { face: Chord; wall: Chord }[] {
+  const n = run.frame.kind === 'plane' ? 1 : Math.max(1, Math.ceil(run.length / CHORD));
+  return Array.from({ length: n }, (_, i) => {
+    const [u0, u1] = [(run.length * i) / n, (run.length * (i + 1)) / n];
+    const [a, b] = [run.at(u0).point, run.at(u1).point];
+    return { face: chordOf(a, b, u0), wall: chordOf(a, b, u0, EPS) };
+  });
+}
+
+/** Líc stěny připojené ke střeše: řez hranoly stěny těsně za lícem. */
+function wallRings(cs: readonly Chord[], prisms: readonly Prism[], floorZ: number): Vec2[][] {
+  return cs.flatMap((c) =>
+    prismCut(prisms, c.frame).map((p) => p.outer.map((q) => ({ x: q.x + c.u0, y: q.y - floorZ }))),
+  );
+}
+
+/** Části líce nad šikminou (mm nad podlahou), po výšku `vt`. */
+function aboveRoof(cs: readonly Chord[], faces: readonly RoomFace[], floorZ: number, vt: number): Vec2[][] {
+  const out: Vec2[][] = [];
+  for (const c of cs)
+    for (const f of faces)
+      for (const poly of f.region)
+        for (const [a, b] of lineIntervals(c.frame, [poly.outer, ...poly.holes])) {
+          const [va, vb] = [a, b].map((u) => zAt(f, atFrame(c.frame, u, 0)) - floorZ) as [number, number];
+          if (Math.min(va, vb) >= vt - EPS / 10) continue;
+          const high = Math.max(vt, va, vb) + EPS;
+          out.push([
+            { x: a + c.u0, y: va },
+            { x: b + c.u0, y: vb },
+            { x: b + c.u0, y: high },
+            { x: a + c.u0, y: high },
+          ]);
+        }
+  return out;
+}
+
+const top = (polys: readonly PlanePolygon[]) => Math.max(...polys.flatMap((p) => p.outer.map((q) => q.y)));
+
+/** Tvar líce úseku stěny v místnosti s podlahou ve výšce `floorZ` a světlou výškou `roomH`. */
+export function faceShape(
+  model: Model,
+  room: Room,
+  wall: Wall,
+  run: FaceRun,
+  level: { readonly floorZ: number; readonly roomH: number },
+): FaceShape {
+  const { floorZ, roomH } = level;
+  let h: ReturnType<typeof wallHeight>;
+  try {
+    h = wallHeight(model, wall);
+  } catch {
+    return { vb: 0, vt: roomH, polygons: planePolygon(rect(0, 0, run.length, roomH)), sloped: false };
+  }
+  const vb = Math.max(0, h.bottom - floorZ);
+  const vt = Math.min(roomH, h.top - floorZ);
+  if (vt - vb < EPS || run.length < EPS) return { vb, vt, polygons: [], sloped: false };
+  const whole = planePolygon(rect(0, vb, run.length, vt));
+  const faces = roomRoofFaces(model, room.storeyId);
+  if (!h.roofTop && !faces.length) return { vb, vt, polygons: whole, sloped: false };
+  const cs = chords(run);
+  let polygons = whole;
+  if (h.roofTop) {
+    const outlines = wallGeometry(model, wall, Number.NEGATIVE_INFINITY).outlines;
+    const prisms = wallLayerPrisms(model, wall, outlines, h.bottom, h.flatTop) ?? [];
+    const rings = wallRings(
+      cs.map((c) => c.wall),
+      prisms,
+      floorZ,
+    );
+    polygons = unionRings(rings).flatMap((p) => clipRect([p], rect(0, vb, run.length, vt)));
+  }
+  const cut = aboveRoof(
+    cs.map((c) => c.face),
+    faces,
+    floorZ,
+    vt,
+  );
+  polygons = cut.length ? difference(polygons, cut) : polygons;
+  if (!polygons.length) return { vb, vt: vb, polygons, sloped: true };
+  return { vb, vt: Math.min(vt, top(polygons)), polygons, sloped: !!h.roofTop || cut.length > 0 };
+}

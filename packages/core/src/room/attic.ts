@@ -100,15 +100,15 @@ function pieces(faces: readonly RoofFace[], base: PlanePolygon[], floor: number,
 
 /**
  * Plochy místnosti pod střechou; null = místnost není pod žádnou střechou její budovy (nebo je celá
- * pod rovným stropem nad střechou) – pak platí obyčejná plocha.
+ * pod rovným stropem nad střechou) – pak platí obyčejná plocha. `open` = otvory v podlaze (schodiště).
  */
 export function atticArea(
   model: Model,
   room: Room,
-  outline: readonly Vec2[],
-  holes: readonly (readonly Vec2[])[],
+  { outline, holes }: { readonly outline: readonly Vec2[]; readonly holes: readonly (readonly Vec2[])[] },
   floor: number,
   height: number,
+  open: readonly (readonly Vec2[])[] = [],
 ): AtticArea | null {
   if (outline.length < 3) return null;
   const top = floor + height;
@@ -127,13 +127,15 @@ export function atticArea(
   let minHeight = height;
   const limitLines: [Vec2, Vec2][] = [];
   for (const { region, plane } of pieces(faces, base, floor, top)) {
-    counted += polygonsArea(aboveLevel(region, plane, limit));
-    high += polygonsArea(aboveLevel(region, plane, check));
+    // Kde je v podlaze otvor (schodiště), výměra není – objem a čára hranice zůstávají.
+    const walk = difference(region, open);
+    counted += polygonsArea(aboveLevel(walk, plane, limit));
+    high += polygonsArea(aboveLevel(walk, plane, check));
     volume += integral(region, plane, floor);
     for (const q of region.flatMap((r) => r.outer)) minHeight = Math.min(minHeight, zAt(plane, q) - floor);
     limitLines.push(...contour(region, plane, limit));
   }
-  const total = polygonsArea(base);
+  const total = polygonsArea(difference(base, open));
   return {
     counted,
     low: Math.max(0, total - counted),

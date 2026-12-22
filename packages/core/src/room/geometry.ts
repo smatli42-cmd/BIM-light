@@ -10,6 +10,8 @@ import { pointInPolygon } from '../selection/pick.ts';
 import { polygonPerimeter, signedArea } from '../slab/geometry.ts';
 import { atticArea, atticLimit } from './attic.ts';
 import { freeSpaceLoops } from './arrangement.ts';
+import { difference, polygonsArea } from '../covering/polygon.ts';
+import { floorHoles } from './floor-openings.ts';
 import { boxed, insideAny, insideBoxed, type Boxed } from './boxed.ts';
 import { boundingShapes, boundingWalls } from './bounding.ts';
 import type { Room, RoomState } from './types.ts';
@@ -20,7 +22,7 @@ export interface RoomGeometry {
   readonly outline: readonly Vec2[];
   /** Ostrovy uvnitř (svislé konstrukce, které se odečtou). */
   readonly holes: readonly (readonly Vec2[])[];
-  /** Plocha v mm² (obrys minus ostrovy). */
+  /** Plocha v mm² (obrys minus ostrovy a otvory v podlaze – schodiště, šachta: floor-openings.ts). */
   readonly area: number;
   /** Obvod v mm (obrys i ostrovy). */
   readonly perimeter: number;
@@ -29,7 +31,7 @@ export interface RoomGeometry {
   readonly volume: number;
   /** Výklenky (otvory typu nika), které se započítaly do plochy. */
   readonly niches: readonly Id[];
-  /** Půdorysná plocha mezi líci (mm²); pod šikmou střechou je `area` jen započítaná část. */
+  /** Půdorysná plocha podlahy mezi líci (mm²); pod šikmou střechou je `area` jen započítaná část. */
   readonly floorArea: number;
   /** Místnost pod šikmou střechou (ČSN 73 4301), jinak null. */
   readonly attic: RoomAttic | null;
@@ -128,14 +130,17 @@ export function roomHeight(model: Model, r: Room): number {
 
 export function roomGeometry(model: Model, r: Room): RoomGeometry {
   const s = shape(model, r);
-  const area = signedArea(s.outline) + s.holes.reduce((a, h) => a + signedArea(h), 0);
+  const whole = signedArea(s.outline) + s.holes.reduce((a, h) => a + signedArea(h), 0);
   const perimeter = s.outline.length
     ? polygonPerimeter(s.outline) + s.holes.reduce((a, h) => a + polygonPerimeter(h), 0)
     : 0;
   const height = roomHeight(model, r);
   const floor = (model.storeys[r.storeyId]?.elevation ?? 0) + (r.floorOffset ?? 0);
-  const a = s.state === 'ok' ? atticArea(model, r, s.outline, s.holes, floor, height) : null;
-  if (!a) return { ...s, area, perimeter, height, volume: area * height, floorArea: area, attic: null };
+  // Otvor v podlaze (schodiště) do výměry nepatří; vzduch nad ním do objemu ano.
+  const open = s.state === 'ok' ? floorHoles(model, r, floor) : [];
+  const area = open.length ? polygonsArea(difference([{ outer: s.outline, holes: s.holes }], open)) : whole;
+  const a = s.state === 'ok' ? atticArea(model, r, s, floor, height, open) : null;
+  if (!a) return { ...s, area, perimeter, height, volume: whole * height, floorArea: area, attic: null };
   const highShare = a.counted > 0 ? Math.min(1, a.high / a.counted) : 0;
   const attic: RoomAttic = {
     lowArea: a.low,

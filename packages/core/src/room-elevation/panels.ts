@@ -11,13 +11,15 @@ import { boundingWalls } from '../room/bounding.ts';
 import { roomInfo } from '../room/queries.ts';
 import type { Room } from '../room/types.ts';
 import type { Wall } from '../wall/types.ts';
+import { faceShape } from '../covering/face-shape.ts';
 import { loopRuns, type FaceRun } from '../covering/faces.ts';
+import type { PlanePolygon } from '../covering/polygon.ts';
 import type { CoveringSurface } from '../covering/surface-types.ts';
 import { roomSurfaces } from '../covering/surfaces.ts';
 import { roomTiling, type SurfaceTiling } from '../covering/tiles.ts';
 import { bounds } from '../covering/tiling.ts';
 import type { FaceSide } from '../covering/types.ts';
-import { faceHeights, faceOpenings, type FaceOpening } from '../covering/wall-surfaces.ts';
+import { faceOpenings, type FaceOpening } from '../covering/wall-surfaces.ts';
 import { panelJambs } from './panel-jambs.ts';
 
 export interface PanelBox {
@@ -37,6 +39,8 @@ export interface RoomElevationPanel {
   readonly side?: FaceSide;
   /** Rozsah v rovině plochy (u, v); u stěny 0…délka × spodek…vršek líce. */
   readonly box: PanelBox;
+  /** Líc seříznutý šikminou nebo vrškem stěny (jinak obdélník `box`). */
+  readonly shape?: readonly PlanePolygon[];
   /** Plocha → výkres: x = u + dx, y = (flipV ? −v : v) + dy. */
   readonly dx: number;
   readonly dy: number;
@@ -132,7 +136,7 @@ function wallPanels(model: Model, room: Room, tilings: readonly SurfaceTiling[],
   const surfaces = roomSurfaces(model, room);
   let x = 0;
   return orderRuns(wallRuns(model, room)).map(({ run, index, wall }, i): RoomElevationPanel => {
-    const { vb, vt } = faceHeights(model, wall, floorZ, roomH);
+    const { vb, vt, polygons, sloped } = faceShape(model, room, wall, run, { floorZ, roomH });
     const mine = surfaces.filter(
       (s) => s.place === 'wall' && s.wallId === run.wallId && s.side === run.side && s.run === index,
     );
@@ -150,6 +154,7 @@ function wallPanels(model: Model, room: Room, tilings: readonly SurfaceTiling[],
       wallId: run.wallId,
       side: run.side,
       box: { u0: 0, v0: vb, u1: run.length, v1: Math.max(vb, vt) },
+      ...(sloped && { shape: polygons }),
       dx: x,
       dy: 0,
       flipV: false,

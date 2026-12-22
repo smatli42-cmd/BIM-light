@@ -67,7 +67,7 @@ export const coveringRoom = defineQuery<{ roomId: string }, unknown>({
         ),
         ceiling: byType(
           m,
-          list.filter((s) => s.place === 'ceiling'),
+          list.filter((s) => s.place === 'ceiling' || s.place === 'slope'),
         ),
       },
     };

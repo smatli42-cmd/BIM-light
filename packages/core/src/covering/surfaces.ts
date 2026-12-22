@@ -8,6 +8,7 @@ import { boundingWalls } from '../room/bounding.ts';
 import { roomInfo } from '../room/queries.ts';
 import type { Room } from '../room/types.ts';
 import type { Wall } from '../wall/types.ts';
+import { faceShape } from './face-shape.ts';
 import { loopRuns } from './faces.ts';
 import { horizontalPlane } from './frame.ts';
 import { jambSurfaces } from './jambs.ts';
@@ -16,9 +17,10 @@ import { divisionAt } from '../division/data.ts';
 import { flatExtent } from '../division/flat.ts';
 import { ownedRects, partRects, partsOn, runLayout } from '../division/layout.ts';
 import { flatShape, type FlatPlace, type FlatShape } from './flat-shape.ts';
+import { slopeSurfaces } from './slope-surfaces.ts';
 import { difference, intersectPolys, polygonsArea, unionRings, type PlanePolygon } from './polygon.ts';
 import type { CoveringSurface } from './surface-types.ts';
-import { faceHeights, faceOpenings, wallFaceSurfaces } from './wall-surfaces.ts';
+import { faceOpenings, wallFaceSurfaces } from './wall-surfaces.ts';
 
 const cache = new WeakMap<Model, Map<Id, CoveringSurface[]>>();
 
@@ -32,7 +34,7 @@ function flatSurface(
 ): CoveringSurface {
   const up = place === 'floor';
   const whole = (up ? room.coverings?.floor : room.coverings?.ceiling) ?? null;
-  const area = polygons.length === 1 && polygons[0] === shape.poly ? shape.area : polygonsArea(polygons);
+  const area = polygons === shape.polys ? shape.area : polygonsArea(polygons);
   return {
     id: part ? `${room.id}/${place}#${part.id}` : `${room.id}/${place}`,
     roomId: room.id,
@@ -53,7 +55,8 @@ function flatSurface(
 function flatSurfaces(model: Model, room: Room, place: FlatPlace): CoveringSurface[] {
   const shape = flatShape(model, room, place);
   if (!shape) return [];
-  const whole = [shape.poly];
+  const whole = shape.polys;
+  if (!whole.length) return [];
   const div = divisionAt(room, place);
   const ext = div.parts.length ? flatExtent(model, room, place) : null;
   if (!ext) return [flatSurface(room, place, shape, whole)];
@@ -84,9 +87,10 @@ function compute(model: Model, room: Room): CoveringSurface[] {
     const index = count.get(key) ?? 0;
     count.set(key, index + 1);
     const fos = faceOpenings(model, room, wall, run, floorZ);
-    const { vb, vt } = faceHeights(model, wall, floorZ, g.height);
+    const shape = faceShape(model, room, wall, run, { floorZ, roomH: g.height });
+    const { vb, vt } = shape;
     return [
-      ...wallFaceSurfaces(model, room, wall, run, index, { floorZ, roomH: g.height }, fos),
+      ...wallFaceSurfaces(room, wall, run, index, floorZ, shape, fos),
       ...jambSurfaces(model, room, wall, run, { floorZ, vb, vt, runIndex: index }, fos),
     ];
   });
@@ -95,6 +99,7 @@ function compute(model: Model, room: Room): CoveringSurface[] {
     ...flatSurfaces(model, room, 'floor'),
     ...wallSurfaces,
     ...flatSurfaces(model, room, 'ceiling'),
+    ...slopeSurfaces(model, room, g, floorZ),
   ];
 }
 
