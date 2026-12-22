@@ -60,6 +60,8 @@ nebyl, rozhraní je podle Archicadu (Nastavení podlaží) a Revitu (Levels). Sc
    Značka nejvyššího bodu konstrukcí a kóta terénu zůstávají ve výkresu beze změny. Vypnutá položka
    *Úrovně podlaží v řezu* skryje značky. **Náhled místo přepínače:** mění se formát dat (konce u pohledu)
    i výchozí kresba řezu (úrovně z ní zmizí) – to přepínač neschová.
+10. **Přejmenování podlaží a okna (2026-12-22, fronta 01-14, vzor Revit „přejmenovat odpovídající pohledy“):**
+    s podlažím se přejmenují všechna jeho okna pojmenovaná po něm („1.NP – …“), i uložená; ostatní názvy zůstanou.
 
 ## Otevřené
 

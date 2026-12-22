@@ -1,7 +1,8 @@
 // Automatické číslování podlaží (správa podlaží, Rozhodl Code 2026-12-01, vzor Archicad Nastavení podlaží):
 // nadzemní podlaží 1.NP, 2.NP… odspodu, podzemní 1.PP, 2.PP… od ±0,000 dolů. Podzemní = střed podlaží
 // (úroveň + polovina výšky) leží pod ±0,000. Přečíslují se jen podlaží s automatickým názvem („3.NP“);
-// ručně pojmenované („Podkroví“) si název nechá. Pracovní okna podlaží se přejmenují s ním.
+// ručně pojmenované („Podkroví“) si název nechá. S podlažím se přejmenují i jeho okna pojmenovaná po něm
+// („1.NP – …“), pracovní i uložená (Revit: přejmenovat odpovídající pohledy); ostatní názvy zůstanou.
 import type { Id } from '../ids/index.ts';
 import { storeysOf } from './storeys.ts';
 import type { Model, Storey } from './types.ts';
@@ -26,7 +27,7 @@ export function storeyNumbers(stack: readonly Storey[]): Map<Id, number> {
 /** Automatický název podle čísla: 1 → „1.NP“, −1 → „1.PP“. */
 export const autoStoreyName = (n: number): string => (n < 0 ? `${-n}.PP` : `${n}.NP`);
 
-/** Přejmenuje podlaží a jeho pracovní (neuložená) okna „1.NP – Projekt“ → „2.NP – Projekt“. */
+/** Přejmenuje podlaží a jeho okna pojmenovaná po něm: „1.NP – Projekt“ → „2.NP – Projekt“. */
 export function renameStorey(m: Model, storeyId: Id, name: string): Model {
   const s = m.storeys[storeyId];
   if (!s || s.name === name) return m;

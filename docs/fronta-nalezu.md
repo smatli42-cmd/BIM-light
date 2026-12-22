@@ -41,7 +41,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 01-5 | nízký | A | `follow()` v `execute` běží mimo `try` – `CommandFailure` z navázaného přepočtu vyletí jako výjimka místo odmítnutí (`commands/editor.ts`). *(podezření)* |
 | 01-6 | nízký | D | `commit` přidá krok Zpět i pro příkaz, který model nezměnil – prázdné kroky Zpět (`commands/editor.ts`). |
 | 01-13 | nízký | D | Nový projekt se skládá přes ruční `Omit` a `as unknown as Model` – nové pole modelu se může zapomenout bez chyby překladu (`model/create.ts`). |
-| 01-14 | nízký | D | Přejmenování podlaží přejmenuje i uložená okna pohledu, komentář tvrdí opak (`model/storey-names.ts`). |
 | 06-6 | nízký | D | Kopie podlaží jde oklikou o 10 km stranou a zpět – sčítání 1e7 mění souřadnice o zaokrouhlení (`commands/project/storey-duplicate.ts`). |
 | K4-1 ([stav](STAV-zpet-znovu.md)) | nízký | A | Ostatní dialogy (Editor typů, Nastavení podlaží, krovu…) nemají hranici Zpět – Ctrl+Z v nich jde do celé historie. |
 | R1204-8 | nízký | C | Pojistka proti nečíslu (`nonFiniteChange`) běží i v náhledu při pohybu myši a projde všechny záznamy změněných částí podle identity – u velkého modelu O(počet prvků) na náhled (`commands/editor.ts`, `model/non-finite.ts`). *(kontrola kola 9)* |

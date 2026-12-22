@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolveHeight } from '../../model/height.ts';
+import { renameStorey } from '../../model/storey-names.ts';
 import { storeysOf } from '../../model/storeys.ts';
 import type { Model } from '../../model/types.ts';
 import { fixture } from '../../testing/fixture.ts';
@@ -115,5 +116,33 @@ describe('správa podlaží: smazání a přejmenování', () => {
     const view = Object.values(f.model.views).find((v) => v.storeyId === s1 && !v.saved);
     expect(view?.name).toMatch(/^Přízemí – /);
     expect(f.editor.execute('storey.update', { storeyId: s1, name: '  ' }).ok).toBe(false);
+  });
+});
+
+describe('základ 12 / fronta 01-12: vložení podlaží a schodiště', () => {
+  it('základ 12 / fronta 01-12: vršek schodiště „podlaží + N“ míří dál na stejné podlaží', () => {
+    const { f, s1, s2 } = house();
+    f.run('storey.create', { name: '3.NP', elevation: 6000, height: 3000 });
+    const [id] = f.run('stair.create', {
+      storeyId: s1,
+      points: [
+        { x: 0, y: 0 },
+        { x: 5000, y: 0 },
+      ],
+    });
+    f.run('stair.update', { stairId: id, topStoreys: 2 });
+    const top = () => f.model.stairs[id as string]?.height.top;
+    f.run('storey.insert', { storeyId: s2, where: 'below', height: 2500 });
+    expect(top()).toMatchObject({ storeys: 3 });
+  });
+});
+
+describe('správa podlaží / fronta 01-14: přejmenování podlaží a jeho okna', () => {
+  it('správa podlaží / fronta 01-14: s podlažím se přejmenují i uložená okna pojmenovaná po něm', () => {
+    const { f, s1 } = house();
+    const own = Object.values(f.model.views).find((v) => v.storeyId === s1)!;
+    const views = { ...f.model.views, ulozene: { ...own, id: 'ulozene', name: '1.NP – tisk', saved: true } };
+    const m = renameStorey({ ...f.model, views }, s1, 'Přízemí');
+    expect(m.views['ulozene']?.name).toBe('Přízemí – tisk');
   });
 });
