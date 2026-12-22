@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { fixture, room } from '../testing/fixture.ts';
-import { furnitureGaps } from './gaps.ts';
+import { furnitureGaps } from './obstacles.ts';
 import { cabinetPart, dimPiece } from './piece.ts';
 
 const T = 'STAV-interier / dočasné kóty nábytku';

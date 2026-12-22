@@ -1,9 +1,9 @@
 // Příkaz: odstup nábytku od stěny nebo souseda na jedné straně (klik na číslo dočasné kóty, standard ručního
 // kreslení 2.6). Hýbe se jen vybraný kus nebo celá sestava, soused stojí (základ 25).
-import { furnitureGaps, gapShift, pieceGaps } from '../../furniture-dims/gaps.ts';
-import { pieceObstacles } from '../../furniture-dims/obstacles.ts';
+import { furnitureGaps, pieceObstacles } from '../../furniture-dims/obstacles.ts';
 import { dimPiece, pieceLock, pieceSelection } from '../../furniture-dims/piece.ts';
-import { OPPOSITE_SIDE, PIECE_SIDES, type DimPiece, type PieceSide } from '../../furniture-dims/types.ts';
+import { gapShift, pieceGaps } from '../../temp-dims/gaps.ts';
+import { OPPOSITE_SIDE, PIECE_SIDES, type DimPiece, type PieceSide } from '../../temp-dims/types.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { moveSelection } from '../../transform/registry.ts';

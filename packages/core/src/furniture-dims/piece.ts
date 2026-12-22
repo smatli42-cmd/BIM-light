@@ -20,7 +20,7 @@ import { selectionByKind } from '../rules/items.ts';
 import type { SelectionIds } from '../transform/types.ts';
 import { allWorktops, worktopCabinets, worktopGeometry } from '../worktop/geometry.ts';
 import type { Worktop } from '../worktop/types.ts';
-import type { DimPiece, PiecePart } from './types.ts';
+import type { DimPiece, PiecePart } from '../temp-dims/types.ts';
 
 export const cabinetPart = (m: Model, c: Cabinet): PiecePart => ({
   outline: boxOutline(cabinetFrame(m, c), cabinetBox(c)),

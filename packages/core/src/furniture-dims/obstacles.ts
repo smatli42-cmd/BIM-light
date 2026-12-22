@@ -2,7 +2,6 @@
 // plochy a kusy, které na ní leží. Dveřní křídla, značky ani kóty mezi překážky nepatří. Seznam nezávisí na
 // poloze kusu, při tažení se proto počítá jen jednou.
 import { toPlan } from '../cabinet/frame.ts';
-import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { faceFrame } from '../item/face-frame.ts';
 import { faceOf, type FaceHost, type FaceMount } from '../item/mount-types.ts';
@@ -12,34 +11,9 @@ import { wallFootprint } from '../wall-roof/footprint.ts';
 import { allWalls } from '../wall/queries.ts';
 import { allWorktops } from '../worktop/geometry.ts';
 import { cabinetPart, itemPart, worktopParts } from './piece.ts';
-import type { DimPiece, GapTarget, PiecePart } from './types.ts';
-
-/** Hrana s vnější normálou (míří od hmoty ven). */
-export interface FacingEdge {
-  readonly a: Vec2;
-  readonly b: Vec2;
-  readonly n: Vec2;
-}
-
-export interface Obstacle {
-  readonly target: GapTarget;
-  readonly edges: readonly FacingEdge[];
-  /** Výškový rozsah; null = platí v každé výšce (stěna, plocha, kus na téže ploše). */
-  readonly z: readonly [number, number] | null;
-}
-
-/** Hrany obrysu s normálou ven; `inside` = hmota je kolem obrysu (hrany plochy, na které kus leží). */
-export function facingEdges(ring: readonly Vec2[], inside = false): FacingEdge[] {
-  const next = (i: number) => ring[(i + 1) % ring.length] as Vec2;
-  const area = ring.reduce((s, p, i) => s + p.x * next(i).y - next(i).x * p.y, 0);
-  const sign = (area >= 0 ? 1 : -1) * (inside ? -1 : 1);
-  return ring.flatMap((a, i) => {
-    const b = next(i);
-    const l = Math.hypot(b.x - a.x, b.y - a.y);
-    if (l < 1e-6) return [];
-    return [{ a, b, n: { x: (sign * (b.y - a.y)) / l, y: (sign * (a.x - b.x)) / l } }];
-  });
-}
+import { facingEdges } from '../temp-dims/edges.ts';
+import { pieceGaps } from '../temp-dims/gaps.ts';
+import type { DimPiece, FacingEdge, Obstacle, PieceGap, PiecePart } from '../temp-dims/types.ts';
 
 const furniture = (id: Id, p: PiecePart): Obstacle => ({
   target: { kind: 'furniture', id },
@@ -114,3 +88,6 @@ export function pieceObstacles(m: Model, p: Pick<DimPiece, 'storeyId' | 'own' | 
       .flatMap((w) => worktopParts(m, w).map((q) => furniture(w.id, q))),
   ];
 }
+
+/** Dočasné kóty kusu v modelu. */
+export const furnitureGaps = (m: Model, p: DimPiece): PieceGap[] => pieceGaps(p, pieceObstacles(m, p));

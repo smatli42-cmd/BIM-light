@@ -1,5 +1,5 @@
-// Dočasné kóty nábytku (pokyn uživatele 2026-12-22 „chci je všude“; základ 20, standard ručního kreslení 2.6):
-// jeden mechanismus pro každý kus – obrys kusu → odstupy na čtyři strany → posun. Druh nábytku se tu nerozlišuje.
+// Dočasné kóty (pokyn uživatele 2026-12-22 „chci je všude“; základ 20, standard ručního kreslení 2.6): jeden
+// mechanismus pro každý prvek s obrysem – obrys → odstupy na čtyři strany → posun. Druh prvku se tu nerozlišuje.
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { FaceMount } from '../item/mount-types.ts';
@@ -38,6 +38,20 @@ export interface DimPiece {
 export interface GapTarget {
   readonly kind: 'wall' | 'furniture' | 'host';
   readonly id: Id;
+}
+
+/** Hrana s vnější normálou (míří od hmoty ven). */
+export interface FacingEdge {
+  readonly a: Vec2;
+  readonly b: Vec2;
+  readonly n: Vec2;
+}
+
+export interface Obstacle {
+  readonly target: GapTarget;
+  readonly edges: readonly FacingEdge[];
+  /** Výškový rozsah; null = platí v každé výšce (stěna, plocha, kus na téže ploše). */
+  readonly z: readonly [number, number] | null;
 }
 
 export interface PieceGap {

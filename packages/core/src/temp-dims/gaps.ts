@@ -2,9 +2,16 @@
 // líc stěny nebo souseda (světlá vzdálenost). Nejbližší místo se hledá po celé šířce strany, ne jen v jejím
 // středu – jinak by kóta minula souseda, který kryje jen část strany.
 import { dot, leftNormal, type Vec2 } from '../geometry/index.ts';
-import type { Model } from '../model/types.ts';
-import { facingEdges, pieceObstacles, type FacingEdge, type Obstacle } from './obstacles.ts';
-import { PIECE_SIDES, type DimPiece, type PieceGap, type PiecePart, type PieceSide } from './types.ts';
+import { facingEdges } from './edges.ts';
+import {
+  PIECE_SIDES,
+  type DimPiece,
+  type FacingEdge,
+  type Obstacle,
+  type PieceGap,
+  type PiecePart,
+  type PieceSide,
+} from './types.ts';
 
 /** Do této vzdálenosti se kus dotýká – kóta 0 se nekreslí. */
 const TOUCH = 0.5;
@@ -128,9 +135,6 @@ function gapOf(b: Best, side: PieceSide, dir: Vec2, t: Vec2): PieceGap {
 export function pieceGaps(p: DimPiece, obstacles: readonly Obstacle[]): PieceGap[] {
   return PIECE_SIDES.flatMap((side) => sideGap(p, side, obstacles) ?? []);
 }
-
-/** Dočasné kóty kusu v modelu. */
-export const furnitureGaps = (m: Model, p: DimPiece): PieceGap[] => pieceGaps(p, pieceObstacles(m, p));
 
 /** Vektor posunu kusu, aby odstup měl hodnotu `value` (soused stojí, základ 25). */
 export const gapShift = (g: PieceGap, value: number): Vec2 => ({

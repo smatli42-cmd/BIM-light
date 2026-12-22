@@ -7,9 +7,9 @@ import { TEMPLATES } from '../item/templates/index.ts';
 import { CROSS_RULES, ELEMENT_KINDS } from '../rules/cross-rules.ts';
 import { COFFEE_TABLE } from '../samples/item-template-defs.ts';
 import { fixture, room, type Fixture } from '../testing/fixture.ts';
-import { furnitureGaps } from './gaps.ts';
+import { furnitureGaps } from './obstacles.ts';
 import { dimPiece, pieceOfSelection } from './piece.ts';
-import type { PieceSide } from './types.ts';
+import type { PieceSide } from '../temp-dims/types.ts';
 
 const T = 'standard-rucni-kresleni 2.6 / dočasné kóty nábytku';
 const BOX = { width: 600, height: 870, depth: 600, plinth: 100 };

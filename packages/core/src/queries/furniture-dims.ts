@@ -1,7 +1,7 @@
 // Dotaz pro AI: dočasné kóty kusu nábytku – totéž, co uživatel vidí po výběru (standard ručního kreslení 2.6).
 import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
-import { furnitureGaps } from '../furniture-dims/gaps.ts';
+import { furnitureGaps } from '../furniture-dims/obstacles.ts';
 import { dimPiece, pieceLock } from '../furniture-dims/piece.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { defineQuery } from './types.ts';

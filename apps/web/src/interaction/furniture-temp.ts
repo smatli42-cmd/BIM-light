@@ -2,13 +2,11 @@
 // kus, sestavu i náhled vkládaného kusu. Odstupy počítá jádro (furniture-dims), tady se jen kreslí a číslo
 // uhýbá popisce kusu a úchopům.
 import {
-  add,
   dimPiece,
   furnitureTagLayout,
   isTagShape,
   liveDraft,
   ModelLru,
-  mul,
   pieceGaps,
   pieceObstacles,
   pieceOfSelection,
@@ -17,13 +15,12 @@ import {
   type Id,
   type Model,
   type Obstacle,
-  type OutlineTempDimension,
-  type PieceGap,
   type Vec2,
 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
+import { boxOf, gapViews, sideOf } from './gap-view.ts';
 import type { ScreenRect } from './screen.ts';
-import { crossView, type TempDimView } from './temp-view.ts';
+import type { TempDimView } from './temp-view.ts';
 import { cabinetGripViews } from './tools/select/cabinet-ops.ts';
 import { sharedEndGripViews } from './tools/select/shared-end-mode.ts';
 
@@ -35,16 +32,6 @@ function obstaclesOf(m: Model, p: DimPiece): Obstacle[] {
   const key = JSON.stringify([p.storeyId, [...p.own], face]);
   return around.take(m, key, () => pieceObstacles(m, p));
 }
-
-const boxOf = (pts: readonly Vec2[]): ScreenRect => {
-  const xs = pts.map((p) => p.x);
-  const ys = pts.map((p) => p.y);
-  const [x, y] = [Math.min(...xs), Math.min(...ys)];
-  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
-};
-
-const hits = (a: ScreenRect, b: ScreenRect) =>
-  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 /** Popisky nábytku podlaží a úchopy vybraného kusu – číslo kóty je nezakryje. */
 function blockers(s: Session, m: Model): ScreenRect[] {
@@ -60,54 +47,8 @@ function blockers(s: Session, m: Model): ScreenRect[] {
   return [...tags, ...grips.map((g) => ({ x: g.at.x - 6, y: g.at.y - 6, w: 12, h: 12 }))];
 }
 
-/** Místa čáry ve společné šířce kusu a souseda (podíl od středu) a strana čísla (nad / pod čarou). */
-const PLACES = [0, 0.5, -0.5, 0.8, -0.8, 0.25, -0.25].flatMap((at) =>
-  [false, true].map((below) => ({ at, below })),
-);
-
-const SIDE = { left: 'x-', right: 'x+', front: 'y-', back: 'y+' } as const;
-
-function gapView(s: Session, key: string, g: PieceGap, taken: readonly ScreenRect[]): TempDimView {
-  const face = { x: -g.dir.y, y: g.dir.x };
-  const dim = (shift: number): OutlineTempDimension => ({
-    kind: 'outline',
-    side: SIDE[g.side],
-    own: null,
-    // Kóta nábytku nejde připnout, odkaz na druhý prvek jen popisuje, k čemu se měří.
-    other:
-      g.other.kind === 'wall'
-        ? { wallId: g.other.id, face: 'ref' }
-        : { outline: 'cabinet', ownerId: g.other.id },
-    from: add(g.from, mul(face, shift)),
-    to: add(g.to, mul(face, shift)),
-    dir: g.dir,
-    value: g.value,
-    parallel: true,
-  });
-  const centre = crossView(s, dim(0), face, { key });
-  // Čáru, kterou uživatel odtáhl, program už nepřemisťuje.
-  if (s.tempOffsets[key] !== undefined) return centre;
-  let best = { view: centre, over: taken.filter((r) => hits(r, centre.textRect)).length };
-  for (const p of PLACES) {
-    if (!best.over) break;
-    const v = crossView(s, dim(Math.abs(p.at) * g.span[p.at < 0 ? 0 : 1]), face, {
-      key,
-      below: p.below,
-    });
-    const over = taken.filter((r) => hits(r, v.textRect)).length;
-    if (over < best.over) best = { view: v, over };
-  }
-  return { ...best.view, base: g.from };
-}
-
-function pieceViews(s: Session, model: Model, key: string, p: DimPiece): TempDimView[] {
-  const taken = blockers(s, model);
-  return pieceGaps(p, obstaclesOf(s.model, p)).map((g) => {
-    const v = gapView(s, `fd-${key}-${g.side}`, g, taken);
-    taken.push(v.textRect);
-    return v;
-  });
-}
+const pieceViews = (s: Session, model: Model, key: string, p: DimPiece): TempDimView[] =>
+  gapViews(s, key, pieceGaps(p, obstaclesOf(s.model, p)), blockers(s, model));
 
 /** Dočasné kóty vybraného kusu nebo celé sestavy; null = výběr není jeden kus nábytku. */
 export function furnitureTempViews(s: Session, model: Model): TempDimView[] | null {
@@ -121,8 +62,6 @@ export function furnitureTempViews(s: Session, model: Model): TempDimView[] | nu
     edit: (value) => s.run('furniture.setDistance', { elementId, side: sideOf(v), value }),
   }));
 }
-
-const sideOf = (v: TempDimView) => v.key.slice(v.key.lastIndexOf('-') + 1);
 
 /** Kus u kurzoru, který ještě není v modelu. */
 export interface GhostPiece {
