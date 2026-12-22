@@ -6,7 +6,8 @@ import { fixture } from '../testing/fixture.ts';
 import { vec } from '../geometry/index.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { wallLayerPrisms } from './attach.ts';
-import { zAt } from './underside.ts';
+import { signedArea } from '../slab/geometry.ts';
+import { roofUndersideOf, zAt } from './underside.ts';
 
 /** Střecha 45° nad 10 × 8 m, štít v líci, strop podkroví ve výšce 2 000 nad podlažím. */
 function attic(join: boolean) {
@@ -24,6 +25,13 @@ function attic(join: boolean) {
   if (join) f.run('slab.joinRoof', { slabId, roofId });
   f.run('wall.attachRoof', { wallIds: [gable], roofId });
   return { f, gable, roof: f.model.elements[roofId] as Roof };
+}
+
+/** Rozměry půdorysu ploch. */
+function facesBox(faces: readonly { readonly polygon: readonly { x: number; y: number }[] }[]) {
+  const pts = faces.flatMap((p) => p.polygon);
+  const size = (v: number[]) => Math.max(...v) - Math.min(...v);
+  return { x: size(pts.map((p) => p.x)), y: size(pts.map((p) => p.y)) };
 }
 
 describe('fronta-nalezu-2 / DP-4: štít po napojení stropu na střechu', () => {
@@ -52,5 +60,26 @@ describe('fronta-nalezu-2 / DP-4: štít po napojení stropu na střechu', () =>
     };
     for (let y = 105; y < 8000; y += 200)
       expect(at({ f, gable } as never, y)).toBeGreaterThan(at(plain, y) - 1);
+  });
+
+  it('valbová střecha s napojeným stropem: spodní líc pokryje celý půdorys, bez děr a bez pádu', () => {
+    const f = fixture();
+    const [roofId = ''] = f.run('roof.create', {
+      ...{ storeyId: f.storeyId, typeId: 'roof-type-tiles-240', shape: 'hip', slope: 35, refOffset: 1000 },
+      rect: { a: vec(0, 0), b: vec(12000, 9000) },
+      overhang: 965,
+    });
+    const typeId = Object.values(f.model.slabTypes).find((t) => t.slabFunction === 'ceiling')?.id;
+    const [slabId = ''] = f.run('slab.create', {
+      ...{ storeyId: f.storeyId, typeId, topOffset: 2600 },
+      rect: { a: vec(0, 0), b: vec(12000, 9000) },
+    });
+    f.run('slab.joinRoof', { slabId, roofId });
+    // Líc bez děr pokryje celý půdorys střechy právě jednou (skříň pod ním nedostane falešné zaklopení).
+    const faces = roofUndersideOf(f.model, roofId);
+    const area = faces.reduce((s, p) => s + Math.abs(signedArea(p.polygon)), 0) / 1e6;
+    const box = facesBox(faces);
+    expect(area).toBeCloseTo((box.x * box.y) / 1e6, 1);
+    expect(faces.length).toBe(8);
   });
 });

@@ -59,6 +59,20 @@ function faceOf(roofId: Id, pts: readonly Vec3[], ring: readonly Vec2[]): RoofFa
   return { roofId, polygon: signedArea(polygon) < 0 ? polygon.reverse() : polygon, ...plane };
 }
 
+/** Stejný obrys bod po bodu (na 0,1 mm). */
+const sameRing = (a: readonly Vec2[], b: readonly Vec2[]): boolean =>
+  a.length === b.length && a.every((p, i) => Math.hypot(p.x - b[i]!.x, p.y - b[i]!.y) < 0.1);
+
+/** Obrys bez zdvojených bodů a hrotů nulové šířky (pokosy vrstev se na nároží liší o zlomky mm). */
+function tidy(ring: readonly Vec2[]): Vec2[] {
+  const flat = (p: Vec2, i: number, r: readonly Vec2[]) =>
+    Math.abs(signedArea([r.at(i - 1)!, p, r[(i + 1) % r.length]!])) < 1;
+  let out = [...ring];
+  for (let i = out.findIndex(flat); i >= 0 && out.length > 3; i = out.findIndex(flat))
+    out = out.filter((_, j) => j !== i);
+  return out;
+}
+
 /**
  * Spodní líc střechy s napojeným stropem (slab-roof/): společné vrstvy končí v pokosu se stropem a nad ním
  * pokračují jen horní vrstvy, takže spodní líc je v každém místě ta nejnižší vrstva, která tam je. Štít tak
@@ -72,8 +86,10 @@ function lowestFaces(solids: readonly RoofSolid[], roofId: Id): RoofFace[] {
     for (const s of layers)
       // Pokos je šikmý: mezi spodní a horní hranou vrstvy platí dál její spodní rovina.
       for (const ring of [s.bottom, s.top]) {
+        // Vrstvy nad pokosem mají stejný obrys (až na zaokrouhlení) – pod nimi už nic volného není.
+        if (covered.some((c) => sameRing(c, ring))) continue;
         const free = difference(planePolygon(ring), covered);
-        out.push(...free.flatMap((p) => faceOf(roofId, s.bottom, p.outer) ?? []));
+        out.push(...free.flatMap((p) => faceOf(roofId, s.bottom, tidy(p.outer)) ?? []));
         covered.push(ring.map((p) => ({ x: p.x, y: p.y })));
       }
   }
