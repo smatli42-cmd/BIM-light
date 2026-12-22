@@ -37,6 +37,20 @@ describe('AI scénář: okna a dveře', () => {
       for (const i of path) n = must(n.kind === 'split' ? n.children[i] : undefined);
       return n.kind === 'split' ? n.sizes : null;
     };
+    // Řada: další sloupek přidá díl vedle, ne díl v dílu; zrušení jednoho dílu nechá ostatní.
+    const row = { typeId: b, path: [1], dir: 'cols', inRow: true };
+    c.ai.call('windowType.update', { typeId: b, width: 1800 });
+    c.ai.call('windowType.resetGrid', { typeId: b });
+    c.ai.call('windowType.splitPanel', { ...row, path: [] });
+    c.ai.call('windowType.splitPanel', { ...row, at: 300 });
+    const parts = () => {
+      const g = must(c.ai.model().windowTypes[b]).grid;
+      return g.kind === 'split' ? g.children.map((x) => x.kind) : [];
+    };
+    expect(parts()).toEqual(['panel', 'panel', 'panel']);
+    expect(c.ai.raw('windowType.splitPanel', { ...row, at: 20 }).error?.message).toMatch(/aspoň 50 mm/);
+    c.ai.call('windowType.mergePanel', { typeId: b, path: [1], part: true });
+    expect(parts()).toEqual(['panel', 'panel']);
     // Jeden díl na míru (přepis kóty): druhý „zbytek“ se dopočte, i když byl zadaný ten první.
     c.ai.call('windowType.setSplit', { typeId: a, path: [], part: { index: 1, size: 1000 } });
     expect(sizes([])).toEqual([null, 1000]);

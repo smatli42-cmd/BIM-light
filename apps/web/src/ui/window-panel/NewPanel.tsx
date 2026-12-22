@@ -109,7 +109,18 @@ function WallFields({ s, kind, type }: { s: Session; kind: WindowKind; type: Win
       )}
       <StatusRow s={s} />
       <p class="fp-note">
-        Klikni na stěnu. Strana kurzoru určí, kam se otevírá; <b>mezerník</b> zrcadlí.
+        Klikni na stěnu. Strana kurzoru určí, kam se otevírá;{' '}
+        <button
+          type="button"
+          class="wnp-key"
+          data-testid="new-window-mirror"
+          aria-pressed={u.mirror}
+          title="Zrcadlit levé ↔ pravé"
+          onClick={() => ((u.mirror = !u.mirror), s.changed())}
+        >
+          mezerník
+        </button>{' '}
+        zrcadlí.
       </p>
     </>
   );

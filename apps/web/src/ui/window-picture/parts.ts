@@ -149,11 +149,22 @@ export function shownEdges(t: WindowType, s: Pick<PicSplit, 'dir' | 'rect' | 'bo
   return at.map((v, i) => (i === 0 || i === n ? shownEdge(t, s.dir, v) : v));
 }
 
-/** Hrana pole u rámu se kótuje od okraje otvoru. */
+/** Hrana pole u rámu se kótuje od okraje otvoru, u sloupku nebo příčky od jejich osy. */
 export function shownEdge(t: WindowType, dir: 'cols' | 'rows', v: number): number {
   const b = boundsOf(picParts(t).inner);
   const [lo, hi, size] = dir === 'cols' ? [b.x0, b.x1, t.width] : [b.z0, b.z1, t.height];
-  return Math.abs(v - lo) < 0.5 ? 0 : Math.abs(v - hi) < 0.5 ? size : v;
+  if (Math.abs(v - lo) < 0.5) return 0;
+  if (Math.abs(v - hi) < 0.5) return size;
+  return barAxis(t, dir, v);
+}
+
+/** Osa sloupku (příčky), jejíž líc leží na `v`; jinak `v`. */
+function barAxis(t: WindowType, dir: 'cols' | 'rows', v: number): number {
+  for (const { dir: d, rect: r } of picParts(t).bars) {
+    const [a, b] = d === 'cols' ? [r.x0, r.x1] : [r.z0, r.z1];
+    if (d === dir && (Math.abs(v - a) < 0.5 || Math.abs(v - b) < 0.5)) return (a + b) / 2;
+  }
+  return v;
 }
 
 /** Typ, jak ho vidí pozorovatel zvenku (levé ↔ pravé). */

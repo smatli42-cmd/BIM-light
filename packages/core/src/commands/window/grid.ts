@@ -11,6 +11,7 @@ import {
   setSplit,
   splitPanel,
 } from '../../panel-grid/edit.ts';
+import { mergePart, rowOf, splitInRow } from '../../panel-grid/row.ts';
 import {
   OPERATIONS,
   type GridNode,
@@ -36,12 +37,25 @@ function withGrid(model: Model, typeId: Id, fn: (g: GridNode, t: WindowType) => 
   }
 }
 
+/** Nejmenší díl, který jde zadat číslem (mm). */
+const MIN_PART = 50;
+
+/** Hranice dílů dělení typu podle cesty (mm od začátku dělení). */
+const boundsIn = (t: WindowType) => (path: GridPath) =>
+  windowElevation(t).splits.find((s) => s.path.join() === path.join())?.bounds ?? [];
+
+function assertParts(bounds: readonly number[]) {
+  if (bounds.some((b, i) => i > 0 && b - (bounds[i - 1] ?? 0) < MIN_PART - 0.5))
+    throw new GridPathError(`Díl musí mít aspoň ${MIN_PART} mm`);
+}
+
 export const windowTypeSplitPanel = defineCommand<{
   typeId: Id;
   path: GridPath;
   dir: SplitDir;
   at?: number;
   bar?: number | null;
+  inRow?: boolean;
 }>({
   name: 'windowType.splitPanel',
   label: 'Rozdělit pole',
@@ -49,7 +63,8 @@ export const windowTypeSplitPanel = defineCommand<{
     'Rozdělí pole mřížky okna sloupkem (dir = cols) nebo příčkou (dir = rows). at = velikost prvního ' +
     'dílu v mm (u příčky horního), chybí = půlka. bar = šířka sloupku (chybí = jako rám, 0 = štulp: ' +
     'dvoukřídlé okno bez sloupku, křídla se dovírají na sebe). Nové pole převezme otevírání (sloupkem se ' +
-    'závěsy otočí).',
+    'závěsy otočí). inRow = true: pole v řadě stejných sloupků dostane souseda ve stejné řadě (okno 1 → 2 → 3 ' +
+    'díly, ne díl v dílu); at se pak měří od osy sousedního sloupku.',
   group: 'Okno',
   params: S.object(
     {
@@ -58,19 +73,35 @@ export const windowTypeSplitPanel = defineCommand<{
       dir: S.enumOf(['cols', 'rows'], 'sloupek / příčka'),
       at: S.number('mm', { exclusiveMinimum: 0 }),
       bar: { oneOf: [{ type: 'number', minimum: 0 }, { type: 'null' }] } as JsonSchema,
+      inRow: { type: 'boolean' },
     },
     ['typeId', 'path', 'dir'],
   ),
-  run: (m, p) => withGrid(m, p.typeId, (g) => splitPanel(g, p.path, p.dir, p.at, p.bar ?? null)),
+  run: (m, p) =>
+    withGrid(m, p.typeId, (g, t) => {
+      const bar = p.bar ?? null;
+      if (!p.inRow) return splitPanel(g, p.path, p.dir, p.at, bar);
+      const out = splitInRow(
+        g,
+        { path: p.path, dir: p.dir, bar, ...(p.at ? { at: p.at } : {}) },
+        boundsIn(t),
+      );
+      const row = rowOf(g, p.path, p.dir, bar) ?? p.path;
+      assertParts(boundsIn({ ...t, grid: out })(row));
+      return out;
+    }),
 });
 
-export const windowTypeMergePanel = defineCommand<{ typeId: Id; path: GridPath }>({
+export const windowTypeMergePanel = defineCommand<{ typeId: Id; path: GridPath; part?: boolean }>({
   name: 'windowType.mergePanel',
   label: 'Zrušit dělení',
-  description: 'Zruší dělení na cestě path (nebo dělení, ve kterém leží pole path); zůstane první pole.',
+  description:
+    'Zruší dělení na cestě path (nebo dělení, ve kterém leží pole path); zůstane první pole. part = true: v řadě ' +
+    'tří a více dílů zruší jen díl path a jeho místo dostane soused.',
   group: 'Okno',
-  params: S.object({ typeId: S.id, path: GRID_PATH }, ['typeId', 'path']),
-  run: (m, p) => withGrid(m, p.typeId, (g) => mergeAt(g, p.path)),
+  params: S.object({ typeId: S.id, path: GRID_PATH, part: { type: 'boolean' } }, ['typeId', 'path']),
+  run: (m, p) =>
+    withGrid(m, p.typeId, (g, t) => (p.part ? mergePart(g, p.path, boundsIn(t)) : mergeAt(g, p.path))),
 });
 
 export const windowTypeSetPanel = defineCommand<
@@ -86,9 +117,6 @@ export const windowTypeSetPanel = defineCommand<
     return withGrid(m, typeId, (g) => setPanel(g, path, patch));
   },
 });
-
-/** Nejmenší díl, který jde zadat číslem (mm). */
-const MIN_PART = 50;
 
 /** Velikosti dílů, když se zadá jen jeden: musí se do dělení vejít i s ostatními. */
 function withPart(t: WindowType, path: GridPath, part: { index: number; size: number | null }) {

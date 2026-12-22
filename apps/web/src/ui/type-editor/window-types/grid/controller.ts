@@ -6,9 +6,10 @@ import type { Vec2, WindowType } from '@bim-light/core';
 import { PlaneDrag, type PlaneDragView } from '../../../../interaction/plane-drag.ts';
 import { PlanePick } from '../../../../interaction/plane-pick.ts';
 import type { PicPanel } from '../../../window-picture/parts.ts';
+import { cellFields } from './cell-field.ts';
 import {
-  dirOf,
   dividerDrag,
+  firstPart,
   splitParams,
   splitStep,
   typedSplit,
@@ -37,6 +38,8 @@ export interface StageInput {
   readonly outside: boolean;
   /** Příkaz windowType.<name> nad typem; vrací, zda prošel. */
   readonly run: (name: 'splitPanel' | 'mergePanel' | 'setSplit', p: object) => boolean;
+  /** Hláška uživateli (psané číslo, které se do pole nevejde). */
+  readonly say: (text: string) => void;
 }
 
 /** Pomůcky nad obrázkem; `ghost` = kde nástroj pole rozdělí. */
@@ -68,13 +71,13 @@ export class GridController {
   over(q: PicPanel, m: Mouse) {
     const { t, g } = this.input();
     if (g.tool === 'select' || this.drag) return;
-    const dir = dirOf(g.tool);
+    const { tool } = g;
     this.last = m;
     if (this.hover?.panel !== q) {
       this.typed = '';
       this.pick = 0;
       const pick = new PlanePick({
-        snap: (at, free) => splitStep(t, q, dir, at, free ? null : this.snap()),
+        snap: (at, free) => splitStep(t, q, tool, at, free ? null : this.snap()),
       });
       this.hover = { panel: q, pick };
     }
@@ -99,10 +102,12 @@ export class GridController {
 
   /** Rozdělí pole pod myší; první díl zůstane vybraný a nástroj zapnutý. */
   private split(at: Vec2) {
-    const { g, run } = this.input();
+    const { t, g, run, say } = this.input();
     const q = this.hover?.panel;
     if (!q || g.tool === 'select') return;
-    if (run('splitPanel', splitParams(q, g.tool, at))) g.pick([...q.path, 0]);
+    const p = splitParams(t, q, g.tool, at);
+    if (!p) return say('Tak velký díl se do pole nevejde');
+    if (run('splitPanel', p)) g.pick(firstPart(t, q.path, g.tool));
     this.typed = '';
     this.hover = null;
     this.redraw();
@@ -123,6 +128,7 @@ export class GridController {
       snap: () => this.snap(),
       preview: (sizes) => g.setDraft(sizes && { path, sizes }),
       commit: (sizes) => void run('setSplit', { path, sizes }),
+      refuse: (i, v) => void run('setSplit', cellFields(t, path)[i]?.params(v) ?? {}),
     });
     this.drag = new PlaneDrag(host, m.at, m.px);
   }
@@ -152,7 +158,7 @@ export class GridController {
     const { g, run } = this.input();
     if (g.tool !== 'select') return this.toolKey(k);
     if (k !== 'Delete') return false;
-    if (g.path.length) run('mergePanel', { path: g.path });
+    if (g.path.length) run('mergePanel', { path: g.path, part: true });
     return true;
   }
 
@@ -187,8 +193,8 @@ export class GridController {
     const { t, g, outside } = this.input();
     const v = Number(this.typed);
     if (!this.typed || !Number.isFinite(v) || !this.hover || g.tool === 'select') return;
-    const { panel, pick } = this.hover;
-    this.split(pick.click(typedSplit(t, panel, dirOf(g.tool), outside, v), true));
+    // Číslo platí přesně: nejmenší díl (50 mm) hlídá příkaz a řekne proč.
+    this.split(typedSplit(t, this.hover.panel, g.tool, outside, v));
   }
 
   /** Další kandidát přichycení ve stejném bodě myši. */

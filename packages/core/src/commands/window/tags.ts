@@ -24,6 +24,12 @@ const roofWindowOf = (model: Model, id: Id): SlabOpening | null => {
   return o?.roofPlace && o.fill ? o : null;
 };
 
+/** Model bez tohoto střešního okna: jeho dosavadní číslo je pro něj volné. */
+const without = (m: Model, { id }: SlabOpening): Model => {
+  const { [id]: _own, ...slabOpenings } = m.slabOpenings;
+  return { ...m, slabOpenings };
+};
+
 export const openingSetTag = defineCommand<{ openingId: Id; tag: string | null }>({
   name: 'opening.setTag',
   label: 'Označení okna / dveří',
@@ -43,7 +49,7 @@ export const openingSetTag = defineCommand<{ openingId: Id; tag: string | null }
     if (roof?.fill)
       return {
         model: putSlabOpenings(model, [
-          { ...roof, fill: { ...roof.fill, tag: tag ?? nextTag(model, 'window') } },
+          { ...roof, fill: { ...roof.fill, tag: tag ?? nextTag(without(model, roof), 'window') } },
         ]),
       };
     const o = openingOf(model, p.openingId);
