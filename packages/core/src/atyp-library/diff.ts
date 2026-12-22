@@ -45,8 +45,24 @@ export function copyAsEntry(m: Model, id: Id): AtypEntry {
   return { ...meta, kind, package: pkg };
 }
 
-const pieceSig = (c: Cabinet) =>
-  fingerprint([c.corpus, c.spaces, c.fronts, c.sliding, c.table, c.boards.length, c.kind]);
+/** Části kusu, které se porovnávají zvlášť, aby okno řeklo, co se změnilo (fronta N1-3). */
+function pieceParts(c: Cabinet): readonly (readonly [string, string])[] {
+  const { plinth, plinthStyle, legs, ...corpus } = c.corpus ?? ({} as NonNullable<Cabinet['corpus']>);
+  return [
+    ['jiný sokl', fingerprint([plinth, plinthStyle])],
+    ['jiné nožky', fingerprint([legs])],
+    ['jiná čela nebo přihrádky', fingerprint([c.spaces, c.fronts, c.sliding])],
+    ['jiný korpus', fingerprint([corpus, c.table, c.boards.length, c.kind])],
+  ];
+}
+
+/** Popis rozdílů dvou kusů stejné šířky; prázdný = beze změny. */
+function partChanges(now: Cabinet, lib: Cabinet): string {
+  const was = new Map(pieceParts(now));
+  return pieceParts(lib)
+    .flatMap(([label, sig]) => (was.get(label) === sig ? [] : [label]))
+    .join(', ');
+}
 const previewSig = (p: PreviewPiece) =>
   fingerprint(
     [p.x, p.y, p.z, p.w, p.d, p.h, p.spaces, p.bars].map((x) => (typeof x === 'number' ? Math.round(x) : x)),
@@ -65,8 +81,7 @@ function pieceChanges(now: Cabinet[], lib: Cabinet[]): AtypChange[] {
     const [w0, w1] = [cabinetBox(o).dx, cabinetBox(c).dx];
     if (Math.round(w0) !== Math.round(w1))
       out.push({ kind: 'edit', text: `${c.name} ${mm(w0)} → ${mm(w1)} mm` });
-    else if (pieceSig(o) !== pieceSig(c))
-      out.push({ kind: 'edit', text: `${c.name}: jiná čela nebo přihrádky` });
+    else if (partChanges(o, c)) out.push({ kind: 'edit', text: `${c.name}: ${partChanges(o, c)}` });
   }
   if (!single)
     for (const o of now)
