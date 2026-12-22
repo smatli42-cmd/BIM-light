@@ -72,6 +72,9 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
+| V3-1 ([stav](STAV-3d.md)) | nízký | C | Místnosti s úpravou povrchu se po každé změně stavby přepočítají všechny; do grafické karty jde jen změněné (`view3d/scene-rooms.ts`). |
+| V3-2 ([stav](STAV-3d.md)) | nízký | C | Změna jen vzhledu (tažení roviny řezu) znovu hledá sousedy hran všech prvků – u velkého modelu může sekat (`view3d/gpu-scene.ts`). |
+| V3-3 ([stav](STAV-3d.md)) | nízký | D | Jedno přihlášení posluchače kláves 3D okna nehlídá test (`view3d/View3DWindow.tsx`). |
 | 56-3 | nízký | B | Skládání 3D těles stěn a desek je zvlášť v sandboxu a zvlášť v IFC (`view3d/solids.ts`, `scene-parts.ts` a další). |
 
 ## Rozhraní: info box, editory, CSS

@@ -15,14 +15,16 @@ import { trackModel } from './scene-track.ts';
 
 const models: [string, () => Model][] = [
   ['od každého druhu kus', () => kindsScene().model],
-  ...['povrchove-srafy', 'povrchy', 'skryti-pohled', 'krov'].map((key): [string, () => Model] => [
-    key,
-    () => {
-      const s = findSample(key);
-      if (!s) throw new Error(`Ukázka ${key} chybí`);
-      return buildSample(s, sequentialIds());
-    },
-  ]),
+  ...['povrchove-srafy', 'povrchy', 'skryti-pohled', 'krov', 'atika', 'plocha-strecha', 'strop-strecha'].map(
+    (key): [string, () => Model] => [
+      key,
+      () => {
+        const s = findSample(key);
+        if (!s) throw new Error(`Ukázka ${key} chybí`);
+        return buildSample(s, sequentialIds());
+      },
+    ],
+  ),
 ];
 
 /** Části modelu, které výpočet přečetl. */

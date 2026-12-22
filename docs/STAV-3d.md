@@ -308,6 +308,23 @@ Po změně modelu se přepočítají a do grafické karty pošlou jen změněné
   (zápis vstupů), `scene-rooms.ts`, `scene-faces.ts`, `gpu-scene.ts` + `element-node.ts`.
 - **Pojistka:** testy porovnávají scénu po každém kroku (i Zpět / Znovu) se scénou od nuly a počítají vytvořené objekty.
 
+Výsledek na zkušebním modelu (`testing/big-model.ts`: 212 stěn, 112 otvorů, 48 skříní, 120 židlí; stejné jádro, bez
+prohlížeče; čas od změny po hotové sítě):
+
+| Změna | Dřív | Teď | Nové sítě dřív → teď |
+|---|---|---|---|
+| židle | 1 777 ms | 31 ms | 1 273 → 2 |
+| skříň | 1 630 ms | 57 ms | 1 273 → 3 |
+| otvor | 1 660 ms | 166 ms | 1 273 → 2 |
+| stěna | 1 559 ms | 338 ms | 1 273 → 10 |
+| název místnosti | 1 848 ms | 13 ms | 1 273 → 0 |
+
+Po 400 změnách zůstává 1 273 sítí a paměť se ustálí (90 MB s plnou historií Zpět). 12 snímků 3D (dům ve všech
+režimech, povrchy, krov, kuchyň, po změnách) je před a po shodných na pixel.
+
+**Rozhodl Code (k potvrzení):** zámek vrstvy ve 3D platí i pro okna a dveře (dřív šly vybrat i v zamčené vrstvě);
+zvýraznění výběru zůstane i po přepnutí režimu zobrazení.
+
 ## Potřebuji od hlavní session (změny jádra)
 
 1. **Exportovat `visibleWalls`** z `view/index.ts` (teď je jen interní). 3D si filtr skládá sám
