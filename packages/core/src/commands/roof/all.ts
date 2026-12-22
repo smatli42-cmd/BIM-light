@@ -11,6 +11,8 @@ import {
   roofTypeUpdate,
   roofTypeUpdateLayer,
 } from './type.ts';
+import { roofTypeCreate } from '../type-library/create.ts';
+import { roofTypePurgeUnused } from '../type-library/purge.ts';
 import { roofMoveEdge, roofMoveVertex, roofSetOutline } from './outline.ts';
 import { DORMER_COMMANDS } from '../dormer/all.ts';
 import { roofTypeSetLayerOverhang, roofTypeSetOverhang } from './overhang.ts';
@@ -32,6 +34,8 @@ export const ROOF_COMMANDS = [
   roofTypeRemoveLayer,
   roofTypeMoveLayer,
   roofTypeUpdateLayer,
+  roofTypeCreate,
+  roofTypePurgeUnused,
   roofTypeSetOverhang,
   roofTypeSetLayerOverhang,
   roofTypeSetEdgeProfiles,

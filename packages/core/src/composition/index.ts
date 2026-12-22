@@ -6,3 +6,4 @@ export {
   storeTypeCompositions,
   syncTypes,
 } from './store.ts';
+export * from './thermal.ts';

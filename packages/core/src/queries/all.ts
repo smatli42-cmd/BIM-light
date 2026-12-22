@@ -64,6 +64,7 @@ import {
   sectionDimSides,
 } from './level-dims.ts';
 import { compositionTagList } from './composition-tags.ts';
+import { typeThermal } from './type-thermal.ts';
 import { compositionList } from './compositions.ts';
 import { slabList, slabOpeningList, slabTypeList } from './slabs.ts';
 import { drainTypeList, roofDrainageCheck, slabDrainage, slabTypeLibrary } from './flat-roof.ts';
@@ -350,6 +351,7 @@ export const CORE_QUERIES = [
   sectionDimSides,
   compositionTagList,
   compositionList,
+  typeThermal,
   elementExtendTarget,
   elementTrimTarget,
   groupList,

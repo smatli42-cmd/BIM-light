@@ -2,8 +2,10 @@
 // a vrstvy skladby (společné příkazy jako u desek). Skladba je sdílená položka projektu (koncepce rozhraní
 // 11a) a musí být „pro střechu“. Vrstvy odspodu; referenční rovina = spodní líc nosné vrstvy (krokve).
 import type { Id } from '../../ids/index.ts';
+import { putDormerType } from '../../dormer/dormer-type.ts';
 import type { Model } from '../../model/types.ts';
-import { roofTypeUsage } from '../../roof/queries.ts';
+import { putElements } from '../../model/update.ts';
+import { allRoofs, roofTypeUsage } from '../../roof/queries.ts';
 import type { RoofType } from '../../roof/types.ts';
 import { typeLayerCommands } from '../composition/type-layers.ts';
 import { S } from '../schema.ts';
@@ -18,19 +20,40 @@ function compositionOfType(m: Model, typeId: Id) {
   return m.compositions[t.compositionId] ?? fail('not-found', `Skladba ${t.compositionId} neexistuje`);
 }
 
-export const roofTypeDuplicate = defineCommand<{ typeId: Id; name?: string; ownComposition?: boolean }>({
+/** Střechy `ids` (vždy typu `from`) přejdou na typ `to`. */
+function reassigned(m: Model, ids: readonly Id[], from: RoofType, to: Id): Model {
+  const roofs = allRoofs(m).filter((r) => ids.includes(r.id) && r.typeId === from.id);
+  if (roofs.length !== new Set(ids).size) fail('invalid-params', `Některá střecha není typu „${from.name}“`);
+  return putElements(
+    m,
+    roofs.map((r) => ({ ...r, typeId: to })),
+  );
+}
+
+interface DuplicateParams {
+  typeId: Id;
+  name?: string;
+  mark?: string;
+  ownComposition?: boolean;
+  roofIds?: Id[];
+}
+
+export const roofTypeDuplicate = defineCommand<DuplicateParams>({
   name: 'roofType.duplicate',
   label: 'Duplikovat typ střechy',
   description:
     'Vytvoří kopii typu střechy. Bez ownComposition sdílí kopie stejnou skladbu (úprava vrstev platí pro ' +
     'oba); s ownComposition: true dostane vlastní kopii skladby (jako Duplikovat v editoru typů). Kopie ' +
-    'nemá odkaz na knihovnu.',
+    'nemá odkaz na knihovnu. mark = značka kopie (jinak stejná); roofIds = střechy tohoto typu, které rovnou ' +
+    'přejdou na kopii („upravit jen kopii“).',
   group: GROUP,
   params: S.object(
     {
       typeId: S.id,
       name: { type: 'string' },
+      mark: { type: 'string' },
       ownComposition: { type: 'boolean', description: 'vlastní kopie skladby' },
+      roofIds: { type: 'array', items: S.id, description: 'střechy typu, které přejdou na kopii' },
     },
     ['typeId'],
   ),
@@ -44,8 +67,9 @@ export const roofTypeDuplicate = defineCommand<{ typeId: Id; name?: string; ownC
       compositionId = ctx.newId();
       m = { ...m, compositions: { ...m.compositions, [compositionId]: { ...c, id: compositionId, name } } };
     }
-    const copy: RoofType = { ...t, id: ctx.newId(), name, compositionId };
-    return { model: put(m, copy), created: [copy.id] };
+    const copy: RoofType = { ...t, id: ctx.newId(), name, mark: p.mark ?? t.mark, compositionId };
+    m = put(m, copy);
+    return { model: p.roofIds ? reassigned(m, p.roofIds, t, copy.id) : m, created: [copy.id] };
   },
 });
 
@@ -74,19 +98,30 @@ export const roofTypeUpdate = defineCommand<{ typeId: Id; name?: string; mark?: 
   },
 );
 
-export const roofTypeDelete = defineCommand<{ typeId: Id }>({
+/** Střechy a typy vikýřů s typem `from` dostanou typ `to`. */
+function replaced(m: Model, from: RoofType, to: Id): Model {
+  const ids = allRoofs(m).flatMap((r) => (r.typeId === from.id ? [r.id] : []));
+  return Object.values(m.dormerTypes)
+    .filter((t) => t.roofTypeId === from.id)
+    .reduce((x, t) => putDormerType(x, { ...t, roofTypeId: to }), reassigned(m, ids, from, to));
+}
+
+export const roofTypeDelete = defineCommand<{ typeId: Id; replacementId?: Id }>({
   name: 'roofType.delete',
   label: 'Smazat typ střechy',
   description:
-    'Smaže typ střechy, který žádná střecha ani typ vikýře nepoužívá (skladba zůstane v projektu).',
+    'Smaže typ střechy (skladba zůstane v projektu). Používají-li ho střechy nebo typy vikýře, je nutná náhrada ' +
+    'replacementId: dostanou náhradní typ, referenční rovina zůstane. Bez náhrady se smazání odmítne.',
   group: GROUP,
-  params: S.object({ typeId: S.id }, ['typeId']),
+  params: S.object({ typeId: S.id, replacementId: S.id }, ['typeId']),
   run(model, p) {
     const t = roofTypeOf(model, p.typeId);
     const n = roofTypeUsage(model, t.id);
-    if (n) fail('invalid', `Typ „${t.name}“ používá ${n} střech nebo typů vikýře`);
-    const { [t.id]: _gone, ...roofTypes } = model.roofTypes;
-    return { model: { ...model, roofTypes } };
+    if (n && !p.replacementId) fail('invalid', `Typ „${t.name}“ používá ${n} střech nebo typů vikýře; zvol náhradu`);
+    if (p.replacementId === t.id) fail('invalid', 'Náhrada musí být jiný typ');
+    const m = p.replacementId ? replaced(model, t, roofTypeOf(model, p.replacementId).id) : model;
+    const { [t.id]: _gone, ...roofTypes } = m.roofTypes;
+    return { model: { ...m, roofTypes } };
   },
 });
 
