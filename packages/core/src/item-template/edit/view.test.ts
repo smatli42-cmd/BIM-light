@@ -23,6 +23,7 @@ describe(`${P}: kóty pohledů`, () => {
     const p = templateDims(T, E, 'front', { part: 'p' }).map(text);
     expect(p.slice(0, 2)).toEqual(['h0 80', 'h0 1040']);
     expect(p).toContain('v0 z_police 150');
+    expect(p.filter((x) => x.startsWith('h'))).toEqual(['h0 80', 'h0 1040', 'h1 šířka 1200']);
   });
   it(`${P}: z boku a v půdorysu jen celkové míry (noha už je zepředu)`, () => {
     expect(templateDims(T, E, 'side').map(text)).toEqual(['h0 hloubka 600', 'v0 výška 420']);

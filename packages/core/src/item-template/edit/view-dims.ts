@@ -95,6 +95,13 @@ function inRows(list: readonly Segment[]): { s: Segment; row: number }[] {
   return out;
 }
 
+/** Vybraný díl s vlastními čísly má řadu jen pro sebe: míry ostatních dílů nepřidají další (maketa A7). */
+function pickedRow(c: Ctx, axis: Axis, rows: { s: Segment; row: number }[]) {
+  const own = `parts.${c.o.part}.${axis}`;
+  if (c.o.all || !rows.some((x) => x.s.kind === 'number' && x.s.path === own)) return rows;
+  return rows.filter((x) => x.row === 0);
+}
+
 const makeDim = (dir: 'h' | 'v', side: 'start' | 'end', s: Segment, row: number): TemplateDim => ({
   ...{ dir, side, row, from: s.from, to: s.to, kind: s.kind, value: s.to - s.from },
   ...(s.key !== undefined && { key: s.key }),
@@ -181,7 +188,7 @@ export function templateDims(
   const height = total(d, e.values, v, env[v]);
   const overall = [width?.key, height?.key].flatMap((k) => (k ? [k] : []));
   const skip = new Set([...overall, ...(view === 'front' ? [] : shownInFront(c))]);
-  const across = inRows(axisSegments(c, h, skip));
+  const across = pickedRow(c, h, inRows(axisSegments(c, h, skip)));
   const last = across.length ? Math.max(...across.map((x) => x.row)) + 1 : 0;
   const up = inRows(axisSegments(c, v, new Set([...skip, ...across.flatMap((x) => x.s.key ?? [])])));
   return [

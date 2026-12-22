@@ -10,7 +10,7 @@ import { MenuItem, MenuSep } from '../kit/Menu.tsx';
 import { templateUses } from './texts.ts';
 
 /** Zpět do půdorysu s nástrojem Předmět a touto šablonou. */
-function placeInPlan(s: Session, t: CustomTemplate) {
+export function placeTemplate(s: Session, t: CustomTemplate) {
   showPlanTab(s, s.active, { kind: 'plan', id: s.viewId });
   Object.assign(itemDefaults(s), { template: t.id, typeId: null });
   s.setTool('item');
@@ -22,7 +22,14 @@ function duplicate(s: Session, t: CustomTemplate) {
   if (id) openTemplateEditor(s, id);
 }
 
-export function TemplateMenu(p: { s: Session; t: CustomTemplate; close: () => void; prefix: string }) {
+export function TemplateMenu(p: {
+  s: Session;
+  t: CustomTemplate;
+  close: () => void;
+  prefix: string;
+  /** Mimo editor: první volba šablonu otevře. */
+  edit?: () => void;
+}) {
   const { s, t, prefix } = p;
   const go = (f: () => void) => () => {
     p.close();
@@ -31,13 +38,16 @@ export function TemplateMenu(p: { s: Session; t: CustomTemplate; close: () => vo
   const used = templateUses(s.model, t.id).types.length > 0;
   return (
     <>
+      {p.edit && (
+        <MenuItem icon="pen" label="Upravit šablonu" testid={`${prefix}-edit`} onClick={go(p.edit)} />
+      )}
       <MenuItem
         icon="item"
         label="Vložit kus do půdorysu"
         testid={`${prefix}-place`}
         disabled={!t.parts.length}
         title={t.parts.length ? undefined : 'Šablona zatím nemá žádný díl'}
-        onClick={go(() => placeInPlan(s, t))}
+        onClick={go(() => placeTemplate(s, t))}
       />
       <MenuItem
         icon="copy"

@@ -191,11 +191,14 @@ test(`${P} PS7: klik na kótu šířky → 1400 překreslí náhled i kóty, vý
   expect((await template(page)).params[0]).toMatchObject({ default: 1200 });
 });
 
-/** Bod kresby obrysu (mm od levého dolního rohu rámu) na stránce. */
+/** Bod kresby obrysu (mm od levého dolního rohu rámu) na stránce, až se plátno po změně okna ustálí. */
 async function drawPoint(page: Page) {
   const canvas = t(page, 'editor2d-canvas');
-  const box = (await canvas.boundingBox())!;
-  const v = JSON.parse((await canvas.getAttribute('data-view'))!) as { s: number; ox: number; oy: number };
+  const place = async () =>
+    JSON.stringify([await canvas.boundingBox(), JSON.parse((await canvas.getAttribute('data-view')) ?? '0')]);
+  let last = '';
+  await expect.poll(async () => last === (last = await place()), { intervals: [150] }).toBe(true);
+  const [box, v] = JSON.parse(last) as [{ x: number; y: number }, { s: number; ox: number; oy: number }];
   return (x: number, y: number) => [box.x + v.ox + x * v.s, box.y + v.oy - y * v.s] as const;
 }
 
@@ -219,13 +222,13 @@ test(`${P} PS7: obrys boku nakreslený v Editoru 2D se po návratu natáhne s m�
   await expect(t(page, 'editor2d-title')).toHaveText('Editor 2D · Obrys dílu Deska');
   await expect(t(page, 'part-outline-check')).toContainText('Uzavřený obrys 1200 × 600 mm');
   // Dosavadní obdélník pryč, nový obrys se zkoseným rohem vpředu vlevo; rohy chytá rám dílu.
-  const at = await drawPoint(page);
-  await page.mouse.click(...at(600, 600));
+  await page.mouse.click(...(await drawPoint(page))(600, 600));
   await page.keyboard.press('Delete');
   await expect(t(page, 'part-outline-check')).not.toContainText('Uzavřený obrys');
   await page.keyboard.type('PL');
   await page.keyboard.press('Enter');
-  for (const [x, y] of [...CORNERS, CORNERS[0]!]) await page.mouse.click(...at(x, y));
+  // Nápověda příkazu se v užším okně zalomí a plátno se posune: poloha se měří u každého bodu.
+  for (const [x, y] of [...CORNERS, CORNERS[0]!]) await page.mouse.click(...(await drawPoint(page))(x, y));
   await expect(t(page, 'part-outline-check')).toContainText('Uzavřený obrys 1200 × 600 mm');
   await t(page, 'editor2d-done').click();
   await expect(t(page, 'tpl-part-panel')).toBeVisible();

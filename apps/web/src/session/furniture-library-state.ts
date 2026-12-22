@@ -10,6 +10,8 @@ export type FurnitureView = '3d' | 'front';
 export type FurnitureCat = string | null;
 export const RECENT_CAT = '\u0000recent';
 export const TEMPLATES_CAT = '\u0000templates';
+/** Vlastní šablony předmětů projektu (editor šablon PS6). */
+export const OWN_TEMPLATES_CAT = '\u0000own-templates';
 
 export interface FurnitureUi {
   readonly cat: FurnitureCat;

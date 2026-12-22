@@ -12,7 +12,7 @@ function usePlace(
   open: boolean,
   anchor: RefObject<HTMLElement | null>,
   pop: RefObject<HTMLElement | null>,
-  side: boolean,
+  side: boolean | 'panel',
 ) {
   useLayoutEffect(() => {
     const [a, el] = [anchor.current, pop.current];
@@ -21,7 +21,12 @@ function usePlace(
     const r = a.getBoundingClientRect();
     const [w, h] = [el.offsetWidth, el.offsetHeight];
     // Podnabídka se s řádkem o kousek překrývá, ať se přejezdem myši nezavře.
-    const x = side ? r.right - 2 : r.left;
+    const x =
+      side === 'panel'
+        ? (a.closest('.tpl-panel')?.getBoundingClientRect() ?? r).right + GAP
+        : side
+          ? r.right - 2
+          : r.left;
     const y = side ? r.top - GAP : r.bottom + GAP;
     const flip = !side && y + h > innerHeight - GAP && r.top - GAP - h > GAP;
     el.style.left = `${Math.max(GAP, Math.min(x, innerWidth - w - GAP))}px`;
@@ -52,6 +57,8 @@ export function Pop(p: {
   button: ComponentChildren;
   class?: string;
   menuClass?: string;
+  /** Nabídka vedle panelu, ať nezakryje pole, která mění. */
+  side?: boolean;
   testid: string;
   title?: string;
   label?: string;
@@ -64,7 +71,7 @@ export function Pop(p: {
   const btn = useRef<HTMLButtonElement>(null);
   const pop = useRef<HTMLDivElement>(null);
   const set = (on: boolean) => (setOpen(on), p.onToggle?.(on));
-  usePlace(open, btn, pop, false);
+  usePlace(open, btn, pop, p.side ? 'panel' : false);
   useAway(open, box, () => set(false));
   return (
     <span class="tpl-pop" ref={box}>

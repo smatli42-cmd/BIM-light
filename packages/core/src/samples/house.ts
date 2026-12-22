@@ -21,6 +21,7 @@ import { houseOutlineWall, houseWallShapes } from './house-wall-shape.ts';
 import { houseCladding, houseMaterials } from './house-materials.ts';
 import { houseFinishes } from './house-finishes.ts';
 import { houseCanopy } from './house-canopy.ts';
+import { houseShelfTable } from './house-template.ts';
 import { savedViewsWithOverrides } from './scenes-pohledy-upravy.ts';
 
 const W = 12000;
@@ -243,6 +244,7 @@ export const HOUSE: Sample = {
     });
     houseAtypAll(c);
     houseMicrowave(c);
+    houseShelfTable(c);
   },
 };
 

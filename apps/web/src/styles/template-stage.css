@@ -67,8 +67,8 @@
   height: 100%;
 }
 .tpl-p {
-  fill: var(--surface-2);
-  stroke: var(--ink);
+  fill: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  stroke: color-mix(in srgb, var(--ink) 85%, var(--paper));
   stroke-width: 1.2;
 }
 .tpl-stage .tpl-p {

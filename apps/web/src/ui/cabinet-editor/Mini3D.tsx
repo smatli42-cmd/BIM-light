@@ -11,11 +11,11 @@ import { useEditorViewer, useLook } from './Editor3D.tsx';
 type Dir = { readonly x: number; readonly y: number };
 
 /** Kamera zepředu zleva, mírně shora: `ex` je osa šířky, `ey` míří dozadu (rámec skříně / sestavy). */
-export function frontAlong(v: Viewer, ex: Dir, ey: Dir) {
+export function frontAlong(v: Viewer, ex: Dir, ey: Dir, up = 0.35) {
   v.fit();
   v.rig.lookAlong(new Vector3(ey.x + 0.5 * ex.x, ey.y + 0.5 * ex.y, 0));
   const cam = v.rig.camera;
-  cam.position.z += cam.position.distanceTo(v.rig.controls.target) * 0.35;
+  cam.position.z += cam.position.distanceTo(v.rig.controls.target) * up;
   v.rig.controls.update();
   v.render();
 }
@@ -27,6 +27,8 @@ export function Mini3D(p: {
   id: string;
   ex: Dir;
   ey: Dir;
+  /** Výška kamery (násobek vzdálenosti); chybí = mírně shora. */
+  up?: number;
   sel: readonly string[];
   testid: string;
 }) {
@@ -38,7 +40,7 @@ export function Mini3D(p: {
   useEffect(() => {
     if (!viewer) return;
     viewer.setSolids(solids);
-    frontAlong(viewer, p.ex, p.ey);
+    frontAlong(viewer, p.ex, p.ey, p.up);
   }, [viewer, solids]);
   useEffect(() => void viewer?.setSelection(p.sel), [viewer, solids, p.sel.join()]);
   return <canvas ref={ref} class="cab-mini-3d" data-testid={p.testid} aria-hidden="true" />;

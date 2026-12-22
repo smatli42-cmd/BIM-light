@@ -1,5 +1,5 @@
 // 3D pohled editoru šablony: tentýž prohlížeč jako editor skříně – otáčení myší, klik vybere díl. V dlaždici je
-// malé 3D bez myši (Mini3D). Kamera zepředu zleva, mírně shora.
+// malé 3D bez myši (Mini3D). Kamera zepředu zprava a shora (maketa A1, A8).
 import type { CustomTemplate } from '@bim-light/core';
 import { useEffect, useRef } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
@@ -12,8 +12,9 @@ import { frontAlong, Mini3D } from '../cabinet-editor/Mini3D.tsx';
 import { badPart } from './TemplateStage.tsx';
 import { templateSolids3d } from './template-solids.ts';
 
+const UP = 0.6;
 const [EX, EY] = [
-  { x: 1, y: 0 },
+  { x: -1, y: 0 },
   { x: 0, y: 1 },
 ];
 const picked = (t: CustomTemplate) => {
@@ -29,6 +30,7 @@ export function TemplateMini3D({ s, t }: { s: Session; t: CustomTemplate }) {
       id={`${t.id} ${JSON.stringify(trialOf(t))} ${badPart(s, t) ?? ''}`}
       ex={EX}
       ey={EY}
+      up={UP}
       sel={picked(t).filter((id) => id !== badPart(s, t))}
       testid="tpl-mini-3d"
     />
@@ -66,7 +68,7 @@ export function Template3D({ s, t, win }: { s: Session; t: CustomTemplate; win: 
   useEffect(() => void viewer?.setSelection(sel), [viewer, e, sel.join()]);
   useEffect(() => {
     if (!viewer) return;
-    const fit = () => frontAlong(viewer, EX, EY);
+    const fit = () => (frontAlong(viewer, EX, EY, UP), dolly(viewer, 1.3));
     fit();
     const off = setMainView(win, { zoom: (k) => dolly(viewer, k), fit, percent: () => null });
     s.changed('cursor');

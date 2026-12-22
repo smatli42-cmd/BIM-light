@@ -102,7 +102,7 @@ předmět a v IFC se ukládají jako IfcSanitaryTerminal. Ukázka: `?ukazka=zari
 **Vlastní šablona** je šablona předmětu popsaná daty místo kódu – jako parametrická rodina v Revitu: míry
 s rozsahy (šířka 600–2000), odvozené hodnoty a kontroly vzorcem („Police musí být pod deskou.“) a díly (kvádr,
 zaoblený kvádr, válec…) s polohou a rozměry ze vzorců, se zrcadlením, opakováním a podmínkou (police jen když
-je zapnutá). Zakládá ji hlavně AI přes MCP; v nástroji **Předmět** je pak v seznamu s označením „(vlastní)“
+je zapnutá). Zakládá ji AI přes MCP nebo ty v [editoru šablon](napoveda:editor-sablon); v nástroji **Předmět** je pak v seznamu s označením „(vlastní)“
 a kusy se vkládají a mění jako u vestavěných šablon (míra ano/ne je zaškrtávátko).
 
 - **Funkce** šablony (nábytek, spotřebič, zařizovací předmět, elektro, osvětlení, ostatní) určí druh kusu

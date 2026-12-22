@@ -175,7 +175,7 @@ const MOUNT_TEXT: Readonly<Record<string, string>> = {
 
 export function itemText(t: CustomTemplate): string {
   const where = (t.mounts ?? ['free']).map((k) => MOUNT_TEXT[k] ?? k).join(', ');
-  return `${FUNCTION_RULES[t.function ?? 'furniture'].label}, ${where}, značka ${t.markPrefix}`;
+  return `${FUNCTION_RULES[t.function ?? 'furniture'].label}, ${where}${t.parts.length ? `, značka ${t.markPrefix}` : ''}`;
 }
 
 export const roleLabel = (t: CustomTemplate, key: string) =>

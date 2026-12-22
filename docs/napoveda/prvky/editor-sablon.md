@@ -1,0 +1,63 @@
+---
+id: editor-sablon
+nazev: Editor vlastních šablon
+oddil: Prvky stavby
+poradi: 46
+---
+Editor postaví nebo upraví **vlastní šablonu** nábytku bez AI – jako editor rodin v Revitu nebo objektů
+v Archicadu. Šablona jsou **míry** (šířka, výška, noha…) a **díly**, jejichž poloha a rozměry se z měr počítají.
+Je zatím za přepínačem: otevři program s `?flags=editor-sablon` a scénu
+[Editor vlastních šablon](ukazka:editor-sablon).
+
+## Jak otevřít
+
+- **Upravit šablonu** v info boxu vybraného kusu z vlastní šablony.
+- **Nová šablona** v info boxu nástroje **Předmět**; začíná se třemi mírami a bez dílů.
+- **Knihovna › Nábytek › Vlastní šablony**: ⋯ na dlaždici nabídne Upravit šablonu, vlevo je + Nová šablona;
+  klik na dlaždici vloží kus do výkresu.
+
+Editor má vlastní záložku. Vlevo je paleta, uprostřed půdorys, pohled zepředu, zboku a 3D (klik na malé okno
+ho vymění za hlavní), vpravo panel se sekcemi **Míry, Díly, Materiály, Vztahy a kontroly, Předmět**.
+
+## Míry
+
+- Číslo u míry je **zkoušená hodnota**: mění jen kresbu, šablona zůstane. Totéž udělá **klik na kótu** v kresbě.
+  **Vrátit výchozí** v záhlaví ji zruší.
+- Klik na název míry ji rozbalí: název, jméno ve vzorcích, výchozí hodnota, krok, meze a jednotka. Přejmenovaná
+  míra se přepíše i ve vzorcích. Použitou míru odebrat nejde, řádek řekne, kde se používá.
+
+## Díly
+
+Díl přidáš v paletě nebo tlačítkem **Přidat díl**; vybereš ho v kresbě nebo v seznamu. Do pole polohy
+a rozměru patří číslo, míra nebo vzorec (`výška - deska`); pod polem je výsledek v mm.
+
+- **Šipka v poli** nabídne pevné číslo, míru, vzorec nebo z čísla udělá novou míru.
+- **Umístit** napíše vzorec za tebe: na začátek, na střed, na konec, přes celou šířku, za jiný díl nebo až
+  k němu (noha pod desku).
+- **Opakování a zrcadlení** – jedna noha, dva kusy dozadu a zrcadlo do šířky dají čtyři nohy se společnými
+  vzorci.
+- **Kdy se kreslí** – vždy, nebo jen když platí podmínka (police jen se zaškrtnutou mírou).
+
+Chybný vzorec zůstane červeně v poli s návrhem opravy; kresba drží poslední platný vzorec.
+
+## Obrys dílu
+
+Díl s tvarem **Vytažený obrys** má tlačítko **Kreslit obrys…**. Otevře
+[Editor 2D](napoveda:editor-2d) s čárkovaným rámem dílu, na který se kreslení přichytí, a ostatními díly šedě.
+Vpravo zvolíš směr vytažení a co s obrysem udělá změna míry: **natáhnout** nebo **držet tvar**. **Hotovo** vrátí obrys
+do šablony jedním krokem Zpět. Obrys musí být jeden a uzavřený; otvor udělej dílem Výřez.
+
+## Zkouška rozsahů
+
+Přepočítá šablonu pro nejmenší, výchozí a největší hodnotu každé míry. Klik na políčko ukáže kus v té velikosti;
+u nálezu je oprava meze nebo úprava kontroly. **Kontrola** je vzorec, který musí platit, a věta,
+kterou uvidíš u kusu, když neplatí.
+
+Každá změna je jeden krok Zpět a kusy v půdorysu se přepočítají samy.
+
+## Pro AI
+
+Stejné úpravy jdou příkazy `itemTemplate.new`, `itemTemplate.setParam`, `itemTemplate.setFormula`,
+`itemTemplate.addPart`, `itemTemplate.setPart`, `itemTemplate.placePart`, `itemTemplate.setCheck`,
+`itemTemplate.editOutline` a `itemTemplate.applyOutline`; zkoušku rozsahů vrátí dotaz `itemTemplate.flexMatrix`,
+možnosti umístění `itemTemplate.placements`.

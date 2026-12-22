@@ -171,6 +171,25 @@ Body 1–7 odsouhlasené s akceptačním listem (2026-12-19); potvrdí je schvá
 9. Mění se formát dat (nová hodnota `mounts`) a AI cestu přepínač neschová → náhled `nahledy/vlastni-madla`,
    `SCHEMA_VERSION` +1, bez přepínače `?flags=`.
 
+## PS6 a PS7 – editor šablon (za přepínačem `editor-sablon`, 2026-12-22)
+
+Hotové podle schválené makety `docs/maketa-editor-sablon.md`, varianta A. Ukázka `?ukazka=editor-sablon`, nápověda
+`docs/napoveda/prvky/editor-sablon.md`. Formát dat se nemění.
+
+### Rozhodl Code (k potvrzení)
+
+1. Prázdná nová šablona se uloží s nulou dílů; vložit kus z ní jde až s prvním dílem.
+2. Zkoušené hodnoty měr a nedopsaný chybný vzorec jsou jen stav okna, do projektu se nezapisují.
+3. „V půdorysu“ u dílu je jen ke čtení („podle polohy“) – jiná volba by měnila formát dat.
+4. Materiály patří typu předmětu, ne šabloně; bez typu v projektu sekce ukáže jen skupiny.
+5. Vybraný díl s vlastními čísly má v kresbě řadu kót jen pro sebe (maketa A7).
+6. Obrys dílu se kreslí v Editoru 2D do dočasného bloku; Hotovo ho převezme a smaže, celé je to jeden krok Zpět.
+   Otvor v obrysu se odmítne s radou přidat díl Výřez.
+7. Hotovo beze změny kresby nechá v obrysu původní vzorce.
+8. Knihovna programu šablony předmětů zatím nenese, proto je vstup z knihovny oddíl „Vlastní šablony“
+   (šablony tohoto projektu) v kartě Nábytek.
+9. Druhy dílů se berou z registru; neznámý druh se ukáže jen ke čtení.
+
 ## Předávka pro PS2
 
 Vše z `@bim-light/core` (soubor `packages/core/src/item-template/index.ts`):

@@ -12,6 +12,7 @@ import { useState } from 'preact/hooks';
 import { manageAtyp } from '../../../session/atyp-library.ts';
 import {
   furnitureUi,
+  OWN_TEMPLATES_CAT,
   RECENT_CAT,
   setFurnitureUi,
   TEMPLATES_CAT,
@@ -23,6 +24,7 @@ import { CategoryRow, SearchBox, SideSection } from '../kit.tsx';
 import { FurnitureGrid } from './FurnitureGrid.tsx';
 import { FurnitureCategoryMenu } from './FurnitureMenus.tsx';
 import { ItemPanel } from './ItemPanel.tsx';
+import { OwnTemplates, OwnTemplatesGrid } from './OwnTemplates.tsx';
 
 const plain = (t: string) =>
   t
@@ -141,6 +143,7 @@ function Side({ s, ui, all }: { s: Session; ui: FurnitureUi; all: readonly AtypE
         ))}
         <NewCategory s={s} />
       </SideSection>
+      <OwnTemplates s={s} ui={ui} />
       <Templates s={s} ui={ui} />
     </aside>
   );
@@ -170,14 +173,18 @@ export function FurnitureTab({ s }: { s: Session }) {
   return (
     <div class="lib-body">
       <Side s={s} ui={ui} all={all} />
-      <FurnitureGrid
-        s={s}
-        ui={ui}
-        title={title}
-        note={note}
-        entries={templates ? null : shownFurniture(ui, all)}
-        templates={templates ? templatesOf(s, ui.query) : []}
-      />
+      {ui.cat === OWN_TEMPLATES_CAT ? (
+        <OwnTemplatesGrid s={s} ui={ui} />
+      ) : (
+        <FurnitureGrid
+          s={s}
+          ui={ui}
+          title={title}
+          note={note}
+          entries={templates ? null : shownFurniture(ui, all)}
+          templates={templates ? templatesOf(s, ui.query) : []}
+        />
+      )}
       <ItemPanel s={s} ui={ui} />
     </div>
   );

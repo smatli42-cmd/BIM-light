@@ -109,6 +109,7 @@ export function PlaceMenu(x: PlaceProps) {
   const { s, t, part, axis } = x;
   return (
     <Pop
+      side
       class="btn-link tpl-place"
       testid={`tpl-place-${axis}`}
       title={`Umístit díl ${part.name}: ${HEAD[axis].toLowerCase()}`}
