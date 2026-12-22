@@ -10,6 +10,21 @@ const minus = (a: Uvw, b: Uvw): Uvw => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b
 const len = (a: Uvw) => Math.hypot(a.x, a.y, a.z);
 const along = (p: Uvw, d: Uvw, k: number): Uvw => ({ x: p.x + d.x * k, y: p.y + d.y * k, z: p.z + d.z * k });
 
+/** Směr obrysu v bodě i (jednotkový; shodné sousední body přeskočí). */
+function tangent(pts: readonly Uvw[], i: number): Uvw {
+  const far = (step: 1 | -1) => {
+    for (let k = 1; k < pts.length; k++) {
+      const q = at(pts, (i + step * k + pts.length * k) % pts.length);
+      if (len(minus(q, at(pts, i))) > 1e-6) return q;
+    }
+    return at(pts, i);
+  };
+  const d = minus(far(1), far(-1));
+  const l = len(d) || 1;
+  return { x: d.x / l, y: d.y / l, z: d.z / l };
+}
+const across = (a: Uvw, e: Uvw) => along(a, e, -(a.x * e.x + a.y * e.y + a.z * e.z));
+
 /** Prstence oblouku místo prstence `k`; číslo = nejvíc, co se vejde. */
 function arcAt(rings: readonly LoftRing[], k: number, r: number): LoftRing[] | number {
   const [a, c, b] = [at(rings, k - 1), at(rings, k), at(rings, k + 1)];
@@ -18,18 +33,22 @@ function arcAt(rings: readonly LoftRing[], k: number, r: number): LoftRing[] | n
   let [most, turn] = [Infinity, 0];
   const cols = c.pts.map((p, i) => {
     const [u, v] = [minus(p, at(a.pts, i)), minus(at(b.pts, i), p)];
-    const [lu, lv] = [len(u), len(v)];
-    if (lu < 1e-6 || lv < 1e-6) return { p, u, v, ku: 0, kv: 0 };
-    const angle = Math.acos(Math.max(-1, Math.min(1, (u.x * v.x + u.y * v.y + u.z * v.z) / (lu * lv))));
+    // Poloměr se měří kolmo na obrys: sloupce bodů běží ke dnu i šikmo a oblouk by tam byl užší.
+    const e = tangent(c.pts, i);
+    const [m, n] = [across(u, e), across(v, e)];
+    const [lu, lv] = [len(m), len(n)];
+    if (lu < 1e-6 || lv < 1e-6) return { p, u, v, ku: 0, kv: 0, cos: 1 };
+    const cos = Math.max(-1, Math.min(1, (m.x * n.x + m.y * n.y + m.z * n.z) / (lu * lv)));
+    const angle = Math.acos(cos);
     const t = Math.tan(angle / 2);
     if (t > 1e-6) most = Math.min(most, (lu * at(room, 0)) / t, (lv * at(room, 1)) / t);
     turn = Math.max(turn, angle);
-    return { p, u, v, ku: (r * t) / lu, kv: (r * t) / lv };
+    return { p, u, v, ku: (r * t) / lu, kv: (r * t) / lv, cos };
   });
   if (r > most + 1e-6) return Math.floor(most);
   const n = filletSteps(r, turn);
   return Array.from({ length: n + 1 }, (_, j) => ({
-    pts: cols.map(({ p, u, v, ku, kv }) => arcPoint(along(p, u, -ku), p, along(p, v, kv), j / n)),
+    pts: cols.map(({ p, u, v, ku, kv, cos }) => arcPoint(along(p, u, -ku), p, along(p, v, kv), j / n, cos)),
     ...(j === n && c.edge !== undefined ? { edge: c.edge } : { smooth: true }),
   }));
 }

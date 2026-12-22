@@ -51,6 +51,31 @@ describe(Z, () => {
     expect(meshVolume(at(50))).toBeLessThan(meshVolume(at()));
   });
 
+  it(`${Z} 1: poloměr je kolmo na obrys, i když sloupce bodů běží k výpusti šikmo`, () => {
+    const m = meshOf(
+      loft(
+        [
+          { at: 0, contour: rect(800, 500) },
+          { at: 400, contour: rect(800, 500) },
+        ],
+        {
+          hollow: {
+            sections: [
+              { at: 400, contour: rect(700, 400) },
+              { at: 60, contour: rect(700, 400), fillet: 40, edge: true },
+              { at: 59, contour: { ellipse: [60, 60] }, shift: [0, -100] },
+            ],
+          },
+        },
+      ),
+    );
+    // Oblouk mezi svislou zadní stěnou (y = 100) a skoro vodorovným dnem končí 40 mm od ní po celé délce.
+    const floor = m.edges.map((l) => l.map((i) => m.points[i]!)).find((l) => l[0]!.z < 100 && l[0]!.z > 1)!;
+    const back = floor.filter((p) => Math.abs(p.x - 500) < 270 && p.y < 200);
+    expect(back.length).toBeGreaterThan(4);
+    for (const p of back) expect(Math.abs(p.y - 140)).toBeLessThan(1.5);
+  });
+
   it(`${Z} 2: zaoblení se nepočítá do limitu osmi obrysů a hrana po něm nezůstane`, () => {
     const many = Array.from({ length: 8 }, (_, i) => ({
       ...{ at: i * 50, contour: rect(300 + (i % 2) * 60, 300 + (i % 2) * 60) },

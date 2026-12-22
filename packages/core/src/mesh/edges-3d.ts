@@ -113,6 +113,13 @@ const total = (pieces: readonly Piece[]) => pieces.reduce((s, x) => s + dist(x.p
 
 const HIDDEN = new Set(['smooth', 'buried']);
 
+/** Slabý zlom se rozhodne za celou hranu: kde převažuje plynulý povrch, zbyly by z ní jen útržky. */
+function settled(pieces: readonly Piece[]): readonly Piece[] {
+  const sum = (kinds: readonly string[]) => total(pieces.filter((x) => kinds.includes(kindOf(x.turn))));
+  const turn = sum(['weak', 'sharp']) < sum(['smooth', 'round']) ? 'smooth' : 'sharp';
+  return pieces.map((x) => (x.turn === 'weak' ? { ...x, turn } : x));
+}
+
 /** Krátký ostrý úsek uprostřed plynulé nebo schované spáry (dva díly s různě zaobleným rohem) je útržek, ne hrana. */
 function withoutChips(pieces: readonly Piece[]): readonly Piece[] {
   const groups: Piece[][] = [];
@@ -153,8 +160,8 @@ function visibleLines(m: TriMesh, bodies: readonly Body[], hiding: readonly Body
       const own = edgeTurn(p, axes, (x, y, z) => close.some((q) => q.inside(x, y, z)));
       return always.has(e) && own !== 'buried' ? 'sharp' : own;
     });
-    for (const { p, q, turn } of evened(withoutChips(pieces))) {
-      if (turn === 'smooth' || turn === 'buried') continue;
+    for (const { p, q, turn } of evened(withoutChips(settled(pieces)))) {
+      if (turn === 'smooth' || turn === 'buried' || turn === 'weak') continue;
       const to = turn === 'sharp' ? lines : rounded;
       to.push(p.x, p.y, p.z, q.x, q.y, q.z);
       if (turn !== 'sharp') for (const n of turn) to.push(n.x, n.y, n.z);

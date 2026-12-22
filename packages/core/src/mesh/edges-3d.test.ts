@@ -64,6 +64,39 @@ describe(H, () => {
     expect(levels(def(part('a', tub(2, 12)))).sharp).toEqual([0, 200]);
   });
 
+  it(`${H} 7: dno se spádem k výpusti blízko zadní stěny – po zaoblené hraně nezbudou útržky`, () => {
+    const s = tub(2, 0);
+    const [rim] = s.hollow!.sections;
+    const basin: LoftShape = {
+      ...s,
+      hollow: {
+        rimFillet: 2,
+        sections: [
+          rim!,
+          { at: 40, slope: [70, 70, 84, 70], fillet: 12, edge: true },
+          { at: 29, contour: { ellipse: [77, 77] }, shift: [0, -85], edge: true },
+          { at: 22, contour: { ellipse: [50, 50] }, shift: [0, -85] },
+        ],
+      },
+    };
+    const { e } = levels(def(part('a', basin)));
+    let drain = 0;
+    for (let i = 0; i < e.lines.length; i += 6) {
+      const [x, y, z, x1, y1, z1] = e.lines.slice(i, i + 6) as [
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+      ];
+      if (Math.abs(z - 29) < 0.01) drain += Math.hypot(x1 - x, y1 - y, z1 - z);
+      else expect(z < 23 || z > 150, `úsek ve výšce ${z.toFixed(1)}`).toBe(true);
+    }
+    // Hrana prohlubně kolem výpusti je buď celá, nebo žádná.
+    expect(drain === 0 || drain > 0.95 * Math.PI * 77, `kolem výpusti ${Math.round(drain)} mm`).toBe(true);
+  });
+
   it(`${H} 4: vypuklý okraj do R 15 zůstane jako zaoblená hrana s normálami nahoru a dovnitř`, () => {
     for (const r of [4, 5, 12, 15]) {
       const { rounded, e } = levels(def(part('a', tub(r, 50))));

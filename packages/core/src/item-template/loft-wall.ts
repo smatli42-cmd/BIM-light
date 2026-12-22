@@ -151,11 +151,11 @@ export const filletSteps = (r: number, turn: number) => {
 const lift = (q: Vec2, w: number): Uvw => ({ x: q.x, y: q.y, z: w });
 const sub = (a: Uvw, b: Uvw): Uvw => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
 
-/** Bod oblouku (kuželosečky) A → B s tečnami k rohu C. */
-export function arcPoint(a: Uvw, c: Uvw, b: Uvw, t: number): Uvw {
+/** Bod oblouku (kuželosečky) A → B s tečnami k rohu C; `cosine` = kosinus zlomu, když tečny neleží kolmo na hranu. */
+export function arcPoint(a: Uvw, c: Uvw, b: Uvw, t: number, cosine?: number): Uvw {
   const [u, v] = [sub(c, a), sub(b, c)];
   const l = Math.hypot(u.x, u.y, u.z) * Math.hypot(v.x, v.y, v.z);
-  const cos = l > 1e-12 ? (u.x * v.x + u.y * v.y + u.z * v.z) / l : 1;
+  const cos = cosine ?? (l > 1e-12 ? (u.x * v.x + u.y * v.y + u.z * v.z) / l : 1);
   const g = Math.sqrt(Math.max(0, (1 + cos) / 2));
   const [ka, kc, kb] = [(1 - t) ** 2, 2 * t * (1 - t) * g, t * t];
   const s = ka + kc + kb;

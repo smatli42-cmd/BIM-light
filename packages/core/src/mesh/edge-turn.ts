@@ -11,6 +11,8 @@ const MIDDLE = 4;
 const WIDE = [14, 8] as const;
 /** Odchylka hmoty od půlkruhu (rad), od které je hrana vidět – stejná mez jako hladké stínování. */
 const SHARP = (25 * Math.PI) / 180;
+/** Do této odchylky (rad) je zlom slabý: podél hrany mívá místa nad mezí i pod ní, rozhodne se za celou hranu. */
+const WEAK = (40 * Math.PI) / 180;
 /** Náznak vypuklosti na středním kruhu (zaoblení R 15 tu má asi 7°). */
 const HINT = (4 * Math.PI) / 180;
 /**
@@ -103,18 +105,19 @@ function sideNormals(p: Vec3, axes: Axes, r: number, inside: InsideTest): readon
 }
 
 /**
- * Hrana v bodě: `sharp` = kreslí se vždy, dvojice normál = zaoblená vypuklá hrana (nekreslí se tam, kde její oblouk
+ * Hrana v bodě: `sharp` = kreslí se vždy, `weak` = zlom těsně nad mezí (rozhodne celá hrana), dvojice normál = zaoblená vypuklá hrana (nekreslí se tam, kde její oblouk
  * tvoří obrys – byla by dvakrát), `smooth` = povrch jde plynule, `buried` = uvnitř hmoty.
  */
-export type EdgeTurn = 'sharp' | 'smooth' | 'buried' | readonly [Vec3, Vec3];
+export type EdgeTurn = 'sharp' | 'weak' | 'smooth' | 'buried' | readonly [Vec3, Vec3];
 
 export function edgeTurn(p: Vec3, axes: Axes, inside: InsideTest): EdgeTurn {
   const small = solidArc(p, axes, SMALL, inside);
   if (small === 'full') return 'buried';
   // Víc oblouků na nejmenším kruhu = skutečná spára nebo plech.
-  if (!isArc(small) || Math.abs(turnOf(small)) > SHARP) return 'sharp';
+  if (!isArc(small)) return 'sharp';
+  if (Math.abs(turnOf(small)) > SHARP) return Math.abs(turnOf(small)) > WEAK ? 'sharp' : 'weak';
   const middle = solidArc(p, axes, MIDDLE, inside);
-  if (isArc(middle) && turnOf(middle) > SHARP) return 'sharp';
+  if (isArc(middle) && turnOf(middle) > SHARP) return turnOf(middle) > WEAK ? 'sharp' : 'weak';
   // Nejdřív náznak zblízka: velký kruh kolem tenkého okraje by za vypuklou hranu vzal celý okraj.
   if (!isArc(middle) || turnOf(middle) > -HINT) return 'smooth';
   for (const r of WIDE) {
