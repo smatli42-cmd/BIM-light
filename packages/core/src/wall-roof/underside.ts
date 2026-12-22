@@ -1,11 +1,13 @@
 // Spodní líc střechy po rovinách (střechy S3): spodní plocha nejspodnější vrstvy skladby každé roviny
 // (roof/solids.ts) jako mnohoúhelník v půdorysu + rovina z = a·x + b·y + c. Z něj se dořezávají stěny
 // a počítá světlá výška podkroví. Jen výpočet, pamatuje se pro jeden stav modelu.
+import { difference, planePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Vec3 } from '../roof/skeleton.ts';
-import { roofSolids } from '../roof/solids.ts';
+import { roofSolids, type RoofSolid } from '../roof/solids.ts';
+import { joinedCeilings } from '../slab-roof/solids.ts';
 import { allRoofs, findRoof } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
 import { signedArea } from '../slab/geometry.ts';
@@ -49,6 +51,35 @@ export function planeOf(pts: readonly Vec3[]): ZPlane | null {
   return { a, b, c: m.z - a * m.x - b * m.y };
 }
 
+/** Plocha s půdorysem `ring` a rovinou bodů `pts` (svislá nebo prázdná → null). */
+function faceOf(roofId: Id, pts: readonly Vec3[], ring: readonly Vec2[]): RoofFace | null {
+  const plane = planeOf(pts);
+  const polygon = ring.map((p) => ({ x: p.x, y: p.y }));
+  if (!plane || Math.abs(signedArea(polygon)) < 1) return null;
+  return { roofId, polygon: signedArea(polygon) < 0 ? polygon.reverse() : polygon, ...plane };
+}
+
+/**
+ * Spodní líc střechy s napojeným stropem (slab-roof/): společné vrstvy končí v pokosu se stropem a nad ním
+ * pokračují jen horní vrstvy, takže spodní líc je v každém místě ta nejnižší vrstva, která tam je. Štít tak
+ * dojde nad stropem ke krytině a nezůstane uťatý u podhledu (fronta-nalezu-2 DP-4).
+ */
+function lowestFaces(solids: readonly RoofSolid[], roofId: Id): RoofFace[] {
+  const out: RoofFace[] = [];
+  for (const edge of new Set(solids.map((s) => s.plane))) {
+    const covered: Vec2[][] = [];
+    const layers = solids.filter((s) => s.plane === edge).sort((a, b) => a.layer - b.layer);
+    for (const s of layers)
+      // Pokos je šikmý: mezi spodní a horní hranou vrstvy platí dál její spodní rovina.
+      for (const ring of [s.bottom, s.top]) {
+        const free = difference(planePolygon(ring), covered);
+        out.push(...free.flatMap((p) => faceOf(roofId, s.bottom, p.outer) ?? []));
+        covered.push(ring.map((p) => ({ x: p.x, y: p.y })));
+      }
+  }
+  return out;
+}
+
 const cache = new WeakMap<Model, Map<string, RoofFace[]>>();
 
 /** Líc střechy po rovinách: spodní líc vrstvy `at` (výchozí nejspodnější), nebo horní líc nejvyšší vrstvy. */
@@ -60,13 +91,13 @@ function roofFaces(model: Model, roof: Roof, side: 'bottom' | 'top', at = 0): Ro
   if (hit) return hit;
   const solids = roofSolids(model, roof);
   const layer = side === 'bottom' ? at : Math.max(0, ...solids.map((x) => x.layer));
-  const out: RoofFace[] = [];
-  for (const s of solids.filter((x) => x.layer === layer)) {
-    const plane = planeOf(s[side]);
-    const polygon = s[side].map((p) => ({ x: p.x, y: p.y }));
-    if (!plane || Math.abs(signedArea(polygon)) < 1) continue;
-    out.push({ roofId: roof.id, polygon: signedArea(polygon) < 0 ? polygon.reverse() : polygon, ...plane });
-  }
+  const out =
+    side === 'bottom' && joinedCeilings(model, roof.id).length
+      ? lowestFaces(
+          solids.filter((x) => x.layer >= layer),
+          roof.id,
+        )
+      : solids.filter((x) => x.layer === layer).flatMap((s) => faceOf(roof.id, s[side], s[side]) ?? []);
   byRoof.set(key, out);
   return out;
 }
