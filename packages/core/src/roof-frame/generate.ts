@@ -4,6 +4,7 @@
 import { BEAM_IFC, type Beam, type BeamEndCut, type BeamPoint } from '../beam/types.ts';
 import type { Id, IdGenerator } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { keepSame } from '../model/same.ts';
 import { putElements, removeElements } from '../model/update.ts';
 import { findRoof } from '../roof/queries.ts';
 import { frameMembers } from './members.ts';
@@ -78,8 +79,13 @@ export function generateFrame(model: Model, frame: RoofFrame, newId: IdGenerator
   for (const m of specs) if (!ids.has(m.key)) ids.set(m.key, byKey.get(m.key)?.id ?? newId());
   const next = specs
     .filter((m) => !byKey.get(m.key)?.generator?.locked)
-    .map((m) => toBeam(frame, storey, m, ids.get(m.key) as Id, ids, byKey.get(m.key)));
+    .map((m) => {
+      const old = byKey.get(m.key);
+      return keepSame(old, toBeam(frame, storey, m, ids.get(m.key) as Id, ids, old));
+    });
   const keep = new Set(next.map((b) => b.id));
   const gone = existing.filter((b) => !b.generator?.locked && !keep.has(b.id)).map((b) => b.id);
+  // Krov vyšel stejně (fronta 21-1): model beze změny, nic navázaného se nepočítá znovu.
+  if (!gone.length && next.every((b) => model.elements[b.id] === b)) return model;
   return putElements(removeElements(model, gone), next);
 }

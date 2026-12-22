@@ -151,7 +151,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
 | 19-1 | střední | C | Geometrie střechy (kostra, roviny) nemá mezipaměť a volá se ze 42 míst (`roof/planes.ts`). |
-| 21-1 | střední | C | Přepočet krovu vytvoří každý nezamčený trám znovu jako nový objekt, i když vyjde stejně (`roof-frame/generate.ts`). *(podezření)* |
 | 23-1 | střední | C | Přepočet vikýře zapíše všechny nezamčené díly znovu, i když vyjdou stejně (`dormer/generate.ts`). *(podezření)* |
 | 19-2 | nízký | A | Kopie střechy přebírá `generator` a `joinRoof` – kopie střechy vikýře tvrdí, že patří témuž vikýři (`commands/roof/edit.ts`). *(podezření)* |
 | 19-3 | nízký | A | Na roviny a hrany střechy se odkazuje pořadovým číslem – úprava obrysu posune vazby vikýře a stropu (`commands/roof/outline.ts`). *(podezření)* |
