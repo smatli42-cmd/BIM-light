@@ -1,7 +1,7 @@
 // Kování a průhyb polic skříní (nábytek E4b): seznam kování po dílcích (id, druh, hostitel, počet, poloha
 // a kvádry položek) a rozpětí polic s hláškou průhybu – AI vidí totéž, co editor skříně (základ 15).
 import { allCabinets } from '../cabinet/draw-view.ts';
-import { fittingBoxes } from '../cabinet/fittings.ts';
+import { fittingItemBoxes } from '../cabinet/custom-parts.ts';
 import { SHELF_SPANS, shelfSpans } from '../cabinet/spans.ts';
 import { S } from '../commands/schema.ts';
 import type { Model } from '../model/types.ts';
@@ -25,7 +25,7 @@ export const cabinetFittingsQuery = defineQuery<{ cabinetId?: string }, unknown>
         id: c.id,
         mark: c.mark,
         name: c.name,
-        fittings: (c.fittings ?? []).map((f) => ({ ...f, items: fittingBoxes(c, f) })),
+        fittings: (c.fittings ?? []).map((f) => ({ ...f, items: fittingItemBoxes(m, c, f) })),
         spans: shelfSpans(m, c),
       })),
   }),

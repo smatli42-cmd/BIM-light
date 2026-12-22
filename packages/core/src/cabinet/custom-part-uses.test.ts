@@ -8,6 +8,7 @@ import type { Model } from '../model/types.ts';
 import { checkIntegrity } from '../integrity/index.ts';
 import { TRAPEZOID_FRAME, X_FRAME } from '../item-template/example-parts.ts';
 import { fixture } from '../testing/fixture.ts';
+import { partHits } from './part-clash.ts';
 import { cabinetClashes } from './clash.ts';
 import { cabinetCustomParts } from './custom-parts.ts';
 import { cabinetSolids } from './solids.ts';
@@ -54,6 +55,57 @@ describe(`${P} 6: kolize vlastních dílů`, () => {
     expect(hit?.message).toMatch(/podpěra police Ohýbaná konzole \(2 ks\) naráží do dílce/);
     const kinds = f.editor.query('model.check', {});
     expect(kinds.ok && JSON.stringify(kinds.data)).toMatch(/partClash/);
+  });
+
+  it(`${P} 6: hloubka nárazu je z celého průniku, ne z jedné vrstvy výšky`, () => {
+    const { f, c } = table({ template: 'x-frame' });
+    const top = c().boards[0]!;
+    // Svislá deska 400 mm přes rám u levého konce stolu.
+    const board = { ...top, id: 'dX', gen: undefined, outline: undefined, orientation: 'front' as const };
+    const extra = { ...board, x: 0, y: 380, z: 100, length: 400, width: 500, thickness: 40 } as never;
+    const [hit] = partHits(f.model, { ...c(), boards: [...c().boards, extra] });
+    expect(hit?.boardId).toBe('dX');
+    expect(hit?.depth).toBeGreaterThan(30);
+  });
+
+  it(`${P} 5: police mělčí než podpěra – příkaz ji odmítne, po zúžení police to řekne kontrola`, () => {
+    const f = fixture();
+    const [id] = f.run('cabinet.create', {
+      storeyId: f.storeyId,
+      point: vec(0, 0),
+      width: 900,
+      height: 400,
+      depth: 250,
+    });
+    f.run('cabinet.fromTemplate', { cabinetId: id, template: 'shelf-wall' });
+    const c = () => f.model.cabinets[id as string] as Cabinet;
+    const ids = { cabinetId: id, fittingId: c().fittings![0]!.id };
+    const part = { template: 'bent-bracket' };
+    f.run('cabinet.updateFitting', { ...ids, part });
+    expect(cabinetClashes(f.model)).toEqual([]);
+    f.run('cabinet.setBoard', { cabinetId: id, boardId: c().boards[0]!.id, width: 60 });
+    expect(cabinetClashes(f.model).map((x) => x.message)).toEqual([
+      expect.stringMatching(/Podpěra Ohýbaná konzole .* je hlubší než police/),
+    ]);
+    f.run('cabinet.updateFitting', { ...ids, part: null });
+    const r = f.editor.execute('cabinet.updateFitting', { ...ids, part });
+    expect(!r.ok && r.error.message).toMatch(/je hlubší než police/);
+  });
+
+  it(`${P} 8: dotaz cabinet.fittings vrátí i kvádry vlastní podpěry`, () => {
+    const f = fixture();
+    const [id] = f.run('cabinet.create', {
+      storeyId: f.storeyId,
+      point: vec(0, 0),
+      width: 900,
+      height: 400,
+      depth: 250,
+    });
+    f.run('cabinet.fromTemplate', { cabinetId: id, template: 'shelf-wall' });
+    f.run('cabinet.updateFitting', { cabinetId: id, fittingId: 'k1', part: { template: 'bent-bracket' } });
+    const r = f.editor.query('cabinet.fittings', { cabinetId: id });
+    const data = (r.ok ? r.data : null) as { cabinets: { fittings: { items: unknown[] }[] }[] } | null;
+    expect(data?.cabinets[0]?.fittings[0]?.items).toHaveLength(2);
   });
 });
 

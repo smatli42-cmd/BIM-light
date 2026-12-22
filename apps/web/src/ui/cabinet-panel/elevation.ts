@@ -7,7 +7,7 @@ import {
   cabinetHandles,
   cabinetLegs,
   cabinetRails,
-  fittingBoxes,
+  fittingItemBoxes,
   frontSpacePath,
   frontStyleOf,
   isFront,
@@ -126,7 +126,7 @@ export function cabinetElevation(model: Model, c: Cabinet): Elevation {
     inside: of(isInside),
     rails: cabinetRails(c).map((r) => rect(r.box)),
     fillers: of((b) => b.role === 'filler' && !isFace(b)),
-    fittings: (c.fittings ?? []).flatMap((f) => fittingBoxes(c, f).flat().map(rect)),
+    fittings: (c.fittings ?? []).flatMap((f) => fittingItemBoxes(model, c, f).flat().map(rect)),
     fronts,
     spaces: lay.spaces.map(({ rect: r, panel }, i) => {
       const own = fronts.filter((f) => f.space === i);

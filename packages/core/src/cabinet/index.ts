@@ -38,7 +38,7 @@ export * from './handles.ts';
 export * from './handle-type.ts';
 export * from './handle-custom-list.ts';
 export { fittedPart, libraryParts, partTemplateId, partTemplates, type PlacedPart } from './custom-part.ts';
-export { cabinetCustomParts, pickedFittingBox } from './custom-parts.ts';
+export { cabinetCustomParts, fittingItemBoxes, pickedFittingBox } from './custom-parts.ts';
 export { isBaseId } from './custom-base.ts';
 export { partUses, usesText } from './part-uses.ts';
 export * from './rails.ts';

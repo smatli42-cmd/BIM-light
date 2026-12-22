@@ -20,6 +20,7 @@ import {
 } from '../stair/clash-geom.ts';
 import type { PlacedPart } from './custom-part.ts';
 import { cabinetCustomParts } from './custom-parts.ts';
+import { supportParts, supportProblem } from './custom-support.ts';
 import { cabinetFrame, type CabinetFrame } from './frame.ts';
 import { cabinetSolids, type CabinetSolid } from './solids.ts';
 import type { Cabinet } from './types.ts';
@@ -69,17 +70,36 @@ const width = (p: readonly Vec2[], n: Vec2) => {
   return Math.max(...d) - Math.min(...d);
 };
 
-/** Průnik obálek: nejmenší rozměr (mm) a místo; null = jen dotyk. */
-function overlap(f: CabinetFrame, a: SolidPlan, b: SolidPlan): { depth: number; at: Vec2 } | null {
-  const dz = Math.min(a.z1, b.z1) - Math.max(a.z0, b.z0);
-  if (dz <= TOL || !boxesMeet(a.box, b.box)) return null;
+/** Průnik dvojice díl × dílec: rozsah výšek, půdorysná hloubka a místo. */
+interface Overlap {
+  readonly z0: number;
+  readonly z1: number;
+  readonly wide: number;
+  readonly at: Vec2;
+}
+
+/** Průnik jedné vrstvy; null = jen dotyk. */
+function overlap(f: CabinetFrame, a: SolidPlan, b: SolidPlan): Overlap | null {
+  const [z0, z1] = [Math.max(a.z0, b.z0), Math.min(a.z1, b.z1)];
+  if (z1 - z0 <= TOL || !boxesMeet(a.box, b.box)) return null;
   const x = clipConvex(a.hull, b.hull);
   if (x.length < 3 || area(x) < MIN_AREA) return null;
-  const depth = Math.min(dz, width(x, f.ex), width(x, f.ey));
-  if (depth <= TOL) return null;
+  const wide = Math.min(width(x, f.ex), width(x, f.ey));
+  if (wide <= TOL) return null;
   const k = boxOfPts(x);
-  return { depth, at: { x: (k.min.x + k.max.x) / 2, y: (k.min.y + k.max.y) / 2 } };
+  return { z0, z1, wide, at: { x: (k.min.x + k.max.x) / 2, y: (k.min.y + k.max.y) / 2 } };
 }
+
+/** Vrstvy téhož nárazu dohromady – jinak by hloubka nikdy nepřesáhla výšku vrstvy. */
+const joined = (a: Overlap | undefined, b: Overlap): Overlap =>
+  a
+    ? {
+        z0: Math.min(a.z0, b.z0),
+        z1: Math.max(a.z1, b.z1),
+        wide: Math.max(a.wide, b.wide),
+        at: b.wide > a.wide ? b.at : a.at,
+      }
+    : b;
 
 /** Nárazy vlastních dílů do ostatních dílců kusu (nejhlubší průnik na dvojici díl × dílec). */
 export function partHits(m: Model, c: Cabinet): PartHit[] {
@@ -91,15 +111,17 @@ export function partHits(m: Model, c: Cabinet): PartHit[] {
   const own = new Set(parts.map((p) => p.id));
   const boards = plans.filter((p) => !own.has(idOf(p)));
   return parts.flatMap((part) => {
-    const worst = new Map<string, PartHit>();
+    const by = new Map<string, Overlap>();
     for (const a of plans.filter((p) => idOf(p) === part.id))
       for (const b of boards) {
         const boardId = idOf(b);
         const hit = boardId === part.hostId ? null : overlap(f, a, b);
-        if (hit && hit.depth > (worst.get(boardId)?.depth ?? 0))
-          worst.set(boardId, { part, boardId, ...hit });
+        if (hit) by.set(boardId, joined(by.get(boardId), hit));
       }
-    return [...worst.values()];
+    return [...by].map(([boardId, x]) => ({
+      ...{ part, boardId, at: x.at },
+      depth: Math.min(x.z1 - x.z0, x.wide),
+    }));
   });
 }
 
@@ -113,6 +135,24 @@ export interface PartClash {
   readonly message: string;
 }
 
+/** Podpěry, které se po změně police nebo šablony pod polici nevejdou (příkaz kování takové nezaloží). */
+function badSupports(m: Model, c: Cabinet): PartClash[] {
+  return (c.fittings ?? []).flatMap((x) => {
+    const why = supportProblem(m, c, x);
+    const part = why && supportParts(m, c, cabinetFrame(m, c), x)[0];
+    const ids = { cabinetId: c.id, otherId: c.id };
+    if (!part) return [];
+    const { origin } = part.frame;
+    return [
+      {
+        ...{ kind: 'partClash' as const, ...ids, at: { x: origin.x, y: origin.y } },
+        depth: Math.round(part.box.dy),
+        message: `${c.mark || c.name}: ${why}`,
+      },
+    ];
+  });
+}
+
 /** Hlášky nárazů jednoho kusu; stejné kusy podpěr dohromady. */
 export function partClashes(m: Model, c: Cabinet): PartClash[] {
   const by = new Map<string, PartHit[]>();
@@ -120,7 +160,7 @@ export function partClashes(m: Model, c: Cabinet): PartClash[] {
     const key = `${h.part.type.id}|${h.boardId}`;
     by.set(key, [...(by.get(key) ?? []), h]);
   }
-  return [...by.values()].flatMap((hits) => {
+  const hits = [...by.values()].flatMap((hits) => {
     const worst = hits.reduce((a, b) => (b.depth > a.depth ? b : a));
     const board = c.boards.find((b) => b.id === worst.boardId)?.name ?? 'kování';
     const what = `${PART_MOUNT_NAMES[worst.part.mount]} ${worst.part.type.name}`;
@@ -136,4 +176,5 @@ export function partClashes(m: Model, c: Cabinet): PartClash[] {
       },
     ];
   });
+  return [...hits, ...badSupports(m, c)];
 }

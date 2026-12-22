@@ -1,7 +1,7 @@
 // Vlastní podpěra police (STAV-tvary-3d D 5): kování `bracket` s typem ze šablony. Počet a rozteč má jako konzole
 // L; hloubku převezme od police, horním lícem dosedne pod ni a zády na stěnu nebo na záda skříně.
 import type { Model } from '../model/types.ts';
-import { fittedPart, placePart, type PlacedPart } from './custom-part.ts';
+import { fittedPart, fittedProblem, placePart, type PlacedPart } from './custom-part.ts';
 import { FITTING_PREFIX, supportCount, supportXs, type CabinetFitting } from './fittings.ts';
 import { boardBox, type CabinetFrame, type LocalBox } from './frame.ts';
 import type { Cabinet } from './types.ts';
@@ -21,6 +21,25 @@ function backPlane(c: Cabinet, k: LocalBox, x: number): number {
     .map((b) => b.y)
     .filter((y) => y >= edge - 1 && y <= edge + GAP);
   return faces.length ? Math.min(...faces) : edge;
+}
+
+/**
+ * Proč vlastní podpěra pod polici nejde: kontrola šablony při hloubce police neprojde, nebo je díl i s nejmenší
+ * dovolenou mírou hlubší než police a čněl by přes její hranu. null = v pořádku nebo konzole L.
+ */
+export function supportProblem(m: Model, c: Cabinet, x: CabinetFitting): string | null {
+  const host = x.typeId && c.boards.find((b) => b.id === x.host);
+  if (!host) return null;
+  const k = boardBox(host);
+  for (const xc of supportXs(k, supportCount(x, k))) {
+    const room = backPlane(c, k, xc) - k.y;
+    const got = fittedPart(m, x.typeId, 'shelfSupport', { depth: room - FRONT });
+    const why = got && fittedProblem(got);
+    if (why) return why;
+    if (got && got.shape.depth > room + 1)
+      return `Podpěra ${got.type.name} (hloubka ${Math.round(got.shape.depth)} mm) je hlubší než police ${host.name} (${Math.round(room)} mm)`;
+  }
+  return null;
 }
 
 /** Usazené kusy jednoho kování; prázdné = chybí police nebo typ. */

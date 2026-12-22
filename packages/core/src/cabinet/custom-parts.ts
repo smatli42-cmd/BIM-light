@@ -4,7 +4,7 @@ import type { Model } from '../model/types.ts';
 import { tableBases } from './custom-base.ts';
 import { placedPartSolids, type PlacedPart } from './custom-part.ts';
 import { supportParts } from './custom-support.ts';
-import { fittingBox, FITTING_PREFIX, itemBox } from './fittings.ts';
+import { fittingBox, fittingBoxes, FITTING_PREFIX, itemBox, type CabinetFitting } from './fittings.ts';
 import { cabinetFrame, type LocalBox } from './frame.ts';
 import type { CabinetSolid } from './solids.ts';
 import type { Cabinet } from './types.ts';
@@ -22,6 +22,10 @@ export function pickedFittingBox(m: Model, c: Cabinet, pickId: string): LocalBox
   const parts = supportParts(m, c, cabinetFrame(m, c), x);
   return parts.length ? itemBox(parts.map((p) => p.box)) : null;
 }
+
+/** Kvádry položek kování v soustavě skříně; u vlastní podpěry obálky usazených dílů. */
+export const fittingItemBoxes = (m: Model, c: Cabinet, x: CabinetFitting): LocalBox[][] =>
+  x.typeId ? supportParts(m, c, cabinetFrame(m, c), x).map((p) => [p.box]) : fittingBoxes(c, x);
 
 /** Tělesa vlastních dílů; role bez materiálu má kov podnože nábytku. */
 export const customPartSolids = (m: Model, c: Cabinet): CabinetSolid[] =>

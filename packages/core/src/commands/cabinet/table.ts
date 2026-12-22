@@ -98,7 +98,9 @@ function customParams(
   const count = p.baseCount ?? (same ? was?.baseCount : advised);
   const one: TableParams = { ...t, baseTypeId: got.typeId };
   const two: TableParams = { ...one, baseCount: 2 };
-  return { model: got.model, table: count === 2 ? two : one, soft: p.baseCount === undefined && !same };
+  // Kulatá deska má podnož jednu: přepnutí tvaru počet samo sníží.
+  const soft = p.baseCount === undefined && (!same || t.shape === 'round');
+  return { model: got.model, table: count === 2 ? two : one, soft };
 }
 
 /** Parametry stolu ze vstupu a předchozích hodnot; profil ze šablony se založí ve stejném kroku. */

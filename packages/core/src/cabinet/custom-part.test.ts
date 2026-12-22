@@ -119,6 +119,9 @@ describe(`${P} 2–4: podnož stolu`, () => {
       [50, 80, 700],
       [1670, 80, 700],
     ]);
+    set({ shape: 'round' });
+    expect(boxes()).toHaveLength(1);
+    f.run('cabinet.setTable', { cabinetId: id, shape: 'rect', depth: 800, baseCount: 2 });
     set({ baseCount: 1 });
     expect(boxes().map((b) => b.x)).toEqual([860]);
     expect(err(f, 'cabinet.setTable', { cabinetId: id, width: 300, inset: 100, baseCount: 2 })).toMatch(

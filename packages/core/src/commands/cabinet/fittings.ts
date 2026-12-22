@@ -7,6 +7,7 @@ import {
   type CabinetFitting,
   type FittingKind,
 } from '../../cabinet/fittings.ts';
+import { supportProblem } from '../../cabinet/custom-support.ts';
 import { SHELF_MATERIALS, type ShelfSpanRule } from '../../cabinet/spans.ts';
 import type { Board } from '../../cabinet/types.ts';
 import type { Id } from '../../ids/index.ts';
@@ -50,6 +51,12 @@ const FIELDS: Record<string, JsonSchema> = {
   ),
 };
 const KEYS = ['count', 'x', 'z', 'spacing', 'length', 'height'] as const;
+
+/** Podpěra, která se pod polici nevejde, se nezaloží – jinak by čněla do vzduchu bez hlášky. */
+function checkPart(m: Model, c: ReturnType<typeof cabinetOf>, f: CabinetFitting): void {
+  const why = supportProblem(m, c, f);
+  if (why) fail('invalid', why);
+}
 
 /** Typ podpěry ze vstupu (null = konzole L, bez pole = dosavadní); model s případným novým typem. */
 function withPart(model: Model, ctx: CommandContext, f: CabinetFitting, part: PartParam | null | undefined) {
@@ -118,6 +125,7 @@ export const cabinetAddFitting = defineCommand<Fields & { cabinetId: Id; kind: F
     checkHost(c, kind, p.host);
     const f = merged({ id: nextFittingId(c.fittings), kind, host: p.host }, p);
     const got = withPart(model, ctx, f, part);
+    checkPart(got.model, c, got.fitting);
     return { model: putCabinet(got.model, { ...c, fittings: [...(c.fittings ?? []), got.fitting] }) };
   },
 });
@@ -140,6 +148,7 @@ export const cabinetUpdateFitting = defineCommand<Fields & { cabinetId: Id; fitt
       c.fittings?.find((x) => x.id === fittingId) ?? fail('not-found', `Kování ${fittingId} ve skříni není`);
     checkHost(c, f.kind, p.host);
     const got = withPart(model, ctx, merged(f, p), part);
+    if (part || p.host) checkPart(got.model, c, got.fitting);
     const fittings = (c.fittings ?? []).map((x) => (x.id === fittingId ? got.fitting : x));
     return { model: putCabinet(got.model, { ...c, fittings }) };
   },
