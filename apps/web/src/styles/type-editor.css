@@ -68,24 +68,6 @@
   border-radius: var(--r-sm);
   background: var(--surface);
 }
-.te-canvas {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.8rem;
-  max-width: 100%;
-}
-.te-modes {
-  display: flex;
-  gap: 0.4rem;
-}
-.te-modes button {
-  border-radius: var(--r-sm);
-  padding: 0.3rem 1.2rem;
-}
-.te-modes button.active,
-.te-modes button.active:hover,
-.te-modes button.active:focus,
 .te-kinds button.active:hover,
 .te-kinds button.active:focus {
   background: var(--accent);
@@ -95,91 +77,17 @@
   min-height: 0;
   overflow: auto;
 }
-.te-preview .type-preview {
-  max-width: 100%;
-  cursor: pointer;
-  border-radius: var(--r-sm);
-}
-.type-layer.selected {
-  background: var(--accent-soft);
-  box-shadow: inset 3px 0 0 var(--accent);
-  border-radius: var(--r-sm);
-}
-.type-name {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 0.8rem;
-}
-.type-name input {
-  flex: 1;
-  font-weight: 600;
-}
-.type-layer-head,
-.type-layer-row {
-  display: grid;
-  grid-template-columns: 2.4rem minmax(0, 1fr) 6.4rem 9.2rem auto;
-  align-items: center;
-  gap: 0.4rem;
-}
-.type-layer-head {
-  font-size: var(--fs-xs);
-}
-.type-layer-row input,
-.type-layer-row select {
-  width: 100%;
-  min-width: 0;
-}
-.type-layer-tools {
-  display: flex;
-  gap: 0.2rem;
-}
-.type-layer-tools button {
-  min-width: 0;
-  padding: 0.2rem 0.7rem;
-}
-.type-layer-more summary {
-  font-size: var(--fs-xs);
-  color: var(--muted);
-  cursor: pointer;
-}
-.type-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  margin-top: 0.6rem;
-}
 @media (max-width: 900px) {
   .te-body {
     grid-template-columns: 1fr;
     overflow: auto;
   }
 }
-.te-composition {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  padding: 0.8rem;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-}
-.te-use {
-  display: flex;
-  align-items: center;
-  gap: 1.2rem;
-}
 .te-group {
   margin: 0.8rem 0 0.2rem;
   font-size: var(--fs-xs);
   font-weight: 600;
   text-transform: uppercase;
-}
-.te-soffit {
-  display: grid;
-  gap: 0.4rem;
-  border: 0;
-  padding: 0.4rem 0 0;
-  margin: 0;
 }
 /* Náhled typu zábradlí (pohled): ocel tmavě, výplň tence, sklo průsvitně. */
 .rt-svg {

@@ -112,10 +112,11 @@ test('STAV-steny-tvar / lichoběžník 7: proměnná vrstva v editoru typů (sp�
 }) => {
   await page.getByTestId('tab-types').click();
   await page.getByTestId('type-search').fill('Obvodová zateplená 465');
-  await page.getByTestId('type-row').first().click();
-  const layer = page.getByTestId('type-layer-2');
-  await layer.locator('summary').click();
-  await layer.getByTestId('field-variable').check();
+  await page.getByTestId('type-editor-dialog').locator('.fp-type').first().click();
+  // Vnější vrstva (ve výpisu první).
+  await page.getByTestId('layer-no-1').click();
+  if (!(await page.getByTestId('layer-detail').count())) await page.getByTestId('layer-no-1').click();
+  await page.getByTestId('layer-variable').check();
   const flags = () =>
     page.evaluate(() => {
       const t = Object.values(window.__bim!.model().wallTypes).find(

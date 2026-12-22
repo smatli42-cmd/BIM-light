@@ -2,32 +2,12 @@
 // vlevo seznam, uprostřed náhled skladby, vpravo vrstvy a vlastnosti. Stěny, desky, střechy, trámy, okna
 // a dveře, vikýře. Druh se pozná z vybraného typu (s.typeEditor). Mění model jen přes
 // příkazy jádra (základ 6).
-import {
-  bandThickness,
-  referenceDepth,
-  typeHasCore,
-  type BeamType,
-  type RoofType,
-  type SlabType,
-  type WallType,
-} from '@bim-light/core';
-import { useState } from 'preact/hooks';
+import type { BeamType } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { Button } from '../kit/Button.tsx';
-import { TypePropsSection } from '../infobox/WallProps.tsx';
 import { useSession } from '../use-session.ts';
-import { RefLineSelect } from '../WallFields.tsx';
-import { TypeList } from './TypeList.tsx';
-import { CompositionPreview } from './CompositionPreview.tsx';
-import type { PreviewMode } from './preview-layout.ts';
-import { SlabPreview } from './SlabPreview.tsx';
-import { SlabTypeEditor } from './SlabTypeEditor.tsx';
-import { SlabTypeList } from './SlabTypeList.tsx';
-import { WallTypeEditor } from './WallTypeEditor.tsx';
 import { BeamTypeEditor, BeamTypeList, BeamTypePreview } from './BeamTypes.tsx';
-import { RoofTypeEditor } from './RoofTypeEditor.tsx';
-import { RoofTypeList, RoofTypePreview } from './RoofTypes.tsx';
 import { DormerTypesBody } from './DormerTypes.tsx';
 import { StairTypesBody } from './StairTypes.tsx';
 import { RailingTypesBody } from './RailingTypes.tsx';
@@ -39,7 +19,6 @@ import { undoKey } from './shell/undo-key.ts';
 import { keepWindowType, WindowShell } from './window-types/WindowShell.tsx';
 import { keepLayerType, LayerShell } from './layer-types/LayerShell.tsx';
 import type { LayerKind } from './layer-types/ctx.ts';
-import { flag } from '../../flags.ts';
 import { AppearanceTypesBody } from './AppearanceTypes.tsx';
 import { LabelTypesBody } from '../label-editor/LabelTypes.tsx';
 import { MaterialsTabBody } from '../materials/MaterialsTab.tsx';
@@ -74,51 +53,13 @@ const LAYERED: Partial<Record<Kind, LayerKind>> = {
   roofs: 'roofType',
 };
 
-/** Druhy s velkým náhledem (kostra shell/): okna a dveře, stěny, desky a střechy zatím podle přepínače. */
+/** Druhy s velkým náhledem (kostra shell/): okna a dveře, stěny, desky a střechy. */
 function shellOf(s: Session, kind: Kind) {
   const layered = LAYERED[kind];
   if (kind === 'openings') return { keep: keepWindowType, body: <WindowShell s={s} /> };
-  if (layered && flag('editor-typu-skladby'))
+  if (layered)
     return { keep: keepLayerType(layered), body: <LayerShell key={layered} s={s} kind={layered} /> };
   return null;
-}
-
-/** Vybraná vrstva (sdílí náhled a tabulka vrstev) a pohled náhledu. */
-interface Pick {
-  readonly selected: number | null;
-  readonly onSelect: (layer: number | null) => void;
-}
-
-function Preview({ s, typeId, pick }: { s: Session; typeId: string; pick: Pick }) {
-  const [mode, setMode] = useState<PreviewMode>('plan');
-  const type = s.model.wallTypes[typeId];
-  const band = type?.bands[0];
-  if (!type || !band) return null;
-  const hasCore = typeHasCore(type);
-  const refLine = s.wallRefLine === 'core-face' && !hasCore ? 'face' : s.wallRefLine;
-  return (
-    <div class="te-preview">
-      <CompositionPreview
-        model={s.model}
-        layers={band.layers}
-        refDepth={referenceDepth(band, refLine)}
-        mode={mode}
-        onMode={setMode}
-        selected={pick.selected}
-        onSelect={pick.onSelect}
-      />
-      <p>
-        Tloušťka celkem <strong>{bandThickness(band)} mm</strong> · vrstev {band.layers.length}
-      </p>
-      <RefLineSelect
-        label="Referenční čára (náhled, nové stěny)"
-        value={refLine}
-        testid="type-refline"
-        coreAllowed={hasCore}
-        onPick={(v) => ((s.wallRefLine = v), s.changed())}
-      />
-    </div>
-  );
 }
 
 function Head({ s, kind, shell }: { s: Session; kind: Kind; shell: boolean }) {
@@ -170,32 +111,6 @@ function BeamBody({ s, type }: { s: Session; type: BeamType }) {
   );
 }
 
-/** Záložka Desky: seznam podle funkce, náhled řezu deskou, vlastnosti a vrstvy. */
-function SlabBody({ s, type, pick }: { s: Session; type: SlabType; pick: Pick }) {
-  return (
-    <div class="te-body">
-      <SlabTypeList s={s} />
-      <SlabPreview s={s} type={type} {...pick} />
-      <div class="te-props">
-        <SlabTypeEditor key={type.id} s={s} type={type} {...pick} />
-      </div>
-    </div>
-  );
-}
-
-/** Záložka Střechy (hlášení uživatele 2026-11-28): seznam, náhled řezu skladbou, vlastnosti a vrstvy. */
-function RoofBody({ s, type, pick }: { s: Session; type: RoofType; pick: Pick }) {
-  return (
-    <div class="te-body">
-      <RoofTypeList s={s} />
-      <RoofTypePreview s={s} type={type} {...pick} />
-      <div class="te-props">
-        <RoofTypeEditor key={type.id} s={s} type={type} {...pick} />
-      </div>
-    </div>
-  );
-}
-
 /** Záložky s vlastním tělem (vikýře, schodiště, zábradlí, úpravy povrchů, povrchy, materiály). */
 function OwnBody({ s, kind }: { s: Session; kind: Exclude<OwnKind, 'openings'> }) {
   if (kind === 'stairs') return <StairTypesBody s={s} />;
@@ -205,20 +120,6 @@ function OwnBody({ s, kind }: { s: Session; kind: Exclude<OwnKind, 'openings'> }
   if (kind === 'labels') return <LabelTypesBody s={s} />;
   if (kind === 'materials') return <MaterialsTabBody s={s} />;
   return <DormerTypesBody s={s} />;
-}
-
-/** Záložka Stěny: seznam, náhled skladby, vlastnosti typu. */
-function WallBody({ s, type, pick }: { s: Session; type: WallType | undefined; pick: Pick }) {
-  return (
-    <div class="te-body">
-      <TypeList s={s} />
-      {type ? <Preview s={s} typeId={type.id} pick={pick} /> : <div />}
-      <div class="te-props">
-        {type && <WallTypeEditor key={type.id} s={s} type={type} {...pick} />}
-        {type && <TypePropsSection s={s} type={type} />}
-      </div>
-    </div>
-  );
 }
 
 /** Patička kostry okna: Hotovo vpravo. */
@@ -234,24 +135,14 @@ function DoneFoot({ s }: { s: Session }) {
   );
 }
 
-/* Okna a dveře mají vlastní kostru s velkým náhledem: změny platí hned, patička s Hotovo tam není. */
+/* Kostra s velkým náhledem zapisuje změny hned, patička s Hotovo tam není. */
 export function TypeEditorDialog({ s }: { s: Session }) {
   useSession(s);
-  const [sel, setSel] = useState<{ typeId: string; layer: number | null } | null>(null);
   const memory = useTypeEditorMemory(s);
   if (s.typeEditor === null) return null;
-  const slab = s.model.slabTypes[s.typeEditor];
   const beam = s.model.beamTypes[s.typeEditor];
-  const roof = s.model.roofTypes[s.typeEditor];
   const kind = kindOf(s, s.typeEditor);
   const shell = shellOf(s, kind);
-  const type =
-    slab || roof ? undefined : (s.model.wallTypes[s.typeEditor] ?? Object.values(s.model.wallTypes)[0]);
-  const id = slab?.id ?? roof?.id ?? type?.id;
-  const pick: Pick = {
-    selected: id && sel?.typeId === id ? sel.layer : null,
-    onSelect: (layer) => id && setSel({ typeId: id, layer }),
-  };
   return (
     <div class="dialog-back" onMouseDown={(e) => e.target === e.currentTarget && close(s)}>
       <div
@@ -269,14 +160,8 @@ export function TypeEditorDialog({ s }: { s: Session }) {
             shell.body
           ) : OWN.includes(kind) ? (
             <OwnBody s={s} kind={kind as Exclude<OwnKind, 'openings'>} />
-          ) : beam ? (
-            <BeamBody s={s} type={beam} />
-          ) : roof ? (
-            <RoofBody s={s} type={roof} pick={pick} />
-          ) : slab ? (
-            <SlabBody s={s} type={slab} pick={pick} />
           ) : (
-            <WallBody s={s} type={type} pick={pick} />
+            beam && <BeamBody s={s} type={beam} />
           )}
         </div>
         {!shell && <DoneFoot s={s} />}

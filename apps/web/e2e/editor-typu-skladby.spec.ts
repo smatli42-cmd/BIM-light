@@ -1,4 +1,4 @@
-// Editor typů – Stěny, Desky a Střechy (docs/maketa-editor-typu-ostatni.md, ?flags=editor-typu-skladby, scéna
+// Editor typů – Stěny, Desky a Střechy (docs/maketa-editor-typu-ostatni.md, scéna
 // editor-typu-skladby): společný seznam vrstev, náhled a sekce. Změny jdou příkazy jádra.
 import { expect, test, type Page } from './base.ts';
 
@@ -34,7 +34,7 @@ const rows = (page: Page, kind: Kind, mark: string) =>
 
 async function open(page: Page, kind: string, mark: string, size = { width: 1600, height: 1000 }) {
   await page.setViewportSize(size);
-  await page.goto('./?flags=editor-typu-skladby&ukazka=editor-typu-skladby');
+  await page.goto('./?ukazka=editor-typu-skladby');
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('tab-types').click();
   await page.getByTestId(`type-kind-${kind}`).click();
@@ -224,11 +224,37 @@ test(`${M} / 3: velikost Velké na 1366 × 768 a úzké okno nic neořízne`, as
   }
 });
 
-test(`${M}: bez přepínače zůstává dnešní editor`, async ({ page }) => {
-  await page.goto('./?ukazka=editor-typu-skladby');
-  await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tab-types').click();
-  await expect(id(page, 'type-editor-dialog')).toBeVisible();
-  await expect(page.locator('.ts-stage')).toHaveCount(0);
-  await expect(id(page, 'layer-list')).toHaveCount(0);
-});
+for (const [kind, mark, name] of [
+  ['walls', 'S1', 'stěny'],
+  ['slabs', 'P1', 'desky'],
+  ['roofs', 'R1', 'střechy'],
+] as const)
+  test(`STAV-materialy / ${name}: „Materiály…“ u vrstvy vymění materiál, jeden krok Zpět ho vrátí`, async ({
+    page,
+  }) => {
+    await open(page, kind, mark);
+    const materials = () =>
+      page.evaluate(
+        ([k, mk]) => {
+          const m = window.__bim!.model();
+          const t = Object.values(m[k.replace(/s$/, 'Types') as 'slabTypes']).find(
+            (x) => x.mark === mk,
+          ) as unknown as T;
+          const c = m.compositions[t.bands?.at(-1)?.compositionId ?? t.compositionId];
+          return (c?.layers ?? []).map((l) => m.materials[l.materialId]!.name);
+        },
+        [kind, mark] as const,
+      );
+    const before = await materials();
+    const target = before.at(-1) === 'Železobeton' ? 'Beton prostý' : 'Železobeton';
+    // První řádek seznamu = poslední vrstva v datech (vně / nahoře).
+    await id(page, 'layer-material-1').selectOption('#materialy');
+    await expect(id(page, 'type-kind-materials')).toHaveAttribute('aria-selected', 'true');
+    await id(page, 'mat-tab-row').filter({ hasText: target }).first().click();
+    await id(page, 'mat-pick-use').click();
+    await expect(id(page, `type-kind-${kind}`)).toHaveAttribute('aria-selected', 'true');
+    await expect(id(page, 'type-mark')).toHaveValue(mark);
+    expect(await materials()).toEqual([...before.slice(0, -1), target]);
+    await undo(page);
+    expect(await materials()).toEqual(before);
+  });

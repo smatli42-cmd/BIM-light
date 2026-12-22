@@ -71,22 +71,21 @@ test('editor typů → Střechy: z info boxu, vrstvy shora dolů, tloušťka, du
   await page.getByTestId('open-roof-type-editor').click();
   await expect(page.getByTestId('type-kind-roofs')).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByTestId('type-name')).toHaveValue('Šikmá střecha, krokve 240');
-  await expect(page.getByTestId('roof-types')).toContainText('R1');
-  await expect(page.getByTestId('roof-preview').getByTestId('type-preview')).toBeVisible();
-  const total = page.getByTestId('type-total');
+  await expect(page.getByTestId('window-type-R1')).toBeVisible();
+  await expect(page.getByTestId('type-preview')).toBeVisible();
+  const total = page.getByTestId('layer-total');
   await expect(total).toContainText('365 mm');
-  // Krytina (vrstva 6 odspodu) je v tabulce první.
-  await expect(page.locator('[data-testid^=type-layer-]').first()).toHaveAttribute(
-    'data-testid',
-    'type-layer-6',
-  );
-  const rafters = page.getByTestId('type-layer-2').getByTestId('field-thickness');
+  // Krytina (vrstva 6 odspodu) je v seznamu první.
+  await expect(page.getByTestId('layer-row-1').getByTestId('tl-l6')).toBeVisible();
+  const rafters = page.getByTestId('tl-l2');
   await rafters.fill('260');
   await rafters.press('Enter');
   await expect(total).toContainText('385 mm');
-  await expect(page.getByTestId('type-delete')).toBeDisabled();
-  await page.getByTestId('type-duplicate').click();
-  await expect(page.getByTestId('type-name')).toHaveValue('Šikmá střecha, krokve 240 (2)');
-  await page.getByTestId('type-delete').click();
-  await expect(page.getByTestId('roof-types')).not.toContainText('krokve 240 (2)');
+  await page.getByTestId('type-more').click();
+  await expect(page.getByTestId('type-delete')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await page.getByTestId('window-type-duplicate').click();
+  await expect(page.getByTestId('type-name')).toHaveValue('Šikmá střecha, krokve 240 – kopie');
+  await page.getByTestId('type-delete-unused').click();
+  await expect(page.getByTestId('type-list')).not.toContainText('krokve 240 – kopie');
 });

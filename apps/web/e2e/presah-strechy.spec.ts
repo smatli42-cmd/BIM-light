@@ -22,23 +22,39 @@ test('pokyn uživatele 2026-12-01 / presah-strechy: editor typů – vrstva v p�
   await page.getByTestId('tab-types').click();
   await page.getByTestId('type-kind-roofs').click();
   await page.getByTestId('type-search').fill('pálená');
-  await page.getByTestId('type-row').first().click();
-  await expect(page.getByTestId('roof-overhang')).toBeVisible();
-  // Krokve s TI (vrstva 2): auto = jen krokve (navrh-presah-krokve) → pokračuje.
-  await expect(page.getByTestId('layer-overhang-2')).toHaveValue('auto');
-  await expect(page.getByTestId('layer-overhang-2').locator('option').first()).toHaveText(
-    'auto (jen krokve)',
-  );
-  await page.getByTestId('overhang-rafter-width').fill('100');
-  await page.getByTestId('overhang-rafter-width').press('Enter');
+  await page.getByTestId('window-type-R1').click();
+  // Krokve s TI (vrstva 2 odspodu): auto = jen krokve (navrh-presah-krokve) → pokračuje.
+  await page.getByTestId('fp-sec-over-head').click();
+  await expect(page.getByTestId('overhang-core-auto')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('overhang-rafter-material')).toBeVisible();
+  await page.getByTestId('tl-rafter').fill('100');
+  await page.getByTestId('tl-rafter').press('Enter');
   await expect.poll(async () => (await roofType(page)).overhang?.rafterWidth).toBe(100);
-  await page.getByTestId('layer-overhang-2').selectOption('continue');
+  await page.getByTestId('overhang-core-continue').click();
   await expect.poll(async () => (await roofType(page)).layers[2]).toBe('continue');
   // Podbití okapu vodorovně, podbití štítu vypnout.
-  await page.getByTestId('soffit-eave-placement').selectOption('horizontal');
+  await page.getByTestId('fp-sec-soffit-head').click();
+  await page.getByTestId('soffit-eave-horizontal').click();
   await expect.poll(async () => (await roofType(page)).overhang?.eave?.placement).toBe('horizontal');
-  await page.getByTestId('soffit-gable-on').uncheck();
+  await page.getByTestId('soffit-gable').uncheck();
   await expect.poll(async () => (await roofType(page)).overhang?.gable ?? null).toBeNull();
+  // „Jen krokve“ jde i u jiné vrstvy než nosné, s vlastním materiálem krokví.
+  await page.getByTestId('fp-sec-layers-head').click();
+  // Třetí řádek shora (lať pod krytinou): nad ní vrstvy jsou, krokve ji v přesahu můžou nahradit.
+  await page.getByTestId('layer-no-3').click();
+  if (!(await page.getByTestId('layer-detail').count())) await page.getByTestId('layer-no-3').click();
+  await page.getByTestId('layer-overhang-rafters').click();
+  await page.getByTestId('layer-rafter-material').selectOption({ label: 'Ocel' });
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const m = window.__bim!.model();
+        const t = Object.values(m.roofTypes).find((x) => x.mark === 'R1')!;
+        const l = m.compositions[t.compositionId]!.layers.at(-3)!;
+        return [l.overhang, m.materials[l.overhangMaterialId ?? '']?.name];
+      }),
+    )
+    .toEqual(['rafters', 'Ocel']);
 });
 
 test('navrh-presah-krokve 6 / presah-strechy: řez okapem bez krovu – v přesahu pás dřeva krokví', async ({
@@ -77,15 +93,17 @@ test('fronta-pripominek PR1209-3 / presah-strechy: přesah a podbití hned pod s
   await page.getByTestId('tab-types').click();
   await page.getByTestId('type-kind-roofs').click();
   await page.getByTestId('type-search').fill('pálená');
-  await page.getByTestId('type-row').first().click();
-  // Bez posouvání: sekce je nad vrstvami skladby, ne až pod sedmi vrstvami.
-  await expect(page.getByTestId('soffit-eave-on')).toBeInViewport();
-  await expect(page.getByTestId('overhang-core')).toBeInViewport();
+  await page.getByTestId('window-type-R1').click();
+  // Bez posouvání: hlavičky Přesah a Podbití jsou vidět hned, ne až pod sedmi vrstvami.
+  await expect(page.getByTestId('fp-sec-over-head')).toBeInViewport();
+  await expect(page.getByTestId('fp-sec-soffit-head')).toBeInViewport();
   // Přesahují jen horní vrstvy: krokve končí u stěny, podbití vypnuté.
-  await page.getByTestId('overhang-core').selectOption('stop');
+  await page.getByTestId('fp-sec-over-head').click();
+  await page.getByTestId('overhang-core-stop').click();
   await expect.poll(async () => (await roofType(page)).layers[2]).toBe('stop');
-  await page.getByTestId('soffit-eave-on').uncheck();
-  await page.getByTestId('soffit-gable-on').uncheck();
+  await page.getByTestId('fp-sec-soffit-head').click();
+  await page.getByTestId('soffit-eave-none').click();
+  await page.getByTestId('soffit-gable').uncheck();
   await expect.poll(async () => (await roofType(page)).overhang?.eave ?? null).toBeNull();
   await expect.poll(async () => (await roofType(page)).overhang?.gable ?? null).toBeNull();
 });

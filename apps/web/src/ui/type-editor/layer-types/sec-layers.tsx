@@ -1,12 +1,18 @@
 // Sekce Skladba (docs/maketa-editor-typu-ostatni.md 1): výběr skladby, společný seznam vrstev, sdílení s jinými typy
 // a „Ze vzoru…“ u ploché střechy.
-import { compositionSharers, layerOverhang, type LayerFunction, type LayerVariable } from '@bim-light/core';
+import {
+  compositionSharers,
+  layerOverhang,
+  rafterMaterial,
+  type LayerFunction,
+  type LayerVariable,
+} from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
 import { LinkBtn, Pick, Row, Seg, Stack, type Option } from '../../field-picture/parts.tsx';
 import { Popover } from '../../kit/Popover.tsx';
 import { Check } from '../shell/inputs.tsx';
 import type { TypeSection } from '../shell/types.ts';
-import { IconNote, Note, Num } from './controls.tsx';
+import { IconNote, MaterialRow, Note, Num } from './controls.tsx';
 import { layerTarget, typesOf, updateLayer, type LayerCtx } from './ctx.ts';
 import { extendId, slopedIndex } from './fields.ts';
 import { LayerList } from './LayerList.tsx';
@@ -124,7 +130,9 @@ function roofDetail(c: LayerCtx, i: number) {
     i,
     c.m.materials,
   );
-  const set = (overhang: string) => c.run('roofType.setLayerOverhang', { layerIndex: i, overhang });
+  const own = c.layers[i]?.overhang ?? 'auto';
+  const set = (overhang: string, extra?: object) =>
+    c.run('roofType.setLayerOverhang', { layerIndex: i, overhang, ...extra });
   return (
     <>
       <FunctionRow c={c} i={i} />
@@ -133,10 +141,22 @@ function roofDetail(c: LayerCtx, i: number) {
           label="V přesahu pokračuje"
           testid="layer-overhang"
           options={OVERHANGS}
-          value={c.layers[i]?.overhang ?? 'auto'}
-          onPick={set}
+          value={own}
+          onPick={(overhang) => set(overhang)}
         />
       </Stack>
+      {layerOverhang(c.layers, i, c.m.materials) === 'rafters' && (
+        <MaterialRow
+          s={c.s}
+          title="Materiál krokví"
+          k={`raf l${c.layers.length - i}`}
+          v="ea"
+          testid="layer-rafter-material"
+          label={`materiál krokví v přesahu, vrstva ${c.layers.length - i}`}
+          value={rafterMaterial(c.m, c.layers[i])}
+          onPick={(materialId) => set(own, { materialId })}
+        />
+      )}
       <Note>
         <b>Auto</b> = podle polohy, tady: {AUTO[auto]}. Vrstvy nad krokvemi ano, nosná jen krokve, pod nimi
         ne.

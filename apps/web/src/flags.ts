@@ -36,13 +36,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
-  {
-    name: 'editor-typu-skladby',
-    description:
-      'Editor typů – Stěny, Desky a Střechy s velkým náhledem: společný seznam vrstev, řezy z generátorů výkresu, okap, štít a U',
-    owner: 'editor-typu-skladby',
-    until: '2027-01-05',
-  },
 ];
 
 export const FLAGS_PARAM = 'flags';

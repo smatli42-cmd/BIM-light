@@ -52,7 +52,7 @@ odkud jsi přišel. **Esc** = zpět bez změny.
 
 - **Další malba jiné barvy:** v záložce Materiály vyber Malba bílá › **Duplikovat** › přejmenuj a změň barvu;
   pak v typu úpravy (záložka Povrchy) u materiálu „…“ › vyber novou malbu › Použít.
-- **Materiál pro novou skladbu:** v záložce Stěny u vrstvy „…“ › **Načíst z knihovny…** (např. Tepelná izolace
+- **Materiál pro novou skladbu:** v záložce Stěny u vrstvy ve výběru materiálu **Materiály…** › **Načíst z knihovny…** (např. Tepelná izolace
   XPS) › Použít.
 
 ## Přidat materiál do knihovny programu

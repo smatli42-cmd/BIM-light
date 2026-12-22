@@ -317,7 +317,7 @@ export const EDITOR_TYPU_SKLADBY: Sample = {
   date: '2026-12-22',
   description:
     'Dům se sedlovou střechou a přístavba s plochou střechou; 7 typů stěn, 9 desek a 3 střechy (některé nepoužité). ' +
-    'Otevři s ?flags=editor-typu-skladby. Zkus: 1) Editor typů ▸ Stěny, S1: najeď na vrstvu v seznamu nebo v řezu – ' +
+    'Zkus: 1) Editor typů ▸ Stěny, S1: najeď na vrstvu v seznamu nebo v řezu – ' +
     'zvýrazní se obojí; klikni na kótu tloušťky a přepiš ji. 2) Klikni na číslo vrstvy: Rozdělit, Kopie, Smazat, tahem ' +
     'za číslo změníš pořadí. 3) Referenční čára – dlaždice a půdorys. 4) Tepelná technika – U a co se nezapočetlo. ' +
     '5) Desky ▸ PS1: Od vpusti k atice, spádová vrstva a vytažení. 6) Střechy ▸ R1: Okap a Štít, podbití, čelní prkno ' +

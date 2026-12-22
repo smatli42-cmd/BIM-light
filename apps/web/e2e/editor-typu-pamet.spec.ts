@@ -10,8 +10,8 @@ async function duplicateRoof(page: Page) {
   await openEditor(page);
   await page.getByTestId('type-kind-roofs').click();
   const name = await page.getByTestId('type-name').inputValue();
-  await page.getByTestId('type-duplicate').click();
-  await expect(page.getByTestId('type-name')).toHaveValue(`${name} (2)`);
+  await page.getByTestId('window-type-duplicate').click();
+  await expect(page.getByTestId('type-name')).toHaveValue(`${name} – kopie`);
   return name;
 }
 /** Přepnutí do výkresu: klik mimo okno editoru. */
@@ -31,7 +31,7 @@ test('hlášení 2026-12-10: po návratu z výkresu je editor typů na stejné z
   await toDrawing(page);
   await openEditor(page);
   await expect(page.getByTestId('type-kind-roofs')).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByTestId('type-name')).toHaveValue(`${name} (2)`);
+  await expect(page.getByTestId('type-name')).toHaveValue(`${name} – kopie`);
 });
 
 test('hlášení 2026-12-10: zmizí-li typ (Zpět), otevře se jeho záložka', async ({ page }) => {
@@ -49,7 +49,7 @@ test('hlášení 2026-12-10: editor typů si pamatuje posun vlastností', async 
   await page.setViewportSize({ width: 1700, height: 520 });
   await openEditor(page);
   await page.getByTestId('type-kind-roofs').click();
-  const list = page.getByTestId('type-editor-dialog').locator('.te-props');
+  const list = page.getByTestId('type-editor-dialog').locator('.ts-sections');
   await list.evaluate((el) => (el.scrollTop = 200));
   const top = await list.evaluate((el) => el.scrollTop);
   expect(top).toBeGreaterThan(0);

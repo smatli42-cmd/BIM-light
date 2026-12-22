@@ -124,7 +124,7 @@ vazba na místnost / stěny 2026-11-27) jsou v `docs/STAV-archiv-2.md`.
 15. Rozdělená hrana: každá část dostane hranu se stejnou referencí a odsazením; styk = střed mezi koncem
     předchozí a začátkem další části. Rovnoběžné čáry s odsazením > 1 mm spojí volná hrana (schod).
 16. Hrana, která se do jiného projektu / podlaží kopíruje bez své stěny, se uvolní (ne odmítnutí příkazu).
-- **Editor typů s velkým náhledem** pro stěny, desky a střechy (`?flags=editor-typu-skladby`): stav a „Rozhodl
+- **Editor typů s velkým náhledem** pro stěny, desky a střechy (zapnuto 2026-12-22): stav a „Rozhodl
   Code“ v `docs/editor-typu-skladby.md`.
 
 ## Rozhodl Code (ukázka dům s podkrovím 2026-12-22, k potvrzení)

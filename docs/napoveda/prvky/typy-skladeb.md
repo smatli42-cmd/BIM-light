@@ -7,7 +7,7 @@ poradi: 12
 **Typ** stěny, desky nebo střechy určuje hlavně **skladbu** – vrstvy materiálů a jejich tloušťky. Změna typu se
 projeví na všech jeho kusech v modelu.
 
-## Editor typů s velkým náhledem (zatím `?flags=editor-typu-skladby`)
+## Editor typů s velkým náhledem
 
 *Editor typů ▸ Stěny / Desky / Střechy* má vlevo **seznam typů** s obrázkem a počtem kusů, uprostřed **velký
 náhled** a vpravo sekce; zavřené ukazují souhrn. Vyzkoušej na [ukázce typů](ukazka:editor-typu-skladby).
@@ -26,12 +26,13 @@ náhled** a vpravo sekce; zavřené ukazují souhrn. Vyzkoušej na [ukázce typ�
 ## Co má který druh
 
 - **Stěna:** *Celá výška* ukazuje prodloužení vrstev nahoře a dole, *Půdorys* referenční čáru – po ní se kreslí
-  nové stěny.
+  nové stěny. Stěna s více výškovými pásy (zatím jen přes AI) má nad seznamem přepínač *Pás stěny*.
 - **Plochá střecha** (deska druhu *plochá střecha*): pohled *Od vpusti k atice*, **spádová vrstva** s nejmenší
   tloušťkou u vpusti, vytažení hydroizolace a pochozí provoz. Víc na stránce
   [Plochá střecha](napoveda:plocha-strecha).
 - **Šikmá střecha:** pohledy *Okap* a *Štít*, přesah, podbití, **čelní prkno** a **okapní žlab**. Délku přesahu
-  má každá hrana svou, viz [Přesah střechy](napoveda:presah-strechy).
+  má každá hrana svou, viz [Přesah střechy](napoveda:presah-strechy). U vrstvy, která v přesahu pokračuje *jen
+  krokve*, se pod ní vybírá i materiál krokví.
 
 ## Tepelná technika
 

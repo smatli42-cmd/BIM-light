@@ -28,7 +28,7 @@ na sobě jako v Archicadu): přesah je zóna téže střechy se zúženou skladb
   vrstvy *končí u stěny* (sádrokarton, parozábrana) na vnitřním líci stěny a dál přes zeď nepokračují.
   Vršek stěny (omítka, zdivo, zateplení) dojde sám až ke spodní ploše krokví – zateplení stěny se potká
   s izolací krokví. *Odsazení od spodního líce střechy* u stěny je jen přídavek (výchozí 0).
-- **Jen horní vrstvy v přesahu:** Editor typů › Střechy › typ › *Přesah a podbití* (hned pod skladbou):
+- **Jen horní vrstvy v přesahu:** Editor typů › Střechy › typ › sekce *Přesah* a *Podbití*:
   *Krokve v přesahu* = *končí u stěny* a vypni *Podbití okapu* i *Podbití štítu*.
 
 Platí v řezu, pohledu, 3D, v popisu skladby (v přesahu jen vrstvy, které tam jsou – „Krokve – Dřevo“, na

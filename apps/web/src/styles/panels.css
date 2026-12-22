@@ -80,25 +80,6 @@
   align-items: center;
   gap: 0.4rem;
 }
-/* Typy stěn a editor skladby (stěny Z1). */
-.type-editor {
-  padding: 0.6rem 0 0.8rem;
-}
-.type-preview {
-  display: block;
-  margin: 0.4rem 0;
-  border: 1px solid var(--line);
-  background: var(--preview-bg);
-}
-.type-layer {
-  border-top: 1px solid var(--line);
-  padding: 0.4rem 0;
-}
-.type-layer .schema-form {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.2rem 0.6rem;
-}
 .row {
   display: flex;
   gap: 0.4rem;

@@ -40,8 +40,8 @@ test('STAV-materialy: „…“ u vrstvy – načíst z knihovny, Použít vrát
   await openTypes(page);
   const dialog = page.getByTestId('type-editor-dialog');
   await dialog.getByTestId('type-search').fill('Zdivo 300');
-  await dialog.getByTestId('type-row').first().click();
-  await dialog.getByTestId('field-materialId-more').first().click();
+  await dialog.locator('.fp-type').first().click();
+  await dialog.locator('select[data-testid^=layer-material-]').last().selectOption('#materialy');
   await expect(dialog.getByTestId('type-kind-materials')).toHaveAttribute('aria-selected', 'true');
   await expect(dialog.getByTestId('mat-pick-use')).toContainText('Zdivo keramické');
   await dialog.getByTestId('mat-tab-library').click();
@@ -61,8 +61,8 @@ test('STAV-materialy: Esc při výběru přes „…“ vrátí okno bez změny'
   const dialog = page.getByTestId('type-editor-dialog');
   const before = await wallLayer(page, 'Zdivo 300', 0);
   await dialog.getByTestId('type-search').fill('Zdivo 300');
-  await dialog.getByTestId('type-row').first().click();
-  await dialog.getByTestId('field-materialId-more').first().click();
+  await dialog.locator('.fp-type').first().click();
+  await dialog.locator('select[data-testid^=layer-material-]').last().selectOption('#materialy');
   await dialog.getByTestId('mat-tab-row').filter({ hasText: 'Železobeton' }).click();
   await page.keyboard.press('Escape');
   await expect(dialog.getByTestId('type-kind-walls')).toHaveAttribute('aria-selected', 'true');

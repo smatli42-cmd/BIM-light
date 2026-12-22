@@ -1,5 +1,5 @@
-// Editor typů – Stěny, Desky a Střechy ve variantě A (docs/maketa-editor-typu-ostatni.md, přepínač
-// ?flags=editor-typu-skladby): data pro kostru okna (shell/) z typů projektu a společný seznam vrstev. Každá změna je
+// Editor typů – Stěny, Desky a Střechy ve variantě A (docs/maketa-editor-typu-ostatni.md):
+// data pro kostru okna (shell/) z typů projektu a společný seznam vrstev. Každá změna je
 // příkaz registru se Zpět (základ 6).
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { openUndoScope } from '../../../session/history.ts';

@@ -1,8 +1,8 @@
 # Editor typů – Stěny, Desky a Střechy: stav a rozhodnutí
 
-Zadání `docs/maketa-editor-typu-ostatni.md`, oddíly 2.1–2.3 a kroky 1–2 z oddílu 6. Přepínač
-`?flags=editor-typu-skladby`, ukázka `?ukazka=editor-typu-skladby`. Formát dat beze změny, bez přepínače zůstává
-dnešní editor. Výškové pásy, zakončení vrstev a ustoupení soklu jsou až další krok.
+Zadání `docs/maketa-editor-typu-ostatni.md`, oddíly 2.1–2.3 a kroky 1–2 z oddílu 6. Schváleno a zapnuto
+natrvalo 2026-12-22 (staré formuláře stěn, desek a střech jsou smazané), ukázka `?ukazka=editor-typu-skladby`.
+Formát dat beze změny. Výškové pásy, zakončení vrstev a ustoupení soklu jsou až další krok.
 
 ## Kde co je
 
@@ -13,9 +13,9 @@ dnešní editor. Výškové pásy, zakončení vrstev a ustoupení soklu jsou a�
 - `packages/core/src/type-cut/` – geometrie řezů ze stejných generátorů jako výkres; `composition/thermal.ts` výpočet
   U a dotaz `type.thermal`; `commands/composition/layer-tools.ts` rozdělit, kopie, vlastní skladba.
 
-## Co je dnes × kde je teď
+## Co bylo × kde je teď
 
-| Dnes | Teď |
+| Starý formulář | Teď |
 | --- | --- |
 | Seznam typů, hledání, počet použití | seznam vlevo se skupinami, miniaturou a počtem |
 | Značka, název, Duplikovat | hlava typu |
@@ -32,7 +32,7 @@ dnešní editor. Výškové pásy, zakončení vrstev a ustoupení soklu jsou a�
 | Deska: funkce, nosná | Druh desky |
 | Vytažení hydroizolace, pochozí | Okraj a provoz |
 | Střecha: hranice přesahu, krokve a jejich materiál, krajní krokev | Přesah |
-| V přesahu (u vrstvy) | „V přesahu pokračuje“ pod vybranou vrstvou |
+| V přesahu (u vrstvy), materiál krokví | „V přesahu pokračuje“ a „Materiál krokví“ pod vybranou vrstvou |
 | Podbití okapu a štítu | Podbití |
 | Náhled půdorys / řez / 3D | záložky nad náhledem |
 | Stěna s více výškovými pásy (jen data) | Pás stěny nad seznamem; další pásy se neztratí |

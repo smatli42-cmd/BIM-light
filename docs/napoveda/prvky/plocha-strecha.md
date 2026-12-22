@@ -13,7 +13,7 @@ sklonem. Spád se zadává v **%** (výchozí 2 %), výšky se dopočítají. Uk
 
 ## Jak na to
 
-1. **Typ:** Editor typů › desky – skladba ploché střechy, u vrstvy izolace (klínů) zaškrtni *Spádová vrstva*.
+1. **Typ:** Editor typů › desky – skladba ploché střechy, v sekci *Spádová vrstva* vyber vrstvu izolace (klínů) a *ve spádu*.
    Její tloušťka v typu je ta **nejmenší** (u vpusti).
 2. **Deska:** nástroj Deska, typ ploché střechy; v info boxu *Funkce* = *Plochá střecha*. Horní líc
    (odsazení) platí v **nejnižším místě** – u vpusti.
@@ -49,13 +49,13 @@ Ukázka [atika](ukazka:atika).
 - **Atika** je obyčejná stěna po obvodu střechy (na podlaží *Střecha*, vršek nad povrchem). Střechu na ni
   založ deskou *na stěnách* – hrany desky se navážou na vnitřní líc atiky a posun atiky je posune s sebou.
 - **Vytažení hydroizolace:** v řezu se hydroizolace (vrstva skladby z materiálu *Hydroizolace asfaltová*)
-  u atiky vytáhne po jejím líci. Výška nad povrch je v typu desky (Editor typů › *Vytažení hydroizolace*,
+  u atiky vytáhne po jejím líci. Výška nad povrch je v typu desky (Editor typů › *Okraj a provoz* › *Vytažení hydroizolace*,
   výchozí 150 mm).
 - **Oplechování:** klikni na atiku, v info boxu sekce **Oplechování koruny** – přesah vně a dovnitř
   (výchozí 50 / 50 mm), spád koruny do střechy (výchozí 3°), materiál plechu. Kreslí ho řez (plech s okapními
   nosy), půdorys střechy (obrys za líci, položka kresby *Oplechování koruny*) i 3D; IFC `IfcCovering` COPING.
 - **Kontrola** (Kontrola podlaží, dotaz `model.check`): atika nižší než vytažení hydroizolace; u **pochozí**
-  střechy (Editor typů › *Pochozí*) atika nižší než 1000 mm bez zábradlí 1000 mm do 1 m od hrany.
+  střechy (Editor typů › *Okraj a provoz* › *pochozí*) atika nižší než 1000 mm bez zábradlí 1000 mm do 1 m od hrany.
 
 ## Vpusti, přepady a kontrola odvodnění
 
@@ -81,7 +81,7 @@ sekce **Spád**.
 
 Ukázka [terasa a zelená střecha](ukazka:plocha-strecha-p4).
 
-- **Ze vzoru** (Editor typů, typ desky): načte hotovou skladbu ploché střechy – S1 jednoplášťová s klíny,
+- **Ze vzoru…** (Editor typů › Desky, u skladby ploché střechy, nebo *Nový ▾*): načte hotovou skladbu ploché střechy – S1 jednoplášťová s klíny,
   S2 dvouplášťová, S3 obrácená (spád ve spádovém betonu, XPS nad hydroizolací), S4 extenzivní zelená,
   S5 intenzivní zelená, S6 terasa na terčích. Typ je kopie s odkazem na knihovnu; upravíš ho jako jiný.
 - **Proměnná vrstva** u vrstvy desky: *Spádová* mění tloušťku podle spádu (klíny, spádový beton),
