@@ -117,20 +117,26 @@ export function crossingCandidates(scene: LineScene, push: (c: Candidate) => voi
           scene,
           tris(i).filter((t) => near(t, b)),
           theirs,
-          i,
+          [i, j],
           push,
         );
     }
   });
 }
 
-function pairLines(scene: LineScene, a: Tri[], b: Tri[], body: number, push: (c: Candidate) => void) {
+function pairLines(
+  scene: LineScene,
+  a: Tri[],
+  b: Tri[],
+  [body, other]: readonly [number, number],
+  push: (c: Candidate) => void,
+) {
   for (const s of a)
     for (const t of b) {
       if (!near(s, t.box)) continue;
       const x = triCross(s, t);
       if (!x || Math.hypot(x[1][0] - x[0][0], x[1][1] - x[0][1], x[1][2] - x[0][2]) < SHORT) continue;
       const seg = project(scene.projector, [...x[0], ...x[1]], 0, 3);
-      if (seg) push({ ...seg, body, own: false });
+      if (seg) push({ ...seg, body, other, own: false });
     }
 }

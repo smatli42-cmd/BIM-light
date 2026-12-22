@@ -87,6 +87,24 @@ describe('3D pohled na výkrese 7: totéž, co ukazuje 3D okno', () => {
   });
 });
 
+describe('doplněk PDF vrstvy: původ čar a ploch', () => {
+  it('každá čára i plocha nese prvek modelu a roli; čáry stěny nepřesáhnou stěnu', () => {
+    const { c, id, walls, draw } = setup();
+    c.ai.call('view3d.setRenderMode', { viewId: id, mode: 'materials' });
+    const plane = { origin: { x: 3000, y: 2000, z: 0 }, normal: { x: 0, y: 1, z: 0 } };
+    c.ai.call('view3d.setCutPlane', { viewId: id, plane });
+    const { lines, fills } = draw();
+    const m = c.ai.model();
+    for (const p of [...lines, ...fills]) expect(m.elements[p.source.elementId as string]).toBeDefined();
+    expect(new Set(fills.map((p) => p.source.role))).toEqual(new Set(['výplň řezu', 'pohledová plocha']));
+    // Délka čar jedné stěny je nejvýš obvod jejího kvádru (6 m × 3 m), ne obrys celé místnosti.
+    for (const w of walls) {
+      const xs = lines.filter((l) => l.source.elementId === w).flatMap((l) => l.points.map((q) => q.x));
+      if (xs.length) expect(Math.max(...xs) - Math.min(...xs)).toBeLessThan(6000);
+    }
+  });
+});
+
 describe('3D pohled na výkrese 10: počítá se jen po změně modelu nebo pohledu', () => {
   it('totéž zadání i změna kót, listu a jména pohledu vrátí hotovou kresbu; posun stěny ji přepočítá', () => {
     const { c, walls, id } = setup();

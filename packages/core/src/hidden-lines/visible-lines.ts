@@ -3,6 +3,7 @@
 import { bodyCandidates, partOf, type Candidate } from './candidates.ts';
 import { crossingCandidates } from './crossings.ts';
 import { buildGrid } from './grid.ts';
+import { claimOf, type Claim } from './owner.ts';
 import { weakLines } from './rounded-gaps.ts';
 import { buildSoup, type Soup } from './soup.ts';
 import { depthAt, gaps, hiddenSpans, steep, topSpans, type Field, type Seg, type Span } from './spans.ts';
@@ -90,10 +91,24 @@ function classify(f: LineField, c: Candidate, u: number, l: number, r: number): 
   return cos > SMOOTH && !c.own ? null : 'inner';
 }
 
-interface Bit {
+interface Bit extends Claim {
   from: number;
   to: number;
   cls: LineClass | null;
+}
+
+const NOBODY: Claim = { body: -1, lead: 0 };
+const alike = (a: Bit, b: Omit<Bit, 'from' | 'to'>) =>
+  a.cls === b.cls && a.body === b.body && a.lead === b.lead;
+
+/** Druh a vlastník čáry v místě `u` podle nejbližších ploch vlevo a vpravo. */
+function lineAt(f: LineField, c: Candidate, u: number, l: number, r: number) {
+  const cls = classify(f, c, u, l, r);
+  if (!cls) return { cls, ...NOBODY };
+  const [dx, dy, long] = [c.bx - c.ax, c.by - c.ay, Math.hypot(c.bx - c.ax, c.by - c.ay)];
+  const [x, y, d] = [c.ax + dx * u, c.ay + dy * u, c.ad + (c.bd - c.ad) * u];
+  const on = (t: number) => (t >= 0 && touches(f, t, x, y, d) ? t : -1);
+  return { cls, ...claimOf(f, c, { x, y, nx: -dy / long, ny: dx / long }, on(l), on(r)) };
 }
 
 /** Úseky druhů čáry podél viditelné části. */
@@ -104,10 +119,10 @@ function bits(f: LineField, c: Candidate, left: readonly Span[], right: readonly
     const [l, r] = [left[i] as Span, right[j] as Span];
     const to = Math.min(l.to, r.to);
     if (to > at) {
-      const cls = classify(f, c, (at + to) / 2, l.tri, r.tri);
+      const line = lineAt(f, c, (at + to) / 2, l.tri, r.tri);
       const last = out[out.length - 1];
-      if (last && last.cls === cls) last.to = to;
-      else out.push({ from: at, to, cls });
+      if (last && alike(last, line)) last.to = to;
+      else out.push({ from: at, to, ...line });
       at = to;
     }
     if (l.to <= to) i++;
@@ -123,7 +138,7 @@ function smooth(list: Bit[], min: number): Bit[] {
     const last = out[out.length - 1];
     const next = list[k + 1];
     const tiny = b.to - b.from < min && list.length > 1;
-    if (last && (last.cls === b.cls || tiny)) last.to = b.to;
+    if (last && (alike(last, b) || tiny)) last.to = b.to;
     else if (!last && tiny && next) next.from = b.from;
     else out.push({ ...b });
   });
@@ -145,12 +160,12 @@ export function visibleParts(f: LineField, c: Candidate, push: (v: VisibleLine) 
   for (const [u, v] of gaps(hiddenSpans(f, c))) {
     const len = (v - u) * long;
     if (len < GROW * 10 * unit) continue;
-    const part: Candidate = { ...partOf(c, u, v), body: c.body, own: c.own };
+    const part: Candidate = { ...c, ...partOf(c, u, v) };
     const list = bits(f, part, topSpans(f, beside(part, 1)), topSpans(f, beside(part, -1)));
     for (const b of smooth(list, (CRUMB * unit) / len)) {
       if (!b.cls) continue;
       const s = partOf(part, b.from, b.to);
-      push({ body: c.body, cls: b.cls, ax: s.ax, ay: s.ay, bx: s.bx, by: s.by });
+      push({ body: b.body, lead: b.lead, cls: b.cls, ax: s.ax, ay: s.ay, bx: s.bx, by: s.by });
     }
   }
 }

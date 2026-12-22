@@ -1,9 +1,10 @@
-// Barevné plochy z obrazu (raster.ts): souvislé oblasti jedné barvy se obtáhnou, hranice dvou sousedů se zjednoduší
+// Barevné plochy z obrazu (raster.ts): souvislé oblasti jedné barvy a jednoho prvku se obtáhnou, hranice dvou sousedů se zjednoduší
 // jednou pro oba (nevznikne mezera ani přesah) a přichytí se na čáry kresby. Oblast s dírami je jeden mnohoúhelník –
 // díra je s obrysem spojená řezem nulové šířky.
 import type { Vec2 } from '../geometry/index.ts';
 import type { Chain } from './chain-lines.ts';
 import { rasterize, type Raster } from './raster.ts';
+import { seamStrip } from './seams.ts';
 import { simplify } from './simplify.ts';
 import { sheetSides, snapper } from './snap.ts';
 import type { LineScene, Rect2, VisibleRegion } from './types.ts';
@@ -44,15 +45,17 @@ function components(r: Raster): { comp: Int32Array; label: number[]; size: numbe
   return { comp, label, size };
 }
 
-/** Drobné oblasti přebarví podle souseda. */
+/** Drobné oblasti přebarví podle souseda, nejraději téže barvy. */
 function withoutSpecks(r: Raster): Raster {
   const { comp, size } = components(r);
   const label = r.label.slice();
   for (let i = 1; i < label.length; i++) {
     if ((size[comp[i] as number] as number) >= SPECK) continue;
-    const from = [i - 1, i - r.nx, i + 1, i + r.nx].find(
+    const near = [i - 1, i - r.nx, i + 1, i + r.nx].filter(
       (k) => k >= 0 && k < label.length && (size[comp[k] as number] as number) >= SPECK,
     );
+    const color = (k: number) => r.keys[r.label[k] as number]?.key;
+    const from = near.find((k) => color(k) === color(i)) ?? near[0];
     label[i] = label[from ?? i - 1] as number;
   }
   return { ...r, label };
@@ -109,7 +112,12 @@ function softened(p: readonly Vec2[], snap: (p: Vec2) => Vec2): Vec2[] {
 }
 
 /** Zjednodušené kraje; společnou hranici dvou oblastí spočítá jednou. */
-function outliner(r: Raster, comp: Int32Array, snap: (p: Vec2) => Vec2) {
+function outliner(
+  r: Raster,
+  comp: Int32Array,
+  snap: (p: Vec2) => Vec2,
+  found: (a: number, b: number, path: readonly Vec2[]) => void,
+) {
   const W = r.nx + 1;
   const shared = new Map<string, Vec2[]>();
   const point = (n: number): Vec2 => ({ x: r.x0 + (n % W) * r.dot, y: r.y0 + Math.floor(n / W) * r.dot });
@@ -132,6 +140,12 @@ function outliner(r: Raster, comp: Int32Array, snap: (p: Vec2) => Vec2) {
     if (!pts) {
       pts = simplify(softened(seq.map(point), snap).map(snap), LOOSE * r.dot);
       shared.set(id, pts);
+      const [n, step] = [
+        Math.min(seq[0] as number, seq[1] as number),
+        Math.abs((seq[1] as number) - (seq[0] as number)),
+      ];
+      const [x, y] = [n % W, Math.floor(n / W)];
+      found(cell(x, y), step === 1 ? cell(x, y - 1) : cell(x - 1, y), pts);
     }
     return flip ? [...pts].reverse() : pts;
   };
@@ -180,16 +194,22 @@ export function visibleRegions(
   const r = withoutSpecks(rasterize(field.soup, scene, box));
   const { comp, label } = components(r);
   const guides = sheetSides(scene);
-  const trace = outliner(r, comp, snapper(chains, guides, SNAP * r.dot, SNAP_SIDE * r.dot));
-  const out: VisibleRegion[] = [];
+  const [out, seams]: [VisibleRegion[], VisibleRegion[]] = [[], []];
+  const keyOf = (c: number) => (c < 0 || !label[c] ? undefined : r.keys[label[c] as number]);
+  const snap = snapper(chains, guides, SNAP * r.dot, SNAP_SIDE * r.dot);
+  const trace = outliner(r, comp, snap, (a, b, path) => {
+    const [k, other] = [keyOf(a), keyOf(b)];
+    const points = k && k.key === other?.key ? seamStrip(path, r.dot) : null;
+    if (k && points) seams.push({ ...k, points });
+  });
   loopsOf(comp, r.nx, label.length).forEach((loops, c) => {
-    const k = r.keys[label[c] as number];
-    if (!label[c] || !k) return;
+    const k = keyOf(c);
+    if (!k) return;
     const rings = loops.map(trace).filter((p) => p.length > 2);
     const outer = rings.filter((p) => areaOf(p) > 0).sort((a, b) => areaOf(b) - areaOf(a))[0];
     if (!outer) return;
     const points = rings.filter((p) => areaOf(p) < 0).reduce((o, h) => bridge(o, h), outer);
-    out.push({ key: k.key, body: k.body, points });
+    out.push({ ...k, points });
   });
-  return out;
+  return [...seams, ...out];
 }
