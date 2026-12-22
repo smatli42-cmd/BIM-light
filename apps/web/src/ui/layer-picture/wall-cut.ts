@@ -86,7 +86,10 @@ function detail(ink: Ink, p: WallPicture, parts: readonly TypeCutPart[], c: P2, 
       const v = (top ? l.layer.extendTop : l.layer.extendBottom) ?? 0;
       if (!v) return '';
       const [a, b] = [map(at, end), map(at, end + (top ? v : -v))];
-      return dim(a, b, mm(v), { k: `${l.k} ${l.k}ext${top ? 't' : 'b'}`, at: [b[0], b[1] + (top ? -10 : 11)] });
+      return dim(a, b, mm(v), {
+        k: `${l.k} ${l.k}ext${top ? 't' : 'b'}`,
+        at: [b[0], b[1] + (top ? -10 : 11)],
+      });
     })
     .join('');
   return (

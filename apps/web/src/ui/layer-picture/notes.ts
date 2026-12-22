@@ -29,7 +29,7 @@ export function flag(ls: readonly LayerView[], dots: readonly P2[], o: FlagOptio
     const yy = f1(y + i * dy);
     const [cx, cy] = dots[i] ?? [x, y];
     return (
-      `<g data-d="${l.k}"><circle class="fgd" cx="${f1(cx)}" cy="${f1(cy)}" r="2.3"/><g class="fgt">` +
+      `<g data-d="${l.k}"><circle class="fgd" cx="${f1(cx)}" cy="${f1(cy)}" r="2.3"/><g class="fgt" font-size="12">` +
       `<rect class="hit" x="${f1(x)}" y="${f1(y + (i - 0.5) * dy)}" width="${f1(w)}" height="${dy}"/>` +
       `<path class="fgl" d="M${f1(x)} ${yy}h7"/><text class="n" x="${f1(x + 12)}" y="${yy}" ${mid}>${l.no}</text>` +
       `<text x="${f1(x + 26)}" y="${yy}" ${mid}>${esc(cut(l.name, w - 72))}</text>` +
