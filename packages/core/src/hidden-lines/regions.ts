@@ -10,9 +10,10 @@ import type { LineField } from './visible-lines.ts';
 /** Oblast menší než tolik bodů obrazu je zbytek – převezme barvu souseda. */
 const SPECK = 6;
 /** Odchylka zjednodušené hranice (body obrazu). */
-const LOOSE = 0.8;
-/** Přichycení na roh čáry (body obrazu). */
+const LOOSE = 0.7;
+/** Přichycení na roh čáry a na čáru (body obrazu). */
 const SNAP = 2;
+const SNAP_SIDE = 1.5;
 
 /** Souvislé oblasti: číslo oblasti v každém bodě. */
 function components(r: Raster): { comp: Int32Array; label: number[]; size: number[] } {
@@ -119,22 +120,57 @@ function simplify(pts: readonly Vec2[], tol: number): Vec2[] {
   return pts.filter((_, k) => keep[k]);
 }
 
-/** Nejbližší roh čáry kresby do dosahu. */
-function snapper(chains: readonly Chain[], reach: number): (p: Vec2) => Vec2 {
-  const cells = new Map<string, Vec2[]>();
-  const key = (x: number, y: number) => `${Math.floor(x / reach)},${Math.floor(y / reach)}`;
-  for (const c of chains)
-    for (const p of c.points) cells.set(key(p.x, p.y), [...(cells.get(key(p.x, p.y)) ?? []), p]);
-  return (p) => {
-    let [best, out] = [reach, p];
-    for (const dx of [-reach, 0, reach])
-      for (const dy of [-reach, 0, reach])
-        for (const q of cells.get(key(p.x + dx, p.y + dy)) ?? []) {
-          const d = Math.hypot(q.x - p.x, q.y - p.y);
-          if (d < best) [best, out] = [d, q];
-        }
-    return out;
+/** Bod úsečky nejblíž k `p`. */
+function onSegment(p: Vec2, a: Vec2, b: Vec2): Vec2 {
+  const [dx, dy] = [b.x - a.x, b.y - a.y];
+  const l2 = dx * dx + dy * dy;
+  const t = l2 ? Math.min(1, Math.max(0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)) : 0;
+  return { x: a.x + dx * t, y: a.y + dy * t };
+}
+
+/** Přichytí bod na kresbu: na roh čáry do dosahu `reach`, jinak na čáru do dosahu `aside`. */
+function snapper(chains: readonly Chain[], reach: number, aside: number): (p: Vec2) => Vec2 {
+  const corners = new Map<string, Vec2[]>();
+  const sides = new Map<string, [Vec2, Vec2][]>();
+  const size = 4 * reach;
+  const key = (x: number, y: number) => `${Math.floor(x / size)},${Math.floor(y / size)}`;
+  const add = <T>(to: Map<string, T[]>, k: string, v: T) => {
+    const list = to.get(k);
+    if (!list) to.set(k, [v]);
+    else if (list[list.length - 1] !== v) list.push(v);
   };
+  for (const c of chains)
+    c.points.forEach((p, i) => {
+      add(corners, key(p.x, p.y), p);
+      const q = c.points[i + 1] ?? (c.closed ? c.points[0] : undefined);
+      if (!q) return;
+      const side: [Vec2, Vec2] = [p, q];
+      const n = Math.ceil(Math.hypot(q.x - p.x, q.y - p.y) / size) || 1;
+      for (let k = 0; k <= n; k++)
+        add(sides, key(p.x + ((q.x - p.x) * k) / n, p.y + ((q.y - p.y) * k) / n), side);
+    });
+  return (p) => {
+    let [toCorner, corner, toSide, side] = [reach, null as Vec2 | null, aside, p];
+    const dist = (q: Vec2) => Math.hypot(q.x - p.x, q.y - p.y);
+    const seen = new Set([-reach, reach].flatMap((x) => [-reach, reach].map((y) => key(p.x + x, p.y + y))));
+    for (const k of seen) {
+      for (const q of corners.get(k) ?? []) if (dist(q) < toCorner) [toCorner, corner] = [dist(q), q];
+      for (const [a, b] of sides.get(k) ?? []) {
+        const q = onSegment(p, a, b);
+        if (dist(q) < toSide) [toSide, side] = [dist(q), q];
+      }
+    }
+    return corner ?? side;
+  };
+}
+
+/** Schody mřížky nahradí středy jejich stran: šikmá hranice je pak rovná; konce se rovnou přichytí. */
+function softened(p: readonly Vec2[], snap: (p: Vec2) => Vec2): Vec2[] {
+  const mid = p.slice(1).map((b, i) => {
+    const a = p[i] as Vec2;
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  });
+  return [snap(p[0] as Vec2), ...mid, snap(p[p.length - 1] as Vec2)];
 }
 
 /** Zjednodušené kraje; společnou hranici dvou oblastí spočítá jednou. */
@@ -159,7 +195,7 @@ function outliner(r: Raster, comp: Int32Array, snap: (p: Vec2) => Vec2) {
     const id = `${seq[0]},${seq[1]},${seq[seq.length - 1]}`;
     let pts = shared.get(id);
     if (!pts) {
-      pts = simplify(seq.map(point), LOOSE * r.dot).map(snap);
+      pts = simplify(softened(seq.map(point), snap), LOOSE * r.dot).map(snap);
       shared.set(id, pts);
     }
     return flip ? [...pts].reverse() : pts;
@@ -208,7 +244,7 @@ export function visibleRegions(
 ): VisibleRegion[] {
   const r = withoutSpecks(rasterize(field.soup, scene, box));
   const { comp, label } = components(r);
-  const trace = outliner(r, comp, snapper(chains, SNAP * r.dot));
+  const trace = outliner(r, comp, snapper(chains, SNAP * r.dot, SNAP_SIDE * r.dot));
   const out: VisibleRegion[] = [];
   loopsOf(comp, r.nx, label.length).forEach((loops, c) => {
     const k = r.keys[label[c] as number];
