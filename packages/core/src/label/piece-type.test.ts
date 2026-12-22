@@ -29,7 +29,7 @@ const linkType = (p: Project, id: Id) => {
 };
 
 describe(`${P}: popiska mimo svůj projekt`, () => {
-  it(`${P}: kus s popiskou vlastního typu jde vložit do jiného projektu, popiska má jeho výchozí typ`, () => {
+  it(`${P}: kus s popiskou vlastního typu jde vložit do jiného projektu a typ jde s ním (P4/4)`, () => {
     const p = project(1);
     const a = cabinet(p, 1000);
     const [label] = p.run('label.add', { elementIds: [a] }) as [Id];
@@ -39,7 +39,8 @@ describe(`${P}: popiska mimo svůj projekt`, () => {
     t.run('clipboard.paste', { package: pkg, storeyId: t.storeyId, point: vec(3000, 3000) });
     const [draft] = Object.values(t.model.drafts);
     expect(Object.keys(t.model.cabinets)).toHaveLength(1);
-    expect(linkType(t, draft!.id)).toBeUndefined();
+    const own = linkType(t, draft!.id);
+    expect(t.model.display.labelTypes?.[own!]?.name).toBe('Kolečko a rozměr (2)');
     expect(errors(t.model)).toEqual([]);
   });
 

@@ -5,6 +5,8 @@
 // a úrovně, které zdroj nezná, v projektu zůstanou – materiály projektu na ně dál odkazují.
 import type { Id, IdGenerator } from '../ids/index.ts';
 import type { JoinPriorities } from '../join-priority/types.ts';
+import { defaultLabelType } from '../label/registry.ts';
+import { LABEL_SPOTS } from '../label/types.ts';
 import type { Model } from '../model/types.ts';
 import {
   INFO_STANDARD_FORMAT,
@@ -43,6 +45,18 @@ export const GLOBAL_ITEMS: readonly GlobalItem[] = [
   display('categoryGraphics', 'Grafika kategorií'),
   display('paperSizes', 'Velikosti na papíře'),
   display('farArea', 'Vzdálená oblast řezu'),
+  {
+    // Vždy všechna místa: zdroj, který výchozí typy neměnil, má vestavěné (navrh-editor-popisek, P4).
+    key: 'labelDefaults',
+    label: 'Výchozí typy popisek',
+    get: (m) =>
+      Object.fromEntries(
+        Object.values(LABEL_SPOTS)
+          .flat()
+          .map((spot) => [spot, defaultLabelType(m.display, spot).id]),
+      ),
+    set: (m, v) => ({ ...m, display: withKey(m.display, 'labelDefaults', v) }),
+  },
   {
     key: 'roomArea',
     label: 'Pravidla ploch místností',

@@ -27,6 +27,7 @@ import { displayV6toV7 } from './migrate-v6.ts';
 import { displayV7toV8 } from './migrate-v7.ts';
 import { displayV4toV5 } from '../view/migrate-v11.ts';
 import { HATCH_SCHEMA } from '../hatch/schema.ts';
+import { LABEL_TYPE_SCHEMA } from '../commands/label/record-schema.ts';
 import { DISPLAY_SCHEMA_VERSION } from './presets/create.ts';
 import type { DisplaySettings, Rule } from './types.ts';
 
@@ -82,6 +83,7 @@ const COLLECTIONS: [keyof DisplaySettings, JsonSchema][] = [
   ['overrideCombinations', OVERRIDE_COMBINATION_SCHEMA],
   ['styles', STYLE_SCHEMA],
   ['hatches', HATCH_SCHEMA],
+  ['labelTypes', LABEL_TYPE_SCHEMA],
 ];
 
 function checkCollections(s: Record<string, unknown>): string[] {

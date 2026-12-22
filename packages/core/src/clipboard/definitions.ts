@@ -10,7 +10,7 @@ import { RECORD_PARTS } from '../integrity/names.ts';
 import type { Model } from '../model/types.ts';
 import { ITEM_PARTS } from '../rules/items.ts';
 import { decide, nameOf, type CollisionMode } from './def-decide.ts';
-import { comparable, putDef, recordsOf, type Def } from './def-rules.ts';
+import { comparable, putDef, recordsOf, withOwnLabelTypes, type Def } from './def-rules.ts';
 import { remapIds, stringsIn } from './remap.ts';
 import type { DefinitionUse } from './types.ts';
 
@@ -24,6 +24,7 @@ export const DEFINITION_SLOTS: readonly string[] = [
   'display.layers',
   'display.hatches',
   'display.appearances',
+  'display.labelTypes',
 ];
 
 /** Úroveň priority spojování materiálu: stejné id, nebo úroveň se stejným názvem; jinak podle kategorie. */
@@ -112,6 +113,13 @@ function idPicker(taken: Set<Id>, keepIds: boolean, newId: IdGenerator): (source
   };
 }
 
+function withLabelTypesOf(m: Model, from: Model): Model {
+  if (m.display.labelTypes === from.display.labelTypes) return m;
+  const { labelTypes: _full, ...display } = m.display;
+  const own = from.display.labelTypes;
+  return { ...m, display: { ...display, ...(own && { labelTypes: own }) } };
+}
+
 /** Přidá do cílového projektu definice z balíčku podle režimu; vrací i mapu id a co se s čím stalo. */
 export function importDefinitions(
   target: Model,
@@ -126,8 +134,9 @@ export function importDefinitions(
   const claimed = new Set<Id>();
   const uses: DefinitionUse[] = [];
   const fp = (slot: string, rec: Def) => (o.fingerprint ? o.fingerprint(comparable(slot, rec)) : undefined);
-  const freshId = idPicker(takenIds(target), o.keepIds === true, newId);
-  let m = target;
+  const full = withOwnLabelTypes(target);
+  const freshId = idPicker(takenIds(full), o.keepIds === true, newId);
+  let m = full;
   while (pending.length) {
     const { slot, rec: raw } = nextReady(pending, map);
     const changed = new Map([...map].filter(([a, b]) => a !== b && a !== raw.id));
@@ -159,5 +168,7 @@ export function importDefinitions(
       use(d.as === name ? 'add' : 'rename', fresh, fresh, d.ours);
     }
   }
+  // Typy popisek beze změny se do projektu nevypisují.
+  if (m.display.labelTypes === full.display.labelTypes) m = withLabelTypesOf(m, target);
   return { model: m, map, added, overwritten, uses };
 }

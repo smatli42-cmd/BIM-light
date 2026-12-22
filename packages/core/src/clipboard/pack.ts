@@ -8,6 +8,7 @@ import type { Id } from '../ids/index.ts';
 import { checkIntegrity } from '../integrity/check.ts';
 import { RECORD_PARTS, type RecordPart } from '../integrity/names.ts';
 import type { IntegrityIssue } from '../integrity/types.ts';
+import { labelTypesOf } from '../label/registry.ts';
 import type { Model } from '../model/types.ts';
 import { CROSS_RULES } from '../rules/cross-rules.ts';
 import { allItems, carrierIdsOf, itemOf, itemStorey, ITEM_PARTS, type ModelItem } from '../rules/items.ts';
@@ -27,6 +28,7 @@ const DISPLAY_RECORDS = [
   'styles',
   'hatches',
   'appearances',
+  'labelTypes',
 ];
 const COPYABLE = new Set<SelectionKey>(MOVERS.filter((m) => m.copy).map((m) => m.key));
 
@@ -78,6 +80,8 @@ function seed(source: Model, items: ReadonlySet<Id>): Model {
     const storey = itemStorey(source, it);
     if (storey) buildings.add(source.storeys[storey]?.buildingId ?? '');
   }
+  // Značka typu stěny jde se svou stěnou (vybrat ji nejde).
+  for (const t of Object.values(source.wallTags)) if (items.has(t.wallId)) m = put(m, 'wallTags', t);
   for (const g of Object.values(source.groups)) {
     const leaves = leafMembers(source, g.id);
     if (leaves.length && leaves.every((id) => items.has(id))) m = put(m, 'groups', g);
@@ -121,6 +125,14 @@ function resolve(source: Model, m: Model, issues: readonly IntegrityIssue[]): Mo
   return out;
 }
 
+/** Typy popisek s id v `used`, i vestavěné: v cíli mohou být upravené jinak. */
+export function withLabelTypes(source: Model, m: Model, used: ReadonlySet<string>): Model {
+  let out = m;
+  for (const [id, type] of Object.entries(labelTypesOf(source.display)))
+    if (used.has(id) && !out.display.labelTypes?.[id]) out = putDisplay(out, 'labelTypes', id, type);
+  return out;
+}
+
 /** Doplňuje balíček, dokud kontrola celistvosti hlásí odkazy, které jde vyřešit. */
 export function closure(source: Model, start: Model): Model {
   let m = start;
@@ -139,7 +151,7 @@ export function closure(source: Model, start: Model): Model {
   const used = stringsIn([...RECORD_PARTS.map((p) => m[p]), m.display.appearances]);
   for (const [id, hatch] of Object.entries(source.display.hatches))
     if (used.has(id)) m = putDisplay(m, 'hatches', id, hatch);
-  return m;
+  return withLabelTypes(source, m, usedLooks);
 }
 
 /** Výběr bez prvků, které z balíčku vypadly (kóta bez svých prvků). */

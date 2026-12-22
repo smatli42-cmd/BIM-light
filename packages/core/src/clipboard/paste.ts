@@ -17,6 +17,7 @@ import { allItems, itemStorey, ITEM_PARTS } from '../rules/items.ts';
 import type { SelectionIds, Vec3 } from '../transform/types.ts';
 import { importDefinitions } from './definitions.ts';
 import { idMap, remapIds } from './remap.ts';
+import { withCopiedWallTags } from './wall-tags.ts';
 import type { ClipPackage, DefinitionUse } from './types.ts';
 
 type Recs = Record<Id, unknown>;
@@ -102,10 +103,9 @@ export function pastePackage(
   );
   const created = r.created.filter((id) => !t.temp.has(id));
   const fresh = Object.keys(r.model.groups).filter((id) => !t.model.groups[id]);
-  const back = withoutTemporary(
-    relinked(r.model, [...created, ...fresh], r.maps[0] ?? new Map<Id, Id>()),
-    t.temp,
-  );
+  const copyMap = r.maps[0] ?? new Map<Id, Id>();
+  const tagged = withCopiedWallTags(r.model, t.temp, copyMap, ctx.newId);
+  const back = withoutTemporary(relinked(tagged, [...created, ...fresh], copyMap), t.temp);
   // Označení nábytku podle cílového projektu (dočasné kusy zdroje už v modelu nejsou; I1c).
   const model = renumberCopies(back, created);
   const watch = new Set([...created, ...fresh, ...defs.added]);
@@ -114,7 +114,6 @@ export function pastePackage(
   );
   if (bad.length)
     fail('invalid', `Výběr nejde vložit, porušil by celistvost modelu: ${bad[0]?.message ?? ''}`);
-  const copyMap = r.maps[0] ?? new Map<Id, Id>();
   const copies = new Map<Id, Id>();
   for (const [from, temp] of t.fresh) {
     const to = copyMap.get(temp);

@@ -4,6 +4,7 @@
 import { recordsOf } from '../clipboard/definitions.ts';
 import { stringsIn } from '../clipboard/remap.ts';
 import type { Id } from '../ids/index.ts';
+import { labelTypeUsage } from '../label/usage.ts';
 import type { Model } from '../model/types.ts';
 import { allItems } from '../rules/items.ts';
 import { styleUserCount, styleUsers } from '../style/sets.ts';
@@ -48,6 +49,8 @@ export function usageCounts(m: Model, ids: ReadonlyMap<Id, string>): Map<Id, Usa
   for (const [id, slot] of ids) {
     if (slot === 'display.styles') {
       out.set(id, { elements: 0, views: styleUserCount(styleUsers(m, id)) });
+    } else if (slot === 'display.labelTypes') {
+      out.set(id, { elements: 0, views: labelTypeUsage(m, id).places.length });
     } else if (LIBRARY_SLOTS.includes(slot)) {
       const reach = dependents(refs, id);
       out.set(id, { elements: itemRefs.filter((r) => r.some((x) => reach.has(x))).length, views: 0 });

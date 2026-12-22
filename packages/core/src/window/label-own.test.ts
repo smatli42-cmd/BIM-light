@@ -48,7 +48,7 @@ describe(`${P}: vlastní typ popisky patří kusu`, () => {
     expect(fillOf(p, w1)).not.toHaveProperty('tagLeader');
   });
 
-  it(`${P}: okno vložené do projektu bez toho typu má výchozí typ, ve stejném projektu si ho nechá`, () => {
+  it(`${P}: okno vložené do jiného projektu si typ vezme s sebou (P4/4), ve stejném projektu si ho nechá`, () => {
     const p = project(1);
     const { wall, w1, box } = withOwnType(p);
     const pkg = pack(p, { wallIds: [wall] });
@@ -60,11 +60,9 @@ describe(`${P}: vlastní typ popisky patří kusu`, () => {
     const t = project(2);
     t.run('clipboard.paste', { package: pkg, storeyId: t.storeyId });
     expect(Object.values(t.model.openings)).toHaveLength(2);
-    expect(boxed(t.model)).toEqual([]);
-    expect((labelList.run(t.model, { target: 'window' }) as Row[]).map((r) => r.typeName)).toEqual([
-      'Kolečko',
-      'Kolečko',
-    ]);
+    expect(boxed(t.model)).toHaveLength(1);
+    const names = (labelList.run(t.model, { target: 'window' }) as Row[]).map((r) => r.typeName);
+    expect(names.sort()).toEqual(['Kolečko', p.model.display.labelTypes?.[box]?.name].sort());
     expect(errors(t.model)).toEqual([]);
     expect(fillOf(p, w1)?.labelTypes).toEqual({ 'window.tag': box });
   });

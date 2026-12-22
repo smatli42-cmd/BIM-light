@@ -1,6 +1,7 @@
 // Sloučení importovaného balíčku zobrazení s projektem (katalog pohledů: Import a export).
 // Při shodě názvů: nahradit (zachová id, pohledy dál fungují), nebo ponechat obě (nové id, název „(2)“,
 // při dalším importu „(3)“…, revize 35-2).
+import { mergeLabelTypes } from './package-labels.ts';
 import { renumberStyles } from './sets.ts';
 import type { Id, IdGenerator } from '../ids/index.ts';
 import type { DisplayPackage } from './package.ts';
@@ -129,6 +130,7 @@ export function mergeDisplay(
     overrideCombinations: merge('overrideCombinations', remap.overrideCombinations),
     styles: renumberStyles({ ...current, styles: merge('styles', remap.styles) }),
     ...(mode === 'replace' ? replacedGlobals(current, incoming) : {}),
+    ...mergeLabelTypes(current, incoming, mode, newId),
     // Šrafy mají stabilní id (slug): „nahradit“ vezme importované, „ponechat obě“ nechá projektové.
     hatches:
       mode === 'replace'

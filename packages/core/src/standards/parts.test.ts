@@ -16,7 +16,7 @@ describe('navrh-sablony-pohledy / část 5.1: části nastavení', () => {
   });
 
   it('navrh-sablony-pohledy / část 5.1: každé pole nastavení zobrazení je část se záznamy nebo obecné nastavení', () => {
-    const display = { ...project(1).model.display, farArea: {} };
+    const display = { ...project(1).model.display, farArea: {}, labelTypes: {}, labelDefaults: {} };
     const slots = STANDARDS_SLOTS.filter((s) => s.startsWith('display.')).map((s) => s.slice(8));
     const globals = GLOBAL_ITEMS.map((g) => g.key);
     const known = new Set(['schemaVersion', ...slots, ...globals]);

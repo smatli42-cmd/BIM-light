@@ -4,8 +4,8 @@
 // navíc cíle podmínek pravidel grafiky (materiál, typ) a šrafy z efektů. Pohledy se párují s podlažím podle
 // názvu; pohled k podlaží, které cíl nemá, se přeskočí. Vazby pohledu na prvky zdroje se nepřenášejí.
 import { putDef, recordsOf } from '../clipboard/definitions.ts';
-import type { Def } from '../clipboard/def-rules.ts';
-import { closure, skeleton } from '../clipboard/pack.ts';
+import { withOwnLabelTypes, type Def } from '../clipboard/def-rules.ts';
+import { closure, skeleton, withLabelTypes } from '../clipboard/pack.ts';
 import { stringsIn } from '../clipboard/remap.ts';
 import { fail } from '../commands/types.ts';
 import type { Id } from '../ids/index.ts';
@@ -104,7 +104,7 @@ function withRuleTargets(source: Model, m: Model): Model {
 
 /**
  * Doplní povrchy a šrafy, na které odkazují záznamy balíčku (efekt pravidla, grafika kategorie stylu, výchozí
- * povrch materiálu, šrafa povrchu).
+ * povrch materiálu, šrafa povrchu), a výchozí typy popisek.
  */
 function withHatches(source: Model, m: Model, extra: readonly unknown[]): Model {
   let out = m;
@@ -117,7 +117,7 @@ function withHatches(source: Model, m: Model, extra: readonly unknown[]): Model 
   for (const [id, hatch] of Object.entries(source.display.hatches))
     if (used.has(id) && !out.display.hatches[id])
       out = putDef(out, 'display.hatches', hatch as unknown as Def);
-  return out;
+  return withLabelTypes(source, out, stringsIn(extra));
 }
 
 function closed(source: Model, start: Model, globals: readonly unknown[]): Model {
@@ -146,7 +146,8 @@ function withKnownStoreys(slot: string, rec: Def, storeys: ReadonlyMap<Id, Id>):
 }
 
 /** Balíček převzetí: vybrané položky zdroje (bez vazeb na prvky) a vše, na co odkazují. */
-export function packStandards(source: Model, target: Model, parts?: StandardsSelection): StandardsPackage {
+export function packStandards(from: Model, target: Model, parts?: StandardsSelection): StandardsPackage {
+  const source = withOwnLabelTypes(from);
   const storeys = pairStoreys(source, target);
   const picked = new Set<string>();
   const skipped: StandardsSkipped[] = [];

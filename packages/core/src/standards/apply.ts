@@ -1,7 +1,7 @@
 // Převzít nastavení do projektu a Uložit do šablony (návrh šablon a pohledů 5.1–5.3): dvě obálky nad jedním
 // sloučením (transfer.ts). Projekt si po převzetí ze šablony zapíše její id, verzi a otisky převzatých položek
 // (`templateRef`), aby příště poznal, co se v šabloně změnilo.
-import { comparable, type Def } from '../clipboard/def-rules.ts';
+import { comparable, withOwnLabelTypes, type Def } from '../clipboard/def-rules.ts';
 import { recordsOf } from '../clipboard/definitions.ts';
 import { sameContent } from '../clipboard/remap.ts';
 import type { IdGenerator } from '../ids/index.ts';
@@ -104,8 +104,9 @@ export function mergeIntoTemplate(
   };
   // Otisk položky projektu pod id položky šablony: co se právě uložilo, má projekt i šablona stejné.
   const prints: Record<string, string> = {};
+  const own = withOwnLabelTypes(project);
   for (const u of t.uses) {
-    const rec = recordsOf(project, u.part)[u.sourceId];
+    const rec = recordsOf(own, u.part)[u.sourceId];
     const taken = u.action !== 'skip' && !(u.action === 'reuse' && u.theirs !== u.ours);
     if (rec && taken)
       prints[fingerprintKey(u.part, u.targetId)] = fingerprint(comparable(u.part, rec as Def));

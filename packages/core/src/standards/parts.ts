@@ -51,6 +51,7 @@ export const STANDARDS_PARTS: readonly StandardsPart[] = [
   display('rules', 'Pravidla grafiky'),
   display('hatches', 'Šrafy'),
   display('appearances', 'Povrchy'),
+  display('labelTypes', 'Typy popisek'),
   {
     key: GLOBALS_PART,
     slot: null,

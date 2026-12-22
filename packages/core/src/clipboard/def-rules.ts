@@ -3,6 +3,7 @@
 // = párovat podle názvu, přepsat celý záznam.
 import type { Id } from '../ids/index.ts';
 import type { RecordPart } from '../integrity/names.ts';
+import { labelTypesOf } from '../label/registry.ts';
 import type { Model } from '../model/types.ts';
 import { sameContent } from './remap.ts';
 
@@ -31,6 +32,7 @@ type States = Readonly<Record<Id, unknown>>;
 
 export const SLOT_RULES: Readonly<Record<string, SlotRule>> = {
   'display.layers': { scope: (r) => String(r['kind']), single: true },
+  'display.labelTypes': { scope: (r) => String(r['target']) },
   'display.styles': { keep: ['order'] },
   'display.layerCombinations': {
     merge: (inc, t) => ({ ...inc, states: { ...(t['states'] as States), ...(inc['states'] as States) } }),
@@ -102,6 +104,12 @@ export function takenNames(slot: string, rec: Def, all: readonly Def[]): Set<unk
 export const isSingle = (slot: string): boolean => ruleOf(slot).single === true;
 
 type Recs = Readonly<Record<Id, Def>>;
+
+/** Projekt s vypsanými typy popisek, i když je ještě neměnil (balíček si drží jen to, co nese). */
+export function withOwnLabelTypes(m: Model): Model {
+  const labelTypes = labelTypesOf(m.display);
+  return labelTypes === m.display.labelTypes ? m : { ...m, display: { ...m.display, labelTypes } };
+}
 
 /** Záznamy části modelu nebo nastavení zobrazení („display.styles“). */
 export const recordsOf = (m: Model, slot: string): Recs =>
