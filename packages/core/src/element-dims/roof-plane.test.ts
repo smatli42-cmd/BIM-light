@@ -138,7 +138,8 @@ describe(`${T} 5: vikýř podél okapu`, () => {
     expect(f.model.slabOpenings[hole.id]).toEqual(hole);
     expect(elementMoveEffects(f.model, d)).toEqual([]);
     const front = Object.values(f.model.elements).find((e) => e.generator?.generatorId === d)!;
-    f.run('selection.move', { wallIds: [front.id], vector: { x: 10, y: 0, z: 0 } });
+    // Kolmo na čelo: posun podél vlastní osy stěnu mezi bočnicemi nezmění, a nezmění-li se nic, díl se nezamkne.
+    f.run('selection.move', { wallIds: [front.id], vector: { x: 0, y: 10, z: 0 } });
     expect(elementMoveEffects(f.model, d)).toHaveLength(1);
   });
 });
