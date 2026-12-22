@@ -1,6 +1,6 @@
 // Testovací scéna označení po druzích (docs/STAV-interier.md, „Označení po druzích“; rozhodnutí uživatele
 // 2026-12-22 „Stejné skříně budou mít stejnou popisku“): vymyšlená chodba a pokoj – tři stejné šatní skříně
-// A01 (jedna otočená v pokoji), zrcadlená A02, užší A03, dvě stejné kuchyňky A05, popisky a výpis nábytku.
+// A01 (jedna otočená v pokoji), zrcadlená A02, užší A03, dvě stejné kuchyňky A04, popisky a výpis nábytku.
 import { vec, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Sample, SampleContext } from './types.ts';
@@ -52,8 +52,8 @@ export const MARK_TYPES_SCENE: Sample = {
   date: '2026-12-22',
   description:
     'Tři stejné šatní skříně A01 (dvě v chodbě, jedna otočená v pokoji), zrcadlená A02 (dvířka na druhou ' +
-    'stranu), užší A03 a dvě stejné kuchyňky A05. Zkus: Projekt › Výkazy › „Výpis nábytku“ – A01 je jeden řádek, ' +
-    '3 ks. Změň šířku jedné A01: dostane A04 a popiska s ní; vrať šířku 800 a je zase A01. Přepiš označení jedné ' +
+    'stranu), užší A03 a dvě stejné kuchyňky A04. Zkus: Projekt › Výkazy › „Výpis nábytku“ – A01 je jeden řádek, ' +
+    '3 ks. Změň šířku jedné A01: dostane A05 a popiska s ní; vrať šířku 800 a je zase A01. Přepiš označení jedné ' +
     'A01 na S10: změní se všechny tři, jedno Zpět je vrátí. Zkopíruj skříň: kopie je také A01.',
   build(c) {
     rooms(c);

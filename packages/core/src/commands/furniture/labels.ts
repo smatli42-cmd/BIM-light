@@ -1,9 +1,12 @@
 // Popisky nábytku jedním příkazem (I1c, připomínka uživatele 2026-12-14; Revit Tag / Tag All Not Tagged):
 // přidat popisku vybraným kusům, nebo všem kusům podlaží, místnosti či řezu / pohledu. Kus, který popisku na
-// tom výkrese už má, další nedostane. Popiska je navázaná (označení v kolečku) a leží na středu kusu.
+// tom výkrese už má, další nedostane. Popiska je navázaná (označení v kolečku) a leží na středu kusu. Popsat
+// všechen nábytek kusy zároveň očísluje za sebou podle polohy (furniture/numbering.ts).
 import { DRAFT_DEFAULTS, type DraftOwner, type DraftShape } from '../../drafting/types.ts';
 import { allFurnitureFacts, type FurnitureFacts } from '../../furniture/facts.ts';
 import { furnitureInSection, labeledFurniture } from '../../furniture/label-place.ts';
+import { numberFurniture, piecesWithTag } from '../../furniture/numbering.ts';
+import { orderedInPlan, orderedInSection } from '../../furniture/piece-order.ts';
 import { pieceOutline } from '../../furniture/piece-outline.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
@@ -92,7 +95,10 @@ export const furnitureLabelAddAll = defineCommand<{ storeyId?: Id; roomId?: Id; 
   description:
     'Popíše všechen nábytek podlaží storeyId (roomId = jen kusy v místnosti), nebo všechen nábytek viditelný ' +
     'v řezu / pohledu sectionId, jako Revit „Tag All Not Tagged“: popisku dostanou jen kusy, které ji na tom ' +
-    'výkrese ještě nemají. Jeden krok Zpět; created = nové popisky.',
+    'výkrese ještě nemají. Popisované kusy zároveň očísluje za sebou podle polohy (A01, A02… bez mezer, stejné ' +
+    'skříně jedno číslo): v půdorysu po místnostech a řadách zleva doprava, v řezu / pohledu zleva doprava. ' +
+    'Číslo si nechá kus, který popisku už na některém výkrese má, a ručně zapsané označení; nepopsaný kus ' +
+    'mimo oblast ustoupí. Jeden krok Zpět vrátí čísla i popisky; created = nové popisky.',
   group: GROUP,
   params: S.object({ storeyId: S.id, roomId: S.id, sectionId: SECTION }, []),
   run(model, p, ctx) {
@@ -105,8 +111,10 @@ export const furnitureLabelAddAll = defineCommand<{ storeyId?: Id; roomId?: Id; 
     const pieces = allFurnitureFacts(model).filter(
       (f) => (seen ? seen.has(f.id) : f.storeyId === p.storeyId) && (!p.roomId || f.roomId === p.roomId),
     );
+    const ids = pieces.map((f) => f.id);
+    const order = p.sectionId ? orderedInSection(model, p.sectionId, ids) : orderedInPlan(model, ids);
     return addLabels(
-      model,
+      numberFurniture(model, { order, keep: piecesWithTag(model) }),
       pieces,
       (f) => section ?? onStorey(f),
       () => ctx.newId(),

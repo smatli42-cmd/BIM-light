@@ -11,6 +11,7 @@ import type { BoardRole, Cabinet } from '../../cabinet/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
+import { marked } from '../../furniture/marks.ts';
 import { checkedFurnitureMark } from '../furniture/marks.ts';
 import { facesProblem, withNotes } from './front-grid.ts';
 import { plinthFindings } from '../../furniture-assembly/plinth-legs.ts';
@@ -66,10 +67,9 @@ export const cabinetUpdate = defineCommand<UpdateParams>({
     const next: Cabinet = {
       ...c,
       ...rest,
-      ...(mark !== undefined && { mark }),
       ...(position && { position: { x: position.x, y: position.y } }),
     };
-    return { model: putCabinet(model, next) };
+    return { model: putCabinet(model, mark === undefined ? next : marked(next, mark, !!mark.trim())) };
   },
 });
 

@@ -29,11 +29,21 @@ export const hostedIn = (m: Model, ids: ReadonlySet<Id>): Id[] =>
     .filter((it) => ids.has(itemHostId(it) ?? ''))
     .map((it) => it.id);
 
-/** Skříň bez odkazu na pohledy výkresu a knihovnu (a bez vazby společného dílu, když jde sama). */
+/** Skříň bez čísla projektu, odkazu na pohledy výkresu a knihovnu (a bez vazby společného dílu, když jde sama). */
 function plain(c: Cabinet, keepShared: boolean): Cabinet {
-  const { drawing: _d, library: _l, shared, ...rest } = c;
+  const { drawing: _d, library: _l, manualMark: _m, shared, ...body } = c;
+  const rest = { ...body, mark: '' };
   return keepShared && shared ? { ...rest, shared } : rest;
 }
+
+/** Předměty bez čísla projektu (N01) – do knihovny nepatří, nové dostanou při vložení. */
+const unmarkedItems = (m: Model): Model['items'] =>
+  Object.fromEntries(
+    Object.values(m.items).map((it) => {
+      const { mark: _n, manualMark: _m, ...rest } = it;
+      return [it.id, rest];
+    }),
+  );
 
 /** Druh položky atypu podle skříně. */
 export const atypKindOf = (c: Cabinet): AtypKind => (c.kind === 'table' ? 'table' : 'cabinet');
@@ -41,7 +51,8 @@ export const atypKindOf = (c: Cabinet): AtypKind => (c.kind === 'table' ? 'table
 /** Balíček atypu `cabinetId` se spotřebiči v přihrádkách – bez pracovní desky. */
 export function atypPackage(model: Model, cabinetId: Id): ClipPackage {
   const c = model.cabinets[cabinetId] ?? fail('not-found', `Atyp ${cabinetId} neexistuje`);
-  const source = { ...model, worktops: {}, cabinets: { ...model.cabinets, [c.id]: plain(c, false) } };
+  const cabinets = { ...model.cabinets, [c.id]: plain(c, false) };
+  const source = { ...model, worktops: {}, cabinets, items: unmarkedItems(model) };
   return packSelection(source, { cabinetIds: [c.id], itemIds: hostedIn(model, new Set([c.id])) });
 }
 
@@ -57,10 +68,10 @@ export const worktopsOn = (m: Model, ids: ReadonlySet<Id>): Id[] =>
     .filter((w) => w.cabinetIds.length && w.cabinetIds.every((id) => ids.has(id)))
     .map((w) => w.id);
 
-/** Sestava v balíčku bez pohledů výkresu a odkazu na knihovnu. */
+/** Sestava v balíčku bez čísla projektu, pohledů výkresu a odkazu na knihovnu. */
 function plainAssembly(a: FurnitureAssembly): FurnitureAssembly {
   const { drawing: _d, library: _l, ...rest } = a;
-  return rest;
+  return { ...rest, mark: '' };
 }
 
 /** Balíček sestavy: členové, společné díly, pracovní desky na nich a spotřebiče v přihrádkách. */
@@ -74,7 +85,7 @@ export function assemblyPackage(model: Model, assemblyId: Id): ClipPackage {
     const c = model.cabinets[id];
     if (c) cabinets[id] = plain(c, true);
   }
-  const source = { ...model, cabinets };
+  const source = { ...model, cabinets, items: unmarkedItems(model) };
   const pkg = packSelection(source, {
     cabinetIds: ids,
     itemIds: hostedIn(model, set),

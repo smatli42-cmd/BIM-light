@@ -47,3 +47,30 @@ describe(`AI scénář: ${P}`, () => {
     ]);
   });
 });
+
+describe('AI scénář: STAV-interier Čísla za sebou / Popsat a Přečíslovat', () => {
+  it('STAV-interier Čísla za sebou 7: AI popíše nábytek za sebou a přečísluje ho stejnými příkazy', () => {
+    const c = start();
+    const cab = (x: number, width: number) =>
+      must(
+        c.ai.call<string[]>('cabinet.create', {
+          ...{ storeyId: c.storeyId, point: { x, y: 3000 } },
+          ...{ width, height: 2200, depth: 600, doors: 2 },
+        })[0],
+      );
+    const marks = (ids: string[]) => {
+      const list = c.ai.call<Piece[]>('furniture.list', { storeyId: c.storeyId });
+      return ids.map((id) => must(list.find((p) => p.id === id)).mark);
+    };
+    const [third, first] = [cab(3000, 900), cab(0, 700)];
+    expect(marks([first, third])).toEqual(['A02', 'A01']);
+    c.ai.call('furnitureLabel.addAll', { storeyId: c.storeyId });
+    expect(marks([first, third])).toEqual(['A01', 'A02']);
+    // Nová skříň mezi nimi: popsané čísla drží, celé pořadí srovná až Přečíslovat.
+    const second = cab(1500, 800);
+    c.ai.call('furnitureLabel.addAll', { storeyId: c.storeyId });
+    expect(marks([first, second, third])).toEqual(['A01', 'A03', 'A02']);
+    c.ai.call('furniture.renumberMarks', {});
+    expect(marks([first, second, third])).toEqual(['A01', 'A02', 'A03']);
+  });
+});

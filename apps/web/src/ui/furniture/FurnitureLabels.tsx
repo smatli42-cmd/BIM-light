@@ -1,7 +1,7 @@
 // Popisky nábytku v rozhraní (I1c, připomínka uživatele 2026-12-14): „Přidat popisku“
-// vybraným kusům, „Popsat nábytek“ v místnosti a „Popsat všechen nábytek“ podlaží (Revit Tag All Not
+// vybraným kusům, „Popsat nábytek“ v místnosti, „Popsat všechen nábytek“ podlaží a „Přečíslovat nábytek“ (Revit Tag All Not
 // Tagged). Logika je v jádře (furnitureLabel.add / addAll – stejně jako AI); tady tlačítka a hláška.
-import { furnitureFactsOf, labeledFurniture, type Id } from '@bim-light/core';
+import { furnitureFactsOf, furnitureMarks, labeledFurniture, type Id } from '@bim-light/core';
 import { activeSectionId } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
@@ -20,6 +20,19 @@ export function runFurnitureLabels(s: Session, name: string, params: unknown) {
   const n = r.created.length;
   s.toast(n ? addedLabelsText(n) : 'Všechny kusy už popisku mají');
 }
+
+/** Přečíslovat nábytek celého projektu za sebou podle polohy (furniture.renumberMarks). */
+export function runRenumberFurniture(s: Session) {
+  const before = furnitureMarks(s.model);
+  if (!s.run('furniture.renumberMarks', {}).ok) return;
+  const changed = [...furnitureMarks(s.model)].some(([id, mark]) => before.get(id) !== mark);
+  s.toast(changed ? 'Nábytek je přečíslovaný za sebou' : 'Nábytek už za sebou očíslovaný je');
+}
+
+export const LABEL_ALL_TITLE =
+  'Kusy bez popisky očísluje za sebou podle polohy (A01, A02…) a dá jim popisku; popsané kusy a ručně zapsaná označení se nemění';
+export const RENUMBER_TITLE =
+  'Přečísluje nábytek celého projektu za sebou: podlaží, místnosti podle čísla, řady zleva doprava. Ručně zapsaná označení zůstanou, popisky se přepíšou';
 
 /** Výkres, do kterého popisky patří: otevřený řez / pohled, jinak půdorys. */
 const target = (s: Session) => {
@@ -61,7 +74,7 @@ export function RoomFurnitureLabels({ s, roomId, storeyId }: { s: Session; roomI
   return (
     <button
       data-testid="room-furniture-labels"
-      title="Popiska s označením každému kusu nábytku v místnosti, který ji ještě nemá"
+      title={LABEL_ALL_TITLE}
       onClick={() => runFurnitureLabels(s, 'furnitureLabel.addAll', { storeyId, roomId })}
     >
       Popsat nábytek
@@ -72,12 +85,17 @@ export function RoomFurnitureLabels({ s, roomId, storeyId }: { s: Session; roomI
 /** Podlaží (info box bez výběru, okno Nastavení podlaží): Popsat všechen nábytek. */
 export function StoreyFurnitureLabels({ s, storeyId }: { s: Session; storeyId: Id }) {
   return (
-    <button
-      data-testid="storey-furniture-labels"
-      title="Popiska s označením každému kusu nábytku podlaží, který ji ještě nemá"
-      onClick={() => runFurnitureLabels(s, 'furnitureLabel.addAll', { storeyId })}
-    >
-      Popsat všechen nábytek
-    </button>
+    <>
+      <button
+        data-testid="storey-furniture-labels"
+        title={LABEL_ALL_TITLE}
+        onClick={() => runFurnitureLabels(s, 'furnitureLabel.addAll', { storeyId })}
+      >
+        Popsat všechen nábytek
+      </button>
+      <button data-testid="furniture-renumber" title={RENUMBER_TITLE} onClick={() => runRenumberFurniture(s)}>
+        Přečíslovat nábytek
+      </button>
+    </>
   );
 }

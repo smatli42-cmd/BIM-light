@@ -1,14 +1,14 @@
 // Označení po druzích (rozhodnutí uživatele 2026-12-22 „Stejné skříně budou mít stejnou popisku“, Revit Type
 // Mark): stejné samostatné skříně nesou stejné označení, stejné sestavy také. Běží jako poslední krok po
 // příkazu, takže platí pro kopii, schránku, knihovnu, úpravu i AI stejně. Označení se dál ukládá u kusu.
-import { orderedMembers } from '../furniture-assembly/members.ts';
+import { assemblyPickIds, orderedMembers } from '../furniture-assembly/members.ts';
 import { withMemberMarks } from '../furniture-assembly/follow.ts';
 import { followSharedParts } from '../furniture-assembly/shared-follow.ts';
 import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { allRoofs } from '../roof/queries.ts';
-import { formatMark, furniturePieces, withMarks } from './marks.ts';
+import { formatMark, furniturePieces, marked, withMarks } from './marks.ts';
 import { assemblyTypeKey, cabinetTypeKeys } from './type-key.ts';
 
 /** Samostatná skříň nebo celá sestava – nositel označení řady A. */
@@ -16,6 +16,8 @@ interface Unit {
   readonly id: Id;
   readonly mark: string;
   readonly key: string;
+  /** Označení zapsal člověk (sestava ho ručně nemá). */
+  readonly manual?: boolean;
 }
 
 /** Nositelé označení v pořadí přidání (členové a společné díly sestav mají označení podřízená). */
@@ -28,7 +30,12 @@ const markUnits = modelMemo(
     const out = new Map<Id, Unit>();
     for (const c of Object.values(m.cabinets ?? {}))
       if (!c.shared && !members.has(c.id))
-        out.set(c.id, { id: c.id, mark: c.mark.trim(), key: `c:${keys.get(c.id)}` });
+        out.set(c.id, {
+          id: c.id,
+          mark: c.mark.trim(),
+          key: `c:${keys.get(c.id)}`,
+          manual: !!c.manualMark,
+        });
     for (const a of assemblies)
       out.set(a.id, {
         id: a.id,
@@ -54,6 +61,19 @@ export function sameTypeIds(m: Model, id: Id): Id[] {
   return a ? a.memberIds.filter((x) => keys.get(x) === keys.get(id)) : [id];
 }
 
+/** Skupiny řady A: stejné skříně, stejné sestavy (jejich kusy i společné díly mají označení podřízené). */
+export function cabinetMarkGroups(m: Model) {
+  return [...byKey(markUnits(m).values()).values()].map((units) => ({
+    mark: units[0]?.mark ?? '',
+    manual: units.some((u) => u.manual),
+    carriers: units.map((u) => u.id),
+    pieces: units.flatMap((u) => {
+      const a = m.furnitureAssemblies?.[u.id];
+      return a ? assemblyPickIds(m, a) : [u.id];
+    }),
+  }));
+}
+
 /** Přednost označení skupiny: 0 ruční přepis, 1 beze změny, 2 upravený kus, 3 nový kus. */
 function claim(units: readonly Unit[], was: ReadonlyMap<Id, Unit>): { rank: number; mark: string } {
   const same = units.filter((u) => was.get(u.id)?.key === u.key);
@@ -67,9 +87,9 @@ function claim(units: readonly Unit[], was: ReadonlyMap<Id, Unit>): { rank: numb
 }
 
 /** Označení skupin podle přednosti; obsazené nebo prázdné = nejmenší volné číslo řady A. */
-function groupMarks(b: Model, m: Model): Map<Id, string> {
+function groupMarks(b: Model, unitGroups: readonly (readonly Unit[])[], m: Model): Map<Id, string> {
   const was = markUnits(b);
-  const groups = [...byKey(markUnits(m).values()).values()].map((units) => ({ units, ...claim(units, was) }));
+  const groups = unitGroups.map((units) => ({ units, ...claim(units, was) }));
   const used = new Set(
     furniturePieces(m).flatMap((p) => (p.kind === 'item' && p.mark ? [p.mark.toLowerCase()] : [])),
   );
@@ -91,6 +111,22 @@ function groupMarks(b: Model, m: Model): Map<Id, string> {
   return out;
 }
 
+/** Ruční zápis platí pro celou skupinu stejných skříní; skříň, která ze skupiny odešla s novým číslem, ho nemá. */
+function sharedManual(m: Model, groups: readonly (readonly Unit[])[]): Model {
+  const cabinets = { ...m.cabinets };
+  let changed = false;
+  for (const units of groups) {
+    const manual = units.some((u) => cabinets[u.id]?.manualMark);
+    for (const u of units) {
+      const c = cabinets[u.id];
+      if (!c || !!c.manualMark === manual) continue;
+      cabinets[u.id] = marked(c, c.mark, manual);
+      changed = true;
+    }
+  }
+  return changed ? { ...m, cabinets } : m;
+}
+
 const unchanged = (b: Model, m: Model) =>
   b.cabinets === m.cabinets &&
   b.items === m.items &&
@@ -101,7 +137,8 @@ const unchanged = (b: Model, m: Model) =>
 /** Model se sjednoceným označením stejných skříní a sestav; `b` = model před příkazem. */
 export function followTypeMarks(b: Model, m: Model): Model {
   if (unchanged(b, m) || !Object.keys(m.cabinets ?? {}).length) return m;
-  const marks = groupMarks(b, m);
+  const groups = [...byKey(markUnits(m).values()).values()];
+  const marks = groupMarks(b, groups, m);
   const furnitureAssemblies = { ...m.furnitureAssemblies };
   let renamed = false;
   for (const [id, mark] of marks) {
@@ -110,7 +147,8 @@ export function followTypeMarks(b: Model, m: Model): Model {
     furnitureAssemblies[id] = { ...a, mark };
     renamed = true;
   }
-  const out = withMarks(renamed ? { ...m, furnitureAssemblies } : m, marks);
+  // Nové číslo ruční příznak smaže; zůstane, jen když skupina ručně zapsané označení opravdu nese.
+  const out = sharedManual(withMarks(renamed ? { ...m, furnitureAssemblies } : m, marks), groups);
   if (!Object.keys(out.furnitureAssemblies ?? {}).length) return out;
   // Čísla kusů sestavy závisí i na vložených spotřebičích, které se usadily až po kroku sestav.
   const members = withMemberMarks(out);

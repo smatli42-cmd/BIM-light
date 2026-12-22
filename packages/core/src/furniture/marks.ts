@@ -84,16 +84,26 @@ export function markOwner(m: Model, mark: string, own?: Id): Id | null {
   return a && a.id !== own ? a.id : null;
 }
 
+/** Kus s novým označením; `manual` = zapsal ho člověk, jinak příznak ručního zápisu zmizí. */
+export function marked<T extends { readonly mark?: string; readonly manualMark?: true }>(
+  piece: T,
+  mark: string,
+  manual = false,
+): T {
+  const { manualMark: _was, ...rest } = piece;
+  return { ...rest, mark, ...(manual && { manualMark: true }) } as T;
+}
+
 /** Model s jiným uloženým označením kusů (id → označení). */
-export function withMarks(m: Model, marks: ReadonlyMap<Id, string>): Model {
+export function withMarks(m: Model, marks: ReadonlyMap<Id, string>, manual = false): Model {
   if (!marks.size) return m;
   const cabinets = { ...m.cabinets };
   const items = { ...m.items };
   for (const [id, mark] of marks) {
     const c = cabinets[id];
-    if (c) cabinets[id] = { ...c, mark };
+    if (c) cabinets[id] = marked(c, mark, manual);
     const it = items[id];
-    if (it) items[id] = { ...it, mark };
+    if (it) items[id] = marked(it, mark, manual);
   }
   return { ...m, cabinets, items };
 }

@@ -88,7 +88,7 @@ export function updateAtyp(
   const old = model.cabinets[cabinetId] ?? fail('not-found', `Atyp ${cabinetId} neexistuje`);
   const gone = new Set(hostedIn(model, new Set([old.id])));
   const p = paste(model, pkg, old.storeyId, ctx);
-  const { drawing: _d, shared: _s, ...body } = p.cabinet;
+  const { drawing: _d, shared: _s, manualMark: _m, ...body } = p.cabinet;
   const c: Cabinet = {
     ...body,
     id: old.id,
@@ -99,6 +99,7 @@ export function updateAtyp(
     angle: old.angle,
     elevation: old.elevation,
     mark: old.mark,
+    ...(old.manualMark && { manualMark: true }),
     ...(old.drawing && { drawing: old.drawing }),
     ...(old.shared && { shared: old.shared }),
     library: libraryLink(meta),

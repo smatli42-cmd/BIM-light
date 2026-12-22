@@ -40,6 +40,12 @@ describe(`AI scénář: ${P} / označení a výpis nábytku`, () => {
     c.ai.call('furniture.setMark', { elementId: a, mark: 'A12' });
     expect(c.ai.raw('furniture.setMark', { elementId: b, mark: 'A12' }).ok).toBe(false);
     c.ai.call('furniture.renumberMarks', { kind: 'cabinet', start: 11, order: 'position' });
+    list = c.ai.call<(Piece & { manualMark?: true })[]>('furniture.list', { roomId });
+    // Ručně zapsané A12 zůstane, prázdné označení ho vrátí do číslování.
+    expect(list.map((p) => p.mark)).toEqual(['A12', 'A11']);
+    expect(list[0]).toMatchObject({ manualMark: true });
+    c.ai.call('furniture.setMark', { elementId: a, mark: '' });
+    c.ai.call('furniture.renumberMarks', { kind: 'cabinet', start: 11 });
     list = c.ai.call<Piece[]>('furniture.list', { roomId });
     expect(list.map((p) => p.mark)).toEqual(['A11', 'A12']);
 
@@ -69,6 +75,7 @@ describe(`AI scénář: ${P} / označení a výpis nábytku`, () => {
 
     // Připomínka uživatele 2026-12-14: popsat všechen nábytek – kus s popiskou (a) další nedostane.
     const added = c.ai.call<string[]>('furnitureLabel.addAll', { storeyId: c.storeyId, roomId });
+    // Zadání uživatele 2026-12-22: popisovaná skříň zároveň dostane první volné číslo podle polohy.
     expect(added).toHaveLength(1);
     expect(c.ai.call<string[]>('furnitureLabel.add', { elementIds: [a, b] })).toEqual([]);
 
@@ -79,7 +86,7 @@ describe(`AI scénář: ${P} / označení a výpis nábytku`, () => {
     }
     const tag = () =>
       must(c.ai.call<Tag[]>('draft.list', { storeyId: c.storeyId }).find((d) => d.id === added[0])).tag;
-    expect(tag()).toEqual({ mark: 'A12', rows: [], outside: false, leader: false });
+    expect(tag()).toEqual({ mark: 'A01', rows: [], outside: false, leader: false });
     c.ai.call('selection.move', { draftIds: added, vector: { x: 0, y: -1500 } });
     expect(tag()).toMatchObject({ outside: true, leader: true });
     c.ai.call('draft.update', { draftIds: added, leader: false });

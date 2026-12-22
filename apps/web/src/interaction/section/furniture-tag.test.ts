@@ -93,10 +93,13 @@ describe(`${P}: nástroj Popiska a okno výběru`, () => {
 
   it(`${P} 3: okno zprava doleva přes odkazovou čáru popisku vybere (kontrola rozdílu)`, () => {
     const s = sampleSession('popiska-nabytku');
-    const tag = Object.values(s.model.drafts).filter((d) => d.owner.kind === 'storey')[1]!;
-    const live = liveDraft(s.model, tag).shape;
-    if (!isTagShape(live)) throw new Error('není popiska');
-    const [a, b] = furnitureTagLayout(live, 50).leader!;
+    const withLine = Object.values(s.model.drafts).flatMap((d) => {
+      const live = d.owner.kind === 'storey' ? liveDraft(s.model, d).shape : null;
+      const leader = live && isTagShape(live) && furnitureTagLayout(live, 50).leader;
+      return leader ? [{ tag: d, leader }] : [];
+    });
+    const { tag, leader } = withLine[0]!;
+    const [a, b] = leader;
     const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     const host = { s, owned: () => [tag.id], selected: () => [], textScale: () => 50 };
     const phase = new SelectPhase(host as unknown as EditHost);

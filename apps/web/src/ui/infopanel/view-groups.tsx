@@ -6,7 +6,12 @@ import { openDimensionSettings } from '../../session/dimension-settings-dialog.t
 import { windowSection } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { active3d } from '../../view3d/state.ts';
-import { runFurnitureLabels } from '../furniture/FurnitureLabels.tsx';
+import {
+  LABEL_ALL_TITLE,
+  RENUMBER_TITLE,
+  runFurnitureLabels,
+  runRenumberFurniture,
+} from '../furniture/FurnitureLabels.tsx';
 import { Chip, Chips, Group, Link, Row } from './parts.tsx';
 
 /** Kombinace vrstev pohledu (prázdná = podle sady). */
@@ -120,10 +125,18 @@ function SectionLabelGroup({ s, sectionId }: { s: Session; sectionId: Id }) {
       <Link
         icon="cabinet"
         testid="section-furniture-labels"
-        title="Popiska s označením každému kusu nábytku, který je v tomto výkresu vidět a ještě ji tu nemá"
+        title={LABEL_ALL_TITLE}
         onClick={() => runFurnitureLabels(s, 'furnitureLabel.addAll', { sectionId })}
       >
         Popsat všechen nábytek
+      </Link>
+      <Link
+        icon="contents"
+        testid="furniture-renumber"
+        title={RENUMBER_TITLE}
+        onClick={() => runRenumberFurniture(s)}
+      >
+        Přečíslovat nábytek
       </Link>
     </Group>
   );
@@ -146,10 +159,18 @@ export function LabelGroup({ s }: { s: Session }) {
       <Link
         icon="cabinet"
         testid="storey-furniture-labels"
-        title="Popiska s označením každému kusu nábytku podlaží, který ji ještě nemá"
+        title={LABEL_ALL_TITLE}
         onClick={() => runFurnitureLabels(s, 'furnitureLabel.addAll', { storeyId: s.storeyId })}
       >
         Popsat všechen nábytek
+      </Link>
+      <Link
+        icon="contents"
+        testid="furniture-renumber"
+        title={RENUMBER_TITLE}
+        onClick={() => runRenumberFurniture(s)}
+      >
+        Přečíslovat nábytek
       </Link>
     </Group>
   );

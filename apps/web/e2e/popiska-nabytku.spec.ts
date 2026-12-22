@@ -17,12 +17,16 @@ const tags = (page: Page, owner: Record<string, string>) =>
   page
     .evaluate((o) => window.__bim!.query('draft.list', o), owner)
     .then((all) => (all as Tag[]).filter((d) => d.tag));
-const plan = async (page: Page) =>
-  tags(page, { storeyId: await page.evaluate(() => window.__bim!.storeyId()) });
+/** Popisky půdorysu: nejdřív tři stejné skříně A01 zleva (uvnitř, s čárou, bez čáry), pak ostatní. */
+const plan = async (page: Page) => {
+  const all = await tags(page, { storeyId: await page.evaluate(() => window.__bim!.storeyId()) });
+  const key = (t: Tag) => (t.tag.mark === 'A01' ? t.shape.elbow.x : 1e6);
+  return all.sort((a, b) => key(a) - key(b));
+};
 
 async function start(page: Page) {
   await openFlag(page, '&ukazka=popiska-nabytku');
-  await expect.poll(async () => (await plan(page)).length).toBe(7);
+  await expect.poll(async () => (await plan(page)).length).toBe(8);
   await page.evaluate(() => window.__bim!.setView(0.12, 60, 640));
 }
 
@@ -76,7 +80,7 @@ test(`${P} 1 / nástroj Popiska: hrot i druhý klik do kusu = kolečko na střed
   await expect.poll(async () => (await plan(page)).map((t) => t.shape.elbow)).toEqual([c]);
   await place([c.x, c.y - 1200]);
   await expect
-    .poll(async () => (await plan(page)).map((t) => [t.tag.mark, t.tag.leader]))
+    .poll(async () => (await plan(page)).map((t) => [t.tag.mark, t.tag.leader]).sort())
     .toEqual([
       ['A01', false],
       ['A01', true],
@@ -114,4 +118,38 @@ test(`${P} 3 / pohled: tažení kolečka a Popsat všechen nábytek v pohledu`, 
   await page.getByTestId('ib-group-popis-head').click();
   await page.getByTestId('section-furniture-labels').click();
   await expect.poll(async () => (await inView()).length).toBeGreaterThan(3);
+});
+
+test('STAV-interier Čísla za sebou 1, 4 / Popsat dá nové skříni volné číslo, Přečíslovat srovná řadu, jedno Zpět', async ({
+  page,
+}) => {
+  await start(page);
+  const marks = () =>
+    page.evaluate(() => {
+      const b = window.__bim!;
+      const list = b.query('furniture.list', { storeyId: b.storeyId() }) as {
+        name: string;
+        mark: string;
+        center: { x: number };
+      }[];
+      const row = list.filter((p) => /Šatní|Mělčí|Nová/.test(p.name));
+      return row.sort((x, y) => x.center.x - y.center.x).map((p) => p.mark);
+    });
+  await expect.poll(marks).toEqual(['A01', 'A01', 'A01', 'A02']);
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  await run(page, 'cabinet.create', {
+    ...{ storeyId, point: { x: 350, y: 3700 }, name: 'Nová', width: 140, height: 2000, depth: 600 },
+  });
+  await page.keyboard.press('Escape');
+  const head = page.getByTestId('ib-group-popis-head');
+  await head.click();
+  await page.getByTestId('storey-furniture-labels').click();
+  await expect(page.getByTestId('toast').last()).toHaveText('Přidána 1 popiska');
+  await expect.poll(marks).toEqual(['A05', 'A01', 'A01', 'A01', 'A02']);
+  await page.getByTestId('furniture-renumber').click();
+  await expect(page.getByTestId('toast').last()).toHaveText('Nábytek je přečíslovaný za sebou');
+  await expect.poll(marks).toEqual(['A01', 'A02', 'A02', 'A02', 'A03']);
+  await expect.poll(async () => (await plan(page)).filter((t) => t.tag.mark === 'A02').length).toBe(3);
+  await page.keyboard.press('Control+z');
+  await expect.poll(marks).toEqual(['A05', 'A01', 'A01', 'A01', 'A02']);
 });

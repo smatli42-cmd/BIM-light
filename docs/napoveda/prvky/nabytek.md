@@ -488,8 +488,10 @@ Vyzkoušej ve scéně [Posuvné dveře skříně](ukazka:posuvne-dvere).
 ## Označení a výpis nábytku
 
 - **Označení:** každá skříň na míru dostane při vložení označení atypu **A01, A02…**, volný předmět
-  (židle, stůl, postel) **N01, N02…** – vždy nejmenší volné číslo. Označení přepíšeš v info boxu (u skříně
-  *Označení atypu*, u předmětu oddíl *Kus*); označení, které už má jiná skříň nebo předmět, program odmítne.
+  (židle, stůl, postel) **N01, N02…** – vždy nejmenší volné číslo. Za sebou podle polohy je srovná *Popsat*
+  a *Přečíslovat* (níže). Označení přepíšeš v info boxu (u skříně
+  *Označení atypu*, u předmětu oddíl *Kus*); označení, které už má jiná skříň nebo předmět, program odmítne. Zapsané označení (K1) číslování nemění; vymaž ho a kus se
+  zase čísluje sám.
 - **Stejné skříně mají stejné označení i popisku** (jako Type Mark v Revitu): tři stejné skříně jsou všechny
   A01 a výpis je sečte do jednoho řádku. Platí pro kopie, jiné podlaží, schránku i vložení z knihovny. Když
   jednu z nich upravíš (rozměr, přihrádky, čela, kování, materiál), dostane nové číslo; když se tím shodne
@@ -508,6 +510,14 @@ Vyzkoušej ve scéně [Posuvné dveře skříně](ukazka:posuvne-dvere).
   popisku**. V info boxu místnosti **Popsat nábytek**, bez výběru v oddílu *Popsat najednou* **Popsat všechen
   nábytek** – v půdorysu, řezu i pohledu. Kus, který v tomto výkresu popisku už má, další nedostane; celé
   jde vrátit jedním Zpět. Nástrojem *Popiska* klikni do kusu a podruhé tam, kde má kolečko být.
+- **Popsat čísluje za sebou:** kusy bez popisky dostanou při *Popsat nábytek* čísla A01, A02… bez mezer podle
+  polohy, ať byly vložené v jakémkoli pořadí nebo z knihovny. Jde se po podlažích odspodu, po místnostech podle
+  čísla a v místnosti po řadách: u stěny zleva doprava při pohledu na čela, další stěny po směru hodin od levého
+  horního rohu, volně stojící kusy nakonec. V řezu a pohledu zleva doprava. Sestava má jedno číslo. Kus, který
+  už popisku na některém výkrese má, si číslo nechá; nový dostane další volné.
+- **Přečíslovat nábytek** (bez výběru, *Popsat najednou*) srovná čísla v celém projektu znovu od A01 a N01,
+  i u popsaných kusů – hodí se po smazání nebo přesunu skříní. Ručně zapsaná označení zůstanou, popisky a výpis
+  se přepíšou. Čísla platí jen v tomto projektu, do knihovny se neukládají.
 - **Odkazová čára sama:** odtáhni kolečko mimo kus a čára ke kusu se objeví; vrať ho dovnitř a zmizí.
   Nechceš-li ji, vyber popisku (i víc najednou) a v info boxu odškrtni **Odkazová čára** – vypnutá zůstane
   i po dalším posunu.

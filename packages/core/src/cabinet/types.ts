@@ -305,6 +305,8 @@ export interface Cabinet {
   readonly elevation: number;
   /** Označení atypu (A12). */
   readonly mark: string;
+  /** Označení zapsal člověk (K1): číslování ho nemění. Chybí = číslo přidělil program. */
+  readonly manualMark?: true;
   readonly name: string;
   readonly roles: Readonly<Record<BoardRole, RoleSpec>>;
   readonly boards: readonly Board[];

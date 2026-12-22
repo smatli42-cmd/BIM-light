@@ -13,6 +13,7 @@ export function cabinetBody(c: Cabinet) {
     angle: _a,
     elevation: _e,
     mark: _m,
+    manualMark: _mm,
     name: _n,
     library: _l,
     drawing: _d,

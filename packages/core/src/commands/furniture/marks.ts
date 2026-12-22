@@ -1,15 +1,17 @@
 // Označení nábytku (I1c, STAV-interier I1c 3): přepis s kontrolou duplicit (skříně i předměty sdílejí
-// prostor označení) a hromadné přečíslování řady A (skříně) nebo N (předměty) – stejně myší i pro AI.
-import { allFurnitureFacts } from '../../furniture/facts.ts';
+// prostor označení) a přečíslování celého projektu za sebou podle polohy (furniture/numbering.ts) – stejně
+// myší i pro AI.
 import type { Cabinet } from '../../cabinet/types.ts';
 import {
-  formatMark,
   furniturePieces,
   markOwner,
+  marked,
   nextFurnitureMark,
   withMarks,
   type PieceKind,
 } from '../../furniture/marks.ts';
+import { numberFurniture } from '../../furniture/numbering.ts';
+import { orderedInPlan } from '../../furniture/piece-order.ts';
 import { sameTypeIds } from '../../furniture/type-marks.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
@@ -35,8 +37,13 @@ export function checkedFurnitureMark(m: Model, mark: string, own?: Id): string {
 export function withNewMark(m: Model, c: Cabinet, mark?: string): Cabinet {
   if (!mark?.trim()) return { ...c, mark: nextFurnitureMark(m, 'cabinet') };
   const placed = { ...m, cabinets: { ...m.cabinets, [c.id]: { ...c, mark: '' } } };
-  return { ...c, mark: checkedFurnitureMark(placed, mark, c.id) };
+  return marked(c, checkedFurnitureMark(placed, mark, c.id), true);
 }
+
+const withoutItem = (m: Model, id: Id): Model => {
+  const { [id]: _gone, ...items } = m.items;
+  return { ...m, items };
+};
 
 export const furnitureSetMark = defineCommand<{ elementId: Id; mark: string }>({
   name: 'furniture.setMark',
@@ -44,75 +51,58 @@ export const furnitureSetMark = defineCommand<{ elementId: Id; mark: string }>({
   description:
     'Přepíše označení skříně (atyp A12) nebo předmětu (N05) elementId. Stejné skříně mají společné označení ' +
     '– přepis změní všechny (furniture.list › sameIds). Označení jiné skříně, sestavy nebo předmětu se ' +
-    'odmítne. Označení ukáže výpis nábytku a navázaná popiska.',
+    'odmítne. Ručně zapsané označení hromadné číslování nezmění; prázdné mark = zase automaticky. Označení ' +
+    'ukáže výpis nábytku a navázaná popiska.',
   group: GROUP,
-  params: S.object({ elementId: S.id, mark: { type: 'string', description: 'označení (A12, N05)' } }, [
-    'elementId',
-    'mark',
-  ]),
+  params: S.object(
+    { elementId: S.id, mark: { type: 'string', description: 'označení (A12, N05); prázdné = automaticky' } },
+    ['elementId', 'mark'],
+  ),
   run(model, p) {
     if (!furniturePieces(model).some((x) => x.id === p.elementId))
       return fail('not-found', `Skříň ani předmět ${p.elementId} neexistuje`);
+    // Prázdné = zase automaticky: skříni dá číslo krok po příkazu, předmětu nejmenší volné hned.
+    if (!p.mark.trim()) {
+      const auto = withMarks(model, new Map([[p.elementId, '']]));
+      const item = auto.items[p.elementId];
+      if (!item) return { model: auto };
+      return {
+        model: withMarks(auto, new Map([[item.id, nextFurnitureMark(withoutItem(auto, item.id), 'item')]])),
+      };
+    }
     const mark = checkedFurnitureMark(model, p.mark, p.elementId);
-    return { model: withMarks(model, new Map([[p.elementId, mark]])) };
+    return { model: withMarks(model, new Map([[p.elementId, mark]]), true) };
   },
 });
 
-/** Pořadí přečíslování: podle přidání, nebo podle polohy (podlaží, shora dolů, zleva doprava). */
-function ordered(model: Model, kind: PieceKind, order: 'added' | 'position'): Id[] {
-  const facts = allFurnitureFacts(model).filter((f) => f.kind === kind);
-  if (order === 'added') return facts.map((f) => f.id);
-  const z = (id: Id) => model.storeys[id]?.elevation ?? 0;
-  return [...facts]
-    .sort((a, b) => z(a.storeyId) - z(b.storeyId) || b.center.y - a.center.y || a.center.x - b.center.x)
-    .map((f) => f.id);
-}
-
-/** Nová čísla v daném pořadí: stejné skříně jedno, čísla sestav se přeskočí (kusy sestav se nečíslují). */
-function numbered(m: Model, kind: PieceKind, ids: readonly Id[], start: number): Map<Id, string> {
-  const assemblies = Object.values(m.furnitureAssemblies ?? {});
-  const taken = new Set(assemblies.map((a) => a.mark.toLowerCase()));
-  const members = new Set(assemblies.flatMap((a) => a.memberIds));
-  const out = new Map<Id, string>();
-  let n = start;
-  for (const id of ids) {
-    if (out.has(id) || members.has(id) || m.cabinets[id]?.shared) continue;
-    while (taken.has(formatMark(kind, n).toLowerCase())) n++;
-    const mark = formatMark(kind, n++);
-    for (const x of kind === 'cabinet' ? sameTypeIds(m, id) : [id]) out.set(x, mark);
-  }
-  return out;
-}
-
 export const furnitureRenumberMarks = defineCommand<{
-  kind: PieceKind;
+  kind?: PieceKind;
   order?: 'added' | 'position';
   start?: number;
 }>({
   name: 'furniture.renumberMarks',
   label: 'Přečíslovat nábytek',
   description:
-    'Hromadně přečísluje označení skříní (kind = cabinet: A01, A02…) nebo předmětů (item: N01…) od čísla ' +
-    'start (výchozí 1) v pořadí přidání (order = added, výchozí) nebo podle polohy (position: podlaží, ' +
-    'shora dolů, zleva doprava). Stejné skříně dostanou jedno číslo; čísla sestav (A10) se přeskočí a jejich ' +
-    'kusy se nemění. Ruční označení se přepíšou.',
+    'Přečísluje nábytek celého projektu za sebou: skříně a sestavy A01, A02…, předměty N01… (kind = jen jedna ' +
+    'řada) od čísla start (výchozí 1). Pořadí order: position (výchozí) = podlaží odspodu, místnosti podle ' +
+    'čísla, v místnosti řady zleva doprava při pohledu na čela, po směru hodin od levého horního rohu, volně ' +
+    'stojící nakonec; added = pořadí přidání. Stejné skříně mají jedno číslo, kusy sestavy podřízená ' +
+    '(A05.1). Ručně zapsaná označení zůstanou. Popisky a výpisy ukážou nová čísla.',
   group: GROUP,
   params: S.object(
     {
-      kind: S.enumOf(['cabinet', 'item'], 'skříně / předměty'),
+      kind: S.enumOf(['cabinet', 'item'], 'skříně / předměty; chybí = obojí'),
       order: S.enumOf(['added', 'position'], 'pořadí'),
       start: { type: 'integer', minimum: 0, description: 'první číslo' },
     },
-    ['kind'],
+    [],
   ),
   run(model, p) {
-    const marks = numbered(model, p.kind, ordered(model, p.kind, p.order ?? 'added'), p.start ?? 1);
-    const clash = [...marks.values()].find((v) => {
-      const owner = markOwner(model, v);
-      return owner && !marks.has(owner);
-    });
-    if (clash) return fail('invalid', `Označení ${clash} už má kus druhé řady – zvol jiné start`);
-    return { model: withMarks(model, marks) };
+    const ids = furniturePieces(model)
+      .filter((x) => !p.kind || x.kind === p.kind)
+      .map((x) => x.id);
+    const order = p.order === 'added' ? ids : orderedInPlan(model, ids);
+    return { model: numberFurniture(model, { order, ...(p.start !== undefined && { start: p.start }) }) };
   },
 });
 

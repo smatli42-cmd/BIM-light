@@ -13,7 +13,7 @@ export const furnitureList = defineQuery<{ storeyId?: string; roomId?: string },
   label: 'Nábytek',
   description:
     'Kusy nábytku (skříně na míru kind = cabinet, volné předměty kind = item): id, označení mark (A01 / N01; ' +
-    'stejné skříně mají stejné, přepis furniture.setMark), ' +
+    'stejné skříně mají stejné, přepis furniture.setMark; manualMark = zapsané ručně, číslování ho nechá), ' +
     'sameIds = všechny stejné skříně projektu včetně této (jedno označení, jeden výkres), název, rozměry width / depth / height (mm), materiál, podlaží storeyId, ' +
     'místnost roomId a room („číslo název“, podle středu půdorysu kusu; null = mimo místnosti), center.',
   group: 'Nábytek',
@@ -25,6 +25,7 @@ export const furnitureList = defineQuery<{ storeyId?: string; roomId?: string },
         id: f.id,
         kind: f.kind,
         mark: f.mark,
+        ...((m.cabinets[f.id] ?? m.items[f.id])?.manualMark && { manualMark: true }),
         ...(f.kind === 'cabinet' && { sameIds: sameTypeIds(m, f.id) }),
         name: f.name,
         width: r1(f.width),

@@ -52,7 +52,11 @@ describe('STAV-interier I1c: označení nábytku', () => {
     expect(() => f.run('cabinet.update', { cabinetId: n, mark: 'x' })).toThrow();
     expect(() => f.run('furniture.setMark', { elementId: n, mark: 'A12' })).toThrow(/už má/);
     f.run('furniture.renumberMarks', { kind: 'cabinet', order: 'position' });
+    // Ručně zapsané A12 přečíslování nechá (zadání uživatele 2026-12-22), po vymazání ho zařadí.
     expect(f.model.cabinets[b]?.mark).toBe('A01');
+    expect(f.model.cabinets[a]?.mark).toBe('A12');
+    f.run('furniture.setMark', { elementId: a, mark: '' });
+    f.run('furniture.renumberMarks', {});
     expect(f.model.cabinets[a]?.mark).toBe('A02');
   });
 });

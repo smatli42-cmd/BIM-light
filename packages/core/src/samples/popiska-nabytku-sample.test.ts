@@ -15,13 +15,14 @@ it('STAV-interier Popiska nábytku v kolečku / ukázka: uvnitř, venku s čáro
         const line = furnitureTagLayout(s, 50).leader ? 'čára' : s.leader === false ? 'vypnutá' : 'uvnitř';
         return `${tagContent(s).mark} ${line}`;
       });
-  expect(rows('storey')).toEqual([
+  expect(rows('storey').sort()).toEqual([
     'A01 uvnitř',
-    'A01 čára',
     'A01 vypnutá',
-    'A02 čára',
-    'A04.1 uvnitř',
-    'A04.1 uvnitř',
+    'A01 čára',
+    'A02 uvnitř',
+    'A03.1 uvnitř',
+    'A03.1 uvnitř',
+    'A04 čára',
     'N01 čára',
   ]);
   expect(rows('section')).toEqual(['A01 uvnitř', 'A01 čára', 'A01 vypnutá']);

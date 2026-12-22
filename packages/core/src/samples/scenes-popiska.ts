@@ -1,6 +1,7 @@
 // Testovací scéna popisky nábytku v kolečku (docs/STAV-interier.md, „Popiska nábytku v kolečku“; zadání
 // uživatele 2026-12-22): vymyšlená šatna a pokoj – popiska uvnitř kusu, venku s odkazovou čárou a venku
-// s vypnutou čárou; natočená skříň, kuchyňka jako sestava, stůl s dalšími údaji; půdorys i pohled 1 : 50.
+// s vypnutou čárou; skříně vložené na přeskáčku očísluje za sebou Popsat všechen nábytek (oddíl „Čísla za
+// sebou“); natočená skříň, kuchyňka jako sestava, stůl s dalšími údaji; půdorys i pohled 1 : 50.
 import { vec, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Sample, SampleContext } from './types.ts';
@@ -30,14 +31,18 @@ function room(c: SampleContext) {
   c.run('room.update', { roomId, number: '101', name: 'Pokoj' });
 }
 
-/** Tři stejné skříně u horní stěny: popiska uvnitř, venku s čárou, venku bez čáry. */
-function wardrobes(c: SampleContext): Id[] {
-  const ids = [500, 1500, 2500].map((x) => cabinet(c, vec(x, 3700), 'Šatní skříň', WARDROBE));
-  const labels = ids.map((id) => label(c, id));
-  move(c, labels[1], { x: 0, y: -1100 });
-  move(c, labels[2], { x: 300, y: -1100 });
-  c.run('draft.update', { draftIds: [labels[2]], leader: false });
-  return ids;
+/** Popiska kusu v půdorysu (vytvoří ji Popsat všechen nábytek). */
+const planLabel = (c: SampleContext, id: Id): Id | undefined =>
+  Object.values(c.model.drafts).find(
+    (d) => d.owner.kind === 'storey' && d.shape.kind === 'label' && d.shape.link?.elementId === id,
+  )?.id;
+
+/** Popisky tří stejných skříní: uvnitř, venku s čárou, venku bez čáry. */
+function spread(c: SampleContext, ids: readonly Id[]) {
+  const [, on, off] = ids.map((id) => planLabel(c, id));
+  move(c, on, { x: 0, y: -1100 });
+  move(c, off, { x: 300, y: -1100 });
+  c.run('draft.update', { draftIds: [off], leader: false });
 }
 
 /** Pohled na skříně 1 : 50: popiska na středu, odtažená nad skříň s čárou a bez čáry. */
@@ -58,35 +63,43 @@ function elevation(c: SampleContext, ids: readonly Id[]) {
 
 export const FURNITURE_TAG_SCENE: Sample = {
   key: 'popiska-nabytku',
-  title: 'Nábytek – popiska v kolečku, odkazová čára sama po odtažení',
+  title: 'Nábytek – popiska v kolečku, čísla skříní za sebou',
   kind: 'scena',
   date: '2026-12-22',
   description:
-    'Tři stejné skříně A01: popiska uvnitř, venku s odkazovou čárou a venku s vypnutou čárou; natočená skříň ' +
-    'A02, kuchyňka jako sestava A04 a stůl N01 s názvem a rozměry vedle kolečka; půdorys 1 : 50 a pohled ' +
-    '„Pohled na skříně“. Zkus: táhni kolečko ven ze skříně – čára se objeví, uvnitř zmizí; vyber popisku ' +
-    '(i víc se Shiftem) a v info boxu vypni Odkazová čára; posuň skříň – popiska jde s ní; změň označení – ' +
-    'text i velikost kolečka se upraví; v pohledu bez výběru klikni Popsat najednou › Popsat všechen nábytek.',
+    'Skříně jsou vložené na přeskáčku a jedna je smazaná, Popsat všechen nábytek je očísloval za sebou: horní ' +
+    'řada zleva tři stejné A01 a mělčí A02, kuchyňka u dolní stěny jako sestava A03, natočená skříň A04, stůl ' +
+    'N01 s názvem a rozměry vedle kolečka; půdorys 1 : 50 a pohled „Pohled na skříně“. Zkus: smaž A02 a bez ' +
+    'výběru klikni Popsat najednou › Přečíslovat nábytek – řada je zase bez mezer; přidej skříň a klikni Popsat ' +
+    'všechen nábytek – dostane další volné číslo; přepiš označení na K1 – přečíslování ho nechá. Táhni kolečko ' +
+    'ven ze skříně – čára se objeví, uvnitř zmizí; vyber popisku a v info boxu vypni Odkazová čára; posuň ' +
+    'skříň – popiska jde s ní; v pohledu bez výběru klikni Popsat všechen nábytek.',
   build(c) {
     c.run('view.setScale', { viewId: c.viewId, scale: 50 });
     room(c);
-    const ids = wardrobes(c);
-    const turned = cabinet(c, vec(5300, 3300), 'Rohová skříň', { ...WARDROBE, width: 800, angle: 30 });
-    move(c, label(c, turned), { x: -900, y: -500 });
-    const base = [600, 1200].map((x) => cabinet(c, vec(x, 400), 'Spodní skříňka', LOW));
+    // Na přeskáčku: natočená, zkušební (smaže se), kuchyňka zprava, mělčí skříň a až pak šatní skříně.
+    const turned = cabinet(c, vec(5300, 2900), 'Rohová skříň', { ...WARDROBE, width: 800, angle: 30 });
+    const trial = cabinet(c, vec(3000, 2000), 'Zkušební skříň', { ...WARDROBE, width: 700 });
+    const base = [1200, 1800].map((x) => cabinet(c, vec(x, 860), 'Spodní skříňka', { ...LOW, angle: 180 }));
     c.run('assembly.create', { memberIds: base, name: 'Kuchyňka' });
-    c.run('furnitureLabel.add', { elementIds: base });
+    cabinet(c, vec(3500, 3900), 'Mělčí skříň', { ...WARDROBE, width: 600, depth: 400, doors: 1 });
+    const ids = [2500, 500, 1500].map((x) => cabinet(c, vec(x, 3700), 'Šatní skříň', WARDROBE));
+    c.run('selection.delete', { cabinetIds: [trial] });
     const [table] = c.run('item.place', {
       template: 'table',
       storeyId: c.storeyId,
       point: vec(3900, 1500),
       params: { chairs: 0 },
     });
-    if (table) {
-      const l = label(c, table);
+    c.run('furnitureLabel.addAll', { storeyId: c.storeyId });
+    const row = [ids[1], ids[2], ids[0]] as Id[];
+    spread(c, row);
+    move(c, planLabel(c, turned), { x: -900, y: -500 });
+    const l = table && planLabel(c, table);
+    if (l) {
       move(c, l, { x: 1200, y: 800 });
       c.run('draft.update', { draftIds: [l], link: { elementId: table, fields: ['mark', 'name', 'size'] } });
     }
-    elevation(c, ids);
+    elevation(c, row);
   },
 };

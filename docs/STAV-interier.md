@@ -89,6 +89,7 @@ Akceptační list:
 3. **Ruční přepis a přečíslování:** `furniture.setMark` přepíše označení (A12); stejné označení u jiného kusu
    (skříně i předmětu) se odmítne. `furniture.renumberMarks` přečísluje řadu skříní nebo předmětů od čísla
    start podle přidání nebo podle polohy (podlaží, shora dolů, zleva doprava).
+   *(Pořadí a ruční označení změněny 2026-12-22, viz „Čísla za sebou“.)*
 4. **Údaje kusu** (dotaz `furniture.list`): označení, název, rozměry š × h × v, materiál / dekor, podlaží
    a místnost. Místnost = ta na stejném podlaží, do jejíhož obrysu padne střed půdorysu kusu (Revit Room
    u Furniture); mimo místnosti prázdné.
@@ -199,3 +200,41 @@ Popisky oken, dveří, stěn, skladeb a ruční popisky 2D kresby se nemění.
 7. **Nástroj Popiska:** druhý klik v kusu položí kolečko na střed, mimo kus na místo kliku. V řezu a pohledu na
    skříni dál píše text dílce (I1 bod 3); kolečko skříně tam dá *Přidat popisku*.
 8. **Kolečka nad sebou** (horní a dolní skříňka v půdorysu) se sama nerozestupují; odtáhni je a čára se objeví.
+
+## Čísla za sebou (2026-12-22)
+
+Zadání uživatele 2026-12-22: „kdyz mam nybytek ve vykresu, tak po kliknuti na popsat nabytek se mi skrine popisou
+za sebou to znamena A01, A02 …, bez ohledu na to co maji v knihovne za oznaceni typu“. Mění I1c body 1, 3 a 8.
+Stejný náhled `nahledy/popiska-nabytku` a scéna `?ukazka=popiska-nabytku`, formát dat zůstává SCHEMA 143.
+
+Akceptační list:
+
+1. Skříně vložené na přeskáčku, i z knihovny a po smazání některých: *Popsat nábytek* (místnost, podlaží, řez /
+   pohled) je očísluje bez mezer podle polohy. Stejné skříně mají jedno číslo (A01, A01, A02). Jeden krok Zpět
+   vrátí čísla i popisky.
+2. Pořadí: podlaží odspodu, místnosti podle čísla, v místnosti po řadách. Řada u stěny jde zleva doprava při
+   pohledu na čela, i když mají skříně různou hloubku; další řady po směru hodin od levého horního rohu, volně
+   stojící kusy nakonec. V řezu a pohledu zleva doprava.
+3. Kus, který popisku na některém výkrese už má, si číslo nechá, stejně tak ručně zapsané označení (K1 i A12).
+   Nové kusy dostanou další volná čísla v pořadí polohy; nepopsaný kus mimo oblast ustoupí.
+4. *Přečíslovat nábytek* vedle Popsat (`furniture.renumberMarks`): vše v pořadí z bodu 2 včetně sestav, ručně
+   zapsaná označení nechá, popisky se přepíšou, jeden krok Zpět.
+5. Sestava má jedno číslo a její kusy podřízená (A05.1, A05.2). Volné předměty stejně ve své řadě N.
+6. Výpis nábytku a popisky ukazují totéž; do knihovny se čísla projektu neukládají a z knihovny se nepřebírají.
+7. AI dělá totéž stejnými příkazy.
+
+### Rozhodl Code (Čísla za sebou, k potvrzení)
+
+1. **Řada** = kusy se stejným směrem čel a společnou rovinou zad (do 150 mm) nebo čel (do 50 mm). U stěny stojí
+   řada, jejíž některý kus má záda do 300 mm od líce místnosti. Volně stojící se čtou shora dolů, zleva doprava.
+2. **Horní a dolní skříňky u téže stěny** jsou jedna řada: nad sebou jde dřív spodní.
+3. **Místnost bez čísla** jde až za očíslovanými, kusy mimo místnosti na konci podlaží.
+4. **Více stejných skříní** zaujme místo té, která je v pořadí první. Má-li popisku nebo ruční označení jedna
+   z nich, drží číslo celá skupina.
+5. **Kus, který ustoupí**, dostane nejmenší číslo, které po popisovaných zbude. *Popsat* v jedné místnosti tak
+   začne od A01, pokud A01 nedrží popsaný kus jinde.
+6. **Přečíslovat platí pro celý projekt** (i pro kusy s popiskou), proto je u podlaží a v řezu / pohledu, ne v info boxu
+   místnosti. *Přidat popisku* vybranému kusu číslo nemění.
+7. **Ruční označení** je údaj kusu (`manualMark`), sdílí ho všechny stejné skříně. Vymazané pole *Označení* =
+   zase automaticky. Skříň, která se úpravou odliší nebo vstoupí do sestavy, ruční označení ztratí.
+8. **Skupiny:** nové číslo se nepočítá jako úprava obsahu skupiny, instance zůstanou propojené.

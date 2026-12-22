@@ -97,6 +97,7 @@ export const DEV_STEPS: Migrations = {
   // 141 → 142 (bez převodu): sokl na nožkách – `corpus.plinthStyle: 'legs'` a volitelné `corpus.legs`, pokos
   // soklu `Board.miter` (navrh-nozky).
   141: (data) => data,
-  // 142 → 143 (bez převodu): popiska nábytku v kolečku – volitelné `leader` popisky; `elbow` = střed kolečka.
+  // 142 → 143 (bez převodu): popiska nábytku v kolečku – volitelné `leader` popisky; `elbow` = střed kolečka;
+  // volitelné `manualMark` skříně a předmětu = označení zapsal člověk.
   142: (data) => data,
 };

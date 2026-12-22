@@ -81,6 +81,16 @@ function rigidShift(before: Model, after: Model, ids: readonly Id[]): Vec3 | nul
   return v && Math.hypot(v.x, v.y, v.z) > 0.01 ? v : null;
 }
 
+/** Stejný prvek až na číslo nábytku: číslo patří kusu, ne obsahu skupiny (přečíslování instance nemění). */
+function sameButMark(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+  const [x, y] = [a as Record<string, unknown>, b as Record<string, unknown>];
+  if (x.category !== 'furniture') return false;
+  const keys = new Set([...Object.keys(x), ...Object.keys(y)]);
+  return [...keys].every((k) => k === 'mark' || k === 'manualMark' || x[k] === y[k]);
+}
+
 type Change = { kind: 'none' } | { kind: 'moved'; v: Vec3 } | { kind: 'content' };
 
 /**
@@ -91,7 +101,7 @@ function changeOf(before: Model, after: Model, g: Group): Change {
   const was = contentIds(before, g.id);
   const now = contentIds(after, g.id);
   const same = sameSet(was, now);
-  const touched = now.filter((id) => recordOf(after, id) !== recordOf(before, id));
+  const touched = now.filter((id) => !sameButMark(recordOf(before, id), recordOf(after, id)));
   if (same && !touched.length) return { kind: 'none' };
   const anchored = now.filter((id) => anchors(after, id).length);
   const allAnchoredMoved = anchored.every((id) => touched.includes(id));

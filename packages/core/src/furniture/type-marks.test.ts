@@ -177,19 +177,17 @@ describe(P, () => {
     expect(mark(f, cut.id)).toBe('A01');
   });
 
-  it(`${P}: přečíslování dá stejným skříním jedno číslo a přeskočí označení sestav`, () => {
+  it(`${P}: přečíslování dá stejným skříním jedno číslo a sestavu zařadí do řady`, () => {
     const { f, ids } = three();
     const m1 = cab(f, 5000, { width: 500 });
     const m2 = cab(f, 5500, { width: 400 });
     const [as] = f.run('assembly.create', { memberIds: [m1, m2] });
-    const am = f.model.furnitureAssemblies[as as Id]!.mark;
     const last = cab(f, 8000, { width: 700 });
     f.run('furniture.renumberMarks', { kind: 'cabinet', order: 'position', start: 1 });
     const used = [mark(f, ids[0]), mark(f, last), f.model.furnitureAssemblies[as as Id]!.mark];
     expect(new Set(ids.map((id) => mark(f, id))).size).toBe(1);
-    expect(new Set(used).size).toBe(3);
-    expect(used[2]).toBe(am);
-    expect(() => f.run('furniture.setMark', { elementId: last, mark: am })).toThrow(/už má/);
+    expect(used).toEqual(['A01', 'A03', 'A02']);
+    expect(() => f.run('furniture.setMark', { elementId: last, mark: 'A02' })).toThrow(/už má/);
   });
 });
 
