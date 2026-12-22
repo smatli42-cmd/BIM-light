@@ -4,19 +4,13 @@
 import {
   defaultLabelType,
   labelTypeFor,
-  labelTypeUsage,
   openingLabelShown,
   openingSpots,
-  type LabelType,
   type Opening,
   type OpeningSpot,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
-import { Button } from '../kit/Button.tsx';
-import { MenuItem, MenuSep } from '../kit/Menu.tsx';
-import { editLabelType, openLabelType, setLabelUi } from '../label-editor/state.ts';
-import { sizeMm, usedCount } from '../label-editor/texts.ts';
-import { TypePick } from '../label-editor/TypePick.tsx';
+import { LabelTypeField } from './LabelTypeField.tsx';
 
 const SPOT_LABEL: Readonly<Record<OpeningSpot, string>> = {
   'window.tag': 'Popiska',
@@ -33,58 +27,18 @@ interface Props {
 function SpotType({ s, ops, spot }: Props & { spot: OpeningSpot }) {
   const { display } = s.model;
   const first = ops[0] as Opening;
-  const typeOf = (o: Opening): LabelType => labelTypeFor(display, spot, o.fill?.labelTypes?.[spot]).type;
-  const type = typeOf(first);
-  const same = ops.every((o) => typeOf(o).id === type.id);
-  const def = defaultLabelType(display, spot);
-  const used = usedCount(labelTypeUsage(s.model, type.id));
   const elementIds = ops.map((o) => o.id);
-  const place = PLACE[spot] ? { place: PLACE[spot] } : {};
-  const shown = openingLabelShown(s.model, first, spot);
-  const usual = type.id === def.id ? 'výchozí · ' : '';
   return (
-    <div class="le-spot" data-testid={`opening-label-${spot}`}>
-      <span>{SPOT_LABEL[spot]}</span>
-      <TypePick
-        s={s}
-        value={type}
-        {...(!same && { title: 'Různé typy' })}
-        sub={`${usual}${shown ? sizeMm(type) : 'teď skrytá'}`}
-        head={SPOT_LABEL[spot]}
-        note={(t) => (t.id === def.id ? 'výchozí' : '')}
-        testid={`opening-label-pick-${spot}`}
-        on={(t) => s.run('label.setType', { elementIds, ...place, typeId: t.id === def.id ? null : t.id })}
-      >
-        {(close) => (
-          <>
-            <MenuSep />
-            <MenuItem
-              icon="copy"
-              label="Nový typ z tohoto…"
-              testid={`opening-label-copy-${spot}`}
-              onClick={() => {
-                close();
-                const r = s.run('labelType.duplicate', { typeId: type.id, elementIds, ...place });
-                setLabelUi(s, { pieceId: first.id, offset: null });
-                if (r.ok) openLabelType(s, r.created[0], true);
-              }}
-            />
-            <MenuSep />
-            <p class="le-menu-foot">
-              Jiný typ dostane jen {ops.length === 1 ? 'tenhle kus' : 'výběr'}. Úprava typu změní{' '}
-              {used === 1 ? 'jen tuhle popisku' : `všechny jeho popisky (${used})`}.
-            </p>
-          </>
-        )}
-      </TypePick>
-      <Button
-        kind="link"
-        testid={`opening-label-edit-${spot}`}
-        onClick={() => editLabelType(s, type, first.id)}
-      >
-        Upravit typ popisky…
-      </Button>
-    </div>
+    <LabelTypeField
+      s={s}
+      label={SPOT_LABEL[spot]}
+      types={ops.map((o) => labelTypeFor(display, spot, o.fill?.labelTypes?.[spot]).type)}
+      usual={defaultLabelType(display, spot)}
+      hidden={!openingLabelShown(s.model, first, spot)}
+      target={{ elementIds, ...(PLACE[spot] && { place: PLACE[spot] }) }}
+      pieceId={first.id}
+      testid={(part) => `opening-label-${part}${part ? '-' : ''}${spot}`}
+    />
   );
 }
 

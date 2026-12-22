@@ -4,6 +4,7 @@ import {
   builtinLabelType,
   defaultLabelType,
   defaultSpotsOf,
+  LABEL_SPOTS,
   LABEL_TARGET_DEFS,
   LABEL_TARGETS,
   labelTypesFor,
@@ -11,7 +12,7 @@ import {
   type LabelTarget,
   type LabelType,
 } from '@bim-light/core';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { btnClass } from '../kit/Button.tsx';
@@ -30,12 +31,19 @@ const NEW_FOR: Readonly<Record<LabelTarget, string>> = {
   furniture: 'Nábytek',
   window: 'Okno',
   door: 'Dveře',
+  wall: 'Stěnu',
 };
 
 function TypeRow({ s, type, active }: { s: Session; type: LabelType; active: boolean }) {
   const isDefault = defaultSpotsOf(s.model.display, type).length > 0;
+  const row = useRef<HTMLButtonElement>(null);
+  // Typ otevřený z info boxu nebo právě založený může ležet pod okrajem seznamu.
+  useEffect(() => {
+    if (active) row.current?.scrollIntoView({ block: 'nearest' });
+  }, [active]);
   return (
     <button
+      ref={row}
       type="button"
       class={`le-type${active ? ' on' : ''}`}
       aria-current={active}
@@ -116,7 +124,7 @@ const defaultChoices = (t: LabelType) =>
       ] as const)
     : ([
         {
-          spot: t.target === 'window' ? 'window.tag' : 'furniture',
+          spot: LABEL_SPOTS[t.target][0],
           label: 'Nastavit jako výchozí',
           testid: 'label-type-default',
           params: {},

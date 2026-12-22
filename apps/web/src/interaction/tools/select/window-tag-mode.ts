@@ -16,7 +16,7 @@ import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { Overlay, PointerInfo } from '../../types.ts';
 
 /** Je bod na popisce (`near` mm kolem ní)? Kolečko podle poloměru, jiný tvar podle obdélníků jeho ploch. */
-function onLabel(l: OpeningLabel, p: Vec2, near: number): boolean {
+export function onLabel(l: Pick<OpeningLabel, 'layout'>, p: Vec2, near: number): boolean {
   const { center, radius, areas } = l.layout;
   if (radius !== null && Math.hypot(p.x - center.x, p.y - center.y) <= radius + near) return true;
   const inside = (vs: number[], v: number) => v >= Math.min(...vs) - near && v <= Math.max(...vs) + near;

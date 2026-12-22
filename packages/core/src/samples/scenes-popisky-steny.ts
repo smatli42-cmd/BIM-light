@@ -1,5 +1,5 @@
 // Testovací scéna popisek stěn (docs/navrh-editor-popisek.md, P4): vymyšlený byt 1 : 50 se značkou u každé stěny –
-// výchozí kroužek S1, S2, jedna stěna s vlastním typem (značka a tloušťka), jedna s názvem, U a bez kroužku;
+// výchozí kroužek S1, S2, jedna stěna s vlastním typem (značka a tloušťka), jedna s názvem a výškou bez kroužku;
 // vedle skříň s popiskou a volný text pro větev Popisky › Popisky nábytku.
 import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';

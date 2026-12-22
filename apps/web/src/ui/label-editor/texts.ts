@@ -31,6 +31,9 @@ export function listedTypes(d: DisplaySettings, target: LabelTarget): LabelType[
 /** Číslo s desetinnou čárkou na jedno místo („2,5“, „8“). */
 export const num = (v: number): string => String(Math.round(v * 10) / 10).replace('.', ',');
 
+/** Velikost na dvě místa: kroužek stěny má 6,25 mm. */
+export const sizeNum = (v: number): string => String(Math.round(v * 100) / 100).replace('.', ',');
+
 const form = (n: number, one: string, few: string, many: string) =>
   `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
 
@@ -59,7 +62,7 @@ export const otherTypeText = (n: number, plural: string, typeName: string): stri
 
 /** „8 mm“, u textu „písmo 2,5 mm“. */
 export const sizeMm = (t: LabelType): string =>
-  isClosedShape(t.shape.kind) ? `${num(t.size.mm)} mm` : `písmo ${num(labelTextHeight(t))} mm`;
+  isClosedShape(t.shape.kind) ? `${sizeNum(t.size.mm)} mm` : `písmo ${num(labelTextHeight(t))} mm`;
 
 /** „8 mm na výkrese“. */
 export const sizeText = (t: LabelType): string =>
@@ -89,7 +92,7 @@ export const rowsSummary = (t: LabelType): string =>
 export function shapeSummary(t: LabelType): string {
   const name = SHAPE_NAMES[t.shape.kind].toLocaleLowerCase('cs');
   const line = t.lineAfter ? ` · čára za ${t.lineAfter}. řádkem` : '';
-  if (isClosedShape(t.shape.kind)) return `${name} ${num(t.size.mm)} mm${line}`;
+  if (isClosedShape(t.shape.kind)) return `${name} ${sizeNum(t.size.mm)} mm${line}`;
   return `${name} · písmo ${num(labelTextHeight(t))} mm${line}`;
 }
 

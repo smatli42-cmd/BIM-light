@@ -1,7 +1,15 @@
 // Značky typu stěny v info boxu (plán stěn Z8): zapnout / vypnout značku u vybraných stěn, strana stěny,
-// a u nástroje Výběr „Označit všechny stěny“ podlaží. Vše přes příkazy wallTag.* (stejně jako AI).
-import { TAG_SIDES, type TagSide, type Wall } from '@bim-light/core';
+// typ popisky (navrh-editor-popisek P4) a u nástroje Výběr „Označit všechny stěny“ podlaží. Vše přes příkazy wallTag.* (stejně jako AI).
+import {
+  defaultLabelType,
+  labelTypeFor,
+  TAG_SIDES,
+  type TagSide,
+  type Wall,
+  type WallTag,
+} from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { LabelTypeField } from './LabelTypeField.tsx';
 import { Section } from './Section.tsx';
 import { StoreyFurnitureLabels } from '../furniture/FurnitureLabels.tsx';
 
@@ -10,6 +18,22 @@ const SIDE_LABELS: Readonly<Record<TagSide, string>> = {
   opp: 'u protilehlého líce',
   on: 'na stěně',
 };
+
+/** Typ popisky značek vybraných stěn. */
+function TagType({ s, tags }: { s: Session; tags: readonly WallTag[] }) {
+  const { display } = s.model;
+  return (
+    <LabelTypeField
+      s={s}
+      label="Popiska"
+      types={tags.map((t) => labelTypeFor(display, 'wall', t.typeId).type)}
+      usual={defaultLabelType(display, 'wall')}
+      target={{ elementIds: tags.map((t) => t.wallId) }}
+      pieceId={(tags[0] as WallTag).wallId}
+      testid={(part) => `wall-label${part ? `-${part}` : ''}`}
+    />
+  );
+}
 
 /** Vybrané stěny: značka typu v půdorysu. */
 export function WallTagSection({ s, walls }: { s: Session; walls: Wall[] }) {
@@ -24,7 +48,7 @@ export function WallTagSection({ s, walls }: { s: Session; walls: Wall[] }) {
   return (
     <Section
       title="Popis"
-      info="Značka typu (S1…) v kroužku; jde se stěnou, patří skupině anotací."
+      info="Značka typu (S1…); jde se stěnou. Co v ní stojí a jak vypadá, má typ popisky."
       testid="wall-tags"
     >
       <label class="check">
@@ -58,6 +82,7 @@ export function WallTagSection({ s, walls }: { s: Session; walls: Wall[] }) {
           </select>
         </label>
       )}
+      {tags.length > 0 && <TagType s={s} tags={tags} />}
     </Section>
   );
 }

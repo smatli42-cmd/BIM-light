@@ -64,8 +64,9 @@ function usePaper() {
 }
 
 function caption(sample: LabelSample, type: LabelType, moved: boolean, on: PreviewOn): string {
-  const { noun, opening } = on;
+  const { noun, opening, wall } = on;
   const shape = type.shape.kind === 'none' ? 'Text' : SHAPE_NAMES[type.shape.kind];
+  if (wall) return `Stojí ${wall.tag.side === 'on' ? 'na stěně' : 'u líce'}, posunout nejde`;
   if (opening?.spot === 'door.label') return 'Stojí v ose dveří, posunout nejde';
   if (sample.layout.leader && opening) return `${shape} leží mimo ${noun}, proto má čáru`;
   if (sample.layout.leader) return `Popiska je celá mimo ${noun}, čára se nakreslila sama`;
@@ -94,7 +95,7 @@ function Handle(p: {
   sample: LabelSample;
   frame: Frame;
   at: Vec2;
-  /** Popiska v ose dveří: jde jen kliknout na řádek. */
+  /** Popiska v ose dveří a u stěny: jde jen kliknout na řádek. */
   fixed: boolean;
   drag: (at: Vec2 | null) => void;
   drop: (at: Vec2) => void;
@@ -170,7 +171,7 @@ function Paper({ s, type, on }: { s: Session; type: LabelType; on: PreviewOn }) 
   const [drag, setDrag] = useState<Vec2 | null>(null);
   const m = s.model;
   const { mode } = labelUi(s);
-  const { piece, scale, subject, opening } = on;
+  const { piece, scale, subject, opening, wall } = on;
   const kept = previewOffset(s, type);
   const id = piece?.id ?? null;
   const at = drag ?? kept;
@@ -183,13 +184,14 @@ function Paper({ s, type, on }: { s: Session; type: LabelType; on: PreviewOn }) 
     mode,
     scale,
     room: roomOf(m, piece?.roomId),
-    whole: !!opening,
+    whole: !!opening || !!wall,
   });
   const box = Object.values(frame.box).flatMap((p) => [p.x, p.y]);
   const openingId = opening?.subject.openingId ?? null;
+  const tagId = wall?.tag.id ?? null;
   const plan = useMemo(
-    () => (ready ? planSvg({ ...around, mode, elementId: id, openingId }, frame) : ''),
-    [around, mode, id, openingId, ...box],
+    () => (ready ? planSvg({ ...around, mode, elementId: id, openingId, tagId }, frame) : ''),
+    [around, mode, id, openingId, tagId, ...box],
   );
   return (
     <div class="le-paper" ref={ref} data-testid="label-preview">
@@ -208,7 +210,7 @@ function Paper({ s, type, on }: { s: Session; type: LabelType; on: PreviewOn }) 
             sample={label}
             frame={frame}
             at={kept}
-            fixed={opening?.spot === 'door.label'}
+            fixed={!!wall || opening?.spot === 'door.label'}
             drag={setDrag}
             drop={(p) => (setDrag(null), setLabelUi(s, { offset: { typeId: type.id, at: p } }))}
             pick={(index) => setLabelUi(s, { row: { typeId: type.id, index } })}

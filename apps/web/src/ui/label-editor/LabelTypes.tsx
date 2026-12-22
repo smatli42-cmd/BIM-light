@@ -18,7 +18,7 @@ import { LeaderSection } from './LeaderSection.tsx';
 import { RowsSection } from './RowsSection.tsx';
 import { ShapeSection } from './ShapeSection.tsx';
 import { labelUi, setLabelUi } from './state.ts';
-import { axisOnly, previewOn, stylePen } from './subject.ts';
+import { axisOnly, previewOn, stylePen, withoutLeader } from './subject.ts';
 import { TextSection } from './TextSection.tsx';
 import { leaderSummary, rowsSummary, shapeSummary, textSummary } from './texts.ts';
 import '../../styles/label-editor.css';
@@ -67,7 +67,7 @@ function Props({ s, type }: { s: Session; type: LabelType }) {
     void s.run('labelType.update', { typeId: type.id, ...patch });
   const on = previewOn(s, type);
   const pen = stylePen(s, on, type);
-  // Popiska v ose dveří leží podél nich a odkazovou čáru nemá (maketa 9).
+  // Popiska v ose dveří leží podél nich (maketa 9); odkazovou čáru nemá ona ani značka u líce stěny.
   const axis = axisOnly(s.model, type);
   return (
     <div class="te-props le-props" data-testid="label-type-props">
@@ -88,7 +88,7 @@ function Props({ s, type }: { s: Session; type: LabelType }) {
         >
           <TextSection s={s} type={type} stylePen={pen} upd={upd} />
         </Group>
-        {!axis && (
+        {!withoutLeader(s.model, type) && (
           <Group s={s} k="pop-cara" icon="draft-line" title="Odkazová čára" sum={leaderSummary(type)}>
             <LeaderSection type={type} upd={upd} />
           </Group>

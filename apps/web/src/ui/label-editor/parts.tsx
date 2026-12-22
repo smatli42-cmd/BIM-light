@@ -46,9 +46,11 @@ export function Stepper(p: {
   step: number;
   testid: string;
   label: string;
+  /** Zápis hodnoty; výchozí na jedno desetinné místo. */
+  show?: (v: number) => string;
   on: (v: number) => void;
 }) {
-  const { value, min, max, step } = p;
+  const { value, min, max, step, show = num } = p;
   const go = (d: number) => {
     // Další násobek kroku: z 9,6 je + 10, ne 10,1.
     const next = d > 0 ? Math.floor(value / step + 1e-6) + 1 : Math.ceil(value / step - 1e-6) - 1;
@@ -70,11 +72,11 @@ export function Stepper(p: {
         inputMode="decimal"
         aria-label={p.label}
         data-testid={p.testid}
-        value={num(value)}
+        value={show(value)}
         onChange={(e) => {
           const v = parse(e.currentTarget.value);
           if (Number.isFinite(v) && v !== value) p.on(clamp(v, min, max));
-          e.currentTarget.value = num(Number.isFinite(v) ? clamp(v, min, max) : value);
+          e.currentTarget.value = show(Number.isFinite(v) ? clamp(v, min, max) : value);
         }}
       />
       <button

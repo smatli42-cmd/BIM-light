@@ -8,6 +8,8 @@ import {
   openingLabelSubject,
   sampleLabel,
   SAMPLE_SUBJECT,
+  wallLabelSample,
+  wallLabelSubject,
   withoutOpeningLabels,
   homeSpot,
   type Id,
@@ -67,6 +69,10 @@ function thumbSample(m: Model, view: View, type: LabelType): { sample: LabelSamp
     const o = { type, spot: 'door.label', subject, scale: view.scale } as const;
     return { sample: openingLabelSample(m, view, o), scale: view.scale };
   }
+  if (target === 'wall') {
+    const o = { type, subject: wallLabelSubject(m, null), scale: view.scale };
+    return { sample: wallLabelSample(m, view, o), scale: view.scale };
+  }
   const shelf = type.shape.kind === 'shelf' && type.leader.show === 'auto';
   const on = shelf ? CORNER : SAMPLE_SUBJECT;
   const values = target === 'furniture' ? on.values : openingLabelSubject(m, target, null).values;
@@ -74,7 +80,7 @@ function thumbSample(m: Model, view: View, type: LabelType): { sample: LabelSamp
   return { sample: sampleLabel(m, view, { type, subject: { ...on, values }, offset, scale: 1 }), scale: 1 };
 }
 
-/** Malý obrázek typu na vzorovém kusu (A01 1800 × 600, O01, D01). */
+/** Malý obrázek typu na vzorovém kusu (A01 1800 × 600, O01, D01, S1). */
 export function labelThumb(m: Model, type: LabelType): string {
   const have = thumbs.get(type);
   const spot = homeSpot(m.display, type);
@@ -157,7 +163,8 @@ function near(p: Primitive, b: Box): boolean {
 }
 
 /** Ve zvětšení jen prvky; ve skutečné velikosti i ostatní anotace, bez popisky tohoto kusu. */
-function context(m: Model, view: View, mode: PreviewMode, elementId: Id | null): Model {
+function context(m: Model, o: Around): Model {
+  const { view, mode, elementId, tagId } = o;
   if (mode === 'zoom') return { ...m, drafts: {}, dimensions: {}, planLevelDims: {}, wallTags: {} };
   const rest = Object.entries(m.drafts).filter(
     ([, d]) =>
@@ -168,11 +175,13 @@ function context(m: Model, view: View, mode: PreviewMode, elementId: Id | null):
         d.shape.link?.elementId === elementId
       ),
   );
-  return { ...m, drafts: Object.fromEntries(rest) };
+  const { [tagId ?? '']: _own, ...wallTags } = m.wallTags;
+  return { ...m, drafts: Object.fromEntries(rest), wallTags };
 }
 
 /** Co kresbu okolí mění: ve zvětšení ne typy popisek ani anotace (úprava typu půdorys nepřekresluje). */
-function depsOf(m: Model, view: View, mode: PreviewMode, elementId: Id | null): unknown[] {
+function depsOf(m: Model, o: Around): unknown[] {
+  const { view, mode, elementId } = o;
   if (mode === 'real') return [m, view, elementId];
   const { drafts: _d, dimensions: _k, planLevelDims: _l, wallTags: _t, display, ...rest } = m;
   const { labelTypes: _lt, labelDefaults: _ld, ...look } = display;
@@ -186,19 +195,21 @@ export interface Around {
   readonly mode: PreviewMode;
   readonly elementId: Id | null;
   readonly openingId: Id | null;
+  /** Značka stěny, kterou nahradí popiska na zkoušku. */
+  readonly tagId: Id | null;
 }
 
 let kept: { mode: PreviewMode; deps: unknown[]; drawing: ReturnType<typeof drawView> } | null = null;
 
 /** Půdorys kolem kusu jako SVG (kreslí ho jádro); kresba se drží, dokud se nezmění její podklady. */
 export function planSvg(o: Around, f: Frame): string {
-  const { model: m, view, mode, elementId, openingId } = o;
-  if (!elementId && !openingId) return sampleSvg(m, view.scale, f);
-  const deps = depsOf(m, view, mode, elementId);
+  const { model: m, view, mode, elementId, openingId, tagId } = o;
+  if (!elementId && !openingId && !tagId) return sampleSvg(m, view.scale, f);
+  const deps = depsOf(m, o);
   const same =
     kept?.mode === mode && kept.deps.length === deps.length && kept.deps.every((x, i) => x === deps[i]);
   if (!same || !kept) {
-    const drawing = drawView(context(m, view, mode, elementId), view.id);
+    const drawing = drawView(context(m, o), view.id);
     // Popisky oken a dveří kreslí otvor sám: ve zvětšení žádné, ve skutečné velikosti bez této.
     const off = mode === 'zoom' ? undefined : openingId;
     const primitives = off === null ? drawing.primitives : withoutOpeningLabels(m, drawing.primitives, off);

@@ -9,7 +9,7 @@ import {
   type LabelType,
 } from '@bim-light/core';
 import { Field, Seg, Stepper } from './parts.tsx';
-import { num, SHAPE_NAMES } from './texts.ts';
+import { num, SHAPE_NAMES, sizeNum } from './texts.ts';
 
 /** Obrázek tvaru 44 × 26 s nápisem A1. */
 function ShapeIcon({ kind }: { kind: LabelShapeKind }) {
@@ -84,6 +84,7 @@ export function ShapeSection(p: {
               {...LABEL_LIMITS.size}
               label="Velikost na výkrese"
               testid="label-size"
+              show={sizeNum}
               on={(size) => upd({ size })}
             />
             <span>mm</span>

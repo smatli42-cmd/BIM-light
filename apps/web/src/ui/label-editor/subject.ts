@@ -1,4 +1,4 @@
-// Kus, na kterém okno editoru popisek ukazuje typ: nábytek, okno nebo dveře. Výběr kusů, pohled a měřítko,
+// Kus, na kterém okno editoru popisek ukazuje typ: nábytek, okno, dveře nebo stěna. Výběr kusů, pohled a měřítko,
 // předloha s hodnotami polí a popiska na zkoušku – jedno místo pro náhled i pro vlastnosti typu.
 import {
   allFurnitureFacts,
@@ -14,6 +14,8 @@ import {
   ownerScale,
   sampleLabel,
   SAMPLE_SUBJECT,
+  wallLabelSample,
+  wallLabelSubject,
   type Id,
   type LabelSample,
   type LabelSubject,
@@ -24,6 +26,7 @@ import {
   type OpeningSpot,
   type Vec2,
   type View,
+  type WallLabelSubject,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import type { IconName } from '../icons/paths.ts';
@@ -44,11 +47,13 @@ export const SAMPLE_TEXT: Readonly<Record<LabelTarget, string>> = {
   furniture: 'Vzorová skříň · 1800 × 600',
   window: 'Vzorové okno · 1500 × 1500',
   door: 'Vzorové dveře · 800 × 1970',
+  wall: 'Vzorová stěna · Zdivo 300',
 };
 export const TARGET_ICON: Readonly<Record<LabelTarget, IconName>> = {
   furniture: 'cabinet',
   window: 'rect',
   door: 'rect',
+  wall: 'wall',
 };
 /** Hodnota výběru „vzorový kus“ (pro každý druh zvlášť). */
 export const sampleKey = (t: LabelTarget): string => `sample:${t}`;
@@ -74,7 +79,18 @@ const openings = (m: Model, target: 'window' | 'door'): PreviewPiece[] =>
     return [{ id: o.id, text, mark, storeyId: o.storeyId, roomId: null, icon: TARGET_ICON[target] }];
   });
 
-const allPieces = (m: Model, t: LabelTarget) => (t === 'furniture' ? furniture(m) : openings(m, t));
+/** Stěny „S1 Zdivo 300 · 300 mm“; tloušťka z typu, geometrie všech stěn se kvůli seznamu nepočítá. */
+const walls = (m: Model): PreviewPiece[] =>
+  Object.values(m.elements).flatMap((w): PreviewPiece[] => {
+    const type = m.wallTypes[w.typeId];
+    if (!type || w.variant.kind !== 'main') return [];
+    const thickness = (type.bands[0]?.layers ?? []).reduce((n, l) => n + l.thickness, 0);
+    const text = `${type.mark} ${type.name} · ${r(thickness)} mm`.trim();
+    return [{ id: w.id, text, mark: type.mark, storeyId: w.storeyId, roomId: null, icon: 'wall' }];
+  });
+
+const allPieces = (m: Model, t: LabelTarget) =>
+  t === 'furniture' ? furniture(m) : t === 'wall' ? walls(m) : openings(m, t);
 
 /** Kusy do výběru: stejné skříně (stejné označení i rozměry) jen jednou. */
 export function piecesFor(m: Model, target: LabelTarget): PreviewPiece[] {
@@ -102,11 +118,16 @@ export function axisOnly(m: Model, t: LabelType): boolean {
   return !labelTypeUsage(m, t.id).openings.some((o) => o.spot === 'door.tag');
 }
 
+/** Popiska bez odkazové čáry: v ose dveří a u líce stěny. */
+export const withoutLeader = (m: Model, t: LabelType): boolean => t.target === 'wall' || axisOnly(m, t);
+
 export interface PreviewOn {
   readonly piece: PreviewPiece | null;
   readonly subject: LabelSubject;
-  /** Otvor a místo popisky u něj; null = nábytek. */
+  /** Otvor a místo popisky u něj; null = nábytek a stěna. */
   readonly opening: { readonly subject: OpeningLabelSubject; readonly spot: OpeningSpot } | null;
+  /** Stěna a její značka; null = jiný druh. */
+  readonly wall: WallLabelSubject | null;
   /** Projekt a pohled s okolím kusu (vzorové okno má vlastní malý projekt). */
   readonly at: { readonly model: Model; readonly view: View } | null;
   readonly view: View | null;
@@ -116,18 +137,23 @@ export interface PreviewOn {
   readonly noun: string;
 }
 
-const NOUN = { window: 'okno', door: 'dveře' } as const;
+const NOUN = { window: 'okno', door: 'dveře', wall: 'stěnu' } as const;
 
 export function previewOn(s: Session, type: LabelType): PreviewOn {
   const m = s.model;
   const piece = previewPiece(s, type.target);
   const view = viewOf(m, piece?.storeyId) ?? null;
   const scale = view ? ownerScale(m, { kind: 'storey', storeyId: view.storeyId }) : 50;
-  const base = { piece, view, scale };
+  const base = { piece, view, scale, opening: null, wall: null };
   if (type.target === 'furniture') {
     const subject = (piece && labelSubject(m, piece.id)) ?? SAMPLE_SUBJECT;
     const noun = piece?.icon === 'item' ? 'předmět' : 'skříň';
-    return { ...base, subject, opening: null, at: view && { model: m, view }, noun };
+    return { ...base, subject, at: view && { model: m, view }, noun };
+  }
+  if (type.target === 'wall') {
+    const wall = wallLabelSubject(m, piece?.id ?? null);
+    const at = view && openingLabelView(m, wall, view);
+    return { ...base, subject: wall, wall, at, noun: NOUN.wall };
   }
   const subject = openingLabelSubject(m, type.target, piece?.id ?? null);
   const spot = homeSpot(m.display, type) as OpeningSpot;
@@ -137,8 +163,9 @@ export function previewOn(s: Session, type: LabelType): PreviewOn {
 
 /** Popiska typu na kusu, posunutá o `offset` mm na papíře. */
 export function sampleOn(m: Model, on: PreviewOn, type: LabelType, offset: Vec2): LabelSample | null {
-  const { view, scale, opening } = on;
+  const { view, scale, opening, wall } = on;
   if (!view) return null;
+  if (wall) return wallLabelSample(m, view, { type, subject: wall, scale });
   const o = { type, offset: { x: offset.x * scale, y: offset.y * scale }, scale };
   return opening
     ? openingLabelSample(m, view, { ...o, ...opening })
