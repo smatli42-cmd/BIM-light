@@ -25,6 +25,34 @@ function tangent(pts: readonly Uvw[], i: number): Uvw {
 }
 const across = (a: Uvw, e: Uvw) => along(a, e, -(a.x * e.x + a.y * e.y + a.z * e.z));
 
+/** Vzdálenost bodu od uzavřeného obrysu. */
+function distance(p: Uvw, ring: readonly Uvw[]): number {
+  let best = Infinity;
+  for (let i = 0; i < ring.length; i++) {
+    const a = at(ring, i);
+    const d = minus(at(ring, (i + 1) % ring.length), a);
+    const q = minus(p, a);
+    const l2 = d.x * d.x + d.y * d.y + d.z * d.z;
+    const t = l2 ? Math.max(0, Math.min(1, (q.x * d.x + q.y * d.y + q.z * d.z) / l2)) : 0;
+    best = Math.min(best, (q.x - d.x * t) ** 2 + (q.y - d.y * t) ** 2 + (q.z - d.z * t) ** 2);
+  }
+  return Math.sqrt(best);
+}
+
+/**
+ * Kolik sloupce `d` od bodu `p` leží ve vzdálenosti `want` od obrysu. Odhad `k` měří od tečny – sloupec běžící šikmo
+ * podél obrysu by v oblouku vyjel ven a čára dna by měla v rohu bouli.
+ */
+function reach(p: Uvw, d: Uvw, k: number, want: number, ring: readonly Uvw[]): number {
+  let out = k;
+  for (let i = 0; i < 4 && want > 1e-6; i++) {
+    const real = distance(along(p, d, out), ring);
+    if (Math.abs(real - want) < 0.05 || real < 1e-6) break;
+    out *= Math.max(0.5, Math.min(2, want / real));
+  }
+  return out;
+}
+
 /** Prstence oblouku místo prstence `k`; číslo = nejvíc, co se vejde. */
 function arcAt(rings: readonly LoftRing[], k: number, r: number): LoftRing[] | number {
   const [a, c, b] = [at(rings, k - 1), at(rings, k), at(rings, k + 1)];
@@ -43,7 +71,9 @@ function arcAt(rings: readonly LoftRing[], k: number, r: number): LoftRing[] | n
     const t = Math.tan(angle / 2);
     if (t > 1e-6) most = Math.min(most, (lu * at(room, 0)) / t, (lv * at(room, 1)) / t);
     turn = Math.max(turn, angle);
-    return { p, u, v, ku: (r * t) / lu, kv: (r * t) / lv, cos };
+    const [ku, kv] = [reach(p, u, (r * t) / lu, r * t, c.pts), reach(p, v, (r * t) / lv, r * t, c.pts)];
+    if (t > 1e-6) most = Math.min(most, (r * at(room, 0)) / ku, (r * at(room, 1)) / kv);
+    return { p, u, v, ku, kv, cos };
   });
   if (r > most + 1e-6) return Math.floor(most);
   const n = filletSteps(r, turn);

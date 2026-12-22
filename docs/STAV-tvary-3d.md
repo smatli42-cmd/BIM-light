@@ -146,6 +146,8 @@ odečítaný díl má. Umyvadlo se čtyřmi otvory se spočítá za 26 ms (bez o
 ## Z – zaoblení vrstvy, sklon a tloušťka stěny (testy `item-template/loft-fillet.test.ts`, scénář jako K)
 
 1. `fillet` u vnitřního obrysu je oblouk zadaného poloměru, který na stěny navazuje tečně.
+1. `fillet` u vnitřního obrysu je oblouk zadaného poloměru (kolmo na obrys, i když dno běží šikmo k výpusti), který
+   na stěny navazuje tečně; čára dna nemá v rozích boule.
 2. Do limitu osmi obrysů se počítají jen zadané; po zaoblení hrana nezůstane.
 3. Zaoblí se i dno se spádem k výpusti; co se nevejde, ohlásí největší možný poloměr.
 4. `slope` místo obrysu: jeden sklon po obvodu, nebo zvlášť vlevo, vpravo, vzadu, vpředu; nad 90° se rozšiřuje.

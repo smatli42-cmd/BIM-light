@@ -51,6 +51,30 @@ describe(Z, () => {
     expect(meshVolume(at(50))).toBeLessThan(meshVolume(at()));
   });
 
+  it(`${Z} 1: čára dna nemá v rozích boule – vzdálenost od stěny se mění plynule i s výpustí daleko od rohu`, () => {
+    const m = meshOf(
+      loft(
+        [
+          { at: 0, contour: rect(1700, 750, 10) },
+          { at: 580, contour: rect(1700, 750, 10) },
+        ],
+        {
+          hollow: {
+            sections: [
+              { at: 580, contour: rect(1600, 660, 320) },
+              { at: 142, slope: [60, 75, 84, 80], fillet: 50, edge: true },
+              { at: 128, contour: { ellipse: [60, 60] }, shift: [90, 0] },
+            ],
+          },
+        },
+      ),
+    );
+    const floor = m.edges.map((l) => l.map((i) => m.points[i]!)).find((l) => l[0]!.z < 200 && l[0]!.z > 130)!;
+    const middle = floor.filter((p) => Math.abs(p.x - 500) < 150 && p.y < 300).map((p) => p.y);
+    // Rovný úsek u zadní stěny je nejblíž ke stěně; asi o 3 mm ji posune sám měnící se sklon stěny v rohu.
+    expect(Math.min(...floor.map((p) => p.y))).toBeGreaterThan(Math.min(...middle) - 4);
+  });
+
   it(`${Z} 1: poloměr je kolmo na obrys, i když sloupce bodů běží k výpusti šikmo`, () => {
     const m = meshOf(
       loft(
