@@ -50,7 +50,6 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| 48-2 | nízký | B | Do skupin IFC se nepřiřadí okna, dveře, otvory, místnosti a elektro (`ifc/export.ts`, `ifc/group.ts`). |
 | 49-2 | nízký | A | Deska, střecha, zábradlí a schodiště bez podlaží nebo geometrie se z IFC potichu vynechají (jako 48-1) (`ifc/slab.ts` a další). |
 
 ## Interakce a nástroje (aplikace)

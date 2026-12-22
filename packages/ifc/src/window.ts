@@ -183,11 +183,13 @@ export function relate(
 export interface WindowGroups {
   readonly byStorey: Map<Id, Raw[]>;
   readonly byType: Map<string, { type: Raw; els: Raw[] }>;
+  /** Výplň podle id otvoru (skupiny). */
+  readonly byId: Map<Id, Raw>;
 }
 
 /** Zapíše výplně otvorů zapsaných stěn; `openings` = otvory, které zapsaly stěny (fronta 48-4). */
 export function writeWindows(c: IfcContext, m: Model, openings: WrittenOpenings): WindowGroups {
-  const out: WindowGroups = { byStorey: new Map(), byType: new Map() };
+  const out: WindowGroups = { byStorey: new Map(), byType: new Map(), byId: new Map() };
   const types = new Map<Id, Raw>();
   for (const [id, op] of openings) {
     const o = m.openings[id];
@@ -217,6 +219,7 @@ export function writeWindows(c: IfcContext, m: Model, openings: WrittenOpenings)
           ? c.w.add('IfcDoor', [...head, en('DOOR'), en(doorOperation(t)), null])
           : c.w.add('IfcWindow', [...head, en('WINDOW'), en(partitioning(t)), null]);
       relate(c, o, op.entity, entity, t, wallProperties(m, wall).isExternal);
+      out.byId.set(id, entity);
       out.byStorey.set(o.storeyId, [...(out.byStorey.get(o.storeyId) ?? []), entity]);
       const key = `${t.id}/fill-type`;
       out.byType.set(key, {

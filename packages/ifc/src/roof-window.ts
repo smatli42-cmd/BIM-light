@@ -114,7 +114,7 @@ export function writeRoofWindows(
   roofs: ReadonlyMap<Id, Raw>,
   storeys: ReadonlyMap<Id, { placement: Raw; elevation: number }>,
 ): WindowGroups {
-  const out: WindowGroups = { byStorey: new Map(), byType: new Map() };
+  const out: WindowGroups = { byStorey: new Map(), byType: new Map(), byId: new Map() };
   const types = new Map<Id, Raw>();
   for (const o of allSlabOpenings(m)) {
     const roof = roofs.get(o.hostIds[0] ?? '');
@@ -128,6 +128,7 @@ export function writeRoofWindows(
       if (!types.has(t.id)) types.set(t.id, writeType(c, t));
       const type = types.get(t.id) as Raw;
       const entity = writeOne(c, m, o, t, { roof, storey });
+      out.byId.set(o.id, entity);
       out.byStorey.set(o.storeyId, [...(out.byStorey.get(o.storeyId) ?? []), entity]);
       const key = `${t.id}/fill-type`;
       out.byType.set(key, { type, els: [...(out.byType.get(key)?.els ?? []), entity] });

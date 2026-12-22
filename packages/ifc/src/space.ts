@@ -91,7 +91,8 @@ export function writeSpaces(
   c: IfcContext,
   m: Model,
   storeys: ReadonlyMap<Id, { entity: Raw; placement: Raw }>,
-): void {
+): Map<Id, Raw> {
+  const byId = new Map<Id, Raw>();
   let geo: ReturnType<typeof allRoomGeometry>;
   try {
     geo = allRoomGeometry(m);
@@ -99,7 +100,7 @@ export function writeSpaces(
     // Obrysy místností se počítají společně ze všech stěn: když výpočet spadne, vynechají se všechny místnosti.
     const reason = e instanceof Error ? e.message : String(e);
     for (const r of Object.values(m.rooms)) c.report.skipped.push({ kind: 'room', id: r.id, reason });
-    return;
+    return byId;
   }
   const byStorey = new Map<Id, Raw[]>();
   for (const r of Object.values(m.rooms)) {
@@ -125,8 +126,10 @@ export function writeSpaces(
         null,
       ]);
       writeProps(c, r, g, entity);
+      byId.set(r.id, entity);
       byStorey.set(r.storeyId, [...(byStorey.get(r.storeyId) ?? []), entity]);
     });
   }
   for (const [id, spaces] of byStorey) aggregate(c, id, storeys.get(id)?.entity, spaces);
+  return byId;
 }

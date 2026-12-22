@@ -150,12 +150,20 @@ export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcE
   const stairs = writeStairs(c, m, mainOnly(allStairs(m)), spatial.storeys);
   writeRelations(c, spatial, [walls, slabs, roofs, beams, windows, roofWindows, railings, stairs]);
   connectRailings(c, m, stairs.byId, railings.byId);
-  writeSpaces(c, m, spatial.storeys);
+  const spaces = writeSpaces(c, m, spatial.storeys);
   const products = [walls, roofs, beams, railings, stairs].flatMap((g) => [...g.byId]);
   writeGroups(
     c,
     m,
-    new Map<Id, Raw>([...products, ...[...slabs.byId].map(([id, s]) => [id, s.entity] as const)]),
+    new Map<Id, Raw>([
+      ...products,
+      ...[...slabs.byId].map(([id, s]) => [id, s.entity] as const),
+      // Otvor s výplní zastupuje okno / dveře, proto výplně až po otvorech (fronta 48-2).
+      ...[...walls.openings].map(([id, o]) => [id, o.entity] as const),
+      ...windows.byId,
+      ...roofWindows.byId,
+      ...spaces,
+    ]),
   );
   const text = w.toText({
     name: opts.fileName ?? `${m.project.name}.ifc`,

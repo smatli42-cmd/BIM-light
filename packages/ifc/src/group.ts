@@ -14,8 +14,14 @@ export function writeGroups(c: IfcContext, m: Model, products: ReadonlyMap<Id, R
     const entity = c.w.add('IfcGroup', [str(modelGlobalId(g.id)), null, str(name), null, str(g.typeId)]);
     entities.set(g.id, entity);
   }
+  const listed = new Set(Object.values(m.groups).flatMap((g) => g.memberIds));
   for (const g of Object.values(m.groups)) {
-    const members = g.memberIds
+    // Otvor ve stěně patří skupině své stěny, i když v ní sám vypsaný není (fronta 48-2).
+    const own = new Set(g.memberIds);
+    const hosted = Object.values(m.openings)
+      .filter((o) => own.has(o.hostId) && !listed.has(o.id))
+      .map((o) => o.id);
+    const members = [...g.memberIds, ...hosted]
       .map((id) => products.get(id) ?? entities.get(id))
       .filter((e): e is Raw => !!e);
     const group = entities.get(g.id);

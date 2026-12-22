@@ -42,6 +42,25 @@ describe('fronta 49-1: IsExternal oken a dveří jde z modelu', () => {
   });
 });
 
+describe('fronta 48-2: do skupin IFC patří i okna, dveře, otvory a místnosti', () => {
+  it('fronta 48-2: okno a otvor ve stěně skupiny jsou v IfcRelAssignsToGroup, místnost také', () => {
+    const f = fixture();
+    const [left, top, right, bottom] = room(f);
+    f.run('window.place', { wallId: top, template: 'okno-2k', offset: 1000 });
+    f.run('opening.create', { wallId: left, offset: 1000, width: 900 });
+    const [r] = f.run('room.create', { storeyId: f.storeyId, point: { x: 2000, y: 1500 } });
+    f.run('group.create', { memberIds: [left, top, right, bottom, r], name: 'Buňka' });
+    const m = open(exportIfc(f.model));
+    const rel = m.lines(WebIFC.IFCRELASSIGNSTOGROUP)[0]!;
+    const types = rel.RelatedObjects.map((o: { value: number }) => m.line(o).type);
+    expect(types).toContain(WebIFC.IFCWINDOW);
+    expect(types).toContain(WebIFC.IFCOPENINGELEMENT);
+    expect(types).toContain(WebIFC.IFCSPACE);
+    expect(types).toHaveLength(7);
+    m.close();
+  });
+});
+
 describe('fronta 48-3: znaky mimo BMP v textu STEP', () => {
   it('fronta 48-3: emoji jde jako \\X4\\, české písmeno jako \\X2\\', () => {
     expect(str('č😀').raw).toBe("'\\X2\\010D\\X0\\\\X4\\0001F600\\X0\\'");
