@@ -1,6 +1,7 @@
 // Dotazy nad stěnami v modelu (bez změn dat).
 import type { Id } from '../ids/index.ts';
 import type { PathEnd } from '../geometry/index.ts';
+import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import type { ConnectionSide, ConnectionType, WallConnection } from '../relation/types.ts';
 import { bandAt, crossSection, DEFAULT_CUT_HEIGHT, type CrossSection } from './layers.ts';
@@ -24,8 +25,17 @@ export function getWallType(model: Model, id: Id): WallType {
   return t;
 }
 
-export const allWalls = (model: Model): Wall[] =>
-  Object.values(model.elements).filter((e): e is Wall => e.category === 'wall');
+/** Stěny podle seznamu prvků (neměnný, změna prvku = nový seznam); ptají se na ně i smyčky přes stěny. */
+const wallLists = new WeakMap<Model['elements'], readonly Wall[]>();
+
+export function allWalls(model: Model): Wall[] {
+  let list = wallLists.get(model.elements);
+  if (!list) {
+    list = Object.values(model.elements).filter((e): e is Wall => e.category === 'wall');
+    wallLists.set(model.elements, list);
+  }
+  return [...list];
+}
 
 /**
  * Příčný řez stěny v rovině řezu půdorysu; u lichoběžníkové stěny v místě `u` (0 = začátek, 1 = konec
@@ -42,9 +52,30 @@ export const isTapered = (wall: Wall): boolean => !!wall.taper && wall.taper.sta
 export const allConnections = (model: Model): WallConnection[] =>
   Object.values(model.relations).filter((r) => r.kind === 'wall-connection');
 
-/** Napojení, kterých se stěna účastní. */
-export const connectionsOf = (model: Model, wallId: Id): WallConnection[] =>
-  allConnections(model).filter((c) => c.relating.wallId === wallId || c.related.wallId === wallId);
+type ByWall = ReadonlyMap<Id, readonly WallConnection[]>;
+
+/** Rejstřík stěna → napojení; drží se podle seznamu vztahů (neměnný, změna vztahu = nový seznam). */
+const byWall = new WeakMap<Model['relations'], ByWall>();
+
+function connectionIndex(model: Model): ByWall {
+  const hit = byWall.get(model.relations);
+  if (hit) return hit;
+  countWork('connectionIndex');
+  const out = new Map<Id, WallConnection[]>();
+  for (const c of allConnections(model))
+    for (const id of new Set([c.relating.wallId, c.related.wallId])) {
+      const list = out.get(id);
+      if (list) list.push(c);
+      else out.set(id, [c]);
+    }
+  byWall.set(model.relations, out);
+  return out;
+}
+
+/** Napojení, kterých se stěna účastní (v pořadí vztahů modelu; vztahy se procházejí jednou, fronta 10-1). */
+export const connectionsOf = (model: Model, wallId: Id): WallConnection[] => [
+  ...(connectionIndex(model).get(wallId) ?? []),
+];
 
 export const endToType = (end: PathEnd): ConnectionType => (end === 'start' ? 'ATSTART' : 'ATEND');
 export const typeToEnd = (t: ConnectionType): PathEnd | null =>
