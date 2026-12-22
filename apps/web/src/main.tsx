@@ -52,6 +52,9 @@ import './styles/field-picture.css';
 import './styles/field-panel.css';
 import './styles/beam-panel.css';
 import './styles/window-picture.css';
+import './styles/type-shell.css';
+import './styles/type-shell-preview.css';
+import './styles/type-shell-fields.css';
 
 // Bezpečný start (základ 35b): značka „start běží“ před vykreslením, smaže se po prvním snímku.
 beginStart(location.search);

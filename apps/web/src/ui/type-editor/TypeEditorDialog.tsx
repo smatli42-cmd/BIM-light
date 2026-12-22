@@ -34,6 +34,10 @@ import { StairTypesBody } from './StairTypes.tsx';
 import { RailingTypesBody } from './RailingTypes.tsx';
 import { CoveringTypesBody } from './CoveringTypes.tsx';
 import { firstOf, kindOf, KINDS, OWN, type Kind, type OwnKind } from './type-kinds.ts';
+import { KindTabs } from './KindTabs.tsx';
+import { undoKey } from './shell/undo-key.ts';
+import { keepWindowType, WindowShell } from './window-types/WindowShell.tsx';
+import { flag } from '../../flags.ts';
 import { AppearanceTypesBody } from './AppearanceTypes.tsx';
 import { LabelTypesBody } from '../label-editor/LabelTypes.tsx';
 import { MaterialsTabBody } from '../materials/MaterialsTab.tsx';
@@ -54,8 +58,9 @@ function close(s: Session) {
 }
 
 /** Esc: při výběru materiálu přes „…“ návrat zpět bez změny, jinak zavřít okno. */
-function onKey(s: Session, e: KeyboardEvent) {
+function onKey(s: Session, e: KeyboardEvent, shell: boolean) {
   e.stopPropagation();
+  if (shell && e.ctrlKey && !e.altKey) return undoKey(s, e, keepWindowType);
   if (e.key !== 'Escape') return;
   if (materialPickOf(s)) cancelMaterialPick(s);
   else close(s);
@@ -99,32 +104,41 @@ function Preview({ s, typeId, pick }: { s: Session; typeId: string; pick: Pick }
   );
 }
 
-function Head({ s, kind }: { s: Session; kind: Kind }) {
+function Head({ s, kind, shell }: { s: Session; kind: Kind; shell: boolean }) {
+  const open = (id: Kind) => {
+    dropMaterialPick(s);
+    s.typeEditor = firstOf(s, id) ?? '';
+    s.changed();
+  };
   return (
     <header class="dlg-head">
       <strong class="dlg-title">Editor typů</strong>
-      <span class="te-kinds" role="tablist">
-        {KINDS.map(([id, label, on]) => (
-          <button
-            key={id}
-            role="tab"
-            data-testid={`type-kind-${id}`}
-            aria-selected={id === kind}
-            class={id === kind ? 'active' : ''}
-            disabled={!on}
-            onClick={() =>
-              id !== kind && (dropMaterialPick(s), (s.typeEditor = firstOf(s, id as Kind) ?? ''), s.changed())
-            }
-            title={on ? label : `${label} přibudou s dalšími prvky`}
-          >
-            {label}
-          </button>
-        ))}
-      </span>
+      {shell ? <KindTabs kind={kind} onPick={open} /> : <PlainKinds kind={kind} onPick={open} />}
       <span class="dlg-close">
         <IconButton icon="close" label="Zavřít" testid="type-editor-close" onClick={() => close(s)} />
       </span>
     </header>
+  );
+}
+
+function PlainKinds({ kind, onPick }: { kind: Kind; onPick: (id: Kind) => void }) {
+  return (
+    <span class="te-kinds" role="tablist">
+      {KINDS.map(([id, label, on]) => (
+        <button
+          key={id}
+          role="tab"
+          data-testid={`type-kind-${id}`}
+          aria-selected={id === kind}
+          class={id === kind ? 'active' : ''}
+          disabled={!on}
+          onClick={() => id !== kind && onPick(id as Kind)}
+          title={on ? label : `${label} přibudou s dalšími prvky`}
+        >
+          {label}
+        </button>
+      ))}
+    </span>
   );
 }
 
@@ -214,6 +228,7 @@ export function TypeEditorDialog({ s }: { s: Session }) {
   const beam = s.model.beamTypes[s.typeEditor];
   const roof = s.model.roofTypes[s.typeEditor];
   const kind = kindOf(s, s.typeEditor);
+  const shell = kind === 'openings' && flag('editor-typu-okna');
   const type =
     slab || roof ? undefined : (s.model.wallTypes[s.typeEditor] ?? Object.values(s.model.wallTypes)[0]);
   const id = slab?.id ?? roof?.id ?? type?.id;
@@ -224,16 +239,18 @@ export function TypeEditorDialog({ s }: { s: Session }) {
   return (
     <div class="dialog-back" onMouseDown={(e) => e.target === e.currentTarget && close(s)}>
       <div
-        class={`dialog dlg type-editor-dialog panel${kind === 'openings' ? ' te-openings' : ''}`}
+        class={`dialog dlg type-editor-dialog panel${shell ? ' te-shelled' : kind === 'openings' ? ' te-openings' : ''}`}
         role="dialog"
         aria-label="Editor typů"
         data-testid="type-editor-dialog"
         {...memory}
-        onKeyDown={(e) => onKey(s, e)}
+        onKeyDown={(e) => onKey(s, e, shell)}
       >
-        <Head s={s} kind={kind} />
+        <Head s={s} kind={kind} shell={shell} />
         <div class="dlg-body te-wrap">
-          {OWN.includes(kind) ? (
+          {shell ? (
+            <WindowShell s={s} />
+          ) : OWN.includes(kind) ? (
             <OwnBody s={s} kind={kind as OwnKind} />
           ) : beam ? (
             <BeamBody s={s} type={beam} />

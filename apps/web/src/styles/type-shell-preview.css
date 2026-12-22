@@ -1,0 +1,127 @@
+/* Velký náhled Editoru typů (ui/type-editor/shell/ShellPreview.tsx) a přepis kóty v něm. */
+.ts-preview {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ts-bar {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.67rem;
+  padding: 0.58rem 0.83rem 0 1.17rem;
+}
+.fp-root .ts-tabs .fp-seg-b {
+  min-height: 2.08rem;
+  padding: 0.17rem 0.92rem;
+  font-size: var(--fs-sm);
+}
+.ts-tabs.hot .fp-seg-b[aria-pressed='true'] {
+  background: var(--hot);
+  color: var(--paper);
+}
+.ts-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.ts-stage:has(.ts-dim) {
+  overflow: visible;
+}
+.ts-stage [data-d] {
+  cursor: pointer;
+}
+.ts-stage .fp-figure {
+  position: absolute;
+  inset: 0;
+  place-items: center;
+}
+.ts-hint {
+  flex: none;
+  min-height: 2.58rem;
+  padding: 0.42rem 1.17rem 0.5rem;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.ts-hint b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.ts-hint.on b {
+  color: var(--hot);
+}
+
+/* Přepis kóty v náhledu. */
+.ts-dim {
+  position: absolute;
+  z-index: 6;
+  width: 0;
+  height: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+}
+.ts-dim-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.33rem;
+  height: 2.42rem;
+  padding: 0 0.25rem;
+  border: 1px solid var(--hot);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--hot) 25%, transparent);
+}
+.dlg .ts-dim-box input:not([type='checkbox']):not([type='color']):not([type='radio']):not([type='range']) {
+  width: 5.17rem;
+  height: 1.92rem;
+  min-height: 0;
+  padding: 0 0.42rem;
+  border: 0;
+  border-radius: var(--r-xs);
+  outline: 0;
+  background: var(--hot-soft);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-align: right;
+  box-shadow: none;
+}
+.ts-dim-box u {
+  padding-right: 0.33rem;
+  text-decoration: none;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.ts-dim-tip {
+  position: absolute;
+  top: 1.75rem;
+  width: 19.2rem;
+  padding: 0.42rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+  color: var(--muted);
+}
+.ts-dim.above .ts-dim-tip {
+  top: auto;
+  bottom: 1.75rem;
+}
+.ts-dim-tip b {
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+}

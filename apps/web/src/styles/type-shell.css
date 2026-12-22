@@ -1,0 +1,333 @@
+/* Kostra okna Editor typů (ui/type-editor/shell, docs/maketa-editor-typu.md, varianta A a oddíl 8): seznam typů ·
+   hlava, pruh a velký náhled · sekce. Míry v rem (1 rem = 12 px makety), rostou s velikostí rozhraní. */
+.dialog.dlg.type-editor-dialog.te-shelled {
+  --list: 22rem;
+  --fields: 33.33rem;
+  width: 94vw;
+  height: calc(100vh - 6.5rem);
+  max-height: none;
+}
+@media (min-width: 1800px) {
+  .dialog.dlg.type-editor-dialog.te-shelled {
+    --list: 25rem;
+    --fields: 36.67rem;
+  }
+}
+/* Velikost Velké na malé obrazovce: sloupce o něco užší, ať zbude místo na náhled. */
+@media (max-width: 1500px) {
+  :root[style*='--ui-scale: 1.15'] .te-shelled,
+  :root[style*='--ui-scale: 1.3'] .te-shelled {
+    --list: 18.67rem !important;
+    --fields: 30.5rem !important;
+  }
+}
+.te-shelled > .te-wrap {
+  padding: 0;
+}
+.te-shelled > .dlg-head {
+  gap: 0.33rem;
+  height: 3.92rem;
+  min-height: 0;
+  padding: 0 0.67rem 0 1.33rem;
+}
+.te-shelled > .dlg-head .dlg-title {
+  margin-right: 1rem;
+  font-size: var(--fs-lg);
+  color: var(--heading);
+}
+.te-shelled > .dlg-head .dlg-close button {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+.te-shelled > .dlg-head .dlg-close button:hover {
+  background: var(--hover);
+}
+.ts-kinds {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 0.17rem;
+  overflow: hidden;
+}
+.fp-kind {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  height: 2.5rem;
+  min-height: 0;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fp-kind:hover {
+  background: var(--hover);
+}
+.fp-kind[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.ts-shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.ts-shell > .fp-root {
+  flex-direction: row;
+  min-height: 0;
+}
+
+/* Seznam typů. */
+.ts-list {
+  flex: none;
+  width: var(--list);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+}
+.ts-list-head {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.58rem;
+  padding: 0.83rem 0.83rem 0.67rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.ts-list-row {
+  display: flex;
+  gap: 0.5rem;
+}
+.fp-root .ts-search {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: block;
+}
+.ts-search .icon {
+  --icon-size: 1.33rem;
+  position: absolute;
+  left: 0.67rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+.dlg .ts-search input:not([type='checkbox']):not([type='color']):not([type='radio']):not([type='range']) {
+  width: 100%;
+  height: var(--h-sm);
+  min-height: 0;
+  padding: 0 0.5rem 0 2.5rem;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+}
+.ts-list-head .fp-seg i {
+  font-style: normal;
+  font-weight: 400;
+  opacity: 0.75;
+}
+.ts-list-head .fp-seg.full .fp-seg-b {
+  min-height: 1.92rem;
+  padding: 0.17rem 0.2rem;
+  gap: 0.25rem;
+}
+.ts-list-scroll,
+.ts-sections {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll) transparent;
+}
+.ts-list-scroll {
+  padding: 0.17rem 0.5rem 0.67rem;
+}
+.ts-list-scroll > .fp-note {
+  padding: 0.75rem 0.5rem;
+}
+.ts-list-scroll h5 {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0.75rem 0.5rem 0.25rem;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+.fp-type {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.17rem minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  width: 100%;
+  min-height: 3.67rem;
+  padding: 0.25rem 0.67rem 0.25rem 0.42rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.fp-type:hover {
+  background: var(--hover);
+}
+.fp-type-pic {
+  width: 3.17rem;
+  height: 3.17rem;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  background: var(--paper);
+}
+.fp-type b,
+.fp-type small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.fp-root .fp-type b {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.fp-type b i {
+  margin-right: 0.5rem;
+  font-style: normal;
+  color: var(--heading);
+}
+.fp-type small,
+.fp-type em {
+  font-size: var(--fs-xs);
+  font-style: normal;
+  color: var(--muted);
+}
+.fp-type.on {
+  background: var(--accent-soft);
+}
+.fp-type.on :is(b, i) {
+  color: var(--accent);
+}
+.fp-type.on::before {
+  content: '';
+  position: absolute;
+  left: -0.5rem;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 0.25rem;
+  border-radius: var(--r-xs);
+  background: var(--accent);
+}
+
+/* Hlava typu a pruh s počtem kusů. */
+.ts-center {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+}
+.ts-empty {
+  margin: auto;
+  padding: 2rem;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.ts-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.67rem;
+  padding: 0.67rem 0.83rem 0.67rem 1.17rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.dlg
+  .ts-head
+  .fp-text.ts-mark:not([type='checkbox']):not([type='color']):not([type='radio']):not([type='range']) {
+  flex: none;
+  width: 5.17rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--heading);
+}
+.dlg
+  .ts-head
+  .fp-text.ts-name:not([type='checkbox']):not([type='color']):not([type='radio']):not([type='range']) {
+  flex: 1;
+  font-size: var(--fs);
+  font-weight: 600;
+}
+.fp-more {
+  width: 2.6rem;
+  height: 2.6rem;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+.fp-more:hover {
+  background: var(--hover);
+}
+.ts-head .menu-item small {
+  display: block;
+  color: var(--muted);
+}
+.ts-use {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.67rem;
+  min-height: 3rem;
+  padding: 0.25rem 0.83rem 0.25rem 1.17rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--accent-soft);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+.ts-use.zero {
+  background: var(--surface-2);
+}
+.ts-use > .icon {
+  --icon-size: 1.33rem;
+  flex: none;
+  color: var(--accent);
+}
+.ts-use.zero > .icon {
+  color: var(--muted);
+}
+.ts-use > span:not(.popover) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ts-use b {
+  font-weight: 600;
+}
+.fp-root .ts-use > .fp-btn,
+.fp-root .ts-copy-btn {
+  min-height: 2.17rem;
+  padding: 0 0.75rem;
+  font-size: var(--fs-xs);
+}
+.ts-copy-btn[aria-expanded='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
