@@ -48,17 +48,56 @@ export function planeHoles(ctx: FrameCtx, p: RoofPlane, e: EdgeLine): PlaneHole[
     });
 }
 
+/** Krajní krokve otvorů roviny: polohy a označení; `idOf` = krokev, o kterou se opře výměna (`<otvor>a` / `b`). */
+export interface HoleSides {
+  readonly pos: readonly { readonly s: number; readonly id: string }[];
+  readonly idOf: ReadonlyMap<string, string>;
+}
+
+interface Side {
+  readonly s: number;
+  readonly id: string;
+  /** Otvor leží za krokví (a) nebo před ní (b). */
+  readonly at: 'a' | 'b';
+}
+
+/** Společná poloha krokví, které by se překryly: těsně vedle otvorů, mezi dvěma okny uprostřed; null = nevejde se. */
+function sharedPosition(group: readonly Side[]): number | null {
+  const a = Math.min(...group.filter((x) => x.at === 'a').map((x) => x.s));
+  const b = Math.max(...group.filter((x) => x.at === 'b').map((x) => x.s));
+  if (!Number.isFinite(a)) return b;
+  if (!Number.isFinite(b)) return a;
+  return b <= a + 1 ? (a + b) / 2 : null;
+}
+
+/**
+ * Krajní krokve u otvorů. Kde by se dvě překryly (okna v sousedních polích, okna nad sebou), nese obě okna
+ * jedna společná krokev (tesařská praxe, fronta-nalezu-2 DP-8). Užší mezera než krokev zůstane, jak je –
+ * krokev by zasáhla do otvoru.
+ */
+export function holeSides(holes: readonly PlaneHole[], w: number): HoleSides {
+  const sides = holes
+    .flatMap((h): Side[] => [
+      { s: h.s0 - w / 2, id: `${h.key}a`, at: 'a' },
+      { s: h.s1 + w / 2, id: `${h.key}b`, at: 'b' },
+    ])
+    .sort((x, y) => x.s - y.s);
+  const groups: Side[][] = [];
+  for (const x of sides) {
+    const g = groups.at(-1);
+    if (g && x.s - (g[0] as Side).s < w && sharedPosition([...g, x]) !== null) g.push(x);
+    else groups.push([x]);
+  }
+  return {
+    pos: groups.map((g) => ({ s: sharedPosition(g) ?? (g[0] as Side).s, id: (g[0] as Side).id })),
+    idOf: new Map(groups.flatMap((g) => g.map((x) => [x.id, (g[0] as Side).id] as const))),
+  };
+}
+
 /** Polohy krokví po úpravě u otvorů: krajní krokve u otvorů, běžné u nich vynechané. */
-export function holeRafterPositions<T extends { s: number; id: string }>(
-  pos: readonly T[],
-  holes: readonly PlaneHole[],
-  w: number,
-  make: (s: number, id: string) => T,
-): T[] {
-  if (!holes.length) return [...pos];
-  const sides = holes.flatMap((h) => [make(h.s0 - w / 2, `${h.key}a`), make(h.s1 + w / 2, `${h.key}b`)]);
-  const keep = pos.filter((p) => sides.every((x) => Math.abs(x.s - p.s) >= w));
-  return [...keep, ...sides].sort((a, b) => a.s - b.s);
+export function holeRafterPositions(pos: HoleSides['pos'], sides: HoleSides, w: number): HoleSides['pos'] {
+  const keep = pos.filter((p) => sides.pos.every((x) => Math.abs(x.s - p.s) >= w));
+  return [...keep, ...sides.pos].sort((a, b) => a.s - b.s);
 }
 
 /** Otvor, kterým krokev v poloze s prochází (mezi krajními krokvemi). */
@@ -75,7 +114,9 @@ export function trimmerMembers(
   hole: PlaneHole,
   tEave: number,
   z: (q: Vec2) => number,
+  idOf: HoleSides['idOf'],
 ): MemberSpec[] {
+  const side = (k: 'a' | 'b') => idOf.get(`${hole.key}${k}`) ?? `${hole.key}${k}`;
   const w = trimmerWidth(ctx);
   const at = (s: number, t: number): Vec2 => ({ x: e.d.x * s + e.n.x * t, y: e.d.y * s + e.n.y * t });
   const beam = (key: string, t: number): MemberSpec => {
@@ -89,8 +130,8 @@ export function trimmerMembers(
       end: { ...b, z: z(b) },
       vAlign: 'bottom',
       hAlign: 'center',
-      startCut: { kind: 'to', key: `r${hole.edge}:${hole.key}a` },
-      endCut: { kind: 'to', key: `r${hole.edge}:${hole.key}b` },
+      startCut: { kind: 'to', key: `r${hole.edge}:${side('a')}` },
+      endCut: { kind: 'to', key: `r${hole.edge}:${side('b')}` },
     };
   };
   const out = [beam(`${hole.key}t1`, hole.t1 + w / 2)];

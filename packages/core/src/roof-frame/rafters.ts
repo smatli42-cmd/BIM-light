@@ -8,7 +8,15 @@ import type { EdgeLine } from '../roof/edge-lines.ts';
 import type { RoofLine } from '../roof/lines.ts';
 import { planeZ, type RoofBound, type RoofPlane } from '../roof/planes.ts';
 import { MIN_MEMBER } from './types.ts';
-import { holeAt, holeRafterPositions, planeHoles, trimmerMembers, type PlaneHole } from './trimmers.ts';
+import {
+  holeAt,
+  holeRafterPositions,
+  holeSides,
+  planeHoles,
+  trimmerMembers,
+  type HoleSides,
+  type PlaneHole,
+} from './trimmers.ts';
 import {
   distToSegment,
   lineKey,
@@ -138,7 +146,7 @@ function pieces(lo: End, hi: End, hole: PlaneHole | undefined, w: number): [End,
 }
 
 /** Polohy krokví roviny podél okapu (krajní krokve u otvorů). */
-function planePositions(ctx: FrameCtx, p: RoofPlane, e: EdgeLine, holes: readonly PlaneHole[], w: number) {
+function planePositions(ctx: FrameCtx, p: RoofPlane, e: EdgeLine, sides: HoleSides, w: number) {
   const n = ctx.g.edges.length;
   const ds = p.polygon.map((v) => dot(e.d, v));
   const gable = [ctx.g.edges[(p.edge + n - 1) % n], ctx.g.edges[(p.edge + 1) % n]].map((x) => !!x?.gable);
@@ -149,7 +157,9 @@ function planePositions(ctx: FrameCtx, p: RoofPlane, e: EdgeLine, holes: readonl
     ctx.s.spacing,
     [!!gable[0], !!gable[1]],
   );
-  return holeRafterPositions(pos, holes, w, (x, id) => ({ s: x, id }));
+  // Bez krokve v přesahu štítu nese přesah laťování a prkna přes štítovou zeď (nastavení generátoru).
+  const shown = ctx.s.gableRafters ? pos : pos.filter((x) => !x.id.startsWith('g'));
+  return holeRafterPositions(shown, sides, w);
 }
 
 /** Krokve všech rovin (a seznam běžných krokví okap → hřeben pro kleštiny); výměny u otvorů. */
@@ -161,7 +171,8 @@ export function rafterMembers(ctx: FrameCtx): { members: MemberSpec[]; common: C
   for (const p of g.planes) {
     const e = g.edges[p.edge] as EdgeLine;
     const holes = planeHoles(ctx, p, e);
-    const pos = planePositions(ctx, p, e, holes, w);
+    const sides = holeSides(holes, w);
+    const pos = planePositions(ctx, p, e, sides, w);
     const pt = (x: number, t: number): P3 => {
       const q = at(e, x, t);
       return { ...q, z: planeZ(g, p.edge, q) };
@@ -193,7 +204,7 @@ export function rafterMembers(ctx: FrameCtx): { members: MemberSpec[]; common: C
       }),
     );
     const z = (q: Vec2) => planeZ(g, p.edge, q);
-    for (const h of holes) members.push(...trimmerMembers(ctx, e, h, e.c - e.overhang, z));
+    for (const h of holes) members.push(...trimmerMembers(ctx, e, h, e.c - e.overhang, z, sides.idOf));
   }
   return { members, common };
 }
