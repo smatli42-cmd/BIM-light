@@ -237,6 +237,17 @@ test(`${M} / 5.3, 8: grafický editor se vrátí do okna; velikost Velké na mal
   await expect(page.getByTestId('type-mark')).toHaveValue('O4');
 });
 
+test(`${M} / 8: úzké okno prohlížeče (1024 px) nechá místo na název i půdorys`, async ({ page }) => {
+  await open(page, 'O2', { width: 1024, height: 768 });
+  const width = async (id: string) => (await page.getByTestId(id).boundingBox())!.width;
+  expect(await width('type-preview')).toBeGreaterThan(400);
+  expect(await width('type-name')).toBeGreaterThan(130);
+  await expect(page.getByTestId('type-use')).toContainText('6 kusů v projektu');
+  const strip = (await page.getByTestId('type-use').boundingBox())!;
+  const copy = (await page.getByTestId('type-copy').boundingBox())!;
+  expect(copy.x + copy.width).toBeLessThanOrEqual(strip.x + strip.width);
+});
+
 test(`${M}: bez přepínače zůstává dnešní editor`, async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.goto('./?ukazka=editor-typu-okna');

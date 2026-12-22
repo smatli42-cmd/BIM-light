@@ -21,6 +21,20 @@
     --fields: 30.5rem !important;
   }
 }
+/* Úzké okno prohlížeče (panel vedle jiného programu): užší sloupce a pruh s počtem ve dvou řádcích. */
+@media (max-width: 1200px) {
+  .dialog.dlg.type-editor-dialog.te-shelled {
+    --list: 18.67rem;
+    --fields: 28rem;
+    width: 98vw;
+  }
+  .te-shelled .ts-use {
+    flex-wrap: wrap;
+  }
+  .te-shelled .ts-use > span:not(.popover) {
+    flex: 1 0 calc(100% - 2.5rem);
+  }
+}
 .te-shelled > .te-wrap {
   padding: 0;
 }
