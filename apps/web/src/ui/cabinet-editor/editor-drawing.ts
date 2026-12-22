@@ -12,7 +12,7 @@ import {
   legBox,
   legRing,
   isFittingId,
-  fittingBox,
+  pickedFittingBox,
   railBox,
   DIM_STEP,
   editorAutoDims,
@@ -67,7 +67,7 @@ export function boardRing(m: Model, id: string, kind: EditorViewKind, boardId: s
       : isRailId(boardId)
         ? railBox(c, boardId)
         : isFittingId(boardId)
-          ? fittingBox(c, boardId)
+          ? pickedFittingBox(m, c, boardId)
           : isLegId(boardId)
             ? legBox(m, c, boardId)
             : null);

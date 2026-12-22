@@ -3,6 +3,7 @@
 import {
   fullParams,
   ITEM_TEMPLATES,
+  partMountOf,
   sourceKey,
   sourceOf,
   templateFor,
@@ -33,7 +34,9 @@ const templateGroups = (m: Model): Group[] => {
     g,
     built.filter((t) => groupOf(templateOf(t).function) === g).map((t) => [t, templateOf(t).name] as const),
   ]);
-  const own = Object.values(m.itemTemplates).map((t) => [t.id, `${t.name} (vlastní)`] as const);
+  const own = Object.values(m.itemTemplates)
+    .filter((t) => !partMountOf(t))
+    .map((t) => [t.id, `${t.name} (vlastní)`] as const);
   return [...groups, ['Vlastní', own] as const].filter(([, xs]) => xs.length);
 };
 

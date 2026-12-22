@@ -106,6 +106,6 @@ export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; 
   useEffect(() => () => void (boardCutoutPlacing(id) && startBoardCutoutPlacing(s, null)), [id]);
   const suffix = index === s.active ? '' : '-passive';
   if (!c) return null;
-  prunePicks(c);
+  prunePicks(s.model, c);
   return <StageWindow {...p} c={c} suffix={suffix} main={main} set={setMain} />;
 }

@@ -1,6 +1,12 @@
 // Vlastní šablony předmětů projektu v kartě Nábytek (editor šablon PS6): klik vloží kus do
 // výkresu jako ostatní dlaždice, ⋯ › Upravit šablonu otevře editor, + Nová šablona založí prázdnou.
-import { evaluateDraft, templateShapes, type CustomTemplate } from '@bim-light/core';
+import {
+  evaluateDraft,
+  partMountOf,
+  PART_MOUNT_NAMES,
+  templateShapes,
+  type CustomTemplate,
+} from '@bim-light/core';
 import {
   OWN_TEMPLATES_CAT,
   setFurnitureUi,
@@ -70,12 +76,14 @@ function OwnTile({ s, t }: { s: Session; t: CustomTemplate }) {
     f();
   };
   const edit = leave(() => openTemplateEditor(s, t.id));
-  const click = t.parts.length ? leave(() => placeTemplate(s, t)) : edit;
+  // Díl nábytku (podnož, podpěra, úchytka) se nevkládá – klik ho otevře k úpravě.
+  const part = partMountOf(t);
+  const click = t.parts.length && !part ? leave(() => placeTemplate(s, t)) : edit;
   return (
     <Tile
       name={t.name}
       size={count(t.params.length, 'míra', 'míry', 'měr')}
-      source={<span class="lib-src">šablona</span>}
+      source={<span class="lib-src">{part ? PART_MOUNT_NAMES[part] : 'šablona'}</span>}
       selected={false}
       testid={`lib-furn-own-${t.id}`}
       preview={<Front s={s} t={t} />}

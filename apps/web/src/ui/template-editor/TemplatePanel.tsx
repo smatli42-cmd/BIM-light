@@ -1,6 +1,6 @@
 // Levý panel editoru šablony (schválená maketa var. A – panel se sekcemi): bez výběru celá šablona, s vybraným dílem
 // jeho pole, při zkoušce rozsahů tabulka případů. Sekce jsou po jedné otevřené, souhrn je vidět i zavřený.
-import type { CustomTemplate } from '@bim-light/core';
+import { partUses, type CustomTemplate } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
 import { askAi } from '../../ai/ai-actions.ts';
 import { aiState } from '../../ai/ai-state.ts';
@@ -59,7 +59,14 @@ function AskWords({ s, t }: Props) {
 }
 
 function Head({ s, t }: Props) {
-  const n = templateUses(s.model, t.id).items.length;
+  const uses = templateUses(s.model, t.id);
+  // Díl nábytku nemá kusy v půdorysu, počítají se místa v nábytku.
+  const n =
+    uses.items.length +
+    partUses(
+      s.model,
+      uses.types.map((x) => x.id),
+    ).length;
   return (
     <header class="tpl-ph">
       <span class="tpl-hi">

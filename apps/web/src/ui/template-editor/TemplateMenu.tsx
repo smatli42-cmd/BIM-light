@@ -1,6 +1,6 @@
 // Nabídka šablony (Další ▾ v záhlaví a ⋯ v panelu): vložit kus do půdorysu, export, kopie a smazání – příkazy
 // a funkce jsou tytéž jako v info boxu předmětu.
-import type { CustomTemplate } from '@bim-light/core';
+import { partMountOf, PART_MOUNT_NAMES, type CustomTemplate } from '@bim-light/core';
 import { itemDefaults } from '../../session/item-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { showPlanTab } from '../../session/tabs.ts';
@@ -22,6 +22,13 @@ function duplicate(s: Session, t: CustomTemplate) {
   if (id) openTemplateEditor(s, id);
 }
 
+/** Proč šablonu nejde vložit do půdorysu; undefined = jde. Smazání použitého dílu odmítne příkaz se seznamem míst. */
+function placeBlock(t: CustomTemplate): string | undefined {
+  const part = partMountOf(t);
+  if (part) return `Slouží jako ${PART_MOUNT_NAMES[part]} – vybereš ji v editoru nábytku`;
+  return t.parts.length ? undefined : 'Šablona zatím nemá žádný díl';
+}
+
 export function TemplateMenu(p: {
   s: Session;
   t: CustomTemplate;
@@ -35,7 +42,7 @@ export function TemplateMenu(p: {
     p.close();
     f();
   };
-  const used = templateUses(s.model, t.id).types.length > 0;
+  const used = !partMountOf(t) && templateUses(s.model, t.id).types.length > 0;
   return (
     <>
       {p.edit && (
@@ -45,8 +52,8 @@ export function TemplateMenu(p: {
         icon="item"
         label="Vložit kus do půdorysu"
         testid={`${prefix}-place`}
-        disabled={!t.parts.length}
-        title={t.parts.length ? undefined : 'Šablona zatím nemá žádný díl'}
+        disabled={!!placeBlock(t)}
+        title={placeBlock(t)}
         onClick={go(() => placeTemplate(s, t))}
       />
       <MenuItem

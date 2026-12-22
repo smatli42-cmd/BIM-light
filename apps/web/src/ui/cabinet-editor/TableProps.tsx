@@ -2,18 +2,11 @@
 // a doplňky desky – průchodka, blok zásuvek, zásuvka, kabelový žlab. Doplňky jsou předměty (navrh-jednotny-
 // predmet J3): „Přidat“ čeká na klik do desky v půdorysu (item.place na desce), × předmět smaže (item.delete).
 // Logika je v jádře, panel jen volá příkazy.
-import {
-  tableAccessories,
-  TABLE_BASE_NAMES,
-  TABLE_BASES,
-  tableTop,
-  TEMPLATES,
-  type Cabinet,
-  type ItemTemplateId,
-} from '@bim-light/core';
+import { tableAccessories, tableTop, TEMPLATES, type Cabinet, type ItemTemplateId } from '@bim-light/core';
 import { boardCutoutPlacing, startBoardCutoutPlacing } from '../../session/board-cutout-place.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
+import { TableBaseTiles } from '../cabinet-panel/part-tiles.tsx';
 import { Button } from '../kit/Button.tsx';
 import { Num, Pick } from '../stair/StairFields.tsx';
 
@@ -38,6 +31,11 @@ const BASE_PROFILES = [
 const SHAPES = [
   ['rect', 'obdélník'],
   ['round', 'kruh'],
+] as const;
+
+const COUNTS = [
+  ['1', 'jedna pod celou deskou'],
+  ['2', 'dvě na koncích'],
 ] as const;
 
 function place(s: Session, c: Cabinet, template: ItemTemplateId) {
@@ -90,7 +88,7 @@ export function TableProps({ s, c }: { s: Session; c: Cabinet }) {
   const t = c.table;
   if (!t) return null;
   const set = (p: Record<string, unknown>) => s.run('cabinet.setTable', { cabinetId: c.id, ...p });
-  const key = s.model.profiles[t.profileId]?.source?.itemId ?? '';
+  const key = s.model.profiles[t.profileId ?? '']?.source?.itemId ?? '';
   return (
     <div data-testid="table-props">
       <h3>Stůl</h3>
@@ -106,20 +104,27 @@ export function TableProps({ s, c }: { s: Session; c: Cabinet }) {
         <Num label="Hloubka" testid="table-depth" value={t.depth} on={(v) => set({ depth: v })} />
       )}
       <Num label="Výška" testid="table-height" value={t.height} on={(v) => set({ height: v })} />
-      <Pick
-        label="Podnož"
-        testid="table-base"
-        value={t.base}
-        items={TABLE_BASES.map((b) => [b, TABLE_BASE_NAMES[b]] as const)}
-        on={(v) => set({ base: v })}
-      />
-      <Pick
-        label="Profil podnože"
-        testid="table-profile"
-        value={key}
-        items={BASE_PROFILES}
-        on={(v) => set({ template: v })}
-      />
+      <h3>Podnož</h3>
+      <TableBaseTiles s={s} c={c} />
+      {t.base === 'custom' ? (
+        t.shape === 'rect' && (
+          <Pick
+            label="Počet podnoží"
+            testid="table-base-count"
+            value={String(t.baseCount ?? 1)}
+            items={COUNTS}
+            on={(v) => set({ baseCount: Number(v) })}
+          />
+        )
+      ) : (
+        <Pick
+          label="Profil podnože"
+          testid="table-profile"
+          value={key}
+          items={BASE_PROFILES}
+          on={(v) => set({ template: v })}
+        />
+      )}
       <p class="hint">Tah hrany desky v editoru mění velikost stolu; ručně upravená noha zůstane zamčená.</p>
       <Accessories s={s} c={c} />
     </div>

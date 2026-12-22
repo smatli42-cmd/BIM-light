@@ -1,7 +1,14 @@
 // Sekce Předmět: název šablony, značka kusů, funkce, kam se kus dá uložit a jak sedí v desce (itemTemplate.rename a setInfo).
-import { FUNCTION_RULES, ITEM_FUNCTIONS, type CustomTemplate, type ItemMountKind } from '@bim-light/core';
+import {
+  FUNCTION_RULES,
+  ITEM_FUNCTIONS,
+  partMountOf,
+  type CustomTemplate,
+  type ItemMountKind,
+} from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Labeled, Pick, Row, TextInput } from './inputs.tsx';
+import { PurposeFields } from './PurposeFields.tsx';
 import { SeatingFields } from './SeatingFields.tsx';
 
 const MOUNTS: readonly (readonly [ItemMountKind, string])[] = [
@@ -9,11 +16,10 @@ const MOUNTS: readonly (readonly [ItemMountKind, string])[] = [
   ['faceTop', 'na plochu (deska, police)'],
   ['slot', 'do přihrádky skříně'],
 ];
-/** Další uložení ukáže panel jen u šablony, která je už má (zásuvka na bok, úchytka). */
+/** Další uložení ukáže panel jen u šablony, která je už má (zásuvka na bok). */
 const RARE: readonly (readonly [ItemMountKind, string])[] = [
   ['faceBottom', 'zespodu na desku'],
   ['faceSide', 'na bok dílce'],
-  ['front', 'na čelo jako úchytka'],
 ];
 
 const cap = (x: string) => `${x.charAt(0).toUpperCase()}${x.slice(1)}`;
@@ -65,17 +71,24 @@ export function ItemSection({ s, t }: { s: Session; t: CustomTemplate }) {
           on={(markPrefix) => markPrefix && set({ markPrefix })}
         />
       </Row>
-      <Row label="Funkce">
-        <Pick
-          value={t.function ?? 'furniture'}
-          testid="tpl-function"
-          label="Funkce"
-          items={ITEM_FUNCTIONS.map((f) => [f, cap(FUNCTION_RULES[f].label)])}
-          on={(v) => set({ function: v })}
-        />
-      </Row>
-      <Mounts s={s} t={t} />
-      <SeatingFields s={s} t={t} />
+      {!partMountOf(t) && (
+        <Row label="Funkce">
+          <Pick
+            value={t.function ?? 'furniture'}
+            testid="tpl-function"
+            label="Funkce"
+            items={ITEM_FUNCTIONS.map((f) => [f, cap(FUNCTION_RULES[f].label)])}
+            on={(v) => set({ function: v })}
+          />
+        </Row>
+      )}
+      <PurposeFields s={s} t={t} />
+      {!partMountOf(t) && (
+        <>
+          <Mounts s={s} t={t} />
+          <SeatingFields s={s} t={t} />
+        </>
+      )}
     </>
   );
 }

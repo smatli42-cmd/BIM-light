@@ -15,6 +15,7 @@ import {
 import { useState } from 'preact/hooks';
 import '../../styles/cabinet-e4.css';
 import type { Session } from '../../session/session.ts';
+import { BracketTiles } from '../cabinet-panel/part-tiles.tsx';
 import { OptNum } from '../stair/StairFields.tsx';
 
 /** Hlášky průhybu všech polic skříně (nahoře v panelu). */
@@ -62,6 +63,7 @@ export function FittingFields({ s, c, f }: { s: Session; c: Cabinet; f: CabinetF
           ✕
         </button>
       </legend>
+      {f.kind === 'bracket' && <BracketTiles s={s} c={c} f={f} />}
       {fieldsOf(f).map(([k, label, placeholder]) => (
         <OptNum
           key={k}

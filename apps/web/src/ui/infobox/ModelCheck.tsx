@@ -24,6 +24,7 @@ export const ICON: Readonly<Record<CheckIssue['kind'], string>> = {
   dimText: '✎',
   furnitureWall: '▣',
   furnitureClash: '▣',
+  partClash: '▣',
   seatingClash: '▣',
 };
 

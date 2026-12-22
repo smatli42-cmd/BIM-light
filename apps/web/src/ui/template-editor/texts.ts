@@ -179,7 +179,9 @@ const MOUNT_TEXT: Readonly<Record<string, string>> = {
   faceBottom: 'zespodu na plochu',
   faceSide: 'na bok',
   slot: 'do přihrádky',
-  front: 'na čelo',
+  front: 'úchytka na čelo',
+  tableBase: 'podnož stolu',
+  shelfSupport: 'podpěra police',
 };
 
 export function itemText(t: CustomTemplate): string {
