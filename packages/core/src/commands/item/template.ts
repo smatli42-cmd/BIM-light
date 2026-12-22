@@ -30,9 +30,9 @@ export const DEFINITION_SCHEMA: JsonSchema = {
     'projektu po dráze od počátku dílu, rozměry se nezadávají) | { kind: revolve, axis, profile { points ' +
     '[[poloměr, výška]…], bulges } nebo { profileId }, offset, angle, start, segments, scale [a, b], edges } ' +
     '(rotace profilu kolem osy procházející bodem x, y, z dílu; scale = ovál) | { kind: tube, d, wall, path, ' +
-    'bend, segments } (kruhová trubka po dráze) | { kind: loft, axis, sections [{ at, contour, shift, edge }], ' +
-    'smooth, rimFillet, baseFillet, segments, hollow { sections, smooth, rimFillet, bottomFillet, wall, through } } ' +
-    '(přechod mezi 2–8 obrysy podél osy, hollow = prohlubeň od okraje ke dnu). contour smí být i funkce ' +
+    'bend, segments } (kruhová trubka po dráze) | { kind: loft, axis, sections [{ at, contour | slope, shift, edge, fillet }], ' +
+    'smooth, rimFillet, baseFillet, segments, hollow { sections, smooth, rimFillet, bottomFillet, wall, through }, shell { wall, open base|back } } ' +
+    '(přechod mezi 2–8 obrysy podél osy, hollow = prohlubeň od okraje ke dnu, shell = dutá skořepina, slope = sklon stěny ve °). contour smí být i funkce ' +
     '{ roundRect [š, h, r] } | { ellipse [š, h] } | { superellipse [š, h, n] } | { dShape [š, h, boky] } nebo ' +
     '{ offset, by }; podrobně itemTemplate.language. Výřez umí box, válec a obrys s osou z. ' +
     'when (vzorec, 0 = díl skrytý), ' +

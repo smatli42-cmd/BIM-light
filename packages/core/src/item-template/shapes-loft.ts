@@ -4,11 +4,13 @@
 import type { Vec3 } from '../covering/frame.ts';
 import type { TriMesh } from '../mesh/index.ts';
 import type { LoftShape } from './custom-types.ts';
+import { filletRings } from './loft-fillet.ts';
 import { arcRings, loftMesh, markEnds, ringOf, type LoftRing } from './loft-mesh.ts';
 import { endOf, filletOf, mm, sectionRows } from './loft-sections.ts';
 import type { Row } from './loft-wall.ts';
 import { placeOn, type ShapeCtx } from './shape-context.ts';
 import { hollowRings } from './shapes-hollow.ts';
+import { shellCavity, type Cavity } from './loft-shell.ts';
 
 /** Výchozí počet bodů obrysu přechodu (navrh-3d-tvary 8, bod 11). */
 export const LOFT_SEGMENTS = 64;
@@ -31,11 +33,17 @@ function outside(s: LoftShape, rows: readonly Row[], base: number, rim: number, 
     ...arcRings(top.arc),
   ];
   // Hrana zaobleného konce leží tam, kde oblouk přejde do roviny.
-  return markEnds(rings, s.sections[0]?.edge, s.sections.at(-1)?.edge);
+  return filletRings(markEnds(rings, s.sections[0]?.edge, s.sections.at(-1)?.edge), c);
+}
+
+/** Síť přechodu; u skořepiny i dutina, která se z ní odečte. */
+export interface LoftSolid {
+  readonly mesh: TriMesh;
+  readonly cavity?: Cavity;
 }
 
 /** Síť přechodu; null = chyba (nahlášená s cestou). */
-export function loft(o: Vec3, s: LoftShape, c: ShapeCtx): TriMesh | null {
+export function loft(o: Vec3, s: LoftShape, c: ShapeCtx): LoftSolid | null {
   const n = Math.ceil((s.segments ?? LOFT_SEGMENTS) / 4) * 4;
   const at = `${c.path}.shape`;
   const start = filletOf(s.baseFillet, `${at}.baseFillet`, c);
@@ -45,7 +53,12 @@ export function loft(o: Vec3, s: LoftShape, c: ShapeCtx): TriMesh | null {
   const shell = rows && outside(s, rows, start, end, c);
   if (!rows || !shell) return null;
   const place = (p: Vec3) => placeOn(o, s.axis, p.x, p.y, p.z);
-  if (!s.hollow) return loftMesh(shell, place);
-  const all = hollowRings({ ...s, hollow: s.hollow }, { outer: rows, shell, base: start, rim: end, n }, c);
-  return all && loftMesh(all.rings, place, all);
+  const all = s.hollow
+    ? hollowRings({ ...s, hollow: s.hollow }, { outer: rows, shell, base: start, rim: end, n }, c)
+    : { rings: shell, own: null, rims: [] };
+  if (!all) return null;
+  const mesh = loftMesh(all.rings, place, all);
+  if (!s.shell) return { mesh };
+  const cavity = shellCavity({ outer: shell, inner: all.own, shell: s.shell }, place, c);
+  return cavity && { mesh, cavity };
 }

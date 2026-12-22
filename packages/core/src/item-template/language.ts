@@ -66,8 +66,8 @@ const SHAPES: Readonly<Record<(typeof PART_SHAPE_KINDS)[number], string>> = {
     'počátku dílu (sifon, trubková noha, madlo); wall = tloušťka stěny (bez ní plná tyč), bend = poloměr ohybů ' +
     'v ose (aspoň d/2; bez něj lomy na pokos); rozměry dílu se nezadávají',
   loft:
-    '{ kind: "loft", axis, sections [{ at, contour, shift [du, dv], edge }…], smooth, rimFillet, baseFillet, ' +
-    `segments } – přechod mezi 2–${MAX_SECTIONS} obrysy podél osy (tělo WC, sedátko, mýdlenka): at = výška obrysu ` +
+    '{ kind: "loft", axis, sections [{ at, contour | slope, shift [du, dv], edge, fillet }…], smooth, rimFillet, ' +
+    `baseFillet, segments, hollow, shell } – přechod mezi 2–${MAX_SECTIONS} obrysy podél osy (tělo WC, sedátko, mýdlenka): at = výška obrysu ` +
     'na ose (stoupá nebo klesá), contour viz contours (každý obrys smí mít jiný druh i počet bodů), shift posune ' +
     'obrys; smooth true = plynulá křivka přes obrysy (zlom jen u obrysu s edge true), jinak rovné stěny; ' +
     'rimFillet zaoblí hranu posledního obrysu, baseFillet prvního; bod dílu x, y, z = počátek obrysů ve výšce 0, ' +
@@ -76,6 +76,11 @@ const SHAPES: Readonly<Record<(typeof PART_SHAPE_KINDS)[number], string>> = {
     'obrysy od okraje (první at = at posledního obrysu přechodu) ke dnu, dno menší a posunuté shift (sklon zad ' +
     'vany), bottomFillet zaoblí dno, rimFillet vnitřní hranu okraje (chybí = jako vnější); wall = nejmenší ' +
     `tloušťka stěny a dna (výchozí ${DEFAULT_WALL}), menší je chyba s radou; through true = otvor skrz (sedátko, rám). ` +
+    'slope místo contour = předchozí obrys zmenšený tak, aby stěna měla tento sklon ve stupních od roviny obrysu ' +
+    '(90 kolmá, 70 se zužuje, 105 rozšiřuje); jedno číslo, nebo [vlevo, vpravo, vzadu, vpředu]. fillet = poloměr ' +
+    'zaoblení zlomu u vnitřního obrysu (dno se spádem k výpusti), do limitu obrysů se nepočítá, ne u smooth. ' +
+    'shell { wall, open } = skořepina: těleso je duté, stěna má všude tloušťku wall i kolem prohlubně; open "base" ' +
+    '= otevřené u prvního obrysu (umyvadlo a vana zespodu), "back" = zezadu (závěsné WC). ' +
     'Rohová vana: vnější obrys z bodů nebo $sheet, vnitřní { offset, by }. Dvojdřez = dva díly vedle sebe. ' +
     'edge u obrysu: chybí = hrana, jen když je zlom ostrý; true = v půdorysu a pohledu vždy, ve 3D jen tam, kde se ' +
     'povrch opravdu láme (zaoblené dno a spáry dílů téhož materiálu 3D samo vynechá); "always" = vždy i ve 3D; false = nikde',

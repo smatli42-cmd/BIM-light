@@ -294,3 +294,8 @@ Výkres, model a snímky zůstaly mimo repo.
 
 - drobnost: při tažení jednoho kusu sestavy (Tab) se odstup měří ke staré poloze společného boku nebo zad, které
   jdou s ním; po puštění se opraví (`furniture-temp.ts`, překážky z `s.model`).
+
+## 3D tvary – mezery z testu sanity (2026-12-22)
+
+- 5: vlastní půdorysná značka šablony vzorcem (zavřené víko WC schová otvor mísy) – čáry vázané na míry, asi 1 den.
+- 7: zavěšení předmětu s výškou na stěnu (umyvadlo se stěnou se nepohne) – úchyt „na stěnu“, 0,5–1 den.

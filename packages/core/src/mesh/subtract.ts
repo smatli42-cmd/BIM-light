@@ -28,6 +28,8 @@ const keyOf = (p: Vec3) => `${Math.round(p.x * 1e4)},${Math.round(p.y * 1e4)},${
 
 function near(p: Vec3, a: Vec3, b: Vec3): boolean {
   const [dx, dy, dz] = [b.x - a.x, b.y - a.y, b.z - a.z];
+  const off = (v: number, u: number, d: number) => Math.abs(v - u - d / 2) > Math.abs(d) / 2 + ON_EDGE;
+  if (off(p.x, a.x, dx) || off(p.y, a.y, dy) || off(p.z, a.z, dz)) return false;
   const l2 = dx * dx + dy * dy + dz * dz;
   const t = l2 ? ((p.x - a.x) * dx + (p.y - a.y) * dy + (p.z - a.z) * dz) / l2 : 0;
   const k = Math.max(0, Math.min(1, t));

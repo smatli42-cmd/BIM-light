@@ -13,8 +13,9 @@ function inner(c: ContourSrc, path: string, fn: Fn): ContourSrc {
 function inSections(list: readonly LoftSection[], path: string, fn: Fn): readonly LoftSection[] {
   if (!Array.isArray(list)) return list;
   const out = list.map((s: LoftSection, i) => {
-    const contour = inner(s?.contour, `${path}[${i}].contour`, fn);
-    return contour === s?.contour ? s : { ...s, contour };
+    if (!s?.contour) return s;
+    const contour = inner(s.contour, `${path}[${i}].contour`, fn);
+    return contour === s.contour ? s : { ...s, contour };
   });
   return out.some((s, i) => s !== list[i]) ? out : list;
 }

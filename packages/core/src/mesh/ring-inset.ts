@@ -6,6 +6,9 @@ import { at } from './types.ts';
 
 const EPS = 1e-9;
 
+/** Dva body obrysu na stejném místě. */
+export const samePoint = (p: Vec2, q: Vec2) => Math.hypot(p.x - q.x, p.y - q.y) < 1e-7;
+
 interface Group {
   readonly p: Vec2;
   /** Indexy bodů obrysu, které leží v tomto místě. */
@@ -22,15 +25,14 @@ function velocity(a: Dir, b: Dir): Vec2 | null {
 
 /** Skupiny shodných bodů a směry hran mezi nimi. */
 function groupsOf(ring: readonly Vec2[]): { groups: Group[]; dirs: Dir[] } {
-  const same = (p: Vec2, q: Vec2) => Math.hypot(p.x - q.x, p.y - q.y) < 1e-7;
   const groups: { p: Vec2; idx: number[] }[] = [];
   ring.forEach((p, i) => {
     const last = groups.at(-1);
-    if (last && same(last.p, p)) last.idx.push(i);
+    if (last && samePoint(last.p, p)) last.idx.push(i);
     else groups.push({ p, idx: [i] });
   });
   const [first, last] = [groups[0], groups.at(-1)];
-  if (first && last && first !== last && same(first.p, last.p)) {
+  if (first && last && first !== last && samePoint(first.p, last.p)) {
     first.idx.push(...last.idx);
     groups.pop();
   }
@@ -50,15 +52,21 @@ function clear(ring: readonly Vec2[], groups: readonly Group[], d: number): bool
     const q = at(groups, (i + 1) % groups.length).p;
     return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
   });
-  return [...groups.map((g) => g.p), ...mids].every((p) =>
-    ring.every((a, i) => {
-      const b = at(ring, (i + 1) % ring.length);
-      const [dx, dy] = [b.x - a.x, b.y - a.y];
-      const l2 = dx * dx + dy * dy;
+  const sides = ring.map((a, i) => {
+    const b = at(ring, (i + 1) % ring.length);
+    const [dx, dy] = [b.x - a.x, b.y - a.y];
+    return { a, dx, dy, l2: dx * dx + dy * dy, cx: a.x + dx / 2, cy: a.y + dy / 2 };
+  });
+  const near = (p: Vec2) => {
+    for (const { a, dx, dy, l2, cx, cy } of sides) {
+      // Vzdálená strana (podle obálky) nerozhoduje – většina jich je daleko.
+      if (Math.abs(p.x - cx) > Math.abs(dx) / 2 + d || Math.abs(p.y - cy) > Math.abs(dy) / 2 + d) continue;
       const t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)) : 0;
-      return (p.x - a.x - dx * t) ** 2 + (p.y - a.y - dy * t) ** 2 >= need;
-    }),
-  );
+      if ((p.x - a.x - dx * t) ** 2 + (p.y - a.y - dy * t) ** 2 < need) return true;
+    }
+    return false;
+  };
+  return !groups.some((g) => near(g.p)) && !mids.some(near);
 }
 
 /** Obrys (proti směru hodin) odsazený o `d` dovnitř (záporné ven); null = nevejde se. */

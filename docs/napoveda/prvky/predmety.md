@@ -183,6 +183,14 @@ která řekne kde a o kolik obrys zmenšit. Rohová vana = obrys z bodů a uvnit
 dva díly vedle sebe; **průchozí** prohlubeň je otvor skrz (sedátko, rám). V téže scéně je závěsné umyvadlo, rohová
 vana a dvojdřez.
 
+Stěnu nemusíš počítat: místo dalšího obrysu zadej její **sklon** ve stupních (90 = kolmá), stejný po celém obvodu, nebo
+zvlášť vlevo, vpravo, vzadu a vpředu. Zlom u kteréhokoli vnitřního obrysu jde **zaoblit** poloměrem, třeba dno se spádem
+k výpusti.
+
+**Skořepina** (v CADu Shell) udělá z plného tělesa duté: stěna má všude zadanou tloušťku, i kolem prohlubně, a jedna
+strana je otevřená – spodek (umyvadlo, vana), nebo záda (závěsné WC). V řezu je pak vidět skutečná keramika a dutina.
+Místo, kam se dutina nevejde, zůstane plné. V téže scéně je umyvadlo duté zespodu a **Řez dutým umyvadlem**.
+
 **Odečtení tvaru** (v Revitu Void) vyřízne jeden díl z ostatních: otvor baterie, přepad, výpust, kapsu pro sifon zezadu
 nebo přípojky WC. Díl dostane roli **Odečíst**, nekreslí se a smí mít jakýkoli tvar; odečte se ze všech dílů, kterých se
 dotýká, nebo jen z vyjmenovaných. Otvor jde opakovat, zrcadlit i vypnout mírou. Aby prošel skrz, nech díl přesahovat přes

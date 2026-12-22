@@ -7,6 +7,7 @@ import type { CustomTemplateDef } from '../item-template/index.ts';
 import { CORNER_TUB, DOUBLE_SINK, WALL_BASIN } from './item-template-hollow.ts';
 import { SOAP_DISH, WC_BODY } from './item-template-loft.ts';
 import { DRILLED_BASIN } from './item-template-void.ts';
+import { SHELL_BASIN } from './item-template-shell.ts';
 import { OVAL_BASIN, ROUND_BASIN, TUBE_TRAP } from './item-template-round.ts';
 import type { Sample, SampleContext } from './types.ts';
 
@@ -141,6 +142,10 @@ function views(c: SampleContext) {
     ...{ start: vec(3700, 2350), end: vec(6600, 2350), direction, kind },
     name: 'Řez vanou a umyvadlem',
   });
+  c.run('section.create', {
+    ...{ start: vec(4900, 900), end: vec(5900, 900), direction, kind, depth: 400 },
+    name: 'Řez dutým umyvadlem',
+  });
 }
 
 /** Prohlubně (T4): umyvadlo u stěny, vana v rohu vedle a dvojdřez volně vpředu. */
@@ -153,6 +158,7 @@ function hollows(c: SampleContext) {
   put(CORNER_TUB, 6400, 1900, 270);
   put(DOUBLE_SINK, 3400, 900);
   put(DRILLED_BASIN, 4500, 900);
+  put(SHELL_BASIN, 5400, 900);
 }
 
 export const SHAPES_3D_SCENE: Sample = {
@@ -163,7 +169,7 @@ export const SHAPES_3D_SCENE: Sample = {
   description:
     'Vlastní šablony s oblými tvary (rotace profilu a trubka po dráze): na desce kulaté a oválné umyvadlo ' +
     's otvorem pro odpad a mýdlenka, vedle na stěně trubkový sifon a tělo WC (přechod mezi čtyřmi obrysy), ' +
-    'vpředu tvary zblízka (miska s rovným řezem, kolo, madlo) a dvojdřez, vedle umyvadlo s odečtenými otvory (baterie, přepad, výpust), vpravo závěsné umyvadlo a rohová vana ' +
+    'vpředu tvary zblízka (miska s rovným řezem, kolo, madlo) a dvojdřez, vedle umyvadlo s odečtenými otvory (baterie, přepad, výpust) a umyvadlo duté zespodu, vpravo závěsné umyvadlo a rohová vana ' +
     '(přechod s prohlubní v jednom kuse). Zkus: ve 3D jsou povrchy hladké bez plošek; klikni na kulaté umyvadlo a změň průměr nebo ' +
     'tloušťku stěny; Řez umyvadly na desce ukáže stěnu mísy se zaobleným okrajem a otvor v desce; Pohled na ' +
     'umyvadla a sifon kreslí jen obrys a hrany; u misky změň úhel na 360. Tvary zakládá AI (itemTemplate).',

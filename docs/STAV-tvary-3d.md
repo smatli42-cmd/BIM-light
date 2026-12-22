@@ -14,6 +14,7 @@ Náhled dalších etap (od T2): `nahledy/tvary3d`, ukázky `?ukazka=koupelna` a 
 | T5 | vestavěné zařizovací předměty (schválení vzhledu) | hotovo 2026-12-22, náhled, čeká na schválení |
 | T6 | IFC předmětů | – |
 | B | hrany ve 3D (H), odečítání těles (O) (`SCHEMA_VERSION` 144) | hotovo 2026-12-22, náhled |
+| B | hrany ve 3D (H), odečítání těles (O), skořepina (K), zaoblení a sklon (Z) (`SCHEMA_VERSION` 146) | hotovo 2026-12-22, náhled |
 | – | import GLB | – |
 
 ## T1 – akceptační list (testy `packages/core/src/mesh/`, `item/mesh-item.test.ts`)
@@ -132,7 +133,36 @@ kusy ji mají společnou. Snímek při otáčení se nemění (stejný shader ja
 Knihovna `manifold-3d` 4.0.0 (Apache-2.0, bez závislostí): 602 kB (226 kB komprimovaně) a stáhne se jen v projektu, který
 odečítaný díl má. Umyvadlo se čtyřmi otvory se spočítá za 26 ms (bez otvorů 6 ms), příprava hran 27 ms (17 ms).
 
+## K – skořepina (testy `item-template/shell.test.ts`, `ai/scenario-tvary-3d.test.ts`)
+
+1. Kvádr otevřený zespodu má stěny i strop v zadané tloušťce, objem odpovídá výpočtu.
+2. Otevřený zezadu nemá záda, ostatní strany drží.
+3. Mísa s prohlubní má tloušťku kolmo ke stěně (i šikmé) a prohlubeň zůstane neporušená.
+4. Skořepinu jde zrcadlit a odečíst z ní otvor.
+5. Špatná tloušťka nebo strana a skořepina, která se nevejde = chyba s cestou; `flex` projde rozsah tloušťky.
+6. Hladké tělo WC s rovnými zády je duté až ke dnu; rovná stěna dutiny se nedělí zbytečně.
+7. AI založí duté umyvadlo, změní tloušťku a skořepinu vypne.
+
+## Z – zaoblení vrstvy, sklon a tloušťka stěny (testy `item-template/loft-fillet.test.ts`, scénář jako K)
+
+1. `fillet` u vnitřního obrysu je oblouk zadaného poloměru, který na stěny navazuje tečně.
+2. Do limitu osmi obrysů se počítají jen zadané; po zaoblení hrana nezůstane.
+3. Zaoblí se i dno se spádem k výpusti; co se nevejde, ohlásí největší možný poloměr.
+4. `slope` místo obrysu: jeden sklon po obvodu, nebo zvlášť vlevo, vpravo, vzadu, vpředu; nad 90° se rozšiřuje.
+5. Tloušťka stěny se měří ke skutečnému povrchu: náhlá změna obrysu falešnou hlášku nedá, tenká stěna ano.
+6. Chyby s cestou; sklon i zaoblení smí být vzorec.
+7. AI opraví zaoblení podle hlášky a změní sklon mírou.
+
+Přepočet vany v jednom kuse se skořepinou a dvěma otvory trvá asi 150 ms (bez skořepiny a otvorů 30 ms), stejné míry se
+berou z paměti.
+
 ## Rozhodl Code
+
+- **Skořepina (K)** patří k přechodu (`loft.shell`) a otevírá se jen zespodu, nebo zezadu – to pokryje umyvadlo, vanu
+  i závěsné WC. Kam se dutina nevejde (úzký konec), tam zůstane plná hmota. Potřebuje stejnou knihovnu jako odečtení.
+- **Sklon (Z)** se měří od roviny obrysu (90° = kolmá stěna), jako ve výkresech sanity. Čtyři hodnoty mění obrys po
+  stranách, rohy se přizpůsobí.
+- **Zaoblení vrstvy (Z)** nejde u hladkého přechodu – ten je zaoblený sám.
 
 - **Odečítaný díl (O)** je role `odečíst` vedle role `výřez` (Void v Revitu): výřez řeže hostitele, `odečíst` ostatní díly
   téhož předmětu. Tvar smí být libovolný. Když se knihovna nenačte, předmět zůstane bez otvorů a program to oznámí.

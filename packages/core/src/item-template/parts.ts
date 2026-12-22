@@ -15,6 +15,7 @@ import {
   type PartDef,
   type PartShapeKind,
 } from './custom-types.ts';
+import type { Cavity } from './loft-shell.ts';
 import { subtractParts } from './subtract-parts.ts';
 import { shapeGeometry, type SolidPiece, type TemplateProfiles } from './shapes.ts';
 
@@ -45,6 +46,8 @@ export interface PartSolid {
   readonly outline?: readonly Vec2[];
   /** Těleso ze sítě trojúhelníků v soustavě kusu (navrh-3d-tvary T1); obálka je v x…dz. */
   readonly mesh?: TriMesh;
+  /** Dutina skořepiny před odečtením (hotový díl ji už nemá). */
+  readonly cavity?: Cavity;
 }
 
 export interface PartsResult {
@@ -135,6 +138,7 @@ function solidOf(
     ...axis,
     ...(g.mesh ? { mesh: g.mesh } : { pieces: g.pieces }),
     ...(g.outline && { outline: g.outline }),
+    ...(g.cavity && { cavity: g.cavity }),
   };
 }
 
@@ -157,6 +161,13 @@ function mirrored(s: PartSolid, axis: 'x' | 'y', box: { w: number; d: number }):
     ...(s.pieces && { pieces: s.pieces.map((p) => ({ a: p.a.map(flip), b: p.b.map(flip) })) }),
     ...(s.outline && { outline: s.outline.map(flip).reverse() }),
     ...(s.mesh && { mesh: mapMesh(s.mesh, flip, true) }),
+    ...(s.cavity && {
+      cavity: {
+        ...s.cavity,
+        inset: mapMesh(s.cavity.inset, flip, true),
+        ...(s.cavity.keep && { keep: mapMesh(s.cavity.keep, flip, true) }),
+      },
+    }),
   };
 }
 

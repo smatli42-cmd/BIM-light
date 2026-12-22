@@ -6,6 +6,15 @@ import type { ItemFunction } from '../item/functions.ts';
 import type { ItemIfcClass } from '../item/types.ts';
 import type { ParamDef } from './measures.ts';
 import type { CheckDef, DerivedDef } from './relations.ts';
+import type { LoftShape } from './loft-types.ts';
+
+export {
+  SHELL_SIDES,
+  type LoftHollow,
+  type LoftSection,
+  type LoftShape,
+  type LoftShell,
+} from './loft-types.ts';
 
 /** Vzorec (text) nebo číslo. */
 export type Formula = string | number;
@@ -41,16 +50,6 @@ export type ContourFunction =
 export interface ContourOffset {
   readonly offset: ContourSrc;
   readonly by: Formula;
-}
-
-/** Obrys přechodu ve výšce `at` podél osy (T3). */
-export interface LoftSection {
-  readonly at: Formula;
-  readonly contour: ContourSrc;
-  /** Posun obrysu kolmo k ose. */
-  readonly shift?: readonly [Formula, Formula];
-  /** Vyznačená hrana; true a "always" je u hladkého přechodu (`smooth`) zároveň zlom. */
-  readonly edge?: EdgeMark;
 }
 
 /**
@@ -128,34 +127,6 @@ export interface ProfileEdge {
   readonly edge: EdgeMark;
 }
 
-/** Přechod mezi 2–8 obrysy podél osy (navrh-3d-tvary T3); bod dílu x, y, z je počátek obrysů ve výšce 0. */
-export interface LoftShape {
-  readonly kind: 'loft';
-  readonly axis: PartAxis;
-  readonly sections: readonly LoftSection[];
-  /** Hladký průběh mezi obrysy; jinak rovné stěny. */
-  readonly smooth?: boolean;
-  /** Zaoblení hrany u posledního (okraj) a u prvního obrysu (spodek). */
-  readonly rimFillet?: Formula;
-  readonly baseFillet?: Formula;
-  /** Bodů obrysu (výchozí 64, násobek čtyř). */
-  readonly segments?: number;
-  readonly hollow?: LoftHollow;
-}
-
-/** Prohlubeň přechodu od okraje dovnitř (T4): vana, mísa umyvadla a WC, dřez; `through` = průchozí otvor (sedátko). */
-export interface LoftHollow {
-  /** Vnitřní obrysy od okraje (první ve výšce posledního obrysu přechodu) ke dnu. */
-  readonly sections: readonly LoftSection[];
-  readonly smooth?: boolean;
-  /** Zaoblení vnitřní hrany okraje (chybí = jako okraj přechodu) a dna. */
-  readonly rimFillet?: Formula;
-  readonly bottomFillet?: Formula;
-  /** Nejmenší povolená tloušťka stěny a dna (výchozí 3 mm). */
-  readonly wall?: Formula;
-  /** Otvor skrz: poslední obrys leží ve výšce prvního obrysu přechodu a dno chybí. */
-  readonly through?: boolean;
-}
 export type PartShapeKind = PartShape['kind'];
 export const PART_SHAPE_KINDS: readonly PartShapeKind[] = [
   'box',

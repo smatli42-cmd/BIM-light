@@ -18,6 +18,7 @@ import {
   type ShapeCtx,
   type TemplateProfiles,
 } from './shape-context.ts';
+import type { Cavity } from './loft-shell.ts';
 import { loft } from './shapes-loft.ts';
 import { revolve } from './shapes-revolve.ts';
 import { tube } from './shapes-tube.ts';
@@ -48,6 +49,8 @@ export interface ShapeGeometry {
   readonly round?: boolean;
   /** Těleso ze sítě (rotace, trubka, přechod – navrh-3d-tvary T2–T4); `pieces` je pak prázdné. */
   readonly mesh?: TriMesh;
+  /** Dutina skořepiny, která se z tělesa odečte. */
+  readonly cavity?: Cavity;
 }
 
 /** Výchozí počet stěn válce (navrh-p2b-sablony 8) a rozsah. */
@@ -175,6 +178,10 @@ export function shapeGeometry(shape: PartShape, b: PartBox, ctx: ShapeCtx): Shap
   if (shape.kind === 'pathProfile') return pathProfile(b, shape, ctx);
   if (shape.kind === 'revolve') return meshGeometry(revolve(b, shape, ctx), ctx);
   if (shape.kind === 'tube') return meshGeometry(tube(b, shape, ctx), ctx);
-  if (shape.kind === 'loft') return meshGeometry(loft(b, shape, ctx), ctx);
+  if (shape.kind === 'loft') {
+    const solid = loft(b, shape, ctx);
+    const g = meshGeometry(solid?.mesh ?? null, ctx);
+    return g && { ...g, ...(solid?.cavity && { cavity: solid.cavity }) };
+  }
   return null;
 }

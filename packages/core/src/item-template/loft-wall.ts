@@ -13,6 +13,8 @@ export interface Row {
   readonly pts: readonly Vec2[];
   /** Vyznačená hrana obrysu. */
   readonly edge?: EdgeMark;
+  /** Zaoblení zlomu stěny u tohoto obrysu a cesta v šabloně (STAV-tvary-3d Z). */
+  readonly fillet?: { readonly r: number; readonly path: string };
   /** Začátek zaoblení: stěna tu přechází plynule do oblouku. */
   readonly smooth?: boolean;
 }
@@ -141,7 +143,7 @@ function endTurn(from: Row, end: Row, flat: readonly Vec2[]): number {
 }
 
 /** Dílky oblouku: odchylka tětivy do 0,3 mm a zlom dílků pod mezí hladkého stínování (malý poloměr není vidět). */
-const filletSteps = (r: number, turn: number) => {
+export const filletSteps = (r: number, turn: number) => {
   const chord = Math.ceil(turn / 2 / Math.acos(Math.max(0, 1 - 0.3 / Math.max(r, 0.3))));
   return Math.min(9, Math.max(3, chord, r < 3 ? 0 : Math.ceil(turn / FILLET_STEP)));
 };
@@ -150,7 +152,7 @@ const lift = (q: Vec2, w: number): Uvw => ({ x: q.x, y: q.y, z: w });
 const sub = (a: Uvw, b: Uvw): Uvw => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
 
 /** Bod oblouku (kuželosečky) A → B s tečnami k rohu C. */
-function arcPoint(a: Uvw, c: Uvw, b: Uvw, t: number): Uvw {
+export function arcPoint(a: Uvw, c: Uvw, b: Uvw, t: number): Uvw {
   const [u, v] = [sub(c, a), sub(b, c)];
   const l = Math.hypot(u.x, u.y, u.z) * Math.hypot(v.x, v.y, v.z);
   const cos = l > 1e-12 ? (u.x * v.x + u.y * v.y + u.z * v.z) / l : 1;

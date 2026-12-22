@@ -9,6 +9,8 @@ import { edges3d, meshVolume } from '../mesh/index.ts';
 import { createEmptyProject } from '../model/create.ts';
 import { ROUND_BASIN, TUBE_TRAP } from '../samples/item-template-round.ts';
 import { WALL_BASIN } from '../samples/item-template-hollow.ts';
+import type { PartShape } from '../item-template/custom-types.ts';
+import { SHELL_BASIN } from '../samples/item-template-shell.ts';
 import { DRILLED_BASIN } from '../samples/item-template-void.ts';
 import { WC_BODY } from '../samples/item-template-loft.ts';
 import { loadTestKernel } from '../testing/solid-kernel.ts';
@@ -207,6 +209,44 @@ describe(`AI scénář: ${H6} – hrany ve 3D`, () => {
     const forced = drawn();
     c.ai.call('itemTemplate.update', { id: template, definition: withEdge(false) });
     expect(drawn()).toBeLessThan(forced);
+  });
+});
+
+const K7 = 'STAV-tvary-3d K / 7, Z / 7';
+
+describe(`AI scénář: ${K7} – duté umyvadlo se sklonem stěn`, () => {
+  beforeAll(loadTestKernel);
+
+  it(`${K7}: AI opraví zaoblení podle hlášky, založí duté umyvadlo, změní sklon a tloušťku a skořepinu vypne`, () => {
+    const c = start();
+    expect(JSON.stringify(c.ai.call('itemTemplate.language', {}))).toMatch(/shell \{ wall, open \}/);
+    const [body, drain] = SHELL_BASIN.parts;
+    const shape = body!.shape as Extract<PartShape, { kind: 'loft' }>;
+    const [rim, floor, low] = shape.hollow!.sections;
+    const withBody = (s: object) => ({
+      ...SHELL_BASIN,
+      parts: [{ ...body, shape: { ...shape, ...s } }, drain],
+    });
+    const rounded = (fillet: number) =>
+      withBody({ hollow: { ...shape.hollow, sections: [rim, { ...floor, fillet }, low] } });
+    type Eval = { issues: { path: string; message: string }[] };
+    const bad = c.ai.call<Eval>('itemTemplate.evaluate', { definition: rounded(900) });
+    expect(bad.issues[0]?.path).toBe('parts[0].shape.hollow.sections[1].fillet');
+    const most = Number(/nejvýš (\d+) mm/.exec(bad.issues[0]!.message)?.[1]);
+    expect(most).toBeGreaterThan(20);
+    const definition = rounded(20);
+    expect(c.ai.call('itemTemplate.flex', { definition })).toMatchObject({ ok: true });
+    const [template] = c.ai.call<string[]>('itemTemplate.create', { definition });
+    const [id] = c.ai.call<string[]>('item.place', {
+      ...{ template, storeyId: c.storeyId, point: { x: 1000, y: 1000 } },
+    });
+    const volume = () =>
+      meshVolume(must(itemSolids(c.ai.model(), must(c.ai.model().items[id!]))[0]?.mesh).local);
+    const thin = volume();
+    c.ai.call('item.update', { itemId: id, params: { stěna: 10, sklon: 80 } });
+    expect(volume()).toBeGreaterThan(thin * 1.1);
+    c.ai.call('itemTemplate.update', { id: template, definition: withBody({ shell: undefined }) });
+    expect(volume()).toBeGreaterThan(thin * 1.5);
   });
 });
 

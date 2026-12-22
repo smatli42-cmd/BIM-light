@@ -3,27 +3,47 @@
 import type { Vec2 } from '../geometry/index.ts';
 import { sampleRing } from '../mesh/index.ts';
 import { selfCrossAt } from '../profile/contour.ts';
+import { slopedRing } from './loft-slope.ts';
 import { signedArea } from '../slab/geometry.ts';
 import type { Formula, LoftSection } from './custom-types.ts';
 import { roundEnd, wallRows, type Row, type Uvw } from './loft-wall.ts';
 import { contourOf, contourProblem, num, type ShapeCtx } from './shape-context.ts';
 
+/** Body obrysu: zadaný obrys převzorkovaný, nebo předchozí obrys zmenšený podle sklonu stěny. */
+function sectionPoints(
+  s: LoftSection,
+  path: string,
+  n: number,
+  w: number | null,
+  before: Row | null,
+  c: ShapeCtx,
+) {
+  if (s.slope !== undefined)
+    return w === null || !before ? null : slopedRing(before, s.slope, w, `${path}.slope`, c);
+  const raw = s.contour ? contourOf(s.contour, `${path}.contour`, c) : null;
+  if (!raw) return null;
+  const problem = contourProblem(raw);
+  if (!problem) return sampleRing(raw, n);
+  c.issues.push({ path: `${path}.contour`, message: problem });
+  return null;
+}
+
 /** Obrys jako prstenec se zadaným počtem bodů; null = chyba (nahlášená). */
-function sectionRow(s: LoftSection, path: string, n: number, c: ShapeCtx): Row | null {
+function sectionRow(s: LoftSection, path: string, n: number, before: Row | null, c: ShapeCtx): Row | null {
   const w = num(s.at, `${path}.at`, c);
-  const raw = contourOf(s.contour, `${path}.contour`, c);
+  const ring = sectionPoints(s, path, n, w, before, c);
+  const r = filletOf(s.fillet, `${path}.fillet`, c);
   const [du, dv] = [0, 1].map((k) => {
     const f = s.shift?.[k];
     return f === undefined ? 0 : num(f, `${path}.shift[${k}]`, c);
   });
-  if (w === null || !raw || du === null || dv === null) return null;
-  const problem = contourProblem(raw);
-  if (problem) {
-    c.issues.push({ path: `${path}.contour`, message: problem });
-    return null;
-  }
-  const pts = sampleRing(raw, n).map((q) => ({ x: q.x + (du ?? 0), y: q.y + (dv ?? 0) }));
-  return { w, pts, ...(s.edge !== undefined && { edge: s.edge }) };
+  if (w === null || !ring || du === null || dv === null || r === null) return null;
+  const pts = ring.map((q) => ({ x: q.x + (du ?? 0), y: q.y + (dv ?? 0) }));
+  return {
+    ...{ w, pts },
+    ...(s.edge !== undefined && { edge: s.edge }),
+    ...(r > 0 && { fillet: { r, path: `${path}.fillet` } }),
+  };
 }
 
 export const mm = (v: number) => Math.round(v * 10) / 10;
@@ -73,7 +93,8 @@ export function sectionRows(
   o: SectionOptions,
   c: ShapeCtx,
 ): Row[] | null {
-  const rows = list.map((s, i) => sectionRow(s, `${path}[${i}]`, o.n, c));
+  const rows: (Row | null)[] = [];
+  for (const [i, s] of list.entries()) rows.push(sectionRow(s, `${path}[${i}]`, o.n, rows[i - 1] ?? null, c));
   if (rows.some((r) => !r)) return null;
   const all = rows as Row[];
   const dir = Math.sign((all.at(-1) as Row).w - (all[0] as Row).w);

@@ -4,8 +4,10 @@ import type { Vec2 } from '../geometry/index.ts';
 import { pointInRing } from '../profile/contour.ts';
 import type { LoftHollow } from './custom-types.ts';
 import { mm } from './loft-sections.ts';
-import { rowAt, type Row } from './loft-wall.ts';
+import { levelsOf, ringAt } from './loft-fillet.ts';
+import type { LoftRing } from './loft-mesh.ts';
 import { num, type ShapeCtx } from './shape-context.ts';
+import { wallDistance, type WallDistance } from './surface-gap.ts';
 
 /** Nejmenší tloušťka stěny, když ji šablona nezadá (mm). */
 export const DEFAULT_WALL = 3;
@@ -57,32 +59,10 @@ export function depthIn(ring: readonly Vec2[], p: Vec2): number {
 export const gap = (outer: readonly Vec2[], inner: readonly Vec2[]): number =>
   Math.min(...inner.map((p) => depthIn(outer, p)), ...outer.map((q) => -depthIn(inner, q)));
 
-/**
- * Kolmá tloušťka stěny v bodě p vnitřního obrysu ve výšce w: vnější stěna se rozvine v rovině kolmé na nejbližší
- * hranu obrysu (odstup × výška) a měří se vzdálenost k této lomené čáře – šikmá stěna je tenčí než vodorovný odstup.
- */
-function thickness(outer: readonly Row[], ring: readonly Vec2[], p: Vec2, w: number): number {
-  const [flat, side] = nearestSide(ring, p);
-  const [a, b] = [ring[side] as Vec2, ring[(side + 1) % ring.length] as Vec2];
-  const l = Math.hypot(b.x - a.x, b.y - a.y);
-  if (l < 1e-9) return flat;
-  const n = { x: (b.y - a.y) / l, y: (a.x - b.x) / l };
-  const line = outer.map((r) => {
-    const q = r.pts[side] as Vec2;
-    return { x: (q.x - p.x) * n.x + (q.y - p.y) * n.y, y: r.w - w };
-  });
-  const zero = { x: 0, y: 0 };
-  const near2 = line.reduce(
-    (m, q, k) => (k ? Math.min(m, toSegment2(zero, line[k - 1] as Vec2, q)) : m),
-    flat * flat,
-  );
-  return Math.sqrt(near2);
-}
-
 export interface HollowWalls {
   /** Vnější stěna od spodku k okraji a vnitřní od okraje ke dnu (dno a spodek se zaoblením). */
-  readonly outer: readonly Row[];
-  readonly inner: readonly Row[];
+  readonly outer: readonly LoftRing[];
+  readonly inner: readonly LoftRing[];
   /** Výšky zadaných vnitřních obrysů (cesta v hlášce). */
   readonly at: readonly number[];
   /** Zaoblení spodku předmětu. */
@@ -91,34 +71,40 @@ export interface HollowWalls {
 
 type Problem = { readonly w: number; readonly message: string } | null;
 
+const heightOf = (r: LoftRing | undefined) => r?.pts[0]?.z ?? 0;
+
 function floorProblem(o: HollowWalls, wall: number, dir: number): Problem {
-  const [base, floor] = [o.outer[0] as Row, o.inner.at(-1) as Row];
-  const under = (floor.w - base.w) * dir;
+  const [base, floor] = [heightOf(o.outer[0]), heightOf(o.inner.at(-1))];
+  const under = (floor - base) * dir;
   if (under >= wall - TOL) return null;
-  const move = `posuň ho aspoň na ${mm(base.w + dir * wall)}`;
+  const move = `posuň ho aspoň na ${mm(base + dir * wall)}`;
   const message =
     under < 0
       ? `dno prohlubně je ${mm(-under)} mm pod spodkem předmětu – ${move}`
       : `dno má tloušťku jen ${mm(under)} mm, nejméně ${mm(wall)} – ${move}`;
-  return { w: floor.w, message };
+  return { w: floor, message };
 }
 
-/** Tenká nebo proražená stěna ve výšce w. */
-function wallProblem(o: HollowWalls, w: number, wall: number, dir: number): Problem {
-  const [out, inn] = [rowAt(o.outer, w).pts, rowAt(o.inner, w).pts];
+/** Vzdálenosti od vnější a od vnitřní stěny. */
+interface Surfaces {
+  readonly outer: WallDistance;
+  readonly inner: WallDistance;
+}
+
+/** Tenká nebo proražená stěna ve výšce w; tloušťka = skutečná vzdálenost obou povrchů. */
+function wallProblem(o: HollowWalls, by: Surfaces, w: number, wall: number, dir: number): Problem {
+  const [out, inn] = [ringAt(o.outer, w), ringAt(o.inner, w)];
   const flat = gap(out, inn);
   // Vysoko nad spodkem zaoblení spodku nevadí, jinak je menší zaoblení druhá možnost opravy.
-  const round =
-    (w - (o.outer[0] as Row).w) * dir < o.base ? ', nebo zmenši zaoblení spodku (baseFillet)' : '';
+  const round = (w - heightOf(o.outer[0])) * dir < o.base ? ', nebo zmenši zaoblení spodku (baseFillet)' : '';
   if (flat < -CHORD)
     return {
       w,
       message: `vnitřní obrys přesahuje vnější o ${mm(-flat)} mm – zmenši ho nebo posuň (shift)${round}`,
     };
-  const real = Math.max(
-    0,
-    inn.reduce((m, p) => Math.min(m, thickness(o.outer, out, p, w)), flat),
-  );
+  const nearest = (ring: readonly Vec2[], to: WallDistance, from: number) =>
+    ring.reduce((m, p) => Math.min(m, to({ x: p.x, y: p.y, z: w }, m)), from);
+  const real = nearest(out, by.inner, nearest(inn, by.outer, Math.max(0, Math.min(flat, wall))));
   if (real >= wall - CHORD) return null;
   return {
     w,
@@ -132,12 +118,15 @@ function wallProblem(o: HollowWalls, w: number, wall: number, dir: number): Prob
 export function thickEnough(h: LoftHollow, o: HollowWalls, path: string, c: ShapeCtx): boolean {
   const wall = h.wall === undefined ? DEFAULT_WALL : num(h.wall, `${path}.wall`, c);
   if (wall === null) return false;
-  const [top, floor] = [o.inner[0] as Row, o.inner.at(-1) as Row];
-  const dir = Math.sign(top.w - floor.w);
-  const between = (w: number) => (w - floor.w) * dir > 1e-6 && (top.w - w) * dir > 1e-6;
-  const levels = [...o.inner.map((r) => r.w), ...o.outer.map((r) => r.w).filter(between)];
+  const [top, floor] = [heightOf(o.inner[0]), heightOf(o.inner.at(-1))];
+  const dir = Math.sign(top - floor);
+  const between = (w: number) => (w - floor) * dir > 1e-6 && (top - w) * dir > 1e-6;
+  const levels = [...levelsOf(o.inner), ...levelsOf(o.outer).filter(between)];
+  // Hlásí se nejvyšší vadné místo.
+  levels.sort((a, b) => (b - a) * dir);
+  const by = { outer: wallDistance(o.outer), inner: wallDistance(o.inner) };
   let bad = h.through ? null : floorProblem(o, wall, dir);
-  for (const w of levels) bad ??= wallProblem(o, w, wall, dir);
+  for (const w of levels) bad ??= wallProblem(o, by, w, wall, dir);
   if (!bad) return true;
   const { w, message } = bad;
   const near = o.at.reduce((b, v, i) => (Math.abs(v - w) < Math.abs((o.at[b] as number) - w) ? i : b), 0);

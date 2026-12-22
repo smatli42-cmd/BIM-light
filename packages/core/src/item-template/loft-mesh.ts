@@ -19,6 +19,8 @@ export interface LoftRing {
   readonly edge?: EdgeMark;
   /** Prstenec zaoblení: stěna přes něj přechází plynule, hranou není ani při hrubém dělení. */
   readonly smooth?: boolean;
+  /** Obrys čeká na zaoblení (loft-fillet.ts). */
+  readonly fillet?: Row['fillet'];
 }
 
 /** Prstenec řady stěny a prstence jejího zaoblení. */
@@ -26,6 +28,7 @@ export const ringOf = (r: Row): LoftRing => ({
   pts: liftRow(r),
   ...(r.edge !== undefined && { edge: r.edge }),
   ...(r.smooth && { smooth: true }),
+  ...(r.fillet && { fillet: r.fillet }),
 });
 export const arcRings = (arc: readonly Uvw[][]): LoftRing[] => arc.map((pts) => ({ pts, smooth: true }));
 

@@ -2,7 +2,7 @@
 export * from './types.ts';
 export { rimBand, skin, type RingIndex, type SkinEnds } from './skin.ts';
 export { cleanRing, sampleRing, turnAt } from './ring-sample.ts';
-export { insetRing } from './ring-inset.ts';
+export { insetRing, samePoint } from './ring-inset.ts';
 export { flipTriangles, isClosedMesh, meshProblem, meshVolume, outwardMesh } from './check.ts';
 export { mapMesh, pointsBox } from './transform.ts';
 export { cutMesh } from './plane-cut.ts';
