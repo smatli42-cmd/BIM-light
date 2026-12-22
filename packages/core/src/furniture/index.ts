@@ -6,4 +6,5 @@ export * from './label.ts';
 export * from './label-place.ts';
 export { furnitureTagLayout, isTagShape, tagContent, tagOutside } from './tag.ts';
 export type { PieceOutline, TagShape } from './tag.ts';
+export * from './label-sample.ts';
 export { pieceOutline } from './piece-outline.ts';

@@ -26,6 +26,8 @@ export interface SvgOptions {
   /** Šířka obrázku v px (výška podle poměru výřezu). */
   readonly widthPx: number;
   readonly background?: string;
+  /** Zesílení čar proti obrazovce při 100 %; výchozí 2 (ostrý obrázek pro AI). */
+  readonly lineBoost?: number;
 }
 
 const esc = (s: string) =>
@@ -61,7 +63,7 @@ type Frame = ReturnType<typeof frame>;
 function line(p: Extract<Primitive, { kind: 'line' }>, f: Frame, o: SvgOptions, scale: number): string {
   if (p.points.length < 2) return '';
   const pts = p.points.map(f.at).join(' ');
-  const width = Math.max(1, penWidthMm(o.pens, p.stroke.pen, scale) * PX_PER_PAPER_MM * LINE_BOOST);
+  const width = Math.max(1, penWidthMm(o.pens, p.stroke.pen, scale) * PX_PER_PAPER_MM * (o.lineBoost ?? LINE_BOOST));
   const dash = lineDashMm(p.stroke.lineType, polylineLength(p.points, p.closed) / scale);
   const pxPerPaperMm = scale * f.k;
   const period = dash.reduce((a, b) => a + b, 0) * pxPerPaperMm;

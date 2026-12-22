@@ -15,6 +15,7 @@ import { freeLabelName, labelTypeOf, putLabelType, withTypes } from './store.ts'
 
 const GROUP = 'Popisky';
 const TYPE_ID = { ...S.id, description: 'typ popisky z labelType.list' };
+const LABEL_IDS = { type: 'array', items: S.id, minItems: 1, description: 'popisky (label.list)' } as const;
 const TARGET = S.enumOf(LABEL_TARGETS, 'druh prvku: furniture = nábytek (skříně a předměty)');
 
 /** Kolik popisek typ mění a kolik popisek téhož druhu má jiný typ (AI to má uživateli říct). */
@@ -24,19 +25,20 @@ function impact(m: Model, t: LabelType) {
   return { typeId: t.id, changedLabels: changed, otherTypeLabels: all - changed };
 }
 
-const create = defineCommand<TypeFields & { name: string; target?: LabelTarget }>({
+const create = defineCommand<TypeFields & { target?: LabelTarget }>({
   name: 'labelType.create',
   label: 'Nový typ popisky',
   description:
     'Vytvoří typ popisky prvků (kolečko, rámeček, text na čáře…) a vrátí jeho id. rows = řádky z polí výkazu a ' +
-    'pevného textu; nezadané vlastnosti jsou jako u typu „Kolečko“. Typ dostane popiska přes label.setType, ' +
+    'pevného textu; nezadané vlastnosti jsou jako u typu „Kolečko“, bez name „Nový typ“. Typ dostane popiska přes label.setType, ' +
     'nebo se nastaví jako výchozí (labelType.setDefault).',
   group: GROUP,
-  params: S.object({ target: TARGET, ...TYPE_FIELDS }, ['name']),
+  params: S.object({ target: TARGET, ...TYPE_FIELDS }, []),
   examples: [{ name: 'Rámeček s rozměrem', shape: 'rect', rows: ['{Označení}', '{Šířka} × {Hloubka}'] }],
   run(model, { target = 'furniture', ...p }, ctx) {
     const base = builtinLabelType('label-furniture-circle') as LabelType;
-    const t = withFields({ ...base, target, id: ctx.newId() }, p);
+    const name = freeLabelName(model, target, 'Nový typ');
+    const t = withFields({ ...base, target, id: ctx.newId(), name }, p);
     return { model: putLabelType(model, t), created: [t.id] };
   },
 });
@@ -66,17 +68,26 @@ const update = defineCommand<TypeFields & { typeId?: Id; target?: LabelTarget }>
   },
 });
 
-const duplicate = defineCommand<{ typeId: Id; name?: string }>({
+const duplicate = defineCommand<{ typeId: Id; name?: string; labelIds?: Id[] }>({
   name: 'labelType.duplicate',
   label: 'Duplikovat typ popisky',
-  description: 'Vytvoří kopii typu popisky pod novým názvem (bez name „název (2)“) a vrátí její id.',
+  description:
+    'Vytvoří kopii typu popisky pod novým názvem (bez name „název (2)“) a vrátí její id. labelIds = popisky, ' +
+    'které kopii rovnou dostanou (jiný vzhled jen u nich).',
   group: GROUP,
-  params: S.object({ typeId: TYPE_ID, name: TYPE_FIELDS.name }, ['typeId']),
+  params: S.object({ typeId: TYPE_ID, name: TYPE_FIELDS.name, labelIds: LABEL_IDS }, ['typeId']),
   run(model, p, ctx) {
     const t = labelTypeOf(model, p.typeId);
     const name = p.name?.trim() || freeLabelName(model, t.target, t.name);
     const copy = { ...t, id: ctx.newId(), name };
-    return { model: putLabelType(model, copy), created: [copy.id] };
+    const m = putLabelType(model, copy);
+    const given = (p.labelIds ?? []).map((id) => {
+      const d = m.drafts[id];
+      return d && labelTargetOf(d) === t.target ? d : fail('not-found', `Popiska prvku ${id} neexistuje`);
+    });
+    if (given.some((d) => d.locked)) fail('lock-violation', 'Popiska je zamčená');
+    const drafts = Object.fromEntries(given.map((d) => [d.id, withLabelType(d, copy.id)]));
+    return { model: { ...m, drafts: { ...m.drafts, ...drafts } }, created: [copy.id] };
   },
 });
 
