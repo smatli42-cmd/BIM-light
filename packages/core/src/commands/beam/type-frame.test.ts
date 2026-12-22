@@ -42,8 +42,25 @@ describe('typ trámu v krovu', () => {
     const from = braces()[0]?.typeId ?? '';
     f.run('beamType.delete', { typeId: from, replacementId: 'beam-type-80x180' });
     expect(new Set(braces().map((b) => b.typeId))).toEqual(new Set(['beam-type-80x180']));
+    // Pásky zůstaly odemčené a po změně krovu se přepočítají s náhradou.
+    expect(braces().some((b) => b.generator?.locked)).toBe(false);
+    const before = braces().map((b) => b.end.z);
+    f.run('roofFrame.update', { roofId: f.frame().roofId, purlinHeight: 3000 });
+    expect(braces().map((b) => b.end.z)).not.toEqual(before);
+    expect(new Set(braces().map((b) => b.typeId))).toEqual(new Set(['beam-type-80x180']));
     f.run('beamType.purgeUnused', {});
     expect(checkIntegrity(f.ed.model)).toEqual([]);
+  });
+
+  it('maketa-editor-typu-ostatni / 1: vazný trám s náhradním průřezem dosedne pod vaznici', () => {
+    const f = framed('standing2');
+    const beam = () => allBeams(f.ed.model).find((b) => b.role === 'collarBeam')!;
+    f.run('beamType.delete', { typeId: beam().typeId, replacementId: 'beam-type-180x240' });
+    f.run('roofFrame.update', { roofId: f.frame().roofId, purlinHeight: 3000 });
+    const purlin = f.ed.model.beamTypes[f.frame().settings.purlinTypeId]!;
+    expect(beam().typeId).toBe('beam-type-180x240');
+    // Horní líc (osa + půl výšky) = spodní líc vaznice.
+    expect(beam().start.z + 120).toBeCloseTo(3000 - purlin.height, 3);
   });
 
   it('maketa-editor-typu-ostatni / 1: krov jde založit i po vyčištění typů', () => {

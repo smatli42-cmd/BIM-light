@@ -10,6 +10,7 @@ import type { Model } from '../model/types.ts';
 import { roofGeometry, planeZ } from '../roof/planes.ts';
 import type { Roof } from '../roof/types.ts';
 import { collarMembers } from './collars.ts';
+import { fixedTypes, knownSettings } from './fixed-types.ts';
 import { rafterMembers } from './rafters.ts';
 import { trussMembers } from './trusses.ts';
 import { plateEnd } from '../wall-roof/plate-ends.ts';
@@ -86,8 +87,9 @@ function lineMembers(ctx: FrameCtx): MemberSpec[] {
 }
 
 /** Trámy, které by generátor se zadaným nastavením vytvořil (bez zápisu do modelu). */
-export function frameMembers(model: Model, roof: Roof, s: RoofFrameSettings): MemberSpec[] {
-  const ctx: FrameCtx = { model, roof, g: roofGeometry(model, roof), s };
+export function frameMembers(model: Model, roof: Roof, settings: RoofFrameSettings): MemberSpec[] {
+  const s = knownSettings(model, settings);
+  const ctx: FrameCtx = { model, roof, g: roofGeometry(model, roof), s, fixed: fixedTypes(model, roof.id) };
   const r = rafterMembers(ctx);
   const rafters = s.rafters ? r.members : [];
   const out = [

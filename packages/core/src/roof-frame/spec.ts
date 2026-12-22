@@ -6,6 +6,7 @@ import type { Model, Status } from '../model/types.ts';
 import type { RoofGeometry } from '../roof/planes.ts';
 import type { RoofLine } from '../roof/lines.ts';
 import type { Roof } from '../roof/types.ts';
+import type { FixedRole } from './fixed-types.ts';
 import type { RoofFrameSettings } from './types.ts';
 
 export interface P3 {
@@ -42,6 +43,8 @@ export interface FrameCtx {
   readonly roof: Roof;
   readonly g: RoofGeometry;
   readonly s: RoofFrameSettings;
+  /** Typy prvků, které v nastavení nemají pole. */
+  readonly fixed: Readonly<Record<FixedRole, string>>;
 }
 
 export const VERTICAL: CutSpec = { kind: 'vertical' };
