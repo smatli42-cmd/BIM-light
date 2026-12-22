@@ -163,11 +163,11 @@ Akceptační list:
    za všechny stejné skříně ve výkazu.
 7. **Starší projekt** se sjednotí při první změně nábytku (vývojová fáze, bez převodu souboru).
 
-## Popiska nábytku v kolečku (2026-12-22)
+## Popiska nábytku v kolečku (2026-12-22, schváleno 2026-12-22)
 
 Zadání uživatele 2026-12-22: „popiska nabytku bude kolecko a v nem text. odkazova cara se udela automaticky pokud
 se s popiskou odjede mimo skrin ale bude se dat vypnout. az bude editor popisek tak se bude dat menit pozadovana
-velikost na vykrese“. Mění I1c body 6 a 8. Náhled `nahledy/popiska-nabytku` (staví na `nahledy/oznaceni-druhu`),
+velikost na vykrese“. Mění I1c body 6 a 8. Schváleno v náhledu, sloučeno do `main` 2026-12-22,
 scéna `?ukazka=popiska-nabytku`. Bez přepínače (vzhled kresby a formát dat), SCHEMA 143, bez převodu.
 
 Akceptační list:
@@ -186,7 +186,7 @@ Akceptační list:
 
 Popisky oken, dveří, stěn, skladeb a ruční popisky 2D kresby se nemění.
 
-### Rozhodl Code (Popiska v kolečku, k potvrzení)
+### Rozhodl Code (Popiska v kolečku, schváleno 2026-12-22)
 
 1. **Kolečko 8 mm** na papíře, text podle výšky písma popisky (výchozí 2,5 mm). Velikost převezme editor popisek.
 2. **Čára** míří na střed kusu a končí na jeho obrysu, bez šipky a tečky (jako popiska okna). V řezu a pohledu je
@@ -201,11 +201,11 @@ Popisky oken, dveří, stěn, skladeb a ruční popisky 2D kresby se nemění.
    skříni dál píše text dílce (I1 bod 3); kolečko skříně tam dá *Přidat popisku*.
 8. **Kolečka nad sebou** (horní a dolní skříňka v půdorysu) se sama nerozestupují; odtáhni je a čára se objeví.
 
-## Čísla za sebou (2026-12-22)
+## Čísla za sebou (2026-12-22, schváleno 2026-12-22)
 
 Zadání uživatele 2026-12-22: „kdyz mam nybytek ve vykresu, tak po kliknuti na popsat nabytek se mi skrine popisou
 za sebou to znamena A01, A02 …, bez ohledu na to co maji v knihovne za oznaceni typu“. Mění I1c body 1, 3 a 8.
-Stejný náhled `nahledy/popiska-nabytku` a scéna `?ukazka=popiska-nabytku`, formát dat zůstává SCHEMA 143.
+Schváleno ve stejném náhledu, scéna `?ukazka=popiska-nabytku`, formát dat zůstává SCHEMA 143.
 
 Akceptační list:
 
@@ -223,7 +223,7 @@ Akceptační list:
 6. Výpis nábytku a popisky ukazují totéž; do knihovny se čísla projektu neukládají a z knihovny se nepřebírají.
 7. AI dělá totéž stejnými příkazy.
 
-### Rozhodl Code (Čísla za sebou, k potvrzení)
+### Rozhodl Code (Čísla za sebou, schváleno 2026-12-22)
 
 1. **Řada** = kusy se stejným směrem čel a společnou rovinou zad (do 150 mm) nebo čel (do 50 mm). U stěny stojí
    řada, jejíž některý kus má záda do 300 mm od líce místnosti. Volně stojící se čtou shora dolů, zleva doprava.
