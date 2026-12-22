@@ -74,7 +74,7 @@ export function FieldScope(p: {
     // Nápověda a příjemce věty se za života panelu nemění.
   }, []);
   return (
-    <div class="fp-panel" ref={ref}>
+    <div class="fp-root" ref={ref}>
       <Context.Provider value={scope}>{p.children}</Context.Provider>
     </div>
   );

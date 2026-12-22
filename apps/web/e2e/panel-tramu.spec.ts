@@ -207,6 +207,35 @@ test(`${M} / A4, A7: nový trám – dlaždice prvků, metody podle okna, parame
   expect(added[0]?.start.z).toBe(1200);
 });
 
+test(`${M} / pravidlo 11: šipky na bodech osy trám neposunou, „různé“ se šipkou nezapíše, kopie si pamatují rozteč`, async ({
+  page,
+}) => {
+  await open(page);
+  const all = await rows(page);
+  const b = all.find((r) => r.role === 'beam')!;
+  await pick(page, [b.id]);
+  await section(page, 'axis');
+  await page.getByTestId('beam-axis-center-center').click();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByTestId('beam-axis-center-left')).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByTestId('beam-axis-bottom-left')).toBeFocused();
+  expect((await row(page, b.id)).start).toEqual(b.start);
+  // Různá natočení: šipka nemá z čeho vyjít, pole zůstane prázdné a nic se nezapíše.
+  await fill(page, 'beam-rotation', '15');
+  const other = all.find((r) => r.role === 'beam' && r.id !== b.id)!;
+  await pick(page, [b.id, other.id]);
+  await page.getByTestId('beam-rotation').press('ArrowUp');
+  await page.getByTestId('beam-rotation').press('Tab');
+  expect((await row(page, b.id)).rotation).toBe(15);
+  expect((await row(page, other.id)).rotation).toBe(0);
+  await section(page, 'array');
+  await fill(page, 'beam-array-spacing', '800');
+  await pick(page, [other.id]);
+  await expect(page.getByTestId('beam-array-spacing')).toHaveValue('800');
+});
+
 test(`${M} / zadání: bez přepínače zůstává dnešní info box`, async ({ page }) => {
   await page.goto('./?ukazka=panel-tramu');
   await page.waitForFunction(() => !!window.__bim);

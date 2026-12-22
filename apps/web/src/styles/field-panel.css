@@ -5,20 +5,20 @@
   padding: 0;
   overflow: hidden;
 }
-.fp-panel {
+.fp-root {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
 }
-.fp-panel button,
-.fp-panel input,
-.fp-panel select {
+.fp-root button,
+.fp-root input,
+.fp-root select {
   font: inherit;
 }
 
 /* Ikony v mírách makety (px / 12); tenký tah i u malých. */
-.fp-panel .icon {
+.fp-root .icon {
   --icon-size: 1.25rem;
   stroke-width: 1.7;
 }
@@ -128,7 +128,7 @@
   width: 100%;
   padding: 0.08rem 0 0.25rem;
 }
-.fp-panel .fp-strip .fp-btn {
+.fp-root .fp-strip .fp-btn {
   min-height: 2.17rem;
   padding: 0 0.6rem;
   font-size: var(--fs-xs);
@@ -219,7 +219,7 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.fp-panel .fp-seg-b {
+.fp-root .fp-seg-b {
   font-size: var(--fs-xs);
 }
 .fp-seg.full .fp-seg-b {
@@ -331,11 +331,11 @@
 }
 
 /* Řádky polí. */
-.fp-panel :is(.fp-row, .fp-stack, .fp-value) {
+.fp-root :is(.fp-row, .fp-stack, .fp-value) {
   position: relative;
   color: var(--muted);
 }
-.fp-panel .fp-row {
+.fp-root .fp-row {
   display: grid;
   grid-template-columns: 8.67rem minmax(0, 1fr);
   gap: 0.67rem;
@@ -346,7 +346,7 @@
 .fp-row > span:first-child {
   line-height: 1.2;
 }
-.fp-panel .fp-stack {
+.fp-root .fp-stack {
   display: grid;
   align-content: start;
   gap: 0.25rem;
@@ -387,7 +387,7 @@
   display: grid;
   gap: 0.25rem;
 }
-.fp-panel .fp-xy label {
+.fp-root .fp-xy label {
   display: grid;
   grid-template-columns: 1.17rem minmax(0, 1fr);
   gap: 0.42rem;
@@ -395,7 +395,7 @@
 }
 
 /* Právě ukazované pole: oranžová značka vlevo, popisek oranžově, pole s prstencem. */
-.fp-panel [data-on][data-v]:is(.fp-row, .fp-stack, .fp-value, .bmp-osa)::before {
+.fp-root [data-on][data-v]:is(.fp-row, .fp-stack, .fp-value, .bmp-osa)::before {
   content: '';
   position: absolute;
   left: -0.75rem;
@@ -411,7 +411,7 @@
 .fp-row[data-on][data-v] > span:first-child {
   color: var(--hot);
 }
-.fp-panel
+.fp-root
   [data-on][data-v]
   :is(.fp-num input:not([type='checkbox']):not([type='radio']):not([type='color']), .fp-select, .fp-pick) {
   border-color: var(--accent);
@@ -447,8 +447,8 @@
   color: var(--muted);
   pointer-events: none;
 }
-.fp-panel .fp-select,
-.fp-panel .fp-pick {
+.fp-root .fp-select,
+.fp-root .fp-pick {
   width: 100%;
   min-width: 0;
   height: var(--h-sm);
@@ -463,7 +463,7 @@
   color: var(--ink);
   text-overflow: ellipsis;
 }
-.fp-panel .fp-pick {
+.fp-root .fp-pick {
   display: flex;
   align-items: center;
   gap: 0.58rem;
@@ -474,7 +474,7 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.fp-panel .fp-pick.tall {
+.fp-root .fp-pick.tall {
   height: 3.33rem;
 }
 .fp-pick:hover {
@@ -485,13 +485,13 @@
   text-overflow: ellipsis;
 }
 /* Volba nad celou šířku (typ „podle prvku“, zakončení) je tišší než hodnoty v řádcích. */
-.fp-panel .fp-stack :is(.fp-select, .fp-pick) {
+.fp-root .fp-stack :is(.fp-select, .fp-pick) {
   color: var(--muted);
 }
-.fp-panel .fp-pick > span:only-child {
+.fp-root .fp-pick > span:only-child {
   padding-left: 0.33rem;
 }
-.fp-panel .fp-check {
+.fp-root .fp-check {
   flex-direction: row;
   align-items: center;
   gap: 0.58rem;
@@ -514,7 +514,7 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.fp-panel .fp-btn {
+.fp-root .fp-btn {
   font-size: var(--fs-sm);
   font-weight: 600;
 }
@@ -532,12 +532,12 @@
   background: var(--accent);
   color: var(--accent-ink);
 }
-.fp-panel .fp-btn.danger {
+.fp-root .fp-btn.danger {
   border-color: var(--danger);
   background: var(--btn);
   color: var(--danger);
 }
-.fp-panel .fp-btn.danger:hover {
+.fp-root .fp-btn.danger:hover {
   background: var(--danger-soft);
 }
 .fp-btn kbd {
@@ -569,14 +569,14 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.fp-panel .fp-link .icon {
+.fp-root .fp-link .icon {
   --icon-size: 1.08rem;
 }
-.fp-panel .fp-link {
+.fp-root .fp-link {
   font-size: var(--fs-sm);
   font-weight: 600;
 }
-.fp-panel .fp-strip .fp-link {
+.fp-root .fp-strip .fp-link {
   font-size: var(--fs-xs);
 }
 .fp-link:hover {
@@ -595,7 +595,7 @@
 .fp-note.bad {
   color: var(--danger);
 }
-.fp-panel button:focus-visible {
+.fp-root button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
