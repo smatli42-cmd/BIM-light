@@ -3,7 +3,6 @@
 import { vec, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { FLAT, FLOOR, H, LOFT, LOFT_X, LOFT_Y, STAIR, STOREY, storey, W, X, Y } from './loft-house-plan.ts';
-import { allWalls } from '../wall/queries.ts';
 import type { SampleContext } from './types.ts';
 
 const material = (c: SampleContext, name: string) =>
@@ -49,12 +48,6 @@ export function loftShell(c: SampleContext) {
   line(p135, X.utility[0], Y.study[0], X.utility[0], Y.bearing[0]);
   line(p135, X.hall[0], Y.bearing[1], X.hall[0], H);
   line(p135, X.hall[1], Y.entry[0], W, Y.entry[0]);
-  // Zdi 1.NP končí na stropě a zdi podkroví na něm stojí hned nad deskou: příčky se pak na obvod napojí i ve
-  // výšce skladby podlahy (jinak by v ní procházely fasádou).
-  c.run('wall.setHeight', {
-    wallIds: allWalls(c.model).map((w) => w.id),
-    height: { baseOffset: 0, top: { kind: 'storey', storeys: 1, offset: -FLOOR } },
-  });
   c.run('slab.create', {
     ...{ storeyId: g, typeId: c.slabType('ŽB základová deska 300'), topOffset: -FLOOR },
     rect: { a: vec(-315, -315), b: vec(W + 315, H + 315) },

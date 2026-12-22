@@ -6,6 +6,7 @@ import type { Id } from '../ids/index.ts';
 import { crossOther } from '../junction/solve.ts';
 import { crossings, endNode, throughNodes } from '../junction/nodes.ts';
 import type { Model } from '../model/types.ts';
+import { MAX_BUILDUP, standsOnWall } from '../wall-height/base-slab.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { wallGeometry, type WallGeometry } from './geometry.ts';
 import type { Wall } from './types.ts';
@@ -45,8 +46,13 @@ export function wallGeometryBands(model: Model, wall: Wall): WallBandGeometry[] 
   if (hit) return hit;
   const own = wallHeight(model, wall);
   const ranges = joinedWalls(model, wall).map((id) => {
-    const h = wallHeight(model, model.elements[id] as Wall);
-    return { id, bottom: h.bottom, top: h.top };
+    const other = model.elements[id] as Wall;
+    const h = wallHeight(model, other);
+    // Příčka od nosné desky, obvodová zeď patra až na zdi pod ní: v tom pruhu pokračuje obvod zdí nižšího
+    // podlaží, takže napojení platí i tam (jinak by příčka prošla do fasády – fronta-nalezu-2 DP-6).
+    const gap = h.bottom - own.bottom;
+    const carried = gap > EPS && gap <= MAX_BUILDUP && standsOnWall(model, other);
+    return { id, bottom: carried ? own.bottom : h.bottom, top: h.top };
   });
   const zs = [
     ...new Set(

@@ -1,7 +1,5 @@
 // Místnosti domu s podkrovím: číslo, název, kategorie, podlaha ve skladbě (vinyl / dlažba), obklady a malby.
-import { roomSurfaces } from '../covering/surfaces.ts';
 import type { Id } from '../ids/index.ts';
-import { allWalls } from '../wall/queries.ts';
 import { floorWithTop } from './house-finishes.ts';
 import { at, LOFT, ROOF, storey } from './loft-house-plan.ts';
 import type { SampleContext } from './types.ts';
@@ -62,37 +60,12 @@ export function loftRooms(c: SampleContext) {
       });
       c.run('room.update', { roomId, categoryId: category(kind), stampAt: at(...stamp) });
       c.run('covering.setZones', { roomId, zones: WALLS[finish] });
-      // Haly u schodiště bez úpravy podlahy a stropu: plocha povrchu nezná otvor schodiště (nášlap je ve skladbě).
-      if (name !== 'Hala') {
-        const floor = finish === 'dry' ? 'cov-vinyl-oak' : 'cov-floor-tiles-600';
-        c.run('covering.assign', { roomId, place: 'floor', typeId: floor });
-        if (storeyId === c.storeyId)
-          c.run('covering.assign', { roomId, place: 'ceiling', typeId: 'cov-paint-white' });
-      }
+      const floor = finish === 'dry' ? 'cov-vinyl-oak' : 'cov-floor-tiles-600';
+      c.run('covering.assign', { roomId, place: 'floor', typeId: floor });
+      c.run('covering.assign', { roomId, place: 'ceiling', typeId: 'cov-paint-white' });
       c.run('slab.create', { storeyId, typeId: finish === 'dry' ? vinyl : tiles, roomId });
     }
   };
   rooms(c.storeyId, GROUND, 2600);
   rooms(storey(c, LOFT), UPPER, ROOF.ceiling);
-  bareSlopedWalls(c);
-}
-
-/**
- * Štíty a příčné příčky podkroví zůstávají bez malby, v koupelně s obkladem do 1 300 mm (pod hranu předstěny): plochu úpravy
- * program ořezává jen rovně výškou stěny, takže by ve 3D čouhala nad střechu.
- */
-function bareSlopedWalls(c: SampleContext) {
-  const tiles = [{ typeId: 'cov-tiling-300x600', top: 1300 }];
-  const bare = [{ typeId: null, top: null }];
-  const across = new Set(
-    allWalls(c.model)
-      .filter((w) => w.storeyId !== c.storeyId && w.path.start.x === w.path.end.x)
-      .map((w) => w.id),
-  );
-  for (const room of Object.values(c.model.rooms)) {
-    const faces = roomSurfaces(c.model, room).filter((s) => s.wallId && across.has(s.wallId));
-    const sides = new Map(faces.map((s) => [`${s.wallId}:${s.side}`, { wallId: s.wallId, side: s.side }]));
-    for (const face of sides.values())
-      c.run('covering.setZones', { roomId: room.id, ...face, zones: room.number === '2.05' ? tiles : bare });
-  }
 }

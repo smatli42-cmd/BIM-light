@@ -163,3 +163,10 @@ export function wallBase(m: Model, w: Wall): number {
     return res;
   });
 }
+
+/** Stojí stěna na vršku jiné stěny (zeď patra na zdi nižšího podlaží, která jde přes čelo stropu)? */
+export function standsOnWall(m: Model, w: Wall): boolean {
+  const c = ctxOf(m);
+  const base = wallBase(m, w);
+  return others(c, w).some((o) => Math.abs(wallTop(m, o) - base) < 1 && onWall(c, w, o));
+}
