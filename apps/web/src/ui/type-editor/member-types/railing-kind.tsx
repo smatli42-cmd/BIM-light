@@ -1,45 +1,15 @@
-// Zábradlí v Editoru typů: seznam, pohledy a nabídka Nový ▾ se vzory z knihovny
+// Zábradlí v Editoru typů: popis druhu pro kostru okna a nabídka Nový ▾ se vzory z knihovny
 // (docs/maketa-editor-typu-ostatni.md 2.5 a část 1).
-import { allRailings, RAILING_TYPE_LIBRARY, type Id, type Model, type RailingType } from '@bim-light/core';
+import { RAILING_TYPE_LIBRARY } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import { panelStore } from '../../field-picture/panel-memory.ts';
-import {
-  cutPicture,
-  elevationPicture,
-  railingThumb,
-  solidPicture,
-  stairPicture,
-} from '../../railing-picture/index.ts';
-import { RAILINGS_TAB } from '../RailingTypes.tsx';
+import { railingThumb } from '../../railing-picture/index.ts';
 import { TileButton } from '../shell/inputs.tsx';
-import type { TypeGroup, TypeView } from '../shell/types.ts';
 import type { MemberEditor } from './MemberShell.tsx';
-import { railingDefs, railingHelp, railingRow } from './railing-fields.ts';
+import { railingDefs, railingHelp } from './railing-fields.ts';
 import { railingSections } from './railing-sections.tsx';
-
-const pieces = (m: Model, id: Id): Id[] => allRailings(m).flatMap((r) => (r.typeId === id ? [r.id] : []));
-
-function groups(m: Model): TypeGroup[] {
-  const types = Object.values(m.railingTypes).sort((a, b) =>
-    a.mark.localeCompare(b.mark, 'cs', { numeric: true }),
-  );
-  const row = (t: RailingType) => ({
-    ...{ id: t.id, mark: t.mark, name: t.name, count: pieces(m, t.id).length },
-    ...{ size: railingRow(t), thumb: railingThumb(t) },
-  });
-  return [{ id: 'railings', title: 'Zábradlí', chip: '', rows: types.map(row) }];
-}
-
-function views(m: Model, id: Id): TypeView[] {
-  const t = m.railingTypes[id];
-  if (!t) return [];
-  return [
-    { id: 'po', label: 'Pohled', draw: (z) => elevationPicture(t, z) },
-    { id: 're', label: 'Řez', draw: (z) => cutPicture(t, z) },
-    { id: 'sch', label: 'Na schodech', draw: (z) => stairPicture(t, z) },
-    { id: 'd3', label: '3D', draw: (z) => solidPicture(t, z) },
-  ];
-}
+import { groups, pieces, views } from './railing-views.ts';
+import { RAILINGS_TAB } from './tabs.ts';
 
 function Templates({ s, close }: { s: Session; close: () => void }) {
   const create = (from: string) => {
