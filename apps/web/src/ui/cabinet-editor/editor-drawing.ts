@@ -7,7 +7,10 @@ import {
   cabinetFrame,
   drawCabinetEditorView,
   editorBoardRects,
+  isLegId,
   isRailId,
+  legBox,
+  legRing,
   isFittingId,
   fittingBox,
   railBox,
@@ -65,8 +68,13 @@ export function boardRing(m: Model, id: string, kind: EditorViewKind, boardId: s
         ? railBox(c, boardId)
         : isFittingId(boardId)
           ? fittingBox(c, boardId)
-          : null);
+          : isLegId(boardId)
+            ? legBox(c, boardId)
+            : null);
   if (!c || !k) return null;
+  // Kulatá nožka má v půdorysu kruh.
+  if (kind === 'plan' && isLegId(boardId))
+    return legRing(cabinetFrame(m, c), { x: k.x + k.dx / 2, y: k.y + k.dy / 2 }, k.dx);
   if (kind === 'plan') return boxOutline(cabinetFrame(m, c), k);
   return rectsOf(m, id, kind).find((r) => r.boardId === boardId)?.ring ?? null;
 }

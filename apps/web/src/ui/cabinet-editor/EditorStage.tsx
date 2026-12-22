@@ -29,6 +29,7 @@ export function FrontShape({ s, c, at, main }: { s: Session; c: Cabinet; at: Pla
       hl={perSpace(group) || !!sel?.length}
       mark={main}
       full={main}
+      legs
       cut={frontCut(s.model, c)}
       part={group === 'sokl' || group === 'listy' ? group : undefined}
     />
@@ -49,10 +50,10 @@ export function CutShape(p: { m: Model; c: Cabinet; at: Place; kind: 'section' |
   };
   const solids = localSolids(m, c);
   const rects = plan ? planShapes(c, pickedLeaves(c)[0] ?? 0, solids) : sectionShapes(cut, solids);
-  const cls = (r: CutRect) => (r.light ? 'd-cut2' : 'd-cut');
+  const cls = (r: CutRect) => (r.dash ? 'd-hid' : r.light ? 'd-cut2' : 'd-cut');
   return (
     <>
-      {out && !rects.some((r) => r.poly) && <R {...toPx(at, out)} c="d-out" />}
+      {out && !rects.some((r) => r.poly && !r.dash) && <R {...toPx(at, out)} c="d-out" />}
       {rects.map((r, i) =>
         r.poly ? (
           <polygon key={i} points={polyPx(at, r.poly)} class={cls(r)} />

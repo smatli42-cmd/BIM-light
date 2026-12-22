@@ -27,6 +27,7 @@ import { Chevron } from '../cabinet-panel/fields.tsx';
 import { groupSummary } from '../cabinet-panel/summary.ts';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
+import { AssemblyPlinth } from './AssemblyPlinth.tsx';
 import { SharedDetail } from './SharedDetail.tsx';
 
 const plural = (n: number, one: string, few: string, many: string) =>
@@ -207,6 +208,7 @@ export function AssemblyPanel({ s, a }: { s: Session; a: FurnitureAssembly }) {
             ))}
           </ul>
           <AssemblyAddButtons s={s} a={a} only="shared" />
+          <AssemblyPlinth s={s} a={a} />
         </Group>
         <Worktops s={s} a={a} pick={pick} open={!pickShared} />
       </div>

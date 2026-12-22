@@ -4,6 +4,7 @@ import {
   barOfBoard,
   frontCellRef,
   isFittingId,
+  isLegId,
   isRailId,
   RAIL_KIND_NAMES,
   RAIL_KINDS,
@@ -14,6 +15,7 @@ import {
 import { FrontProblems, FrontProps } from './FrontProps.tsx';
 import { railsWith } from './rail-drag.ts';
 import { BoardFittings, FittingProps, SpanWarnings } from './FittingProps.tsx';
+import { LegProps, PlinthWarnings } from './LegProps.tsx';
 import { Num, Pick } from '../stair/StairFields.tsx';
 import { pickedBoardsOf } from '../../session/cabinet-board.ts';
 import type { Session } from '../../session/session.ts';
@@ -89,6 +91,7 @@ export function EditorProps({ s, c }: { s: Session; c: Cabinet }) {
   const boards = pickedBoardsOf(c.id);
   if (boards[0] && isRailId(boards[0])) return <RailProps s={s} c={c} id={boards[0]} />;
   if (boards[0] && isFittingId(boards[0])) return <FittingProps s={s} c={c} id={boards[0]} />;
+  if (boards[0] && isLegId(boards[0])) return <LegProps s={s} c={c} />;
   const b = c.boards.find((x) => x.id === boards[0]);
   if (!b) return null;
   const one = boards.length === 1;
@@ -108,6 +111,7 @@ export function EditorProps({ s, c }: { s: Session; c: Cabinet }) {
 export const Warnings = ({ s, c }: { s: Session; c: Cabinet }) => (
   <div class="cp-warns">
     <SpanWarnings s={s} c={c} />
+    <PlinthWarnings s={s} c={c} />
     {!pickedBoardsOf(c.id).length && <FrontProblems c={c} />}
   </div>
 );

@@ -1,13 +1,14 @@
 // Skupiny panelu skříně: Rozměry (šikmý pohled se třemi kótami a tři pole), Sokl (tři dlaždice a výška),
 // Vnitřek (přihrádky vedle sebe, police, šatní tyč) podle schválené makety var. A. Vše volá příkazy jádra;
 // víc kroků = jeden krok Zpět.
-import { spacesOf, type Cabinet } from '@bim-light/core';
+import { LEG_HEIGHT, spacesOf, type Cabinet } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Cap, Check, Num, Step, Tiles } from './fields.tsx';
 import { SpacePicker, useLeaf } from './groups-fronts.tsx';
 import { AxonPic } from './pics-cabinet.tsx';
 import { PlinthPic, type PlinthKind } from './pics-tiles.tsx';
 import { columnsShown, columnsStep } from './summary.ts';
+import { LegFields } from './LegFields.tsx';
 import { SpaceMore } from './space-more.tsx';
 import type { PanelCtx } from './CabinetPanel.tsx';
 
@@ -63,6 +64,7 @@ const PLINTHS: readonly (readonly [PlinthKind, string, string])[] = [
   ['none', 'Bez soklu', 'dno na zemi'],
   ['recessed', 'Zapuš­těný', 'za dvířky'],
   ['flush', 'Před­sazený', 'v líci dvířek'],
+  ['legs', 'Na nožkách', 'lišta 50 za dvířky'],
 ];
 const DEFAULT_PLINTH = 80;
 
@@ -74,7 +76,10 @@ export function Plinth({ ctx }: { ctx: PanelCtx }) {
   const set = (v: PlinthKind) =>
     v === 'none'
       ? corpus(s, c, { plinth: 0 })
-      : corpus(s, c, { plinth: k.plinth > 0 ? k.plinth : DEFAULT_PLINTH, plinthStyle: v });
+      : corpus(s, c, {
+          plinth: k.plinth > 0 ? k.plinth : v === 'legs' ? LEG_HEIGHT : DEFAULT_PLINTH,
+          plinthStyle: v,
+        });
   const items = PLINTHS.map(([v, name, note]) => ({
     v,
     name,
@@ -83,7 +88,7 @@ export function Plinth({ ctx }: { ctx: PanelCtx }) {
   }));
   return (
     <>
-      <Tiles testid="cp-plinth" label="Druh soklu" value={kind} items={items} on={set} />
+      <Tiles testid="cp-plinth" label="Druh soklu" cols={2} value={kind} items={items} on={set} />
       {k.plinth > 0 && (
         <Num
           label="Výška soklu"
@@ -94,6 +99,7 @@ export function Plinth({ ctx }: { ctx: PanelCtx }) {
           on={(plinth) => corpus(s, c, { plinth })}
         />
       )}
+      {kind === 'legs' && <LegFields s={s} c={c} />}
     </>
   );
 }

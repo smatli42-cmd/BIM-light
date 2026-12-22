@@ -110,7 +110,8 @@ function dims(c: Cabinet): string {
 function plinth(c: Cabinet): string {
   const h = c.corpus?.plinth ?? 0;
   if (h <= 0) return 'bez soklu';
-  return `${h} mm, ${c.corpus?.plinthStyle === 'flush' ? 'předsazený' : 'zapuštěný'}`;
+  const names = { recessed: 'zapuštěný', flush: 'předsazený', legs: 'na nožkách' };
+  return `${h} mm, ${names[c.corpus?.plinthStyle ?? 'recessed']}`;
 }
 
 function look(m: Model, c: Cabinet): string {

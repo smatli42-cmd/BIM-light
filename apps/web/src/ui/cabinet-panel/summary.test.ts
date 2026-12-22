@@ -29,6 +29,9 @@ describe('panel skříně R7', () => {
     expect(groupSummary(s.model, c(), 'rozmery')).toBe('1000 × 900 × 450');
     s.run('cabinet.setCorpus', { cabinetId: id, plinth: 80, plinthStyle: 'recessed' });
     expect(groupSummary(s.model, c(), 'sokl')).toBe('80 mm, zapuštěný');
+    // navrh-nozky 3.1: třetí druh soklu.
+    s.run('cabinet.setCorpus', { cabinetId: id, plinth: 100, plinthStyle: 'legs' });
+    expect(groupSummary(s.model, c(), 'sokl')).toBe('100 mm, na nožkách');
     s.run('cabinet.setCorpus', { cabinetId: id, plinth: 0 });
     expect(groupSummary(s.model, c(), 'sokl')).toBe('bez soklu');
     expect(groupSummary(s.model, c(), 'listy')).toBe('bez lišt');

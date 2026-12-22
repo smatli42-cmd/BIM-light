@@ -25,6 +25,12 @@ function commitDim(s: Session, id: string, view: EditorViewKind, l: DimLabel, te
       });
     return;
   }
+  // Dočasná kóta nožky nebo lišty (navrh-nozky 3.7).
+  if (t.kind === 'legs') {
+    if (!text.trim() || !(n >= 0)) return;
+    if (t.key === 'setback') return void s.run('cabinet.setPlinth', { cabinetId: id, setback: n });
+    return void s.run('cabinet.setCorpus', { cabinetId: id, legs: { [t.key]: n } });
+  }
   if (n > 0) s.run('cabinet.setCorpus', { cabinetId: id, [t.kind]: n });
 }
 

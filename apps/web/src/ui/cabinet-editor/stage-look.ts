@@ -15,6 +15,7 @@ import type { Ui } from './editor-input.ts';
 import { paintCutLine, paintPickedBoards, publishDims } from './editor-paint.ts';
 import type { Look } from './EditorCanvas.tsx';
 import { localMarks, type DimLabel } from './front-overlay.ts';
+import { paintLegDims } from './leg-drag.ts';
 import { LocalViewport, ptPx } from './local-viewport.ts';
 import { paintUserDims } from './user-dim-overlay.ts';
 import { dimLabels, viewDims } from './view-dims.ts';
@@ -84,6 +85,7 @@ function paintStage(
     const at = { x: v.ox, y: v.oy, k: v.s };
     labels.push(...dimLabels(viewDims(s.model, c, kind, stageBox(s.model, c, kind)), at, ptPx()));
     labels.push(...paintUserDims(ctx, v, s.model, c, kind, ui.hover));
+    labels.push(...paintLegDims(ctx, v, s.model, c, kind));
     paintDimLocks(ctx, c, labels);
   }
   if (kind === 'plan') paintCutLine(canvas, ctx, v, s.model, cutCabinet(c), ui.cut);

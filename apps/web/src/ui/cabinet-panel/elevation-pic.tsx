@@ -195,6 +195,8 @@ export function ElevationBody(p: {
   /** Zvýraznit sokl nebo lišty (otevřená skupina Sokl / Dolištování); lišty a kování kreslí jen s `full`. */
   part?: 'sokl' | 'listy' | undefined;
   full?: boolean;
+  /** Nožky pod korpusem: za lištou čárkovaně, bez lišty plně. */
+  legs?: boolean;
   /** Seříznutí šikminou (velká kresba a malé pohledy editoru). */
   cut?: FrontCut | null;
   pick?: (i: number) => void;
@@ -209,6 +211,7 @@ export function ElevationBody(p: {
         <R {...toPx(at, { x0: 0, x1: e.w, z0: 0, z1: e.h })} c="d-out" />
       </Clip>
       {e.plinth && <R {...toPx(at, e.plinth)} c={p.part === 'sokl' ? 'd-hl' : 'd-bd'} />}
+      {p.legs && e.legs.map((r, i) => <R key={i} {...toPx(at, r)} c={e.plinth ? 'd-hid' : 'd-bd'} />)}
       {p.mode === 'in' ? (
         <Clip at={at} area={p.cut?.body} lines={p.cut?.bodyLines}>
           <Inside e={e} at={at} sel={sel} hl={hl} />

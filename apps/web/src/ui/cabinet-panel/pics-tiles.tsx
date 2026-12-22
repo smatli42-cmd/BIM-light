@@ -17,7 +17,7 @@ import { Face, Swing, TileHandle } from './face-pic.tsx';
 const W = 76;
 const SOLID: FrontStyleSpec = { kind: 'solid' };
 
-export type PlinthKind = 'none' | 'recessed' | 'flush';
+export type PlinthKind = 'none' | 'recessed' | 'flush' | 'legs';
 
 /** Sokl: svislý řez, čelo vlevo; `on` = vybraná volba ukáže kótu výšky. */
 export function PlinthPic({ c, kind, on }: { c: Cabinet; kind: PlinthKind; on: boolean }) {
@@ -38,6 +38,8 @@ export function PlinthPic({ c, kind, on }: { c: Cabinet; kind: PlinthKind; on: b
       {part(0, top, td, top - p, 'd-cut2')}
       {kind === 'recessed' && part(td, p, tp, p, 'd-hl')}
       {kind === 'flush' && part(0, p, tp, p, 'd-hl')}
+      {kind === 'legs' && part(td + 90, p, 40, p, 'd-cut2')}
+      {kind === 'legs' && part(50, p, tp, p, 'd-hl')}
       {kind === 'none' && <L x1={x0 + td * k} y1={y0} x2={x0 + e * k} y2={y0} c="d-hll" />}
       <Floor w={W} y={y0} />
       {p > 0 && on && <DimV a={y0 - p * k} b={y0} at={9} c="d-P" />}

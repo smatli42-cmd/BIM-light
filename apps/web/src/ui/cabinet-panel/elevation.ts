@@ -5,12 +5,15 @@ import {
   boardBox,
   cabinetBox,
   cabinetHandles,
+  cabinetLegs,
   cabinetRails,
   fittingBoxes,
   frontSpacePath,
   frontStyleOf,
   isFront,
   laidSpaces,
+  LEG_PREFIX,
+  legBox,
   type Board,
   type Cabinet,
   type CabinetHandleKind,
@@ -51,6 +54,8 @@ export interface Elevation {
   readonly h: number;
   readonly d: number;
   readonly plinth: Rect | null;
+  /** Nožky (skříň na nožkách); za soklovou lištou skryté. */
+  readonly legs: readonly Rect[];
   /** Boky, dno, strop a ruční dílce. */
   readonly body: readonly Rect[];
   /** Příčky, pevné a stavitelné police. */
@@ -113,6 +118,10 @@ export function cabinetElevation(model: Model, c: Cabinet): Elevation {
     h: c.corpus?.height ?? box.dz,
     d: c.corpus?.depth ?? box.dy,
     plinth: plinth ? rect(boardBox(plinth)) : null,
+    legs: (cabinetLegs(c)?.points ?? []).flatMap((_, i) => {
+      const k = legBox(c, `${LEG_PREFIX}${i + 1}`);
+      return k ? [rect(k)] : [];
+    }),
     body: of((b) => !HIDDEN.has(b.role) && !isInside(b)),
     inside: of(isInside),
     rails: cabinetRails(c).map((r) => rect(r.box)),

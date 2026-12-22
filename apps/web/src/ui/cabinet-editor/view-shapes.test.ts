@@ -166,6 +166,18 @@ describe('velká kresba editoru skříně', () => {
   });
 });
 
+describe('nožky v kresbě editoru', () => {
+  it('navrh-nozky 3.3, 3.7: řez má přední a zadní nožku, půdorys čárkovaně lištu a kroužek každé nožky', () => {
+    const { c, run } = mock();
+    run('cabinet.setCorpus', { plinth: 100, plinthStyle: 'legs' });
+    const legs = sectionShapes(withCut(c(), 0)).filter((r) => r.z0 === 0 && r.z1 === 100 && r.light);
+    expect(legs.map((r) => r.x1 - r.x0)).toEqual([40, 40]);
+    const under = planShapes(c(), 0).filter((r) => r.dash);
+    expect(under.filter((r) => r.poly)).toHaveLength(5);
+    expect(under.filter((r) => !r.poly).map((r) => [r.x0, r.x1])).toEqual([[0, 1000]]);
+  });
+});
+
 interface Pt {
   readonly x: number;
   readonly y: number;

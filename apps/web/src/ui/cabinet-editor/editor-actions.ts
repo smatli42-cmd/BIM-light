@@ -6,6 +6,7 @@ import {
   handleInfo,
   handleRequest,
   drawerCount,
+  isLegId,
   isRailId,
   isFittingId,
   FITTING_PREFIX,
@@ -78,9 +79,12 @@ export function drawers(s: Session, c: Cabinet, less = false) {
 /** Na co dekor z palety: auto = vybrané dílce, jinak celá skříň. */
 export type PaintMode = 'auto' | 'fronts' | 'role' | 'cabinet';
 
+/** Výběr je dílec, ne tyč, kování nebo nožka. */
+const isBoardId = (id: string) => !isRailId(id) && !isFittingId(id) && !isLegId(id);
+
 /** Dekor z palety podle režimu; role = role prvního vybraného dílce (bez dílce jen hláška). */
 export function paint(s: Session, c: Cabinet, decor: string, mode: PaintMode) {
-  const boards = pickedBoardsOf(c.id).filter((id) => !isRailId(id) && !isFittingId(id));
+  const boards = pickedBoardsOf(c.id).filter(isBoardId);
   const first = c.boards.find((b) => b.id === boards[0]);
   const p =
     mode === 'fronts'
@@ -134,7 +138,8 @@ export function remove(s: Session, c: Cabinet) {
     const rails = picked.filter(isRailId);
     // Kování na dílci (fit:…, E4b): Delete ho odebere.
     const fits = picked.filter(isFittingId).map((id) => id.slice(FITTING_PREFIX.length));
-    const boards = picked.filter((id) => !isRailId(id) && !isFittingId(id));
+    // Nožky (leg:…) dává pravidlo soklu, Delete je nemaže – vypnou se druhem soklu.
+    const boards = picked.filter(isBoardId);
     const mark = s.editor.mark();
     for (const id of rails) s.run('cabinet.setRails', railsWith(s, c.id, id, null));
     if (fits.length) s.run('cabinet.removeFitting', { cabinetId: c.id, fittingIds: fits });

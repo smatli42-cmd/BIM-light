@@ -2,7 +2,7 @@
 // atyp-a1): krátký klik (do 4 px, jinak otáčení) vybere dílec pod kurzorem stejně jako klik v čele, řezu
 // a půdorysu – paprsek prohlížeče jako ve 3D okně projektu (Viewer.pickAll), Ctrl / Shift přidá nebo ubere,
 // klik mimo dílce výběr zruší. Panel dílce a Delete jdou přes společný výběr (session/cabinet-board.ts).
-import type { Cabinet } from '@bim-light/core';
+import { isLegId, type Cabinet } from '@bim-light/core';
 import { useRef } from 'preact/hooks';
 import { pickBoard } from '../../session/cabinet-board.ts';
 import type { Session } from '../../session/session.ts';
@@ -11,7 +11,7 @@ import type { Viewer } from '../../view3d/viewer.ts';
 /** Dílec skříně pod bodem plátna (px), nebo null (spotřebič, prázdno). */
 export function boardAt3d(v: Viewer, c: Cabinet, x: number, y: number): string | null {
   const ids = new Set(c.boards.map((b) => b.id));
-  return v.pickAll(x, y).find((id) => ids.has(id)) ?? null;
+  return v.pickAll(x, y).find((id) => ids.has(id) || isLegId(id)) ?? null;
 }
 
 /** Ovladače ukazatele velkého 3D: klik vybere dílec, tažení otáčí (řeší prohlížeč). */

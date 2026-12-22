@@ -22,6 +22,7 @@ import { editorPick } from '../../session/cabinet-editor-pick.ts';
 import type { Session } from '../../session/session.ts';
 import { boardDragHost } from './board-drag.ts';
 import { railDragHost } from './rail-drag.ts';
+import { legDragHost } from './leg-drag.ts';
 import { faceDragHost } from './face-drag.ts';
 import { userDimDragHost } from './user-dim-drag.ts';
 import type { EditorViewKind } from './editor-drawing.ts';
@@ -99,6 +100,7 @@ function dragHost(
   }
   if (dimLabelAt(ui.labels, q.x, q.y)) return null;
   return (
+    legDragHost(s, id, kind, v, q, tap) ??
     edgeDragHost(s, id, kind, v, q, tap) ??
     userDimDragHost(s, id, kind, v, q, tap) ??
     (kind === 'front' ? handleDragHost(s, id, v, q, tap) : null) ??
