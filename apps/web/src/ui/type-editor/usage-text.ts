@@ -7,6 +7,10 @@ const marks = (model: Model, uses: (t: DormerType) => boolean): string[] =>
     .filter(uses)
     .map((t) => t.mark);
 
+/** Značky typů vikýře, které drží typ stěny nebo střechy `typeId`. */
+export const dormerMarks = (model: Model, typeId: string): string[] =>
+  marks(model, (t) => [t.frontWallTypeId, t.cheekWallTypeId, t.roofTypeId].includes(typeId));
+
 /** `used` = počet z jádra (prvky + typy vikýře), `noun` = „stěn“ / „střech“. */
 function text(used: number, noun: string, dormers: readonly string[]): string {
   const tail = dormers.length ? `, typy vikýře: ${dormers.join(', ')}` : '';

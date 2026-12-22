@@ -1,7 +1,6 @@
 // Editor typů – Stěny, Desky a Střechy ve variantě A (docs/maketa-editor-typu-ostatni.md, přepínač
 // ?flags=editor-typu-skladby): data pro kostru okna (shell/) z typů projektu a společný seznam vrstev. Každá změna je
 // příkaz registru se Zpět (základ 6).
-import type { WallLayer } from '@bim-light/core';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { openUndoScope } from '../../../session/history.ts';
 import type { Session } from '../../../session/session.ts';
@@ -11,7 +10,7 @@ import { panelStore } from '../../field-picture/panel-memory.ts';
 import { tokens } from '../shell/keys.ts';
 import { TypeShell } from '../shell/TypeShell.tsx';
 import type { TypeSection } from '../shell/types.ts';
-import { compositionOf, coreIndex, typesOf, type LayerCtx, type LayerKind, type LayerType } from './ctx.ts';
+import { compositionOf, EMPTY_TAB, typesOf, type LayerCtx, type LayerKind, type LayerType } from './ctx.ts';
 import { dimFieldOf, draftedModel, numDefs } from './fields.ts';
 import { layerGroups } from './groups.ts';
 import { headOf } from './head.tsx';
@@ -21,6 +20,7 @@ import { layersSection } from './sec-layers.tsx';
 import { overhangSection, profilesSection, soffitSection } from './sec-roof.tsx';
 import { edgeSection, kindSection, listSection, slopeSection } from './sec-slab.tsx';
 import { refLineOf, refSection, wallPropsSection } from './sec-wall.tsx';
+import { usePick } from './pick.ts';
 import { LayerTemplates } from './TemplateMenu.tsx';
 import { layerPictures } from './views.ts';
 
@@ -62,34 +62,8 @@ export function layerSections(c: LayerCtx, t: LayerType): TypeSection[] {
 /** Po Zpět / Znovu mohl otevřený typ zmizet: zůstat u stejného druhu. */
 export const keepLayerType = (kind: LayerKind) => (s: Session) => {
   const types = typesOf(s.model, kind);
-  if (s.typeEditor && !types[s.typeEditor]) s.typeEditor = Object.keys(types)[0] ?? s.typeEditor;
+  if (s.typeEditor && !types[s.typeEditor]) s.typeEditor = Object.keys(types)[0] ?? EMPTY_TAB[kind];
 };
-
-/** Vrstva s podrobnostmi po otevření typu: u střechy krokve, jinak druhá ve výpisu (první bývá jen povrch). */
-const firstPick = (kind: LayerKind, layers: readonly WallLayer[]): number =>
-  kind === 'roofType' ? Math.max(0, coreIndex(layers)) : Math.max(0, layers.length - 2);
-
-interface Pick {
-  readonly key: string;
-  readonly band: number;
-  readonly layer: number | null;
-}
-
-/** Vybraná vrstva a pás otevřeného typu; jiný typ začíná znovu. */
-function usePick(s: Session, kind: LayerKind, id: string) {
-  const [pick, setPick] = useState<Pick | null>(null);
-  const top = (s.model.wallTypes[id]?.bands.length ?? 1) - 1;
-  const band = pick?.key === id ? Math.min(pick.band, top) : top;
-  const layers = compositionOf(s.model, { kind, id, band })?.layers ?? [];
-  const now = pick?.key === id ? pick.layer : firstPick(kind, layers);
-  const layer = now !== null && now < layers.length ? now : null;
-  return {
-    band,
-    layer,
-    select: (l: number | null) => setPick({ key: id, band, layer: l }),
-    setBand: (b: number) => setPick({ key: id, band: b, layer: null }),
-  };
-}
 
 export function LayerShell({ s, kind }: { s: Session; kind: LayerKind }) {
   // Zpět v okně nevrátí nic staršího než jeho otevření (společná hranice s okny a dveřmi).
@@ -103,10 +77,7 @@ export function LayerShell({ s, kind }: { s: Session; kind: LayerKind }) {
   const t = typesOf(m, kind)[id];
   const { band, layer: selected, select, setBand } = usePick(s, kind, id);
   const groups = useMemo(() => layerGroups(m, kind), [m, kind]);
-  const defs = useMemo(
-    () => (t ? numDefs(m, { kind, id, band }, selected) : []),
-    [m, kind, id, band, selected],
-  );
+  const defs = useMemo(() => (t ? numDefs(m, { kind, id, band }) : []), [m, kind, id, band]);
   const shown = useMemo(() => draftedModel(s, defs, drafts), [m, defs, drafts]);
   const ref = t && 'bands' in t ? refLineOf(s, t) : 'face';
   // Stejný předmět = stejný obrázek; výběr vrstvy ani najetí ho nepřekreslí.

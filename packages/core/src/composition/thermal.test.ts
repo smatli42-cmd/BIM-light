@@ -29,6 +29,14 @@ describe('maketa-editor-typu-ostatni / 2.1 Tepelná technika: orientační U jen
     expect(thermalOf([L('x', 50)], none, 'floor').u).toBeNull();
   });
 
+  it('stěna s více pásy: bez určení pásu se počítá horní (hlavní), jako v editoru', () => {
+    const t = Object.values(f.model.wallTypes).find((x) => x.bands[0]!.layers.length > 1)!;
+    const low = { ...t.bands[0]!, layers: t.bands[0]!.layers.slice(0, 1) };
+    const m = { ...f.model, wallTypes: { [t.id]: { ...t, bands: [low, t.bands[0]!] } } };
+    expect(typeLayers(m, t.id)).toBe(t.bands[0]!.layers);
+    expect(typeLayers(m, t.id, 0)).toBe(low.layers);
+  });
+
   it('šikmá střecha: vrstvy nad pojistnou hydroizolací (větraná mezera) se nezapočtou ani nechybí', () => {
     const t = Object.values(f.model.roofTypes).find((x) => x.mark === 'R1')!;
     const res = thermalOf(typeLayers(f.model, t.id), mats, 'roof');

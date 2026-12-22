@@ -2,10 +2,18 @@
 // a která skladba se upravuje, vybraná vrstva a zápis příkazem jádra (základ 6).
 import type { Composition, Id, Model, RoofType, SlabType, WallLayer, WallType } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
+import { ROOFS_TAB, SLABS_TAB } from '../type-kinds.ts';
 
 /** Druh typu = předpona jeho příkazů. */
 export type LayerKind = 'wallType' | 'slabType' | 'roofType';
 export type LayerType = WallType | SlabType | RoofType;
+
+/** Hodnota s.typeEditor, když druh nemá žádný typ (stěna má v projektu vždy aspoň jeden). */
+export const EMPTY_TAB: Readonly<Record<LayerKind, string>> = {
+  wallType: '',
+  slabType: SLABS_TAB,
+  roofType: ROOFS_TAB,
+};
 
 export interface TypeRef {
   readonly kind: LayerKind;

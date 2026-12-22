@@ -9,8 +9,6 @@ type Help = Readonly<Record<string, FieldHint>>;
 
 const WALL: Help = {
   tot: ['Celková tloušťka', 'součet vrstev; čte se, nepíše.'],
-  extt: ['Prodloužení nahoře', 'o kolik vrstva přesahuje horní konec stěny.'],
-  extb: ['Prodloužení dole', 'o kolik vrstva přesahuje patu stěny, např. zateplení přes hranu desky.'],
   ref: ['Referenční čára', 'po ní se stěna kreslí; při změně tlouštěk zůstane na místě.'],
 };
 const SLAB: Help = {
@@ -32,6 +30,10 @@ const ROOF: Help = {
   gut: ['Okapní žlab', 'půlkruhový nebo hranatý, před čelním prknem.'],
   guts: ['Velikost žlabu', 'šířka žlabu: 100, 125 nebo 150 mm.'],
 };
+const EXTEND = {
+  extt: ['Prodloužení nahoře', 'o kolik vrstva přesahuje horní konec stěny.'],
+  extb: ['Prodloužení dole', 'o kolik vrstva přesahuje patu stěny, např. zateplení přes hranu desky.'],
+} as const;
 const HELP: Readonly<Record<LayerKind, Help>> = { wallType: WALL, slabType: SLAB, roofType: ROOF };
 
 function role({ layer: l }: LayerView, kind: LayerKind): string {
@@ -43,10 +45,13 @@ function role({ layer: l }: LayerView, kind: LayerKind): string {
   return kind === 'wallType' ? 'jádro; k jeho lícům se vážou spoje a osazení oken' : 'jádro, nosná vrstva';
 }
 
+const endHelp = (k: string) => Object.entries(EXTEND).map(([end, hint]) => [`${k}${end}`, hint] as const);
+
 /** Věty pro druh typu a jeho vrstvy. */
 export function helpOf(m: Model, kind: LayerKind, layers: readonly WallLayer[]): Help {
   const rows = layerViews(m, layers, kind === 'slabType').map(
     (l) => [l.k, [`${l.no}. ${l.name}`, `${role(l, kind)}, tloušťka ${l.text} mm.`]] as const,
   );
-  return { ...Object.fromEntries(rows), ...HELP[kind] };
+  const ends = kind === 'wallType' ? rows.flatMap(([k]) => endHelp(k)) : [];
+  return { ...Object.fromEntries([...rows, ...ends]), ...HELP[kind] };
 }

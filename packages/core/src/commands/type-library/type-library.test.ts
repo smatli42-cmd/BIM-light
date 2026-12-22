@@ -65,6 +65,10 @@ describe('maketa-editor-typu-ostatni / 1: Nový ▾, Upravit jen kopii, náhrada
     const from = f.wall(w1).typeId;
     const [wc] = f.run('wallType.duplicate', { typeId: from, wallIds: [w1] });
     expect(f.wall(w1).typeId).toBe(wc);
+    // Značka kopie: volná zadaná platí, obsazenou nahradí další volná.
+    const mark = (id?: string) => f.model.wallTypes[id!]!.mark;
+    expect(mark(f.run('wallType.duplicate', { typeId: from, mark: 'OB2' })[0])).toBe('OB2');
+    expect(mark(f.run('wallType.duplicate', { typeId: from, mark: 'OB2' })[0])).toMatch(/^S\d+$/);
     expect(f.editor.execute('wallType.duplicate', { typeId: from, wallIds: [w1] }).ok).toBe(false);
 
     const r1 = byMark(roofTypes(f), 'R1');

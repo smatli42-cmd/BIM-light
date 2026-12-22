@@ -21,7 +21,7 @@ dnešní editor. Výškové pásy, zakončení vrstev a ustoupení soklu jsou a�
 | Značka, název, Duplikovat | hlava typu |
 | Nový, knihovna typů, Ze vzoru (ploché střechy) | Nový ▾ s obrázky vzorů; Ze vzoru… u ploché střechy |
 | Smazat typ, vyčistit nepoužité | ⋯; použitý typ jde nahradit jiným a smazat |
-| Skladba (výběr), „Sdílí N typů“ | sekce Skladba; „Jen pro S1“ dá typu vlastní kopii |
+| Skladba (výběr), „Sdílí N typů“ | sekce Skladba, názvy typů po najetí na větu; „Jen pro S1“ dá typu vlastní kopii |
 | Vrstva: vzorek, materiál (i „…“), tloušťka | řádek vrstvy; „…“ je poslední položka výběru materiálu |
 | Funkce vrstvy, ↑ ↓ ×, + vrstva | pod vybranou vrstvou, pořadí i tažením; Přidat vrstvu pod seznamem |
 | Prodloužení nahoře / dole, proměnná vrstva | pod vybranou vrstvou |
@@ -57,6 +57,8 @@ Nové: rozdělit a kopírovat vrstvu, U, čelní prkno, žlab, Nový u střech, 
 11. **Duplikovat** desku nebo střechu dá kopii i vlastní skladbu; jinak by změna kopie změnila i původní typ.
 12. **„auto“ u přesahu** má pod sebou větu, co to znamená u vybrané vrstvy.
 13. **Zvýraznění** při najetí na nejmenší tloušťku patří jen tomu poli; maketa zvýrazní i dlaždice nad ním.
+14. **Stěna s více pásy** otevře horní (hlavní) pás a U se počítá pro něj; `type.thermal` umí i jiný (`bandIndex`).
+15. **Typ, který drží jen vikýř**, to v pruhu řekne („typ vikýře V1“); při mazání přejde i vikýř na náhradu.
 
 ## Další krok (výškové pásy a zakončení vrstev)
 

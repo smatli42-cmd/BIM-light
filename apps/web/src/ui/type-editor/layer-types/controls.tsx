@@ -11,8 +11,7 @@ import type { IconName } from '../../icons/paths.ts';
 import type { LayerCtx } from './ctx.ts';
 import { numDefs, type NumDef } from './fields.ts';
 
-const defOf = (c: LayerCtx, id: string): NumDef | undefined =>
-  numDefs(c.m, c, c.selected).find((d) => d.id === id);
+const defOf = (c: LayerCtx, id: string): NumDef | undefined => numDefs(c.m, c).find((d) => d.id === id);
 
 export function NumBox({ c, id }: { c: LayerCtx; id: string }) {
   const d = defOf(c, id);
