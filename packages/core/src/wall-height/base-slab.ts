@@ -28,6 +28,12 @@ const SAMPLES = [0.5, 0.25, 0.75, 0.05, 0.95];
 const EPS = 1e-6;
 /** Odstup zkušebních bodů od osy (mm): na hraně obrysu by o „uvnitř“ rozhodovala náhoda. */
 const SIDE = 1;
+/**
+ * Půdorys stěny bez otvorů (rovina řezu pod vším). S výchozí rovinou by se okno nad ní ptalo, jestli rovina
+ * stěnu protíná – tedy na výšku, která se teprve počítá: nekonečná rekurze (fronta-nalezu-2 DP-1). Stěna
+ * navíc stojí na zdi pod sebou i v místě okna.
+ */
+const NO_OPENINGS = Number.NEGATIVE_INFINITY;
 
 interface Ctx {
   readonly m: Model;
@@ -83,7 +89,9 @@ const axisPoints = (c: Ctx, w: Wall) =>
 
 /** Leží osa stěny `w` v půdorysu stěny `o`? */
 const onWall = (c: Ctx, w: Wall, o: Wall) => {
-  const outlines = memo(c.outlines, o.id, () => wallGeometry(c.m, o).outlines.filter((ol) => ol.length >= 3));
+  const outlines = memo(c.outlines, o.id, () =>
+    wallGeometry(c.m, o, NO_OPENINGS).outlines.filter((ol) => ol.length >= 3),
+  );
   return axisPoints(c, w).some((p) => outlines.some((ol) => pointInPolygon(p, ol)));
 };
 
