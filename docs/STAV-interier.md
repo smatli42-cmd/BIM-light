@@ -128,8 +128,8 @@ Akceptační list:
 ## Označení po druzích (2026-12-22)
 
 Rozhodnutí uživatele 2026-12-22: „Stejne skrine budou mit stejnou popisku“ (Revit Type Mark). Mění I1c body 1–3
-u skříní; volné předměty (řada N) zůstávají. Náhled `nahledy/oznaceni-druhu` (staví na `nahledy/knihovna-a5b2`),
-scéna `?ukazka=oznaceni-druhu`. Bez přepínače (mění označení v datech), formát dat se nemění (SCHEMA 141).
+u skříní; volné předměty (řada N) zůstávají. **Schváleno uživatelem 2026-12-22**,
+sloučeno do main; scéna `?ukazka=oznaceni-druhu`. Bez přepínače (mění označení v datech), formát dat se nemění (SCHEMA 141).
 
 Akceptační list:
 

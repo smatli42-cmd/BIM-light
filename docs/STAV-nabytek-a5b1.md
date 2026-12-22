@@ -31,9 +31,11 @@ knihovny (náhled, Název, Kategorie + Nová…, Druh, nová verze / nová polo�
 Uživatel schválil: „Zapni natrvalo“. Přepínač `moje-atypy` je smazán, okno Knihovna › Nábytek platí výchozně;
 starý způsob (nabídka Nábytek › Moje atypy, tlačítka Uložit atyp / sestavu, e2e `moje-atypy.spec.ts`) zmizel
 (bod 10 výše už neplatí). Zbytek knihovny – tažení dlaždice do kategorie, starší verze, Vybrat ve výkresu
-(body 6, 8 výše; A5b-2) – přijde v další etapě.
+(body 6, 8 výše) je v A5b-2 níže.
 
-## A5b-2 – Rozhodl Code (k potvrzení; náhled `nahledy/knihovna-a5b2`, SCHEMA_VERSION 141)
+## A5b-2 – Rozhodl Code (SCHEMA_VERSION 141)
+
+**Schváleno uživatelem 2026-12-22**, sloučeno do main; scéna `?ukazka=knihovna-a5b2`.
 
 1. Knihovna drží jen poslední verzi položky (jako soubor rodiny v Revitu). „Starší verze“ v panelu Položka
    proto = kopie ve výkresu se starší verzí a tlačítko Aktualizovat na vN.
