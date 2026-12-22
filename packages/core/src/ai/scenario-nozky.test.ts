@@ -38,6 +38,9 @@ describe('AI scénář: navrh-nozky 3.6', () => {
     c.ai.call('cabinet.setPlinth', { cabinetId: ids[0], setback: 80 });
     const first = () => must(legs().find((x) => x.id === ids[0]));
     expect(first().rail).toEqual({ setback: 80, length: 600, thickness: 16 });
+    // Přední nožky ustoupí za lištu samy; ručně zadané číslo před lištou je nález s opravou.
+    expect(first().findings).toEqual([]);
+    c.ai.call('cabinet.setCorpus', { cabinetId: ids[0], legs: { front: 40 } });
     const finding = must(first().findings[0]);
     expect(finding.code).toBe('leg-before-plinth');
     const fix = must(finding.fix);

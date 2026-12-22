@@ -51,7 +51,10 @@ const foamOf = (c: Cabinet) => c.boards.find((b) => b.gen?.endsWith('-foam'))?.m
 function merged(old: readonly Board[], gens: readonly GenBoard[]): Board[] {
   const kept = old.filter((b) => !isGen(b) || b.locked);
   const out: Board[] = [...kept];
+  // Zamčený sokl zůstává celý – další úseky by se s ním překryly.
+  const whole = old.some((b) => b.gen === 'shared:plinth' && b.locked);
   for (const g of gens) {
+    if (whole && /^shared:plinth-\d+$/.test(g.gen ?? '')) continue;
     const own = old.find((b) => b.gen === g.gen);
     if (own?.locked) continue;
     // Pokos je vždy podle dnešního rohu, z dosavadního dílce nezůstane.
@@ -84,8 +87,11 @@ export function placeShared(m: Model, c: Cabinet, i: PlaceInput = {}): Cabinet |
   const axis = a && assemblyAxis(m, a);
   if (!s || !a || !axis) return null;
   const members = rangeMembers(m, a, s);
-  const box = rangeBox(m, axis, members);
-  if (!box) return null;
+  const all = rangeBox(m, axis, members);
+  if (!all) return null;
+  // Výška společného soklu podle prvního kusu se soklem (navrh-nozky 3.5).
+  const lead = members.map((x) => memberBox(m, axis, x).gap).find((g) => g > 1);
+  const box = s.kind === 'plinth' && lead !== undefined ? { ...all, gap: lead } : all;
   const seat = Object.values(m.cabinets).find(
     (x) => x.shared?.assemblyId === a.id && x.shared.kind === 'seat',
   );

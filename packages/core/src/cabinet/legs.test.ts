@@ -88,4 +88,19 @@ describe('sokl na nožkách', () => {
     expect(cabinetLegs(cab(600, { height: 2100 }).c())!.points).toHaveLength(4);
     expect(cabinetLegs(cab(800, { height: 2100 }).c())!.points).toHaveLength(6);
   });
+
+  it('navrh-nozky 3.1: skříň bez dvířek i s větším zapuštěním má přední nožky za lištou bez varování; ruční číslo platí', () => {
+    const { f, id, c } = cab(600, { doors: 0 });
+    expect(cabinetLegs(c())!.points[0]).toMatchObject({ y: 70 });
+    expect(legFindings(c())).toEqual([]);
+    f.run('cabinet.setPlinth', { cabinetId: id, setback: 90 });
+    expect(cabinetLegs(c())!.points[0]).toMatchObject({ y: 110 });
+    f.run('cabinet.setCorpus', { cabinetId: id, legs: { front: 60 } });
+    expect(legFindings(c()).map((x) => x.code)).toEqual(['leg-before-plinth']);
+  });
+
+  it('navrh-nozky 3.6: legs u skříně, která na nožkách není, příkaz odmítne', () => {
+    const { f, id } = cab(600, { plinthStyle: 'recessed' });
+    expect(() => f.run('cabinet.setCorpus', { cabinetId: id, legs: { count: 4 } })).toThrow('plinthStyle');
+  });
 });

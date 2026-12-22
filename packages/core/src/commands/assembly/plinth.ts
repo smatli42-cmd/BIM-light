@@ -1,7 +1,7 @@
 // Druh soklu celé sestavy (navrh-nozky 3.5, 3.6): „dej celou linku na nožky 120“ = jeden příkaz, jeden krok
 // Zpět. Kusy mění cabinet.setCorpus (stejná pravidla), společný sokl dostane polohu podle nového druhu.
 import { PLINTH_STYLES, type PlinthStyle } from '../../cabinet/types.ts';
-import { plinthMembers } from '../../furniture-assembly/plinth-legs.ts';
+import { plinthFindings, plinthMembers } from '../../furniture-assembly/plinth-legs.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { LEG_HEIGHT } from '../../cabinet/legs.ts';
@@ -50,17 +50,17 @@ export const assemblySetPlinthStyle = defineCommand<{ id: Id; style?: PlinthStyl
     const list = plinthMembers(model, a);
     if (!list.length) fail('invalid', `Sestava ${a.mark} nemá skříň na podlaze, která by měla sokl`);
     let m = freed(model, a.id, !!p.style, p.height !== undefined);
-    const notes: string[] = [];
     for (const c of list) {
       const plinth = p.height ?? (c.corpus?.plinth || LEG_HEIGHT);
-      const r = cabinetSetCorpus.run(
+      m = cabinetSetCorpus.run(
         m,
         { cabinetId: c.id, plinth, ...(p.style && { plinthStyle: p.style }) },
         ctx,
-      );
-      m = r.model;
-      notes.push(...(r.notes ?? []));
+      ).model;
     }
+    // Hlášky až z hotového stavu (cestou by výšky kusů chvíli nesouhlasily), každá jednou.
+    const after = list.flatMap((c) => plinthFindings(m, m.cabinets[c.id] ?? c).map((x) => x.message));
+    const notes = [...new Set(after)];
     return notes.length ? { model: m, notes } : { model: m };
   },
 });

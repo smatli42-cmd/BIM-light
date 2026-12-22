@@ -1,4 +1,5 @@
 // Společné části příkazů skříně (návrh nábytku N1): popis polí pro AI, materiály rolí z knihovny, kontrola.
+import { MAX_INSET, MAX_SETBACK } from '../../cabinet/leg-drag.ts';
 import {
   BOARD_ROLES,
   DOOR_HINGES,
@@ -45,10 +46,10 @@ export const LEG_FIELDS = {
     type: 'boolean',
     description: 'zadní řada nožek (výchozí ano); false = jen přední, skříň visí na stěně',
   },
-  front: S.number('osa nožky od líce korpusu (mm), výchozí 60', { minimum: 10, maximum: 400 }),
-  rear: S.number('osa nožky od zad (mm), výchozí 50', { minimum: 10, maximum: 400 }),
-  side: S.number('osa nožky od boku (mm), výchozí 50', { minimum: 10, maximum: 400 }),
-  setback: S.number('líc soklové lišty za lícem čel (mm), výchozí 50', { minimum: 0, maximum: 150 }),
+  front: S.number('osa nožky od líce korpusu (mm), výchozí 60', { minimum: 10, maximum: MAX_INSET }),
+  rear: S.number('osa nožky od zad (mm), výchozí 50', { minimum: 10, maximum: MAX_INSET }),
+  side: S.number('osa nožky od boku (mm), výchozí 50', { minimum: 10, maximum: MAX_INSET }),
+  setback: S.number('líc soklové lišty za lícem čel (mm), výchozí 50', { minimum: 0, maximum: MAX_SETBACK }),
   thickness: S.number('tloušťka soklové lišty (mm), výchozí 16', { minimum: 3, maximum: 40 }),
   clips: {
     oneOf: [

@@ -71,7 +71,12 @@ export const NOZKY_SCENE: Sample = {
     corner(c);
     singles(c);
     const cut = { direction: 'left', purpose: 'furniture' };
-    c.run('section.create', { start: vec(50, 700), end: vec(50, -200), name: 'Řez nožkami', ...cut });
+    // Nožky, klip a kóta rozsahu jsou jen v jemné podrobnosti – tu má sada Nábytek.
+    const look = { styleId: 'style-furniture', scale: 25 };
+    c.run('section.create', {
+      ...{ start: vec(50, 700), end: vec(50, -200), name: 'Řez nožkami', ...cut, ...look },
+    });
+    c.run('view.setDetail', { viewId: c.viewId, detail: 'fine' });
     c.run('section.create', { start: vec(0, 1800), end: vec(3600, 1800), name: 'Linka', ...cut });
     c.run('schedule.create', { source: 'cabinet-parts', name: 'Dílce a nožky' });
   },

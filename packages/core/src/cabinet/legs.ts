@@ -83,15 +83,31 @@ const along = (n: number, x0: number, x1: number): number[] =>
     ? Array.from({ length: n }, () => (x0 + x1) / 2)
     : Array.from({ length: n }, (_, i) => x0 + ((x1 - x0) * i) / (n - 1));
 
-/** Osy nožek; `y0` = líc korpusu (za dvířky). Lichá nožka navíc patří dopředu; úzká skříň je stáhne dovnitř. */
-export function legPoints(p: CorpusParams, y0: number): LegPoint[] {
+/**
+ * Osa předních nožek od líce korpusu: ruční, jinak 60, a když by nožka stála před lištou (skříň bez naložených
+ * čel, větší zapuštění), tak lišta + rezerva. `lip` = o kolik jsou čela před lícem korpusu.
+ */
+export function legFront(p: CorpusParams, lip: number): number {
+  if (p.legs?.front !== undefined) return p.legs.front;
+  return Math.max(LEG_DEFAULTS.front, legsOf(p).setback + LEG_CLEARANCE - lip);
+}
+
+/** Totéž pro skříň. */
+export const legFrontOf = (c: Cabinet): number =>
+  c.corpus ? legFront(c.corpus, corpusFace(c) - frontFace(c)) : LEG_DEFAULTS.front;
+
+/**
+ * Osy nožek; `y0` = líc korpusu (za dvířky), `front` = osa předních od něj. Lichá nožka navíc patří dopředu;
+ * úzká skříň je stáhne dovnitř.
+ */
+export function legPoints(p: CorpusParams, y0: number, front: number): LegPoint[] {
   if (!isLegs(p)) return [];
   const l = legsOf(p);
   const n = legCount(p);
   const nf = l.back ? Math.ceil(n / 2) : n;
   const side = Math.min(l.side, Math.max(0, (p.width - l.diameter) / 2));
   const [x0, x1] = [side, p.width - side];
-  const yf = y0 + l.front;
+  const yf = y0 + front;
   const yb = Math.max(yf + l.diameter, p.depth - l.rear);
   return [
     ...along(nf, x0, x1).map((x) => ({ x, y: yf, row: 'front' as const })),
@@ -124,7 +140,7 @@ export function cabinetLegs(c: Cabinet): CabinetLegs | null {
   if (!isLegs(p) || c.kind === 'table') return null;
   const l = legsOf(p);
   return {
-    points: legPoints(p, corpusFace(c)),
+    points: legPoints(p, corpusFace(c), legFrontOf(c)),
     diameter: l.diameter,
     height: p.plinth,
     series: legSeries(p.plinth, l.series),
@@ -192,7 +208,7 @@ export function legFindings(c: Cabinet, setback?: number): LegFinding[] {
   const rail = c.boards.find((b) => b.gen === 'plinth');
   const at = setback ?? (rail ? rail.y - face : legsOf(c.corpus).setback);
   const need = face + at + LEG_CLEARANCE;
-  const y = corpusFace(c) + legsOf(c.corpus).front;
+  const y = corpusFace(c) + legFrontOf(c);
   if (y < need - 0.01)
     out.push({
       code: 'leg-before-plinth',

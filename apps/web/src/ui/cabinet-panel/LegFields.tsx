@@ -1,6 +1,6 @@
 // Pole soklu na nožkách (navrh-nozky 3.1): zapuštění lišty a počet nožek hned, ostatní pod „Upřesnit nožky“.
 // Ve vlastnostech vybrané nožky jsou všechna otevřená. Vše příkazy cabinet.setCorpus › legs a cabinet.setPlinth.
-import { autoLegCount, LEG_SERIES, legCount, legsOf, type Cabinet } from '@bim-light/core';
+import { autoLegCount, LEG_SERIES, legCount, legFrontOf, legsOf, type Cabinet } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Cap, Check, More, Num, Select, Step } from './fields.tsx';
 
@@ -11,7 +11,7 @@ function Insets({ c, set }: { c: Cabinet; set: Set }) {
   const l = legsOf(c.corpus);
   return (
     <div class="cp-row3">
-      <Num label="Od čela" testid="cp-leg-front" value={l.front} on={(front) => set({ front })} />
+      <Num label="Od čela" testid="cp-leg-front" value={legFrontOf(c)} on={(front) => set({ front })} />
       <Num label="Od zad" testid="cp-leg-rear" value={l.rear} on={(rear) => set({ rear })} />
       <Num label="Od boku" testid="cp-leg-side" value={l.side} on={(side) => set({ side })} />
     </div>

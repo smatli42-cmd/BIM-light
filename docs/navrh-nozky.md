@@ -186,7 +186,7 @@ Při stavbě etapy 1 (2026-12-22):
 
 7. „Od čela 60“ se měří od **líce korpusu** (osa je 78 mm od líce 18mm dvířek). Schválená čísla se o 8 mm
    kříží: lišta končí 50 + 16 = 66 mm za čely, líc nožky Ø 40 začíná 58 mm – nožka zepředu o 8 mm zasahuje do
-   lišty. Čísla zůstala podle schválení; odsazení 70 by to vyřešilo (k rozhodnutí uživatele).
+   lišty. Bez naložených dvířek (a při větším zapuštění) se výchozí osa sama posune na lištu + 20 mm. Čísla zůstala podle schválení; odsazení 70 by to vyřešilo (k rozhodnutí uživatele).
 8. Vysoká skříň = od výšky 1400 mm. Ruční počet je počet všech nožek; bez zadní řady zbude jen přední.
    Řada nožek se volí podle výšky, dokud ji uživatel nezadá.
 9. Spotřebič bez soklu = skříňka se soklem 0, ve které je vestavný spotřebič; u něj lišta nemá vratku.
@@ -200,6 +200,8 @@ Při stavbě etapy 1 (2026-12-22):
 14. Pokos v rohu dvou sestav (S7) platí pro všechny druhy soklu: kolmé linky téhož podlaží, jejichž konec je od
     rohu líců nejvýš 200 mm (přesah do 1000 mm se zkrátí). Ručně odsazený konec se do rohu netáhne. Délka
     dílce je na dlouhé straně pokosu, výpis má poznámku „pokos 45°“.
+    Vratky společného soklu se počítají do běžných metrů i klipů (jsou to také lišty). Zamčený (ručně upravený)
+    sokl se u myčky ani v rohu nepřepočítá.
 15. Editor: tah nožky v čele mění odsazení od boku, v řezu od čela / zad, v půdorysu obojí; krok 5 mm,
     přichycení k výchozí hodnotě. Delete nožku nesmaže (dává ji pravidlo).
 

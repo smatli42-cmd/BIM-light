@@ -272,6 +272,7 @@ Výkres, model a snímky zůstaly mimo repo.
 | S2-2 | nízký | B | Deska přes skříňky dvou nesloučených sestav ve skupině zůstane přímým členem skupiny; ověřit kopii takové skupiny (dvojí cesta). Tab nad deskou ukazuje „Prvek“ místo „Deska“; Enter nepotvrdí okno Seskupit. |
 | T1-1 | střední | B | 3D tvary, silueta sítě (kontrola rozdílu T1): u zvlněného povrchu (import GLB, sken) roste čas s počtem přehybů – šum ±0,15 mm na 19 320 trojúhelnících 0,5 s, ±1 mm 3,7 s, ±4 mm přes 80 s. Tvary z T2 trvají jednotky ms. Před importem GLB (fáze B) zjednodušit síť nebo siluetu počítat z rastru. |
 | T1-2 | nízký | B | `outline2d/outline2d.ts`: obrys předmětu ze sítě bere jen největší část; kus ze dvou oddělených těles má přichytávání a výběr podle větší z nich. |
+| N1-1 | nízký | B | Zamčený společný sokl (nožky, etapa 1): u myčky se nepřeruší a v rohu nepřepočte pokos; chybí hláška. |
 
 ## A5b-2 knihovna nábytku (kontrola rozdílu 2026-12-21)
 

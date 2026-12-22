@@ -44,7 +44,7 @@ function FrontPiece(p: { m: Model; c: Cabinet; q: AssemblyPiece; at: Place; full
   const { q, at } = p;
   if (!q.along) return <R {...toPx(at, flat(q.box, 'front'))} c="d-out" />;
   const here = { x: at.x + q.x * at.k, y: at.y - q.z * at.k, k: at.k };
-  return <ElevationBody e={cabinetElevation(p.m, p.c)} at={here} mode="front" full={p.full} />;
+  return <ElevationBody e={cabinetElevation(p.m, p.c)} at={here} mode="front" full={p.full} legs />;
 }
 
 /** Čelo celé sestavy. */
@@ -179,6 +179,11 @@ export function SectionPic(p: { v: AssemblyView; at: Place; sel: readonly string
             c={sel.includes(q.id) ? 'd-selp' : 'd-out'}
           />
         ))}
+      {list.flatMap((q) =>
+        q.legs
+          .filter((b, i) => q.legs.findIndex((o) => Math.abs(o.y0 - b.y0) < 0.1) === i)
+          .map((b, i) => <R key={`${q.id}n${i}`} {...toPx(at, flat(b, 'section'))} c="d-cut2" />),
+      )}
       {list.flatMap((q) =>
         q.boards
           .filter((b) => b.x0 < cutX && b.x1 > cutX)

@@ -6,6 +6,7 @@ import { cabinetLegs } from '../cabinet/legs.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import { vec } from '../geometry/index.ts';
 import { fixture } from '../testing/fixture.ts';
+import { assemblyView } from './assembly-view.ts';
 import { plinthFindings, railMeters } from './plinth-legs.ts';
 import { dragPlinthSetback } from './shared-setback.ts';
 
@@ -105,5 +106,30 @@ describe('sokl na nožkách v sestavě', () => {
   it('navrh-nozky 3.7: tah zapuštění se přichytí 50 mm za líc čel', () => {
     const r = row();
     expect(dragPlinthSetback(r.f.model, r.sid, 47, { tol: 5 })?.snap?.label).toBe('50 mm za lícem čel');
+  });
+
+  it(`${P} / 5: editor sestavy dostane nožky kusů ve své soustavě (řez a volné místo bez lišty)`, () => {
+    const r = row();
+    const v = assemblyView(r.f.model, r.f.model.furnitureAssemblies[r.aid]!);
+    const [first, second] = v.pieces;
+    expect(first?.legs).toHaveLength(4);
+    expect(second?.legs[0]).toMatchObject({ x0: 630, x1: 670, z0: 0, z1: 100 });
+    expect(v.pieces.find((q) => q.shared)?.legs).toEqual([]);
+  });
+
+  it('navrh-nozky 3.5: výška společné lišty podle prvního kusu; setPlinthStyle nevrací hlášky z mezistavů', () => {
+    const r = row('legs', [100, 100, 150, 100]);
+    expect(r.sokl().boards[0]?.width).toBe(100);
+    const res = r.f.editor.execute('assembly.setPlinthStyle', { id: r.aid, height: 120 });
+    expect(res.ok && (res.notes ?? [])).toEqual([]);
+  });
+
+  it('navrh-nozky S10: zamčená lišta zůstane celá, vložená myčka přes ni nepřidá druhý díl', () => {
+    const r = row('legs', [100, 0, 100, 100]);
+    const boardId = r.sokl().boards[0]!.id;
+    r.f.run('cabinet.setBoard', { cabinetId: r.sid, boardId, locked: true });
+    const mount = { kind: 'slot', cabinetId: r.ids[1], path: [] };
+    r.f.run('item.place', { template: 'dishwasher', mount });
+    expect(r.sokl().boards.map((b) => b.length)).toEqual([2400]);
   });
 });

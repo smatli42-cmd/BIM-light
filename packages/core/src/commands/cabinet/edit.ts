@@ -115,6 +115,8 @@ export const cabinetSetCorpus = defineCommand<SetCorpus>({
     // Dolištování se doplní po stranách (fillers: { left } nechá pravé a horní).
     const fillers = p.fillers && { ...box.fillers, ...p.fillers };
     // Nožky se doplní po polích (legs: { count } nechá ostatní); bez soklu dostanou výchozí výšku.
+    if (p.legs && (p.plinthStyle ?? box.plinthStyle) !== 'legs')
+      fail('invalid', 'Nožky (legs) má jen skříň na nožkách – zadej i plinthStyle: legs');
     const legs = p.legs && { ...box.legs, ...p.legs };
     const plinth = p.plinth ?? (p.plinthStyle === 'legs' && !box.plinth ? LEG_HEIGHT : box.plinth);
     const corpus = corpusFrom({ ...box, ...p, plinth, ...(fillers && { fillers }), ...(legs && { legs }) });

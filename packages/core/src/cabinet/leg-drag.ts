@@ -6,7 +6,7 @@ import type { Model } from '../model/types.ts';
 import type { EditorDim } from './editor-spaces.ts';
 import { boardBox, type LocalBox } from './frame.ts';
 import { isLegId, LEG_PREFIX, legBox } from './leg-solids.ts';
-import { cabinetLegs, corpusFace, frontFace, isLegs, LEG_DEFAULTS, type LegPoint } from './legs.ts';
+import { cabinetLegs, corpusFace, frontFace, isLegs, legFront, LEG_DEFAULTS, type LegPoint } from './legs.ts';
 import type { Board, Cabinet, CabinetDimView } from './types.ts';
 import { viewMap } from './user-dims.ts';
 
@@ -14,6 +14,8 @@ import { viewMap } from './user-dims.ts';
 export type LegDimKey = 'side' | 'front' | 'rear' | 'setback';
 
 export const MAX_SETBACK = 150;
+/** Nejvyšší odsazení nožky, které příkaz přijme. */
+export const MAX_INSET = 400;
 const STEP = 5;
 
 /** Vlastní soklová lišta skříně na nožkách (pod společným soklem ji skříň nemá). */
@@ -76,11 +78,21 @@ export function legDrag(
   const legs: { side?: number; front?: number; rear?: number } = {};
   if (to.x !== undefined && !isMiddle(c, q)) {
     const side = left ? to.x : k.width - to.x;
-    legs.side = settle(side, [LEG_DEFAULTS.side], free, tol, r, Math.max(r, k.width / 2 - r));
+    legs.side = settle(
+      side,
+      [LEG_DEFAULTS.side],
+      free,
+      tol,
+      r,
+      Math.min(MAX_INSET, Math.max(r, k.width / 2 - r)),
+    );
   }
-  const deep = Math.max(r, (k.depth - face) / 2 - r);
+  const deep = Math.min(MAX_INSET, Math.max(r, (k.depth - face) / 2 - r));
+  // Pravidlo bez ručního čísla (skříň bez dvířek má přední nožky dál).
+  const { front: _own, ...auto } = k.legs ?? {};
+  const ruleFront = legFront({ ...k, legs: auto }, face - frontFace(c));
   if (to.y !== undefined && q.row === 'front')
-    legs.front = settle(to.y - face, [LEG_DEFAULTS.front], free, tol, r, deep);
+    legs.front = settle(to.y - face, [ruleFront], free, tol, r, deep);
   if (to.y !== undefined && q.row === 'rear')
     legs.rear = settle(k.depth - to.y, [LEG_DEFAULTS.rear], free, tol, r, deep);
   const x = legs.side === undefined ? q.x : left ? legs.side : k.width - legs.side;
