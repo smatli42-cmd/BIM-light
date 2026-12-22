@@ -145,8 +145,8 @@ export const SHAPES_3D_SCENE: Sample = {
     c.run('wall.chain', {
       storeyId: c.storeyId,
       typeId: c.type('Zdivo 300'),
-      points: [vec(0, 0), vec(3600, 0), vec(3600, 2900), vec(0, 2900)],
-      closed: true,
+      // Jen dvě stěny do L, aby byly předměty ve 3D vidět.
+      points: [vec(3600, 2900), vec(0, 2900), vec(0, 0)],
     });
     washstand(c);
     const [trap] = c.run('itemTemplate.create', { definition: TUBE_TRAP });
