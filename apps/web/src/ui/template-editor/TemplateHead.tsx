@@ -13,7 +13,7 @@ import {
 import { activate } from '../../session/windows.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { EditorHead } from '../kit/EditorHead.tsx';
-import { counterKind } from './counter.ts';
+import { counterKind, seatingKinds } from './counter.ts';
 import { Pick } from './inputs.tsx';
 import { TemplateMenu } from './TemplateMenu.tsx';
 import { count, paramText } from './texts.ts';
@@ -77,7 +77,8 @@ function FlexButton({ s, t }: { s: Session; t: CustomTemplate }) {
 
 /** Deska v náhledu: které osazení ukázat, nebo bez desky (celý tvar); jen u předmětu s osazením. */
 function CounterPick({ s, t }: { s: Session; t: CustomTemplate }) {
-  if (!t.seating?.kinds.length) return null;
+  const kinds = seatingKinds(t);
+  if (!kinds.length) return null;
   return (
     <span class="tpl-counter" title="Kus desky v náhledu ukáže, jak předmět sedí; do šablony se neukládá">
       Deska
@@ -85,7 +86,7 @@ function CounterPick({ s, t }: { s: Session; t: CustomTemplate }) {
         value={counterKind(t) ?? 'none'}
         testid="tpl-counter"
         label="Deska v náhledu"
-        items={[...t.seating.kinds.map((k) => [k, SEATING_NAMES[k]] as const), ['none', 'Bez desky']]}
+        items={[...kinds.map((k) => [k, SEATING_NAMES[k]] as const), ['none', 'Bez desky']]}
         on={(v) => setTemplateUi(s, t.id, { counter: v as SeatingKind | 'none' })}
       />
     </span>

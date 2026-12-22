@@ -360,4 +360,4 @@ Návrh a soupis: `navrh-jednotny-predmet.md` kap. 11. Testy `item/seating/seatin
     editoru je deska poloprůhledná. Tloušťka 38 mm, přesah 15 % předmětu (25–90 mm).
 13. Nástroj Předmět a typ obrázek dosud neměly; dostaly ho jen předměty s osazením, ostatní zůstaly bez něj.
 14. Dlaždice ukazuje výchozí osazení šablony; volba Deska v editoru je jen pro zobrazení a neukládá se.
-15. `SCHEMA_VERSION` se podle zadání nezvyšuje (145 na základně `nahledy/tvary3d` ještě není v `main`).
+15. Osazení nemá vlastní zvýšení `SCHEMA_VERSION`: patří do téhož kroku jako 3D tvary (`nahledy/tvary3d`).

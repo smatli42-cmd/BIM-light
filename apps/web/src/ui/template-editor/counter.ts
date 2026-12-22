@@ -13,9 +13,13 @@ import {
 import type { Session } from '../../session/session.ts';
 import { templateUi, trialOf } from '../../session/template-editor.ts';
 
+/** Osazení, která předmět v projektu opravdu použije (jen s uložením na plochu). */
+export const seatingKinds = (t: CustomTemplate): readonly SeatingKind[] =>
+  t.mounts?.includes('faceTop') ? (t.seating?.kinds ?? []) : [];
+
 /** Osazení, které náhled v editoru ukazuje; null = bez desky. */
 export function counterKind(t: CustomTemplate): SeatingKind | null {
-  const kinds = t.seating?.kinds ?? [];
+  const kinds = seatingKinds(t);
   const now = templateUi(t.id).counter;
   if (now === 'none') return null;
   return now && kinds.includes(now) ? now : (kinds[0] ?? null);
@@ -46,4 +50,4 @@ export const editorCounter = (s: Session, t: CustomTemplate) => counterFor(s, t,
 
 /** Deska na dlaždici knihovny: výchozí osazení a výchozí míry. */
 export const tileCounter = (s: Session, t: CustomTemplate) =>
-  counterFor(s, t, t.seating?.kinds[0] ?? null, {});
+  counterFor(s, t, seatingKinds(t)[0] ?? null, {});

@@ -98,10 +98,15 @@ test('základ 19 osazení: editor šablon – povolená osazení, výchozí a vz
   await t(page, 'tpl-mount-faceTop').check();
   await t(page, 'tpl-seating-top').check();
   await t(page, 'tpl-seating-recessed').check();
+  await expect(t(page, 'tpl-counter')).toBeVisible();
   await t(page, 'tpl-seating-default').selectOption('recessed');
   await fill(page, 'tpl-seating-above', '12');
   await expect.poll(seating).toMatchObject({ kinds: ['recessed', 'top'] });
   await expect.poll(async () => String((await seating())?.above)).toBe('12');
+  // Bez uložení na plochu se osazení nepoužije, náhled desku neukáže.
+  await t(page, 'tpl-mount-faceTop').uncheck();
+  await expect(t(page, 'tpl-counter')).toHaveCount(0);
+  await expect(page.getByTestId('seat-slab')).toHaveCount(0);
 });
 
 test('základ 19 osazení 11: dlaždice v Knihovně ukážou desku podle osazení, v editoru šablon jde přepnout a vypnout', async ({

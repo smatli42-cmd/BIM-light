@@ -70,8 +70,7 @@ export function Template3D({ s, t, win }: { s: Session; t: CustomTemplate; win: 
   const pick = usePick(s, t, viewer);
   useLook(s, viewer);
   const counter = editorCounter(s, t);
-  const wide = useRef(false);
-  wide.current = !!counter;
+  const wide = useRef(!!counter);
   useEffect(
     () => void viewer?.setSolids([...templateSolids3d(s, t, e, bad), ...counterSolids(counter)]),
     [viewer, s.model, e, bad, counter],
@@ -86,6 +85,12 @@ export function Template3D({ s, t, win }: { s: Session; t: CustomTemplate; win: 
     s.changed('cursor');
     return off;
   }, [viewer, win]);
+  // Zapnutá deska se do záběru vejde oddálením, vypnutá přiblíží předmět; úhel pohledu zůstane.
+  useEffect(() => {
+    if (wide.current === !!counter) return;
+    wide.current = !!counter;
+    if (viewer) dolly(viewer, counter ? 1 / 1.3 : 1.3);
+  }, [viewer, !!counter]);
   if (error) return <p class="hint">{error}</p>;
   return (
     <>
