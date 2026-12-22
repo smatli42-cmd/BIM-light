@@ -36,7 +36,8 @@ export const NAME: JsonSchema = { type: 'string', description: 'název bloku' };
  */
 export function detachedShape(shape: DraftShape): DraftShape {
   if (shape.kind !== 'label' || !shape.link) return shape;
-  const { link: _link, ...rest } = shape;
+  const { link: _link, leader: _leader, ...rest } = shape;
   void _link;
+  void _leader;
   return rest;
 }

@@ -28,7 +28,7 @@ import { drawLevels } from './levels.ts';
 import { drawSurfacePatterns } from './surface-patterns.ts';
 import { drawSectionCoveringFills } from './covering-fills.ts';
 import { drawSectionCoveringJoints } from './covering-joints.ts';
-import { drawSectionAnnotations } from './annotations.ts';
+import { drawSectionAnnotations, furnitureTagsLast } from './annotations.ts';
 import { occluder, visibleParts, type Occluder } from './occlude.ts';
 import { hideMarksBehind, markOccluders, nearestDepths } from './mark-occlusion.ts';
 import { ringsOf, simplePieces } from './pieces.ts';
@@ -250,7 +250,7 @@ function buildSection(input: Model, sectionId: Id): Drawing {
   return {
     scale: s.scale,
     primitives: withDrawingFont(
-      [
+      furnitureTagsLast(model, [
         ...underlay(m, s, f, proj, cutItems, log),
         // Spojený stejný materiál (schodiště × deska): pohledová hrana na společné spáře se nekreslí.
         ...withoutSeams(
@@ -282,7 +282,7 @@ function buildSection(input: Model, sectionId: Id): Drawing {
         ...group(log, 'beam', () =>
           drawSectionBeamTags(m, s, els.beams, f, new Set([...cutItems, ...proj].map((x) => x.elementId))),
         ),
-      ],
+      ]),
       styleDrawingFont(model.display.styles[s.styleId]),
     ),
     skipped: log.items,

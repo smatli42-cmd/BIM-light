@@ -173,7 +173,7 @@ export function ViewInfo({ s }: { s: Session }) {
         <ViewGroup s={s} kind={t.kind} />
         <LayersGroup s={s} kind={t.kind} />
         <PickGroup s={s} />
-        {t.kind === 'plan' && <LabelGroup s={s} />}
+        {t.kind !== '3d' && <LabelGroup s={s} />}
         <CheckGroup s={s} />
       </Groups>
       <TempSection s={s} />

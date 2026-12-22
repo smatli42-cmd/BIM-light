@@ -51,7 +51,7 @@ import type { CustomTemplate } from '../item-template/custom-types.ts';
 import type { ShelfSpanRule } from '../cabinet/spans.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 142;
+export const SCHEMA_VERSION = 143;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';

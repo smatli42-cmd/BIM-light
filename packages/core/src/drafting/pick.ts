@@ -12,7 +12,8 @@ import { visibleDrafts } from './draw.ts';
 import { keyholePolygon, segmentsPoints, shapeSegments } from './path.ts';
 import { shapeVertices } from './transform.ts';
 import { isTextShape, textBox, viewScale } from './text.ts';
-import type { DraftItem, DraftOwner } from './types.ts';
+import { isTagShape, tagAreas, furnitureTagLayout } from '../furniture/tag.ts';
+import type { DraftItem, DraftOwner, DraftShape } from './types.ts';
 
 /** Vzdálenost bodu k čarám položky (mm). */
 export function draftDistance(d: DraftItem, p: Vec2): number {
@@ -25,15 +26,25 @@ export function insideHatch(d: DraftItem, p: Vec2): boolean {
   return s.kind === 'hatch' && pointInPolygon(p, keyholePolygon(s.boundary, s.holes));
 }
 
+/** Čáry a plochy textu, popisky a kolečka popisky nábytku pro výběr (ostatní tvary jen čáry). */
+function hitParts(s: DraftShape, scale: number): { lines: Path[]; areas: Vec2[][] } {
+  if (isTagShape(s)) {
+    const l = furnitureTagLayout(s, scale);
+    const lines: Path[] = l.leader ? [{ kind: 'line', start: l.leader[0], end: l.leader[1] }] : [];
+    return { lines, areas: tagAreas(s, l, scale) };
+  }
+  return { lines: shapeSegments(s), areas: isTextShape(s) ? [textBox(s, scale)] : [] };
+}
+
 /** Vzdálenost ke kresbě; text a popiska se trefí do rámečku textu i kolem něj (STAV-interier 2, 3). */
 function hitDistance(d: DraftItem, p: Vec2, scale: number): number {
-  const s = d.shape;
-  if (!isTextShape(s)) return draftDistance(d, p);
+  const { lines, areas } = hitParts(d.shape, scale);
   // Text se trefí do rámečku i kolem něj v toleranci (malé písmo na celém listu má pár pixelů).
-  const box = textBox(s, scale);
-  if (pointInPolygon(p, box)) return 0;
-  const edges = box.map((a, i): Path => ({ kind: 'line', start: a, end: box[(i + 1) % box.length] as Vec2 }));
-  return Math.min(draftDistance(d, p), ...edges.map((e) => nearestOnPath(e, p).distance));
+  if (areas.some((box) => pointInPolygon(p, box))) return 0;
+  const edges = areas.flatMap((box) =>
+    box.map((a, i): Path => ({ kind: 'line', start: a, end: box[(i + 1) % box.length] as Vec2 })),
+  );
+  return Math.min(...[...lines, ...edges].map((e) => nearestOnPath(e, p).distance));
 }
 
 export interface DraftHit {
@@ -92,10 +103,10 @@ export function draftsInRect(
 /** Vybere rámeček položku? Zleva doprava celou, zprava doleva (crossing) i protnutou; `scale` = měřítko textu. */
 export function draftInRect(d: DraftItem, r: Rect, crossing: boolean, scale: number): boolean {
   const s = d.shape;
-  const line = segmentsPoints(shapeSegments(s));
-  const box = isTextShape(s) ? textBox(s, scale) : [];
-  if (!crossing) return [...line, ...box].every((q) => inRect(q, r));
-  if (box.length) return polygonTouchesRect(box, r) || chainTouchesRect(line, r);
+  const { lines, areas } = hitParts(s, scale);
+  const line = segmentsPoints(lines);
+  if (!crossing) return [...line, ...areas.flat()].every((q) => inRect(q, r));
+  if (areas.length) return areas.some((a) => polygonTouchesRect(a, r)) || chainTouchesRect(line, r);
   // Čára jen ohraničuje: rámeček uvnitř uzavřené čáry se jí nedotkne; šrafa je plocha.
   if (s.kind === 'hatch') return polygonTouchesRect(line, r) || insideHatch(d, { x: r.x0, y: r.y0 });
   return chainTouchesRect(line, r);

@@ -102,6 +102,11 @@ export type DraftShape =
       readonly marker?: LabelMarker;
       /** Vazba na kus nábytku (I1c): text se skládá živě z jeho údajů; chybí = text je pevný. */
       readonly link?: LabelLink;
+      /**
+       * Odkazová čára popisky nábytku (jen s `link`): chybí = sama, když je kolečko mimo kus; false = nikdy.
+       * U popisky nábytku je `elbow` střed kolečka a `tip` střed kusu (furniture/label-follow.ts).
+       */
+      readonly leader?: boolean;
     } & TextLook)
   /**
    * Kóta 2D kresby (ED4; AutoCAD DIMALIGNED / DIMRADIUS / DIMDIAMETER / DIMANGULAR / DIMARC): body podle druhu

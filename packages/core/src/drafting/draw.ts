@@ -77,7 +77,7 @@ export function drawDraft(
 ): Primitive[] {
   const source = { elementId: d.id, role: 'kresba 2D' };
   // Navázaná popiska nábytku (I1c) bere text živě z kusu.
-  const s = liveDraftShape(model, d.shape);
+  const s = liveDraftShape(model, d.shape, d.owner);
   if (s.kind === 'text' || s.kind === 'label') return drawDraftText(d, s, g, scale, ts);
   if (s.kind === 'dim') return drawDraftDim(model, d, s, g, scale);
   if (s.kind !== 'hatch') {

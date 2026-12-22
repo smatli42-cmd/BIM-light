@@ -7,6 +7,8 @@ import {
   draftGrips,
   draftsAt,
   drawDraft,
+  furnitureAtSection,
+  isTagShape,
   viewScale,
   type DraftItem,
   type DraftShape,
@@ -27,6 +29,8 @@ const GRIP_PX = 7;
 export interface DraftGrip {
   readonly id: Id;
   readonly index: number;
+  /** Posun úchytu od místa stisku (kolečko chycené mimo střed). */
+  readonly offset?: Vec2;
 }
 
 export class SectionDrafts {
@@ -73,6 +77,11 @@ export class SectionDrafts {
         owner: () => ({ sectionId: sp.sectionId }),
         px: (n) => sp.px(n),
         toScreen: (p) => sp.v.toScreen(p),
+        // Hrot do volného předmětu = popiska nábytku; do skříně předvyplní text dílce (STAV-interier I1c, bod 4).
+        labelLink: (tip) => {
+          const id = furnitureAtSection(sp.s.model, sp.sectionId, tip);
+          return id && sp.s.model.items[id] ? { elementId: id, fields: ['mark'] } : null;
+        },
         labelText: (tip) => boardLabelAt(sp.s.model, sp.sectionId, tip)?.text ?? null,
         snap: (raw, from, _dir, shift, alt) => {
           const r = sp.snap(raw, { from, shift, alt });
@@ -106,6 +115,14 @@ export class SectionDrafts {
       if (index >= 0) return { id: d.id, index };
     }
     return null;
+  }
+
+  /** Kolečko popisky nábytku se táhne rovnou, i chycené mimo střed (jako v půdorysu). */
+  tagGrip(id: Id, p: Vec2): DraftGrip | null {
+    const d = this.sp.s.model.drafts[id];
+    if (!d || d.locked || !isTagShape(d.shape)) return null;
+    const { elbow } = d.shape;
+    return { id, index: 0, offset: { x: elbow.x - p.x, y: elbow.y - p.y } };
   }
 
   /** Primitiva kresby (vybraná kresba, náhled úprav). */

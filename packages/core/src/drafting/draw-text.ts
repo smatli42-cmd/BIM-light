@@ -8,7 +8,9 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { TextSettings } from '../style/text-settings.ts';
 import { TEXT_DEFAULTS } from '../style/text-settings.ts';
 import type { ResolvedEffect } from '../style/types.ts';
+import { MASK_COLOR, SYMBOL_MASK_ROLE } from '../symbol/types.ts';
 import { labelLayout } from './text.ts';
+import { isTagShape, furnitureTagLayout, tagRing, type TagShape } from '../furniture/tag.ts';
 import type { DraftItem, DraftShape } from './types.ts';
 
 /** Poloměr tečky na hrotu popisky (mm na papíře; ČSN: ukazovací čára končí na ploše tečkou). */
@@ -54,6 +56,29 @@ function marker(s: Extract<DraftShape, { kind: 'label' }>, color: string, scale:
   return [{ kind: 'fill', polygon, color, transparency: 0, source: { elementId: d.id, role } } as Primitive];
 }
 
+type TextAt = (at: Vec2, align: 'left' | 'center' | 'right', text?: string) => Primitive;
+
+/** Popiska nábytku: kolečko s označením, další údaje vedle a odkazová čára, je-li kolečko mimo kus. */
+function drawTag(s: TagShape, scale: number, stroke: Stroke, source: Primitive['source'], text: TextAt) {
+  const l = furnitureTagLayout(s, scale);
+  const ring = tagRing(l);
+  // Kolečko leží na kusu: maska pod ním zakryje úhlopříčky dvířek a police, ať jde označení přečíst.
+  const mask = { ...source, role: SYMBOL_MASK_ROLE };
+  const out: Primitive[] = [
+    { kind: 'fill', polygon: ring, color: MASK_COLOR, transparency: 0, source: mask },
+    { kind: 'line', points: ring, closed: true, stroke, source: { ...source, role: 'kolečko popisky' } },
+  ];
+  if (l.leader)
+    out.push({
+      kind: 'line',
+      points: [...l.leader],
+      closed: false,
+      stroke,
+      source: { ...source, role: 'odkazová čára' },
+    });
+  return [...out, text(l.center, 'center', l.mark), ...l.rows.map((r) => text(r.at, l.align, r.text))];
+}
+
 export function drawDraftText(
   d: DraftItem,
   s: TextShape,
@@ -65,10 +90,10 @@ export function drawDraftText(
   const stroke: Stroke = { pen: g.projectionPen, color: g.lineColor, lineType: g.lineType };
   const font = s.font ?? ts.fontFamily;
   const color = (s.kind === 'label' && s.textColor) || g.lineColor;
-  const text = (at: Vec2, align: 'left' | 'center' | 'right'): Primitive => ({
+  const text: TextAt = (at, align, content = s.text) => ({
     kind: 'text',
     at,
-    text: s.text,
+    text: content,
     heightMm: s.kind === 'text' ? fittedHeight(s.text, s.height, s.fit) : s.height,
     angle: 0,
     align,
@@ -79,6 +104,7 @@ export function drawDraftText(
     source: { ...source, role: 'text' },
   });
   if (s.kind === 'text') return [text(s.at, s.align ?? 'left')];
+  if (isTagShape(s)) return drawTag(s, scale, stroke, source, text);
   const l = labelLayout(s, scale);
   return [
     { kind: 'line', points: [s.tip, s.elbow, l.shelf[1]], closed: false, stroke, source },

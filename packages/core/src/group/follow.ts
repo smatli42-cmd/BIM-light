@@ -13,6 +13,7 @@ import { copyContentToStorey } from './storeys.ts';
 import { lostAnnotations, lostAnnotationsNote } from './follow-notes.ts';
 import { withMemberMarks } from '../furniture-assembly/follow.ts';
 import { followSharedParts } from '../furniture-assembly/shared-follow.ts';
+import { relinkPieces } from '../furniture/label.ts';
 import {
   groupAssemblies,
   instancesOf,
@@ -196,6 +197,22 @@ export function propagate(m: Model, source: Group, target: Group, ctx: CommandCo
   }
 }
 
+/**
+ * Popisky nábytku na kusech cílové instance patří po přenosu novým kusům na stejném místě obsahu: `was` = členové
+ * zdroje před příkazem, `order` = členové cíle před přenosem (stejné pořadí jako typ).
+ */
+function keepLabels(m: Model, was: readonly Id[], order: readonly Id[], source: Id, target: Id): Model {
+  if (was.length !== order.length) return m;
+  const now = leafMembers(m, source);
+  const fresh = leafMembers(m, target);
+  const map = new Map<Id, Id>();
+  order.forEach((id, i) => {
+    const to = fresh[now.indexOf(was[i] as Id)];
+    if (to) map.set(id, to);
+  });
+  return relinkPieces(m, map);
+}
+
 /** Po příkazu: úklid, posun instancí a přenos změny obsahu propojených instancí. */
 export function followGroups(before: Model, input: Model, ctx: CommandContext, notes?: string[]): Model {
   let m = pruneGroups(input);
@@ -217,8 +234,9 @@ export function followGroups(before: Model, input: Model, ctx: CommandContext, n
       if (target.id === source.id) continue;
       const src = m.groups[source.id];
       if (!src) continue;
-      for (const id of leafMembers(m, target.id)) replaced.add(id);
-      m = propagate(m, src, target, ctx);
+      const order = leafMembers(m, target.id);
+      for (const id of order) replaced.add(id);
+      m = keepLabels(propagate(m, src, target, ctx), leafMembers(before, src.id), order, src.id, target.id);
     }
   }
   // Kóty a značky, které na nahrazených prvcích visely a nebyly členy skupiny, zanikly – nikdy potichu (08-2).

@@ -1,33 +1,52 @@
-// Popiska nábytku vedle kusu (I1c, připomínka uživatele 2026-12-14; Revit Tag / Tag All Not Tagged): hrot
-// ve středu kusu, zalomení šikmo vpravo nahoru za rohem obrysu, text na poličce vpravo – mimo obrys kusu.
-// Odsazení je v mm na papíře, do modelu se přepočte měřítkem pohledu podlaží.
+// Kam patří nová popiska nábytku (zadání uživatele 2026-12-22): kolečko na střed kusu, bez odkazové čáry.
+// Kus s popiskou další nedostane – posuzuje se pro každý výkres zvlášť (Revit Tag All: popisky aktivního pohledu).
+import type { DraftOwner } from '../drafting/types.ts';
+import { ownedBy } from '../drafting/draw.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
-import type { FurnitureFacts } from './facts.ts';
+import { drawSection } from '../section/draw.ts';
+import { allFurnitureFacts } from './facts.ts';
+import { pieceOutline } from './piece-outline.ts';
+import { tagOutside } from './tag.ts';
 
-/** Odsazení zalomení od rohu obrysu kusu (mm na papíře). */
-export const LABEL_OFFSET_PAPER = 5;
-
-/** Kusy, na které už vede některá navázaná popiska (kus s popiskou další nedostane). */
-export function labeledFurniture(m: Model): ReadonlySet<Id> {
+/** Kusy, které na výkrese `owner` už navázanou popisku mají; bez něj kusy s popiskou v kterémkoli půdorysu. */
+export function labeledFurniture(m: Model, owner?: DraftOwner): ReadonlySet<Id> {
   const out = new Set<Id>();
-  for (const d of Object.values(m.drafts))
+  for (const d of Object.values(m.drafts)) {
+    if (owner ? !ownedBy(d, owner) : d.owner.kind !== 'storey') continue;
     if (d.shape.kind === 'label' && d.shape.link) out.add(d.shape.link.elementId);
+  }
   return out;
 }
 
-/** Měřítko prvního pohledu podlaží (jmenovatel); bez pohledu 1:100. */
-export function storeyScale(m: Model, storeyId: Id): number {
-  return Object.values(m.views).find((v) => v.storeyId === storeyId)?.scale ?? 100;
+/** Střed kolečka po kliknutí do `p`: uvnitř kusu na jeho střed, mimo kus tam, kam se kliklo. */
+export function labelCenter(m: Model, id: Id, owner: DraftOwner, p: Vec2): Vec2 {
+  const piece = pieceOutline(m, id, owner);
+  return piece && !tagOutside(p, piece) ? piece.center : p;
 }
 
-/** Hrot a zalomení popisky kusu: hrot ve středu, zalomení za pravým horním rohem obrysu. */
-export function furnitureLabelPoints(f: FurnitureFacts, scale: number): { tip: Vec2; elbow: Vec2 } {
-  const xs = f.outline.map((p) => p.x);
-  const ys = f.outline.map((p) => p.y);
-  const off = LABEL_OFFSET_PAPER * scale;
-  const maxX = xs.length ? Math.max(...xs) : f.center.x;
-  const maxY = ys.length ? Math.max(...ys) : f.center.y;
-  return { tip: f.center, elbow: { x: maxX + off, y: maxY + off } };
+/** Kusy nábytku, které řez / pohled opravdu ukazuje (ne za stěnou ani mimo hloubku pohledu). */
+export const furnitureInSection = modelMemo(
+  (sectionId: Id) => sectionId,
+  (m: Model, sectionId: Id): Id[] => {
+    const drawn = new Set(drawSection(m, sectionId).primitives.map((p) => p.source.elementId));
+    return allFurnitureFacts(m).flatMap((f) => (drawn.has(f.id) ? [f.id] : []));
+  },
+);
+
+/** Kus pod bodem výkresu řezu / pohledu (nejmenší obrys vyhraje); null = žádný. */
+export function furnitureAtSection(m: Model, sectionId: Id, p: Vec2): Id | null {
+  const owner = { kind: 'section', sectionId } as const;
+  let best: { id: Id; size: number } | null = null;
+  for (const id of furnitureInSection(m, sectionId)) {
+    const piece = pieceOutline(m, id, owner);
+    if (!piece || tagOutside(p, piece)) continue;
+    const xs = piece.outline.map((q) => q.x);
+    const ys = piece.outline.map((q) => q.y);
+    const size = (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys));
+    if (!best || size < best.size) best = { id, size };
+  }
+  return best?.id ?? null;
 }

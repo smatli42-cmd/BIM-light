@@ -87,6 +87,14 @@ export const roomLabel = (m: Model, id: Id | null) => {
   return r ? [r.number, r.name].filter((x) => x).join(' ') : '';
 };
 
+/** Obrys kusu v půdorysu a jeho střed (bez údajů, které stojí výpočet místností); null = kus neexistuje. */
+export function pieceFootprint(m: Model, id: Id): { outline: readonly Vec2[]; center: Vec2 } | null {
+  const c = m.cabinets?.[id];
+  const it = m.items?.[id];
+  const b = c ? cabinetBase(m, c) : it ? itemBase(m, it) : null;
+  return b && { outline: b.outline, center: centroid(b.outline, b.at) };
+}
+
 /** Údaje všech kusů nábytku (počítá se jednou pro model). */
 export const allFurnitureFacts = modelMemo(
   () => '',

@@ -71,5 +71,18 @@ describe(`AI scénář: ${P} / označení a výpis nábytku`, () => {
     const added = c.ai.call<string[]>('furnitureLabel.addAll', { storeyId: c.storeyId, roomId });
     expect(added).toHaveLength(1);
     expect(c.ai.call<string[]>('furnitureLabel.add', { elementIds: [a, b] })).toEqual([]);
+
+    // Zadání uživatele 2026-12-22: kolečko na středu kusu, odtažené dostane čáru, tu jde vypnout.
+    interface Tag {
+      id: string;
+      tag: { mark: string; rows: string[]; outside: boolean; leader: boolean };
+    }
+    const tag = () =>
+      must(c.ai.call<Tag[]>('draft.list', { storeyId: c.storeyId }).find((d) => d.id === added[0])).tag;
+    expect(tag()).toEqual({ mark: 'A12', rows: [], outside: false, leader: false });
+    c.ai.call('selection.move', { draftIds: added, vector: { x: 0, y: -1500 } });
+    expect(tag()).toMatchObject({ outside: true, leader: true });
+    c.ai.call('draft.update', { draftIds: added, leader: false });
+    expect(tag()).toMatchObject({ outside: true, leader: false });
   });
 });

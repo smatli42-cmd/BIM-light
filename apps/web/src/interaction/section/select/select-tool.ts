@@ -97,6 +97,8 @@ export class SectionSelectTool implements SectionTool {
   private pressDraft(p: PointerInfo): boolean {
     const id = this.drafts.pickAt(p.world);
     if (id) clickOwn(this.s, 'draftIds', id, p.shift);
+    const tag = id && !p.shift ? this.drafts.tagGrip(id, p.world) : null;
+    if (tag) this.mode = new DraftGripMode(this.sp, tag, p);
     return !!id;
   }
 

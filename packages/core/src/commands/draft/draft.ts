@@ -34,6 +34,7 @@ import {
   PROP_FIELDS,
   putDraft,
   SHAPE_SCHEMA,
+  LEADER_SCHEMA,
   LINK_SCHEMA,
   TEXT_LOOK,
   withTextDefaults,
@@ -96,6 +97,8 @@ type HatchPatch = {
   align?: TextAlign;
   textColor?: string | null;
   marker?: LabelMarker;
+  /** Popiska nábytku: odkazová čára sama (true), nebo nikdy (false). */
+  leader?: boolean;
   hatchId?: string | null;
   hatchPen?: number;
   fillColor?: string | null;
@@ -112,7 +115,8 @@ export const draftUpdate = defineCommand<
     'lineType, color (u všech tří null = Dle hladiny), role (null = bez role), annotationLayerId, locked; u šrafy ' +
     'hatchId (null = jen výplň), hatchPen, fillColor (null = bez výplně), outline; u textu a popisky text, ' +
     'height (mm na papíře), font (null = písmo stylu), bold, italic, align (jen text), textColor, ' +
-    'marker a link (jen popiska; link = popiska nábytku, null = zrušit vazbu); color a pen = barva a pero čáry popisky i barva textu. shape = nový tvar (jen ' +
+    'marker a link (jen popiska; link = popiska nábytku, null = zrušit vazbu), leader (jen popisky nábytku, i víc najednou: false = bez ' +
+    'odkazové čáry i mimo kus, true = čára se objeví sama); color a pen = barva a pero čáry popisky i barva textu. shape = nový tvar (jen ' +
     'u jedné položky). Zamčenou jde jen odemknout.',
   group: 'Kresba 2D',
   params: S.object(
@@ -131,14 +135,15 @@ export const draftUpdate = defineCommand<
       textColor: { oneOf: [{ type: 'string' }, { type: 'null' }], description: 'barva textu popisky' },
       marker: S.enumOf(LABEL_MARKERS, 'zakončení popisky'),
       link: { oneOf: [LINK_SCHEMA, { type: 'null' }], description: 'popiska nábytku (null = text pevný)' },
+      leader: LEADER_SCHEMA,
       locked: { type: 'boolean' },
     },
     ['draftIds'],
   ),
   run(model, p) {
     const { draftIds, shape, hatchId, hatchPen, fillColor, outline, ...rest } = p;
-    const { text, height, font, bold, italic, align, textColor, marker, link, ...props } = rest;
-    const look = { text, height, font, bold, italic, align, textColor, marker, link };
+    const { text, height, font, bold, italic, align, textColor, marker, link, leader, ...props } = rest;
+    const look = { text, height, font, bold, italic, align, textColor, marker, link, leader };
     const textPatch = Object.fromEntries(Object.entries(look).filter(([, v]) => v !== undefined));
     if (shape && draftIds.length !== 1) fail('invalid-params', 'Tvar jde měnit jen u jedné položky');
     const hatch = { hatchId, hatchPen, fillColor, outline };
@@ -169,16 +174,20 @@ export const draftUpdate = defineCommand<
 
 /** Vlastnosti textu na tvar: zarovnání jen u textu, barva textu a zakončení jen u popisky. */
 function textOnly(s: DraftShape, patch: Record<string, unknown>): DraftShape {
-  const { align, textColor, marker, link, ...common } = patch;
-  const own = s.kind === 'text' ? { align } : { textColor, marker, link };
+  const { align, textColor, marker, link, leader, ...common } = patch;
+  // Odkazová čára se zapíná jen u popisky nábytku; true = výchozí stav, neukládá se.
+  const tag = s.kind === 'label' && (link ?? s.link) ? { leader } : {};
+  const own = s.kind === 'text' ? { align } : { textColor, marker, link, ...tag };
   const kept = Object.fromEntries(Object.entries(own).filter(([, v]) => v !== undefined));
-  const out = { ...s, ...common, ...kept } as DraftShape & { link?: unknown };
+  const out = { ...s, ...common, ...kept } as DraftShape & { link?: unknown; leader?: boolean };
   // link = null zruší vazbu popisky na nábytek (text zůstane poslední); přepsaný text vazbu zruší taky.
   if (out.link === null || (patch['text'] !== undefined && link === undefined)) {
-    const { link: _gone, ...plain } = out;
+    const { link: _gone, leader: _line, ...plain } = out;
     return plain as DraftShape;
   }
-  return out;
+  if (out.leader !== true) return out;
+  const { leader: _on, ...auto } = out;
+  return auto as DraftShape;
 }
 
 export const draftSetVertex = defineCommand<{ draftId: Id; index: number; point: Vec2 }>({

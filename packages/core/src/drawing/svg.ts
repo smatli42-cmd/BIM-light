@@ -7,6 +7,7 @@ import { lineDashMm } from '../line-type/fit.ts';
 import { penWidthMm } from '../style/pens.ts';
 import type { PenTable } from '../style/types.ts';
 import type { Drawing, Primitive } from './primitives.ts';
+import { SYMBOL_MASK_ROLE } from '../symbol/types.ts';
 import { joinLinePrimitives } from './join-lines.ts';
 
 /** 1 mm na papíře = 96 / 25,4 px při 100 % (jako na obrazovce). */
@@ -92,6 +93,16 @@ function text(p: Extract<Primitive, { kind: 'text' }>, f: Frame, scale: number, 
   );
 }
 
+/** Úseky kresby; každý další začíná maskou. */
+function maskRuns(prims: readonly Primitive[]): Primitive[][] {
+  const runs: Primitive[][] = [[]];
+  for (const p of prims) {
+    if (p.kind === 'fill' && p.source.role === SYMBOL_MASK_ROLE) runs.push([]);
+    runs[runs.length - 1]!.push(p);
+  }
+  return runs;
+}
+
 /** SVG z kresby: výplně, pak šrafy (výplní), pak čáry a texty – stejné pořadí jako na webu. */
 export function drawingToSvg(d: Drawing, o: SvgOptions): { svg: string; width: number; height: number } {
   const f = frame(o);
@@ -100,13 +111,16 @@ export function drawingToSvg(d: Drawing, o: SvgOptions): { svg: string; width: n
   const out: string[] = [];
   // Navazující čáry 2D kresby jako jedna lomená čára (pokyn uživatele 2026-12-15, standard 2.17).
   d = { ...d, primitives: joinLinePrimitives(d.primitives) };
-  for (const p of d.primitives)
-    if (p.kind === 'fill') out.push(fill(p.polygon, p.color, 1 - p.transparency / 100, f));
-  for (const p of d.primitives)
-    if (p.kind === 'hatch' && p.fillColor) out.push(fill(p.polygon, p.fillColor, 1, f));
-  for (const p of d.primitives) {
-    if (p.kind === 'line') out.push(line(p, f, o, d.scale));
-    if (p.kind === 'text') out.push(text(p, f, d.scale, bg));
+  // Maska (značka 2D, kolečko popisky nábytku) zakryje i čáry před ní: kreslí se po úsecích mezi maskami.
+  for (const prims of maskRuns(d.primitives)) {
+    for (const p of prims)
+      if (p.kind === 'fill') out.push(fill(p.polygon, p.color, 1 - p.transparency / 100, f));
+    for (const p of prims)
+      if (p.kind === 'hatch' && p.fillColor) out.push(fill(p.polygon, p.fillColor, 1, f));
+    for (const p of prims) {
+      if (p.kind === 'line') out.push(line(p, f, o, d.scale));
+      if (p.kind === 'text') out.push(text(p, f, d.scale, bg));
+    }
   }
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${f.width}" height="${f.height}" ` +

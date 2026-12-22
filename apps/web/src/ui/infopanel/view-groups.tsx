@@ -113,8 +113,26 @@ export function PickGroup({ s }: { s: Session }) {
   );
 }
 
+/** Popsat najednou v řezu / pohledu: popiska nábytku, který je v něm vidět. */
+function SectionLabelGroup({ s, sectionId }: { s: Session; sectionId: Id }) {
+  return (
+    <Group s={s} k="popis" icon="comp-tag" title="Popsat najednou" sum="nábytek">
+      <Link
+        icon="cabinet"
+        testid="section-furniture-labels"
+        title="Popiska s označením každému kusu nábytku, který je v tomto výkresu vidět a ještě ji tu nemá"
+        onClick={() => runFurnitureLabels(s, 'furnitureLabel.addAll', { sectionId })}
+      >
+        Popsat všechen nábytek
+      </Link>
+    </Group>
+  );
+}
+
 /** Popsat najednou: značka typu všem stěnám podlaží a popiska všemu nábytku podlaží. */
 export function LabelGroup({ s }: { s: Session }) {
+  const sectionId = windowSection(s, s.active)?.id;
+  if (sectionId) return <SectionLabelGroup s={s} sectionId={sectionId} />;
   return (
     <Group s={s} k="popis" icon="comp-tag" title="Popsat najednou" sum="stěny, nábytek">
       <Link

@@ -13,6 +13,7 @@ const MARKER_NAMES: Record<LabelMarker, string> = { dot: 'Tečka', arrow: 'Šipk
 const isText = (d: DraftItem): d is DraftItem & { shape: TextShape } =>
   d.shape.kind === 'text' || d.shape.kind === 'label';
 
+type LabelShape = Extract<TextShape, { kind: 'label' }>;
 type On = (patch: Record<string, unknown>) => void;
 
 /** Pole písma pro vybrané texty a popisky; null, když výběr žádný text nemá. */
@@ -35,7 +36,9 @@ export function TextFields(p: { items: readonly DraftItem[]; on: On; show?: (tex
           on={(align) => p.on({ align })}
         />
       )}
-      {allLabel && first.kind === 'label' && <LabelRows v={first} on={p.on} />}
+      {allLabel && first.kind === 'label' && (
+        <LabelRows labels={texts.map((d) => d.shape as LabelShape)} on={p.on} />
+      )}
     </>
   );
 }
@@ -126,8 +129,9 @@ function FontRows({ v, on }: { v: TextShape; on: On }) {
   );
 }
 
-/** Barva textu popisky (zvlášť od čáry) a zakončení na hrotu. */
-function LabelRows({ v, on }: { v: Extract<TextShape, { kind: 'label' }>; on: On }) {
+/** Barva textu popisky (zvlášť od čáry), zakončení na hrotu a u popisky nábytku její údaje. */
+function LabelRows({ labels, on }: { labels: readonly LabelShape[]; on: On }) {
+  const v = labels[0] as LabelShape;
   return (
     <>
       <label class="check">
@@ -147,14 +151,17 @@ function LabelRows({ v, on }: { v: Extract<TextShape, { kind: 'label' }>; on: On
           />
         )}
       </label>
-      <Choice
-        testid="draft-marker"
-        label="Zakončení"
-        names={MARKER_NAMES}
-        value={v.marker ?? 'dot'}
-        on={(marker) => on({ marker })}
-      />
-      <LabelLinkRows link={v.link} on={on} />
+      {/* Kolečko popisky nábytku zakončení čáry nemá (stejně jako popiska okna). */}
+      {!labels.some((x) => x.link) && (
+        <Choice
+          testid="draft-marker"
+          label="Zakončení"
+          names={MARKER_NAMES}
+          value={v.marker ?? 'dot'}
+          on={(marker) => on({ marker })}
+        />
+      )}
+      {labels.every((x) => x.link) && <LabelLinkRows labels={labels} on={on} />}
     </>
   );
 }

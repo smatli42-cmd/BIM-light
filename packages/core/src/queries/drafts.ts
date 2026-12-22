@@ -9,6 +9,7 @@ import { dimText, dimValue } from '../drafting/dim2d.ts';
 import { liveDimPoints } from '../drafting/dim2d-live.ts';
 import type { Model } from '../model/types.ts';
 import { liveDraft } from '../furniture/label.ts';
+import { isTagShape, tagContent, tagOutside } from '../furniture/tag.ts';
 import type { Id } from '../ids/index.ts';
 import { defineQuery } from './types.ts';
 
@@ -22,6 +23,15 @@ function dimInfo(m: Model, d: DraftItem) {
   return { value, text: dimText(s.dim, value, s.text), linked: !!s.refs?.length };
 }
 
+/** Popiska nábytku: obsah kolečka a stav odkazové čáry; živý obrys kusu se v tvaru nevrací. */
+function tagInfo(d: DraftItem) {
+  if (!isTagShape(d.shape)) return {};
+  const { tag: _live, ...shape } = d.shape;
+  const { mark, rows, piece } = tagContent(d.shape);
+  const outside = tagOutside(d.shape.elbow, piece);
+  return { shape, tag: { mark, rows, outside, leader: outside && d.shape.leader !== false } };
+}
+
 export const draftList = defineQuery<{ storeyId?: Id; sectionId?: Id }, unknown>({
   name: 'draft.list',
   label: '2D kresba',
@@ -29,7 +39,9 @@ export const draftList = defineQuery<{ storeyId?: Id; sectionId?: Id }, unknown>
     'Položky 2D kresby (volitelně jen storeyId = půdorys podlaží, nebo sectionId = řez): id, kind (line, ' +
     'polyline, arc, circle, hatch), name, owner, shape (souřadnice v mm), vertices (úchyty pro ' +
     'draft.setVertex), length (délka / obvod), area (u šrafy bez ostrůvků, m²), pen, lineType, color, ' +
-    'annotationLayerId, locked; kóta 2D (kind dim) navíc value (mm / °), text a linked (navázaná). Popiska nábytku (shape.link) má text živě z údajů kusu.',
+    'annotationLayerId, locked; kóta 2D (kind dim) navíc value (mm / °), text a linked (navázaná). Popiska nábytku (shape.link) má text živě z údajů kusu, ' +
+    'elbow = střed kolečka, tip = střed kusu; tag = { mark v kolečku, rows vedle něj, outside = kolečko je mimo kus, ' +
+    'leader = kreslí se odkazová čára }.',
   group: 'Kresba 2D',
   params: S.object({ storeyId: S.id, sectionId: S.id }, []),
   run: (m, p) =>
@@ -51,6 +63,7 @@ export const draftList = defineQuery<{ storeyId?: Id; sectionId?: Id }, unknown>
         length: r1(shapeLength(d.shape)),
         ...(d.shape.kind === 'hatch' && { area: Math.round(hatchArea(d.shape) / 1e4) / 100 }),
         ...dimInfo(m, d),
+        ...tagInfo(d),
       })),
 });
 

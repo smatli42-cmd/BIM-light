@@ -68,8 +68,9 @@ export function shapeVertices(s: DraftShape): Vec2[] {
       return [...s.boundary.points, ...s.holes.flatMap((h) => h.points)];
     case 'text':
       return [s.at];
+    // Popiska nábytku má jediný úchyt – střed kolečka.
     case 'label':
-      return [s.tip, s.elbow];
+      return s.link ? [s.elbow] : [s.tip, s.elbow];
     case 'dim':
       return [...s.points];
   }
@@ -109,7 +110,7 @@ export function withVertex(s: DraftShape, index: number, to: Vec2): DraftShape {
     case 'text':
       return { ...s, at: to };
     case 'label':
-      return index === 0 ? { ...s, tip: to } : { ...s, elbow: to };
+      return index === 0 && !s.link ? { ...s, tip: to } : { ...s, elbow: to };
     case 'dim':
       return { ...s, points: set(s.points, index) };
   }

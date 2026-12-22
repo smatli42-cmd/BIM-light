@@ -54,7 +54,9 @@ export function shapeSegments(s: DraftShape): Path[] {
     // Text nemá čáry (výběr podle rámečku textu, drafting/text.ts); popiska jen odkazovou čáru.
     case 'text':
       return [];
+    // Popiska nábytku čáru počítá živě podle obrysu kusu (furniture/tag.ts), uloženou nemá.
     case 'label':
+      if (s.link) return [];
       return [{ kind: 'line', start: s.tip, end: s.elbow }];
     // Kóta 2D (ED4): čáry kóty z uložených bodů (výběr, přichycení); oblasti šrafy ji nepočítají.
     case 'dim':

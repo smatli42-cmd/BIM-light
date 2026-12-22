@@ -71,3 +71,5 @@ export const defaultSymbolCategories = (): Record<Id, SymbolCategory> =>
 
 /** Barva maskovací plochy = barva papíru (tovární hodnota, ne volba generátoru; návrh Značky 2D). */
 export const MASK_COLOR = '#ffffff';
+/** Role maskovací výplně: zakryje vše nakreslené před ní, i čáry (značka 2D, kolečko popisky nábytku). */
+export const SYMBOL_MASK_ROLE = 'maska značky';

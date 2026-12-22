@@ -72,6 +72,7 @@ export * as scenes_podlazi from './scenes-podlazi.ts';
 export * as scenes_pohledy_upravy from './scenes-pohledy-upravy.ts';
 export * as scenes_pohledy from './scenes-pohledy.ts';
 export * as scenes_police from './scenes-police.ts';
+export * as scenes_popiska from './scenes-popiska.ts';
 export * as scenes_posuvne_dvere from './scenes-posuvne-dvere.ts';
 export * as scenes_potvrzeni from './scenes-potvrzeni.ts';
 export * as scenes_povrchove_srafy from './scenes-povrchove-srafy.ts';

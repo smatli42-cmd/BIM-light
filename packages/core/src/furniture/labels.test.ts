@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { fixture, room, type Fixture } from '../testing/fixture.ts';
-import { allFurnitureFacts, LABEL_OFFSET_PAPER, labeledFurniture, storeyScale } from './index.ts';
+import { allFurnitureFacts, labeledFurniture } from './index.ts';
 
 const cab = (f: Fixture, x: number, y = 300) =>
   f.run('cabinet.create', {
@@ -27,7 +27,7 @@ function scene() {
 }
 
 describe('připomínka uživatele 2026-12-14 (I1c): popisky nábytku', () => {
-  it('pravidla: Přidat popisku – navázaná, s označením, hrot v kusu, text mimo obrys podle měřítka', () => {
+  it('pravidla: Přidat popisku – navázaná, s označením, kolečko na středu kusu', () => {
     const { f, a } = scene();
     const [d] = f.run('furnitureLabel.add', { elementIds: [a] });
     const s = f.model.drafts[d as Id]?.shape;
@@ -35,9 +35,7 @@ describe('připomínka uživatele 2026-12-14 (I1c): popisky nábytku', () => {
     if (s?.kind !== 'label') throw new Error('popiska');
     const fa = allFurnitureFacts(f.model).find((x) => x.id === a);
     expect(s.tip).toEqual(fa?.center);
-    const maxX = Math.max(...(fa?.outline.map((p) => p.x) ?? []));
-    const off = LABEL_OFFSET_PAPER * storeyScale(f.model, f.storeyId);
-    expect(s.elbow.x).toBeCloseTo(maxX + off);
+    expect(s.elbow).toEqual(fa?.center);
     expect(f.model.drafts[d as Id]?.owner).toEqual({ kind: 'storey', storeyId: f.storeyId });
   });
 

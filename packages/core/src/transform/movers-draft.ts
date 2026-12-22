@@ -7,6 +7,7 @@ import { draftOf } from '../commands/draft/shared.ts';
 import { bakeDim, relinkCopies } from '../drafting/dim2d-live.ts';
 import { mapShape, shapeVertices, translateShape } from '../drafting/transform.ts';
 import type { DraftItem } from '../drafting/types.ts';
+import { relinkLabels } from '../furniture/label.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { effectiveFrame } from '../section/frame.ts';
@@ -58,7 +59,8 @@ export const draftMover: Mover = {
         map.set(id, c.id);
         return c;
       });
-      return relinkCopies(batch, map);
+      // Popiska nábytku zkopírovaná s kusem patří kopii kusu (skříně a předměty mapa už má).
+      return relinkLabels(relinkCopies(batch, map), maps[i] ?? map);
     });
     return { model: putDrafts(model, copies), created: copies.map((d) => d.id) };
   },
@@ -92,7 +94,7 @@ export const draftShaper: Shaper = {
         map.set(id, c.id);
         return [c];
       });
-      return relinkCopies(batch, map);
+      return relinkLabels(relinkCopies(batch, map), maps[i] ?? map);
     });
     return { model: putDrafts(model, copies), created: copies.map((d) => d.id) };
   },

@@ -4,8 +4,10 @@
 // dokončí, Backspace ubere bod, Esc zruší. Model mění jen příkaz draft.create (jako AI).
 import {
   dist,
+  labelCenter,
   linkedLabelText,
   trackerPoint,
+  type DraftOwner,
   type DraftPath,
   type DraftShape,
   type Id,
@@ -62,6 +64,8 @@ export class DraftEngine {
   through: Vec2 | null = null;
   cur: Vec2 | null = null;
   snapRes: DraftSnap | null = null;
+  /** Popiska nábytku: kus pod prvním klikem (hrotem). */
+  private link: LabelLink | null = null;
   private last: { world: Vec2; shift: boolean; alt: boolean } | null = null;
 
   constructor(
@@ -147,18 +151,30 @@ export class DraftEngine {
 
   private addFixed(q: Vec2) {
     this.points.push(q);
+    if (this.kind === 'label' && this.points.length === 1) this.link = this.host.labelLink?.(q) ?? null;
     clearTyped(this.s.typed);
     if (this.points.length < pointsNeeded(this.kind, this.d)) return;
     const shape = shapeFromPoints(this.kind, this.d, this.points);
     this.points = [];
-    if (shape?.kind === 'text' || shape?.kind === 'label') return this.askText(shape);
+    if (shape?.kind === 'text' || shape?.kind === 'label') return this.askText(this.linked(shape));
     if (shape) this.create(shape);
+  }
+
+  /** Popiska s hrotem v kusu nábytku = kolečko: klik uvnitř kusu na jeho střed, mimo kus tam, kam se kliklo. */
+  private linked<T extends DraftShape>(shape: T): T {
+    if (shape.kind !== 'label' || !this.link) return shape;
+    const o = this.host.owner();
+    const owner: DraftOwner | null =
+      'storeyId' in o ? { kind: 'storey', ...o } : 'sectionId' in o ? { kind: 'section', ...o } : null;
+    if (!owner) return shape;
+    const elbow = labelCenter(this.s.model, this.link.elementId, owner, shape.elbow);
+    return { ...shape, elbow, link: this.link };
   }
 
   /** Text a popiska: pole pro text u vloženého bodu, Enter vytvoří (prázdný text nic). */
   private askText(shape: Extract<DraftShape, { kind: 'text' | 'label' }>) {
     const at = shape.kind === 'text' ? shape.at : shape.elbow;
-    const link = shape.kind === 'label' ? (this.host.labelLink?.(shape.tip) ?? null) : null;
+    const link = (shape.kind === 'label' && shape.link) || null;
     const linked = link ? linkedLabelText(this.s.model, link) : null;
     const initial = linked ?? (shape.kind === 'label' ? (this.host.labelText?.(shape.tip) ?? '') : '');
     this.s.valueEdit = {
@@ -167,7 +183,7 @@ export class DraftEngine {
       text: true,
       commit: (text) => {
         // Výšku doplní jádro ze stylu pohledu (Texty a popisky; připomínka uživatele 2026-12-12).
-        const { height: _preview, ...rest } = shape;
+        const { height: _preview, link: _link, ...rest } = shape as Extract<DraftShape, { kind: 'label' }>;
         const t = text.trim();
         // Nepřepsaný text popisky nábytku zůstane navázaný na kus; přepsaný = obyčejná popiska.
         const keep = link && linked !== null && t === linked ? { link } : {};
@@ -227,7 +243,10 @@ export class DraftEngine {
   previewShape(): DraftShape | null {
     const q = this.cur;
     if (!q || !this.points.length) return null;
-    if (!this.chain) return partialShape(this.kind, this.d, [...this.points, q]);
+    if (!this.chain) {
+      const shape = partialShape(this.kind, this.d, [...this.points, q]);
+      return shape && this.linked(shape);
+    }
     const path = this.chainSeg(q);
     const pts = [...this.points, q];
     const bulges = [...this.bulges, path.kind === 'arc' ? path.bulge : 0];

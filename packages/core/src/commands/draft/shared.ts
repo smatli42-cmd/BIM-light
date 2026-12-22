@@ -112,7 +112,8 @@ export function withTextDefaults(m: Model, owner: DraftOwner, s: DraftShape): Dr
 
 /** Navázaná popiska nábytku (I1c): kus musí existovat, uložený text = aktuální text z údajů kusu. */
 function linkedDefaults(m: Model, owner: DraftOwner, s: DraftShape & { kind: 'label' }, link: LabelLink) {
-  const fields = link.fields.length ? [...new Set(link.fields)] : (['mark'] as LabelField[]);
+  // Označení je v kolečku vždy, další údaje v daném pořadí vedle něj.
+  const fields: LabelField[] = [...new Set<LabelField>(['mark', ...link.fields])];
   // Smazaný kus: vazba i poslední text zůstanou (popiska jde dál upravit); nová vazba se ověří v draft.create.
   const live = linkedLabelText(m, { elementId: link.elementId, fields }) ?? s.text;
   const { link: _l, ...rest } = s;
@@ -126,11 +127,18 @@ export const LINK_SCHEMA: JsonSchema = S.object(
     fields: {
       type: 'array',
       items: S.enumOf(LABEL_FIELDS, 'údaj kusu'),
-      description: 'údaje v pořadí: mark (označení), name, size (š × h × v), material, room; prázdné = mark',
+      description:
+        'údaje: mark (označení, vždy v kolečku), vedle kolečka v pořadí name, size (š × h × v), material, room',
     },
   },
   ['elementId', 'fields'],
 );
+
+export const LEADER_SCHEMA: JsonSchema = {
+  type: 'boolean',
+  description:
+    'jen popiska nábytku: odkazová čára sama, když je kolečko mimo kus (true, výchozí), nebo nikdy (false)',
+};
 
 /** Skupina anotací nové kresby: zadaná, jinak „Kresba 2D“, jinak aktivní skupina pohledu (Rozhodl Code 3). */
 export function draftLayer(m: Model, owner: DraftOwner, given?: Id): Id {
@@ -180,7 +188,8 @@ export const SHAPE_SCHEMA: JsonSchema = {
     'null = jen výplň, hatchPen, fillColor nebo null, outline = kreslit obrys), text (at = vložný bod vlevo, ' +
     'text, height = výška písma v mm na papíře, výchozí ze stylu pohledu, align left / center / right), ' +
     'label = popiska (tip = hrot, elbow = zalomení, text nad vodorovnou poličkou, height, textColor = barva ' +
-    'textu, marker dot / arrow / none, dim = kóta 2D (ED4), link = popiska nábytku: text živě z údajů kusu – text pak může být prázdný). Text i popiska: font (rodina písma, null = písmo stylu), bold, italic',
+    'textu, marker dot / arrow / none, dim = kóta 2D (ED4), link = popiska nábytku: kolečko se středem v elbow a označením kusu, text živě z údajů kusu – text pak může být prázdný, ' +
+    'tip se doplní na střed kusu, leader = odkazová čára). Text i popiska: font (rodina písma, null = písmo stylu), bold, italic',
   oneOf: [
     S.object({ kind: kind('line', 'čára'), a: S.point, b: S.point }, ['kind', 'a', 'b']),
     S.object({ kind: kind('polyline', 'řetězová čára'), path: PATH }, ['kind', 'path']),
@@ -233,6 +242,7 @@ export const SHAPE_SCHEMA: JsonSchema = {
         textColor: { oneOf: [{ type: 'string' }, { type: 'null' }], description: 'barva textu; null = čáry' },
         marker: S.enumOf(LABEL_MARKERS, 'zakončení na hrotu'),
         link: LINK_SCHEMA,
+        leader: LEADER_SCHEMA,
         ...TEXT_LOOK,
       },
       ['kind', 'tip', 'elbow', 'text'],

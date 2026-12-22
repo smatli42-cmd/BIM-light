@@ -22,7 +22,11 @@ export class DraftGripMode implements Mode {
   move(p: PointerInfo) {
     const { screen: a } = this.start;
     if (!this.at && Math.hypot(p.screen.x - a.x, p.screen.y - a.y) <= DRAG_PX) return;
-    this.snap = this.sp.snap(p.world, { shift: p.shift, alt: p.alt, exclude: this.grip.id });
+    const { x, y } = this.grip.offset ?? { x: 0, y: 0 };
+    this.snap = this.sp.snap(
+      { x: p.world.x + x, y: p.world.y + y },
+      { shift: p.shift, alt: p.alt, exclude: this.grip.id },
+    );
     this.at = this.snap.point;
   }
 

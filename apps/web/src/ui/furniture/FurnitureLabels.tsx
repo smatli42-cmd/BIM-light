@@ -2,6 +2,7 @@
 // vybraným kusům, „Popsat nábytek“ v místnosti a „Popsat všechen nábytek“ podlaží (Revit Tag All Not
 // Tagged). Logika je v jádře (furnitureLabel.add / addAll – stejně jako AI); tady tlačítka a hláška.
 import { furnitureFactsOf, labeledFurniture, type Id } from '@bim-light/core';
+import { activeSectionId } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 
@@ -20,23 +21,33 @@ export function runFurnitureLabels(s: Session, name: string, params: unknown) {
   s.toast(n ? addedLabelsText(n) : 'Všechny kusy už popisku mají');
 }
 
-/** Vybrané skříně a předměty: Přidat popisku (každému kusu bez popisky jednu). */
+/** Výkres, do kterého popisky patří: otevřený řez / pohled, jinak půdorys. */
+const target = (s: Session) => {
+  const sectionId = activeSectionId(s);
+  return sectionId ? { sectionId } : {};
+};
+
+/** Vybrané skříně a předměty: Přidat popisku (každému kusu bez popisky na tomto výkrese jednu). */
 export function SelectedFurnitureLabels({ s }: { s: Session }) {
   const ids = [...s.selection.of('cabinetIds'), ...s.selection.of('itemIds')].filter(
     (id) => !!furnitureFactsOf(s.model, id),
   );
   if (!ids.length) return null;
-  const done = labeledFurniture(s.model);
+  const to = target(s);
+  const done = labeledFurniture(
+    s.model,
+    to.sectionId ? { kind: 'section', sectionId: to.sectionId } : undefined,
+  );
   const free = ids.filter((id) => !done.has(id));
   return (
     <Section
       title="Popiska nábytku"
-      info="Popiska vedle kusu s jeho označením; kus s popiskou další nedostane."
+      info="Kolečko s označením na středu kusu. Odtažené mimo kus dostane odkazovou čáru (vypne se ve vlastnostech popisky). Kus s popiskou další nedostane."
     >
       <button
         data-testid="furniture-label-add"
         disabled={!free.length}
-        onClick={() => runFurnitureLabels(s, 'furnitureLabel.add', { elementIds: free })}
+        onClick={() => runFurnitureLabels(s, 'furnitureLabel.add', { elementIds: free, ...to })}
       >
         Přidat popisku{ids.length > 1 ? ` (${free.length})` : ''}
       </button>
