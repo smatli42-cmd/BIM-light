@@ -187,7 +187,8 @@ export function propagate(m: Model, source: Group, target: Group, ctx: CommandCo
     const excluded = slots.flatMap((i) => (leaves[i] ? [leaves[i]] : []));
     return {
       ...placed,
-      groups: { ...placed.groups, [target.id]: { ...target, memberIds: r.memberIds, excluded } },
+      // Členy brát z `placed`: sestavy v něm dostaly zpět svá id (fronta S2-3).
+      groups: { ...placed.groups, [target.id]: { ...(placed.groups[target.id] as Group), excluded } },
     };
   } catch (e) {
     if (e instanceof CommandFailure) return detached(m, target, ctx);

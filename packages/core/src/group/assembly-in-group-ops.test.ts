@@ -71,9 +71,7 @@ describe(`${N}: sestava ve skupině – smazání, podlaží, vyloučený prvek`
     expect(c.ai.call('model.integrity')).toMatchObject({ errors: 0 });
   });
 
-  // fronta S2-3: po propisu odkazuje skupina kopie na sestavu, která v modelu není (group/follow.ts). Až se
-  // opraví, `.fails` smazat.
-  it.fails(`fronta S2-3 – ${N}: propis do propojené kopie nechá vyloučený tentýž kus sestavy`, () => {
+  it(`fronta S2-3 – ${N}: propis do propojené kopie nechá vyloučený tentýž kus sestavy`, () => {
     const { c, pieces, a, g, asm, groups, cabs } = scene();
     c.ai.call('group.copy', { groupId: g, vector: { x: 0, y: 4000 }, count: 1, linked: true });
     const copy = () => must(groups().find((x) => x.id !== g));
