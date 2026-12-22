@@ -30,11 +30,11 @@ const CUT: Readonly<Record<BeamEndCutKind, CutLine>> = {
 };
 
 /** Co je na dlaždici kromě trámu: druhý prvek, střecha, odkloněná rovina řezu. */
-function around(kind: BeamEndCutKind, e: P2, n: P2): string {
+function around(kind: BeamEndCutKind, e: P2, n: P2, w: number): string {
   const rise = Math.tan(rad(SLOPE));
   if (kind === 'roof')
     return `<path class="rf" d="M${f1(e[0] - 34)} ${f1(e[1] + 34 * rise - 9)}L${f1(e[0] + 3)} ${f1(e[1] - 12)}v19"/>`;
-  if (kind === 'roofPlane') return `<path class="rf" d="M6 ${f1(e[1] + 13)}L${W - 5} ${f1(e[1] - 12)}"/>`;
+  if (kind === 'roofPlane') return `<path class="rf" d="M6 ${f1(e[1] + 13)}L${w - 5} ${f1(e[1] - 12)}"/>`;
   if (kind === 'angle')
     return line('e', [e[0] - n[0] * 9, e[1] - n[1] * 9], [e[0] + n[0] * 11, e[1] + n[1] * 11]);
   return '';
@@ -48,17 +48,17 @@ function behind(kind: BeamEndCutKind, e: P2): string {
   return poly('k', beamShape(far, e, T, [null, tilted(180 - SLOPE, -MITER)], 'center').pts);
 }
 
-/** Piktogram zakončení konce trámu. */
-export function cutTile(kind: BeamEndCutKind): string {
+/** Piktogram zakončení konce trámu (Editor typů ho má širší). */
+export function cutTile(kind: BeamEndCutKind, w = W, h = H): string {
   const upright = kind === 'roofPlane';
-  const e: P2 = upright ? [W / 2, 13] : [W - 13, 10];
+  const e: P2 = upright ? [w / 2, 13] : [w - 13, 10];
   const a = rad(upright ? 90 : SLOPE);
   const start: P2 = [e[0] - 60 * Math.cos(a), e[1] + 60 * Math.sin(a)];
   const s = beamShape(start, e, T, [null, CUT[kind]], 'center');
   return diagram(
-    W,
-    H,
-    behind(kind, e) + poly('m', s.pts) + line('he2', s.pts[1], s.pts[2]) + around(kind, e, s.n),
+    w,
+    h,
+    behind(kind, e) + poly('m', s.pts) + line('he2', s.pts[1], s.pts[2]) + around(kind, e, s.n, w),
   );
 }
 

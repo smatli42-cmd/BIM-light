@@ -56,6 +56,10 @@ const OWN_ICONS = {
   'beam-join': ['M3 20V9l5-5', 'M8 4h13', 'M3 9l5-5', 'M8 4v5H3', 'M14 9l3 3-3 3'],
   // Trám krovu: příčná vazba – krokve přesahují kleštinu, sloupek pod vrcholem.
   beam: ['M2 18L12 6l10 12', 'M5 14.4h14', 'M12 6v8.4'],
+  // Kus trámu v axonometrii, sloupek na patce a madlo na sloupku (sekce Editoru typů – trámy a zábradlí).
+  'beam-piece': ['M4 15L15 5l5 2v5L9 21l-5-2z', 'M4 15l5 2 11-10', 'M9 17v4'],
+  'rail-post': ['M9 4h6v16H9z', 'M5 20h14'],
+  handrail: ['M3 9h18', 'M12 12v1', 'c:12,9,3'],
   'roof-hip': ['M3 6h18v12H3z', 'M3 6l5 6h8l5-6', 'M3 18l5-6', 'M21 18l-5-6'],
   'roof-gable': ['M3 6h18v12H3z', 'M3 12h18'],
   'roof-halfhip': ['M3 6h18v12H3z', 'M6 12h12', 'M3 8l3 4-3 4', 'M21 8l-3 4 3 4'],
