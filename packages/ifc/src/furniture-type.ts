@@ -18,7 +18,8 @@ export interface TypeInfo {
   readonly cls: ItemIfcClass;
   readonly predefined: string;
   readonly name: string;
-  readonly mark: string;
+  /** Označení typu; chybí = společné označení kusů, když je mají stejné. */
+  readonly mark?: string;
   /** Význam druhu, který výčet IFC4 nemá (USERDEFINED). */
   readonly kind: string;
   readonly maker?: string;
@@ -40,6 +41,7 @@ export interface PieceInfo {
 
 interface Used {
   readonly info: TypeInfo;
+  readonly marks: Set<string>;
   readonly shapes: Map<string, { shape: WrittenShape; els: Raw[]; id: string }>;
 }
 
@@ -64,7 +66,7 @@ export class FurnitureWriter {
       v > 0 ? [this.single(name, typed('IFCPOSITIVELENGTHMEASURE', { raw: real(v) }))] : [];
     const status = [typed('IFCLABEL', str(STATUS[p.status]))];
     const props = [
-      this.single('Reference', typed('IFCIDENTIFIER', str(t.mark || t.name))),
+      this.single('Reference', typed('IFCIDENTIFIER', str(t.name))),
       w.add('IfcPropertyEnumeratedValue', [str('Status'), null, status, null]),
       ...(t.cls === 'IfcFurniture'
         ? [
@@ -82,7 +84,7 @@ export class FurnitureWriter {
 
   /** Zapíše kus do rodičovského umístění (podlaží nebo sestava ve výšce `elevation`). */
   piece(t: TypeInfo, p: PieceInfo, parent: { placement: Raw; elevation: number }): Raw {
-    const used = this.types.get(t.key) ?? { info: t, shapes: new Map() };
+    const used = this.types.get(t.key) ?? { info: t, marks: new Set<string>(), shapes: new Map() };
     const key = JSON.stringify(p.groups);
     const s = used.shapes.get(key) ?? { shape: this.shapes.write(p.groups), els: [], id: p.id };
     const { origin, ex, z0 } = p.frame;
@@ -101,6 +103,7 @@ export class FurnitureWriter {
     // Typ a tvar se zapamatují až po celém zápisu – kus, který spadl, v nich nezůstane.
     this.types.set(t.key, used);
     used.shapes.set(key, s);
+    used.marks.add(p.mark);
     s.els.push(entity);
     return entity;
   }
@@ -122,7 +125,7 @@ export class FurnitureWriter {
   finish(): Map<string, { type: Raw; els: Raw[] }> {
     const { w } = this.c;
     const out = new Map<string, { type: Raw; els: Raw[] }>();
-    for (const { info: t, shapes } of this.types.values()) {
+    for (const { info: t, marks, shapes } of this.types.values()) {
       const list = [...shapes.values()];
       const sets = this.manufacturer(t);
       // Kusy s různými mírami mají víc tvarů: typ pak geometrii nenese (IFC ji chce společnou všem kusům).
@@ -135,7 +138,7 @@ export class FurnitureWriter {
         null,
         sets.length ? sets : null,
         maps,
-        str(t.mark),
+        str(t.mark ?? (marks.size === 1 ? ([...marks][0] ?? '') : '')),
         str(t.kind),
         ...(t.cls === 'IfcFurniture' ? [en('NOTDEFINED')] : []),
         en(t.predefined),

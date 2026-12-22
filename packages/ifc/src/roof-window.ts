@@ -21,7 +21,7 @@ import { partitioning } from './window-enums.ts';
 type Pt = [number, number, number];
 
 function faceSet(c: IfcContext, pts: Pt[], tris: number[][]): Raw {
-  const list = c.w.add('IfcCartesianPointList3D', [pts, null]);
+  const list = c.w.add('IfcCartesianPointList3D', [pts]);
   return c.w.add('IfcTriangulatedFaceSet', [list, null, bool(true), tris.map((t) => t.map(int)), null]);
 }
 

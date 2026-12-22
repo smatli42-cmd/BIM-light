@@ -102,7 +102,6 @@ export function cabinetPiece(
       cls: 'IfcFurniture',
       predefined,
       name: c.name,
-      mark,
       kind,
     },
     piece: {
@@ -158,7 +157,7 @@ export function worktopPiece(m: Model, w: Worktop): Prepared {
     predefined: 'USERDEFINED',
   } as const;
   return {
-    type: { ...type, name, mark: '', kind: 'Pracovní deska' },
+    type: { ...type, name, kind: 'Pracovní deska' },
     piece: {
       id: w.id,
       name: w.name,

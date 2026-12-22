@@ -89,7 +89,7 @@ T2–T5 a fáze B schváleny uživatelem a sloučeny do `main` 2026-12-22. Ukáz
 
 Přepočet jednoho kusu po změně míry trvá asi 30 ms, stejné míry se berou z paměti.
 
-## T6 – akceptační list (testy `packages/ifc/src/furniture.test.ts`, čtení zpět knihovnou web-ifc)
+## T6 – akceptační list (testy `packages/ifc/src/furniture*.test.ts`, čtení zpět knihovnou web-ifc)
 
 1. Předmět má třídu podle funkce typu (sanita `IfcSanitaryTerminal`, nábytek `IfcFurniture`, spotřebič
    `IfcElectricAppliance`, radiátor `IfcSpaceHeater`…) a typ; stejné kusy, i natočené, sdílejí typ a geometrii.
@@ -181,6 +181,7 @@ berou z paměti.
   `IfcElementAssembly`; v podlaží je zapsaná ona, její díly jen v ní.
 - **Typ v IFC (T6):** předmět = typ z projektu; stejné skříně = jeden typ (klíč Označení po druzích), pracovní deska =
   typ podle materiálu a tloušťky. Mají-li kusy typu různé míry, nese geometrii každý tvar zvlášť a typ ji nemá.
+  GlobalId typu skříně se odvozuje od první stejné skříně v projektu – když ji smažeš nebo upravíš, typ zbylých ho změní.
 - **Místnost (T6):** nábytek patří do podlaží jako ostatní prvky, vztah k místnosti se nezapisuje.
 - **Doplňky a štafáž (T6)** se do IFC nepřenášejí (tabulka funkcí, `navrh-jednotny-predmet` 3.3); hláška je spočítá.
 - **Druh, který IFC4 nezná (T6)** (průchodka `CABLEARRANGER` je až v IFC4.3), se zapíše jako `USERDEFINED` s názvem

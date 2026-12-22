@@ -85,11 +85,38 @@ export async function ifcReader() {
   };
 }
 
-/** Chyby zápisu STEP: odkaz na neexistující entitu, opakované GlobalId, nečíslo. Prázdné = v pořádku. */
+const IFC4 = new Map(
+  Object.entries(WebIFC.IFC4).map(([name, cls]) => [name.toUpperCase(), (cls as { length: number }).length]),
+);
+/** Entity s odvozenými atributy (*), které konstruktor knihovny nemá. */
+const DERIVED: Record<string, number> = { IFCSIUNIT: 4, IFCGEOMETRICREPRESENTATIONSUBCONTEXT: 10 };
+
+/** Počet atributů na nejvyšší úrovni zápisu (texty už jsou prázdné). */
+function attributes(args: string): number {
+  let [depth, n] = [0, 1];
+  for (const ch of args) {
+    if (ch === '(') depth++;
+    else if (ch === ')') depth--;
+    else if (ch === ',' && !depth) n++;
+  }
+  return n;
+}
+
+/** Entity, které IFC4 nezná nebo mají jiný počet atributů, než předepisuje schéma. */
+function schemaProblems(data: string): string[] {
+  const out = new Set<string>();
+  for (const [, name = '', args = ''] of data.matchAll(/^#\d+=(\w+)\((.*)\);$/gm)) {
+    const [want, have] = [DERIVED[name] ?? IFC4.get(name), attributes(args)];
+    if (want !== have) out.add(`${name} má ${have} atributů, IFC4 ${want ?? 'ji nezná'}`);
+  }
+  return [...out];
+}
+
+/** Chyby zápisu STEP: atributy podle IFC4, odkaz na neexistující entitu, opakované GlobalId, nečíslo. Prázdné = v pořádku. */
 export function stepProblems(text: string): string[] {
-  const out: string[] = [];
   const known = new Set([...text.matchAll(/^#(\d+)=/gm)].map((m) => m[1]));
   const data = text.replace(/'(?:[^']|'')*'/g, "''");
+  const out = schemaProblems(data);
   for (const [, ref] of data.matchAll(/#(\d+)(?!\d*=)/g)) if (!known.has(ref)) out.push(`odkaz #${ref}`);
   const ids = [...text.matchAll(/^#\d+=IFC\w+\('([0-9A-Za-z_$]{22})',/gm)].map((m) => m[1] as string);
   const seen = new Set<string>();

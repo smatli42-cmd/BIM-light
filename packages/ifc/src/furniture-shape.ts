@@ -91,7 +91,7 @@ export class ShapeWriter {
 
   private faceSet(p: Mesh): Raw {
     const { w } = this.c;
-    const list = w.add('IfcCartesianPointList3D', [p.points, null]);
+    const list = w.add('IfcCartesianPointList3D', [p.points]);
     const tris = p.triangles.map((t) => t.map((i) => int(i + 1)));
     return w.add('IfcTriangulatedFaceSet', [list, null, bool(p.closed), tris, null]);
   }

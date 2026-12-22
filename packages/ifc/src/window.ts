@@ -147,7 +147,7 @@ function body(
       const [x, y] = to({ x: part.mesh[i] as number, y: part.mesh[i + 1] as number });
       pts.push([x, y, (part.mesh[i + 2] as number) - base]);
     }
-    const list = c.w.add('IfcCartesianPointList3D', [pts, null]);
+    const list = c.w.add('IfcCartesianPointList3D', [pts]);
     const idx = Array.from({ length: pts.length / 3 }, (_, k) => [
       int(3 * k + 1),
       int(3 * k + 2),

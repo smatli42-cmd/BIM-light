@@ -64,7 +64,7 @@ function compare(m: Model) {
 }
 
 describe(`${T}: předměty a nábytek v IFC`, () => {
-  it.each(['koupelna', 'kuchyn', 'sestavy', 'spotrebice', 'sablony-tvary', 'a3b'])(
+  it.each(['koupelna', 'osazeni', 'kuchyn', 'sestavy', 'spotrebice', 'sablony-tvary', 'a3b'])(
     `${T} 3: ukázka %s – obálky (0,1 mm) i objemy těles v IFC sedí s 3D modelem, soubor je platný`,
     { timeout: 60_000 },
     (key) => {

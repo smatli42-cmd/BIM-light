@@ -58,6 +58,15 @@ class Assemblies {
   }
 }
 
+/** Společný výpočet přes všechny kusy: když ho jeden vadný kus shodí, zapíšou se ostatní bez něj. */
+function orElse<T>(compute: () => T, fallback: T): T {
+  try {
+    return compute();
+  } catch {
+    return fallback;
+  }
+}
+
 /** Id první stejné skříně v pořadí projektu pro každou skříň. */
 function firstOfSame(m: Model): Map<Id, Id> {
   const first = new Map<string, Id>();
@@ -104,8 +113,8 @@ export function writeFurniture(c: IfcContext, m: Model, storeys: Storeys): Furni
       });
     }
   };
-  const marks = furnitureMarks(m);
-  const same = firstOfSame(m);
+  const marks = orElse(() => furnitureMarks(m), new Map<Id, string>());
+  const same = orElse(() => firstOfSame(m), new Map<Id, Id>());
   const [items, omitted] = exportedItems(m);
   c.report.omitted.push(...omitted);
   each('item', items, (it) => itemPiece(m, it, marks));
@@ -121,7 +130,11 @@ export function writeFurniture(c: IfcContext, m: Model, storeys: Storeys): Furni
 /** Předměty k zápisu a ty, které do IFC podle funkce typu nepatří (doplněk a štafáž). */
 function exportedItems(m: Model) {
   const all = Object.values(m.items ?? {});
-  const out = (it: Item) => !!m.itemTypes[it.typeId] && !typeIfcClass(m.itemTypes[it.typeId]);
+  // Neznámou funkci typu (poškozený soubor) ohlásí až zápis kusu.
+  const out = (it: Item) => {
+    const t = m.itemTypes[it.typeId];
+    return !!t && orElse(() => !typeIfcClass(t), false);
+  };
   const omitted = all.filter((it) => out(it) && it.variant.kind === 'main');
   return [
     Object.fromEntries(all.filter((it) => !out(it)).map((it) => [it.id, it])),
