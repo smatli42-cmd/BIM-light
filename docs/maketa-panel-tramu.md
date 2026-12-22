@@ -1,10 +1,10 @@
 # BIM-light – Maketa: panel vlastností trámů a prvků krovu
 
-**Stav: návrh ke schválení (2026-12-22).** Maketa:
+**Stav: schválena varianta A – Náhled nahoře (2026-12-22); body 2–6 v oddílu 8 čekají na potvrzení.** Maketa:
 [artifact](https://claude.ai/artifact/P3LqybEpuRLKs3tHpUAjLr) – plátno s 25 obrázky: čtyři srovnávací listy
 (dnes × A × B × C), okna programu pro každou variantu (A 8, B 4, C 4), dva listy dvanácti obrázků prvků, dva
-listy schémat k polím a list pravidel. Jen průzkum a makety, žádný kód programu. Po schválení jedné varianty se
-kód dělá přesně podle ní.
+listy schémat k polím a list pravidel. Jen průzkum a makety, žádný kód programu. Kód se dělá přesně podle
+varianty A (obrázky A1–A8 a srovnávací listy); B a C zůstávají v dokumentu jen pro srovnání.
 
 Zadání uživatele (2026-12-22): „upravit jejich panel vlastností a to obrázky jednotlivých komponent jako
 pozednice, krokev atd., aby to vypadalo hezky, a klidně upravit celý panel vlastností, aby byl přehlednější …
@@ -213,7 +213,7 @@ Platí pro všechny tři varianty, není-li řečeno jinak.
 
 ## 8. Co je potřeba potvrdit
 
-1. **Varianta** (doporučení A).
+1. **Varianta** – schválena A (2026-12-22).
 2. **Oranžová** jako třetí barva rozhraní jen pro „právě měněnou míru“ (nová proměnná `--hot`); jinde se nepoužije.
 3. **Výběr osy klikem na devět bodů průřezu** místo dvou seznamů (A, B).
 4. **Vzpěra a hambalek:** obrázky jsou podle učebnic, generátor je staví jinak. Buď upravit obrázky podle
