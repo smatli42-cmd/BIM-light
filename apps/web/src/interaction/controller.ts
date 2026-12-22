@@ -1,10 +1,10 @@
-// Rozvod událostí myši a klávesnice k aktivnímu nástroji. Bez DOM: dostává už převedené
-// události, takže jde testovat i mimo prohlížeč.
+// Rozvod událostí myši a klávesnice k aktivnímu nástroji plochy (půdorys, okno řezu – surface.ts). Bez DOM:
+// dostává už převedené události, takže jde testovat i mimo prohlížeč.
 import type { Vec2 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import { cursorOnly } from './cursor-only.ts';
-import { joinMarkerAt, toggleJoin } from './join-markers.ts';
 import { handleKey } from './keyboard.ts';
+import { planSurface, type Surface } from './surface.ts';
 import type { KeyInfo, PointerInfo } from './types.ts';
 
 export interface RawPointer {
@@ -19,13 +19,21 @@ export interface RawPointer {
 export class Controller {
   private pan: { x: number; y: number } | null = null;
 
-  constructor(private readonly s: Session) {}
+  constructor(
+    private readonly s: Session,
+    private readonly surface: Surface = planSurface(s),
+  ) {}
+
+  /** Posouvá se výkres prostředním tlačítkem (kurzor ručička). */
+  get panning(): boolean {
+    return !!this.pan;
+  }
 
   private info(r: RawPointer): PointerInfo {
     const screen: Vec2 = { x: r.x, y: r.y };
     return {
       screen,
-      world: this.s.viewport.toWorld(screen),
+      world: this.surface.viewport.toWorld(screen),
       button: r.button,
       shift: r.shift,
       ctrl: r.ctrl,
@@ -34,7 +42,7 @@ export class Controller {
   }
 
   private track(p: PointerInfo) {
-    this.s.cursor = { screen: p.screen, world: p.world, inside: true };
+    this.surface.cursor = { screen: p.screen, world: p.world, inside: true };
   }
 
   down(r: RawPointer) {
@@ -47,29 +55,23 @@ export class Controller {
     s.valueEdit = null;
     const p = this.info(r);
     this.track(p);
-    // Klik na značku napojení v rohu vybrané stěny přepne průběžnou stěnu (join-markers.ts).
-    const jm = r.button === 0 && !r.shift && !r.ctrl ? joinMarkerAt(s, p.screen) : null;
-    if (jm) {
-      toggleJoin(s, jm);
-      s.changed();
-      return;
-    }
-    s.tool.down(p);
+    if (this.surface.press?.(p)) return this.surface.changed('state');
+    this.surface.tool.down(p);
     s.snapCycle = 0;
-    s.changed();
+    this.surface.changed('state');
   }
 
   move(r: RawPointer) {
     if (this.pan) {
-      this.s.viewport.pan(r.x - this.pan.x, r.y - this.pan.y);
+      this.surface.viewport.pan(r.x - this.pan.x, r.y - this.pan.y);
       this.pan = { x: r.x, y: r.y };
-      this.s.changed('cursor');
+      this.surface.changed('cursor');
       return;
     }
     const p = this.info(r);
     this.track(p);
     // Nástroj změnil jen svůj náhled = oznámení „kurzor“ (panely a ostatní okna se nepřekreslí; revize 58-1).
-    this.s.changed(cursorOnly(this.s, () => this.s.tool.move(p)) ? 'cursor' : 'state');
+    this.surface.changed(cursorOnly(this.s, () => this.surface.tool.move(p)) ? 'cursor' : 'state');
   }
 
   up(r: RawPointer) {
@@ -78,35 +80,36 @@ export class Controller {
       return;
     }
     const p = this.info(r);
-    this.s.tool.up(p);
-    this.s.changed();
+    this.surface.tool.up(p);
+    this.surface.changed('state');
   }
 
   dblclick(r: RawPointer) {
-    this.s.tool.dblclick?.(this.info(r));
-    this.s.changed();
+    this.surface.tool.dblclick?.(this.info(r));
+    this.surface.changed('state');
   }
 
   leave() {
-    this.s.cursor = { ...this.s.cursor, inside: false };
-    this.s.changed();
+    this.surface.cursor = { ...this.surface.cursor, inside: false };
+    this.surface.left?.();
+    this.surface.changed('state');
   }
 
   wheel(x: number, y: number, deltaY: number) {
-    this.s.viewport.zoomAt({ x, y }, Math.exp(-deltaY * 0.0015));
-    this.s.changed('cursor');
+    this.surface.viewport.zoomAt({ x, y }, Math.exp(-deltaY * 0.0015));
+    this.surface.changed('cursor');
   }
 
   /** Vrací true, když klávesu zpracoval. */
   key(k: KeyInfo): boolean {
-    const used = handleKey(this.s, k);
+    const used = handleKey(this.s, k, this.surface);
     if (used) {
-      const c = this.s.cursor;
+      const c = this.surface.cursor;
       if (c.inside)
-        this.s.tool.move(
+        this.surface.tool.move(
           this.info({ x: c.screen.x, y: c.screen.y, button: 0, shift: k.shift, ctrl: k.ctrl, alt: k.alt }),
         );
-      this.s.changed();
+      this.surface.changed('state');
     }
     return used;
   }

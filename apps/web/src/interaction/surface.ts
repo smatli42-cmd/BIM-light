@@ -1,0 +1,78 @@
+// Plocha, nad kterou běží služba interakce (základ 20; standard ručního kreslení, část 5): půdorys nebo okno
+// řezu. Plocha dodá výřez (převod souřadnic), vlastní kurzor, aktivní nástroj a to, co klávesy znamenají v její
+// rovině (Home, Ctrl+A, šipky). Rozvod myši (controller.ts) a kláves (keyboard.ts) je pro všechny plochy jeden.
+import { allWallGeometry, boundsOf, type Vec2 } from '@bim-light/core';
+import type { Viewport } from '../canvas/viewport.ts';
+import type { ChangeKind } from '../session/notify.ts';
+import type { Session } from '../session/session.ts';
+import { joinMarkerAt, toggleJoin } from './join-markers.ts';
+import { boxPick } from './tools/select/box-pick.ts';
+import type { PointerInfo, Tool, ToolId } from './types.ts';
+
+export interface SurfaceCursor {
+  readonly screen: Vec2;
+  readonly world: Vec2;
+  readonly inside: boolean;
+}
+
+export interface Surface {
+  readonly viewport: Viewport;
+  cursor: SurfaceCursor;
+  /** Nástroj, který na ploše právě pracuje (podle zvoleného nástroje sezení). */
+  readonly tool: Tool;
+  /** Oznámení změny: stav sezení, nebo jen kurzor a náhled na ploše. */
+  changed(kind: ChangeKind): void;
+  /** Klik, který vyřídí plocha dřív než nástroj (značky napojení stěn); true = zpracováno. */
+  press?(p: PointerInfo): boolean;
+  /** Myš plochu opustila. */
+  left?(): void;
+  /** Umí plocha tento nástroj? Jinak ho klávesa nezapne. */
+  offers(id: ToolId): boolean;
+  /** Home / Z: přiblíží na vše, nebo jen na výběr. */
+  zoomTo(onlySelection: boolean): void;
+  /** Ctrl+A: vybere vše, co jde na ploše vybrat. */
+  selectAll(): void;
+  /** Šipky: posun na ploše (mm) jako vektor modelu; null = nejde. */
+  nudge(v: Vec2): { x: number; y: number; z?: number } | null;
+}
+
+/** Přiblíží půdorys na všechny stěny (Home) nebo na vybrané (Z). */
+export function zoomPlan(s: Session, onlySelection: boolean) {
+  const geoms = [...allWallGeometry(s.model, s.storeyId).values()].filter(
+    (g) => !onlySelection || s.selection.walls.includes(g.wallId),
+  );
+  const pts: Vec2[] = geoms.flatMap((g) => g.outlines.flat());
+  if (!pts.length) return;
+  const b = boundsOf(pts);
+  s.viewport.zoomToBox(b.x0, b.y0, b.x1, b.y1);
+}
+
+/** Půdorys aktivního okna: výřez, kurzor i nástroj drží přímo sezení. */
+export function planSurface(s: Session): Surface {
+  return {
+    get viewport() {
+      return s.viewport;
+    },
+    get cursor() {
+      return s.cursor;
+    },
+    set cursor(c) {
+      s.cursor = c;
+    },
+    get tool() {
+      return s.tool;
+    },
+    changed: (kind) => s.changed(kind),
+    // Klik na značku napojení v rohu vybrané stěny přepne průběžnou stěnu (join-markers.ts).
+    press(p) {
+      const jm = p.button === 0 && !p.shift && !p.ctrl ? joinMarkerAt(s, p.screen) : null;
+      if (jm) toggleJoin(s, jm);
+      return !!jm;
+    },
+    offers: () => true,
+    zoomTo: (onlySelection) => zoomPlan(s, onlySelection),
+    // Stejné druhy jako rámeček (revize 50-5).
+    selectAll: () => s.selection.setKinds(boxPick(s, null, false)),
+    nudge: (v) => v,
+  };
+}
