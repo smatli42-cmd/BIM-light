@@ -117,8 +117,8 @@ function facePieces(s: Solid, f: Face, cam: Camera, step: number, solid: number)
 export interface RenderOptions extends View {
   readonly w: number;
   readonly h: number;
-  /** Okraj v px obrázku. */
-  readonly pad?: number;
+  /** Okraj v px obrázku: všude stejný, nebo [nahoře, vpravo, dole, vlevo]. */
+  readonly pad?: number | readonly [number, number, number, number];
   /** Největší kousek stěny při řazení (mm). */
   readonly step?: number;
   /** Tělesa už jdou odzadu dopředu (box-order.ts) – stěny se nedělí a neřadí. */
@@ -139,10 +139,12 @@ function fit(scene: readonly Solid[], cam: Camera, o: RenderOptions): (q: P3) =>
   const [xs, ys] = [all.map((p) => p[0]), all.map((p) => p[1])];
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const pad = o.pad ?? 8;
-  const k = Math.min((o.w - 2 * pad) / (x1 - x0 || 1), (o.h - 2 * pad) / (y1 - y0 || 1));
+  const [top, right, bottom, left] = typeof pad === 'number' ? [pad, pad, pad, pad] : pad;
+  const k = Math.min((o.w - left - right) / (x1 - x0 || 1), (o.h - top - bottom) / (y1 - y0 || 1));
+  const [cx, cy] = [(left + o.w - right) / 2, (top + o.h - bottom) / 2];
   return (q) => {
     const p = cam.p(q);
-    return [o.w / 2 + (p[0] - (x0 + x1) / 2) * k, o.h / 2 + (p[1] - (y0 + y1) / 2) * k];
+    return [cx + (p[0] - (x0 + x1) / 2) * k, cy + (p[1] - (y0 + y1) / 2) * k];
   };
 }
 

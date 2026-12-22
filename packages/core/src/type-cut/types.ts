@@ -1,7 +1,9 @@
 // Řez typem pro náhled v editoru typů: díly s plochami v mm (x vodorovně, y nahoru) a pořadím vrstvy.
+import { vec } from '../geometry/index.ts';
 import type { PlanePolygon } from '../covering/polygon.ts';
 import type { BandFrame } from '../hatch/band.ts';
 import type { Id } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
 import type { RoofPart } from '../section/cut.ts';
 import type { CutPiece } from '../section/cut.ts';
 import type { LayerFunction } from '../wall-type/types.ts';
@@ -24,6 +26,8 @@ export interface TypeCut {
   readonly own: readonly TypeCutPart[];
   /** Okolí (stěna u desky, atika, zeď pod střechou). */
   readonly env: readonly TypeCutPart[];
+  /** Materiály dílů: projektu a okolí náhledu. */
+  readonly materials: Model['materials'];
 }
 
 export const cutPart = (p: CutPiece, part?: CutPart): TypeCutPart => {
@@ -36,4 +40,15 @@ export const cutPart = (p: CutPiece, part?: CutPart): TypeCutPart => {
     shapes: p.shapes,
     band: p.band,
   };
+};
+
+/** Řez posunutý v rovině obrázku. */
+export const shifted = (c: TypeCut, dx: number, dy: number): TypeCut => {
+  const at = (p: { x: number; y: number }) => vec(p.x + dx, p.y + dy);
+  const move = (p: TypeCut['own'][number]): TypeCut['own'][number] => ({
+    ...p,
+    shapes: p.shapes.map((s) => ({ outer: s.outer.map(at), holes: s.holes.map((h) => h.map(at)) })),
+    band: { ...p.band, path: { ...p.band.path, start: at(p.band.path.start), end: at(p.band.path.end) } },
+  });
+  return { ...c, own: c.own.map(move), env: c.env.map(move) };
 };
