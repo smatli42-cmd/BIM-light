@@ -6,6 +6,7 @@ import { deleteView, duplicateView, newViewFromWindow, openSavedView, takeRename
 import { setLayout } from './windows.ts';
 import { showPlanTab, windowTabs } from './tabs.ts';
 import { openSection } from './section-windows.ts';
+import { active3d, open3DView, view3d } from '../view3d/state.ts';
 
 describe('navrh-pohledy-ovladani: akce uloženého pohledu', () => {
   it('navrh-pohledy-ovladani / 1: nový pohled z okna se otevře a jen on začne přepisem názvu', () => {
@@ -42,6 +43,27 @@ describe('navrh-pohledy-ovladani: akce uloženého pohledu', () => {
     expect(s.model.sections[id]?.inViews).toBe(true);
     expect(Object.keys(s.model.views)).toHaveLength(views);
     expect(openSavedView(s)).toBeNull();
+  });
+
+  it('připomínka uživatele 2026-12-13: nový pohled ze 3D okna je 3D pohled s kamerou okna, ne půdorys, a jde na výkres', () => {
+    const s = new Session();
+    const from = active3d(s);
+    open3DView(s, from.id);
+    const camera = {
+      position: { x: 9000, y: -7000, z: 6000 },
+      target: { x: 1000, y: 2000, z: 1500 },
+      focalLength: 33,
+      height: 8000,
+      aspect: 1.5,
+    };
+    view3d(s).camera = () => ({ ...camera, projection: 'axonometric' });
+    const plans = Object.keys(s.model.views).length;
+    const id = newViewFromWindow(s) as string;
+    expect(s.model.views3d[id]).toMatchObject({ camera, projection: 'axonometric', inViews: true });
+    expect(s.model.views3d[from.id]).toEqual(from);
+    expect(Object.keys(s.model.views)).toHaveLength(plans);
+    expect(active3d(s).id).toBe(id);
+    expect(s.run('sheet.place', { source: { kind: 'view3d', id } }).ok).toBe(true);
   });
 
   it('kontrola rozdílu 1: přepis názvu se zapomene, když se otevře jiný pohled (řádek nebyl vidět)', () => {

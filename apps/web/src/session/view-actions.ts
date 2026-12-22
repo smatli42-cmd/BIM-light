@@ -3,6 +3,7 @@
 import { viewSheets, workingViewOf, type Id } from '@bim-light/core';
 import type { Session } from './session.ts';
 import { currentTab, showPlanTab } from './tabs.ts';
+import { is3DFocused, newView3dFromWindow } from '../view3d/state.ts';
 import { openInActive } from './windows.ts';
 import { openRoomElevation, openSection } from './section-windows.ts';
 
@@ -36,13 +37,15 @@ export function duplicateView(s: Session, viewId: Id): Id | null {
  * organizer.addView › copy (jako AI): půdorys jako uložený pohled, řez / pohled jako „Jižní (2)“, výkres
  * místnosti jako výkres místnosti; řez a výkres místnosti se zařadí mezi Pohledy (připomínky uživatele
  * 2026-12-13: z okna řezu vznikal půdorys; z Jižního se v Pohledech ukázal půdorys střechy). Kopie se otevře.
+ * Pracuje-li se ve 3D okně, vznikne 3D pohled s kamerou okna (view3d.create).
  */
 export function newViewFromWindow(s: Session): Id | null {
+  if (is3DFocused(s)) return newView3dFromWindow(s);
   const w = s.windows[s.active];
   const t = w ? currentTab(s, w) : { kind: 'plan' as const, id: s.view.id };
   const open = OPEN[t.kind];
   if (!open) {
-    s.toast('Nový pohled z okna jde z půdorysu, řezu nebo výkresu místnosti.', 'bad');
+    s.toast('Nový pohled z okna jde z půdorysu, řezu, výkresu místnosti nebo 3D okna.', 'bad');
     return null;
   }
   const kind = t.kind === 'plan' ? 'view' : t.kind;

@@ -20,7 +20,8 @@ vektorová (Revit *3D view* na listu, Archicad *3D dokument*). Vyzkoušej
 3. V **Organizátoru** přetáhni pohled ze sloupce *Projekt › 3D pohledy* na výkres. Dá se zařadit i do sloupce
    *Pohledy*; tam se objeví sám, jakmile mu uložíš kameru.
 
-Víc směrů jednoho domu = víc pohledů: *Směr › Uložit jako nový pohled* vezme i zapnutý řez, ořez a skryté prvky.
+Víc směrů jednoho domu = víc pohledů: *Směr › Uložit jako nový pohled* (nebo **+ Nový pohled z okna** v Obsahu ›
+Pohledy, když pracuješ ve 3D okně) založí 3D pohled s kamerou, jak je právě v okně, a vezme i zapnutý řez, ořez a skryté prvky.
 
 ## Velikost
 

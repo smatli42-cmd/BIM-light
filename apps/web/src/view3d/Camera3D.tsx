@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
 import { BarMenu, type MenuItem } from '../ui/bottom/BarMenu.tsx';
 import { IconButton } from '../ui/icons/Icon.tsx';
-import { active3d, pick3d, view3d } from './state.ts';
+import { active3d, newView3dFromWindow, view3d } from './state.ts';
 import type { Viewer } from './viewer.ts';
 
 /** Kamera okna jako parametry příkazu view3d.setCamera. */
@@ -21,15 +21,6 @@ export function saveCamera(s: Session, viewer: Viewer) {
   if (!s.run('view3d.setCamera', { viewId: v.id, ...cameraParams(viewer) }).ok) return;
   view3d(s).projection = null;
   s.toast(`Kamera pohledu „${v.name}“ je uložená.`);
-}
-
-/** Kopie pohledu (vrstvy, řez, dočasný výběr…) s kamerou okna; okno na ni přejde. */
-export function saveAsNewView(s: Session, viewer: Viewer) {
-  const r = s.run('view3d.create', { fromViewId: active3d(s).id, camera: cameraParams(viewer) });
-  const id = r.ok ? r.created[0] : undefined;
-  if (!id) return;
-  pick3d(s, id);
-  s.toast(`Nový 3D pohled „${active3d(s).name}“ – najdeš ho v Obsahu a v Organizátoru.`);
 }
 
 /** Natočí okno do hotového směru na celý obsah; z rohu vždy axonometrie – jen v okně, dokud se kamera neuloží. */
@@ -68,7 +59,7 @@ export function CameraControls({ s, viewer }: { s: Session; viewer: Viewer | nul
     {
       label: 'Uložit jako nový pohled',
       testid: 'view3d-camera-new',
-      onPick: () => viewer && saveAsNewView(s, viewer),
+      onPick: () => void newView3dFromWindow(s),
     },
   ];
   const cabinets: MenuItem = {
@@ -121,6 +112,10 @@ export function useSavedCamera(s: Session, viewer: Viewer | null) {
   const st = view3d(s);
   const v = active3d(s);
   const shown = useRef<View3d>(v);
+  useEffect(() => {
+    st.camera = viewer && (() => cameraParams(viewer));
+    return () => void (st.camera = null);
+  }, [viewer]);
   useEffect(() => {
     viewer?.open((!st.fitAll && v.camera) || null, v.projection);
   }, [viewer, st.fit]);
