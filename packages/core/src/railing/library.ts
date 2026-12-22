@@ -89,6 +89,21 @@ export function ensureRailingRules(model: Model, newId: IdGenerator): { model: M
 const matId = (m: Model, key: string): Id | null =>
   Object.values(m.materials).find((x) => x.source?.itemId === key)?.id ?? null;
 
+/** Typ ze vzoru knihovny s materiály projektu a další volnou značkou. */
+export function railingTypeFromLibrary(m: Model, key: string, id: Id): RailingType {
+  const item = RAILING_TYPE_LIBRARY.find((x) => x.key === key) ?? (RAILING_TYPE_LIBRARY[0] as LibType);
+  const { key: itemId, materials, ...rest } = item;
+  return {
+    ...rest,
+    id,
+    mark: nextRailingMark(m),
+    topRail: { ...rest.topRail, materialId: matId(m, materials.rail) },
+    posts: { ...rest.posts, materialId: matId(m, materials.posts) },
+    infill: { ...rest.infill, materialId: matId(m, materials.infill) },
+    source: { libraryId: RAILING_LIBRARY_ID, itemId, version: 1 },
+  };
+}
+
 /** Typy zábradlí v projektu; chybí-li, zkopíruje se celá knihovna. Vrací id typu podle klíče (výchozí pruty). */
 export function ensureRailingTypes(
   model: Model,
@@ -102,16 +117,8 @@ export function ensureRailingTypes(
   }
   let m = model;
   let typeId = '';
-  for (const { key: k, materials, ...rest } of RAILING_TYPE_LIBRARY) {
-    const t: RailingType = {
-      ...rest,
-      id: newId(),
-      mark: nextRailingMark(m),
-      topRail: { ...rest.topRail, materialId: matId(m, materials.rail) },
-      posts: { ...rest.posts, materialId: matId(m, materials.posts) },
-      infill: { ...rest.infill, materialId: matId(m, materials.infill) },
-      source: { libraryId: RAILING_LIBRARY_ID, itemId: k, version: 1 },
-    };
+  for (const { key: k } of RAILING_TYPE_LIBRARY) {
+    const t = railingTypeFromLibrary(m, k, newId());
     m = putRailingType(m, t);
     if (k === key) typeId = t.id;
   }

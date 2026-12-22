@@ -28,7 +28,7 @@ function writeType(c: IfcContext, m: Model, typeId: Id, mats: Map<Id, Raw>): Raw
     str(derivedGlobalId(`${typeId}/railing-type`)),
     null,
     str(t?.name ?? 'Zábradlí'),
-    null,
+    t?.description ? str(t.description) : null,
     null,
     null,
     null,

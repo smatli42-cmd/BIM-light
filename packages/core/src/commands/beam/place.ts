@@ -1,7 +1,7 @@
 // Příkazy: metody umístění prvků krovu v půdorysu (požadavek uživatele 2026-11-28; Archicad – vršek sloupu
 // navázaný na prvek, trám s referenční osou): pozednice na zeď, sloupek bodem (spodek na desce / podlaží,
 // vršek výškou nebo k prvku), krokev klikem do roviny střechy. Vaznice „pod krokvemi“ je beam.create s place.
-import { DEFAULT_BEAM_TYPE } from '../../beam/library.ts';
+import { defaultBeamType, typeEndCuts } from '../../beam/type-defaults.ts';
 import { rafterThrough, wallPlateAxis } from '../../beam/place.ts';
 import {
   BEAM_IFC,
@@ -22,17 +22,17 @@ import { beamTypeOf, checkAxis } from './shared.ts';
 
 const STATUS = S.enumOf(STATUSES, 'stav: stávající / bourání / nový');
 
-/** Nový trám (společné části metod umístění). */
+/** Nový trám (společné části metod umístění); konce bez vazby metody se zakončí podle typu. */
 export function newBeam(
   m: Model,
   ctx: CommandContext,
   p: { storeyId: string; role: BeamRole; typeId?: string; status?: Status; start: BeamPoint; end: BeamPoint },
   extra: Partial<Beam> = {},
 ): Beam {
-  const type = p.typeId ? beamTypeOf(m, p.typeId) : m.beamTypes[DEFAULT_BEAM_TYPE[p.role]];
+  const type = p.typeId ? beamTypeOf(m, p.typeId) : defaultBeamType(m, p.role);
   if (!type) fail('not-found', 'V projektu chybí výchozí typ trámu; zadej typeId');
   checkAxis(p.start, p.end);
-  return {
+  const beam: Beam = {
     id: ctx.newId(),
     ifcClass: BEAM_IFC[p.role].ifcClass,
     category: 'beam',
@@ -47,8 +47,8 @@ export function newBeam(
     rotation: 0,
     vAlign: 'center',
     hAlign: 'center',
-    ...extra,
   };
+  return { ...beam, ...typeEndCuts(m, beam, type), ...extra };
 }
 
 export const beamOnWall = defineCommand<{
@@ -81,7 +81,7 @@ export const beamOnWall = defineCommand<{
     const out = p.wallIds.map((wallId) => {
       const w = model.elements[wallId];
       if (w?.category !== 'wall') fail('not-found', `Stěna ${wallId} neexistuje`);
-      const type = p.typeId ? beamTypeOf(model, p.typeId) : model.beamTypes[DEFAULT_BEAM_TYPE.wallplate];
+      const type = p.typeId ? beamTypeOf(model, p.typeId) : defaultBeamType(model, 'wallplate');
       const ax = wallPlateAxis(model, wallId, align, type?.width ?? 140, p.overhang ?? 0);
       if (!ax) fail('invalid', 'Pozednice jde zatím jen na přímou zeď');
       const base = { storeyId: w.storeyId, role: 'wallplate' as const, start: ax.start, end: ax.end };

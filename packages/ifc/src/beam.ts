@@ -5,7 +5,7 @@
 // u instance IfcMaterialProfileSetUsage. Typ = IfcMemberType / IfcBeamType / IfcColumnType se značkou.
 // Pset_…Common: Reference, Status, LoadBearing.
 import {
-  BEAM_IFC,
+  beamIfc,
   beamLength,
   beamPartSolids,
   beamSection,
@@ -66,7 +66,7 @@ function writeType(c: IfcContext, m: Model, b: Beam, mats: Map<Id, Raw>): TypeRe
   const sec = beamSection(m, b);
   const t = sec.type;
   const name = t?.name ?? `${sec.width}/${sec.height}`;
-  const { ifcClass, predefined } = BEAM_IFC[b.role];
+  const { ifcClass, predefined } = beamIfc(b.role, t);
   const key = `${b.typeId}/${ifcClass}/${predefined}`;
   const mat = material(c, m, mats, t?.materialId ?? '');
   const prof = c.w.add('IfcMaterialProfile', [str(name), null, mat, profile(c, name, sec), null, null]);
@@ -75,7 +75,7 @@ function writeType(c: IfcContext, m: Model, b: Beam, mats: Map<Id, Raw>): TypeRe
     str(derivedGlobalId(key)),
     null,
     str(name),
-    null,
+    t?.description ? str(t.description) : null,
     null,
     null,
     null,
@@ -189,7 +189,7 @@ export function writeBeams(
     c.report.attempt('beam', b.id, () => {
       const st = storeys.get(b.storeyId);
       if (!st) return `podlaží ${b.storeyId} neexistuje`;
-      const { ifcClass, predefined } = BEAM_IFC[b.role];
+      const { ifcClass, predefined } = beamIfc(b.role, m.beamTypes[b.typeId]);
       const key = `${b.typeId}/${ifcClass}/${predefined}`;
       const refs = types.get(key) ?? writeType(c, m, b, mats);
       types.set(key, refs);

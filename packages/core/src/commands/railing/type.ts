@@ -6,8 +6,8 @@ import {
   ensureRailingTypes,
   nextRailingMark,
   putRailingType,
+  railingTypeFromLibrary,
   RAILING_TYPE_LIBRARY,
-  railingTypeUsage,
 } from '../../railing/library.ts';
 import {
   RAILING_INFILLS,
@@ -16,6 +16,7 @@ import {
   type RailingRules,
   type RailingType,
 } from '../../railing/types.ts';
+import { uniqueName } from '../../model/unique-name.ts';
 import { POST_PROFILE_KEYS, RAIL_PROFILE_KEYS } from '../../railing/profiles.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -24,6 +25,7 @@ import { GROUP } from './shared.ts';
 interface TypeFields {
   name?: string;
   mark?: string;
+  description?: string;
   topRail?: Partial<RailingType['topRail']>;
   posts?: Partial<RailingType['posts']>;
   infill?: Partial<RailingType['infill']>;
@@ -38,6 +40,7 @@ const MAT = { oneOf: [S.id, { type: 'null' as const }], description: 'materiál'
 const FIELDS = {
   name: { type: 'string' as const, description: 'název typu' },
   mark: { type: 'string' as const, description: 'značka typu (Z1…)' },
+  description: { type: 'string' as const, description: 'popis do výpisu (prázdný = název)' },
   topRail: S.object(
     {
       profile: S.enumOf(
@@ -92,8 +95,11 @@ const defined = <T extends object>(o: T | undefined): Partial<T> =>
   Object.fromEntries(Object.entries(o ?? {}).filter(([, v]) => v !== undefined)) as Partial<T>;
 
 function apply(m: Model, t: RailingType, p: TypeFields): RailingType {
+  const { description, ...rest } = t;
+  const text = p.description === undefined ? description : p.description.trim();
   const out: RailingType = {
-    ...t,
+    ...rest,
+    ...(text && { description: text }),
     name: p.name?.trim() || t.name,
     mark: p.mark?.trim() || t.mark,
     topRail: { ...t.topRail, ...defined(p.topRail) },
@@ -127,6 +133,13 @@ export const railingTypeCreate = defineCommand<TypeFields & { from?: string }>({
     [],
   ),
   run(model, p, ctx) {
+    // Vzor platí i tehdy, když ho projekt už nemá nebo si jeho typ upravil.
+    if (p.from && Object.keys(model.railingTypes ?? {}).length) {
+      const names = Object.values(model.railingTypes).map((x) => x.name);
+      const src = railingTypeFromLibrary(model, p.from, ctx.newId());
+      const t = apply(model, { ...src, name: uniqueName(names, src.name) }, p);
+      return { model: putRailingType(model, t), created: [t.id] };
+    }
     const base = ensureRailingTypes(model, ctx.newId, p.from);
     const { source: _s, ...src } = railingTypeOf(base.model, base.typeId);
     const t = apply(base.model, { ...src, id: ctx.newId(), mark: nextRailingMark(base.model) }, p);
@@ -144,41 +157,6 @@ export const railingTypeUpdate = defineCommand<TypeFields & { typeId: Id }>({
   run(model, p) {
     const { typeId, ...rest } = p;
     return { model: putRailingType(model, apply(model, railingTypeOf(model, typeId), rest)) };
-  },
-});
-
-export const railingTypeDuplicate = defineCommand<{ typeId: Id; name?: string }>({
-  name: 'railingType.duplicate',
-  label: 'Duplikovat typ zábradlí',
-  description: 'Zkopíruje typ zábradlí (nový název a další volná značka); vrací id kopie.',
-  group: GROUP,
-  params: S.object({ typeId: S.id, name: { type: 'string', description: 'název kopie' } }, ['typeId']),
-  run(model, p, ctx) {
-    const { source: _s, ...rest } = railingTypeOf(model, p.typeId);
-    const t: RailingType = {
-      ...rest,
-      id: ctx.newId(),
-      name: p.name ?? `${rest.name} (kopie)`,
-      mark: nextRailingMark(model),
-    };
-    return { model: putRailingType(model, t), created: [t.id] };
-  },
-});
-
-export const railingTypeDelete = defineCommand<{ typeId: Id }>({
-  name: 'railingType.delete',
-  label: 'Smazat typ zábradlí',
-  description: 'Smaže nepoužitý typ zábradlí (typ se zábradlími smazat nejde).',
-  group: GROUP,
-  params: S.object({ typeId: S.id }, ['typeId']),
-  run(model, p) {
-    railingTypeOf(model, p.typeId);
-    const used = railingTypeUsage(model, p.typeId);
-    if (used > 0) fail('invalid', `Typ používá ${used} zábradlí`);
-    const railingTypes = Object.fromEntries(
-      Object.entries(model.railingTypes).filter(([id]) => id !== p.typeId),
-    );
-    return { model: { ...model, railingTypes } };
   },
 });
 
@@ -222,10 +200,4 @@ export const railingRulesUpdate = defineCommand<RuleFields>({
   },
 });
 
-export const RAILING_TYPE_COMMANDS = [
-  railingTypeCreate,
-  railingTypeUpdate,
-  railingTypeDuplicate,
-  railingTypeDelete,
-  railingRulesUpdate,
-] as const;
+export const RAILING_TYPE_COMMANDS = [railingTypeCreate, railingTypeUpdate, railingRulesUpdate] as const;

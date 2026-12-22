@@ -4,7 +4,7 @@ import {
   BEAM_ROLE_NAMES,
   BEAM_ROLES,
   BEAM_V_ALIGNS,
-  DEFAULT_BEAM_TYPE,
+  defaultBeamType,
   type BeamHAlign,
   type BeamRole,
   type BeamVAlign,
@@ -30,7 +30,7 @@ export const H_OPTIONS: [string, string][] = BEAM_H_ALIGNS.map((v) => [v, H_ALIG
 export function typeOptions(m: Model, byRole?: BeamRole): [string, string][] {
   const types: [string, string][] = Object.values(m.beamTypes).map((t) => [t.id, `${t.mark} · ${t.name}`]);
   if (!byRole) return types;
-  const def = m.beamTypes[DEFAULT_BEAM_TYPE[byRole]];
+  const def = defaultBeamType(m, byRole);
   return [['', `podle prvku · ${def?.name ?? '—'}`], ...types];
 }
 

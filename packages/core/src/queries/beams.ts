@@ -8,7 +8,8 @@ import { allBeams, beamTypeUsage, findBeam } from '../beam/queries.ts';
 import { braceResult, inferBracePlace } from '../beam/brace.ts';
 import { beamEnds } from '../commands/beam/join.ts';
 import { beamOffStorey } from '../beam/storey-check.ts';
-import { BEAM_IFC, BEAM_ROLE_NAMES, BEAM_ROLES, type BeamRole } from '../beam/types.ts';
+import { beamDescription, beamIfc, beamTypeMass, strengthClass } from '../beam/type-data.ts';
+import { BEAM_ROLE_NAMES, BEAM_ROLES, type BeamRole } from '../beam/types.ts';
 import type { Model } from '../model/types.ts';
 import { defineQuery } from './types.ts';
 import { sectionToModel } from '../beam/section-points.ts';
@@ -16,6 +17,7 @@ import { fail } from '../commands/types.ts';
 import { resolveSectionSnap, sectionSnapEdges } from '../section/snap.ts';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
+const r1OrNull = (v: number | null) => (v === null ? null : r1(v));
 
 export const beamList = defineQuery<{ storeyId?: string; role?: BeamRole }, unknown>({
   name: 'beam.list',
@@ -40,7 +42,7 @@ export const beamList = defineQuery<{ storeyId?: string; role?: BeamRole }, unkn
           storeyId: b.storeyId,
           role: b.role,
           roleName: BEAM_ROLE_NAMES[b.role],
-          ifcClass: BEAM_IFC[b.role].ifcClass,
+          ifcClass: beamIfc(b.role, sec.type).ifcClass,
           typeId: b.typeId,
           typeName: sec.type?.name ?? '',
           mark: sec.type?.mark ?? '',
@@ -78,7 +80,9 @@ export const beamTypeList = defineQuery<Record<string, never>, unknown>({
   label: 'Typy trámů',
   description:
     'Typy trámů: id, název, značka, průřez šířka × výška (mm), tvar profilu (rect / rhs / ipe / u / l ' +
-    's tloušťkami), plocha průřezu (mm²), materiál (id a název) a počet trámů typu.',
+    's tloušťkami), plocha průřezu (mm²), materiál (id a název), pevnostní třída z názvu materiálu, hmotnost ' +
+    'massPerMetre (kg/m; null = materiál nemá objemovou hmotnost), popis do výpisu, třída IFC (null = podle prvku), ' +
+    'výchozí zakončení startCut / endCut a prvek role nově kreslených trámů (null = nezadáno) a počet trámů typu.',
   group: 'Krov',
   params: S.object({}, []),
   run: (m: Model) =>
@@ -93,6 +97,13 @@ export const beamTypeList = defineQuery<Record<string, never>, unknown>({
       area: Math.round(profileArea(t.profile, t.width, t.height)),
       materialId: t.materialId,
       material: m.materials[t.materialId]?.name ?? '',
+      strengthClass: strengthClass(m.materials[t.materialId]),
+      massPerMetre: r1OrNull(beamTypeMass(m, t)),
+      description: beamDescription(t),
+      ifcClass: t.ifcClass ?? null,
+      startCut: t.startCut ?? null,
+      endCut: t.endCut ?? null,
+      role: t.role ?? null,
       usage: beamTypeUsage(m, t.id),
     })),
 });

@@ -81,6 +81,15 @@ function pickRole(s: Session, r: BeamRole) {
   s.setTool('beam');
 }
 
+/** Typ s výchozím prvkem krovu nastaví i prvek (editor typů, sekce Výchozí prvek krovu). */
+function pickType(s: Session, typeId: string) {
+  const d = beamDefaults(s);
+  d.typeId = typeId;
+  const role = s.model.beamTypes[typeId]?.role;
+  if (role && role !== d.role) pickRole(s, role);
+  else s.changed();
+}
+
 function placeSummary(s: Session): string {
   const m = beamMethod(s);
   const { name, tile } = METHOD_TEXT[m];
@@ -115,7 +124,7 @@ function NewType({ s }: { s: Session }) {
           testid="new-beam-type"
           value={d.typeId}
           options={typeOptions(s.model, d.role)}
-          onPick={(v) => ((d.typeId = v), s.changed())}
+          onPick={(v) => pickType(s, v)}
         />
       </Stack>
       <LinkBtn

@@ -1,7 +1,7 @@
 // Výchozí nastavení generátoru krovu podle střechy (S4b): průřez krokví podle tloušťky nosné vrstvy
 // skladby (krokve vyplní nosnou vrstvu – mezi nimi je izolace), ostatní průřezy z výchozích typů rolí,
 // kleštiny zhruba v 55 % výšky od ref. čáry ke hřebeni (tesařská praxe – nad hlavou v podkroví).
-import { DEFAULT_BEAM_TYPE } from '../beam/library.ts';
+import { defaultBeamTypeId } from '../beam/type-defaults.ts';
 import type { Model } from '../model/types.ts';
 import { roofGeometry } from '../roof/planes.ts';
 import { roofLayers } from '../roof/queries.ts';
@@ -20,7 +20,7 @@ export function rafterTypeFor(model: Model, roof: Roof): string {
   const fit = Object.values(model.beamTypes)
     .filter((t) => t.height === core)
     .sort((a, b) => a.width - b.width)[0];
-  return fit?.id ?? DEFAULT_BEAM_TYPE.rafter;
+  return fit?.id ?? defaultBeamTypeId(model, 'rafter');
 }
 
 const round10 = (v: number) => Math.round(v / 10) * 10;
@@ -42,6 +42,7 @@ function trussHeights(model: Model, roof: Roof) {
   const rise = top - g.refZ;
   return {
     ...TRUSS_DEFAULTS,
+    postTypeId: defaultBeamTypeId(model, 'post'),
     purlinHeight: round10(g.refZ - e + rise * 0.55),
     lowerCollarHeight: round10(g.refZ - e + rise * 0.2),
   };
@@ -55,16 +56,16 @@ export function defaultFrameSettings(model: Model, roof: Roof): RoofFrameSetting
     gableRafters: true,
     collars: true,
     collarKind: 'pair',
-    collarTypeId: DEFAULT_BEAM_TYPE.collar,
+    collarTypeId: defaultBeamTypeId(model, 'collar'),
     collarHeight: defaultCollarHeight(model, roof),
     ridgePurlin: true,
-    purlinTypeId: DEFAULT_BEAM_TYPE.purlin,
+    purlinTypeId: defaultBeamTypeId(model, 'purlin'),
     wallplates: true,
-    wallplateTypeId: DEFAULT_BEAM_TYPE.wallplate,
+    wallplateTypeId: defaultBeamTypeId(model, 'wallplate'),
     wallplateInset: 0,
     wallplateOverhang: 0,
     hips: true,
-    hipTypeId: DEFAULT_BEAM_TYPE.hip,
+    hipTypeId: defaultBeamTypeId(model, 'hip'),
     trimmers: true,
     status: 'new',
     ...trussHeights(model, roof),

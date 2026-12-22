@@ -10,7 +10,8 @@ import { beamBrace, beamCollarPair } from './members.ts';
 import { beamSetBrace, beamSetCollar } from './member-edit.ts';
 import { beamCutToRoof, beamJoinCorner, beamTrimToElement } from './join.ts';
 import { beamMove, beamMoveEnd, beamUpdate } from './edit.ts';
-import { beamTypeCreate, beamTypeDelete, beamTypeDuplicate, beamTypeUpdate } from './types.ts';
+import { beamTypeCreate, beamTypeUpdate } from './types.ts';
+import { beamTypeDelete, beamTypeDuplicate, beamTypePurgeUnused } from './type-manage.ts';
 
 export const BEAM_COMMANDS = [
   beamCreate,
@@ -33,6 +34,7 @@ export const BEAM_COMMANDS = [
   beamTypeUpdate,
   beamTypeDuplicate,
   beamTypeDelete,
+  beamTypePurgeUnused,
   selectionMove,
   selectionCopy,
   selectionCopyArray,
