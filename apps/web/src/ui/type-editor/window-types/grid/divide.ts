@@ -167,7 +167,7 @@ function splitSpan(t: WindowType, q: PicPanel, tool: SplitTool): { from: number;
     );
     return { from: Math.min(...at), to: Math.max(...at) };
   }
-  return dir === 'cols' ? { from: q.rect.x0, to: q.rect.x1 } : { from: q.rect.z0, to: q.rect.z1 };
+  return dir === 'cols' ? { from: q.cell.x0, to: q.cell.x1 } : { from: q.cell.z0, to: q.cell.z1 };
 }
 
 /** Kam nástroj pole rozdělí: přichycený bod pod myší (náhled i klik stejně). */

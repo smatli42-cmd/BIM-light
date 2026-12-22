@@ -26,7 +26,9 @@ import { points } from './base.ts';
 
 export interface PicPanel {
   readonly path: readonly number[];
+  /** Pole v obrázku (uvnitř rámu) a jeho díl mřížky v míře jádra – od té se počítají velikosti. */
   readonly rect: GridRect;
+  readonly cell: GridRect;
   readonly panel: GridPanel;
   readonly outline: readonly P2[];
   /** Má pole vlastní křídlo s rámem? */
@@ -61,6 +63,8 @@ export interface PicParts {
   /** Osy štulpů (dělení bez sloupku). */
   readonly stulps: readonly { readonly a: P2; readonly b: P2 }[];
   readonly splits: readonly PicSplit[];
+  /** Celá mřížka v míře jádra. */
+  readonly grid: GridRect;
 }
 
 export const boundsOf = (pts: readonly P2[]): GridRect => ({
@@ -68,6 +72,14 @@ export const boundsOf = (pts: readonly P2[]): GridRect => ({
   z0: Math.min(...pts.map((p) => p[1])),
   x1: Math.max(...pts.map((p) => p[0])),
   z1: Math.max(...pts.map((p) => p[1])),
+});
+
+/** Obdélník oříznutý jiným. */
+const within = (r: GridRect, b: GridRect): GridRect => ({
+  x0: Math.max(r.x0, b.x0),
+  z0: Math.max(r.z0, b.z0),
+  x1: Math.min(r.x1, b.x1),
+  z1: Math.min(r.z1, b.z1),
 });
 
 const narrowed = (t: WindowType, v: readonly Vec2[], d: number): Vec2[] =>
@@ -78,12 +90,14 @@ function panelParts(
   inner: readonly Vec2[],
   p: Pick<PicPanel, 'path' | 'rect' | 'panel'>,
 ): PicPanel {
-  const outline = clipConvex(rectPolygon(p.rect), inner);
+  const rect = within(p.rect, boundsOf(points(inner)));
+  const outline = clipConvex(rectPolygon(rect), inner);
   const sash = hasSash(p.panel.op) && t.frame.sash > 0 && p.panel.fill !== 'solid';
   const glass = points(sash ? insetConvex(outline, () => t.frame.sash) : outline);
   return {
     path: p.path,
-    rect: p.rect,
+    rect,
+    cell: p.rect,
     panel: p.panel,
     outline: points(outline),
     sash,
@@ -96,16 +110,23 @@ function decompose(t: WindowType): PicParts {
   const hole = shapeOutline(t.shape, { x0: 0, z0: 0, x1: t.width, z1: t.height });
   const outer = narrowed(t, hole, t.joint);
   const inner = narrowed(t, outer, t.frame.width);
-  const lay = layoutGrid(t.grid, boundsOf(points(inner)), t.frame.width);
+  // Mřížka se měří jako v jádře: rám přímo na ostění, bez připojovací spáry (window/outline.ts). Spára je vidět jen
+  // v obrázku, jinak by kóta dílu nesouhlasila s půdorysem.
+  const grid = boundsOf(points(narrowed(t, hole, t.frame.width)));
+  const seen = boundsOf(points(inner));
+  const lay = layoutGrid(t.grid, grid, t.frame.width);
   const splits = lay.splits.map((s) => {
     const n = nodeAt(t.grid, s.path);
     return { ...s, bar: n.kind === 'split' ? n.bar : null, sizes: n.kind === 'split' ? n.sizes : [] };
   });
-  const axis = (s: (typeof splits)[number], m: number): { a: P2; b: P2 } =>
-    s.dir === 'cols'
-      ? { a: [s.rect.x0 + m, s.rect.z0], b: [s.rect.x0 + m, s.rect.z1] }
-      : { a: [s.rect.x0, s.rect.z1 - m], b: [s.rect.x1, s.rect.z1 - m] };
+  const axis = (s: (typeof splits)[number], m: number): { a: P2; b: P2 } => {
+    const r = within(s.rect, seen);
+    return s.dir === 'cols'
+      ? { a: [s.rect.x0 + m, r.z0], b: [s.rect.x0 + m, r.z1] }
+      : { a: [r.x0, s.rect.z1 - m], b: [r.x1, s.rect.z1 - m] };
+  };
   return {
+    grid,
     hole: points(hole),
     outer: points(outer),
     inner: points(inner),
@@ -151,7 +172,7 @@ export function shownEdges(t: WindowType, s: Pick<PicSplit, 'dir' | 'rect' | 'bo
 
 /** Hrana pole u rámu se kótuje od okraje otvoru, u sloupku nebo příčky od jejich osy. */
 export function shownEdge(t: WindowType, dir: 'cols' | 'rows', v: number): number {
-  const b = boundsOf(picParts(t).inner);
+  const b = picParts(t).grid;
   const [lo, hi, size] = dir === 'cols' ? [b.x0, b.x1, t.width] : [b.z0, b.z1, t.height];
   if (Math.abs(v - lo) < 0.5) return 0;
   if (Math.abs(v - hi) < 0.5) return size;
