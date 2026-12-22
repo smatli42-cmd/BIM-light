@@ -16,6 +16,17 @@ const asQuota = (e: unknown) => {
 
 const info = ({ text: _text, ...rest }: ArchiveVersion): ArchiveVersionInfo => rest;
 
+/** Popisy verzí bez textu. Zapsaná verze se už nemění, takže se podruhé z databáze nečte (fronta 02-4). */
+const known = new Map<string, ArchiveVersionInfo>();
+
+async function versionInfo(id: string) {
+  const cached = known.get(id);
+  if (cached) return cached;
+  const v = (await tx(STORES.versions, 'readonly', (s) => s.get(id))) as ArchiveVersion | undefined;
+  if (v) known.set(id, info(v));
+  return v && info(v);
+}
+
 export const idbArchive: ArchiveStore = {
   async listMeta() {
     return ((await tx(STORES.meta, 'readonly', (s) => s.getAll())) ?? []) as ArchiveMeta[];
@@ -29,8 +40,15 @@ export const idbArchive: ArchiveStore = {
     });
   },
   async listVersions(key) {
-    const all = await tx(STORES.versions, 'readonly', (s) => s.index('key').getAll(IDBKeyRange.only(key)));
-    return ((all ?? []) as ArchiveVersion[]).map(info);
+    const ids = await tx(STORES.versions, 'readonly', (s) =>
+      s.index('key').getAllKeys(IDBKeyRange.only(key)),
+    );
+    const list: ArchiveVersionInfo[] = [];
+    for (const id of (ids ?? []) as string[]) {
+      const v = await versionInfo(id);
+      if (v) list.push(v);
+    }
+    return list;
   },
   async getVersion(id) {
     return (await tx(STORES.versions, 'readonly', (s) => s.get(id))) as ArchiveVersion | undefined;
@@ -39,6 +57,7 @@ export const idbArchive: ArchiveStore = {
     await tx(STORES.versions, 'readwrite', (s) => s.put(v)).catch((e: unknown) => {
       throw asQuota(e);
     });
+    known.set(v.id, info(v));
   },
   async removeVersion(id) {
     await tx(STORES.versions, 'readwrite', (s) => s.delete(id));
