@@ -23,6 +23,18 @@ describe('plan-steny / Z10: kontroly modelu (varují, nebrání)', () => {
     expect(kinds(f)).not.toContain('overlap');
   });
 
+  it('fronta-nalezu-2 / DP-11: rovnoběžné zdi téhož podlaží nad sebou nejsou překryv', () => {
+    const f = fixture();
+    const low = f.wall(f.line(vec(0, 0), vec(5000, 0))).id;
+    const up = f.wall(f.line(vec(0, 0), vec(5000, 0))).id;
+    const height = (baseOffset: number) => ({ baseOffset, top: { kind: 'height', value: 1000 } });
+    f.run('wall.setHeight', { wallIds: [low], height: height(0) });
+    f.run('wall.setHeight', { wallIds: [up], height: height(1000) });
+    expect(kinds(f)).not.toContain('overlap');
+    f.run('wall.setHeight', { wallIds: [up], height: height(800) });
+    expect(kinds(f)).toContain('overlap');
+  });
+
   it('stěny vedle sebe (líc na líci) se nepřekrývají', () => {
     const f = fixture();
     f.line(vec(0, 0), vec(4000, 0));

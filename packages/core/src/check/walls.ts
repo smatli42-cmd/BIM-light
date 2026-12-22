@@ -92,12 +92,19 @@ function overlap(a: Body, b: Body): Vec2 | null {
 const swap = (a: Wall, b: Wall) =>
   a.status !== b.status && (a.status === 'demolished' || b.status === 'demolished');
 
-function overlaps(bodies: readonly Body[]): CheckIssue[] {
+/** Výškově se stěny nepotkají (stěna vikýře na střeše nad obvodovou zdí, nadezdívka na zdi podlaží). */
+function stacked(m: Model, a: Wall, b: Wall): boolean {
+  const ha = wallHeight(m, a);
+  const hb = wallHeight(m, b);
+  return ha.top <= hb.bottom + 1 || hb.top <= ha.bottom + 1;
+}
+
+function overlaps(m: Model, bodies: readonly Body[]): CheckIssue[] {
   const out: CheckIssue[] = [];
   bodies.forEach((a, i) =>
     bodies.slice(i + 1).forEach((b) => {
       const at = !swap(a.wall, b.wall) && overlap(a, b);
-      if (at)
+      if (at && !stacked(m, a.wall, b.wall))
         out.push({ kind: 'overlap', wallIds: [a.wall.id, b.wall.id], at, message: 'Stěny se překrývají' });
     }),
   );
@@ -110,9 +117,7 @@ function overlaps(bodies: readonly Body[]): CheckIssue[] {
  */
 function apart(m: Model, a: Wall, b: Wall): boolean {
   if (a.generator && a.generator.generatorId === b.generator?.generatorId) return true;
-  const ha = wallHeight(m, a);
-  const hb = wallHeight(m, b);
-  return ha.top <= hb.bottom + 1 || hb.top <= ha.bottom + 1;
+  return stacked(m, a, b);
 }
 
 function unconnected(m: Model, bodies: readonly Body[]): CheckIssue[] {
@@ -155,7 +160,7 @@ export function checkWalls(m: Model, o: CheckOptions = {}): CheckIssue[] {
       message: `Stěna je kratší než ${min} mm`,
     }));
   const pairs = [...byStorey.values()].flatMap((bs) => {
-    const over = overlaps(bs);
+    const over = overlaps(m, bs);
     // Dvojice, která se překrývá, se nehlásí ještě jako nenapojené konce (jedna chyba = jedno varování).
     const key = (ids: readonly Id[]) => [...ids].sort().join('|');
     const seen = new Set(over.map((i) => key(i.wallIds)));
