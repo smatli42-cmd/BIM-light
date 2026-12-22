@@ -141,7 +141,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 22-2 | nízký | A | Použití typu trámu nezná typy z nastavení krovu u vypnutých částí – typ jde smazat (`beam/queries.ts`). |
 | 23-2 | ~~nízký~~ | A | **Opraveno 2026-12-22** (podezření potvrzeno testem u přepisu grafiky a náhrady typu; `dormer/follow.ts`): Za „ruční úpravu“ dílu vikýře se bere i hromadná změna, kterou uživatel na vikýři nedělal (`dormer/follow.ts`). |
 | 23-3 | ~~nízký~~ | D | **Opraveno 2026-12-22** (`placeWindows` vrací důvod, `dormer.create` ho ohlásí): Okno, které se do čela vikýře nevejde, se tiše vynechá bez hlášky (`commands/dormer/shared.ts`). |
-| 23-4 | nízký | D | Editor typů: „Použití: N stěn / střech“ a důvod zakázaného Smazat neznají typy vikýře, i když se od 2026-12-22 do počtu berou (`ui/type-editor/RoofTypes.tsx`, `WallTypeEditor.tsx`); doplnit text. |
+| 23-4 | ~~nízký~~ | D | **Opraveno 2026-12-22** (`ui/type-editor/usage-text.ts`: typy vikýře se vypisují zvlášť): Editor typů: „Použití: N stěn / střech“ a důvod zakázaného Smazat neznají typy vikýře, i když se od 2026-12-22 do počtu berou (`ui/type-editor/RoofTypes.tsx`, `WallTypeEditor.tsx`); doplnit text. |
 
 ## Schodiště a zábradlí
 

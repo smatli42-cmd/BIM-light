@@ -6,6 +6,7 @@ import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { CompositionField } from './CompositionField.tsx';
 import { LayerRow } from './LayerRow.tsx';
+import { wallUsageText } from './usage-text.ts';
 
 function select(s: Session, id: string | null) {
   s.typeEditor = id;
@@ -31,7 +32,7 @@ function TypeActions({ s, type }: { s: Session; type: WallType }) {
   return (
     <div class="type-actions">
       <p class="muted" data-testid="type-usage">
-        Použití: {used} stěn
+        {wallUsageText(s.model, type.id, used)}
       </p>
       {used > 0 && (
         <label>

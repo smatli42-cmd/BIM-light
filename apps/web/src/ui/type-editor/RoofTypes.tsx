@@ -11,6 +11,7 @@ import {
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { CompositionPreview } from './CompositionPreview.tsx';
+import { roofDeleteReason, roofUsageText } from './usage-text.ts';
 
 export function RoofTypeList({ s }: { s: Session }) {
   const [query, setQuery] = useState('');
@@ -109,7 +110,7 @@ export function RoofTypeActions({ s, type }: { s: Session; type: RoofType }) {
   return (
     <div class="type-actions">
       <p class="muted" data-testid="type-usage">
-        Použití: {used} střech
+        {roofUsageText(s.model, type.id, used)}
       </p>
       <span class="row">
         <button data-testid="type-duplicate" onClick={duplicate}>
@@ -118,7 +119,7 @@ export function RoofTypeActions({ s, type }: { s: Session; type: RoofType }) {
         <button
           data-testid="type-delete"
           disabled={used > 0}
-          title={used > 0 ? 'Typ používají střechy – nejdřív jim dej jiný typ' : 'Smazat typ'}
+          title={used > 0 ? roofDeleteReason(s.model, type.id, used) : 'Smazat typ'}
           onClick={remove}
         >
           Smazat
