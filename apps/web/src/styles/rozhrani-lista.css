@@ -19,6 +19,9 @@
 .dropdown-menu.right {
   left: auto;
   right: 0;
+  /* Šířka podle textů, ne podle úzkého tlačítka (Nastavení zkracovalo popisky třemi tečkami). */
+  width: max-content;
+  max-width: calc(100vw - 16px);
 }
 
 /* Horní lišta. */
