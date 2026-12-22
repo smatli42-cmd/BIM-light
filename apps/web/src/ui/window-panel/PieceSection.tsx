@@ -3,6 +3,7 @@
 import {
   DEFAULT_INSULATION_OVERLAP,
   ROOF_WINDOW_TEMPLATES,
+  typeOfTemplate,
   WINDOW_TEMPLATES,
   type Model,
   type Status,
@@ -35,14 +36,13 @@ const byMark = (m: Model) =>
 /** Typy druhu v projektu a šablony, ze kterých typ ještě nevznikl. */
 export function typeGroups(m: Model, kind: WindowKind | 'roof'): TypeOptions[] {
   const own = byMark(m).filter((t) => kindOf(t) === kind);
-  const used = new Set(own.map((t) => t.library?.itemId));
   const list = kind === 'roof' ? ROOF_WINDOW_TEMPLATES : WINDOW_TEMPLATES.filter((t) => t.kind === kind);
   return [
     { head: 'Typy v projektu', items: own.map((type) => ({ value: `t:${type.id}`, type })) },
     {
       head: 'Šablony',
       items: list
-        .filter((t) => !used.has(t.key))
+        .filter((t) => !typeOfTemplate(m, t.key))
         .map((t) => ({ value: `s:${t.key}`, type: sampleType(t.key) })),
     },
   ];

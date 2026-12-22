@@ -1,6 +1,7 @@
 // Díly info panelu okna: hlava s miniaturou, řádek typu s miniaturou a nabídkou, sekce otevřená vždy jen jedna.
 import type { WindowType } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import type { FieldRef } from '../field-picture/parts.tsx';
 import { Fold } from '../field-picture/parts.tsx';
@@ -51,7 +52,7 @@ interface TypeFieldProps {
 
 function TypeMenu(p: TypeFieldProps & { close: () => void }) {
   return (
-    <>
+    <div role="menu">
       {p.groups
         .filter((g) => g.items.length)
         .map((g) => (
@@ -76,7 +77,7 @@ function TypeMenu(p: TypeFieldProps & { close: () => void }) {
             ))}
           </section>
         ))}
-    </>
+    </div>
   );
 }
 
@@ -87,6 +88,8 @@ export function TypeField(p: TypeFieldProps) {
       <span class="wnp-label">Typ{p.note && <small>{p.note}</small>}</span>
       <Popover
         class="fp-pick tall wnp-type"
+        card
+        beside=".fp-aside"
         panelClass="wnp-types"
         testid={p.testid}
         button={
@@ -136,8 +139,18 @@ export function Sections({
   list: readonly PanelSection[];
 }) {
   const { open } = memory.get();
+  const box = useRef<HTMLDivElement>(null);
+  const [now] = open;
+  // Zavřená sekce nad otevřenou obsah posune: hlava otevřené zůstane vidět.
+  useLayoutEffect(() => {
+    const head = box.current?.querySelector('[aria-expanded="true"]');
+    const view = box.current?.parentElement;
+    if (!head || !view) return;
+    const over = head.getBoundingClientRect().top - view.getBoundingClientRect().top;
+    if (over < 0) view.scrollTop += over;
+  }, [now]);
   return (
-    <>
+    <div ref={box}>
       {list.map(({ body, ...x }) => {
         const on = open.includes(x.id);
         return (
@@ -146,6 +159,6 @@ export function Sections({
           </Fold>
         );
       })}
-    </>
+    </div>
   );
 }

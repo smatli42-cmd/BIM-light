@@ -58,8 +58,10 @@ export function Preview(p: { layers: readonly Layer[]; tab: string; onTab: (id: 
   const field = useActiveField();
   const l = shownLayer(p.layers, p.tab, field?.view ?? null);
   if (!l) return null;
+  // Pohled přepnulo pole pod myší, ne záložka (info panel okna ho ukáže oranžově jako míru).
+  const byField = field?.view === l.id;
   return (
-    <div class="fp-preview" data-testid="fp-preview" data-view={l.id}>
+    <div class="fp-preview" data-testid="fp-preview" data-view={l.id} data-by={byField ? 'field' : 'tab'}>
       <div class={`fp-stage${l.legend ? ' two' : ''}`}>
         <Figure svg={l.svg()} keys={field?.keys ?? []} />
         {l.legend && <div class="fp-legend">{l.legend}</div>}

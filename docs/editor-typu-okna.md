@@ -39,12 +39,39 @@ změny. První část = celé okno kromě úpravy členění v náhledu a změny
 14. **Zámek a samozavírač** jsou i u oken (dnešní formulář je tam také má).
 15. **Popisky…** otevře výchozí typ popisky okna (*window.tag*) nebo dveří (*door.tag*) v editoru popisek.
 
-## Pro 2. část (členění v náhledu, info panel)
+## 2. část: členění v náhledu a info panel
 
-- `picParts(t)` v `window-picture/parts.ts` vrací obrysy polí, sloupků a dělení s cestou `path` v mřížce – stejnou,
-  jakou berou `windowType.splitPanel`, `setPanel`, `setSplit`. U pohledu zvenku je mřížka zrcadlená.
-- Kóty dílů mají klíče `cols` / `rows`; přepis přidej do `dimField` ve `WindowShell.tsx` (dnes klik otevře sekci).
-- Souhrn a tlačítko do grafického editoru jsou v `sec-grid.tsx`; ten soubor se celý nahradí.
-- Kresby `elevation`, `plan`, `section` jdou použít i jako náhled info panelu; klíče polí drží `fields.ts`.
-- Klávesy bez fokusu (pole nebo karta zmizely) předává oknu `shell/stray-keys.ts`; jinak by šly do půdorysu za oknem
-  (Delete by smazal vybrané prvky). Nástroje členění v náhledu ať klávesy berou uvnitř `.type-editor-dialog`.
+Za přepínačem `editor-typu-okna-2`, ukázka `?flags=editor-typu-okna-2&ukazka=editor-typu-okna-2`. Bez přepínače zůstává
+grafický editor i dnešní info box; formát dat beze změny.
+
+- `ui/type-editor/window-types/grid/` – nástroje, vrstva nad obrázkem (`Overlay`), myš a klávesy (`use-stage.ts` přes
+  službu `interaction`), dělení (`divide.ts`), převod obrazovka × typ i pro pohled zvenku (`stage-map.ts`), sekce.
+- `ui/window-panel/` – info panel: `pieces.ts` (vybrané kusy a společné hodnoty), `SelectedPanel`, `NewPanel`, sekce.
+- Jádro: `windowType.setSplit` má `part`, cíle přichycení `divideTargets`; `roofWindow.update` a `fitRafters` berou
+  `ids`, `update` i `status`; `opening.setTag` a `opening.renumberTags` platí i pro střešní okna.
+- Po schválení smazat: `ui/window-editor/` (grafický editor), záložku Typ v `infobox/WindowInfo.tsx`,
+  `infobox/WindowNewInfo.tsx`, `ui/roof-window/RoofWindowInfo.tsx` a testy, které je zkoušejí.
+
+### Rozhodl Code (k potvrzení)
+
+16. **Strana pohledu** se při otevřeném členění přepíná klikem na popisek „pohled zevnitř ⇄“ v rohu obrázku;
+    místo přepínače v liště jsou nástroje.
+17. **Číslo při tahu** = velikost dílu vlevo (nahoře) tak, jak je vidět. Myší je nejmenší díl 150 mm, číslem 50 mm.
+18. **Velikost dílu** v poli je stejné číslo jako v kótě: krajní díl od hrany otvoru, vnitřní od osy k ose.
+19. **Delete** v okně zruší dělení, ve kterém vybrané pole leží; prvky v půdorysu nesmaže.
+20. **3D** v okně se otáčí tahem a přibližuje kolečkem; nahrazuje prostorový náhled grafického editoru.
+21. **Převzít členění** nabízí všechny typy projektu, stejný druh první.
+22. **Levé / pravé** obrátí jen kusy, které tu stranu nemají. Dvoukřídlé okno není levé ani pravé (tak to počítá
+    i jádro), dlaždice proto ukazují celé okno *jako typ* a *zrcadlově*; maketa má u O2 „levé / pravé“.
+    *Obrátit* = otevírání na druhou stranu stěny.
+23. **Podlaha a ostění** je sekce navíc (maketa ji nemá): výška dveří nad podlahou, podlaha v otvoru, ostění
+    a parapety v obloukové stěně. Ukáže se jen, když je co nastavit.
+24. **Zobrazení** má navíc *Seskupit* a *V půdorysu* – oboje umí dnešní info box, jinde by chybělo.
+25. **Různé typy ve výběru:** místo náhledu obrázky typů s počty (jako u trámů), klik nechá vybrané jen kusy typu.
+    Okna a dveře najednou typ nemění.
+26. **Nové kusy:** parapet z panelu platí do změny typu; nový typ vrátí parapet podle typu. Šablona, ze které
+    už v projektu typ je, se ukáže jako tento typ.
+27. **Kopie typu** z panelu editor neotevře; kusy ji hned mají.
+28. **Mezerník** ve Výběru přehodí levé a pravé u vybraných oken a dveří (dřív nedělal nic).
+29. **Střešní okna** sdílejí řadu značek O s okny; dvě stejná označení už nejdou zadat a přečíslování je bere také.
+30. **Enter nebo volba z nabídky** v panelu vrátí klávesy výkresu, takže mezerník a Ctrl+Z fungují hned.

@@ -1,6 +1,12 @@
 // Info panel nástroje Okno, Dveře a Střešní okno: co se vloží (docs/maketa-editor-typu.md, pravidlo 7) – typ nebo
 // šablona, parapet a stav nových kusů, náhled a souhrn typu. Šablona se do projektu zkopíruje prvním vložením.
-import { ROOF_WINDOW_TEMPLATES, type Status, type WindowKind, type WindowType } from '@bim-light/core';
+import {
+  ROOF_WINDOW_TEMPLATES,
+  typeOfTemplate,
+  type Status,
+  type WindowKind,
+  type WindowType,
+} from '@bim-light/core';
 import { roofWindowDefaults, roofWindowTypeValue } from '../../session/roof-window-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { windowUi } from '../../session/window-state.ts';
@@ -21,18 +27,28 @@ const memory = panelStore('okna-nove', { open: ['new'], tab: 'el' });
 
 const TITLES = { window: 'Nové okno', door: 'Nové dveře', roof: 'Nové střešní okno' } as const;
 
+interface Choice {
+  readonly value: string;
+  readonly type: WindowType;
+}
+
 /** Typ, který nástroj vloží, a jeho hodnota v nabídce. */
-function choiceOf(s: Session, kind: NewKind): { value: string; type: WindowType } {
+function choiceOf(s: Session, kind: NewKind): Choice {
   if (kind === 'roof') {
     const v = roofWindowTypeValue(s, roofWindowDefaults(s).type);
     const own = s.model.windowTypes[v];
-    return own ? { value: `t:${v}`, type: own } : { value: `s:${v}`, type: template(v) };
+    return own ? { value: `t:${v}`, type: own } : fromTemplate(s, v);
   }
   const c = windowUi(s).choice[kind];
   const own = 'typeId' in c ? s.model.windowTypes[c.typeId] : undefined;
   if (own) return { value: `t:${own.id}`, type: own };
-  const key = 'template' in c ? c.template : kind === 'door' ? 'dvere-1k' : 'okno-1k';
-  return { value: `s:${key}`, type: template(key) };
+  return fromTemplate(s, 'template' in c ? c.template : kind === 'door' ? 'dvere-1k' : 'okno-1k');
+}
+
+/** Šablona, ze které už v projektu typ je, vloží ten typ. */
+function fromTemplate(s: Session, key: string): Choice {
+  const own = typeOfTemplate(s.model, key);
+  return own ? { value: `t:${own.id}`, type: own } : { value: `s:${key}`, type: template(key) };
 }
 
 const samples = new Map<string, WindowType>();
@@ -109,7 +125,7 @@ function RoofFields({ s }: { s: Session }) {
           testid="window-sill"
           value={d.sill ?? 0}
           onSet={(v) => set({ sill: v > 0 ? v : null })}
-          empty={{ text: 'z kliknutí', on: d.sill === null, onClear: () => set({ sill: null }) }}
+          empty={{ text: 'z kliknutí', words: true, on: d.sill === null, onClear: () => set({ sill: null }) }}
         />
       </Row>
       <Row label="Při změně střechy">

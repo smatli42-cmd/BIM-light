@@ -7,6 +7,7 @@ import { OPERATIONS, PANEL_FILLS } from '../../panel-grid/types.ts';
 import { windowInstancesOf, nextMark } from '../../window/describe.ts';
 import {
   templateByKey,
+  typeOfTemplate,
   ROOF_WINDOW_TEMPLATES,
   typeFromTemplate,
   WINDOW_TEMPLATES,
@@ -62,9 +63,7 @@ export function resolveType(
 ): { model: Model; type: WindowType; created: Id[] } {
   if (p.typeId) return { model: m, type: typeOf(m, p.typeId), created: [] };
   if (!p.template) return fail('invalid-params', 'Chybí typeId nebo template');
-  const existing = Object.values(m.windowTypes).find(
-    (t) => t.library?.itemId === p.template && t.name === templateByKey(p.template ?? '')?.name,
-  );
+  const existing = typeOfTemplate(m, p.template);
   if (existing) return { model: m, type: existing, created: [] };
   const t = createFromTemplate(m, p.template, newId);
   return { model: putType(m, t), type: t, created: [t.id] };
