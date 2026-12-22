@@ -195,6 +195,6 @@ test(`${M}: bez přepínače zůstává dnešní editor`, async ({ page }) => {
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('tab-types').click();
   await expect(id(page, 'type-editor-dialog')).toBeVisible();
-  await expect(id(page, 'type-preview')).toHaveCount(0);
+  await expect(page.locator('.ts-stage')).toHaveCount(0);
   await expect(id(page, 'layer-list')).toHaveCount(0);
 });
