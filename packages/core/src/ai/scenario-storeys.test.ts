@@ -58,6 +58,15 @@ describe('AI scénář: správa podlaží', () => {
     expect(must(levels()[1]).x0).toBe(-500);
   });
 
+  it('Rozhodl Code 24 (vikýř): nová úroveň podlaží, stěny zůstanou ve skutečné výšce (keepElements)', () => {
+    const c = start();
+    room(c);
+    c.ai.call('storey.update', { storeyId: c.storeyId, elevation: 500, keepElements: true });
+    expect(must(c.ai.call<Row[]>('storey.list')[0]).elevation).toBe(500);
+    const offsets = Object.values(c.ai.model().elements).map((e) => 'height' in e && e.height.baseOffset);
+    expect(offsets).toEqual([-500, -500, -500, -500]);
+  });
+
   it('správa podlaží 6: duplikovat 1.NP s místností – kopie stěn na novém 2.NP, staré 2.NP je 3.NP', () => {
     const c = start();
     room(c);

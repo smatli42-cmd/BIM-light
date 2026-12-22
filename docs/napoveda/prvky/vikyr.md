@@ -52,8 +52,9 @@ jako okno (typ + instance). První vikýř v projektu přinese výchozí typ **V
 - **Tah za otvor** (klik dovnitř vikýře) posune také celý vikýř.
 - Díl upravený ručně (např. posun bočnice) se **zamkne** – vikýř ho dál nepřepisuje. *Vrátit generátoru*
   zámky zruší, *Odpojit* nechá díly jako samostatné prvky (nepravidelný stávající vikýř), *Smazat vikýř*
-  smaže díly i okna a střecha se zase uzavře.
-- Okno v čele je běžné okno (info box okna: typ, parapet, otevírání).
+  smaže díly i okna a střecha se zase uzavře. Přepis barvy nebo čáry díl nezamkne.
+- **Kopie střechy vikýře** je samostatná střecha; vikýř ji nepřepočítává.
+- Okno v čele je běžné okno (info box okna: typ, parapet, otevírání). Když se okno do čela nevejde, vikýř vznikne bez něj a hláška řekne proč.
 
 ## Přesná poloha: dočasné kóty
 

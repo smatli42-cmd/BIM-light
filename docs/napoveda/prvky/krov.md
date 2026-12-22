@@ -98,3 +98,9 @@ Vyzkoušej na [trámu v řezu](ukazka:tram-v-rezu) a [krovu v pohledu](ukazka:kr
 ## Příkazy
 
 <!-- generuje: prikazy Krov -->
+
+## Krov založený ve špatném podlaží
+
+Trám hodně vysoko nad svým podlažím ukáže ve vlastnostech upozornění. Tlačítko **Nastavit výšku podlaží** zvedne
+podlaží na strop pod trámem a **konstrukce nechá na místě** (jedno Zpět vrátí vše). Má-li podlaží místnosti nebo
+nábytek, tlačítko se nenabídne – výšku pak změň v okně Nastavení podlaží, prvky půjdou s ním.

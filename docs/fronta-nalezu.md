@@ -93,7 +93,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 09-5 | nízký | A | `wall.connect` uloží napojení bez kontroly, že konec už napojený není a že se stěny stýkají (`commands/wall/connect.ts`). |
 | 09-6 | nízký | D | `wall.setThickness` při každé tloušťce založí nový typ stěny bez původu; staré nepoužité typy zůstávají (`commands/wall/thickness.ts`). |
 | 10-3 | nízký | A | Chybějící stěna nebo typ vyhodí obyčejnou výjimku místo odmítnutí příkazu (`wall/queries.ts`, `wall/propagate.ts`). |
-| 11-1 | nízký | A | „Použití typu stěny“ nezná typy vikýře – `wallType.purgeUnused` smaže typ, na který vikýř odkazuje (`commands/wall-type/edit.ts`). |
+| 11-1 | ~~nízký~~ | A | **Opraveno 2026-12-22** (`wall-type/usage.ts`, `wallType.delete` přepíše i typ vikýře): „Použití typu stěny“ nezná typy vikýře – `wallType.purgeUnused` smaže typ, na který vikýř odkazuje (`commands/wall-type/edit.ts`). |
 | 11-2 | nízký | C | Mezipaměť spodku a vršku stěn vůči deskám je klíčovaná celým `Model` – každý příkaz i náhled ji zahodí (`wall-height/base-slab.ts`). *(podezření)* |
 | 11-3 | nízký | D | `wallType.setProperties` a `setMark` zapisují typ mimo společnou `putValidType` (`commands/wall-type/properties.ts`). |
 | 12-2 | nízký | C | Tři mezipaměti napojení jsou globální proměnné modulu společné všem editorům a drží staré stěny (`junction/wall.ts`, `solve.ts`, `absent.ts`). |
@@ -131,16 +131,16 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| 19-2 | nízký | A | Kopie střechy přebírá `generator` a `joinRoof` – kopie střechy vikýře tvrdí, že patří témuž vikýři (`commands/roof/edit.ts`). *(podezření)* |
-| 19-3 | nízký | A | Na roviny a hrany střechy se odkazuje pořadovým číslem – úprava obrysu posune vazby vikýře a stropu (`commands/roof/outline.ts`). *(podezření)* |
-| 19-4 | nízký | A | Použití typu střechy nezná typy vikýře – nepoužitý typ jde smazat, i když na něj vikýř odkazuje (`roof/queries.ts`). |
+| 19-2 | ~~nízký~~ | A | **Opraveno 2026-12-22** (podezření potvrzeno testem; `roof/copy.ts`): Kopie střechy přebírá `generator` a `joinRoof` – kopie střechy vikýře tvrdí, že patří témuž vikýři (`commands/roof/edit.ts`). |
+| 19-3 | ~~nízký~~ | A | **Opraveno 2026-12-22** (podezření potvrzeno testem; `roof/rehost.ts`): Na roviny a hrany střechy se odkazuje pořadovým číslem – úprava obrysu posune vazby vikýře a stropu (`commands/roof/outline.ts`). |
+| 19-4 | ~~nízký~~ | A | **Opraveno 2026-12-22** (`roof/queries.ts` › `roofTypeUsage`): Použití typu střechy nezná typy vikýře – nepoužitý typ jde smazat, i když na něj vikýř odkazuje (`roof/queries.ts`). |
 | 20-1 | nízký | C | Tři mezipaměti ořezu stěn střechou jsou klíčované celým `Model` (`wall-roof/attach.ts`, `underside.ts`). |
 | 20-2 | nízký | A | Výchozí materiál podbití se hledá podle názvu „Dřevo“ – po přejmenování příkaz selže (`commands/roof/overhang.ts`). |
 | 21-2 | nízký | C | Trámy krovu a krov střechy se hledají průchodem všech prvků při každém volání (`roof-frame/generate.ts`). |
 | 22-1 | nízký | B | Značky trámů mají typ čáry napevno `solid` místo funkce grafiky (`beam/draw.ts`, `beam/section-tags.ts`). |
 | 22-2 | nízký | A | Použití typu trámu nezná typy z nastavení krovu u vypnutých částí – typ jde smazat (`beam/queries.ts`). |
-| 23-2 | nízký | A | Za „ruční úpravu“ dílu vikýře se bere i hromadná změna, kterou uživatel na vikýři nedělal (`dormer/follow.ts`). *(podezření)* |
-| 23-3 | nízký | D | Okno, které se do čela vikýře nevejde, se tiše vynechá bez hlášky (`commands/dormer/shared.ts`). |
+| 23-2 | ~~nízký~~ | A | **Opraveno 2026-12-22** (podezření potvrzeno testem u přepisu grafiky a náhrady typu; `dormer/follow.ts`): Za „ruční úpravu“ dílu vikýře se bere i hromadná změna, kterou uživatel na vikýři nedělal (`dormer/follow.ts`). |
+| 23-3 | ~~nízký~~ | D | **Opraveno 2026-12-22** (`placeWindows` vrací důvod, `dormer.create` ho ohlásí): Okno, které se do čela vikýře nevejde, se tiše vynechá bez hlášky (`commands/dormer/shared.ts`). |
 
 ## Schodiště a zábradlí
 

@@ -214,6 +214,21 @@ Uživatel schválil cestu A z `docs/navrh-vikyre.md` (2026-12-01: „Ano, cesta 
     horního líce (krytina na krytinu), pokos přes všechny vrstvy jako u hřebene běžné sedlové střechy.
     Pruhy roviny pod vikýřem pod bočnicemi a bočními přesahy zůstávají jen pod spodním lícem střechy vikýře
     (úžlabí u boku vikýře přijde s lemováním); otvory komínů v protější rovině se v pásu vikýře zachovají.
+24. **„Nastavit výšku podlaží“ u trámu mimo podlaží (2026-12-22)** opravuje chybně založené podlaží, neposouvá
+    dům: změní se jen úroveň tohoto podlaží, **všechny jeho konstrukce zůstanou ve skutečné výšce** (stěny, desky,
+    střechy, trámy, schodiště, zábradlí, vikýře; vršky „k podlaží“ míří na totéž podlaží) a ostatní podlaží stojí.
+    Podlaží s místnostmi, nábytkem, elektrem nebo propojenou skupinou příkaz odmítne (tam je podlaha správně).
+    Sloupky a díly krovu, které by generátor na nové podlaze postavil jinak, se zamknou. Příkaz `storey.update`
+    s `keepElements`; bez něj jdou prvky s podlažím jako dosud (Revit *Level*, Archicad *Nastavení podlaží*).
+25. **Tah za otvor vikýře = posun vikýře** (stejný výsledek jako úchyt ve středu čela), i příkazem
+    `slabOpening.move` a `selection.move`; je-li ve výběru i hlavní střecha, jde vikýř s ní.
+26. **Odkaz na rovinu střechy po úpravě obrysu** (`roof/rehost.ts`): vikýř, strop, připojená střecha a střešní okno
+    drží rovinu podle směru a přímky okapu, ne podle čísla hrany. Rozdělený okap: strop dostane obě části, vikýř
+    tu, na které stojí. Zmizelá hrana bez náhrady nechá odkaz, jak byl. Posun celé střechy číslo nemění.
+27. **Kopie střechy vikýře** není díl vikýře; napojení na hlavní střechu si nechá jen nad toutéž rovinou, při
+    společné kopii přejde na kopii hlavní střechy.
+28. **Ruční úprava dílu** (zámek) = změna čehokoli kromě vzhledu (přepis grafiky, plochy, zobrazení v půdorysu).
+    Smazání typu stěny s náhradou přepíše i typ vikýře; odkaz z typu vikýře se počítá jako použití typu.
 
 ## Otevřené
 

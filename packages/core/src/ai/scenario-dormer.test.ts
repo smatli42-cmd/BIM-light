@@ -66,6 +66,10 @@ describe(`AI scénář: ${P}`, () => {
     [d] = c.ai.call<DormerRow[]>('dormer.list', { dormerId });
     expect(d?.settings.width).toBe(3000);
     expect(d?.windowIds).toHaveLength(2);
+    // Posun za otvor posune celý vikýř (nález 2026-12-22), stejně jako tah myší.
+    c.ai.call('slabOpening.move', { openingIds: [must(d).parts.hole], vector: { x: 400, y: 0 } });
+    [d] = c.ai.call<DormerRow[]>('dormer.list', { dormerId });
+    expect(d).toMatchObject({ along: 5400 });
     c.ai.call('dormer.delete', { dormerIds: [dormerId] });
     expect(c.ai.call<DormerRow[]>('dormer.list', {})).toHaveLength(0);
     expect(trimmers()).toBe(0);
