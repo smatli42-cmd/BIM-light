@@ -28,6 +28,26 @@ const box = (a: P, b: P, more: Partial<LineBody> = {}): LineBody => ({
   ...more,
 });
 
+type XY = readonly [number, number];
+
+/** Hranol nad vypuklým mnohoúhelníkem (proti směru hodin). */
+function prism(shape: readonly XY[], height: number): LineBody {
+  const [cx, cy] = shape[0] as XY;
+  const mesh = shape.flatMap(([x, y], i) => {
+    const [X, Y] = shape[(i + 1) % shape.length] as XY;
+    const side = [x, y, 0, X, Y, 0, X, Y, height, x, y, 0, X, Y, height, x, y, height];
+    if (i === 0 || i === shape.length - 1) return side;
+    return [...side, cx, cy, 0, X, Y, 0, x, y, 0, cx, cy, height, x, y, height, X, Y, height];
+  });
+  return { mesh, edges: [], group: 'keramika' };
+}
+
+const ring = (n: number, r: number, far: number): XY[] =>
+  Array.from({ length: n }, (_, i) => {
+    const a = (2 * Math.PI * i) / n;
+    return [far + r * Math.cos(a), far + r * Math.sin(a)];
+  });
+
 interface Options {
   readonly from?: Direction3d;
   readonly projection?: Projection3d;
@@ -144,6 +164,26 @@ describe('3D pohled na výkrese 4: viditelné hrany a obrysy', () => {
     expect(Math.abs(all - (ellipse + 2 * 900 * ISO))).toBeLessThan(10);
   });
 
+  it('drobné fasety oblého tvaru: žádná část obrysu se neztratí', () => {
+    const whole = Math.PI * 2 * 90 * 0.8 + 2 * 400 * ISO;
+    for (const n of [120, 200, 300]) {
+      const { chains } = drawn([prism(ring(n, 90, 5000), 400)]);
+      const outline = chains.filter((c) => c.cls === 'outline');
+      expect(Math.abs(outline.reduce((s, c) => s + length(c.points, c.closed), 0) - whole)).toBeLessThan(20);
+    }
+  });
+
+  it('ploška viděná skoro hranou nezakryje obrys, který na ni navazuje', () => {
+    const shape: XY[] = [
+      [0, 0],
+      [1000, 0],
+      [1000.0018, 0.8],
+      [900, 50],
+      [0, 50],
+    ];
+    expect(drawn([prism(shape, 700)], { from: 'front' }).outline).toBe(2 * (1000 + 700));
+  });
+
   it('hrana skla opřeného o stěnu je vidět', () => {
     const wall = box([0, 0, 0], [3000, 200, 2000]);
     const pane = box([1000, -800, 0], [1008, 0, 1500], { group: 'sklo', clear: true });
@@ -181,5 +221,36 @@ describe('3D pohled na výkrese 6: řez a ořez', () => {
     const xs = regions[0]?.points.map((p) => Math.round(p.x)) ?? [];
     expect(Math.max(...xs) - Math.min(...xs)).toBe(1400);
     expect(regions[0]?.key).toBe('řez');
+  });
+});
+
+describe('3D pohled na výkrese 5: barevné plochy', () => {
+  it('rozhraní dvou povrchů na jedné stěně (sokl a malba) je rovné, i když tam čára není', () => {
+    const wall = box([0, 0, 0], [3000, 200, 2500]);
+    const face = (z0: number, z1: number): LineBody => {
+      const [a, b, c, d] = [
+        [0, -0.5, z0],
+        [3000, -0.5, z0],
+        [3000, -0.5, z1],
+        [0, -0.5, z1],
+      ] as const;
+      return { mesh: [a, b, c, a, c, d].flat(), edges: [], group: `${z0}`, sheet: true };
+    };
+    const base = sceneOf([wall, face(0, 137), face(137, 2500)]);
+    const scene: LineScene = { ...base, fillOf: (i) => ['zeď', 'sokl', 'malba'][i] ?? null };
+    const field = lineField(scene);
+    const chains = lineChains(scene, () => '', field);
+    const regions = visibleRegions(field, scene, soupBox(field.soup), chains);
+    // Rohy zdi a sokl na jejích krajích; odchylka do 0,1 mm papíru.
+    const corners = [137, 2500].flatMap((z) => [0, 3000].map((x) => [x, -0.5, z]));
+    const at = new Float64Array(3);
+    for (const p of regions.find((r) => r.key === 'malba')?.points ?? []) {
+      const off = corners.map(([x = 0, y = 0, z = 0]) => {
+        scene.projector.put(x, y, z, at, 0);
+        return Math.hypot((at[0] as number) - p.x, (at[1] as number) - p.y);
+      });
+      expect(Math.min(...off)).toBeLessThan(10);
+    }
+    expect(regions.map((r) => r.key)).toContain('malba');
   });
 });

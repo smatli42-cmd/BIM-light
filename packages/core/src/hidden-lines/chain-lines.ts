@@ -1,13 +1,14 @@
 // Spojení čar konec na konec v lomené čáry: rohy jsou ostré a přímka rozdělená na úseky je jedna. Osamocený útržek
 // se zahodí.
 import type { Vec2 } from '../geometry/index.ts';
+import { simplify, simplifyRing } from './simplify.ts';
 import type { LineClass, VisibleLine } from './types.ts';
 
 /** Konce blíž než tolik (mm papíru) jsou jeden bod. */
 const JOIN = 0.02;
 /** Kratší osamocená čára (mm papíru) je útržek. */
 const SCRAP = 0.3;
-/** Bod na přímce mezi sousedy do této odchylky (mm papíru) se vynechá. */
+/** Bod, bez kterého se čára nezmění o víc (mm papíru), se vynechá. */
 const STRAIGHT = 0.002;
 
 export interface Chain {
@@ -25,16 +26,29 @@ class Points {
 
   id(x: number, y: number): number {
     const [i, j] = [Math.round(x / this.tol), Math.round(y / this.tol)];
+    let [best, found] = [this.tol, -1];
     for (let a = i - 1; a <= i + 1; a++)
       for (let b = j - 1; b <= j + 1; b++)
         for (const n of this.cells.get(`${a},${b}`) ?? []) {
           const p = this.at[n] as Vec2;
-          if (Math.hypot(p.x - x, p.y - y) <= this.tol) return n;
+          const d = Math.hypot(p.x - x, p.y - y);
+          if (d <= best) [best, found] = [d, n];
         }
+    if (found >= 0) return found;
     const key = `${i},${j}`;
     this.cells.set(key, [...(this.cells.get(key) ?? []), this.at.length]);
     return this.at.push({ x, y }) - 1;
   }
+}
+
+/** Číslo bodu pro oba konce čar: týž bod dostane vždy totéž číslo, i když mezitím vznikl bližší. */
+function numbering(pts: Points, tol: number): (x: number, y: number) => number {
+  const exact = new Points(tol / 100);
+  const given: number[] = [];
+  return (x, y) => {
+    const n = exact.id(x, y);
+    return (given[n] ??= pts.id(x, y));
+  };
 }
 
 interface Link {
@@ -78,22 +92,6 @@ function pairUp(links: readonly Link[], pts: Points): Map<string, number> {
   return next;
 }
 
-/** Vynechá body na přímce. */
-function straighten(pts: readonly Vec2[], closed: boolean, tol: number): Vec2[] {
-  const out: Vec2[] = [];
-  const n = pts.length;
-  pts.forEach((p, i) => {
-    if (!closed && (i === 0 || i === n - 1)) return void out.push(p);
-    const [a, b] = [out[out.length - 1] ?? (pts[(i + n - 1) % n] as Vec2), pts[(i + 1) % n] as Vec2];
-    const [dx, dy] = [b.x - a.x, b.y - a.y];
-    const l = Math.hypot(dx, dy);
-    const off = l ? Math.abs((p.x - a.x) * dy - (p.y - a.y) * dx) / l : Infinity;
-    const forward = (p.x - a.x) * (b.x - p.x) + (p.y - a.y) * (b.y - p.y) > 0;
-    if (off > tol || !forward) out.push(p);
-  });
-  return out;
-}
-
 const length = (p: readonly Vec2[]) =>
   p.reduce((s, q, i) => (i ? s + Math.hypot(q.x - (p[i - 1] as Vec2).x, q.y - (p[i - 1] as Vec2).y) : 0), 0);
 
@@ -104,8 +102,9 @@ export function chainLines(
   styleOf: (v: VisibleLine) => string,
 ): Chain[] {
   const pts = new Points(JOIN * unit);
+  const id = numbering(pts, JOIN * unit);
   const links = lines
-    .map((v): Link => ({ a: pts.id(v.ax, v.ay), b: pts.id(v.bx, v.by), style: `${v.cls}|${styleOf(v)}`, v }))
+    .map((v): Link => ({ a: id(v.ax, v.ay), b: id(v.bx, v.by), style: `${v.cls}|${styleOf(v)}`, v }))
     .filter((l) => l.a !== l.b);
   const degree = new Map<number, number>();
   for (const l of links) for (const n of [l.a, l.b]) degree.set(n, (degree.get(n) ?? 0) + 1);
@@ -134,7 +133,7 @@ export function chainLines(
     const closed = first === last && nodes.length > 3;
     const raw = nodes.map((n) => pts.at[n] as Vec2);
     if (length(raw) < SCRAP * unit && degree.get(first) === 1 && degree.get(last) === 1) return;
-    const points = straighten(closed ? raw.slice(0, -1) : raw, closed, STRAIGHT * unit);
+    const points = closed ? simplifyRing(raw.slice(0, -1), STRAIGHT * unit) : simplify(raw, STRAIGHT * unit);
     if (points.length > 1) out.push({ body: l.v.body, cls: l.v.cls, points, closed });
   });
   return out;

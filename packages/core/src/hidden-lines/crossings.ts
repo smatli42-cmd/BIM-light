@@ -1,7 +1,8 @@
 // Průniky těles: kde jedno těleso prochází povrchem druhého (komín střechou, sloupek deskou), model žádnou hranu nemá.
 // Úsečka průniku se spočítá z dvojic přivrácených trojúhelníků obou těles.
-import { project, TOWARD, type Candidate } from './candidates.ts';
+import { project, type Candidate } from './candidates.ts';
 import { planeOf } from './soup.ts';
+import { towardOf } from './tolerance.ts';
 import type { LineBody, LineScene } from './types.ts';
 
 /** O tolik se tělesa musí překrývat ve všech směrech (mm) – dotyk stěnou průnik není. */
@@ -39,9 +40,10 @@ interface Tri {
 /** Trojúhelníky tělesa přivrácené k pozorovateli. */
 function frontTris(scene: LineScene, b: LineBody): Tri[] {
   const out: Tri[] = [];
+  const toward = towardOf(scene);
   for (let i = 0; i + 8 < b.mesh.length; i += 9) {
     const plane = planeOf(b.mesh, i);
-    if (!plane || scene.projector.facing(b.mesh, i, plane[0], plane[1], plane[2]) > TOWARD) continue;
+    if (!plane || scene.projector.facing(b.mesh, i, plane[0], plane[1], plane[2]) > toward) continue;
     out.push({ m: b.mesh, i, plane, box: boxOf(b.mesh, i, i + 9) });
   }
   return out;
