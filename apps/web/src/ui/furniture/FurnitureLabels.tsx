@@ -1,6 +1,6 @@
 // Popisky nábytku v rozhraní (I1c, připomínka uživatele 2026-12-14): „Přidat popisku“
 // vybraným kusům, „Popsat nábytek“ v místnosti, „Popsat všechen nábytek“ podlaží a „Přečíslovat nábytek“ (Revit Tag All Not
-// Tagged). Logika je v jádře (furnitureLabel.add / addAll – stejně jako AI); tady tlačítka a hláška.
+// Tagged). Logika je v jádře (label.add / addAll – stejně jako AI); tady tlačítka a hláška.
 import { furnitureFactsOf, furnitureMarks, labeledFurniture, type Id } from '@bim-light/core';
 import { activeSectionId } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
@@ -60,7 +60,7 @@ export function SelectedFurnitureLabels({ s }: { s: Session }) {
       <button
         data-testid="furniture-label-add"
         disabled={!free.length}
-        onClick={() => runFurnitureLabels(s, 'furnitureLabel.add', { elementIds: free, ...to })}
+        onClick={() => runFurnitureLabels(s, 'label.add', { elementIds: free, ...to })}
       >
         Přidat popisku{ids.length > 1 ? ` (${free.length})` : ''}
       </button>
@@ -75,7 +75,7 @@ export function RoomFurnitureLabels({ s, roomId, storeyId }: { s: Session; roomI
     <button
       data-testid="room-furniture-labels"
       title={LABEL_ALL_TITLE}
-      onClick={() => runFurnitureLabels(s, 'furnitureLabel.addAll', { storeyId, roomId })}
+      onClick={() => runFurnitureLabels(s, 'label.addAll', { storeyId, roomId })}
     >
       Popsat nábytek
     </button>
@@ -89,7 +89,7 @@ export function StoreyFurnitureLabels({ s, storeyId }: { s: Session; storeyId: I
       <button
         data-testid="storey-furniture-labels"
         title={LABEL_ALL_TITLE}
-        onClick={() => runFurnitureLabels(s, 'furnitureLabel.addAll', { storeyId })}
+        onClick={() => runFurnitureLabels(s, 'label.addAll', { storeyId })}
       >
         Popsat všechen nábytek
       </button>

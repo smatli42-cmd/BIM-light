@@ -18,7 +18,7 @@ const move = (c: SampleContext, id: Id | undefined, v: { x: number; y: number; z
   id && c.run('selection.move', { draftIds: [id], vector: v });
 
 const label = (c: SampleContext, id: Id, sectionId?: Id): Id | undefined =>
-  c.run('furnitureLabel.add', { elementIds: [id], ...(sectionId && { sectionId }) })[0];
+  c.run('label.add', { elementIds: [id], ...(sectionId && { sectionId }) })[0];
 
 function room(c: SampleContext) {
   c.run('wall.chain', {
@@ -91,15 +91,15 @@ export const FURNITURE_TAG_SCENE: Sample = {
       point: vec(3900, 1500),
       params: { chairs: 0 },
     });
-    c.run('furnitureLabel.addAll', { storeyId: c.storeyId });
+    c.run('label.addAll', { storeyId: c.storeyId });
     const row = [ids[1], ids[2], ids[0]] as Id[];
     spread(c, row);
     move(c, planLabel(c, turned), { x: -900, y: -500 });
-    const l = table && planLabel(c, table);
-    if (l) {
-      move(c, l, { x: 1200, y: 800 });
-      c.run('draft.update', { draftIds: [l], link: { elementId: table, fields: ['mark', 'name', 'size'] } });
-    }
+    if (table) move(c, planLabel(c, table), { x: 1200, y: 800 });
     elevation(c, row);
+    // Stůl ukazuje vedle kolečka i název a rozměry: vlastní typ popisky.
+    const beside = ['{Název}', '{Rozměry}'].map((text) => ({ text, place: 'beside' }));
+    const [typeId] = c.run('labelType.create', { name: 'Kolečko s údaji', rows: ['{Označení}', ...beside] });
+    if (table) c.run('label.setType', { elementIds: [table], typeId });
   },
 };

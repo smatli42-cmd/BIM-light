@@ -1,34 +1,36 @@
 // Popiska nábytku (I1c, STAV-interier I1c 6; Revit Furniture Tag, Archicad Label s Autotextem): popiska
-// 2D kresby navázaná na kus ukazuje živě jeho údaje – označení v kolečku, další vedle (tag.ts). Smazaný kus =
-// text uložený při poslední úpravě popisky.
+// 2D kresby navázaná na kus ukazuje živě jeho údaje podle typu popisky (label/). Smazaný kus = text uložený
+// při poslední úpravě popisky nebo při smazání (label-follow.ts).
 import type { DraftItem, DraftOwner, DraftShape, LabelLink } from '../drafting/types.ts';
 import type { Id } from '../ids/index.ts';
+import { composeLines, linesText, storedLines, type LabelLine } from '../label/compose.ts';
+import { labelValues } from '../label/fields.ts';
+import { labelTypeFor } from '../label/registry.ts';
+import type { LabelType } from '../label/types.ts';
 import type { Model } from '../model/types.ts';
-import { furnitureFactsOf } from './facts.ts';
 import { pieceOutline } from './piece-outline.ts';
-import { FIELD_SEPARATOR, isTagShape, type TagShape } from './tag.ts';
+import { isTagShape, type TagShape } from './tag.ts';
 
-/** Označení a další údaje popisky; null = kus neexistuje. */
-function linkedParts(m: Model, link: LabelLink): { mark: string; rows: string[] } | null {
-  const f = furnitureFactsOf(m, link.elementId);
-  if (!f) return null;
-  const rows = link.fields.flatMap((k) => (k === 'mark' ? [] : [String(f[k] ?? '').trim()]));
-  return { mark: f.mark, rows: rows.filter((x) => x) };
+/** Typ popisky a její živé řádky; lines null = kus neexistuje. */
+function linkedLines(m: Model, link: LabelLink): { type: LabelType; lines: LabelLine[] | null } {
+  const { type } = labelTypeFor(m.display, 'furniture', link.typeId);
+  const values = labelValues(m, type.target, link.elementId);
+  return { type, lines: values && composeLines(type, values) };
 }
 
-/** Text navázané popisky (údaje spojené pomlčkou, označení první); null = kus neexistuje (platí uložený text). */
+/** Text navázané popisky (řádky pod sebou); null = kus neexistuje (platí uložený text). */
 export function linkedLabelText(m: Model, link: LabelLink): string | null {
-  const p = linkedParts(m, link);
-  return p && [p.mark, ...p.rows].join(FIELD_SEPARATOR);
+  const { lines } = linkedLines(m, link);
+  return lines && linesText(lines);
 }
 
-/** Tvar položky s živým textem, řádky a obrysem kusu (kresba, výběr, náhled). */
+/** Tvar položky s typem, živými řádky a obrysem kusu (kresba, výběr, náhled). */
 export function liveDraftShape(m: Model, s: DraftShape, owner: DraftOwner): DraftShape {
   if (!isTagShape(s) || !s.link) return s;
-  const p = linkedParts(m, s.link);
-  if (!p) return s;
-  const text = [p.mark, ...p.rows].join(FIELD_SEPARATOR);
-  const live: TagShape = { ...s, text, tag: { ...p, piece: pieceOutline(m, s.link.elementId, owner) } };
+  const { type, lines } = linkedLines(m, s.link);
+  if (!lines) return { ...s, tag: { type, lines: storedLines(type, s.text), piece: null } } as TagShape;
+  const piece = pieceOutline(m, s.link.elementId, owner);
+  const live: TagShape = { ...s, text: linesText(lines), tag: { type, lines, piece } };
   return live;
 }
 

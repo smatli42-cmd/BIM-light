@@ -146,6 +146,7 @@ import { templateInspect, templatePack } from './template.ts';
 import { projectStandardsPreview, projectTemplateStatus, templateMerge } from './standards.ts';
 import { elementExtendTarget, elementTrimTarget } from './extend-trim.ts';
 import { APPEARANCE_QUERIES } from './appearances.ts';
+import { LABEL_QUERIES } from './label-types.ts';
 import { SURFACE_QUERIES } from './surfaces.ts';
 
 export const CORE_QUERIES = [
@@ -250,6 +251,7 @@ export const CORE_QUERIES = [
   cabinetBentBoards,
   cabinetSlats,
   furnitureList,
+  ...LABEL_QUERIES,
   cabinetFittingsQuery,
   cabinetLegsQuery,
   cabinetTableQuery,

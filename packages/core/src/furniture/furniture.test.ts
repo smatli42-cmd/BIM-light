@@ -5,7 +5,7 @@ import type { Id } from '../ids/index.ts';
 import { furnitureList } from '../queries/furniture.ts';
 import { computeSchedule } from '../schedule/compute.ts';
 import { fixture, room, type Fixture } from '../testing/fixture.ts';
-import { allFurnitureFacts, furnitureMarks, linkedLabelText } from './index.ts';
+import { allFurnitureFacts, furnitureMarks, linkedLabelText, liveDraft } from './index.ts';
 
 const cab = (f: Fixture, x: number, extra: Record<string, unknown> = {}) =>
   f.run('cabinet.create', {
@@ -116,15 +116,17 @@ describe('STAV-interier I1c: údaje, výpis a popiska nábytku', () => {
         tip: vec(900, 600),
         elbow: vec(1500, 2000),
         text: '',
-        link: { elementId: a, fields: [] },
+        link: { elementId: a },
       },
     });
     const shape = () => f.model.drafts[d as Id]?.shape as { text: string; link?: unknown };
     expect(shape().text).toBe('A01');
     f.run('furniture.setMark', { elementId: a, mark: 'A14' });
-    expect(linkedLabelText(f.model, { elementId: a, fields: ['mark', 'room'] })).toBe('A14 – 101 Šatna');
-    f.run('draft.update', { draftIds: [d], link: { elementId: a, fields: ['mark', 'name'] } });
-    expect(shape().text).toBe('A14 – Skříň');
+    const [typeId] = f.run('labelType.create', { name: 'Místnost', rows: ['{Označení}', '{Místnost}'] });
+    expect(linkedLabelText(f.model, { elementId: a, typeId: typeId as Id })).toBe('A14\n101 Šatna');
+    f.run('labelType.update', { typeId, rows: ['{Označení} – {Název}'] });
+    f.run('label.setType', { labelIds: [d], typeId });
+    expect(liveDraft(f.model, f.model.drafts[d as Id]!).shape).toMatchObject({ text: 'A14 – Skříň' });
     // Kontrola rozdílu I1c: popiska smazaného kusu jde dál upravit, text zůstane.
     const [tmp] = f.run('draft.create', {
       storeyId: f.storeyId,
@@ -133,16 +135,16 @@ describe('STAV-interier I1c: údaje, výpis a popiska nábytku', () => {
         tip: vec(0, 0),
         elbow: vec(1, 1),
         text: '',
-        link: { elementId: n, fields: [] },
+        link: { elementId: n },
       },
     });
     f.run('selection.delete', { itemIds: [n] });
-    f.run('draft.update', { draftIds: [tmp], pen: 2 });
+    f.run('draft.update', { draftIds: [tmp], leader: false });
     expect(f.model.drafts[tmp as Id]?.shape).toMatchObject({ text: 'N01' });
     f.run('draft.update', { draftIds: [d], text: 'skříň vlastní' });
     expect(shape()).toMatchObject({ text: 'skříň vlastní' });
     expect(shape().link).toBeUndefined();
-    f.run('draft.update', { draftIds: [d], link: { elementId: a, fields: ['mark'] } });
+    f.run('draft.update', { draftIds: [d], link: { elementId: a } });
     f.run('draft.update', { draftIds: [d], link: null });
     expect(shape()).toMatchObject({ text: 'A14' });
     expect(shape().link).toBeUndefined();
@@ -154,7 +156,7 @@ describe('STAV-interier I1c: údaje, výpis a popiska nábytku', () => {
           tip: vec(0, 0),
           elbow: vec(1, 1),
           text: '',
-          link: { elementId: 'x', fields: [] },
+          link: { elementId: 'x' },
         },
       }),
     ).toThrow(/neexistuje/);

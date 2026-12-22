@@ -13,7 +13,7 @@ it('STAV-interier Popiska nábytku v kolečku / ukázka: uvnitř, venku s čáro
       .map((d) => {
         const s = liveDraft(m, d).shape as TagShape;
         const line = furnitureTagLayout(s, 50).leader ? 'čára' : s.leader === false ? 'vypnutá' : 'uvnitř';
-        return `${tagContent(s).mark} ${line}`;
+        return `${tagContent(s).lines[0]?.text} ${line}`;
       });
   expect(rows('storey').sort()).toEqual([
     'A01 uvnitř',

@@ -2,6 +2,8 @@
 // její vlastní výchozí grafika (patro 1 nad kategorií „Kresba 2D“) – styl, pravidla a přepisy pohledu je
 // mohou změnit (Rozhodl Code 4). Viditelnost podle skupiny anotací (základ 28).
 import { liveDraftShape } from '../furniture/label.ts';
+import { isTagShape } from '../furniture/tag.ts';
+import { labelTypeFor } from '../label/registry.ts';
 import { styleTextSettings, TEXT_DEFAULTS, type TextSettings } from '../style/text-settings.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { libraryHatch, NO_HATCH } from '../hatch/registry.ts';
@@ -39,6 +41,16 @@ export function visibleDrafts(model: Model, view: GraphicView, owner: DraftOwner
   );
 }
 
+/** Vlastní čára položky; popiska prvku ji nemá, pero jí dá její typ (navrh-editor-popisek 3.5). */
+function ownLine(model: Model, d: DraftItem): Pick<ElementFacts, 'ownDefault' | 'ownDefaultSource'> {
+  if (!isTagShape(d.shape)) return { ownDefault: draftOwnEffect(d), ownDefaultSource: 'vlastnost čáry' };
+  const { type } = labelTypeFor(model.display, 'furniture', d.shape.link?.typeId);
+  return {
+    ownDefault: type.pen === null ? {} : { projectionPen: type.pen },
+    ownDefaultSource: `typ popisky ${type.name}`,
+  };
+}
+
 /**
  * Fakta o položce pro funkci grafiky: kategorie Kresba 2D, nad ní vlastnosti čáry hladiny (ED2b, „Dle hladiny“)
  * a nad nimi vlastní tloušťka (pero) / typ / barva položky (patro „vlastní grafika prvku“, návrh Editor 2D -2,
@@ -52,8 +64,7 @@ export function draftFacts(model: Model, d: DraftItem): ElementFacts {
       layerDefault: layerLineEffect(layer.line),
       layerDefaultSource: `hladina ${layer.name}`,
     }),
-    ownDefault: draftOwnEffect(d),
-    ownDefaultSource: 'vlastnost čáry',
+    ...ownLine(model, d),
   };
 }
 

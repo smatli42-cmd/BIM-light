@@ -64,11 +64,11 @@ describe('AI scénář: STAV-interier Čísla za sebou / Popsat a Přečíslovat
     };
     const [third, first] = [cab(3000, 900), cab(0, 700)];
     expect(marks([first, third])).toEqual(['A02', 'A01']);
-    c.ai.call('furnitureLabel.addAll', { storeyId: c.storeyId });
+    c.ai.call('label.addAll', { storeyId: c.storeyId });
     expect(marks([first, third])).toEqual(['A01', 'A02']);
     // Nová skříň mezi nimi: popsané čísla drží, celé pořadí srovná až Přečíslovat.
     const second = cab(1500, 800);
-    c.ai.call('furnitureLabel.addAll', { storeyId: c.storeyId });
+    c.ai.call('label.addAll', { storeyId: c.storeyId });
     expect(marks([first, second, third])).toEqual(['A01', 'A03', 'A02']);
     c.ai.call('furniture.renumberMarks', {});
     expect(marks([first, second, third])).toEqual(['A01', 'A02', 'A03']);

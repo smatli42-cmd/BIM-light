@@ -12,7 +12,8 @@ import { pointInPolygon } from '../selection/pick.ts';
 import { MASK_COLOR, SYMBOL_MASK_ROLE } from '../symbol/types.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
-import { FURNITURE_TAG_SIZE, markWidth, tagRing, furnitureTagLayout, type TagShape } from './tag.ts';
+import { composedWidth } from '../label/text-width.ts';
+import type { TagShape } from './tag.ts';
 import { pieceFootprint } from './facts.ts';
 import { pieceOutline } from './piece-outline.ts';
 
@@ -28,9 +29,17 @@ const cab = (f: Fixture, x: number, y = 300, extra: Record<string, unknown> = {}
     ...extra,
   })[0] as Id;
 const add = (f: Fixture, id: Id, sectionId?: Id) =>
-  f.run('furnitureLabel.add', { elementIds: [id], ...(sectionId && { sectionId }) })[0] as Id;
+  f.run('label.add', { elementIds: [id], ...(sectionId && { sectionId }) })[0] as Id;
 const shape = (f: Fixture, id: Id) => f.model.drafts[id]!.shape as TagShape;
 const center = (f: Fixture, id: Id) => pieceFootprint(f.model, id)!.center;
+/** Kolečko s údaji vedle jako vlastní typ popisky. */
+function beside(f: Fixture, l: Id, ...fields: string[]) {
+  const rows = ['{Označení}', ...fields.map((text) => ({ text, place: 'beside' }))];
+  const [typeId] = f.run('labelType.create', { name: 'Vedle', rows });
+  f.run('label.setType', { labelIds: [l], typeId });
+}
+const change = (f: Fixture, p: Record<string, unknown>) =>
+  f.run('labelType.update', { target: 'furniture', ...p });
 const move = (f: Fixture, sel: Record<string, unknown>, x: number, y: number, z = 0) =>
   f.run('selection.move', { ...sel, vector: { x, y, z } });
 
@@ -73,38 +82,38 @@ describe(`${P}: vzhled`, () => {
     expect(d.all.map((p) => p.source.role)).toEqual([SYMBOL_MASK_ROLE, 'kolečko popisky', 'text']);
     expect(d.texts[0]).toMatchObject({ text: 'A01', at: c, align: 'center' });
     // Průměr jako kroužek okna O01 (8 mm na papíře) v každém měřítku.
-    expect((2 * radius(d.ring)) / d.scale).toBeCloseTo(FURNITURE_TAG_SIZE.diameter);
+    expect((2 * radius(d.ring)) / d.scale).toBeCloseTo(8);
     f.run('view.setScale', { viewId: f.viewId, scale: 20 });
     expect((2 * radius(drawn(f, l).ring)) / 20).toBeCloseTo(8);
   });
 
-  it(`${P} 1: pero a barvu dá funkce grafiky (vlastnost popisky)`, () => {
+  it(`${P} 1: pero a barvu dá funkce grafiky, vlastní pero a barvu textu typ popisky`, () => {
     const f = fixture();
     const l = add(f, cab(f, 0));
-    f.run('draft.update', { draftIds: [l], pen: 4, color: '#aa0000' });
-    expect(drawn(f, l).ring.stroke).toMatchObject({ pen: 4, color: '#aa0000' });
+    change(f, { pen: 4, textColor: '#aa0000' });
+    expect(drawn(f, l).ring.stroke).toMatchObject({ pen: 4 });
+    expect(drawn(f, l).texts[0]!.color).toBe('#aa0000');
+    expect(() => f.run('draft.update', { draftIds: [l], pen: 3 })).toThrow(/labelType/);
   });
 
-  it(`${P} 2: delší označení kolečko zvětší, text z něj nevyčnívá`, () => {
+  it(`${P} 2: delší označení kolečko zvětší nebo protáhne, text z něj nevyčnívá`, () => {
     const f = fixture();
     const a = cab(f, 0);
     const l = add(f, a);
     f.run('furniture.setMark', { elementId: a, mark: 'KUCHYNE-12' });
     const d = drawn(f, l);
-    const r = radius(d.ring) / d.scale;
-    expect(r).toBeGreaterThan(4);
-    expect(Math.hypot(markWidth('KUCHYNE-12', 2.5) / 2, 1.25)).toBeLessThan(r);
+    expect(composedWidth('KUCHYNE-12', 2.5) / 2).toBeLessThan(radius(d.ring) / d.scale);
     // I větší písmo popisky.
     f.run('furniture.setMark', { elementId: a, mark: 'A01' });
-    f.run('draft.update', { draftIds: [l], height: 6 });
-    expect(radius(drawn(f, l).ring) / d.scale).toBeGreaterThan(markWidth('A01', 6) / 2);
+    change(f, { textHeight: 6 });
+    expect(radius(drawn(f, l).ring) / d.scale).toBeGreaterThan(composedWidth('A01', 6) / 2);
   });
 
   it(`${P} 7: další údaje jsou v řádcích vedle kolečka, označení zůstane uvnitř`, () => {
     const f = fixture();
     const a = cab(f, 0, 300, { name: 'Šatní skříň' });
     const l = add(f, a);
-    f.run('draft.update', { draftIds: [l], link: { elementId: a, fields: ['name', 'size'] } });
+    beside(f, l, '{Název}', '{Rozměry}');
     const d = drawn(f, l);
     expect(d.texts.map((t) => t.text)).toEqual(['A01', 'Šatní skříň', '800 × 600 × 2000']);
     const right = Math.max(...d.ring.points.map((p) => p.x));
@@ -134,9 +143,9 @@ describe(`${P}: odkazová čára`, () => {
     expect(drawn(f, l).leader).toBeUndefined();
   });
 
-  it(`${P} 3: rozhoduje střed kolečka vůči obrysu natočeného kusu, ne vůči jeho obálce`, () => {
+  it(`${P} 3: rozhoduje obrys natočeného kusu, ne jeho obálka`, () => {
     const f = fixture();
-    const a = cab(f, 0, 0, { width: 2000, angle: 45 });
+    const a = cab(f, 0, 0, { width: 2400, angle: 45 });
     const l = add(f, a);
     const { outline } = pieceFootprint(f.model, a)!;
     const xs = outline.map((p) => p.x);
@@ -233,7 +242,7 @@ describe(`${P}: odkazová čára`, () => {
     expect(ls.map((l) => !!drawn(f, l).leader)).toEqual([false, false, true]);
     // Změna údajů ani posun kusu vypnutí nezruší.
     const link = shape(f, ls[0]!).link!;
-    f.run('draft.update', { draftIds: [ls[0]], link: { ...link, fields: ['mark', 'size'] } });
+    beside(f, ls[0]!, '{Rozměry}');
     move(f, { cabinetIds: [link.elementId] }, 0, 500);
     expect(drawn(f, ls[0]!).leader).toBeUndefined();
     f.run('draft.update', { draftIds: ls, leader: true });
@@ -325,12 +334,13 @@ describe(`${P}: chování s kusem`, () => {
     expect(d.leader).toBeUndefined();
   });
 
-  it(`${P} 8: velikost kolečka je jeden údaj, který jde vyměnit`, () => {
+  it(`${P} 8: velikost kolečka je jeden údaj typu, který jde vyměnit`, () => {
     const f = fixture();
     const l = add(f, cab(f, 0));
-    const big = furnitureTagLayout(shape(f, l), 50, { ...FURNITURE_TAG_SIZE, diameter: 12 });
-    expect(big.r).toBe(300);
-    expect(tagRing(big)).toHaveLength(32);
+    change(f, { size: 12 });
+    const d = drawn(f, l);
+    expect(radius(d.ring) / d.scale).toBeCloseTo(6);
+    expect(d.ring.points).toHaveLength(32);
   });
 });
 
@@ -368,10 +378,10 @@ describe(`${P}: Popsat všechen nábytek`, () => {
     }) as [Id];
     add(f, a);
     // Skříň za zády pozorovatele v pohledu vidět není.
-    expect(f.run('furnitureLabel.addAll', { sectionId: s })).toHaveLength(2);
-    expect(f.run('furnitureLabel.addAll', { sectionId: s })).toHaveLength(0);
-    expect(f.run('furnitureLabel.addAll', { storeyId: f.storeyId })).toHaveLength(2);
-    expect(() => f.run('furnitureLabel.addAll', {})).toThrow(/storeyId/);
-    expect(() => f.run('furnitureLabel.addAll', { sectionId: 'x' })).toThrow(/neexistuje/);
+    expect(f.run('label.addAll', { sectionId: s })).toHaveLength(2);
+    expect(f.run('label.addAll', { sectionId: s })).toHaveLength(0);
+    expect(f.run('label.addAll', { storeyId: f.storeyId })).toHaveLength(2);
+    expect(() => f.run('label.addAll', {})).toThrow(/storeyId/);
+    expect(() => f.run('label.addAll', { sectionId: 'x' })).toThrow(/neexistuje/);
   });
 });

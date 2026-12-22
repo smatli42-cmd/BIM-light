@@ -64,29 +64,29 @@ describe(`AI scénář: ${P} / označení a výpis nábytku`, () => {
         tip: { x: 650, y: 3300 },
         elbow: { x: 1500, y: 1500 },
         text: '',
-        link: { elementId: a, fields: ['mark', 'name'] },
+        link: { elementId: a },
       },
     });
     c.ai.call('furniture.setMark', { elementId: a, mark: 'A20' });
     const drafts = c.ai.call<{ id: string; shape: { text: string } }[]>('draft.list', {
       storeyId: c.storeyId,
     });
-    expect(must(drafts.find((d) => d.id === lbl)).shape.text).toBe('A20 – Skříň');
+    expect(must(drafts.find((d) => d.id === lbl)).shape.text).toBe('A20');
 
     // Připomínka uživatele 2026-12-14: popsat všechen nábytek – kus s popiskou (a) další nedostane.
-    const added = c.ai.call<string[]>('furnitureLabel.addAll', { storeyId: c.storeyId, roomId });
+    const added = c.ai.call<string[]>('label.addAll', { storeyId: c.storeyId, roomId });
     // Zadání uživatele 2026-12-22: popisovaná skříň zároveň dostane první volné číslo podle polohy.
     expect(added).toHaveLength(1);
-    expect(c.ai.call<string[]>('furnitureLabel.add', { elementIds: [a, b] })).toEqual([]);
+    expect(c.ai.call<string[]>('label.add', { elementIds: [a, b] })).toEqual([]);
 
     // Zadání uživatele 2026-12-22: kolečko na středu kusu, odtažené dostane čáru, tu jde vypnout.
     interface Tag {
       id: string;
-      tag: { mark: string; rows: string[]; outside: boolean; leader: boolean };
+      tag: { rows: string[]; outside: boolean; leader: boolean };
     }
     const tag = () =>
       must(c.ai.call<Tag[]>('draft.list', { storeyId: c.storeyId }).find((d) => d.id === added[0])).tag;
-    expect(tag()).toEqual({ mark: 'A01', rows: [], outside: false, leader: false });
+    expect(tag()).toMatchObject({ rows: ['A01'], outside: false, leader: false });
     c.ai.call('selection.move', { draftIds: added, vector: { x: 0, y: -1500 } });
     expect(tag()).toMatchObject({ outside: true, leader: true });
     c.ai.call('draft.update', { draftIds: added, leader: false });

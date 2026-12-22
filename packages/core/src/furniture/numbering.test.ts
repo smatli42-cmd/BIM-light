@@ -34,7 +34,7 @@ const chair = (f: Fixture, x: number, y: number) =>
 const markOf = (f: Fixture, id: Id) => furnitureMarks(f.model).get(id);
 const marks = (f: Fixture, ids: readonly Id[]) => ids.map((id) => markOf(f, id));
 const tagAll = (f: Fixture, p: Record<string, unknown> = { storeyId: f.storeyId }) =>
-  f.run('furnitureLabel.addAll', p);
+  f.run('label.addAll', p);
 const labels = (f: Fixture) =>
   Object.values(f.model.drafts).map((d) => (liveDraft(f.model, d).shape as { text: string }).text);
 
@@ -129,7 +129,7 @@ describe(`${P}: Popsat nábytek`, () => {
       direction: 'left',
       kind: 'elevation',
     });
-    f.run('furnitureLabel.add', { elementIds: [tagged], sectionId });
+    f.run('label.add', { elementIds: [tagged], sectionId });
     const was = markOf(f, tagged);
     const n1 = cab(f, 3000, 3000, 900);
     const n2 = cab(f, 2000, 3000, 800);

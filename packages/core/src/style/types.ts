@@ -7,6 +7,7 @@ import type { Hatch } from '../hatch/types.ts';
 import type { LibraryRef } from '../model/types.ts';
 import type { DimensionSettings } from './dimension-settings.ts';
 import type { LineType } from '../line-type/library.ts';
+import type { LabelTarget, LabelType } from '../label/types.ts';
 import type { ItemValues, LineMeaningOverrides, LineMeanings } from './items/types.ts';
 import type { PaperSizes } from './paper-sizes.ts';
 import type { TextSettings } from './text-settings.ts';
@@ -296,4 +297,8 @@ export interface DisplaySettings {
    * knihovna je v programu (appearance/registry.ts).
    */
   readonly appearances?: Readonly<Record<string, Appearance>>;
+  /** Typy popisek prvků (navrh-editor-popisek); chybí = vestavěné (label/builtin.ts), dokud je projekt nezmění. */
+  readonly labelTypes?: Readonly<Record<Id, LabelType>>;
+  /** Výchozí typ popisky podle druhu prvku; chybí = vestavěný. */
+  readonly labelDefaults?: Readonly<Partial<Record<LabelTarget, Id>>>;
 }

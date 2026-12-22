@@ -12,7 +12,7 @@ import { visibleDrafts } from './draw.ts';
 import { keyholePolygon, segmentsPoints, shapeSegments } from './path.ts';
 import { shapeVertices } from './transform.ts';
 import { isTextShape, textBox, viewScale } from './text.ts';
-import { isTagShape, tagAreas, furnitureTagLayout } from '../furniture/tag.ts';
+import { furnitureTagLayout, isTagShape } from '../furniture/tag.ts';
 import type { DraftItem, DraftOwner, DraftShape } from './types.ts';
 
 /** Vzdálenost bodu k čarám položky (mm). */
@@ -30,8 +30,9 @@ export function insideHatch(d: DraftItem, p: Vec2): boolean {
 function hitParts(s: DraftShape, scale: number): { lines: Path[]; areas: Vec2[][] } {
   if (isTagShape(s)) {
     const l = furnitureTagLayout(s, scale);
-    const lines: Path[] = l.leader ? [{ kind: 'line', start: l.leader[0], end: l.leader[1] }] : [];
-    return { lines, areas: tagAreas(s, l, scale) };
+    const pts = l.leader?.points ?? [];
+    const lines = pts.slice(1).map((end, i): Path => ({ kind: 'line', start: pts[i] as Vec2, end }));
+    return { lines, areas: l.areas.map((a) => [...a]) };
   }
   return { lines: shapeSegments(s), areas: isTextShape(s) ? [textBox(s, scale)] : [] };
 }

@@ -54,8 +54,9 @@ describe(`${P}: tažení v pohledu`, () => {
 
 describe(`${P}: nástroj Popiska a okno výběru`, () => {
   /** Skříň A01 v půdorysu, popiska nakreslená dvěma kliky dovnitř. */
-  function draw(text: string | null) {
+  function draw(text: string | null, rows?: string[]) {
     const s = sampleSession('popiska-nabytku');
+    if (rows) s.run('labelType.update', { target: 'furniture', rows });
     const c = Object.values(s.model.cabinets)[0]!;
     const { center } = pieceFootprint(s.model, c.id)!;
     const e = new DraftEngine(
@@ -63,7 +64,7 @@ describe(`${P}: nástroj Popiska a okno výběru`, () => {
         s,
         owner: () => ({ storeyId: c.storeyId }),
         px: (n) => n,
-        labelLink: () => ({ elementId: c.id, fields: ['mark'] }),
+        labelLink: () => ({ elementId: c.id }),
         snap: (raw) => ({ point: raw, label: null, guides: [] }),
       },
       'label',
@@ -85,6 +86,11 @@ describe(`${P}: nástroj Popiska a okno výběru`, () => {
     expect(made.elbow.x).toBeCloseTo(center.x);
   });
 
+  it('navrh-editor-popisek P1: víc řádků v typu – potvrzený text zůstane navázaný na kus', () => {
+    const { made } = draw(null, ['{Označení}', '{Šířka} × {Hloubka}']);
+    expect(made.link).toBeDefined();
+  });
+
   it(`${P} (obyčejné popisky): přepsaný text = popiska tam, kam se kliklo (kontrola rozdílu)`, () => {
     const { made, second } = draw('dub masiv');
     expect(made.link).toBeUndefined();
@@ -95,11 +101,11 @@ describe(`${P}: nástroj Popiska a okno výběru`, () => {
     const s = sampleSession('popiska-nabytku');
     const withLine = Object.values(s.model.drafts).flatMap((d) => {
       const live = d.owner.kind === 'storey' ? liveDraft(s.model, d).shape : null;
-      const leader = live && isTagShape(live) && furnitureTagLayout(live, 50).leader;
-      return leader ? [{ tag: d, leader }] : [];
+      const line = live && isTagShape(live) ? furnitureTagLayout(live, 50).leader : null;
+      return line ? [{ tag: d, points: line.points }] : [];
     });
-    const { tag, leader } = withLine[0]!;
-    const [a, b] = leader;
+    const { tag, points } = withLine[0]!;
+    const [a, b] = points as [{ x: number; y: number }, { x: number; y: number }];
     const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     const host = { s, owned: () => [tag.id], selected: () => [], textScale: () => 50 };
     const phase = new SelectPhase(host as unknown as EditHost);

@@ -65,7 +65,7 @@ export const MARK_TYPES_SCENE: Sample = {
     c.run('selection.transform', { cabinetIds: [mirrored], mirror: { a: vec(2800, 0), b: vec(2800, 1000) } });
     cabinet(c, vec(3400, 3800), 'Úzká skříň', { ...WARDROBE, width: 600 });
     kitchenettes(c);
-    c.run('furnitureLabel.addAll', { storeyId: c.storeyId });
+    c.run('label.addAll', { storeyId: c.storeyId });
     c.run('schedule.create', { source: 'furniture', name: 'Výpis nábytku' });
   },
 };

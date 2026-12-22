@@ -14,6 +14,7 @@ import {
 import { withVertex } from '../../drafting/transform.ts';
 import { furnitureFactsOf } from '../../furniture/facts.ts';
 import type { Id } from '../../ids/index.ts';
+import type { Model } from '../../model/types.ts';
 import { omitIds } from '../../model/update.ts';
 import type { LineType } from '../../style/types.ts';
 import { S } from '../schema.ts';
@@ -97,8 +98,8 @@ type HatchPatch = {
   align?: TextAlign;
   textColor?: string | null;
   marker?: LabelMarker;
-  /** Popiska nábytku: odkazová čára sama (true), nebo nikdy (false). */
-  leader?: boolean;
+  /** Popiska nábytku: odkazová čára sama (true), nikdy (false), podle typu (null). */
+  leader?: boolean | null;
   hatchId?: string | null;
   hatchPen?: number;
   fillColor?: string | null;
@@ -116,8 +117,8 @@ export const draftUpdate = defineCommand<
     'hatchId (null = jen výplň), hatchPen, fillColor (null = bez výplně), outline; u textu a popisky text, ' +
     'height (mm na papíře), font (null = písmo stylu), bold, italic, align (jen text), textColor, ' +
     'marker a link (jen popiska; link = popiska nábytku, null = zrušit vazbu), leader (jen popisky nábytku, i víc najednou: false = bez ' +
-    'odkazové čáry i mimo kus, true = čára se objeví sama); color a pen = barva a pero čáry popisky i barva textu. shape = nový tvar (jen ' +
-    'u jedné položky). Zamčenou jde jen odemknout.',
+    'odkazové čáry i mimo kus, true = čára se objeví sama, null = podle typu); písmo, barvu a pero popisky nábytku mění ' +
+    'její typ (labelType.update). shape = nový tvar (jen u jedné položky). Zamčenou jde jen odemknout.',
   group: 'Kresba 2D',
   params: S.object(
     {
@@ -146,6 +147,8 @@ export const draftUpdate = defineCommand<
     const look = { text, height, font, bold, italic, align, textColor, marker, link, leader };
     const textPatch = Object.fromEntries(Object.entries(look).filter(([, v]) => v !== undefined));
     if (shape && draftIds.length !== 1) fail('invalid-params', 'Tvar jde měnit jen u jedné položky');
+    if (onlyTypeLook(model, draftIds, p))
+      fail('invalid', 'Písmo, barvu a pero popisky prvku určuje její typ (labelType.update, label.setType)');
     const hatch = { hatchId, hatchPen, fillColor, outline };
     const hatchPatch = Object.fromEntries(Object.entries(hatch).filter(([, v]) => v !== undefined));
     return {
@@ -172,22 +175,31 @@ export const draftUpdate = defineCommand<
   },
 });
 
+/** Vzhled popisky prvku drží její typ; tady by se změna uložila, ale neukázala. */
+const TYPE_LOOK = ['height', 'font', 'bold', 'italic', 'textColor', 'marker', 'pen', 'lineType', 'color'];
+const onlyTypeLook = (m: Model, ids: readonly Id[], p: object): boolean =>
+  Object.keys(p).every((k) => k === 'draftIds' || TYPE_LOOK.includes(k)) &&
+  ids.every((id) => {
+    const s = m.drafts[id]?.shape;
+    return s?.kind === 'label' && !!s.link;
+  });
+
 /** Vlastnosti textu na tvar: zarovnání jen u textu, barva textu a zakončení jen u popisky. */
 function textOnly(s: DraftShape, patch: Record<string, unknown>): DraftShape {
   const { align, textColor, marker, link, leader, ...common } = patch;
-  // Odkazová čára se zapíná jen u popisky nábytku; true = výchozí stav, neukládá se.
+  // Odkazová čára se volí jen u popisky nábytku; null = podle typu popisky, neukládá se.
   const tag = s.kind === 'label' && (link ?? s.link) ? { leader } : {};
   const own = s.kind === 'text' ? { align } : { textColor, marker, link, ...tag };
   const kept = Object.fromEntries(Object.entries(own).filter(([, v]) => v !== undefined));
-  const out = { ...s, ...common, ...kept } as DraftShape & { link?: unknown; leader?: boolean };
+  const out = { ...s, ...common, ...kept } as DraftShape & { link?: unknown; leader?: boolean | null };
   // link = null zruší vazbu popisky na nábytek (text zůstane poslední); přepsaný text vazbu zruší taky.
   if (out.link === null || (patch['text'] !== undefined && link === undefined)) {
     const { link: _gone, leader: _line, ...plain } = out;
     return plain as DraftShape;
   }
-  if (out.leader !== true) return out;
-  const { leader: _on, ...auto } = out;
-  return auto as DraftShape;
+  if (out.leader !== null) return out as DraftShape;
+  const { leader: _type, ...byType } = out;
+  return byType as DraftShape;
 }
 
 export const draftSetVertex = defineCommand<{ draftId: Id; index: number; point: Vec2 }>({

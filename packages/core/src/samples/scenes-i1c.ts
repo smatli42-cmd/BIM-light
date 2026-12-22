@@ -41,7 +41,7 @@ function label(c: SampleContext, id: string | undefined, tip: [number, number], 
       tip: vec(...tip),
       elbow: vec(...elbow),
       text: '',
-      link: { elementId: id, fields: ['mark', 'name'] },
+      link: { elementId: id },
     },
   });
 }
@@ -76,5 +76,9 @@ export const I1C_SCENE: Sample = {
         name: 'Výpis nábytku – šatna',
         filter: { roomIds: [closet] },
       });
+    // Popisky ukazují vedle kolečka i název: vlastní typ popisky.
+    const rows = ['{Označení}', { text: '{Název}', place: 'beside' }];
+    const [typeId] = c.run('labelType.create', { name: 'Kolečko a název vedle', rows });
+    c.run('label.setType', { elementIds: [table, bed], typeId });
   },
 };

@@ -103,8 +103,9 @@ export type DraftShape =
       /** Vazba na kus nábytku (I1c): text se skládá živě z jeho údajů; chybí = text je pevný. */
       readonly link?: LabelLink;
       /**
-       * Odkazová čára popisky nábytku (jen s `link`): chybí = sama, když je kolečko mimo kus; false = nikdy.
-       * U popisky nábytku je `elbow` střed kolečka a `tip` střed kusu (furniture/label-follow.ts).
+       * Odkazová čára popisky nábytku (jen s `link`): chybí = podle typu popisky, true = sama, když je celá popiska
+       * mimo kus, false = nikdy. `elbow` je střed popisky a `tip` střed kusu (furniture/label-follow.ts); písmo,
+       * výšku, pero a barvu má typ popisky, tady se nečtou.
        */
       readonly leader?: boolean;
     } & TextLook)
@@ -147,21 +148,11 @@ export type DraftDimRef =
   | { readonly draftId: Id; readonly vertex: number }
   | { readonly base: true };
 
-/** Údaj kusu nábytku v popisce (STAV-interier I1c 6). */
-export type LabelField = 'mark' | 'name' | 'size' | 'material' | 'room';
-export const LABEL_FIELDS: readonly LabelField[] = ['mark', 'name', 'size', 'material', 'room'];
-export const LABEL_FIELD_NAMES: Readonly<Record<LabelField, string>> = {
-  mark: 'Označení',
-  name: 'Název',
-  size: 'Rozměry',
-  material: 'Materiál',
-  room: 'Místnost',
-};
-
-/** Popiska navázaná na kus: id skříně / předmětu a údaje v pořadí (text = údaje spojené pomlčkou). */
+/** Popiska navázaná na kus: id skříně / předmětu a vlastní typ popisky (chybí = výchozí typ projektu). */
 export interface LabelLink {
   readonly elementId: Id;
-  readonly fields: readonly LabelField[];
+  /** Typ z `display.labelTypes` (label/): obsah, tvar a velikost popisky. */
+  readonly typeId?: Id;
 }
 
 /** Písmo textu a popisky (připomínka uživatele 2026-12-12); chybí = výchozí ze stylu. */

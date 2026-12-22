@@ -216,7 +216,7 @@ describe(`${T} kontrola rozdílu: symbol nezávisí na modelu`, () => {
       elbow: { x: 5, y: 5 },
       text: 'Skříň S1',
       height: 2.5,
-      link: { itemId: 'kus-1', fields: ['mark'] },
+      link: { elementId: 'kus-1' },
     } as unknown as DraftShape;
     const out = detachedShape(shape);
     expect(out).not.toHaveProperty('link');

@@ -4,7 +4,8 @@ import { STAIR_COMMANDS } from './stair/all.ts';
 import { RAILING_COMMANDS } from './railing/all.ts';
 import { CABINET_COMMANDS } from './cabinet/all.ts';
 import { FURNITURE_COMMANDS } from './furniture/marks.ts';
-import { FURNITURE_LABEL_COMMANDS } from './furniture/labels.ts';
+import { LABEL_COMMANDS } from './label/labels.ts';
+import { LABEL_TYPE_COMMANDS } from './label/types.ts';
 import { ATYP_LIBRARY_COMMANDS } from './furniture/atyp-library.ts';
 import { ITEM_COMMANDS } from './item/all.ts';
 import { WORKTOP_COMMANDS } from './worktop/all.ts';
@@ -179,7 +180,8 @@ export const CORE_COMMANDS = [
   ...CABINET_COMMANDS,
   ...ITEM_COMMANDS,
   ...FURNITURE_COMMANDS,
-  ...FURNITURE_LABEL_COMMANDS,
+  ...LABEL_COMMANDS,
+  ...LABEL_TYPE_COMMANDS,
   ...ATYP_LIBRARY_COMMANDS,
   ...WORKTOP_COMMANDS,
   ...ASSEMBLY_COMMANDS,

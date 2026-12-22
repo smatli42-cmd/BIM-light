@@ -27,7 +27,7 @@ export class DraftTool implements Tool {
       // Popiska nábytku (I1c): hrot do skříně / předmětu převezme jeho označení.
       labelLink: (tip) => {
         const id = furnitureAt(s.model, s.storeyId, tip);
-        return id ? { elementId: id, fields: ['mark'] } : null;
+        return id ? { elementId: id } : null;
       },
       snap: (raw, from, prevDir, shift, alt, guidePoints) => {
         const edgeDirs = draftEdgeDirs(s);

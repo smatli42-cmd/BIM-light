@@ -1,0 +1,252 @@
+// Popisky prvků na výkrese (docs/navrh-editor-popisek.md, kap. 6; Revit Tag / Tag All Not Tagged): přidat
+// vybraným kusům nebo všem, změnit typ, posunout a volba odkazové čáry. Kus, který popisku na tom výkrese už
+// má, další nedostane. Popiska leží na středu kusu a obsah bere živě z jeho údajů. Popsat všechen nábytek kusy
+// zároveň očísluje za sebou podle polohy (furniture/numbering.ts).
+import {
+  DRAFT_DEFAULTS,
+  type DraftItem,
+  type DraftOwner,
+  type DraftShape,
+  type LabelLink,
+} from '../../drafting/types.ts';
+import { allFurnitureFacts, type FurnitureFacts } from '../../furniture/facts.ts';
+import { furnitureInSection, labeledFurniture } from '../../furniture/label-place.ts';
+import { numberFurniture, piecesWithTag } from '../../furniture/numbering.ts';
+import { orderedInPlan, orderedInSection } from '../../furniture/piece-order.ts';
+import { pieceOutline } from '../../furniture/piece-outline.ts';
+import type { Vec2 } from '../../geometry/index.ts';
+import type { Id } from '../../ids/index.ts';
+import { labelTypesOf } from '../../label/registry.ts';
+import { LABEL_TARGETS } from '../../label/types.ts';
+import type { Model } from '../../model/types.ts';
+import { draftLayer, ownerTextHeight, putDraft, withTextDefaults } from '../draft/shared.ts';
+import { S } from '../schema.ts';
+import { defineCommand, fail, type CommandContext, type CommandResult } from '../types.ts';
+import { withLabelType } from './types.ts';
+
+const GROUP = 'Popisky';
+type OwnerOf = (f: FurnitureFacts) => DraftOwner;
+
+function newLabel(
+  m: Model,
+  f: FurnitureFacts,
+  owner: DraftOwner,
+  at: Vec2,
+  typeId?: Id,
+): Omit<DraftItem, 'id'> {
+  const shape: DraftShape = withTextDefaults(m, owner, {
+    kind: 'label',
+    tip: at,
+    elbow: at,
+    text: '',
+    height: ownerTextHeight(m, owner),
+    link: { elementId: f.id, ...(typeId && { typeId }) },
+  });
+  const { pen, lineType } = DRAFT_DEFAULTS;
+  return { owner, shape, pen, lineType, color: null, annotationLayerId: draftLayer(m, owner), locked: false };
+}
+
+/** Přidá navázanou popisku každému kusu bez popisky; created = id nových popisek. */
+function addLabels(
+  model: Model,
+  pieces: readonly FurnitureFacts[],
+  ownerOf: OwnerOf,
+  ctx: CommandContext,
+  typeId?: Id,
+): CommandResult {
+  const created: Id[] = [];
+  let m = model;
+  for (const f of pieces) {
+    const owner = ownerOf(f);
+    const at = pieceOutline(m, f.id, owner)?.center;
+    if (!at || labeledFurniture(m, owner).has(f.id)) continue;
+    const id = ctx.newId();
+    m = putDraft(m, { id, ...newLabel(m, f, owner, at, typeId) });
+    created.push(id);
+  }
+  return { model: m, created };
+}
+
+const onStorey: OwnerOf = (f) => ({ kind: 'storey', storeyId: f.storeyId });
+
+function ownerFor(m: Model, sectionId: Id | undefined): OwnerOf {
+  if (!sectionId) return onStorey;
+  if (!m.sections[sectionId]) fail('not-found', `Řez / pohled ${sectionId} neexistuje`);
+  return () => ({ kind: 'section', sectionId });
+}
+
+const SECTION = { ...S.id, description: 'řez / pohled, do kterého popisky patří; chybí = půdorys podlaží' };
+const TYPE = { ...S.id, description: 'typ popisky (labelType.list); chybí = výchozí typ projektu' };
+const LABELS = { type: 'array', items: S.id, minItems: 1, description: 'popisky (label.list)' } as const;
+const ELEMENTS = {
+  type: 'array',
+  items: S.id,
+  minItems: 1,
+  description: 'prvky: jejich popisky na všech výkresech',
+} as const;
+
+export const labelAdd = defineCommand<{ elementIds: Id[]; sectionId?: Id; typeId?: Id }>({
+  name: 'label.add',
+  label: 'Přidat popisku',
+  description:
+    'Přidá navázanou popisku každé skříni nebo předmětu z elementIds na střed kusu, v půdorysu, nebo v řezu / ' +
+    'pohledu sectionId. Co v ní stojí a jaký má tvar, určuje typ (typeId, jinak výchozí). Odkazová čára se ' +
+    'objeví sama po posunu celé popisky mimo kus (label.move). Kus, který popisku na tom výkrese už má, další ' +
+    'nedostane. created = nové popisky.',
+  group: GROUP,
+  params: S.object(
+    { elementIds: { type: 'array', items: S.id, minItems: 1 }, sectionId: SECTION, typeId: TYPE },
+    ['elementIds'],
+  ),
+  run(model, p, ctx) {
+    const all = allFurnitureFacts(model);
+    const pieces = p.elementIds.map(
+      (id) => all.find((f) => f.id === id) ?? fail('not-found', `Skříň ani předmět ${id} neexistuje`),
+    );
+    return addLabels(model, pieces, ownerFor(model, p.sectionId), ctx, p.typeId);
+  },
+});
+
+interface AddAll {
+  target?: string;
+  storeyId?: Id;
+  roomId?: Id;
+  sectionId?: Id;
+  typeId?: Id;
+}
+
+export const labelAddAll = defineCommand<AddAll>({
+  name: 'label.addAll',
+  label: 'Popsat všechen nábytek',
+  description:
+    'Popíše všechen nábytek podlaží storeyId (roomId = jen kusy v místnosti), nebo všechen nábytek viditelný ' +
+    'v řezu / pohledu sectionId, jako Revit „Tag All Not Tagged“: popisku dostanou jen kusy, které ji na tom ' +
+    'výkrese ještě nemají. Popisované kusy zároveň očísluje za sebou podle polohy (A01, A02… bez mezer, stejné ' +
+    'skříně jedno číslo): v půdorysu po místnostech a řadách zleva doprava, v řezu / pohledu zleva doprava. ' +
+    'Číslo si nechá kus, který popisku už na některém výkrese má, a ručně zapsané označení; nepopsaný kus ' +
+    'mimo oblast ustoupí. typeId = typ popisky (jinak výchozí). Jeden krok Zpět vrátí čísla i popisky; ' +
+    'created = nové popisky.',
+  group: GROUP,
+  params: S.object(
+    {
+      target: S.enumOf(LABEL_TARGETS, 'druh prvku: furniture = nábytek (výchozí)'),
+      storeyId: S.id,
+      roomId: S.id,
+      sectionId: SECTION,
+      typeId: TYPE,
+    },
+    [],
+  ),
+  run(model, p, ctx) {
+    if (!p.storeyId === !p.sectionId)
+      fail('invalid-params', 'Zadej storeyId (půdorys), nebo sectionId (řez)');
+    if (p.storeyId && !model.storeys[p.storeyId]) fail('not-found', `Podlaží ${p.storeyId} neexistuje`);
+    if (p.roomId && !model.rooms[p.roomId]) fail('not-found', `Místnost ${p.roomId} neexistuje`);
+    const ownerOf = ownerFor(model, p.sectionId);
+    const seen = p.sectionId ? new Set(furnitureInSection(model, p.sectionId)) : null;
+    const pieces = allFurnitureFacts(model).filter(
+      (f) => (seen ? seen.has(f.id) : f.storeyId === p.storeyId) && (!p.roomId || f.roomId === p.roomId),
+    );
+    const ids = pieces.map((f) => f.id);
+    const order = p.sectionId ? orderedInSection(model, p.sectionId, ids) : orderedInPlan(model, ids);
+    const numberedModel = numberFurniture(model, { order, keep: piecesWithTag(model) });
+    return addLabels(numberedModel, pieces, ownerOf, ctx, p.typeId);
+  },
+});
+
+type LinkedLabel = DraftItem & { shape: DraftShape & { kind: 'label'; link: LabelLink } };
+const isLinked = (d: DraftItem): d is LinkedLabel => d.shape.kind === 'label' && !!d.shape.link;
+
+/** Vybrané popisky (id popisek, nebo prvků); zamčená popiska se nemění. */
+function targets(m: Model, p: { labelIds?: Id[]; elementIds?: Id[] }): LinkedLabel[] {
+  if (!p.labelIds === !p.elementIds) fail('invalid-params', 'Zadej labelIds, nebo elementIds');
+  const all = p.labelIds
+    ? p.labelIds.map((id) => {
+        const d = m.drafts[id];
+        return d && isLinked(d) ? d : fail('not-found', `Popiska prvku ${id} neexistuje`);
+      })
+    : Object.values(m.drafts)
+        .filter(isLinked)
+        .filter((d) => p.elementIds?.includes(d.shape.link.elementId));
+  if (!all.length) fail('not-found', 'Prvky nemají popisku (label.add)');
+  if (all.some((d) => d.locked)) fail('lock-violation', 'Popiska je zamčená');
+  return all;
+}
+
+const change = (
+  m: Model,
+  list: readonly LinkedLabel[],
+  edit: (d: LinkedLabel) => DraftItem,
+): CommandResult => ({
+  model: list.reduce((x, d) => putDraft(x, edit(d)), m),
+});
+
+export const labelSetType = defineCommand<{ labelIds?: Id[]; elementIds?: Id[]; typeId: Id | null }>({
+  name: 'label.setType',
+  label: 'Změnit typ popisky',
+  description:
+    'Dá popiskám (labelIds), nebo popiskám prvků (elementIds, na všech výkresech) vlastní typ; null = zpět na ' +
+    'výchozí typ projektu. Ostatních popisek se nedotkne; vzhled všech najednou mění labelType.update.',
+  group: GROUP,
+  params: S.object(
+    {
+      labelIds: LABELS,
+      elementIds: ELEMENTS,
+      typeId: { oneOf: [S.id, { type: 'null' }], description: TYPE.description },
+    },
+    ['typeId'],
+  ),
+  run(model, p) {
+    if (p.typeId && !labelTypesOf(model.display)[p.typeId])
+      fail('not-found', `Typ popisky ${p.typeId} neexistuje (labelType.list)`);
+    return change(model, targets(model, p), (d) => withLabelType(d, p.typeId));
+  },
+});
+
+export const labelMove = defineCommand<{ labelIds: Id[]; offset: Vec2 | null }>({
+  name: 'label.move',
+  label: 'Posunout popisku',
+  description:
+    'Postaví popisku na offset od středu jejího prvku (mm výkresu, x doprava, y nahoru); null = zpátky na střed ' +
+    'prvku. Odkazová čára se objeví sama, když je celá popiska mimo obrys prvku.',
+  group: GROUP,
+  params: S.object({ labelIds: LABELS, offset: { oneOf: [S.point, { type: 'null' }] } }, [
+    'labelIds',
+    'offset',
+  ]),
+  run(model, p) {
+    const { x, y } = p.offset ?? { x: 0, y: 0 };
+    return change(model, targets(model, p), (d) => {
+      const at = pieceOutline(model, d.shape.link.elementId, d.owner)?.center ?? d.shape.tip;
+      return { ...d, shape: { ...d.shape, tip: at, elbow: { x: at.x + x, y: at.y + y } } };
+    });
+  },
+});
+
+export const labelSetLeader = defineCommand<{
+  labelIds?: Id[];
+  elementIds?: Id[];
+  leader: 'auto' | 'off' | null;
+}>({
+  name: 'label.setLeader',
+  label: 'Odkazová čára popisky',
+  description:
+    'Odkazová čára jen u těchto popisek: auto = sama, když je celá popiska mimo prvek, off = nikdy, null = podle ' +
+    'typu popisky.',
+  group: GROUP,
+  params: S.object(
+    {
+      labelIds: LABELS,
+      elementIds: ELEMENTS,
+      leader: { oneOf: [S.enumOf(['auto', 'off'], 'automaticky / nikdy'), { type: 'null' }] },
+    },
+    ['leader'],
+  ),
+  run: (model, p) =>
+    change(model, targets(model, p), (d) => {
+      const { leader: _old, ...shape } = d.shape;
+      return { ...d, shape: { ...shape, ...(p.leader && { leader: p.leader === 'auto' }) } };
+    }),
+});
+
+export const LABEL_COMMANDS = [labelAdd, labelAddAll, labelSetType, labelMove, labelSetLeader] as const;

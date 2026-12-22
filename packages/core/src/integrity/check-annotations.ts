@@ -1,6 +1,8 @@
 // Celistvost – anotace: kóty, značky, výškové kóty, popisy skladby a 2D kresba míří na existující prvky,
 // podlaží, řezy a vrstvy anotací; výkres na své razítko a kóty razítka na jeho kresbu (V3).
 import { isOutlineRef, type DimRef } from '../dimension/types.ts';
+import type { DraftItem } from '../drafting/types.ts';
+import { labelTypesOf } from '../label/registry.ts';
 import type { LevelRef } from '../level-dim/types.ts';
 import type { SectionDimRef } from '../section-dim/types.ts';
 import { isBuiltinBlock } from '../sheet/title-block.ts';
@@ -95,6 +97,13 @@ function checkSectionAnnotations(r: Report): void {
   });
 }
 
+/** Vlastní typ popisky prvku; projekt bez úprav má vestavěné typy (label/registry.ts). */
+function checkLabelType(r: Report, o: Owner, d: DraftItem): void {
+  const id = d.shape.kind === 'label' ? d.shape.link?.typeId : undefined;
+  if (id && !labelTypesOf(r.model.display)[id])
+    r.add('dangling-ref', o, 'shape.link.typeId', `${who(o)}: typ popisky ${id} v projektu není`);
+}
+
 export function checkAnnotations(r: Report): void {
   checkDimensions(r);
   checkSectionAnnotations(r);
@@ -106,6 +115,7 @@ export function checkAnnotations(r: Report): void {
     else if (w.kind === 'block') r.ref(o, 'owner.blockId', 'blocks', req(w.blockId));
     else r.ref(o, 'owner.titleBlockId', 'titleBlocks', req(w.titleBlockId));
     r.display(o, 'annotationLayerId', 'layers', req(d.annotationLayerId));
+    checkLabelType(r, o, d);
   });
   // Značky 2D (Z1): blok, vlastník a skupina anotací.
   each(r, 'symbols', (s, o) => {

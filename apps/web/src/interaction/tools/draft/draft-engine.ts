@@ -175,7 +175,8 @@ export class DraftEngine {
   private askText<T extends Extract<DraftShape, { kind: 'text' | 'label' }>>(shape: T, clicked: T) {
     const at = shape.kind === 'text' ? shape.at : shape.elbow;
     const link = (shape.kind === 'label' && shape.link) || null;
-    const linked = link ? linkedLabelText(this.s.model, link) : null;
+    // Pole pro text je jednořádkové: řádky popisky oddělí „ / “.
+    const linked = link ? (linkedLabelText(this.s.model, link)?.replace(/\n/g, ' / ') ?? null) : null;
     const initial = linked ?? (shape.kind === 'label' ? (this.host.labelText?.(shape.tip) ?? '') : '');
     this.s.valueEdit = {
       at: this.host.toScreen?.(at) ?? { x: 200, y: 200 },

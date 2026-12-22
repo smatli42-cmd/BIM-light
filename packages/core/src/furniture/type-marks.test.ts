@@ -30,9 +30,9 @@ describe(P, () => {
   it(`${P} 1: tři stejné skříně mají A01 a jejich popisky ukazují A01`, () => {
     const { f, ids } = three();
     expect(marks(f)).toEqual(['A01', 'A01', 'A01']);
-    const labels = f.run('furnitureLabel.addAll', { storeyId: f.storeyId });
+    const labels = f.run('label.addAll', { storeyId: f.storeyId });
     expect(labels).toHaveLength(3);
-    for (const id of ids) expect(linkedLabelText(f.model, { elementId: id, fields: ['mark'] })).toBe('A01');
+    for (const id of ids) expect(linkedLabelText(f.model, { elementId: id })).toBe('A01');
     expect(sameTypeIds(f.model, ids[0])).toEqual([...ids]);
   });
 

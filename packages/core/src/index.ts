@@ -26,6 +26,7 @@ export * from './item/index.ts';
 export { meshBuffers, triangleCount, type MeshPlacement, type TriMesh } from './mesh/index.ts';
 export * from './item-template/index.ts';
 export * from './furniture/index.ts';
+export * from './label/index.ts';
 export * from './furniture-assembly/index.ts';
 export * from './atyp-library/index.ts';
 export * from './worktop/index.ts';

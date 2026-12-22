@@ -29,9 +29,9 @@ function scene() {
 describe('připomínka uživatele 2026-12-14 (I1c): popisky nábytku', () => {
   it('pravidla: Přidat popisku – navázaná, s označením, kolečko na středu kusu', () => {
     const { f, a } = scene();
-    const [d] = f.run('furnitureLabel.add', { elementIds: [a] });
+    const [d] = f.run('label.add', { elementIds: [a] });
     const s = f.model.drafts[d as Id]?.shape;
-    expect(s).toMatchObject({ kind: 'label', text: 'A01', link: { elementId: a, fields: ['mark'] } });
+    expect(s).toMatchObject({ kind: 'label', text: 'A01', link: { elementId: a } });
     if (s?.kind !== 'label') throw new Error('popiska');
     const fa = allFurnitureFacts(f.model).find((x) => x.id === a);
     expect(s.tip).toEqual(fa?.center);
@@ -41,23 +41,23 @@ describe('připomínka uživatele 2026-12-14 (I1c): popisky nábytku', () => {
 
   it('pravidla: kus, který popisku má, další nedostane (Přidat popisku i Popsat vše)', () => {
     const { f, a, b } = scene();
-    f.run('furnitureLabel.add', { elementIds: [a] });
-    expect(f.run('furnitureLabel.add', { elementIds: [a] })).toEqual([]);
+    f.run('label.add', { elementIds: [a] });
+    expect(f.run('label.add', { elementIds: [a] })).toEqual([]);
     // Kontrola rozdílu: stejné id dvakrát v jednom volání = jedna popiska.
     const g = scene();
-    expect(g.f.run('furnitureLabel.add', { elementIds: [g.b, g.b] })).toHaveLength(1);
-    expect(f.run('furnitureLabel.add', { elementIds: [a, b] })).toHaveLength(1);
-    expect(f.run('furnitureLabel.addAll', { storeyId: f.storeyId })).toHaveLength(1);
-    expect(f.run('furnitureLabel.addAll', { storeyId: f.storeyId })).toEqual([]);
+    expect(g.f.run('label.add', { elementIds: [g.b, g.b] })).toHaveLength(1);
+    expect(f.run('label.add', { elementIds: [a, b] })).toHaveLength(1);
+    expect(f.run('label.addAll', { storeyId: f.storeyId })).toHaveLength(1);
+    expect(f.run('label.addAll', { storeyId: f.storeyId })).toEqual([]);
     expect(labels(f)).toHaveLength(3);
     expect(labeledFurniture(f.model).size).toBe(3);
   });
 
   it('Popsat nábytek v místnosti: jen kusy místnosti, chybné id = chyba', () => {
     const { f, roomId, c } = scene();
-    expect(f.run('furnitureLabel.addAll', { storeyId: f.storeyId, roomId })).toHaveLength(2);
+    expect(f.run('label.addAll', { storeyId: f.storeyId, roomId })).toHaveLength(2);
     expect(labeledFurniture(f.model).has(c)).toBe(false);
-    expect(() => f.run('furnitureLabel.add', { elementIds: ['x'] })).toThrow(/neexistuje/);
-    expect(() => f.run('furnitureLabel.addAll', { storeyId: 'x' })).toThrow(/neexistuje/);
+    expect(() => f.run('label.add', { elementIds: ['x'] })).toThrow(/neexistuje/);
+    expect(() => f.run('label.addAll', { storeyId: 'x' })).toThrow(/neexistuje/);
   });
 });

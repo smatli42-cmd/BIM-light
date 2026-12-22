@@ -4,19 +4,18 @@ import { labelsToKeys } from '../../sheet/field-text.ts';
 import {
   DRAFT_ROLES,
   isPaperOwner,
-  LABEL_FIELDS,
   LABEL_MARKERS,
   TEXT_ALIGNS,
   type DraftItem,
   type DraftOwner,
   type DraftPath,
   type DraftShape,
-  type LabelField,
   type LabelLink,
 } from '../../drafting/types.ts';
 import { linkedLabelText } from '../../furniture/label.ts';
 import { cleanFontName } from '../../style/drawing-font.ts';
 import { styleTextSettings } from '../../style/text-settings.ts';
+import { labelTypesOf } from '../../label/registry.ts';
 import { hatchCopy, libraryHatch } from '../../hatch/registry.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
@@ -112,32 +111,30 @@ export function withTextDefaults(m: Model, owner: DraftOwner, s: DraftShape): Dr
 
 /** Navázaná popiska nábytku (I1c): kus musí existovat, uložený text = aktuální text z údajů kusu. */
 function linkedDefaults(m: Model, owner: DraftOwner, s: DraftShape & { kind: 'label' }, link: LabelLink) {
-  // Označení je v kolečku vždy, další údaje v daném pořadí vedle něj.
-  const fields: LabelField[] = [...new Set<LabelField>(['mark', ...link.fields])];
+  const own = link.typeId;
+  if (own && !labelTypesOf(m.display)[own]) fail('not-found', `Typ popisky ${own} neexistuje`);
+  const to: LabelLink = { elementId: link.elementId, ...(own && { typeId: own }) };
   // Smazaný kus: vazba i poslední text zůstanou (popiska jde dál upravit); nová vazba se ověří v draft.create.
-  const live = linkedLabelText(m, { elementId: link.elementId, fields }) ?? s.text;
-  const { link: _l, ...rest } = s;
+  const live = linkedLabelText(m, to) ?? s.text;
+  // leader null = podle typu popisky, neukládá se.
+  const { link: _l, leader, ...rest } = s;
   const base = withTextDefaults(m, owner, { ...rest, text: live });
-  return { ...base, link: { elementId: link.elementId, fields } } as DraftShape;
+  return { ...base, link: to, ...(typeof leader === 'boolean' && { leader }) } as DraftShape;
 }
 
 export const LINK_SCHEMA: JsonSchema = S.object(
   {
     elementId: { ...S.id, description: 'skříň nebo předmět (furniture.list)' },
-    fields: {
-      type: 'array',
-      items: S.enumOf(LABEL_FIELDS, 'údaj kusu'),
-      description:
-        'údaje: mark (označení, vždy v kolečku), vedle kolečka v pořadí name, size (š × h × v), material, room',
-    },
+    typeId: { ...S.id, description: 'typ popisky (labelType.list); chybí = výchozí typ projektu' },
   },
-  ['elementId', 'fields'],
+  ['elementId'],
 );
 
 export const LEADER_SCHEMA: JsonSchema = {
-  type: 'boolean',
+  oneOf: [{ type: 'boolean' }, { type: 'null' }],
   description:
-    'jen popiska nábytku: odkazová čára sama, když je kolečko mimo kus (true, výchozí), nebo nikdy (false)',
+    'jen popiska nábytku: odkazová čára sama, když je celá popiska mimo kus (true), nebo nikdy (false); ' +
+    'null = podle typu popisky (výchozí)',
 };
 
 /** Skupina anotací nové kresby: zadaná, jinak „Kresba 2D“, jinak aktivní skupina pohledu (Rozhodl Code 3). */
@@ -188,7 +185,7 @@ export const SHAPE_SCHEMA: JsonSchema = {
     'null = jen výplň, hatchPen, fillColor nebo null, outline = kreslit obrys), text (at = vložný bod vlevo, ' +
     'text, height = výška písma v mm na papíře, výchozí ze stylu pohledu, align left / center / right), ' +
     'label = popiska (tip = hrot, elbow = zalomení, text nad vodorovnou poličkou, height, textColor = barva ' +
-    'textu, marker dot / arrow / none, dim = kóta 2D (ED4), link = popiska nábytku: kolečko se středem v elbow a označením kusu, text živě z údajů kusu – text pak může být prázdný, ' +
+    'textu, marker dot / arrow / none, dim = kóta 2D (ED4), link = popiska nábytku: obsah, tvar a písmo podle typu popisky, střed v elbow, text živě z údajů kusu – text pak může být prázdný, ' +
     'tip se doplní na střed kusu, leader = odkazová čára). Text i popiska: font (rodina písma, null = písmo stylu), bold, italic',
   oneOf: [
     S.object({ kind: kind('line', 'čára'), a: S.point, b: S.point }, ['kind', 'a', 'b']),

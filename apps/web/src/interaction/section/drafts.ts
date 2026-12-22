@@ -80,7 +80,7 @@ export class SectionDrafts {
         // Hrot do volného předmětu = popiska nábytku; do skříně předvyplní text dílce (STAV-interier I1c, bod 4).
         labelLink: (tip) => {
           const id = furnitureAtSection(sp.s.model, sp.sectionId, tip);
-          return id && sp.s.model.items[id] ? { elementId: id, fields: ['mark'] } : null;
+          return id && sp.s.model.items[id] ? { elementId: id } : null;
         },
         labelText: (tip) => boardLabelAt(sp.s.model, sp.sectionId, tip)?.text ?? null,
         snap: (raw, from, _dir, shift, alt) => {

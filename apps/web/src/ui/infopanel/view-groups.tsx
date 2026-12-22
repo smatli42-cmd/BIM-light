@@ -1,6 +1,6 @@
 // Skupiny info boxu pohledu (revize rozhraní R5, maketa var. A): Vrstvy a kóty (i Nastavení kót), Co jde
 // vybrat (štítky), Popsat najednou a Kontrola jako řádky-odkazy. Volají tytéž příkazy a dotazy jako dřív
-// (wallTag.tagAll, furnitureLabel.addAll, model.check, model.integrity).
+// (wallTag.tagAll, label.addAll, model.check, model.integrity).
 import { activeAnnotationLayer, styleOfView, type Id } from '@bim-light/core';
 import { openDimensionSettings } from '../../session/dimension-settings-dialog.ts';
 import { windowSection } from '../../session/section-windows.ts';
@@ -126,7 +126,7 @@ function SectionLabelGroup({ s, sectionId }: { s: Session; sectionId: Id }) {
         icon="cabinet"
         testid="section-furniture-labels"
         title={LABEL_ALL_TITLE}
-        onClick={() => runFurnitureLabels(s, 'furnitureLabel.addAll', { sectionId })}
+        onClick={() => runFurnitureLabels(s, 'label.addAll', { sectionId })}
       >
         Popsat všechen nábytek
       </Link>
@@ -160,7 +160,7 @@ export function LabelGroup({ s }: { s: Session }) {
         icon="cabinet"
         testid="storey-furniture-labels"
         title={LABEL_ALL_TITLE}
-        onClick={() => runFurnitureLabels(s, 'furnitureLabel.addAll', { storeyId: s.storeyId })}
+        onClick={() => runFurnitureLabels(s, 'label.addAll', { storeyId: s.storeyId })}
       >
         Popsat všechen nábytek
       </Link>
