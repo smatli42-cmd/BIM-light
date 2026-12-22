@@ -51,17 +51,17 @@ export const VIEW_3D_ON_SHEET_SCENE: Sample = {
     LOFT_HOUSE.build(c);
     const v = views(c);
     const folderId = Object.values(c.model.sheetFolders)[0]?.id;
-    const format = { key: 'A1', landscape: true };
+    const format = { key: 'A2', landscape: true };
     const [sheetId] = c.run('sheet.create', { folderId, name: '3D pohledy domu', format });
     const plan = c.run('view.save', { viewId: byName(c.model.views, 'Půdorys 1.NP') })[0] ?? '';
     c.run('view.rename', { viewId: plan, name: 'Půdorys 1.NP – přehled' });
     c.run('view.setMany', { viewIds: [plan], scale: 100 });
     const place = (kind: string, id: Id, x: number, y: number) =>
       c.run('sheet.place', { sheetId, source: { kind, id }, at: at(x, y) });
-    place('view', plan, 125, 460);
-    place('view3d', v.house, 380, 450);
-    place('view3d', v.cut, 670, 440);
-    place('view3d', v.eye, 135, 200);
-    place('view3d', v.cabinet, 370, 180);
+    place('view', plan, 110, 305);
+    place('view3d', v.house, 280, 315);
+    place('view3d', v.cut, 460, 315);
+    place('view3d', v.eye, 125, 130);
+    place('view3d', v.cabinet, 300, 125);
   },
 };
