@@ -15,6 +15,7 @@ import { openDimensionSettings } from '../dimension-settings/DimensionSettingsDi
 import { openDisplaySettings } from '../display-settings/state.ts';
 import { editedCabinet } from '../cabinet-editor/in-front.ts';
 import { editedAssembly } from '../../session/assembly-editor.ts';
+import { editedTemplate } from '../../session/template-editor.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { Dropdown } from '../kit/Dropdown.tsx';
 import { MenuHead, MenuItem, MenuSep } from '../kit/Menu.tsx';
@@ -219,7 +220,7 @@ export function TopBar({ s }: { s: Session }) {
         {projectTitle(s)}
         {isDirty(s) && <span title="Neuložené změny">&nbsp;*</span>}
       </span>
-      {!editedCabinet(s) && !editedAssembly(s) && <SetMenu s={s} />}
+      {!editedCabinet(s) && !editedAssembly(s) && !editedTemplate(s) && <SetMenu s={s} />}
       <span class="spacer" />
       <div class="tool-group">
         <IconButton

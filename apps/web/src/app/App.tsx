@@ -19,6 +19,8 @@ import { LeftPanel } from '../ui/layout/LeftPanel.tsx';
 import { ToolPalette } from '../ui/layout/ToolPalette.tsx';
 import { EditorPalette } from '../ui/cabinet-editor/EditorPalette.tsx';
 import { AssemblyPalette } from '../ui/assembly-editor/AssemblyPalette.tsx';
+import { TemplatePalette } from '../ui/template-editor/TemplatePalette.tsx';
+import { editedTemplate } from '../session/template-editor.ts';
 import { editedAssembly } from '../session/assembly-editor.ts';
 import { editedCabinet } from '../ui/cabinet-editor/in-front.ts';
 import { ViewWindow } from '../ui/layout/ViewWindow.tsx';
@@ -72,6 +74,8 @@ function Palette({ s }: { s: Session }) {
   useSession(s);
   const c = editedCabinet(s);
   const a = editedAssembly(s);
+  const t = editedTemplate(s);
+  if (t) return <TemplatePalette key={t.id} s={s} t={t} />;
   if (a) return <AssemblyPalette key={a.id} s={s} a={a} />;
   return c ? <EditorPalette key={c.id} s={s} c={c} /> : <ToolPalette s={s} />;
 }

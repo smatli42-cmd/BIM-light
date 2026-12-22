@@ -20,14 +20,14 @@ import { cursorAt, mainView } from './main-view.ts';
 /** Od jaké šířky okna (body makety) jsou F-klávesy v liště; v užším jsou v Zobrazení. */
 const WIDE = 1500;
 
-function Zoom({ s }: { s: Session }) {
+function Zoom({ s, whole, scale }: { s: Session; whole: string; scale: string }) {
   useCursor(s);
   const v = mainView(s.active);
   const p = v?.percent() ?? null;
   const sections = [
     {
       items: [
-        { label: 'Celá skříň', testid: 'zoom-all', onPick: () => v?.fit() },
+        { label: whole, testid: 'zoom-all', onPick: () => v?.fit() },
         { label: '100 %', testid: 'zoom-100', disabled: p === null, onPick: () => p && v?.zoom(1 / p) },
       ],
     },
@@ -38,7 +38,7 @@ function Zoom({ s }: { s: Session }) {
       <IconButton icon="zoom-in" label="Přiblížit" onClick={() => v?.zoom(1.25)} />
       <BarMenu
         label={p === null ? '3D' : `${Math.round(p * 100)} %`}
-        title="Přiblížení (100 % = měřítko 1 : 20)"
+        title={scale}
         testid="zoom-menu"
         down
         sections={sections}
@@ -60,16 +60,15 @@ function hintOf(id: string): string {
 /** 4250 → „4 250“ (úzká mezera tisíců). */
 const mm = (v: number) => String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, ' ');
 
-function Status({ s, c }: { s: Session; c: Cabinet }) {
+function Status({ s, hint, testid }: { s: Session; hint: string; testid: string }) {
   useCursor(s);
   const p = cursorAt();
-  const hint = hintOf(c.id);
   return (
     <>
       <span class="hint" data-testid="hint" title={hint}>
         {hint}
       </span>
-      <span class="cbar-xy" data-testid="cab-xy">
+      <span class="cbar-xy" data-testid={testid}>
         {p && `X ${mm(p.x)} Y ${mm(p.y)}`}
       </span>
     </>
@@ -87,13 +86,15 @@ function useWide(): boolean {
   return wide;
 }
 
-export function EditorBar(p: {
-  s: Session;
-  c: Cabinet;
-  toggles: readonly MoreToggle[];
-  rows: readonly MoreRow[];
-}) {
-  const { s, c } = p;
+interface BarProps {
+  readonly s: Session;
+  readonly toggles: readonly MoreToggle[];
+  readonly rows: readonly MoreRow[];
+}
+
+/** Lišta editoru v okně (skříň, šablona předmětu): liší se jen názvy přiblížení a nápovědou. */
+export function BarFrame(p: BarProps & { whole: string; scale: string; hint: string; xyTestid: string }) {
+  const { s } = p;
   const wide = useWide();
   const keys = (
     <div class="tool-group fkeys">
@@ -103,7 +104,7 @@ export function EditorBar(p: {
   return (
     <footer class="bottombar cab-bar" data-testid="bottombar">
       <span class="bar-entry">
-        <Zoom s={s} />
+        <Zoom s={s} whole={p.whole} scale={p.scale} />
       </span>
       <span class="bar-entry">
         <WindowsGroup s={s} />
@@ -120,7 +121,21 @@ export function EditorBar(p: {
           count={false}
         />
       </span>
-      <Status s={s} c={c} />
+      <Status s={s} hint={p.hint} testid={p.xyTestid} />
     </footer>
+  );
+}
+
+export function EditorBar(p: BarProps & { c: Cabinet }) {
+  return (
+    <BarFrame
+      s={p.s}
+      toggles={p.toggles}
+      rows={p.rows}
+      whole="Celá skříň"
+      scale="Přiblížení (100 % = měřítko 1 : 20)"
+      hint={hintOf(p.c.id)}
+      xyTestid="cab-xy"
+    />
   );
 }

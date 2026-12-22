@@ -1,0 +1,82 @@
+// Tělesa šablony pro 3D editoru: díly rovnou ze vzorců (bez kusu v projektu), barva podle materiálu skupiny. Kus má
+// čelo vpředu (y roste dopředu), 3D scéna osu y dozadu – proto se tělesa překlopí.
+import {
+  partFaces,
+  sizeMeasure,
+  solidEdges,
+  stairTriangles,
+  type PartSolid,
+  type Vec3,
+} from '@bim-light/core';
+import type { CustomTemplate, TemplateEvaluation } from '@bim-light/core';
+import type { Session } from '../../session/session.ts';
+import { meshPart } from '../../view3d/item-mesh.ts';
+import { materialOpacity, type Solid } from '../../view3d/solids.ts';
+import { FALLBACK_COLOR } from '../../view3d/item-solids.ts';
+import { cssVar } from '../../view3d/use-viewer.ts';
+import { roleColor, roleMaterial } from './role-color.ts';
+
+const flip = (p: Vec3): Vec3 => ({ x: p.x, y: -p.y, z: p.z });
+const PLACE = { key: 'template-editor', point: flip, dir: flip, mirror: true } as const;
+const flat = (pts: readonly Vec3[]) => pts.flatMap((p) => [p.x, p.y, p.z]);
+
+function shape(x: PartSolid): { mesh: number[]; edges: number[] } | null {
+  if (x.mesh)
+    return meshPart([
+      {
+        faces: [],
+        key: '',
+        boardId: x.part,
+        materialId: null,
+        clipped: false,
+        role: x.role,
+        mesh: { local: x.mesh, place: PLACE },
+      },
+    ]);
+  const faces = partFaces(x).map((f) => [...f].reverse().map(flip));
+  const solid = { faces, key: x.part };
+  return { mesh: stairTriangles(solid).flatMap(flat), edges: solidEdges([solid]) };
+}
+
+const DASH = 40;
+
+/** Prázdná šablona: čárkovaný kvádr výchozích měr (maketa A5). */
+function emptyBox(t: CustomTemplate, e: TemplateEvaluation): Solid {
+  const size = (['x', 'y', 'z'] as const).map((axis) => Number(e.values[sizeMeasure(t, axis) ?? ''] ?? 400));
+  const corner = (i: number) => size.map((v, k) => (i & (1 << k) ? v : 0) * (k === 1 ? -1 : 1));
+  const edges: number[] = [];
+  for (let i = 0; i < 8; i++)
+    for (let k = 0; k < 3; k++) {
+      if (i & (1 << k)) continue;
+      const [a, b] = [corner(i), corner(i | (1 << k))];
+      const n = Math.max(1, Math.round((size[k] ?? 0) / DASH));
+      const at = (u: number) => a.map((v, j) => v + (((b[j] ?? 0) - v) * u) / n);
+      for (let d = 0; d < n; d += 2) edges.push(...at(d), ...at(Math.min(n, d + 1.2)));
+    }
+  return { elementId: '', materialId: null, color: FALLBACK_COLOR, opacity: 0, slabs: [], mesh: [], edges };
+}
+
+/** Tělesa dílů; výřez se ve 3D nekreslí, díl `bad` (chyba vzorce, nález zkoušky) je červený. */
+export function templateSolids3d(
+  s: Session,
+  t: CustomTemplate,
+  e: TemplateEvaluation,
+  bad: string | null,
+): Solid[] {
+  if (!t.parts.length) return [emptyBox(t, e)];
+  return e.solids.flatMap((x) => {
+    const own = x.cut ? null : shape(x);
+    if (!own) return [];
+    const mat = roleMaterial(s.model, t, x.role);
+    return [
+      {
+        elementId: x.part,
+        materialId: mat?.id ?? null,
+        color: x.part === bad ? cssVar('--danger') : roleColor(s.model, t, x.role),
+        opacity: materialOpacity(mat),
+        slabs: [],
+        ...own,
+      },
+    ];
+  });
+}

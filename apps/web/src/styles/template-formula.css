@@ -1,0 +1,156 @@
+/* Editor šablon předmětů, pokračování template-editor.css (pořadí souborů drží TemplateEditorWindowView.tsx). */
+/* Pole míry: štítky nad průhledným vstupem; při psaní se šířka textu nesmí změnit, štítek je jen podklad. */
+.tpl-field {
+  display: grid;
+  gap: 0.17rem;
+}
+.tpl-fl {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.btn-link.tpl-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.33rem;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-decoration: none;
+}
+.btn-link.tpl-place:hover {
+  text-decoration: underline;
+}
+.tpl-mf {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  height: 2.42rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-sm);
+  background: var(--field);
+  font-size: var(--fs-sm);
+}
+.tpl-mf.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0.25rem var(--accent-ring);
+}
+.tpl-mf.err {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+.tpl-mfc {
+  position: relative;
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  margin-left: 0.67rem;
+  overflow: hidden;
+}
+.tpl-lay {
+  display: block;
+  line-height: 2.25rem;
+  white-space: pre;
+  pointer-events: none;
+}
+.tpl-lay.edit .tpl-ch {
+  padding: 0;
+  box-shadow: 0 0 0 0.12rem var(--accent-soft);
+  font-weight: inherit;
+}
+.cab-r7-panel .tpl-panel .tpl-mf .tpl-mfc > input[data-testid] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  box-shadow: none;
+  color: transparent;
+  caret-color: var(--ink);
+  font-size: var(--fs-sm);
+}
+.tpl-mf em {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-style: normal;
+  white-space: nowrap;
+}
+.tpl-mf > em:last-child {
+  margin-right: 0.67rem;
+}
+.tpl-mf.wrap {
+  height: auto;
+  min-height: 2.42rem;
+}
+.tpl-mf.wrap .tpl-mfc {
+  overflow: visible;
+}
+.tpl-mf.wrap .tpl-lay {
+  padding: 0.33rem 0;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+.tpl-mf > .tpl-pop,
+.tpl-stp > .tpl-pop {
+  display: flex;
+  align-self: stretch;
+}
+.tpl-mfb {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+}
+.tpl-mfb:hover,
+.tpl-mfb[aria-expanded='true'] {
+  background: var(--accent-soft);
+}
+.tpl-sug {
+  display: grid;
+  gap: 1px;
+  padding: 0.33rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.tpl-panel .tpl-sug button {
+  justify-content: flex-start;
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.3rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  text-align: left;
+}
+.tpl-sug small {
+  margin-left: auto;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tpl-panel .tpl-sug .on {
+  background: var(--hover);
+}

@@ -1,0 +1,248 @@
+/* Kresba a záhlaví editoru šablon (PS6) podle schválené makety: díly, kóty měr, zkoušená hodnota. */
+
+.tpl-trial {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.67rem;
+  min-width: 0;
+  height: 2.25rem;
+  margin-left: 0.67rem;
+  padding: 0 0.33rem 0 0.83rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+.tpl-trial > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tpl-editor .edh-title > strong {
+  flex: none;
+}
+.tpl-editor .edh-note {
+  display: flex;
+  min-width: 0;
+}
+.tpl-editor .edh .tpl-trial .btn {
+  flex: none;
+  min-height: 1.75rem;
+  padding: 0 0.67rem;
+  font-size: var(--fs-xs);
+}
+.tpl-editor .edh .tpl-flexbtn[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.tpl-flexbtn .icon {
+  color: var(--ok);
+}
+.tpl-flexbtn:disabled .icon {
+  color: inherit;
+}
+.tpl-dotw {
+  width: 0.67rem;
+  height: 0.67rem;
+  border-radius: 50%;
+  background: var(--warn);
+}
+
+.tpl-stage,
+.tpl-small {
+  position: relative;
+  flex: 1;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.tpl-stage > svg,
+.tpl-small > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tpl-p {
+  fill: var(--surface-2);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.tpl-stage .tpl-p {
+  cursor: pointer;
+}
+.tpl-p.h {
+  fill: transparent;
+  stroke-width: 1;
+  stroke-dasharray: 5 4;
+}
+.tpl-p.s {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+.tpl-p.e {
+  fill: var(--danger-soft);
+  stroke: var(--danger);
+  stroke-width: 1.4;
+  stroke-dasharray: 6 4;
+}
+.tpl-floor,
+.tpl-env {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.1;
+  opacity: 0.7;
+}
+.tpl-env {
+  stroke-dasharray: 7 5;
+}
+.tpl-dm {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+  pointer-events: none;
+}
+.tpl-dm .x {
+  stroke-width: 0.7;
+  opacity: 0.7;
+}
+.tpl-dm.t-number {
+  stroke: var(--muted);
+}
+.tpl-dm.t-finding {
+  stroke: var(--danger);
+}
+
+/* Popisky kót. */
+.tpl-kd {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  height: 1.92rem;
+  min-height: 0;
+  padding: 0 0.58rem;
+  transform: translate(-50%, -50%);
+  border: 1px solid transparent;
+  border-radius: var(--r-xs);
+  background: var(--paper);
+  box-shadow: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: var(--fs-xs);
+  line-height: 1;
+  white-space: pre;
+}
+button.tpl-kd {
+  cursor: pointer;
+}
+.tpl-kd.al-r {
+  transform: translate(-100%, -50%);
+}
+.tpl-kd.al-l {
+  transform: translate(0, -50%);
+}
+.tpl-kd.t-measure {
+  border-color: var(--accent-soft);
+  color: var(--ink);
+}
+.tpl-kd.t-relation {
+  font-style: italic;
+}
+.tpl-kd.t-number {
+  color: var(--muted);
+}
+.tpl-kd.t-finding {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.tpl-kd.hot,
+button.tpl-kd:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.tpl-kd.ed {
+  z-index: 3;
+  height: 2.42rem;
+  padding: 0 0.25rem 0 0.67rem;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0.25rem var(--accent-ring);
+  color: var(--ink);
+}
+.tpl-stage .tpl-kd.ed input[data-testid][aria-label] {
+  width: 4.83rem;
+  margin-left: 0.42rem;
+  height: 1.92rem;
+  min-height: 0;
+  padding: 0 0.42rem;
+  border: 0;
+  border-radius: var(--r-xs);
+  outline: 0;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.tpl-kdh {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.42rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+.tpl-dimnew {
+  position: absolute;
+  z-index: 4;
+  min-width: 17rem;
+  padding: 0.42rem;
+}
+
+.tpl-kdh b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Vzkazy v kresbě. */
+.tpl-vnote {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.67rem;
+  max-width: calc(100% - 2rem);
+  padding: 0.5rem 0.92rem;
+  border: 1px solid var(--danger);
+  border-radius: var(--r-sm);
+  background: var(--danger-soft);
+  font-size: var(--fs-xs);
+}
+.tpl-vnote .icon {
+  color: var(--danger);
+}
+.tpl-vempty {
+  position: absolute;
+  right: 14%;
+  bottom: 54%;
+  left: 14%;
+  display: grid;
+  justify-items: center;
+  gap: 0.83rem;
+  color: var(--muted);
+  font-size: var(--fs);
+  line-height: 1.45;
+  text-align: center;
+}

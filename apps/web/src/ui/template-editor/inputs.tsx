@@ -1,0 +1,134 @@
+// Obyčejná pole panelu šablony (název, rozsah, výběr): Enter nebo odchod z pole potvrdí, Esc vrátí. Pole míry se
+// vzorcem je FormulaField.tsx.
+import { parseNumber } from '@bim-light/core';
+import type { ComponentChildren } from 'preact';
+import { useEffect, useRef } from 'preact/hooks';
+
+interface TextProps {
+  readonly value: string;
+  readonly testid: string;
+  readonly label: string;
+  readonly unit?: string;
+  readonly placeholder?: string;
+  readonly on: (v: string) => void;
+}
+
+/** Textové pole; odmítnutá hodnota se vrátí při dalším překreslení. */
+export function TextInput(p: TextProps) {
+  const ref = useRef<HTMLInputElement>(null);
+  const reset = () => void (ref.current && (ref.current.value = p.value));
+  useEffect(reset, [p.value]);
+  const commit = () => {
+    const v = ref.current?.value.trim() ?? '';
+    if (v !== p.value) p.on(v);
+    // Příkaz hodnotu nevzal (nebo ji upravil) – pole ukáže, co platí.
+    queueMicrotask(reset);
+  };
+  return (
+    <span class={`tpl-unit${p.unit ? ' has' : ''}`}>
+      <input
+        ref={ref}
+        class={`tpl-fi${p.unit === undefined ? '' : ' num'}`}
+        data-testid={p.testid}
+        aria-label={p.label}
+        autocomplete="off"
+        placeholder={p.placeholder}
+        defaultValue={p.value}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') commit();
+          else if (e.key === 'Escape') reset();
+          else return;
+          e.stopPropagation();
+        }}
+      />
+      {p.unit && <u>{p.unit}</u>}
+    </span>
+  );
+}
+
+/** Číslo; prázdné nebo „–“ = null (mez nebo krok se zruší), když to pole dovolí. */
+export function NumberInput(p: {
+  readonly value: number | null;
+  readonly testid: string;
+  readonly label: string;
+  readonly unit?: string;
+  readonly empty?: boolean;
+  readonly on: (v: number | null) => void;
+}) {
+  const shown = p.value === null ? '–' : String(p.value).replace('.', ',');
+  const read = (v: string) => {
+    if (p.empty && (v === '' || v === '–' || v === '-')) return p.on(null);
+    const n = parseNumber(v);
+    if (Number.isFinite(n)) p.on(n);
+  };
+  return <TextInput value={shown} testid={p.testid} label={p.label} unit={p.unit ?? ''} on={read} />;
+}
+
+export function Labeled({ label, children }: { label: string; children: ComponentChildren }) {
+  return (
+    <label class="tpl-lab">
+      <span>{label}</span>
+      {children}
+    </label>
+  );
+}
+
+/** Řádek popisek – prvek (Jednotka, Funkce, V půdorysu). */
+export function Row({ label, children }: { label: string; children: ComponentChildren }) {
+  return (
+    <div class="tpl-row">
+      <span>{label}</span>
+      {children}
+    </div>
+  );
+}
+
+export function Pick(p: {
+  readonly value: string;
+  readonly testid: string;
+  readonly label: string;
+  readonly items: readonly (readonly [string, string])[];
+  readonly on: (v: string) => void;
+}) {
+  return (
+    <select
+      class="tpl-sel"
+      data-testid={p.testid}
+      aria-label={p.label}
+      value={p.value}
+      onChange={(e) => p.on(e.currentTarget.value)}
+    >
+      {p.items.map(([v, name]) => (
+        <option key={v} value={v}>
+          {name}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+/** Přepínač přes celou šířku (Vždy / Jen když…, Ne / Do šířky / Do hloubky). */
+export function Segments(p: {
+  readonly value: string;
+  readonly testid: string;
+  readonly label: string;
+  readonly items: readonly (readonly [string, string])[];
+  readonly on: (v: string) => void;
+}) {
+  return (
+    <div class="tpl-seg" role="group" aria-label={p.label} data-testid={p.testid}>
+      {p.items.map(([v, name]) => (
+        <button
+          key={v}
+          type="button"
+          aria-pressed={v === p.value}
+          data-testid={`${p.testid}-${v}`}
+          onClick={() => v !== p.value && p.on(v)}
+        >
+          {name}
+        </button>
+      ))}
+    </div>
+  );
+}

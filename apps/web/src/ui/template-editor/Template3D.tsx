@@ -1,0 +1,92 @@
+// 3D pohled editoru šablony: tentýž prohlížeč jako editor skříně – otáčení myší, klik vybere díl. V dlaždici je
+// malé 3D bez myši (Mini3D). Kamera zepředu zleva, mírně shora.
+import type { CustomTemplate } from '@bim-light/core';
+import { useEffect, useRef } from 'preact/hooks';
+import type { Session } from '../../session/session.ts';
+import { pickPart, templateEvaluation, templateUi, trialOf } from '../../session/template-editor.ts';
+import { RenderMode } from '../../view3d/Toolbar3D.tsx';
+import type { Viewer } from '../../view3d/viewer.ts';
+import { dolly, useEditorViewer, useLook } from '../cabinet-editor/Editor3D.tsx';
+import { setMainView } from '../cabinet-editor/main-view.ts';
+import { frontAlong, Mini3D } from '../cabinet-editor/Mini3D.tsx';
+import { badPart } from './TemplateStage.tsx';
+import { templateSolids3d } from './template-solids.ts';
+
+const [EX, EY] = [
+  { x: 1, y: 0 },
+  { x: 0, y: 1 },
+];
+const picked = (t: CustomTemplate) => {
+  const { part } = templateUi(t.id);
+  return part ? [part] : [];
+};
+
+export function TemplateMini3D({ s, t }: { s: Session; t: CustomTemplate }) {
+  return (
+    <Mini3D
+      s={s}
+      solids={() => templateSolids3d(s, t, templateEvaluation(s, t), badPart(s, t))}
+      id={`${t.id} ${JSON.stringify(trialOf(t))} ${badPart(s, t) ?? ''}`}
+      ex={EX}
+      ey={EY}
+      sel={picked(t).filter((id) => id !== badPart(s, t))}
+      testid="tpl-mini-3d"
+    />
+  );
+}
+
+/** Krátký klik (do 4 px, jinak otáčení) vybere díl pod kurzorem. */
+function usePick(s: Session, t: CustomTemplate, viewer: Viewer | null) {
+  const at = useRef<{ x: number; y: number } | null>(null);
+  return {
+    onPointerDown: (e: PointerEvent) =>
+      void (at.current = e.button === 0 ? { x: e.clientX, y: e.clientY } : null),
+    onPointerUp: (e: PointerEvent) => {
+      const p = at.current;
+      at.current = null;
+      if (!p || !viewer || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 4) return;
+      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      const ids = new Set(t.parts.map((x) => x.id));
+      const hit = viewer.pickAll(e.clientX - r.left, e.clientY - r.top).find((id) => ids.has(id));
+      pickPart(s, t.id, hit ?? null);
+    },
+  };
+}
+
+export function Template3D({ s, t, win }: { s: Session; t: CustomTemplate; win: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const { viewer, error } = useEditorViewer(ref);
+  const e = templateEvaluation(s, t);
+  const bad = badPart(s, t);
+  // Červený díl se nezvýrazní modře, jinak by nález nebyl vidět.
+  const sel = picked(t).filter((id) => id !== bad);
+  const pick = usePick(s, t, viewer);
+  useLook(s, viewer);
+  useEffect(() => void viewer?.setSolids(templateSolids3d(s, t, e, bad)), [viewer, s.model, e, bad]);
+  useEffect(() => void viewer?.setSelection(sel), [viewer, e, sel.join()]);
+  useEffect(() => {
+    if (!viewer) return;
+    const fit = () => frontAlong(viewer, EX, EY);
+    fit();
+    const off = setMainView(win, { zoom: (k) => dolly(viewer, k), fit, percent: () => null });
+    s.changed('cursor');
+    return off;
+  }, [viewer, win]);
+  if (error) return <p class="hint">{error}</p>;
+  return (
+    <>
+      <canvas
+        ref={ref}
+        class="cab-editor-main"
+        data-testid="tpl-stage-3d"
+        {...pick}
+        onContextMenu={(ev) => ev.preventDefault()}
+      />
+      {Object.keys(s.model.views3d).length > 0 && (
+        <div class="cab-editor-open">
+          <RenderMode s={s} />
+        </div>
+      )}
+    </>
+  );
+}

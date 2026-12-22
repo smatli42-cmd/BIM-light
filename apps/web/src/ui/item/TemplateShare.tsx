@@ -6,7 +6,7 @@ import { openTemplateFile, saveTemplateFile } from '../../platform/template-file
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-async function exportTemplate(s: Session, templateId: string) {
+export async function exportTemplate(s: Session, templateId: string) {
   const r = s.editor.query('itemTemplate.export', { templateId });
   if (!r.ok) return s.toast(r.error.message, 'bad');
   const { fileName, file } = r.data as { fileName: string; file: unknown };

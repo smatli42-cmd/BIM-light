@@ -7,6 +7,7 @@ import { sheetName, sheetNumber, viewDiff, type Model } from '@bim-light/core';
 import { open3DView } from '../../view3d/state.ts';
 import type { IconName } from '../icons/paths.ts';
 import { assemblyTabLabel } from '../../session/assembly-editor.ts';
+import { templateTabLabel } from '../../session/template-editor.ts';
 
 export function tabIcon(s: Session, t: ViewTab): IconName {
   if (t.kind === 'plan') return 'plan';
@@ -16,6 +17,7 @@ export function tabIcon(s: Session, t: ViewTab): IconName {
   if (t.kind === 'sheet') return 'sheet';
   if (t.kind === 'cabinet') return 'cabinet';
   if (t.kind === 'assembly') return 'assembly';
+  if (t.kind === 'itemTemplate') return 'tpl';
   return s.model.sections[t.id]?.kind === 'elevation' ? 'elevation' : 'section';
 }
 
@@ -40,6 +42,7 @@ export function tabLabel(s: Session, t: ViewTab): string {
   if (t.kind === 'sheet') return sheetTabLabel(s.model, t.id);
   if (t.kind === 'assembly')
     return assemblyTabLabel(s, t.id, s.windows.find((w) => w.assemblyEditorId === t.id)?.cabinetEditorId);
+  if (t.kind === 'itemTemplate') return templateTabLabel(s, t.id);
   if (t.kind === 'cabinet') {
     const c = s.model.cabinets?.[t.id];
     if (!c) return '?';

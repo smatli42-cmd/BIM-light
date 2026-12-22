@@ -10,6 +10,8 @@ import { ItemSymbolInfo } from './ItemSymbolInfo.tsx';
 import { FurnitureFacts } from '../furniture/FurnitureFacts.tsx';
 import { ApplianceFactsSection, ApplianceTypeSection } from './ApplianceInfo.tsx';
 import { MountSection } from './MountInfo.tsx';
+import { flag } from '../../flags.ts';
+import { openTemplateEditor } from '../../session/template-editor.ts';
 import { TemplateShare } from './TemplateShare.tsx';
 import { ItemFunctionFields } from './ItemFunctionInfo.tsx';
 
@@ -138,6 +140,20 @@ function PlaceSection({ it, update }: { it: Item; update: Update }) {
   );
 }
 
+/** Vlastní šablona se upravuje v editoru šablon (PS6); vestavěná jen kopií v knihovně. */
+function EditTemplate({ s, id }: { s: Session; id: string }) {
+  if (!flag('editor-sablon')) return null;
+  return (
+    <button
+      data-testid="item-template-edit"
+      title="Míry, díly, vzorce a kontroly šablony; změna se projeví u všech jejích kusů"
+      onClick={() => openTemplateEditor(s, id)}
+    >
+      Upravit šablonu
+    </button>
+  );
+}
+
 function OneItem({ s, it }: { s: Session; it: Item }) {
   const type = s.model.itemTypes[it.typeId];
   if (!type) return null;
@@ -157,6 +173,7 @@ function OneItem({ s, it }: { s: Session; it: Item }) {
       <TypeSection s={s} type={type} itemId={it.id} update={update} />
       <Section title="Šablona" info="Šablonu kusu jde uložit jako .json a načíst v jiném projektu (PS8).">
         <div data-testid="item-template-name">{t.name}</div>
+        {'custom' in type.source && <EditTemplate s={s} id={type.source.custom} />}
         <TemplateShare s={s} template={'custom' in type.source ? type.source.custom : type.source.template} />
       </Section>
       {appliance && <ApplianceTypeSection s={s} type={type} />}

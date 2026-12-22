@@ -29,7 +29,7 @@ const ROLE_COLOR: Readonly<Record<string, string>> = {
   handle: '#b9bdc2',
   glass: '#15171a',
 };
-const FALLBACK_COLOR = '#d9cbb2';
+export const FALLBACK_COLOR = '#d9cbb2';
 const flat = (pts: readonly Vec3[]) => pts.flatMap((p) => [p.x, p.y, p.z]);
 
 export function itemSolids3d(model: Model, it: Item): Solid[] {

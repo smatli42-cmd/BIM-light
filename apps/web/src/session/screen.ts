@@ -24,6 +24,8 @@ export interface WindowState {
   cabinetEditorId?: Id | null;
   /** Okno ukazuje editor sestavy nábytku (A5d); otevřený kus v ní je `cabinetEditorId`. */
   assemblyEditorId?: Id | null;
+  /** Okno ukazuje editor vlastní šablony předmětu (PS6). */
+  templateEditorId?: Id | null;
   /** Okno ukazuje výkaz / výpis (tabulku) místo půdorysu; přednost před řezem. */
   scheduleId?: Id | null;
   /** Okno ukazuje výkres (list s razítkem, výkresy V2); přednost před vším ostatním. */

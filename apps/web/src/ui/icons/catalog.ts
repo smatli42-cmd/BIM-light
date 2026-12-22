@@ -2,6 +2,7 @@
 // galerie ikon (…/BIM-light/#ikony) a testy hlídají, že každá ikona v sadě je zařazená (Record = úplnost).
 import { LUCIDE_NAMES, type IconName } from './paths.ts';
 import { CAD_ICON_CATALOG } from './catalog-cad.ts';
+import { TEMPLATE_ICON_CATALOG } from './paths-template.ts';
 import { OSNAP_ICON_CATALOG } from './paths-osnap.ts';
 
 export type IconGroup = 'prvky' | 'metody' | 'upravy' | 'zobrazeni' | 'soubor' | 'panely';
@@ -235,4 +236,5 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   sharedG: ['panely', 'Editor sestavy – skupina Společné díly (A5d)'],
   ...CAD_ICON_CATALOG,
   ...OSNAP_ICON_CATALOG,
+  ...TEMPLATE_ICON_CATALOG,
 };

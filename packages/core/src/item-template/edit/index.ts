@@ -9,3 +9,12 @@ export * from './place.ts';
 export { PART_KINDS, partKindOf, type PartKind } from './part-kinds.ts';
 export * from './check-gap.ts';
 export * from './flex-matrix.ts';
+export {
+  partFaces,
+  TEMPLATE_VIEWS,
+  templateShapes,
+  type TemplateShape as TemplateViewShape,
+  type TemplateView,
+} from './view-shapes.ts';
+export { templateDims, type DimKind, type TemplateDim } from './view-dims.ts';
+export { draftErrors, pathProblem } from './draft-check.ts';

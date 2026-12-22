@@ -2,7 +2,7 @@
 // (připomínka uživatele 2026-11-30): zoom, okna, trasování, přichytávání, vrstvy, Kóty do, nabídka
 // „Zobrazení ⋯“ (méně používané volby + co se nevešlo), vpravo nápověda nástroje (zkrácená „…“, celá
 // v bublině) a souřadnice. Lišta se nezalamuje; přetečení řídí overflow.ts.
-import type { Cabinet } from '@bim-light/core';
+import type { Cabinet, CustomTemplate } from '@bim-light/core';
 import { useRef, useState } from 'preact/hooks';
 import { activeSection } from '../../interaction/section/surface.ts';
 import { groupHint } from '../../session/group-inner.ts';
@@ -18,6 +18,8 @@ import { useOverflow } from '../bottom/overflow.ts';
 import { EditorBar } from '../cabinet-editor/EditorBar.tsx';
 import { editedCabinet } from '../cabinet-editor/in-front.ts';
 import { assemblyHint, editedAssembly } from '../../session/assembly-editor.ts';
+import { editedTemplate } from '../../session/template-editor.ts';
+import { TemplateBar } from '../template-editor/TemplateBar.tsx';
 import { PensDialog } from '../bottom/PensDialog.tsx';
 import { useCursor, useSession } from '../use-session.ts';
 import { cycleStatus } from '../../session/pick-cycle.ts';
@@ -88,7 +90,19 @@ function Status({ s }: { s: Session }) {
 export function BottomBar({ s }: { s: Session }) {
   useSession(s);
   const c = editedCabinet(s);
+  const t = editedTemplate(s);
+  if (t) return <TemplateEditorBar s={s} t={t} />;
   return c ? <CabinetBar s={s} c={c} /> : <DrawingBar s={s} />;
+}
+
+function TemplateEditorBar({ s, t }: { s: Session; t: CustomTemplate }) {
+  const [pens, setPens] = useState(false);
+  return (
+    <>
+      <TemplateBar s={s} t={t} toggles={lookToggles(s, () => setPens(true))} rows={menuRows(s)} />
+      {pens && <PensDialog s={s} onClose={() => setPens(false)} />}
+    </>
+  );
 }
 
 function CabinetBar({ s, c }: { s: Session; c: Cabinet }) {

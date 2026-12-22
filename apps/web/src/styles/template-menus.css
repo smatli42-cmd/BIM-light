@@ -1,0 +1,132 @@
+/* Editor šablon předmětů, pokračování template-editor.css (pořadí souborů drží TemplateEditorWindowView.tsx). */
+/* Nabídky v horní vrstvě okna. */
+.tpl-pop {
+  display: contents;
+}
+.tpl-menu[popover] {
+  position: fixed;
+  inset: auto;
+  min-width: 19.2rem;
+  max-width: calc(100vw - 1rem);
+  margin: 0;
+  padding: 0.42rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+}
+.tpl-menu.tpl-sub[popover] {
+  min-width: 15.5rem;
+}
+.tpl-menu:popover-open {
+  display: grid;
+  gap: 1px;
+}
+.tpl-menu h5 {
+  margin: 0;
+  padding: 0.5rem 0.67rem 0.25rem;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.tpl-mi {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.67rem;
+  padding: 0.17rem 0.67rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  text-align: left;
+  white-space: nowrap;
+}
+.tpl-mi .icon {
+  flex: none;
+  color: var(--muted);
+}
+.tpl-mi small {
+  max-width: 16rem;
+  margin-left: auto;
+  padding-left: 1.17rem;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
+.tpl-mi.cur {
+  font-weight: 600;
+}
+.tpl-mi.cur .icon:first-child {
+  color: var(--accent);
+}
+.tpl-mi.hov {
+  background: var(--hover);
+}
+.tpl-mi:not(.hov, :disabled):hover {
+  background: var(--accent);
+}
+.tpl-mi:not(.hov, :disabled):hover,
+.tpl-mi:not(.hov, :disabled):hover :is(small, .icon) {
+  color: var(--accent-ink);
+}
+.tpl-mi:disabled {
+  opacity: 0.45;
+}
+.tpl-sep {
+  height: 1px;
+  margin: 0.33rem 0.17rem;
+  background: var(--line);
+}
+.tpl-foot {
+  margin: 0.33rem 0 0;
+  padding: 0.5rem 0.67rem 0.33rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+.tpl-shp {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.42rem;
+  padding: 0.25rem;
+}
+.tpl-menu .tpl-shp button {
+  grid-template-columns: 1fr;
+  justify-content: stretch;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.25rem;
+  min-width: 6.33rem;
+  padding: 0.67rem 0.17rem 0.5rem;
+  border: 1px solid var(--btn-line);
+  border-radius: var(--r);
+  background: var(--btn);
+  color: var(--ink);
+  font-size: var(--fs-xs);
+  line-height: 1.2;
+}
+.tpl-menu .tpl-shp button:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.tpl-shp .icon {
+  color: var(--accent);
+}
+.tpl-newm {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0 0.5rem 0.5rem;
+}
+.tpl-newm h5 {
+  padding-inline: 0.17rem;
+}

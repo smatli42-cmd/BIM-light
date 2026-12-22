@@ -8,6 +8,7 @@
     "apps/web/src/ui/assembly-editor/assembly-dim-hover.ts": "editor sestavy (A5d 4) – body nástroje Kóta jdou do interaction/plane-pick.ts, přichycení jádro assemblyDimSnap"
   },
   "neni-kresleni": {
+    "apps/web/src/ui/template-editor/TemplateStage.tsx": "poloha kurzoru v mm kusu pro spodní lištu; díl se vybírá klikem, nic se nekreslí",
     "apps/web/src/ui/library/SymbolGrid.tsx": "práh tažení dlaždice z okna Knihovna; vložení dělá nástroj Značka",
     "apps/web/src/ui/layout/Splitter.tsx": "tažení dělítka panelů, ne kresba",
     "apps/web/src/ui/layout/WindowSplitter.tsx": "tažení dělítka oken, ne kresba",

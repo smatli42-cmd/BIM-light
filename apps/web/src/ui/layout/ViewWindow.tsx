@@ -18,6 +18,8 @@ import {
 import { CabinetEditorWindowView } from '../cabinet-editor/CabinetEditorWindowView.tsx';
 import { windowAssembly } from '../../session/assembly-editor.ts';
 import { AssemblyEditorWindowView } from '../assembly-editor/AssemblyEditorWindowView.tsx';
+import { windowTemplate } from '../../session/template-editor.ts';
+import { TemplateEditorWindowView } from '../template-editor/TemplateEditorWindowView.tsx';
 import { SheetWindowView } from '../sheet/SheetWindowView.tsx';
 import { RoomElevationWindowView } from '../room-elevation/RoomElevationWindowView.tsx';
 import { ScheduleWindowView } from '../schedule/ScheduleWindowView.tsx';
@@ -45,6 +47,8 @@ export function ViewWindow(p: { s: Session; controller: Controller; index: numbe
   if (cab) return <CabinetEditorWindowView s={p.s} index={p.index} id={cab} cls={cls} />;
   const asm = windowAssembly(p.s, p.index);
   if (asm) return <AssemblyEditorWindowView s={p.s} index={p.index} id={asm.id} cls={cls} />;
+  const tpl = windowTemplate(p.s, p.index);
+  if (tpl) return <TemplateEditorWindowView s={p.s} index={p.index} t={tpl} cls={cls} />;
   const re = windowRoomElevation(p.s, p.index);
   if (re) return <RoomElevationWindowView s={p.s} index={p.index} e={re} cls={cls} />;
   const sec = windowSection(p.s, p.index);

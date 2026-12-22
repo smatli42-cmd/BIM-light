@@ -1,0 +1,244 @@
+/* Editor šablon předmětů, pokračování template-editor.css (pořadí souborů drží TemplateEditorWindowView.tsx). */
+/* Obyčejná pole. */
+.cab-r7-panel .tpl-panel input.tpl-fi.tpl-fi.tpl-fi,
+.tpl-panel select.tpl-sel {
+  width: 100%;
+  min-width: 0;
+  height: var(--h-sm);
+  min-height: 0;
+  padding: 0 0.67rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-sm);
+  background-color: var(--field);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+}
+.cab-r7-panel .tpl-panel select.tpl-sel {
+  padding-right: 1.6rem;
+  text-overflow: ellipsis;
+}
+.tpl-fi.num {
+  text-align: right;
+}
+.tpl-unit {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.cab-r7-panel .tpl-panel .tpl-unit.has input.tpl-fi.tpl-fi.tpl-fi {
+  padding-right: 2.9rem;
+}
+.tpl-unit u {
+  position: absolute;
+  right: 0.58rem;
+  top: 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: var(--h-sm);
+  text-decoration: none;
+  pointer-events: none;
+}
+.tpl-lab {
+  display: grid;
+  gap: 0.17rem;
+  min-width: 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.tpl-g2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.5rem 0.67rem;
+}
+.tpl-row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 0.67rem;
+  align-items: center;
+  min-height: var(--h-sm);
+}
+.tpl-row > span:first-child {
+  color: var(--muted);
+}
+.tpl-ro {
+  color: var(--ink);
+}
+.tpl-selic {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.tpl-selic > .icon,
+.tpl-selic > .tpl-sw {
+  position: absolute;
+  left: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent);
+  pointer-events: none;
+}
+.cab-r7-panel .tpl-panel .tpl-selic > select.tpl-sel {
+  padding-left: 2.4rem;
+}
+.tpl-sw {
+  width: 1.58rem;
+  height: 1.58rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xs);
+  background: var(--sw);
+}
+.tpl-panel label.tpl-chk {
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  gap: 0.67rem;
+  min-height: 2.17rem;
+}
+.tpl-chk input {
+  width: 1.33rem;
+  height: 1.33rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.tpl-seg {
+  display: flex;
+  gap: 0.17rem;
+  padding: 0.17rem;
+  border: 1px solid var(--btn-line);
+  border-radius: var(--r-sm);
+  background: var(--btn);
+}
+.tpl-panel .tpl-seg button {
+  justify-content: center;
+  flex: 1;
+  min-height: 2.08rem;
+  padding: 0.1rem 0.4rem;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+.tpl-panel .tpl-seg button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.tpl-stp {
+  display: inline-flex;
+  align-items: stretch;
+  justify-self: start;
+  height: var(--h-sm);
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-sm);
+  background: var(--field);
+}
+.tpl-panel .tpl-stp > button {
+  justify-content: center;
+  min-height: 0;
+  width: 2.17rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--fs);
+}
+.tpl-stp output {
+  min-width: 2.17rem;
+  align-self: center;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Řádky a texty. */
+.tpl-msg {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+}
+.tpl-msg.err {
+  color: var(--danger);
+}
+.tpl-msg .btn-link {
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  text-decoration: underline;
+}
+.tpl-act {
+  display: flex;
+  align-items: center;
+  gap: 0.67rem;
+  min-height: 2.33rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--accent);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.tpl-wide {
+  width: 100%;
+  justify-content: center;
+}
+.tpl-lr {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 1rem;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 3.5rem;
+  margin: 0 -0.67rem;
+  padding: 0.17rem 0.67rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+.tpl-lr:hover {
+  background: var(--hover);
+}
+.tpl-lr.on {
+  background: var(--accent-soft);
+}
+.tpl-lr > .icon {
+  color: var(--muted);
+}
+.tpl-th {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xs);
+  background: var(--paper);
+}
+.tpl-lt {
+  min-width: 0;
+}
+.tpl-lt > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tpl-lt b {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.tpl-lt small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+}
+.tpl-lr.bad .tpl-th {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.tpl-lr.bad .tpl-lt > small {
+  color: var(--danger);
+}

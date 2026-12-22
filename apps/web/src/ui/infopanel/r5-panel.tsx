@@ -24,7 +24,7 @@ export function r5Panel(s: Session): VNode | null {
     const d = s.model.schedules[t.id];
     return d ? <ScheduleInfo s={s} d={d} /> : null;
   }
-  if (t?.kind === 'cabinet' || t?.kind === 'assembly' || t?.kind === 'roomElevation') return null;
+  if (t?.kind === 'cabinet' || t?.kind === 'assembly' || t?.kind === 'itemTemplate' || t?.kind === 'roomElevation') return null;
   if (s.tool.id !== 'select' || !s.selection.empty) return null;
   // Úprava skupiny bez výběru: info box = seznam prvků skupiny (maketa menu skupiny A1).
   if (groupUi(s).edit) return null;

@@ -100,6 +100,13 @@ export function placePatch(
 const applied = (p: PartDef, patch: PlacePatch): boolean =>
   Object.entries(patch).every(([k, f]) => sameFormula(p[k as keyof PlacePatch], f));
 
+/** Krok kopie dílu až k protější straně kusu („hloubka - noha“) – dvě kopie pak stojí u obou krajů. */
+export function repeatStep(d: CustomTemplateDef, partId: string, axis: Axis): string {
+  const size = d.parts.find((p) => p.id === partId)?.[SIZE_OF[axis]];
+  const total = sizeExpr(d, axis, partId);
+  return size === undefined ? total : minus(total, size);
+}
+
 export interface Placement {
   readonly mode: PlaceMode;
   readonly label: string;

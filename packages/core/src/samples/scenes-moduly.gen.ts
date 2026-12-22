@@ -22,6 +22,7 @@ export * as scenes_editor_2d_ed34 from './scenes-editor-2d-ed34.ts';
 export * as scenes_editor_2d_ed5 from './scenes-editor-2d-ed5.ts';
 export * as scenes_editor_2d_osnap from './scenes-editor-2d-osnap.ts';
 export * as scenes_editor_2d from './scenes-editor-2d.ts';
+export * as scenes_editor_sablon from './scenes-editor-sablon.ts';
 export * as scenes_editor_sestavy from './scenes-editor-sestavy.ts';
 export * as scenes_elektro from './scenes-elektro.ts';
 export * as scenes_hladiny from './scenes-hladiny.ts';

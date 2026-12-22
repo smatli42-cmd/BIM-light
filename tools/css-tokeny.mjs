@@ -12,7 +12,7 @@ const ROOT = 'apps/web/src';
 const THEME = 'apps/web/src/styles/theme.css';
 const COLOR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(/;
 const SIZE = /\d(?:px|rem|em|pt)\b/;
-const RADIUS_OK = /^(?:var\(--r(?:-sm|-lg)?\)|0|50%|inherit|initial)$/;
+const RADIUS_OK = /^(?:var\(--r(?:-xs|-sm|-lg)?\)|0|50%|inherit|initial)$/;
 
 const walk = (dir, out = []) => {
   for (const e of readdirSync(dir, { withFileTypes: true })) {

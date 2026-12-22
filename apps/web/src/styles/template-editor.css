@@ -1,0 +1,181 @@
+/* Editor šablon předmětů (PS6): levý panel se sekcemi, pole míry a nabídky podle schválené makety var. A
+   (docs/maketa-editor-sablon.md). Rozměry makety v px / 12 = rem. Kresba je v template-stage.css. */
+
+.tpl-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--fs-sm);
+}
+.tpl-panel button,
+.tpl-menu button {
+  font-family: inherit;
+  cursor: pointer;
+}
+.tpl-panel button:disabled,
+.tpl-menu button:disabled {
+  cursor: default;
+}
+
+/* Zpět na šablonu, hlavička, Změnit slovy. */
+.tpl-cr {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.tpl-cr span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tpl-cr:hover {
+  color: var(--accent);
+}
+.tpl-ph {
+  display: flex;
+  align-items: center;
+  gap: 0.83rem;
+  padding: 0.75rem 1rem 0.67rem 1.25rem;
+}
+.tpl-ph > div:not(.dropdown) {
+  flex: 1;
+  min-width: 0;
+}
+.tpl-hi {
+  display: grid;
+  place-items: center;
+  width: 2.83rem;
+  height: 2.83rem;
+  flex: none;
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.tpl-ph h4 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--heading);
+  font-size: var(--fs-lg);
+  line-height: 1.2;
+}
+.tpl-ph small {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tpl-dots {
+  padding: 0.3rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink);
+}
+.tpl-dots:hover {
+  background: var(--hover);
+}
+.tpl-dots-i {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.tpl-words {
+  display: grid;
+  gap: 0.33rem;
+  padding: 0 1.25rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.tpl-words label {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.cab-r7-panel .tpl-words input#tpl-ask {
+  width: 100%;
+  height: var(--h);
+  border-radius: var(--r);
+  font-size: var(--fs);
+}
+
+/* Sekce. */
+.tpl-panel section.tpl-sec {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.tpl-sr {
+  display: grid;
+  grid-template-columns: 2.33rem minmax(0, 1fr) 1.17rem;
+  gap: 0.83rem;
+  align-items: center;
+  width: 100%;
+  min-height: 4.42rem;
+  padding: 0 1.25rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+.tpl-sr:hover {
+  background: var(--hover);
+}
+.tpl-sr > .icon:first-child {
+  justify-self: center;
+  color: var(--accent);
+}
+.tpl-sr > .icon:last-child {
+  color: var(--muted);
+}
+.tpl-sr b {
+  display: block;
+  color: var(--heading);
+  font-size: var(--fs);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.tpl-sr small {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tpl-sr small.bad {
+  color: var(--danger);
+}
+.tpl-panel section.tpl-sec.open {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.tpl-sec.open > .tpl-sr {
+  border-bottom-color: transparent;
+}
+.tpl-so {
+  display: grid;
+  gap: 0.42rem;
+  padding: 0 1.25rem 0.83rem;
+}
+.tpl-pf {
+  display: grid;
+  gap: 0.58rem;
+  padding: 0 1.25rem 0.83rem;
+  border-bottom: 1px solid var(--line);
+}

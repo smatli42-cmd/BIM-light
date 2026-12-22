@@ -29,6 +29,11 @@ export function zoomAt(v: StageZoom, c: { x: number; y: number }, zoomIn: boolea
 
 /** Kolečko a prostřední tlačítko nad prvkem `el`; `reset` (např. druh pohledu) vrátí celý pohled. */
 export function useStageZoom(el: HTMLElement | null, scale: number, reset: string): StageZoom {
+  return useZoomControl(el, scale, reset)[0];
+}
+
+/** Totéž i s nastavením přiblížení – pro tlačítka ± a „celý kus“ spodní lišty (editor šablon). */
+export function useZoomControl(el: HTMLElement | null, scale: number, reset: string) {
   const [view, setView] = useState(NO_ZOOM);
   useEffect(() => setView(NO_ZOOM), [reset]);
   useEffect(() => {
@@ -65,5 +70,5 @@ export function useStageZoom(el: HTMLElement | null, scale: number, reset: strin
       el.removeEventListener('mousedown', down);
     };
   }, [el, scale]);
-  return view;
+  return [view, setView] as const;
 }

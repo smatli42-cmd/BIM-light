@@ -14,6 +14,7 @@ export type ViewTab =
   | { readonly kind: 'sheet'; readonly id: Id }
   | { readonly kind: 'cabinet'; readonly id: Id }
   | { readonly kind: 'assembly'; readonly id: Id }
+  | { readonly kind: 'itemTemplate'; readonly id: Id }
   | { readonly kind: '3d'; readonly id: Id };
 
 export const tabKey = (t: ViewTab): string => `${t.kind}:${t.id}`;
@@ -23,6 +24,8 @@ export const sameTab = (a: ViewTab, b: ViewTab): boolean => tabKey(a) === tabKey
 export function currentTab(s: Session, w: WindowState): ViewTab {
   if (w.sheetId && s.model.sheets[w.sheetId]) return { kind: 'sheet', id: w.sheetId };
   if (w.scheduleId && s.model.schedules[w.scheduleId]) return { kind: 'schedule', id: w.scheduleId };
+  const tpl = w.templateEditorId;
+  if (tpl && s.model.itemTemplates[tpl]) return { kind: 'itemTemplate', id: tpl };
   const asm = w.assemblyEditorId;
   if (asm && s.model.furnitureAssemblies[asm]) return { kind: 'assembly', id: asm };
   const cab = w.cabinetEditorId;
@@ -33,6 +36,14 @@ export function currentTab(s: Session, w: WindowState): ViewTab {
   return { kind: 'plan', id: w.viewId };
 }
 
+/** Záložky editorů nad půdorysem: přepnutí zavře jen výkaz. */
+const EDITORS: ReadonlySet<ViewTab['kind']> = new Set([
+  'roomElevation',
+  'cabinet',
+  'assembly',
+  'itemTemplate',
+]);
+
 /** Existuje pohled záložky ještě v projektu? (Smazaný řez / výkaz záložku zavře.) */
 export function tabExists(s: Session, t: ViewTab): boolean {
   if (t.kind === 'plan') return !!s.model.views[t.id];
@@ -42,6 +53,7 @@ export function tabExists(s: Session, t: ViewTab): boolean {
   if (t.kind === 'sheet') return !!s.model.sheets[t.id];
   if (t.kind === 'cabinet') return !!s.model.cabinets?.[t.id];
   if (t.kind === 'assembly') return !!s.model.furnitureAssemblies[t.id];
+  if (t.kind === 'itemTemplate') return !!s.model.itemTemplates[t.id];
   return !!s.model.views3d[t.id];
 }
 
@@ -75,6 +87,7 @@ export function showPlanTab(s: Session, i: number, t: Exclude<ViewTab, { kind: '
     w.roomElevationId = null;
     w.cabinetEditorId = null;
     w.assemblyEditorId = null;
+    w.templateEditorId = null;
     w.tabs = withTab(w.tabs, t);
     s.changed();
     return;
@@ -83,6 +96,7 @@ export function showPlanTab(s: Session, i: number, t: Exclude<ViewTab, { kind: '
     w.roomElevationId = t.kind === 'roomElevation' ? t.id : null;
     w.cabinetEditorId = t.kind === 'cabinet' ? t.id : null;
     w.assemblyEditorId = t.kind === 'assembly' ? t.id : null;
+    w.templateEditorId = t.kind === 'itemTemplate' ? t.id : null;
   }
   if (t.kind === 'plan') {
     w.sectionId = null;
@@ -92,7 +106,7 @@ export function showPlanTab(s: Session, i: number, t: Exclude<ViewTab, { kind: '
   } else if (t.kind === 'section') {
     w.sectionId = t.id;
     w.scheduleId = null;
-  } else if (t.kind === 'roomElevation' || t.kind === 'cabinet' || t.kind === 'assembly') w.scheduleId = null;
+  } else if (EDITORS.has(t.kind)) w.scheduleId = null;
   else w.scheduleId = t.id;
   w.tabs = withTab(w.tabs, t);
   s.changed();

@@ -5,6 +5,7 @@
 import { CABINET_ICONS } from './paths-cabinet.ts';
 import { CAD_ICONS } from './paths-cad.ts';
 import { OSNAP_ICONS } from './paths-osnap.ts';
+import { TEMPLATE_ICONS } from './paths-template.ts';
 import { LUCIDE_ICONS } from './paths-lucide.ts';
 
 const SCAN = [
@@ -256,6 +257,7 @@ export const ICONS = {
   ...CABINET_ICONS,
   ...CAD_ICONS,
   ...OSNAP_ICONS,
+  ...TEMPLATE_ICONS,
 } as const;
 export type IconName = keyof typeof ICONS;
 /** Ikony převzaté z Lucide (pro katalog a galerii). */

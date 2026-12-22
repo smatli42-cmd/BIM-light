@@ -36,6 +36,12 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
+  {
+    name: 'editor-sablon',
+    description: 'ruční editor vlastních šablon nábytku (PS6, PS7): okno Šablona s mírami, díly a zkouškou rozsahů',
+    owner: 'editor-sablon',
+    until: '2027-01-05',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';

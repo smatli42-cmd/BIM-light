@@ -1,0 +1,132 @@
+/* Editor šablon předmětů, pokračování template-editor.css (pořadí souborů drží TemplateEditorWindowView.tsx). */
+/* Vztahy, kontroly a skupiny materiálu. */
+.tpl-rule {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.42rem;
+  align-items: end;
+  padding-bottom: 0.67rem;
+  border-bottom: 1px solid var(--line);
+}
+.tpl-full {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 0.17rem;
+}
+.tpl-x {
+  display: grid;
+  place-items: center;
+  width: 2.17rem;
+  height: 2.17rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+}
+.tpl-x:hover {
+  background: var(--hover);
+  color: var(--danger);
+}
+.tpl-role {
+  display: grid;
+  gap: 0.33rem;
+  padding-bottom: 0.67rem;
+}
+.tpl-role > small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.tpl-panel .tpl-role :is(select, button:not(.btn-link)) {
+  min-height: var(--h-sm);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+}
+
+/* Zkouška rozsahů. */
+.tpl-flex {
+  display: grid;
+  gap: 0.83rem;
+  padding: 0 1.25rem 1rem;
+}
+.tpl-fxr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, 4.17rem);
+  align-items: center;
+  min-height: 2.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.tpl-fxr.hd {
+  min-height: 2rem;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.tpl-fxr > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tpl-flex .tpl-fxr > :is(i, button) {
+  display: block;
+  min-height: 0;
+  height: 2rem;
+  margin: 0 0.17rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--r-xs);
+  background: none;
+  box-shadow: none;
+  font-size: var(--fs-xs);
+  font-style: normal;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.9rem;
+  text-align: center;
+}
+.tpl-flex .tpl-fxr > .none {
+  color: var(--muted);
+}
+.tpl-flex .tpl-fxr > .ok {
+  color: var(--ok);
+}
+.tpl-flex .tpl-fxr > button:hover,
+.tpl-flex .tpl-fxr > .ok.on {
+  border-color: currentColor;
+}
+.tpl-flex .tpl-fxr > button.ko.ko {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 700;
+}
+.tpl-find {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem 0.92rem 0.83rem;
+  border: 1px solid var(--danger);
+  border-radius: var(--r);
+  background: var(--danger-soft);
+}
+.tpl-find-t {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-align: left;
+}
+.tpl-find p {
+  margin: 0;
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+.tpl-find > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

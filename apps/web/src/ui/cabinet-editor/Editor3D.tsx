@@ -42,7 +42,7 @@ function frontView(v: Viewer, m: Model, c: Cabinet) {
 }
 
 /** Přiblíží kameru k cíli (k > 1 = blíž). */
-function dolly(v: Viewer, k: number) {
+export function dolly(v: Viewer, k: number) {
   const { camera, controls } = v.rig;
   camera.position.sub(controls.target).divideScalar(k).add(controls.target);
   controls.update();
