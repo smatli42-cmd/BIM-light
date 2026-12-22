@@ -36,8 +36,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
 | 01-11 | střední | B | Uloženým vztahem je jen napojení stěn; otvor–hostitel, vršek na desce, trám–stěna a další jsou jen pole s id (`relation/types.ts`). |
-| 01-5 | nízký | A | `follow()` v `execute` běží mimo `try` – `CommandFailure` z navázaného přepočtu vyletí jako výjimka místo odmítnutí (`commands/editor.ts`). *(podezření)* |
-| 01-6 | nízký | D | `commit` přidá krok Zpět i pro příkaz, který model nezměnil – prázdné kroky Zpět (`commands/editor.ts`). |
 | 01-13 | nízký | D | Nový projekt se skládá přes ruční `Omit` a `as unknown as Model` – nové pole modelu se může zapomenout bez chyby překladu (`model/create.ts`). |
 | 06-6 | nízký | D | Kopie podlaží jde oklikou o 10 km stranou a zpět – sčítání 1e7 mění souřadnice o zaokrouhlení (`commands/project/storey-duplicate.ts`). |
 | K4-1 ([stav](STAV-zpet-znovu.md)) | nízký | A | Ostatní dialogy (Editor typů, Nastavení podlaží, krovu…) nemají hranici Zpět – Ctrl+Z v nich jde do celé historie. |

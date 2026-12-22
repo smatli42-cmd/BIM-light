@@ -98,14 +98,16 @@ export class Editor {
     if (problems.length)
       return { ok: false, error: { code: 'invalid-params', message: problems.join('; ') } };
     let result: CommandResult;
+    let model: Model;
+    const notes: string[] = [];
     try {
       result = def.run(this.current, params, { newId: this.nextId, variant: this.variant });
+      notes.push(...(result.notes ?? []));
+      model = this.follow(result.model, notes);
     } catch (e) {
       if (e instanceof CommandFailure) return { ok: false, error: { code: e.code, message: e.message } };
       throw e;
     }
-    const notes: string[] = [...(result.notes ?? [])];
-    const model = this.follow(result.model, notes);
     const violations = newLockViolations(this.current, model);
     const first = violations[0];
     if (first) {
