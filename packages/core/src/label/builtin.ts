@@ -53,6 +53,16 @@ export const BUILTIN_LABEL_TYPES: readonly LabelType[] = [
     shape: { ...OPENING.shape, kind: 'shelf' },
     leader: { ...BASE.leader, show: 'off' },
   },
+  {
+    // Kroužek S1 (plán stěn Z8): průměr 2,5 × výška písma, sedí u líce, proto bez čáry.
+    ...OPENING,
+    id: 'label-wall-mark',
+    name: 'Značka typu',
+    target: 'wall',
+    rows: [MARK],
+    size: { mm: 6.25, ratio: 2.5 },
+    leader: { ...BASE.leader, show: 'off' },
+  },
 ];
 
 export const BUILTIN_DEFAULTS: Readonly<Record<LabelSpot, Id>> = {
@@ -60,13 +70,15 @@ export const BUILTIN_DEFAULTS: Readonly<Record<LabelSpot, Id>> = {
   'window.tag': 'label-window-circle',
   'door.tag': 'label-door-circle',
   'door.label': 'label-door-size',
+  wall: 'label-wall-mark',
 };
 
-/** Předloha nového typu: Kolečko téhož druhu prvku. */
+/** Předloha nového typu: kolečko téhož druhu prvku. */
 export const NEW_TYPE_BASE = {
   furniture: 'label-furniture-circle',
   window: 'label-window-circle',
   door: 'label-door-circle',
+  wall: 'label-wall-mark',
 } as const;
 
 export const builtinLabelType = (id: Id): LabelType | undefined =>

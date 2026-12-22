@@ -1,7 +1,7 @@
 // Zápis řádku textem s poli v závorkách, stejně jako v razítku výkresu: „{Šířka} × {Hloubka}“
 // (docs/navrh-editor-popisek.md, kap. 6). Přijme český název i klíč pole; uloží se klíč.
 import type { ScheduleField } from '../schedule/fields.ts';
-import { labelField, labelFields } from './fields.ts';
+import { LABEL_TARGET_DEFS, labelField, labelFields } from './fields.ts';
 import {
   isClosedShape,
   type LabelPart,
@@ -54,11 +54,13 @@ function similarFields(target: LabelTarget, name: string): ScheduleField[] {
 export function findLabelField(target: LabelTarget, name: string): ScheduleField | undefined {
   const all = labelFields(target);
   const want = plain(name);
+  const alias = LABEL_TARGET_DEFS[target].aliases?.[want];
   // „Rozměry“ stačí pro „Rozměry š × h × v“, když tak nezačíná víc polí.
   const starts = all.filter((f) => want && plain(f.label).startsWith(`${want} `));
   return (
     all.find((f) => f.key === name.trim()) ??
     all.find((f) => plain(f.label) === want || plain(f.key) === want) ??
+    all.find((f) => f.key === alias) ??
     (starts.length === 1 ? starts[0] : undefined)
   );
 }

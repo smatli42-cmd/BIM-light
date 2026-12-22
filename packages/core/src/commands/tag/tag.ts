@@ -8,21 +8,25 @@ import { annotationLayerFor } from '../dimension/create.ts';
 import { viewOf, wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { wallTypeId } from '../label/wall-type.ts';
 import { idList } from '../wall/shared.ts';
 
 const GROUP = 'Popisy';
 const SIDE = S.enumOf(TAG_SIDES, 'strana: ref u referenčního líce, opp u protilehlého, on na ose');
 const POSITION = S.number('poloha podél stěny 0..1 (0,5 = uprostřed)', { minimum: 0, maximum: 1 });
 
+const TYPE = { ...S.id, description: 'typ popisky stěny (labelType.list); chybí = výchozí typ projektu' };
+
 const tagged = (m: Model) => new Set(Object.values(m.wallTags).map((t) => t.wallId));
 
 function addTags(
   model: Model,
   wallIds: readonly Id[],
-  p: { annotationLayerId?: Id; viewId?: Id; side?: TagSide; position?: number },
+  p: { annotationLayerId?: Id; viewId?: Id; side?: TagSide; position?: number; typeId?: Id },
   newId: () => Id,
 ) {
   const layerId = annotationLayerFor(model, p);
+  const own = p.typeId && wallTypeId(model, p.typeId);
   const has = tagged(model);
   const tags: WallTag[] = wallIds
     .filter((id) => !has.has(id))
@@ -33,6 +37,7 @@ function addTags(
       wallId: id,
       position: p.position ?? 0.5,
       side: p.side ?? 'ref',
+      ...(own && { typeId: own }),
     }));
   const wallTags = { ...model.wallTags, ...Object.fromEntries(tags.map((t) => [t.id, t])) };
   return { model: { ...model, wallTags }, created: tags.map((t) => t.id) };
@@ -44,11 +49,13 @@ export const wallTagCreate = defineCommand<{
   annotationLayerId?: Id;
   side?: TagSide;
   position?: number;
+  typeId?: Id;
 }>({
   name: 'wallTag.create',
   label: 'Značka typu stěny',
   description:
-    'Přidá stěnám značku typu v půdorysu (kroužek se značkou typu, např. S1). Stěna, která už značku má, ' +
+    'Přidá stěnám značku typu v půdorysu (kroužek S1; co v ní stojí a jaký má tvar, určuje typ ' +
+    'popisky druhu wall, labelType.*, jiný jen u některých stěn label.setType). Stěna, která už značku má, ' +
     'se přeskočí. Skupina anotací z pohledu (viewId) nebo zadaná; strana a poloha podél stěny volitelné.',
   group: GROUP,
   params: S.object(
@@ -58,20 +65,21 @@ export const wallTagCreate = defineCommand<{
       annotationLayerId: S.id,
       side: SIDE,
       position: POSITION,
+      typeId: TYPE,
     },
     ['wallIds'],
   ),
   run: (model, p, ctx) => addTags(model, p.wallIds, p, ctx.newId),
 });
 
-export const wallTagTagAll = defineCommand<{ viewId: Id; side?: TagSide }>({
+export const wallTagTagAll = defineCommand<{ viewId: Id; side?: TagSide; typeId?: Id }>({
   name: 'wallTag.tagAll',
   label: 'Označit všechny stěny',
   description:
     'Přidá značku typu všem stěnám podlaží pohledu, které ji ještě nemají (jako „Tag All“ v Revitu). ' +
     'Skupina anotací = aktivní skupina pohledu.',
   group: GROUP,
-  params: S.object({ viewId: S.id, side: SIDE }, ['viewId']),
+  params: S.object({ viewId: S.id, side: SIDE, typeId: TYPE }, ['viewId']),
   run(model, p, ctx) {
     const view = viewOf(model, p.viewId);
     const ids = allWalls(model)

@@ -3,26 +3,28 @@
 // (`display.labelTypes`); popiska sama nese jen prvek, polohu, případně vlastní typ a volbu čáry.
 import type { Id } from '../ids/index.ts';
 
-/** Druh prvku, kterému typ patří; po vytvoření se nemění. Stěny přibudou v P4. */
-export type LabelTarget = 'furniture' | 'window' | 'door';
-export const LABEL_TARGETS: readonly LabelTarget[] = ['furniture', 'window', 'door'];
+/** Druh prvku, kterému typ patří; po vytvoření se nemění. */
+export type LabelTarget = 'furniture' | 'window' | 'door' | 'wall';
+export const LABEL_TARGETS: readonly LabelTarget[] = ['furniture', 'window', 'door', 'wall'];
 
 /**
  * Místo popisky u prvku (návrh 3.1): nábytek volně na kusu i vedle něj, okno a dveře před lícem v ose
- * (`*.tag`), dveře navíc v ose otvoru přes stěnu (`door.label`). Každé místo má svůj výchozí typ. Klíče míst
- * oken a dveří jsou zároveň položky kresby, které popisku ve stylu zapínají.
+ * (`*.tag`), dveře navíc v ose otvoru přes stěnu (`door.label`), stěna u líce (`wall`, značka typu). Každé
+ * místo má svůj výchozí typ. Klíče míst oken a dveří jsou zároveň položky kresby, které popisku ve stylu
+ * zapínají.
  */
-export type LabelSpot = 'furniture' | 'window.tag' | 'door.label' | 'door.tag';
+export type LabelSpot = 'furniture' | 'window.tag' | 'door.label' | 'door.tag' | 'wall';
 /** Místa popisek oken a dveří. */
-export type OpeningSpot = Exclude<LabelSpot, 'furniture'>;
+export type OpeningSpot = Exclude<LabelSpot, 'furniture' | 'wall'>;
 /** Místa popisek druhu prvku; první je hlavní (platí, když ho nikdo neřekne). */
 export const LABEL_SPOTS: Readonly<Record<LabelTarget, readonly [LabelSpot, ...LabelSpot[]]>> = {
   furniture: ['furniture'],
   window: ['window.tag'],
   door: ['door.label', 'door.tag'],
+  wall: ['wall'],
 };
 export const spotTarget = (s: LabelSpot): LabelTarget =>
-  s === 'furniture' ? s : s === 'window.tag' ? 'window' : 'door';
+  s === 'furniture' || s === 'wall' ? s : s === 'window.tag' ? 'window' : 'door';
 
 export type LengthUnit = 'mm' | 'cm' | 'm';
 export const LENGTH_UNITS: readonly LengthUnit[] = ['mm', 'cm', 'm'];
@@ -37,7 +39,7 @@ export interface LabelFieldPart {
   /** Jednotka délky; chybí = podle projektu (jako ve výkazu). */
   readonly unit?: LengthUnit;
   readonly decimals?: number;
-  /** Tisíce oddělené mezerou („1 970“); chybí = podle druhu prvku (okna a dveře ano, nábytek ne). */
+  /** Tisíce oddělené mezerou („1 970“); chybí = podle druhu prvku (okna, dveře a stěny ano, nábytek ne). */
   readonly thousands?: boolean;
   readonly case?: LetterCase;
 }

@@ -64,7 +64,7 @@ const FACTS: { readonly [K in ElementKind]: FactsOf<K> } = {
   group: null,
   dimension: (_m, d) => dimensionFacts(d),
   planLevelDim: byCategory('planLevelDim'),
-  tag: (_m, t) => tagFacts(t),
+  tag: (m, t) => tagFacts(m, t),
   draft: (m, d) => draftFacts(m, d),
   section: byCategory('section'),
   levelDim: byCategory('levelDim'),

@@ -112,6 +112,8 @@ export interface LayerMatch {
   readonly purposes?: readonly SectionPurpose[];
   /** Tvar položky 2D kresby (text, label…). */
   readonly shapes?: readonly string[];
+  /** Druh prvku, který popiska popisuje (`LabelTarget`: furniture…); volný text ho nemá. */
+  readonly labels?: readonly string[];
 }
 
 export interface LayerState {

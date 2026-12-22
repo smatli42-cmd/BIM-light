@@ -8,6 +8,7 @@ import { composeLines, type LabelLine } from '../label/compose.ts';
 import { labelValues } from '../label/fields.ts';
 import { layoutLabel, type LabelLayout, type LabelText } from '../label/layout.ts';
 import type { PieceOutline } from '../label/leader.ts';
+import { labelReach } from '../label/reach.ts';
 import { labelTypeFor } from '../label/registry.ts';
 import { paperShape } from '../label/shape.ts';
 import { stack } from '../label/stack.ts';
@@ -51,18 +52,6 @@ function openingPiece(p: FillPlace): PieceOutline {
     center: bodyPoint(p, p.width / 2, p.frameDepth + p.type.frame.depth / 2),
     toCenter: true,
   };
-}
-
-const dot = (a: Vec2, b: Vec2) => a.x * b.x + a.y * b.y;
-
-/** Kam až popiska sahá od bodu `from` ve směru `dir` (mm výkresu). */
-function labelReach(l: LabelLayout, from: Vec2, dir: Vec2): number {
-  const [shape, ...rest] = l.areas;
-  // Kolečko přesně, ne podle mnohoúhelníku, kterým se kreslí.
-  const areas = l.radius === null || !shape ? l.areas : rest;
-  const round = l.radius === null ? [] : [dot(sub(l.center, from), dir) + l.radius];
-  const all = [...round, ...areas.flat().map((q) => dot(sub(q, from), dir))];
-  return all.length ? Math.max(...all) : 0;
 }
 
 /** Popiska před vnějším lícem: celá aspoň GAP od líce, vodorovně. */

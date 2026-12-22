@@ -18,11 +18,13 @@ import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { labelTypesOf } from '../../label/registry.ts';
 import type { Model } from '../../model/types.ts';
+import { findWall } from '../../wall/queries.ts';
 import { draftLayer, ownerTextHeight, putDraft, withTextDefaults } from '../draft/shared.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext, type CommandResult } from '../types.ts';
 import { labeledOpenings, PLACE, setOpeningLeader, setOpeningType, type PlaceParam } from './opening-type.ts';
 import { setPieceType } from './piece-type.ts';
+import { selectedWallTags, setWallTagType } from './wall-type.ts';
 
 const GROUP = 'Popisky';
 type OwnerOf = (f: FurnitureFacts) => DraftOwner;
@@ -107,6 +109,8 @@ export const labelAdd = defineCommand<{ elementIds: Id[]; sectionId?: Id; typeId
         'invalid',
         'Okna a dveře popisku mají samy; zapíná ji styl pohledu (window.tag, door.label, door.tag)',
       );
+    if (p.elementIds.some((id) => findWall(model, id)))
+      fail('invalid', 'Stěně přidá popisku wallTag.create, celému podlaží wallTag.tagAll');
     const all = allFurnitureFacts(model);
     const pieces = p.elementIds.map(
       (id) => all.find((f) => f.id === id) ?? fail('not-found', `Skříň ani předmět ${id} neexistuje`),
@@ -195,13 +199,15 @@ const change = (
   model: list.reduce((x, d) => putDraft(x, edit(d)), m),
 });
 
-/** Výběr v parametrech: okna a dveře zvlášť, zbytek jsou kusy s vloženou popiskou. */
+/** Výběr v parametrech: okna, dveře a značky stěn zvlášť, zbytek jsou kusy s vloženou popiskou. */
 function split(m: Model, p: { labelIds?: Id[]; elementIds?: Id[] }) {
   const openings = labeledOpenings(m, p.elementIds ?? []);
-  const rest = p.elementIds?.filter((id) => !m.openings[id]);
-  const only = openings.length > 0 && !rest?.length && !p.labelIds;
-  const pieces = { ...(p.labelIds && { labelIds: p.labelIds }), ...(rest && { elementIds: rest }) };
-  return { openings, pieces: only ? null : pieces };
+  const tags = selectedWallTags(m, [...(p.labelIds ?? []), ...(p.elementIds ?? [])]);
+  const rest = p.elementIds?.filter((id) => !m.openings[id] && !findWall(m, id));
+  const labels = p.labelIds?.filter((id) => !m.wallTags[id]);
+  const only = openings.length + tags.length > 0 && !rest?.length && !labels?.length;
+  const pieces = { ...(labels && { labelIds: labels }), ...(rest && { elementIds: rest }) };
+  return { openings, tags, pieces: only ? null : pieces };
 }
 
 export const labelSetType = defineCommand<{
@@ -215,7 +221,7 @@ export const labelSetType = defineCommand<{
   description:
     'Dá prvkům (elementIds, nebo podle jejich popisek labelIds) vlastní typ popisky; null = zpět na výchozí typ ' +
     'projektu. Prvek má na všech výkresech stejnou popisku, změní se tedy všechny jeho popisky. elementIds smí být ' +
-    'i okna a dveře (typ musí být jejich druhu, u dveří place = které místo). Ostatních popisek se nedotkne; ' +
+    'i okna, dveře a stěny se značkou (typ musí být jejich druhu, u dveří place = které místo). Ostatních popisek se nedotkne; ' +
     'vzhled všech najednou mění labelType.update.',
   group: GROUP,
   params: S.object(
@@ -230,8 +236,8 @@ export const labelSetType = defineCommand<{
   run(model, p) {
     const type = p.typeId ? labelTypesOf(model.display)[p.typeId] : undefined;
     if (p.typeId && !type) fail('not-found', `Typ popisky ${p.typeId} neexistuje (labelType.list)`);
-    const { openings, pieces } = split(model, p);
-    const m = setOpeningType(model, openings, p.place, p.typeId);
+    const { openings, tags, pieces } = split(model, p);
+    const m = setWallTagType(setOpeningType(model, openings, p.place, p.typeId), tags, p.typeId);
     if (!pieces) return { model: m };
     const ids = linkedLabels(m, pieces).map((d) => d.shape.link.elementId);
     if (type && type.target !== 'furniture')
@@ -252,6 +258,8 @@ export const labelMove = defineCommand<{ labelIds: Id[]; offset: Vec2 | null }>(
     'offset',
   ]),
   run(model, p) {
+    if (p.labelIds.some((id) => model.wallTags[id]))
+      fail('invalid', 'Značku stěny posune wallTag.move (podél stěny, na druhou stranu)');
     const { x, y } = p.offset ?? { x: 0, y: 0 };
     return change(model, targets(model, p), (d) => {
       const at = pieceOutline(model, d.shape.link.elementId, d.owner)?.center ?? d.shape.tip;
@@ -280,7 +288,8 @@ export const labelSetLeader = defineCommand<{
     ['leader'],
   ),
   run(model, p) {
-    const { openings, pieces } = split(model, p);
+    const { openings, tags, pieces } = split(model, p);
+    if (tags.length) fail('invalid', 'Značka stěny stojí u líce, odkazovou čáru nemá');
     const m = setOpeningLeader(model, openings, p.leader);
     if (!pieces) return { model: m };
     return change(m, targets(m, pieces), (d) => {

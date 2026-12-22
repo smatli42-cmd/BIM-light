@@ -1,10 +1,13 @@
 // Zdroj výkazu „stěny“ (plán stěn Z8): jeden řádek = jedna stěna; délka, plochy, objem a vlastnosti.
+import type { Id } from '../ids/index.ts';
+import { modelMemo } from '../memo/model-memo.ts';
 import type { Model, Status } from '../model/types.ts';
 import { groupNameOf } from './source-groups.ts';
-import { allWalls } from '../wall/queries.ts';
+import { allWalls, findWall } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { WALL_FUNCTION_LABELS } from '../wall-props/params.ts';
 import { wallProperties } from '../wall-props/resolve.ts';
+import { wallUValue } from '../wall-props/thermal.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { wallQuantities } from './quantities.ts';
 import type { ScheduleDef, ScheduleRow } from './types.ts';
@@ -67,35 +70,84 @@ export const LABEL_FIELDS = [
   text('acousticRating', 'Neprůzvučnost'),
 ];
 
+/** Materiály jádra typu (každý jednou, v pořadí vrstev). */
+function coreMaterial(m: Model, w: Wall): string {
+  const layers = m.wallTypes[w.typeId]?.bands.flatMap((b) => b.layers) ?? [];
+  const names = layers.flatMap((l) => (l.function === 'core' ? [m.materials[l.materialId]?.name ?? ''] : []));
+  return [...new Set(names)].filter(Boolean).join(', ');
+}
+
+const labels = (m: Model, w: Wall): ScheduleRow => ({
+  ...wallLabels(m, w),
+  coreMaterial: coreMaterial(m, w),
+  uValue: wallUValue(m, w) ?? '',
+});
+
+function measures(m: Model, w: Wall, minOpeningArea: number) {
+  const { layers, ...q } = wallQuantities(m, w, minOpeningArea);
+  const thickness = layers.reduce((s, l) => s + Math.abs(l.span.to - l.span.from), 0);
+  return { ...q, thickness };
+}
+type Measure = keyof ReturnType<typeof measures>;
+const MEASURES: readonly Measure[] = [
+  'thickness',
+  'length',
+  'height',
+  'grossArea',
+  'openingArea',
+  'netArea',
+  'volume',
+  'openings',
+];
+
+/** Řádek stěny pro popisku: výměry (geometrie, střechy, stropy) až když je některý řádek chce. */
+function lazyRow(m: Model, w: Wall): ScheduleRow {
+  const row = { ...labels(m, w), count: 1 };
+  let q: ReturnType<typeof measures> | undefined;
+  for (const key of MEASURES)
+    Object.defineProperty(row, key, { enumerable: true, get: () => (q ??= measures(m, w, 0))[key] });
+  return row;
+}
+
+/** Hodnoty stěn podle id pro popisku; počítají se až na dotaz, jednou pro model. */
+const values = modelMemo(
+  () => '',
+  (m: Model) => {
+    const done = new Map<Id, ScheduleRow | undefined>();
+    const get = (id: Id) => {
+      if (!done.has(id)) {
+        const w = findWall(m, id);
+        done.set(id, w && lazyRow(m, w));
+      }
+      return done.get(id);
+    };
+    return { get };
+  },
+);
+
+const MEASURE_FIELDS = [
+  num('thickness', 'Tloušťka', 'mm', 0, false),
+  num('length', 'Délka', 'm', 2),
+  num('height', 'Výška', 'm', 2, false),
+  num('grossArea', 'Plocha hrubá', 'm²', 2),
+  num('openingArea', 'Otvory', 'm²', 2),
+  num('netArea', 'Plocha čistá', 'm²', 2),
+  num('volume', 'Objem', 'm³', 3),
+  num('openings', 'Počet otvorů', 'ks', 0),
+  num('count', 'Počet', 'ks', 0),
+];
+
 export const WALLS_SOURCE: ScheduleSourceDef = {
   label: 'Stěny',
   fields: [
     ...LABEL_FIELDS,
-    num('thickness', 'Tloušťka', 'mm', 0, false),
-    num('length', 'Délka', 'm', 2),
-    num('height', 'Výška', 'm', 2, false),
-    num('grossArea', 'Plocha hrubá', 'm²', 2),
-    num('openingArea', 'Otvory', 'm²', 2),
-    num('netArea', 'Plocha čistá', 'm²', 2),
-    num('volume', 'Objem', 'm³', 3),
-    num('openings', 'Počet otvorů', 'ks', 0),
-    num('count', 'Počet', 'ks', 0),
+    text('coreMaterial', 'Materiál jádra'),
+    num('uValue', 'Součinitel U', 'W/(m²·K)', 2, false),
+    ...MEASURE_FIELDS,
   ],
+  // Nový výkaz bez zadaných sloupců zůstává, jaký byl; materiál jádra a U se přidají výběrem.
+  defaultFields: [...LABEL_FIELDS, ...MEASURE_FIELDS].map((f) => f.key),
   rows: (m, def) =>
-    filteredWalls(m, def).map((w) => {
-      const q = wallQuantities(m, w, def.minOpeningArea);
-      const thickness = q.layers.reduce((s, l) => s + Math.abs(l.span.to - l.span.from), 0);
-      return {
-        ...wallLabels(m, w),
-        thickness,
-        length: q.length,
-        height: q.height,
-        grossArea: q.grossArea,
-        openingArea: q.openingArea,
-        netArea: q.netArea,
-        volume: q.volume,
-        openings: q.openings,
-        count: 1,
-      };
-    }),
+    filteredWalls(m, def).map((w) => ({ ...labels(m, w), ...measures(m, w, def.minOpeningArea), count: 1 })),
+  values,
 };

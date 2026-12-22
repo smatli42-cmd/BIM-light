@@ -5,6 +5,7 @@ import type { Model } from '../model/types.ts';
 import type { ScheduleField, ScheduleSourceDef } from '../schedule/fields.ts';
 import { ROOF_FIELDS } from '../schedule/source-roof-windows.ts';
 import { FURNITURE_SOURCE } from '../schedule/source-furniture.ts';
+import { WALLS_SOURCE } from '../schedule/source-walls.ts';
 import { WINDOWS_SOURCE } from '../schedule/source-windows.ts';
 import type { ScheduleRow } from '../schedule/types.ts';
 import { fillKind } from '../window/tags.ts';
@@ -27,6 +28,8 @@ interface TargetDef {
   /** Skupiny polí v nabídce; neuvedené pole výkazu jde do poslední. */
   readonly fieldGroups: readonly (readonly [string, readonly string[]])[];
   readonly tableOnly: readonly string[];
+  /** Další názvy, pod kterými pole přijme zápis řádku (bez diakritiky) → klíč pole. */
+  readonly aliases?: Readonly<Record<string, string>>;
 }
 
 const ROOF_ONLY = ROOF_FIELDS.map((f) => f.key);
@@ -86,6 +89,25 @@ export const LABEL_TARGET_DEFS: Readonly<Record<LabelTarget, TargetDef>> = {
       ...FILL_GROUPS,
     ],
     tableOnly: ['count', ...ROOF_ONLY],
+  },
+  wall: {
+    group: 'Stěny',
+    genitive: 'stěny',
+    plural: 'stěn',
+    source: () => WALLS_SOURCE,
+    mark: 'mark',
+    thousands: true,
+    fieldGroups: [
+      ['Označení', ['mark', 'type', 'function']],
+      ['Rozměry', ['thickness', 'height', 'length']],
+      ['Materiál', ['coreMaterial']],
+      ['Vlastnosti', ['uValue', 'fireRating', 'acousticRating', 'loadBearing', 'isExternal']],
+      ['Výměry', ['grossArea', 'netArea', 'openingArea', 'volume', 'openings']],
+      ['Umístění', ['storey', 'group']],
+      ['Stav', ['status', 'variant']],
+    ],
+    tableOnly: ['count'],
+    aliases: { nazev: 'type', u: 'uValue' },
   },
 };
 

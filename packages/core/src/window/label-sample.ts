@@ -76,7 +76,11 @@ export function openingLabelSubject(m: Model, kind: Kind, openingId: Id | null):
 }
 
 /** Pohled na kus: u vzorového kusu jeho půdorys ve stylu a měřítku pohledu `view` projektu. */
-export function openingLabelView(m: Model, s: OpeningLabelSubject, view: View): { model: Model; view: View } {
+export function openingLabelView(
+  m: Model,
+  s: { readonly model: Model },
+  view: View,
+): { model: Model; view: View } {
   if (s.model === m) return { model: m, view };
   const own = Object.values(s.model.views)[0] as View;
   const like = { ...own, styleId: view.styleId, scale: view.scale };

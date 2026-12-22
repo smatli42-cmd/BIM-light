@@ -12,6 +12,8 @@ export interface LayerSubject {
   readonly sectionKind?: 'section' | 'elevation';
   readonly purpose?: SectionPurpose;
   readonly shape?: string;
+  /** Popiska prvku: druh popisovaného prvku. */
+  readonly label?: string;
 }
 
 const VISIBLE: LayerState = { visible: true, locked: false };
@@ -73,6 +75,7 @@ function matches(l: Layer, s: LayerSubject): boolean {
   if (m.kinds && !(s.kind && m.kinds.includes(s.kind))) return false;
   if (m.sectionKind && s.sectionKind !== m.sectionKind) return false;
   if (m.purposes && !m.purposes.includes(s.purpose ?? 'building')) return false;
+  if (m.labels && !(s.label && m.labels.includes(s.label))) return false;
   if (m.shapes && !(s.shape && m.shapes.includes(s.shape))) return false;
   return true;
 }

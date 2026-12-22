@@ -36,6 +36,8 @@ export const HATCH_LAYER_KEYS = {
  */
 const OLD_COVERINGS = sub('slabs', 'coverings', 'Podlahy a podhledy', ['covering']);
 
+const FURNITURE_LABELS = 'ann.tags.furniture';
+
 const marks = { kinds: ['section'], sectionKind: 'section' } as const;
 
 const ALL_PRESETS: readonly TreeNodePreset[] = [
@@ -81,6 +83,14 @@ const ALL_PRESETS: readonly TreeNodePreset[] = [
   { key: 'ann.dimensions', name: 'Kóty', parent: 'ann', match: { kinds: ['dimension', 'sectionDim'] } },
   { key: 'ann.levels', name: 'Výškové kóty', parent: 'ann', match: { kinds: ['planLevelDim', 'levelDim'] } },
   { key: 'ann.tags', name: 'Popisky', parent: 'ann', match: { kinds: ['tag', 'compositionTag'] } },
+  // Popisky navázané na nábytek zvlášť, volné texty zůstávají v Textech (navrh-editor-popisek 9/3, P4). Název
+  // „Nábytek“ má kořen modelu a názvy vrstev se neopakují.
+  {
+    key: FURNITURE_LABELS,
+    name: 'Popisky nábytku',
+    parent: 'ann.tags',
+    match: { kinds: ['draft'], labels: ['furniture'] },
+  },
   { key: 'ann.tags.wallType', name: 'Značka typu stěny', parent: 'ann.tags', match: { kinds: ['tag'] } },
   {
     key: 'ann.tags.composition',
@@ -102,9 +112,9 @@ const v98Node = (p: TreeNodePreset): TreeNodePreset =>
   p.key === 'ann' && p.match?.kinds
     ? { ...p, match: { ...p.match, kinds: p.match.kinds.filter((k) => !AFTER_V98.includes(k)) } }
     : p;
-export const TREE_PRESETS_V98: readonly TreeNodePreset[] = ALL_PRESETS.filter((p) => !isHatchNode(p)).map(
-  v98Node,
-);
+export const TREE_PRESETS_V98: readonly TreeNodePreset[] = ALL_PRESETS.filter(
+  (p) => !isHatchNode(p) && p.key !== FURNITURE_LABELS,
+).map(v98Node);
 /** Uzly Šraf (H1c) – doplní je krok 100 → 101. */
 export const HATCH_TREE_PRESETS: readonly TreeNodePreset[] = ALL_PRESETS.filter(isHatchNode);
 

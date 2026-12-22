@@ -1,5 +1,5 @@
 // Kde všude se typ popisky používá (maketa editoru popisek 3/4): počet popisek celkem a po výkresech. Popisky
-// nábytku jsou položky 2D kresby, popisky oken a dveří patří otvoru a kreslí se, jen když je styl zapíná.
+// nábytku jsou položky 2D kresby, značky stěn samostatné anotace, popisky oken a dveří patří otvoru a kreslí se, jen když je styl zapíná.
 import type { DraftItem, DraftOwner } from '../drafting/types.ts';
 import { draftOwnerId } from '../drafting/types.ts';
 import type { Id } from '../ids/index.ts';
@@ -31,6 +31,8 @@ export interface LabelUsage {
   /** Popisky nábytku (položky 2D kresby). */
   readonly labelIds: readonly Id[];
   readonly openings: readonly OpeningLabelRef[];
+  /** Značky stěn. */
+  readonly wallTagIds: readonly Id[];
   readonly places: readonly LabelPlace[];
 }
 
@@ -67,6 +69,7 @@ interface Tally {
   hidden: number;
   labelIds: Id[];
   openings: OpeningLabelRef[];
+  wallTagIds: Id[];
   places: Map<Id, LabelPlace>;
 }
 
@@ -79,7 +82,7 @@ class Counter {
     const { id } = labelTypeFor(this.m.display, spot, own).type;
     const have = this.byType.get(id);
     if (have) return have;
-    const next: Tally = { hidden: 0, labelIds: [], openings: [], places: new Map() };
+    const next: Tally = { hidden: 0, labelIds: [], openings: [], wallTagIds: [], places: new Map() };
     this.byType.set(id, next);
     return next;
   }
@@ -94,6 +97,14 @@ class Counter {
       const t = this.of('furniture', d.shape.link?.typeId);
       t.labelIds.push(d.id);
       this.put(t, draftOwnerId(d.owner), placeName(this.m, d.owner));
+    }
+  }
+
+  wallTags() {
+    for (const w of Object.values(this.m.wallTags)) {
+      const t = this.of('wall', w.typeId);
+      t.wallTagIds.push(w.id);
+      this.put(t, w.storeyId, planName(this.m, w.storeyId));
     }
   }
 
@@ -118,16 +129,17 @@ const allUsage = modelMemo(
   (m: Model): ReadonlyMap<Id, LabelUsage> => {
     const c = new Counter(m);
     c.drafts();
+    c.wallTags();
     c.openings();
     const byCount = (a: LabelPlace, b: LabelPlace) => b.count - a.count || a.name.localeCompare(b.name, 'cs');
     return new Map(
       [...c.byType].map(([id, t]) => {
-        const count = t.labelIds.length + t.openings.length - t.hidden;
+        const count = t.labelIds.length + t.wallTagIds.length + t.openings.length - t.hidden;
         return [id, { ...t, count, places: [...t.places.values()].sort(byCount) }];
       }),
     );
   },
 );
 
-const UNUSED: LabelUsage = { count: 0, hidden: 0, labelIds: [], openings: [], places: [] };
+const UNUSED: LabelUsage = { count: 0, hidden: 0, labelIds: [], openings: [], wallTagIds: [], places: [] };
 export const labelTypeUsage = (m: Model, typeId: Id): LabelUsage => allUsage(m).get(typeId) ?? UNUSED;

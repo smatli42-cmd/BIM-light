@@ -28,7 +28,8 @@ import { hasExcluded } from '../group/excluded.ts';
 import { drawOpening, openingFacts } from '../opening/draw.ts';
 import { drawFillInView } from '../window/plan-draw.ts';
 import { drawRenovationPatches } from '../opening/renovation.ts';
-import { drawWallTag, tagFacts } from '../tag/draw.ts';
+import { tagFacts, wallLabelPrims } from '../tag/draw.ts';
+import { wallLabel } from '../tag/label.ts';
 import { drawSlabs } from '../slab/draw-view.ts';
 import { drawCoping } from '../parapet/draw.ts';
 import { drawRoofs } from '../roof/draw.ts';
@@ -147,8 +148,9 @@ function drawTags(model: Model, view: View, log: SkipLog): Primitive[] {
     each(log, 'tag', (t) => {
       if (t.storeyId !== view.storeyId || hidden.has(t.wallId)) return [];
       if (!annotationState(model.display, view, { kind: 'tag' }, t.annotationLayerId).visible) return [];
-      const g = resolveGraphics(model.display, view, tagFacts(t)).effect;
-      return drawWallTag(model, t, view.scale, model.display.paperSizes, g);
+      const g = resolveGraphics(model.display, view, tagFacts(model, t)).effect;
+      const l = g.visible ? wallLabel(model, t, view.scale) : null;
+      return l ? wallLabelPrims(t.id, l, view.scale, g) : [];
     }),
   );
 }

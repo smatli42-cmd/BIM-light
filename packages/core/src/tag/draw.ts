@@ -1,20 +1,20 @@
-// Kresba značky typu stěny (plán stěn Z8): kroužek se značkou typu. Velikost z velikostí na papíře
-// (výška popisu), pero a barva z funkce grafiky (základy 11, 29); kroužek leží vedle líce stěny.
-import { findWall } from '../wall/queries.ts';
+// Kresba značky stěny (plán stěn Z8, od P4 editoru popisek z typu popisky): obsah, tvar a velikost má typ (label/),
+// místo u stěny label.ts, pero a barvu funkce grafiky (základy 11, 32).
 import type { Primitive } from '../drawing/primitives.ts';
-import { add, mul, offsetPath, pointAt, type Vec2 } from '../geometry/index.ts';
+import { drawLabel } from '../label/draw.ts';
+import { leaderMarks } from '../label/marks.ts';
+import { labelTypeFor } from '../label/registry.ts';
+import type { LabelType } from '../label/types.ts';
 import type { Model } from '../model/types.ts';
 import type { ElementFacts } from '../style/conditions.ts';
-import type { PaperSizes, ResolvedEffect } from '../style/types.ts';
-import { wallGeometry } from '../wall/geometry.ts';
+import { TEXT_DEFAULTS } from '../style/text-settings.ts';
+import type { ResolvedEffect } from '../style/types.ts';
+import type { WallLabel } from './label.ts';
 import type { WallTag } from './types.ts';
 
-/** Poloměr kroužku vůči výšce písma (kroužek obepne dvě až tři znaky). */
-const RING = 1.25;
-const SEGMENTS = 32;
-
-/** Fakta o značce pro funkci grafiky (anotace kategorie „label“). */
-export function tagFacts(t: WallTag): ElementFacts {
+/** Fakta o značce pro funkci grafiky (anotace kategorie „label“); vlastní pero jí dá typ popisky. */
+export function tagFacts(m: Model, t: WallTag, trial?: LabelType): ElementFacts {
+  const type = trial ?? labelTypeFor(m.display, 'wall', t.typeId).type;
   return {
     id: t.id,
     category: 'label',
@@ -25,61 +25,44 @@ export function tagFacts(t: WallTag): ElementFacts {
     materialIds: [],
     layer: { kind: 'tag' },
     annotationLayerId: t.annotationLayerId,
+    ...(type.pen !== null && {
+      ownDefault: { projectionPen: type.pen },
+      ownDefaultSource: `typ popisky ${type.name}`,
+    }),
   };
 }
 
-/** Střed značky v modelu (mm) – vedle zvoleného líce, nebo na ose. */
-export function tagCenter(m: Model, t: WallTag, scale: number, paper: PaperSizes): Vec2 | null {
-  const w = findWall(m, t.wallId);
-  if (!w) return null;
-  const g = wallGeometry(m, w, Number.NEGATIVE_INFINITY);
-  if (t.side === 'on') return pointAt(g.faces.axis, t.position);
-  const face = g.faces[t.side];
-  const away = Math.sign(g.section.faces[t.side] - g.section.faces.axis) || 1;
-  const gap = (paper.extensionGap + paper.labelText * RING) * scale;
-  return pointAt(offsetPath(face, away * gap), t.position);
+const ROLES: Readonly<Record<string, string>> = { 'kolečko popisky': 'kroužek značky', text: 'značka typu' };
+
+/** Role značky; zarovnání na střed je výchozí a v kresbě se neuvádí. */
+function asTag(p: Primitive): Primitive {
+  const named = { ...p, source: { ...p.source, role: ROLES[p.source.role] ?? p.source.role } };
+  if (named.kind !== 'text' || named.align !== 'center') return named;
+  const { align: _default, ...rest } = named;
+  return rest;
 }
 
-export function drawWallTag(
-  m: Model,
-  t: WallTag,
-  scale: number,
-  paper: PaperSizes,
-  g: ResolvedEffect,
-): Primitive[] {
-  const w = findWall(m, t.wallId);
-  const c = tagCenter(m, t, scale, paper);
-  if (!g.visible || !w || !c) return [];
-  const r = paper.labelText * RING * scale;
-  const ring = Array.from({ length: SEGMENTS }, (_, i) => {
-    const a = (i / SEGMENTS) * 2 * Math.PI;
-    return add(c, mul({ x: Math.cos(a), y: Math.sin(a) }, r));
+export function wallLabelPrims(id: string, l: WallLabel, scale: number, g: ResolvedEffect): Primitive[] {
+  const source = { elementId: id, role: 'značka typu' };
+  const prims = drawLabel(l.type, l.layout, {
+    stroke: { pen: g.projectionPen, color: g.lineColor, lineType: g.lineType },
+    source,
+    text: TEXT_DEFAULTS,
+    marks: leaderMarks(scale),
   });
-  const source = (role: string) => ({ elementId: t.id, role });
-  const out: Primitive[] = [];
-  if (g.fillColor)
-    out.push({
-      kind: 'fill',
-      polygon: ring,
-      color: g.fillColor,
-      transparency: 0,
-      source: source('výplň značky'),
-    });
-  out.push({
-    kind: 'line',
-    points: ring,
-    closed: true,
-    stroke: { pen: g.projectionPen, color: g.lineColor, lineType: 'solid' },
-    source: source('kroužek značky'),
-  });
-  out.push({
-    kind: 'text',
-    at: c,
-    text: m.wallTypes[w.typeId]?.mark ?? '?',
-    heightMm: paper.labelText,
-    angle: 0,
-    color: g.lineColor,
-    source: source('značka typu'),
-  });
-  return out;
+  // Typ bez výplně: tvar smí vyplnit styl (grafika kategorie Popisky).
+  const ring = l.layout.outline;
+  const styled: Primitive[] =
+    l.type.shape.fill === null && g.fillColor && ring
+      ? [
+          {
+            kind: 'fill',
+            polygon: [...ring],
+            color: g.fillColor,
+            transparency: 0,
+            source: { ...source, role: 'výplň značky' },
+          },
+        ]
+      : [];
+  return [...styled, ...prims.map(asTag)];
 }

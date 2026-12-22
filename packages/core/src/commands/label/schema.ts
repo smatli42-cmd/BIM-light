@@ -57,7 +57,7 @@ const TEXT_MM = S.number('výška písma v mm na papíře', {
 const BOOL: JsonSchema = { type: 'boolean' };
 const STRING: JsonSchema = { type: 'string' };
 
-const PART: JsonSchema = {
+export const PART: JsonSchema = {
   oneOf: [
     S.object({ text: { ...STRING, description: 'pevný text' } }, ['text']),
     S.object(
@@ -70,7 +70,7 @@ const PART: JsonSchema = {
         case: S.enumOf(['upper', 'lower'], 'písmena: velká / malá; chybí = beze změny'),
         thousands: {
           type: 'boolean',
-          description: 'tisíce mezerou (1 970); chybí = okna a dveře ano, nábytek ne',
+          description: 'tisíce mezerou (1 970); chybí = okna, dveře a stěny ano, nábytek ne',
         },
       },
       ['field'],
@@ -78,7 +78,7 @@ const PART: JsonSchema = {
   ],
 };
 
-const WHEN = S.object(
+export const WHEN = S.object(
   {
     field: { ...STRING, description: 'klíč nebo český název pole' },
     op: S.enumOf(

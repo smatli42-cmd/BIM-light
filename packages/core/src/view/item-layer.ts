@@ -1,6 +1,7 @@
 // Vrstva prvku podle registru druhů (revize 63-1): jedno místo pro „na které vrstvě prvek leží“ – kartu prvku
 // i rychlé volby vrstev v rozhraní. Vrstvu určuje kategorie druhu, u anotací jejich skupina anotací (základ 28).
 // Strom vrstev (navrh-hladiny-kategorie 4.1): `itemSubject` = co o prvku potřebuje pravidlo shody podkategorie.
+import type { DraftItem } from '../drafting/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { openingSubject } from '../opening/layer.ts';
@@ -37,10 +38,11 @@ export const sectionSubject = (s: {
   purpose: s.purpose ?? 'building',
 });
 
-/** Položka 2D kresby ve stromu: Anotace › Texty (text, popiska), jinak Kresba 2D. */
-export const draftSubject = (d: { shape: { kind: string } }): LayerSubject => ({
+/** Položka 2D kresby ve stromu: popiska prvku v Popiskách, volný text v Textech, jinak Kresba 2D. */
+export const draftSubject = (d: Pick<DraftItem, 'shape'>): LayerSubject => ({
   kind: 'draft',
   shape: d.shape.kind,
+  ...(d.shape.kind === 'label' && d.shape.link && { label: 'furniture' }),
 });
 
 /** Co o prvku potřebuje strom vrstev: anotace bez kategorie (nesmí padnout do modelové vrstvy Značky). */

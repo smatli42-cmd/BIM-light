@@ -24,10 +24,14 @@ import {
 } from '../label/types.ts';
 import { labelTypeUsage, openingLabelShown, openingSpots } from '../label/usage.ts';
 import type { Model } from '../model/types.ts';
+import { wallLabel } from '../tag/label.ts';
 import { openingLabel } from '../window/opening-label.ts';
 import { defineQuery } from './types.ts';
 
-const TARGET = S.enumOf(LABEL_TARGETS, 'druh prvku: furniture = nábytek, window = okna, door = dveře');
+const TARGET = S.enumOf(
+  LABEL_TARGETS,
+  'druh prvku: furniture = nábytek, window = okna, door = dveře, wall = stěny',
+);
 const GROUP = 'Popisky';
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
@@ -67,7 +71,7 @@ export const labelTypeList = defineQuery<{ target?: LabelTarget }, unknown>({
   name: 'labelType.list',
   label: 'Typy popisek',
   description:
-    'Typy popisek nábytku, oken a dveří v projektu: id, název, isDefault (výchozí pro druh; u dveří defaultPlaces: ' +
+    'Typy popisek nábytku, oken, dveří a stěn v projektu: id, název, isDefault (výchozí pro druh; u dveří defaultPlaces: ' +
     'axis = v ose dveří, tag = kolečko), řádky (text s poli v závorkách, umístění), tvar, velikost a písmo v mm na ' +
     'papíře, pero, odkazová čára a usage (kolik popisek typ používá a na kterých výkresech; hidden = kolik jich ' +
     'styly teď nekreslí). Změna labelType.update, výběr typu label.setType, výchozí labelType.setDefault.',
@@ -83,7 +87,7 @@ export const labelTypeFields = defineQuery<{ target?: LabelTarget; elementId?: I
   name: 'labelType.fields',
   label: 'Pole popisky',
   description:
-    'Pole, která jde dát do řádku popisky (stejná jako ve výpisu nábytku, u oken a dveří ve výkazu oken a dveří): klíč, název, jednotka, skupina a podle ' +
+    'Pole, která jde dát do řádku popisky (stejná jako ve výpisu nábytku, u oken, dveří a stěn v jejich výkazu): klíč, název, jednotka, skupina a podle ' +
     'čeho se dá zapsat podmínka řádku. S elementId i hodnota u toho prvku.',
   group: GROUP,
   params: S.object({ target: TARGET, elementId: S.id }, []),
@@ -170,6 +174,29 @@ function furnitureRows(m: Model, owner: DraftOwner | null, elementId: Id | undef
   });
 }
 
+/** Značky stěn; posouvá je wallTag.move. */
+function wallRows(m: Model, storeyId: Id | undefined, elementId: Id | undefined) {
+  return Object.values(m.wallTags).flatMap((t) => {
+    if ((storeyId && t.storeyId !== storeyId) || (elementId && t.wallId !== elementId)) return [];
+    const owner: DraftOwner = { kind: 'storey', storeyId: t.storeyId };
+    const l = wallLabel(m, t, ownerScale(m, owner));
+    if (!l) return [];
+    return {
+      id: t.id,
+      target: 'wall',
+      owner,
+      elementId: t.wallId,
+      typeId: l.type.id,
+      typeName: l.type.name,
+      from: l.from,
+      rows: l.lines.map((x) => x.text),
+      at: point(l.at),
+      side: t.side,
+      locked: false,
+    };
+  });
+}
+
 interface ListParams {
   storeyId?: Id;
   sectionId?: Id;
@@ -185,7 +212,7 @@ export const labelList = defineQuery<ListParams, unknown>({
     'target): id, elementId, typ (from: own = vlastní, default = výchozí projektu), řádky textu, střed at, outside = ' +
     'celá popiska je mimo prvek, leader = kreslí se odkazová čára, leaderChoice = volba u popisky (auto / off / ' +
     'null = podle typu). Popisky oken a dveří mají id null (patří otvoru, měň je přes elementIds), place (tag = před ' +
-    'lícem, axis = v ose dveří) a visible = kreslí je některý půdorys podlaží.',
+    'lícem, axis = v ose dveří) a visible = kreslí je některý půdorys podlaží. Značky stěn (target wall) mají side = strana stěny, posouvá je wallTag.move.',
   group: GROUP,
   params: S.object({ storeyId: S.id, sectionId: S.id, elementId: S.id, target: TARGET }, []),
   run(m, p) {
@@ -196,8 +223,10 @@ export const labelList = defineQuery<ListParams, unknown>({
         : null;
     const rows = [
       ...furnitureRows(m, owner, p.elementId),
-      // V řezu a pohledu se popisky oken a dveří nekreslí.
-      ...(p.sectionId ? [] : openingRows(m, p.storeyId, p.elementId)),
+      // V řezu a pohledu se popisky oken, dveří a stěn nekreslí.
+      ...(p.sectionId
+        ? []
+        : [...openingRows(m, p.storeyId, p.elementId), ...wallRows(m, p.storeyId, p.elementId)]),
     ];
     return rows.filter((r) => !p.target || r.target === p.target);
   },
