@@ -50,7 +50,6 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| 49-2 | nízký | A | Deska, střecha, zábradlí a schodiště bez podlaží nebo geometrie se z IFC potichu vynechají (jako 48-1) (`ifc/slab.ts` a další). |
 
 ## Interakce a nástroje (aplikace)
 

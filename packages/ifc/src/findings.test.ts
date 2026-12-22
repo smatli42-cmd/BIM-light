@@ -2,7 +2,16 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as WebIFC from 'web-ifc';
 import { fixture, room } from '../../core/src/testing/fixture.ts';
-import { exportIfc } from './export.ts';
+import {
+  allRailings,
+  allRoofs,
+  allSlabs,
+  allStairs,
+  buildSample,
+  findSample,
+  sequentialIds,
+} from '@bim-light/core';
+import { exportIfc, exportIfcReport } from './export.ts';
 import { str } from './step.ts';
 
 const api = new WebIFC.IfcAPI();
@@ -64,5 +73,27 @@ describe('fronta 48-2: do skupin IFC patří i okna, dveře, otvory a místnosti
 describe('fronta 48-3: znaky mimo BMP v textu STEP', () => {
   it('fronta 48-3: emoji jde jako \\X4\\, české písmeno jako \\X2\\', () => {
     expect(str('č😀').raw).toBe("'\\X2\\010D\\X0\\\\X4\\0001F600\\X0\\'");
+  });
+});
+
+describe('fronta 49-2: prvek bez podlaží se nevynechá potichu', () => {
+  it('fronta 49-2: deska, střecha, zábradlí i schodiště jsou mezi vynechanými s důvodem', () => {
+    const house = buildSample(findSample('dum')!, sequentialIds());
+    const cases = [
+      ['slabs', allSlabs(house)],
+      ['roofs', allRoofs(house)],
+      ['railings', allRailings(house)],
+      ['stairs', allStairs(house)],
+    ] as const;
+    for (const [part, list] of cases) {
+      const el = list.find((x) => x.variant.kind === 'main')!;
+      const bad = JSON.parse(JSON.stringify(house));
+      const hit = Object.values(bad).find(
+        (v) => v && typeof v === 'object' && el.id in (v as object),
+      ) as Record<string, { storeyId: string }>;
+      hit[el.id]!.storeyId = 'neni';
+      const skip = exportIfcReport(bad).skipped.find((s) => s.id === el.id);
+      expect(skip?.reason, part).toContain('neni');
+    }
   });
 });
