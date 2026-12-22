@@ -107,6 +107,12 @@ function profileBand(shapes: readonly PlanePolygon[]): Band {
   };
 }
 
+/** Díl střechy v řezu: vrstva skladby, krokev vrstvy v přesahu, nebo doplněk (podbití −1, prkno −2, žlab −3). */
+const partOf = (s: RoofSolid): Pick<CutPiece, 'layer' | 'part'> => {
+  if (s.layer >= 0) return s.rafter ? { layer: s.layer, part: 'rafter' } : { layer: s.layer };
+  return { part: s.layer === -2 ? 'fascia' : s.layer === -3 ? 'gutter' : 'soffit' };
+};
+
 /** Řezané vrstvy střechy (stejné jako CutPiece stěn a desek: materiál, plochy, pás pro šrafu). */
 export function roofCut(model: Model, roof: Roof, f: SectionFrame, range: SectionRange | null): CutPiece[] {
   const geo = roofGeometry(model, roof);
@@ -140,6 +146,7 @@ export function roofCut(model: Model, roof: Roof, f: SectionFrame, range: Sectio
           core: s.core,
           // Podbití, okapní prkno a žlab (roof-overhang, roof-edge) nejsou vrstvy skladby = povrch.
           fn: s.core ? 'core' : (layers[s.layer]?.function ?? 'finish'),
+          ...partOf(s),
           shapes,
           band,
         } satisfies CutPiece,
