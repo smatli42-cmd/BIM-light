@@ -102,8 +102,8 @@ Akceptační list:
 7. **Ovládání:** v informacích o skříni / předmětu pole *Označení*; v Projektu › Výkazy zdroj *Nábytek*;
    ve výkazu filtr Místnost – vše jen se `?flags=i1c`. Příkazy a dotaz v registru, krok ve scénáři AI.
 8. **Popisky jedním klikem** (připomínka uživatele 2026-12-14, Revit Tag All Not Tagged): vybraný kus
-   (i víc) › *Přidat popisku* (`furnitureLabel.add`), místnost › *Popsat nábytek* a podlaží › *Popsat
-   všechen nábytek* (`furnitureLabel.addAll`). Popiska vedle kusu, navázaná, s označením; kus s popiskou
+   (i víc) › *Přidat popisku* (`label.add`), místnost › *Popsat nábytek* a podlaží › *Popsat
+   všechen nábytek* (`label.addAll`). Popiska vedle kusu, navázaná, s označením; kus s popiskou
    další nedostane; jeden krok Zpět, hláška „Přidána 1 popiska / Přidáno N popisek“.
 
 ### Rozhodl Code (I1c, potvrzeno uživatelem 2026-12-14)
@@ -241,3 +241,32 @@ Akceptační list:
    její číslo) nebo vstoupí do sestavy, ruční označení ztratí.
 8. **Skupiny:** nové číslo se nepočítá jako úprava obsahu skupiny, instance zůstanou propojené. Volný předmět
    v instanci si číslo nechá i po úpravě jiné instance.
+
+## Editor popisek P1 a P2 (2026-12-22)
+
+Schválil uživatel 2026-12-22: `navrh-editor-popisek.md` a `maketa-editor-popisek.md`. Náhled `nahledy/popisky`
+(staví na `nahledy/popiska-nabytku`), scéna `?ukazka=popisky`. Bez přepínače (formát dat), SCHEMA 143 jako základ,
+bez převodu; při slučování se číslo zvýší. P3–P5 (okna, dveře, stěny, řezy) čekají.
+
+Akceptační list: `navrh-editor-popisek.md` 8.1, P1 1–6 (testy `label/label.test.ts`) a P2 1–3
+(e2e `popisky-editor.spec.ts`). Mění „Popiska nábytku v kolečku“ body 3, 7 a 8: rozhoduje **celá** popiska, řádky a
+velikost má typ.
+
+### Rozhodl Code (Editor popisek, k potvrzení)
+
+1. **Vlastní typ platí kusu, ne jedné popisce:** `label.setType`, `label.add` s typem i *Nový typ z tohoto…* změní
+   popisky kusu na všech výkresech a nová popiska typ převezme. Plyne z „všude stejná“ (návrh 10); maketa I2
+   psala „jen tahle popiska“.
+2. **Výchozí Kolečko** má výplň „Barva papíru“ a čáru bez zakončení, maketa ukazuje „bez výplně“ a tečku. Jinak by se
+   změnily schválené výkresy i zlaté snímky a pod označením by prosvítala kresba. Obojí jde v typu přepnout.
+3. **Velikost** 8 mm dává písmo 2,5 mm (poměr 3,2) a mění se spolu; vlastní výška písma se při změně velikosti
+   přepočte stejným poměrem. U poličky a textu bez tvaru se nastavuje rovnou výška písma.
+4. **Dlouhé označení** zvětší kolečko do 1,35násobku, pak se protáhne do oválu.
+5. **Řádek vedle tvaru** umí data a AI. V okně se nabídne jen tam, kde už je (maketa má v / pod).
+6. **Zámek popisky drží polohu a čáru;** typ se změní i zamčené.
+7. **Tečka** končí ve středu kusu, šipka a nic na jeho obrysu. Popiska smazaného kusu nechá poslední text.
+8. **„Pohledy“** u hromadného dopadu = výkresy, ve kterých popisky leží (půdorys podlaží, řez, pohled).
+9. **Typy se nepřenášejí** s *Převzít nastavení* ani schránkou, to je P4. Podmínka *Popsat jen když* a jednou za
+   označení je P5.
+10. **Náhled** kreslí skutečný půdorys kolem kusu, proto jsou vidět i dvířka a stěna podle stylu. Tažení v náhledu
+    ani výběr kusu se do projektu neukládají.

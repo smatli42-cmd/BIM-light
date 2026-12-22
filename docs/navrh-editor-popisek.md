@@ -1,7 +1,7 @@
 # BIM-light – Editor popisek prvků: průzkum a návrh
 
-**Stav: návrh ke schválení (2026-12-22).** Jen dokument, žádný kód. Maketa okna (kap. 5): `maketa-editor-popisek.md`;
-po schválení etapy (kap. 8). Stav kódu: `main` 40a86188.
+**Stav: schváleno 2026-12-22.** P1 a P2 v náhledu `nahledy/popisky`. Maketa okna (kap. 5): `maketa-editor-popisek.md`;
+etapy kap. 8. Stav kódu: `main` 40a86188.
 
 ## 0. Shrnutí
 

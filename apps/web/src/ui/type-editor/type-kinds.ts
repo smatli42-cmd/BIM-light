@@ -1,8 +1,10 @@
 // Druhy typů v okně Editor typů (záložky): pořadí, popisky, první typ druhu a druh podle id typu.
 // Vyčleněno z TypeEditorDialog.tsx (základ 33).
+import { defaultLabelType } from '@bim-light/core';
 import { roofDefaults } from '../../session/roof-defaults.ts';
 import { MATERIALS_TAB } from '../../session/material-pick.ts';
 import type { Session } from '../../session/session.ts';
+import { isLabelTab } from '../label-editor/labels-tab.ts';
 import { APPEARANCES_TAB, isAppearanceTab } from './appearance-tab.ts';
 import { COVERINGS_TAB } from './CoveringTypes.tsx';
 import { DORMERS_TAB } from './DormerTypes.tsx';
@@ -11,7 +13,7 @@ import { STAIRS_TAB } from './StairTypes.tsx';
 import { WINDOWS_TAB } from './WindowTypes.tsx';
 
 export type OwnKind =
-  'openings' | 'dormers' | 'stairs' | 'railings' | 'coverings' | 'appearances' | 'materials';
+  'openings' | 'dormers' | 'stairs' | 'railings' | 'coverings' | 'appearances' | 'labels' | 'materials';
 export type Kind = 'walls' | 'slabs' | 'roofs' | 'beams' | OwnKind;
 export const OWN: readonly Kind[] = [
   'openings',
@@ -20,6 +22,7 @@ export const OWN: readonly Kind[] = [
   'railings',
   'coverings',
   'appearances',
+  'labels',
   'materials',
 ];
 
@@ -36,6 +39,8 @@ export const KINDS: [string, string, boolean][] = [
   // Úpravy povrchů (obklad, malba…) a Povrchy (vzhled: barva, šrafa, formát) – Rozhodl Code 24, 25.
   ['coverings', 'Úpravy povrchů', true],
   ['appearances', 'Povrchy', true],
+  // Popisky prvků (docs/navrh-editor-popisek.md, P2).
+  ['labels', 'Popisky', true],
   ['materials', 'Materiály', true],
 ];
 
@@ -48,6 +53,7 @@ export function firstOf(s: Session, kind: Kind): string | null {
   if (kind === 'coverings') return Object.keys(s.model.coveringTypes)[0] ?? COVERINGS_TAB;
   if (kind === 'materials') return MATERIALS_TAB;
   if (kind === 'appearances') return APPEARANCES_TAB;
+  if (kind === 'labels') return defaultLabelType(s.model.display, 'furniture').id;
   if (kind === 'beams') return Object.keys(s.model.beamTypes)[0] ?? null;
   if (kind === 'roofs') return roofDefaults(s).typeId || null;
   if (kind === 'walls')
@@ -57,6 +63,7 @@ export function firstOf(s: Session, kind: Kind): string | null {
 
 export function kindOf(s: Session, id: string): Kind {
   if (isAppearanceTab(id)) return 'appearances';
+  if (isLabelTab(s, id)) return 'labels';
   if (id === WINDOWS_TAB || s.model.windowTypes[id]) return 'openings';
   if (id === DORMERS_TAB || s.model.dormerTypes[id]) return 'dormers';
   if (id === STAIRS_TAB || s.model.stairTypes[id]) return 'stairs';

@@ -17,10 +17,16 @@
 }
 .te-kinds {
   display: flex;
+  /* 12 záložek: při velikosti Velké se zalomí do druhého řádku (maketa editoru popisek 14). */
+  flex-wrap: wrap;
   gap: 0.4rem;
   flex: 1;
 }
+.type-editor-dialog .dlg-title {
+  flex: none;
+}
 .te-kinds button {
+  white-space: nowrap;
   border-radius: var(--r-sm);
   padding: 0.3rem 1rem;
 }

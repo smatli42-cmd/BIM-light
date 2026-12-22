@@ -1,0 +1,845 @@
+/* Editor popisek (docs/maketa-editor-popisek.md, schváleno 2026-12-22): záložka Popisky v Editoru typů a výběr
+   typu v informačním panelu. Rozměry makety v px / 12 = rem; barvy, písmo a zaoblení jen z theme.css. */
+.te-body.le-body {
+  grid-template-columns: 22rem minmax(0, 1fr) 42rem;
+  line-height: 1.35;
+}
+/* Velikost Velké a Největší: okno se nezvětší, ustoupí seznam a vlastnosti. */
+@media (max-width: 1500px) {
+  :root[style*='--ui-scale: 1.1'] .te-body.le-body,
+  :root[style*='--ui-scale: 1.2'] .te-body.le-body,
+  :root[style*='--ui-scale: 1.3'] .te-body.le-body {
+    --le-label: 10.2rem;
+    grid-template-columns: 20rem minmax(0, 1fr) 37rem;
+  }
+}
+.le-body :is(h5, h6, p, ul) {
+  margin: 0;
+}
+
+/* Malý obrázek typu: bílý papír v obou motivech. */
+.le-thumb {
+  display: block;
+  flex: none;
+  width: 5rem;
+  height: 3rem;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xs);
+  background: var(--preview-bg);
+}
+.le-thumb > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Vlevo: typy po druzích. */
+.le-list {
+  gap: 0.67rem;
+  overflow: hidden;
+}
+.le-types {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.le-types h6 {
+  padding: 0.75rem 0.67rem 0.25rem;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.le-types > :first-child h6 {
+  padding-top: 0;
+}
+.panel button.le-type {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: 0.83rem;
+  justify-content: stretch;
+  width: 100%;
+  min-height: 3.83rem;
+  margin-bottom: 1px;
+  padding: 0 0.67rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  box-shadow: none;
+  font-weight: 400;
+  text-align: left;
+}
+.panel button.le-type:hover:not(.on) {
+  background: var(--hover);
+}
+.panel button.le-type.on,
+.panel button.le-type.on:hover {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.le-type :is(b, small),
+.le-pick-text :is(b, small) {
+  display: block;
+  overflow: hidden;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.le-type b {
+  font-size: var(--fs);
+  font-weight: 500;
+}
+.le-type.on b {
+  font-weight: 700;
+}
+.le-type small,
+.le-pick-text small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.le-list-foot {
+  display: flex;
+  flex: none;
+  gap: 0.67rem;
+}
+
+/* Uprostřed: náhled na bílém papíře. */
+.le-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.67rem;
+  min-width: 0;
+  min-height: 0;
+}
+.le-on {
+  display: flex;
+  align-items: center;
+  gap: 0.67rem;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+.le-on > label {
+  color: var(--muted);
+}
+.le-on-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.le-on-field > .icon {
+  position: absolute;
+  top: 50%;
+  left: 0.67rem;
+  color: var(--accent);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.dlg .le-on-field > select {
+  width: 100%;
+  height: var(--h-sm);
+  min-height: var(--h-sm);
+  padding: 0 2.4rem 0 2.6rem;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+}
+.le-paper {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--preview-bg);
+}
+.le-plan,
+.le-label {
+  position: absolute;
+  inset: 0;
+}
+.le-plan > svg,
+.le-label > svg {
+  display: block;
+}
+/* Zvětšeně je okolí šedě, popiska černě; ve skutečné velikosti jako na výkrese. */
+.le-plan.zoom {
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+.le-handle {
+  position: absolute;
+  border-radius: var(--r-sm);
+  cursor: grab;
+  touch-action: none;
+}
+.le-handle:hover {
+  outline: 1px dashed var(--aux);
+  outline-offset: 0.33rem;
+}
+.le-handle:active {
+  cursor: grabbing;
+}
+.le-cap {
+  position: absolute;
+  bottom: 0.42rem;
+  left: 0.42rem;
+  padding: 0.17rem 0.42rem;
+  border-radius: var(--r-xs);
+  background: var(--preview-bg);
+  color: var(--preview-ink);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.le-cap.right {
+  right: 0.42rem;
+  left: auto;
+}
+.le-mode,
+.le-impact {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+.le-impact {
+  gap: 0.67rem;
+  min-height: 1.83rem;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.le-impact .btn-link {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Přepínač v okně popisek: nižší a v poli podle makety. */
+.le-body .seg,
+.pop-card .seg {
+  padding: 0.17rem;
+  border-radius: var(--r-sm);
+}
+.le-body .seg > button,
+.pop-card .seg > button {
+  min-height: 2.1rem;
+  padding: 0 0.83rem;
+  border-radius: var(--r-xs);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+.le-body .seg > button:not([aria-pressed='true']),
+.pop-card .seg > button:not([aria-pressed='true']) {
+  font-weight: 400;
+}
+.le-body .seg > button[aria-pressed='true'],
+.pop-card .seg > button[aria-pressed='true'] {
+  box-shadow: none;
+}
+
+/* Vpravo: název a čtyři sekce. */
+.le-props {
+  gap: 0.83rem;
+}
+.le-name {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.83rem;
+  padding: 1px;
+}
+.le-name {
+  --le-h: 3.17rem;
+  --le-text: var(--fs);
+  --le-weight: 600;
+}
+.le-name > input {
+  flex: 1;
+}
+.le-name > .bad {
+  color: var(--danger);
+  white-space: normal;
+}
+.le-name > small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+/* Textová pole okna: výška, okraje a rámeček jedním pravidlem; obal si je mění proměnnými. Dlouhý výběr
+   přebíjí obecné pravidlo okna v kit.css. */
+.dlg
+  :is(.le-name, .le-field, .le-inline, .le-inline > .ib5-unit, .le-fixed, .le-step, .le-search)
+  > input:not([type='checkbox']):not([type='color']):not([type='radio']):not([type='range']) {
+  width: var(--le-w, 100%);
+  min-width: var(--le-min, 0);
+  height: var(--le-h, var(--h-sm));
+  min-height: 0;
+  padding: 0 var(--le-pad, 0.67rem);
+  border-width: var(--le-line, 1px);
+  border-radius: var(--r-sm);
+  font-size: var(--le-text, var(--fs-sm));
+  font-weight: var(--le-weight, 400);
+}
+.dlg .le-name > input:not([type='checkbox']):not([type='color']):not([type='radio']):not([type='range']) {
+  border-radius: var(--r);
+}
+.dlg .le-step > input:not([type='checkbox']):not([type='color']):not([type='radio']):not([type='range']) {
+  border-radius: 0;
+}
+.panel .le-secs > section {
+  margin: 0;
+}
+.le-secs {
+  --pad: 1.25rem;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+.le-secs .ib5-gb {
+  gap: 0.67rem;
+  padding-bottom: 1rem;
+}
+.le-secs .ib5-gt small {
+  -webkit-line-clamp: 1;
+}
+.le-secs .le-field {
+  grid-template-columns: var(--le-label, 12.33rem) minmax(0, 1fr);
+}
+.dlg .le-field > select,
+.dlg .le-inline > select,
+.dlg .le-extra select {
+  height: var(--h-sm);
+  min-height: var(--h-sm);
+  font-size: var(--fs-sm);
+}
+.le-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: var(--fs-sm);
+}
+.le-inline > select {
+  flex: 1;
+  min-width: 0;
+  padding: 0 2.2rem 0 0.67rem;
+  border-radius: var(--r-sm);
+}
+.le-inline > input[type='color'] {
+  flex: none;
+  width: 3.2rem;
+  height: var(--h-sm);
+}
+.le-inline > .ib5-unit {
+  flex: none;
+  width: 6.4rem;
+}
+.le-inline .check,
+.le-extra .check {
+  display: inline-flex;
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.42rem;
+}
+.le-hint {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.le-push {
+  margin-left: auto;
+}
+.le-body .le-inherit {
+  color: var(--muted);
+}
+
+/* Řádek popisky: úchop · rámeček se štítky · umístění · ×. */
+.le-rows {
+  display: grid;
+  gap: 0.67rem;
+}
+.le-row {
+  display: grid;
+  grid-template-columns: 1.33rem minmax(0, 1fr) auto 2.17rem;
+  gap: 0.5rem;
+  align-items: center;
+}
+.le-dragged {
+  opacity: 0.55;
+}
+.le-grip {
+  cursor: grab;
+  touch-action: none;
+}
+.le-grip > svg {
+  display: block;
+  width: 1.33rem;
+  fill: var(--muted);
+}
+.le-frame {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.33rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-sm);
+  background: var(--field);
+  font-size: var(--fs-sm);
+}
+.le-row.on .le-frame {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+.le-row.warn .le-frame {
+  border-color: var(--warn);
+}
+.panel button.le-chip {
+  gap: 0.33rem;
+  min-height: 2.08rem;
+  padding: 0 0.67rem;
+  border: 1px solid transparent;
+  border-radius: var(--r-xs);
+  background: var(--accent-soft);
+  box-shadow: none;
+  color: var(--heading);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: pre;
+}
+.panel button.le-chip[aria-expanded='true'] {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.panel button.le-chip.empty {
+  border: 1px dashed var(--line-strong);
+  background: none;
+  color: var(--muted);
+}
+.le-chip i {
+  color: var(--muted);
+  font-style: normal;
+  font-weight: 400;
+}
+/* Pevný text je široký podle obsahu: neviditelná kopie textu drží šířku pole. */
+.le-fixed {
+  display: inline-grid;
+  min-width: 0.5rem;
+  max-width: 100%;
+}
+.le-fixed::after,
+.le-fixed > input {
+  grid-area: 1 / 1;
+}
+.le-fixed::after {
+  content: attr(data-text);
+  overflow: hidden;
+  visibility: hidden;
+  white-space: pre;
+}
+.le-fixed.last {
+  flex: 1;
+  min-width: 1.5rem;
+}
+.le-fixed {
+  --le-w: 0;
+  --le-min: 100%;
+  --le-h: 2.08rem;
+  --le-pad: 0;
+  --le-line: 0;
+}
+.dlg .le-fixed > input:not([type='checkbox'], [type='color'], [type='radio'], [type='range']) {
+  background: none;
+  box-shadow: none;
+}
+.le-fixed:not(.last) > input {
+  text-align: center;
+}
+.panel button.le-add,
+.panel button.le-place,
+.panel button.le-when {
+  gap: 0.25rem;
+  min-height: 2.08rem;
+  padding: 0 0.42rem;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: none;
+  box-shadow: none;
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+.panel button.le-add,
+.panel button.le-when {
+  color: var(--accent);
+}
+.panel button.le-add[aria-expanded='true'] {
+  background: var(--accent-soft);
+}
+.panel button.le-place {
+  color: var(--muted);
+  font-weight: 400;
+}
+.panel button:is(.le-add, .le-place, .le-when) .chev {
+  margin-left: 0;
+}
+.le-row > .icon-btn,
+.le-noremove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.17rem;
+  height: 2.17rem;
+}
+.le-row > .icon-btn {
+  --icon-size: 1.4rem;
+  min-height: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.le-noremove {
+  opacity: 0.35;
+}
+.le-extra {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2 / -1;
+  align-items: center;
+  gap: 0.67rem 1.33rem;
+  min-height: 2.25rem;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.dlg .le-extra select {
+  width: auto;
+  height: 2.25rem;
+  min-height: 0;
+  padding: 0 2.2rem 0 0.67rem;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-xs);
+}
+.le-extra .check {
+  color: var(--ink);
+}
+.le-note {
+  padding: 0.42rem 0 0 1.83rem;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.le-note.warn {
+  color: var(--warn);
+}
+.le-rows-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.67rem;
+  font-size: var(--fs-sm);
+}
+.le-rows-foot > .le-push {
+  color: var(--muted);
+}
+
+/* Tvary a krokovač. */
+.le-shapes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.panel .le-shapes > button {
+  display: grid;
+  justify-content: center;
+  justify-items: center;
+  gap: 0.08rem;
+  padding: 0.42rem 0.17rem 0.33rem;
+  border-radius: var(--r-sm);
+  box-shadow: none;
+  font-size: var(--fs-xs);
+  font-weight: 400;
+}
+.panel .le-shapes > button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--heading);
+  font-weight: 700;
+}
+.le-shapes svg {
+  width: 3.67rem;
+  height: 2.17rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.le-shapes text {
+  fill: currentColor;
+  stroke: none;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.le-step {
+  display: inline-flex;
+  flex: none;
+  overflow: hidden;
+  height: var(--h-sm);
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-sm);
+}
+.panel .le-step > button {
+  justify-content: center;
+  width: 2.33rem;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: var(--fs-lg);
+}
+.panel .le-step > button:disabled {
+  opacity: 0.4;
+}
+.le-step {
+  --le-w: 3.83rem;
+  --le-h: 100%;
+  --le-pad: 0;
+  --le-line: 0 1px;
+  --le-weight: 700;
+  justify-self: start;
+}
+.le-step > input {
+  text-align: center;
+}
+.panel button.le-select {
+  width: 100%;
+  height: var(--h-sm);
+  min-height: 0;
+  padding: 0 0.67rem;
+  border-color: var(--field-line);
+  border-radius: var(--r-sm);
+  background: var(--field);
+  box-shadow: none;
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+
+/* Karta a nabídka nad obsahem okna (ui/kit/Popover.tsx). */
+.popover {
+  display: inline-flex;
+  min-width: 0;
+}
+.le-field > .popover {
+  display: flex;
+}
+.popover-panel {
+  position: fixed;
+  z-index: 60;
+  max-width: calc(100vw - 1.6rem);
+}
+.pop-card {
+  display: grid;
+  gap: 0.58rem;
+  width: 25rem;
+  padding: 1rem 1rem 0.83rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+  white-space: normal;
+}
+.pop-card h5 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.67rem;
+  color: var(--heading);
+  font-size: var(--fs-sm);
+}
+.pop-card h5 > small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+}
+.pop-card hr {
+  width: 100%;
+  margin: 0.17rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.pop-card .le-field {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 0.67rem;
+  align-items: center;
+}
+.pop-card .le-field > span:first-child {
+  color: var(--muted);
+}
+.dlg .pop-card .le-field > select {
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--r-sm);
+}
+.pop-card .ib5-link.danger,
+.pop-card .ib5-link.danger svg {
+  color: var(--danger);
+}
+.le-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.le-card-foot > .btn-primary {
+  margin-left: auto;
+}
+.le-use {
+  width: 27.5rem;
+}
+.le-use > ul {
+  display: grid;
+  gap: 0.25rem;
+  max-height: 24rem;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+.le-use li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.17rem;
+}
+.le-use li > span:last-child {
+  color: var(--muted);
+}
+
+/* Nabídka polí s hledáním. */
+.le-field-menu {
+  min-width: 26.5rem;
+}
+.le-search {
+  position: relative;
+  padding: 0.25rem 0.25rem 0.33rem;
+}
+.le-search > .icon {
+  position: absolute;
+  top: 0.95rem;
+  left: 0.9rem;
+  color: var(--muted);
+}
+.le-search {
+  --le-pad: 0.67rem 0 2.5rem;
+}
+.le-fields {
+  max-height: 27rem;
+  overflow: auto;
+}
+.le-fields > .le-hint {
+  padding: 0.67rem;
+}
+.popover-panel .menu-item {
+  min-height: 2.75rem;
+  font-size: var(--fs-sm);
+}
+.le-field-menu .menu-key {
+  overflow: hidden;
+  max-width: 13rem;
+  text-overflow: ellipsis;
+}
+.le-narrow {
+  min-width: 16rem;
+}
+
+/* Informační panel popisky: popisek nad polem (tři volby čáry se vedle něj nevejdou) a nabídka ⋯. */
+.ib5-head .popover {
+  margin-left: auto;
+}
+.ib5-head .popover > button {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.panel .le-info section {
+  margin: 0;
+}
+.le-stack {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.panel .le-stack > select {
+  height: var(--h-sm);
+  min-height: 0;
+  padding: 0 2.2rem 0 0.67rem;
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+}
+.ib5-link:disabled {
+  opacity: 0.5;
+}
+
+/* Výběr typu s obrázkem (informační panel, smazání typu). */
+.panel button.le-pick {
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.67rem;
+  padding: 0 0.83rem 0 0.5rem;
+  border-color: var(--field-line);
+  border-radius: var(--r);
+  background: var(--field);
+  box-shadow: none;
+  text-align: left;
+}
+.popover:has(> .le-pick) {
+  display: flex;
+}
+.panel button.le-pick[aria-expanded='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+.le-pick .le-thumb {
+  width: 4.17rem;
+  height: 2.67rem;
+}
+.le-pick-text {
+  flex: 1;
+  min-width: 0;
+}
+.le-pick-text b {
+  font-size: var(--fs-sm);
+}
+.le-pick-text small {
+  font-weight: 400;
+}
+.le-pick-menu {
+  width: 25rem;
+}
+.popover-panel .le-pick-item {
+  grid-template-columns: 3.83rem minmax(0, 1fr) auto 0;
+  min-height: 3.17rem;
+}
+.le-pick-item .menu-ic {
+  width: 3.83rem;
+}
+.le-pick-item .le-thumb {
+  width: 3.83rem;
+  height: 2.33rem;
+}
+.le-pick-item[aria-checked='true'] .menu-text {
+  font-weight: 600;
+}
+.le-menu-foot {
+  margin: 0;
+  padding: 0.42rem 0.67rem 0.25rem;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.le-delete p {
+  font-size: var(--fs);
+}
+.le-delete p.le-hint {
+  font-size: var(--fs-xs);
+}

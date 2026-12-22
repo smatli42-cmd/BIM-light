@@ -1,0 +1,184 @@
+// Levý sloupec záložky Popisky (maketa P1, P10, P11): typy po druzích prvků s obrázkem a použitím, Nový typ
+// a Další na levý klik. Hledání se ukáže od 12 typů.
+import {
+  builtinLabelType,
+  defaultLabelType,
+  LABEL_TARGET_DEFS,
+  LABEL_TARGETS,
+  labelTypesFor,
+  labelTypeUsage,
+  type LabelType,
+} from '@bim-light/core';
+import { useState } from 'preact/hooks';
+import type { Session } from '../../session/session.ts';
+import { Icon } from '../icons/Icon.tsx';
+import { btnClass } from '../kit/Button.tsx';
+import { Chevron } from '../kit/Chevron.tsx';
+import { MenuHead, MenuItem, MenuSep } from '../kit/Menu.tsx';
+import { Popover } from '../kit/Popover.tsx';
+import { askDeleteType } from './DeleteLabelType.tsx';
+import { LabelThumb } from './LabelThumb.tsx';
+import { openLabelType } from './state.ts';
+import { typeSub } from './texts.ts';
+
+const SEARCH_FROM = 12;
+
+function TypeRow({ s, type, active }: { s: Session; type: LabelType; active: boolean }) {
+  const isDefault = defaultLabelType(s.model.display, type.target).id === type.id;
+  const count = labelTypeUsage(s.model, type.id).labelIds.length;
+  return (
+    <button
+      type="button"
+      class={`le-type${active ? ' on' : ''}`}
+      aria-current={active}
+      data-testid={`label-type-${type.id}`}
+      data-name={type.name}
+      onClick={() => openLabelType(s, type.id)}
+    >
+      <LabelThumb s={s} type={type} />
+      <span>
+        <b title={type.name}>{type.name}</b>
+        <small>{typeSub(isDefault, count)}</small>
+      </span>
+    </button>
+  );
+}
+
+function duplicate(s: Session, type: LabelType) {
+  const r = s.run('labelType.duplicate', { typeId: type.id });
+  if (r.ok) openLabelType(s, r.created[0], true);
+}
+
+function NewMenu({ s, type }: { s: Session; type: LabelType }) {
+  return (
+    <Popover
+      class={btnClass()}
+      testid="label-type-new"
+      button={
+        <>
+          <Icon name="tpl-plus" size={16} /> Nový typ <Chevron />
+        </>
+      }
+    >
+      {(close) => (
+        <>
+          <MenuHead>Nový typ popisky pro</MenuHead>
+          {LABEL_TARGETS.map((target) => (
+            <MenuItem
+              key={target}
+              icon="cabinet"
+              label={LABEL_TARGET_DEFS[target].group}
+              testid={`label-type-new-${target}`}
+              onClick={() => {
+                close();
+                const r = s.run('labelType.create', { target });
+                if (r.ok) openLabelType(s, r.created[0], true);
+              }}
+            />
+          ))}
+          <MenuSep />
+          <MenuItem
+            icon="copy"
+            label={`Duplikovat „${type.name}“`}
+            testid="label-type-new-copy"
+            onClick={() => (close(), duplicate(s, type))}
+          />
+        </>
+      )}
+    </Popover>
+  );
+}
+
+function MoreMenu({ s, type }: { s: Session; type: LabelType }) {
+  const { display } = s.model;
+  const isDefault = defaultLabelType(display, type.target).id === type.id;
+  const stock = builtinLabelType(type.id);
+  const changed = !!stock && JSON.stringify(stock) !== JSON.stringify(type);
+  const last = labelTypesFor(display, type.target).length < 2;
+  const item = (close: () => void, run: () => void) => () => (close(), run());
+  return (
+    <Popover
+      class={btnClass()}
+      testid="label-type-more"
+      button={
+        <>
+          Další <Chevron />
+        </>
+      }
+    >
+      {(close) => (
+        <>
+          <MenuItem
+            icon="copy"
+            label="Duplikovat"
+            testid="label-type-duplicate"
+            onClick={item(close, () => duplicate(s, type))}
+          />
+          <MenuItem
+            icon="tpl-ok"
+            label="Nastavit jako výchozí"
+            disabled={isDefault}
+            testid="label-type-default"
+            onClick={item(close, () => s.run('labelType.setDefault', { typeId: type.id }))}
+          />
+          <MenuItem
+            icon="undo"
+            label="Vrátit výchozí podobu"
+            disabled={!changed}
+            title={stock ? undefined : 'Vlastní typ výchozí podobu nemá'}
+            testid="label-type-reset"
+            onClick={item(close, () => s.run('labelType.reset', { typeId: type.id }))}
+          />
+          <MenuSep />
+          <MenuItem
+            icon="trash"
+            label="Smazat…"
+            disabled={last}
+            title={last ? 'Poslední typ smazat nejde' : undefined}
+            testid="label-type-delete"
+            onClick={item(close, () => askDeleteType(s, type))}
+          />
+        </>
+      )}
+    </Popover>
+  );
+}
+
+export function LabelTypeList({ s, type }: { s: Session; type: LabelType }) {
+  const [q, setQ] = useState('');
+  const groups = LABEL_TARGETS.map((t) => ({
+    name: LABEL_TARGET_DEFS[t].group,
+    types: labelTypesFor(s.model.display, t),
+  }));
+  const total = groups.reduce((n, g) => n + g.types.length, 0);
+  const want = q.trim().toLocaleLowerCase('cs');
+  return (
+    <div class="te-list le-list" data-testid="label-types">
+      {total >= SEARCH_FROM && (
+        <input
+          type="search"
+          placeholder="Hledat typ…"
+          data-testid="label-types-search"
+          value={q}
+          onInput={(e) => setQ(e.currentTarget.value)}
+        />
+      )}
+      <div class="material-list le-types">
+        {groups.map((g) => (
+          <div key={g.name}>
+            <h6>{g.name}</h6>
+            {g.types
+              .filter((t) => t.name.toLocaleLowerCase('cs').includes(want))
+              .map((t) => (
+                <TypeRow key={t.id} s={s} type={t} active={t.id === type.id} />
+              ))}
+          </div>
+        ))}
+      </div>
+      <div class="le-list-foot">
+        <NewMenu s={s} type={type} />
+        <MoreMenu s={s} type={type} />
+      </div>
+    </div>
+  );
+}

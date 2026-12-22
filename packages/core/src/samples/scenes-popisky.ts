@@ -10,8 +10,8 @@ function cabinet(c: SampleContext, point: Vec2, name: string, p: Record<string, 
   return c.run('cabinet.create', { storeyId: c.storeyId, point, name, ...box })[0] as Id;
 }
 
-const item = (c: SampleContext, template: string, point: Vec2, params = {}): Id =>
-  c.run('item.place', { template, storeyId: c.storeyId, point, params })[0] as Id;
+const item = (c: SampleContext, template: string, point: Vec2, rotation = 0, params = {}): Id =>
+  c.run('item.place', { template, storeyId: c.storeyId, point, rotation, params })[0] as Id;
 
 function rooms(c: SampleContext) {
   const typeId = c.type('Zdivo 300');
@@ -35,19 +35,25 @@ function rooms(c: SampleContext) {
 function bedroom(c: SampleContext) {
   const wardrobe = cabinet(c, vec(450, 3300), 'Šatní skříň', { width: 1800, height: 2400, depth: 600 });
   const chest = cabinet(c, vec(2850, 3450), 'Komoda', { width: 1200, height: 900, depth: 450 });
-  const night = { width: 450, height: 500, depth: 400, plinth: 0, shelves: 1, doors: 1 };
-  const tables = [830, 3120].map((x) => cabinet(c, vec(x, 350), 'Noční stolek', night));
-  item(c, 'bed', vec(2200, 1350));
+  const night = { width: 450, height: 500, depth: 400, plinth: 0, shelves: 1, doors: 1, angle: 180 };
+  // Čelem do místnosti: počátek otočené skříně je její pravý přední roh.
+  const tables = [1280, 3570].map((x) => cabinet(c, vec(x, 700), 'Noční stolek', night));
+  item(c, 'bed', vec(2200, 300), 180);
   return { wardrobe, chest, tables };
 }
 
 /** Pokoj: knihovna, skříňka pod TV, vysoká skříň s dlouhým označením a stůl. */
 function living(c: SampleContext) {
-  const shelf = cabinet(c, vec(5000, 3480), 'Knihovna', { width: 1600, height: 2200, depth: 400 });
-  const tv = cabinet(c, vec(7200, 3480), 'Skříňka pod TV', { width: 1500, height: 500, depth: 400 });
-  const tall = cabinet(c, vec(8300, 350), 'Vysoká skříň', { width: 700, height: 2200, depth: 600 });
+  const shelf = cabinet(c, vec(5000, 3500), 'Knihovna', { width: 1600, height: 2200, depth: 400 });
+  const tv = cabinet(c, vec(7200, 3500), 'Skříňka pod TV', { width: 1500, height: 500, depth: 400 });
+  const tall = cabinet(c, vec(9000, 900), 'Vysoká skříň', {
+    width: 700,
+    height: 2200,
+    depth: 600,
+    angle: 180,
+  });
   c.run('furniture.setMark', { elementId: tall, mark: 'A05.12' });
-  const table = item(c, 'table', vec(6500, 1700), { chairs: 0 });
+  const table = item(c, 'table', vec(6500, 1700), 0, { chairs: 0 });
   return { shelf, tv, tall, table };
 }
 

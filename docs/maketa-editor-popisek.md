@@ -1,9 +1,9 @@
 # BIM-light – Maketa: editor popisek (záložka Popisky v Editoru typů)
 
-**Stav: návrh ke schválení (2026-12-22).** Maketa:
+**Stav: schváleno 2026-12-22** (uživatel, spolu s návrhem). Maketa:
 [artifact](https://claude.ai/artifact/YHwRyg2ADEwsTBLZkQ9jgq) – plátno s 20 obrázky: záložka Popisky v Editoru
-typů (17 stavů), informační panel vybrané popisky (2) a list dílů. Uživatel schvaluje návrh
-(`navrh-editor-popisek.md`) i maketu najednou; kód se pak dělá přesně podle makety.
+typů (17 stavů), informační panel vybrané popisky (2) a list dílů. Kód se dělá
+přesně podle makety, návrh je `navrh-editor-popisek.md`.
 
 Zadání je v `navrh-editor-popisek.md`, kap. 5; díly rozhraní v `prirucka-vzhledu.md`, barvy a míry z
 `apps/web/src/styles/theme.css`. Příklad je vymyšlená ložnice 1.04 (4200 × 3600 mm) v měřítku 1 : 50: šatní skříň

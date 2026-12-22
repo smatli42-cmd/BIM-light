@@ -35,6 +35,7 @@ import { RailingTypesBody } from './RailingTypes.tsx';
 import { CoveringTypesBody } from './CoveringTypes.tsx';
 import { firstOf, kindOf, KINDS, OWN, type Kind, type OwnKind } from './type-kinds.ts';
 import { AppearanceTypesBody } from './AppearanceTypes.tsx';
+import { LabelTypesBody } from '../label-editor/LabelTypes.tsx';
 import { MaterialsTabBody } from '../materials/MaterialsTab.tsx';
 import { cancelMaterialPick, dropMaterialPick, materialPickOf } from '../../session/material-pick.ts';
 import { recallTypeEditor, useTypeEditorMemory } from './type-editor-memory.ts';
@@ -170,6 +171,7 @@ function OwnBody({ s, kind }: { s: Session; kind: OwnKind }) {
   if (kind === 'railings') return <RailingTypesBody s={s} />;
   if (kind === 'coverings') return <CoveringTypesBody s={s} />;
   if (kind === 'appearances') return <AppearanceTypesBody s={s} />;
+  if (kind === 'labels') return <LabelTypesBody s={s} />;
   if (kind === 'materials') return <MaterialsTabBody s={s} />;
   return kind === 'openings' ? <WindowTypesBody s={s} /> : <DormerTypesBody s={s} />;
 }

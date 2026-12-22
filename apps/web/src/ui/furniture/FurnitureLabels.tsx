@@ -1,9 +1,10 @@
 // Popisky nábytku v rozhraní (I1c, připomínka uživatele 2026-12-14): „Přidat popisku“
 // vybraným kusům, „Popsat nábytek“ v místnosti, „Popsat všechen nábytek“ podlaží a „Přečíslovat nábytek“ (Revit Tag All Not
 // Tagged). Logika je v jádře (label.add / addAll – stejně jako AI); tady tlačítka a hláška.
-import { furnitureFactsOf, furnitureMarks, labeledFurniture, type Id } from '@bim-light/core';
+import { furnitureFactsOf, furnitureMarks, labeledFurniture, labelTypeFor, type Id } from '@bim-light/core';
 import { activeSectionId } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
+import { editLabelType, isLinkedLabel } from '../infopanel/LabelInfo.tsx';
 import { Section } from '../infobox/Section.tsx';
 
 /** „Přidána 1 popiska“, „Přidány 3 popisky“, „Přidáno 5 popisek“. */
@@ -40,6 +41,31 @@ const target = (s: Session) => {
   return sectionId ? { sectionId } : {};
 };
 
+/** Kus s popiskou: typ popisky a Upravit typ… (návrh editoru popisek 5.5). */
+function LabelTypeLine({ s, ids }: { s: Session; ids: readonly Id[] }) {
+  const own = Object.values(s.model.drafts)
+    .filter(isLinkedLabel)
+    .filter((d) => ids.includes(d.shape.link.elementId));
+  const types = [
+    ...new Set(own.map((d) => labelTypeFor(s.model.display, 'furniture', d.shape.link.typeId).type)),
+  ];
+  const type = types[0];
+  if (!type) return null;
+  return (
+    <>
+      <div class="muted" data-testid="furniture-label-type">
+        Popiska: {types.length > 1 ? 'různé typy' : type.name}
+      </div>
+      <button
+        data-testid="furniture-label-edit-type"
+        onClick={() => editLabelType(s, type, own[0]?.shape.link.elementId ?? null)}
+      >
+        Upravit typ popisky…
+      </button>
+    </>
+  );
+}
+
 /** Vybrané skříně a předměty: Přidat popisku (každému kusu bez popisky na tomto výkrese jednu). */
 export function SelectedFurnitureLabels({ s }: { s: Session }) {
   const ids = [...s.selection.of('cabinetIds'), ...s.selection.of('itemIds')].filter(
@@ -64,7 +90,7 @@ export function SelectedFurnitureLabels({ s }: { s: Session }) {
       >
         Přidat popisku{ids.length > 1 ? ` (${free.length})` : ''}
       </button>
-      {!free.length && <div class="muted">Popisku už má.</div>}
+      {!free.length && <LabelTypeLine s={s} ids={ids} />}
     </Section>
   );
 }

@@ -22,7 +22,7 @@ import type { Model } from '../../model/types.ts';
 import { draftLayer, ownerTextHeight, putDraft, withTextDefaults } from '../draft/shared.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext, type CommandResult } from '../types.ts';
-import { withLabelType } from './types.ts';
+import { setPieceType } from './piece-type.ts';
 
 const GROUP = 'Popisky';
 type OwnerOf = (f: FurnitureFacts) => DraftOwner;
@@ -64,7 +64,17 @@ function addLabels(
     m = putDraft(m, { id, ...newLabel(m, f, owner, at, typeId) });
     created.push(id);
   }
-  return { model: m, created };
+  // Zadaný typ platí kusu, tedy i jeho popiskám na jiných výkresech.
+  return {
+    model: typeId
+      ? setPieceType(
+          m,
+          pieces.map((f) => f.id),
+          typeId,
+        )
+      : m,
+    created,
+  };
 }
 
 const onStorey: OwnerOf = (f) => ({ kind: 'storey', storeyId: f.storeyId });
@@ -157,8 +167,8 @@ export const labelAddAll = defineCommand<AddAll>({
 type LinkedLabel = DraftItem & { shape: DraftShape & { kind: 'label'; link: LabelLink } };
 const isLinked = (d: DraftItem): d is LinkedLabel => d.shape.kind === 'label' && !!d.shape.link;
 
-/** Vybrané popisky (id popisek, nebo prvků); zamčená popiska se nemění. */
-function targets(m: Model, p: { labelIds?: Id[]; elementIds?: Id[] }): LinkedLabel[] {
+/** Vybrané popisky (id popisek, nebo prvků). */
+function linkedLabels(m: Model, p: { labelIds?: Id[]; elementIds?: Id[] }): LinkedLabel[] {
   if (!p.labelIds === !p.elementIds) fail('invalid-params', 'Zadej labelIds, nebo elementIds');
   const all = p.labelIds
     ? p.labelIds.map((id) => {
@@ -169,6 +179,12 @@ function targets(m: Model, p: { labelIds?: Id[]; elementIds?: Id[] }): LinkedLab
         .filter(isLinked)
         .filter((d) => p.elementIds?.includes(d.shape.link.elementId));
   if (!all.length) fail('not-found', 'Prvky nemají popisku (label.add)');
+  return all;
+}
+
+/** Popisky, které se mají pohnout nebo změnit čáru: zamčená ne. */
+function targets(m: Model, p: { labelIds?: Id[]; elementIds?: Id[] }): LinkedLabel[] {
+  const all = linkedLabels(m, p);
   if (all.some((d) => d.locked)) fail('lock-violation', 'Popiska je zamčená');
   return all;
 }
@@ -185,8 +201,8 @@ export const labelSetType = defineCommand<{ labelIds?: Id[]; elementIds?: Id[]; 
   name: 'label.setType',
   label: 'Změnit typ popisky',
   description:
-    'Dá popiskám (labelIds), nebo popiskám prvků (elementIds, na všech výkresech) vlastní typ; null = zpět na ' +
-    'výchozí typ projektu. Ostatních popisek se nedotkne; vzhled všech najednou mění labelType.update.',
+    'Dá prvkům (elementIds, nebo podle jejich popisek labelIds) vlastní typ popisky; null = zpět na výchozí typ ' +
+    'projektu. Prvek má na všech výkresech stejnou popisku, změní se tedy všechny jeho popisky. Ostatních popisek se nedotkne; vzhled všech najednou mění labelType.update.',
   group: GROUP,
   params: S.object(
     {
@@ -199,7 +215,8 @@ export const labelSetType = defineCommand<{ labelIds?: Id[]; elementIds?: Id[]; 
   run(model, p) {
     if (p.typeId && !labelTypesOf(model.display)[p.typeId])
       fail('not-found', `Typ popisky ${p.typeId} neexistuje (labelType.list)`);
-    return change(model, targets(model, p), (d) => withLabelType(d, p.typeId));
+    const ids = linkedLabels(model, p).map((d) => d.shape.link.elementId);
+    return { model: setPieceType(model, ids, p.typeId) };
   },
 });
 

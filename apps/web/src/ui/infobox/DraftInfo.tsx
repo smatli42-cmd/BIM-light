@@ -14,6 +14,7 @@ import type { ToolId } from '../../interaction/types.ts';
 import { DraftToWall } from './DraftToWall.tsx';
 import { TextFields } from './TextFields.tsx';
 import { DraftNudge } from './DraftNudge.tsx';
+import { isLinkedLabel, LabelSections } from '../infopanel/LabelInfo.tsx';
 import { RoleField } from './LineLook.tsx';
 
 /** Zapamatuje tloušťku a barvu pro další kreslení (jen pole, která patch mění). */
@@ -123,6 +124,8 @@ export function DraftSelection({ s }: { s: Session }) {
   const items = s.selection.drafts.map((id) => s.model.drafts[id]).filter((x): x is DraftItem => !!x);
   const first = items[0];
   if (!first) return null;
+  // Popisky prvků mají vzhled v typu (label.*, labelType.*), pole 2D kresby pro ně neplatí.
+  if (items.every(isLinkedLabel)) return <LabelSections s={s} labels={items} />;
   const ids = items.map((x) => x.id);
   const upd = (patch: Record<string, unknown>) => s.run('draft.update', { draftIds: ids, ...patch });
   // ED2: tloušťka a barva vybrané kresby se zapamatují pro další kreslení (Archicad: naposledy použité).

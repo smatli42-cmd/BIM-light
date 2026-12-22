@@ -13,6 +13,8 @@ import { layoutLabel } from './layout.ts';
 import { builtinLabelType, labelTypesOf, type LabelType } from './index.ts';
 
 const P = 'navrh-editor-popisek P1';
+const T = 'label-furniture-text';
+const CIRCLE = 'label-furniture-circle';
 type Line = Extract<Primitive, { kind: 'line' }>;
 type Text = Extract<Primitive, { kind: 'text' }>;
 
@@ -229,6 +231,26 @@ describe(`${P}: typy v projektu`, () => {
       ['Text s čarou', false],
     ]);
     expect(list[0]!.usage).toMatchObject({ labels: 2, drawings: [{ count: 1 }, { count: 1 }] });
+  });
+
+  it('navrh-editor-popisek 10: kus má na všech výkresech stejnou popisku – vlastní typ platí kusu', () => {
+    const f = fixture();
+    const [a, b] = [cab(f, 1000, 2000), cab(f, 2500, 2000)];
+    const [s] = f.run('section.create', {
+      ...{ start: vec(0, 0), end: vec(4000, 0), direction: 'left', kind: 'elevation', name: 'P' },
+    }) as [Id];
+    const [p] = add(f, a, b);
+    f.run('label.setType', { labelIds: [p], typeId: T });
+    // Nová popiska téhož kusu v pohledu typ převezme, i z nástroje (draft.create).
+    f.run('label.add', { elementIds: [a, b], sectionId: s });
+    const typesOf = (id: Id) =>
+      (labelList.run(f.model, { elementId: id }) as { typeId: string }[]).map((l) => l.typeId);
+    expect(typesOf(a)).toEqual([T, T]);
+    expect(typesOf(b)).toEqual([CIRCLE, CIRCLE]);
+    // Zamčená je jen poloha: typ se změní i zamčené popisce.
+    f.run('draft.update', { draftIds: [p], locked: true });
+    const [copy] = f.run('labelType.duplicate', { typeId: T, labelIds: [p] });
+    expect(typesOf(a)).toEqual([copy, copy]);
   });
 
   it(`${P}: smazání použitého typu chce náhradu, poslední typ smazat nejde, výchozí převezme náhrada`, () => {

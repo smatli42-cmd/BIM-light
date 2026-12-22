@@ -7,7 +7,18 @@ import type { IconName } from '../icons/paths.ts';
 import '../../styles/infopanel.css';
 
 /** Otevřené skupiny; výchozí podle makety: Pohled, Co jde vybrat, List a Okraje. */
-const DEFAULT_OPEN = ['pohled', 'vyber', 'list', 'okr', 'kresba', 'raz-vel'];
+const DEFAULT_OPEN = [
+  'pohled',
+  'vyber',
+  'list',
+  'okr',
+  'kresba',
+  'raz-vel',
+  'pop-obsah',
+  'pop-tvar',
+  'pop-typ',
+  'pop-poloha',
+];
 const opened = new WeakMap<Session, Set<string>>();
 
 function openSet(s: Session): Set<string> {
@@ -29,7 +40,14 @@ export function toggleGroup(s: Session, key: string) {
 }
 
 /** Hlavička: ikona druhu, název, podnadpis; `children` = tlačítko pod názvem (← Pracovní okno). */
-export function InfoHead(p: { icon: IconName; title: string; sub: string; children?: ComponentChildren }) {
+export function InfoHead(p: {
+  icon: IconName;
+  title: string;
+  sub: string;
+  /** Nabídka ⋯ vpravo. */
+  more?: ComponentChildren;
+  children?: ComponentChildren;
+}) {
   return (
     <div class="ib5-head" data-testid="infobox-head">
       <div>
@@ -40,6 +58,7 @@ export function InfoHead(p: { icon: IconName; title: string; sub: string; childr
           <h4 data-testid="infobox-title">{p.title}</h4>
           <small data-testid="infobox-sub">{p.sub}</small>
         </div>
+        {p.more}
       </div>
       {p.children}
     </div>

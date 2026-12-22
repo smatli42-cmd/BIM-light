@@ -11,7 +11,7 @@ const P = 'STAV-interier Popiska nábytku v kolečku';
 interface Tag {
   id: string;
   shape: { elbow: { x: number; y: number }; leader?: boolean };
-  tag: { mark: string; outside: boolean; leader: boolean };
+  tag: { rows: string[]; outside: boolean; leader: boolean };
 }
 const tags = (page: Page, owner: Record<string, string>) =>
   page
@@ -20,7 +20,7 @@ const tags = (page: Page, owner: Record<string, string>) =>
 /** Popisky půdorysu: nejdřív tři stejné skříně A01 zleva (uvnitř, s čárou, bez čáry), pak ostatní. */
 const plan = async (page: Page) => {
   const all = await tags(page, { storeyId: await page.evaluate(() => window.__bim!.storeyId()) });
-  const key = (t: Tag) => (t.tag.mark === 'A01' ? t.shape.elbow.x : 1e6);
+  const key = (t: Tag) => (t.tag.rows[0] === 'A01' ? t.shape.elbow.x : 1e6);
   return all.sort((a, b) => key(a) - key(b));
 };
 
@@ -48,16 +48,17 @@ test(`${P} 4 / Odkazová čára v info boxu pro víc popisek najednou`, async ({
   const all = await plan(page);
   const [on, off] = [all[1]!, all[2]!];
   await clickAt(page, on.shape.elbow.x, on.shape.elbow.y);
-  await expect(page.getByTestId('draft-leader')).toBeChecked();
-  await expect(page.getByTestId('draft-link-mark')).toBeDisabled();
+  const own = page.getByTestId('label-own-leader');
+  await expect(own).toHaveValue('type');
+  // Písmo a výplň má typ, pole 2D kresby tu nejsou.
+  await expect(page.getByTestId('draft-height')).toHaveCount(0);
   await clickAt(page, off.shape.elbow.x, off.shape.elbow.y, 'Shift');
-  const box = page.getByTestId('draft-leader');
-  await expect(box).not.toBeChecked();
-  await box.click();
+  await expect(own).toHaveValue('');
+  await own.selectOption('auto');
   await expect
     .poll(async () => (await plan(page)).slice(1, 3).map((t) => t.tag.leader))
     .toEqual([true, true]);
-  await box.click();
+  await own.selectOption('off');
   await expect
     .poll(async () => (await plan(page)).slice(1, 3).map((t) => t.tag.leader))
     .toEqual([false, false]);
@@ -80,7 +81,7 @@ test(`${P} 1 / nástroj Popiska: hrot i druhý klik do kusu = kolečko na střed
   await expect.poll(async () => (await plan(page)).map((t) => t.shape.elbow)).toEqual([c]);
   await place([c.x, c.y - 1200]);
   await expect
-    .poll(async () => (await plan(page)).map((t) => [t.tag.mark, t.tag.leader]).sort())
+    .poll(async () => (await plan(page)).map((t) => [t.tag.rows[0], t.tag.leader]).sort())
     .toEqual([
       ['A01', false],
       ['A01', true],
@@ -112,7 +113,7 @@ test(`${P} 3 / pohled: tažení kolečka a Popsat všechen nábytek v pohledu`, 
   const before = (await inView())[1]!.shape.elbow;
   const p = await at(before.x + 80, before.y);
   await page.mouse.click(p.x, p.y);
-  await expect(page.getByTestId('draft-leader')).toBeVisible();
+  await expect(page.getByTestId('label-own-leader')).toBeVisible();
   expect((await inView())[1]!.shape.elbow).toEqual(before);
   await page.keyboard.press('Escape');
   await page.getByTestId('ib-group-popis-head').click();
@@ -149,7 +150,7 @@ test('STAV-interier Čísla za sebou 1, 4 / Popsat dá nové skříni volné č�
   await page.getByTestId('furniture-renumber').click();
   await expect(page.getByTestId('toast').last()).toHaveText('Nábytek je přečíslovaný za sebou');
   await expect.poll(marks).toEqual(['A01', 'A02', 'A02', 'A02', 'A03']);
-  await expect.poll(async () => (await plan(page)).filter((t) => t.tag.mark === 'A02').length).toBe(3);
+  await expect.poll(async () => (await plan(page)).filter((t) => t.tag.rows[0] === 'A02').length).toBe(3);
   await page.keyboard.press('Control+z');
   await expect.poll(marks).toEqual(['A05', 'A01', 'A01', 'A01', 'A02']);
 });

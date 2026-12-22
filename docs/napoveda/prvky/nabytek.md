@@ -505,7 +505,7 @@ Vyzkoušej ve scéně [Posuvné dveře skříně](ukazka:posuvne-dvere).
   Stejné kusy jsou na jednom řádku s počtem; *Každý prvek na řádku* je rozepíše. Liší-li se u nich podlaží
   nebo místnost, buňka zůstane prázdná.
 - **Popiska nábytku = kolečko s označením** (A01) jako u oken. Vloží se na střed kusu, bez odkazové čáry.
-  Delší označení (A05.1) si kolečko zvětší, text nikdy nevyčnívá.
+  Delší označení (A05.1) kolečko zvětší nebo protáhne do oválu.
 - **Přidat popisku jedním klikem:** vyber skříň nebo předmět (i víc kusů) a v info boxu klikni **Přidat
   popisku**. V info boxu místnosti **Popsat nábytek**, bez výběru v oddílu *Popsat najednou* **Popsat všechen
   nábytek** – v půdorysu, řezu i pohledu. Kus, který v tomto výkresu popisku už má, další nedostane; celé
@@ -518,12 +518,11 @@ Vyzkoušej ve scéně [Posuvné dveře skříně](ukazka:posuvne-dvere).
 - **Přečíslovat nábytek** (bez výběru, *Popsat najednou*) srovná čísla v celém projektu znovu od A01 a N01,
   i u popsaných kusů – hodí se po smazání nebo přesunu skříní. Ručně zapsaná označení zůstanou, popisky a výpis
   se přepíšou. Čísla platí jen v tomto projektu, do knihovny se neukládají.
-- **Odkazová čára sama:** odtáhni kolečko mimo kus a čára ke kusu se objeví; vrať ho dovnitř a zmizí.
-  Nechceš-li ji, vyber popisku (i víc najednou) a v info boxu odškrtni **Odkazová čára** – vypnutá zůstane
-  i po dalším posunu.
-- **Popiska jde s kusem:** posuneš nebo otočíš skříň, kolečko jde s ní; změní-li se označení, přepíše se.
-- **Další údaje:** v info boxu popisky zaškrtni název, rozměry, materiál nebo místnost – napíšou se vedle
-  kolečka, uvnitř zůstává jen označení.
+- **Odkazová čára sama:** odtáhni celou popisku mimo kus a čára se objeví; vrať ji a zmizí. Vypneš ji v info
+  boxu popisky.
+- **Popiska jde s kusem;** změní-li se označení, přepíše se.
+- **Co v popisce stojí, tvar a velikost** má její typ: vyber popisku › *Upravit typ…*, víc
+  v [Popisky prvků](napoveda:popisky-prvku).
 
 Vyzkoušej ve scénách [Popiska v kolečku](ukazka:popiska-nabytku),
 [Stejné skříně, stejné označení](ukazka:oznaceni-druhu) a

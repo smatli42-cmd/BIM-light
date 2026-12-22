@@ -8,6 +8,7 @@ import type { Session } from '../../session/session.ts';
 import { currentTab } from '../../session/tabs.ts';
 import { is3DFocused } from '../../view3d/state.ts';
 import { blockOn } from '../sheet/sheet-ui.ts';
+import { LabelInfo, selectedLabels } from './LabelInfo.tsx';
 import { ScheduleInfo } from './ScheduleInfo.tsx';
 import { SheetInfo } from './SheetInfo.tsx';
 import { ViewInfo } from './ViewInfo.tsx';
@@ -31,6 +32,9 @@ export function r5Panel(s: Session): VNode | null {
     t?.kind === 'roomElevation'
   )
     return null;
+  // Vybrané popisky prvků (maketa editoru popisek I1): typ, poloha a čára, prvek, vazba.
+  const labels = s.tool.id === 'select' ? selectedLabels(s) : null;
+  if (labels) return <LabelInfo s={s} labels={labels} />;
   if (s.tool.id !== 'select' || !s.selection.empty) return null;
   // Úprava skupiny bez výběru: info box = seznam prvků skupiny (maketa menu skupiny A1).
   if (groupUi(s).edit) return null;

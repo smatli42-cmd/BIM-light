@@ -1,6 +1,5 @@
 // Příkazy typů popisek (docs/navrh-editor-popisek.md, kap. 6): jedna věta uživatele = jeden příkaz. Změna typu
 // se projeví u všech popisek, které ho používají, na všech výkresech; jedna změna = jeden krok Zpět.
-import type { DraftItem } from '../../drafting/types.ts';
 import type { Id } from '../../ids/index.ts';
 import { builtinLabelType } from '../../label/builtin.ts';
 import { defaultLabelType, labelTypesFor, labelTypesOf } from '../../label/registry.ts';
@@ -9,6 +8,7 @@ import { labelTargetOf, labelTypeUsage } from '../../label/usage.ts';
 import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { setPieceType, withLabelType } from './piece-type.ts';
 import { withFields } from './fields.ts';
 import { TYPE_FIELDS, type TypeFields } from './schema.ts';
 import { freeLabelName, labelTypeOf, putLabelType, withTypes } from './store.ts';
@@ -73,7 +73,7 @@ const duplicate = defineCommand<{ typeId: Id; name?: string; labelIds?: Id[] }>(
   label: 'Duplikovat typ popisky',
   description:
     'Vytvoří kopii typu popisky pod novým názvem (bez name „název (2)“) a vrátí její id. labelIds = popisky, ' +
-    'které kopii rovnou dostanou (jiný vzhled jen u nich).',
+    'jejichž prvky kopii rovnou dostanou, na všech výkresech (jiný vzhled jen u nich).',
   group: GROUP,
   params: S.object({ typeId: TYPE_ID, name: TYPE_FIELDS.name, labelIds: LABEL_IDS }, ['typeId']),
   run(model, p, ctx) {
@@ -81,13 +81,13 @@ const duplicate = defineCommand<{ typeId: Id; name?: string; labelIds?: Id[] }>(
     const name = p.name?.trim() || freeLabelName(model, t.target, t.name);
     const copy = { ...t, id: ctx.newId(), name };
     const m = putLabelType(model, copy);
-    const given = (p.labelIds ?? []).map((id) => {
+    const pieces = (p.labelIds ?? []).map((id) => {
       const d = m.drafts[id];
-      return d && labelTargetOf(d) === t.target ? d : fail('not-found', `Popiska prvku ${id} neexistuje`);
+      return d?.shape.kind === 'label' && d.shape.link && labelTargetOf(d) === t.target
+        ? d.shape.link.elementId
+        : fail('not-found', `Popiska prvku ${id} neexistuje`);
     });
-    if (given.some((d) => d.locked)) fail('lock-violation', 'Popiska je zamčená');
-    const drafts = Object.fromEntries(given.map((d) => [d.id, withLabelType(d, copy.id)]));
-    return { model: { ...m, drafts: { ...m.drafts, ...drafts } }, created: [copy.id] };
+    return { model: setPieceType(m, pieces, copy.id), created: [copy.id] };
   },
 });
 
@@ -99,13 +99,6 @@ function retype(m: Model, from: Id, to: Id | null): Model {
   if (!own.length) return m;
   const next = own.map((d) => [d.id, withLabelType(d, to)] as const);
   return { ...m, drafts: { ...m.drafts, ...Object.fromEntries(next) } };
-}
-
-/** Popiska s vlastním typem; null = výchozí typ projektu. */
-export function withLabelType(d: DraftItem, typeId: Id | null): DraftItem {
-  if (d.shape.kind !== 'label' || !d.shape.link) return d;
-  const link = { elementId: d.shape.link.elementId, ...(typeId && { typeId }) };
-  return { ...d, shape: { ...d.shape, link } };
 }
 
 const remove = defineCommand<{ typeId: Id; replaceWith?: Id }>({

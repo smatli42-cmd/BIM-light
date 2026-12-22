@@ -3,7 +3,6 @@
 // zarovnání (text), barva textu a zakončení (popiska). Vše jedním příkazem draft.update pro všechny vybrané.
 import { type DraftItem, type LabelMarker, type TextAlign } from '@bim-light/core';
 import { FontPicker } from '../dimension-settings/FontPicker.tsx';
-import { LabelLinkRows } from './LabelLinkRows.tsx';
 
 type TextShape = Extract<DraftItem['shape'], { kind: 'text' | 'label' }>;
 
@@ -129,7 +128,7 @@ function FontRows({ v, on }: { v: TextShape; on: On }) {
   );
 }
 
-/** Barva textu popisky (zvlášť od čáry), zakončení na hrotu a u popisky nábytku její údaje. */
+/** Barva textu popisky (zvlášť od čáry), zakončení na hrotu. */
 function LabelRows({ labels, on }: { labels: readonly LabelShape[]; on: On }) {
   const v = labels[0] as LabelShape;
   return (
@@ -161,7 +160,6 @@ function LabelRows({ labels, on }: { labels: readonly LabelShape[]; on: On }) {
           on={(marker) => on({ marker })}
         />
       )}
-      {labels.every((x) => x.link) && <LabelLinkRows labels={labels} on={on} />}
     </>
   );
 }
