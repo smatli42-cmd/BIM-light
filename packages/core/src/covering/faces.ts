@@ -40,6 +40,9 @@ export interface FaceRun {
   at(u: number): { point: Vec2; dir: Vec2 };
 }
 
+/** Jak daleko od hrany může ležet referenční čára stěny za ní (mm). */
+const NEAR = 1000;
+
 const isArc = (p: Path) => p.kind === 'arc' && Math.abs(p.bulge) > 1e-9;
 
 interface Hit {
@@ -132,8 +135,40 @@ function arcRun(wall: Wall, side: FaceSide, points: readonly Vec2[]): FaceRun {
   };
 }
 
+/**
+ * Hrana, za kterou v jedné přímce navazují dvě stěny (příčka pod podhledem a její pokračování pod šikminou),
+ * se rozdělí na jejich styku – každý kus líce má svou výšku, otvory i úpravu. Jinak zůstane celá.
+ */
+function splitEdge(model: Model, walls: readonly Wall[], a: Vec2, b: Vec2): Vec2[] {
+  const len = dist(a, b);
+  const d = norm(sub(b, a));
+  const cuts = walls
+    .filter((w) => !isArc(w.path) && Math.abs(cross(d, norm(sub(w.path.end, w.path.start)))) < 1e-3)
+    .flatMap((w) => [w.path.start, w.path.end])
+    .filter((p) => Math.abs(cross(d, sub(p, a))) < NEAR)
+    .map((p) => dot(d, sub(p, a)))
+    .filter((t) => t > 1 && t < len - 1)
+    .sort((x, y) => x - y);
+  if (!cuts.length) return [a];
+  const at = (t: number) => ({ x: a.x + d.x * t, y: a.y + d.y * t });
+  const ends = [0, ...cuts, len];
+  const wallOf = (i: number) => {
+    const [t0, t1] = [ends[i] as number, ends[i + 1] as number];
+    return t1 - t0 < 1 ? undefined : classify(model, walls, at(t0), at(t1))?.wallId;
+  };
+  const out = [a];
+  let last = wallOf(0);
+  for (let i = 1; i < ends.length - 1; i++) {
+    const id = wallOf(i);
+    if (id && last && id !== last) out.push(at(ends[i] as number));
+    last = id ?? last;
+  }
+  return out;
+}
+
 /** Rozdělí smyčku (místnost vlevo) na úseky líců stěn. */
-export function loopRuns(model: Model, walls: readonly Wall[], loop: readonly Vec2[]): FaceRun[] {
+export function loopRuns(model: Model, walls: readonly Wall[], ring: readonly Vec2[]): FaceRun[] {
+  const loop = ring.flatMap((a, i) => splitEdge(model, walls, a, ring[(i + 1) % ring.length] as Vec2));
   const n = loop.length;
   const hits = loop.map((a, i) => classify(model, walls, a, loop[(i + 1) % n] as Vec2));
   const key = (i: number) => {

@@ -103,3 +103,28 @@ describe('fronta-nalezu-2 / DP-2: povrchy pod šikminou', () => {
     expect(all.reduce((s, x) => s + x.area, 0)).toBeCloseTo(sum, 1);
   });
 });
+
+describe('fronta-nalezu-2 / DP-2: líc ze dvou stěn v jedné přímce', () => {
+  it('každá stěna má svůj kus líce s vlastní výškou a otvory', () => {
+    const f = fixture();
+    const h = (value: number) => ({
+      baseStoreyId: f.storeyId,
+      baseOffset: 0,
+      top: { kind: 'height', value },
+    });
+    const [a, b, c, d] = [vec(0, 0), vec(6000, 0), vec(6000, 4000), vec(0, 4000)];
+    const low = f.line(a, vec(2000, 0), { height: h(1500) });
+    const high = f.line(vec(2000, 0), b, { height: h(2600) });
+    for (const [p, q] of [[b, c], [c, d], [d, a]] as const) f.line(p, q, { height: h(2600) }); // prettier-ignore
+    const [roomId = ''] = f.run('room.create', {
+      ...{ storeyId: f.storeyId, point: vec(3000, 2000), number: '1', name: 'Pokoj' },
+      top: { kind: 'height', value: 2600 },
+    });
+    const faces = roomSurfaces(f.model, f.model.rooms[roomId]!).filter((s) => s.place === 'wall');
+    const of = (id: string) => faces.filter((s) => s.wallId === id);
+    expect([of(low).length, of(high).length]).toEqual([1, 1]);
+    const height = (id: string) => (of(id)[0]?.area ?? 0) / (of(id)[0]?.faceLength ?? 1);
+    expect(height(low)).toBeCloseTo(1500, 0);
+    expect(height(high)).toBeCloseTo(2600, 0);
+  });
+});
