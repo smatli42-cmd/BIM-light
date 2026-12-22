@@ -13,9 +13,14 @@ import type { TrackerField } from '../types.ts';
 import { snapLabel } from '../tools/wall-chain.ts';
 import { CommandLine } from './command-line.ts';
 import { editorKey } from './keys.ts';
+import { outlineFit } from './paint-outline.ts';
+import { outlineRect, outlineUnderlay } from '../../session/part-outline.ts';
 import { osnapOnce } from '../../session/osnap.ts';
 
 type Block = NonNullable<Editor2DInput['block']>;
+
+/** Výřez prázdného bloku. */
+const EMPTY = { x0: -50, y0: -50, x1: 50, y1: 50 };
 
 /** Body kót bloku (čáry a vložení čísla) – přiblížit na celé je musí ukázat taky. */
 function dimPoints(m: Session['model'], b: Block): Vec2[] {
@@ -72,7 +77,7 @@ export class Editor2DInput {
     readonly blockId: string,
   ) {
     this.frame = { kind: 'block', id: blockId };
-    this.draft = new PaperDraft(s, this.frame, this.v, () => null);
+    this.draft = new PaperDraft(s, this.frame, this.v, () => outlineRect(s));
     this.draft.keep = (d) => pickableInEditor(s, d);
     this.draft.hidden = () =>
       paperDrafts(s.model, 'block', blockId)
@@ -89,8 +94,12 @@ export class Editor2DInput {
   fit() {
     const b = this.block;
     if (!b) return;
-    const r = blockBounds(this.s.model, b) ?? { x0: -50, y0: -50, x1: 50, y1: 50 };
+    const r = blockBounds(this.s.model, b) ?? EMPTY;
     const pts = [{ x: r.x0, y: r.y0 }, { x: r.x1, y: r.y1 }, b.base, ...dimPoints(this.s.model, b)];
+    // Obrys dílu šablony: i s rámem dílu a jeho kótami.
+    const under = outlineUnderlay(this.s);
+    if (under)
+      return this.v.zoomToBox(...outlineFit(under, r === EMPTY ? [] : pts, this.v.width, this.v.height));
     const xs = pts.map((p) => p.x);
     const ys = pts.map((p) => p.y);
     const [x0, y0, x1, y1] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];

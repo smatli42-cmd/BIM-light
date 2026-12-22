@@ -17,4 +17,5 @@ export {
   type TemplateView,
 } from './view-shapes.ts';
 export { templateDims, type DimKind, type TemplateDim } from './view-dims.ts';
+export * from './outline.ts';
 export { draftErrors, pathProblem } from './draft-check.ts';

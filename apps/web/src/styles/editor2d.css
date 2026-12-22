@@ -270,3 +270,30 @@
   margin: 0.5rem 0 0.2rem;
   font-size: var(--fs-xs);
 }
+
+/* Obrys dílu šablony (PS7, maketa E1): první v pravém sloupci. */
+.ed2-side-sec.ed2-part {
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.92rem 1.17rem 1rem;
+}
+.ed2-part > .tpl-seg {
+  margin-bottom: 0.17rem;
+}
+.ed2-part p {
+  margin: 0;
+}
+.ed2-part-ok {
+  display: flex;
+  gap: 0.58rem;
+  align-items: flex-start;
+}
+.ed2-part-ok .icon {
+  flex: none;
+  color: var(--ok);
+}
+.ed2-part-bad {
+  display: grid;
+  gap: 0.33rem;
+  color: var(--danger-strong);
+}

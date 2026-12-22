@@ -1,10 +1,13 @@
 // Pole tvaru dílu pod Tvarem a Materiálem: osa válce, u vytaženého obrysu směr, natažení a kreslení obrysu
 // v Editoru 2D (PS7, stavy E1 a E2 makety), u profilu po dráze profil z knihovny.
 import type { PartDef, PartShape } from '@bim-light/core';
-import { Pick, Row, Segments } from './inputs.tsx';
+import { editPartOutline } from '../../session/part-outline.ts';
+import { Icon } from '../icons/Icon.tsx';
+import { Button } from '../kit/Button.tsx';
+import { Pick, Row } from './inputs.tsx';
 import type { PartProps } from './PartPanel.tsx';
 
-const AXES = [
+export const AXES = [
   ['z', 'Nahoru'],
   ['y', 'Dopředu'],
   ['x', 'Do strany'],
@@ -26,9 +29,15 @@ function Cylinder({ shape, set }: { shape: Extract<PartShape, { kind: 'cylinder'
 
 type Set = (shape: PartShape) => void;
 
-function Extrusion({ shape, set }: { shape: Extract<PartShape, { kind: 'extrusion' }>; set: Set }) {
+function Extrusion(x: PartProps & { shape: Extract<PartShape, { kind: 'extrusion' }>; set: Set }) {
+  const { s, t, p, shape, set } = x;
   return (
     <>
+      <Row label="Obrys">
+        <Button small testid="tpl-shape-draw" onClick={() => editPartOutline(s, t.id, p.id)}>
+          <Icon name="pen" size={15} /> Kreslit obrys…
+        </Button>
+      </Row>
       <Row label="Vytáhnout">
         <Pick
           value={shape.axis}
@@ -38,16 +47,18 @@ function Extrusion({ shape, set }: { shape: Extract<PartShape, { kind: 'extrusio
           on={(axis) => set({ ...shape, axis } as PartShape)}
         />
       </Row>
-      <Segments
-        value={shape.fit}
-        testid="tpl-shape-fit"
-        label="Při změně měr"
-        items={[
-          ['stretch', 'Natáhnout s dílem'],
-          ['exact', 'Držet tvar'],
-        ]}
-        on={(fit) => set({ ...shape, fit } as PartShape)}
-      />
+      <Row label="Při změně">
+        <Pick
+          value={shape.fit}
+          testid="tpl-shape-fit"
+          label="Při změně měr"
+          items={[
+            ['stretch', 'Natáhnout s dílem'],
+            ['exact', 'Držet přesný tvar'],
+          ]}
+          on={(fit) => set({ ...shape, fit } as PartShape)}
+        />
+      </Row>
     </>
   );
 }
@@ -62,6 +73,6 @@ export function ShapeFields(x: PartProps) {
   const { s, t, p } = x;
   const set: Set = (shape) => s.run('itemTemplate.setPart', { id: t.id, partId: p.id, shape });
   if (p.shape.kind === 'cylinder') return <Cylinder shape={p.shape} set={set} />;
-  if (p.shape.kind === 'extrusion') return <Extrusion shape={p.shape} set={set} />;
+  if (p.shape.kind === 'extrusion') return <Extrusion {...x} shape={p.shape} set={set} />;
   return <Profile {...x} />;
 }

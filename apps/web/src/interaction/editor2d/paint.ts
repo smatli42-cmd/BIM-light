@@ -10,7 +10,9 @@ import { drawGrid } from '../../render/grid.ts';
 import { AUX, drawSnapMarker } from '../../render/overlay.ts';
 import { drawDrawing, drawPrimitive, type RenderContext } from '../../render/primitives.ts';
 import type { Session } from '../../session/session.ts';
+import { outlineUnderlay } from '../../session/part-outline.ts';
 import type { Editor2DInput } from './host.ts';
+import { paintOutlineFrame } from './paint-outline.ts';
 
 /** Barva značky bodu vložení (jen obrazovka, nikdy výkres). */
 const BASE_MARK = '#c62828';
@@ -79,6 +81,8 @@ export function paintEditor2D(ctx: CanvasRenderingContext2D, s: Session, h: Edit
   ctx.fillRect(0, 0, v.width, v.height);
   // Rastr F7: mm papíru u symbolu, cm u kresby v mm modelu; drawGrid sám zředí po 10.
   if (s.options.grid > 0) drawGrid(ctx, v, h.block?.units === 'model' ? 10 : 1, s.paper);
+  const under = outlineUnderlay(s);
+  if (under) paintOutlineFrame(ctx, under, (p) => v.toScreen(p), s.paper);
   const look = sheetLook(s.model.display);
   // Skrytá hladina se nekreslí, zamčená ano (jen nejde vybrat – ED2b, AutoCAD).
   const shown = paperDrafts(s.model, 'block', h.blockId).filter((d) => shownInEditor(s, d));

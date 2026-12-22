@@ -9,6 +9,7 @@ import { Button } from '../kit/Button.tsx';
 import { EditorHead } from '../kit/EditorHead.tsx';
 import { useState } from 'preact/hooks';
 import { closeEditor2D } from '../../session/editor2d.ts';
+import { outlinedPart } from '../../session/part-outline.ts';
 import type { Session } from '../../session/session.ts';
 import { Guard } from '../guard/Guard.tsx';
 import { BlockDimEdit, BlockTracker, type DimEdit } from '../sheet/BlockOverlays.tsx';
@@ -18,22 +19,31 @@ import { CommandLine } from './CommandLine.tsx';
 import { useEditorInput } from './use-editor-input.ts';
 import { LayersPanel } from './LayersPanel.tsx';
 import { Palette } from './Palette.tsx';
+import { PartOutlinePanel } from './PartOutlinePanel.tsx';
 import { PropertiesPanel } from './PropertiesPanel.tsx';
 import { StatusBar } from './StatusBar.tsx';
 
-/** Pravý sloupec: Hladiny, Vlastnosti, Blok. */
+/** Pravý sloupec: Hladiny, Vlastnosti, Blok; u obrysu dílu šablony je první Obrys dílu (maketa E1). */
 function Side({ s, b }: { s: Session; b: Block2D }) {
+  const part = outlinedPart(s);
   return (
     <aside class="ed2-side panel" data-testid="editor2d-side">
+      {part && (
+        <Guard name="Obrys dílu">
+          <PartOutlinePanel s={s} b={b} t={part.t} p={part.p} />
+        </Guard>
+      )}
       <Guard name="Hladiny">
         <LayersPanel s={s} />
       </Guard>
       <Guard name="Vlastnosti">
         <PropertiesPanel s={s} />
       </Guard>
-      <Guard name="Panel bloku">
-        <BlockPanel s={s} b={b} />
-      </Guard>
+      {!part && (
+        <Guard name="Panel bloku">
+          <BlockPanel s={s} b={b} />
+        </Guard>
+      )}
     </aside>
   );
 }
@@ -42,11 +52,12 @@ const close = (s: Session, ok: boolean, skip = false) => closeEditor2D(s, ok, sk
 
 /** Záhlaví: společný rámeček editorů (Zahodit / Hotovo nahoře). */
 function Head({ s, b }: { s: Session; b: Block2D }) {
-  const bad = liveProfileCheck(s.model, b.id)?.ok === false;
+  const part = outlinedPart(s);
+  const bad = !part && liveProfileCheck(s.model, b.id)?.ok === false;
   return (
     <EditorHead
       icon="draft-polyline"
-      title={`Editor 2D · ${b.name}`}
+      title={`Editor 2D · ${part ? `Obrys dílu ${part.p.name}` : b.name}`}
       titleTestid="editor2d-title"
       actions={
         bad && (

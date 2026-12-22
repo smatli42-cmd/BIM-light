@@ -209,13 +209,10 @@ export function FormulaField(p: FieldProps) {
   };
   const error = x.mine?.problem;
   const value = error ? null : resultText(p, x.now);
-  const wrap = p.wrap && !focus ? ' wrap' : '';
+  const look = `${focus ? ' on' : ''}${error ? ' err' : ''}${p.wrap && !focus ? ' wrap' : ''}`;
   return (
     <>
-      <span
-        class={`tpl-mf${focus ? ' on' : ''}${error ? ' err' : ''}${wrap}`}
-        data-testid={`${p.testid}-box`}
-      >
+      <span class={`tpl-mf${look}`} data-testid={`${p.testid}-box`}>
         <span class="tpl-mfc">
           <span class={focus ? 'tpl-lay edit' : 'tpl-lay'} style={{ transform: `translateX(${-scroll}px)` }}>
             <Tokens text={x.now} keys={x.keys} bad={error ?? null} />

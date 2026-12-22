@@ -89,7 +89,7 @@ const tidy = (v: number) => Math.max(10, Math.round(v / 20) * 10);
 export function newPart(
   d: CustomTemplateDef,
   k: PartKind,
-  o: { role: string; name?: string; profileId?: string },
+  o: { role: string; name?: string; profileId?: string; size?: { dx: number; dy: number } },
 ) {
   const { values } = evaluateDraft(d);
   const size = (axis: 'x' | 'y' | 'z', fallback: number) => {
@@ -97,7 +97,7 @@ export function newPart(
     return typeof v === 'number' && v > 0 ? v : fallback;
   };
   const [dx, dy, dz] = [tidy(size('x', 600)), tidy(size('y', 400)), tidy(size('z', 400))];
-  const shape = k.make({ dx, dy, profileId: o.profileId ?? '' });
+  const shape = k.make({ dx, dy, ...o.size, profileId: o.profileId ?? '' });
   const centered = (axis: 'x' | 'y', s: number) => half(minus(sizeExpr(d, axis), String(s)));
   const sizes = k.shape === 'pathProfile' ? {} : { dx: String(dx), dy: String(dy), dz: String(dz) };
   const part: PartDef = {

@@ -14,9 +14,17 @@ import { blockedByLock } from './edit-lock.ts';
 import { historyChanged, openUndoScope } from './history.ts';
 import type { Session } from './session.ts';
 
+/** Obrys dílu vlastní šablony (PS7); `from` = místo v historii před založením pracovního bloku. */
+export interface OutlinedPart {
+  readonly templateId: Id;
+  readonly partId: string;
+  readonly from: HistoryMark;
+}
+
 interface Editor2DState {
   readonly blockId: Id;
   readonly mark: HistoryMark;
+  readonly part?: OutlinedPart;
 }
 
 const states = new WeakMap<Session, Editor2DState>();
@@ -31,14 +39,18 @@ export function editor2dBlock(s: Session): Id | null {
   return null;
 }
 
+/** Díl šablony, jehož obrys se v okně kreslí. */
+export const editor2dPart = (s: Session): OutlinedPart | null =>
+  (editor2dBlock(s) && states.get(s)?.part) || null;
+
 /** Otevře okno nad blokem; false = blok neexistuje. */
-export function openEditor2D(s: Session, blockId: Id): boolean {
+export function openEditor2D(s: Session, blockId: Id, part?: OutlinedPart): boolean {
   if (!s.model.blocks?.[blockId]) return false;
   const st = states.get(s);
   if (st?.blockId === blockId) return true;
   if (st) closeEditor2D(s, true, 'try');
-  const mark = openUndoScope(s, `editor2d:${blockId}`, () => editor2dBlock(s) === blockId);
-  states.set(s, { blockId, mark });
+  const scope = openUndoScope(s, `editor2d:${blockId}`, () => editor2dBlock(s) === blockId);
+  states.set(s, { blockId, mark: part?.from ?? scope, ...(part && { part }) });
   s.selection.clear();
   s.setTool('select');
   s.changed();
@@ -59,13 +71,15 @@ export type ProfileClose = 'apply' | 'try' | 'skip';
 export function closeEditor2D(s: Session, ok: boolean, profile: ProfileClose = 'apply'): boolean {
   const st = states.get(s);
   if (!st || blockedByLock(s)) return false;
-  const apply = ok && profile !== 'skip' ? applyOf(s, st.blockId) : null;
+  const apply = ok && profile !== 'skip' ? applyOf(s, st) : null;
   if (apply) {
     const r = profile === 'apply' ? s.run(...apply) : s.editor.execute(...apply);
     if (!r.ok && profile === 'apply') return false;
+    // Kresba obrysu dílu šablony mimo okno neexistuje: co nejde použít, zmizí i s blokem.
+    if (!r.ok && st.part) ok = false;
   }
   states.delete(s);
-  if (ok) s.editor.squash(st.mark, 'Upravit blok');
+  if (ok) s.editor.squash(st.mark, st.part ? 'Obrys dílu' : 'Upravit blok');
   else s.editor.rollback(st.mark);
   historyChanged(s);
   s.selection.clear();
@@ -75,7 +89,9 @@ export function closeEditor2D(s: Session, ok: boolean, profile: ProfileClose = '
 }
 
 /** Příkaz, kterým Hotovo uloží tvar z kresby: profil (ED5), obrys dílce, dráha lišty (A3b), ohýbané desky (A3d) a značka typu předmětu (Z3); null = jen kresba. */
-function applyOf(s: Session, blockId: Id): [string, Record<string, unknown>] | null {
+function applyOf(s: Session, st: Editor2DState): [string, Record<string, unknown>] | null {
+  const { blockId, part } = st;
+  if (part) return ['itemTemplate.applyOutline', { id: part.templateId, partId: part.partId, blockId }];
   const p = profileOfBlock(s.model, blockId);
   if (p) return ['profile.apply', { profileId: p.id }];
   const o = outlineBlockOwner(s.model, blockId);

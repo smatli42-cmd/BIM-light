@@ -7,6 +7,7 @@ import {
   type CustomTemplateDef,
   type PartDef,
 } from '../../item-template/custom-types.ts';
+import { evaluateDraft } from '../../item-template/edit/draft-eval.ts';
 import { freePartId, freePartName, newPart, PART_KINDS } from '../../item-template/edit/part-kinds.ts';
 import { PLACE_MODES, placePatch, type PlaceMode } from '../../item-template/edit/place.ts';
 import type { Axis } from '../../item-template/edit/size-expr.ts';
@@ -100,7 +101,10 @@ interface PartPatch {
 function withKind(m: Model, d: CustomTemplateDef, p: PartDef, key: string, profileId?: Id): PartDef {
   const k = kindOf(key);
   const id = profileFor(m, k.needsProfile, profileId);
-  const made = newPart(d, k, { role: p.role, ...(id && { profileId: id }) });
+  const now = evaluateDraft(d, {}, m.profiles).solids.find((x) => x.part === p.id);
+  // Obrys začíná obdélníkem ve skutečné velikosti dílu, aby seděl i po volbě Držet přesný tvar.
+  const size = now && { dx: now.dx, dy: now.dy };
+  const made = newPart(d, k, { role: p.role, ...(id && { profileId: id }), ...(size && { size }) });
   const role = k.cut ? CUT_ROLE : p.role === CUT_ROLE ? roleFor(d).role : p.role;
   return {
     ...p,
