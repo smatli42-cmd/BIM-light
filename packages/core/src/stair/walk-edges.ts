@@ -133,7 +133,7 @@ export function walkFromEdges(
 }
 
 /** Délka po čáře o tětivu b dál od délky s0 (b v oblouku po tětivě, E8). */
-function chordStep(w: Walk, s0: number, b: number): number {
+export function chordStep(w: Walk, s0: number, b: number): number {
   const p0 = walkAt(w, s0).p;
   let ds = b;
   for (let i = 0; i < 12; i++) {

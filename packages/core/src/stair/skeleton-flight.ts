@@ -8,7 +8,8 @@ import { add, cross, dist, dot, mid, mul, norm, sub, type Vec2 } from '../geomet
 import type { StairFlightZone, StairWalkline } from './footprint.ts';
 import { flightDir, isArcFlight, isStraightFlight } from './footprint.ts';
 import { arcInfoOf, buildArc, type ArcInfo } from './skeleton-arc.ts';
-import { flightTreads, shapeFromEdges, type FlightShape, type WinderMethod } from './winders.ts';
+import { pinnedTreads } from './winder-pins.ts';
+import { shapeFromEdges, type FlightShape, type WinderMethod } from './winders.ts';
 import { fitChord } from './walk-edges.ts';
 
 type Edge = readonly [Vec2, Vec2];
@@ -178,18 +179,20 @@ export function buildFlight(f: FlightFrame, o: Opts): BuiltFlight | string {
   if (f.straight || !f.shape) return straightFlight(f, o);
   const T = o.treads;
   const b = o.going === 'fit' ? fitChord(f.shape.walk, Math.max(1, T)) : o.going;
-  const t = flightTreads(f.shape, T, b, o.method, Math.max(o.winderMin, b / 2));
-  if (typeof t === 'string') return t;
+  const target = Math.max(o.winderMin, b / 2);
+  const r = pinnedTreads(f.shape, { n: T, b, fit: o.going === 'fit', method: o.method, target }, o.pins);
+  if (typeof r === 'string') return r;
+  const t = r.treads;
   return {
     edges: t.edges,
     outlines: t.outlines,
-    goings: Array.from({ length: T }, () => b),
+    goings: r.goings,
     left: f.shape.left,
     right: f.shape.right,
     walk: t.walk,
     narrowest: t.narrowest,
     rest: null,
     over: Math.max(0, t.reach - f.length),
-    ignoredPins: [...o.pins.keys()],
+    ignoredPins: r.ignored,
   };
 }

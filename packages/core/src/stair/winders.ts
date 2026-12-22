@@ -57,6 +57,19 @@ export function shapeFromEdges(
   return { walk, left: dedupe(left), right: dedupe(right) };
 }
 
+/** Hrana na pevném místě: délka po výstupní čáře a body na okrajích (s délkou po okraji). */
+export interface PinnedEdge {
+  readonly s: number;
+  readonly l: { readonly p: Vec2; readonly s: number };
+  readonly r: { readonly p: Vec2; readonly s: number };
+}
+
+/** Dělicí body výstupní čáry a pevné hrany podle pořadí (připíchnuté hrany, winder-pins.ts). */
+interface Given {
+  readonly st: readonly number[];
+  readonly edges: ReadonlyMap<number, PinnedEdge>;
+}
+
 interface Zone {
   readonly side: 1 | -1;
   readonly turns: WalkTurn[];
@@ -192,6 +205,12 @@ function applyZone(
   return null;
 }
 
+/** Nejužší stupeň pásma na vnitřním okraji podle hotových hran (připíchnutá hrana mění šířky sousedů). */
+function leastWidth(z: Zone, plan: Plan, edges: readonly (Edge | null)[]): number {
+  const at = (k: number) => (z.side === 1 ? edges[k]?.l.s : edges[k]?.r.s) ?? 0;
+  return Math.min(...plan.widths.map((_, i) => at(plan.ka + i + 1) - at(plan.ka + i)));
+}
+
 /** Hrany, obrysy stupňů a výstupní čára ramene s n nášlapy šířky b (tětiva na výstupní čáře, E8). */
 export function flightTreads(
   sh: FlightShape,
@@ -199,8 +218,9 @@ export function flightTreads(
   b: number,
   method: WinderMethod,
   target: number,
+  given: Given = { st: chordStations(sh.walk, n, b), edges: new Map() },
 ): FlightTreads | string {
-  const st = chordStations(sh.walk, n, b);
+  const { st } = given;
   const edges: (Edge | null)[] = st.map((s) => naturalEdge(sh, s));
   const zs = zones(sh.walk.turns, b);
   let narrowest: number | null = null;
@@ -214,9 +234,11 @@ export function flightTreads(
     if (typeof plan === 'string') return plan;
     const err = applyZone(sh, z, plan, edges, st);
     if (err) return err;
-    const least = Math.min(...plan.widths);
+    for (const [k, e] of given.edges) edges[k] = { l: e.l, r: e.r };
+    const least = given.edges.size ? leastWidth(z, plan, edges) : Math.min(...plan.widths);
     narrowest = narrowest === null ? least : Math.min(narrowest, least);
   }
+  for (const [k, e] of given.edges) edges[k] = { l: e.l, r: e.r };
   if (edges.some((e) => !e)) return 'Zabíhavé stupně: hrana mimo rameno';
   const es = edges as Edge[];
   for (let k = 1; k <= n; k++)

@@ -103,7 +103,7 @@ export const stairSetStep = defineCommand<StepParams>({
   description:
     'Výjimka jednoho stupně schodiště stairId: step = číslo výšky od nástupu (stair.get › steps), level = ' +
     'úroveň nášlapu nad nástupem v mm (zaměřené stávající schodiště; ostatní výšky se rozdělí rovnoměrně mezi ' +
-    'pevnými úrovněmi), riserLine = připíchnutá přední hrana stupně (dva body; jen v přímém rameni). Vlastní ' +
+    'pevnými úrovněmi), riserLine = připíchnutá přední hrana stupně (dva body; v přímém i zabíhavém rameni). Vlastní ' +
     'obrys stupnice (atyp) – jedno z: outline (body v mm), shapeId (uzavřený tvar z 2D kresby – id z ' +
     'input.shapes; tvar nepřekresluj), extend {left, right, front} (rozšíření obrysu z kostry v mm vlevo / vpravo ' +
     've směru výstupu a dopředu) s round (poloměr zaoblení předních rohů). lock = zámek: true (výchozí) obrys ' +
