@@ -9,7 +9,7 @@ import type { SlabOpening } from '../slab-opening/types.ts';
 import { stairGeometry } from './geometry.ts';
 import { stairHoleOutlines, stairHoles } from './opening.ts';
 import type { Stair } from './types.ts';
-import { pruneStairAnnotations } from './follow-annotations.ts';
+import { followStairAnnotations } from './follow-annotations.ts';
 
 const SHARED = [
   'stairs',
@@ -115,14 +115,15 @@ function dropMissingWalls(m: Model): Model {
   };
 }
 
-export function followStairs(before: Model, after: Model, newId: IdGenerator): Model {
+/** `notes` = upozornění příkazu: kóty a úpravy značky, které zanikly s hranou, podestou nebo stupněm. */
+export function followStairs(before: Model, after: Model, newId: IdGenerator, notes?: string[]): Model {
   const hadStairs = Object.keys(before.stairs ?? {}).length > 0;
   if (!Object.keys(after.stairs ?? {}).length && !hadStairs) return after;
   if (!SHARED.some((k) => before[k] !== after[k]) && before.slabOpenings === after.slabOpenings) return after;
   let m = dropOrphanStairHoles(lockEdited(before, dropMissingWalls(after)));
   const stairs = Object.values(m.stairs ?? {});
   for (const s of stairs) m = generateStairHoles(m, s, newId);
-  return before.stairs === after.stairs ? m : pruneStairAnnotations(m);
+  return followStairAnnotations(before, m, notes);
 }
 
 /**

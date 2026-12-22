@@ -310,3 +310,8 @@ Rozhodl Code 1–67 (stará řada S1–S5, 2026-12-01 až 2026-12-04) jsou v `do
      kořenů stupňů (na výstupní čáře), klín pod podestou do průsečíku spodních líců. Do rovné podesty jde klín
      rovinou ve směru konce ramene, do vodorovného zbytku vlastní zóny po oblouku šroubovicí. Podhled zabíhavého
      ramene je na každé hraně stupně vodorovný a mezi hranami souvislý (jako bednění) – bez zubů mezi stupni.
+171. **Anotace po změně zón a stupňů** (fronta K5a-1, K5a-2, K5b-1; doplňuje bod 140): vložená, ubraná nebo
+     rozdělená zóna odkazy kót, výškových kót a ručně posunutých popisů přečísluje podle polohy – kóta zůstane
+     na své hraně, popis u svého ramene. Co ve stopě už není, zanikne a příkaz to ohlásí (i zamčené, Zpět vrátí);
+     zlom na stupni, který schodiště nemá, se vrátí na výchozí s hláškou. Schodiště, které teď nejde postavit,
+     o kóty nepřijde – jen se nekreslí, po opravě se ukážou.
