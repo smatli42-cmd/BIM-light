@@ -111,6 +111,10 @@ function groupMarks(b: Model, unitGroups: readonly (readonly Unit[])[], m: Model
   return out;
 }
 
+/** Prázdné označení = zase automaticky: skříň i všechny stejné, číslo jim dá krok po příkazu. */
+export const withoutMark = (m: Model, id: Id): Model =>
+  withMarks(m, new Map([...sameTypeIds(m, id), id].map((x) => [x, ''])));
+
 /** Ruční zápis platí pro celou skupinu stejných skříní; skříň, která ze skupiny odešla s novým číslem, ho nemá. */
 function sharedManual(m: Model, groups: readonly (readonly Unit[])[]): Model {
   const cabinets = { ...m.cabinets };

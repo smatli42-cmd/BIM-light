@@ -8,6 +8,7 @@ import { followRailings } from '../railing/follow.ts';
 import { refreshStairHoles } from '../stair/follow.ts';
 import { copyGroupContent, shifted, type Vec3 } from './copy.ts';
 import { deleteMembers } from './delete.ts';
+import { keepItemMarks } from './keep-marks.ts';
 import { anchors, contentIds, recordOf } from './content.ts';
 import { copyContentToStorey } from './storeys.ts';
 import { lostAnnotations, lostAnnotationsNote } from './follow-notes.ts';
@@ -209,7 +210,8 @@ export function propagate(m: Model, source: Group, target: Group, ctx: CommandCo
 
 /**
  * Popisky nábytku na kusech cílové instance patří po přenosu novým kusům na stejném místě obsahu: `was` = členové
- * zdroje před příkazem, `order` = členové cíle před přenosem (stejné pořadí jako typ).
+ * zdroje před příkazem, `order` = členové cíle před přenosem (stejné pořadí jako typ). Volné předměty si z modelu
+ * před přenosem `prev` nechají i číslo.
  */
 export function keepLabels(
   m: Model,
@@ -217,6 +219,7 @@ export function keepLabels(
   order: readonly Id[],
   source: Id,
   target: Id,
+  prev: Model = m,
 ): Model {
   if (was.length !== order.length) return m;
   const now = leafMembers(m, source);
@@ -228,7 +231,7 @@ export function keepLabels(
     const to = fresh[now.indexOf(was[i] as Id)];
     if (to) map.set(id, to);
   });
-  return relinkPieces(m, map);
+  return relinkPieces(keepItemMarks(m, prev, map, fresh), map);
 }
 
 /** Po příkazu: úklid, posun instancí a přenos změny obsahu propojených instancí. */
@@ -254,7 +257,8 @@ export function followGroups(before: Model, input: Model, ctx: CommandContext, n
       if (!src) continue;
       const order = leafMembers(m, target.id);
       for (const id of order) replaced.add(id);
-      m = keepLabels(propagate(m, src, target, ctx), leafMembers(before, src.id), order, src.id, target.id);
+      const was = leafMembers(before, src.id);
+      m = keepLabels(propagate(m, src, target, ctx), was, order, src.id, target.id, m);
     }
   }
   // Kóty a značky, které na nahrazených prvcích visely a nebyly členy skupiny, zanikly – nikdy potichu (08-2).

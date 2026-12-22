@@ -12,6 +12,7 @@ import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
 import { marked } from '../../furniture/marks.ts';
+import { withoutMark } from '../../furniture/type-marks.ts';
 import { checkedFurnitureMark } from '../furniture/marks.ts';
 import { facesProblem, withNotes } from './front-grid.ts';
 import { plinthFindings } from '../../furniture-assembly/plinth-legs.ts';
@@ -69,7 +70,9 @@ export const cabinetUpdate = defineCommand<UpdateParams>({
       ...rest,
       ...(position && { position: { x: position.x, y: position.y } }),
     };
-    return { model: putCabinet(model, mark === undefined ? next : marked(next, mark, !!mark.trim())) };
+    if (mark === undefined) return { model: putCabinet(model, next) };
+    if (!mark.trim()) return { model: withoutMark(putCabinet(model, next), cabinetId) };
+    return { model: putCabinet(model, marked(next, mark, true)) };
   },
 });
 

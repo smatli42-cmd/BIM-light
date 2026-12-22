@@ -154,6 +154,50 @@ describe(`${P}: Popsat nábytek`, () => {
     expect(f.model.items[n]?.manualMark).toBeUndefined();
   });
 
+  it(`${P} 3: vymazání zruší ruční zápis všem stejným skříním, i když dostanou totéž číslo (kontrola rozdílu)`, () => {
+    for (const command of ['furniture.setMark', 'cabinet.update']) {
+      const f = fixture();
+      const ids = [cab(f, 1000, 3000, 500), cab(f, 2000, 3000, 500)];
+      f.run('furniture.setMark', { elementId: ids[0], mark: 'A01' });
+      const key = command === 'cabinet.update' ? 'cabinetId' : 'elementId';
+      f.run(command, { [key]: ids[0], mark: '' });
+      expect(marks(f, ids)).toEqual(['A01', 'A01']);
+      expect(ids.map((id) => f.model.cabinets[id]?.manualMark)).toEqual([undefined, undefined]);
+      const first = cab(f, 0, 3000, 700);
+      f.run('furniture.renumberMarks', {});
+      expect(marks(f, [first, ...ids])).toEqual(['A01', 'A02', 'A02']);
+    }
+  });
+
+  it(`${P} 3: předmět v propojené instanci skupiny si po úpravě jiné instance číslo nechá (kontrola rozdílu)`, () => {
+    const f = fixture();
+    const [w] = f.run('wall.chain', {
+      storeyId: f.storeyId,
+      typeId: f.type('Zdivo 300'),
+      points: [vec(0, 5000), vec(2000, 5000)],
+    });
+    const n = [chair(f, 500, 1000), chair(f, 1500, 1000)];
+    const [g] = f.run('group.create', { memberIds: [w, ...n] });
+    f.run('selection.copy', { wallIds: [w], itemIds: n, vector: { x: 5000, y: 0 } });
+    const second = () =>
+      allFurnitureFacts(f.model)
+        .filter((x) => x.center.x > 4000)
+        .sort((a, b) => a.center.x - b.center.x);
+    f.run('furniture.setMark', { elementId: second()[0]!.id, mark: 'N07' });
+    const was = second();
+    // Obsah první instance: jedna židle se posune a jedna přibude.
+    f.run('selection.move', { itemIds: [n[1]], vector: { x: 300, y: 0 } });
+    f.run('group.setMembers', { groupId: g, add: [chair(f, 1200, 2500)] });
+    const now = second();
+    expect(now).toHaveLength(3);
+    expect(now[0]!.id).not.toBe(was[0]!.id);
+    expect(now[0]!.mark).toBe('N07');
+    expect(f.model.items[now[0]!.id]?.manualMark).toBe(true);
+    expect(now[2]!.mark).toBe(was[1]!.mark);
+    const all = [...furnitureMarks(f.model).values()];
+    expect(new Set(all).size).toBe(all.length);
+  });
+
   it(`${P} 3: ruční označení platí pro všechny stejné skříně; po úpravě dostane kus číslo řady`, () => {
     const f = fixture();
     const [a, b] = [cab(f, 0, 3000, 500), cab(f, 1000, 3000, 500)];

@@ -236,5 +236,7 @@ Akceptační list:
 6. **Přečíslovat platí pro celý projekt** (i pro kusy s popiskou), proto je u podlaží a v řezu / pohledu, ne v info boxu
    místnosti. *Přidat popisku* vybranému kusu číslo nemění.
 7. **Ruční označení** je údaj kusu (`manualMark`), sdílí ho všechny stejné skříně. Vymazané pole *Označení* =
-   zase automaticky. Skříň, která se úpravou odliší nebo vstoupí do sestavy, ruční označení ztratí.
-8. **Skupiny:** nové číslo se nepočítá jako úprava obsahu skupiny, instance zůstanou propojené.
+   zase automaticky, u všech stejných skříní. Skříň, která se úpravou odliší, shodne s jinou skříní (převezme
+   její číslo) nebo vstoupí do sestavy, ruční označení ztratí.
+8. **Skupiny:** nové číslo se nepočítá jako úprava obsahu skupiny, instance zůstanou propojené. Volný předmět
+   v instanci si číslo nechá i po úpravě jiné instance.

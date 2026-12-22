@@ -12,7 +12,7 @@ import {
 } from '../../furniture/marks.ts';
 import { numberFurniture } from '../../furniture/numbering.ts';
 import { orderedInPlan } from '../../furniture/piece-order.ts';
-import { sameTypeIds } from '../../furniture/type-marks.ts';
+import { sameTypeIds, withoutMark } from '../../furniture/type-marks.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
@@ -63,7 +63,7 @@ export const furnitureSetMark = defineCommand<{ elementId: Id; mark: string }>({
       return fail('not-found', `Skříň ani předmět ${p.elementId} neexistuje`);
     // Prázdné = zase automaticky: skříni dá číslo krok po příkazu, předmětu nejmenší volné hned.
     if (!p.mark.trim()) {
-      const auto = withMarks(model, new Map([[p.elementId, '']]));
+      const auto = withoutMark(model, p.elementId);
       const item = auto.items[p.elementId];
       if (!item) return { model: auto };
       return {
