@@ -3,6 +3,7 @@
 import { defaultLabelType } from '@bim-light/core';
 import { roofDefaults } from '../../session/roof-defaults.ts';
 import { MATERIALS_TAB } from '../../session/material-pick.ts';
+import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { isLabelTab } from '../label-editor/labels-tab.ts';
 import { APPEARANCES_TAB, isAppearanceTab } from './appearance-tab.ts';
@@ -15,6 +16,7 @@ import { STAIRS_TAB } from './StairTypes.tsx';
 export const WINDOWS_TAB = '#okna';
 export const SLABS_TAB = '#desky';
 export const ROOFS_TAB = '#strechy';
+export const BEAMS_TAB = '#tramy';
 
 export type OwnKind =
   'openings' | 'dormers' | 'stairs' | 'railings' | 'coverings' | 'appearances' | 'labels' | 'materials';
@@ -58,8 +60,9 @@ export function firstOf(s: Session, kind: Kind): string | null {
   if (kind === 'materials') return MATERIALS_TAB;
   if (kind === 'appearances') return APPEARANCES_TAB;
   if (kind === 'labels') return defaultLabelType(s.model.display, 'furniture').id;
-  if (kind === 'beams') return Object.keys(s.model.beamTypes)[0] ?? null;
   if (kind === 'roofs') return roofDefaults(s).typeId || ROOFS_TAB;
+  if (kind === 'beams')
+    return Object.keys(s.model.beamTypes)[0] ?? (flag('editor-typu-tramy') ? BEAMS_TAB : null);
   if (kind === 'walls')
     return s.model.wallTypes[s.wallTypeId] ? s.wallTypeId : (Object.keys(s.model.wallTypes)[0] ?? null);
   return s.model.slabTypes[s.slab.typeId] ? s.slab.typeId : (Object.keys(s.model.slabTypes)[0] ?? SLABS_TAB);
@@ -75,6 +78,7 @@ export function kindOf(s: Session, id: string): Kind {
   if (id === COVERINGS_TAB || s.model.coveringTypes[id]) return 'coverings';
   if (id === MATERIALS_TAB || s.model.materials[id]) return 'materials';
   if (id === ROOFS_TAB) return 'roofs';
+  if (id === BEAMS_TAB) return 'beams';
   return id === SLABS_TAB || s.model.slabTypes[id]
     ? 'slabs'
     : s.model.beamTypes[id]
