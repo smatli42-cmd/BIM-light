@@ -91,17 +91,19 @@ export const wallTypeCreate = defineCommand<CreateParams>({
   },
 });
 
-export const wallTypeDuplicate = defineCommand<{ typeId: Id; name?: string; wallIds?: Id[] }>({
+export const wallTypeDuplicate = defineCommand<{ typeId: Id; name?: string; mark?: string; wallIds?: Id[] }>({
   name: 'wallType.duplicate',
   label: 'Duplikovat typ',
   description:
-    'Vytvoří kopii typu stěny (název „… (2)“ nebo zadaný) s vlastní skladbou a další volnou značkou. Kopie nemá ' +
+    'Vytvoří kopii typu stěny (název „… (2)“ nebo zadaný) s vlastní skladbou a značkou mark (bez ní nebo ' +
+    'je-li obsazená, další volnou). Kopie nemá ' +
     'odkaz na knihovnu. wallIds = stěny tohoto typu, které rovnou přejdou na kopii („upravit jen kopii“).',
   group: 'Typ stěny',
   params: S.object(
     {
       typeId: S.id,
       name: { type: 'string', description: 'název kopie' },
+      mark: { type: 'string', description: 'značka kopie' },
       wallIds: { type: 'array', items: S.id, description: 'stěny typu, které přejdou na kopii' },
     },
     ['typeId'],
@@ -111,7 +113,7 @@ export const wallTypeDuplicate = defineCommand<{ typeId: Id; name?: string; wall
     const name = freeTypeName(model, p.name?.trim() || src.name);
     // Kopie dostane vlastní kopii skladby (úprava kopie nezmění původní typ).
     const bands = src.bands.map(({ compositionId: _c, ...b }) => b);
-    const type: WallType = { ...src, bands, id: ctx.newId(), name, mark: '' };
+    const type: WallType = { ...src, bands, id: ctx.newId(), name, mark: p.mark?.trim() ?? '' };
     const walls = Object.values(model.elements).filter(
       (w) => p.wallIds?.includes(w.id) && w.typeId === src.id,
     );

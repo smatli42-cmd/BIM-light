@@ -13,6 +13,7 @@ import {
   type WallLayer,
 } from '@bim-light/core';
 import { miniature } from '../../layer-picture/index.ts';
+import { dormerMarks } from '../usage-text.ts';
 import type { TypeGroup, TypeRow } from '../shell/types.ts';
 import { typesOf, type LayerKind, type LayerType } from './ctx.ts';
 import { countText, SLAB_KINDS, SLAB_ORDER, totalText } from './summary.ts';
@@ -33,6 +34,13 @@ export function usageOf(m: Model, kind: LayerKind, id: Id): number {
 export function piecesOf(m: Model, kind: LayerKind, id: Id): Id[] {
   const all = kind === 'wallType' ? allWalls(m) : kind === 'slabType' ? allSlabs(m) : allRoofs(m);
   return all.filter((x) => x.typeId === id).map((x) => x.id);
+}
+
+/** „typ vikýře V1“ – typy vikýřů, které typ stěny nebo střechy drží (nález 23-4). */
+export function dormersOf(m: Model, kind: LayerKind, id: Id): string {
+  const marks = kind === 'slabType' ? [] : dormerMarks(m, id);
+  if (!marks.length) return '';
+  return `${marks.length === 1 ? 'typ' : 'typy'} vikýře ${marks.join(', ')}`;
 }
 
 const thumbs = new WeakMap<readonly WallLayer[], Map<LayerKind, string>>();

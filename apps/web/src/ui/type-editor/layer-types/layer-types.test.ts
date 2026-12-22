@@ -2,7 +2,8 @@ import { buildSample, findSample, sequentialIds, type Sample, type WallLayer } f
 import { describe, expect, it } from 'vitest';
 import { tokens } from '../shell/keys.ts';
 import { compositionOf, typesOf, type LayerKind, type TypeRef } from './ctx.ts';
-import { numDefs } from './fields.ts';
+import { dimFieldOf, numDefs } from './fields.ts';
+import { followLayer } from './pick.ts';
 import { layerGroups } from './groups.ts';
 import { helpOf } from './help.ts';
 import { dropTarget, newLayer } from './order.ts';
@@ -43,19 +44,17 @@ describe(`${M}: stěny, desky a střechy`, () => {
     const lost = refs.flatMap(({ mark, r }) => {
       const help = helpOf(m, r.kind, layersOf(r));
       const seen = pictures(r).map((p) => keysOf(p.svg));
-      return layersOf(r).flatMap((_, i) =>
-        numDefs(m, r, i)
-          .filter(
-            (d) =>
-              !tokens(d.k).some((k) => k in help) ||
-              !seen.some((s) =>
-                tokens(d.k)
-                  .slice(d.id.startsWith('tl-ext') ? 1 : 0)
-                  .some((k, n) => !n && s.has(k)),
-              ),
-          )
-          .map((d) => `${mark} ${d.id} (${d.k})`),
-      );
+      return numDefs(m, r)
+        .filter(
+          (d) =>
+            !tokens(d.k).some((k) => k in help) ||
+            !seen.some((s) =>
+              tokens(d.k)
+                .slice(d.id.startsWith('tl-ext') ? 1 : 0)
+                .some((k, n) => !n && s.has(k)),
+            ),
+        )
+        .map((d) => `${mark} ${d.id} (${d.k})`);
     });
     expect([...new Set(lost)]).toEqual([]);
   });
@@ -76,6 +75,21 @@ describe(`${M}: stěny, desky a střechy`, () => {
         expect(svg, `${mark} ${id}`).not.toMatch(/NaN|undefined|Infinity/);
         expect(svg, `${mark} ${id}`).not.toMatch(/(?:fill|stroke)="#|rgb\(/);
       }
+  });
+
+  it(`${M} 1: kóta prodloužení patří své vrstvě, i když je vybraná jiná`, () => {
+    const defs = numDefs(m, ref('S1'));
+    const field = (d: string) => dimFieldOf(null as never, defs, d)?.id;
+    expect([field('l2 l2extt'), field('l3 l3extb'), field('l3')]).toEqual([
+      ...['tl-ext-top-l2', 'tl-ext-bottom-l1', 'tl-l1'],
+    ]);
+  });
+
+  it(`${M} 1: výběr se drží vrstvy, i když ji Zpět posune`, () => {
+    const [a, b, c] = layersOf(ref('S1')) as [WallLayer, WallLayer, WallLayer];
+    expect(followLayer([a, b, c], 0, [b, a, c])).toBe(1);
+    expect(followLayer([a, b, c], 2, [a, b, { ...c, thickness: 1 }])).toBe(2);
+    expect(followLayer([a, b, c], 2, [a, b])).toBe(1);
   });
 
   it(`${M} 1: seznam má skupiny, počty a u spádové vrstvy „od“`, () => {

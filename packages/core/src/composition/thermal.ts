@@ -98,10 +98,10 @@ export function thermalPlaceOf(m: Model, typeId: Id): ThermalPlace | null {
   return m.roofTypes[typeId] ? 'roof' : null;
 }
 
-/** Vrstvy typu (u stěny prvního pásu) v pořadí dat. */
-export function typeLayers(m: Model, typeId: Id): readonly WallLayer[] {
+/** Vrstvy typu v pořadí dat; stěna s více výškovými pásy má bez `band` horní (hlavní) pás, jako editor. */
+export function typeLayers(m: Model, typeId: Id, band?: number): readonly WallLayer[] {
   const wall = m.wallTypes[typeId];
-  if (wall) return wall.bands[0]?.layers ?? [];
+  if (wall) return wall.bands.at(band ?? -1)?.layers ?? [];
   const id = (m.slabTypes[typeId] ?? m.roofTypes[typeId])?.compositionId;
   return (id && m.compositions[id]?.layers) || [];
 }

@@ -88,7 +88,8 @@ test(`${M} / 1: vrstvu jde přidat, rozdělit, kopírovat, posunout, přetáhnou
   expect(await now()).toEqual([160, 10, 300, 10]);
   await undo(page);
   expect(await now()).toEqual([10, 160, 300, 10]);
-  await id(page, 'layer-no-1').click();
+  // Výběr zůstal u přetažené vrstvy i po Zpět.
+  await expect(id(page, 'layer-no-1')).toHaveAttribute('aria-pressed', 'true');
   await id(page, 'layer-down').click();
   expect(await now()).toEqual([160, 10, 300, 10]);
   await undo(page);
@@ -167,6 +168,39 @@ test(`${M} / 1: Nový ▾, náhrada při mazání a vyčištění nepoužitých`
   expect(await type(page, 'slabTypes', 'PS3')).toBeUndefined();
   await undo(page);
   expect(await type(page, 'slabTypes', 'PS3')).toBeDefined();
+});
+
+test(`${M} / 1: kopie mají volné jméno a slíbenou značku; po smazání posledního typu zůstane jeho záložka`, async ({
+  page,
+}) => {
+  await open(page, 'slabs', 'P1');
+  await id(page, 'window-type-duplicate').click();
+  await id(page, 'window-type-P1').click();
+  await id(page, 'window-type-duplicate').click();
+  await expect(id(page, 'type-name')).toHaveValue('Podlaha s topením – kopie (2)');
+  await id(page, 'type-kind-walls').click();
+  await id(page, 'window-type-S5').click();
+  await fill(page, 'type-mark', 'OB1');
+  await id(page, 'window-type-duplicate').click();
+  await expect(id(page, 'type-mark')).toHaveValue('OB2');
+  // Střechy: vyčistit nepoužité, smazat střechu v modelu a poslední typ.
+  await id(page, 'type-kind-roofs').click();
+  await page.evaluate(() => {
+    const m = window.__bim!.model();
+    const roofIds = Object.values(m.elements).flatMap((e) =>
+      'typeId' in e && m.roofTypes[String(e.typeId)] ? [e.id] : [],
+    );
+    window.__bim!.run('selection.delete', { roofIds });
+  });
+  for (const mark of ['R2', 'R3', 'R1']) {
+    await id(page, `window-type-${mark}`).click();
+    await id(page, 'type-delete-unused').click();
+  }
+  await expect(id(page, 'type-kind-roofs')).toHaveAttribute('aria-selected', 'true');
+  await expect(id(page, 'type-editor-dialog')).toContainText('nemá typy střech');
+  await id(page, 'window-type-new').click();
+  await id(page, 'type-template-tiles-240').click();
+  await expect(id(page, 'type-mark')).toHaveValue(/^R/);
 });
 
 test(`${M} / 3: velikost Velké na 1366 × 768 a úzké okno nic neořízne`, async ({ page }) => {

@@ -21,6 +21,7 @@ export interface NumDef {
 }
 
 export const thicknessId = (index: number): string => `tl-l${index}`;
+export const extendId = (end: 'top' | 'bottom', index: number): string => `tl-ext-${end}-l${index}`;
 
 /** Vrstva se spádem: její tloušťka je nejmenší tloušťka u vpusti. */
 export const slopedIndex = (layers: readonly { variable?: 'slope' | 'level' }[]): number => {
@@ -28,7 +29,7 @@ export const slopedIndex = (layers: readonly { variable?: 'slope' | 'level' }[])
   return slope >= 0 ? slope : layers.findIndex((l) => l.variable === 'level');
 };
 
-function layerDefs(m: Model, r: TypeRef, selected: number | null): NumDef[] {
+function layerDefs(m: Model, r: TypeRef): NumDef[] {
   const layers = compositionOf(m, r)?.layers ?? [];
   const command = `${r.kind}.updateLayer`;
   const at = (layerIndex: number, key: string) => (v: number) => ({
@@ -46,22 +47,24 @@ function layerDefs(m: Model, r: TypeRef, selected: number | null): NumDef[] {
     command,
     params: at(i, 'thickness'),
   }));
-  const l = selected === null ? undefined : layers[selected];
-  if (r.kind === 'wallType' && l && selected !== null)
-    for (const [id, field, label, k] of [
-      ['tl-ext-top', 'extendTop', 'Prodloužit nahoře', 'extt'],
-      ['tl-ext-bottom', 'extendBottom', 'Prodloužit dole', 'extb'],
-    ] as const)
-      out.push({
-        id,
-        label,
-        k: `${k} ${key(selected)}`,
+  if (r.kind !== 'wallType') return out;
+  // Prodloužení mají kótu všechny vrstvy najednou, pole jen vybraná – klíč proto nese i číslo vrstvy.
+  const ends = layers.flatMap((l, i) =>
+    (['top', 'bottom'] as const).map((end): NumDef => {
+      const top = end === 'top';
+      const field = top ? 'extendTop' : 'extendBottom';
+      return {
+        id: extendId(end, i),
+        label: top ? 'Prodloužit nahoře' : 'Prodloužit dole',
+        k: `${key(i)}ext${top ? 't' : 'b'} ${key(i)}`,
         v: 'vy',
         value: l[field],
         command,
-        params: at(selected, field),
-      });
-  return out;
+        params: at(i, field),
+      };
+    }),
+  );
+  return [...out, ...ends];
 }
 
 function slabDefs(m: Model, r: TypeRef): NumDef[] {
@@ -134,9 +137,9 @@ function roofDefs(t: RoofType): NumDef[] {
 }
 
 /** Číselná pole typu v pořadí, ve kterém si je berou kóty náhledu. */
-export function numDefs(m: Model, r: TypeRef, selected: number | null): NumDef[] {
+export function numDefs(m: Model, r: TypeRef): NumDef[] {
   const roof = m.roofTypes[r.id];
-  return [...layerDefs(m, r, selected), ...slabDefs(m, r), ...(roof ? roofDefs(roof) : [])];
+  return [...layerDefs(m, r), ...slabDefs(m, r), ...(roof ? roofDefs(roof) : [])];
 }
 
 /** Model s rozepsanou hodnotou: zkušební běh stejného příkazu; nepovolená hodnota se neukáže. */

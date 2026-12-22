@@ -3,6 +3,7 @@
 import { defaultLabelType } from '@bim-light/core';
 import { roofDefaults } from '../../session/roof-defaults.ts';
 import { MATERIALS_TAB } from '../../session/material-pick.ts';
+import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { isLabelTab } from '../label-editor/labels-tab.ts';
 import { APPEARANCES_TAB, isAppearanceTab } from './appearance-tab.ts';
@@ -13,6 +14,10 @@ import { STAIRS_TAB } from './StairTypes.tsx';
 
 /** Hodnota s.typeEditor pro záložku bez vybraného typu (projekt ještě žádný typ okna nemá). */
 export const WINDOWS_TAB = '#okna';
+export const SLABS_TAB = '#desky';
+export const ROOFS_TAB = '#strechy';
+/** Prázdnou záložku desek a střech umí jen nové okno (přepínač editor-typu-skladby). */
+const emptyTab = (tab: string) => (flag('editor-typu-skladby') ? tab : null);
 
 export type OwnKind =
   'openings' | 'dormers' | 'stairs' | 'railings' | 'coverings' | 'appearances' | 'labels' | 'materials';
@@ -57,10 +62,12 @@ export function firstOf(s: Session, kind: Kind): string | null {
   if (kind === 'appearances') return APPEARANCES_TAB;
   if (kind === 'labels') return defaultLabelType(s.model.display, 'furniture').id;
   if (kind === 'beams') return Object.keys(s.model.beamTypes)[0] ?? null;
-  if (kind === 'roofs') return roofDefaults(s).typeId || null;
+  if (kind === 'roofs') return roofDefaults(s).typeId || emptyTab(ROOFS_TAB);
   if (kind === 'walls')
     return s.model.wallTypes[s.wallTypeId] ? s.wallTypeId : (Object.keys(s.model.wallTypes)[0] ?? null);
-  return s.model.slabTypes[s.slab.typeId] ? s.slab.typeId : (Object.keys(s.model.slabTypes)[0] ?? null);
+  return s.model.slabTypes[s.slab.typeId]
+    ? s.slab.typeId
+    : (Object.keys(s.model.slabTypes)[0] ?? emptyTab(SLABS_TAB));
 }
 
 export function kindOf(s: Session, id: string): Kind {
@@ -72,7 +79,8 @@ export function kindOf(s: Session, id: string): Kind {
   if (id === RAILINGS_TAB || s.model.railingTypes[id]) return 'railings';
   if (id === COVERINGS_TAB || s.model.coveringTypes[id]) return 'coverings';
   if (id === MATERIALS_TAB || s.model.materials[id]) return 'materials';
-  return s.model.slabTypes[id]
+  if (id === ROOFS_TAB) return 'roofs';
+  return id === SLABS_TAB || s.model.slabTypes[id]
     ? 'slabs'
     : s.model.beamTypes[id]
       ? 'beams'

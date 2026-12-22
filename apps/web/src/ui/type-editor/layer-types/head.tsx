@@ -1,6 +1,6 @@
 // Hlava typu stěny, desky a střechy: značka, název, Duplikovat, kopie jen pro vybrané kusy a nabídka ⋯ s náhradou při
 // mazání a vyčištěním nepoužitých (docs/maketa-editor-typu-ostatni.md, část 1; Revit Purge Unused).
-import { nextTypeMark } from '@bim-light/core';
+import { nextTypeMark, uniqueName } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { selectedIds, selectIds } from '../../../session/groups.ts';
 import type { Session } from '../../../session/session.ts';
@@ -8,13 +8,13 @@ import { Btn, Pick } from '../../field-picture/parts.tsx';
 import { Icon } from '../../icons/Icon.tsx';
 import { pieces } from '../shell/keys.ts';
 import type { HeadProps } from '../shell/ShellHead.tsx';
-import { typesOf, type LayerKind, type LayerType } from './ctx.ts';
-import { layerGroups, piecesOf, usageOf } from './groups.ts';
+import { EMPTY_TAB, typesOf, type LayerKind, type LayerType } from './ctx.ts';
+import { dormersOf, layerGroups, piecesOf, usageOf } from './groups.ts';
 
 const IDS = { wallType: 'wallIds', slabType: 'slabIds', roofType: 'roofIds' } as const;
 
-const open = (s: Session, id: string | undefined) => {
-  if (id) s.typeEditor = id;
+const open = (s: Session, kind: LayerKind, id: string | undefined) => {
+  s.typeEditor = id ?? EMPTY_TAB[kind];
   s.changed();
 };
 const rowIds = (s: Session, kind: LayerKind) =>
@@ -25,25 +25,32 @@ function remove(s: Session, kind: LayerKind, id: string, replacementId?: string)
   const ids = rowIds(s, kind);
   const at = ids.indexOf(id);
   if (!s.run(`${kind}.delete`, { typeId: id, ...(replacementId ? { replacementId } : {}) }).ok) return;
-  open(s, replacementId ?? ids[at + 1] ?? ids[at - 1]);
+  open(s, kind, replacementId ?? ids[at + 1] ?? ids[at - 1]);
 }
 
 function purge(s: Session, kind: LayerKind, id: string) {
   if (!s.run(`${kind}.purgeUnused`, {}).ok) return;
-  open(s, typesOf(s.model, kind)[id] ? id : rowIds(s, kind)[0]);
+  open(s, kind, typesOf(s.model, kind)[id] ? id : rowIds(s, kind)[0]);
+}
+
+/** „3 kusy a typ vikýře V1“ – kdo typ drží. */
+function whoUses(s: Session, kind: LayerKind, id: string): string {
+  const own = piecesOf(s.model, kind, id).length;
+  return [own ? pieces(own) : '', dormersOf(s.model, kind, id)].filter(Boolean).join(' a ');
 }
 
 /** Použitý typ jde smazat, jen když jeho kusy přejdou na jiný. */
-function Replace(p: { s: Session; kind: LayerKind; t: LayerType; used: number; close: () => void }) {
+function Replace(p: { s: Session; kind: LayerKind; t: LayerType; close: () => void }) {
   // Nejdřív typy stejné skupiny (podlaha za podlahu), pak ostatní.
   const groups = layerGroups(p.s.model, p.kind).map((g) => g.rows);
   const near = groups.find((rows) => rows.some((r) => r.id === p.t.id)) ?? [];
   const others = [...near, ...groups.filter((g) => g !== near).flat()].filter((r) => r.id !== p.t.id);
   const [to, setTo] = useState(others[0]?.id ?? '');
-  if (!others.length) return <p class="lt-note">Poslední typ smazat nejde – {pieces(p.used)} ho používá.</p>;
+  if (!others.length)
+    return <p class="lt-note">Poslední typ smazat nejde – používá ho {whoUses(p.s, p.kind, p.t.id)}.</p>;
   return (
     <div class="lt-replace" data-testid="type-replace">
-      <span>Smazat typ a {p.used === 1 ? 'jeho kusu' : `jeho ${pieces(p.used)}`} dát místo něj:</span>
+      <span>Typ používá {whoUses(p.s, p.kind, p.t.id)}. Smazat ho a dát místo něj:</span>
       <Pick
         testid="type-replacement"
         value={to}
@@ -69,7 +76,7 @@ function More(p: { s: Session; kind: LayerKind; t: LayerType; close: () => void 
   return (
     <>
       {used ? (
-        <Replace {...p} used={used} />
+        <Replace {...p} />
       ) : (
         <button
           type="button"
@@ -106,16 +113,22 @@ export function headOf(s: Session, kind: LayerKind, t: LayerType): HeadProps {
   const own = piecesOf(s.model, kind, t.id);
   const set = new Set(own);
   const picked = selectedIds(s).filter((id) => set.has(id));
-  const marks = Object.values(typesOf(s.model, kind)).map((x) => x.mark);
+  const types = Object.values(typesOf(s.model, kind));
+  const marks = types.map((x) => x.mark);
   const mark = nextTypeMark(marks, t.mark);
   const copy = (ids: readonly string[]) => {
-    const extra = kind === 'wallType' ? {} : { mark, ownComposition: true };
+    // Stěně dá jméno i vlastní skladbu jádro; deska a střecha potřebují volné jméno odsud.
+    const names = types.map((x) => x.name);
+    const extra =
+      kind === 'wallType'
+        ? { mark }
+        : { mark, ownComposition: true, name: uniqueName(names, `${t.name} – kopie`) };
     const r = s.run(`${kind}.duplicate`, {
       typeId: t.id,
       ...extra,
       ...(ids.length ? { [IDS[kind]]: ids } : {}),
     });
-    if (r.ok) open(s, r.created[0]);
+    if (r.ok) open(s, kind, r.created[0]);
   };
   const rename = (p: { mark?: string; name?: string }) =>
     void (kind !== 'wallType'
@@ -126,7 +139,8 @@ export function headOf(s: Session, kind: LayerKind, t: LayerType): HeadProps {
   return {
     mark: t.mark,
     name: t.name,
-    count: usageOf(s.model, kind, t.id),
+    count: own.length,
+    holders: dormersOf(s.model, kind, t.id),
     picked: picked.length,
     copyMark: mark,
     onMark: (v) => rename({ mark: v }),

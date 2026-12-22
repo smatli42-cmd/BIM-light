@@ -1,6 +1,6 @@
 // Sekce Skladba (docs/maketa-editor-typu-ostatni.md 1): výběr skladby, společný seznam vrstev, sdílení s jinými typy
 // a „Ze vzoru…“ u ploché střechy.
-import { compositionUserCount, layerOverhang, type LayerFunction, type LayerVariable } from '@bim-light/core';
+import { compositionSharers, layerOverhang, type LayerFunction, type LayerVariable } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
 import { LinkBtn, Pick, Row, Seg, Stack, type Option } from '../../field-picture/parts.tsx';
 import { Popover } from '../../kit/Popover.tsx';
@@ -8,7 +8,7 @@ import { Check } from '../shell/inputs.tsx';
 import type { TypeSection } from '../shell/types.ts';
 import { IconNote, Note, Num } from './controls.tsx';
 import { layerTarget, typesOf, updateLayer, type LayerCtx } from './ctx.ts';
-import { slopedIndex } from './fields.ts';
+import { extendId, slopedIndex } from './fields.ts';
 import { LayerList } from './LayerList.tsx';
 import { FlatRoofTemplates } from './TemplateMenu.tsx';
 import { layersSum } from './summary.ts';
@@ -56,12 +56,16 @@ function CompositionPick({ c }: { c: LayerCtx }) {
 
 /** Kolik typů skladbu sdílí a tlačítko, které typu dá vlastní. */
 function Shared({ c }: { c: LayerCtx }) {
-  const n = compositionUserCount(c.m, c.c.id);
+  const types = compositionSharers(c.m, c.c.id);
+  const n = types.length;
   if (n < 2) return null;
   const mark = typesOf(c.m, c.kind)[c.id]?.mark || 'tento typ';
   return (
     <IconNote icon="tpl-link" testid="composition-shared">
-      Skladbu sdílí {n} {n < 5 ? 'typy' : 'typů'} – změní se {n === 2 ? 'oba' : 'všechny'}.{' '}
+      <span title={types.map((t) => `${t.mark} ${t.name}`.trim()).join(', ')}>
+        Skladbu sdílí {n} {n < 5 ? 'typy' : 'typů'}
+      </span>{' '}
+      – změní se {n === 2 ? 'oba' : 'všechny'}.{' '}
       <LinkBtn testid="composition-own" onClick={() => void c.s.run('composition.makeOwn', layerTarget(c))}>
         Jen pro {mark}
       </LinkBtn>
@@ -86,8 +90,8 @@ function FunctionRow({ c, i }: { c: LayerCtx; i: number }) {
 const wallDetail = (c: LayerCtx, i: number) => (
   <>
     <FunctionRow c={c} i={i} />
-    <Num c={c} id="tl-ext-top" />
-    <Num c={c} id="tl-ext-bottom" />
+    <Num c={c} id={extendId('top', i)} />
+    <Num c={c} id={extendId('bottom', i)} />
     <Check
       testid="layer-variable"
       label="Vyrovnává šikmou stěnu"
@@ -178,7 +182,7 @@ function FromTemplate({ c }: { c: LayerCtx }) {
 
 export function layersSection(c: LayerCtx): TypeSection {
   const detail = { wallType: wallDetail, slabType: slabDetail, roofType: roofDetail }[c.kind];
-  const keys = c.layers.map((_, i) => `l${i + 1}`).join(' ');
+  const keys = c.layers.map((_, i) => `l${i + 1} l${i + 1}extt l${i + 1}extb`).join(' ');
   const cap: ComponentChildren = (
     <>
       <b>Najeď na vrstvu</b> v seznamu nebo v řezu – zvýrazní se obojí. Kótu tloušťky přepíšeš kliknutím.
@@ -190,7 +194,7 @@ export function layersSection(c: LayerCtx): TypeSection {
     title: 'Skladba',
     sum: layersSum(c.m, c.layers, c.kind === 'slabType'),
     view: 'sc',
-    keys: `${keys} tot extt extb`,
+    keys: `${keys} tot`,
     cap,
     body: () => (
       <>

@@ -77,13 +77,14 @@ const SOFFITS = [
 /** Dlaždice kreslí skutečný okap typu: přepočítají se jen při změně typu nebo materiálů. */
 const drawn = new WeakMap<
   RoofType,
-  { m: Model['materials']; c: Model['compositions']; svg: readonly string[] }
+  { m: Model['materials']; c: Model['compositions']; h: unknown; svg: readonly string[] }
 >();
 function soffitTiles(m: Model, t: RoofType): readonly string[] {
   const known = drawn.get(t);
-  if (known && known.m === m.materials && known.c === m.compositions) return known.svg;
+  if (known && known.m === m.materials && known.c === m.compositions && known.h === m.display.hatches)
+    return known.svg;
   const svg = SOFFITS.map(([k]) => soffitTile(m, t, k));
-  drawn.set(t, { m: m.materials, c: m.compositions, svg });
+  drawn.set(t, { m: m.materials, c: m.compositions, h: m.display.hatches, svg });
   return svg;
 }
 
