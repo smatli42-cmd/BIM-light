@@ -1,0 +1,106 @@
+// AI scénář – 3D tvary předmětů (docs/STAV-tvary-3d.md T2 / 8): AI jen JSON voláními založí umyvadlo na desku
+// z rotace profilu a sifon z trubky, umístí je na pracovní desku (otvor odpadu se vyřízne), změní průměr,
+// zkontroluje řez; chybný tvar vrátí chybu s cestou; celé založení je jeden krok Zpět.
+import { describe, expect, it } from 'vitest';
+import { AiSession } from '../ai-session/session.ts';
+import { sequentialIds } from '../ids/index.ts';
+import { createEmptyProject } from '../model/create.ts';
+import { ROUND_BASIN, TUBE_TRAP } from '../samples/item-template-round.ts';
+import { must, room, start } from './scenario-helpers.ts';
+
+const T = 'STAV-tvary-3d T2 / 8';
+
+interface ItemRow {
+  id: string;
+  size: { width: number; depth: number; height: number };
+  cutouts?: { host: { worktop?: string }; shape: string; width: number }[];
+}
+interface CutRow {
+  elementId: string;
+  u0: number;
+  u1: number;
+}
+
+/** Skříňka s deskou u levé stěny, na ní umyvadlo a pod ním sifon. */
+function washbasin(c: ReturnType<typeof start>) {
+  const [left] = room(c);
+  const [cab] = c.ai.call<string[]>('cabinet.create', {
+    ...{ wallId: left, point: { x: 200, y: 1000 } },
+    ...{ width: 800, height: 760, depth: 520, plinth: 100 },
+  });
+  const [wt] = c.ai.call<string[]>('worktop.create', { cabinetIds: [cab] });
+  const place = (definition: object, extra: object) => {
+    const [template] = c.ai.call<string[]>('itemTemplate.create', { definition });
+    return must(c.ai.call<string[]>('item.place', { template, storeyId: c.storeyId, ...extra })[0]);
+  };
+  const basin = place(ROUND_BASIN, {
+    point: { x: 270, y: 1000 },
+    mount: { kind: 'face', host: { worktop: wt } },
+  });
+  const trap = place(TUBE_TRAP, { point: { x: 270, y: 1000 } });
+  c.ai.call('item.update', { itemId: trap, elevation: 450 });
+  return { wt, basin, trap };
+}
+
+describe(`AI scénář: ${T} – umyvadlo z rotace a trubkový sifon`, () => {
+  it(`${T}: AI najde tvary v popisu jazyka, založí umyvadlo s otvorem a sifon, změna průměru se projeví v řezu`, () => {
+    const c = start();
+    expect(JSON.stringify(c.ai.call('itemTemplate.language', {}))).toMatch(/revolve[\s\S]*tube/);
+    expect(c.ai.call('itemTemplate.flex', { definition: ROUND_BASIN })).toMatchObject({ ok: true });
+    const { wt, basin, trap } = washbasin(c);
+    const row = (id: string) =>
+      must(c.ai.call<{ items: ItemRow[] }>('item.list', {}).items.find((r) => r.id === id));
+    expect(row(basin).size).toMatchObject({ width: 420, depth: 420, height: 140 });
+    expect(row(basin).cutouts?.[0]).toMatchObject({ host: { worktop: wt }, shape: 'circle', width: 45 });
+    expect(row(trap).size.height).toBeCloseTo(276, 0);
+
+    // Svislá rovina rovnoběžná se stěnou středem umyvadla.
+    const at = c.ai.call<{ items: { id: string; point: { x: number } }[] }>('item.list', {});
+    expect(at.items.length).toBe(2);
+    const [sectionId] = c.ai.call<string[]>('section.create', {
+      ...{ start: { x: 270, y: -500 }, end: { x: 270, y: 3000 } },
+      ...{ direction: 'left', kind: 'section' },
+    });
+    const width = () => {
+      const { cut } = c.ai.call<{ cut: CutRow[] }>('section.elements', { sectionId });
+      const own = cut.filter((r) => r.elementId === basin);
+      return Math.max(...own.map((r) => r.u1)) - Math.min(...own.map((r) => r.u0));
+    };
+    const before = width();
+    expect(before).toBeGreaterThan(300);
+    c.ai.call('item.update', { itemId: basin, params: { průměr: 480 } });
+    expect(row(basin).size.width).toBe(480);
+    expect(width()).toBeGreaterThan(before + 40);
+  });
+
+  it(`${T}: chybný profil a ohyb vrátí chybu s cestou, nic se nezapíše`, () => {
+    const c = start();
+    const across = {
+      ...ROUND_BASIN,
+      parts: ROUND_BASIN.parts.map((p) =>
+        p.shape.kind === 'revolve' ? { ...p, shape: { ...p.shape, offset: -50 } } : p,
+      ),
+    };
+    const bad = c.ai.raw('itemTemplate.create', { definition: across });
+    expect(bad.ok).toBe(false);
+    expect(bad.error?.message).toMatch(/parts\[0\]\.shape\.profile: .*přes osu/);
+    const tight = { ...TUBE_TRAP, params: TUBE_TRAP.params.map((q) => ({ ...q, max: 400 })) };
+    const flex = c.ai.call<{ ok: boolean }>('itemTemplate.flex', { definition: tight });
+    expect(flex.ok).toBe(false);
+  });
+
+  it(`${T}: založení šablony i kusu v dávce = jeden krok Zpět`, () => {
+    const newId = sequentialIds();
+    const ai = new AiSession(createEmptyProject(newId, 'Dům'), { newId, stepPrefix: 'AI: ' });
+    const before = ai.model;
+    const storeyId = Object.keys(before.storeys)[0];
+    ai.call('ai.batch', { action: 'begin', label: 'Umyvadlo' });
+    const made = ai.call('command.run', { name: 'itemTemplate.create', args: { definition: ROUND_BASIN } });
+    const template = (made.data as { created: string[] }).created[0];
+    const args = { template, storeyId, point: { x: 0, y: 0 }, mount: { kind: 'free' } };
+    expect(ai.call('command.run', { name: 'item.place', args }).ok).toBe(true);
+    expect(ai.call('ai.batch', { action: 'commit' }).data).toMatchObject({ steps: 1 });
+    expect(ai.call('history.undo').data).toMatchObject({ undone: 'AI: Umyvadlo' });
+    expect(ai.model).toBe(before);
+  });
+});

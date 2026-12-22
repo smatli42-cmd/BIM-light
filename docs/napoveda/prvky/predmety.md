@@ -148,6 +148,14 @@ stojícího předmětu skončí pod podlahou. Šablona se uloží i tak – chyb
 Tvary vyzkoušej ve scéně [Tvary dílů šablony](ukazka:sablony-tvary): kulatý stůl, křeslo s boky z obrysu,
 stolek s nohami z trubky a průchodka a vanička v pracovní desce.
 
+**Oblé tvary:** **rotace profilu** otočí obrys kolem osy jako hrnčířský kruh – umyvadlo, sifon, nožička. Profil se
+zadává jako poloměr a výška, smí mít oblouky (zaoblený okraj) nebo být z knihovny profilů; měřítko v jednom směru
+udělá z kruhu ovál a úhel menší než 360° jen část s rovnými čely. **Trubka po dráze** vede kruhový průřez body
+s poloměrem ohybu; s tloušťkou stěny je dutá a v řezu je vidět stěna. Ve 3D jsou oblé plochy hladké, v pohledu se
+kreslí jen obrys a ostré nebo vyznačené hrany (vnitřní okraj mísy), v řezu skutečný tvar stěny. Díl výřez oblé
+tvary neumí – otvor zadej válcem nebo obrysem. Vyzkoušej ve scéně [3D tvary předmětů](ukazka:tvary3d): kulaté
+a oválné umyvadlo na desce, trubkový sifon a tvary zblízka.
+
 **Kresba vlastní šablony** se skládá ze skutečných dílů (jako rodina v Revitu nebo objekt v Archicadu):
 hrubá podrobnost = jeden obrys celého předmětu (sjednocení dílů), střední = navíc viditelné hrany dílů
 shora (kruh desky, boky a opěradlo křesla, schod boku), jemná = navíc čárkovaně zakryté díly (nohy a patka

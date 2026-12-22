@@ -143,6 +143,7 @@ export * as scenes_strop_strecha from './scenes-strop-strecha.ts';
 export * as scenes_tab_karta from './scenes-tab-karta.ts';
 export * as scenes_tram_v_rezu from './scenes-tram-v-rezu.ts';
 export * as scenes_trasovani from './scenes-trasovani.ts';
+export * as scenes_tvary_3d from './scenes-tvary-3d.ts';
 export * as scenes_typy_car from './scenes-typy-car.ts';
 export * as scenes_uchytky from './scenes-uchytky.ts';
 export * as scenes_ui from './scenes-ui.ts';
