@@ -7,7 +7,7 @@ nastroje: []
 skupiny: []
 ---
 **Řez ve 3D** ořízne 3D pohled rovinou – zůstane část ve směru pohledu, uříznutá část zmizí. Řezné plochy se
-nevyplňují. Rovina je buď ruční, nebo **rovina řezu projektu** (Řez A, Řez B…) – pak 3D ukáže přesně to, co
+ve 3D okně nevyplňují, na [výkrese](napoveda:3d-na-vykrese) ano. Rovina je buď ruční, nebo **rovina řezu projektu** (Řez A, Řez B…) – pak 3D ukáže přesně to, co
 výkres řezu, jen prostorově (Revit „Orient to View“, Archicad „Zobrazit ve 3D“).
 
 ## Jak na to

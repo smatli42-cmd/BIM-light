@@ -5,6 +5,9 @@ změny jádra si vyžádá od hlavní session (sekce níže). Sloučení do `mai
 souhlasem uživatele.
 PR: https://github.com/smatli42-cmd/BIM-light/pull/1 – sloučen do `main` 2026-11-27 se souhlasem uživatele (3D okno, desky, barva povrchu).
 
+> Výpočet těles 3D je od 2026-12-22 v jádře (`packages/core/src/solids-3d/`), protože ho potřebuje i kresba 3D
+> pohledu na výkrese (`STAV-vykresy.md`); ve webu zůstalo jen zobrazení. Cesty níže platily v době vzniku.
+
 ## Hotovo (krok 1 – 3D okno, 2026-11-27)
 
 - **Výpočet těles** `apps/sandbox/src/view3d/` (bez three.js, testy Vitest):
