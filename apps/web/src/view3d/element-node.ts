@@ -3,6 +3,7 @@
 // závisí i na tělesech jiných prvků, která se prvku dotýkají (uvnitř nich se hrany skrývají).
 import { BufferGeometry, Float32BufferAttribute, Group, LineSegments, type Material, Mesh } from 'three';
 import { boxed, elementEdges, maskSegments, type Boxed } from './element-edges.ts';
+import { sameMesh, sameSolid } from './item-mesh.ts';
 import { meshGeometry, MM, slabGeometry, type Materials } from './mesh.ts';
 import { sameData, sameList } from './same-data.ts';
 import { sketchSegments } from './sketch.ts';
@@ -50,6 +51,8 @@ const join = (list: readonly Boxed[]): Boxed['box'] | null => {
 
 const isMesh = (s: Source): s is readonly number[] => Array.isArray(s);
 
+const sameSource = (a: Source, b: Source) => (isMesh(a) && isMesh(b) ? sameMesh(a, b) : sameData(a, b));
+
 export class ElementNode {
   readonly group = new Group();
   private parts: Part[] = [];
@@ -66,7 +69,8 @@ export class ElementNode {
 
   /** Převezme tělesa prvku: stejné sítě nechá, změněné vymění, přebytečné uvolní. */
   setSolids(solids: readonly Solid[], mats: Materials) {
-    const same = sameList(this.solids, solids);
+    const same =
+      this.solids.length === solids.length && solids.every((s, i) => sameSolid(this.solids[i] as Solid, s));
     if (!same) {
       this.solids = solids;
       this.group.userData = { elementId: this.id, color: solids[0]?.color };
@@ -94,9 +98,9 @@ export class ElementNode {
     const take = (source: Source, i: number): Part | undefined => {
       const old = this.parts[i];
       const hit =
-        old && free.has(old) && sameData(old.source, source)
+        old && free.has(old) && sameSource(old.source, source)
           ? old
-          : [...free].find((p) => sameData(p.source, source));
+          : [...free].find((p) => sameSource(p.source, source));
       if (hit) free.delete(hit);
       return hit;
     };

@@ -6,7 +6,8 @@ import { clipSolids } from './clip.ts';
 import { cutSolids, exactCut } from './clip-plane.ts';
 import type { JointLines } from './joint-lines.ts';
 import { editedSolids, revealSolids, unhiddenView, type RevealColors } from './reveal.ts';
-import { keepItems, sameList } from './same-data.ts';
+import { keepSolids } from './item-mesh.ts';
+import { sameList } from './same-data.ts';
 import { FaceScene } from './scene-faces.ts';
 import { RoomScene } from './scene-rooms.ts';
 import { SolidScene } from './scene-solids.ts';
@@ -32,7 +33,7 @@ class SolidMap {
       this.done.set(s, out);
       return out;
     };
-    return (this.last = keepItems(this.last, solids.flatMap(each)));
+    return (this.last = keepSolids(this.last, solids.flatMap(each)));
   }
 }
 

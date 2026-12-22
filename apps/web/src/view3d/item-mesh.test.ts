@@ -1,9 +1,13 @@
 // Předmět ze sítě ve 3D (STAV-tvary-3d T1 / 6): hladké normály z jádra, vyznačené hrany, ořez kvádrem.
 import { describe, expect, it } from 'vitest';
 import { createCoreRegistry, createEmptyProject, Editor, itemShape, type Model } from '@bim-light/core';
+import { MeshLambertMaterial } from 'three';
 import { bowl, sphere } from '../../../../packages/core/src/testing/mesh-shapes.ts';
 import { sequentialIds } from '../../../../packages/core/src/ids/index.ts';
+import { drawnOf } from '../testing/scene-snapshot.ts';
 import { clipSolids } from './clip.ts';
+import { GpuScene } from './gpu-scene.ts';
+import { keepSolids } from './item-mesh.ts';
 import { itemSolids3d } from './item-solids.ts';
 import { meshGeometry } from './mesh.ts';
 import type { Solid } from './solids.ts';
@@ -79,5 +83,20 @@ describe(T, () => {
     expect(volume(half[0]!.mesh!) / volume(solids[0]!.mesh!)).toBeCloseTo(0.5, 2);
     const n = meshGeometry(half[0]!.mesh!).getAttribute('normal');
     expect(n.count).toBe(half[0]!.mesh!.length / 3);
+  });
+
+  it('fronta 55-1: síť se stejnými trojúhelníky a jinými normálami se na kartě vymění', () => {
+    const [smooth] = solidsOf(sphere(100, { x: 200, y: 150, z: 100 }));
+    // Totéž pole bez hotových normál = síť po ořezu, který nic neuřízl.
+    const plain = { ...smooth!, mesh: [...smooth!.mesh!] };
+    const s = new GpuScene(new MeshLambertMaterial());
+    const face = () => drawnOf(s).find((o) => o.type === 'Mesh')!.geometry;
+    s.setContent([smooth!], [], []);
+    const first = face();
+    s.setContent([{ ...smooth! }], [], []);
+    expect(face()).toBe(first);
+    s.setContent([plain], [], []);
+    expect(face()).not.toBe(first);
+    expect(keepSolids([smooth!], [plain])[0]).toBe(plain);
   });
 });

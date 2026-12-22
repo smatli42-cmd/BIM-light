@@ -5,7 +5,7 @@
 import { allSlabs, viewShows, type GraphicView, type Id, type Model } from '@bim-light/core';
 import { hasFill, openingFill3d, roofFill3d, roofWindowsOf } from './fill-solids-3d.ts';
 import { overlapping, withoutOverlap } from './overlaps.ts';
-import { keepItems } from './same-data.ts';
+import { keepSolids } from './item-mesh.ts';
 import { NOT_BUILT, openingsOn, partsWithout, ROOM_PARTS, sameRefs, ViewLook } from './scene-inputs.ts';
 import { FIXED_KINDS, FREE_KINDS, type SolidKind } from './scene-kinds.ts';
 import { PartCache, slabKey, slabParts, wallKey, wallParts, type Stamp } from './scene-parts.ts';
@@ -67,7 +67,7 @@ export class SolidScene {
     this.narrowed = pass.shown.model !== model;
     this.parts.prune(model);
     this.tracked.begin();
-    this.last = keepItems(this.last, this.collect(pass));
+    this.last = keepSolids(this.last, this.collect(pass));
     return this.last;
   }
 
@@ -128,7 +128,7 @@ export class SolidScene {
     model = p.model,
     seen: SolidKind['seen'] = null,
   ): Solids {
-    return this.tracked.take(model, el.id, { key: [el, ...key], seen, keep: keepItems }, build);
+    return this.tracked.take(model, el.id, { key: [el, ...key], seen, keep: keepSolids }, build);
   }
 
   private roofWindows(p: Pass): Solids {
@@ -163,7 +163,7 @@ export class SolidScene {
       const old = this.cut.get(d.id);
       const same = old?.own === own && old.over.every((x, i) => sameRefs(x, over[i] ?? []));
       const cut = () => own.flatMap((s, i) => withoutOverlap(s, over[i] ?? []) ?? []);
-      next.set(d.id, same && old ? old : { own, over, solids: keepItems(old?.solids, cut()) });
+      next.set(d.id, same && old ? old : { own, over, solids: keepSolids(old?.solids, cut()) });
     }
     this.cut = next;
     return [...next.values()].flatMap((x) => x.solids);

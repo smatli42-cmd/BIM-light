@@ -25,13 +25,16 @@ export function sameList(a: readonly unknown[], b: readonly unknown[]): boolean 
   return true;
 }
 
-/** Nový výsledek, nebo původní objekt, když se obsahem neliší. */
-export const keepSame = <T>(old: T | undefined, next: T): T =>
-  old !== undefined && sameData(old, next) ? old : next;
-
 /** Seznam z původních položek tam, kde se obsahem neliší (podle pořadí); beze změny původní seznam. */
-export function keepItems<T>(old: readonly T[] | undefined, next: readonly T[]): readonly T[] {
+export function keepItems<T>(
+  old: readonly T[] | undefined,
+  next: readonly T[],
+  same: (a: T, b: T) => boolean = sameData,
+): readonly T[] {
   if (!old) return next;
-  const out = next.map((x, i) => keepSame(old[i], x));
+  const out = next.map((x, i) => {
+    const o = old[i];
+    return o !== undefined && same(o, x) ? o : x;
+  });
   return out.length === old.length && out.every((x, i) => x === old[i]) ? old : out;
 }

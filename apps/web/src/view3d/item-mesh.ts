@@ -3,6 +3,8 @@
 // trojúhelníků: ořez rovinou nebo kvádrem vyrobí jiné pole, pro ně se spočítají znovu (normals.ts).
 import { meshBuffers, type ItemSolid } from '@bim-light/core';
 import { Float32BufferAttribute, type BufferGeometry } from 'three';
+import { keepItems, sameData } from './same-data.ts';
+import type { Solid } from './solids.ts';
 
 const NORMALS = new WeakMap<readonly number[], readonly number[]>();
 
@@ -30,3 +32,17 @@ export function addReadyNormals(geo: BufferGeometry, mesh: readonly number[]): b
   geo.setAttribute('normal', new Float32BufferAttribute([...normals], 3));
   return true;
 }
+
+/**
+ * Stejný tvar i stínování: pole trojúhelníků se můžou shodovat, a normály přesto lišit (jiné spojení vrcholů,
+ * síť po ořezu, který nic neuřízl).
+ */
+export const sameMesh = (a: readonly number[], b: readonly number[]): boolean =>
+  a === b || (sameData(a, b) && sameData(NORMALS.get(a), NORMALS.get(b)));
+
+export const sameSolid = (a: Solid, b: Solid): boolean =>
+  a === b || (sameData(a, b) && (!a.mesh || !b.mesh || sameMesh(a.mesh, b.mesh)));
+
+/** Tělesa z původních objektů tam, kde se neliší tvarem, barvou ani stínováním. */
+export const keepSolids = (old: readonly Solid[] | undefined, next: readonly Solid[]): readonly Solid[] =>
+  keepItems(old, next, sameSolid);
