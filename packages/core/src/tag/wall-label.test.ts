@@ -135,7 +135,9 @@ describe(`${P}/3: jedna značka jiný typ`, () => {
     expect(refused(f, 'label.add', { elementIds: [bare] })).toContain('wallTag.create');
     expect(refused(f, 'label.setLeader', { elementIds: walls, leader: 'off' })).toContain('čáru nemá');
     expect(refused(f, 'label.move', { labelIds: tags, offset: null })).toContain('wallTag.move');
-    expect(refused(f, 'wallTag.create', { wallIds: [bare], viewId: f.viewId, typeId: 'x' })).toContain('neexistuje');
+    expect(refused(f, 'wallTag.create', { wallIds: [bare], viewId: f.viewId, typeId: 'x' })).toContain(
+      'neexistuje',
+    );
   });
 });
 
