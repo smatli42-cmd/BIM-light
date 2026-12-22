@@ -79,6 +79,36 @@ je vždy jedna, zavřené ukazují souhrn.
 [ukázce typů](ukazka:editor-typu-okna). Pro AI `windowType.duplicate` ›
 `openingIds` a `windowType.update`.
 
+## Členění přímo v náhledu a nový info panel
+
+Zatím za přepínačem `editor-typu-okna-2`; vyzkoušej na [ukázce členění](ukazka:editor-typu-okna-2).
+
+**Členění** – v Editoru typů otevři sekci *Členění a otevírání*, nad obrázkem se objeví nástroje:
+
+- **Výběr** – klik na pole ho vybere, vpravo zvolíš *otevírání*, *závěsy* a *výplň* obrázkem.
+- **Sloupek, Štulp, Příčka** – klik do pole ho v tom místě rozdělí; čárkovaná čára předem ukáže kde a přichytí se na
+  půlku, třetinu nebo osu. Nástroj zůstává, **Esc** ho vrátí na Výběr.
+- **Dělení chyť a táhni:** přichytí se na osu otvoru, stejná pole a sousední dělení (**C** = další cíl, **Alt** = bez
+  přichycení). Napiš číslo a **Enter** = přesná velikost dílu vlevo (nahoře). Jeden tah = jeden krok Zpět.
+- **Kótu dílu přepiš** v obrázku nebo v poli vpravo; prázdné pole = zbytek.
+- **Zvenku** je obrázek zrcadlově a všechno v něm platí tak, jak to vidíš.
+- **Delete** zruší dělení u vybraného pole; na konci sekce je *Zrušit členění* a *Převzít členění z jiného typu*.
+- **3D** otočíš tahem, kolečko přibližuje, dvojklik vrátí výchozí pohled.
+
+**Info panel** vybraného okna, dveří i střešního okna:
+
+- Nahoře je obrázek kusu; najetí na pole přepne pohled a míru ukáže oranžově.
+- *Tento kus* mění jen vybrané kusy: typ, parapet, otevírání (**mezerník** = levé ↔ pravé), zateplení přes rám, stav.
+  Víc kusů s různou hodnotou ukáže „— různé —“ a nic se nezapíše, dokud hodnotu nezadáš.
+- *Typ* je jen ke čtení: **Upravit typ…** otevře Editor typů, **Kopie typu pro tento kus** založí nový typ a dá ho
+  jen vybraným kusům.
+- *Označení* má číslo okna, přečíslování a typ popisky; *Zobrazení* skrytí, seskupení a kreslení v půdorysu.
+- Nástroj *Okno*, *Dveře* a *Střešní okno* mají stejný panel: typ nebo šablona s obrázkem, parapet a stav nových kusů.
+
+**Typický postup:** okno 1200 na tři pole → vyber ho → *Upravit typ…* → *Členění a otevírání* → *Sloupek*, klik do třetiny,
+klik do půlky zbytku → **Esc** → klik na krajní pole → *otvíravě-sklopné*. Pro AI `windowType.splitPanel`,
+`windowType.setSplit` (`sizes`, `part`), `windowType.setPanel`, `opening.setFill`, `roofWindow.update` (`ids`).
+
 ## Popisky a zateplení přes rám
 
 - **Popiska okna:** kroužek s označením (O01, O02… podle pořadí, jak okna přidáváš) a čára do okna. Kroužek

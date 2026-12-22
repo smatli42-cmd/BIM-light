@@ -225,6 +225,8 @@ const OWN_ICONS = {
   'circle-3pt': ['c:12,12,8', 'c:4,12,1.2', 'c:12,4,1.2', 'c:20,12,1.2'],
   // Panel trámů (schválená maketa A): spoj prvků (Pásek, Kleštiny) a štítek stavu nových prvků.
   'member-joint': ['M5 18h6V9l8-3'],
+  'window-types': ['M4 4h5v16H4z', 'M10 4h4v16h-4z', 'M15 4h5v16h-5z'],
+  'flip-side': ['M12 3v18', 'M9 7L4 17h5z', 'M15 7l5 10h-5z'],
   piece: ['M12 5v14', 'M5 12h14', 'c:12,12,3'],
   'status-tag': ['M4 12l8-8h8v8l-8 8z', 'M16 8v.01'],
   'comp-tag': ['M4 18h6', 'M4 15h6', 'M4 12h6', 'M10 15l6-6', 'M16 9h4', 'M16 6h4'],

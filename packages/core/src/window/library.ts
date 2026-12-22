@@ -1,6 +1,7 @@
 // Knihovna šablon oken a dveří (rozbor část 4): typ v projektu je kopie šablony s odkazem na původ
 // (základ 21). Rozměry jsou běžné české (stavební otvor), vše vymyšlené, bez výrobců.
 import { EMPTY_PROPS, STRAIGHT, type WindowType } from './types.ts';
+import type { Model } from '../model/types.ts';
 import { plainTemplateByKey as plainTemplate, type WindowTemplate } from './templates.ts';
 import { ROOF_JOINT, roofTemplateByKey } from './roof-templates.ts';
 import { defaultHardware } from './hardware.ts';
@@ -54,3 +55,7 @@ export function typeFromTemplate(t: WindowTemplate): Omit<WindowType, 'id' | 'ma
       : {}),
   };
 }
+
+/** Typ projektu, který z nezměněné šablony už vznikl (vložení ze šablony ho použije). */
+export const typeOfTemplate = (m: Model, key: string): WindowType | undefined =>
+  Object.values(m.windowTypes).find((t) => t.library?.itemId === key && t.name === templateByKey(key)?.name);

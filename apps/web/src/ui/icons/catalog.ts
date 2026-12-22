@@ -81,6 +81,8 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   angle: ['prvky', 'Paleta C – Úhel'],
   'level-dim': ['prvky', 'Paleta C – Výšková kóta'],
   'member-joint': ['panely', 'Panel trámů – sekce Pásek, Kleštiny'],
+  'window-types': ['panely', 'Info panel okna a dveří – sekce Typ'],
+  'flip-side': ['panely', 'Info panel okna a dveří – obrátit otevírání'],
   piece: ['panely', 'Info panel okna a dveří – Tento kus'],
   'status-tag': ['panely', 'Panel trámů – Stav nových prvků'],
   'comp-tag': ['prvky', 'Paleta C – Popis skladby'],

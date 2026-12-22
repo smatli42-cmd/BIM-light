@@ -47,7 +47,7 @@ function TypeCounts({ s, list }: { s: Session; list: readonly Piece[] }) {
 
 const MIXED_TYPES: PanelSection = {
   id: 'type',
-  icon: 'wall-types',
+  icon: 'window-types',
   title: 'Typ',
   sum: 'různé typy',
   body: (

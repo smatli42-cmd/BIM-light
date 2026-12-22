@@ -4,7 +4,7 @@ import type { GridNode, GridPanel, GridSplit } from '@bim-light/core';
 import { expect, test, type Page } from './base.ts';
 
 const M = 'maketa-editor-typu';
-const URL2 = './?flags=editor-typu-okna-2&ukazka=editor-typu-okna';
+const URL2 = './?flags=editor-typu-okna-2&ukazka=editor-typu-okna-2';
 
 const grid = (page: Page, mark: string) =>
   page.evaluate(

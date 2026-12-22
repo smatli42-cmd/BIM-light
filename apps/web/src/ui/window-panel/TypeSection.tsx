@@ -52,7 +52,7 @@ export function typeSection(
     : `${piecesText(n)} · ${gridText(t.grid).split(':')[0]}`;
   return {
     id: 'type',
-    icon: 'wall-types',
+    icon: 'window-types',
     title: real ? `Typ ${t.mark}` : 'Typ ze šablony',
     sum,
     body: (

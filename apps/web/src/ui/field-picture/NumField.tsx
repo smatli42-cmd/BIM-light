@@ -22,7 +22,13 @@ export interface NumFieldProps {
   readonly unit?: Unit;
   readonly onSet: (v: number) => void;
   /** Prázdné pole má vlastní význam (zbytek, z typu): text v něm a zápis po vymazání hodnoty. */
-  readonly empty?: { readonly text: string; readonly on: boolean; readonly onClear: () => void };
+  readonly empty?: {
+    readonly text: string;
+    readonly on: boolean;
+    readonly onClear: () => void;
+    /** Text není míra („z kliknutí“): prázdné pole neukáže jednotku. */
+    readonly words?: boolean;
+  };
 }
 
 export function NumField(p: NumFieldProps) {
@@ -72,7 +78,7 @@ export function NumField(p: NumFieldProps) {
         onKeyDown={onKeyDown}
         onBlur={commit}
       />
-      <u>{unit}</u>
+      {!(p.empty?.words && p.empty.on && text === null) && <u>{unit}</u>}
     </span>
   );
 }

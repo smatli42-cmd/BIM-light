@@ -48,7 +48,7 @@ export function HandTiles({ s, list, ids }: { s: Session; list: readonly Piece[]
         onClick={() => s.run('opening.flipFill', { openingIds: ids, side: true })}
       >
         <span class="fp-tile-pic wnp-flip">
-          <Icon name="mirror" size={26} />
+          <Icon name="flip-side" size={26} />
         </span>
         <span class="fp-tile-name">obrátit</span>
       </button>

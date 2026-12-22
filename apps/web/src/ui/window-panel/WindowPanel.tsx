@@ -20,10 +20,23 @@ const PANEL_HELP: Readonly<Record<string, FieldHint>> = {
   ],
 };
 
+/**
+ * Zapsaná hodnota (Enter v poli, volba z nabídky) vrátí klávesy výkresu: mezerník hned zrcadlí a Ctrl+Z vrací krok
+ * modelu. Až po překreslení, aby pole nezapsalo tutéž hodnotu podruhé.
+ */
+const release = (el: EventTarget | null) => {
+  if (el instanceof HTMLInputElement || el instanceof HTMLSelectElement) setTimeout(() => el.blur());
+};
+
 export function WindowPanel({ s, mode }: { s: Session; mode: NewKind | Piece[] }) {
   const [drafts, setDraft] = useDrafts();
   return (
-    <aside class="infobox panel fp-aside wnp" data-testid="infobox">
+    <aside
+      class="infobox panel fp-aside wnp"
+      data-testid="infobox"
+      onKeyDown={(e) => e.key === 'Enter' && release(e.target)}
+      onChange={(e) => release(e.target)}
+    >
       <FieldScope help={PANEL_HELP} setDraft={setDraft} onHint={(h) => setFieldHint(s, h)}>
         {typeof mode === 'string' ? (
           <NewPanel key={mode} s={s} kind={mode} drafts={drafts} />
