@@ -57,7 +57,8 @@ const assemblies = (page: Page) =>
 const CAB = [300, 280] as const;
 /** Obdélníky kolem kresby: skříňky Kuchyňky (bez zadní hrany u stěny), stěna (líc 860 a čela), kopie, Levá, Pravá. */
 const CABS: Box = [-100, -100, 1900, 500];
-const WALL: Box = [-400, 620, 2200, 920];
+// Jen levý konec stěny: uprostřed sestavy vede ke stěně modrá dočasná kóta (schváleno 2026-12-22).
+const WALL: Box = [-400, 620, 300, 920];
 const COPY: Box = [3600, -100, 6200, 920];
 const LEFT: Box = [8900, -100, 10150, 500];
 const RIGHT: Box = [10250, -100, 11500, 500];
