@@ -10,6 +10,8 @@ import { closeLibrary } from '../../../session/library-state.ts';
 import type { Session } from '../../../session/session.ts';
 import { newTemplate, openTemplateEditor } from '../../../session/template-editor.ts';
 import { Dropdown } from '../../kit/Dropdown.tsx';
+import { tileCounter } from '../../template-editor/counter.ts';
+import { CounterShape, withCounter } from '../../template-editor/CounterShape.tsx';
 import { StageBase, StageShapes } from '../../template-editor/StageShapes.tsx';
 import { stageMap, viewBounds } from '../../template-editor/stage-place.ts';
 import { placeTemplate, TemplateMenu } from '../../template-editor/TemplateMenu.tsx';
@@ -44,16 +46,20 @@ export function OwnTemplates({ s, ui }: { s: Session; ui: FurnitureUi }) {
   );
 }
 
-/** Pohled zepředu ve výchozích mírách. */
+/** Pohled zepředu ve výchozích mírách; předmět s osazením i s kusem desky v řezu. */
 function Front({ s, t }: { s: Session; t: CustomTemplate }) {
   const e = evaluateDraft(t, {}, s.model.profiles);
-  const shapes = templateShapes(e.solids, 'front');
-  const bounds = viewBounds(t, e, 'front', shapes);
+  const counter = tileCounter(s, t);
+  // S deskou ukáže otvor sama deska, čárkovaný díl výřez by ho zdvojil.
+  const shapes = templateShapes(e.solids, 'front').filter((x) => !counter || !x.cut);
+  const bounds = withCounter(viewBounds(t, e, 'front', shapes), counter, 'front');
   const map = stageMap(bounds, 'front', W, H, false, { z: 1, dx: 0, dy: 0 });
   return (
     <svg class="lib-canvas" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-      <StageBase map={map} bounds={bounds} w={W} floor empty={!t.parts.length} />
-      <StageShapes shapes={shapes} map={map} sel={null} bad={null} />
+      <StageBase map={map} bounds={bounds} w={W} floor={!counter} empty={!t.parts.length} />
+      <CounterShape counter={counter} view="front" map={map}>
+        <StageShapes shapes={shapes} map={map} sel={null} bad={null} />
+      </CounterShape>
     </svg>
   );
 }

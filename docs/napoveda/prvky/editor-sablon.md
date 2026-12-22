@@ -51,7 +51,10 @@ do šablony jedním krokem Zpět. Obrys musí být jeden a uzavřený; otvor ud�
 Předmět, který se dá uložit **na plochu**, má v sekci **Předmět** volby **Osazení do desky**: na desku, zapuštěné, pod
 desku. Zaškrtni, které dovolí, a vyber výchozí. U zapuštěného je vzorec, kolik mm okraje zůstane nad deskou (`20`
 nebo `výška / 5`). Otvor v desce se spočítá z tvaru dílů, u „pod desku“ z prohlubně mísy. Předmět s výřezem v desce
-bez osazení program při výpočtu ohlásí. Víc v kapitole [Předměty](napoveda:predmety).
+bez osazení program při výpočtu ohlásí.
+
+Všechny pohledy pak ukazují i kus desky. Volba **Deska** v záhlaví přepne, které osazení ukázat, nebo desku vypne
+(**Bez desky** = celý tvar); do šablony se nic z toho neukládá. Víc v kapitole [Předměty](napoveda:predmety).
 
 ## Zkouška rozsahů
 

@@ -31,7 +31,14 @@ export {
   type ManifoldModule,
   type SolidKernel,
 } from './mesh/index.ts';
-export { edges3d, meshBuffers, triangleCount, type MeshPlacement, type TriMesh } from './mesh/index.ts';
+export {
+  edges3d,
+  meshBuffers,
+  solidKernelVersion,
+  triangleCount,
+  type MeshPlacement,
+  type TriMesh,
+} from './mesh/index.ts';
 export * from './item-template/index.ts';
 export * from './furniture/index.ts';
 export * from './label/index.ts';

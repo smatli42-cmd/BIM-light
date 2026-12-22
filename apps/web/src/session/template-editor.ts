@@ -8,6 +8,7 @@ import {
   type FlexMatrix,
   type FormulaProblem,
   type Id,
+  type SeatingKind,
   type TemplateEvaluation,
   type TemplateView,
 } from '@bim-light/core';
@@ -41,6 +42,8 @@ export interface TemplateUi {
   /** Nástroj Kóta míry: klik na číslo kóty z něj udělá míru. */
   dimTool: boolean;
   view: TplViewKind;
+  /** Deska v náhledu: osazení, které ukáže, `none` = bez desky; null = výchozí osazení šablony. */
+  counter: SeatingKind | 'none' | null;
   /** Právě přepisovaná kóta a otevřená nabídka (nápověda spodní lišty). */
   editing: string | null;
   menu: 'part' | 'field' | null;
@@ -59,7 +62,7 @@ export function templateUi(id: Id): TemplateUi {
         partOpen: new Set<PartSection>(['pos']),
         expanded: null,
       },
-      ...{ trial: {}, draft: null, dimTool: false, view: 'front', editing: null, menu: null },
+      ...{ trial: {}, draft: null, dimTool: false, view: 'front', counter: null, editing: null, menu: null },
     };
     states.set(id, u);
   }

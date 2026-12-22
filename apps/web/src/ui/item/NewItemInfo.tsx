@@ -15,6 +15,7 @@ import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num } from '../stair/StairFields.tsx';
 import { newTemplate } from '../../session/template-editor.ts';
+import { SeatedPreview } from './SeatedPreview.tsx';
 import { SeatingFields } from './SeatingInfo.tsx';
 import { TemplateShare } from './TemplateShare.tsx';
 
@@ -62,14 +63,13 @@ function NewSeating({ s, d, on }: { s: Session; d: ItemDefaults; on: (v: Seating
   const types = Object.values(s.model.itemTypes).filter((x) => sourceKey(x.source) === d.template);
   const type = types.find((x) => x.id === d.typeId) ?? types[0];
   const t = templateFor(s.model, source);
+  const params = fullParams(t, type?.params ?? {});
+  const value = d.seating ?? type?.seating;
   return (
-    <SeatingFields
-      t={t}
-      params={fullParams(t, type?.params ?? {})}
-      value={d.seating ?? type?.seating}
-      testid="item-new-seating"
-      on={on}
-    />
+    <>
+      <SeatedPreview t={t} params={params} value={value} testid="item-new-preview" />
+      <SeatingFields t={t} params={params} value={value} testid="item-new-seating" on={on} />
+    </>
   );
 }
 

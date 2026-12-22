@@ -320,7 +320,7 @@ Výchozí commit `edf96099`. Návrh: kap. 3.3, J4. Ukázka `?ukazka=predmet-funk
 ## Osazení do nábytku – akceptační list (zadání a návrh schváleny 2026-12-22, náhled `nahledy/osazeni`)
 
 Návrh a soupis: `navrh-jednotny-predmet.md` kap. 11. Testy `item/seating/seating.test.ts` (čísla v názvech),
-`item/seating/rule.test.ts`, `item-template/seating.test.ts`, scénář `ai/scenario-osazeni.test.ts`, e2e
+`item/seating/preview.test.ts`, `item/seating/rule.test.ts`, `item-template/seating.test.ts`, scénář `ai/scenario-osazeni.test.ts`, e2e
 `osazeni.spec.ts`. Ukázka `?ukazka=osazeni`, nápověda `prvky/predmety.md`.
 
 1. Umyvadlová mísa **na desku** stojí celá nahoře, v desce jen otvor odpadu ø 45 (jako dosud).
@@ -335,6 +335,10 @@ Návrh a soupis: `navrh-jednotny-predmet.md` kap. 11. Testy `item/seating/seatin
 9. Vlastní šablona osazení popíše (`seating { kinds, above, maxAbove, rim }`), editor šablon ho ukáže, `evaluate` upozorní,
    když chybí.
 10. Hlídač: vestavěná šablona s výřezem v ploše bez osazení neprojde testem.
+11. **Deska v náhledu** (doplnění uživatele 2026-12-22): předmět s osazením má v náhledu i kus desky s otvorem – pod mísou,
+    kolem ní, nebo na jejím okraji. Platí pro dlaždice Vlastních šablon v Knihovně, nástroj Předmět, typ a editor šablon;
+    změna osazení nebo míry nad deskou náhled hned překreslí. Předmět bez osazení má náhled beze změny.
+12. Deska je jen v náhledu: nemění model, míry, výkaz ani IFC. V editoru šablon jde přepnout na jiné osazení nebo vypnout.
 
 ## Rozhodl Code – osazení (k potvrzení)
 
@@ -352,4 +356,8 @@ Návrh a soupis: `navrh-jednotny-predmet.md` kap. 11. Testy `item/seating/seatin
 10. Výchozí osazení nechá předmět přesně, jak je nakreslený v šabloně (i s dílem pod deskou, např. sifonem).
 11. První vložení s jiným než výchozím osazením založí jediný typ; další typ vznikne, až když v projektu už jiný je.
     Kopie se od původního typu liší jen osazením, typ jiného výrobku se stejnými mírami se nepoužije.
-12. `SCHEMA_VERSION` se podle zadání nezvyšuje (145 na základně `nahledy/tvary3d` ještě není v `main`).
+12. Náhled s deskou je **pohled zepředu s deskou v řezu** středem otvoru – rozdíl je vidět i na malé dlaždici; ve 3D
+    editoru je deska poloprůhledná. Tloušťka 38 mm, přesah 15 % předmětu (25–90 mm).
+13. Nástroj Předmět a typ obrázek dosud neměly; dostaly ho jen předměty s osazením, ostatní zůstaly bez něj.
+14. Dlaždice ukazuje výchozí osazení šablony; volba Deska v editoru je jen pro zobrazení a neukládá se.
+15. `SCHEMA_VERSION` se podle zadání nezvyšuje (145 na základně `nahledy/tvary3d` ještě není v `main`).

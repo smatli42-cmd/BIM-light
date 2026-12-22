@@ -10,7 +10,8 @@ import { dolly, useEditorViewer, useLook } from '../cabinet-editor/Editor3D.tsx'
 import { setMainView } from '../cabinet-editor/main-view.ts';
 import { frontAlong, Mini3D } from '../cabinet-editor/Mini3D.tsx';
 import { badPart } from './TemplateStage.tsx';
-import { templateSolids3d } from './template-solids.ts';
+import { editorCounter } from './counter.ts';
+import { counterSolids, templateSolids3d } from './template-solids.ts';
 
 const UP = 0.6;
 const [EX, EY] = [
@@ -23,11 +24,15 @@ const picked = (t: CustomTemplate) => {
 };
 
 export function TemplateMini3D({ s, t }: { s: Session; t: CustomTemplate }) {
+  const counter = editorCounter(s, t);
   return (
     <Mini3D
       s={s}
-      solids={() => templateSolids3d(s, t, templateEvaluation(s, t), badPart(s, t))}
-      id={`${t.id} ${JSON.stringify(trialOf(t))} ${badPart(s, t) ?? ''}`}
+      solids={() => [
+        ...templateSolids3d(s, t, templateEvaluation(s, t), badPart(s, t)),
+        ...counterSolids(counter),
+      ]}
+      id={`${t.id} ${JSON.stringify(trialOf(t))} ${badPart(s, t) ?? ''} ${counter?.kind ?? ''}`}
       ex={EX}
       ey={EY}
       up={UP}
@@ -64,11 +69,18 @@ export function Template3D({ s, t, win }: { s: Session; t: CustomTemplate; win: 
   const sel = picked(t).filter((id) => id !== bad);
   const pick = usePick(s, t, viewer);
   useLook(s, viewer);
-  useEffect(() => void viewer?.setSolids(templateSolids3d(s, t, e, bad)), [viewer, s.model, e, bad]);
-  useEffect(() => void viewer?.setSelection(sel), [viewer, e, sel.join()]);
+  const counter = editorCounter(s, t);
+  const wide = useRef(false);
+  wide.current = !!counter;
+  useEffect(
+    () => void viewer?.setSolids([...templateSolids3d(s, t, e, bad), ...counterSolids(counter)]),
+    [viewer, s.model, e, bad, counter],
+  );
+  useEffect(() => void viewer?.setSelection(sel), [viewer, e, counter, sel.join()]);
   useEffect(() => {
     if (!viewer) return;
-    const fit = () => (frontAlong(viewer, EX, EY, UP), dolly(viewer, 1.3));
+    // S deskou je kresba širší než předmět, přiblížení by ji uřízlo.
+    const fit = () => (frontAlong(viewer, EX, EY, UP), dolly(viewer, wide.current ? 1 : 1.3));
     fit();
     const off = setMainView(win, { zoom: (k) => dolly(viewer, k), fit, percent: () => null });
     s.changed('cursor');

@@ -1,6 +1,6 @@
 // Záhlaví editoru šablony (schválená maketa): název velkého pohledu, zkoušené hodnoty s návratem na výchozí, tlačítko
 // Zkouška rozsahů se stavem a Další ▾. Hotovo tu není – každá změna platí hned a vrátí ji Zpět.
-import type { CustomTemplate } from '@bim-light/core';
+import { SEATING_NAMES, type CustomTemplate, type SeatingKind } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import {
   resetTrial,
@@ -13,6 +13,8 @@ import {
 import { activate } from '../../session/windows.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { EditorHead } from '../kit/EditorHead.tsx';
+import { counterKind } from './counter.ts';
+import { Pick } from './inputs.tsx';
 import { TemplateMenu } from './TemplateMenu.tsx';
 import { count, paramText } from './texts.ts';
 
@@ -73,6 +75,23 @@ function FlexButton({ s, t }: { s: Session; t: CustomTemplate }) {
   );
 }
 
+/** Deska v náhledu: které osazení ukázat, nebo bez desky (celý tvar); jen u předmětu s osazením. */
+function CounterPick({ s, t }: { s: Session; t: CustomTemplate }) {
+  if (!t.seating?.kinds.length) return null;
+  return (
+    <span class="tpl-counter" title="Kus desky v náhledu ukáže, jak předmět sedí; do šablony se neukládá">
+      Deska
+      <Pick
+        value={counterKind(t) ?? 'none'}
+        testid="tpl-counter"
+        label="Deska v náhledu"
+        items={[...t.seating.kinds.map((k) => [k, SEATING_NAMES[k]] as const), ['none', 'Bez desky']]}
+        on={(v) => setTemplateUi(s, t.id, { counter: v as SeatingKind | 'none' })}
+      />
+    </span>
+  );
+}
+
 export function TemplateHead(p: { s: Session; t: CustomTemplate; index: number; suffix: string }) {
   const { s, t } = p;
   return (
@@ -81,7 +100,12 @@ export function TemplateHead(p: { s: Session; t: CustomTemplate; index: number; 
       titleTestid={`tpl-view-title${p.suffix}`}
       note={<Trial s={s} t={t} />}
       onMouseDown={() => activate(s, p.index)}
-      actions={<FlexButton s={s} t={t} />}
+      actions={
+        <>
+          <CounterPick s={s} t={t} />
+          <FlexButton s={s} t={t} />
+        </>
+      }
       moreTestid="tpl-head-more"
       more={(close) => <TemplateMenu s={s} t={t} close={close} prefix="tpl-head" />}
     />

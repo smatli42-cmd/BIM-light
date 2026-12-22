@@ -3,6 +3,7 @@
 import { wallNear } from '../cabinet/place.ts';
 import { vec } from '../geometry/index.ts';
 import type { Seating } from '../item/seating/types.ts';
+import { ROUND_BASIN } from './item-template-round.ts';
 import type { Sample, SampleContext } from './types.ts';
 
 /** Zadní hrana (líc horní stěny) a středy skříněk. */
@@ -30,6 +31,19 @@ function cabinet(c: SampleContext, x: number, box: Record<string, unknown>, name
 const put = (c: SampleContext, template: string, x: number, gap: number, seating: Seating) =>
   c.run('item.place', { template, storeyId: c.storeyId, point: vec(x, BACK - gap), seating })[0] as string;
 
+/** Táž kulatá mísa jako tři vlastní šablony s jiným výchozím osazením – dlaždice v Knihovně vedle sebe. */
+const TILES: readonly (readonly [string, Seating['kind']])[] = [
+  ['Mísa na desku', 'top'],
+  ['Mísa pod desku', 'under'],
+  ['Mísa zapuštěná', 'recessed'],
+];
+const templates = (c: SampleContext) =>
+  TILES.forEach(([name, first], i) => {
+    const kinds = [first, ...TILES.map(([, k]) => k).filter((k) => k !== first)];
+    const definition = { ...ROUND_BASIN, name, markPrefix: `UM${i + 1}`, seating: { kinds, above: '20' } };
+    c.run('itemTemplate.create', { definition });
+  });
+
 export const SEATING_SCENE: Sample = {
   key: 'osazeni',
   title: 'Osazení do desky – umyvadlo na desku, zapuštěné a pod desku, dřez a varná deska',
@@ -40,7 +54,9 @@ export const SEATING_SCENE: Sample = {
     'mísy) a pod desku (okraj pod deskou, otvor podle vnitřku mísy); vpravo dřez pod desku a varná deska do roviny. ' +
     'V Obsahu je řez každým předmětem a podélný řez umyvadly. Zkus: najeď na umyvadlo, dvakrát Tab (skříňka → deska → umyvadlo) a klikni; v info boxu u typu přepni ' +
     'Osazení do desky nebo změň Nad deskou (0 = do roviny); v nástroji Předmět vyber Umyvadlová mísa a osazení zvol ' +
-    'před vložením; dej skříňce pod umyvadlem zásuvky – info box upozorní, do čeho mísa naráží.',
+    'před vložením – obrázek nad volbou ukáže předmět i s kusem desky; v Knihovně › Nábytek › Vlastní šablony je táž ' +
+    'mísa třikrát s jiným osazením (⋯ › Upravit šablonu: volba Deska v záhlaví přepne osazení nebo desku vypne); ' +
+    'dej skříňce pod umyvadlem zásuvky – info box upozorní, do čeho mísa naráží.',
   build(c) {
     c.run('wall.chain', {
       ...{ storeyId: c.storeyId, typeId: c.type('Zdivo 300'), closed: true },
@@ -76,5 +92,6 @@ export const SEATING_SCENE: Sample = {
     const [viewId] = Object.keys(c.model.views3d);
     const sectionBox = { min: { x: -150, y: 1200, z: -50 }, max: { x: 4690, y: 2950, z: 1700 } };
     c.run('view3d.setSectionBox', { viewId, sectionBox });
+    templates(c);
   },
 };

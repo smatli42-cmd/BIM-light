@@ -7,6 +7,7 @@ import {
   stairTriangles,
   type ItemSolid,
   type PartSolid,
+  type PreviewCounter,
   type Vec3,
 } from '@bim-light/core';
 import type { CustomTemplate, TemplateEvaluation } from '@bim-light/core';
@@ -100,3 +101,21 @@ export function templateSolids3d(
     ];
   });
 }
+
+/** Kus desky v náhledu: poloprůhledný, aby byl vidět i předmět pod ní. */
+export const counterSolids = (c: PreviewCounter | null): Solid[] =>
+  c
+    ? [
+        {
+          ...{ elementId: '', materialId: null, color: cssVar('--muted'), opacity: 0.35 },
+          slabs: [
+            {
+              ...{ z0: c.z0, z1: c.z1 },
+              shape: c.polygons.map((p) =>
+                [p.outer, ...p.holes].map((r) => r.map((q): [number, number] => [q.x, -q.y])),
+              ),
+            },
+          ],
+        },
+      ]
+    : [];

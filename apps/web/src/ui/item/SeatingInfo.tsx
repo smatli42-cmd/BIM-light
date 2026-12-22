@@ -2,6 +2,7 @@
 // i v nástroji Předmět před vložením. Ukáže se jen předmětu, který jde zapustit; míra nad deskou jen u zapuštěného.
 import {
   aboveFixed,
+  fullParams,
   maxAbove,
   resolveSeating,
   SEATING_NAMES,
@@ -16,6 +17,7 @@ import {
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Num, Seg } from '../stair/StairFields.tsx';
+import { SeatedPreview } from './SeatedPreview.tsx';
 
 export function SeatingFields(p: {
   t: ItemTemplate;
@@ -58,10 +60,17 @@ export function SeatingFields(p: {
 
 /** Osazení typu vybraného kusu a upozornění, že zapuštěná část naráží do skříňky. */
 export function TypeSeating({ s, type, it }: { s: Session; type: ItemType; it: Item }) {
+  const t = typeTemplate(s.model, type);
   return (
     <>
+      <SeatedPreview
+        t={t}
+        params={fullParams(t, type.params)}
+        value={type.seating}
+        testid="item-type-preview"
+      />
       <SeatingFields
-        t={typeTemplate(s.model, type)}
+        t={t}
         params={type.params}
         value={type.seating}
         testid="item-seating"

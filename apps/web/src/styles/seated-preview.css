@@ -1,0 +1,35 @@
+/* Náhled předmětu s kusem desky (základ 19): předmět silnou čarou, deska tlumeně. */
+.seat-slab {
+  fill: color-mix(in srgb, var(--muted) 32%, var(--paper));
+  stroke: var(--muted);
+  stroke-width: 0.8;
+  pointer-events: none;
+}
+.seat-slab.plan {
+  fill: color-mix(in srgb, var(--muted) 22%, transparent);
+}
+.seat-preview {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+}
+.seat-item {
+  fill: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  stroke: color-mix(in srgb, var(--ink) 85%, var(--paper));
+  stroke-width: 1.2;
+}
+.tpl-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.tpl-counter select.tpl-sel {
+  height: 2.25rem;
+  min-height: 0;
+  color: var(--ink);
+  font-size: var(--fs-xs);
+}

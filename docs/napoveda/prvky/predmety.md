@@ -136,6 +136,9 @@ na předmět v desce se dostaneš klávesou **Tab** (název prvku je ve stavové
 - **Pod desku:** okraj je pod deskou, otvor odpovídá vnitřku mísy. V půdorysu je vidět jen to, co je otvorem vidět;
   zakrytý okraj kreslí jemná podrobnost čárkovaně.
 
+Obrázek nad volbou ukáže předmět zepředu i s **kusem desky** v řezu a hned se změní podle osazení a míry. Deska je
+jen v náhledu, do projektu se nevkládá; stejně ji ukážou dlaždice vlastních šablon v Knihovně.
+
 Osazení patří **typu**, takže se změní u všech jeho kusů. Potřebuješ-li totéž umyvadlo dvakrát jinak, zvol osazení
 před vložením: program založí druhý typ („Umyvadlová mísa – pod desku“). Dřez umí zapuštěné a pod desku, varná deska
 jen zapuštěné, proto ukáže jen míru Nad deskou.

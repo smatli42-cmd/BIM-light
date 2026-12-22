@@ -39,9 +39,13 @@ test('základ 19 osazení: nástroj Předmět vloží mísu pod desku, info box 
   await palTool(page, 'item');
   await page.getByTestId('item-new-template').selectOption('chair');
   await expect(page.getByTestId('item-new-seating')).toHaveCount(0);
+  await expect(page.getByTestId('item-new-preview')).toHaveCount(0);
   await page.getByTestId('item-new-template').selectOption('washbasinTop');
   await expect(page.getByTestId('item-new-seating-above')).toHaveCount(0);
+  const slab = page.getByTestId('item-new-preview').getByTestId('seat-slab');
+  await expect(slab).toHaveAttribute('data-kind', 'top');
   await page.getByTestId('item-new-seating-under').click();
+  await expect(slab).toHaveAttribute('data-kind', 'under');
   await clickAt(page, 450, 490);
   await expect.poll(async () => (await list(page)).items.length).toBe(1);
   expect((await last(page)).type.seating?.kind).toBe('under');
@@ -55,12 +59,16 @@ test('základ 19 osazení: nástroj Předmět vloží mísu pod desku, info box 
   await clickAt(page, 450, 300);
   await expect(page.getByTestId('item-seating')).toBeVisible();
   await page.getByTestId('item-seating-recessed').click();
+  const typeSlab = page.getByTestId('item-type-preview').getByTestId('seat-slab');
+  await expect(typeSlab).toHaveAttribute('data-kind', 'recessed');
+  const at20 = await typeSlab.getAttribute('d');
   await page.getByTestId('item-seating-above').fill('0');
   await page.getByTestId('item-seating-above').press('Enter');
   await expect
     .poll(async () => (await last(page)).type.seating)
     .toMatchObject({ kind: 'recessed', above: 0 });
   expect((await last(page)).it.cutouts?.[0]?.width).toBeCloseTo(500, 0);
+  await expect(typeSlab).not.toHaveAttribute('d', at20!);
 
   await expect(page.getByTestId('item-seating-clash')).toHaveCount(0);
   await run(page, 'cabinet.setSpace', { cabinetId: cabinet, path: [], front: 'drawers', drawers: 4 });
@@ -94,4 +102,28 @@ test('základ 19 osazení: editor šablon – povolená osazení, výchozí a vz
   await fill(page, 'tpl-seating-above', '12');
   await expect.poll(seating).toMatchObject({ kinds: ['recessed', 'top'] });
   await expect.poll(async () => String((await seating())?.above)).toBe('12');
+});
+
+test('základ 19 osazení 11: dlaždice v Knihovně ukážou desku podle osazení, v editoru šablon jde přepnout a vypnout', async ({
+  page,
+}) => {
+  await openFlag(page, '&ukazka=osazeni');
+  await t(page, 'tab-library').click();
+  await t(page, 'lib-tab-furniture').click();
+  await t(page, 'lib-furn-own').getByRole('button').first().click();
+  const tile = (name: string) => t(page, 'lib-furn-own-grid').locator('.lib-tile').filter({ hasText: name });
+  await expect(tile('Mísa na desku').getByTestId('seat-slab')).toHaveAttribute('data-kind', 'top');
+  await expect(tile('Mísa zapuštěná').getByTestId('seat-slab')).toHaveAttribute('data-kind', 'recessed');
+  await expect(tile('Mísa pod desku').getByTestId('seat-slab')).toHaveAttribute('data-kind', 'under');
+
+  await tile('Mísa na desku').locator('.lib-dots').click();
+  await t(page, 'lib-own-edit').click();
+  const before = await page.evaluate(() => JSON.stringify(window.__bim!.model()));
+  const slab = t(page, 'tpl-stage-front').getByTestId('seat-slab');
+  await expect(slab).toHaveAttribute('data-kind', 'top');
+  await t(page, 'tpl-counter').selectOption('under');
+  await expect(slab).toHaveAttribute('data-kind', 'under');
+  await t(page, 'tpl-counter').selectOption('none');
+  await expect(page.getByTestId('seat-slab')).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.stringify(window.__bim!.model()))).toBe(before);
 });

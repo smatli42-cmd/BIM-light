@@ -15,6 +15,8 @@ import { NO_ZOOM, useZoomControl, zoomAt } from '../assembly-editor/stage-zoom.t
 import { usePicBox } from '../assembly-editor/use-pic-box.ts';
 import { setCursorAt, setMainView } from '../cabinet-editor/main-view.ts';
 import { Icon } from '../icons/Icon.tsx';
+import { editorCounter } from './counter.ts';
+import { CounterShape, withCounter } from './CounterShape.tsx';
 import { draftPart } from './draft-of.ts';
 import { ShapeMenu } from './ShapeMenu.tsx';
 import { layoutDims } from './stage-dims.ts';
@@ -75,7 +77,8 @@ export function TemplateStage({ s, t, view, win }: Props & { win: number }) {
   const u = templateUi(t.id);
   const e = templateEvaluation(s, t);
   const shapes = templateShapes(e.solids, view);
-  const bounds = viewBounds(t, e, view, shapes);
+  const counter = editorCounter(s, t);
+  const bounds = withCounter(viewBounds(t, e, view, shapes), counter, view);
   const map = box && stageMap(bounds, view, box.w, box.h, true, zoom);
   const gap = shownGap(s, t);
   const dims = templateDims(t, e, view, { part: u.part, all: u.dimTool, gap });
@@ -107,8 +110,13 @@ export function TemplateStage({ s, t, view, win }: Props & { win: number }) {
     >
       {box && map && (
         <svg viewBox={`0 0 ${box.w} ${box.h}`} aria-hidden="true">
-          <StageBase map={map} bounds={bounds} w={box.w} floor={view !== 'plan'} empty={!t.parts.length} />
-          <StageShapes shapes={shapes} map={map} sel={u.part} bad={badPart(s, t)} />
+          <StageBase
+            {...{ map, bounds, w: box.w, empty: !t.parts.length }}
+            floor={view !== 'plan' && !counter}
+          />
+          <CounterShape counter={counter} view={view} map={map}>
+            <StageShapes shapes={shapes} map={map} sel={u.part} bad={badPart(s, t)} />
+          </CounterShape>
           <DimLines list={list} />
         </svg>
       )}
@@ -142,14 +150,20 @@ export function SmallView({ s, t, view }: Props) {
   const { ref, box } = usePicBox<HTMLSpanElement>();
   const e = templateEvaluation(s, t);
   const shapes = templateShapes(e.solids, view);
-  const bounds = viewBounds(t, e, view, shapes);
+  const counter = editorCounter(s, t);
+  const bounds = withCounter(viewBounds(t, e, view, shapes), counter, view);
   const map = box && stageMap(bounds, view, box.w, box.h, false, NO_ZOOM);
   return (
     <span class="tpl-small" ref={ref}>
       {box && map && (
         <svg viewBox={`0 0 ${box.w} ${box.h}`} aria-hidden="true">
-          <StageBase map={map} bounds={bounds} w={box.w} floor={view !== 'plan'} empty={!t.parts.length} />
-          <StageShapes shapes={shapes} map={map} sel={templateUi(t.id).part} bad={badPart(s, t)} />
+          <StageBase
+            {...{ map, bounds, w: box.w, empty: !t.parts.length }}
+            floor={view !== 'plan' && !counter}
+          />
+          <CounterShape counter={counter} view={view} map={map}>
+            <StageShapes shapes={shapes} map={map} sel={templateUi(t.id).part} bad={badPart(s, t)} />
+          </CounterShape>
         </svg>
       )}
     </span>
