@@ -248,6 +248,9 @@ test(`${M} / část 1: Nastavit výšku podlaží, Skrýt, Zobrazit vše a dokon
   await pick(page, [off.id]);
   await page.getByTestId('beam-storey-fix').click();
   await expect.poll(elevation).toBe(4000);
+  // Trám zůstal ve skutečné výšce, upozornění zmizelo; jedno Zpět vrátí podlaží i trámy.
+  expect((await row(page, off.id)).start.z).toBe(off.start.z - 4000);
+  await expect(page.getByTestId('beam-storey-warn')).toHaveCount(0);
   await page.getByTestId('undo').click();
   await expect.poll(elevation).toBe(0);
   await section(page, 'view');

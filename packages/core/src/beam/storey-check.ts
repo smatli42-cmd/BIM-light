@@ -2,6 +2,7 @@
 // založené ve výšce 0 a krov o 6 m výš – výšky v info boxu jsou pak nesrozumitelné. Návrh: nastavit
 // výšku podlaží na horní líc nejvyššího stropu pod ním (strop jiného podlaží nad úrovní tohoto podlaží).
 import type { Model } from '../model/types.ts';
+import { storeyFixProblem } from '../model/storey-use.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Beam } from './types.ts';
 
@@ -13,17 +14,20 @@ export function beamOffStorey(m: Model, b: Beam): boolean {
 }
 
 /**
- * Výška podlaží podle stropu pod ním: horní líc nejvyšší nosné desky jiného podlaží, který leží nad úrovní
- * tohoto podlaží (podlaží Krov ve výšce 0, strop 2.NP v 6,25 m → 6250); null = není co nastavit.
+ * Výška podlaží podle stropu pod trámem mimo podlaží: horní líc nejvyšší nosné desky jiného podlaží, který leží
+ * nad úrovní podlaží trámu a pod trámem (podlaží Krov ve výšce 0, strop 2.NP v 6,25 m → 6250); null = není co
+ * nastavit (i když je na podlaží něco, co stojí na jeho podlaze – úroveň je pak skutečná).
  */
-export function storeyElevationFromSlabBelow(m: Model, storeyId: string): number | null {
-  const st = m.storeys[storeyId];
-  if (!st) return null;
+export function storeyElevationFromSlabBelow(m: Model, b: Beam): number | null {
+  const st = m.storeys[b.storeyId];
+  if (!st || storeyFixProblem(m, st.id)) return null;
+  const low = st.elevation + Math.min(b.start.z, b.end.z);
   const tops = Object.values(m.elements).flatMap((e) =>
-    e.category === 'slab' && e.storeyId !== storeyId && e.slabFunction === 'structure'
+    e.category === 'slab' && e.storeyId !== st.id && e.slabFunction === 'structure'
       ? [slabLevels(m, e).top]
       : [],
   );
-  const above = tops.filter((z) => z > st.elevation + 1);
+  // Pata trámu smí být ve skladbě stropu (méně než 0,5 m – tam už trám není „pod podlažím“).
+  const above = tops.filter((z) => z > st.elevation + 1 && z <= low + 500);
   return above.length ? Math.round(Math.max(...above)) : null;
 }

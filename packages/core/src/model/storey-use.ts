@@ -8,6 +8,7 @@ import { storeyStack } from './storeys.ts';
 import type { Model } from './types.ts';
 import { omitIds } from './update.ts';
 import { ELEMENT_KINDS, rulesFor } from '../rules/cross-rules.ts';
+import type { ElementKind } from '../rules/kind-types.ts';
 import { itemsOfKind, itemStorey, storeyItems, type ModelItem } from '../rules/items.ts';
 
 export interface StoreyUse {
@@ -44,6 +45,25 @@ export function storeyUse(model: Model, storeyId: Id): StoreyUse {
   const items = storeyItems(model, storeyId);
   const dimensions = items.filter((it) => rulesFor(it.kind).annotation).length;
   return { elements: items.length - dimensions + reachingItems(model, storeyId), dimensions };
+}
+
+/** Druhy, které se měří od podlahy: podlaží s nimi má úroveň skutečnou. */
+const ON_FLOOR: readonly ElementKind[] = ['room', 'cabinet', 'item', 'worktop', 'electro'];
+
+/**
+ * Proč nejde opravit úroveň podlaží se zachováním konstrukcí (`storey.update` s `keepElements`), nebo null:
+ * místnosti a vybavení stojí na podlaze, obsah propojené skupiny by se změnil i na jiných podlažích.
+ */
+export function storeyFixProblem(model: Model, storeyId: Id): string | null {
+  const name = model.storeys[storeyId]?.name ?? '';
+  if (storeyItems(model, storeyId).some((it) => ON_FLOOR.includes(it.kind)))
+    return `Na podlaží ${name} jsou místnosti nebo vybavení, jeho úroveň je skutečná; přesuň trám na jiné podlaží`;
+  const linked = Object.values(model.groups).some(
+    (g) =>
+      g.storeyId === storeyId &&
+      Object.values(model.groups).some((x) => x.id !== g.id && x.typeId === g.typeId),
+  );
+  return linked ? `Na podlaží ${name} je propojená skupina; nejdřív ji osamostatni` : null;
 }
 
 const toStorey = (ref: LevelRef, storeyId: Id): boolean => ref.kind === 'storey' && ref.storeyId === storeyId;

@@ -109,7 +109,7 @@ function StoreyStrip({ s, beams }: { s: Session; beams: readonly Beam[] }) {
   const b = beams.find((x) => beamOffStorey(s.model, x));
   if (!b) return null;
   const st = s.model.storeys[b.storeyId];
-  const z = storeyElevationFromSlabBelow(s.model, b.storeyId);
+  const z = storeyElevationFromSlabBelow(s.model, b);
   const low = Math.min(b.start.z, b.end.z);
   const level = z === null ? '' : (z / 1000).toFixed(3).replace('.', ',');
   return (
@@ -121,8 +121,8 @@ function StoreyStrip({ s, beams }: { s: Session; beams: readonly Beam[] }) {
         z !== null && (
           <Btn
             testid="beam-storey-fix"
-            title={`Nastaví výšku podlaží na ${level} (strop pod ním); trámy jdou s podlažím`}
-            onClick={() => s.run('storey.update', { storeyId: b.storeyId, elevation: z })}
+            title={`Nastaví výšku podlaží na ${level} (strop pod ním); konstrukce zůstanou na místě`}
+            onClick={() => s.run('storey.update', { storeyId: b.storeyId, elevation: z, keepElements: true })}
           >
             Nastavit výšku podlaží {st?.name} na {level}
           </Btn>

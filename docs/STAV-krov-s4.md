@@ -33,7 +33,8 @@ podle role, jde změnit; každá metoda = jeden příkaz, stejně pro AI):
   výšce „Výška začátku“, konce k hornímu líci krokví (vztah).
 - **Podlaží:** krov se kreslí do podlaží podkroví (výška podlaží = horní líc stropu pod ním). Trám o víc než
   konstrukční výšku + 1,5 m nad svým podlažím ukáže v info boxu upozornění s tlačítkem **Nastavit výšku
-  podlaží na strop pod ním** (`storey.update`; trámy jdou s podlažím). `beam.list` vrací `place`, `offStorey`.
+  podlaží na strop pod ním** (`storey.update` s `keepElements`; konstrukce zůstanou na místě, Rozhodl Code 24
+  v `STAV-vikyr.md`). `beam.list` vrací `place`, `offStorey`.
 - Při shodné vzdálenosti se klikem vybere menší prvek (sloupek pod vaznicí). Ruční posun trámu nebo konce
   vazbu umístění zruší. Testy `beam/place.test.ts`, AI `ai/scenario-place.test.ts`, e2e `krov-pudorys.spec.ts`.
 

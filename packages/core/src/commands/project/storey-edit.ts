@@ -11,6 +11,7 @@ import { storeyUse, withoutStoreyRefs } from '../../model/storey-use.ts';
 import { storeyOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { relevelStorey } from './storey-keep.ts';
 
 const EPS = 0.001;
 
@@ -34,13 +35,17 @@ export const storeyUpdate = defineCommand<{
   name?: string;
   elevation?: number;
   height?: number;
+  keepElements?: boolean;
 }>({
   name: 'storey.update',
   label: 'Upravit podlaží',
   description:
     'Změní název (přejmenuje i pracovní okna podlaží; ručně daný název se pak už nepřečísluje), úroveň (mm ' +
     'nad ±0,000) nebo konstrukční výšku podlaží. Podlaží nad ním se posunou (jako Archicad); výšky stěn ' +
-    'vázaných na podlaží se přepočítají samy.',
+    'vázaných na podlaží se přepočítají samy. keepElements s elevation = oprava špatně založené úrovně ' +
+    '(krov na podlaží ve výšce 0): ostatní podlaží stojí a stěny, desky, střechy, krov, vikýře i schodiště ' +
+    'zůstanou ve skutečné výšce, jen se přepočte jejich výška nad podlažím; podlaží s místnostmi nebo ' +
+    'vybavením odmítne.',
   group: 'Projekt',
   params: S.object(
     {
@@ -48,15 +53,23 @@ export const storeyUpdate = defineCommand<{
       name: { type: 'string' },
       elevation: S.number('mm'),
       height: S.number('mm', { exclusiveMinimum: 0 }),
+      keepElements: {
+        type: 'boolean',
+        description: 'konstrukce zůstanou ve skutečné výšce (jen s elevation)',
+      },
     },
     ['storeyId'],
   ),
-  run(model, p) {
+  run(model, p, ctx) {
     const s = storeyOf(model, p.storeyId);
     const name = p.name?.trim();
     if (p.name !== undefined && !name) fail('invalid', 'Název podlaží nesmí být prázdný');
     const m = name ? renameStorey(model, s.id, name) : model;
     if (p.elevation === undefined && p.height === undefined) return { model: m };
+    if (p.keepElements && p.elevation !== undefined) {
+      const kept = relevelStorey(m, m.storeys[s.id] ?? s, p.elevation, p.height, ctx.newId);
+      return { model: renumberStoreys(kept, s.buildingId) };
+    }
     const changed = restack(m, m.storeys[s.id] ?? s, p.elevation ?? s.elevation, p.height ?? s.height);
     const storeys = { ...m.storeys };
     for (const st of changed) storeys[st.id] = st;
