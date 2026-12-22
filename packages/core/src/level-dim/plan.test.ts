@@ -38,6 +38,14 @@ describe('výšková kóta v půdorysu (české zvyklosti, Ardit)', () => {
     expect(ps.some((p) => p.kind === 'fill')).toBe(false);
   });
 
+  it('fronta-nalezu-2 / DP-13: podhled nad rovinou řezu kóta nebere, vyvýšenou podlahu ano', () => {
+    const f = fixture();
+    floor(f, 150);
+    floor(f, 2600);
+    const [id] = f.run('planLevelDim.create', { storeyId: f.storeyId, point: v(2000, 1500) });
+    expect(texts(prims(f, id as string))).toEqual(['+0,150']);
+  });
+
   it('ČSN 01 3420 / asociativita: kóta bere horní líc desky pod bodem a přepočítá se; bez desky úroveň podlaží', () => {
     const f = fixture();
     const slab = floor(f, 150);
