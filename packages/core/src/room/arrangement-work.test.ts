@@ -39,6 +39,14 @@ describe('fronta 26-1: obrysy místností', () => {
     expect(pairs(80)).toBeLessThan((80 * 4) ** 2 / 5);
   });
 
+  it('fronta 26-1: obrys omylem v obrovské vzdálenosti výpočet nezastaví', () => {
+    const near = square(0, 0, 900);
+    const far = [vec(5000, 0), vec(1e12, 0), vec(1e12, 900), vec(5000, 900)];
+    expect(freeSpaceLoops([near, far])).toHaveLength(2);
+    const lost = [vec(5000, 0), vec(Infinity, 0), vec(Infinity, 900), vec(5000, 900)];
+    expect(() => freeSpaceLoops([near, lost])).not.toThrow();
+  });
+
   it('fronta 26-1: mřížka 6 × 5 polí má všech 30 místností uzavřených se správnou plochou', () => {
     const g = wallGrid(6, 5);
     const geo = [...allRoomGeometry(g.editor.model).values()];

@@ -41,8 +41,17 @@ function splitParams(s: Seg, o: Seg): number[] {
 }
 
 type Box = readonly [number, number, number, number];
-/** Šířka svislého pásu, do kterých se hrany rozdělí (mm). */
+/** Nejmenší šířka svislého pásu, do kterých se hrany rozdělí (mm), a nejvyšší počet pásů. */
 const STRIP = 1000;
+const MAX_STRIPS = 1000;
+
+/** Šířka pásu podle rozsahu hran: stěna omylem v dálce pásy jen rozšíří (nečíslo = jediný pás). */
+function stripWidth(box: readonly Box[]): number {
+  const from = box.reduce((v, b) => Math.min(v, b[0]), Infinity);
+  const to = box.reduce((v, b) => Math.max(v, b[2]), -Infinity);
+  const width = Math.max(STRIP, (to - from) / MAX_STRIPS);
+  return Number.isFinite(width) ? width : 0;
+}
 
 /**
  * Pro každou hranu hrany, jejichž obálky se s její potkají (do 1 mm). Hrany jsou rozdělené do svislých pásů,
@@ -50,7 +59,9 @@ const STRIP = 1000;
  */
 function neighboursOf(box: readonly Box[]): (i: number) => number[] {
   const strips = new Map<number, number[]>();
-  const range = (b: Box) => [Math.floor((b[0] - 1) / STRIP), Math.floor((b[2] + 1) / STRIP)] as const;
+  const width = stripWidth(box);
+  const range = (b: Box) =>
+    width ? ([Math.floor((b[0] - 1) / width), Math.floor((b[2] + 1) / width)] as const) : ([0, 0] as const);
   box.forEach((b, i) => {
     const [from, to] = range(b);
     for (let k = from; k <= to; k++) {
