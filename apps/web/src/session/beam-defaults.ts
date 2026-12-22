@@ -2,7 +2,7 @@
 // role, typ (průřez; „podle role“ = výchozí průřez role), výška začátku a konce nad podlažím (základ 12),
 // natočení a zarovnání osy. Stav rozhraní mimo model, jeden na session.
 import {
-  DEFAULT_BEAM_TYPE,
+  defaultBeamTypeId,
   DEFAULT_V_ALIGN,
   type BeamHAlign,
   type BeamPoint,
@@ -49,7 +49,7 @@ export function beamDefaults(s: Session): BeamDefaults {
 /** Typ, který nový trám dostane (zvolený, nebo výchozí průřez role). */
 export const beamTypeOfDefaults = (s: Session): Id => {
   const d = beamDefaults(s);
-  return d.typeId || DEFAULT_BEAM_TYPE[d.role];
+  return d.typeId || defaultBeamTypeId(s.model, d.role);
 };
 
 /** Zarovnání osy, se kterým se kreslí (zvolené, nebo výchozí role). */

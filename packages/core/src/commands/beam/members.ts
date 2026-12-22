@@ -2,7 +2,7 @@
 // – pásek ve svislé rovině vaznice na střed sloupku pod daným úhlem, kleštiny po obou stranách krokví).
 // Konce jsou zakončené k lícům prvků a osa má uložené umístění (Beam.place, 2026-11-29) – pásek i kleštiny
 // sledují posun sloupku, vaznice i krokví a jejich parametry jdou změnit (member-edit.ts).
-import { DEFAULT_BEAM_TYPE } from '../../beam/library.ts';
+import { defaultBeamType } from '../../beam/type-defaults.ts';
 import { BRACE_DEFAULTS, braceAxis } from '../../beam/brace.ts';
 import { collarAxis, type MemberAxis } from '../../beam/members.ts';
 import type { Beam } from '../../beam/types.ts';
@@ -26,7 +26,7 @@ export const ANGLE_TEXT = 'úhel pásku od vodorovné (°, 20–70)';
 
 /** Výška průřezu pásku (typ z parametru nebo výchozí typ pásku). */
 export const braceTypeHeight = (m: Model, typeId?: string) =>
-  m.beamTypes[typeId ?? DEFAULT_BEAM_TYPE.brace]?.height ?? 100;
+  (typeId ? m.beamTypes[typeId] : defaultBeamType(m, 'brace'))?.height ?? 100;
 
 export const beamBrace = defineCommand<{
   postId: string;
@@ -138,7 +138,7 @@ export function collarPairBeams(
     ...(o.typeId && { typeId: o.typeId }),
     ...(o.status && { status: o.status }),
   };
-  const width = model.beamTypes[o.typeId ?? DEFAULT_BEAM_TYPE.collar]?.width ?? 60;
+  const width = (o.typeId ? model.beamTypes[o.typeId] : defaultBeamType(model, 'collar'))?.width ?? 60;
   return ([1, -1] as const).map((side) =>
     newBeam(
       model,

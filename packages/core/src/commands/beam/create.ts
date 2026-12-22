@@ -1,7 +1,7 @@
 // Příkaz: nový trám (S4a). Osa ze dvou 3D bodů (z nad úrovní podlaží, základ 12), typ = průřez + materiál;
 // bez typu se vezme výchozí průřez role (krokev 80/160, vaznice 160/200…).
 import { autoJoinCuts } from '../../beam/auto-join.ts';
-import { DEFAULT_BEAM_TYPE } from '../../beam/library.ts';
+import { defaultBeamType, typeEndCuts } from '../../beam/type-defaults.ts';
 import {
   BEAM_IFC,
   type Beam,
@@ -51,7 +51,8 @@ export const beamCreate = defineCommand<BeamCreateParams>({
   description:
     'Vytvoří trám krovu (krokev, vaznici, sloupek…). start a end = body osy {x, y, z} v mm, z = výška nad ' +
     'úrovní podlaží storeyId. typeId = typ trámu (průřez + materiál, dotaz beamType.list); bez něj výchozí ' +
-    'průřez role. role určuje třídu IFC (sloupek = IfcColumn, obecný = IfcBeam, ostatní IfcMember). ' +
+    'průřez role. Bez role platí výchozí prvek krovu typu (jinak obecný trám) a bez startCut / endCut výchozí ' +
+    'zakončení typu. role určuje třídu IFC (sloupek = IfcColumn, obecný = IfcBeam, ostatní IfcMember). ' +
     'rotation = natočení průřezu kolem osy (°), vAlign / hAlign = kde leží osa v průřezu (výchozí střed). ' +
     'status = stávající / bourání / nový (zaměřený krov = existing). startCut / endCut = zakončení konců ' +
     '(square = kolmo, vertical = svisle, horizontal = vodorovně, angle + angle °, element + elementId trámu / desky). ' +
@@ -84,8 +85,9 @@ export const beamCreate = defineCommand<BeamCreateParams>({
   ),
   run(model, p, ctx) {
     const storey = storeyOf(model, p.storeyId);
-    const role = p.role ?? 'beam';
-    const type = p.typeId ? beamTypeOf(model, p.typeId) : model.beamTypes[DEFAULT_BEAM_TYPE[role]];
+    const own = p.typeId ? beamTypeOf(model, p.typeId) : undefined;
+    const role = p.role ?? own?.role ?? 'beam';
+    const type = own ?? defaultBeamType(model, role);
     if (!type) fail('not-found', 'V projektu chybí výchozí typ trámu; zadej typeId');
     checkAxis(p.start, p.end);
     const beam: Beam = {
@@ -105,7 +107,9 @@ export const beamCreate = defineCommand<BeamCreateParams>({
       hAlign: p.hAlign ?? 'center',
     };
     const auto = p.autoJoin ? autoJoinCuts(model, beam) : {};
+    // Zakončení: zadané, pak připojení k prvku, na kterém konec leží, pak výchozí typu.
     const cuts = {
+      ...typeEndCuts(model, beam, type),
       ...auto,
       ...(p.startCut && { startCut: checkCut(model, beam, p.startCut) }),
       ...(p.endCut && { endCut: checkCut(model, beam, p.endCut) }),
