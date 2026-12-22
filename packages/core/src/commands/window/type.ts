@@ -1,7 +1,7 @@
 // Příkazy typu okna / dveří (etapa 4, katalog okna-dveře 2, 4, 10–15): nový ze šablony, úprava
-// parametrů, duplikát, smazání. Změna rozměru typu přepočítá všechny jeho instance (otvory).
+// parametrů, smazání (kopie: type-copy.ts). Změna rozměru typu přepočítá všechny jeho instance (otvory).
 import type { Id } from '../../ids/index.ts';
-import { nextMark, windowTypeInstanceIds } from '../../window/describe.ts';
+import { windowTypeInstanceIds } from '../../window/describe.ts';
 import {
   PLACEMENT_REFS,
   REVEAL_KINDS,
@@ -17,16 +17,16 @@ import { S, type JsonSchema } from '../schema.ts';
 import { HANDLES, LOCKS, ROSETTES } from '../../window/hardware.ts';
 import { defineCommand, fail } from '../types.ts';
 import { ROOF_PATCH_SCHEMA, roofPatched, type RoofPatch } from './roof-patch.ts';
-import { createFromTemplate, putType, syncInstances, TEMPLATE_KEY, typeOf } from './shared.ts';
+import { ANY_TEMPLATE_KEY, createFromTemplate, putType, syncInstances, typeOf } from './shared.ts';
 
 export const windowTypeCreate = defineCommand<{ template: string; name?: string }>({
   name: 'windowType.create',
   label: 'Nový typ okna / dveří',
   description:
-    'Vytvoří typ okna nebo dveří ze šablony (windowTemplate.list) s další volnou značkou (O1, O2… / ' +
-    'D1…). Typ je kopie šablony s odkazem na původ (základ 21). Vrací id typu.',
+    'Vytvoří typ okna, dveří nebo střešního okna ze šablony (windowTemplate.list) s další volnou značkou ' +
+    '(O1, O2… / D1…). Typ je kopie šablony s odkazem na původ (základ 21). Vrací id typu.',
   group: 'Okno',
-  params: S.object({ template: TEMPLATE_KEY, name: { type: 'string' } }, ['template']),
+  params: S.object({ template: ANY_TEMPLATE_KEY, name: { type: 'string' } }, ['template']),
   run(model, p, ctx) {
     const t = createFromTemplate(model, p.template, ctx.newId, p.name);
     return { model: putType(model, t), created: [t.id] };
@@ -213,24 +213,6 @@ export const windowTypeUpdate = defineCommand<Patch & { typeId: Id }>({
     const dup = Object.values(model.windowTypes).find((x) => x.id !== t.id && x.mark === t.mark);
     if (dup) fail('invalid', `Značku ${t.mark} už má typ ${dup.name}`);
     return { model: syncInstances(putType(model, t), t.id) };
-  },
-});
-
-export const windowTypeDuplicate = defineCommand<{ typeId: Id; name?: string }>({
-  name: 'windowType.duplicate',
-  label: 'Duplikovat typ okna / dveří',
-  description: 'Kopie typu s další volnou značkou (a názvem „… kopie“). Vrací id nového typu.',
-  group: 'Okno',
-  params: S.object({ typeId: S.id, name: { type: 'string' } }, ['typeId']),
-  run(model, p, ctx) {
-    const src = typeOf(model, p.typeId);
-    const t: WindowType = {
-      ...src,
-      id: ctx.newId(),
-      mark: nextMark(model, src.kind),
-      name: p.name ?? `${src.name} kopie`,
-    };
-    return { model: putType(model, t), created: [t.id] };
   },
 });
 
