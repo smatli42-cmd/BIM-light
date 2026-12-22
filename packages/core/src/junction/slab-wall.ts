@@ -11,7 +11,10 @@ import { clipRect, planePolygon, polygonsArea, type PlanePolygon } from '../cove
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { joinRank } from '../join-priority/rank.ts';
+import { modelMemo } from '../memo/model-memo.ts';
+import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
+import { boxed, type Boxed } from '../room/boxed.ts';
 import { slabPlan } from '../slab/plan.ts';
 import { simplePieces } from '../section/pieces.ts';
 import { signedArea, slabLevels } from '../slab/geometry.ts';
@@ -81,14 +84,41 @@ function layerSides(layers: readonly LayerGeometry[], plan: readonly PlanePolygo
   return { far: new Set(far) };
 }
 
-function pairCuts(m: Model, w: Wall, s: Slab, out: { wall: Map<number, PlanCut[]>; slab: PlanCut[] }) {
+/** Deska s hodnotami společnými pro všechny stěny (počítají se jednou, až když je první stěna potřebuje). */
+function slabFacts(m: Model, s: Slab) {
+  let levels: ReturnType<typeof slabLevels> | undefined;
+  let plan: { polys: PlanePolygon[]; box: Boxed } | undefined;
+  return {
+    s,
+    levels: () => (levels ??= slabLevels(m, s)),
+    plan: () => (plan ??= withBox(slabPlan(m, s))),
+  };
+}
+const withBox = (polys: PlanePolygon[]) => ({ polys, box: boxed(polys.flatMap((p) => p.outer)) });
+
+/** Zasahuje obrys stěny do obálky desky? Bez toho je plocha překryvu nula a průnik se nepočítá. */
+function meets(o: readonly Vec2[], b: Boxed): boolean {
+  const a = boxed(o);
+  return a.x0 <= b.x1 && b.x0 <= a.x1 && a.y0 <= b.y1 && b.y0 <= a.y1;
+}
+
+function pairCuts(
+  m: Model,
+  w: Wall,
+  slab: ReturnType<typeof slabFacts>,
+  out: { wall: Map<number, PlanCut[]>; slab: PlanCut[] },
+) {
+  const { s } = slab;
   if (!canJoinStatus(w.status, s.status)) return;
   const h = wallHeight(m, w);
-  const lv = slabLevels(m, s);
+  const lv = slab.levels();
   if (lv.bottom >= h.top || lv.top <= h.bottom) return;
-  const plan = slabPlan(m, s);
+  const { polys: plan, box } = slab.plan();
   const g = wallGeometry(m, w, Number.NEGATIVE_INFINITY);
-  if (!g.outlines.some((o) => area(plan, o) > 1)) return;
+  const near = g.outlines.filter((o) => meets(o, box));
+  if (!near.length) return;
+  countWork('slabWallPair');
+  if (!near.some((o) => area(plan, o) > 1)) return;
   const z = { bottom: lv.bottom, top: lv.top };
   const coreWall = Math.max(
     0,
@@ -106,27 +136,25 @@ function pairCuts(m: Model, w: Wall, s: Slab, out: { wall: Map<number, PlanCut[]
   });
 }
 
-const cache = new WeakMap<Model, SlabWallCuts>();
+/** Výřezy pro všechny dvojice stěna × deska modelu (hlavní model); drží se jen pro několik posledních modelů. */
+export const slabWallCuts: (m: Model) => SlabWallCuts = modelMemo(() => '', computeCuts);
 
-/** Výřezy pro všechny dvojice stěna × deska modelu (hlavní model). */
-export function slabWallCuts(m: Model): SlabWallCuts {
-  const hit = cache.get(m);
-  if (hit) return hit;
+function computeCuts(m: Model): SlabWallCuts {
   const wall = new Map<Id, Map<number, PlanCut[]>>();
   const slab = new Map<Id, PlanCut[]>();
-  const slabs = allSlabs(m).filter((s) => s.variant.kind === 'main');
+  const slabs = allSlabs(m)
+    .filter((s) => s.variant.kind === 'main')
+    .map((s) => slabFacts(m, s));
   for (const w of allWalls(m)) {
     if (w.variant.kind !== 'main') continue;
     for (const s of slabs) {
-      const out = { wall: wall.get(w.id) ?? new Map<number, PlanCut[]>(), slab: slab.get(s.id) ?? [] };
+      const out = { wall: wall.get(w.id) ?? new Map<number, PlanCut[]>(), slab: slab.get(s.s.id) ?? [] };
       pairCuts(m, w, s, out);
       if (out.wall.size) wall.set(w.id, out.wall);
-      if (out.slab.length) slab.set(s.id, out.slab);
+      if (out.slab.length) slab.set(s.s.id, out.slab);
     }
   }
-  const res = { wall, slab };
-  cache.set(m, res);
-  return res;
+  return { wall, slab };
 }
 
 /** Výřezy desek ve vrstvě stěny. */

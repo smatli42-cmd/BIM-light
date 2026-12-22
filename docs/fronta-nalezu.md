@@ -107,7 +107,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
 | R1204-2 | střední | A | `OPENING_SCHEMA` ve `wall.paste` kontroluje jen offset, width, height, sill a nemá `additionalProperties: false` – otvor bez `kind` / `profile` / `side` nebo s cizím typem výplně a značkou generátoru projde do modelu (`commands/wall/paste.ts:18`). *(kontrola kola 8)* |
-| 12-1 | střední | C | `slabWallCuts` počítá řezy všech dvojic stěna × deska a drží je podle objektu `Model` (`junction/slab-wall.ts`). *(podezření)* |
 | R1204-4 | nízký | A | Obrys stěny ve `wall.paste` projde se dvěma body (plocha 0) i sám se protínající; kontroluje se jen počet `bulges` (`commands/wall/paste.ts:33`, `:71`). *(kontrola kola 8)* |
 | 09-4 | nízký | A | `wall.fromDraft` s `deleteDraft` smaže 2D čáru bez kontroly zámku a bez úklidu kót na ni (`commands/wall/outline-convert.ts`). |
 | 09-5 | nízký | A | `wall.connect` uloží napojení bez kontroly, že konec už napojený není a že se stěny stýkají (`commands/wall/connect.ts`). |
