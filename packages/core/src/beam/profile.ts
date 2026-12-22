@@ -4,6 +4,8 @@
 // Průřez se skládá z konvexních obdélníků (části) – z nich řez, 3D, objem; obrys pro kresbu = jejich sjednocení.
 // Souřadnice průřezu: x = 0…b od pravého boku k levému (při pohledu od začátku ke konci; = osa X profilu IFC),
 // y = 0…h od spodu. Stojina U a svislé rameno L leží na x = 0 (jako IfcUShapeProfileDef / IfcLShapeProfileDef).
+import type { Vec2 } from '../geometry/index.ts';
+import { rect, union, type PlanePolygon } from '../covering/polygon.ts';
 import type { Material } from '../material/types.ts';
 
 export type BeamProfile =
@@ -75,6 +77,13 @@ export function profileParts(p: BeamProfile | undefined, b: number, h: number): 
 /** Plocha průřezu (mm²). */
 export const profileArea = (p: BeamProfile | undefined, b: number, h: number): number =>
   profileParts(p, b, h).reduce((s, [x0, y0, x1, y1]) => s + (x1 - x0) * (y1 - y0), 0);
+
+/** Obrys průřezu b × h = sjednocení jeho částí (jekl s dírou); stejně vznikne řez trámem (section.ts beamCut). */
+export const profileShape = (p: BeamProfile | undefined, b: number, h: number): PlanePolygon[] =>
+  union(
+    [],
+    profileParts(p, b, h).map(([x0, y0, x1, y1]): Vec2[] => rect(x0, y0, x1, y1)),
+  );
 
 /** Popis rozměrů pro editor a výkaz: „IPE 160“, „jekl 100/100/5“, „80/160“. */
 export function profileLabel(p: BeamProfile | undefined, b: number, h: number): string {

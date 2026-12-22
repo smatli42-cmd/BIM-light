@@ -63,10 +63,6 @@ export function defaultsPatch(t: BeamType, p: BeamTypeFields): BeamType {
     endCut: p.endCut && checkTypeCut(p.endCut),
     role: p.role,
   };
-  const out: Record<string, unknown> = { ...t };
-  for (const [k, v] of Object.entries(own)) {
-    if (v === null) delete out[k];
-    else if (v !== undefined) out[k] = v;
-  }
-  return out as unknown as BeamType;
+  const next = { ...t, ...Object.fromEntries(Object.entries(own).filter(([, v]) => v !== undefined)) };
+  return Object.fromEntries(Object.entries(next).filter(([, v]) => v !== null)) as unknown as BeamType;
 }
