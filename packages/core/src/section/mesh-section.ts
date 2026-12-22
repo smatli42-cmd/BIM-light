@@ -67,41 +67,73 @@ function cropLines(ls: readonly Vec2[][], part: SectionPart, range: SectionRange
   );
 }
 
-/** Síť za rovinou řezu do hloubky pohledu: plocha na úsek, hloubka v bodě a viditelné vyznačené hrany. */
+type PartView = Omit<MarkedProjection, 'elementId'>;
+
+/** Průmět sítě v jednom úseku řezu; null = mimo úsek, výšku nebo hloubku. */
+function partView(
+  m: TriMesh,
+  f: SectionFrame,
+  part: SectionPart,
+  range: SectionRange | null,
+): PartView | null {
+  const view = viewOf(f, part);
+  const slice: DepthRange = { near: 0, far: f.depth };
+  const box = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, d0: Infinity, d1: -Infinity };
+  for (const p of m.points) {
+    const [q, d] = [view.flat(p), view.depth(p)];
+    [box.x0, box.x1] = [Math.min(box.x0, q.x), Math.max(box.x1, q.x)];
+    [box.y0, box.y1] = [Math.min(box.y0, q.y), Math.max(box.y1, q.y)];
+    [box.d0, box.d1] = [Math.min(box.d0, d), Math.max(box.d1, d)];
+  }
+  if (box.d1 <= slice.near || box.d0 >= slice.far || box.x1 <= part.u0 || box.x0 >= part.u1) return null;
+  if (range && (box.y1 <= range.bottom || box.y0 >= range.top)) return null;
+  const outline = meshSilhouette(m, view, slice);
+  const shapes = cropToRange(clipRect(outline, rect(part.u0, -BIG, part.u1, BIG)), range);
+  if (!shapes.length) return null;
+  const depth = Math.max(0, box.d0);
+  const ray = rayDepth(m, view, slice.near);
+  const lines = cropLines(visibleEdges(m, view, ray, slice, outline), part, range);
+  const marks = lines.map((points): ViewMark => ({
+    role: 'hrana tvaru',
+    points,
+    closed: false,
+    dashed: false,
+  }));
+  const at = (p: Vec2) => Math.max(0, depthNear(ray, p, depth));
+  return { depth, shapes, at, ...(marks.length && { marks }) };
+}
+
+const VIEWS = new WeakMap<TriMesh, Map<string, readonly PartView[]>>();
+/** Nejvýš řezů a pohledů v mezipaměti jedné sítě (při posouvání čáry řezu se plní). */
+const MAX_VIEWS = 24;
+
+/**
+ * Síť za rovinou řezu do hloubky pohledu: plocha na úsek, hloubka v bodě a viditelné vyznačené hrany. Stejná síť
+ * ve stejném řezu se počítá jednou (kresba, přichytávání a úchopy se ptají opakovaně).
+ */
 export function meshProjection(
   elementId: string,
   m: TriMesh,
   f: SectionFrame,
   range: SectionRange | null,
 ): MarkedProjection[] {
-  return f.parts.flatMap((part) => {
-    const view = viewOf(f, part);
-    const ds = m.points.map(view.depth);
-    const slice: DepthRange = { near: 0, far: f.depth };
-    if (!ds.some((d) => d > slice.near) || !ds.some((d) => d < slice.far)) return [];
-    const outline = meshSilhouette(m, view, slice);
-    const shapes = cropToRange(clipRect(outline, rect(part.u0, -BIG, part.u1, BIG)), range);
-    if (!shapes.length) return [];
-    const depth = Math.max(
-      0,
-      ds.reduce((a, d) => Math.min(a, d), Infinity),
-    );
-    const ray = rayDepth(m, view, slice.near);
-    const lines = cropLines(visibleEdges(m, view, ray, slice, outline), part, range);
-    const marks = lines.map((points): ViewMark => ({
-      role: 'hrana tvaru',
-      points,
-      closed: false,
-      dashed: false,
-    }));
-    return [
-      {
-        elementId,
-        depth,
-        shapes,
-        at: (p: Vec2) => Math.max(0, depthNear(ray, p, depth)),
-        ...(marks.length && { marks }),
-      },
-    ];
-  });
+  const byView = VIEWS.get(m) ?? new Map<string, readonly PartView[]>();
+  VIEWS.set(m, byView);
+  const parts = f.parts.flatMap((p) => [p.u0, p.u1, p.d0]);
+  const key = [
+    f.origin.x,
+    f.origin.y,
+    f.look.x,
+    f.look.y,
+    f.depth,
+    range?.bottom,
+    range?.top,
+    ...parts,
+  ].join();
+  let views = byView.get(key);
+  if (!views) {
+    if (byView.size >= MAX_VIEWS) byView.clear();
+    byView.set(key, (views = f.parts.flatMap((part) => partView(m, f, part, range) ?? [])));
+  }
+  return views.map((v) => ({ elementId, ...v }));
 }

@@ -2,7 +2,7 @@
 // kreslí se z 3D těles stejnou cestou jako skříň – plochy za rovinou promítnuté do hloubky pohledu (zakrývání
 // podle hloubky, šikmé natočení = skutečný průmět), protnutý rovinou řezu = řezaný kus se šrafou materiálu
 // role (Rozhodl Code 10). Vrstva Nábytek, skrytí v pohledu, hlavní varianta, funkce grafiky.
-import { mapMesh, type TriMesh } from '../mesh/index.ts';
+import type { TriMesh } from '../mesh/index.ts';
 import type { Model } from '../model/types.ts';
 import { convexCut, convexProjection } from '../section/convex-solids.ts';
 import type { CutPiece } from '../section/cut.ts';
@@ -13,6 +13,7 @@ import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import { subjectState } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
 import { allItems, itemFacts } from './draw-view.ts';
+import { placedMesh } from './mesh-place.ts';
 import { itemSolids, type ItemSolid } from './solids.ts';
 import type { Item } from './types.ts';
 
@@ -27,8 +28,7 @@ export function sectionItems(m: Model, s: Section): { it: Item; g: ElementGraphi
 }
 
 /** Síť tělesa v modelu; null = konvexní těleso. */
-const placedMesh = (x: ItemSolid): TriMesh | null =>
-  x.mesh ? mapMesh(x.mesh.local, x.mesh.place.point, x.mesh.place.mirror) : null;
+const meshOf = (x: ItemSolid): TriMesh | null => (x.mesh ? placedMesh(x.mesh.local, x.mesh.place) : null);
 
 /** Řezané kusy předmětu: jeden kus na materiál role (tělesa téže role se sjednotí). */
 export function itemSectionCut(m: Model, it: Item, f: SectionFrame, s: Section): CutPiece[] {
@@ -38,7 +38,7 @@ export function itemSectionCut(m: Model, it: Item, f: SectionFrame, s: Section):
     byMat.set(k, [...(byMat.get(k) ?? []), x]);
   }
   return [...byMat].flatMap(([mat, xs]) => {
-    const meshes = xs.flatMap((x) => placedMesh(x) ?? []);
+    const meshes = xs.flatMap((x) => meshOf(x) ?? []);
     const convex = xs.filter((x) => !x.mesh);
     return convexCut(
       it.id,
@@ -54,6 +54,6 @@ export function itemSectionCut(m: Model, it: Item, f: SectionFrame, s: Section):
 /** Tělesa předmětu za rovinou promítnutá na výkres (plocha na těleso, u sítě i vyznačené hrany). */
 export const itemSectionProjection = (m: Model, it: Item, f: SectionFrame, s: Section): MarkedProjection[] =>
   itemSolids(m, it).flatMap((x) => {
-    const mesh = placedMesh(x);
+    const mesh = meshOf(x);
     return mesh ? meshProjection(it.id, mesh, f, s.range) : convexProjection(it.id, [x], f, s.range);
   });

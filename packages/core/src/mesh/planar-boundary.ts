@@ -55,7 +55,10 @@ function onSegment(s: GridSeg, x: number, y: number): number | null {
 
 /** Zapíše body dělení dvojice úseček: průsečík a konce ležící na druhé úsečce. */
 function splitPair(s: GridSeg, o: GridSeg, cs: Map<number, P>, co: Map<number, P>) {
+  const isEnd = (g: GridSeg, x: number, y: number) =>
+    (x === g.ax && y === g.ay) || (x === g.bx && y === g.by);
   const add = (seg: GridSeg, to: Map<number, P>, x: number, y: number) => {
+    if (isEnd(seg, x, y)) return;
     const t = onSegment(seg, x, y);
     if (t !== null) to.set(t, [x, y]);
   };
@@ -70,11 +73,13 @@ function splitPair(s: GridSeg, o: GridSeg, cs: Map<number, P>, co: Map<number, P
   const u = ((o.ax - s.ax) * dy - (o.ay - s.ay) * dx) / den;
   if (t <= 0 || t >= 1 || u <= 0 || u >= 1) return;
   const p: P = [Math.round(s.ax + dx * t), Math.round(s.ay + dy * t)];
-  cs.set(t, p);
-  co.set(u, p);
+  // Průsečík zaokrouhlený do konce úsečky ji nedělí (jinak by dělení nikdy neskončilo).
+  if (!isEnd(s, ...p)) cs.set(t, p);
+  if (!isEnd(o, ...p)) co.set(u, p);
 }
 
-function splitAll(segs: readonly GridSeg[]): GridSeg[] {
+/** Úsečky rozdělené v průsečících; null = nebylo co dělit. */
+function splitAll(segs: readonly GridSeg[]): GridSeg[] | null {
   const sorted = [...segs].sort((p, q) => minX(p) - minX(q));
   const cuts = sorted.map(() => new Map<number, P>());
   sorted.forEach((s, i) => {
@@ -86,6 +91,7 @@ function splitAll(segs: readonly GridSeg[]): GridSeg[] {
       splitPair(s, o, at(cuts, i), at(cuts, j));
     }
   });
+  if (cuts.every((c) => !c.size)) return null;
   return sorted.flatMap((s, i) => {
     const mid = [...at(cuts, i)].sort((a, b) => a[0] - b[0]).map((x) => x[1]);
     const pts: P[] = [[s.ax, s.ay], ...mid, [s.bx, s.by]];
@@ -161,6 +167,22 @@ function chain(segs: readonly GridSeg[]): P[][] | null {
   return loops;
 }
 
+/** Nejvýš kol dělení (obvykle stačí 2–3). */
+const ROUNDS = 12;
+
+/**
+ * Úsečky, které se potkávají jen v koncích. Zaokrouhlení průsečíku na mřížku úsečku nepatrně pohne a ta může
+ * zkřížit sousední – dělí se proto znovu, dokud je co dělit.
+ */
+function arranged(segs: readonly GridSeg[]): GridSeg[] {
+  let out = merged(segs);
+  for (let i = 0; i < ROUNDS; i++) {
+    const next = splitAll(out);
+    if (!next) break;
+    out = merged(next);
+  }
+  return out;
+}
+
 /** Smyčky obrysu oblasti (obrys proti směru hodin, otvor po směru); null = nepodařilo se spojit. */
-export const regionLoops = (segs: readonly GridSeg[]): P[][] | null =>
-  chain(boundary(merged(splitAll(merged(segs)))));
+export const regionLoops = (segs: readonly GridSeg[]): P[][] | null => chain(boundary(arranged(segs)));

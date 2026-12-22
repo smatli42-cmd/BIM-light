@@ -70,8 +70,9 @@ export function cornerNormals(m: TriMesh): readonly Vec3[] {
   return out;
 }
 
-/** Umístění sítě v modelu: převod bodu a směru; `mirror` = zrcadlený kus. */
+/** Umístění sítě v modelu: převod bodu a směru; `mirror` = zrcadlený kus, `key` = totéž místo (mezipaměť). */
 export interface MeshPlacement {
+  readonly key: string;
   readonly point: (p: Vec3) => Vec3;
   readonly dir: (v: Vec3) => Vec3;
   readonly mirror: boolean;

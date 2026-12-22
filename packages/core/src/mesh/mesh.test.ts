@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 import type { Vec3 } from '../covering/frame.ts';
 import { polygonsArea } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
-import { bowl, sphere, torus, upright } from '../testing/mesh-shapes.ts';
+import { bowl, sphere, torus, turned, upright } from '../testing/mesh-shapes.ts';
 import { flipTriangles } from './check.ts';
+import { regionLoops } from './planar-boundary.ts';
 import {
   cutMesh,
   mapMesh,
@@ -85,6 +86,21 @@ describe(`${T} / 2: řez rovinou`, () => {
   });
 });
 
+it(`${T} / 2: rovina přesně v předním i zadním líci dá plochu líce jako u hranolů`, () => {
+  const c = turned(
+    [
+      { x: 0, y: 0 },
+      { x: 50, y: 0 },
+      { x: 50, y: 100 },
+      { x: 0, y: 100 },
+    ],
+    O,
+  );
+  const up: MeshView = { flat: (p) => ({ x: p.x, y: -p.y }), depth: (p) => p.z };
+  for (const d of [0, 50, 100]) expect(polygonsArea(cutMesh(c, up, d)), `${d}`).toBeCloseTo(ngon(50), 3);
+  expect(cutMesh(c, up, 101)).toEqual([]);
+});
+
 describe(`${T} / 3: silueta`, () => {
   it(`${T} / 3: koule = kruh R 100, prstenec zepředu = kruh s otvorem, z boku bez otvoru`, () => {
     const s = meshSilhouette(sphere(100, O), front);
@@ -113,6 +129,49 @@ describe(`${T} / 3: silueta`, () => {
       expect(t[0]!.holes, `prstenec ${deg}°`).toHaveLength(deg > 14 ? 1 : 0);
       for (const r of radii(t[0]!.outer)) expect(r).toBeLessThan(120.1);
     }
+  });
+
+  it(`${T} / 3: stojící prstenec natočený kolem svislé osy – jeden obrys, nejvýš jeden otvor (nález revize)`, () => {
+    const rings = [
+      { m: upright(torus(60, 16, O)), at: [60, 68, 112] },
+      { m: upright(torus(100, 30, O)), at: [68, 112, 248, 292] },
+      { m: upright(torus(300, 3, O)), at: [5, 40, 85, 95, 170] },
+    ];
+    for (const { m, at } of rings)
+      for (const deg of [...at, ...Array.from({ length: 20 }, (_, i) => i * 18 + 3)]) {
+        const [c, s] = [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
+        const v: MeshView = {
+          flat: (p) => ({ x: p.x * c + p.y * s, y: p.z }),
+          depth: (p) => p.y * c - p.x * s,
+        };
+        const g = meshSilhouette(m, v);
+        expect(g, `${deg}°`).toHaveLength(1);
+        expect(g[0]!.holes.length, `${deg}°`).toBeLessThanOrEqual(1);
+      }
+  });
+
+  it(`${T} / 3: obrys se spojí i u zvlněného povrchu (křížení ze zaokrouhlení se dělí znovu)`, () => {
+    let k = 1;
+    const noise = () => ((k = (k * 16807) % 2147483647) / 2147483647 - 0.5) * 0.02;
+    const ball = sphere(100, O, 64);
+    const points = ball.points.map((p) => {
+      const f = 1 + noise();
+      return { x: p.x * f, y: p.y * f, z: p.z * f };
+    });
+    const segs = (m: TriMesh) =>
+      Array.from({ length: m.triangles.length / 3 }, (_, i) =>
+        [0, 1, 2].map((j) => front.flat(m.points[m.triangles[i * 3 + j]!]!)),
+      )
+        .filter(([a, b, c]) => (b!.x - a!.x) * (c!.y - a!.y) - (b!.y - a!.y) * (c!.x - a!.x) > 0)
+        .flatMap((t) =>
+          t.map((p, i) => {
+            const q = t[(i + 1) % 3]!;
+            const g = (x: number) => Math.round((x + 200) * 100);
+            return { ax: g(p.x), ay: g(p.y), bx: g(q.x), by: g(q.y), m: 1 };
+          }),
+        );
+    expect(regionLoops(segs({ ...ball, points }))).not.toBeNull();
+    expect(meshSilhouette({ ...ball, points }, front)).toHaveLength(1);
   });
 
   it(`${T} / 3: polovina koule za rovinou řezu a hloubka pohledu`, () => {
@@ -169,7 +228,7 @@ describe(`${T} / 4–5: hloubka a vyznačené hrany`, () => {
 });
 
 describe(`${T} / 6: síť pro 3D`, () => {
-  const place = { point: (p: Vec3) => p, dir: (p: Vec3) => p, mirror: false };
+  const place = { key: 'a', point: (p: Vec3) => p, dir: (p: Vec3) => p, mirror: false };
 
   it(`${T} / 6: koule má plynulé normály, hrana mísy zůstane ostrá`, () => {
     const b = meshBuffers(sphere(100, O), place);
@@ -190,7 +249,7 @@ describe(`${T} / 6: síť pro 3D`, () => {
   it(`${T} / 6: zrcadlený kus má normály ven a stejnou síť hran`, () => {
     const m = bowl({ x: 300, y: 0, z: 0 });
     const flip = (p: Vec3) => ({ ...p, x: -p.x });
-    const b = meshBuffers(m, { point: flip, dir: flip, mirror: true });
+    const b = meshBuffers(m, { key: 'b', point: flip, dir: flip, mirror: true });
     const mesh = mapMesh(m, flip, true);
     expect(meshProblem(mesh)).toBeNull();
     expect(pointsBox(mesh.points).x).toBeCloseTo(-400);

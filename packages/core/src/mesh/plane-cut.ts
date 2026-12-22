@@ -15,11 +15,14 @@ export function crossingPoint(m: TriMesh, i: number, j: number, di: number, dj: 
   return { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t, z: p.z + (q.z - p.z) * t };
 }
 
-/** Smyčky řezu v hloubce `d` (obrys proti směru hodin, otvor po směru); null = síť není uzavřená. */
-export function cutLoops(m: TriMesh, view: MeshView, d: number): Vec2[][] | null {
+/**
+ * Smyčky řezu v hloubce `d` (obrys proti směru hodin, otvor po směru); null = síť není uzavřená. Vrchol v rovině
+ * patří dozadu, u `front` dopředu.
+ */
+export function cutLoops(m: TriMesh, view: MeshView, d: number, front = false): Vec2[][] | null {
   const n = m.points.length;
   const depth = m.points.map(view.depth);
-  const back = depth.map((x) => x >= d);
+  const back = depth.map((x) => (front ? x > d : x >= d));
   // Hrana, kterou úsečka řezu začíná → hrana, kterou končí, a bod začátku.
   const next = new Map<number, { to: number; p: Vec2 }>();
   const key = (i: number, j: number) => (i < j ? i * n + j : j * n + i);
@@ -54,6 +57,11 @@ export function cutLoops(m: TriMesh, view: MeshView, d: number): Vec2[][] | null
   return loops;
 }
 
-/** Plochy řezu sítě v hloubce `d` (s otvory); neuzavřená síť se neřeže. */
-export const cutMesh = (m: TriMesh, view: MeshView, d = 0): PlanePolygon[] =>
-  loopsToPolygons(cutLoops(m, view, d) ?? []);
+/**
+ * Plochy řezu sítě v hloubce `d` (s otvory); neuzavřená síť se neřeže. Rovina přesně v předním nebo zadním líci
+ * dá plochu líce jako u hranolů (convex-solids.ts).
+ */
+export function cutMesh(m: TriMesh, view: MeshView, d = 0): PlanePolygon[] {
+  const out = loopsToPolygons(cutLoops(m, view, d) ?? []);
+  return out.length ? out : loopsToPolygons(cutLoops(m, view, d, true) ?? []);
+}

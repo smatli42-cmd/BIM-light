@@ -10,9 +10,10 @@ import { cabinetFrame } from '../cabinet/frame.ts';
 import { fail } from '../commands/types.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/vec.ts';
+import { placedMesh } from '../item/mesh-place.ts';
 import { itemFrame, itemShape } from '../item/frame.ts';
 import { itemSolids } from '../item/solids.ts';
-import { mapMesh, type TriMesh } from '../mesh/index.ts';
+import type { TriMesh } from '../mesh/index.ts';
 import type { Model } from '../model/types.ts';
 import { itemOf, type ElementKind, type ModelItem } from '../rules/index.ts';
 import { worktopSolids } from '../worktop/solids.ts';
@@ -112,7 +113,7 @@ function itemParts(m: Model, it: Extract<ModelItem, { kind: 'item' }>): Omit<Ele
             partId: s.boardId,
             name: name(s.boardId),
             faces: [],
-            mesh: mapMesh(s.mesh.local, s.mesh.place.point, s.mesh.place.mirror),
+            mesh: placedMesh(s.mesh.local, s.mesh.place),
           },
         ]
       : [],

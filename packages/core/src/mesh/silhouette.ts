@@ -10,7 +10,7 @@ import { regionLoops, type GridSeg } from './planar-boundary.ts';
 import { at, eachTriangle, FULL_DEPTH, type DepthRange, type MeshView, type TriMesh } from './types.ts';
 
 /** Dílky mřížky na mm; když se obrys nespojí, zkusí se hrubší. */
-const GRIDS = [100, 20];
+const GRIDS = [100, 20, 5];
 
 interface Node {
   readonly p: Vec2;
@@ -81,5 +81,5 @@ export function meshSilhouette(m: TriMesh, view: MeshView, r: DepthRange = FULL_
     if (loops)
       return loopsToPolygons(loops.map((l) => l.map(([x, y]) => ({ x: x / k + o.x, y: y / k + o.y }))));
   }
-  return unionRings([...faces, ...cap]);
+  return loopsToPolygons(unionRings([...faces, ...cap]).flatMap((g) => [g.outer, ...g.holes]));
 }

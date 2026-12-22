@@ -96,14 +96,14 @@ export function visibleEdges(
       if (!seg) continue;
       const [a, b] = seg;
       const len = Math.hypot(b.p.x - a.p.x, b.p.y - a.p.y);
-      // Přední a zadní polovina vodorovné kružnice se v pohledu kryjí – kreslí se jedna.
+      // Přední a zadní polovina vodorovné kružnice se v pohledu kryjí – celá viditelná se kreslí jednou.
       if (len < 0.01 || seen.has(keyOf(a.p, b.p))) continue;
       const parts = shownParts(Math.max(1, Math.ceil(len / STEP)), (t) => {
         const q = lerp(a, b, t);
         const d = ray(q.p);
         return (d === null || d >= q.d - TOL) && !onOutline(q.p, outline);
       });
-      if (parts.length) seen.add(keyOf(a.p, b.p));
+      if (parts[0]?.[0] === 0 && parts[0][1] === 1) seen.add(keyOf(a.p, b.p));
       for (const [t0, t1] of parts) {
         const [p, q] = [lerp(a, b, t0).p, lerp(a, b, t1).p];
         if (run && same(run.at(-1), p)) run.push(q);

@@ -75,7 +75,10 @@ function partOutline(a: ElementAxes, view: OutlineView, elementId: string, part:
     ? meshSilhouette(mesh, {
         flat: (v) => project(a, view, v).p,
         depth: (v) => project(a, view, v).d,
-      }).flatMap((g) => [g.outer, ...g.holes])
+      })
+        .sort((g, h) => ringArea(h.outer) - ringArea(g.outer))
+        .slice(0, 1)
+        .flatMap((g) => [g.outer, ...g.holes])
     : unionConvex(polys, TOL / 10);
   const loops = rings.map((l) => l.map((p) => ({ x: r1(p.x), y: r1(p.y) })));
   const outer = loops.filter((l) => ringArea(l) > 0).sort((x, y) => ringArea(y) - ringArea(x))[0];
