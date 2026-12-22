@@ -7,7 +7,7 @@
 }
 .dxf-body {
   display: grid;
-  grid-template-columns: 16rem minmax(0, 1fr) 17rem;
+  grid-template-columns: 18rem minmax(0, 1fr) 20rem;
   flex: 1;
   min-width: 0;
   min-height: 0;
@@ -29,8 +29,7 @@
 }
 .dxf-side-head {
   display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
+  flex-direction: column;
 }
 .dxf-side-head .muted,
 .dxf-opts .muted,
@@ -57,6 +56,7 @@
   min-width: 0;
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 0.6rem;
   padding: 0;
   border: 0;
@@ -76,9 +76,12 @@
   background: var(--paper);
 }
 .dxf-src-text {
+  flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
+  text-align: left;
 }
 .dxf-src-text strong {
   overflow: hidden;
@@ -133,14 +136,27 @@
 .dxf-lines td {
   padding: 0.15rem 0.4rem 0.15rem 0;
 }
+/* Seznam pera / barvy / typu čáry nesmí oříznout posuvná tabulka: pevná poloha v místě, kde by stál. */
+.dxf-lines .pv-list {
+  position: fixed;
+  inset: auto;
+  min-width: max-content;
+}
+.dxf-lines .pv-list.up {
+  transform: translateY(calc(-100% - 2.8rem));
+}
 .dxf-lines tr.off {
   opacity: 0.5;
 }
 .dxf-layer {
   max-width: 10rem;
+  vertical-align: middle;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.dxf-layer .pv-color {
+  vertical-align: middle;
 }
 .dxf-all-pen,
 .dxf-dialog .dxf-check {

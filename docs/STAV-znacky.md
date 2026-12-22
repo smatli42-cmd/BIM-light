@@ -43,7 +43,7 @@ Rozhodl Code (k potvrzení):
     Nábytek je zatím prázdný text, přijde v další etapě.
 19. Naposledy použité jsou jen v paměti relace (nejvýš 8), neukládají se do projektu.
 20. Zdroje Vestavěné a Kancelář jsou zatím prázdné (sada programu a kanceláře přijde se Z3); vše je „Projekt“.
-21. „Upravit čáry a barvy…“ a „Importovat DXF…“ jsou zatím neaktivní (Z3 / Z4); přejmenování kategorie
+21. „Upravit čáry a barvy…“ je zatím neaktivní, „Importovat DXF…“ jen s přepínačem `znacky-dxf` (Z4); přejmenování kategorie
     přes jednoduché zadání textu prohlížeče.
 22. Nástroj zůstává na konci Kreslit 2D (shoda s maketou); ikona palety zůstává dosavadní.
 23. Poměr / natočení / skupina v info boxu nástroje odloženy; info box má vzor ▾, naposledy použité a
@@ -123,3 +123,35 @@ Rozhodl Code (k potvrzení):
 
 Uživatel: „zařizovací předměty asi ok, jenom je potřeba, aby se přichytávaly“; po opravě přichytávání:
 „zařizovací předměty se zachytávají“. Náhled `nahledy/znacky-z3` sloučen do main (SCHEMA_VERSION 139).
+
+## Z4 – import DXF (přepínač `znacky-dxf`, 2026-12-22)
+
+Formát dat se nemění. Čtečka `packages/core/src/dxf/` (bez závislostí), příkaz `dxf.import`, dotaz `dxf.inspect`,
+most `dxf_importFile`, dialog `apps/web/src/ui/library/dxf/`, ukázka `?ukazka=znacky-dxf`.
+
+Akceptační list (`docs/navrh-znacky-2d.md` 9.1, 9.3, 14; `docs/navrh-editor-2d-1.md` část 7):
+
+1. Soubor výrobce s bloky WC (půdorys, pohled, bok) → zaškrtnuté bloky = samostatné značky ve zvolené kategorii,
+   směr odhadnutý z názvu, čáry s pery a barvami.
+2. Jednotky z hlavičky, jinak odhad; dialog je umí změnit a velikost se hned přepočte.
+3. Barvy ACI i true color, hladina × barva → pero, barva, typ čáry, vynechat; „vše černě“; jedna tloušťka pro vše.
+4. Oblouky z `bulge`, elipsy a splajny; vložené bloky s měřítkem, zrcadlením a otočením i vnořené.
+5. Čeština: `$DWGCODEPAGE` (1250), UTF-8 i `\U+XXXX`.
+6. Co se nenačte (kóty, 3D, obrázky, vypnuté hladiny), je vypsané s počty.
+7. DWG, binární, poškozený nebo příliš velký soubor → srozumitelná hláška, model beze změny.
+8. AI udělá totéž příkazem (scénář `scenario-znacky-dxf`); jeden krok Zpět.
+
+Rozhodl Code (k potvrzení):
+
+29. Kódování: platné UTF-8 má přednost, jinak kódová stránka z hlavičky.
+30. Pero podle tloušťky čáry ve zdroji (nejbližší ze 7), bez údaje 0,25 mm.
+31. ACI 7 a bílá = černá; „Vše černě“ nechá barvu výplní.
+32. Výška textu na papíře = výška ve výkresu v 1 : 50 (jen modelové, 1–20 mm); natočení textu se nepřenáší.
+33. Elipsy a splajny se převedou na navazující oblouky; vzor šrafy na nejbližší šrafu podle úhlu.
+34. Bez jednotek v hlavičce: rozměr do 10 = metry, do 300 = centimetry, jinak milimetry; do 300 mm = výkresová.
+35. Bod vložení: počátek bloku; leží-li daleko od kresby, střed dole (pohled zepředu) nebo střed (ostatní).
+36. Cílový rozměr jen u jedné značky, u více platí společný poměr.
+37. Obsahuje-li výkres jen vložené bloky, předvyberou se bloky a měřítko vložení se ignoruje; shodné čáry se zahodí.
+38. Vypnuté a zmrazené hladiny a Defpoints se nenačítají (jsou ve výpisu).
+39. Meze: 20 MB, 5 000 prvků a 60 000 bodů na značku, vnoření 16.
+40. Dialog nemá maketu od Fable – rozvržení podle okna Knihovna; „Zkušební soubor DXF“ je jen v ukázce.
