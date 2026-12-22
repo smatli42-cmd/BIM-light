@@ -3,6 +3,7 @@
 import type { Block2D, BlockUnits } from '../../block/types.ts';
 import type { DraftItem } from '../../drafting/types.ts';
 import {
+  directionOf,
   dxfKind,
   dxfSymbol,
   dxfUnits,
@@ -106,7 +107,7 @@ export function importDxf(
   let m = model;
   const symbols = sources.map((s) => {
     const wanted = o.name?.trim() || (isWhole(s.block) ? 'Import DXF' : s.block);
-    const sym = dxfSymbol(s, { ...o, units, kind }, wanted);
+    const sym = dxfSymbol(s, { ...o, units, kind }, directionOf(s.block) ? s.block : wanted);
     if (!sym) return fail('invalid', `„${wanted}“: po výběru čar nezbylo nic k načtení`);
     addSkipped(skipped, s.skipped);
     const base: Block2D = {

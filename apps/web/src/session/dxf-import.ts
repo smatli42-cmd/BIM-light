@@ -5,6 +5,7 @@ import {
   dxfKind,
   dxfUnits,
   importDxf,
+  isWhole,
   readDxf,
   UKAZKA_DXF,
   type BlockUnits,
@@ -42,7 +43,8 @@ export interface DxfImportUi {
   readonly colors: 'source' | 'black';
   readonly pen: number | null;
   readonly lineMap: readonly DxfLineRule[];
-  readonly name: string;
+  /** Název jediné značky; null = výchozí (blok má svůj, celý výkres podle souboru). */
+  readonly name: string | null;
 }
 
 const states = new WeakMap<Session, DxfImportUi>();
@@ -51,7 +53,9 @@ export const dxfImportUi = (s: Session): DxfImportUi | undefined => states.get(s
 export function setDxfImport(s: Session, patch: Partial<DxfImportUi>) {
   const old = states.get(s);
   if (!old) return;
-  states.set(s, { ...old, ...patch });
+  // Rozměr a název patří jedné značce: s jiným výběrem bloků neplatí.
+  const reset = patch.blocks && { width: null, height: null, name: null };
+  states.set(s, { ...old, ...reset, ...patch });
   s.changed();
 }
 
@@ -91,7 +95,7 @@ function open(s: Session, file: string, content: string) {
     colors: 'source',
     pen: null,
     lineMap: [],
-    name: file.replace(/\.[^.]*$/, ''),
+    name: null,
   });
   s.changed();
 }
@@ -110,9 +114,17 @@ export async function pickDxf(s: Session) {
 export const hasDxfSample = () => new URLSearchParams(location.search).get('ukazka') === 'znacky-dxf';
 export const openDxfSample = (s: Session) => open(s, 'Zkušební soubor.dxf', UKAZKA_DXF);
 
+/** Název jediné značky: zadaný, jinak jméno bloku; celý výkres podle souboru. */
+export function dxfName(ui: DxfImportUi): string {
+  const block = ui.blocks[0] ?? '';
+  return ui.name ?? (isWhole(block) ? ui.file.replace(/\.[^.]*$/, '') : block);
+}
+
 /** Volby dialogu jako parametry příkazu; `blocks` = jiný výběr (náhled jednoho bloku). */
 export function dxfOptions(ui: DxfImportUi, blocks: readonly string[] = ui.blocks): DxfImportOptions {
-  const sized = ui.blocks.length === 1 && (ui.width !== null || ui.height !== null);
+  const single = ui.blocks.length === 1 && blocks.length === 1 && blocks[0] === ui.blocks[0];
+  const name = dxfName(ui).trim();
+  const sized = single && (ui.width !== null || ui.height !== null);
   return {
     blocks,
     units: ui.units,
@@ -125,7 +137,7 @@ export function dxfOptions(ui: DxfImportUi, blocks: readonly string[] = ui.block
     colors: ui.colors,
     ...(ui.pen !== null && { pen: ui.pen }),
     ...(ui.lineMap.length > 0 && { lineMap: ui.lineMap }),
-    ...(ui.blocks.length === 1 && blocks.length === 1 && ui.name.trim() && { name: ui.name.trim() }),
+    ...(single && name && { name }),
   };
 }
 

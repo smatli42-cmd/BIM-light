@@ -1,7 +1,7 @@
 // Volby importu DXF (Z4): název, jednotky, druh, kategorie, bod vložení a velikost (poměr nebo cílový rozměr).
 import { dxfUnits, type BlockUnits, type DxfBase, type DxfUnit } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
-import { setDxfImport, type DxfImportUi, type DxfPreview } from '../../../session/dxf-import.ts';
+import { dxfName, setDxfImport, type DxfImportUi, type DxfPreview } from '../../../session/dxf-import.ts';
 import type { Session } from '../../../session/session.ts';
 import { NumberInput } from '../../NumberInput.tsx';
 
@@ -124,7 +124,7 @@ export function DxfOptionsPanel({ s, ui, prev }: { s: Session; ui: DxfImportUi; 
           Název
           <input
             data-testid="dxf-name"
-            value={ui.name}
+            value={dxfName(ui)}
             onInput={(e) => setDxfImport(s, { name: e.currentTarget.value })}
           />
         </label>

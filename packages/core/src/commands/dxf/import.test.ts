@@ -142,6 +142,11 @@ describe('navrh-znacky-2d / Z4: dxf.import', () => {
       expect(ai.raw('draft.update', { draftIds: [d.id], pen: 2 }).error).toBeUndefined();
   });
 
+  it('9.1: vlastní název značky nezruší směr ze jména bloku', () => {
+    const { m } = load(UKAZKA_DXF, { blocks: ['WC_pudorys'], name: 'Toaleta' });
+    expect(Object.values(m.blocks)).toMatchObject([{ name: 'Toaleta', direction: 'top' }]);
+  });
+
   it('9.1: směr z názvu', () => {
     const names = ['WC_pudorys', 'WCfront', 'pohled shora', 'Strom – TOP', 'Zátoka', 'skříň bok'];
     expect(names.map(directionOf)).toEqual(['top', 'elevation', 'top', 'top', undefined, 'elevation']);

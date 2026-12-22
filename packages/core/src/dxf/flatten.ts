@@ -57,9 +57,13 @@ export class Flattener {
     this.stack.pop();
   }
 
+  private visit() {
+    if (++this.budget.visited > DXF_LIMITS.visited) throw new TooMany('moc vnořených bloků');
+  }
+
   run(records: readonly Rec[], m: Affine, host: Host, top: boolean) {
     for (const r of records) {
-      if (++this.budget.visited > DXF_LIMITS.visited) throw new TooMany('moc vnořených bloků');
+      this.visit();
       try {
         this.entity(r, m, host, top);
       } catch (e) {
@@ -137,6 +141,8 @@ export class Flattener {
   }
 
   private nested(b: DxfBlock, m: Affine, host: Host) {
+    // I opakování prázdného bloku stojí čas.
+    this.visit();
     const key = keyOf(b.name);
     if (this.stack.includes(key) || this.stack.length >= DXF_LIMITS.depth) return this.skip('zacyklený blok');
     this.stack.push(key);

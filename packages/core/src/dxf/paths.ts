@@ -55,8 +55,8 @@ export function joinEdges(edges: readonly DraftPath[]): DraftPath | null {
     const near = (p: Vec2) => Math.min(...ends.map((q) => dist(p, q)));
     // První hranu otočí až druhá: navazovat má její konec.
     if (end ? dist(end, t) < dist(end, s) : next && near(s) < near(t)) e = reversed(e);
-    points.push(...e.points.slice(0, -1));
-    bulges.push(...e.bulges);
+    for (const p of e.points.slice(0, -1)) points.push(p);
+    for (const b of e.bulges) bulges.push(b);
     end = at(e.points, e.points.length - 1);
   });
   const first = points[0];

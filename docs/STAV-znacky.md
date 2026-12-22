@@ -153,5 +153,7 @@ Rozhodl Code (k potvrzení):
 36. Cílový rozměr jen u jedné značky, u více platí společný poměr.
 37. Obsahuje-li výkres jen vložené bloky, předvyberou se bloky a měřítko vložení se ignoruje; shodné čáry se zahodí.
 38. Vypnuté a zmrazené hladiny a Defpoints se nenačítají (jsou ve výpisu).
-39. Meze: 20 MB, 5 000 prvků a 60 000 bodů na značku, vnoření 16.
-40. Dialog nemá maketu od Fable – rozvržení podle okna Knihovna; „Zkušební soubor DXF“ je jen v ukázce.
+39. Meze: 20 MB, 5 000 prvků a 60 000 bodů na značku, 60 000 prvků na celý soubor, vnoření 16, 2 000 obrysů
+    jedné šrafy.
+40. Název jediné značky: jméno bloku, u celého výkresu jméno souboru; směr se bere ze jména bloku.
+41. Dialog nemá maketu od Fable – rozvržení podle okna Knihovna; „Zkušební soubor DXF“ je jen v ukázce.

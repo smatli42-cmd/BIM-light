@@ -9,6 +9,9 @@ import { cleanPath, joinEdges, reversed, splinePath } from './paths.ts';
 import type { Pair, Rec } from './types.ts';
 import { BadEntity, numbersOf, numOf, pointOf, strOf, toNumber } from './values.ts';
 
+/** Nejvíc obrysů jedné šrafy: vnoření se zjišťuje každý s každým. */
+const MAX_LOOPS = 2_000;
+
 /** Čtení dvojic popořadě (obrys šrafy závisí na pořadí kódů). */
 class Cursor {
   private readonly pairs: readonly Pair[];
@@ -35,6 +38,9 @@ class Cursor {
   list<T>(n: number, read: () => T): T[] {
     if (n < 0 || n > this.pairs.length) throw new BadEntity('šrafa: počet');
     return Array.from({ length: n }, read);
+  }
+  skipWhile(codes: readonly number[]) {
+    while (this.i < this.pairs.length && codes.includes((this.pairs[this.i] as Pair)[0])) this.i++;
   }
   skipTo(codes: readonly number[]) {
     while (this.i < this.pairs.length && !codes.includes((this.pairs[this.i] as Pair)[0])) this.i++;
@@ -80,6 +86,8 @@ function edge(c: Cursor): DraftPath | null {
     weights.push(c.opt(42, 1));
     return p;
   });
+  // AutoCAD 2010+ píše i prokládané body a tečny (97, 11/21, 12/22, 13/23); tvar už dávají řídicí body.
+  c.skipWhile([97, 11, 21, 12, 22, 13, 23]);
   const p = splinePath({ degree, knots, control, weights, fit: [] });
   return p && opened(p);
 }
@@ -178,7 +186,9 @@ export function hatchShapes(r: Rec): DraftShape[] {
   const i = r.pairs.findIndex(([c]) => c === 91);
   if (i < 0) throw new BadEntity('šrafa bez obrysu');
   const c = new Cursor(r.pairs, i);
-  const loops = c.list(c.take(91), () => loop(c)).filter((p): p is DraftPath => p !== null);
+  const count = c.take(91);
+  if (count > MAX_LOOPS) throw new BadEntity('šrafa: moc obrysů');
+  const loops = c.list(count, () => loop(c)).filter((p): p is DraftPath => p !== null);
   const solid = numOf(r, 70, 0) === 1;
   const id = solid ? null : hatchIdOf(r);
   return nested(
