@@ -12,7 +12,7 @@ import { drawingRect } from './layout.ts';
 import { sheetLook, type SheetLook } from './look.ts';
 import { drawPaperDraft, paperDrafts, paperEffect } from './paper-drafts.ts';
 import { drawSheetSymbols } from '../symbol/draw.ts';
-import { sourceDrawing, sourceInfo, sourcePending } from './source.ts';
+import { sourceDrawing, sourceFailed, sourceInfo, sourcePending } from './source.ts';
 import {
   drawTitleBlock,
   sheetBlockId,
@@ -31,6 +31,8 @@ export interface PlacedDrawing {
   readonly scale: number;
   /** Kresba se právě dopočítává (3D pohled ve webu). */
   readonly pending: boolean;
+  /** Výpočet kresby skončil chybou, vidět je poslední povedená. */
+  readonly failed: boolean;
   readonly rect: Rect;
   /** Pořadí kresby na listu (1, 2…) pro titulek. */
   readonly index: number;
@@ -128,6 +130,7 @@ export function composeSheet(m: Model, sheetId: Id): ComposedSheet | null {
       drawing: d,
       content: sourceDrawing(m, d.source),
       pending: sourcePending(m, d.source),
+      failed: sourceFailed(m, d.source),
       scale: sourceInfo(m, d.source)?.scale ?? 1,
       rect,
       index: i + 1,

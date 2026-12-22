@@ -7,6 +7,7 @@ const SAMPLE = '?ukazka=3d-na-vykrese';
 
 interface Camera {
   readonly position: { x: number; y: number; z: number };
+  readonly target: { x: number; y: number; z: number };
   readonly height: number;
 }
 interface Drawing {
@@ -52,9 +53,12 @@ test(`${T} 1: otáčení uložený pohled nezmění, Uložit pohled kamery ano, 
   await open3d(page, '3D');
   await page.getByTestId('view3d-camera').click();
   await page.getByTestId('view3d-from-south-west').click();
-  expect((await view(page, '3D')).projection).toBe('axonometric');
+  // Směr z rohu je axonometrie, ale jen v okně; pohled (a výkres) ji dostane až uložením.
+  await expect(page.getByTestId('view3d-axon')).toHaveClass(/active/);
+  expect(await view(page, '3D')).toMatchObject({ projection: 'perspective' });
   expect((await view(page, '3D')).camera).toBeUndefined();
   await page.getByTestId('view3d-save-camera').click();
+  expect((await view(page, '3D')).projection).toBe('axonometric');
   const saved = (await view(page, '3D')).camera!;
   const from = await eye(page);
   expect(from.x).toBeCloseTo(saved.position.x, 0);
@@ -64,7 +68,6 @@ test(`${T} 1: otáčení uložený pohled nezmění, Uložit pohled kamery ano, 
   expect((await view(page, '3D')).camera).toEqual(saved);
   await page.getByTestId('open-storey-1.NP').click();
   await open3d(page, '3D');
-  // Okno si vzdálenost v axonometrii volí samo, směr a cíl jsou z pohledu.
   await expect
     .poll(async () => page.evaluate(() => window.__bim3d!.camera().height))
     .toBeCloseTo(saved.height, 0);
@@ -87,6 +90,16 @@ async function clickDrawing(page: Page, name: string) {
   await page.mouse.click(box.x + v.ox + at.x * v.s, box.y + v.oy - at.y * v.s);
   await expect(page.getByTestId('sheet-props-drawing')).toBeVisible();
 }
+
+test(`${T} 1: kamera uložená během procházky se dívá, kam se díval uživatel`, async ({ page }) => {
+  await start(page, '?ukazka=dum');
+  await open3d(page, '3D');
+  await page.getByTestId('view3d-walk').click();
+  await page.getByTestId('view3d-save-camera').click();
+  const { position, target } = (await view(page, '3D')).camera!;
+  expect(target.z).toBeCloseTo(position.z, 0);
+  expect(Math.hypot(target.x - position.x, target.y - position.y)).toBeCloseTo(5000, 0);
+});
 
 test(`${T} 2, 3, 10: výkres z ukázky – axonometrie má měřítko, perspektiva šířku, kresby se dopočítají`, async ({
   page,

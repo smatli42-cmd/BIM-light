@@ -9,13 +9,18 @@ import { active3d, pick3d, view3d } from './state.ts';
 import type { Viewer } from './viewer.ts';
 
 /** Kamera okna jako parametry příkazu view3d.setCamera. */
-const cameraParams = (viewer: Viewer) => ({ ...viewer.rig.state(), projection: viewer.rig.projection });
+const cameraParams = (viewer: Viewer) => {
+  const { aspect, ...state } = viewer.rig.state();
+  // Velmi úzké nebo široké okno: poměr stran v mezích příkazu.
+  return { ...state, aspect: Math.min(5, Math.max(0.2, aspect)), projection: viewer.rig.projection };
+};
 
 /** Uloží pohledu kameru, jak je v okně; výkresy s pohledem se podle ní překreslí. */
 export function saveCamera(s: Session, viewer: Viewer) {
   const v = active3d(s);
-  if (s.run('view3d.setCamera', { viewId: v.id, ...cameraParams(viewer) }).ok)
-    s.toast(`Kamera pohledu „${v.name}“ je uložená.`);
+  if (!s.run('view3d.setCamera', { viewId: v.id, ...cameraParams(viewer) }).ok) return;
+  view3d(s).projection = null;
+  s.toast(`Kamera pohledu „${v.name}“ je uložená.`);
 }
 
 /** Kopie pohledu (vrstvy, řez, dočasný výběr…) s kamerou okna; okno na ni přejde. */
@@ -27,13 +32,23 @@ export function saveAsNewView(s: Session, viewer: Viewer) {
   s.toast(`Nový 3D pohled „${active3d(s).name}“ – najdeš ho v Obsahu a v Organizátoru.`);
 }
 
-/** Natočí okno do hotového směru na celý obsah; axonometrie z rohu přepne i projekci pohledu. */
+/** Natočí okno do hotového směru na celý obsah; z rohu vždy axonometrie – jen v okně, dokud se kamera neuloží. */
 export function lookFrom(s: Session, viewer: Viewer, d: Direction3d) {
-  const v = active3d(s);
+  if (viewer.walk.active) viewer.walk.stop();
   const corner = DIRECTION_3D[d].from.z > 0 && d !== 'top';
-  if (corner && v.projection !== 'axonometric')
-    s.run('view3d.setProjection', { viewId: v.id, projection: 'axonometric' });
-  viewer.lookFrom(DIRECTION_3D[d].from, corner ? 'axonometric' : v.projection);
+  const p = corner ? 'axonometric' : active3d(s).projection;
+  view3d(s).projection = p;
+  viewer.lookFrom(DIRECTION_3D[d].from, p);
+  s.changed();
+}
+
+/** Okno zpět na uloženou kameru pohledu. */
+function backToSaved(s: Session, viewer: Viewer) {
+  const v = active3d(s);
+  if (!v.camera) return;
+  view3d(s).projection = null;
+  viewer.restore(v.camera, v.projection);
+  s.changed();
 }
 
 export function CameraControls({ s, viewer }: { s: Session; viewer: Viewer | null }) {
@@ -48,7 +63,7 @@ export function CameraControls({ s, viewer }: { s: Session; viewer: Viewer | nul
       label: 'Zpět na uloženou kameru',
       testid: 'view3d-camera-restore',
       disabled: !v.camera,
-      onPick: () => v.camera && viewer?.restore(v.camera, v.projection),
+      onPick: () => viewer && backToSaved(s, viewer),
     },
     {
       label: 'Uložit jako nový pohled',
@@ -114,6 +129,7 @@ export function useSavedCamera(s: Session, viewer: Viewer | null) {
     shown.current = v;
     if (!viewer || !v.camera || old.id !== v.id || old.camera === v.camera) return;
     if (old.camera && old.projection !== v.projection && sameLook(old.camera, v.camera)) return;
+    st.projection = null;
     viewer.restore(v.camera, v.projection);
   }, [viewer, v]);
 }

@@ -17,7 +17,7 @@ import { fitCamera, FIT_FROM, type Camera3d } from '../view-3d/camera.ts';
 import type { Box3, CutPlane3d, View3d } from '../view-3d/types.ts';
 
 /** Kolik pohledů si drží svou scénu. */
-const SCENES = 4;
+const SCENES = 8;
 
 class ViewScene {
   private readonly scene = new SolidScene();

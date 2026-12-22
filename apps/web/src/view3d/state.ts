@@ -3,7 +3,7 @@
 // i Undo). Volba obrazovky (jako rozvržení oken) je jen: otevřené / zavřené a který 3D pohled. „Jen výběr“
 // (F4) je dočasná izolace 3D pohledu (view.isolateTemporary, jako Revit HI). Drží se vedle Session.
 import { isStoredSafeMode } from '../platform/stored.ts';
-import type { Id, View3d } from '@bim-light/core';
+import type { Id, Projection3d, View3d } from '@bim-light/core';
 import type { Box3D } from '@bim-light/core/solids-3d';
 import type { Session } from '../session/session.ts';
 import { tabExists, windowTabs, withTab, type ViewTab } from '../session/tabs.ts';
@@ -28,6 +28,8 @@ export interface View3DState {
   reveal: boolean;
   /** Skříně s otevřenými dvířky a povysunutými zásuvkami (editor skříně, E3); jen zobrazení. */
   openCabinets: boolean;
+  /** Projekce okna, dokud se kamera neuloží (hotový směr z rohu); null = projekce pohledu. */
+  projection: Projection3d | null;
 }
 
 const states = new WeakMap<Session, View3DState>();
@@ -50,6 +52,7 @@ export function view3d(s: Session): View3DState {
       tabs: [],
       reveal: false,
       openCabinets: false,
+      projection: null,
     };
     states.set(s, st);
   }
@@ -76,6 +79,7 @@ export function open3D(s: Session, fitAll = false) {
   const st = view3d(s);
   st.open = true;
   st.fitAll = fitAll;
+  st.projection = null;
   st.fit++;
   s.changed();
 }
@@ -142,10 +146,14 @@ export function active3d(s: Session): View3d {
   return v;
 }
 
+/** Projekce, kterou okno právě ukazuje (hotový směr z rohu ji mění jen v okně). */
+export const shownProjection = (s: Session): Projection3d => view3d(s).projection ?? active3d(s).projection;
+
 export function pick3d(s: Session, viewId: Id) {
   view3d(s).viewId = viewId;
   view3d(s).tabs = withTab(view3d(s).tabs, { kind: '3d', id: viewId });
   view3d(s).fitAll = false;
+  view3d(s).projection = null;
   view3d(s).fit++;
   s.changed();
 }

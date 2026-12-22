@@ -130,7 +130,7 @@ export class CameraRig {
     if (c instanceof OrthographicCamera) {
       const h = (sphere.radius * 2.1) / Math.min(1, this.aspect);
       this.frameOrtho(h);
-      c.position.copy(sphere.center).addScaledVector(dir, Math.max(sphere.radius * 8, 50));
+      c.position.copy(sphere.center).addScaledVector(dir, Math.max(h * 4, 50));
       c.near = -sphere.radius * 20;
       c.far = sphere.radius * 40;
     } else {
@@ -170,7 +170,7 @@ export class CameraRig {
     this.persp.fov = fovOf(c.focalLength) / DEG;
     if (p === 'axonometric') {
       this.frameOrtho(c.height * M);
-      this.ortho.position.copy(target).addScaledVector(dir, Math.max(c.height * M * 4, 50));
+      this.ortho.position.copy(target).addScaledVector(dir, Math.max(dist, c.height * M * 4, 50));
     } else {
       this.persp.position.copy(target).addScaledVector(dir, dist);
       this.persp.near = Math.max(0.01, dist / 300);

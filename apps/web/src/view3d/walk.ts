@@ -69,8 +69,6 @@ export class Walk {
     window.removeEventListener('keyup', this.onKeyUp, { capture: true });
     this.canvas.removeEventListener('pointerdown', this.onDown);
     this.canvas.removeEventListener('wheel', this.onWheel);
-    // Otáčení pak pokračuje kolem bodu 5 m před okem.
-    this.rig.controls.target.copy(this.rig.persp.position).addScaledVector(this.forward(), 5);
     this.rig.controls.enabled = true;
     this.rig.controls.update();
     this.onExit();
@@ -83,7 +81,9 @@ export class Walk {
 
   private look() {
     const cam = this.rig.persp;
-    cam.lookAt(cam.position.clone().add(this.forward()));
+    // Cíl 5 m před okem: uloží se s kamerou a otáčení po procházce pokračuje kolem něj.
+    this.rig.controls.target.copy(cam.position).addScaledVector(this.forward(), 5);
+    cam.lookAt(this.rig.controls.target);
     this.render();
   }
 

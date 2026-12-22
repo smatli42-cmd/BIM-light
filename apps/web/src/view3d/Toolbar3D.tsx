@@ -2,7 +2,12 @@
 // vše, Persp. / Axon., režim zobrazení, slunce a stíny, procházka, Ořez (kvádr), Řez rovinou, mřížka, spáry.
 // Projekce, režim, slunce, řez, mřížka a spáry jsou data 3D pohledu (příkazy view3d.* – jdou přes AI i Undo);
 // otáčet / posouvat a procházka jsou jen ovládání kamery.
-import { showsSurfacePatterns3d, showsTileJoints3d, type RenderMode3d } from '@bim-light/core';
+import {
+  showsSurfacePatterns3d,
+  showsTileJoints3d,
+  type Projection3d,
+  type RenderMode3d,
+} from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import { IconButton } from '../ui/icons/Icon.tsx';
 import { CameraControls } from './Camera3D.tsx';
@@ -12,7 +17,7 @@ import { SunButton } from './Sun3D.tsx';
 import { SectionBoxButton } from './Controls3D.tsx';
 import { HideControls } from './Hide3D.tsx';
 import type { Solid } from '@bim-light/core/solids-3d';
-import { active3d } from './state.ts';
+import { active3d, shownProjection, view3d } from './state.ts';
 import type { Viewer } from './viewer.ts';
 
 export const RENDER_MODE_LABELS: Record<RenderMode3d, string> = {
@@ -32,11 +37,16 @@ export interface CameraUi {
 
 function Projection({ s }: { s: Session }) {
   const v = active3d(s);
-  const set = (projection: string) => s.run('view3d.setProjection', { viewId: v.id, projection });
+  const shown = shownProjection(s);
+  const set = (projection: Projection3d) => {
+    view3d(s).projection = null;
+    if (projection === v.projection) s.changed();
+    else s.run('view3d.setProjection', { viewId: v.id, projection });
+  };
   return (
     <span class="seg" role="group" aria-label="Projekce">
       <button
-        class={v.projection === 'perspective' ? 'active' : ''}
+        class={shown === 'perspective' ? 'active' : ''}
         data-testid="view3d-persp"
         title="Perspektiva"
         onClick={() => set('perspective')}
@@ -44,7 +54,7 @@ function Projection({ s }: { s: Session }) {
         Persp.
       </button>
       <button
-        class={v.projection === 'axonometric' ? 'active' : ''}
+        class={shown === 'axonometric' ? 'active' : ''}
         data-testid="view3d-axon"
         title="Axonometrie (rovnoběžné promítání)"
         onClick={() => set('axonometric')}

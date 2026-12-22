@@ -56,6 +56,8 @@ export interface DrawnView3d {
   readonly drawing: Drawing | null;
   /** Kresba odpovídá modelu a pohledu; ne = počítá se nová. */
   readonly ready: boolean;
+  /** Výpočet skončil chybou; `drawing` je poslední povedená. */
+  readonly failed?: true;
 }
 
 export type View3dDrawer = (m: Model, v: View3d) => DrawnView3d;
