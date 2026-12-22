@@ -29,6 +29,7 @@ export * as scenes_editor_sablon from './scenes-editor-sablon.ts';
 export * as scenes_editor_sestavy from './scenes-editor-sestavy.ts';
 export * as scenes_editor_typu_okna from './scenes-editor-typu-okna.ts';
 export * as scenes_editor_typu_skladby from './scenes-editor-typu-skladby.ts';
+export * as scenes_editor_typu_tramy from './scenes-editor-typu-tramy.ts';
 export * as scenes_elektro from './scenes-elektro.ts';
 export * as scenes_hladiny from './scenes-hladiny.ts';
 export * as scenes_i1c from './scenes-i1c.ts';
