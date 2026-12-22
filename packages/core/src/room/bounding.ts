@@ -5,11 +5,13 @@
 // výška ≥ 2,00 m.
 import { offsetPath, pathLength, pointAt, tessellate, type Path, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { resolveHeight } from '../model/height.ts';
 import type { Model, Status, VariantRef } from '../model/types.ts';
 import type { Opening } from '../opening/types.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import { allWalls } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
+import { MAX_BUILDUP } from '../wall-height/base-slab.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { NICHE_MIN_DEPTH, NICHE_MIN_HEIGHT, ROOM_BOUNDARY_HEIGHT } from './types.ts';
 import { fracAt } from '../wall/taper.ts';
@@ -22,6 +24,17 @@ export const boundingStatuses = (s: Status): readonly Status[] =>
 const sameVariant = (w: VariantRef, r: VariantRef) =>
   w.kind === 'main' || (r.kind === 'variant' && w.setId === r.setId && w.variantId === r.variantId);
 
+/**
+ * Může stěna jiného podlaží protnout výšku `at`? Spodek sjede nejvýš o skladbu podlahy (MAX_BUILDUP) a vršek
+ * bez střechy se jen zkracuje, takže většinu stěn vyřadí vazba na podlaží bez výpočtu desek a střech
+ * (fronta 01-7).
+ */
+function mayReach(model: Model, w: Wall, at: number): boolean {
+  const h = resolveHeight(model, w.height);
+  if (h.bottom - MAX_BUILDUP > at) return false;
+  return !!w.roofAttach || !!w.roofBase || h.top > at;
+}
+
 export function boundingWalls(model: Model, storeyId: Id, status: Status, variant: VariantRef): Wall[] {
   const storey = model.storeys[storeyId];
   if (!storey) return [];
@@ -31,6 +44,7 @@ export function boundingWalls(model: Model, storeyId: Id, status: Status, varian
     if (!statuses.includes(w.status) || !sameVariant(w.variant, variant)) return false;
     if (w.storeyId === storeyId) return true;
     try {
+      if (!mayReach(model, w, at)) return false;
       const h = wallHeight(model, w);
       return h.bottom <= at && h.top > at;
     } catch {

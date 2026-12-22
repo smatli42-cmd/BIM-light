@@ -21,18 +21,21 @@ export interface EdgeSet {
 
 class Welder {
   readonly points: Vec2[] = [];
-  private readonly grid = new Map<string, number[]>();
-  private key = (x: number, y: number) => `${x},${y}`;
+  /** Sloupec → řádek → body (dvě úrovně s čísly místo textových klíčů: nejčastější krok napojení stěn). */
+  private readonly grid = new Map<number, Map<number, number[]>>();
   id(p: Vec2): number {
     const cx = Math.floor(p.x / WELD);
     const cy = Math.floor(p.y / WELD);
-    for (let dx = -1; dx <= 1; dx++)
+    for (let dx = -1; dx <= 1; dx++) {
+      const column = this.grid.get(cx + dx);
+      if (!column) continue;
       for (let dy = -1; dy <= 1; dy++)
-        for (const i of this.grid.get(this.key(cx + dx, cy + dy)) ?? [])
-          if (dist(this.points[i] as Vec2, p) <= WELD) return i;
+        for (const i of column.get(cy + dy) ?? []) if (dist(this.points[i] as Vec2, p) <= WELD) return i;
+    }
     const i = this.points.push(p) - 1;
-    const k = this.key(cx, cy);
-    this.grid.set(k, [...(this.grid.get(k) ?? []), i]);
+    const own = this.grid.get(cx) ?? new Map<number, number[]>();
+    this.grid.set(cx, own);
+    own.set(cy, [...(own.get(cy) ?? []), i]);
     return i;
   }
 }

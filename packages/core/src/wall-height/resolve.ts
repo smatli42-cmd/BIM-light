@@ -1,6 +1,7 @@
 // Výška stěny a jejích vrstev (plán stěn Z3): spodek a vršek z vazby na podlaží, výškové pásy typu
 // a prodloužení vrstev nahoře a dole (omítka pod strop, sokl pod podlahu). Jen výpočet, nic se neukládá.
 import { resolveHeight, type ResolvedHeight } from '../model/height.ts';
+import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import type { Wall, WallLayer } from '../wall/types.ts';
 import { wallBase, wallTop } from './base-slab.ts';
@@ -38,6 +39,21 @@ export interface WallHeight extends ResolvedHeight {
  * nahoře pro vrstvy pásu, který končí vrškem stěny. Záporné prodloužení vrstvu zkrátí.
  */
 export function wallHeight(model: Model, wall: Wall): WallHeight {
+  const ofModel = heights(model);
+  const hit = ofModel.get(wall);
+  if (hit) return hit;
+  const h = computeHeight(model, wall);
+  ofModel.set(wall, h);
+  return h;
+}
+
+/** Výšky stěn posledních modelů (podle objektu stěny; jako geometrie stěny, fronta 01-7). */
+const heights = modelMemo(
+  () => '',
+  () => new WeakMap<Wall, WallHeight>(),
+);
+
+function computeHeight(model: Model, wall: Wall): WallHeight {
   // Vršek ve skladbě podlahy nad nosnou deskou se zkrátí na její horní líc (base-slab.ts).
   const flatTop = wallTop(model, wall);
   const resolved = resolveHeight(model, wall.height);

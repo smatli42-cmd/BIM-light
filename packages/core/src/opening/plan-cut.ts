@@ -44,6 +44,11 @@ export function openingPlanCut(model: Model, o: Opening, cutPlane: number, hostW
 export const cutRelation = (model: Model, o: Opening, host: Wall, cutPlane: number): CutRelation =>
   openingPlanCut(model, o, cutPlane, host).relation;
 
-/** Otvory, které v půdorysu stěnu přeruší (i otvory nad rovinou řezu se zvednutou rovinou). */
+/**
+ * Otvory, které v půdorysu stěnu přeruší (i otvory nad rovinou řezu se zvednutou rovinou). Rovina −∞ = stěna
+ * bez otvorů (místnosti, řez, povrchy): pod vším neřízne nic, výšky stěny se kvůli tomu nepočítají (01-7).
+ */
 export const cuttingOpenings = (model: Model, wall: Wall, cutPlane: number): Opening[] =>
-  openingsOf(model, wall.id).filter((o) => cutRelation(model, o, wall, cutPlane) === 'cut');
+  cutPlane === Number.NEGATIVE_INFINITY
+    ? []
+    : openingsOf(model, wall.id).filter((o) => cutRelation(model, o, wall, cutPlane) === 'cut');

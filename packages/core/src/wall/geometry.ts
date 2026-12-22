@@ -51,6 +51,16 @@ function layerAt(section: CrossSection, o: number): number {
 }
 
 /**
+ * Geometrie stěn posledních modelů: model a stěna jsou neměnné, takže totéž zadání = týž výsledek. Řez,
+ * místnosti i povrchy se na tutéž stěnu ptají mnohokrát (fronta 01-7, 31-1). Drží se jen několik modelů, ne
+ * celá historie Zpět; uvnitř modelu podle objektu stěny (zkušební stěna mimo model má vlastní položku).
+ */
+const built = modelMemo(
+  () => '',
+  () => new WeakMap<Wall, Map<number | undefined, WallGeometry>>(),
+);
+
+/**
  * Geometrie stěny; `cutPlane` = rovina řezu pohledu nad podlažím (otvory v ní stěnu přeruší, Z4);
  * `absent` = napojené stěny, které ve zkoumané výšce nejsou (geometry-bands.ts).
  */
@@ -60,6 +70,20 @@ export function wallGeometry(
   cutPlane?: number,
   absent?: ReadonlySet<Id>,
 ): WallGeometry {
+  // Pásy bez některých sousedů (`absent`) se nedrží – jsou vzácné a klíčem by byla celá množina.
+  if (absent?.size) return buildGeometry(input, wall, cutPlane, absent);
+  const ofModel = built(input);
+  let ofWall = ofModel.get(wall);
+  if (!ofWall) ofModel.set(wall, (ofWall = new Map()));
+  const hit = ofWall.get(cutPlane);
+  if (hit) return hit;
+  const g = buildGeometry(input, wall, cutPlane);
+  ofWall.set(cutPlane, g);
+  return g;
+}
+
+function buildGeometry(input: Model, wall: Wall, cutPlane?: number, absent?: ReadonlySet<Id>): WallGeometry {
+  countWork('wallBuild');
   // Napojená stěna, kterou nejde spočítat (revize 67-1), z napojení vypadne – jinak by shodila i tuto stěnu.
   const model = usableModel(input);
   const j = wallJunction(model, wall, cutPlane, absent);
