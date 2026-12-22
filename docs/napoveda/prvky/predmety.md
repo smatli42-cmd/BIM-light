@@ -113,7 +113,7 @@ Ukázky: `?ukazka=koupelna`, `?ukazka=zarizovaci-predmety`.
 
 - **Umyvadlo:** Baterie a Sifon jde vypnout; sifon vede do stěny ve výšce osy odpadu a zmizí, když se pod mísu nevejde.
 - **Umyvadlo na desku** si najde pracovní desku pod sebou a vyřízne do ní otvor odpadu; Zaoblení rohů udělá z hranatého
-  oválné. Baterii k němu vlož zvlášť.
+  oválné. Baterie k němu je samostatný kus z vlastní šablony (vzor v ukázce koupelna).
 - **WC:** vypnutý **Poklop zavřený** poklop zvedne; závěsné má navíc Tlačítko splachování na stěně.
 - **Vana** je skořepina s vanovým panelem, výpust je u nohou (Zrcadlit ji přehodí na druhou stranu).
 

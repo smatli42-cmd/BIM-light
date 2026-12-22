@@ -1,7 +1,14 @@
 // Předmět v info boxu (volný nábytek P1): typ (označení, název, přepnutí na jiný typ téže šablony), parametry
 // kusu generované z popisu šablony (základ 15 – rozsahy a volby z jádra), natočení, zrcadlení a výška.
 // Změna parametru mění jen tento kus (rozhodnutí uživatele 2026-12-12); hodnoty jdou do item.update.
-import { sourceKey, typeTemplate, type Item, type ItemType, type ParamSpec } from '@bim-light/core';
+import {
+  fullParams,
+  sourceKey,
+  typeTemplate,
+  type Item,
+  type ItemType,
+  type ParamSpec,
+} from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num, Seg } from '../stair/StairFields.tsx';
@@ -180,7 +187,7 @@ function OneItem({ s, it }: { s: Session; it: Item }) {
           <ParamField
             key={spec.key}
             spec={spec}
-            value={it.params[spec.key]}
+            value={fullParams(t, it.params)[spec.key]}
             testid={`item-param-${spec.key}`}
             on={(v) => update({ params: { [spec.key]: v } })}
           />

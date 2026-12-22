@@ -73,6 +73,17 @@ describe(N, () => {
     expect(axes(f.model, sid, ids.bath)).toHaveLength(1);
   });
 
+  it(`${N} 2: osa odpadu nejde za konec čáry řezu dál než o přesah (T5)`, () => {
+    const { f, ids } = scene();
+    const [sid] = f.run('section.create', {
+      ...{ start: vec(-500, -1000), end: vec(2500, -1000) },
+      ...{ direction: 'left', kind: 'elevation' },
+    });
+    // Vana leží v ose x od 1150 do 2850, čára končí v 2500 (u = 3000).
+    const [a] = axes(f.model, sid as string, ids.bath);
+    expect(a?.kind === 'line' && Math.max(...a.points.map((p) => p.x))).toBe(3100);
+  });
+
   it(`${N} 2: osa odpadu nad horní hranou umyvadla nebo nad nádržkou WC je odmítnutá (kontrola rozdílu)`, () => {
     const { f, ids } = scene();
     const up = (itemId: string, drain: number) =>

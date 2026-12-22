@@ -22,7 +22,8 @@ export function drawDrainAxes(m: Model, s: Section, f: SectionFrame): Primitive[
     const stroke = g.item('item.axis')?.stroke;
     if (!stroke) return [];
     if (!itemSectionCut(m, it, f, s).length && !itemSectionProjection(m, it, f, s).length) return [];
-    const us = itemOutline(m, it).map((p) => toFrame(f, p).u);
+    // Jen část předmětu, kterou čára řezu zabírá (za jejím koncem se nekreslí ani předmět).
+    const us = itemOutline(m, it).map((p) => Math.min(Math.max(toFrame(f, p).u, 0), f.length));
     const z = itemFrame(m, it, itemShape(m, it)?.width ?? 0).z0 + drain;
     const points = [
       { x: Math.min(...us) - DRAIN_AXIS_OVERHANG, y: z },
@@ -54,6 +55,7 @@ export function visibleAxes(
   cut: readonly CutItem[],
   proj: readonly ProjItem[],
 ): Primitive[] {
+  if (!axes.length) return [];
   const depth = nearestDepths(proj);
   const hide = (ps: readonly Primitive[], c: readonly CutItem[]) =>
     hideMarksBehind(ps, markOccluders(c, proj, new Set()), depth);
