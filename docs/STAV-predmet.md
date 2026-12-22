@@ -317,7 +317,7 @@ Výchozí commit `edf96099`. Návrh: kap. 3.3, J4. Ukázka `?ukazka=predmet-funk
 14. `item.list` vrací u typu `ifc` jen třídu (IfcOutlet), `item.templates` třídu s PredefinedType
     (IfcOutlet.POWEROUTLET); sjednotit při exportu IFC.
 
-## Osazení do nábytku – akceptační list (zadání a návrh schváleny 2026-12-22, náhled `nahledy/osazeni`)
+## Osazení do nábytku – akceptační list (schváleno 2026-12-22, scéna `?ukazka=osazeni`)
 
 Návrh a soupis: `navrh-jednotny-predmet.md` kap. 11. Testy `item/seating/seating.test.ts` (čísla v názvech),
 `item/seating/preview.test.ts`, `item/seating/rule.test.ts`, `item-template/seating.test.ts`, scénář `ai/scenario-osazeni.test.ts`, e2e

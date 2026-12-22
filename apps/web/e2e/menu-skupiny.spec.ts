@@ -3,7 +3,10 @@
 import { expect, test, type Page } from './base.ts';
 import { openFlag } from './nabytek-helpers.ts';
 
-/** Klik do středu skříně se značkou `mark` (poloha = levý přední roh, šířka po ose x, hloubka po y). */
+/**
+ * Klik do středu skříně se značkou `mark` (poloha = levý přední roh, šířka po ose x, hloubka po y). Ne K2: na ní
+ * leží dřez mimo skupinu a klik vybere jej (osazení 13).
+ */
 const clickCabinet = async (page: Page, mark: string) => {
   const p = await page.evaluate((mk) => {
     const k = Object.values(window.__bim!.model().cabinets).find((c) => c.mark === mk)!;
@@ -25,7 +28,7 @@ test.beforeEach(async ({ page }) => {
 test('maketa menu skupiny A1–A2: Prvky skupiny, klik na řádek vybere prvek, ‹ Skupina a Esc vrátí skupinu', async ({
   page,
 }) => {
-  await clickCabinet(page, 'K2');
+  await clickCabinet(page, 'K3');
   await page.getByTestId('group-members-more').click();
   const rows = page.getByTestId('group-member').filter({ hasText: 'Skříň' });
   await expect(rows.first()).toBeVisible();
@@ -41,7 +44,7 @@ test('maketa menu skupiny A1–A2: Prvky skupiny, klik na řádek vybere prvek, 
 });
 
 test('maketa menu skupiny A2: karta Úprava skupiny v liště, Hotovo režim ukončí', async ({ page }) => {
-  await clickCabinet(page, 'K2');
+  await clickCabinet(page, 'K3');
   await page.getByRole('button', { name: 'Upravit skupinu' }).click();
   await expect(page.getByTestId('group-edit-done')).toBeVisible();
   await expect(page.getByTestId('infobox-title')).toContainText('Kuchyň do L');

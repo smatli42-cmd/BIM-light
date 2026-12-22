@@ -383,10 +383,10 @@ Akceptační list:
 11. **Dvě opravy navíc:** bod 9 u trámu a sloupku, a otvor vikýře nemá obecnou kótu obrysu, protože její
     přepis vytáhl otvor zpod vikýře. Vpusti na kopii podlaží nově patří novému podlaží.
 
-## Editor popisek P3 – okna a dveře (2026-12-22, čeká na schválení)
+## Editor popisek P3 – okna a dveře (2026-12-22, schváleno)
 
-Náhled `nahledy/popisky-p3`, scéna `?ukazka=popisky-okna`. Bez přepínače (formát dat): SCHEMA 147, bez převodu
-(číslo se při slučování případně posune). Zlaté snímky beze změny. P4 a P5 čekají.
+Scéna `?ukazka=popisky-okna`. Formát dat 147 spolu s osazením předmětů, bez převodu.
+Zlaté snímky beze změny. P4 a P5 čekají.
 
 Akceptační list: `navrh-editor-popisek.md` 8.1, P3 1–4. 1 = zlatý snímek `okna-popisky`; 2–4 =
 `window/label-types.test.ts`; okno editoru, info box a šířky = e2e `popisky-okna.spec.ts`; AI =
