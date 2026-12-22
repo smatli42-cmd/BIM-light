@@ -280,3 +280,10 @@ Výkres, model a snímky zůstaly mimo repo.
 - riziko: otisk sestavy natočené o ne-90° úhel může po posunu překlopit zaokrouhlení mm → falešné „Upraveno“.
 - drobnost: import přepíše poškozený soubor knihovny se stejným id bez hlášení; dvě položky souboru se stejným
   názvem a druhem se při Nahradit přepíšou navzájem; Vybrat ve výkresu nevybere společné díly sestavy.
+
+## Označení po druzích (kontrola rozdílu 2026-12-22)
+
+- riziko: klíč shody bere materiály všech rolí, i nepoužitých (sklo u skříně bez skla ji odliší).
+- riziko: pod střechou se šikmina počítá pro každou skříň i v náhledu tažení (100 skříní ≈ 12 ms na krok).
+- drobnost: výkres atypu si po přečíslování nechá název se starým označením; dvě stejné sestavy mají ve výpisu
+  jeden nadpis bez počtu; hlášky editoru sestavy vypíšou stejné kusy dvakrát (A04.1, A04.1).

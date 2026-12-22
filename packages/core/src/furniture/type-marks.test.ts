@@ -133,6 +133,38 @@ describe(P, () => {
     expect([mark(f, a), mark(f, b)]).toEqual(['A01', 'A01']);
   });
 
+  it(`${P} 1, 3: skříň s výřezem od dřezu v dílci a její kopie i stejná nová mají stejné označení`, () => {
+    const f = fixture();
+    const base = { width: 600, height: 870, depth: 600, plinth: 100 };
+    const withSink = (x: number) => {
+      const [id] = f.run('cabinet.create', { storeyId: f.storeyId, point: vec(x, 0), ...base });
+      const board = f.model.cabinets[id!]!.boards.find((b) => b.gen === 'top')!;
+      const host = { board: [id, board.id] };
+      const at = { storeyId: f.storeyId, point: vec(x + 300, 540) };
+      const mount = { kind: 'face', side: 'top', host };
+      const [sink] = f.run('item.place', { template: 'sink', ...at, mount });
+      return { id: id as Id, sink: sink as Id };
+    };
+    const a = withSink(0);
+    const cut = f.model.cabinets[a.id]!.boards.flatMap((b) => b.cutouts ?? []);
+    expect(cut.map((x) => x.source)).toEqual([a.sink]);
+    f.run('selection.copy', { cabinetIds: [a.id], itemIds: [a.sink], vector: { x: 0, y: 4000 } });
+    withSink(3000);
+    expect(marks(f)).toEqual(['A01', 'A01', 'A01']);
+  });
+
+  it(`${P} 2: bouraná a nová stejná skříň mají ve výpisu každá svůj řádek`, () => {
+    const { f, ids } = three();
+    f.run('cabinet.update', { cabinetId: ids[1], status: 'demolished' });
+    const [id] = f.run('schedule.create', { source: 'furniture', name: 'Výpis nábytku' });
+    const rows = computeSchedule(f.model, f.model.schedules[id as Id]!).rows;
+    const counts = rows.filter((r) => r.kind === 'item').map((r) => [r.cells.mark, r.cells.count]);
+    expect(counts.sort()).toEqual([
+      ['A01', 1],
+      ['A01', 2],
+    ]);
+  });
+
   it(`${P} / Rozhodl Code 1: skříň seříznutá střechou je jiná než stejná skříň mimo šikminu`, () => {
     const f = fixture();
     f.editor.load(buildSample(findSample('nabytek')!, sequentialIds()));

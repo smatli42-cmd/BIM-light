@@ -71,7 +71,7 @@ export const scheduleCreate = defineCommand<Editable & { source: ScheduleSource;
     'wall-types (legenda skladeb) / slabs / rooms / coverings (povrchy místností) / tiles (dlaždice ' +
     'ze spárořezu) / stairs / stair-parts / cabinet-parts (dílce nábytku; legenda skříní = groupBy mark, ' +
     'group, legend, thickness, decor, edge a itemize false) / furniture (výpis nábytku: označení, název, rozměry, ' +
-    'materiál, podlaží, místnost; filtr roomIds; bez groupBy a itemize sečte stejné kusy podle mark) / roof-planes (roviny střech: plocha, hlavní plocha, ' +
+    'materiál, podlaží, místnost; filtr roomIds; bez groupBy a itemize sečte stejné kusy podle mark a stavu) / roof-planes (roviny střech: plocha, hlavní plocha, ' +
     'přesah, podbití; m²) / roof-lines (hrany střech pro klempíře: okap, štít, hřeben, nároží, úžlabí, prvek, ' +
     'délka m; seskupit kind + element, itemize false) / electro-legend (legenda elektro: skupina, popis, výška, ' +
     'umístění stěna / nábytek, Ks – i přístroje v nábytku), sloupce, seskupení, řazení, filtr a pravidlo odečtu otvorů. ' +

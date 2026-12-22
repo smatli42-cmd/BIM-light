@@ -156,7 +156,7 @@ Akceptační list:
    zleva doprava. Skříň v sestavě a stejná samostatná skříň označení nesdílejí (A05.1 × A01).
 5. **Společný sokl a deska sestavy** (A05.S1, S2…) se číslují v rámci sestavy jako dřív: dělají se na míru její
    délce, stejné sestavy je mají stejné. Ruční přepis označení, které patří sestavě, se odmítne.
-6. **Nový výpis nábytku** seskupuje podle označení a sčítá (dřív kus po kusu); hotové výkazy se nemění. Název je
+6. **Nový výpis nábytku** seskupuje podle označení a stavu a sčítá (dřív kus po kusu; bouraný kus zvlášť); hotové výkazy se nemění. Název je
    z první skříně, různé podlaží nebo místnost nechá buňku prázdnou (Revit). Počet v legendě dílců je součet
    za všechny stejné skříně ve výkazu.
 7. **Starší projekt** se sjednotí při první změně nábytku (vývojová fáze, bez převodu souboru).
