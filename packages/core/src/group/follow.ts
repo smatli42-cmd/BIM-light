@@ -55,8 +55,11 @@ export function pruneGroups(m: Model): Model {
 
 export { anchors } from './content.ts';
 
-const sameSet = (a: readonly Id[], b: readonly Id[]) =>
-  a.length === b.length && a.every((id) => b.includes(id));
+function sameSet(a: readonly Id[], b: readonly Id[]): boolean {
+  if (a.length !== b.length) return false;
+  const set = new Set(b);
+  return a.every((id) => set.has(id));
+}
 
 /** Společný vektor posunu všech prvků instance, nebo null (změnil se tvar, ne poloha). */
 function rigidShift(before: Model, after: Model, ids: readonly Id[]): Vec3 | null {
