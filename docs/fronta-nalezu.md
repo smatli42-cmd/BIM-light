@@ -234,7 +234,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| 31-1 | střední | C | Kresba řezu se počítá celá znovu při každém volání bez mezipaměti v jádře (`section/draw.ts`). |
 | 61-1 | střední | B | Okno řezu má vlastní druhou obsluhu myši a kláves vedle společné služby půdorysu (základ 20) (`ui/section/section-input.ts`). |
 | 61-3 | střední | D | 2 700 řádků stavové logiky okna řezu nemá jednotkový test (`ui/section/`). |
 | 31-2 | nízký | C | Po každém příkazu i náhledu se počítá obálka celé budovy kvůli automatickým pohledům (`commands/section/auto.ts`). |

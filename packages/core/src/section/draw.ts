@@ -6,6 +6,8 @@
 import { difference } from '../covering/polygon.ts';
 import type { Drawing, Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Id } from '../ids/index.ts';
+import { modelMemo } from '../memo/model-memo.ts';
+import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import { scaleHatch } from '../hatch/scale.ts';
 import type { Hatch } from '../hatch/types.ts';
@@ -217,7 +219,22 @@ const underlay = (
  * Kresba řezu / pohledu. Vadný prvek kresbu nezruší (revize 34-1): přeskočí se a je v `skipped`; stěny, které
  * nejde nakreslit, se z výpočtu vyřadí předem (draw-guard/drawable.ts).
  */
-export function drawSection(input: Model, sectionId: Id): Drawing {
+export const drawSection = (input: Model, sectionId: Id): Drawing => drawings(input, sectionId);
+
+/**
+ * Hotové kresby několika posledních řezů (fronta 31-1): kresbu téhož modelu a řezu chce okno řezu, úrovně
+ * podlaží, výkres i dotazy AI. Kresba je sdílená, neměnit; chyba (řez neexistuje) se nepamatuje.
+ */
+const drawings = modelMemo(
+  (sectionId: Id) => sectionId,
+  (model, sectionId: Id): Drawing => {
+    countWork('sectionDrawing');
+    return buildSection(model, sectionId);
+  },
+  6,
+);
+
+function buildSection(input: Model, sectionId: Id): Drawing {
   const s = input.sections[sectionId];
   if (!s) throw new Error(`Řez ${sectionId} neexistuje`);
   const log = new SkipLog();
