@@ -90,7 +90,7 @@ export const planLevelDimCreate = defineCommand<
     const d: PlanLevelDimension = {
       id: ctx.newId(),
       storeyId: p.storeyId,
-      ref: p.ref ?? planLevelRef(model, p.storeyId, p.point),
+      ref: p.ref ?? planLevelRef(model, p.storeyId, p.point, model.views[p.viewId ?? '']?.cutPlane),
       point: p.point,
       textAt:
         p.textAt ??

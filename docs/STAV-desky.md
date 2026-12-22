@@ -132,5 +132,6 @@ vazba na místnost / stěny 2026-11-27) jsou v `docs/STAV-archiv-2.md`.
    místností počítá jen dolní průmět schodiště, tedy jednou, ve spodním podlaží.
    Stejný obrys má skladba podlahy, podhled i výkaz ploch (fronta-nalezu-2 DP-3).
 2. **Povrchy pod šikminou:** malba a obklad končí na rovině střechy; podhled místnosti jde po šikmině a ve výkazu je
-   její skutečná (šikmá) plocha v řádku „Strop“ (DP-2).
+   její skutečná (šikmá) plocha v řádku „Strop“; na výkresu obkladu má každá šikmina vlastní panel. Nižší střecha pod
+   podlahou místnosti povrchy neřeže (DP-2).
 3. Líc místnosti přes dvě stěny v jedné přímce se dělí na jejich styku – každý kus má svou výšku a otvory (DP-2).

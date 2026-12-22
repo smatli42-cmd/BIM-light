@@ -63,21 +63,36 @@ function wallRings(cs: readonly Chord[], prisms: readonly Prism[], floorZ: numbe
   );
 }
 
-/** Části líce nad šikminou (mm nad podlahou), po výšku `vt`. */
+/** Část úseku a–b, kde je šikmina nad podlahou (výšky va, vb v krajích); null = celá pod ní. */
+function aboveFloor(a: number, b: number, va: number, vb: number): readonly [number, number] | null {
+  if (Math.max(va, vb) <= EPS) return null;
+  if (Math.min(va, vb) >= 0) return [a, b];
+  const u = a + ((b - a) * va) / (va - vb);
+  return va < 0 ? [u, b] : [a, u];
+}
+
+/**
+ * Části líce nad šikminou (mm nad podlahou), po výšku `vt`. Střecha pod podlahou místnosti (nižší přístavek)
+ * líc neřeže – stejně jako podhled (slope-surfaces.ts).
+ */
 function aboveRoof(cs: readonly Chord[], faces: readonly RoomFace[], floorZ: number, vt: number): Vec2[][] {
   const out: Vec2[][] = [];
   for (const c of cs)
     for (const f of faces)
       for (const poly of f.region)
         for (const [a, b] of lineIntervals(c.frame, [poly.outer, ...poly.holes])) {
-          const [va, vb] = [a, b].map((u) => zAt(f, atFrame(c.frame, u, 0)) - floorZ) as [number, number];
+          const z = (u: number) => zAt(f, atFrame(c.frame, u, 0)) - floorZ;
+          const over = aboveFloor(a, b, z(a), z(b));
+          if (!over) continue;
+          const [ua, ub] = over;
+          const [va, vb] = [z(ua), z(ub)];
           if (Math.min(va, vb) >= vt - EPS / 10) continue;
           const high = Math.max(vt, va, vb) + EPS;
           out.push([
-            { x: a + c.u0, y: va },
-            { x: b + c.u0, y: vb },
-            { x: b + c.u0, y: high },
-            { x: a + c.u0, y: high },
+            { x: ua + c.u0, y: va },
+            { x: ub + c.u0, y: vb },
+            { x: ub + c.u0, y: high },
+            { x: ua + c.u0, y: high },
           ]);
         }
   return out;

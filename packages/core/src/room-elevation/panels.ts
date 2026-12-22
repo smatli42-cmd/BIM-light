@@ -30,11 +30,13 @@ export interface PanelBox {
 }
 
 export interface RoomElevationPanel {
-  /** `wallId:strana/úsek`, `floor`, nebo `ceiling`. */
+  /** `wallId:strana/úsek`, `floor`, `ceiling`, nebo `slope/n` (podhled na šikmině). */
   readonly key: string;
   /** Označení stěny (A, B, …); podlaha a strop prázdné. */
   readonly mark: string;
   readonly place: 'wall' | 'floor' | 'ceiling';
+  /** Podhled na šikmině: samostatný panel ve své rovině (skutečná plocha), bez dělení na díly. */
+  readonly slope?: boolean;
   readonly wallId?: Id;
   readonly side?: FaceSide;
   /** Rozsah v rovině plochy (u, v); u stěny 0…délka × spodek…vršek líce. */
@@ -257,5 +259,15 @@ function computePanels(model: Model, room: Room, face: string | null, scale: num
     left += p.box.u1 - p.box.u0 + PANEL_GAP_MM * scale;
     return [p];
   });
-  return [...walls, ...flats];
+  const slopes = surfaces
+    .filter((x) => x.place === 'slope')
+    .map((s, i): RoomElevationPanel => {
+      const b = bounds(s.polygons);
+      const at = { dx: left - b.u0, dy: top - b.v1, flipV: false };
+      left += b.u1 - b.u0 + PANEL_GAP_MM * scale;
+      const box = { u0: b.u0, v0: b.v0, u1: b.u1, v1: b.v1 };
+      const own = { box, surfaces: [s], tilings: tilings.filter((x) => x.surface.id === s.id), openings: [] };
+      return { key: `slope/${i}`, mark: '', place: 'ceiling', slope: true, ...own, ...at };
+    });
+  return [...walls, ...flats, ...slopes];
 }

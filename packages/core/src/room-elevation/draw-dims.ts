@@ -9,7 +9,7 @@ import { drawSectionDim } from '../section-dim/draw.ts';
 import type { DimensionSettings } from '../style/dimension-settings.ts';
 import type { PanelCtx } from './draw-panel.ts';
 import { toDrawing, type RoomElevationPanel } from './panels.ts';
-import { movePrimitives } from './viewports.ts';
+import { movePrimitives, panelLabel } from './viewports.ts';
 
 /** Odstup řetězců kót od panelu (mm na papíře). */
 const ROW_MM = 9;
@@ -52,7 +52,9 @@ function title(c: PanelCtx, p: RoomElevationPanel, y: number): Primitive {
       ? `Pohled ${p.mark}`
       : p.place === 'floor'
         ? 'Podlaha'
-        : 'Strop – pohled nahoru (zrcadlově)';
+        : p.slope
+          ? panelLabel(p)
+          : 'Strop – pohled nahoru (zrcadlově)';
   return {
     kind: 'text',
     at: { x: x0 + (p.box.u1 - p.box.u0) / 2, y },

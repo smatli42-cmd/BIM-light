@@ -295,4 +295,4 @@ před převodem, sjednocené chování drží `unified.test.ts`. Kde se řez li�
 2. Pohled na střechu má čáru okapu pod krytinou; pás pod ní je čelo krokví nebo okapní prkno. Přeruší ji vikýř (DP-15).
 3. Štít zčásti za rovinou řezu se promítne jen výškou, jakou má za ní, a střecha ho zakryje podle hloubky v daném
    bodě (DP-12).
-4. Výšková kóta v půdorysu bere desku jen pod rovinou řezu (1 000 mm nad podlahou), podhled nad ní ne (DP-13).
+4. Výšková kóta v půdorysu bere desku jen pod rovinou řezu pohledu (výchozí 1 000 mm nad podlahou), podhled nad ní ne (DP-13).

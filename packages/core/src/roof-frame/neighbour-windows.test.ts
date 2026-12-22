@@ -53,6 +53,16 @@ describe('fronta-nalezu-2 / DP-8: střešní okna v sousedních polích', () => 
     }
   });
 
+  it('mezera užší než krokev: i tak jen jedna krokev uprostřed, ne dvě přes sebe', () => {
+    const { place, spans } = house();
+    place(4500, 1800, false);
+    place(4500 + 780 + 60, 1800, false);
+    const between = spans('rafter').filter((r) => r.x1 > 4850 && r.x0 < 5000);
+    // Otvory krokev přeruší (pod okny a nad nimi), obě části ale leží v jedné přímce.
+    expect(new Set(between.map((r) => Math.round(r.x0))).size).toBe(1);
+    expect(clashes(spans('rafter'))).toEqual([]);
+  });
+
   it('okna nad sebou ve stejném poli nemají krajní krokve dvakrát', () => {
     const { place, spans } = house();
     place(5000, 1600, true);

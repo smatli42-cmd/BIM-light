@@ -51,6 +51,7 @@ const cache = new WeakMap<RoomElevationPanel, WeakMap<Room, RunLayout | null>>()
 
 /** Dělení plochy panelu: líc stěny, nebo podlaha / strop (D3); null u panelu bez plochy. */
 export function panelDivision(room: Room, p: RoomElevationPanel): SurfaceDivision | null {
+  if (p.slope) return null;
   if (p.place !== 'wall') return divisionAt(room, p.place);
   return p.wallId && p.side ? divisionFor(room, p.wallId, p.side) : null;
 }

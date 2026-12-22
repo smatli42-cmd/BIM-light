@@ -55,10 +55,10 @@ export interface PlanLevelDimension {
 
 /**
  * Na co kóta v bodě ukazuje: horní líc nejvyšší desky podlaží pod bodem, jinak úroveň podlaží. Deska nad
- * rovinou řezu půdorysu (podhled, horní strop) v půdorysu vidět není, kóta ji nebere (fronta-nalezu-2 DP-13).
+ * rovinou řezu půdorysu `cutPlane` (podhled, horní strop) v půdorysu vidět není, kóta ji nebere (fronta-nalezu-2 DP-13).
  */
-export function planLevelRef(model: Model, storeyId: Id, p: Vec2): LevelRef {
-  const cut = (model.storeys[storeyId]?.elevation ?? 0) + DEFAULT_CUT_HEIGHT;
+export function planLevelRef(model: Model, storeyId: Id, p: Vec2, cutPlane = DEFAULT_CUT_HEIGHT): LevelRef {
+  const cut = (model.storeys[storeyId]?.elevation ?? 0) + cutPlane;
   const top = allSlabs(model)
     .filter((s) => s.storeyId === storeyId && s.variant.kind === 'main' && pointInSlab(s, p))
     .filter((s) => slabLevels(model, s).top <= cut)

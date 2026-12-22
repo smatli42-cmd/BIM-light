@@ -6,7 +6,9 @@ import {
   onRoofWindowLabel,
   openingLabel,
   partVisible,
+  resolveGraphics,
   roundTo,
+  slabOpeningFacts,
   sub,
   tagSpot,
   type Id,
@@ -111,7 +113,12 @@ function roofLabelUnder(s: Session, p: PointerInfo): Id | null {
   if (!categoryState(d, v, 'opening').visible || !partVisible(d, v, 'roofWindow.label')) return null;
   const near = s.viewport.px(3);
   const hit = Object.values(s.model.slabOpenings).find(
-    (o) => o.roofPlace && o.storeyId === v.storeyId && onRoofWindowLabel(s.model, o, v.scale, p.world, near),
+    (o) =>
+      o.roofPlace &&
+      o.storeyId === v.storeyId &&
+      o.variant.kind === 'main' &&
+      resolveGraphics(d, v, slabOpeningFacts(o)).effect.visible &&
+      onRoofWindowLabel(s.model, o, v.scale, p.world, near),
   );
   return hit?.id ?? null;
 }

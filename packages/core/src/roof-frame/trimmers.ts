@@ -61,19 +61,19 @@ interface Side {
   readonly at: 'a' | 'b';
 }
 
-/** Společná poloha krokví, které by se překryly: těsně vedle otvorů, mezi dvěma okny uprostřed; null = nevejde se. */
-function sharedPosition(group: readonly Side[]): number | null {
+/** Společná poloha krokví, které by se překryly: těsně vedle otvorů, mezi dvěma okny uprostřed. */
+function sharedPosition(group: readonly Side[]): number {
   const a = Math.min(...group.filter((x) => x.at === 'a').map((x) => x.s));
   const b = Math.max(...group.filter((x) => x.at === 'b').map((x) => x.s));
   if (!Number.isFinite(a)) return b;
   if (!Number.isFinite(b)) return a;
-  return b <= a + 1 ? (a + b) / 2 : null;
+  return (a + b) / 2;
 }
 
 /**
  * Krajní krokve u otvorů. Kde by se dvě překryly (okna v sousedních polích, okna nad sebou), nese obě okna
- * jedna společná krokev (tesařská praxe, fronta-nalezu-2 DP-8). Užší mezera než krokev zůstane, jak je –
- * krokev by zasáhla do otvoru.
+ * jedna společná krokev (tesařská praxe, fronta-nalezu-2 DP-8). I v mezeře užší než krokev je jen
+ * jedna, uprostřed – dvě přes sebe postavit nejde.
  */
 export function holeSides(holes: readonly PlaneHole[], w: number): HoleSides {
   const sides = holes
@@ -85,11 +85,11 @@ export function holeSides(holes: readonly PlaneHole[], w: number): HoleSides {
   const groups: Side[][] = [];
   for (const x of sides) {
     const g = groups.at(-1);
-    if (g && x.s - (g[0] as Side).s < w && sharedPosition([...g, x]) !== null) g.push(x);
+    if (g && x.s - (g[0] as Side).s < w) g.push(x);
     else groups.push([x]);
   }
   return {
-    pos: groups.map((g) => ({ s: sharedPosition(g) ?? (g[0] as Side).s, id: (g[0] as Side).id })),
+    pos: groups.map((g) => ({ s: sharedPosition(g), id: (g[0] as Side).id })),
     idOf: new Map(groups.flatMap((g) => g.map((x) => [x.id, (g[0] as Side).id] as const))),
   };
 }

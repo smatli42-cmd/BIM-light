@@ -3,6 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { fixture, room } from '../testing/fixture.ts';
+import { elevationPanels } from '../room-elevation/panels.ts';
+import { panelLabel } from '../room-elevation/viewports.ts';
 import { roomRoofFaces } from '../wall-roof/room-faces.ts';
 import { surfacePoint } from './frame.ts';
 import { insidePolygons } from './clip-line.ts';
@@ -101,6 +103,39 @@ describe('fronta-nalezu-2 / DP-2: povrchy pod šikminou', () => {
     const totals = (r.ok ? r.data : {}) as { totals: Record<string, { area: number }[]> };
     const all = Object.values(totals.totals).flat();
     expect(all.reduce((s, x) => s + x.area, 0)).toBeCloseTo(sum, 1);
+  });
+});
+
+describe('fronta-nalezu-2 / DP-2: nižší střecha a rozvinutý pohled', () => {
+  it('střecha přístavku pod podlahou místnosti malbu stěny neřeže', () => {
+    const f = fixture();
+    room(f, 5000, 6000);
+    const [upper = ''] = f.run('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+    for (const [p, q] of [[vec(0, 0), vec(5000, 0)], [vec(5000, 0), vec(5000, 6000)], [vec(5000, 6000), vec(0, 6000)], [vec(0, 6000), vec(0, 0)]] as const) f.line(p, q, { storeyId: upper }); // prettier-ignore
+    const [roomId = ''] = f.run('room.create', { storeyId: upper, point: vec(2500, 3000), number: '2', name: 'Pokoj' }); // prettier-ignore
+    const area = () =>
+      roomSurfaces(f.model, f.model.rooms[roomId]!)
+        .filter((s) => s.place === 'wall')
+        .reduce((s, x) => s + x.area, 0);
+    const before = area();
+    expect(before).toBeGreaterThan(0);
+    // Pultová střecha přístavku zasahuje 1 m do půdorysu místnosti, celá pod její podlahou.
+    f.run('roof.create', {
+      ...{ storeyId: f.storeyId, typeId: 'roof-type-tiles-240', shape: 'shed', slope: 10, refOffset: 1000 },
+      rect: { a: vec(-300, -3000), b: vec(5300, 1000) },
+    });
+    expect(roomRoofFaces(f.model, upper).length).toBeGreaterThan(0);
+    expect(area()).toBeCloseTo(before, 0);
+  });
+
+  it('výkres obkladu ukazuje šikminy podhledu jako vlastní panely ve skutečné ploše', () => {
+    const a = attic();
+    const rm = a.f.model.rooms[a.roomId]!;
+    const panels = elevationPanels(a.f.model, rm, null, 50).filter((p) => p.place === 'ceiling');
+    expect(panels.map(panelLabel)).toEqual(['Strop', 'Strop – šikmina 1', 'Strop – šikmina 2']);
+    const shown = panels.flatMap((p) => p.surfaces).reduce((s, x) => s + x.area, 0);
+    const listed = a.list().filter((s) => s.place === 'ceiling' || s.place === 'slope').reduce((s, x) => s + x.area, 0); // prettier-ignore
+    expect(shown).toBeCloseTo(listed, 3);
   });
 });
 

@@ -61,7 +61,7 @@ function roomOfElevation(model: Model, elevationId: Id) {
 }
 
 /** Panely, na kterých jde vybírat a dělit myší: líce stěn, s `flats` i podlaha a strop (D3b). */
-const editable = (p: RoomElevationPanel, flats: boolean) => p.place === 'wall' || flats;
+const editable = (p: RoomElevationPanel, flats: boolean) => p.place === 'wall' || (flats && !p.slope);
 
 /** Díly panelu `panel` místnosti (rovina → výkres podle panelu; v půdorysu je panel podlahy bez posunu). */
 export function panelPartsOf(roomId: Id, room: Room, panel: RoomElevationPanel): ElevationPart[] {

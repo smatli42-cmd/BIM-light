@@ -82,7 +82,13 @@ export function viewportBoundsOf(prims: readonly Primitive[]): ViewportBox | nul
 
 /** Popis výřezu panelu. */
 export const panelLabel = (p: RoomElevationPanel): string =>
-  p.place === 'wall' ? `Pohled ${p.mark}` : p.place === 'floor' ? 'Podlaha' : 'Strop';
+  p.slope
+    ? `Strop – šikmina ${Number(p.key.split('/')[1]) + 1}`
+    : p.place === 'wall'
+      ? `Pohled ${p.mark}`
+      : p.place === 'floor'
+        ? 'Podlaha'
+        : 'Strop';
 
 /** Posune primitiva výřezu o `o` (texty, čáry, výplně, šrafy i s počátkem rastru). */
 export function movePrimitives(prims: readonly Primitive[], o: Vec2): Primitive[] {
