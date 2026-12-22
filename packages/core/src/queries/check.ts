@@ -3,6 +3,7 @@
 import { checkWalls, DEFAULT_MIN_LENGTH, type CheckIssue } from '../check/walls.ts';
 import { checkParapets } from '../parapet/check.ts';
 import { checkDrainage } from '../flat-roof/check.ts';
+import { checkRoofWindows } from '../check/roof-windows.ts';
 import { checkDimTexts } from '../check/dim-text.ts';
 import { cabinetClashes } from '../cabinet/clash.ts';
 import { seatingClashes } from '../item/seating/index.ts';
@@ -18,7 +19,8 @@ export const modelCheck = defineQuery<{ storeyId?: Id; minLength?: number }, Che
     `short (stěna kratší než minLength, výchozí ${DEFAULT_MIN_LENGTH} mm), parapet (atika ploché střechy nižší ` +
     'než vytažení hydroizolace), fallGuard (pochozí střecha bez atiky nebo zábradlí 1000 mm), odvodnění ' +
     'plochých střech jako roof.drainageCheck (drainCount, drainEdge, drainArea, slope, valley, scupper), dimText ' +
-    '(kóta 2D s přepsaným textem, draftIds; vrátit = draft.setDimText text null), furnitureWall / ' +
+    '(kóta 2D s přepsaným textem, draftIds; vrátit = draft.setDimText text null), roofWindowGap (dvě střešní okna v jedné rovině blíž než šířka krokve; wallIds = ' +
+    'id otvorů obou oken), furnitureWall / ' +
     'furnitureClash (skříň zasahuje do stěny / překrývá jinou skříň; wallIds = [skříň, stěna nebo skříň], ' +
     'oprava cabinet.check › fix), partClash (podnož nebo podpěra police z 3D předmětu naráží do dílce téhož kusu), ' +
     'seatingClash (předmět osazený v desce naráží do dílce skříňky; wallIds = ' +
@@ -32,6 +34,7 @@ export const modelCheck = defineQuery<{ storeyId?: Id; minLength?: number }, Che
     ...checkParapets(m, p.storeyId),
     ...checkDrainage(m, p.storeyId),
     ...checkDimTexts(m, p.storeyId),
+    ...checkRoofWindows(m, p.storeyId),
     ...cabinetClashes(m, { storeyId: p.storeyId }).map((x) => ({
       kind: x.kind,
       wallIds: [...new Set([x.cabinetId, x.otherId])],

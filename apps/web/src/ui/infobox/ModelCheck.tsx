@@ -22,6 +22,7 @@ export const ICON: Readonly<Record<CheckIssue['kind'], string>> = {
   scupper: '⤳',
   levelShort: '⇅',
   dimText: '✎',
+  roofWindowGap: '◫',
   furnitureWall: '▣',
   furnitureClash: '▣',
   partClash: '▣',
@@ -81,7 +82,9 @@ export function ModelCheckSection({ s }: { s: Session }) {
   const pick = (ids: readonly Id[]) => {
     selectIds(
       s,
-      ids.filter((id) => s.model.elements[id] ?? s.model.items[id] ?? s.model.cabinets[id]),
+      ids.filter(
+        (id) => s.model.elements[id] ?? s.model.items[id] ?? s.model.cabinets[id] ?? s.model.slabOpenings[id],
+      ),
     );
     s.changed();
   };

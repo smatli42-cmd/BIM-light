@@ -89,6 +89,19 @@ describe(`AI scénář: ${P}`, () => {
     c.ai.call('project.setRoofWindowRules', { headMin: 1700 });
     rows = c.ai.call<RoofWindowRow[]>('roofWindow.list');
     expect(rows.every((r) => r.warnings.length === 0)).toBe(true);
+    // Kontrola modelu: třetí okno těsně vedle druhého – mezera menší než krokev (fronta-nalezu-2 DP-19).
+    const gaps = () =>
+      c.ai
+        .call<{ kind: string; wallIds: string[]; message: string }[]>('model.check')
+        .filter((i) => i.kind === 'roofWindowGap');
+    expect(gaps()).toEqual([]);
+    const second = must(c.ai.model().slabOpenings[must(ids[1])]);
+    const mid = second.outline.reduce((p, q) => ({ x: p.x + q.x / 4, y: p.y + q.y / 4 }), { x: 0, y: 0 });
+    const [third] = c.ai.call<string[]>('roofWindow.place', {
+      ...{ roofId, point: { x: mid.x + 830 + 40, y: mid.y }, template: 'stresni-kyvne-78x118', sill: 1100 },
+    });
+    expect(gaps()[0]?.wallIds).toEqual([ids[1], third]);
+    expect(gaps()[0]?.message).toMatch(/jen 40 mm/);
   });
 
   it(`STAV-okna-dvere RC 48 / AI: typ střešního okna do stěny nejde – chyba řekne roofWindow.place`, () => {

@@ -29,7 +29,7 @@ export function roofWindowHead(
 }
 
 /** Mezera dvou otvorů v téže rovině (mm, záporná = překryv). */
-function gapOf(a: RoofOpeningPlace, b: RoofOpeningPlace): number {
+export function roofOpeningGap(a: RoofOpeningPlace, b: RoofOpeningPlace): number {
   const ds = Math.abs(a.s - b.s) - (a.width + b.width) / 2;
   const dt = Math.max(a.t - (b.t + b.height), b.t - (a.t + a.height));
   return Math.max(ds, dt);
@@ -43,7 +43,9 @@ function crossesPlane(model: Model, f: RoofWindowFrame, p: RoofOpeningPlace): bo
 function tooClose(model: Model, o: SlabOpening, p: RoofOpeningPlace, gap: number): boolean {
   return allSlabOpenings(model).some((x) => {
     const q = x.roofPlace;
-    return x.id !== o.id && !!q && x.hostIds[0] === o.hostIds[0] && q.edge === p.edge && gapOf(p, q) < gap;
+    return (
+      x.id !== o.id && !!q && x.hostIds[0] === o.hostIds[0] && q.edge === p.edge && roofOpeningGap(p, q) < gap
+    );
   });
 }
 

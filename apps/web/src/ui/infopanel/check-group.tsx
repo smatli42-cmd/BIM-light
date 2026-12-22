@@ -22,7 +22,7 @@ function summary(issues: CheckIssue[] | null, all: IntegrityResult | null): stri
 function pick(s: Session, ids: readonly Id[]) {
   selectIds(
     s,
-    ids.filter((id) => s.model.elements[id]),
+    ids.filter((id) => s.model.elements[id] ?? s.model.slabOpenings[id]),
   );
   s.changed();
 }

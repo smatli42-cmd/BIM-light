@@ -34,13 +34,14 @@ export type CheckKind =
   | 'parapet'
   | 'fallGuard'
   | 'dimText'
+  | 'roofWindowGap'
   | DrainageCheckKind
   | CabinetClashKind
   | 'seatingClash';
 
 export interface CheckIssue {
   readonly kind: CheckKind;
-  /** Dotčené prvky (klik vybere): stěny, desky; u kolize nábytku skříň a stěna / druhá skříň. */
+  /** Dotčené prvky (klik vybere): stěny, desky, střešní okna; u kolize nábytku skříň a stěna / druhá skříň. */
   readonly wallIds: readonly Id[];
   /** Kresba 2D, které se nález týká (kóta s přepsaným textem). */
   readonly draftIds?: readonly Id[];

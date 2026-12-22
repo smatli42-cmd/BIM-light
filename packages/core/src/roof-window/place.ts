@@ -50,6 +50,12 @@ export function settleRoofOpening(model: Model, o: SlabOpening): SlabOpening {
   return { ...o, roofPlace: place, outline: roofOpeningOutline(f, place) };
 }
 
+/** Šířka krokve krovu na střeše (mm); střecha bez krovu 100. */
+export function roofRafterWidth(model: Model, roofId: Id): number {
+  const frame = Object.values(model.roofFrames).find((x) => x.roofId === roofId);
+  return (frame && model.beamTypes[frame.settings.rafterTypeId]?.width) ?? 100;
+}
+
 /**
  * Střed pole mezi krokvemi, do kterého se otvor šířky `width` vejde (krokve generátoru krovu bez úprav
  * u otvorů); null = střecha nemá krov, nebo se otvor do pole kolem `s` nevejde.
@@ -57,7 +63,7 @@ export function settleRoofOpening(model: Model, o: SlabOpening): SlabOpening {
 export function rafterBayCenter(model: Model, f: RoofWindowFrame, s: number, width: number): number | null {
   const frame = Object.values(model.roofFrames).find((x) => x.roofId === f.roof.id);
   if (!frame?.settings.rafters) return null;
-  const w = model.beamTypes[frame.settings.rafterTypeId]?.width ?? 100;
+  const w = roofRafterWidth(model, f.roof.id);
   const e = f.edge;
   const n = f.geo.edges.length;
   const ds = f.plane.polygon.map((v) => dot(e.d, v));
