@@ -13,9 +13,6 @@ import type { Session } from '../../session/session.ts';
 import { RailingTypeSections } from '../railing/RailingFields.tsx';
 import { PictureContext } from './OptionPicture.tsx';
 
-/** Hodnota s.typeEditor pro záložku bez vybraného typu (projekt ještě nemá typ zábradlí). */
-export const RAILINGS_TAB = '#zabradli';
-
 const pick = (s: Session, id: string) => ((s.typeEditor = id), s.changed());
 
 function List({ s, current }: { s: Session; current: string | null }) {

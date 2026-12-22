@@ -39,7 +39,7 @@ const THICKNESS: Readonly<Record<BeamProfileKind, readonly (readonly [string, st
   l: [['t', 'Tloušťka ramen', 'tw']],
 };
 
-export const angleId = (end: 'startCut' | 'endCut') => `beam-type-${end}-angle`;
+export const angleId = (end: 'startCut' | 'endCut') => `beam-type-${end}-deg`;
 
 function angleDef(t: BeamType, end: 'startCut' | 'endCut', k: string): FieldDef[] {
   const cut = t[end];

@@ -9,14 +9,13 @@ import { isLabelTab } from '../label-editor/labels-tab.ts';
 import { APPEARANCES_TAB, isAppearanceTab } from './appearance-tab.ts';
 import { COVERINGS_TAB } from './CoveringTypes.tsx';
 import { DORMERS_TAB } from './DormerTypes.tsx';
-import { RAILINGS_TAB } from './RailingTypes.tsx';
+import { BEAMS_TAB, RAILINGS_TAB } from './member-types/tabs.ts';
 import { STAIRS_TAB } from './StairTypes.tsx';
 
 /** Hodnota s.typeEditor pro záložku bez vybraného typu (projekt ještě žádný typ okna nemá). */
 export const WINDOWS_TAB = '#okna';
 export const SLABS_TAB = '#desky';
 export const ROOFS_TAB = '#strechy';
-export const BEAMS_TAB = '#tramy';
 
 export type OwnKind =
   'openings' | 'dormers' | 'stairs' | 'railings' | 'coverings' | 'appearances' | 'labels' | 'materials';
