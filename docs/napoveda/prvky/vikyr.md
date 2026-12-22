@@ -56,7 +56,7 @@ jako okno (typ + instance). První vikýř v projektu přinese výchozí typ **V
 
 ## Přesná poloha: dočasné kóty
 
-Klik na stěnu nebo střechu vikýře ukáže odstup jeho bočnic podél okapu (zatím `?flags=docasne-koty-prvky-2`) – ke štítu, nároží,
+Klik na stěnu nebo střechu vikýře ukáže odstup jeho bočnic podél okapu – ke štítu, nároží,
 střešnímu oknu nebo dalšímu vikýři. Klik na číslo, nová hodnota a **Enter** posune **celý vikýř** i s otvorem
 ve střeše. Odstup od okapu se zadává v info boxu. Vyzkoušej ve scéně [Dočasné kóty dalších prvků](ukazka:docasne-koty-prvky-2).
 

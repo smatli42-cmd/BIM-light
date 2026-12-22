@@ -3,7 +3,6 @@
 // k vpustem). Nástroj zůstane aktivní pro další vpusti, Esc ukončí.
 import { allSlabs, pointInSlab, type Slab, type Vec2 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
-import { flag } from '../../flags.ts';
 import { newElementTempViews } from '../element-temp.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 
@@ -50,7 +49,7 @@ export class DrainTool implements Tool {
   }
 
   overlay(): Overlay {
-    const slab = this.at && flag('docasne-koty-prvky-2') ? this.roofAt(this.at) : null;
+    const slab = this.at ? this.roofAt(this.at) : null;
     if (!slab) return {};
     const previewModel = this.s.editor.preview('drain.place', { slabId: slab.id, points: [this.at] });
     return { previewModel, tempDims: newElementTempViews(this.s, previewModel) };

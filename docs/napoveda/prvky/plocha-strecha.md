@@ -25,7 +25,7 @@ sklonem. Spád se zadává v **%** (výchozí 2 %), výšky se dopočítají. Uk
 
 ## Přesná poloha vpusti: dočasné kóty
 
-Klik na značku vpusti v půdorysu ji vybere (zatím `?flags=docasne-koty-prvky-2`). Světle modré **dočasné kóty** ukážou odstup její
+Klik na značku vpusti v půdorysu ji vybere. Světle modré **dočasné kóty** ukážou odstup její
 **osy** ve dvou směrech – k atice, hraně střechy, otvoru nebo k další vpusti.
 
 - **Klik na číslo**, nová hodnota a **Enter** vpusť posune jen v tom směru, spád se hned přepočte. Ctrl+Z vrátí.

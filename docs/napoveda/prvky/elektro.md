@@ -38,7 +38,7 @@ AI vkládá stejně: dotaz `electro.placeAt` vrátí místo jako klik myší, p�
 
 ## Přesná poloha: dočasné kóty
 
-Jeden vybraný prvek ukáže světle modré **dočasné kóty** od své **osy** (zatím `?flags=docasne-koty-prvky-2`). Klik na číslo, nová
+Jeden vybraný prvek ukáže světle modré **dočasné kóty** od své **osy**. Klik na číslo, nová
 hodnota a **Enter** ho posune; Esc nic nezmění, Ctrl+Z vrátí.
 
 - **Zásuvka a vypínač na stěně** měří jen po stěně: k rohu, k ostění okna nebo dveří a k sousednímu prvku. Výška zůstane.

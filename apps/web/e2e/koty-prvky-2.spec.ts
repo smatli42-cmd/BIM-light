@@ -1,4 +1,4 @@
-// Dočasné kóty dalších prvků (STAV-interier; standard-rucni-kresleni 2.6). Přepínač docasne-koty-prvky-2.
+// Dočasné kóty dalších prvků (STAV-interier; standard-rucni-kresleni 2.6).
 import { expect, test, type Page } from './base.ts';
 import { clickAt, px, temps } from './helpers.ts';
 import { openFlag } from './nabytek-helpers.ts';
@@ -24,7 +24,7 @@ const drains = (page: Page) =>
   );
 
 test.beforeEach(async ({ page }) => {
-  await openFlag(page, '&ukazka=docasne-koty-prvky-2&flags=docasne-koty-prvky-2');
+  await openFlag(page, '&ukazka=docasne-koty-prvky-2');
 });
 
 test(`${T} 1: vpusť – klik, přepis čísla, tah a Zpět`, async ({ page }) => {

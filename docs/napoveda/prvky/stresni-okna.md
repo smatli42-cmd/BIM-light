@@ -38,7 +38,7 @@ s dvěma tečkami) s úhlopříčkami a popisem: značka, rozměr, SH.
 
 ## Přesná poloha: dočasné kóty
 
-Vybrané okno v půdorysu ukáže odstupy v **rovině střechy** (zatím `?flags=docasne-koty-prvky-2`): do stran ke štítu, nároží,
+Vybrané okno v půdorysu ukáže odstupy v **rovině střechy**: do stran ke štítu, nároží,
 sousednímu oknu nebo vikýři, po sklonu k okapu a ke hřebeni.
 
 - Čísla po sklonu jsou **skutečná délka na střeše**, ne zkrácený průmět – tak je naměří tesař. Měří se od stavebního

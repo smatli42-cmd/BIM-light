@@ -14,7 +14,6 @@ import {
   type Model,
   type Vec2,
 } from '@bim-light/core';
-import { flag } from '../flags.ts';
 import type { Session } from '../session/session.ts';
 import { boxOf, gapViews, sideOf } from './gap-view.ts';
 import type { ScreenRect } from './screen.ts';
@@ -22,12 +21,6 @@ import type { TempDimView } from './temp-view.ts';
 import { dormerGeo, dormerGripPoints } from './tools/select/dormer-modes.ts';
 import { railingEnds } from './tools/select/railing-ops.ts';
 import { stairGripPoints } from './tools/select/stair-grips.ts';
-
-/** Prvek s dočasnými kótami; druhá etapa (vpusť, elektro, okno, vikýř, zábradlí) je za přepínačem. */
-function shownElement(m: Model, id: Id): DimElement | null {
-  const e = dimElement(m, id);
-  return e && (e.kind === 'beam' || e.kind === 'stair' || flag('docasne-koty-prvky-2')) ? e : null;
-}
 
 function gripPoints(m: Model, { kind, id }: DimElement): readonly Vec2[] {
   if (kind === 'stair') return stairGripPoints(m, id);
@@ -64,7 +57,7 @@ const grips = (s: Session, m: Model, e: DimElement): ScreenRect[] => [
 export function elementTempViews(s: Session, model: Model): TempDimView[] | null {
   const ids = s.selection.ids();
   const picked = ids.length === 1 ? ids[0] : undefined;
-  const e = picked ? shownElement(model, picked) : null;
+  const e = picked ? dimElement(model, picked) : null;
   if (!picked || !e) return null;
   // Schodiště jde vybrat i z podlaží nad ním – tam jeho stěny a sousedé nejsou.
   if (dimElementStorey(model, e.id) !== s.storeyId || !isSelectable(s.model, s.view, picked)) return [];
@@ -97,7 +90,7 @@ export function newElementTempViews(s: Session, preview: Model | null): TempDimV
   for (const part of PARTS) {
     if (preview[part] === s.model[part]) continue;
     const old: Readonly<Record<Id, unknown>> = s.model[part];
-    const e = Object.keys(preview[part]).flatMap((x) => (old[x] ? [] : (shownElement(preview, x) ?? [])))[0];
+    const e = Object.keys(preview[part]).flatMap((x) => (old[x] ? [] : (dimElement(preview, x) ?? [])))[0];
     if (e) return gapViews(s, 'new', elementGaps(preview, e.id, s.model), grips(s, preview, e));
   }
   return [];

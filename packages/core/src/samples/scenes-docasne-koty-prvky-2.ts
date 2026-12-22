@@ -84,7 +84,7 @@ export const MORE_TEMP_DIMS_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-22',
   description:
-    'Otevři s ?flags=docasne-koty-prvky-2. Zkus: klikni na vpusť v ploché střeše vlevo – ukáže osové odstupy ' +
+    'Zkus: klikni na vpusť v ploché střeše vlevo – ukáže osové odstupy ' +
     'k atice, výlezu a druhé vpusti; klikni na číslo, napiš novou hodnotu a Enter. Svítidlo měří ve dvou ' +
     'směrech, zásuvka jen po stěně k rohu, oknu a druhé zásuvce. Volné zábradlí měří od nejdelšího úseku k hraně ' +
     'otvoru a ke stěně, posune se celá trasa. Střešní okno měří do stran ke štítu a sousedovi, po sklonu k okapu ' +

@@ -29,7 +29,7 @@ Vyzkoušej ve scéně [Zábradlí na hraně desky](ukazka:zabradli-hrana-desky).
 
 ## Přesná poloha volného zábradlí: dočasné kóty
 
-Vybrané volné zábradlí ukáže odstup **osy** svého nejdelšího úseku od stěny, hrany desky nebo otvoru (zatím `?flags=docasne-koty-prvky-2`).
+Vybrané volné zábradlí ukáže odstup **osy** svého nejdelšího úseku od stěny, hrany desky nebo otvoru.
 Klik na číslo, nová hodnota a **Enter** posune celou trasu. Zábradlí na schodišti a na hraně
 desky kóty nemá, polohu mu drží hostitel. Vyzkoušej ve scéně [Dočasné kóty dalších prvků](ukazka:docasne-koty-prvky-2).
 

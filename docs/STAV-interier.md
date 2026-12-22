@@ -340,10 +340,10 @@ Akceptační list:
 6. **Nábytek k sloupku a schodišti neměří** – schválené chování nábytku se neměnilo.
 7. **Kolečko „trvalá kóta“ není**, stejně jako u nábytku.
 
-## Dočasné kóty dalších prvků (2026-12-22, náhled, přepínač `docasne-koty-prvky-2`)
+## Dočasné kóty dalších prvků (2026-12-22, schváleno a zapnuto natrvalo)
 
 Druhá etapa zadání uživatele 2026-12-22 „jejich pridani i k ostatnim prvkum podle tveho navrhu“. Výchozí commit `02cf621eb`.
-Scéna `?flags=docasne-koty-prvky-2&ukazka=docasne-koty-prvky-2`, formát dat beze změny. Stejný výpočet, vzhled, přepis i
+Scéna `?ukazka=docasne-koty-prvky-2`, formát dat beze změny. Stejný výpočet, vzhled, přepis i
 příkaz jako první etapa (`temp-dims/`, `element-dims/`, `element.setDistance`).
 
 Akceptační list:
@@ -360,7 +360,7 @@ Akceptační list:
 6. Volné zábradlí měří kolmo od osy nejdelšího úseku ke stěně, hraně desky nebo otvoru; přepis posune celou trasu.
    Zábradlí na schodišti a na hraně desky kótu nemá.
 7. Víc vybraných, zamčená nebo skrytá vrstva kótu nemají. Kóty jsou vidět při tažení i u náhledu nástrojů. 0 od osy
-   program nepřijme, okno a vikýř 0 přirazí. Bez přepínače se obrazovka nezmění (výjimky: Rozhodl Code 11).
+   program nepřijme, okno a vikýř 0 přirazí.
 8. AI: `element.tempDimensions` a `element.setDistance` se stejným výsledkem jako klik na číslo.
 
 ### Rozhodl Code (Dočasné kóty dalších prvků) – k potvrzení
@@ -380,7 +380,7 @@ Akceptační list:
 8. **Vpusť jde nově vybrat klikem**, rámečkem i Tab; info box má typ, DN, „Vybrat desku“ a Smazat.
 9. **Stisk na značce prvku bere prvek, ne čáru kóty** (kóta od osy jde jejím středem). Platí i pro trám a sloupek.
 10. **Kolečko „trvalá kóta“ není**, stejně jako v první etapě.
-11. **Dvě opravy platí i bez přepínače:** bod 9 u trámu a sloupku, a otvor vikýře nemá obecnou kótu obrysu, protože její
+11. **Dvě opravy navíc:** bod 9 u trámu a sloupku, a otvor vikýře nemá obecnou kótu obrysu, protože její
     přepis vytáhl otvor zpod vikýře. Vpusti na kopii podlaží nově patří novému podlaží.
 
 ## Editor popisek P3 – okna a dveře (2026-12-22, čeká na schválení)

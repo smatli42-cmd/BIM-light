@@ -1,5 +1,4 @@
 // Dočasné kóty dalších prvků na obrazovce (STAV-interier, Dočasné kóty dalších prvků; standard-rucni-kresleni 2.6).
-// Přepínač docasne-koty-prvky-2.
 import {
   buildSample,
   electroSymbolDisc,
@@ -9,19 +8,13 @@ import {
   type Model,
   type Vec2,
 } from '@bim-light/core';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { railingDefaults } from '../session/railing-defaults.ts';
 import { Session } from '../session/session.ts';
 import { attachPlan, at } from '../testing/house-session.ts';
 import { hitAt } from './hits.ts';
 import { tempDimViews, type TempDimView } from './temp-layout.ts';
 import { editTemp } from './value-edit.ts';
-
-let on = true;
-vi.mock('../flags.ts', async (original) => {
-  const m = await original<typeof import('../flags.ts')>();
-  return { ...m, flag: (n: string) => (n === 'docasne-koty-prvky-2' ? on : m.flag(n)) };
-});
 
 const T = 'STAV-interier / dočasné kóty dalších prvků na obrazovce';
 const SLOW = { timeout: 60_000 };
@@ -60,9 +53,6 @@ function rewrite(s: Session, side: string, value: number) {
   s.valueEdit!.commit(String(value));
   return byKey(tempDimViews(s))[side]?.temp.value;
 }
-
-beforeEach(() => void (on = true));
-afterEach(() => void (on = true));
 
 describe(T, SLOW, () => {
   it(`${T} 1: vpusť – klik na značku ji vybere, tah ji posune, přepis čísla taky, jeden krok Zpět`, () => {
@@ -185,18 +175,5 @@ describe(T, SLOW, () => {
     controller.down(p({ x: 12000, y: 1500 }));
     controller.move(p({ x: 14000, y: 1500 }));
     expect(ghost().length).toBeGreaterThan(0);
-  });
-
-  it(`${T} 7: bez přepínače vpusť vybrat nejde a střešní okno má obecné kóty obrysu`, () => {
-    on = false;
-    const { s, click } = scene();
-    click(drain(base).point);
-    expect(s.selection.of('drainIds')).toEqual([]);
-    s.selection.only('slabOpeningIds', [window(base).id]);
-    expect(tempDimViews(s).every((v) => v.key.startsWith('ol-'))).toBe(true);
-    s.selection.only('electroIds', [electro(base, 'free').id]);
-    expect(tempDimViews(s)).toEqual([]);
-    s.setTool('drain');
-    expect(s.tool.overlay()).toEqual({});
   });
 });
