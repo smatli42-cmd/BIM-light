@@ -14,6 +14,8 @@ export interface View3DState {
   open: boolean;
   /** Zvýší se při každém „zobrazit“: okno pak přiblíží kameru na obsah. */
   fit: number;
+  /** Příští přiblížení je na obsah (Zobrazit výběr / vše), ne na uloženou kameru pohledu. */
+  fitAll: boolean;
   /** Zobrazený 3D pohled; null nebo smazaný = první v projektu. */
   viewId: Id | null;
   /** Pracuje se ve 3D okně (klik do něj): zvýrazní se okno i 3D pohled v Obsahu. */
@@ -41,6 +43,7 @@ export function view3d(s: Session): View3DState {
     st = {
       open: openFromUrl(),
       fit: 0,
+      fitAll: false,
       viewId: null,
       focused: false,
       solo: false,
@@ -62,16 +65,17 @@ export function show3D(s: Session, selection: boolean) {
   const viewId = active3d(s).id;
   if (ids.length) s.run('view.isolateTemporary', { viewId, elementIds: ids });
   else if (active3d(s).temporary) s.run('view.resetTemporary', { viewId });
-  open3D(s);
+  open3D(s, true);
 }
 
 /**
  * Otevře 3D okno s pohledem, jak je uložený: skrytí v pohledu ani dočasné skrytí / izolace se nemění
  * (požadavek uživatele 2026-11-28 – po návratu z půdorysu zůstane střecha skrytá).
  */
-export function open3D(s: Session) {
+export function open3D(s: Session, fitAll = false) {
   const st = view3d(s);
   st.open = true;
+  st.fitAll = fitAll;
   st.fit++;
   s.changed();
 }
@@ -141,6 +145,7 @@ export function active3d(s: Session): View3d {
 export function pick3d(s: Session, viewId: Id) {
   view3d(s).viewId = viewId;
   view3d(s).tabs = withTab(view3d(s).tabs, { kind: '3d', id: viewId });
+  view3d(s).fitAll = false;
   view3d(s).fit++;
   s.changed();
 }

@@ -5,6 +5,7 @@ import type { Model } from '@bim-light/core';
 import { Controller } from '../interaction/controller.ts';
 import { isStoredSafeMode } from '../platform/stored.ts';
 import { watchSolidKernel } from '../platform/solid-kernel.ts';
+import { watchView3dDrawings } from '../platform/view3d-drawer.ts';
 import { browserArchive } from '../platform/project-platform.ts';
 import { initProject, refreshShapes, watchAutosave, type ProjectInit } from '../session/project.ts';
 import { watchGroups } from '../session/group-watch.ts';
@@ -54,6 +55,7 @@ function boot(model: Model | undefined, init: ProjectInit, fit: boolean, skipped
 /** První start: ukázka z adresy, v bezpečném režimu prázdný projekt (základ 35b). */
 export function startApp(): Boot {
   prepareSolidKernel();
+  watchView3dDrawings(() => current?.changed());
   const safe = isStoredSafeMode();
   const opened = safe ? {} : sampleFromUrl(window.location.search);
   const key = new URLSearchParams(window.location.search).get(SAMPLE_PARAM);

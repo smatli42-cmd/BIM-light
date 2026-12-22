@@ -7,6 +7,8 @@ import preact from '@preact/preset-vite';
 export default defineConfig({
   base: process.env['BIM_BASE'] ?? '/BIM-light/',
   plugins: [preact()],
+  // Vedlejší vlákno (kresba 3D pohledu) si knihovnu odečítání těles načítá až podle potřeby – to umí jen moduly.
+  worker: { format: 'es' },
   server: { port: 5173, strictPort: true },
   preview: { port: 4317, strictPort: true },
 });

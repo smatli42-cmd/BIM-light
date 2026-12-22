@@ -4,6 +4,7 @@
 // kolečko a prostřední tlačítko posouvají a zoomují papír, dvojklik otevře pohled kresby, šipky posunou
 // o 1 mm (Shift 10 mm), Delete kresbu odebere, Ctrl+Z / Ctrl+Y Zpět a Znovu (jako okno výkresu obkladu). Logika přichycení je v jádře (snapDrawing).
 import { composeSheet, snapDrawing, type ComposedSheet, type SnapGuide, type Vec2 } from '@bim-light/core';
+import { open3DView } from '../../view3d/state.ts';
 import type { Session } from '../../session/session.ts';
 import { openRoomElevation, openSection } from '../../session/section-windows.ts';
 import { showPlanTab } from '../../session/tabs.ts';
@@ -182,6 +183,7 @@ export class SheetInput {
     const { kind, id: sourceId } = d.source;
     if (kind === 'section') openSection(this.s, sourceId);
     else if (kind === 'roomElevation') openRoomElevation(this.s, sourceId);
+    else if (kind === 'view3d') open3DView(this.s, sourceId);
     else if (this.s.model.views[sourceId]) showPlanTab(this.s, this.s.active, { kind: 'plan', id: sourceId });
   }
 

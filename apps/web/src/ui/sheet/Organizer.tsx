@@ -2,7 +2,15 @@
 // → Export (připravujeme); výkazy a legendy s přepínačem v3. Tažení: místo → Pohledy uloží pohled; místo
 // nebo pohled → výkres / složku / prázdno umístí kresbu (do prázdna nový výkres). Totéž tlačítky Nový výkres
 // a Umístit na výkres.
-import { organizerViews, SHEET_FOLDER_PRESETS, type Id } from '@bim-light/core';
+import {
+  organizerViews,
+  scaleLabel,
+  SHEET_FOLDER_PRESETS,
+  sourceInfo,
+  type Id,
+  type Model,
+  type SheetSource,
+} from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
@@ -32,7 +40,7 @@ interface ItemProps {
   label: string;
   note?: string;
   testid: string;
-  /** Odebrat ze sloupce Pohledy (řez, výkres místnosti). */
+  /** Odebrat ze sloupce Pohledy (řez, výkres místnosti, 3D pohled). */
   onRemove?: (() => void) | undefined;
 }
 
@@ -78,6 +86,12 @@ function Item(p: ItemProps) {
   );
 }
 
+/** Měřítko vpravo v řádku (perspektiva ho nemá). */
+function noteOf(m: Model, source: SheetSource): string {
+  const info = sourceInfo(m, source);
+  return info ? scaleLabel(info) : '';
+}
+
 function ProjectColumn({ s }: { s: Session }) {
   const m = s.model;
   const storeys = Object.values(m.storeys).sort((a, b) => b.elevation - a.elevation);
@@ -113,6 +127,17 @@ function ProjectColumn({ s }: { s: Session }) {
           label={x.name}
           note={`1:${x.scale}`}
           testid={`org-room-${x.name}`}
+        />
+      ))}
+      <li class="muted">3D pohledy</li>
+      {Object.values(m.views3d).map((x) => (
+        <Item
+          key={x.id}
+          s={s}
+          src={{ kind: 'view3d', id: x.id }}
+          label={x.name}
+          note={noteOf(m, { kind: 'view3d', id: x.id })}
+          testid={`org-3d-${x.name}`}
         />
       ))}
       <ScheduleItems s={s} />
@@ -155,7 +180,7 @@ function ViewsColumn({ s }: { s: Session }) {
           s={s}
           src={{ kind: v.kind, id: v.id }}
           label={v.name}
-          note={`1:${v.scale}`}
+          note={v.scaleLabel}
           testid={`org-view-${v.name}`}
           onRemove={
             v.kind === 'view'
@@ -166,7 +191,7 @@ function ViewsColumn({ s }: { s: Session }) {
       ))}
       {!views.length && (
         <li class="muted">
-          Přetáhni sem podlaží (uloží se jako pohled), řez nebo výkres místnosti (spárořez).
+          Přetáhni sem podlaží (uloží se jako pohled), řez, výkres místnosti (spárořez) nebo 3D pohled.
         </li>
       )}
     </ul>

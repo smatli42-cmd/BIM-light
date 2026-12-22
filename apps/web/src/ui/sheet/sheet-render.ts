@@ -110,6 +110,7 @@ export function paintSheet(p: SheetPaint, sheet: ComposedSheet) {
     };
     drawDrawing(r, d.content);
     ctx.restore();
+    if (d.pending) paintPending(p, clip);
   }
   const moved = p.drag;
   const prims = moved
@@ -118,6 +119,19 @@ export function paintSheet(p: SheetPaint, sheet: ComposedSheet) {
   drawDrawing({ ...base, v, scale: 1 }, { scale: 1, primitives: prims });
   paintImages(ctx, v, sheet.images);
   paintSelection(p, sheet);
+}
+
+/** Kresba se počítá ve vedlejším vlákně: do té doby je vidět poslední hotová a štítek. */
+function paintPending({ ctx }: SheetPaint, r: { x: number; y: number; w: number; h: number }) {
+  const text = 'Kresba 3D pohledu se počítá…';
+  ctx.save();
+  ctx.font = '12px system-ui, sans-serif';
+  ctx.fillStyle = SCREEN.select;
+  ctx.fillRect(r.x, r.y, ctx.measureText(text).width + 12, 20);
+  ctx.fillStyle = PAPER_BG.light;
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, r.x + 6, r.y + 10);
+  ctx.restore();
 }
 
 function paintSelection(p: SheetPaint, sheet: ComposedSheet) {

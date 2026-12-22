@@ -5,6 +5,7 @@
 import { showsSurfacePatterns3d, showsTileJoints3d, type RenderMode3d } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import { IconButton } from '../ui/icons/Icon.tsx';
+import { CameraControls } from './Camera3D.tsx';
 import { CutControls } from './Cut3D.tsx';
 import type { DragTool } from './camera-rig.ts';
 import { SunButton } from './Sun3D.tsx';
@@ -98,6 +99,7 @@ export function Toolbar3D(props: {
         onClick={() => cam.setTool('pan')}
       />
       <IconButton icon="zoom-all" label="Přiblížit vše" testid="view3d-fit" onClick={() => viewer?.fit()} />
+      <CameraControls s={s} viewer={viewer} />
       <Projection s={s} />
       <RenderMode s={s} />
       <SunButton s={s} />

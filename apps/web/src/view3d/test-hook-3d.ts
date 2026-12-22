@@ -1,5 +1,6 @@
 // Okno do 3D náhledu pro prohlížečové testy (Playwright): co je ve scéně a kde je prvek na stránce.
 import { Box3, Vector3, type Mesh, type MeshLambertMaterial } from 'three';
+import type { Camera3d } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import type { Box3D } from '@bim-light/core/solids-3d';
 import { active3d } from './state.ts';
@@ -35,6 +36,8 @@ export interface TestHook3D {
     jointMeshes: number;
     joints: number;
   };
+  /** Kamera okna v mm modelu a její projekce. */
+  camera(): Camera3d & { projection: string };
   /** Bod stránky (px), kde klik trefí prvek `id` (hledá v mřížce po 8 px), nebo null. */
   hitOf(id: string): { x: number; y: number } | null;
   /** Bod stránky (px) uprostřed zásahů plochy `face` prvku `id` puštěným povrchem (mřížka 12 px) a počet
@@ -158,6 +161,7 @@ export function installTestHook3D(s: Session, v: Viewer): () => void {
       sheets: v.root.children.reduce((n, g) => n + (g.userData.sheets ? g.children.length : 0), 0),
       ...jointsOf(v),
     }),
+    camera: () => ({ ...v.rig.state(), projection: v.rig.projection }),
     hitOf: (id) => firstHit(v, (x, y) => v.pickAll(x, y)[0] === id),
     faceHitOf: (id, face) =>
       middleHit(v, (x, y) => {

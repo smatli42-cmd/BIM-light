@@ -15,6 +15,7 @@ import type { Session } from '../../session/session.ts';
 import { ScaleSelect } from '../ViewControls.tsx';
 import { TitleRows } from './SheetTitleProps.tsx';
 import { Button } from '../kit/Button.tsx';
+import { View3DRows } from './View3DRows.tsx';
 
 export const DATA_LABELS: readonly [keyof SheetData, string, 'text' | 'date'][] = [
   ['drawnBy', 'Vypracoval', 'text'],
@@ -66,6 +67,7 @@ function setScale(s: Session, d: SheetDrawing, scale: number) {
   if (kind === 'view') s.run('view.setScale', { viewId: id, scale });
   else if (kind === 'section') s.run('section.update', { sectionId: id, scale });
   else if (kind === 'roomElevation') s.run('roomElevation.update', { roomElevationId: id, scale });
+  else if (kind === 'view3d') s.run('view3d.setScale', { viewId: id, scale });
 }
 
 function ScaleRow({ s, d, scale }: { s: Session; d: SheetDrawing; scale: number }) {
@@ -105,10 +107,11 @@ export function DrawingRows({ s, sh, d }: { s: Session; sh: Sheet; d: SheetDrawi
       <p class="muted" data-testid="sheet-drawing-source">
         {SOURCE_KIND_LABEL[d.source.kind]}: {info?.name ?? 'chybí pohled'}
       </p>
-      {info && d.source.kind !== 'schedule' && <ScaleRow s={s} d={d} scale={info.scale} />}
+      {info && info.scaleText === undefined && <ScaleRow s={s} d={d} scale={info.scale} />}
+      {d.source.kind === 'view3d' && <View3DRows s={s} source={d.source} />}
       {others.length > 0 && (
         <p class="muted" data-testid="sheet-drawing-also">
-          Měřítko patří pohledu – pohled je také na {others.join(', ')}.
+          Velikost patří pohledu – pohled je také na {others.join(', ')}.
         </p>
       )}
       <label class="pi-row">
