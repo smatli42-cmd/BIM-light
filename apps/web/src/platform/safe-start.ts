@@ -20,11 +20,21 @@ function pendingStarts(store: KeyValueStore | undefined): number {
   }
 }
 
-/** Začátek startu: zvýší značku a rozhodne o bezpečném režimu. Vrací důvod, nebo null. */
-export function beginStart(search: string, store = browserStore()): SafeReason | null {
+/** Záložka na pozadí: snímek nevykreslí, dokud ji uživatel neotevře. */
+const inBackground = () => typeof document !== 'undefined' && document.visibilityState === 'hidden';
+
+/**
+ * Začátek startu: zvýší značku a rozhodne o bezpečném režimu. Vrací důvod, nebo null. Start na pozadí značku
+ * nezvyšuje – záložky obnovené najednou by se sečetly jako pády (fronta 02-10).
+ */
+export function beginStart(
+  search: string,
+  store = browserStore(),
+  hidden = inBackground(),
+): SafeReason | null {
   const n = pendingStarts(store);
   try {
-    store?.setItem(BOOT_KEY, String(n + 1));
+    if (!hidden) store?.setItem(BOOT_KEY, String(n + 1));
   } catch {
     // Bez úložiště se nedokončené starty nepočítají; ?bezpecne funguje dál.
   }

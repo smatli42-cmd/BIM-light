@@ -53,3 +53,22 @@ describe(`${T}: bezpečný start`, () => {
     expect(beginStart('', undefined)).toBeNull();
   });
 });
+
+describe('fronta 02-10: záložky na pozadí', () => {
+  afterEach(() => setStoredSafeMode(false));
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+  it('fronta 02-10: tři záložky obnovené na pozadí (nevykreslí snímek) nezapnou bezpečný režim', () => {
+    const st = memory();
+    for (let i = 0; i < 3; i++) expect(beginStart('', st, true)).toBeNull();
+    expect(beginStart('', st)).toBeNull();
+  });
+
+  it('fronta 02-10: start na pozadí nesmaže už napočítané pády', () => {
+    const st = memory();
+    beginStart('', st);
+    beginStart('', st);
+    expect(beginStart('', st, true)).toBe('pady');
+    expect(st.data.get(BOOT_KEY)).toBe('2');
+  });
+});
