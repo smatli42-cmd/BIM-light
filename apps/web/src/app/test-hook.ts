@@ -29,6 +29,8 @@ export interface TestHook {
   /** Úchopy obrysů a konců (desky, schodiště, nábytek, konce společných dílů) v px stránky. */
   slabGrips(): { kind: string; index: number; at: Px }[];
   /** Vybere skříně (jako klik; výběr není data modelu). */
+  /** Vybere trámy podle id (panel vlastností trámů). */
+  pickBeams(ids: string[]): void;
   pickCabinets(ids: string[]): void;
   /** Vybere pracovní desky (jako klik). */
   pickWorktops(ids: string[]): void;
@@ -136,6 +138,7 @@ export function installTestHook(s: Session) {
     perms: () => permsOf(s, page),
     grips: () => gripViews(s).map((g) => ({ end: g.end, at: page(g.at) })),
     slabGrips: () => slabGripViews(s).map((g) => ({ kind: g.kind, index: g.index, at: page(g.at) })),
+    pickBeams: (ids) => (s.selection.only('beamIds', ids), s.changed()),
     pickCabinets: (ids) => s.selection.only('cabinetIds', ids),
     pickWorktops: (ids) => s.selection.only('worktopIds', ids),
     flips: () => windowFlipGrips(s).map((g) => ({ what: g.what, at: page(g.at) })),

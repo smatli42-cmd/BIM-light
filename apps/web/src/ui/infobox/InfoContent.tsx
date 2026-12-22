@@ -76,6 +76,12 @@ export const CREATE_TOOLS: readonly ToolId[] = [
 ];
 export const isCreateTool = (id: ToolId) => CREATE_TOOLS.includes(id);
 
+/** Nástroje, které mají svůj info box i nad výběrem. */
+const OWN_INFO: readonly ToolId[] = [...COMMANDS, 'opening', 'window', 'door', 'join', 'atyp'];
+/** Ukazuje info box vlastnosti výběru (a ne nastavení nástroje)? */
+export const showsSelection = (s: Session): boolean =>
+  !s.selection.empty && !isCreateTool(s.tool.id) && !OWN_INFO.includes(s.tool.id);
+
 export function InfoContent({ s }: { s: Session }) {
   const id = s.tool.id;
   const any = !s.selection.empty;
@@ -88,7 +94,7 @@ export function InfoContent({ s }: { s: Session }) {
   if (id === 'atyp') return <NewFurnitureInfo s={s} />;
   // Kreslicí nástroj ukáže svoje nastavení i při výběru (hlášení uživatele 2026-11-28: po Střeše klik na
   // Trám ukazoval dál vybranou střechu, takže to vypadalo, že nástroj zůstal Střecha).
-  if (any && !isCreateTool(id)) return <Selection s={s} />;
+  if (showsSelection(s)) return <Selection s={s} />;
   if (groupUi(s).edit && id === 'select') return <EditModeInfo s={s} />;
   if (WALL_TOOLS.includes(id)) return <NewWallInfo s={s} />;
   if (id === 'slab') return <NewSlabInfo s={s} />;

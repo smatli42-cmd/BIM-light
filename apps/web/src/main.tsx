@@ -48,6 +48,9 @@ import './styles/kit.css';
 import './styles/library.css';
 import './styles/library-dxf.css';
 import './styles/library-furniture.css';
+import './styles/field-picture.css';
+import './styles/field-panel.css';
+import './styles/beam-panel.css';
 
 // Bezpečný start (základ 35b): značka „start běží“ před vykreslením, smaže se po prvním snímku.
 beginStart(location.search);

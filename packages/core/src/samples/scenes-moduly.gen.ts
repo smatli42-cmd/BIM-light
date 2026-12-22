@@ -72,6 +72,7 @@ export * as scenes_okna from './scenes-okna.ts';
 export * as scenes_oznaceni from './scenes-oznaceni.ts';
 export * as scenes_panel_hladin from './scenes-panel-hladin.ts';
 export * as scenes_panel_skrine from './scenes-panel-skrine.ts';
+export * as scenes_panel_tramu from './scenes-panel-tramu.ts';
 export * as scenes_pismo_kot from './scenes-pismo-kot.ts';
 export * as scenes_plocha_strecha from './scenes-plocha-strecha.ts';
 export * as scenes_podlazi from './scenes-podlazi.ts';

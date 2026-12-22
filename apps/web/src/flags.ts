@@ -36,6 +36,13 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
+  {
+    name: 'panel-tramu',
+    description:
+      'panel vlastností trámů a prvků krovu s obrázky (varianta A): náhled ukazuje pole, které se právě mění',
+    owner: 'krov',
+    until: '2027-01-05',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';
