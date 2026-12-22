@@ -42,7 +42,7 @@ ve 3D), do **řezu nebo fasády**, nebo na **výkresový list**. Postava ve fas�
   **přetažením** ji pustíš rovnou do výkresu. Tlačítko **⋯** na dlaždici (i pravé tlačítko): upravit kresbu
   v Editoru 2D, duplikovat, přesunout do kategorie, smazat (jen nepoužitou). **+ Nová kategorie** dole
   v oddílu, ⋯ u kategorie ji přejmenuje nebo smaže (jen prázdnou).
-- **Importovat DXF…** (zatím `?flags=znacky-dxf`, tlačítko dole v okně Knihovna › Značky 2D): vyber soubor DXF
+- **Importovat DXF…** (tlačítko dole v okně Knihovna › Značky 2D): vyber soubor DXF
   od výrobce. Vlevo zaškrtni bloky – **každý blok = jedna značka** (nebo „Celý výkres“), uprostřed vidíš náhled
   a rozměr, vpravo nastav **jednotky**, **druh** (modelová / výkresová), **kategorii**, **bod vložení** a velikost.
   Tabulka **Čáry a barvy** má řádek pro každou hladinu a barvu: tloušťka, barva, typ čáry, načíst ano / ne;

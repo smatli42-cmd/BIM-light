@@ -1,4 +1,4 @@
-// Rozdělaný import DXF (návrh Značky 2D 9.1, 9.3; Z4, ?flags=znacky-dxf): přečtený soubor a volby dialogu. Do
+// Rozdělaný import DXF (návrh Značky 2D 9.1, 9.3; Z4): přečtený soubor a volby dialogu. Do
 // modelu nepatří – zapíše ho až příkaz dxf.import (jeden krok Zpět). Náhled staví tatáž funkce jádra.
 import {
   decodeDxf,

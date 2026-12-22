@@ -13,7 +13,7 @@ export const ZNACKY_DXF_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-22',
   description:
-    'Značky 2D Z4 (?flags=znacky-dxf): WC shora v půdorysu (vlevo, natočené a zmenšené na 0,8) a v pohledu Jih WC ' +
+    'Značky 2D Z4: WC shora v půdorysu (vlevo, natočené a zmenšené na 0,8) a v pohledu Jih WC ' +
     'zepředu, z boku, ramínko a postava – všechno z jednoho vymyšleného souboru DXF. Knihovna › Značky 2D › ' +
     '„Zkušební soubor DXF“ otevře tentýž soubor v dialogu importu: změň jednotky, velikost, pera a barvy ' +
     'a sleduj náhled; „Importovat DXF…“ načte vlastní soubor.',

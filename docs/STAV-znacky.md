@@ -43,7 +43,7 @@ Rozhodl Code (k potvrzení):
     Nábytek je zatím prázdný text, přijde v další etapě.
 19. Naposledy použité jsou jen v paměti relace (nejvýš 8), neukládají se do projektu.
 20. Zdroje Vestavěné a Kancelář jsou zatím prázdné (sada programu a kanceláře přijde se Z3); vše je „Projekt“.
-21. „Upravit čáry a barvy…“ je zatím neaktivní, „Importovat DXF…“ jen s přepínačem `znacky-dxf` (Z4); přejmenování kategorie
+21. „Upravit čáry a barvy…“ je zatím neaktivní, „Importovat DXF…“ viz Z4; přejmenování kategorie
     přes jednoduché zadání textu prohlížeče.
 22. Nástroj zůstává na konci Kreslit 2D (shoda s maketou); ikona palety zůstává dosavadní.
 23. Poměr / natočení / skupina v info boxu nástroje odloženy; info box má vzor ▾, naposledy použité a
@@ -124,7 +124,7 @@ Rozhodl Code (k potvrzení):
 Uživatel: „zařizovací předměty asi ok, jenom je potřeba, aby se přichytávaly“; po opravě přichytávání:
 „zařizovací předměty se zachytávají“. Náhled `nahledy/znacky-z3` sloučen do main (SCHEMA_VERSION 139).
 
-## Z4 – import DXF (přepínač `znacky-dxf`, 2026-12-22)
+## Z4 – import DXF (schváleno 2026-12-22, zapnuto natrvalo)
 
 Formát dat se nemění. Čtečka `packages/core/src/dxf/` (bez závislostí), příkaz `dxf.import`, dotaz `dxf.inspect`,
 most `dxf_importFile`, dialog `apps/web/src/ui/library/dxf/`, ukázka `?ukazka=znacky-dxf`.

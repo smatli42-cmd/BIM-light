@@ -77,22 +77,20 @@ function FurnitureFoot({ s }: { s: Session }) {
   );
 }
 
-/** Importovat DXF… (Z4, ?flags=znacky-dxf); v ukázce importu i vymyšlený zkušební soubor. */
+/** Importovat DXF… (Z4); v ukázce importu i vymyšlený zkušební soubor. */
 function ImportDxf({ s }: { s: Session }) {
-  const on = flag('znacky-dxf');
   return (
     <>
       <button
         type="button"
         class="btn"
-        disabled={!on}
-        title={on ? 'Načte značky ze souboru DXF (každý blok = značka)' : 'Import DXF čeká na schválení (Z4)'}
+        title="Načte značky ze souboru DXF (každý blok = značka)"
         data-testid="lib-dxf"
         onClick={() => void pickDxf(s)}
       >
         <Icon name="import" size={16} /> Importovat DXF…
       </button>
-      {on && hasDxfSample() && (
+      {hasDxfSample() && (
         <button type="button" class="btn" data-testid="lib-dxf-sample" onClick={() => openDxfSample(s)}>
           Zkušební soubor DXF
         </button>

@@ -1,17 +1,17 @@
-// Import DXF do knihovny značek (docs/navrh-znacky-2d.md 9.1 a 9.3, etapa Z4, ?flags=znacky-dxf): dialog
+// Import DXF do knihovny značek (docs/navrh-znacky-2d.md 9.1 a 9.3, etapa Z4): dialog
 // s náhledem, bloky → značky, velikost, čáry a barvy, chybný soubor.
 import { expect, test, type Page } from './base.ts';
 
 const T = 'navrh-znacky-2d / Z4';
 
-const open = async (page: Page, flags = '&flags=znacky-dxf') => {
+const open = async (page: Page) => {
   await page.setViewportSize({ width: 1500, height: 900 });
   await page.addInitScript(() => {
     const w = window as unknown as Record<string, unknown>;
     delete w['showOpenFilePicker'];
     delete w['showSaveFilePicker'];
   });
-  await page.goto(`./?ukazka=znacky-dxf${flags}`);
+  await page.goto('./?ukazka=znacky-dxf');
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('tab-library').click();
 };
@@ -77,9 +77,4 @@ test(`${T} 9.1: DWG a poškozený soubor ukážou důvod, dialog se neotevře`, 
   await pick(page, 'wc.dxf', '0\nSECTION\n2\nENTITIES\nnesmysl\n');
   await expect(page.getByText(/poškozený/)).toBeVisible();
   await expect(page.getByTestId('dxf-import')).toHaveCount(0);
-});
-
-test(`${T}: bez přepínače je Importovat DXF… neaktivní`, async ({ page }) => {
-  await open(page, '');
-  await expect(page.getByTestId('lib-dxf')).toBeDisabled();
 });
