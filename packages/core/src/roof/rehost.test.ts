@@ -111,6 +111,47 @@ describe(P, () => {
     expect(s.f.model.slabOpenings[w]!.outline[0]!.x - was).toBeCloseTo(500, 3);
   });
 
+  it(`${P}: střecha otočená o 180° kolem středu – vikýř, okno i strop se otočí s ní`, () => {
+    const s = setup();
+    s.f.run('slab.joinRoof', { slabId: s.slabId, roofId: s.roofId, planes: [0] });
+    const w = s.f.run('roofWindow.place', {
+      point: { x: 1500, y: 2000 },
+      template: 'stresni-kyvne-78x118',
+    })[0]!;
+    const was = s.f.model.slabOpenings[w]!.roofPlace!;
+    s.f.run('selection.transform', {
+      roofIds: [s.roofId],
+      rotate: { center: { x: 5000, y: 4000 }, angleDeg: 180 },
+    });
+    expect(s.f.model.dormers[s.id]).toMatchObject({ edge: 0, along: 5000 });
+    expect(Math.min(...plan(s).flatMap((p) => p.map((q) => q[1]!)))).toBeGreaterThan(3000);
+    expect(s.f.model.slabOpenings[w]!.roofPlace).toMatchObject({ edge: was.edge, s: was.s });
+    expect(s.slab().roofJoin?.planes).toEqual([0]);
+  });
+
+  for (const withParts of [false, true])
+    it(`${P}: zrcadlená střecha${withParts ? ' i s oknem ve výběru' : ''} – vikýř, okno i strop se zrcadlí s ní`, () => {
+      const s = setup();
+      s.f.run('dormer.update', { dormerId: s.id, along: 4000 });
+      s.f.run('slab.joinRoof', { slabId: s.slabId, roofId: s.roofId, planes: [0] });
+      const w = s.f.run('roofWindow.place', {
+        point: { x: 1500, y: 2000 },
+        template: 'stresni-kyvne-78x118',
+      })[0]!;
+      const mid = () => s.f.model.slabOpenings[w]!.outline.reduce((a, q) => a + q.x / 4, 0);
+      const was = { x: mid(), plan: plan(s).flat() };
+      s.f.run('selection.transform', {
+        roofIds: [s.roofId],
+        ...(withParts && { slabOpeningIds: [w] }),
+        mirror: { a: { x: 12000, y: 0 }, b: { x: 12000, y: 1000 } },
+      });
+      const sorted = (pts: number[][]) => pts.map((q) => q.join()).sort();
+      expect(sorted(plan(s).flat())).toEqual(sorted(was.plan.map(([x, y]) => [24000 - x!, y!])));
+      expect(mid()).toBeCloseTo(24000 - was.x, 2);
+      const edge = s.roof().outline[s.slab().roofJoin!.planes[0]!]!;
+      expect(edge.y).toBeCloseTo(0, 6);
+    });
+
   it(`${P}: posunutý okap (stejný počet bodů) čísla nechá`, () => {
     const s = setup();
     s.f.run('slab.joinRoof', { slabId: s.slabId, roofId: s.roofId, planes: [0, 2] });

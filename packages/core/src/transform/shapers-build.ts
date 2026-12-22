@@ -19,6 +19,7 @@ import type { Model } from '../model/types.ts';
 import type { Beam } from '../beam/types.ts';
 import type { Slab } from '../slab/types.ts';
 import { copiedRoof } from '../roof/copy.ts';
+import { putMirroredRoof } from '../roof/rehost.ts';
 import type { Roof } from '../roof/types.ts';
 import type { Wall } from '../wall/types.ts';
 import type { WallMotion } from '../wall/propagate.ts';
@@ -119,10 +120,11 @@ export const roofShaper: Shaper = {
   key: 'roofIds',
   transform: (model, ids, t) =>
     liftRoofs(
-      putElements(
-        model,
-        ids.map((id) => shapedRoof(roofOf(model, id), t)),
-      ),
+      // Zrcadlení obrátí pořadí hran – vikýře, okna a napojení zůstanou na své rovině.
+      ids.reduce((m, id) => {
+        const r = shapedRoof(roofOf(m, id), t);
+        return t.mirrored ? putMirroredRoof(m, r) : putElements(m, [r]);
+      }, model),
       ids,
       t.z,
     ),

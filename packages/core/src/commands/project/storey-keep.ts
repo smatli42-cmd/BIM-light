@@ -4,6 +4,7 @@
 // podlažím. Vršky „podlaží + N“ se navážou na totéž podlaží jako dřív, i když se pořadí podlaží změní.
 // Místnosti a vybavení se měří od podlahy: podlaží s nimi má úroveň skutečnou a takto se neopravuje.
 import type { Beam, BeamPlace } from '../../beam/types.ts';
+import { DORMER_LIMITS } from '../../dormer/types.ts';
 import type { Id, IdGenerator } from '../../ids/index.ts';
 import type { HeightBinding, HeightTop } from '../../model/height.ts';
 import { resolveHeight } from '../../model/height.ts';
@@ -62,6 +63,17 @@ function lowered(e: Element, d: number): Element {
 const mapValues = <T>(rec: Readonly<Record<Id, T>>, fn: (x: T) => T): Record<Id, T> =>
   Object.fromEntries(Object.entries(rec).map(([k, x]) => [k, fn(x)]));
 
+/** Výška dílu krovu nad podlahou; díl pod novou podlahou zůstane (záporná), nepoužitá hodnota se dorovná na 0. */
+const keptLevel = (z: number, used: boolean): number => (used ? z : Math.max(0, z));
+
+/** Spodek čela vikýře v líci fasády nad novou podlahou; mimo meze by vikýř dál nešel upravit. */
+function keptFrontBase(z: number): number {
+  const [lo, hi] = DORMER_LIMITS.frontBase;
+  if (z < lo || z > hi)
+    fail('invalid', `Čelo vikýře by začínalo ${Math.round(z)} mm od nové podlahy (jde ${lo} až ${hi})`);
+  return z;
+}
+
 /** Prvky, schodiště, zábradlí, střešní okna a nastavení krovů a vikýřů ve stejné skutečné výšce. */
 function keepLevels(before: Model, m: Model, storeyId: Id, d: number): Model {
   const height = (h: HeightBinding) => keptBinding(before, m, h, storeyId, d);
@@ -94,18 +106,18 @@ function keepLevels(before: Model, m: Model, storeyId: Id, d: number): Model {
     ),
     dormers: mapValues(m.dormers, (x) =>
       onStorey(x.roofId) && x.settings.front === 'facade'
-        ? { ...x, settings: { ...x.settings, frontBase: x.settings.frontBase - d } }
+        ? { ...x, settings: { ...x.settings, frontBase: keptFrontBase(x.settings.frontBase - d) } }
         : x,
     ),
     roofFrames: mapValues(m.roofFrames, (f) => {
       if (!onStorey(f.roofId)) return f;
       const t = trussSettings(f.settings);
       const levels = {
-        purlinHeight: t.purlinHeight - d,
-        lowerCollarHeight: t.lowerCollarHeight - d,
-        braceHeight: t.braceHeight - d,
+        purlinHeight: keptLevel(t.purlinHeight - d, true),
+        lowerCollarHeight: keptLevel(t.lowerCollarHeight - d, t.lowerCollars),
+        braceHeight: keptLevel(t.braceHeight - d, t.braces),
       };
-      const collarHeight = f.settings.collarHeight - d;
+      const collarHeight = keptLevel(f.settings.collarHeight - d, f.settings.collars);
       return { ...f, settings: { ...f.settings, collarHeight, ...(t.trusses && levels) } };
     }),
   };

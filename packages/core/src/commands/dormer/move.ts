@@ -8,7 +8,7 @@ import { dot, type Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { roofOf } from '../roof/shared.ts';
-import type { CommandContext } from '../types.ts';
+import { fail, type CommandContext } from '../types.ts';
 import { dormerUpdate } from './edit.ts';
 
 /** Vikýř, který se posune za otvor `id`, nebo undefined (otvor v desce, střešní okno, zamčený otvor). */
@@ -20,7 +20,7 @@ export function dormerOfHole(m: Model, id: Id): Dormer | undefined {
 /** Vikýř posunutý o vektor půdorysu (nevychází-li do roviny střechy, příkaz se odmítne). */
 export function moveDormer(m: Model, d: Dormer, v: Vec2, ctx: CommandContext): Model {
   const g = dormerGeometry(m, roofOf(m, d.roofId), d);
-  if (typeof g === 'string') return m;
+  if (typeof g === 'string') return fail('invalid', `Vikýř nejde posunout: ${g}`);
   const { front, eaveDistance } = d.settings;
   const off = front === 'facade' ? 0 : dot(v, g.edge.n);
   const params = {

@@ -17,7 +17,6 @@ import type { Model } from '../model/types.ts';
 import { followOpenings } from '../opening/follow.ts';
 import { followRailings } from '../railing/follow.ts';
 import { followRoofFrames } from '../roof-frame/follow.ts';
-import { followRoofPlanes } from '../roof/rehost.ts';
 import { followRoofWindows } from '../roof-window/follow.ts';
 import { followSlabs } from '../slab/link.ts';
 import { followStairs } from '../stair/follow.ts';
@@ -42,15 +41,7 @@ export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: s
           b,
           followSlabs(
             b,
-            followOpenings(
-              b,
-              followStairs(
-                b,
-                followRoofWindows(b, followDormers(b, followRoofPlanes(b, after), id)),
-                id,
-                notes,
-              ),
-            ),
+            followOpenings(b, followStairs(b, followRoofWindows(b, followDormers(b, after, id)), id, notes)),
             notes,
           ),
           notes,

@@ -6,10 +6,8 @@ import type { Model } from '../model/types.ts';
 import { insidePoly } from '../roof-frame/spec.ts';
 import { roofGeometry } from './planes.ts';
 import { findRoof } from './queries.ts';
+import { mirroredEdge as flipped } from './rehost.ts';
 import type { Roof, RoofJoin } from './types.ts';
-
-/** Pořadí hrany po zrcadlení obrysu (transform/similar.ts mapEdges). */
-const flipped = (edge: number, n: number) => (2 * n - 2 - edge) % n;
 
 function copiedJoin(m: Model, r: Roof, j: RoofJoin, map: ReadonlyMap<Id, Id>, mirrored: boolean) {
   const target = findRoof(m, j.roofId);

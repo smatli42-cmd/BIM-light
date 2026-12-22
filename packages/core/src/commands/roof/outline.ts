@@ -1,10 +1,11 @@
 // Příkazy obrysu střechy (S2): posun bodu a hrany obrysu ref. čáry (úchopy v půdorysu) a nový obrys. Hrany obrysu
 // zůstanou (sklon, štít, přesah); obrys po směru hodin se obrátí i s hranami.
+// Vikýře, okna, stropy a střechy na ní drží svou rovinu, i když se hrany přečíslují (roof/rehost.ts).
 import { dot, norm, sub, type Vec2 } from '../../geometry/index.ts';
 import { meet } from '../../roof/corners.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
-import { putElements } from '../../model/update.ts';
+import { putReshapedRoof } from '../../roof/rehost.ts';
 import type { Roof, RoofEdge } from '../../roof/types.ts';
 import { signedArea } from '../../slab/geometry.ts';
 import { S } from '../schema.ts';
@@ -17,7 +18,7 @@ function withOutline(model: Model, r: Roof, pts: readonly Vec2[], edges: readonl
   const reversed = signedArea(pts) < 0;
   const outline = validOutline(pts);
   const e = reversed ? [...edges].reverse() : edges;
-  return putElements(model, [{ ...r, outline, edges: checkEdges(e, outline.length) }]);
+  return putReshapedRoof(model, r, { ...r, outline, edges: checkEdges(e, outline.length) });
 }
 
 export const roofMoveVertex = defineCommand<{ roofId: Id; index: number; point: Vec2 }>({

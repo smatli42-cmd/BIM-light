@@ -74,7 +74,7 @@ describe(P, () => {
   });
 
   for (const key of ['vikyr', 'vikyr-strecha', 'krov-vazby', 'stresni-okna'])
-    for (const d of [1200, -700])
+    for (const d of [900, -700])
       it(`${P}: scéna ${key}, podlaží o ${d} – stěny, desky, střechy, vikýře, okna i krov zůstanou na místě`, () => {
         const ed = scene(key);
         const roof = Object.values(ed.model.elements).find((e) => e.category === 'roof')!;
@@ -127,6 +127,43 @@ describe(P, () => {
     expect(f.wall(low).height.top).toMatchObject({ kind: 'storey', storeys: 1, offset: -200 });
     expect(f.wall(toAttic).height.top).toMatchObject({ kind: 'storey', storeys: 2 });
     expect(f.wall(own).height).toMatchObject({ baseOffset: 0.5, top: { kind: 'storey', storeys: 1 } });
+  });
+
+  it(`${P}: čelo vikýře moc hluboko pod novou podlahou se odmítne; nepoužitá výška kleštin nejde pod 0`, () => {
+    const make = () => {
+      const f = fixture();
+      const [roofId] = f.run('roof.create', {
+        storeyId: f.storeyId,
+        typeId: Object.keys(f.model.roofTypes)[0],
+        rect: { a: { x: 0, y: 0 }, b: { x: 10000, y: 8000 } },
+        shape: 'gable',
+        slope: 45,
+        refOffset: 3000,
+      });
+      const fix = (elevation: number) => {
+        const r = f.editor.execute('storey.update', { storeyId: f.storeyId, elevation, keepElements: true });
+        return r.ok ? '' : r.error.message;
+      };
+      return { f, roofId, fix };
+    };
+    const a = make();
+    a.f.run('dormer.create', {
+      roofId: a.roofId,
+      edge: 0,
+      along: 5000,
+      front: 'facade',
+      eaveDistance: 0,
+      frontBase: 3000,
+      frontHeight: 2600,
+    });
+    const before = a.f.model;
+    expect(a.fix(4500)).toMatch(/Čelo vikýře by začínalo -1500 mm/);
+    expect(a.f.model).toBe(before);
+    expect(a.fix(2500)).toBe('');
+    const b = make();
+    b.f.run('roofFrame.create', { roofId: b.roofId, collars: false, collarHeight: 4000 });
+    expect(b.fix(4500)).toBe('');
+    expect(Object.values(b.f.model.roofFrames)[0]?.settings.collarHeight).toBe(0);
   });
 
   it(`${P}: podlaží s místností nebo vybavením se odmítne a tlačítko se nenabídne; bez keepElements jde vše s podlažím`, () => {
