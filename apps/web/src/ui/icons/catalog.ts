@@ -136,6 +136,7 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   'trim-element': ['upravy', 'Lišta B – Oříznout'],
   'beam-join': ['upravy', 'Lišta B – Spojit prvky'],
   split: ['upravy', 'Lišta B – Rozdělit'],
+  stulp: ['prvky', 'Editor typů – Štulp (dvě křídla bez sloupku)'],
   'divide-v': ['upravy', 'Výkres obkladu – Dělit svisle'],
   'divide-h': ['upravy', 'Výkres obkladu – Dělit vodorovně'],
   'divide-free': ['upravy', 'Výkres obkladu – Dělit šikmo (jen rovná stěna)'],

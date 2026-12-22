@@ -36,7 +36,8 @@ import { firstOf, kindOf, KINDS, OWN, type Kind, type OwnKind } from './type-kin
 import { KindTabs } from './KindTabs.tsx';
 import { StrayKeys } from './shell/stray-keys.ts';
 import { undoKey } from './shell/undo-key.ts';
-import { keepWindowType, WindowShell } from './window-types/WindowShell.tsx';
+import { keepWindowType } from './window-types/type-actions.ts';
+import { WindowShell } from './window-types/WindowShell.tsx';
 import { AppearanceTypesBody } from './AppearanceTypes.tsx';
 import { LabelTypesBody } from '../label-editor/LabelTypes.tsx';
 import { MaterialsTabBody } from '../materials/MaterialsTab.tsx';

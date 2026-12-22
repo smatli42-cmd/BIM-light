@@ -15,6 +15,7 @@ import {
   slides,
   turnsSideways,
   DEFAULT_INSULATION_OVERLAP,
+  type GridNode,
   type GridPanel,
   type GridRect,
   type Vec2,
@@ -42,6 +43,9 @@ export interface PicBar {
 }
 
 export interface PicSplit {
+  readonly path: readonly number[];
+  /** Šířka sloupku (null = jako rám, 0 = štulp). */
+  readonly bar: number | null;
   readonly dir: 'cols' | 'rows';
   readonly rect: GridRect;
   readonly bounds: readonly number[];
@@ -122,6 +126,34 @@ export function picParts(t: WindowType): PicParts {
   const p = decompose(t);
   memo.set(t, p);
   return p;
+}
+
+/** Cesta k poli z obrázku zvenku na cestu v typu (a zpět): sloupce jdou v zrcadle v opačném pořadí. */
+export function mirrorPath(t: WindowType, path: readonly number[]): number[] {
+  let n: GridNode | undefined = t.grid;
+  return path.map((i) => {
+    if (n?.kind !== 'split') return i;
+    const at = n.dir === 'cols' ? n.children.length - 1 - i : i;
+    n = n.children[i];
+    return at;
+  });
+}
+
+/**
+ * Hranice dílů dělení, jak je ukazují kóty a pole (mm od levého okraje / spodku otvoru, řady shora): krajní díl
+ * se měří od okraje otvoru, vnitřní od osy k ose.
+ */
+export function shownEdges(t: WindowType, s: Pick<PicSplit, 'dir' | 'rect' | 'bounds'>): number[] {
+  const n = s.bounds.length - 1;
+  const at = s.bounds.map((b) => (s.dir === 'cols' ? s.rect.x0 + b : s.rect.z1 - b));
+  return at.map((v, i) => (i === 0 || i === n ? shownEdge(t, s.dir, v) : v));
+}
+
+/** Hrana pole u rámu se kótuje od okraje otvoru. */
+export function shownEdge(t: WindowType, dir: 'cols' | 'rows', v: number): number {
+  const b = boundsOf(picParts(t).inner);
+  const [lo, hi, size] = dir === 'cols' ? [b.x0, b.x1, t.width] : [b.z0, b.z1, t.height];
+  return Math.abs(v - lo) < 0.5 ? 0 : Math.abs(v - hi) < 0.5 ? size : v;
 }
 
 /** Typ, jak ho vidí pozorovatel zvenku (levé ↔ pravé). */

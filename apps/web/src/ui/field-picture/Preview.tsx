@@ -26,7 +26,17 @@ export const isHot = (d: string | null, on: ReadonlySet<string>): boolean =>
   (d ?? '').split(' ').some((k) => k !== '' && on.has(k));
 
 /** SVG se zvýrazněnými mírami `keys`. */
-export function Figure({ svg, keys, class: cls }: { svg: string; keys?: readonly string[]; class?: string }) {
+export function Figure({
+  svg,
+  keys,
+  class: cls,
+  zoom = 1,
+}: {
+  svg: string;
+  keys?: readonly string[];
+  class?: string;
+  zoom?: number;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
   const hot = (keys ?? []).join(' ');
   useLayoutEffect(() => {
@@ -34,7 +44,14 @@ export function Figure({ svg, keys, class: cls }: { svg: string; keys?: readonly
     for (const el of ref.current?.querySelectorAll('[data-d]') ?? [])
       el.classList.toggle('hot', isHot(el.getAttribute('data-d'), on));
   }, [svg, hot]);
-  return <span ref={ref} class={`fp-figure ${cls ?? ''}`} dangerouslySetInnerHTML={{ __html: svg }} />;
+  return (
+    <span
+      ref={ref}
+      class={`fp-figure ${cls ?? ''}`}
+      style={zoom === 1 ? undefined : { transform: `scale(${zoom})` }}
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
+  );
 }
 
 export function Preview(p: { layers: readonly Layer[]; tab: string; onTab: (id: string) => void }) {

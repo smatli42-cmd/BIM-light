@@ -21,13 +21,15 @@ export interface NumFieldProps {
   readonly value: number | null;
   readonly unit?: Unit;
   readonly onSet: (v: number) => void;
+  /** Prázdné pole má vlastní význam (zbytek, z typu): text v něm a zápis po vymazání hodnoty. */
+  readonly empty?: { readonly text: string; readonly on: boolean; readonly onClear: () => void };
 }
 
 export function NumField(p: NumFieldProps) {
   const unit = p.unit ?? 'mm';
   const { setDraft } = useScope();
   const [text, setText] = useState<string | null>(null);
-  const shown = p.value === null ? '' : fieldText(p.value, unit);
+  const shown = p.value === null || p.empty?.on ? '' : fieldText(p.value, unit);
   const edit = (t: string | null) => {
     setText(t);
     const v = t === null ? Number.NaN : parseNumber(t);
@@ -39,7 +41,8 @@ export function NumField(p: NumFieldProps) {
     if (text === null) return;
     const v = parseNumber(text);
     edit(null);
-    if (Number.isFinite(v) && text !== shown && v !== p.value) p.onSet(v);
+    if (p.empty && !text.trim()) return void (p.empty.on || p.empty.onClear());
+    if (Number.isFinite(v) && text !== shown && (v !== p.value || p.empty?.on)) p.onSet(v);
   };
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Enter') commit();
@@ -64,7 +67,7 @@ export function NumField(p: NumFieldProps) {
         data-testid={p.testid}
         data-typing={text === null ? undefined : ''}
         value={text ?? shown}
-        placeholder={p.value === null ? '— různé —' : ''}
+        placeholder={p.value === null ? '— různé —' : (p.empty?.text ?? '')}
         onInput={(e) => edit(e.currentTarget.value)}
         onKeyDown={onKeyDown}
         onBlur={commit}

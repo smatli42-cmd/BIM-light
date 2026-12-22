@@ -29,6 +29,9 @@ export interface PlaneDragHost {
   /** Klik bez tahu úchop „zvedne“ (AutoCAD hot grip): bod sleduje myš bez držení tlačítka, číslo + Enter
    * nebo druhý klik potvrdí, Esc zruší. Bez volby je klik bez tahu výběr (`click`). */
   readonly pickUp?: boolean;
+  /** Význam čísla psaného během tahu, není-li to délka posunu: velikost dílu před dělením (editor okna, RK6).
+   * Vrací posun od začátku tahu. */
+  typedDelta?(v: number): Vec2;
 }
 
 export interface PlaneDragView {
@@ -118,7 +121,7 @@ export class PlaneDrag {
       return true;
     }
     if (!this.typed || !Number.isFinite(v)) return true;
-    this.run({ x: this.dir.x * v, y: this.dir.y * v }, true);
+    this.run(this.host.typedDelta?.(v) ?? { x: this.dir.x * v, y: this.dir.y * v }, true);
     this.done = true;
     this.host.commit();
     return true;
