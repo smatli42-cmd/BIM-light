@@ -59,15 +59,12 @@ const FACADES: Record<string, Extent> = {
   Západní: [1200, -600, 14830, 8847],
 };
 
-/** Umístí kresbu tak, aby levý dolní roh jejího hotového rozsahu ležel v bodě papíru (mm), a ořízne ji na něj. */
+/** Umístí kresbu tak, aby levý dolní roh jejího hotového rozsahu ležel v bodě papíru (mm). */
 function place(c: SampleContext, sheetId: Id, source: SheetSource, corner: Vec2, box: Extent) {
   const now = boxCenter(sourceBox(c.model, source));
   const scale = sourceInfo(c.model, source)?.scale ?? 50;
   const point = at(corner.x + (now.x - box[0]) / scale, corner.y + (now.y - box[1]) / scale);
-  const [drawingId] = c.run('sheet.place', { sheetId, source, at: point });
-  if (source.kind !== 'section') return;
-  const crop = { min: at(box[0], box[1]), max: at(box[2], box[3]) };
-  c.run('sheet.cropDrawing', { sheetId, drawingId, crop });
+  c.run('sheet.place', { sheetId, source, at: point });
 }
 
 /**
