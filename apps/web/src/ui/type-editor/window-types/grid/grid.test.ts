@@ -1,7 +1,7 @@
 // Úprava členění v náhledu bez prohlížeče: převod obrázku na mm z obou stran, tah a rozdělení přes službu interakce,
 // velikosti dílů stejné v kótě, v poli i v příkazu.
 import { describe, expect, it } from 'vitest';
-import { panel, split, type GridPath, type WindowType } from '@bim-light/core';
+import { panel, split, windowElevation, type GridPath, type WindowType } from '@bim-light/core';
 import { elevation } from '../../../window-picture/elev.ts';
 import { picParts } from '../../../window-picture/parts.ts';
 import { sampleType } from '../../../window-picture/tiles.ts';
@@ -80,7 +80,7 @@ describe(`${M}: členění přímo v náhledu`, () => {
 
   it('standard-rucni-kresleni 2.12 (RK6): C střídá cíle přichycení ve stejném bodě, Ctrl nic jiného nepustí', () => {
     // Nadsvětlík se sloupkem 30 mm od osy: v dosahu je osa i zákryt.
-    const top = split('cols', [panel('fixed'), panel('fixed')], [700, null]);
+    const top = split('cols', [panel('fixed'), panel('fixed')], [730, null]);
     const t = { ...two(), grid: split('rows', [top, two().grid], [400, null]) };
     const s = picParts(t).splits.find((x) => x.path.join() === '1')!;
     const { c } = stage(t, 'select');
@@ -100,8 +100,8 @@ describe(`${M}: členění přímo v náhledu`, () => {
     const t = sampleType('okno-1k', { width: 1200, height: 1200, grid: panel('turn') });
     const q = picParts(t).panels[0]!;
     for (const [outside, want] of [
-      [false, 500 - q.rect.x0],
-      [true, 700 - q.rect.x0],
+      [false, 500 - q.cell.x0],
+      [true, 700 - q.cell.x0],
     ] as const) {
       const { c, runs } = stage(t, 'cols', outside);
       c.over(q, mouse(800, 600));
@@ -158,6 +158,18 @@ describe(`${M}: členění přímo v náhledu`, () => {
     for (const k of '5000') c.key(k, false);
     c.key('Enter', false);
     expect([runs, said.length]).toEqual([[], 1]);
+  });
+
+  it(`${M}: kóta dílu je táž míra, jakou má okno v půdorysu (jádro kreslí rám bez spáry)`, () => {
+    for (const kind of ['okno-1k', 'dvere-1k', 'stresni-kyvne-78x118']) {
+      const t = sampleType(kind, {
+        width: 1500,
+        grid: split('cols', [panel('turn'), panel('turn')], [400, null]),
+      });
+      const core = windowElevation(t).splits[0]!;
+      expect(picParts(t).splits[0]!.bounds).toEqual(core.bounds);
+      expect(cellFields(t, [])[0]!.shown).toBeCloseTo(core.rect.x0 + 400);
+    }
   });
 
   it(`${M}: kóty dílů jsou od osy k ose i u dělení uvnitř jiného dílu – součet dá šířku okna`, () => {
