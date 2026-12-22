@@ -253,6 +253,9 @@ Při stavbě etapy 2 (2026-12-22):
     pro všechny.
 26. Zamčená lišta zůstává, nové lišty se přes ni nekladou. Hlásí se, jen když ji měl přerušit spotřebič nebo má
     mít jiný pokos; jiná délka je vůle uživatele. Po přidání řady zůstanou id a úpravy dílci na stejném místě.
+27. Nožky, které u volného konce samy uhnou liště, skříň neodliší: stejné skříně v řadě, na konci, v rameni i
+    v ostrůvku mají stejné označení. Ruční odsazení nožek ji odliší. Změna okolí (stěna u konce) neoznačí sestavu
+    z knihovny jako upravenou.
 
 ## Odpověď uživatele (2026-12-21)
 
