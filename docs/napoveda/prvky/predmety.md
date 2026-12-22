@@ -106,8 +106,16 @@ boxu u typu zvol podrobnost (hrubá / střední / jemná) a klikni **Upravit v E
 
 ## Zařizovací předměty
 
-Šablony **umyvadlo, WC a vana** (skupina Zařizovací předměty v nástroji Předmět) mají funkci zařizovací
-předmět a v IFC se ukládají jako IfcSanitaryTerminal. Ukázka: `?ukazka=zarizovaci-predmety`.
+Šablony **umyvadlo** (závěsné), **umyvadlo na desku, WC kombi, WC závěsné a vana** (skupina Zařizovací předměty
+v nástroji Předmět) mají skutečný tvar – mísu, okraj, sedátko, sifon – ve 3D, v řezu i v pohledu; půdorys je značka
+podle podrobnosti (hrubá obrys, střední mísa, jemná výpust a sedátko). V IFC se ukládají jako IfcSanitaryTerminal.
+Ukázky: `?ukazka=koupelna`, `?ukazka=zarizovaci-predmety`.
+
+- **Umyvadlo:** Baterie a Sifon jde vypnout; sifon vede do stěny ve výšce osy odpadu a zmizí, když se pod mísu nevejde.
+- **Umyvadlo na desku** si najde pracovní desku pod sebou a vyřízne do ní otvor odpadu; Zaoblení rohů udělá z hranatého
+  oválné. Baterii k němu vlož zvlášť.
+- **WC:** vypnutý **Poklop zavřený** poklop zvedne; závěsné má navíc Tlačítko splachování na stěně.
+- **Vana** je skořepina s vanovým panelem, výpust je u nohou (Zrcadlit ji přehodí na druhou stranu).
 
 - Parametr **Odpad** = výška osy odpadu nad podlahou. V řezu a pohledu se kreslí jako čerchovaná **osa odpadu**
   přes šířku předmětu; změna parametru osu posune. V půdorysu osa není.

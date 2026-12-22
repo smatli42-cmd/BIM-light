@@ -65,7 +65,9 @@ describe(N, () => {
             expect(Math.min(b.x, b.y, b.z), where).toBeGreaterThanOrEqual(0);
             expect(b.x + b.dx, where).toBeLessThanOrEqual(s.width + 1e-6);
             expect(b.y + b.dy, where).toBeLessThanOrEqual(s.depth + 1e-6);
-            expect(b.z + b.dz, where).toBeLessThanOrEqual(s.height + 1e-6);
+            // navrh-3d-tvary T5: nad výšku keramiky smí jen baterie, zvednutý poklop a tlačítko na stěně.
+            if (t.function !== 'fixture' || !['metal', 'seat'].includes(b.role))
+              expect(b.z + b.dz, where).toBeLessThanOrEqual(s.height + 1e-6);
           }
         }
   });

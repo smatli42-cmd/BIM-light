@@ -56,6 +56,10 @@ export const MATERIALY: readonly Appearance[] = [
   m('sklo-kourove', 'Sklo kouřové', '#5d6266', null),
   m('sklo-reflexni', 'Sklo reflexní', '#7f97a3', null),
   m('zrcadlo', 'Zrcadlo', '#c9d3d8', null),
+  // Zařizovací předměty (3D tvary T5).
+  m('sanitarni-keramika', 'Sanitární keramika', '#f6f6f3', null),
+  m('sanitarni-plast', 'Sanitární plast bílý', '#fbfbf9', null),
+  m('chrom', 'Chrom lesklý', '#b4bac0', null),
   m('sterk-zasyp', 'Štěrk – zásyp', '#9c9483', null),
   m('zemina', 'Zemina', '#7a6045', null),
   m('substrat', 'Substrát vegetační', '#5f6b3a', null),

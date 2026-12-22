@@ -52,8 +52,10 @@ export function evaluateTemplate(
 
 /** První problém výpočtu česky (chyba vzorce nebo nesplněná kontrola); null = v pořádku. */
 export function evaluationProblem(name: string, e: TemplateEvaluation): string | null {
+  // Nesplněná kontrola šablony říká příčinu srozumitelně; chyba tvaru je často jen její následek.
+  const cause = e.failed[0];
+  if (cause) return `${name}: ${cause.message}`;
   const issue = e.issues[0];
   if (issue) return `${name}: ${issue.path}: ${issue.message}${issue.at ? ` (znak ${issue.at})` : ''}`;
-  const failed = e.failed[0];
-  return failed ? `${name}: ${failed.message}` : null;
+  return null;
 }

@@ -1,7 +1,7 @@
 # STAV – 3D tvary parametrických předmětů
 
 Návrh: `docs/navrh-3d-tvary.md` (kap. 5, 7, 8). Uživatel 2026-12-21 schválil fázi A i B, 2026-12-22 „Spustit 3D hned“.
-Náhled dalších etap (od T2): `nahledy/tvary3d`, ukázka `?ukazka=tvary3d`; uživatel ho schválí najednou v T5.
+Náhled dalších etap (od T2): `nahledy/tvary3d`, ukázky `?ukazka=koupelna` a `?ukazka=tvary3d`; uživatel ho schválí najednou po T5.
 
 ## Etapy
 
@@ -11,7 +11,7 @@ Náhled dalších etap (od T2): `nahledy/tvary3d`, ukázka `?ukazka=tvary3d`; u�
 | T2 | rotace profilu, trubka po dráze (`SCHEMA_VERSION` 141) | hotovo 2026-12-22, náhled `nahledy/tvary3d` |
 | T3 | přechod mezi obrysy (loft), obrysové funkce | hotovo 2026-12-22, náhled |
 | T4 | prohlubeň v přechodu (hollow) | hotovo 2026-12-22, náhled |
-| T5 | vestavěné zařizovací předměty (schválení vzhledu) | – |
+| T5 | vestavěné zařizovací předměty (schválení vzhledu) | hotovo 2026-12-22, náhled, čeká na schválení |
 | T6 | IFC předmětů | – |
 | B | odečítání těles, import GLB | – |
 
@@ -65,7 +65,41 @@ Náhled dalších etap (od T2): `nahledy/tvary3d`, ukázka `?ukazka=tvary3d`; u�
 7. Půdorys: hrubá jen obrys, střední navíc hrana mísy.
 8. AI zesílí dno podle hlášky, vyzkouší rozsahy, založí umyvadlo a prohloubí mísu.
 
+## T5 – akceptační list (testy `item/templates/sanitary.test.ts`, `ai/scenario-koupelna.test.ts`)
+
+1. Pět vestavěných předmětů s rozměry podle měr; baterie, sifon ani zvednutý poklop rozměr kusu nemění.
+2. Tvar vyjde v celém rozsahu měr (krajní hodnoty i kombinace), do 12 000 trojúhelníků na kus.
+3. Kus uložený dřív (jen staré míry) se postaví s výchozími hodnotami nových měr.
+4. Značka: hrubá obrys, střední mísa, jemná výpust nebo sedátko; vše uvnitř obrysu kusu.
+5. Odtok sifonu a odpad WC leží v ose odpadu; kam se nevejdou, tam se nekreslí.
+6. Poklop jde zvednout, sedátko zůstane ležet.
+7. Umyvadlo na desku leží na desce a má v ní kruhový otvor 45 mm.
+8. Řez vanou je tenká skořepina s panelem.
+9. AI zařídí koupelnu, zvedne poklop, posune odpad a dostane srozumitelnou chybu.
+10. V programu: 3D se vykreslí a poklop jde zvednout v info boxu (`apps/web/e2e/koupelna.spec.ts`).
+
+| Předmět | Výchozí míry | Trojúhelníků |
+|---|---|---|
+| Umyvadlo (závěsné) | 600 × 450, hrana 850 | 6 844 |
+| Umyvadlo na desku | 500 × 380 × 140 | 4 028 |
+| WC kombi | 360 × 650 × 800 | 8 964 |
+| WC závěsné | 360 × 530, sedátko 430 | 8 256 |
+| Vana | 1700 × 750 × 600 | 5 916 |
+
+Přepočet jednoho kusu po změně míry trvá asi 30 ms, stejné míry se berou z paměti.
+
 ## Rozhodl Code
+
+- **Zařizovací předměty (T5)** jsou šablony v jazyku šablon, ale půdorys mají vlastní značku (české výkresy), ne průmět
+  těles. Klíče `washbasin`, `wc`, `bathtub` zůstaly, takže staré kusy mají nový tvar; `wc` se jmenuje WC kombi.
+- **Míry (T5)** jsou obvyklé z technických listů: umyvadlo 600 × 450, hrana 850, odpad 550; WC závěsné 360 × 530, sedátko
+  430, odpad 230; kombi 360 × 650 × 800, odpad 180; vana 1700 × 750 × 600, hloubka 430, výpust u nohou.
+- **Baterie a sifon (T5)** patří k závěsnému umyvadlu a jdou vypnout; u umyvadla na desku je baterie samostatný kus.
+- **Materiály (T5):** knihovna má Sanitární keramiku, Sanitární plast bílý a Chrom lesklý, v řezu bez šrafy; starší typ
+  bez materiálu má ve 3D stejné barvy.
+- **Osa odpadu (T5)** se nekreslí u předmětu, který je v pohledu celý schovaný (fasáda domu); řezaná zeď ji neořízne.
+- **Slabina:** 3D režim Skryté hrany nekreslí siluetu hladkých povrchů (WC je v něm skoro neviditelné), řez a pohled ano.
+- **Řez WC (T5)** kreslí mísu jako plnou keramiku bez vnitřního sifonu.
 
 - **Prohlubeň (T4)** patří k přechodu (`loft.hollow`) a začíná vždy v rovině jeho posledního obrysu; nejmenší tloušťka
   stěny i dna je 3 mm (`wall` ji změní), měří se v prostoru, ne vodorovně.
@@ -88,4 +122,4 @@ Náhled dalších etap (od T2): `nahledy/tvary3d`, ukázka `?ukazka=tvary3d`; u�
 - **Kus se zastaralou šablonou** (`stale.shape`) drží poslední platný tvar včetně sítě, ta se tedy v tomto jediném
   případě uloží do souboru.
 - **Půdorys:** zakrývá skutečný povrch v daném bodě, ne nejvyšší bod dílu – výpust v otevřené míse je vidět plnou čarou.
-- **Ukázkový dům** oblé tvary dostane až s vestavěnými zařizovacími předměty (T5); do té doby je ukazuje scéna `tvary3d`.
+- **Ukázkový dům** má v koupelně vanu, umyvadlo a WC kombi; pět předmětů pohromadě ukazuje scéna `koupelna`.

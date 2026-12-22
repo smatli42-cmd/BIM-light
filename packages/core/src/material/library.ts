@@ -8,6 +8,7 @@ import { IZOLACE } from './library/izolace.ts';
 import { KOVY_SKLO } from './library/kovy-sklo.ts';
 import type { LibraryMaterial } from './library/make.ts';
 import { OMITKY } from './library/omitky.ts';
+import { SANITA } from './library/sanita.ts';
 import { ZDIVO } from './library/zdivo.ts';
 import { ZEMINY } from './library/zeminy.ts';
 import { isHexColor, MATERIAL_PHYSICS } from './types.ts';
@@ -25,6 +26,7 @@ export const MATERIAL_LIBRARY: readonly LibraryMaterial[] = [
   ...OMITKY,
   ...KOVY_SKLO,
   ...ZEMINY,
+  ...SANITA,
 ];
 
 /** Základní sada nového projektu; pořadí je pevné (id nových projektů a scén se nesmí posunout). */

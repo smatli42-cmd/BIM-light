@@ -4,7 +4,7 @@
 import type { ItemBox, ItemCut, ItemParams, ItemShape } from '../item/types.ts';
 import type { ItemTemplate, ParamSpec } from '../item/templates/spec.ts';
 import type { CustomTemplate } from './custom-types.ts';
-import { evaluateTemplate, evaluationProblem } from './evaluate-template.ts';
+import { evaluateTemplate, evaluationProblem, type TemplateEvaluation } from './evaluate-template.ts';
 import type { ParamDef } from './measures.ts';
 import type { PartSolid } from './parts.ts';
 import { templatePlan } from './plan.ts';
@@ -50,7 +50,10 @@ function cutOf(s: PartSolid): ItemCut {
 
 /** Tvar kusu z vlastní šablony; chybné díly se vynechají (kontrolu hlásí `check`). */
 export function customShape(t: CustomTemplate, p: ItemParams, profiles: TemplateProfiles = {}): ItemShape {
-  const e = evaluateTemplate(t, p, profiles);
+  return shapeOf(t, evaluateTemplate(t, p, profiles));
+}
+
+function shapeOf(t: CustomTemplate, e: TemplateEvaluation): ItemShape {
   const { w, d, h } = e.envelope;
   const cuts = e.solids.filter((s) => s.cut).map(cutOf);
   return {
@@ -89,6 +92,13 @@ export function customItemTemplate(
   if (hit) return hit;
   const mounts = t.mounts?.length ? t.mounts : (['free'] as const);
   const shapes = new Map<string, ItemShape>();
+  // Kontrola a stavba kusu jdou po sobě se stejnými mírami – výpočet sítí se udělá jednou.
+  let last: { readonly key: string; readonly e: TemplateEvaluation } | null = null;
+  const evaluated = (p: ItemParams): TemplateEvaluation => {
+    const key = JSON.stringify(p);
+    if (last?.key !== key) last = { key, e: evaluateTemplate(t, p, profiles) };
+    return last.e;
+  };
   const out: ItemTemplate = {
     id: t.id,
     name: t.name,
@@ -103,12 +113,12 @@ export function customItemTemplate(
     ...(mounts.includes('front') && { front: true }),
     custom: true,
     normalize: (p) => normalize(t, p),
-    check: (p) => evaluationProblem(t.name, evaluateTemplate(t, p, profiles)),
+    check: (p) => evaluationProblem(t.name, evaluated(p)),
     build: (p) => {
       const key = JSON.stringify(p);
       const old = shapes.get(key);
       if (old) return old;
-      const s = customShape(t, p, profiles);
+      const s = shapeOf(t, evaluated(p));
       if (shapes.size > 50) shapes.clear();
       shapes.set(key, s);
       return s;

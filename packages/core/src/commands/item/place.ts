@@ -66,7 +66,8 @@ export const itemPlace = defineCommand<PlaceParams>({
   label: 'Vložit předmět',
   description:
     'Vloží předmět (volný nábytek: židle, stůl, pohovka, postel; vybavení: radiátor – topení pod stolem či ' +
-    'pultem, tiskárna; zařizovací předměty: umyvadlo washbasin, WC wc, vana bathtub; doplňky stolu: průchodka grommet, blok zásuvek powerBlock, zásuvka pod deskou ' +
+    'pultem, tiskárna; zařizovací předměty: závěsné umyvadlo washbasin, umyvadlo na desku washbasinTop (samo dosedne na pracovní desku a vyřízne ' +
+    'otvor odpadu), WC kombi wc, závěsné WC wcWall, vana bathtub; doplňky stolu: průchodka grommet, blok zásuvek powerBlock, zásuvka pod deskou ' +
     'deskDrawer, kabelový žlab cableTray; spotřebiče) podle typu typeId, nebo ze šablony template ' +
     '(použije typ šablony v projektu, jinak ho založí). point = střed zadní hrany, rotation = natočení čela ' +
     '(0 = čelo k −y, ° proti směru hodin), mirrored = zrcadlově. params přepíšou výchozí parametry typu jen ' +

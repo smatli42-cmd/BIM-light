@@ -186,7 +186,7 @@ export const HOUSE: Sample = {
     'Půdorys krovu a Příčná vazba a Kusovníkem krovu; pultový vikýř s oknem v ploše střechy (výměny v krovu); ' +
     'prázdné 1.PP pod přízemím (Nastavení ▸ Nastavení podlaží…); 2D kresba: terasa (šrafa s ostrůvkem), osa vstupu; lichoběžníková zídka u terasy (400 → 250), záhon jako stěna z obrysu; ' +
     'materiály XPS a OSB načtené z knihovny a Malba šalvějová (Editor typů › Materiály); plochá stříška nad vstupem ' +
-    's vpustí a spádem (plocha-strecha).',
+    's vpustí a spádem (plocha-strecha); koupelna s vanou, umyvadlem a WC.',
   build(c) {
     ground(c);
     upper(c);
@@ -245,8 +245,17 @@ export const HOUSE: Sample = {
     houseAtypAll(c);
     houseMicrowave(c);
     houseShelfTable(c);
+    houseBath(c);
   },
 };
+
+/** Zařizovací předměty koupelny (navrh-3d-tvary T5): vana, umyvadlo a WC – na konci receptu. */
+function houseBath(c: SampleContext) {
+  const at = (x: number, y: number, rotation = 0) => ({ storeyId: c.storeyId, point: vec(x, y), rotation });
+  c.run('item.place', { template: 'bathtub', ...at(11050, 9000) });
+  c.run('item.place', { template: 'washbasin', ...at(8000, 9000) });
+  c.run('item.place', { template: 'wc', ...at(10800, 6100, 180) });
+}
 
 /** Jednotný předmět J1: mikrovlnka na pracovní desce kuchyně (uložení na ploše) – na konci receptu. */
 function houseMicrowave(c: SampleContext) {

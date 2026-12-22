@@ -59,7 +59,9 @@ export const ITEM_TEMPLATES = [
   'handleKnob',
   'handleEdge',
   'washbasin',
+  'washbasinTop',
   'wc',
+  'wcWall',
   'bathtub',
 ] as const;
 export type ItemTemplateId = (typeof ITEM_TEMPLATES)[number];

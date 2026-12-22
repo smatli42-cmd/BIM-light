@@ -30,7 +30,23 @@ const ROLE_COLOR: Readonly<Record<string, string>> = {
   glass: '#15171a',
 };
 export const FALLBACK_COLOR = '#d9cbb2';
+/** Zařizovací předměty bez materiálu (typy starší než role kov a sedátko): bílá keramika a chrom. */
+const FIXTURE_COLOR: Readonly<Record<string, string>> = {
+  body: '#f6f6f3',
+  seat: '#fbfbf9',
+  panel: '#fbfbf9',
+  metal: '#b4bac0',
+};
+const SANITARY: ReadonlySet<string> = new Set(['washbasin', 'washbasinTop', 'wc', 'wcWall', 'bathtub']);
+
 const flat = (pts: readonly Vec3[]) => pts.flatMap((p) => [p.x, p.y, p.z]);
+
+/** Barva role bez materiálu podle druhu předmětu. */
+function roleColor(model: Model, it: Item, role: string): string {
+  const src = model.itemTypes[it.typeId]?.source;
+  const sanitary = src && 'template' in src && SANITARY.has(src.template);
+  return (sanitary ? FIXTURE_COLOR[role] : undefined) ?? ROLE_COLOR[role] ?? FALLBACK_COLOR;
+}
 
 export function itemSolids3d(model: Model, it: Item): Solid[] {
   const groups = new Map<string, ItemSolid[]>();
@@ -38,13 +54,13 @@ export function itemSolids3d(model: Model, it: Item): Solid[] {
     const key = x.materialId ?? `role:${x.role}`;
     groups.set(key, [...(groups.get(key) ?? []), x]);
   }
-  return [...groups].flatMap(([key, list]) => {
+  return [...groups].flatMap(([, list]) => {
     const materialId = list[0]?.materialId ?? null;
     const mat = materialId ? model.materials[materialId] : undefined;
     const base = {
       elementId: it.id,
       materialId,
-      color: mat?.color ?? ROLE_COLOR[key.slice(5)] ?? FALLBACK_COLOR,
+      color: mat?.color ?? roleColor(model, it, list[0]?.role ?? ''),
       opacity: materialOpacity(mat),
       slabs: [],
     };
