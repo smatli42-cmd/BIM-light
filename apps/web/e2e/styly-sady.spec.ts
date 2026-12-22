@@ -105,4 +105,16 @@ test.describe('navrh-sablony-pohledy / část 2: styly jako sady (SP1)', () => {
     await pickSet(page, 'Bourací práce');
     await expect(page.getByTestId('phase-menu')).toContainText('Bourací práce');
   });
+
+  test('navrh-sablony-pohledy / část 2.1: nabídku sad zavře Esc stisknuté hned po otevření', async ({ page }) => {
+    await open(page);
+    // Esc přijde v tomtéž snímku, kdy se nabídka vykreslila – dřív se ztratilo a další klik ji zavřel.
+    await page.evaluate(async () => {
+      document.querySelector<HTMLElement>('[data-testid="set-open"]')!.click();
+      for (let i = 0; i < 50 && !document.querySelector('.dropdown-menu'); i++) await Promise.resolve();
+      if (!document.querySelector('.dropdown-menu')) throw new Error('nabídka se nevykreslila');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    await expect(page.getByRole('menu')).toHaveCount(0);
+  });
 });

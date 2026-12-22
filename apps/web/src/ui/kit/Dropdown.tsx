@@ -1,12 +1,13 @@
 // Tlačítko s nabídkou (revize rozhraní R2 / R4, návrh 5.2): klik na celé tlačítko otevře nabídku (.menu z kitu),
 // druhý klik, Esc nebo klik mimo ji zavře. Obsah dostane `close`, aby ji položka po volbě zavřela.
 import type { ComponentChildren } from 'preact';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { shiftInside } from '../keep-inside.ts';
 
-/** Zavře otevřenou nabídku klikem mimo ni nebo Esc. */
+/** Zavře otevřenou nabídku klikem mimo ni nebo Esc. Posluchače se věší hned při vykreslení (layout efekt):
+ *  s odloženým efektem se Esc stisknuté těsně po otevření ztratilo. */
 function useCloseAway(open: boolean, box: { current: HTMLElement | null }, close: () => void) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
     const away = (e: MouseEvent) => {
       if (!box.current?.contains(e.target as Node)) close();
