@@ -56,6 +56,7 @@ export class Controller {
     const s = this.s;
     if (r.button === 1) {
       this.pan = { x: r.x, y: r.y };
+      this.surface.panned?.();
       return;
     }
     s.menu = null;
@@ -84,6 +85,7 @@ export class Controller {
   up(r: RawPointer) {
     if (r.button === 1) {
       this.pan = null;
+      this.surface.panned?.();
       return;
     }
     const p = this.info(r);

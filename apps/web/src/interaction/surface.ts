@@ -26,6 +26,8 @@ export interface Surface {
   press?(p: PointerInfo): boolean;
   /** Myš plochu opustila. */
   left?(): void;
+  /** Začal nebo skončil posun výkresu (kurzor ručička). */
+  panned?(): void;
   /** Umí plocha tento nástroj? Jinak ho klávesa nezapne. */
   offers(id: ToolId): boolean;
   /** Home / Z: přiblíží na vše, nebo jen na výběr. */

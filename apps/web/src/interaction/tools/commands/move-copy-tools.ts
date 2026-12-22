@@ -8,6 +8,7 @@ import type { Vec2 } from '@bim-light/core';
 import type { Overlay } from '../../types.ts';
 import { PointCommand } from './base.ts';
 import { groupCopyParam } from '../../../session/groups.ts';
+import { isStill } from './space.ts';
 
 export class MoveTool extends PointCommand {
   readonly id: 'move' | 'copy' = 'move';
@@ -33,7 +34,9 @@ export class MoveTool extends PointCommand {
 
   protected click(p: Vec2) {
     if (!this.points[0]) return this.next(p);
-    if (this.s.run('selection.move', { ...this.sel, vector: this.vector(p) }).ok) this.s.setTool('select');
+    const vector = this.vector(p);
+    if (isStill(vector)) return;
+    if (this.s.run('selection.move', { ...this.sel, vector }).ok) this.s.setTool('select');
   }
 
   protected command(): 'selection.move' | 'selection.copy' {
@@ -49,8 +52,7 @@ export class MoveTool extends PointCommand {
       vector: v,
       ...(this.command() === 'selection.copy' && groupCopyParam(this.s)),
     };
-    const previewModel =
-      Math.hypot(v.x, v.y, v.z) > 0.5 ? this.s.editor.preview(this.command(), params) : null;
+    const previewModel = isStill(v) ? null : this.s.editor.preview(this.command(), params);
     return { previewModel, lines: [[from, this.cur]] };
   }
 }
@@ -76,8 +78,9 @@ export class CopyTool extends MoveTool {
 
   protected override click(p: Vec2) {
     if (!this.points[0]) return this.next(p);
-    if (!this.s.run('selection.copy', { ...this.sel, vector: this.vector(p), ...groupCopyParam(this.s) }).ok)
-      return;
+    const vector = this.vector(p);
+    if (isStill(vector)) return;
+    if (!this.s.run('selection.copy', { ...this.sel, vector, ...groupCopyParam(this.s) }).ok) return;
     this.copies++;
     this.lastPoint = p;
     this.s.typed.len = '';

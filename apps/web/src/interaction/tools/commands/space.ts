@@ -16,6 +16,9 @@ export interface CommandSpace {
   vector(from: Vec2, to: Vec2): { x: number; y: number; z: number };
 }
 
+/** Nulový posun (druhý klik do základního bodu): kopie by ležela přesně na originálu. */
+export const isStill = (v: { x: number; y: number; z: number }): boolean => Math.hypot(v.x, v.y, v.z) < 0.5;
+
 export const planSpace = (s: Session): CommandSpace => ({
   plan: true,
   snap: (raw, o) => s.snap(raw, o),

@@ -204,6 +204,59 @@ describe(`${T}: rozdělané operace`, () => {
   });
 });
 
+describe(`${T}: nálezy kontroly rozdílu`, () => {
+  it(`${T}: druhý klik do základního bodu nic nezkopíruje ani neposune, nástroj čeká dál`, () => {
+    for (const [key, tool] of [
+      ['m', 'move'],
+      ['k', 'copy'],
+      ['p', 'array'],
+    ] as const) {
+      const { s, d } = room();
+      d.click(5850, 500);
+      d.key(key);
+      d.click(6300, 3000);
+      d.click(6300, 3000);
+      expect([d.names(), s.tool.id]).toEqual([[], tool]);
+    }
+  });
+
+  it(`${T}: totéž v půdorysu – kopie přesně na originálu nevznikne`, () => {
+    const s = houseSession();
+    const c = new Controller(s);
+    s.selection.only('wallIds', [
+      Object.values(s.model.elements).find((e) => e.category === 'wall')?.id ?? '',
+    ]);
+    s.setTool('copy');
+    const before = Object.keys(s.model.elements).length;
+    for (let i = 0; i < 2; i++) {
+      c.move(at(300, 300));
+      c.down(at(300, 300));
+      c.up(at(300, 300));
+    }
+    expect([Object.keys(s.model.elements).length, s.tool.id]).toEqual([before, 'copy']);
+  });
+
+  it(`${T}: posun prostředním tlačítkem – ručička hned při stisku, po puštění zmizí`, () => {
+    const { d } = room();
+    d.move(EMPTY.x, EMPTY.y);
+    d.press({ button: 1 });
+    expect(d.canvas.style.cursor).toBe('grabbing');
+    d.release({ button: 1 });
+    expect(d.canvas.style.cursor).toBe('default');
+  });
+
+  it(`${T}: 2D čára přes úchop vybrané stěny se klikem vybere, úchop netáhne`, () => {
+    const { s, d, sec, right } = room();
+    const shape = { kind: 'line', a: { x: 5000, y: 3000 }, b: { x: 6700, y: 3000 } };
+    expect(s.run('draft.create', { sectionId: sec.id, shape }).ok).toBe(true);
+    s.selection.only('wallIds', [right]);
+    d.names();
+    d.drag({ x: 5850, y: 3000 }, { x: 5850, y: 2500 });
+    expect(d.names()).toEqual([]);
+    expect(d.picked()).toHaveProperty('draftIds');
+  });
+});
+
 describe('revize 58-1 / okno řezu', () => {
   it('revize 58-1 / okno řezu: pohyb myši, který nezmění předvýběr, okno nepřekreslí', () => {
     const { d } = room();

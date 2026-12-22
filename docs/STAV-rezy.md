@@ -17,7 +17,7 @@ před převodem, sjednocené chování drží `unified.test.ts`. Kde se řez li�
 | Ctrl + rámeček | přidá | odebere (standard 2.7a) | jako půdorys |
 | Vzhled rámečku | jen obrys | výplň a obrys jednou funkcí (2.7a, 2.11) | jako půdorys |
 | Esc v nástroji bez rozdělaného kroku | 2D kresba a Spojit zůstaly zapnuté | vrátí Výběr (2.12) | jako půdorys |
-| F3, F8 u přesunu, kopie, pole, trámu a jeho konce | nepůsobily (jen u 2D kresby) | platí všude (2.2, 2.10, 2.19) | jako půdorys |
+| F3 a F8 u přesunu, kopie, pole, trámu, jeho konce a úchopů hran (u nich F3) | nepůsobily (jen u 2D kresby) | platí všude (2.2, 2.10, 2.19) | jako půdorys |
 | Klávesy F3–F11, C, Home, Z, šipky, Ctrl+C, Ctrl+G, Alt+G, Ctrl+T, písmena nástrojů | jen M, K, P | jedna tabulka kláves (2.12) | jako půdorys, písmena jen u nástrojů, které řez umí |
 | Kopie a pole skupiny | vždy podle výchozí volby jádra | Propojená / Samostatná z panelu (Skupiny 5) | jako půdorys |
 | Tracker přesunu, kopie, pole a trámu | jeden řádek textu | pole délka a úhel, aktivní zvýrazněné (2.4) | jako půdorys |
@@ -28,6 +28,10 @@ před převodem, sjednocené chování drží `unified.test.ts`. Kde se řez li�
 | Shift při psaní čísla (Shift, směr, číslo) | směr zůstal zamčený | půdorys směr po puštění Shiftu ztratil | zamčený v obou |
 | C (další kandidát přichycení) | není | přepíná kandidáty | bez účinku: řez nabízí vždy jen nejbližší bod |
 | Krok myši 10 mm a rastr (F9) | není | zaokrouhluje volný bod (2.10) | zůstává bez kroku |
+| Krok úhlu 15° (F10, dosah 4°) u trámu, jeho konce a 2D kresby | jen přesun, kopie a pole | platí pro všechno kreslení (2.2) | jako půdorys |
+| Dvojklik na název podlaží a tažení úrovně při zapnutém nástroji | fungovalo i v Kótě, Přesunu… | úpravy značek dělá Výběr | jen ve Výběru |
+| Pravé tlačítko v nástroji Spojit | nabídka prvku | zruší první klik, pak nástroj | jako půdorys |
+| Druhý klik do základního bodu (M, K, P) | nic | kopie přesně na originálu, prázdný přesun | nic, opraveno i v půdorysu |
 | Tažení vybraného prvku za tělo | jen vybere | posune prvek (2.7) | zůstává, posun nástrojem Přesun |
 | Pravé tlačítko na stropu, trámu, střeše | jen vybere | půdorys má nabídku jen u stěny a otvoru | zůstává |
 

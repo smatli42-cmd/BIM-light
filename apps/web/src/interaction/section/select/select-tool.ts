@@ -70,6 +70,8 @@ export class SectionSelectTool implements SectionTool {
     const { sp } = this;
     const vertex = p.shift ? null : this.drafts.gripAt(p.world);
     if (vertex) return new DraftGripMode(sp, vertex, p);
+    // Kresba nakreslená přes úchop prvku má přednost (vybere se, úchop pod ní ne).
+    if (this.drafts.pickAt(p.world)) return null;
     const end = beamEndAt(sp, p.world);
     if (end) return new BeamEndMode(sp, end, p);
     const edge = edgeGripAt(sp, p.world);

@@ -95,6 +95,10 @@ export class SectionSurface implements Surface {
     if (!same) this.repaint();
   }
 
+  panned() {
+    this.repaint();
+  }
+
   left() {
     this.drafts.edit.leave();
   }

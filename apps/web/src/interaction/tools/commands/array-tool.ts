@@ -7,6 +7,7 @@ import type { Overlay } from '../../types.ts';
 import { PointCommand } from './base.ts';
 import { turnAngle } from './rotate-center.ts';
 import { groupCopyParam } from '../../../session/groups.ts';
+import { isStill } from './space.ts';
 
 const DEG = 180 / Math.PI;
 
@@ -96,6 +97,7 @@ export class ArrayTool extends PointCommand {
       if (transforms?.length) this.s.run('wall.copy', { wallIds: this.ids, transforms });
     } else {
       const params = this.arrayParams();
+      if (params && isStill(params.vector)) return;
       if (params) this.s.run('selection.copyArray', params);
     }
     this.s.setTool('select');
