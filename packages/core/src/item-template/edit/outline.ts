@@ -8,6 +8,7 @@ import { profileContour } from '../../profile/profile.ts';
 import type { Contour } from '../../profile/types.ts';
 import type { CustomTemplateDef, Formula, PartAxis, PartDef, PartShape } from '../custom-types.ts';
 import type { TemplateEvaluation } from '../evaluate-template.ts';
+import { contourOf } from '../shape-context.ts';
 import type { TemplateProfiles } from '../shapes.ts';
 import { evaluateDraft } from './draft-eval.ts';
 import { formulaValue } from './formula-problem.ts';
@@ -46,12 +47,19 @@ function numericContour(
     const { points, bulges } = profileContour(p);
     return { points, bulges };
   }
+  if (!('points' in s.contour)) {
+    // Obrysová funkce nebo odsazení: hotové body spočítá výpočet tvaru (první kus, i = 0).
+    const scope = new Map([...Object.entries(e.values), ['i', 0], ['n', 1]] as const);
+    const ring = contourOf(s.contour, 'contour', { path: '', scope, profiles, issues: [] });
+    return ring && { points: ring, bulges: ring.map(() => 0) };
+  }
+  const { bulges } = s.contour;
   const points = s.contour.points.map(([u, v]) => ({
     x: Number(formulaValue(u, e.values)),
     y: Number(formulaValue(v, e.values)),
   }));
   if (points.some((p) => !Number.isFinite(p.x) || !Number.isFinite(p.y))) return null;
-  return { points, bulges: points.map((_, i) => ('bulges' in s.contour ? s.contour.bulges?.[i] : 0) ?? 0) };
+  return { points, bulges: points.map((_, i) => bulges?.[i] ?? 0) };
 }
 
 /** Poloha a rozměry dílu v rovině obrysu (první kus); díl skrytý podmínkou se spočítá ze vzorců. */

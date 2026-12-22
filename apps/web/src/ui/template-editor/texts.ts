@@ -102,7 +102,15 @@ const KIND_ICON: Readonly<Record<string, IconName>> = {
 };
 export const kindIcon = (key: string | undefined): IconName => KIND_ICON[key ?? ''] ?? 'cube';
 export const partIcon = (p: PartDef): IconName => kindIcon(partKindOf(p)?.key);
-export const partKindText = (p: PartDef) => (partKindOf(p)?.label ?? `tvar ${p.shape.kind}`).toLowerCase();
+/** Tvary, které editor jen ukáže (mění je zatím AI). */
+const READ_ONLY_SHAPE: Readonly<Record<string, string>> = {
+  revolve: 'Rotace',
+  tube: 'Trubka',
+  loft: 'Přechod',
+};
+export const partShapeName = (p: PartDef) =>
+  partKindOf(p)?.label ?? READ_ONLY_SHAPE[p.shape.kind] ?? `tvar ${p.shape.kind}`;
+export const partKindText = (p: PartDef) => partShapeName(p).toLowerCase();
 
 /** Typy a kusy, které šablonu používají. */
 export function templateUses(m: Model, id: string) {

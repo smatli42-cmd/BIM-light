@@ -61,6 +61,22 @@ describe(`${P}: obrys dílu v Editoru 2D`, () => {
     expect(paperDrafts(s.e.model, 'block', b)).toHaveLength(1);
   });
 
+  it(`${P}: obrys z funkce a odsazení (navrh-3d-tvary T3) jde otevřít i překreslit`, () => {
+    const s = start();
+    const roundRect = [1200, 600, 100];
+    for (const contour of [{ roundRect }, { offset: { roundRect }, by: 20 }]) {
+      const shape = { kind: 'extrusion', axis: 'z', fit: 'stretch', contour };
+      s.run('itemTemplate.setPart', { id: s.id, partId: s.board, shape });
+      const c = outlineOfPart(s.t(), s.part(s.board));
+      const [xs, ys] = [c?.points.map((q) => q.x) ?? [], c?.points.map((q) => q.y) ?? []];
+      expect([Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]).toEqual([0, 1200, 0, 600]);
+    }
+    const b = s.open();
+    s.draw(b, CUT);
+    expect(s.apply(b).ok).toBe(true);
+    expect(s.part(s.board).shape).toMatchObject({ contour: { points: expect.any(Array) as unknown } });
+  });
+
   it(`${P}: nakreslený obrys se uloží do dílu, čelo je dole, blok zmizí a natáhne se s mírou`, () => {
     const s = start();
     const b = s.open();

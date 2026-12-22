@@ -5,7 +5,7 @@ import { Icon } from '../icons/Icon.tsx';
 import { Labeled } from './inputs.tsx';
 import type { PartProps } from './PartPanel.tsx';
 import { roleColor } from './role-color.ts';
-import { partIcon, roleLabel } from './texts.ts';
+import { partIcon, partShapeName, roleLabel } from './texts.ts';
 
 type Run = (patch: Record<string, unknown>) => boolean;
 
@@ -21,7 +21,7 @@ function Shape({ p, run }: PartProps & { run: Run }) {
         value={kind?.key ?? ''}
         onChange={(e) => run({ kind: e.currentTarget.value })}
       >
-        {!kind && <option value="">{p.shape.kind}</option>}
+        {!kind && <option value="">{partShapeName(p)}</option>}
         {PART_KINDS.map((k) => (
           <option key={k.key} value={k.key}>
             {k.label}
