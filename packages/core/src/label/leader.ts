@@ -9,6 +9,8 @@ import type { LabelType, LeaderEnd } from './types.ts';
 export interface PieceOutline {
   readonly outline: readonly Vec2[];
   readonly center: Vec2;
+  /** Čára bez zakončení vede až do středu (okno a dveře: ke středu rámu), ne jen k obrysu. */
+  readonly toCenter?: boolean;
 }
 
 export interface Leader {
@@ -57,7 +59,8 @@ export function labelLeader(
 ): Leader | null {
   const from = place(s.center);
   const { end, path } = t.leader;
-  const to = end === 'dot' ? piece.center : outlinePoint(from, piece);
+  const inside = end === 'dot' || (end === 'none' && piece.toCenter);
+  const to = inside ? piece.center : outlinePoint(from, piece);
   const areas = s.areas.map((a) => a.map(place));
   const right = to.x >= from.x;
   if (s.shelf) return { points: [place(s.shelf[right ? 1 : 0]), to], end };

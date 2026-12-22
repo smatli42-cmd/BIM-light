@@ -106,8 +106,8 @@ const WINDOW_ONLY = [
     group: OKNA,
     label: 'Popiska okna (O01)',
     description:
-      'Půdorys: kroužek s označením okna (O01, O02… podle pořadí přidání, jde přepsat) před vnějším lícem ' +
-      's odkazovou čarou do okna; kroužek jde táhnout.',
+      'Půdorys: popiska podle typu popisky okna (výchozí kolečko s označením O01, O02… podle pořadí přidání) ' +
+      'před vnějším lícem s odkazovou čarou do okna; jde táhnout.',
     views: ['plan'],
     defaults: part(false, true),
     quick: true,
@@ -190,8 +190,8 @@ const DOOR_ONLY = [
     group: DVERE,
     label: 'Popiska dveří (šířka / výška)',
     description:
-      'Půdorys: čára středem dveří přes tloušťku stěny, nad ní šířka dveří (průchod mezi zárubní), pod ní ' +
-      'výška otvoru.',
+      'Půdorys: popiska podle typu v ose dveří přes tloušťku stěny (výchozí nad čarou průchod mezi zárubní, ' +
+      'pod ní výška otvoru).',
     views: ['plan'],
     defaults: part(false, true),
     quick: true,
@@ -201,7 +201,9 @@ const DOOR_ONLY = [
     kind: 'opening',
     group: DVERE,
     label: 'Označení dveří (D01)',
-    description: 'Půdorys: kroužek s označením dveří (D01, D02…) jako u oken; ve výchozím stavu vypnuté.',
+    description:
+      'Půdorys: popiska podle typu před dveřmi (výchozí kolečko D01, D02…) jako u oken; ve výchozím stavu ' +
+      'vypnuté.',
     views: ['plan'],
     defaults: part(false, false),
     quick: true,

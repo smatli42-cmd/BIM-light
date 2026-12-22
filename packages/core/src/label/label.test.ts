@@ -224,7 +224,11 @@ describe(`${P}: typy v projektu`, () => {
     const [e] = f.run('label.add', { elementIds: [a], sectionId: s });
     f.run('labelType.update', SIZE);
     expect(texts(f, e as Id, s)).toEqual(texts(f, p!));
-    const list = labelTypeList.run(f.model, {}) as { name: string; isDefault: boolean; usage: unknown }[];
+    const list = labelTypeList.run(f.model, { target: 'furniture' }) as {
+      name: string;
+      isDefault: boolean;
+      usage: unknown;
+    }[];
     expect(list.map((t) => [t.name, t.isDefault])).toEqual([
       ['Kolečko', true],
       ['Kolečko a rozměr', false],

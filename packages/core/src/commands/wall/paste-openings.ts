@@ -30,6 +30,8 @@ const FILL = S.object(
     insulationOverlap: S.number('přetažení zateplení přes rám (mm)'),
     tag: { type: 'string' },
     tagOffset: S.point,
+    labelTypes: S.object({ 'window.tag': S.id, 'door.label': S.id, 'door.tag': S.id }, []),
+    tagLeader: { type: 'boolean' },
   },
   ['typeId', 'openSide', 'mirror'],
 );

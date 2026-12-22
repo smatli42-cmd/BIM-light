@@ -1,11 +1,16 @@
-// Kde všude se typ popisky používá (maketa editoru popisek 3/4): počet popisek celkem a po výkresech.
+// Kde všude se typ popisky používá (maketa editoru popisek 3/4): počet popisek celkem a po výkresech. Popisky
+// nábytku jsou položky 2D kresby, popisky oken a dveří patří otvoru a kreslí se, jen když je styl zapíná.
 import type { DraftItem, DraftOwner } from '../drafting/types.ts';
 import { draftOwnerId } from '../drafting/types.ts';
 import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
+import { openingLayerState } from '../opening/layer.ts';
+import type { Opening } from '../opening/types.ts';
+import { itemVisibleInView } from '../style/items/view-items.ts';
+import { fillKind } from '../window/tags.ts';
 import { labelTypeFor } from './registry.ts';
-import type { LabelTarget } from './types.ts';
+import { LABEL_SPOTS, type LabelSpot, type LabelTarget, type OpeningSpot } from './types.ts';
 
 export interface LabelPlace {
   readonly id: Id;
@@ -13,42 +18,116 @@ export interface LabelPlace {
   readonly name: string;
   readonly count: number;
 }
+/** Popiska okna nebo dveří: otvor a místo u něj. */
+export interface OpeningLabelRef {
+  readonly openingId: Id;
+  readonly spot: OpeningSpot;
+}
 export interface LabelUsage {
+  /** Popisky na výkresech celkem (bez vypnutých). */
+  readonly count: number;
+  /** Popisky, které teď žádný výkres nekreslí (vypnutá položka nebo vrstva). */
+  readonly hidden: number;
+  /** Popisky nábytku (položky 2D kresby). */
   readonly labelIds: readonly Id[];
+  readonly openings: readonly OpeningLabelRef[];
   readonly places: readonly LabelPlace[];
 }
 
-/** Popiska navázaná na prvek a její druh (zatím jen nábytek). */
+/** Popiska 2D kresby navázaná na prvek a její druh (jen nábytek; okna a dveře mají popisku generovanou). */
 export const labelTargetOf = (d: DraftItem): LabelTarget | null =>
   d.shape.kind === 'label' && d.shape.link ? 'furniture' : null;
 
+const planName = (m: Model, storeyId: Id) => `${m.storeys[storeyId]?.name ?? ''} – půdorys`;
+
 function placeName(m: Model, o: DraftOwner): string {
-  if (o.kind === 'storey') return `${m.storeys[o.storeyId]?.name ?? ''} – půdorys`;
+  if (o.kind === 'storey') return planName(m, o.storeyId);
   if (o.kind === 'section') return m.sections[o.sectionId]?.name ?? '';
   return o.kind === 'sheet' ? (m.sheets[o.sheetId]?.name ?? '') : '';
+}
+
+/** Místa popisek otvoru: okno jedno, dveře dvě, prázdný otvor žádné. */
+export function openingSpots(m: Model, o: Opening): readonly OpeningSpot[] {
+  const kind = fillKind(m, o);
+  return kind && o.kind === 'through' ? (LABEL_SPOTS[kind] as readonly OpeningSpot[]) : [];
+}
+
+/** Kreslí popisku otvoru některý půdorys jeho podlaží? (styl, místní úprava pohledu, vrstva Okna / Dveře) */
+export function openingLabelShown(m: Model, o: Opening, spot: OpeningSpot): boolean {
+  if (o.variant.kind !== 'main') return false;
+  return Object.values(m.views).some(
+    (v) =>
+      v.storeyId === o.storeyId &&
+      itemVisibleInView(m.display, v, spot) &&
+      openingLayerState(m, v, o).visible,
+  );
+}
+
+interface Tally {
+  hidden: number;
+  labelIds: Id[];
+  openings: OpeningLabelRef[];
+  places: Map<Id, LabelPlace>;
+}
+
+class Counter {
+  readonly byType = new Map<Id, Tally>();
+
+  constructor(private readonly m: Model) {}
+
+  of(spot: LabelSpot, own: Id | undefined): Tally {
+    const { id } = labelTypeFor(this.m.display, spot, own).type;
+    const have = this.byType.get(id);
+    if (have) return have;
+    const next: Tally = { hidden: 0, labelIds: [], openings: [], places: new Map() };
+    this.byType.set(id, next);
+    return next;
+  }
+
+  put(t: Tally, id: Id, name: string) {
+    t.places.set(id, { id, name, count: (t.places.get(id)?.count ?? 0) + 1 });
+  }
+
+  drafts() {
+    for (const d of Object.values(this.m.drafts)) {
+      if (!labelTargetOf(d) || d.shape.kind !== 'label') continue;
+      const t = this.of('furniture', d.shape.link?.typeId);
+      t.labelIds.push(d.id);
+      this.put(t, draftOwnerId(d.owner), placeName(this.m, d.owner));
+    }
+  }
+
+  openings() {
+    // Stejné pro všechna okna (dveře) podlaží, zjistí se jednou.
+    const shown = new Map<string, boolean>();
+    for (const o of Object.values(this.m.openings))
+      for (const spot of openingSpots(this.m, o)) {
+        const key = `${o.storeyId}|${spot}|${o.variant.kind}`;
+        const show = shown.get(key) ?? openingLabelShown(this.m, o, spot);
+        shown.set(key, show);
+        const t = this.of(spot, o.fill?.labelTypes?.[spot]);
+        t.openings.push({ openingId: o.id, spot });
+        if (show) this.put(t, o.storeyId, planName(this.m, o.storeyId));
+        else t.hidden++;
+      }
+  }
 }
 
 const allUsage = modelMemo(
   () => '',
   (m: Model): ReadonlyMap<Id, LabelUsage> => {
-    const out = new Map<Id, { labelIds: Id[]; places: Map<Id, LabelPlace> }>();
-    for (const d of Object.values(m.drafts)) {
-      const target = labelTargetOf(d);
-      if (!target || d.shape.kind !== 'label') continue;
-      const typeId = labelTypeFor(m.display, target, d.shape.link?.typeId).type.id;
-      const u = out.get(typeId) ?? { labelIds: [], places: new Map<Id, LabelPlace>() };
-      out.set(typeId, u);
-      u.labelIds.push(d.id);
-      const id = draftOwnerId(d.owner);
-      const count = (u.places.get(id)?.count ?? 0) + 1;
-      u.places.set(id, { id, name: placeName(m, d.owner), count });
-    }
+    const c = new Counter(m);
+    c.drafts();
+    c.openings();
     const byCount = (a: LabelPlace, b: LabelPlace) => b.count - a.count || a.name.localeCompare(b.name, 'cs');
     return new Map(
-      [...out].map(([id, u]) => [id, { labelIds: u.labelIds, places: [...u.places.values()].sort(byCount) }]),
+      [...c.byType].map(([id, t]) => {
+        const count = t.labelIds.length + t.openings.length - t.hidden;
+        return [id, { ...t, count, places: [...t.places.values()].sort(byCount) }];
+      }),
     );
   },
 );
 
-const UNUSED: LabelUsage = { labelIds: [], places: [] };
+const UNUSED: LabelUsage = { count: 0, hidden: 0, labelIds: [], openings: [], places: [] };
 export const labelTypeUsage = (m: Model, typeId: Id): LabelUsage => allUsage(m).get(typeId) ?? UNUSED;

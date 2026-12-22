@@ -1,6 +1,7 @@
 // Celistvost – prvky stavby: podlaží, typ, hostitel, vazby výšky, napojení stěn, otvory ve stěnách a deskách.
 import type { BeamEndCut, BeamPlace } from '../beam/types.ts';
 import type { Id } from '../ids/index.ts';
+import { labelTypesOf } from '../label/registry.ts';
 import type { HeightBinding, HeightTop } from '../model/height.ts';
 import type { Element, VariantRef } from '../model/types.ts';
 import { edgeSegmentCount } from '../slab/edge-path.ts';
@@ -110,6 +111,9 @@ export function checkElements(r: Report): void {
     checkPlaced(r, o, op);
     r.element(o, 'hostId', req(op.hostId), 'wall');
     if (op.fill) r.ref(o, 'fill.typeId', 'windowTypes', req(op.fill.typeId));
+    for (const [spot, id] of Object.entries(op.fill?.labelTypes ?? {}))
+      if (!labelTypesOf(r.model.display)[id])
+        r.add('dangling-ref', o, `fill.labelTypes.${spot}`, `${who(o)}: typ popisky ${id} v projektu není`);
   });
   each(r, 'slabOpenings', (op, o) => {
     checkPlaced(r, o, op);

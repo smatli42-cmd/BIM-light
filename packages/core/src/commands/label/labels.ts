@@ -17,11 +17,11 @@ import { pieceOutline } from '../../furniture/piece-outline.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { labelTypesOf } from '../../label/registry.ts';
-import { LABEL_TARGETS } from '../../label/types.ts';
 import type { Model } from '../../model/types.ts';
 import { draftLayer, ownerTextHeight, putDraft, withTextDefaults } from '../draft/shared.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext, type CommandResult } from '../types.ts';
+import { labeledOpenings, PLACE, setOpeningLeader, setOpeningType, type PlaceParam } from './opening-type.ts';
 import { setPieceType } from './piece-type.ts';
 
 const GROUP = 'Popisky';
@@ -102,6 +102,11 @@ export const labelAdd = defineCommand<{ elementIds: Id[]; sectionId?: Id; typeId
     ['elementIds'],
   ),
   run(model, p, ctx) {
+    if (p.elementIds.some((id) => model.openings[id]))
+      fail(
+        'invalid',
+        'Okna a dveře popisku mají samy; zapíná ji styl pohledu (window.tag, door.label, door.tag)',
+      );
     const all = allFurnitureFacts(model);
     const pieces = p.elementIds.map(
       (id) => all.find((f) => f.id === id) ?? fail('not-found', `Skříň ani předmět ${id} neexistuje`),
@@ -132,7 +137,7 @@ export const labelAddAll = defineCommand<AddAll>({
   group: GROUP,
   params: S.object(
     {
-      target: S.enumOf(LABEL_TARGETS, 'druh prvku: furniture = nábytek (výchozí)'),
+      target: S.enumOf(['furniture'], 'druh prvku: furniture = nábytek; okna a dveře popisku mají samy'),
       storeyId: S.id,
       roomId: S.id,
       sectionId: SECTION,
@@ -190,26 +195,48 @@ const change = (
   model: list.reduce((x, d) => putDraft(x, edit(d)), m),
 });
 
-export const labelSetType = defineCommand<{ labelIds?: Id[]; elementIds?: Id[]; typeId: Id | null }>({
+/** Výběr v parametrech: okna a dveře zvlášť, zbytek jsou kusy s vloženou popiskou. */
+function split(m: Model, p: { labelIds?: Id[]; elementIds?: Id[] }) {
+  const openings = labeledOpenings(m, p.elementIds ?? []);
+  const rest = p.elementIds?.filter((id) => !m.openings[id]);
+  const only = openings.length > 0 && !rest?.length && !p.labelIds;
+  const pieces = { ...(p.labelIds && { labelIds: p.labelIds }), ...(rest && { elementIds: rest }) };
+  return { openings, pieces: only ? null : pieces };
+}
+
+export const labelSetType = defineCommand<{
+  labelIds?: Id[];
+  elementIds?: Id[];
+  typeId: Id | null;
+  place?: PlaceParam;
+}>({
   name: 'label.setType',
   label: 'Změnit typ popisky',
   description:
     'Dá prvkům (elementIds, nebo podle jejich popisek labelIds) vlastní typ popisky; null = zpět na výchozí typ ' +
-    'projektu. Prvek má na všech výkresech stejnou popisku, změní se tedy všechny jeho popisky. Ostatních popisek se nedotkne; vzhled všech najednou mění labelType.update.',
+    'projektu. Prvek má na všech výkresech stejnou popisku, změní se tedy všechny jeho popisky. elementIds smí být ' +
+    'i okna a dveře (typ musí být jejich druhu, u dveří place = které místo). Ostatních popisek se nedotkne; ' +
+    'vzhled všech najednou mění labelType.update.',
   group: GROUP,
   params: S.object(
     {
       labelIds: LABELS,
       elementIds: ELEMENTS,
       typeId: { oneOf: [S.id, { type: 'null' }], description: TYPE.description },
+      place: PLACE,
     },
     ['typeId'],
   ),
   run(model, p) {
-    if (p.typeId && !labelTypesOf(model.display)[p.typeId])
-      fail('not-found', `Typ popisky ${p.typeId} neexistuje (labelType.list)`);
-    const ids = linkedLabels(model, p).map((d) => d.shape.link.elementId);
-    return { model: setPieceType(model, ids, p.typeId) };
+    const type = p.typeId ? labelTypesOf(model.display)[p.typeId] : undefined;
+    if (p.typeId && !type) fail('not-found', `Typ popisky ${p.typeId} neexistuje (labelType.list)`);
+    const { openings, pieces } = split(model, p);
+    const m = setOpeningType(model, openings, p.place, p.typeId);
+    if (!pieces) return { model: m };
+    const ids = linkedLabels(m, pieces).map((d) => d.shape.link.elementId);
+    if (type && type.target !== 'furniture')
+      fail('invalid', `Typ popisky „${type.name}“ je pro jiný druh prvku`);
+    return { model: setPieceType(m, ids, p.typeId) };
   },
 });
 
@@ -242,7 +269,7 @@ export const labelSetLeader = defineCommand<{
   label: 'Odkazová čára popisky',
   description:
     'Odkazová čára jen u těchto popisek: auto = sama, když je celá popiska mimo prvek, off = nikdy, null = podle ' +
-    'typu popisky.',
+    'typu popisky. elementIds smí být i okna a dveře (čára jejich kolečka s označením).',
   group: GROUP,
   params: S.object(
     {
@@ -252,11 +279,15 @@ export const labelSetLeader = defineCommand<{
     },
     ['leader'],
   ),
-  run: (model, p) =>
-    change(model, targets(model, p), (d) => {
+  run(model, p) {
+    const { openings, pieces } = split(model, p);
+    const m = setOpeningLeader(model, openings, p.leader);
+    if (!pieces) return { model: m };
+    return change(m, targets(m, pieces), (d) => {
       const { leader: _old, ...shape } = d.shape;
       return { ...d, shape: { ...shape, ...(p.leader && { leader: p.leader === 'auto' }) } };
-    }),
+    });
+  },
 });
 
 export const LABEL_COMMANDS = [labelAdd, labelAddAll, labelSetType, labelMove, labelSetLeader] as const;

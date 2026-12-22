@@ -30,6 +30,10 @@ export function frameSize(type: WindowType): { width: number; height: number } {
   return { width: type.width - 2 * type.joint, height: type.height - type.joint - bottom };
 }
 
+/** Průchod dveří mezi zárubní = šířka otvoru − 2 × šířka zárubně (šablona 900 → 800). */
+export const doorPassage = (openingWidth: number, type: WindowType): number =>
+  openingWidth - 2 * type.frame.width;
+
 /** Otevírání jako text („2 pole: otvíravé, otvíravě-sklopné“). */
 export const operationText = (type: WindowType): string => describeGrid(type.grid);
 

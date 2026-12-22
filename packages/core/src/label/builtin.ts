@@ -2,7 +2,7 @@
 // Projekt bez vlastní úpravy je má takhle; první změna je zapíše do projektu (registry.ts), aby šly upravit
 // i smazat. Vzhled kolečka (velikost, výplň, čára k obrysu) je z náhledu „Popiska nábytku v kolečku“.
 import type { Id } from '../ids/index.ts';
-import type { LabelTarget, LabelType } from './types.ts';
+import type { LabelSpot, LabelType } from './types.ts';
 
 const MARK = { parts: [{ field: 'mark' }] } as const;
 
@@ -17,6 +17,13 @@ const BASE: Omit<LabelType, 'id' | 'name'> = {
   text: { font: null, height: null, bold: false, italic: false, color: null },
   pen: null,
   leader: { show: 'auto', path: 'straight', end: 'none' },
+};
+
+/** Kolečko okna a dveří: označení kusu, bez výplně (kresba 2026-11-30). */
+const OPENING: Omit<LabelType, 'id' | 'name'> = {
+  ...BASE,
+  rows: [{ parts: [{ field: 'tag' }] }],
+  shape: { ...BASE.shape, fill: null },
 };
 
 export const BUILTIN_LABEL_TYPES: readonly LabelType[] = [
@@ -34,9 +41,33 @@ export const BUILTIN_LABEL_TYPES: readonly LabelType[] = [
     shape: { ...BASE.shape, kind: 'shelf', fill: null },
     leader: { ...BASE.leader, end: 'dot' },
   },
+  { ...OPENING, id: 'label-window-circle', name: 'Kolečko', target: 'window' },
+  { ...OPENING, id: 'label-door-circle', name: 'Kolečko', target: 'door' },
+  {
+    ...OPENING,
+    id: 'label-door-size',
+    name: 'Šířka / výška',
+    target: 'door',
+    rows: [{ parts: [{ field: 'passage' }] }, { parts: [{ field: 'height' }] }],
+    lineAfter: 1,
+    shape: { ...OPENING.shape, kind: 'shelf' },
+    leader: { ...BASE.leader, show: 'off' },
+  },
 ];
 
-export const BUILTIN_DEFAULTS: Readonly<Record<LabelTarget, Id>> = { furniture: 'label-furniture-circle' };
+export const BUILTIN_DEFAULTS: Readonly<Record<LabelSpot, Id>> = {
+  furniture: 'label-furniture-circle',
+  'window.tag': 'label-window-circle',
+  'door.tag': 'label-door-circle',
+  'door.label': 'label-door-size',
+};
+
+/** Předloha nového typu: Kolečko téhož druhu prvku. */
+export const NEW_TYPE_BASE = {
+  furniture: 'label-furniture-circle',
+  window: 'label-window-circle',
+  door: 'label-door-circle',
+} as const;
 
 export const builtinLabelType = (id: Id): LabelType | undefined =>
   BUILTIN_LABEL_TYPES.find((t) => t.id === id);

@@ -2,6 +2,7 @@
 // (O1, D1…), instance = výplň otvoru (`opening.fill`). Otvor zůstává jediným prvkem, který stěnu vyřízne
 // (základ 19); IFC: IfcWindow / IfcDoor + IfcRelFillsElement.
 import type { Id } from '../ids/index.ts';
+import type { LabelSpot } from '../label/types.ts';
 import type { LibraryRef } from '../model/types.ts';
 import type { GridNode } from '../panel-grid/types.ts';
 import type { OpeningSide } from '../opening/types.ts';
@@ -196,6 +197,10 @@ export interface OpeningFill {
   readonly tag?: string;
   /** Poloha popisky (kroužku) v půdorysu, posun od středu otvoru na líci (mm); chybí = výchozí. */
   readonly tagOffset?: { readonly x: number; readonly y: number };
+  /** Vlastní typ popisky podle místa (label/); chybí = výchozí typ projektu. */
+  readonly labelTypes?: Readonly<Partial<Record<LabelSpot, Id>>>;
+  /** Odkazová čára kolečka jen u tohoto kusu: true = automaticky, false = nikdy; chybí = podle typu. */
+  readonly tagLeader?: boolean;
 }
 
 export const STRAIGHT: Reveal = {

@@ -3,8 +3,11 @@
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { ScheduleField, ScheduleSourceDef } from '../schedule/fields.ts';
+import { ROOF_FIELDS } from '../schedule/source-roof-windows.ts';
 import { FURNITURE_SOURCE } from '../schedule/source-furniture.ts';
+import { WINDOWS_SOURCE } from '../schedule/source-windows.ts';
 import type { ScheduleRow } from '../schedule/types.ts';
+import { fillKind } from '../window/tags.ts';
 import type { LabelTarget } from './types.ts';
 
 interface TargetDef {
@@ -12,17 +15,43 @@ interface TargetDef {
   readonly group: string;
   /** „popiska nábytku“. */
   readonly genitive: string;
+  /** „2 popisky oken“. */
+  readonly plural: string;
   readonly source: () => ScheduleSourceDef;
+  /** Pole s označením kusu (věty a výběr v okně editoru). */
+  readonly mark: string;
+  /** Tisíce v číslech oddělené mezerou jako v kótách; jde změnit u pole (návrh 9/6). */
+  readonly thousands: boolean;
+  /** Patří prvek zdroje k druhu? Okna a dveře mají společný výkaz. */
+  readonly has?: (m: Model, elementId: Id) => boolean;
   /** Skupiny polí v nabídce; neuvedené pole výkazu jde do poslední. */
   readonly fieldGroups: readonly (readonly [string, readonly string[]])[];
   readonly tableOnly: readonly string[];
 }
 
+const ROOF_ONLY = ROOF_FIELDS.map((f) => f.key);
+const isFill = (kind: 'window' | 'door') => (m: Model, id: Id) => {
+  const o = m.openings[id];
+  return !!o && fillKind(m, o) === kind;
+};
+/** Skupiny polí oken a dveří za rozměry (stejná pole výkazu). */
+const FILL_GROUPS = [
+  ['Provedení', ['shape', 'operation', 'hand', 'hardware', 'lintel', 'product']],
+  ['Materiál', ['material', 'color', 'glazing']],
+  ['Vlastnosti', ['thermal', 'fire', 'security', 'acoustic', 'note']],
+  ['Umístění', ['storey', 'group']],
+  ['Stav', ['status', 'variant']],
+] as const;
+const FILL_MARKS = ['Označení', ['tag', 'mark', 'kind', 'type']] as const;
+
 export const LABEL_TARGET_DEFS: Readonly<Record<LabelTarget, TargetDef>> = {
   furniture: {
     group: 'Nábytek',
     genitive: 'nábytku',
+    plural: 'nábytku',
     source: () => FURNITURE_SOURCE,
+    mark: 'mark',
+    thousands: false,
     fieldGroups: [
       ['Označení', ['mark', 'name', 'kind']],
       ['Rozměry', ['width', 'depth', 'height', 'size']],
@@ -31,6 +60,32 @@ export const LABEL_TARGET_DEFS: Readonly<Record<LabelTarget, TargetDef>> = {
       ['Stav', ['status', 'variant']],
     ],
     tableOnly: ['count', 'order'],
+  },
+  window: {
+    group: 'Okna',
+    genitive: 'okna',
+    plural: 'oken',
+    source: () => WINDOWS_SOURCE,
+    mark: 'tag',
+    thousands: true,
+    has: isFill('window'),
+    fieldGroups: [FILL_MARKS, ['Rozměry', ['width', 'height', 'sill', 'size', 'frame']], ...FILL_GROUPS],
+    tableOnly: ['count', 'passage', ...ROOF_ONLY],
+  },
+  door: {
+    group: 'Dveře',
+    genitive: 'dveří',
+    plural: 'dveří',
+    source: () => WINDOWS_SOURCE,
+    mark: 'tag',
+    thousands: true,
+    has: isFill('door'),
+    fieldGroups: [
+      FILL_MARKS,
+      ['Rozměry', ['passage', 'height', 'width', 'size', 'frame', 'sill']],
+      ...FILL_GROUPS,
+    ],
+    tableOnly: ['count', ...ROOF_ONLY],
   },
 };
 
@@ -61,5 +116,8 @@ export function labelFieldGroups(target: LabelTarget): LabelFieldGroup[] {
 }
 
 /** Hodnoty polí jednoho prvku (stejné jako jeho řádek výkazu); null = prvek neexistuje. */
-export const labelValues = (m: Model, target: LabelTarget, elementId: Id): ScheduleRow | null =>
-  LABEL_TARGET_DEFS[target].source().values?.(m).get(elementId) ?? null;
+export function labelValues(m: Model, target: LabelTarget, elementId: Id): ScheduleRow | null {
+  const def = LABEL_TARGET_DEFS[target];
+  if (def.has && !def.has(m, elementId)) return null;
+  return def.source().values?.(m).get(elementId) ?? null;
+}

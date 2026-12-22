@@ -113,7 +113,8 @@ export function withTextDefaults(m: Model, owner: DraftOwner, s: DraftShape): Dr
 /** Navázaná popiska nábytku (I1c): kus musí existovat, uložený text = aktuální text z údajů kusu. */
 function linkedDefaults(m: Model, owner: DraftOwner, s: DraftShape & { kind: 'label' }, link: LabelLink) {
   const own = link.typeId ?? pieceTypeId(m, link.elementId);
-  if (own && !labelTypesOf(m.display)[own]) fail('not-found', `Typ popisky ${own} neexistuje`);
+  if (own && labelTypesOf(m.display)[own]?.target !== 'furniture')
+    fail('not-found', `Typ popisky nábytku ${own} neexistuje`);
   const to: LabelLink = { elementId: link.elementId, ...(own && { typeId: own }) };
   // Smazaný kus: vazba i poslední text zůstanou (popiska jde dál upravit); nová vazba se ověří v draft.create.
   const live = linkedLabelText(m, to) ?? s.text;

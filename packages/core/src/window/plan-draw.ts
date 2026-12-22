@@ -6,12 +6,12 @@
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import type { Opening } from '../opening/types.ts';
-import type { PaperSizes } from '../style/types.ts';
 import { shapedGrid, viewedType, type ShapedGrid } from './outline.ts';
 import { fillPlace } from './place.ts';
 import { sillOutlines, sillRing } from './sill.ts';
 import { planHardware } from './plan-hardware.ts';
-import { doorLabelPrims, tagGeometry, tagPrims } from './plan-tags.ts';
+import { tagSpot } from './opening-label.ts';
+import { drawOpeningLabel } from './plan-tags.ts';
 import { box, DEFAULT_SWING, line, panelMarks, type Ctx, type DoorSwing } from './plan-marks.ts';
 import { fillPrefix } from './fill-items.ts';
 import { windowSymbol } from './plan-symbol.ts';
@@ -49,22 +49,15 @@ function railing(c: Ctx, d0: number, st: Stroke): Primitive[] {
   ];
 }
 
-/** Popisky (pokyn uživatele 2026-11-30): kroužek s označením u oken (u dveří volitelně), čára dveří. */
-function labels(model: Model, o: Opening, c: Ctx, opt: FillDrawOptions, gr: ElementGraphics): Primitive[] {
-  const door = c.p.type.kind === 'door';
-  const color = gr.effect.lineColor;
-  const out: Primitive[] = [];
-  if (door && gr.item('door.label')) out.push(...doorLabelPrims(c, opt.scale, opt.sizes, color));
-  if (gr.item(door ? 'door.tag' : 'window.tag')) {
-    const g = tagGeometry(model, o, opt.scale, opt.sizes);
-    if (g) out.push(...tagPrims(c, g, opt.sizes, color));
-  }
-  return out;
+/** Popisky zapnuté stylem: kolečko s označením u oken (u dveří volitelně) a šířka / výška v ose dveří. */
+function labels(model: Model, o: Opening, c: Ctx, scale: number, gr: ElementGraphics): Primitive[] {
+  const { kind } = c.p.type;
+  const spots = [...(kind === 'door' ? (['door.label'] as const) : []), tagSpot(kind)];
+  return spots.flatMap((spot) => (gr.item(spot) ? drawOpeningLabel(model, o, spot, c, scale) : []));
 }
 
 export interface FillDrawOptions {
   readonly scale: number;
-  readonly sizes: PaperSizes;
   /** Rovina řezu nad podlažím (mm). */
   readonly cutPlane: number;
 }
@@ -112,7 +105,7 @@ export function drawFillPlan(
   // Rám dosedá přímo na ostění, spára se nekreslí (pokyn uživatele 2026-11-30).
   const rail = gr.item(`${pre}.railing`);
   if (rail) out.push(...railing(c, p.frameDepth, rail.stroke));
-  out.push(...labels(model, o, c, opt, gr));
+  out.push(...labels(model, o, c, opt.scale, gr));
   return out;
 }
 
@@ -169,7 +162,7 @@ export function drawFillInView(model: Model, o: Opening, view: View, gr: Element
   if (!host) return [];
   const cut = openingPlanCut(model, o, view.cutPlane, host);
   if (cut.relation !== 'cut') return [];
-  const opt = { scale: view.scale, sizes: model.display.paperSizes, cutPlane: cut.height };
+  const opt = { scale: view.scale, cutPlane: cut.height };
   return drawFillPlan(model, o, gr, opt);
 }
 

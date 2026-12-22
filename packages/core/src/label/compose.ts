@@ -3,7 +3,8 @@
 import { formatCell, type ScheduleField } from '../schedule/fields.ts';
 import type { ScheduleRow } from '../schedule/types.ts';
 import { isEmptyValue, meetsCondition } from './condition.ts';
-import { labelField } from './fields.ts';
+import { groupThousands } from '../dimension/format.ts';
+import { LABEL_TARGET_DEFS, labelField } from './fields.ts';
 import {
   isClosedShape,
   labelTextHeight,
@@ -34,13 +35,19 @@ const isLength = (unit: string): unit is LengthUnit => unit in MM;
 /** Jde u pole volit jednotka délky? */
 export const hasLengthUnit = (f: ScheduleField | undefined): boolean => !!f && isLength(f.unit);
 
-function plainValue(f: ScheduleField, p: LabelFieldPart, v: ScheduleRow[string]): string {
+function plainValue(
+  target: LabelTarget,
+  f: ScheduleField,
+  p: LabelFieldPart,
+  v: ScheduleRow[string],
+): string {
   if (typeof v !== 'number') return formatCell(f, v);
   const change = p.unit && isLength(f.unit) && p.unit !== f.unit;
   const value = change ? (v * MM[f.unit as LengthUnit]) / MM[p.unit as LengthUnit] : v;
   // Bez zadaných míst: jednotka projektu má místa výkazu, centimetry jedno a metry dvě.
   const fallback = change ? { mm: 0, cm: 1, m: 2 }[p.unit as LengthUnit] : f.decimals;
-  return formatCell({ ...f, decimals: p.decimals ?? fallback }, value);
+  const plain = formatCell({ ...f, decimals: p.decimals ?? fallback }, value);
+  return (p.thousands ?? LABEL_TARGET_DEFS[target].thousands) ? groupThousands(plain) : plain;
 }
 
 /** Text pole i s předponou a příponou; '' = prázdný údaj. */
@@ -48,7 +55,7 @@ export function fieldText(target: LabelTarget, p: LabelFieldPart, values: Schedu
   const f = labelField(target, p.field);
   const v = values[p.field];
   if (!f || v === undefined || isEmptyValue(v)) return '';
-  const raw = plainValue(f, p, v);
+  const raw = plainValue(target, f, p, v);
   const cased =
     p.case === 'upper' ? raw.toLocaleUpperCase('cs') : p.case === 'lower' ? raw.toLocaleLowerCase('cs') : raw;
   return `${p.prefix ?? ''}${cased}${p.suffix ?? ''}`;

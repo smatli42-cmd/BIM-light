@@ -1,112 +1,65 @@
-// Popisky oken a dveří v půdorysu (pokyn uživatele 2026-11-30, vzor uživatele, ČSN 01 3420 / česká praxe):
-// okno – kroužek s označením (O01…) před vnějším lícem v ose okna a odkazová čára do okna; dveře – čára
-// vedená středem otvoru přes tloušťku stěny, podél ní šířka dveří (průchod mezi zárubní) a výška otvoru.
-// Velikosti na papíře (základ 29), pera a barva z funkce grafiky. Polohu kroužku jde posunout (tagOffset).
-import { readableAngle } from '../dimension/layout.ts';
-import { formatDimension } from '../dimension/format.ts';
+// Popisky oken a dveří v půdorysu (pokyn uživatele 2026-11-30; od P3 editoru popisek z typu popisky): okno –
+// kolečko s označením (O01…) před vnějším lícem v ose okna a odkazová čára do okna; dveře – čára vedená středem
+// otvoru přes tloušťku stěny, podél ní průchod a výška otvoru. Co v nich stojí, tvar a velikost má typ
+// (label/), místo u otvoru opening-label.ts, pera a barvu funkce grafiky (základy 11, 32).
 import type { Primitive } from '../drawing/primitives.ts';
-import { add, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
+import { drawLabel } from '../label/draw.ts';
+import { leaderMarks } from '../label/marks.ts';
+import type { OpeningSpot } from '../label/types.ts';
 import type { Model } from '../model/types.ts';
 import type { Opening } from '../opening/types.ts';
-import type { PaperSizes } from '../style/types.ts';
-import { bodyPoint, fillPlace, type FillPlace } from './place.ts';
+import { TEXT_DEFAULTS } from '../style/text-settings.ts';
+import { SYMBOL_MASK_ROLE as MASK } from '../symbol/types.ts';
+import { openingLabel, type OpeningLabel } from './opening-label.ts';
 import type { Ctx } from './plan-marks.ts';
-import { tagOf } from './tags.ts';
 
-/** Průměr kroužku jako násobek výšky textu popisu (vzor: kroužek kolem „O01“). */
-const RING = 3.2;
-/** Mezera mezi vnějším lícem a kroužkem na papíře (mm). */
-const GAP = 3;
+const ROLE = { tag: 'popiska okna', axis: 'popiska dveří' } as const;
+const ROLES: ReadonlySet<string> = new Set(Object.values(ROLE));
 
-export interface TagGeometry {
-  readonly center: Vec2;
-  /** Poloměr kroužku v mm modelu. */
-  readonly r: number;
-  /** Konec odkazové čáry v okně. */
-  readonly anchor: Vec2;
-  readonly text: string;
-}
+/** Patří primitivum k popisce okna nebo dveří? (podklad popisky má roli masky) */
+export const isOpeningLabel = (p: Primitive): boolean => ROLES.has(p.source.role) || p.source.role === MASK;
 
-/** Výchozí střed kroužku (před vnějším lícem v ose okna) bez posunu. */
-function defaultCenter(p: FillPlace, r: number, scale: number): Vec2 {
-  return bodyPoint(p, p.width / 2, -(r + GAP * scale));
-}
+const byLeader = (p: Primitive) => (p.source.role === 'odkazová čára' ? 1 : 0);
 
-/** Poloha popisky okna / dveří v půdorysu (pro kresbu i výběr / tažení). */
-export function tagGeometry(model: Model, o: Opening, scale: number, sizes: PaperSizes): TagGeometry | null {
-  const p = fillPlace(model, o);
-  const text = tagOf(model, o);
-  if (!p || !text) return null;
-  const r = (RING * sizes.labelText * scale) / 2;
-  const off = o.fill?.tagOffset ?? { x: 0, y: 0 };
-  return {
-    center: add(defaultCenter(p, r, scale), off),
-    r,
-    anchor: bodyPoint(p, p.width / 2, p.frameDepth + p.type.frame.depth / 2),
-    text,
-  };
-}
-
-const circle = (c: Vec2, r: number): Vec2[] =>
-  Array.from({ length: 32 }, (_, i) => ({
-    x: c.x + r * Math.cos((i * Math.PI) / 16),
-    y: c.y + r * Math.sin((i * Math.PI) / 16),
-  }));
-
-/** Kroužek s označením a odkazová čára (čára končí na kroužku). */
-export function tagPrims(c: Ctx, g: TagGeometry, sizes: PaperSizes, color: string): Primitive[] {
-  const src = { elementId: c.id, role: 'popiska okna' };
-  const d = sub(g.anchor, g.center);
-  const len = Math.hypot(d.x, d.y);
-  const out: Primitive[] = [
-    { kind: 'line', points: circle(g.center, g.r), closed: true, stroke: c.thin, source: src },
-    { kind: 'text', at: g.center, text: g.text, heightMm: sizes.labelText, angle: 0, color, source: src },
-  ];
-  if (len > g.r + 1)
-    out.push({
-      kind: 'line',
-      points: [add(g.center, mul(norm(d), g.r)), g.anchor],
-      closed: false,
-      stroke: c.thin,
-      source: src,
-    });
-  return out;
-}
-
-/** Šířka dveří = průchod mezi zárubní (u šablony 900 − 2 × 50 = 800). */
-export const doorWidth = (p: FillPlace): number => p.width - 2 * p.type.frame.width;
-
-/**
- * Popiska dveří: čára středem otvoru kolmo ke stěně (z vnějšku přes tloušťku na stranu otvírání), nad
- * čarou šířka dveří, pod čarou výška otvoru – text podél čáry, čitelně.
- */
-export function doorLabelPrims(c: Ctx, scale: number, sizes: PaperSizes, color: string): Primitive[] {
-  const p = c.p;
-  const h = sizes.labelText;
-  const texts = [formatDimension(doorWidth(p)), formatDimension(p.height)];
-  const textLen = Math.max(...texts.map((t) => t.length)) * 0.62 * h * scale;
-  const x = p.width / 2;
-  const a = bodyPoint(p, x, -GAP * scale);
-  const b = bodyPoint(p, x, p.thickness + textLen + 2 * GAP * scale);
-  const mid = bodyPoint(p, x, p.thickness + GAP * scale + textLen / 2);
-  const dir = norm(sub(b, a));
-  const angle = readableAngle(dir);
-  // „Nad“ čarou = vlevo od směru čtení.
-  const up = { x: -Math.sin(angle), y: Math.cos(angle) };
-  const off = 0.8 * h * scale;
-  const src = { elementId: c.id, role: 'popiska dveří' };
-  const text = (t: string, k: number): Primitive => ({
-    kind: 'text',
-    at: add(mid, mul(up, k * off)),
-    text: t,
-    heightMm: h,
-    angle,
-    color,
-    source: src,
+/** Primitiva patří otvoru jednou rolí (náhled typu okna popisky vynechává); odkazová čára až za texty. */
+export function openingLabelPrims(
+  c: Pick<Ctx, 'id' | 'thin'>,
+  l: OpeningLabel,
+  spot: OpeningSpot,
+  scale: number,
+): Primitive[] {
+  const source = { elementId: c.id, role: ROLE[spot === 'door.label' ? 'axis' : 'tag'] };
+  // Pero „podle stylu“ = tenké pero prvku z funkce grafiky, vlastní má typ.
+  const stroke = { ...c.thin, pen: l.type.pen ?? c.thin.pen };
+  const prims = drawLabel(l.type, l.layout, {
+    stroke,
+    source,
+    text: TEXT_DEFAULTS,
+    marks: leaderMarks(scale),
   });
-  return [
-    { kind: 'line', points: [a, b], closed: false, stroke: c.thin, source: src },
-    text(texts[0] as string, 1),
-    text(texts[1] as string, -1),
-  ];
+  return [...prims]
+    .sort((a, b) => byLeader(a) - byLeader(b))
+    .map((p) => {
+      const role = p.source.role === MASK ? MASK : source.role;
+      return centered({ ...p, source: { ...source, role } });
+    });
+}
+
+/** Text na střed je výchozí zarovnání, v kresbě se neuvádí. */
+function centered(p: Primitive): Primitive {
+  if (p.kind !== 'text' || p.align !== 'center') return p;
+  const { align: _default, ...rest } = p;
+  return rest;
+}
+
+/** Popiska otvoru na místě `spot` jako kresba půdorysu. */
+export function drawOpeningLabel(
+  model: Model,
+  o: Opening,
+  spot: OpeningSpot,
+  c: Ctx,
+  scale: number,
+): Primitive[] {
+  const l = openingLabel(model, o, spot, scale);
+  return l ? openingLabelPrims(c, l, spot, scale) : [];
 }

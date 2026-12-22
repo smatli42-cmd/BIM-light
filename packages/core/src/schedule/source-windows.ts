@@ -1,16 +1,26 @@
 // Zdroj výkazu „okna a dveře“ (etapa 4, katalog okna-dveře 25, základ 8): jeden řádek = jedna instance
 // (otvor s výplní), i střešní okno (source-roof-windows.ts). Výpis oken a dveří = tento zdroj seskupený
 // podle značky typu.
+import type { Id } from '../ids/index.ts';
+import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { openingSillHeight } from '../dimension/opening-text.ts';
 import type { Opening } from '../opening/types.ts';
 import { hardwareText } from '../window/hardware.ts';
-import { frameSize, handOf, KIND_NAMES, operationText, SHAPE_NAMES } from '../window/describe.ts';
+import { allTags } from '../window/tags.ts';
+import {
+  doorPassage,
+  frameSize,
+  handOf,
+  KIND_NAMES,
+  operationText,
+  SHAPE_NAMES,
+} from '../window/describe.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { groupNameOf } from './source-groups.ts';
 import { ROOF_FIELDS, roofWindowRows } from './source-roof-windows.ts';
 import { STATUS_LABELS, variantLabel } from './source-walls.ts';
-import type { ScheduleDef } from './types.ts';
+import type { ScheduleDef, ScheduleRow } from './types.ts';
 
 function filtered(m: Model, def: ScheduleDef): Opening[] {
   const f = def.filter;
@@ -24,10 +34,14 @@ function filtered(m: Model, def: ScheduleDef): Opening[] {
   );
 }
 
+/** Hodnoty všech oken a dveří ve stěnách podle id (jednou pro model): řádek výkazu i popiska čtou totéž. */
+const values = modelMemo(() => '', rowsById);
+
 export const WINDOWS_SOURCE: ScheduleSourceDef = {
   label: 'Okna a dveře',
   fields: [
     text('mark', 'Značka'),
+    text('tag', 'Označení'),
     text('kind', 'Druh'),
     text('type', 'Typ'),
     text('storey', 'Podlaží'),
@@ -36,6 +50,7 @@ export const WINDOWS_SOURCE: ScheduleSourceDef = {
     text('frame', 'Rám š × v'),
     num('width', 'Šířka otvoru', 'mm', 0, false),
     num('height', 'Výška otvoru', 'mm', 0, false),
+    num('passage', 'Průchod', 'mm', 0, false),
     num('sill', 'Parapet', 'mm', 0, false),
     text('shape', 'Tvar'),
     text('operation', 'Otevírání'),
@@ -57,6 +72,7 @@ export const WINDOWS_SOURCE: ScheduleSourceDef = {
     ...ROOF_FIELDS,
   ],
   rows: (m, def) => [...wallRows(m, def), ...roofWindowRows(m, def)],
+  values,
 };
 
 /** Jen střešní okna (předvolba Výpis střešních oken, návrh střešních oken 3.4). */
@@ -66,13 +82,24 @@ export const ROOF_WINDOWS_SOURCE: ScheduleSourceDef = {
   rows: roofWindowRows,
 };
 
-function wallRows(m: Model, def: ScheduleDef) {
-  return filtered(m, def).map((o) => {
-    const fill = o.fill as NonNullable<Opening['fill']>;
-    const t = m.windowTypes[fill.typeId] as NonNullable<Model['windowTypes'][string]>;
+function wallRows(m: Model, def: ScheduleDef): ScheduleRow[] {
+  const all = values(m);
+  return filtered(m, def).flatMap((o) => {
+    const row = all.get(o.id);
+    return row ? [row] : [];
+  });
+}
+
+function rowsById(m: Model): ReadonlyMap<Id, ScheduleRow> {
+  const tags = allTags(m);
+  const rowOf = (o: Opening): [Id, ScheduleRow][] => {
+    const { fill } = o;
+    const t = fill && m.windowTypes[fill.typeId];
+    if (!t) return [];
     const fr = frameSize(t);
-    return {
+    const row = {
       mark: t.mark,
+      tag: tags.get(o.id) ?? '',
       kind: KIND_NAMES[t.kind],
       type: t.name,
       storey: m.storeys[o.storeyId]?.name ?? '',
@@ -81,6 +108,7 @@ function wallRows(m: Model, def: ScheduleDef) {
       frame: `${Math.round(fr.width)} × ${Math.round(fr.height)}`,
       width: o.width,
       height: o.height,
+      passage: t.kind === 'door' ? doorPassage(o.width, t) : '',
       sill: Math.round(openingSillHeight(m, o) * 10) / 10,
       shape: SHAPE_NAMES[t.shape.kind],
       operation: operationText(t),
@@ -100,5 +128,7 @@ function wallRows(m: Model, def: ScheduleDef) {
       status: STATUS_LABELS[o.status],
       variant: variantLabel(m, o),
     };
-  });
+    return [[o.id, row]];
+  };
+  return new Map(Object.values(m.openings).flatMap(rowOf));
 }

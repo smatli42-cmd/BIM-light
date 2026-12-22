@@ -1,28 +1,40 @@
 // Příkazy typů popisek (docs/navrh-editor-popisek.md, kap. 6): jedna věta uživatele = jeden příkaz. Změna typu
 // se projeví u všech popisek, které ho používají, na všech výkresech; jedna změna = jeden krok Zpět.
 import type { Id } from '../../ids/index.ts';
-import { builtinLabelType } from '../../label/builtin.ts';
-import { defaultLabelType, labelTypesFor, labelTypesOf } from '../../label/registry.ts';
-import { LABEL_TARGETS, type LabelTarget, type LabelType } from '../../label/types.ts';
+import { builtinLabelType, NEW_TYPE_BASE } from '../../label/builtin.ts';
+import { defaultLabelType, defaultSpotsOf, labelTypesFor, labelTypesOf } from '../../label/registry.ts';
+import { LABEL_TARGETS, type LabelSpot, type LabelTarget, type LabelType } from '../../label/types.ts';
 import { labelTargetOf, labelTypeUsage } from '../../label/usage.ts';
 import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { setPieceType, withLabelType } from './piece-type.ts';
 import { withFields } from './fields.ts';
+import {
+  labeledOpenings,
+  PLACE,
+  retypeOpenings,
+  setOpeningType,
+  spotOf,
+  type PlaceParam,
+} from './opening-type.ts';
+import { setPieceType, withLabelType } from './piece-type.ts';
 import { TYPE_FIELDS, type TypeFields } from './schema.ts';
 import { freeLabelName, labelTypeOf, putLabelType, withTypes } from './store.ts';
 
 const GROUP = 'Popisky';
 const TYPE_ID = { ...S.id, description: 'typ popisky z labelType.list' };
 const LABEL_IDS = { type: 'array', items: S.id, minItems: 1, description: 'popisky (label.list)' } as const;
-const TARGET = S.enumOf(LABEL_TARGETS, 'druh prvku: furniture = nábytek (skříně a předměty)');
+const TARGET = S.enumOf(
+  LABEL_TARGETS,
+  'druh prvku: furniture = nábytek (skříně a předměty), window = okna, door = dveře',
+);
 
 /** Kolik popisek typ mění a kolik popisek téhož druhu má jiný typ (AI to má uživateli říct). */
 function impact(m: Model, t: LabelType) {
-  const changed = labelTypeUsage(m, t.id).labelIds.length;
-  const all = Object.values(m.drafts).filter((d) => labelTargetOf(d) === t.target).length;
-  return { typeId: t.id, changedLabels: changed, otherTypeLabels: all - changed };
+  const { count, hidden } = labelTypeUsage(m, t.id);
+  const others = labelTypesFor(m.display, t.target).filter((x) => x.id !== t.id);
+  const otherTypeLabels = others.reduce((n, x) => n + labelTypeUsage(m, x.id).count, 0);
+  return { typeId: t.id, changedLabels: count, otherTypeLabels, ...(hidden && { hiddenLabels: hidden }) };
 }
 
 const create = defineCommand<TypeFields & { target?: LabelTarget }>({
@@ -36,31 +48,34 @@ const create = defineCommand<TypeFields & { target?: LabelTarget }>({
   params: S.object({ target: TARGET, ...TYPE_FIELDS }, []),
   examples: [{ name: 'Rámeček s rozměrem', shape: 'rect', rows: ['{Označení}', '{Šířka} × {Hloubka}'] }],
   run(model, { target = 'furniture', ...p }, ctx) {
-    const base = builtinLabelType('label-furniture-circle') as LabelType;
+    const base = builtinLabelType(NEW_TYPE_BASE[target]) as LabelType;
     const name = freeLabelName(model, target, 'Nový typ');
     const t = withFields({ ...base, target, id: ctx.newId(), name }, p);
     return { model: putLabelType(model, t), created: [t.id] };
   },
 });
 
-const update = defineCommand<TypeFields & { typeId?: Id; target?: LabelTarget }>({
+const update = defineCommand<TypeFields & { typeId?: Id; target?: LabelTarget; place?: PlaceParam }>({
   name: 'labelType.update',
   label: 'Upravit typ popisky',
   description:
     'Změní typ popisky (jen zadaná pole) u všech popisek, které ho používají, na všech výkresech. Bez typeId ' +
-    'výchozí typ druhu target. „U nábytku ukaž označení a pod ním šířku × hloubku“ = { target: "furniture", rows: ' +
+    'výchozí typ druhu target (dveře mají dva: place axis = šířka / výška v ose, tag = kolečko D01). „U nábytku ukaž označení a pod ním šířku × hloubku“ = { target: "furniture", rows: ' +
     '["{Označení}", "{Šířka} × {Hloubka}"] }; „menší kolečka“ = { target: "furniture", size: 6 } (písmo ve ' +
     'stejném poměru). output: changedLabels = kolik popisek se změnilo, otherTypeLabels = kolik má jiný typ – ' +
-    'řekni to uživateli.',
+    'řekni to uživateli; hiddenLabels = kolik jich styly pohledů nekreslí.',
   group: GROUP,
-  params: S.object({ typeId: TYPE_ID, target: TARGET, ...TYPE_FIELDS }, []),
+  params: S.object({ typeId: TYPE_ID, target: TARGET, place: PLACE, ...TYPE_FIELDS }, []),
   examples: [
     { target: 'furniture', rows: ['{Označení}', '{Šířka} × {Hloubka}'] },
+    { target: 'door', rows: ['{Označení}', '{Průchod} / {Výška otvoru}'] },
     { target: 'furniture', size: 6 },
   ],
-  run(model, { typeId, target, ...p }) {
+  run(model, { typeId, target, place, ...p }) {
     if (!typeId && !target) fail('invalid-params', 'Zadej typeId, nebo target (výchozí typ druhu)');
-    const t = typeId ? labelTypeOf(model, typeId) : defaultLabelType(model.display, target as LabelTarget);
+    const t = typeId
+      ? labelTypeOf(model, typeId)
+      : defaultLabelType(model.display, spotOf(target as LabelTarget, place));
     if (target && t.target !== target) fail('invalid-params', 'Druh prvku se u typu popisky nemění');
     if (!Object.keys(p).length) fail('invalid-params', 'Není co měnit');
     const m = putLabelType(model, withFields(t, p));
@@ -68,14 +83,30 @@ const update = defineCommand<TypeFields & { typeId?: Id; target?: LabelTarget }>
   },
 });
 
-const duplicate = defineCommand<{ typeId: Id; name?: string; labelIds?: Id[] }>({
+const duplicate = defineCommand<{
+  typeId: Id;
+  name?: string;
+  labelIds?: Id[];
+  elementIds?: Id[];
+  place?: PlaceParam;
+}>({
   name: 'labelType.duplicate',
   label: 'Duplikovat typ popisky',
   description:
     'Vytvoří kopii typu popisky pod novým názvem (bez name „název (2)“) a vrátí její id. labelIds = popisky, ' +
-    'jejichž prvky kopii rovnou dostanou, na všech výkresech (jiný vzhled jen u nich).',
+    'jejichž prvky kopii rovnou dostanou, na všech výkresech (jiný vzhled jen u nich); okna a dveře zadej ' +
+    'v elementIds, u dveří s place.',
   group: GROUP,
-  params: S.object({ typeId: TYPE_ID, name: TYPE_FIELDS.name, labelIds: LABEL_IDS }, ['typeId']),
+  params: S.object(
+    {
+      typeId: TYPE_ID,
+      name: TYPE_FIELDS.name,
+      labelIds: LABEL_IDS,
+      elementIds: { type: 'array', items: S.id, minItems: 1, description: 'okna nebo dveře' },
+      place: PLACE,
+    },
+    ['typeId'],
+  ),
   run(model, p, ctx) {
     const t = labelTypeOf(model, p.typeId);
     const name = p.name?.trim() || freeLabelName(model, t.target, t.name);
@@ -87,7 +118,11 @@ const duplicate = defineCommand<{ typeId: Id; name?: string; labelIds?: Id[] }>(
         ? d.shape.link.elementId
         : fail('not-found', `Popiska prvku ${id} neexistuje`);
     });
-    return { model: setPieceType(m, pieces, copy.id), created: [copy.id] };
+    const given = p.elementIds ?? [];
+    const openings = labeledOpenings(m, given);
+    if (openings.length < given.length) fail('not-found', 'V elementIds smí být jen okna a dveře');
+    const own = setOpeningType(setPieceType(m, pieces, copy.id), openings, p.place, copy.id);
+    return { model: own, created: [copy.id] };
   },
 });
 
@@ -113,20 +148,21 @@ const remove = defineCommand<{ typeId: Id; replaceWith?: Id }>({
     const t = labelTypeOf(model, p.typeId);
     const rest = labelTypesFor(model.display, t.target).filter((x) => x.id !== t.id);
     if (!rest.length) fail('invalid', `„${t.name}“ je poslední typ popisky tohoto druhu, smazat nejde`);
-    const count = labelTypeUsage(model, t.id).labelIds.length;
+    const use = labelTypeUsage(model, t.id);
+    const count = use.count + use.hidden;
     if (count && !p.replaceWith)
       fail('invalid', `Typ „${t.name}“ používá ${count} popisek; zadej, který typ dostanou (replaceWith)`);
     const to = p.replaceWith
       ? (rest.find((x) => x.id === p.replaceWith) ?? fail('invalid', 'Náhrada musí být jiný typ téhož druhu'))
       : (rest[0] as LabelType);
-    const defaultId = defaultLabelType(model.display, t.target).id;
-    const wasDefault = defaultId === t.id;
+    const spots = defaultSpotsOf(model.display, t);
     const { [t.id]: _gone, ...types } = labelTypesOf(model.display);
-    // Náhrada výchozím typem = popisky dál sledují výchozí typ, vlastní nemají.
-    const own = wasDefault || to.id === defaultId ? null : to.id;
-    const m = withTypes(retype(model, t.id, own), types);
-    if (!wasDefault) return { model: m };
-    const labelDefaults = { ...m.display.labelDefaults, [t.target]: to.id };
+    // Náhrada výchozím typem místa = popisky dál sledují výchozí typ, vlastní nemají.
+    const own = (spot: LabelSpot) =>
+      spots.includes(spot) || defaultLabelType(model.display, spot).id === to.id ? null : to.id;
+    const m = withTypes(retypeOpenings(retype(model, t.id, own('furniture')), t.id, own), types);
+    if (!spots.length) return { model: m };
+    const labelDefaults = { ...m.display.labelDefaults, ...Object.fromEntries(spots.map((x) => [x, to.id])) };
     return { model: { ...m, display: { ...m.display, labelDefaults } } };
   },
 });
@@ -134,7 +170,8 @@ const remove = defineCommand<{ typeId: Id; replaceWith?: Id }>({
 const reset = defineCommand<{ typeId: Id }>({
   name: 'labelType.reset',
   label: 'Vrátit typ popisky do výchozího stavu',
-  description: 'Vrátí vestavěný typ popisky (Kolečko, Kolečko a rozměr, Text s čarou) do podoby z programu.',
+  description:
+    'Vrátí vestavěný typ popisky (Kolečko, Kolečko a rozměr, Text s čarou, Šířka / výška) do podoby z programu.',
   group: GROUP,
   params: S.object({ typeId: TYPE_ID }, ['typeId']),
   run(model, p) {
@@ -145,16 +182,17 @@ const reset = defineCommand<{ typeId: Id }>({
   },
 });
 
-const setDefault = defineCommand<{ typeId: Id }>({
+const setDefault = defineCommand<{ typeId: Id; place?: PlaceParam }>({
   name: 'labelType.setDefault',
   label: 'Nastavit výchozí typ popisky',
   description:
-    'Nastaví typ jako výchozí pro jeho druh prvku. Dostanou ho nové popisky i všechny, které nemají vlastní typ.',
+    'Nastaví typ jako výchozí pro jeho druh prvku. Dostanou ho nové popisky i všechny, které nemají vlastní typ. ' +
+    'Dveře mají výchozí typy dva: place axis (v ose dveří, výchozí) a tag (kolečko s označením).',
   group: GROUP,
-  params: S.object({ typeId: TYPE_ID }, ['typeId']),
+  params: S.object({ typeId: TYPE_ID, place: PLACE }, ['typeId']),
   run(model, p) {
     const t = labelTypeOf(model, p.typeId);
-    const labelDefaults = { ...model.display.labelDefaults, [t.target]: t.id };
+    const labelDefaults = { ...model.display.labelDefaults, [spotOf(t.target, p.place)]: t.id };
     const m = { ...model, display: { ...model.display, labelDefaults } };
     return { model: m, output: impact(m, t) };
   },

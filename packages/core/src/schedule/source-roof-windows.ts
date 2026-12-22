@@ -66,6 +66,7 @@ function row(m: Model, o: SlabOpening): ScheduleRow[] {
   return [
     {
       ...typeCells(t, o.fill.mirror),
+      tag: o.fill.tag ?? '',
       kind: 'střešní',
       storey: m.storeys[o.storeyId]?.name ?? '',
       count: 1,

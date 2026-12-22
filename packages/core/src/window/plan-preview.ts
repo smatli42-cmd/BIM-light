@@ -12,6 +12,7 @@ import type { DisplaySettings, Detail } from '../style/types.ts';
 import { drawView } from '../view/draw-view.ts';
 import type { Model } from '../model/types.ts';
 import { roofWindowPlanPreview } from '../roof-window/preview.ts';
+import { isOpeningLabel } from './plan-tags.ts';
 import type { WindowType } from './types.ts';
 
 /** Typ stěny náhledu (zateplená, ať je vidět přesah zateplení přes rám). */
@@ -19,8 +20,6 @@ export const PLAN_PREVIEW_WALL = 'Obvodová zateplená 465';
 /** Kus stěny vedle otvoru (mm). */
 const SIDE = 700;
 const PREVIEW_ID = '__okno_nahled__';
-/** Popisky se v náhledu nekreslí (patří instanci, ne typu). */
-const SKIP = new Set(['popiska okna', 'popiska dveří']);
 
 export interface PlanPreviewOptions {
   readonly mirror?: boolean;
@@ -86,8 +85,9 @@ export function previewDrawing(
   const local = { ...v.local, detail: opt.detail ?? ('medium' as const) };
   const view = { ...v, id: PREVIEW_ID, styleId, scale: 20, temporary: null, local };
   const drawing = drawView({ ...m, display, views: { ...m.views, [PREVIEW_ID]: view } }, PREVIEW_ID);
+  // Popisky se v náhledu nekreslí (patří instanci, ne typu).
   const primitives = drawing.primitives.filter(
-    (p) => keep.has(p.source.elementId ?? '') && !SKIP.has(p.source.role),
+    (p) => keep.has(p.source.elementId ?? '') && !isOpeningLabel(p),
   );
   const ys = primitives.flatMap((p) => (p.kind === 'line' ? p.points.map((q) => q.y) : []));
   const box = {

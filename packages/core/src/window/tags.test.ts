@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { fixture } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
-import { tagGeometry } from './plan-tags.ts';
+import { openingLabel } from './opening-label.ts';
 import { allTags } from './tags.ts';
 
 function house() {
@@ -75,8 +75,10 @@ describe('pokyn uživatele 2026-11-30: popisky oken (O01) a dveří (šířka / 
 
   it('popiska jde posunout (posun od výchozí polohy, jde s oknem); null = výchozí', () => {
     const { f, w1 } = house();
-    const sizes = f.model.display.paperSizes;
-    const geo = () => tagGeometry(f.model, f.model.openings[w1]!, 50, sizes)!;
+    const geo = () => {
+      const l = openingLabel(f.model, f.model.openings[w1]!, 'window.tag', 50)!;
+      return { center: l.at, anchor: l.piece.center };
+    };
     const c0 = geo().center;
     f.run('opening.setTagOffset', { openingIds: [w1], offset: { x: 500, y: -200 } });
     expect(geo().center).toEqual({ x: c0.x + 500, y: c0.y - 200 });

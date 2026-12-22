@@ -15,6 +15,8 @@ export interface LabelInput {
   readonly piece: PieceOutline | null;
   /** Volba čáry u kusu: true = automaticky, false = nikdy; chybí = podle typu. */
   readonly leader?: boolean | undefined;
+  /** Natočení popisky kolem středu (radiány, podél otvoru dveří); chybí = vodorovně. */
+  readonly angle?: number;
 }
 
 export interface LabelText {
@@ -24,6 +26,8 @@ export interface LabelText {
   /** Výška písma v mm na papíře. */
   readonly height: number;
   readonly bold: boolean;
+  /** Směr čtení (radiány). */
+  readonly angle: number;
   /** Pořadí řádku v typu. */
   readonly row: number;
 }
@@ -55,8 +59,12 @@ function besideLeft(i: LabelInput, s: PaperShape, place: (p: Vec2) => Vec2): boo
 }
 
 export function layoutLabel(i: LabelInput, scale: number): LabelLayout {
-  const { type, lines, at, piece } = i;
-  const place = (p: Vec2): Vec2 => ({ x: at.x + p.x * scale, y: at.y + p.y * scale });
+  const { type, lines, at, piece, angle = 0 } = i;
+  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+  const place = (p: Vec2): Vec2 => ({
+    x: at.x + (p.x * cos - p.y * sin) * scale,
+    y: at.y + (p.x * sin + p.y * cos) * scale,
+  });
   const right = paperShape(type, lines);
   const s = besideLeft(i, right, place) ? paperShape(type, lines, true) : right;
   const segment = ([a, b]: readonly [Vec2, Vec2]): [Vec2, Vec2] => [place(a), place(b)];
@@ -73,6 +81,7 @@ export function layoutLabel(i: LabelInput, scale: number): LabelLayout {
       align: l.align,
       height: l.height,
       bold: l.line.bold,
+      angle,
       row: l.line.row,
     })),
     areas,

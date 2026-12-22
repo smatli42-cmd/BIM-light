@@ -5,6 +5,7 @@ import type { Id } from '../../ids/index.ts';
 import { STATUSES } from '../../model/types.ts';
 import { topProfileError } from '../../wall-height/top-profile.ts';
 import { REFERENCE_LINES } from '../../wall/types.ts';
+import { withKnownOpeningTypes } from '../label/opening-type.ts';
 import { PATH_SCHEMA, S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { transformSpec } from './copy.ts';
@@ -104,6 +105,8 @@ export const wallPaste = defineCommand<PasteParams>({
       .map(withoutGenerators)
       .map((s) => transformSpec(s, { kind: 'translate', vector: v }));
     const r = instantiateWalls(model, p.storeyId, specs, p.connections ?? [], ctx);
-    return { model: r.model, created: r.ids };
+    // Typ popisky, který mezitím zmizel, nahradí výchozí.
+    const m = withKnownOpeningTypes(r.model, new Set(Object.keys(r.model.openings)));
+    return { model: m, created: r.ids };
   },
 });

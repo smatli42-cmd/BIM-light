@@ -68,6 +68,10 @@ const PART: JsonSchema = {
         unit: S.enumOf(LENGTH_UNITS, 'jednotka délky; chybí = podle projektu'),
         decimals: { type: 'integer', minimum: 0, maximum: LABEL_LIMITS.decimals.max },
         case: S.enumOf(['upper', 'lower'], 'písmena: velká / malá; chybí = beze změny'),
+        thousands: {
+          type: 'boolean',
+          description: 'tisíce mezerou (1 970); chybí = okna a dveře ano, nábytek ne',
+        },
       },
       ['field'],
     ),

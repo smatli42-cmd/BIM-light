@@ -3,6 +3,7 @@
 // stejná cesta jako vložení ze schránky na jiné podlaží (selection.copy se storeyId, revize 50-1): výšky vůči
 // podlaží, číslo místnosti cílového podlaží, napojení stěn na volné konce, nové instance skupin. Dočasné prvky
 // pak zmizí – v projektu zůstanou jen kopie s novými id. Jeden příkaz = jeden krok Zpět.
+import { withKnownOpeningTypes } from '../commands/label/opening-type.ts';
 import { withKnownLabelTypes } from '../commands/label/piece-type.ts';
 import { renumberCopies } from '../furniture/marks.ts';
 import { copyWithGroups } from '../commands/edit/move-copy.ts';
@@ -50,7 +51,7 @@ function withTemporary(m: Model, pkg: Model, defMap: ReadonlyMap<Id, Id>, ctx: C
     out = { ...out, [part]: { ...(out[part] as Recs), ...recs } };
   }
   const temp = new Set(fresh.values());
-  return { model: withKnownLabelTypes(out, temp), map, fresh, temp };
+  return { model: withKnownOpeningTypes(withKnownLabelTypes(out, temp), temp), map, fresh, temp };
 }
 
 /** Model bez dočasných prvků, podlaží, budovy a napojení stěn, které na ně vedou. */

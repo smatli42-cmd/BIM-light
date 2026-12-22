@@ -61,7 +61,6 @@ describe('připomínka uživatele 2026-11-30 (okna 1 A, B): značka okna dosedá
       // Kreslený rám (hrubá podrobnost) má rohy přímo na ostění, ne o spáru dovnitř.
       const prims = drawFillPlan(f.model, op, plainGraphics(G, 'coarse'), {
         scale: 100,
-        sizes: f.model.display.paperSizes,
         cutPlane: 1000,
       });
       const rim = prims

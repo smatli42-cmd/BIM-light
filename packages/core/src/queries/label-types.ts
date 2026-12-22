@@ -5,30 +5,44 @@ import { ownedBy } from '../drafting/draw.ts';
 import type { DraftItem, DraftOwner } from '../drafting/types.ts';
 import { liveDraft } from '../furniture/label.ts';
 import { furnitureTagLayout, isTagShape, tagContent } from '../furniture/tag.ts';
+import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { FIELD_OP_NAMES } from '../label/condition.ts';
 import { composeLines } from '../label/compose.ts';
 import { labelFieldGroups, labelValues } from '../label/fields.ts';
-import { layoutLabel } from '../label/layout.ts';
+import { layoutLabel, type LabelLayout } from '../label/layout.ts';
 import { ownerScale } from '../label/owner-scale.ts';
-import { defaultLabelType, labelTypeFor, labelTypesFor, labelTypesOf } from '../label/registry.ts';
+import { defaultSpotsOf, labelTypeFor, labelTypesFor, labelTypesOf } from '../label/registry.ts';
 import { rowAsText } from '../label/row-text.ts';
-import { LABEL_TARGETS, labelTextHeight, type LabelTarget, type LabelType } from '../label/types.ts';
-import { labelTypeUsage } from '../label/usage.ts';
+import {
+  LABEL_TARGETS,
+  labelTextHeight,
+  spotTarget,
+  type LabelSpot,
+  type LabelTarget,
+  type LabelType,
+} from '../label/types.ts';
+import { labelTypeUsage, openingLabelShown, openingSpots } from '../label/usage.ts';
 import type { Model } from '../model/types.ts';
+import { openingLabel } from '../window/opening-label.ts';
 import { defineQuery } from './types.ts';
 
-const TARGET = S.enumOf(LABEL_TARGETS, 'druh prvku: furniture = nábytek');
+const TARGET = S.enumOf(LABEL_TARGETS, 'druh prvku: furniture = nábytek, window = okna, door = dveře');
 const GROUP = 'Popisky';
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
+/** Místo popisky v parametru `place`; jen dveře mají místa dvě. */
+const placeOf = (s: LabelSpot) => (s === 'door.label' ? 'axis' : 'tag');
+
 function typeInfo(m: Model, t: LabelType) {
   const use = labelTypeUsage(m, t.id);
+  const spots = defaultSpotsOf(m.display, t);
   return {
     id: t.id,
     name: t.name,
     target: t.target,
-    isDefault: defaultLabelType(m.display, t.target).id === t.id,
+    isDefault: spots.length > 0,
+    ...(t.target === 'door' && { defaultPlaces: spots.map(placeOf) }),
     rows: t.rows.map((r) => ({
       text: rowAsText(t.target, r),
       place: r.place ?? 'in',
@@ -45,7 +59,7 @@ function typeInfo(m: Model, t: LabelType) {
     text: t.text,
     pen: t.pen,
     leader: t.leader,
-    usage: { labels: use.labelIds.length, drawings: use.places },
+    usage: { labels: use.count, ...(use.hidden && { hidden: use.hidden }), drawings: use.places },
   };
 }
 
@@ -53,9 +67,10 @@ export const labelTypeList = defineQuery<{ target?: LabelTarget }, unknown>({
   name: 'labelType.list',
   label: 'Typy popisek',
   description:
-    'Typy popisek prvků v projektu: id, název, isDefault (výchozí pro druh), řádky (text s poli v závorkách, ' +
-    'umístění), tvar, velikost a písmo v mm na papíře, pero, odkazová čára a usage (kolik popisek typ používá a na ' +
-    'kterých výkresech). Změna labelType.update, výběr typu label.setType.',
+    'Typy popisek nábytku, oken a dveří v projektu: id, název, isDefault (výchozí pro druh; u dveří defaultPlaces: ' +
+    'axis = v ose dveří, tag = kolečko), řádky (text s poli v závorkách, umístění), tvar, velikost a písmo v mm na ' +
+    'papíře, pero, odkazová čára a usage (kolik popisek typ používá a na kterých výkresech; hidden = kolik jich ' +
+    'styly teď nekreslí). Změna labelType.update, výběr typu label.setType, výchozí labelType.setDefault.',
   group: GROUP,
   params: S.object({ target: TARGET }, []),
   run: (m, p) =>
@@ -68,7 +83,7 @@ export const labelTypeFields = defineQuery<{ target?: LabelTarget; elementId?: I
   name: 'labelType.fields',
   label: 'Pole popisky',
   description:
-    'Pole, která jde dát do řádku popisky (stejná jako ve výpisu nábytku): klíč, název, jednotka, skupina a podle ' +
+    'Pole, která jde dát do řádku popisky (stejná jako ve výpisu nábytku, u oken a dveří ve výkazu oken a dveří): klíč, název, jednotka, skupina a podle ' +
     'čeho se dá zapsat podmínka řádku. S elementId i hodnota u toho prvku.',
   group: GROUP,
   params: S.object({ target: TARGET, elementId: S.id }, []),
@@ -93,41 +108,98 @@ export const labelTypeFields = defineQuery<{ target?: LabelTarget; elementId?: I
 const linked = (m: Model, owner: DraftOwner | null): DraftItem[] =>
   Object.values(m.drafts).filter((d) => isTagShape(d.shape) && (!owner || ownedBy(d, owner)));
 
-export const labelList = defineQuery<{ storeyId?: Id; sectionId?: Id; elementId?: Id }, unknown>({
+/** Co mají popisky nábytku i otvorů společné. */
+const rowInfo = (
+  m: Model,
+  spot: LabelSpot,
+  typeId: Id | undefined,
+  l: LabelLayout,
+  own: boolean | undefined,
+) => {
+  const { type, from } = labelTypeFor(m.display, spot, typeId);
+  return {
+    typeId: type.id,
+    typeName: type.name,
+    from,
+    outside: l.outside,
+    leader: !!l.leader,
+    leaderChoice: own === undefined ? null : own ? 'auto' : 'off',
+  };
+};
+const point = (p: Vec2) => ({ x: r1(p.x), y: r1(p.y) });
+
+/** Popisky oken a dveří; bez id, kreslí je otvor sám. */
+function openingRows(m: Model, storeyId: Id | undefined, elementId: Id | undefined) {
+  return Object.values(m.openings).flatMap((o) => {
+    if ((storeyId && o.storeyId !== storeyId) || (elementId && o.id !== elementId)) return [];
+    const owner: DraftOwner = { kind: 'storey', storeyId: o.storeyId };
+    return openingSpots(m, o).flatMap((spot) => {
+      const l = openingLabel(m, o, spot, ownerScale(m, owner));
+      if (!l) return [];
+      return {
+        id: null,
+        target: spotTarget(spot),
+        place: placeOf(spot),
+        owner,
+        elementId: o.id,
+        ...rowInfo(m, spot, o.fill?.labelTypes?.[spot], l.layout, o.fill?.tagLeader),
+        rows: l.lines.map((x) => x.text),
+        at: point(l.at),
+        visible: openingLabelShown(m, o, spot),
+        locked: false,
+      };
+    });
+  });
+}
+
+function furnitureRows(m: Model, owner: DraftOwner | null, elementId: Id | undefined) {
+  return linked(m, owner).flatMap((d) => {
+    const s = liveDraft(m, d).shape;
+    if (!isTagShape(s) || (elementId && s.link?.elementId !== elementId)) return [];
+    const l = furnitureTagLayout(s, ownerScale(m, d.owner));
+    return {
+      id: d.id,
+      target: 'furniture',
+      owner: d.owner,
+      elementId: s.link?.elementId,
+      ...rowInfo(m, 'furniture', s.link?.typeId, l, s.leader),
+      rows: tagContent(s).lines.map((x) => x.text),
+      at: point(s.elbow),
+      locked: d.locked,
+    };
+  });
+}
+
+interface ListParams {
+  storeyId?: Id;
+  sectionId?: Id;
+  elementId?: Id;
+  target?: LabelTarget;
+}
+
+export const labelList = defineQuery<ListParams, unknown>({
   name: 'label.list',
   label: 'Popisky prvků',
   description:
-    'Popisky navázané na prvky (volitelně jen půdorys storeyId, řez / pohled sectionId nebo prvek elementId): id, ' +
-    'elementId, typ (from: own = vlastní, default = výchozí projektu), řádky textu, střed at, outside = celá popiska ' +
-    'je mimo prvek, leader = kreslí se odkazová čára, leaderChoice = volba u popisky (auto / off / null = podle typu).',
+    'Popisky navázané na prvky (volitelně jen půdorys storeyId, řez / pohled sectionId, prvek elementId nebo druh ' +
+    'target): id, elementId, typ (from: own = vlastní, default = výchozí projektu), řádky textu, střed at, outside = ' +
+    'celá popiska je mimo prvek, leader = kreslí se odkazová čára, leaderChoice = volba u popisky (auto / off / ' +
+    'null = podle typu). Popisky oken a dveří mají id null (patří otvoru, měň je přes elementIds), place (tag = před ' +
+    'lícem, axis = v ose dveří) a visible = kreslí je některý půdorys podlaží.',
   group: GROUP,
-  params: S.object({ storeyId: S.id, sectionId: S.id, elementId: S.id }, []),
+  params: S.object({ storeyId: S.id, sectionId: S.id, elementId: S.id, target: TARGET }, []),
   run(m, p) {
     const owner: DraftOwner | null = p.storeyId
       ? { kind: 'storey', storeyId: p.storeyId }
       : p.sectionId
         ? { kind: 'section', sectionId: p.sectionId }
         : null;
-    return linked(m, owner).flatMap((d) => {
-      const s = liveDraft(m, d).shape;
-      if (!isTagShape(s) || (p.elementId && s.link?.elementId !== p.elementId)) return [];
-      const l = furnitureTagLayout(s, ownerScale(m, d.owner));
-      const { type, from } = labelTypeFor(m.display, 'furniture', s.link?.typeId);
-      return {
-        id: d.id,
-        owner: d.owner,
-        elementId: s.link?.elementId,
-        typeId: type.id,
-        typeName: type.name,
-        from,
-        rows: tagContent(s).lines.map((x) => x.text),
-        at: { x: r1(s.elbow.x), y: r1(s.elbow.y) },
-        outside: l.outside,
-        leader: !!l.leader,
-        leaderChoice: s.leader === undefined ? null : s.leader ? 'auto' : 'off',
-        locked: d.locked,
-      };
-    });
+    const rows = [
+      ...furnitureRows(m, owner, p.elementId),
+      // V řezu a pohledu se popisky oken a dveří nekreslí.
+      ...(p.sectionId ? [] : openingRows(m, p.storeyId, p.elementId)),
+    ];
+    return rows.filter((r) => !p.target || r.target === p.target);
   },
 });
 

@@ -63,7 +63,7 @@ export function drawLabel(t: LabelType, l: LabelLayout, ink: LabelInk): Primitiv
       at: x.at,
       text: x.text,
       heightMm: x.height,
-      angle: 0,
+      angle: x.angle,
       align: x.align,
       color: t.text.color ?? ink.stroke.color,
       ...(font && { font }),

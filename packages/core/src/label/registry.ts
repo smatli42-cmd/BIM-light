@@ -1,37 +1,60 @@
-// Typy popisek projektu a pravidlo, který se použije (docs/navrh-editor-popisek.md 3.4): vlastní typ popisky,
-// jinak výchozí typ projektu pro druh prvku. Podle výkresu ani stylu se typ nemění (rozhodl uživatel).
+// Typy popisek projektu a pravidlo, který se použije (docs/navrh-editor-popisek.md 3.4): vlastní typ kusu,
+// jinak výchozí typ projektu pro místo popisky. Podle výkresu ani stylu se typ nemění (rozhodl uživatel).
 import type { Id } from '../ids/index.ts';
 import type { DisplaySettings } from '../style/types.ts';
 import { BUILTIN_DEFAULTS, BUILTIN_LABEL_TYPES } from './builtin.ts';
-import type { LabelTarget, LabelType } from './types.ts';
+import { LABEL_SPOTS, spotTarget, type LabelSpot, type LabelTarget, type LabelType } from './types.ts';
 
-const BUILTIN: Readonly<Record<Id, LabelType>> = Object.fromEntries(
-  BUILTIN_LABEL_TYPES.map((t) => [t.id, t]),
-);
+type Types = Readonly<Record<Id, LabelType>>;
+const byId = (list: readonly LabelType[]): Types => Object.fromEntries(list.map((t) => [t.id, t]));
+const BUILTIN = byId(BUILTIN_LABEL_TYPES);
 
 type Display = Pick<DisplaySettings, 'labelTypes' | 'labelDefaults'>;
 
+const completed = new WeakMap<Types, Types>();
+
+/** Druh prvku, který projekt ještě nemá (popisky přibývají po etapách), dostane vestavěné typy. */
+function withAllTargets(types: Types): Types {
+  const have = completed.get(types);
+  if (have) return have;
+  const targets = new Set(Object.values(types).map((t) => t.target));
+  const missing = BUILTIN_LABEL_TYPES.filter((t) => !targets.has(t.target));
+  const all = missing.length ? { ...types, ...byId(missing) } : types;
+  completed.set(types, all);
+  return all;
+}
+
 /** Typy projektu; projekt, který je ještě neměnil, má vestavěné. */
-export const labelTypesOf = (d: Display): Readonly<Record<Id, LabelType>> => d.labelTypes ?? BUILTIN;
+export const labelTypesOf = (d: Display): Types => (d.labelTypes ? withAllTargets(d.labelTypes) : BUILTIN);
 
 export const labelTypesFor = (d: Display, target: LabelTarget): LabelType[] =>
   Object.values(labelTypesOf(d)).filter((t) => t.target === target);
 
-/** Výchozí typ druhu; chybí-li (smazaný mimo příkaz), první typ druhu, jinak vestavěný. */
-export function defaultLabelType(d: Display, target: LabelTarget): LabelType {
-  const types = labelTypesOf(d);
-  const own = types[d.labelDefaults?.[target] ?? BUILTIN_DEFAULTS[target]];
+/** Výchozí typ místa; chybí-li (smazaný mimo příkaz), první typ druhu, jinak vestavěný. */
+export function defaultLabelType(d: Display, spot: LabelSpot): LabelType {
+  const target = spotTarget(spot);
+  const own = labelTypesOf(d)[d.labelDefaults?.[spot] ?? BUILTIN_DEFAULTS[spot]];
   if (own?.target === target) return own;
-  return labelTypesFor(d, target)[0] ?? (BUILTIN[BUILTIN_DEFAULTS[target]] as LabelType);
+  return labelTypesFor(d, target)[0] ?? (BUILTIN[BUILTIN_DEFAULTS[spot]] as LabelType);
+}
+
+/** Místa, pro která je typ výchozí (dveře mají dvě). */
+export const defaultSpotsOf = (d: Display, t: LabelType): LabelSpot[] =>
+  LABEL_SPOTS[t.target].filter((s) => defaultLabelType(d, s).id === t.id);
+
+/** Místo, na kterém se typ ukazuje: kde je výchozí, jinak text na čáře v ose dveří a ostatní před lícem. */
+export function homeSpot(d: Display, t: LabelType): LabelSpot {
+  if (t.target !== 'door') return LABEL_SPOTS[t.target][0];
+  return defaultSpotsOf(d, t)[0] ?? (t.shape.kind === 'shelf' ? 'door.label' : 'door.tag');
 }
 
 /** Typ popisky: vlastní (`typeId`), jinak výchozí. */
 export function labelTypeFor(
   d: Display,
-  target: LabelTarget,
+  spot: LabelSpot,
   typeId: Id | undefined,
 ): { type: LabelType; from: 'own' | 'default' } {
   const own = typeId ? labelTypesOf(d)[typeId] : undefined;
-  if (own?.target === target) return { type: own, from: 'own' };
-  return { type: defaultLabelType(d, target), from: 'default' };
+  if (own?.target === spotTarget(spot)) return { type: own, from: 'own' };
+  return { type: defaultLabelType(d, spot), from: 'default' };
 }
