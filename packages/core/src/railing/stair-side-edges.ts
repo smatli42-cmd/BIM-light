@@ -8,20 +8,24 @@ import { cross, dist, dot, mul, norm, sub, type Vec2 } from '../geometry/index.t
 import { signedArea } from '../slab/geometry.ts';
 import type { StairGeometry } from '../stair/geometry.ts';
 import { treadTop } from '../stair/run-steps.ts';
-import { offsetPolyline } from './offset.ts';
+import { offsetRim } from './offset.ts';
 import type { RailingSide } from './types.ts';
 
 const TOL = 0.5;
 
-/** Délka po lomené čáře k bodu (průmět na nejbližší úsek). */
-function stationOn(line: readonly Vec2[], p: Vec2): number {
+/**
+ * Délka po lomené čáře k bodu (průmět na nejbližší úsek); čára, která se vrací po sobě (vnitřní okraj U bez
+ * zrcadla), má v témže místě dvě délky – bere se první od `from` dál.
+ */
+function stationOn(line: readonly Vec2[], p: Vec2, from: number): number {
   let [best, at, acc] = [Infinity, 0, 0];
   for (let i = 1; i < line.length; i++) {
     const [a, b] = [line[i - 1] as Vec2, line[i] as Vec2];
     const L = dist(a, b);
     const t = L > 1e-9 ? Math.max(0, Math.min(L, dot(sub(p, a), sub(b, a)) / L)) : 0;
     const q = L > 1e-9 ? { x: a.x + ((b.x - a.x) * t) / L, y: a.y + ((b.y - a.y) * t) / L } : a;
-    if (dist(p, q) < best) [best, at] = [dist(p, q), acc + t];
+    const back = acc + t < from - TOL;
+    if (!back && dist(p, q) < best - 1e-6) [best, at] = [dist(p, q), acc + t];
     acc += L;
   }
   return at;
@@ -83,17 +87,17 @@ function simplify(pts: readonly Vec3[]): Vec3[] {
   return out;
 }
 
-/** Posun trasy v půdorysu o o (kladně vlevo); svislé skoky (stejný bod půdorysu) zůstanou. */
-function offset3(pts: readonly Vec3[], o: number): Vec3[] {
-  if (!o) return [...pts];
+/** Posun trasy v půdorysu o `inset` dovnitř; svislé skoky (stejný bod půdorysu) zůstanou. */
+function offset3(pts: readonly Vec3[], side: RailingSide, inset: number): Vec3[] {
+  if (!inset) return [...pts];
   const flat: Vec2[] = [];
   const idx = pts.map((p) => {
     const last = flat[flat.length - 1];
     if (!last || dist(last, p) > 0.01) flat.push({ x: p.x, y: p.y });
     return flat.length - 1;
   });
-  const moved = offsetPolyline(flat, o);
-  return pts.map((p, i) => ({ ...(moved[idx[i] as number] as Vec2), z: p.z }));
+  const moved = offsetRim(flat, side, inset);
+  return pts.flatMap((p, i) => (moved[idx[i] as number] as Vec2[]).map((q) => ({ ...q, z: p.z })));
 }
 
 /** Body spodku zábradlí po okraji kostry (souřadnice ±0, z = přední hrany stupňů / nášlap podesty). */
@@ -127,18 +131,20 @@ export function edgeSidePath(g: StairGeometry, side: RailingSide, inset: number)
       }
     }
     const rim = s === 0 ? run.left : run.right;
+    let sa = 0;
     run.edges.forEach((e, j) => {
       const z = j < run.treads ? treadTop(g, run, j + 1) : run.zEnd;
       const a = run.edges[j - 1]?.[s];
       // Zabíhavá zóna (K1c): lomy okraje mezi hranami stupňů, výška lineárně po okraji.
       if (a && run.winders) {
         const za = pts[pts.length - 1]?.z ?? z;
-        const [sa, sb] = [stationOn(rim, a), stationOn(rim, e[s])];
+        const sb = stationOn(rim, e[s], sa);
         for (const v of verticesBetween(rim, sa, sb))
           push(v.p, za + ((z - za) * (v.s - sa)) / Math.max(1e-9, sb - sa));
+        sa = sb;
       }
       push(e[s], z);
     });
   });
-  return simplify(offset3(simplify(pts), (side === 'left' ? -1 : 1) * inset));
+  return simplify(offset3(simplify(pts), side, inset));
 }

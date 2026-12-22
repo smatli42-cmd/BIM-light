@@ -1,9 +1,13 @@
 // Sloupky zábradlí na stupních (připomínka uživatele 2026-12-02) – vyčleněno z railing.test.ts (velikost).
 import { describe, expect, it } from 'vitest';
+import type { Vec3 } from '../covering/frame.ts';
 import { vec } from '../geometry/index.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 import { allRailings, railingGeometry, type RailingGeometry } from './geometry.ts';
 import { projectV70toV71 } from './project.ts';
+import { stairSide } from './stair-side.ts';
+import { stairTreadPosts } from './stair-posts.ts';
+import { stairGeometry } from '../stair/geometry.ts';
 
 const K = 'katalog-schodiste';
 
@@ -131,4 +135,58 @@ describe(`${K} 32: kotvení z boku k boku boční schodnice (STAV-schodiste 39, 
     const h = 3000 / 18;
     expect(post.a.z).toBeCloseTo(h + 0.2 * h + 60 - 150, 6);
   });
+});
+
+describe(`${K} 32: zabíhavé stupně, sloupky pod madlem (fronta K1c-3)`, () => {
+  const near = (p: Vec3, a: Vec3, b: Vec3) => {
+    const [dx, dy] = [b.x - a.x, b.y - a.y];
+    const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+    return { d: Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t), z: a.z + t * (b.z - a.z) };
+  };
+  it.each([
+    ['L-winders', 'line', 100],
+    ['U-winders', 'line', 100],
+    ['U-winders', 'line', 0],
+    ['L-winders', 'zones', 100],
+    ['U-winders', 'zones', 100],
+    ['U-winders', 'zones', 0],
+  ] as const)(
+    `${K} 32: %s, stopa %s, zrcadlo %d – sloupky stojí pod madlem a pod čarou předních hran`,
+    (shape, from, gap) => {
+      const f = house();
+      const [id] = f.run('stair.createPreset', {
+        storeyId: f.storeyId,
+        shape,
+        origin: vec(0, 0),
+        width: 1100,
+        ...(shape === 'U-winders' && { gap }),
+      });
+      const zones = f.model.stairs[id as string]!.footprint;
+      if (from === 'zones') f.run('stair.setFootprint', { stairId: id, zones });
+      const s = f.model.stairs[id as string]!;
+      expect(s.footprintFrom).toBe(from);
+      const g = stairGeometry(f.model, s);
+      if (typeof g === 'string') throw new Error(g);
+      for (const side of ['left', 'right'] as const)
+        for (const inset of [0, 50]) {
+          const path = stairSide(g, s, side, inset);
+          const posts = stairTreadPosts(g, s.width, side, inset, 'middle', 300);
+          expect(posts.length).toBeGreaterThan(10);
+          for (const x of posts) {
+            const hit = path
+              .slice(1)
+              .map((b, i) => near({ ...x.p, z: x.z }, path[i]!, b))
+              .filter((h) => h.d < 1)
+              .sort((a, b) => Math.abs(a.z - x.z) - Math.abs(b.z - x.z))[0];
+            // U bez zrcadla: vnitřní okraje obou ramen leží nad sebou – bere se ten ve výšce sloupku.
+            if (!hit) throw new Error(`Sloupek ${side} ${inset} není pod madlem: ${x.p.x} ${x.p.y} ${x.z}`);
+            // Čára předních hran vede nad nášlapem, nejvýš o jednu výšku stupně (stopa po zónách bere výšku
+            // na okraji ramene, odsazená trasa se v lomu liší do 4 cm).
+            const tol = from === 'zones' ? 40 : 1;
+            expect(hit.z - x.z).toBeGreaterThan(-tol);
+            expect(hit.z - x.z).toBeLessThan(g.steps.riser + tol);
+          }
+        }
+    },
+  );
 });

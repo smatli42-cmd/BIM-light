@@ -62,11 +62,18 @@ export function splitPolyline(pts: readonly Vec2[], o: Vec2, d: Vec2, t: Vec2): 
 export const cutStation = (g: StairGeometry, run: StairRun, cutZ: number): number =>
   Math.min(run.treads * run.going, Math.max(0, ((cutZ - run.zStart - run.rise) * run.going) / run.rise));
 
-/** Délky po čáře (okraj, schodnice, zábradlí) v průsečících s hranami stupňů ramene. */
+/**
+ * Délky po čáře (okraj, schodnice, zábradlí) v průsečících s hranami stupňů ramene. Čára, která se vrací po sobě
+ * (vnitřní okraj U bez zrcadla), má v témže místě dvě délky – bere se první, která nejde zpátky.
+ */
 export function stationsOn(run: StairRun, line: readonly Vec2[]): number[] {
+  let last = -Infinity;
   return run.edges.map(([a, c]) => {
-    const hits = lineHits(line, a, norm(sub(c, a)));
     const m = mul(add(a, c), 0.5);
-    return hits.sort((x, y) => dist(x.p, m) - dist(y.p, m))[0]?.s ?? 0;
+    const hits = lineHits(line, a, norm(sub(c, a))).map((h) => ({ s: h.s, d: dist(h.p, m) }));
+    const best = Math.min(...hits.map((h) => h.d));
+    const ties = hits.filter((h) => h.d < best + 0.01).sort((x, y) => x.s - y.s);
+    last = (ties.find((h) => h.s >= last - 0.5) ?? ties[0])?.s ?? 0;
+    return last;
   });
 }

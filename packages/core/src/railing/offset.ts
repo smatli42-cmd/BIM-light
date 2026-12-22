@@ -1,6 +1,6 @@
 // Posun lomené čáry o vzdálenost doleva (kladně) / doprava: vnitřní body v průsečíku posunutých úseků
 // (pokos), rovné pokračování jen o normálu. Uzavřená čára (první = poslední bod) se spojí i v prvním bodě.
-import { add, cross, dist, leftNormal, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
+import { add, cross, dist, dot, leftNormal, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
 
 const normalAt = (pts: readonly Vec2[], i: number): Vec2 =>
   leftNormal(norm(sub(pts[i + 1] as Vec2, pts[i] as Vec2)));
@@ -27,5 +27,22 @@ export function offsetPolyline(pts: readonly Vec2[], o: number): Vec2[] {
     const a = i === 0 || i === n - 1 ? dir(n - 2) : dir(i - 1);
     const b = i === 0 || i === n - 1 ? dir(0) : dir(i);
     return miter(p, a, b, o);
+  });
+}
+
+/**
+ * Okraj strany schodiště posunutý o `inset` dovnitř ramene. Vnitřní okraj U bez zrcadla se na konci vrací po
+ * sobě – posunutá čára ho obchází, takže bod obratu má dva rohy (čelo šířky 2 · inset). Pro každý bod okraje
+ * seznam jeho posunutých bodů.
+ */
+export function offsetRim(rim: readonly Vec2[], side: 'left' | 'right', inset: number): Vec2[][] {
+  const o = (side === 'left' ? -1 : 1) * inset;
+  return offsetPolyline(rim, o).map((q, i) => {
+    const [a, p, b] = [rim[i - 1], rim[i] as Vec2, rim[i + 1]];
+    if (!a || !b || inset <= 0) return [q];
+    const [d, e] = [norm(sub(p, a)), norm(sub(b, p))];
+    if (dot(d, e) > -1 + 1e-6) return [q];
+    const tip = add(p, mul(d, inset));
+    return [add(tip, mul(leftNormal(d), o)), add(tip, mul(leftNormal(e), o))];
   });
 }
