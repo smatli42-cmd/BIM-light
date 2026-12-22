@@ -3,6 +3,7 @@
 // záležet na tom, jak skříň vznikla: id a pořadí dílců, zámky, zapsané výchozí hodnoty a smazané klíče se
 // neporovnávají. Šikmina se bere skutečná (podle střechy i ruční) – seříznutá skříň je jiný výrobek.
 import { cabinetBody } from '../cabinet/body.ts';
+import { cabinetLegs, legRows } from '../cabinet/legs.ts';
 import { slopeFromRoof, slopeOf } from '../cabinet/slope.ts';
 import { laidSpaces } from '../cabinet/spaces.ts';
 import type { Cabinet, CabinetSpace } from '../cabinet/types.ts';
@@ -67,12 +68,20 @@ function innerRefs(c: Cabinet, spaces: ReturnType<typeof laidSpaces>['spaces']):
   return refs.set(c.id, 'c');
 }
 
+/** Nožky, jak se vyrobí (osy, průměr, řada a klipy): zapsaná výchozí hodnota = pravidlo; lišta je mezi dílci. */
+function legsKey(c: Cabinet) {
+  const l = cabinetLegs(c);
+  return l ? [l.points, l.diameter, legRows(c).map((r) => [r.name, r.count])] : undefined;
+}
+
 function corpusOf(c: Cabinet) {
   if (!c.corpus) return undefined;
   // Police a dvířka korpusu jsou jen poslední použité hodnoty pomůcky – platí přihrádky a dílce.
-  const { shelves: _s, doors: _d, hinge: _h, plinthStyle, fillers, ...rest } = c.corpus;
+  const { shelves: _s, doors: _d, hinge: _h, legs: _l, plinthStyle, fillers, ...rest } = c.corpus;
   const fill = Object.fromEntries(Object.entries(fillers ?? {}).filter(([, v]) => v));
-  return { ...rest, plinthStyle: plinthStyle ?? 'recessed', fillers: fill };
+  // Bez soklu (závěsná skříňka) druh soklu nic neznamená.
+  const style = rest.plinth > 0 ? (plinthStyle ?? 'recessed') : undefined;
+  return { ...rest, plinthStyle: style, legs: legsKey(c), fillers: fill };
 }
 
 interface OwnKey {

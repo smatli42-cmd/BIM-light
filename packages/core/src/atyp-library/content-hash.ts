@@ -4,7 +4,7 @@
 // polohu, natočení, výšku nad podlahou, podlaží, označení, název, stav, variantu ani pohledy výkresu (ty se
 // mění bez úpravy obsahu a aktualizace je ponechá).
 import { cabinetBody } from '../cabinet/body.ts';
-import type { Cabinet } from '../cabinet/types.ts';
+import type { Board, Cabinet } from '../cabinet/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { fingerprint } from '../standards/fingerprint.ts';
@@ -32,6 +32,27 @@ function relative(c: Cabinet, first: Cabinet) {
   };
 }
 
+const derived = (b: Board) => !b.locked && !!b.gen?.startsWith('shared:plinth');
+
+/** Dopočtený dílec společného soklu bez rozměrů, polohy a pokosu (materiál, výřezy a hrany zůstanou). */
+function trim(b: Board): string {
+  const { id: _i, gen: _g, name: _n, orientation: _o, x: _x, y: _y, z: _z, ...rest } = b;
+  const { length: _l, width: _w, miter: _m, ...own } = rest;
+  return fingerprint(own);
+}
+
+/**
+ * Kus sestavy v otisku. Společný sokl se dopočítává z kusů a z okolí (pokos v rohu s jinou linkou, vratka jen
+ * mimo zeď – navrh-nozky S7), takže jeho rozměry a poloha úpravou nejsou; platí jeho nastavení a ruční dílce.
+ */
+function piece(c: Cabinet, first: Cabinet): string {
+  const body = cabinetBody(c);
+  if (c.shared?.kind !== 'plinth') return fingerprint([body, relative(c, first)]);
+  const own = c.boards.filter((b) => !derived(b));
+  const auto = [...new Set(c.boards.filter(derived).map(trim))].sort();
+  return fingerprint([{ ...body, boards: own }, auto]);
+}
+
 /** Otisk obsahu atypu (skříň, stůl) nebo sestavy `id`; neznámé id = undefined. */
 export function contentHash(m: Model, id: Id): string | undefined {
   const c = m.cabinets[id];
@@ -44,7 +65,7 @@ export function contentHash(m: Model, id: Id): string | undefined {
   const first = pieces[0];
   if (!first) return fingerprint([]);
   const ids = new Set(pieces.map((p) => p.id));
-  const parts = pieces.map((p) => fingerprint([cabinetBody(p), relative(p, first)])).sort();
+  const parts = pieces.map((p) => piece(p, first)).sort();
   return fingerprint([parts, hosted(m, ids), worktopsOn(m, ids).length]);
 }
 
