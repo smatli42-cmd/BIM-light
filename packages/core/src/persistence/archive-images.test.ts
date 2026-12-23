@@ -45,6 +45,18 @@ describe('navrh-teren kap. 5: průběžné ukládání s leteckým snímkem', ()
     expect(store.pictures.size).toBe(0);
   });
 
+  it('souběh dvou karet: snímek, který jiná karta uklidí před zápisem verze, se zapíše znovu', async () => {
+    const { f, store, archive, save } = setup();
+    const put = store.putVersion.bind(store);
+    store.putVersion = async (v) => {
+      store.pictures.clear();
+      await put(v);
+    };
+    await save();
+    const back = await archive.loadLatest(f.model.project.id);
+    expect(back.ok && back.model.site).toEqual(f.model.site);
+  });
+
   it('ztracený snímek nezabrání otevření projektu', async () => {
     const { f, store, archive, save } = setup();
     await save();

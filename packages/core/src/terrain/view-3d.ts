@@ -11,7 +11,7 @@ import { vec } from '../geometry/index.ts';
 import { houseShape } from './house-place.ts';
 import { boxPlanes, type HalfPlane } from './region.ts';
 import { terrainShape, type ShapeInput, type TerrainShape } from './surface-3d.ts';
-import type { Terrain } from './types.ts';
+import type { Site, Terrain } from './types.ts';
 
 /** Výchozí barvy terénu (navrh-teren kap. 8, maketa D1); povrch přepíše styl nebo pravidlo (surfaceColor). */
 export const TERRAIN_COLORS = {
@@ -97,21 +97,20 @@ function limits(m: Model, v: View3d): Pick<ShapeInput, 'planes' | 'zMin' | 'zMax
 /** Tvar terénu pohledu; stejné vstupy = tentýž objekt, změna kamery nebo prvku mimo stavbu nic nepočítá. */
 export class TerrainScene {
   private key: unknown = null;
-  private refs: readonly unknown[] = [];
+  private site: Site | null = null;
   private last: TerrainShape | null = null;
 
   of(m: Model, v: View3d): TerrainShape | null {
     const site = m.site;
     if (!site?.terrain || !terrainShown(m, v)) return null;
     const { places } = houseShape(m);
-    const refs = [site, places];
-    const input = { georef: m.project.georef, ...limits(m, v) };
-    if (this.last && refs.every((r, i) => r === this.refs[i]) && sameData(this.key, input)) return this.last;
-    [this.refs, this.key] = [refs, input];
+    // Obrys domu se porovnává obsahem: po každé změně prvku vznikne nový seznam, i když dům stojí.
+    const input = { georef: m.project.georef, places, ...limits(m, v) };
+    if (this.last && site === this.site && sameData(this.key, input)) return this.last;
+    [this.site, this.key] = [site, input];
     return (this.last = terrainShape({
       ...input,
       site,
-      places,
       interval: INTERVAL.step,
       major: INTERVAL.major,
     }));

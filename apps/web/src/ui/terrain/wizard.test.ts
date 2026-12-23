@@ -27,7 +27,12 @@ function setup(over: (url: string) => Uint8Array | Promise<Uint8Array> | undefin
     },
   };
   let changes = 0;
-  const w = new TerrainWizard(editor.model, net, '2026-12-23', () => changes++);
+  const w = new TerrainWizard(
+    () => editor.model,
+    net,
+    '2026-12-23',
+    () => changes++,
+  );
   const insert = () => editor.execute('terrain.create', w.params());
   return { editor, w, asked, insert, changes: () => changes };
 }
@@ -87,7 +92,7 @@ describe('navrh-teren T1a 1: terén z hledaného místa', () => {
     const georef = { sjtskY: 741_485.123, sjtskX: 1_044_032.456, rotationDeg: 34, elevationBpv: 250.2 };
     editor.execute('project.setGeoreference', georef);
     const w = new TerrainWizard(
-      editor.model,
+      () => editor.model,
       { download: async (r) => answer(r.url) },
       '2026-12-23',
       () => {},
@@ -183,5 +188,68 @@ describe('navrh-teren T1a 4 a 5: výpadek a místo mimo republiku', () => {
     await done;
     expect(changes()).toBe(n);
     expect(w.places).toEqual([]);
+  });
+});
+
+describe('kontrola rozdílu T1a: hledání po výpadku, ±0,000 a změna projektu při otevřeném okně', () => {
+  it('Zkusit znovu po neúspěšném hledání hledá, i když je stažené dřívější místo', async () => {
+    let up = true;
+    const { w, asked } = setup((url) => (url.includes('findAddress') && !up ? dead() : undefined));
+    w.setText('Riegrovy sady, Praha');
+    await w.search();
+    up = false;
+    w.setText('Jiné místo');
+    await w.search();
+    expect(w.error?.retry).toBe(true);
+    up = true;
+    const before = asked.length;
+    await w.retry();
+    expect(decodeURIComponent(asked[before]!.url)).toContain('Jiné místo');
+  });
+
+  it('projekt s polohou: posun rámečku nechá zadané ±0,000, jiné místo navrhne nové', async () => {
+    const { editor, w } = setup();
+    editor.execute('project.setGeoreference', {
+      sjtskY: 741_485,
+      sjtskX: 1_044_032,
+      rotationDeg: 0,
+      elevationBpv: 251.35,
+    });
+    const own = new TerrainWizard(
+      () => editor.model,
+      { download: async (r) => answer(r.url) },
+      '2026-12-23',
+      () => {},
+    );
+    await own.download();
+    own.back();
+    own.moveTo([CENTER[0] + 5, CENTER[1]]);
+    await own.download();
+    expect(own.zero).toBe(251.35);
+    w.setText('Riegrovy sady, Praha');
+    await w.search();
+    await w.download();
+    expect(w.zero).not.toBe(251.35);
+  });
+
+  it('±0,000 zadané v kroku 2 zůstane po Zpět a novém stažení', async () => {
+    const { w } = setup();
+    w.setText('Riegrovy sady, Praha');
+    await w.search();
+    await w.download();
+    w.setZero(247.123);
+    w.back();
+    await w.download();
+    expect(w.zero).toBe(247.123);
+  });
+
+  it('natočení změněné při otevřeném okně se vložením nepřepíše', async () => {
+    const { editor, w, insert } = setup();
+    w.setText('Riegrovy sady, Praha');
+    await w.search();
+    await w.download();
+    editor.execute('project.setGeoreference', { ...editor.model.project.georef, rotationDeg: 34 });
+    expect(insert().ok).toBe(true);
+    expect(editor.model.project.georef.rotationDeg).toBe(34);
   });
 });

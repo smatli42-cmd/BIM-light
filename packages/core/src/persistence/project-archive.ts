@@ -146,6 +146,8 @@ export class ProjectArchive {
     }
     // Chyba úklidu starých verzí uložení nezmaří; uklidí se příště.
     await this.prune(key, this.keep).catch(() => 0);
+    // Jiná karta mohla snímek uklidit dřív, než verze začala platit: chybí-li, zapíše se znovu.
+    if (this.store.images) await putImages(this.store.images, key, images).catch(() => undefined);
     return { ok: true, versionId: id };
   }
 

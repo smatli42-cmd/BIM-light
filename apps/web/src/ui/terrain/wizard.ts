@@ -42,18 +42,29 @@ export class TerrainWizard {
   private turn = 0;
   /** Rámeček stojí tam, kde projekt už leží: přesná poloha projektu se nemění. */
   private kept: boolean;
+  /** Místo vybrané hledáním, ne jen posunutý rámeček: ±0,000 projektu tam neplatí. */
+  private elsewhere = false;
+  /** ±0,000 zadané v kroku 2 zůstane i po Zpět. */
+  private zeroGiven = false;
+  /** Poslední hledání selhalo: Zkusit znovu hledá, nestahuje dřívější oblast. */
+  private lost = false;
   private cropped: { key: readonly unknown[]; grid: GridSource | null } | null = null;
 
   constructor(
-    private readonly model: Model,
+    /** Model teď: projekt se může změnit i při otevřeném okně (Zpět, AI). */
+    private readonly current: () => Model,
     private readonly net: D.Net,
     /** Dnešní den RRRR-MM-DD. */
     private readonly today: string,
     private readonly changed: () => void,
   ) {
-    const g = model.project.georef;
+    const g = this.model.project.georef;
     this.kept = isPlaced(g);
     if (this.kept) this.center = toJtsk(g, this.house);
+  }
+
+  private get model(): Model {
+    return this.current();
   }
 
   /** Střed domu ve stavbě (mm); bez stěn počátek. */
@@ -126,6 +137,7 @@ export class TerrainWizard {
 
   setZero(m: number) {
     this.zero = m;
+    this.zeroGiven = true;
     this.changed();
   }
 
@@ -151,8 +163,10 @@ export class TerrainWizard {
     const text = this.text.trim();
     if (!text) return Promise.resolve();
     return this.start(async (live) => {
+      this.lost = true;
       const places = await searchPlaces(this.net, text);
       if (!live()) return;
+      this.lost = false;
       this.places = places;
       this.picked = -1;
       if (places.length) await this.show(0, live);
@@ -167,8 +181,7 @@ export class TerrainWizard {
 
   /** Zkusit znovu po výpadku: hledání, nebo jen to, co se nestáhlo. */
   retry(): Promise<void> {
-    const { center } = this;
-    return this.area && center ? this.start((live) => this.load(live)) : this.search();
+    return this.area && !this.lost ? this.start((live) => this.load(live)) : this.search();
   }
 
   /** Stáhnout a pokračovat: doplní, co chybí, a připraví data do projektu. */
@@ -183,7 +196,7 @@ export class TerrainWizard {
       const photo = this.want.photo ? await D.framePhoto(this.net, gridBox(grid), this.size, area) : null;
       if (!live()) return;
       this.ready = { grid, photo, parcels: D.parcelsIn(area, grid, this.want) };
-      this.zero = this.zeroFor(grid);
+      if (!this.zeroGiven) this.zero = this.zeroFor(grid);
       this.jobs = [];
       this.step = 2;
     });
@@ -230,6 +243,8 @@ export class TerrainWizard {
     this.picked = i;
     this.center = place.at;
     this.kept = false;
+    this.elsewhere = true;
+    this.zeroGiven = false;
     this.area = { center: place.at };
     await this.load(live);
   }
@@ -254,7 +269,7 @@ export class TerrainWizard {
   /** ±0,000: co už projekt má; na novém místě výška terénu uprostřed domu na desetinu metru. */
   private zeroFor(grid: GridSource): number {
     const own = this.model.project.georef.elevationBpv;
-    if (own && (this.kept || !isPlaced(this.model.project.georef))) return own;
+    if (own && !(this.elsewhere && isPlaced(this.model.project.georef))) return own;
     const [e, n] = this.center as JtskPoint;
     return Math.round((gridHeightAt(grid, e, n) ?? 0) * 10) / 10;
   }
