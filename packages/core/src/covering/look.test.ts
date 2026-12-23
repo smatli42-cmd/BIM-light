@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { appearanceHatch } from '../appearance/pattern.ts';
 import { findAppearance } from '../appearance/project.ts';
 import { APPEARANCE_LIBRARY } from '../appearance/registry.ts';
-import { appearanceUsage } from '../commands/appearance/appearance.ts';
+import { appearanceUsage } from '../commands/appearance/usage.ts';
 import { vec } from '../geometry/index.ts';
 import { MATERIAL_LIBRARY } from '../material/library.ts';
 import { computeSchedule } from '../schedule/compute.ts';

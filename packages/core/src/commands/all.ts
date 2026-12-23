@@ -75,7 +75,13 @@ import { elementSetEdgeLevel } from './edit/edge-level.ts';
 import { OPENING_COMMANDS } from './opening/all.ts';
 import { WINDOW_COMMANDS } from './window/all.ts';
 import { ROOF_WINDOW_COMMANDS } from './roof-window/place.ts';
-import { materialCreate, materialDelete, materialDuplicate, materialUpdate } from './material/edit.ts';
+import {
+  materialCreate,
+  materialDelete,
+  materialDuplicate,
+  materialPurgeUnused,
+  materialUpdate,
+} from './material/edit.ts';
 import { wallTypeSetLayerMaterial } from './material/layer.ts';
 import { materialCreateMany, materialLoad } from './material/many.ts';
 import { APPEARANCE_COMMANDS } from './appearance/appearance.ts';
@@ -242,6 +248,7 @@ export const CORE_COMMANDS = [
   materialCreateMany,
   materialLoad,
   materialDelete,
+  materialPurgeUnused,
   ...HATCH_COMMANDS,
   ...APPEARANCE_COMMANDS,
   ...PRIORITY_COMMANDS,

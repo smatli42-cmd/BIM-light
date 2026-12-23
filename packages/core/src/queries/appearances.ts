@@ -1,7 +1,7 @@
 // Dotaz na knihovnu povrchů (navrh-povrchove-srafy 4.6, 8): AI z něj vybere povrch pro materiál nebo přetření.
 import { searchAppearances } from '../appearance/search.ts';
 import { categoryLabel } from '../appearance/types.ts';
-import { appearanceUsages } from '../commands/appearance/appearance.ts';
+import { appearanceUsages } from '../commands/appearance/usage.ts';
 import { S } from '../commands/schema.ts';
 import { appearanceHatch } from '../appearance/pattern.ts';
 import { defineQuery } from './types.ts';

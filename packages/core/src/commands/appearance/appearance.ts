@@ -10,8 +10,10 @@ import type { Model } from '../../model/types.ts';
 import { mapPaint } from '../../surface-pattern/override.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { APPEARANCE_COPY_COMMANDS } from './copy.ts';
 import { APPEARANCE_OWN_COMMANDS } from './own.ts';
 import { freeId, keepTiles, lower, putAppearance, shadeOf, sized, type Fields } from './shared.ts';
+import { appearanceUsage } from './usage.ts';
 
 const COLOR = { type: 'string', pattern: '^#[0-9a-fA-F]{6}$', description: 'barva #rrggbb' } as const;
 
@@ -103,24 +105,6 @@ export const appearanceUpdate = defineCommand<Fields & { appearanceId: string }>
   },
 });
 
-type Usage = { materials: number; types: number; faces: number };
-
-/** Použití všech povrchů jedním průchodem modelu (dotaz appearance.list – kontrola rozdílu). */
-export function appearanceUsages(model: Model): Map<string, Usage> {
-  const out = new Map<string, Usage>();
-  const at = (id: string) =>
-    out.get(id) ?? (out.set(id, { materials: 0, types: 0, faces: 0 }).get(id) as Usage);
-  for (const m of Object.values(model.materials)) if (m.appearanceId) at(m.appearanceId).materials++;
-  for (const t of Object.values(model.coveringTypes)) if (t.appearanceId) at(t.appearanceId).types++;
-  for (const e of Object.values(model.elements))
-    for (const s of Object.values(e.surfaces ?? {})) if (s.appearanceId) at(s.appearanceId).faces++;
-  return out;
-}
-
-/** Kolik materiálů, typů úprav a přetřených ploch povrch používá. */
-export const appearanceUsage = (model: Model, id: string): Usage =>
-  appearanceUsages(model).get(id) ?? { materials: 0, types: 0, faces: 0 };
-
 export const appearanceDelete = defineCommand<{ appearanceId: string; replacementId?: string }>({
   name: 'appearance.delete',
   label: 'Smazat povrch',
@@ -169,4 +153,5 @@ export const APPEARANCE_COMMANDS = [
   appearanceUpdate,
   appearanceDelete,
   ...APPEARANCE_OWN_COMMANDS,
+  ...APPEARANCE_COPY_COMMANDS,
 ] as const;

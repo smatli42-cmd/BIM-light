@@ -2,6 +2,7 @@
 // Plochy se počítají v jádře (`covering/surfaces.ts`) – jeden zdroj pro 3D, rozvinutý pohled i výkaz.
 import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
+import { coveringTypeAreas } from '../covering/area.ts';
 import { surfaceLook } from '../covering/color.ts';
 import { COVERING_MATERIALS, COVERING_TYPE_LIBRARY } from '../covering/library.ts';
 import { allSurfaces, roomSurfaces } from '../covering/surfaces.ts';
@@ -86,7 +87,7 @@ export const coveringTypeList = defineQuery<Record<string, never>, unknown>({
     'flooring / ceiling / skirting) a kindLabel, materialId a materialName, appearanceId (vlastní povrch, ' +
     'null = výchozí povrch materiálu), look = platný povrch (id, název, barva), tile = formát spárořezu ' +
     'spočtený z povrchu (mm, spára, barva spáry, zarovnání typu, vazba, natočení) u obkladu, dlažby, soklu ' +
-    'a kazetového podhledu, used = počet místností, které typ používají, source = klíč původu v knihovně ' +
+    'a kazetového podhledu, used = počet místností, které typ používají, area = jejich plocha s typem (m²), source = klíč původu v knihovně ' +
     '(coveringType.load), shade = kód odstínu NCS / RAL povrchu, manufacturer, product (prázdné = neurčeno).',
   group: 'Povrchy',
   params: S.object({}, []),
@@ -102,6 +103,7 @@ export const coveringTypeList = defineQuery<Record<string, never>, unknown>({
       look: lookOf(m, t),
       tile: coveringTile(m, t),
       used: coveringTypeUsage(m, t.id),
+      area: m2(coveringTypeAreas(m).get(t.id) ?? 0),
       source: t.source?.itemId ?? null,
       shade: coveringShade(m, t),
       manufacturer: t.manufacturer ?? '',

@@ -1,9 +1,10 @@
 // Příkazy materiálu (katalog šraf a materiálů): vytvoř, duplikuj, uprav, smaž (s náhradou).
 // Každý je jeden krok Undo (základ 6). Šrafu materiál jen odkazuje (základ 34).
 import { NO_PHYSICS, type Material, type MaterialCategory } from '../../material/types.ts';
-import { mapMaterials } from '../../material/holders.ts';
+import { mapMaterials, materialHolders } from '../../material/holders.ts';
 import { materialUsage } from '../../material/usage.ts';
 import { S } from '../schema.ts';
+import { keptTypes } from '../type-library/kept.ts';
 import { defineCommand, fail } from '../types.ts';
 import { freeName, MATERIAL_FIELDS, materialOf, putMaterial } from './shared.ts';
 
@@ -88,4 +89,17 @@ export const materialDelete = defineCommand<{ materialId: string; replacementId?
     const { [p.materialId]: _gone, ...materials } = m.materials;
     return { model: { ...m, materials } };
   },
+});
+
+export const materialPurgeUnused = defineCommand<Record<string, never>>({
+  name: 'material.purgeUnused',
+  label: 'Vyčistit nepoužité materiály',
+  description:
+    'Smaže materiály, které nemá žádná skladba, typ ani prvek (jako Purge v Revitu). Jeden materiál v projektu ' +
+    'vždy zůstane.',
+  group: 'Materiál',
+  params: S.object({}, []),
+  run: (m) => ({
+    model: { ...m, materials: keptTypes(m.materials, (id) => materialHolders(m, id).length > 0) },
+  }),
 });

@@ -1,5 +1,6 @@
 // Úpravy povrchů místností (prvky stavby 9, základ 14): typy, přiřazení, spočítané plochy, barva.
 export * from './types.ts';
+export * from './area.ts';
 export * from './library.ts';
 export * from './frame.ts';
 export * from './polygon.ts';

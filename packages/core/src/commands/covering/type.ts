@@ -138,19 +138,3 @@ export const coveringTypeUpdate = defineCommand<Editable & { typeId: Id }>({
   params: S.object({ typeId: S.id, ...COVERING_TYPE_FIELDS }, ['typeId']),
   run: (model, p) => ({ model: build(model, coveringTypeOf(model, p.typeId), p) }),
 });
-
-export const coveringTypeDuplicate = defineCommand<{ typeId: Id; name?: string }>({
-  name: 'coveringType.duplicate',
-  label: 'Kopie typu úpravy povrchu',
-  description: 'Zkopíruje typ úpravy (bez odkazu na knihovnu) pod novým názvem; vrací id kopie.',
-  group: GROUP,
-  params: S.object({ typeId: S.id, name: { type: 'string', description: 'název kopie' } }, ['typeId']),
-  run(model, p, ctx) {
-    const { source: _s, ...t } = coveringTypeOf(model, p.typeId);
-    const copy = { ...t, id: ctx.newId(), name: p.name?.trim() || `${t.name} (kopie)` };
-    return {
-      model: { ...model, coveringTypes: { ...model.coveringTypes, [copy.id]: copy } },
-      created: [copy.id],
-    };
-  },
-});

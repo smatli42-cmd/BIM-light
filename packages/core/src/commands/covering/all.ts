@@ -12,7 +12,8 @@ import {
   coveringUnmergePart,
 } from './division-parts.ts';
 import { styleSetTileJoints } from './style.ts';
-import { coveringTypeCreate, coveringTypeDuplicate, coveringTypeUpdate } from './type.ts';
+import { coveringTypeCreate, coveringTypeUpdate } from './type.ts';
+import { coveringTypeDuplicate, coveringTypePurgeUnused } from './type-copy.ts';
 import { coveringTypeDelete } from './type-delete.ts';
 import { coveringTypeLoad } from './type-load.ts';
 
@@ -21,6 +22,7 @@ export const COVERING_COMMANDS = [
   coveringTypeUpdate,
   coveringTypeDuplicate,
   coveringTypeDelete,
+  coveringTypePurgeUnused,
   coveringTypeLoad,
   coveringSetZones,
   coveringAssign,

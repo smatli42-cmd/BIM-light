@@ -7,7 +7,7 @@ export { connectionsWithin, specOf, type SpecConnection, type WallSpec } from '.
 export type { WallTransform } from './wall/copy.ts';
 export { MATERIAL_FIELDS } from './material/shared.ts';
 export { COVERING_TYPE_FIELDS } from './covering/type.ts';
-export { appearanceUsage, appearanceUsages } from './appearance/appearance.ts';
+export { appearanceUsage, appearanceUsages } from './appearance/usage.ts';
 export { LAYER_FIELDS } from './wall-type/shared.ts';
 export { STAIR_PIN_FIELDS } from './stair/intent.ts';
 export { STAIR_STEP_FIELDS } from './stair/step.ts';
