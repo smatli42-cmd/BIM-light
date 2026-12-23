@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { Bridge, type McpResult } from '../bridge.ts';
 import { LivePages } from '../live-pages.ts';
-import { INSTRUCTIONS } from '../instructions.ts';
+import { GUIDES } from '../guides.ts';
 import { Router } from '../router.ts';
 import { makePdf, pultShapes, type Shape } from './test-pdf.ts';
 import { stulShapes } from './test-pdf-pm2.ts';
@@ -121,7 +121,7 @@ describe(`${P}: měřítko a kóty`, () => {
     expect(p2?.cursor).toBeUndefined();
     expect((await dims({ cursor: '2' }))['error']).toMatchObject({ code: 'query' });
     expect((await dims({ region: 'R1', cursor: '' }))['error']).toMatchObject({ code: 'query' });
-    expect((await dims({ region: 'R1', cursor: null }))['error']).toMatchObject({ code: 'query' });
+    expect((await dims({ region: 'R1', cursor: null }))['error']).toMatchObject({ code: 'invalid-params' });
     expect((await dims({ frame: { scale: -1 } }))['error']).toMatchObject({ code: 'query' });
     expect((await dims({ region: 'R9' }))['error']).toMatchObject({ code: 'query' });
   });
@@ -138,9 +138,9 @@ describe(`${P}: měřítko a kóty`, () => {
   });
 
   it(`${P} přejímka 7: pokyny mostu – pdf_dims a frame, stav rovnou, ptej se jen na nejasné`, () => {
-    expect(INSTRUCTIONS).toMatch(/pdf_dims \{region\}/);
-    expect(INSTRUCTIONS).toMatch(/frame \{scale, origin\}/);
-    expect(INSTRUCTIONS).toMatch(/Stav rovnou/);
-    expect(INSTRUCTIONS).toMatch(/ptej se jen na nejasné: kóta nesouhlasí, chybí pohled, nečitelný text/);
+    expect(GUIDES.pdf.text).toMatch(/pdf_dims \{region\}/);
+    expect(GUIDES.pdf.text).toMatch(/frame \{scale, origin\}/);
+    expect(GUIDES.pdf.text).toMatch(/Stav rovnou/);
+    expect(GUIDES.pdf.text).toMatch(/ptej se jen na nejasné: kóta nesouhlasí, chybí pohled, nečitelný text/);
   });
 });

@@ -1,8 +1,9 @@
 // Soubor projektu pro most k AI (etapa K0): jediné místo, kde se čte a zapisuje disk (základy 9, 13 – jádro
 // soubory nezná). Formát je týž jako při uložení na webu (serializeProject, přípona .bim), takže výsledek jde
 // otevřít v aplikaci přes Soubor › Otevřít. Server pracuje jen se souborem, který mu klient zadá.
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { basename, extname, isAbsolute } from 'node:path';
+import { basename, extname, isAbsolute, resolve } from 'node:path';
 import {
   buildSample,
   createEmptyProject,
@@ -17,6 +18,16 @@ import {
 const OPEN_EXT = new Set(['.bim', '.json']);
 
 export class FileError extends Error {}
+
+/** Cesta pro porovnání: Windows nerozlišuje velikost písmen ani druh lomítka (D:\\Dum.bim = D:/dum.bim). */
+export const pathKey = (path: string): string => {
+  const full = resolve(path);
+  return process.platform === 'win32' ? full.toLowerCase() : full;
+};
+
+/** Otisk obsahu souboru; null = soubor není. Podle něj most pozná, že ho mezitím uložil někdo jiný. */
+export const fileStamp = (path: string): string | null =>
+  existsSync(path) ? createHash('sha1').update(readFileSync(path)).digest('hex') : null;
 
 function checkPath(path: string): string {
   if (!isAbsolute(path)) throw new FileError(`Cesta musí být úplná (např. D:/projekty/dum.bim): ${path}`);
@@ -84,7 +95,7 @@ export function writeProject(path: string, model: Model) {
 /** Cíl uložení: otevřený soubor, nebo nový. Jiný existující soubor jen s overwrite a jen projekt BIM-light
  *  (soubor .json, který není projekt – např. package.json – se nepřepíše nikdy). */
 export function saveTarget(current: string, given: string | undefined, overwrite: boolean): string {
-  if (!given || given === current) return current;
+  if (!given || (current && pathKey(given) === pathKey(current))) return current;
   checkPath(given);
   if (!existsSync(given)) return given;
   if (!overwrite) throw new FileError(`Soubor ${given} už existuje – přepsat jen s overwrite: true`);

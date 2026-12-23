@@ -60,7 +60,7 @@ describe(`${P}: seznam nástrojů`, () => {
     // 51: pdf_compare (porovnání model × výkres, navrh-pdf-podklad PM4).
     // 52: pdf_overlay (překryv výřezu PDF s díly modelu, fronta-nalezu-2 PK2-1).
     // 53: dxf_importFile (značky ze souboru DXF, navrh-znacky-2d Z4).
-    expect(tools.length).toBeLessThanOrEqual(53);
+    expect(tools.length).toBeLessThanOrEqual(54);
     for (const t of tools) {
       expect(t.name).toMatch(/^[a-zA-Z0-9_-]{1,64}$/);
       expect(t.inputSchema['type']).toBe('object');

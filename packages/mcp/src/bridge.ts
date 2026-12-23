@@ -5,17 +5,30 @@
 import {
   AiSession,
   aiTools,
+  createCoreRegistry,
   describeTool,
+  findCommands,
   LIVE_TOOLS,
   objectSchema,
   STAIR_TOOLSET,
   toToolName,
+  validate,
   withToolNames,
   type LiveCapture,
   type Model,
   type ToolDescription,
 } from '@bim-light/core';
-import { baseName, checkNewPath, FileError, openProject, saveTarget, writeProject } from './files.ts';
+import {
+  baseName,
+  checkNewPath,
+  FileError,
+  fileStamp,
+  openProject,
+  pathKey,
+  saveTarget,
+  writeProject,
+} from './files.ts';
+import { GUIDE_TOOL, GUIDE_TOOLS, guideReply } from './guides.ts';
 import { imageReply } from './image-file.ts';
 import type { ModelOutlines } from './pdf/compare-tool.ts';
 import { resolveSheetRefs } from './pdf/sheet-ref.ts';
@@ -40,7 +53,7 @@ export interface McpTool {
   name: string;
   description: string;
   inputSchema: Record<string, unknown>;
-  annotations: { readOnlyHint: boolean; destructiveHint?: boolean };
+  annotations: { readOnlyHint: boolean; destructiveHint?: boolean; openWorldHint: false };
 }
 
 /** Snímek plátna ze stránky (most naživo M2): PNG jako obrázek MCP a popis (pohled, podlaží, měřítko, velikost). */
@@ -51,7 +64,29 @@ function captureReply(d: LiveCapture): McpResult {
 }
 
 /** Nástroje, které mohou zahodit nebo přepsat práci (klient MCP je může nechat potvrdit). */
-const DESTRUCTIVE = new Set(['stair.delete', 'project.open', 'project.save', 'command.run']);
+const DESTRUCTIVE = new Set([
+  'stair.delete',
+  'project.open',
+  'project.newFromTemplate',
+  'project.save',
+  'template.saveAs',
+  'template.update',
+  'clipboard.saveFile',
+  'command.run',
+]);
+
+/** Model nemění (readOnly), ale zapisuje soubor nebo přepíná, kde se pracuje – klient je nesmí pouštět souběžně. */
+const SIDE_EFFECT = new Set(['clipboard.saveFile', 'app.use']);
+
+/** Nápovědy klientovi MCP; bez uvedení by specifikace brala každý zápis za ničivý a každý nástroj za přístup ven. */
+function annotationsOf(t: ToolDescription): McpTool['annotations'] {
+  const readOnlyHint = t.readOnly && !SIDE_EFFECT.has(t.name);
+  return {
+    readOnlyHint,
+    ...(readOnlyHint ? {} : { destructiveHint: DESTRUCTIVE.has(t.name) }),
+    openWorldHint: false,
+  };
+}
 
 /** Jméno pro podobu výsledku: command.run s drawing.render vrátí obrázek jako drawing_render. */
 export const replyName = (name: string, args: Record<string, unknown>): string =>
@@ -63,6 +98,16 @@ const toolArgs = (name: string, args: Record<string, unknown>): Record<string, u
     ? (args['args'] as Record<string, unknown>)
     : args;
 
+const changedOnDisk = (path: string) =>
+  `Soubor ${path} od otevření změnil někdo jiný (program nebo jiné okno AI) – uložením by se jeho změny ztratily. ` +
+  'Řekni to uživateli: buď ulož jinam (path), nebo přepiš (overwrite: true), nebo soubor otevři znovu a úpravu zopakuj.';
+
+/** Šablona nového projektu bez otisků položek (ty potřebuje jen program). */
+function templateInfo(m: Model) {
+  const t = m.project.templateRef;
+  return t ? { id: t.id, name: t.name, version: t.version } : null;
+}
+
 /** Nástroje šablon běží asynchronně (složka šablon přes Platform) – volá je Router přes templateTool. */
 export const TEMPLATE_TOOL_NAMES = new Set(TEMPLATE_TOOLS.map((t) => t.name));
 
@@ -71,14 +116,21 @@ export class Bridge {
   private path = '';
   /** Model naposledy otevřený nebo uložený – jiný model v sezení = neuložené změny. */
   private saved: Model | null = null;
+  /** Otisk souboru při otevření nebo posledním uložení – jiný na disku = mezitím ho uložil někdo jiný. */
+  private stamp: string | null = null;
   /** Jméno MCP → jméno v registru / sezení. */
   private readonly byMcp = new Map<string, ToolDescription>();
   private readonly known: Set<string>;
   /** Otevřené listy PDF (pdf_open); s projektem nesouvisí. */
   private readonly sheets = new Sheets();
+  private readonly registry = createCoreRegistry();
+
+  /** Nástroje mostu (ne registru a sezení). */
+  private readonly own: ReadonlySet<string>;
 
   constructor() {
-    const tools = [
+    const own = [
+      ...GUIDE_TOOLS,
       ...PROJECT_TOOLS,
       ...TEMPLATE_TOOLS,
       ...STANDARDS_TOOLS,
@@ -86,8 +138,9 @@ export class Bridge {
       ...DXF_TOOLS,
       ...LIVE_TOOLS,
       ...PDF_TOOLS,
-      ...aiTools(),
     ];
+    const tools = [...own, ...aiTools()];
+    this.own = new Set(own.map((t) => t.name));
     for (const t of tools) this.byMcp.set(toToolName(t.name), t);
     this.known = new Set(tools.map((t) => t.name));
   }
@@ -97,10 +150,7 @@ export class Bridge {
       name,
       description: describeTool(t),
       inputSchema: objectSchema(t.inputSchema),
-      annotations: {
-        readOnlyHint: t.readOnly,
-        ...(DESTRUCTIVE.has(t.name) ? { destructiveHint: true } : {}),
-      },
+      annotations: annotationsOf(t),
     }));
   }
 
@@ -118,6 +168,17 @@ export class Bridge {
     return this.session;
   }
 
+  /**
+   * Parametry nástrojů, které obsluhuje most sám (soubor, šablony, PDF, program); příkazy registru si je kontrolují
+   * samy. null = v pořádku.
+   */
+  checkArgs(mcpName: string, args: Record<string, unknown>): McpResult | null {
+    const t = this.byMcp.get(mcpName);
+    if (!t || !this.own.has(t.name)) return null;
+    const bad = validate(t.inputSchema, args);
+    return bad.length ? error('invalid-params', bad.slice(0, 5).join('; ')) : null;
+  }
+
   /** Popis nástroje k jménu z MCP (stair_create → stair.create). */
   tool(mcpName: string): ToolDescription | undefined {
     return this.byMcp.get(mcpName);
@@ -125,7 +186,7 @@ export class Bridge {
 
   /** Výsledek nástroje pro klienta MCP: kresba jako obrázek PNG, jinak JSON s doplněným `tool` u oprav. */
   reply(name: string, data: unknown, args: Record<string, unknown> = {}): McpResult {
-    if (replyName(name, args) === 'drawing.render') return imageReply(data, toolArgs(name, args)['path']);
+    if (replyName(name, args) === 'drawing.render') return imageReply(data, toolArgs(name, args));
     if (name === 'app.capture') return captureReply(data as LiveCapture);
     return { content: [text(withToolNames(data, this.known))] };
   }
@@ -133,6 +194,7 @@ export class Bridge {
   callTool(mcpName: string, args: Record<string, unknown> = {}): McpResult {
     const t = this.byMcp.get(mcpName);
     if (!t) return error('unknown-tool', `Nástroj ${mcpName} neexistuje (seznam nástrojů)`);
+    if (t.name === GUIDE_TOOL) return guideReply(args['topic']);
     try {
       if (t.name === 'project.open') return this.open(args);
       if (t.name === 'project.save') return this.save(args);
@@ -144,6 +206,9 @@ export class Bridge {
       return error('async', `${mcpName} běží přes Router (templateTool, standardsTool, pdfTool)`);
     if (t.name.startsWith('app.'))
       return error('no-app', 'Žádná stránka BIM-light není připojená (app_list)');
+    // Hledání v registru projekt nepotřebuje – AI se smí rozhlédnout, než něco otevře.
+    if (!this.session && t.name === 'command.find')
+      return { content: [text(findCommands(this.registry, args))] };
     if (!this.session)
       return error(
         'no-project',
@@ -178,6 +243,7 @@ export class Bridge {
     });
     this.saved = model;
     this.path = path;
+    this.stamp = fileStamp(path);
     const summary = this.session.call('project.summary').data;
     return { content: [text({ ...info, view3d: NO_3D_HINT, summary })] };
   }
@@ -220,7 +286,7 @@ export class Bridge {
       const nameArg = typeof args['name'] === 'string' ? args['name'] : '';
       const model = await modelFromTemplate(args, nameArg || baseName(path));
       writeProject(path, model);
-      return this.adopt(model, path, { path, created: true, template: model.project.templateRef });
+      return this.adopt(model, path, { path, created: true, template: templateInfo(model) });
     } catch (e) {
       if (e instanceof FileError) return error('file', e.message);
       if (e instanceof Error) return error('template', e.message);
@@ -249,9 +315,14 @@ export class Bridge {
       return error('batch-open', 'Dávka je otevřená – nejdřív ai_batch commit (nebo rollback), pak ulož');
     const given = typeof args['path'] === 'string' ? args['path'] : undefined;
     const target = saveTarget(this.path, given, args['overwrite'] === true);
+    const other = pathKey(target) !== pathKey(this.path);
+    const now = fileStamp(target);
+    if (!other && now !== null && now !== this.stamp && args['overwrite'] !== true)
+      return error('changed-on-disk', changedOnDisk(target));
     writeProject(target, this.session.model);
     this.saved = this.session.model;
     this.path = target;
+    this.stamp = fileStamp(target);
     return { content: [text({ saved: target, hint: 'Na webu: Soubor › Otevřít a vyber tento soubor.' })] };
   }
 }

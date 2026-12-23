@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { WARN_NO_VECTORS } from '@bim-light/core';
 import { Bridge, type McpResult } from '../bridge.ts';
-import { INSTRUCTIONS } from '../instructions.ts';
+import { GUIDES } from '../guides.ts';
 import { LivePages } from '../live-pages.ts';
 import { Router } from '../router.ts';
 import { makePdf, pultShapes, rect } from './test-pdf.ts';
@@ -156,10 +156,10 @@ describe(`${P}: varianty PDF a pdf_render`, () => {
 
 describe(`${P}: pokyny pro AI`, () => {
   it(`${P}: pokyny mostu vedou k pdf_open / pdf_query / pdf_render a k tabulce „co jsem přečetl“`, () => {
-    expect(INSTRUCTIONS).toMatch(/pdf_open \{path\}/);
-    expect(INSTRUCTIONS).toMatch(/pdf_query/);
-    expect(INSTRUCTIONS).toMatch(/pdf_render/);
-    expect(INSTRUCTIONS).toMatch(/co jsem přečetl/);
+    expect(GUIDES.pdf.text).toMatch(/pdf_open \{path\}/);
+    expect(GUIDES.pdf.text).toMatch(/pdf_query/);
+    expect(GUIDES.pdf.text).toMatch(/pdf_render/);
+    expect(GUIDES.pdf.text).toMatch(/co jsem přečetl/);
   });
 });
 
@@ -167,11 +167,15 @@ describe(`${P}: odolnost (kontrola rozdílu PM1)`, () => {
   it(`${P}: page jako necelé číslo, složka místo souboru a bbox bez čísel vrátí chybu, ne výjimku`, async () => {
     const r = router();
     const path = await write('pult-chyby.pdf', { layers: true });
-    expect(json(await r.callTool('pdf_open', { path, page: 1.5 }))['error']).toMatchObject({ code: 'file' });
+    expect(json(await r.callTool('pdf_open', { path, page: 1.5 }))['error']).toMatchObject({
+      code: 'invalid-params',
+    });
     expect(json(await r.callTool('pdf_open', { path: dir }))['error']).toMatchObject({ code: 'file' });
     const sheet = json(await r.callTool('pdf_open', { path }))['sheet'];
     const bbox = { x0: 0, y0: 0, x1: 'x', y1: 10 };
-    expect(json(await r.callTool('pdf_render', { sheet, bbox }))['error']).toMatchObject({ code: 'query' });
+    expect(json(await r.callTool('pdf_render', { sheet, bbox }))['error']).toMatchObject({
+      code: 'invalid-params',
+    });
   });
 
   it(`${P}: naposledy použitý list zůstane v paměti i po otevření devátého`, async () => {

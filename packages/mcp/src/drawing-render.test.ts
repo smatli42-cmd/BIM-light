@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Bridge, type McpResult } from './bridge.ts';
-import { INSTRUCTIONS } from './instructions.ts';
+import { GUIDES } from './guides.ts';
 import { isPng } from './png.ts';
 
 const P = 'pruzkum pult recepce MCP (2026-12-17) / drawing_render pohledů';
@@ -72,7 +72,7 @@ describe(P, () => {
   });
 
   it(`${P}: pokyny serveru zmiňují drawing_render pro nábytek a pohledy`, () => {
-    expect(INSTRUCTIONS).toMatch(/drawing_render \{viewId\}/);
-    expect(INSTRUCTIONS).toMatch(/cabinet\.createDrawingViews/);
+    expect(GUIDES.vykresy.text).toMatch(/drawing_render \{viewId\}/);
+    expect(GUIDES.vykresy.text).toMatch(/cabinet\.createDrawingViews/);
   });
 });

@@ -2,7 +2,7 @@
 // krátkým id. Id = otisk cesty, času změny, velikosti, stránky a voleb čištění – týž soubor dá totéž id,
 // změněný soubor nové (PM1 přejímka 5). Drží se nejvýš MAX_SHEETS listů (vypadne nejdéle nepoužitý).
 import { createHash } from 'node:crypto';
-import { readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
 import {
   cleanSheet,
@@ -52,6 +52,7 @@ export function sheetId(
 /** Bajty souboru po kontrole cesty; každá chyba je FileError (most ji vrátí jako error: file). */
 function readPdfFile(path: string): { bytes: Uint8Array; mtimeMs: number; size: number } {
   if (!isAbsolute(path)) throw new FileError(`Cesta musí být úplná (např. D:/podklady/vykres.pdf): ${path}`);
+  if (!existsSync(path)) throw new FileError(`Soubor neexistuje: ${path}`);
   try {
     const st = statSync(path);
     if (!st.isFile()) throw new Error('není to soubor');

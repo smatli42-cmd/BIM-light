@@ -20,10 +20,16 @@ export const LIVE_TOOLS: readonly ToolDescription[] = [
       'klikne Soubor › Připojit AI – tlačítko tohoto okna bude první se „volá vás“ a stránka se k jedinému ' +
       'volajícímu připojí sama; pak znovu app_list a app_use. bridgeError = všechny porty mostu drží jiná ' +
       'okna – řekni to uživateli. ' +
+      'label = čemu se v tomto okně věnuješ (2–4 slova, např. „pult recepce“) – uživatel podle něj okno pozná. ' +
+      'waiting u stránky = uživatel ještě vybírá okno. update = most a program jsou různě staré, řekni to uživateli. ' +
       'Bez cesty k souboru pracuj v otevřeném programu: app_list, pak app_use.',
-    inputSchema: EMPTY,
+    inputSchema: {
+      type: 'object',
+      properties: { label: { type: 'string', description: 'čemu se v tomto okně věnuješ (do 40 znaků)' } },
+      additionalProperties: false,
+    },
     readOnly: true,
-    examples: [{}],
+    examples: [{ label: 'pult recepce' }, {}],
   },
   {
     name: 'app.use',

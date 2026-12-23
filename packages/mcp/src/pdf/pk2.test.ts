@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Bridge, type McpResult } from '../bridge.ts';
-import { INSTRUCTIONS } from '../instructions.ts';
+import { GUIDES } from '../guides.ts';
 import { LivePages } from '../live-pages.ts';
 import { Router } from '../router.ts';
 import { buildPm4Counter, type RunFn } from './test-counter-pm4.ts';
@@ -72,9 +72,9 @@ describe(`${P}: kontrola mostu po druhém testu pultu (PK2)`, () => {
   });
 
   it(`${P} PK2-2: pokyny mostu – dva pohledy na díl, rozpor detailu s celkem hlásit, neověřeno není shoda`, () => {
-    expect(INSTRUCTIONS).toMatch(/dvou pohledů/);
-    expect(INSTRUCTIONS).toMatch(/přednost (má )?řez/);
-    expect(INSTRUCTIONS).toMatch(/unverified/);
-    expect(INSTRUCTIONS).toMatch(/pdf_overlay/);
+    expect(GUIDES.pdf.text).toMatch(/dvou pohledů/);
+    expect(GUIDES.pdf.text).toMatch(/přednost (má )?řez/);
+    expect(GUIDES.pdf.text).toMatch(/unverified/);
+    expect(GUIDES.pdf.text).toMatch(/pdf_overlay/);
   });
 });

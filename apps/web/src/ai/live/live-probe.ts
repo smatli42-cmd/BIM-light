@@ -52,6 +52,7 @@ function hello(s: Session): LiveHello {
     projectId: s.model.project.id,
     url: typeof location === 'undefined' ? '' : location.href,
     busy: busyOf(s),
+    choosing: true,
   };
 }
 

@@ -42,7 +42,8 @@ AI pracuje přímo v projektu, který máš otevřený, jako MCP pro 3ds Max neb
    připojit: tlačítko ukáže složku okna, čas spuštění a port, např. „Claude Code · BIM-light · od 10:42 ·
    nejnovější · port 17323“. Po `app_list` most toho okna 2 minuty **volá**: v nabídce je první, tučně
    s „· volá vás“, a když volá jen on, program se k němu připojí sám bez výběru (i když nabídku už máš
-   otevřenou). Když se do 2 minut nepřipojíš, most spojení zase zavře – stačí znovu „připoj se“. Stránka od mostu dostane jen název složky (poslední část cesty), ne celou cestu; „nejnovější“ se
+   otevřenou). Když se do 2 minut nepřipojíš, most spojení zase zavře – stačí znovu „připoj se“. Za složkou může být krátký popis práce, který doplní AI („BIM-light – pult recepce“).
+   Stránka od mostu dostane jen název složky (poslední část cesty), ne celou cestu; „nejnovější“ se
    ukáže, jen když čas znají všechny mosty.
    Chrome se u webové verze při prvním připojení zeptá na přístup k místní síti – povol.
 3. V Claude Code napiš úkol **bez cesty k souboru**: „v otevřeném projektu udělej přímé schodiště podél levé
@@ -76,7 +77,7 @@ schodiště o stupeň a zkontroluj to snímkem“. Zkus to na ukázce [Most – 
 ## Co AI dostane
 
 Sadu nástrojů pro schodiště a soubor (asi 40) a k tomu obecný přístup k celému registru programu
-(`command_find`, `command_run` – asi 460 příkazů a dotazů, tytéž, které volá myš). Sada: soubor (`project_open`, `project_save`), přehled
+(`command_find`, `command_run` – asi 900 příkazů a dotazů, tytéž, které volá myš). Sada: soubor (`project_open`, `project_save`), přehled
 (`project_summary`), okolí schodiště (`stair_context` – výška k překonání, spodní líc stropu, líce stěn,
 dveře a okna, místnosti; u velkého projektu nejvýš 40 položek na skupinu), co jsi nakreslil 2D kresbou
 (`input_shapes` – „ukázat místo popsat“: tvar stupně nakreslíš, AI ho předá jako `shapeId`), návrh tvaru
@@ -98,6 +99,8 @@ nová verze – [Převzít nastavení](napoveda:prevzit-nastaveni)).
 - **Dávka = jeden krok Zpět:** celou úpravu podle jedné věty dělá AI v dávce (`ai_batch` begin / commit);
   `rollback` ji zahodí celou.
 - AI se drží pravidla: nejvýš tři kola oprav, změnu půdorysu, kterou jsi nezadal, s tebou nejdřív potvrdí.
+- **Návody po tématech:** AI při připojení dostane jen krátké zásady; podrobnosti (práce v programu, soubor, schodiště,
+  nábytek, PDF, výkresy, přenos) si přečte nástrojem `guide`, až když je potřebuje.
 - **Mimo schodiště:** `command_find` bez dotazu ukáže oblasti (wall, slab, storey, room…) s počty, s dotazem
   („posun stěny“) příkazy a jejich zkrácené parametry; `command_run {name, args}` příkaz spustí. Soubor `.bim`
   AI nikdy nepřepisuje jako text – každá změna jde přes příkazy programu.
@@ -154,7 +157,8 @@ Typ stejného jména s jiným obsahem vznikne jako „Název (2)“ – AI ti ř
 ## Bezpečnost
 
 - Most pracuje **jen se souborem, který mu zadáš** (úplná cesta, přípona `.bim`); jiný existující soubor
-  nepřepíše bez výslovného `overwrite`. Neumí spouštět kód.
+  (ani obrázek) nepřepíše bez výslovného `overwrite`. Uložil-li tvůj otevřený soubor mezitím někdo jiný (program, jiné
+  okno AI), most ho nepřepíše a zeptá se. Neumí spouštět kód.
 - **Naživo – jen localhost:** most poslouchá jen na tomto počítači (adresa 127.0.0.1, porty 17321–17340) a přijme
   spojení jen od stránky BIM-light (místní vývojová verze nebo web na GitHub Pages); cizí web ani jiný počítač se
   nepřipojí. Spojení otevíráš jen ty (*Soubor › Připojit AI*), nikdy samo, a pruh nahoře ukazuje, že je AI
@@ -163,6 +167,11 @@ Typ stejného jména s jiným obsahem vznikne jako „Název (2)“ – AI ti ř
 
 ## Časté potíže
 
+- **AI hlásí „most je starší než program“** – složka, ze které most běží, nemá poslední verzi. AI řekne, která složka to je;
+  stačí v ní `git pull --ff-only` a `npm install` (AI to může udělat za tebe) a okno Claude Code spustit znovu. Píše-li
+  „stačí restart“, spusť jen znovu okno.
+- **AI hlásí „program je odpojený“** – rozdělaná úprava se vrátila a AI dál nic nezapisuje, dokud program znovu nepřipojíš
+  (*Soubor › Připojit AI*).
 - **Připojit AI hlásí „Most k AI nenalezen“** – v okně Claude Code jsi ještě nenapsal „připoj se k BIM-light“
   (most otevře spojení až na požádání AI, nejvýš 2 minuty bez připojení), Claude Code s mostem neběží, nebo
   běží starší most (spusť Claude Code znovu po `git pull`). Porty 17321–17340 nesmí blokovat jiný program.

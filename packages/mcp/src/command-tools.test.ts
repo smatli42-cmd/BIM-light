@@ -32,11 +32,11 @@ describe(`${P}`, () => {
     const tools = new Bridge().listTools();
     const find = tools.find((t) => t.name === 'command_find');
     const run = tools.find((t) => t.name === 'command_run');
-    expect(find?.annotations).toEqual({ readOnlyHint: true });
-    expect(run?.annotations).toEqual({ readOnlyHint: false, destructiveHint: true });
+    expect(find?.annotations).toEqual({ readOnlyHint: true, openWorldHint: false });
+    expect(run?.annotations).toEqual({ readOnlyHint: false, destructiveHint: true, openWorldHint: false });
     expect(run?.description).toMatch(/nikdy/);
     expect(INSTRUCTIONS).toContain(REGISTRY_GUIDE);
-    expect(REGISTRY_GUIDE).toMatch(/stěny, desky, podlaží, místnosti, okna/);
+    expect(REGISTRY_GUIDE).toMatch(/stěny, desky, podlaží, místnosti, okna, střechy/);
     expect(REGISTRY_GUIDE).toMatch(/nikdy nepřepisuj jako text/);
   });
 

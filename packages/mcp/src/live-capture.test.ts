@@ -4,7 +4,7 @@
 import { LIVE_PROTOCOL_VERSION, parseBridgeMessage, type ToolReply } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { Bridge, type McpResult } from './bridge.ts';
-import { INSTRUCTIONS } from './instructions.ts';
+import { GUIDES } from './guides.ts';
 import { LivePages, type PageSocket } from './live-pages.ts';
 import { isPng, svgToPng } from './png.ts';
 import { Router } from './router.ts';
@@ -113,7 +113,7 @@ describe(`${P} – ověření snímkem přes most`, () => {
 
 describe(`${P} – pokyny mostu`, () => {
   it(`${P} / RC 7: po zápisu app_capture a app_state (chyby), čísla z stair_get / stair_check, tři kola`, () => {
-    const loop = INSTRUCTIONS.slice(INSTRUCTIONS.indexOf('Ověřovací smyčka'));
+    const loop = GUIDES.program.text.slice(GUIDES.program.text.indexOf('Ověřovací smyčka'));
     for (const w of ['app_capture', 'app_state', 'errors', 'stair_get', 'stair_check', 'tři kola'])
       expect(loop, w).toContain(w);
   });

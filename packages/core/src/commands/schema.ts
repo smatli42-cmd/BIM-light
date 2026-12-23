@@ -41,11 +41,16 @@ function checkNumber(s: JsonSchema, v: number, at: string, out: string[]) {
 
 function checkObject(s: JsonSchema, v: Record<string, unknown>, at: string, out: string[]) {
   for (const key of s.required ?? []) if (!Object.hasOwn(v, key)) out.push(`${at}.${key}: chybí`);
+  // AI podle seznamu opraví volání napoprvé, nemusí znovu číst celé schéma.
+  let allowed = ` (jde: ${Object.keys(s.properties ?? {}).join(', ') || 'žádný'})`;
   for (const [key, val] of Object.entries(v)) {
     // Jen vlastní klíče: `constructor` a spol. jsou zděděné, ne popsané parametry.
     const sub = s.properties && Object.hasOwn(s.properties, key) ? s.properties[key] : undefined;
     if (sub) validate(sub, val, `${at}.${key}`, out);
-    else if (s.additionalProperties === false) out.push(`${at}.${key}: neznámý parametr`);
+    else if (s.additionalProperties === false) {
+      out.push(`${at}.${key}: neznámý parametr${allowed}`);
+      allowed = '';
+    }
   }
 }
 

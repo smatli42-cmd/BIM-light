@@ -13,6 +13,7 @@ interface Params {
   stairId?: string;
   viewId?: string;
   path?: string;
+  overwrite?: boolean;
   kind?: RenderKind;
   margin?: number;
   width?: number;
@@ -28,7 +29,7 @@ export const drawingRender = defineQuery<Params, unknown>({
     'kamery) – např. pohledy z cabinet.createDrawingViews ' +
     '(id v cabinet.drawing); kresba jako na výkresovém listu, výřez pohledu nebo celá kresba s okrajem margin ' +
     '(mm na papíře, výchozí 10); viewId má přednost před stairId, kind a scale platí jen pro schodiště. path = ' +
-    'úplná cesta souboru .png nebo .svg, kam most MCP obrázek uloží (existující soubor přepíše). ' +
+    'úplná cesta souboru .png nebo .svg, kam most MCP obrázek uloží (existující soubor, který nevznikl v tomto okně, jen s overwrite: true). ' +
     'Jinak schodiště stairId: kind plan = půdorys podlaží ve výřezu kolem schodiště se ' +
     'všemi čísly stupňů, délkou a šířkou (výchozí), section = řez v ose prvního ramene s výškou H. Kresba je ' +
     'stejná jako na webu (pera, typy čar, značka podle ČSN). margin = okraj výřezu (mm, výchozí 1000), width ' +
@@ -43,6 +44,7 @@ export const drawingRender = defineQuery<Params, unknown>({
         description: 'GlobalId pohledu, řezu, výkresu místnosti, výkazu nebo 3D pohledu',
       },
       path: { type: 'string', description: 'jen most MCP: úplná cesta .png / .svg pro uložení obrázku' },
+      overwrite: { type: 'boolean', description: 'jen most MCP: přepsat existující cizí obrázek' },
       kind: S.enumOf(['plan', 'section'], 'plan = půdorys (výchozí), section = řez'),
       margin: S.number('okraj: u schodiště mm modelu (výchozí 1000), u viewId mm papíru (výchozí 10)', {
         minimum: 0,

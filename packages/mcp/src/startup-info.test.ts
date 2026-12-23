@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { Bridge, type McpResult } from './bridge.ts';
-import { INSTRUCTIONS } from './instructions.ts';
+import { GUIDES } from './guides.ts';
 import { makePdf, titleShapes } from './pdf/test-pdf.ts';
 import { BRIDGE_VERSION } from './version.ts';
 
@@ -32,10 +32,10 @@ describe('fronta-nalezu-2: úvodní informace mostu', () => {
 
   it('fronta PK3-4: project_open řekne, že 3D vyžaduje připojený program', () => {
     const r = new Bridge().callTool('project_open', { path: join(dir, 'a.bim'), create: true });
-    expect(json(r)['view3d']).toMatch(/3D vyžaduje připojený program/);
+    expect(json(r)['view3d']).toMatch(/3D okna vyžaduje připojený program.*view3d\.list/);
   });
 
   it('fronta PK3-1: pokyny mají příklad zaoblení jen na koncích = samostatné díly', () => {
-    expect(INSTRUCTIONS).toMatch(/zaoblení jen na koncích\) je soubor samostatných dílů/);
+    expect(GUIDES.pdf.text).toMatch(/zaoblení jen na koncích\) je soubor samostatných dílů/);
   });
 });

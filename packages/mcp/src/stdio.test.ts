@@ -1,5 +1,6 @@
 // Skutečné spojení klienta MCP se serverem přes stdio (jako Claude Code): spuštění spouštěče, seznam nástrojů
 // a jedno volání. Bez sítě.
+import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -7,6 +8,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { WebSocket } from 'ws';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 
 const P = 'navrh-schodiste-2 / K0 (most k AI)';
@@ -21,6 +23,39 @@ const listening = (port: number) =>
   });
 
 describe(`${P}: server přes stdio`, () => {
+  it('STAV-ai / kontrola mostu 2026-12-23: konec Claude Code ukončí most i s připojenou stránkou, port se uvolní', async () => {
+    const env = { ...process.env, BIM_LIGHT_LIVE_PORTS: '17392', CLAUDE_PROJECT_DIR: '/data/pult' };
+    const p = spawn(process.execPath, [BIN], { stdio: ['pipe', 'pipe', 'ignore'], env });
+    const exit = new Promise<number | null>((resolve) => p.once('exit', resolve));
+    const reply = (id: number, method: string, params: object) =>
+      new Promise<string>((resolve) => {
+        const on = (d: Buffer) => {
+          if (!d.toString().includes(`"id":${id}`)) return;
+          p.stdout.off('data', on);
+          resolve(d.toString());
+        };
+        p.stdout.on('data', on);
+        p.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`);
+      });
+    try {
+      const clientInfo = { name: 'test', version: '0' };
+      await reply(1, 'initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo });
+      const list = await reply(2, 'tools/call', { name: 'app_list', arguments: {} });
+      expect(list).toMatch(/folder\\":\\"pult/);
+      const ws = new WebSocket('ws://127.0.0.1:17392', { origin: 'http://localhost:5173' });
+      const closed = new Promise<number>((resolve) => ws.once('close', resolve));
+      const hello = { type: 'hello', protocol: 1, appVersion: 't', schemaVersion: 1, projectName: 'Dům' };
+      ws.once('open', () => ws.send(JSON.stringify({ ...hello, url: 'x', busy: false })));
+      await new Promise((resolve) => ws.once('message', resolve));
+      p.stdin.end();
+      expect(await exit).toBe(0);
+      expect(await closed).toBe(1001);
+      expect(await listening(17392)).toBe(false);
+    } finally {
+      p.kill();
+    }
+  }, 30_000);
+
   it(`${P}: klient MCP se připojí, vidí nástroje a pokyny, založí projekt z ukázky`, async () => {
     const dir = mkdtempSync(join(tmpdir(), 'bim-stdio-'));
     const client = new Client({ name: 'test', version: '0.0.0' });
@@ -34,7 +69,7 @@ describe(`${P}: server přes stdio`, () => {
       }),
     );
     try {
-      expect(client.getInstructions()).toMatch(/stair_context/);
+      expect(client.getInstructions()).toMatch(/command_find/);
       const { tools } = await client.listTools();
       expect(tools.map((t) => t.name)).toContain('stair_create');
       const path = join(dir, 'hala.bim').replace(/\\/g, '/');

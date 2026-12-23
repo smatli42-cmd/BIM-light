@@ -35,13 +35,18 @@ export const PROJECT_TOOLS: readonly ToolDescription[] = [
     description:
       'Uloží projekt do otevřeného souboru (nebo do path = Uložit jako; existující cizí soubor jen ' +
       's overwrite, a jen soubor, který je projekt BIM-light). Otevřená dávka (ai.batch) uložení brání. ' +
+      'changed-on-disk = soubor od otevření změnil někdo jiný (program, jiné okno): zeptej se uživatele. ' +
       'Připojený program s týmž projektem soubor sám načte (výsledek program › reloaded; neuložené změny v něm ' +
       '= dotaz uživatele, odmítnutí = program › refused); jinak ho uživatel otevře Soubor › Otevřít.',
     inputSchema: {
       type: 'object',
       properties: {
         path: { type: 'string', description: 'jiný soubor .bim (Uložit jako)' },
-        overwrite: { type: 'boolean', description: 'přepsat existující jiný soubor' },
+        overwrite: {
+          type: 'boolean',
+          description:
+            'přepsat existující jiný soubor, nebo otevřený soubor, který mezitím uložil někdo jiný',
+        },
       },
       additionalProperties: false,
     },
@@ -52,5 +57,5 @@ export const PROJECT_TOOLS: readonly ToolDescription[] = [
 
 /** V úvodní odpovědi souboru (fronta PK3-4): bez programu 3D obraz není. */
 export const NO_3D_HINT =
-  '3D vyžaduje připojený program: snímek 3D (app_view, app_capture) jde jen po app_list → app_use; ' +
-  'drawing_render kreslí jen 2D pohledy a řezy.';
+  'Snímek 3D okna vyžaduje připojený program (app_list → app_use, app_view, app_capture); v souboru nakreslí ' +
+  'drawing_render čárový 3D pohled (viewId z view3d.list), půdorysy a řezy.';

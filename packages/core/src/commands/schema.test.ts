@@ -7,7 +7,8 @@ describe('základ 15 / fronta 01-9: kontrola parametrů', () => {
     const s = S.object({ a: { type: 'number' } }, []);
     const v = JSON.parse('{"constructor": 1, "__proto__": {}, "toString": 2}') as unknown;
     expect(validate(s, v)).toEqual([
-      'params.constructor: neznámý parametr',
+      // První neznámý parametr řekne i ty, které jdou (kontrola mostu 2026-12-23).
+      'params.constructor: neznámý parametr (jde: a)',
       'params.__proto__: neznámý parametr',
       'params.toString: neznámý parametr',
     ]);

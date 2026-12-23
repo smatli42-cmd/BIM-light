@@ -163,6 +163,16 @@ function readSource(args: Record<string, unknown>): Promise<unknown> | unknown {
   return typeof path === 'string' ? readSourceFile(path) : readTemplate(id as string, args);
 }
 
+interface Report {
+  items: { action: string | null; state: string }[];
+}
+
+/** Zpráva o sloučení bez shodných položek (u domu jinak přes 60 000 znaků). */
+const briefReport = (r: Report) => ({
+  ...r,
+  items: r.items.filter((i) => (i.action && i.action !== 'same') || i.state !== 'same'),
+});
+
 interface Preview {
   parts: { key: string; items: { action: string | null; state: string }[] }[];
 }
@@ -202,7 +212,7 @@ async function status(args: Record<string, unknown>, call: CoreCall): Promise<un
 
 interface Merged {
   project: Model;
-  report: unknown;
+  report: Report;
   link: TemplateRef | null;
   summary: unknown;
 }
@@ -218,11 +228,17 @@ async function update(args: Record<string, unknown>, call: CoreCall): Promise<un
   if (!old.ok) throw new FileError(old.error);
   const template = JSON.parse(serializeTemplate(old.template)) as unknown;
   const m = await core<Merged>(call, 'template.merge', { template, ...pickArgs(args) });
-  if (args['dryRun'] === true) return { dryRun: true, report: m.report };
+  if (args['dryRun'] === true) return { dryRun: true, report: briefReport(m.report) };
   const { name, description } = old.template;
   const saved = await store(args).save(m.project, { name, description, replaceId: id });
   if (m.link) await core(call, 'project.linkTemplate', { ...m.link, version: saved.version });
-  return { id: saved.id, name: saved.name, version: saved.version, report: m.report, summary: m.summary };
+  return {
+    id: saved.id,
+    name: saved.name,
+    version: saved.version,
+    report: briefReport(m.report),
+    summary: m.summary,
+  };
 }
 
 const HANDLERS: Record<string, (args: Record<string, unknown>, call: CoreCall) => Promise<unknown>> = {

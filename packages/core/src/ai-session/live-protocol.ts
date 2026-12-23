@@ -46,6 +46,11 @@ export interface LiveHello {
   readonly url: string;
   /** Projekt upravuje AI (otevřená dávka mostu nebo okna AI). */
   readonly busy: boolean;
+  /**
+   * Stránka teprve hledá mosty (uživatel může vybírat okno); vybraný most pozná první `status`. Do té doby na
+   * volání nástrojů neodpovídá. Starší stránka pole neposílá – most ji bere za připojenou hned.
+   */
+  readonly choosing?: boolean;
 }
 
 /** Stránka → most: změnil se projekt nebo obsazenost (otevřený jiný projekt, dávka). */
@@ -151,7 +156,8 @@ export function parsePageMessage(raw: string): PageMessage | null {
     hello &&
     num(o, 'protocol') &&
     num(o, 'schemaVersion') &&
-    bool(o, 'busy')
+    bool(o, 'busy') &&
+    optBool(o, 'choosing')
   )
     return o as unknown as LiveHello;
   if (o['type'] === 'status' && project && str(o, 'projectName') && bool(o, 'busy'))

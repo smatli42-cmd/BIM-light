@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Bridge, type McpResult } from '../bridge.ts';
-import { INSTRUCTIONS, ITEM_TEMPLATE_GUIDE } from '../instructions.ts';
+import { GUIDES, ITEM_TEMPLATE_GUIDE } from '../guides.ts';
 import { LivePages } from '../live-pages.ts';
 import { Router } from '../router.ts';
 import { makePdf } from './test-pdf.ts';
@@ -105,7 +105,7 @@ describe(`${P}: obrys z výkresu PDF ($sheet)`, () => {
 
 describe(`${P}: pokyny pro AI`, () => {
   it(`${P} / 7: odstavec Vlastní kus nábytku – postup, tři kola oprav, míry z fotky nevymýšlet`, () => {
-    expect(INSTRUCTIONS).toContain(ITEM_TEMPLATE_GUIDE);
+    expect(GUIDES.nabytek.text).toContain(ITEM_TEMPLATE_GUIDE);
     expect(ITEM_TEMPLATE_GUIDE).toMatch(
       /itemTemplate\.language.*itemTemplate\.evaluate.*itemTemplate\.flex.*ai_batch begin.*itemTemplate\.create.*item\.place.*app_capture.*commit/s,
     );

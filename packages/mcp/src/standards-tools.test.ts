@@ -145,6 +145,9 @@ describe(P, () => {
       await r.callTool('template_update', { parts: { styles: ['Prezentace'] }, dryRun: true, dir: tpl }),
     );
     expect(dry.report.counts).toMatchObject({ add: 2 });
+    // Shodné položky se jen spočítají, nevypisují (u domu přes 60 000 znaků odpovědi).
+    expect(JSON.stringify(dry).length).toBeLessThan(4000);
+    expect(JSON.stringify(dry)).not.toMatch(/"action":"same"/);
     const up = json(await r.callTool('template_update', { parts: { styles: ['Prezentace'] }, dir: tpl }));
     expect(up).toMatchObject({ id: saved.id, version: 3 });
     const file = parseTemplate(readFileSync(`${tpl}/${saved.id}.bimtpl`, 'utf8'));

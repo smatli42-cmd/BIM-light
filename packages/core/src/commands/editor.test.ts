@@ -118,6 +118,6 @@ describe('rozhodnutí / základ 15: ovládání z popisů (registr příkazů)',
       },
       { a: -1, b: 2 },
     );
-    expect(errors).toEqual(['params.a: nejméně 0', 'params.b: neznámý parametr']);
+    expect(errors).toEqual(['params.a: nejméně 0', 'params.b: neznámý parametr (jde: a)']);
   });
 });

@@ -65,6 +65,8 @@ describe(P, () => {
     const r = router();
     const made = json(await r.callTool('project_newFromTemplate', { path: `${dir}/a.bim`, dir: tpl }));
     expect(made['template']).toMatchObject({ id: 'builtin-zakladni' });
+    // Otisky položek šablony potřebuje jen program, AI by zabraly tisíce tokenů.
+    expect(Object.keys(made['template'] as object).sort()).toEqual(['id', 'name', 'version']);
     const again = await r.callTool('project_newFromTemplate', { path: `${dir}/a.bim`, dir: tpl });
     expect(json(again)['error']).toMatchObject({ code: 'file' });
 

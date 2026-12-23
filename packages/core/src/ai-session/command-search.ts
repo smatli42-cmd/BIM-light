@@ -85,7 +85,8 @@ function token(raw: string, all: readonly Entry[]): Token {
 
 function scoreOf(e: Entry, t: Token): number {
   const area = t.areas.get(e.area) ?? (t.areas.has('*Type') && e.area.endsWith('Type') ? 2 : 0);
-  const verb = t.verbs.some((v) => e.verb.startsWith(v)) ? 2 : 0;
+  // „Zkopírovat“ bez věci = výběr libovolných prvků (selection.*), ne kopie materiálu.
+  const verb = t.verbs.some((v) => e.verb.startsWith(v)) ? (e.area === 'selection' ? 2.5 : 2) : 0;
   const text = e.text.includes(` ${t.stem}`) ? t.weight : e.params.includes(` ${t.stem}`) ? t.weight / 3 : 0;
   return (e.name.includes(t.raw) ? 3 : 0) + area + verb + (e.label.includes(` ${t.stem}`) ? 2 : 0) + text;
 }

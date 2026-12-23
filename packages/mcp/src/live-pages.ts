@@ -28,6 +28,8 @@ export interface PageInfo {
   readonly schemaVersion: number;
   /** Projekt právě upravuje AI (otevřená dávka mostu nebo okna AI). */
   readonly busy: boolean;
+  /** Uživatel ve stránce teprve vybírá okno Claude Code; na volání zatím neodpoví. */
+  readonly waiting?: true;
 }
 
 export interface LivePagesOptions {
@@ -83,9 +85,17 @@ export class LivePages {
   /** Do kdy (ms) most „volá“ – stránka ho v nabídce Připojit AI zvýrazní; 0 = nevolá. */
   private callingUntil = 0;
   private callingTimer: ReturnType<typeof setTimeout> | null = null;
+  private label = '';
   private countListeners: ((count: number) => void)[] = [];
 
   constructor(private readonly options: LivePagesOptions) {}
+
+  /** Čemu se AI v tomto okně věnuje (app_list › label) – v nabídce Připojit AI za složkou. */
+  setLabel(label: string) {
+    if (!label || label === this.label) return;
+    this.label = label;
+    this.announce();
+  }
 
   /** Změna počtu připojených stránek (port na požádání – live-port.ts). */
   onCount(fn: (count: number) => void) {
@@ -103,8 +113,10 @@ export class LivePages {
       const msg = parsePageMessage(raw);
       if (!msg) return;
       if (msg.type === 'hello') page = page ?? this.hello(socket, msg);
-      else if (page && msg.type === 'status') page.info = { ...page.info, ...projectOf(msg), busy: msg.busy };
-      else if (page && msg.type === 'reply') this.reply(page, msg);
+      else if (page && msg.type === 'status') {
+        const { waiting: _w, ...info } = page.info;
+        page.info = { ...info, ...projectOf(msg), busy: msg.busy };
+      } else if (page && msg.type === 'reply') this.reply(page, msg);
     });
     socket.onClose(() => {
       if (!page) return;
@@ -125,7 +137,15 @@ export class LivePages {
     const appId = `app-${++this.seq}`;
     const { url, appVersion, schemaVersion, busy } = msg;
     const page: Page = {
-      info: { appId, ...projectOf(msg), url, appVersion, schemaVersion, busy },
+      info: {
+        appId,
+        ...projectOf(msg),
+        url,
+        appVersion,
+        schemaVersion,
+        busy,
+        ...(msg.choosing ? { waiting: true } : {}),
+      },
       socket,
       pending: new Map(),
     };
@@ -187,7 +207,8 @@ export class LivePages {
   }
 
   bridgeInfo(): BridgeInfo {
-    const { folder, startedAt } = this.options;
+    const { startedAt } = this.options;
+    const folder = [this.options.folder, this.label].filter(Boolean).join(' – ');
     return { port: this.options.port(), ...(folder ? { folder } : {}), ...(startedAt ? { startedAt } : {}) };
   }
 

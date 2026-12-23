@@ -5,6 +5,35 @@ Nápověda *Most k AI* (`docs/napoveda/zaciname/most-k-ai.md`), postup zkoušky 
 
 ## Hotovo
 
+### Kontrola mostu (2026-12-23, pokyn uživatele: je server v pořádku a nešel by vylepšit?)
+
+Každý nástroj kromě `app_*` se zavolal přes skutečný stdio server na vymyšleném projektu; `app_*` hlídají testy
+s falešnou stránkou a e2e `most-nazivo`. Větší vylepšení jen jako návrh: `docs/navrh-mcp-2.md`.
+
+- **1 Pokyny:** měly 8 607 znaků, Claude Code je uřízne na 4 096 (starší verze na 2 048) – práci v programu, soubory, PDF,
+  šablony ani výkresy AI neviděla. Teď do 3 000 znaků (kde pracovat, registr, dávka, ověření) a podrobnosti po tématech
+  v novém nástroji `guide {topic}` (`guides.ts`). Délku a existenci jmenovaných nástrojů hlídá `instructions.test.ts`.
+- **2 Zastaralý most:** při startu (v pokynech), v `app_list`, `app_use`, `project_open` a `project_newFromTemplate` pole
+  `update` {problem, tellUser}: složka mostu za `origin/main` (formát dat nebo přes 30 změn jádra a mostu), okno se starým
+  mostem nad novou složkou (stačí restart), jiný formát připojené stránky. Bez sítě, nic neaktualizuje (`freshness.ts`).
+- **3** `command_find` (i `guide`) jde bez projektu.
+- **4 Které okno volá:** složka projektu od Claude Code (`CLAUDE_PROJECT_DIR`) místo složky procesu (`system32`)
+  a `app_list {label}` = čemu se AI v okně věnuje; obojí v tlačítku nabídky Připojit AI („BIM-light – pult recepce“).
+- **Hledání** (`command-search.ts`, `command-words.ts`): slova v různých tvarech, slovesa, názvy příkazů a popisy
+  parametrů; „kopírovat“, „zrcadlit“, „otočit“, „polička“ dřív nevrátily nic. `sheet.place` v popisu neměl 3D pohled.
+- **Chyby, které mohly škodit:** po odpojení programu šel další zápis potichu do dřív otevřeného souboru (teď
+  `disconnected`, dokud AI nezavolá `app_use` / `project_open`); uložení přepsalo soubor, který mezitím uložilo jiné okno
+  (`changed-on-disk`); `drawing_render {path}` přepsal cizí obrázek (jen s `overwrite`); po zavření Claude Code most
+  s připojeným programem běžel dál a držel port (teď skončí a stránku odpojí).
+- **Odpovědi:** zápis beze změny vrací `unchanged`; `command_run` u dotazů `fields`, `limit`, `offset`; `template_update`
+  a `project_newFromTemplate` nevypisují shodné položky; neznámý parametr vypíše, které jdou; překlep v parametru nástroje
+  mostu se odmítne (dřív se ignoroval); pád nástroje je chyba `exception`.
+- **MCP anotace:** `destructiveHint` a `openWorldHint` u všech nástrojů (bez uvedení by podle specifikace platily za
+  ničivé a s přístupem na internet); `clipboard_saveFile` a `app_use` už nejsou „jen čtení“.
+- **Závislosti:** SDK 1.32.3, ws 8.23.4, `npm audit fix`; zbylé nálezy jsou jen v nástrojích sestavení webu (`@preact/preset-vite`).
+- Bezpečnost beze změny: most poslouchá jen na 127.0.0.1, kontroluje adresu stránky (Origin), spojení otevírá uživatel.
+  Texty z projektu a PDF jsou v pokynech označené jako data.
+
 ### Port mostu naživo na požádání, 20 portů (2026-12-09, hlášení: šesté okno Claude Code se nepřipojilo)
 
 - Most při startu port neotevírá (`packages/mcp/src/live-port.ts`): otevře ho první nástroj `app_*` (app_list
@@ -290,6 +319,16 @@ Návrh `docs/navrh-most-nazivo.md` (schválen uživatelem 2026-12-08 i s Rozhodl
     Přerušit (jako dotazy sady).
 55. Nová scéna se nepřidala (jako 40 a 47): chování potřebuje běžící most; zkouší se na `?ukazka=most-nazivo`.
     MV1209-2 až -4 jsem nevzal – týkají se výběru a načítání stránek, ne registru; zůstávají ve frontě.
+
+## Rozhodl Code – kontrola mostu (k potvrzení)
+
+61. Podrobnosti pokynů vrací nástroj `guide`, ne zdroje (resources) MCP: nástroj AI volá sama, zdroje čte Claude Code
+    hlavně na zmínku uživatele.
+62. Stáří mostu se bere z `origin/main`, jak ji složka zná; most sám nic nestahuje ani neaktualizuje (návrh 1 v `navrh-mcp-2.md`).
+63. Po odpojení se nová stránka nevezme sama (může v ní být jiný projekt) – až `app_use`.
+64. Obrázek, který uložil tento most, smí při další kontrole přepsat bez `overwrite`; cizí ne.
+65. Stránka při hledání posílá `choosing: true` a za připojenou platí až po prvním `status` (fronta MV1209-2); protokol
+    zůstal ve verzi 1, starší stránka i most fungují dál.
 
 ## Rozhodl Code – port na požádání (k potvrzení)
 
