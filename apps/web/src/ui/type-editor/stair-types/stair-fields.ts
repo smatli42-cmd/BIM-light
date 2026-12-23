@@ -62,7 +62,7 @@ function partDefs(t: StairType): FieldDef[] {
       if (typeof value !== 'number' || !cmd || !r.part || !applies(r.part, field)) return [];
       return [
         {
-          ...{ id: fieldId(r, field), label, k: k || r.k, v, value, command: cmd[0] },
+          ...{ id: fieldId(r, field), label, k: `${k} ${r.k}`.trim(), v, value, command: cmd[0] },
           ...(unit ? { unit } : {}),
           params: (x) => setField(t, r, field, x)?.[1] ?? {},
         },

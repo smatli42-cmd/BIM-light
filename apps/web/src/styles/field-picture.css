@@ -84,7 +84,7 @@
   stroke: var(--pic-line);
   stroke-width: 1.1;
 }
-.fp-pic :is(.lc, .lw, .la, path.lb, .lr, .lg) {
+.fp-pic :is(.lc, .lw, .la, .lr, .lg) {
   fill: none;
   stroke: var(--pic-line);
   stroke-width: 0.9;
@@ -96,7 +96,9 @@
   stroke: var(--accent);
   stroke-width: 1.5;
 }
+/* Jen čára: text kóty má třídu lb taky. */
 .fp-pic path.lb {
+  fill: none;
   stroke: var(--accent);
   stroke-width: 1.1;
 }
