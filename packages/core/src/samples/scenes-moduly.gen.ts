@@ -9,6 +9,7 @@ export * as scenes_atyp_a3c from './scenes-atyp-a3c.ts';
 export * as scenes_atyp_a3d from './scenes-atyp-a3d.ts';
 export * as scenes_atyp_a4 from './scenes-atyp-a4.ts';
 export * as scenes_atyp from './scenes-atyp.ts';
+export * as scenes_calouneni from './scenes-calouneni.ts';
 export * as scenes_cara_nad_rezem from './scenes-cara-nad-rezem.ts';
 export * as scenes_chyby_prikazu from './scenes-chyby-prikazu.ts';
 export * as scenes_deleni_ploch from './scenes-deleni-ploch.ts';
