@@ -62,7 +62,7 @@ function textFor(c: Ctx, s: JsonSchema, key: string): string {
   if (id !== null) return id;
   if (s.pattern?.includes('#') || /color/i.test(key)) return pick(c.r, ['#112233', '#ff0000', '#ffffff']);
   if (s.pattern && /\\d\{4\}/.test(s.pattern)) return '2026-06-21';
-  return /Id$/.test(key) ? 'neexistuje' : pick(c.r, TEXTS);
+  return /(Id|^ids?|^a|^b|^wall[AB])$/.test(key) ? 'neexistuje' : pick(c.r, TEXTS);
 }
 
 /** Uzavřený obrys: obdélník, L, občas i nesmyslný (náhodné body). */

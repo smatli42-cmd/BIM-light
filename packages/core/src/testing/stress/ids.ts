@@ -1,4 +1,5 @@
 // Zátěžová zkouška: které id z modelu patří do parametru příkazu (podle jména parametru a druhu příkazu).
+import { FACE_SIDES, faceKey } from '../../covering/types.ts';
 import type { Id } from '../../ids/index.ts';
 import { RECORD_PARTS } from '../../integrity/names.ts';
 import type { Model } from '../../model/types.ts';
@@ -119,6 +120,11 @@ const EXACT: Readonly<Record<string, (m: Model) => string[]>> = {
   loopOf: (m) => elements(m, 'wall'),
 };
 
+const surfacesOf = (m: Model) => [
+  ...['floor', 'floor', 'ceiling'],
+  ...elements(m, 'wall').flatMap((id) => FACE_SIDES.map((side) => faceKey(id, side))),
+];
+
 const CATEGORIES = ['wall', 'slab', 'roof', 'beam'];
 const LABEL_TYPES = (m: Model) => keys(m.display.labelTypes);
 const plural = (s: string) =>
@@ -158,6 +164,9 @@ export function candidates(m: Model, command: string, key: string): string[] | n
   if (exact) return exact(m);
   if (/^(id|ids|openingId|windowId|a|b|from|to|of|move)$/.test(name))
     return OWN[group]?.(m) ?? OWN[family]?.(m) ?? null;
+  // Dvojice prvků (wallA, wallB) a plocha místnosti („stěna:strana“, podlaha, strop).
+  if (/^[a-z]+[AB]$/.test(name)) return byStem(m, name.slice(0, -1));
+  if (name === 'surface') return surfacesOf(m);
   return /Id$/.test(name) ? byStem(m, name.slice(0, -2)) : null;
 }
 
