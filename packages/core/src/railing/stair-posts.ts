@@ -91,7 +91,8 @@ export function stairSurfaceZ(g: StairGeometry, width: number, p: Vec2, tol = 30
     const u = dot(d, run.dir);
     const lat = Math.abs(dot(d, leftNormal(run.dir)));
     if (lat > width / 2 + tol || u < -0.5 || u > run.treads * b + 0.5) continue;
-    const k = Math.min(run.treads, Math.max(1, Math.floor(u / b + 1e-6) + 1));
+    // Rameno bez stupně (víc ramen než stupňů) má hloubku stupně 0 – dělení nulou by dalo nečíslo.
+    const k = b > 0 ? Math.min(run.treads, Math.max(1, Math.floor(u / b + 1e-6) + 1)) : 0;
     return run.zStart + k * h;
   }
   for (const l of g.layout.landings) {

@@ -209,3 +209,18 @@ describe(`${K} 32: zabíhavé stupně, sloupky pod madlem (fronta K1c-3)`, () =>
     }
   });
 });
+
+describe('revize 2026-12-24 / RD-46: rameno bez stupně', () => {
+  it('RD-46: dvě ramena a jen dvě výšky – výška sloupků je číslo (dřív zábradlí zmizelo z kresby i IFC)', () => {
+    const f = house();
+    f.run('stair.create', {
+      storeyId: f.storeyId,
+      points: [vec(1000, 6000), vec(2856, 6000), vec(2856, 6862), vec(1000, 6862)],
+      height: 300,
+      railings: 'left',
+    });
+    const posts = only(f).parts.bars.filter((b) => b.kind === 'post');
+    expect(posts.length).toBeGreaterThan(1);
+    expect(posts.filter((b) => !Number.isFinite(b.a.z + b.b.z))).toEqual([]);
+  });
+});
