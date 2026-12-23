@@ -1,9 +1,9 @@
 # STAV – terén
 
 Návrh `docs/navrh-teren.md` a `docs/navrh-teren-zemni-prace.md`, maketa `docs/maketa-teren.md` (schváleno 2026-12-23).
-Přepínač `teren`, ukázka `?flags=teren&ukazka=teren&3d`, nápověda *Terén*.
+Zapnuto natrvalo 2026-12-23, ukázka `?ukazka=teren&3d`, nápověda *Terén*.
 
-## Hotovo – T1a terén z ČÚZK a 3D (2026-12-23, SCHEMA 153, čeká na schválení)
+## Hotovo – T1a terén z ČÚZK a 3D (2026-12-23, SCHEMA 153, schváleno 23. 12. 2026)
 
 - **Data:** `Model.site` (`terrain/types.ts`): terén se seznamem zdrojů, parcely a snímky, vše v S-JTSK a Bpv. Výšky
   v centimetrech jako base64. Základ je připravený na body, hrany, úpravy a výkopy.
@@ -35,7 +35,7 @@ trojúhelníků), počítá se jen po změně terénu, domu nebo polohy.
 8. **Klik ve 3D** vybere terén, jen když je blíž než prvek stavby. Kreslicí nástroje ho neberou. Vybraný terén se
    nezvýrazňuje, stejně jako v maketě.
 9. **Okolí ve 3D** má volby 10, 25, 50, 100 m a celý terén. Kamera a stíny počítají s domem a jeho okolím.
-10. **Šablona projektu terén nenese.** S vypnutým přepínačem se terén z projektu nekreslí, data zůstanou.
+10. **Šablona projektu terén nenese.**
 11. **Ztracený snímek** v úložišti prohlížeče nezabrání otevření projektu, terén se ukáže bez něj.
 12. **Načíst znovu** obnoví jen to, co v projektu je: parcely ani snímek, které jsi nevložil, nepřidá.
 

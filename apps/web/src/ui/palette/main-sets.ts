@@ -66,6 +66,9 @@ export const FURNITURE_LIB: PalTool = {
   action: 'furniture-lib',
 };
 
+/** Terén: v maketě poslední v Modelovat; bez terénu otevře průvodce, s terénem ho vybere. */
+const TERRAIN: PalTool = { id: 'tool-terrain', label: 'Terén', icon: 'terrain', action: 'terrain' };
+
 const MODEL_GROUP: PalGroup = {
   id: 'model',
   name: 'Modelovat',
@@ -91,6 +94,7 @@ const MODEL_GROUP: PalGroup = {
       // makety a sbaluje se v týchž výškách (Rozhodl Code R3).
       t('electro', 'Elektro', 'electro'),
     ]),
+    TERRAIN,
   ],
 };
 
@@ -127,13 +131,6 @@ const DOC_GROUP: PalGroup = {
 const DRAW_WITH_SYMBOL: PalGroup = { ...DRAW, tools: [...DRAW.tools, t('symbol', 'Značka 2D', 'item')] };
 
 export const MODEL_SET: PalSet = { select: SELECT, groups: [MODEL_GROUP, DOC_GROUP, DRAW_WITH_SYMBOL] };
-
-/** Terén za přepínačem `teren`: v maketě poslední v Modelovat; bez terénu otevře průvodce, s terénem ho vybere. */
-const TERRAIN: PalTool = { id: 'tool-terrain', label: 'Terén', icon: 'terrain', action: 'terrain' };
-export const MODEL_SET_TERRAIN: PalSet = {
-  ...MODEL_SET,
-  groups: [{ ...MODEL_GROUP, tools: [...MODEL_GROUP.tools, TERRAIN] }, DOC_GROUP, DRAW_WITH_SYMBOL],
-};
 
 /** Výkres: Na výkres (pohled, výkaz, kóta, popis) a Kreslit 2D; palety uvnitř papíru zmizí. */
 export const SHEET_SET: PalSet = {

@@ -1,5 +1,5 @@
 // Prohlížečové testy terénu (navrh-teren, etapa T1a): průvodce Vložit terén s falešnými odpověďmi ČÚZK, terén ve
-// 3D, info box, výpadek služby, otevření bez internetu a vypnutý přepínač. Skutečné služby se nevolají.
+// 3D, info box, výpadek služby a otevření bez internetu. Skutečné služby se nevolají.
 import { answer } from '../src/ui/terrain/fake-cuzk.ts';
 import { expect, test, type Page } from './base.ts';
 
@@ -40,7 +40,7 @@ async function fakeNet(page: Page, state: { down: boolean } = { down: false }) {
 
 async function openWizard(page: Page) {
   await page.setViewportSize({ width: 1600, height: 950 });
-  await page.goto('./?flags=teren&ukazka=nastroj-3d');
+  await page.goto('./?ukazka=nastroj-3d');
   await page.getByTestId('tool-terrain').click();
   await expect(page.getByTestId('terrain-dialog')).toBeVisible();
 }
@@ -126,15 +126,8 @@ test('navrh-teren T1a 3: projekt se po zavření otevře bez internetu se stejn�
   const before = await terrain(page);
   const calls = asked.length;
   await page.waitForTimeout(4000);
-  await page.goto('./?flags=teren&3d');
+  await page.goto('./?3d');
   await page.getByRole('button', { name: 'Obnovit' }).click();
   await expect.poll(() => terrain(page)).toEqual(before);
   expect(asked).toHaveLength(calls);
-});
-
-test('navrh-teren T1a: vypnutý přepínač = dnešní stav, terén z projektu se nekreslí', async ({ page }) => {
-  await page.goto('./?ukazka=teren&3d');
-  await expect.poll(() => page.evaluate(() => window.__bim3d?.drawn())).toBe(true);
-  expect(await terrain(page)).toBeNull();
-  await expect(page.getByTestId('tool-terrain')).toHaveCount(0);
 });

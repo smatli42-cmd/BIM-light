@@ -1,7 +1,6 @@
 // Terén v 3D okně: co z modelu se kreslí a výběr klikem. Terén se vybere, jen když je blíž než prvek stavby.
 import { useEffect, useMemo, useRef } from 'preact/hooks';
 import { terrainColors, terrainOptions, TerrainScene, type View3d } from '@bim-light/core';
-import { flag } from '../flags.ts';
 import type { Session } from '../session/session.ts';
 import { clearTerrain, selectTerrain } from '../session/terrain-ui.ts';
 import { pickHits } from './pick-hits.ts';
@@ -13,8 +12,7 @@ import type { Viewer } from './viewer.ts';
 /** Data terénu pohledu pro scénu; null = pohled terén neukazuje. */
 export function useTerrain(s: Session, view: View3d): TerrainContent | null {
   const scene = useRef<TerrainScene | null>(null);
-  const shape =
-    flag('teren') && s.model.site ? (scene.current ??= new TerrainScene()).of(s.model, view) : null;
+  const shape = s.model.site ? (scene.current ??= new TerrainScene()).of(s.model, view) : null;
   const { georef } = s.model.project;
   const opt = terrainOptions(view);
   const photo = opt.photo ? (s.model.site?.images.find((i) => i.data) ?? null) : null;

@@ -10,8 +10,7 @@ import { WallTypePick } from '../layout/QuickPick.tsx';
 import { useSession } from '../use-session.ts';
 import { GroupPalette, type PalEntry } from './GroupPalette.tsx';
 import { setEntries } from './main-entries.ts';
-import { MODEL_SET, MODEL_SET_TERRAIN, SHEET_SET } from './main-sets.ts';
-import { flag } from '../../flags.ts';
+import { MODEL_SET, SHEET_SET } from './main-sets.ts';
 import { terrainSelected } from '../../session/terrain-ui.ts';
 import { openTerrain } from '../terrain/open.ts';
 
@@ -34,7 +33,7 @@ export function MainPalette({ s }: { s: Session }) {
   useSession(s);
   const [lib, setLib] = useState(false);
   const sheet = windowSheet(s, s.active);
-  const set = sheet ? SHEET_SET : flag('teren') ? MODEL_SET_TERRAIN : MODEL_SET;
+  const set = sheet ? SHEET_SET : MODEL_SET;
   // Umístit pohled / výkaz: Organizátor s otevřeným výkresem, pohled nebo výkaz se tam přetáhne.
   const organizer: Omit<PalEntry, 'icon'> = {
     hint: 'Otevře Organizátor; pohled nebo výkaz přetáhněte na výkres',

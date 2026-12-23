@@ -7,7 +7,6 @@ skupiny: [Terén]
 ---
 **Terén** je povrch pozemku kolem domu. V projektu je jeden, nepatří žádnému podlaží a je uložený celý: po
 stažení funguje i bez internetu. Zatím je vidět ve 3D; půdorys, řez a zaměření od geodeta přijdou dál.
-Terén je zatím za přepínačem `teren`.
 
 ## Jak vložit terén
 

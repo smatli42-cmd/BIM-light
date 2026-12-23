@@ -1,6 +1,5 @@
 // Stav rozhraní terénu (T1a): výběr terénu a otevřený průvodce. Terén není prvek podlaží, proto není v registru
 // druhů výběru; vybraný zůstává, dokud se nezmění výběr prvků nebo nástroj.
-import { flag } from '../flags.ts';
 import type { TerrainWizard } from '../ui/terrain/wizard.ts';
 import type { Session } from './session.ts';
 
@@ -19,14 +18,12 @@ export function terrainUi(s: Session): TerrainUi {
 }
 
 export const terrainSelected = (s: Session): boolean =>
-  flag('teren') &&
   !!s.model.site?.terrain &&
   s.tool.id === 'select' &&
   s.selection.empty &&
   terrainUi(s).selectedAt === s.selection.version;
 
 export function selectTerrain(s: Session) {
-  if (!flag('teren')) return;
   if (s.tool.id !== 'select') s.setTool('select');
   s.selection.clear();
   terrainUi(s).selectedAt = s.selection.version;

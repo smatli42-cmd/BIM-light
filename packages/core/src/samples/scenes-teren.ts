@@ -39,7 +39,7 @@ export const TERRAIN_SCENE: Sample = {
     'Vymyšlený kopec 200 × 200 m. Otevři 3D (Obsah › 3D): terén má pod domem místo pro stavbu. Klik na terén ho vybere: ' +
     'info box Terén zapíná vrstevnice a parcely, volí okolí 10 až 100 m nebo celý terén a mění ±0,000 (terén ' +
     'se posune, dům stojí). Del terén smaže, Ctrl+Z ho vrátí. Pak zkus paletu › Terén: napiš „Riegrovy sady, ' +
-    'Praha“, Enter, posuň rámeček a dej Stáhnout a pokračovat. Funguje s &flags=teren.',
+    'Praha“, Enter, posuň rámeček a dej Stáhnout a pokračovat.',
   build(c) {
     const typeId = Object.values(c.model.roofTypes).find(
       (t) => t.name === 'Šikmá střecha, pálená krytina',
