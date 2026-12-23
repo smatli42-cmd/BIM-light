@@ -21,7 +21,13 @@ import { withCopiedWallTags } from './wall-tags.ts';
 import type { ClipPackage, DefinitionUse } from './types.ts';
 
 type Recs = Record<Id, unknown>;
-const STRUCTURE: readonly RecordPart[] = [...ITEM_PARTS, 'storeys', 'buildings', 'relations'];
+const STRUCTURE: readonly RecordPart[] = [
+  ...ITEM_PARTS,
+  'storeys',
+  'buildings',
+  'relations',
+  'furnitureAssemblies',
+];
 
 export interface PasteOptions {
   /** Cílové podlaží (aktivní pohled). */
@@ -110,7 +116,8 @@ export function pastePackage(
   const back = withoutTemporary(relinked(tagged, [...created, ...fresh], copyMap), t.temp);
   // Označení nábytku podle cílového projektu (dočasné kusy zdroje už v modelu nejsou; I1c).
   const model = renumberCopies(back, created);
-  const watch = new Set([...created, ...fresh, ...defs.added]);
+  const assemblies = Object.keys(model.furnitureAssemblies).filter((id) => !target.furnitureAssemblies[id]);
+  const watch = new Set([...created, ...fresh, ...assemblies, ...defs.added]);
   const bad = checkIntegrity(model, { errorsOnly: true }).filter(
     (i) => watch.has(i.id) || t.temp.has(i.target?.id ?? ''),
   );

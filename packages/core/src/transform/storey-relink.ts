@@ -23,6 +23,7 @@ export const OPTIONAL = new Set([
   'link',
   'wallId',
   'mount',
+  'shared',
 ]);
 
 type Rec = Record<string, unknown>;
@@ -85,13 +86,34 @@ export function withoutEdgeLinks(rec: Rec, fields: readonly string[]): Rec {
   };
 }
 
+/** Seznamy hostitelů, ve kterých může cizí položka chybět, když aspoň jedna zbude (šachta, trasa zábradlí). */
+const LISTS = new Set(['hostIds', 'segments']);
+
+/** Záznam bez položek seznamu, které vedou na jiné podlaží; seznam jen z cizích položek zůstane. */
+function withoutListItems(rec: Rec, fields: readonly string[]): Rec {
+  let out = rec;
+  for (const key of new Set(fields.map((f) => keysOf(f)[0] as string))) {
+    const away = new Set(fields.filter((f) => keysOf(f)[0] === key).map((f) => Number(keysOf(f)[1])));
+    const rest = (rec[key] as unknown[]).filter((_, i) => !away.has(i));
+    if (rest.length) out = { ...out, [key]: rest };
+  }
+  return out;
+}
+
 const isEdgeField = (field: string) => keysOf(field)[0] === 'edges';
 
 /**
  * Kopie (`created`) na podlaží `storeyId` bez odkazů na prvky jiných podlaží: přepojené na kopie (`maps`),
- * volitelné vazby zrušené. Odkaz, který přepojit ani zrušit nejde, příkaz odmítne.
+ * volitelné vazby zrušené. Odkaz, který přepojit ani zrušit nejde, příkaz odmítne – kromě duplikace podlaží
+ * (`whole`): uživatel tam nic nevybírá, šachta a zábradlí si nechají jen části na tomto podlaží.
  */
-export function relinkToStorey(model: Model, created: readonly Id[], maps: CopyMaps, storeyId: Id): Model {
+export function relinkToStorey(
+  model: Model,
+  created: readonly Id[],
+  maps: CopyMaps,
+  storeyId: Id,
+  whole = false,
+): Model {
   const made = new Set(created);
   const foreign = checkIntegrity(withoutOtherStoreys(model, storeyId), { errorsOnly: true }).filter(
     (i) => i.kind === 'dangling-ref' && made.has(i.id) && i.target,
@@ -103,12 +125,14 @@ export function relinkToStorey(model: Model, created: readonly Id[], maps: CopyM
     let rec = it.record as unknown as Rec;
     const drop = new Set<string>();
     const edgeFields: string[] = [];
+    const listFields: string[] = [];
     for (const i of foreign.filter((x) => x.id === it.id)) {
       const keys = keysOf(i.field);
       const to = mapOf.get(it.id)?.get(i.target?.id ?? '');
       if (to) rec = setPath(rec, keys, to) as Rec;
       else if (isEdgeField(i.field)) edgeFields.push(i.field);
       else if (OPTIONAL.has(keys[0] ?? '')) drop.add(i.field);
+      else if (whole) listFields.push(...(LISTS.has(keys[0] ?? '') ? [i.field] : []));
       else
         fail(
           'invalid',
@@ -118,6 +142,7 @@ export function relinkToStorey(model: Model, created: readonly Id[], maps: CopyM
     }
     for (const field of drop) rec = withoutLink(rec, keysOf(field)[0] as string, field);
     if (edgeFields.length) rec = withoutEdgeLinks(rec, edgeFields);
+    if (listFields.length) rec = withoutListItems(rec, listFields);
     return rec as unknown as ModelItem['record'];
   });
 }

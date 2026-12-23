@@ -88,6 +88,12 @@ function keptRelations(prev: Model, m: Model, map: ReadonlyMap<Id, Id>): Model {
   return add.length ? putRelations(m, add) : m;
 }
 
+/** Stěna, střecha nebo trám – podle jejich staré polohy se počítá posun toho, co na nich visí. */
+const isHost = (m: Model, id: Id): boolean => {
+  const el = m.elements[id];
+  return !!el && el.category !== 'slab';
+};
+
 /**
  * `prev` = model těsně před přenosem do instance `targetId`, `m` = po něm, `map` = starý prvek nebo otvor cíle
  * → jeho nástupce. Prvek bez nástupce (ze skupiny zmizel) si svůj zbytek řeší navázané přepočty jako po smazání.
@@ -101,7 +107,9 @@ export function keepHosted(prev: Model, m: Model, targetId: Id, map: ReadonlyMap
     const all = Object.values(prev[part] as Records).map((rec) => [rec, mappedIds(rec, map)] as const);
     const kept = all.flatMap(([a, b]) => (a !== b && !own.has(a.id) ? [[b.id, b] as const] : []));
     if (kept.length) now[part] = { ...(m[part] as Records), ...Object.fromEntries(kept) };
-    if (all.some(([a, b]) => a !== b)) was[part] = Object.fromEntries(all.map(([, b]) => [b.id, b]));
+    // Prvek skupiny na stěně nebo střeše skupiny už má polohu ze zdroje – podruhé se posouvat nesmí.
+    const base = all.filter(([a]) => !own.has(a.id) || isHost(prev, a.id));
+    if (all.some(([a, b]) => a !== b)) was[part] = Object.fromEntries(base.map(([, b]) => [b.id, b]));
   }
   const held = keptRelations(prev, { ...m, ...(now as Partial<Model>) }, map);
   // Stěna nebo střecha se přenosem mohla posunout: zásuvka, hrana stropu a okno jdou za ní jako za originálem.

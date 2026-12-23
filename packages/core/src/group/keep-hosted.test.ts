@@ -36,6 +36,22 @@ describe('revize 2026-12-24 RD-33: přenos do propojené instance nechá, co na 
     expect(dangling(f)).toEqual([]);
   });
 
+  it('RD-33: zásuvka, která je členem skupiny, se po posunu počátku stěny neposune v kopii dvakrát', () => {
+    const f = fixture();
+    const walls = room(f);
+    const typeId = Object.values(f.model.electroTypes)[0]?.id;
+    const at = { typeId, wallId: walls[0], offset: 1500, storeyId: f.storeyId };
+    const [e = ''] = f.run('electro.create', at);
+    const [g = ''] = f.run('group.create', { memberIds: [...walls, e] });
+    f.run('group.copy', { groupId: g, vector: vec(20000, 0) });
+    f.run('wall.moveEndpoint', { wallId: walls[0], end: 'start', point: vec(0, -1000) });
+    const offsets = Object.values(f.model.electroElements).map(
+      (x) => x.host.kind === 'wall' && x.host.offset,
+    );
+    expect(offsets[0]).not.toBe(1500);
+    expect(offsets[1]).toBe(offsets[0]);
+  });
+
   it('RD-38: zásuvka přidaná na stěnu jedné instance nepřepíše prvky ostatních (nezmizí jejich kóty)', () => {
     const { f, source, copy } = linkedRooms();
     const was = copy();

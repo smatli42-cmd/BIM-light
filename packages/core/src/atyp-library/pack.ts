@@ -53,7 +53,7 @@ export const atypKindOf = (c: Cabinet): AtypKind => (c.kind === 'table' ? 'table
 export function atypPackage(model: Model, cabinetId: Id): ClipPackage {
   const c = model.cabinets[cabinetId] ?? fail('not-found', `Atyp ${cabinetId} neexistuje`);
   const cabinets = { ...model.cabinets, [c.id]: plain(c, false) };
-  const source = { ...model, worktops: {}, cabinets, items: unmarkedItems(model) };
+  const source = { ...model, worktops: {}, furnitureAssemblies: {}, cabinets, items: unmarkedItems(model) };
   return packSelection(source, { cabinetIds: [c.id], itemIds: hostedIn(model, new Set([c.id])) });
 }
 

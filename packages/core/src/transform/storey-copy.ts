@@ -69,7 +69,7 @@ const withTop = (it: ModelItem, top: HeightTop): ModelItem['record'] =>
     : { ...it.record, height: { ...bindingOf(it), top } }) as ModelItem['record'];
 
 /** Výšky kopií (vršek − spodek) ještě na původním podlaží. */
-function spansOf(model: Model, ids: readonly Id[]): Map<Id, number> {
+export function spansOf(model: Model, ids: readonly Id[]): Map<Id, number> {
   const out = new Map<Id, number>();
   for (const id of ids) {
     const it = itemOf(model, id);
@@ -85,7 +85,7 @@ function spansOf(model: Model, ids: readonly Id[]): Map<Id, number> {
  * Vršky kopií na cílovém podlaží: vršek místnosti k desce jde za kopií desky; vršek, který na cílovém
  * podlaží neplatí (deska se nekopíruje, „podlaží + N“ nad cílem není), se změní na pevnou výšku.
  */
-function fitTops(model: Model, spans: ReadonlyMap<Id, number>, maps: CopyMaps): Model {
+export function fitTops(model: Model, spans: ReadonlyMap<Id, number>, maps: CopyMaps): Model {
   return updateItems(model, spans.keys(), (it) => {
     const h = bindingOf(it) as HeightBinding;
     const map = maps.find((x) => [...x.values()].includes(it.id));

@@ -77,6 +77,63 @@ describe('revize 2026-12-24: mazání a kopie bez odkazů do prázdna', () => {
     expect(copy?.height.top).toEqual(was);
   });
 
+  it('RD-34: místnost až ke stropu z jiného podlaží duplikaci nezastaví, kopie drží svou výšku', () => {
+    const f = fixture();
+    const [up = ''] = f.run('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+    const walls = room(f);
+    expect(walls).toHaveLength(4);
+    const [r = ''] = f.run('room.create', { storeyId: f.storeyId, point: vec(2000, 1500), name: 'Hala' });
+    const typeId = Object.values(f.model.slabTypes).find((t) => t.name === 'ŽB strop 250')?.id;
+    const [slab = ''] = f.run('slab.create', {
+      storeyId: up,
+      typeId,
+      rect: { a: vec(0, 0), b: vec(4000, 3000) },
+    });
+    f.run('room.update', { roomId: r, top: { kind: 'slab', slabId: slab, offset: 0 } });
+    f.run('storey.duplicate', { storeyId: f.storeyId });
+    const copy = Object.values(f.model.rooms).find((x) => x.id !== r);
+    expect(copy?.top.kind).toBe('height');
+    expect(f.model.rooms[r]?.top).toMatchObject({ kind: 'slab', slabId: slab });
+  });
+
+  it('RD-34: zábradlí po hraně desky jiného podlaží ani šachta přes dvě podlaží duplikaci nezastaví', () => {
+    const f = fixture();
+    const [up = ''] = f.run('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+    const typeId = Object.values(f.model.slabTypes).find((t) => t.name === 'ŽB strop 250')?.id;
+    const rect = { a: vec(0, 0), b: vec(6000, 5000) };
+    const [low = ''] = f.run('slab.create', { storeyId: f.storeyId, typeId, rect });
+    const [high = ''] = f.run('slab.create', { storeyId: up, typeId, rect });
+    f.run('slabOpening.create', {
+      storeyId: f.storeyId,
+      slabIds: [low, high],
+      rect: { a: vec(1000, 1000), b: vec(2000, 2000) },
+    });
+    f.run('railing.create', {
+      storeyId: f.storeyId,
+      segments: [
+        { kind: 'slab-edge', slabId: low, from: 0, to: 1 },
+        { kind: 'slab-edge', slabId: high, from: 1, to: 2 },
+      ],
+    });
+    const made = f.run('storey.duplicate', { storeyId: f.storeyId });
+    const shaft = made.flatMap((id) => f.model.slabOpenings[id] ?? [])[0];
+    expect(shaft?.hostIds).toHaveLength(1);
+    expect(made).toContain(shaft?.hostIds[0]);
+    expect(made.flatMap((id) => f.model.railings[id] ?? [])[0]?.segments).toHaveLength(1);
+  });
+
+  it('RD-35: zásuvka na vyloučené stěně duplikaci podlaží nezastaví a nekopíruje se', () => {
+    const f = fixture();
+    const walls = room(f);
+    const [g = ''] = f.run('group.create', { memberIds: walls });
+    const typeId = Object.values(f.model.electroTypes)[0]?.id;
+    f.run('electro.create', { typeId, wallId: walls[0], offset: 1000, storeyId: f.storeyId });
+    f.run('group.exclude', { groupId: g, memberIds: [walls[0]] });
+    const made = f.run('storey.duplicate', { storeyId: f.storeyId });
+    expect(made.filter((id) => f.model.elements[id])).toHaveLength(3);
+    expect(made.filter((id) => f.model.electroElements[id])).toEqual([]);
+  });
+
   it.each(['group.copy', 'selection.copy'])('RD-35: %s – vyloučený prvek je vyloučený i v kopii', (name) => {
     const f = fixture();
     const walls = room(f);

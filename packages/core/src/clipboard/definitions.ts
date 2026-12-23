@@ -18,7 +18,7 @@ export { putDef, recordsOf };
 export type { CollisionMode };
 
 /** Části s definicemi: vše, co není prvek ani stavba projektu, a šrafy a skupiny anotací zobrazení. */
-const NOT_DEFS = new Set<string>([...ITEM_PARTS, 'storeys', 'buildings', 'relations']);
+const NOT_DEFS = new Set<string>([...ITEM_PARTS, 'storeys', 'buildings', 'relations', 'furnitureAssemblies']);
 export const DEFINITION_SLOTS: readonly string[] = [
   ...RECORD_PARTS.filter((p) => !NOT_DEFS.has(p)),
   'display.layers',

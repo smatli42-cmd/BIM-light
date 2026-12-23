@@ -38,7 +38,8 @@ const snapMulti = (m: MultiPolygon, k: number): MultiPolygon =>
 
 /**
  * Operace knihovny polygon-clipping odolná vůči téměř shodným souřadnicím (299,9999999 × 300 – knihovna pak
- * občas spadne): při chybě zkusí vstupy přichycené na 0,01 mm, pak na 0,1 mm.
+ * občas spadne): při chybě zkusí vstupy přichycené na 0,01 mm, pak na 0,1 mm, nakonec 0,001, 0,5 a 1 mm
+ * (RD-40: šikmá hrana, která se po přichycení posune přes sousední bod, padala i podruhé).
  */
 function robust(
   op: (a: MultiPolygon, ...b: MultiPolygon[]) => MultiPolygon,
@@ -48,7 +49,7 @@ function robust(
   try {
     return op(a, ...b);
   } catch (e) {
-    for (const k of [100, 10])
+    for (const k of [100, 10, 1000, 2, 1])
       try {
         return op(snapMulti(a, k), ...b.map((x) => snapMulti(x, k)));
       } catch {

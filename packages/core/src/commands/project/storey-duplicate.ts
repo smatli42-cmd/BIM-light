@@ -8,8 +8,9 @@ import type { Id } from '../../ids/index.ts';
 import { isAutoStoreyName } from '../../model/storey-names.ts';
 import type { Model } from '../../model/types.ts';
 import { rulesFor } from '../../rules/cross-rules.ts';
-import { selectionByKind, storeyItems } from '../../rules/items.ts';
+import { itemOf, selectionByKind, storeyItems } from '../../rules/items.ts';
 import { copySelection, MOVERS, selectionSize } from '../../transform/registry.ts';
+import { bindingOf, fitTops, spansOf } from '../../transform/storey-copy.ts';
 import { relinkToStorey } from '../../transform/storey-relink.ts';
 import type { SelectionKey } from '../../transform/types.ts';
 import { storeyOf } from '../lookup.ts';
@@ -65,18 +66,33 @@ function renumberRooms(m: Model, created: readonly Id[], storeyId: Id): Model {
   return { ...m, rooms };
 }
 
+/** Vidí uživatel prvek? Vyloučený z instance skupiny (nebo zásuvka na vyloučené stěně) vidět není. */
+function isShown(m: Model, id: Id): boolean {
+  const host = m.electroElements[id]?.host;
+  return !isExcluded(m, id) && !(host?.kind === 'wall' && isExcluded(m, host.wallId));
+}
+
+/** Kopie s vrškem k desce (deska jiného podlaží se nekopíruje → vršek na pevnou výšku). */
+function toSlab(m: Model, ids: readonly Id[]): Id[] {
+  return ids.filter((id) => {
+    const it = itemOf(m, id);
+    return !!it && bindingOf(it)?.top.kind === 'slab';
+  });
+}
+
 /** Zkopíruje obsah podlaží `fromId` na podlaží `toId` (na stejné místo). Vrací model a id kopií. */
 function copyContent(m: Model, before: Model, fromId: Id, toId: Id, ctx: CommandContext) {
   // Prvek vyloučený z instance skupiny není vidět – kopie (samostatné prvky) by ho ukázala (RD-35).
-  const ids = storeyContent(m, fromId).filter((id) => !isExcluded(m, id));
+  const ids = storeyContent(m, fromId).filter((id) => isShown(m, id));
   const sel = selectionByKind(m, ids);
   if (!selectionSize(sel)) return { model: m, created: [] as Id[] };
   const r = copySelection(m, sel, [FAR], ctx);
   const map = r.maps[0] ?? new Map<Id, Id>();
-  const out = keepTops(retarget(r.model, new Set(r.created), toId), before, map);
+  const spans = spansOf(r.model, toSlab(r.model, r.created));
+  const out = keepTops(fitTops(retarget(r.model, new Set(r.created), toId), spans, r.maps), before, map);
   const back = returnFromFar(out, r.created, ctx);
   // Vazba na prvek jiného podlaží (deska na stěnách pod ní) by kopii táhla za originálem (RD-34).
-  const own = relinkToStorey(back, r.created, r.maps, toId);
+  const own = relinkToStorey(back, r.created, r.maps, toId, true);
   return { model: renumberRooms(own, r.created, toId), created: r.created };
 }
 

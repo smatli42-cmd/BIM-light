@@ -97,7 +97,8 @@ export function applyWallChanges(
  */
 export function placedHeight(model: Model, storeyId: Id, h?: HeightBinding): HeightBinding {
   const moved = h && h.top.kind === 'slab' && h.baseStoreyId !== storeyId;
-  const own = moved && model.storeys[h.baseStoreyId] ? { ...h, top: detachedTop(model, h) } : h;
+  // Neplatnou vazbu (deska nebo podlaží neexistuje) odmítne heightError níž (RD-41).
+  const own = moved && !heightError(model, h) ? { ...h, top: detachedTop(model, h) } : h;
   const out: HeightBinding = own
     ? { ...own, baseStoreyId: storeyId }
     : { baseStoreyId: storeyId, baseOffset: 0, top: { kind: 'storey', storeys: 1, offset: 0 } };

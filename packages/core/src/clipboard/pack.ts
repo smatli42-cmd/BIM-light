@@ -100,6 +100,12 @@ function seed(source: Model, items: ReadonlySet<Id>): Model {
     const leaves = leafMembers(source, g.id);
     if (leaves.length && leaves.every((id) => items.has(id))) m = put(m, 'groups', g);
   }
+  // Sestava nábytku jde celá (všichni členové ve výběru), stejně jako u kopie v projektu; výkres zůstane originálu.
+  for (const a of Object.values(source.furnitureAssemblies)) {
+    const { drawing: _drawing, ...rest } = a;
+    if (a.memberIds.length && a.memberIds.every((id) => items.has(id)))
+      m = put(m, 'furnitureAssemblies', rest);
+  }
   for (const s of Object.values(source.storeys)) if (buildings.has(s.buildingId)) m = put(m, 'storeys', s);
   for (const b of buildings) if (source.buildings[b]) m = put(m, 'buildings', source.buildings[b]);
   for (const r of Object.values(source.relations)) {
@@ -112,7 +118,8 @@ function seed(source: Model, items: ReadonlySet<Id>): Model {
   return m;
 }
 
-const ITEMS = new Set<string>([...ITEM_PARTS, 'elements']);
+/** Co se do balíčku nedoplňuje jako definice: společný díl bez celé své sestavy se od ní odpojí. */
+const ITEMS = new Set<string>([...ITEM_PARTS, 'elements', 'furnitureAssemblies']);
 
 /** Jedno kolo: doplní chybějící definice ze zdroje a odpojí prvky od prvků mimo balíček. */
 function resolve(source: Model, m: Model, issues: readonly IntegrityIssue[]): Model {

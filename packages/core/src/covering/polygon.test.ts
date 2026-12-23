@@ -1,6 +1,16 @@
 import pc, { type MultiPolygon } from 'polygon-clipping';
 import { describe, expect, it } from 'vitest';
-import { polygonsArea, rect, unionRings } from './polygon.ts';
+import { difference, polygonsArea, rect, unionRings } from './polygon.ts';
+
+describe('revize 2026-12-24 RD-40: rozdíl ploch s hranou skoro ve stejné přímce', () => {
+  it('RD-40: díl střechy bez dvou pruhů podél šikmé hrany se spočítá (kopie podkroví na jiné podlaží)', () => {
+    const p = (x: number, y: number) => ({ x, y });
+    const roof = [p(-965, -965), p(4500, 4500), p(-965, 9965)];
+    const strips = [1105.96, 1042.9].map((d) => [p(-965, 9965), p(-965, -965), p(d, d), p(d, 9000 - d)]);
+    const rest = difference([{ outer: roof, holes: [] }], strips);
+    expect(polygonsArea(rest) / 1e6).toBeCloseTo(11.52, 2);
+  });
+});
 
 describe('revize 47-1: sjednocení mnoha obrysů neshodí kresbu', () => {
   it('revize 47-1: překrývající se obrysy dají jednu plochu', () => {
