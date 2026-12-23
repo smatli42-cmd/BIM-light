@@ -61,6 +61,12 @@ function pickable(m: Model, view: GraphicView, owner: DraftOwner): DraftItem[] {
   );
 }
 
+/** Položka, jak se kreslí: popiska nábytku s živým textem (I1c), navázaná kóta 2D s živými body (ED4). */
+function drawn(m: Model, d: DraftItem): DraftItem {
+  const l = liveDraft(m, d);
+  return l.shape.kind === 'dim' ? { ...l, shape: liveDimShape(m, l) } : l;
+}
+
 export interface DraftHit {
   readonly id: Id;
   readonly distance: number;
@@ -76,12 +82,7 @@ export function draftsAt(
   p: Vec2,
   tol: number,
 ): DraftHit[] {
-  // Popiska nábytku se trefuje do živého textu, jako se kreslí (I1c).
-  // Kóta 2D se trefuje tam, kde je nakreslená (navázaná měří živě, ED4).
-  const items = pickable(model, view, owner).map((d) => {
-    const l = liveDraft(model, d);
-    return l.shape.kind === 'dim' ? { ...l, shape: liveDimShape(model, l) } : l;
-  });
+  const items = pickable(model, view, owner).map((d) => drawn(model, d));
   return draftHits(items, p, tol, viewScale(view));
 }
 
@@ -109,7 +110,7 @@ export function draftsInRect(
 ): Id[] {
   const scale = viewScale(view);
   return pickable(model, view, owner)
-    .map((d) => liveDraft(model, d))
+    .map((d) => drawn(model, d))
     .filter((d) => draftInRect(d, r, crossing, scale))
     .map((d) => d.id);
 }

@@ -10,10 +10,10 @@ import {
   allWalls,
   drawableModel,
   SkipLog,
-  withoutExcluded,
+  isExcluded,
+  withoutExcludedParts,
   type Id,
   type Model,
-  type Wall,
 } from '@bim-light/core';
 import { createContext, type IfcContext } from './context.ts';
 import { derivedGlobalId } from './guid.ts';
@@ -45,14 +45,15 @@ export interface IfcExportOptions {
   readonly timestamp?: string;
 }
 
-/** Stěny hlavního modelu (varianty se zatím neexportují, kreslí se také jen hlavní model). */
-const exportedWalls = (m: Model): Wall[] => allWalls(m).filter((w) => w.variant.kind === 'main');
+/** Jen prvky hlavního modelu (varianty se zatím neexportují) bez prvků vyloučených z instancí skupin. */
+const exported = <T extends { id: Id; variant: { kind: string } }>(m: Model, xs: readonly T[]): T[] =>
+  xs.filter((x) => x.variant.kind === 'main' && !isExcluded(m, x.id));
 
 type Spatial = ReturnType<typeof writeSpatial>;
 
 /** Stěny se skladbou; vrací entity po podlažích a vztahy k typům (Rel přidá `writeRelations`). */
 function writeWalls(c: IfcContext, m: Model, spatial: Spatial) {
-  const walls = exportedWalls(m);
+  const walls = exported(m, allWalls(m));
   const types = writeTypes(
     c,
     m,
@@ -127,28 +128,24 @@ export const exportIfc = (model: Model, opts: IfcExportOptions = {}): string =>
  * Export se zprávou (revize 48-1): text souboru, počet zapsaných prvků a prvky, které se zapsat nepodařilo
  * (chybí podlaží nebo typ, chyba geometrie). Vadný prvek export nezastaví.
  */
-/** Jen prvky hlavního modelu (varianty se neexportují). */
-const mainOnly = <T extends { variant: { kind: string } }>(xs: readonly T[]): T[] =>
-  xs.filter((x) => x.variant.kind === 'main');
-
 export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcExportResult {
-  // Prvky vyloučené z instancí skupin se neexportují (skupiny-rozbor 8). Stěny, které nejde spočítat (chybí
+  // Prvky vyloučené z instancí skupin se neexportují, sousedé s nimi ale zůstanou napojení (skupiny-rozbor 8). Stěny, které nejde spočítat (chybí
   // typ, nečíslo v souřadnicích), se vyřadí předem – jinak by s sebou vzaly i sousedy (společné napojení).
   const unusable = new SkipLog();
-  const m = drawableModel(withoutExcluded(model), unusable);
+  const m = drawableModel(withoutExcludedParts(model), unusable);
   const w = new StepWriter();
   const c = createContext(w);
   for (const s of unusable.items) if (s.id) c.report.skipped.push({ ...s, id: s.id });
   const spatial = writeSpatial(c, m);
   const walls = writeWalls(c, m, spatial);
-  const slabs = writeSlabs(c, m, mainOnly(allSlabs(m)), spatial.storeys);
+  const slabs = writeSlabs(c, m, exported(m, allSlabs(m)), spatial.storeys);
   writeSlabOpenings(c, m, slabs.byId);
-  const roofs = writeRoofs(c, m, mainOnly(allRoofs(m)), spatial.storeys);
-  const beams = writeBeams(c, m, mainOnly(allBeams(m)), spatial.storeys);
+  const roofs = writeRoofs(c, m, exported(m, allRoofs(m)), spatial.storeys);
+  const beams = writeBeams(c, m, exported(m, allBeams(m)), spatial.storeys);
   const windows = writeWindows(c, m, walls.openings);
   const roofWindows = writeRoofWindows(c, m, roofs.byId, spatial.storeys);
-  const railings = writeRailings(c, m, mainOnly(allRailings(m)), spatial.storeys);
-  const stairs = writeStairs(c, m, mainOnly(allStairs(m)), spatial.storeys);
+  const railings = writeRailings(c, m, exported(m, allRailings(m)), spatial.storeys);
+  const stairs = writeStairs(c, m, exported(m, allStairs(m)), spatial.storeys);
   const furniture = writeFurniture(c, m, spatial.storeys);
   writeRelations(c, spatial, [walls, slabs, roofs, beams, windows, roofWindows, railings, stairs, furniture]);
   connectRailings(c, m, stairs.byId, railings.byId);

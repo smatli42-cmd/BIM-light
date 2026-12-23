@@ -26,12 +26,24 @@ export function isExcluded(m: Model, id: Id): boolean {
   return set.has(id) || set.has(m.openings[id]?.hostId ?? '');
 }
 
-/** Model bez vyloučených prvků (výkazy, IFC). */
+/** Model bez vyloučených prvků (výkazy). */
 export function withoutExcluded(m: Model): Model {
   const set = excludedIds(m);
-  if (!set.size) return m;
+  return set.size ? withoutParts(removeElements(m, set), m, set) : m;
+}
+
+/**
+ * Model bez vyloučených otvorů, místností a vybavení, ale se všemi stěnami, deskami, střechami a trámy: tvar
+ * sousedů vyloučeného prvku (napojení, obrys místnosti) zůstane jako ve výkrese (IFC). Které prvky se zapíšou,
+ * rozhodne volající přes `isExcluded`.
+ */
+export function withoutExcludedParts(m: Model): Model {
+  const set = excludedIds(m);
+  return set.size ? withoutParts(m, m, set) : m;
+}
+
+function withoutParts(r: Model, m: Model, set: ReadonlySet<Id>): Model {
   const ops = Object.values(m.openings).filter((o) => set.has(o.id) || set.has(o.hostId));
-  const r = removeElements(m, set);
   return {
     ...r,
     openings: omitIds(
