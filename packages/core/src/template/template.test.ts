@@ -29,8 +29,8 @@ describe('navrh-sablony-pohledy / část 4.1: obsah šablony', () => {
   it('šablona nemá prvky, vztahy ani georeferenci a je celistvá', () => {
     for (const p of TEMPLATE_ELEMENT_PARTS.filter((x) => x !== 'drafts'))
       expect(Object.keys(m[p]), p).toHaveLength(0);
-    // Z 2D kresby zůstane jen kresba vlastních razítek a značek (revize 2026-12-24, RD-5).
-    expect(Object.values(m.drafts).map((d) => d.owner.kind)).toEqual(['titleBlock']);
+    // Z 2D kresby zůstane jen kresba značek a vlastních razítek (revize 2026-12-24, RD-5).
+    expect(Object.values(m.drafts).map((d) => d.owner.kind)).toEqual(['block']);
     expect(m.project.georef).toEqual({ sjtskY: 0, sjtskX: 0, rotationDeg: 0, elevationBpv: 0 });
     expect(errors(m)).toEqual([]);
   });

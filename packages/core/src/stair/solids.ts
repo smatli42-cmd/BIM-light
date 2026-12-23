@@ -38,6 +38,8 @@ function treadSection(u0: number, u1: number, top: number, soffit: (u: number) =
 }
 
 function runSolids(g: StairGeometry, run: StairRun, width: number): StairSolid[] {
+  // Rameno o jedné výšce mezi podestami nemá nášlap ani těleso (sklon by byl dělení nulou, RD-7).
+  if (!run.treads) return [];
   const { rise: h, going: b } = run;
   const t = g.type.slabThickness / Math.cos(Math.atan2(h, b));
   // Spodní líc = čára kořenů stupňů (vnitřní rohy) posunutá o tloušťku kolmo – stejně jako skladba (body.ts).

@@ -1,6 +1,7 @@
 // Zátěžová zkouška mezi projekty: kopie náhodného výběru do jiného projektu, šablona z projektu a nový projekt
 // z ní, převzetí nastavení a zápis AI nanečisto. Každý výsledek musí být celistvý a po otevření stejný.
 import { AiSession } from '../../ai-session/session.ts';
+import { dropUnusedOutlines } from '../../cabinet/board-outline-block.ts';
 import { createCoreRegistry } from '../../commands/all.ts';
 import { Editor } from '../../commands/editor.ts';
 import { sequentialIds, type Id } from '../../ids/index.ts';
@@ -46,7 +47,8 @@ function paste(from: Model, to: Model, r: Rng): Problem | null {
 
 function template(from: Model, r: Rng): Problem | null {
   const parts = { storeys: half(r), views: half(r), elements: half(r) };
-  const project = templateModel(from, parts);
+  // Opuštěné pracovní kresby obrysu dílce se při otevření zahazují schválně (board-outline-block.ts).
+  const project = dropUnusedOutlines(templateModel(from, parts));
   const meta = { id: 'sablona', name: 'Zkouška', description: '', version: 1, savedAt: '' };
   const before = parts.elements ? integrityOf(from) : NONE;
   const bad = sound('šablona', before, project);

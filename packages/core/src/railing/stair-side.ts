@@ -26,6 +26,8 @@ function zOnSegment(g: StairGeometry, i: number): { z: (t: number) => number; br
   const { rise: h, going: b } = run;
   const z0 = run.zStart;
   const z1 = run.zEnd;
+  // Rameno o jedné výšce mezi podestami nemá délku: pod hranou stupně z0, od ní z1 (RD-7).
+  if (!b) return { z: (t) => (t < from - 0.5 ? z0 : z1), breaks: [from] };
   return {
     z: (t) => Math.max(z0, Math.min(z1, z0 + h + ((t - from) * h) / b)),
     breaks: [from - b, from + run.treads * b],

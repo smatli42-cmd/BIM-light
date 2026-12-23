@@ -165,6 +165,7 @@ function landingSolids(g: StairGeometry, l: StairLanding, i: number): StairSolid
     const q = o[(j + 1) % o.length] as Vec2;
     const d = sub(q, p);
     const len = Math.hypot(d.x, d.y);
+    if (len < 0.01) return;
     const nIn = leftNormal(mul(d, 1 / len));
     const inward = (nIn.x * (c.x - p.x) + nIn.y * (c.y - p.y) > 0 ? 1 : -1) * bw;
     const ring = [p, q, add(q, mul(nIn, inward)), add(p, mul(nIn, inward))];

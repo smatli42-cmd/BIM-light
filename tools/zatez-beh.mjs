@@ -23,7 +23,7 @@ export async function loadInputs() {
 /** Vedlejší proces: na zprávu se semínkem odpoví nálezy (zkrácenými na nejmenší příklad). */
 export async function serve(inputs, skip) {
   const { stressRun } = await src(`${S}run.ts`);
-  const { shrink } = await src(`${S}shrink.ts`);
+  const { shrink, shrinkCross } = await src(`${S}shrink.ts`);
   const { signature } = await src(`${S}checks.ts`);
   const { crossProblems } = await src(`${S}cross.ts`);
   const { exportIfcReport } = await src('ifc/src/index.ts');
@@ -66,8 +66,13 @@ export async function serve(inputs, skip) {
     }
     onStep({ n: 0, name: 'mezi projekty' });
     const other = inputs.bases[(seed * 104729) % inputs.bases.length];
-    for (const p of r.found.length ? [] : crossProblems(r.model, other.model, r.steps, seed))
-      found.push({ signature: signature(p), ...p, seed, base: `${key} → ${other.key}`, steps: r.steps });
+    for (const p of r.found.length ? [] : crossProblems(r.model, other.model, r.steps, seed)) {
+      const sig = signature(p);
+      const small = known.has(sig) ? null : shrinkCross(model, other.model, r.steps, p, seed);
+      known.add(sig);
+      const where = { seed, base: `${key} → ${other.key}` };
+      found.push({ signature: sig, ...p, ...where, steps: small ?? undefined });
+    }
     process.send({ found, tally: [...r.tally] });
   });
   process.send({ ready: true });

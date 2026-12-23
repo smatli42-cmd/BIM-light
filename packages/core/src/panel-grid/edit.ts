@@ -1,5 +1,6 @@
 // Úpravy mřížky polí (základ 18): rozdělit pole sloupkem / příčkou, sloučit dělení, změnit pole, velikosti.
 // Čisté funkce nad neměnným stromem; chybnou cestu hlásí výjimkou (příkaz ji převede na odmítnutí).
+import { CommandFailure } from '../commands/types.ts';
 import {
   OPERATION_NAMES,
   type AnyPanel,
@@ -11,7 +12,12 @@ import {
 } from './types.ts';
 import { cellBounds } from './layout.ts';
 
-export class GridPathError extends Error {}
+/** Chybná cesta je řádné odmítnutí příkazu, i když ji příkaz nezachytí (RD-6: cabinet.mergeSpace spadl). */
+export class GridPathError extends CommandFailure {
+  constructor(message: string) {
+    super('invalid', message);
+  }
+}
 
 export function nodeAt<P extends AnyPanel = GridPanel>(root: GridNode<P>, path: GridPath): GridNode<P> {
   let n: GridNode<P> = root;

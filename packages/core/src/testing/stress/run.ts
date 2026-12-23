@@ -204,3 +204,10 @@ export function replay(base: Model, steps: readonly Step[], outputs: readonly Ou
   const { problem } = c.step(last);
   return problem ? [{ ...problem, step: last }] : [];
 }
+
+/** Model po dané posloupnosti (bez kontrol). */
+export function modelAfter(base: Model, steps: readonly Step[]): Model {
+  const c = new Checked(base);
+  for (const s of steps) c.plain(s);
+  return c.editor.model;
+}

@@ -15,7 +15,7 @@ const arg = (name, fallback) => {
   return i < 0 ? fallback : process.argv[i + 1];
 };
 
-/** Postaví ukázky a vzory volání (asi 30 s); s `--znovu nic` vezme hotové z minula. */
+/** Postaví ukázky a vzory volání (asi 30 s); s `--stejne-vstupy` vezme hotové z minula. */
 async function prepare() {
   const file = `${CACHE}vstupy.json`;
   if (process.argv.includes('--stejne-vstupy') && existsSync(file)) return file;
@@ -55,6 +55,8 @@ async function main() {
     else {
       all.set(f.signature, { ...f, count: 1 });
       console.log(`semínko ${f.seed}: ${f.signature}`);
+      // Průběžně: přerušený běh o nálezy nepřijde.
+      writeFileSync(`${CACHE}nalezy.json`, JSON.stringify([...all.values()], null, 1));
     }
   };
   const worker = () =>

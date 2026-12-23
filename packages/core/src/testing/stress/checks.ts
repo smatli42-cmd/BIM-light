@@ -101,7 +101,8 @@ function attempt(what: string, run: () => unknown): Problem | null {
   try {
     const r = run();
     const skipped = (r as { skipped?: { kind: string; reason: string }[] } | null)?.skipped ?? [];
-    const s = skipped[0];
+    // Skříň celá nad střechou nemá díly (nález RD-8, čeká na uživatele).
+    const s = skipped.find((x) => !(x.kind === 'cabinet' && x.reason === 'nemá žádné těleso'));
     if (s) return { kind: `výstup ${what}`, message: `nevykreslený prvek ${s.kind}: ${s.reason}` };
     const bad = typeof r === 'object' ? nonFinitePath(r) : null;
     return bad ? { kind: `výstup ${what}`, message: `nečíslo v ${bad}` } : null;

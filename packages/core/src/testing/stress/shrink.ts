@@ -2,7 +2,8 @@
 // (vynechávání kroků po blocích, pak vynechávání nepovinných parametrů).
 import type { Model } from '../../model/types.ts';
 import { signature, type Output, type Problem } from './checks.ts';
-import { replay, type Step } from './run.ts';
+import { crossProblems } from './cross.ts';
+import { modelAfter, replay, type Step } from './run.ts';
 
 type Fails = (steps: readonly Step[]) => boolean;
 
@@ -45,4 +46,18 @@ export function shrink(
   const draws = problem.kind.startsWith('výstup');
   const fails: Fails = (s) => replay(base, s, draws ? outputs : null).some((p) => signature(p) === want);
   return fails(steps) ? dropParams(dropSteps(steps, fails), fails) : null;
+}
+
+/** Totéž pro nález mezi projekty (kopie, šablona, převzetí nastavení): `other` je druhý projekt. */
+export function shrinkCross(
+  base: Model,
+  other: Model,
+  steps: readonly Step[],
+  problem: Problem,
+  seed: number,
+): readonly Step[] | null {
+  const want = signature(problem);
+  const fails: Fails = (s) =>
+    crossProblems(modelAfter(base, s), other, s, seed).some((p) => signature(p) === want);
+  return fails(steps) ? dropSteps(steps, fails) : null;
 }
