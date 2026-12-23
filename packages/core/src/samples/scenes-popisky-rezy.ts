@@ -19,7 +19,7 @@ function house(c: SampleContext) {
   const door = put(south, 'dvere-vchodove', 4100, 0);
   put(south, 'okno-2k', 6600, 0);
   put(north, 'okno-1k', 2500, 5000);
-  put(west, 'okno-1k', 0, 2500);
+  put(west, 'okno-1k', 0, 1300);
   c.run('wallTag.tagAll', { viewId: c.viewId });
   return { door };
 }
@@ -27,14 +27,14 @@ function house(c: SampleContext) {
 function furniture(c: SampleContext) {
   const cabinet = (name: string, x: number, width: number, height: number) =>
     c.run('cabinet.create', {
-      ...{ storeyId: c.storeyId, point: vec(x, 4550), name, depth: 600, doors: 2 },
+      ...{ storeyId: c.storeyId, point: vec(x, 4100), name, depth: 600, doors: 2 },
       ...{ width, height },
     })[0] as Id;
   const wardrobe = cabinet('Šatní skříň', 750, 900, 2300);
-  cabinet('Komoda', 3500, 1000, 850);
-  cabinet('Vysoká skříň', 4450, 700, 2150);
-  cabinet('Nízká skříňka', 5700, 900, 720);
-  cabinet('Knihovna', 7100, 1200, 2400);
+  cabinet('Komoda', 2000, 1000, 850);
+  cabinet('Vysoká skříň', 3900, 700, 2150);
+  cabinet('Nízká skříňka', 5250, 900, 720);
+  cabinet('Knihovna', 6400, 1200, 2400);
   return wardrobe;
 }
 

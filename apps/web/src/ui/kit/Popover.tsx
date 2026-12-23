@@ -41,6 +41,14 @@ export function Popover(p: {
   useLayoutEffect(() => {
     if (open && box.current && panel.current) place(box.current, panel.current, p);
   });
+  // Karta, která za běhu vyroste (další podmínka), se znovu vejde do obrazovky.
+  useEffect(() => {
+    const [anchor, el] = [box.current, panel.current];
+    if (!open || !anchor || !el) return;
+    const watch = new ResizeObserver(() => place(anchor, el, p));
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const away = (e: Event) => {

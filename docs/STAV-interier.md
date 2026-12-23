@@ -386,7 +386,7 @@ Akceptační list:
 ## Editor popisek P3 – okna a dveře (2026-12-22, schváleno)
 
 Scéna `?ukazka=popisky-okna`. Formát dat 147 spolu s osazením předmětů, bez převodu.
-Zlaté snímky beze změny. P4 a P5 čekají.
+Zlaté snímky beze změny.
 
 Akceptační list: `navrh-editor-popisek.md` 8.1, P3 1–4. 1 = zlatý snímek `okna-popisky`; 2–4 =
 `window/label-types.test.ts`; okno editoru, info box a šířky = e2e `popisky-okna.spec.ts`; AI =
@@ -412,7 +412,7 @@ Akceptační list: `navrh-editor-popisek.md` 8.1, P3 1–4. 1 = zlatý snímek `
 3. **Velikost kolečka** oken a dveří určuje typ (8 mm), už ne „Popis“ ve velikostech na papíře.
 4. **Čára okna** vede do středu rámu jako dosud a zmizí, jen když popiska leží na otvoru.
 5. **Čísla oken a dveří** mají v popisce mezeru v tisících jako dosud (1 970), nábytek ne; jde změnit u pole.
-6. **Řez a pohled:** popisky oken a dveří se tam nekreslily a nekreslí. Patří do P5.
+6. **Řez a pohled:** viz P5.
 7. **Průchod** = šířka otvoru bez zárubní, stejné číslo jako dosud v ose dveří; pole je ve výkazu i v popisce, u oken
    prázdné. Střešní okna mají ve výkazu Označení, popisku zatím nemají.
 8. **Starší projekt** dostane typy oken a dveří bez převodu; vložený kus s neznámým typem má výchozí typ.
@@ -421,7 +421,7 @@ Akceptační list: `navrh-editor-popisek.md` 8.1, P3 1–4. 1 = zlatý snímek `
 
 ## Editor popisek P4 – stěny a přenos (2026-12-22, schváleno uživatelem 2026-12-22)
 
-Scéna `?ukazka=popisky-steny`. Formát dat 148 (společně s vlastními díly nábytku), bez převodu. Zlaté snímky dosavadních scén beze změny. P5 čeká.
+Scéna `?ukazka=popisky-steny`. Formát dat 148 (společně s vlastními díly nábytku), bez převodu. Zlaté snímky dosavadních scén beze změny.
 
 | Akceptační list (`navrh-editor-popisek.md` 8.1, P4) | Test |
 | --- | --- |
@@ -460,3 +460,35 @@ Maketa vlastní obrázek stěny nemá; vzorem jsou obrázky 1, 8 a 10.
 7. **Balíček zobrazení:** *nahradit* přepíše typy i výchozí, *ponechat obě* přidá jen odlišné jako „(2)“.
 8. **Vrstva se jmenuje „Popisky nábytku“**, protože „Nábytek“ už ve stromu je. Značky a popisy stěn ve větvi Popisky jsou.
    Popisky oken a dveří dál zapíná styl pohledu, vlastní vrstvu nemají. Starší projekt větev nedostane (bez převodu).
+
+## Editor popisek P5 – řezy, pohledy, podmínka, přepis označení (2026-12-23, čeká na schválení)
+
+Scéna `?ukazka=popisky-rezy&flags=popisky-rezy`. Formát dat 152 (posun popisky ve výkrese), bez převodu. Dosavadní zlaté
+snímky beze změny.
+
+| Akceptační list | Test |
+| --- | --- |
+| 1 nábytek v řezu = půdorys (text, typ, velikost, čára) | `section-label/furniture.test.ts` |
+| 2 okna, dveře, stěny; výchozí vypnuté | `section-label/section-label.test.ts` |
+| 3 zakryté ne, uhnutí, posun drží prvku | tamtéž, e2e `popisky-rezy.spec.ts` |
+| 4 podmínka, podruhé nic, jednou za označení | `section-label/furniture.test.ts`, e2e |
+| 5 dvojklik přepíše označení | tamtéž, e2e |
+| 6 výkres a PDF ve vrstvě Popisky | `section-label.test.ts`, `samples/popisky-rezy-sample.test.ts` |
+| 7 AI | `ai/scenario-section-labels.test.ts` |
+
+### Rozhodl Code (Editor popisek P5, k potvrzení)
+
+1. **Výchozí vypnuté.** Revit kreslí popisky v každém pohledu zvlášť a přidává je příkaz Tag All, Archicad půdorysné
+   značky v řezu nekreslí vůbec. Český předpis pro popisky oken v pohledu jsem nenašel (neověřeno); označení v kroužku
+   podle výpisu výplní je běžné.
+2. **Místo:** okno a dveře zepředu na středu (Revit), řezané okno vedle vnějšího líce s čarou, stěna vedle líce, u kterého
+   stojí její značka v půdorysu. Typ stěny je podle značky v půdorysu, jinak výchozí.
+3. **Viditelnost:** prvek se popíše, když je vidět aspoň čtvrtina jeho obrysu. Zakrytý kus nábytku popisku nekreslí,
+   v souboru zůstává.
+4. **Popiska uhne** textům, kótám a jiným popiskám nahoru nebo dolů; ručně posunutá zůstane, kam ji dáš.
+5. **Posun** platí jen v tom výkrese. Dveře mají v pohledu dvě místa jako v půdorysu; štítek Dveře zapíná označení (D01),
+   šířku / výšku zapíná Nastavení zobrazení.
+6. **Hromadné popsání** bere seznam podmínek, platit musí všechny. Jen skříně = *Druh je atyp*. Podmínka na označení
+   kusy nepřečísluje.
+7. **Dvojklik na značku stěny** mění značku typu, tedy všechny stěny typu. Prázdné označení vrátí číslo podle pořadí.
+8. **Mimo P5:** rozvinuté pohledy místnosti, 3D pohledy na výkrese, střešní okna.

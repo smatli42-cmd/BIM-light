@@ -23,7 +23,7 @@ const sectionId = (page: Page, name: string) =>
 async function labels(page: Page, section?: string): Promise<Label[]> {
   const params = section ? { sectionId: await sectionId(page, section) } : {};
   const all = await page.evaluate((p) => window.__bim!.query('label.list', p), params);
-  return (all as Label[]).filter((l) => l.visible);
+  return (all as Label[]).filter((l) => l.visible !== false);
 }
 const labelOf = async (page: Page, row: string, section?: string) =>
   (await labels(page, section)).find((l) => l.rows[0] === row)!;
@@ -96,6 +96,7 @@ test(`${P}/5 / dvojklik přepíše označení okna v pohledu a skříně v řezu
   await rename(page, await at(page, (await labelOf(page, 'A03', 'Řez A')).at), 'K7');
   await expect.poll(async () => !!(await labelOf(page, 'K7', 'Řez A'))).toBe(true);
   await page.getByRole('tab', { name: '1.NP' }).click();
+  await expect(page.getByTestId('drawing-canvas')).toBeVisible();
   const inPlan = await labelOf(page, 'K7');
   await rename(page, await px(page, inPlan.at.x, inPlan.at.y), 'K8');
   await expect.poll(async () => !!(await labelOf(page, 'K8', 'Řez A'))).toBe(true);
@@ -117,7 +118,7 @@ test(`${P}/4 / Popsat jen některý nábytek: jen skříně vyšší než 2 m, p
       .filter((d) => d.owner.kind === 'storey')
       .map((d) => d.id as string),
   );
-  await run(page, 'draft.delete', { ids: drop });
+  await run(page, 'draft.delete', { draftIds: drop });
   const count = () => page.evaluate(() => Object.keys(window.__bim!.model().drafts).length);
   const start = await count();
   const once = async () => {
@@ -126,8 +127,10 @@ test(`${P}/4 / Popsat jen některý nábytek: jen skříně vyšší než 2 m, p
     await page.getByTestId('label-where-0-value').fill('2000');
     await page.getByTestId('label-where-add').click();
     await page.getByTestId('label-where-1-value').fill('atyp');
+    await expect(page.getByTestId('label-where-run')).toBeInViewport({ ratio: 1 });
     await page.getByTestId('label-where-run').click();
   };
+  await page.setViewportSize({ width: 1366, height: 768 });
   await page.getByTestId('ib-group-popis-head').click();
   await once();
   await expect.poll(count).toBe(start + 3);
