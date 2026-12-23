@@ -45,16 +45,33 @@ const TYPE_PARTS: Readonly<Record<string, readonly (keyof Model)[]>> = {
   furniture: ['itemTypes', 'cabinetTypes'],
 };
 
+const roofWindows = (m: Model) =>
+  Object.values(m.slabOpenings)
+    .filter((o) => o.roofPlace)
+    .map((o) => o.id);
+
 /** Id, na která míří parametr `id`, `ids`, `from`… podle druhu příkazu. */
 const OWN: Readonly<Record<string, (m: Model) => string[]>> = {
   draft: (m) => keys(m.drafts),
   symbol: (m) => keys(m.symbols),
-  roofWindow: (m) => keys(m.openings),
+  roofWindow: (m) => roofWindows(m),
+  electro: (m) => keys(m.electroElements),
+  opening: (m) => keys(m.openings),
+  slabOpening: (m) => keys(m.slabOpenings),
+  dormer: (m) => keys(m.dormers),
+  drain: (m) => keys(m.drains),
+  group: (m) => keys(m.groups),
+  frontStyle: (m) => keys(m.frontStyles),
+  block: (m) => keys(m.blocks),
+  dimension: (m) => keys(m.dimensions),
+  planLevelDim: (m) => keys(m.planLevelDims),
   itemTemplate: (m) => keys(m.itemTemplates),
   atypLibrary: (m) => [...keys(m.itemTypes), ...keys(m.cabinetTypes)],
   assembly: (m) => [...keys(m.cabinets), ...keys(m.items)],
   sheet: (m) => [...keys(m.views), ...keys(m.sections), ...keys(m.schedules), ...keys(m.views3d)],
 };
+
+const OWN_ELEMENTS = new Set(['electro', 'roofWindow', 'drain']);
 
 const EXACT: Readonly<Record<string, (m: Model) => string[]>> = {
   layerId: (m) => keys(m.display.layers),
@@ -134,9 +151,13 @@ export function candidates(m: Model, command: string, key: string): string[] | n
     const parts = TYPE_PARTS[family] ?? TYPE_PARTS[pickFamily(command)] ?? [];
     return parts.flatMap((p) => keys(m[p]));
   }
+  if (group === 'frontStyle' && name === 'styleId') return keys(m.frontStyles);
+  // Příkaz jednoho druhu má „elementIds“ svého druhu, ne libovolný prvek domu.
+  if (name === 'elementId' && OWN_ELEMENTS.has(group)) return OWN[group]?.(m) ?? null;
   const exact = EXACT[name];
   if (exact) return exact(m);
-  if (/^(id|ids|a|b|from|to|of|move)$/.test(name)) return OWN[group]?.(m) ?? OWN[family]?.(m) ?? null;
+  if (/^(id|ids|openingId|windowId|a|b|from|to|of|move)$/.test(name))
+    return OWN[group]?.(m) ?? OWN[family]?.(m) ?? null;
   return /Id$/.test(name) ? byStem(m, name.slice(0, -2)) : null;
 }
 

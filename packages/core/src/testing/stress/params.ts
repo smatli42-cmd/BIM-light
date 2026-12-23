@@ -44,7 +44,11 @@ function numberFor(c: Ctx, s: JsonSchema, key: string): number {
 }
 
 function idFor(c: Ctx, key: string): string | null {
-  const ids = candidates(c.m, c.command, key);
+  // Členy skupiny a sestavy ber z té už zvolené – cizí prvek příkaz jen odmítne.
+  const members = /^memberIds?$/.test(key)
+    ? c.owners.flatMap((o) => (o as { memberIds?: string[] }).memberIds ?? [])
+    : [];
+  const ids = members.length ? members : candidates(c.m, c.command, key);
   const list = ids ?? (/(Id|Ids|^id|^ids|part|^a|^b)$/.test(key) ? c.owners.flatMap((o) => innerIds(o)) : []);
   if (!list.length) return null;
   const id = pick(c.r, list);
