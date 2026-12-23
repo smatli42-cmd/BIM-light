@@ -5,6 +5,7 @@ import type { CommandContext } from '../commands/types.ts';
 import { fail } from '../commands/types.ts';
 import { copyAssemblies } from '../furniture-assembly/copy.ts';
 import { mirrorAssemblies } from '../furniture-assembly/mirror.ts';
+import { renumberCopies } from '../furniture/marks.ts';
 import { isTranslation } from '../group/placement.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -93,5 +94,6 @@ export function copySelectionBy(
     created.push(...r.created);
   }
   if (!created.length) fail('invalid', 'Vybrané prvky se kopírovat nedají (řez se jen otáčí na místě).');
-  return { model: copyAssemblies(m, maps, ctx, ts), created, maps };
+  // Označení kopie stejně jako u posunuté kopie (registry.ts).
+  return { model: copyAssemblies(renumberCopies(m, created), maps, ctx, ts), created, maps };
 }

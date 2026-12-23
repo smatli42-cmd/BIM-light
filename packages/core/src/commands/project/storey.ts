@@ -2,7 +2,8 @@
 // Úprava a smazání podlaží jsou v storey-edit.ts.
 import type { Id } from '../../ids/index.ts';
 import type { Georeference, Model, Storey } from '../../model/types.ts';
-import { putStorey, putView } from '../../model/update.ts';
+import { addStorey } from '../../model/storey-stack.ts';
+import { putView } from '../../model/update.ts';
 import type { View } from '../../view/types.ts';
 import { DEFAULT_CUT_HEIGHT } from '../../wall/layers.ts';
 import { S } from '../schema.ts';
@@ -38,7 +39,8 @@ export const storeyCreate = defineCommand<{
   label: 'Nové podlaží',
   description:
     'Přidá podlaží: název, výška úrovně nad ±0,000 a konstrukční výška (mm). Vznikne i jeho pracovní ' +
-    'okno (styl a měřítko jako první okno projektu).',
+    'okno (styl a měřítko jako první okno projektu). Ostatní podlaží i výšky prvků zůstanou ' +
+    '(vložit s posunem ostatních: storey.insert).',
   group: 'Projekt',
   params: S.object(
     {
@@ -61,7 +63,7 @@ export const storeyCreate = defineCommand<{
       height: p.height,
     };
     const view = storeyWorkingView(model, storey, ctx.newId());
-    return { model: putView(putStorey(model, storey), view), created: [storey.id, view.id] };
+    return { model: putView(addStorey(model, storey), view), created: [storey.id, view.id] };
   },
 });
 

@@ -5,8 +5,9 @@ import { BEAM_IFC, type Beam, type BeamEndCut, type BeamPoint } from '../beam/ty
 import type { Id, IdGenerator } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { keepSame } from '../model/same.ts';
-import { putElements, removeElements } from '../model/update.ts';
+import { putElements } from '../model/update.ts';
 import { findRoof } from '../roof/queries.ts';
+import { deleteElements } from '../rules/delete.ts';
 import { frameMembers } from './members.ts';
 import type { CutSpec, MemberSpec, P3 } from './spec.ts';
 import type { RoofFrame } from './types.ts';
@@ -106,5 +107,5 @@ export function generateFrame(model: Model, frame: RoofFrame, newId: IdGenerator
   const gone = existing.filter((b) => !b.generator?.locked && !keep.has(b.id)).map((b) => b.id);
   // Krov vyšel stejně (fronta 21-1): model beze změny, nic navázaného se nepočítá znovu.
   if (!gone.length && next.every((b) => model.elements[b.id] === b)) return model;
-  return putElements(removeElements(model, gone), next);
+  return putElements(deleteElements(model, gone), next);
 }

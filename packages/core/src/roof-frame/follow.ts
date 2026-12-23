@@ -5,7 +5,8 @@
 import type { Beam } from '../beam/types.ts';
 import type { IdGenerator } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { putElements, removeElements, omitIds } from '../model/update.ts';
+import { putElements, omitIds } from '../model/update.ts';
+import { deleteElements } from '../rules/delete.ts';
 import { frameBeams, generateFrame } from './generate.ts';
 import type { RoofFrame } from './types.ts';
 
@@ -29,7 +30,7 @@ function dropFrame(m: Model, f: RoofFrame): Model {
       const { generator: _g, ...rest } = b;
       return rest;
     });
-  const out = putElements(removeElements(m, loose), manual);
+  const out = putElements(deleteElements(m, loose), manual);
   return { ...out, roofFrames: omitIds(out.roofFrames, [f.id]) };
 }
 

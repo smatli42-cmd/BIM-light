@@ -3,7 +3,8 @@
 import type { Beam } from '../../beam/types.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
-import { putElements, removeElements, omitIds } from '../../model/update.ts';
+import { putElements, omitIds } from '../../model/update.ts';
+import { deleteElements } from '../../rules/delete.ts';
 import { frameBeams, frameOfRoof, generateFrame } from '../../roof-frame/generate.ts';
 import { FRAME_SETTINGS_SCHEMA } from '../../roof-frame/params.ts';
 import type { RoofFrame } from '../../roof-frame/types.ts';
@@ -71,7 +72,7 @@ export const roofFrameDelete = defineCommand<{ roofIds: string[]; keepLocked?: b
         return rest;
       });
       const gone = beams.filter((b) => !kept.includes(b)).map((b) => b.id);
-      m = putElements(removeElements(m, gone), manual);
+      m = putElements(deleteElements(m, gone), manual);
       m = { ...m, roofFrames: omitIds(m.roofFrames, [f.id]) };
     }
     return { model: m };

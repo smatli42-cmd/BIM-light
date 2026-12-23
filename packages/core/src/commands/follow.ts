@@ -32,7 +32,7 @@ import type { CommandContext } from './types.ts';
  */
 export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: string[]): Model {
   const id = ctx.newId;
-  const m = followRoofFrames(
+  const framed = followRoofFrames(
     b,
     followBeamPlaces(
       b,
@@ -53,6 +53,8 @@ export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: s
     ),
     id,
   );
+  // Kleština a výměna mezi krokvemi, které krov právě posunul nebo smazal (RD-12).
+  const m = followBeamPlaces(b, framed);
   // Zakončení trámů ke zmizelým prvkům se ruší až po krovu (ten maže své trámy).
   // Uložené předměty jdou za přihrádkou, deskou nebo dílcem (S2, J1); zaniklý hostitel je nechá volně stát.
   const cabs = followMounts(
@@ -63,10 +65,13 @@ export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: s
   // Popisky nábytku za svými kusy ještě před přenosem mezi instancemi skupin (ten je kopíruje i s kusy).
   const cut = followLabels(b, followBeamCuts(b, cabs));
   const grouped = followGroups(b, followElevations(b, followTerrainLevels(b, cut), id), ctx, notes);
-  // Přenos mezi instancemi skupin maže a kopíruje prvky – zakončení se zkontrolují ještě jednou.
+  // Přenos mezi instancemi skupin maže a kopíruje prvky – umístění a zakončení trámů se zkontrolují ještě jednou.
   // Výřezy od předmětů (dřez na desce) až nakonec – deska a skříňky už stojí na místě.
   // Kóty 2D: vazba na zmizelou nebo přečíslovanou kresbu se odpojí (kontrola rozdílu ED3/ED4).
-  const done0 = followDims(b, followCutouts(grouped === cut ? grouped : followBeamCuts(b, grouped)));
+  const done0 = followDims(
+    b,
+    followCutouts(grouped === cut ? grouped : followBeamCuts(b, followBeamPlaces(b, grouped))),
+  );
   // Základy až po stěnách a deskách (návrh základů, kap. 8); stěnami nehýbou.
   const done = followFootings(b, done0, notes);
   // Stejné skříně mají stejné označení – až když jsou skříně i vložené spotřebiče hotové.

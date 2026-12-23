@@ -40,15 +40,15 @@ export function planInsert(
 type Tops = { model: Model; order: Map<Id, number> };
 type Bound = { readonly id: Id; readonly height: HeightBinding };
 
-/** Vršek „podlaží + N“ prvku na podlaží s pořadím `base` po vložení (+1) / odebrání (−1) pořadí `at`. */
-function rebound(top: HeightTop, base: number, at: number, delta: 1 | -1): HeightTop {
+/** Vršek „podlaží + N“ prvku na podlaží s pořadím `base` po vložení (+1) / odebrání (−1) pořadí `at`; `over` = až za ním. */
+function rebound(top: HeightTop, base: number, at: number, delta: 1 | -1, over: number): HeightTop {
   if (top.kind !== 'storey' || base >= at) return top;
   const reach = base + top.storeys;
-  return reach > at ? { ...top, storeys: top.storeys + delta } : top;
+  return reach > over ? { ...top, storeys: top.storeys + delta } : top;
 }
 
 /** Přečísluje vršky prvků s vazbou výšky (registr druhů) a místností budovy (pořadí před změnou v `order`). */
-function rebindTops({ model, order }: Tops, at: number, delta: 1 | -1): Model {
+function rebindTops({ model, order }: Tops, at: number, delta: 1 | -1, over = at): Model {
   let out = model;
   for (const kind of ELEMENT_KINDS.filter((k) => rulesFor(k).heightBound)) {
     const part = rulesFor(kind).part;
@@ -57,7 +57,7 @@ function rebindTops({ model, order }: Tops, at: number, delta: 1 | -1): Model {
       const el = record as unknown as Bound;
       const base = order.get(el.height.baseStoreyId);
       if (base === undefined) continue;
-      const top = rebound(el.height.top, base, at, delta);
+      const top = rebound(el.height.top, base, at, delta, over);
       if (top !== el.height.top) records[el.id] = { ...el, height: { ...el.height, top } };
     }
     out = { ...out, [part]: records };
@@ -65,7 +65,7 @@ function rebindTops({ model, order }: Tops, at: number, delta: 1 | -1): Model {
   const rooms = { ...out.rooms };
   for (const r of Object.values(out.rooms)) {
     const base = order.get(r.storeyId);
-    const top = base === undefined ? r.top : rebound(r.top, base, at, delta);
+    const top = base === undefined ? r.top : rebound(r.top, base, at, delta, over);
     if (top !== r.top) rooms[r.id] = { ...r, top };
   }
   return { ...out, rooms };
@@ -103,4 +103,19 @@ export function removeStorey(model: Model, s: Storey): Model {
     if (down && i < at) storeys[x.id] = { ...x, elevation: x.elevation + s.height };
   });
   return { ...m, storeys };
+}
+
+/**
+ * Přidá podlaží na danou úroveň a ostatní nechá stát (storey.create). Vršky „podlaží + N“ se přečíslují, aby prvky,
+ * které už stojí, měly dál stejnou výšku (RD-13). Nové podlaží nad celou budovou je nemění; na úrovni nejvyššího
+ * podlaží povede vršek budovy k vršku nového (jinak by stěny měly nulovou výšku).
+ */
+export function addStorey(model: Model, storey: Storey): Model {
+  const stack = storeysOf(model, storey.buildingId);
+  const next = { ...model, storeys: { ...model.storeys, [storey.id]: storey } };
+  const at = storeysOf(next, storey.buildingId).findIndex((s) => s.id === storey.id);
+  const last = stack.at(-1);
+  if (!last || (at === stack.length && storey.elevation - last.elevation > 0)) return next;
+  // Vršek, který končil na podlaží s pořadím `at`, míří dál na ně – proto o jedno dřív než při vložení s posunem.
+  return { ...rebindTops({ model, order: orderOf(stack) }, at, 1, at - 1), storeys: next.storeys };
 }

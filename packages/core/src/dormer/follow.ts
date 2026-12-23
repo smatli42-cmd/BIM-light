@@ -10,12 +10,12 @@ import {
   putElements,
   putOpenings,
   putSlabOpenings,
-  removeElements,
   removeOpenings,
   removeSlabOpenings,
 } from '../model/update.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
 import type { Opening } from '../opening/types.ts';
+import { deleteElements } from '../rules/delete.ts';
 import { dormerElements, dormerHoles, generateDormer } from './generate.ts';
 import { withoutJoinsOf } from './joins.ts';
 import { dormerGaps } from './knee-gap.ts';
@@ -57,7 +57,7 @@ export function dropDormer(m: Model, d: Dormer): Model {
     .map((o) => o.id);
   const unjoined = withoutJoinsOf(m, loose);
   const out = putParts(
-    removeOpenings(removeSlabOpenings(removeElements(unjoined, loose), loose), hosted),
+    removeOpenings(removeSlabOpenings(deleteElements(unjoined, loose), loose), hosted),
     kept,
   );
   return { ...out, dormers: omitIds(out.dormers, [d.id]) };
