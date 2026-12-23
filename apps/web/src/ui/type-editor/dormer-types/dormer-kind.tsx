@@ -1,5 +1,5 @@
 // Vikýře v Editoru typů: seznam, pohledy a nabídka Nový ▾ (docs/maketa-editor-typu-ostatni.md 2.7 a část 1).
-import type { Id, Model } from '@bim-light/core';
+import { dormerElements, type Id, type Model } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import type { FieldHint } from '../../field-picture/active-field.ts';
 import { panelStore } from '../../field-picture/panel-memory.ts';
@@ -87,6 +87,7 @@ export const DORMER_KIND: MemberEditor = {
   tab: DORMERS_TAB,
   types: (m) => m.dormerTypes,
   pieces: (m, id) => dormersOf(m, id).map((d) => d.id),
+  elements: (m, id) => dormerElements(m, id).map((e) => e.id),
   holders: () => '',
   groups,
   memory: panelStore('editor-typu-vikyr', { open: ['shape'], tab: 'd3' }),

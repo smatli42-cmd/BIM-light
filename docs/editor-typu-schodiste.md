@@ -26,7 +26,7 @@ schodiště a vikýře.
 | Schodiště: konstrukce, tloušťka desky | Konstrukce a díly, dlaždice a řádek dílu |
 | Schodiště: nášlapy (otevřené, tloušťka, přesah, materiál) | řádky Stupnice a Podstupnice |
 | Schodiště: schodnice (uspořádání, tvar, odsazení, plech) | řádek Schodnice |
-| Schodiště: podesta deska / rám | řádek Podesta, u skladby „Pokračuje na podestách“ |
+| Schodiště: podesta deska / rám | řádek Podesta, u skladby díl Podesta nebo „Pokračuje na podestách“ |
 | Schodiště: skladba z knihovny, díly, přidat, odebrat | Ze vzoru…, Přidat díl, Smazat; navíc pořadí a kopie |
 | Schodiště: zakončení dole a nahoře | Uložení dole a nahoře |
 | Schodiště: pravidla, max. výška, min. hloubka | Stupně |
@@ -44,7 +44,8 @@ schodiště a vikýře.
 3. **Vřetenový typ** nemá zvýrazněnou dlaždici konstrukce, stupně nese vřeteno. Řez, půdorys a 3D ukazují celé
    vřetenové schodiště, Stupeň rovný vzorek.
 4. **Výběr dílu** přepne náhled na pohled, kde je díl vidět; klik na díl v náhledu vybere jeho řádek.
-5. **Hloubka pod podlahou** „podle skladby“ ukazuje číslo z prvního schodiště typu, bez schodiště 120 mm.
+5. **Hloubka pod podlahou** „podle skladby“ ukazuje číslo z prvního schodiště typu, bez schodiště 120 mm. Záložní
+   číslo pro místo bez nosné desky se zadá přepnutím na vlastní hloubku a zpět.
 6. **Úhel čáry řezu** je odklon od kolmice k rameni, jak ho ukládá program; maketa píše 67° od ramene. Platí i bez
    čáry řezu, protože dělí plnou a čerchovanou část.
 7. **Rovina řezu** má dvě volby: jako pohled, nebo vlastní výška.
@@ -58,6 +59,11 @@ schodiště a vikýře.
     dokud je otevřený typ, na který karta vedla.
 13. **Povrch v kartě stěny** („vně omítka“) je první vrstva typu, protože tu dává vikýř ven.
 14. **Stěna vikýře z knihovny** dostala v projektu uloženou skladbu; bez ní její vrstvy v Editoru typů nešly upravit.
+
+15. **Rozložení typu s deskou podesty** ji nechá jako samostatný díl Podesta, takže se nakreslené podesty nezmění.
+16. **Nový typ ze vzoru** (`stairType.create` s `from` nebo `assembly`) je vždy čistý vzor z knihovny. Dřív se
+    kopíroval typ v projektu i s úpravami. Příkaz je společný, platí to i bez přepínače; stejně to má zábradlí.
+17. **Vybrat kusy** u vikýře vybere jeho stěny a střechu, protože vikýř se v modelu vybírá svými díly.
 
 ## Známá mezera
 

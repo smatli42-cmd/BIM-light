@@ -19,6 +19,8 @@ export interface MemberKind {
   readonly tab: string;
   readonly types: (m: Model) => Readonly<Record<Id, MemberType>>;
   readonly pieces: (m: Model, id: Id) => readonly Id[];
+  /** Prvky, kterými se kus vybírá v modelu, když se nevybírá sám (vikýř = jeho stěny a střecha). */
+  readonly elements?: (m: Model, piece: Id) => readonly Id[];
   /** Kdo typ drží kromě kusů („nastavení krovu“); prázdné = nikdo. */
   readonly holders: (m: Model, id: Id) => string;
   readonly groups: (m: Model) => TypeGroup[];

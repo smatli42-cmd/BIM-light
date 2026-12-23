@@ -41,7 +41,7 @@ interface PartBase {
   readonly name: string;
   /** Materiál dílu; null = materiál typu. */
   readonly materialId: Id | null;
-  /** Ramena, na kterých díl je (čísla od 1); null = všechna. */
+  /** Ramena, na kterých díl je (čísla od 1); null = všechna, prázdné = jen podesty. */
   readonly flights: readonly number[] | null;
   /** Díl pokračuje na podestách (deska, pochozí vrstva, rám). */
   readonly landings: boolean;
@@ -165,6 +165,13 @@ export const partsOfKind = <K extends StairPartKind>(
   kind: K,
 ): Extract<StairPart, { kind: K }>[] =>
   parts.filter((p) => p.kind === kind) as Extract<StairPart, { kind: K }>[];
+
+/** Deska, která je jen na podestách (na žádném rameni): podesta schodiště bez nosného tělesa. */
+export const isLandingOnly = (p: StairPart): boolean => p.flights?.length === 0;
+
+/** Nosné těleso ramene (ne deska podesty). */
+export const flightBody = (parts: readonly StairPart[]): StairBodyPart | undefined =>
+  partsOfKind(parts, 'body').find((p) => !isLandingOnly(p));
 
 /** Díl leží na rameni (index od 0). */
 export const onFlight = (p: StairPart, flight: number): boolean =>

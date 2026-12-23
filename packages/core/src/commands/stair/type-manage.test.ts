@@ -111,6 +111,43 @@ describe('díly typu schodiště', () => {
     },
   );
 
+  it.each(['zb-170-290', 'schodnicove', 'konzolove', 'bocni-schodnice'])(
+    `${P} / 2.6: rozložení typu %s s deskou podesty nezmění podesty schodiště do U`,
+    (key) => {
+      const { f, stair, run, byKey, type } = project();
+      stair();
+      const typeId = byKey(key);
+      for (const landing of ['slab', 'frame'] as const) {
+        const [own = ''] = run('stairType.duplicate', { typeId });
+        run('stairType.update', { typeId: own, landing });
+        const at = { shape: 'U-landing', origin: { x: 20000, y: 0 }, width: 1000 };
+        const [id = ''] = run('stair.createPreset', { storeyId: f.storeyId, typeId: own, ...at });
+        const plates = () => {
+          const g = stairGeometry(f.model, f.model.stairs[id]!);
+          if (typeof g === 'string') throw new Error(g);
+          const list = stairSolids(g).filter((x) => /^landing:\d+(:tread)?(:\d+)?$/.test(x.key));
+          return [list.length > 0, extents(list)];
+        };
+        const before = plates();
+        const structure = type(own).structure;
+        run('stairType.splitParts', { typeId: own });
+        expect(plates(), landing).toEqual(before);
+        expect(before[0]).toBe(true);
+        if (key !== 'zb-170-290') expect(type(own)).toMatchObject({ structure, landing });
+      }
+    },
+  );
+
+  it(`${P} / 1: Nový ze skladby vychází z čisté knihovny, ne z upraveného typu projektu`, () => {
+    const { stair, run, type } = project();
+    stair();
+    const [mine = ''] = run('stairType.create', { assembly: 'zb-deska-obklad', riserMax: 150 });
+    run('stairType.update', { typeId: mine, description: 'Moje', plan: { cutLine: 'none', cutAbove: 900 } });
+    const [typeId = ''] = run('stairType.create', { assembly: 'bocnice' });
+    expect(type(typeId)).toMatchObject({ riserMax: 170, plan: { cutLine: 'default', cutAbove: null } });
+    expect(type(typeId).description).toBeUndefined();
+  });
+
   it(`${P} / 2.6: nosná konstrukce vymění jen nosné díly, obklad zůstane`, () => {
     const { run, kinds, type } = project();
     const [typeId = ''] = run('stairType.create', { assembly: 'zb-deska-obklad' });

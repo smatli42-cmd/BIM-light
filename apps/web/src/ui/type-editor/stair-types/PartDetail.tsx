@@ -35,6 +35,21 @@ const BOTTOMS = [
   ['horizontal', 'plný', BOTTOM_TILES.horizontal],
 ] as const;
 
+/** Typ bez skladby umí jen jednu schodnici uprostřed, nebo dvě u krajů. */
+const PlainCount = (p: D) =>
+  hasAssembly(p.t) || !canSet(p.t, p.row, 'count') ? null : (
+    <Choice
+      {...p}
+      label="Počet"
+      field="count"
+      v="d3"
+      options={[
+        ['1', 'jedna'],
+        ['2', 'dvě'],
+      ]}
+    />
+  );
+
 /** Schodnice: poloha, strana nebo počet, výška a horní hrana. */
 function Stringer(p: D & { s: StairStringerPart }) {
   const { c, row, s, t } = p;
@@ -65,6 +80,7 @@ function Stringer(p: D & { s: StairStringerPart }) {
           ]}
         />
       )}
+      <PlainCount {...p} />
       <Num c={c} id={id('count')} />
       <Num c={c} id={id('offset')} />
       <Num c={c} id={id('depth')} />
@@ -89,7 +105,8 @@ function Stringer(p: D & { s: StairStringerPart }) {
 /** Pokračování na podestách; u typu bez skladby ho mají jen nosné díly. */
 function Landings(p: D) {
   const { row, t } = p;
-  if (!row.part || row.kind === 'member' || !canSet(t, row, 'landings')) return null;
+  if (!row.part || row.kind === 'member' || row.kind === 'landing' || !canSet(t, row, 'landings'))
+    return null;
   return (
     <Check
       testid={fieldId(row, 'landings')}
@@ -132,7 +149,7 @@ export function PartDetail(p: D) {
         v={rowView(row)}
         onPick={(v) => set(p, 'materialId', v || null)}
       />
-      {part?.kind === 'body' && canSet(t, row, 'bottom') && (
+      {row.kind === 'body' && part?.kind === 'body' && canSet(t, row, 'bottom') && (
         <Tiles
           label="Spodek"
           testid={id('bottom')}
@@ -144,13 +161,16 @@ export function PartDetail(p: D) {
           onPick={(v) => set(p, 'bottom', v)}
         />
       )}
-      {row.kind === 'landing' && <LandingForm {...p} />}
+      {row.kind === 'landing' && !part && <LandingForm {...p} />}
       {part?.kind === 'stringer' && <Stringer {...p} s={part} />}
+      {!hasAssembly(t) && row.kind === 'riser' && (
+        <Note>Materiál je společný se stupnicí. Zvlášť půjde nastavit po rozložení na díly.</Note>
+      )}
       <Num c={c} id={id('nosing')} />
       <Num c={c} id={id('sideOffset')} />
       <Num c={c} id={id('extend')} />
       <Landings {...p} />
-      {part?.flights && <Note>Díl je jen na ramenech {part.flights.join(', ')}.</Note>}
+      {!!part?.flights?.length && <Note>Díl je jen na ramenech {part.flights.join(', ')}.</Note>}
       {hasAssembly(t) && (
         <Row label="Název">
           <TextField key={row.id} testid={id('name')} value={row.name} onSet={(v) => set(p, 'name', v)} />

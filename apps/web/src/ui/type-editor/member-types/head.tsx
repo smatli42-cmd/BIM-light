@@ -106,8 +106,9 @@ function More(p: P & { close: () => void }) {
 export function headOf(p: P): HeadProps {
   const { s, kind, t } = p;
   const own = kind.pieces(s.model, t.id);
-  const set = new Set(own);
-  const picked = selectedIds(s).filter((id) => set.has(id));
+  const elements = (id: string) => kind.elements?.(s.model, id) ?? [id];
+  const chosen = new Set(selectedIds(s));
+  const picked = own.filter((id) => elements(id).some((e) => chosen.has(e)));
   const types = Object.values(kind.types(s.model));
   const mark = nextTypeMark(
     types.map((x) => x.mark),
@@ -137,7 +138,7 @@ export function headOf(p: P): HeadProps {
     onName: (v) => update({ name: v }),
     onDuplicate: () => copy([]),
     onDelete: () => remove(p),
-    onPick: () => (selectIds(s, own), s.changed()),
+    onPick: () => (selectIds(s, own.flatMap(elements)), s.changed()),
     onCopy: (assign) => copy(assign ? picked : []),
     more: (close) => <More {...p} close={close} />,
   };

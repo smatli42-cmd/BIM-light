@@ -2,6 +2,7 @@
 // a stupně) a sady normových pravidel (uživatel je ověří v textu ČSN 73 4130 a opraví – stairRules.update).
 import type { Id } from '../../ids/index.ts';
 import {
+  DEFAULT_STAIR_TYPE,
   defaultStairType,
   nextStairMark,
   putStairType,
@@ -139,20 +140,15 @@ export const stairTypeCreate = defineCommand<TypeFields & { from?: string; assem
     [],
   ),
   run(model, { from, assembly, ...p }, ctx) {
-    // Vzor platí i tehdy, když ho projekt už nemá nebo si jeho typ upravil.
-    const have = Object.keys(model.stairTypes ?? {}).length > 0;
-    const base = from && have ? stairTypeFromLibrary(model, ctx.newId, from) : null;
-    if (base) {
-      const { source: _s, ...own } = stairTypeOf(base.model, base.typeId);
-      const t = apply(base.model, withLibrary(base.model, own, assembly), p);
-      return { model: putStairType(base.model, t), created: [t.id] };
-    }
+    // Vzor i skladba vycházejí z čistého typu knihovny, ne z typu projektu, který už mohl někdo upravit.
+    const key = from ?? (assembly ? DEFAULT_STAIR_TYPE.key : null);
     const def = defaultStairType(model, ctx.newId);
-    const first = Object.values(def.model.stairTypes).find((x) => x.source?.itemId === from);
-    const { source: _s, ...rest } = first ?? stairTypeOf(def.model, def.typeId);
-    const own = { ...rest, id: ctx.newId(), mark: nextStairMark(def.model) };
-    const t = apply(def.model, withLibrary(def.model, own, assembly), p);
-    return { model: putStairType(def.model, t), created: [t.id] };
+    const base = key ? stairTypeFromLibrary(def.model, ctx.newId, key) : null;
+    const m = base?.model ?? def.model;
+    const { source: _s, description: _d, ...rest } = stairTypeOf(m, base?.typeId ?? def.typeId);
+    const own = base ? rest : { ...rest, id: ctx.newId(), mark: nextStairMark(m) };
+    const t = apply(m, withLibrary(m, own, assembly), p);
+    return { model: putStairType(m, t), created: [t.id] };
   },
 });
 
