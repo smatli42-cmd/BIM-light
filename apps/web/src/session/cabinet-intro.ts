@@ -34,6 +34,8 @@ interface Intro {
   /** Stav před založením (Zrušit, sloučení) a po něm (živé změny formuláře). */
   before: HistoryMark;
   after: HistoryMark;
+  /** Model hned po založení (s ním i materiály z knihovny): podle něj se pozná cizí práce. */
+  born: Model;
   /** Stav po poslední změně formuláře; jiný = mezitím jiná úprava v editoru (ta se nevrací). */
   last: HistoryMark;
   form: CabinetForm;
@@ -68,7 +70,7 @@ export function startNewCabinet(s: Session): Id | null {
   const id = createCabinet(s, CABINET_START);
   if (!id) return null;
   const after = s.editor.mark();
-  intros.set(s, { id, before, after, last: after, form: CABINET_START });
+  intros.set(s, { id, before, after, born: after.model, last: after, form: CABINET_START });
   openCabinetEditor(s, id);
   return id;
 }
@@ -110,7 +112,7 @@ function onlyCabinet(a: Model, b: Model, id: Id): boolean {
 export function finishIntro(s: Session) {
   const it = intros.get(s);
   if (!it) return;
-  if (onlyCabinet(it.before.model, s.model, it.id)) s.editor.squash(it.before, 'Nová skříň');
+  if (onlyCabinet(it.born, s.model, it.id)) s.editor.squash(it.before, 'Nová skříň');
   intros.delete(s);
   s.changed();
 }
@@ -119,7 +121,7 @@ export function finishIntro(s: Session) {
 export function cancelIntro(s: Session) {
   const it = intros.get(s);
   if (!it) return;
-  if (onlyCabinet(it.before.model, s.model, it.id)) s.editor.rollback(it.before);
+  if (onlyCabinet(it.born, s.model, it.id)) s.editor.rollback(it.before);
   else s.run('selection.delete', { cabinetIds: [it.id] });
   intros.delete(s);
   s.changed();

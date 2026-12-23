@@ -1,7 +1,7 @@
 // Nová skříň: práce udělaná mezitím jinde se neztratí ani neslije (revize 2026-12-24 RN-41).
 import { type Id } from '@bim-light/core';
 import { expect, it } from 'vitest';
-import { cancelIntro, finishIntro, startNewCabinet } from './cabinet-intro.ts';
+import { cancelIntro, finishIntro, startNewCabinet, updateIntro } from './cabinet-intro.ts';
 import { Session } from './session.ts';
 
 function begin() {
@@ -34,4 +34,20 @@ it('STAV-nabytek (revize 2026-12-24): Vytvořit neslije cizí práci do kroku �
   s.undo();
   // Jedno Zpět smí vrátit buď druhý kus, nebo novou skříň, ne oboje.
   expect(Object.keys(s.model.cabinets).length).toBe(1);
+});
+
+it('STAV-nabytek (revize 2026-12-24): bez cizí práce je Vytvořit jeden krok Zpět a Zrušit nenechá materiály', () => {
+  // V prázdném projektu založí skříň i materiály rolí – ty k ní patří.
+  const s = new Session();
+  const materials = s.model.materials;
+  startNewCabinet(s);
+  updateIntro(s, { width: 1200 });
+  finishIntro(s);
+  s.undo();
+  expect(Object.keys(s.model.cabinets)).toEqual([]);
+  startNewCabinet(s);
+  updateIntro(s, { back: false });
+  cancelIntro(s);
+  expect(Object.keys(s.model.cabinets)).toEqual([]);
+  expect(s.model.materials).toEqual(materials);
 });
