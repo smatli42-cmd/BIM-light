@@ -9,10 +9,12 @@ import { Button } from '../kit/Button.tsx';
 import { useSession } from '../use-session.ts';
 import { DormerTypesBody } from './DormerTypes.tsx';
 import { StairTypesBody } from './StairTypes.tsx';
+import { DORMER_KIND } from './dormer-types/dormer-kind.tsx';
 import { STAIR_KIND } from './stair-types/stair-kind.tsx';
 import { firstOf, kindOf, KINDS, type Kind, type OwnKind } from './type-kinds.ts';
 import { KindTabs } from './KindTabs.tsx';
 import { StrayKeys } from './shell/stray-keys.ts';
+import { goBack, returnOf } from './shell/type-return.ts';
 import { undoKey } from './shell/undo-key.ts';
 import { keepWindowType } from './window-types/type-actions.ts';
 import { WindowShell } from './window-types/WindowShell.tsx';
@@ -56,7 +58,7 @@ const LAYERED: Partial<Record<Kind, LayerKind>> = {
 const MEMBERS: Partial<Record<Kind, MemberEditor>> = {
   ...{ beams: BEAM_KIND, railings: RAILING_KIND },
   // Přepínač ?flags=editor-typu-schodiste; vypnutý = dosavadní těla (OwnBody).
-  ...(flag('editor-typu-schodiste') ? { stairs: STAIR_KIND } : {}),
+  ...(flag('editor-typu-schodiste') ? { stairs: STAIR_KIND, dormers: DORMER_KIND } : {}),
 };
 
 /** Druhy s velkým náhledem (kostra shell/); null = druh s vlastním tělem. */
@@ -70,6 +72,17 @@ function shellOf(s: Session, kind: Kind) {
   return surfaceShell(s, kind);
 }
 
+/** „‹ Zpět na VK1“: typ stěny nebo střechy otevřený z karty vikýře. */
+function BackLink({ s }: { s: Session }) {
+  const from = s.model.dormerTypes[returnOf(s) ?? ''];
+  if (!from) return null;
+  return (
+    <Button small testid="type-back" onClick={() => goBack(s)}>
+      ‹ Zpět na {from.mark || from.name}
+    </Button>
+  );
+}
+
 function Head({ s, kind, shell }: { s: Session; kind: Kind; shell: boolean }) {
   const open = (id: Kind) => {
     dropMaterialPick(s);
@@ -80,6 +93,7 @@ function Head({ s, kind, shell }: { s: Session; kind: Kind; shell: boolean }) {
     <header class="dlg-head">
       <strong class="dlg-title">Editor typů</strong>
       {shell ? <KindTabs kind={kind} onPick={open} /> : <PlainKinds kind={kind} onPick={open} />}
+      <BackLink s={s} />
       <span class="dlg-close">
         <IconButton icon="close" label="Zavřít" testid="type-editor-close" onClick={() => close(s)} />
       </span>
