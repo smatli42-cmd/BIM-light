@@ -38,27 +38,29 @@ function Card(p: { s: Session; scope: { storeyId: Id } | { sectionId: Id }; clos
   return (
     <>
       <h5>Popsat jen nábytek, který splní</h5>
-      {rows.map((d, i) => (
-        <div class="le-where" key={i} data-testid={`label-where-row-${i}`}>
-          <ConditionFields
-            target="furniture"
-            testid={`label-where-${i}`}
-            value={d}
-            hints={hintsOf(s.model, ids, d.field)}
-            on={(next) => setRows(rows.map((r, j) => (j === i ? next : r)))}
-          />
-          {rows.length > 1 && (
-            <button
-              type="button"
-              class="ib5-link"
-              data-testid={`label-where-${i}-off`}
-              onClick={() => setRows(rows.filter((_, j) => j !== i))}
-            >
-              <Icon name="trash" size={16} /> Zrušit podmínku
-            </button>
-          )}
-        </div>
-      ))}
+      <div class="le-wheres">
+        {rows.map((d, i) => (
+          <div class="le-where" key={i} data-testid={`label-where-row-${i}`}>
+            <ConditionFields
+              target="furniture"
+              testid={`label-where-${i}`}
+              value={d}
+              hints={hintsOf(s.model, ids, d.field)}
+              on={(next) => setRows(rows.map((r, j) => (j === i ? next : r)))}
+            />
+            {rows.length > 1 && (
+              <button
+                type="button"
+                class="ib5-link"
+                data-testid={`label-where-${i}-off`}
+                onClick={() => setRows(rows.filter((_, j) => j !== i))}
+              >
+                <Icon name="trash" size={16} /> Zrušit podmínku
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
       {rows.length < MAX && (
         <button
           type="button"
@@ -91,7 +93,7 @@ export function LabelWhere({ s, scope }: { s: Session; scope: { storeyId: Id } |
   return (
     <Popover
       card
-      right
+      beside=".infobox"
       class="ib5-link"
       testid="label-where"
       title="Popíše jen kusy, které splní podmínku; popsaný kus další popisku nedostane"

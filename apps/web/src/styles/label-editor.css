@@ -759,7 +759,13 @@
   justify-self: start;
 }
 
-/* Popsat jen některé: každá podmínka zvlášť, mezi nimi čára. */
+/* Popsat jen některé: každá podmínka zvlášť, mezi nimi čára; víc podmínek se posouvá uvnitř karty. */
+.le-wheres {
+  display: grid;
+  gap: 0.58rem;
+  max-height: 52vh;
+  overflow-y: auto;
+}
 .le-where {
   display: grid;
   gap: 0.58rem;

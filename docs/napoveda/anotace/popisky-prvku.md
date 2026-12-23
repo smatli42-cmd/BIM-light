@@ -9,7 +9,8 @@ skupiny: [Popisky]
 **Popiska prvku** je značka s údaji, které se berou živě z prvku: označení, rozměry, materiál, místnost. Mají
 ji nábytek, okna, dveře a stěny. Co v popisce stojí a jak vypadá, určuje její **typ**; jedna
 úprava typu změní všechny jeho popisky na všech výkresech. Zkus [ukázku nábytku](ukazka:popisky),
-[ukázku oken a dveří](ukazka:popisky-okna) a [ukázku stěn](ukazka:popisky-steny).
+[ukázku oken a dveří](ukazka:popisky-okna), [ukázku stěn](ukazka:popisky-steny)
+a [ukázku řezu a pohledu](ukazka:popisky-rezy).
 
 ## Editor popisek
 
@@ -68,6 +69,31 @@ Značku stěny vložíš v info boxu stěny (*Popis › Značka typu v půdorysu
 - **Jiný typ jen u jedné stěny:** klikni na značku (vybere se její stěna) a v info boxu na *Popiska*. Je tam i odkaz
   **Upravit typ popisky…** a **Nový typ z tohoto…**.
 
+## Řez a pohled
+
+Popiska v řezu a pohledu má stejný typ, a tedy stejný obsah, tvar a velikost jako v půdorysu.
+
+- **Zapnutí:** otevři řez nebo pohled a bez výběru v info boxu otevři **Popsat najednou**. Štítky **Okna**, **Dveře**
+  a v řezu **Stěny** zapnou popisky jen v tomto výkrese. Pro celý styl jsou v **Nastavení zobrazení**
+  (*Popiska okna v řezu a pohledu* a další). Nové výkresy je mají vypnuté.
+- **Kde stojí:** u okna a dveří viděných zepředu na jejich středu, u okna v rovině řezu vedle vnějšího líce s čarou,
+  u řezané stěny vedle líce. Když je místo obsazené kótou nebo textem, popiska uhne.
+- **Co je zakryté**, popisku nemá – okno na odvrácené straně domu ani skříň za příčkou.
+- **Posun:** popisku chyť a táhni. Platí jen v tomto výkrese a popiska jde dál s prvkem. Zpátky ji dá *Popsat
+  najednou › Vrátit posunuté popisky*.
+
+## Popsat jen některý nábytek
+
+*Popsat najednou › **Popsat jen některý nábytek…*** popíše jen kusy, které splní podmínku, třeba *Výška – je větší než –
+2000*. **+ A zároveň…** přidá další, například *Druh – je – atyp* (jen skříně). Popsaný kus další popisku nedostane, takže
+to můžeš spustit znovu po každé změně. **Jen jednou za stejné označení v místnosti** popíše z řady stejných skříní jednu.
+
+## Přepsat označení
+
+**Dvojklik na označení v popisce** (O01, A12, S1) otevře pole; Enter přepíše označení prvku ve všech výkresech
+a výkazech. Obsazené označení program odmítne, prázdné pole vrátí číslo podle pořadí. U stěny se mění značka jejího typu, tedy
+u všech stěn toho typu. Vypočtený údaj (rozměr, plocha) se přepsat nedá.
+
 ## Vrstvy a jiný projekt
 
 - Vrstva **Anotace › Popisky › Popisky nábytku** skryje jen popisky nábytku; volné texty zůstanou vidět.
@@ -75,7 +101,7 @@ Značku stěny vložíš v info boxu stěny (*Popis › Značka typu v půdorysu
   nezdvojí, jiný typ stejného názvu přibude jako „(2)“. Prvek bez vlastního typu dostane výchozí typ projektu.
 - **Převzít nastavení** má část *Typy popisek*; typy jdou i v balíčku nastavení zobrazení.
 
-Popiska oken a dveří se v řezu a pohledu nekreslí. Označení a posun popisky: [Okna a dveře](napoveda:okna-dvere).
+Označení a posun popisky: [Okna a dveře](napoveda:okna-dvere).
 
 Jak popisky nábytku vložit: [Nábytek](napoveda:nabytek) a [Výkres interiéru](napoveda:vykres-interieru).
 

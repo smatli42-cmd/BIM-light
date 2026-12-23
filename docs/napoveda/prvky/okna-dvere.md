@@ -141,6 +141,7 @@ Výchozí hodnoty dává podrobnost stylu:
 | Popiska okna (kroužek O01) | půdorys | ne | ano |
 | Popiska dveří (šířka / výška) | půdorys | ne | ano |
 | Označení dveří (kroužek D01) | půdorys | ne | ne |
+| Popisky oken a dveří v řezu a pohledu | pohled, fasáda, řez | ne | ne |
 
 Značka otevírání v pohledu: obě čáry vycházejí z rohů u pantů a sbíhají se uprostřed strany kliky
 (sklopné vrcholem nahoru, vyklápěcí dolů), posuvné šipka; zevnitř

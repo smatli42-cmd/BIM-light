@@ -44,7 +44,7 @@ export const WALL_ITEMS = [
     label: 'Značka typu stěny v řezu',
     description:
       'Řez: značka typu (S1) u každé řezané stěny, stejný typ popisky jako v půdorysu – vedle líce, u kterého ' +
-      'stojí značka v půdorysu (jinak referenčního). Patří do vrstvy Popisky; jde táhnout. Výchozí vypnutá.',
+      'stojí značka v půdorysu. Patří do vrstvy Popisky; jde táhnout. Výchozí vypnutá.',
     views: ['section'],
     defaults: NEVER,
     quick: true,
