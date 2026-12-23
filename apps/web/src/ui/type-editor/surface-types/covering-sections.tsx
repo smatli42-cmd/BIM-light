@@ -47,7 +47,9 @@ function Kind(p: P) {
         k="face"
         v="re"
         cols={4}
-        items={COVERING_KINDS.map((k) => [k, k === 'flooring' ? 'podlaha' : KIND_NAMES[k], KIND_TILES[k]] as const)}
+        items={COVERING_KINDS.map(
+          (k) => [k, k === 'flooring' ? 'podlaha' : KIND_NAMES[k], KIND_TILES[k]] as const,
+        )}
         value={t.kind}
         onPick={(k) => setKind(p, k as CoveringKind)}
       />
