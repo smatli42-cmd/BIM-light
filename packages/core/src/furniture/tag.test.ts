@@ -6,7 +6,7 @@ import { drawingToSvg } from '../drawing/svg.ts';
 import { vec, type Vec2 } from '../geometry/index.ts';
 import { keepLabels } from '../group/follow.ts';
 import { leafMembers } from '../group/members.ts';
-import type { Id } from '../ids/index.ts';
+import { sequentialIds, type Id } from '../ids/index.ts';
 import { drawSection } from '../section/draw.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { MASK_COLOR, SYMBOL_MASK_ROLE } from '../symbol/types.ts';
@@ -207,9 +207,10 @@ describe(`${P}: odkazová čára`, () => {
     // Ve zdroji zmizela první skříň, kusy cíle zůstaly na místě.
     const source = { ...f.model.groups[g]!, memberIds: [ids[0], ids[2]] as Id[] };
     const m = { ...f.model, groups: { ...f.model.groups, [g]: source } };
-    expect((keepLabels(m, ids as Id[], order, g, g2).drafts[l]!.shape as TagShape).link!.elementId).toBe(
-      order[2],
-    );
+    expect(
+      (keepLabels(m, ids as Id[], order, g, g2, sequentialIds(9)).drafts[l]!.shape as TagShape).link!
+        .elementId,
+    ).toBe(order[2]);
   });
 
   it(`${P} 3: v řezu i pohledu platí obrys průmětu kusu`, () => {

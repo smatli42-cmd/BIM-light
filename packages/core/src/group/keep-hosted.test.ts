@@ -108,6 +108,44 @@ describe('revize 2026-12-24 RD-33: přenos do propojené instance nechá, co na 
     expect(dangling(f)).toEqual([]);
   });
 
+  it('RD-33: vikýř a krov na střeše instance se po změně sklonu ve zdroji přepočítají', () => {
+    const roofAt = (f: Fixture, y: number) =>
+      f.run('roof.create', {
+        storeyId: f.storeyId,
+        typeId: 'roof-type-tiles-240',
+        rect: { a: vec(0, y), b: vec(10000, y + 8000) },
+        shape: 'gable',
+        slope: 40,
+        refOffset: 2800,
+      })[0] as Id;
+    const equip = (f: Fixture, roofId?: Id) => {
+      f.run('dormer.create', { roofId, edge: 0, along: 5000, eaveDistance: 600 });
+      f.run('roofFrame.create', { roofId, preset: 'standing2', trussSpacing: 4000 });
+    };
+    const shape = (f: Fixture) =>
+      Object.values(f.model.elements)
+        .flatMap((e) => (e.category === 'beam' ? [JSON.stringify([e.start, e.end])] : []))
+        .sort();
+    // Vzor: tatáž střecha bez skupiny, sklon změněný přímo.
+    const plain = fixture();
+    const own = roofAt(plain, 20000);
+    equip(plain, own);
+    plain.run('roof.update', { roofIds: [own], slope: 35 });
+    const f = fixture();
+    const roof = roofAt(f, 0);
+    const wall = f.line(vec(0, -3000), vec(4000, -3000));
+    const [g = ''] = f.run('group.create', { memberIds: [roof, wall] });
+    const [g2 = ''] = f.run('group.copy', { groupId: g, vector: vec(0, 20000) });
+    equip(
+      f,
+      leafMembers(f.model, g2).find((id) => f.model.elements[id]?.category === 'roof'),
+    );
+    f.run('roof.update', { roofIds: [roof], slope: 35 });
+    expect(shape(plain).length).toBeGreaterThan(10);
+    expect(shape(f)).toEqual(shape(plain));
+    expect(dangling(f)).toEqual([]);
+  });
+
   it('RD-33: stěna mimo skupinu napojená na stěnu instance zůstane napojená', () => {
     const { f, source, copy } = linkedRooms();
     const top = copy()[1] as Id;

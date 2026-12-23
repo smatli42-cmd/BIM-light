@@ -1,7 +1,7 @@
 // Navázaný přepočet skupin po každém příkazu (jako followSlabs): úklid smazaných členů, posun celé
 // instance = změna umístění, změna obsahu propojené instance = přenos do všech instancí téhož typu.
 import type { CommandContext } from '../commands/types.ts';
-import type { Id } from '../ids/index.ts';
+import type { Id, IdGenerator } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { CommandFailure } from '../commands/types.ts';
 import { followRailings } from '../railing/follow.ts';
@@ -221,6 +221,7 @@ export function keepLabels(
   order: readonly Id[],
   source: Id,
   target: Id,
+  newId: IdGenerator,
   prev: Model = m,
   before: Model = prev,
 ): Model {
@@ -234,7 +235,7 @@ export function keepLabels(
     return to ? [[was[i] as Id, id, to] as const] : [];
   });
   const map = new Map<Id, Id>(pairs.map(([, id, to]) => [id, to]));
-  const held = keepHosted(prev, m, target, withOpenings(before, prev, m, pairs));
+  const held = keepHosted(prev, m, target, withOpenings(before, prev, m, pairs), newId);
   return relinkMounts(relinkPieces(keepItemMarks(held, prev, map, fresh), map), map);
 }
 
@@ -262,7 +263,7 @@ export function followGroups(before: Model, input: Model, ctx: CommandContext, n
       const order = leafMembers(m, target.id);
       for (const id of order) replaced.add(id);
       const was = leafMembers(before, src.id);
-      m = keepLabels(propagate(m, src, target, ctx), was, order, src.id, target.id, m, before);
+      m = keepLabels(propagate(m, src, target, ctx), was, order, src.id, target.id, ctx.newId, m, before);
     }
   }
   // Kóty a značky, které na nahrazených prvcích visely a nebyly členy skupiny, zanikly – nikdy potichu (08-2).

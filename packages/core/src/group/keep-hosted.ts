@@ -2,12 +2,14 @@
 // – zásuvka na stěně, střešní okno, strop a stěna připojené ke střeše nebo desce skupiny, základ pod stěnou,
 // vikýř, povrchy místnosti – přejde na nástupce na stejném místě obsahu. Kóty, značky a zábradlí zanikají
 // s hláškou (follow-notes.ts, zachování čeká na rozhodnutí 08-2); předměty a popisky řeší relinkMounts / Pieces.
-import type { Id } from '../ids/index.ts';
+import type { Id, IdGenerator } from '../ids/index.ts';
 import type { RecordPart } from '../integrity/names.ts';
 import type { Model } from '../model/types.ts';
 import type { WallConnection } from '../relation/types.ts';
 import { putRelations } from '../model/update.ts';
+import { followDormers } from '../dormer/follow.ts';
 import { followElectro } from '../electro/follow.ts';
+import { followRoofFrames } from '../roof-frame/follow.ts';
 import { followRoofWindows } from '../roof-window/follow.ts';
 import { followSlabs } from '../slab/link.ts';
 import { mappedIds } from '../transform/relink-copies.ts';
@@ -98,7 +100,13 @@ const isHost = (m: Model, id: Id): boolean => {
  * `prev` = model těsně před přenosem do instance `targetId`, `m` = po něm, `map` = starý prvek nebo otvor cíle
  * → jeho nástupce. Prvek bez nástupce (ze skupiny zmizel) si svůj zbytek řeší navázané přepočty jako po smazání.
  */
-export function keepHosted(prev: Model, m: Model, targetId: Id, map: ReadonlyMap<Id, Id>): Model {
+export function keepHosted(
+  prev: Model,
+  m: Model,
+  targetId: Id,
+  map: ReadonlyMap<Id, Id>,
+  newId: IdGenerator,
+): Model {
   const own = new Set(contentIds(prev, targetId));
   for (const id of ownedByStairs(prev, new Set([...own].filter((x) => prev.stairs[x])))) own.add(id);
   const now: Partial<Record<RecordPart, Records>> = {};
@@ -112,7 +120,8 @@ export function keepHosted(prev: Model, m: Model, targetId: Id, map: ReadonlyMap
     if (all.some(([a, b]) => a !== b)) was[part] = Object.fromEntries(base.map(([, b]) => [b.id, b]));
   }
   const held = keptRelations(prev, { ...m, ...(now as Partial<Model>) }, map);
-  // Stěna nebo střecha se přenosem mohla posunout: zásuvka, hrana stropu a okno jdou za ní jako za originálem.
+  // Stěna nebo střecha se přenosem mohla změnit: vikýř, krov, zásuvka, hrana stropu a okno jdou za ní.
   const base = { ...prev, ...(was as Partial<Model>) };
-  return followElectro(base, followSlabs(base, followRoofWindows(base, held)));
+  const roofed = followRoofWindows(base, followDormers(base, held, newId));
+  return followRoofFrames(base, followElectro(base, followSlabs(base, roofed)), newId);
 }
