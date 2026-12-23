@@ -10,3 +10,4 @@ export * from './layout.ts';
 export { drawLabel } from './draw.ts';
 export * from './usage.ts';
 export { ownerScale } from './owner-scale.ts';
+export * from './subject.ts';

@@ -32,7 +32,8 @@ function partsOf(target: LabelTarget, r: RowInput): LabelPart[] {
   });
 }
 
-function conditionOf(target: LabelTarget, w: FieldCondition): FieldCondition {
+/** Podmínka s ověřeným polem a hodnotou. */
+export function conditionOf(target: LabelTarget, w: FieldCondition): FieldCondition {
   const field = fieldKey(target, w.field);
   if (!opNeedsValue(w.op)) return { field, op: w.op };
   return { field, op: w.op, value: w.value ?? fail('invalid-params', 'Podmínka řádku nemá hodnotu') };

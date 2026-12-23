@@ -2,7 +2,7 @@
 // a Dveře (`door.*`) jako kategorie v Revitu. Tovární hodnoty = kresba před NZ3 (Studie / Projekt / jemná);
 // co dřív generátor větvil podle podrobnosti, je tady (rám dveří obrys / průřezy, profily křídel, zábradlí,
 // řez, rozeta a zámek). Společné části obou druhů: fill-items.ts.
-import { ALWAYS, FROM, sameIn, type DrawItem } from '../style/items/types.ts';
+import { ALWAYS, FROM, NEVER, sameIn, type DrawItem } from '../style/items/types.ts';
 import { fillItems, FORM_OPTION, part } from './fill-items.ts';
 
 const OKNA = 'Okna';
@@ -112,6 +112,18 @@ const WINDOW_ONLY = [
     defaults: part(false, true),
     quick: true,
   },
+  {
+    key: 'window.viewTag',
+    kind: 'opening',
+    group: OKNA,
+    label: 'Popiska okna v řezu a pohledu (O01)',
+    description:
+      'Řez, pohled, fasáda: popiska stejného typu jako v půdorysu – na středu viditelného okna, u okna ' +
+      'v rovině řezu vedle vnějšího líce. Zakryté okno se nepopisuje; jde táhnout. Výchozí vypnutá.',
+    views: ['section', 'elevation'],
+    defaults: NEVER,
+    quick: true,
+  },
 ] as const;
 
 const DOOR_ONLY = [
@@ -206,6 +218,30 @@ const DOOR_ONLY = [
       'vypnuté.',
     views: ['plan'],
     defaults: part(false, false),
+    quick: true,
+  },
+  {
+    key: 'door.viewTag',
+    kind: 'opening',
+    group: DVERE,
+    label: 'Označení dveří v řezu a pohledu (D01)',
+    description:
+      'Řez, pohled, fasáda: označení stejného typu jako v půdorysu – na středu viditelných dveří, u dveří ' +
+      'v rovině řezu vedle vnějšího líce. Zakryté dveře se nepopisují; jde táhnout. Výchozí vypnuté.',
+    views: ['section', 'elevation'],
+    defaults: NEVER,
+    quick: true,
+  },
+  {
+    key: 'door.viewLabel',
+    kind: 'opening',
+    group: DVERE,
+    label: 'Popiska dveří v řezu a pohledu (šířka / výška)',
+    description:
+      'Řez, pohled, fasáda: popiska stejného typu jako v ose dveří v půdorysu (výchozí průchod a výška ' +
+      'otvoru), vodorovně na dveřích. Výchozí vypnutá.',
+    views: ['section', 'elevation'],
+    defaults: NEVER,
     quick: true,
   },
 ] as const;

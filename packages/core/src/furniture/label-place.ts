@@ -6,7 +6,8 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
-import { drawSection } from '../section/draw.ts';
+import { sectionLabeling } from '../section/draw.ts';
+import { pieceSeen } from '../section-label/section.ts';
 import { allFurnitureFacts } from './facts.ts';
 import { pieceOutline } from './piece-outline.ts';
 import { tagOutside } from './tag.ts';
@@ -31,8 +32,10 @@ export function labelCenter(m: Model, id: Id, owner: DraftOwner, p: Vec2): Vec2 
 export const furnitureInSection = modelMemo(
   (sectionId: Id) => sectionId,
   (m: Model, sectionId: Id): Id[] => {
-    const drawn = new Set(drawSection(m, sectionId).primitives.map((p) => p.source.elementId));
-    return allFurnitureFacts(m).flatMap((f) => (drawn.has(f.id) ? [f.id] : []));
+    const s = m.sections[sectionId];
+    if (!s) return [];
+    const { sight } = sectionLabeling(m, sectionId);
+    return allFurnitureFacts(m).flatMap((f) => (sight.has(f.id) && pieceSeen(m, s, f.id, sight) ? [f.id] : []));
   },
 );
 

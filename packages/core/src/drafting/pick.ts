@@ -9,6 +9,8 @@ import { pointInPolygon } from '../selection/pick.ts';
 import type { GraphicView } from '../view/types.ts';
 import { liveDimShape } from './dim2d-live.ts';
 import { visibleDrafts } from './draw.ts';
+import { sectionLabeling } from '../section/draw.ts';
+import { pieceSeen } from '../section-label/section.ts';
 import { keyholePolygon, segmentsPoints, shapeSegments } from './path.ts';
 import { shapeVertices } from './transform.ts';
 import { isTextShape, textBox, viewScale } from './text.ts';
@@ -48,6 +50,17 @@ function hitDistance(d: DraftItem, p: Vec2, scale: number): number {
   return Math.min(...[...lines, ...edges].map((e) => nearestOnPath(e, p).distance));
 }
 
+/** Položky, které jde trefit: popiska nábytku v řezu jen u kusu, který je tam vidět (jinak se nekreslí). */
+function pickable(m: Model, view: GraphicView, owner: DraftOwner): DraftItem[] {
+  const all = visibleDrafts(m, view, owner);
+  const s = owner.kind === 'section' ? m.sections[owner.sectionId] : undefined;
+  if (!s || !all.some((d) => isTagShape(d.shape))) return all;
+  const { sight } = sectionLabeling(m, s.id);
+  return all.filter(
+    ({ shape }) => !isTagShape(shape) || !shape.link || pieceSeen(m, s, shape.link.elementId, sight),
+  );
+}
+
 export interface DraftHit {
   readonly id: Id;
   readonly distance: number;
@@ -65,7 +78,7 @@ export function draftsAt(
 ): DraftHit[] {
   // Popiska nábytku se trefuje do živého textu, jako se kreslí (I1c).
   // Kóta 2D se trefuje tam, kde je nakreslená (navázaná měří živě, ED4).
-  const items = visibleDrafts(model, view, owner).map((d) => {
+  const items = pickable(model, view, owner).map((d) => {
     const l = liveDraft(model, d);
     return l.shape.kind === 'dim' ? { ...l, shape: liveDimShape(model, l) } : l;
   });
@@ -95,7 +108,7 @@ export function draftsInRect(
   crossing: boolean,
 ): Id[] {
   const scale = viewScale(view);
-  return visibleDrafts(model, view, owner)
+  return pickable(model, view, owner)
     .map((d) => liveDraft(model, d))
     .filter((d) => draftInRect(d, r, crossing, scale))
     .map((d) => d.id);

@@ -38,7 +38,7 @@ const rect = (u0: number, z0: number, u1: number, z1: number): Vec2[] => [
 /** Otvory stěny na výkrese: v rovině řezu (úseky půdorysu otvoru) i za ní (rozsah v pásmu pohledu). */
 // Hloubka otvoru: řezaný otvor těsně před rovinou (−1,5), otvor za rovinou ve své vlastní hloubce o kousek
 // před líc stěny – ne hloubka řezané stěny (hlášení uživatele: okno za rovinou překrylo řezanou stěnu).
-function openingShapes(m: Model, wall: Wall, f: SectionFrame): SectionShape[] {
+export function openingShapes(m: Model, wall: Wall, f: SectionFrame): SectionShape[] {
   return openingsOf(m, wall.id).flatMap((o) => {
     const { bottom, top } = openingLevels(m, o, wall);
     const foot = openingFootprint(m, o, wall);

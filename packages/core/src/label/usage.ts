@@ -7,8 +7,10 @@ import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { openingLayerState } from '../opening/layer.ts';
 import type { Opening } from '../opening/types.ts';
+import { sectionLabelRefs } from '../section-label/refs.ts';
 import { itemVisibleInView } from '../style/items/view-items.ts';
 import { fillKind } from '../window/tags.ts';
+import { SECTION_SPOT_ITEM } from '../section-label/types.ts';
 import { labelTypeFor } from './registry.ts';
 import { LABEL_SPOTS, type LabelSpot, type LabelTarget, type OpeningSpot } from './types.ts';
 
@@ -33,6 +35,8 @@ export interface LabelUsage {
   readonly openings: readonly OpeningLabelRef[];
   /** Značky stěn. */
   readonly wallTagIds: readonly Id[];
+  /** Popisky oken, dveří a stěn, které kreslí řezy a pohledy. */
+  readonly inSections: number;
   readonly places: readonly LabelPlace[];
 }
 
@@ -70,6 +74,7 @@ interface Tally {
   labelIds: Id[];
   openings: OpeningLabelRef[];
   wallTagIds: Id[];
+  inSections: number;
   places: Map<Id, LabelPlace>;
 }
 
@@ -82,7 +87,10 @@ class Counter {
     const { id } = labelTypeFor(this.m.display, spot, own).type;
     const have = this.byType.get(id);
     if (have) return have;
-    const next: Tally = { hidden: 0, labelIds: [], openings: [], wallTagIds: [], places: new Map() };
+    const next: Tally = {
+      ...{ hidden: 0, labelIds: [], openings: [], wallTagIds: [], inSections: 0 },
+      places: new Map(),
+    };
     this.byType.set(id, next);
     return next;
   }
@@ -105,6 +113,24 @@ class Counter {
       const t = this.of('wall', w.typeId);
       t.wallTagIds.push(w.id);
       this.put(t, w.storeyId, planName(this.m, w.storeyId));
+    }
+  }
+
+  /** Popisky, které v řezech a pohledech kreslí prvek sám; řez bez zapnuté položky se nepočítá. */
+  sections() {
+    const own = new Map(
+      Object.values(this.m.wallTags).flatMap((t) => (t.typeId ? [[t.wallId, t.typeId]] : [])),
+    );
+    for (const s of Object.values(this.m.sections)) {
+      if (!Object.values(SECTION_SPOT_ITEM).some((key) => itemVisibleInView(this.m.display, s, key)))
+        continue;
+      for (const { elementId, spot } of sectionLabelRefs(this.m, s)) {
+        const typeId =
+          spot === 'wall' ? own.get(elementId) : this.m.openings[elementId]?.fill?.labelTypes?.[spot];
+        const t = this.of(spot, typeId);
+        t.inSections++;
+        this.put(t, s.id, s.name);
+      }
     }
   }
 
@@ -131,15 +157,19 @@ const allUsage = modelMemo(
     c.drafts();
     c.wallTags();
     c.openings();
+    c.sections();
     const byCount = (a: LabelPlace, b: LabelPlace) => b.count - a.count || a.name.localeCompare(b.name, 'cs');
     return new Map(
       [...c.byType].map(([id, t]) => {
-        const count = t.labelIds.length + t.wallTagIds.length + t.openings.length - t.hidden;
+        const count = t.labelIds.length + t.wallTagIds.length + t.openings.length + t.inSections - t.hidden;
         return [id, { ...t, count, places: [...t.places.values()].sort(byCount) }];
       }),
     );
   },
 );
 
-const UNUSED: LabelUsage = { count: 0, hidden: 0, labelIds: [], openings: [], wallTagIds: [], places: [] };
+const UNUSED: LabelUsage = {
+  ...{ count: 0, hidden: 0, labelIds: [], openings: [], wallTagIds: [], inSections: 0 },
+  places: [],
+};
 export const labelTypeUsage = (m: Model, typeId: Id): LabelUsage => allUsage(m).get(typeId) ?? UNUSED;

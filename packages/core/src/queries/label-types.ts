@@ -1,42 +1,19 @@
 // Dotazy k popiskám prvků pro AI (docs/navrh-editor-popisek.md, kap. 6): typy s použitím, pole pro řádky, obrázek
-// typu na zvoleném prvku a přehled popisek na výkresech.
+// typu na zvoleném prvku. Přehled popisek je v label-list.ts.
 import { S } from '../commands/schema.ts';
-import { ownedBy } from '../drafting/draw.ts';
-import type { DraftItem, DraftOwner } from '../drafting/types.ts';
-import { liveDraft } from '../furniture/label.ts';
-import { furnitureTagLayout, isTagShape, tagContent } from '../furniture/tag.ts';
-import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { FIELD_OP_NAMES } from '../label/condition.ts';
 import { composeLines } from '../label/compose.ts';
 import { labelFieldGroups, labelValues } from '../label/fields.ts';
-import { layoutLabel, type LabelLayout } from '../label/layout.ts';
-import { ownerScale } from '../label/owner-scale.ts';
-import { defaultSpotsOf, labelTypeFor, labelTypesFor, labelTypesOf } from '../label/registry.ts';
+import { layoutLabel } from '../label/layout.ts';
+import { defaultSpotsOf, labelTypesFor, labelTypesOf } from '../label/registry.ts';
 import { rowAsText } from '../label/row-text.ts';
-import {
-  LABEL_TARGETS,
-  labelTextHeight,
-  spotTarget,
-  type LabelSpot,
-  type LabelTarget,
-  type LabelType,
-} from '../label/types.ts';
-import { labelTypeUsage, openingLabelShown, openingSpots } from '../label/usage.ts';
+import { LABEL_TARGETS, labelTextHeight, type LabelTarget, type LabelType } from '../label/types.ts';
+import { labelTypeUsage } from '../label/usage.ts';
 import type { Model } from '../model/types.ts';
-import { wallLabel } from '../tag/label.ts';
-import { openingLabel } from '../window/opening-label.ts';
+import { labelList } from './label-list.ts';
+import { GROUP, placeOf, r1, TARGET } from './label-shared.ts';
 import { defineQuery } from './types.ts';
-
-const TARGET = S.enumOf(
-  LABEL_TARGETS,
-  'druh prvku: furniture = nábytek, window = okna, door = dveře, wall = stěny',
-);
-const GROUP = 'Popisky';
-const r1 = (v: number) => Math.round(v * 10) / 10;
-
-/** Místo popisky v parametru `place`; jen dveře mají místa dvě. */
-const placeOf = (s: LabelSpot) => (s === 'door.label' ? 'axis' : 'tag');
 
 function typeInfo(m: Model, t: LabelType) {
   const use = labelTypeUsage(m, t.id);
@@ -105,130 +82,6 @@ export const labelTypeFields = defineQuery<{ target?: LabelTarget; elementId?: I
       ),
       conditions: FIELD_OP_NAMES,
     };
-  },
-});
-
-/** Popisky prvků na výkrese (nebo na všech). */
-const linked = (m: Model, owner: DraftOwner | null): DraftItem[] =>
-  Object.values(m.drafts).filter((d) => isTagShape(d.shape) && (!owner || ownedBy(d, owner)));
-
-/** Co mají popisky nábytku i otvorů společné. */
-const rowInfo = (
-  m: Model,
-  spot: LabelSpot,
-  typeId: Id | undefined,
-  l: LabelLayout,
-  own: boolean | undefined,
-) => {
-  const { type, from } = labelTypeFor(m.display, spot, typeId);
-  return {
-    typeId: type.id,
-    typeName: type.name,
-    from,
-    outside: l.outside,
-    leader: !!l.leader,
-    leaderChoice: own === undefined ? null : own ? 'auto' : 'off',
-  };
-};
-const point = (p: Vec2) => ({ x: r1(p.x), y: r1(p.y) });
-
-/** Popisky oken a dveří; bez id, kreslí je otvor sám. */
-function openingRows(m: Model, storeyId: Id | undefined, elementId: Id | undefined) {
-  return Object.values(m.openings).flatMap((o) => {
-    if ((storeyId && o.storeyId !== storeyId) || (elementId && o.id !== elementId)) return [];
-    const owner: DraftOwner = { kind: 'storey', storeyId: o.storeyId };
-    return openingSpots(m, o).flatMap((spot) => {
-      const l = openingLabel(m, o, spot, ownerScale(m, owner));
-      if (!l) return [];
-      return {
-        id: null,
-        target: spotTarget(spot),
-        place: placeOf(spot),
-        owner,
-        elementId: o.id,
-        ...rowInfo(m, spot, o.fill?.labelTypes?.[spot], l.layout, o.fill?.tagLeader),
-        rows: l.lines.map((x) => x.text),
-        at: point(l.at),
-        visible: openingLabelShown(m, o, spot),
-        locked: false,
-      };
-    });
-  });
-}
-
-function furnitureRows(m: Model, owner: DraftOwner | null, elementId: Id | undefined) {
-  return linked(m, owner).flatMap((d) => {
-    const s = liveDraft(m, d).shape;
-    if (!isTagShape(s) || (elementId && s.link?.elementId !== elementId)) return [];
-    const l = furnitureTagLayout(s, ownerScale(m, d.owner));
-    return {
-      id: d.id,
-      target: 'furniture',
-      owner: d.owner,
-      elementId: s.link?.elementId,
-      ...rowInfo(m, 'furniture', s.link?.typeId, l, s.leader),
-      rows: tagContent(s).lines.map((x) => x.text),
-      at: point(s.elbow),
-      locked: d.locked,
-    };
-  });
-}
-
-/** Značky stěn; posouvá je wallTag.move. */
-function wallRows(m: Model, storeyId: Id | undefined, elementId: Id | undefined) {
-  return Object.values(m.wallTags).flatMap((t) => {
-    if ((storeyId && t.storeyId !== storeyId) || (elementId && t.wallId !== elementId)) return [];
-    const owner: DraftOwner = { kind: 'storey', storeyId: t.storeyId };
-    const l = wallLabel(m, t, ownerScale(m, owner));
-    if (!l) return [];
-    return {
-      id: t.id,
-      target: 'wall',
-      owner,
-      elementId: t.wallId,
-      typeId: l.type.id,
-      typeName: l.type.name,
-      from: l.from,
-      rows: l.lines.map((x) => x.text),
-      at: point(l.at),
-      side: t.side,
-      locked: false,
-    };
-  });
-}
-
-interface ListParams {
-  storeyId?: Id;
-  sectionId?: Id;
-  elementId?: Id;
-  target?: LabelTarget;
-}
-
-export const labelList = defineQuery<ListParams, unknown>({
-  name: 'label.list',
-  label: 'Popisky prvků',
-  description:
-    'Popisky navázané na prvky (volitelně jen půdorys storeyId, řez / pohled sectionId, prvek elementId nebo druh ' +
-    'target): id, elementId, typ (from: own = vlastní, default = výchozí projektu), řádky textu, střed at, outside = ' +
-    'celá popiska je mimo prvek, leader = kreslí se odkazová čára, leaderChoice = volba u popisky (auto / off / ' +
-    'null = podle typu). Popisky oken a dveří mají id null (patří otvoru, měň je přes elementIds), place (tag = před ' +
-    'lícem, axis = v ose dveří) a visible = kreslí je některý půdorys podlaží. Značky stěn (target wall) mají side = strana stěny, posouvá je wallTag.move.',
-  group: GROUP,
-  params: S.object({ storeyId: S.id, sectionId: S.id, elementId: S.id, target: TARGET }, []),
-  run(m, p) {
-    const owner: DraftOwner | null = p.storeyId
-      ? { kind: 'storey', storeyId: p.storeyId }
-      : p.sectionId
-        ? { kind: 'section', sectionId: p.sectionId }
-        : null;
-    const rows = [
-      ...furnitureRows(m, owner, p.elementId),
-      // V řezu a pohledu se popisky oken, dveří a stěn nekreslí.
-      ...(p.sectionId
-        ? []
-        : [...openingRows(m, p.storeyId, p.elementId), ...wallRows(m, p.storeyId, p.elementId)]),
-    ];
-    return rows.filter((r) => !p.target || r.target === p.target);
   },
 });
 

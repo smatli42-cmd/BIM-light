@@ -82,7 +82,7 @@ describe('maketa-editor-popisek / souhrny a věty', () => {
 
   it('počty česky: 1 popisky v 1 pohledu, 2 popisek ve 2, 14 popisek v 6 pohledech', () => {
     const use = (n: number, places: number) => ({
-      ...{ count: n, hidden: 0, labelIds: [], openings: [], wallTagIds: [] },
+      ...{ count: n, hidden: 0, labelIds: [], openings: [], wallTagIds: [], inSections: 0 },
       places: Array.from({ length: places }, (_, i) => ({ id: String(i), name: '', count: 1 })),
     });
     expect(impactText(use(14, 6))).toBe('Změna se projeví u 14 popisek v 6 pohledech');
