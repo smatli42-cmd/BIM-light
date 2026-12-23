@@ -8,7 +8,7 @@ import { bentPath } from '../../cabinet/bent-board.ts';
 import { followPath, type PartPathFollow } from '../../cabinet/path-follow.ts';
 import { slatHostPath } from '../../cabinet/slat-clad.ts';
 import type { Board, Cabinet } from '../../cabinet/types.ts';
-import { storedOf, withStored } from './bent-path.ts';
+import { storedOf, withStored } from '../../cabinet/stored-path.ts';
 
 type Edge = OutlineEdge;
 

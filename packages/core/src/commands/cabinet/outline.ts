@@ -16,6 +16,7 @@ import { CONTOUR, contourIn, drawContour, type ContourIn } from '../profile/shar
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import { remapFollows } from './follow-remap.ts';
+import { keepItemsInPlan } from './keep-items.ts';
 import { cabinetOf, GROUP, putCabinet } from './shared.ts';
 
 export const boardIn = (c: Cabinet, id: string): Board =>
@@ -30,7 +31,9 @@ export const withBoard = (c: Cabinet, b: Board): Cabinet => ({
 /** Skříň s dílcem s novým obrysem; vazby ohýbaných desek a lamel na jeho hrany se přemapují (A3d-1). */
 function withOutline(model: Model, c: Cabinet, b: Board): { model: Model; notes?: string[] } {
   const r = remapFollows(c, withBoard(c, b), b.id);
-  return { model: putCabinet(model, r.cabinet), ...(r.notes.length && { notes: r.notes }) };
+  const next = putCabinet(model, r.cabinet);
+  const m = b.orientation === 'flat' ? keepItemsInPlan(model, next, c.id) : next;
+  return { model: m, ...(r.notes.length && { notes: r.notes }) };
 }
 
 /** Kontrola zadaného obrysu: aspoň 3 body, bez křížení, otvory uvnitř, aspoň 10 mm. */

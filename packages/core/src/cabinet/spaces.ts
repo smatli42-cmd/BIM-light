@@ -2,6 +2,7 @@
 // Z přihrádek se generují dílce: sloupce oddělí příčka, řady pevná police (tloušťka korpusu), v přihrádce
 // nastavitelné police a čelo (dvířka, pár dvířek, výplň) – „vnitřek podle čela“: posun dělení posune i desky.
 // Vygenerovaný dílec nese klíč `gen`; ručně upravený (zámek) ani ruční dílec přestavba nepřepíše.
+import { withoutGoneBoards } from './board-gone.ts';
 import { uncutBoard } from './plinth-cut.ts';
 import { fillerBoards } from './fillers.ts';
 import { followCorpus } from './follow.ts';
@@ -189,7 +190,7 @@ export function rebuildCabinet(
   };
   const old = c.spaces ? followCorpus(was, c.corpus, corpus, spaces, gen) : was;
   const boards = buildBoards(corpus, spaces, c.roles, old, new Set(c.removed ?? []), c.fronts, c.sliding);
-  return { ...c, corpus, spaces, boards };
+  return withoutGoneBoards(c, { ...c, corpus, spaces, boards });
 }
 
 /** Klíč přihrádky v klíčích dílců (police `shelf:<klíč>:i`, čela `front:<klíč>:i`). */

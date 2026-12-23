@@ -1,6 +1,7 @@
 // Dílce skříně (návrh nábytku N1, N1b): úprava, přidání a smazání dílce. Dílce se upravují volně v lokální
 // soustavě skříně; pomůcka korpus je jen začátek. Každý příkaz = jeden krok Zpět.
 import { thinnedPosition } from '../../cabinet/board-edit.ts';
+import { withoutGoneBoards } from '../../cabinet/board-gone.ts';
 import { ROLE_NAMES } from '../../cabinet/roles.ts';
 import { BOARD_ORIENTATIONS, DOOR_HINGES, type Board, type BoardRole } from '../../cabinet/types.ts';
 import type { Id } from '../../ids/index.ts';
@@ -208,11 +209,8 @@ export const cabinetDeleteBoards = defineCommand<{ cabinetId: Id; boardIds: stri
     // Smazaný dílec z přihrádek si skříň pamatuje, ať ho přestavba nevrátí (základ 16).
     const keys = c.boards.filter((b) => gone.has(b.id) && b.gen).map((b) => b.gen as string);
     const removed = keys.length ? { removed: [...(c.removed ?? []), ...keys] } : {};
-    // Kování na smazaném dílci zmizí s ním (E4b).
-    const fittings = c.fittings?.filter((f) => !gone.has(f.host));
-    // Řídicí kóta k smazanému dílci zmizí s ním (A1a); kóty k volným bodům zůstanou.
-    const dims = c.dims?.filter((d) => !d.anchors?.some((a) => a && gone.has(a.board)));
-    const next = { ...c, boards, ...removed, ...(fittings && { fittings }), ...(dims && { dims }) };
+    // Kování (E4b), lamely a řídicí kóty (A1a) smazaného dílce zmizí s ním; kóty k volným bodům zůstanou.
+    const next = withoutGoneBoards(c, { ...c, boards, ...removed });
     // Smazaná záda (E4a): dno, strop a police se přestaví do plné hloubky.
     const out = c.corpus && keys.includes('back') ? rebuildCabinet(next, c.corpus, spacesOf(c)) : next;
     return { model: putCabinet(model, out) };

@@ -23,6 +23,7 @@ import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { cabinetAddBoard, cabinetSetBoard } from './boards.ts';
 import { changeFronts } from './front-grid.ts';
+import { keepItemsInPlan } from './keep-items.ts';
 import { cabinetOf, GROUP, putCabinet, ROLE_ENUM } from './shared.ts';
 
 const SIZE = { x: 'dx', y: 'dy', z: 'dz' } as const;
@@ -71,10 +72,10 @@ export const cabinetSetBoardEdge = defineCommand<{
     const [u, v] = boardPlaneAxes(b.orientation);
     const by = edge[1] === '0' && !b.outline ? value - lo : 0;
     const moved = withShiftedCutouts(b, a === u ? by : 0, a === v ? by : 0);
-    if (!moved.cutouts) return out;
     const next = cabinetOf(out.model, cabinetId);
     const boards = next.boards.map((x) => (x.id === boardId ? { ...x, ...moved } : x));
-    return { ...out, model: putCabinet(out.model, { ...next, boards }) };
+    const m = moved.cutouts ? putCabinet(out.model, { ...next, boards }) : out.model;
+    return { ...out, model: b.orientation === 'flat' ? keepItemsInPlan(model, m, cabinetId) : m };
   },
 });
 

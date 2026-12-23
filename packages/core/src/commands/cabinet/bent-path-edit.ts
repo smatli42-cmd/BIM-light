@@ -7,7 +7,7 @@ import { freeBlockName, putBlock2D } from '../block/shared.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { bentIn, checkedBent, withBent } from './bent-boards.ts';
-import { storedOf, withStored } from './bent-path.ts';
+import { storedOf, withStored } from '../../cabinet/stored-path.ts';
 import { drawPath } from './profile-path.ts';
 import { cabinetOf, GROUP, putCabinet } from './shared.ts';
 import { bentPath, type BentBoard } from '../../cabinet/bent-board.ts';

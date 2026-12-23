@@ -13,12 +13,13 @@ import {
 } from '../../cabinet/bent-board.ts';
 import { cabinetBox } from '../../cabinet/frame.ts';
 import { roleThickness } from '../../cabinet/roles.ts';
+import { withStored } from '../../cabinet/stored-path.ts';
 import { BOARD_ROLES, type BoardRole, type Cabinet } from '../../cabinet/types.ts';
 import type { IdGenerator } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { BENT_PATH_FIELDS, bentPathOf, withStored, type BentPathIn } from './bent-path.ts';
+import { BENT_PATH_FIELDS, bentPathOf, type BentPathIn } from './bent-path.ts';
 import { cabinetOf, checkMaterial, ensureMaterial, GROUP, putCabinet } from './shared.ts';
 
 const MAT: JsonSchema = { oneOf: [S.id, { type: 'null' }], description: 'materiál, null = podle role' };
