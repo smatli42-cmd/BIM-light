@@ -13,7 +13,6 @@ import {
   type FootingSolved,
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { InstanceTypeTabs, Section } from '../infobox/Section.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
@@ -153,11 +152,9 @@ function TypeTab({ s, f }: { s: Session; f: FootingSolved }) {
         <Info label="Beton" value={f.type.concreteClass} />
       </div>
       <p class="muted">Šířka × výška v mm.</p>
-      {flag('zaklady-typy') && (
-        <button data-testid="open-footing-type-editor" onClick={() => openTypeEditor(s, f.type.id)}>
-          Upravit v editoru typů…
-        </button>
-      )}
+      <button data-testid="open-footing-type-editor" onClick={() => openTypeEditor(s, f.type.id)}>
+        Upravit v editoru typů…
+      </button>
     </Section>
   );
 }

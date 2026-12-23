@@ -36,12 +36,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
-  {
-    name: 'zaklady-typy',
-    description: 'Základy: karta v Editoru typů, výkaz betonu a bednění, kontrola základů s opravou',
-    owner: 'zaklady',
-    until: '2027-01-06',
-  },
 ];
 
 export const FLAGS_PARAM = 'flags';

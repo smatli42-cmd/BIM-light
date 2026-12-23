@@ -1,13 +1,13 @@
 // Prohlížečové testy základů Z1c a Z1d (docs/maketa-zaklady.md E1–E3, K1): karta Základy v Editoru typů, výkaz
-// a kontrola s opravou. Vše za přepínačem zaklady-typy. Data jsou vymyšlená.
+// a kontrola s opravou. Zapnuto natrvalo. Data jsou vymyšlená.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, model, selection, typeKind } from './helpers.ts';
 
 const M = 'maketa-zaklady';
 
-async function start(page: Page, sample: string, flags = '&flags=zaklady-typy') {
+async function start(page: Page, sample: string) {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto(`./?ukazka=${sample}${flags}`);
+  await page.goto(`./?ukazka=${sample}`);
   await page.waitForFunction(() => Object.keys(window.__bim?.model().elements ?? {}).length > 5, undefined, {
     timeout: 30_000,
   });
@@ -115,15 +115,4 @@ test(`${M} / V1: výkaz základů z nového výkazu – beton a bednění`, asyn
   const row = page.getByRole('row', { name: /základový pas vnitřní/ });
   await expect(row).toContainText('3,16');
   await expect(page.getByRole('row', { name: /ztracené bednění/ })).toContainText('24,78');
-});
-
-test(`${M}: bez přepínače karta, výkaz ani kontrola základů nejsou`, async ({ page }) => {
-  await start(page, 'zaklady-kontrola', '');
-  await expect(id(page, 'schedule-source').locator('option[value=footings]')).toHaveCount(0);
-  await check(page);
-  await expect(id(page, 'check-count')).toHaveText('Bez varování.');
-  await expect(id(page, 'ib-group-zaklady-meze')).toHaveCount(0);
-  await id(page, 'tab-types').click();
-  await expect(id(page, 'type-kind-walls')).toBeVisible();
-  await expect(id(page, 'type-kind-footings')).toHaveCount(0);
 });

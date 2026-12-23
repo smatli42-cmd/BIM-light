@@ -1,7 +1,6 @@
 // Druhy typů v okně Editor typů (záložky): pořadí, popisky, první typ druhu a druh podle id typu.
 // Vyčleněno z TypeEditorDialog.tsx (základ 33).
 import { defaultLabelType } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import { roofDefaults } from '../../session/roof-defaults.ts';
 import { MATERIALS_TAB } from '../../session/material-pick.ts';
 import type { Session } from '../../session/session.ts';
@@ -35,7 +34,7 @@ export type Kind =
 export const KINDS: [string, string, boolean][] = [
   ['walls', 'Stěny', true],
   ['slabs', 'Desky', true],
-  ...(flag('zaklady-typy') ? ([['footings', 'Základy', true]] as [string, string, boolean][]) : []),
+  ['footings', 'Základy', true],
   ['roofs', 'Střechy', true],
   ['beams', 'Trámy', true],
   ['openings', 'Okna a dveře', true],

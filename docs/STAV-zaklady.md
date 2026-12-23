@@ -20,7 +20,7 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
 - **Testy:** `footing/footing.test.ts`, `footing/drawing.test.ts`, `ai/scenario-zaklady.test.ts`,
   `apps/web/e2e/zaklady.spec.ts`.
 
-### Z1, kroky 1c a 1d – typy, výkaz a kontroly (2026-12-23, čeká na schválení, přepínač `zaklady-typy`)
+### Z1, kroky 1c a 1d – typy, výkaz a kontroly (2026-12-23, schváleno a zapnuto natrvalo 23. 12. 2026)
 
 - **Data** (formát 156): horní líc u typu (`top`), meze kontroly v projektu (`foundationRules`), zdroj výkazu `footings`.
 - **Typy:** karta Základy v Editoru typů (`ui/type-editor/footing-types/`, obrázky `ui/footing-picture/`) a odkaz z info
@@ -78,7 +78,7 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
     Záložka Typ ukazuje části pasu jen ke čtení.
 19. Dvě ukázkové scény; ukázkový dům se nezměnil.
 20. Základ není členem skupiny: jde za svou stěnou i ve skupině, kopie skupiny ale základy nenese. Typy základů se
-    přebírají z jiného projektu jako ostatní typy. Skupina Základy v Nastavení zobrazení je jen se zapnutým přepínačem.
+    přebírají z jiného projektu jako ostatní typy. Skupina Základy je i v Nastavení zobrazení.
 
 **Typy, výkaz a kontroly (1c, 1d)**
 
@@ -99,4 +99,4 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
     se nic nekreslí.
 30. Výkaz má navíc sloupce Bednění boků (odbedňovací, jen „do bednění“) a Podkladní vrstvy. Součet betonu je i s deskou,
     pasy samotné dají 14,78 m³. Řádek Celkem sčítá i kusy a délky, stejně jako ostatní výkazy.
-31. Dokud je přepínač vypnutý, výkaz základů není mezi výchozími; založí se přes „+ Nový výkaz“.
+31. Výkaz základů není mezi výchozími výkazy projektu; založí se přes „+ Nový výkaz“.
