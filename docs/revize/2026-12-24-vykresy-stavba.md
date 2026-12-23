@@ -48,6 +48,41 @@ s příkazy a dotazy, `packages/ifc`. Podezření je chyba až tehdy, když ji d
 | RV-38 | `section/edge-level.ts:55` | Úchopy typového okna v řezu vždy skončí chybou „Rozměr určuje typ“ | čeká na uživatele |
 | RV-39 | `ifc/export.ts` | Vyloučený člen skupiny změnil v IFC i sousedy: delší napojená stěna a místnost bez objemu (0 místo 44,9 m³) | opraveno |
 | RV-40 | `drafting/pick.ts` | Rámeček hledal navázanou kótu 2D na starém místě, když se kótovaná čára posunula | opraveno |
+| RV-41 | `ifc/wall.ts`, `ifc/slab.ts` | Beton stropu uloženého ve stěně byl v IFC dvakrát: ve stropu i ve stěně (176 stěn v ukázkách, rozdíl přes 1 %) | opraveno |
+| RV-42 | `commands/wall/scale.ts` | Změnit velikost stěny posunulo okno mimo jeho poměrné místo, když výchozí bod neležel na začátku stěny | opraveno |
+| RV-43 | `opening/validate.ts` | Snížení desky, ke které je stěna připojená, zkrátilo stěnu pod horní hranu okna bez varování | opraveno |
+| RV-44 | `commands/wall/split.ts` | Rozdělení stěny přesunulo křížení na špatnou část, stěny se pak překrývaly (objem dvakrát) | opraveno |
+| RV-45 | `commands/wall/corner.ts` | „Do rohu“ ze zkřížených stěn nechalo vedle rohu i staré křížení | opraveno |
+| RV-46 | `wall/merge-refs.ts` | „Smazat uzel“ přehodilo vrstvy druhé stěny kreslené opačně (izolace dovnitř) a zahodilo její požární odolnost | opraveno (sloučení se odmítne) |
+| RV-47 | `window/plan-gaps.ts`, `opening/overlap-cuts.ts`, `window/cut-3d.ts` | Stěna s proměnnou tloušťkou: okno neprořízlo celou izolaci | opraveno |
+| RV-48 | `division/divide.ts` | Mřížka na podlaze a stropu dělala špatný počet dílů v místnosti mimo počátek souřadnic | opraveno |
+| RV-49 | `commands/wall/thickness.ts` | Stěna s proměnnou tloušťkou: změna referenční čáry ji posunula, příkaz Tloušťka hlásil hotovo a nic nezměnil | opraveno |
+| RV-50 | `commands/opening/copy.ts`, `transform/shapers-other.ts` | Zrcadlené dveře zůstaly levé | opraveno |
+| RV-51 | `ifc/window-enums.ts` | Pravé dveře měly v IFC stejné otevírání jako levé | opraveno |
+| RV-52 | `window/tags.ts` | Kopie okna dostala označení, které už mělo střešní okno | opraveno |
+| RV-53 | `commands/window/tags.ts` | Přečíslování podle polohy šlo u stěn kreslených zprava doleva pozpátku | opraveno |
+| RV-54 | `window/sill.ts` | Parapety okna závisely na spodku stěny místo výšky nad podlahou | opraveno |
+| RV-55 | `commands/wall/endpoint.ts` | Po zkrácení stěny zůstala příčka napojená na místo, kde stěna už není | opraveno |
+| RV-56 | `commands/opening/edit.ts` | Okno šlo přepnout na niku: zmizelo z výpisu, výplň zůstala uložená | opraveno |
+| RV-57 | `commands/wall/create.ts` | Nová stěna se napojila i na stěnu, které se nedotýká | opraveno |
+| RV-58 | `commands/wall/connect.ts`, `commands/wall-props` | Nová stěna je přerušená stěnou, která se po zkřížení označí jako bouraná | čeká na uživatele |
+| RV-59 | `roof-overhang/edges.ts` | Stupňovitý dům: nižší křídlo střechy ztratilo ve výkazu i 3D krokve, parozábranu a podhled | opraveno |
+| RV-60 | `room/attic.ts` | Místnost pod dvěma překrytými střechami měla plochu dvakrát (72 místo 48 m²) | opraveno |
+| RV-61 | `room/attic.ts` | Střecha nižšího přístavku pod podlahou místnosti zmenšila její plochu (36 místo 48 m²) | opraveno |
+| RV-62 | `transform/shapers-other.ts` | Zrcadlená nebo otočená kopie místnosti ztratila obklad jednotlivých stěn | opraveno |
+| RV-63 | `commands/material/edit.ts` | Šlo smazat materiál, který drží jen oplechování stěny nebo pás desky – zůstal odkaz na nic | opraveno |
+| RV-64 | `slab-roof/solids.ts`, `ifc/slab-roof.ts` | Strop napojený na střechu: šachta se neodečetla ve výkazu ani v IFC (41,25 místo 37,25 m²) | opraveno |
+| RV-65 | `roof-frame/trimmers.ts` | Pozednice procházela druhým vikýřem na téže fasádě | opraveno |
+| RV-66 | `roof-frame/rafters.ts` | Krokev procházela druhým střešním oknem nad prvním | opraveno |
+| RV-67 | `room/floor.ts`, `room/bounding.ts` | Dveře a výklenky u podlahy se poznaly podle spodku stěny: chyběla podlaha pod dveřmi, nebo přibyla o podlaží výš | opraveno |
+| RV-68 | `commands/slab/shared.ts` | Nový obrys desky nechal šachtu i mimo desku, plocha vyšla menší | opraveno |
+| RV-69 | `surface-pattern/faces.ts` | Plocha horního líce desky neodečetla otvor (16 místo 12 m²) | opraveno |
+| RV-70 | `slab-opening/geometry.ts` | Otvor, který se desky jen dotýká zleva, program přijal | opraveno |
+| RV-71 | `slab-roof/solids.ts:47` | Strop do L napojený na valbovou střechu do L má ve výkazu, 3D, řezu i IFC 19 místo asi 112 m² | neopraveno: strop se musí rozdělit na části podle rovin střechy, je to samostatný úkol |
+| RV-72 | `roof/skeleton-wave.ts:58` | Střecha s odskokem a různými sklony: roviny se překryjí nebo nechají díru | čeká na uživatele |
+| RV-73 | `roof/planes.ts:84`, `roof/corners.ts:29` | Stupňovitý dům s přesahem: okraj střechy u mezištítu jde šikmo | čeká na uživatele |
+| RV-74 | `ifc/slab.ts` | Podkladní deska v IFC není oříznutá o základové pasy (29,2 místo 27,0 m³ v ukázce „zaklady“) | neopraveno, základy čekají v náhledu `zaklady-typy` |
+| RV-75 | `schedule/quantities.ts` | Okno v obloukové stěně ubralo ve výkazu obdélník místo výseče (15,9 místo 16,2 m³) | opraveno |
 
 ## Čeká na uživatele
 
@@ -63,13 +98,28 @@ s příkazy a dotazy, `packages/ifc`. Podezření je chyba až tehdy, když ji d
   za šikmou stěnou. Opravy jsou hotové a vyzkoušené, ale mění výkresy 19 ukázek (v ukázce „řezy“ zmizí z řezů D, E, F a A1
   cizí okna), proto nejsou v programu. Návrh: schválit a sloučit.
 - RV-38: typové okno v řezu. Návrh: nabídnout jen úchop parapetu, který okno posune beze změny výšky (jako Revit).
+- RV-58: když se jedna ze zkřížených stěn označí jako bouraná, nová stěna v tom místě zůstane přerušená. Návrh: nová stěna
+  má vést bouranou bez přerušení; změní kresbu bouraných stěn.
+- RV-72: dům s malým odskokem a různým sklonem obou částí. Návrh: v přechodu přidat svislý štítek, jak se to staví.
+- RV-73: mezištít stupňovitého domu. Návrh: okraj střechy vést rovnoběžně se štítem v celé délce.
 
 ## Prošlé části
 
 `sheet`, `pdf`, `dxf`, `drafting`, `symbol`, `outline2d`, `room-elevation`, `dimension`, `element-dims`, `label`, `schedule`,
 `section`, `hidden-lines`, `view-3d-drawing`, `section-label`, `level-dim`, `packages/ifc`.
+Stavební prvky: `wall*`, `junction`, `opening`, `window`, `roof-window`, `division`, `slab*`, `flat-roof`, `parapet`, `roof*`,
+`dormer`, `beam`, `covering`, `room`, `surface-pattern`, `material` a jejich příkazy – kromě souborů níže.
 
 ## Zbývá
 
-Stavební prvky: `wall*`, `junction`, `opening`, `window`, `roof*`, `dormer`, `beam`, `covering`, `division`, `room`,
-`surface-pattern`, `material`, `parapet`, zbytek `slab*` a `flat-roof`.
+Nepřečtené celé (hlavně vzhled, knihovny a výběr):
+
+- stěny a okna: `commands/wall/outline-all.ts`, `commands/wall-type/load.ts`, `wall/draw-items.ts`, `wall-props/params.ts`,
+  `window/{label-sample,library,plan-preview,roof-templates,templates}`, `roof-window/{cut,draw-items,preview,lining-default}`,
+  `queries/walls.ts`, `queries/roof-windows.ts`;
+- střechy a krovy: `beam/auto-join.ts`, konec `beam/members.ts`, `commands/beam/*`, `roof-edge/plan.ts`,
+  `roof-frame/{drawings,defaults,truss-settings,fixed-types}`, `commands/roof/{edge-profiles,shared,storey}`,
+  `dormer/{host,params,project,dormer-type,wall-type}`;
+- povrchy a místnosti: `covering/{room-finish,look,usage,color,draw-*,library,frame,polygon}`, `commands/covering/*`,
+  `room/{leader,pick,draw*,category}`, `material/{catalog,library,colors}`, `commands/material/{move,priorities}`,
+  `commands/surface/surface.ts`, `commands/appearance`.
