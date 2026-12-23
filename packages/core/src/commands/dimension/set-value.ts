@@ -89,6 +89,8 @@ function moveOutline(model: Model, d: LinearDimension, value: number, mover: 0 |
         ? 'Vzdálenost dílců téže skříně se mění v editoru skříně (přihrádky, dílec)'
         : 'Rozměr desky se mění body obrysu (posunout bod)',
     );
+  if (ref.outline === 'draft' && model.drafts[ref.ownerId]?.locked)
+    fail('lock-violation', '2D kresba je zamčená');
   const n = leftNormal(tangentAt(facePath(model, other), 'start'));
   const delta = value - measureDimension(model, d);
   const at = (k: number) => () => translateOutlineOwner(model, ref, mul(n, k));

@@ -123,4 +123,12 @@ describe('připomínka uživatele 2026-12-15 / Zaoblit: klik blízko rohu', () =
     const r = chamferPair({ shape: a, at: { x: 990, y: 0 } }, { shape: b, at: { x: 1000, y: 10 } }, 100, 100);
     expect(r.a).toEqual({ kind: 'line', a: { x: 0, y: 0 }, b: { x: 900, y: 0 } });
   });
+
+  it('STAV-editor-2d / Rozhodl Code 7: Spojit překryté úsečky se společným koncem neubere z kresby (revize 2026-12-24 RV-5)', () => {
+    const [g] = joinShapes([line(0, 0, 10, 0), line(5, 0, 10, 0)]);
+    const s = g?.shape;
+    const pts = s?.kind === 'line' ? [s.a, s.b] : s?.kind === 'polyline' ? s.path.points : [];
+    expect(Math.min(...pts.map((p) => p.x))).toBe(0);
+    expect(Math.max(...pts.map((p) => p.x))).toBe(10);
+  });
 });

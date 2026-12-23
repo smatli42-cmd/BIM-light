@@ -111,4 +111,24 @@ describe('desky D4 / základ 28: kóty k hranám a rohům desky', () => {
     expect(pickOutlineRef(f.model, view, vec(1500, 1010), 50)?.ref).toMatchObject({ ownerId: hole, edge: 0 });
     expect(pickOutlineRef(f.model, view, vec(3000, 2000), 50)).toBeNull();
   });
+
+  it('základ 25 / zámek: změna čísla kóty neposune zamčenou 2D kresbu (revize 2026-12-24 RV-6)', () => {
+    const f = fixture();
+    const line = (y: number) =>
+      f.run('draft.create', {
+        storeyId: f.storeyId,
+        shape: { kind: 'line', a: vec(0, y), b: vec(1000, y) },
+      })[0] as string;
+    const [a, b] = [line(0), line(500)];
+    const refs = [a, b].map((ownerId) => ({ outline: 'draft', ownerId, edge: 0 }));
+    const [dimensionId] = f.run('dimension.create', { kind: 'linear', viewId: f.viewId, refs });
+    f.run('draft.update', { draftIds: [b], locked: true });
+    const before = f.model.drafts[b]?.shape;
+    const set = (moveRef: number) =>
+      f.editor.execute('dimension.setValue', { dimensionId, value: 700, moveRef });
+    expect(set(1).ok).toBe(false);
+    expect(f.model.drafts[b]?.shape).toEqual(before);
+    // Nezamčená čára z téže kóty se posune dál.
+    expect(set(0).ok).toBe(true);
+  });
 });

@@ -2,7 +2,7 @@
 // křivky, jejichž konce na sebe navazují (do 0,1 mm), se spojí do jedné křivky (uzavřené, když se konce
 // sejdou); souosé navazující úsečky se sloučí. Rozložit: křivka → úsečky a oblouky, šrafa → obrys a ostrůvky
 // jako uzavřené křivky (Rozhodl Code 7, 8).
-import { cross, dist, reversePath, sub, type Path } from '../../geometry/index.ts';
+import { cross, dist, dot, reversePath, sub, type Path } from '../../geometry/index.ts';
 import { fail } from '../../commands/types.ts';
 import { pathSegments } from '../path.ts';
 import type { DraftShape } from '../types.ts';
@@ -40,9 +40,11 @@ function mergeStraight(segs: Path[], closed: boolean): Path[] {
   return out;
 }
 
-const collinear = (a: Path, b: Path) =>
-  Math.abs(cross(sub(a.end, a.start), sub(b.end, b.start))) <=
-  1e-9 * dist(a.start, a.end) * dist(b.start, b.end);
+/** Souosé a stejným směrem: úsečka vracející se po předchozí by sloučením ubrala kus kresby. */
+const collinear = (a: Path, b: Path) => {
+  const [u, v] = [sub(a.end, a.start), sub(b.end, b.start)];
+  return Math.abs(cross(u, v)) <= 1e-9 * dist(a.start, a.end) * dist(b.start, b.end) && dot(u, v) > 0;
+};
 
 export interface JoinGroup {
   /** Indexy spojených položek (první dostane výsledek). */
