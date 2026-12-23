@@ -29,7 +29,7 @@ export class SiteSurface implements Surface {
 
   constructor(
     readonly s: Session,
-    private readonly viewId: Id,
+    readonly viewId: Id,
     readonly viewport: Viewport,
     private readonly repaint: () => void,
   ) {

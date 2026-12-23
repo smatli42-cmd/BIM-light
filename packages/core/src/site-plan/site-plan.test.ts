@@ -147,7 +147,7 @@ describe(`${T} 5: podklady v pohledu`, () => {
     expect(at).toBeLessThan(prims.findIndex((p) => p.source.role === 'hranice parcely'));
   });
 
-  it('nový snímek je v pohledu, ze kterého přišel, zapnutý dole; v jiném vypnutý', () => {
+  it('nový snímek je v pohledu, ze kterého přišel, zapnutý; v jiném vypnutý', () => {
     const { box, data } = e.model.site!.images[0]!;
     const [other] = run('situace.create', {}).created;
     const [id] = run('site.addBackdrop', {
@@ -157,6 +157,40 @@ describe(`${T} 5: podklady v pohledu`, () => {
     const state = (v: View) => viewBackdrops(e.model, v).find((b) => b.id === id)?.visible;
     expect(state(e.model.views[other!]!)).toBe(true);
     expect(state(view())).toBe(false);
+  });
+
+  it('STAV-situace / Rozhodl Code 5: ostřejší snímek přijde nad hrubší, hrubší pod něj; vždy pod parcely', () => {
+    const { box, data } = e.model.site!.images[0]!;
+    const [other] = run('situace.create', {}).created;
+    const bigger = { ...box, x0: box.x0 - 400, y0: box.y0 - 400 };
+    const add = (b: typeof box) =>
+      run('site.addBackdrop', { viewId: other!, image: { box: b, data, fetched: '2026-12-23' } }).created[0]!;
+    const rough = add(bigger);
+    const sharp = add(box);
+    const last = add({ ...bigger, x0: bigger.x0 - 400 });
+    const ids = viewBackdrops(e.model, e.model.views[other!]!).filter((b) => b.visible).map((b) => b.id); // prettier-ignore
+    expect(ids).toEqual(['numbers', 'boundaries', sharp, rough, last]);
+  });
+
+  it('návrh šablon a pohledů 3.4: zamčená situace úpravu odmítne', () => {
+    const v = view();
+    e = new Editor(
+      { ...e.model, views: { ...e.model.views, [v.id]: { ...v, locked: true } } },
+      { registry: createCoreRegistry(), newId: sequentialIds(9) },
+    );
+    const id = e.model.site!.parcels[0]!.id;
+    expect(e.execute('situace.moveNumber', { viewId: v.id, parcelId: id, at: null }).ok).toBe(false);
+    expect(e.execute('situace.setFrame', { viewId: v.id, frame: null, scale: 500 }).ok).toBe(false);
+    expect(e.execute('situace.setBackdrops', { viewId: v.id, backdrops: [] }).ok).toBe(false);
+  });
+
+  it('6.3: vzdálený výřez se s prvním neslučuje, mezeru mezi nimi nikdo nestáhl', () => {
+    const p = { number: '1', cadastre: 1, rings: [[[-740000, -1040000], [-739990, -1040000], [-739990, -1039990]]] }; // prettier-ignore
+    const far = { x0: -740010, y0: -1040010, x1: -739900, y1: -1039900 };
+    const count = e.model.site!.parcels.length;
+    run('site.setParcels', { parcels: [p], box: far });
+    expect(e.model.site!.parcelsBox).toEqual(far);
+    expect(e.model.site!.parcels).toHaveLength(count + 1);
   });
 
   it('6.2: hranice pod snímkem nemají lem; nad ním ano', () => {

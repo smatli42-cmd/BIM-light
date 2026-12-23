@@ -10,7 +10,8 @@ import {
   type View,
 } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
-import { SiteSurface } from '../../interaction/site/surface.ts';
+import { runLiveCall } from '../../ai/live/live-runner.ts';
+import { attachSite, SiteSurface } from '../../interaction/site/surface.ts';
 import { Controller } from '../../interaction/controller.ts';
 import { Viewport } from '../../canvas/viewport.ts';
 import { viewDrawing } from '../../render/drawings.ts';
@@ -76,6 +77,31 @@ describe('navrh-situace S1: okno Situace', () => {
     expect(s.view.kind).toBeUndefined();
     openInActive(s, s.view.id);
     expect(windowSite(s, s.active)).toBeNull();
+  });
+
+  it('základy 20: výběr z půdorysu se do situace nepřenese, Delete a šipky stavbu nezmění', () => {
+    const { s, view, mouse } = sample();
+    openInActive(s, s.view.id);
+    const wall = Object.values(s.model.elements).find((x) => x.category === 'wall')!;
+    s.selection.add({ wallIds: [wall.id] });
+    openInActive(s, view().id);
+    expect(s.selection.empty).toBe(true);
+    // Rozdělené okno: výběr zůstal ve vedlejším půdorysu.
+    s.selection.add({ wallIds: [wall.id] });
+    const before = s.model;
+    for (const key of ['Delete', 'Backspace', 'ArrowLeft'])
+      mouse.key({ key, shift: false, ctrl: false, alt: false });
+    expect(s.model).toBe(before);
+  });
+
+  it('základy 6, 15: app_view přiblíží situaci, ne půdorys pod ní', async () => {
+    const { s, surface } = sample();
+    const off = attachSite(s, s.active, surface);
+    const [plan, site] = [{ ...s.viewport }, surface.viewport.s];
+    expect((await runLiveCall(s, 'app.view', { zoomTo: ['cokoli'] })).ok).toBe(true);
+    expect(surface.viewport.s).toBeGreaterThan(site);
+    expect(s.viewport.s).toBe(plan.s);
+    off();
   });
 
   it('navrh-situace S1 3: číslo se táhne myší jedním krokem Zpět, Esc tažení zruší, klik nic nepohne', () => {
@@ -190,6 +216,28 @@ describe('navrh-situace S1: Přidat podklady', () => {
     expect(siteUi(s).adder).toBeNull();
   });
 
+  it('neuložené podklady se příště stáhnou znovu; zamčená situace nic neposílá', async () => {
+    const { s, view } = empty();
+    const { net, asked } = network();
+    openAdd(s, view().id, net);
+    const adder = siteUi(s).adder!;
+    const run = s.run.bind(s);
+    s.run = (() => ({ ok: false, error: { code: 'busy', message: 'x' } })) as unknown as typeof s.run;
+    await adder.download();
+    expect(adder.error).toMatch(/nepodařilo uložit/);
+    expect(siteUi(s).adder).toBe(adder);
+    s.run = run;
+    const sent = asked.length;
+    await adder.download();
+    expect(asked.length).toBeGreaterThan(sent);
+    expect(s.model.site?.images).toHaveLength(1);
+
+    s.run('view.setLock', { viewId: view().id, locked: true });
+    openAdd(s, view().id, net);
+    expect(view().locked).toBe(true);
+    expect(siteUi(s).adder).toBeNull();
+  });
+
   it('navrh-situace 6.1: projekt bez polohy ji dostane z hledání, stavba stojí na nalezeném místě', async () => {
     const s = new Session();
     newSite(s);
@@ -230,5 +278,22 @@ describe('navrh-situace 6.3: Zkontrolovat změny', () => {
     expect(c.rows[0]!.state).toBe('done');
     expect(s.model.site!.parcels[0]).toMatchObject({ id, role: 'subject' });
     expect(JSON.stringify(s.model.site!.parcels[0]!.rings)).toContain('-1043990');
+
+    // Obojí nové: Nahradit vše je jeden krok Zpět.
+    const old = s.model;
+    await openCheck(
+      s,
+      network((url) => (url.includes('ORTOFOTO') ? undefined : Promise.resolve(answer(url)))).net,
+    );
+    const all = siteUi(s).check!;
+    s.run('site.replaceBackdrop', {
+      backdropId: old.site!.images[0]!.id,
+      image: { ...old.site!.images[0]!, id: undefined, use: undefined },
+    });
+    const now = s.model;
+    all.replaceAll();
+    expect(s.model).not.toBe(now);
+    s.undo();
+    expect(s.model).toBe(now);
   });
 });

@@ -10,6 +10,7 @@ import {
   houseShape,
   insideCz,
   isPlaced,
+  NO_CADASTRE_MAP,
   OUTSIDE,
   photoSize,
   placedAt,
@@ -44,7 +45,6 @@ export interface Got {
   /** Nová poloha projektu, který ji ještě neměl. */
   georef?: Georeference;
 }
-export const NO_MAP = 'Digitální katastrální mapa tu není.';
 
 /** Přehledná mapa v okně (m) a její body: vejde se do ní výřez C.1 i s okolím. */
 const OVERVIEW = { width: 1100, depth: 1000 };
@@ -232,7 +232,10 @@ export class BackdropAdder {
       if (!live() || !(got.parcels || got.photo)) return;
       const georef = this.placed ? null : this.georef;
       if (georef) got.georef = georef;
-      if (!this.save(got)) this.error = 'Stažená data se nepodařilo uložit, projekt se nezměnil.';
+      if (this.save(got)) return;
+      // Neuložené se příště stáhne znovu, jinak by okno skončilo, jako by v projektu bylo.
+      this.jobs = this.jobs.filter((j) => !got[j.part]);
+      this.error = 'Stažená data se nepodařilo uložit, projekt se nezměnil. Stáhni je znovu.';
     });
   }
 
@@ -259,7 +262,6 @@ export class BackdropAdder {
       return;
     }
     const { parcels } = await fetchSiteParcels(this.net, got.box);
-    if (!parcels.length) throw new CuzkError(NO_MAP);
     got.parcels = parcels;
   }
 
@@ -273,6 +275,7 @@ export class BackdropAdder {
     if (!live()) return;
     if (photo.status === 'fulfilled') this.map.photo = { box: around, data: photo.value };
     if (parcels.status === 'fulfilled') this.map.parcels = parcels.value.parcels;
+    else if (messageOf(parcels.reason) === NO_CADASTRE_MAP) this.map.parcels = [];
     if (photo.status === 'rejected') throw photo.reason;
   }
 

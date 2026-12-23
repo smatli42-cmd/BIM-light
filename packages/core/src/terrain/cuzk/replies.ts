@@ -33,6 +33,10 @@ function json(bytes: Uint8Array): Rec {
   }
   if (!isRec(v)) throw new CuzkError('Služba ČÚZK poslala nečekanou odpověď.');
   if (v['error']) throw new CuzkError('Služba ČÚZK dotaz odmítla.');
+  // Oříznutá odpověď by se tvářila, že zbylé parcely zanikly.
+  const more = isRec(v['properties']) ? v['properties'] : v;
+  if (v['exceededTransferLimit'] === true || more['exceededTransferLimit'] === true)
+    throw new CuzkError('Ve výřezu je víc parcel, než ČÚZK najednou pošle. Zmenši ho.');
   return v;
 }
 

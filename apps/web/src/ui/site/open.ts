@@ -18,11 +18,25 @@ export function newSite(s: Session) {
 
 const from = (day: string) => ({ origin: 'cuzk', fetched: day }) as const;
 
+/** Příkaz a jeho parametry; počítají se až po předchozích krocích. */
+type Step = readonly [string, () => unknown];
+
+/** Příkazy jako jeden krok Zpět; když některý neprojde, projekt se nezmění. */
+function runAll(s: Session, label: string, steps: readonly Step[]): boolean {
+  const mark = s.editor.mark();
+  for (const [name, params] of steps)
+    if (!s.run(name, params()).ok) {
+      s.editor.rollback(mark);
+      return false;
+    }
+  s.editor.squash(mark, label);
+  return true;
+}
+
 /** Uloží stažené podklady, výřez a měřítko pohledu; když některý příkaz neprojde, projekt se nezmění. */
 export function saveBackdrops(s: Session, viewId: Id, day: string, got: Got): boolean {
-  const mark = s.editor.mark();
   const { box, parcels, photo, georef, scale } = got;
-  const steps: (readonly [string, () => unknown])[] = [];
+  const steps: Step[] = [];
   if (georef) steps.push(['project.setGeoreference', () => georef]);
   if (parcels)
     steps.push(['site.setParcels', () => ({ parcels: parcels.map((p) => ({ ...p, ...from(day) })), box })]);
@@ -38,16 +52,16 @@ export function saveBackdrops(s: Session, viewId: Id, day: string, got: Got): bo
       };
     },
   ]);
-  for (const [name, params] of steps)
-    if (!s.run(name, params()).ok) {
-      s.editor.rollback(mark);
-      return false;
-    }
-  s.editor.squash(mark, 'Přidat podklady');
-  return true;
+  return runAll(s, 'Přidat podklady', steps);
 }
 
 export function openAdd(s: Session, viewId: Id, net: Net = browserPlatform) {
+  // Zamčený pohled by stažené podklady nepřijal; řekne to dřív, než něco odejde.
+  if (s.model.views[viewId]?.locked)
+    return void s.toast(
+      'Situace je zamčená na styl. Odemkni ji v Obsah › Pohledy, pak přidej podklady.',
+      'bad',
+    );
   const day = todayIn(browserPlatform.now());
   siteUi(s).adder = new BackdropAdder(
     () => s.model,
@@ -70,14 +84,16 @@ export function closeAdd(s: Session) {
   s.changed();
 }
 
-function replaceData(s: Session, day: string, f: Fresh): boolean {
+function replaceStep(day: string, f: Fresh): Step {
   if ('parcels' in f)
-    return s.run('site.setParcels', { parcels: f.parcels.map((p) => ({ ...p, ...from(day) })), box: f.box })
-      .ok;
-  return s.run('site.replaceBackdrop', {
-    backdropId: f.key,
-    image: { box: f.box, data: f.data, ...from(day) },
-  }).ok;
+    return [
+      'site.setParcels',
+      () => ({ parcels: f.parcels.map((p) => ({ ...p, ...from(day) })), box: f.box }),
+    ];
+  return [
+    'site.replaceBackdrop',
+    () => ({ backdropId: f.key, image: { box: f.box, data: f.data, ...from(day) } }),
+  ];
 }
 
 /** Zkontrolovat: hned se zeptá ČÚZK, projekt nemění. */
@@ -87,7 +103,12 @@ export function openCheck(s: Session, net: Net = browserPlatform) {
     () => s.model,
     net,
     () => s.changed(),
-    (f) => replaceData(s, day, f),
+    (list) =>
+      runAll(
+        s,
+        'Nahradit podklady novějšími',
+        list.map((f) => replaceStep(day, f)),
+      ),
   );
   siteUi(s).check = check;
   s.changed();

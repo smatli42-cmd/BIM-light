@@ -102,6 +102,8 @@ export function showPlanTab(s: Session, i: number, tab: Exclude<ViewTab, { kind:
   }
   if (t.kind !== 'schedule') {
     w.siteViewId = t.kind === 'site' ? t.id : null;
+    // Prvky vybrané v půdorysu nejsou v situaci vidět – příkazy výběru by je měnily naslepo.
+    if (t.kind === 'site' && i === s.active) s.selection.clear();
     w.roomElevationId = t.kind === 'roomElevation' ? t.id : null;
     w.cabinetEditorId = t.kind === 'cabinet' ? t.id : null;
     w.assemblyEditorId = t.kind === 'assembly' ? t.id : null;

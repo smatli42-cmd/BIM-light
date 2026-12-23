@@ -12,6 +12,7 @@ import { geocodeUrl, heightsUrl, isAllowedUrl, parcelPointsUrl, parcelsUrl, phot
 export const TIMEOUT_MS = 20_000;
 export const NO_REPLY = 'Služba ČÚZK neodpověděla do 20 s, zkoušel jsem to dvakrát.';
 export const OFFLINE = 'Služba ČÚZK není dostupná, zkoušel jsem to dvakrát.';
+export const NO_CADASTRE_MAP = 'Digitální katastrální mapa tu není.';
 const isTimeout = (e: unknown) => e instanceof Error && e.name === 'TimeoutError';
 const MB = 1_048_576;
 
@@ -79,7 +80,10 @@ export async function fetchSiteParcels(net: Net, box: JtskBox): Promise<SiteParc
   const points = get(net, parcelPointsUrl(wide), 12 * MB, readParcelPoints).catch(() => null);
   const bytes = await get(net, parcelsUrl(box), 12 * MB, (b) => b);
   const labels = await points;
-  return { parcels: readParcels(bytes, labels ?? undefined), labels: !!labels };
+  const parcels = readParcels(bytes, labels ?? undefined);
+  // Prázdná odpověď není stažený podklad: uložením by smazala, co ve výřezu je.
+  if (!parcels.length) throw new CuzkError(NO_CADASTRE_MAP);
+  return { parcels, labels: !!labels };
 }
 
 /** Ortofoto výřezu jako `data:` adresa; `px` = rozměr obrázku v bodech (číslo = čtverec). */

@@ -67,21 +67,23 @@ const newWorker = () => new Worker(new URL('./pdf-worker.ts', import.meta.url), 
 export function warmPdfExport() {
   void loadOsifont().catch(() => undefined);
   if (spare) return;
-  spare = newWorker();
+  const w = newWorker();
+  spare = w;
+  // Nenačtené vlákno (bez internetu) se zahodí, export by v něm jen čekal.
+  const drop = () => {
+    if (spare === w) spare = null;
+    w.terminate();
+  };
+  w.onerror = drop;
+  w.onmessage = drop;
   const warm: PdfWarm = 'warm';
-  spare.postMessage(warm);
-}
-
-/** Po exportu vlákno odlož pro příště, je-li připravené; jinak ho ukonči. */
-function release(w: Worker, keep: boolean) {
-  w.onmessage = w.onerror = null;
-  if (keep && !spare) spare = w;
-  else w.terminate();
+  w.postMessage(warm);
 }
 
 export function runPdfExport(m: Model, plan: PdfExportPlan, tell: (p: PdfRunProgress) => void): PdfRun {
   let worker: Worker | null = null;
   const warm = !!spare;
+  let done = false;
   let stopped = false;
   let stop: (v: null) => void = () => {};
   const cancelled = new Promise<null>((done) => (stop = done));
@@ -100,12 +102,17 @@ export function runPdfExport(m: Model, plan: PdfExportPlan, tell: (p: PdfRunProg
     };
     worker = spare ?? newWorker();
     spare = null;
-    return finished(worker, request, tell);
+    const out = await finished(worker, request, tell);
+    done = true;
+    return out;
   };
   return {
     result: Promise.race([work(), cancelled]).finally(() => {
-      if (worker) release(worker, warm && !stopped);
-      if (warm && stopped) warmPdfExport();
+      // Vlákno po povedeném exportu zůstane pro příště; po zrušení nebo chybě se připraví nové.
+      const keep = warm && done && !spare;
+      if (keep) spare = worker;
+      else worker?.terminate();
+      if (warm && !done) warmPdfExport();
     }),
     cancel: () => {
       stopped = true;

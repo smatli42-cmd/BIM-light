@@ -19,7 +19,7 @@ Praha, Riegrovy sady, okno 1600 × 950 bez grafické karty, 23. 12. 2026:
 
 | Výkres | Výřez | Přibude do projektu | Stažení | Posun pohledu |
 | --- | --- | --- | --- | --- |
-| C.1 1 : 2000 | 780 × 552 m, 549 parcel | 1,0 MB | asi 1 s | 33 ms na snímek (30 za sekundu) |
+| C.1 1 : 2000 | 780 × 554 m, 549 parcel | 1,0 MB | asi 1 s | 33 ms na snímek (30 za sekundu) |
 | C.2 1 : 500 | 195 × 138 m | 0,45 MB | asi 1 s (poprvé 4 s) | 17 ms (60 za sekundu) |
 | C.3 1 : 200 | 113 × 80 m | 0,15 MB | asi 1 s | 17 ms (60 za sekundu) |
 
@@ -45,6 +45,9 @@ na stranu, asi 6 MB).
     po odpojení selhal.
 12. **Vlastní parcela** (ne z ČÚZK) při novém stažení zůstane, i když ji katastr nezná.
 13. **Velikost čísla a lem** jsou místní úprava pohledu, výchozí hodnotu má styl Situace.
+14. **Zamčená situace** úpravy odmítne stejně jako jiné zamčené pohledy; *Přidat* to řekne dřív, než se něco odešle.
+15. **Delete a šipky v situaci nic nedělají**, i když je ve vedlejším okně něco vybrané.
+16. **Vzdálený druhý výřez parcel** se s prvním neslučuje; *Zkontrolovat* pak hlídá ten novější.
 
 ## Zatím nejde
 

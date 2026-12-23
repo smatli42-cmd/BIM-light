@@ -2,7 +2,7 @@
 // Přidat podklady nebo nástroj AI a projekt se mění až tady.
 import type { Id, IdGenerator } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
-import { viewBackdrops } from '../../site-plan/backdrops.ts';
+import { imageOfBackdrop, pixelOf, viewBackdrops } from '../../site-plan/backdrops.ts';
 import { suggestedNeighbours } from '../../site-plan/neighbours.ts';
 import type { JtskBox, Parcel, ParcelRole, Site } from '../../terrain/types.ts';
 import { S } from '../schema.ts';
@@ -25,6 +25,8 @@ const hull = (a: JtskBox | undefined, b: JtskBox): JtskBox =>
   a
     ? { x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) }
     : b; // prettier-ignore
+
+const apart = (a: JtskBox, b: JtskBox) => a.x0 > b.x1 || b.x0 > a.x1 || a.y0 > b.y1 || b.y0 > a.y1;
 
 /** Obálka obrysů parcel. */
 function rangeOf(parcels: readonly Parcel[]): JtskBox | undefined {
@@ -71,7 +73,10 @@ export const siteSetParcels = defineCommand<{ parcels: readonly ParcelParams[]; 
     const site = siteOf(model, ctx.newId);
     const parcels = parcelsOf(p.parcels, ctx.newId, site.parcels, p.box);
     const { parcelsBox: old, ...rest } = site;
-    const parcelsBox = p.box ? hull(old, p.box) : rangeOf(parcels);
+    const parcelsBox = p.box
+      ? // Vzdálený výřez se neslučuje: mezeru mezi nimi nikdo nestáhl a kontrola by ji hlásila jako nové parcely.
+        hull(old && !apart(old, p.box) ? old : undefined, p.box)
+      : rangeOf(parcels);
     const next: Site = { ...rest, parcels, ...(parcels.length && parcelsBox && { parcelsBox }) };
     const known = new Set(site.parcels.map((x) => x.id));
     const created = parcels.filter((x) => !known.has(x.id)).map((x) => x.id);
@@ -118,8 +123,8 @@ export const siteAddBackdrop = defineCommand<{ image: ImageParams; viewId?: Id }
   name: 'site.addBackdrop',
   label: 'Přidat letecký snímek',
   description:
-    'Přidá do projektu letecký snímek jako podklad situace. viewId = pohled Situace, ve kterém se hned zapne (dole, pod ' +
-    'parcelami); v ostatních je v seznamu vypnutý. Na terén ve 3D se nepokládá.',
+    'Přidá do projektu letecký snímek jako podklad situace. viewId = pohled Situace, ve kterém se hned zapne (pod parcelami, ' +
+    'nad hrubšími snímky); v ostatních je v seznamu vypnutý. Na terén ve 3D se nepokládá.',
   group: GROUP,
   params: S.object({ image: IMAGE, viewId: S.id }, ['image']),
   run(model, p, ctx) {
@@ -128,8 +133,15 @@ export const siteAddBackdrop = defineCommand<{ image: ImageParams; viewId?: Id }
     const next: Model = { ...model, site: { ...site, images: [...site.images, image] } };
     if (!p.viewId) return { model: next, created: [image.id] };
     const v = siteViewOf(next, p.viewId);
-    const list = viewBackdrops(next, v).map((b) => (b.id === image.id ? { ...b, visible: true } : b));
-    return { model: withPlan(next, v, { backdrops: list }), created: [image.id] };
+    const list = viewBackdrops(next, v).filter((b) => b.id !== image.id);
+    // Ostřejší nebo novější snímek nad hrubší, jinak by nebyl vidět; pod čárami zůstane.
+    const over = list.findIndex((b) => {
+      const other = imageOfBackdrop(next, b.id);
+      return !!other && pixelOf(other) >= pixelOf(image);
+    });
+    const own = { id: image.id, visible: true, strength: 100 };
+    const backdrops = over < 0 ? [...list, own] : [...list.slice(0, over), own, ...list.slice(over)];
+    return { model: withPlan(next, v, { backdrops }), created: [image.id] };
   },
 });
 
