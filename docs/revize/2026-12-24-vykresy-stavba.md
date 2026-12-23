@@ -83,6 +83,34 @@ s příkazy a dotazy, `packages/ifc`. Podezření je chyba až tehdy, když ji d
 | RV-73 | `roof/planes.ts:84`, `roof/corners.ts:29` | Stupňovitý dům s přesahem: okraj střechy u mezištítu jde šikmo | čeká na uživatele |
 | RV-74 | `ifc/slab.ts` | Podkladní deska v IFC není oříznutá o základové pasy (29,2 místo 27,0 m³ v ukázce „zaklady“) | neopraveno, základy čekají v náhledu `zaklady-typy` |
 | RV-75 | `schedule/quantities.ts` | Okno v obloukové stěně ubralo ve výkazu obdélník místo výseče (15,9 místo 16,2 m³) | opraveno |
+| RV-76 | `covering/slope-surfaces.ts` | Podhled pod dvěma překrytými střechami se ve výkazu počítal dvakrát (57 místo 48 m²) | opraveno |
+| RV-77 | `covering/jambs.ts` | Ostění okna ve stěně s proměnnou tloušťkou bralo tloušťku ze začátku stěny (1,50 místo 0,86 m²) | opraveno |
+| RV-78 | `opening/follow.ts` | Změna referenční čáry obloukové stěny posunula okno (o 88 mm) | opraveno |
+| RV-79 | `covering/jambs.ts` | Nadpraží a parapet okna, do kterého je dotažená příčka, se počítaly v obou místnostech celé | opraveno |
+| RV-80 | `commands/wall-type/*`, `commands/composition/type-layers.ts` | Skladba přijala druhou proměnnou vrstvu, která se pak chovala jako stálá | opraveno |
+| RV-81 | `commands/covering/origin.ts` | Se spárami přes roh ohlásil posun počátku u 3 ze 4 stěn hotovo a nic neposunul | opraveno |
+| RV-82 | `commands/covering/region.ts` | Plocha „ke stropu“ bez zadaného typu dostala typ spodní zóny místo zóny ve svém středu | opraveno |
+| RV-83 | `room/draw.ts:149` | Barva místnosti překryje místnost uvnitř ní (WC uprostřed haly), když je menší místnost založená dřív | čeká na uživatele |
+| RV-84 | `window/library.ts:26` | Plné posuvné dveře mají spáru 10 mm jako prosklené, otvíravé 0; ve výpisu vyjde jiný rám | čeká na uživatele |
+| RV-85 | `roof-overhang/edges.ts` | RV-59 u zrcadlového domu: společná přední rovina ztratila 15 m² krokví, parozábrany a podhledu | opraveno |
+| RV-86 | `commands/roof/storey.ts` | Změna podlaží střechy se zachovanou výškou: zmizely středové vaznice, dolní kleštiny vyskočily | opraveno |
+| RV-87 | `commands/roof/storey.ts` | Tatáž změna posunula čelo vikýře ve fasádě a jeho střechu o rozdíl podlaží | opraveno |
+| RV-88 | `roof-frame/generate.ts` | Zamčená krokev nebo pozednice dostala po vložení okna či vikýře druhé dřevo přes sebe, smazaná se vrátila | opraveno |
+| RV-89 | `roof-frame/trimmers.ts` | Po smazání jednoho okna platil zámek krokve u jiného okna | opraveno (starší zámky krokví u otvorů se jednou přepočítají) |
+| RV-90 | `commands/beam/member-edit.ts` | Výška horních kleštin změnila jednu horní a jednu dolní fošnu | opraveno |
+| RV-91 | `commands/beam/in-section.ts` | Kleština tažená v řezu vznikla o výšku podlaží jinde, když krokve patří jinému podlaží | opraveno |
+| RV-92 | `beam/members.ts` | Ruční výměna, kleština a pásek spadly o výšku podlaží, když jsou jejich krokve na jiném podlaží | opraveno |
+| RV-93 | `beam/place.ts` | Pozednice „k vnějšímu líci“ byla u domu do L ve vnitřním rohu u vnitřního líce | opraveno |
+| RV-94 | `roof/join-ridge.ts` | Střešní okno za vikýřem na hřeben nemělo ve střeše ostění (0,332 místo 0,368 m³) | opraveno |
+| RV-95 | `commands/slab/shared.ts` | Deska přijala obrys do osmičky, plocha a čistá plocha se pak lišily (6 a 10 m²) | opraveno |
+| RV-96 | `commands/slab/edit.ts:43` | Střecha změněná na nosnou desku si nechá vpusti, výkaz je dál počítá | čeká na uživatele |
+| RV-97 | `roof-frame/drawings.ts` | Řez „Příčná vazba“ neukázal okapy u přesahu nad 1,5 m | opraveno |
+| RV-98 | `commands/beam/place.ts` | Sloupek se postavil na strop nad sebou a zmizel | opraveno |
+| RV-99 | `beam/brace.ts`, `roof-frame/truss-braces.ts` | Pásek u obdélníkového sloupku se napojil v jiné výšce, než je zadaná | opraveno |
+| RV-100 | `beam/follow.ts` | Změna zarovnání osy posunula pozednici na zdi a výměnu, i když mají stát | opraveno |
+| RV-101 | `roof-frame/defaults.ts` | Krov si za krokve vybral ocelový U profil, když měl stejnou výšku | opraveno |
+| RV-102 | `commands/beam/edit.ts` | Kopie pásku příkazem „Posunout trám“ zůstala navázaná na původní sloupek a zdegenerovala | opraveno |
+| RV-103 | `dormer/wall-type.ts` | Typ stěny vikýře dostal značku, kterou už měl jiný typ | opraveno |
 
 ## Čeká na uživatele
 
@@ -102,24 +130,20 @@ s příkazy a dotazy, `packages/ifc`. Podezření je chyba až tehdy, když ji d
   má vést bouranou bez přerušení; změní kresbu bouraných stěn.
 - RV-72: dům s malým odskokem a různým sklonem obou částí. Návrh: v přechodu přidat svislý štítek, jak se to staví.
 - RV-73: mezištít stupňovitého domu. Návrh: okraj střechy vést rovnoběžně se štítem v celé délce.
+- RV-83: menší místnost uvnitř větší nemusí být vidět v barvě. Návrh: výplň větší místnosti vynechá místnosti uvnitř; změní
+  barevné půdorysy s takovou místností.
+- RV-84: výrobní rozměr plných posuvných dveří ve výpisu. Návrh: spára 0 jako u ostatních dveří s ocelovou zárubní.
+- RV-96: plochá střecha změněná na nosnou desku. Návrh: vpusti a kačírkový pás se při změně smažou (krok Zpět je vrátí).
 
 ## Prošlé části
 
 `sheet`, `pdf`, `dxf`, `drafting`, `symbol`, `outline2d`, `room-elevation`, `dimension`, `element-dims`, `label`, `schedule`,
 `section`, `hidden-lines`, `view-3d-drawing`, `section-label`, `level-dim`, `packages/ifc`.
 Stavební prvky: `wall*`, `junction`, `opening`, `window`, `roof-window`, `division`, `slab*`, `flat-roof`, `parapet`, `roof*`,
-`dormer`, `beam`, `covering`, `room`, `surface-pattern`, `material` a jejich příkazy – kromě souborů níže.
+`dormer`, `beam`, `covering`, `room`, `surface-pattern`, `material` a jejich příkazy.
 
 ## Zbývá
 
-Nepřečtené celé (hlavně vzhled, knihovny a výběr):
-
-- stěny a okna: `commands/wall/outline-all.ts`, `commands/wall-type/load.ts`, `wall/draw-items.ts`, `wall-props/params.ts`,
-  `window/{label-sample,library,plan-preview,roof-templates,templates}`, `roof-window/{cut,draw-items,preview,lining-default}`,
-  `queries/walls.ts`, `queries/roof-windows.ts`;
-- střechy a krovy: `beam/auto-join.ts`, konec `beam/members.ts`, `commands/beam/*`, `roof-edge/plan.ts`,
-  `roof-frame/{drawings,defaults,truss-settings,fixed-types}`, `commands/roof/{edge-profiles,shared,storey}`,
-  `dormer/{host,params,project,dormer-type,wall-type}`;
-- povrchy a místnosti: `covering/{room-finish,look,usage,color,draw-*,library,frame,polygon}`, `commands/covering/*`,
-  `room/{leader,pick,draw*,category}`, `material/{catalog,library,colors}`, `commands/material/{move,priorities}`,
-  `commands/surface/surface.ts`, `commands/appearance`.
+- RV-71 (strop do L pod valbovou střechou do L) jako samostatný úkol.
+- Nálezy v souborech, které mění čekající náhledy: RV-19, RV-37, RV-74.
+- `material/library/*` jsou jen data knihovny, kontrolovala se namátkou.
