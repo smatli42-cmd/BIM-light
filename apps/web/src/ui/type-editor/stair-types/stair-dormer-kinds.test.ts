@@ -103,8 +103,10 @@ describe(`${M}: schodiště a vikýře v Editoru typů`, () => {
     const t = dormer('VK1');
     const wall = m.wallTypes[t.frontWallTypeId]!;
     expect(dormerSums(m, t).walls).toBe(`čelo ${wall.mark} · bočnice ${wall.mark}`);
-    // První vrstva stěny vikýře je venku (omítka), poslední uvnitř (sádrokarton).
+    // Poslední vrstva stěny je venku (omítka), první uvnitř (sádrokarton).
     expect(wallPiece(m, wall.id)?.note).toMatch(/^6 vrstev · 258,5 mm · vně omítka$/);
+    const outer = Object.values(m.wallTypes).find((w) => w.name === 'Obvodová zateplená 465')!;
+    expect(wallPiece(m, outer.id)?.note).toMatch(/ · vně tepelná izolace EPS$/);
     expect(dormerSums(m, { ...t, roofTypeId: null }).roof).toBe('jako hlavní střecha');
     expect(m.roofTypes[ownRoofType(m, { ...t, roofTypeId: null }) ?? '']).toBeDefined();
   });

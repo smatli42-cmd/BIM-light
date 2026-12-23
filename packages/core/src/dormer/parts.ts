@@ -48,8 +48,9 @@ function wall(c: Ctx, key: DormerPart, a: [number, number], b: [number, number],
     category: 'wall',
     typeId: key === 'front' ? g.spec.frontWallTypeId : g.spec.cheekWallTypeId,
     path: { kind: 'line', start: pt(g.at(...a)), end: pt(g.at(...b)) },
-    referenceLine: 'face',
-    side: 'left',
+    // Čára je vnější líc, vrstvy jdou jako u každé stěny zevnitř ven (první uvnitř, poslední na čáře).
+    referenceLine: 'opp-face',
+    side: 'right',
     height: {
       baseStoreyId: main.storeyId,
       baseOffset: r1(g.zf - g.elevation),

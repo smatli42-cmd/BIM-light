@@ -181,7 +181,7 @@ Uživatel schválil cestu A z `docs/navrh-vikyre.md` (2026-12-01: „Ano, cesta 
     stěny podle vazby výšky (u nadezdívky s vrškem ke střeše zůstane nad ní klín pod šikmou střechou – viz
     Otevřené). Nahrazuje větu „nadezdívku si uživatel přeruší sám“ v bodě 4.
 14. **Otázka 4 – výchozí typ „Pultový – dřevěná rámová stěna“**: čelo i bočnice „Rámová stěna vikýře 260“, vrstvy
-    od vnějšího líce omítka 10, EPS 60 (omítka na izolantu), OSB 15 (materiál *Dřevo*), KVH 60/160 + minerální
+    zvenku (typ je má od 2026-12-23 zapsané zevnitř ven jako ostatní stěny) omítka 10, EPS 60 (omítka na izolantu), OSB 15 (materiál *Dřevo*), KVH 60/160 + minerální
     vata 160, parozábrana 1, sádrokarton 12,5 – jen materiály z knihovny. Střecha vikýře *Jako hlavní střecha*.
     Nahrazuje bod 6 („Stěna vikýře 200“ zůstává ve starších projektech).
 15. **Otázka 5 – pořadí tvarů:** sedlový, potom valbový; volské oko odloženo.

@@ -9,7 +9,7 @@ import {
   type WallLayer,
 } from '@bim-light/core';
 import { miniature } from '../../layer-picture/index.ts';
-import { countText, shortMaterial, totalText } from '../layer-types/summary.ts';
+import { countText, totalText } from '../layer-types/summary.ts';
 
 /** Typ stěny nebo střechy v kartě. */
 export interface PieceType {
@@ -22,16 +22,20 @@ export interface PieceType {
 
 const wallLayers = (m: Model, id: Id): readonly WallLayer[] => m.wallTypes[id]?.bands[0]?.layers ?? [];
 
+/** „Tepelná izolace EPS“ → „tepelná izolace EPS“, zkratka na začátku („ŽB“) zůstane. */
+const lowerFirst = (name: string): string =>
+  /^\p{Lu}\p{Ll}/u.test(name) ? name.charAt(0).toLowerCase() + name.slice(1) : name;
+
 export function wallPiece(m: Model, id: Id): PieceType | null {
   const t = m.wallTypes[id];
   if (!t) return null;
-  // Stěny vikýře mají první vrstvu venku (dormer/parts.ts); vnější povrch řekne, jak čelo vypadá.
+  // Vrstvy jdou zevnitř ven, poslední je venku; vnější povrch řekne, jak čelo vypadá.
   const layers = wallLayers(m, id);
-  const outer = m.materials[layers[0]?.materialId ?? '']?.name ?? '';
+  const outer = m.materials[layers.at(-1)?.materialId ?? '']?.name ?? '';
   return {
     ...{ id, mark: t.mark, name: t.name },
-    note: `${countText(layers.length)} · ${totalText(layers, false)}${outer ? ` · vně ${shortMaterial(outer)}` : ''}`,
-    thumb: miniature(layers, 'v'),
+    note: `${countText(layers.length)} · ${totalText(layers, false)}${outer ? ` · vně ${lowerFirst(outer)}` : ''}`,
+    thumb: miniature([...layers].reverse(), 'v'),
   };
 }
 

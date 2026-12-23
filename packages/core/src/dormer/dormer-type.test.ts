@@ -61,12 +61,12 @@ describe(`${P}: typ vikýře`, () => {
     const wall = e.model.wallTypes[t?.frontWallTypeId ?? ''];
     const names = wall?.bands[0]?.layers.map((l) => e.model.materials[l.materialId]?.name);
     expect(names).toEqual([
-      'Omítka',
-      'Tepelná izolace EPS',
-      'Dřevo',
-      'Minerální vata',
-      'Parozábrana',
       'Sádrokarton',
+      'Parozábrana',
+      'Minerální vata',
+      'Dřevo',
+      'Tepelná izolace EPS',
+      'Omítka',
     ]);
     // Střecha bez typu = skladba hlavní střechy.
     const p = partsOf(e.model, id);

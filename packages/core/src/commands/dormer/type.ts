@@ -71,7 +71,7 @@ export const dormerTypeCreate = defineCommand<TypeFields>({
   description:
     'Vytvoří typ vikýře: tvar (pultový), typ stěny čela a bočnic, typ střechy vikýře (null = jako hlavní ' +
     'střecha), název a značka (výchozí další volná V1, V2…). Chybějící typ stěn = výchozí rámová stěna vikýře ' +
-    '260 (omítka, EPS, OSB, KVH s minerální vatou, parozábrana, sádrokarton; zkopíruje se do projektu), ' +
+    '260 (zvenku omítka, EPS, OSB, KVH s minerální vatou, parozábrana, sádrokarton; zkopíruje se do projektu), ' +
     'chybějící střecha = jako hlavní střecha. Vrací id typu.',
   group: GROUP,
   params: S.object(FIELDS, []),

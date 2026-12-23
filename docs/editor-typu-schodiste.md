@@ -57,7 +57,7 @@ schodiště a vikýře.
     silnějším čelem má vzorek vyšší parapet, případně vyšší čelo, aby se okno vešlo.
 12. **Karta typu:** obrázek otevře typ, název nabídne jiný. Návrat je tlačítko „‹ Zpět na VK1“ v hlavě okna; platí,
     dokud je otevřený typ, na který karta vedla.
-13. **Povrch v kartě stěny** („vně omítka“) je první vrstva typu, protože tu dává vikýř ven.
+13. **Povrch v kartě stěny** („vně omítka“) je poslední vrstva typu, jako u každé stěny.
 14. **Stěna vikýře z knihovny** dostala v projektu uloženou skladbu; bez ní její vrstvy v Editoru typů nešly upravit.
 
 15. **Rozložení typu s deskou podesty** ji nechá jako samostatný díl Podesta, takže se nakreslené podesty nezmění.
@@ -67,8 +67,8 @@ schodiště a vikýře.
 18. **Obrázky voleb schodiště** (`type-picture/` v jádře) zmizely se starým formulářem; totéž ukazuje velký náhled.
     Pole typu v info boxu schodiště zůstala, obrázky tam nebyly.
 
-## Známá mezera
+## Vrstvy stěny vikýře (opraveno 2026-12-23)
 
-Typ stěny vikýře má vrstvy **zvenku dovnitř**, ostatní typy stěn zevnitř ven. Editor typů stěn proto u stěny vikýře
-píše strany obráceně (sádrokarton „vně“) a běžná obvodová stěna vybraná do čela má izolaci uvnitř. Oprava mění
-stavbu vikýře v jádru, je to samostatný úkol.
+Stěna vikýře má vrstvy **zevnitř ven** jako každá jiná: běžná obvodová stěna v čele i bočnici má izolaci venku.
+Referenční čára zůstala na vnějším líci (`opp-face`). Vikýř uložený dřív má typ stěny v opačném pořadí; po první
+změně se přestaví s omítkou uvnitř a oknem otočeným ven. Vývojová fáze, bez převodu: založ vikýř znovu.

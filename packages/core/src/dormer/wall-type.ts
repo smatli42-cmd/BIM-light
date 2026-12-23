@@ -1,9 +1,8 @@
 // Výchozí skladby vikýře (etapa 1, `docs/navrh-vikyre.md`; Rozhodl Code k potvrzení – otázka 4): dřevěná
 // rámová stěna čela a bočnic podle české praxe. Nepatří do výchozí knihovny typů (nový projekt by posunul id
-// ostatních položek) – do projektu se zkopíruje s prvním typem vikýře, jako šablona okna. Vrstvy od
-// referenční strany = od vnějšího líce (stěny vikýře se kreslí po vnějším líci dovnitř). Materiály jsou
-// z knihovny projektu: OSB = Dřevo, KVH 60/160 s minerální vatou = Minerální vata (sloupky zatím jen ve
-// skladbě – otázka 2, rozhodne etapa 2).
+// ostatních položek) – do projektu se zkopíruje s prvním typem vikýře, jako šablona okna. Vrstvy zevnitř ven
+// jako v celé knihovně typů stěn (wall-type/library.ts). Materiály jsou z knihovny projektu: OSB = Dřevo,
+// KVH 60/160 s minerální vatou = Minerální vata (sloupky zatím jen ve skladbě – otázka 2, rozhodne etapa 2).
 import { storeTypeCompositions } from '../composition/store.ts';
 import type { IdGenerator } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -16,12 +15,12 @@ export const DORMER_WALL_TYPE: LibraryWallType = {
   name: 'Rámová stěna vikýře 260',
   properties: { function: 'exterior', loadBearing: true, isExternal: true },
   layers: [
-    { material: 'plaster', thickness: 10, function: 'finish' },
-    { material: 'insulation-eps', thickness: 60, function: 'insulation' },
-    { material: 'wood', thickness: 15, function: 'finish' },
-    { material: 'mineral-wool', thickness: 160, function: 'core' },
-    { material: 'mat-roof-vapour', thickness: 1, function: 'insulation' },
     { material: 'plasterboard', thickness: 12.5, function: 'finish' },
+    { material: 'mat-roof-vapour', thickness: 1, function: 'insulation' },
+    { material: 'mineral-wool', thickness: 160, function: 'core' },
+    { material: 'wood', thickness: 15, function: 'finish' },
+    { material: 'insulation-eps', thickness: 60, function: 'insulation' },
+    { material: 'plaster', thickness: 10, function: 'finish' },
   ],
 };
 
