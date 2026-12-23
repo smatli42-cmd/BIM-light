@@ -266,44 +266,49 @@ function buildSection(input: Model, sectionId: Id) {
   const joined = joinSectionCuts(m, cutItems);
   const ext = extent(cutItems, proj, f.length);
   const g = resolveGraphics(model.display, s, annotationFacts(s.id, 'dimension'));
-  const { primitives, ...labeling } = withSectionLabels(model, s, { els, frame: f, proj, cut: cutItems, fills }, [
-    ...underlay(m, s, f, proj, cutItems, log),
-    // Spojený stejný materiál (schodiště × deska): pohledová hrana na společné spáře se nekreslí.
-    ...withoutSeams(
-      withoutWallSeams(
-        m,
-        f,
-        proj,
-        drawProjection(
+  const { primitives, ...labeling } = withSectionLabels(
+    model,
+    s,
+    { els, frame: f, proj, cut: cutItems, fills },
+    [
+      ...underlay(m, s, f, proj, cutItems, log),
+      // Spojený stejný materiál (schodiště × deska): pohledová hrana na společné spáře se nekreslí.
+      ...withoutSeams(
+        withoutWallSeams(
+          m,
+          f,
           proj,
-          cutItems,
-          ceilingSeamsOf(m, els.slabs, f),
-          fillCutOccluders(fills),
-          stairHiddenIds(m, s, detailOf(model.display, s)),
+          drawProjection(
+            proj,
+            cutItems,
+            ceilingSeamsOf(m, els.slabs, f),
+            fillCutOccluders(fills),
+            stairHiddenIds(m, s, detailOf(model.display, s)),
+          ),
         ),
+        mergedSeams(m, joined),
       ),
-      mergedSeams(m, joined),
-    ),
-    ...drawCut(joined, detailOf(model.display, s), lookup(model, s)),
-    // Okna a dveře proříznuté rovinou (rám, křídla, sklo, parapety) – section/fill-cut.ts.
-    ...drawFillCuts(fills),
-    ...group(log, 'item', () => visibleAxes(drawDrainAxes(m, s, f), cutItems, proj)),
-    ...beamCutCrosses(model, joined),
-    ...stairSteelFills(model, joined, detailOf(model.display, s)),
-    ...drawLevels({
-      ...ext,
-      range: s.range,
-      scale: s.scale,
-      sizes: model.display.paperSizes,
-      g,
-      filled: styleOfView(model.display, s).levelMarkFilled === true,
-    }),
-    ...drawSectionAnnotations(model, s, log),
-    ...elementMarks(m, s, f, log, { cut: cutItems, proj }),
-    ...group(log, 'beam', () =>
-      drawSectionBeamTags(m, s, els.beams, f, new Set([...cutItems, ...proj].map((x) => x.elementId))),
-    ),
-  ]);
+      ...drawCut(joined, detailOf(model.display, s), lookup(model, s)),
+      // Okna a dveře proříznuté rovinou (rám, křídla, sklo, parapety) – section/fill-cut.ts.
+      ...drawFillCuts(fills),
+      ...group(log, 'item', () => visibleAxes(drawDrainAxes(m, s, f), cutItems, proj)),
+      ...beamCutCrosses(model, joined),
+      ...stairSteelFills(model, joined, detailOf(model.display, s)),
+      ...drawLevels({
+        ...ext,
+        range: s.range,
+        scale: s.scale,
+        sizes: model.display.paperSizes,
+        g,
+        filled: styleOfView(model.display, s).levelMarkFilled === true,
+      }),
+      ...drawSectionAnnotations(model, s, log),
+      ...elementMarks(m, s, f, log, { cut: cutItems, proj }),
+      ...group(log, 'beam', () =>
+        drawSectionBeamTags(m, s, els.beams, f, new Set([...cutItems, ...proj].map((x) => x.elementId))),
+      ),
+    ],
+  );
   const font = styleDrawingFont(model.display.styles[s.styleId]);
   const drawing: Drawing = {
     scale: s.scale,
