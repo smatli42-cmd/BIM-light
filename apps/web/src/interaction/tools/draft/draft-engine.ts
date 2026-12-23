@@ -108,16 +108,19 @@ export class DraftEngine {
     const r = this.host.snap(world, this.seg === 'line' ? from : null, this.prevDir, shift, alt, guides);
     this.snapRes = r;
     let p = r.point;
+    let typed = false;
     if (from && this.lineStep) {
       const t = this.s.typed;
       const tr = trackerPoint(from, p, this.prevDir, { length: t.len, angle: t.ang });
       p = tr.point;
-      if (tr.typed) this.snapRes = { ...r, label: null, guides: [] };
+      typed = tr.typed;
+      if (typed) this.snapRes = { ...r, label: null, guides: [] };
     }
     const first = this.points[0];
-    // Klik u prvního bodu uzavře (podle myši – úhlový krok ani pomocná čára bod neodtáhnou).
+    // Klik u prvního bodu uzavře (podle myši – úhlový krok ani pomocná čára bod neodtáhnou); napsané číslo má
+    // přednost (standard ručního kreslení 2.4).
     const near = (q: Vec2) => dist(q, first as Vec2) < this.host.px(10);
-    if (this.chain && first && this.points.length >= 2 && (near(p) || near(world))) p = first;
+    if (this.chain && first && this.points.length >= 2 && (near(p) || (!typed && near(world)))) p = first;
     this.cur = p;
   }
 
@@ -277,7 +280,9 @@ export class DraftEngine {
     const t = this.s.typed;
     if (this.chain && k.key.toLowerCase() === 'm' && !k.ctrl)
       return (this.setSegment(nextSegment(this.seg, this.prevDir !== null)), true);
-    if (k.key === 'Enter' && this.chain) return (this.finish(), true);
+    // Napsané číslo Enter potvrdí jako další bod, bez čísla řetěz dokončí (standard ručního kreslení 2.12).
+    const typed = this.lineStep && (t.len !== '' || t.ang !== '');
+    if (k.key === 'Enter' && this.chain && !typed) return (this.finish(), true);
     if (k.key === 'Enter' && this.cur) return (this.down(this.cur, 0, false, true), true);
     if (k.key === 'Backspace' && t[t.field] === '') return (this.back(), true);
     if (this.lineStep && editTyped(t, k.key, true)) return (this.remove(), true);

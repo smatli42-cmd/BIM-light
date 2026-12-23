@@ -205,8 +205,17 @@ export class DraftEditEngine {
       return this.refresh();
     }
     const fields = this.fieldLabels();
+    if (k.key === 'Backspace' && this.inputs.length && this.s.typed[this.s.typed.field] === '')
+      return this.back();
     if (fields && editTyped(this.s.typed, k.key, fields.length > 1)) return this.refresh();
     return false;
+  }
+
+  /** Backspace mimo psaní ubere poslední zadaný bod (standard ručního kreslení 2.12). */
+  private back(): boolean {
+    this.inputs = this.inputs.slice(0, -1);
+    this.cache = null;
+    return this.refresh();
   }
 
   private refresh(): boolean {
