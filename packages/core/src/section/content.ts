@@ -49,17 +49,15 @@ export interface SeenRow {
   readonly u1: number;
 }
 
-const r = (n: number) => Math.round(n);
-
 function bounds(rings: readonly (readonly { x: number; y: number }[])[]) {
   const pts = rings.flat();
   const xs = pts.map((p) => p.x);
   const ys = pts.map((p) => p.y);
   return {
-    u0: r(Math.min(...xs)),
-    u1: r(Math.max(...xs)),
-    bottom: r(Math.min(...ys)),
-    top: r(Math.max(...ys)),
+    u0: Math.min(...xs),
+    u1: Math.max(...xs),
+    bottom: Math.min(...ys),
+    top: Math.max(...ys),
   };
 }
 
@@ -122,7 +120,7 @@ function fillRows(m: Model, wallIds: ReadonlySet<Id>, f: SectionFrame): FillRow[
 function seenRow(category: string, p: Projected | null): SeenRow[] {
   if (!p) return [];
   const { u0, u1 } = bounds(ringsOf(p.shapes));
-  return [{ elementId: p.elementId, category, depth: r(p.depth), u0, u1 }];
+  return [{ elementId: p.elementId, category, depth: p.depth, u0, u1 }];
 }
 
 /** Více ploch jednoho prvku (roviny střechy, úseky řezu) jako jeden řádek s nejbližší hloubkou. */
@@ -153,10 +151,14 @@ const furnitureCuts = (
   })),
 ];
 
-export function sectionContent(
-  model: Model,
-  s: Section,
-): { cut: CutRow[]; seen: SeenRow[]; fills: FillRow[] } {
+export interface SectionContent {
+  readonly cut: CutRow[];
+  readonly seen: SeenRow[];
+  readonly fills: FillRow[];
+}
+
+/** Obsah řezu bez zaokrouhlení (délkové kóty v řezu – součet dvou zaokrouhlených krajů by kolísal o 1 mm). */
+export function exactSectionContent(model: Model, s: Section): SectionContent {
   const f = effectiveFrame(model.sectionPresets, s);
   const els = sectionElements(model, s);
   const m = els.model;
@@ -207,4 +209,25 @@ export function sectionContent(
   ].sort((a, b) => a.depth - b.depth);
   const fills = s.kind === 'section' ? fillRows(m, new Set(els.walls.map((w) => w.wall.id)), f) : [];
   return { cut, seen, fills };
+}
+
+/** Souřadnice a hloubky řádku na celé milimetry. */
+function rounded<T extends object>(row: T): T {
+  const keys = ['u0', 'u1', 'bottom', 'top', 'depth'];
+  return Object.fromEntries(
+    Object.entries(row).map(([k, v]) => [k, keys.includes(k) ? Math.round(v as number) : v]),
+  ) as T;
+}
+
+/** Obsah řezu v celých milimetrech. */
+export function sectionContent(
+  model: Model,
+  s: Section,
+  exact = exactSectionContent(model, s),
+): SectionContent {
+  return {
+    cut: exact.cut.map((x) => ({ ...rounded(x), pieces: x.pieces.map(rounded) })),
+    seen: exact.seen.map(rounded),
+    fills: exact.fills.map(rounded),
+  };
 }

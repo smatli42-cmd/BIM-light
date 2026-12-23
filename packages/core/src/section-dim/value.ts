@@ -3,7 +3,7 @@
 import type { Id } from '../ids/index.ts';
 import { draftPoint, levelZ } from '../level-dim/value.ts';
 import type { Model } from '../model/types.ts';
-import { sectionContent } from '../section/content.ts';
+import { exactSectionContent, sectionContent, type SectionContent } from '../section/content.ts';
 import type { Section } from '../section/types.ts';
 import { effectiveFrame, toFrame } from '../section/frame.ts';
 import { beamAxis } from '../beam/geometry.ts';
@@ -11,24 +11,34 @@ import { draftDimPoints } from '../drafting/dim-points.ts';
 import { boardSpan, boardTargets } from '../cabinet/board-refs.ts';
 import type { SectionDimension, SectionDimRef, SideRef } from './types.ts';
 
-type Content = ReturnType<typeof sectionContent>;
-const cache = new WeakMap<Model, Map<Id, Content>>();
+interface Contents {
+  readonly exact: SectionContent;
+  readonly rounded: SectionContent;
+}
+const cache = new WeakMap<Model, Map<Id, Contents>>();
 
-/** Obsah řezu, spočítaný jednou pro daný model (kóty a popisy skladby v řezu). */
-export function cachedSectionContent(model: Model, s: Section): Content {
-  const byId = cache.get(model) ?? new Map<Id, Content>();
+function contents(model: Model, s: Section): Contents {
+  const byId = cache.get(model) ?? new Map<Id, Contents>();
   cache.set(model, byId);
   const hit = byId.get(s.id);
   if (hit) return hit;
-  const c = sectionContent(model, s);
+  const exact = exactSectionContent(model, s);
+  const c = { exact, rounded: sectionContent(model, s, exact) };
   byId.set(s.id, c);
   return c;
 }
 
+/** Obsah řezu v celých mm, spočítaný jednou pro daný model (popisy skladby v řezu). */
+export const cachedSectionContent = (model: Model, s: Section): SectionContent => contents(model, s).rounded;
+
+/** Na desetiny mm jako osa trámu (šum výpočtu). */
+const tenth = (v: number) => Math.round(v * 10) / 10;
+
 /** Rozsah prvku po výkrese řezu (u0–u1); null = prvek v řezu není. */
 function elementSpan(model: Model, s: Section, id: Id): { u0: number; u1: number } | null {
-  const c = cachedSectionContent(model, s);
-  return c.cut.find((r) => r.elementId === id) ?? c.seen.find((r) => r.elementId === id) ?? null;
+  const c = contents(model, s).exact;
+  const row = c.cut.find((r) => r.elementId === id) ?? c.seen.find((r) => r.elementId === id);
+  return row ? { u0: tenth(row.u0), u1: tenth(row.u1) } : null;
 }
 
 /** Souřadnice odkazu: z (úroveň) nebo u (bok prvku); null = odkaz neplatí. */
@@ -52,7 +62,7 @@ function beamAxisU(model: Model, s: Section, id: Id): number | null {
   const ax = beamAxis(model, el);
   const f = effectiveFrame(model.sectionPresets, s);
   const mid = { x: (ax.a.x + ax.b.x) / 2, y: (ax.a.y + ax.b.y) / 2, z: 0 };
-  return Math.round(toFrame(f, mid).u * 10) / 10;
+  return tenth(toFrame(f, mid).u);
 }
 
 export interface SideTarget {
@@ -99,7 +109,7 @@ function boardSides(model: Model, s: Section): SideTarget[] {
 }
 
 function elementSides(model: Model, s: Section): SideTarget[] {
-  const c = cachedSectionContent(model, s);
+  const c = contents(model, s).exact;
   const rows = [...c.cut, ...c.seen.filter((r) => !c.cut.some((x) => x.elementId === r.elementId))];
   return rows.flatMap((r) => {
     const top = levelZ(model, { kind: 'edge', elementId: r.elementId, edge: 'top' });
@@ -109,7 +119,8 @@ function elementSides(model: Model, s: Section): SideTarget[] {
     const sides = beam ? (['left', 'right', 'axis'] as const) : (['left', 'right'] as const);
     return sides.flatMap((side) => {
       const ref: SideRef = { kind: 'side', elementId: r.elementId, side };
-      const u = side === 'axis' ? beamAxisU(model, s, r.elementId) : side === 'left' ? r.u0 : r.u1;
+      const u =
+        side === 'axis' ? beamAxisU(model, s, r.elementId) : side === 'left' ? tenth(r.u0) : tenth(r.u1);
       return u === null ? [] : [{ ref, u, z0: bottom, z1: top }];
     });
   });

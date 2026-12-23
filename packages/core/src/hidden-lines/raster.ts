@@ -43,8 +43,9 @@ function paint(
       s.depth[3 * t + 2] as number,
     ];
     const row = (y: number) => (y - r.y0) / r.dot - 0.5;
-    const y0 = Math.max(0, Math.ceil(row(Math.min(ay, by, cy))));
-    const y1 = Math.min(r.ny - 1, Math.floor(row(Math.max(ay, by, cy))));
+    // Krajní řádek a sloupec zůstanou prázdné: plocha přes okraj obrazu má pak v obraze celý obrys.
+    const y0 = Math.max(1, Math.ceil(row(Math.min(ay, by, cy))));
+    const y1 = Math.min(r.ny - 2, Math.floor(row(Math.max(ay, by, cy))));
     for (let y = y0; y <= y1; y++) {
       const py = r.y0 + (y + 0.5) * r.dot;
       let [lo, hi] = [Infinity, -Infinity];
@@ -57,8 +58,8 @@ function paint(
       cross(ax, ay, bx, by);
       cross(bx, by, cx, cy);
       cross(cx, cy, ax, ay);
-      const x0 = Math.max(0, Math.ceil((lo - r.x0) / r.dot - 0.5));
-      const x1 = Math.min(r.nx - 1, Math.ceil((hi - r.x0) / r.dot - 0.5) - 1);
+      const x0 = Math.max(1, Math.ceil((lo - r.x0) / r.dot - 0.5));
+      const x1 = Math.min(r.nx - 2, Math.ceil((hi - r.x0) / r.dot - 0.5) - 1);
       for (let x = x0; x <= x1; x++) put(y * r.nx + x, t, g0 + g1 * (r.x0 + (x + 0.5) * r.dot) + g2 * py);
     }
   }

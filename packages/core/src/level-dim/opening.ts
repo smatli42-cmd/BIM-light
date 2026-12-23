@@ -11,7 +11,9 @@ import { wallHeight } from '../wall-height/resolve.ts';
 import type { Opening } from '../opening/types.ts';
 import { atFrame, effectiveFrame, toFrame, type SectionFrame } from '../section/frame.ts';
 import type { Section } from '../section/types.ts';
+import { sectionElements } from '../section/visible.ts';
 import { getWall } from '../wall/queries.ts';
+import type { Wall } from '../wall/types.ts';
 import type { LevelDimension, LevelRef } from './types.ts';
 import { terrainMarkInSection } from './terrain-section.ts';
 
@@ -37,21 +39,32 @@ export function openingInSection(model: Model, s: Section, o: Opening): OpeningI
   const cut = parts.some((p) => (a.d - p.d0) * (b.d - p.d0) <= 0);
   const seen =
     u1 - u0 > o.width / 2 &&
-    parts.some((p) => m.d - p.d0 >= 0 && m.d - p.d0 <= f.depth && !hidden(model, o, f, m.u, p.d0));
+    parts.some((p) => m.d - p.d0 >= 0 && m.d - p.d0 <= f.depth && !hidden(model, s, o, f, m.u, p.d0));
   return cut || seen ? { u: m.u, u0, u1 } : null;
+}
+
+const walls = new WeakMap<Model, WeakMap<Section, readonly Wall[]>>();
+
+/** Stěny kreslené v řezu (skrytá stěna, vypnutá vrstva ani jiná varianta nic nezakrývá). */
+function shownWalls(model: Model, s: Section): readonly Wall[] {
+  const bySection = walls.get(model) ?? new WeakMap<Section, readonly Wall[]>();
+  walls.set(model, bySection);
+  const list = bySection.get(s) ?? sectionElements(model, s).walls.map((x) => x.wall);
+  bySection.set(s, list);
+  return list;
 }
 
 /**
  * Zakrývá otvor jiná stěna? Paprsek od osy otvoru k rovině pohledu protne stěnu, jejíž výška zasahuje
  * do výšky otvoru (stěny domu za průčelím nejsou v pohledu vidět – skryté čáry se nekreslí).
  */
-function hidden(model: Model, o: Opening, f: SectionFrame, u: number, d0: number): boolean {
+function hidden(model: Model, s: Section, o: Opening, f: SectionFrame, u: number, d0: number): boolean {
   const host = getWall(model, o.hostId);
   const z = openingLevels(model, o, host);
   const mid = stationAt(host.path, (openingSpan(o).s0 + openingSpan(o).s1) / 2).point;
   const ray: Path = { kind: 'line', start: mid, end: atFrame(f, u, d0) };
-  return Object.values(model.elements).some((w) => {
-    if (w.category !== 'wall' || w.id === o.hostId) return false;
+  return shownWalls(model, s).some((w) => {
+    if (w.id === o.hostId) return false;
     const h = wallHeight(model, w);
     return h.top > z.bottom && h.bottom < z.top && pathIntersections(ray, w.path).length > 0;
   });

@@ -27,6 +27,25 @@ s příkazy a dotazy, `packages/ifc`. Podezření je chyba až tehdy, když ji d
 | RV-17 | `label/condition.ts` | Podmínka řádku popisky porovnávala nezaokrouhlené číslo, takže „= 2,5“ neplatilo pro vypsaných 2,5 | opraveno |
 | RV-18 | `schedule/fields.ts` | Zaokrouhlení půlek: 1,005 dalo 1,00 místo 1,01 | opraveno |
 | RV-19 | `schedule/compute.ts:133` | Vyloučený člen skupiny změní ve výkazu i sousedy: délky napojených stěn (3,15 místo 3,30), plochu místnosti (0 místo 12 m²) a pozice trámů. Oprava: řádky počítat z celého modelu a vyloučené jen vynechat | neopraveno, soubor mění náhled `zaklady-typy` |
+| RV-20 | `commands/section/duplicate.ts` | Kopie automatického pohledu zdědila automatiku a přeskočila na jinou stranu domu | opraveno |
+| RV-21 | `wall/split-refs.ts` | Kóta v pohledu přes celou stěnu po rozdělení stěny ukázala jen délku první části (6000 → 2000) | opraveno |
+| RV-22 | `commands/level-dim/level-dim.ts` | Změna odkazu výškové kóty z okna na jinou hranu posunula praporek o metry | opraveno |
+| RV-23 | `commands/level-dim/openings.ts`, `terrain.ts` | „Okótovat otvory / terén“ dávalo kóty do jiné skupiny anotací než jednotlivá kóta | opraveno |
+| RV-24 | `commands/level-dim/plan.ts` | Posun kóty terénu navázané na roh nic neudělal | opraveno |
+| RV-25 | `level-dim/opening.ts` | Skrytá stěna dál „zakrývala“ okno: vykreslené okno nešlo okótovat | opraveno |
+| RV-26 | `section/edge-level.ts` | Úchop parapetu v řezu ukazoval výšku od spodku stěny, info box od podlaží | opraveno |
+| RV-27 | `commands/section/shape.ts` | Úprava pohledu dovolila zalomenou čáru, založení ne | opraveno |
+| RV-28 | `section/pick.ts` | Výběr rámečkem zprava v řezu vybral střechu i v prázdném místě nad ní | opraveno |
+| RV-29 | `section/content.ts`, `section-dim/value.ts` | Délková kóta v šikmém řezu kolísala o 1 mm (424 × 425) | opraveno |
+| RV-30 | `commands/view-3d/look.ts` | Slunce přijalo neexistující datum a čas (31. 2., 99:99) | opraveno |
+| RV-31 | `level-dim/terrain-section.ts` | Kóta terénu přesně na zalomení řezu se neukázala | opraveno |
+| RV-32 | `commands/level-dim/level-dim.ts`, `commands/section-dim/section-dim.ts` | Kóta v řezu šla navázat na bod 2D kresby jiného řezu | opraveno |
+| RV-33 | `hidden-lines/raster.ts` | Barevná perspektiva na výkrese: podlaha a stěna přes spodní okraj obrazu neměly barvu | opraveno |
+| RV-34 | `window/section-proj.ts`, `window/section-cut.ts` | Okna se v řezu kreslí i za hloubkou pohledu, mimo délku čáry řezu a nad rozsahem výšky; u zalomeného řezu se hloubka bere jen od prvního úseku | čeká na uživatele |
+| RV-35 | `section/projection.ts:63` | Dvě oddělené části prvku za rovinou (ramena desky do U) se spojí čarou přes mezeru | čeká na uživatele |
+| RV-36 | `section/occlude.ts:57`, `section/nearer.ts:38` | Šikmá stěna zakryje okno a šrafu, které jsou před ní | čeká na uživatele |
+| RV-37 | `section/items.ts`, `section/draw-fills.ts` | Okno ve vzdálené oblasti řezu není tence šedě jako jeho stěna | neopraveno, soubory mění náhled `nz5` |
+| RV-38 | `section/edge-level.ts:55` | Úchopy typového okna v řezu vždy skončí chybou „Rozměr určuje typ“ | čeká na uživatele |
 
 ## Čeká na uživatele
 
@@ -38,9 +57,17 @@ s příkazy a dotazy, `packages/ifc`. Podezření je chyba až tehdy, když ji d
   Návrh: psát ji jen se zapnutým zvýrazněním.
 - Typ stěny s více výškovými pásy: výkaz, 3D, řez i IFC počítají jen s jedním pásem. Návrh: doplnit pásy všude najednou jako
   samostatnou funkci.
+- RV-34, RV-35, RV-36: řezy a pohledy budou bez oken, která leží mimo jejich rozsah, bez čar přes mezery a se správným zakrýváním
+  za šikmou stěnou. Opravy jsou hotové a vyzkoušené, ale mění výkresy 19 ukázek (v ukázce „řezy“ zmizí z řezů D, E, F a A1
+  cizí okna), proto nejsou v programu. Návrh: schválit a sloučit.
+- RV-38: typové okno v řezu. Návrh: nabídnout jen úchop parapetu, který okno posune beze změny výšky (jako Revit).
 
 ## Prošlé části
 
-`sheet`, `pdf`, `dxf`, `drafting`, `symbol`, `outline2d`, `room-elevation`, `dimension`, `element-dims`.
+`sheet`, `pdf`, `dxf`, `drafting`, `symbol`, `outline2d`, `room-elevation`, `dimension`, `element-dims`, `label`, `schedule`,
+`section`, `hidden-lines`, `view-3d-drawing`, `section-label`, `level-dim`, `packages/ifc`.
 
 ## Zbývá
+
+Stavební prvky: `wall*`, `junction`, `opening`, `window`, `roof*`, `dormer`, `beam`, `covering`, `division`, `room`,
+`surface-pattern`, `material`, `parapet`, zbytek `slab*` a `flat-roof`.

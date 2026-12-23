@@ -86,7 +86,9 @@ export function edgeMeasure(m: Model, id: Id, edge: Edge): EdgeMeasure {
     return edge === 'top' ? { label: 'Horní líc', ref: e } : { label: 'Spodní líc', ref: e };
   }
   if (t.kind === 'roof') return { label: 'Ref. čára', ref: elevation(m, t.roof.storeyId) };
-  if (edge === 'bottom') return { label: 'Parapet', ref: resolveHeight(m, t.host.height).bottom };
+  // Parapet se měří od podlaží otvoru jako v info boxu (okna 52), ne od spodku stěny.
+  if (edge === 'bottom')
+    return { label: 'Parapet', ref: elevation(m, m.openings[t.id]?.storeyId ?? t.host.storeyId) };
   return { label: 'Výška otvoru', ref: edgeLevel(m, id, 'bottom') };
 }
 

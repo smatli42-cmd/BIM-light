@@ -42,6 +42,12 @@ const dimOf = (m: Model, id: Id): SectionDimension =>
 
 function put(m: Model, d: SectionDimension): Model {
   const s = sectionOf(m, d.sectionId);
+  for (const r of [d.a, d.b]) {
+    const id = r.kind === 'draft' ? r.draftId : r.kind === 'side' && r.side === 'draft' ? r.elementId : null;
+    const owner = id ? m.drafts?.[id]?.owner : undefined;
+    if (owner && !(owner.kind === 'section' && owner.sectionId === s.id))
+      fail('invalid', 'Bod 2D kresby patří jinému výkresu než kóta');
+  }
   if (sectionRefCoord(m, s, d.a) === null || sectionRefCoord(m, s, d.b) === null)
     fail('not-found', 'Kótovaný prvek ani úroveň v řezu není');
   return { ...m, sectionDims: { ...m.sectionDims, [d.id]: d } };

@@ -6,7 +6,7 @@ import type { Id } from '../../ids/index.ts';
 import { sectionTerrainMarks, terrainMarkOf } from '../../level-dim/terrain-section.ts';
 import { DEFAULT_TERRAIN_LABELS } from '../../level-dim/terrain.ts';
 import type { LevelDimension } from '../../level-dim/types.ts';
-import { SECTION_LAYER } from '../../style/presets/defaults.ts';
+import { sectionAnnotationLayer } from '../section/annotation-layer.ts';
 import { styleOfView } from '../../view/effective.ts';
 import { S } from '../schema.ts';
 import { sectionOf } from '../section/section.ts';
@@ -63,7 +63,7 @@ export const levelDimTerrain = defineCommand<{ sectionId: Id; planLevelDimIds?: 
           at: (u < mid ? -(LEVEL_LEFT + TERRAIN_GAP) : TERRAIN_GAP) * s.scale,
           below: which === 'rt',
           absolute: false,
-          annotationLayerId: SECTION_LAYER.id,
+          annotationLayerId: sectionAnnotationLayer(model, s),
           locked: false,
         })),
     );

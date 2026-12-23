@@ -9,6 +9,7 @@ import { openingCutters } from '../opening/cutters.ts';
 import { openingFootprint } from '../opening/footprint.ts';
 import { openingLevels, openingsOf } from '../opening/geometry.ts';
 import { pointInPolygon } from '../selection/pick.ts';
+import { inRect, polygonTouchesRect, type Rect } from '../selection/rect.ts';
 import { shownRoofCut, shownSlabCut, shownWallCut } from './shown-cut.ts';
 import { effectiveFrame, lineIntervals, type SectionFrame } from './frame.ts';
 import { extentInZone, slabProjection, wallProjection } from './projection.ts';
@@ -155,17 +156,14 @@ export function sectionPickAt(model: Model, s: Section, p: Vec2, tol: number): I
 /** Rámeček na výkrese: `crossing` = i protnuté (zprava doleva), jinak jen celé prvky (zleva doprava). */
 export function sectionPickBox(model: Model, s: Section, a: Vec2, b: Vec2, crossing: boolean): Id[] {
   const [x0, x1, y0, y1] = [Math.min(a.x, b.x), Math.max(a.x, b.x), Math.min(a.y, b.y), Math.max(a.y, b.y)];
-  const byId = new Map<Id, Vec2[]>();
+  const box: Rect = { x0, x1, y0, y1 };
+  const byId = new Map<Id, (readonly Vec2[])[]>();
   for (const x of sectionShapes(model, s))
-    byId.set(x.id, [...(byId.get(x.id) ?? []), ...x.shapes.flatMap((sh) => sh.outer)]);
-  const ids: Id[] = [];
-  for (const [id, pts] of byId) {
-    const xs = pts.map((q) => q.x);
-    const ys = pts.map((q) => q.y);
-    const [bx0, bx1, by0, by1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-    const inside = bx0 >= x0 && bx1 <= x1 && by0 >= y0 && by1 <= y1;
-    const touches = bx0 <= x1 && bx1 >= x0 && by0 <= y1 && by1 >= y0;
-    if (inside || (crossing && touches)) ids.push(id);
-  }
-  return ids;
+    byId.set(x.id, [...(byId.get(x.id) ?? []), ...x.shapes.map((sh) => sh.outer)]);
+  // Protnutý = rámeček se dotkne plochy prvku, ne jen její obálky (stejně jako v půdorysu).
+  return [...byId].flatMap(([id, rings]) =>
+    rings.flat().every((p) => inRect(p, box)) || (crossing && rings.some((r) => polygonTouchesRect(r, box)))
+      ? [id]
+      : [],
+  );
 }

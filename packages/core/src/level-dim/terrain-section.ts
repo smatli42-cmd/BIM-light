@@ -29,10 +29,12 @@ export function terrainMarkInSection(model: Model, s: Section, id: Id): { u: num
   if (!mark) return null;
   const f = effectiveFrame(model.sectionPresets, s);
   const p = toFrame(f, planLevelPoint(model, mark));
-  const part = f.parts.find((x) => p.u >= x.u0 - PLANE_TOL && p.u <= x.u1 + PLANE_TOL);
-  if (!part) return null;
-  const d = p.d - part.d0;
-  return d >= -PLANE_TOL && d <= f.depth ? { u: p.u, d } : null;
+  // Na zalomení čáry patří roh oběma úsekům: rozhodne ten, který ho vidí.
+  const d = f.parts
+    .filter((x) => p.u >= x.u0 - PLANE_TOL && p.u <= x.u1 + PLANE_TOL)
+    .map((x) => p.d - x.d0)
+    .find((x) => x >= -PLANE_TOL && x <= f.depth);
+  return d === undefined ? null : { u: p.u, d };
 }
 
 /**

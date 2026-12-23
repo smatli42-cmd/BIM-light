@@ -114,6 +114,9 @@ const put = (m: Model, d: LevelDimension): Model => ({ ...m, levelDims: { ...m.l
 
 function check(m: Model, d: LevelDimension): LevelDimension {
   const s = sectionOf(m, d.sectionId);
+  const draft = d.ref.kind === 'draft' ? m.drafts?.[d.ref.draftId]?.owner : undefined;
+  if (draft && !(draft.kind === 'section' && draft.sectionId === s.id))
+    fail('invalid', 'Bod 2D kresby patří jinému výkresu než kóta');
   const u = levelDimX(m, s, d);
   if (u === null || levelZ(m, d.ref, { s, u }) === null)
     fail('not-found', 'Kótovaná úroveň ani prvek neexistuje');
@@ -219,7 +222,11 @@ export const levelDimUpdate = defineCommand<Fields & { levelDimId: Id; ref?: Lev
     const { levelDimId: _id, ...patch } = p;
     const onlyLock = Object.keys(patch).every((k) => k === 'locked');
     if (d.locked && !onlyLock) fail('lock-violation', 'Výšková kóta je zamčená');
-    const next = { ...d, ...patch };
+    // Poloha se u otvoru a kóty terénu ukládá jako posun od osy: nový odkaz nechá praporek, kde stojí.
+    const s = sectionOf(model, d.sectionId);
+    const u = p.ref ? levelDimX(model, s, d) : null;
+    const at = p.ref && u !== null ? storedAt(model, s, p.ref, u) : d.at;
+    const next = { ...d, ...patch, at };
     const arrow = next.marker === 'arrow' ? arrowFields(next) : {};
     return { model: put(model, check(model, { ...next, ...arrow })) };
   },

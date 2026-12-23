@@ -70,7 +70,12 @@ const SUN = S.object(
 
 function validSun(s: Sun3d): Sun3d {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s.date)) fail('invalid', 'Datum musí být RRRR-MM-DD');
+  const day = new Date(`${s.date}T00:00:00Z`);
+  if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== s.date)
+    fail('invalid', `Datum ${s.date} neexistuje`);
   if (!/^\d{1,2}:\d{2}$/.test(s.time)) fail('invalid', 'Čas musí být HH:MM');
+  const [h, min] = s.time.split(':').map(Number) as [number, number];
+  if (h > 23 || min > 59) fail('invalid', `Čas ${s.time} neexistuje`);
   if (s.altitude < 0 || s.altitude > 90) fail('invalid', 'Výška slunce musí být 0–90°');
   return { ...s, azimuth: ((s.azimuth % 360) + 360) % 360 };
 }

@@ -5,6 +5,7 @@ import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import {
   PLAN_LEVEL_MARKERS,
+  planLevelPoint,
   planLevelRef,
   type PlanLevelDimension,
   type PlanLevelMarker,
@@ -122,7 +123,13 @@ export const planLevelDimMove = defineCommand<{ levelDimId: Id; delta: Vec2; tex
     const d = planOf(model, p.levelDimId);
     if (d.locked) fail('lock-violation', 'Výšková kóta je zamčená');
     const add = (q: Vec2) => ({ x: q.x + p.delta.x, y: q.y + p.delta.y });
-    return { model: put(model, { ...d, point: p.textOnly ? d.point : add(d.point), textAt: add(d.textAt) }) };
+    if (p.textOnly) return { model: put(model, { ...d, textAt: add(d.textAt) }) };
+    // Kóta terénu u rohu se kreslí v rohu: posune se odtud a drží se rohu v novém místě (nebo je volná).
+    const at = planLevelPoint(model, d);
+    const point = add(at);
+    const textAt = add({ x: d.textAt.x + at.x - d.point.x, y: d.textAt.y + at.y - d.point.y });
+    const anchor = d.anchor ? { anchor: cornerAt(model, d.storeyId, point, ANCHOR_TOL) } : {};
+    return { model: put(model, { ...d, point, textAt, ...anchor }) };
   },
 });
 

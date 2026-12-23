@@ -5,7 +5,7 @@
 import type { Id } from '../../ids/index.ts';
 import { sectionOpenings } from '../../level-dim/opening.ts';
 import type { LevelDimension } from '../../level-dim/types.ts';
-import { SECTION_LAYER } from '../../style/presets/defaults.ts';
+import { sectionAnnotationLayer } from '../section/annotation-layer.ts';
 import { S } from '../schema.ts';
 import { sectionOf } from '../section/section.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -51,7 +51,7 @@ export const levelDimOpenings = defineCommand<{ sectionId: Id; openingIds?: Id[]
           // Parapet = horní plocha (praporek nad), nadpraží = spodní plocha (praporek pod), ČSN 01 3420.
           below: edge === 'head',
           absolute: false,
-          annotationLayerId: SECTION_LAYER.id,
+          annotationLayerId: sectionAnnotationLayer(model, s),
           locked: false,
         })),
     );

@@ -100,6 +100,7 @@ function checkPoints(points: readonly Vec2[]) {
 
 export function checkSection(m: Model, s: Section): Section {
   checkPoints(s.points);
+  if (s.kind === 'elevation' && s.points.length !== 2) fail('invalid', 'Pohled má rovnou čáru (2 body)');
   if (s.range && s.range.top <= s.range.bottom) fail('invalid', 'Rozsah výšky: vršek musí být nad spodkem');
   if (!s.name.trim() || !s.mark.trim()) fail('invalid', 'Název ani označení nesmí být prázdné');
   if (s.presetId && !m.sectionPresets[s.presetId]) fail('not-found', `Styl řezu ${s.presetId} neexistuje`);
@@ -146,7 +147,6 @@ export function newSection(
   const mark = p.mark ?? nextMarkFor(m, kind, p.purpose);
   const points = pointsFrom(p);
   const direction = p.direction ?? 'left';
-  if (kind === 'elevation' && points.length !== 2) fail('invalid', 'Pohled má rovnou čáru (2 body)');
   return checkSection(m, {
     id,
     kind,

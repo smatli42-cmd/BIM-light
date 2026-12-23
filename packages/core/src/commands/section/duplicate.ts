@@ -31,7 +31,9 @@ export const sectionDuplicate = defineCommand<{ sectionId: Id; name?: string }>(
         all.map((s) => s.name),
         src.name,
       );
-    const copy = { ...src, id: ctx.newId(), name, mark };
+    // Kopie automatického pohledu je obyčejný pohled: neposouvá se s domem na stranu podle své značky.
+    const { auto: _auto, ...own } = src;
+    const copy = { ...own, id: ctx.newId(), name, mark };
     return { model: putSection(model, copy), created: [copy.id] };
   },
 });

@@ -14,6 +14,8 @@ import type { Element, Model } from '../model/types.ts';
 import { putDimensions } from '../model/update.ts';
 import { lengthAt, stationAt } from '../opening/along.ts';
 import type { Room } from '../room/types.ts';
+import { sectionFrame, toFrame } from '../section/frame.ts';
+import type { SectionDimRef } from '../section-dim/types.ts';
 import type { Wall } from './types.ts';
 
 /** Původní stěna `w`, její části `a` (nese id původní) a `b` (nová) a staničení středu řezu na `w` (mm). */
@@ -79,17 +81,37 @@ function dimensions(before: Model, m: Model, s: SplitParts): Model {
   return putDimensions(m, next);
 }
 
-/** Protíná lomená čára řezu novou část (a ne první)? Pohled, který stěnu neprotíná, zůstává u první. */
-function cutsB(m: Model, sectionId: Id, s: SplitParts): boolean {
+/** Místa, kde lomená čára řezu protíná původní stěnu. */
+function cutPoints(m: Model, sectionId: Id, s: SplitParts): Vec2[] {
   const pts = m.sections[sectionId]?.points ?? [];
-  const hits = pts.slice(1).flatMap((q, i) => {
+  return pts.slice(1).flatMap((q, i) => {
     const p = pts[i] as Vec2;
     const seg = { kind: 'line', start: p, end: q } as const;
     return intersect(carrierOf(seg), carrierOf(s.w.path)).filter(
       (x) => nearestOnPath(seg, x).distance < 1 && nearestOnPath(s.w.path, x).distance < 1,
     );
   });
+}
+
+/** Protíná čára řezu novou část (a ne první)? Pohled, který stěnu neprotíná, zůstává u první. */
+function cutsB(m: Model, sectionId: Id, s: SplitParts): boolean {
+  const hits = cutPoints(m, sectionId, s);
   return hits.length > 0 && hits.every((x) => onB(s, x));
+}
+
+/** Kóta boku stěny v pohledu: levý (pravý) kraj na výkrese má ta část, která sahá víc doleva (doprava). */
+function sideRef(m: Model, sectionId: Id, ref: SectionDimRef, s: SplitParts): SectionDimRef | null {
+  if (ref.kind !== 'side' || ref.elementId !== s.w.id || (ref.side !== 'left' && ref.side !== 'right'))
+    return null;
+  const section = m.sections[sectionId];
+  if (!section || cutPoints(m, sectionId, s).length) return null;
+  const f = sectionFrame({ ...section, depth: null });
+  const right = ref.side === 'right';
+  const reach = (w: Wall) => {
+    const us = [0, 0.25, 0.5, 0.75, 1].map((t) => toFrame(f, pointAt(w.path, t)).u);
+    return right ? Math.max(...us) : -Math.min(...us);
+  };
+  return reach(s.b) > reach(s.a) ? { ...ref, elementId: s.b.id } : ref;
 }
 
 /** Značka typu, popisy skladby a výškové kóty: podle místa, kde leží (půdorys), nebo kudy vede řez. */
@@ -113,7 +135,10 @@ function annotations(m: Model, s: SplitParts): Model {
       t.elementId === id && inB(t.sectionId) ? { ...t, elementId: s.b.id } : t,
     ),
     levelDims: mapRec(m.levelDims, (d) => ({ ...d, ref: to(d.ref, d.sectionId) })),
-    sectionDims: mapRec(m.sectionDims, (d) => ({ ...d, a: to(d.a, d.sectionId), b: to(d.b, d.sectionId) })),
+    sectionDims: mapRec(m.sectionDims, (d) => {
+      const at = (r: SectionDimRef) => sideRef(m, d.sectionId, r, s) ?? to(r, d.sectionId);
+      return { ...d, a: at(d.a), b: at(d.b) };
+    }),
     planLevelDims: mapRec(m.planLevelDims, (d) =>
       d.anchor?.wallId === id && d.anchor.end === 'end'
         ? { ...d, anchor: { ...d.anchor, wallId: s.b.id } }
