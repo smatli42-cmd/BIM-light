@@ -27,7 +27,7 @@ import { listedTypes, typeSub } from './texts.ts';
 
 const SEARCH_FROM = 12;
 /** „Nový typ popisky pro“ … (maketa 10). */
-const NEW_FOR: Readonly<Record<LabelTarget, string>> = {
+export const NEW_FOR: Readonly<Record<LabelTarget, string>> = {
   furniture: 'Nábytek',
   window: 'Okno',
   door: 'Dveře',
@@ -60,7 +60,7 @@ function TypeRow({ s, type, active }: { s: Session; type: LabelType; active: boo
   );
 }
 
-function duplicate(s: Session, type: LabelType) {
+export function duplicateLabel(s: Session, type: LabelType) {
   const r = s.run('labelType.duplicate', { typeId: type.id });
   if (r.ok) openLabelType(s, r.created[0], true);
 }
@@ -97,7 +97,7 @@ function NewMenu({ s, type }: { s: Session; type: LabelType }) {
             icon="copy"
             label={`Duplikovat „${type.name}“`}
             testid="label-type-new-copy"
-            onClick={() => (close(), duplicate(s, type))}
+            onClick={() => (close(), duplicateLabel(s, type))}
           />
         </>
       )}
@@ -131,62 +131,69 @@ const defaultChoices = (t: LabelType) =>
         },
       ] as const);
 
-function MoreMenu({ s, type }: { s: Session; type: LabelType }) {
+/** Položky „Další“ bez Duplikovat (společné pro obě podoby okna). */
+export function LabelMore({ s, type, close }: { s: Session; type: LabelType; close: () => void }) {
   const { display } = s.model;
   const stock = builtinLabelType(type.id);
   const changed = !!stock && JSON.stringify(stock) !== JSON.stringify(type);
   const last = labelTypesFor(display, type.target).length < 2;
-  const item = (close: () => void, run: () => void) => () => (close(), run());
+  const item = (run: () => void) => () => (close(), run());
   return (
-    <Popover
-      class={btnClass()}
-      testid="label-type-more"
-      button={
-        <>
-          Další <Chevron />
-        </>
-      }
-    >
-      {(close) => (
-        <>
-          <MenuItem
-            icon="copy"
-            label="Duplikovat"
-            testid="label-type-duplicate"
-            onClick={item(close, () => duplicate(s, type))}
-          />
-          {defaultChoices(type).map((c) => (
-            <MenuItem
-              key={c.testid}
-              icon="tpl-ok"
-              label={c.label}
-              disabled={defaultLabelType(display, c.spot).id === type.id}
-              testid={c.testid}
-              onClick={item(close, () => s.run('labelType.setDefault', { typeId: type.id, ...c.params }))}
-            />
-          ))}
-          <MenuItem
-            icon="undo"
-            label="Vrátit výchozí podobu"
-            disabled={!changed}
-            title={stock ? undefined : 'Vlastní typ výchozí podobu nemá'}
-            testid="label-type-reset"
-            onClick={item(close, () => s.run('labelType.reset', { typeId: type.id }))}
-          />
-          <MenuSep />
-          <MenuItem
-            icon="trash"
-            label="Smazat…"
-            disabled={last}
-            title={last ? 'Poslední typ smazat nejde' : undefined}
-            testid="label-type-delete"
-            onClick={item(close, () => askDeleteType(s, type))}
-          />
-        </>
-      )}
-    </Popover>
+    <>
+      {defaultChoices(type).map((c) => (
+        <MenuItem
+          key={c.testid}
+          icon="tpl-ok"
+          label={c.label}
+          disabled={defaultLabelType(display, c.spot).id === type.id}
+          testid={c.testid}
+          onClick={item(() => s.run('labelType.setDefault', { typeId: type.id, ...c.params }))}
+        />
+      ))}
+      <MenuItem
+        icon="undo"
+        label="Vrátit výchozí podobu"
+        disabled={!changed}
+        title={stock ? undefined : 'Vlastní typ výchozí podobu nemá'}
+        testid="label-type-reset"
+        onClick={item(() => s.run('labelType.reset', { typeId: type.id }))}
+      />
+      <MenuSep />
+      <MenuItem
+        icon="trash"
+        label="Smazat…"
+        disabled={last}
+        title={last ? 'Poslední typ smazat nejde' : undefined}
+        testid="label-type-delete"
+        onClick={item(() => askDeleteType(s, type))}
+      />
+    </>
   );
 }
+
+const MoreMenu = ({ s, type }: { s: Session; type: LabelType }) => (
+  <Popover
+    class={btnClass()}
+    testid="label-type-more"
+    button={
+      <>
+        Další <Chevron />
+      </>
+    }
+  >
+    {(close) => (
+      <>
+        <MenuItem
+          icon="copy"
+          label="Duplikovat"
+          testid="label-type-duplicate"
+          onClick={() => (close(), duplicateLabel(s, type))}
+        />
+        <LabelMore s={s} type={type} close={close} />
+      </>
+    )}
+  </Popover>
+);
 
 export function LabelTypeList({ s, type }: { s: Session; type: LabelType }) {
   const [q, setQ] = useState('');

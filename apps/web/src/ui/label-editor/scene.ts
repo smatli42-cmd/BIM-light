@@ -52,14 +52,25 @@ const svgOf = (
     { pens: m.display.penTable, box, widthPx, background: 'none', lineBoost: z / PX_PER_MM },
   ).svg;
 
-const THUMB = { width: 60, height: 36, pad: 4, z: 2.5 } as const;
+interface ThumbSize {
+  readonly width: number;
+  readonly height: number;
+  readonly pad: number;
+  readonly z: number;
+}
+const THUMB: ThumbSize = { width: 60, height: 36, pad: 4, z: 2.5 };
+/** Čtvercová miniatura do seznamu Editoru typů. */
+export const SQUARE_THUMB: ThumbSize = { width: 34, height: 34, pad: 2, z: 2.7 };
 /** Kus vlevo dole od textu na čáře, ať je na obrázku vidět odkazová čára (maketa: Text s čarou). */
 const CORNER: LabelSubject = {
   ...SAMPLE_SUBJECT,
   piece: { center: { x: 0, y: 0 }, outline: [0, 1, 2].map((i) => ({ x: i % 2, y: i > 1 ? 1 : 0 })) },
 };
 /** Obrázek podle typu; u dveří záleží i na místě, kde typ stojí. */
-const thumbs = new WeakMap<LabelType, { readonly spot: LabelSpot; readonly svg: string }>();
+const thumbs = new WeakMap<
+  LabelType,
+  { readonly spot: LabelSpot; readonly size: ThumbSize; readonly svg: string }
+>();
 
 /** Popiska do malého obrázku: na vzorovém kusu, v ose dveří natočená podél nich (maketa 9). */
 function thumbSample(m: Model, view: View, type: LabelType): { sample: LabelSample; scale: number } {
@@ -81,10 +92,10 @@ function thumbSample(m: Model, view: View, type: LabelType): { sample: LabelSamp
 }
 
 /** Malý obrázek typu na vzorovém kusu (A01 1800 × 600, O01, D01, S1). */
-export function labelThumb(m: Model, type: LabelType): string {
+export function labelThumb(m: Model, type: LabelType, size = THUMB): string {
   const have = thumbs.get(type);
   const spot = homeSpot(m.display, type);
-  if (have?.spot === spot) return have.svg;
+  if (have?.spot === spot && have.size === size) return have.svg;
   const view = Object.values(m.views)[0];
   if (!view) return '';
   const { sample, scale } = thumbSample(m, view, type);
@@ -92,14 +103,14 @@ export function labelThumb(m: Model, type: LabelType): string {
   const b = boxOf([...layout.areas.flat(), ...(layout.leader?.points ?? [])]);
   const c = middle(b);
   const z = Math.min(
-    THUMB.z,
-    ((THUMB.width - 2 * THUMB.pad) * scale) / (b.max.x - b.min.x),
-    ((THUMB.height - 2 * THUMB.pad) * scale) / (b.max.y - b.min.y),
+    size.z,
+    ((size.width - 2 * size.pad) * scale) / (b.max.x - b.min.x),
+    ((size.height - 2 * size.pad) * scale) / (b.max.y - b.min.y),
   );
-  const half = { x: ((THUMB.width / z) * scale) / 2, y: ((THUMB.height / z) * scale) / 2 };
+  const half = { x: ((size.width / z) * scale) / 2, y: ((size.height / z) * scale) / 2 };
   const box = { min: { x: c.x - half.x, y: c.y - half.y }, max: { x: c.x + half.x, y: c.y + half.y } };
-  const svg = svgOf(m, scale, primitives, box, THUMB.width, z);
-  thumbs.set(type, { spot, svg });
+  const svg = svgOf(m, scale, primitives, box, size.width, z);
+  thumbs.set(type, { spot, size, svg });
   return svg;
 }
 

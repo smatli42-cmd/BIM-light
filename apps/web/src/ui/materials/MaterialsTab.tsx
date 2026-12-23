@@ -41,7 +41,7 @@ function Preview({ s, m }: { s: Session; m: Material }) {
 }
 
 /** Lišta výběru přes „…“: zapíše vybraný materiál tam, odkud se přišlo. */
-function PickBar({ s, m }: { s: Session; m: Material | undefined }) {
+export function PickBar({ s, m }: { s: Session; m: Material | undefined }) {
   const pick = materialPickOf(s);
   if (!pick) return null;
   return (

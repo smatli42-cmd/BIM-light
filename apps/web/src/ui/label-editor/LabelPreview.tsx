@@ -6,7 +6,7 @@ import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { Impact } from './Impact.tsx';
 import { labelSvg, planSvg, previewFrame, PX_PER_MM, roomOf, toPaper, type Frame } from './scene.ts';
-import { labelUi, previewOffset, setLabelUi } from './state.ts';
+import { labelUi, previewOffset, setLabelUi, type PreviewMode } from './state.ts';
 import {
   piecesFor,
   previewOn,
@@ -19,7 +19,7 @@ import {
 } from './subject.ts';
 import { num, SHAPE_NAMES } from './texts.ts';
 
-function PieceSelect({ s, type, piece }: { s: Session; type: LabelType; piece: PreviewPiece | null }) {
+export function PieceSelect({ s, type, piece }: { s: Session; type: LabelType; piece: PreviewPiece | null }) {
   const { target } = type;
   const all = piecesFor(s.model, target);
   // Vybraný kus může být druhý stejný: v nabídce ho zastupuje první.
@@ -166,11 +166,13 @@ function Sides({ on, frame }: { on: PreviewOn; frame: Frame }) {
   );
 }
 
-function Paper({ s, type, on }: { s: Session; type: LabelType; on: PreviewOn }) {
+/** Papír s popiskou; `mode` = přiblížení (bez něj podle přepínače pod papírem). */
+export function Paper(p: { s: Session; type: LabelType; on: PreviewOn; mode?: PreviewMode }) {
+  const { s, type, on } = p;
   const { ref, size } = usePaper();
   const [drag, setDrag] = useState<Vec2 | null>(null);
   const m = s.model;
-  const { mode } = labelUi(s);
+  const mode = p.mode ?? labelUi(s).mode;
   const { piece, scale, subject, opening, wall } = on;
   const kept = previewOffset(s, type);
   const id = piece?.id ?? null;

@@ -60,6 +60,8 @@ export function MaterialSelect(p: {
   /** Co se vybírá („materiál vrstvy 2“). */
   label: string;
   tag?: string;
+  /** Volba bez materiálu ('') a její text. */
+  none?: string;
   onPick: (id: Id) => void;
 }) {
   const mats = Object.values(p.s.model.materials).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
@@ -79,6 +81,7 @@ export function MaterialSelect(p: {
         value={p.value}
         onChange={(e) => pick(e.currentTarget)}
       >
+        {p.none && <option value="">{p.none}</option>}
         {mats.map((m) => (
           <option key={m.id} value={m.id}>
             {m.name}
