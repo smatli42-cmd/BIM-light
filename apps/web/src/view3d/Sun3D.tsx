@@ -3,6 +3,7 @@
 import { sunOf, type Sun3d } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
+import { Input } from '../ui/kit/Input.tsx';
 import { IconButton } from '../ui/icons/Icon.tsx';
 import { active3d } from './state.ts';
 
@@ -16,7 +17,7 @@ function ManualSun({ sun, set }: { sun: Sun3d; set: SetSun }) {
     <>
       <label>
         Azimut
-        <input
+        <Input
           type="number"
           step={5}
           data-testid="view3d-sun-azimuth"
@@ -26,7 +27,7 @@ function ManualSun({ sun, set }: { sun: Sun3d; set: SetSun }) {
       </label>
       <label>
         Výška
-        <input
+        <Input
           type="number"
           min={0}
           max={90}
@@ -43,7 +44,7 @@ function ManualSun({ sun, set }: { sun: Sun3d; set: SetSun }) {
 function TimeSun({ sun, set }: { sun: Sun3d; set: SetSun }) {
   return (
     <>
-      <input
+      <Input
         type="date"
         data-testid="view3d-sun-date"
         value={sun.date}

@@ -2,6 +2,7 @@
 // (i šipky) pohyb, Shift rychleji, Q / E dolů / nahoru, tažení myší rozhlížení, kolečko krok vpřed / vzad,
 // Esc konec. Klávesy během procházky nejdou do půdorysu (W by jinak spustilo nástroj). Scéna v metrech.
 import { Vector3 } from 'three';
+import { fieldKeepsKey } from '../keys/field.ts';
 import type { CameraRig } from './camera-rig.ts';
 
 /** Výška oka nad podlahou (m). */
@@ -55,6 +56,7 @@ export class Walk {
     this.look();
     window.addEventListener('keydown', this.onKey, { capture: true });
     window.addEventListener('keyup', this.onKeyUp, { capture: true });
+    window.addEventListener('blur', this.onBlur);
     this.canvas.addEventListener('pointerdown', this.onDown);
     this.canvas.addEventListener('wheel', this.onWheel, { passive: false });
   }
@@ -63,10 +65,12 @@ export class Walk {
     if (!this.active) return;
     this.active = false;
     this.keys.clear();
+    this.drag = null;
     cancelAnimationFrame(this.frame);
     this.frame = 0;
     window.removeEventListener('keydown', this.onKey, { capture: true });
     window.removeEventListener('keyup', this.onKeyUp, { capture: true });
+    window.removeEventListener('blur', this.onBlur);
     this.canvas.removeEventListener('pointerdown', this.onDown);
     this.canvas.removeEventListener('wheel', this.onWheel);
     this.rig.controls.enabled = true;
@@ -109,6 +113,8 @@ export class Walk {
   };
 
   private readonly onKey = (e: KeyboardEvent) => {
+    // Psaní do pole a zkratky (Ctrl+S, Ctrl+Z) procházka nebere.
+    if (fieldKeepsKey(e) || e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key.toLowerCase();
     if (k === 'escape') return (e.stopImmediatePropagation(), this.stop());
     if (!MOVE[k] && k !== 'shift') return;
@@ -127,6 +133,9 @@ export class Walk {
     this.fast = e.shiftKey;
     this.keys.delete(e.key.toLowerCase());
   };
+
+  /** Puštění klávesy v jiném programu okno nedostane: chůze skončí hned. */
+  private readonly onBlur = () => this.keys.clear();
 
   private readonly onDown = (e: PointerEvent) => {
     if (e.button !== 0) return;

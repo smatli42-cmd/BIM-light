@@ -16,13 +16,24 @@ import { memberCommand, preferRoles, type PickedMember } from '../session/member
 import type { Session } from '../session/session.ts';
 import type { Hit3D } from './pick-hits.ts';
 
-const firsts = new WeakMap<Session, PickedMember>();
+interface First extends PickedMember {
+  readonly method: BeamMethod;
+  readonly tool: Session['tool'];
+}
 
-/** První klik; zapomene se, když prvek mezitím zmizel (Zpět / Znovu, smazání – revize 50-2). */
+const firsts = new WeakMap<Session, First>();
+
+const keepFirst = (s: Session, p: PickedMember) =>
+  void firsts.set(s, { ...p, method: beamMethod(s, '3d'), tool: s.tool });
+
+/** První klik; zapomene se, když prvek mezitím zmizel (Zpět / Znovu, smazání – revize 50-2) nebo se změnila
+ *  metoda či nástroj. */
 function firstOf(s: Session): PickedMember | undefined {
   const first = firsts.get(s);
-  if (first && !s.model.elements[first.id]) firsts.delete(s);
-  return firsts.get(s);
+  const same = first?.method === beamMethod(s, '3d') && first.tool === s.tool;
+  if (first && same && s.model.elements[first.id]) return first;
+  firsts.delete(s);
+  return undefined;
 }
 
 const STEP: Partial<Record<BeamMethod, [string, string]>> = {
@@ -81,7 +92,7 @@ function single(s: Session, m: BeamMethod, h: Hit3D): boolean {
   if (m !== 'post') return false;
   const first = firstOf(s);
   const byHeight = beamPlaceDefaults(s).postTop === 'height';
-  if (!first && !byHeight) return (firsts.set(s, { id: h.id, at: postPoint(s, h) }), true);
+  if (!first && !byHeight) return (keepFirst(s, { id: h.id, at: postPoint(s, h) }), true);
   firsts.delete(s);
   const point = first?.at ?? postPoint(s, h);
   const top = byHeight ? { height: beamDefaults(s).endZ } : { topId: h.id };
@@ -101,7 +112,7 @@ export function beam3DClick(s: Session, hits: readonly Hit3D[], tabbed: Id | nul
   const at = { x: hit.point.x, y: hit.point.y };
   const first = firstOf(s);
   if (!first) {
-    firsts.set(s, { id, at });
+    keepFirst(s, { id, at });
     return s.selection.only('beamIds', [id]);
   }
   if (first.id === id) return s.toast('Klikni na druhý trám.', 'bad');
@@ -112,5 +123,7 @@ export function beam3DClick(s: Session, hits: readonly Hit3D[], tabbed: Id | nul
 
 /** Esc ve 3D: zruší první klik; false = nebylo co rušit. */
 export function beam3DEscape(s: Session): boolean {
-  return firsts.delete(s);
+  const had = !!firstOf(s);
+  firsts.delete(s);
+  return had;
 }

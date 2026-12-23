@@ -49,6 +49,7 @@ export class TerrainLayer {
   private mats = new Materials(DEFAULT_LOOK);
   private own: Material[] = [];
   private lookKey = '';
+  private clip: Look['clip'] = [];
   private content: TerrainContent | null = null;
   private texture: { data: string; map: Texture } | null = null;
 
@@ -62,8 +63,10 @@ export class TerrainLayer {
   }
 
   setLook(look: Look) {
-    const key = JSON.stringify([look.mode, look.background, look.ink, look.clip]);
-    if (key === this.lookKey) return;
+    // Tažení roviny řezu mění jen ořez: ten se přepíše hotovým materiálům, terén se znovu nestaví.
+    this.clip = look.clip;
+    const key = JSON.stringify([look.mode, look.background, look.ink]);
+    if (key === this.lookKey) return this.applyClip();
     this.lookKey = key;
     this.mats.dispose();
     this.mats = new Materials(look);
@@ -92,6 +95,12 @@ export class TerrainLayer {
       this.lines(c.shape.mainContours, c.colors.contour, PX.main);
     }
     if (c.parcels) this.lines(c.shape.parcels, c.colors.parcel, PX.parcel);
+    this.applyClip();
+  }
+
+  private applyClip() {
+    for (const o of this.group.children as (Object3D & { material: Material })[])
+      o.material.clippingPlanes = [...this.clip];
   }
 
   private top(c: TerrainContent): Mesh {
@@ -131,11 +140,10 @@ export class TerrainLayer {
 
   private lines(mm: readonly number[], color: string, width: number) {
     if (!mm.length) return;
-    const { mode, clip } = this.mats.look;
+    const { mode } = this.mats.look;
     // V režimech bez barev má terén čáry stejné jako stavba.
     const ink = mode === 'materials' ? color : `#${this.mats.line(color).color.getHexString()}`;
     const m = new LineMaterial({ color: ink, linewidth: width });
-    m.clippingPlanes = [...clip];
     const g = new LineSegmentsGeometry();
     g.setPositions(scaled(mm, LIFT));
     this.own.push(m);

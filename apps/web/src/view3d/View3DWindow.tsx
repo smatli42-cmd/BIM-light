@@ -40,7 +40,7 @@ import type { Viewer } from './viewer.ts';
 import { TempFrame } from '../ui/TempFrame.tsx';
 import { beam3DEscape } from './beam-3d.ts';
 import { tab3D } from './tab-3d.ts';
-import { editKey } from '../interaction/keyboard.ts';
+import { editKey, escapeKey } from '../interaction/keyboard.ts';
 import './view3d.css';
 import { selected3dIds } from './selection-3d.ts';
 import { useTerrainLayer } from './terrain-3d.ts';
@@ -94,9 +94,8 @@ function useKeys3D(s: Session, toggleWalk: () => void) {
       if (e.key === 'Tab' && is3DFocused(s) && !field && tab3D(s, e.shiftKey))
         return (e.preventDefault(), s.changed());
       if (e.key === 'Escape' && is3DFocused(s) && beam3DEscape(s)) return (e.preventDefault(), s.changed());
-      // 3D místo jediného okna: půdorys klávesy nepřijímá, Del / Backspace / Ctrl+Z zpracuje 3D okno samo.
-      if (view3d(s).solo && is3DFocused(s) && !fieldKeepsKey(e) && editKey(s, keyInfo(e)))
-        return e.preventDefault();
+      // 3D místo jediného okna: půdorys klávesy nepřijímá, Esc / Del / Backspace / Ctrl+Z zpracuje 3D okno samo.
+      if (view3d(s).solo && is3DFocused(s) && !fieldKeepsKey(e) && soloKey(s, e)) return e.preventDefault();
       if (e.key !== 'F3' || !e.shiftKey) return;
       e.preventDefault();
       walk.current();
@@ -104,6 +103,13 @@ function useKeys3D(s: Session, toggleWalk: () => void) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [s]);
+}
+
+function soloKey(s: Session, e: KeyboardEvent): boolean {
+  if (e.key !== 'Escape') return editKey(s, keyInfo(e));
+  escapeKey(s);
+  s.changed();
+  return true;
 }
 
 const keyInfo = (e: KeyboardEvent) => ({

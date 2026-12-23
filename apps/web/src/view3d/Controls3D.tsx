@@ -5,6 +5,7 @@ import { storeysOf, type Id } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import type { MenuItem, MenuSection } from '../ui/bottom/BarMenu.tsx';
 import { type Box3D, type Solid, solidsBounds } from '@bim-light/core/solids-3d';
+import { selected3dIds } from './selection-3d.ts';
 import { active3d, isFoundationOnly, setBox3D, setFoundationOnly, setStoreys3D } from './state.ts';
 
 /** Okraj kvádru kolem obsahu při zapnutí (mm), aby řez nebyl hned v líci. */
@@ -73,12 +74,7 @@ export function SectionBoxButton({ s, solids }: { s: Session; solids: readonly S
   const on = !!active3d(s).sectionBox;
   const toggle = () => {
     if (on) return setBox3D(s, null);
-    const sel = new Set([
-      ...s.selection.walls,
-      ...s.selection.slabs,
-      ...s.selection.roofs,
-      ...s.selection.beams,
-    ]);
+    const sel = new Set(selected3dIds(s.selection));
     const picked = solids.filter((x) => sel.has(x.elementId));
     const b = solidsBounds(picked.length ? picked : solids);
     if (b) setBox3D(s, grow(b, MARGIN));

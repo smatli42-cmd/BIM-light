@@ -118,15 +118,18 @@ function toggleTrace(s: Session): boolean {
   return true;
 }
 
+/** Esc: ukončí dočasný režim, krok nástroje, nebo nástroj; platí i ve 3D okně místo jediného půdorysu. */
+export function escapeKey(s: Session, on: Surface = planSurface(s)): boolean {
+  if (endReveal(s) || stopAdding(s) || backToGroup(s) || backToAssembly(s)) return true;
+  s.menu = null;
+  if (!on.tool.escape() && s.tool.id !== 'select') s.setTool('select');
+  return true;
+}
+
 /** Zpracuje klávesu; vrací true, když ji použil (prohlížeč pak nedělá nic svého). */
 export function handleKey(s: Session, k: KeyInfo, on: Surface = planSurface(s)): boolean {
   if (terrainKey(s, k.key)) return true;
-  if (k.key === 'Escape') {
-    if (endReveal(s) || stopAdding(s) || backToGroup(s) || backToAssembly(s)) return true;
-    s.menu = null;
-    if (!on.tool.escape() && s.tool.id !== 'select') s.setTool('select');
-    return true;
-  }
+  if (k.key === 'Escape') return escapeKey(s, on);
   // 3D okno (koncepce rozhraní, G 10): F4 výběr, Ctrl+F4 vše; Shift+F4 navíc, Ctrl+F4 si v Chromu bere karta.
   if (k.key === 'F4') {
     show3D(s, !k.ctrl && !k.shift);

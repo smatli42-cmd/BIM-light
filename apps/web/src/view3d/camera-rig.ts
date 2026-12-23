@@ -18,6 +18,9 @@ function towards(d: Point3): Vector3 {
   return Math.hypot(v.x, v.y) < 1e-6 ? v.setY(-1e-5).normalize() : v;
 }
 
+/** Nejbližší vzdálená rovina (m): po přiblížení na malý kus nesmí zmizet zbytek stavby. */
+const REACH = 500;
+
 export type DragTool = 'orbit' | 'pan';
 
 export class CameraRig {
@@ -100,7 +103,7 @@ export class CameraRig {
       const dist = h / (2 * Math.tan((this.persp.fov * Math.PI) / 360));
       to.position.copy(this.controls.target).addScaledVector(dir, dist);
       this.persp.near = Math.max(0.01, dist / 300);
-      this.persp.far = dist * 20;
+      this.persp.far = Math.max(dist * 20, REACH);
       this.persp.updateProjectionMatrix();
     }
     this.controls.object = to;
@@ -131,12 +134,13 @@ export class CameraRig {
       const h = (sphere.radius * 2.1) / Math.min(1, this.aspect);
       this.frameOrtho(h);
       c.position.copy(sphere.center).addScaledVector(dir, Math.max(h * 4, 50));
-      c.near = -sphere.radius * 20;
-      c.far = sphere.radius * 40;
+      c.near = -Math.max(sphere.radius * 20, REACH);
+      // Kamera stojí aspoň 50 m daleko, vzdálená rovina musí být až za obsahem.
+      c.far = c.position.distanceTo(sphere.center) + Math.max(sphere.radius * 20, REACH);
     } else {
       c.position.copy(sphere.center).addScaledVector(dir, dist);
       c.near = Math.max(0.01, dist / 300);
-      c.far = dist * 20;
+      c.far = Math.max(dist * 20, REACH);
     }
     c.updateProjectionMatrix();
     this.controls.update();

@@ -47,9 +47,11 @@ export function track3D(s: Session, viewer: Viewer, at: { x: number; y: number }
 export function tab3D(s: Session, back = false): boolean {
   const t = of(s);
   if (!t.viewer || !t.at) return false;
-  const c = s.tool.id === 'beam' ? t.tool : t.cycle;
+  const c = s.tool.id === 'beam' || s.tool.id === 'join' ? t.tool : t.cycle;
   const ids =
-    c === t.tool ? candidates3D(s, pickHits(t.viewer, t.at.x, t.at.y)) : t.viewer.pickAll(t.at.x, t.at.y);
+    s.tool.id === 'beam'
+      ? candidates3D(s, pickHits(t.viewer, t.at.x, t.at.y))
+      : t.viewer.pickAll(t.at.x, t.at.y);
   c.update(ids);
   if (!c.next(back)) return false;
   t.tabAt = { ...t.at };
@@ -66,7 +68,7 @@ export function tab3DCard(s: Session): (CycleCard & { at: Vec2 }) | null {
 /** Klik po Tabu vybere zvýrazněného kandidáta (Shift / Ctrl přidá); true = vybráno. */
 export const click3DTabbed = (s: Session, toggle: boolean): boolean => of(s).cycle.click(toggle);
 
-/** Nástroj Trám: kandidát zvolený Tabem (a zrušení Tabu), jinak null. */
+/** Nástroje Trám a Spojit: kandidát zvolený Tabem (a zrušení Tabu), jinak null. */
 export function tool3DTabbed(s: Session): Id | null {
   const c = of(s).tool;
   const id = c.tabbed ? (c.current?.id ?? null) : null;

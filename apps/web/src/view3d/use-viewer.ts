@@ -33,8 +33,9 @@ function clickPick(s: Session, v: Viewer) {
     if (s.tool.id === 'roofWindow')
       return void (roofWindow3DClick(s, pickHits(v, e.offsetX, e.offsetY)), s.changed());
     if (!view3d(s).reveal && terrainClick(s, v, e.offsetX, e.offsetY)) return;
-    if (!view3d(s).reveal && click3DTabbed(s, toggle)) return s.changed();
-    const id = v.pickAll(e.offsetX, e.offsetY)[0] ?? null;
+    const joined = s.tool.id === 'join' ? tool3DTabbed(s) : null;
+    if (!view3d(s).reveal && !joined && click3DTabbed(s, toggle)) return s.changed();
+    const id = joined ?? v.pickAll(e.offsetX, e.offsetY)[0] ?? null;
     // Zobrazit skryté prvky (Revit Odkrýt prvek): klik na červený (skrytý) prvek ho odkryje.
     if (view3d(s).reveal) return void (id && unhideInView(s, active3d(s).id, [id]));
     // Výběr ve 3D nepřepíná podlaží půdorysu (pokyn uživatele 2026-11-27): prvek jiného podlaží se vybere,
