@@ -5,6 +5,7 @@
 // každá změna je příkaz registru (display.setItems, display.setLineMeanings, display.resetItems), Ctrl+Z ji
 // vrátí a výkres i náhled se hned překreslí.
 import { windowSection } from '../../session/section-windows.ts';
+import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { Dialog } from '../kit/Dialog.tsx';
 import { useSession } from '../use-session.ts';
@@ -140,7 +141,7 @@ export function DisplaySettingsDialog({ s }: { s: Session }) {
     >
       <Toolbar s={s} />
       <div class="ds-body">
-        <Groups s={s} groups={table.groups} />
+        <Groups s={s} groups={table.groups.filter((g) => g !== 'Základy' || flag('zaklady'))} />
         <div class="ds-center">
           <ItemTable s={s} group={ui.group} columns={table.columns} rows={rows} />
           <PreviewPanel s={s} columns={table.columns} view={view} group={ui.group} />

@@ -34,6 +34,7 @@ const PREVIEW_SAMPLES: Readonly<Record<string, Partial<Record<PreviewKind, strin
   'Řezy a pohledy': { plan: 'rez-okno-dvere', section: 'rez-okno-dvere' },
   Nábytek: { plan: 'nabytek', section: 'nabytek' },
   Elektro: { plan: 'predmet-funkce' },
+  Základy: { plan: 'zaklady', section: 'zaklady' },
 };
 
 /** Zobrazení, ve kterých má skupina náhled (půdorys první). */
@@ -121,7 +122,9 @@ function draw(d: DisplaySettings, key: string, kind: PreviewKind, target: Previe
   const m: Model = { ...sample, display };
   let drawing: Drawing;
   if (kind === 'plan') {
-    const v = Object.values(sample.views)[0];
+    // Základy mají vlastní půdorys; jiné vzorky ho nemají a berou první.
+    const views = Object.values(sample.views);
+    const v = views.find((x) => x.kind === 'foundation') ?? views[0];
     if (!v) throw new Error(`Náhled: ukázka ${key} nemá půdorys`);
     drawing = drawView({ ...m, views: { ...m.views, [v.id]: { ...v, styleId, local } } }, v.id);
   } else {

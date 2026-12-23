@@ -76,6 +76,7 @@ export const STANDARDS_PARTS: readonly StandardsPart[] = [
   // Vlastní šablony předmětů (navrh-p2b-sablony PS8); přepsání přepočítá kusy jako itemTemplate.update.
   type('itemTemplates', 'Šablony předmětů'),
   type('drainTypes', 'Typy vpustí'),
+  type('footingTypes', 'Typy základů'),
   lib('electroGroups', 'Skupiny elektro'),
   lib('roomCategories', 'Kategorie místností'),
   // Jen parametrické profily (PS8: závislost šablon předmětů); kreslené odkazují na blok – až s ED6.
